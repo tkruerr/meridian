@@ -19,6 +19,9 @@ const de = {
   ev_recruitFailed_money: 'Nicht genug Gold', ev_recruitFailed_manpower: 'Nicht genug Rekruten', ev_noPath: 'Kein Weg dorthin (neutrales Gebiet)',
   offer: '{{from}} bietet dir Frieden an.', accept: 'Annehmen', reject: 'Ablehnen',
   lang: 'EN', paused: 'Pause',
+  pauseKey: 'Pause (Leertaste)', speedKey: 'Tempo {{n}}: {{days}} Tage pro Sekunde (Taste {{n}})',
+  overTitle: 'Dein Land ist gefallen', overText: '{{name}} wurde am {{date}} ausgelöscht.',
+  overWatch: 'Weiter zuschauen', overRestart: 'Neues Spiel',
 };
 const en: typeof de = {
   title: 'meridian',
@@ -39,6 +42,9 @@ const en: typeof de = {
   ev_recruitFailed_money: 'Not enough gold', ev_recruitFailed_manpower: 'Not enough manpower', ev_noPath: 'No route there (neutral territory)',
   offer: '{{from}} offers you peace.', accept: 'Accept', reject: 'Reject',
   lang: 'DE', paused: 'Paused',
+  pauseKey: 'Pause (space bar)', speedKey: 'Speed {{n}}: {{days}} days per second (key {{n}})',
+  overTitle: 'Your country has fallen', overText: '{{name}} was eliminated on {{date}}.',
+  overWatch: 'Keep watching', overRestart: 'New game',
 };
 
 export function initI18n(): void {
