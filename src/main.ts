@@ -3,7 +3,7 @@ import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL } from './render/map';
 import {
   CONTINENTS, allied, alliesOf, applyCommand, atWar, canAlly, canDeclareWar, canImproveRelations, canVassalize, createGame, dateOf,
-  goalContinent, goalProgress, goalYears, hasTruce, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
+  goalContinent, goalProgress, goalYears, hasTruce, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
@@ -89,7 +89,8 @@ async function boot() {
     if (started && speed > 0) {
       acc += dt * SPEEDS[speed];
       let steps = 0;
-      while (acc >= 1 && steps < 4) {
+      // Bricht ab, sobald ein Ereignis das Spiel anhält (Spielende, Sieg), damit kein Tag nachläuft.
+      while (acc >= 1 && steps < 4 && speed > 0) {
         tick(s);
         handleEvents(s.events);
         battleSounds();
@@ -142,7 +143,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'noPath': if (e.owner === p) { key = 'ev_noPath'; cls = 'bad'; } break;
       case 'allianceFormed': key = 'ev_allianceFormed'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'good' : ''; break;
       case 'allianceBroken': key = 'ev_allianceBroken'; ids = { a: e.a, b: e.b }; cls = (e.a === p || e.b === p) && e.by !== p ? 'bad' : ''; break;
-      case 'allianceRejected': if (e.from === p) { key = 'ev_allianceRejected'; ids = { from: e.from, to: e.to }; cls = 'bad'; } break;
+      case 'allianceRejected': if (e.from === p) { key = s.countries[p].threat >= THREAT_COALITION ? 'ev_allianceRejected_threat' : 'ev_allianceRejected'; ids = { from: e.from, to: e.to }; cls = 'bad'; } break;
       case 'callToArms': key = 'ev_callToArms'; ids = { ally: e.ally, helps: e.helps, against: e.against }; cls = e.helps === p || e.ally === p ? 'good' : e.against === p ? 'bad' : ''; break;
       case 'coalition': key = 'ev_coalition'; ids = { c: e.country, against: e.against }; cls = e.against === p ? 'bad' : ''; break;
       case 'vassalized': key = 'ev_vassalized'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'good' : e.vassal === p ? 'bad' : ''; dropOffers(e.vassal === p ? e.overlord : e.vassal); break;
@@ -439,10 +440,16 @@ function render() {
   ui.innerHTML = parts.join('');
 }
 
+// Spielstände speichern das Länderkürzel; angezeigt wird der Name in der aktuellen Sprache.
+function tagName(tag: string): string {
+  const c = s.countries.find((x) => x.tag === tag);
+  return c ? c.name[lang()] : tag;
+}
+
 function savesPanel(): string {
   const when = (iso: string) => new Date(iso).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { dateStyle: 'short', timeStyle: 'short' });
   const items = saves.filter((e) => e.kind !== 'backup').map((e) => `<li><div><b>${esc(e.name)}</b>
-      <span class="hint">${esc(e.gameDate)}${e.player ? ' · ' + esc(e.player) : ''} · ${esc(when(e.savedAt))} · v${esc(e.gameVersion)}</span></div>
+      <span class="hint">${esc(e.gameDate)}${e.player ? ' · ' + esc(tagName(e.player)) : ''} · ${esc(when(e.savedAt))} · v${esc(e.gameVersion)}</span></div>
       <div class="row"><button data-a="load" data-id="${esc(e.id)}">${icon('FolderOpen')}${esc(t('load'))}</button>
       <button data-a="export" data-id="${esc(e.id)}" title="${esc(t('export'))}" aria-label="${esc(t('export'))}">${icon('Download')}</button>
       <button data-a="del" data-id="${esc(e.id)}" ${pendingDelete === e.id ? 'class="war"' : ''} aria-label="${esc(t('del'))}">${icon('Trash2')}${pendingDelete === e.id ? esc(t('delConfirm')) : ''}</button></div></li>`);
