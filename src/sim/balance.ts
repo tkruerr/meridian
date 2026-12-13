@@ -12,6 +12,7 @@ export const START_TREASURY_DAYS = 120; // Startkasse = so viele Tage Einkommen
 
 export const SPEED_LAND = 0.6; // Zellen pro Tag
 export const SPEED_SEA = 1.0;
+export const SPEED_HOSTILE = 0.15; // Vormarsch durch Feindesland: jede Zelle muss erst besetzt werden (≈ 7 km am Tag)
 export const RETREAT_SPEED_BONUS = 1.3;
 export const SEA_PATH_COST = 1.6; // Wege über See werden etwas gemieden
 
@@ -22,6 +23,11 @@ export const RETREAT_MORALE = 0.25;
 export const RECOVER_MORALE = 0.6;
 export const MIN_ARMY = 400;
 export const CAPTURE_RADIUS = 1;
+export const GUARD_RADIUS = 2; // Kontrollzone: Zellen in diesem Umkreis um eine eigene Armee fallen nicht
+export const DEFEND_RADIUS = 10; // untätige Armeen greifen Eindringlinge im eigenen Kerngebiet in diesem Umkreis an (≈ 450 km)
+export const DEFEND_INTERVAL = 5; // Tage zwischen zwei Prüfungen
+export const SIEGE_DAYS_BASE = 30; // Belagerung einer Hauptstadt: 30 Tage + 6 × log2(1 + Einwohner in Mio.)
+export const SIEGE_DAYS_PER_LOG_POP = 6;
 export const FLIP_INTERVAL = 3; // Tage zwischen Umklapp-Durchläufen (Frontglättung)
 export const FLIP_NEIGHBORS = 5; // so viele von 8 Nachbarn müssen dem Gegner gehören
 
@@ -29,6 +35,15 @@ export const LABEL_INTERVAL = 10; // Tage zwischen Neuberechnung von Beschriftun
 export const TRUCE_DAYS = 730;
 export const WAR_GRACE_DAYS = 90; // KI erklärt in den ersten Tagen keine Kriege
 export const CAPITAL_LOOT = 0.3;
+export const WAR_GOAL = 0.3; // KI ist zufrieden, wenn sie so viel vom Kleineren erobert hat (Anteil an dessen Startgröße)
+export const WAR_TIRED_DAYS = 540; // danach reicht der KI auch ein kleiner Gewinn
+export const AI_MAX_ARMIES = 30;
+export const OVEREXTENSION_LIMIT = 0.5; // KI erklärt keine Kriege mehr, wenn erobertes Land diesen Anteil am Kerngebiet erreicht
+
+/** Überdehnung: erobertes Land im Verhältnis zum eigenen Kerngebiet (0 = keine). */
+export function overextension(cells: number, occupied: number): number {
+  return occupied / Math.max(1, cells - occupied);
+}
 
 export const KM_PER_DEG = 111.32;
 

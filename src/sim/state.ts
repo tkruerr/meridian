@@ -25,7 +25,7 @@ export const SAVE_VERSION = 1;
 
 function emptyStats(): CountryStats {
   return {
-    cells: 0, pop: 0, area: 0, income: 0, upkeep: 0, manpowerCap: 0, armyStrength: 0, armies: 0,
+    cells: 0, occupied: 0, pop: 0, area: 0, income: 0, upkeep: 0, manpowerCap: 0, armyStrength: 0, armies: 0,
     labelX: 0, labelY: 0, labelW: 0, labelCells: 0, samples: [], neighbors: [],
   };
 }
@@ -156,7 +156,7 @@ export function rowAreas(W: number, H: number): Float64Array {
 export function updateStats(s: GameState): void {
   const st = s.stats;
   for (const x of st) {
-    x.cells = 0; x.pop = 0; x.area = 0; x.income = 0; x.upkeep = 0; x.armyStrength = 0; x.armies = 0;
+    x.cells = 0; x.occupied = 0; x.pop = 0; x.area = 0; x.income = 0; x.upkeep = 0; x.armyStrength = 0; x.armies = 0;
   }
   const W = s.W;
   const rowArea = rowAreas(W, s.H);
@@ -168,6 +168,7 @@ export function updateStats(s: GameState): void {
     x.cells++;
     x.pop += s.pop[i];
     x.area += rowArea[(i / W) | 0];
+    if (s.core[i] !== o) x.occupied++;
     x.income += s.cellIncome[i] * (s.core[i] === o ? 1 : OCCUPIED_INCOME);
   }
   for (const a of s.armies) {

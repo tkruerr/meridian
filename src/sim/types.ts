@@ -47,6 +47,7 @@ export interface Country {
 
 export interface CountryStats {
   cells: number;
+  occupied: number; // davon erobert (nicht Kerngebiet)
   pop: number;
   area: number; // km²
   income: number; // Gold pro Tag
@@ -75,6 +76,7 @@ export interface Army {
   battle: boolean;
   retreating: boolean;
   wait?: number; // KI: bis zu diesem Tag keinen neuen Weg suchen
+  siege?: number; // Tage, die die Armee schon eine feindliche Hauptstadt belagert
 }
 
 export interface War {

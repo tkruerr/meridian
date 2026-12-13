@@ -1,8 +1,8 @@
 // Einfache Bot-KI: rekrutieren, Kriege erklären, Armeen schicken, Frieden schließen.
 // Jedes Land denkt nur jeden AI_PERIOD-ten Tag nach (verteilt), damit die KI billig bleibt.
 
-import { MIN_RECRUIT, WAR_GRACE_DAYS } from './balance';
-import { canDeclareWar, declareWar, aiAcceptsPeace, offerPeace, orderMove, recruit, recruitCost } from './actions';
+import { AI_MAX_ARMIES, MIN_RECRUIT, OVEREXTENSION_LIMIT, WAR_GRACE_DAYS, overextension } from './balance';
+import { canDeclareWar, declareWar, aiAcceptsPeace, aiWarGoalReached, offerPeace, orderMove, recruit, recruitCost } from './actions';
 import { cellDistance } from './grid';
 import { rand } from './rng';
 import { enemiesOf, findWar } from './state';
@@ -29,33 +29,38 @@ function think(s: GameState, id: number): void {
   const st = s.stats[id];
   const enemies = enemiesOf(s, id);
 
-  // 1. Rekrutieren: solange Geld und Unterhalt es zulassen
+  // 1. Rekrutieren: solange Geld, Reserve und Unterhalt es zulassen. Große Länder dürfen mehr Armeen
+  // halten; im Krieg bis zu zwei neue pro Nachdenken, damit Reserven nicht ungenutzt liegen bleiben.
   const net = st.income - st.upkeep;
+  const coreCells = st.cells - st.occupied; // Eroberungen bringen keine zusätzlichen Armeen
   const wantArmies = Math.min(
-    enemies.length > 0 ? 2 + Math.floor(st.cells / 120) : 1 + Math.floor(st.cells / 300),
-    12,
+    enemies.length > 0 ? 2 + Math.floor(coreCells / 80) : 1 + Math.floor(coreCells / 250),
+    AI_MAX_ARMIES,
   );
-  if (
-    st.armies < wantArmies &&
-    c.manpower >= MIN_RECRUIT &&
-    c.treasury > recruitCost(s, id) * (enemies.length > 0 ? 1.1 : 2) &&
-    net > st.income * 0.15
-  ) {
-    recruit(s, id);
+  for (let k = 0, armies = st.armies; k < (enemies.length > 0 ? 2 : 1); k++) {
+    if (
+      armies < wantArmies &&
+      c.manpower >= MIN_RECRUIT &&
+      c.treasury > recruitCost(s, id) * (enemies.length > 0 ? 1.1 : 2) &&
+      net > st.income * 0.15
+    ) {
+      if (recruit(s, id)) armies++;
+    }
   }
 
   // 2. Frieden
   for (const e of enemies) {
     const war = findWar(s, id, e)!;
     if (s.day - war.start < 120 || s.day - war.lastOffer < 180) continue;
-    if (aiAcceptsPeace(s, id, e)) {
+    if (aiAcceptsPeace(s, id, e) || aiWarGoalReached(s, id, e)) {
       war.lastOffer = s.day;
       offerPeace(s, id, e);
     }
   }
 
-  // 3. Krieg erklären
-  const agg = c.aggression * s.settings.aiAggression;
+  // 3. Krieg erklären – überdehnte Länder müssen ihre Eroberungen erst verdauen.
+  const oe = overextension(st.cells, st.occupied);
+  const agg = c.aggression * s.settings.aiAggression * Math.max(0, 1 - oe / OVEREXTENSION_LIMIT);
   if (enemies.length === 0 && s.day > WAR_GRACE_DAYS && st.armies > 0 && rand(s) < 0.004 * agg) {
     const mine = power(s, id);
     let best = -1, bestRatio = 0.75;

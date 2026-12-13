@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildScenario, encodeRle, decodeRle } from '../src/data/scenario';
 import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE } from '../src/sim';
+import { aiWarGoalReached } from '../src/sim/actions';
+import { occupyAround, siegeDays, updateGuard } from '../src/sim/war';
 
 function scenario() {
   const meta = JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8'));
@@ -100,4 +102,65 @@ describe('Simulation', () => {
     for (let d = 0; d < 100; d++) { tick(s); tick(t); }
     expect(saveGame(t)).toBe(saveGame(s));
   }, 60000);
+
+  it('Kontrollzone: neben einer Verteidigerarmee wird nichts besetzt', () => {
+    const s = createGame(scn, 7, { aiAggression: 0 });
+    const deu = byTag(s, 'DEU'), pol = byTag(s, 'POL');
+    applyCommand(s, pol, { t: 'declareWar', target: deu });
+    const def = applyCommand(s, deu, { t: 'recruit' }) && s.armies.find((a) => a.owner === deu)!;
+    applyCommand(s, pol, { t: 'recruit' });
+    const att = s.armies.find((a) => a.owner === pol)!;
+    // Angreifer steht drei Felder westlich der Verteidigerarmee (in Berlin) auf deutschem Boden
+    if (!def) throw new Error('keine Armee');
+    att.cell = def.cell - 3;
+    expect(s.owner[att.cell]).toBe(deu);
+    updateGuard(s);
+    occupyAround(s, att);
+    expect(s.owner[def.cell - 2]).toBe(deu); // geschützt (Abstand 2 zur Verteidigerarmee)
+    expect(s.owner[def.cell - 4]).toBe(pol); // ungeschützt
+  });
+
+  it('Hauptstädte fallen erst nach einer Belagerung', () => {
+    const s = createGame(scn, 7, { aiAggression: 0 });
+    const deu = byTag(s, 'DEU'), cze = byTag(s, 'CZE');
+    s.player = deu;
+    applyCommand(s, deu, { t: 'declareWar', target: cze });
+    for (let k = 0; k < 4; k++) applyCommand(s, deu, { t: 'recruit' });
+    const prague = s.countries[cze].capital;
+    const ids = s.armies.filter((a) => a.owner === deu).map((a) => a.id);
+    applyCommand(s, deu, { t: 'move', ids, cell: prague });
+    let siegeStart = -1, fell = -1;
+    for (let d = 1; d <= 400 && fell < 0; d++) {
+      tick(s);
+      if (siegeStart < 0 && s.armies.some((a) => a.owner === deu && a.siege)) siegeStart = d;
+      if (s.owner[prague] === deu) fell = d;
+    }
+    expect(siegeStart).toBeGreaterThan(0);
+    expect(fell).toBeGreaterThan(0);
+    expect(fell - siegeStart).toBeGreaterThanOrEqual(siegeDays(s, cze) - 1);
+  }, 60000);
+
+  it('Testbericht: Deutschland mit 6 Armeen hält gegen Tschechien', () => {
+    const s = createGame(scn, 2);
+    const deu = byTag(s, 'DEU'), cze = byTag(s, 'CZE');
+    s.player = deu;
+    for (let k = 0; k < 6; k++) applyCommand(s, deu, { t: 'recruit' });
+    applyCommand(s, cze, { t: 'declareWar', target: deu });
+    const cells0 = s.stats[deu].cells;
+    for (let d = 0; d < 365; d++) tick(s);
+    expect(s.owner[s.countries[deu].capital]).toBe(deu);
+    expect(s.countries[deu].capitalName).not.toBeNull(); // Berlin ist noch die Hauptstadt
+    expect(s.stats[deu].cells).toBeGreaterThan(cells0 * 0.9);
+  }, 60000);
+
+  it('KI-Kriegsziel: nach 30 % Gebietsgewinn ist die KI zufrieden', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const a = byTag(s, 'POL'), b = byTag(s, 'CZE');
+    applyCommand(s, a, { t: 'declareWar', target: b });
+    const war = s.wars[0];
+    expect(aiWarGoalReached(s, a, b)).toBe(false);
+    war.takenA = Math.ceil(Math.min(war.cellsA0, war.cellsB0) * 0.3);
+    expect(aiWarGoalReached(s, a, b)).toBe(true);
+    expect(aiWarGoalReached(s, b, a)).toBe(false);
+  });
 });

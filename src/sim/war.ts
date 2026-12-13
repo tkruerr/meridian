@@ -3,19 +3,24 @@
 import {
   CAPITAL_LOOT,
   CAPTURE_RADIUS,
+  DEFEND_RADIUS,
   DAMAGE_RATE,
   DEFENDER_BONUS,
   FLIP_NEIGHBORS,
+  GUARD_RADIUS,
   MIN_ARMY,
   MORALE_LOSS_FACTOR,
   RECOVER_MORALE,
   RETREAT_MORALE,
   RETREAT_SPEED_BONUS,
+  SIEGE_DAYS_BASE,
+  SIEGE_DAYS_PER_LOG_POP,
+  SPEED_HOSTILE,
   SPEED_LAND,
   SPEED_SEA,
 } from './balance';
 import { orderMove, teleportHome } from './actions';
-import { DIRS8, neighbor } from './grid';
+import { DIRS8, cellDistance, neighbor } from './grid';
 import { PathFinder } from './path';
 import { atWar, findWar } from './state';
 import { NONE, type Army, type GameState } from './types';
@@ -66,11 +71,87 @@ export function relocateCapital(s: GameState, c: number): void {
 
 function speedOf(s: GameState, a: Army): number {
   const sea = s.terrain[a.next] === 0 || s.terrain[a.cell] === 0;
-  return (sea ? SPEED_SEA : SPEED_LAND) * (a.retreating ? RETREAT_SPEED_BONUS : 1);
+  if (sea) return SPEED_SEA * (a.retreating ? RETREAT_SPEED_BONUS : 1);
+  if (a.retreating) return SPEED_LAND * RETREAT_SPEED_BONUS;
+  // In Feindesland muss jede Zelle erst besetzt werden – das kostet Zeit.
+  return atWar(s, a.owner, s.owner[a.next]) ? SPEED_HOSTILE : SPEED_LAND;
+}
+
+// Kontrollzonen: Für jede Zelle merken wir, ob eine (nicht fliehende) Armee ihres Besitzers
+// im Umkreis von GUARD_RADIUS steht. Solche Zellen können weder besetzt noch umgeklappt werden –
+// wer Land will, muss erst die Armee schlagen. Die Werte gelten für den aktuellen Spieltag.
+let guardStamp = new Int32Array(0);
+let guardOwner = new Uint16Array(0);
+let guardTick = 0;
+
+export function updateGuard(s: GameState): void {
+  const N = s.W * s.H;
+  if (guardStamp.length !== N) {
+    guardStamp = new Int32Array(N);
+    guardOwner = new Uint16Array(N);
+  }
+  guardTick++;
+  const { W, H } = s;
+  for (const a of s.armies) {
+    if (a.retreating) continue;
+    for (let dy = -GUARD_RADIUS; dy <= GUARD_RADIUS; dy++) {
+      for (let dx = -GUARD_RADIUS; dx <= GUARD_RADIUS; dx++) {
+        const c = neighbor(a.cell, dx, dy, W, H);
+        if (c < 0 || s.owner[c] !== a.owner) continue;
+        guardStamp[c] = guardTick;
+        guardOwner[c] = a.owner;
+      }
+    }
+  }
+}
+
+/** Steht eine Armee des Besitzers in der Nähe dieser Zelle? */
+export function isGuarded(s: GameState, cell: number): boolean {
+  return guardStamp.length === s.W * s.H && guardStamp[cell] === guardTick && guardOwner[cell] === s.owner[cell];
+}
+
+export function siegeDays(s: GameState, c: number): number {
+  return Math.round(SIEGE_DAYS_BASE + SIEGE_DAYS_PER_LOG_POP * Math.log2(1 + s.stats[c].pop / 1e6));
+}
+
+/**
+ * Belagerung: Eine Hauptstadt fällt nicht im Vorbeimarsch. Eine Armee muss neben oder auf ihr stehen,
+ * ohne dass Verteidiger in der Nähe sind, bis die Belagerungszeit um ist. Kampftage zählen nicht mit,
+ * setzen die Belagerung aber auch nicht zurück; Abziehen oder Rückzug beendet sie.
+ */
+export function siegeStep(s: GameState): void {
+  const { W, H } = s;
+  for (const a of s.armies) {
+    if (a.battle && !a.retreating && a.siege) continue; // Ausfälle der Verteidiger unterbrechen, beenden aber nicht
+    let target = -1;
+    if (!a.retreating && !a.battle && a.next < 0 && s.terrain[a.cell] !== 0) {
+      for (let dy = -1; dy <= 1 && target < 0; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const c = neighbor(a.cell, dx, dy, W, H);
+          if (c < 0) continue;
+          const o = s.owner[c];
+          if (o === NONE || o === a.owner || s.countries[o].capital !== c || !atWar(s, a.owner, o)) continue;
+          if (isGuarded(s, c)) continue;
+          target = c;
+          break;
+        }
+      }
+    }
+    if (target < 0) {
+      if (a.siege !== undefined) delete a.siege;
+      continue;
+    }
+    a.siege = (a.siege ?? 0) + 1;
+    if (a.siege >= siegeDays(s, s.owner[target])) {
+      delete a.siege;
+      captureCell(s, target, a.owner);
+    }
+  }
 }
 
 /** Armeen bewegen sich entlang ihres Weges. Armeen im Kampf stehen still (außer beim Rückzug). */
 export function moveStep(s: GameState): void {
+  updateGuard(s);
   for (const a of s.armies) {
     if (a.next < 0) continue;
     if (a.battle && !a.retreating) continue;
@@ -96,7 +177,46 @@ export function moveStep(s: GameState): void {
   }
 }
 
-/** Eine stehende Armee erobert feindliche Zellen in ihrer Umgebung. */
+/**
+ * Heimatverteidigung: Eine Armee ohne Befehl, die im eigenen Land steht, greift feindliche Armeen an,
+ * die im Umkreis von DEFEND_RADIUS in ihr Kerngebiet eingedrungen sind (Belagerer der Hauptstadt
+ * immer). Ist kein Feind in der Nähe, befreit sie besetztes Kerngebiet in diesem Umkreis.
+ * Gilt für Spieler und KI; ein eigener Befehl hat immer Vorrang.
+ */
+export function defendStep(s: GameState): void {
+  const { W, H } = s;
+  for (const a of s.armies) {
+    if (a.next >= 0 || a.retreating || a.battle || a.morale < 0.6) continue;
+    if (s.owner[a.cell] !== a.owner || s.terrain[a.cell] === 0) continue;
+    const capital = s.countries[a.owner].capital;
+    let target = -1, bestD = DEFEND_RADIUS + 0.5;
+    for (const b of s.armies) {
+      if (b.owner === a.owner || s.core[b.cell] !== a.owner || !atWar(s, a.owner, b.owner)) continue;
+      const d = b.siege ? 0 : cellDistance(a.cell, b.cell, W);
+      if (d < bestD || (b.siege && cellDistance(b.cell, capital, W) < 2)) { bestD = d; target = b.cell; }
+    }
+    if (target < 0) {
+      // besetztes Kerngebiet in der Nähe befreien (nächste Zelle)
+      for (let r = 1; r <= DEFEND_RADIUS && target < 0; r++) {
+        for (let dy = -r; dy <= r && target < 0; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
+            if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+            const c = neighbor(a.cell, dx, dy, W, H);
+            if (c < 0 || s.core[c] !== a.owner) continue;
+            const o = s.owner[c];
+            if (o !== a.owner && o !== NONE && atWar(s, a.owner, o)) { target = c; break; }
+          }
+        }
+      }
+    }
+    if (target >= 0 && target !== a.cell) orderMove(s, a, target, 3000);
+  }
+}
+
+/**
+ * Eine vorrückende Armee besetzt feindliche Zellen in ihrer Umgebung – außer Hauptstädten
+ * (die werden belagert) und Zellen, die eine gegnerische Armee schützt.
+ */
 export function occupyAround(s: GameState, a: Army): void {
   if (s.terrain[a.cell] === 0) return;
   const { W, H } = s;
@@ -106,7 +226,9 @@ export function occupyAround(s: GameState, a: Army): void {
       if (c < 0 || s.terrain[c] === 0) continue;
       const o = s.owner[c];
       if (o === a.owner) continue;
-      if (o === NONE || atWar(s, a.owner, o)) captureCell(s, c, a.owner);
+      if (o === NONE) { captureCell(s, c, a.owner); continue; }
+      if (!atWar(s, a.owner, o) || s.countries[o].capital === c || isGuarded(s, c)) continue;
+      captureCell(s, c, a.owner);
     }
   }
 }
@@ -183,6 +305,7 @@ export function startRetreat(s: GameState, a: Army): void {
  */
 export function flipStep(s: GameState): void {
   if (s.wars.length === 0) return;
+  updateGuard(s);
   const { W, H } = s;
   const n = s.countries.length;
   const fighting = new Uint8Array(n);
@@ -192,7 +315,7 @@ export function flipStep(s: GameState): void {
   for (let k = 0; k < s.landCells.length; k++) {
     const i = s.landCells[k];
     const o = s.owner[i];
-    if (o === NONE || !fighting[o]) continue;
+    if (o === NONE || !fighting[o] || isGuarded(s, i)) continue;
     let land = 0, m = 0;
     for (const [dx, dy] of DIRS8) {
       const j = neighbor(i, dx, dy, W, H);
@@ -210,7 +333,7 @@ export function flipStep(s: GameState): void {
       if (c > bestN) { bestN = c; bestOwner = nbOwner[a]; }
     }
     if (bestN >= FLIP_NEIGHBORS || bestN === land) {
-      if (s.countries[o].capital === i && bestN < land) continue; // Hauptstadt fällt nur durch Truppen oder Einkesselung
+      if (s.countries[o].capital === i) continue; // Hauptstädte fallen nur durch Belagerung
       changes.push(i, bestOwner);
     }
   }
