@@ -1,11 +1,12 @@
-import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar } from 'lucide';
+import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL } from './render/map';
 import { applyCommand, atWar, canDeclareWar, createGame, dateOf, hasTruce, recruitCost, tick, type GameEvent, type GameState } from './sim';
+import { IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
 
 const SPEEDS = [0, 1, 3, 8, 20]; // Spieltage pro Sekunde
-const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar };
+const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X };
 const icon = (n: keyof typeof ICONS) => { const e = createElement(ICONS[n]); e.setAttribute('class', 'i'); return e.outerHTML; };
 const esc = (v: unknown) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const fmt = (v: number) => {
@@ -28,6 +29,18 @@ const log: { day: number; text: string; cls: string }[] = [];
 const offers = new Set<number>();
 const ui = document.getElementById('ui')!;
 
+// Spielstände
+const AUTOSAVE_DAYS = 30;
+const store = new IdbSaveStore();
+let saves: SaveEntry[] = [];
+let savesOpen = false;
+let saveMsg = '';
+let pendingDelete = '';
+let lastAutosave = 0;
+let saving = false;
+let persistAsked = false;
+const fileInput = Object.assign(document.createElement('input'), { type: 'file', accept: '.meridian', hidden: true });
+
 async function boot() {
   initI18n();
   document.documentElement.lang = lang();
@@ -36,6 +49,7 @@ async function boot() {
   await view.init(document.getElementById('map')!, s);
   bindInput();
   render();
+  void refreshSaves();
   let acc = 0, last = performance.now();
   view.app.ticker.add(() => {
     const now = performance.now();
@@ -52,6 +66,7 @@ async function boot() {
       }
       if (steps === 4) acc = 0;
       if (steps) renderDynamic();
+      if (s.day - lastAutosave >= AUTOSAVE_DAYS) void doAutosave();
     }
     view.update(s, selected);
   });
@@ -102,8 +117,84 @@ function bindInput() {
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
     const a = b.dataset.a!, v = Number(b.dataset.v);
-    act(a, v);
+    if (b.dataset.id !== undefined) void actSave(a, b.dataset.id);
+    else act(a, v);
   });
+  document.body.append(fileInput);
+  fileInput.addEventListener('change', () => {
+    const f = fileInput.files?.[0];
+    fileInput.value = '';
+    if (f) void importSave(f);
+  });
+  window.addEventListener('dragover', (e) => e.preventDefault());
+  window.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const f = e.dataTransfer?.files[0];
+    if (f) void importSave(f);
+  });
+}
+
+// ---------- Speichern und Laden ----------
+
+async function refreshSaves() {
+  try { saves = await store.list(); } catch (e) { console.error(e); saves = []; }
+  render();
+}
+
+function saveError(e: unknown): string {
+  console.error(e);
+  return e instanceof SaveError ? t('err_' + e.code) : t('err_corrupt');
+}
+
+async function afterSave() {
+  if (!persistAsked) { persistAsked = true; void requestPersistence(); }
+  await refreshSaves();
+}
+
+async function doAutosave() {
+  if (saving) return;
+  saving = true;
+  lastAutosave = s.day;
+  try { await autosave(store, s); await afterSave(); } catch (e) { console.error(e); } finally { saving = false; }
+}
+
+async function saveNow() {
+  const who = s.player >= 0 ? name(s.player) : t('watch');
+  try {
+    await saveToSlot(store, `slot-${Date.now().toString(36)}`, s, who);
+    saveMsg = t('saved');
+  } catch (e) { saveMsg = saveError(e); }
+  await afterSave();
+}
+
+async function importSave(f: Blob) {
+  try { await importFile(store, f); saveMsg = t('imported'); } catch (e) { saveMsg = saveError(e); }
+  savesOpen = true;
+  await refreshSaves();
+}
+
+async function actSave(a: string, id: string) {
+  if (a !== 'del') pendingDelete = '';
+  try {
+    if (a === 'load') {
+      const r = await loadFromSlot(store, id);
+      s = r.state;
+      started = true;
+      speed = 0;
+      selected.clear();
+      offers.clear();
+      log.length = 0;
+      view.selectedCountry = -1;
+      view.invalidate();
+      lastAutosave = s.day;
+      savesOpen = false;
+      saveMsg = r.migrated ? t('migrated') : '';
+    } else if (a === 'export') await exportSlot(store, id);
+    else if (a === 'del') {
+      if (pendingDelete === id) { await store.delete(id); pendingDelete = ''; } else pendingDelete = id;
+    }
+  } catch (e) { saveMsg = saveError(e); }
+  await refreshSaves();
 }
 
 function onTap(sx: number, sy: number, shift: boolean) {
@@ -141,6 +232,9 @@ function act(a: string, v: number) {
   const p = s.player;
   switch (a) {
     case 'speed': setSpeed(v); return;
+    case 'saves': savesOpen = !savesOpen; saveMsg = ''; pendingDelete = ''; break;
+    case 'save': void saveNow(); return;
+    case 'import': fileInput.click(); return;
     case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); view.invalidate(); break;
     case 'play': s.player = v; started = true; speed = 2; view.invalidate(); break;
     case 'watch': s.player = -1; started = true; speed = 2; break;
@@ -173,7 +267,23 @@ function render() {
     for (const f of offers) parts.push(`<div class="offer">${esc(t('offer', { from: name(f) }))}<button data-a="accept" data-v="${f}">${icon('Handshake')}${esc(t('accept'))}</button><button data-a="reject" data-v="${f}">${esc(t('reject'))}</button></div>`);
     if (log.length) parts.push(`<div class="log">${log.slice(0, 30).map((l) => `<p class="${l.cls}"><span class="d">${esc(dateOf(s, l.day))}</span>${esc(l.text)}</p>`).join('')}</div>`);
   }
+  if (savesOpen) parts.push(savesPanel());
   ui.innerHTML = parts.join('');
+}
+
+function savesPanel(): string {
+  const when = (iso: string) => new Date(iso).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { dateStyle: 'short', timeStyle: 'short' });
+  const items = saves.filter((e) => e.kind !== 'backup').map((e) => `<li><div><b>${esc(e.name)}</b>
+      <span class="hint">${esc(e.gameDate)}${e.player ? ' · ' + esc(e.player) : ''} · ${esc(when(e.savedAt))} · v${esc(e.gameVersion)}</span></div>
+      <div class="row"><button data-a="load" data-id="${esc(e.id)}">${icon('FolderOpen')}${esc(t('load'))}</button>
+      <button data-a="export" data-id="${esc(e.id)}" title="${esc(t('export'))}" aria-label="${esc(t('export'))}">${icon('Download')}</button>
+      <button data-a="del" data-id="${esc(e.id)}" ${pendingDelete === e.id ? 'class="war"' : ''} aria-label="${esc(t('del'))}">${icon('Trash2')}${pendingDelete === e.id ? esc(t('delConfirm')) : ''}</button></div></li>`);
+  return `<div class="saves" role="dialog" aria-label="${esc(t('saves'))}">
+    <h2>${icon('Save')}${esc(t('saves'))}<span class="grow"></span><button data-a="saves" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
+    <div class="row">${started ? `<button data-a="save" aria-pressed="true">${icon('Save')}${esc(t('saveNow'))}</button>` : ''}<button data-a="import">${icon('Upload')}${esc(t('import'))}</button></div>
+    ${saveMsg ? `<p class="msg">${esc(saveMsg)}</p>` : ''}
+    ${items.length ? `<ul>${items.join('')}</ul>` : `<p class="hint">${esc(t('noSaves'))}</p>`}
+    <p class="hint">${esc(t('backupHint'))}</p></div>`;
 }
 
 function renderDynamic() {
@@ -195,14 +305,14 @@ function topBar(): string {
       <span class="stat" title="${esc(t('army'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b></span>`;
   } else stats = `<span class="stat"><b>meridian</b></span>`;
   return `${stats}<span class="grow"></span><span class="stat">${icon('Calendar')}${esc(dateOf(s))}</span>
-    <span class="speed">${sp}</span><button data-a="lang">${icon('Languages')}${esc(t('lang'))}</button>`;
+    <span class="speed">${sp}</span><button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="lang">${icon('Languages')}${esc(t('lang'))}</button>`;
 }
 
 function startPanel(): string {
   const c = view.selectedCountry;
   return `<div class="start"><h1>meridian</h1><p>${esc(t('pick'))}</p>
     ${c >= 0 ? `<div class="row"><button data-a="play" data-v="${c}" aria-pressed="true">${icon('Play')}${esc(t('play', { name: name(c) }))}</button></div>` : ''}
-    <div class="row"><button data-a="watch">${esc(t('watch'))}</button></div><p class="hint">${esc(t('help'))}</p></div>`;
+    <div class="row"><button data-a="watch">${esc(t('watch'))}</button>${saves.some((e) => e.kind !== 'backup') ? `<button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>` : ''}</div><p class="hint">${esc(t('help'))}</p></div>`;
 }
 
 function sidePanel(): string {

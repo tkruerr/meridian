@@ -31,3 +31,11 @@ svg.i{width:16px;height:16px}
 .start h1{margin:0 0 4px;font-size:40px;line-height:1.05;font-weight:600;letter-spacing:.01em}
 .start p{margin:4px 0 10px;color:var(--dim)}
 .hint{color:var(--dim);font-size:13px;margin-top:8px}
+.saves{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:min(520px,calc(100% - 20px));max-height:calc(100% - 90px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;z-index:2}
+.saves h2{margin:0;font-size:22px;font-weight:600;display:flex;gap:8px;align-items:center}
+.saves .grow{flex:1}
+.saves ul{list-style:none;margin:10px 0 0;padding:0}
+.saves li{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.saves li .hint{display:block;margin:0}
+.saves li .row{margin:0}
+.saves .msg{margin:8px 0 0;color:var(--good)}
