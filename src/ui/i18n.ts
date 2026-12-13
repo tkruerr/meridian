@@ -1,0 +1,56 @@
+import i18next from 'i18next';
+
+const de = {
+  title: 'meridian',
+  pick: 'Wähle ein Land auf der Karte, das du führen willst.',
+  play: 'Als {{name}} spielen',
+  watch: 'Nur zuschauen',
+  gold: 'Gold', manpower: 'Rekruten', income: 'Einkommen/Tag', army: 'Truppen', cells: 'Fläche', pop: 'Einwohner',
+  tech: 'Kampfkraft', area: 'km²',
+  recruit: 'Armee aufstellen ({{cost}} Gold)', declare: 'Krieg erklären', peace: 'Frieden anbieten',
+  atWar: 'Im Krieg mit dir', truce: 'Waffenstillstand', you: 'Dein Land', enemies: 'Kriege',
+  armies: '{{n}} Armeen ausgewählt, {{men}} Soldaten', armyHint: 'Tippe auf die Karte, um sie dorthin zu schicken.',
+  merge: 'Zusammenlegen', split: 'Teilen', disband: 'Auflösen', deselect: 'Abwählen',
+  selectAll: 'Alle Armeen wählen',
+  help: 'Armee antippen zum Auswählen, Umschalt-Klick für mehrere. Karte ziehen und scrollen zum Bewegen und Zoomen. Leertaste pausiert.',
+  ev_war: '{{a}} erklärt {{b}} den Krieg', ev_peace: 'Frieden zwischen {{a}} und {{b}}',
+  ev_capital: '{{by}} erobert die Hauptstadt von {{c}}', ev_eliminated: '{{c}} wurde ausgelöscht',
+  ev_peaceRejected: '{{to}} lehnt Frieden mit {{from}} ab', ev_armyDestroyed: 'Eine deiner Armeen wurde vernichtet',
+  ev_recruitFailed_money: 'Nicht genug Gold', ev_recruitFailed_manpower: 'Nicht genug Rekruten', ev_noPath: 'Kein Weg dorthin (neutrales Gebiet)',
+  offer: '{{from}} bietet dir Frieden an.', accept: 'Annehmen', reject: 'Ablehnen',
+  lang: 'EN', paused: 'Pause',
+};
+const en: typeof de = {
+  title: 'meridian',
+  pick: 'Pick a country on the map to lead.',
+  play: 'Play as {{name}}',
+  watch: 'Just watch',
+  gold: 'Gold', manpower: 'Manpower', income: 'Income/day', army: 'Troops', cells: 'Area', pop: 'Population',
+  tech: 'Combat power', area: 'km²',
+  recruit: 'Raise army ({{cost}} gold)', declare: 'Declare war', peace: 'Offer peace',
+  atWar: 'At war with you', truce: 'Truce', you: 'Your country', enemies: 'Wars',
+  armies: '{{n}} armies selected, {{men}} soldiers', armyHint: 'Tap the map to send them there.',
+  merge: 'Merge', split: 'Split', disband: 'Disband', deselect: 'Deselect',
+  selectAll: 'Select all armies',
+  help: 'Tap an army to select it, shift-click for several. Drag and scroll the map to pan and zoom. Space pauses.',
+  ev_war: '{{a}} declares war on {{b}}', ev_peace: 'Peace between {{a}} and {{b}}',
+  ev_capital: '{{by}} captures the capital of {{c}}', ev_eliminated: '{{c}} has been eliminated',
+  ev_peaceRejected: '{{to}} rejects peace with {{from}}', ev_armyDestroyed: 'One of your armies was destroyed',
+  ev_recruitFailed_money: 'Not enough gold', ev_recruitFailed_manpower: 'Not enough manpower', ev_noPath: 'No route there (neutral territory)',
+  offer: '{{from}} offers you peace.', accept: 'Accept', reject: 'Reject',
+  lang: 'DE', paused: 'Paused',
+};
+
+export function initI18n(): void {
+  let lng = 'de';
+  try { lng = localStorage.getItem('meridian.lang') || (navigator.language.startsWith('de') ? 'de' : 'en'); } catch { /* egal */ }
+  void i18next.init({ lng, resources: { de: { translation: de }, en: { translation: en } }, interpolation: { escapeValue: false } });
+}
+
+export function setLang(l: 'de' | 'en'): void {
+  void i18next.changeLanguage(l);
+  try { localStorage.setItem('meridian.lang', l); } catch { /* egal */ }
+}
+
+export const t = (k: string, o: Record<string, unknown> = {}) => i18next.t(k, o) as string;
+export const lang = () => (i18next.language === 'en' ? 'en' : 'de');

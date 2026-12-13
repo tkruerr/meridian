@@ -6,6 +6,7 @@ export interface ScenarioMeta {
   height: number;
   startDate: string;
   countries: ScenarioCountry[];
+  rle: string; // Base64 der Uint16-Lauflängenkodierung
 }
 
 /** Entpackt die Lauflängenkodierung (Paare aus Wert und Länge). */
@@ -32,13 +33,23 @@ export function encodeRle(grid: Uint16Array): Uint16Array {
   return new Uint16Array(out);
 }
 
-export function buildScenario(meta: ScenarioMeta, bin: ArrayBuffer): Scenario {
-  const grid = decodeRle(new Uint16Array(bin), meta.width * meta.height);
-  return { ...meta, grid };
+export function base64ToBytes(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+export function buildScenario(meta: ScenarioMeta): Scenario {
+  const bytes = base64ToBytes(meta.rle);
+  const grid = decodeRle(new Uint16Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 2), meta.width * meta.height);
+  const { rle: _rle, ...rest } = meta;
+  void _rle;
+  return { ...rest, grid };
 }
 
 export async function loadScenario(id: string, baseUrl = './data/'): Promise<Scenario> {
-  const [metaRes, binRes] = await Promise.all([fetch(`${baseUrl}${id}.json`), fetch(`${baseUrl}${id}.bin`)]);
-  if (!metaRes.ok || !binRes.ok) throw new Error(`Szenario "${id}" konnte nicht geladen werden`);
-  return buildScenario((await metaRes.json()) as ScenarioMeta, await binRes.arrayBuffer());
+  const res = await fetch(`${baseUrl}${id}.json`);
+  if (!res.ok) throw new Error(`Szenario "${id}" konnte nicht geladen werden`);
+  return buildScenario((await res.json()) as ScenarioMeta);
 }

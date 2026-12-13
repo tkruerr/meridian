@@ -1,6 +1,6 @@
 // Baut die Spielwelt (Raster + Länderdaten) aus Natural-Earth-Daten (gemeinfrei).
 // Aufruf: npm run data:fetch && npm run data:build
-// Ausgabe: public/data/modern.json und public/data/modern.bin
+// Ausgabe: public/data/modern.json (Länder + Raster)
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -159,13 +159,15 @@ for (let i = 0; i < grid.length; ) {
 }
 const outDir = path.join(root, 'public/data');
 fs.mkdirSync(outDir, { recursive: true });
-fs.writeFileSync(path.join(outDir, 'modern.bin'), Buffer.from(new Uint16Array(rle).buffer));
+fs.rmSync(path.join(outDir, 'modern.bin'), { force: true });
 const meta = {
   id: 'modern',
   width: W,
   height: H,
   startDate: '2026-01-01',
   source: 'Natural Earth 1:50m (public domain)',
+  // Raster als Lauflängenkodierung (Uint16-Paare Wert, Länge, little-endian), Base64
+  rle: Buffer.from(new Uint16Array(rle).buffer).toString('base64'),
   countries: countries.map((c, id) => ({
     tag: c.tag,
     de: c.de,
