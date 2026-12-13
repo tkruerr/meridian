@@ -42,8 +42,8 @@ Die Dateien sind nicht signiert. Windows warnt deshalb beim ersten Start („Der
 
 Unterschiede zum Browser:
 
-- Spielstände liegen im App-Datenordner (`%LOCALAPPDATA%\de.meridian.spiel`) und sind getrennt von denen im Browser. Zum Umziehen ein Spiel im Browser als Datei exportieren und in der App importieren (oder die Datei ins Fenster ziehen).
-- Kein Service Worker und kein Hinweis „Neue Version“: alle Dateien stecken in der .exe. Für ein Update den neuen Installer laden und drüberinstallieren, Spielstände bleiben erhalten.
+- Spielstände liegen im App-Datenordner (`%LOCALAPPDATA%\de.meridian.spiel`) und sind getrennt von denen im Browser. Zum Umziehen ein Spiel im Browser als Datei exportieren und in der App importieren (oder die Datei ins Fenster ziehen). „Als Datei exportieren“ öffnet in der App den Windows-Dialog „Speichern unter“. Die App-Kennung `de.meridian.spiel` nie ändern, sonst findet die App ihre Spielstände nicht mehr.
+- Kein Service Worker und kein Hinweis „Neue Version“: alle Dateien stecken in der .exe. Einen automatischen Updater gibt es nicht, weil das Repository privat ist und Updates dafür öffentlich erreichbar und signiert sein müssten. Für ein Update den neuen Installer laden und drüberinstallieren, Spielstände bleiben erhalten.
 
 Selbst bauen (unter Windows, mit [Rust](https://rustup.rs)): `npm install && npx tauri build`. Zum Entwickeln mit Live-Neuladen: `npx tauri dev`.
 
