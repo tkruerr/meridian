@@ -19,6 +19,14 @@ const de = {
   ev_recruitFailed_money: 'Nicht genug Gold', ev_recruitFailed_manpower: 'Nicht genug Rekruten', ev_noPath: 'Kein Weg dorthin (neutrales Gebiet)',
   offer: '{{from}} bietet dir Frieden an.', accept: 'Annehmen', reject: 'Ablehnen',
   lang: 'EN', paused: 'Pause',
+  saves: 'Spielstände', saveNow: 'Jetzt speichern', load: 'Laden', loadGame: 'Spielstand laden', import: 'Datei importieren',
+  export: 'Als Datei exportieren', del: 'Löschen', delConfirm: 'Wirklich löschen?', close: 'Schließen',
+  noSaves: 'Noch keine Spielstände.', saved: 'Gespeichert.', imported: 'Datei importiert.',
+  migrated: 'Spielstand aus einer älteren Version wurde übernommen.',
+  backupHint: 'Alle 30 Spieltage wird automatisch gespeichert. Der Browser kann Daten löschen: exportiere wichtige Spielstände als Datei. Dateien lassen sich auch einfach aufs Fenster ziehen.',
+  'err_not-a-save': 'Das ist keine Meridian-Spielstanddatei.', err_corrupt: 'Der Spielstand ist beschädigt.',
+  err_newer: 'Der Spielstand stammt aus einer neueren Version. Bitte das Spiel aktualisieren.',
+  'err_not-found': 'Spielstand nicht gefunden.', 'err_missing-migration': 'Dieser Spielstand kann noch nicht übernommen werden.',
 };
 const en: typeof de = {
   title: 'meridian',
@@ -39,6 +47,14 @@ const en: typeof de = {
   ev_recruitFailed_money: 'Not enough gold', ev_recruitFailed_manpower: 'Not enough manpower', ev_noPath: 'No route there (neutral territory)',
   offer: '{{from}} offers you peace.', accept: 'Accept', reject: 'Reject',
   lang: 'DE', paused: 'Paused',
+  saves: 'Saved games', saveNow: 'Save now', load: 'Load', loadGame: 'Load game', import: 'Import file',
+  export: 'Export as file', del: 'Delete', delConfirm: 'Really delete?', close: 'Close',
+  noSaves: 'No saved games yet.', saved: 'Saved.', imported: 'File imported.',
+  migrated: 'Saved game from an older version was converted.',
+  backupHint: 'The game autosaves every 30 game days. Browsers may clear data: export important games as files. You can also drop files onto the window.',
+  'err_not-a-save': 'This is not a Meridian save file.', err_corrupt: 'The saved game is damaged.',
+  err_newer: 'This saved game is from a newer version. Please update the game.',
+  'err_not-found': 'Saved game not found.', 'err_missing-migration': 'This saved game cannot be converted yet.',
 };
 
 export function initI18n(): void {
