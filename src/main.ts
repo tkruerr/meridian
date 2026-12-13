@@ -1,14 +1,15 @@
-import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X } from 'lucide';
+import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL } from './render/map';
 import { applyCommand, atWar, canDeclareWar, createGame, dateOf, hasTruce, recruitCost, tick, type GameEvent, type GameState } from './sim';
 import { IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
 import { registerOffline } from './ui/offline';
+import { audio, type Sfx } from './ui/audio';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
 const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
-const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X };
+const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX };
 const icon = (n: keyof typeof ICONS) => { const e = createElement(ICONS[n]); e.setAttribute('class', 'i'); return e.outerHTML; };
 const esc = (v: unknown) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const fmt = (v: number) => {
@@ -41,6 +42,12 @@ let pendingDelete = '';
 let lastAutosave = 0;
 let saving = false;
 let persistAsked = false;
+// Klang
+let soundOpen = false;
+const soundPanel = Object.assign(document.createElement('div'), { className: 'sound', hidden: true });
+soundPanel.setAttribute('role', 'dialog');
+let battling = new Set<number>();
+
 const fileInput = Object.assign(document.createElement('input'), { type: 'file', accept: '.meridian', hidden: true });
 
 async function boot() {
@@ -63,6 +70,7 @@ async function boot() {
       while (acc >= 1 && steps < 4) {
         tick(s);
         handleEvents(s.events);
+        battleSounds();
         acc -= 1;
         steps++;
       }
@@ -74,11 +82,23 @@ async function boot() {
   });
 }
 
+// Neue Gefechte eigener Armeen hörbar machen und die Musikstimmung an Kriege anpassen.
+function battleSounds() {
+  const p = s.player;
+  const now = new Set<number>();
+  if (p >= 0) for (const a of s.armies) if (a.owner === p && a.battle) now.add(a.id);
+  for (const id of now) if (!battling.has(id)) { audio.play('battle'); break; }
+  battling = now;
+  audio.setMood(p >= 0 && s.wars.some((w) => w.a === p || w.b === p) ? 'war' : 'peace');
+}
+
 function name(id: number) { return s.countries[id]?.name[lang()] ?? '?'; }
 
 function handleEvents(evs: GameEvent[]) {
   const p = s.player;
   for (const e of evs) {
+    const snd = eventSound(e, p);
+    if (snd) audio.play(snd);
     let text = '', cls = '';
     switch (e.type) {
       case 'war': text = t('ev_war', { a: name(e.a), b: name(e.b) }); cls = e.a === p || e.b === p ? 'bad' : ''; break;
@@ -99,7 +119,29 @@ function handleEvents(evs: GameEvent[]) {
   if (evs.length) render();
 }
 
+function eventSound(e: GameEvent, p: number): Sfx | null {
+  if (p < 0) return null; // Zuschauer: nur Musik
+  switch (e.type) {
+    case 'war': return e.a === p || e.b === p ? 'war' : null;
+    case 'peace': return e.a === p || e.b === p ? 'peace' : null;
+    case 'capital': return e.by === p ? 'triumph' : e.country === p ? 'alarm' : null;
+    case 'eliminated': return e.country === p ? 'alarm' : e.by === p ? 'triumph' : null;
+    case 'peaceOffer': return e.to === p ? 'notify' : null;
+    case 'armyDestroyed': return e.owner === p ? 'loss' : null;
+    case 'recruitFailed': return e.country === p ? 'deny' : null;
+    case 'noPath': return e.owner === p ? 'deny' : null;
+    default: return null;
+  }
+}
+
+// Diese Knöpfe haben einen eigenen Klang (über Ereignisse oder direkt), sonst gibt es einen Klick.
+const OWN_SOUND = new Set(['war', 'recruit', 'accept']);
+
 function bindInput() {
+  // Browser erlauben Ton erst nach einer Nutzergeste.
+  const unlock = () => audio.unlock();
+  window.addEventListener('pointerdown', unlock, true);
+  window.addEventListener('keydown', unlock, true);
   let downAt: { x: number; y: number } | null = null;
   const el = view.app.canvas;
   el.addEventListener('pointerdown', (e) => { downAt = { x: e.clientX, y: e.clientY }; });
@@ -113,16 +155,28 @@ function bindInput() {
     if (e.target instanceof HTMLInputElement) return;
     if (e.code === 'Space') { e.preventDefault(); setSpeed(speed ? 0 : lastSpeed); }
     else if (e.key >= '1' && e.key <= '4') setSpeed(Number(e.key));
-    else if (e.key === 'Escape') { selected.clear(); render(); }
+    else if (e.key === 'Escape') { selected.clear(); soundOpen = false; renderSound(); render(); }
+    else if (e.key === 'm' || e.key === 'M') audio.set({ muted: !audio.settings.muted });
   });
   ui.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
     const a = b.dataset.a!, v = Number(b.dataset.v);
+    if (!OWN_SOUND.has(a)) audio.play('click');
     if (b.dataset.id !== undefined) void actSave(a, b.dataset.id);
     else act(a, v);
   });
-  document.body.append(fileInput);
+  document.body.append(fileInput, soundPanel);
+  soundPanel.addEventListener('input', (e) => {
+    const el = e.target as HTMLInputElement;
+    const k = el.name as 'master' | 'music' | 'sfx' | 'muted';
+    if (k === 'muted') audio.set({ muted: el.checked });
+    else audio.set({ [k]: Number(el.value) / 100 });
+  });
+  soundPanel.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('button[data-a=sound]')) { soundOpen = false; renderSound(); render(); }
+  });
+  audio.onChange(() => { renderDynamic(); syncSound(); });
   fileInput.addEventListener('change', () => {
     const f = fileInput.files?.[0];
     fileInput.value = '';
@@ -212,13 +266,14 @@ function onTap(sx: number, sy: number, shift: boolean) {
   }
   if (hit >= 0) {
     if (!shift) selected.clear();
-    if (selected.has(hit)) selected.delete(hit); else selected.add(hit);
+    if (selected.has(hit)) selected.delete(hit); else { selected.add(hit); audio.play('select'); }
     render();
     return;
   }
   if (cell < 0) return;
   if (selected.size && started) {
     applyCommand(s, s.player, { t: 'move', ids: [...selected], cell });
+    if (!s.events.some((e) => e.type === 'noPath')) audio.play('move');
     handleEvents(s.events.splice(0));
     return;
   }
@@ -234,13 +289,14 @@ function act(a: string, v: number) {
   const p = s.player;
   switch (a) {
     case 'speed': setSpeed(v); return;
+    case 'sound': soundOpen = !soundOpen; renderSound(); break;
     case 'saves': savesOpen = !savesOpen; saveMsg = ''; pendingDelete = ''; break;
     case 'save': void saveNow(); return;
     case 'import': fileInput.click(); return;
-    case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); view.invalidate(); break;
+    case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); view.invalidate(); renderSound(); break;
     case 'play': s.player = v; started = true; speed = 1; view.invalidate(); break;
     case 'watch': s.player = -1; started = true; speed = 1; break;
-    case 'recruit': { const army = applyCommand(s, p, { t: 'recruit' }); if (army) { const last = s.armies[s.armies.length - 1]; selected.clear(); selected.add(last.id); } break; }
+    case 'recruit': { const army = applyCommand(s, p, { t: 'recruit' }); if (army) { audio.play('recruit'); const last = s.armies[s.armies.length - 1]; selected.clear(); selected.add(last.id); } break; }
     case 'war': applyCommand(s, p, { t: 'declareWar', target: v }); view.invalidate(); break;
     case 'peace': applyCommand(s, p, { t: 'offerPeace', target: v }); break;
     case 'accept': applyCommand(s, p, { t: 'acceptPeace', target: v }); offers.delete(v); view.invalidate(); break;
@@ -288,6 +344,30 @@ function savesPanel(): string {
     <p class="hint">${esc(t('backupHint'))}</p></div>`;
 }
 
+// Das Klangmenü liegt außerhalb von #ui, damit Schieberegler beim Neuzeichnen nicht verloren gehen.
+function renderSound() {
+  soundPanel.hidden = !soundOpen;
+  if (!soundOpen) return;
+  soundPanel.setAttribute('aria-label', t('sound'));
+  const st = audio.settings;
+  const slider = (k: 'master' | 'music' | 'sfx') => `<label><span>${esc(t('vol_' + k))}</span>
+    <input type="range" name="${k}" min="0" max="100" step="5" value="${Math.round(st[k] * 100)}"><output>${Math.round(st[k] * 100)}</output></label>`;
+  soundPanel.innerHTML = `<h2>${icon('Volume2')}${esc(t('sound'))}<span class="grow"></span><button data-a="sound" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
+    ${slider('master')}${slider('music')}${slider('sfx')}
+    <label class="check"><input type="checkbox" name="muted" ${st.muted ? 'checked' : ''}><span>${esc(t('mute'))}</span></label>
+    <p class="hint">${esc(t('soundHint'))}</p>`;
+}
+
+// Nur Werte nachziehen (z. B. nach Taste M), ohne die Regler neu zu bauen.
+function syncSound() {
+  if (!soundOpen) return;
+  for (const el of soundPanel.querySelectorAll('input')) {
+    const k = el.name as 'master' | 'music' | 'sfx' | 'muted';
+    if (k === 'muted') el.checked = audio.settings.muted;
+    else { el.value = String(Math.round(audio.settings[k] * 100)); el.nextElementSibling!.textContent = el.value; }
+  }
+}
+
 function renderDynamic() {
   const top = ui.querySelector('.top');
   if (top) top.innerHTML = topBar();
@@ -307,7 +387,7 @@ function topBar(): string {
       <span class="stat" title="${esc(t('army'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b></span>`;
   } else stats = `<span class="stat"><img src="./logo/meridian-icon-hell.svg" alt="" class="mark"><b>meridian</b></span>`;
   return `${stats}<span class="grow"></span><span class="stat">${icon('Calendar')}${esc(dateOf(s))}</span>
-    <span class="speed">${sp}</span><button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="lang">${icon('Languages')}${esc(t('lang'))}</button>`;
+    <span class="speed">${sp}</span><button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="sound" aria-pressed="${soundOpen}" title="${esc(t('sound'))} (M)" aria-label="${esc(t('sound'))}">${icon(audio.settings.muted ? 'VolumeX' : 'Volume2')}</button><button data-a="lang">${icon('Languages')}${esc(t('lang'))}</button>`;
 }
 
 function startPanel(): string {
