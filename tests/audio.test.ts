@@ -1,0 +1,31 @@
+import { describe, expect, it } from 'vitest';
+import { CHORDS, DEFAULT_AUDIO, SCALES, SFX_GAP, audio, midiHz, parseSettings } from '../src/ui/audio';
+
+describe('Klang', () => {
+  it('liest Einstellungen robust', () => {
+    expect(parseSettings(null)).toEqual(DEFAULT_AUDIO);
+    expect(parseSettings('kaputt{')).toEqual(DEFAULT_AUDIO);
+    expect(parseSettings('null')).toEqual(DEFAULT_AUDIO);
+    expect(parseSettings('{"master":2,"music":-1,"sfx":"x","muted":true}')).toEqual({ master: 1, music: 0, sfx: DEFAULT_AUDIO.sfx, muted: true });
+    expect(parseSettings('{"master":0.3}').master).toBe(0.3);
+  });
+
+  it('ist ohne AudioContext still und wirft nicht', () => {
+    expect(() => { audio.unlock(); audio.play('war'); audio.play('battle'); audio.setMood('war'); }).not.toThrow();
+    audio.set({ muted: true, music: 0.25 });
+    expect(audio.settings.muted).toBe(true);
+    expect(audio.settings.music).toBe(0.25);
+  });
+
+  it('hat für jeden Effekt einen Mindestabstand', () => {
+    for (const v of Object.values(SFX_GAP)) expect(v).toBeGreaterThan(0);
+  });
+
+  it('Musik bleibt in hörbaren Lagen', () => {
+    expect(midiHz(69)).toBeCloseTo(440);
+    for (const mood of ['peace', 'war'] as const) {
+      for (const c of CHORDS[mood]) for (const m of c) expect(midiHz(m)).toBeGreaterThan(80);
+      for (const m of SCALES[mood]) expect(midiHz(m)).toBeLessThan(1000);
+    }
+  });
+});
