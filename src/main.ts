@@ -4,6 +4,7 @@ import { MapView, armyPos, CELL } from './render/map';
 import { applyCommand, atWar, canDeclareWar, createGame, dateOf, hasTruce, recruitCost, tick, type GameEvent, type GameState } from './sim';
 import { IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
+import { registerOffline } from './ui/offline';
 
 const SPEEDS = [0, 1, 3, 8, 20]; // Spieltage pro Sekunde
 const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X };
@@ -345,4 +346,5 @@ function sidePanel(): string {
   return out.join('');
 }
 
+registerOffline();
 boot().catch((e) => { ui.innerHTML = `<p id="loading">${esc(e?.message ?? e)}</p>`; console.error(e); });

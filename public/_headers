@@ -4,6 +4,9 @@
   Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
+# Service Worker immer neu prüfen.
+/sw.js
+  Cache-Control: no-cache
 # Vite-Dateien tragen einen Inhalts-Hash im Namen und ändern sich nie.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
