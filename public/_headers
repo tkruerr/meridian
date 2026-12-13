@@ -1,0 +1,12 @@
+# Cache-Regeln für statisches Hosting (Netlify, Cloudflare Pages).
+# index.html immer neu prüfen, damit Updates sofort ankommen.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+# Vite-Dateien tragen einen Inhalts-Hash im Namen und ändern sich nie.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+# Weltdaten haben (noch) keinen Hash im Namen: per ETag neu prüfen.
+/data/*
+  Cache-Control: no-cache
