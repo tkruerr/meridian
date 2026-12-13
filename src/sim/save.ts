@@ -44,7 +44,7 @@ export function loadGame(json: string): GameState {
     warMatrix: new Uint8Array(o.countries.length ** 2),
     accessMatrix: new Uint8Array(o.countries.length ** 2),
     stats: o.countries.map(() => ({
-      cells: 0, pop: 0, area: 0, income: 0, upkeep: 0, manpowerCap: 0, armyStrength: 0, armies: 0,
+      cells: 0, occupied: 0, pop: 0, area: 0, income: 0, upkeep: 0, manpowerCap: 0, armyStrength: 0, armies: 0,
       labelX: 0, labelY: 0, labelW: 0, labelCells: 0, samples: [], neighbors: [],
     })),
     events: [],

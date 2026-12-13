@@ -1,10 +1,10 @@
-// Ein Spieltag. Reihenfolge: Bewegung → Kampf → Front → Wirtschaft → Diplomatie → Ausscheiden → Siegziele → KI.
+// Ein Spieltag. Reihenfolge: Bewegung → Kampf → Belagerung → Front → Wirtschaft → Diplomatie → Ausscheiden → Siegziele → KI.
 
-import { FLIP_INTERVAL, LABEL_INTERVAL, MANPOWER_REGEN_YEARS } from './balance';
+import { DEFEND_INTERVAL, FLIP_INTERVAL, LABEL_INTERVAL, MANPOWER_REGEN_YEARS } from './balance';
 import { aiStep } from './ai';
 import { diplomacyStep, onEliminated } from './diplomacy';
 import { checkVictory } from './victory';
-import { flipStep, battleStep, moveStep } from './war';
+import { defendStep, flipStep, battleStep, moveStep, siegeStep } from './war';
 import { teleportHome } from './actions';
 import { atWar, hasAccess } from './state';
 import { NONE } from './types';
@@ -16,6 +16,8 @@ export function tick(s: GameState): void {
   s.day++;
   moveStep(s);
   battleStep(s);
+  siegeStep(s);
+  if (s.day % DEFEND_INTERVAL === 0) defendStep(s);
   if (s.day % FLIP_INTERVAL === 0) flipStep(s);
   expelStep(s);
   updateStats(s);

@@ -13,6 +13,8 @@ import {
   THREAT_VASSAL,
   TRUCE_DAYS,
   VASSAL_DEMAND_SCORE,
+  WAR_GOAL,
+  WAR_TIRED_DAYS,
 } from './balance';
 import {
   addRelation,
@@ -203,6 +205,25 @@ export function aiAcceptsPeace(s: GameState, c: number, enemy: number): boolean 
   if (duration > 900 && score < 0.4) return true;
   if (duration > 1500) return true;
   return false;
+}
+
+/** Gebietsgewinn aus Sicht von `side`, als Anteil an der Startgröße des kleineren Landes. */
+export function territoryScore(war: War, side: number): number {
+  const mine = side === war.a ? war.takenA : war.takenB;
+  const theirs = side === war.a ? war.takenB : war.takenA;
+  return (mine - theirs) / Math.max(20, Math.min(war.cellsA0, war.cellsB0));
+}
+
+/**
+ * Hat die KI genug erreicht, um selbst Frieden anzubieten? Wie Kriegsziele in anderen Strategiespielen:
+ * Ein Krieg nimmt ein Stück Land, nicht das ganze Land. Nach langer Dauer reicht auch ein kleiner Gewinn.
+ */
+export function aiWarGoalReached(s: GameState, c: number, enemy: number): boolean {
+  const war = findWar(s, c, enemy);
+  if (!war) return false;
+  const terr = territoryScore(war, c);
+  const duration = s.day - war.start;
+  return terr >= WAR_GOAL || (duration > WAR_TIRED_DAYS && terr > 0.05);
 }
 
 export function offerPeace(s: GameState, from: number, to: number, terms: PeaceTerms = 'status'): boolean {
