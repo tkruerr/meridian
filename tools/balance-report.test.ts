@@ -7,10 +7,14 @@ import { applyCommand, createGame, tick } from '../src/sim';
 
 const log = (m: string) => console.log(m);
 const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')));
-const tagId = (s: any, t: string) => s.countries.findIndex((c: any) => c.tag === t);
+const tagId = (s: any, t: string) => {
+  const i = s.countries.findIndex((c: any) => c.tag === t);
+  if (i < 0) throw new Error(`Unbekanntes Länderkürzel ${t}`); // Natural-Earth-Kürzel, z. B. US1, CH1, FR1
+  return i;
+};
 
 it('Duelle: Angreifer mit 4 Armeen marschiert auf die Hauptstadt', () => {
-  for (const [att, def] of [['DEU', 'FR1'], ['RUS', 'UKR'], ['USA', 'MEX'], ['CHN', 'VNM']]) {
+  for (const [att, def] of [['DEU', 'FR1'], ['RUS', 'UKR'], ['US1', 'MEX'], ['CH1', 'VNM']]) {
     const s = createGame(scn, 7, { aiAggression: 0 });
     const a = tagId(s, att), b = tagId(s, def);
     s.player = a;
