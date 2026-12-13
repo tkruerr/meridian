@@ -1,0 +1,178 @@
+// Kartendarstellung mit PixiJS: Länder als Textur (2 × 2 Pixel je Zelle, Grenzen als dunkle Kante),
+// Armeen als Kreise, Ländernamen als Text.
+
+import { Application, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
+import { Viewport } from 'pixi-viewport';
+import { NONE, type GameState } from '../sim';
+
+export const CELL = 8; // Weltkoordinaten pro Zelle
+const SUB = 2; // Texturpixel je Zelle
+const SEA: [number, number, number] = [15, 34, 51];
+const EMPTY: [number, number, number] = [205, 210, 214];
+
+export class MapView {
+  app = new Application();
+  viewport!: Viewport;
+  private canvas = document.createElement('canvas');
+  private ctx!: CanvasRenderingContext2D;
+  private img!: ImageData;
+  private tex!: Texture;
+  private armyG = new Graphics();
+  private selG = new Graphics();
+  private labels = new Container();
+  private labelPool: Text[] = [];
+  private drawnOwner = -1;
+  private drawnWar = -1;
+  private drawnLabels = -1;
+  selectedCountry = -1;
+
+  async init(host: HTMLElement, s: GameState): Promise<void> {
+    await this.app.init({ resizeTo: host, background: '#0f2233', antialias: true, preference: 'webgl' });
+    host.appendChild(this.app.canvas);
+    const worldW = s.W * CELL, worldH = s.H * CELL;
+    this.viewport = new Viewport({ screenWidth: host.clientWidth, screenHeight: host.clientHeight, worldWidth: worldW, worldHeight: worldH, events: this.app.renderer.events });
+    this.app.stage.addChild(this.viewport);
+    this.viewport.drag().pinch().wheel().decelerate()
+      .clampZoom({ minScale: Math.min(host.clientWidth / worldW, 0.12), maxScale: 6 })
+      .clamp({ direction: 'all', underflow: 'center' });
+    this.app.renderer.on('resize', (w: number, h: number) => this.viewport.resize(w, h, worldW, worldH));
+
+    this.canvas.width = s.W * SUB;
+    this.canvas.height = s.H * SUB;
+    this.ctx = this.canvas.getContext('2d')!;
+    this.img = this.ctx.createImageData(this.canvas.width, this.canvas.height);
+    this.tex = Texture.from(this.canvas);
+    this.tex.source.scaleMode = 'nearest';
+    const sprite = new Sprite(this.tex);
+    sprite.scale.set(CELL / SUB);
+    this.viewport.addChild(sprite, this.labels, this.armyG, this.selG);
+    this.viewport.fit(true, worldW * 0.6, worldH * 0.6);
+    this.viewport.moveCenter(worldW * 0.53, worldH * 0.33);
+  }
+
+  /** Zellindex unter einer Bildschirmposition. */
+  cellAt(s: GameState, sx: number, sy: number): number {
+    const p = this.viewport.toWorld(sx, sy);
+    const x = Math.floor(p.x / CELL), y = Math.floor(p.y / CELL);
+    if (x < 0 || y < 0 || x >= s.W || y >= s.H) return -1;
+    return y * s.W + x;
+  }
+
+  update(s: GameState, selectedArmies: Set<number>): void {
+    if (this.drawnOwner !== s.ownerVersion || this.drawnWar !== s.warVersion) this.drawTerritory(s);
+    if (this.drawnLabels !== s.day && s.day % 10 === 0 || this.drawnLabels < 0) this.drawLabels(s);
+    this.drawArmies(s, selectedArmies);
+  }
+
+  invalidate(): void {
+    this.drawnOwner = -1;
+    this.drawnLabels = -1;
+  }
+
+  private drawTerritory(s: GameState): void {
+    this.drawnOwner = s.ownerVersion;
+    this.drawnWar = s.warVersion;
+    const { W, H, owner, terrain } = s;
+    const d = this.img.data;
+    const TW = W * SUB;
+    const n = s.countries.length;
+    const player = s.player;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        const o = owner[i];
+        let c = terrain[i] === 0 ? SEA : o === NONE ? EMPTY : s.countries[o].color;
+        let r = c[0], g = c[1], b = c[2];
+        if (o !== NONE && o === this.selectedCountry) { r = r * 0.7 + 76; g = g * 0.7 + 76; b = b * 0.7 + 76; }
+        const right = y * W + ((x + 1) % W);
+        const down = y + 1 < H ? i + W : i;
+        const borderR = owner[right] !== o && terrain[i] + terrain[right] > 0;
+        const borderD = owner[down] !== o && terrain[i] + terrain[down] > 0;
+        const hostile = player >= 0 && o !== NONE && o !== player && s.warMatrix[player * n + o] === 1;
+        for (let sy = 0; sy < SUB; sy++) {
+          for (let sx = 0; sx < SUB; sx++) {
+            let rr = r, gg = g, bb = b;
+            const edge = (sx === SUB - 1 && borderR) || (sy === SUB - 1 && borderD);
+            if (edge && terrain[i]) { rr *= 0.55; gg *= 0.55; bb *= 0.55; }
+            if (hostile && (sx + sy + x + y) % 4 === 0) { rr = rr * 0.5 + 120; gg *= 0.5; bb *= 0.5; }
+            const p = ((y * SUB + sy) * TW + x * SUB + sx) * 4;
+            d[p] = rr; d[p + 1] = gg; d[p + 2] = bb; d[p + 3] = 255;
+          }
+        }
+      }
+    }
+    this.ctx.putImageData(this.img, 0, 0);
+    this.tex.source.update();
+  }
+
+  private drawLabels(s: GameState): void {
+    this.drawnLabels = s.day;
+    let k = 0;
+    const lang = document.documentElement.lang === 'en' ? 'en' : 'de';
+    for (const c of s.countries) {
+      const st = s.stats[c.id];
+      if (!c.alive || st.labelCells < 12) continue;
+      const name = c.name[lang];
+      const size = Math.max(10, Math.min(90, (st.labelW * CELL * 0.9) / Math.max(4, name.length) * 1.6));
+      let tx = this.labelPool[k];
+      if (!tx) {
+        tx = new Text({ text: '', style: { fontFamily: 'Barlow Semi Condensed, sans-serif', fontWeight: '600', fill: 0x10202c, align: 'center' } });
+        tx.anchor.set(0.5);
+        tx.alpha = 0.55;
+        this.labelPool.push(tx);
+        this.labels.addChild(tx);
+      }
+      tx.visible = true;
+      if (tx.text !== name) tx.text = name;
+      tx.style.fontSize = size;
+      tx.position.set(st.labelX * CELL, st.labelY * CELL);
+      k++;
+    }
+    for (; k < this.labelPool.length; k++) this.labelPool[k].visible = false;
+  }
+
+  private drawArmies(s: GameState, sel: Set<number>): void {
+    const g = this.armyG;
+    g.clear();
+    this.selG.clear();
+    const W = s.W;
+    const scale = this.viewport.scale.x;
+    const base = Math.max(3, 5 / Math.sqrt(scale));
+    for (const a of s.armies) {
+      const [x, y] = armyPos(s, a.cell, a.next, a.progress, W);
+      const r = base * (0.7 + Math.min(1.6, Math.sqrt(a.strength / 20000)));
+      const col = s.countries[a.owner].color;
+      const fill = (col[0] * 0.6 << 16) | (col[1] * 0.6 << 8) | (col[2] * 0.6);
+      const mine = a.owner === s.player;
+      g.circle(x, y, r).fill({ color: fill }).stroke({ color: mine ? 0xffffff : 0x0b1520, width: mine ? 1.6 : 1 });
+      if (a.battle) g.circle(x, y, r + 2.5).stroke({ color: 0xff6b4a, width: 1.5 });
+      if (sel.has(a.id)) {
+        this.selG.circle(x, y, r + 4).stroke({ color: 0xffe14a, width: 2 });
+        if (a.next >= 0) {
+          this.selG.moveTo(x, y);
+          let px = x;
+          for (const c of [a.next, ...a.path]) {
+            let cx = (c % W + 0.5) * CELL;
+            if (Math.abs(cx - px) > (W * CELL) / 2) cx += cx < px ? W * CELL : -W * CELL;
+            this.selG.lineTo(cx, (Math.floor(c / W) + 0.5) * CELL);
+            px = cx;
+          }
+          this.selG.stroke({ color: 0xffe14a, width: 1.2, alpha: 0.7 });
+        }
+      }
+    }
+  }
+}
+
+export function armyPos(s: GameState, cell: number, next: number, progress: number, W: number): [number, number] {
+  let x = (cell % W) + 0.5, y = Math.floor(cell / W) + 0.5;
+  if (next >= 0 && progress > 0) {
+    let nx = (next % W) + 0.5;
+    const ny = Math.floor(next / W) + 0.5;
+    if (Math.abs(nx - x) > W / 2) nx += nx < x ? W : -W;
+    x += (nx - x) * progress;
+    y += (ny - y) * progress;
+  }
+  void s;
+  return [x * CELL, y * CELL];
+}

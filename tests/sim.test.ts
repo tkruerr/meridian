@@ -5,8 +5,7 @@ import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE } from
 
 function scenario() {
   const meta = JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8'));
-  const bin = fs.readFileSync('public/data/modern.bin');
-  return buildScenario(meta, bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
+  return buildScenario(meta);
 }
 const scn = scenario();
 const byTag = (s: ReturnType<typeof createGame>, tag: string) => s.countries.find((c) => c.tag === tag)!.id;
