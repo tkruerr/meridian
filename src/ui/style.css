@@ -41,3 +41,10 @@ svg.i{width:16px;height:16px}
 .saves li .hint{display:block;margin:0}
 .saves li .row{margin:0}
 .saves .msg{margin:8px 0 0;color:var(--good)}
+.side dd.good{color:var(--good)}.side dd.bad{color:#ffb3a3}
+.goalhead{display:flex;gap:6px;align-items:center;margin:10px 0 0!important;color:var(--ink)!important}
+.goals{margin-top:6px}.goals button{min-height:32px;padding:2px 8px}
+.rank ol{list-style:none;margin:10px 0 0;padding:0}
+.rank li{display:flex;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
+.rank li.me{color:var(--acc)}.rank .flag{width:12px;height:12px;border-radius:3px;display:inline-block}.rank .grow{flex:1}
+.result{top:30%;text-align:left}.result h2{font-size:28px}

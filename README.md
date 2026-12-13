@@ -19,5 +19,8 @@ npm run data:fetch && npm run data:build   # Weltdaten neu bauen (optional)
   - `types.ts` Datentypen, `balance.ts` alle Balancewerte
   - `state.ts` Spielstart und Kennzahlen, `actions.ts` Befehle (Krieg, Frieden, Rekrutieren, Bewegen …)
   - `war.ts` Bewegung, Kampf, Eroberung, Frontglättung, `ai.ts` Bot-KI, `tick.ts` ein Spieltag
+  - `diplomacy.ts` Beziehungen, Bedrohung, Bündnisse, Vasallen; `ai-diplomacy.ts` Bündnissuche, Koalitionen, Unterwerfung
+  - `victory.ts` Siegziele (Endlos, Vorherrschaft, Kontinent, Wohlstand, Überleben, Zeitlimit) und Punktzahl
+  - `continents.ts` Kontinent je Land (für das Ziel Kontinent)
   - `path.ts` A*-Wegsuche, `save.ts` Speichern/Laden
 - `tests/` – Vitest-Tests (u. a. 10 Jahre KI-Welt, Determinismus, Speichern/Laden).

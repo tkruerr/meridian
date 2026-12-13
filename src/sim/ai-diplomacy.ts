@@ -1,0 +1,103 @@
+// KI-Diplomatie: Unabhängigkeit, Unterwerfung, Bündnisse und Koalitionen gegen bedrohliche Länder.
+// Wird aus ai.ts bei jedem Nachdenken eines Bot-Landes aufgerufen. Alles deterministisch über rand(s).
+
+import { INDEPENDENCE_RATIO, MAX_ALLIANCES, THREAT_COALITION, THREAT_NOTICE, VASSAL_DEMAND_SCORE } from './balance';
+import { canDeclareWar, canVassalize, declareIndependence, declareWar, offerPeace, warScore } from './actions';
+import { aiAcceptsAlliance, alliesOf, breakAlliance, canAlly, defendersOf, formAlliance, linked, relation } from './diplomacy';
+import { rand } from './rng';
+import { enemiesOf, findWar } from './state';
+import type { GameState } from './types';
+
+const PLAYER_OFFER_PERIOD = 360; // Bündnisangebote an den Spieler höchstens einmal im Jahr je Land
+
+export function power(s: GameState, c: number): number {
+  return (s.stats[c].armyStrength + s.countries[c].manpower * 0.3) * s.countries[c].tech;
+}
+
+/** Stärke eines Landes samt allen, die ihm bei einem Angriff beistehen. */
+export function defensePower(s: GameState, c: number): number {
+  let p = power(s, c);
+  for (const d of defendersOf(s, c)) p += power(s, d);
+  return p;
+}
+
+/** Gibt true zurück, wenn das Land in diesem Zug nichts anderes mehr tun soll. */
+export function aiDiplomacy(s: GameState, id: number): boolean {
+  const c = s.countries[id];
+
+  // 1. Vasall: sich losreißen, wenn stark genug und unzufrieden
+  if (c.overlord >= 0) {
+    const o = c.overlord;
+    if (power(s, id) >= INDEPENDENCE_RATIO * power(s, o) && relation(s, id, o) < 10 && rand(s) < 0.02) {
+      declareIndependence(s, id);
+      return true;
+    }
+    return false;
+  }
+
+  // 2. Gewonnene Kriege: Unterwerfung fordern
+  for (const e of enemiesOf(s, id)) {
+    const war = findWar(s, id, e)!;
+    if (s.day - war.start < 120 || s.day - war.lastOffer < 180) continue;
+    if (warScore(s, war, id) < VASSAL_DEMAND_SCORE || !canVassalize(s, id, e)) continue;
+    war.lastOffer = s.day;
+    offerPeace(s, id, e, 'vassal');
+  }
+
+  // 3. Zerrüttete Bündnisse lösen
+  for (const al of alliesOf(s, id)) {
+    if (relation(s, id, al) < -20 && rand(s) < 0.1) breakAlliance(s, id, al, id, -20);
+  }
+
+  // 4. Bündnis gegen eine Bedrohung suchen
+  if (alliesOf(s, id).length < MAX_ALLIANCES && rand(s) < 0.1) seekAlliance(s, id);
+
+  // 5. Koalition: einem bedrohlichen Nachbarn gemeinsam den Krieg erklären
+  if (enemiesOf(s, id).length === 0 && s.stats[id].armies > 0) {
+    for (const x of s.stats[id].neighbors) {
+      const t = s.countries[x];
+      if (!t.alive || t.threat < THREAT_COALITION || relation(s, id, x) > -30 || !canDeclareWar(s, id, x)) continue;
+      // nur, wenn andere schon gegen ihn kämpfen oder Verbündete mitziehen
+      const busy = enemiesOf(s, x).length > 0;
+      const side = power(s, id) + alliesOf(s, id).reduce((v, a) => v + power(s, a), 0);
+      if (!busy && side < 0.6 * power(s, x)) continue;
+      if (rand(s) < 0.03 * c.aggression * s.settings.aiAggression + 0.01) {
+        s.events.push({ type: 'coalition', country: id, against: x });
+        declareWar(s, id, x);
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+function seekAlliance(s: GameState, id: number): void {
+  const mine = power(s, id);
+  // gefährlichster Nachbar
+  let threat = -1, worst = 0;
+  for (const x of s.stats[id].neighbors) {
+    const k = s.countries[x];
+    if (!k.alive || linked(s, id, x) || relation(s, id, x) >= 10) continue;
+    const danger = k.threat / THREAT_NOTICE + defensePower(s, x) / Math.max(1, 1.5 * mine);
+    if (danger > 1 && danger > worst) { worst = danger; threat = x; }
+  }
+  if (threat < 0) return;
+  // bester Partner: grenzt an die Bedrohung oder an uns, gute Beziehungen, möglichst stark
+  const cand = new Set([...s.stats[threat].neighbors, ...s.stats[id].neighbors]);
+  let best = -1, bestScore = -Infinity;
+  for (const p of cand) {
+    if (p === id || p === threat || !canAlly(s, id, p) || linked(s, p, threat)) continue;
+    const r = relation(s, id, p);
+    if (r < 0) continue;
+    const score = r + 20 * Math.log10(1 + power(s, p) / Math.max(1, mine));
+    if (score > bestScore) { bestScore = score; best = p; }
+  }
+  if (best < 0) return;
+  if (best === s.player) {
+    if ((s.day + id) % PLAYER_OFFER_PERIOD < 5 && aiAcceptsAlliance(s, id, best)) {
+      s.events.push({ type: 'allianceOffer', from: id, to: best });
+    }
+    return;
+  }
+  if (aiAcceptsAlliance(s, best, id) && aiAcceptsAlliance(s, id, best)) formAlliance(s, id, best);
+}

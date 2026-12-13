@@ -5,6 +5,10 @@ export const NONE = 0xffff; // kein Besitzer (Wasser oder herrenloses Land)
 
 export type Lang = 'de' | 'en';
 
+/** Kontinente (nach Natural Earth; Russland zählt zu Europa). */
+export type Continent = 'AF' | 'AS' | 'EU' | 'NA' | 'SA' | 'OC';
+export const CONTINENTS: Continent[] = ['EU', 'AS', 'AF', 'NA', 'SA', 'OC'];
+
 export interface ScenarioCountry {
   tag: string;
   de: string;
@@ -43,6 +47,11 @@ export interface Country {
   costFactor: number; // Kostenfaktor für Armeen
   aggression: number; // KI-Persönlichkeit 0…1
   alive: boolean;
+  continent: Continent;
+  overlord: number; // Lehnsherr (Länder-ID) oder -1
+  threat: number; // Bedrohung 0…100: steigt durch Eroberung und Kriegserklärungen, sinkt mit der Zeit
+  foreignCells: number; // gehaltenes fremdes Kerngebiet beim letzten Bedrohungs-Durchlauf (−1 = noch nicht gemessen)
+  nextImprove: number; // frühester Spieltag für den nächsten Befehl „Beziehungen verbessern“
 }
 
 export interface CountryStats {
@@ -88,6 +97,13 @@ export interface War {
   lastOffer: number; // Tag des letzten KI-Friedensangebots an den Spieler
 }
 
+/** Verteidigungsbündnis zwischen zwei Ländern. */
+export interface Alliance {
+  a: number;
+  b: number;
+  since: number; // Spieltag
+}
+
 export interface Truce {
   a: number;
   b: number;
@@ -103,10 +119,37 @@ export type GameEvent =
   | { type: 'eliminated'; country: number; by: number }
   | { type: 'armyDestroyed'; owner: number; armyId: number }
   | { type: 'recruitFailed'; country: number; reason: 'money' | 'manpower' }
-  | { type: 'noPath'; owner: number };
+  | { type: 'noPath'; owner: number }
+  | { type: 'allianceFormed'; a: number; b: number }
+  | { type: 'allianceBroken'; a: number; b: number; by: number }
+  | { type: 'allianceOffer'; from: number; to: number }
+  | { type: 'allianceRejected'; from: number; to: number }
+  | { type: 'callToArms'; ally: number; helps: number; against: number }
+  | { type: 'coalition'; country: number; against: number }
+  | { type: 'vassalDemand'; from: number; to: number }
+  | { type: 'vassalized'; vassal: number; overlord: number }
+  | { type: 'independence'; vassal: number; overlord: number }
+  | { type: 'relationsImproved'; a: number; b: number }
+  | { type: 'victory'; won: boolean; goal: VictoryGoalType };
+
+/** Wählbare Siegziele; „endless“ ist die Sandbox ohne Ende. */
+export type VictoryGoalType = 'endless' | 'domination' | 'continent' | 'prosperity' | 'survival' | 'timeLimit';
+
+export interface VictoryGoal {
+  type: VictoryGoalType;
+  continent?: Continent; // nur für 'continent'
+  years?: number; // für 'survival' und 'timeLimit'
+}
+
+export interface GameResult {
+  won: boolean;
+  goal: VictoryGoalType;
+  day: number;
+}
 
 export interface Settings {
   aiAggression: number; // 0.5 niedrig, 1 normal, 1.6 hoch
+  victory: VictoryGoal;
 }
 
 export interface GameState {
@@ -129,7 +172,12 @@ export interface GameState {
   nextArmyId: number;
   wars: War[];
   truces: Truce[];
+  alliances: Alliance[];
+  relations: Int8Array; // n*n, symmetrisch, −100 … 100
   warMatrix: Uint8Array; // n*n, 1 = Krieg (abgeleitet aus wars)
+  accessMatrix: Uint8Array; // n*n, 1 = Durchmarschrecht (Bündnis oder Lehnsverhältnis), abgeleitet
+  result: GameResult | null; // Ausgang für den Spieler, sobald ein Ziel erreicht oder das Land verloren ist
+  prosperityDays: number; // Tage in Folge mit dem höchsten Einkommen der Welt (Ziel Wohlstand)
   player: number; // -1 = Zuschauer
   settings: Settings;
   events: GameEvent[]; // für die Oberfläche; wird nicht gespeichert
