@@ -67,6 +67,10 @@ const de = {
   ranking: 'Rangliste', score: 'Punkte', scoreHint: 'Punkte: Anteil an Fläche, Einwohnern, Einkommen und Truppen der Welt, gleich gewichtet.',
   won: 'Sieg!', lost: 'Niederlage', wonText: 'Du hast das Ziel „{{goal}}“ erreicht.',
   lostText_eliminated: 'Dein Land wurde ausgelöscht.', lostText_goal: 'Das Ziel „{{goal}}“ ist verfehlt.',
+  updateNow: 'Neue Version', updating: 'Wird geladen …',
+  updateHint: 'Version {{version}} (Build {{build}}) ist da. Klicken speichert dein Spiel automatisch und lädt die neue Version.',
+  updateSaveFailed: 'Update angehalten: Das Spiel konnte nicht gespeichert werden.',
+  versionInfo: 'Version {{version}}, Build {{build}}',
   keepPlaying: 'Weiterspielen', ev_victory: 'Ziel erreicht: {{goal}}', ev_defeat: 'Niederlage',
 };
 const en: typeof de = {
@@ -136,6 +140,10 @@ const en: typeof de = {
   ranking: 'Ranking', score: 'Score', scoreHint: 'Score: share of world area, population, income and troops, weighted equally.',
   won: 'Victory!', lost: 'Defeat', wonText: 'You reached the goal “{{goal}}”.',
   lostText_eliminated: 'Your country has been wiped out.', lostText_goal: 'The goal “{{goal}}” was missed.',
+  updateNow: 'New version', updating: 'Loading …',
+  updateHint: 'Version {{version}} (build {{build}}) is available. Clicking saves your game automatically and loads the new version.',
+  updateSaveFailed: 'Update stopped: the game could not be saved.',
+  versionInfo: 'Version {{version}}, build {{build}}',
   keepPlaying: 'Keep playing', ev_victory: 'Goal reached: {{goal}}', ev_defeat: 'Defeat',
 };
 

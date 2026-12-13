@@ -4,6 +4,9 @@
   Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
+# Versionsdatei für den Update-Hinweis im Spiel: nie zwischenspeichern.
+/version.json
+  Cache-Control: no-store
 # Service Worker immer neu prüfen.
 /sw.js
   Cache-Control: no-cache

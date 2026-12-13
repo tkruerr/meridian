@@ -1,4 +1,4 @@
-import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake } from 'lucide';
+import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL } from './render/map';
 import {
@@ -6,14 +6,15 @@ import {
   goalContinent, goalProgress, goalYears, hasTruce, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
-import { IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
+import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
 import { registerOffline } from './ui/offline';
+import { watchForUpdates, type BuildInfo } from './ui/update';
 import { audio, type Sfx } from './ui/audio';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
 const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
-const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake };
+const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw };
 const GOALS: VictoryGoalType[] = ['endless', 'domination', 'continent', 'prosperity', 'survival', 'timeLimit'];
 const GOAL_YEARS = [10, 25, 50, 100];
 const icon = (n: keyof typeof ICONS) => { const e = createElement(ICONS[n]); e.setAttribute('class', 'i'); return e.outerHTML; };
@@ -60,6 +61,9 @@ let pendingDelete = '';
 let lastAutosave = 0;
 let saving = false;
 let persistAsked = false;
+// Update: neuere Version online gefunden
+let update: BuildInfo | null = null;
+let updating = false;
 // Klang
 let soundOpen = false;
 const soundPanel = Object.assign(document.createElement('div'), { className: 'sound', hidden: true });
@@ -272,6 +276,19 @@ async function doAutosave() {
   try { await autosave(store, s); await afterSave(); } catch (e) { console.error(e); } finally { saving = false; }
 }
 
+// Laufendes Spiel automatisch sichern, dann die neue Version laden.
+async function applyUpdate() {
+  if (updating) return;
+  updating = true;
+  render();
+  if (started && !gameOver) {
+    try { await autosave(store, s); } catch (e) {
+      updating = false; savesOpen = true; saveMsg = `${t('updateSaveFailed')} ${saveError(e)}`; render(); return;
+    }
+  }
+  location.reload();
+}
+
 async function saveNow() {
   const who = s.player >= 0 ? name(s.player) : t('watch');
   try {
@@ -353,6 +370,7 @@ function act(a: string, v: number) {
     case 'speed': if (gameOver) return; setSpeed(v); return;
     case 'spectate': gameOver = false; s.player = -1; selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
     case 'restart': location.reload(); return;
+    case 'update': void applyUpdate(); return;
     case 'sound': soundOpen = !soundOpen; renderSound(); break;
     case 'saves': savesOpen = !savesOpen; saveMsg = ''; pendingDelete = ''; break;
     case 'save': void saveNow(); return;
@@ -433,7 +451,8 @@ function savesPanel(): string {
     <div class="row">${started ? `<button data-a="save" aria-pressed="true">${icon('Save')}${esc(t('saveNow'))}</button>` : ''}<button data-a="import">${icon('Upload')}${esc(t('import'))}</button></div>
     ${saveMsg ? `<p class="msg">${esc(saveMsg)}</p>` : ''}
     ${items.length ? `<ul>${items.join('')}</ul>` : `<p class="hint">${esc(t('noSaves'))}</p>`}
-    <p class="hint">${esc(t('backupHint'))}</p></div>`;
+    <p class="hint">${esc(t('backupHint'))}</p>
+    <p class="hint">${esc(buildLabel())}</p></div>`;
 }
 
 // Das Klangmenü liegt außerhalb von #ui, damit Schieberegler beim Neuzeichnen nicht verloren gehen.
@@ -495,7 +514,18 @@ function topBar(): string {
       ${armyBtn}${goalChip()}`;
   } else stats = `<span class="stat"><img src="./logo/meridian-icon-hell.svg" alt="" class="mark"><b>meridian</b></span>`;
   return `${stats}<span class="grow"></span><span class="stat">${icon('Calendar')}${esc(dateOf(s))}</span>
-    <span class="speed">${sp}</span><button data-a="rank" aria-pressed="${rankOpen}" title="${esc(t('ranking'))}" aria-label="${esc(t('ranking'))}">${icon('Trophy')}</button><button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="sound" aria-pressed="${soundOpen}" title="${esc(t('sound'))} (M)" aria-label="${esc(t('sound'))}">${icon(audio.settings.muted ? 'VolumeX' : 'Volume2')}</button><button data-a="lang">${icon('Languages')}${esc(t('lang'))}</button>`;
+    <span class="speed">${sp}</span><button data-a="rank" aria-pressed="${rankOpen}" title="${esc(t('ranking'))}" aria-label="${esc(t('ranking'))}">${icon('Trophy')}</button><button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="sound" aria-pressed="${soundOpen}" title="${esc(t('sound'))} (M)" aria-label="${esc(t('sound'))}">${icon(audio.settings.muted ? 'VolumeX' : 'Volume2')}</button><button data-a="lang">${icon('Languages')}${esc(t('lang'))}</button>${updateButton()}`;
+}
+
+function updateButton(): string {
+  if (!update) return '';
+  const tip = esc(t('updateHint', { version: update.version, build: update.build }));
+  return `<button class="update" data-a="update" aria-pressed="true" title="${tip}" aria-label="${tip}" ${updating ? 'disabled' : ''}>${icon('RefreshCw')}${esc(t(updating ? 'updating' : 'updateNow'))}</button>`;
+}
+
+function buildLabel(): string {
+  const d = BUILD_TIME ? new Date(BUILD_TIME).toLocaleDateString(lang() === 'de' ? 'de-DE' : 'en-US', { dateStyle: 'medium' }) : '';
+  return t('versionInfo', { version: GAME_VERSION, build: BUILD_ID }) + (d ? ` · ${d}` : '');
 }
 
 function startPanel(): string {
@@ -632,4 +662,5 @@ function resultPanel(): string {
 }
 
 registerOffline();
+watchForUpdates((info) => { update = info; render(); });
 boot().catch((e) => { ui.innerHTML = `<p id="loading">${esc(e?.message ?? e)}</p>`; console.error(e); });

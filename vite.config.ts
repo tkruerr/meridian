@@ -1,11 +1,36 @@
+import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 
+// Kennung des Builds: Commit aus der Build-Umgebung (Cloudflare Pages, GitHub Actions) oder aus git.
+function commit(): string {
+  const env = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA;
+  if (env) return env.slice(0, 7);
+  try { return execSync('git rev-parse --short=7 HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return 'lokal'; }
+}
+
+const build = { version: pkg.version as string, build: commit(), builtAt: new Date().toISOString() };
+
+// Legt version.json neben index.html. Das laufende Spiel fragt sie regelmäßig ab und
+// zeigt einen Hinweis, sobald eine neuere Version online ist (siehe src/ui/update.ts).
+const versionFile = (): Plugin => ({
+  name: 'meridian-version-file',
+  apply: 'build',
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify(build) + '\n' });
+  },
+});
+
 export default defineConfig({
   base: './',
-  define: { __GAME_VERSION__: JSON.stringify(pkg.version) },
+  define: {
+    __GAME_VERSION__: JSON.stringify(build.version),
+    __BUILD_ID__: JSON.stringify(build.build),
+    __BUILD_TIME__: JSON.stringify(build.builtAt),
+  },
+  plugins: [versionFile()],
   build: { target: 'es2022', sourcemap: false },
   test: { environment: 'node' },
 });
