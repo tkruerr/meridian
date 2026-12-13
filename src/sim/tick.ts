@@ -1,0 +1,68 @@
+// Ein Spieltag. Reihenfolge: Bewegung → Kampf → Front → Wirtschaft → Ausscheiden → KI.
+
+import { FLIP_INTERVAL, LABEL_INTERVAL, MANPOWER_REGEN_YEARS } from './balance';
+import { aiStep } from './ai';
+import { flipStep, battleStep, moveStep } from './war';
+import { teleportHome } from './actions';
+import { atWar } from './state';
+import { NONE } from './types';
+import { rebuildWarMatrix, updateGeography, updateStats } from './state';
+import type { GameState } from './types';
+
+export function tick(s: GameState): void {
+  s.events = [];
+  s.day++;
+  moveStep(s);
+  battleStep(s);
+  if (s.day % FLIP_INTERVAL === 0) flipStep(s);
+  expelStep(s);
+  updateStats(s);
+  economyStep(s);
+  eliminationStep(s);
+  if (s.day % LABEL_INTERVAL === 0) updateGeography(s);
+  s.truces = s.truces.filter((t) => t.until > s.day);
+  aiStep(s);
+}
+
+/** Armeen auf dem Land eines Landes, mit dem kein Krieg (mehr) herrscht, kehren heim. */
+export function expelStep(s: GameState): void {
+  for (const a of s.armies) {
+    if (s.terrain[a.cell] === 0) continue;
+    const o = s.owner[a.cell];
+    if (o === a.owner || o === NONE || atWar(s, a.owner, o)) continue;
+    teleportHome(s, a);
+  }
+}
+
+export function economyStep(s: GameState): void {
+  for (const c of s.countries) {
+    if (!c.alive) continue;
+    const st = s.stats[c.id];
+    c.treasury += st.income - st.upkeep;
+    c.manpower = Math.min(st.manpowerCap, c.manpower + st.manpowerCap / (365 * MANPOWER_REGEN_YEARS));
+    if (c.treasury < 0) {
+      // Pleite: Truppen desertieren
+      for (const a of s.armies) if (a.owner === c.id) { a.strength *= 0.99; a.morale = Math.max(0, a.morale - 0.01); }
+    }
+  }
+}
+
+export function eliminationStep(s: GameState): void {
+  for (const c of s.countries) {
+    if (!c.alive || s.stats[c.id].cells > 0) continue;
+    c.alive = false;
+    const killer = s.wars.find((w) => w.a === c.id || w.b === c.id);
+    const by = killer ? (killer.a === c.id ? killer.b : killer.a) : -1;
+    s.events.push({ type: 'eliminated', country: c.id, by });
+    s.armies = s.armies.filter((a) => a.owner !== c.id);
+    s.wars = s.wars.filter((w) => w.a !== c.id && w.b !== c.id);
+    rebuildWarMatrix(s);
+  }
+}
+
+/** Datum eines Spieltags als ISO-String (JJJJ-MM-TT). */
+export function dateOf(s: GameState, day = s.day): string {
+  const d = new Date(s.startDate + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + day);
+  return d.toISOString().slice(0, 10);
+}

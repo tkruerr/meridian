@@ -1,0 +1,36 @@
+// Hilfsfunktionen für das Weltraster. x läuft ost-west und ist zyklisch (Datumsgrenze), y ist begrenzt.
+
+export function wrapX(x: number, W: number): number {
+  return ((x % W) + W) % W;
+}
+
+/** Nachbarzelle oder -1 außerhalb (oben/unten). */
+export function neighbor(i: number, dx: number, dy: number, W: number, H: number): number {
+  const y = Math.floor(i / W) + dy;
+  if (y < 0 || y >= H) return -1;
+  return y * W + wrapX((i % W) + dx, W);
+}
+
+export const DIRS8: ReadonlyArray<readonly [number, number]> = [
+  [-1, -1], [0, -1], [1, -1],
+  [-1, 0], [1, 0],
+  [-1, 1], [0, 1], [1, 1],
+];
+
+/** Kürzeste x-Differenz unter Berücksichtigung des Umlaufs. */
+export function dxWrap(x1: number, x2: number, W: number): number {
+  let d = x2 - x1;
+  if (d > W / 2) d -= W;
+  else if (d < -W / 2) d += W;
+  return d;
+}
+
+export function cellDistance(a: number, b: number, W: number): number {
+  const dx = Math.abs(dxWrap(a % W, b % W, W));
+  const dy = Math.abs(Math.floor(a / W) - Math.floor(b / W));
+  return Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy);
+}
+
+export function cellLat(y: number, H: number): number {
+  return 90 - ((y + 0.5) * 180) / H;
+}

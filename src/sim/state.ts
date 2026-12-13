@@ -1,0 +1,247 @@
+import {
+  KM_PER_DEG,
+  START_TREASURY_DAYS,
+  UPKEEP_PER_1000_PER_DAY,
+  OCCUPIED_INCOME,
+  cellIncomeOf,
+  costFactorFromDev,
+  manpowerCapFromPop,
+  techFromDev,
+} from './balance';
+import { DIRS8, cellLat, neighbor, wrapX } from './grid';
+import { hashString } from './rng';
+import {
+  NONE,
+  SCN_EMPTY_LAND,
+  SCN_WATER,
+  type Country,
+  type CountryStats,
+  type GameState,
+  type Scenario,
+  type Settings,
+} from './types';
+
+export const SAVE_VERSION = 1;
+
+function emptyStats(): CountryStats {
+  return {
+    cells: 0, pop: 0, area: 0, income: 0, upkeep: 0, manpowerCap: 0, armyStrength: 0, armies: 0,
+    labelX: 0, labelY: 0, labelW: 0, labelCells: 0, samples: [], neighbors: [],
+  };
+}
+
+export function createGame(scn: Scenario, seed = 1, settings: Partial<Settings> = {}): GameState {
+  const W = scn.width;
+  const H = scn.height;
+  const N = W * H;
+  const terrain = new Uint8Array(N);
+  const owner = new Uint16Array(N).fill(NONE);
+  const land: number[] = [];
+  for (let i = 0; i < N; i++) {
+    const v = scn.grid[i];
+    if (v === SCN_WATER) continue;
+    terrain[i] = 1;
+    land.push(i);
+    if (v !== SCN_EMPTY_LAND) owner[i] = v;
+  }
+  const core = owner.slice();
+  const pop = new Float32Array(N);
+  const cellIncome = new Float32Array(N);
+
+  const countries: Country[] = scn.countries.map((c, id) => {
+    const dev = c.pop > 0 ? (c.gdp * 1e6) / c.pop / 1000 : 1;
+    const h = hashString(c.tag);
+    return {
+      id,
+      tag: c.tag,
+      name: { de: c.de, en: c.en },
+      color: c.color,
+      capital: c.capital,
+      capitalName: c.capitalName,
+      treasury: 0,
+      manpower: 0,
+      tech: techFromDev(dev),
+      dev,
+      costFactor: costFactorFromDev(dev),
+      aggression: 0.2 + (h % 1000) / 1250, // 0.2 … 1.0
+      alive: true,
+    };
+  });
+
+  const cellCount = new Uint32Array(countries.length);
+  for (const i of land) if (owner[i] !== NONE) cellCount[owner[i]]++;
+  for (const i of land) {
+    const o = owner[i];
+    if (o === NONE) continue;
+    pop[i] = scn.countries[o].pop / cellCount[o];
+    cellIncome[i] = cellIncomeOf(pop[i], countries[o].dev);
+  }
+
+  const n = countries.length;
+  const s: GameState = {
+    version: SAVE_VERSION,
+    scenarioId: scn.id,
+    startDate: scn.startDate,
+    W, H,
+    day: 0,
+    rng: seed | 0,
+    terrain,
+    landCells: Int32Array.from(land),
+    owner,
+    core,
+    pop,
+    cellIncome,
+    countries,
+    stats: countries.map(emptyStats),
+    armies: [],
+    nextArmyId: 1,
+    wars: [],
+    truces: [],
+    warMatrix: new Uint8Array(n * n),
+    player: -1,
+    settings: { aiAggression: 1, ...settings },
+    events: [],
+    ownerVersion: 0,
+    warVersion: 0,
+  };
+  updateStats(s);
+  updateGeography(s);
+  for (const c of countries) {
+    const st = s.stats[c.id];
+    c.manpower = st.manpowerCap * 0.5;
+    c.treasury = st.income * START_TREASURY_DAYS;
+  }
+  return s;
+}
+
+export function atWar(s: GameState, a: number, b: number): boolean {
+  if (a === NONE || b === NONE || a === b) return false;
+  return s.warMatrix[a * s.countries.length + b] === 1;
+}
+
+export function rebuildWarMatrix(s: GameState): void {
+  const n = s.countries.length;
+  s.warMatrix.fill(0);
+  for (const w of s.wars) {
+    s.warMatrix[w.a * n + w.b] = 1;
+    s.warMatrix[w.b * n + w.a] = 1;
+  }
+  s.warVersion++;
+}
+
+export function enemiesOf(s: GameState, c: number): number[] {
+  const out: number[] = [];
+  for (const w of s.wars) {
+    if (w.a === c) out.push(w.b);
+    else if (w.b === c) out.push(w.a);
+  }
+  return out;
+}
+
+export function findWar(s: GameState, a: number, b: number) {
+  return s.wars.find((w) => (w.a === a && w.b === b) || (w.a === b && w.b === a));
+}
+
+let rowAreaCache: Float64Array | null = null;
+/** Fläche einer Zelle (km²) je Rasterzeile. */
+export function rowAreas(W: number, H: number): Float64Array {
+  if (rowAreaCache && rowAreaCache.length === H) return rowAreaCache;
+  const eq = (KM_PER_DEG * (360 / W)) ** 2;
+  rowAreaCache = new Float64Array(H);
+  for (let y = 0; y < H; y++) rowAreaCache[y] = eq * Math.cos((cellLat(y, H) * Math.PI) / 180);
+  return rowAreaCache;
+}
+
+/** Tägliche Kennzahlen: Fläche, Bevölkerung, Einkommen, Unterhalt. */
+export function updateStats(s: GameState): void {
+  const st = s.stats;
+  for (const x of st) {
+    x.cells = 0; x.pop = 0; x.area = 0; x.income = 0; x.upkeep = 0; x.armyStrength = 0; x.armies = 0;
+  }
+  const W = s.W;
+  const rowArea = rowAreas(W, s.H);
+  for (let k = 0; k < s.landCells.length; k++) {
+    const i = s.landCells[k];
+    const o = s.owner[i];
+    if (o === NONE) continue;
+    const x = st[o];
+    x.cells++;
+    x.pop += s.pop[i];
+    x.area += rowArea[(i / W) | 0];
+    x.income += s.cellIncome[i] * (s.core[i] === o ? 1 : OCCUPIED_INCOME);
+  }
+  for (const a of s.armies) {
+    const x = st[a.owner];
+    x.armies++;
+    x.armyStrength += a.strength;
+    x.upkeep += (a.strength / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[a.owner].costFactor;
+  }
+  for (const c of s.countries) st[c.id].manpowerCap = manpowerCapFromPop(st[c.id].pop);
+}
+
+/**
+ * Seltenere, teurere Auswertung: größte zusammenhängende Fläche (für die Beschriftung),
+ * Stichprobe eigener Zellen und Landnachbarn je Land.
+ */
+export function updateGeography(s: GameState): void {
+  const { W, H, owner } = s;
+  const N = W * H;
+  const n = s.countries.length;
+  const seen = new Uint8Array(N);
+  const ux = new Float64Array(N); // ausgerollte x-Koordinate während der Flutfüllung
+  const queue = new Int32Array(N);
+  const best = s.stats.map(() => ({ cells: 0, sx: 0, sy: 0, minX: 0, maxX: 0 }));
+  const nb = new Uint8Array(n * n);
+  const sampleStep = new Uint32Array(n);
+  for (const c of s.countries) sampleStep[c.id] = Math.max(1, Math.floor(s.stats[c.id].cells / 24));
+  const sampleCount = new Uint32Array(n);
+  for (const x of s.stats) x.samples = [];
+
+  for (let k = 0; k < s.landCells.length; k++) {
+    const start = s.landCells[k];
+    const o = owner[start];
+    if (o === NONE || seen[start]) continue;
+    let head = 0, tail = 0;
+    queue[tail++] = start;
+    seen[start] = 1;
+    ux[start] = start % W;
+    let cells = 0, sx = 0, sy = 0, minX = Infinity, maxX = -Infinity;
+    while (head < tail) {
+      const i = queue[head++];
+      cells++;
+      const x = ux[i];
+      const y = Math.floor(i / W);
+      sx += x; sy += y;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (sampleCount[o]++ % sampleStep[o] === 0 && s.stats[o].samples.length < 32) s.stats[o].samples.push(i);
+      for (const [dx, dy] of DIRS8) {
+        const j = neighbor(i, dx, dy, W, H);
+        if (j < 0) continue;
+        const oj = owner[j];
+        if (oj === o) {
+          if (!seen[j] && (dx === 0 || dy === 0)) {
+            seen[j] = 1;
+            ux[j] = x + dx;
+            queue[tail++] = j;
+          }
+        } else if (oj !== NONE) {
+          nb[o * n + oj] = 1;
+        }
+      }
+    }
+    if (cells > best[o].cells) best[o] = { cells, sx, sy, minX, maxX };
+  }
+  for (const c of s.countries) {
+    const st = s.stats[c.id];
+    const b = best[c.id];
+    st.labelCells = b.cells;
+    if (b.cells > 0) {
+      st.labelX = wrapX(b.sx / b.cells + 0.5, W);
+      st.labelY = b.sy / b.cells + 0.5;
+      st.labelW = b.maxX - b.minX + 1;
+    }
+    st.neighbors = [];
+    for (let j = 0; j < n; j++) if (nb[c.id * n + j]) st.neighbors.push(j);
+  }
+}
