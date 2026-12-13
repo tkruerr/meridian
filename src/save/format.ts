@@ -46,16 +46,21 @@ async function sha256(data: Uint8Array): Promise<string> {
 }
 
 export async function encodeSave(s: GameState, name: string): Promise<{ header: SaveHeader; bytes: Uint8Array }> {
-  const payload = await gzip(enc.encode(saveGame(s)));
+  // Alles Zustandsabhängige synchron erfassen, bevor gewartet wird: das Spiel läuft beim Autosave weiter.
+  const json = saveGame(s);
+  const meta = {
+    gameDate: dateOf(s),
+    scenarioId: s.scenarioId,
+    player: s.player >= 0 ? (s.countries[s.player]?.tag ?? null) : null,
+  };
+  const payload = await gzip(enc.encode(json));
   const header: SaveHeader = {
     format: FILE_FORMAT,
     saveVersion: s.version,
     gameVersion: GAME_VERSION,
     name,
     savedAt: new Date().toISOString(),
-    gameDate: dateOf(s),
-    scenarioId: s.scenarioId,
-    player: s.player >= 0 ? (s.countries[s.player]?.tag ?? null) : null,
+    ...meta,
     checksum: await sha256(payload),
   };
   const head = enc.encode(JSON.stringify(header));

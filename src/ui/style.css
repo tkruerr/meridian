@@ -30,4 +30,23 @@ svg.i{width:16px;height:16px}
 .start{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;width:min(560px,calc(100% - 20px))}
 .start h1{margin:0 0 4px;font-size:40px;line-height:1.05;font-weight:600;letter-spacing:.01em}
 .start p{margin:4px 0 10px;color:var(--dim)}
+.start h1 .logo{display:block;height:72px;width:auto;border-radius:8px}
+.top .mark{width:22px;height:22px}
 .hint{color:var(--dim);font-size:13px;margin-top:8px}
+.saves{position:absolute;left:50%;top:64px;transform:translateX(-50%);width:min(520px,calc(100% - 20px));max-height:calc(100% - 90px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;z-index:2}
+.saves h2{margin:0;font-size:22px;font-weight:600;display:flex;gap:8px;align-items:center}
+.saves .grow{flex:1}
+.saves ul{list-style:none;margin:10px 0 0;padding:0}
+.saves li{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.saves li .hint{display:block;margin:0}
+.saves li .row{margin:0}
+.saves .msg{margin:8px 0 0;color:var(--good)}
+.sound{position:fixed;right:10px;top:64px;width:min(300px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;z-index:3}
+.sound[hidden]{display:none}
+.sound h2{margin:0 0 6px;font-size:22px;font-weight:600;display:flex;gap:8px;align-items:center}
+.sound .grow{flex:1}
+.sound label{display:grid;grid-template-columns:72px 1fr 32px;gap:8px;align-items:center;min-height:36px}
+.sound label.check{grid-template-columns:auto 1fr}
+.sound output{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+.sound input[type=range]{width:100%;accent-color:var(--acc)}
+.sound input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}
