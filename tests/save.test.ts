@@ -19,8 +19,7 @@ import {
 } from '../src/save';
 
 const meta = JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8'));
-const bin = fs.readFileSync('public/data/modern.bin');
-const scn = buildScenario(meta, bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
+const scn = buildScenario(meta);
 
 function game(seed = 3, days = 30) {
   const s = createGame(scn, seed);
