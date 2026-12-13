@@ -31,6 +31,22 @@ Offline läuft weiter die zuletzt geladene Version; der Service Worker holt `ind
 
 Die Versionsnummer steht in `package.json`. Für größere Updates dort erhöhen (z. B. `npm version minor --no-git-tag-version`); für den Update-Hinweis reicht aber jeder neue Commit.
 
+## Windows-App
+
+Das Spiel gibt es auch als Windows-Programm (Tauri, Ordner `src-tauri/`). Jeder Stand auf `main` wird von GitHub Actions (`.github/workflows/desktop.yml`) auf Windows gebaut und als Release „Windows-App“ bereitgestellt:
+
+- [Meridian-Setup.exe](https://github.com/tkruerr/meridian/releases/latest/download/Meridian-Setup.exe) installiert das Spiel mit Startmenü- und Desktop-Symbol, ohne Adminrechte.
+- [Meridian.exe](https://github.com/tkruerr/meridian/releases/latest/download/Meridian.exe) läuft ohne Installation.
+
+Die Dateien sind nicht signiert. Windows warnt deshalb beim ersten Start („Der Computer wurde durch Windows geschützt“): **Weitere Informationen → Trotzdem ausführen**. Die App braucht WebView2, das auf Windows 10 und 11 normalerweise schon installiert ist (sonst lädt der Installer es nach).
+
+Unterschiede zum Browser:
+
+- Spielstände liegen im App-Datenordner (`%LOCALAPPDATA%\de.meridian.spiel`) und sind getrennt von denen im Browser. Zum Umziehen ein Spiel im Browser als Datei exportieren und in der App importieren (oder die Datei ins Fenster ziehen).
+- Kein Service Worker und kein Hinweis „Neue Version“: alle Dateien stecken in der .exe. Für ein Update den neuen Installer laden und drüberinstallieren, Spielstände bleiben erhalten.
+
+Selbst bauen (unter Windows, mit [Rust](https://rustup.rs)): `npm install && npx tauri build`. Zum Entwickeln mit Live-Neuladen: `npx tauri dev`.
+
 ## Aufbau
 
 - `tools/build-world.mjs` – baut aus Natural-Earth-Daten (gemeinfrei) das Weltraster (900 × 450 Zellen, 0,4°) und 199 Länder mit Hauptstädten nach `public/data/`.

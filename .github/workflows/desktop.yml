@@ -1,0 +1,66 @@
+# Baut Meridian als Windows-App (Tauri, siehe src-tauri/).
+#
+# - Jeder Pull Request: Build prüfen, Installer als Artefakt am Lauf (7 Tage).
+# - Jeder Stand auf main: zusätzlich das Release "Windows-App" neu anlegen. Die Downloads haben
+#   feste Namen, der Link bleibt also immer gleich:
+#   https://github.com/tkruerr/meridian/releases/latest/download/Meridian-Setup.exe
+name: Windows-App
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      # Baut zuerst das Spiel (npm run build, siehe tauri.conf.json), dann die .exe und den Installer.
+      - run: npx tauri build
+      - name: Dateien benennen
+        run: |
+          mkdir -p out
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe out/Meridian-Setup.exe
+          cp src-tauri/target/release/meridian.exe out/Meridian.exe
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meridian-windows
+          path: out
+          retention-days: 7
+      - name: Release "Windows-App" aktualisieren
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          notes="Meridian ${version}, Stand ${GITHUB_SHA::7} vom $(date -u '+%d.%m.%Y %H:%M') UTC.
+
+          **Meridian-Setup.exe**: installiert das Spiel mit Startmenü- und Desktop-Eintrag (ohne Adminrechte).
+          **Meridian.exe**: läuft ohne Installation, einfach doppelklicken.
+
+          Windows zeigt beim ersten Start eventuell „Der Computer wurde durch Windows geschützt“, weil die Datei nicht signiert ist. Dann auf „Weitere Informationen“ und „Trotzdem ausführen“ klicken."
+          gh release delete windows-app --cleanup-tag --yes || true
+          gh release create windows-app out/Meridian-Setup.exe out/Meridian.exe \
+            --target "$GITHUB_SHA" --title "Windows-App" --notes "$notes" --latest

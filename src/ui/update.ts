@@ -5,7 +5,11 @@
 // ab, am Service Worker und am HTTP-Cache vorbei. Ist sie neuer, ruft es onUpdate auf; das Spiel
 // zeigt dann einen Knopf "Neue Version", der speichert und neu lädt. Der Service Worker liefert
 // index.html "erst Netz", nach dem Neuladen läuft also sofort die neue Version.
+//
+// In der Windows-App liegt version.json in der .exe selbst und ändert sich nie; dort gibt es
+// keinen Hinweis, neue Versionen kommen über einen neuen Installer (siehe README).
 import { BUILD_ID, BUILD_TIME } from '../save/version';
+import { isDesktopApp } from './platform';
 
 export interface BuildInfo { version: string; build: string; builtAt: string }
 
@@ -30,7 +34,7 @@ export async function fetchBuildInfo(url = './version.json'): Promise<BuildInfo 
 }
 
 export function watchForUpdates(onUpdate: (info: BuildInfo) => void): void {
-  if (!import.meta.env.PROD) return;
+  if (!import.meta.env.PROD || isDesktopApp()) return;
   let found = false;
   const check = async () => {
     if (found || !navigator.onLine) return;
