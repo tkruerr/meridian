@@ -1,0 +1,115 @@
+// Siegziele und Punktzahl. Meridian bleibt im Kern eine Sandbox („Endlos“ ist Standard);
+// die übrigen Ziele werden beim Spielstart gewählt und nur für den Spieler ausgewertet.
+// Vasallen zählen zum beherrschten Gebiet ihres Lehnsherrn.
+
+import { DOMINATION_SHARE, PROSPERITY_DAYS, SURVIVAL_YEARS, TIME_LIMIT_YEARS } from './balance';
+import { NONE, type Continent, type GameState, type VictoryGoal, type VictoryGoalType } from './types';
+
+/** Punktzahl: Anteil an Fläche, Einwohnern, Einkommen und Truppen der Welt, gleich gewichtet (0 … 100). */
+export function scores(s: GameState): number[] {
+  const tot = { area: 0, pop: 0, income: 0, army: 0 };
+  for (const c of s.countries) {
+    if (!c.alive) continue;
+    const st = s.stats[c.id];
+    tot.area += st.area; tot.pop += st.pop; tot.income += Math.max(0, st.income); tot.army += st.armyStrength;
+  }
+  const share = (v: number, t: number) => (t > 0 ? v / t : 0);
+  return s.countries.map((c) => {
+    if (!c.alive) return 0;
+    const st = s.stats[c.id];
+    return 25 * (share(st.area, tot.area) + share(st.pop, tot.pop) + share(Math.max(0, st.income), tot.income) +
+      share(st.armyStrength, tot.army));
+  });
+}
+
+/** Länder-IDs nach Punktzahl, beste zuerst (nur lebende). */
+export function ranking(s: GameState): { id: number; score: number }[] {
+  const sc = scores(s);
+  return s.countries.filter((c) => c.alive).map((c) => ({ id: c.id, score: sc[c.id] }))
+    .sort((a, b) => b.score - a.score || a.id - b.id);
+}
+
+export function goalYears(g: VictoryGoal): number {
+  return g.years ?? (g.type === 'survival' ? SURVIVAL_YEARS : TIME_LIMIT_YEARS);
+}
+
+export function goalContinent(s: GameState, g: VictoryGoal): Continent {
+  return g.continent ?? (s.player >= 0 ? s.countries[s.player].continent : 'EU');
+}
+
+/** Anteil der Länderzellen (optional nur eines Kontinents), die `c` selbst oder über Vasallen hält. */
+export function controlShare(s: GameState, c: number, continent?: Continent): number {
+  let total = 0, mine = 0;
+  for (let k = 0; k < s.landCells.length; k++) {
+    const i = s.landCells[k];
+    const core = s.core[i];
+    if (core === NONE) continue; // herrenloses Land zählt nicht
+    if (continent && s.countries[core].continent !== continent) continue;
+    total++;
+    const o = s.owner[i];
+    if (o !== NONE && (o === c || s.countries[o].overlord === c)) mine++;
+  }
+  return total ? mine / total : 0;
+}
+
+export function hasHighestIncome(s: GameState, c: number): boolean {
+  const mine = s.stats[c].income;
+  return s.countries.every((k) => !k.alive || k.id === c || s.stats[k.id].income < mine);
+}
+
+export interface GoalProgress {
+  type: VictoryGoalType;
+  value: number; // erreicht (Anteil 0…1 bzw. Tage)
+  target: number;
+  rank?: number; // Platz in der Rangliste (Zeitlimit)
+}
+
+export function goalProgress(s: GameState): GoalProgress | null {
+  const p = s.player;
+  if (p < 0) return null;
+  const g = s.settings.victory;
+  switch (g.type) {
+    case 'endless': return null;
+    case 'domination': return { type: g.type, value: controlShare(s, p), target: DOMINATION_SHARE };
+    case 'continent': return { type: g.type, value: controlShare(s, p, goalContinent(s, g)), target: 1 };
+    case 'prosperity': return { type: g.type, value: s.prosperityDays, target: PROSPERITY_DAYS };
+    case 'survival': return { type: g.type, value: s.day, target: goalYears(g) * 365 };
+    case 'timeLimit': {
+      const rank = ranking(s).findIndex((r) => r.id === p) + 1;
+      return { type: g.type, value: s.day, target: goalYears(g) * 365, rank };
+    }
+  }
+}
+
+function finish(s: GameState, won: boolean): void {
+  const goal = s.settings.victory.type;
+  s.result = { won, goal, day: s.day };
+  s.events.push({ type: 'victory', won, goal });
+}
+
+/** Täglich: Ziel erreicht oder eigenes Land verloren? Setzt s.result genau einmal. */
+export function checkVictory(s: GameState): void {
+  const p = s.player;
+  if (p < 0 || s.result) return;
+  if (!s.countries[p].alive) return finish(s, false);
+  const g = s.settings.victory;
+  switch (g.type) {
+    case 'endless': return;
+    case 'domination':
+      if (s.day % 5 === 0 && controlShare(s, p) >= DOMINATION_SHARE) finish(s, true);
+      return;
+    case 'continent':
+      if (s.day % 5 === 0 && controlShare(s, p, goalContinent(s, g)) >= 1) finish(s, true);
+      return;
+    case 'prosperity':
+      s.prosperityDays = hasHighestIncome(s, p) ? s.prosperityDays + 1 : 0;
+      if (s.prosperityDays >= PROSPERITY_DAYS) finish(s, true);
+      return;
+    case 'survival':
+      if (s.day >= goalYears(g) * 365) finish(s, true);
+      return;
+    case 'timeLimit':
+      if (s.day >= goalYears(g) * 365) finish(s, ranking(s)[0]?.id === p);
+      return;
+  }
+}

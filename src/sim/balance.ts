@@ -48,3 +48,33 @@ export function manpowerCapFromPop(pop: number): number {
 export function cellIncomeOf(pop: number, dev: number): number {
   return (pop / 1e6) * Math.sqrt(Math.max(0.05, dev) / 10) * 0.01;
 }
+
+// ---------- Diplomatie ----------
+export const DIPLO_INTERVAL = 30; // Tage zwischen Beziehungs- und Bedrohungs-Durchläufen
+export const REL_DECAY = 2; // Beziehungen nähern sich je Durchlauf um so viel der 0
+export const REL_ALLY_DRIFT = 3; // Verbündete und Lehnsverhältnisse nähern sich je Durchlauf +50
+export const REL_WAR_TARGET = -60; // Kriegserklärung: Angreifer ↔ Opfer
+export const REL_WAR_ALLY = -30; // Angreifer ↔ Verbündete des Opfers
+export const REL_WAR_NEIGHBOR = -10; // Angreifer ↔ Nachbarn des Opfers
+export const REL_BREAK_ALLIANCE = -40;
+export const REL_COMMON_ENEMY = 2; // je Durchlauf, wenn zwei Länder denselben bedrohlichen Nachbarn haben
+export const REL_IMPROVE = 15; // Beziehungen verbessern (Spielerbefehl)
+export const IMPROVE_COST_DAYS = 20; // kostet so viele Tage eigenes Einkommen
+export const IMPROVE_COOLDOWN_DAYS = 90; // je Land, damit Gold nicht alles kauft
+export const THREAT_GROWTH = 40; // Bedrohung je 100 % Wachstum durch Eroberung fremden Kerngebiets
+export const THREAT_WAR = 4; // je Kriegserklärung
+export const THREAT_VASSAL = 12; // je unterworfenem Vasallen
+export const THREAT_DECAY_PER_YEAR = 10;
+export const THREAT_NOTICE = 20; // ab hier verschlechtern sich die Beziehungen der Nachbarn
+export const THREAT_COALITION = 50; // ab hier schließen sich Nachbarn gegen ein Land zusammen
+export const MAX_ALLIANCES = 3;
+export const ALLIANCE_MIN_REL = 25; // so gut müssen die Beziehungen für ein Bündnis sein (mit gemeinsamem Feind: 0)
+export const TRIBUTE_SHARE = 0.2; // Anteil am Einkommen, den ein Vasall täglich abgibt
+export const VASSAL_DEMAND_SCORE = 0.5; // so hoch muss die Kriegsbilanz für eine Unterwerfung sein
+export const INDEPENDENCE_RATIO = 0.8; // KI-Vasall erklärt sich unabhängig ab dieser Stärke relativ zum Lehnsherrn
+
+// ---------- Siegziele ----------
+export const DOMINATION_SHARE = 0.4; // Anteil aller Länderzellen
+export const PROSPERITY_DAYS = 3650; // 10 Jahre höchstes Einkommen in Folge
+export const SURVIVAL_YEARS = 25;
+export const TIME_LIMIT_YEARS = 50;

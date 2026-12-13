@@ -106,12 +106,14 @@ export class MapView {
         const borderR = owner[right] !== o && terrain[i] + terrain[right] > 0;
         const borderD = owner[down] !== o && terrain[i] + terrain[down] > 0;
         const hostile = player >= 0 && o !== NONE && o !== player && s.warMatrix[player * n + o] === 1;
+        const friend = player >= 0 && o !== NONE && o !== player && s.accessMatrix[player * n + o] === 1; // Verbündete, Lehnspartner
         for (let sy = 0; sy < SUB; sy++) {
           for (let sx = 0; sx < SUB; sx++) {
             let rr = r, gg = g, bb = b;
             const edge = (sx === SUB - 1 && borderR) || (sy === SUB - 1 && borderD);
             if (edge && terrain[i]) { rr *= 0.55; gg *= 0.55; bb *= 0.55; }
             if (hostile && (sx + sy + x + y) % 4 === 0) { rr = rr * 0.5 + 120; gg *= 0.5; bb *= 0.5; }
+            else if (friend && (sx - sy + x - y + 64) % 4 === 0) { rr *= 0.6; gg = gg * 0.6 + 50; bb = bb * 0.6 + 90; }
             const p = ((y * SUB + sy) * TW + x * SUB + sx) * 4;
             d[p] = rr; d[p + 1] = gg; d[p + 2] = bb; d[p + 3] = 255;
           }

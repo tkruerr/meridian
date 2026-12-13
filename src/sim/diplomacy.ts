@@ -1,0 +1,257 @@
+// Diplomatie: Beziehungen, Bedrohung, Bündnisse, Lehnsverhältnisse.
+//
+// Beziehungen sind ein Wert −100 … 100 je Länderpaar (symmetrisch). Kriegserklärungen und Eroberung
+// verschlechtern sie, gemeinsame Feinde und Bündnisse verbessern sie, sonst nähern sie sich langsam der 0.
+// Bedrohung (0 … 100) je Land steigt durch Eroberung und Kriegserklärungen und lässt Nachbarn
+// zusammenrücken: erst Bündnisse, ab THREAT_COALITION auch gemeinsame Kriege (siehe ai-diplomacy.ts).
+
+import {
+  ALLIANCE_MIN_REL,
+  DIPLO_INTERVAL,
+  MAX_ALLIANCES,
+  REL_ALLY_DRIFT,
+  REL_COMMON_ENEMY,
+  REL_DECAY,
+  REL_WAR_ALLY,
+  REL_WAR_NEIGHBOR,
+  REL_WAR_TARGET,
+  THREAT_COALITION,
+  THREAT_DECAY_PER_YEAR,
+  THREAT_NOTICE,
+  THREAT_GROWTH,
+  THREAT_WAR,
+  TRIBUTE_SHARE,
+} from './balance';
+import { atWar, hasTruce, rebuildAccessMatrix, rebuildWarMatrix } from './state';
+import { NONE, type GameState, type War } from './types';
+
+// ---------- Beziehungen ----------
+
+export function relation(s: GameState, a: number, b: number): number {
+  if (a === b) return 100;
+  return s.relations[a * s.countries.length + b];
+}
+
+export function addRelation(s: GameState, a: number, b: number, d: number): void {
+  if (a === b || a < 0 || b < 0) return;
+  const n = s.countries.length;
+  const v = Math.max(-100, Math.min(100, Math.round(s.relations[a * n + b] + d)));
+  s.relations[a * n + b] = v;
+  s.relations[b * n + a] = v;
+}
+
+function addThreat(s: GameState, c: number, d: number): void {
+  const k = s.countries[c];
+  k.threat = Math.max(0, Math.min(100, k.threat + d));
+}
+
+// ---------- Bündnisse und Lehnsverhältnisse ----------
+
+export function allied(s: GameState, a: number, b: number): boolean {
+  return s.alliances.some((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a));
+}
+
+export function alliesOf(s: GameState, c: number): number[] {
+  const out: number[] = [];
+  for (const x of s.alliances) {
+    if (x.a === c) out.push(x.b);
+    else if (x.b === c) out.push(x.a);
+  }
+  return out;
+}
+
+export function vassalsOf(s: GameState, c: number): number[] {
+  return s.countries.filter((k) => k.alive && k.overlord === c).map((k) => k.id);
+}
+
+/** Bündnis oder Lehnsverhältnis zwischen a und b. */
+export function linked(s: GameState, a: number, b: number): boolean {
+  const ca = s.countries[a], cb = s.countries[b];
+  return ca.overlord === b || cb.overlord === a || allied(s, a, b);
+}
+
+/** Wer `c` bei einem Angriff beisteht: Verbündete, Lehnsherr und Vasallen. */
+export function defendersOf(s: GameState, c: number): number[] {
+  const out = new Set<number>(alliesOf(s, c));
+  const o = s.countries[c].overlord;
+  if (o >= 0) out.add(o);
+  for (const v of vassalsOf(s, c)) out.add(v);
+  out.delete(c);
+  return [...out].filter((x) => s.countries[x].alive);
+}
+
+export function canAlly(s: GameState, a: number, b: number): boolean {
+  const ca = s.countries[a], cb = s.countries[b];
+  if (!ca || !cb || a === b || !ca.alive || !cb.alive) return false;
+  if (ca.overlord >= 0 || cb.overlord >= 0) return false; // Vasallen schließen keine eigenen Bündnisse
+  if (atWar(s, a, b) || allied(s, a, b)) return false;
+  return alliesOf(s, a).length < MAX_ALLIANCES && alliesOf(s, b).length < MAX_ALLIANCES;
+}
+
+/**
+ * Ein gemeinsamer bedrohlicher Nachbar von a und b (oder −1): ein Land mit spürbarer Bedrohung,
+ * das an beide grenzt oder mit einem von beiden im Krieg liegt.
+ */
+export function commonThreat(s: GameState, a: number, b: number): number {
+  let best = -1, bestT = THREAT_NOTICE - 1;
+  const na = s.stats[a].neighbors, nb = s.stats[b].neighbors;
+  for (const x of na) {
+    if (x === b || !s.countries[x].alive) continue;
+    const near = nb.includes(x) || atWar(s, b, x) || atWar(s, a, x);
+    if (near && s.countries[x].threat > bestT) { bestT = s.countries[x].threat; best = x; }
+  }
+  return best;
+}
+
+/** Nimmt die KI `ai` ein Bündnis mit `from` an? */
+export function aiAcceptsAlliance(s: GameState, ai: number, from: number): boolean {
+  if (!canAlly(s, ai, from)) return false;
+  if (s.countries[from].threat >= THREAT_COALITION) return false;
+  const r = relation(s, ai, from);
+  if (r >= ALLIANCE_MIN_REL) return true;
+  return r >= 0 && commonThreat(s, ai, from) >= 0;
+}
+
+export function formAlliance(s: GameState, a: number, b: number): boolean {
+  if (!canAlly(s, a, b)) return false;
+  s.alliances.push({ a, b, since: s.day });
+  rebuildAccessMatrix(s);
+  s.events.push({ type: 'allianceFormed', a, b });
+  return true;
+}
+
+export function breakAlliance(s: GameState, a: number, b: number, by: number, penalty: number): boolean {
+  const before = s.alliances.length;
+  s.alliances = s.alliances.filter((x) => !((x.a === a && x.b === b) || (x.a === b && x.b === a)));
+  if (s.alliances.length === before) return false;
+  addRelation(s, a, b, penalty);
+  rebuildAccessMatrix(s);
+  s.events.push({ type: 'allianceBroken', a, b, by });
+  return true;
+}
+
+// ---------- Kriege ----------
+
+/** Legt einen Krieg an, ohne Bedingungen zu prüfen. */
+export function openWar(s: GameState, a: number, b: number): War {
+  const war: War = {
+    a, b, start: s.day, takenA: 0, takenB: 0,
+    cellsA0: s.stats[a].cells, cellsB0: s.stats[b].cells, lastOffer: s.day,
+  };
+  s.wars.push(war);
+  rebuildWarMatrix(s);
+  s.events.push({ type: 'war', a, b });
+  return war;
+}
+
+function mayJoin(s: GameState, j: number, enemy: number): boolean {
+  return j !== enemy && s.countries[j].alive && !atWar(s, j, enemy) && !hasTruce(s, j, enemy) && !linked(s, j, enemy);
+}
+
+/**
+ * Folgen einer Kriegserklärung von a an b: Beziehungen, Bedrohung und Beistand.
+ * Verbündete, Lehnsherr und Vasallen von b treten dem Krieg gegen a bei; Vasallen von a kämpfen für a.
+ * Beitritte lösen keine weiteren Beitritte aus, damit kein Weltkrieg aus einem Grenzkonflikt wird.
+ */
+export function onWarDeclared(s: GameState, a: number, b: number, independence = false): void {
+  addRelation(s, a, b, REL_WAR_TARGET);
+  if (!independence) {
+    addThreat(s, a, THREAT_WAR);
+    for (const al of alliesOf(s, b)) addRelation(s, a, al, REL_WAR_ALLY);
+    for (const n of s.stats[b].neighbors) if (n !== a) addRelation(s, a, n, REL_WAR_NEIGHBOR);
+  }
+  for (const j of defendersOf(s, b)) {
+    if (j === a || !mayJoin(s, j, a)) continue;
+    openWar(s, j, a);
+    s.events.push({ type: 'callToArms', ally: j, helps: b, against: a });
+  }
+  for (const j of vassalsOf(s, a)) {
+    if (!mayJoin(s, j, b)) continue;
+    openWar(s, j, b);
+    s.events.push({ type: 'callToArms', ally: j, helps: a, against: b });
+  }
+}
+
+
+/** Ein ausgeschiedenes Land verlässt alle Bündnisse; seine Vasallen werden frei. */
+export function onEliminated(s: GameState, c: number): void {
+  s.alliances = s.alliances.filter((x) => x.a !== c && x.b !== c);
+  for (const k of s.countries) if (k.overlord === c) k.overlord = -1;
+  s.countries[c].overlord = -1;
+  rebuildAccessMatrix(s);
+}
+
+// ---------- Täglich und periodisch ----------
+
+export function diplomacyStep(s: GameState): void {
+  // Tribut der Vasallen und Abbau der Bedrohung: täglich
+  for (const c of s.countries) {
+    if (!c.alive) continue;
+    if (c.threat > 0) c.threat = Math.max(0, c.threat - THREAT_DECAY_PER_YEAR / 365);
+    if (c.overlord < 0) continue;
+    const tribute = Math.max(0, s.stats[c.id].income) * TRIBUTE_SHARE;
+    c.treasury -= tribute;
+    s.countries[c.overlord].treasury += tribute;
+  }
+  if (s.day % DIPLO_INTERVAL === 0) {
+    threatStep(s);
+    relationsStep(s);
+  }
+}
+
+/**
+ * Bedrohung aus Wachstum: Zunahme an gehaltenem fremdem Kerngebiet seit dem letzten Durchlauf,
+ * gemessen an der eigenen Größe. Netto gerechnet, damit hin und her wechselnde Frontzellen nicht zählen.
+ */
+function threatStep(s: GameState): void {
+  const foreign = new Int32Array(s.countries.length);
+  for (let k = 0; k < s.landCells.length; k++) {
+    const i = s.landCells[k];
+    const o = s.owner[i], core = s.core[i];
+    if (o !== NONE && core !== NONE && core !== o) foreign[o]++;
+  }
+  for (const c of s.countries) {
+    const now = foreign[c.id];
+    const gain = c.foreignCells >= 0 ? now - c.foreignCells : 0;
+    c.foreignCells = now;
+    if (gain > 0 && c.alive) addThreat(s, c.id, (THREAT_GROWTH * gain) / Math.max(50, s.stats[c.id].cells - gain));
+  }
+}
+
+function relationsStep(s: GameState): void {
+  const n = s.countries.length;
+  const R = s.relations;
+  const alive = s.countries.map((c) => c.alive);
+  // Drift: Partner Richtung +50, alle anderen Richtung 0
+  for (let a = 0; a < n; a++) {
+    if (!alive[a]) continue;
+    for (let b = a + 1; b < n; b++) {
+      if (!alive[b]) continue;
+      const r = R[a * n + b];
+      let v = r;
+      if (linked(s, a, b)) v = r < 50 ? Math.min(50, r + REL_ALLY_DRIFT) : r;
+      else if (r > 0) v = Math.max(0, r - REL_DECAY);
+      else if (r < 0) v = Math.min(0, r + REL_DECAY);
+      if (v !== r) { R[a * n + b] = v; R[b * n + a] = v; }
+    }
+  }
+  // Bedrohung: Nachbarn misstrauen dem Bedroher und rücken untereinander zusammen
+  for (const x of s.countries) {
+    if (!x.alive || x.threat < THREAT_NOTICE) continue;
+    const nbs = s.stats[x.id].neighbors.filter((k) => alive[k] && s.countries[k].overlord !== x.id);
+    const hit = -Math.round(x.threat / 10);
+    for (const k of nbs) addRelation(s, k, x.id, hit);
+    for (let i = 0; i < nbs.length; i++)
+      for (let j = i + 1; j < nbs.length; j++) addRelation(s, nbs[i], nbs[j], REL_COMMON_ENEMY);
+  }
+  // Gemeinsamer Kriegsgegner verbindet
+  const enemies = new Map<number, number[]>();
+  for (const w of s.wars) {
+    (enemies.get(w.a) ?? enemies.set(w.a, []).get(w.a)!).push(w.b);
+    (enemies.get(w.b) ?? enemies.set(w.b, []).get(w.b)!).push(w.a);
+  }
+  for (const [, side] of enemies) {
+    for (let i = 0; i < side.length; i++)
+      for (let j = i + 1; j < side.length; j++) addRelation(s, side[i], side[j], REL_COMMON_ENEMY);
+  }
+}
