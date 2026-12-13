@@ -57,3 +57,7 @@ svg.i{width:16px;height:16px}
 .rank li{display:flex;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
 .rank li.me{color:var(--acc)}.rank .flag{width:12px;height:12px;border-radius:3px;display:inline-block}.rank .grow{flex:1}
 .result{top:30%;text-align:left}.result h2{font-size:28px}
+/* Hinweis auf eine neue Version in der Leiste */
+.top .update{border-color:var(--acc);animation:update-pulse 2.4s ease-in-out infinite}
+@keyframes update-pulse{50%{box-shadow:0 0 0 4px rgba(255,107,74,.3)}}
+@media (prefers-reduced-motion:reduce){.top .update{animation:none}}
