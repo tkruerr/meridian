@@ -5,7 +5,8 @@ import { applyCommand, atWar, canDeclareWar, createGame, dateOf, hasTruce, recru
 import { IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
 
-const SPEEDS = [0, 1, 3, 8, 20]; // Spieltage pro Sekunde
+const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
+const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
 const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X };
 const icon = (n: keyof typeof ICONS) => { const e = createElement(ICONS[n]); e.setAttribute('class', 'i'); return e.outerHTML; };
 const esc = (v: unknown) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -22,7 +23,7 @@ const rgb = (c: number[]) => `rgb(${c[0]},${c[1]},${c[2]})`;
 let s: GameState;
 const view = new MapView();
 let speed = 0;
-let lastSpeed = 2;
+let lastSpeed = 1;
 let started = false;
 const selected = new Set<number>();
 const log: { day: number; text: string; cls: string }[] = [];
@@ -236,8 +237,8 @@ function act(a: string, v: number) {
     case 'save': void saveNow(); return;
     case 'import': fileInput.click(); return;
     case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); view.invalidate(); break;
-    case 'play': s.player = v; started = true; speed = 2; view.invalidate(); break;
-    case 'watch': s.player = -1; started = true; speed = 2; break;
+    case 'play': s.player = v; started = true; speed = 1; view.invalidate(); break;
+    case 'watch': s.player = -1; started = true; speed = 1; break;
     case 'recruit': { const army = applyCommand(s, p, { t: 'recruit' }); if (army) { const last = s.armies[s.armies.length - 1]; selected.clear(); selected.add(last.id); } break; }
     case 'war': applyCommand(s, p, { t: 'declareWar', target: v }); view.invalidate(); break;
     case 'peace': applyCommand(s, p, { t: 'offerPeace', target: v }); break;
@@ -295,7 +296,7 @@ function renderDynamic() {
 
 function topBar(): string {
   const p = s.player;
-  const sp = SPEEDS.map((_, i) => `<button data-a="speed" data-v="${i}" aria-pressed="${speed === i}" aria-label="speed ${i}">${i === 0 ? icon('Pause') : i === 1 ? icon('Play') : icon('FastForward') + (i - 1)}</button>`).join('');
+  const sp = SPEEDS.map((_, i) => `<button data-a="speed" data-v="${i}" aria-pressed="${speed === i}" aria-label="speed ${i}">${i === 0 ? icon('Pause') : (i === 1 ? icon('Play') : icon('FastForward')) + SPEED_LABELS[i]}</button>`).join('');
   let stats = '';
   if (p >= 0) {
     const c = s.countries[p], st = s.stats[p];
@@ -303,14 +304,14 @@ function topBar(): string {
       <span class="stat" title="${esc(t('gold'))}">${icon('Coins')}<b>${fmt(c.treasury)}</b> (${st.income - st.upkeep >= 0 ? '+' : ''}${fmt(st.income - st.upkeep)})</span>
       <span class="stat" title="${esc(t('manpower'))}">${icon('Users')}<b>${fmt(c.manpower)}</b></span>
       <span class="stat" title="${esc(t('army'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b></span>`;
-  } else stats = `<span class="stat"><b>meridian</b></span>`;
+  } else stats = `<span class="stat"><img src="./logo/meridian-icon-hell.svg" alt="" class="mark"><b>meridian</b></span>`;
   return `${stats}<span class="grow"></span><span class="stat">${icon('Calendar')}${esc(dateOf(s))}</span>
     <span class="speed">${sp}</span><button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="lang">${icon('Languages')}${esc(t('lang'))}</button>`;
 }
 
 function startPanel(): string {
   const c = view.selectedCountry;
-  return `<div class="start"><h1>meridian</h1><p>${esc(t('pick'))}</p>
+  return `<div class="start"><h1><img src="./logo/meridian-dunkel.svg" alt="meridian" class="logo"></h1><p>${esc(t('pick'))}</p>
     ${c >= 0 ? `<div class="row"><button data-a="play" data-v="${c}" aria-pressed="true">${icon('Play')}${esc(t('play', { name: name(c) }))}</button></div>` : ''}
     <div class="row"><button data-a="watch">${esc(t('watch'))}</button>${saves.some((e) => e.kind !== 'backup') ? `<button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>` : ''}</div><p class="hint">${esc(t('help'))}</p></div>`;
 }
