@@ -1,10 +1,10 @@
 // Speichern und Laden als JSON. Typisierte Arrays werden als Base64 abgelegt.
 
-import { SAVE_VERSION, rebuildWarMatrix, updateGeography, updateStats } from './state';
+import { SAVE_VERSION, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
 import type { GameState } from './types';
 
-const TYPED = ['terrain', 'landCells', 'owner', 'core', 'pop', 'cellIncome'] as const;
-const DERIVED = ['stats', 'warMatrix', 'events', 'ownerVersion', 'warVersion'] as const;
+const TYPED = ['terrain', 'landCells', 'owner', 'core', 'pop', 'cellIncome', 'relations'] as const;
+const DERIVED = ['stats', 'warMatrix', 'accessMatrix', 'events', 'ownerVersion', 'warVersion'] as const;
 
 function toB64(a: ArrayBufferView): string {
   const bytes = new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
@@ -40,7 +40,9 @@ export function loadGame(json: string): GameState {
     core: new Uint16Array(fromB64(o.core)),
     pop: new Float32Array(fromB64(o.pop)),
     cellIncome: new Float32Array(fromB64(o.cellIncome)),
+    relations: new Int8Array(fromB64(o.relations)),
     warMatrix: new Uint8Array(o.countries.length ** 2),
+    accessMatrix: new Uint8Array(o.countries.length ** 2),
     stats: o.countries.map(() => ({
       cells: 0, occupied: 0, pop: 0, area: 0, income: 0, upkeep: 0, manpowerCap: 0, armyStrength: 0, armies: 0,
       labelX: 0, labelY: 0, labelW: 0, labelCells: 0, samples: [], neighbors: [],
@@ -50,6 +52,7 @@ export function loadGame(json: string): GameState {
     warVersion: 0,
   } as GameState;
   rebuildWarMatrix(s);
+  rebuildAccessMatrix(s);
   updateStats(s);
   updateGeography(s);
   return s;

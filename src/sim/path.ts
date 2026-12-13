@@ -1,11 +1,11 @@
 import { SEA_PATH_COST } from './balance';
-import { atWar } from './state';
+import { atWar, hasAccess } from './state';
 import { NONE, type GameState } from './types';
 import { DIRS8, neighbor } from './grid';
 
 /**
- * A*-Wegsuche auf dem Raster. Armeen dürfen eigenes Gebiet, Gebiet von Kriegsgegnern,
- * herrenloses Land und das Meer (Truppentransport) betreten – nicht aber neutrale Länder.
+ * A*-Wegsuche auf dem Raster. Armeen dürfen eigenes Gebiet, Gebiet von Kriegsgegnern und
+ * Verbündeten (auch Lehnsherr und Vasall), herrenloses Land und das Meer (Truppentransport) betreten – nicht aber neutrale Länder.
  */
 export class PathFinder {
   private g: Float32Array;
@@ -29,7 +29,7 @@ export class PathFinder {
   static passable(s: GameState, cell: number, who: number): boolean {
     if (s.terrain[cell] === 0) return true;
     const o = s.owner[cell];
-    return o === NONE || o === who || atWar(s, who, o);
+    return o === NONE || o === who || atWar(s, who, o) || hasAccess(s, who, o);
   }
 
   /** Liefert die Zellfolge ohne die Startzelle, oder null. */

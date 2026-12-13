@@ -1,10 +1,12 @@
-// Ein Spieltag. Reihenfolge: Bewegung → Kampf → Belagerung → Front → Wirtschaft → Ausscheiden → KI.
+// Ein Spieltag. Reihenfolge: Bewegung → Kampf → Belagerung → Front → Wirtschaft → Diplomatie → Ausscheiden → Siegziele → KI.
 
 import { DEFEND_INTERVAL, FLIP_INTERVAL, LABEL_INTERVAL, MANPOWER_REGEN_YEARS } from './balance';
 import { aiStep } from './ai';
+import { diplomacyStep, onEliminated } from './diplomacy';
+import { checkVictory } from './victory';
 import { defendStep, flipStep, battleStep, moveStep, siegeStep } from './war';
 import { teleportHome } from './actions';
-import { atWar } from './state';
+import { atWar, hasAccess } from './state';
 import { NONE } from './types';
 import { rebuildWarMatrix, updateGeography, updateStats } from './state';
 import type { GameState } from './types';
@@ -20,7 +22,9 @@ export function tick(s: GameState): void {
   expelStep(s);
   updateStats(s);
   economyStep(s);
+  diplomacyStep(s);
   eliminationStep(s);
+  checkVictory(s);
   if (s.day % LABEL_INTERVAL === 0) updateGeography(s);
   s.truces = s.truces.filter((t) => t.until > s.day);
   aiStep(s);
@@ -31,7 +35,7 @@ export function expelStep(s: GameState): void {
   for (const a of s.armies) {
     if (s.terrain[a.cell] === 0) continue;
     const o = s.owner[a.cell];
-    if (o === a.owner || o === NONE || atWar(s, a.owner, o)) continue;
+    if (o === a.owner || o === NONE || atWar(s, a.owner, o) || hasAccess(s, a.owner, o)) continue;
     teleportHome(s, a);
   }
 }
@@ -59,6 +63,7 @@ export function eliminationStep(s: GameState): void {
     s.armies = s.armies.filter((a) => a.owner !== c.id);
     s.wars = s.wars.filter((w) => w.a !== c.id && w.b !== c.id);
     rebuildWarMatrix(s);
+    onEliminated(s, c.id);
   }
 }
 

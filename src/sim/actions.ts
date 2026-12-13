@@ -3,23 +3,46 @@
 
 import {
   ARMY_SIZE,
+  IMPROVE_COOLDOWN_DAYS,
+  IMPROVE_COST_DAYS,
   MIN_ARMY,
   MIN_RECRUIT,
   RECRUIT_COST_PER_1000,
+  REL_BREAK_ALLIANCE,
+  REL_IMPROVE,
+  THREAT_VASSAL,
   TRUCE_DAYS,
+  VASSAL_DEMAND_SCORE,
   WAR_GOAL,
   WAR_TIRED_DAYS,
 } from './balance';
+import {
+  addRelation,
+  aiAcceptsAlliance,
+  alliesOf,
+  breakAlliance,
+  formAlliance,
+  linked,
+  onWarDeclared,
+  openWar,
+  vassalsOf,
+} from './diplomacy';
 import { cellDistance } from './grid';
 import { PathFinder } from './path';
-import { atWar, enemiesOf, findWar, rebuildWarMatrix } from './state';
+import { atWar, enemiesOf, findWar, hasTruce, rebuildAccessMatrix, rebuildWarMatrix } from './state';
 import type { Army, GameState, War } from './types';
+
+export type PeaceTerms = 'status' | 'vassal';
 
 export type Command =
   | { t: 'declareWar'; target: number }
-  | { t: 'offerPeace'; target: number }
-  | { t: 'acceptPeace'; target: number }
+  | { t: 'offerPeace'; target: number; terms?: PeaceTerms }
+  | { t: 'acceptPeace'; target: number; terms?: PeaceTerms }
   | { t: 'rejectPeace'; target: number }
+  | { t: 'proposeAlliance'; target: number }
+  | { t: 'breakAlliance'; target: number }
+  | { t: 'improveRelations'; target: number }
+  | { t: 'independence' }
   | { t: 'recruit' }
   | { t: 'move'; ids: number[]; cell: number }
   | { t: 'merge'; ids: number[] }
@@ -38,11 +61,26 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
     case 'declareWar':
       return declareWar(s, who, cmd.target);
     case 'offerPeace':
-      return offerPeace(s, who, cmd.target);
+      return offerPeace(s, who, cmd.target, cmd.terms ?? 'status');
     case 'acceptPeace':
       if (!findWar(s, who, cmd.target)) return false;
+      if (cmd.terms === 'vassal') {
+        // `who` nimmt die Unterwerfung durch `target` an
+        if (!canVassalize(s, cmd.target, who)) return false;
+        makePeace(s, who, cmd.target);
+        vassalize(s, who, cmd.target);
+        return true;
+      }
       makePeace(s, who, cmd.target);
       return true;
+    case 'proposeAlliance':
+      return proposeAlliance(s, who, cmd.target);
+    case 'breakAlliance':
+      return breakAlliance(s, who, cmd.target, who, REL_BREAK_ALLIANCE);
+    case 'improveRelations':
+      return improveRelations(s, who, cmd.target);
+    case 'independence':
+      return declareIndependence(s, who);
     case 'rejectPeace':
       s.events.push({ type: 'peaceRejected', from: who, to: cmd.target });
       return true;
@@ -59,24 +97,89 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
   }
 }
 
-export function hasTruce(s: GameState, a: number, b: number): boolean {
-  return s.truces.some((t) => ((t.a === a && t.b === b) || (t.a === b && t.b === a)) && t.until > s.day);
-}
+export { hasTruce };
 
+/** Vasallen erklären keine Kriege (außer der Unabhängigkeit); Verbündete und Lehnspartner sind tabu. */
 export function canDeclareWar(s: GameState, a: number, b: number): boolean {
   const ca = s.countries[a], cb = s.countries[b];
-  return !!ca && !!cb && a !== b && ca.alive && cb.alive && !atWar(s, a, b) && !hasTruce(s, a, b);
+  return !!ca && !!cb && a !== b && ca.alive && cb.alive && ca.overlord < 0 && !atWar(s, a, b) &&
+    !hasTruce(s, a, b) && !linked(s, a, b);
 }
 
 export function declareWar(s: GameState, a: number, b: number): boolean {
   if (!canDeclareWar(s, a, b)) return false;
-  const war: War = {
-    a, b, start: s.day, takenA: 0, takenB: 0,
-    cellsA0: s.stats[a].cells, cellsB0: s.stats[b].cells, lastOffer: s.day,
-  };
-  s.wars.push(war);
-  rebuildWarMatrix(s);
-  s.events.push({ type: 'war', a, b });
+  openWar(s, a, b);
+  onWarDeclared(s, a, b);
+  return true;
+}
+
+// ---------- Bündnisse, Beziehungen, Lehnsverhältnisse ----------
+
+/** Bündnisangebot. Die KI entscheidet sofort; ein KI-Angebot an den Spieler nimmt dieser mit demselben Befehl an. */
+export function proposeAlliance(s: GameState, from: number, to: number): boolean {
+  if (aiAcceptsAlliance(s, to, from)) return formAlliance(s, from, to);
+  s.events.push({ type: 'allianceRejected', from, to });
+  return false;
+}
+
+export function improveCost(s: GameState, c: number): number {
+  return Math.max(1, s.stats[c].income * IMPROVE_COST_DAYS);
+}
+
+export function canImproveRelations(s: GameState, a: number, b: number): boolean {
+  const ca = s.countries[a], cb = s.countries[b];
+  return !!ca && !!cb && a !== b && ca.alive && cb.alive && !atWar(s, a, b) && ca.nextImprove <= s.day &&
+    ca.treasury >= improveCost(s, a);
+}
+
+export function improveRelations(s: GameState, a: number, b: number): boolean {
+  if (!canImproveRelations(s, a, b)) return false;
+  const ca = s.countries[a];
+  ca.treasury -= improveCost(s, a);
+  ca.nextImprove = s.day + IMPROVE_COOLDOWN_DAYS;
+  addRelation(s, a, b, REL_IMPROVE);
+  s.events.push({ type: 'relationsImproved', a, b });
+  return true;
+}
+
+/** Kann `overlord` das Land `v` unterwerfen? Nur kleinere, freie Länder; Vasallen halten keine eigenen Vasallen. */
+export function canVassalize(s: GameState, overlord: number, v: number): boolean {
+  const o = s.countries[overlord], c = s.countries[v];
+  return !!o && !!c && o.alive && c.alive && overlord !== v && o.overlord < 0 && c.overlord < 0 &&
+    s.stats[v].cells < s.stats[overlord].cells;
+}
+
+/** Nimmt die KI `c` die Unterwerfung durch `demander` an? Nur bei klar verlorenem Krieg. */
+export function aiAcceptsVassal(s: GameState, c: number, demander: number): boolean {
+  const war = findWar(s, c, demander);
+  if (!war || !canVassalize(s, demander, c)) return false;
+  return warScore(s, war, c) <= -VASSAL_DEMAND_SCORE;
+}
+
+/** Macht `v` zum Vasallen von `overlord`. Bündnisse von `v` enden, eigene Vasallen werden frei. */
+export function vassalize(s: GameState, v: number, overlord: number): void {
+  for (const al of alliesOf(s, v)) breakAlliance(s, v, al, overlord, 0);
+  for (const sub of vassalsOf(s, v)) s.countries[sub].overlord = -1;
+  s.countries[v].overlord = overlord;
+  // Kriege des Vasallen gegen Partner des Lehnsherrn enden
+  for (const e of enemiesOf(s, v)) if (e === overlord || linked(s, overlord, e)) makePeace(s, v, e);
+  const k = s.countries[overlord];
+  k.threat = Math.min(100, k.threat + THREAT_VASSAL);
+  rebuildAccessMatrix(s);
+  s.events.push({ type: 'vassalized', vassal: v, overlord });
+}
+
+export function declareIndependence(s: GameState, v: number): boolean {
+  const c = s.countries[v];
+  if (!c || !c.alive || c.overlord < 0) return false;
+  const o = c.overlord;
+  c.overlord = -1;
+  rebuildAccessMatrix(s);
+  s.events.push({ type: 'independence', vassal: v, overlord: o });
+  if (!atWar(s, v, o)) {
+    openWar(s, v, o);
+    onWarDeclared(s, v, o, true);
+  }
   return true;
 }
 
@@ -123,15 +226,22 @@ export function aiWarGoalReached(s: GameState, c: number, enemy: number): boolea
   return terr >= WAR_GOAL || (duration > WAR_TIRED_DAYS && terr > 0.05);
 }
 
-export function offerPeace(s: GameState, from: number, to: number): boolean {
+export function offerPeace(s: GameState, from: number, to: number, terms: PeaceTerms = 'status'): boolean {
   const war = findWar(s, from, to);
   if (!war) return false;
+  if (terms === 'vassal' && !canVassalize(s, from, to)) return false;
   if (to === s.player) {
-    s.events.push({ type: 'peaceOffer', from, to });
+    s.events.push(terms === 'vassal' ? { type: 'vassalDemand', from, to } : { type: 'peaceOffer', from, to });
     war.lastOffer = s.day;
     return true;
   }
-  if (aiAcceptsPeace(s, to, from)) {
+  if (terms === 'vassal') {
+    if (aiAcceptsVassal(s, to, from)) {
+      makePeace(s, from, to);
+      vassalize(s, to, from);
+      return true;
+    }
+  } else if (aiAcceptsPeace(s, to, from)) {
     makePeace(s, from, to);
     return true;
   }

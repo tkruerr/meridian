@@ -9,6 +9,7 @@ import {
   techFromDev,
 } from './balance';
 import { DIRS8, cellLat, neighbor, wrapX } from './grid';
+import { continentOf } from './continents';
 import { hashString } from './rng';
 import {
   NONE,
@@ -21,7 +22,7 @@ import {
   type Settings,
 } from './types';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 function emptyStats(): CountryStats {
   return {
@@ -65,6 +66,11 @@ export function createGame(scn: Scenario, seed = 1, settings: Partial<Settings> 
       costFactor: costFactorFromDev(dev),
       aggression: 0.2 + (h % 1000) / 1250, // 0.2 … 1.0
       alive: true,
+      continent: continentOf(c.tag),
+      overlord: -1,
+      threat: 0,
+      foreignCells: 0,
+      nextImprove: 0,
     };
   });
 
@@ -97,9 +103,14 @@ export function createGame(scn: Scenario, seed = 1, settings: Partial<Settings> 
     nextArmyId: 1,
     wars: [],
     truces: [],
+    alliances: [],
+    relations: new Int8Array(n * n),
     warMatrix: new Uint8Array(n * n),
+    accessMatrix: new Uint8Array(n * n),
+    result: null,
+    prosperityDays: 0,
     player: -1,
-    settings: { aiAggression: 1, ...settings },
+    settings: { aiAggression: 1, victory: { type: 'endless' }, ...settings },
     events: [],
     ownerVersion: 0,
     warVersion: 0,
@@ -127,6 +138,25 @@ export function rebuildWarMatrix(s: GameState): void {
     s.warMatrix[w.b * n + w.a] = 1;
   }
   s.warVersion++;
+}
+
+/** Durchmarschrecht: Verbündete sowie Lehnsherr und Vasall dürfen das Land des anderen betreten. */
+export function hasAccess(s: GameState, a: number, b: number): boolean {
+  if (a === NONE || b === NONE || a === b) return false;
+  return s.accessMatrix[a * s.countries.length + b] === 1;
+}
+
+export function rebuildAccessMatrix(s: GameState): void {
+  const n = s.countries.length;
+  s.accessMatrix.fill(0);
+  const set = (a: number, b: number) => { s.accessMatrix[a * n + b] = 1; s.accessMatrix[b * n + a] = 1; };
+  for (const al of s.alliances) set(al.a, al.b);
+  for (const c of s.countries) if (c.overlord >= 0) set(c.id, c.overlord);
+  s.warVersion++; // Karte zeichnet Verbündete neu
+}
+
+export function hasTruce(s: GameState, a: number, b: number): boolean {
+  return s.truces.some((t) => ((t.a === a && t.b === b) || (t.a === b && t.b === a)) && t.until > s.day);
 }
 
 export function enemiesOf(s: GameState, c: number): number[] {

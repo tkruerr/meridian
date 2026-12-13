@@ -5,4 +5,4 @@ export { migrate, migrations, type Migration, type RawSave } from './migrations'
 export { DB_NAME, IdbSaveStore, requestPersistence, type SaveEntry, type SaveKind, type SaveStore } from './store';
 export { AUTOSAVE_SLOTS, autosave, loadFromSlot, saveToSlot } from './slots';
 export { exportSlot, fileNameFor, importFile } from './file';
-export { GAME_VERSION } from './version';
+export { BUILD_ID, BUILD_TIME, GAME_VERSION } from './version';

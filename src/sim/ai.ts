@@ -3,6 +3,8 @@
 
 import { AI_MAX_ARMIES, MIN_RECRUIT, OVEREXTENSION_LIMIT, WAR_GRACE_DAYS, overextension } from './balance';
 import { canDeclareWar, declareWar, aiAcceptsPeace, aiWarGoalReached, offerPeace, orderMove, recruit, recruitCost } from './actions';
+import { aiDiplomacy, defensePower } from './ai-diplomacy';
+import { relation } from './diplomacy';
 import { cellDistance } from './grid';
 import { rand } from './rng';
 import { enemiesOf, findWar } from './state';
@@ -27,6 +29,7 @@ function power(s: GameState, c: number): number {
 function think(s: GameState, id: number): void {
   const c = s.countries[id];
   const st = s.stats[id];
+  const acted = aiDiplomacy(s, id);
   const enemies = enemiesOf(s, id);
 
   // 1. Rekrutieren: solange Geld, Reserve und Unterhalt es zulassen. Große Länder dürfen mehr Armeen
@@ -61,12 +64,13 @@ function think(s: GameState, id: number): void {
   // 3. Krieg erklären – überdehnte Länder müssen ihre Eroberungen erst verdauen.
   const oe = overextension(st.cells, st.occupied);
   const agg = c.aggression * s.settings.aiAggression * Math.max(0, 1 - oe / OVEREXTENSION_LIMIT);
-  if (enemies.length === 0 && s.day > WAR_GRACE_DAYS && st.armies > 0 && rand(s) < 0.004 * agg) {
+  if (!acted && enemies.length === 0 && s.day > WAR_GRACE_DAYS && st.armies > 0 && rand(s) < 0.004 * agg) {
     const mine = power(s, id);
     let best = -1, bestRatio = 0.75;
     for (const n of st.neighbors) {
       if (!canDeclareWar(s, id, n)) continue;
-      const ratio = power(s, n) / Math.max(1, mine);
+      // Verbündete des Ziels schrecken ab, gute Beziehungen auch
+      const ratio = (defensePower(s, n) / Math.max(1, mine)) * (1 + relation(s, id, n) / 200);
       if (ratio < bestRatio) { bestRatio = ratio; best = n; }
     }
     if (best >= 0) declareWar(s, id, best);

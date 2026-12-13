@@ -11,6 +11,26 @@ npm test           # Simulationstests
 npm run data:fetch && npm run data:build   # Weltdaten neu bauen (optional)
 ```
 
+## Updates verteilen
+
+Jeder Merge auf `main` wird geprüft und lässt sich ohne Handarbeit spielen:
+
+1. **GitHub Actions** (`.github/workflows/ci.yml`) prüft jeden Pull Request und jeden Stand auf `main`: Typen, Tests, Build.
+2. **Lokal spielen** (aktuell): `git pull && npm install && npm run build && npm run preview`. Ein schon offenes Spiel im Browser merkt den neuen Build und bietet das Update an.
+   Optional später **Cloudflare Pages** (siehe unten): baut `main` neu und stellt es online. Schlägt ein Test fehl, bricht der Build ab und die bisherige Version bleibt online.
+3. **Im Spiel**: Jeder Build legt `version.json` (Version, Commit, Zeit) neben `index.html`. Das laufende Spiel fragt sie beim Start, alle 15 Minuten und beim Zurückkehren in den Tab ab. Ist online eine neuere Version, erscheint oben rechts der Knopf „Neue Version“. Ein Klick speichert das laufende Spiel automatisch (Autosave) und lädt neu. Version und Build stehen unten im Spielstände-Fenster.
+
+Offline läuft weiter die zuletzt geladene Version; der Service Worker holt `index.html` immer zuerst aus dem Netz.
+
+### Später online stellen: Cloudflare Pages (kostenlos, Repo bleibt privat)
+
+1. Bei [dash.cloudflare.com](https://dash.cloudflare.com) anmelden, **Workers & Pages → Erstellen → Pages → Mit Git verbinden**.
+2. GitHub verbinden und nur das Repository `meridian` freigeben.
+3. Einstellungen: Produktionszweig `main`, Framework „Keines“, Build-Befehl `npm test && npm run build`, Ausgabeverzeichnis `dist`. Die Node-Version kommt aus `.node-version`.
+4. Speichern. Das Spiel ist danach unter `https://<projektname>.pages.dev` erreichbar und lässt sich dort als App installieren bzw. offline spielen.
+
+Die Versionsnummer steht in `package.json`. Für größere Updates dort erhöhen (z. B. `npm version minor --no-git-tag-version`); für den Update-Hinweis reicht aber jeder neue Commit.
+
 ## Aufbau
 
 - `tools/build-world.mjs` – baut aus Natural-Earth-Daten (gemeinfrei) das Weltraster (900 × 450 Zellen, 0,4°) und 199 Länder mit Hauptstädten nach `public/data/`.
@@ -19,5 +39,13 @@ npm run data:fetch && npm run data:build   # Weltdaten neu bauen (optional)
   - `types.ts` Datentypen, `balance.ts` alle Balancewerte
   - `state.ts` Spielstart und Kennzahlen, `actions.ts` Befehle (Krieg, Frieden, Rekrutieren, Bewegen …)
   - `war.ts` Bewegung, Kampf, Eroberung, Frontglättung, `ai.ts` Bot-KI, `tick.ts` ein Spieltag
+  - `diplomacy.ts` Beziehungen, Bedrohung, Bündnisse, Vasallen; `ai-diplomacy.ts` Bündnissuche, Koalitionen, Unterwerfung
+  - `victory.ts` Siegziele (Endlos, Vorherrschaft, Kontinent, Wohlstand, Überleben, Zeitlimit) und Punktzahl
+  - `continents.ts` Kontinent je Land (für das Ziel Kontinent)
   - `path.ts` A*-Wegsuche, `save.ts` Speichern/Laden
+- `src/ui/audio.ts` – Klang: Effekte und generative Ambient-Musik (Frieden/Krieg) live per Web Audio API, ohne Audiodateien. Lautstärke für Gesamt/Musik/Effekte und Stumm (Taste M) im Klangmenü.
 - `tests/` – Vitest-Tests (u. a. 10 Jahre KI-Welt, Determinismus, Speichern/Laden).
+
+## Klang und Lizenzen
+
+Alle Klänge werden im Code erzeugt, es gibt keine fremden Audiodateien und damit keine Lizenzpflichten. Wer später echte Aufnahmen möchte, findet gemeinfreie (CC0) Quellen bei [Kenney](https://kenney.nl/assets/interface-sounds) (UI-Klänge) und auf [OpenGameArt](https://opengameart.org/content/cc0-music-1) (CC0-Musik). Dateien dann nach `public/audio/` legen und im Service Worker mit cachen.
