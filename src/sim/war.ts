@@ -91,9 +91,12 @@ export function updateGuard(s: GameState): void {
     guardOwner = new Uint16Array(N);
   }
   guardTick++;
+  if (s.wars.length === 0) return;
   const { W, H } = s;
+  const fighting = new Uint8Array(s.countries.length);
+  for (const w of s.wars) { fighting[w.a] = 1; fighting[w.b] = 1; }
   for (const a of s.armies) {
-    if (a.retreating) continue;
+    if (a.retreating || !fighting[a.owner]) continue; // ohne Krieg wird ohnehin nichts erobert
     for (let dy = -GUARD_RADIUS; dy <= GUARD_RADIUS; dy++) {
       for (let dx = -GUARD_RADIUS; dx <= GUARD_RADIUS; dx++) {
         const c = neighbor(a.cell, dx, dy, W, H);
@@ -184,14 +187,27 @@ export function moveStep(s: GameState): void {
  * Gilt für Spieler und KI; ein eigener Befehl hat immer Vorrang.
  */
 export function defendStep(s: GameState): void {
+  if (s.wars.length === 0) return;
   const { W, H } = s;
+  const n = s.countries.length;
+  const fighting = new Uint8Array(n);
+  for (const w of s.wars) { fighting[w.a] = 1; fighting[w.b] = 1; }
+  // Eindringlinge je Land vorab sammeln, damit nicht jede Armee alle Armeen durchsucht
+  const intruders = new Map<number, Army[]>();
+  for (const b of s.armies) {
+    const victim = s.core[b.cell];
+    if (victim === NONE || victim === b.owner || !atWar(s, victim, b.owner)) continue;
+    let l = intruders.get(victim);
+    if (!l) intruders.set(victim, (l = []));
+    l.push(b);
+  }
   for (const a of s.armies) {
-    if (a.next >= 0 || a.retreating || a.battle || a.morale < 0.6) continue;
+    if (!fighting[a.owner] || a.next >= 0 || a.retreating || a.battle || a.morale < 0.6) continue;
+    if ((a.wait ?? 0) > s.day) continue;
     if (s.owner[a.cell] !== a.owner || s.terrain[a.cell] === 0) continue;
     const capital = s.countries[a.owner].capital;
     let target = -1, bestD = DEFEND_RADIUS + 0.5;
-    for (const b of s.armies) {
-      if (b.owner === a.owner || s.core[b.cell] !== a.owner || !atWar(s, a.owner, b.owner)) continue;
+    for (const b of intruders.get(a.owner) ?? []) {
       const d = b.siege ? 0 : cellDistance(a.cell, b.cell, W);
       if (d < bestD || (b.siege && cellDistance(b.cell, capital, W) < 2)) { bestD = d; target = b.cell; }
     }
@@ -209,7 +225,7 @@ export function defendStep(s: GameState): void {
         }
       }
     }
-    if (target >= 0 && target !== a.cell) orderMove(s, a, target, 3000);
+    if (target >= 0 && target !== a.cell && !orderMove(s, a, target, 3000)) a.wait = s.day + 30;
   }
 }
 
