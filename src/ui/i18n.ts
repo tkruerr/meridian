@@ -29,6 +29,9 @@ const de = {
   'err_not-found': 'Spielstand nicht gefunden.', 'err_missing-migration': 'Dieser Spielstand kann noch nicht übernommen werden.',
   sound: 'Klang', vol_master: 'Gesamt', vol_music: 'Musik', vol_sfx: 'Effekte', mute: 'Stumm (Taste M)',
   soundHint: 'Musik und Effekte entstehen live im Browser, ganz ohne Downloads.',
+  pauseKey: 'Pause (Leertaste)', speedKey: '{{days}} Tage pro Sekunde (Taste {{n}})',
+  overTitle: 'Dein Land ist gefallen', overText: '{{name}} wurde am {{date}} ausgelöscht.',
+  overWatch: 'Weiter zuschauen', overRestart: 'Neues Spiel',
 };
 const en: typeof de = {
   title: 'meridian',
@@ -59,6 +62,9 @@ const en: typeof de = {
   'err_not-found': 'Saved game not found.', 'err_missing-migration': 'This saved game cannot be converted yet.',
   sound: 'Sound', vol_master: 'Master', vol_music: 'Music', vol_sfx: 'Effects', mute: 'Mute (M key)',
   soundHint: 'Music and effects are generated live in the browser, no downloads needed.',
+  pauseKey: 'Pause (space bar)', speedKey: '{{days}} days per second (key {{n}})',
+  overTitle: 'Your country has fallen', overText: '{{name}} was eliminated on {{date}}.',
+  overWatch: 'Keep watching', overRestart: 'New game',
 };
 
 export function initI18n(): void {

@@ -28,7 +28,12 @@ let speed = 0;
 let lastSpeed = 1;
 let started = false;
 const selected = new Set<number>();
-const log: { day: number; text: string; cls: string }[] = [];
+const log: { day: number; key: string; ids: Record<string, number>; cls: string }[] = [];
+let gameOver = false;
+// Solange eine Maustaste auf der Oberfläche gedrückt ist, wird sie nicht neu aufgebaut,
+// sonst verschwindet der Knopf zwischen Drücken und Loslassen und der Klick geht verloren.
+let uiHeld = false;
+let pending: '' | 'dynamic' | 'full' = '';
 const offers = new Set<number>();
 const ui = document.getElementById('ui')!;
 
@@ -99,21 +104,26 @@ function handleEvents(evs: GameEvent[]) {
   for (const e of evs) {
     const snd = eventSound(e, p);
     if (snd) audio.play(snd);
-    let text = '', cls = '';
+    let key = '', cls = '';
+    let ids: Record<string, number> = {};
     switch (e.type) {
-      case 'war': text = t('ev_war', { a: name(e.a), b: name(e.b) }); cls = e.a === p || e.b === p ? 'bad' : ''; break;
-      case 'peace': text = t('ev_peace', { a: name(e.a), b: name(e.b) }); cls = e.a === p || e.b === p ? 'good' : ''; offers.delete(e.a === p ? e.b : e.a); break;
-      case 'capital': text = t('ev_capital', { by: name(e.by), c: name(e.country) }); cls = e.country === p ? 'bad' : e.by === p ? 'good' : ''; break;
-      case 'eliminated': text = t('ev_eliminated', { c: name(e.country) }); cls = e.country === p ? 'bad' : ''; break;
+      case 'war': key = 'ev_war'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'bad' : ''; break;
+      case 'peace': key = 'ev_peace'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'good' : ''; offers.delete(e.a === p ? e.b : e.a); break;
+      case 'capital': key = 'ev_capital'; ids = { by: e.by, c: e.country }; cls = e.country === p ? 'bad' : e.by === p ? 'good' : ''; break;
+      case 'eliminated':
+        key = 'ev_eliminated'; ids = { c: e.country }; cls = e.country === p ? 'bad' : '';
+        offers.delete(e.country);
+        if (p >= 0 && e.country === p) { gameOver = true; speed = 0; selected.clear(); }
+        break;
       case 'peaceOffer': if (e.to === p) offers.add(e.from); break;
-      case 'peaceRejected': if (e.from === p || e.to === p) text = t('ev_peaceRejected', { from: name(e.from), to: name(e.to) }); break;
-      case 'armyDestroyed': if (e.owner === p) { text = t('ev_armyDestroyed'); cls = 'bad'; selected.delete(e.armyId); } break;
-      case 'recruitFailed': text = t('ev_recruitFailed_' + e.reason); cls = 'bad'; break;
-      case 'noPath': if (e.owner === p) { text = t('ev_noPath'); cls = 'bad'; } break;
+      case 'peaceRejected': if (e.from === p || e.to === p) { key = 'ev_peaceRejected'; ids = { from: e.from, to: e.to }; } break;
+      case 'armyDestroyed': if (e.owner === p) { key = 'ev_armyDestroyed'; cls = 'bad'; selected.delete(e.armyId); } break;
+      case 'recruitFailed': key = 'ev_recruitFailed_' + e.reason; cls = 'bad'; break;
+      case 'noPath': if (e.owner === p) { key = 'ev_noPath'; cls = 'bad'; } break;
     }
-    if (!text) continue;
+    if (!key) continue;
     if (p >= 0 && !cls && !['war', 'peace', 'capital', 'eliminated'].includes(e.type)) continue;
-    log.unshift({ day: s.day, text, cls });
+    log.unshift({ day: s.day, key, ids, cls });
   }
   log.length = Math.min(log.length, 60);
   if (evs.length) render();
@@ -153,11 +163,24 @@ function bindInput() {
   el.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLInputElement) return;
-    if (e.code === 'Space') { e.preventDefault(); setSpeed(speed ? 0 : lastSpeed); }
-    else if (e.key >= '1' && e.key <= '4') setSpeed(Number(e.key));
+    if (e.code === 'Space') { e.preventDefault(); if (!gameOver) setSpeed(speed ? 0 : lastSpeed); }
+    else if (e.key >= '1' && e.key <= '4') { if (!gameOver) setSpeed(Number(e.key)); }
     else if (e.key === 'Escape') { selected.clear(); soundOpen = false; renderSound(); render(); }
     else if (e.key === 'm' || e.key === 'M') audio.set({ muted: !audio.settings.muted });
   });
+  ui.addEventListener('pointerdown', (e) => { if ((e.target as HTMLElement).closest('button')) uiHeld = true; });
+  const release = () => {
+    if (!uiHeld) return;
+    uiHeld = false;
+    // erst nach dem click-Ereignis neu aufbauen
+    setTimeout(() => {
+      const p = pending;
+      pending = '';
+      if (p === 'full') render(); else if (p === 'dynamic') renderDynamic();
+    }, 0);
+  };
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
   ui.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
@@ -236,6 +259,7 @@ async function actSave(a: string, id: string) {
       const r = await loadFromSlot(store, id);
       s = r.state;
       started = true;
+      gameOver = false;
       speed = 0;
       selected.clear();
       offers.clear();
@@ -271,13 +295,14 @@ function onTap(sx: number, sy: number, shift: boolean) {
     return;
   }
   if (cell < 0) return;
-  if (selected.size && started) {
+  const o = s.owner[cell];
+  const neutral = o !== 0xffff && o !== s.player && !atWar(s, s.player, o);
+  if (selected.size && started && !neutral) {
     applyCommand(s, s.player, { t: 'move', ids: [...selected], cell });
     if (!s.events.some((e) => e.type === 'noPath')) audio.play('move');
     handleEvents(s.events.splice(0));
     return;
   }
-  const o = s.owner[cell];
   view.selectedCountry = o === 0xffff ? -1 : o;
   view.invalidate();
   render();
@@ -288,7 +313,9 @@ function setSpeed(v: number) { speed = v; if (v) lastSpeed = v; render(); }
 function act(a: string, v: number) {
   const p = s.player;
   switch (a) {
-    case 'speed': setSpeed(v); return;
+    case 'speed': if (gameOver) return; setSpeed(v); return;
+    case 'spectate': gameOver = false; s.player = -1; selected.clear(); offers.clear(); view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
+    case 'restart': location.reload(); return;
     case 'sound': soundOpen = !soundOpen; renderSound(); break;
     case 'saves': savesOpen = !savesOpen; saveMsg = ''; pendingDelete = ''; break;
     case 'save': void saveNow(); return;
@@ -316,6 +343,8 @@ function pruneSel() { for (const id of [...selected]) if (!s.armies.some((a) => 
 // ---------- Oberfläche ----------
 
 function render() {
+  if (uiHeld) { pending = 'full'; return; }
+  pruneSel();
   const parts: string[] = [];
   parts.push(`<div class="top">${topBar()}</div>`);
   if (!started) parts.push(startPanel());
@@ -323,7 +352,9 @@ function render() {
     const side = sidePanel();
     if (side) parts.push(`<div class="side">${side}</div>`);
     for (const f of offers) parts.push(`<div class="offer">${esc(t('offer', { from: name(f) }))}<button data-a="accept" data-v="${f}">${icon('Handshake')}${esc(t('accept'))}</button><button data-a="reject" data-v="${f}">${esc(t('reject'))}</button></div>`);
-    if (log.length) parts.push(`<div class="log">${log.slice(0, 30).map((l) => `<p class="${l.cls}"><span class="d">${esc(dateOf(s, l.day))}</span>${esc(l.text)}</p>`).join('')}</div>`);
+    if (log.length) parts.push(`<div class="log">${log.slice(0, 30).map((l) => `<p class="${l.cls}"><span class="d">${esc(dateOf(s, l.day))}</span>${esc(logText(l))}</p>`).join('')}</div>`);
+    if (gameOver) parts.push(`<div class="start over" role="dialog"><h1>${esc(t('overTitle'))}</h1><p>${esc(t('overText', { name: name(s.player), date: dateOf(s) }))}</p>
+      <div class="row"><button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button></div></div>`);
   }
   if (savesOpen) parts.push(savesPanel());
   ui.innerHTML = parts.join('');
@@ -368,23 +399,38 @@ function syncSound() {
   }
 }
 
+function logText(l: (typeof log)[number]): string {
+  const o: Record<string, string> = {};
+  for (const k in l.ids) o[k] = name(l.ids[k]);
+  return t(l.key, o);
+}
+
+/** Aktualisiert Leiste und Seitenpanel, aber nur, wenn sich ihr Inhalt wirklich geändert hat. */
 function renderDynamic() {
+  if (uiHeld) { if (!pending) pending = 'dynamic'; return; }
+  pruneSel();
   const top = ui.querySelector('.top');
-  if (top) top.innerHTML = topBar();
+  if (top) { const h = topBar(); if (top.getAttribute('data-h') !== h) { top.innerHTML = h; top.setAttribute('data-h', h); } }
   const side = ui.querySelector('.side');
-  if (side) side.innerHTML = sidePanel();
+  if (side) { const h = sidePanel(); if (side.getAttribute('data-h') !== h) { side.innerHTML = h; side.setAttribute('data-h', h); } }
 }
 
 function topBar(): string {
   const p = s.player;
-  const sp = SPEEDS.map((_, i) => `<button data-a="speed" data-v="${i}" aria-pressed="${speed === i}" aria-label="speed ${i}">${i === 0 ? icon('Pause') : (i === 1 ? icon('Play') : icon('FastForward')) + SPEED_LABELS[i]}</button>`).join('');
+  const sp = SPEEDS.map((_, i) => { const tip = esc(i === 0 ? t('pauseKey') : t('speedKey', { n: i, days: SPEEDS[i] })); return `<button data-a="speed" data-v="${i}" aria-pressed="${speed === i}" title="${tip}" aria-label="${tip}">${i === 0 ? icon('Pause') : (i === 1 ? icon('Play') : icon('FastForward')) + SPEED_LABELS[i]}</button>`; }).join('');
   let stats = '';
-  if (p >= 0) {
+  if (p >= 0 && !s.countries[p].alive) {
+    const c = s.countries[p];
+    stats = `<span class="stat"><span class="flag" style="background:${rgb(c.color)}"></span><b>${esc(c.name[lang()])}</b> ✝</span>`;
+  } else if (p >= 0) {
     const c = s.countries[p], st = s.stats[p];
+    const armyBtn = c.alive && st.armies > 0
+      ? `<button class="stat" data-a="all" title="${esc(t('selectAll'))}" aria-label="${esc(t('selectAll'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b></button>`
+      : `<span class="stat" title="${esc(t('army'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b></span>`;
     stats = `<span class="stat"><span class="flag" style="background:${rgb(c.color)}"></span><b>${esc(c.name[lang()])}</b></span>
       <span class="stat" title="${esc(t('gold'))}">${icon('Coins')}<b>${fmt(c.treasury)}</b> (${st.income - st.upkeep >= 0 ? '+' : ''}${fmt(st.income - st.upkeep)})</span>
       <span class="stat" title="${esc(t('manpower'))}">${icon('Users')}<b>${fmt(c.manpower)}</b></span>
-      <span class="stat" title="${esc(t('army'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b></span>`;
+      ${armyBtn}`;
   } else stats = `<span class="stat"><img src="./logo/meridian-icon-hell.svg" alt="" class="mark"><b>meridian</b></span>`;
   return `${stats}<span class="grow"></span><span class="stat">${icon('Calendar')}${esc(dateOf(s))}</span>
     <span class="speed">${sp}</span><button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="sound" aria-pressed="${soundOpen}" title="${esc(t('sound'))} (M)" aria-label="${esc(t('sound'))}">${icon(audio.settings.muted ? 'VolumeX' : 'Volume2')}</button><button data-a="lang">${icon('Languages')}${esc(t('lang'))}</button>`;
@@ -400,8 +446,9 @@ function startPanel(): string {
 function sidePanel(): string {
   const p = s.player;
   const out: string[] = [];
-  if (selected.size && p >= 0) {
-    const list = s.armies.filter((a) => selected.has(a.id));
+  if (gameOver) return '';
+  const list = s.armies.filter((a) => selected.has(a.id));
+  if (list.length && p >= 0) {
     const men = list.reduce((x, a) => x + a.strength, 0);
     out.push(`<h2>${icon('Shield')}${esc(t('armies', { n: list.length, men: fmt(men) }))}</h2><p class="hint">${esc(t('armyHint'))}</p>
       <div class="row"><button data-a="merge" ${list.length < 2 ? 'disabled' : ''}>${esc(t('merge'))}</button><button data-a="split">${esc(t('split'))}</button><button data-a="disband">${esc(t('disband'))}</button><button data-a="deselect">${esc(t('deselect'))}</button></div>`);
