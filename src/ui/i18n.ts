@@ -27,6 +27,11 @@ const de = {
   'err_not-a-save': 'Das ist keine Meridian-Spielstanddatei.', err_corrupt: 'Der Spielstand ist beschädigt.',
   err_newer: 'Der Spielstand stammt aus einer neueren Version. Bitte das Spiel aktualisieren.',
   'err_not-found': 'Spielstand nicht gefunden.', 'err_missing-migration': 'Dieser Spielstand kann noch nicht übernommen werden.',
+  sound: 'Klang', vol_master: 'Gesamt', vol_music: 'Musik', vol_sfx: 'Effekte', mute: 'Stumm (Taste M)',
+  soundHint: 'Musik und Effekte entstehen live im Browser, ganz ohne Downloads.',
+  pauseKey: 'Pause (Leertaste)', speedKey: '{{days}} Tage pro Sekunde (Taste {{n}})',
+  overTitle: 'Dein Land ist gefallen', overText: '{{name}} wurde am {{date}} ausgelöscht.',
+  overWatch: 'Weiter zuschauen', overRestart: 'Neues Spiel',
   // Diplomatie
   relations: 'Beziehung', threat: 'Bedrohung', status: 'Status',
   st_ally: 'Verbündet', st_vassal: 'Dein Vasall', st_overlord: 'Dein Lehnsherr', st_vassalOf: 'Vasall von {{o}}',
@@ -91,6 +96,11 @@ const en: typeof de = {
   'err_not-a-save': 'This is not a Meridian save file.', err_corrupt: 'The saved game is damaged.',
   err_newer: 'This saved game is from a newer version. Please update the game.',
   'err_not-found': 'Saved game not found.', 'err_missing-migration': 'This saved game cannot be converted yet.',
+  sound: 'Sound', vol_master: 'Master', vol_music: 'Music', vol_sfx: 'Effects', mute: 'Mute (M key)',
+  soundHint: 'Music and effects are generated live in the browser, no downloads needed.',
+  pauseKey: 'Pause (space bar)', speedKey: '{{days}} days per second (key {{n}})',
+  overTitle: 'Your country has fallen', overText: '{{name}} was eliminated on {{date}}.',
+  overWatch: 'Keep watching', overRestart: 'New game',
   // Diplomacy
   relations: 'Relations', threat: 'Threat', status: 'Status',
   st_ally: 'Allied', st_vassal: 'Your vassal', st_overlord: 'Your overlord', st_vassalOf: 'Vassal of {{o}}',

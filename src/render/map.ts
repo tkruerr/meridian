@@ -9,6 +9,7 @@ export const CELL = 8; // Weltkoordinaten pro Zelle
 const SUB = 2; // Texturpixel je Zelle
 const SEA: [number, number, number] = [15, 34, 51];
 const EMPTY: [number, number, number] = [205, 210, 214];
+const MAX_LABEL_PX = 56; // größte Schrift der Ländernamen auf dem Bildschirm
 
 export class MapView {
   app = new Application();
@@ -24,6 +25,8 @@ export class MapView {
   private drawnOwner = -1;
   private drawnWar = -1;
   private drawnLabels = -1;
+  private labelZoom = -1;
+  private labelsScaledFor = -2;
   selectedCountry = -1;
 
   async init(host: HTMLElement, s: GameState): Promise<void> {
@@ -61,7 +64,21 @@ export class MapView {
   update(s: GameState, selectedArmies: Set<number>): void {
     if (this.drawnOwner !== s.ownerVersion || this.drawnWar !== s.warVersion) this.drawTerritory(s);
     if (this.drawnLabels !== s.day && s.day % 10 === 0 || this.drawnLabels < 0) this.drawLabels(s);
+    this.scaleLabels();
     this.drawArmies(s, selectedArmies);
+  }
+
+  /** Begrenzt die Bildschirmgröße der Ländernamen, damit sie beim Hineinzoomen nicht die Nachbarn überdecken. */
+  private scaleLabels(): void {
+    const zoom = this.viewport.scale.x;
+    if (zoom === this.labelZoom && this.drawnLabels === this.labelsScaledFor) return;
+    this.labelZoom = zoom;
+    this.labelsScaledFor = this.drawnLabels;
+    for (const tx of this.labelPool) {
+      if (!tx.visible) continue;
+      const onScreen = Number(tx.style.fontSize) * zoom;
+      tx.scale.set(onScreen > MAX_LABEL_PX ? MAX_LABEL_PX / onScreen : 1);
+    }
   }
 
   invalidate(): void {
@@ -109,6 +126,7 @@ export class MapView {
 
   private drawLabels(s: GameState): void {
     this.drawnLabels = s.day;
+    this.labelsScaledFor = -2;
     let k = 0;
     const lang = document.documentElement.lang === 'en' ? 'en' : 'de';
     for (const c of s.countries) {

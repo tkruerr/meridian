@@ -41,6 +41,15 @@ svg.i{width:16px;height:16px}
 .saves li .hint{display:block;margin:0}
 .saves li .row{margin:0}
 .saves .msg{margin:8px 0 0;color:var(--good)}
+.sound{position:fixed;right:10px;top:64px;width:min(300px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;z-index:3}
+.sound[hidden]{display:none}
+.sound h2{margin:0 0 6px;font-size:22px;font-weight:600;display:flex;gap:8px;align-items:center}
+.sound .grow{flex:1}
+.sound label{display:grid;grid-template-columns:72px 1fr 32px;gap:8px;align-items:center;min-height:36px}
+.sound label.check{grid-template-columns:auto 1fr}
+.sound output{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+.sound input[type=range]{width:100%;accent-color:var(--acc)}
+.sound input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}
 .side dd.good{color:var(--good)}.side dd.bad{color:#ffb3a3}
 .goalhead{display:flex;gap:6px;align-items:center;margin:10px 0 0!important;color:var(--ink)!important}
 .goals{margin-top:6px}.goals button{min-height:32px;padding:2px 8px}
