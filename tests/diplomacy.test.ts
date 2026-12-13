@@ -28,7 +28,7 @@ describe('Beziehungen und Bedrohung', () => {
     const deu = id(s, 'DEU'), fra = id(s, 'FR1');
     const gold = s.countries[deu].treasury;
     expect(applyCommand(s, deu, { t: 'improveRelations', target: fra })).toBe(true);
-    expect(relation(s, deu, fra)).toBe(15);
+    expect(relation(s, deu, fra)).toBe(20);
     expect(s.countries[deu].treasury).toBeLessThan(gold);
     expect(applyCommand(s, deu, { t: 'improveRelations', target: fra })).toBe(false);
   });
@@ -56,6 +56,17 @@ describe('Bündnisse', () => {
     const s = quiet();
     expect(applyCommand(s, id(s, 'DEU'), { t: 'proposeAlliance', target: id(s, 'FR1') })).toBe(false);
     expect(s.alliances.length).toBe(0);
+  });
+
+  it('zweimal Beziehungen verbessern reicht für ein Bündnis', () => {
+    const s = quiet();
+    const deu = id(s, 'DEU'), aut = id(s, 'AUT');
+    expect(applyCommand(s, deu, { t: 'improveRelations', target: aut })).toBe(true);
+    expect(applyCommand(s, deu, { t: 'proposeAlliance', target: aut })).toBe(false);
+    while (s.countries[deu].nextImprove > s.day) tick(s);
+    s.countries[deu].treasury += 1000;
+    expect(applyCommand(s, deu, { t: 'improveRelations', target: aut })).toBe(true);
+    expect(applyCommand(s, deu, { t: 'proposeAlliance', target: aut })).toBe(true);
   });
 
   it('Verbündete treten Verteidigungskriegen bei und sind selbst kein Ziel', () => {

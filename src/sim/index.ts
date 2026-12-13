@@ -8,4 +8,5 @@ export {
 export { relation, allied, alliesOf, vassalsOf, canAlly } from './diplomacy';
 export { goalProgress, goalContinent, goalYears, ranking, type GoalProgress } from './victory';
 export { tick, dateOf } from './tick';
+export { THREAT_COALITION } from './balance';
 export { saveGame, loadGame } from './save';
