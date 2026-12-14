@@ -3,7 +3,7 @@ import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL } from './render/map';
 import {
   CONTINENTS, allied, alliesOf, applyCommand, atWar, canAlly, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
-  goalContinent, goalProgress, goalYears, hasTruce, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
+  goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
@@ -11,6 +11,7 @@ import { initI18n, lang, setLang, t } from './ui/i18n';
 import { registerOffline } from './ui/offline';
 import { watchForUpdates, type BuildInfo } from './ui/update';
 import { audio, type Sfx } from './ui/audio';
+import { countryName } from './ui/names';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
 const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
@@ -25,7 +26,7 @@ const fmt = (v: number) => {
   if (a >= 1e9) return (v / 1e9).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang() === 'de' ? ' Mrd.' : 'B');
   if (a >= 1e6) return (v / 1e6).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang() === 'de' ? ' Mio.' : 'M');
   if (a >= 1e4) return Math.round(v / 1e3).toLocaleString(loc) + (lang() === 'de' ? ' Tsd.' : 'k');
-  return v.toLocaleString(loc, { maximumFractionDigits: a < 10 ? 1 : 0 });
+  return v.toLocaleString(loc, { maximumFractionDigits: a < 1 ? 2 : a < 10 ? 1 : 0 });
 };
 /** Spieldatum in der Landessprache: 11.03.2026 bzw. Mar 11, 2026. */
 const fdateIso = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString(lang() === 'de' ? 'de-DE' : 'en-US', lang() === 'de' ? { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' } : { dateStyle: 'medium', timeZone: 'UTC' });
@@ -39,7 +40,7 @@ let lastSpeed = 1;
 let started = false;
 const selected = new Set<number>();
 // ids: Länder-IDs, deren Namen eingesetzt werden; keys: Textschlüssel, die übersetzt eingesetzt werden
-const log: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; cls: string }[] = [];
+const log: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; list?: number[]; cls: string }[] = [];
 let gameOver = false;
 // Solange eine Maustaste auf der Oberfläche gedrückt ist, wird sie nicht neu aufgebaut,
 // sonst verschwindet der Knopf zwischen Drücken und Loslassen und der Klick geht verloren.
@@ -101,7 +102,7 @@ async function boot() {
       // Bricht ab, sobald ein Ereignis das Spiel anhält (Spielende, Sieg), damit kein Tag nachläuft.
       while (acc >= 1 && steps < 4 && speed > 0) {
         tick(s);
-        handleEvents(s.events);
+        handleEvents(s.events.splice(0)); // leeren, sonst meldet der nächste Befehl dieselben Ereignisse noch einmal
         battleSounds();
         acc -= 1;
         steps++;
@@ -124,11 +125,14 @@ function battleSounds() {
   audio.setMood(p >= 0 && s.wars.some((w) => w.a === p || w.b === p) ? 'war' : 'peace');
 }
 
-function name(id: number) { return s.countries[id]?.name[lang()] ?? '?'; }
+function name(id: number) { const c = s.countries[id]; return c ? countryName(c, lang()) : '?'; }
 
 function handleEvents(evs: GameEvent[]) {
   const p = s.player;
+  // Kriegseintritte von Verbündeten erscheinen als eigene Zeile; die zugehörige Kriegserklärung nicht doppelt melden
+  const joins = new Set(evs.flatMap((e) => (e.type === 'callToArms' || e.type === 'coalition' ? [`${e.type === 'callToArms' ? e.ally : e.country}>${e.against}`] : [])));
   for (const e of evs) {
+    if (e.type === 'war' && joins.has(`${e.a}>${e.b}`)) { const snd = eventSound(e, p); if (snd) audio.play(snd); continue; }
     const snd = eventSound(e, p);
     if (snd) audio.play(snd);
     let key = '', cls = '';
@@ -166,6 +170,14 @@ function handleEvents(evs: GameEvent[]) {
     }
     if (!key) continue;
     if (p >= 0 && !cls && !['war', 'peace', 'capital', 'eliminated', 'allianceFormed', 'vassalized', 'independence', 'coalition'].includes(e.type)) continue;
+    // Mehrere Länder, die am selben Tag derselben Seite beistehen, in einer Zeile zusammenfassen
+    const top = log[0];
+    if (e.type === 'callToArms' && top && top.day === s.day && (top.key === 'ev_callToArms' || top.key === 'ev_callToArmsMany')
+      && top.ids.helps === e.helps && top.ids.against === e.against) {
+      top.list = [...(top.list ?? [top.ids.ally]), e.ally];
+      top.key = 'ev_callToArmsMany';
+      continue;
+    }
     log.unshift({ day: s.day, key, ids, keys, cls });
   }
   log.length = Math.min(log.length, 60);
@@ -247,10 +259,11 @@ function bindInput() {
     else if (e.key >= '1' && e.key <= '4') { if (!gameOver) setSpeed(Number(e.key)); }
     else if (e.key === 'Escape') { selected.clear(); soundOpen = false; savesOpen = false; rankOpen = false; renderSound(); render(); }
     else if (k === 'm') audio.set({ muted: !audio.settings.muted });
-    else if (k === 'r' && playing) { audio.play('click'); act('recruit', 0); }
+    else if (k === 'r' && playing) act('recruit', e.shiftKey ? 5 : 1);
     else if (k === 'a' && playing) { audio.play('select'); act('all', 0); }
     else if (k === 'h' && started && s.player >= 0) centerOn(s.countries[s.player].capital);
     else if (k === 'n' && playing) nextIdleArmy();
+    else if (k === 'v' && playing && selected.size) act('auto', 0);
   });
   ui.addEventListener('pointerdown', (e) => { if ((e.target as HTMLElement).closest('button')) uiHeld = true; });
   const release = () => {
@@ -271,7 +284,7 @@ function bindInput() {
     const a = b.dataset.a!, v = Number(b.dataset.v);
     if (!OWN_SOUND.has(a)) audio.play('click');
     if (b.dataset.id !== undefined) void actSave(a, b.dataset.id);
-    else act(a, v);
+    else act(a, a === 'recruit' ? (e.shiftKey ? 5 : 1) : v);
   });
   document.body.append(fileInput, soundPanel, tip, boxEl);
   soundPanel.addEventListener('input', (e) => {
@@ -482,10 +495,15 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
     const p = s.player;
     if (army >= 0) {
       const a = s.armies.find((x) => x.id === army)!;
-      lines.push(`<b>${esc(t('tipArmy', { name: name(a.owner) }))}</b>`, esc(t('tipArmyInfo', { men: fmt(a.strength), morale: Math.round(a.morale * 100) })));
+      // Armeen auf derselben Zelle zusammen anzeigen (sie liegen als ein Kreis übereinander)
+      const stack = s.armies.filter((x) => x.cell === a.cell && x.owner === a.owner && x.next === a.next);
+      const men = stack.reduce((v, x) => v + x.strength, 0);
+      const morale = stack.reduce((v, x) => v + x.morale * x.strength, 0) / Math.max(1, men);
+      lines.push(`<b>${esc(stack.length > 1 ? t('tipArmies', { n: stack.length, name: name(a.owner) }) : t('tipArmy', { name: name(a.owner) }))}</b>`, esc(t('tipArmyInfo', { men: fmt(men), morale: Math.round(morale * 100) })));
       if (a.retreating) lines.push(esc(t('tipRetreat')));
       else if (a.battle) lines.push(`<span class="bad">${esc(t('tipBattle'))}</span>`);
       else if (a.siege) lines.push(esc(t('tipSiege', { d: a.siege })));
+      if (a.auto) lines.push(esc(t('tipAuto')));
     }
     if (o !== 0xffff && (army < 0 || s.armies.find((x) => x.id === army)!.owner !== o)) {
       const st = p < 0 || !started ? '' : o === p ? t('you') : atWar(s, p, o) ? t('atWar') : allied(s, p, o) ? t('st_ally')
@@ -518,7 +536,13 @@ function act(a: string, v: number) {
     case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); view.invalidate(); renderSound(); break;
     case 'play': s.player = v; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; view.invalidate(); focusCountry(v); break;
     case 'watch': s.player = -1; started = true; speed = 1; break;
-    case 'recruit': { const army = applyCommand(s, p, { t: 'recruit' }); if (army) { audio.play('recruit'); const last = s.armies[s.armies.length - 1]; selected.clear(); selected.add(last.id); } break; }
+    case 'recruit': {
+      // Umschalt: bis zu 5 Armeen auf einmal (bricht beim ersten Fehlschlag ab)
+      let n = 0;
+      for (let k = 0; k < Math.max(1, v || 1); k++) { if (!applyCommand(s, p, { t: 'recruit' })) break; n++; }
+      if (n) { audio.play('recruit'); selected.clear(); for (const a of s.armies.slice(-n)) selected.add(a.id); }
+      break;
+    }
     case 'goal': goal = { type: GOALS[v], years: goal.years, continent: goal.continent }; break;
     case 'goalCont': goal = { ...goal, continent: CONTINENTS[v] }; break;
     case 'goalYears': goal = { ...goal, years: v }; break;
@@ -541,6 +565,12 @@ function act(a: string, v: number) {
     case 'reject': applyCommand(s, p, { t: 'rejectPeace', target: v }); dropOffers(v, ['peace', 'vassal']); break;
     case 'all': selected.clear(); for (const x of s.armies) if (x.owner === p) selected.add(x.id); break;
     case 'deselect': selected.clear(); break;
+    case 'auto': {
+      const on = !s.armies.filter((a) => selected.has(a.id)).every((a) => a.auto);
+      applyCommand(s, p, { t: 'auto', ids: [...selected], on });
+      if (on && !s.wars.some((w) => w.a === p || w.b === p)) log.unshift({ day: s.day, key: 'ev_autoPeace', ids: {}, cls: '' });
+      break;
+    }
     case 'merge': applyCommand(s, p, { t: 'merge', ids: [...selected] }); pruneSel(); break;
     case 'split': for (const id of [...selected]) applyCommand(s, p, { t: 'split', id }); break;
     case 'disband': for (const id of [...selected]) applyCommand(s, p, { t: 'disband', id }); pruneSel(); break;
@@ -583,7 +613,7 @@ function render() {
 // Spielstände speichern das Länderkürzel; angezeigt wird der Name in der aktuellen Sprache.
 function tagName(tag: string): string {
   const c = s.countries.find((x) => x.tag === tag);
-  return c ? c.name[lang()] : tag;
+  return c ? countryName(c, lang()) : tag;
 }
 
 function savesPanel(): string {
@@ -630,6 +660,7 @@ function logText(l: (typeof log)[number]): string {
   const o: Record<string, string> = {};
   for (const k in l.ids) o[k] = name(l.ids[k]);
   for (const k in l.keys) o[k] = t(l.keys[k]);
+  if (l.list) o.allies = l.list.map(name).join(', ');
   return t(l.key, o);
 }
 
@@ -649,13 +680,13 @@ function topBar(): string {
   let stats = '';
   if (p >= 0 && !s.countries[p].alive) {
     const c = s.countries[p];
-    stats = `<span class="stat"><span class="flag" style="background:${rgb(c.color)}"></span><b>${esc(c.name[lang()])}</b> ✝</span>`;
+    stats = `<span class="stat"><span class="flag" style="background:${rgb(c.color)}"></span><b>${esc(countryName(c, lang()))}</b> ✝</span>`;
   } else if (p >= 0) {
     const c = s.countries[p], st = s.stats[p];
     const armyBtn = c.alive && st.armies > 0
       ? `<button class="stat" data-a="all" title="${esc(t('selectAll'))}" aria-label="${esc(t('selectAll'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b></button>`
       : `<span class="stat" title="${esc(t('army'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b></span>`;
-    stats = `<span class="stat"><span class="flag" style="background:${rgb(c.color)}"></span><b>${esc(c.name[lang()])}</b></span>
+    stats = `<span class="stat"><span class="flag" style="background:${rgb(c.color)}"></span><b>${esc(countryName(c, lang()))}</b></span>
       <span class="stat" title="${esc(t('gold'))}">${icon('Coins')}<b>${fmt(c.treasury)}</b> (${st.income - st.upkeep >= 0 ? '+' : ''}${fmt(st.income - st.upkeep)})</span>
       <span class="stat" title="${esc(t('manpower'))}">${icon('Users')}<b>${fmt(c.manpower)}</b></span>
       ${armyBtn}${goalChip()}`;
@@ -682,6 +713,14 @@ function startPanel(): string {
     <div class="row"><button data-a="watch">${esc(t('watch'))}</button>${saves.some((e) => e.kind !== 'backup') ? `<button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>` : ''}</div><p class="hint">${esc(t('startHelp'))}</p></div>`;
 }
 
+/** Knopf „Armee aufstellen“ mit Kosten; der Tooltip nennt den laufenden Unterhalt der neuen Armee. */
+function recruitButton(p: number): string {
+  const size = Math.min(ARMY_SIZE, Math.max(0, Math.floor(s.countries[p].manpower)));
+  const upkeep = (Math.max(size, 2000) / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[p].costFactor;
+  const tip = t('recruitHint', { men: fmt(size), upkeep: fmt(upkeep) });
+  return `<button data-a="recruit" title="${esc(tip)}">${icon('Plus')}${esc(t('recruit', { cost: fmt(recruitCost(s, p, size || ARMY_SIZE)) }))}</button>`;
+}
+
 function sidePanel(): string {
   const p = s.player;
   const out: string[] = [];
@@ -690,25 +729,28 @@ function sidePanel(): string {
   if (list.length && p >= 0) {
     const men = list.reduce((x, a) => x + a.strength, 0);
     out.push(`<h2>${icon('Shield')}${esc(t('armies', { n: list.length, men: fmt(men) }))}</h2><p class="hint">${esc(t('armyHint'))}</p>
+      <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t('autoHint'))}">${icon('Swords')}${esc(t('auto'))}</button></div>
       <div class="row"><button data-a="merge" ${list.length < 2 ? 'disabled' : ''}>${esc(t('merge'))}</button><button data-a="split">${esc(t('split'))}</button><button data-a="disband">${esc(t('disband'))}</button><button data-a="deselect">${esc(t('deselect'))}</button></div>`);
   }
   const c = view.selectedCountry;
   if (c >= 0) {
     const k = s.countries[c], st = s.stats[c];
-    out.push(`<h2><span class="flag" style="width:16px;height:16px;border-radius:3px;background:${rgb(k.color)}"></span>${esc(k.name[lang()])}</h2>
+    out.push(`<h2><span class="flag" style="width:16px;height:16px;border-radius:3px;background:${rgb(k.color)}"></span>${esc(countryName(k, lang()))}</h2>
       <dl><dt>${esc(t('pop'))}</dt><dd>${fmt(st.pop)}</dd>
       <dt>${esc(t('cells'))}</dt><dd>${fmt(st.area)} ${esc(t('area'))}</dd>
       <dt>${esc(t('income'))}</dt><dd>${fmt(st.income)}</dd>
+      ${c === p ? `<dt>${esc(t('upkeep'))}</dt><dd class="${st.upkeep > st.income ? 'bad' : ''}">${fmt(st.upkeep)}</dd>` : ''}
       <dt>${esc(t('army'))}</dt><dd>${fmt(st.armyStrength)}</dd>
       <dt>${esc(t('tech'))}</dt><dd>${k.tech.toFixed(2)}</dd>
       ${c === p ? '' : p >= 0 && atWar(s, p, c) ? `<dt>${esc(t('atWar'))}</dt><dd>⚔</dd>` : p >= 0 && hasTruce(s, p, c) ? `<dt>${esc(t('truce'))}</dt><dd>✓</dd>` : ''}
       ${diploRows(c)}</dl>`);
-    if (started && p >= 0) {
-      if (c === p) out.push(`<div class="row"><button data-a="recruit">${icon('Plus')}${esc(t('recruit', { cost: fmt(recruitCost(s, p)) }))}</button><button data-a="all">${esc(t('selectAll'))}</button></div>`);
+    if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>`);
+    else if (started && p >= 0) {
+      if (c === p) out.push(`<div class="row">${recruitButton(p)}<button data-a="all">${esc(t('selectAll'))}</button></div>`);
       else out.push(diploButtons(c));
     }
   } else if (started && p >= 0 && !selected.size) {
-    out.push(`<div class="row"><button data-a="recruit">${icon('Plus')}${esc(t('recruit', { cost: fmt(recruitCost(s, p)) }))}</button><button data-a="all">${esc(t('selectAll'))}</button></div><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p>`);
+    out.push(`<div class="row">${recruitButton(p)}<button data-a="all">${esc(t('selectAll'))}</button></div><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p>`);
   }
   return out.join('');
 }

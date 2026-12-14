@@ -8,7 +8,7 @@ import { relation } from './diplomacy';
 import { cellDistance } from './grid';
 import { rand } from './rng';
 import { enemiesOf, findWar } from './state';
-import type { Army, GameState } from './types';
+import { NONE, type Army, type GameState } from './types';
 
 export const AI_PERIOD = 5;
 const MAX_PATHS_PER_COUNTRY = 3;
@@ -100,6 +100,42 @@ function think(s: GameState, id: number): void {
     if (t < 0) continue;
     paths++;
     if (!orderMove(s, a, t, AI_EXPAND)) a.wait = s.day + 20 + Math.floor(rand(s) * 20);
+  }
+}
+
+/**
+ * Selbstständiges Vorrücken für Spielerarmeen („auto“): wie die KI, aber ohne Zufall.
+ * Untätige Armeen suchen das nächste Ziel (Eindringlinge im eigenen Land zuerst) und verteilen sich
+ * auf verschiedene Ziele. Belagernde Armeen bleiben stehen, bis die Hauptstadt fällt.
+ */
+export function autoStep(s: GameState): void {
+  const p = s.player;
+  if (p < 0 || !s.countries[p].alive) return;
+  const enemies = enemiesOf(s, p);
+  if (enemies.length === 0) return;
+  let targets: number[] | null = null;
+  const claimed = new Map<number, number>(); // Ziel → so viele Armeen sind schon dorthin unterwegs
+  for (const a of s.armies) {
+    if (a.owner === p && a.auto && a.next >= 0 && a.path.length) { const t = a.path[a.path.length - 1]; claimed.set(t, (claimed.get(t) ?? 0) + 1); }
+  }
+  for (const a of s.armies) {
+    if (a.owner !== p || !a.auto || (a.id + s.day) % AI_PERIOD !== 0) continue;
+    if (a.retreating || a.battle || a.next >= 0 || a.siege || (a.wait ?? 0) > s.day) continue;
+    if (a.morale < 0.6) continue; // erst erholen
+    targets ??= targetCells(s, p, enemies);
+    if (targets.length === 0) return;
+    let best = -1, bestD = Infinity;
+    for (const t of targets) {
+      if (t === a.cell) continue;
+      // Hauptstädte entscheiden Kriege: sie zählen wie halb so weit entfernt
+      const o = s.owner[t];
+      const cap = o !== NONE && s.countries[o].capital === t ? 0.5 : 1;
+      const d = cellDistance(a.cell, t, s.W) * cap + 15 * (claimed.get(t) ?? 0);
+      if (d < bestD) { bestD = d; best = t; }
+    }
+    if (best < 0) continue;
+    claimed.set(best, (claimed.get(best) ?? 0) + 1);
+    if (!orderMove(s, a, best, AI_EXPAND)) a.wait = s.day + 20;
   }
 }
 

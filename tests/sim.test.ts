@@ -164,3 +164,32 @@ describe('Simulation', () => {
     expect(aiWarGoalReached(s, b, a)).toBe(false);
   });
 });
+
+describe('Selbstständiges Vorrücken', () => {
+  it('Spielerarmeen erobern im Krieg von selbst und verteilen sich; ein Marschbefehl beendet es', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const de = byTag(s, 'DEU'), cz = byTag(s, 'CZE');
+    s.player = de;
+    for (let k = 0; k < 4; k++) applyCommand(s, de, { t: 'recruit' });
+    const ids = s.armies.filter((a) => a.owner === de).map((a) => a.id);
+    expect(applyCommand(s, de, { t: 'auto', ids, on: true })).toBe(true);
+    for (let d = 0; d < 30; d++) tick(s); // im Frieden passiert nichts
+    expect(s.armies.filter((a) => a.owner === de).every((a) => s.owner[a.cell] === de)).toBe(true);
+    const cells0 = s.stats[de].cells;
+    applyCommand(s, de, { t: 'declareWar', target: cz });
+    for (let d = 0; d < 150; d++) tick(s);
+    expect(s.stats[de].cells - cells0).toBeGreaterThan(20);
+    const mine = s.armies.filter((a) => a.owner === de);
+    expect(new Set(mine.map((a) => a.cell)).size).toBeGreaterThan(1); // nicht alle auf einem Haufen
+    applyCommand(s, de, { t: 'move', ids: [mine[0].id], cell: s.countries[de].capital });
+    expect(mine[0].auto).toBeUndefined();
+  });
+
+  it('bleibt nach Speichern und Laden erhalten', () => {
+    const s = createGame(scn, 3);
+    const de = byTag(s, 'DEU');
+    applyCommand(s, de, { t: 'recruit' });
+    applyCommand(s, de, { t: 'auto', ids: [s.armies[0].id], on: true });
+    expect(loadGame(saveGame(s)).armies[0].auto).toBe(true);
+  });
+});

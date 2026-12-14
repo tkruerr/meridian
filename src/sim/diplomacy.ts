@@ -137,6 +137,7 @@ export function openWar(s: GameState, a: number, b: number): War {
   const war: War = {
     a, b, start: s.day, takenA: 0, takenB: 0,
     cellsA0: s.stats[a].cells, cellsB0: s.stats[b].cells, lastOffer: s.day,
+    capA0: s.countries[a].capital, capB0: s.countries[b].capital,
   };
   s.wars.push(war);
   rebuildWarMatrix(s);

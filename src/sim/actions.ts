@@ -3,6 +3,7 @@
 
 import {
   ARMY_SIZE,
+  CAPITAL_WAR_SCORE,
   IMPROVE_COOLDOWN_DAYS,
   IMPROVE_COST_DAYS,
   MIN_ARMY,
@@ -45,6 +46,7 @@ export type Command =
   | { t: 'independence' }
   | { t: 'recruit' }
   | { t: 'move'; ids: number[]; cell: number }
+  | { t: 'auto'; ids: number[]; on: boolean }
   | { t: 'merge'; ids: number[] }
   | { t: 'split'; id: number }
   | { t: 'disband'; id: number };
@@ -88,6 +90,15 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return recruit(s, who) !== null;
     case 'move':
       return moveArmies(s, who, cmd.ids, cmd.cell);
+    case 'auto': {
+      let ok = false;
+      for (const a of s.armies) {
+        if (a.owner !== who || !cmd.ids.includes(a.id)) continue;
+        if (cmd.on) { a.auto = true; delete a.wait; } else delete a.auto;
+        ok = true;
+      }
+      return ok;
+    }
     case 'merge':
       return mergeArmies(s, who, cmd.ids);
     case 'split':
@@ -146,7 +157,7 @@ export function improveRelations(s: GameState, a: number, b: number): boolean {
 export function canVassalize(s: GameState, overlord: number, v: number): boolean {
   const o = s.countries[overlord], c = s.countries[v];
   return !!o && !!c && o.alive && c.alive && overlord !== v && o.overlord < 0 && c.overlord < 0 &&
-    s.stats[v].cells < s.stats[overlord].cells;
+    s.stats[v].pop < s.stats[overlord].pop; // Einwohner statt Fläche: Grönland macht Dänemark nicht größer als Deutschland
 }
 
 /** Nimmt die KI `c` die Unterwerfung durch `demander` an? Nur bei klar verlorenem Krieg. */
@@ -185,15 +196,24 @@ export function declareIndependence(s: GameState, v: number): boolean {
 
 /** Kriegsbilanz aus Sicht von `side`: >0 gewinnt, <0 verliert. */
 export function warScore(s: GameState, war: War, side: number): number {
-  const mine = side === war.a ? war.takenA : war.takenB;
-  const theirs = side === war.a ? war.takenB : war.takenA;
-  const base = Math.max(20, Math.min(war.cellsA0, war.cellsB0));
-  const terr = (mine - theirs) / base;
+  const terr = territoryScore(war, side) + capitalScore(s, war, side);
   const enemy = side === war.a ? war.b : war.a;
   const ms = s.stats[side].armyStrength * s.countries[side].tech;
   const es = s.stats[enemy].armyStrength * s.countries[enemy].tech;
   const mil = (ms - es) / Math.max(1, ms + es); // -1 … 1
   return terr + 0.3 * mil;
+}
+
+/**
+ * Die Hauptstadt (zu Kriegsbeginn) entscheidet mit: wer die des Gegners hält, ist klar im Vorteil,
+ * auch wenn dessen Fläche größtenteils woanders liegt (Dänemark und Grönland).
+ */
+export function capitalScore(s: GameState, war: War, side: number): number {
+  if (war.capA0 === undefined || war.capB0 === undefined) return 0;
+  const enemy = side === war.a ? war.b : war.a;
+  const myCap = side === war.a ? war.capA0 : war.capB0;
+  const theirCap = side === war.a ? war.capB0 : war.capA0;
+  return (s.owner[theirCap] === side ? CAPITAL_WAR_SCORE : 0) - (s.owner[myCap] === enemy ? CAPITAL_WAR_SCORE : 0);
 }
 
 export function aiAcceptsPeace(s: GameState, c: number, enemy: number): boolean {
@@ -338,6 +358,7 @@ export function moveArmies(s: GameState, who: number, ids: number[], cell: numbe
   let ok = false;
   for (const army of s.armies) {
     if (army.owner !== who || !ids.includes(army.id)) continue;
+    delete army.auto; // ein eigener Marschbefehl beendet das selbstständige Vorrücken
     if (orderMove(s, army, cell)) {
       ok = true;
       army.retreating = false;

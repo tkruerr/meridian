@@ -86,6 +86,7 @@ export interface Army {
   retreating: boolean;
   wait?: number; // KI: bis zu diesem Tag keinen neuen Weg suchen
   siege?: number; // Tage, die die Armee schon eine feindliche Hauptstadt belagert
+  auto?: boolean; // Spieler: rückt im Krieg selbstständig gegen den Feind vor
 }
 
 export interface War {
@@ -96,6 +97,8 @@ export interface War {
   takenB: number;
   cellsA0: number; // Größe zu Kriegsbeginn
   cellsB0: number;
+  capA0?: number; // Hauptstadt-Zelle zu Kriegsbeginn (fehlt in alten Spielständen)
+  capB0?: number;
   lastOffer: number; // Tag des letzten KI-Friedensangebots an den Spieler
 }
 
