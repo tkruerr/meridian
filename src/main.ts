@@ -424,8 +424,12 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
   }
   const hit = armyAt(sx, sy, true);
   if (hit >= 0) {
+    // Übereinanderliegende Armeen (gleiche Zelle, gleiches Ziel) werden zusammen gewählt
+    const h = s.armies.find((a) => a.id === hit)!;
+    const stack = s.armies.filter((a) => a.owner === h.owner && a.cell === h.cell && a.next === h.next).map((a) => a.id);
     if (!shift) selected.clear();
-    if (selected.has(hit)) selected.delete(hit); else { selected.add(hit); audio.play('select'); }
+    if (stack.every((id) => selected.has(id))) for (const id of stack) selected.delete(id);
+    else { for (const id of stack) selected.add(id); audio.play('select'); }
     render();
     return;
   }

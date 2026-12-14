@@ -13,6 +13,7 @@ import {
   REL_IMPROVE,
   THREAT_VASSAL,
   TRUCE_DAYS,
+  UPKEEP_PER_1000_PER_DAY,
   VASSAL_DEMAND_SCORE,
   WAR_GOAL,
   WAR_TIRED_DAYS,
@@ -335,6 +336,7 @@ export function recruit(s: GameState, c: number): Army | null {
   s.armies.push(army);
   s.stats[c].armies++;
   s.stats[c].armyStrength += size;
+  s.stats[c].upkeep += (size / 1000) * UPKEEP_PER_1000_PER_DAY * country.costFactor; // sofort sichtbar, auch in der Pause
   return army;
 }
 
