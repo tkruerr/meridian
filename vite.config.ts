@@ -35,6 +35,6 @@ export default defineConfig(({ mode }) => ({
   test: {
     environment: 'node',
     // `npm run balance` misst Kriegstempo und Weltentwicklung (dauert mehrere Minuten)
-    include: mode === 'balance' ? ['tools/balance-report.test.ts'] : ['tests/**/*.test.ts'],
+    include: mode === 'balance' ? ['tools/*.test.ts'] : ['tests/**/*.test.ts'],
   },
 }));

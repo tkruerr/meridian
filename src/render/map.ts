@@ -24,6 +24,10 @@ export class MapView {
   private labelPool: Text[] = [];
   private drawnOwner = -1;
   private drawnWar = -1;
+  private drawnSel = -2;
+  private drawnPlayer = -2;
+  private lastOwner = new Uint16Array(0);
+  private armyKey = '';
   private drawnLabels = -1;
   private labelZoom = -1;
   private labelsScaledFor = -2;
@@ -81,47 +85,83 @@ export class MapView {
     }
   }
 
+  /** Armeen beim nächsten Bild neu zeichnen (z. B. nach einem Befehl im Pausenmodus). */
+  invalidateArmies(): void {
+    this.armyKey = '';
+  }
+
   invalidate(): void {
     this.drawnOwner = -1;
+    this.armyKey = '';
     this.drawnLabels = -1;
   }
 
+  /**
+   * Zeichnet die Länderfläche. Ändern sich nur Besitzer einzelner Zellen, werden nur diese Zellen
+   * und ihre linken/oberen Nachbarn (deren Grenzkante) neu gezeichnet; sonst alles.
+   */
   private drawTerritory(s: GameState): void {
+    const full = this.drawnWar !== s.warVersion || this.drawnSel !== this.selectedCountry || this.drawnPlayer !== s.player
+      || this.lastOwner.length !== s.owner.length || this.drawnOwner < 0;
     this.drawnOwner = s.ownerVersion;
     this.drawnWar = s.warVersion;
+    this.drawnSel = this.selectedCountry;
+    this.drawnPlayer = s.player;
+    const { W, H, owner } = s;
+    if (full) {
+      this.lastOwner = owner.slice();
+      for (let i = 0; i < W * H; i++) this.drawCell(s, i);
+      this.ctx.putImageData(this.img, 0, 0);
+    } else {
+      const last = this.lastOwner;
+      let x0 = W, y0 = H, x1 = -1, y1 = -1;
+      for (let i = 0; i < owner.length; i++) {
+        if (owner[i] === last[i]) continue;
+        last[i] = owner[i];
+        const x = i % W, y = (i / W) | 0;
+        this.drawCell(s, i);
+        this.drawCell(s, y * W + ((x - 1 + W) % W));
+        if (y > 0) this.drawCell(s, i - W);
+        if (x - 1 < x0) x0 = Math.max(0, x - 1);
+        if (x > x1) x1 = x;
+        if (y - 1 < y0) y0 = Math.max(0, y - 1);
+        if (y > y1) y1 = y;
+        if (x === 0) { x0 = 0; x1 = W - 1; } // linker Nachbar liegt am anderen Kartenrand
+      }
+      if (x1 < 0) return;
+      this.ctx.putImageData(this.img, 0, 0, x0 * SUB, y0 * SUB, (x1 - x0 + 1) * SUB, (y1 - y0 + 1) * SUB);
+    }
+    this.tex.source.update();
+  }
+
+  private drawCell(s: GameState, i: number): void {
     const { W, H, owner, terrain } = s;
     const d = this.img.data;
     const TW = W * SUB;
     const n = s.countries.length;
     const player = s.player;
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        const i = y * W + x;
-        const o = owner[i];
-        let c = terrain[i] === 0 ? SEA : o === NONE ? EMPTY : s.countries[o].color;
-        let r = c[0], g = c[1], b = c[2];
-        if (o !== NONE && o === this.selectedCountry) { r = r * 0.7 + 76; g = g * 0.7 + 76; b = b * 0.7 + 76; }
-        const right = y * W + ((x + 1) % W);
-        const down = y + 1 < H ? i + W : i;
-        const borderR = owner[right] !== o && terrain[i] + terrain[right] > 0;
-        const borderD = owner[down] !== o && terrain[i] + terrain[down] > 0;
-        const hostile = player >= 0 && o !== NONE && o !== player && s.warMatrix[player * n + o] === 1;
-        const friend = player >= 0 && o !== NONE && o !== player && s.accessMatrix[player * n + o] === 1; // Verbündete, Lehnspartner
-        for (let sy = 0; sy < SUB; sy++) {
-          for (let sx = 0; sx < SUB; sx++) {
-            let rr = r, gg = g, bb = b;
-            const edge = (sx === SUB - 1 && borderR) || (sy === SUB - 1 && borderD);
-            if (edge && terrain[i]) { rr *= 0.55; gg *= 0.55; bb *= 0.55; }
-            if (hostile && (sx + sy + x + y) % 4 === 0) { rr = rr * 0.5 + 120; gg *= 0.5; bb *= 0.5; }
-            else if (friend && (sx - sy + x - y + 64) % 4 === 0) { rr *= 0.6; gg = gg * 0.6 + 50; bb = bb * 0.6 + 90; }
-            const p = ((y * SUB + sy) * TW + x * SUB + sx) * 4;
-            d[p] = rr; d[p + 1] = gg; d[p + 2] = bb; d[p + 3] = 255;
-          }
-        }
+    const x = i % W, y = (i / W) | 0;
+    const o = owner[i];
+    const c = terrain[i] === 0 ? SEA : o === NONE ? EMPTY : s.countries[o].color;
+    let r = c[0], g = c[1], b = c[2];
+    if (o !== NONE && o === this.selectedCountry) { r = r * 0.7 + 76; g = g * 0.7 + 76; b = b * 0.7 + 76; }
+    const right = y * W + ((x + 1) % W);
+    const down = y + 1 < H ? i + W : i;
+    const borderR = owner[right] !== o && terrain[i] + terrain[right] > 0;
+    const borderD = owner[down] !== o && terrain[i] + terrain[down] > 0;
+    const hostile = player >= 0 && o !== NONE && o !== player && s.warMatrix[player * n + o] === 1;
+    const friend = player >= 0 && o !== NONE && o !== player && s.accessMatrix[player * n + o] === 1; // Verbündete, Lehnspartner
+    for (let sy = 0; sy < SUB; sy++) {
+      for (let sx = 0; sx < SUB; sx++) {
+        let rr = r, gg = g, bb = b;
+        const edge = (sx === SUB - 1 && borderR) || (sy === SUB - 1 && borderD);
+        if (edge && terrain[i]) { rr *= 0.55; gg *= 0.55; bb *= 0.55; }
+        if (hostile && (sx + sy + x + y) % 4 === 0) { rr = rr * 0.5 + 120; gg *= 0.5; bb *= 0.5; }
+        else if (friend && (sx - sy + x - y + 64) % 4 === 0) { rr *= 0.6; gg = gg * 0.6 + 50; bb = bb * 0.6 + 90; }
+        const p = ((y * SUB + sy) * TW + x * SUB + sx) * 4;
+        d[p] = rr; d[p + 1] = gg; d[p + 2] = bb; d[p + 3] = 255;
       }
     }
-    this.ctx.putImageData(this.img, 0, 0);
-    this.tex.source.update();
   }
 
   private drawLabels(s: GameState): void {
@@ -152,6 +192,10 @@ export class MapView {
   }
 
   private drawArmies(s: GameState, sel: Set<number>): void {
+    // Armeen bewegen sich nur mit dem Spieltag: neu zeichnen nur bei neuem Tag, Zoom oder Auswahl.
+    const key = `${s.day}|${this.viewport.scale.x}|${s.armies.length}|${[...sel].join(',')}`;
+    if (key === this.armyKey) return;
+    this.armyKey = key;
     const g = this.armyG;
     g.clear();
     this.selG.clear();

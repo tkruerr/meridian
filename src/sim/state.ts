@@ -8,7 +8,7 @@ import {
   manpowerCapFromPop,
   techFromDev,
 } from './balance';
-import { DIRS8, cellLat, neighbor, wrapX } from './grid';
+import { cellLat, wrapX } from './grid';
 import { continentOf } from './continents';
 import { hashString } from './rng';
 import {
@@ -210,6 +210,13 @@ export function updateStats(s: GameState): void {
   for (const c of s.countries) st[c.id].manpowerCap = manpowerCapFromPop(st[c.id].pop);
 }
 
+// Wiederverwendete Puffer für updateGeography (vermeidet ~5 MB Neuanlage je Aufruf)
+let geoSeen = new Uint8Array(0);
+let geoUx = new Float64Array(0);
+let geoQueue = new Int32Array(0);
+const GEO_DX = [-1, 0, 1, -1, 1, -1, 0, 1];
+const GEO_DY = [-1, -1, -1, 0, 0, 1, 1, 1];
+
 /**
  * Seltenere, teurere Auswertung: größte zusammenhängende Fläche (für die Beschriftung),
  * Stichprobe eigener Zellen und Landnachbarn je Land.
@@ -218,10 +225,13 @@ export function updateGeography(s: GameState): void {
   const { W, H, owner } = s;
   const N = W * H;
   const n = s.countries.length;
-  const seen = new Uint8Array(N);
-  const ux = new Float64Array(N); // ausgerollte x-Koordinate während der Flutfüllung
-  const queue = new Int32Array(N);
-  const best = s.stats.map(() => ({ cells: 0, sx: 0, sy: 0, minX: 0, maxX: 0 }));
+  if (geoSeen.length !== N) {
+    geoSeen = new Uint8Array(N);
+    geoUx = new Float64Array(N);
+    geoQueue = new Int32Array(N);
+  } else geoSeen.fill(0);
+  const seen = geoSeen, ux = geoUx, queue = geoQueue;
+  const bCells = new Int32Array(n), bSx = new Float64Array(n), bSy = new Float64Array(n), bMinX = new Float64Array(n), bMaxX = new Float64Array(n);
   const nb = new Uint8Array(n * n);
   const sampleStep = new Uint32Array(n);
   for (const c of s.countries) sampleStep[c.id] = Math.max(1, Math.floor(s.stats[c.id].cells / 24));
@@ -237,42 +247,49 @@ export function updateGeography(s: GameState): void {
     seen[start] = 1;
     ux[start] = start % W;
     let cells = 0, sx = 0, sy = 0, minX = Infinity, maxX = -Infinity;
+    const samples = s.stats[o].samples;
+    const step = sampleStep[o];
+    const row = o * n;
     while (head < tail) {
       const i = queue[head++];
       cells++;
       const x = ux[i];
-      const y = Math.floor(i / W);
+      const y = (i / W) | 0;
+      const rx = i - y * W;
       sx += x; sy += y;
       if (x < minX) minX = x;
       if (x > maxX) maxX = x;
-      if (sampleCount[o]++ % sampleStep[o] === 0 && s.stats[o].samples.length < 32) s.stats[o].samples.push(i);
-      for (const [dx, dy] of DIRS8) {
-        const j = neighbor(i, dx, dy, W, H);
-        if (j < 0) continue;
+      if (sampleCount[o]++ % step === 0 && samples.length < 32) samples.push(i);
+      for (let d = 0; d < 8; d++) {
+        const ny = y + GEO_DY[d];
+        if (ny < 0 || ny >= H) continue;
+        let nx = rx + GEO_DX[d];
+        if (nx < 0) nx += W; else if (nx >= W) nx -= W;
+        const j = ny * W + nx;
         const oj = owner[j];
         if (oj === o) {
-          if (!seen[j] && (dx === 0 || dy === 0)) {
+          if (!seen[j] && (GEO_DX[d] === 0 || GEO_DY[d] === 0)) {
             seen[j] = 1;
-            ux[j] = x + dx;
+            ux[j] = x + GEO_DX[d];
             queue[tail++] = j;
           }
         } else if (oj !== NONE) {
-          nb[o * n + oj] = 1;
+          nb[row + oj] = 1;
         }
       }
     }
-    if (cells > best[o].cells) best[o] = { cells, sx, sy, minX, maxX };
+    if (cells > bCells[o]) { bCells[o] = cells; bSx[o] = sx; bSy[o] = sy; bMinX[o] = minX; bMaxX[o] = maxX; }
   }
   for (const c of s.countries) {
     const st = s.stats[c.id];
-    const b = best[c.id];
-    st.labelCells = b.cells;
-    if (b.cells > 0) {
-      st.labelX = wrapX(b.sx / b.cells + 0.5, W);
-      st.labelY = b.sy / b.cells + 0.5;
-      st.labelW = b.maxX - b.minX + 1;
+    const id = c.id;
+    st.labelCells = bCells[id];
+    if (bCells[id] > 0) {
+      st.labelX = wrapX(bSx[id] / bCells[id] + 0.5, W);
+      st.labelY = bSy[id] / bCells[id] + 0.5;
+      st.labelW = bMaxX[id] - bMinX[id] + 1;
     }
     st.neighbors = [];
-    for (let j = 0; j < n; j++) if (nb[c.id * n + j]) st.neighbors.push(j);
+    for (let j = 0; j < n; j++) if (nb[id * n + j]) st.neighbors.push(j);
   }
 }

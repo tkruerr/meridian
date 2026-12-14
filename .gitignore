@@ -3,3 +3,5 @@ dist/
 tools/cache/
 *.log
 .DS_Store
+perf-report.txt
+fingerprint.txt

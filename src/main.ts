@@ -53,6 +53,8 @@ const ui = document.getElementById('ui')!;
 
 // Spielstände
 const AUTOSAVE_DAYS = 30;
+const AUTOSAVE_MIN_MS = 60_000; // bei hohem Tempo höchstens einmal pro Minute, Speichern kostet spürbar Zeit
+let lastAutosaveAt = 0;
 const store = new IdbSaveStore();
 let saves: SaveEntry[] = [];
 let savesOpen = false;
@@ -79,6 +81,8 @@ async function boot() {
   s = createGame(scn, (Date.now() % 1e9) | 0);
   await view.init(document.getElementById('map')!, s);
   bindInput();
+  // Für automatische Browser-Tests (nur im Entwicklungsmodus)
+  if (import.meta.env.DEV) Object.assign(window, { __meridian: { get s() { return s; }, set s(v: GameState) { s = v; }, view, selected, tick } });
   render();
   void refreshSaves();
   let acc = 0, last = performance.now();
@@ -99,7 +103,7 @@ async function boot() {
       }
       if (steps === 4) acc = 0;
       if (steps) renderDynamic();
-      if (s.day - lastAutosave >= AUTOSAVE_DAYS) void doAutosave();
+      if (s.day - lastAutosave >= AUTOSAVE_DAYS && now - lastAutosaveAt >= AUTOSAVE_MIN_MS) void doAutosave();
     }
     view.update(s, selected);
   });
@@ -245,6 +249,10 @@ function bindInput() {
     fileInput.value = '';
     if (f) void importSave(f);
   });
+  // Beim Wegschalten oder Schließen sichern, damit höchstens wenig Spielzeit verloren geht.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && started && !gameOver && s.day > lastAutosave) void doAutosave();
+  });
   window.addEventListener('dragover', (e) => e.preventDefault());
   window.addEventListener('drop', (e) => {
     e.preventDefault();
@@ -274,6 +282,7 @@ async function doAutosave() {
   if (saving) return;
   saving = true;
   lastAutosave = s.day;
+  lastAutosaveAt = performance.now();
   try { await autosave(store, s); await afterSave(); } catch (e) { console.error(e); } finally { saving = false; }
 }
 
@@ -415,6 +424,7 @@ function pruneSel() { for (const id of [...selected]) if (!s.armies.some((a) => 
 // ---------- Oberfläche ----------
 
 function render() {
+  view.invalidateArmies();
   if (uiHeld) { pending = 'full'; return; }
   pruneSel();
   const parts: string[] = [];
