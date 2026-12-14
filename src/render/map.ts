@@ -23,6 +23,8 @@ export class MapView {
   private armyG = new Graphics();
   private selG = new Graphics();
   private markG = new Graphics();
+  private badges = new Container();
+  private badgePool: Text[] = [];
   private marks: { x: number; y: number; t: number }[] = [];
   private labels = new Container();
   private labelPool: Text[] = [];
@@ -58,7 +60,7 @@ export class MapView {
     this.tex.source.scaleMode = 'nearest';
     const sprite = new Sprite(this.tex);
     sprite.scale.set(CELL / SUB);
-    this.viewport.addChild(sprite, this.labels, this.armyG, this.selG, this.markG);
+    this.viewport.addChild(sprite, this.labels, this.armyG, this.selG, this.badges, this.markG);
     this.viewport.fit(true, worldW * 0.6, worldH * 0.6);
     this.viewport.moveCenter(worldW * 0.53, worldH * 0.33);
   }
@@ -244,6 +246,10 @@ export class MapView {
     const W = s.W;
     const scale = this.viewport.scale.x;
     const base = Math.max(3, 5 / Math.sqrt(scale));
+    // Stapel: mehrere Armeen eines Landes auf derselben Zelle bekommen eine Zahl
+    const stacks = new Map<string, number>();
+    for (const a of s.armies) { const k = `${a.owner}|${a.cell}|${a.next}`; stacks.set(k, (stacks.get(k) ?? 0) + 1); }
+    let badge = 0;
     for (const a of s.armies) {
       const [x, y] = armyPos(s, a.cell, a.next, a.progress, W);
       const r = base * (0.7 + Math.min(1.6, Math.sqrt(a.strength / 20000)));
@@ -252,6 +258,23 @@ export class MapView {
       const mine = a.owner === s.player;
       g.circle(x, y, r).fill({ color: fill }).stroke({ color: mine ? 0xffffff : 0x0b1520, width: mine ? 1.6 : 1 });
       if (a.battle) g.circle(x, y, r + 2.5).stroke({ color: 0xff6b4a, width: 1.5 });
+      const k = `${a.owner}|${a.cell}|${a.next}`;
+      const n = stacks.get(k) ?? 1;
+      if (n > 1 && scale > 0.5) {
+        stacks.set(k, 0); // Zahl nur einmal je Stapel
+        let tx = this.badgePool[badge];
+        if (!tx) {
+          tx = new Text({ text: '', style: { fontFamily: 'Barlow Semi Condensed, sans-serif', fontWeight: '700', fontSize: 13, fill: 0xffffff, stroke: { color: 0x0b1520, width: 3 } } });
+          tx.anchor.set(0.5);
+          this.badgePool.push(tx);
+          this.badges.addChild(tx);
+        }
+        tx.visible = true;
+        if (tx.text !== String(n)) tx.text = String(n);
+        tx.scale.set(1 / scale);
+        tx.position.set(x + r * 0.9, y - r * 0.9);
+        badge++;
+      }
       if (sel.has(a.id)) {
         this.selG.circle(x, y, r + 4).stroke({ color: 0xffe14a, width: 2 });
         if (a.next >= 0) {
@@ -267,6 +290,7 @@ export class MapView {
         }
       }
     }
+    for (let k = badge; k < this.badgePool.length; k++) this.badgePool[k].visible = false;
   }
 }
 
