@@ -51,6 +51,12 @@ svg.i{width:16px;height:16px}
 .sound input[type=range]{width:100%;accent-color:var(--acc)}
 .sound input[type=checkbox]{width:18px;height:18px;accent-color:var(--acc);margin:0}
 .side dd.good{color:var(--good)}.side dd.bad{color:#ffb3a3}
+.side ul.wars{list-style:none;margin:4px 0 10px;padding:0}
+.side ul.wars li{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line)}
+.side ul.wars .good{color:var(--good)}.side ul.wars .bad{color:#ffb3a3}
+button.link{background:none;border:0;padding:2px 0;min-height:30px}
+button.link:hover{text-decoration:underline;background:none}
+.side .flag{width:12px;height:12px;border-radius:3px;display:inline-block}
 .goalhead{display:flex;gap:6px;align-items:center;margin:10px 0 0!important;color:var(--ink)!important}
 .goals{margin-top:6px}.goals button{min-height:32px;padding:2px 8px}
 .rank ol{list-style:none;margin:10px 0 0;padding:0}
