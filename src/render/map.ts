@@ -9,7 +9,14 @@ export const CELL = 8; // Weltkoordinaten pro Zelle
 const SUB = 2; // Texturpixel je Zelle
 const SEA: [number, number, number] = [15, 34, 51];
 const EMPTY: [number, number, number] = [205, 210, 214];
-const MAX_LABEL_PX = 56; // größte Schrift der Ländernamen auf dem Bildschirm
+const MAX_LABEL_PX = 44;
+// Kürzere Kartennamen für lange offizielle Namen (Natural-Earth-Kürzel)
+const SHORT: Record<string, { de: string; en: string }> = {
+  CH1: { de: 'China', en: 'China' }, US1: { de: 'USA', en: 'USA' }, GB1: { de: 'Großbritannien', en: 'UK' },
+  COD: { de: 'DR Kongo', en: 'DR Congo' }, COG: { de: 'Kongo', en: 'Congo' }, CAF: { de: 'Zentralafrika', en: 'C. African Rep.' },
+  ARE: { de: 'VAE', en: 'UAE' }, BIH: { de: 'Bosnien', en: 'Bosnia' }, DOM: { de: 'Dom. Rep.', en: 'Dominican Rep.' },
+  CYN: { de: 'Nordzypern', en: 'N. Cyprus' }, FSM: { de: 'Mikronesien', en: 'Micronesia' },
+}; // größte Schrift der Ländernamen auf dem Bildschirm
 
 export class MapView {
   app = new Application();
@@ -20,6 +27,8 @@ export class MapView {
   private tex!: Texture;
   private armyG = new Graphics();
   private selG = new Graphics();
+  private markG = new Graphics();
+  private marks: { x: number; y: number; t: number }[] = [];
   private labels = new Container();
   private labelPool: Text[] = [];
   private drawnOwner = -1;
@@ -32,14 +41,16 @@ export class MapView {
   private labelZoom = -1;
   private labelsScaledFor = -2;
   selectedCountry = -1;
+  private worldW = 0;
 
   async init(host: HTMLElement, s: GameState): Promise<void> {
     await this.app.init({ resizeTo: host, background: '#0f2233', antialias: true, preference: 'webgl' });
     host.appendChild(this.app.canvas);
     const worldW = s.W * CELL, worldH = s.H * CELL;
+    this.worldW = s.W;
     this.viewport = new Viewport({ screenWidth: host.clientWidth, screenHeight: host.clientHeight, worldWidth: worldW, worldHeight: worldH, events: this.app.renderer.events });
     this.app.stage.addChild(this.viewport);
-    this.viewport.drag().pinch().wheel().decelerate()
+    this.viewport.drag({ mouseButtons: 'left-middle' }).pinch().wheel().decelerate()
       .clampZoom({ minScale: Math.min(host.clientWidth / worldW, 0.12), maxScale: 6 })
       .clamp({ direction: 'all', underflow: 'center' });
     this.app.renderer.on('resize', (w: number, h: number) => this.viewport.resize(w, h, worldW, worldH));
@@ -52,7 +63,7 @@ export class MapView {
     this.tex.source.scaleMode = 'nearest';
     const sprite = new Sprite(this.tex);
     sprite.scale.set(CELL / SUB);
-    this.viewport.addChild(sprite, this.labels, this.armyG, this.selG);
+    this.viewport.addChild(sprite, this.labels, this.armyG, this.selG, this.markG);
     this.viewport.fit(true, worldW * 0.6, worldH * 0.6);
     this.viewport.moveCenter(worldW * 0.53, worldH * 0.33);
   }
@@ -70,6 +81,26 @@ export class MapView {
     if (this.drawnLabels !== s.day && s.day % 10 === 0 || this.drawnLabels < 0) this.drawLabels(s);
     this.scaleLabels();
     this.drawArmies(s, selectedArmies);
+    this.drawMarks();
+  }
+
+  /** Kurzer Ring am Marschziel als Rückmeldung auf einen Befehl. */
+  markTarget(cell: number, W = this.worldW): void {
+    this.marks.push({ x: ((cell % W) + 0.5) * CELL, y: (Math.floor(cell / W) + 0.5) * CELL, t: performance.now() });
+  }
+
+  private drawMarks(): void {
+    if (!this.marks.length && !this.markG.visible) return;
+    const now = performance.now();
+    this.marks = this.marks.filter((m) => now - m.t < 600);
+    const g = this.markG;
+    g.clear();
+    g.visible = this.marks.length > 0;
+    const scale = this.viewport.scale.x;
+    for (const m of this.marks) {
+      const k = (now - m.t) / 600;
+      g.circle(m.x, m.y, (4 + 14 * k) / Math.sqrt(scale) * 2).stroke({ color: 0xffe14a, width: 2 / scale, alpha: 1 - k });
+    }
   }
 
   /** Begrenzt die Bildschirmgröße der Ländernamen, damit sie beim Hineinzoomen nicht die Nachbarn überdecken. */
@@ -78,10 +109,25 @@ export class MapView {
     if (zoom === this.labelZoom && this.drawnLabels === this.labelsScaledFor) return;
     this.labelZoom = zoom;
     this.labelsScaledFor = this.drawnLabels;
+    const shown: Text[] = [];
     for (const tx of this.labelPool) {
       if (!tx.visible) continue;
       const onScreen = Number(tx.style.fontSize) * zoom;
       tx.scale.set(onScreen > MAX_LABEL_PX ? MAX_LABEL_PX / onScreen : 1);
+      shown.push(tx);
+    }
+    // Überlappende Namen ausblenden; größere Länder (größere Schrift) haben Vorrang.
+    shown.sort((a, b) => Number(b.style.fontSize) * b.scale.x - Number(a.style.fontSize) * a.scale.x);
+    const boxes: number[] = [];
+    for (const tx of shown) {
+      const w = tx.width * 0.46, h = tx.height * 0.36; // etwas kleiner als der Text: leichte Berührung ist erlaubt
+      const x = tx.x, y = tx.y;
+      let free = true;
+      for (let k = 0; k < boxes.length; k += 4) {
+        if (Math.abs(x - boxes[k]) < w + boxes[k + 2] && Math.abs(y - boxes[k + 1]) < h + boxes[k + 3]) { free = false; break; }
+      }
+      tx.renderable = free;
+      if (free) boxes.push(x, y, w, h);
     }
   }
 
@@ -172,7 +218,7 @@ export class MapView {
     for (const c of s.countries) {
       const st = s.stats[c.id];
       if (!c.alive || st.labelCells < 12) continue;
-      const name = c.name[lang];
+      const name = SHORT[c.tag]?.[lang] ?? c.name[lang];
       const size = Math.max(10, Math.min(90, (st.labelW * CELL * 0.9) / Math.max(4, name.length) * 1.6));
       let tx = this.labelPool[k];
       if (!tx) {
@@ -185,7 +231,8 @@ export class MapView {
       tx.visible = true;
       if (tx.text !== name) tx.text = name;
       tx.style.fontSize = size;
-      tx.position.set(st.labelX * CELL, st.labelY * CELL);
+      const [lx, ly] = labelSpot(s, c.id, st.labelX, st.labelY);
+      tx.position.set(lx * CELL, ly * CELL);
       k++;
     }
     for (; k < this.labelPool.length; k++) this.labelPool[k].visible = false;
@@ -226,6 +273,29 @@ export class MapView {
       }
     }
   }
+}
+
+/**
+ * Der Schwerpunkt einer Fläche liegt bei gebogenen Ländern (Norwegen, Chile) oft im Nachbarland.
+ * Dann den Namen auf die nächste eigene Zelle setzen.
+ */
+function labelSpot(s: GameState, c: number, x: number, y: number): [number, number] {
+  const { W, H } = s;
+  const cx = Math.floor(x), cy = Math.floor(y);
+  const own = (xx: number, yy: number) => yy >= 0 && yy < H && s.owner[yy * W + ((xx % W) + W) % W] === c;
+  if (own(cx, cy)) return [x, y];
+  for (let r = 1; r <= 20; r++) {
+    let best: [number, number] | null = null, bestD = Infinity;
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || !own(cx + dx, cy + dy)) continue;
+        const d = dx * dx + dy * dy;
+        if (d < bestD) { bestD = d; best = [cx + dx + 0.5, cy + dy + 0.5]; }
+      }
+    }
+    if (best) return best;
+  }
+  return [x, y];
 }
 
 export function armyPos(s: GameState, cell: number, next: number, progress: number, W: number): [number, number] {
