@@ -669,9 +669,29 @@ function renderDynamic() {
   if (uiHeld) { if (!pending) pending = 'dynamic'; return; }
   pruneSel();
   const top = ui.querySelector('.top');
-  if (top) { const h = topBar(); if (top.getAttribute('data-h') !== h) { top.innerHTML = h; top.setAttribute('data-h', h); } }
+  if (top) { const h = topBar(); if (top.getAttribute('data-h') !== h) { patch(top, h); top.setAttribute('data-h', h); } }
   const side = ui.querySelector('.side');
-  if (side) { const h = sidePanel(); if (side.getAttribute('data-h') !== h) { side.innerHTML = h; side.setAttribute('data-h', h); } }
+  if (side) { const h = sidePanel(); if (side.getAttribute('data-h') !== h) { patch(side, h); side.setAttribute('data-h', h); } }
+}
+
+/**
+ * Ersetzt nur die Kindelemente, die sich geändert haben. So bleiben Knöpfe, deren Inhalt gleich ist,
+ * dasselbe Element: Hover, Fokus und Tooltips flackern nicht mehr, wenn sich jeden Spieltag das Datum ändert.
+ */
+function patch(el: Element, html: string) {
+  const tpl = document.createElement('template');
+  tpl.innerHTML = html;
+  const next = [...tpl.content.childNodes];
+  const cur = [...el.childNodes];
+  if (next.length !== cur.length) { el.replaceChildren(...next); return; }
+  for (let i = 0; i < next.length; i++) {
+    const a = cur[i], b = next[i];
+    if (a.isEqualNode(b)) continue;
+    // Gleicher Behälter (z. B. Knopfzeile): eine Ebene tiefer weitermachen
+    if (a instanceof Element && b instanceof Element && a.tagName === b.tagName && a.className === b.className && a.childNodes.length === b.childNodes.length && a.attributes.length === b.attributes.length && [...b.attributes].every((x) => a.getAttribute(x.name) === x.value)) {
+      patch(a, b.innerHTML);
+    } else el.replaceChild(b, a);
+  }
 }
 
 function topBar(): string {
