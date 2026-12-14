@@ -3,7 +3,7 @@ import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL } from './render/map';
 import {
   CONTINENTS, allied, alliesOf, applyCommand, atWar, canAlly, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
-  goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
+  goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
@@ -88,7 +88,7 @@ async function boot() {
   await view.init(document.getElementById('map')!, s);
   bindInput();
   // Für automatische Browser-Tests (nur im Entwicklungsmodus)
-  if (import.meta.env.DEV) Object.assign(window, { __meridian: { get s() { return s; }, set s(v: GameState) { s = v; }, view, selected, tick } });
+  if (import.meta.env.DEV) Object.assign(window, { __meridian: { get s() { return s; }, set s(v: GameState) { s = v; }, view, selected, tick, applyCommand } });
   render();
   void refreshSaves();
   let acc = 0, last = performance.now();
@@ -131,6 +131,9 @@ function handleEvents(evs: GameEvent[]) {
   const p = s.player;
   // Kriegseintritte von Verbündeten erscheinen als eigene Zeile; die zugehörige Kriegserklärung nicht doppelt melden
   const joins = new Set(evs.flatMap((e) => (e.type === 'callToArms' || e.type === 'coalition' ? [`${e.type === 'callToArms' ? e.ally : e.country}>${e.against}`] : [])));
+  // Wird dir der Krieg erklärt, hält das Spiel an, damit du reagieren kannst (Leertaste spielt weiter).
+  const autoPause = p >= 0 && speed > 0 && evs.some((e) => e.type === 'war' && e.b === p);
+  if (autoPause) speed = 0;
   for (const e of evs) {
     if (e.type === 'war' && joins.has(`${e.a}>${e.b}`)) { const snd = eventSound(e, p); if (snd) audio.play(snd); continue; }
     const snd = eventSound(e, p);
@@ -180,6 +183,7 @@ function handleEvents(evs: GameEvent[]) {
     }
     log.unshift({ day: s.day, key, ids, keys, cls });
   }
+  if (autoPause) log.unshift({ day: s.day, key: 'ev_autoPause', ids: {}, cls: 'bad' });
   log.length = Math.min(log.length, 60);
   if (evs.length) render();
 }
@@ -761,8 +765,8 @@ function sidePanel(): string {
       <dt>${esc(t('income'))}</dt><dd>${fmt(st.income)}</dd>
       ${c === p ? `<dt>${esc(t('upkeep'))}</dt><dd class="${st.upkeep > st.income ? 'bad' : ''}">${fmt(st.upkeep)}</dd>` : ''}
       <dt>${esc(t('army'))}</dt><dd>${fmt(st.armyStrength)}</dd>
-      <dt>${esc(t('tech'))}</dt><dd>${k.tech.toFixed(2)}</dd>
-      ${c === p ? '' : p >= 0 && atWar(s, p, c) ? `<dt>${esc(t('atWar'))}</dt><dd>⚔</dd>` : p >= 0 && hasTruce(s, p, c) ? `<dt>${esc(t('truce'))}</dt><dd>✓</dd>` : ''}
+      <dt>${esc(t('tech'))}</dt><dd>${k.tech.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd>
+      ${c === p ? '' : p >= 0 && atWar(s, p, c) ? `<dt>${esc(t('atWar'))}</dt><dd>⚔</dd>${warRow(c)}` : p >= 0 && hasTruce(s, p, c) ? `<dt>${esc(t('truce'))}</dt><dd>✓</dd>` : ''}
       ${diploRows(c)}</dl>`);
     if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>`);
     else if (started && p >= 0) {
@@ -780,6 +784,15 @@ function sidePanel(): string {
 const names = (ids: number[]) => (ids.length ? ids.map(name).join(', ') : t('none'));
 const pct = (v: number) => Math.round(v * 100) + ' %';
 const relCls = (r: number) => (r >= 25 ? 'good' : r <= -25 ? 'bad' : '');
+
+/** Kriegsbilanz gegen ein Land: positiv heißt, du gewinnst. Ab +0,5 nimmt die KI eine Unterwerfung an. */
+function warRow(c: number): string {
+  const w = findWar(s, s.player, c);
+  if (!w) return '';
+  const v = warScore(s, w, s.player);
+  const sign = v > 0 ? '+' : '';
+  return `<dt title="${esc(t('warScoreHint'))}">${esc(t('warScore'))}</dt><dd class="${v >= VASSAL_DEMAND_SCORE ? 'good' : v < 0 ? 'bad' : ''}" title="${esc(t('warScoreHint'))}">${sign}${Math.round(v * 100)}</dd>`;
+}
 
 function diploRows(c: number): string {
   const p = s.player;
@@ -843,7 +856,7 @@ function goalChip(): string {
   if (gp.type === 'continent') label += ' ' + t('cont_' + goalContinent(s, g));
   let v = '';
   if (gp.type === 'domination' || gp.type === 'continent') v = t('prog_share', { v: pct(gp.value), t: pct(gp.target) });
-  else if (gp.type === 'prosperity') v = t('prog_years', { v: (gp.value / 365).toFixed(1), t: (gp.target / 365).toFixed(0) });
+  else if (gp.type === 'prosperity') v = t('prog_years', { v: fmt(gp.value / 365), t: (gp.target / 365).toFixed(0) });
   else v = t('prog_days', { n: fmt(Math.max(0, gp.target - gp.value)) }) + (gp.rank ? ' · ' + t('prog_rank', { r: gp.rank }) : '');
   return `<span class="stat" title="${esc(t('goal') + ': ' + t('goalDesc_' + gp.type))}">${icon('Target')}${esc(label)}: <b>${esc(v)}</b></span>`;
 }
@@ -856,7 +869,7 @@ function rankPanel(): string {
   if (mine >= 10) rows.push({ ...list[mine], i: mine });
   return `<div class="saves rank" role="dialog" aria-label="${esc(t('ranking'))}">
     <h2>${icon('Trophy')}${esc(t('ranking'))}<span class="grow"></span><button data-a="rank" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
-    <ol>${rows.map((r) => `<li class="${r.id === p ? 'me' : ''}"><span>${r.i + 1}.</span><span class="flag" style="background:${rgb(s.countries[r.id].color)}"></span><span class="grow">${esc(name(r.id))}</span><b>${r.score.toFixed(1)}</b></li>`).join('')}</ol>
+    <ol>${rows.map((r) => `<li class="${r.id === p ? 'me' : ''}"><span>${r.i + 1}.</span><span class="flag" style="background:${rgb(s.countries[r.id].color)}"></span><span class="grow">${esc(name(r.id))}</span><b>${r.score.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b></li>`).join('')}</ol>
     <p class="hint">${esc(t('scoreHint'))}</p></div>`;
 }
 
