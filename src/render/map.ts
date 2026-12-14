@@ -4,19 +4,14 @@
 import { Application, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
 import { NONE, type GameState } from '../sim';
+import { countryName } from '../ui/names';
 
 export const CELL = 8; // Weltkoordinaten pro Zelle
 const SUB = 2; // Texturpixel je Zelle
 const SEA: [number, number, number] = [15, 34, 51];
 const EMPTY: [number, number, number] = [205, 210, 214];
 const MAX_LABEL_PX = 44;
-// Kürzere Kartennamen für lange offizielle Namen (Natural-Earth-Kürzel)
-const SHORT: Record<string, { de: string; en: string }> = {
-  CH1: { de: 'China', en: 'China' }, US1: { de: 'USA', en: 'USA' }, GB1: { de: 'Großbritannien', en: 'UK' },
-  COD: { de: 'DR Kongo', en: 'DR Congo' }, COG: { de: 'Kongo', en: 'Congo' }, CAF: { de: 'Zentralafrika', en: 'C. African Rep.' },
-  ARE: { de: 'VAE', en: 'UAE' }, BIH: { de: 'Bosnien', en: 'Bosnia' }, DOM: { de: 'Dom. Rep.', en: 'Dominican Rep.' },
-  CYN: { de: 'Nordzypern', en: 'N. Cyprus' }, FSM: { de: 'Mikronesien', en: 'Micronesia' },
-}; // größte Schrift der Ländernamen auf dem Bildschirm
+// größte Schrift der Ländernamen auf dem Bildschirm
 
 export class MapView {
   app = new Application();
@@ -218,7 +213,7 @@ export class MapView {
     for (const c of s.countries) {
       const st = s.stats[c.id];
       if (!c.alive || st.labelCells < 12) continue;
-      const name = SHORT[c.tag]?.[lang] ?? c.name[lang];
+      const name = countryName(c, lang);
       const size = Math.max(10, Math.min(90, (st.labelW * CELL * 0.9) / Math.max(4, name.length) * 1.6));
       let tx = this.labelPool[k];
       if (!tx) {

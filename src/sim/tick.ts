@@ -1,7 +1,7 @@
 // Ein Spieltag. Reihenfolge: Bewegung → Kampf → Belagerung → Front → Wirtschaft → Diplomatie → Ausscheiden → Siegziele → KI.
 
 import { DEFEND_INTERVAL, FLIP_INTERVAL, LABEL_INTERVAL, MANPOWER_REGEN_YEARS } from './balance';
-import { aiStep } from './ai';
+import { aiStep, autoStep } from './ai';
 import { diplomacyStep, onEliminated } from './diplomacy';
 import { checkVictory } from './victory';
 import { defendStep, flipStep, battleStep, moveStep, siegeStep } from './war';
@@ -28,6 +28,7 @@ export function tick(s: GameState): void {
   if (s.day % LABEL_INTERVAL === 0) updateGeography(s);
   s.truces = s.truces.filter((t) => t.until > s.day);
   aiStep(s);
+  autoStep(s);
 }
 
 /** Armeen auf dem Land eines Landes, mit dem kein Krieg (mehr) herrscht, kehren heim. */

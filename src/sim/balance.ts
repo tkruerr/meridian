@@ -35,6 +35,7 @@ export const LABEL_INTERVAL = 10; // Tage zwischen Neuberechnung von Beschriftun
 export const TRUCE_DAYS = 730;
 export const WAR_GRACE_DAYS = 90; // KI erklärt in den ersten Tagen keine Kriege
 export const CAPITAL_LOOT = 0.3;
+export const CAPITAL_WAR_SCORE = 0.4; // Kriegsbilanz für das Halten der gegnerischen Hauptstadt
 export const WAR_GOAL = 0.3; // KI ist zufrieden, wenn sie so viel vom Kleineren erobert hat (Anteil an dessen Startgröße)
 export const WAR_TIRED_DAYS = 540; // danach reicht der KI auch ein kleiner Gewinn
 export const AI_MAX_ARMIES = 30;
