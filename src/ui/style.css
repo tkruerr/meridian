@@ -61,3 +61,10 @@ svg.i{width:16px;height:16px}
 .top .update{border-color:var(--acc);animation:update-pulse 2.4s ease-in-out infinite}
 @keyframes update-pulse{50%{box-shadow:0 0 0 4px rgba(255,107,74,.3)}}
 @media (prefers-reduced-motion:reduce){.top .update{animation:none}}
+/* Kurzinfo unter dem Mauszeiger und Auswahlrahmen */
+.tip{position:fixed;z-index:4;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:14px;line-height:1.35;max-width:280px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.tip[hidden],.box[hidden]{display:none}
+.tip .tipc{display:inline-flex;gap:6px;align-items:center}
+.tip .flag{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tip .bad{color:#ffb3a3}.tip .good{color:var(--good)}
+.box{position:fixed;z-index:3;pointer-events:none;border:1.5px dashed #ffe14a;background:rgba(255,225,74,.08)}

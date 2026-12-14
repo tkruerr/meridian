@@ -2,7 +2,7 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL } from './render/map';
 import {
-  CONTINENTS, allied, alliesOf, applyCommand, atWar, canAlly, canDeclareWar, canImproveRelations, canVassalize, createGame, dateOf,
+  CONTINENTS, allied, alliesOf, applyCommand, atWar, canAlly, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -27,6 +27,9 @@ const fmt = (v: number) => {
   if (a >= 1e4) return Math.round(v / 1e3).toLocaleString(loc) + (lang() === 'de' ? ' Tsd.' : 'k');
   return v.toLocaleString(loc, { maximumFractionDigits: a < 10 ? 1 : 0 });
 };
+/** Spieldatum in der Landessprache: 11.03.2026 bzw. Mar 11, 2026. */
+const fdateIso = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString(lang() === 'de' ? 'de-DE' : 'en-US', lang() === 'de' ? { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' } : { dateStyle: 'medium', timeZone: 'UTC' });
+const fdate = (day?: number) => fdateIso(dateOf(s, day));
 const rgb = (c: number[]) => `rgb(${c[0]},${c[1]},${c[2]})`;
 
 let s: GameState;
@@ -72,6 +75,8 @@ const soundPanel = Object.assign(document.createElement('div'), { className: 'so
 soundPanel.setAttribute('role', 'dialog');
 let battling = new Set<number>();
 
+const tip = Object.assign(document.createElement('div'), { className: 'tip', hidden: true });
+const boxEl = Object.assign(document.createElement('div'), { className: 'box', hidden: true });
 const fileInput = Object.assign(document.createElement('input'), { type: 'file', accept: '.meridian', hidden: true });
 
 async function boot() {
@@ -196,21 +201,56 @@ function bindInput() {
   const unlock = () => audio.unlock();
   window.addEventListener('pointerdown', unlock, true);
   window.addEventListener('keydown', unlock, true);
-  let downAt: { x: number; y: number } | null = null;
+  let downAt: { x: number; y: number; button: number } | null = null;
   const el = view.app.canvas;
-  el.addEventListener('pointerdown', (e) => { downAt = { x: e.clientX, y: e.clientY }; });
+  // Rahmenauswahl: Umschalt + Ziehen wählt alle eigenen Armeen im Rahmen.
+  let box: { x: number; y: number } | null = null;
+  const local = (e: PointerEvent) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  el.addEventListener('pointerdown', (e) => {
+    downAt = { x: e.clientX, y: e.clientY, button: e.button };
+    if (e.shiftKey && e.button === 0 && e.pointerType === 'mouse' && started && s.player >= 0 && !gameOver) {
+      box = local(e);
+      view.viewport.plugins.pause('drag');
+    }
+  });
+  el.addEventListener('pointermove', (e) => {
+    const q = local(e);
+    if (box) {
+      Object.assign(boxEl.style, { left: Math.min(box.x, q.x) + 'px', top: Math.min(box.y, q.y) + 'px', width: Math.abs(q.x - box.x) + 'px', height: Math.abs(q.y - box.y) + 'px' });
+      boxEl.hidden = Math.hypot(q.x - box.x, q.y - box.y) < 6;
+      return;
+    }
+    if (e.pointerType === 'mouse' && !e.buttons) hover(q.x, q.y, e.clientX, e.clientY);
+    else tip.hidden = true;
+  });
+  el.addEventListener('pointerleave', () => { tip.hidden = true; });
   el.addEventListener('pointerup', (e) => {
+    const q = local(e);
+    if (box) {
+      const b = box;
+      box = null;
+      boxEl.hidden = true;
+      view.viewport.plugins.resume('drag');
+      if (Math.hypot(q.x - b.x, q.y - b.y) >= 6) { boxSelect(b.x, b.y, q.x, q.y); downAt = null; return; }
+    }
     if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 6) return;
-    const r = el.getBoundingClientRect();
-    onTap(e.clientX - r.left, e.clientY - r.top, e.shiftKey);
+    // Maus: links wählt aus, rechts schickt Armeen los. Touch: Tippen schickt ausgewählte Armeen los.
+    const mode = downAt.button === 2 ? 'move' : e.pointerType === 'mouse' ? 'select' : 'tap';
+    onTap(q.x, q.y, e.shiftKey, mode);
   });
   el.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('keydown', (e) => {
-    if (e.target instanceof HTMLInputElement) return;
+    if (e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    const playing = started && s.player >= 0 && !gameOver;
     if (e.code === 'Space') { e.preventDefault(); if (!gameOver) setSpeed(speed ? 0 : lastSpeed); }
     else if (e.key >= '1' && e.key <= '4') { if (!gameOver) setSpeed(Number(e.key)); }
-    else if (e.key === 'Escape') { selected.clear(); soundOpen = false; renderSound(); render(); }
-    else if (e.key === 'm' || e.key === 'M') audio.set({ muted: !audio.settings.muted });
+    else if (e.key === 'Escape') { selected.clear(); soundOpen = false; savesOpen = false; rankOpen = false; renderSound(); render(); }
+    else if (k === 'm') audio.set({ muted: !audio.settings.muted });
+    else if (k === 'r' && playing) { audio.play('click'); act('recruit', 0); }
+    else if (k === 'a' && playing) { audio.play('select'); act('all', 0); }
+    else if (k === 'h' && started && s.player >= 0) centerOn(s.countries[s.player].capital);
+    else if (k === 'n' && playing) nextIdleArmy();
   });
   ui.addEventListener('pointerdown', (e) => { if ((e.target as HTMLElement).closest('button')) uiHeld = true; });
   const release = () => {
@@ -233,7 +273,7 @@ function bindInput() {
     if (b.dataset.id !== undefined) void actSave(a, b.dataset.id);
     else act(a, v);
   });
-  document.body.append(fileInput, soundPanel);
+  document.body.append(fileInput, soundPanel, tip, boxEl);
   soundPanel.addEventListener('input', (e) => {
     const el = e.target as HTMLInputElement;
     const k = el.name as 'master' | 'music' | 'sfx' | 'muted';
@@ -341,17 +381,31 @@ async function actSave(a: string, id: string) {
   await refreshSaves();
 }
 
-function onTap(sx: number, sy: number, shift: boolean) {
-  const cell = view.cellAt(s, sx, sy);
-  // Armee in der Nähe?
+/** Eigene (oder beliebige) Armee unter einer Bildschirmposition, gemessen am gezeichneten Kreis. */
+function armyAt(sx: number, sy: number, ownOnly: boolean): number {
   const p = view.viewport.toWorld(sx, sy);
+  const scale = view.viewport.scale.x;
+  const base = Math.max(3, 5 / Math.sqrt(scale));
   let hit = -1, best = Infinity;
   for (const a of s.armies) {
-    if (a.owner !== s.player) continue;
+    if (ownOnly && a.owner !== s.player) continue;
     const [x, y] = armyPos(s, a.cell, a.next, a.progress, s.W);
+    const r = base * (0.7 + Math.min(1.6, Math.sqrt(a.strength / 20000)));
     const d = Math.hypot(x - p.x, y - p.y);
-    if (d < Math.max(CELL * 1.6, 14 / view.viewport.scale.x) && d < best) { best = d; hit = a.id; }
+    // Treffer auf dem Kreis plus ein paar Pixel Toleranz, damit Klicks daneben das Land wählen
+    if (d <= r + 5 / scale && d < best) { best = d; hit = a.id; }
   }
+  return hit;
+}
+
+function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' | 'tap') {
+  const cell = view.cellAt(s, sx, sy);
+  const canMove = selected.size > 0 && started && s.player >= 0 && !gameOver;
+  if (mode === 'move') {
+    if (canMove && cell >= 0) moveSelected(cell);
+    return;
+  }
+  const hit = armyAt(sx, sy, true);
   if (hit >= 0) {
     if (!shift) selected.clear();
     if (selected.has(hit)) selected.delete(hit); else { selected.add(hit); audio.play('select'); }
@@ -360,16 +414,92 @@ function onTap(sx: number, sy: number, shift: boolean) {
   }
   if (cell < 0) return;
   const o = s.owner[cell];
-  const neutral = o !== 0xffff && o !== s.player && !atWar(s, s.player, o);
-  if (selected.size && started && !neutral) {
-    applyCommand(s, s.player, { t: 'move', ids: [...selected], cell });
-    if (!s.events.some((e) => e.type === 'noPath')) audio.play('move');
-    handleEvents(s.events.splice(0));
-    return;
-  }
+  const neutral = o !== 0xffff && o !== s.player && !atWar(s, s.player, o) && !hasAccess(s, s.player, o);
+  if (mode === 'tap' && canMove && !neutral) { moveSelected(cell); return; }
   view.selectedCountry = o === 0xffff ? -1 : o;
   view.invalidate();
   render();
+}
+
+function moveSelected(cell: number) {
+  applyCommand(s, s.player, { t: 'move', ids: [...selected], cell });
+  if (!s.events.some((e) => e.type === 'noPath')) { audio.play('move'); view.markTarget(cell); }
+  handleEvents(s.events.splice(0));
+  render();
+}
+
+function boxSelect(x0: number, y0: number, x1: number, y1: number) {
+  const [l, r, t2, b] = [Math.min(x0, x1), Math.max(x0, x1), Math.min(y0, y1), Math.max(y0, y1)];
+  const before = selected.size;
+  for (const a of s.armies) {
+    if (a.owner !== s.player) continue;
+    const [wx, wy] = armyPos(s, a.cell, a.next, a.progress, s.W);
+    const q = view.viewport.toScreen(wx, wy);
+    if (q.x >= l && q.x <= r && q.y >= t2 && q.y <= b) selected.add(a.id);
+  }
+  if (selected.size > before) audio.play('select');
+  render();
+}
+
+function centerOn(cell: number) {
+  view.viewport.animate({ position: { x: (cell % s.W + 0.5) * CELL, y: (Math.floor(cell / s.W) + 0.5) * CELL }, time: 450, ease: 'easeInOutSine', removeOnInterrupt: true });
+}
+
+/** Zum Spielstart auf das eigene Land zoomen, damit es nicht winzig in der Weltkarte liegt. */
+function focusCountry(c: number) {
+  const st = s.stats[c];
+  const w = Math.max(30, st.labelW) * CELL;
+  const scale = Math.min(1.6, Math.max(view.viewport.scale.x, (view.viewport.screenWidth * 0.25) / w));
+  const cap = s.countries[c].capital;
+  view.viewport.animate({ position: { x: (cap % s.W + 0.5) * CELL, y: (Math.floor(cap / s.W) + 0.5) * CELL }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
+}
+
+let idleIdx = 0;
+/** Nächste untätige eigene Armee auswählen und hinspringen (Taste N). */
+function nextIdleArmy() {
+  const idle = s.armies.filter((a) => a.owner === s.player && a.next < 0 && !a.battle && !a.retreating);
+  const list = idle.length ? idle : s.armies.filter((a) => a.owner === s.player);
+  if (!list.length) return;
+  const a = list[idleIdx++ % list.length];
+  selected.clear();
+  selected.add(a.id);
+  audio.play('select');
+  centerOn(a.cell);
+  render();
+}
+
+// Kurzinfo unter dem Mauszeiger: Land und Verhältnis zu dir, bei Armeen Stärke und Moral.
+let hoverKey = '';
+function hover(sx: number, sy: number, cx: number, cy: number) {
+  const cell = view.cellAt(s, sx, sy);
+  const army = armyAt(sx, sy, false);
+  const o = cell >= 0 ? s.owner[cell] : 0xffff;
+  if (o === 0xffff && army < 0) { tip.hidden = true; hoverKey = ''; return; }
+  const key = `${army}|${o}|${s.day}|${lang()}`;
+  if (key !== hoverKey) {
+    hoverKey = key;
+    const lines: string[] = [];
+    const p = s.player;
+    if (army >= 0) {
+      const a = s.armies.find((x) => x.id === army)!;
+      lines.push(`<b>${esc(t('tipArmy', { name: name(a.owner) }))}</b>`, esc(t('tipArmyInfo', { men: fmt(a.strength), morale: Math.round(a.morale * 100) })));
+      if (a.retreating) lines.push(esc(t('tipRetreat')));
+      else if (a.battle) lines.push(`<span class="bad">${esc(t('tipBattle'))}</span>`);
+      else if (a.siege) lines.push(esc(t('tipSiege', { d: a.siege })));
+    }
+    if (o !== 0xffff && (army < 0 || s.armies.find((x) => x.id === army)!.owner !== o)) {
+      const st = p < 0 || !started ? '' : o === p ? t('you') : atWar(s, p, o) ? t('atWar') : allied(s, p, o) ? t('st_ally')
+        : s.countries[o].overlord === p ? t('st_vassal') : s.countries[p].overlord === o ? t('st_overlord') : hasTruce(s, p, o) ? t('truce') : '';
+      const cls = o !== p && p >= 0 && atWar(s, p, o) ? 'bad' : st ? 'good' : '';
+      lines.push(`<span class="tipc"><span class="flag" style="background:${rgb(s.countries[o].color)}"></span><b>${esc(name(o))}</b></span>${st ? ` <span class="${cls}">${esc(st)}</span>` : ''}`);
+      if (s.core[cell] !== o && s.core[cell] !== 0xffff) lines.push(esc(t('tipOccupied', { c: name(s.core[cell]) })));
+    }
+    tip.innerHTML = lines.map((l) => `<div>${l}</div>`).join('');
+  }
+  tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(cx + 14, innerWidth - w - 6) + 'px';
+  tip.style.top = Math.min(cy + 16, innerHeight - h - 6) + 'px';
 }
 
 function setSpeed(v: number) { speed = v; if (v) lastSpeed = v; render(); }
@@ -386,7 +516,7 @@ function act(a: string, v: number) {
     case 'save': void saveNow(); return;
     case 'import': fileInput.click(); return;
     case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); view.invalidate(); renderSound(); break;
-    case 'play': s.player = v; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; view.invalidate(); break;
+    case 'play': s.player = v; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; view.invalidate(); focusCountry(v); break;
     case 'watch': s.player = -1; started = true; speed = 1; break;
     case 'recruit': { const army = applyCommand(s, p, { t: 'recruit' }); if (army) { audio.play('recruit'); const last = s.armies[s.armies.length - 1]; selected.clear(); selected.add(last.id); } break; }
     case 'goal': goal = { type: GOALS[v], years: goal.years, continent: goal.continent }; break;
@@ -442,8 +572,8 @@ function render() {
     }
     if (rankOpen) parts.push(rankPanel());
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
-    if (log.length) parts.push(`<div class="log">${log.slice(0, 30).map((l) => `<p class="${l.cls}"><span class="d">${esc(dateOf(s, l.day))}</span>${esc(logText(l))}</p>`).join('')}</div>`);
-    if (gameOver) parts.push(`<div class="start over" role="dialog"><h1>${esc(t('overTitle'))}</h1><p>${esc(t('overText', { name: name(s.player), date: dateOf(s) }))}</p>
+    if (log.length) parts.push(`<div class="log">${log.slice(0, 30).map((l) => `<p class="${l.cls}"><span class="d">${esc(fdate(l.day))}</span>${esc(logText(l))}</p>`).join('')}</div>`);
+    if (gameOver) parts.push(`<div class="start over" role="dialog"><h1>${esc(t('overTitle'))}</h1><p>${esc(t('overText', { name: name(s.player), date: fdate() }))}</p>
       <div class="row"><button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button></div></div>`);
   }
   if (savesOpen) parts.push(savesPanel());
@@ -459,7 +589,7 @@ function tagName(tag: string): string {
 function savesPanel(): string {
   const when = (iso: string) => new Date(iso).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { dateStyle: 'short', timeStyle: 'short' });
   const items = saves.filter((e) => e.kind !== 'backup').map((e) => `<li><div><b>${esc(e.name)}</b>
-      <span class="hint">${esc(e.gameDate)}${e.player ? ' · ' + esc(tagName(e.player)) : ''} · ${esc(when(e.savedAt))} · v${esc(e.gameVersion)}</span></div>
+      <span class="hint">${esc(fdateIso(e.gameDate))}${e.player ? ' · ' + esc(tagName(e.player)) : ''} · ${esc(when(e.savedAt))} · v${esc(e.gameVersion)}</span></div>
       <div class="row"><button data-a="load" data-id="${esc(e.id)}">${icon('FolderOpen')}${esc(t('load'))}</button>
       <button data-a="export" data-id="${esc(e.id)}" title="${esc(t('export'))}" aria-label="${esc(t('export'))}">${icon('Download')}</button>
       <button data-a="del" data-id="${esc(e.id)}" ${pendingDelete === e.id ? 'class="war"' : ''} aria-label="${esc(t('del'))}">${icon('Trash2')}${pendingDelete === e.id ? esc(t('delConfirm')) : ''}</button></div></li>`);
@@ -530,7 +660,7 @@ function topBar(): string {
       <span class="stat" title="${esc(t('manpower'))}">${icon('Users')}<b>${fmt(c.manpower)}</b></span>
       ${armyBtn}${goalChip()}`;
   } else stats = `<span class="stat"><img src="./logo/meridian-icon-hell.svg" alt="" class="mark"><b>meridian</b></span>`;
-  return `${stats}<span class="grow"></span><span class="stat">${icon('Calendar')}${esc(dateOf(s))}</span>
+  return `${stats}<span class="grow"></span><span class="stat">${icon('Calendar')}${esc(fdate())}</span>
     <span class="speed">${sp}</span><button data-a="rank" aria-pressed="${rankOpen}" title="${esc(t('ranking'))}" aria-label="${esc(t('ranking'))}">${icon('Trophy')}</button><button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="sound" aria-pressed="${soundOpen}" title="${esc(t('sound'))} (M)" aria-label="${esc(t('sound'))}">${icon(audio.settings.muted ? 'VolumeX' : 'Volume2')}</button><button data-a="lang">${icon('Languages')}${esc(t('lang'))}</button>${updateButton()}`;
 }
 
@@ -549,7 +679,7 @@ function startPanel(): string {
   const c = view.selectedCountry;
   return `<div class="start"><h1><img src="./logo/meridian-dunkel.svg" alt="meridian" class="logo"></h1><p>${esc(t('pick'))}</p>
     ${c >= 0 ? goalPicker(c) + `<div class="row"><button data-a="play" data-v="${c}" aria-pressed="true">${icon('Play')}${esc(t('play', { name: name(c) }))}</button></div>` : ''}
-    <div class="row"><button data-a="watch">${esc(t('watch'))}</button>${saves.some((e) => e.kind !== 'backup') ? `<button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>` : ''}</div><p class="hint">${esc(t('help'))}</p></div>`;
+    <div class="row"><button data-a="watch">${esc(t('watch'))}</button>${saves.some((e) => e.kind !== 'backup') ? `<button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>` : ''}</div><p class="hint">${esc(t('startHelp'))}</p></div>`;
 }
 
 function sidePanel(): string {
@@ -578,7 +708,7 @@ function sidePanel(): string {
       else out.push(diploButtons(c));
     }
   } else if (started && p >= 0 && !selected.size) {
-    out.push(`<div class="row"><button data-a="recruit">${icon('Plus')}${esc(t('recruit', { cost: fmt(recruitCost(s, p)) }))}</button><button data-a="all">${esc(t('selectAll'))}</button></div><p class="hint">${esc(t('help'))}</p>`);
+    out.push(`<div class="row"><button data-a="recruit">${icon('Plus')}${esc(t('recruit', { cost: fmt(recruitCost(s, p)) }))}</button><button data-a="all">${esc(t('selectAll'))}</button></div><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p>`);
   }
   return out.join('');
 }
@@ -623,7 +753,7 @@ function diploButtons(c: number): string {
     if (allied(s, p, c)) { b.push(`<button data-a="unally" data-v="${c}">${esc(t('breakAlliance'))}</button>`); hint = t('allianceHint'); }
     else if (s.countries[c].overlord !== p) b.push(`<button data-a="ally" data-v="${c}" ${canAlly(s, p, c) ? '' : 'disabled'}>${icon('HeartHandshake')}${esc(t('proposeAlliance'))}</button>`);
     const wait = s.countries[p].nextImprove > s.day;
-    b.push(`<button data-a="improve" data-v="${c}" ${canImproveRelations(s, p, c) ? '' : 'disabled'}>${esc(wait ? t('improveWait', { date: dateOf(s, s.countries[p].nextImprove) }) : t('improve', { cost: fmt(improveCost(s, p)) }))}</button>`);
+    b.push(`<button data-a="improve" data-v="${c}" ${canImproveRelations(s, p, c) ? '' : 'disabled'}>${esc(wait ? t('improveWait', { date: fdate(s.countries[p].nextImprove) }) : t('improve', { cost: fmt(improveCost(s, p)) }))}</button>`);
   }
   if (s.countries[p].overlord >= 0 && s.countries[p].overlord !== c) hint = t('vassalHint', { o: name(s.countries[p].overlord) });
   return `<div class="row">${b.join('')}</div>${hint ? `<p class="hint">${esc(hint)}</p>` : ''}`;
@@ -674,7 +804,7 @@ function resultPanel(): string {
   const text = r.won ? t('wonText', { goal: gname }) : !s.countries[s.player]?.alive ? t('lostText_eliminated') : t('lostText_goal', { goal: gname });
   const alive = s.player >= 0 && s.countries[s.player].alive;
   return `<div class="saves result" role="dialog"><h2>${icon(r.won ? 'Trophy' : 'Swords')}${esc(r.won ? t('won') : t('lost'))}</h2>
-    <p>${esc(text)}</p><p class="hint">${esc(dateOf(s, r.day))}</p>
+    <p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>
     <div class="row">${alive ? `<button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
 }
 
