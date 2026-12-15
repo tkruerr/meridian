@@ -97,6 +97,7 @@ export const IMPROVE_COST_DAYS = 20; // kostet so viele Tage eigenes Einkommen
 export const IMPROVE_COOLDOWN_DAYS = 90; // je Land, damit Gold nicht alles kauft
 export const THREAT_GROWTH = 40; // Bedrohung je 100 % Wachstum durch Eroberung fremden Kerngebiets
 export const THREAT_WAR = 4; // je Kriegserklärung
+export const RECONQUEST_MIN_CELLS = 5; // Krieg um eigenes Kernland ab so vielen Feldern: keine Bedrohung
 export const THREAT_VASSAL = 12; // je unterworfenem Vasallen
 export const THREAT_DECAY_PER_YEAR = 10;
 export const THREAT_NOTICE = 20; // ab hier verschlechtern sich die Beziehungen der Nachbarn

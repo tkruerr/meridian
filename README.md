@@ -50,6 +50,8 @@ Großprojekte geben dem Gold im Spätspiel ein Ziel: Handelsnetz (+15 % Einkomme
 
 Die Rangliste und der Endbildschirm zeigen eine Chronik deines Reiches: Kriege, Frieden, eroberte Hauptstädte, Bündnisse und Vasallen mit Datum. Sie wird mit dem Spielstand gespeichert.
 
+Krieg um eigenes Kernland (ab 5 Feldern, die der Gegner hält) gilt als Rückeroberung: Er erhöht deine Bedrohung nicht und verärgert die Nachbarn nicht. Der Kriegsknopf sagt es vorher.
+
 Siegziele Vorherrschaft (40 % der Welt) und Kontinent müssen gehalten werden: ein Jahr beziehungsweise 90 Tage. Während du die Vorherrschaft hältst, bleibt deine Bedrohung über der Koalitionsschwelle, und die Welt verbündet sich gegen dich.
 
 Lange Kriege machen kriegsmüde: Die Müdigkeit steigt mit jedem Kriegstag (schneller, wenn der Feind dein Kernland hält), kostet bis zu 25 % des Einkommens und klingt in einem Jahr Frieden ab. Kriegsmüde Länder nehmen Frieden eher an; „Moral stärken“ senkt sie gegen Gold.

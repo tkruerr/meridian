@@ -599,3 +599,18 @@ describe('Aufstände', () => {
     expect(s.countries[lu].alive).toBe(true); // nicht sofort wieder ausgeschieden
   });
 });
+
+describe('Rückeroberung', () => {
+  it('Krieg um eigenes Kernland erhöht die Bedrohung nicht', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const de = byTag(s, 'DEU'), pl = byTag(s, 'POL'), cz = byTag(s, 'CZE');
+    tick(s);
+    let n = 0;
+    for (const i of s.landCells) if (s.core[i] === de && n < 6) { s.owner[i] = pl; n++; }
+    const t0 = s.countries[de].threat;
+    applyCommand(s, de, { t: 'declareWar', target: pl });
+    expect(s.countries[de].threat).toBe(t0);
+    applyCommand(s, de, { t: 'declareWar', target: cz });
+    expect(s.countries[de].threat).toBeGreaterThan(t0); // ohne Grund wie bisher
+  });
+});
