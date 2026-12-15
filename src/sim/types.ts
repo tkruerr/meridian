@@ -49,6 +49,7 @@ export interface Country {
   alive: boolean;
   continent: Continent;
   overlord: number; // Lehnsherr (Länder-ID) oder -1
+  vassalSince?: number; // Spieltag, seit dem das Land Vasall ist (für die Eingliederung)
   threat: number; // Bedrohung 0…100: steigt durch Eroberung und Kriegserklärungen, sinkt mit der Zeit
   foreignCells: number; // gehaltenes fremdes Kerngebiet beim letzten Bedrohungs-Durchlauf (−1 = noch nicht gemessen)
   nextImprove: number; // frühester Spieltag für den nächsten Befehl „Beziehungen verbessern“
@@ -138,6 +139,7 @@ export type GameEvent =
   | { type: 'independence'; vassal: number; overlord: number }
   | { type: 'relationsImproved'; a: number; b: number }
   | { type: 'invested'; country: number }
+  | { type: 'annexed'; vassal: number; overlord: number }
   | { type: 'victory'; won: boolean; goal: VictoryGoalType };
 
 /** Wählbare Siegziele; „endless“ ist die Sandbox ohne Ende. */

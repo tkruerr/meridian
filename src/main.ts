@@ -2,7 +2,7 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO } from './render/map';
 import {
-  CONTINENTS, allied, alliesOf, applyCommand, atWar, isCore, canAlly, canInvest, capitalBesieged, recruitCell, investCost, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, capitalBesieged, recruitCell, investCost, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -172,6 +172,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'vassalized': key = 'ev_vassalized'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'good' : e.vassal === p ? 'bad' : ''; dropOffers(e.vassal === p ? e.overlord : e.vassal); break;
       case 'independence': key = 'ev_independence'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'bad' : e.vassal === p ? 'good' : ''; break;
       case 'invested': if (e.country === p) { key = 'ev_invested'; cls = 'good'; } break;
+      case 'annexed': key = 'ev_annexed'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'good' : ''; break;
       case 'relationsImproved': if (e.a === p) { key = 'ev_relationsImproved'; ids = { b: e.b }; cls = 'good'; } break;
       case 'victory':
         key = e.won ? 'ev_victory' : 'ev_defeat'; keys = { goal: 'goal_' + e.goal }; cls = e.won ? 'good' : 'bad';
@@ -180,7 +181,7 @@ function handleEvents(evs: GameEvent[]) {
         break;
     }
     if (!key) continue;
-    if (p >= 0 && !cls && !['war', 'peace', 'capital', 'eliminated', 'allianceFormed', 'vassalized', 'independence', 'coalition'].includes(e.type)) continue;
+    if (p >= 0 && !cls && !['war', 'peace', 'capital', 'eliminated', 'allianceFormed', 'vassalized', 'annexed', 'independence', 'coalition'].includes(e.type)) continue;
     // Mehrere Länder, die am selben Tag derselben Seite beistehen, in einer Zeile zusammenfassen
     const top = log[0];
     if (e.type === 'callToArms' && top && top.day === s.day && (top.key === 'ev_callToArms' || top.key === 'ev_callToArmsMany')
@@ -208,6 +209,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'callToArms': return e.against === p ? 'war' : null;
     case 'coalition': return e.against === p ? 'alarm' : null;
     case 'vassalized': return e.overlord === p ? 'triumph' : e.vassal === p ? 'alarm' : null;
+    case 'annexed': return e.overlord === p ? 'triumph' : null;
     case 'independence': return e.overlord === p ? 'alarm' : null;
     case 'victory': return e.won ? 'triumph' : null;
     case 'armyDestroyed': return e.owner === p ? 'loss' : null;
@@ -581,6 +583,7 @@ function act(a: string, v: number) {
     case 'unally': applyCommand(s, p, { t: 'breakAlliance', target: v }); view.invalidate(); break;
     case 'improve': applyCommand(s, p, { t: 'improveRelations', target: v }); break;
     case 'invest': applyCommand(s, p, { t: 'invest' }); break;
+    case 'annex': if (applyCommand(s, p, { t: 'annex', target: v })) view.invalidate(); break;
     case 'vassal':
       if (!applyCommand(s, p, { t: 'offerPeace', target: v, terms: 'vassal' })) log.unshift({ day: s.day, key: 'ev_vassalRejected', ids: { to: v }, cls: 'bad' });
       s.events = s.events.filter((e) => e.type !== 'peaceRejected');
@@ -892,6 +895,12 @@ function diploButtons(c: number): string {
     b.push(`<button data-a="vassal" data-v="${c}" ${why ? `disabled title="${esc(why)}"` : ''}>${icon('Crown')}${esc(t('demandVassal'))}</button>`);
     if (why) hint = why;
   } else {
+    if (s.countries[c].overlord === p) {
+      const day = annexDay(s, p, c);
+      const label = day > s.day ? t('annexWait', { date: fdate(day) }) : t('annex', { cost: fmt(annexCost(s, c)) });
+      const why = enemiesOf(s, c).length ? t('annexWar') : t('annexHint');
+      b.push(`<button data-a="annex" data-v="${c}" ${canAnnex(s, p, c) ? '' : 'disabled'} title="${esc(why)}">${icon('Crown')}${esc(label)}</button>`);
+    }
     if (s.countries[c].overlord !== p) b.push(`<button class="war" data-a="war" data-v="${c}" ${canDeclareWar(s, p, c) ? '' : 'disabled'}>${icon('Swords')}${esc(t('declare'))}</button>`);
     if (allied(s, p, c)) { b.push(`<button data-a="unally" data-v="${c}">${esc(t('breakAlliance'))}</button>`); hint = t('allianceHint'); }
     else if (s.countries[c].overlord !== p) b.push(`<button data-a="ally" data-v="${c}" ${canAlly(s, p, c) ? '' : 'disabled'}>${icon('HeartHandshake')}${esc(t('proposeAlliance'))}</button>`);

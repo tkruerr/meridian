@@ -21,6 +21,8 @@ import {
   WAR_GOAL,
   WAR_TIRED_DAYS,
   GUARD_RADIUS,
+  ANNEX_DAYS,
+  ANNEX_COST_DAYS,
 } from './balance';
 import {
   addRelation,
@@ -35,7 +37,7 @@ import {
 } from './diplomacy';
 import { cellDistance } from './grid';
 import { PathFinder } from './path';
-import { atWar, enemiesOf, findWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix } from './state';
+import { atWar, enemiesOf, findWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
 import type { Army, GameState, War } from './types';
 
 export type PeaceTerms = 'status' | 'vassal';
@@ -53,6 +55,7 @@ export type Command =
   | { t: 'move'; ids: number[]; cell: number }
   | { t: 'auto'; ids: number[]; on: boolean }
   | { t: 'invest' }
+  | { t: 'annex'; target: number }
   | { t: 'merge'; ids: number[] }
   | { t: 'split'; id: number }
   | { t: 'disband'; id: number };
@@ -107,6 +110,8 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
     }
     case 'invest':
       return invest(s, who);
+    case 'annex':
+      return annex(s, who, cmd.target);
     case 'merge':
       return mergeArmies(s, who, cmd.ids);
     case 'split':
@@ -206,12 +211,58 @@ export function vassalize(s: GameState, v: number, overlord: number): void {
   for (const al of alliesOf(s, v)) breakAlliance(s, v, al, overlord, 0);
   for (const sub of vassalsOf(s, v)) s.countries[sub].overlord = -1;
   s.countries[v].overlord = overlord;
+  s.countries[v].vassalSince = s.day;
   // Kriege des Vasallen gegen Partner des Lehnsherrn enden
   for (const e of enemiesOf(s, v)) if (e === overlord || linked(s, overlord, e)) makePeace(s, v, e);
   const k = s.countries[overlord];
   k.threat = Math.min(100, k.threat + THREAT_VASSAL);
   rebuildAccessMatrix(s);
   s.events.push({ type: 'vassalized', vassal: v, overlord });
+}
+
+export function annexCost(s: GameState, v: number): number {
+  return Math.max(0.05, s.stats[v].income) * ANNEX_COST_DAYS;
+}
+
+/** Ab wann darf `o` seinen Vasallen `v` eingliedern? (-1: gar nicht, weil kein Vasall) */
+export function annexDay(s: GameState, o: number, v: number): number {
+  const c = s.countries[v];
+  if (!c || !c.alive || c.overlord !== o) return -1;
+  return (c.vassalSince ?? 0) + ANNEX_DAYS;
+}
+
+export function canAnnex(s: GameState, o: number, v: number): boolean {
+  const day = annexDay(s, o, v);
+  return day >= 0 && day <= s.day && enemiesOf(s, v).length === 0 && s.countries[o].treasury >= annexCost(s, v);
+}
+
+/**
+ * Eingliederung eines langjährigen Vasallen gegen Gold: Land und Armeen gehen an den Lehnsherrn,
+ * der Vasall scheidet aus. Sein Gebiet zählt danach als Kerngebiet (siehe isCore).
+ */
+export function annex(s: GameState, o: number, v: number): boolean {
+  if (!canAnnex(s, o, v)) return false;
+  const k = s.countries[o], c = s.countries[v];
+  k.treasury -= annexCost(s, v);
+  k.treasury += Math.max(0, c.treasury);
+  for (let i = 0; i < s.landCells.length; i++) {
+    const cell = s.landCells[i];
+    if (s.owner[cell] === v) s.owner[cell] = o;
+  }
+  for (const a of s.armies) if (a.owner === v) { a.owner = o; delete a.auto; }
+  for (const sub of s.countries) if (sub.overlord === v) { sub.overlord = o; sub.vassalSince = s.day; }
+  c.alive = false;
+  c.overlord = -1;
+  c.treasury = 0;
+  s.alliances = s.alliances.filter((x) => x.a !== v && x.b !== v);
+  s.wars = s.wars.filter((w) => w.a !== v && w.b !== v);
+  rebuildWarMatrix(s);
+  rebuildAccessMatrix(s);
+  k.threat = Math.min(100, k.threat + THREAT_VASSAL);
+  updateStats(s);
+  updateGeography(s);
+  s.events.push({ type: 'annexed', vassal: v, overlord: o });
+  return true;
 }
 
 export function declareIndependence(s: GameState, v: number): boolean {
