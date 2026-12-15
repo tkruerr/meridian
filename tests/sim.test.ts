@@ -5,6 +5,7 @@ import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, hasAc
 import { ADMIN_MAX, MIN_RECRUIT } from '../src/sim/balance';
 import { aiAcceptsPeace, aiWarGoalReached, canRally, vassalize } from '../src/sim/actions';
 import { wearyStep } from '../src/sim/tick';
+import { canBuild, projectCost } from '../src/sim/projects';
 import { rebuildWarMatrix, updateStats } from '../src/sim/state';
 import { occupyAround, siegeDays, updateGuard } from '../src/sim/war';
 import { addRelation, aiAcceptsAlliance, allianceAnswer, canGuarantee, formAlliance, guarantorsOf, relation, warJoiners } from '../src/sim/diplomacy';
@@ -517,3 +518,28 @@ describe('Kriegsmüdigkeit', () => {
     expect(s.countries[de].weary ?? 0).toBe(0);
   });
 });
+
+describe('Großprojekte', () => {
+  it('kosten Gold, brauchen ein Jahr, wirken dauerhaft und überstehen Speichern', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const de = byTag(s, 'DEU');
+    tick(s);
+    const k = s.countries[de];
+    k.treasury = 1e6;
+    const cost = projectCost(s, de), inc = s.stats[de].income, siege = siegeDays(s, de);
+    expect(applyCommand(s, de, { t: 'build', project: 'trade' })).toBe(true);
+    expect(k.treasury).toBeCloseTo(1e6 - cost, 3);
+    expect(canBuild(s, de, 'fortress')).toBe(false); // eins nach dem anderen
+    const back = loadGame(saveGame(s));
+    expect(back.countries[de].building?.id).toBe('trade');
+    for (let d = 0; d < 365; d++) tick(s);
+    expect(k.projects).toEqual(['trade']);
+    expect(s.stats[de].income).toBeGreaterThan(inc * 1.1);
+    expect(projectCost(s, de)).toBeGreaterThan(cost * 1.4); // das nächste ist teurer
+    expect(applyCommand(s, de, { t: 'build', project: 'trade' })).toBe(false); // nur einmal
+    expect(applyCommand(s, de, { t: 'build', project: 'fortress' })).toBe(true);
+    for (let d = 0; d < 365; d++) tick(s);
+    expect(siegeDays(s, de)).toBeGreaterThan(siege * 1.4);
+  }, 60000);
+});
+

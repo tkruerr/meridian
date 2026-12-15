@@ -111,6 +111,15 @@ export const WEARY_MAX_COST = 0.25; // Anteil am Einkommen bei voller Müdigkeit
 export const RALLY_COST_DAYS = 45; // „Moral stärken“ kostet so viele Tage Einkommen
 export const RALLY_AMOUNT = 0.3;
 export const RALLY_COOLDOWN_DAYS = 90;
+// Großprojekte
+export const PROJECT_COST_DAYS = 240; // Tage Einkommen für das erste Projekt
+export const PROJECT_PRICE_STEP = 0.5; // jedes weitere kostet 50 % mehr
+export const PROJECT_DAYS = 365; // Bauzeit
+export const PROJECT_TRADE_GAIN = 0.15; // Handelsnetz: +15 % Einkommen im Kerngebiet
+export const PROJECT_FORTRESS_SIEGE = 1.5; // Festungsring: Belagerung der Hauptstadt dauert länger
+export const PROJECT_ACADEMY_TECH = 0.06; // Akademie: +6 % Kampfkraft
+export const PROJECT_REFORM_ADMIN = 0.5; // Verwaltungsreform: halbe Verwaltungskosten
+export const PROJECT_LEVY_MANPOWER = 1.25; // Wehrreform: +25 % Rekrutenobergrenze
 export const MAX_GUARANTEES = 3; // so viele Länder kann man gleichzeitig schützen
 export const REL_GUARANTEE = 15; // Beziehungsgewinn beim Garantieren (und Verlust beim Zurückziehen)
 export const REL_BREAK_GUARANTEE = -60; // wer ein garantiertes Land selbst angreift

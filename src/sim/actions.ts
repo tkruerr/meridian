@@ -52,7 +52,8 @@ import {
 import { cellDistance } from './grid';
 import { PathFinder } from './path';
 import { atWar, enemiesOf, findWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
-import type { Army, GameState, War } from './types';
+import type { Army, GameState, ProjectId, War } from './types';
+import { startProject } from './projects';
 
 export type PeaceTerms = 'status' | 'vassal' | 'gold';
 
@@ -72,6 +73,7 @@ export type Command =
   | { t: 'auto'; ids: number[]; on: boolean }
   | { t: 'invest' }
   | { t: 'rally' }
+  | { t: 'build'; project: ProjectId }
   | { t: 'annex'; target: number }
   | { t: 'merge'; ids: number[] }
   | { t: 'split'; id: number }
@@ -133,6 +135,8 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return invest(s, who);
     case 'rally':
       return rally(s, who);
+    case 'build':
+      return startProject(s, who, cmd.project);
     case 'annex':
       return annex(s, who, cmd.target);
     case 'merge':

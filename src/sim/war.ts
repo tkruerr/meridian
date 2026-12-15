@@ -14,6 +14,7 @@ import {
   RETREAT_MORALE,
   RETREAT_SPEED_BONUS,
   SIEGE_DAYS_BASE,
+  PROJECT_FORTRESS_SIEGE,
   SIEGE_DAYS_PER_LOG_POP,
   SPEED_HOSTILE,
   SPEED_LAND,
@@ -114,7 +115,8 @@ export function isGuarded(s: GameState, cell: number): boolean {
 }
 
 export function siegeDays(s: GameState, c: number): number {
-  return Math.round(SIEGE_DAYS_BASE + SIEGE_DAYS_PER_LOG_POP * Math.log2(1 + s.stats[c].pop / 1e6));
+  const fort = s.countries[c].projects?.includes('fortress') ? PROJECT_FORTRESS_SIEGE : 1;
+  return Math.round((SIEGE_DAYS_BASE + SIEGE_DAYS_PER_LOG_POP * Math.log2(1 + s.stats[c].pop / 1e6)) * fort);
 }
 
 /**
