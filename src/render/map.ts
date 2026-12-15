@@ -66,7 +66,7 @@ export class MapView {
     this.ctx = this.canvas.getContext('2d')!;
     this.img = this.ctx.createImageData(this.canvas.width, this.canvas.height);
     this.tex = Texture.from(this.canvas);
-    this.tex.source.scaleMode = 'nearest';
+    this.tex.source.scaleMode = 'linear'; // weiche Kanten statt Pixelklötze
     const sprite = new Sprite(this.tex);
     sprite.scale.set(CELL / SUB);
     this.viewport.addChild(sprite, this.labels, this.armyG, this.selG, this.badges, this.markG);
@@ -134,7 +134,7 @@ export class MapView {
       || Number(b.style.fontSize) * b.scale.x - Number(a.style.fontSize) * a.scale.x);
     const boxes: number[] = [];
     for (const tx of shown) {
-      const w = tx.width * 0.46, h = tx.height * 0.36; // etwas kleiner als der Text: leichte Berührung ist erlaubt
+      const w = tx.width * 0.54, h = tx.height * 0.42; // etwas Abstand, damit Namen nicht ineinanderlaufen
       const x = tx.x, y = tx.y;
       let free = true;
       for (let k = 0; k < boxes.length; k += 4) {
@@ -214,16 +214,24 @@ export class MapView {
     const down = y + 1 < H ? i + W : i;
     const borderR = owner[right] !== o && terrain[i] + terrain[right] > 0;
     const borderD = owner[down] !== o && terrain[i] + terrain[down] > 0;
-    const plain = this.diploColors !== null; // in der diplomatischen Karte ohne Schraffur
+    const plain = this.diploColors !== null; // in der diplomatischen Karte ohne Streifen
+    // Feindliches Land bekommt einen roten Grenzrand statt eines Karomusters über die ganze Fläche
     const hostile = !plain && player >= 0 && o !== NONE && o !== player && s.warMatrix[player * n + o] === 1;
-    const friend = !plain && player >= 0 && o !== NONE && o !== player && s.accessMatrix[player * n + o] === 1; // Verbündete, Lehnspartner
+    // Im Krieg besetztes Land: Grundfarbe des alten Besitzers, Streifen in der Farbe des Besatzers.
+    // So sieht man auf einen Blick, wer wie weit vorgerückt ist.
+    const k = s.core[i];
+    const occupied = !plain && terrain[i] !== 0 && o !== NONE && k !== NONE && k !== o && k < n && s.countries[k].alive && s.warMatrix[o * n + k] === 1;
+    let br = r, bg = g, bb0 = b;
+    if (occupied) { const kc = s.countries[k].color; br = kc[0]; bg = kc[1]; bb0 = kc[2]; }
     for (let sy = 0; sy < SUB; sy++) {
       for (let sx = 0; sx < SUB; sx++) {
         let rr = r, gg = g, bb = b;
+        if (occupied && ((x * SUB + sx) + (y * SUB + sy)) % 6 >= 3) { rr = br; gg = bg; bb = bb0; }
         const edge = (sx === SUB - 1 && borderR) || (sy === SUB - 1 && borderD);
-        if (edge && terrain[i]) { rr *= 0.55; gg *= 0.55; bb *= 0.55; }
-        if (hostile && (sx + sy + x + y) % 4 === 0) { rr = rr * 0.5 + 120; gg *= 0.5; bb *= 0.5; }
-        else if (friend && (sx - sy + x - y + 64) % 4 === 0) { rr *= 0.6; gg = gg * 0.6 + 50; bb = bb * 0.6 + 90; }
+        if (edge && terrain[i]) {
+          if (hostile || (owner[right] !== NONE && edgeHostile(s, player, owner[right], n)) || (owner[down] !== NONE && edgeHostile(s, player, owner[down], n))) { rr = 200; gg = 50; bb = 40; }
+          else { rr *= 0.55; gg *= 0.55; bb *= 0.55; }
+        }
         const p = ((y * SUB + sy) * TW + x * SUB + sx) * 4;
         d[p] = rr; d[p + 1] = gg; d[p + 2] = bb; d[p + 3] = 255;
       }
@@ -242,9 +250,9 @@ export class MapView {
       const size = Math.max(10, Math.min(90, (st.labelW * CELL * 0.9) / Math.max(4, name.length) * 1.6));
       let tx = this.labelPool[k];
       if (!tx) {
-        tx = new Text({ text: '', style: { fontFamily: 'Barlow Semi Condensed, sans-serif', fontWeight: '600', fill: 0x10202c, align: 'center' } });
+        tx = new Text({ text: '', style: { fontFamily: 'Barlow Semi Condensed, sans-serif', fontWeight: '600', fill: 0x0b1520, align: 'center', letterSpacing: 1 } });
         tx.anchor.set(0.5);
-        tx.alpha = 0.55;
+        tx.alpha = 0.72;
         this.labelPool.push(tx);
         this.labels.addChild(tx);
       }
@@ -345,6 +353,11 @@ export class MapView {
     }
     for (let k = badge; k < this.badgePool.length; k++) this.badgePool[k].visible = false;
   }
+}
+
+/** Grenze zu einem Kriegsgegner des Spielers? (für die rote Frontlinie) */
+function edgeHostile(s: GameState, player: number, o: number, n: number): boolean {
+  return player >= 0 && o !== player && s.warMatrix[player * n + o] === 1;
 }
 
 /**
