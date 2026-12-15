@@ -2,7 +2,7 @@
 // Jedes Land denkt nur jeden AI_PERIOD-ten Tag nach (verteilt), damit die KI billig bleibt.
 
 import { AI_MAX_ARMIES, MIN_RECRUIT, OVEREXTENSION_LIMIT, WAR_GRACE_DAYS, overextension } from './balance';
-import { canDeclareWar, declareWar, aiAcceptsPeace, aiWarGoalReached, offerPeace, orderMove, recruit, recruitCost } from './actions';
+import { canInvest, invest, investCost, canDeclareWar, declareWar, aiAcceptsPeace, aiWarGoalReached, offerPeace, orderMove, recruit, recruitCost } from './actions';
 import { aiDiplomacy, defensePower } from './ai-diplomacy';
 import { relation } from './diplomacy';
 import { cellDistance } from './grid';
@@ -50,6 +50,9 @@ function think(s: GameState, id: number): void {
       if (recruit(s, id)) armies++;
     }
   }
+
+  // 1b. Im Frieden überschüssiges Gold in die Wirtschaft stecken (eine Reserve für Armeen bleibt)
+  if (enemies.length === 0 && canInvest(s, id) && c.treasury > 2 * investCost(s, id)) invest(s, id);
 
   // 2. Frieden
   for (const e of enemies) {
