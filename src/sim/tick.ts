@@ -23,9 +23,10 @@ export function tick(s: GameState): void {
   updateStats(s);
   economyStep(s);
   diplomacyStep(s);
-  eliminationStep(s);
+  const gone = eliminationStep(s);
   checkVictory(s);
-  if (s.day % LABEL_INTERVAL === 0) updateGeography(s);
+  // Nach dem Ausscheiden eines Landes sofort neu: sonst stünde sein Name noch bis zu 10 Tage auf der Karte.
+  if (s.day % LABEL_INTERVAL === 0 || gone) updateGeography(s);
   s.truces = s.truces.filter((t) => t.until > s.day);
   aiStep(s);
   autoStep(s);
@@ -54,9 +55,11 @@ export function economyStep(s: GameState): void {
   }
 }
 
-export function eliminationStep(s: GameState): void {
+export function eliminationStep(s: GameState): boolean {
+  let any = false;
   for (const c of s.countries) {
     if (!c.alive || s.stats[c.id].cells > 0) continue;
+    any = true;
     c.alive = false;
     const killer = s.wars.find((w) => w.a === c.id || w.b === c.id);
     const by = killer ? (killer.a === c.id ? killer.b : killer.a) : -1;
@@ -66,6 +69,7 @@ export function eliminationStep(s: GameState): void {
     rebuildWarMatrix(s);
     onEliminated(s, c.id);
   }
+  return any;
 }
 
 /** Datum eines Spieltags als ISO-String (JJJJ-MM-TT). */
