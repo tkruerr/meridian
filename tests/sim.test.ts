@@ -174,6 +174,22 @@ describe('Simulation', () => {
     expect(aiWarGoalReached(s, a, b)).toBe(true);
     expect(aiWarGoalReached(s, b, a)).toBe(false);
   });
+
+  it('belagerte Hauptstadt kann keine Truppen ausheben', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const a = byTag(s, 'POL'), b = byTag(s, 'CZE');
+    s.countries[b].treasury = 1000;
+    applyCommand(s, a, { t: 'declareWar', target: b });
+    applyCommand(s, a, { t: 'recruit' });
+    const army = s.armies.find((x) => x.owner === a)!;
+    army.cell = s.countries[b].capital + 1; // direkt neben Prag
+    const before = s.armies.length;
+    applyCommand(s, b, { t: 'recruit' });
+    expect(s.armies.length).toBe(before);
+    army.cell = s.countries[a].capital;
+    applyCommand(s, b, { t: 'recruit' });
+    expect(s.armies.length).toBe(before + 1);
+  });
 });
 
 describe('Selbstständiges Vorrücken', () => {

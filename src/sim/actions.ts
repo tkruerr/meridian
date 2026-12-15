@@ -338,12 +338,31 @@ export function recruitCost(s: GameState, c: number, size = ARMY_SIZE): number {
   return (size / 1000) * RECRUIT_COST_PER_1000 * s.countries[c].costFactor;
 }
 
+/**
+ * Steht eine feindliche Armee an der Hauptstadt? Dann lassen sich dort keine Truppen ausheben.
+ * Sonst würde jeder neue Trupp sofort in die Schlacht ziehen und die Belagerung endlos aufhalten.
+ */
+export function capitalBesieged(s: GameState, c: number): boolean {
+  const cap = s.countries[c].capital, W = s.W;
+  const cx = cap % W, cy = (cap / W) | 0;
+  for (const a of s.armies) {
+    if (a.owner === c || a.retreating || !atWar(s, a.owner, c)) continue;
+    const dx = Math.abs((a.cell % W) - cx), dy = Math.abs(((a.cell / W) | 0) - cy);
+    if (Math.min(dx, W - dx) <= 1 && dy <= 1) return true;
+  }
+  return false;
+}
+
 export function recruit(s: GameState, c: number): Army | null {
   const country = s.countries[c];
   if (!country || !country.alive) return null;
   const size = Math.min(ARMY_SIZE, Math.floor(country.manpower));
   if (size < MIN_RECRUIT) {
     if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'manpower' });
+    return null;
+  }
+  if (capitalBesieged(s, c)) {
+    if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'besieged' });
     return null;
   }
   const cost = recruitCost(s, c, size);

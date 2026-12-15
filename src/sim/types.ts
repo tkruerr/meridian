@@ -125,7 +125,7 @@ export type GameEvent =
   | { type: 'capital'; country: number; by: number }
   | { type: 'eliminated'; country: number; by: number }
   | { type: 'armyDestroyed'; owner: number; armyId: number }
-  | { type: 'recruitFailed'; country: number; reason: 'money' | 'manpower' }
+  | { type: 'recruitFailed'; country: number; reason: 'money' | 'manpower' | 'besieged' }
   | { type: 'noPath'; owner: number }
   | { type: 'allianceFormed'; a: number; b: number }
   | { type: 'allianceBroken'; a: number; b: number; by: number }
