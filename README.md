@@ -62,7 +62,7 @@ Krieg um eigenes Kernland (ab 5 Feldern, die der Gegner hält) gilt als Rückero
 
 Ab dem zweiten Jahr kann einmal im Jahr ein Weltereignis eintreten, das ein Jahr dauert: eine Weltwirtschaftskrise (−15 % Einkommen für alle), eine Seuche (40 % der Rekruten verloren, halber Nachschub) oder ein Aufschwung auf einem Kontinent (+15 % Einkommen dort). Die „Lage“ zeigt, was gerade gilt.
 
-Siegziele Vorherrschaft (40 % der Welt) und Kontinent müssen gehalten werden: ein Jahr beziehungsweise 90 Tage. Beim Kontinentziel zeigt die „Lage“ ab der Hälfte, wer noch Land hält, das dir fehlt. Während du die Vorherrschaft hältst, bleibt deine Bedrohung über der Koalitionsschwelle, und die Welt verbündet sich gegen dich.
+Siegziele Vorherrschaft (40 % der Welt) und Kontinent müssen gehalten werden: ein Jahr beziehungsweise 90 Tage. Beim Kontinentziel zeigt die „Lage“ ab der Hälfte, wer noch Land hält, das dir fehlt. Beim Wohlstandsziel nennt sie, wer gerade das höchste Einkommen hat. Während du die Vorherrschaft hältst, bleibt deine Bedrohung über der Koalitionsschwelle, und die Welt verbündet sich gegen dich.
 
 Lange Kriege machen kriegsmüde: Die Müdigkeit steigt mit jedem Kriegstag (schneller, wenn der Feind dein Kernland hält), kostet bis zu 25 % des Einkommens und klingt in einem Jahr Frieden ab. Kriegsmüde Länder nehmen Frieden eher an; „Moral stärken“ senkt sie gegen Gold.
 

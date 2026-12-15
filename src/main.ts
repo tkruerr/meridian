@@ -1207,6 +1207,12 @@ function situation(): string {
       items.push({ cls: '', text: t('sit_continent', { n: fmt(missing), who: who || '—' }), c: left[0][0] !== NONE ? left[0][0] : undefined });
     }
   }
+  // Wohlstandsziel: Wer hat gerade das höchste Einkommen?
+  if (g.type === 'prosperity' && !s.result) {
+    let top = -1;
+    for (const k of s.countries) if (k.alive && k.id !== p && (top < 0 || s.stats[k.id].income > s.stats[top].income)) top = k.id;
+    if (top >= 0 && s.stats[top].income >= s.stats[p].income) items.push({ cls: '', text: t('sit_prosperity', { c: name(top), v: fmt(s.stats[top].income), mine: fmt(s.stats[p].income) }), c: top });
+  }
   if (canInvest(s, p) && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
   if (!k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });
   if (!items.length) return '';
