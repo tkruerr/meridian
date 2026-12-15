@@ -7,7 +7,7 @@ export {
 } from './actions';
 export { relation, allied, alliesOf, vassalsOf, canAlly, warJoiners, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy } from './diplomacy';
 export type { AllianceAnswer } from './diplomacy';
-export { goalProgress, goalContinent, goalYears, ranking, type GoalProgress } from './victory';
+export { goalProgress, goalContinent, goalYears, ranking, resign, type GoalProgress } from './victory';
 export { tick, dateOf } from './tick';
 export { siegeDays } from './war';
 export { THREAT_COALITION, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE } from './balance';
