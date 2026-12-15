@@ -69,7 +69,7 @@ const pauseOn: Record<PauseKey, boolean> = (() => {
 })();
 function savePause() { try { localStorage.setItem('meridian.pause', JSON.stringify(pauseOn)); } catch { /* egal */ } }
 // Tipps beim ersten Mal: erscheinen einmal, wenn eine Lage zum ersten Mal eintritt (gemerkt im Browser)
-type TipKey = 'war' | 'besieged' | 'armyLost' | 'manpower' | 'threat' | 'vassal' | 'weary';
+type TipKey = 'war' | 'besieged' | 'armyLost' | 'manpower' | 'threat' | 'vassal' | 'weary' | 'restless' | 'gold';
 let tipOpen: TipKey | null = null;
 const tipsSeen: Set<string> = (() => { try { return new Set(JSON.parse(localStorage.getItem('meridian.tips') || '[]')); } catch { return new Set(); } })();
 function showTip(k: TipKey) {
@@ -221,7 +221,7 @@ function handleEvents(evs: GameEvent[]) {
         cls = e.paid ? (e.from === p ? 'good' : 'bad') : (e.from === p ? 'bad' : '');
         dropOffers(e.from, ['tribute']);
       } break;
-      case 'peaceRejected': if (e.from === p || e.to === p) { key = 'ev_peaceRejected'; ids = { from: e.from, to: e.to }; cls = e.from === p ? 'bad' : ''; } break;
+      case 'peaceRejected': if (e.from === p || e.to === p) { key = e.from === p ? 'ev_peaceRejectedUs' : 'ev_peaceRejected'; ids = { from: e.from, to: e.to }; cls = e.from === p ? 'bad' : ''; } break;
       case 'armyDestroyed': if (e.owner === p) { key = 'ev_armyDestroyed'; cls = 'bad'; selected.delete(e.armyId); tipLater = 'armyLost'; } break;
       case 'recruitFailed': key = 'ev_recruitFailed_' + e.reason; cls = 'bad'; break;
       case 'noPath': if (e.owner === p) { key = 'ev_noPath'; cls = 'bad'; } break;
@@ -756,10 +756,12 @@ function checkTips() {
   if (wars.some((w) => warScore(s, w, p) >= VASSAL_DEMAND_SCORE)) return showTip('vassal');
   if (k.threat >= THREAT_COALITION - 10) return showTip('threat');
   if ((k.weary ?? 0) >= 0.3) return showTip('weary');
+  if (restlessLands(s, p).length) return showTip('restless');
+  if (!wars.length && !k.building && k.treasury > 3 * projectCost(s, p)) return showTip('gold');
   if (wars.length) showTip('war');
   if (k.manpower < MIN_RECRUIT_UI && s.stats[p].armies > 0) showTip('manpower');
 }
-const TIP_COUNT = 7;
+const TIP_COUNT = 9;
 const MIN_RECRUIT_UI = 2000;
 
 function render() {
