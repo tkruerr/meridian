@@ -2,6 +2,7 @@
 
 export const ARMY_SIZE = 20000; // Soldaten pro neu aufgestellter Armee
 export const MIN_RECRUIT = 2000;
+export const REINFORCE_PER_DAY = 0.02; // Armeen im eigenen Kerngebiet füllen sich um diesen Anteil von ARMY_SIZE pro Tag auf (Rekruten und Gold wie beim Aufstellen)
 export const RECRUIT_COST_PER_1000 = 0.3; // Gold (× costFactor)
 export const UPKEEP_PER_1000_PER_DAY = 0.0015; // Gold (× costFactor)
 
