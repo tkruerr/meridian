@@ -1,13 +1,14 @@
 // Einfache Bot-KI: rekrutieren, Kriege erklären, Armeen schicken, Frieden schließen.
 // Jedes Land denkt nur jeden AI_PERIOD-ten Tag nach (verteilt), damit die KI billig bleibt.
 
-import { AI_MAX_ARMIES, MIN_RECRUIT, OVEREXTENSION_LIMIT, WAR_GRACE_DAYS, overextension } from './balance';
+import { AI_MAX_ARMIES, MIN_RECRUIT, OVEREXTENSION_LIMIT, TRIBUTE_POWER_RATIO, WAR_GRACE_DAYS, overextension } from './balance';
 import { canRally, rally, rallyCost, annex, annexCost, canAnnex, canInvest, invest, investCost, canDeclareWar, declareWar, aiAcceptsPeace, aiWarGoalReached, offerPeace, orderMove, recruit, recruitCost } from './actions';
 import { aiDiplomacy, defensePower } from './ai-diplomacy';
 import { relation, vassalsOf } from './diplomacy';
 import { cellDistance } from './grid';
 import { rand } from './rng';
 import { PROJECTS, projectCost, startProject } from './projects';
+import { canDemandTribute, demandTribute, tributeAnswer } from './tribute';
 import { enemiesOf, findWar } from './state';
 import { NONE, type Army, type GameState } from './types';
 
@@ -62,6 +63,13 @@ function think(s: GameState, id: number): void {
   if (enemies.length === 0 && !c.building && rand(s) < 0.01 && c.treasury > 3 * projectCost(s, id)) {
     const open = PROJECTS.filter((p) => !c.projects?.includes(p));
     if (open.length) startProject(s, id, open[Math.floor(rand(s) * open.length)]);
+  }
+
+  // 1b'''. Schwache Nachbarn zur Kasse bitten
+  if (enemies.length === 0 && rand(s) < 0.003 * c.aggression * s.settings.aiAggression) {
+    for (const n of st.neighbors) {
+      if (canDemandTribute(s, id, n) && tributeAnswer(s, id, n).ratio < TRIBUTE_POWER_RATIO * 0.8 && relation(s, id, n) < 20) { demandTribute(s, id, n); break; }
+    }
   }
 
   // 1c. Langjährige Vasallen gelegentlich eingliedern, wenn genug Gold übrig ist

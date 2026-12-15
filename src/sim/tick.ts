@@ -8,6 +8,7 @@ import { checkVictory } from './victory';
 import { defendStep, flipStep, battleStep, moveStep, siegeStep } from './war';
 import { teleportHome } from './actions';
 import { projectStep } from './projects';
+import { tributeStep } from './tribute';
 import { atWar, coreCount, enemiesOf, hasAccess, isCore } from './state';
 import { NONE } from './types';
 import { rebuildWarMatrix, updateGeography, updateStats } from './state';
@@ -26,6 +27,7 @@ export function tick(s: GameState): void {
   economyStep(s);
   if (s.day % WEARY_INTERVAL === 0) wearyStep(s);
   projectStep(s);
+  tributeStep(s);
   reinforceStep(s);
   diplomacyStep(s);
   const gone = eliminationStep(s);

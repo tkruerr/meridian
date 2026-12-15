@@ -111,6 +111,14 @@ export const WEARY_MAX_COST = 0.25; // Anteil am Einkommen bei voller Müdigkeit
 export const RALLY_COST_DAYS = 45; // „Moral stärken“ kostet so viele Tage Einkommen
 export const RALLY_AMOUNT = 0.3;
 export const RALLY_COOLDOWN_DAYS = 90;
+// Tributforderung
+export const TRIBUTE_DAYS = 120; // gefordert werden so viele Tage Einkommen (höchstens der halbe Schatz)
+export const TRIBUTE_POWER_RATIO = 0.4; // gezahlt wird, wenn die eigene Verteidigung darunter liegt
+export const TRIBUTE_ANSWER_DAYS = 30; // so lange hat der Spieler Zeit zu antworten
+export const DEMAND_COOLDOWN_DAYS = 365; // ein Land fordert höchstens einmal im Jahr
+export const REL_TRIBUTE = -30;
+export const REL_TRIBUTE_REFUSED = -15;
+export const THREAT_TRIBUTE = 5;
 // Großprojekte
 export const PROJECT_COST_DAYS = 240; // Tage Einkommen für das erste Projekt
 export const PROJECT_PRICE_STEP = 0.5; // jedes weitere kostet 50 % mehr

@@ -51,6 +51,7 @@ export interface Country {
   overlord: number; // Lehnsherr (Länder-ID) oder -1
   fellOn?: number; // Spieltag, an dem das Land erobert wurde (Eingliederung seiner Gebiete)
   weary?: number; // Kriegsmüdigkeit 0…1
+  nextDemand?: number; // frühester Spieltag für die nächste Tributforderung
   projects?: ProjectId[]; // fertige Großprojekte
   building?: { id: ProjectId; done: number }; // laufendes Großprojekt
   nextRally?: number; // frühester Spieltag für „Moral stärken“
@@ -155,6 +156,8 @@ export type GameEvent =
   | { type: 'annexed'; vassal: number; overlord: number }
   | { type: 'guarantee'; by: number; of: number; on: boolean }
   | { type: 'reparations'; from: number; to: number; gold: number; cells: number }
+  | { type: 'tributeDemand'; from: number; to: number }
+  | { type: 'tribute'; from: number; to: number; gold: number; paid: boolean }
   | { type: 'project'; country: number; project: ProjectId; done: boolean }
   | { type: 'victory'; won: boolean; goal: VictoryGoalType };
 
@@ -209,6 +212,7 @@ export interface GameState {
   prosperityDays: number; // Tage in Folge mit dem höchsten Einkommen der Welt (Ziel Wohlstand)
   /** Chronik des Spielerlandes für den Endbildschirm (von der Oberfläche geführt, gespeichert mit dem Spielstand). */
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
+  tributeDemands?: { from: number; to: number; until: number }[]; // offene Forderungen an den Spieler
   history?: number[]; // Verlauf des Spielerlandes alle 30 Tage: [Tag, Zellen, Einkommen×100, Soldaten/1000] hintereinander
   player: number; // -1 = Zuschauer
   settings: Settings;
