@@ -11,6 +11,7 @@ import { projectStep } from './projects';
 import { tributeStep } from './tribute';
 import { plagueActive, worldEventStep } from './worldevents';
 import { REVOLT_INTERVAL, revoltStep } from './revolt';
+import { dilemmaStep } from './dilemma';
 import { recordReplay } from './replay';
 import { atWar, coreCount, enemiesOf, hasAccess, isCore } from './state';
 import { NONE } from './types';
@@ -32,6 +33,7 @@ export function tick(s: GameState): void {
   projectStep(s);
   tributeStep(s);
   worldEventStep(s);
+  dilemmaStep(s);
   if (s.day % REVOLT_INTERVAL === 0) revoltStep(s);
   reinforceStep(s);
   diplomacyStep(s);

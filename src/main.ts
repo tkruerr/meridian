@@ -4,7 +4,7 @@ import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO, setDiploPalette } from './render/map';
 import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
-  goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
+  goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -180,6 +180,7 @@ function name(id: number) { const c = s.countries[id]; return c ? countryName(c,
 
 const COALITION_PAUSE_GAP = 90; // Tage
 let lastCoalitionPause = -Infinity;
+let dilemmaPaused = false; // nach der Wahl geht es im alten Tempo weiter
 function handleEvents(evs: GameEvent[]) {
   const p = s.player;
   // Kriegseintritte von Verbündeten erscheinen als eigene Zeile; die zugehörige Kriegserklärung nicht doppelt melden
@@ -195,10 +196,12 @@ function handleEvents(evs: GameEvent[]) {
     pauseOn.war && declaredOnUs ? 'ev_autoPause' :
     pauseOn.capital && evs.some((e) => e.type === 'capital' && e.country === p) ? 'ev_autoPause_capital' :
     pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer' || e.type === 'tributeDemand') && e.to === p) ? 'ev_autoPause_offer' :
-    pauseOn.army && evs.some((e) => e.type === 'armyDestroyed' && e.owner === p) ? 'ev_autoPause_army' : '';
+    pauseOn.army && evs.some((e) => e.type === 'armyDestroyed' && e.owner === p) ? 'ev_autoPause_army' :
+    evs.some((e) => e.type === 'dilemma') ? 'ev_autoPause_dilemma' : '';
   const autoPause = !!pauseWhy;
   let tipLater: TipKey | null = null;
   if (autoPause) speed = 0;
+  if (pauseWhy === 'ev_autoPause_dilemma') dilemmaPaused = true;
   let near: Set<number> | null = null;
   for (const e of evs) {
     if (e.type === 'war' && joins.has(`${e.a}>${e.b}`)) { const snd = eventSound(e, p); if (snd) audio.play(snd); continue; }
@@ -227,6 +230,7 @@ function handleEvents(evs: GameEvent[]) {
         else if (p >= 0 && atWar(s, p, e.to)) { key = 'ev_subsidyEnemy'; ids = { by: e.by, to: e.to }; gold = e.gold; cls = 'bad'; }
         break;
       case 'incited': if (e.by === p || e.target === p) { key = e.by === p ? 'ev_incited' : 'ev_incitedUs'; ids = { by: e.by, target: e.target }; cls = e.by === p ? 'good' : 'bad'; } break;
+      case 'dilemma': key = 'ev_dilemma'; keys = { what: 'dl_' + e.kind }; ids = e.other >= 0 ? { c: e.other } : {}; cls = ''; break;
       case 'unrest': if (e.from === p) { key = 'ev_unrest'; ids = { c: e.country }; cls = 'bad'; } break;
       case 'revoltQuelled': if (e.from === p) { key = 'ev_quelled'; ids = { c: e.country }; cls = 'good'; } break;
       case 'revolt': key = 'ev_revolt'; ids = { c: e.country, from: e.from }; cls = e.from === p ? 'bad' : ''; break;
@@ -761,6 +765,12 @@ function act(a: string, v: number) {
     case 'reject': applyCommand(s, p, { t: 'rejectPeace', target: v }); dropOffers(v, ['peace', 'vassal']); break;
     case 'all': selected.clear(); for (const x of s.armies) if (x.owner === p) selected.add(x.id); break;
     case 'deselect': selected.clear(); break;
+    case 'dilemma':
+      applyCommand(s, p, { t: 'dilemma', opt: v });
+      handleEvents(s.events.splice(0));
+      if (dilemmaPaused && speed === 0) setSpeed(lastSpeed);
+      dilemmaPaused = false;
+      break;
     case 'pick': view.selectedCountry = v; view.invalidate(); centerOn(s.countries[v].capital); break;
     case 'auto': {
       const on = !s.armies.filter((a) => selected.has(a.id)).every((a) => a.auto);
@@ -798,6 +808,15 @@ function checkTips() {
 const TIP_COUNT = 9;
 const MIN_RECRUIT_UI = 2000;
 
+/** Offene Entscheidung des Reichs: zwei Knöpfe, die erste Wahl kann Gold kosten. */
+function dilemmaCard(): string {
+  const d = s.dilemma!;
+  const g = dilemmaGain(s, d);
+  const v = { c: d.other >= 0 ? name(d.other) : '', gold: fmt(g.gold), men: fmt(g.men), cost: fmt(dilemmaCost(s, d)) };
+  return `<div class="offer dilemma" role="dialog"><b>${esc(t('dl_' + d.kind, v))}</b><span class="hint">${esc(t('dlt_' + d.kind, v))} ${esc(t('dl_until', { date: fdate(d.until) }))}</span>
+    <button data-a="dilemma" data-v="0" ${canChoose(s, 0) ? '' : 'disabled'}>${esc(t('dl0_' + d.kind, v))}</button><button data-a="dilemma" data-v="1">${esc(t('dl1_' + d.kind, v))}</button></div>`;
+}
+
 function render() {
   view.invalidateArmies();
   if (uiHeld) { pending = 'full'; return; }
@@ -820,6 +839,7 @@ function render() {
       const no = o.kind === 'alliance' ? 'allyNo' : o.kind === 'tribute' ? 'refuseTribute' : 'reject';
       parts.push(`<div class="offer" role="dialog">${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}<button data-a="${yes}" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button><button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`);
     }
+    else if (s.dilemma && !gameOver && s.player >= 0) parts.push(dilemmaCard());
     if (rankOpen) parts.push(rankPanel());
     if (tipOpen && !introOpen && !gameOver) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row"><button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
     if (introOpen && !gameOver) parts.push(`<div class="intro" role="note"><h2>${esc(t('introTitle'))}</h2><ol>${[1, 2, 3, 4, 5].map((i) => `<li>${esc(t((touchUI() && i !== 2 && i !== 4 ? 'introT' : 'intro') + i))}</li>`).join('')}</ol><div class="row"><button data-a="intro" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
@@ -951,7 +971,7 @@ function chronicleList(max: number): string {
 function logText(l: (typeof log)[number]): string {
   const o: Record<string, string> = {};
   for (const k in l.ids) o[k] = name(l.ids[k]);
-  for (const k in l.keys) o[k] = t(l.keys[k]);
+  for (const k in l.keys) o[k] = t(l.keys[k], o);
   if (l.list) o.allies = l.list.map(name).join(', ');
   if (l.gold !== undefined) o.gold = fmt(l.gold);
   return t(l.key, o);

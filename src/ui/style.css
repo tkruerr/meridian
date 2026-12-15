@@ -31,6 +31,7 @@ svg.i{width:16px;height:16px}
 .log p.bad{color:#ffb3a3}.log p.good{color:var(--good)}
 .log p[data-c]{cursor:pointer}.log p[data-c]:hover{text-decoration:underline}
 .offer{position:absolute;left:50%;top:calc(var(--topH,64px) + 12px);transform:translateX(-50%);background:var(--panel);border:1px solid var(--acc);border-radius:10px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:min(640px,calc(100% - 20px));z-index:4}
+.offer.dilemma{flex-direction:column;align-items:stretch;gap:6px;max-width:min(440px,calc(100% - 20px))}.offer.dilemma .hint{margin:0}
 .start{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;width:min(560px,calc(100% - 20px))}
 .start h1{margin:0 0 4px;font-size:40px;line-height:1.05;font-weight:600;letter-spacing:.01em}
 .start p{margin:4px 0 10px;color:var(--dim)}
