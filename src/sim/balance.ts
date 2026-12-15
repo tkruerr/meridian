@@ -166,3 +166,7 @@ export const SUBSIDY_DAYS = 60; // Tage eigenes Einkommen
 export const REL_SUBSIDY = 15;
 export const REL_SUBSIDY_ENEMY = -10; // beim Gegner des Empfängers
 export const SUBSIDY_COOLDOWN_DAYS = 90;
+
+// Stolz: Erzfeinde (Beziehung bis −60) verweigern Tribut oft trotz Unterlegenheit
+export const TRIBUTE_PRIDE_REL = -60;
+export const TRIBUTE_PRIDE_CHANCE = 0.5;

@@ -209,7 +209,10 @@ function handleEvents(evs: GameEvent[]) {
       case 'allianceOffer': if (e.to === p) addOffer(e.from, 'alliance'); break;
       case 'tributeDemand': if (e.to === p) addOffer(e.from, 'tribute'); break;
       case 'worldEvent': key = (e.on ? 'ev_world_' : 'ev_worldEnd_') + e.kind; keys = e.continent ? { cont: 'cont_' + e.continent } : undefined; cls = e.on ? (e.kind === 'boom' ? 'good' : 'bad') : 'good'; break;
-      case 'subsidy': if (e.by === p || e.to === p) { key = e.by === p ? 'ev_subsidy' : 'ev_subsidyUs'; ids = { by: e.by, to: e.to }; gold = e.gold; cls = 'good'; } break;
+      case 'subsidy':
+        if (e.by === p || e.to === p) { key = e.by === p ? 'ev_subsidy' : 'ev_subsidyUs'; ids = { by: e.by, to: e.to }; gold = e.gold; cls = 'good'; }
+        else if (p >= 0 && atWar(s, p, e.to)) { key = 'ev_subsidyEnemy'; ids = { by: e.by, to: e.to }; gold = e.gold; cls = 'bad'; }
+        break;
       case 'incited': if (e.by === p || e.target === p) { key = e.by === p ? 'ev_incited' : 'ev_incitedUs'; ids = { by: e.by, target: e.target }; cls = e.by === p ? 'good' : 'bad'; } break;
       case 'revolt': key = 'ev_revolt'; ids = { c: e.country, from: e.from }; cls = e.from === p ? 'bad' : ''; break;
       case 'tribute': if (e.from === p || e.to === p) {
@@ -1220,6 +1223,9 @@ function diploRows(c: number): string {
     const gs = guaranteedBy(s, c);
     if (gs.length) rows.push(`<dt title="${esc(t('guaranteeHint'))}">${esc(t('guaranteesOut'))}</dt><dd>${esc(names(gs))}</dd>`);
   }
+  // Kriege des Landes, auch fremde: wichtig für Kriegshilfe, Bündnisse und den richtigen Moment zum Angriff
+  const foes = enemiesOf(s, c).filter((e) => e !== p);
+  if (c !== p && foes.length) rows.push(`<dt>${esc(t('atWarWith'))}</dt><dd class="bad">${esc(names(foes))}</dd>`);
   const gb = guarantorsOf(s, c);
   if (gb.length) rows.push(`<dt title="${esc(t('guaranteeHint'))}">${esc(t('guaranteedBy'))}</dt><dd>${esc(names(gb))}</dd>`);
   return rows.join('');

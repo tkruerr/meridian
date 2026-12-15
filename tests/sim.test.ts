@@ -574,6 +574,25 @@ describe('Tributforderung', () => {
   }, 60000);
 });
 
+describe('Stolze Erzfeinde', () => {
+  it('verweigern Tribut manchmal trotz Unterlegenheit', () => {
+    let paid = 0, refused = 0;
+    for (let seed = 1; seed <= 12; seed++) {
+      const s = createGame(scn, seed, { aiAggression: 0 });
+      const de = byTag(s, 'DEU'), lu = byTag(s, 'LUX');
+      s.countries[lu].treasury = 1000;
+      const n = s.countries.length;
+      s.relations[lu * n + de] = -100; s.relations[de * n + lu] = -100;
+      expect(tributeAnswer(s, de, lu).ok).toBe(true);
+      const t0 = s.countries[lu].treasury;
+      expect(applyCommand(s, de, { t: 'demandTribute', target: lu })).toBe(true);
+      if (s.countries[lu].treasury < t0) paid++; else refused++;
+    }
+    expect(paid).toBeGreaterThan(0);
+    expect(refused).toBeGreaterThan(0);
+  });
+});
+
 describe('Aufstände', () => {
   it('ein erobertes Land ersteht im Gebiet des Eroberers neu und kämpft', () => {
     const s = createGame(scn, 3, { aiAggression: 0 });
