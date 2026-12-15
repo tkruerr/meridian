@@ -22,7 +22,7 @@ it('Welt über 10 Jahre', () => {
     }
     dur.sort((a, b) => a - b);
     const top = s.countries.map((c, i) => ({ t: c.tag, g: s.stats[i].cells - scn.countries[i].cells })).sort((a, b) => b.g - a.g).slice(0, 4);
-    lines.push(`seed ${seed}: lebend ${s.countries.filter((c) => c.alive).length}, Vasallen ${s.countries.filter((c) => c.alive && c.overlord >= 0).length} (${vassalized} Unterwerfungen), Bündnisse ${s.alliances.length}, Kriege ${wars} (offen ${s.wars.length}), Kriegsdauer Median ${dur[dur.length >> 1] ?? -1} Tage, Armeen ${s.armies.length}, Gewinner ${top.map((x) => `${x.t} +${x.g}`).join(' ')}`);
+    lines.push(`seed ${seed}: lebend ${s.countries.filter((c) => c.alive).length}, Vasallen ${s.countries.filter((c) => c.alive && c.overlord >= 0).length} (${vassalized} Unterwerfungen), Bündnisse ${s.alliances.length}, Garantien ${(s.guarantees ?? []).length}, Müde>50% ${s.countries.filter((c) => c.alive && (c.weary ?? 0) > 0.5).length}, Kriege ${wars} (offen ${s.wars.length}), Kriegsdauer Median ${dur[dur.length >> 1] ?? -1} Tage, Armeen ${s.armies.length}, Gewinner ${top.map((x) => `${x.t} +${x.g}`).join(' ')}`);
   }
   fs.writeFileSync('world-report.txt', lines.join('\n') + '\n');
   console.log(lines.join('\n'));

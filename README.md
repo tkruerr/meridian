@@ -44,7 +44,7 @@ Statt besetztes Land zu behalten, kannst du im Krieg „Land gegen Gold“ anbie
 
 Lange Kriege machen kriegsmüde: Die Müdigkeit steigt mit jedem Kriegstag (schneller, wenn der Feind dein Kernland hält), kostet bis zu 25 % des Einkommens und klingt in einem Jahr Frieden ab. Kriegsmüde Länder nehmen Frieden eher an; „Moral stärken“ senkt sie gegen Gold.
 
-Du kannst bis zu drei kleineren Ländern die Unabhängigkeit garantieren. Greift jemand ein garantiertes Land an, trittst du dem Krieg automatisch bei; das schreckt Angreifer ab und verbessert die Beziehung. Wer sein eigenes Schutzland angreift, verliert die Garantie und viel Ansehen.
+Du kannst bis zu drei kleineren Ländern die Unabhängigkeit garantieren. Greift jemand ein garantiertes Land an, trittst du dem Krieg automatisch bei; das schreckt Angreifer ab und verbessert die Beziehung. Wer sein eigenes Schutzland angreift, verliert die Garantie und viel Ansehen. Auch KI-Länder garantieren ihre kleinen Nachbarn, sobald nebenan ein bedrohliches Land wächst; wer aggressiv erobert, stößt so schnell auf Schutzmächte.
 
 Große Reiche kosten Verwaltung: Für jede Verdopplung der Fläche gegenüber dem Ursprungsland gehen 15 % des Einkommens ab, höchstens 50 %. Wachsen lohnt sich weiter, nur immer weniger.
 

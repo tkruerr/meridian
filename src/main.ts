@@ -213,7 +213,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'vassalized': key = 'ev_vassalized'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'good' : e.vassal === p ? 'bad' : ''; dropOffers(e.vassal === p ? e.overlord : e.vassal); break;
       case 'independence': key = 'ev_independence'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'bad' : e.vassal === p ? 'good' : ''; break;
       case 'invested': if (e.country === p) { key = 'ev_invested'; cls = 'good'; } break;
-      case 'guarantee': if (e.by === p || e.of === p) { key = e.on ? 'ev_guarantee' : 'ev_guaranteeEnd'; ids = { by: e.by, of: e.of }; cls = e.of === p ? (e.on ? 'good' : 'bad') : ''; if (e.by === p) cls = e.on ? 'good' : ''; } break;
+      case 'guarantee': if (e.on && p >= 0 && e.by !== p && e.of !== p && s.stats[p].neighbors.includes(e.of)) { key = 'ev_guarantee'; ids = { by: e.by, of: e.of }; } else if (e.by === p || e.of === p) { key = e.on ? 'ev_guarantee' : 'ev_guaranteeEnd'; ids = { by: e.by, of: e.of }; cls = e.of === p ? (e.on ? 'good' : 'bad') : ''; if (e.by === p) cls = e.on ? 'good' : ''; } break;
       case 'reparations': if (e.from === p || e.to === p) { key = 'ev_reparations'; ids = { from: e.from, to: e.to }; cls = e.to === p ? 'good' : 'bad'; gold = e.gold; } break;
       case 'annexed': key = 'ev_annexed'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'good' : ''; break;
       case 'relationsImproved': if (e.a === p) { key = 'ev_relationsImproved'; ids = { b: e.b }; cls = 'good'; } break;
