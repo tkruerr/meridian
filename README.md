@@ -68,7 +68,7 @@ Krieg um eigenes Kernland (ab 5 Feldern, die der Gegner hält) gilt als Rückero
 
 Lange Kriege machen kriegsmüde: Die Müdigkeit steigt mit jedem Kriegstag (schneller, wenn der Feind dein Kernland hält), kostet bis zu 25 % des Einkommens und klingt in einem Jahr Frieden ab. Kriegsmüde Länder nehmen Frieden eher an; „Moral stärken“ senkt sie gegen Gold.
 
-Statt besetztes Land zu behalten, kannst du im Krieg „Land gegen Gold“ anbieten: Du gibst das besetzte Kerngebiet zurück, der Gegner zahlt bis zu 180 Tage seines Einkommens, und deine Bedrohung sinkt wieder.
+Statt besetztes Land zu behalten, kannst du im Krieg „Land gegen Gold“ anbieten: Du gibst das besetzte Kerngebiet zurück, der Gegner zahlt bis zu 180 Tage seines Einkommens, und deine Bedrohung sinkt wieder. Auch sonst gilt: Verlierst du erobertes Land, etwa an eine Koalition, sinkt deine Bedrohung halb so stark, wie die Eroberung sie gehoben hat.
 
 Nachbarn sind auch Länder, die nur eine schmale Meerenge trennt (bis etwa 270 km offenes Meer), etwa Japan und Korea oder Großbritannien und Frankreich. So führen auch Inselstaaten Kriege, fordern Tribut und suchen Bündnisse; Armeen setzen über das Meer über.
 

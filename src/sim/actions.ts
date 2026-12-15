@@ -449,6 +449,8 @@ function payReparations(s: GameState, payer: number, receiver: number): void {
   s.countries[receiver].treasury += gold;
   addThreat(s, receiver, -(THREAT_GROWTH * cells) / Math.max(50, s.stats[receiver].cells - cells));
   s.countries[receiver].foreignCells = Math.max(0, s.countries[receiver].foreignCells - cells);
+  const rc = s.countries[receiver];
+  if (rc.heldForeign !== undefined) rc.heldForeign = Math.max(0, rc.heldForeign - cells); // Bedrohung oben schon gesenkt
   updateStats(s);
   updateGeography(s);
   s.events.push({ type: 'reparations', from: payer, to: receiver, gold, cells });

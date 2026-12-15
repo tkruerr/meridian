@@ -6,6 +6,7 @@
 // zusammenrücken: erst Bündnisse, ab THREAT_COALITION auch gemeinsame Kriege (siehe ai-diplomacy.ts).
 
 import {
+  THREAT_LOSS_FACTOR,
   ALLIANCE_MIN_REL,
   DIPLO_INTERVAL,
   MAX_ALLIANCES,
@@ -283,16 +284,24 @@ export function diplomacyStep(s: GameState): void {
  */
 function threatStep(s: GameState): void {
   const foreign = new Int32Array(s.countries.length);
+  const held = new Int32Array(s.countries.length); // auch Kerngebiet untergegangener Länder
   for (let k = 0; k < s.landCells.length; k++) {
     const i = s.landCells[k];
     const o = s.owner[i], core = s.core[i];
-    if (o !== NONE && core !== NONE && core !== o && s.countries[core].alive) foreign[o]++;
+    if (o === NONE || core === NONE || core === o) continue;
+    held[o]++;
+    if (s.countries[core].alive) foreign[o]++;
   }
   for (const c of s.countries) {
     const now = foreign[c.id];
     const gain = c.foreignCells >= 0 ? now - c.foreignCells : 0;
     c.foreignCells = now;
     if (gain > 0 && c.alive) addThreat(s, c.id, (THREAT_GROWTH * gain) / Math.max(50, s.stats[c.id].cells - gain));
+    // Wer Erobertes wieder verliert, wirkt weniger bedrohlich: so endet eine Koalition, wenn sie ihr Ziel erreicht.
+    // Gezählt wird alles gehaltene fremde Kerngebiet, damit der Untergang eines Landes nicht als Verlust gilt.
+    const loss = c.heldForeign !== undefined ? c.heldForeign - held[c.id] : 0;
+    c.heldForeign = held[c.id];
+    if (loss > 0 && c.alive && c.threat > 0) addThreat(s, c.id, -(THREAT_LOSS_FACTOR * THREAT_GROWTH * loss) / Math.max(50, s.stats[c.id].cells + loss));
   }
 }
 

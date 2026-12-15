@@ -100,6 +100,7 @@ export const THREAT_WAR = 4; // je Kriegserklärung
 export const RECONQUEST_MIN_CELLS = 5; // Krieg um eigenes Kernland ab so vielen Feldern: keine Bedrohung
 export const THREAT_VASSAL = 12; // je unterworfenem Vasallen
 export const THREAT_DECAY_PER_YEAR = 10;
+export const THREAT_LOSS_FACTOR = 0.5; // Verlust eroberten Landes senkt die Bedrohung halb so stark, wie der Gewinn sie hob
 export const THREAT_NOTICE = 20; // ab hier verschlechtern sich die Beziehungen der Nachbarn
 export const REPARATION_DAYS = 180; // „Land gegen Gold“: der Verlierer zahlt bis zu so viele Tage Einkommen
 export const THREAT_COALITION = 50; // ab hier schließen sich Nachbarn gegen ein Land zusammen

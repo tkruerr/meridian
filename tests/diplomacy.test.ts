@@ -7,6 +7,7 @@ import { addRelation, allied, relation } from '../src/sim/diplomacy';
 import { checkVictory, controlShare, ranking } from '../src/sim/victory';
 import { PathFinder } from '../src/sim/path';
 import { NONE } from '../src/sim/types';
+import { DIPLO_INTERVAL } from '../src/sim/balance';
 
 const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')));
 const id = (s: GameState, tag: string) => s.countries.find((c) => c.tag === tag)!.id;
@@ -255,5 +256,25 @@ describe('Spielstände', () => {
     expect(state.countries.find((c) => c.tag === 'DEU')!.continent).toBe('EU');
     expect(state.countries.find((c) => c.tag === 'BRA')!.continent).toBe('SA');
     expect(state.countries.every((c) => c.overlord === -1 && c.threat === 0)).toBe(true);
+  });
+});
+
+describe('Bedrohung sinkt bei Verlusten', () => {
+  it('wer erobertes Land wieder verliert, wirkt weniger bedrohlich', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const de = id(s, 'DEU'), pl = id(s, 'POL');
+    const take = s.landCells.filter((i) => s.core[i] === pl && s.countries[pl].capital !== i).slice(0, 60);
+    const step = () => { for (let d = 0; d < DIPLO_INTERVAL; d++) tick(s); };
+    step();
+    s.countries[de].threat = 0;
+    for (const i of take) s.owner[i] = de;
+    s.ownerVersion++;
+    step();
+    const high = s.countries[de].threat;
+    expect(high).toBeGreaterThan(5);
+    for (const i of take) s.owner[i] = pl;
+    s.ownerVersion++;
+    step();
+    expect(s.countries[de].threat).toBeLessThan(high * 0.75);
   });
 });
