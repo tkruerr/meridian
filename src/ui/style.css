@@ -1,6 +1,8 @@
 :root{--sea:#0f2233;--panel:rgba(12,24,36,.92);--line:rgba(255,255,255,.12);--ink:#e9eef2;--dim:#9db0bf;--acc:#ff6b4a;--good:#7fd1a0;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--sea);color:var(--ink);font:15px/1.4 "Barlow Semi Condensed",system-ui,sans-serif}
+/* Karte: keine Browser-Gesten (Zurückwischen, Ziehen zum Neuladen, Doppeltipp-Zoom), die Karte zoomt selbst */
+html,body{overscroll-behavior:none}canvas{touch-action:none}
 #map{position:fixed;inset:0}
 #ui{position:fixed;inset:0;pointer-events:none}
 #ui>*{pointer-events:auto}

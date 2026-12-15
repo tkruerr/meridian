@@ -420,8 +420,11 @@ async function actSave(a: string, id: string) {
   await refreshSaves();
 }
 
+const FINGER_RADIUS = 22;
 /** Eigene (oder beliebige) Armee unter einer Bildschirmposition, gemessen am gezeichneten Kreis. */
-function armyAt(sx: number, sy: number, ownOnly: boolean): number {
+function armyAt(sx: number, sy: number, ownOnly: boolean, finger = false): number {
+  // Mit dem Finger mindestens 44 px Trefferfläche (22 px Radius), auch wenn der Kreis kleiner gezeichnet ist
+  const minR = finger ? FINGER_RADIUS : 0;
   const p = view.viewport.toWorld(sx, sy);
   const scale = view.viewport.scale.x;
   const base = Math.max(3, 5 / Math.sqrt(scale));
@@ -432,7 +435,7 @@ function armyAt(sx: number, sy: number, ownOnly: boolean): number {
     const r = base * (0.7 + Math.min(1.6, Math.sqrt(a.strength / 20000)));
     const d = Math.hypot(x - p.x, y - p.y);
     // Treffer auf dem Kreis plus ein paar Pixel Toleranz, damit Klicks daneben das Land wählen
-    if (d <= r + 5 / scale && d < best) { best = d; hit = a.id; }
+    if (d <= Math.max(r + 5 / scale, minR / scale) && d < best) { best = d; hit = a.id; }
   }
   return hit;
 }
@@ -444,7 +447,8 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
     if (canMove && cell >= 0) moveSelected(cell);
     return;
   }
-  const hit = armyAt(sx, sy, true);
+  // Großzügige Fingerfläche nur, solange nichts gewählt ist: sonst würde ein Tipp neben die Armee als Marschziel sie neu wählen
+  const hit = armyAt(sx, sy, true, mode === 'tap' && !canMove);
   if (hit >= 0) {
     // Übereinanderliegende Armeen (gleiche Zelle, gleiches Ziel) werden zusammen gewählt
     const h = s.armies.find((a) => a.id === hit)!;
