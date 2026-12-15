@@ -9,6 +9,7 @@ import { cellDistance } from './grid';
 import { rand } from './rng';
 import { PROJECTS, projectCost, startProject } from './projects';
 import { canDemandTribute, demandTribute, tributeAnswer } from './tribute';
+import { canIncite, incite, inciteCost } from './revolt';
 import { enemiesOf, findWar } from './state';
 import { NONE, type Army, type GameState } from './types';
 
@@ -70,6 +71,11 @@ function think(s: GameState, id: number): void {
     for (const n of st.neighbors) {
       if (canDemandTribute(s, id, n) && tributeAnswer(s, id, n).ratio < TRIBUTE_POWER_RATIO * 0.8 && relation(s, id, n) < 20) { demandTribute(s, id, n); break; }
     }
+  }
+
+  // 1b''''. Reiche Länder schüren Aufstände beim Erzfeind
+  if (rand(s) < 0.004 && c.treasury > 3 * inciteCost(s, id)) {
+    for (const n of st.neighbors) if (relation(s, id, n) <= -40 && canIncite(s, id, n)) { incite(s, id, n); break; }
   }
 
   // 1c. Langjährige Vasallen gelegentlich eingliedern, wenn genug Gold übrig ist

@@ -117,6 +117,10 @@ export const REVOLT_BASE = 0.01; // Grundchance
 export const REVOLT_WEARY = 0.08; // dazu je voller Kriegsmüdigkeit des Eroberers
 export const REVOLT_WAR = 0.02; // dazu, solange der Eroberer Krieg führt
 export const REVOLT_MIN_CELLS = 8;
+export const INCITE_BONUS = 0.08; // „Aufstände schüren“: zusätzliche Chance je Prüfung
+export const INCITE_DAYS = 365;
+export const INCITE_COST_DAYS = 90; // Tage eigenes Einkommen
+export const REL_INCITE = -20;
 export const REVOLT_GAP_DAYS = 240; // höchstens ein Aufstand je Eroberer in dieser Zeit // so viel Kerngebiet muss der Eroberer noch halten
 // Tributforderung
 export const TRIBUTE_DAYS = 120; // gefordert werden so viele Tage Einkommen (höchstens der halbe Schatz)
