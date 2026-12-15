@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { buildScenario, encodeRle, decodeRle } from '../src/data/scenario';
 import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, hasAccess, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY } from '../src/sim';
 import { MIN_RECRUIT } from '../src/sim/balance';
-import { aiWarGoalReached } from '../src/sim/actions';
+import { aiWarGoalReached, vassalize } from '../src/sim/actions';
 import { occupyAround, siegeDays, updateGuard } from '../src/sim/war';
 
 function scenario() {
@@ -228,6 +228,28 @@ describe('Simulation', () => {
     s.countries[de].treasury = -100;
     tick(s);
     expect(army.strength).toBeLessThanOrEqual(5000); // Pleite: eher Desertion
+  });
+
+  it('Vasallen lassen sich nach 3 Jahren gegen Gold eingliedern', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const de = byTag(s, 'DEU'), ch = byTag(s, 'CHE');
+    s.player = de;
+    vassalize(s, ch, de);
+    applyCommand(s, ch, { t: 'recruit' });
+    const cells = s.stats[ch].cells;
+    s.countries[de].treasury = 100000;
+    expect(applyCommand(s, de, { t: 'annex', target: ch })).toBe(false); // zu früh
+    s.day += 1095;
+    const gold = s.countries[de].treasury;
+    expect(applyCommand(s, de, { t: 'annex', target: ch })).toBe(true);
+    expect(s.countries[ch].alive).toBe(false);
+    expect(s.countries[de].treasury).toBeLessThan(gold);
+    expect(s.armies.some((a) => a.owner === ch)).toBe(false);
+    expect(s.armies.some((a) => a.owner === de)).toBe(true);
+    tick(s);
+    expect(s.stats[de].occupied).toBe(0);
+    expect(s.stats[de].cells).toBeGreaterThanOrEqual(cells);
+    expect(saveGame(s).length).toBeGreaterThan(0);
   });
 
   it('ist jede Provinz bedroht, lassen sich keine Truppen ausheben', () => {

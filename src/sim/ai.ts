@@ -2,9 +2,9 @@
 // Jedes Land denkt nur jeden AI_PERIOD-ten Tag nach (verteilt), damit die KI billig bleibt.
 
 import { AI_MAX_ARMIES, MIN_RECRUIT, OVEREXTENSION_LIMIT, WAR_GRACE_DAYS, overextension } from './balance';
-import { canInvest, invest, investCost, canDeclareWar, declareWar, aiAcceptsPeace, aiWarGoalReached, offerPeace, orderMove, recruit, recruitCost } from './actions';
+import { annex, annexCost, canAnnex, canInvest, invest, investCost, canDeclareWar, declareWar, aiAcceptsPeace, aiWarGoalReached, offerPeace, orderMove, recruit, recruitCost } from './actions';
 import { aiDiplomacy, defensePower } from './ai-diplomacy';
-import { relation } from './diplomacy';
+import { relation, vassalsOf } from './diplomacy';
 import { cellDistance } from './grid';
 import { rand } from './rng';
 import { enemiesOf, findWar } from './state';
@@ -53,6 +53,13 @@ function think(s: GameState, id: number): void {
 
   // 1b. Im Frieden überschüssiges Gold in die Wirtschaft stecken (eine Reserve für Armeen bleibt)
   if (enemies.length === 0 && canInvest(s, id) && c.treasury > 2 * investCost(s, id)) invest(s, id);
+
+  // 1c. Langjährige Vasallen gelegentlich eingliedern, wenn genug Gold übrig ist
+  if (enemies.length === 0) {
+    for (const v of vassalsOf(s, id)) {
+      if (v !== s.player && canAnnex(s, id, v) && c.treasury > 3 * annexCost(s, v) && rand(s) < 0.1) { annex(s, id, v); break; }
+    }
+  }
 
   // 2. Frieden
   for (const e of enemies) {

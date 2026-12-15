@@ -34,6 +34,8 @@ Gold lässt sich im eigenen Land in „Wirtschaft ausbauen“ stecken: dauerhaft
 
 Erobertes Land bringt nur halbes Einkommen, solange es das frühere Land noch gibt. Ist ein Land ganz erobert, wird sein Gebiet eingegliedert und zählt wie eigenes.
 
+Vasallen lassen sich nach 3 Jahren im Frieden eingliedern („Eingliedern“ im Panel des Vasallen): Land, Armeen und Kasse gehen an dich, das kostet ein Jahreseinkommen des Vasallen. Die KI macht das gelegentlich auch.
+
 Geschwächte Armeen füllen sich im eigenen Kerngebiet langsam wieder auf (2 % der Sollstärke pro Tag), solange sie nicht kämpfen. Das kostet Rekruten und Gold wie das Aufstellen.
 
 Hauptstädte fallen erst nach einer Belagerung: eine Armee muss neben oder auf ihr stehen, bis die Belagerungszeit (30 bis 60 Tage, je nach Einwohnern) um ist. Nur Rückzug oder Abziehen beendet sie; Entsatz muss den Belagerer also angreifen. Während der Belagerung entstehen neue Truppen des Belagerten in der nächsten sicheren Provinz.
