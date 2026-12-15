@@ -204,6 +204,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'vassalDemand': if (e.to === p) addOffer(e.from, 'vassal'); break;
       case 'allianceOffer': if (e.to === p) addOffer(e.from, 'alliance'); break;
       case 'tributeDemand': if (e.to === p) addOffer(e.from, 'tribute'); break;
+      case 'revolt': key = 'ev_revolt'; ids = { c: e.country, from: e.from }; cls = e.from === p ? 'bad' : ''; break;
       case 'tribute': if (e.from === p || e.to === p) {
         key = e.paid ? 'ev_tributePaid' : 'ev_tributeRefused'; ids = { from: e.from, to: e.to }; gold = e.gold;
         cls = e.paid ? (e.from === p ? 'good' : 'bad') : (e.from === p ? 'bad' : '');
@@ -233,7 +234,7 @@ function handleEvents(evs: GameEvent[]) {
         break;
     }
     if (!key) continue;
-    if (p >= 0 && !cls && !['war', 'peace', 'capital', 'eliminated', 'allianceFormed', 'vassalized', 'annexed', 'independence', 'coalition'].includes(e.type)) continue;
+    if (p >= 0 && !cls && !['war', 'peace', 'capital', 'eliminated', 'allianceFormed', 'vassalized', 'annexed', 'independence', 'coalition', 'revolt'].includes(e.type)) continue;
     // Mehrere Länder, die am selben Tag derselben Seite beistehen, in einer Zeile zusammenfassen
     const top = log[0];
     if (e.type === 'callToArms' && top && top.day === s.day && (top.key === 'ev_callToArms' || top.key === 'ev_callToArmsMany')
@@ -832,6 +833,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'capital': case 'eliminated': return e.country === p || e.by === p;
     case 'vassalized': case 'independence': case 'annexed': return e.vassal === p || e.overlord === p;
     case 'coalition': return e.against === p;
+    case 'revolt': return e.from === p;
     case 'guarantee': return e.by === p || e.of === p;
     case 'reparations': return e.from === p || e.to === p;
     case 'tribute': return (e.from === p || e.to === p) && e.paid;

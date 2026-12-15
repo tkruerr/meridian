@@ -14,3 +14,4 @@ export { THREAT_COALITION, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PE
 export { saveGame, loadGame } from './save';
 export { PROJECTS, canBuild, hasProject, projectCost } from './projects';
 export { canDemandTribute, tributeAmount, tributeAnswer } from './tribute';
+export { revoltChance } from './revolt';

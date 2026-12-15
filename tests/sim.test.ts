@@ -7,6 +7,7 @@ import { aiAcceptsPeace, aiWarGoalReached, canRally, vassalize } from '../src/si
 import { wearyStep } from '../src/sim/tick';
 import { canBuild, projectCost } from '../src/sim/projects';
 import { canDemandTribute, tributeAmount, tributeAnswer } from '../src/sim/tribute';
+import { revolt, revoltChance } from '../src/sim/revolt';
 import { rebuildWarMatrix, updateStats } from '../src/sim/state';
 import { occupyAround, siegeDays, updateGuard } from '../src/sim/war';
 import { addRelation, aiAcceptsAlliance, allianceAnswer, canGuarantee, formAlliance, guarantorsOf, relation, warJoiners } from '../src/sim/diplomacy';
@@ -571,4 +572,30 @@ describe('Tributforderung', () => {
     expect(s2.tributeDemands).toHaveLength(0);
     expect(s2.countries[lu].treasury).toBeGreaterThan(900); // nichts gezahlt
   }, 60000);
+});
+
+describe('Aufstände', () => {
+  it('ein erobertes Land ersteht im Gebiet des Eroberers neu und kämpft', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const de = byTag(s, 'DEU'), lu = byTag(s, 'LUX');
+    tick(s);
+    applyCommand(s, de, { t: 'declareWar', target: lu });
+    let luCells = 0;
+    for (const i of s.landCells) if (s.core[i] === lu) { s.owner[i] = de; luCells++; }
+    tick(s);
+    expect(s.countries[lu].alive).toBe(false);
+    expect(s.countries[lu].fellOn).toBeDefined();
+    const calm = revoltChance(s, de);
+    s.countries[de].weary = 1;
+    expect(revoltChance(s, de)).toBeGreaterThan(calm + 0.05);
+    revolt(s, lu, de);
+    expect(s.countries[lu].alive).toBe(true);
+    expect(s.stats[lu].cells).toBe(luCells);
+    expect(s.wars.some((w) => w.a === lu && w.b === de)).toBe(true);
+    expect(s.armies.filter((a) => a.owner === lu)).toHaveLength(2);
+    const back = loadGame(saveGame(s));
+    expect(back.countries[lu].alive).toBe(true);
+    tick(s);
+    expect(s.countries[lu].alive).toBe(true); // nicht sofort wieder ausgeschieden
+  });
 });

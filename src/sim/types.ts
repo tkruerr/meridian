@@ -156,6 +156,7 @@ export type GameEvent =
   | { type: 'annexed'; vassal: number; overlord: number }
   | { type: 'guarantee'; by: number; of: number; on: boolean }
   | { type: 'reparations'; from: number; to: number; gold: number; cells: number }
+  | { type: 'revolt'; country: number; from: number }
   | { type: 'tributeDemand'; from: number; to: number }
   | { type: 'tribute'; from: number; to: number; gold: number; paid: boolean }
   | { type: 'project'; country: number; project: ProjectId; done: boolean }
