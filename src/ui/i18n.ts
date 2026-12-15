@@ -71,6 +71,7 @@ const de = {
   sit_threat: 'Bedrohung {{n}} von {{max}}: Nachbarn denken an eine Koalition.', sit_weary: 'Kriegsmüdigkeit {{n}} %: Frieden oder „Moral stärken“.',
   sit_tribute: '{{c}} fordert Tribut, Antwort bis {{date}}.', sit_vassal: '{{c}} kann unterworfen werden.', sit_annex: '{{c}} kann eingegliedert werden.',
   sit_invest: 'Wirtschaft ausbauen ist möglich.', sit_project: 'Ein Großprojekt ist bezahlbar.',
+  sit_continent: 'Zum Kontinent fehlen noch {{n}} Felder, vor allem bei: {{who}}.',
   demandTribute: 'Tribut fordern ({{gold}} Gold)', tributeHint: 'Ein schwacher Nachbar zahlt, um Krieg zu vermeiden. Kostet Beziehung (−30) und etwas Bedrohung; einmal im Jahr.',
   tributeYes: 'Würde zahlen: Er ist dir klar unterlegen.', tributeNo: 'Würde ablehnen: Seine Verteidigung hat {{pct}} % deiner Stärke (zahlen erst unter 40 %).', tributeWait: 'Nächste Forderung ab {{date}}.',
   offerTribute: '{{from}} fordert {{gold}} Gold Tribut. Zahlst du, bleibt Frieden; lehnst du ab (oder antwortest bis {{date}} nicht), droht Krieg.',
@@ -119,6 +120,8 @@ const de = {
   // Diplomatie
   relations: 'Beziehung', threat: 'Bedrohung', status: 'Status',
   st_ally: 'Verbündet', st_vassal: 'Dein Vasall', st_overlord: 'Dein Lehnsherr', st_vassalOf: 'Vasall von {{o}}',
+  mood_friendly: 'freundlich', mood_warm: 'wohlwollend', mood_neutral: 'neutral', mood_wary: 'misstrauisch', mood_hostile: 'feindselig',
+  nature: 'Wesen', nature_warlike: 'kriegerisch', nature_balanced: 'ausgeglichen', nature_peaceful: 'friedfertig', natureHint: 'Wie gern dieses Land Kriege beginnt. Kriegerische Länder greifen Schwächere öfter an und fordern eher Tribut.',
   newGame: 'Neues Spiel', newGameConfirm: 'Wirklich? Erst Autosave, dann neu',
   atWarWith: 'Im Krieg mit', allies: 'Verbündete', vassals: 'Vasallen', overlord: 'Lehnsherr', none: 'keine',
   proposeAlliance: 'Bündnis anbieten', breakAlliance: 'Bündnis auflösen',
@@ -233,6 +236,7 @@ const en: typeof de = {
   sit_threat: 'Threat {{n}} of {{max}}: neighbours are thinking of a coalition.', sit_weary: 'War weariness {{n}}%: make peace or rally the people.',
   sit_tribute: '{{c}} demands tribute, answer by {{date}}.', sit_vassal: '{{c}} can be made a vassal.', sit_annex: '{{c}} can be annexed.',
   sit_invest: 'You can grow your economy.', sit_project: 'A great project is affordable.',
+  sit_continent: 'The continent still lacks {{n}} cells, mostly held by: {{who}}.',
   demandTribute: 'Demand tribute ({{gold}} gold)', tributeHint: 'A weak neighbour pays to avoid war. Costs relations (−30) and some threat; once a year.',
   tributeYes: 'Would pay: they are clearly weaker than you.', tributeNo: 'Would refuse: their defence is {{pct}}% of your strength (they pay below 40%).', tributeWait: 'Next demand from {{date}}.',
   offerTribute: '{{from}} demands {{gold}} gold in tribute. Pay and there is peace; refuse (or don\'t answer by {{date}}) and war looms.',
@@ -281,6 +285,8 @@ const en: typeof de = {
   // Diplomacy
   relations: 'Relations', threat: 'Threat', status: 'Status',
   st_ally: 'Allied', st_vassal: 'Your vassal', st_overlord: 'Your overlord', st_vassalOf: 'Vassal of {{o}}',
+  mood_friendly: 'friendly', mood_warm: 'cordial', mood_neutral: 'neutral', mood_wary: 'wary', mood_hostile: 'hostile',
+  nature: 'Nature', nature_warlike: 'warlike', nature_balanced: 'balanced', nature_peaceful: 'peaceful', natureHint: 'How eager this country is to start wars. Warlike countries attack weaker ones more often and demand tribute more readily.',
   newGame: 'New game', newGameConfirm: 'Sure? Autosave first, then restart',
   atWarWith: 'At war with', allies: 'Allies', vassals: 'Vassals', overlord: 'Overlord', none: 'none',
   proposeAlliance: 'Offer alliance', breakAlliance: 'Break alliance',
