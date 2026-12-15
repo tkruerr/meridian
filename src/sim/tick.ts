@@ -9,6 +9,7 @@ import { defendStep, flipStep, battleStep, moveStep, siegeStep } from './war';
 import { teleportHome } from './actions';
 import { projectStep } from './projects';
 import { tributeStep } from './tribute';
+import { plagueActive, worldEventStep } from './worldevents';
 import { REVOLT_INTERVAL, revoltStep } from './revolt';
 import { atWar, coreCount, enemiesOf, hasAccess, isCore } from './state';
 import { NONE } from './types';
@@ -29,6 +30,7 @@ export function tick(s: GameState): void {
   if (s.day % WEARY_INTERVAL === 0) wearyStep(s);
   projectStep(s);
   tributeStep(s);
+  worldEventStep(s);
   if (s.day % REVOLT_INTERVAL === 0) revoltStep(s);
   reinforceStep(s);
   diplomacyStep(s);
@@ -90,11 +92,12 @@ export function expelStep(s: GameState): void {
 }
 
 export function economyStep(s: GameState): void {
+  const plague = plagueActive(s);
   for (const c of s.countries) {
     if (!c.alive) continue;
     const st = s.stats[c.id];
     c.treasury += st.income - st.upkeep;
-    c.manpower = Math.min(st.manpowerCap, c.manpower + st.manpowerCap / (365 * MANPOWER_REGEN_YEARS));
+    c.manpower = Math.min(st.manpowerCap, c.manpower + (st.manpowerCap / (365 * MANPOWER_REGEN_YEARS)) * (plague ? 0.5 : 1));
     if (c.treasury < 0) {
       // Pleite: Truppen desertieren
       for (const a of s.armies) if (a.owner === c.id) { a.strength *= 0.99; a.morale = Math.max(0, a.morale - 0.01); }

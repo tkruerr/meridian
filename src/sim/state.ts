@@ -19,6 +19,7 @@ import {
 import { cellLat, wrapX } from './grid';
 import { continentOf } from './continents';
 import { hashString } from './rng';
+import { worldIncomeFactor } from './worldevents';
 import {
   NONE,
   SCN_EMPTY_LAND,
@@ -243,6 +244,7 @@ export function updateStats(s: GameState): void {
     const x = st[c.id];
     x.manpowerCap = manpowerCapFromPop(x.pop) * (c.projects?.includes('levy') ? PROJECT_LEVY_MANPOWER : 1);
     if (x.cells > x.occupied) x.income += BASE_INCOME * c.costFactor;
+    x.income *= worldIncomeFactor(s, c.id);
     if (x.integrating) x.integration = (x.integration ?? 0) / x.integrating;
     x.admin = x.income * adminShare(s, c.id);
     x.upkeep += x.admin;

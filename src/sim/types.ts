@@ -160,10 +160,13 @@ export type GameEvent =
   | { type: 'reparations'; from: number; to: number; gold: number; cells: number }
   | { type: 'revolt'; country: number; from: number }
   | { type: 'incited'; by: number; target: number }
+  | { type: 'worldEvent'; kind: WorldEventKind; continent?: Continent; on: boolean }
   | { type: 'tributeDemand'; from: number; to: number }
   | { type: 'tribute'; from: number; to: number; gold: number; paid: boolean }
   | { type: 'project'; country: number; project: ProjectId; done: boolean }
   | { type: 'victory'; won: boolean; goal: VictoryGoalType };
+
+export type WorldEventKind = 'crisis' | 'plague' | 'boom';
 
 export type ProjectId = 'trade' | 'fortress' | 'academy' | 'reform' | 'levy';
 
@@ -217,6 +220,7 @@ export interface GameState {
   prosperityDays: number; // Tage in Folge mit dem höchsten Einkommen der Welt (Ziel Wohlstand)
   /** Chronik des Spielerlandes für den Endbildschirm (von der Oberfläche geführt, gespeichert mit dem Spielstand). */
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
+  worldEvent?: { kind: WorldEventKind; until: number; continent?: Continent }; // laufendes Weltereignis
   tributeDemands?: { from: number; to: number; until: number }[]; // offene Forderungen an den Spieler
   history?: number[]; // Verlauf des Spielerlandes alle 30 Tage: [Tag, Zellen, Einkommen×100, Soldaten/1000] hintereinander
   player: number; // -1 = Zuschauer
