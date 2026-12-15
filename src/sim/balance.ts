@@ -8,8 +8,8 @@ export const MERC_UPKEEP_FACTOR = 3; // und so viel teurer im Unterhalt
 export const MERC_POOL = 3; // so viele Söldnertrupps stehen bereit …
 export const MERC_REGEN_DAYS = 120; // … und jeder angeworbene ist nach so vielen Tagen wieder verfügbar
 export const REINFORCE_PER_DAY = 0.02; // Armeen im eigenen Kerngebiet füllen sich um diesen Anteil von ARMY_SIZE pro Tag auf (Rekruten und Gold wie beim Aufstellen)
-export const RECRUIT_COST_PER_1000 = 0.3; // Gold (× costFactor)
-export const UPKEEP_PER_1000_PER_DAY = 0.0015; // Gold (× costFactor)
+export const RECRUIT_COST_PER_1000 = 0.6; // Gold (× costFactor)
+export const UPKEEP_PER_1000_PER_DAY = 0.0045; // Gold (× costFactor): ein großes Heer frisst einen spürbaren Teil des Einkommens
 // Verwaltung großer Reiche: je Verdopplung der Fläche gegenüber dem Ursprungsland kostet sie diesen Anteil
 // des Einkommens, höchstens ADMIN_MAX. Wachsen lohnt sich weiter, aber immer weniger (Bremse gegen den Schneeball).
 export const ADMIN_PER_DOUBLING = 0.15;
@@ -19,7 +19,7 @@ export const MANPOWER_BASE = 16000; // × (Einwohner in Mio.)^0.6
 export const MANPOWER_REGEN_YEARS = 3; // so lange dauert es, die Reserve wieder aufzufüllen
 export const OCCUPIED_INCOME = 0.5; // Einkommen aus besetzten (Nicht-Kern-)Gebieten
 export const INTEGRATE_DAYS = 730; // so lange dauert es, bis ein erobertes Land volles Einkommen bringt
-export const BASE_INCOME = 0.04; // Grundeinkommen je Land und Tag (× costFactor): auch Kleinstaaten können eine Armee halten
+export const BASE_INCOME = 0.1; // Grundeinkommen je Land und Tag (× costFactor): auch Kleinstaaten können eine Armee halten
 export const START_TREASURY_DAYS = 120; // Startkasse = so viele Tage Einkommen
 export const START_ARMIES_MAX = 4; // Startarmeen: 1 + log2(1 + Mio. Einwohner) / 2, höchstens so viele
 
