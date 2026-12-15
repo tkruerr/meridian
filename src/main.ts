@@ -5,7 +5,7 @@ import { MapView, armyPos, CELL, DIPLO, setDiploPalette } from './render/map';
 import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
-  decodeReplayFrame, replayFrameAt,
+  decodeReplayFrame, replayFrameAt, NONE,
   type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
@@ -1179,6 +1179,26 @@ function situation(): string {
   }
   for (const v of vassalsOf(s, p)) if (vassalLoyalty(s, v).state === 'rebel') items.push({ cls: 'bad', text: t('sit_rebel', { c: name(v) }), c: v });
   for (const v of vassalsOf(s, p)) if (canAnnex(s, p, v)) items.push({ cls: 'good', text: t('sit_annex', { c: name(v) }), c: v });
+  // Kontinentziel: wer hält noch Land, das fehlt? (ab der Hälfte, sonst wäre die Liste nur lang)
+  const g = s.settings.victory;
+  if (g.type === 'continent' && !s.result) {
+    const cont = goalContinent(s, g);
+    const miss = new Map<number, number>();
+    let total = 0;
+    for (let j = 0; j < s.landCells.length; j++) {
+      const i = s.landCells[j], c = s.core[i];
+      if (c === NONE || s.countries[c].continent !== cont) continue;
+      total++;
+      const o = s.owner[i];
+      if (o === NONE || (o !== p && s.countries[o].overlord !== p)) miss.set(o, (miss.get(o) ?? 0) + 1);
+    }
+    const left = [...miss].sort((a, b) => b[1] - a[1]);
+    const missing = left.reduce((n, x) => n + x[1], 0);
+    if (left.length && total && missing / total <= 0.5) {
+      const who = left.filter((x) => x[0] !== NONE).slice(0, 3).map((x) => name(x[0])).join(', ');
+      items.push({ cls: '', text: t('sit_continent', { n: fmt(missing), who: who || '—' }), c: left[0][0] !== NONE ? left[0][0] : undefined });
+    }
+  }
   if (canInvest(s, p) && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
   if (!k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });
   if (!items.length) return '';
