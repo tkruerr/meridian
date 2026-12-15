@@ -21,6 +21,9 @@ import {
   WAR_GOAL,
   WAR_TIRED_DAYS,
   GUARD_RADIUS,
+  MERC_SIZE,
+  MERC_COST_FACTOR,
+  MERC_UPKEEP_FACTOR,
   ANNEX_DAYS,
   ANNEX_COST_DAYS,
 } from './balance';
@@ -51,7 +54,7 @@ export type Command =
   | { t: 'breakAlliance'; target: number }
   | { t: 'improveRelations'; target: number }
   | { t: 'independence' }
-  | { t: 'recruit' }
+  | { t: 'recruit'; mercs?: boolean }
   | { t: 'move'; ids: number[]; cell: number }
   | { t: 'auto'; ids: number[]; on: boolean }
   | { t: 'invest' }
@@ -96,7 +99,7 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       s.events.push({ type: 'peaceRejected', from: who, to: cmd.target });
       return true;
     case 'recruit':
-      return recruit(s, who) !== null;
+      return recruit(s, who, cmd.mercs) !== null;
     case 'move':
       return moveArmies(s, who, cmd.ids, cmd.cell);
     case 'auto': {
@@ -441,15 +444,20 @@ export function recruitCell(s: GameState, c: number): number {
   return best;
 }
 
-export function recruit(s: GameState, c: number): Army | null {
+/** Söldner: kosten keine Rekruten, aber ein Vielfaches an Gold. */
+export function mercCost(s: GameState, c: number): number {
+  return recruitCost(s, c, MERC_SIZE) * MERC_COST_FACTOR;
+}
+
+export function recruit(s: GameState, c: number, mercs = false): Army | null {
   const country = s.countries[c];
   if (!country || !country.alive) return null;
-  const size = Math.min(ARMY_SIZE, Math.floor(country.manpower));
+  const size = mercs ? MERC_SIZE : Math.min(ARMY_SIZE, Math.floor(country.manpower));
   if (size < MIN_RECRUIT) {
     if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'manpower' });
     return null;
   }
-  const cost = recruitCost(s, c, size);
+  const cost = mercs ? mercCost(s, c) : recruitCost(s, c, size);
   if (country.treasury < cost) {
     if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'money' });
     return null;
@@ -460,7 +468,7 @@ export function recruit(s: GameState, c: number): Army | null {
     return null;
   }
   country.treasury -= cost;
-  country.manpower -= size;
+  if (!mercs) country.manpower -= size;
   const army: Army = {
     id: s.nextArmyId++,
     owner: c,
@@ -473,10 +481,11 @@ export function recruit(s: GameState, c: number): Army | null {
     battle: false,
     retreating: false,
   };
+  if (mercs) army.merc = true;
   s.armies.push(army);
   s.stats[c].armies++;
   s.stats[c].armyStrength += size;
-  s.stats[c].upkeep += (size / 1000) * UPKEEP_PER_1000_PER_DAY * country.costFactor; // sofort sichtbar, auch in der Pause
+  s.stats[c].upkeep += (size / 1000) * UPKEEP_PER_1000_PER_DAY * country.costFactor * (mercs ? MERC_UPKEEP_FACTOR : 1); // sofort sichtbar, auch in der Pause
   return army;
 }
 
@@ -520,6 +529,7 @@ export function mergeArmies(s: GameState, who: number, ids: number[]): boolean {
     const total = host.strength + other.strength;
     host.morale = (host.morale * host.strength + other.morale * other.strength) / total;
     host.strength = total;
+    if (other.merc) host.merc = true; // Söldner im Verband: ganzer Verband zahlt Söldnerunterhalt
     s.armies.splice(s.armies.indexOf(other), 1);
     merged = true;
   }

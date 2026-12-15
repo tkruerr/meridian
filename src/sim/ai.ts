@@ -57,7 +57,7 @@ function think(s: GameState, id: number): void {
   // 1c. Langjährige Vasallen gelegentlich eingliedern, wenn genug Gold übrig ist
   if (enemies.length === 0) {
     for (const v of vassalsOf(s, id)) {
-      if (v !== s.player && canAnnex(s, id, v) && c.treasury > 3 * annexCost(s, v) && rand(s) < 0.1) { annex(s, id, v); break; }
+      if (v !== s.player && canAnnex(s, id, v) && c.treasury > 5 * annexCost(s, v) && rand(s) < 0.01) { annex(s, id, v); break; }
     }
   }
 

@@ -86,6 +86,7 @@ export interface Army {
   strength: number; // Soldaten
   morale: number; // 0…1
   battle: boolean;
+  merc?: boolean; // Söldner: höherer Unterhalt
   retreating: boolean;
   wait?: number; // KI: bis zu diesem Tag keinen neuen Weg suchen
   siege?: number; // Tage, die die Armee schon eine feindliche Hauptstadt belagert

@@ -2,7 +2,7 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO } from './render/map';
 import {
-  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, capitalBesieged, recruitCell, investCost, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, capitalBesieged, recruitCell, investCost, mercCost, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -574,6 +574,9 @@ function act(a: string, v: number) {
       if (n) { audio.play('recruit'); selected.clear(); for (const a of s.armies.slice(-n)) selected.add(a.id); }
       break;
     }
+    case 'mercs':
+      if (applyCommand(s, p, { t: 'recruit', mercs: true })) { audio.play('recruit'); selected.clear(); selected.add(s.armies[s.armies.length - 1].id); }
+      break;
     case 'goal': goal = { type: GOALS[v], years: goal.years, continent: goal.continent }; break;
     case 'goalCont': goal = { ...goal, continent: CONTINENTS[v] }; break;
     case 'goalYears': goal = { ...goal, years: v }; break;
@@ -789,6 +792,12 @@ function recruitButton(p: number): string {
   return `<button data-a="recruit" ${blocked ? 'disabled' : ''} title="${esc(tip)}">${icon('Plus')}${esc(t('recruit', { cost: fmt(recruitCost(s, p, size || ARMY_SIZE)) }))}</button>`;
 }
 
+/** Söldner: ohne Rekruten, teuer in Anwerbung und Unterhalt. */
+function mercButton(p: number): string {
+  const cost = mercCost(s, p);
+  return `<button data-a="mercs" ${s.countries[p].treasury >= cost ? '' : 'disabled'} title="${esc(t('mercHint'))}">${icon('Coins')}${esc(t('mercs', { cost: fmt(cost) }))}</button>`;
+}
+
 /** „Wirtschaft ausbauen“: +10 % Einkommen gegen Gold, mit Wartezeit. */
 function investButton(p: number): string {
   const k = s.countries[p];
@@ -804,7 +813,7 @@ function sidePanel(): string {
   const list = s.armies.filter((a) => selected.has(a.id));
   if (list.length && p >= 0) {
     const men = list.reduce((x, a) => x + a.strength, 0);
-    out.push(`<h2>${icon('Shield')}${esc(t('armies', { n: list.length, men: fmt(men) }))}</h2><p class="hint">${esc(t('armyHint'))}</p>
+    out.push(`<h2>${icon('Shield')}${esc(t(list.length === 1 ? 'army1' : 'armies', { n: list.length, men: fmt(men) }))}</h2><p class="hint">${esc(t('armyHint'))}</p>
       <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t('autoHint'))}">${icon('Swords')}${esc(t('auto'))}</button></div>
       <div class="row"><button data-a="merge" ${list.length < 2 ? 'disabled' : ''}>${esc(t('merge'))}</button><button data-a="split">${esc(t('split'))}</button><button data-a="disband">${esc(t('disband'))}</button><button data-a="deselect">${esc(t('deselect'))}</button></div>`);
   }
@@ -822,12 +831,12 @@ function sidePanel(): string {
       ${diploRows(c)}</dl>${c === p ? historyChart(false) : ''}`);
     if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>`);
     else if (started && p >= 0) {
-      if (c === p) out.push(`<div class="row">${recruitButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}</div>`);
+      if (c === p) out.push(`<div class="row">${recruitButton(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}</div>`);
       else out.push(diploButtons(c));
     }
   } else if (started && p >= 0 && !selected.size) {
     out.push(warList());
-    out.push(`<div class="row">${recruitButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}</div><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p>`);
+    out.push(`<div class="row">${recruitButton(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}</div><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p>`);
   }
   return out.join('');
 }

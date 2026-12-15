@@ -2,6 +2,7 @@ import {
   KM_PER_DEG,
   START_TREASURY_DAYS,
   BASE_INCOME,
+  MERC_UPKEEP_FACTOR,
   UPKEEP_PER_1000_PER_DAY,
   OCCUPIED_INCOME,
   cellIncomeOf,
@@ -216,7 +217,7 @@ export function updateStats(s: GameState): void {
     const x = st[a.owner];
     x.armies++;
     x.armyStrength += a.strength;
-    x.upkeep += (a.strength / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[a.owner].costFactor;
+    x.upkeep += (a.strength / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[a.owner].costFactor * (a.merc ? MERC_UPKEEP_FACTOR : 1);
   }
   for (const c of s.countries) {
     const x = st[c.id];
