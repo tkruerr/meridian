@@ -775,7 +775,7 @@ function buildLabel(): string {
 function startPanel(): string {
   const c = view.selectedCountry;
   // Mit gewähltem Land kompakter (ohne Logo und Hilfetext), damit das Fenster weniger Karte verdeckt
-  return `<div class="start">${c < 0 ? '<h1><img src="./logo/meridian-dunkel.svg" alt="meridian" class="logo"></h1>' : ''}<p>${esc(t('pick'))}</p>
+  return `<div class="start">${c < 0 ? '<h1><img src="./logo/meridian-dunkel.svg" alt="meridian" class="logo"></h1>' : ''}<p>${esc(c >= 0 ? t('picked', { name: name(c), pop: fmt(s.stats[c].pop), income: fmt(s.stats[c].income) }) : t('pick'))}</p>
     ${c >= 0 ? goalPicker(c) + `<div class="row"><button data-a="play" data-v="${c}" aria-pressed="true">${icon('Play')}${esc(t('play', { name: name(c) }))}</button></div>` : ''}
     <div class="row"><button data-a="watch">${esc(t('watch'))}</button>${saves.some((e) => e.kind !== 'backup') ? `<button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>` : ''}</div>${c < 0 ? `<p class="hint">${esc(t('startHelp'))}</p>` : ''}</div>`;
 }

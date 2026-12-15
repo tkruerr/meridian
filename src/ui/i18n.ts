@@ -2,7 +2,7 @@ import i18next from 'i18next';
 
 const de = {
   title: 'meridian',
-  pick: 'Wähle ein Land auf der Karte, das du führen willst.',
+  pick: 'Wähle ein Land auf der Karte, das du führen willst.', picked: '{{name}}: {{pop}} Einwohner, {{income}} Gold pro Tag. Ein Klick auf ein anderes Land wählt neu.',
   play: 'Als {{name}} spielen',
   watch: 'Nur zuschauen',
   gold: 'Gold', manpower: 'Rekruten', income: 'Einkommen/Tag', army: 'Truppen', cells: 'Fläche', pop: 'Einwohner',
@@ -100,7 +100,7 @@ const de = {
 };
 const en: typeof de = {
   title: 'meridian',
-  pick: 'Pick a country on the map to lead.',
+  pick: 'Pick a country on the map to lead.', picked: '{{name}}: population {{pop}}, {{income}} gold per day. Click another country to change.',
   play: 'Play as {{name}}',
   watch: 'Just watch',
   gold: 'Gold', manpower: 'Manpower', income: 'Income/day', army: 'Troops', cells: 'Area', pop: 'Population',
