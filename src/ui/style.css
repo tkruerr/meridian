@@ -4,7 +4,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sea);color:var(-
 /* Karte: keine Browser-Gesten (Zurückwischen, Ziehen zum Neuladen, Doppeltipp-Zoom), die Karte zoomt selbst */
 html,body{overscroll-behavior:none}canvas{touch-action:none}
 #map{position:fixed;inset:0}
-#ui{position:fixed;inset:0;pointer-events:none}
+/* zoom skaliert alle Bedienelemente; Breite und Höhe gleichen den Zoom aus, damit #ui genau den Bildschirm füllt */
+#ui{position:fixed;left:0;top:0;width:calc(100vw / var(--uiz,1));height:calc(100dvh / var(--uiz,1));zoom:var(--uiz,1);pointer-events:none}
 #ui>*{pointer-events:auto}
 #loading{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-size:20px;pointer-events:none}
 button{font:inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:6px;min-height:36px;padding:4px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -45,7 +46,7 @@ svg.i{width:16px;height:16px}
 .saves li .hint{display:block;margin:0}
 .saves li .row{margin:0}
 .saves .msg{margin:8px 0 0;color:var(--good)}
-.sound{position:fixed;right:10px;top:var(--topH,64px);width:min(300px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;z-index:3}
+.sound{position:fixed;right:10px;top:calc(var(--topH,64px) * var(--uiz,1));width:min(300px,calc(100% - 20px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;z-index:3}
 .sound[hidden]{display:none}
 .sound h2{margin:0 0 6px;font-size:22px;font-weight:600;display:flex;gap:8px;align-items:center}
 .sound .grow{flex:1}
@@ -119,3 +120,5 @@ button.link:hover{text-decoration:underline;background:none}
 .start .diff{font-weight:600;white-space:nowrap}.start .diff.easy{color:var(--good)}.start .diff.medium{color:#e8c27a}.start .diff.hard{color:#ffb3a3}
 .sound h3{margin:12px 0 4px;font-size:15px;font-weight:600}
 .tipbox h2{display:flex;gap:8px;align-items:center}.tipbox p{margin:4px 0 8px}
+.sound{max-height:calc(100dvh - var(--topH,64px) * var(--uiz,1) - 10px);overflow:auto}.sound .row{display:flex;flex-wrap:wrap;gap:4px}
+.sound,.saves{background:rgb(12,24,36);box-shadow:0 8px 28px rgba(0,0,0,.45)}

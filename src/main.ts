@@ -76,6 +76,13 @@ function showTip(k: TipKey) {
   try { localStorage.setItem('meridian.tips', JSON.stringify([...tipsSeen])); } catch { /* egal */ }
   render();
 }
+// Größe der Bedienelemente (Barrierefreiheit, kleine oder sehr große Bildschirme), gespeichert im Browser
+const UI_SCALES = [0.9, 1, 1.15, 1.3, 1.5];
+let uiScale = (() => { try { const v = Number(localStorage.getItem('meridian.uiScale')); return UI_SCALES.includes(v) ? v : 1; } catch { return 1; } })();
+function applyUiScale() {
+  document.documentElement.style.setProperty('--uiz', String(uiScale));
+  topH = -1; // neu messen
+}
 let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
@@ -117,6 +124,7 @@ async function boot() {
   bindInput();
   // Für automatische Browser-Tests (nur im Entwicklungsmodus)
   if (import.meta.env.DEV) Object.assign(window, { __meridian: { get s() { return s; }, set s(v: GameState) { s = v; }, view, selected, tick, applyCommand } });
+  applyUiScale();
   render();
   void refreshSaves();
   let acc = 0, last = performance.now();
@@ -352,6 +360,12 @@ function bindInput() {
   });
   soundPanel.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).closest('button[data-a=sound]')) { soundOpen = false; renderSound(); render(); }
+    const sc = (e.target as HTMLElement).closest('button[data-a=uiScale]') as HTMLElement | null;
+    if (sc) {
+      uiScale = Number(sc.dataset.v);
+      try { localStorage.setItem('meridian.uiScale', String(uiScale)); } catch { /* egal */ }
+      applyUiScale(); renderSound(); render();
+    }
   });
   audio.onChange(() => { renderDynamic(); syncSound(); });
   fileInput.addEventListener('change', () => {
@@ -715,7 +729,8 @@ let topH = 0;
 addEventListener('resize', () => syncTopHeight());
 function syncTopHeight() {
   const top = ui.querySelector('.top');
-  const h = top ? Math.round(top.getBoundingClientRect().bottom) + 10 : 64;
+  // gemessen in Bildschirmpixeln; die Panels liegen im skalierten #ui, also zurückrechnen
+  const h = top ? Math.round(top.getBoundingClientRect().bottom / uiScale) + 10 : 64;
   if (h !== topH) { topH = h; document.documentElement.style.setProperty('--topH', h + 'px'); }
 }
 
@@ -753,6 +768,8 @@ function renderSound() {
     ${slider('master')}${slider('music')}${slider('sfx')}
     <label class="check"><input type="checkbox" name="muted" ${st.muted ? 'checked' : ''}><span>${esc(t('mute'))}</span></label>
     <p class="hint">${esc(t('soundHint'))}</p>
+    <h3>${esc(t('uiScale'))}</h3>
+    <div class="row">${UI_SCALES.map((v) => `<button data-a="uiScale" data-v="${v}" aria-pressed="${v === uiScale}">${Math.round(v * 100)} %</button>`).join('')}</div>
     <h3>${esc(t('pauseTitle'))}</h3>
     ${PAUSE_KEYS.map((k) => `<label class="check"><input type="checkbox" name="pause_${k}" ${pauseOn[k] ? 'checked' : ''}><span>${esc(t('pause_' + k))}</span></label>`).join('')}`;
 }

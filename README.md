@@ -28,7 +28,7 @@ npm run data:fetch && npm run data:build   # Weltdaten neu bauen (optional)
 | Stumm | M |
 | Vollbild | F (in der Windows-App auch F11) |
 
-Das Spiel hält von selbst an, wenn dir der Krieg erklärt wird oder deine Hauptstadt fällt. Im Klang-Fenster (Lautsprecher oben) lässt sich das ändern und auch für Angebote oder verlorene Armeen einschalten.
+Das Spiel hält von selbst an, wenn dir der Krieg erklärt wird oder deine Hauptstadt fällt. In den Einstellungen (Lautsprecher oben) lässt sich das ändern und auch für Angebote oder verlorene Armeen einschalten.
 
 Jedes Land hat neben dem Einkommen seiner Gebiete ein kleines Grundeinkommen, damit auch Kleinstaaten wie Estland oder Island wenigstens eine Armee unterhalten können.
 
