@@ -8,6 +8,7 @@ import {
   UPKEEP_PER_1000_PER_DAY,
   OCCUPIED_INCOME,
   INTEGRATE_DAYS,
+  WEARY_MAX_COST,
   cellIncomeOf,
   costFactorFromDev,
   manpowerCapFromPop,
@@ -243,12 +244,14 @@ export function updateStats(s: GameState): void {
     if (x.integrating) x.integration = (x.integration ?? 0) / x.integrating;
     x.admin = x.income * adminShare(s, c.id);
     x.upkeep += x.admin;
+    x.weary = x.income * (c.weary ?? 0) * WEARY_MAX_COST;
+    x.upkeep += x.weary;
   }
 }
 
 // Zellen des Ursprungslandes je Land (Kerngebiete ändern sich nie, daher einmal je Spielstand)
 const coreCounts = new WeakMap<GameState, Int32Array>();
-function coreCount(s: GameState, c: number): number {
+export function coreCount(s: GameState, c: number): number {
   let cc = coreCounts.get(s);
   if (!cc || cc.length !== s.countries.length) {
     cc = new Int32Array(s.countries.length);

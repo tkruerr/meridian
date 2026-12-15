@@ -2,7 +2,7 @@
 // Jedes Land denkt nur jeden AI_PERIOD-ten Tag nach (verteilt), damit die KI billig bleibt.
 
 import { AI_MAX_ARMIES, MIN_RECRUIT, OVEREXTENSION_LIMIT, WAR_GRACE_DAYS, overextension } from './balance';
-import { annex, annexCost, canAnnex, canInvest, invest, investCost, canDeclareWar, declareWar, aiAcceptsPeace, aiWarGoalReached, offerPeace, orderMove, recruit, recruitCost } from './actions';
+import { canRally, rally, rallyCost, annex, annexCost, canAnnex, canInvest, invest, investCost, canDeclareWar, declareWar, aiAcceptsPeace, aiWarGoalReached, offerPeace, orderMove, recruit, recruitCost } from './actions';
 import { aiDiplomacy, defensePower } from './ai-diplomacy';
 import { relation, vassalsOf } from './diplomacy';
 import { cellDistance } from './grid';
@@ -54,6 +54,9 @@ function think(s: GameState, id: number): void {
   // 1b. Im Frieden überschüssiges Gold in die Wirtschaft stecken (eine Reserve für Armeen bleibt)
   if (enemies.length === 0 && canInvest(s, id) && c.treasury > 2 * investCost(s, id)) invest(s, id);
 
+  // 1b'. Kriegsmüdigkeit mit Gold senken, wenn reichlich vorhanden
+  if ((c.weary ?? 0) > 0.5 && canRally(s, id) && c.treasury > 3 * rallyCost(s, id)) rally(s, id);
+
   // 1c. Langjährige Vasallen gelegentlich eingliedern, wenn genug Gold übrig ist
   if (enemies.length === 0) {
     for (const v of vassalsOf(s, id)) {
@@ -73,7 +76,7 @@ function think(s: GameState, id: number): void {
 
   // 3. Krieg erklären – überdehnte Länder müssen ihre Eroberungen erst verdauen.
   const oe = overextension(st.cells, st.occupied);
-  const agg = c.aggression * s.settings.aiAggression * Math.max(0, 1 - oe / OVEREXTENSION_LIMIT);
+  const agg = c.aggression * s.settings.aiAggression * Math.max(0, 1 - oe / OVEREXTENSION_LIMIT) * (1 - (c.weary ?? 0));
   if (!acted && enemies.length === 0 && s.day > WAR_GRACE_DAYS && st.armies > 0 && rand(s) < 0.004 * agg) {
     const mine = power(s, id);
     let best = -1, bestRatio = 0.75;

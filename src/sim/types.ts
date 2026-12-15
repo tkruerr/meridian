@@ -50,6 +50,8 @@ export interface Country {
   continent: Continent;
   overlord: number; // Lehnsherr (Länder-ID) oder -1
   fellOn?: number; // Spieltag, an dem das Land erobert wurde (Eingliederung seiner Gebiete)
+  weary?: number; // Kriegsmüdigkeit 0…1
+  nextRally?: number; // frühester Spieltag für „Moral stärken“
   mercRefill?: number; // Spieltag, an dem der Söldnermarkt wieder voll ist
   vassalSince?: number; // Spieltag, seit dem das Land Vasall ist (für die Eingliederung)
   threat: number; // Bedrohung 0…100: steigt durch Eroberung und Kriegserklärungen, sinkt mit der Zeit
@@ -66,6 +68,7 @@ export interface CountryStats {
   area: number; // km²
   income: number; // Gold pro Tag
   upkeep: number; // Gold pro Tag (Armeen und Verwaltung)
+  weary?: number; // davon Kriegsmüdigkeit, Gold pro Tag
   admin?: number; // davon Verwaltung großer Reiche, Gold pro Tag
   incOther?: number; // davon aus besetztem oder noch nicht eingegliedertem Gebiet
   upMerc?: number; // davon Söldnerunterhalt

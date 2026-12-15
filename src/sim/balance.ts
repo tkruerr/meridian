@@ -103,6 +103,14 @@ export const THREAT_NOTICE = 20; // ab hier verschlechtern sich die Beziehungen 
 export const REPARATION_DAYS = 180; // „Land gegen Gold“: der Verlierer zahlt bis zu so viele Tage Einkommen
 export const THREAT_COALITION = 50; // ab hier schließen sich Nachbarn gegen ein Land zusammen
 export const MAX_ALLIANCES = 3;
+// Kriegsmüdigkeit (0…1): steigt im Krieg, schneller bei besetztem Kernland, klingt im Frieden ab
+export const WEARY_PER_DAY = 1 / 1000; // ~3 Jahre Krieg bis zur vollen Müdigkeit
+export const WEARY_OCCUPIED_PER_DAY = 1 / 250; // zusätzlich, voll besetztes Kernland
+export const WEARY_DECAY_PER_DAY = 1 / 365; // ein Jahr Frieden baut alles ab
+export const WEARY_MAX_COST = 0.25; // Anteil am Einkommen bei voller Müdigkeit
+export const RALLY_COST_DAYS = 45; // „Moral stärken“ kostet so viele Tage Einkommen
+export const RALLY_AMOUNT = 0.3;
+export const RALLY_COOLDOWN_DAYS = 90;
 export const MAX_GUARANTEES = 3; // so viele Länder kann man gleichzeitig schützen
 export const REL_GUARANTEE = 15; // Beziehungsgewinn beim Garantieren (und Verlust beim Zurückziehen)
 export const REL_BREAK_GUARANTEE = -60; // wer ein garantiertes Land selbst angreift

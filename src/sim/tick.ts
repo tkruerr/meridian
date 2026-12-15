@@ -1,12 +1,13 @@
 // Ein Spieltag. Reihenfolge: Bewegung → Kampf → Belagerung → Front → Wirtschaft → Diplomatie → Ausscheiden → Siegziele → KI.
 
+import { WEARY_DECAY_PER_DAY, WEARY_OCCUPIED_PER_DAY, WEARY_PER_DAY } from './balance';
 import { ARMY_SIZE, DEFEND_INTERVAL, FLIP_INTERVAL, LABEL_INTERVAL, MANPOWER_REGEN_YEARS, RECRUIT_COST_PER_1000, REINFORCE_PER_DAY } from './balance';
 import { aiStep, autoStep } from './ai';
 import { diplomacyStep, onEliminated } from './diplomacy';
 import { checkVictory } from './victory';
 import { defendStep, flipStep, battleStep, moveStep, siegeStep } from './war';
 import { teleportHome } from './actions';
-import { atWar, hasAccess, isCore } from './state';
+import { atWar, coreCount, enemiesOf, hasAccess, isCore } from './state';
 import { NONE } from './types';
 import { rebuildWarMatrix, updateGeography, updateStats } from './state';
 import type { GameState } from './types';
@@ -22,6 +23,7 @@ export function tick(s: GameState): void {
   expelStep(s);
   updateStats(s);
   economyStep(s);
+  if (s.day % WEARY_INTERVAL === 0) wearyStep(s);
   reinforceStep(s);
   diplomacyStep(s);
   const gone = eliminationStep(s);
@@ -35,6 +37,33 @@ export function tick(s: GameState): void {
 }
 
 export const HISTORY_INTERVAL = 30;
+const WEARY_INTERVAL = 5;
+let lostCore = new Int32Array(0);
+
+/**
+ * Kriegsmüdigkeit: steigt mit jedem Kriegstag, schneller, wenn der Feind Kernland besetzt hält,
+ * und klingt im Frieden ab. Sie kostet einen Teil des Einkommens und macht Frieden attraktiver.
+ */
+export function wearyStep(s: GameState): void {
+  const n = s.countries.length;
+  if (lostCore.length !== n) lostCore = new Int32Array(n);
+  lostCore.fill(0);
+  for (let k = 0; k < s.landCells.length; k++) {
+    const i = s.landCells[k], c = s.core[i], o = s.owner[i];
+    if (c >= 0 && c < n && o !== c && o !== NONE && atWar(s, c, o)) lostCore[c]++;
+  }
+  for (const c of s.countries) {
+    if (!c.alive) continue;
+    const w = c.weary ?? 0;
+    if (enemiesOf(s, c.id).length > 0) {
+      const occ = lostCore[c.id] / Math.max(1, coreCount(s, c.id));
+      c.weary = Math.min(1, w + WEARY_INTERVAL * (WEARY_PER_DAY + WEARY_OCCUPIED_PER_DAY * occ));
+    } else if (w > 0) {
+      c.weary = Math.max(0, w - WEARY_INTERVAL * WEARY_DECAY_PER_DAY);
+      if (c.weary === 0) delete c.weary;
+    }
+  }
+}
 
 /** Verlauf des Spielerlandes für die Kurven im Panel und im Ergebnisfenster. */
 export function recordHistory(s: GameState): void {
