@@ -3,7 +3,7 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO } from './render/map';
 import {
-  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, capitalBesieged, recruitCell, investCost, allianceAnswer, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, capitalBesieged, recruitCell, investCost, allianceAnswer, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -42,7 +42,7 @@ let lastSpeed = 1;
 let started = false;
 const selected = new Set<number>();
 // ids: Länder-IDs, deren Namen eingesetzt werden; keys: Textschlüssel, die übersetzt eingesetzt werden
-const log: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; list?: number[]; cls: string }[] = [];
+const log: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; list?: number[]; gold?: number; cls: string }[] = [];
 let gameOver = false;
 // Solange eine Maustaste auf der Oberfläche gedrückt ist, wird sie nicht neu aufgebaut,
 // sonst verschwindet der Knopf zwischen Drücken und Loslassen und der Klick geht verloren.
@@ -165,6 +165,7 @@ function handleEvents(evs: GameEvent[]) {
     let key = '', cls = '';
     let ids: Record<string, number> = {};
     let keys: Record<string, string> | undefined;
+    let gold: number | undefined;
     switch (e.type) {
       case 'war': key = 'ev_war'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'bad' : ''; break;
       case 'peace': key = 'ev_peace'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'good' : ''; dropOffers(e.a === p ? e.b : e.a, ['peace', 'vassal']); break;
@@ -189,6 +190,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'vassalized': key = 'ev_vassalized'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'good' : e.vassal === p ? 'bad' : ''; dropOffers(e.vassal === p ? e.overlord : e.vassal); break;
       case 'independence': key = 'ev_independence'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'bad' : e.vassal === p ? 'good' : ''; break;
       case 'invested': if (e.country === p) { key = 'ev_invested'; cls = 'good'; } break;
+      case 'reparations': if (e.from === p || e.to === p) { key = 'ev_reparations'; ids = { from: e.from, to: e.to }; cls = e.to === p ? 'good' : 'bad'; gold = e.gold; } break;
       case 'annexed': key = 'ev_annexed'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'good' : ''; break;
       case 'relationsImproved': if (e.a === p) { key = 'ev_relationsImproved'; ids = { b: e.b }; cls = 'good'; } break;
       case 'victory':
@@ -207,7 +209,7 @@ function handleEvents(evs: GameEvent[]) {
       top.key = 'ev_callToArmsMany';
       continue;
     }
-    log.unshift({ day: s.day, key, ids, keys, cls });
+    log.unshift({ day: s.day, key, ids, keys, gold, cls });
   }
   if (autoPause) log.unshift({ day: s.day, key: pauseWhy, ids: {}, cls: 'bad' });
   log.length = Math.min(log.length, 60);
@@ -622,6 +624,7 @@ function act(a: string, v: number) {
     case 'independence': applyCommand(s, p, { t: 'independence' }); view.invalidate(); break;
     case 'war': applyCommand(s, p, { t: 'declareWar', target: v }); view.invalidate(); break;
     case 'peace': applyCommand(s, p, { t: 'offerPeace', target: v }); break;
+    case 'peaceGold': applyCommand(s, p, { t: 'offerPeace', target: v, terms: 'gold' }); break;
     case 'peaceAll': for (const e of enemiesOf(s, p)) applyCommand(s, p, { t: 'offerPeace', target: e }); view.invalidate(); break;
     case 'accept': applyCommand(s, p, { t: 'acceptPeace', target: v }); dropOffers(v, ['peace', 'vassal']); view.invalidate(); break;
     case 'reject': applyCommand(s, p, { t: 'rejectPeace', target: v }); dropOffers(v, ['peace', 'vassal']); break;
@@ -745,6 +748,7 @@ function logText(l: (typeof log)[number]): string {
   for (const k in l.ids) o[k] = name(l.ids[k]);
   for (const k in l.keys) o[k] = t(l.keys[k]);
   if (l.list) o.allies = l.list.map(name).join(', ');
+  if (l.gold !== undefined) o.gold = fmt(l.gold);
   return t(l.key, o);
 }
 
@@ -973,6 +977,9 @@ function diploButtons(c: number): string {
   } else if (atWar(s, p, c)) {
     const yes = aiAcceptsPeace(s, c, p);
     b.push(`<button data-a="peace" data-v="${c}" title="${esc(t(yes ? 'peaceYes' : 'peaceNo'))}">${icon('Handshake')}${esc(t('peace'))}</button>`);
+    // Land gegen Gold: besetztes Kerngebiet zurückgeben, dafür Reparationen und weniger Bedrohung
+    const held = heldCoreOf(s, p, c);
+    if (held > 0) b.push(`<button data-a="peaceGold" data-v="${c}" title="${esc(t('peaceGoldHint', { n: held }))}">${icon('Coins')}${esc(t('peaceGold', { gold: fmt(reparations(s, c)) }))}</button>`);
     // Die KI nimmt eine Unterwerfung erst ab +50 Kriegsbilanz an; vorher ist der Knopf aus und sagt, warum.
     const w = findWar(s, p, c);
     const score = w ? warScore(s, w, p) : 0;

@@ -40,7 +40,7 @@ export function addRelation(s: GameState, a: number, b: number, d: number): void
   s.relations[b * n + a] = v;
 }
 
-function addThreat(s: GameState, c: number, d: number): void {
+export function addThreat(s: GameState, c: number, d: number): void {
   const k = s.countries[c];
   k.threat = Math.max(0, Math.min(100, k.threat + d));
 }

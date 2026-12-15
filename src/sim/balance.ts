@@ -100,6 +100,7 @@ export const THREAT_WAR = 4; // je Kriegserklärung
 export const THREAT_VASSAL = 12; // je unterworfenem Vasallen
 export const THREAT_DECAY_PER_YEAR = 10;
 export const THREAT_NOTICE = 20; // ab hier verschlechtern sich die Beziehungen der Nachbarn
+export const REPARATION_DAYS = 180; // „Land gegen Gold“: der Verlierer zahlt bis zu so viele Tage Einkommen
 export const THREAT_COALITION = 50; // ab hier schließen sich Nachbarn gegen ein Land zusammen
 export const MAX_ALLIANCES = 3;
 export const ALLIANCE_MIN_REL = 25; // so gut müssen die Beziehungen für ein Bündnis sein (mit gemeinsamem Feind: 0)

@@ -3,6 +3,8 @@
 
 import {
   ARMY_SIZE,
+  REPARATION_DAYS,
+  THREAT_GROWTH,
   CAPITAL_WAR_SCORE,
   IMPROVE_COOLDOWN_DAYS,
   IMPROVE_COST_DAYS,
@@ -32,6 +34,7 @@ import {
 } from './balance';
 import {
   addRelation,
+  addThreat,
   aiAcceptsAlliance,
   alliesOf,
   breakAlliance,
@@ -46,7 +49,7 @@ import { PathFinder } from './path';
 import { atWar, enemiesOf, findWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
 import type { Army, GameState, War } from './types';
 
-export type PeaceTerms = 'status' | 'vassal';
+export type PeaceTerms = 'status' | 'vassal' | 'gold';
 
 export type Command =
   | { t: 'declareWar'; target: number }
@@ -80,7 +83,7 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
     case 'offerPeace':
       return offerPeace(s, who, cmd.target, cmd.terms ?? 'status');
     case 'acceptPeace':
-      if (!findWar(s, who, cmd.target)) return false;
+      if (!findWar(s, who, cmd.target) || cmd.terms === 'gold') return false;
       if (cmd.terms === 'vassal') {
         // `who` nimmt die Unterwerfung durch `target` an
         if (!canVassalize(s, cmd.target, who)) return false;
@@ -342,6 +345,7 @@ export function offerPeace(s: GameState, from: number, to: number, terms: PeaceT
   const war = findWar(s, from, to);
   if (!war) return false;
   if (terms === 'vassal' && !canVassalize(s, from, to)) return false;
+  if (terms === 'gold' && heldCoreOf(s, from, to) === 0) return false;
   if (to === s.player) {
     s.events.push(terms === 'vassal' ? { type: 'vassalDemand', from, to } : { type: 'peaceOffer', from, to });
     war.lastOffer = s.day;
@@ -354,11 +358,45 @@ export function offerPeace(s: GameState, from: number, to: number, terms: PeaceT
       return true;
     }
   } else if (aiAcceptsPeace(s, to, from)) {
+    // Erst Land zurückgeben, dann Frieden: so kehren Armeen, die jetzt in fremdem Land stehen, heim
+    if (terms === 'gold') payReparations(s, to, from);
     makePeace(s, from, to);
     return true;
   }
   s.events.push({ type: 'peaceRejected', from, to });
   return false;
+}
+
+/** Wie viele Kerngebiete von `of` hält `holder` gerade besetzt? */
+export function heldCoreOf(s: GameState, holder: number, of: number): number {
+  let n = 0;
+  for (let k = 0; k < s.landCells.length; k++) { const i = s.landCells[k]; if (s.owner[i] === holder && s.core[i] === of) n++; }
+  return n;
+}
+
+/** „Land gegen Gold“: so viel zahlt `payer`, um sein besetztes Land zurückzubekommen. */
+export function reparations(s: GameState, payer: number): number {
+  return Math.floor(Math.min(s.countries[payer].treasury, Math.max(0.05, s.stats[payer].income) * REPARATION_DAYS));
+}
+
+/**
+ * Frieden mit Reparationen: `receiver` gibt alles besetzte Kerngebiet von `payer` zurück und bekommt dafür Gold.
+ * Die Bedrohung sinkt, als hätte es die Eroberung nie gegeben.
+ */
+function payReparations(s: GameState, payer: number, receiver: number): void {
+  const gold = reparations(s, payer);
+  let cells = 0;
+  for (let k = 0; k < s.landCells.length; k++) {
+    const i = s.landCells[k];
+    if (s.owner[i] === receiver && s.core[i] === payer) { s.owner[i] = payer; cells++; }
+  }
+  s.countries[payer].treasury -= gold;
+  s.countries[receiver].treasury += gold;
+  addThreat(s, receiver, -(THREAT_GROWTH * cells) / Math.max(50, s.stats[receiver].cells - cells));
+  s.countries[receiver].foreignCells = Math.max(0, s.countries[receiver].foreignCells - cells);
+  updateStats(s);
+  updateGeography(s);
+  s.events.push({ type: 'reparations', from: payer, to: receiver, gold, cells });
 }
 
 export function makePeace(s: GameState, a: number, b: number): void {

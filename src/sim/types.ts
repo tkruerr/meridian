@@ -146,6 +146,7 @@ export type GameEvent =
   | { type: 'relationsImproved'; a: number; b: number }
   | { type: 'invested'; country: number }
   | { type: 'annexed'; vassal: number; overlord: number }
+  | { type: 'reparations'; from: number; to: number; gold: number; cells: number }
   | { type: 'victory'; won: boolean; goal: VictoryGoalType };
 
 /** Wählbare Siegziele; „endless“ ist die Sandbox ohne Ende. */

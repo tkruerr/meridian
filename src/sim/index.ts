@@ -2,7 +2,7 @@
 export * from './types';
 export { createGame, atWar, enemiesOf, findWar, hasAccess, isCore, adminShare } from './state';
 export {
-  applyCommand, aiAcceptsPeace, annex, annexCost, annexDay, canAnnex, canInvest, capitalBesieged, recruitCell, investCost, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, canVassalize, hasTruce, improveCost, warScore, recruitCost,
+  applyCommand, aiAcceptsPeace, annex, annexCost, annexDay, canAnnex, canInvest, capitalBesieged, recruitCell, investCost, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, canVassalize, hasTruce, improveCost, warScore, recruitCost,
   type Command, type PeaceTerms,
 } from './actions';
 export { relation, allied, alliesOf, vassalsOf, canAlly, warJoiners, allianceAnswer } from './diplomacy';
