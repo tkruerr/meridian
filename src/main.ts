@@ -2,7 +2,7 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO } from './render/map';
 import {
-  CONTINENTS, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, capitalBesieged, recruitCell, investCost, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, capitalBesieged, recruitCell, investCost, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -889,7 +889,7 @@ function diploRows(c: number): string {
 function diploButtons(c: number): string {
   const p = s.player;
   const b: string[] = [];
-  let hint = '';
+  let hint = '', warHint = '';
   if (s.countries[p].overlord === c) {
     b.push(`<button class="war" data-a="independence" data-v="${c}">${icon('Swords')}${esc(t('independence'))}</button>`);
     hint = t('vassalHint', { o: name(c) });
@@ -909,14 +909,20 @@ function diploButtons(c: number): string {
       const why = enemiesOf(s, c).length ? t('annexWar') : t('annexHint');
       b.push(`<button data-a="annex" data-v="${c}" ${canAnnex(s, p, c) ? '' : 'disabled'} title="${esc(why)}">${icon('Crown')}${esc(label)}</button>`);
     }
-    if (s.countries[c].overlord !== p) b.push(`<button class="war" data-a="war" data-v="${c}" ${canDeclareWar(s, p, c) ? '' : 'disabled'}>${icon('Swords')}${esc(t('declare'))}</button>`);
+    if (s.countries[c].overlord !== p) {
+      const can = canDeclareWar(s, p, c);
+      const join = can ? warJoiners(s, p, c) : [];
+      const tip = join.length ? t('warJoin', { list: names(join) }) : can ? t('warAlone') : '';
+      b.push(`<button class="war" data-a="war" data-v="${c}" ${can ? '' : 'disabled'} title="${esc(tip)}">${icon('Swords')}${esc(t('declare'))}</button>`);
+      if (join.length) warHint = t('warJoin', { list: names(join) });
+    }
     if (allied(s, p, c)) { b.push(`<button data-a="unally" data-v="${c}">${esc(t('breakAlliance'))}</button>`); hint = t('allianceHint'); }
     else if (s.countries[c].overlord !== p) b.push(`<button data-a="ally" data-v="${c}" ${canAlly(s, p, c) ? '' : 'disabled'}>${icon('HeartHandshake')}${esc(t('proposeAlliance'))}</button>`);
     const wait = s.countries[p].nextImprove > s.day;
     b.push(`<button data-a="improve" data-v="${c}" ${canImproveRelations(s, p, c) ? '' : 'disabled'}>${esc(wait ? t('improveWait', { date: fdate(s.countries[p].nextImprove) }) : t('improve', { cost: fmt(improveCost(s, p)) }))}</button>`);
   }
   if (s.countries[p].overlord >= 0 && s.countries[p].overlord !== c) hint = t('vassalHint', { o: name(s.countries[p].overlord) });
-  return `<div class="row">${b.join('')}</div>${hint ? `<p class="hint">${esc(hint)}</p>` : ''}`;
+  return `<div class="row">${b.join('')}</div>${warHint ? `<p class="hint bad">${esc(warHint)}</p>` : ''}${hint ? `<p class="hint">${esc(hint)}</p>` : ''}`;
 }
 
 function goalPicker(c: number): string {
