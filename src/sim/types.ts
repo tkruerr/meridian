@@ -51,6 +51,7 @@ export interface Country {
   overlord: number; // Lehnsherr (Länder-ID) oder -1
   fellOn?: number; // Spieltag, an dem das Land erobert wurde (Eingliederung seiner Gebiete)
   weary?: number; // Kriegsmüdigkeit 0…1
+  lastRevolt?: number; // Spieltag des letzten Aufstands gegen dieses Land
   nextDemand?: number; // frühester Spieltag für die nächste Tributforderung
   projects?: ProjectId[]; // fertige Großprojekte
   building?: { id: ProjectId; done: number }; // laufendes Großprojekt
