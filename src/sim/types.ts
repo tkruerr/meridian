@@ -148,6 +148,7 @@ export type GameEvent =
   | { type: 'relationsImproved'; a: number; b: number }
   | { type: 'invested'; country: number }
   | { type: 'annexed'; vassal: number; overlord: number }
+  | { type: 'guarantee'; by: number; of: number; on: boolean }
   | { type: 'reparations'; from: number; to: number; gold: number; cells: number }
   | { type: 'victory'; won: boolean; goal: VictoryGoalType };
 
@@ -192,6 +193,7 @@ export interface GameState {
   wars: War[];
   truces: Truce[];
   alliances: Alliance[];
+  guarantees?: { by: number; of: number; since: number }[]; // Unabhängigkeitsgarantien (by steht of bei Angriffen bei)
   relations: Int8Array; // n*n, symmetrisch, −100 … 100
   warMatrix: Uint8Array; // n*n, 1 = Krieg (abgeleitet aus wars)
   accessMatrix: Uint8Array; // n*n, 1 = Durchmarschrecht (Bündnis oder Lehnsverhältnis), abgeleitet

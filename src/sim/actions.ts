@@ -39,7 +39,9 @@ import {
   alliesOf,
   breakAlliance,
   formAlliance,
+  guarantee,
   linked,
+  revokeGuarantee,
   onWarDeclared,
   openWar,
   vassalsOf,
@@ -60,6 +62,8 @@ export type Command =
   | { t: 'breakAlliance'; target: number }
   | { t: 'improveRelations'; target: number }
   | { t: 'independence' }
+  | { t: 'guarantee'; target: number }
+  | { t: 'revokeGuarantee'; target: number }
   | { t: 'recruit'; mercs?: boolean }
   | { t: 'move'; ids: number[]; cell: number }
   | { t: 'auto'; ids: number[]; on: boolean }
@@ -101,6 +105,10 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return improveRelations(s, who, cmd.target);
     case 'independence':
       return declareIndependence(s, who);
+    case 'guarantee':
+      return guarantee(s, who, cmd.target);
+    case 'revokeGuarantee':
+      return revokeGuarantee(s, who, cmd.target);
     case 'rejectPeace':
       s.events.push({ type: 'peaceRejected', from: who, to: cmd.target });
       return true;

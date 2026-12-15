@@ -42,6 +42,8 @@ Geschwächte Armeen füllen sich im eigenen Kerngebiet langsam wieder auf (2 % d
 
 Statt besetztes Land zu behalten, kannst du im Krieg „Land gegen Gold“ anbieten: Du gibst das besetzte Kerngebiet zurück, der Gegner zahlt bis zu 180 Tage seines Einkommens, und deine Bedrohung sinkt wieder.
 
+Du kannst bis zu drei kleineren Ländern die Unabhängigkeit garantieren. Greift jemand ein garantiertes Land an, trittst du dem Krieg automatisch bei; das schreckt Angreifer ab und verbessert die Beziehung. Wer sein eigenes Schutzland angreift, verliert die Garantie und viel Ansehen.
+
 Große Reiche kosten Verwaltung: Für jede Verdopplung der Fläche gegenüber dem Ursprungsland gehen 15 % des Einkommens ab, höchstens 50 %. Wachsen lohnt sich weiter, nur immer weniger.
 
 Sind die Rekruten aufgebraucht, kannst du Söldner anwerben: 10.000 Mann ohne Rekruten, aber zum achtfachen Preis und mit dreifachem Unterhalt. Der Markt hat drei Trupps; jeder angeworbene ist erst nach 120 Tagen wieder verfügbar.

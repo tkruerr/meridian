@@ -5,7 +5,7 @@ export {
   applyCommand, aiAcceptsPeace, annex, annexCost, annexDay, canAnnex, canInvest, capitalBesieged, recruitCell, investCost, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, canVassalize, hasTruce, improveCost, warScore, recruitCost,
   type Command, type PeaceTerms,
 } from './actions';
-export { relation, allied, alliesOf, vassalsOf, canAlly, warJoiners, allianceAnswer } from './diplomacy';
+export { relation, allied, alliesOf, vassalsOf, canAlly, warJoiners, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy } from './diplomacy';
 export type { AllianceAnswer } from './diplomacy';
 export { goalProgress, goalContinent, goalYears, ranking, type GoalProgress } from './victory';
 export { tick, dateOf } from './tick';

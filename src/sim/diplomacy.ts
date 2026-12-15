@@ -9,6 +9,9 @@ import {
   ALLIANCE_MIN_REL,
   DIPLO_INTERVAL,
   MAX_ALLIANCES,
+  MAX_GUARANTEES,
+  REL_BREAK_GUARANTEE,
+  REL_GUARANTEE,
   REL_ALLY_DRIFT,
   REL_COMMON_ENEMY,
   REL_DECAY,
@@ -71,8 +74,47 @@ export function linked(s: GameState, a: number, b: number): boolean {
 }
 
 /** Wer `c` bei einem Angriff beisteht: Verbündete, Lehnsherr und Vasallen. */
+/** Wer garantiert die Unabhängigkeit von c? */
+export function guarantorsOf(s: GameState, c: number): number[] {
+  return (s.guarantees ?? []).filter((g) => g.of === c && s.countries[g.by].alive).map((g) => g.by);
+}
+
+/** Wen schützt c mit einer Garantie? */
+export function guaranteedBy(s: GameState, c: number): number[] {
+  return (s.guarantees ?? []).filter((g) => g.by === c && s.countries[g.of].alive).map((g) => g.of);
+}
+
+export function guarantees(s: GameState, by: number, of: number): boolean {
+  return (s.guarantees ?? []).some((g) => g.by === by && g.of === of);
+}
+
+/** Garantieren geht für kleinere, unabhängige Länder, mit denen man nicht im Krieg ist (höchstens MAX_GUARANTEES). */
+export function canGuarantee(s: GameState, by: number, of: number): boolean {
+  const a = s.countries[by], b = s.countries[of];
+  if (!a || !b || by === of || !a.alive || !b.alive || a.overlord >= 0 || b.overlord >= 0) return false;
+  if (atWar(s, by, of) || allied(s, by, of) || guarantees(s, by, of)) return false;
+  return guaranteedBy(s, by).length < MAX_GUARANTEES && s.stats[of].cells < s.stats[by].cells;
+}
+
+export function guarantee(s: GameState, by: number, of: number): boolean {
+  if (!canGuarantee(s, by, of)) return false;
+  (s.guarantees ??= []).push({ by, of, since: s.day });
+  addRelation(s, by, of, REL_GUARANTEE);
+  s.events.push({ type: 'guarantee', by, of, on: true });
+  return true;
+}
+
+export function revokeGuarantee(s: GameState, by: number, of: number, penalty = -REL_GUARANTEE): boolean {
+  if (!guarantees(s, by, of)) return false;
+  s.guarantees = (s.guarantees ?? []).filter((g) => !(g.by === by && g.of === of));
+  addRelation(s, by, of, penalty);
+  s.events.push({ type: 'guarantee', by, of, on: false });
+  return true;
+}
+
 export function defendersOf(s: GameState, c: number): number[] {
   const out = new Set<number>(alliesOf(s, c));
+  for (const g of guarantorsOf(s, c)) out.add(g);
   const o = s.countries[c].overlord;
   if (o >= 0) out.add(o);
   for (const v of vassalsOf(s, c)) out.add(v);
@@ -177,6 +219,8 @@ export function warJoiners(s: GameState, a: number, b: number): number[] {
  */
 export function onWarDeclared(s: GameState, a: number, b: number, independence = false): void {
   addRelation(s, a, b, REL_WAR_TARGET);
+  // Wer ein Land angreift, das er selbst garantiert, bricht sein Wort
+  if (guarantees(s, a, b)) revokeGuarantee(s, a, b, REL_BREAK_GUARANTEE);
   if (!independence) {
     addThreat(s, a, THREAT_WAR);
     for (const al of alliesOf(s, b)) addRelation(s, a, al, REL_WAR_ALLY);
@@ -198,6 +242,7 @@ export function onWarDeclared(s: GameState, a: number, b: number, independence =
 /** Ein ausgeschiedenes Land verlässt alle Bündnisse; seine Vasallen werden frei. */
 export function onEliminated(s: GameState, c: number): void {
   s.alliances = s.alliances.filter((x) => x.a !== c && x.b !== c);
+  if (s.guarantees) s.guarantees = s.guarantees.filter((g) => g.by !== c && g.of !== c);
   for (const k of s.countries) if (k.overlord === c) k.overlord = -1;
   s.countries[c].overlord = -1;
   rebuildAccessMatrix(s);
