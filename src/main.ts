@@ -1,5 +1,5 @@
 import type { AllianceAnswer } from './sim';
-import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth } from 'lucide';
+import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO } from './render/map';
 import {
@@ -17,7 +17,7 @@ import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
 const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
-const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth };
+const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb };
 const GOALS: VictoryGoalType[] = ['endless', 'domination', 'continent', 'prosperity', 'survival', 'timeLimit'];
 const GOAL_YEARS = [10, 25, 50, 100];
 const icon = (n: keyof typeof ICONS) => { const e = createElement(ICONS[n]); e.setAttribute('class', 'i'); return e.outerHTML; };
@@ -65,6 +65,17 @@ const pauseOn: Record<PauseKey, boolean> = (() => {
   try { return { ...d, ...JSON.parse(localStorage.getItem('meridian.pause') || '{}') }; } catch { return d; }
 })();
 function savePause() { try { localStorage.setItem('meridian.pause', JSON.stringify(pauseOn)); } catch { /* egal */ } }
+// Tipps beim ersten Mal: erscheinen einmal, wenn eine Lage zum ersten Mal eintritt (gemerkt im Browser)
+type TipKey = 'war' | 'besieged' | 'armyLost' | 'manpower' | 'threat' | 'vassal';
+let tipOpen: TipKey | null = null;
+const tipsSeen: Set<string> = (() => { try { return new Set(JSON.parse(localStorage.getItem('meridian.tips') || '[]')); } catch { return new Set(); } })();
+function showTip(k: TipKey) {
+  if (tipOpen || introOpen || tipsSeen.has(k)) return;
+  tipOpen = k;
+  tipsSeen.add(k);
+  try { localStorage.setItem('meridian.tips', JSON.stringify([...tipsSeen])); } catch { /* egal */ }
+  render();
+}
 let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
@@ -120,6 +131,7 @@ async function boot() {
       while (acc >= 1 && steps < 4 && speed > 0) {
         tick(s);
         handleEvents(s.events.splice(0)); // leeren, sonst meldet der nächste Befehl dieselben Ereignisse noch einmal
+        checkTips();
         battleSounds();
         acc -= 1;
         steps++;
@@ -157,6 +169,7 @@ function handleEvents(evs: GameEvent[]) {
     pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer') && e.to === p) ? 'ev_autoPause_offer' :
     pauseOn.army && evs.some((e) => e.type === 'armyDestroyed' && e.owner === p) ? 'ev_autoPause_army' : '';
   const autoPause = !!pauseWhy;
+  let tipLater: TipKey | null = null;
   if (autoPause) speed = 0;
   for (const e of evs) {
     if (e.type === 'war' && joins.has(`${e.a}>${e.b}`)) { const snd = eventSound(e, p); if (snd) audio.play(snd); continue; }
@@ -179,7 +192,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'vassalDemand': if (e.to === p) addOffer(e.from, 'vassal'); break;
       case 'allianceOffer': if (e.to === p) addOffer(e.from, 'alliance'); break;
       case 'peaceRejected': if (e.from === p || e.to === p) { key = 'ev_peaceRejected'; ids = { from: e.from, to: e.to }; cls = e.from === p ? 'bad' : ''; } break;
-      case 'armyDestroyed': if (e.owner === p) { key = 'ev_armyDestroyed'; cls = 'bad'; selected.delete(e.armyId); } break;
+      case 'armyDestroyed': if (e.owner === p) { key = 'ev_armyDestroyed'; cls = 'bad'; selected.delete(e.armyId); tipLater = 'armyLost'; } break;
       case 'recruitFailed': key = 'ev_recruitFailed_' + e.reason; cls = 'bad'; break;
       case 'noPath': if (e.owner === p) { key = 'ev_noPath'; cls = 'bad'; } break;
       case 'allianceFormed': key = 'ev_allianceFormed'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'good' : ''; break;
@@ -212,6 +225,7 @@ function handleEvents(evs: GameEvent[]) {
     log.unshift({ day: s.day, key, ids, keys, gold, cls });
   }
   if (autoPause) log.unshift({ day: s.day, key: pauseWhy, ids: {}, cls: 'bad' });
+  if (tipLater) showTip(tipLater);
   log.length = Math.min(log.length, 60);
   if (evs.length) render();
 }
@@ -606,6 +620,7 @@ function act(a: string, v: number) {
     case 'goalYears': goal = { ...goal, years: v }; break;
     case 'aggr': aggression = v; break;
     case 'rank': rankOpen = !rankOpen; break;
+    case 'tipOk': tipOpen = null; break;
     case 'intro': introOpen = false; try { localStorage.setItem('meridian.intro', '1'); } catch { /* egal */ } break;
     case 'diplo': view.mode = view.mode === 'diplomacy' ? 'political' : 'diplomacy'; break;
     case 'keep': resultOpen = false; break;
@@ -649,6 +664,21 @@ function pruneSel() { for (const id of [...selected]) if (!s.armies.some((a) => 
 
 // ---------- Oberfläche ----------
 
+/** Prüft, ob gerade eine Lage zum ersten Mal eintritt, für die es einen Tipp gibt. */
+function checkTips() {
+  const p = s.player;
+  if (p < 0 || gameOver || tipOpen || introOpen || tipsSeen.size >= TIP_COUNT) return;
+  const k = s.countries[p];
+  const wars = s.wars.filter((w) => w.a === p || w.b === p);
+  if (capitalBesieged(s, p)) return showTip('besieged');
+  if (wars.some((w) => warScore(s, w, p) >= VASSAL_DEMAND_SCORE)) return showTip('vassal');
+  if (k.threat >= THREAT_COALITION - 10) return showTip('threat');
+  if (wars.length) showTip('war');
+  if (k.manpower < MIN_RECRUIT_UI && s.stats[p].armies > 0) showTip('manpower');
+}
+const TIP_COUNT = 6;
+const MIN_RECRUIT_UI = 2000;
+
 function render() {
   view.invalidateArmies();
   if (uiHeld) { pending = 'full'; return; }
@@ -667,6 +697,7 @@ function render() {
       parts.push(`<div class="offer" role="dialog">${esc(t(msg, { from: name(o.from) }))}<button data-a="${yes}" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t('accept'))}</button><button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`);
     }
     if (rankOpen) parts.push(rankPanel());
+    if (tipOpen && !introOpen && !gameOver) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row"><button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
     if (introOpen && !gameOver) parts.push(`<div class="intro" role="note"><h2>${esc(t('introTitle'))}</h2><ol>${[1, 2, 3, 4, 5].map((i) => `<li>${esc(t((touchUI() && i !== 2 && i !== 4 ? 'introT' : 'intro') + i))}</li>`).join('')}</ol><div class="row"><button data-a="intro" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
     if (view.mode === 'diplomacy' && s.player >= 0) parts.push(diploLegend());
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
