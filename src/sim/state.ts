@@ -1,6 +1,9 @@
 import {
   KM_PER_DEG,
   START_TREASURY_DAYS,
+  START_ARMIES_MAX,
+  ARMY_SIZE,
+  MIN_ARMY,
   ADMIN_MAX,
   ADMIN_PER_DOUBLING,
   BASE_INCOME,
@@ -130,7 +133,14 @@ export function createGame(scn: Scenario, seed = 1, settings: Partial<Settings> 
     const st = s.stats[c.id];
     c.manpower = st.manpowerCap * 0.5;
     c.treasury = st.income * START_TREASURY_DAYS;
+    // Jedes Land beginnt mit einem stehenden Heer an der Hauptstadt, je nach Größe 1 bis 4 Armeen
+    if (!c.alive || c.capital < 0) continue;
+    const count = Math.min(START_ARMIES_MAX, 1 + Math.floor(Math.log2(1 + st.pop / 1e6) / 2));
+    const size = Math.min(ARMY_SIZE, st.manpowerCap * 0.5);
+    if (size < MIN_ARMY * 2) continue;
+    for (let k = 0; k < count; k++) s.armies.push({ id: s.nextArmyId++, owner: c.id, cell: c.capital, next: -1, progress: 0, path: [], strength: size, morale: 1, battle: false, retreating: false });
   }
+  updateStats(s);
   return s;
 }
 

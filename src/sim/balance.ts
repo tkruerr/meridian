@@ -21,6 +21,7 @@ export const OCCUPIED_INCOME = 0.5; // Einkommen aus besetzten (Nicht-Kern-)Gebi
 export const INTEGRATE_DAYS = 730; // so lange dauert es, bis ein erobertes Land volles Einkommen bringt
 export const BASE_INCOME = 0.04; // Grundeinkommen je Land und Tag (× costFactor): auch Kleinstaaten können eine Armee halten
 export const START_TREASURY_DAYS = 120; // Startkasse = so viele Tage Einkommen
+export const START_ARMIES_MAX = 4; // Startarmeen: 1 + log2(1 + Mio. Einwohner) / 2, höchstens so viele
 
 export const SPEED_LAND = 0.6; // Zellen pro Tag
 export const SPEED_SEA = 1.0;

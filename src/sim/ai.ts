@@ -2,7 +2,7 @@
 // Jedes Land denkt nur jeden AI_PERIOD-ten Tag nach (verteilt), damit die KI billig bleibt.
 
 import { AI_MAX_ARMIES, MIN_RECRUIT, OVEREXTENSION_LIMIT, THREAT_NOTICE, TRIBUTE_POWER_RATIO, WAR_GRACE_DAYS, overextension } from './balance';
-import { canRally, rally, rallyCost, annex, annexCost, canAnnex, canInvest, invest, investCost, canDeclareWar, declareWar, aiAcceptsPeace, aiWarGoalReached, offerPeace, orderMove, recruit, recruitCost } from './actions';
+import { canRally, rally, rallyCost, annex, annexCost, canAnnex, canInvest, invest, investCost, canDeclareWar, declareWar, aiAcceptsPeace, aiWarGoalReached, offerPeace, orderMove, recruit, recruitCost, teleportHome } from './actions';
 import { aiDiplomacy, defensePower } from './ai-diplomacy';
 import { alliesOf, isReconquest, relation, vassalsOf } from './diplomacy';
 import { cellDistance } from './grid';
@@ -130,7 +130,8 @@ function think(s: GameState, id: number): void {
     for (const a of own) {
       if (paths >= MAX_PATHS_PER_COUNTRY) break;
       if (s.owner[a.cell] !== id && a.next < 0 && (a.wait ?? 0) <= s.day) {
-        if (!orderMove(s, a, c.capital)) a.wait = s.day + 60;
+        // Kein Weg nach Hause (Insel, Enklave): die Truppen werden heimgeholt statt alle 60 Tage teuer neu zu suchen
+        if (!orderMove(s, a, c.capital, 20000)) teleportHome(s, a);
         paths++;
       }
     }
