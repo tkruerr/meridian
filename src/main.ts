@@ -57,6 +57,8 @@ let aggression = 1;
 let rankOpen = false;
 // „Erste Schritte“ erscheint im ersten Spiel, bis man es wegklickt
 let introOpen = false;
+/** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
+const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
 const ui = document.getElementById('ui')!;
@@ -642,7 +644,7 @@ function render() {
       parts.push(`<div class="offer" role="dialog">${esc(t(msg, { from: name(o.from) }))}<button data-a="${yes}" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t('accept'))}</button><button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`);
     }
     if (rankOpen) parts.push(rankPanel());
-    if (introOpen && !gameOver) parts.push(`<div class="intro" role="note"><h2>${esc(t('introTitle'))}</h2><ol>${[1, 2, 3, 4, 5].map((i) => `<li>${esc(t('intro' + i))}</li>`).join('')}</ol><div class="row"><button data-a="intro" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
+    if (introOpen && !gameOver) parts.push(`<div class="intro" role="note"><h2>${esc(t('introTitle'))}</h2><ol>${[1, 2, 3, 4, 5].map((i) => `<li>${esc(t((touchUI() && i !== 2 && i !== 4 ? 'introT' : 'intro') + i))}</li>`).join('')}</ol><div class="row"><button data-a="intro" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
     if (view.mode === 'diplomacy' && s.player >= 0) parts.push(diploLegend());
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
     if (log.length) parts.push(`<div class="log">${log.slice(0, 30).map((l) => `<p class="${l.cls}"${logTarget(l) >= 0 ? ` data-c="${logTarget(l)}" title="${esc(t('logJump'))}"` : ''}><span class="d">${esc(fdate(l.day))}</span>${esc(logText(l))}</p>`).join('')}</div>`);
@@ -651,6 +653,16 @@ function render() {
   }
   if (savesOpen) parts.push(savesPanel());
   ui.innerHTML = parts.join('');
+  syncTopHeight();
+}
+
+/** Die Kopfzeile bricht in schmalen Fenstern um; Panels darunter richten sich nach ihrer echten Höhe (--topH). */
+let topH = 0;
+addEventListener('resize', () => syncTopHeight());
+function syncTopHeight() {
+  const top = ui.querySelector('.top');
+  const h = top ? Math.round(top.getBoundingClientRect().bottom) + 10 : 64;
+  if (h !== topH) { topH = h; document.documentElement.style.setProperty('--topH', h + 'px'); }
 }
 
 // Spielstände speichern das Länderkürzel; angezeigt wird der Name in der aktuellen Sprache.
@@ -718,7 +730,7 @@ function renderDynamic() {
   if (uiHeld) { if (!pending) pending = 'dynamic'; return; }
   pruneSel();
   const top = ui.querySelector('.top');
-  if (top) { const h = topBar(); if (top.getAttribute('data-h') !== h) { patch(top, h); top.setAttribute('data-h', h); } }
+  if (top) { const h = topBar(); if (top.getAttribute('data-h') !== h) { patch(top, h); top.setAttribute('data-h', h); syncTopHeight(); } }
   const side = ui.querySelector('.side');
   if (side) { const h = sidePanel(); if (side.getAttribute('data-h') !== h) { patch(side, h); side.setAttribute('data-h', h); } }
 }
@@ -813,7 +825,7 @@ function sidePanel(): string {
   const list = s.armies.filter((a) => selected.has(a.id));
   if (list.length && p >= 0) {
     const men = list.reduce((x, a) => x + a.strength, 0);
-    out.push(`<h2>${icon('Shield')}${esc(t(list.length === 1 ? 'army1' : 'armies', { n: list.length, men: fmt(men) }))}</h2><p class="hint">${esc(t('armyHint'))}</p>
+    out.push(`<h2>${icon('Shield')}${esc(t(list.length === 1 ? 'army1' : 'armies', { n: list.length, men: fmt(men) }))}</h2><p class="hint">${esc(t(touchUI() ? 'armyHintT' : 'armyHint'))}</p>
       <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t('autoHint'))}">${icon('Swords')}${esc(t('auto'))}</button></div>
       <div class="row"><button data-a="merge" ${list.length < 2 ? 'disabled' : ''}>${esc(t('merge'))}</button><button data-a="split">${esc(t('split'))}</button><button data-a="disband">${esc(t('disband'))}</button><button data-a="deselect">${esc(t('deselect'))}</button></div>`);
   }
