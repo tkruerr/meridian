@@ -111,6 +111,11 @@ export const WEARY_MAX_COST = 0.25; // Anteil am Einkommen bei voller Müdigkeit
 export const RALLY_COST_DAYS = 45; // „Moral stärken“ kostet so viele Tage Einkommen
 export const RALLY_AMOUNT = 0.3;
 export const RALLY_COOLDOWN_DAYS = 90;
+// Aufstände in eroberten, noch nicht eingegliederten Ländern (Prüfung alle 30 Tage)
+export const REVOLT_BASE = 0.01; // Grundchance
+export const REVOLT_WEARY = 0.08; // dazu je voller Kriegsmüdigkeit des Eroberers
+export const REVOLT_WAR = 0.02; // dazu, solange der Eroberer Krieg führt
+export const REVOLT_MIN_CELLS = 8; // so viel Kerngebiet muss der Eroberer noch halten
 // Tributforderung
 export const TRIBUTE_DAYS = 120; // gefordert werden so viele Tage Einkommen (höchstens der halbe Schatz)
 export const TRIBUTE_POWER_RATIO = 0.4; // gezahlt wird, wenn die eigene Verteidigung darunter liegt
