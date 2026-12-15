@@ -4,7 +4,7 @@ import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO } from './render/map';
 import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, capitalBesieged, recruitCell, investCost, allianceAnswer, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
-  goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
+  goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
@@ -885,6 +885,28 @@ function mercButton(p: number): string {
   return `<button data-a="mercs" ${n >= 1 && s.countries[p].treasury >= cost ? '' : 'disabled'} title="${esc(tip)}">${icon('Coins')}${esc(label)}</button>`;
 }
 
+/** Aufschlüsselung des Einkommens für den Tooltip. */
+function incomeTip(c: number): string {
+  const st = s.stats[c], k = s.countries[c];
+  const base = st.cells > st.occupied ? BASE_INCOME * k.costFactor : 0;
+  const other = st.incOther ?? 0;
+  const parts = [t('inc_core', { v: fmt(st.income - other - base) })];
+  if (other > 0.005) parts.push(t('inc_other', { v: fmt(other) }));
+  if (base > 0) parts.push(t('inc_base', { v: fmt(base) }));
+  if ((k.invested ?? 0) > 0) parts.push(t('inc_invest', { n: k.invested ?? 0 }));
+  return parts.join(' · ');
+}
+
+/** Aufschlüsselung des Unterhalts für den Tooltip. */
+function upkeepTip(c: number): string {
+  const st = s.stats[c];
+  const admin = st.admin ?? 0, merc = st.upMerc ?? 0;
+  const parts = [t('up_army', { v: fmt(st.upkeep - admin) })];
+  if (merc > 0) parts.push(t('up_merc', { v: fmt(merc) }));
+  if (admin > 0.005) parts.push(t('up_admin', { v: fmt(admin) }));
+  return parts.join(' · ');
+}
+
 /** Ein Satz, warum ein Land ein Bündnis annehmen oder ablehnen würde. */
 function allyWhy(a: AllianceAnswer): string {
   const rel = Math.round(a.rel);
@@ -923,9 +945,9 @@ function sidePanel(): string {
     out.push(`<h2><span class="flag" style="width:16px;height:16px;border-radius:3px;background:${rgb(k.color)}"></span>${esc(countryName(k, lang()))}</h2>
       <dl><dt>${esc(t('pop'))}</dt><dd>${fmt(st.pop)}</dd>
       <dt>${esc(t('cells'))}</dt><dd>${fmt(st.area)} ${esc(t('area'))}</dd>
-      <dt>${esc(t('income'))}</dt><dd>${fmt(st.income)}</dd>
+      <dt title="${esc(incomeTip(c))}">${esc(t('income'))}</dt><dd title="${esc(incomeTip(c))}">${fmt(st.income)}</dd>
       ${c === p && (st.integrating ?? 0) > 0 ? `<dt title="${esc(t('integrHint'))}">${esc(t('integr'))}</dt><dd title="${esc(t('integrHint'))}">${Math.round((st.integration ?? 0) * 100)} %</dd>` : ''}
-      ${c === p ? `<dt>${esc(t('upkeep'))}</dt><dd class="${st.upkeep > st.income ? 'bad' : ''}">${fmt(st.upkeep)}</dd>` : ''}
+      ${c === p ? `<dt title="${esc(upkeepTip(c))}">${esc(t('upkeep'))}</dt><dd class="${st.upkeep > st.income ? 'bad' : ''}" title="${esc(upkeepTip(c))}">${fmt(st.upkeep)}</dd>` : ''}
       ${c === p && (st.admin ?? 0) > 0.005 ? `<dt title="${esc(t('adminHint'))}">${esc(t('admin'))}</dt><dd title="${esc(t('adminHint'))}">${fmt(st.admin ?? 0)} (${Math.round(adminShare(s, c) * 100)} %)</dd>` : ''}
       <dt>${esc(t('army'))}</dt><dd>${fmt(st.armyStrength)}</dd>
       <dt>${esc(t('tech'))}</dt><dd>${k.tech.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd>

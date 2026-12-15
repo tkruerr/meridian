@@ -67,6 +67,8 @@ export interface CountryStats {
   income: number; // Gold pro Tag
   upkeep: number; // Gold pro Tag (Armeen und Verwaltung)
   admin?: number; // davon Verwaltung großer Reiche, Gold pro Tag
+  incOther?: number; // davon aus besetztem oder noch nicht eingegliedertem Gebiet
+  upMerc?: number; // davon Söldnerunterhalt
   integrating?: number; // Gebiete eroberter Länder, die noch eingegliedert werden
   integration?: number; // Fortschritt dieser Eingliederung, 0..1 (Mittel)
   manpowerCap: number;
