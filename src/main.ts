@@ -596,7 +596,10 @@ function centerOn(cell: number) {
 function focusCountry(c: number) {
   const st = s.stats[c];
   const w = Math.max(30, st.labelW) * CELL;
-  const scale = Math.min(1.6, Math.max(view.viewport.scale.x, (view.viewport.screenWidth * 0.25) / w));
+  const vp = view.viewport;
+  // Hochkant (Handy): Karte höher als der Bildschirm zoomen, sonst klemmt sie mittig und lässt sich nicht nach oben/unten schieben
+  const tall = vp.screenHeight > vp.screenWidth ? (1.4 * vp.screenHeight) / vp.worldHeight : 0;
+  const scale = Math.min(1.6, Math.max(vp.scale.x, (vp.screenWidth * 0.25) / w, tall));
   const cap = s.countries[c].capital;
   view.viewport.animate({ position: { x: (cap % s.W + 0.5) * CELL, y: (Math.floor(cap / s.W) + 0.5) * CELL }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
