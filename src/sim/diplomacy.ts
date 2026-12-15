@@ -331,7 +331,8 @@ function envoyStep(s: GameState): void {
   for (const c of s.countries) {
     if (!c.alive || c.id === p || linked(s, c.id, p) || atWar(s, c.id, p)) continue;
     const r = relation(s, c.id, p);
-    if (r >= 15 && r < 60) cand.push({ id: c.id, good: true });
+    // Gesandte kommen aus der Nachbarschaft oder vom selben Kontinent, nicht vom anderen Ende der Welt
+    if (r >= 15 && r < 60 && (nb.has(c.id) || c.continent === s.countries[p].continent)) cand.push({ id: c.id, good: true });
     else if (r <= -15 && nb.has(c.id)) cand.push({ id: c.id, good: false });
   }
   if (!cand.length) return;

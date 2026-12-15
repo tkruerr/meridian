@@ -79,7 +79,7 @@ const de = {
   dl_reform: 'Heeresreform', dlt_reform: 'Die Generäle fordern Geld für Ausrüstung und Drill.', dl0_reform: 'Bewilligen: −{{cost}} Gold, alle Armeen +15 % und volle Moral', dl1_reform: 'Ablehnen',
   dl_incident: 'Grenzzwischenfall mit {{c}}', dlt_incident: 'Soldaten aus {{c}} haben einen Grenzposten beschossen. Das Volk ist empört.', dl0_incident: 'Protestieren: Beziehung −25, +{{men}} Freiwillige', dl1_incident: 'Beschwichtigen: Beziehung +15',
   dl_trade: 'Handelsangebot aus {{c}}', dlt_trade: 'Kaufleute aus {{c}} wollen einen Vertrag schließen.', dl0_trade: 'Annehmen: +{{gold}} Gold, Beziehung +20', dl1_trade: 'Ablehnen',
-  ev_unrest: 'In {{c}} gärt es: In zwei Monaten droht ein Aufstand gegen dich. Stell eine Armee in das Gebiet, um ihn niederzuschlagen.',
+  ev_unrest: 'Unruhe in {{c}}: In zwei Monaten droht ein Aufstand gegen dich. Stell eine Armee in das Gebiet, um ihn niederzuschlagen.',
   ev_quelled: 'Der Aufstand in {{c}} wurde von deinen Truppen niedergeschlagen.',
   sit_unrest: 'Aufstand in {{c}} droht am {{date}}: Schick {{men}} Mann in das Gebiet.',
   sit_unrestHeld: 'Aufstand in {{c}} am {{date}}: Deine Truppen dort halten ihn nieder, solange sie bleiben.',
