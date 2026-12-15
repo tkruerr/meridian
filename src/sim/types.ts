@@ -202,6 +202,8 @@ export interface GameState {
   accessMatrix: Uint8Array; // n*n, 1 = Durchmarschrecht (Bündnis oder Lehnsverhältnis), abgeleitet
   result: GameResult | null; // Ausgang für den Spieler, sobald ein Ziel erreicht oder das Land verloren ist
   prosperityDays: number; // Tage in Folge mit dem höchsten Einkommen der Welt (Ziel Wohlstand)
+  /** Chronik des Spielerlandes für den Endbildschirm (von der Oberfläche geführt, gespeichert mit dem Spielstand). */
+  chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
   history?: number[]; // Verlauf des Spielerlandes alle 30 Tage: [Tag, Zellen, Einkommen×100, Soldaten/1000] hintereinander
   player: number; // -1 = Zuschauer
   settings: Settings;

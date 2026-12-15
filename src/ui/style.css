@@ -122,3 +122,11 @@ button.link:hover{text-decoration:underline;background:none}
 .tipbox h2{display:flex;gap:8px;align-items:center}.tipbox p{margin:4px 0 8px}
 .sound{max-height:calc(100dvh - var(--topH,64px) * var(--uiz,1) - 10px);overflow:auto}.sound .row{display:flex;flex-wrap:wrap;gap:4px}
 .sound,.saves{background:rgb(12,24,36);box-shadow:0 8px 28px rgba(0,0,0,.45)}
+
+/* Chronik im Endbildschirm und in der Rangliste */
+.chron h3 { font-size: 13px; margin: 12px 0 6px; color: var(--dim); font-weight: 600; }
+.chron ol { list-style: none; margin: 0; padding: 0; max-height: 180px; overflow-y: auto; font-size: 12px; line-height: 1.45; }
+.chron li { display: flex; justify-content: flex-start; text-align: left; gap: 8px; padding: 2px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); }
+.chron li span { flex: none; width: 72px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.chron li.good { color: var(--good); }
+.chron li.bad { color: #ffb3a3; }
