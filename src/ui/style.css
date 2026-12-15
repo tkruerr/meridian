@@ -114,3 +114,4 @@ button.link:hover{text-decoration:underline;background:none}
   .log{max-height:22%}
   .intro{max-height:calc(100% - var(--topH,64px) - 20px);overflow:auto;font-size:13px}
 }
+.start .diff{font-weight:600;white-space:nowrap}.start .diff.easy{color:var(--good)}.start .diff.medium{color:#e8c27a}.start .diff.hard{color:#ffb3a3}

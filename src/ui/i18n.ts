@@ -2,6 +2,7 @@ import i18next from 'i18next';
 
 const de = {
   title: 'meridian',
+  easyPick: 'Gut für den Einstieg:', diff_easy: 'Leicht', diff_medium: 'Mittel', diff_hard: 'Schwer: starke Nachbarn',
   pick: 'Wähle ein Land auf der Karte, das du führen willst.', picked: '{{name}}: {{pop}} Einwohner, {{income}} Gold pro Tag. Ein Klick auf ein anderes Land wählt neu.',
   play: 'Als {{name}} spielen',
   watch: 'Nur zuschauen',
@@ -107,6 +108,7 @@ const de = {
 };
 const en: typeof de = {
   title: 'meridian',
+  easyPick: 'Good for a first game:', diff_easy: 'Easy', diff_medium: 'Medium', diff_hard: 'Hard: strong neighbours',
   pick: 'Pick a country on the map to lead.', picked: '{{name}}: population {{pop}}, {{income}} gold per day. Click another country to change.',
   play: 'Play as {{name}}',
   watch: 'Just watch',

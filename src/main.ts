@@ -788,10 +788,25 @@ function buildLabel(): string {
   return t('versionInfo', { version: GAME_VERSION, build: BUILD_ID }) + (d ? ` · ${d}` : '');
 }
 
+// Länder, die sich für den Einstieg eignen: groß, reich, wenige starke Nachbarn
+const EASY_TAGS = ['DEU', 'US1', 'BRA', 'JPN', 'AU1'];
+
+/** Grobe Schwierigkeit eines Landes: eigenes Einkommen gegen den stärksten Landnachbarn. */
+function difficulty(c: number): 'easy' | 'medium' | 'hard' {
+  const own = s.stats[c].income;
+  let strongest = 0;
+  for (const n of s.stats[c].neighbors) if (s.countries[n].alive) strongest = Math.max(strongest, s.stats[n].income);
+  const r = own / Math.max(0.01, strongest);
+  return r >= 1.2 ? 'easy' : r >= 0.25 ? 'medium' : 'hard';
+}
+
 function startPanel(): string {
   const c = view.selectedCountry;
   // Mit gewähltem Land kompakter (ohne Logo und Hilfetext), damit das Fenster weniger Karte verdeckt
-  return `<div class="start">${c < 0 ? '<h1><img src="./logo/meridian-dunkel.svg" alt="meridian" class="logo"></h1>' : ''}<p>${esc(c >= 0 ? t('picked', { name: name(c), pop: fmt(s.stats[c].pop), income: fmt(s.stats[c].income) }) : t('pick'))}</p>
+  const d = c >= 0 ? difficulty(c) : '';
+  const easy = EASY_TAGS.map((tag) => s.countries.findIndex((k) => k.tag === tag && k.alive)).filter((i) => i >= 0);
+  return `<div class="start">${c < 0 ? '<h1><img src="./logo/meridian-dunkel.svg" alt="meridian" class="logo"></h1>' : ''}<p>${esc(c >= 0 ? t('picked', { name: name(c), pop: fmt(s.stats[c].pop), income: fmt(s.stats[c].income) }) : t('pick'))}${d ? ` <b class="diff ${d}">${esc(t('diff_' + d))}</b>` : ''}</p>
+    ${c < 0 && easy.length ? `<p class="hint">${esc(t('easyPick'))}</p><div class="row">${easy.map((i) => `<button data-a="pick" data-v="${i}">${esc(name(i))}</button>`).join('')}</div>` : ''}
     ${c >= 0 ? goalPicker(c) + `<div class="row"><button data-a="play" data-v="${c}" aria-pressed="true">${icon('Play')}${esc(t('play', { name: name(c) }))}</button></div>` : ''}
     <div class="row"><button data-a="watch">${esc(t('watch'))}</button>${saves.some((e) => e.kind !== 'backup') ? `<button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>` : ''}</div>${c < 0 ? `<p class="hint">${esc(t(touchUI() ? 'startHelpT' : 'startHelp'))}</p>` : ''}</div>`;
 }
