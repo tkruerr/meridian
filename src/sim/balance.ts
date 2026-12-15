@@ -2,6 +2,9 @@
 
 export const ARMY_SIZE = 20000; // Soldaten pro neu aufgestellter Armee
 export const MIN_RECRUIT = 2000;
+export const MERC_SIZE = 10000; // Söldnertrupp: ohne Rekruten, nur gegen Gold
+export const MERC_COST_FACTOR = 8; // so viel teurer als eigene Rekruten
+export const MERC_UPKEEP_FACTOR = 3; // und so viel teurer im Unterhalt
 export const REINFORCE_PER_DAY = 0.02; // Armeen im eigenen Kerngebiet füllen sich um diesen Anteil von ARMY_SIZE pro Tag auf (Rekruten und Gold wie beim Aufstellen)
 export const RECRUIT_COST_PER_1000 = 0.3; // Gold (× costFactor)
 export const UPKEEP_PER_1000_PER_DAY = 0.0015; // Gold (× costFactor)

@@ -38,6 +38,8 @@ Vasallen lassen sich nach 3 Jahren eingliedern, solange sie keine eigenen Kriege
 
 Geschwächte Armeen füllen sich im eigenen Kerngebiet langsam wieder auf (2 % der Sollstärke pro Tag), solange sie nicht kämpfen. Das kostet Rekruten und Gold wie das Aufstellen.
 
+Sind die Rekruten aufgebraucht, kannst du Söldner anwerben: 10.000 Mann ohne Rekruten, aber zum achtfachen Preis und mit dreifachem Unterhalt.
+
 Hauptstädte fallen erst nach einer Belagerung: eine Armee muss neben oder auf ihr stehen, bis die Belagerungszeit (30 bis 60 Tage, je nach Einwohnern) um ist. Nur Rückzug oder Abziehen beendet sie; Entsatz muss den Belagerer also angreifen. Während der Belagerung entstehen neue Truppen des Belagerten in der nächsten sicheren Provinz.
 
 Erklärt dir jemand den Krieg, hält das Spiel an. Im Panel eines Kriegsgegners steht die Kriegsbilanz: ab +50 nimmt er eine Unterwerfung an, ab −5 einen Frieden. Wer die gegnerische Hauptstadt hält, bekommt +40.

@@ -285,6 +285,22 @@ describe('Simulation', () => {
     expect(applyCommand(s, de, { t: 'annex', target: ch })).toBe(true);
   });
 
+  it('Söldner kosten keine Rekruten, aber viel Gold und Unterhalt', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const de = byTag(s, 'DEU');
+    s.countries[de].manpower = 0;
+    expect(applyCommand(s, de, { t: 'recruit' })).toBe(false);
+    s.countries[de].treasury = 1000;
+    expect(applyCommand(s, de, { t: 'recruit', mercs: true })).toBe(true);
+    const a = s.armies[s.armies.length - 1];
+    expect(a.merc).toBe(true);
+    expect(s.countries[de].manpower).toBe(0);
+    expect(s.countries[de].treasury).toBeLessThan(1000 - 20);
+    const men = a.strength;
+    tick(s);
+    expect(s.stats[de].upkeep).toBeCloseTo((men / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[de].costFactor * 3, 5);
+  });
+
   it('ist jede Provinz bedroht, lassen sich keine Truppen ausheben', () => {
     const s = createGame(scn, 3, { aiAggression: 0 });
     const a = byTag(s, 'DEU'), b = byTag(s, 'LUX');
