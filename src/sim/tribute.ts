@@ -2,10 +2,10 @@
 // Wer deutlich unterlegen ist, zahlt; wer ablehnt, riskiert einen Angriff. Spieler entscheiden selbst
 // (binnen TRIBUTE_ANSWER_DAYS, sonst gilt es als abgelehnt), KI-Länder sofort.
 
-import { DEMAND_COOLDOWN_DAYS, REL_TRIBUTE, REL_TRIBUTE_REFUSED, THREAT_TRIBUTE, TRIBUTE_ANSWER_DAYS, TRIBUTE_DAYS, TRIBUTE_POWER_RATIO } from './balance';
+import { DEMAND_COOLDOWN_DAYS, REL_TRIBUTE, REL_TRIBUTE_REFUSED, THREAT_TRIBUTE, TRIBUTE_ANSWER_DAYS, TRIBUTE_DAYS, TRIBUTE_POWER_RATIO, TRIBUTE_PRIDE_CHANCE, TRIBUTE_PRIDE_REL } from './balance';
 import { canDeclareWar, declareWar } from './actions';
 import { defensePower, power } from './ai-diplomacy';
-import { addRelation, addThreat, alliesOf, allied } from './diplomacy';
+import { addRelation, addThreat, alliesOf, allied, relation } from './diplomacy';
 import { rand } from './rng';
 import { atWar } from './state';
 import type { GameState } from './types';
@@ -43,7 +43,9 @@ export function demandTribute(s: GameState, from: number, to: number): boolean {
     s.events.push({ type: 'tributeDemand', from, to });
     return true;
   }
-  if (tributeAnswer(s, from, to).ok) payTribute(s, from, to);
+  // Erzfeinde zahlen oft nicht einmal unter Druck: lieber Krieg als Demütigung
+  const proud = relation(s, to, from) <= TRIBUTE_PRIDE_REL && rand(s) < TRIBUTE_PRIDE_CHANCE;
+  if (tributeAnswer(s, from, to).ok && !proud) payTribute(s, from, to);
   else refuseTribute(s, from, to);
   return true;
 }
