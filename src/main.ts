@@ -92,6 +92,10 @@ function applyUiScale() {
 let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
+// „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
+const NEWS_ID = '2026-12-15';
+const NEWS_COUNT = 8;
+let newsOpen = (() => { try { return localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
 const ui = document.getElementById('ui')!;
@@ -690,6 +694,7 @@ function act(a: string, v: number) {
     case 'aggr': aggression = v; break;
     case 'rank': rankOpen = !rankOpen; break;
     case 'tipOk': tipOpen = null; break;
+    case 'newsOk': newsOpen = false; try { localStorage.setItem('meridian.news', NEWS_ID); } catch { /* egal */ } break;
     case 'intro': introOpen = false; try { localStorage.setItem('meridian.intro', '1'); } catch { /* egal */ } break;
     case 'diplo': view.mode = view.mode === 'diplomacy' ? 'political' : 'diplomacy'; break;
     case 'keep': resultOpen = false; break;
@@ -1005,6 +1010,7 @@ function startPanel(): string {
   return `<div class="start">${c < 0 ? '<h1><img src="./logo/meridian-dunkel.svg" alt="meridian" class="logo"></h1>' : ''}<p>${esc(c >= 0 ? t('picked', { name: name(c), pop: fmt(s.stats[c].pop), income: fmt(s.stats[c].income) }) : t('pick'))}${d ? ` <b class="diff ${d}">${esc(t('diff_' + d))}</b>` : ''}</p>
     ${c < 0 && easy.length ? `<p class="hint">${esc(t('easyPick'))}</p><div class="row">${easy.map((i) => `<button data-a="pick" data-v="${i}">${esc(name(i))}</button>`).join('')}</div>` : ''}
     ${c >= 0 ? goalPicker(c) + `<div class="row"><button data-a="play" data-v="${c}" aria-pressed="true">${icon('Play')}${esc(t('play', { name: name(c) }))}</button></div>` : ''}
+    ${c < 0 && newsOpen ? `<div class="news"><h3>${icon('Lightbulb')}${esc(t('newsTitle'))}</h3><ul>${Array.from({ length: NEWS_COUNT }, (_, i) => `<li>${esc(t('news' + (i + 1)))}</li>`).join('')}</ul><div class="row"><button data-a="newsOk">${esc(t('introOk'))}</button></div></div>` : ''}
     <div class="row"><button data-a="watch">${esc(t('watch'))}</button>${saves.some((e) => e.kind !== 'backup') ? `<button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>` : ''}</div>${c < 0 ? `<p class="hint">${esc(t(touchUI() ? 'startHelpT' : 'startHelp'))}</p>` : ''}</div>`;
 }
 
