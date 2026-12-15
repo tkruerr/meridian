@@ -1,7 +1,7 @@
 // Einfache Bot-KI: rekrutieren, Kriege erklären, Armeen schicken, Frieden schließen.
 // Jedes Land denkt nur jeden AI_PERIOD-ten Tag nach (verteilt), damit die KI billig bleibt.
 
-import { AI_MAX_ARMIES, MIN_RECRUIT, OVEREXTENSION_LIMIT, TRIBUTE_POWER_RATIO, WAR_GRACE_DAYS, overextension } from './balance';
+import { AI_MAX_ARMIES, MIN_RECRUIT, OVEREXTENSION_LIMIT, THREAT_NOTICE, TRIBUTE_POWER_RATIO, WAR_GRACE_DAYS, overextension } from './balance';
 import { canRally, rally, rallyCost, annex, annexCost, canAnnex, canInvest, invest, investCost, canDeclareWar, declareWar, aiAcceptsPeace, aiWarGoalReached, offerPeace, orderMove, recruit, recruitCost } from './actions';
 import { aiDiplomacy, defensePower } from './ai-diplomacy';
 import { alliesOf, isReconquest, relation, vassalsOf } from './diplomacy';
@@ -79,9 +79,15 @@ function think(s: GameState, id: number): void {
     for (const n of st.neighbors) if (relation(s, id, n) <= -40 && canIncite(s, id, n)) { incite(s, id, n); break; }
   }
 
-  // 1b'''''. Reiche Länder helfen Verbündeten, die allein Krieg führen, mit Gold
+  // 1b'''''. Reiche Länder helfen mit Gold: Verbündeten, die allein Krieg führen, und als Stellvertreter
+  // jedem, der gegen einen bedrohlichen, verhassten Nachbarn kämpft (bremst Großreiche ohne eigenen Krieg)
   if (enemies.length === 0 && rand(s) < 0.01 && c.treasury > 4 * subsidyCost(s, id)) {
-    for (const a of alliesOf(s, id)) if (canSubsidize(s, id, a)) { subsidize(s, id, a); break; }
+    const cands = alliesOf(s, id);
+    for (const n of st.neighbors) {
+      if (s.countries[n].threat < THREAT_NOTICE || relation(s, id, n) > -30) continue;
+      for (const e of enemiesOf(s, n)) if (e !== id) cands.push(e);
+    }
+    for (const a of cands) if (canSubsidize(s, id, a)) { subsidize(s, id, a); break; }
   }
 
   // 1c. Langjährige Vasallen gelegentlich eingliedern, wenn genug Gold übrig ist
