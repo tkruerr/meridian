@@ -5,6 +5,7 @@ import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, hasAc
 import { MIN_RECRUIT } from '../src/sim/balance';
 import { aiWarGoalReached, vassalize } from '../src/sim/actions';
 import { occupyAround, siegeDays, updateGuard } from '../src/sim/war';
+import { formAlliance, warJoiners } from '../src/sim/diplomacy';
 
 function scenario() {
   const meta = JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8'));
@@ -259,6 +260,16 @@ describe('Simulation', () => {
     expect(s.history?.length).toBe(3 * 4); // Tag 30, 60, 90
     expect(s.history?.[4]).toBe(60);
     expect(loadGame(saveGame(s)).history).toEqual(s.history);
+  });
+
+  it('Vorschau: wer bei einer Kriegserklärung beisteht', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const de = byTag(s, 'DEU'), cz = byTag(s, 'CZE'), at = byTag(s, 'AUT');
+    expect(warJoiners(s, de, cz)).toEqual([]);
+    formAlliance(s, cz, at);
+    expect(warJoiners(s, de, cz)).toEqual([at]);
+    applyCommand(s, de, { t: 'declareWar', target: cz });
+    expect(s.wars.some((w) => (w.a === at || w.b === at) && (w.a === de || w.b === de))).toBe(true);
   });
 
   it('ist jede Provinz bedroht, lassen sich keine Truppen ausheben', () => {

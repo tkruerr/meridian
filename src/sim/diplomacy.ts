@@ -149,6 +149,11 @@ function mayJoin(s: GameState, j: number, enemy: number): boolean {
   return j !== enemy && s.countries[j].alive && !atWar(s, j, enemy) && !hasTruce(s, j, enemy) && !linked(s, j, enemy);
 }
 
+/** Wer würde b beistehen, wenn a ihm jetzt den Krieg erklärt? (Vorschau für die Oberfläche) */
+export function warJoiners(s: GameState, a: number, b: number): number[] {
+  return defendersOf(s, b).filter((j) => j !== a && mayJoin(s, j, a));
+}
+
 /**
  * Folgen einer Kriegserklärung von a an b: Beziehungen, Bedrohung und Beistand.
  * Verbündete, Lehnsherr und Vasallen von b treten dem Krieg gegen a bei; Vasallen von a kämpfen für a.
