@@ -76,7 +76,8 @@ export type Command =
   | { t: 'revokeGuarantee'; target: number }
   | { t: 'recruit'; mercs?: boolean }
   | { t: 'move'; ids: number[]; cell: number }
-  | { t: 'auto'; ids: number[]; on: boolean }
+  | { t: 'auto'; ids: number[]; on: boolean; focus?: number }
+  | { t: 'stop'; ids: number[] }
   | { t: 'invest' }
   | { t: 'rally' }
   | { t: 'build'; project: ProjectId }
@@ -138,7 +139,25 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       let ok = false;
       for (const a of s.armies) {
         if (a.owner !== who || !cmd.ids.includes(a.id)) continue;
-        if (cmd.on) { a.auto = true; delete a.wait; } else delete a.auto;
+        if (cmd.on) {
+          a.auto = true;
+          delete a.wait;
+          const f = cmd.focus !== undefined && cmd.focus >= 0 && cmd.focus !== who && s.countries[cmd.focus]?.alive ? cmd.focus : undefined;
+          // Neues Ziel: laufenden Marsch nach dem nächsten Feld abbrechen, damit sie umschwenken
+          if (f !== a.focus && !a.retreating) a.path = [];
+          if (f === undefined) delete a.focus; else a.focus = f;
+        } else { delete a.auto; delete a.focus; }
+        ok = true;
+      }
+      return ok;
+    }
+    case 'stop': {
+      let ok = false;
+      for (const a of s.armies) {
+        if (a.owner !== who || !cmd.ids.includes(a.id) || a.retreating) continue;
+        a.path = [];
+        delete a.auto;
+        delete a.focus;
         ok = true;
       }
       return ok;
@@ -315,7 +334,7 @@ export function annex(s: GameState, o: number, v: number): boolean {
     const cell = s.landCells[i];
     if (s.owner[cell] === v) s.owner[cell] = o;
   }
-  for (const a of s.armies) if (a.owner === v) { a.owner = o; delete a.auto; }
+  for (const a of s.armies) if (a.owner === v) { a.owner = o; delete a.auto; delete a.focus; }
   for (const sub of s.countries) if (sub.overlord === v) { sub.overlord = o; sub.vassalSince = s.day; }
   c.alive = false;
   c.overlord = -1;
@@ -628,7 +647,8 @@ export function moveArmies(s: GameState, who: number, ids: number[], cell: numbe
   let ok = false;
   for (const army of s.armies) {
     if (army.owner !== who || !ids.includes(army.id)) continue;
-    delete army.auto; // ein eigener Marschbefehl beendet das selbstständige Vorrücken
+    delete army.auto;
+    delete army.focus; // ein eigener Marschbefehl beendet das selbstständige Vorrücken
     if (orderMove(s, army, cell)) {
       ok = true;
       army.retreating = false;
