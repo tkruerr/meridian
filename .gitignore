@@ -11,5 +11,6 @@ small-report.txt
 sea-report.txt
 aggr-report.txt
 invariants-report.txt
+fuzz-report.txt
 gb-report.txt
 dbg-report.txt
