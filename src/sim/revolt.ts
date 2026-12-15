@@ -84,6 +84,7 @@ export function revoltStep(s: GameState): void {
       const from = x.unrestFrom ?? -1;
       delete x.unrestUntil;
       delete x.unrestFrom;
+      s.warVersion++; // Karte zeichnet die Unruhestreifen neu
       if (from < 0 || !s.countries[from]?.alive || (m.get(from) ?? 0) < REVOLT_MIN_CELLS) continue;
       if (garrison(s, x.id, from) >= ARMY_SIZE * UNREST_GARRISON) {
         s.countries[from].lastRevolt = s.day;
@@ -101,6 +102,7 @@ export function revoltStep(s: GameState): void {
     // Erst gärt es: Der Eroberer wird gewarnt und kann Truppen ins Gebiet schicken
     x.unrestUntil = s.day + UNREST_DAYS;
     x.unrestFrom = holder;
+    s.warVersion++;
     s.countries[holder].lastRevolt = s.day;
     s.events.push({ type: 'unrest', country: x.id, from: holder, until: x.unrestUntil });
   }
