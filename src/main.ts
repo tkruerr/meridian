@@ -2,7 +2,7 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO } from './render/map';
 import {
-  CONTINENTS, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, capitalBesieged, recruitCell, investCost, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, capitalBesieged, recruitCell, investCost, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -160,7 +160,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'peaceOffer': if (e.to === p) addOffer(e.from, 'peace'); break;
       case 'vassalDemand': if (e.to === p) addOffer(e.from, 'vassal'); break;
       case 'allianceOffer': if (e.to === p) addOffer(e.from, 'alliance'); break;
-      case 'peaceRejected': if (e.from === p || e.to === p) { key = 'ev_peaceRejected'; ids = { from: e.from, to: e.to }; } break;
+      case 'peaceRejected': if (e.from === p || e.to === p) { key = 'ev_peaceRejected'; ids = { from: e.from, to: e.to }; cls = e.from === p ? 'bad' : ''; } break;
       case 'armyDestroyed': if (e.owner === p) { key = 'ev_armyDestroyed'; cls = 'bad'; selected.delete(e.armyId); } break;
       case 'recruitFailed': key = 'ev_recruitFailed_' + e.reason; cls = 'bad'; break;
       case 'noPath': if (e.owner === p) { key = 'ev_noPath'; cls = 'bad'; } break;
@@ -529,7 +529,10 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
       lines.push(`<b>${esc(stack.length > 1 ? t('tipArmies', { n: stack.length, name: name(a.owner) }) : t('tipArmy', { name: name(a.owner) }))}</b>`, esc(t('tipArmyInfo', { men: fmt(men), morale: Math.round(morale * 100) })));
       if (a.retreating) lines.push(esc(t('tipRetreat')));
       else if (a.battle) lines.push(`<span class="bad">${esc(t('tipBattle'))}</span>`);
-      else if (a.siege) lines.push(esc(t('tipSiege', { d: a.siege })));
+      else if (a.siege) {
+        const cap = s.countries.find((k) => k.alive && atWar(s, a.owner, k.id) && Math.abs((k.capital % s.W) - (a.cell % s.W)) <= 1 && Math.abs(Math.floor(k.capital / s.W) - Math.floor(a.cell / s.W)) <= 1);
+        lines.push(esc(t('tipSiege', { d: a.siege, n: cap ? siegeDays(s, cap.id) : '?' })));
+      } else if (a.owner === p && men < ARMY_SIZE * stack.length && isCore(s, a.cell, p)) lines.push(esc(t('tipReinforce')));
       if (a.auto) lines.push(esc(t('tipAuto')));
     }
     if (o !== 0xffff && (army < 0 || s.armies.find((x) => x.id === army)!.owner !== o)) {
@@ -593,6 +596,7 @@ function act(a: string, v: number) {
     case 'independence': applyCommand(s, p, { t: 'independence' }); view.invalidate(); break;
     case 'war': applyCommand(s, p, { t: 'declareWar', target: v }); view.invalidate(); break;
     case 'peace': applyCommand(s, p, { t: 'offerPeace', target: v }); break;
+    case 'peaceAll': for (const e of enemiesOf(s, p)) applyCommand(s, p, { t: 'offerPeace', target: e }); view.invalidate(); break;
     case 'accept': applyCommand(s, p, { t: 'acceptPeace', target: v }); dropOffers(v, ['peace', 'vassal']); view.invalidate(); break;
     case 'reject': applyCommand(s, p, { t: 'rejectPeace', target: v }); dropOffers(v, ['peace', 'vassal']); break;
     case 'all': selected.clear(); for (const x of s.armies) if (x.owner === p) selected.add(x.id); break;
@@ -857,7 +861,8 @@ function warList(): string {
     const cls = v >= VASSAL_DEMAND_SCORE * 100 ? 'good' : v < 0 ? 'bad' : '';
     return `<li><button class="link" data-a="pick" data-v="${e}"><span class="flag" style="background:${rgb(s.countries[e].color)}"></span>${esc(name(e))}</button><span class="${cls}" title="${esc(t('warScoreHint'))}">${v > 0 ? '+' : ''}${v}</span></li>`;
   });
-  return `<h2>${icon('Swords')}${esc(t('yourWars', { n: wars.length }))}</h2><ul class="wars">${rows.join('')}</ul>`;
+  const all = wars.length > 1 ? `<div class="row"><button data-a="peaceAll" title="${esc(t('peaceAllHint'))}">${icon('Handshake')}${esc(t('peaceAll'))}</button></div>` : '';
+  return `<h2>${icon('Swords')}${esc(t('yourWars', { n: wars.length }))}</h2><ul class="wars">${rows.join('')}</ul>${all}`;
 }
 
 function diploRows(c: number): string {
