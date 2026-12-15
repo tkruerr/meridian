@@ -2,7 +2,7 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO } from './render/map';
 import {
-  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, capitalBesieged, recruitCell, investCost, mercCost, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, capitalBesieged, recruitCell, investCost, mercCost, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -837,6 +837,7 @@ function sidePanel(): string {
       <dt>${esc(t('cells'))}</dt><dd>${fmt(st.area)} ${esc(t('area'))}</dd>
       <dt>${esc(t('income'))}</dt><dd>${fmt(st.income)}</dd>
       ${c === p ? `<dt>${esc(t('upkeep'))}</dt><dd class="${st.upkeep > st.income ? 'bad' : ''}">${fmt(st.upkeep)}</dd>` : ''}
+      ${c === p && (st.admin ?? 0) > 0.005 ? `<dt title="${esc(t('adminHint'))}">${esc(t('admin'))}</dt><dd title="${esc(t('adminHint'))}">${fmt(st.admin ?? 0)} (${Math.round(adminShare(s, c) * 100)} %)</dd>` : ''}
       <dt>${esc(t('army'))}</dt><dd>${fmt(st.armyStrength)}</dd>
       <dt>${esc(t('tech'))}</dt><dd>${k.tech.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd>
       ${c === p ? '' : p >= 0 && atWar(s, p, c) ? `<dt>${esc(t('atWar'))}</dt><dd>⚔</dd>${warRow(c)}` : p >= 0 && hasTruce(s, p, c) ? `<dt>${esc(t('truce'))}</dt><dd>✓</dd>` : ''}

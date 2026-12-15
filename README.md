@@ -30,13 +30,15 @@ npm run data:fetch && npm run data:build   # Weltdaten neu bauen (optional)
 
 Jedes Land hat neben dem Einkommen seiner Gebiete ein kleines Grundeinkommen, damit auch Kleinstaaten wie Estland oder Island wenigstens eine Armee unterhalten können.
 
-Gold lässt sich im eigenen Land in „Wirtschaft ausbauen“ stecken: dauerhaft +10 % Einkommen, kostet 120 Tage Einkommen (jeder weitere Ausbau 25 % mehr), höchstens alle 180 Tage. Die KI macht das im Frieden mit überschüssigem Gold auch.
+Gold lässt sich im eigenen Land in „Wirtschaft ausbauen“ stecken: dauerhaft +10 % Einkommen, kostet 120 Tage Einkommen (jeder weitere Ausbau 35 % mehr), höchstens alle 60 Tage. Die KI macht das im Frieden mit überschüssigem Gold auch.
 
 Erobertes Land bringt nur halbes Einkommen, solange es das frühere Land noch gibt. Ist ein Land ganz erobert, wird sein Gebiet eingegliedert und zählt wie eigenes.
 
 Vasallen lassen sich nach 3 Jahren eingliedern, solange sie keine eigenen Kriege führen („Eingliedern“ im Panel des Vasallen): Land, Armeen und Kasse gehen an dich, das kostet ein Jahreseinkommen des Vasallen. Die KI macht das gelegentlich auch.
 
 Geschwächte Armeen füllen sich im eigenen Kerngebiet langsam wieder auf (2 % der Sollstärke pro Tag), solange sie nicht kämpfen. Das kostet Rekruten und Gold wie das Aufstellen.
+
+Große Reiche kosten Verwaltung: Für jede Verdopplung der Fläche gegenüber dem Ursprungsland gehen 15 % des Einkommens ab, höchstens 50 %. Wachsen lohnt sich weiter, nur immer weniger.
 
 Sind die Rekruten aufgebraucht, kannst du Söldner anwerben: 10.000 Mann ohne Rekruten, aber zum achtfachen Preis und mit dreifachem Unterhalt.
 

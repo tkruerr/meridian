@@ -8,6 +8,10 @@ export const MERC_UPKEEP_FACTOR = 3; // und so viel teurer im Unterhalt
 export const REINFORCE_PER_DAY = 0.02; // Armeen im eigenen Kerngebiet füllen sich um diesen Anteil von ARMY_SIZE pro Tag auf (Rekruten und Gold wie beim Aufstellen)
 export const RECRUIT_COST_PER_1000 = 0.3; // Gold (× costFactor)
 export const UPKEEP_PER_1000_PER_DAY = 0.0015; // Gold (× costFactor)
+// Verwaltung großer Reiche: je Verdopplung der Fläche gegenüber dem Ursprungsland kostet sie diesen Anteil
+// des Einkommens, höchstens ADMIN_MAX. Wachsen lohnt sich weiter, aber immer weniger (Bremse gegen den Schneeball).
+export const ADMIN_PER_DOUBLING = 0.15;
+export const ADMIN_MAX = 0.5;
 
 export const MANPOWER_BASE = 16000; // × (Einwohner in Mio.)^0.6
 export const MANPOWER_REGEN_YEARS = 3; // so lange dauert es, die Reserve wieder aufzufüllen
@@ -41,8 +45,9 @@ export const TRUCE_DAYS = 730;
 export const WAR_GRACE_DAYS = 90; // KI erklärt in den ersten Tagen keine Kriege
 export const CAPITAL_LOOT = 0.3;
 export const INVEST_GAIN = 0.1; // „Wirtschaft ausbauen“: +10 % Einkommen der Kerngebiete
-export const INVEST_COST_DAYS = 120; // kostet so viele Tage Einkommen, je früherem Ausbau 25 % mehr
-export const INVEST_COOLDOWN_DAYS = 180;
+export const INVEST_COST_DAYS = 120; // kostet so viele Tage Einkommen, je früherem Ausbau INVEST_PRICE_STEP mehr
+export const INVEST_PRICE_STEP = 0.35;
+export const INVEST_COOLDOWN_DAYS = 60; // kurz: der steigende Preis begrenzt den Ausbau, nicht das Warten
 export const ANNEX_DAYS = 1095; // so lange muss ein Land Vasall sein, bevor es eingegliedert werden kann
 export const ANNEX_COST_DAYS = 365; // kostet so viele Tage Einkommen des Vasallen
 export const CAPITAL_WAR_SCORE = 0.4; // Kriegsbilanz für das Halten der gegnerischen Hauptstadt
