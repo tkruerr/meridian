@@ -155,3 +155,8 @@ button.link:hover{text-decoration:underline;background:none}
 .side ul.armies .good { color: var(--good); } .side ul.armies .bad { color: #ffb3a3; }
 .side ul.armies b { font-weight: 600; min-width: 52px; text-align: right; }
 .side ul.armies .m { color: var(--dim); min-width: 40px; text-align: right; }
+.replay h3 { font-size: 13px; margin: 12px 0 6px; color: var(--dim); font-weight: 600; }
+.replay canvas { display: block; width: 100%; aspect-ratio: 2 / 1; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 6px; background: #0e1a26; }
+.replay .row { display: flex; align-items: center; gap: 10px; margin-top: 6px; justify-content: flex-start; }
+.replay .hint { margin: 0; font-variant-numeric: tabular-nums; }
+.replay { max-width: 560px; margin-left: auto; margin-right: auto; }

@@ -50,6 +50,8 @@ Großprojekte geben dem Gold im Spätspiel ein Ziel: Handelsnetz (+15 % Einkomme
 
 Die Rangliste und der Endbildschirm zeigen eine Chronik deines Reiches: Kriege, Frieden, eroberte Hauptstädte, Bündnisse und Vasallen mit Datum. Sie wird mit dem Spielstand gespeichert.
 
+Dort läuft auch „Die Welt im Zeitraffer“: Alle 120 Tage wird eine verkleinerte Weltkarte festgehalten; „Abspielen“ zeigt, wie sich die Grenzen seit Spielbeginn verschoben haben, dein Land hervorgehoben. Auch das steckt im Spielstand.
+
 Krieg um eigenes Kernland (ab 5 Feldern, die der Gegner hält) gilt als Rückeroberung: Er erhöht deine Bedrohung nicht und verärgert die Nachbarn nicht. Der Kriegsknopf sagt es vorher.
 
 Ab dem zweiten Jahr kann einmal im Jahr ein Weltereignis eintreten, das ein Jahr dauert: eine Weltwirtschaftskrise (−15 % Einkommen für alle), eine Seuche (40 % der Rekruten verloren, halber Nachschub) oder ein Aufschwung auf einem Kontinent (+15 % Einkommen dort). Die „Lage“ zeigt, was gerade gilt.

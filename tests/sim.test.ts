@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildScenario, encodeRle, decodeRle } from '../src/data/scenario';
-import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, hasAccess, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, adminShare, mercsAvailable, nextMercDay, heldCoreOf, reparations } from '../src/sim';
+import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, hasAccess, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, adminShare, mercsAvailable, nextMercDay, heldCoreOf, reparations, decodeReplayFrame, replayFrameAt } from '../src/sim';
 import { ADMIN_MAX, MIN_RECRUIT } from '../src/sim/balance';
 import { aiAcceptsPeace, aiWarGoalReached, canRally, vassalize } from '../src/sim/actions';
 import { wearyStep } from '../src/sim/tick';
@@ -652,5 +652,28 @@ describe('Weltereignisse', () => {
     tick(s); tick(s);
     expect(s.worldEvent).toBeUndefined();
     expect(s.events.some((e) => e.type === 'worldEvent' && !e.on)).toBe(true);
+  });
+});
+
+describe('Kartenwiedergabe', () => {
+  it('hält die Besitzkarte regelmäßig fest und liest sie verlustfrei zurück', () => {
+    const s = createGame(scn, 7);
+    for (let d = 0; d < 250; d++) tick(s);
+    expect(s.replay?.length).toBe(3); // Tag 1, 120, 240
+    const f = decodeReplayFrame(replayFrameAt(s));
+    expect(f.day).toBe(250);
+    expect(f.w * f.h).toBe(f.codes.length);
+    const de = s.countries.findIndex((c) => c.tag === 'DEU');
+    // Die Mitte jedes Blocks entscheidet: Zelle (x*5+2, y*5+2)
+    let hits = 0;
+    for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) {
+      const i = (y * 5 + 2) * s.W + x * 5 + 2;
+      const want = s.terrain[i] === 0 ? 0 : s.owner[i] === NONE ? 1 : s.owner[i] + 2;
+      expect(f.codes[y * f.w + x]).toBe(want);
+      if (want === de + 2) hits++;
+    }
+    expect(hits).toBeGreaterThan(0);
+    // Mit dem Spielstand gespeichert
+    expect(loadGame(saveGame(s)).replay).toEqual(s.replay);
   });
 });

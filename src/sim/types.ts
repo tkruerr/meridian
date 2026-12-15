@@ -222,6 +222,7 @@ export interface GameState {
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
   worldEvent?: { kind: WorldEventKind; until: number; continent?: Continent }; // laufendes Weltereignis
   tributeDemands?: { from: number; to: number; until: number }[]; // offene Forderungen an den Spieler
+  replay?: string[]; // Kartenwiedergabe, siehe replay.ts
   history?: number[]; // Verlauf des Spielerlandes alle 30 Tage: [Tag, Zellen, Einkommen×100, Soldaten/1000] hintereinander
   player: number; // -1 = Zuschauer
   settings: Settings;

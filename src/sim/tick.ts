@@ -11,6 +11,7 @@ import { projectStep } from './projects';
 import { tributeStep } from './tribute';
 import { plagueActive, worldEventStep } from './worldevents';
 import { REVOLT_INTERVAL, revoltStep } from './revolt';
+import { recordReplay } from './replay';
 import { atWar, coreCount, enemiesOf, hasAccess, isCore } from './state';
 import { NONE } from './types';
 import { rebuildWarMatrix, updateGeography, updateStats } from './state';
@@ -37,6 +38,7 @@ export function tick(s: GameState): void {
   const gone = eliminationStep(s);
   checkVictory(s);
   recordHistory(s);
+  recordReplay(s);
   // Nach dem Ausscheiden eines Landes sofort neu: sonst stünde sein Name noch bis zu 10 Tage auf der Karte.
   if (s.day % LABEL_INTERVAL === 0 || gone) updateGeography(s);
   s.truces = s.truces.filter((t) => t.until > s.day);
