@@ -272,6 +272,19 @@ describe('Simulation', () => {
     expect(s.wars.some((w) => (w.a === at || w.b === at) && (w.a === de || w.b === de))).toBe(true);
   });
 
+  it('Eingliedern geht auch mitten im gemeinsamen Krieg, nicht bei eigenen Kriegen des Vasallen', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const de = byTag(s, 'DEU'), ch = byTag(s, 'CHE'), pl = byTag(s, 'POL'), it = byTag(s, 'ITA');
+    applyCommand(s, ch, { t: 'declareWar', target: it }); // eigener Krieg der Schweiz
+    vassalize(s, ch, de);
+    s.countries[de].treasury = 100000;
+    s.day += 1100;
+    expect(applyCommand(s, de, { t: 'annex', target: ch })).toBe(false);
+    applyCommand(s, de, { t: 'declareWar', target: it }); // jetzt kämpft auch Deutschland
+    applyCommand(s, de, { t: 'declareWar', target: pl });
+    expect(applyCommand(s, de, { t: 'annex', target: ch })).toBe(true);
+  });
+
   it('ist jede Provinz bedroht, lassen sich keine Truppen ausheben', () => {
     const s = createGame(scn, 3, { aiAggression: 0 });
     const a = byTag(s, 'DEU'), b = byTag(s, 'LUX');

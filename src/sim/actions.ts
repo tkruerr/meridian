@@ -233,7 +233,8 @@ export function annexDay(s: GameState, o: number, v: number): number {
 
 export function canAnnex(s: GameState, o: number, v: number): boolean {
   const day = annexDay(s, o, v);
-  return day >= 0 && day <= s.day && enemiesOf(s, v).length === 0 && s.countries[o].treasury >= annexCost(s, v);
+  // Kriege des Vasallen sind meist die des Lehnsherrn (er kämpft an seiner Seite); eigene Kriege verhindern es.
+  return day >= 0 && day <= s.day && enemiesOf(s, v).every((e) => atWar(s, o, e)) && s.countries[o].treasury >= annexCost(s, v);
 }
 
 /**

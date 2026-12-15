@@ -71,7 +71,7 @@ const de = {
   ev_callToArms: '{{ally}} tritt an der Seite von {{helps}} in den Krieg gegen {{against}} ein',
   ev_callToArmsMany: '{{allies}} treten an der Seite von {{helps}} in den Krieg gegen {{against}} ein',
   ev_coalition: '{{c}} schließt sich der Koalition gegen {{against}} an',
-  ev_vassalized: '{{v}} wird Vasall von {{o}}', ev_annexed: '{{o}} gliedert {{v}} ein', annex: 'Eingliedern ({{cost}} Gold)', annexWait: 'Eingliedern ab {{date}}', annexHint: 'Land, Armeen und Kasse des Vasallen gehen an dich, sein Gebiet zählt als eigenes. Geht nach 3 Jahren als Vasall, im Frieden, gegen ein Jahreseinkommen des Vasallen.', annexWar: 'Erst wenn der Vasall keinen Krieg mehr führt', ev_independence: '{{v}} erklärt sich von {{o}} unabhängig',
+  ev_vassalized: '{{v}} wird Vasall von {{o}}', ev_annexed: '{{o}} gliedert {{v}} ein', annex: 'Eingliedern ({{cost}} Gold)', annexWait: 'Eingliedern ab {{date}}', annexHint: 'Land, Armeen und Kasse des Vasallen gehen an dich, sein Gebiet zählt als eigenes. Geht nach 3 Jahren als Vasall gegen ein Jahreseinkommen des Vasallen.', annexWar: 'Erst wenn der Vasall keinen eigenen Krieg mehr führt (Kriege an deiner Seite zählen nicht)', ev_independence: '{{v}} erklärt sich von {{o}} unabhängig',
   ev_relationsImproved: 'Beziehungen zu {{b}} verbessert',
   ev_vassalRejected: '{{to}} lehnt die Unterwerfung ab',
   // Siegziele
@@ -169,7 +169,7 @@ const en: typeof de = {
   ev_callToArms: '{{ally}} joins the war on the side of {{helps}} against {{against}}',
   ev_callToArmsMany: '{{allies}} join the war on the side of {{helps}} against {{against}}',
   ev_coalition: '{{c}} joins the coalition against {{against}}',
-  ev_vassalized: '{{v}} becomes a vassal of {{o}}', ev_annexed: '{{o}} annexes {{v}}', annex: 'Annex ({{cost}} gold)', annexWait: 'Annex from {{date}}', annexHint: 'The vassal\'s land, armies and treasury become yours and its territory counts as your own. Possible after 3 years as a vassal, in peace, for one year of the vassal\'s income.', annexWar: 'Only once the vassal is at peace', ev_independence: '{{v}} declares independence from {{o}}',
+  ev_vassalized: '{{v}} becomes a vassal of {{o}}', ev_annexed: '{{o}} annexes {{v}}', annex: 'Annex ({{cost}} gold)', annexWait: 'Annex from {{date}}', annexHint: 'The vassal\'s land, armies and treasury become yours and its territory counts as your own. Possible after 3 years as a vassal for one year of the vassal\'s income.', annexWar: 'Only once the vassal has no wars of its own (wars at your side are fine)', ev_independence: '{{v}} declares independence from {{o}}',
   ev_relationsImproved: 'Relations with {{b}} improved',
   ev_vassalRejected: '{{to}} refuses to submit',
   // Victory goals
