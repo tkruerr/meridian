@@ -13,6 +13,8 @@ const EMPTY: [number, number, number] = [205, 210, 214];
 const MAX_LABEL_PX = 44;
 // größte Schrift der Ländernamen auf dem Bildschirm
 
+const mineLabel = new WeakMap<Text, boolean>(); // Beschriftung des Spielerlandes
+
 export class MapView {
   app = new Application();
   viewport!: Viewport;
@@ -126,7 +128,9 @@ export class MapView {
       shown.push(tx);
     }
     // Überlappende Namen ausblenden; größere Länder (größere Schrift) haben Vorrang.
-    shown.sort((a, b) => Number(b.style.fontSize) * b.scale.x - Number(a.style.fontSize) * a.scale.x);
+    // Das eigene Land steht immer da.
+    shown.sort((a, b) => Number(mineLabel.get(b) ?? false) - Number(mineLabel.get(a) ?? false)
+      || Number(b.style.fontSize) * b.scale.x - Number(a.style.fontSize) * a.scale.x);
     const boxes: number[] = [];
     for (const tx of shown) {
       const w = tx.width * 0.46, h = tx.height * 0.36; // etwas kleiner als der Text: leichte Berührung ist erlaubt
@@ -246,6 +250,7 @@ export class MapView {
       tx.visible = true;
       if (tx.text !== name) tx.text = name;
       tx.style.fontSize = size;
+      mineLabel.set(tx, c.id === s.player);
       const [lx, ly] = labelSpot(s, c.id, st.labelX, st.labelY);
       tx.position.set(lx * CELL, ly * CELL);
       k++;
