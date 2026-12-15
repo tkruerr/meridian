@@ -6,6 +6,9 @@ import {
   CAPITAL_WAR_SCORE,
   IMPROVE_COOLDOWN_DAYS,
   IMPROVE_COST_DAYS,
+  INVEST_COOLDOWN_DAYS,
+  INVEST_COST_DAYS,
+  INVEST_GAIN,
   MIN_ARMY,
   MIN_RECRUIT,
   RECRUIT_COST_PER_1000,
@@ -48,6 +51,7 @@ export type Command =
   | { t: 'recruit' }
   | { t: 'move'; ids: number[]; cell: number }
   | { t: 'auto'; ids: number[]; on: boolean }
+  | { t: 'invest' }
   | { t: 'merge'; ids: number[] }
   | { t: 'split'; id: number }
   | { t: 'disband'; id: number };
@@ -100,6 +104,8 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       }
       return ok;
     }
+    case 'invest':
+      return invest(s, who);
     case 'merge':
       return mergeArmies(s, who, cmd.ids);
     case 'split':
@@ -151,6 +157,32 @@ export function improveRelations(s: GameState, a: number, b: number): boolean {
   ca.nextImprove = s.day + IMPROVE_COOLDOWN_DAYS;
   addRelation(s, a, b, REL_IMPROVE);
   s.events.push({ type: 'relationsImproved', a, b });
+  return true;
+}
+
+/** Kosten für „Wirtschaft ausbauen“: Tage Einkommen, mit jedem früheren Ausbau teurer. */
+export function investCost(s: GameState, c: number): number {
+  const k = s.countries[c];
+  return Math.max(0.01, s.stats[c].income) * INVEST_COST_DAYS * (1 + 0.25 * (k.invested ?? 0));
+}
+
+export function canInvest(s: GameState, c: number): boolean {
+  const k = s.countries[c];
+  return !!k && k.alive && (k.nextInvest ?? 0) <= s.day && k.treasury >= investCost(s, c);
+}
+
+/** Baut die Wirtschaft aus: Kerngebiete bringen dauerhaft mehr Einkommen, auch wenn sie später erobert werden. */
+export function invest(s: GameState, c: number): boolean {
+  if (!canInvest(s, c)) return false;
+  const k = s.countries[c];
+  k.treasury -= investCost(s, c);
+  k.invested = (k.invested ?? 0) + 1;
+  k.nextInvest = s.day + INVEST_COOLDOWN_DAYS;
+  for (let i = 0; i < s.landCells.length; i++) {
+    const cell = s.landCells[i];
+    if (s.core[cell] === c) s.cellIncome[cell] *= 1 + INVEST_GAIN;
+  }
+  s.events.push({ type: 'invested', country: c });
   return true;
 }
 

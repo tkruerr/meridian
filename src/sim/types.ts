@@ -52,6 +52,8 @@ export interface Country {
   threat: number; // Bedrohung 0…100: steigt durch Eroberung und Kriegserklärungen, sinkt mit der Zeit
   foreignCells: number; // gehaltenes fremdes Kerngebiet beim letzten Bedrohungs-Durchlauf (−1 = noch nicht gemessen)
   nextImprove: number; // frühester Spieltag für den nächsten Befehl „Beziehungen verbessern“
+  invested?: number; // so oft wurde die Wirtschaft ausgebaut (fehlt in alten Spielständen = 0)
+  nextInvest?: number; // frühester Spieltag für den nächsten Ausbau
 }
 
 export interface CountryStats {
@@ -135,6 +137,7 @@ export type GameEvent =
   | { type: 'vassalized'; vassal: number; overlord: number }
   | { type: 'independence'; vassal: number; overlord: number }
   | { type: 'relationsImproved'; a: number; b: number }
+  | { type: 'invested'; country: number }
   | { type: 'victory'; won: boolean; goal: VictoryGoalType };
 
 /** Wählbare Siegziele; „endless“ ist die Sandbox ohne Ende. */

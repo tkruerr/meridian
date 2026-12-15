@@ -2,7 +2,7 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO } from './render/map';
 import {
-  CONTINENTS, allied, alliesOf, applyCommand, atWar, canAlly, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, allied, alliesOf, applyCommand, atWar, canAlly, canInvest, investCost, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -164,6 +164,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'coalition': key = 'ev_coalition'; ids = { c: e.country, against: e.against }; cls = e.against === p ? 'bad' : ''; break;
       case 'vassalized': key = 'ev_vassalized'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'good' : e.vassal === p ? 'bad' : ''; dropOffers(e.vassal === p ? e.overlord : e.vassal); break;
       case 'independence': key = 'ev_independence'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'bad' : e.vassal === p ? 'good' : ''; break;
+      case 'invested': if (e.country === p) { key = 'ev_invested'; cls = 'good'; } break;
       case 'relationsImproved': if (e.a === p) { key = 'ev_relationsImproved'; ids = { b: e.b }; cls = 'good'; } break;
       case 'victory':
         key = e.won ? 'ev_victory' : 'ev_defeat'; keys = { goal: 'goal_' + e.goal }; cls = e.won ? 'good' : 'bad';
@@ -566,6 +567,7 @@ function act(a: string, v: number) {
     case 'allyNo': dropOffers(v, ['alliance']); break;
     case 'unally': applyCommand(s, p, { t: 'breakAlliance', target: v }); view.invalidate(); break;
     case 'improve': applyCommand(s, p, { t: 'improveRelations', target: v }); break;
+    case 'invest': applyCommand(s, p, { t: 'invest' }); break;
     case 'vassal':
       if (!applyCommand(s, p, { t: 'offerPeace', target: v, terms: 'vassal' })) log.unshift({ day: s.day, key: 'ev_vassalRejected', ids: { to: v }, cls: 'bad' });
       s.events = s.events.filter((e) => e.type !== 'peaceRejected');
@@ -757,6 +759,14 @@ function recruitButton(p: number): string {
   return `<button data-a="recruit" title="${esc(tip)}">${icon('Plus')}${esc(t('recruit', { cost: fmt(recruitCost(s, p, size || ARMY_SIZE)) }))}</button>`;
 }
 
+/** „Wirtschaft ausbauen“: +10 % Einkommen gegen Gold, mit Wartezeit. */
+function investButton(p: number): string {
+  const k = s.countries[p];
+  const wait = (k.nextInvest ?? 0) > s.day;
+  const label = wait ? t('investWait', { date: fdate(k.nextInvest) }) : t('invest', { cost: fmt(investCost(s, p)) });
+  return `<button data-a="invest" ${canInvest(s, p) ? '' : 'disabled'} title="${esc(t('investHint', { n: k.invested ?? 0 }))}">${icon('Coins')}${esc(label)}</button>`;
+}
+
 function sidePanel(): string {
   const p = s.player;
   const out: string[] = [];
@@ -782,12 +792,12 @@ function sidePanel(): string {
       ${diploRows(c)}</dl>`);
     if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>`);
     else if (started && p >= 0) {
-      if (c === p) out.push(`<div class="row">${recruitButton(p)}<button data-a="all">${esc(t('selectAll'))}</button></div>`);
+      if (c === p) out.push(`<div class="row">${recruitButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}</div>`);
       else out.push(diploButtons(c));
     }
   } else if (started && p >= 0 && !selected.size) {
     out.push(warList());
-    out.push(`<div class="row">${recruitButton(p)}<button data-a="all">${esc(t('selectAll'))}</button></div><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p>`);
+    out.push(`<div class="row">${recruitButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}</div><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p>`);
   }
   return out.join('');
 }

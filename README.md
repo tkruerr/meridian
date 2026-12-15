@@ -27,6 +27,8 @@ npm run data:fetch && npm run data:build   # Weltdaten neu bauen (optional)
 | Abwählen, zurück zur Übersicht | Esc (zweimal) |
 | Stumm | M |
 
+Gold lässt sich im eigenen Land in „Wirtschaft ausbauen“ stecken: dauerhaft +10 % Einkommen, kostet 120 Tage Einkommen (jeder weitere Ausbau 25 % mehr), höchstens alle 180 Tage. Die KI macht das im Frieden mit überschüssigem Gold auch.
+
 Erklärt dir jemand den Krieg, hält das Spiel an. Im Panel eines Kriegsgegners steht die Kriegsbilanz: ab +50 nimmt er eine Unterwerfung an, ab −5 einen Frieden. Wer die gegnerische Hauptstadt hält, bekommt +40.
 
 ## Updates verteilen

@@ -193,3 +193,22 @@ describe('Selbstständiges Vorrücken', () => {
     expect(loadGame(saveGame(s)).armies[0].auto).toBe(true);
   });
 });
+
+describe('Wirtschaft ausbauen', () => {
+  it('kostet Gold, bringt +10 % Einkommen der Kerngebiete und hat eine Wartezeit', () => {
+    const s = createGame(scn, 5, { aiAggression: 0 });
+    const de = byTag(s, 'DEU');
+    s.player = de;
+    tick(s);
+    const inc0 = s.stats[de].income;
+    s.countries[de].treasury = 1e6;
+    expect(applyCommand(s, de, { t: 'invest' })).toBe(true);
+    expect(s.countries[de].treasury).toBeLessThan(1e6);
+    expect(applyCommand(s, de, { t: 'invest' })).toBe(false); // Wartezeit
+    tick(s);
+    expect(s.stats[de].income / inc0).toBeCloseTo(1.1, 2);
+    const back = loadGame(saveGame(s));
+    expect(back.countries[de].invested).toBe(1);
+    expect(back.stats[de].income).toBeCloseTo(s.stats[de].income, 6);
+  });
+});
