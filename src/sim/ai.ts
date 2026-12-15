@@ -161,6 +161,7 @@ export function autoStep(s: GameState): void {
   const enemies = enemiesOf(s, p);
   if (enemies.length === 0) return;
   let targets: number[] | null = null;
+  const focused = new Map<number, number[]>(); // Ziele je Schwerpunktland
   let bigSearches = 2;
   const claimed = new Map<number, number>(); // Ziel → so viele Armeen sind schon dorthin unterwegs
   for (const a of s.armies) {
@@ -170,10 +171,17 @@ export function autoStep(s: GameState): void {
     if (a.owner !== p || !a.auto || (a.id + s.day) % AI_PERIOD !== 0) continue;
     if (a.retreating || a.battle || a.next >= 0 || a.siege || (a.wait ?? 0) > s.day) continue;
     if (a.morale < 0.6) continue; // erst erholen
-    targets ??= targetCells(s, p, enemies);
-    if (targets.length === 0) return;
+    // Schwerpunkt: nur gegen dieses Land (und Feinde im eigenen Land); endet mit dem Krieg gegen es
+    if (a.focus !== undefined && !enemies.includes(a.focus)) delete a.focus;
+    let list: number[];
+    if (a.focus !== undefined) {
+      const f = a.focus;
+      if (!focused.has(f)) focused.set(f, targetCells(s, p, enemies).filter((t) => s.owner[t] === f || s.owner[t] === p));
+      list = focused.get(f)!;
+    } else list = targets ??= targetCells(s, p, enemies);
+    if (list.length === 0) continue;
     let best = -1, bestD = Infinity;
-    for (const t of targets) {
+    for (const t of list) {
       if (t === a.cell) continue;
       // Hauptstädte entscheiden Kriege: sie zählen wie halb so weit entfernt
       const o = s.owner[t];

@@ -683,6 +683,9 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
   tip.style.top = Math.min(cy + 16, innerHeight - h - 6) + 'px';
 }
 
+/** Zeigt das Ziel eines Vorrückbefehls auf der Karte an (Hauptstadt des Feindes). */
+function centerHint(c: number) { const k = s.countries[c]; if (k?.alive) view.markTarget(k.capital); }
+
 function setSpeed(v: number) { speed = v; if (v) lastSpeed = v; render(); }
 
 function act(a: string, v: number) {
@@ -765,6 +768,16 @@ function act(a: string, v: number) {
     case 'reject': applyCommand(s, p, { t: 'rejectPeace', target: v }); dropOffers(v, ['peace', 'vassal']); break;
     case 'all': selected.clear(); for (const x of s.armies) if (x.owner === p) selected.add(x.id); break;
     case 'deselect': selected.clear(); break;
+    case 'focus': applyCommand(s, p, { t: 'auto', ids: [...selected], on: true, focus: v }); audio.play('move'); centerHint(v); break;
+    case 'focusAll': {
+      const ids = s.armies.filter((a) => a.owner === p && !a.retreating).map((a) => a.id);
+      applyCommand(s, p, { t: 'auto', ids, on: true, focus: v });
+      audio.play('move');
+      log.unshift({ day: s.day, key: 'ev_focusAll', ids: { c: v }, gold: ids.length, cls: '' });
+      centerHint(v);
+      break;
+    }
+    case 'stop': applyCommand(s, p, { t: 'stop', ids: [...selected] }); break;
     case 'dilemma':
       applyCommand(s, p, { t: 'dilemma', opt: v });
       handleEvents(s.events.splice(0));
@@ -1151,6 +1164,14 @@ function projectList(p: number): string {
   return `<div class="row">${head}</div><ul class="proj">${rows}</ul>`;
 }
 
+/** Für gewählte Armeen im Krieg: gezielt gegen einen Feind selbstständig vorrücken. */
+function focusRow(list: { focus?: number; auto?: boolean }[]): string {
+  const p = s.player;
+  const foes = enemiesOf(s, p).slice(0, 4);
+  if (!foes.length) return '';
+  return `<div class="row">${foes.map((e) => `<button data-a="focus" data-v="${e}" aria-pressed="${list.every((a) => a.auto && a.focus === e)}" title="${esc(t('focusHint'))}">${icon('Swords')}${esc(t('focus', { c: name(e) }))}</button>`).join('')}</div>`;
+}
+
 /** Militärische Stärke eines Landes im Vergleich zu dir, als Wort statt einer Kennzahl. */
 function strengthWord(c: number, p: number): string {
   const mine = s.stats[p].armyStrength * s.countries[p].tech + s.countries[p].manpower * 0.3;
@@ -1170,7 +1191,7 @@ function sidePanel(): string {
     const men = list.reduce((x, a) => x + a.strength, 0);
     out.push(`<h2>${icon('Shield')}${esc(t(list.length === 1 ? 'army1' : 'armies', { n: list.length, men: fmt(men) }))}</h2><p class="hint">${esc(t(touchUI() ? 'armyHintT' : 'armyHint'))}</p>
       <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t('autoHint'))}">${icon('Swords')}${esc(t('auto'))}</button></div>
-      <div class="row"><button data-a="merge" ${list.length < 2 ? 'disabled' : ''}>${esc(t('merge'))}</button><button data-a="split">${esc(t('split'))}</button><button data-a="disband">${esc(t('disband'))}</button><button data-a="deselect">${esc(t('deselect'))}</button></div>`);
+      <div class="row"><button data-a="merge" ${list.length < 2 ? 'disabled' : ''}>${esc(t('merge'))}</button><button data-a="split">${esc(t('split'))}</button><button data-a="disband">${esc(t('disband'))}</button><button data-a="stop">${esc(t('stop'))}</button><button data-a="deselect">${esc(t('deselect'))}</button></div>${focusRow(list)}`);
   }
   const c = view.selectedCountry;
   if (c >= 0) {
@@ -1389,6 +1410,7 @@ function diploButtons(c: number): string {
     hint = t('vassalHint', { o: name(c) });
   } else if (atWar(s, p, c)) {
     const yes = aiAcceptsPeace(s, c, p);
+    if (s.armies.some((a) => a.owner === p)) b.push(`<button class="war" data-a="focusAll" data-v="${c}" title="${esc(t('focusAllHint'))}">${icon('Swords')}${esc(t('focusAll', { c: name(c) }))}</button>`);
     b.push(`<button data-a="peace" data-v="${c}" title="${esc(t(yes ? 'peaceYes' : 'peaceNo'))}">${icon('Handshake')}${esc(t('peace'))}</button>`);
     // Land gegen Gold: besetztes Kerngebiet zurückgeben, dafür Reparationen und weniger Bedrohung
     const held = heldCoreOf(s, p, c);

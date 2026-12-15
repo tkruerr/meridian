@@ -873,3 +873,32 @@ describe('Entscheidungen', () => {
     expect(applyCommand(s, s.player, { t: 'dilemma', opt: 0 })).toBe(false);
   });
 });
+
+describe('Armeesteuerung', () => {
+  it('Schwerpunkt: Armeen rücken selbstständig nur gegen das gewählte Land vor', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const de = byTag(s, 'DEU'), pl = byTag(s, 'POL'), fr = byTag(s, 'CZE');
+    s.player = de;
+    tick(s);
+    applyCommand(s, de, { t: 'declareWar', target: pl });
+    applyCommand(s, de, { t: 'declareWar', target: fr });
+    const ids = s.armies.filter((a) => a.owner === de).map((a) => a.id);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(applyCommand(s, de, { t: 'auto', ids, on: true, focus: pl })).toBe(true);
+    let moved = 0;
+    for (let d = 0; d < 40; d++) {
+      tick(s);
+      for (const a of s.armies) {
+        if (a.owner !== de || !a.path.length || a.retreating) continue;
+        const t = a.path[a.path.length - 1];
+        // Feinde im eigenen Land darf sie abwehren, aber nicht in das andere Feindesland ziehen
+        expect(s.owner[t] === fr && s.core[t] !== de).toBe(false);
+        if (a.focus === pl) moved++;
+      }
+    }
+    expect(moved).toBeGreaterThan(0);
+    // Anhalten beendet Marsch und Schwerpunkt
+    applyCommand(s, de, { t: 'stop', ids });
+    for (const a of s.armies) if (a.owner === de && !a.retreating) { expect(a.path).toHaveLength(0); expect(a.focus).toBeUndefined(); }
+  });
+});

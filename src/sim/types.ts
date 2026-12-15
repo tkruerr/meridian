@@ -110,6 +110,7 @@ export interface Army {
   wait?: number; // KI: bis zu diesem Tag keinen neuen Weg suchen
   siege?: number; // Tage, die die Armee schon eine feindliche Hauptstadt belagert
   auto?: boolean; // Spieler: rückt im Krieg selbstständig gegen den Feind vor
+  focus?: number; // Spieler: rückt selbstständig nur gegen dieses Land vor
 }
 
 export interface War {
