@@ -1,6 +1,6 @@
 // Öffentliche Schnittstelle der Simulation.
 export * from './types';
-export { createGame, atWar, enemiesOf, findWar, hasAccess } from './state';
+export { createGame, atWar, enemiesOf, findWar, hasAccess, isCore } from './state';
 export {
   applyCommand, canInvest, capitalBesieged, investCost, canDeclareWar, canImproveRelations, canVassalize, hasTruce, improveCost, warScore, recruitCost,
   type Command, type PeaceTerms,

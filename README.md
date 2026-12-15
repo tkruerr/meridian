@@ -32,6 +32,8 @@ Jedes Land hat neben dem Einkommen seiner Gebiete ein kleines Grundeinkommen, da
 
 Gold lässt sich im eigenen Land in „Wirtschaft ausbauen“ stecken: dauerhaft +10 % Einkommen, kostet 120 Tage Einkommen (jeder weitere Ausbau 25 % mehr), höchstens alle 180 Tage. Die KI macht das im Frieden mit überschüssigem Gold auch.
 
+Erobertes Land bringt nur halbes Einkommen, solange es das frühere Land noch gibt. Ist ein Land ganz erobert, wird sein Gebiet eingegliedert und zählt wie eigenes.
+
 Erklärt dir jemand den Krieg, hält das Spiel an. Im Panel eines Kriegsgegners steht die Kriegsbilanz: ab +50 nimmt er eine Unterwerfung an, ab −5 einen Frieden. Wer die gegnerische Hauptstadt hält, bekommt +40.
 
 ## Updates verteilen

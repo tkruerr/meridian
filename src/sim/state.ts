@@ -126,6 +126,15 @@ export function createGame(scn: Scenario, seed = 1, settings: Partial<Settings> 
   return s;
 }
 
+/**
+ * Zählt die Zelle für `o` als eigenes Kerngebiet? Ja, wenn sie es von Anfang an war oder wenn
+ * `o` sie hält und das ursprüngliche Land nicht mehr existiert: ganz eroberte Länder werden eingegliedert.
+ */
+export function isCore(s: GameState, i: number, o: number): boolean {
+  const c = s.core[i];
+  return c === o || (c !== NONE && s.owner[i] === o && !s.countries[c].alive);
+}
+
 export function atWar(s: GameState, a: number, b: number): boolean {
   if (a === NONE || b === NONE || a === b) return false;
   return s.warMatrix[a * s.countries.length + b] === 1;
@@ -199,8 +208,9 @@ export function updateStats(s: GameState): void {
     x.cells++;
     x.pop += s.pop[i];
     x.area += rowArea[(i / W) | 0];
-    if (s.core[i] !== o) x.occupied++;
-    x.income += s.cellIncome[i] * (s.core[i] === o ? 1 : OCCUPIED_INCOME);
+    const own = isCore(s, i, o);
+    if (!own) x.occupied++;
+    x.income += s.cellIncome[i] * (own ? 1 : OCCUPIED_INCOME);
   }
   for (const a of s.armies) {
     const x = st[a.owner];

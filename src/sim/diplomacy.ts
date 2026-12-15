@@ -209,7 +209,7 @@ function threatStep(s: GameState): void {
   for (let k = 0; k < s.landCells.length; k++) {
     const i = s.landCells[k];
     const o = s.owner[i], core = s.core[i];
-    if (o !== NONE && core !== NONE && core !== o) foreign[o]++;
+    if (o !== NONE && core !== NONE && core !== o && s.countries[core].alive) foreign[o]++;
   }
   for (const c of s.countries) {
     const now = foreign[c.id];
