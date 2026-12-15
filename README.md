@@ -42,7 +42,7 @@ Geschwächte Armeen füllen sich im eigenen Kerngebiet langsam wieder auf (2 % d
 
 Statt besetztes Land zu behalten, kannst du im Krieg „Land gegen Gold“ anbieten: Du gibst das besetzte Kerngebiet zurück, der Gegner zahlt bis zu 180 Tage seines Einkommens, und deine Bedrohung sinkt wieder.
 
-Ohne Auswahl zeigt das Seitenpanel die „Lage“: Belagerung, Verluste, Bedrohung, Kriegsmüdigkeit und offene Forderungen, aber auch Gelegenheiten wie eine mögliche Unterwerfung, Eingliederung oder ein bezahlbares Großprojekt. Ein Klick springt zum betroffenen Land.
+Ohne Auswahl zeigt das Seitenpanel die „Lage“: Belagerung, Verluste, Bedrohung, Kriegsmüdigkeit und offene Forderungen, aber auch Gelegenheiten wie eine mögliche Unterwerfung, Eingliederung oder ein bezahlbares Großprojekt. Ein Klick springt zum betroffenen Land. Darunter lässt sich die Liste „Deine Armeen“ aufklappen: Ort, Zustand, Stärke und Moral jeder Armee; ein Tipp wählt sie aus, praktisch auf dem Handy.
 
 Mit „Tribut fordern“ verlangst du von einem klar unterlegenen Nachbarn einige Monate seines Einkommens, ohne Krieg; das kostet Beziehung und etwas Bedrohung. Auch starke KI-Nachbarn fordern Tribut von dir: Zahlst du nicht binnen 30 Tagen, greifen sie oft an.
 
