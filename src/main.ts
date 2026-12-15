@@ -261,7 +261,11 @@ function bindInput() {
     const playing = started && s.player >= 0 && !gameOver;
     if (e.code === 'Space') { e.preventDefault(); if (!gameOver) setSpeed(speed ? 0 : lastSpeed); }
     else if (e.key >= '1' && e.key <= '4') { if (!gameOver) setSpeed(Number(e.key)); }
-    else if (e.key === 'Escape') { selected.clear(); soundOpen = false; savesOpen = false; rankOpen = false; renderSound(); render(); }
+    else if (e.key === 'Escape') {
+      // Erst Fenster und Armeen abwählen, beim nächsten Esc auch das Land (zurück zur Übersicht)
+      if (!selected.size && !soundOpen && !savesOpen && !rankOpen && started && view.selectedCountry >= 0) { view.selectedCountry = -1; view.invalidate(); }
+      selected.clear(); soundOpen = false; savesOpen = false; rankOpen = false; renderSound(); render();
+    }
     else if (k === 'm') audio.set({ muted: !audio.settings.muted });
     else if (k === 'r' && playing) act('recruit', e.shiftKey ? 5 : 1);
     else if (k === 'a' && playing) { audio.play('select'); act('all', 0); }
@@ -573,6 +577,7 @@ function act(a: string, v: number) {
     case 'reject': applyCommand(s, p, { t: 'rejectPeace', target: v }); dropOffers(v, ['peace', 'vassal']); break;
     case 'all': selected.clear(); for (const x of s.armies) if (x.owner === p) selected.add(x.id); break;
     case 'deselect': selected.clear(); break;
+    case 'pick': view.selectedCountry = v; view.invalidate(); centerOn(s.countries[v].capital); break;
     case 'auto': {
       const on = !s.armies.filter((a) => selected.has(a.id)).every((a) => a.auto);
       applyCommand(s, p, { t: 'auto', ids: [...selected], on });
@@ -778,6 +783,7 @@ function sidePanel(): string {
       else out.push(diploButtons(c));
     }
   } else if (started && p >= 0 && !selected.size) {
+    out.push(warList());
     out.push(`<div class="row">${recruitButton(p)}<button data-a="all">${esc(t('selectAll'))}</button></div><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p>`);
   }
   return out.join('');
@@ -796,6 +802,20 @@ function warRow(c: number): string {
   const v = warScore(s, w, s.player);
   const sign = v > 0 ? '+' : '';
   return `<dt title="${esc(t('warScoreHint'))}">${esc(t('warScore'))}</dt><dd class="${v >= VASSAL_DEMAND_SCORE ? 'good' : v < 0 ? 'bad' : ''}" title="${esc(t('warScoreHint'))}">${sign}${Math.round(v * 100)}</dd>`;
+}
+
+/** Übersicht der eigenen Kriege mit Bilanz; ein Klick auf den Namen wählt das Land. */
+function warList(): string {
+  const p = s.player;
+  const wars = s.wars.filter((w) => w.a === p || w.b === p);
+  if (!wars.length) return '';
+  const rows = wars.map((w) => {
+    const e = w.a === p ? w.b : w.a;
+    const v = Math.round(warScore(s, w, p) * 100);
+    const cls = v >= VASSAL_DEMAND_SCORE * 100 ? 'good' : v < 0 ? 'bad' : '';
+    return `<li><button class="link" data-a="pick" data-v="${e}"><span class="flag" style="background:${rgb(s.countries[e].color)}"></span>${esc(name(e))}</button><span class="${cls}" title="${esc(t('warScoreHint'))}">${v > 0 ? '+' : ''}${v}</span></li>`;
+  });
+  return `<h2>${icon('Swords')}${esc(t('yourWars', { n: wars.length }))}</h2><ul class="wars">${rows.join('')}</ul>`;
 }
 
 function diploRows(c: number): string {
@@ -826,7 +846,12 @@ function diploButtons(c: number): string {
     hint = t('vassalHint', { o: name(c) });
   } else if (atWar(s, p, c)) {
     b.push(`<button data-a="peace" data-v="${c}">${icon('Handshake')}${esc(t('peace'))}</button>`);
-    b.push(`<button data-a="vassal" data-v="${c}" ${canVassalize(s, p, c) ? '' : 'disabled'}>${icon('Crown')}${esc(t('demandVassal'))}</button>`);
+    // Die KI nimmt eine Unterwerfung erst ab +50 Kriegsbilanz an; vorher ist der Knopf aus und sagt, warum.
+    const w = findWar(s, p, c);
+    const score = w ? warScore(s, w, p) : 0;
+    const why = !canVassalize(s, p, c) ? t('vassalNoBigger') : score < VASSAL_DEMAND_SCORE ? t('vassalNoScore', { v: Math.round(score * 100) }) : '';
+    b.push(`<button data-a="vassal" data-v="${c}" ${why ? `disabled title="${esc(why)}"` : ''}>${icon('Crown')}${esc(t('demandVassal'))}</button>`);
+    if (why) hint = why;
   } else {
     if (s.countries[c].overlord !== p) b.push(`<button class="war" data-a="war" data-v="${c}" ${canDeclareWar(s, p, c) ? '' : 'disabled'}>${icon('Swords')}${esc(t('declare'))}</button>`);
     if (allied(s, p, c)) { b.push(`<button data-a="unally" data-v="${c}">${esc(t('breakAlliance'))}</button>`); hint = t('allianceHint'); }
