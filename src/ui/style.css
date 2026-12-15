@@ -82,3 +82,13 @@ button.link:hover{text-decoration:underline;background:none}
 .tip .flag{width:12px;height:12px;border-radius:3px;display:inline-block}
 .tip .bad{color:#ffb3a3}.tip .good{color:var(--good)}
 .box{position:fixed;z-index:3;pointer-events:none;border:1.5px dashed #ffe14a;background:rgba(255,225,74,.08)}
+/* Schmale Fenster (App ab 1024 px): Leiste einzeilig halten */
+@media (max-width:1200px){
+  .top{gap:6px 10px;padding:8px 8px}
+  .top button{padding:4px 7px}
+  .speed{gap:2px}
+}
+@media (max-width:1100px){
+  .top .stat .flag+b{max-width:110px;overflow:hidden;text-overflow:ellipsis}
+  .top button[data-a=lang] svg{display:none}
+}
