@@ -52,6 +52,8 @@ let offers: { from: number; kind: OfferKind }[] = [];
 const addOffer = (from: number, kind: OfferKind) => { if (!offers.some((o) => o.from === from && o.kind === kind)) offers.push({ from, kind }); };
 const dropOffers = (from: number, kinds: OfferKind[] = ['peace', 'vassal', 'alliance']) => { offers = offers.filter((o) => o.from !== from || !kinds.includes(o.kind)); };
 let goal: VictoryGoal = { type: 'endless' };
+const AGGRESSION = [0.5, 1, 1.6]; // KI ruhig / normal / angriffslustig
+let aggression = 1;
 let rankOpen = false;
 // „Erste Schritte“ erscheint im ersten Spiel, bis man es wegklickt
 let introOpen = false;
@@ -557,7 +559,7 @@ function act(a: string, v: number) {
     case 'save': void saveNow(); return;
     case 'import': fileInput.click(); return;
     case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); view.invalidate(); renderSound(); break;
-    case 'play': introOpen = !introSeen(); s.player = v; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; view.invalidate(); focusCountry(v); break;
+    case 'play': introOpen = !introSeen(); s.player = v; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; view.invalidate(); focusCountry(v); break;
     case 'watch': s.player = -1; started = true; speed = 1; break;
     case 'recruit': {
       // Umschalt: bis zu 5 Armeen auf einmal (bricht beim ersten Fehlschlag ab)
@@ -569,6 +571,7 @@ function act(a: string, v: number) {
     case 'goal': goal = { type: GOALS[v], years: goal.years, continent: goal.continent }; break;
     case 'goalCont': goal = { ...goal, continent: CONTINENTS[v] }; break;
     case 'goalYears': goal = { ...goal, years: v }; break;
+    case 'aggr': aggression = v; break;
     case 'rank': rankOpen = !rankOpen; break;
     case 'intro': introOpen = false; try { localStorage.setItem('meridian.intro', '1'); } catch { /* egal */ } break;
     case 'diplo': view.mode = view.mode === 'diplomacy' ? 'political' : 'diplomacy'; break;
@@ -910,7 +913,9 @@ function goalPicker(c: number): string {
     const cur = goalYears(goal);
     extra = GOAL_YEARS.map((y) => `<button data-a="goalYears" data-v="${y}" aria-pressed="${cur === y}">${esc(t('years', { n: y }))}</button>`).join('');
   }
-  return `<p class="goalhead">${icon('Target')}${esc(t('goalPick'))}</p><div class="row goals">${goals}</div>${extra ? `<div class="row goals">${extra}</div>` : ''}<p class="hint">${esc(t('goalDesc_' + g))}</p>`;
+  const aggr = AGGRESSION.map((_, i) => `<button data-a="aggr" data-v="${i}" aria-pressed="${aggression === i}">${esc(t('aggr_' + i))}</button>`).join('');
+  return `<p class="goalhead">${icon('Target')}${esc(t('goalPick'))}</p><div class="row goals">${goals}</div>${extra ? `<div class="row goals">${extra}</div>` : ''}<p class="hint">${esc(t('goalDesc_' + g))}</p>
+    <p class="goalhead">${icon('Swords')}${esc(t('aggrPick'))}</p><div class="row goals">${aggr}</div><p class="hint">${esc(t('aggrDesc_' + aggression))}</p>`;
 }
 
 function goalChip(): string {

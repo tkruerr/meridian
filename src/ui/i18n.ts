@@ -76,6 +76,8 @@ const de = {
   ev_vassalRejected: '{{to}} lehnt die Unterwerfung ab',
   // Siegziele
   goal: 'Ziel', goalPick: 'Siegziel',
+  aggrPick: 'Andere Länder', aggr_0: 'Friedlich', aggr_1: 'Normal', aggr_2: 'Angriffslustig',
+  aggrDesc_0: 'Die KI erklärt seltener Kriege. Gut zum Kennenlernen.', aggrDesc_1: 'Ausgewogen.', aggrDesc_2: 'Die KI erklärt deutlich öfter Kriege, auch dir.',
   goal_endless: 'Endlos', goal_domination: 'Vorherrschaft', goal_continent: 'Kontinent', goal_prosperity: 'Wohlstand',
   goal_survival: 'Überleben', goal_timeLimit: 'Zeitlimit',
   goalDesc_endless: 'Sandbox ohne Ende. Setz dir eigene Ziele.',
@@ -172,6 +174,8 @@ const en: typeof de = {
   ev_vassalRejected: '{{to}} refuses to submit',
   // Victory goals
   goal: 'Goal', goalPick: 'Victory goal',
+  aggrPick: 'Other countries', aggr_0: 'Peaceful', aggr_1: 'Normal', aggr_2: 'Aggressive',
+  aggrDesc_0: 'The AI declares wars less often. Good for learning.', aggrDesc_1: 'Balanced.', aggrDesc_2: 'The AI declares wars much more often, also on you.',
   goal_endless: 'Endless', goal_domination: 'Domination', goal_continent: 'Continent', goal_prosperity: 'Prosperity',
   goal_survival: 'Survival', goal_timeLimit: 'Time limit',
   goalDesc_endless: 'Sandbox with no end. Set your own goals.',
