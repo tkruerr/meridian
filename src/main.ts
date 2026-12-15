@@ -130,7 +130,7 @@ async function boot() {
   await view.init(document.getElementById('map')!, s);
   bindInput();
   // Für automatische Browser-Tests (nur im Entwicklungsmodus)
-  if (import.meta.env.DEV) Object.assign(window, { __meridian: { get s() { return s; }, set s(v: GameState) { s = v; }, view, selected, tick, applyCommand } });
+  if (import.meta.env.DEV) Object.assign(window, { __meridian: { get s() { return s; }, set s(v: GameState) { s = v; }, view, selected, tick, applyCommand, handleEvents } });
   applyUiScale();
   setDiploPalette(colorblind);
   render();
@@ -197,7 +197,7 @@ function handleEvents(evs: GameEvent[]) {
     let keys: Record<string, string> | undefined;
     let gold: number | undefined;
     switch (e.type) {
-      case 'war': key = 'ev_war'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'bad' : ''; break;
+      case 'war': key = e.b === p && e.a !== p ? warReasonKey(e.a, e.rel, evs) : 'ev_war'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'bad' : ''; break;
       case 'peace': key = 'ev_peace'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'good' : ''; dropOffers(e.a === p ? e.b : e.a, ['peace', 'vassal']); break;
       case 'capital': key = 'ev_capital'; ids = { by: e.by, c: e.country }; cls = e.country === p ? 'bad' : e.by === p ? 'good' : ''; break;
       case 'eliminated':
@@ -262,6 +262,17 @@ function handleEvents(evs: GameEvent[]) {
   if (tipLater) showTip(tipLater);
   log.length = Math.min(log.length, 60);
   if (evs.length) render();
+}
+
+/** Warum erklärt uns ein KI-Land den Krieg? Erklärt die Entscheidung im Protokoll, statt sie willkürlich wirken zu lassen. */
+function warReasonKey(a: number, rel: number | undefined, evs: GameEvent[]): string {
+  const p = s.player;
+  if (evs.some((x) => (x.type === 'revolt' && x.country === a) || (x.type === 'independence' && x.vassal === a))) return 'ev_war';
+  if (evs.some((x) => x.type === 'coalition' && x.country === a && x.against === p)) return 'ev_warOnUs_coalition';
+  if (evs.some((x) => x.type === 'tribute' && x.from === a && x.to === p && !x.paid)) return 'ev_warOnUs_tribute';
+  if (heldCoreCells(s, a, p) >= 5) return 'ev_warOnUs_reconquest';
+  if ((rel ?? relation(s, a, p)) <= -40) return 'ev_warOnUs_hatred';
+  return 'ev_warOnUs_weak';
 }
 
 function eventSound(e: GameEvent, p: number): Sfx | null {
