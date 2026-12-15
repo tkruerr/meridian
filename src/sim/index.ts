@@ -17,3 +17,4 @@ export { canDemandTribute, tributeAmount, tributeAnswer } from './tribute';
 export { revoltChance } from './revolt';
 export { vassalLoyalty } from './ai-diplomacy';
 export { heldCoreCells } from './diplomacy';
+export { canIncite, inciteCost, restlessLands } from './revolt';

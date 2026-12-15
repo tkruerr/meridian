@@ -7,7 +7,7 @@ import { aiAcceptsPeace, aiWarGoalReached, canRally, vassalize } from '../src/si
 import { wearyStep } from '../src/sim/tick';
 import { canBuild, projectCost } from '../src/sim/projects';
 import { canDemandTribute, tributeAmount, tributeAnswer } from '../src/sim/tribute';
-import { revolt, revoltChance } from '../src/sim/revolt';
+import { canIncite, restlessLands, revolt, revoltChance } from '../src/sim/revolt';
 import { rebuildWarMatrix, updateStats } from '../src/sim/state';
 import { occupyAround, siegeDays, updateGuard } from '../src/sim/war';
 import { addRelation, aiAcceptsAlliance, allianceAnswer, canGuarantee, formAlliance, guarantorsOf, relation, warJoiners } from '../src/sim/diplomacy';
@@ -612,5 +612,25 @@ describe('Rückeroberung', () => {
     expect(s.countries[de].threat).toBe(t0);
     applyCommand(s, de, { t: 'declareWar', target: cz });
     expect(s.countries[de].threat).toBeGreaterThan(t0); // ohne Grund wie bisher
+  });
+});
+
+describe('Aufstände schüren', () => {
+  it('kostet Gold und Ansehen und erhöht ein Jahr lang die Aufstandsgefahr', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const de = byTag(s, 'DEU'), fr = byTag(s, 'FR1'), lu = byTag(s, 'BEL');
+    tick(s);
+    applyCommand(s, fr, { t: 'declareWar', target: lu });
+    for (const i of s.landCells) if (s.core[i] === lu) s.owner[i] = fr;
+    tick(s);
+    expect(s.countries[lu].alive).toBe(false);
+    expect(restlessLands(s, fr)).toEqual([lu]);
+    s.countries[de].treasury = 1e5;
+    const before = revoltChance(s, fr), rel = relation(s, de, fr);
+    expect(applyCommand(s, de, { t: 'incite', target: fr })).toBe(true);
+    expect(revoltChance(s, fr)).toBeGreaterThan(before + 0.05);
+    expect(relation(s, de, fr)).toBeLessThan(rel);
+    expect(canIncite(s, de, fr)).toBe(false); // läuft schon
+    expect(canIncite(s, de, byTag(s, 'POL'))).toBe(false); // nichts zu schüren
   });
 });

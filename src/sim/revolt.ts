@@ -3,8 +3,8 @@
 // mit seinem Kerngebiet beim Eroberer neu, stellt zwei Armeen auf und kämpft um seine Freiheit.
 // Eine Bremse gegen Blitzeroberungen: Wer schnell schluckt, muss die Beute auch halten.
 
-import { ARMY_SIZE, INTEGRATE_DAYS, REVOLT_BASE, REVOLT_GAP_DAYS, REVOLT_MIN_CELLS, REVOLT_WAR, REVOLT_WEARY } from './balance';
-import { onWarDeclared, openWar } from './diplomacy';
+import { ARMY_SIZE, INCITE_BONUS, INCITE_COST_DAYS, INCITE_DAYS, REL_INCITE, INTEGRATE_DAYS, REVOLT_BASE, REVOLT_GAP_DAYS, REVOLT_MIN_CELLS, REVOLT_WAR, REVOLT_WEARY } from './balance';
+import { addRelation, allied, onWarDeclared, openWar } from './diplomacy';
 import { rand } from './rng';
 import { relocateCapital } from './war';
 import { enemiesOf, updateGeography, updateStats } from './state';
@@ -15,7 +15,46 @@ export const REVOLT_INTERVAL = 30;
 /** Wahrscheinlichkeit je Prüfung (alle 30 Tage), dass sich das eroberte Land `x` gegen `holder` erhebt. */
 export function revoltChance(s: GameState, holder: number): number {
   const h = s.countries[holder];
-  return REVOLT_BASE + REVOLT_WEARY * (h.weary ?? 0) + (enemiesOf(s, holder).length > 0 ? REVOLT_WAR : 0);
+  return REVOLT_BASE + REVOLT_WEARY * (h.weary ?? 0) + (enemiesOf(s, holder).length > 0 ? REVOLT_WAR : 0) +
+    ((h.incitedUntil ?? -1) > s.day ? INCITE_BONUS : 0);
+}
+
+/** Eroberte, noch nicht eingegliederte Länder, deren Kerngebiet `holder` großteils hält: dort kann es gären. */
+export function restlessLands(s: GameState, holder: number): number[] {
+  const n = s.countries.length;
+  const open = new Uint8Array(n);
+  let any = false;
+  for (const x of s.countries) if (!x.alive && x.fellOn !== undefined && s.day - x.fellOn < INTEGRATE_DAYS) { open[x.id] = 1; any = true; }
+  if (!any) return [];
+  const cnt = new Int32Array(n);
+  for (let k = 0; k < s.landCells.length; k++) {
+    const i = s.landCells[k], c = s.core[i];
+    if (c >= 0 && c < n && open[c] && s.owner[i] === holder) cnt[c]++;
+  }
+  const out: number[] = [];
+  for (let c = 0; c < n; c++) if (cnt[c] >= REVOLT_MIN_CELLS) out.push(c);
+  return out;
+}
+
+export function inciteCost(s: GameState, by: number): number {
+  return Math.max(0.01, s.stats[by].income) * INCITE_COST_DAYS;
+}
+
+export function canIncite(s: GameState, by: number, target: number): boolean {
+  const a = s.countries[by], b = s.countries[target];
+  if (!a || !b || by === target || !a.alive || !b.alive || allied(s, by, target) || b.overlord === by || a.overlord === target) return false;
+  if ((b.incitedUntil ?? -1) > s.day || a.treasury < inciteCost(s, by)) return false;
+  return restlessLands(s, target).length > 0;
+}
+
+/** Aufstände schüren: Gold an Unzufriedene im Reich eines Rivalen; ein Jahr lang deutlich mehr Aufstandsgefahr. */
+export function incite(s: GameState, by: number, target: number): boolean {
+  if (!canIncite(s, by, target)) return false;
+  s.countries[by].treasury -= inciteCost(s, by);
+  s.countries[target].incitedUntil = s.day + INCITE_DAYS;
+  addRelation(s, by, target, REL_INCITE);
+  s.events.push({ type: 'incited', by, target });
+  return true;
 }
 
 export function revoltStep(s: GameState): void {
