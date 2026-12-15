@@ -993,7 +993,16 @@ function historyChart(big: boolean): string {
     const pts = Array.from({ length: n }, (_, i) => `${((i / (n - 1)) * W).toFixed(1)},${(H - 3 - ((h[i * 4 + k] - min) / Math.max(1, max - min)) * (H - 6)).toFixed(1)}`).join(' ');
     return `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
   }).join('');
-  const legend = series.map(([, col, label]) => `<span><i style="background:${col}"></i>${esc(label)}</span>`).join('');
+  // Veränderung seit Beginn der Aufzeichnung (Truppen ab dem ersten Wert über null, sonst wäre es immer +∞)
+  const change = (k: number): string => {
+    let i0 = 0;
+    while (i0 < n - 1 && h[i0 * 4 + k] <= 0) i0++;
+    const a = h[i0 * 4 + k], b = h[(n - 1) * 4 + k];
+    if (a <= 0) return '';
+    const pc = Math.round((b / a - 1) * 100);
+    return ` <b class="${pc > 0 ? 'good' : pc < 0 ? 'bad' : ''}">${pc > 0 ? '+' : pc < 0 ? '−' : '±'}${Math.abs(pc)} %</b>`;
+  };
+  const legend = series.map(([k, col, label]) => `<span><i style="background:${col}"></i>${esc(label)}${change(k)}</span>`).join('');
   return `<div class="hist"><p class="hint">${esc(t('history', { from: fdate(h[0]) }))}</p><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(t('history', { from: fdate(h[0]) }))}">${lines}</svg><div class="hl">${legend}</div></div>`;
 }
 
