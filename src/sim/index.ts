@@ -2,12 +2,12 @@
 export * from './types';
 export { createGame, atWar, enemiesOf, findWar, hasAccess, isCore, adminShare } from './state';
 export {
-  applyCommand, aiAcceptsPeace, annex, annexCost, annexDay, canAnnex, canInvest, capitalBesieged, recruitCell, investCost, mercCost, canDeclareWar, canImproveRelations, canVassalize, hasTruce, improveCost, warScore, recruitCost,
+  applyCommand, aiAcceptsPeace, annex, annexCost, annexDay, canAnnex, canInvest, capitalBesieged, recruitCell, investCost, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, canVassalize, hasTruce, improveCost, warScore, recruitCost,
   type Command, type PeaceTerms,
 } from './actions';
 export { relation, allied, alliesOf, vassalsOf, canAlly, warJoiners } from './diplomacy';
 export { goalProgress, goalContinent, goalYears, ranking, type GoalProgress } from './victory';
 export { tick, dateOf } from './tick';
 export { siegeDays } from './war';
-export { THREAT_COALITION, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE } from './balance';
+export { THREAT_COALITION, ARMY_SIZE, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE } from './balance';
 export { saveGame, loadGame } from './save';
