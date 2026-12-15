@@ -1242,6 +1242,21 @@ function situation(): string {
     for (const k of s.countries) if (k.alive && k.id !== p && (top < 0 || s.stats[k.id].income > s.stats[top].income)) top = k.id;
     if (top >= 0 && s.stats[top].income >= s.stats[p].income) items.push({ cls: '', text: t('sit_prosperity', { c: name(top), v: fmt(s.stats[top].income), mine: fmt(s.stats[p].income) }), c: top });
   }
+  // Im Frieden eine Richtung vorschlagen: ein schwächerer Nachbar als Ziel, sonst ein möglicher Bündnispartner
+  if (!s.wars.some((w) => w.a === p || w.b === p) && !s.result) {
+    let target = -1, best = Infinity;
+    for (const n of s.stats[p].neighbors) {
+      const w = strengthWord(n, p);
+      if (!s.countries[n].alive || (w !== 'str_muchWeaker' && w !== 'str_weaker') || !canDeclareWar(s, p, n) || allied(s, p, n) || s.countries[n].overlord === p) continue;
+      const v = s.stats[n].armyStrength + s.countries[n].manpower * 0.3;
+      if (v < best) { best = v; target = n; }
+    }
+    if (target >= 0) items.unshift({ cls: 'good', text: t('sit_target', { c: name(target) }), c: target });
+    else {
+      const partner = s.stats[p].neighbors.find((n) => s.countries[n].alive && canAlly(s, p, n) && allianceAnswer(s, n, p).ok);
+      if (partner !== undefined) items.unshift({ cls: 'good', text: t('sit_partner', { c: name(partner) }), c: partner });
+    }
+  }
   if (canInvest(s, p) && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
   if (!k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });
   if (!items.length) return '';

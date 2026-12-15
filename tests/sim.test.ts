@@ -303,6 +303,7 @@ describe('Simulation', () => {
   it('Söldner kosten keine Rekruten, aber viel Gold und Unterhalt', () => {
     const s = createGame(scn, 3, { aiAggression: 0 });
     const de = byTag(s, 'DEU');
+    s.armies = s.armies.filter((x) => x.owner !== de); // nur der Söldnertrupp zählt zum Unterhalt
     s.countries[de].manpower = 0;
     expect(applyCommand(s, de, { t: 'recruit' })).toBe(false);
     s.countries[de].treasury = 1000;
@@ -383,8 +384,9 @@ describe('Selbstständiges Vorrücken', () => {
     const s = createGame(scn, 3);
     const de = byTag(s, 'DEU');
     applyCommand(s, de, { t: 'recruit' });
-    applyCommand(s, de, { t: 'auto', ids: [s.armies[0].id], on: true });
-    expect(loadGame(saveGame(s)).armies[0].auto).toBe(true);
+    const id = s.armies[s.armies.length - 1].id;
+    applyCommand(s, de, { t: 'auto', ids: [id], on: true });
+    expect(loadGame(saveGame(s)).armies.find((a) => a.id === id)!.auto).toBe(true);
   });
 });
 
@@ -792,5 +794,17 @@ describe('Schlachten', () => {
     const lossOne = 40000 - one.s.armies.find((a) => a.owner === one.pl)!.strength;
     const lossTwo = 40000 - two.s.armies.find((a) => a.owner === two.pl)!.strength;
     expect(lossTwo).toBeGreaterThan(lossOne * 1.1);
+  });
+});
+
+describe('Start', () => {
+  it('jedes größere Land beginnt mit Armeen an der Hauptstadt, große mit mehr', () => {
+    const s = createGame(scn, 1);
+    const count = (tag: string) => s.armies.filter((a) => a.owner === byTag(s, tag)).length;
+    expect(count('DEU')).toBeGreaterThanOrEqual(3);
+    expect(count('LUX')).toBeGreaterThanOrEqual(1);
+    expect(count('DEU')).toBeGreaterThan(count('LUX'));
+    const de = byTag(s, 'DEU');
+    expect(s.armies.filter((a) => a.owner === de).every((a) => a.cell === s.countries[de].capital)).toBe(true);
   });
 });
