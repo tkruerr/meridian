@@ -2,7 +2,7 @@
 // die übrigen Ziele werden beim Spielstart gewählt und nur für den Spieler ausgewertet.
 // Vasallen zählen zum beherrschten Gebiet ihres Lehnsherrn.
 
-import { DOMINATION_SHARE, PROSPERITY_DAYS, SURVIVAL_YEARS, TIME_LIMIT_YEARS } from './balance';
+import { CONTINENT_HOLD_DAYS, DOMINATION_HOLD_DAYS, THREAT_COALITION, DOMINATION_SHARE, PROSPERITY_DAYS, SURVIVAL_YEARS, TIME_LIMIT_YEARS } from './balance';
 import { NONE, type Continent, type GameState, type VictoryGoal, type VictoryGoalType } from './types';
 
 /** Punktzahl: Anteil an Fläche, Einwohnern, Einkommen und Truppen der Welt, gleich gewichtet (0 … 100). */
@@ -62,6 +62,8 @@ export interface GoalProgress {
   value: number; // erreicht (Anteil 0…1 bzw. Tage)
   target: number;
   rank?: number; // Platz in der Rangliste (Zeitlimit)
+  hold?: number; // Tage, die das Ziel schon gehalten wird
+  holdTarget?: number; // so lange muss es gehalten werden
 }
 
 export function goalProgress(s: GameState): GoalProgress | null {
@@ -70,8 +72,8 @@ export function goalProgress(s: GameState): GoalProgress | null {
   const g = s.settings.victory;
   switch (g.type) {
     case 'endless': return null;
-    case 'domination': return { type: g.type, value: controlShare(s, p), target: DOMINATION_SHARE };
-    case 'continent': return { type: g.type, value: controlShare(s, p, goalContinent(s, g)), target: 1 };
+    case 'domination': return { type: g.type, value: controlShare(s, p), target: DOMINATION_SHARE, hold: s.holdDays ?? 0, holdTarget: DOMINATION_HOLD_DAYS };
+    case 'continent': return { type: g.type, value: controlShare(s, p, goalContinent(s, g)), target: 1, hold: s.holdDays ?? 0, holdTarget: CONTINENT_HOLD_DAYS };
     case 'prosperity': return { type: g.type, value: s.prosperityDays, target: PROSPERITY_DAYS };
     case 'survival': return { type: g.type, value: s.day, target: goalYears(g) * 365 };
     case 'timeLimit': {
@@ -96,10 +98,20 @@ export function checkVictory(s: GameState): void {
   switch (g.type) {
     case 'endless': return;
     case 'domination':
-      if (s.day % 5 === 0 && controlShare(s, p) >= DOMINATION_SHARE) finish(s, true);
+      if (s.day % 5 !== 0) return;
+      if (controlShare(s, p) >= DOMINATION_SHARE) {
+        s.holdDays = (s.holdDays ?? 0) + 5;
+        // Die Welt merkt, wer nach der Herrschaft greift: Bedrohung bleibt hoch, Koalitionen bilden sich
+        s.countries[p].threat = Math.max(s.countries[p].threat, THREAT_COALITION + 10);
+        if (s.holdDays >= DOMINATION_HOLD_DAYS) finish(s, true);
+      } else s.holdDays = 0;
       return;
     case 'continent':
-      if (s.day % 5 === 0 && controlShare(s, p, goalContinent(s, g)) >= 1) finish(s, true);
+      if (s.day % 5 !== 0) return;
+      if (controlShare(s, p, goalContinent(s, g)) >= 1) {
+        s.holdDays = (s.holdDays ?? 0) + 5;
+        if (s.holdDays >= CONTINENT_HOLD_DAYS) finish(s, true);
+      } else s.holdDays = 0;
       return;
     case 'prosperity':
       s.prosperityDays = hasHighestIncome(s, p) ? s.prosperityDays + 1 : 0;

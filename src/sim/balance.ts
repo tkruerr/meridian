@@ -144,6 +144,8 @@ export const INDEPENDENCE_RATIO = 0.8; // KI-Vasall erklärt sich unabhängig ab
 
 // ---------- Siegziele ----------
 export const DOMINATION_SHARE = 0.4; // Anteil aller Länderzellen
+export const DOMINATION_HOLD_DAYS = 365; // Vorherrschaft muss ein Jahr gehalten werden
+export const CONTINENT_HOLD_DAYS = 90; // ein Kontinent ein Vierteljahr
 export const PROSPERITY_DAYS = 3650; // 10 Jahre höchstes Einkommen in Folge
 export const SURVIVAL_YEARS = 25;
 export const TIME_LIMIT_YEARS = 50;

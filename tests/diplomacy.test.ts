@@ -170,6 +170,12 @@ describe('Siegziele', () => {
     for (const i of s.landCells) if (s.core[i] !== NONE && k++ % 2 === 0) s.owner[i] = p;
     s.day = 4;
     tick(s);
+    expect(s.result).toBeNull(); // erst halten
+    expect(s.holdDays).toBe(5);
+    expect(s.countries[p].threat).toBeGreaterThanOrEqual(60); // die Welt reagiert
+    s.holdDays = 360;
+    s.day = 9;
+    tick(s);
     expect(s.result).toMatchObject({ won: true, goal: 'domination' });
   });
 
@@ -183,6 +189,9 @@ describe('Siegziele', () => {
     }
     s.countries[id(s, 'NZ1')].overlord = p; // Vasall zählt mit
     s.day = 5;
+    checkVictory(s);
+    expect(s.result).toBeNull();
+    s.holdDays = 85;
     checkVictory(s);
     expect(s.result?.won).toBe(true);
   });

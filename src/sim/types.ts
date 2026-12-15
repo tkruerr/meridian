@@ -211,6 +211,7 @@ export interface GameState {
   warMatrix: Uint8Array; // n*n, 1 = Krieg (abgeleitet aus wars)
   accessMatrix: Uint8Array; // n*n, 1 = Durchmarschrecht (Bündnis oder Lehnsverhältnis), abgeleitet
   result: GameResult | null; // Ausgang für den Spieler, sobald ein Ziel erreicht oder das Land verloren ist
+  holdDays?: number; // Tage in Folge, die das Siegziel Vorherrschaft/Kontinent schon erfüllt ist
   prosperityDays: number; // Tage in Folge mit dem höchsten Einkommen der Welt (Ziel Wohlstand)
   /** Chronik des Spielerlandes für den Endbildschirm (von der Oberfläche geführt, gespeichert mit dem Spielstand). */
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];

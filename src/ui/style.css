@@ -104,6 +104,7 @@ button.link:hover{text-decoration:underline;background:none}
 .hist .hl b{font-weight:600;color:var(--dim)}.hist .hl b.good{color:var(--good)}.hist .hl b.bad{color:#ffb3a3}
 /* Handy hochkant: Seitenpanel als Leiste unten, damit Karte und Kopfzeile frei bleiben; das Protokoll weicht ihm */
 @media (max-width:640px){
+  .offer{left:10px;right:10px;transform:none;max-width:none}
   .side{top:auto;bottom:10px;left:10px;width:auto;max-height:46%}
   body:has(.side) .log{display:none}
   .intro{top:auto;bottom:10px;max-height:60%;overflow:auto;z-index:3}

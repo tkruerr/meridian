@@ -1287,6 +1287,7 @@ function goalChip(): string {
   if (gp.type === 'continent') label += ' ' + t('cont_' + goalContinent(s, g));
   let v = '';
   if (s.result) v = t(s.result.won ? 'won' : 'lost');
+  else if ((gp.type === 'domination' || gp.type === 'continent') && gp.hold) v = t('prog_hold', { n: fmt(Math.max(0, (gp.holdTarget ?? 0) - gp.hold)) });
   else if (gp.type === 'domination' || gp.type === 'continent') v = t('prog_share', { v: pct(gp.value), t: pct(gp.target) });
   else if (gp.type === 'prosperity') v = t('prog_years', { v: fmt(gp.value / 365), t: (gp.target / 365).toFixed(0) });
   else v = t('prog_days', { n: fmt(Math.max(0, gp.target - gp.value)) }) + (gp.rank ? ' · ' + t('prog_rank', { r: gp.rank }) : '');
