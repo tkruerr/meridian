@@ -746,3 +746,51 @@ describe('Seenachbarn', () => {
     expect(nb('ISL')).toHaveLength(0);
   });
 });
+
+describe('Schlachten', () => {
+  // Zwei Armeen nebeneinander auf polnischem Kernland, Deutschland greift an
+  const setup = (deMen: number, plMen: number) => {
+    const s = createGame(scn, 7, { aiAggression: 0 });
+    const de = byTag(s, 'DEU'), pl = byTag(s, 'POL');
+    s.player = de;
+    s.armies = [];
+    applyCommand(s, de, { t: 'declareWar', target: pl });
+    const cap = s.countries[pl].capital;
+    // Feld westlich der Hauptstadt im polnischen Land suchen
+    let at = -1;
+    for (let dx = 3; dx < 12 && at < 0; dx++) { const c = cap - dx; if (s.owner[c] === pl && s.owner[c - 1] === pl) at = c; }
+    const mk = (owner: number, cell: number, strength: number) => s.armies.push({ id: s.nextArmyId++, owner, cell, next: -1, progress: 0, path: [], strength, morale: 1, battle: false, retreating: false });
+    mk(de, at - 1, deMen);
+    mk(pl, at, plMen);
+    return { s, de, pl, at };
+  };
+
+  it('der Verlierer flieht weg vom Feind, verliert bei der Verfolgung Truppen und es gibt eine Meldung', () => {
+    const { s, de, pl, at } = setup(60000, 15000);
+    const events: { type: string }[] = [];
+    let fled = false;
+    for (let d = 0; d < 40 && !fled; d++) { tick(s); events.push(...s.events); fled = s.armies.some((a) => a.owner === pl && a.retreating); }
+    expect(fled).toBe(true);
+    const b = events.find((e) => e.type === 'battle') as { winner: number; loser: number; lost: number } | undefined;
+    expect(b).toMatchObject({ winner: de, loser: pl });
+    expect(b!.lost).toBeGreaterThan(0);
+    const run = s.armies.find((a) => a.owner === pl)!;
+    const target = run.path.length ? run.path[run.path.length - 1] : run.next;
+    const foe = s.armies.find((a) => a.owner === de)!;
+    // Ziel liegt weiter vom Feind entfernt als der Ort der Schlacht
+    const dist = (x: number, y: number) => Math.max(Math.abs((x % s.W) - (y % s.W)), Math.abs(Math.floor(x / s.W) - Math.floor(y / s.W)));
+    expect(target).toBeGreaterThanOrEqual(0);
+    expect(dist(target, foe.cell)).toBeGreaterThan(dist(at, foe.cell));
+  });
+
+  it('Angriff aus zwei Richtungen richtet mehr Schaden an', () => {
+    const one = setup(40000, 40000);
+    const two = setup(20000, 40000);
+    // zweite Armee von der anderen Seite
+    two.s.armies.push({ id: two.s.nextArmyId++, owner: two.de, cell: two.at + 1, next: -1, progress: 0, path: [], strength: 20000, morale: 1, battle: false, retreating: false });
+    tick(one.s); tick(two.s);
+    const lossOne = 40000 - one.s.armies.find((a) => a.owner === one.pl)!.strength;
+    const lossTwo = 40000 - two.s.armies.find((a) => a.owner === two.pl)!.strength;
+    expect(lossTwo).toBeGreaterThan(lossOne * 1.1);
+  });
+});

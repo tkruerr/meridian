@@ -3,7 +3,8 @@
 
 import { Application, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { NONE, type GameState } from '../sim';
+import { NONE, ARMY_SIZE, type GameState } from '../sim';
+import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 
 export const CELL = 8; // Weltkoordinaten pro Zelle
@@ -268,22 +269,34 @@ export class MapView {
     this.selG.clear();
     const W = s.W;
     const scale = this.viewport.scale.x;
-    const base = Math.max(3, 5 / Math.sqrt(scale));
+    // Größe in Bildschirmpunkten fast unabhängig vom Zoom (5–10 px), damit Armeen nie zu winzigen Punkten werden
+    const base = (4 + 5 * Math.min(1.2, Math.sqrt(scale))) / scale;
     // Stapel: mehrere Armeen eines Landes auf derselben Zelle bekommen eine Zahl
     const stacks = new Map<string, number>();
     for (const a of s.armies) { const k = `${a.owner}|${a.cell}|${a.next}`; stacks.set(k, (stacks.get(k) ?? 0) + 1); }
     let badge = 0;
     for (const a of s.armies) {
       const [x, y] = armyPos(s, a.cell, a.next, a.progress, W);
-      const r = base * (0.7 + Math.min(1.6, Math.sqrt(a.strength / 20000)));
+      const r = base * (0.75 + 0.35 * Math.min(1.6, Math.sqrt(a.strength / 20000)));
       const col = s.countries[a.owner].color;
-      const fill = (col[0] * 0.6 << 16) | (col[1] * 0.6 << 8) | (col[2] * 0.6);
+      // dunkler als das Land, damit die Armee sich vom eigenen Gebiet abhebt, aber in Landesfarbe erkennbar bleibt
+      const fill = ((col[0] * 0.5) << 16) | ((col[1] * 0.5) << 8) | (col[2] * 0.5);
       const mine = a.owner === s.player;
-      g.circle(x, y, r).fill({ color: fill }).stroke({ color: mine ? 0xffffff : 0x0b1520, width: mine ? 1.6 : 1 });
-      if (a.battle) g.circle(x, y, r + 2.5).stroke({ color: 0xff6b4a, width: 1.5 });
+      const alpha = a.retreating ? 0.55 : 1;
+      // Dunkle Scheibe mit Kern in Landesfarbe: auf jedem Land sichtbar, auch auf dem eigenen
+      g.circle(x, y, r).fill({ color: fill, alpha }).stroke({ color: mine ? 0xffffff : 0x0b1520, width: mine ? Math.max(1.6, r * 0.3) : Math.max(1, r * 0.25), alpha });
+      if (a.battle) g.circle(x, y, r + 3).stroke({ color: 0xff4a2e, width: 2 });
+      // Balken unter der Armee: Länge = Stärke (volle Armee = voller Balken), Farbe = Moral
+      if (scale > 0.25 && (mine || a.battle || sel.has(a.id))) {
+        const bw = r * 2.4, bh = Math.max(1.2, r * 0.32), by = y + r + 2.5;
+        const fillW = bw * Math.min(1, a.strength / ARMY_SIZE);
+        const mc = a.morale >= 0.6 ? 0x5fd17a : a.morale >= RETREAT_MORALE ? 0xe8c27a : 0xff6b4a;
+        g.rect(x - bw / 2, by, bw, bh).fill({ color: 0x0b1520, alpha: 0.85 });
+        g.rect(x - bw / 2, by, fillW, bh).fill({ color: mc });
+      }
       const k = `${a.owner}|${a.cell}|${a.next}`;
       const n = stacks.get(k) ?? 1;
-      if (n > 1 && scale > 0.5) {
+      if (n > 1 && scale > 0.3) {
         stacks.set(k, 0); // Zahl nur einmal je Stapel
         let tx = this.badgePool[badge];
         if (!tx) {
@@ -311,6 +324,23 @@ export class MapView {
           }
           this.selG.stroke({ color: 0xffe14a, width: 1.2, alpha: 0.7 });
         }
+      }
+    }
+    // Schlachten: rote gekreuzte Linien zwischen den kämpfenden Armeen
+    const fighting = s.armies.filter((a) => a.battle && !a.retreating);
+    const done = new Set<string>();
+    for (const a of fighting) {
+      for (const b of fighting) {
+        if (b.owner === a.owner || a.id > b.id) continue;
+        if (Math.abs((a.cell % W) - (b.cell % W)) > 1 || Math.abs(Math.floor(a.cell / W) - Math.floor(b.cell / W)) > 1) continue;
+        const k = `${Math.min(a.cell, b.cell)}|${Math.max(a.cell, b.cell)}`;
+        if (done.has(k)) continue;
+        done.add(k);
+        const [ax, ay] = armyPos(s, a.cell, a.next, a.progress, W);
+        const [bx, by] = armyPos(s, b.cell, b.next, b.progress, W);
+        const mx = (ax + bx) / 2, my = (ay + by) / 2, q = base * 1.3;
+        g.moveTo(mx - q, my - q).lineTo(mx + q, my + q).moveTo(mx + q, my - q).lineTo(mx - q, my + q)
+          .stroke({ color: 0xff4a2e, width: Math.max(1.5, base * 0.45) });
       }
     }
     for (let k = badge; k < this.badgePool.length; k++) this.badgePool[k].visible = false;

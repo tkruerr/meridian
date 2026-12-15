@@ -144,6 +144,7 @@ export type GameEvent =
   | { type: 'capital'; country: number; by: number }
   | { type: 'eliminated'; country: number; by: number }
   | { type: 'armyDestroyed'; owner: number; armyId: number }
+  | { type: 'battle'; winner: number; loser: number; cell: number; lost: number } // eine Armee flieht geschlagen
   | { type: 'recruitFailed'; country: number; reason: 'money' | 'manpower' | 'besieged' | 'mercs' }
   | { type: 'noPath'; owner: number }
   | { type: 'allianceFormed'; a: number; b: number }

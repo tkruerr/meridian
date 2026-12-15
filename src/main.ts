@@ -233,6 +233,7 @@ function handleEvents(evs: GameEvent[]) {
         dropOffers(e.from, ['tribute']);
       } break;
       case 'peaceRejected': if (e.from === p || e.to === p) { key = e.from === p ? 'ev_peaceRejectedUs' : 'ev_peaceRejected'; ids = { from: e.from, to: e.to }; cls = e.from === p ? 'bad' : ''; } break;
+      case 'battle': if (e.winner === p || e.loser === p) { const won = e.winner === p; key = won ? 'ev_battleWon' : 'ev_battleLost'; ids = { c: won ? e.loser : e.winner, at: s.core[e.cell] !== NONE ? s.core[e.cell] : s.owner[e.cell] }; gold = e.lost; cls = won ? 'good' : 'bad'; } break;
       case 'armyDestroyed': if (e.owner === p) { key = 'ev_armyDestroyed'; cls = 'bad'; selected.delete(e.armyId); tipLater = 'armyLost'; } break;
       case 'recruitFailed': key = 'ev_recruitFailed_' + e.reason; cls = 'bad'; break;
       case 'noPath': if (e.owner === p) { key = 'ev_noPath'; cls = 'bad'; } break;
@@ -309,6 +310,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'subsidy': return e.to === p ? 'peace' : null;
     case 'guarantee': return e.of === p && e.on ? 'peace' : null;
     case 'armyDestroyed': return e.owner === p ? 'loss' : null;
+    case 'battle': return e.winner === p ? 'battle' : e.loser === p ? 'loss' : null;
     case 'recruitFailed': return e.country === p ? 'deny' : null;
     case 'noPath': return e.owner === p ? 'deny' : null;
     default: return null;
