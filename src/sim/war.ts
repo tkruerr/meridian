@@ -18,8 +18,7 @@ import {
   SIEGE_DAYS_PER_LOG_POP,
   SPEED_HOSTILE,
   SPEED_LAND,
-  SPEED_SEA,
-} from './balance';
+  SPEED_SEA, ROUT_LOSS, RETREAT_DAMAGE, RETREAT_SEARCH, FLANK_BONUS, LANDING_PENALTY } from './balance';
 import { orderMove, teleportHome } from './actions';
 import { DIRS8, cellDistance, neighbor } from './grid';
 import { PathFinder } from './path';
@@ -265,6 +264,8 @@ export function battleStep(s: GameState): void {
     l.push(a);
   }
   const dmg = new Map<Army, number>();
+  const mainFoe = new Map<Army, Army>(); // stärkster Gegner, der diese Armee angreift
+  const fromCells = new Map<Army, Set<number>>(); // aus wie vielen Richtungen eine Armee angegriffen wird
   for (const a of s.armies) {
     if (a.retreating) continue;
     const foes: Army[] = [];
@@ -278,14 +279,24 @@ export function battleStep(s: GameState): void {
     a.battle = true;
     const c = s.countries[a.owner];
     const defending = isCore(s, a.cell, a.owner) ? DEFENDER_BONUS : 1;
-    const out = a.strength * DAMAGE_RATE * c.tech * (0.4 + 0.6 * a.morale) * defending;
+    const landing = s.terrain[a.cell] === 0 ? LANDING_PENALTY : 1;
+    const out = a.strength * DAMAGE_RATE * c.tech * (0.4 + 0.6 * a.morale) * defending * landing;
     const total = foes.reduce((x, f) => x + f.strength, 0);
     for (const f of foes) {
       f.battle = true;
-      dmg.set(f, (dmg.get(f) ?? 0) + (out * f.strength) / total);
+      // Fliehende lösen sich vom Feind: sie erleiden nur noch einen Teil des Schadens
+      dmg.set(f, (dmg.get(f) ?? 0) + ((out * f.strength) / total) * (f.retreating ? RETREAT_DAMAGE : 1));
+      let fc = fromCells.get(f);
+      if (!fc) fromCells.set(f, (fc = new Set()));
+      fc.add(a.cell);
+      const m = mainFoe.get(f);
+      if (!m || a.strength > m.strength) mainFoe.set(f, a);
     }
   }
-  for (const [a, d] of dmg) {
+  for (const [a, d0] of dmg) {
+    // Umfassung: aus mehreren Richtungen angegriffen zu werden, kostet mehr
+    const dirs = fromCells.get(a)?.size ?? 1;
+    const d = d0 * (1 + Math.min(2, dirs - 1) * FLANK_BONUS);
     const loss = Math.min(a.strength, d);
     a.morale = Math.max(0, a.morale - (loss / Math.max(1, a.strength)) * MORALE_LOSS_FACTOR);
     a.strength -= loss;
@@ -298,7 +309,14 @@ export function battleStep(s: GameState): void {
   }
   // Rückzug bei gebrochener Moral
   for (const a of s.armies) {
-    if (!a.retreating && a.battle && a.morale < RETREAT_MORALE && a.strength >= MIN_ARMY) startRetreat(s, a);
+    if (!a.retreating && a.battle && a.morale < RETREAT_MORALE && a.strength >= MIN_ARMY) {
+      // Geschlagen: Verfolgung kostet Truppen, dann Rückzug weg vom Feind
+      const lost = a.strength * ROUT_LOSS;
+      a.strength -= lost;
+      const w = mainFoe.get(a);
+      if (w && (a.owner === s.player || w.owner === s.player)) s.events.push({ type: 'battle', winner: w.owner, loser: a.owner, cell: a.cell, lost: Math.round(lost) });
+      startRetreat(s, a);
+    }
     if (a.retreating && a.morale >= RECOVER_MORALE && s.owner[a.cell] === a.owner) a.retreating = false;
   }
   // Vernichtete Armeen entfernen
@@ -314,7 +332,42 @@ export function startRetreat(s: GameState, a: Army): void {
   a.next = -1;
   a.path = [];
   a.progress = 0;
-  if (!orderMove(s, a, s.countries[a.owner].capital)) teleportHome(s, a);
+  const safe = retreatCell(s, a);
+  if (safe >= 0 && orderMove(s, a, safe, 4000)) return;
+  const cap = s.countries[a.owner].capital;
+  if (cap !== a.cell && !foeNear(s, a.owner, cap, 2) && orderMove(s, a, cap)) return;
+  // Kein sicherer Ort erreichbar (eingeschlossen, Hauptstadt belagert): letztes Gefecht statt endloser Flucht
+  if (s.owner[a.cell] === a.owner) { a.retreating = false; return; }
+  teleportHome(s, a);
+}
+
+/** Feindliche Armee im Umkreis r (Schachbrettabstand) um die Zelle? */
+function foeNear(s: GameState, who: number, cell: number, r: number): boolean {
+  for (const b of s.armies) if (b.owner !== who && atWar(s, who, b.owner) && cellDistance(b.cell, cell, s.W) <= r) return true;
+  return false;
+}
+
+/**
+ * Rückzugsziel: eigenes Land in der Nähe, möglichst weit weg von feindlichen Armeen,
+ * eher Kernland und nicht zu weit. Früher ging es stur zur Hauptstadt, oft mitten in den Feind.
+ */
+function retreatCell(s: GameState, a: Army): number {
+  const { W, H } = s;
+  const foes: number[] = [];
+  for (const b of s.armies) if (b.owner !== a.owner && !b.retreating && atWar(s, a.owner, b.owner) && cellDistance(b.cell, a.cell, W) <= RETREAT_SEARCH + 6) foes.push(b.cell);
+  let best = -1, bestScore = -Infinity;
+  for (let dy = -RETREAT_SEARCH; dy <= RETREAT_SEARCH; dy++) {
+    for (let dx = -RETREAT_SEARCH; dx <= RETREAT_SEARCH; dx++) {
+      const c = neighbor(a.cell, dx, dy, W, H);
+      if (c < 0 || s.terrain[c] === 0 || s.owner[c] !== a.owner) continue;
+      let near = 12;
+      for (const f of foes) near = Math.min(near, cellDistance(f, c, W));
+      if (near <= 2) continue;
+      const score = near + (s.core[c] === a.owner ? 1.5 : 0) - 0.25 * Math.max(Math.abs(dx), Math.abs(dy));
+      if (score > bestScore) { bestScore = score; best = c; }
+    }
+  }
+  return best;
 }
 
 /**
