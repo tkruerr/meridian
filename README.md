@@ -44,6 +44,8 @@ Statt besetztes Land zu behalten, kannst du im Krieg „Land gegen Gold“ anbie
 
 Ohne Auswahl zeigt das Seitenpanel die „Lage“: Belagerung, Verluste, Bedrohung, Kriegsmüdigkeit und offene Forderungen, aber auch Gelegenheiten wie eine mögliche Unterwerfung, Eingliederung oder ein bezahlbares Großprojekt. Ein Klick springt zum betroffenen Land. Darunter lässt sich die Liste „Deine Armeen“ aufklappen: Ort, Zustand, Stärke und Moral jeder Armee; ein Tipp wählt sie aus, praktisch auf dem Handy.
 
+Mit „Kriegshilfe zahlen“ (Panel eines Landes, das gerade Krieg führt) gibst du ihm 60 Tage deines Einkommens, ohne selbst in den Krieg einzutreten: Die Beziehung steigt um 15, seine Gegner sind verärgert (−10). Höchstens alle 90 Tage; reiche KI-Länder unterstützen so ihre Verbündeten.
+
 Mit „Tribut fordern“ verlangst du von einem klar unterlegenen Nachbarn einige Monate seines Einkommens, ohne Krieg; das kostet Beziehung und etwas Bedrohung. Auch starke KI-Nachbarn fordern Tribut von dir: Zahlst du nicht binnen 30 Tagen, greifen sie oft an.
 
 Großprojekte geben dem Gold im Spätspiel ein Ziel: Handelsnetz (+15 % Einkommen), Festungsring (längere Belagerung der Hauptstadt), Militärakademie (+6 % Kampfkraft), Verwaltungsreform (halbe Verwaltungskosten) und Wehrreform (+25 % Rekruten). Eins zur Zeit, ein Jahr Bauzeit, jedes weitere kostet 50 % mehr; auch die KI baut sie.

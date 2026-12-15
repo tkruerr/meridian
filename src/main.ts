@@ -3,7 +3,7 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO, setDiploPalette } from './render/map';
 import {
-  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt,
   type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
@@ -209,6 +209,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'allianceOffer': if (e.to === p) addOffer(e.from, 'alliance'); break;
       case 'tributeDemand': if (e.to === p) addOffer(e.from, 'tribute'); break;
       case 'worldEvent': key = (e.on ? 'ev_world_' : 'ev_worldEnd_') + e.kind; keys = e.continent ? { cont: 'cont_' + e.continent } : undefined; cls = e.on ? (e.kind === 'boom' ? 'good' : 'bad') : 'good'; break;
+      case 'subsidy': if (e.by === p || e.to === p) { key = e.by === p ? 'ev_subsidy' : 'ev_subsidyUs'; ids = { by: e.by, to: e.to }; gold = e.gold; cls = 'good'; } break;
       case 'incited': if (e.by === p || e.target === p) { key = e.by === p ? 'ev_incited' : 'ev_incitedUs'; ids = { by: e.by, target: e.target }; cls = e.by === p ? 'good' : 'bad'; } break;
       case 'revolt': key = 'ev_revolt'; ids = { c: e.country, from: e.from }; cls = e.from === p ? 'bad' : ''; break;
       case 'tribute': if (e.from === p || e.to === p) {
@@ -279,6 +280,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'tribute': return e.paid && e.from === p ? 'triumph' : null;
     case 'revolt': return e.from === p ? 'alarm' : null;
     case 'project': return e.country === p && e.done ? 'triumph' : null;
+    case 'subsidy': return e.to === p ? 'peace' : null;
     case 'guarantee': return e.of === p && e.on ? 'peace' : null;
     case 'armyDestroyed': return e.owner === p ? 'loss' : null;
     case 'recruitFailed': return e.country === p ? 'deny' : null;
@@ -683,6 +685,7 @@ function act(a: string, v: number) {
     case 'selArmy': { const a = s.armies.find((x) => x.id === v && x.owner === p); if (a) { selected.clear(); selected.add(a.id); view.selectedCountry = -1; audio.play('select'); centerOn(a.cell); } break; }
     case 'tribute': applyCommand(s, p, { t: 'demandTribute', target: v }); break;
     case 'incite': applyCommand(s, p, { t: 'incite', target: v }); break;
+    case 'subsidize': applyCommand(s, p, { t: 'subsidize', target: v }); break;
     case 'payTribute': applyCommand(s, p, { t: 'answerTribute', target: v, pay: true }); dropOffers(v, ['tribute']); break;
     case 'refuseTribute': applyCommand(s, p, { t: 'answerTribute', target: v, pay: false }); dropOffers(v, ['tribute']); break;
     case 'build': if (PROJECTS[v]) applyCommand(s, p, { t: 'build', project: PROJECTS[v] }); break;
@@ -866,6 +869,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'reparations': return e.from === p || e.to === p;
     case 'tribute': return (e.from === p || e.to === p) && e.paid;
     case 'project': return e.country === p && e.done;
+    case 'subsidy': return e.to === p || e.by === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;
     default: return false;
@@ -1273,6 +1277,12 @@ function diploButtons(c: number): string {
     }
     const wait = s.countries[p].nextImprove > s.day;
     b.push(`<button data-a="improve" data-v="${c}" ${canImproveRelations(s, p, c) ? '' : 'disabled'}>${esc(wait ? t('improveWait', { date: fdate(s.countries[p].nextImprove) }) : t('improve', { cost: fmt(improveCost(s, p)) }))}</button>`);
+  }
+  // Kriegshilfe für ein Land, das gerade Krieg führt (nicht gegen uns)
+  if (c !== p && !atWar(s, p, c) && enemiesOf(s, c).length > 0) {
+    const next = s.countries[p].nextSubsidy ?? 0;
+    const label = next > s.day ? t('subsidyWait', { date: fdate(next) }) : t('subsidy', { cost: fmt(subsidyCost(s, p)) });
+    b.push(`<button data-a="subsidize" data-v="${c}" ${canSubsidize(s, p, c) ? '' : 'disabled'} title="${esc(t('subsidyHint', { list: names(enemiesOf(s, c)) }))}">${icon('Coins')}${esc(label)}</button>`);
   }
   const restless = restlessLands(s, c);
   if (restless.length && s.countries[c].overlord !== p && !allied(s, p, c)) {

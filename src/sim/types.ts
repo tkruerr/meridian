@@ -51,6 +51,7 @@ export interface Country {
   overlord: number; // Lehnsherr (Länder-ID) oder -1
   fellOn?: number; // Spieltag, an dem das Land erobert wurde (Eingliederung seiner Gebiete)
   weary?: number; // Kriegsmüdigkeit 0…1
+  nextSubsidy?: number; // ab diesem Tag ist wieder Kriegshilfe möglich
   incitedUntil?: number; // bis zu diesem Tag schürt ein Rivale Aufstände in diesem Land
   lastRevolt?: number; // Spieltag des letzten Aufstands gegen dieses Land
   nextDemand?: number; // frühester Spieltag für die nächste Tributforderung
@@ -160,6 +161,7 @@ export type GameEvent =
   | { type: 'reparations'; from: number; to: number; gold: number; cells: number }
   | { type: 'revolt'; country: number; from: number }
   | { type: 'incited'; by: number; target: number }
+  | { type: 'subsidy'; by: number; to: number; gold: number }
   | { type: 'worldEvent'; kind: WorldEventKind; continent?: Continent; on: boolean }
   | { type: 'tributeDemand'; from: number; to: number }
   | { type: 'tribute'; from: number; to: number; gold: number; paid: boolean }

@@ -160,3 +160,9 @@ export const CONTINENT_HOLD_DAYS = 90; // ein Kontinent ein Vierteljahr
 export const PROSPERITY_DAYS = 3650; // 10 Jahre höchstes Einkommen in Folge
 export const SURVIVAL_YEARS = 25;
 export const TIME_LIMIT_YEARS = 50;
+
+// Kriegshilfe: Gold an ein Land im Krieg, das bessert die Beziehung und stärkt es gegen seinen Gegner
+export const SUBSIDY_DAYS = 60; // Tage eigenes Einkommen
+export const REL_SUBSIDY = 15;
+export const REL_SUBSIDY_ENEMY = -10; // beim Gegner des Empfängers
+export const SUBSIDY_COOLDOWN_DAYS = 90;

@@ -4,12 +4,13 @@
 import { AI_MAX_ARMIES, MIN_RECRUIT, OVEREXTENSION_LIMIT, TRIBUTE_POWER_RATIO, WAR_GRACE_DAYS, overextension } from './balance';
 import { canRally, rally, rallyCost, annex, annexCost, canAnnex, canInvest, invest, investCost, canDeclareWar, declareWar, aiAcceptsPeace, aiWarGoalReached, offerPeace, orderMove, recruit, recruitCost } from './actions';
 import { aiDiplomacy, defensePower } from './ai-diplomacy';
-import { isReconquest, relation, vassalsOf } from './diplomacy';
+import { alliesOf, isReconquest, relation, vassalsOf } from './diplomacy';
 import { cellDistance } from './grid';
 import { rand } from './rng';
 import { PROJECTS, projectCost, startProject } from './projects';
 import { canDemandTribute, demandTribute, tributeAnswer } from './tribute';
 import { canIncite, incite, inciteCost } from './revolt';
+import { canSubsidize, subsidize, subsidyCost } from './subsidy';
 import { enemiesOf, findWar } from './state';
 import { NONE, type Army, type GameState } from './types';
 
@@ -76,6 +77,11 @@ function think(s: GameState, id: number): void {
   // 1b''''. Reiche Länder schüren Aufstände beim Erzfeind
   if (rand(s) < 0.004 && c.treasury > 3 * inciteCost(s, id)) {
     for (const n of st.neighbors) if (relation(s, id, n) <= -40 && canIncite(s, id, n)) { incite(s, id, n); break; }
+  }
+
+  // 1b'''''. Reiche Länder helfen Verbündeten, die allein Krieg führen, mit Gold
+  if (enemies.length === 0 && rand(s) < 0.01 && c.treasury > 4 * subsidyCost(s, id)) {
+    for (const a of alliesOf(s, id)) if (canSubsidize(s, id, a)) { subsidize(s, id, a); break; }
   }
 
   // 1c. Langjährige Vasallen gelegentlich eingliedern, wenn genug Gold übrig ist

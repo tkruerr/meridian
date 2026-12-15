@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildScenario, encodeRle, decodeRle } from '../src/data/scenario';
-import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, hasAccess, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, adminShare, mercsAvailable, nextMercDay, heldCoreOf, reparations, decodeReplayFrame, replayFrameAt } from '../src/sim';
+import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, hasAccess, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, adminShare, mercsAvailable, nextMercDay, heldCoreOf, reparations, decodeReplayFrame, replayFrameAt, canSubsidize, subsidyCost } from '../src/sim';
 import { ADMIN_MAX, MIN_RECRUIT } from '../src/sim/balance';
 import { aiAcceptsPeace, aiWarGoalReached, canRally, vassalize } from '../src/sim/actions';
 import { wearyStep } from '../src/sim/tick';
@@ -675,5 +675,27 @@ describe('Kartenwiedergabe', () => {
     expect(hits).toBeGreaterThan(0);
     // Mit dem Spielstand gespeichert
     expect(loadGame(saveGame(s)).replay).toEqual(s.replay);
+  });
+});
+
+describe('Kriegshilfe', () => {
+  it('zahlt Gold an ein Land im Krieg, bessert die Beziehung und verärgert den Gegner', () => {
+    const s = createGame(scn, 3);
+    const pol = byTag(s, 'POL'), deu = byTag(s, 'DEU'), giver = byTag(s, 'FR1');
+    expect(canSubsidize(s, giver, pol)).toBe(false); // Polen führt keinen Krieg
+    expect(applyCommand(s, deu, { t: 'declareWar', target: pol })).toBe(true);
+    s.countries[giver].treasury = 10000;
+    const cost = subsidyCost(s, giver);
+    const g0 = s.countries[pol].treasury, r0 = relation(s, giver, pol), e0 = relation(s, giver, deu);
+    expect(applyCommand(s, giver, { t: 'subsidize', target: pol })).toBe(true);
+    expect(s.countries[pol].treasury).toBeCloseTo(g0 + cost);
+    expect(s.countries[giver].treasury).toBeCloseTo(10000 - cost);
+    expect(relation(s, giver, pol)).toBeGreaterThan(r0);
+    expect(relation(s, giver, deu)).toBeLessThan(e0);
+    // Erst nach 90 Tagen wieder; nie an den eigenen Kriegsgegner
+    expect(canSubsidize(s, giver, pol)).toBe(false);
+    s.day += 91;
+    expect(canSubsidize(s, giver, pol)).toBe(true);
+    expect(canSubsidize(s, pol, deu)).toBe(false);
   });
 });
