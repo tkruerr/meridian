@@ -3,7 +3,7 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO, setDiploPalette } from './render/map';
 import {
-  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -1238,9 +1238,11 @@ function diploButtons(c: number): string {
     if (s.countries[c].overlord !== p) {
       const can = canDeclareWar(s, p, c);
       const join = can ? warJoiners(s, p, c) : [];
-      const tip = join.length ? t('warJoin', { list: names(join) }) : can ? t('warAlone') : '';
+      const back = heldCoreCells(s, p, c);
+      const tip = (join.length ? t('warJoin', { list: names(join) }) : can ? t('warAlone') : '') + (back >= 5 ? ' ' + t('warReconquest', { n: back }) : '');
       b.push(`<button class="war" data-a="war" data-v="${c}" ${can ? '' : 'disabled'} title="${esc(tip)}">${icon('Swords')}${esc(t('declare'))}</button>`);
       if (join.length) warHint = t('warJoin', { list: names(join) });
+      if (can && back >= 5) hint = t('warReconquest', { n: back });
     }
     if (allied(s, p, c)) { b.push(`<button data-a="unally" data-v="${c}">${esc(t('breakAlliance'))}</button>`); hint = t('allianceHint'); }
     else if (s.countries[c].overlord !== p) {

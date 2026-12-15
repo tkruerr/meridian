@@ -4,7 +4,7 @@
 import { AI_MAX_ARMIES, MIN_RECRUIT, OVEREXTENSION_LIMIT, TRIBUTE_POWER_RATIO, WAR_GRACE_DAYS, overextension } from './balance';
 import { canRally, rally, rallyCost, annex, annexCost, canAnnex, canInvest, invest, investCost, canDeclareWar, declareWar, aiAcceptsPeace, aiWarGoalReached, offerPeace, orderMove, recruit, recruitCost } from './actions';
 import { aiDiplomacy, defensePower } from './ai-diplomacy';
-import { relation, vassalsOf } from './diplomacy';
+import { isReconquest, relation, vassalsOf } from './diplomacy';
 import { cellDistance } from './grid';
 import { rand } from './rng';
 import { PROJECTS, projectCost, startProject } from './projects';
@@ -98,7 +98,7 @@ function think(s: GameState, id: number): void {
     for (const n of st.neighbors) {
       if (!canDeclareWar(s, id, n)) continue;
       // Verbündete des Ziels schrecken ab, gute Beziehungen auch
-      const ratio = (defensePower(s, n) / Math.max(1, mine)) * (1 + relation(s, id, n) / 200);
+      const ratio = (defensePower(s, n) / Math.max(1, mine)) * (1 + relation(s, id, n) / 200) * (isReconquest(s, id, n) ? 0.7 : 1);
       if (ratio < bestRatio) { bestRatio = ratio; best = n; }
     }
     if (best >= 0) declareWar(s, id, best);

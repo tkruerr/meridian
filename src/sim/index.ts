@@ -16,3 +16,4 @@ export { PROJECTS, canBuild, hasProject, projectCost } from './projects';
 export { canDemandTribute, tributeAmount, tributeAnswer } from './tribute';
 export { revoltChance } from './revolt';
 export { vassalLoyalty } from './ai-diplomacy';
+export { heldCoreCells } from './diplomacy';

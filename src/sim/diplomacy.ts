@@ -23,6 +23,7 @@ import {
   THREAT_NOTICE,
   THREAT_GROWTH,
   THREAT_WAR,
+  RECONQUEST_MIN_CELLS,
   TRIBUTE_SHARE,
 } from './balance';
 import { atWar, hasTruce, rebuildAccessMatrix, rebuildWarMatrix } from './state';
@@ -217,11 +218,21 @@ export function warJoiners(s: GameState, a: number, b: number): number[] {
  * Verbündete, Lehnsherr und Vasallen von b treten dem Krieg gegen a bei; Vasallen von a kämpfen für a.
  * Beitritte lösen keine weiteren Beitritte aus, damit kein Weltkrieg aus einem Grenzkonflikt wird.
  */
+/** Kernfelder von `a`, die `b` hält: ein Kriegsgrund, der niemanden beunruhigt. */
+export function heldCoreCells(s: GameState, a: number, b: number): number {
+  let n = 0;
+  for (let k = 0; k < s.landCells.length; k++) { const i = s.landCells[k]; if (s.core[i] === a && s.owner[i] === b) n++; }
+  return n;
+}
+export function isReconquest(s: GameState, a: number, b: number): boolean {
+  return heldCoreCells(s, a, b) >= RECONQUEST_MIN_CELLS;
+}
+
 export function onWarDeclared(s: GameState, a: number, b: number, independence = false): void {
   addRelation(s, a, b, REL_WAR_TARGET);
   // Wer ein Land angreift, das er selbst garantiert, bricht sein Wort
   if (guarantees(s, a, b)) revokeGuarantee(s, a, b, REL_BREAK_GUARANTEE);
-  if (!independence) {
+  if (!independence && !isReconquest(s, a, b)) {
     addThreat(s, a, THREAT_WAR);
     for (const al of alliesOf(s, b)) addRelation(s, a, al, REL_WAR_ALLY);
     for (const n of s.stats[b].neighbors) if (n !== a) addRelation(s, a, n, REL_WAR_NEIGHBOR);
