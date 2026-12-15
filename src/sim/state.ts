@@ -1,6 +1,7 @@
 import {
   KM_PER_DEG,
   START_TREASURY_DAYS,
+  BASE_INCOME,
   UPKEEP_PER_1000_PER_DAY,
   OCCUPIED_INCOME,
   cellIncomeOf,
@@ -207,7 +208,11 @@ export function updateStats(s: GameState): void {
     x.armyStrength += a.strength;
     x.upkeep += (a.strength / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[a.owner].costFactor;
   }
-  for (const c of s.countries) st[c.id].manpowerCap = manpowerCapFromPop(st[c.id].pop);
+  for (const c of s.countries) {
+    const x = st[c.id];
+    x.manpowerCap = manpowerCapFromPop(x.pop);
+    if (x.cells > x.occupied) x.income += BASE_INCOME * c.costFactor;
+  }
 }
 
 // Wiederverwendete Puffer für updateGeography (vermeidet ~5 MB Neuanlage je Aufruf)

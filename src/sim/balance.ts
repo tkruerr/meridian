@@ -8,6 +8,7 @@ export const UPKEEP_PER_1000_PER_DAY = 0.0015; // Gold (× costFactor)
 export const MANPOWER_BASE = 16000; // × (Einwohner in Mio.)^0.6
 export const MANPOWER_REGEN_YEARS = 3; // so lange dauert es, die Reserve wieder aufzufüllen
 export const OCCUPIED_INCOME = 0.5; // Einkommen aus besetzten (Nicht-Kern-)Gebieten
+export const BASE_INCOME = 0.04; // Grundeinkommen je Land und Tag (× costFactor): auch Kleinstaaten können eine Armee halten
 export const START_TREASURY_DAYS = 120; // Startkasse = so viele Tage Einkommen
 
 export const SPEED_LAND = 0.6; // Zellen pro Tag

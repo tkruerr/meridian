@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildScenario, encodeRle, decodeRle } from '../src/data/scenario';
-import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE } from '../src/sim';
+import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY } from '../src/sim';
+import { MIN_RECRUIT } from '../src/sim/balance';
 import { aiWarGoalReached } from '../src/sim/actions';
 import { occupyAround, siegeDays, updateGuard } from '../src/sim/war';
 
@@ -30,6 +31,16 @@ describe('Simulation', () => {
     expect(de.income).toBeGreaterThan(0);
     expect(s.countries[byTag(s, 'DEU')].treasury).toBeGreaterThan(0);
     expect(dateOf(s)).toBe('2026-01-01');
+  });
+
+  it('lässt auch Kleinstaaten eine Armee halten', () => {
+    const s = createGame(scn, 1);
+    for (const c of s.countries) {
+      const st = s.stats[c.id];
+      if (!c.alive || st.manpowerCap < MIN_RECRUIT) continue;
+      const upkeep = (Math.min(ARMY_SIZE, st.manpowerCap) / 1000) * UPKEEP_PER_1000_PER_DAY * c.costFactor;
+      expect(upkeep, c.tag).toBeLessThan(st.income);
+    }
   });
 
   it('ist deterministisch', () => {

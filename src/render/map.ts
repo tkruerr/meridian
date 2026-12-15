@@ -66,8 +66,8 @@ export class MapView {
     const sprite = new Sprite(this.tex);
     sprite.scale.set(CELL / SUB);
     this.viewport.addChild(sprite, this.labels, this.armyG, this.selG, this.badges, this.markG);
-    this.viewport.fit(true, worldW * 0.6, worldH * 0.6);
-    this.viewport.moveCenter(worldW * 0.53, worldH * 0.33);
+    this.viewport.fit(true, worldW * 0.86, worldH * 0.6);
+    this.viewport.moveCenter(worldW * 0.52, worldH * 0.36);
   }
 
   /** Zellindex unter einer Bildschirmposition. */
