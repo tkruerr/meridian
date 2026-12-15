@@ -2,7 +2,7 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO } from './render/map';
 import {
-  CONTINENTS, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, capitalBesieged, recruitCell, investCost, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, capitalBesieged, recruitCell, investCost, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -554,6 +554,7 @@ function setSpeed(v: number) { speed = v; if (v) lastSpeed = v; render(); }
 
 function act(a: string, v: number) {
   const p = s.player;
+  hoverKey = ''; // Tooltip nach einer Aktion beim nächsten Mausschritt neu aufbauen
   switch (a) {
     case 'speed': if (gameOver) return; setSpeed(v); return;
     case 'spectate': gameOver = false; s.player = -1; selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
@@ -892,13 +893,14 @@ function diploButtons(c: number): string {
     b.push(`<button class="war" data-a="independence" data-v="${c}">${icon('Swords')}${esc(t('independence'))}</button>`);
     hint = t('vassalHint', { o: name(c) });
   } else if (atWar(s, p, c)) {
-    b.push(`<button data-a="peace" data-v="${c}">${icon('Handshake')}${esc(t('peace'))}</button>`);
+    const yes = aiAcceptsPeace(s, c, p);
+    b.push(`<button data-a="peace" data-v="${c}" title="${esc(t(yes ? 'peaceYes' : 'peaceNo'))}">${icon('Handshake')}${esc(t('peace'))}</button>`);
     // Die KI nimmt eine Unterwerfung erst ab +50 Kriegsbilanz an; vorher ist der Knopf aus und sagt, warum.
     const w = findWar(s, p, c);
     const score = w ? warScore(s, w, p) : 0;
     const why = !canVassalize(s, p, c) ? t('vassalNoBigger') : score < VASSAL_DEMAND_SCORE ? t('vassalNoScore', { v: Math.round(score * 100) }) : '';
     b.push(`<button data-a="vassal" data-v="${c}" ${why ? `disabled title="${esc(why)}"` : ''}>${icon('Crown')}${esc(t('demandVassal'))}</button>`);
-    if (why) hint = why;
+    hint = t(yes ? 'peaceYes' : 'peaceNo') + (why ? ' · ' + why : '');
   } else {
     if (s.countries[c].overlord === p) {
       const day = annexDay(s, p, c);
