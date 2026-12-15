@@ -56,6 +56,7 @@ import type { Army, GameState, ProjectId, War } from './types';
 import { startProject } from './projects';
 import { answerTribute, demandTribute } from './tribute';
 import { incite } from './revolt';
+import { subsidize } from './subsidy';
 
 export type PeaceTerms = 'status' | 'vassal' | 'gold';
 
@@ -78,6 +79,7 @@ export type Command =
   | { t: 'build'; project: ProjectId }
   | { t: 'demandTribute'; target: number }
   | { t: 'incite'; target: number }
+  | { t: 'subsidize'; target: number }
   | { t: 'answerTribute'; target: number; pay: boolean }
   | { t: 'annex'; target: number }
   | { t: 'merge'; ids: number[] }
@@ -142,6 +144,8 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return rally(s, who);
     case 'incite':
       return incite(s, who, cmd.target);
+    case 'subsidize':
+      return subsidize(s, who, cmd.target);
     case 'demandTribute':
       return demandTribute(s, who, cmd.target);
     case 'answerTribute':

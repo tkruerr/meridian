@@ -20,3 +20,4 @@ export { heldCoreCells } from './diplomacy';
 export { canIncite, inciteCost, restlessLands } from './revolt';
 export { worldIncomeFactor } from './worldevents';
 export { REPLAY_INTERVAL, decodeReplayFrame, recordReplay, replayFrameAt, type ReplayFrame } from './replay';
+export { canSubsidize, subsidize, subsidyCost } from './subsidy';
