@@ -116,7 +116,7 @@ const de = {
   // Diplomatie
   relations: 'Beziehung', threat: 'Bedrohung', status: 'Status',
   st_ally: 'Verbündet', st_vassal: 'Dein Vasall', st_overlord: 'Dein Lehnsherr', st_vassalOf: 'Vasall von {{o}}',
-  allies: 'Verbündete', vassals: 'Vasallen', overlord: 'Lehnsherr', none: 'keine',
+  atWarWith: 'Im Krieg mit', allies: 'Verbündete', vassals: 'Vasallen', overlord: 'Lehnsherr', none: 'keine',
   proposeAlliance: 'Bündnis anbieten', breakAlliance: 'Bündnis auflösen',
   improve: 'Beziehungen verbessern ({{cost}} Gold)', improveWait: 'Beziehungen verbessern (ab {{date}})',
   demandVassal: 'Unterwerfung fordern', independence: 'Unabhängigkeit erklären',
@@ -274,7 +274,7 @@ const en: typeof de = {
   // Diplomacy
   relations: 'Relations', threat: 'Threat', status: 'Status',
   st_ally: 'Allied', st_vassal: 'Your vassal', st_overlord: 'Your overlord', st_vassalOf: 'Vassal of {{o}}',
-  allies: 'Allies', vassals: 'Vassals', overlord: 'Overlord', none: 'none',
+  atWarWith: 'At war with', allies: 'Allies', vassals: 'Vassals', overlord: 'Overlord', none: 'none',
   proposeAlliance: 'Offer alliance', breakAlliance: 'Break alliance',
   improve: 'Improve relations ({{cost}} gold)', improveWait: 'Improve relations (from {{date}})',
   demandVassal: 'Demand submission', independence: 'Declare independence',

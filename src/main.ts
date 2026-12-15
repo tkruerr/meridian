@@ -1223,6 +1223,9 @@ function diploRows(c: number): string {
     const gs = guaranteedBy(s, c);
     if (gs.length) rows.push(`<dt title="${esc(t('guaranteeHint'))}">${esc(t('guaranteesOut'))}</dt><dd>${esc(names(gs))}</dd>`);
   }
+  // Kriege des Landes, auch fremde: wichtig für Kriegshilfe, Bündnisse und den richtigen Moment zum Angriff
+  const foes = enemiesOf(s, c).filter((e) => e !== p);
+  if (c !== p && foes.length) rows.push(`<dt>${esc(t('atWarWith'))}</dt><dd class="bad">${esc(names(foes))}</dd>`);
   const gb = guarantorsOf(s, c);
   if (gb.length) rows.push(`<dt title="${esc(t('guaranteeHint'))}">${esc(t('guaranteedBy'))}</dt><dd>${esc(names(gb))}</dd>`);
   return rows.join('');
