@@ -79,6 +79,8 @@ function showTip(k: TipKey) {
   render();
 }
 // Größe der Bedienelemente (Barrierefreiheit, kleine oder sehr große Bildschirme), gespeichert im Browser
+// Protokoll: Weltgeschehen nur aus deiner Nähe (Nachbarn, Partner, Gegner, die fünf Großmächte)
+let logNear = (() => { try { return localStorage.getItem('meridian.near') !== '0'; } catch { return true; } })();
 let colorblind = (() => { try { return localStorage.getItem('meridian.cb') === '1'; } catch { return false; } })();
 const UI_SCALES = [0.9, 1, 1.15, 1.3, 1.5];
 let uiScale = (() => { try { const v = Number(localStorage.getItem('meridian.uiScale')); return UI_SCALES.includes(v) ? v : 1; } catch { return 1; } })();
@@ -183,6 +185,7 @@ function handleEvents(evs: GameEvent[]) {
   const autoPause = !!pauseWhy;
   let tipLater: TipKey | null = null;
   if (autoPause) speed = 0;
+  let near: Set<number> | null = null;
   for (const e of evs) {
     if (e.type === 'war' && joins.has(`${e.a}>${e.b}`)) { const snd = eventSound(e, p); if (snd) audio.play(snd); continue; }
     const snd = eventSound(e, p);
@@ -235,6 +238,7 @@ function handleEvents(evs: GameEvent[]) {
     }
     if (!key) continue;
     if (p >= 0 && !cls && !['war', 'peace', 'capital', 'eliminated', 'allianceFormed', 'vassalized', 'annexed', 'independence', 'coalition', 'revolt'].includes(e.type)) continue;
+    if (p >= 0 && !cls && logNear && !Object.values(ids).some((x) => (near ??= nearSet(p)).has(x))) continue;
     // Mehrere Länder, die am selben Tag derselben Seite beistehen, in einer Zeile zusammenfassen
     const top = log[0];
     if (e.type === 'callToArms' && top && top.day === s.day && (top.key === 'ev_callToArms' || top.key === 'ev_callToArmsMany')
@@ -373,6 +377,7 @@ function bindInput() {
   soundPanel.addEventListener('input', (e) => {
     const el = e.target as HTMLInputElement;
     if (el.name.startsWith('pause_')) { pauseOn[el.name.slice(6) as PauseKey] = el.checked; savePause(); return; }
+    if (el.name === 'near') { logNear = el.checked; try { localStorage.setItem('meridian.near', logNear ? '1' : '0'); } catch { /* egal */ } return; }
     if (el.name === 'colorblind') {
       colorblind = el.checked;
       try { localStorage.setItem('meridian.cb', colorblind ? '1' : '0'); } catch { /* egal */ }
@@ -810,6 +815,7 @@ function renderSound() {
     <h3>${esc(t('uiScale'))}</h3>
     <div class="row">${UI_SCALES.map((v) => `<button data-a="uiScale" data-v="${v}" aria-pressed="${v === uiScale}">${Math.round(v * 100)} %</button>`).join('')}</div>
     <label class="check"><input type="checkbox" name="colorblind" ${colorblind ? 'checked' : ''}><span>${esc(t('colorblind'))}</span></label>
+    <label class="check"><input type="checkbox" name="near" ${logNear ? 'checked' : ''}><span>${esc(t('logNear'))}</span></label>
     <h3>${esc(t('pauseTitle'))}</h3>
     ${PAUSE_KEYS.map((k) => `<label class="check"><input type="checkbox" name="pause_${k}" ${pauseOn[k] ? 'checked' : ''}><span>${esc(t('pause_' + k))}</span></label>`).join('')}`;
 }
@@ -818,7 +824,7 @@ function renderSound() {
 function syncSound() {
   if (!soundOpen) return;
   for (const el of soundPanel.querySelectorAll('input')) {
-    if (el.name.startsWith('pause_') || el.name === 'colorblind') continue;
+    if (el.name.startsWith('pause_') || el.name === 'colorblind' || el.name === 'near') continue;
     const k = el.name as 'master' | 'music' | 'sfx' | 'muted';
     if (k === 'muted') el.checked = audio.settings.muted;
     else { el.value = String(Math.round(audio.settings[k] * 100)); el.nextElementSibling!.textContent = el.value; }
@@ -829,6 +835,15 @@ function syncSound() {
 function logTarget(l: (typeof log)[number]): number {
   const ids = Object.values(l.ids);
   return ids.find((id) => id !== s.player && s.countries[id]?.alive) ?? ids.find((id) => s.countries[id]?.alive) ?? -1;
+}
+
+/** Länder, deren Geschehen den Spieler angeht: er selbst, Nachbarn, Partner, Gegner und die fünf Größten. */
+function nearSet(p: number): Set<number> {
+  const k = s.countries[p];
+  const set = new Set<number>([p, ...s.stats[p].neighbors, ...alliesOf(s, p), ...vassalsOf(s, p), ...enemiesOf(s, p), ...guarantorsOf(s, p), ...guaranteedBy(s, p)]);
+  if (k.overlord >= 0) set.add(k.overlord);
+  for (const r of ranking(s).slice(0, 5)) set.add(r.id);
+  return set;
 }
 
 /** Große Wendepunkte, die das Spielerland selbst betreffen, für die Chronik. */
