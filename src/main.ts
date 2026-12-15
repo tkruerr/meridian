@@ -1129,6 +1129,11 @@ function situation(): string {
   else if (st.upkeep > st.income) items.push({ cls: 'bad', text: t('sit_loss', { v: fmt(st.upkeep - st.income) }) });
   if (k.threat >= THREAT_COALITION - 10) items.push({ cls: 'bad', text: t('sit_threat', { n: Math.round(k.threat), max: THREAT_COALITION }) });
   if ((k.weary ?? 0) >= 0.5) items.push({ cls: 'bad', text: t('sit_weary', { n: Math.round((k.weary ?? 0) * 100) }) });
+  // Wer hält Kernland, ohne dass Krieg herrscht? Zurückholen geht nur mit einem neuen Krieg.
+  const lost = new Map<number, number>();
+  for (let j = 0; j < s.landCells.length; j++) { const i = s.landCells[j], o = s.owner[i]; if (s.core[i] === p && o !== p && o < s.countries.length && !atWar(s, p, o)) lost.set(o, (lost.get(o) ?? 0) + 1); }
+  const top = [...lost].sort((a, b) => b[1] - a[1])[0];
+  if (top && top[1] >= 5) items.push({ cls: 'bad', text: t('sit_lost', { c: name(top[0]), n: top[1] }), c: top[0] });
   for (const d of s.tributeDemands ?? []) if (d.to === p) items.push({ cls: 'bad', text: t('sit_tribute', { c: name(d.from), date: fdate(d.until) }), c: d.from });
   for (const w of s.wars) {
     if (w.a !== p && w.b !== p) continue;
