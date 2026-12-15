@@ -48,6 +48,7 @@ import {
   onWarDeclared,
   openWar,
   vassalsOf,
+  relation,
 } from './diplomacy';
 import { cellDistance } from './grid';
 import { PathFinder } from './path';
@@ -174,7 +175,7 @@ export function canDeclareWar(s: GameState, a: number, b: number): boolean {
 
 export function declareWar(s: GameState, a: number, b: number): boolean {
   if (!canDeclareWar(s, a, b)) return false;
-  openWar(s, a, b);
+  openWar(s, a, b, relation(s, a, b));
   onWarDeclared(s, a, b);
   return true;
 }

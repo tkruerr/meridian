@@ -136,7 +136,7 @@ export interface Truce {
 }
 
 export type GameEvent =
-  | { type: 'war'; a: number; b: number }
+  | { type: 'war'; a: number; b: number; rel?: number } // rel: Beziehung vor der Kriegserklärung
   | { type: 'peace'; a: number; b: number }
   | { type: 'peaceOffer'; from: number; to: number }
   | { type: 'peaceRejected'; from: number; to: number }

@@ -192,7 +192,7 @@ export function breakAlliance(s: GameState, a: number, b: number, by: number, pe
 // ---------- Kriege ----------
 
 /** Legt einen Krieg an, ohne Bedingungen zu prüfen. */
-export function openWar(s: GameState, a: number, b: number): War {
+export function openWar(s: GameState, a: number, b: number, rel?: number): War {
   const war: War = {
     a, b, start: s.day, takenA: 0, takenB: 0,
     cellsA0: s.stats[a].cells, cellsB0: s.stats[b].cells, lastOffer: s.day,
@@ -200,7 +200,7 @@ export function openWar(s: GameState, a: number, b: number): War {
   };
   s.wars.push(war);
   rebuildWarMatrix(s);
-  s.events.push({ type: 'war', a, b });
+  s.events.push(rel === undefined ? { type: 'war', a, b } : { type: 'war', a, b, rel });
   return war;
 }
 
