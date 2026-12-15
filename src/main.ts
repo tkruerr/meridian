@@ -938,13 +938,30 @@ function rankPanel(): string {
     <p class="hint">${esc(t('scoreHint'))}</p></div>`;
 }
 
+/** Bilanz für das Ergebnisfenster: Platz, Fläche gegenüber dem Start, Vasallen, Spieldauer. */
+function resultStats(): string {
+  const p = s.player;
+  let start = 0;
+  for (let k = 0; k < s.landCells.length; k++) if (s.core[s.landCells[k]] === p) start++;
+  const now = s.stats[p].cells;
+  const pct = start ? Math.round(((now - start) / start) * 100) : 0;
+  const rank = ranking(s).findIndex((r) => r.id === p) + 1;
+  const vassals = s.countries.filter((c) => c.alive && c.overlord === p).length;
+  const years = (s.day / 365).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 1 });
+  return `<dl class="stats">
+    <dt>${esc(t('resRank'))}</dt><dd>${rank}.</dd>
+    <dt>${esc(t('resLand'))}</dt><dd>${pct >= 0 ? '+' : ''}${pct} %</dd>
+    <dt>${esc(t('vassals'))}</dt><dd>${vassals}</dd>
+    <dt>${esc(t('resYears'))}</dt><dd>${years}</dd></dl>`;
+}
+
 function resultPanel(): string {
   const r = s.result!;
   const gname = t('goal_' + r.goal);
   const text = r.won ? t('wonText', { goal: gname }) : !s.countries[s.player]?.alive ? t('lostText_eliminated') : t('lostText_goal', { goal: gname });
   const alive = s.player >= 0 && s.countries[s.player].alive;
   return `<div class="saves result" role="dialog"><h2>${icon(r.won ? 'Trophy' : 'Swords')}${esc(r.won ? t('won') : t('lost'))}</h2>
-    <p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>
+    <p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>${alive ? resultStats() : ''}
     <div class="row">${alive ? `<button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
 }
 
