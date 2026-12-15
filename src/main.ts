@@ -234,6 +234,7 @@ function handleEvents(evs: GameEvent[]) {
       continue;
     }
     log.unshift({ day: s.day, key, ids, keys, gold, cls });
+    if (p >= 0 && involves(e, p)) addChronicle({ day: s.day, key, ids, keys, gold, cls });
   }
   if (autoPause) log.unshift({ day: s.day, key: pauseWhy, ids: {}, cls: 'bad' });
   if (tipLater) showTip(tipLater);
@@ -804,6 +805,36 @@ function logTarget(l: (typeof log)[number]): number {
   return ids.find((id) => id !== s.player && s.countries[id]?.alive) ?? ids.find((id) => s.countries[id]?.alive) ?? -1;
 }
 
+/** Große Wendepunkte, die das Spielerland selbst betreffen, für die Chronik. */
+function involves(e: GameEvent, p: number): boolean {
+  switch (e.type) {
+    case 'war': case 'peace': case 'allianceFormed': case 'allianceBroken': return e.a === p || e.b === p;
+    case 'capital': case 'eliminated': return e.country === p || e.by === p;
+    case 'vassalized': case 'independence': case 'annexed': return e.vassal === p || e.overlord === p;
+    case 'coalition': return e.against === p;
+    case 'guarantee': return e.by === p || e.of === p;
+    case 'reparations': return e.from === p || e.to === p;
+    case 'victory': return true;
+    default: return false;
+  }
+}
+const CHRONICLE_MAX = 300;
+function addChronicle(l: NonNullable<GameState['chronicle']>[number]) {
+  const c = (s.chronicle ??= []);
+  // Koalitionen kommen oft in Wellen: nur die erste Meldung innerhalb von 60 Tagen festhalten
+  if (l.key === 'ev_coalition' && c.some((x) => x.key === l.key && l.day - x.day < 60)) return;
+  c.push(l);
+  if (c.length > CHRONICLE_MAX) c.splice(0, c.length - CHRONICLE_MAX);
+}
+
+/** Chronik als Liste (neueste unten), für Endbildschirm und Ranglistenfenster. */
+function chronicleList(max: number): string {
+  const c = s.chronicle ?? [];
+  if (!c.length) return '';
+  const rows = c.slice(-max).map((l) => `<li class="${l.cls}"><span>${esc(fdate(l.day))}</span>${esc(logText(l))}</li>`).join('');
+  return `<div class="chron"><h3>${esc(t('chronicle'))}</h3><ol>${rows}</ol></div>`;
+}
+
 function logText(l: (typeof log)[number]): string {
   const o: Record<string, string> = {};
   for (const k in l.ids) o[k] = name(l.ids[k]);
@@ -1153,7 +1184,7 @@ function rankPanel(): string {
   return `<div class="saves rank" role="dialog" aria-label="${esc(t('ranking'))}">
     <h2>${icon('Trophy')}${esc(t('ranking'))}<span class="grow"></span><button data-a="rank" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
     <ol>${rows.map((r) => `<li class="${r.id === p ? 'me' : ''}"><span>${r.i + 1}.</span><span class="flag" style="background:${rgb(s.countries[r.id].color)}"></span><span class="grow">${esc(name(r.id))}</span><b>${r.score.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b></li>`).join('')}</ol>
-    <p class="hint">${esc(t('scoreHint'))}</p></div>`;
+    <p class="hint">${esc(t('scoreHint'))}</p>${chronicleList(40)}</div>`;
 }
 
 /**
@@ -1209,7 +1240,7 @@ function resultPanel(): string {
   const text = r.won ? t('wonText', { goal: gname }) : !s.countries[s.player]?.alive ? t('lostText_eliminated') : t('lostText_goal', { goal: gname });
   const alive = s.player >= 0 && s.countries[s.player].alive;
   return `<div class="saves result" role="dialog"><h2>${icon(r.won ? 'Trophy' : 'Swords')}${esc(r.won ? t('won') : t('lost'))}</h2>
-    <p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>${alive ? resultStats() : ''}${historyChart(true)}
+    <p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>${alive ? resultStats() : ''}${historyChart(true)}${chronicleList(40)}
     <div class="row">${alive ? `<button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
 }
 

@@ -509,6 +509,8 @@ describe('Kriegsmüdigkeit', () => {
     expect(s.countries[de].weary).toBeCloseTo(w - 0.3, 5);
     expect(canRally(s, de)).toBe(false); // Wartezeit
     expect(loadGame(saveGame(s)).countries[de].weary).toBeCloseTo(w - 0.3, 5);
+    s.chronicle = [{ day: 3, key: 'ev_war', ids: { a: de, b: pl }, cls: 'bad' }];
+    expect(loadGame(saveGame(s)).chronicle).toEqual(s.chronicle); // Chronik reist mit dem Spielstand
     s.wars = []; s.countries[de].weary = 0.5;
     rebuildWarMatrix(s);
     for (let d = 0; d < 400; d += 5) wearyStep(s);
