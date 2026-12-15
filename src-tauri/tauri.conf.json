@@ -20,7 +20,8 @@
         "center": true,
         "maximized": true,
         "resizable": true,
-        "dragDropEnabled": false
+        "dragDropEnabled": false,
+        "focus": true
       }
     ],
     "security": {

@@ -4,7 +4,7 @@ import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO, setDiploPalette } from './render/map';
 import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
-  goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
+  goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -227,6 +227,8 @@ function handleEvents(evs: GameEvent[]) {
         else if (p >= 0 && atWar(s, p, e.to)) { key = 'ev_subsidyEnemy'; ids = { by: e.by, to: e.to }; gold = e.gold; cls = 'bad'; }
         break;
       case 'incited': if (e.by === p || e.target === p) { key = e.by === p ? 'ev_incited' : 'ev_incitedUs'; ids = { by: e.by, target: e.target }; cls = e.by === p ? 'good' : 'bad'; } break;
+      case 'unrest': if (e.from === p) { key = 'ev_unrest'; ids = { c: e.country }; cls = 'bad'; } break;
+      case 'revoltQuelled': if (e.from === p) { key = 'ev_quelled'; ids = { c: e.country }; cls = 'good'; } break;
       case 'revolt': key = 'ev_revolt'; ids = { c: e.country, from: e.from }; cls = e.from === p ? 'bad' : ''; break;
       case 'tribute': if (e.from === p || e.to === p) {
         key = e.paid ? 'ev_tributePaid' : 'ev_tributeRefused'; ids = { from: e.from, to: e.to }; gold = e.gold;
@@ -331,7 +333,11 @@ function bindInput() {
   // Rahmenauswahl: Umschalt + Ziehen wählt alle eigenen Armeen im Rahmen.
   let box: { x: number; y: number } | null = null;
   const local = (e: PointerEvent) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  // Die Windows-App startet maximiert und gibt der Webansicht nicht immer den Tastaturfokus
+  window.focus();
   el.addEventListener('pointerdown', (e) => {
+    if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) document.activeElement.blur();
+    window.focus();
     downAt = { x: e.clientX, y: e.clientY, button: e.button };
     if (e.shiftKey && e.button === 0 && e.pointerType === 'mouse' && started && s.player >= 0 && !gameOver) {
       box = local(e);
@@ -367,10 +373,14 @@ function bindInput() {
   window.addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'F11' && isDesktopApp()) { e.preventDefault(); void toggleFullscreen(); return; }
-    const k = e.key.toLowerCase();
+    // Nach der physischen Taste, damit Ziffernblock, Feststelltaste und andere Tastaturlayouts gleich wirken
+    const code = e.code;
+    const digit = /^(Digit|Numpad)[1-4]$/.test(code) ? code.slice(-1) : e.key >= '1' && e.key <= '4' && e.key.length === 1 ? e.key : '';
+    const k = code.startsWith('Key') ? code.slice(3).toLowerCase() : e.key.toLowerCase();
     const playing = started && s.player >= 0 && !gameOver;
-    if (e.code === 'Space') { e.preventDefault(); if (!gameOver) setSpeed(speed ? 0 : lastSpeed); }
-    else if (e.key >= '1' && e.key <= '4') { if (!gameOver) setSpeed(Number(e.key)); }
+    if (e.repeat && code !== 'KeyR') return;
+    if (code === 'Space' || e.key === ' ') { e.preventDefault(); if (!gameOver) setSpeed(speed ? 0 : lastSpeed); }
+    else if (digit) { e.preventDefault(); if (!gameOver) setSpeed(Number(digit)); }
     else if (e.key === 'Escape') {
       // Erst Fenster und Armeen abwählen, beim nächsten Esc auch das Land (zurück zur Übersicht)
       if (!selected.size && !soundOpen && !savesOpen && !rankOpen && started && view.selectedCountry >= 0) { view.selectedCountry = -1; view.invalidate(); }
@@ -1155,7 +1165,7 @@ function sidePanel(): string {
       ${c !== p && p >= 0 ? `<dt title="${esc(t('strengthHint'))}">${esc(t('strength'))}</dt><dd title="${esc(t('strengthHint'))}">${esc(t(strengthWord(c, p)))}</dd>` : ''}
       ${c === p ? '' : p >= 0 && atWar(s, p, c) ? `<dt>${esc(t('atWar'))}</dt><dd>⚔</dd>${warRow(c)}` : p >= 0 && hasTruce(s, p, c) ? `<dt>${esc(t('truce'))}</dt><dd>✓</dd>` : ''}
       ${diploRows(c)}</dl>${c === p ? historyChart(false) : ''}`);
-    if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>`);
+    if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>${unrestHint(c)}`);
     else if (started && p >= 0) {
       if (c === p) out.push(`<div class="row">${recruitButton(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div>${projectList(p)}`);
       else out.push(diploButtons(c));
@@ -1191,10 +1201,27 @@ function diploLegend(): string {
 }
 
 /** „Lage“: die wichtigsten Probleme und Gelegenheiten auf einen Blick, mit Sprung zum betroffenen Land. */
+/** Für ein erobertes Land: wie lange es noch unruhig ist und ob ein Aufstand angekündigt ist. */
+function unrestHint(c: number): string {
+  const k = s.countries[c];
+  if (k.fellOn === undefined || s.day - k.fellOn >= INTEGRATE_DAYS) return '';
+  if ((k.unrestUntil ?? -1) > s.day && k.unrestFrom !== undefined) {
+    const have = garrison(s, c, k.unrestFrom), need = ARMY_SIZE * UNREST_GARRISON;
+    return `<p class="hint bad">${esc(t('unrestPending', { from: name(k.unrestFrom), date: fdate(k.unrestUntil ?? 0) }))}</p>
+      <p class="hint ${have >= need ? 'good' : 'bad'}">${esc(t('unrestGarrison', { have: fmt(have), need: fmt(need) }))}</p>`;
+  }
+  return `<p class="hint">${esc(t('unrestCalm', { date: fdate(k.fellOn + INTEGRATE_DAYS) }))}</p>`;
+}
+
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
   const items: { cls: string; text: string; c?: number }[] = [];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
+  for (const x of s.countries) {
+    if (x.alive || x.unrestFrom !== p || (x.unrestUntil ?? -1) <= s.day) continue;
+    const ok = garrison(s, x.id, p) >= ARMY_SIZE * UNREST_GARRISON;
+    items.push({ cls: ok ? 'good' : 'bad', text: t(ok ? 'sit_unrestHeld' : 'sit_unrest', { c: name(x.id), date: fdate(x.unrestUntil ?? 0), men: fmt(ARMY_SIZE * UNREST_GARRISON) }), c: x.id });
+  }
   const we = s.worldEvent;
   if (we) items.push({ cls: we.kind === 'boom' ? 'good' : 'bad', text: t('sit_world_' + we.kind, { cont: we.continent ? t('cont_' + we.continent) : '', date: fdate(we.until) }) });
   if (k.treasury < 0) items.push({ cls: 'bad', text: t('sit_broke') });

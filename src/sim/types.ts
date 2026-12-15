@@ -53,6 +53,8 @@ export interface Country {
   weary?: number; // Kriegsmüdigkeit 0…1
   nextSubsidy?: number; // ab diesem Tag ist wieder Kriegshilfe möglich
   incitedUntil?: number; // bis zu diesem Tag schürt ein Rivale Aufstände in diesem Land
+  unrestUntil?: number; // (erobertes Land) an diesem Tag bricht ein angekündigter Aufstand los
+  unrestFrom?: number; // gegen diesen Eroberer
   lastRevolt?: number; // Spieltag des letzten Aufstands gegen dieses Land
   nextDemand?: number; // frühester Spieltag für die nächste Tributforderung
   projects?: ProjectId[]; // fertige Großprojekte
@@ -162,6 +164,8 @@ export type GameEvent =
   | { type: 'guarantee'; by: number; of: number; on: boolean }
   | { type: 'reparations'; from: number; to: number; gold: number; cells: number }
   | { type: 'revolt'; country: number; from: number }
+  | { type: 'unrest'; country: number; from: number; until: number }
+  | { type: 'revoltQuelled'; country: number; from: number }
   | { type: 'incited'; by: number; target: number }
   | { type: 'subsidy'; by: number; to: number; gold: number }
   | { type: 'worldEvent'; kind: WorldEventKind; continent?: Continent; on: boolean }
