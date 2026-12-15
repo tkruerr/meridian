@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildScenario, encodeRle, decodeRle } from '../src/data/scenario';
 import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, hasAccess, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, adminShare, mercsAvailable, nextMercDay, heldCoreOf, reparations, decodeReplayFrame, replayFrameAt, canSubsidize, subsidyCost } from '../src/sim';
-import { ADMIN_MAX, MIN_RECRUIT } from '../src/sim/balance';
+import { ADMIN_MAX, MIN_RECRUIT, BASE_INCOME } from '../src/sim/balance';
 import { aiAcceptsPeace, aiWarGoalReached, canRally, vassalize } from '../src/sim/actions';
 import { wearyStep } from '../src/sim/tick';
 import { canBuild, projectCost } from '../src/sim/projects';
@@ -402,7 +402,9 @@ describe('Wirtschaft ausbauen', () => {
     expect(s.countries[de].treasury).toBeLessThan(1e6);
     expect(applyCommand(s, de, { t: 'invest' })).toBe(false); // Wartezeit (60 Tage)
     tick(s);
-    expect(s.stats[de].income / inc0).toBeCloseTo(1.1, 2);
+    // +10 % gilt für das Einkommen der Kerngebiete, nicht für das feste Grundeinkommen
+    const base = BASE_INCOME * s.countries[de].costFactor;
+    expect((s.stats[de].income - base) / (inc0 - base)).toBeCloseTo(1.1, 2);
     const back = loadGame(saveGame(s));
     expect(back.countries[de].invested).toBe(1);
     expect(back.stats[de].income).toBeCloseTo(s.stats[de].income, 6);

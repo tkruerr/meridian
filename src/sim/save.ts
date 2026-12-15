@@ -6,7 +6,11 @@ import type { GameState } from './types';
 const TYPED = ['terrain', 'landCells', 'owner', 'core', 'pop', 'cellIncome', 'relations'] as const;
 const DERIVED = ['stats', 'warMatrix', 'accessMatrix', 'events', 'ownerVersion', 'warVersion'] as const;
 
+// In Node (Tests, Werkzeuge) ist Buffer um ein Vielfaches schneller als btoa/atob
+const NodeBuffer = (globalThis as { Buffer?: { from(a: ArrayBuffer | string, off?: number | string, len?: number): { toString(enc: string): string; buffer: ArrayBuffer; byteOffset: number; byteLength: number } } }).Buffer;
+
 function toB64(a: ArrayBufferView): string {
+  if (NodeBuffer) return NodeBuffer.from(a.buffer as ArrayBuffer, a.byteOffset, a.byteLength).toString('base64');
   const bytes = new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
   let bin = '';
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -14,6 +18,7 @@ function toB64(a: ArrayBufferView): string {
 }
 
 function fromB64(str: string): ArrayBuffer {
+  if (NodeBuffer) { const b = NodeBuffer.from(str, 'base64'); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); }
   const bin = atob(str);
   const out = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
