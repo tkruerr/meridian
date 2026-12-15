@@ -1,0 +1,106 @@
+// Entscheidungen: Alle paar Monate stellt das Reich den Spieler vor eine Wahl (Ernte, Flüchtlinge, Grenzzwischenfall …).
+// So passiert auch im Frieden etwas, und Gold bekommt einen Zweck. Nur für den Spieler; die KI braucht das nicht.
+// Die Auswahl hängt nicht am Zufallsstrom der Simulation, damit KI und Kriege unverändert bleiben.
+
+import { ARMY_SIZE } from './balance';
+import { addRelation, allied } from './diplomacy';
+import { atWar } from './state';
+import { NONE, type GameState } from './types';
+
+export const DILEMMA_KINDS = ['harvest', 'refugees', 'festival', 'reform', 'incident', 'trade'] as const;
+export type DilemmaKind = (typeof DILEMMA_KINDS)[number];
+export interface Dilemma { kind: DilemmaKind; other: number; until: number }
+
+export const DILEMMA_FIRST = 45; // erste Entscheidung nach so vielen Tagen
+export const DILEMMA_GAP = 110; // dann alle 110 bis 170 Tage
+export const DILEMMA_SPREAD = 60;
+export const DILEMMA_DAYS = 45; // so lange bleibt sie offen, dann gilt die zweite Wahl
+
+function hash(a: number, b: number): number {
+  let h = (a * 374761393 + b * 668265263) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+/** Was die erste Wahl kostet (in Gold), abhängig vom Einkommen. 0 = kostenlos. */
+export function dilemmaCost(s: GameState, d: Dilemma): number {
+  const inc = Math.max(0.5, s.stats[s.player].income);
+  return d.kind === 'refugees' ? inc * 15 : d.kind === 'festival' ? inc * 20 : d.kind === 'reform' ? inc * 40 : 0;
+}
+
+/** Was die erste Wahl bringt: Gold oder Truppen (für die Anzeige). */
+export function dilemmaGain(s: GameState, d: Dilemma): { gold: number; men: number } {
+  const inc = Math.max(0.5, s.stats[s.player].income), cap = s.stats[s.player].manpowerCap;
+  switch (d.kind) {
+    case 'harvest': return { gold: inc * 30, men: cap * 0.15 };
+    case 'refugees': return { gold: 0, men: cap * 0.2 };
+    case 'incident': return { gold: 0, men: cap * 0.05 };
+    case 'trade': return { gold: inc * 20, men: 0 };
+    default: return { gold: 0, men: 0 };
+  }
+}
+
+function neighbour(s: GameState, p: number, r: number, peaceful: boolean): number {
+  const list = s.stats[p].neighbors.filter((n) => n !== NONE && s.countries[n]?.alive && !atWar(s, p, n) && (!peaceful || !allied(s, p, n)) && s.countries[n].overlord !== p);
+  return list.length ? list[Math.floor(r * list.length)] : -1;
+}
+
+function pick(s: GameState): Dilemma | null {
+  const p = s.player, k = s.countries[p];
+  const r = hash(s.day, p + 7), r2 = hash(s.day + 1, p + 11);
+  const ok: DilemmaKind[] = ['harvest', 'refugees'];
+  if ((k.weary ?? 0) >= 0.1 || k.threat >= 15) ok.push('festival');
+  if (s.armies.some((a) => a.owner === p)) ok.push('reform');
+  const other = neighbour(s, p, r2, false);
+  if (other >= 0) ok.push('incident', 'trade');
+  const kind = ok[Math.floor(r * ok.length)];
+  return { kind, other: kind === 'incident' || kind === 'trade' ? other : -1, until: s.day + DILEMMA_DAYS };
+}
+
+export function dilemmaStep(s: GameState): void {
+  const p = s.player;
+  if (p < 0 || !s.countries[p]?.alive || s.result) return;
+  if (s.dilemma) {
+    if (s.day >= s.dilemma.until) resolveDilemma(s, 1);
+    return;
+  }
+  s.nextDilemma ??= DILEMMA_FIRST;
+  if (s.day < s.nextDilemma) return;
+  s.nextDilemma = s.day + DILEMMA_GAP + Math.floor(hash(s.day, p + 3) * DILEMMA_SPREAD);
+  const d = pick(s);
+  if (!d) return;
+  s.dilemma = d;
+  s.events.push({ type: 'dilemma', kind: d.kind, other: d.other });
+}
+
+export function canChoose(s: GameState, opt: number): boolean {
+  const d = s.dilemma;
+  if (!d || (opt !== 0 && opt !== 1)) return false;
+  if (opt === 1) return true;
+  if ((d.kind === 'incident' || d.kind === 'trade') && !s.countries[d.other]?.alive) return false;
+  return s.countries[s.player].treasury >= dilemmaCost(s, d);
+}
+
+/** Wahl 0 ist die eigentliche Entscheidung, Wahl 1 das Abwarten bzw. die Alternative. */
+export function resolveDilemma(s: GameState, opt: number): boolean {
+  const d = s.dilemma, p = s.player;
+  if (!d || !canChoose(s, opt)) return false;
+  const k = s.countries[p], st = s.stats[p];
+  const g = dilemmaGain(s, d);
+  if (opt === 0) {
+    k.treasury -= dilemmaCost(s, d);
+    k.treasury += g.gold;
+    if (d.kind !== 'harvest') k.manpower = Math.min(st.manpowerCap, k.manpower + g.men);
+    if (d.kind === 'festival') { k.weary = Math.max(0, (k.weary ?? 0) - 0.3); k.threat = Math.max(0, k.threat - 8); }
+    if (d.kind === 'reform') for (const a of s.armies) if (a.owner === p) { a.strength = Math.min(ARMY_SIZE, a.strength * 1.15); a.morale = 1; }
+    if (d.kind === 'incident') addRelation(s, p, d.other, -25);
+    if (d.kind === 'trade') addRelation(s, p, d.other, 20);
+  } else {
+    // Die Alternative: bei der Ernte Truppen statt Gold, beim Zwischenfall Entspannung
+    if (d.kind === 'harvest') k.manpower = Math.min(st.manpowerCap, k.manpower + g.men);
+    if (d.kind === 'incident' && s.countries[d.other]?.alive) addRelation(s, p, d.other, 15);
+  }
+  delete s.dilemma;
+  s.events.push({ type: 'dilemmaDone', kind: d.kind, opt, other: d.other });
+  return true;
+}

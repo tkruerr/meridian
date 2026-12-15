@@ -844,3 +844,32 @@ describe('Start', () => {
     expect(s.armies.filter((a) => a.owner === de).every((a) => a.cell === s.countries[de].capital)).toBe(true);
   });
 });
+
+describe('Entscheidungen', () => {
+  it('stellen den Spieler regelmäßig vor eine Wahl, die Gold oder Truppen bringt', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    s.player = byTag(s, 'DEU');
+    let seen = 0;
+    for (let d = 0; d < 400; d++) {
+      tick(s);
+      if (!s.dilemma) continue;
+      seen++;
+      const k = s.countries[s.player], g0 = k.treasury, m0 = k.manpower;
+      expect(applyCommand(s, s.player, { t: 'dilemma', opt: 1 })).toBe(true);
+      expect(s.dilemma).toBeUndefined();
+      expect(k.treasury).toBeLessThanOrEqual(g0 + 1e-9); // die zweite Wahl kostet und bringt kein Gold
+      expect(k.manpower).toBeGreaterThanOrEqual(m0);
+    }
+    expect(seen).toBeGreaterThanOrEqual(2);
+  });
+
+  it('eine verpasste Entscheidung verfällt mit der zweiten Wahl', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    s.player = byTag(s, 'DEU');
+    while (!s.dilemma) tick(s);
+    const until = s.dilemma.until;
+    while (s.day < until) tick(s);
+    expect(s.dilemma).toBeUndefined();
+    expect(applyCommand(s, s.player, { t: 'dilemma', opt: 0 })).toBe(false);
+  });
+});

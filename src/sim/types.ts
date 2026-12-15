@@ -164,6 +164,8 @@ export type GameEvent =
   | { type: 'guarantee'; by: number; of: number; on: boolean }
   | { type: 'reparations'; from: number; to: number; gold: number; cells: number }
   | { type: 'revolt'; country: number; from: number }
+  | { type: 'dilemma'; kind: string; other: number }
+  | { type: 'dilemmaDone'; kind: string; opt: number; other: number }
   | { type: 'unrest'; country: number; from: number; until: number }
   | { type: 'revoltQuelled'; country: number; from: number }
   | { type: 'incited'; by: number; target: number }
@@ -230,6 +232,8 @@ export interface GameState {
   /** Chronik des Spielerlandes für den Endbildschirm (von der Oberfläche geführt, gespeichert mit dem Spielstand). */
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
   worldEvent?: { kind: WorldEventKind; until: number; continent?: Continent }; // laufendes Weltereignis
+  dilemma?: { kind: 'harvest' | 'refugees' | 'festival' | 'reform' | 'incident' | 'trade'; other: number; until: number }; // offene Entscheidung des Spielers
+  nextDilemma?: number;
   tributeDemands?: { from: number; to: number; until: number }[]; // offene Forderungen an den Spieler
   replay?: string[]; // Kartenwiedergabe, siehe replay.ts
   history?: number[]; // Verlauf des Spielerlandes alle 30 Tage: [Tag, Zellen, Einkommen×100, Soldaten/1000] hintereinander

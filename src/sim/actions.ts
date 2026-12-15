@@ -58,6 +58,7 @@ import { startProject } from './projects';
 import { answerTribute, demandTribute } from './tribute';
 import { incite } from './revolt';
 import { subsidize } from './subsidy';
+import { resolveDilemma } from './dilemma';
 
 export type PeaceTerms = 'status' | 'vassal' | 'gold';
 
@@ -70,6 +71,7 @@ export type Command =
   | { t: 'breakAlliance'; target: number }
   | { t: 'improveRelations'; target: number }
   | { t: 'independence' }
+  | { t: 'dilemma'; opt: number }
   | { t: 'guarantee'; target: number }
   | { t: 'revokeGuarantee'; target: number }
   | { t: 'recruit'; mercs?: boolean }
@@ -117,6 +119,8 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return breakAlliance(s, who, cmd.target, who, REL_BREAK_ALLIANCE);
     case 'improveRelations':
       return improveRelations(s, who, cmd.target);
+    case 'dilemma':
+      return who === s.player && resolveDilemma(s, cmd.opt);
     case 'independence':
       return declareIndependence(s, who);
     case 'guarantee':
