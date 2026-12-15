@@ -52,6 +52,8 @@ let offers: { from: number; kind: OfferKind }[] = [];
 const addOffer = (from: number, kind: OfferKind) => { if (!offers.some((o) => o.from === from && o.kind === kind)) offers.push({ from, kind }); };
 const dropOffers = (from: number, kinds: OfferKind[] = ['peace', 'vassal', 'alliance']) => { offers = offers.filter((o) => o.from !== from || !kinds.includes(o.kind)); };
 let goal: VictoryGoal = { type: 'endless' };
+const AGGRESSION = [0.5, 1, 1.6]; // KI ruhig / normal / angriffslustig
+let aggression = 1;
 let rankOpen = false;
 // „Erste Schritte“ erscheint im ersten Spiel, bis man es wegklickt
 let introOpen = false;
@@ -557,7 +559,7 @@ function act(a: string, v: number) {
     case 'save': void saveNow(); return;
     case 'import': fileInput.click(); return;
     case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); view.invalidate(); renderSound(); break;
-    case 'play': introOpen = !introSeen(); s.player = v; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; view.invalidate(); focusCountry(v); break;
+    case 'play': introOpen = !introSeen(); s.player = v; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; view.invalidate(); focusCountry(v); break;
     case 'watch': s.player = -1; started = true; speed = 1; break;
     case 'recruit': {
       // Umschalt: bis zu 5 Armeen auf einmal (bricht beim ersten Fehlschlag ab)
@@ -569,6 +571,7 @@ function act(a: string, v: number) {
     case 'goal': goal = { type: GOALS[v], years: goal.years, continent: goal.continent }; break;
     case 'goalCont': goal = { ...goal, continent: CONTINENTS[v] }; break;
     case 'goalYears': goal = { ...goal, years: v }; break;
+    case 'aggr': aggression = v; break;
     case 'rank': rankOpen = !rankOpen; break;
     case 'intro': introOpen = false; try { localStorage.setItem('meridian.intro', '1'); } catch { /* egal */ } break;
     case 'diplo': view.mode = view.mode === 'diplomacy' ? 'political' : 'diplomacy'; break;
@@ -910,7 +913,9 @@ function goalPicker(c: number): string {
     const cur = goalYears(goal);
     extra = GOAL_YEARS.map((y) => `<button data-a="goalYears" data-v="${y}" aria-pressed="${cur === y}">${esc(t('years', { n: y }))}</button>`).join('');
   }
-  return `<p class="goalhead">${icon('Target')}${esc(t('goalPick'))}</p><div class="row goals">${goals}</div>${extra ? `<div class="row goals">${extra}</div>` : ''}<p class="hint">${esc(t('goalDesc_' + g))}</p>`;
+  const aggr = AGGRESSION.map((_, i) => `<button data-a="aggr" data-v="${i}" aria-pressed="${aggression === i}">${esc(t('aggr_' + i))}</button>`).join('');
+  return `<p class="goalhead">${icon('Target')}${esc(t('goalPick'))}</p><div class="row goals">${goals}</div>${extra ? `<div class="row goals">${extra}</div>` : ''}<p class="hint">${esc(t('goalDesc_' + g))}</p>
+    <p class="goalhead">${icon('Swords')}${esc(t('aggrPick'))}</p><div class="row goals">${aggr}</div><p class="hint">${esc(t('aggrDesc_' + aggression))}</p>`;
 }
 
 function goalChip(): string {
@@ -938,13 +943,30 @@ function rankPanel(): string {
     <p class="hint">${esc(t('scoreHint'))}</p></div>`;
 }
 
+/** Bilanz für das Ergebnisfenster: Platz, Fläche gegenüber dem Start, Vasallen, Spieldauer. */
+function resultStats(): string {
+  const p = s.player;
+  let start = 0;
+  for (let k = 0; k < s.landCells.length; k++) if (s.core[s.landCells[k]] === p) start++;
+  const now = s.stats[p].cells;
+  const pct = start ? Math.round(((now - start) / start) * 100) : 0;
+  const rank = ranking(s).findIndex((r) => r.id === p) + 1;
+  const vassals = s.countries.filter((c) => c.alive && c.overlord === p).length;
+  const years = (s.day / 365).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 1 });
+  return `<dl class="stats">
+    <dt>${esc(t('resRank'))}</dt><dd>${rank}.</dd>
+    <dt>${esc(t('resLand'))}</dt><dd>${pct >= 0 ? '+' : ''}${pct} %</dd>
+    <dt>${esc(t('vassals'))}</dt><dd>${vassals}</dd>
+    <dt>${esc(t('resYears'))}</dt><dd>${years}</dd></dl>`;
+}
+
 function resultPanel(): string {
   const r = s.result!;
   const gname = t('goal_' + r.goal);
   const text = r.won ? t('wonText', { goal: gname }) : !s.countries[s.player]?.alive ? t('lostText_eliminated') : t('lostText_goal', { goal: gname });
   const alive = s.player >= 0 && s.countries[s.player].alive;
   return `<div class="saves result" role="dialog"><h2>${icon(r.won ? 'Trophy' : 'Swords')}${esc(r.won ? t('won') : t('lost'))}</h2>
-    <p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>
+    <p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>${alive ? resultStats() : ''}
     <div class="row">${alive ? `<button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
 }
 
