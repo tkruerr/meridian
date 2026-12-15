@@ -1066,6 +1066,7 @@ function sidePanel(): string {
       else out.push(diploButtons(c));
     }
   } else if (started && p >= 0 && !selected.size) {
+    out.push(situation());
     out.push(warList());
     out.push(`<div class="row">${recruitButton(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p>`);
   }
@@ -1091,6 +1092,31 @@ function warRow(c: number): string {
 function diploLegend(): string {
   const keys = ['me', 'vassal', 'overlord', 'ally', 'truce', 'war', 'good', 'neutral', 'bad'] as const;
   return `<div class="legend" role="note"><b>${esc(t('diploMap'))}</b>${keys.map((k) => `<span><span class="flag" style="background:${rgb([...DIPLO[k]])}"></span>${esc(t('dl_' + k))}</span>`).join('')}</div>`;
+}
+
+/** „Lage“: die wichtigsten Probleme und Gelegenheiten auf einen Blick, mit Sprung zum betroffenen Land. */
+function situation(): string {
+  const p = s.player, k = s.countries[p], st = s.stats[p];
+  const items: { cls: string; text: string; c?: number }[] = [];
+  if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
+  if (k.treasury < 0) items.push({ cls: 'bad', text: t('sit_broke') });
+  else if (st.upkeep > st.income) items.push({ cls: 'bad', text: t('sit_loss', { v: fmt(st.upkeep - st.income) }) });
+  if (k.threat >= THREAT_COALITION - 10) items.push({ cls: 'bad', text: t('sit_threat', { n: Math.round(k.threat), max: THREAT_COALITION }) });
+  if ((k.weary ?? 0) >= 0.5) items.push({ cls: 'bad', text: t('sit_weary', { n: Math.round((k.weary ?? 0) * 100) }) });
+  for (const d of s.tributeDemands ?? []) if (d.to === p) items.push({ cls: 'bad', text: t('sit_tribute', { c: name(d.from), date: fdate(d.until) }), c: d.from });
+  for (const w of s.wars) {
+    if (w.a !== p && w.b !== p) continue;
+    const e = w.a === p ? w.b : w.a;
+    if (warScore(s, w, p) >= VASSAL_DEMAND_SCORE && canVassalize(s, p, e)) items.push({ cls: 'good', text: t('sit_vassal', { c: name(e) }), c: e });
+  }
+  for (const v of vassalsOf(s, p)) if (canAnnex(s, p, v)) items.push({ cls: 'good', text: t('sit_annex', { c: name(v) }), c: v });
+  if (canInvest(s, p) && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
+  if (!k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });
+  if (!items.length) return '';
+  const rows = items.slice(0, 6).map((x) => x.c !== undefined
+    ? `<li class="${x.cls}"><button class="link" data-a="pick" data-v="${x.c}">${esc(x.text)}</button></li>`
+    : `<li class="${x.cls}">${esc(x.text)}</li>`).join('');
+  return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2><ul class="sit">${rows}</ul>`;
 }
 
 function warList(): string {
