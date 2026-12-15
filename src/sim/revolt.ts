@@ -58,17 +58,30 @@ export function incite(s: GameState, by: number, target: number): boolean {
 }
 
 export function revoltStep(s: GameState): void {
+  // Ein Durchlauf über die Karte für alle noch nicht eingegliederten Länder zusammen
+  const n = s.countries.length;
+  const held: (Map<number, number> | undefined)[] = new Array(n);
+  let any = false;
   for (const x of s.countries) {
     if (x.alive || x.fellOn === undefined || s.day - x.fellOn >= INTEGRATE_DAYS) continue;
+    held[x.id] = new Map();
+    any = true;
+  }
+  if (!any) return;
+  for (let k = 0; k < s.landCells.length; k++) {
+    const i = s.landCells[k], c = s.core[i], o = s.owner[i];
+    if (c < 0 || c >= n || o === NONE) continue;
+    const m = held[c];
+    if (m) m.set(o, (m.get(o) ?? 0) + 1);
+  }
+  for (const x of s.countries) {
+    const m = held[x.id];
+    // Ein Aufstand weiter vorn in dieser Runde kann den Zustand geändert haben
+    if (!m || x.alive) continue;
     // Wer hält das meiste Kerngebiet? (Die letzte Hauptstadt kann auch auf fremdem Boden gelegen haben.)
-    const held = new Map<number, number>();
-    for (let k = 0; k < s.landCells.length; k++) {
-      const i = s.landCells[k];
-      if (s.core[i] === x.id && s.owner[i] !== NONE) held.set(s.owner[i], (held.get(s.owner[i]) ?? 0) + 1);
-    }
-    let holder = -1, n = 0;
-    for (const [o, v] of held) if (v > n && s.countries[o]?.alive) { holder = o; n = v; }
-    if (holder < 0 || n < REVOLT_MIN_CELLS || (s.countries[holder].lastRevolt ?? -1e9) + REVOLT_GAP_DAYS > s.day) continue;
+    let holder = -1, cnt = 0;
+    for (const [o, v] of m) if (v > cnt && s.countries[o]?.alive) { holder = o; cnt = v; }
+    if (holder < 0 || cnt < REVOLT_MIN_CELLS || (s.countries[holder].lastRevolt ?? -1e9) + REVOLT_GAP_DAYS > s.day) continue;
     if (rand(s) >= revoltChance(s, holder)) continue;
     revolt(s, x.id, holder);
   }

@@ -18,3 +18,4 @@ export { revoltChance } from './revolt';
 export { vassalLoyalty } from './ai-diplomacy';
 export { heldCoreCells } from './diplomacy';
 export { canIncite, inciteCost, restlessLands } from './revolt';
+export { worldIncomeFactor } from './worldevents';

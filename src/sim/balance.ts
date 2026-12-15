@@ -117,6 +117,12 @@ export const REVOLT_BASE = 0.01; // Grundchance
 export const REVOLT_WEARY = 0.08; // dazu je voller Kriegsmüdigkeit des Eroberers
 export const REVOLT_WAR = 0.02; // dazu, solange der Eroberer Krieg führt
 export const REVOLT_MIN_CELLS = 8;
+// Weltereignisse
+export const WORLD_EVENT_CHANCE = 0.35; // je Jahr (ab dem zweiten)
+export const WORLD_EVENT_DAYS = 365;
+export const WORLD_CRISIS = 0.15; // Wirtschaftskrise: −15 % Einkommen überall
+export const WORLD_BOOM = 0.15; // Aufschwung: +15 % auf einem Kontinent
+export const WORLD_PLAGUE_LOSS = 0.4; // Seuche: so viele Rekruten gehen sofort verloren, Nachschub halb so schnell
 export const INCITE_BONUS = 0.08; // „Aufstände schüren“: zusätzliche Chance je Prüfung
 export const INCITE_DAYS = 365;
 export const INCITE_COST_DAYS = 90; // Tage eigenes Einkommen

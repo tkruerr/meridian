@@ -3,7 +3,7 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO, setDiploPalette } from './render/map';
 import {
-  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -207,6 +207,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'vassalDemand': if (e.to === p) addOffer(e.from, 'vassal'); break;
       case 'allianceOffer': if (e.to === p) addOffer(e.from, 'alliance'); break;
       case 'tributeDemand': if (e.to === p) addOffer(e.from, 'tribute'); break;
+      case 'worldEvent': key = (e.on ? 'ev_world_' : 'ev_worldEnd_') + e.kind; keys = e.continent ? { cont: 'cont_' + e.continent } : undefined; cls = e.on ? (e.kind === 'boom' ? 'good' : 'bad') : 'good'; break;
       case 'incited': if (e.by === p || e.target === p) { key = e.by === p ? 'ev_incited' : 'ev_incitedUs'; ids = { by: e.by, target: e.target }; cls = e.by === p ? 'good' : 'bad'; } break;
       case 'revolt': key = 'ev_revolt'; ids = { c: e.country, from: e.from }; cls = e.from === p ? 'bad' : ''; break;
       case 'tribute': if (e.from === p || e.to === p) {
@@ -273,6 +274,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'independence': return e.overlord === p ? 'alarm' : null;
     case 'victory': return e.won ? 'triumph' : null;
     case 'tributeDemand': return e.to === p ? 'notify' : null;
+    case 'worldEvent': return e.on ? 'notify' : null;
     case 'tribute': return e.paid && e.from === p ? 'triumph' : null;
     case 'revolt': return e.from === p ? 'alarm' : null;
     case 'project': return e.country === p && e.done ? 'triumph' : null;
@@ -861,6 +863,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'tribute': return (e.from === p || e.to === p) && e.paid;
     case 'project': return e.country === p && e.done;
     case 'victory': return true;
+    case 'worldEvent': return e.on;
     default: return false;
   }
 }
@@ -1001,6 +1004,8 @@ function incomeTip(c: number): string {
   if (other > 0.005) parts.push(t('inc_other', { v: fmt(other) }));
   if (base > 0) parts.push(t('inc_base', { v: fmt(base) }));
   if ((k.invested ?? 0) > 0) parts.push(t('inc_invest', { n: k.invested ?? 0 }));
+  const wf = worldIncomeFactor(s, c);
+  if (wf !== 1) parts.push(t('inc_world', { v: (wf > 1 ? '+' : '−') + Math.round(Math.abs(wf - 1) * 100) }));
   return parts.join(' · ');
 }
 
@@ -1127,6 +1132,8 @@ function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
   const items: { cls: string; text: string; c?: number }[] = [];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
+  const we = s.worldEvent;
+  if (we) items.push({ cls: we.kind === 'boom' ? 'good' : 'bad', text: t('sit_world_' + we.kind, { cont: we.continent ? t('cont_' + we.continent) : '', date: fdate(we.until) }) });
   if (k.treasury < 0) items.push({ cls: 'bad', text: t('sit_broke') });
   else if (st.upkeep > st.income) items.push({ cls: 'bad', text: t('sit_loss', { v: fmt(st.upkeep - st.income) }) });
   if (k.threat >= THREAT_COALITION - 10) items.push({ cls: 'bad', text: t('sit_threat', { n: Math.round(k.threat), max: THREAT_COALITION }) });

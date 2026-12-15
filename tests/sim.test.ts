@@ -634,3 +634,23 @@ describe('Aufstände schüren', () => {
     expect(canIncite(s, de, byTag(s, 'POL'))).toBe(false); // nichts zu schüren
   });
 });
+
+describe('Weltereignisse', () => {
+  it('Krise senkt das Einkommen aller, Aufschwung hebt einen Kontinent, beides endet nach einem Jahr', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const de = byTag(s, 'DEU'), br = byTag(s, 'BRA');
+    tick(s);
+    const inc = s.stats[de].income, incBr = s.stats[br].income;
+    s.worldEvent = { kind: 'crisis', until: s.day + 2 };
+    updateStats(s);
+    expect(s.stats[de].income).toBeCloseTo(inc * 0.85, 5);
+    s.worldEvent = { kind: 'boom', until: s.day + 2, continent: 'SA' };
+    updateStats(s);
+    expect(s.stats[de].income).toBeCloseTo(inc, 5);
+    expect(s.stats[br].income).toBeCloseTo(incBr * 1.15, 5);
+    expect(loadGame(saveGame(s)).worldEvent?.continent).toBe('SA');
+    tick(s); tick(s);
+    expect(s.worldEvent).toBeUndefined();
+    expect(s.events.some((e) => e.type === 'worldEvent' && !e.on)).toBe(true);
+  });
+});
