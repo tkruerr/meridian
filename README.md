@@ -26,6 +26,7 @@ npm run data:fetch && npm run data:build   # Weltdaten neu bauen (optional)
 | Pause, Tempo | Leertaste, 1–4 |
 | Abwählen, zurück zur Übersicht | Esc (zweimal) |
 | Stumm | M |
+| Vollbild | F (in der Windows-App auch F11) |
 
 Gold lässt sich im eigenen Land in „Wirtschaft ausbauen“ stecken: dauerhaft +10 % Einkommen, kostet 120 Tage Einkommen (jeder weitere Ausbau 25 % mehr), höchstens alle 180 Tage. Die KI macht das im Frieden mit überschüssigem Gold auch.
 

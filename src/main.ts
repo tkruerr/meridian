@@ -12,6 +12,7 @@ import { registerOffline } from './ui/offline';
 import { watchForUpdates, type BuildInfo } from './ui/update';
 import { audio, type Sfx } from './ui/audio';
 import { countryName } from './ui/names';
+import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
 const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
@@ -261,6 +262,7 @@ function bindInput() {
   el.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('keydown', (e) => {
     if (e.target instanceof HTMLInputElement || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'F11' && isDesktopApp()) { e.preventDefault(); void toggleFullscreen(); return; }
     const k = e.key.toLowerCase();
     const playing = started && s.player >= 0 && !gameOver;
     if (e.code === 'Space') { e.preventDefault(); if (!gameOver) setSpeed(speed ? 0 : lastSpeed); }
@@ -277,6 +279,7 @@ function bindInput() {
     else if (k === 'n' && playing) nextIdleArmy();
     else if (k === 'v' && playing && selected.size) act('auto', 0);
     else if (k === 'd' && started && s.player >= 0) act('diplo', 0);
+    else if (k === 'f') void toggleFullscreen();
   });
   ui.addEventListener('pointerdown', (e) => { if ((e.target as HTMLElement).closest('button')) uiHeld = true; });
   const release = () => {
