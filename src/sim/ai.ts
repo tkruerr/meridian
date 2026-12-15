@@ -145,7 +145,7 @@ function think(s: GameState, id: number): void {
     const t = pickTarget(s, a, targets);
     if (t < 0) continue;
     paths++;
-    if (!orderMove(s, a, t, AI_EXPAND)) a.wait = s.day + 20 + Math.floor(rand(s) * 20);
+    if (!orderMove(s, a, t, AI_EXPAND)) a.wait = s.day + 60 + Math.floor(rand(s) * 30); // unerreichbar: länger warten, die Suche ist teuer
   }
 }
 

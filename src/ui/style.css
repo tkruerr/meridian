@@ -170,3 +170,7 @@ button.link:hover{text-decoration:underline;background:none}
 .news h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; display: flex; gap: 6px; align-items: center; }
 .news ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.45; max-height: 32vh; overflow-y: auto; }
 .news .row { margin-top: 8px; }
+
+/* Seitenpanel einklappbar; Steuerungshilfe aufklappbar */
+.side .sidemin{position:sticky;top:0;float:right;margin:-4px -4px 0 6px;padding:4px 6px;z-index:1}
+.side details.help{margin-top:8px}.side details.help summary{cursor:pointer;color:var(--dim);font-size:13px}

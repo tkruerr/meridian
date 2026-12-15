@@ -3,7 +3,7 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO, setDiploPalette } from './render/map';
 import {
-  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
@@ -111,6 +111,7 @@ let saveMsg = '';
 let pendingDelete = '';
 let pendingNew = false; // „Neues Spiel“ wartet auf Bestätigung
 let pendingResign = false; // „Aufgeben“ wartet auf Bestätigung
+let sideMin = false; // Seitenpanel eingeklappt, damit mehr Karte frei ist
 let lastAutosave = 0;
 let saving = false;
 let persistAsked = false;
@@ -685,6 +686,7 @@ function act(a: string, v: number) {
       if (!pendingNew) { pendingNew = true; break; }
       void doAutosave().finally(() => location.reload());
       return;
+    case 'sideMin': sideMin = !sideMin; break;
     case 'resign':
       if (!pendingResign) { pendingResign = true; break; }
       pendingResign = false; savesOpen = false;
@@ -1119,10 +1121,20 @@ function projectList(p: number): string {
   return `<div class="row">${head}</div><ul class="proj">${rows}</ul>`;
 }
 
+/** Militärische Stärke eines Landes im Vergleich zu dir, als Wort statt einer Kennzahl. */
+function strengthWord(c: number, p: number): string {
+  const mine = s.stats[p].armyStrength * s.countries[p].tech + s.countries[p].manpower * 0.3;
+  const theirs = s.stats[c].armyStrength * s.countries[c].tech + s.countries[c].manpower * 0.3;
+  const r = theirs / Math.max(1, mine);
+  return r < 0.4 ? 'str_muchWeaker' : r < 0.8 ? 'str_weaker' : r <= 1.25 ? 'str_equal' : r <= 2.5 ? 'str_stronger' : 'str_muchStronger';
+}
+
 function sidePanel(): string {
   const p = s.player;
   const out: string[] = [];
   if (gameOver) return '';
+  if (sideMin) return `<button class="sidemin" data-a="sideMin" aria-pressed="true" title="${esc(t('panelShow'))}">${icon('Plus')}</button><h2>${esc(view.selectedCountry >= 0 ? name(view.selectedCountry) : t('situation'))}</h2>`;
+  out.push(`<button class="sidemin" data-a="sideMin" aria-pressed="false" title="${esc(t('panelHide'))}">${icon('X')}</button>`);
   const list = s.armies.filter((a) => selected.has(a.id));
   if (list.length && p >= 0) {
     const men = list.reduce((x, a) => x + a.strength, 0);
@@ -1135,14 +1147,12 @@ function sidePanel(): string {
     const k = s.countries[c], st = s.stats[c];
     out.push(`<h2><span class="flag" style="width:16px;height:16px;border-radius:3px;background:${rgb(k.color)}"></span>${esc(countryName(k, lang()))}</h2>
       <dl><dt>${esc(t('pop'))}</dt><dd>${fmt(st.pop)}</dd>
-      <dt>${esc(t('cells'))}</dt><dd>${fmt(st.area)} ${esc(t('area'))}</dd>
       <dt title="${esc(incomeTip(c))}">${esc(t('income'))}</dt><dd title="${esc(incomeTip(c))}">${fmt(st.income)}</dd>
       ${c === p && (st.integrating ?? 0) > 0 ? `<dt title="${esc(t('integrHint'))}">${esc(t('integr'))}</dt><dd title="${esc(t('integrHint'))}">${Math.round((st.integration ?? 0) * 100)} %</dd>` : ''}
       ${c === p ? `<dt title="${esc(upkeepTip(c))}">${esc(t('upkeep'))}</dt><dd class="${st.upkeep > st.income ? 'bad' : ''}" title="${esc(upkeepTip(c))}">${fmt(st.upkeep)}</dd>` : ''}
-      ${c === p && (st.admin ?? 0) > 0.005 ? `<dt title="${esc(t('adminHint'))}">${esc(t('admin'))}</dt><dd title="${esc(t('adminHint'))}">${fmt(st.admin ?? 0)} (${Math.round(adminShare(s, c) * 100)} %)</dd>` : ''}
       ${(k.weary ?? 0) >= 0.01 ? `<dt title="${esc(t('wearyHint'))}">${esc(t('weary'))}</dt><dd class="${(k.weary ?? 0) > 0.5 ? 'bad' : ''}" title="${esc(t('wearyHint'))}">${Math.round((k.weary ?? 0) * 100)} %</dd>` : ''}
       <dt>${esc(t('army'))}</dt><dd>${fmt(st.armyStrength)}</dd>
-      <dt>${esc(t('tech'))}</dt><dd>${k.tech.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd>
+      ${c !== p && p >= 0 ? `<dt title="${esc(t('strengthHint'))}">${esc(t('strength'))}</dt><dd title="${esc(t('strengthHint'))}">${esc(t(strengthWord(c, p)))}</dd>` : ''}
       ${c === p ? '' : p >= 0 && atWar(s, p, c) ? `<dt>${esc(t('atWar'))}</dt><dd>⚔</dd>${warRow(c)}` : p >= 0 && hasTruce(s, p, c) ? `<dt>${esc(t('truce'))}</dt><dd>✓</dd>` : ''}
       ${diploRows(c)}</dl>${c === p ? historyChart(false) : ''}`);
     if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>`);
@@ -1154,7 +1164,7 @@ function sidePanel(): string {
     out.push(situation());
     out.push(warList());
     out.push(armyList());
-    out.push(`<div class="row">${recruitButton(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p>`);
+    out.push(`<div class="row">${recruitButton(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div><details class="help"><summary>${esc(t('controls'))}</summary><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p></details>`);
   }
   return out.join('');
 }
