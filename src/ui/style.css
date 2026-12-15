@@ -145,3 +145,12 @@ button.link:hover{text-decoration:underline;background:none}
 .side ul.sit li.good { border-left-color: var(--good); }
 .side ul.sit li.bad { border-left-color: #ffb3a3; }
 .side ul.sit button.link { text-align: left; }
+
+/* Liste der eigenen Armeen */
+.side ul.armies { list-style: none; margin: 4px 0 8px; padding: 0; max-height: 240px; overflow-y: auto; font-size: 13px; }
+.side ul.armies li { border-top: 1px solid var(--line); }
+.side ul.armies button.link { display: flex; gap: 8px; width: 100%; align-items: center; text-align: left; }
+.side ul.armies .grow { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side ul.armies .good { color: var(--good); } .side ul.armies .bad { color: #ffb3a3; }
+.side ul.armies b { font-weight: 600; min-width: 52px; text-align: right; }
+.side ul.armies .m { color: var(--dim); min-width: 40px; text-align: right; }

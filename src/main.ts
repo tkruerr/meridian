@@ -56,7 +56,8 @@ let goal: VictoryGoal = { type: 'endless' };
 const AGGRESSION = [0.5, 1, 1.6]; // KI ruhig / normal / angriffslustig
 let aggression = 1;
 let rankOpen = false;
-let projOpen = false; // Liste der Großprojekte im eigenen Panel aufgeklappt
+let projOpen = false;
+let armyListOpen = false; // Liste der eigenen Armeen im Übersichtspanel aufgeklappt // Liste der Großprojekte im eigenen Panel aufgeklappt
 // „Erste Schritte“ erscheint im ersten Spiel, bis man es wegklickt
 // Wann das Spiel von selbst anhält (in den Klang-Einstellungen wählbar, gespeichert im Browser)
 type PauseKey = 'war' | 'capital' | 'offer' | 'army';
@@ -662,6 +663,8 @@ function act(a: string, v: number) {
     case 'invest': applyCommand(s, p, { t: 'invest' }); break;
     case 'rally': applyCommand(s, p, { t: 'rally' }); break;
     case 'projects': projOpen = !projOpen; break;
+    case 'armyList': armyListOpen = !armyListOpen; break;
+    case 'selArmy': { const a = s.armies.find((x) => x.id === v && x.owner === p); if (a) { selected.clear(); selected.add(a.id); view.selectedCountry = -1; audio.play('select'); centerOn(a.cell); } break; }
     case 'tribute': applyCommand(s, p, { t: 'demandTribute', target: v }); break;
     case 'payTribute': applyCommand(s, p, { t: 'answerTribute', target: v, pay: true }); dropOffers(v, ['tribute']); break;
     case 'refuseTribute': applyCommand(s, p, { t: 'answerTribute', target: v, pay: false }); dropOffers(v, ['tribute']); break;
@@ -1068,6 +1071,7 @@ function sidePanel(): string {
   } else if (started && p >= 0 && !selected.size) {
     out.push(situation());
     out.push(warList());
+    out.push(armyList());
     out.push(`<div class="row">${recruitButton(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p>`);
   }
   return out.join('');
@@ -1117,6 +1121,22 @@ function situation(): string {
     ? `<li class="${x.cls}"><button class="link" data-a="pick" data-v="${x.c}">${esc(x.text)}</button></li>`
     : `<li class="${x.cls}">${esc(x.text)}</li>`).join('');
   return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2><ul class="sit">${rows}</ul>`;
+}
+
+/** Eigene Armeen als Liste: verlässlicher Auswahlweg auf dem Handy, wo Marker klein sind. */
+function armyList(): string {
+  const own = s.armies.filter((a) => a.owner === s.player);
+  if (!own.length) return '';
+  const head = `<div class="row"><button class="fold" data-a="armyList" aria-expanded="${armyListOpen}">${icon('Shield')}${esc(t('armyList', { n: own.length }))}</button></div>`;
+  if (!armyListOpen) return head;
+  const status = (a: (typeof own)[number]) => a.battle ? ['bad', t('as_battle')] : a.retreating ? ['bad', t('as_retreat')] : (a.siege ?? 0) > 0 ? ['good', t('as_siege')] : a.next >= 0 ? ['', t('as_moving')] : ['', t('as_idle')];
+  const rows = own.slice(0, 40).map((a) => {
+    const [cls, st] = status(a);
+    const o = s.owner[a.cell];
+    const where = o < s.countries.length ? name(o) : t('sea');
+    return `<li><button class="link" data-a="selArmy" data-v="${a.id}"><span class="grow">${esc(where)}</span><span class="${cls}">${esc(st)}</span><b>${fmt(a.strength)}</b><span class="m">${Math.round(a.morale * 100)} %</span></button></li>`;
+  }).join('');
+  return `${head}<ul class="armies">${rows}</ul>`;
 }
 
 function warList(): string {
