@@ -34,7 +34,7 @@ Jedes Land hat neben dem Einkommen seiner Gebiete ein kleines Grundeinkommen, da
 
 Gold lässt sich im eigenen Land in „Wirtschaft ausbauen“ stecken: dauerhaft +10 % Einkommen, kostet 120 Tage Einkommen (jeder weitere Ausbau 35 % mehr), höchstens alle 60 Tage. Die KI macht das im Frieden mit überschüssigem Gold auch.
 
-Erobertes Land bringt nur halbes Einkommen, solange es das frühere Land noch gibt. Ist ein Land ganz erobert, wird sein Gebiet eingegliedert und zählt wie eigenes.
+Erobertes Land bringt nur halbes Einkommen, solange es das frühere Land noch gibt. Ist ein Land ganz erobert, wird sein Gebiet eingegliedert: sein Einkommen steigt über zwei Jahre auf das volle, danach zählt es wie eigenes.
 
 Vasallen lassen sich nach 3 Jahren eingliedern, solange sie keine eigenen Kriege führen („Eingliedern“ im Panel des Vasallen): Land, Armeen und Kasse gehen an dich, das kostet ein Jahreseinkommen des Vasallen. Die KI macht das gelegentlich auch.
 

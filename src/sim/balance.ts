@@ -18,6 +18,7 @@ export const ADMIN_MAX = 0.5;
 export const MANPOWER_BASE = 16000; // × (Einwohner in Mio.)^0.6
 export const MANPOWER_REGEN_YEARS = 3; // so lange dauert es, die Reserve wieder aufzufüllen
 export const OCCUPIED_INCOME = 0.5; // Einkommen aus besetzten (Nicht-Kern-)Gebieten
+export const INTEGRATE_DAYS = 730; // so lange dauert es, bis ein erobertes Land volles Einkommen bringt
 export const BASE_INCOME = 0.04; // Grundeinkommen je Land und Tag (× costFactor): auch Kleinstaaten können eine Armee halten
 export const START_TREASURY_DAYS = 120; // Startkasse = so viele Tage Einkommen
 

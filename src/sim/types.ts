@@ -49,6 +49,7 @@ export interface Country {
   alive: boolean;
   continent: Continent;
   overlord: number; // Lehnsherr (Länder-ID) oder -1
+  fellOn?: number; // Spieltag, an dem das Land erobert wurde (Eingliederung seiner Gebiete)
   mercRefill?: number; // Spieltag, an dem der Söldnermarkt wieder voll ist
   vassalSince?: number; // Spieltag, seit dem das Land Vasall ist (für die Eingliederung)
   threat: number; // Bedrohung 0…100: steigt durch Eroberung und Kriegserklärungen, sinkt mit der Zeit
@@ -66,6 +67,8 @@ export interface CountryStats {
   income: number; // Gold pro Tag
   upkeep: number; // Gold pro Tag (Armeen und Verwaltung)
   admin?: number; // davon Verwaltung großer Reiche, Gold pro Tag
+  integrating?: number; // Gebiete eroberter Länder, die noch eingegliedert werden
+  integration?: number; // Fortschritt dieser Eingliederung, 0..1 (Mittel)
   manpowerCap: number;
   armyStrength: number; // Soldaten
   armies: number;

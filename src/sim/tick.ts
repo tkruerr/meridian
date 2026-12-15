@@ -93,6 +93,7 @@ export function eliminationStep(s: GameState): boolean {
     if (!c.alive || s.stats[c.id].cells > 0) continue;
     any = true;
     c.alive = false;
+    c.fellOn = s.day; // erobertes Land wird erst nach und nach eingegliedert
     const killer = s.wars.find((w) => w.a === c.id || w.b === c.id);
     const by = killer ? (killer.a === c.id ? killer.b : killer.a) : -1;
     s.events.push({ type: 'eliminated', country: c.id, by });
