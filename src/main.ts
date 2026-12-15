@@ -1172,6 +1172,8 @@ function situation(): string {
   if (we) items.push({ cls: we.kind === 'boom' ? 'good' : 'bad', text: t('sit_world_' + we.kind, { cont: we.continent ? t('cont_' + we.continent) : '', date: fdate(we.until) }) });
   if (k.treasury < 0) items.push({ cls: 'bad', text: t('sit_broke') });
   else if (st.upkeep > st.income) items.push({ cls: 'bad', text: t('sit_loss', { v: fmt(st.upkeep - st.income) }) });
+  // Fast das ganze Einkommen geht für den Unterhalt drauf, obwohl Frieden herrscht: auflösen spart Gold.
+  else if (st.income > 0 && st.upkeep >= 0.85 * st.income && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'bad', text: t('sit_upkeep', { pct: Math.round((st.upkeep / st.income) * 100) }) });
   if (k.threat >= THREAT_COALITION - 10) items.push({ cls: 'bad', text: t('sit_threat', { n: Math.round(k.threat), max: THREAT_COALITION }) });
   if ((k.weary ?? 0) >= 0.5) items.push({ cls: 'bad', text: t('sit_weary', { n: Math.round((k.weary ?? 0) * 100) }) });
   // Wer hält Kernland, ohne dass Krieg herrscht? Zurückholen geht nur mit einem neuen Krieg.
