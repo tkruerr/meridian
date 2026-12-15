@@ -177,13 +177,19 @@ function battleSounds() {
 
 function name(id: number) { const c = s.countries[id]; return c ? countryName(c, lang()) : '?'; }
 
+const COALITION_PAUSE_GAP = 90; // Tage
+let lastCoalitionPause = -Infinity;
 function handleEvents(evs: GameEvent[]) {
   const p = s.player;
   // Kriegseintritte von Verbündeten erscheinen als eigene Zeile; die zugehörige Kriegserklärung nicht doppelt melden
   const joins = new Set(evs.flatMap((e) => (e.type === 'callToArms' || e.type === 'coalition' ? [`${e.type === 'callToArms' ? e.ally : e.country}>${e.against}`] : [])));
   // Wird dir der Krieg erklärt, hält das Spiel an, damit du reagieren kannst (Leertaste spielt weiter).
   // Nicht, wenn du den Krieg gerade selbst erklärt hast und nur seine Verbündeten nachziehen.
-  const declaredOnUs = evs.some((e) => e.type === 'war' && e.b === p) && !evs.some((e) => e.type === 'war' && e.a === p);
+  const onUs = evs.filter((e): e is Extract<GameEvent, { type: 'war' }> => e.type === 'war' && e.b === p);
+  // Weitere Koalitionsbeitritte kurz nach dem ersten halten nicht jedes Mal an (sie stehen im Protokoll)
+  const coalitionOnly = onUs.length > 0 && onUs.every((e) => joins.has(`${e.a}>${e.b}`) && evs.some((c) => c.type === 'coalition' && c.country === e.a));
+  const declaredOnUs = onUs.length > 0 && !evs.some((e) => e.type === 'war' && e.a === p) && !(coalitionOnly && s.day - lastCoalitionPause < COALITION_PAUSE_GAP);
+  if (declaredOnUs && coalitionOnly && pauseOn.war) lastCoalitionPause = s.day;
   const pauseWhy = p < 0 || speed === 0 ? '' :
     pauseOn.war && declaredOnUs ? 'ev_autoPause' :
     pauseOn.capital && evs.some((e) => e.type === 'capital' && e.country === p) ? 'ev_autoPause_capital' :
