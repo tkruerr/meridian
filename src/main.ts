@@ -774,9 +774,10 @@ function buildLabel(): string {
 
 function startPanel(): string {
   const c = view.selectedCountry;
-  return `<div class="start"><h1><img src="./logo/meridian-dunkel.svg" alt="meridian" class="logo"></h1><p>${esc(t('pick'))}</p>
+  // Mit gewähltem Land kompakter (ohne Logo und Hilfetext), damit das Fenster weniger Karte verdeckt
+  return `<div class="start">${c < 0 ? '<h1><img src="./logo/meridian-dunkel.svg" alt="meridian" class="logo"></h1>' : ''}<p>${esc(t('pick'))}</p>
     ${c >= 0 ? goalPicker(c) + `<div class="row"><button data-a="play" data-v="${c}" aria-pressed="true">${icon('Play')}${esc(t('play', { name: name(c) }))}</button></div>` : ''}
-    <div class="row"><button data-a="watch">${esc(t('watch'))}</button>${saves.some((e) => e.kind !== 'backup') ? `<button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>` : ''}</div><p class="hint">${esc(t('startHelp'))}</p></div>`;
+    <div class="row"><button data-a="watch">${esc(t('watch'))}</button>${saves.some((e) => e.kind !== 'backup') ? `<button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>` : ''}</div>${c < 0 ? `<p class="hint">${esc(t('startHelp'))}</p>` : ''}</div>`;
 }
 
 /** Knopf „Armee aufstellen“ mit Kosten; der Tooltip nennt den laufenden Unterhalt der neuen Armee. */
