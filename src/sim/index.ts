@@ -22,3 +22,4 @@ export { worldIncomeFactor } from './worldevents';
 export { REPLAY_INTERVAL, decodeReplayFrame, recordReplay, replayFrameAt, type ReplayFrame } from './replay';
 export { canSubsidize, subsidize, subsidyCost } from './subsidy';
 export { canChoose, dilemmaCost, dilemmaGain, type Dilemma, type DilemmaKind } from './dilemma';
+export { relBaseline } from './diplomacy';

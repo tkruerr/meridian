@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { decodeSave } from '../src/save';
 import { applyCommand, createGame, loadGame, saveGame, tick, atWar, type GameState } from '../src/sim';
-import { addRelation, allied, relation } from '../src/sim/diplomacy';
+import { addRelation, allied, diplomacyStep, relation } from '../src/sim/diplomacy';
 import { checkVictory, controlShare, ranking, resign } from '../src/sim/victory';
 import { PathFinder } from '../src/sim/path';
 import { NONE } from '../src/sim/types';
@@ -11,7 +11,8 @@ import { DIPLO_INTERVAL } from '../src/sim/balance';
 
 const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')));
 const id = (s: GameState, tag: string) => s.countries.find((c) => c.tag === tag)!.id;
-const quiet = (seed = 1) => createGame(scn, seed, { aiAggression: 0 });
+// Diese Tests prüfen die Mechanik ab einem neutralen Start: Grundhaltungen (±20) ausgeblendet
+const quiet = (seed = 1) => { const s = createGame(scn, seed, { aiAggression: 0 }); s.relations.fill(0); return s; };
 
 describe('Beziehungen und Bedrohung', () => {
   it('Kriegserklärung verschlechtert Beziehungen und erhöht die Bedrohung', () => {
@@ -292,5 +293,36 @@ describe('Aufgeben', () => {
     for (let d = 0; d < 10; d++) tick(s);
     expect(s.result?.resigned).toBe(true);
     expect(loadGame(saveGame(s)).result).toMatchObject({ won: false, resigned: true });
+  });
+});
+
+describe('Grundhaltungen und Gesandte', () => {
+  it('Länder starten mit festen Sympathien und Rivalitäten und kehren zu ihnen zurück', () => {
+    const s = createGame(scn, 1, { aiAggression: 0 });
+    const n = s.countries.length;
+    let pos = 0, neg = 0;
+    for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
+      const r = s.relations[a * n + b];
+      expect(Math.abs(r)).toBeLessThanOrEqual(20);
+      if (r >= 10) pos++; else if (r <= -10) neg++;
+    }
+    expect(pos).toBeGreaterThan(1000);
+    expect(neg).toBeGreaterThan(1000);
+    const a = id(s, 'PRT'), b = id(s, 'JPN'), base = relation(s, a, b);
+    addRelation(s, a, b, 40);
+    for (let k = 0; k < 30; k++) { s.day += DIPLO_INTERVAL; diplomacyStep(s); }
+    expect(Math.abs(relation(s, a, b) - base)).toBeLessThanOrEqual(2);
+    // Anderer Spielstart, andere Grundhaltungen
+    const t = createGame(scn, 2, { aiAggression: 0 });
+    expect(t.relations.some((v, i) => v !== s.relations[i])).toBe(true);
+  });
+
+  it('freundliche Länder schicken dem Spieler Gesandte', () => {
+    const s = createGame(scn, 1, { aiAggression: 0 });
+    const deu = id(s, 'DEU');
+    s.player = deu;
+    let envoys = 0;
+    for (let k = 0; k < 24; k++) { s.events = []; s.day += DIPLO_INTERVAL; diplomacyStep(s); envoys += s.events.filter((e) => e.type === 'envoy' && e.to === deu).length; }
+    expect(envoys).toBeGreaterThan(0);
   });
 });

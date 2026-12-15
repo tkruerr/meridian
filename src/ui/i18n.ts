@@ -141,6 +141,10 @@ const de = {
   overTitle: 'Dein Land ist gefallen', overText: '{{name}} wurde am {{date}} ausgelöscht.',
   overWatch: 'Weiter zuschauen', overRestart: 'Neues Spiel',
   // Diplomatie
+  relBase: 'Grundhaltung', relBase_friend: 'alte Freundschaft', relBase_rival: 'alte Rivalität', relBase_none: 'keine besondere',
+  relBaseHint: 'Grundhaltung {{v}} ({{what}}): Ohne Ereignisse kehrt die Beziehung mit der Zeit dorthin zurück.',
+  ev_envoyGood: 'Gesandte aus {{c}} besuchen dich und werben um Freundschaft (Beziehung +10)',
+  ev_envoyBad: '{{c}} verurteilt dich öffentlich als Gefahr für den Frieden (Beziehung −10)',
   relations: 'Beziehung', threat: 'Bedrohung', status: 'Status',
   st_ally: 'Verbündet', st_vassal: 'Dein Vasall', st_overlord: 'Dein Lehnsherr', st_vassalOf: 'Vasall von {{o}}',
   mood_friendly: 'freundlich', mood_warm: 'wohlwollend', mood_neutral: 'neutral', mood_wary: 'misstrauisch', mood_hostile: 'feindselig',
@@ -338,6 +342,10 @@ const en: typeof de = {
   overTitle: 'Your country has fallen', overText: '{{name}} was eliminated on {{date}}.',
   overWatch: 'Keep watching', overRestart: 'New game',
   // Diplomacy
+  relBase: 'Disposition', relBase_friend: 'old friendship', relBase_rival: 'old rivalry', relBase_none: 'nothing special',
+  relBaseHint: 'Disposition {{v}} ({{what}}): without events, relations return there over time.',
+  ev_envoyGood: 'Envoys from {{c}} visit you and seek friendship (relations +10)',
+  ev_envoyBad: '{{c}} publicly denounces you as a threat to peace (relations −10)',
   relations: 'Relations', threat: 'Threat', status: 'Status',
   st_ally: 'Allied', st_vassal: 'Your vassal', st_overlord: 'Your overlord', st_vassalOf: 'Vassal of {{o}}',
   mood_friendly: 'friendly', mood_warm: 'cordial', mood_neutral: 'neutral', mood_wary: 'wary', mood_hostile: 'hostile',

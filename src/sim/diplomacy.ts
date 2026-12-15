@@ -15,6 +15,9 @@ import {
   REL_GUARANTEE,
   REL_ALLY_DRIFT,
   REL_COMMON_ENEMY,
+  REL_BASE_SPREAD,
+  REL_ENVOY,
+  ENVOY_CHANCE,
   REL_DECAY,
   REL_WAR_ALLY,
   REL_WAR_NEIGHBOR,
@@ -305,6 +308,38 @@ function threatStep(s: GameState): void {
   }
 }
 
+function mix(a: number, b: number): number {
+  let h = (a * 374761393 + b * 668265263) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+/** Feste Grundhaltung zweier Länder (−20 … +20): Freundschaften und Rivalitäten, zu denen Beziehungen zurückkehren. */
+export function relBaseline(s: GameState, a: number, b: number): number {
+  if (a === b) return 0;
+  const lo = Math.min(a, b), hi = Math.max(a, b);
+  return Math.round((mix(lo * 4099 + hi, s.relSeed ?? 0) - 0.5) * 2 * REL_BASE_SPREAD);
+}
+
+/** Gesandte: Ein freundliches Land sucht die Nähe des Spielers, ein verfeindeter Nachbar verurteilt ihn öffentlich. */
+function envoyStep(s: GameState): void {
+  const p = s.player;
+  if (p < 0 || !s.countries[p]?.alive) return;
+  if (mix(s.day, p + 101) >= ENVOY_CHANCE) return;
+  const nb = new Set(s.stats[p].neighbors);
+  const cand: { id: number; good: boolean }[] = [];
+  for (const c of s.countries) {
+    if (!c.alive || c.id === p || linked(s, c.id, p) || atWar(s, c.id, p)) continue;
+    const r = relation(s, c.id, p);
+    if (r >= 15 && r < 60) cand.push({ id: c.id, good: true });
+    else if (r <= -15 && nb.has(c.id)) cand.push({ id: c.id, good: false });
+  }
+  if (!cand.length) return;
+  const x = cand[Math.floor(mix(s.day + 7, p) * cand.length)];
+  addRelation(s, x.id, p, x.good ? REL_ENVOY : -REL_ENVOY);
+  s.events.push({ type: 'envoy', from: x.id, to: p, good: x.good });
+}
+
 function relationsStep(s: GameState): void {
   const n = s.countries.length;
   const R = s.relations;
@@ -317,8 +352,11 @@ function relationsStep(s: GameState): void {
       const r = R[a * n + b];
       let v = r;
       if (linked(s, a, b)) v = r < 50 ? Math.min(50, r + REL_ALLY_DRIFT) : r;
-      else if (r > 0) v = Math.max(0, r - REL_DECAY);
-      else if (r < 0) v = Math.min(0, r + REL_DECAY);
+      else {
+        const base = relBaseline(s, a, b);
+        if (r > base) v = Math.max(base, r - REL_DECAY);
+        else if (r < base) v = Math.min(base, r + REL_DECAY);
+      }
       if (v !== r) { R[a * n + b] = v; R[b * n + a] = v; }
     }
   }
@@ -341,4 +379,5 @@ function relationsStep(s: GameState): void {
     for (let i = 0; i < side.length; i++)
       for (let j = i + 1; j < side.length; j++) addRelation(s, side[i], side[j], REL_COMMON_ENEMY);
   }
+  envoyStep(s);
 }
