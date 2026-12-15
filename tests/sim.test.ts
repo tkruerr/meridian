@@ -5,7 +5,7 @@ import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, hasAc
 import { ADMIN_MAX, MIN_RECRUIT } from '../src/sim/balance';
 import { aiWarGoalReached, vassalize } from '../src/sim/actions';
 import { occupyAround, siegeDays, updateGuard } from '../src/sim/war';
-import { formAlliance, warJoiners } from '../src/sim/diplomacy';
+import { addRelation, aiAcceptsAlliance, allianceAnswer, formAlliance, warJoiners } from '../src/sim/diplomacy';
 
 function scenario() {
   const meta = JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8'));
@@ -393,5 +393,24 @@ describe('Verwaltung großer Reiche', () => {
     expect(s.stats[de].upkeep).toBeGreaterThanOrEqual(s.stats[de].admin ?? 0);
     // Wachstum lohnt sich trotzdem: Nettoeinkommen nach Verwaltung höher als vorher
     expect(s.stats[de].income - (s.stats[de].admin ?? 0)).toBeGreaterThan(0);
+  });
+});
+
+describe('Bündnisantwort der KI', () => {
+  it('nennt den ausschlaggebenden Grund und stimmt mit der Entscheidung überein', () => {
+    const s = createGame(scn, 5, { aiAggression: 0 });
+    const de = byTag(s, 'DEU'), at = byTag(s, 'AUT');
+    tick(s);
+    let a = allianceAnswer(s, at, de);
+    expect(a.ok).toBe(false);
+    expect(a.why).toBe('relation');
+    expect(aiAcceptsAlliance(s, at, de)).toBe(false);
+    addRelation(s, at, de, 40);
+    a = allianceAnswer(s, at, de);
+    expect(a).toMatchObject({ ok: true, why: 'relation' });
+    expect(aiAcceptsAlliance(s, at, de)).toBe(true);
+    s.countries[de].threat = 99;
+    expect(allianceAnswer(s, at, de)).toMatchObject({ ok: false, why: 'threat' });
+    expect(aiAcceptsAlliance(s, at, de)).toBe(false);
   });
 });

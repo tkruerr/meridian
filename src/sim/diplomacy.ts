@@ -103,13 +103,29 @@ export function commonThreat(s: GameState, a: number, b: number): number {
   return best;
 }
 
+/** Antwort der KI auf ein Bündnisangebot mit dem ausschlaggebenden Grund (für die Anzeige vor dem Angebot). */
+export type AllianceAnswer =
+  | { ok: true; why: 'relation'; rel: number }
+  | { ok: true; why: 'commonThreat'; rel: number; threat: number }
+  | { ok: false; why: 'impossible' | 'vassal' | 'full' | 'fullSelf' | 'threat' | 'relation'; rel: number; need: number };
+
+export function allianceAnswer(s: GameState, ai: number, from: number): AllianceAnswer {
+  const rel = relation(s, ai, from);
+  const ca = s.countries[ai], cb = s.countries[from];
+  if (!ca || !cb || ai === from || !ca.alive || !cb.alive || atWar(s, ai, from) || allied(s, ai, from)) return { ok: false, why: 'impossible', rel, need: 0 };
+  if (ca.overlord >= 0 || cb.overlord >= 0) return { ok: false, why: 'vassal', rel, need: 0 };
+  if (alliesOf(s, from).length >= MAX_ALLIANCES) return { ok: false, why: 'fullSelf', rel, need: MAX_ALLIANCES };
+  if (alliesOf(s, ai).length >= MAX_ALLIANCES) return { ok: false, why: 'full', rel, need: MAX_ALLIANCES };
+  if (cb.threat >= THREAT_COALITION) return { ok: false, why: 'threat', rel, need: THREAT_COALITION };
+  if (rel >= ALLIANCE_MIN_REL) return { ok: true, why: 'relation', rel };
+  const threat = commonThreat(s, ai, from);
+  if (rel >= 0 && threat >= 0) return { ok: true, why: 'commonThreat', rel, threat };
+  return { ok: false, why: 'relation', rel, need: ALLIANCE_MIN_REL };
+}
+
 /** Nimmt die KI `ai` ein Bündnis mit `from` an? */
 export function aiAcceptsAlliance(s: GameState, ai: number, from: number): boolean {
-  if (!canAlly(s, ai, from)) return false;
-  if (s.countries[from].threat >= THREAT_COALITION) return false;
-  const r = relation(s, ai, from);
-  if (r >= ALLIANCE_MIN_REL) return true;
-  return r >= 0 && commonThreat(s, ai, from) >= 0;
+  return allianceAnswer(s, ai, from).ok;
 }
 
 export function formAlliance(s: GameState, a: number, b: number): boolean {
