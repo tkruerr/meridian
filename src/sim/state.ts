@@ -1,6 +1,8 @@
 import {
   KM_PER_DEG,
   START_TREASURY_DAYS,
+  ADMIN_MAX,
+  ADMIN_PER_DOUBLING,
   BASE_INCOME,
   MERC_UPKEEP_FACTOR,
   UPKEEP_PER_1000_PER_DAY,
@@ -223,7 +225,28 @@ export function updateStats(s: GameState): void {
     const x = st[c.id];
     x.manpowerCap = manpowerCapFromPop(x.pop);
     if (x.cells > x.occupied) x.income += BASE_INCOME * c.costFactor;
+    x.admin = x.income * adminShare(s, c.id);
+    x.upkeep += x.admin;
   }
+}
+
+// Zellen des Ursprungslandes je Land (Kerngebiete ändern sich nie, daher einmal je Spielstand)
+const coreCounts = new WeakMap<GameState, Int32Array>();
+function coreCount(s: GameState, c: number): number {
+  let cc = coreCounts.get(s);
+  if (!cc || cc.length !== s.countries.length) {
+    cc = new Int32Array(s.countries.length);
+    for (let k = 0; k < s.landCells.length; k++) { const o = s.core[s.landCells[k]]; if (o >= 0 && o < cc.length) cc[o]++; }
+    coreCounts.set(s, cc);
+  }
+  return cc[c];
+}
+
+/** Anteil des Einkommens, den die Verwaltung eines über sein Ursprungsland hinaus gewachsenen Reiches kostet. */
+export function adminShare(s: GameState, c: number): number {
+  const base = Math.max(1, coreCount(s, c)), cells = s.stats[c].cells;
+  if (cells <= base) return 0;
+  return Math.min(ADMIN_MAX, ADMIN_PER_DOUBLING * Math.log2(cells / base));
 }
 
 // Wiederverwendete Puffer für updateGeography (vermeidet ~5 MB Neuanlage je Aufruf)

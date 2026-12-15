@@ -8,6 +8,7 @@ import {
   IMPROVE_COST_DAYS,
   INVEST_COOLDOWN_DAYS,
   INVEST_COST_DAYS,
+  INVEST_PRICE_STEP,
   INVEST_GAIN,
   MIN_ARMY,
   MIN_RECRUIT,
@@ -172,7 +173,7 @@ export function improveRelations(s: GameState, a: number, b: number): boolean {
 /** Kosten für „Wirtschaft ausbauen“: Tage Einkommen, mit jedem früheren Ausbau teurer. */
 export function investCost(s: GameState, c: number): number {
   const k = s.countries[c];
-  return Math.max(0.01, s.stats[c].income) * INVEST_COST_DAYS * (1 + 0.25 * (k.invested ?? 0));
+  return Math.max(0.01, s.stats[c].income) * INVEST_COST_DAYS * (1 + INVEST_PRICE_STEP * (k.invested ?? 0));
 }
 
 export function canInvest(s: GameState, c: number): boolean {

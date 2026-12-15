@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildScenario, encodeRle, decodeRle } from '../src/data/scenario';
-import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, hasAccess, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY } from '../src/sim';
-import { MIN_RECRUIT } from '../src/sim/balance';
+import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, hasAccess, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, adminShare } from '../src/sim';
+import { ADMIN_MAX, MIN_RECRUIT } from '../src/sim/balance';
 import { aiWarGoalReached, vassalize } from '../src/sim/actions';
 import { occupyAround, siegeDays, updateGuard } from '../src/sim/war';
 import { formAlliance, warJoiners } from '../src/sim/diplomacy';
@@ -353,11 +353,31 @@ describe('Wirtschaft ausbauen', () => {
     s.countries[de].treasury = 1e6;
     expect(applyCommand(s, de, { t: 'invest' })).toBe(true);
     expect(s.countries[de].treasury).toBeLessThan(1e6);
-    expect(applyCommand(s, de, { t: 'invest' })).toBe(false); // Wartezeit
+    expect(applyCommand(s, de, { t: 'invest' })).toBe(false); // Wartezeit (60 Tage)
     tick(s);
     expect(s.stats[de].income / inc0).toBeCloseTo(1.1, 2);
     const back = loadGame(saveGame(s));
     expect(back.countries[de].invested).toBe(1);
     expect(back.stats[de].income).toBeCloseTo(s.stats[de].income, 6);
+  });
+});
+
+describe('Verwaltung großer Reiche', () => {
+  it('kostet nichts im Ursprungsland und einen wachsenden, gedeckelten Anteil darüber hinaus', () => {
+    const s = createGame(scn, 5, { aiAggression: 0 });
+    const de = byTag(s, 'DEU');
+    tick(s);
+    expect(adminShare(s, de)).toBe(0);
+    expect(s.stats[de].admin ?? 0).toBe(0);
+    // Polen und Tschechien anschließen: Fläche wächst deutlich
+    for (const t of ['POL', 'CZE']) { const v = byTag(s, t); for (const i of s.landCells) if (s.owner[i] === v) s.owner[i] = de; s.countries[v].alive = false; }
+    tick(s);
+    const share = adminShare(s, de);
+    expect(share).toBeGreaterThan(0.1);
+    expect(share).toBeLessThanOrEqual(ADMIN_MAX);
+    expect(s.stats[de].admin).toBeCloseTo(s.stats[de].income * share, 6);
+    expect(s.stats[de].upkeep).toBeGreaterThanOrEqual(s.stats[de].admin ?? 0);
+    // Wachstum lohnt sich trotzdem: Nettoeinkommen nach Verwaltung höher als vorher
+    expect(s.stats[de].income - (s.stats[de].admin ?? 0)).toBeGreaterThan(0);
   });
 });

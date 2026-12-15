@@ -63,7 +63,8 @@ export interface CountryStats {
   pop: number;
   area: number; // km²
   income: number; // Gold pro Tag
-  upkeep: number; // Gold pro Tag
+  upkeep: number; // Gold pro Tag (Armeen und Verwaltung)
+  admin?: number; // davon Verwaltung großer Reiche, Gold pro Tag
   manpowerCap: number;
   armyStrength: number; // Soldaten
   armies: number;
