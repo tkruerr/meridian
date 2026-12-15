@@ -5,7 +5,7 @@ import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, hasAc
 import { ADMIN_MAX, MIN_RECRUIT } from '../src/sim/balance';
 import { aiAcceptsPeace, aiWarGoalReached, vassalize } from '../src/sim/actions';
 import { occupyAround, siegeDays, updateGuard } from '../src/sim/war';
-import { addRelation, aiAcceptsAlliance, allianceAnswer, formAlliance, warJoiners } from '../src/sim/diplomacy';
+import { addRelation, aiAcceptsAlliance, allianceAnswer, canGuarantee, formAlliance, guarantorsOf, relation, warJoiners } from '../src/sim/diplomacy';
 
 function scenario() {
   const meta = JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8'));
@@ -455,5 +455,34 @@ describe('Land gegen Gold', () => {
     const a = byTag(s, 'POL'), b = byTag(s, 'CZE');
     applyCommand(s, a, { t: 'declareWar', target: b });
     expect(applyCommand(s, a, { t: 'offerPeace', target: b, terms: 'gold' })).toBe(false);
+  });
+});
+
+describe('Unabhängigkeitsgarantie', () => {
+  it('lässt den Garanten beitreten, wenn das Land angegriffen wird, und schreckt so ab', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const de = byTag(s, 'DEU'), cz = byTag(s, 'CZE'), pl = byTag(s, 'POL');
+    tick(s);
+    expect(canGuarantee(s, de, cz)).toBe(true);
+    expect(canGuarantee(s, cz, de)).toBe(false); // nur kleinere Länder
+    const relBefore = relation(s, de, cz);
+    expect(applyCommand(s, de, { t: 'guarantee', target: cz })).toBe(true);
+    expect(relation(s, de, cz)).toBeGreaterThan(relBefore);
+    expect(warJoiners(s, pl, cz)).toContain(de);
+    const back = loadGame(saveGame(s));
+    expect(guarantorsOf(back, cz)).toEqual([de]);
+    applyCommand(s, pl, { t: 'declareWar', target: cz });
+    expect(s.wars.some((w) => (w.a === de && w.b === pl) || (w.a === pl && w.b === de))).toBe(true);
+  });
+
+  it('wer sein eigenes Schutzland angreift, verliert die Garantie und viel Ansehen', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const de = byTag(s, 'DEU'), cz = byTag(s, 'CZE');
+    tick(s);
+    applyCommand(s, de, { t: 'guarantee', target: cz });
+    const rel = relation(s, de, cz);
+    applyCommand(s, de, { t: 'declareWar', target: cz });
+    expect(guarantorsOf(s, cz)).toEqual([]);
+    expect(relation(s, de, cz)).toBeLessThan(rel - 60);
   });
 });

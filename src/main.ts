@@ -3,7 +3,7 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO, setDiploPalette } from './render/map';
 import {
-  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, capitalBesieged, recruitCell, investCost, allianceAnswer, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -213,6 +213,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'vassalized': key = 'ev_vassalized'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'good' : e.vassal === p ? 'bad' : ''; dropOffers(e.vassal === p ? e.overlord : e.vassal); break;
       case 'independence': key = 'ev_independence'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'bad' : e.vassal === p ? 'good' : ''; break;
       case 'invested': if (e.country === p) { key = 'ev_invested'; cls = 'good'; } break;
+      case 'guarantee': if (e.by === p || e.of === p) { key = e.on ? 'ev_guarantee' : 'ev_guaranteeEnd'; ids = { by: e.by, of: e.of }; cls = e.of === p ? (e.on ? 'good' : 'bad') : ''; if (e.by === p) cls = e.on ? 'good' : ''; } break;
       case 'reparations': if (e.from === p || e.to === p) { key = 'ev_reparations'; ids = { from: e.from, to: e.to }; cls = e.to === p ? 'good' : 'bad'; gold = e.gold; } break;
       case 'annexed': key = 'ev_annexed'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'good' : ''; break;
       case 'relationsImproved': if (e.a === p) { key = 'ev_relationsImproved'; ids = { b: e.b }; cls = 'good'; } break;
@@ -660,6 +661,8 @@ function act(a: string, v: number) {
     case 'independence': applyCommand(s, p, { t: 'independence' }); view.invalidate(); break;
     case 'war': applyCommand(s, p, { t: 'declareWar', target: v }); view.invalidate(); break;
     case 'peace': applyCommand(s, p, { t: 'offerPeace', target: v }); break;
+    case 'guarantee': applyCommand(s, p, { t: 'guarantee', target: v }); break;
+    case 'unguarantee': applyCommand(s, p, { t: 'revokeGuarantee', target: v }); break;
     case 'peaceGold': applyCommand(s, p, { t: 'offerPeace', target: v, terms: 'gold' }); break;
     case 'peaceAll': for (const e of enemiesOf(s, p)) applyCommand(s, p, { t: 'offerPeace', target: e }); view.invalidate(); break;
     case 'accept': applyCommand(s, p, { t: 'acceptPeace', target: v }); dropOffers(v, ['peace', 'vassal']); view.invalidate(); break;
@@ -1040,7 +1043,11 @@ function diploRows(c: number): string {
   if (c === p || p < 0) {
     rows.push(`<dt>${esc(t('allies'))}</dt><dd>${esc(names(alliesOf(s, c)))}</dd>`);
     rows.push(`<dt>${esc(t('vassals'))}</dt><dd>${esc(names(vassalsOf(s, c)))}</dd>`);
+    const gs = guaranteedBy(s, c);
+    if (gs.length) rows.push(`<dt title="${esc(t('guaranteeHint'))}">${esc(t('guaranteesOut'))}</dt><dd>${esc(names(gs))}</dd>`);
   }
+  const gb = guarantorsOf(s, c);
+  if (gb.length) rows.push(`<dt title="${esc(t('guaranteeHint'))}">${esc(t('guaranteedBy'))}</dt><dd>${esc(names(gb))}</dd>`);
   return rows.join('');
 }
 
@@ -1085,6 +1092,8 @@ function diploButtons(c: number): string {
       b.push(`<button data-a="ally" data-v="${c}" ${canAlly(s, p, c) ? '' : 'disabled'} title="${esc(why)}">${icon('HeartHandshake')}${esc(t('proposeAlliance'))}</button>`);
       if (ans.why !== 'impossible' && ans.why !== 'vassal') allyHint = { ok: ans.ok, text: why };
     }
+    if (guarantees(s, p, c)) b.push(`<button data-a="unguarantee" data-v="${c}" title="${esc(t('guaranteeHint'))}">${icon('Shield')}${esc(t('revokeGuarantee'))}</button>`);
+    else if (s.countries[c].overlord !== p && !allied(s, p, c)) b.push(`<button data-a="guarantee" data-v="${c}" ${canGuarantee(s, p, c) ? '' : 'disabled'} title="${esc(canGuarantee(s, p, c) ? t('guaranteeHint') : t('guaranteeNo'))}">${icon('Shield')}${esc(t('guarantee'))}</button>`);
     const wait = s.countries[p].nextImprove > s.day;
     b.push(`<button data-a="improve" data-v="${c}" ${canImproveRelations(s, p, c) ? '' : 'disabled'}>${esc(wait ? t('improveWait', { date: fdate(s.countries[p].nextImprove) }) : t('improve', { cost: fmt(improveCost(s, p)) }))}</button>`);
   }
