@@ -5,7 +5,8 @@ import { MapView, armyPos, CELL, DIPLO, setDiploPalette } from './render/map';
 import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
-  type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
+  decodeReplayFrame, replayFrameAt,
+  type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
@@ -670,6 +671,7 @@ function act(a: string, v: number) {
     case 'intro': introOpen = false; try { localStorage.setItem('meridian.intro', '1'); } catch { /* egal */ } break;
     case 'diplo': view.mode = view.mode === 'diplomacy' ? 'political' : 'diplomacy'; break;
     case 'keep': resultOpen = false; break;
+    case 'replay': toggleReplay(); break;
     case 'ally': applyCommand(s, p, { t: 'proposeAlliance', target: v }); dropOffers(v, ['alliance']); view.invalidate(); break;
     case 'allyNo': dropOffers(v, ['alliance']); break;
     case 'unally': applyCommand(s, p, { t: 'breakAlliance', target: v }); view.invalidate(); break;
@@ -764,12 +766,13 @@ function render() {
     if (view.mode === 'diplomacy' && s.player >= 0) parts.push(diploLegend());
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
     if (log.length) parts.push(`<div class="log">${log.slice(0, 30).map((l) => `<p class="${l.cls}"${logTarget(l) >= 0 ? ` data-c="${logTarget(l)}" title="${esc(t('logJump'))}"` : ''}><span class="d">${esc(fdate(l.day))}</span>${esc(logText(l))}</p>`).join('')}</div>`);
-    if (gameOver) parts.push(`<div class="start over" role="dialog"><h1>${esc(t('overTitle'))}</h1><p>${esc(t('overText', { name: name(s.player), date: fdate() }))}</p>
+    if (gameOver) parts.push(`<div class="start over" role="dialog"><h1>${esc(t('overTitle'))}</h1><p>${esc(t('overText', { name: name(s.player), date: fdate() }))}</p>${replayBox()}
       <div class="row"><button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button></div></div>`);
   }
   if (savesOpen) parts.push(savesPanel());
   ui.innerHTML = parts.join('');
   syncTopHeight();
+  drawReplay();
 }
 
 /** Die Kopfzeile bricht in schmalen Fenstern um; Panels darunter richten sich nach ihrer echten Höhe (--topH). */
@@ -1320,7 +1323,7 @@ function rankPanel(): string {
   return `<div class="saves rank" role="dialog" aria-label="${esc(t('ranking'))}">
     <h2>${icon('Trophy')}${esc(t('ranking'))}<span class="grow"></span><button data-a="rank" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
     <ol>${rows.map((r) => `<li class="${r.id === p ? 'me' : ''}"><span>${r.i + 1}.</span><span class="flag" style="background:${rgb(s.countries[r.id].color)}"></span><span class="grow">${esc(name(r.id))}</span><b>${r.score.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b></li>`).join('')}</ol>
-    <p class="hint">${esc(t('scoreHint'))}</p>${chronicleList(40)}</div>`;
+    <p class="hint">${esc(t('scoreHint'))}</p>${replayBox()}${chronicleList(40)}</div>`;
 }
 
 /**
@@ -1376,8 +1379,65 @@ function resultPanel(): string {
   const text = r.won ? t('wonText', { goal: gname }) : !s.countries[s.player]?.alive ? t('lostText_eliminated') : t('lostText_goal', { goal: gname });
   const alive = s.player >= 0 && s.countries[s.player].alive;
   return `<div class="saves result" role="dialog"><h2>${icon(r.won ? 'Trophy' : 'Swords')}${esc(r.won ? t('won') : t('lost'))}</h2>
-    <p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>${alive ? resultStats() : ''}${historyChart(true)}${chronicleList(40)}
+    <p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>${alive ? resultStats() : ''}${historyChart(true)}${replayBox()}${chronicleList(40)}
     <div class="row">${alive ? `<button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
+}
+
+// Kartenwiedergabe in Rangliste und Endbildschirmen: Besitzkarte alle 120 Tage im Zeitraffer
+let replayIdx = -1; // -1: aktueller Stand
+let replayTimer = 0;
+let replayCache: { key: string; frames: ReplayFrame[] } | null = null;
+function replayFrames(): ReplayFrame[] {
+  const list = s.replay ?? [];
+  const key = `${list.length}:${list[0]?.slice(0, 40) ?? ''}`;
+  if (!replayCache || replayCache.key !== key) replayCache = { key, frames: list.map(decodeReplayFrame) };
+  return replayCache.frames;
+}
+function replayBox(): string {
+  if (!s.replay?.length) return '';
+  return `<div class="replay"><h3>${esc(t('replay'))}</h3><canvas id="replay" width="180" height="90" aria-label="${esc(t('replay'))}"></canvas>
+    <div class="row"><button data-a="replay">${icon(replayTimer ? 'Pause' : 'Play')}${esc(t(replayTimer ? 'replayStop' : 'replayPlay'))}</button><span id="replayDate" class="hint"></span></div></div>`;
+}
+function drawReplay(): void {
+  const cv = document.getElementById('replay') as HTMLCanvasElement | null;
+  if (!cv) return;
+  const frames = replayFrames();
+  const f = replayIdx >= 0 && replayIdx < frames.length ? frames[replayIdx] : decodeReplayFrame(replayFrameAt(s));
+  if (cv.width !== f.w || cv.height !== f.h) { cv.width = f.w; cv.height = f.h; }
+  const ctx = cv.getContext('2d');
+  if (!ctx) return;
+  const img = ctx.createImageData(f.w, f.h);
+  const p = s.player;
+  for (let k = 0; k < f.codes.length; k++) {
+    const code = f.codes[k], o = k * 4;
+    let r = 14, g = 26, b = 38; // Meer
+    if (code === 1) { r = 70; g = 74; b = 80; }
+    else if (code >= 2) {
+      const c = s.countries[code - 2]?.color ?? [90, 90, 90];
+      // Das eigene Land leuchtet, alle anderen etwas gedämpft
+      const k2 = p < 0 || code - 2 === p ? 1 : 0.62;
+      r = c[0] * k2; g = c[1] * k2; b = c[2] * k2;
+      if (p >= 0 && code - 2 === p) { r = Math.min(255, r + 40); g = Math.min(255, g + 40); b = Math.min(255, b + 40); }
+    }
+    img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = b; img.data[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const d = document.getElementById('replayDate');
+  if (d) d.textContent = fdate(f.day);
+}
+function stopReplay(): void {
+  if (replayTimer) clearInterval(replayTimer);
+  replayTimer = 0;
+  replayIdx = -1;
+}
+function toggleReplay(): void {
+  if (replayTimer) { stopReplay(); return; }
+  replayIdx = 0;
+  replayTimer = window.setInterval(() => {
+    replayIdx++;
+    if (replayIdx >= replayFrames().length || !document.getElementById('replay')) { stopReplay(); render(); return; }
+    drawReplay();
+  }, 220);
 }
 
 registerOffline();
