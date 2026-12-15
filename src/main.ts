@@ -3,7 +3,7 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO, setDiploPalette } from './render/map';
 import {
-  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -48,7 +48,7 @@ let gameOver = false;
 // sonst verschwindet der Knopf zwischen Drücken und Loslassen und der Klick geht verloren.
 let uiHeld = false;
 let pending: '' | 'dynamic' | 'full' = '';
-type OfferKind = 'peace' | 'vassal' | 'alliance';
+type OfferKind = 'peace' | 'vassal' | 'alliance' | 'tribute';
 let offers: { from: number; kind: OfferKind }[] = [];
 const addOffer = (from: number, kind: OfferKind) => { if (!offers.some((o) => o.from === from && o.kind === kind)) offers.push({ from, kind }); };
 const dropOffers = (from: number, kinds: OfferKind[] = ['peace', 'vassal', 'alliance']) => { offers = offers.filter((o) => o.from !== from || !kinds.includes(o.kind)); };
@@ -177,7 +177,7 @@ function handleEvents(evs: GameEvent[]) {
   const pauseWhy = p < 0 || speed === 0 ? '' :
     pauseOn.war && declaredOnUs ? 'ev_autoPause' :
     pauseOn.capital && evs.some((e) => e.type === 'capital' && e.country === p) ? 'ev_autoPause_capital' :
-    pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer') && e.to === p) ? 'ev_autoPause_offer' :
+    pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer' || e.type === 'tributeDemand') && e.to === p) ? 'ev_autoPause_offer' :
     pauseOn.army && evs.some((e) => e.type === 'armyDestroyed' && e.owner === p) ? 'ev_autoPause_army' : '';
   const autoPause = !!pauseWhy;
   let tipLater: TipKey | null = null;
@@ -202,6 +202,12 @@ function handleEvents(evs: GameEvent[]) {
       case 'peaceOffer': if (e.to === p) addOffer(e.from, 'peace'); break;
       case 'vassalDemand': if (e.to === p) addOffer(e.from, 'vassal'); break;
       case 'allianceOffer': if (e.to === p) addOffer(e.from, 'alliance'); break;
+      case 'tributeDemand': if (e.to === p) addOffer(e.from, 'tribute'); break;
+      case 'tribute': if (e.from === p || e.to === p) {
+        key = e.paid ? 'ev_tributePaid' : 'ev_tributeRefused'; ids = { from: e.from, to: e.to }; gold = e.gold;
+        cls = e.paid ? (e.from === p ? 'good' : 'bad') : (e.from === p ? 'bad' : '');
+        dropOffers(e.from, ['tribute']);
+      } break;
       case 'peaceRejected': if (e.from === p || e.to === p) { key = 'ev_peaceRejected'; ids = { from: e.from, to: e.to }; cls = e.from === p ? 'bad' : ''; } break;
       case 'armyDestroyed': if (e.owner === p) { key = 'ev_armyDestroyed'; cls = 'bad'; selected.delete(e.armyId); tipLater = 'armyLost'; } break;
       case 'recruitFailed': key = 'ev_recruitFailed_' + e.reason; cls = 'bad'; break;
@@ -656,6 +662,9 @@ function act(a: string, v: number) {
     case 'invest': applyCommand(s, p, { t: 'invest' }); break;
     case 'rally': applyCommand(s, p, { t: 'rally' }); break;
     case 'projects': projOpen = !projOpen; break;
+    case 'tribute': applyCommand(s, p, { t: 'demandTribute', target: v }); break;
+    case 'payTribute': applyCommand(s, p, { t: 'answerTribute', target: v, pay: true }); dropOffers(v, ['tribute']); break;
+    case 'refuseTribute': applyCommand(s, p, { t: 'answerTribute', target: v, pay: false }); dropOffers(v, ['tribute']); break;
     case 'build': if (PROJECTS[v]) applyCommand(s, p, { t: 'build', project: PROJECTS[v] }); break;
     case 'annex': if (applyCommand(s, p, { t: 'annex', target: v })) view.invalidate(); break;
     case 'vassal':
@@ -721,13 +730,15 @@ function render() {
     const side = sidePanel();
     if (side) parts.push(`<div class="side">${side}</div>`);
     // Veraltete Angebote verwerfen: Frieden und Unterwerfung nur im laufenden Krieg, Unterwerfung nur, solange sie möglich ist
-    if (s.player >= 0) offers = offers.filter((x) => x.kind === 'alliance' || (atWar(s, s.player, x.from) && (x.kind !== 'vassal' || canVassalize(s, x.from, s.player))));
+    // Offene Tributforderungen kommen aus dem Spielstand (auch nach dem Laden)
+    for (const d of s.tributeDemands ?? []) if (d.to === s.player) addOffer(d.from, 'tribute');
+    if (s.player >= 0) offers = offers.filter((x) => x.kind === 'alliance' || (x.kind === 'tribute' ? (s.tributeDemands ?? []).some((d) => d.from === x.from && d.to === s.player) : atWar(s, s.player, x.from) && (x.kind !== 'vassal' || canVassalize(s, x.from, s.player))));
     const o = offers[0];
     if (o && !gameOver) {
-      const msg = o.kind === 'alliance' ? 'offerAlliance' : o.kind === 'vassal' ? 'offerVassal' : 'offer';
-      const yes = o.kind === 'alliance' ? 'ally' : o.kind === 'vassal' ? 'submit' : 'accept';
-      const no = o.kind === 'alliance' ? 'allyNo' : 'reject';
-      parts.push(`<div class="offer" role="dialog">${esc(t(msg, { from: name(o.from) }))}<button data-a="${yes}" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t('accept'))}</button><button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`);
+      const msg = o.kind === 'alliance' ? 'offerAlliance' : o.kind === 'vassal' ? 'offerVassal' : o.kind === 'tribute' ? 'offerTribute' : 'offer';
+      const yes = o.kind === 'alliance' ? 'ally' : o.kind === 'vassal' ? 'submit' : o.kind === 'tribute' ? 'payTribute' : 'accept';
+      const no = o.kind === 'alliance' ? 'allyNo' : o.kind === 'tribute' ? 'refuseTribute' : 'reject';
+      parts.push(`<div class="offer" role="dialog">${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}<button data-a="${yes}" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button><button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`);
     }
     if (rankOpen) parts.push(rankPanel());
     if (tipOpen && !introOpen && !gameOver) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row"><button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
@@ -820,6 +831,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'coalition': return e.against === p;
     case 'guarantee': return e.by === p || e.of === p;
     case 'reparations': return e.from === p || e.to === p;
+    case 'tribute': return (e.from === p || e.to === p) && e.paid;
     case 'project': return e.country === p && e.done;
     case 'victory': return true;
     default: return false;
@@ -1161,6 +1173,11 @@ function diploButtons(c: number): string {
     }
     if (guarantees(s, p, c)) b.push(`<button data-a="unguarantee" data-v="${c}" title="${esc(t('guaranteeHint'))}">${icon('Shield')}${esc(t('revokeGuarantee'))}</button>`);
     else if (s.countries[c].overlord !== p && !allied(s, p, c)) b.push(`<button data-a="guarantee" data-v="${c}" ${canGuarantee(s, p, c) ? '' : 'disabled'} title="${esc(canGuarantee(s, p, c) ? t('guaranteeHint') : t('guaranteeNo'))}">${icon('Shield')}${esc(t('guarantee'))}</button>`);
+    if (s.countries[c].overlord !== p && !allied(s, p, c) && s.stats[p].neighbors.includes(c)) {
+      const ans = tributeAnswer(s, p, c), next = s.countries[p].nextDemand ?? 0;
+      const why = next > s.day ? t('tributeWait', { date: fdate(next) }) : ans.ok ? t('tributeYes') : t('tributeNo', { pct: Math.round(ans.ratio * 100) });
+      b.push(`<button data-a="tribute" data-v="${c}" ${canDemandTribute(s, p, c) ? '' : 'disabled'} title="${esc(why + ' ' + t('tributeHint'))}">${icon('Coins')}${esc(t('demandTribute', { gold: fmt(tributeAmount(s, c)) }))}</button>`);
+    }
     const wait = s.countries[p].nextImprove > s.day;
     b.push(`<button data-a="improve" data-v="${c}" ${canImproveRelations(s, p, c) ? '' : 'disabled'}>${esc(wait ? t('improveWait', { date: fdate(s.countries[p].nextImprove) }) : t('improve', { cost: fmt(improveCost(s, p)) }))}</button>`);
   }

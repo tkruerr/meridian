@@ -6,6 +6,7 @@ import { ADMIN_MAX, MIN_RECRUIT } from '../src/sim/balance';
 import { aiAcceptsPeace, aiWarGoalReached, canRally, vassalize } from '../src/sim/actions';
 import { wearyStep } from '../src/sim/tick';
 import { canBuild, projectCost } from '../src/sim/projects';
+import { canDemandTribute, tributeAmount, tributeAnswer } from '../src/sim/tribute';
 import { rebuildWarMatrix, updateStats } from '../src/sim/state';
 import { occupyAround, siegeDays, updateGuard } from '../src/sim/war';
 import { addRelation, aiAcceptsAlliance, allianceAnswer, canGuarantee, formAlliance, guarantorsOf, relation, warJoiners } from '../src/sim/diplomacy';
@@ -543,3 +544,31 @@ describe('Großprojekte', () => {
   }, 60000);
 });
 
+
+describe('Tributforderung', () => {
+  it('schwache Nachbarn zahlen, starke lehnen ab, Forderungen an den Spieler warten auf Antwort', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const de = byTag(s, 'DEU'), lu = byTag(s, 'LUX'), fr = byTag(s, 'FR1');
+    tick(s);
+    s.countries[lu].treasury = 1000;
+    const ans = tributeAnswer(s, de, lu);
+    expect(ans.ok).toBe(true);
+    const gold = tributeAmount(s, lu), t0 = s.countries[de].treasury;
+    expect(applyCommand(s, de, { t: 'demandTribute', target: lu })).toBe(true);
+    expect(s.countries[de].treasury).toBeCloseTo(t0 + gold, 3);
+    expect(relation(s, de, lu)).toBeLessThan(0);
+    expect(canDemandTribute(s, de, lu)).toBe(false); // ein Jahr Pause
+    // Frankreich ist zu stark für eine Forderung Deutschlands
+    expect(tributeAnswer(s, de, fr).ok).toBe(false);
+    // An den Spieler: offene Forderung, Ablauf gilt als Ablehnung
+    s.player = lu;
+    const s2 = loadGame(saveGame(s));
+    s2.countries[fr].nextDemand = 0; s2.countries[lu].treasury = 1000;
+    expect(applyCommand(s2, fr, { t: 'demandTribute', target: lu })).toBe(true);
+    expect(s2.tributeDemands).toHaveLength(1);
+    expect(loadGame(saveGame(s2)).tributeDemands).toHaveLength(1);
+    for (let d = 0; d < 31; d++) tick(s2);
+    expect(s2.tributeDemands).toHaveLength(0);
+    expect(s2.countries[lu].treasury).toBeGreaterThan(900); // nichts gezahlt
+  }, 60000);
+});
