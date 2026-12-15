@@ -7,7 +7,7 @@ import { aiAcceptsPeace, aiWarGoalReached, canRally, vassalize } from '../src/si
 import { wearyStep } from '../src/sim/tick';
 import { canBuild, projectCost } from '../src/sim/projects';
 import { canDemandTribute, tributeAmount, tributeAnswer } from '../src/sim/tribute';
-import { canIncite, restlessLands, revolt, revoltChance } from '../src/sim/revolt';
+import { canIncite, restlessLands, revolt, revoltChance, revoltStep } from '../src/sim/revolt';
 import { rebuildWarMatrix, updateStats } from '../src/sim/state';
 import { occupyAround, siegeDays, updateGuard } from '../src/sim/war';
 import { addRelation, aiAcceptsAlliance, allianceAnswer, canGuarantee, formAlliance, guarantorsOf, relation, warJoiners } from '../src/sim/diplomacy';
@@ -636,6 +636,40 @@ describe('Aufstände', () => {
     expect(back.countries[lu].alive).toBe(true);
     tick(s);
     expect(s.countries[lu].alive).toBe(true); // nicht sofort wieder ausgeschieden
+  });
+  it('ein Aufstand wird vorher angekündigt und von Truppen im Gebiet niedergeschlagen', () => {
+    const setup = () => {
+      const s = createGame(scn, 3, { aiAggression: 0 });
+      const de = byTag(s, 'DEU'), lu = byTag(s, 'BEL'); // groß genug für einen Aufstand
+      tick(s);
+      applyCommand(s, de, { t: 'declareWar', target: lu });
+      for (const i of s.landCells) if (s.core[i] === lu) s.owner[i] = de;
+      tick(s);
+      s.countries[de].weary = 1;
+      s.events.length = 0;
+      // Würfeln, bis es gärt: Das Land bleibt dabei noch erobert
+      for (let k = 0; k < 400 && s.countries[lu].unrestUntil === undefined; k++) { s.day += 1; revoltStep(s); }
+      expect(s.countries[lu].alive).toBe(false);
+      expect(s.countries[lu].unrestUntil).toBeGreaterThan(s.day);
+      expect(s.events.some((e) => e.type === 'unrest' && e.country === lu && e.from === de)).toBe(true);
+      return { s, de, lu };
+    };
+    // Ohne Truppen bricht er nach der Frist los
+    const a = setup();
+    a.s.armies = a.s.armies.filter((x) => a.s.core[x.cell] !== a.lu);
+    a.s.day = a.s.countries[a.lu].unrestUntil!;
+    revoltStep(a.s);
+    expect(a.s.countries[a.lu].alive).toBe(true);
+    // Mit einer Armee im Gebiet wird er niedergeschlagen
+    const b = setup();
+    const cell = b.s.landCells.find((i) => b.s.core[i] === b.lu)!;
+    b.s.armies.push({ id: b.s.nextArmyId++, owner: b.de, cell, next: -1, progress: 0, path: [], strength: ARMY_SIZE, morale: 1, battle: false, retreating: false });
+    b.s.day = b.s.countries[b.lu].unrestUntil!;
+    b.s.events.length = 0;
+    revoltStep(b.s);
+    expect(b.s.countries[b.lu].alive).toBe(false);
+    expect(b.s.events.some((e) => e.type === 'revoltQuelled' && e.country === b.lu)).toBe(true);
+    expect(b.s.countries[b.lu].unrestUntil).toBeUndefined();
   });
 });
 

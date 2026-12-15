@@ -3,7 +3,7 @@
 // mit seinem Kerngebiet beim Eroberer neu, stellt zwei Armeen auf und kämpft um seine Freiheit.
 // Eine Bremse gegen Blitzeroberungen: Wer schnell schluckt, muss die Beute auch halten.
 
-import { ARMY_SIZE, INCITE_BONUS, INCITE_COST_DAYS, INCITE_DAYS, REL_INCITE, INTEGRATE_DAYS, REVOLT_BASE, REVOLT_GAP_DAYS, REVOLT_MIN_CELLS, REVOLT_WAR, REVOLT_WEARY } from './balance';
+import { ARMY_SIZE, INCITE_BONUS, INCITE_COST_DAYS, INCITE_DAYS, REL_INCITE, INTEGRATE_DAYS, REVOLT_BASE, REVOLT_GAP_DAYS, REVOLT_MIN_CELLS, REVOLT_WAR, REVOLT_WEARY, UNREST_DAYS, UNREST_GARRISON } from './balance';
 import { addRelation, allied, onWarDeclared, openWar } from './diplomacy';
 import { rand } from './rng';
 import { relocateCapital } from './war';
@@ -78,13 +78,41 @@ export function revoltStep(s: GameState): void {
     const m = held[x.id];
     // Ein Aufstand weiter vorn in dieser Runde kann den Zustand geändert haben
     if (!m || x.alive) continue;
+    // Angekündigter Aufstand: nach der Frist bricht er los, außer der Eroberer hält dort Truppen
+    if (x.unrestUntil !== undefined) {
+      if (s.day < x.unrestUntil) continue;
+      const from = x.unrestFrom ?? -1;
+      delete x.unrestUntil;
+      delete x.unrestFrom;
+      s.warVersion++; // Karte zeichnet die Unruhestreifen neu
+      if (from < 0 || !s.countries[from]?.alive || (m.get(from) ?? 0) < REVOLT_MIN_CELLS) continue;
+      if (garrison(s, x.id, from) >= ARMY_SIZE * UNREST_GARRISON) {
+        s.countries[from].lastRevolt = s.day;
+        s.events.push({ type: 'revoltQuelled', country: x.id, from });
+        continue;
+      }
+      revolt(s, x.id, from);
+      continue;
+    }
     // Wer hält das meiste Kerngebiet? (Die letzte Hauptstadt kann auch auf fremdem Boden gelegen haben.)
     let holder = -1, cnt = 0;
     for (const [o, v] of m) if (v > cnt && s.countries[o]?.alive) { holder = o; cnt = v; }
     if (holder < 0 || cnt < REVOLT_MIN_CELLS || (s.countries[holder].lastRevolt ?? -1e9) + REVOLT_GAP_DAYS > s.day) continue;
     if (rand(s) >= revoltChance(s, holder)) continue;
-    revolt(s, x.id, holder);
+    // Erst gärt es: Der Eroberer wird gewarnt und kann Truppen ins Gebiet schicken
+    x.unrestUntil = s.day + UNREST_DAYS;
+    x.unrestFrom = holder;
+    s.warVersion++;
+    s.countries[holder].lastRevolt = s.day;
+    s.events.push({ type: 'unrest', country: x.id, from: holder, until: x.unrestUntil });
   }
+}
+
+/** Truppenstärke von `holder` im Kerngebiet von `x` (ohne fliehende Armeen). */
+export function garrison(s: GameState, x: number, holder: number): number {
+  let sum = 0;
+  for (const a of s.armies) if (a.owner === holder && !a.retreating && s.core[a.cell] === x) sum += a.strength;
+  return sum;
 }
 
 /** Lässt `x` im Gebiet von `holder` wieder entstehen und erklärt ihm den Krieg. */
@@ -102,6 +130,8 @@ export function revolt(s: GameState, x: number, holder: number): void {
   k.alive = true;
   if (s.owner[k.capital] !== x) relocateCapital(s, x);
   delete k.fellOn;
+  delete k.unrestUntil;
+  delete k.unrestFrom;
   k.overlord = -1;
   k.threat = 0;
   delete k.weary;

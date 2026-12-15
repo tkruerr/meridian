@@ -221,12 +221,16 @@ export class MapView {
     // So sieht man auf einen Blick, wer wie weit vorgerückt ist.
     const k = s.core[i];
     const occupied = !plain && terrain[i] !== 0 && o !== NONE && k !== NONE && k !== o && k < n && s.countries[k].alive && s.warMatrix[o * n + k] === 1;
+    // Angekündigter Aufstand: Das unruhige Gebiet trägt Streifen in der Farbe des alten Landes
+    const unrest = !plain && !occupied && terrain[i] !== 0 && o !== NONE && k !== NONE && k !== o && k < n && !s.countries[k].alive &&
+      s.countries[k].unrestFrom === o && (s.countries[k].unrestUntil ?? -1) > s.day;
     let br = r, bg = g, bb0 = b;
+    if (unrest) { const kc = s.countries[k].color; br = kc[0]; bg = kc[1]; bb0 = kc[2]; }
     if (occupied) { const kc = s.countries[k].color; br = kc[0]; bg = kc[1]; bb0 = kc[2]; }
     for (let sy = 0; sy < SUB; sy++) {
       for (let sx = 0; sx < SUB; sx++) {
         let rr = r, gg = g, bb = b;
-        if (occupied && ((x * SUB + sx) + (y * SUB + sy)) % 6 >= 3) { rr = br; gg = bg; bb = bb0; }
+        if ((occupied || unrest) && ((x * SUB + sx) + (y * SUB + sy)) % 6 >= 3) { rr = br; gg = bg; bb = bb0; }
         const edge = (sx === SUB - 1 && borderR) || (sy === SUB - 1 && borderD);
         if (edge && terrain[i]) {
           if (hostile || (owner[right] !== NONE && edgeHostile(s, player, owner[right], n)) || (owner[down] !== NONE && edgeHostile(s, player, owner[down], n))) { rr = 200; gg = 50; bb = 40; }
