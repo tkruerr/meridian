@@ -291,5 +291,6 @@ describe('Aufgeben', () => {
     expect(resign(s)).toBe(false);
     for (let d = 0; d < 10; d++) tick(s);
     expect(s.result?.resigned).toBe(true);
+    expect(loadGame(saveGame(s)).result).toMatchObject({ won: false, resigned: true });
   });
 });
