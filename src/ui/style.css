@@ -118,3 +118,4 @@ button.link:hover{text-decoration:underline;background:none}
 }
 .start .diff{font-weight:600;white-space:nowrap}.start .diff.easy{color:var(--good)}.start .diff.medium{color:#e8c27a}.start .diff.hard{color:#ffb3a3}
 .sound h3{margin:12px 0 4px;font-size:15px;font-weight:600}
+.tipbox h2{display:flex;gap:8px;align-items:center}.tipbox p{margin:4px 0 8px}
