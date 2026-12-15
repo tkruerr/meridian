@@ -166,6 +166,7 @@ export type GameEvent =
   | { type: 'reparations'; from: number; to: number; gold: number; cells: number }
   | { type: 'revolt'; country: number; from: number }
   | { type: 'dilemma'; kind: string; other: number }
+  | { type: 'envoy'; from: number; to: number; good: boolean }
   | { type: 'dilemmaDone'; kind: string; opt: number; other: number }
   | { type: 'unrest'; country: number; from: number; until: number }
   | { type: 'revoltQuelled'; country: number; from: number }
@@ -235,6 +236,7 @@ export interface GameState {
   worldEvent?: { kind: WorldEventKind; until: number; continent?: Continent }; // laufendes Weltereignis
   dilemma?: { kind: 'harvest' | 'refugees' | 'festival' | 'reform' | 'incident' | 'trade'; other: number; until: number }; // offene Entscheidung des Spielers
   nextDilemma?: number;
+  relSeed?: number; // legt die Grundhaltungen der Länder zueinander fest
   tributeDemands?: { from: number; to: number; until: number }[]; // offene Forderungen an den Spieler
   replay?: string[]; // Kartenwiedergabe, siehe replay.ts
   history?: number[]; // Verlauf des Spielerlandes alle 30 Tage: [Tag, Zellen, Einkommen×100, Soldaten/1000] hintereinander

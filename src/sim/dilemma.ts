@@ -78,7 +78,8 @@ export function canChoose(s: GameState, opt: number): boolean {
   if (!d || (opt !== 0 && opt !== 1)) return false;
   if (opt === 1) return true;
   if ((d.kind === 'incident' || d.kind === 'trade') && !s.countries[d.other]?.alive) return false;
-  return s.countries[s.player].treasury >= dilemmaCost(s, d);
+  const cost = dilemmaCost(s, d);
+  return cost <= 0 || s.countries[s.player].treasury >= cost;
 }
 
 /** Wahl 0 ist die eigentliche Entscheidung, Wahl 1 das Abwarten bzw. die Alternative. */

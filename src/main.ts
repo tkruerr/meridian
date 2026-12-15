@@ -4,7 +4,7 @@ import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO, setDiploPalette } from './render/map';
 import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
-  goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
+  goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -230,6 +230,7 @@ function handleEvents(evs: GameEvent[]) {
         else if (p >= 0 && atWar(s, p, e.to)) { key = 'ev_subsidyEnemy'; ids = { by: e.by, to: e.to }; gold = e.gold; cls = 'bad'; }
         break;
       case 'incited': if (e.by === p || e.target === p) { key = e.by === p ? 'ev_incited' : 'ev_incitedUs'; ids = { by: e.by, target: e.target }; cls = e.by === p ? 'good' : 'bad'; } break;
+      case 'envoy': if (e.to === p) { key = e.good ? 'ev_envoyGood' : 'ev_envoyBad'; ids = { c: e.from }; cls = e.good ? 'good' : 'bad'; } break;
       case 'dilemma': key = 'ev_dilemma'; keys = { what: 'dl_' + e.kind }; ids = e.other >= 0 ? { c: e.other } : {}; cls = ''; break;
       case 'unrest': if (e.from === p) { key = 'ev_unrest'; ids = { c: e.country }; cls = 'bad'; } break;
       case 'revoltQuelled': if (e.from === p) { key = 'ev_quelled'; ids = { c: e.country }; cls = 'good'; } break;
@@ -1372,7 +1373,10 @@ function diploRows(c: number): string {
     const r = relation(s, p, c);
     // Zahl und Haltungswort aus derselben Beziehung, dazu das Wesen der KI: liest sich schneller als nur eine Zahl
     const mood = r >= 50 ? 'friendly' : r >= 15 ? 'warm' : r > -15 ? 'neutral' : r > -50 ? 'wary' : 'hostile';
-    rows.push(`<dt>${esc(t('relations'))}</dt><dd class="${relCls(r)}">${esc(t('mood_' + mood))} (${r > 0 ? '+' : ''}${r})</dd>`);
+    const base = relBaseline(s, p, c);
+    const baseHint = t('relBaseHint', { v: (base > 0 ? '+' : '') + base, what: t(base >= 8 ? 'relBase_friend' : base <= -8 ? 'relBase_rival' : 'relBase_none') });
+    rows.push(`<dt title="${esc(baseHint)}">${esc(t('relations'))}</dt><dd class="${relCls(r)}" title="${esc(baseHint)}">${esc(t('mood_' + mood))} (${r > 0 ? '+' : ''}${r})</dd>`);
+    if (k.alive && Math.abs(base) >= 8) rows.push(`<dt title="${esc(baseHint)}">${esc(t('relBase'))}</dt><dd class="${base > 0 ? 'good' : 'bad'}" title="${esc(baseHint)}">${esc(t(base > 0 ? 'relBase_friend' : 'relBase_rival'))}</dd>`);
     if (k.alive) {
       const nature = k.aggression >= 0.75 ? 'warlike' : k.aggression <= 0.4 ? 'peaceful' : 'balanced';
       rows.push(`<dt title="${esc(t('natureHint'))}">${esc(t('nature'))}</dt><dd class="${nature === 'warlike' ? 'bad' : nature === 'peaceful' ? 'good' : ''}" title="${esc(t('natureHint'))}">${esc(t('nature_' + nature))}</dd>`);

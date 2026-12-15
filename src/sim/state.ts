@@ -22,6 +22,7 @@ import {
 import { cellLat, wrapX } from './grid';
 import { continentOf } from './continents';
 import { hashString } from './rng';
+import { relBaseline } from './diplomacy';
 import { worldIncomeFactor } from './worldevents';
 import {
   NONE,
@@ -126,7 +127,10 @@ export function createGame(scn: Scenario, seed = 1, settings: Partial<Settings> 
     events: [],
     ownerVersion: 0,
     warVersion: 0,
+    relSeed: seed | 0,
   };
+  // Grundhaltungen: Manche Länder sind sich von Anfang an zugeneigt, andere misstrauen sich
+  for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { const v = relBaseline(s, a, b); s.relations[a * n + b] = v; s.relations[b * n + a] = v; }
   updateStats(s);
   updateGeography(s);
   for (const c of countries) {
