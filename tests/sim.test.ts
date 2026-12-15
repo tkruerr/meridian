@@ -252,6 +252,15 @@ describe('Simulation', () => {
     expect(saveGame(s).length).toBeGreaterThan(0);
   });
 
+  it('zeichnet den Verlauf des Spielerlandes auf und speichert ihn', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    s.player = byTag(s, 'DEU');
+    for (let d = 0; d < 95; d++) tick(s);
+    expect(s.history?.length).toBe(3 * 4); // Tag 30, 60, 90
+    expect(s.history?.[4]).toBe(60);
+    expect(loadGame(saveGame(s)).history).toEqual(s.history);
+  });
+
   it('ist jede Provinz bedroht, lassen sich keine Truppen ausheben', () => {
     const s = createGame(scn, 3, { aiAggression: 0 });
     const a = byTag(s, 'DEU'), b = byTag(s, 'LUX');

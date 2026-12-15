@@ -26,11 +26,22 @@ export function tick(s: GameState): void {
   diplomacyStep(s);
   const gone = eliminationStep(s);
   checkVictory(s);
+  recordHistory(s);
   // Nach dem Ausscheiden eines Landes sofort neu: sonst stünde sein Name noch bis zu 10 Tage auf der Karte.
   if (s.day % LABEL_INTERVAL === 0 || gone) updateGeography(s);
   s.truces = s.truces.filter((t) => t.until > s.day);
   aiStep(s);
   autoStep(s);
+}
+
+export const HISTORY_INTERVAL = 30;
+
+/** Verlauf des Spielerlandes für die Kurven im Panel und im Ergebnisfenster. */
+export function recordHistory(s: GameState): void {
+  const p = s.player;
+  if (p < 0 || s.day % HISTORY_INTERVAL !== 0 || !s.countries[p].alive) return;
+  const st = s.stats[p];
+  (s.history ??= []).push(s.day, st.cells, Math.round(st.income * 100), Math.round(st.armyStrength / 1000));
 }
 
 /** Armeen auf dem Land eines Landes, mit dem kein Krieg (mehr) herrscht, kehren heim. */

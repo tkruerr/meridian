@@ -565,7 +565,7 @@ function act(a: string, v: number) {
     case 'save': void saveNow(); return;
     case 'import': fileInput.click(); return;
     case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); view.invalidate(); renderSound(); break;
-    case 'play': introOpen = !introSeen(); s.player = v; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; view.invalidate(); focusCountry(v); break;
+    case 'play': introOpen = !introSeen(); s.player = v; s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; view.invalidate(); focusCountry(v); break;
     case 'watch': s.player = -1; started = true; speed = 1; break;
     case 'recruit': {
       // Umschalt: bis zu 5 Armeen auf einmal (bricht beim ersten Fehlschlag ab)
@@ -819,7 +819,7 @@ function sidePanel(): string {
       <dt>${esc(t('army'))}</dt><dd>${fmt(st.armyStrength)}</dd>
       <dt>${esc(t('tech'))}</dt><dd>${k.tech.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd>
       ${c === p ? '' : p >= 0 && atWar(s, p, c) ? `<dt>${esc(t('atWar'))}</dt><dd>⚔</dd>${warRow(c)}` : p >= 0 && hasTruce(s, p, c) ? `<dt>${esc(t('truce'))}</dt><dd>✓</dd>` : ''}
-      ${diploRows(c)}</dl>`);
+      ${diploRows(c)}</dl>${c === p ? historyChart(false) : ''}`);
     if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>`);
     else if (started && p >= 0) {
       if (c === p) out.push(`<div class="row">${recruitButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}</div>`);
@@ -961,6 +961,27 @@ function rankPanel(): string {
     <p class="hint">${esc(t('scoreHint'))}</p></div>`;
 }
 
+/**
+ * Verlauf des eigenen Landes als kleine Kurven (Fläche, Einkommen, Truppen), je zwischen Minimum und Maximum skaliert.
+ * Daten kommen alle 30 Spieltage aus der Simulation (s.history).
+ */
+function historyChart(big: boolean): string {
+  const h = s.history ?? [];
+  const n = h.length / 4;
+  if (n < 2) return '';
+  const W = big ? 300 : 240, H = big ? 70 : 44;
+  const series: [number, string, string][] = [[1, '#e8c27a', t('cells')], [2, '#7fd18b', t('income')], [3, '#e86f5a', t('army')]];
+  const lines = series.map(([k, col]) => {
+    let max = 1, min = Infinity;
+    for (let i = 0; i < n; i++) { max = Math.max(max, h[i * 4 + k]); min = Math.min(min, h[i * 4 + k]); }
+    min = Math.min(min, max * 0.85); // kleine Schwankungen nicht übertreiben
+    const pts = Array.from({ length: n }, (_, i) => `${((i / (n - 1)) * W).toFixed(1)},${(H - 3 - ((h[i * 4 + k] - min) / Math.max(1, max - min)) * (H - 6)).toFixed(1)}`).join(' ');
+    return `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
+  }).join('');
+  const legend = series.map(([, col, label]) => `<span><i style="background:${col}"></i>${esc(label)}</span>`).join('');
+  return `<div class="hist"><p class="hint">${esc(t('history', { from: fdate(h[0]) }))}</p><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(t('history', { from: fdate(h[0]) }))}">${lines}</svg><div class="hl">${legend}</div></div>`;
+}
+
 /** Bilanz für das Ergebnisfenster: Platz, Fläche gegenüber dem Start, Vasallen, Spieldauer. */
 function resultStats(): string {
   const p = s.player;
@@ -984,7 +1005,7 @@ function resultPanel(): string {
   const text = r.won ? t('wonText', { goal: gname }) : !s.countries[s.player]?.alive ? t('lostText_eliminated') : t('lostText_goal', { goal: gname });
   const alive = s.player >= 0 && s.countries[s.player].alive;
   return `<div class="saves result" role="dialog"><h2>${icon(r.won ? 'Trophy' : 'Swords')}${esc(r.won ? t('won') : t('lost'))}</h2>
-    <p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>${alive ? resultStats() : ''}
+    <p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>${alive ? resultStats() : ''}${historyChart(true)}
     <div class="row">${alive ? `<button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
 }
 
