@@ -4,7 +4,7 @@ import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO, setDiploPalette } from './render/map';
 import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
-  goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
+  goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -110,6 +110,7 @@ let savesOpen = false;
 let saveMsg = '';
 let pendingDelete = '';
 let pendingNew = false; // „Neues Spiel“ wartet auf Bestätigung
+let pendingResign = false; // „Aufgeben“ wartet auf Bestätigung
 let lastAutosave = 0;
 let saving = false;
 let persistAsked = false;
@@ -667,12 +668,17 @@ function act(a: string, v: number) {
     case 'restart': location.reload(); return;
     case 'update': void applyUpdate(); return;
     case 'sound': soundOpen = !soundOpen; renderSound(); break;
-    case 'saves': savesOpen = !savesOpen; saveMsg = ''; pendingDelete = ''; pendingNew = false; break;
+    case 'saves': savesOpen = !savesOpen; saveMsg = ''; pendingDelete = ''; pendingNew = false; pendingResign = false; break;
     case 'newGame':
       // Zweiter Klick bestätigt; vorher wird automatisch gespeichert, damit nichts verloren geht
       if (!pendingNew) { pendingNew = true; break; }
       void doAutosave().finally(() => location.reload());
       return;
+    case 'resign':
+      if (!pendingResign) { pendingResign = true; break; }
+      pendingResign = false; savesOpen = false;
+      if (resign(s)) handleEvents(s.events.splice(0));
+      break;
     case 'save': void saveNow(); return;
     case 'import': fileInput.click(); return;
     case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); view.invalidate(); renderSound(); break;
@@ -831,7 +837,7 @@ function savesPanel(): string {
       <button data-a="del" data-id="${esc(e.id)}" ${pendingDelete === e.id ? 'class="war"' : ''} aria-label="${esc(t('del'))}">${icon('Trash2')}${pendingDelete === e.id ? esc(t('delConfirm')) : ''}</button></div></li>`);
   return `<div class="saves" role="dialog" aria-label="${esc(t('saves'))}">
     <h2>${icon('Save')}${esc(t('saves'))}<span class="grow"></span><button data-a="saves" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
-    <div class="row">${started ? `<button data-a="save" aria-pressed="true">${icon('Save')}${esc(t('saveNow'))}</button>` : ''}<button data-a="import">${icon('Upload')}${esc(t('import'))}</button>${started ? `<button data-a="newGame" ${pendingNew ? 'class="war"' : ''}>${icon('RefreshCw')}${esc(t(pendingNew ? 'newGameConfirm' : 'newGame'))}</button>` : ''}</div>
+    <div class="row">${started ? `<button data-a="save" aria-pressed="true">${icon('Save')}${esc(t('saveNow'))}</button>` : ''}<button data-a="import">${icon('Upload')}${esc(t('import'))}</button>${started ? `<button data-a="newGame" ${pendingNew ? 'class="war"' : ''}>${icon('RefreshCw')}${esc(t(pendingNew ? 'newGameConfirm' : 'newGame'))}</button>` : ''}${started && s.player >= 0 && !s.result && !gameOver ? `<button data-a="resign" ${pendingResign ? 'class="war"' : ''}>${icon('Flag')}${esc(t(pendingResign ? 'resignConfirm' : 'resign'))}</button>` : ''}</div>
     ${saveMsg ? `<p class="msg">${esc(saveMsg)}</p>` : ''}
     ${items.length ? `<ul>${items.join('')}</ul>` : `<p class="hint">${esc(t('noSaves'))}</p>`}
     <p class="hint">${esc(t('backupHint'))}</p>
@@ -1452,7 +1458,7 @@ function resultStats(): string {
 function resultPanel(): string {
   const r = s.result!;
   const gname = t('goal_' + r.goal);
-  const text = r.won ? t('wonText', { goal: gname }) : !s.countries[s.player]?.alive ? t('lostText_eliminated') : t('lostText_goal', { goal: gname });
+  const text = r.won ? t('wonText', { goal: gname }) : r.resigned ? t('lostText_resigned') : !s.countries[s.player]?.alive ? t('lostText_eliminated') : t('lostText_goal', { goal: gname });
   const alive = s.player >= 0 && s.countries[s.player].alive;
   return `<div class="saves result" role="dialog"><h2>${icon(r.won ? 'Trophy' : 'Swords')}${esc(r.won ? t('won') : t('lost'))}</h2>
     <p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>${alive ? resultStats() : ''}${historyChart(true)}${replayBox()}${chronicleList(40)}

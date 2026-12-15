@@ -89,6 +89,14 @@ function finish(s: GameState, won: boolean): void {
   s.events.push({ type: 'victory', won, goal });
 }
 
+/** Der Spieler gibt auf: Niederlage mit Bilanz, das Land spielt weiter (als KI oder zum Zuschauen). */
+export function resign(s: GameState): boolean {
+  if (s.player < 0 || s.result || !s.countries[s.player].alive) return false;
+  s.result = { won: false, goal: s.settings.victory.type, day: s.day, resigned: true };
+  s.events.push({ type: 'victory', won: false, goal: s.result.goal });
+  return true;
+}
+
 /** Täglich: Ziel erreicht oder eigenes Land verloren? Setzt s.result genau einmal. */
 export function checkVictory(s: GameState): void {
   const p = s.player;

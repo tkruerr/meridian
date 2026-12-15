@@ -186,6 +186,7 @@ export interface GameResult {
   won: boolean;
   goal: VictoryGoalType;
   day: number;
+  resigned?: boolean; // der Spieler hat aufgegeben
 }
 
 export interface Settings {

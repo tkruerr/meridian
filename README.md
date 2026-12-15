@@ -32,7 +32,7 @@ npm run data:fetch && npm run data:build   # Weltdaten neu bauen (optional)
 
 ### Bedienung und Übersicht
 
-Ein neues Spiel startest du im Spielstände-Fenster („Neues Spiel“, zweimal klicken); das laufende wird vorher automatisch gesichert.
+Ein neues Spiel startest du im Spielstände-Fenster („Neues Spiel“, zweimal klicken); das laufende wird vorher automatisch gesichert. Dort kannst du auch „Aufgeben“ (ebenfalls zweimal klicken): Dann folgt die Bilanz mit Chronik und Zeitraffer, und du kannst trotzdem weiterspielen oder zuschauen.
 
 Das Spiel hält von selbst an, wenn dir der Krieg erklärt wird oder deine Hauptstadt fällt. In den Einstellungen (Lautsprecher oben) lässt sich das ändern und auch für Angebote oder verlorene Armeen einschalten. Das Protokoll zeigt standardmäßig nur Geschehen aus deiner Nähe (Nachbarn, Partner, Gegner und die fünf Großmächte); auch das lässt sich dort umstellen.
 

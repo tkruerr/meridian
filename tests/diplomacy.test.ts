@@ -4,7 +4,7 @@ import { buildScenario } from '../src/data/scenario';
 import { decodeSave } from '../src/save';
 import { applyCommand, createGame, loadGame, saveGame, tick, atWar, type GameState } from '../src/sim';
 import { addRelation, allied, relation } from '../src/sim/diplomacy';
-import { checkVictory, controlShare, ranking } from '../src/sim/victory';
+import { checkVictory, controlShare, ranking, resign } from '../src/sim/victory';
 import { PathFinder } from '../src/sim/path';
 import { NONE } from '../src/sim/types';
 import { DIPLO_INTERVAL } from '../src/sim/balance';
@@ -276,5 +276,20 @@ describe('Bedrohung sinkt bei Verlusten', () => {
     s.ownerVersion++;
     step();
     expect(s.countries[de].threat).toBeLessThan(high * 0.75);
+  });
+});
+
+describe('Aufgeben', () => {
+  it('beendet das Spiel als Niederlage, nur einmal', () => {
+    const s = quiet();
+    s.player = id(s, 'DEU');
+    tick(s);
+    s.events.length = 0;
+    expect(resign(s)).toBe(true);
+    expect(s.result).toMatchObject({ won: false, resigned: true });
+    expect(s.events.some((e) => e.type === 'victory' && !e.won)).toBe(true);
+    expect(resign(s)).toBe(false);
+    for (let d = 0; d < 10; d++) tick(s);
+    expect(s.result?.resigned).toBe(true);
   });
 });
