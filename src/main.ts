@@ -267,6 +267,11 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'annexed': return e.overlord === p ? 'triumph' : null;
     case 'independence': return e.overlord === p ? 'alarm' : null;
     case 'victory': return e.won ? 'triumph' : null;
+    case 'tributeDemand': return e.to === p ? 'notify' : null;
+    case 'tribute': return e.paid && e.from === p ? 'triumph' : null;
+    case 'revolt': return e.from === p ? 'alarm' : null;
+    case 'project': return e.country === p && e.done ? 'triumph' : null;
+    case 'guarantee': return e.of === p && e.on ? 'peace' : null;
     case 'armyDestroyed': return e.owner === p ? 'loss' : null;
     case 'recruitFailed': return e.country === p ? 'deny' : null;
     case 'noPath': return e.owner === p ? 'deny' : null;
