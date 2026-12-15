@@ -57,6 +57,14 @@ const AGGRESSION = [0.5, 1, 1.6]; // KI ruhig / normal / angriffslustig
 let aggression = 1;
 let rankOpen = false;
 // „Erste Schritte“ erscheint im ersten Spiel, bis man es wegklickt
+// Wann das Spiel von selbst anhält (in den Klang-Einstellungen wählbar, gespeichert im Browser)
+type PauseKey = 'war' | 'capital' | 'offer' | 'army';
+const PAUSE_KEYS: PauseKey[] = ['war', 'capital', 'offer', 'army'];
+const pauseOn: Record<PauseKey, boolean> = (() => {
+  const d: Record<PauseKey, boolean> = { war: true, capital: true, offer: false, army: false };
+  try { return { ...d, ...JSON.parse(localStorage.getItem('meridian.pause') || '{}') }; } catch { return d; }
+})();
+function savePause() { try { localStorage.setItem('meridian.pause', JSON.stringify(pauseOn)); } catch { /* egal */ } }
 let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
@@ -142,7 +150,13 @@ function handleEvents(evs: GameEvent[]) {
   const joins = new Set(evs.flatMap((e) => (e.type === 'callToArms' || e.type === 'coalition' ? [`${e.type === 'callToArms' ? e.ally : e.country}>${e.against}`] : [])));
   // Wird dir der Krieg erklärt, hält das Spiel an, damit du reagieren kannst (Leertaste spielt weiter).
   // Nicht, wenn du den Krieg gerade selbst erklärt hast und nur seine Verbündeten nachziehen.
-  const autoPause = p >= 0 && speed > 0 && evs.some((e) => e.type === 'war' && e.b === p) && !evs.some((e) => e.type === 'war' && e.a === p);
+  const declaredOnUs = evs.some((e) => e.type === 'war' && e.b === p) && !evs.some((e) => e.type === 'war' && e.a === p);
+  const pauseWhy = p < 0 || speed === 0 ? '' :
+    pauseOn.war && declaredOnUs ? 'ev_autoPause' :
+    pauseOn.capital && evs.some((e) => e.type === 'capital' && e.country === p) ? 'ev_autoPause_capital' :
+    pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer') && e.to === p) ? 'ev_autoPause_offer' :
+    pauseOn.army && evs.some((e) => e.type === 'armyDestroyed' && e.owner === p) ? 'ev_autoPause_army' : '';
+  const autoPause = !!pauseWhy;
   if (autoPause) speed = 0;
   for (const e of evs) {
     if (e.type === 'war' && joins.has(`${e.a}>${e.b}`)) { const snd = eventSound(e, p); if (snd) audio.play(snd); continue; }
@@ -195,7 +209,7 @@ function handleEvents(evs: GameEvent[]) {
     }
     log.unshift({ day: s.day, key, ids, keys, cls });
   }
-  if (autoPause) log.unshift({ day: s.day, key: 'ev_autoPause', ids: {}, cls: 'bad' });
+  if (autoPause) log.unshift({ day: s.day, key: pauseWhy, ids: {}, cls: 'bad' });
   log.length = Math.min(log.length, 60);
   if (evs.length) render();
 }
@@ -315,6 +329,7 @@ function bindInput() {
   document.body.append(fileInput, soundPanel, tip, boxEl);
   soundPanel.addEventListener('input', (e) => {
     const el = e.target as HTMLInputElement;
+    if (el.name.startsWith('pause_')) { pauseOn[el.name.slice(6) as PauseKey] = el.checked; savePause(); return; }
     const k = el.name as 'master' | 'music' | 'sfx' | 'muted';
     if (k === 'muted') audio.set({ muted: el.checked });
     else audio.set({ [k]: Number(el.value) / 100 });
@@ -420,8 +435,11 @@ async function actSave(a: string, id: string) {
   await refreshSaves();
 }
 
+const FINGER_RADIUS = 22;
 /** Eigene (oder beliebige) Armee unter einer Bildschirmposition, gemessen am gezeichneten Kreis. */
-function armyAt(sx: number, sy: number, ownOnly: boolean): number {
+function armyAt(sx: number, sy: number, ownOnly: boolean, finger = false): number {
+  // Mit dem Finger mindestens 44 px Trefferfläche (22 px Radius), auch wenn der Kreis kleiner gezeichnet ist
+  const minR = finger ? FINGER_RADIUS : 0;
   const p = view.viewport.toWorld(sx, sy);
   const scale = view.viewport.scale.x;
   const base = Math.max(3, 5 / Math.sqrt(scale));
@@ -432,7 +450,7 @@ function armyAt(sx: number, sy: number, ownOnly: boolean): number {
     const r = base * (0.7 + Math.min(1.6, Math.sqrt(a.strength / 20000)));
     const d = Math.hypot(x - p.x, y - p.y);
     // Treffer auf dem Kreis plus ein paar Pixel Toleranz, damit Klicks daneben das Land wählen
-    if (d <= r + 5 / scale && d < best) { best = d; hit = a.id; }
+    if (d <= Math.max(r + 5 / scale, minR / scale) && d < best) { best = d; hit = a.id; }
   }
   return hit;
 }
@@ -444,7 +462,8 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
     if (canMove && cell >= 0) moveSelected(cell);
     return;
   }
-  const hit = armyAt(sx, sy, true);
+  // Großzügige Fingerfläche nur, solange nichts gewählt ist: sonst würde ein Tipp neben die Armee als Marschziel sie neu wählen
+  const hit = armyAt(sx, sy, true, mode === 'tap' && !canMove);
   if (hit >= 0) {
     // Übereinanderliegende Armeen (gleiche Zelle, gleiches Ziel) werden zusammen gewählt
     const h = s.armies.find((a) => a.id === hit)!;
@@ -699,13 +718,16 @@ function renderSound() {
   soundPanel.innerHTML = `<h2>${icon('Volume2')}${esc(t('sound'))}<span class="grow"></span><button data-a="sound" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
     ${slider('master')}${slider('music')}${slider('sfx')}
     <label class="check"><input type="checkbox" name="muted" ${st.muted ? 'checked' : ''}><span>${esc(t('mute'))}</span></label>
-    <p class="hint">${esc(t('soundHint'))}</p>`;
+    <p class="hint">${esc(t('soundHint'))}</p>
+    <h3>${esc(t('pauseTitle'))}</h3>
+    ${PAUSE_KEYS.map((k) => `<label class="check"><input type="checkbox" name="pause_${k}" ${pauseOn[k] ? 'checked' : ''}><span>${esc(t('pause_' + k))}</span></label>`).join('')}`;
 }
 
 // Nur Werte nachziehen (z. B. nach Taste M), ohne die Regler neu zu bauen.
 function syncSound() {
   if (!soundOpen) return;
   for (const el of soundPanel.querySelectorAll('input')) {
+    if (el.name.startsWith('pause_')) continue;
     const k = el.name as 'master' | 'music' | 'sfx' | 'muted';
     if (k === 'muted') el.checked = audio.settings.muted;
     else { el.value = String(Math.round(audio.settings[k] * 100)); el.nextElementSibling!.textContent = el.value; }
