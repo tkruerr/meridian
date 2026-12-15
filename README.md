@@ -28,6 +28,8 @@ npm run data:fetch && npm run data:build   # Weltdaten neu bauen (optional)
 | Stumm | M |
 | Vollbild | F (in der Windows-App auch F11) |
 
+Ein neues Spiel startest du im Spielstände-Fenster („Neues Spiel“, zweimal klicken); das laufende wird vorher automatisch gesichert.
+
 Das Spiel hält von selbst an, wenn dir der Krieg erklärt wird oder deine Hauptstadt fällt. In den Einstellungen (Lautsprecher oben) lässt sich das ändern und auch für Angebote oder verlorene Armeen einschalten. Das Protokoll zeigt standardmäßig nur Geschehen aus deiner Nähe (Nachbarn, Partner, Gegner und die fünf Großmächte); auch das lässt sich dort umstellen.
 
 Jedes Land hat neben dem Einkommen seiner Gebiete ein kleines Grundeinkommen, damit auch Kleinstaaten wie Estland oder Island wenigstens eine Armee unterhalten können.
