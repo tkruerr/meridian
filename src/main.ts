@@ -1244,7 +1244,13 @@ function diploRows(c: number): string {
   const rows: string[] = [];
   if (p >= 0 && c !== p) {
     const r = relation(s, p, c);
-    rows.push(`<dt>${esc(t('relations'))}</dt><dd class="${relCls(r)}">${r > 0 ? '+' : ''}${r}</dd>`);
+    // Zahl und Haltungswort aus derselben Beziehung, dazu das Wesen der KI: liest sich schneller als nur eine Zahl
+    const mood = r >= 50 ? 'friendly' : r >= 15 ? 'warm' : r > -15 ? 'neutral' : r > -50 ? 'wary' : 'hostile';
+    rows.push(`<dt>${esc(t('relations'))}</dt><dd class="${relCls(r)}">${esc(t('mood_' + mood))} (${r > 0 ? '+' : ''}${r})</dd>`);
+    if (k.alive) {
+      const nature = k.aggression >= 0.75 ? 'warlike' : k.aggression <= 0.4 ? 'peaceful' : 'balanced';
+      rows.push(`<dt title="${esc(t('natureHint'))}">${esc(t('nature'))}</dt><dd class="${nature === 'warlike' ? 'bad' : nature === 'peaceful' ? 'good' : ''}" title="${esc(t('natureHint'))}">${esc(t('nature_' + nature))}</dd>`);
+    }
     const st = k.overlord === p ? t('st_vassal') : s.countries[p].overlord === c ? t('st_overlord') : allied(s, p, c) ? t('st_ally')
       : k.overlord >= 0 ? t('st_vassalOf', { o: name(k.overlord) }) : '';
     if (st) rows.push(`<dt>${esc(t('status'))}</dt><dd>${esc(st)}</dd>`);

@@ -120,6 +120,8 @@ const de = {
   // Diplomatie
   relations: 'Beziehung', threat: 'Bedrohung', status: 'Status',
   st_ally: 'Verbündet', st_vassal: 'Dein Vasall', st_overlord: 'Dein Lehnsherr', st_vassalOf: 'Vasall von {{o}}',
+  mood_friendly: 'freundlich', mood_warm: 'wohlwollend', mood_neutral: 'neutral', mood_wary: 'misstrauisch', mood_hostile: 'feindselig',
+  nature: 'Wesen', nature_warlike: 'kriegerisch', nature_balanced: 'ausgeglichen', nature_peaceful: 'friedfertig', natureHint: 'Wie gern dieses Land Kriege beginnt. Kriegerische Länder greifen Schwächere öfter an und fordern eher Tribut.',
   newGame: 'Neues Spiel', newGameConfirm: 'Wirklich? Erst Autosave, dann neu',
   atWarWith: 'Im Krieg mit', allies: 'Verbündete', vassals: 'Vasallen', overlord: 'Lehnsherr', none: 'keine',
   proposeAlliance: 'Bündnis anbieten', breakAlliance: 'Bündnis auflösen',
@@ -283,6 +285,8 @@ const en: typeof de = {
   // Diplomacy
   relations: 'Relations', threat: 'Threat', status: 'Status',
   st_ally: 'Allied', st_vassal: 'Your vassal', st_overlord: 'Your overlord', st_vassalOf: 'Vassal of {{o}}',
+  mood_friendly: 'friendly', mood_warm: 'cordial', mood_neutral: 'neutral', mood_wary: 'wary', mood_hostile: 'hostile',
+  nature: 'Nature', nature_warlike: 'warlike', nature_balanced: 'balanced', nature_peaceful: 'peaceful', natureHint: 'How eager this country is to start wars. Warlike countries attack weaker ones more often and demand tribute more readily.',
   newGame: 'New game', newGameConfirm: 'Sure? Autosave first, then restart',
   atWarWith: 'At war with', allies: 'Allies', vassals: 'Vassals', overlord: 'Overlord', none: 'none',
   proposeAlliance: 'Offer alliance', breakAlliance: 'Break alliance',
