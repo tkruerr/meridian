@@ -61,6 +61,7 @@ export interface Country {
   mercRefill?: number; // Spieltag, an dem der Söldnermarkt wieder voll ist
   vassalSince?: number; // Spieltag, seit dem das Land Vasall ist (für die Eingliederung)
   threat: number; // Bedrohung 0…100: steigt durch Eroberung und Kriegserklärungen, sinkt mit der Zeit
+  heldForeign?: number; // gehaltenes fremdes Kerngebiet inkl. untergegangener Länder (für Bedrohungsabbau bei Verlusten)
   foreignCells: number; // gehaltenes fremdes Kerngebiet beim letzten Bedrohungs-Durchlauf (−1 = noch nicht gemessen)
   nextImprove: number; // frühester Spieltag für den nächsten Befehl „Beziehungen verbessern“
   invested?: number; // so oft wurde die Wirtschaft ausgebaut (fehlt in alten Spielständen = 0)
