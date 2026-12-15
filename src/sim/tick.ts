@@ -56,7 +56,7 @@ export function wearyStep(s: GameState): void {
   const n = s.countries.length;
   if (lostCore.length !== n) lostCore = new Int32Array(n);
   lostCore.fill(0);
-  for (let k = 0; k < s.landCells.length; k++) {
+  for (let k = 0; s.wars.length > 0 && k < s.landCells.length; k++) {
     const i = s.landCells[k], c = s.core[i], o = s.owner[i];
     if (c >= 0 && c < n && o !== c && o !== NONE && atWar(s, c, o)) lostCore[c]++;
   }

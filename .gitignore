@@ -14,3 +14,4 @@ invariants-report.txt
 fuzz-report.txt
 gb-report.txt
 dbg-report.txt
+prof-report.txt

@@ -321,6 +321,9 @@ export function startRetreat(s: GameState, a: Army): void {
  * Frontglättung: feindliche Zellen, die fast ganz vom Gegner umschlossen sind, wechseln den Besitzer.
  * So entstehen keine ausgefransten Linien und Enklaven verschwinden mit der Zeit.
  */
+const FLIP_DX = DIRS8.map((d) => d[0]);
+const FLIP_DY = DIRS8.map((d) => d[1]);
+
 export function flipStep(s: GameState): void {
   if (s.wars.length === 0) return;
   updateGuard(s);
@@ -330,17 +333,24 @@ export function flipStep(s: GameState): void {
   for (const w of s.wars) { fighting[w.a] = 1; fighting[w.b] = 1; }
   const changes: number[] = [];
   const nbOwner = new Int32Array(8);
+  // Heiße Schleife (alle Landzellen kriegführender Länder): Nachbarn und Kriegsmatrix direkt, Reihenfolge wie DIRS8
+  const owner = s.owner, terrain = s.terrain, wm = s.warMatrix;
   for (let k = 0; k < s.landCells.length; k++) {
     const i = s.landCells[k];
-    const o = s.owner[i];
+    const o = owner[i];
     if (o === NONE || !fighting[o] || isGuarded(s, i)) continue;
     let land = 0, m = 0;
-    for (const [dx, dy] of DIRS8) {
-      const j = neighbor(i, dx, dy, W, H);
-      if (j < 0 || s.terrain[j] === 0) continue;
+    const x = i % W, y = (i / W) | 0, row = o * n;
+    for (let d = 0; d < 8; d++) {
+      const ny = y + FLIP_DY[d];
+      if (ny < 0 || ny >= H) continue;
+      let nx = x + FLIP_DX[d];
+      if (nx < 0) nx += W; else if (nx >= W) nx -= W;
+      const j = ny * W + nx;
+      if (terrain[j] === 0) continue;
       land++;
-      const oj = s.owner[j];
-      if (oj !== o && oj !== NONE && atWar(s, o, oj)) nbOwner[m++] = oj;
+      const oj = owner[j];
+      if (oj !== o && oj !== NONE && wm[row + oj] === 1) nbOwner[m++] = oj;
     }
     if (m === 0) continue;
     // häufigster Gegner unter den Nachbarn
