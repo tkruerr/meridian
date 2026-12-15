@@ -1,12 +1,12 @@
 // Ein Spieltag. Reihenfolge: Bewegung → Kampf → Belagerung → Front → Wirtschaft → Diplomatie → Ausscheiden → Siegziele → KI.
 
-import { DEFEND_INTERVAL, FLIP_INTERVAL, LABEL_INTERVAL, MANPOWER_REGEN_YEARS } from './balance';
+import { ARMY_SIZE, DEFEND_INTERVAL, FLIP_INTERVAL, LABEL_INTERVAL, MANPOWER_REGEN_YEARS, RECRUIT_COST_PER_1000, REINFORCE_PER_DAY } from './balance';
 import { aiStep, autoStep } from './ai';
 import { diplomacyStep, onEliminated } from './diplomacy';
 import { checkVictory } from './victory';
 import { defendStep, flipStep, battleStep, moveStep, siegeStep } from './war';
 import { teleportHome } from './actions';
-import { atWar, hasAccess } from './state';
+import { atWar, hasAccess, isCore } from './state';
 import { NONE } from './types';
 import { rebuildWarMatrix, updateGeography, updateStats } from './state';
 import type { GameState } from './types';
@@ -22,6 +22,7 @@ export function tick(s: GameState): void {
   expelStep(s);
   updateStats(s);
   economyStep(s);
+  reinforceStep(s);
   diplomacyStep(s);
   const gone = eliminationStep(s);
   checkVictory(s);
@@ -52,6 +53,26 @@ export function economyStep(s: GameState): void {
       // Pleite: Truppen desertieren
       for (const a of s.armies) if (a.owner === c.id) { a.strength *= 0.99; a.morale = Math.max(0, a.morale - 0.01); }
     }
+  }
+}
+
+/**
+ * Verstärkung: Armeen, die ruhig im eigenen Kerngebiet stehen, füllen sich langsam bis zur Sollstärke auf.
+ * Kostet Rekruten und Gold wie das Aufstellen; reicht beides nicht, passiert nichts.
+ */
+export function reinforceStep(s: GameState): void {
+  const step = ARMY_SIZE * REINFORCE_PER_DAY;
+  for (const a of s.armies) {
+    if (a.strength >= ARMY_SIZE || a.battle || a.retreating || a.siege) continue;
+    if (!isCore(s, a.cell, a.owner)) continue;
+    const c = s.countries[a.owner];
+    const men = Math.min(step, ARMY_SIZE - a.strength, c.manpower);
+    if (men < 1) continue;
+    const cost = (men / 1000) * RECRUIT_COST_PER_1000 * c.costFactor;
+    if (c.treasury < cost) continue;
+    c.treasury -= cost;
+    c.manpower -= men;
+    a.strength += men;
   }
 }
 

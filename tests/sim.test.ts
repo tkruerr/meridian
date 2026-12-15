@@ -211,6 +211,25 @@ describe('Simulation', () => {
     expect(s.armies[s.armies.length - 1].cell).toBe(prague);
   });
 
+  it('geschwächte Armeen füllen sich im eigenen Land auf, gegen Rekruten und Gold', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const de = byTag(s, 'DEU');
+    applyCommand(s, de, { t: 'recruit' });
+    const army = s.armies.find((x) => x.owner === de)!;
+    army.strength = 5000;
+    const mp = s.countries[de].manpower;
+    for (let d = 0; d < 10; d++) tick(s);
+    expect(army.strength).toBeGreaterThan(5000 + 3000);
+    expect(s.countries[de].manpower).toBeLessThan(mp);
+    for (let d = 0; d < 100; d++) tick(s);
+    expect(army.strength).toBe(ARMY_SIZE);
+    // ohne Gold keine Verstärkung
+    army.strength = 5000;
+    s.countries[de].treasury = -100;
+    tick(s);
+    expect(army.strength).toBeLessThanOrEqual(5000); // Pleite: eher Desertion
+  });
+
   it('ist jede Provinz bedroht, lassen sich keine Truppen ausheben', () => {
     const s = createGame(scn, 3, { aiAggression: 0 });
     const a = byTag(s, 'DEU'), b = byTag(s, 'LUX');
