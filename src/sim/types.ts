@@ -51,6 +51,8 @@ export interface Country {
   overlord: number; // Lehnsherr (Länder-ID) oder -1
   fellOn?: number; // Spieltag, an dem das Land erobert wurde (Eingliederung seiner Gebiete)
   weary?: number; // Kriegsmüdigkeit 0…1
+  projects?: ProjectId[]; // fertige Großprojekte
+  building?: { id: ProjectId; done: number }; // laufendes Großprojekt
   nextRally?: number; // frühester Spieltag für „Moral stärken“
   mercRefill?: number; // Spieltag, an dem der Söldnermarkt wieder voll ist
   vassalSince?: number; // Spieltag, seit dem das Land Vasall ist (für die Eingliederung)
@@ -153,7 +155,10 @@ export type GameEvent =
   | { type: 'annexed'; vassal: number; overlord: number }
   | { type: 'guarantee'; by: number; of: number; on: boolean }
   | { type: 'reparations'; from: number; to: number; gold: number; cells: number }
+  | { type: 'project'; country: number; project: ProjectId; done: boolean }
   | { type: 'victory'; won: boolean; goal: VictoryGoalType };
+
+export type ProjectId = 'trade' | 'fortress' | 'academy' | 'reform' | 'levy';
 
 /** Wählbare Siegziele; „endless“ ist die Sandbox ohne Ende. */
 export type VictoryGoalType = 'endless' | 'domination' | 'continent' | 'prosperity' | 'survival' | 'timeLimit';

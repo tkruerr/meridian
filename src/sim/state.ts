@@ -9,6 +9,8 @@ import {
   OCCUPIED_INCOME,
   INTEGRATE_DAYS,
   WEARY_MAX_COST,
+  PROJECT_LEVY_MANPOWER,
+  PROJECT_REFORM_ADMIN,
   cellIncomeOf,
   costFactorFromDev,
   manpowerCapFromPop,
@@ -239,7 +241,7 @@ export function updateStats(s: GameState): void {
   }
   for (const c of s.countries) {
     const x = st[c.id];
-    x.manpowerCap = manpowerCapFromPop(x.pop);
+    x.manpowerCap = manpowerCapFromPop(x.pop) * (c.projects?.includes('levy') ? PROJECT_LEVY_MANPOWER : 1);
     if (x.cells > x.occupied) x.income += BASE_INCOME * c.costFactor;
     if (x.integrating) x.integration = (x.integration ?? 0) / x.integrating;
     x.admin = x.income * adminShare(s, c.id);
@@ -265,7 +267,8 @@ export function coreCount(s: GameState, c: number): number {
 export function adminShare(s: GameState, c: number): number {
   const base = Math.max(1, coreCount(s, c)), cells = s.stats[c].cells;
   if (cells <= base) return 0;
-  return Math.min(ADMIN_MAX, ADMIN_PER_DOUBLING * Math.log2(cells / base));
+  const reform = s.countries[c].projects?.includes('reform') ? PROJECT_REFORM_ADMIN : 1;
+  return Math.min(ADMIN_MAX, ADMIN_PER_DOUBLING * Math.log2(cells / base)) * reform;
 }
 
 // Wiederverwendete Puffer für updateGeography (vermeidet ~5 MB Neuanlage je Aufruf)

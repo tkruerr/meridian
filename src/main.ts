@@ -1,9 +1,9 @@
 import type { AllianceAnswer } from './sim';
-import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag } from 'lucide';
+import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO, setDiploPalette } from './render/map';
 import {
-  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, canRally, rallyCost, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -17,7 +17,7 @@ import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
 const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
-const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag };
+const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark };
 const GOALS: VictoryGoalType[] = ['endless', 'domination', 'continent', 'prosperity', 'survival', 'timeLimit'];
 const GOAL_YEARS = [10, 25, 50, 100];
 const icon = (n: keyof typeof ICONS) => { const e = createElement(ICONS[n]); e.setAttribute('class', 'i'); return e.outerHTML; };
@@ -56,6 +56,7 @@ let goal: VictoryGoal = { type: 'endless' };
 const AGGRESSION = [0.5, 1, 1.6]; // KI ruhig / normal / angriffslustig
 let aggression = 1;
 let rankOpen = false;
+let projOpen = false; // Liste der Großprojekte im eigenen Panel aufgeklappt
 // „Erste Schritte“ erscheint im ersten Spiel, bis man es wegklickt
 // Wann das Spiel von selbst anhält (in den Klang-Einstellungen wählbar, gespeichert im Browser)
 type PauseKey = 'war' | 'capital' | 'offer' | 'army';
@@ -213,6 +214,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'vassalized': key = 'ev_vassalized'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'good' : e.vassal === p ? 'bad' : ''; dropOffers(e.vassal === p ? e.overlord : e.vassal); break;
       case 'independence': key = 'ev_independence'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'bad' : e.vassal === p ? 'good' : ''; break;
       case 'invested': if (e.country === p) { key = 'ev_invested'; cls = 'good'; } break;
+      case 'project': if (e.country === p) { key = e.done ? 'ev_projectDone' : 'ev_projectStart'; keys = { p: 'proj_' + e.project }; cls = 'good'; } break;
       case 'guarantee': if (e.on && p >= 0 && e.by !== p && e.of !== p && s.stats[p].neighbors.includes(e.of)) { key = 'ev_guarantee'; ids = { by: e.by, of: e.of }; } else if (e.by === p || e.of === p) { key = e.on ? 'ev_guarantee' : 'ev_guaranteeEnd'; ids = { by: e.by, of: e.of }; cls = e.of === p ? (e.on ? 'good' : 'bad') : ''; if (e.by === p) cls = e.on ? 'good' : ''; } break;
       case 'reparations': if (e.from === p || e.to === p) { key = 'ev_reparations'; ids = { from: e.from, to: e.to }; cls = e.to === p ? 'good' : 'bad'; gold = e.gold; } break;
       case 'annexed': key = 'ev_annexed'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'good' : ''; break;
@@ -653,6 +655,8 @@ function act(a: string, v: number) {
     case 'improve': applyCommand(s, p, { t: 'improveRelations', target: v }); break;
     case 'invest': applyCommand(s, p, { t: 'invest' }); break;
     case 'rally': applyCommand(s, p, { t: 'rally' }); break;
+    case 'projects': projOpen = !projOpen; break;
+    case 'build': if (PROJECTS[v]) applyCommand(s, p, { t: 'build', project: PROJECTS[v] }); break;
     case 'annex': if (applyCommand(s, p, { t: 'annex', target: v })) view.invalidate(); break;
     case 'vassal':
       if (!applyCommand(s, p, { t: 'offerPeace', target: v, terms: 'vassal' })) log.unshift({ day: s.day, key: 'ev_vassalRejected', ids: { to: v }, cls: 'bad' });
@@ -716,6 +720,8 @@ function render() {
   else {
     const side = sidePanel();
     if (side) parts.push(`<div class="side">${side}</div>`);
+    // Veraltete Angebote verwerfen: Frieden und Unterwerfung nur im laufenden Krieg, Unterwerfung nur, solange sie möglich ist
+    if (s.player >= 0) offers = offers.filter((x) => x.kind === 'alliance' || (atWar(s, s.player, x.from) && (x.kind !== 'vassal' || canVassalize(s, x.from, s.player))));
     const o = offers[0];
     if (o && !gameOver) {
       const msg = o.kind === 'alliance' ? 'offerAlliance' : o.kind === 'vassal' ? 'offerVassal' : 'offer';
@@ -814,6 +820,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'coalition': return e.against === p;
     case 'guarantee': return e.by === p || e.of === p;
     case 'reparations': return e.from === p || e.to === p;
+    case 'project': return e.country === p && e.done;
     case 'victory': return true;
     default: return false;
   }
@@ -999,6 +1006,22 @@ function rallyButton(p: number): string {
   return `<button data-a="rally" ${canRally(s, p) ? '' : 'disabled'} title="${esc(t('rallyHint'))}">${icon('Flag')}${esc(label)}</button>`;
 }
 
+/** Großprojekte: aufklappbare Liste im eigenen Panel. */
+function projectList(p: number): string {
+  const k = s.countries[p];
+  const head = `<button class="fold" data-a="projects" aria-expanded="${projOpen}" title="${esc(t('projHint'))}">${icon('Landmark')}${esc(t('projects', { n: k.projects?.length ?? 0 }))}</button>`;
+  if (!projOpen) return `<div class="row">${head}</div>`;
+  const cost = fmt(projectCost(s, p));
+  const rows = PROJECTS.map((id, i) => {
+    const status = hasProject(s, p, id) ? `<b class="good">✓ ${esc(t('projDone'))}</b>`
+      : k.building?.id === id ? `<b>${esc(t('projUntil', { date: fdate(k.building.done) }))}</b>`
+      : k.building ? `<b>${esc(t('projBusy'))}</b>`
+      : `<button data-a="build" data-v="${i}" ${canBuild(s, p, id) ? '' : 'disabled'}>${esc(t('projBuild', { cost }))}</button>`;
+    return `<li><span class="grow"><b>${esc(t('proj_' + id))}</b><br><span class="hint">${esc(t('projd_' + id))}</span></span>${status}</li>`;
+  }).join('');
+  return `<div class="row">${head}</div><ul class="proj">${rows}</ul>`;
+}
+
 function sidePanel(): string {
   const p = s.player;
   const out: string[] = [];
@@ -1027,7 +1050,7 @@ function sidePanel(): string {
       ${diploRows(c)}</dl>${c === p ? historyChart(false) : ''}`);
     if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>`);
     else if (started && p >= 0) {
-      if (c === p) out.push(`<div class="row">${recruitButton(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div>`);
+      if (c === p) out.push(`<div class="row">${recruitButton(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div>${projectList(p)}`);
       else out.push(diploButtons(c));
     }
   } else if (started && p >= 0 && !selected.size) {

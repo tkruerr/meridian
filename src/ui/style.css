@@ -130,3 +130,11 @@ button.link:hover{text-decoration:underline;background:none}
 .chron li span { flex: none; width: 72px; color: var(--dim); font-variant-numeric: tabular-nums; }
 .chron li.good { color: var(--good); }
 .chron li.bad { color: #ffb3a3; }
+
+/* Großprojekte im eigenen Panel */
+.side ul.proj { list-style: none; margin: 6px 0 0; padding: 0; }
+.side ul.proj li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.side ul.proj li .hint { margin: 0; font-size: 12px; }
+.side ul.proj li > b { font-size: 12px; font-weight: 600; text-align: right; }
+.side ul.proj button { font-size: 12px; padding: 4px 8px; white-space: nowrap; }
+.side ul.proj .grow { flex: 1; }

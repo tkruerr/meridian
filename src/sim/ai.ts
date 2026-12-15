@@ -7,6 +7,7 @@ import { aiDiplomacy, defensePower } from './ai-diplomacy';
 import { relation, vassalsOf } from './diplomacy';
 import { cellDistance } from './grid';
 import { rand } from './rng';
+import { PROJECTS, projectCost, startProject } from './projects';
 import { enemiesOf, findWar } from './state';
 import { NONE, type Army, type GameState } from './types';
 
@@ -56,6 +57,12 @@ function think(s: GameState, id: number): void {
 
   // 1b'. Kriegsmüdigkeit mit Gold senken, wenn reichlich vorhanden
   if ((c.weary ?? 0) > 0.5 && canRally(s, id) && c.treasury > 3 * rallyCost(s, id)) rally(s, id);
+
+  // 1b''. Reiche Länder im Frieden stecken Gold in Großprojekte
+  if (enemies.length === 0 && !c.building && rand(s) < 0.01 && c.treasury > 3 * projectCost(s, id)) {
+    const open = PROJECTS.filter((p) => !c.projects?.includes(p));
+    if (open.length) startProject(s, id, open[Math.floor(rand(s) * open.length)]);
+  }
 
   // 1c. Langjährige Vasallen gelegentlich eingliedern, wenn genug Gold übrig ist
   if (enemies.length === 0) {

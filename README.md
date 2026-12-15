@@ -42,6 +42,8 @@ Geschwächte Armeen füllen sich im eigenen Kerngebiet langsam wieder auf (2 % d
 
 Statt besetztes Land zu behalten, kannst du im Krieg „Land gegen Gold“ anbieten: Du gibst das besetzte Kerngebiet zurück, der Gegner zahlt bis zu 180 Tage seines Einkommens, und deine Bedrohung sinkt wieder.
 
+Großprojekte geben dem Gold im Spätspiel ein Ziel: Handelsnetz (+15 % Einkommen), Festungsring (längere Belagerung der Hauptstadt), Militärakademie (+6 % Kampfkraft), Verwaltungsreform (halbe Verwaltungskosten) und Wehrreform (+25 % Rekruten). Eins zur Zeit, ein Jahr Bauzeit, jedes weitere kostet 50 % mehr; auch die KI baut sie.
+
 Die Rangliste und der Endbildschirm zeigen eine Chronik deines Reiches: Kriege, Frieden, eroberte Hauptstädte, Bündnisse und Vasallen mit Datum. Sie wird mit dem Spielstand gespeichert.
 
 Lange Kriege machen kriegsmüde: Die Müdigkeit steigt mit jedem Kriegstag (schneller, wenn der Feind dein Kernland hält), kostet bis zu 25 % des Einkommens und klingt in einem Jahr Frieden ab. Kriegsmüde Länder nehmen Frieden eher an; „Moral stärken“ senkt sie gegen Gold.
