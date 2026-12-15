@@ -3,6 +3,9 @@
 
 import {
   ARMY_SIZE,
+  RALLY_AMOUNT,
+  RALLY_COOLDOWN_DAYS,
+  RALLY_COST_DAYS,
   REPARATION_DAYS,
   THREAT_GROWTH,
   CAPITAL_WAR_SCORE,
@@ -68,6 +71,7 @@ export type Command =
   | { t: 'move'; ids: number[]; cell: number }
   | { t: 'auto'; ids: number[]; on: boolean }
   | { t: 'invest' }
+  | { t: 'rally' }
   | { t: 'annex'; target: number }
   | { t: 'merge'; ids: number[] }
   | { t: 'split'; id: number }
@@ -127,6 +131,8 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
     }
     case 'invest':
       return invest(s, who);
+    case 'rally':
+      return rally(s, who);
     case 'annex':
       return annex(s, who, cmd.target);
     case 'merge':
@@ -187,6 +193,24 @@ export function improveRelations(s: GameState, a: number, b: number): boolean {
 export function investCost(s: GameState, c: number): number {
   const k = s.countries[c];
   return Math.max(0.01, s.stats[c].income) * INVEST_COST_DAYS * (1 + INVEST_PRICE_STEP * (k.invested ?? 0));
+}
+
+/** „Moral stärken“: senkt die Kriegsmüdigkeit gegen Gold. */
+export function rallyCost(s: GameState, c: number): number {
+  return Math.max(0.01, s.stats[c].income) * RALLY_COST_DAYS;
+}
+export function canRally(s: GameState, c: number): boolean {
+  const k = s.countries[c];
+  return !!k && k.alive && (k.weary ?? 0) >= 0.05 && (k.nextRally ?? 0) <= s.day && k.treasury >= rallyCost(s, c);
+}
+export function rally(s: GameState, c: number): boolean {
+  if (!canRally(s, c)) return false;
+  const k = s.countries[c];
+  k.treasury -= rallyCost(s, c);
+  k.weary = Math.max(0, (k.weary ?? 0) - RALLY_AMOUNT);
+  k.nextRally = s.day + RALLY_COOLDOWN_DAYS;
+  updateStats(s);
+  return true;
 }
 
 export function canInvest(s: GameState, c: number): boolean {
@@ -325,6 +349,9 @@ export function aiAcceptsPeace(s: GameState, c: number, enemy: number): boolean 
   const score = warScore(s, war, c);
   const duration = s.day - war.start;
   if (score < 0.05) return true;
+  // Kriegsmüde Länder geben eher nach
+  const w = s.countries[c].weary ?? 0;
+  if (w > 0.5 && score < 0.3 + 0.4 * (w - 0.5)) return true;
   if (duration > 900 && score < 0.4) return true;
   if (duration > 1500) return true;
   return false;

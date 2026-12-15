@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { buildScenario, encodeRle, decodeRle } from '../src/data/scenario';
 import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, hasAccess, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, adminShare, mercsAvailable, nextMercDay, heldCoreOf, reparations } from '../src/sim';
 import { ADMIN_MAX, MIN_RECRUIT } from '../src/sim/balance';
-import { aiAcceptsPeace, aiWarGoalReached, vassalize } from '../src/sim/actions';
+import { aiAcceptsPeace, aiWarGoalReached, canRally, vassalize } from '../src/sim/actions';
+import { wearyStep } from '../src/sim/tick';
+import { rebuildWarMatrix, updateStats } from '../src/sim/state';
 import { occupyAround, siegeDays, updateGuard } from '../src/sim/war';
 import { addRelation, aiAcceptsAlliance, allianceAnswer, canGuarantee, formAlliance, guarantorsOf, relation, warJoiners } from '../src/sim/diplomacy';
 
@@ -484,5 +486,32 @@ describe('Unabhängigkeitsgarantie', () => {
     applyCommand(s, de, { t: 'declareWar', target: cz });
     expect(guarantorsOf(s, cz)).toEqual([]);
     expect(relation(s, de, cz)).toBeLessThan(rel - 60);
+  });
+
+});
+
+describe('Kriegsmüdigkeit', () => {
+  it('wächst im Krieg, kostet Einkommen, lässt sich mit Gold senken und klingt im Frieden ab', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const de = byTag(s, 'DEU'), pl = byTag(s, 'POL');
+    tick(s);
+    expect(s.countries[de].weary ?? 0).toBe(0);
+    applyCommand(s, de, { t: 'declareWar', target: pl });
+    for (let d = 0; d < 400; d += 5) wearyStep(s);
+    const w = s.countries[de].weary ?? 0;
+    expect(w).toBeGreaterThan(0.35);
+    expect(w).toBeLessThan(0.5);
+    updateStats(s);
+    expect(s.stats[de].weary).toBeCloseTo(s.stats[de].income * w * 0.25, 5);
+    s.countries[de].treasury = 1e6;
+    expect(canRally(s, de)).toBe(true);
+    expect(applyCommand(s, de, { t: 'rally' })).toBe(true);
+    expect(s.countries[de].weary).toBeCloseTo(w - 0.3, 5);
+    expect(canRally(s, de)).toBe(false); // Wartezeit
+    expect(loadGame(saveGame(s)).countries[de].weary).toBeCloseTo(w - 0.3, 5);
+    s.wars = []; s.countries[de].weary = 0.5;
+    rebuildWarMatrix(s);
+    for (let d = 0; d < 400; d += 5) wearyStep(s);
+    expect(s.countries[de].weary ?? 0).toBe(0);
   });
 });

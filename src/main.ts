@@ -1,9 +1,9 @@
 import type { AllianceAnswer } from './sim';
-import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb } from 'lucide';
+import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO, setDiploPalette } from './render/map';
 import {
-  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, canRally, rallyCost, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -17,7 +17,7 @@ import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
 const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
-const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb };
+const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag };
 const GOALS: VictoryGoalType[] = ['endless', 'domination', 'continent', 'prosperity', 'survival', 'timeLimit'];
 const GOAL_YEARS = [10, 25, 50, 100];
 const icon = (n: keyof typeof ICONS) => { const e = createElement(ICONS[n]); e.setAttribute('class', 'i'); return e.outerHTML; };
@@ -66,7 +66,7 @@ const pauseOn: Record<PauseKey, boolean> = (() => {
 })();
 function savePause() { try { localStorage.setItem('meridian.pause', JSON.stringify(pauseOn)); } catch { /* egal */ } }
 // Tipps beim ersten Mal: erscheinen einmal, wenn eine Lage zum ersten Mal eintritt (gemerkt im Browser)
-type TipKey = 'war' | 'besieged' | 'armyLost' | 'manpower' | 'threat' | 'vassal';
+type TipKey = 'war' | 'besieged' | 'armyLost' | 'manpower' | 'threat' | 'vassal' | 'weary';
 let tipOpen: TipKey | null = null;
 const tipsSeen: Set<string> = (() => { try { return new Set(JSON.parse(localStorage.getItem('meridian.tips') || '[]')); } catch { return new Set(); } })();
 function showTip(k: TipKey) {
@@ -651,6 +651,7 @@ function act(a: string, v: number) {
     case 'unally': applyCommand(s, p, { t: 'breakAlliance', target: v }); view.invalidate(); break;
     case 'improve': applyCommand(s, p, { t: 'improveRelations', target: v }); break;
     case 'invest': applyCommand(s, p, { t: 'invest' }); break;
+    case 'rally': applyCommand(s, p, { t: 'rally' }); break;
     case 'annex': if (applyCommand(s, p, { t: 'annex', target: v })) view.invalidate(); break;
     case 'vassal':
       if (!applyCommand(s, p, { t: 'offerPeace', target: v, terms: 'vassal' })) log.unshift({ day: s.day, key: 'ev_vassalRejected', ids: { to: v }, cls: 'bad' });
@@ -697,10 +698,11 @@ function checkTips() {
   if (capitalBesieged(s, p)) return showTip('besieged');
   if (wars.some((w) => warScore(s, w, p) >= VASSAL_DEMAND_SCORE)) return showTip('vassal');
   if (k.threat >= THREAT_COALITION - 10) return showTip('threat');
+  if ((k.weary ?? 0) >= 0.3) return showTip('weary');
   if (wars.length) showTip('war');
   if (k.manpower < MIN_RECRUIT_UI && s.stats[p].armies > 0) showTip('manpower');
 }
-const TIP_COUNT = 6;
+const TIP_COUNT = 7;
 const MIN_RECRUIT_UI = 2000;
 
 function render() {
@@ -928,10 +930,11 @@ function incomeTip(c: number): string {
 /** Aufschlüsselung des Unterhalts für den Tooltip. */
 function upkeepTip(c: number): string {
   const st = s.stats[c];
-  const admin = st.admin ?? 0, merc = st.upMerc ?? 0;
-  const parts = [t('up_army', { v: fmt(st.upkeep - admin) })];
+  const admin = st.admin ?? 0, merc = st.upMerc ?? 0, weary = st.weary ?? 0;
+  const parts = [t('up_army', { v: fmt(st.upkeep - admin - weary) })];
   if (merc > 0) parts.push(t('up_merc', { v: fmt(merc) }));
   if (admin > 0.005) parts.push(t('up_admin', { v: fmt(admin) }));
+  if (weary > 0.005) parts.push(t('up_weary', { v: fmt(weary) }));
   return parts.join(' · ');
 }
 
@@ -956,6 +959,15 @@ function investButton(p: number): string {
   return `<button data-a="invest" ${canInvest(s, p) ? '' : 'disabled'} title="${esc(t('investHint', { n: k.invested ?? 0 }))}">${icon('Coins')}${esc(label)}</button>`;
 }
 
+/** „Moral stärken“: nur sichtbar, solange es Kriegsmüdigkeit gibt. */
+function rallyButton(p: number): string {
+  const k = s.countries[p];
+  if ((k.weary ?? 0) < 0.05) return '';
+  const wait = (k.nextRally ?? 0) > s.day;
+  const label = wait ? t('rallyWait', { date: fdate(k.nextRally!) }) : t('rally', { cost: fmt(rallyCost(s, p)) });
+  return `<button data-a="rally" ${canRally(s, p) ? '' : 'disabled'} title="${esc(t('rallyHint'))}">${icon('Flag')}${esc(label)}</button>`;
+}
+
 function sidePanel(): string {
   const p = s.player;
   const out: string[] = [];
@@ -977,18 +989,19 @@ function sidePanel(): string {
       ${c === p && (st.integrating ?? 0) > 0 ? `<dt title="${esc(t('integrHint'))}">${esc(t('integr'))}</dt><dd title="${esc(t('integrHint'))}">${Math.round((st.integration ?? 0) * 100)} %</dd>` : ''}
       ${c === p ? `<dt title="${esc(upkeepTip(c))}">${esc(t('upkeep'))}</dt><dd class="${st.upkeep > st.income ? 'bad' : ''}" title="${esc(upkeepTip(c))}">${fmt(st.upkeep)}</dd>` : ''}
       ${c === p && (st.admin ?? 0) > 0.005 ? `<dt title="${esc(t('adminHint'))}">${esc(t('admin'))}</dt><dd title="${esc(t('adminHint'))}">${fmt(st.admin ?? 0)} (${Math.round(adminShare(s, c) * 100)} %)</dd>` : ''}
+      ${(k.weary ?? 0) >= 0.01 ? `<dt title="${esc(t('wearyHint'))}">${esc(t('weary'))}</dt><dd class="${(k.weary ?? 0) > 0.5 ? 'bad' : ''}" title="${esc(t('wearyHint'))}">${Math.round((k.weary ?? 0) * 100)} %</dd>` : ''}
       <dt>${esc(t('army'))}</dt><dd>${fmt(st.armyStrength)}</dd>
       <dt>${esc(t('tech'))}</dt><dd>${k.tech.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd>
       ${c === p ? '' : p >= 0 && atWar(s, p, c) ? `<dt>${esc(t('atWar'))}</dt><dd>⚔</dd>${warRow(c)}` : p >= 0 && hasTruce(s, p, c) ? `<dt>${esc(t('truce'))}</dt><dd>✓</dd>` : ''}
       ${diploRows(c)}</dl>${c === p ? historyChart(false) : ''}`);
     if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>`);
     else if (started && p >= 0) {
-      if (c === p) out.push(`<div class="row">${recruitButton(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}</div>`);
+      if (c === p) out.push(`<div class="row">${recruitButton(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div>`);
       else out.push(diploButtons(c));
     }
   } else if (started && p >= 0 && !selected.size) {
     out.push(warList());
-    out.push(`<div class="row">${recruitButton(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}</div><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p>`);
+    out.push(`<div class="row">${recruitButton(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p>`);
   }
   return out.join('');
 }
