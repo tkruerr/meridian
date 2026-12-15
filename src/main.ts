@@ -2,7 +2,7 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO } from './render/map';
 import {
-  CONTINENTS, allied, alliesOf, applyCommand, atWar, isCore, canAlly, canInvest, capitalBesieged, investCost, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, allied, alliesOf, applyCommand, atWar, isCore, canAlly, canInvest, capitalBesieged, recruitCell, investCost, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -775,9 +775,9 @@ function startPanel(): string {
 function recruitButton(p: number): string {
   const size = Math.min(ARMY_SIZE, Math.max(0, Math.floor(s.countries[p].manpower)));
   const upkeep = (Math.max(size, 2000) / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[p].costFactor;
-  const sieged = capitalBesieged(s, p);
-  const tip = sieged ? t('ev_recruitFailed_besieged') : t('recruitHint', { men: fmt(size), upkeep: fmt(upkeep) });
-  return `<button data-a="recruit" ${sieged ? 'disabled' : ''} title="${esc(tip)}">${icon('Plus')}${esc(t('recruit', { cost: fmt(recruitCost(s, p, size || ARMY_SIZE)) }))}</button>`;
+  const blocked = capitalBesieged(s, p) && recruitCell(s, p) < 0;
+  const tip = blocked ? t('ev_recruitFailed_besieged') : t('recruitHint', { men: fmt(size), upkeep: fmt(upkeep) }) + (capitalBesieged(s, p) ? ' ' + t('recruitElsewhere') : '');
+  return `<button data-a="recruit" ${blocked ? 'disabled' : ''} title="${esc(tip)}">${icon('Plus')}${esc(t('recruit', { cost: fmt(recruitCost(s, p, size || ARMY_SIZE)) }))}</button>`;
 }
 
 /** „Wirtschaft ausbauen“: +10 % Einkommen gegen Gold, mit Wartezeit. */

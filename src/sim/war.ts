@@ -119,22 +119,22 @@ export function siegeDays(s: GameState, c: number): number {
 
 /**
  * Belagerung: Eine Hauptstadt fällt nicht im Vorbeimarsch. Eine Armee muss neben oder auf ihr stehen,
- * ohne dass Verteidiger in der Nähe sind, bis die Belagerungszeit um ist. Kampftage zählen nicht mit,
- * setzen die Belagerung aber auch nicht zurück; Abziehen oder Rückzug beendet sie.
+ * ohne dass Verteidiger in der Nähe sind, bis die Belagerungszeit um ist. Entsatzangriffe halten sie
+ * nicht auf, solange der Belagerer standhält; Abziehen oder Rückzug beendet sie.
  */
 export function siegeStep(s: GameState): void {
   const { W, H } = s;
   for (const a of s.armies) {
-    if (a.battle && !a.retreating && a.siege) continue; // Ausfälle der Verteidiger unterbrechen, beenden aber nicht
     let target = -1;
-    if (!a.retreating && !a.battle && a.next < 0 && s.terrain[a.cell] !== 0) {
+    // Eine laufende Belagerung geht auch während Kämpfen weiter, solange der Belagerer standhält.
+    if (!a.retreating && (!a.battle || a.siege) && a.next < 0 && s.terrain[a.cell] !== 0) {
       for (let dy = -1; dy <= 1 && target < 0; dy++) {
         for (let dx = -1; dx <= 1; dx++) {
           const c = neighbor(a.cell, dx, dy, W, H);
           if (c < 0) continue;
           const o = s.owner[c];
           if (o === NONE || o === a.owner || s.countries[o].capital !== c || !atWar(s, a.owner, o)) continue;
-          if (isGuarded(s, c)) continue;
+          if (isGuarded(s, c) && !a.siege) continue; // Verteidiger in der Nähe verhindern den Beginn, Entsatz muss angreifen
           target = c;
           break;
         }

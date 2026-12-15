@@ -20,6 +20,7 @@ import {
   VASSAL_DEMAND_SCORE,
   WAR_GOAL,
   WAR_TIRED_DAYS,
+  GUARD_RADIUS,
 } from './balance';
 import {
   addRelation,
@@ -341,6 +342,7 @@ export function recruitCost(s: GameState, c: number, size = ARMY_SIZE): number {
 /**
  * Steht eine feindliche Armee an der Hauptstadt? Dann lassen sich dort keine Truppen ausheben.
  * Sonst würde jeder neue Trupp sofort in die Schlacht ziehen und die Belagerung endlos aufhalten.
+ * Neue Truppen entstehen dann woanders (recruitCell).
  */
 export function capitalBesieged(s: GameState, c: number): boolean {
   const cap = s.countries[c].capital, W = s.W;
@@ -353,6 +355,40 @@ export function capitalBesieged(s: GameState, c: number): boolean {
   return false;
 }
 
+/**
+ * Wo entstehen neue Truppen? In der Hauptstadt, außer sie wird belagert: dann in der nächstgelegenen
+ * eigenen Kernprovinz, in deren Umkreis (3 Zellen) keine feindliche Armee steht und die weit genug von der
+ * Hauptstadt liegt, um die Belagerung nicht sofort zu sperren (Kontrollzone). -1: nirgends.
+ */
+export function recruitCell(s: GameState, c: number): number {
+  const cap = s.countries[c].capital;
+  if (!capitalBesieged(s, c)) return cap;
+  const W = s.W, H = s.H;
+  const danger = new Set<number>();
+  for (const a of s.armies) {
+    if (a.owner === c || !atWar(s, a.owner, c)) continue;
+    const ax = a.cell % W, ay = (a.cell / W) | 0;
+    for (let dy = -3; dy <= 3; dy++) {
+      const y = ay + dy;
+      if (y < 0 || y >= H) continue;
+      for (let dx = -3; dx <= 3; dx++) danger.add(y * W + ((ax + dx + W) % W));
+    }
+  }
+  const cx = cap % W, cy = (cap / W) | 0;
+  let best = -1, bestD = Infinity;
+  for (let k = 0; k < s.landCells.length; k++) {
+    const i = s.landCells[k];
+    if (s.owner[i] !== c || !isCore(s, i, c) || danger.has(i)) continue;
+    let dx = Math.abs((i % W) - cx);
+    if (dx > W / 2) dx = W - dx;
+    const dy = ((i / W) | 0) - cy;
+    if (Math.max(dx, Math.abs(dy)) <= GUARD_RADIUS + 1) continue;
+    const d = dx * dx + dy * dy;
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  return best;
+}
+
 export function recruit(s: GameState, c: number): Army | null {
   const country = s.countries[c];
   if (!country || !country.alive) return null;
@@ -361,13 +397,14 @@ export function recruit(s: GameState, c: number): Army | null {
     if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'manpower' });
     return null;
   }
-  if (capitalBesieged(s, c)) {
-    if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'besieged' });
-    return null;
-  }
   const cost = recruitCost(s, c, size);
   if (country.treasury < cost) {
     if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'money' });
+    return null;
+  }
+  const cell = recruitCell(s, c);
+  if (cell < 0) {
+    if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'besieged' });
     return null;
   }
   country.treasury -= cost;
@@ -375,7 +412,7 @@ export function recruit(s: GameState, c: number): Army | null {
   const army: Army = {
     id: s.nextArmyId++,
     owner: c,
-    cell: country.capital,
+    cell,
     next: -1,
     progress: 0,
     path: [],

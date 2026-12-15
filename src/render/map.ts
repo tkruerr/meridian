@@ -35,6 +35,7 @@ export class MapView {
   private lastOwner = new Uint16Array(0);
   private armyKey = '';
   private drawnLabels = -1;
+  private labelAlive = -1; // Anzahl lebender Länder beim letzten Beschriften
   private labelZoom = -1;
   private labelsScaledFor = -2;
   selectedCountry = -1;
@@ -81,7 +82,12 @@ export class MapView {
   update(s: GameState, selectedArmies: Set<number>): void {
     const diploDue = this.mode === 'diplomacy' ? Math.floor(s.day / 10) !== this.drawnDiplo : this.drawnMode !== this.mode;
     if (this.drawnOwner !== s.ownerVersion || this.drawnWar !== s.warVersion || diploDue || this.drawnMode !== this.mode) this.drawTerritory(s);
-    if (this.drawnLabels !== s.day && s.day % 10 === 0 || this.drawnLabels < 0) this.drawLabels(s);
+    let alive = 0;
+    for (const c of s.countries) if (c.alive) alive++;
+    if (this.drawnLabels !== s.day && s.day % 10 === 0 || this.drawnLabels < 0 || alive !== this.labelAlive) {
+      this.labelAlive = alive;
+      this.drawLabels(s);
+    }
     this.scaleLabels();
     this.drawArmies(s, selectedArmies);
     this.drawMarks();

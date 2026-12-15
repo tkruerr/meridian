@@ -191,20 +191,36 @@ describe('Simulation', () => {
     expect(s.stats[a].income).toBeGreaterThan(half * 1.05);
   });
 
-  it('belagerte Hauptstadt kann keine Truppen ausheben', () => {
+  it('belagerte Hauptstadt: neue Truppen entstehen in einer sicheren Provinz', () => {
     const s = createGame(scn, 3, { aiAggression: 0 });
     const a = byTag(s, 'POL'), b = byTag(s, 'CZE');
     s.countries[b].treasury = 1000;
     applyCommand(s, a, { t: 'declareWar', target: b });
     applyCommand(s, a, { t: 'recruit' });
     const army = s.armies.find((x) => x.owner === a)!;
-    army.cell = s.countries[b].capital + 1; // direkt neben Prag
+    const prague = s.countries[b].capital;
+    army.cell = prague + 1; // direkt neben Prag
+    applyCommand(s, b, { t: 'recruit' });
+    const fresh = s.armies[s.armies.length - 1];
+    expect(fresh.owner).toBe(b);
+    expect(s.owner[fresh.cell]).toBe(b);
+    const W = s.W, d = Math.max(Math.abs((fresh.cell % W) - (army.cell % W)), Math.abs(Math.floor(fresh.cell / W) - Math.floor(army.cell / W)));
+    expect(d).toBeGreaterThan(2); // nicht in Reichweite des Belagerers
+    army.cell = s.countries[a].capital;
+    applyCommand(s, b, { t: 'recruit' });
+    expect(s.armies[s.armies.length - 1].cell).toBe(prague);
+  });
+
+  it('ist jede Provinz bedroht, lassen sich keine Truppen ausheben', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const a = byTag(s, 'DEU'), b = byTag(s, 'LUX');
+    s.countries[b].treasury = 1000;
+    applyCommand(s, a, { t: 'declareWar', target: b });
+    applyCommand(s, a, { t: 'recruit' });
+    s.armies.find((x) => x.owner === a)!.cell = s.countries[b].capital;
     const before = s.armies.length;
     applyCommand(s, b, { t: 'recruit' });
     expect(s.armies.length).toBe(before);
-    army.cell = s.countries[a].capital;
-    applyCommand(s, b, { t: 'recruit' });
-    expect(s.armies.length).toBe(before + 1);
   });
 });
 
