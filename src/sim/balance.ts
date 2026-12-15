@@ -100,6 +100,7 @@ export const REL_BREAK_ALLIANCE = -40;
 export const REL_BASE_SPREAD = 20; // Grundhaltung zweier Länder zueinander: fest zwischen −20 und +20, Ziel der Drift
 export const REL_ENVOY = 10; // Gesandte: freundliche Länder suchen die Nähe des Spielers, verfeindete Nachbarn verurteilen ihn
 export const ENVOY_CHANCE = 0.5; // je Durchlauf (30 Tage)
+export const ENVOY_RANGE = 90; // Zellen zwischen den Hauptstädten (gut 2000 km)
 export const REL_COMMON_ENEMY = 2; // je Durchlauf, wenn zwei Länder denselben bedrohlichen Nachbarn haben
 export const REL_IMPROVE = 20; // Beziehungen verbessern (Spielerbefehl); zweimal reicht für ein Bündnis (+25)
 export const IMPROVE_COST_DAYS = 20; // kostet so viele Tage eigenes Einkommen

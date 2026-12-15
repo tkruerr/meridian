@@ -18,6 +18,7 @@ import {
   REL_BASE_SPREAD,
   REL_ENVOY,
   ENVOY_CHANCE,
+  ENVOY_RANGE,
   REL_DECAY,
   REL_WAR_ALLY,
   REL_WAR_NEIGHBOR,
@@ -30,6 +31,7 @@ import {
   RECONQUEST_MIN_CELLS,
   TRIBUTE_SHARE,
 } from './balance';
+import { cellDistance } from './grid';
 import { atWar, hasTruce, rebuildAccessMatrix, rebuildWarMatrix } from './state';
 import { NONE, type GameState, type War } from './types';
 
@@ -327,12 +329,14 @@ function envoyStep(s: GameState): void {
   if (p < 0 || !s.countries[p]?.alive) return;
   if (mix(s.day, p + 101) >= ENVOY_CHANCE) return;
   const nb = new Set(s.stats[p].neighbors);
+  // Gesandte kommen aus der Nachbarschaft oder aus höchstens rund 2000 km Entfernung (Hauptstädte)
+  const cap = s.countries[p].capital;
+  const near = (c: number) => nb.has(c) || cellDistance(cap, s.countries[c].capital, s.W) <= ENVOY_RANGE;
   const cand: { id: number; good: boolean }[] = [];
   for (const c of s.countries) {
     if (!c.alive || c.id === p || linked(s, c.id, p) || atWar(s, c.id, p)) continue;
     const r = relation(s, c.id, p);
-    // Gesandte kommen aus der Nachbarschaft oder vom selben Kontinent, nicht vom anderen Ende der Welt
-    if (r >= 15 && r < 60 && (nb.has(c.id) || c.continent === s.countries[p].continent)) cand.push({ id: c.id, good: true });
+    if (r >= 15 && r < 60 && near(c.id)) cand.push({ id: c.id, good: true });
     else if (r <= -15 && nb.has(c.id)) cand.push({ id: c.id, good: false });
   }
   if (!cand.length) return;
