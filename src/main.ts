@@ -889,6 +889,7 @@ function sidePanel(): string {
       <dl><dt>${esc(t('pop'))}</dt><dd>${fmt(st.pop)}</dd>
       <dt>${esc(t('cells'))}</dt><dd>${fmt(st.area)} ${esc(t('area'))}</dd>
       <dt>${esc(t('income'))}</dt><dd>${fmt(st.income)}</dd>
+      ${c === p && (st.integrating ?? 0) > 0 ? `<dt title="${esc(t('integrHint'))}">${esc(t('integr'))}</dt><dd title="${esc(t('integrHint'))}">${Math.round((st.integration ?? 0) * 100)} %</dd>` : ''}
       ${c === p ? `<dt>${esc(t('upkeep'))}</dt><dd class="${st.upkeep > st.income ? 'bad' : ''}">${fmt(st.upkeep)}</dd>` : ''}
       ${c === p && (st.admin ?? 0) > 0.005 ? `<dt title="${esc(t('adminHint'))}">${esc(t('admin'))}</dt><dd title="${esc(t('adminHint'))}">${fmt(st.admin ?? 0)} (${Math.round(adminShare(s, c) * 100)} %)</dd>` : ''}
       <dt>${esc(t('army'))}</dt><dd>${fmt(st.armyStrength)}</dd>

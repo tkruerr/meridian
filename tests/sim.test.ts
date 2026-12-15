@@ -189,6 +189,16 @@ describe('Simulation', () => {
     tick(s);
     expect(s.countries[b].alive).toBe(false);
     expect(s.stats[a].occupied).toBe(0);
+    // Eingliederung braucht Zeit: erst knapp besetztes Einkommen, nach zwei Jahren das volle
+    expect(s.stats[a].integrating).toBe(cz.length);
+    expect(s.stats[a].income).toBeLessThan(half * 1.05);
+    const back = loadGame(saveGame(s));
+    expect(back.countries[b].fellOn).toBe(s.countries[b].fellOn);
+    for (let d = 0; d < 365; d++) tick(s);
+    expect(s.stats[a].integration).toBeGreaterThan(0.45);
+    expect(s.stats[a].integration).toBeLessThan(0.55);
+    for (let d = 0; d < 366; d++) tick(s);
+    expect(s.stats[a].integrating).toBe(0);
     expect(s.stats[a].income).toBeGreaterThan(half * 1.05);
   });
 

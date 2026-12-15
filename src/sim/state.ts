@@ -7,6 +7,7 @@ import {
   MERC_UPKEEP_FACTOR,
   UPKEEP_PER_1000_PER_DAY,
   OCCUPIED_INCOME,
+  INTEGRATE_DAYS,
   cellIncomeOf,
   costFactorFromDev,
   manpowerCapFromPop,
@@ -199,7 +200,7 @@ export function rowAreas(W: number, H: number): Float64Array {
 export function updateStats(s: GameState): void {
   const st = s.stats;
   for (const x of st) {
-    x.cells = 0; x.occupied = 0; x.pop = 0; x.area = 0; x.income = 0; x.upkeep = 0; x.armyStrength = 0; x.armies = 0;
+    x.cells = 0; x.occupied = 0; x.pop = 0; x.area = 0; x.income = 0; x.upkeep = 0; x.armyStrength = 0; x.armies = 0; x.integrating = 0; x.integration = 0;
   }
   const W = s.W;
   const rowArea = rowAreas(W, s.H);
@@ -213,7 +214,18 @@ export function updateStats(s: GameState): void {
     x.area += rowArea[(i / W) | 0];
     const own = isCore(s, i, o);
     if (!own) x.occupied++;
-    x.income += s.cellIncome[i] * (own ? 1 : OCCUPIED_INCOME);
+    let f = own ? 1 : OCCUPIED_INCOME;
+    if (own && s.core[i] !== o) {
+      // Gebiet eines eroberten Landes: Einkommen steigt über INTEGRATE_DAYS von „besetzt“ auf voll
+      const fell = s.countries[s.core[i]].fellOn;
+      if (fell !== undefined && s.day - fell < INTEGRATE_DAYS) {
+        const k = Math.max(0, (s.day - fell) / INTEGRATE_DAYS);
+        f = OCCUPIED_INCOME + (1 - OCCUPIED_INCOME) * k;
+        x.integrating = (x.integrating ?? 0) + 1;
+        x.integration = (x.integration ?? 0) + k;
+      }
+    }
+    x.income += s.cellIncome[i] * f;
   }
   for (const a of s.armies) {
     const x = st[a.owner];
@@ -225,6 +237,7 @@ export function updateStats(s: GameState): void {
     const x = st[c.id];
     x.manpowerCap = manpowerCapFromPop(x.pop);
     if (x.cells > x.occupied) x.income += BASE_INCOME * c.costFactor;
+    if (x.integrating) x.integration = (x.integration ?? 0) / x.integrating;
     x.admin = x.income * adminShare(s, c.id);
     x.upkeep += x.admin;
   }
