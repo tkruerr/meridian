@@ -749,10 +749,11 @@ function render() {
   else {
     const side = sidePanel();
     if (side) parts.push(`<div class="side">${side}</div>`);
-    // Veraltete Angebote verwerfen: Frieden und Unterwerfung nur im laufenden Krieg, Unterwerfung nur, solange sie möglich ist
+    // Veraltete Angebote verwerfen: Frieden und Unterwerfung nur im laufenden Krieg, Unterwerfung nur, solange sie möglich ist,
+    // Bündnisse nur, solange das Land noch zustimmen würde
     // Offene Tributforderungen kommen aus dem Spielstand (auch nach dem Laden)
     for (const d of s.tributeDemands ?? []) if (d.to === s.player) addOffer(d.from, 'tribute');
-    if (s.player >= 0) offers = offers.filter((x) => x.kind === 'alliance' || (x.kind === 'tribute' ? (s.tributeDemands ?? []).some((d) => d.from === x.from && d.to === s.player) : atWar(s, s.player, x.from) && (x.kind !== 'vassal' || canVassalize(s, x.from, s.player))));
+    if (s.player >= 0) offers = offers.filter((x) => (x.kind === 'alliance' ? canAlly(s, s.player, x.from) && allianceAnswer(s, x.from, s.player).ok : false) || (x.kind === 'tribute' ? (s.tributeDemands ?? []).some((d) => d.from === x.from && d.to === s.player) : atWar(s, s.player, x.from) && (x.kind !== 'vassal' || canVassalize(s, x.from, s.player))));
     const o = offers[0];
     if (o && !gameOver) {
       const msg = o.kind === 'alliance' ? 'offerAlliance' : o.kind === 'vassal' ? 'offerVassal' : o.kind === 'tribute' ? 'offerTribute' : 'offer';
