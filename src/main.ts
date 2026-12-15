@@ -2,8 +2,8 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO } from './render/map';
 import {
-  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, capitalBesieged, recruitCell, investCost, mercCost, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
-  goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
+  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, capitalBesieged, recruitCell, investCost, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
@@ -806,8 +806,10 @@ function recruitButton(p: number): string {
 
 /** Söldner: ohne Rekruten, teuer in Anwerbung und Unterhalt. */
 function mercButton(p: number): string {
-  const cost = mercCost(s, p);
-  return `<button data-a="mercs" ${s.countries[p].treasury >= cost ? '' : 'disabled'} title="${esc(t('mercHint'))}">${icon('Coins')}${esc(t('mercs', { cost: fmt(cost) }))}</button>`;
+  const cost = mercCost(s, p), n = mercsAvailable(s, p);
+  const label = n < 1 ? t('mercsWait', { date: fdate(nextMercDay(s, p)) }) : t('mercs', { cost: fmt(cost) });
+  const tip = `${t('mercHint')} ${t('mercsLeft', { n, max: MERC_POOL })}${n < MERC_POOL ? ' ' + t('mercsNext', { date: fdate(nextMercDay(s, p)) }) : ''}`;
+  return `<button data-a="mercs" ${n >= 1 && s.countries[p].treasury >= cost ? '' : 'disabled'} title="${esc(tip)}">${icon('Coins')}${esc(label)}</button>`;
 }
 
 /** „Wirtschaft ausbauen“: +10 % Einkommen gegen Gold, mit Wartezeit. */

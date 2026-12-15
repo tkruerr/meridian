@@ -22,6 +22,8 @@ import {
   WAR_GOAL,
   WAR_TIRED_DAYS,
   GUARD_RADIUS,
+  MERC_POOL,
+  MERC_REGEN_DAYS,
   MERC_SIZE,
   MERC_COST_FACTOR,
   MERC_UPKEEP_FACTOR,
@@ -445,6 +447,18 @@ export function recruitCell(s: GameState, c: number): number {
   return best;
 }
 
+/** Wie viele Söldnertrupps gerade anzuwerben sind (der Markt füllt sich langsam wieder auf). */
+export function mercsAvailable(s: GameState, c: number): number {
+  const wait = Math.max(0, (s.countries[c]?.mercRefill ?? 0) - s.day);
+  return Math.max(0, MERC_POOL - Math.ceil(wait / MERC_REGEN_DAYS));
+}
+
+/** Spieltag, ab dem der nächste Söldnertrupp verfügbar ist. */
+export function nextMercDay(s: GameState, c: number): number {
+  const wait = Math.max(0, (s.countries[c]?.mercRefill ?? 0) - s.day);
+  return s.day + (wait % MERC_REGEN_DAYS || MERC_REGEN_DAYS);
+}
+
 /** Söldner: kosten keine Rekruten, aber ein Vielfaches an Gold. */
 export function mercCost(s: GameState, c: number): number {
   return recruitCost(s, c, MERC_SIZE) * MERC_COST_FACTOR;
@@ -456,6 +470,10 @@ export function recruit(s: GameState, c: number, mercs = false): Army | null {
   const size = mercs ? MERC_SIZE : Math.min(ARMY_SIZE, Math.floor(country.manpower));
   if (size < MIN_RECRUIT) {
     if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'manpower' });
+    return null;
+  }
+  if (mercs && mercsAvailable(s, c) < 1) {
+    if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'mercs' });
     return null;
   }
   const cost = mercs ? mercCost(s, c) : recruitCost(s, c, size);
@@ -470,6 +488,7 @@ export function recruit(s: GameState, c: number, mercs = false): Army | null {
   }
   country.treasury -= cost;
   if (!mercs) country.manpower -= size;
+  else country.mercRefill = Math.max(country.mercRefill ?? 0, s.day) + MERC_REGEN_DAYS;
   const army: Army = {
     id: s.nextArmyId++,
     owner: c,

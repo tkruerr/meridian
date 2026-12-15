@@ -49,6 +49,7 @@ export interface Country {
   alive: boolean;
   continent: Continent;
   overlord: number; // Lehnsherr (Länder-ID) oder -1
+  mercRefill?: number; // Spieltag, an dem der Söldnermarkt wieder voll ist
   vassalSince?: number; // Spieltag, seit dem das Land Vasall ist (für die Eingliederung)
   threat: number; // Bedrohung 0…100: steigt durch Eroberung und Kriegserklärungen, sinkt mit der Zeit
   foreignCells: number; // gehaltenes fremdes Kerngebiet beim letzten Bedrohungs-Durchlauf (−1 = noch nicht gemessen)
@@ -128,7 +129,7 @@ export type GameEvent =
   | { type: 'capital'; country: number; by: number }
   | { type: 'eliminated'; country: number; by: number }
   | { type: 'armyDestroyed'; owner: number; armyId: number }
-  | { type: 'recruitFailed'; country: number; reason: 'money' | 'manpower' | 'besieged' }
+  | { type: 'recruitFailed'; country: number; reason: 'money' | 'manpower' | 'besieged' | 'mercs' }
   | { type: 'noPath'; owner: number }
   | { type: 'allianceFormed'; a: number; b: number }
   | { type: 'allianceBroken'; a: number; b: number; by: number }

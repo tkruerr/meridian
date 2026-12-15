@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildScenario, encodeRle, decodeRle } from '../src/data/scenario';
-import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, hasAccess, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, adminShare } from '../src/sim';
+import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, hasAccess, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, adminShare, mercsAvailable, nextMercDay } from '../src/sim';
 import { ADMIN_MAX, MIN_RECRUIT } from '../src/sim/balance';
 import { aiWarGoalReached, vassalize } from '../src/sim/actions';
 import { occupyAround, siegeDays, updateGuard } from '../src/sim/war';
@@ -299,6 +299,20 @@ describe('Simulation', () => {
     const men = a.strength;
     tick(s);
     expect(s.stats[de].upkeep).toBeCloseTo((men / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[de].costFactor * 3, 5);
+  });
+
+  it('Söldnermarkt: drei Trupps, danach Wartezeit, füllt sich wieder auf', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const de = byTag(s, 'DEU');
+    s.countries[de].treasury = 1e5;
+    for (let i = 0; i < 3; i++) expect(applyCommand(s, de, { t: 'recruit', mercs: true })).toBe(true);
+    expect(mercsAvailable(s, de)).toBe(0);
+    expect(applyCommand(s, de, { t: 'recruit', mercs: true })).toBe(false);
+    expect(nextMercDay(s, de)).toBe(s.day + 120);
+    for (let d = 0; d < 120; d++) tick(s);
+    expect(mercsAvailable(s, de)).toBe(1);
+    const back = loadGame(saveGame(s));
+    expect(mercsAvailable(back, de)).toBe(1);
   });
 
   it('ist jede Provinz bedroht, lassen sich keine Truppen ausheben', () => {

@@ -40,7 +40,7 @@ Geschwächte Armeen füllen sich im eigenen Kerngebiet langsam wieder auf (2 % d
 
 Große Reiche kosten Verwaltung: Für jede Verdopplung der Fläche gegenüber dem Ursprungsland gehen 15 % des Einkommens ab, höchstens 50 %. Wachsen lohnt sich weiter, nur immer weniger.
 
-Sind die Rekruten aufgebraucht, kannst du Söldner anwerben: 10.000 Mann ohne Rekruten, aber zum achtfachen Preis und mit dreifachem Unterhalt.
+Sind die Rekruten aufgebraucht, kannst du Söldner anwerben: 10.000 Mann ohne Rekruten, aber zum achtfachen Preis und mit dreifachem Unterhalt. Der Markt hat drei Trupps; jeder angeworbene ist erst nach 120 Tagen wieder verfügbar.
 
 Hauptstädte fallen erst nach einer Belagerung: eine Armee muss neben oder auf ihr stehen, bis die Belagerungszeit (30 bis 60 Tage, je nach Einwohnern) um ist. Nur Rückzug oder Abziehen beendet sie; Entsatz muss den Belagerer also angreifen. Während der Belagerung entstehen neue Truppen des Belagerten in der nächsten sicheren Provinz.
 
