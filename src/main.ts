@@ -1,6 +1,6 @@
-import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw } from 'lucide';
+import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth } from 'lucide';
 import { loadScenario } from './data/scenario';
-import { MapView, armyPos, CELL } from './render/map';
+import { MapView, armyPos, CELL, DIPLO } from './render/map';
 import {
   CONTINENTS, allied, alliesOf, applyCommand, atWar, canAlly, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
@@ -15,7 +15,7 @@ import { countryName } from './ui/names';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
 const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
-const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw };
+const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth };
 const GOALS: VictoryGoalType[] = ['endless', 'domination', 'continent', 'prosperity', 'survival', 'timeLimit'];
 const GOAL_YEARS = [10, 25, 50, 100];
 const icon = (n: keyof typeof ICONS) => { const e = createElement(ICONS[n]); e.setAttribute('class', 'i'); return e.outerHTML; };
@@ -272,6 +272,7 @@ function bindInput() {
     else if (k === 'h' && started && s.player >= 0) centerOn(s.countries[s.player].capital);
     else if (k === 'n' && playing) nextIdleArmy();
     else if (k === 'v' && playing && selected.size) act('auto', 0);
+    else if (k === 'd' && started && s.player >= 0) act('diplo', 0);
   });
   ui.addEventListener('pointerdown', (e) => { if ((e.target as HTMLElement).closest('button')) uiHeld = true; });
   const release = () => {
@@ -559,6 +560,7 @@ function act(a: string, v: number) {
     case 'goalCont': goal = { ...goal, continent: CONTINENTS[v] }; break;
     case 'goalYears': goal = { ...goal, years: v }; break;
     case 'rank': rankOpen = !rankOpen; break;
+    case 'diplo': view.mode = view.mode === 'diplomacy' ? 'political' : 'diplomacy'; break;
     case 'keep': resultOpen = false; break;
     case 'ally': applyCommand(s, p, { t: 'proposeAlliance', target: v }); dropOffers(v, ['alliance']); view.invalidate(); break;
     case 'allyNo': dropOffers(v, ['alliance']); break;
@@ -614,6 +616,7 @@ function render() {
       parts.push(`<div class="offer" role="dialog">${esc(t(msg, { from: name(o.from) }))}<button data-a="${yes}" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t('accept'))}</button><button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`);
     }
     if (rankOpen) parts.push(rankPanel());
+    if (view.mode === 'diplomacy' && s.player >= 0) parts.push(diploLegend());
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
     if (log.length) parts.push(`<div class="log">${log.slice(0, 30).map((l) => `<p class="${l.cls}"><span class="d">${esc(fdate(l.day))}</span>${esc(logText(l))}</p>`).join('')}</div>`);
     if (gameOver) parts.push(`<div class="start over" role="dialog"><h1>${esc(t('overTitle'))}</h1><p>${esc(t('overText', { name: name(s.player), date: fdate() }))}</p>
@@ -725,7 +728,7 @@ function topBar(): string {
       ${armyBtn}${goalChip()}`;
   } else stats = `<span class="stat"><img src="./logo/meridian-icon-hell.svg" alt="" class="mark"><b>meridian</b></span>`;
   return `${stats}<span class="grow"></span><span class="stat">${icon('Calendar')}${esc(fdate())}</span>
-    <span class="speed">${sp}</span><button data-a="rank" aria-pressed="${rankOpen}" title="${esc(t('ranking'))}" aria-label="${esc(t('ranking'))}">${icon('Trophy')}</button><button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="sound" aria-pressed="${soundOpen}" title="${esc(t('sound'))} (M)" aria-label="${esc(t('sound'))}">${icon(audio.settings.muted ? 'VolumeX' : 'Volume2')}</button><button data-a="lang">${icon('Languages')}${esc(t('lang'))}</button>${updateButton()}`;
+    <span class="speed">${sp}</span>${p >= 0 && started ? `<button data-a="diplo" aria-pressed="${view.mode === 'diplomacy'}" title="${esc(t('diploMap'))} (D)" aria-label="${esc(t('diploMap'))}">${icon('Earth')}</button>` : ''}<button data-a="rank" aria-pressed="${rankOpen}" title="${esc(t('ranking'))}" aria-label="${esc(t('ranking'))}">${icon('Trophy')}</button><button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="sound" aria-pressed="${soundOpen}" title="${esc(t('sound'))} (M)" aria-label="${esc(t('sound'))}">${icon(audio.settings.muted ? 'VolumeX' : 'Volume2')}</button><button data-a="lang">${icon('Languages')}${esc(t('lang'))}</button>${updateButton()}`;
 }
 
 function updateButton(): string {
@@ -805,6 +808,11 @@ function warRow(c: number): string {
 }
 
 /** Übersicht der eigenen Kriege mit Bilanz; ein Klick auf den Namen wählt das Land. */
+function diploLegend(): string {
+  const keys = ['me', 'vassal', 'overlord', 'ally', 'truce', 'war', 'good', 'neutral', 'bad'] as const;
+  return `<div class="legend" role="note"><b>${esc(t('diploMap'))}</b>${keys.map((k) => `<span><span class="flag" style="background:${rgb([...DIPLO[k]])}"></span>${esc(t('dl_' + k))}</span>`).join('')}</div>`;
+}
+
 function warList(): string {
   const p = s.player;
   const wars = s.wars.filter((w) => w.a === p || w.b === p);
