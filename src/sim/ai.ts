@@ -60,7 +60,7 @@ function think(s: GameState, id: number): void {
   if ((c.weary ?? 0) > 0.5 && canRally(s, id) && c.treasury > 3 * rallyCost(s, id)) rally(s, id);
 
   // 1b''. Reiche Länder im Frieden stecken Gold in Großprojekte
-  if (enemies.length === 0 && !c.building && rand(s) < 0.01 && c.treasury > 3 * projectCost(s, id)) {
+  if (enemies.length === 0 && !c.building && rand(s) < 0.02 && c.treasury > 1.5 * projectCost(s, id)) {
     const open = PROJECTS.filter((p) => !c.projects?.includes(p));
     if (open.length) startProject(s, id, open[Math.floor(rand(s) * open.length)]);
   }

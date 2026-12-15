@@ -30,7 +30,7 @@ svg.i{width:16px;height:16px}
 .log p{margin:2px 0}.log .d{color:var(--dim);margin-right:6px}
 .log p.bad{color:#ffb3a3}.log p.good{color:var(--good)}
 .log p[data-c]{cursor:pointer}.log p[data-c]:hover{text-decoration:underline}
-.offer{position:absolute;left:50%;top:calc(var(--topH,64px) + 12px);transform:translateX(-50%);background:var(--panel);border:1px solid var(--acc);border-radius:10px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:calc(100% - 20px)}
+.offer{position:absolute;left:50%;top:calc(var(--topH,64px) + 12px);transform:translateX(-50%);background:var(--panel);border:1px solid var(--acc);border-radius:10px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;max-width:min(640px,calc(100% - 20px));z-index:4}
 .start{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;width:min(560px,calc(100% - 20px))}
 .start h1{margin:0 0 4px;font-size:40px;line-height:1.05;font-weight:600;letter-spacing:.01em}
 .start p{margin:4px 0 10px;color:var(--dim)}
@@ -138,3 +138,10 @@ button.link:hover{text-decoration:underline;background:none}
 .side ul.proj li > b { font-size: 12px; font-weight: 600; text-align: right; }
 .side ul.proj button { font-size: 12px; padding: 4px 8px; white-space: nowrap; }
 .side ul.proj .grow { flex: 1; }
+
+/* „Lage“ im Seitenpanel */
+.side ul.sit { list-style: none; margin: 4px 0 8px; padding: 0; font-size: 13px; }
+.side ul.sit li { padding: 3px 0 3px 10px; border-left: 2px solid var(--line); margin: 3px 0; }
+.side ul.sit li.good { border-left-color: var(--good); }
+.side ul.sit li.bad { border-left-color: #ffb3a3; }
+.side ul.sit button.link { text-align: left; }
