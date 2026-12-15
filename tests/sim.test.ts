@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildScenario, encodeRle, decodeRle } from '../src/data/scenario';
-import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, hasAccess, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, adminShare, mercsAvailable, nextMercDay } from '../src/sim';
+import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, hasAccess, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, adminShare, mercsAvailable, nextMercDay, heldCoreOf, reparations } from '../src/sim';
 import { ADMIN_MAX, MIN_RECRUIT } from '../src/sim/balance';
-import { aiWarGoalReached, vassalize } from '../src/sim/actions';
+import { aiAcceptsPeace, aiWarGoalReached, vassalize } from '../src/sim/actions';
 import { occupyAround, siegeDays, updateGuard } from '../src/sim/war';
 import { addRelation, aiAcceptsAlliance, allianceAnswer, formAlliance, warJoiners } from '../src/sim/diplomacy';
 
@@ -422,5 +422,38 @@ describe('Bündnisantwort der KI', () => {
     s.countries[de].threat = 99;
     expect(allianceAnswer(s, at, de)).toMatchObject({ ok: false, why: 'threat' });
     expect(aiAcceptsAlliance(s, at, de)).toBe(false);
+  });
+});
+
+describe('Land gegen Gold', () => {
+  it('gibt besetztes Kerngebiet zurück, zahlt Reparationen und senkt die Bedrohung', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const a = byTag(s, 'POL'), b = byTag(s, 'CZE');
+    applyCommand(s, a, { t: 'declareWar', target: b });
+    const cz = [...s.landCells].filter((i) => s.owner[i] === b && i !== s.countries[b].capital);
+    for (const i of cz.slice(0, Math.floor(cz.length / 2))) s.owner[i] = a;
+    tick(s);
+    const held = heldCoreOf(s, a, b);
+    expect(held).toBeGreaterThan(0);
+    s.countries[a].threat = 40;
+    s.countries[b].treasury = 500;
+    const pay = reparations(s, b);
+    expect(pay).toBeGreaterThan(0);
+    // Die halbe Tschechei ist besetzt: die KI nimmt Frieden an, also auch Land gegen Gold
+    expect(aiAcceptsPeace(s, b, a)).toBe(true);
+    const goldA = s.countries[a].treasury;
+    expect(applyCommand(s, a, { t: 'offerPeace', target: b, terms: 'gold' })).toBe(true);
+    expect(heldCoreOf(s, a, b)).toBe(0);
+    expect(s.countries[a].treasury - goldA).toBeCloseTo(pay, 5);
+    expect(s.countries[a].threat).toBeLessThan(40);
+    expect(s.wars.some((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a))).toBe(false);
+    expect(s.armies.filter((x) => x.owner === a).every((x) => s.owner[x.cell] === a)).toBe(true);
+  });
+
+  it('ohne besetztes Land gibt es kein Angebot', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const a = byTag(s, 'POL'), b = byTag(s, 'CZE');
+    applyCommand(s, a, { t: 'declareWar', target: b });
+    expect(applyCommand(s, a, { t: 'offerPeace', target: b, terms: 'gold' })).toBe(false);
   });
 });
