@@ -3,11 +3,12 @@
 
 import { INDEPENDENCE_RATIO, MAX_ALLIANCES, THREAT_COALITION, THREAT_NOTICE, VASSAL_DEMAND_SCORE } from './balance';
 import { canDeclareWar, canVassalize, declareIndependence, declareWar, offerPeace, warScore } from './actions';
-import { aiAcceptsAlliance, alliesOf, breakAlliance, canAlly, defendersOf, formAlliance, linked, relation } from './diplomacy';
+import { aiAcceptsAlliance, alliesOf, breakAlliance, canAlly, canGuarantee, defendersOf, formAlliance, guaranteedBy, guarantee, linked, relation, revokeGuarantee } from './diplomacy';
 import { rand } from './rng';
 import { enemiesOf, findWar } from './state';
 import type { GameState } from './types';
 
+const AI_GUARANTEES = 2; // KI-Länder halten sich mit Garantien zurück, damit sich Kriege nicht weltweit verketten
 const PLAYER_OFFER_PERIOD = 360; // Bündnisangebote an den Spieler höchstens einmal im Jahr je Land
 
 export function power(s: GameState, c: number): number {
@@ -52,6 +53,10 @@ export function aiDiplomacy(s: GameState, id: number): boolean {
   // 4. Bündnis gegen eine Bedrohung suchen
   if (alliesOf(s, id).length < MAX_ALLIANCES && rand(s) < 0.1) seekAlliance(s, id);
 
+  // 4b. Garantien: befreundete kleine Nachbarn vor einem bedrohlichen Dritten schützen, zerrüttete aufgeben
+  for (const g of guaranteedBy(s, id)) if (relation(s, id, g) < -10 && rand(s) < 0.1) revokeGuarantee(s, id, g);
+  if (enemiesOf(s, id).length === 0 && guaranteedBy(s, id).length < AI_GUARANTEES && rand(s) < 0.02) seekGuarantee(s, id);
+
   // 5. Koalition: einem bedrohlichen Nachbarn gemeinsam den Krieg erklären
   if (enemiesOf(s, id).length === 0 && s.stats[id].armies > 0) {
     for (const x of s.stats[id].neighbors) {
@@ -69,6 +74,16 @@ export function aiDiplomacy(s: GameState, id: number): boolean {
     }
   }
   return false;
+}
+
+/** Einen kleineren, befreundeten Nachbarn garantieren, der an ein bedrohliches Land grenzt. */
+function seekGuarantee(s: GameState, id: number): void {
+  const mine = s.stats[id].cells;
+  for (const x of s.stats[id].neighbors) {
+    if (s.stats[x].cells * 2 > mine || relation(s, id, x) < 0 || !canGuarantee(s, id, x)) continue;
+    const danger = s.stats[x].neighbors.some((y) => y !== id && s.countries[y].alive && relation(s, id, y) <= 0 && s.countries[y].threat >= THREAT_NOTICE);
+    if (danger) { guarantee(s, id, x); return; }
+  }
 }
 
 function seekAlliance(s: GameState, id: number): void {
