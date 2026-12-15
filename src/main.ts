@@ -1,7 +1,7 @@
 import type { AllianceAnswer } from './sim';
 import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb } from 'lucide';
 import { loadScenario } from './data/scenario';
-import { MapView, armyPos, CELL, DIPLO } from './render/map';
+import { MapView, armyPos, CELL, DIPLO, setDiploPalette } from './render/map';
 import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, capitalBesieged, recruitCell, investCost, allianceAnswer, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
@@ -77,6 +77,7 @@ function showTip(k: TipKey) {
   render();
 }
 // Größe der Bedienelemente (Barrierefreiheit, kleine oder sehr große Bildschirme), gespeichert im Browser
+let colorblind = (() => { try { return localStorage.getItem('meridian.cb') === '1'; } catch { return false; } })();
 const UI_SCALES = [0.9, 1, 1.15, 1.3, 1.5];
 let uiScale = (() => { try { const v = Number(localStorage.getItem('meridian.uiScale')); return UI_SCALES.includes(v) ? v : 1; } catch { return 1; } })();
 function applyUiScale() {
@@ -125,6 +126,7 @@ async function boot() {
   // Für automatische Browser-Tests (nur im Entwicklungsmodus)
   if (import.meta.env.DEV) Object.assign(window, { __meridian: { get s() { return s; }, set s(v: GameState) { s = v; }, view, selected, tick, applyCommand } });
   applyUiScale();
+  setDiploPalette(colorblind);
   render();
   void refreshSaves();
   let acc = 0, last = performance.now();
@@ -354,6 +356,11 @@ function bindInput() {
   soundPanel.addEventListener('input', (e) => {
     const el = e.target as HTMLInputElement;
     if (el.name.startsWith('pause_')) { pauseOn[el.name.slice(6) as PauseKey] = el.checked; savePause(); return; }
+    if (el.name === 'colorblind') {
+      colorblind = el.checked;
+      try { localStorage.setItem('meridian.cb', colorblind ? '1' : '0'); } catch { /* egal */ }
+      setDiploPalette(colorblind); view.invalidate(); render(); return;
+    }
     const k = el.name as 'master' | 'music' | 'sfx' | 'muted';
     if (k === 'muted') audio.set({ muted: el.checked });
     else audio.set({ [k]: Number(el.value) / 100 });
@@ -770,6 +777,7 @@ function renderSound() {
     <p class="hint">${esc(t('soundHint'))}</p>
     <h3>${esc(t('uiScale'))}</h3>
     <div class="row">${UI_SCALES.map((v) => `<button data-a="uiScale" data-v="${v}" aria-pressed="${v === uiScale}">${Math.round(v * 100)} %</button>`).join('')}</div>
+    <label class="check"><input type="checkbox" name="colorblind" ${colorblind ? 'checked' : ''}><span>${esc(t('colorblind'))}</span></label>
     <h3>${esc(t('pauseTitle'))}</h3>
     ${PAUSE_KEYS.map((k) => `<label class="check"><input type="checkbox" name="pause_${k}" ${pauseOn[k] ? 'checked' : ''}><span>${esc(t('pause_' + k))}</span></label>`).join('')}`;
 }
@@ -778,7 +786,7 @@ function renderSound() {
 function syncSound() {
   if (!soundOpen) return;
   for (const el of soundPanel.querySelectorAll('input')) {
-    if (el.name.startsWith('pause_')) continue;
+    if (el.name.startsWith('pause_') || el.name === 'colorblind') continue;
     const k = el.name as 'master' | 'music' | 'sfx' | 'muted';
     if (k === 'muted') el.checked = audio.settings.muted;
     else { el.value = String(Math.round(audio.settings[k] * 100)); el.nextElementSibling!.textContent = el.value; }
