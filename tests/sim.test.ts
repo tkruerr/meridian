@@ -363,6 +363,22 @@ describe('Selbstständiges Vorrücken', () => {
     expect(mine[0].auto).toBeUndefined();
   });
 
+  it('erreicht auch Ziele in Übersee', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const fr = byTag(s, 'FR1'), dm = byTag(s, 'DMA');
+    s.player = fr;
+    for (let k = 0; k < 3; k++) applyCommand(s, fr, { t: 'recruit' });
+    const ids = s.armies.filter((a) => a.owner === fr).map((a) => a.id);
+    applyCommand(s, fr, { t: 'auto', ids, on: true });
+    applyCommand(s, fr, { t: 'declareWar', target: dm });
+    let moving = false;
+    for (let d = 0; d < 60 && !moving; d++) { tick(s); moving = s.armies.some((a) => a.owner === fr && a.next >= 0); }
+    expect(moving).toBe(true);
+    const taken = () => s.landCells.filter((i) => s.core[i] === dm && s.owner[i] === fr).length;
+    for (let d = 0; d < 300 && taken() === 0; d++) tick(s);
+    expect(taken()).toBeGreaterThan(0);
+  });
+
   it('bleibt nach Speichern und Laden erhalten', () => {
     const s = createGame(scn, 3);
     const de = byTag(s, 'DEU');

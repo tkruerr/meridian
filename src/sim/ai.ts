@@ -160,6 +160,7 @@ export function autoStep(s: GameState): void {
   const enemies = enemiesOf(s, p);
   if (enemies.length === 0) return;
   let targets: number[] | null = null;
+  let bigSearches = 2;
   const claimed = new Map<number, number>(); // Ziel → so viele Armeen sind schon dorthin unterwegs
   for (const a of s.armies) {
     if (a.owner === p && a.auto && a.next >= 0 && a.path.length) { const t = a.path[a.path.length - 1]; claimed.set(t, (claimed.get(t) ?? 0) + 1); }
@@ -181,7 +182,10 @@ export function autoStep(s: GameState): void {
     }
     if (best < 0) continue;
     claimed.set(best, (claimed.get(best) ?? 0) + 1);
-    if (!orderMove(s, a, best, AI_EXPAND)) a.wait = s.day + 20;
+    if (orderMove(s, a, best, AI_EXPAND)) continue;
+    // Ferne Ziele (Übersee) brauchen eine längere Wegsuche; begrenzt, damit das Spiel nicht stockt
+    if (bigSearches > 0) { bigSearches--; if (orderMove(s, a, best)) continue; }
+    a.wait = s.day + 20;
   }
 }
 
