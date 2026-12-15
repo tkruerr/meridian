@@ -1,10 +1,10 @@
 import type { AllianceAnswer } from './sim';
 import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb } from 'lucide';
 import { loadScenario } from './data/scenario';
-import { MapView, armyPos, CELL, DIPLO } from './render/map';
+import { MapView, armyPos, CELL, DIPLO, setDiploPalette } from './render/map';
 import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, capitalBesieged, recruitCell, investCost, allianceAnswer, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
-  goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
+  goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
@@ -76,6 +76,14 @@ function showTip(k: TipKey) {
   try { localStorage.setItem('meridian.tips', JSON.stringify([...tipsSeen])); } catch { /* egal */ }
   render();
 }
+// Größe der Bedienelemente (Barrierefreiheit, kleine oder sehr große Bildschirme), gespeichert im Browser
+let colorblind = (() => { try { return localStorage.getItem('meridian.cb') === '1'; } catch { return false; } })();
+const UI_SCALES = [0.9, 1, 1.15, 1.3, 1.5];
+let uiScale = (() => { try { const v = Number(localStorage.getItem('meridian.uiScale')); return UI_SCALES.includes(v) ? v : 1; } catch { return 1; } })();
+function applyUiScale() {
+  document.documentElement.style.setProperty('--uiz', String(uiScale));
+  topH = -1; // neu messen
+}
 let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
@@ -117,6 +125,8 @@ async function boot() {
   bindInput();
   // Für automatische Browser-Tests (nur im Entwicklungsmodus)
   if (import.meta.env.DEV) Object.assign(window, { __meridian: { get s() { return s; }, set s(v: GameState) { s = v; }, view, selected, tick, applyCommand } });
+  applyUiScale();
+  setDiploPalette(colorblind);
   render();
   void refreshSaves();
   let acc = 0, last = performance.now();
@@ -346,12 +356,23 @@ function bindInput() {
   soundPanel.addEventListener('input', (e) => {
     const el = e.target as HTMLInputElement;
     if (el.name.startsWith('pause_')) { pauseOn[el.name.slice(6) as PauseKey] = el.checked; savePause(); return; }
+    if (el.name === 'colorblind') {
+      colorblind = el.checked;
+      try { localStorage.setItem('meridian.cb', colorblind ? '1' : '0'); } catch { /* egal */ }
+      setDiploPalette(colorblind); view.invalidate(); render(); return;
+    }
     const k = el.name as 'master' | 'music' | 'sfx' | 'muted';
     if (k === 'muted') audio.set({ muted: el.checked });
     else audio.set({ [k]: Number(el.value) / 100 });
   });
   soundPanel.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).closest('button[data-a=sound]')) { soundOpen = false; renderSound(); render(); }
+    const sc = (e.target as HTMLElement).closest('button[data-a=uiScale]') as HTMLElement | null;
+    if (sc) {
+      uiScale = Number(sc.dataset.v);
+      try { localStorage.setItem('meridian.uiScale', String(uiScale)); } catch { /* egal */ }
+      applyUiScale(); renderSound(); render();
+    }
   });
   audio.onChange(() => { renderDynamic(); syncSound(); });
   fileInput.addEventListener('change', () => {
@@ -715,7 +736,8 @@ let topH = 0;
 addEventListener('resize', () => syncTopHeight());
 function syncTopHeight() {
   const top = ui.querySelector('.top');
-  const h = top ? Math.round(top.getBoundingClientRect().bottom) + 10 : 64;
+  // gemessen in Bildschirmpixeln; die Panels liegen im skalierten #ui, also zurückrechnen
+  const h = top ? Math.round(top.getBoundingClientRect().bottom / uiScale) + 10 : 64;
   if (h !== topH) { topH = h; document.documentElement.style.setProperty('--topH', h + 'px'); }
 }
 
@@ -753,6 +775,9 @@ function renderSound() {
     ${slider('master')}${slider('music')}${slider('sfx')}
     <label class="check"><input type="checkbox" name="muted" ${st.muted ? 'checked' : ''}><span>${esc(t('mute'))}</span></label>
     <p class="hint">${esc(t('soundHint'))}</p>
+    <h3>${esc(t('uiScale'))}</h3>
+    <div class="row">${UI_SCALES.map((v) => `<button data-a="uiScale" data-v="${v}" aria-pressed="${v === uiScale}">${Math.round(v * 100)} %</button>`).join('')}</div>
+    <label class="check"><input type="checkbox" name="colorblind" ${colorblind ? 'checked' : ''}><span>${esc(t('colorblind'))}</span></label>
     <h3>${esc(t('pauseTitle'))}</h3>
     ${PAUSE_KEYS.map((k) => `<label class="check"><input type="checkbox" name="pause_${k}" ${pauseOn[k] ? 'checked' : ''}><span>${esc(t('pause_' + k))}</span></label>`).join('')}`;
 }
@@ -761,7 +786,7 @@ function renderSound() {
 function syncSound() {
   if (!soundOpen) return;
   for (const el of soundPanel.querySelectorAll('input')) {
-    if (el.name.startsWith('pause_')) continue;
+    if (el.name.startsWith('pause_') || el.name === 'colorblind') continue;
     const k = el.name as 'master' | 'music' | 'sfx' | 'muted';
     if (k === 'muted') el.checked = audio.settings.muted;
     else { el.value = String(Math.round(audio.settings[k] * 100)); el.nextElementSibling!.textContent = el.value; }
@@ -885,6 +910,28 @@ function mercButton(p: number): string {
   return `<button data-a="mercs" ${n >= 1 && s.countries[p].treasury >= cost ? '' : 'disabled'} title="${esc(tip)}">${icon('Coins')}${esc(label)}</button>`;
 }
 
+/** Aufschlüsselung des Einkommens für den Tooltip. */
+function incomeTip(c: number): string {
+  const st = s.stats[c], k = s.countries[c];
+  const base = st.cells > st.occupied ? BASE_INCOME * k.costFactor : 0;
+  const other = st.incOther ?? 0;
+  const parts = [t('inc_core', { v: fmt(st.income - other - base) })];
+  if (other > 0.005) parts.push(t('inc_other', { v: fmt(other) }));
+  if (base > 0) parts.push(t('inc_base', { v: fmt(base) }));
+  if ((k.invested ?? 0) > 0) parts.push(t('inc_invest', { n: k.invested ?? 0 }));
+  return parts.join(' · ');
+}
+
+/** Aufschlüsselung des Unterhalts für den Tooltip. */
+function upkeepTip(c: number): string {
+  const st = s.stats[c];
+  const admin = st.admin ?? 0, merc = st.upMerc ?? 0;
+  const parts = [t('up_army', { v: fmt(st.upkeep - admin) })];
+  if (merc > 0) parts.push(t('up_merc', { v: fmt(merc) }));
+  if (admin > 0.005) parts.push(t('up_admin', { v: fmt(admin) }));
+  return parts.join(' · ');
+}
+
 /** Ein Satz, warum ein Land ein Bündnis annehmen oder ablehnen würde. */
 function allyWhy(a: AllianceAnswer): string {
   const rel = Math.round(a.rel);
@@ -923,9 +970,9 @@ function sidePanel(): string {
     out.push(`<h2><span class="flag" style="width:16px;height:16px;border-radius:3px;background:${rgb(k.color)}"></span>${esc(countryName(k, lang()))}</h2>
       <dl><dt>${esc(t('pop'))}</dt><dd>${fmt(st.pop)}</dd>
       <dt>${esc(t('cells'))}</dt><dd>${fmt(st.area)} ${esc(t('area'))}</dd>
-      <dt>${esc(t('income'))}</dt><dd>${fmt(st.income)}</dd>
+      <dt title="${esc(incomeTip(c))}">${esc(t('income'))}</dt><dd title="${esc(incomeTip(c))}">${fmt(st.income)}</dd>
       ${c === p && (st.integrating ?? 0) > 0 ? `<dt title="${esc(t('integrHint'))}">${esc(t('integr'))}</dt><dd title="${esc(t('integrHint'))}">${Math.round((st.integration ?? 0) * 100)} %</dd>` : ''}
-      ${c === p ? `<dt>${esc(t('upkeep'))}</dt><dd class="${st.upkeep > st.income ? 'bad' : ''}">${fmt(st.upkeep)}</dd>` : ''}
+      ${c === p ? `<dt title="${esc(upkeepTip(c))}">${esc(t('upkeep'))}</dt><dd class="${st.upkeep > st.income ? 'bad' : ''}" title="${esc(upkeepTip(c))}">${fmt(st.upkeep)}</dd>` : ''}
       ${c === p && (st.admin ?? 0) > 0.005 ? `<dt title="${esc(t('adminHint'))}">${esc(t('admin'))}</dt><dd title="${esc(t('adminHint'))}">${fmt(st.admin ?? 0)} (${Math.round(adminShare(s, c) * 100)} %)</dd>` : ''}
       <dt>${esc(t('army'))}</dt><dd>${fmt(st.armyStrength)}</dd>
       <dt>${esc(t('tech'))}</dt><dd>${k.tech.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</dd>

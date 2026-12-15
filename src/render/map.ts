@@ -341,10 +341,21 @@ function labelSpot(s: GameState, c: number, x: number, y: number): [number, numb
 }
 
 /** Farben der diplomatischen Karte (siehe Legende in main.ts: DIPLO_LEGEND). */
-export const DIPLO = {
+type DiploKey = 'me' | 'vassal' | 'overlord' | 'ally' | 'war' | 'truce' | 'good' | 'neutral' | 'bad';
+const DIPLO_NORMAL: Record<DiploKey, [number, number, number]> = {
   me: [236, 196, 84], vassal: [214, 170, 96], overlord: [176, 142, 210], ally: [92, 160, 224],
   war: [222, 84, 64], truce: [160, 160, 168], good: [118, 192, 128], neutral: [150, 156, 162], bad: [214, 132, 92],
-} as const satisfies Record<string, readonly [number, number, number]>;
+};
+// Für Rot-Grün-Sehschwäche: Krieg und Freund unterscheiden sich in Farbton UND Helligkeit (Blau gegen Magenta)
+const DIPLO_CB: Record<DiploKey, [number, number, number]> = {
+  me: [240, 228, 66], vassal: [230, 159, 0], overlord: [130, 100, 190], ally: [0, 114, 178],
+  war: [190, 40, 110], truce: [190, 190, 196], good: [86, 180, 233], neutral: [140, 146, 152], bad: [222, 150, 190],
+};
+export const DIPLO: Record<DiploKey, [number, number, number]> = { ...DIPLO_NORMAL };
+/** Schaltet die Farben der diplomatischen Karte um (Einstellung „farbenblind-freundlich“). */
+export function setDiploPalette(colorblind: boolean): void {
+  Object.assign(DIPLO, colorblind ? DIPLO_CB : DIPLO_NORMAL);
+}
 
 function diplomacyColors(s: GameState): [number, number, number][] {
   const p = s.player, n = s.countries.length;

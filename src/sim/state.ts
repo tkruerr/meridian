@@ -200,7 +200,7 @@ export function rowAreas(W: number, H: number): Float64Array {
 export function updateStats(s: GameState): void {
   const st = s.stats;
   for (const x of st) {
-    x.cells = 0; x.occupied = 0; x.pop = 0; x.area = 0; x.income = 0; x.upkeep = 0; x.armyStrength = 0; x.armies = 0; x.integrating = 0; x.integration = 0;
+    x.cells = 0; x.occupied = 0; x.pop = 0; x.area = 0; x.income = 0; x.upkeep = 0; x.armyStrength = 0; x.armies = 0; x.integrating = 0; x.integration = 0; x.incOther = 0; x.upMerc = 0;
   }
   const W = s.W;
   const rowArea = rowAreas(W, s.H);
@@ -226,12 +226,15 @@ export function updateStats(s: GameState): void {
       }
     }
     x.income += s.cellIncome[i] * f;
+    if (f < 1) x.incOther = (x.incOther ?? 0) + s.cellIncome[i] * f;
   }
   for (const a of s.armies) {
     const x = st[a.owner];
     x.armies++;
     x.armyStrength += a.strength;
-    x.upkeep += (a.strength / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[a.owner].costFactor * (a.merc ? MERC_UPKEEP_FACTOR : 1);
+    const up = (a.strength / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[a.owner].costFactor * (a.merc ? MERC_UPKEEP_FACTOR : 1);
+    x.upkeep += up;
+    if (a.merc) x.upMerc = (x.upMerc ?? 0) + up;
   }
   for (const c of s.countries) {
     const x = st[c.id];
