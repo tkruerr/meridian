@@ -200,7 +200,7 @@ describe('Simulation', () => {
     for (let d = 0; d < 366; d++) tick(s);
     expect(s.stats[a].integrating).toBe(0);
     expect(s.stats[a].income).toBeGreaterThan(half * 1.05);
-  });
+  }, 60000); // zwei Spieljahre: auf langsamen CI-Rechnern deutlich über 5 s
 
   it('belagerte Hauptstadt: neue Truppen entstehen in einer sicheren Provinz', () => {
     const s = createGame(scn, 3, { aiAggression: 0 });
