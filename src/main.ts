@@ -2,7 +2,7 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO } from './render/map';
 import {
-  CONTINENTS, allied, alliesOf, applyCommand, atWar, canAlly, canInvest, capitalBesieged, investCost, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, allied, alliesOf, applyCommand, atWar, isCore, canAlly, canInvest, capitalBesieged, investCost, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -533,7 +533,7 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
         : s.countries[o].overlord === p ? t('st_vassal') : s.countries[p].overlord === o ? t('st_overlord') : hasTruce(s, p, o) ? t('truce') : '';
       const cls = o !== p && p >= 0 && atWar(s, p, o) ? 'bad' : st ? 'good' : '';
       lines.push(`<span class="tipc"><span class="flag" style="background:${rgb(s.countries[o].color)}"></span><b>${esc(name(o))}</b></span>${st ? ` <span class="${cls}">${esc(st)}</span>` : ''}`);
-      if (s.core[cell] !== o && s.core[cell] !== 0xffff) lines.push(esc(t('tipOccupied', { c: name(s.core[cell]) })));
+      if (!isCore(s, cell, o) && s.core[cell] !== 0xffff) lines.push(esc(t('tipOccupied', { c: name(s.core[cell]) })));
     }
     tip.innerHTML = lines.map((l) => `<div>${l}</div>`).join('');
   }

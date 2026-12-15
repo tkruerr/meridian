@@ -34,7 +34,7 @@ import {
 } from './diplomacy';
 import { cellDistance } from './grid';
 import { PathFinder } from './path';
-import { atWar, enemiesOf, findWar, hasTruce, rebuildAccessMatrix, rebuildWarMatrix } from './state';
+import { atWar, enemiesOf, findWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix } from './state';
 import type { Army, GameState, War } from './types';
 
 export type PeaceTerms = 'status' | 'vassal';
@@ -180,7 +180,7 @@ export function invest(s: GameState, c: number): boolean {
   k.nextInvest = s.day + INVEST_COOLDOWN_DAYS;
   for (let i = 0; i < s.landCells.length; i++) {
     const cell = s.landCells[i];
-    if (s.core[cell] === c) s.cellIncome[cell] *= 1 + INVEST_GAIN;
+    if (isCore(s, cell, c)) s.cellIncome[cell] *= 1 + INVEST_GAIN;
   }
   s.events.push({ type: 'invested', country: c });
   return true;

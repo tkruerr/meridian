@@ -22,7 +22,7 @@ import {
 import { orderMove, teleportHome } from './actions';
 import { DIRS8, cellDistance, neighbor } from './grid';
 import { PathFinder } from './path';
-import { atWar, findWar } from './state';
+import { atWar, findWar, isCore } from './state';
 import { NONE, type Army, type GameState } from './types';
 
 /** Übergibt eine Zelle an einen neuen Besitzer und führt die Kriegsbilanz. */
@@ -60,7 +60,7 @@ export function relocateCapital(s: GameState, c: number): void {
     let dx = Math.abs((i % W) - ox);
     if (dx > W / 2) dx = W - dx;
     const dy = Math.floor(i / W) - oy;
-    const d = dx * dx + dy * dy + (s.core[i] === c ? 0 : 400);
+    const d = dx * dx + dy * dy + (isCore(s, i, c) ? 0 : 400);
     if (d < bestD) { bestD = d; best = i; }
   }
   if (best >= 0) {
@@ -275,7 +275,7 @@ export function battleStep(s: GameState): void {
     if (foes.length === 0) continue;
     a.battle = true;
     const c = s.countries[a.owner];
-    const defending = s.core[a.cell] === a.owner ? DEFENDER_BONUS : 1;
+    const defending = isCore(s, a.cell, a.owner) ? DEFENDER_BONUS : 1;
     const out = a.strength * DAMAGE_RATE * c.tech * (0.4 + 0.6 * a.morale) * defending;
     const total = foes.reduce((x, f) => x + f.strength, 0);
     for (const f of foes) {

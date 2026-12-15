@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildScenario, encodeRle, decodeRle } from '../src/data/scenario';
-import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY } from '../src/sim';
+import { applyCommand, createGame, loadGame, saveGame, tick, dateOf, NONE, hasAccess, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY } from '../src/sim';
 import { MIN_RECRUIT } from '../src/sim/balance';
 import { aiWarGoalReached } from '../src/sim/actions';
 import { occupyAround, siegeDays, updateGuard } from '../src/sim/war';
@@ -102,7 +102,7 @@ describe('Simulation', () => {
     }
     expect(wars).toBeGreaterThan(0);
     expect(alive).toBeGreaterThan(100);
-    expect(s.armies.every((a) => s.owner[a.cell] === a.owner || s.terrain[a.cell] === 0 || s.owner[a.cell] === NONE || s.wars.some((w) => (w.a === a.owner || w.b === a.owner)))).toBe(true);
+    expect(s.armies.every((a) => s.owner[a.cell] === a.owner || s.terrain[a.cell] === 0 || s.owner[a.cell] === NONE || hasAccess(s, a.owner, s.owner[a.cell]) || s.wars.some((w) => (w.a === a.owner || w.b === a.owner)))).toBe(true);
     expect(ms).toBeLessThan(20);
   }, 180000);
 
@@ -173,6 +173,22 @@ describe('Simulation', () => {
     war.takenA = Math.ceil(Math.min(war.cellsA0, war.cellsB0) * 0.3);
     expect(aiWarGoalReached(s, a, b)).toBe(true);
     expect(aiWarGoalReached(s, b, a)).toBe(false);
+  });
+
+  it('gliedert ganz eroberte Länder ein, teilweise eroberte bleiben besetzt', () => {
+    const s = createGame(scn, 3, { aiAggression: 0 });
+    const a = byTag(s, 'POL'), b = byTag(s, 'CZE');
+    const cz = [...s.landCells].filter((i) => s.owner[i] === b);
+    for (const i of cz.slice(1)) s.owner[i] = a;
+    tick(s);
+    expect(s.stats[a].occupied).toBe(cz.length - 1);
+    const half = s.stats[a].income;
+    s.owner[cz[0]] = a;
+    tick(s);
+    tick(s);
+    expect(s.countries[b].alive).toBe(false);
+    expect(s.stats[a].occupied).toBe(0);
+    expect(s.stats[a].income).toBeGreaterThan(half * 1.05);
   });
 
   it('belagerte Hauptstadt kann keine Truppen ausheben', () => {
