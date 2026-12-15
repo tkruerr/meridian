@@ -115,7 +115,8 @@ export const RALLY_COOLDOWN_DAYS = 90;
 export const REVOLT_BASE = 0.01; // Grundchance
 export const REVOLT_WEARY = 0.08; // dazu je voller Kriegsmüdigkeit des Eroberers
 export const REVOLT_WAR = 0.02; // dazu, solange der Eroberer Krieg führt
-export const REVOLT_MIN_CELLS = 8; // so viel Kerngebiet muss der Eroberer noch halten
+export const REVOLT_MIN_CELLS = 8;
+export const REVOLT_GAP_DAYS = 240; // höchstens ein Aufstand je Eroberer in dieser Zeit // so viel Kerngebiet muss der Eroberer noch halten
 // Tributforderung
 export const TRIBUTE_DAYS = 120; // gefordert werden so viele Tage Einkommen (höchstens der halbe Schatz)
 export const TRIBUTE_POWER_RATIO = 0.4; // gezahlt wird, wenn die eigene Verteidigung darunter liegt

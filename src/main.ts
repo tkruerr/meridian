@@ -3,7 +3,7 @@ import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForwar
 import { loadScenario } from './data/scenario';
 import { MapView, armyPos, CELL, DIPLO, setDiploPalette } from './render/map';
 import {
-  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, adminShare, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   type GameEvent, type GameState, type VictoryGoal, type VictoryGoalType,
 } from './sim';
@@ -267,6 +267,11 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'annexed': return e.overlord === p ? 'triumph' : null;
     case 'independence': return e.overlord === p ? 'alarm' : null;
     case 'victory': return e.won ? 'triumph' : null;
+    case 'tributeDemand': return e.to === p ? 'notify' : null;
+    case 'tribute': return e.paid && e.from === p ? 'triumph' : null;
+    case 'revolt': return e.from === p ? 'alarm' : null;
+    case 'project': return e.country === p && e.done ? 'triumph' : null;
+    case 'guarantee': return e.of === p && e.on ? 'peace' : null;
     case 'armyDestroyed': return e.owner === p ? 'loss' : null;
     case 'recruitFailed': return e.country === p ? 'deny' : null;
     case 'noPath': return e.owner === p ? 'deny' : null;
@@ -1115,6 +1120,7 @@ function situation(): string {
     const e = w.a === p ? w.b : w.a;
     if (warScore(s, w, p) >= VASSAL_DEMAND_SCORE && canVassalize(s, p, e)) items.push({ cls: 'good', text: t('sit_vassal', { c: name(e) }), c: e });
   }
+  for (const v of vassalsOf(s, p)) if (vassalLoyalty(s, v).state === 'rebel') items.push({ cls: 'bad', text: t('sit_rebel', { c: name(v) }), c: v });
   for (const v of vassalsOf(s, p)) if (canAnnex(s, p, v)) items.push({ cls: 'good', text: t('sit_annex', { c: name(v) }), c: v });
   if (canInvest(s, p) && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
   if (!k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });
@@ -1165,6 +1171,10 @@ function diploRows(c: number): string {
     const st = k.overlord === p ? t('st_vassal') : s.countries[p].overlord === c ? t('st_overlord') : allied(s, p, c) ? t('st_ally')
       : k.overlord >= 0 ? t('st_vassalOf', { o: name(k.overlord) }) : '';
     if (st) rows.push(`<dt>${esc(t('status'))}</dt><dd>${esc(st)}</dd>`);
+    if (k.overlord === p) {
+      const l = vassalLoyalty(s, c);
+      rows.push(`<dt title="${esc(t('loyaltyHint'))}">${esc(t('loyalty'))}</dt><dd class="${l.state === 'loyal' ? 'good' : l.state === 'rebel' ? 'bad' : ''}" title="${esc(t('loyaltyHint'))}">${esc(t('loy_' + l.state, { pct: Math.round(l.ratio * 100) }))}</dd>`);
+    }
   } else if (k.overlord >= 0) rows.push(`<dt>${esc(t('overlord'))}</dt><dd>${esc(name(k.overlord))}</dd>`);
   rows.push(`<dt title="${esc(t('threatHint'))}">${esc(t('threat'))}</dt><dd class="${k.threat >= 50 ? 'bad' : ''}" title="${esc(t('threatHint'))}">${Math.round(k.threat)}</dd>`);
   if (c === p || p < 0) {

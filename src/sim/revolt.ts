@@ -3,7 +3,7 @@
 // mit seinem Kerngebiet beim Eroberer neu, stellt zwei Armeen auf und kämpft um seine Freiheit.
 // Eine Bremse gegen Blitzeroberungen: Wer schnell schluckt, muss die Beute auch halten.
 
-import { ARMY_SIZE, INTEGRATE_DAYS, REVOLT_BASE, REVOLT_MIN_CELLS, REVOLT_WAR, REVOLT_WEARY } from './balance';
+import { ARMY_SIZE, INTEGRATE_DAYS, REVOLT_BASE, REVOLT_GAP_DAYS, REVOLT_MIN_CELLS, REVOLT_WAR, REVOLT_WEARY } from './balance';
 import { onWarDeclared, openWar } from './diplomacy';
 import { rand } from './rng';
 import { relocateCapital } from './war';
@@ -29,7 +29,7 @@ export function revoltStep(s: GameState): void {
     }
     let holder = -1, n = 0;
     for (const [o, v] of held) if (v > n && s.countries[o]?.alive) { holder = o; n = v; }
-    if (holder < 0 || n < REVOLT_MIN_CELLS) continue;
+    if (holder < 0 || n < REVOLT_MIN_CELLS || (s.countries[holder].lastRevolt ?? -1e9) + REVOLT_GAP_DAYS > s.day) continue;
     if (rand(s) >= revoltChance(s, holder)) continue;
     revolt(s, x.id, holder);
   }
@@ -46,6 +46,7 @@ export function revolt(s: GameState, x: number, holder: number): void {
     else if (s.owner[i] !== NONE && s.owner[i] !== x) held[s.owner[i]]++;
   }
   s.ownerVersion++;
+  s.countries[holder].lastRevolt = s.day;
   k.alive = true;
   if (s.owner[k.capital] !== x) relocateCapital(s, x);
   delete k.fellOn;

@@ -22,14 +22,24 @@ export function defensePower(s: GameState, c: number): number {
   return p;
 }
 
+export type Loyalty = 'loyal' | 'calm' | 'restless' | 'rebel';
+
+/** Treue eines Vasallen: Er reißt sich los, wenn er stark genug und unzufrieden ist (gleiche Regel wie unten). */
+export function vassalLoyalty(s: GameState, v: number): { state: Loyalty; ratio: number } {
+  const o = s.countries[v].overlord;
+  if (o < 0) return { state: 'calm', ratio: 0 };
+  const ratio = power(s, v) / Math.max(1, power(s, o));
+  if (relation(s, v, o) >= 10) return { state: 'loyal', ratio };
+  return { state: ratio >= INDEPENDENCE_RATIO ? 'rebel' : ratio >= INDEPENDENCE_RATIO * 0.6 ? 'restless' : 'calm', ratio };
+}
+
 /** Gibt true zurück, wenn das Land in diesem Zug nichts anderes mehr tun soll. */
 export function aiDiplomacy(s: GameState, id: number): boolean {
   const c = s.countries[id];
 
   // 1. Vasall: sich losreißen, wenn stark genug und unzufrieden
   if (c.overlord >= 0) {
-    const o = c.overlord;
-    if (power(s, id) >= INDEPENDENCE_RATIO * power(s, o) && relation(s, id, o) < 10 && rand(s) < 0.02) {
+    if (vassalLoyalty(s, id).state === 'rebel' && rand(s) < 0.02) {
       declareIndependence(s, id);
       return true;
     }
