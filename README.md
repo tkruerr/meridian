@@ -11,6 +11,24 @@ npm test           # Simulationstests
 npm run data:fetch && npm run data:build   # Weltdaten neu bauen (optional)
 ```
 
+## Steuerung
+
+| Was | Maus / Taste |
+|---|---|
+| Armee oder Land wählen | Linksklick (Armee-Stapel werden zusammen gewählt) |
+| Mehrere Armeen | Umschalt + Klick oder Umschalt + Ziehen (Rahmen) |
+| Armeen losschicken | Rechtsklick auf das Ziel (Touch: antippen) |
+| Selbstständig vorrücken | Knopf im Armee-Panel oder V |
+| Armee aufstellen | R, Umschalt + R für 5 auf einmal |
+| Alle Armeen / nächste untätige Armee | A / N |
+| Zur Hauptstadt | H |
+| Diplomatische Karte | D |
+| Pause, Tempo | Leertaste, 1–4 |
+| Abwählen, zurück zur Übersicht | Esc (zweimal) |
+| Stumm | M |
+
+Erklärt dir jemand den Krieg, hält das Spiel an. Im Panel eines Kriegsgegners steht die Kriegsbilanz: ab +50 nimmt er eine Unterwerfung an, ab −5 einen Frieden. Wer die gegnerische Hauptstadt hält, bekommt +40.
+
 ## Updates verteilen
 
 Jeder Merge auf `main` wird geprüft und lässt sich ohne Handarbeit spielen:
@@ -61,6 +79,7 @@ Selbst bauen (unter Windows, mit [Rust](https://rustup.rs)): `npm install && npx
   - `path.ts` A*-Wegsuche, `save.ts` Speichern/Laden
 - `src/ui/audio.ts` – Klang: Effekte und generative Ambient-Musik (Frieden/Krieg) live per Web Audio API, ohne Audiodateien. Lautstärke für Gesamt/Musik/Effekte und Stumm (Taste M) im Klangmenü.
 - `tests/` – Vitest-Tests (u. a. 10 Jahre KI-Welt, Determinismus, Speichern/Laden).
+- `tools/*.test.ts` – Berichte, nicht Teil von `npm test` (`npx vitest run --mode balance tools/<datei>`): `balance-report` (Kriegstempo), `world` (10 Jahre Weltentwicklung), `perf` (Dauer je Spieltag), `fingerprint` (prüft, dass Optimierungen das Ergebnis nicht ändern), `hoard` (Ressourcen großer KI-Länder).
 
 ## Klang und Lizenzen
 

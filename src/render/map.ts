@@ -38,6 +38,11 @@ export class MapView {
   private labelZoom = -1;
   private labelsScaledFor = -2;
   selectedCountry = -1;
+  /** Kartenmodus: politisch (Länderfarben) oder diplomatisch (Verhältnis zum Spieler). */
+  mode: 'political' | 'diplomacy' = 'political';
+  private drawnMode = '';
+  private diploColors: [number, number, number][] | null = null;
+  private drawnDiplo = -1;
   private worldW = 0;
 
   async init(host: HTMLElement, s: GameState): Promise<void> {
@@ -74,7 +79,8 @@ export class MapView {
   }
 
   update(s: GameState, selectedArmies: Set<number>): void {
-    if (this.drawnOwner !== s.ownerVersion || this.drawnWar !== s.warVersion) this.drawTerritory(s);
+    const diploDue = this.mode === 'diplomacy' ? Math.floor(s.day / 10) !== this.drawnDiplo : this.drawnMode !== this.mode;
+    if (this.drawnOwner !== s.ownerVersion || this.drawnWar !== s.warVersion || diploDue || this.drawnMode !== this.mode) this.drawTerritory(s);
     if (this.drawnLabels !== s.day && s.day % 10 === 0 || this.drawnLabels < 0) this.drawLabels(s);
     this.scaleLabels();
     this.drawArmies(s, selectedArmies);
@@ -144,8 +150,13 @@ export class MapView {
    * und ihre linken/oberen Nachbarn (deren Grenzkante) neu gezeichnet; sonst alles.
    */
   private drawTerritory(s: GameState): void {
+    // Diplomatische Karte: Beziehungen ändern sich langsam, alle 10 Tage neu einfärben
+    const diplo = this.mode === 'diplomacy' ? Math.floor(s.day / 10) : -1;
     const full = this.drawnWar !== s.warVersion || this.drawnSel !== this.selectedCountry || this.drawnPlayer !== s.player
-      || this.lastOwner.length !== s.owner.length || this.drawnOwner < 0;
+      || this.lastOwner.length !== s.owner.length || this.drawnOwner < 0 || this.drawnMode !== this.mode || this.drawnDiplo !== diplo;
+    this.drawnMode = this.mode;
+    this.drawnDiplo = diplo;
+    if (full) this.diploColors = this.mode === 'diplomacy' && s.player >= 0 ? diplomacyColors(s) : null;
     this.drawnOwner = s.ownerVersion;
     this.drawnWar = s.warVersion;
     this.drawnSel = this.selectedCountry;
@@ -185,15 +196,16 @@ export class MapView {
     const player = s.player;
     const x = i % W, y = (i / W) | 0;
     const o = owner[i];
-    const c = terrain[i] === 0 ? SEA : o === NONE ? EMPTY : s.countries[o].color;
+    const c = terrain[i] === 0 ? SEA : o === NONE ? EMPTY : this.diploColors ? this.diploColors[o] : s.countries[o].color;
     let r = c[0], g = c[1], b = c[2];
     if (o !== NONE && o === this.selectedCountry) { r = r * 0.7 + 76; g = g * 0.7 + 76; b = b * 0.7 + 76; }
     const right = y * W + ((x + 1) % W);
     const down = y + 1 < H ? i + W : i;
     const borderR = owner[right] !== o && terrain[i] + terrain[right] > 0;
     const borderD = owner[down] !== o && terrain[i] + terrain[down] > 0;
-    const hostile = player >= 0 && o !== NONE && o !== player && s.warMatrix[player * n + o] === 1;
-    const friend = player >= 0 && o !== NONE && o !== player && s.accessMatrix[player * n + o] === 1; // Verbündete, Lehnspartner
+    const plain = this.diploColors !== null; // in der diplomatischen Karte ohne Schraffur
+    const hostile = !plain && player >= 0 && o !== NONE && o !== player && s.warMatrix[player * n + o] === 1;
+    const friend = !plain && player >= 0 && o !== NONE && o !== player && s.accessMatrix[player * n + o] === 1; // Verbündete, Lehnspartner
     for (let sy = 0; sy < SUB; sy++) {
       for (let sx = 0; sx < SUB; sx++) {
         let rr = r, gg = g, bb = b;
@@ -315,6 +327,27 @@ function labelSpot(s: GameState, c: number, x: number, y: number): [number, numb
     if (best) return best;
   }
   return [x, y];
+}
+
+/** Farben der diplomatischen Karte (siehe Legende in main.ts: DIPLO_LEGEND). */
+export const DIPLO = {
+  me: [236, 196, 84], vassal: [214, 170, 96], overlord: [176, 142, 210], ally: [92, 160, 224],
+  war: [222, 84, 64], truce: [160, 160, 168], good: [118, 192, 128], neutral: [150, 156, 162], bad: [214, 132, 92],
+} as const satisfies Record<string, readonly [number, number, number]>;
+
+function diplomacyColors(s: GameState): [number, number, number][] {
+  const p = s.player, n = s.countries.length;
+  const mix = (a: readonly number[], b: readonly number[], t: number): [number, number, number] => [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * t) as [number, number, number];
+  return s.countries.map((c) => {
+    if (c.id === p) return [...DIPLO.me];
+    if (c.overlord === p) return [...DIPLO.vassal];
+    if (s.countries[p].overlord === c.id) return [...DIPLO.overlord];
+    if (s.warMatrix[p * n + c.id]) return [...DIPLO.war];
+    if (s.alliances.some((a) => (a.a === p && a.b === c.id) || (a.b === p && a.a === c.id))) return [...DIPLO.ally];
+    if (s.truces.some((t) => ((t.a === p && t.b === c.id) || (t.b === p && t.a === c.id)) && t.until > s.day)) return [...DIPLO.truce];
+    const r = Math.max(-1, Math.min(1, s.relations[p * n + c.id] / 50)); // ab ±50 volle Farbe
+    return r >= 0 ? mix(DIPLO.neutral, DIPLO.good, r) : mix(DIPLO.neutral, DIPLO.bad, -r);
+  });
 }
 
 export function armyPos(s: GameState, cell: number, next: number, progress: number, W: number): [number, number] {
