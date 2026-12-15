@@ -309,7 +309,7 @@ export function battleStep(s: GameState): void {
   }
   // Rückzug bei gebrochener Moral
   for (const a of s.armies) {
-    if (!a.retreating && a.battle && a.morale < RETREAT_MORALE && a.strength >= MIN_ARMY) {
+    if (!a.retreating && a.battle && a.morale < RETREAT_MORALE && a.strength >= MIN_ARMY && (a.wait ?? 0) <= s.day) {
       // Geschlagen: Verfolgung kostet Truppen, dann Rückzug weg vom Feind
       const lost = a.strength * ROUT_LOSS;
       a.strength -= lost;
@@ -335,9 +335,10 @@ export function startRetreat(s: GameState, a: Army): void {
   const safe = retreatCell(s, a);
   if (safe >= 0 && orderMove(s, a, safe, 4000)) return;
   const cap = s.countries[a.owner].capital;
-  if (cap !== a.cell && !foeNear(s, a.owner, cap, 2) && orderMove(s, a, cap)) return;
+  if (cap !== a.cell && !foeNear(s, a.owner, cap, 2) && orderMove(s, a, cap, 4000)) return;
   // Kein sicherer Ort erreichbar (eingeschlossen, Hauptstadt belagert): letztes Gefecht statt endloser Flucht
-  if (s.owner[a.cell] === a.owner) { a.retreating = false; return; }
+  // (eine Weile nicht erneut nach einem Fluchtweg suchen, das kostet sonst jeden Tag Rechenzeit)
+  if (s.owner[a.cell] === a.owner) { a.retreating = false; a.wait = s.day + 10; return; }
   teleportHome(s, a);
 }
 
