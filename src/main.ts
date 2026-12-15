@@ -105,6 +105,7 @@ let saves: SaveEntry[] = [];
 let savesOpen = false;
 let saveMsg = '';
 let pendingDelete = '';
+let pendingNew = false; // „Neues Spiel“ wartet auf Bestätigung
 let lastAutosave = 0;
 let saving = false;
 let persistAsked = false;
@@ -651,7 +652,12 @@ function act(a: string, v: number) {
     case 'restart': location.reload(); return;
     case 'update': void applyUpdate(); return;
     case 'sound': soundOpen = !soundOpen; renderSound(); break;
-    case 'saves': savesOpen = !savesOpen; saveMsg = ''; pendingDelete = ''; break;
+    case 'saves': savesOpen = !savesOpen; saveMsg = ''; pendingDelete = ''; pendingNew = false; break;
+    case 'newGame':
+      // Zweiter Klick bestätigt; vorher wird automatisch gespeichert, damit nichts verloren geht
+      if (!pendingNew) { pendingNew = true; break; }
+      void doAutosave().finally(() => location.reload());
+      return;
     case 'save': void saveNow(); return;
     case 'import': fileInput.click(); return;
     case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); view.invalidate(); renderSound(); break;
@@ -807,7 +813,7 @@ function savesPanel(): string {
       <button data-a="del" data-id="${esc(e.id)}" ${pendingDelete === e.id ? 'class="war"' : ''} aria-label="${esc(t('del'))}">${icon('Trash2')}${pendingDelete === e.id ? esc(t('delConfirm')) : ''}</button></div></li>`);
   return `<div class="saves" role="dialog" aria-label="${esc(t('saves'))}">
     <h2>${icon('Save')}${esc(t('saves'))}<span class="grow"></span><button data-a="saves" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
-    <div class="row">${started ? `<button data-a="save" aria-pressed="true">${icon('Save')}${esc(t('saveNow'))}</button>` : ''}<button data-a="import">${icon('Upload')}${esc(t('import'))}</button></div>
+    <div class="row">${started ? `<button data-a="save" aria-pressed="true">${icon('Save')}${esc(t('saveNow'))}</button>` : ''}<button data-a="import">${icon('Upload')}${esc(t('import'))}</button>${started ? `<button data-a="newGame" ${pendingNew ? 'class="war"' : ''}>${icon('RefreshCw')}${esc(t(pendingNew ? 'newGameConfirm' : 'newGame'))}</button>` : ''}</div>
     ${saveMsg ? `<p class="msg">${esc(saveMsg)}</p>` : ''}
     ${items.length ? `<ul>${items.join('')}</ul>` : `<p class="hint">${esc(t('noSaves'))}</p>`}
     <p class="hint">${esc(t('backupHint'))}</p>
