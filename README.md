@@ -28,53 +28,65 @@ npm run data:fetch && npm run data:build   # Weltdaten neu bauen (optional)
 | Stumm | M |
 | Vollbild | F (in der Windows-App auch F11) |
 
+## So funktioniert das Spiel
+
+### Bedienung und Übersicht
+
 Ein neues Spiel startest du im Spielstände-Fenster („Neues Spiel“, zweimal klicken); das laufende wird vorher automatisch gesichert.
 
 Das Spiel hält von selbst an, wenn dir der Krieg erklärt wird oder deine Hauptstadt fällt. In den Einstellungen (Lautsprecher oben) lässt sich das ändern und auch für Angebote oder verlorene Armeen einschalten. Das Protokoll zeigt standardmäßig nur Geschehen aus deiner Nähe (Nachbarn, Partner, Gegner und die fünf Großmächte); auch das lässt sich dort umstellen.
 
-Jedes Land hat neben dem Einkommen seiner Gebiete ein kleines Grundeinkommen, damit auch Kleinstaaten wie Estland oder Island wenigstens eine Armee unterhalten können.
-
-Gold lässt sich im eigenen Land in „Wirtschaft ausbauen“ stecken: dauerhaft +10 % Einkommen, kostet 120 Tage Einkommen (jeder weitere Ausbau 35 % mehr), höchstens alle 60 Tage. Die KI macht das im Frieden mit überschüssigem Gold auch.
-
-Erobertes Land bringt nur halbes Einkommen, solange es das frühere Land noch gibt. Ist ein Land ganz erobert, wird sein Gebiet eingegliedert: sein Einkommen steigt über zwei Jahre auf das volle, danach zählt es wie eigenes. Bis dahin kann sich das Land wieder erheben: Es ersteht mit seinem Kerngebiet neu und erklärt dir mit zwei Armeen den Krieg, umso eher, je kriegsmüder du bist und solange du Krieg führst. Mit „Aufstände schüren“ (Panel eines Rivalen, der solche Länder hält) zahlst du 90 Tage Einkommen, damit dort ein Jahr lang deutlich eher Aufstände ausbrechen.
-
-Vasallen lassen sich nach 3 Jahren eingliedern, solange sie keine eigenen Kriege führen („Eingliedern“ im Panel des Vasallen): Land, Armeen und Kasse gehen an dich, das kostet ein Jahreseinkommen des Vasallen. Die KI macht das gelegentlich auch. Die Zeile „Treue“ zeigt, ob ein Vasall sich losreißen will: Das tut er ab 80 % deiner Stärke, wenn die Beziehung unter +10 liegt.
-
-Geschwächte Armeen füllen sich im eigenen Kerngebiet langsam wieder auf (2 % der Sollstärke pro Tag), solange sie nicht kämpfen. Das kostet Rekruten und Gold wie das Aufstellen.
-
-Statt besetztes Land zu behalten, kannst du im Krieg „Land gegen Gold“ anbieten: Du gibst das besetzte Kerngebiet zurück, der Gegner zahlt bis zu 180 Tage seines Einkommens, und deine Bedrohung sinkt wieder.
-
 Ohne Auswahl zeigt das Seitenpanel die „Lage“: Belagerung, Verluste, Bedrohung, Kriegsmüdigkeit und offene Forderungen, aber auch Gelegenheiten wie eine mögliche Unterwerfung, Eingliederung oder ein bezahlbares Großprojekt. Ein Klick springt zum betroffenen Land. Darunter lässt sich die Liste „Deine Armeen“ aufklappen: Ort, Zustand, Stärke und Moral jeder Armee; ein Tipp wählt sie aus, praktisch auf dem Handy.
-
-Mit „Kriegshilfe zahlen“ (Panel eines Landes, das gerade Krieg führt) gibst du ihm 60 Tage deines Einkommens, ohne selbst in den Krieg einzutreten: Die Beziehung steigt um 15, seine Gegner sind verärgert (−10). Höchstens alle 90 Tage; reiche KI-Länder unterstützen so ihre Verbündeten und jeden, der gegen einen bedrohlichen, verhassten Nachbarn kämpft. Wer zu schnell wächst, bekämpft also bald gut bezahlte Gegner.
-
-Mit „Tribut fordern“ verlangst du von einem klar unterlegenen Nachbarn einige Monate seines Einkommens, ohne Krieg; das kostet Beziehung und etwas Bedrohung. Auch starke KI-Nachbarn fordern Tribut von dir: Zahlst du nicht binnen 30 Tagen, greifen sie oft an.
-
-Großprojekte geben dem Gold im Spätspiel ein Ziel: Handelsnetz (+15 % Einkommen), Festungsring (längere Belagerung der Hauptstadt), Militärakademie (+6 % Kampfkraft), Verwaltungsreform (halbe Verwaltungskosten) und Wehrreform (+25 % Rekruten). Eins zur Zeit, ein Jahr Bauzeit, jedes weitere kostet 50 % mehr; auch die KI baut sie.
 
 Die Rangliste und der Endbildschirm zeigen eine Chronik deines Reiches: Kriege, Frieden, eroberte Hauptstädte, Bündnisse und Vasallen mit Datum. Sie wird mit dem Spielstand gespeichert.
 
 Dort läuft auch „Die Welt im Zeitraffer“: Alle 120 Tage wird eine verkleinerte Weltkarte festgehalten; „Abspielen“ zeigt, wie sich die Grenzen seit Spielbeginn verschoben haben, dein Land hervorgehoben. Auch das steckt im Spielstand.
 
-Nachbarn sind auch Länder, die nur eine schmale Meerenge trennt (bis etwa 270 km offenes Meer), etwa Japan und Korea oder Großbritannien und Frankreich. So führen auch Inselstaaten Kriege, fordern Tribut und suchen Bündnisse; Armeen setzen über das Meer über.
+### Wirtschaft und Gold
 
-Krieg um eigenes Kernland (ab 5 Feldern, die der Gegner hält) gilt als Rückeroberung: Er erhöht deine Bedrohung nicht und verärgert die Nachbarn nicht. Der Kriegsknopf sagt es vorher.
+Jedes Land hat neben dem Einkommen seiner Gebiete ein kleines Grundeinkommen, damit auch Kleinstaaten wie Estland oder Island wenigstens eine Armee unterhalten können.
 
-Ab dem zweiten Jahr kann einmal im Jahr ein Weltereignis eintreten, das ein Jahr dauert: eine Weltwirtschaftskrise (−15 % Einkommen für alle), eine Seuche (40 % der Rekruten verloren, halber Nachschub) oder ein Aufschwung auf einem Kontinent (+15 % Einkommen dort). Die „Lage“ zeigt, was gerade gilt.
+Gold lässt sich im eigenen Land in „Wirtschaft ausbauen“ stecken: dauerhaft +10 % Einkommen, kostet 120 Tage Einkommen (jeder weitere Ausbau 35 % mehr), höchstens alle 60 Tage. Die KI macht das im Frieden mit überschüssigem Gold auch.
 
-Siegziele Vorherrschaft (40 % der Welt) und Kontinent müssen gehalten werden: ein Jahr beziehungsweise 90 Tage. Beim Kontinentziel zeigt die „Lage“ ab der Hälfte, wer noch Land hält, das dir fehlt. Beim Wohlstandsziel nennt sie, wer gerade das höchste Einkommen hat. Während du die Vorherrschaft hältst, bleibt deine Bedrohung über der Koalitionsschwelle, und die Welt verbündet sich gegen dich.
-
-Lange Kriege machen kriegsmüde: Die Müdigkeit steigt mit jedem Kriegstag (schneller, wenn der Feind dein Kernland hält), kostet bis zu 25 % des Einkommens und klingt in einem Jahr Frieden ab. Kriegsmüde Länder nehmen Frieden eher an; „Moral stärken“ senkt sie gegen Gold.
-
-Du kannst bis zu drei kleineren Ländern die Unabhängigkeit garantieren. Greift jemand ein garantiertes Land an, trittst du dem Krieg automatisch bei; das schreckt Angreifer ab und verbessert die Beziehung. Wer sein eigenes Schutzland angreift, verliert die Garantie und viel Ansehen. Auch KI-Länder garantieren ihre kleinen Nachbarn, sobald nebenan ein bedrohliches Land wächst; wer aggressiv erobert, stößt so schnell auf Schutzmächte.
+Großprojekte geben dem Gold im Spätspiel ein Ziel: Handelsnetz (+15 % Einkommen), Festungsring (längere Belagerung der Hauptstadt), Militärakademie (+6 % Kampfkraft), Verwaltungsreform (halbe Verwaltungskosten) und Wehrreform (+25 % Rekruten). Eins zur Zeit, ein Jahr Bauzeit, jedes weitere kostet 50 % mehr; auch die KI baut sie.
 
 Große Reiche kosten Verwaltung: Für jede Verdopplung der Fläche gegenüber dem Ursprungsland gehen 15 % des Einkommens ab, höchstens 50 %. Wachsen lohnt sich weiter, nur immer weniger.
 
 Sind die Rekruten aufgebraucht, kannst du Söldner anwerben: 10.000 Mann ohne Rekruten, aber zum achtfachen Preis und mit dreifachem Unterhalt. Der Markt hat drei Trupps; jeder angeworbene ist erst nach 120 Tagen wieder verfügbar.
 
+### Krieg und Eroberung
+
 Hauptstädte fallen erst nach einer Belagerung: eine Armee muss neben oder auf ihr stehen, bis die Belagerungszeit (30 bis 60 Tage, je nach Einwohnern) um ist. Nur Rückzug oder Abziehen beendet sie; Entsatz muss den Belagerer also angreifen. Während der Belagerung entstehen neue Truppen des Belagerten in der nächsten sicheren Provinz.
 
 Erklärt dir jemand den Krieg, hält das Spiel an. Das Protokoll nennt den Grund: Rückeroberung, verweigerter Tribut, Koalition, Feindschaft oder weil man dich für leichte Beute hält. Im Panel eines Landes steht die Beziehung als Wort (freundlich bis feindselig) und sein Wesen (kriegerisch, ausgeglichen, friedfertig). Im Panel eines Kriegsgegners steht die Kriegsbilanz: ab +50 nimmt er eine Unterwerfung an, ab −5 einen Frieden. Wer die gegnerische Hauptstadt hält, bekommt +40.
+
+Geschwächte Armeen füllen sich im eigenen Kerngebiet langsam wieder auf (2 % der Sollstärke pro Tag), solange sie nicht kämpfen. Das kostet Rekruten und Gold wie das Aufstellen.
+
+Erobertes Land bringt nur halbes Einkommen, solange es das frühere Land noch gibt. Ist ein Land ganz erobert, wird sein Gebiet eingegliedert: sein Einkommen steigt über zwei Jahre auf das volle, danach zählt es wie eigenes. Bis dahin kann sich das Land wieder erheben: Es ersteht mit seinem Kerngebiet neu und erklärt dir mit zwei Armeen den Krieg, umso eher, je kriegsmüder du bist und solange du Krieg führst. Mit „Aufstände schüren“ (Panel eines Rivalen, der solche Länder hält) zahlst du 90 Tage Einkommen, damit dort ein Jahr lang deutlich eher Aufstände ausbrechen.
+
+Krieg um eigenes Kernland (ab 5 Feldern, die der Gegner hält) gilt als Rückeroberung: Er erhöht deine Bedrohung nicht und verärgert die Nachbarn nicht. Der Kriegsknopf sagt es vorher.
+
+Lange Kriege machen kriegsmüde: Die Müdigkeit steigt mit jedem Kriegstag (schneller, wenn der Feind dein Kernland hält), kostet bis zu 25 % des Einkommens und klingt in einem Jahr Frieden ab. Kriegsmüde Länder nehmen Frieden eher an; „Moral stärken“ senkt sie gegen Gold.
+
+Statt besetztes Land zu behalten, kannst du im Krieg „Land gegen Gold“ anbieten: Du gibst das besetzte Kerngebiet zurück, der Gegner zahlt bis zu 180 Tage seines Einkommens, und deine Bedrohung sinkt wieder.
+
+Nachbarn sind auch Länder, die nur eine schmale Meerenge trennt (bis etwa 270 km offenes Meer), etwa Japan und Korea oder Großbritannien und Frankreich. So führen auch Inselstaaten Kriege, fordern Tribut und suchen Bündnisse; Armeen setzen über das Meer über.
+
+### Diplomatie
+
+Du kannst bis zu drei kleineren Ländern die Unabhängigkeit garantieren. Greift jemand ein garantiertes Land an, trittst du dem Krieg automatisch bei; das schreckt Angreifer ab und verbessert die Beziehung. Wer sein eigenes Schutzland angreift, verliert die Garantie und viel Ansehen. Auch KI-Länder garantieren ihre kleinen Nachbarn, sobald nebenan ein bedrohliches Land wächst; wer aggressiv erobert, stößt so schnell auf Schutzmächte.
+
+Mit „Tribut fordern“ verlangst du von einem klar unterlegenen Nachbarn einige Monate seines Einkommens, ohne Krieg; das kostet Beziehung und etwas Bedrohung. Auch starke KI-Nachbarn fordern Tribut von dir: Zahlst du nicht binnen 30 Tagen, greifen sie oft an.
+
+Mit „Kriegshilfe zahlen“ (Panel eines Landes, das gerade Krieg führt) gibst du ihm 60 Tage deines Einkommens, ohne selbst in den Krieg einzutreten: Die Beziehung steigt um 15, seine Gegner sind verärgert (−10). Höchstens alle 90 Tage; reiche KI-Länder unterstützen so ihre Verbündeten und jeden, der gegen einen bedrohlichen, verhassten Nachbarn kämpft. Wer zu schnell wächst, bekämpft also bald gut bezahlte Gegner.
+
+Vasallen lassen sich nach 3 Jahren eingliedern, solange sie keine eigenen Kriege führen („Eingliedern“ im Panel des Vasallen): Land, Armeen und Kasse gehen an dich, das kostet ein Jahreseinkommen des Vasallen. Die KI macht das gelegentlich auch. Die Zeile „Treue“ zeigt, ob ein Vasall sich losreißen will: Das tut er ab 80 % deiner Stärke, wenn die Beziehung unter +10 liegt.
+
+### Welt und Siegziele
+
+Ab dem zweiten Jahr kann einmal im Jahr ein Weltereignis eintreten, das ein Jahr dauert: eine Weltwirtschaftskrise (−15 % Einkommen für alle), eine Seuche (40 % der Rekruten verloren, halber Nachschub) oder ein Aufschwung auf einem Kontinent (+15 % Einkommen dort). Die „Lage“ zeigt, was gerade gilt.
+
+Siegziele Vorherrschaft (40 % der Welt) und Kontinent müssen gehalten werden: ein Jahr beziehungsweise 90 Tage. Beim Kontinentziel zeigt die „Lage“ ab der Hälfte, wer noch Land hält, das dir fehlt. Beim Wohlstandsziel nennt sie, wer gerade das höchste Einkommen hat. Während du die Vorherrschaft hältst, bleibt deine Bedrohung über der Koalitionsschwelle, und die Welt verbündet sich gegen dich.
 
 ## Updates verteilen
 
@@ -124,9 +136,11 @@ Selbst bauen (unter Windows, mit [Rust](https://rustup.rs)): `npm install && npx
   - `victory.ts` Siegziele (Endlos, Vorherrschaft, Kontinent, Wohlstand, Überleben, Zeitlimit) und Punktzahl
   - `continents.ts` Kontinent je Land (für das Ziel Kontinent)
   - `path.ts` A*-Wegsuche, `save.ts` Speichern/Laden
+  - `projects.ts` Großprojekte, `tribute.ts` Tributforderungen, `subsidy.ts` Kriegshilfe, `revolt.ts` Aufstände und Aufwiegeln
+  - `worldevents.ts` Weltereignisse, `replay.ts` Kartenwiedergabe (Zeitraffer)
 - `src/ui/audio.ts` – Klang: Effekte und generative Ambient-Musik (Frieden/Krieg) live per Web Audio API, ohne Audiodateien. Lautstärke für Gesamt/Musik/Effekte und Stumm (Taste M) im Klangmenü.
 - `tests/` – Vitest-Tests (u. a. 10 Jahre KI-Welt, Determinismus, Speichern/Laden).
-- `tools/*.test.ts` – Berichte, nicht Teil von `npm test` (`npx vitest run --mode balance tools/<datei>`): `balance-report` (Kriegstempo), `world` (10 Jahre Weltentwicklung), `perf` (Dauer je Spieltag), `fingerprint` (prüft, dass Optimierungen das Ergebnis nicht ändern), `hoard` (Ressourcen großer KI-Länder).
+- `tools/*.test.ts` – Berichte, nicht Teil von `npm test` (`npx vitest run --mode balance tools/<datei>`): `balance-report` (Kriegstempo), `world` (10 Jahre Weltentwicklung), `perf` (Dauer je Spieltag), `fingerprint` (prüft, dass Optimierungen das Ergebnis nicht ändern), `hoard` (Ressourcen großer KI-Länder), `prof` (Zeit je Simulationsschritt eines echten Spieltags), `invariants` (20 Jahre mit Plausibilitätsprüfungen), `fuzz` (zufällige Befehle aller Art), `sea` (Seekrieg Japan gegen Korea).
 
 ## Klang und Lizenzen
 
