@@ -295,6 +295,68 @@ let geoQueue = new Int32Array(0);
 const GEO_DX = [-1, 0, 1, -1, 1, -1, 0, 1];
 const GEO_DY = [-1, -1, -1, 0, 0, 1, 1, 1];
 
+export const SEA_REACH = 6; // so viele Meeresfelder (je ~45 km) trennen Seenachbarn höchstens
+const SEA_PAIRS_PER_CORE = 3;
+const seaPairCache = new WeakMap<GameState, Int32Array>();
+
+/**
+ * Zellpaare (Küste, Küste) verschiedener Ursprungsländer, die höchstens SEA_REACH Meeresfelder trennen.
+ * Hängt nur von Gelände und Kerngebieten ab, wird also einmal je Spielstand berechnet. Je Länderpaar
+ * genügen wenige Vertreter; der aktuelle Besitzer dieser Zellen macht Länder zu Seenachbarn.
+ */
+export function seaPairs(s: GameState): Int32Array {
+  const hit = seaPairCache.get(s);
+  if (hit) return hit;
+  const { W, H, terrain, core } = s;
+  const N = W * H, n = s.countries.length;
+  const stamp = new Int32Array(N), depth = new Uint8Array(N), queue = new Int32Array(N);
+  const per = new Uint8Array(n * n);
+  const out: number[] = [];
+  let mark = 0;
+  for (let k = 0; k < s.landCells.length; k++) {
+    const i = s.landCells[k], ca = core[i];
+    if (ca === NONE || ca >= n) continue;
+    const x0 = i % W, y0 = (i / W) | 0;
+    mark++;
+    let head = 0, tail = 0;
+    // Startfelder: angrenzendes Meer
+    for (let d = 0; d < 8; d++) {
+      const ny = y0 + GEO_DY[d];
+      if (ny < 0 || ny >= H) continue;
+      let nx = x0 + GEO_DX[d];
+      if (nx < 0) nx += W; else if (nx >= W) nx -= W;
+      const j = ny * W + nx;
+      if (terrain[j] === 0 && stamp[j] !== mark) { stamp[j] = mark; depth[j] = 1; queue[tail++] = j; }
+    }
+    while (head < tail) {
+      const j = queue[head++];
+      const x = j % W, y = (j / W) | 0;
+      for (let d = 0; d < 8; d++) {
+        const ny = y + GEO_DY[d];
+        if (ny < 0 || ny >= H) continue;
+        let nx = x + GEO_DX[d];
+        if (nx < 0) nx += W; else if (nx >= W) nx -= W;
+        const m = ny * W + nx;
+        if (stamp[m] === mark) continue;
+        stamp[m] = mark;
+        if (terrain[m] === 0) {
+          if (depth[j] < SEA_REACH) { depth[m] = depth[j] + 1; queue[tail++] = m; }
+          continue;
+        }
+        const cb = core[m];
+        if (cb === NONE || cb >= n || cb === ca) continue;
+        const key = ca < cb ? ca * n + cb : cb * n + ca;
+        if (per[key] >= SEA_PAIRS_PER_CORE) continue;
+        per[key]++;
+        out.push(i, m);
+      }
+    }
+  }
+  const res = Int32Array.from(out);
+  seaPairCache.set(s, res);
+  return res;
+}
+
 /**
  * Seltenere, teurere Auswertung: größte zusammenhängende Fläche (für die Beschriftung),
  * Stichprobe eigener Zellen und Landnachbarn je Land.
@@ -357,6 +419,12 @@ export function updateGeography(s: GameState): void {
       }
     }
     if (cells > bCells[o]) { bCells[o] = cells; bSx[o] = sx; bSy[o] = sy; bMinX[o] = minX; bMaxX[o] = maxX; }
+  }
+  // Nachbarn über schmale Meerengen: sonst führten Inselstaaten nie einen Krieg und fänden keine Partner
+  const sp = seaPairs(s);
+  for (let k = 0; k < sp.length; k += 2) {
+    const a = owner[sp[k]], b = owner[sp[k + 1]];
+    if (a !== b && a !== NONE && b !== NONE) { nb[a * n + b] = 1; nb[b * n + a] = 1; }
   }
   for (const c of s.countries) {
     const st = s.stats[c.id];

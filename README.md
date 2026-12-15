@@ -54,6 +54,8 @@ Die Rangliste und der Endbildschirm zeigen eine Chronik deines Reiches: Kriege, 
 
 Dort läuft auch „Die Welt im Zeitraffer“: Alle 120 Tage wird eine verkleinerte Weltkarte festgehalten; „Abspielen“ zeigt, wie sich die Grenzen seit Spielbeginn verschoben haben, dein Land hervorgehoben. Auch das steckt im Spielstand.
 
+Nachbarn sind auch Länder, die nur eine schmale Meerenge trennt (bis etwa 270 km offenes Meer), etwa Japan und Korea oder Großbritannien und Frankreich. So führen auch Inselstaaten Kriege, fordern Tribut und suchen Bündnisse; Armeen setzen über das Meer über.
+
 Krieg um eigenes Kernland (ab 5 Feldern, die der Gegner hält) gilt als Rückeroberung: Er erhöht deine Bedrohung nicht und verärgert die Nachbarn nicht. Der Kriegsknopf sagt es vorher.
 
 Ab dem zweiten Jahr kann einmal im Jahr ein Weltereignis eintreten, das ein Jahr dauert: eine Weltwirtschaftskrise (−15 % Einkommen für alle), eine Seuche (40 % der Rekruten verloren, halber Nachschub) oder ein Aufschwung auf einem Kontinent (+15 % Einkommen dort). Die „Lage“ zeigt, was gerade gilt.

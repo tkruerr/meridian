@@ -718,3 +718,15 @@ describe('Kriegshilfe', () => {
     expect(canSubsidize(s, pol, deu)).toBe(false);
   });
 });
+
+describe('Seenachbarn', () => {
+  it('Länder an schmalen Meerengen sind Nachbarn, ferne Inseln nicht', () => {
+    const s = createGame(scn, 1);
+    const nb = (tag: string) => s.stats[byTag(s, tag)].neighbors.map((c) => s.countries[c].tag);
+    expect(nb('JPN')).toContain('KOR');
+    expect(nb('KOR')).toContain('JPN');
+    expect(nb('GB1')).toContain('FR1');
+    expect(nb('LKA')).toContain('IND');
+    expect(nb('ISL')).toHaveLength(0);
+  });
+});
