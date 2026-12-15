@@ -136,7 +136,8 @@ function handleEvents(evs: GameEvent[]) {
   // Kriegseintritte von Verbündeten erscheinen als eigene Zeile; die zugehörige Kriegserklärung nicht doppelt melden
   const joins = new Set(evs.flatMap((e) => (e.type === 'callToArms' || e.type === 'coalition' ? [`${e.type === 'callToArms' ? e.ally : e.country}>${e.against}`] : [])));
   // Wird dir der Krieg erklärt, hält das Spiel an, damit du reagieren kannst (Leertaste spielt weiter).
-  const autoPause = p >= 0 && speed > 0 && evs.some((e) => e.type === 'war' && e.b === p);
+  // Nicht, wenn du den Krieg gerade selbst erklärt hast und nur seine Verbündeten nachziehen.
+  const autoPause = p >= 0 && speed > 0 && evs.some((e) => e.type === 'war' && e.b === p) && !evs.some((e) => e.type === 'war' && e.a === p);
   if (autoPause) speed = 0;
   for (const e of evs) {
     if (e.type === 'war' && joins.has(`${e.a}>${e.b}`)) { const snd = eventSound(e, p); if (snd) audio.play(snd); continue; }
