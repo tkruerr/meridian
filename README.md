@@ -34,7 +34,7 @@ Gold lässt sich im eigenen Land in „Wirtschaft ausbauen“ stecken: dauerhaft
 
 Erobertes Land bringt nur halbes Einkommen, solange es das frühere Land noch gibt. Ist ein Land ganz erobert, wird sein Gebiet eingegliedert und zählt wie eigenes.
 
-Vasallen lassen sich nach 3 Jahren im Frieden eingliedern („Eingliedern“ im Panel des Vasallen): Land, Armeen und Kasse gehen an dich, das kostet ein Jahreseinkommen des Vasallen. Die KI macht das gelegentlich auch.
+Vasallen lassen sich nach 3 Jahren eingliedern, solange sie keine eigenen Kriege führen („Eingliedern“ im Panel des Vasallen): Land, Armeen und Kasse gehen an dich, das kostet ein Jahreseinkommen des Vasallen. Die KI macht das gelegentlich auch.
 
 Geschwächte Armeen füllen sich im eigenen Kerngebiet langsam wieder auf (2 % der Sollstärke pro Tag), solange sie nicht kämpfen. Das kostet Rekruten und Gold wie das Aufstellen.
 

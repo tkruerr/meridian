@@ -906,7 +906,7 @@ function diploButtons(c: number): string {
     if (s.countries[c].overlord === p) {
       const day = annexDay(s, p, c);
       const label = day > s.day ? t('annexWait', { date: fdate(day) }) : t('annex', { cost: fmt(annexCost(s, c)) });
-      const why = enemiesOf(s, c).length ? t('annexWar') : t('annexHint');
+      const why = enemiesOf(s, c).some((e) => !atWar(s, p, e)) ? t('annexWar') : t('annexHint');
       b.push(`<button data-a="annex" data-v="${c}" ${canAnnex(s, p, c) ? '' : 'disabled'} title="${esc(why)}">${icon('Crown')}${esc(label)}</button>`);
     }
     if (s.countries[c].overlord !== p) {
