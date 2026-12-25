@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { firmBlock, firmGold, firmOpen, markets, campaignOn, lostOpen, poll, record, fallenBlock, fallenOpen, loreChoices, loreDue, restLure, convoyBlock, convoyFleets, convoyOpen, convoyPay, convoyRisk, laneOdds, bubbleBlock, bubbleOn, bubbleSigns, captiveBlock, captiveOpen, blowNeed, rumorChance, wedgeBlock, wedgeCost, pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { launchRisk, spaceOpen, firmBlock, firmGold, firmOpen, markets, campaignOn, lostOpen, poll, record, fallenBlock, fallenOpen, loreChoices, loreDue, restLure, convoyBlock, convoyFleets, convoyOpen, convoyPay, convoyRisk, laneOdds, bubbleBlock, bubbleOn, bubbleSigns, captiveBlock, captiveOpen, blowNeed, rumorChance, wedgeBlock, wedgeCost, pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
@@ -41,6 +41,8 @@ it('Partie', () => {
     for (const e of s.events) if (e.type === 'wedge' && (e.how === 'out' || e.how === 'fail')) out.push(`  Tag ${s.day}: Mehrfrontenkrieg ${e.by} ${e.how === 'out' ? 'gelungen' : 'gescheitert'} ${s.countries[e.foe].tag}`);
     for (const e of s.events) if (e.type === 'fame') out.push(`  Tag ${s.day}: Beiname ${e.id} Stufe ${e.lvl} ${JSON.stringify(s.fame!.p)}`);
     for (const e of s.events as unknown as Record<string, unknown>[]) if ((Object.values(e).includes(p) || e.type === 'demand' || e.type === 'warAim') && !['trade', 'relationsImproved'].includes(e.type as string)) { const q = e.type + (e.type === 'warAim' ? ':' + e.id : '') + (e.phase || e.how || e.what ? ':' + (e.phase ?? e.how ?? e.what) + (e.type === 'era' ? `:${e.id}:${e.place}` : '') : ''); n[q] = (n[q] ?? 0) + 1; hit = true; if (e.type === 'warAim') out.push(`  Tag ${s.day}: Kriegsziel ${e.id} gegen ${s.countries[e.foe as number].tag} ${e.how}`); }
+    for (const e of s.events) if (e.type === 'space') out.push(`  Tag ${d}: All ${e.how} ${e.stage}`);
+    for (const e of s.events) if (e.type === 'firm' && !['open', 'ask'].includes(e.how)) out.push(`  Tag ${d}: Firma ${e.how} ${e.kind} ${e.name} ${e.gold?.toFixed(1) ?? ''}`);
     if (!hit) idle++;
     if (d % 5) continue;
     const st = s.stats[p], foes = enemiesOf(s, p);
@@ -123,11 +125,15 @@ it('Partie', () => {
     if (fallenOpen(s)) { const act = (['raise', 'oath', 'mourn'] as const).find((x) => !fallenBlock(s, x))!; out.push(`  Tag ${d}: Tradition untergegangen → ${act} ${do_({ t: 'fallen', act })}`); }
     if (campaignOn(s) && s.vote!.on - s.day === 40) { const q = poll(s).toFixed(1), acts: string[] = []; if (process.env.VOTE !== 'no') { for (const f of ['people', 'trade', 'army', 'science'] as const) if (do_({ t: 'campaign', act: 'promise', f })) { acts.push('promise ' + f); break; } for (const act of ['gifts', 'tour', 'flag'] as const) if (do_({ t: 'campaign', act })) acts.push(act); } out.push(`  Tag ${d}: Wahlkampf ${q} → ${poll(s).toFixed(1)} ${acts} ${JSON.stringify(s.factions!.mood)} Bilanz ${JSON.stringify(record(s))}`); }
     for (const e of s.events) if (e.type === 'vote' && e.how !== 'start') out.push(`  Tag ${d}: Wahl ${e.how} ${e.v}`);
-    for (const e of s.events) if (e.type === 'firm' && !['open', 'ask'].includes(e.how)) out.push(`  Tag ${d}: Firma ${e.how} ${e.kind} ${e.name} ${e.gold?.toFixed(1) ?? ''}`);
     if (firmOpen(s) && process.env.FIRM !== 'no' && s.firmAsk!.until - s.day < 20) {
       const q = s.firmAsk!, f = s.firms?.[q.i];
       const order = q.how === 'found' ? ['found'] : q.how === 'bid' ? [process.env.FIRM === 'sell' ? 'sell' : 'no'] : q.how === 'slump' ? ['bail', 'merge', 'cut'] : process.env.FIRM === 'cash' ? ['cash'] : process.env.FIRM === 'greed' ? ['home', 'branch', 'cash'] : f!.edge < 1 ? ['lab', 'cash'] : ['branch', 'home', 'lab'];
       for (const act of order as 'home'[]) { const v = act === ('branch' as string) ? markets(s, f!)[0] ?? -1 : 0; if (!firmBlock(s, act, v) && do_({ t: 'firm', act, v })) { out.push(`  Tag ${d}: Firmenfrage ${q.how} → ${act}, Firmen ${(s.firms ?? []).map((x) => `${x.kind} ${x.level}/${x.edge}/${x.out.length} ${firmGold(s, x).toFixed(2)}`)} von ${s.stats[p].income.toFixed(2)}`); break; } }
+    }
+    if (spaceOpen(s) && process.env.SPACE !== 'no') {
+      const x = s.space!, max = Number(process.env.SPACE ?? 0.2), was = x.phase, r = launchRisk(s);
+      const order = was === 'pad' ? (r > max ? ['joint', 'steal', 'test', 'launch'] : ['launch']) : was === 'wreck' ? ['mourn'] : ['go'];
+      for (const act of order as 'go'[]) if (do_({ t: 'space', act })) { out.push(`  Tag ${d}: All ${x.at} ${was} → ${act}, Risiko ${r.toFixed(2)}, Gegner bei ${x.foeAt}`); break; }
     }
     if (lostOpen(s)) do_({ t: 'lostVote', act: 'coal' });
     if (captiveOpen(s)) {

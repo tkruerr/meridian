@@ -73,6 +73,7 @@ import { setMotto } from './year';
 import { promote } from './career';
 import { answerLost, campaign } from './election';
 import { meetFirm } from './firm';
+import { meetSpace } from './space';
 import { meetTalks, startTalks } from './mediate';
 import { giveLore, meetFallen } from './legend';
 import { answerEvent } from './answer';
@@ -90,7 +91,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
+import type { SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -228,6 +229,7 @@ export type Command =
   | { t: 'motto'; id: MottoId | 'none' }
   | { t: 'campaign'; act: CampaignAct | 'promise' | 'shut' | 'open' | 'delay'; f?: FactionId }
   | { t: 'lostVote'; act: LostAct }
+  | { t: 'space'; act: SpaceAct }
   | { t: 'firm'; act: FirmAct; v?: number }
   | { t: 'mediate'; a: number; b: number }
   | { t: 'talks'; act: 'terms' | 'sign' | 'leave' | MediateMove; id?: number | MediateTerms }
@@ -323,6 +325,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'convoy': return who === s.player && meetConvoy(s, cmd.act);
     case 'bubble': return who === s.player && meetBubble(s, cmd.act);
     case 'campaign': return who === s.player && campaign(s, cmd.act, cmd.f);
+    case 'space': return who === s.player && meetSpace(s, cmd.act);
     case 'firm': return who === s.player && meetFirm(s, cmd.act, cmd.v);
     case 'lostVote': return who === s.player && answerLost(s, cmd.act);
     case 'mediate': return who === s.player && startTalks(s, cmd.a, cmd.b);

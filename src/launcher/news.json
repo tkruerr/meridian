@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-weltall",
+    "date": "2026-12-25",
+    "image": "air",
+    "title": {
+      "de": "Wettlauf ins All",
+      "en": "Space race"
+    },
+    "text": {
+      "de": "Wer die Luftwaffe erforscht, tritt gegen eine andere Großmacht an: Satellit, Astronauten, Raumstation, Mond. Testest du noch oder startest du?",
+      "en": "Research the air force and race another great power: satellite, astronauts, space station, Moon. One more test, or launch now?"
+    }
+  },
+  {
     "id": "2026-12-25-firmen",
     "date": "2026-12-25",
     "image": "land",
