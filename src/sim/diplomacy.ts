@@ -290,7 +290,7 @@ export function onWarDeclared(s: GameState, a: number, b: number, independence =
   addRelation(s, a, b, REL_WAR_TARGET);
   // Wer ein Land angreift, das er selbst garantiert, bricht sein Wort
   if (guarantees(s, a, b)) revokeGuarantee(s, a, b, REL_BREAK_GUARANTEE);
-  if (!independence && !isReconquest(s, a, b) && !(s.claims ?? []).some((x) => x.a === a && x.b === b)) {
+  if (!independence && !isReconquest(s, a, b) && !(s.claims ?? []).some((x) => x.a === a && x.b === b) && !(a === s.player && s.scheme?.foe === b && s.scheme.done.includes('cause'))) {
     addThreat(s, a, THREAT_WAR * Math.max(0.2, 1 + mods(s, a).threat));
     for (const al of alliesOf(s, b)) addRelation(s, a, al, REL_WAR_ALLY);
     for (const n of s.stats[b].neighbors) if (n !== a) addRelation(s, a, n, REL_WAR_NEIGHBOR);

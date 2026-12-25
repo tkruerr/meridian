@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { launchRisk, spaceOpen, firmBlock, firmGold, firmOpen, markets, campaignOn, lostOpen, poll, record, fallenBlock, fallenOpen, loreChoices, loreDue, restLure, convoyBlock, convoyFleets, convoyOpen, convoyPay, convoyRisk, laneOdds, bubbleBlock, bubbleOn, bubbleSigns, captiveBlock, captiveOpen, blowNeed, rumorChance, wedgeBlock, wedgeCost, pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { schemeBlock, prepBlock, prepSus, launchRisk, spaceOpen, firmBlock, firmGold, firmOpen, markets, campaignOn, lostOpen, poll, record, fallenBlock, fallenOpen, loreChoices, loreDue, restLure, convoyBlock, convoyFleets, convoyOpen, convoyPay, convoyRisk, laneOdds, bubbleBlock, bubbleOn, bubbleSigns, captiveBlock, captiveOpen, blowNeed, rumorChance, wedgeBlock, wedgeCost, pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
@@ -44,6 +44,7 @@ it('Partie', () => {
     for (const e of s.events) if (e.type === 'space') out.push(`  Tag ${d}: All ${e.how} ${e.stage}`);
     for (const e of s.events) if (e.type === 'firm' && !['open', 'ask'].includes(e.how)) out.push(`  Tag ${d}: Firma ${e.how} ${e.kind} ${e.name} ${e.gold?.toFixed(1) ?? ''}`);
     for (const e of s.events) if (e.type === 'deputy') out.push(`  Tag ${d}: Minister ${e.topic} ${e.act} ${e.what ?? ''}`);
+    for (const e of s.events) if (e.type === 'scheme') out.push(`  Tag ${d}: Kriegsplan ${e.how} ${e.id ?? ''} gegen ${s.countries[e.foe].tag}, Verdacht ${Math.round(s.scheme?.sus ?? 0)}, Felder ${s.stats[p].cells}, Gold ${s.countries[p].treasury.toFixed(0)}`);
     if (!hit) idle++;
     if (d % 5) continue;
     const st = s.stats[p], foes = enemiesOf(s, p);
@@ -78,11 +79,20 @@ it('Partie', () => {
     if (process.env.LEAGUE && leagueOf(s, p)?.members.some((m) => unionBlock(s, p, m) === 'gold')) { if (d % 365 === 0) note(); continue; }
     const want = foes.length ? 1.0 : 0.6;
     while (st.upkeep < want * st.income && k.treasury > 2 * recruitCost(s, p) && do_({ t: 'recruit' }));
+    if (process.env.SCHEME) {
+      const x = s.scheme, want = process.env.SCHEME.split(','), max = Number(process.env.SUS ?? 50);
+      if (!x && !foes.length) { const nb = process.env.FOE ? s.countries.findIndex((q) => q.tag === process.env.FOE && schemeBlock(s, q.id) === '') : s.stats[p].neighbors.filter((n) => schemeBlock(s, n) === '' && defensePower(s, n) < 1.3 * power(s, p)).sort((a, b) => s.stats[b].cells - s.stats[a].cells)[0]; if (nb !== undefined && nb >= 0) do_({ t: 'scheme', foe: nb }); }
+      else if (x && !x.hit && !x.doing) {
+        const next = want.find((i) => !x.done.includes(i as 'scout') && !['help', 'out'].includes(prepBlock(s, i as 'scout'))) as 'scout' | undefined;
+        if (next) do_({ t: 'prep', id: !x.out && x.sus + prepSus(s, next) > max && prepBlock(s, 'hide') === '' && x.sus > 20 ? 'hide' : next });
+        else if (!foes.length && d >= 150) do_({ t: 'declareWar', target: x.foe });
+      }
+    }
     // Festgefahrene Kriege beenden, sobald der Gegner will
     for (const e of foes) if (s.day - findWar(s, p, e)!.start > 240 && aiAcceptsPeace(s, e, p)) do_({ t: 'offerPeace', target: e });
-    if (canInvest(s, p) && !foes.length) do_({ t: 'invest' });
-    for (const i of citiesOf(s, p)) for (const b of BUILDINGS) if (buildBlock(s, p, i, b) === '') do_({ t: 'city', city: i, b });
-    if (!k.building) for (const x of PROJECTS) if (do_({ t: 'build', project: x })) break;
+    if (!process.env.FOE && canInvest(s, p) && !foes.length) do_({ t: 'invest' });
+    if (!process.env.FOE) for (const i of citiesOf(s, p)) for (const b of BUILDINGS) if (buildBlock(s, p, i, b) === '') do_({ t: 'city', city: i, b });
+    if (!process.env.FOE && !k.building) for (const x of PROJECTS) if (do_({ t: 'build', project: x })) break;
     const ids = s.armies.filter((a) => a.owner === p && !a.auto).map((a) => a.id);
     if (foes.length && ids.length) do_({ t: 'auto', ids, on: true });
     for (const e of foes) {
@@ -95,7 +105,7 @@ it('Partie', () => {
       const x = process.env.TARGETS.split(',').map((q) => s.countries.findIndex((c) => c.tag === q)).filter((q) => canDeclareWar(s, p, q)).sort((a, b) => defensePower(s, a) - defensePower(s, b))[0];
       if (x !== undefined && s.stats[p].armyStrength > 0.7 * s.stats[x].armyStrength) do_({ t: 'declareWar', target: x });
     }
-    if (!process.env.TARGETS && !process.env.LEAGUE && !foes.length && d % 60 === 0 && k.threat < 35 && (k.weary ?? 0) < 0.2) {
+    if (!process.env.FOE && !process.env.TARGETS && !process.env.LEAGUE && !foes.length && d % 60 === 0 && k.threat < 35 && (k.weary ?? 0) < 0.2) {
       const nb = st.neighbors.filter((x) => canDeclareWar(s, p, x)).sort((a, b) => defensePower(s, a) - defensePower(s, b))[0];
       if (nb !== undefined) {
         const u = ultimatumOptions(s, p, nb).find((c) => ultimatumAnswer(s, p, nb, c).ok);
