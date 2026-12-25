@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-stuetzpunkte",
+    "date": "2026-12-25",
+    "image": "air",
+    "title": {
+      "de": "Stützpunkte im Ausland",
+      "en": "Bases abroad"
+    },
+    "text": {
+      "de": "Miete Stützpunkte in befreundeten Ländern. Von dort starten deine Flugzeuge, und Armeen füllen sich fern der Heimat wieder auf.",
+      "en": "Rent bases in friendly countries. Your aircraft launch from there, and armies refill far away from home."
+    }
+  },
+  {
     "id": "2026-12-25-meerengen",
     "date": "2026-12-25",
     "image": "sea",

@@ -31,10 +31,10 @@ export const straitLoss = (s: GameState, id: StraitId, c: number): number => STR
 export const isShut = (s: GameState, id: StraitId, c: number): boolean => !!s.straits?.shut[id]?.includes(c);
 function barred(s: GameState, id: StraitId, by: number, c: number): boolean {
   if (atWar(s, by, c)) return true;
-  if (linked(s, by, c)) return false;
-  if (by === s.player) return !!s.straits!.rule?.[id]?.bar?.includes(c);
+  if (by === s.player) return !!s.straits!.rule?.[id]?.bar?.includes(c) && !linked(s, by, c);
+  // Die meisten Paare scheiden schon an der Beziehung aus; Bündnisse nachzuschlagen ist teuer
   const r = relation(s, by, c);
-  return r <= STRAIT_HATE || (r <= STRAIT_CALM && isShut(s, id, c)); // erst bei deutlicher Entspannung wieder offen
+  return (r <= STRAIT_HATE || (r <= STRAIT_CALM && isShut(s, id, c))) && !linked(s, by, c); // erst bei deutlicher Entspannung wieder offen
 }
 /** Zoll am Tag für den Besitzer; kleine Länder können nicht beliebig viel daraus machen. `base`: übriges Einkommen. */
 export function straitToll(s: GameState, id: StraitId, base: number, mode = straitMode(s, id)): number {

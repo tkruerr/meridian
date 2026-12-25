@@ -213,6 +213,8 @@ export function rebuildAccessMatrix(s: GameState): void {
   for (const al of s.alliances) set(al.a, al.b);
   for (const l of s.leagues ?? []) for (const a of l.members) for (const b of l.members) if (a < b) set(a, b);
   for (const c of s.countries) if (c.overlord >= 0) set(c.id, c.overlord);
+  // Gastländer lassen die Truppen des Spielers durch, aber nicht umgekehrt (base.ts)
+  for (const b of s.bases ?? []) if (b.ready <= s.day && s.player >= 0) s.accessMatrix[s.player * n + b.host] = 1;
   s.warVersion++; // Karte zeichnet Verbündete neu
 }
 

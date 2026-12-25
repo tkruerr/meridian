@@ -397,6 +397,7 @@ export type GameEvent =
   | { type: 'peril'; how: 'start' | PerilAct; city: number; foe: number }
   | { type: 'squeeze'; how: 'start' | 'join' | 'hit' | 'leak' | 'cowed' | 'defied' | 'won' | 'stop' | 'fail' | 'off'; foe: number; by?: number }
   | { type: 'bubble'; how: 'start' | 'sign' | 'crash' | 'crashSafe' | Exclude<BubbleAct, 'wait'>; idea: string; gold?: number; paid?: number }
+  | { type: 'base'; how: 'rent' | 'ready' | 'left' | 'out' | 'lost'; city: number; host: number }
   | { type: 'strait'; how: 'got' | 'lost' | 'taken' | 'shut' | 'open'; id: StraitId; by: number }
   | { type: 'scheme'; how: 'start' | 'step' | 'out' | 'hit' | 'over' | 'drop' | 'off' | 'stale'; foe: number; id?: PrepId; by?: number }
   | { type: 'deputy'; area: DeputyArea; topic: string; act: string; what?: string }
@@ -529,6 +530,7 @@ export interface GameState {
   spaceOff?: boolean;
   // Meerengen (strait.ts): Besitzer, ausgesperrte Länder, Handelsstrom, Einbußen je Land und die Regeln des Spielers
   straits?: { own: Partial<Record<StraitId, number>>; shut: Partial<Record<StraitId, number[]>>; flow: Partial<Record<StraitId, number>>; loss?: Record<number, number>; rule?: Partial<Record<StraitId, { mode: StraitMode; at?: number; bar?: number[] }>> };
+  bases?: { city: number; host: number; ready: number }[]; // Stützpunkte im Ausland (base.ts)
   scheme?: { foe: number; since: number; done: PrepId[]; doing?: { id: PrepId; until: number; sus: number }; sus: number; out?: number; hit?: number; bought?: number }; // geheimer Kriegsplan (warplan.ts)
   schemeNext?: number;
   deputy?: { on: DeputyArea[]; log: { day: number; area: DeputyArea; topic: string; act: string; what?: string }[] }; // abgegebene Aufgaben (deputy.ts)

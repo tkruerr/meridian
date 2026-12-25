@@ -403,7 +403,7 @@ export class MapView {
     // Bauten und Besitz ändern sich selten: alle 5 Tage oder beim Zoomen neu
     const skyline = show && scale >= SKYLINE_ZOOM && !this.low;
     const vb = skyline ? this.viewport.getVisibleBounds() : null, pad = vb ? Math.max(vb.width, vb.height) * 0.3 : 0, pan = pad * 0.6;
-    const key = show || dep ? `${scale}|${s.ownerVersion}|${Math.floor(s.day / 5)}|${this.mode}|${s.player}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
+    const key = show || dep ? `${scale}|${s.ownerVersion}|${s.bases?.length ?? 0}|${Math.floor(s.day / 5)}|${this.mode}|${s.player}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
     if (key !== this.cityKey) {
       this.cityKey = key;
       const g = this.cityG, u = 1 / scale;
@@ -441,6 +441,12 @@ export class MapView {
           if (cap) g.star(x, y, 5, q * 2.3, q * 1.05).fill({ color: own }).stroke({ color: INK, width: 1.2 * u });
           else g.circle(x, y, q).fill({ color: mine && c.job ? GOLD : IVORY }).stroke({ color: INK, width: 1.2 * u });
         }
+      }
+      if (show || dep) for (const b of s.bases ?? []) {
+        // Stützpunkt im Ausland: Fähnchen neben der Stadt, blass bis er fertig ist
+        const cell = s.cities![b.city].cell, m = u * (skyline ? 1.3 + scale * 0.25 : 1.3), x = ((cell % W) + 0.5) * CELL + 9 * m, y = (Math.floor(cell / W) + 0.5) * CELL + 2 * m, alpha = b.ready <= s.day ? 1 : 0.5;
+        g.moveTo(x, y).lineTo(x, y - 17 * m).stroke({ color: INK, width: 3 * m, alpha }).moveTo(x, y).lineTo(x, y - 17 * m).stroke({ color: IVORY, width: 1.3 * m, alpha });
+        g.poly([x, y - 17 * m, x + 11 * m, y - 13 * m, x, y - 9 * m]).fill({ color: GOLD, alpha }).stroke({ color: INK, width: m, alpha });
       }
     }
     const names = show && scale >= CITY_NAME_ZOOM;
