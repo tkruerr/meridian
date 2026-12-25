@@ -306,7 +306,7 @@ button.busy{border-color:var(--gold)}
 /* ---------- Handy hochkant: Leiste unten wie bei einer App, Panel als Bogen darüber ---------- */
 @media (max-width:640px){
   :root{--foot:54px}
-  .title{justify-content:flex-end;gap:14px;padding:20px 22px 22px;background:linear-gradient(0deg,rgba(6,13,25,.96) 0,rgba(6,13,25,.86) 46%,rgba(6,13,25,0) 70%)}
+  .title{justify-content:flex-end;gap:14px;padding:20px 22px 22px;background:linear-gradient(0deg,rgba(6,13,25,.96) 0,rgba(6,13,25,.86) 46%,rgba(6,13,25,0) 70%)}.title header img{display:none}
   .title header img{width:60px;height:60px;margin:0 0 0 -9px}.title h1{font-size:50px}.title header p{margin-top:4px;font-size:16px}
   .title ul button{min-height:48px}.title ul button b{font-size:21px}
   .top{gap:2px 8px;padding:5px 8px 4px}.top .who{font-size:19px;flex:1 1 40%}
