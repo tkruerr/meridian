@@ -472,3 +472,5 @@ body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
 /* Stadtrollen: Bild links, Text rechts */
 .rolepick .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
 .rolepick button.opt:has(.art){flex-direction:row;align-items:stretch}.rolepick button.opt .art{width:84px;height:auto;min-height:62px;flex:none;object-position:50% 50%}
+/* Offenes Fenster liegt über dem Protokoll: nicht halb verdeckt daneben stehen lassen */
+body:has(.win,.saves) .log{visibility:hidden}
