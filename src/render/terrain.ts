@@ -105,7 +105,7 @@ void main(){
     // Packeis: im Winter weiter vom Pol weg und zuerst in flachen Küstengewässern, am Rand zu Schollen zerbrochen
     float edge = abs(lat) - mix(84.0, 76.5, smoothstep(-0.6, 0.9, winter)) + 9.0 * exp(-depth * 0.32) * smoothstep(-0.2, 1.0, winter) + (n3.b - 0.5) * 6.0;
     float ice = smoothstep(-0.8, 0.8, edge + (n1.b - 0.5) * 4.0 + (n2.b - 0.5) * 6.0 * zoomIn);
-    float crack = smoothstep(0.035, 0.0, abs(n2.a - 0.5)) * zoomIn;
+    float crack = smoothstep(0.035, 0.0, abs(n2.a - 0.5)) * smoothstep(9.0, 20.0, px);
     col = mix(col, vec3(0.66, 0.76, 0.81) * (0.94 + 0.12 * n1.a), ice * (0.62 - 0.30 * crack));
     // Aus der Nähe: Dünung und Lichtflecken, die sehr langsam ziehen; unter Eis ist das Meer still
     float swell = zoomIn * (1.0 - uSimple) * (1.0 - ice);
@@ -144,6 +144,7 @@ void main(){
       col = mix(col, mix(col, vec3(0.86, 0.90, 0.92), 0.22), cold);
       col *= 1.0 - 0.12 * mount;
     }
+    col = mix(col, vec3(0.88, 0.92, 0.945) * (0.96 + 0.08 * n1.b), cover.b * (uFronts > 0.5 || uTerrain > 0.5 ? 0.62 : 0.0)); // Inlandeis
     // Im Winter der jeweiligen Halbkugel wandert die Schneegrenze zum Äquator, in den Bergen zuerst
     float snowline = mix(82.0, 47.0, smoothstep(-0.35, 1.0, winter));
     float snow = smoothstep(-5.0, 9.0, abs(lat) + mount * 17.0 + (n2.a - 0.5) * 9.0 * zoomIn + (n3.b - 0.5) * 8.0 - dry * 6.0 - snowline) * (1.0 - cold * 0.6) * (a == 254 ? 0.0 : 1.0);
@@ -419,10 +420,15 @@ function landData(s: GameState): [Uint8Array, Uint8Array] {
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) relax(y * W + x, x, y, -1);
     for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) relax(y * W + x, x, y, 1);
   }
+  // Eisschild Grönlands: nur Farbe, der Küstenstreifen bleibt frei
+  const icecap = (i: number) => {
+    const lon = ((i % W) * 360) / W - 180, lat = 90 - (Math.floor(i / W) * 360) / W;
+    return terrain[i] && lon > -74 && lon < -10 && lat > 59 && lat < 84 ? Math.min(1, Math.max(0, (1 - Math.hypot((lon + 41) / (13 + (lat - 60) * 0.5), (lat - 72) / 12)) * 3)) : 0;
+  };
   const land = new Uint8Array(n * 4), cover = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
     land[i * 4] = mount[i] * 255; land[i * 4 + 1] = Math.min(1, dist[i] / 48) * 255; land[i * 4 + 2] = dry[i] * 255; land[i * 4 + 3] = wood[i] * 255;
-    cover[i * 4] = cold[i] * 255; cover[i * 4 + 1] = arid[i] * 255; cover[i * 4 + 3] = 255;
+    cover[i * 4] = cold[i] * 255; cover[i * 4 + 1] = arid[i] * 255; cover[i * 4 + 2] = icecap(i) * 255; cover[i * 4 + 3] = 255;
   }
   return [land, cover];
 }
