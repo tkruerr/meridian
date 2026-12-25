@@ -94,3 +94,27 @@ export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: num
     g.star(x, top - 3 * u, 5, 5 * u, 2.2 * u).fill({ color: own }).stroke({ color: INK, width: u });
   }
 }
+
+/** Anlage auf einem Rohstoffvorkommen: Bauernhof mit Windrad, Ölpumpe, Förderturm oder Tagebau mit Kristallen (Reihenfolge wie RES_COLORS). */
+export function drawDeposit(g: Graphics, r: number, x: number, y: number, u: number): void {
+  const b = y + 5 * u, line = (w: number, color: number, ...v: number[]) => { g.moveTo(x + v[0] * u, b + v[1] * u); for (let i = 2; i < v.length; i += 2) g.lineTo(x + v[i] * u, b + v[i + 1] * u); g.stroke({ color, width: w * u, cap: 'round', join: 'round' }); };
+  const shape = (color: number, ...v: number[]) => g.poly(v.map((q, i) => (i % 2 ? b : x) + q * u)).fill({ color }).stroke({ color: INK, width: 0.8 * u, join: 'round' });
+  g.ellipse(x, b, 10 * u, 3 * u).fill({ color: INK, alpha: 0.32 });
+  if (r === 0) {
+    for (let i = 0; i < 4; i++) line(1.1, 0xf2c94c, -10 + i * 2.6, 2.4 - i * 0.3, -7 + i * 2.6, -1.4);
+    shape(0xb4583f, 1, 0, 1, -5, 4.5, -8.5, 8, -5, 8, 0); shape(IVORY, 3.4, 0, 3.4, -3.4, 5.6, -3.4, 5.6, 0);
+    line(2, INK, -4, 0, -4, -11); line(1, IVORY, -4, 0, -4, -11);
+    for (let k = 0; k < 3; k++) { const a = k * 2.094 + 0.5; line(1.9, INK, -4, -11, -4 + Math.cos(a) * 5.2, -11 + Math.sin(a) * 5.2); line(0.9, IVORY, -4, -11, -4 + Math.cos(a) * 5, -11 + Math.sin(a) * 5); }
+  } else if (r === 1) {
+    line(2.2, INK, -1, 0, 2, -8, 5, 0); line(1, STONE, -1, 0, 2, -8, 5, 0);
+    line(3, INK, -7, -5.6, 8, -10); line(1.7, 0xe08a4c, -7, -5.6, 8, -10);
+    shape(0x2c2c34, -9.4, -8, -6, -9.2, -5, -3.4, -7.4, -2.6); line(1, INK, -7.2, -3, -7.2, 0); shape(0x3a3f4a, 6.4, -9.6, 10, -10.6, 10, -5, 6.8, -4.4); shape(STONE, 5.5, 0, 5.5, -3, 10, -3, 10, 0);
+  } else if (r === 2) {
+    shape(0x8a4a34, -11, 0, -6.4, -5.4, -1.6, 0); shape(0x6d3a2a, -7, 0, -4, -3.4, 0, 0);
+    line(2.2, INK, -1, 0, 1.6, -13, 7, 0); line(1, 0xc46242, -1, 0, 1.6, -13, 7, 0); line(0.8, 0xc46242, 0, -5, 5, -5); line(0.8, 0xc46242, 0.8, -9, 3.4, -9);
+    g.circle(x + 1.6 * u, b - 13 * u, 2.5 * u).fill({ color: STONE }).stroke({ color: INK, width: 0.9 * u }); shape(STONE, 6, 0, 6, -4.4, 11, -4.4, 11, 0);
+  } else {
+    shape(0x5c4a6e, -11, 0, -8, -3, 9, -3, 11, 0);
+    shape(0x9c6ee0, -6.4, -2, -7, -8, -4.4, -11, -2, -7.4, -2.4, -2); shape(0xc9a8f4, -2.6, -2, -2.4, -11, 0.6, -14, 3, -10, 2.6, -2); shape(0x8557cc, 2.6, -2, 4, -7, 6.4, -9, 8, -6, 7, -2);
+  }
+}
