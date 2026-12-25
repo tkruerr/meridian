@@ -61,6 +61,36 @@ const ART: Record<string, (c: Ctx) => void> = {
     sky(c, ['#262f38', '#5d6a70', '#b7a98c'], false); c.fillStyle = '#3b4650'; poly(c, 26, 30, 72, 12, 118, 30); c.fillRect(28, 31, 88, 4); for (let i = 0; i < 6; i++) c.fillRect(33 + i * 14.6, 36, 6, 30); c.fillRect(24, 65, 96, 8); c.fillStyle = '#1d252d'; c.fillRect(63, 40, 18, 26); c.strokeStyle = '#8a98a0'; limb(c, 1.6, 60, 44, 84, 60); limb(c, 1.6, 84, 44, 60, 60); c.fillStyle = GOLD; c.beginPath(); c.arc(72, 52, 3.2, 0, 7); c.fill(); c.strokeStyle = '#1d252d'; limb(c, 0.9, 88, 24, 84, 30, 89, 34, 86, 42); c.strokeStyle = '#ee5a3c'; limb(c, 1.6, 60, 19.5, 67, 22.5, 71, 20.5, 80, 27); c.fillStyle = '#ee5a3c'; poly(c, 83, 29, 77.4, 28.4, 81.4, 24.4);
     ground(c, 73); c.fillStyle = INK; for (let i = 0; i < 7; i++) { const x = 8 + i * 8.4, k = 0.9 + ((i * 7) % 5) * 0.05; c.beginPath(); c.arc(x, 58, 2.9 * k, 0, 7); c.fill(); poly(c, x - 4, 76, x - 3.8, 64, x - 2, 61.4, x + 2, 61.4, x + 3.8, 64, x + 4, 76); }
   },
+  // Handelskrieg: zwei Frachter Bug an Bug, dazwischen die Zollschranke
+  tariff(c) {
+    sky(c, DUSK, true, 66, 42, 25); water(c, 58, '#7a4a48', '#101a2c'); c.strokeStyle = 'rgba(255,226,170,.4)'; for (let i = 0; i < 10; i++) limb(c, 0.8, 38 + (i * 23) % 56, 64 + (i % 5) * 4, 46 + (i * 23) % 56, 64 + (i % 5) * 4);
+    for (const d of [1, -1]) at(c, 66 - d * 38, 66, 1, () => { c.fillStyle = INK; poly(c, -40, -8, 25, -8, 31, -13, 24, 7, -40, 7); c.fillStyle = d > 0 ? '#2f6f96' : '#b33a2c'; c.fillRect(-40, 2.6, 65, 2.2); const col = d > 0 ? ['#7fb2c9', '#4f8fb0', IVORY] : ['#ee5a3c', '#c8462f', GOLD]; for (let i = 0; i < 5; i++) for (let k = 0; k < 4 - (i === 4 ? 2 : i === 3 ? 1 : 0); k++) { c.fillStyle = col[(i * 2 + k) % 3]; c.fillRect(-36 + i * 11, -14.6 - k * 6.6, 10.2, 6); c.fillStyle = 'rgba(12,20,35,.25)'; for (let l = 0; l < 3; l++) c.fillRect(-33.6 + i * 11 + l * 2.6, -14 - k * 6.6, 0.8, 4.8); } }, d < 0);
+    c.fillStyle = INK; c.fillRect(63.6, 34, 4.8, 46); for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? IVORY : '#ee5a3c'; c.fillRect(63.6, 38 + i * 6, 4.8, 6); } blob(c, '#ff5a3a', 66, 30, 15, 0.9); c.fillStyle = '#ff7a55'; c.beginPath(); c.arc(66, 30, 4.4, 0, 7); c.fill(); c.fillStyle = INK; c.fillRect(62, 33.4, 8, 2);
+  },
+  // Der andere schlägt zurück: ein Zollstempel saust auf die Frachtpapiere
+  stamp(c) {
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a1a22'); g.addColorStop(1, '#5c2f2a'); c.fillStyle = g; c.fillRect(0, 0, W, H); blob(c, '#ffb070', 70, 40, 70, 0.5); c.fillStyle = '#2b1a17'; c.fillRect(0, 62, W, 24); c.fillStyle = '#6d4230'; c.fillRect(0, 62, W, 1.4);
+    at(c, 42, 70, 1, () => { c.fillStyle = '#cfc6b2'; poly(c, -36, 4, 30, 0, 38, 11, -34, 15); c.fillStyle = IVORY; poly(c, -34, -2, 32, -5, 40, 6, -31, 10); c.strokeStyle = '#8f8570'; for (let i = 0; i < 4; i++) limb(c, 0.9, -27 + i * 1.2, 0.6 + i * 2.3, -4 - (i % 2) * 6, -0.4 + i * 2.3); });
+    c.strokeStyle = '#d9402c'; c.lineWidth = 2; c.beginPath(); c.ellipse(64, 71, 13, 4.4, -0.04, 0, 7); c.stroke(); limb(c, 2, 55, 72.4, 73, 69.6);
+    c.strokeStyle = 'rgba(255,225,190,.55)'; for (const [x, a] of [[70, 6], [80, 1], [104, 4], [114, 10]]) limb(c, 1.2, x + 4, a, x - 1, a + 13);
+    at(c, 88, 42, 1, () => { c.fillStyle = '#b33a2c'; c.fillRect(-17, 9, 34, 6); c.fillStyle = '#3a2218'; c.fillRect(-17, 3, 34, 7); poly(c, -6, 3, -4, -12, 4, -12, 6, 3); c.fillStyle = '#54321f'; c.beginPath(); c.arc(0, -15, 8, 0, 7); c.fill(); c.fillStyle = INK; poly(c, 5, -30, 46, -46, 56, -24, 13, -10); for (let i = 0; i < 4; i++) { c.beginPath(); c.roundRect(-9 + i * 0.6, -24 + i * 5, 17, 5, 2.4); c.fill(); } c.fillStyle = IVORY; poly(c, 13, -33, 18, -35, 26, -14.6, 21, -13); c.fillStyle = GOLD; c.beginPath(); c.arc(19, -20, 1.4, 0, 7); c.fill(); }, false, 0.2);
+  },
+  // Loch in der Sperre: Schnellboot mit Kisten schleicht ohne Licht am Suchscheinwerfer vorbei
+  smuggle(c) {
+    sky(c, ['#060c1a', '#12233e', '#35526b'], false); stars(c); blob(c, '#dfe9f5', 21, 19, 18, 0.22); c.fillStyle = '#e9eef5'; c.beginPath(); c.arc(24, 18, 7, 0, 7); c.fill(); c.fillStyle = '#101c33'; c.beginPath(); c.arc(27.4, 16, 6.2, 0, 7); c.fill();
+    c.fillStyle = '#0a1424'; poly(c, 0, 54, 0, 44, 14, 38, 26, 45, 40, 54); water(c, 53, '#1c3850', '#040a14');
+    at(c, 97, 54, 0.27, () => warship(c, '#081020', 'rgba(150,190,220,.5)')); c.fillStyle = 'rgba(255,240,190,.24)'; poly(c, 88, 35, 88, 38, 30, 63, 60, 57); c.fillStyle = 'rgba(255,240,190,.3)'; c.beginPath(); c.ellipse(46, 59.6, 17, 2.4, -0.1, 0, 7); c.fill(); blob(c, '#fff0c0', 88, 36.5, 7, 0.95);
+    c.strokeStyle = 'rgba(190,220,235,.25)'; for (let i = 0; i < 9; i++) limb(c, 0.7, (i * 37) % 120, 62 + (i % 6) * 3.6, ((i * 37) % 120) + 11, 62 + (i % 6) * 3.6);
+    c.fillStyle = 'rgba(200,228,238,.35)'; poly(c, 0, 78, 38, 73, 38, 77, 0, 84); at(c, 66, 74, 1.1, () => { c.fillStyle = '#03070f'; poly(c, -29, -7, 20, -7, 34, -10, 22, 4, -26, 4); c.fillStyle = '#8a5a34'; for (const [x, y] of [[-24, -14], [-15, -14], [-20, -21], [-6, -14]]) { c.fillRect(x, y, 8.2, 6.6); } c.strokeStyle = '#4a2c1a'; for (const [x, y] of [[-24, -14], [-15, -14], [-20, -21], [-6, -14]]) limb(c, 0.8, x, y + 6.4, x + 8.2, y); c.fillStyle = '#03070f'; c.strokeStyle = '#03070f'; c.beginPath(); c.arc(9, -20, 3.4, 0, 7); c.fill(); poly(c, 4, -6, 5, -15, 13, -15, 13, -6); limb(c, 2, 12, -13, 17, -10); c.fillRect(4.6, -23.4, 9, 1.8); poly(c, 15, -7, 19, -14, 20.6, -14, 21, -7); });
+  },
+  // Handelssperre: Kriegsschiffe riegeln die Hafeneinfahrt ab, der Frachter liegt fest
+  blockade(c) {
+    sky(c, SEA, true, 100, 34, 18); c.fillStyle = '#28506a'; for (let i = 0; i < 9; i++) c.fillRect(i * 7, 44 - ((i * 13) % 17), 6, 20); c.strokeStyle = '#1b3b52'; for (const x of [14, 36]) { limb(c, 1.8, x, 52, x, 24); limb(c, 1.8, x - 7, 25, x + 13, 25); limb(c, 0.9, x + 9, 25, x + 9, 34); } water(c, 50, '#33697b', '#071520');
+    at(c, 30, 55, 0.62, () => { c.fillStyle = '#17324a'; poly(c, -34, -6, 28, -6, 22, 7, -30, 7); c.fillRect(-32, -19, 9, 14); for (let i = 0; i < 5; i++) for (let k = 0; k < 2; k++) { c.fillStyle = ['#ee5a3c', GOLD, '#7fb2c9', IVORY, '#8fd3a2'][(i + k * 2) % 5]; c.fillRect(-20 + i * 9, -13 - k * 7, 8.2, 6.4); } });
+    c.strokeStyle = INK; for (let i = 0; i <= 12; i++) { const x = i * 11.4, y = 63 + Math.sin(i * 0.9) * 1.2; c.fillStyle = i % 2 ? '#ee5a3c' : IVORY; c.beginPath(); c.arc(x, y, 2.5, 0, 7); c.fill(); if (i) limb(c, 0.8, x - 9, 64, x - 2.4, y); }
+    c.strokeStyle = 'rgba(214,240,240,.4)'; for (let i = 0; i < 8; i++) limb(c, 0.8, (i * 41) % 124, 70 + (i % 4) * 3.8, ((i * 41) % 124) + 10, 70 + (i % 4) * 3.8);
+    at(c, 104, 60, 0.2, () => warship(c, '#13283c', 'rgba(255,214,150,.5)'), true); at(c, 62, 76, 0.33, () => warship(c, INK, RIM));
+  },
   // Gefasster Spion: Zelle, Gitterfenster und Lichtstreifen, Hut neben ihm auf der Pritsche
   jail(c) {
     c.fillStyle = '#1b2438'; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(244,239,227,.07)'; for (let y = 0; y < 5; y++) { limb(c, 0.7, 0, 14 + y * 12, W, 14 + y * 12); for (let x = 0; x < 8; x++) limb(c, 0.7, x * 20 + (y % 2) * 10, 14 + y * 12, x * 20 + (y % 2) * 10, 26 + y * 12); }
@@ -395,6 +425,7 @@ export const planHtml = (id: string): string => artHtml(PLAN_ART[id] ?? '');
 export const techHtml = (id: string): string => artHtml(TECH_ART[id] ?? '');
 /** Bild zum Thema einer Entscheidung oder Krise. */
 const TOPIC: Record<string, string> = {
+  tariff: 'tariff', stamp: 'stamp', smuggle: 'smuggle', blockade: 'blockade',
   cold0: 'cold0', cold1: 'cold1', cold2: 'cold2', summit0: 'salon0', summit1: 'salon1', summit2: 'salon2', patron: 'patron', woo: 'woo', invite: 'invite', agent: 'agent', clash: 'clash', plot: 'plot', need: 'need', cab_eco: 'gold', cab_war: 'barracks', cab_dip: 'summit', cab_affair: 'headline',
   of_alliance: 'summit', of_peace: 'memorial', of_vassal: 'tank', of_tribute: 'gold', of_ultimatum: 'warplan', government: 'trek', sd_border: 'standoff', loom: 'loom', sd_market: 'port', sd_sphere: 'chess', yearend: 'newyear', we_pirates: 'pirate', we_plague: 'plague', af_won: 'triumph', af_lost: 'fallen', af_draw: 'memorial',
   harvest: 'farm', refugees: 'trek', festival: 'stadium', reform: 'summit', incident: 'inf', trade: 'port', strike: 'crowd', scandal: 'gold', quake: 'quake', startup: 'lab', brain: 'university', oilfind: 'oil',
@@ -426,7 +457,7 @@ export const artHtml = (id: string): string => (ART[id] ? `<img class="art" alt=
 export const topicHtml = (kind: string): string => (TOPIC[kind] ? wideArt(TOPIC[kind]) : '');
 /** Blickhöhe im flachen Streifen (0 oben, 100 unten) für Bilder, deren Hauptsache nicht in der Mitte liegt. */
 const FOCUS: Record<string, number> = { kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 12, mtn: 24, triumph: 14, headline: 22, crowd: 38, need: 40, agent: 44, plot: 36, fort: 42, barracks: 36, inf: 48, lab: 40,
-  telescope: 40, stadium: 74, memorial: 24, spy: 60, oil: 44, chess: 44, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, loom: 62, cold0: 26, cold1: 48, cold2: 34, trawler: 54 };
+  telescope: 40, stadium: 74, memorial: 24, spy: 60, oil: 44, chess: 44, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, loom: 62, tariff: 30, stamp: 62, smuggle: 82, blockade: 70, cold0: 26, cold1: 48, cold2: 34, trawler: 54 };
 /** Dasselbe breite Bild nach Bildnamen, etwa für Weltwunder. */
 export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt=""${focus(id)} src="${make(id + '+', W, H, 5, ART[id])}">` : '');
 /** Zartes Bild am rechten Rand einer Fensterleiste. */
