@@ -874,3 +874,5 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 .odds>span:last-of-type{justify-content:flex-end}.odds small{grid-column:1/-1;color:var(--dim)}.odds i.tug{height:8px}
 /* Querformat auf dem Handy: Schmuckbilder in Fenstern flacher, damit der Inhalt ohne Scrollen beginnt */
 @media (max-height:500px) and (min-width:641px){.winbody .cityhead .cityview{height:78px;aspect-ratio:auto;object-fit:cover;object-position:50% 78%}.winbody .tradenet{max-width:400px}.winbody .plenary{height:118px}.win>h2{flex:none;height:46px;min-height:46px;padding-top:0;padding-bottom:0;font-size:21px}}
+/* Offene Entscheidung im Querformat: Karte breiter und enger gesetzt, damit die letzten Knöpfe möglichst ohne Scrollen zu sehen sind */
+@media (max-height:500px) and (min-width:641px){body:has(.right .offer:not(.fold)){--side:min(420px,50vw)}.right .offer.dilemma{padding:9px 14px 10px;font-size:13.5px}.right .offer.dilemma button{padding-top:4px;padding-bottom:4px;min-height:36px}.right .offer.dilemma p{margin:3px 0 5px}}
