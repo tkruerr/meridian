@@ -7,7 +7,7 @@ import { aiDiplomacy, offerDue, power } from './ai-diplomacy';
 import { govern, raiseArmies, spend } from './ai-economy';
 import { DEFAULT_PARAMS, paramsOf, type AiParams } from './ai-params';
 import { RIVAL_PLANS, rivalStep } from './rival';
-import { plea } from './plea';
+import { askPlayer, plea } from './plea';
 import { STYLES, styleOf } from './ai-style';
 import { commandArmies, dropPlan, warPlan } from './ai-war';
 import { alliesOf, relation, vassalsOf } from './diplomacy';
@@ -53,10 +53,10 @@ function think(s: GameState, id: number, p: AiParams): void {
   if (s.cities) aiExtra(s, id, enemies);
   spend(s, id, war, p);
 
-  // Wer nicht klar gewinnt, bittet Verbündete um Hilfe (den Spieler nicht)
+  // Wer nicht klar gewinnt, bittet Verbündete um Hilfe (den Spieler höchstens einmal im Jahr)
   if (war && rand(s) < 0.015) {
     const foe = enemies.find((e) => power(s, e) > 0.7 * power(s, id));
-    if (foe !== undefined) for (const a of alliesOf(s, id)) if (plea(s, id, a, foe)) break;
+    if (foe !== undefined) for (const a of alliesOf(s, id)) if (a === s.player ? askPlayer(s, id, foe) : plea(s, id, a, foe)) break;
   }
 
   // 2. Kleine Machtspiele: Tribut, Aufstände, Kriegshilfe, Eingliederung
