@@ -1,6 +1,15 @@
 // Konkrete Vorschläge für „Lage“: welcher Ausbau in welcher Stadt, welches Abkommen mit wem.
 
-import { ARMY_SIZE, MAX_LEVEL, allianceAnswer, allied, canAlly, enemiesOf, hasTruce, linked, musterRoom, buildBlock, buildCost, canDeclareWar, cellDistance, citiesOf, defensePower, pactBlock, pactSlots, pactsOf, power, warJoiners, type BuildingId, type GameState } from '../sim';
+import { canDeclareWar } from './actions';
+import { defensePower, power } from './ai-diplomacy';
+import { ARMY_SIZE } from './balance';
+import { MAX_LEVEL, buildBlock, buildCost, citiesOf } from './cities';
+import { allianceAnswer, allied, canAlly, linked, warJoiners } from './diplomacy';
+import { cellDistance } from './grid';
+import { musterRoom } from './muster';
+import { enemiesOf, hasTruce } from './state';
+import { pactBlock, pactSlots, pactsOf } from './trade';
+import type { BuildingId, GameState } from './types';
 
 /** Der beste bezahlbare Ausbau: in der größten Stadt mit der niedrigsten Stufe, Fabrik vor Universität. */
 export function bestBuild(s: GameState, p: number): { city: number; b: BuildingId; cost: number } | null {

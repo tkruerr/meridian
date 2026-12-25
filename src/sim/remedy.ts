@@ -1,7 +1,21 @@
 // Abhilfe per Klick für die Warnungen unter „Lage“: Rohstoffe einkaufen, das Land beruhigen, die Kasse sanieren.
 // Jeder Vorschlag ist eine Liste von Befehlen, die sich jetzt auch wirklich ausführen lassen.
 
-import { PROJECTS, RES_BUDGET, WONDERS, WONDER_DAYS, canBuild, creditsOf, loanBlock, loanRate, loanSum, projectCost, rivalDone, stability, wonderBlock, wonderCost, COURSES, MAX_IMPORTS, OCC, RALLY_AMOUNT, TAX, canCourse, canRally, courseCost, enemiesOf, foreignShare, goodsBlock, occOf, rallyCost, relation, resPrice, restBlock, stabTarget, surplus, type ProjectId, type Command, type GameState, type Res } from '../sim';
+import { canRally, rallyCost, type Command } from './actions';
+import { RALLY_AMOUNT } from './balance';
+import { resPrice } from './cities';
+import { relation } from './diplomacy';
+import { creditsOf, loanBlock, loanRate, loanSum } from './loan';
+import { WONDERS, stability, COURSES, TAX } from './mods';
+import { OCC, foreignShare, occOf } from './occupation';
+import { PROJECTS, canBuild, projectCost } from './projects';
+import { canCourse, courseCost, stabTarget } from './realm';
+import { restBlock } from './rest';
+import { enemiesOf } from './state';
+import { RES_BUDGET } from './tech';
+import { MAX_IMPORTS, goodsBlock, surplus } from './trade';
+import type { ProjectId, GameState, Res } from './types';
+import { WONDER_DAYS, rivalDone, wonderBlock, wonderCost } from './wonders';
 import { neighborRisk } from './advice';
 
 export interface Remedy { id: string; cmds: Command[]; v: number; cost: number; n: number }
@@ -56,17 +70,18 @@ const PROJECT_ORDER: readonly ProjectId[] = ['trade', 'reform', 'academy', 'fort
 const WONDER_FIRST = ['expo', 'canal']; // bringen selbst wieder Gold
 export interface Spend { id: 'research' | 'project' | 'wonder' | 'loan'; what: string; target: number; cmds: Command[]; cost: number; gain: number }
 /** Wohin mit dem übrigen Gold? Forschung, ein Großprojekt, ein Weltwunder, zuletzt ein Kredit mit Zinsen. */
-export function bestSpend(s: GameState, p: number): Spend | null {
+export function bestSpend(s: GameState, p: number, only?: readonly Spend['id'][]): Spend | null {
+  const may = (id: Spend['id']) => !only || only.includes(id);
   const k = s.countries[p], st = s.stats[p], inc = Math.max(0.05, st.income);
   if (!s.cities || k.treasury < SPEND_DAYS * inc || enemiesOf(s, p).length) return null;
   const b = k.resBudget ?? 0;
-  if (k.research && b < RES_BUDGET.length - 1 && st.upkeep + (RES_BUDGET[b + 1].cost - RES_BUDGET[b].cost) * inc < 0.85 * inc) return { id: 'research', what: '', target: -1, cmds: [{ t: 'resBudget', level: b + 1 }], cost: (RES_BUDGET[b + 1].cost - RES_BUDGET[b].cost) * inc, gain: Math.round((RES_BUDGET[b + 1].f / RES_BUDGET[b].f - 1) * 100) };
-  const pr = PROJECT_ORDER.find((x) => PROJECTS.includes(x) && canBuild(s, p, x));
+  if (may('research') && k.research && b < RES_BUDGET.length - 1 && st.upkeep + (RES_BUDGET[b + 1].cost - RES_BUDGET[b].cost) * inc < 0.85 * inc) return { id: 'research', what: '', target: -1, cmds: [{ t: 'resBudget', level: b + 1 }], cost: (RES_BUDGET[b + 1].cost - RES_BUDGET[b].cost) * inc, gain: Math.round((RES_BUDGET[b + 1].f / RES_BUDGET[b].f - 1) * 100) };
+  const pr = PROJECT_ORDER.find((x) => may('project') && PROJECTS.includes(x) && canBuild(s, p, x));
   if (pr) return { id: 'project', what: pr, target: -1, cmds: [{ t: 'build', project: pr }], cost: projectCost(s, p), gain: 0 };
   // Kein Wunder, das ein anderer sicher früher fertig hat: Dann wäre das Gold weg
-  const w = WONDERS.filter((x) => wonderBlock(s, p, x.id) === '' && rivalDone(s, p, x.id) > s.day + WONDER_DAYS).sort((x, y) => Number(WONDER_FIRST.includes(y.id)) - Number(WONDER_FIRST.includes(x.id)))[0];
+  const w = WONDERS.filter((x) => may('wonder') && wonderBlock(s, p, x.id) === '' && rivalDone(s, p, x.id) > s.day + WONDER_DAYS).sort((x, y) => Number(WONDER_FIRST.includes(y.id)) - Number(WONDER_FIRST.includes(x.id)))[0];
   if (w) return { id: 'wonder', what: w.id, target: -1, cmds: [{ t: 'wonder', id: w.id }], cost: wonderCost(s, p), gain: 0 };
-  if (creditsOf(s, p).length >= SPEND_LOANS) return null;
+  if (!may('loan') || creditsOf(s, p).length >= SPEND_LOANS) return null;
   let best: Spend | null = null;
   for (const c of s.countries) for (const size of [2, 1, 0]) {
     if (c.id === p || !c.alive || stability(s, c.id) < 50 || relation(s, p, c.id) < 0 || enemiesOf(s, c.id).length || loanBlock(s, p, c.id, size) !== '') continue;

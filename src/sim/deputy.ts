@@ -1,7 +1,9 @@
 // Aufgaben abgeben (nur Spieler): Für vier Bereiche kann er seine Minister entscheiden lassen. Sie handeln vorsichtig, geben
-// nie die letzte Reserve aus und schreiben auf, was sie getan haben. Forderungen der Kräfte und Kriege bleiben beim Spieler.
+// nie die letzte Reserve aus und schreiben auf, was sie getan haben. Sie beantworten Fragen ihres Bereichs und erledigen den
+// Alltag: bauen, handeln, forschen, beruhigen, aufstellen. Kriege, Bündnisse und Forderungen der Kräfte bleiben beim Spieler.
 
-import { applyCommand, type Command } from './actions';
+import { applyCommand, canInvest, canRally, investCost, rallyCost, type Command } from './actions';
+import { bestBuild, bestPact, neighborRisk } from './advice';
 import { afterBlock, afterCost, afterOpen } from './aftermath';
 import { answerGold, answerOpen, answersFor } from './answer';
 import { bubbleOpen, guardCost } from './bubble';
@@ -14,12 +16,17 @@ import { campaignCost, campaignOn, lostOpen } from './election';
 import { firmCost, firmOpen, markets } from './firm';
 import { fallenBlock, fallenOpen, loreChoices, loreDue, raiseCost } from './legend';
 import { openingDue, pushCost, raceRival } from './race';
+import { bestSpend, buyRemedy, calmRemedy, purseRemedy } from './remedy';
 import { launchRisk, spaceCost, spaceOpen } from './space';
+import { shortArmies } from './muster';
+import { enemiesOf } from './state';
+import { canResearch } from './tech';
+import { TECHS } from './techtree';
 import type { DeputyArea, GameState } from './types';
 import { mottoOpen } from './year';
 
 export const AREAS: readonly DeputyArea[] = ['eco', 'science', 'home', 'army'];
-export const DEPUTY_LOG = 6, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2;
+export const DEPUTY_LOG = 8, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2;
 type Pick = [act: string, cmd: Command | null];
 
 const has = (s: GameState, cost: number): boolean => cost <= 0 || s.countries[s.player].treasury - cost >= DEPUTY_RESERVE * Math.max(0.05, s.stats[s.player].income);
@@ -57,6 +64,42 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (captureOpen(s)) yield ['capture', [...when(has(s, mercyCost(s)), 'mercy', { t: 'capture', id: 'mercy' }), ['none', { t: 'capture', id: 'none' }]]];
   }
 }
+type Job = [act: string, cmds: Command[], cost: number, what?: string];
+/** Der Alltag eines Bereichs: Was ein Minister von sich aus anpackt, das Dringende zuerst. */
+function* chores(s: GameState, area: DeputyArea): Generator<Job> {
+  const p = s.player, k = s.countries[p], st = s.stats[p], loss = k.treasury < 0 || st.upkeep >= 0.85 * st.income, peace = !enemiesOf(s, p).length;
+  if (area === 'eco') {
+    const buy = buyRemedy(s, p), purse = loss ? purseRemedy(s, p) : null, pact = bestPact(s, p), build = bestBuild(s, p), loan = bestSpend(s, p, ['loan']);
+    if (buy) yield ['buy', buy.cmds, 0];
+    if (purse?.id === 'raise') yield ['tax', purse.cmds, 0];
+    if (pact >= 0) yield ['pact', [{ t: 'pact', target: pact }], 0];
+    if (build) yield ['build', [{ t: 'city', city: build.city, b: build.b }], build.cost, 'b_' + build.b];
+    if (peace && canInvest(s, p)) yield ['invest', [{ t: 'invest' }], investCost(s, p)];
+    if (loan) yield ['loan', loan.cmds, loan.cost];
+  } else if (area === 'science') {
+    const id = k.research ? undefined : TECHS.find((x) => canResearch(s, p, x.id))?.id, x = bestSpend(s, p, ['research', 'project', 'wonder']);
+    if (id) yield ['study', [{ t: 'research', id }], 0, 'tech_' + id];
+    if (x) yield [x.id, x.cmds, x.id === 'research' ? 0 : x.cost, x.id === 'project' ? 'proj_' + x.what : x.id === 'wonder' ? 'wo_' + x.what : undefined];
+  } else if (area === 'home') {
+    const calm = (k.stab ?? 60) < 45 ? calmRemedy(s, p) : null;
+    if (calm) yield ['calm', calm.cmds, calm.cost];
+    if ((k.weary ?? 0) >= 0.4 && canRally(s, p)) yield ['calm', [{ t: 'rally' }], rallyCost(s, p)];
+  } else {
+    const n = shortArmies(s) || (neighborRisk(s, p)?.armies ?? 0), purse = loss ? purseRemedy(s, p) : null;
+    if (n) yield ['raise', Array.from({ length: n }, (): Command => ({ t: 'recruit' })), 0];
+    else if (purse?.id === 'rest') yield ['rest', purse.cmds, 0];
+  }
+}
+function work(s: GameState, area: DeputyArea): void {
+  const d = s.deputy!;
+  for (const [act, cmds, cost, what] of chores(s, area)) {
+    if (!has(s, cost) || !cmds.filter((c) => applyCommand(s, s.player, c)).length) continue;
+    // Alltag steht nur im Protokoll und unterbricht nicht; Gleiches hintereinander zählt als ein Eintrag
+    const last = d.log[0], same = last && last.topic === 'work' && last.act === act && last.what === what;
+    d.log = [{ day: s.day, area, topic: 'work', act, ...(what ? { what } : {}) }, ...(same ? d.log.slice(1) : d.log)].slice(0, DEPUTY_LOG);
+    return; // eins nach dem anderen
+  }
+}
 export const deputyOn = (s: GameState, a: DeputyArea): boolean => !!s.deputy?.on.includes(a);
 export function setDeputy(s: GameState, area: DeputyArea, on: boolean): boolean {
   if (!AREAS.includes(area) || deputyOn(s, area) === on) return false;
@@ -67,6 +110,7 @@ export function setDeputy(s: GameState, area: DeputyArea, on: boolean): boolean 
 export function deputyStep(s: GameState): void {
   const p = s.player, d = s.deputy;
   if (!d?.on.length || p < 0 || !s.countries[p]?.alive || s.exile) return;
+  if (s.cities && s.day % DEPUTY_EVERY === 0) for (const area of d.on) work(s, area);
   for (const area of d.on) for (const [topic, picks, what] of asked(s, area)) {
     const hit = picks.find(([, cmd]) => cmd && applyCommand(s, p, cmd));
     if (!hit?.[0]) continue;
