@@ -398,6 +398,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'leagueAsk': if (e.to === p) { key = 'ev_leagueAsk'; ids = { c: e.from }; cls = 'good'; } break;
       case 'yieldAsk': if (e.to === p) { key = 'ev_yieldAsk'; ids = { c: e.from }; cls = 'good'; } break;
       case 'pleaAsk': if (e.to === p) { key = 'ev_pleaAsk'; ids = { c: e.from, foe: e.foe }; } break;
+      case 'alert': if (e.to === p) { key = 'ev_alert'; ids = { c: e.by }; } break;
       case 'court': if (e.to === p) { key = e.left ? 'ev_courtLeft' : 'ev_court'; ids = { c: e.by, a: e.ally }; cls = 'bad'; } break;
       case 'rival': if (e.to === p) { key = e.on ? 'ev_rival' : 'ev_rivalEnd'; ids = { c: e.from }; cls = e.on ? 'bad' : 'good'; } break;
       case 'massing': if (e.to === p) { key = !e.on ? 'ev_massingEnd' : s.stats[p].neighbors.includes(e.from) ? 'ev_massing' : 'ev_massingSea'; ids = { c: e.from }; cls = e.on ? 'bad' : 'good'; } break;

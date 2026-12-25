@@ -52,6 +52,19 @@
     }
   },
   {
+    "id": "2026-12-25-alarm",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Gegner bemerken deinen Aufmarsch",
+      "en": "Opponents notice your build-up"
+    },
+    "text": {
+      "de": "Stehen deine Truppen lange an einer Grenze, rüstet das Nachbarland auf und sucht Verbündete. Überraschung zahlt sich aus.",
+      "en": "If your troops stay at a border for long, the neighbour arms itself and looks for allies. Surprise pays off."
+    }
+  },
+  {
     "id": "2026-12-25-wettlauf",
     "date": "2026-12-25",
     "image": "air",

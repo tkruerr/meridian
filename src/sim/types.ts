@@ -42,6 +42,7 @@ export interface Country {
   nextYield?: number; // frühester Spieltag für das nächste Angebot zur Unterwerfung (surrender.ts)
   nextPlea?: number; // frühester Spieltag für die nächste Bitte um Kriegshilfe (plea.ts)
   courting?: number; // zuletzt umworbenes Land (court.ts)
+  nextAlert?: number; // Meldung an den Spieler, dass dieses Land seinen Aufmarsch bemerkt hat (ai-alert.ts)
   nextCourt?: number; // frühester Tag für das nächste Abwerben (court.ts)
   rival?: number; // KI: Erzrivale (rival.ts)
   id: number;
@@ -346,6 +347,7 @@ export type GameEvent =
   | { type: 'leagueAsk'; from: number; to: number } // ein Staatenbund lädt den Spieler ein
   | { type: 'yieldAsk'; from: number; to: number } // ein geschlagener Gegner bietet dem Spieler die Unterwerfung an
   | { type: 'pleaAsk'; from: number; to: number; foe: number } // ein Verbündeter bittet den Spieler um Kriegshilfe
+  | { type: 'alert'; by: number; to: number } // ein Land hat den Aufmarsch des Spielers bemerkt
   | { type: 'court'; by: number; to: number; ally: number; left: boolean } // ein Rivale umwirbt einen Verbündeten des Spielers
   | { type: 'rival'; from: number; to: number; on: boolean } // ein Bot erklärt den Spieler zum Erzrivalen oder legt die Rivalität bei
   | { type: 'massing'; from: number; to: number; on: boolean } // Bot sammelt Truppen an der Grenze oder bläst es ab

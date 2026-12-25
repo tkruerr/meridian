@@ -276,6 +276,8 @@ Großmächte haben auch ferne Erzrivalen. Ein Rivale umwirbt deine Verbündeten:
 
 Inseln sind nicht mehr sicher: Mit klarer Übermacht plant ein Bot auch Landungen gegen nahe Länder übers Meer. Zwerginseln lässt er in Ruhe.
 
+Sammelst du Truppen an einer Grenze, bemerkt das Land den Aufmarsch: Es rüstet auf, sichert die Stelle und sucht Verbündete. Wer überraschen will, greift schnell an.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.
