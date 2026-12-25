@@ -67,6 +67,8 @@ import { exileAct } from './exile';
 import { answerDemand } from './faction';
 import { dropRole, setRole } from './role';
 import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
+import { defaultLoan, forgive, lend, loanWar, repay } from './loan';
+import { showdownAct, type ShowdownAct } from './showdown';
 import { bump } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -147,6 +149,9 @@ export type Command =
   | { t: 'subsidize'; target: number }
   | { t: 'answerPlea'; help: boolean }
   | { t: 'plea'; target: number; foe: number }
+  | { t: 'showdown'; act: ShowdownAct }
+  | { t: 'borrow' | 'lend'; target: number; size: number }
+  | { t: 'repay' | 'default' | 'forgive'; target: number }
   | { t: 'answerTribute'; target: number; pay: boolean }
   | { t: 'annex'; target: number }
   | { t: 'merge'; ids: number[] }
@@ -316,6 +321,18 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && answerPlea(s, cmd.help);
     case 'plea':
       return plea(s, who, cmd.target, cmd.foe);
+    case 'showdown':
+      return who === s.player && showdownAct(s, cmd.act);
+    case 'borrow':
+      return who === s.player && lend(s, cmd.target, who, cmd.size);
+    case 'lend':
+      return who === s.player && lend(s, who, cmd.target, cmd.size);
+    case 'repay':
+      return repay(s, who, cmd.target);
+    case 'default':
+      return who === s.player && defaultLoan(s, who, cmd.target);
+    case 'forgive':
+      return forgive(s, who, cmd.target);
     case 'subsidize':
       return subsidize(s, who, cmd.target);
     case 'demandTribute':
@@ -348,6 +365,7 @@ export function declareWar(s: GameState, a: number, b: number): boolean {
   if (!canDeclareWar(s, a, b)) return false;
   openWar(s, a, b, relation(s, a, b));
   onWarDeclared(s, a, b);
+  loanWar(s, a, b);
   if (a === s.player) bump(s, 'declared');
   return true;
 }

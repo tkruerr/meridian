@@ -1,0 +1,23 @@
+// Tipps: nur im Frieden, jeder einmal, Texte in beiden Sprachen.
+import fs from 'node:fs';
+import { expect, it } from 'vitest';
+import { buildScenario } from '../src/data/scenario';
+import { createGame, tick } from '../src/sim';
+import { openWar } from '../src/sim/diplomacy';
+import { deFront, enFront } from '../src/ui/i18n-front';
+import { FEATURES, featureTip } from '../src/ui/tips';
+
+const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
+it('Ein Tipp nach dem anderen, im Krieg keiner', () => {
+  const s = createGame(buildScenario(read('modern'), read('modern-extras')), 5, { aiAggression: 0 }), seen = new Set<string>();
+  const p = (s.player = s.countries.findIndex((c) => c.tag === 'POL'));
+  for (let d = 0; d < 260; d++) {
+    tick(s);
+    const f = d % 20 === 0 ? featureTip(s, seen) : null;
+    if (f) { expect(seen.has('f_' + f.id)).toBe(false); seen.add('f_' + f.id); }
+  }
+  expect(seen.size).toBeGreaterThanOrEqual(5);
+  openWar(s, p, s.countries.findIndex((c) => c.tag === 'CZE'));
+  expect(featureTip(s, new Set())).toBe(null);
+});
+it('Texte', () => { for (const f of FEATURES) for (const x of [deFront, enFront] as Record<string, string>[]) expect(x['tip_f_' + f.id], f.id).toBeTruthy(); });

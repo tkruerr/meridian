@@ -1,0 +1,61 @@
+// Machtproben: Beginn, Erhöhen, Kompromiss, Nachgeben, Krieg, Speichern.
+import fs from 'node:fs';
+import { expect, it } from 'vitest';
+import { buildScenario } from '../src/data/scenario';
+import { applyCommand, createGame, enemiesOf, loadGame, saveGame, sdChance, sdSeen, sdFights, tick, type Showdown } from '../src/sim';
+import { showdownStep } from '../src/sim/showdown';
+import { relation } from '../src/sim/diplomacy';
+import { deFront, enFront } from '../src/ui/i18n-front';
+
+const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
+const scn = buildScenario(read('modern'), read('modern-extras'));
+function setup(d: Partial<Showdown> = {}) {
+  const s = createGame(scn, 5, { aiAggression: 0 }), id = (t: string) => s.countries.findIndex((c) => c.tag === t);
+  const p = (s.player = id('POL')), foe = id('ROU');
+  s.countries[p].treasury = 1e4;
+  s.showdown = { foe, stake: 'border', third: -1, round: 0, nerve: 0, since: 1, until: 30, ...d };
+  return { s, p, foe };
+}
+it('Beginnt von selbst und übersteht das Speichern', () => {
+  const s = createGame(scn, 5, { aiAggression: 0 });
+  s.player = s.countries.findIndex((c) => c.tag === 'POL');
+  for (let d = 0; d < 900 && !s.showdown; d++) { tick(s); if (s.dilemma) applyCommand(s, s.player, { t: 'dilemma', opt: 1 }); }
+  expect(s.showdown).toBeTruthy();
+  expect(loadGame(saveGame(s)).showdown).toEqual(s.showdown);
+});
+it('Die gezeigte Spanne enthält die wahre Chance, Kundschafter zeigen sie genau', () => {
+  for (let i = 0; i < 40; i++) { const { s } = setup({ since: i, nerve: i - 20 }), [lo, hi] = sdSeen(s, s.showdown!), c = sdChance(s, s.showdown!); expect(lo).toBeLessThanOrEqual(c); expect(hi).toBeGreaterThanOrEqual(c); }
+  const { s, p } = setup();
+  expect(applyCommand(s, p, { t: 'showdown', act: 'scout' })).toBe(true);
+  expect(sdSeen(s, s.showdown!)[0]).toBe(sdChance(s, s.showdown!));
+});
+it('Gewinnen bringt einen Kriegsgrund, Nachgeben und Fristablauf kosten Stabilität', () => {
+  let won = false;
+  for (let i = 0; i < 60 && !won; i++) { const { s, p, foe } = setup({ since: i, nerve: -40 }); applyCommand(s, p, { t: 'showdown', act: 'raise' }); if (!s.showdown) { won = true; expect(s.claims).toContainEqual({ a: p, b: foe, until: s.day + 365 }); } }
+  expect(won).toBe(true);
+  const a = setup(), stab = a.s.countries[a.p].stab ?? 60;
+  applyCommand(a.s, a.p, { t: 'showdown', act: 'yield' });
+  expect(a.s.countries[a.p].stab).toBeLessThan(stab);
+  const b = setup(); b.s.day = 40; showdownStep(b.s);
+  expect(b.s.showdown).toBeUndefined();
+  expect(b.s.claims?.[0].a).toBe(b.foe);
+});
+it('Kompromiss erst ab Runde zwei, die letzte Runde endet immer', () => {
+  const { s, p, foe } = setup();
+  expect(applyCommand(s, p, { t: 'showdown', act: 'deal' })).toBe(false);
+  s.showdown!.round = 1; s.showdown!.nerve = -20;
+  const r = relation(s, p, foe);
+  expect(applyCommand(s, p, { t: 'showdown', act: 'deal' })).toBe(true);
+  expect(relation(s, p, foe)).toBeGreaterThan(r);
+  let wars = 0;
+  for (let i = 0; i < 30; i++) {
+    const x = setup({ since: i, round: 2, nerve: 40 });
+    x.s.countries[x.foe].manpower = 1e6;
+    const fights = sdFights(x.s, x.s.showdown!);
+    applyCommand(x.s, x.p, { t: 'showdown', act: 'raise' });
+    expect(x.s.showdown).toBeUndefined();
+    if (enemiesOf(x.s, x.p).includes(x.foe)) { wars++; expect(fights).toBe(true); }
+  }
+  expect(wars).toBeGreaterThan(0);
+});
+it('Texte in beiden Sprachen', () => { for (const k of Object.keys(deFront).filter((x) => /^(sd|ev_sd)/.test(x))) expect((enFront as Record<string, string>)[k], k).toBeTruthy(); });

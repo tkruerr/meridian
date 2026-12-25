@@ -1,0 +1,24 @@
+// Tipps zu den Möglichkeiten des Spiels: einer nach dem anderen, im Frieden und nur, wenn er gerade etwas nützt.
+
+import { ROLES, SPY_OPS, WONDERS, enemiesOf, focusBlock, foundBlock, leagueOf, roleBlock, roleCities, roleSlots, citiesOf, shieldOffers, canSpy, wonderBlock, type GameState } from '../sim';
+import type { WindowId } from './windows';
+
+export const FEATURE_GAP = 45; // Tage zwischen zwei Tipps
+interface Feature { id: string; w: WindowId; from: number; when: (s: GameState, p: number) => boolean }
+export const FEATURES: readonly Feature[] = [
+  { id: 'ambition', w: 'missions', from: 5, when: (s) => !!s.ambitionOffer?.length && !s.ambition },
+  { id: 'era', w: 'missions', from: 30, when: (s, p) => !!s.era && focusBlock(s, p) === '' },
+  { id: 'faction', w: 'state', from: 10, when: (s) => !!s.factions?.demand },
+  { id: 'insight', w: 'research', from: 60, when: (s, p) => !!s.countries[p].research },
+  { id: 'role', w: 'cities', from: 90, when: (s, p) => roleCities(s, p).length < roleSlots(s, p) && citiesOf(s, p).some((i) => ROLES.some((r) => roleBlock(s, p, i, r) === '')) },
+  { id: 'loan', w: 'trade', from: 100, when: (s, p) => !s.loans?.length && s.countries[p].treasury < 15 * s.stats[p].income },
+  { id: 'shield', w: 'state', from: 120, when: (s, p) => s.stats[p].cells < 60 && shieldOffers(s, p).some((o) => o.why === 'ok') },
+  { id: 'league', w: 'council', from: 150, when: (s, p) => !leagueOf(s, p) && foundBlock(s, p) === '' },
+  { id: 'spy', w: 'spy', from: 200, when: (s, p) => s.countries.some((c) => c.id !== p && c.alive && canSpy(s, p, c.id)) && SPY_OPS.length > 0 },
+  { id: 'wonder', w: 'wonders', from: 250, when: (s, p) => WONDERS.some((x) => wonderBlock(s, p, x.id) === '') },
+];
+export function featureTip(s: GameState, seen: ReadonlySet<string>): Feature | null {
+  const p = s.player;
+  if (!s.cities || p < 0 || !s.countries[p]?.alive || enemiesOf(s, p).length) return null;
+  return FEATURES.find((f) => !seen.has('f_' + f.id) && s.day >= f.from && f.when(s, p)) ?? null;
+}

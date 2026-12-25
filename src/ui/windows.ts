@@ -20,6 +20,7 @@ import { shieldHtml } from './shield';
 import { occupationHtml } from './occupation';
 import { ambitionHtml } from './goals';
 import { eraHtml } from './era';
+import { loanHtml } from './loan';
 
 export const WINDOWS = ['research', 'cities', 'trade', 'state', 'military', 'spy', 'council', 'wonders', 'missions'] as const;
 export type WindowId = (typeof WINDOWS)[number];
@@ -57,11 +58,11 @@ function fxHtml(fx: Fx, c: WinCtx): string {
   if (!list.length) return `<span class="hint">${c.esc(t('fxNone'))}</span>`;
   return list.map(([k, v]) => `<span class="fx ${(v > 0) !== LESS_IS_GOOD.has(k) ? 'good' : 'bad'}">${c.esc(fxText({ [k]: v }))}</span>`).join(' ');
 }
-const cmdBtn = (c: WinCtx, label: string, cmd: Command, why = '', title = '', cls = '', pressed?: boolean): string =>
+export const cmdBtn = (c: WinCtx, label: string, cmd: Command, why = '', title = '', cls = '', pressed?: boolean): string =>
   `<button data-cmd="${c.esc(JSON.stringify(cmd))}" ${why ? 'disabled' : ''} class="${cls}" ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} title="${c.esc([why, title].filter(Boolean).join(' · '))}">${label}</button>`;
-const bar = (v: number, cls = '') => `<span class="bar ${cls}"><i style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>`;
+export const bar = (v: number, cls = '') => `<span class="bar ${cls}"><i style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>`;
 const hint = (c: WinCtx, text: string, cls = '') => `<p class="hint ${cls}">${c.esc(text)}</p>`;
-const flag = (c: WinCtx, id: number) => flagHtml(c.s.countries[id]);
+export const flag = (c: WinCtx, id: number) => flagHtml(c.s.countries[id]);
 export const cityName = (s: GameState, i: number, lang: 'de' | 'en') => s.cities?.[i]?.[lang] ?? '?';
 export const motionName = (kind: string, target: number, name: (id: number) => string) => t('m_' + kind, { c: target >= 0 ? name(target) : '…' });
 
@@ -171,7 +172,7 @@ function trade(c: WinCtx): string {
   return `<h3>${esc(t('tradeRes'))}</h3><ul class="rows">${rows}</ul>
     <h3>${esc(t('pacts', { n: pacts.length, max }))}</h3>${mine ? `<ul class="rows">${mine}</ul>` : ''}
     ${offers.length ? `<div class="row">${offers.map((o) => cmdBtn(c, `${flag(c, o)}${esc(t('pactOffer', { c: c.name(o) }))}`, { t: 'pact', target: o })).join('')}</div>` : pacts.length < max ? hint(c, t('pactNone')) : ''}${hint(c, t('pactHint'))}
-    ${contracts ? `<h3>${esc(t('contracts'))}</h3><ul class="rows">${contracts}</ul>` : ''}${hint(c, t('tradeSum', { a: fmt(st.tradeIncome ?? 0), b: fmt(st.tradeCost ?? 0) }))}`;
+    ${contracts ? `<h3>${esc(t('contracts'))}</h3><ul class="rows">${contracts}</ul>` : ''}${hint(c, t('tradeSum', { a: fmt(st.tradeIncome ?? 0), b: fmt(st.tradeCost ?? 0) }))}${loanHtml(c)}`;
 }
 
 // ---------- Staat ----------

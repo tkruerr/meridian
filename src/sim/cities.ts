@@ -226,10 +226,13 @@ export function applyWorldStats(s: GameState): void {
       B.tradeCost! += p; B.sup![t.r]++;
     }
   }
+  const loans = (s.loans ?? []).filter((l) => s.countries[l.a].alive && s.countries[l.b].alive);
   for (const c of s.countries) {
     const x = s.stats[c.id];
     x.income += x.tradeIncome!;
     x.resCost = Math.max(0, x.income) * RES_BUDGET[c.resBudget ?? 0].cost;
     x.upkeep += x.tradeCost! + x.resCost;
   }
+  // Raten zuletzt, damit sie weder Handel noch Forschungsbudget verändern
+  for (const l of loans) { s.stats[l.a].income += l.pay; s.stats[l.b].upkeep += l.pay; }
 }
