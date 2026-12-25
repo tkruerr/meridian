@@ -14,6 +14,7 @@ import { blocTags } from '../src/sim/blocs';
 import type { Country } from '../src/sim/types';
 import { updateStats } from '../src/sim/state';
 import { contain, power } from '../src/sim/ai-diplomacy';
+import { netIncome } from '../src/sim/ai-economy';
 import { guarantees, relBaseline, relation, rumpLand } from '../src/sim';
 
 describe('Bots', () => {
@@ -143,6 +144,27 @@ describe('Bots', () => {
     expect(s.countries[p].alive).toBe(true);
     expect(s.countries[p].overlord).toBe(-1);
     expect(s.stats[p].cells).toBeGreaterThanOrEqual(Math.floor(size / 3)); // ein Drittel des Landes bleibt
+  });
+
+  it('Vasallen ziehen den Tribut ab, bevor sie ihr Heer planen, und reiche Länder geben mehr aus', () => {
+    const s = createGame(scenario(), 3, { aiAggression: 0 }), id = (t: string) => s.countries.findIndex((c) => c.tag === t), v = id('POL'), de = id('DEU');
+    const own = s.stats[v].income, lord = s.stats[de].income;
+    expect(netIncome(s, v)).toBeCloseTo(own);
+    s.countries[v].overlord = de;
+    expect(netIncome(s, v)).toBeLessThan(own * 0.95);
+    expect(netIncome(s, v) + netIncome(s, de)).toBeCloseTo(own + lord); // der Tribut kommt beim Lehnsherrn an
+    s.countries[v].overlord = -1;
+    (s.treaties ??= []).push({ kind: 'repar', by: de, on: v, until: s.day + 999 });
+    expect(netIncome(s, v)).toBeCloseTo(own * 0.85);
+    s.treaties = [];
+    const grow = (gold: number) => {
+      const x = loadGame(saveGame(s));
+      x.countries[v].treasury = gold; x.countries[v].manpower = 1e6;
+      const n = x.stats[v].armies;
+      for (let d = 0; d < 60; d++) tick(x);
+      return x.stats[v].armies - n;
+    };
+    expect(grow(own * 4000)).toBeGreaterThan(grow(own * 40));
   });
 
   it('ist der Sammelplatz unerreichbar, wird das Ziel vorerst vergessen', () => {

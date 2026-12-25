@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-25-haushalt",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Bots können besser rechnen",
+      "en": "Bots are better with money"
+    },
+    "text": {
+      "de": "Vasallen planen ihren Tribut ein und gehen seltener pleite. Reiche Sieger horten ihr Gold nicht mehr, sondern rüsten und bauen.",
+      "en": "Vassals budget for tribute and go broke less often. Rich victors no longer hoard gold but arm and build instead."
+    }
+  },
+  {
     "id": "2026-12-25-handelskrieg",
     "date": "2026-12-25",
     "image": "sea",
