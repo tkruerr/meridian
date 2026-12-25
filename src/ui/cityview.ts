@@ -2,6 +2,7 @@
 
 import { at, blob, jet, limb, poly, soldier, type Ctx } from '../render/scenes';
 import type { BuildingId, City } from '../sim';
+import { landmarkOn } from '../render/landmarks';
 import { make } from './art';
 
 const W = 680, H = 132, G = 112, INK = '#0c1423', GOLD = '#e6b93f', IVORY = '#f4efe3';
@@ -45,6 +46,8 @@ function draw(g: Ctx, city: City, coastal: boolean, lv: (b: BuildingId) => numbe
     g.strokeStyle = 'rgba(244,239,227,.35)'; for (let i = 0; i < 14; i++) limb(g, 1, shore + r(i + 90) * 160, G + 3 + (i % 5) * 3.4, shore + r(i + 90) * 160 + 14, G + 3 + (i % 5) * 3.4);
     g.fillStyle = INK; poly(g, shore - 30, H, shore - 30, G, shore - 6, G, shore + 4, H);
   }
+  const hill = city.de === 'Kapstadt'; // der Tafelberg steht hinter der Stadt
+  if (hill) { g.fillStyle = '#5d6f6a'; poly(g, 150, G, 214, G - 44, 238, G - 82, 424, G - 82, 448, G - 44, 514, G); g.fillStyle = 'rgba(255,240,205,.14)'; poly(g, 238, G - 82, 424, G - 82, 430, G - 73, 232, G - 73); }
   // Innenstadt mit erleuchteten Fenstern
   const n = 5 + Math.round(big * 11), x0 = 330 - n * 8.5;
   for (let i = 0; i < n; i++) {
@@ -56,6 +59,8 @@ function draw(g: Ctx, city: City, coastal: boolean, lv: (b: BuildingId) => numbe
   }
   g.fillStyle = near; // Vororte
   for (let i = 0; i < 26; i++) { const x = r(i + 200) * (shore - 40), h = 6 + r(i + 230) * 7; if (x > x0 - 14 && x < x0 + n * 17) continue; g.fillRect(x, G - h, 14, h); poly(g, x - 2, G - h, x + 7, G - h - 6, x + 16, G - h); }
+
+  if (!hill) landmarkOn(g, city.de, 330, G + 1, 3.4);
 
   const fort = lv('fort'), bar = lv('barracks'), fac = lv('factory'), uni = lv('university'), port = lv('port'), air = lv('airbase');
   if (air) { // Rollfeld, Kontrollturm, startende Jets
