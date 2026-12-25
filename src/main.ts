@@ -1865,6 +1865,13 @@ function strengthWord(c: number, p: number): string {
   return r < 0.4 ? 'str_muchWeaker' : r < 0.8 ? 'str_weaker' : r <= 1.25 ? 'str_equal' : r <= 2.5 ? 'str_stronger' : 'str_muchStronger';
 }
 
+/** Ansicht der Hauptstadt über dem Landesnamen; steht der Feind davor, zeigt sie die Belagerung. */
+function capitalView(c: number): string {
+  const k = s.countries[c], i = k.alive ? s.cities?.findIndex((x) => x.cell === k.capital) ?? -1 : -1, x = s.cities?.[i];
+  if (!x || s.owner[x.cell] !== c) return '';
+  return `<figure class="capital">${cityView(x, harborCell(s, i) >= 0, '', { snow: snowy(s, x.cell), siege: started && capitalBesieged(s, c) })}<figcaption>${esc(x[lang()])}</figcaption></figure>`;
+}
+
 function sidePanel(): string {
   const p = s.player;
   const out: string[] = [];
@@ -1882,7 +1889,7 @@ function sidePanel(): string {
   if (c < 0 && s.exile) return out.join('') + exileHtml(winCtx());
   if (c >= 0) {
     const k = s.countries[c], st = s.stats[c];
-    out.push(`<h2 class="land">${flagHtml(k, 'huge')}<span>${esc(countryName(k, lang()))}${k.alive ? `<small>${esc(t('rankOf', { n: rankOf(c) }))}</small>` : ''}</span></h2>
+    out.push(`${capitalView(c)}<h2 class="land">${flagHtml(k, 'huge')}<span>${esc(countryName(k, lang()))}${k.alive ? `<small>${esc(t('rankOf', { n: rankOf(c) }))}</small>` : ''}</span></h2>
       ${k.alive ? landFacts(c) : ''}`);
     if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>${unrestHint(c)}`);
     else if (started && p >= 0) {
@@ -2176,7 +2183,7 @@ function diploButtons(c: number): string {
       b.push(`<button data-a="tribute" data-v="${c}" ${canDemandTribute(s, p, c) ? '' : 'disabled'} title="${esc(why + ' ' + t('tributeHint'))}">${icon('Coins')}${esc(t('demandTribute', { gold: fmt(tributeAmount(s, c)) }))}</button>`);
     }
     const wait = s.countries[p].nextImprove > s.day;
-    b.push(`<button data-a="improve" data-v="${c}" ${canImproveRelations(s, p, c) ? '' : 'disabled'}>${esc(wait ? t('improveWait', { date: fdate(s.countries[p].nextImprove) }) : t('improve', { cost: fmt(improveCost(s, p)) }))}</button>`);
+    b.push(`<button data-a="improve" data-v="${c}" ${canImproveRelations(s, p, c) ? '' : 'disabled'}>${icon('Heart')}${esc(wait ? t('improveWait', { date: fdate(s.countries[p].nextImprove) }) : t('improve', { cost: fmt(improveCost(s, p)) }))}</button>`);
   }
   // Handelskrieg: Einzelheiten und Ziele stehen im Handelsfenster
   const sq = squeezeBlock(s, c);
@@ -2210,7 +2217,7 @@ function diploButtons(c: number): string {
     b.push(`<button data-a="incite" data-v="${c}" ${canIncite(s, p, c) ? '' : 'disabled'} title="${esc(t('inciteHint', { list: names(restless) }))}">${icon('Flag')}${esc(label)}</button>`);
   }
   if (s.countries[p].overlord >= 0 && s.countries[p].overlord !== c) hint = t('vassalHint', { o: name(s.countries[p].overlord) });
-  return `<div class="row">${b.join('')}</div>${warHint ? `<p class="hint bad">${esc(warHint)}</p>` : ''}${pleaHint ? `<p class="hint ${pleaHint.ok ? 'good' : ''}">${esc(pleaHint.text)}</p>` : ''}${allyHint ? `<p class="hint ${allyHint.ok ? 'good' : ''}">${esc(allyHint.text)}</p>` : ''}${hint ? `<p class="hint">${esc(hint)}</p>` : ''}`;
+  return `<div class="row deal">${b.join('').replace(/ (Gold|gold)\)/g, '\u00a0$1)')}</div>${warHint ? `<p class="hint bad">${esc(warHint)}</p>` : ''}${pleaHint ? `<p class="hint ${pleaHint.ok ? 'good' : ''}">${esc(pleaHint.text)}</p>` : ''}${allyHint ? `<p class="hint ${allyHint.ok ? 'good' : ''}">${esc(allyHint.text)}</p>` : ''}${hint ? `<p class="hint">${esc(hint)}</p>` : ''}`;
 }
 
 function goalPicker(c: number): string {
