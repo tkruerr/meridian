@@ -306,6 +306,8 @@ Beim **Haushalt** rechnen die Bots mit dem, was wirklich übrig bleibt: Vasallen
 
 **Helfer halten durch:** Wer einem Freund im Krieg beisteht, schließt von sich aus keinen Sonderfrieden, solange dieser noch kämpft. Er steigt erst aus, wenn er selbst schwer verliert, kriegsmüde ist oder der Krieg länger als 300 Tage dauert.
 
+**Gründe für einen Angriff:** Meldet die Aufklärung einen Aufmarsch, nennt sie auch den wichtigsten Grund: altes Kernland, Rivalität, dein Heer ist anderswo gebunden, schlechte Beziehungen, deine Schwäche oder lohnende Beute.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.

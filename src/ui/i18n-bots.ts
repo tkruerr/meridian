@@ -1,8 +1,10 @@
 // Texte zum Verhalten der Bots. Wird in i18n.ts mit den übrigen Texten zusammengeführt.
 
 export const deBots = {
-  ev_massing: 'Aufklärung: {{c}} zieht Truppen an unserer Grenze zusammen. Verstärke die Grenze oder suche Verbündete, das kann den Angriff noch verhindern',
-  ev_massingSea: 'Aufklärung: {{c}} zieht Truppen an seiner Küste zusammen und bereitet eine Landung bei uns vor. Verstärke deine Küste oder suche Verbündete',
+  ev_massing: 'Aufklärung: {{c}} zieht Truppen an unserer Grenze zusammen. Verstärke die Grenze oder suche Verbündete, das kann den Angriff noch verhindern. {{why}}',
+  ev_massingSea: 'Aufklärung: {{c}} zieht Truppen an seiner Küste zusammen und bereitet eine Landung bei uns vor. Verstärke deine Küste oder suche Verbündete. {{why}}',
+  mw_land: 'Grund: Es will sein altes Kernland zurück', mw_rival: 'Grund: Es sieht dich als Erzrivalen', mw_busy: 'Grund: Dein Heer ist in einem anderen Krieg gebunden, ein Frieden dort kann es umstimmen',
+  mw_hate: 'Grund: Eure Beziehungen sind sehr schlecht', mw_weak: 'Grund: Dein Heer ist viel schwächer, neue Truppen können es abschrecken', mw_gain: 'Grund: Dein Land ist eine lohnende Beute',
   ev_massingEnd: '{{c}} zieht seine Truppen wieder ab',
   ev_autoPause_massing: 'Spiel angehalten: Ein Angriff wird vorbereitet (Leertaste spielt weiter)',
   newsBots: 'Klügere Gegner: Sie sammeln Truppen, greifen gemeinsam an, schützen ihre Hauptstadt und halten zu ihren Freunden. Deine Aufklärung warnt dich vor einem Aufmarsch.',
@@ -42,8 +44,10 @@ export const deBots = {
   sit_massing: '{{c}} sammelt Truppen an deiner Grenze', sit_massingSea: '{{c}} bereitet eine Landung bei dir vor',
 };
 export const enBots: typeof deBots = {
-  ev_massing: 'Reconnaissance: {{c}} is massing troops on our border. Reinforce it or look for allies, that may still prevent the attack',
-  ev_massingSea: 'Reconnaissance: {{c}} is massing troops on its coast and preparing a landing against us. Reinforce your coast or look for allies',
+  ev_massing: 'Reconnaissance: {{c}} is massing troops on our border. Reinforce it or look for allies, that may still prevent the attack. {{why}}',
+  ev_massingSea: 'Reconnaissance: {{c}} is massing troops on its coast and preparing a landing against us. Reinforce your coast or look for allies. {{why}}',
+  mw_land: 'Reason: it wants its old core land back', mw_rival: 'Reason: it sees you as its arch-rival', mw_busy: 'Reason: your army is tied up in another war, peace there may change its mind',
+  mw_hate: 'Reason: your relations are very bad', mw_weak: 'Reason: your army is much weaker, new troops may deter it', mw_gain: 'Reason: your country is a rewarding prize',
   ev_massingEnd: '{{c}} is pulling its troops back',
   ev_autoPause_massing: 'Game paused: an attack is being prepared (space to continue)',
   newsBots: 'Smarter opponents: they mass troops, attack together, guard their capital and stand by their friends. Your reconnaissance warns you of a build-up.',

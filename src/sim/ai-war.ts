@@ -18,7 +18,7 @@ import { aiUltimatum } from './ultimatum';
 import { cellDistance, DIRS8, dxWrap, neighbor } from './grid';
 import { rand } from './rng';
 import { atWar, enemiesOf, hasAccess, hasTruce, isCore } from './state';
-import { NONE, type Army, type GameState } from './types';
+import { NONE, type Army, type GameState, type WarMotive } from './types';
 import { isFleet, unit } from './units';
 
 const SEARCH_NEAR = 6000; // Wegsuche in der Nähe
@@ -329,6 +329,17 @@ export function warAppeal(s: GameState, id: number, n: number, p: AiParams): num
   return back ? v * 1.6 : v;
 }
 
+const HATE_REL = -40, WEAK_POWER = 0.5;
+/** Der wichtigste Grund, aus dem `id` das Land `n` angreifen will. Die Reihenfolge folgt dem Gewicht in `warAppeal`. */
+export function warMotive(s: GameState, id: number, n: number): WarMotive {
+  if (wantsBack(s, id, n)) return 'land';
+  if (s.countries[id].rival === n) return 'rival';
+  const theirs = power(s, n);
+  if (enemiesOf(s, n).reduce((v, e) => v + power(s, e), 0) > theirs * 0.5) return 'busy';
+  if (relation(s, id, n) < HATE_REL) return 'hate';
+  return theirs < WEAK_POWER * power(s, id) ? 'weak' : 'gain';
+}
+
 const SEA_RANGE = 55, SEA_CELLS = 6, SEA_RATIO = 0.6; // Reichweite einer Landung (Zellen zwischen den Hauptstädten); Zwerginseln lohnen nicht; nötige Übermacht, kleiner ist strenger
 /** Ziele übers Meer: nahe Länder auf einer anderen Landmasse (Inseln und ihre Gegenküsten). */
 function seaTargets(s: GameState, id: number): number[] {
@@ -388,7 +399,7 @@ export function warPlan(s: GameState, id: number, p: AiParams, chance: number): 
   if (target === s.player && plan.seen === undefined && near >= all * 0.35) {
     plan.seen = s.day;
     plan.until = Math.max(plan.until, s.day + 2 * WARN_DAYS);
-    s.events.push({ type: 'massing', from: id, to: target, on: true });
+    s.events.push({ type: 'massing', from: id, to: target, on: true, why: warMotive(s, id, target) });
   }
   if (near < all * share || (target === s.player && s.day - (plan.seen ?? s.day) < WARN_DAYS)) return true;
   // Truppen stehen an der Grenze: jetzt wirkt ein Ultimatum am stärksten. Bis zur Antwort bleiben sie dort
