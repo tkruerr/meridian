@@ -79,8 +79,8 @@ export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: num
   for (const w of wonders) { drawLandmark(g, w, right + 11 * u, ground + 2.4 * u, u * 1.1); right += 23 * u; }
   if (site) { // Baustelle eines Weltwunders: Rohbau und Kran
     for (let i = 0; i < 3; i++) g.rect(right + 4 * u, ground - (3 + i * 4) * u, 9 * u, 4 * u).fill({ color: STONE }).stroke({ color: GOLD, width: 0.7 * u });
-    g.moveTo(right + 16 * u, ground + u).lineTo(right + 16 * u, ground - 19 * u).moveTo(right + 20 * u, ground - 17 * u).lineTo(right + 4 * u, ground - 17 * u).lineTo(right + 16 * u, ground - 20 * u).stroke({ color: INK, width: 2.4 * u });
-    g.moveTo(right + 16 * u, ground + u).lineTo(right + 16 * u, ground - 19 * u).moveTo(right + 20 * u, ground - 17 * u).lineTo(right + 4 * u, ground - 17 * u).lineTo(right + 16 * u, ground - 20 * u).stroke({ color: GOLD, width: 1.1 * u });
+    g.moveTo(right + 16 * u, ground + u).lineTo(right + 16 * u, ground - 19 * u).moveTo(right + 20 * u, ground - 17 * u).lineTo(right + 6.5 * u, ground - 17 * u).lineTo(right + 16 * u, ground - 20 * u).stroke({ color: INK, width: 2.4 * u });
+    g.moveTo(right + 16 * u, ground + u).lineTo(right + 16 * u, ground - 19 * u).moveTo(right + 20 * u, ground - 17 * u).lineTo(right + 6.5 * u, ground - 17 * u).lineTo(right + 16 * u, ground - 20 * u).stroke({ color: GOLD, width: 1.1 * u });
   }
   right = wall;
   if (c.b.fort) { // Mauer mit Zinnen vor der Stadt

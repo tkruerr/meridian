@@ -59,6 +59,8 @@ export class MapView {
   private seaLang = '';
   private fxG = new Graphics();
   private fights: { x: number; y: number; big: boolean; sea: boolean }[] = [];
+  private fires = new Map<number, number>(); // Zelle einer Stadt → Tag, an dem der Brand erlischt
+  private fireOf: GameState['cities'];
   private armyG = new Graphics();
   private selG = new Graphics();
   private markG = new Graphics();
@@ -176,7 +178,7 @@ export class MapView {
     this.drawCities(s);
     this.drawRings();
     this.drawArmies(s, selectedArmies);
-    this.drawFights();
+    this.drawFights(s);
     this.drawMarks();
   }
 
@@ -404,9 +406,36 @@ export class MapView {
   }
 
   /** Gefechte: Mündungsfeuer, Einschläge und Rauch, unabhängig vom Spieltempo. */
-  private drawFights(): void {
+  /** Eine eroberte oder umkämpfte Stadt brennt noch einige Tage. */
+  burn(s: GameState, cell: number, days: number): void {
+    if (this.fireOf !== s.cities) { this.fires.clear(); this.fireOf = s.cities; }
+    this.fires.set(cell, Math.max(this.fires.get(cell) ?? 0, s.day + days));
+  }
+  private drawFires(s: GameState): void {
+    const scale = this.viewport.scale.x;
+    if (!this.fires.size || this.fireOf !== s.cities || this.low || scale < SKYLINE_ZOOM) return;
+    const g = this.fxG, b = this.viewport.getVisibleBounds(), u = Math.min(1.9, 0.85 + scale * 0.22) / scale, W = s.W;
+    const now = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.4 : performance.now() / 1000;
+    for (const [cell, end] of this.fires) {
+      if (s.day >= end) { this.fires.delete(cell); continue; }
+      const x = ((cell % W) + 0.5) * CELL, y = (Math.floor(cell / W) + 0.5) * CELL + 2.5 * u;
+      if (x < b.x || y < b.y || x > b.x + b.width || y > b.y + b.height) continue;
+      const force = Math.min(1, (end - s.day) / 25);
+      for (let i = 0; i < 6; i++) { // Rauchfahne, vom Wind nach rechts gezogen
+        const k = (now * 0.16 + i / 6) % 1;
+        g.circle(x + (-3 + k * 16 + Math.sin(k * 6 + i) * 1.6) * u, y - (8 + k * 30) * u, (2.4 + 6.5 * k) * u).fill({ color: 0x15171d, alpha: 0.5 * (1 - k) * (0.4 + 0.6 * force) });
+      }
+      for (let i = 0; i < 3; i++) {
+        const X = x + (i - 1) * 6.4 * u, h = (6 + 2.2 * Math.sin(now * 9 + i * 2.1) + 1.2 * Math.sin(now * 15 + i)) * u * (0.45 + 0.55 * force), w = 2.3 * u, lean = Math.sin(now * 5 + i) * u, base = y - (i === 1 ? 5 : 2) * u;
+        g.moveTo(X - w, base).quadraticCurveTo(X - w * 1.2, base - h * 0.5, X + lean, base - h).quadraticCurveTo(X + w * 1.3, base - h * 0.45, X + w, base).closePath().fill({ color: FIRE });
+        g.moveTo(X - w * 0.5, base).quadraticCurveTo(X - w * 0.6, base - h * 0.3, X + lean * 0.5, base - h * 0.58).quadraticCurveTo(X + w * 0.7, base - h * 0.25, X + w * 0.5, base).closePath().fill({ color: 0xffdf9a });
+      }
+    }
+  }
+  private drawFights(s: GameState): void {
     const g = this.fxG;
     g.clear();
+    this.drawFires(s);
     if (!this.fights.length) return;
     const scale = this.viewport.scale.x, b = this.viewport.getVisibleBounds(), now = performance.now() / 1000;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -655,6 +684,7 @@ export class MapView {
         const [ax, ay] = armySpot(s, a, scale);
         const [bx, by] = armySpot(s, b, scale);
         this.fights.push({ x: (ax + bx) / 2, y: (ay + by) / 2, big: a.owner === s.player || b.owner === s.player, sea: !s.terrain[a.cell] && !s.terrain[b.cell] });
+        for (const at of [a.cell, b.cell]) if (isCity(s, at)) this.burn(s, at, 4);
       }
     }
     for (let k = badge; k < this.badgePool.length; k++) this.badgePool[k].visible = false;
@@ -894,6 +924,13 @@ function diplomacyColors(s: GameState): [number, number, number][] {
 
 const cityCells = new WeakMap<object, Set<number>>();
 /** Zeichenort einer Armee: Wo Städte beschriftet sind, steht sie unter dem Stadtnamen statt auf der Stadt. */
+function isCity(s: GameState, cell: number): boolean {
+  if (!s.cities) return false;
+  let cells = cityCells.get(s.cities);
+  if (!cells) cityCells.set(s.cities, (cells = new Set(s.cities.map((c) => c.cell))));
+  return cells.has(cell);
+}
+
 /** Weltwunder verteilen sich auf die größten Städte ihres Landes, die Hauptstadt zuerst. */
 function wonderSites(s: GameState): Map<City, string[]> {
   const out = new Map<City, string[]>();
@@ -908,9 +945,7 @@ function wonderSites(s: GameState): Map<City, string[]> {
 export function armySpot(s: GameState, a: Army, scale: number): [number, number] {
   const p = armyPos(s, a.cell, a.next, a.progress, s.W), k = Math.min(1, (scale - 0.85) / 0.15);
   if (k <= 0 || !s.cities) return p;
-  let cells = cityCells.get(s.cities);
-  if (!cells) cityCells.set(s.cities, (cells = new Set(s.cities.map((c) => c.cell))));
-  if (cells.has(a.cell)) p[1] += k * (a.next >= 0 ? 1 - a.progress : 1) * (21 / scale + armyRadius(a.strength, scale) * 1.25);
+  if (isCity(s, a.cell)) p[1] += k * (a.next >= 0 ? 1 - a.progress : 1) * (21 / scale + armyRadius(a.strength, scale) * 1.25);
   return p;
 }
 
