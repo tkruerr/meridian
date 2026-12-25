@@ -6,6 +6,7 @@ import { annex, annexCost, canAnnex, canVassalize, aiAcceptsPeace, offerPeace, o
 import { aiDiplomacy, offerDue } from './ai-diplomacy';
 import { govern, raiseArmies, spend } from './ai-economy';
 import { DEFAULT_PARAMS, paramsOf, type AiParams } from './ai-params';
+import { RIVAL_PLANS, rivalStep } from './rival';
 import { STYLES, styleOf } from './ai-style';
 import { commandArmies, dropPlan, warPlan } from './ai-war';
 import { alliesOf, relation, vassalsOf } from './diplomacy';
@@ -40,6 +41,7 @@ export function aiStep(s: GameState): void {
 function think(s: GameState, id: number, p: AiParams): void {
   const c = s.countries[id];
   const st = s.stats[id];
+  if (s.cities) rivalStep(s, id);
   const acted = aiDiplomacy(s, id);
   const enemies = enemiesOf(s, id), war = enemies.length > 0;
   if (war && c.plan) { if (enemies.includes(c.plan.target)) delete c.plan; else dropPlan(s, id); }
@@ -73,7 +75,7 @@ function think(s: GameState, id: number, p: AiParams): void {
   if (enemiesOf(s, id).length === 0) {
     const oe = overextension(st.cells, st.occupied);
     const agg = c.aggression * s.settings.aiAggression * Math.max(0, 1 - oe / OVEREXTENSION_LIMIT) * (1 - (c.weary ?? 0));
-    if (!acted && c.overlord < 0 && s.day > WAR_GRACE_DAYS && warPlan(s, id, p, WAR_CHANCE * agg * STYLES[styleOf(s, id)].war)) return;
+    if (!acted && c.overlord < 0 && s.day > WAR_GRACE_DAYS && warPlan(s, id, p, WAR_CHANCE * agg * STYLES[styleOf(s, id)].war * (c.rival !== undefined ? RIVAL_PLANS : 1))) return;
     if (s.cities) aiFront(s, id, [], p);
     // Frieden: heimkehren, wenn außerhalb des eigenen Landes
     let paths = 0;
@@ -104,7 +106,7 @@ function schemes(s: GameState, id: number, war: boolean): void {
   }
   // Reiche Länder schüren Aufstände beim Erzfeind
   if (rand(s) < 0.003 * STYLES[styleOf(s, id)].spy && c.treasury > 3 * inciteCost(s, id)) {
-    for (const n of st.neighbors) if (relation(s, id, n) <= -40 && canIncite(s, id, n)) { incite(s, id, n); break; }
+    for (const n of st.neighbors) if (relation(s, id, n) <= (n === c.rival ? -20 : -40) && canIncite(s, id, n)) { incite(s, id, n); break; }
   }
   if (war) return;
   // Reiche Länder helfen mit Gold: Verbündeten, die allein Krieg führen, und als Stellvertreter
@@ -112,7 +114,7 @@ function schemes(s: GameState, id: number, war: boolean): void {
   if (rand(s) < 0.01 && c.treasury > 3 * subsidyCost(s, id)) {
     const cands = alliesOf(s, id);
     for (const n of st.neighbors) {
-      if (s.countries[n].threat < THREAT_NOTICE || relation(s, id, n) > -30) continue;
+      if (n !== c.rival && (s.countries[n].threat < THREAT_NOTICE || relation(s, id, n) > -30)) continue;
       for (const e of enemiesOf(s, n)) if (e !== id) cands.push(e);
     }
     for (const a of cands) if (canSubsidize(s, id, a)) { subsidize(s, id, a); break; }

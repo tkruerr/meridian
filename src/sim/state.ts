@@ -225,6 +225,14 @@ export function rowAreas(W: number, H: number): Float64Array {
   return rowAreaCache;
 }
 
+// Fläche jeder Landzelle in der Reihenfolge von landCells (ändert sich nie)
+const areaCache = new WeakMap<object, Float64Array>();
+function landAreas(s: GameState): Float64Array {
+  let a = areaCache.get(s.landCells);
+  if (!a) { const row = rowAreas(s.W, s.H); areaCache.set(s.landCells, (a = Float64Array.from(s.landCells, (i) => row[(i / s.W) | 0]))); }
+  return a;
+}
+
 let acc = new Float64Array(0), alive = new Uint8Array(0), integ = new Float64Array(0), integSpeed = new Float64Array(0);
 
 /** Tägliche Kennzahlen: Fläche, Bevölkerung, Einkommen, Unterhalt. */
@@ -235,8 +243,8 @@ export function updateStats(s: GameState): void {
     x.kinds = {};
     x.cells = 0; x.occupied = 0; x.pop = 0; x.area = 0; x.income = 0; x.upkeep = 0; x.armyStrength = 0; x.armies = 0; x.integrating = 0; x.integration = 0; x.incOther = 0; x.upMerc = 0;
   }
-  const W = s.W, n = s.countries.length;
-  const rowArea = rowAreas(W, s.H);
+  const n = s.countries.length;
+  const area = landAreas(s);
   // Zähler in typisierten Puffern statt in Objekten: diese Schleife läuft täglich über alle Landzellen.
   if (acc.length !== n * 8) { acc = new Float64Array(n * 8); alive = new Uint8Array(n); integ = new Float64Array(n); integSpeed = new Float64Array(n); }
   acc.fill(0);
@@ -250,29 +258,38 @@ export function updateStats(s: GameState): void {
   }
   const occInc = s.countries.map((c) => occOf(s, c.id).income), settled = s.settled;
   const owner = s.owner, core = s.core, pop = s.pop, inc = s.cellIncome, cells = s.landCells;
+  const cities = !!s.cities;
+  // Nebeneinander liegende Zellen gehören meist demselben Land: dessen vier Hauptzähler laufen in lokalen Variablen mit
+  let last = -1, nCells = 0, nPop = 0, nArea = 0, nInc = 0;
   for (let k = 0; k < cells.length; k++) {
     const i = cells[k];
     const o = owner[i];
     if (o === NONE) continue;
     const b = o * 8;
-    acc[b]++;
-    acc[b + 1] += pop[i];
-    acc[b + 2] += rowArea[(i / W) | 0];
+    if (o !== last) {
+      if (last >= 0) { const q = last * 8; acc[q] = nCells; acc[q + 1] = nPop; acc[q + 2] = nArea; acc[q + 6] = nInc; }
+      last = o; nCells = acc[b]; nPop = acc[b + 1]; nArea = acc[b + 2]; nInc = acc[b + 6];
+    }
+    nCells++;
+    nPop += pop[i];
+    nArea += area[k];
     const c = core[i];
-    const set = settled !== undefined && c !== o ? settled[i] / SETTLED : 0;
-    const own = c === o || (c !== NONE && alive[c] === 0);
+    if (c === o) { nInc += inc[i]; continue; } // eigenes Kernland: der Normalfall
+    const set = settled !== undefined ? settled[i] / SETTLED : 0;
+    const own = c !== NONE && alive[c] === 0;
     let f = 1;
     if (!own) { acc[b + 3] += 1 - 0.8 * set; f = OCCUPIED_INCOME + SETTLED_INCOME * set; } // Eingelebtes überdehnt kaum noch
-    else if (c !== o) {
+    else {
       // Gebiet eines eroberten Landes: Einkommen steigt über INTEGRATE_DAYS von „besetzt“ auf voll
       const g = integ[c] < 0 ? -1 : integ[c] * integSpeed[o];
       if (g >= 0 && g < 1) { f = Math.max(OCCUPIED_INCOME + (1 - OCCUPIED_INCOME) * g, OCCUPIED_INCOME + SETTLED_INCOME * set); acc[b + 4]++; acc[b + 5] += g; }
     }
-    if (f < 1 && s.cities) f = Math.min(1, f * occInc[o]);
+    if (f < 1 && cities) f = Math.min(1, f * occInc[o]);
     const v = inc[i] * f;
-    acc[b + 6] += v;
+    nInc += v;
     if (f < 1) acc[b + 7] += v;
   }
+  if (last >= 0) { const q = last * 8; acc[q] = nCells; acc[q + 1] = nPop; acc[q + 2] = nArea; acc[q + 6] = nInc; }
   for (let c = 0; c < n; c++) {
     const x = st[c], b = c * 8;
     x.cells = acc[b]; x.pop = acc[b + 1]; x.area = acc[b + 2]; x.occupied = Math.round(acc[b + 3]);
@@ -438,6 +455,14 @@ export function updateGeography(s: GameState): void {
       if (x < minX) minX = x;
       if (x > maxX) maxX = x;
       if (sampleCount[o]++ % step === 0 && samples.length < 32) samples.push(i);
+      // Mitten im Land (der Normalfall): keine Grenze möglich, nur die vier direkten Nachbarn vormerken
+      if (rx > 0 && rx < W - 1 && y > 0 && y < H - 1 && owner[i - W - 1] === o && owner[i - W] === o && owner[i - W + 1] === o && owner[i - 1] === o && owner[i + 1] === o && owner[i + W - 1] === o && owner[i + W] === o && owner[i + W + 1] === o) {
+        if (!seen[i - W]) { seen[i - W] = 1; ux[i - W] = x; queue[tail++] = i - W; }
+        if (!seen[i - 1]) { seen[i - 1] = 1; ux[i - 1] = x - 1; queue[tail++] = i - 1; }
+        if (!seen[i + 1]) { seen[i + 1] = 1; ux[i + 1] = x + 1; queue[tail++] = i + 1; }
+        if (!seen[i + W]) { seen[i + W] = 1; ux[i + W] = x; queue[tail++] = i + W; }
+        continue;
+      }
       for (let d = 0; d < 8; d++) {
         const ny = y + GEO_DY[d];
         if (ny < 0 || ny >= H) continue;

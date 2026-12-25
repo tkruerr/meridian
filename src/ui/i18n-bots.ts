@@ -14,6 +14,8 @@ export const deBots = {
   styleTip_trader: 'Steckt sein Gold in Wirtschaft und Forschung und hält nur ein kleines Heer. Wird mit der Zeit reich.',
   styleTip_fortress: 'Greift selten an, verteidigt sich aber mit Gebirgsjägern, Artillerie und Festungen. Umgehe seine Stellungen.',
   styleTip_shadow: 'Spioniert, stiftet Unruhe und schlägt zu, wenn du anderswo kämpfst.',
+  rival: 'Erzrivale', rivalYou: 'du', rivalHint: 'Gegen seinen Erzrivalen plant dieses Land eher Krieg, spioniert ihn aus und verbündet sich gern mit dessen Nachbarn. Bessere Beziehungen beenden die Rivalität.',
+  ev_rival: '{{c}} betrachtet uns als Erzrivalen. Bessere Beziehungen könnten das beenden', ev_rivalEnd: '{{c}} sieht in uns keinen Erzrivalen mehr',
   sit_massing: '{{c}} sammelt Truppen an deiner Grenze',
 };
 export const enBots: typeof deBots = {
@@ -30,5 +32,7 @@ export const enBots: typeof deBots = {
   styleTip_trader: 'Puts its gold into economy and research and keeps only a small army. Grows rich over time.',
   styleTip_fortress: 'Rarely attacks, but defends itself with mountain troops, artillery and fortresses. Go around its positions.',
   styleTip_shadow: 'Spies, stirs up unrest and strikes while you are fighting elsewhere.',
+  rival: 'Arch-rival', rivalYou: 'you', rivalHint: 'This country is more likely to plan war against its arch-rival, spies on it and gladly allies with its neighbours. Better relations end the rivalry.',
+  ev_rival: '{{c}} sees us as its arch-rival. Better relations could end this', ev_rivalEnd: '{{c}} no longer sees us as its arch-rival',
   sit_massing: '{{c}} is massing troops on your border',
 };

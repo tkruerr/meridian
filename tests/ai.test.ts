@@ -83,4 +83,21 @@ describe('Bots', () => {
     s.countries.forEach((c, i) => { if (all[i] === 'conqueror') expect(c.aggression).toBeGreaterThan(0.45); });
     for (const x of STYLE_IDS) for (const v of Object.values(styled(DEFAULT_PARAMS, x))) expect(Number.isFinite(v)).toBe(true);
   });
+
+  it('verfolgen Erzrivalen, bis die Beziehungen besser sind', () => {
+    const s = createGame(scenario(), 1, { mode: 'modern', aiAggression: 0 });
+    for (let d = 0; d < 200; d++) tick(s);
+    const with_ = s.countries.filter((c) => c.alive && c.rival !== undefined);
+    expect(with_.length).toBeGreaterThan(20);
+    expect(with_.length).toBeLessThan(110);
+    for (const c of with_) { expect(relation(s, c.id, c.rival!)).toBeLessThanOrEqual(15); expect(s.stats[c.id].neighbors).toContain(c.rival); }
+    expect(loadGame(saveGame(s)).countries.map((c) => c.rival)).toEqual(s.countries.map((c) => c.rival));
+    // Der Spieler wird gewarnt und kann die Rivalität durch gute Beziehungen beenden
+    const x = with_[0], p = (s.player = x.rival!), n = s.countries.length;
+    s.relations[x.id * n + p] = s.relations[p * n + x.id] = 50;
+    let end = false;
+    for (let d = 0; d < 6; d++) { tick(s); end ||= s.events.some((e) => e.type === 'rival' && e.from === x.id && !e.on); }
+    expect(end).toBe(true);
+    expect(x.rival).not.toBe(p);
+  }, 30000);
 });

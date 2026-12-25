@@ -114,7 +114,7 @@ function espionage(s: GameState, id: number, enemies: number[]): void {
       const r = relation(s, id, o.id), near = s.stats[id].neighbors.includes(o.id);
       if (o.id === id || !o.alive || r > (near ? 10 : 0) || (o.id === s.player && r > -20)) continue;
       const lead = (o.techs?.length ?? 0) - has, steal = lead > 1 ? lead * spyChance(s, id, o.id) * (1 - r / 100) : 0;
-      const harm = near && r < -25 ? -r / 20 : 0;
+      const harm = o.id === s.countries[id].rival ? 2 - r / 20 : near && r < -25 ? -r / 20 : 0;
       if (Math.max(steal, harm) > best) { best = Math.max(steal, harm); t = o.id; op = steal >= harm ? 'steal' : o.threat > 20 ? 'smear' : rand(s) < 0.5 ? 'unrest' : 'sabotage'; }
     }
   }
