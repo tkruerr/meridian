@@ -146,8 +146,8 @@ void main(){
     }
     // Im Winter der jeweiligen Halbkugel wandert die Schneegrenze zum Äquator, in den Bergen zuerst
     float snowline = mix(82.0, 47.0, smoothstep(-0.35, 1.0, winter));
-    float snow = smoothstep(-5.0, 9.0, abs(lat) + mount * 17.0 + (n2.a - 0.5) * 9.0 + (n3.b - 0.5) * 8.0 - dry * 6.0 - snowline) * (1.0 - cold * 0.6) * (a == 254 ? 0.0 : 1.0);
-    col = mix(col, vec3(0.90, 0.925, 0.95), snow * (uTerrain > 0.5 ? 0.72 : uFronts > 0.5 ? 0.25 + 0.22 * smoothstep(0.55, 0.8, n1.b) : 0.0));
+    float snow = smoothstep(-5.0, 9.0, abs(lat) + mount * 17.0 + (n2.a - 0.5) * 9.0 * zoomIn + (n3.b - 0.5) * 8.0 - dry * 6.0 - snowline) * (1.0 - cold * 0.6) * (a == 254 ? 0.0 : 1.0);
+    col = mix(col, vec3(0.90, 0.925, 0.95), snow * (uTerrain > 0.5 ? 0.72 : uFronts > 0.5 ? 0.25 + 0.22 * mix(0.35, smoothstep(0.55, 0.8, n1.b), zoomIn) : 0.0));
     // Aus der Nähe: Felder und Wäldchen
     float near = smoothstep(13.0, 30.0, px) * (1.0 - uSimple) * (1.0 - cold) * (1.0 - 0.6 * snow) * (a == 254 ? 0.0 : 1.0);
     if (near > 0.0) {

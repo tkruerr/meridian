@@ -668,6 +668,11 @@ function bindInput() {
   };
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
+  ui.addEventListener('input', (e) => { const el = e.target as HTMLInputElement; if (el.matches('[data-find]')) findLand(el); });
+  ui.addEventListener('keydown', (e) => {
+    const el = e.target as HTMLInputElement;
+    if (e.key === 'Enter' && el.matches('[data-find]') && el.value.trim()) ui.querySelector<HTMLButtonElement>('.picks button')?.click();
+  });
   ui.addEventListener('click', (e) => {
     const line = (e.target as HTMLElement).closest('.log p[data-c]') as HTMLElement | null;
     if (line) { act('pick', Number(line.dataset.c)); return; }
@@ -1521,13 +1526,27 @@ function titleScreen(): string {
     ${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: (tag) => { const k = s.countries.find((x) => x.tag === tag); return k ? flagHtml(k, 'big') : ''; } }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${NEWS.map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul></div>` : ''}`;
 }
 
+const pickRow = (i: number): string => `<li><button data-a="pick" data-v="${i}">${flagHtml(s.countries[i], 'big')}<b>${esc(name(i))}</b><small>${esc(fmt(s.stats[i].pop))}<br>${esc(t('perDay', { v: fmt(s.stats[i].income) }))}</small></button></li>`;
+
+/** Ländersuche der Länderwahl: tauscht nur die Liste aus, damit das Suchfeld den Fokus behält. Akzente und Groß- und Kleinschreibung zählen nicht. */
+function findLand(input: HTMLInputElement): void {
+  const plain = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = plain(input.value.trim());
+  if (!q) { render(); ui.querySelector<HTMLInputElement>('[data-find]')?.focus(); return; }
+  const hits = s.countries.filter((c) => c.alive).map((c) => ({ i: c.id, at: plain(name(c.id)).indexOf(q) })).filter((x) => x.at >= 0)
+    .sort((a, b) => a.at - b.at || s.stats[b.i].pop - s.stats[a.i].pop).slice(0, 6);
+  const box = input.closest('.start')!;
+  box.querySelector('h3')!.textContent = t(hits.length ? 'findHits' : 'findNone');
+  box.querySelector('.picks')!.innerHTML = hits.map((x) => pickRow(x.i)).join('');
+}
+
 /** Länderwahl: Vorschläge, dann Steckbrief des gewählten Landes mit Szenario, Ziel und Schwierigkeit. */
 function startPanel(): string {
   const c = view.selectedCountry;
   if (c < 0) {
     const easy = EASY_TAGS.map((tag) => s.countries.findIndex((k) => k.tag === tag && k.alive)).filter((i) => i >= 0);
     return `<div class="start"><h2>${esc(t('pickTitle'))}</h2><p>${esc(t(touchUI() ? 'startHelpT' : 'pick'))}</p>
-      <h3>${esc(t('easyPick'))}</h3><ul class="picks">${easy.map((i) => `<li><button data-a="pick" data-v="${i}">${flagHtml(s.countries[i], 'big')}<b>${esc(name(i))}</b><small>${esc(fmt(s.stats[i].pop))}<br>${esc(t('perDay', { v: fmt(s.stats[i].income) }))}</small></button></li>`).join('')}</ul>
+      <label class="find">${icon('Search')}<input type="search" data-find enterkeyhint="search" autocomplete="off" placeholder="${esc(t('findLand'))}" aria-label="${esc(t('findLand'))}"></label>
+      <h3>${esc(t('easyPick'))}</h3><ul class="picks">${easy.map(pickRow).join('')}</ul>
       <div class="row"><button data-a="random">${icon('RefreshCw')}${esc(t('randomPick'))}</button></div></div>`;
   }
   const d = difficulty(c), st = s.stats[c];
