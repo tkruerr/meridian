@@ -3,6 +3,7 @@
 import { borderGap, CHARTER_IDS, FOUND_DAYS, FOUND_GAIN, FOUND_MAX, FOUND_STAB, foundName, foundPay, foundSites, foundStage, isYoung, newCityBlock, seatBlock, seatPay, SEAT_GAP, SEAT_STAB, type City, type CityCharter, type SiteKind } from '../sim';
 import { cellDistance } from '../sim/grid';
 import { topicHtml } from './art';
+import { foundMap } from './fieldmap';
 import { t } from './i18n';
 import { signed, type WinCtx } from './windows';
 
@@ -16,7 +17,7 @@ export function foundHtml(c: WinCtx): string {
     const q = near(c, x.cell), at = q ? t('nc_at', { city: q[c.lang], km: Math.round(cellDistance(q.cell, x.cell, s.W)) * KM }) + '. ' : '';
     return `<div class="site"><button data-cmd="${esc(JSON.stringify({ t: 'found', kind: x.kind }))}" ${why ? 'disabled' : ''}>${c.icon(ICON[x.kind])}<span>${esc(t('nc_' + x.kind))}<small>${esc(`${at}${t(`nc_${x.kind}_s`, { r: x.res === undefined ? '' : t('res_' + x.res) })}`)}</small></span></button><button data-a="look" data-v="${x.cell}" title="${esc(t('nc_look'))}" aria-label="${esc(t('nc_look'))}">${c.icon('MapPin')}</button></div>`;
   }).join('') : '';
-  return `<section class="cold waraim">${topicHtml('found')}<h3>${esc(t('nc', { n: s.founded ?? 0, max: FOUND_MAX }))}</h3><p class="hint">${esc(t('nc_t', n))}</p>${why ? `<p class="hint">${esc(t('nc_no_' + why, n))}</p>` : `<p>${esc(t('nc_name', n))}</p>`}${sites ? `<div class="aims sites">${sites}</div>` : ''}</section>`;
+  return `<section class="cold waraim">${sites ? '' : topicHtml('found')}<h3>${esc(t('nc', { n: s.founded ?? 0, max: FOUND_MAX }))}</h3><p class="hint">${esc(t('nc_t', n))}</p>${why ? `<p class="hint">${esc(t('nc_no_' + why, n))}</p>` : `<p>${esc(t('nc_name', n))}</p>`}${sites ? `<img class="landmap" src="${foundMap(s, c.lang)}" alt="${esc(t('nc_map'))}"><div class="aims sites">${sites}</div>` : ''}</section>`;
 }
 /** In der aufgeklappten Stadt: Wachstum, Schwerpunkt und Umzug der Hauptstadt. */
 export function cityExtra(c: WinCtx, i: number): string {

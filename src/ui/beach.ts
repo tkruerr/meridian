@@ -3,6 +3,7 @@
 import { atWar, beachBlock, beachForce, beachGuard, beachPay, BEACH_MIN, BEACH_SUPPLY, enemiesOf, feintOdds, type BeachMove, type Command } from '../sim';
 import { cellDistance } from '../sim/grid';
 import { topicHtml } from './art';
+import { beachMap } from './fieldmap';
 import { t } from './i18n';
 import { type WinCtx } from './windows';
 
@@ -16,7 +17,7 @@ const btn = (c: WinCtx, m: BeachMove, icon: string, text: string, sub: string, o
 export function beachHtml(c: WinCtx): string {
   const { s, esc } = c, p = s.player, b = s.beach;
   if (!s.cities || p < 0) return '';
-  const wrap = (x: string): string => `<section class="cold waraim">${topicHtml('beach')}${x}</section>`;
+  const wrap = (x: string): string => `<section class="cold waraim">${b ? '' : topicHtml('beach')}${x}</section>`;
   if (!b) {
     const foes = enemiesOf(s, p), foe = c.sel >= 0 && atWar(s, p, c.sel) ? c.sel : foes.find((x) => beachBlock(s, x) === '') ?? -1;
     if (foe < 0) return '';
@@ -24,7 +25,7 @@ export function beachHtml(c: WinCtx): string {
     if (why && why !== 'armies') return '';
     return wrap(`<h3>${esc(t('bh'))}</h3><p class="hint">${esc(t('bh_t', n))}</p>${why ? `<p class="hint">${esc(t('bh_no_armies', n))}</p>` : `<div class="aims">${btn(c, { act: 'plan', foe }, 'Ship', t('bh_plan', n), t('bh_plan_s'))}</div>`}`);
   }
-  const n = { c: c.name(b.foe), city: beachName(c, b.spots[b.at].cell), d: BEACH_SUPPLY }, head = `<h3>${esc(t('bh_vs', n))}</h3>`;
+  const n = { c: c.name(b.foe), city: beachName(c, b.spots[b.at].cell), d: BEACH_SUPPLY }, pic = beachMap(s, (cell) => beachName(c, cell)), head = `<h3>${esc(t('bh_vs', n))}</h3><img class="landmap" src="${pic}" alt="${esc(t('bh_map', n))}">`;
   if (b.hit) return wrap(`${head}<p>${esc(t('bh_hit', { ...n, date: c.fdate(b.hit) }))}</p>`);
   if (b.ids) return wrap(`${head}<p>${esc(t('bh_sail', { ...n, n: b.ids.length, date: c.fdate(b.until!) }))}${b.fooled === undefined ? '' : ` ${esc(t(b.fooled ? 'bh_fooled' : 'bh_leak', n))}`}</p><button class="link" data-cmd="${esc(JSON.stringify({ t: 'beach', act: 'drop' }))}">${esc(t('bh_stop'))}</button>`);
   const spots = b.spots.map((x, i) => { const g = beachGuard(s, x.cell); return btn(c, { act: 'aim', at: i }, 'MapPin', t('bh_at', { n: i + 1, city: beachName(c, x.cell) }), `${t('bh_days', { d: x.days })}, ${g ? t('bh_guard', { v: c.fmt(Math.round(g)) }) : t('bh_empty')}`, i === b.at); }).join('');
