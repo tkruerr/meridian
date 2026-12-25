@@ -7,10 +7,8 @@ test('Der Ausschnitt zeigt Ziel und Ausgangspunkt, auch über den Kartenrand', (
   expect(inside(planFrame(W, H, 80 * W + 20, 120 * W + 190), 80 * W + 20)).toBe(true); // Übersee
 });
 
-describe('Ausschnitt um Vertragsland', () => {
-  it('fasst alle Zellen, auch über den Kartenrand hinweg', () => {
-    const W = 720, H = 360, f = cellsFrame(W, H, [100 * W + 718, 104 * W + 2]);
-    expect(f.w).toBeLessThan(60);
-    for (const [x, y] of [[718, 100], [722, 104]]) { expect(x).toBeGreaterThanOrEqual(f.x); expect(x).toBeLessThan(f.x + f.w); expect(y).toBeGreaterThanOrEqual(f.y); expect(y).toBeLessThan(f.y + f.h); }
-  });
+test('Der Ausschnitt um Vertragsland fasst alle Zellen, auch über den Kartenrand', () => {
+  const W = 720, H = 360, f = cellsFrame(W, H, [100 * W + 718, 104 * W + 2]);
+  expect(f.w).toBeLessThan(60);
+  for (const [x, y] of [[718, 100], [722, 104]]) { expect(x).toBeGreaterThanOrEqual(f.x); expect(x).toBeLessThan(f.x + f.w); expect(y).toBeGreaterThanOrEqual(f.y); expect(y).toBeLessThan(f.y + f.h); }
 });
