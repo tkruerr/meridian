@@ -79,8 +79,10 @@ import { actCold, meetCrisis } from './cold';
 import { meetLoom } from './loom';
 import { meetPeril } from './peril';
 import { meetPinch } from './pinch';
+import { meetCaptive } from './captive';
+import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
+import type { AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -180,6 +182,8 @@ export type Command =
   | { t: 'loom'; act: LoomAct }
   | { t: 'peril'; act: PerilAct }
   | { t: 'pinch'; act: PinchAct }
+  | { t: 'captive'; act: CaptiveAct }
+  | { t: 'wedge'; act: WedgeAct | 'none' }
   | { t: 'squeeze'; target: number; aim: SqueezeAim }
   | { t: 'squeezeAct'; act: 'join' | 'stop' }
   | { t: 'squeezeAnswer'; id: SqueezeAnswer }
@@ -291,6 +295,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'squeeze': return who === s.player && startSqueeze(s, cmd.target, cmd.aim);
     case 'squeezeAct': return who === s.player && squeezeAct(s, cmd.act);
     case 'squeezeAnswer': return who === s.player && answerSqueeze(s, cmd.id);
+    case 'captive': return who === s.player && meetCaptive(s, cmd.act);
+    case 'wedge': return who === s.player && meetWedge(s, cmd.act);
     case 'pinch': return who === s.player && meetPinch(s, cmd.act);
     case 'peril': return who === s.player && meetPeril(s, cmd.act);
     case 'loom': return who === s.player && meetLoom(s, cmd.act);
@@ -712,9 +718,18 @@ export function stillConfident(s: GameState, war: War, c: number): boolean {
   return s.stats[c].armyStrength * combatTech(s, c) >= SURE_ODDS * foes;
 }
 
+export const EAGER_DAYS = 75, EAGER_LOSS = -0.15, EAGER_PRICE = 12;
+/**
+ * Wer dem Spieler gerade den Krieg erklärt hat (auch als Verbündeter seines Gegners), lässt sich nicht am nächsten Tag
+ * wieder heimschicken, solange der Krieg für ihn nicht schlecht läuft.
+ */
+export function stillEager(s: GameState, war: War, c: number): boolean {
+  return s.cities !== undefined && war.a === c && war.b === s.player && s.day - war.start < EAGER_DAYS && (s.countries[c].weary ?? 0) < 0.5 && warScore(s, war, c) > EAGER_LOSS;
+}
+
 export function aiAcceptsPeace(s: GameState, c: number, enemy: number): boolean {
   const war = findWar(s, c, enemy);
-  if (!war || stillConfident(s, war, c)) return false;
+  if (!war || stillConfident(s, war, c) || stillEager(s, war, c)) return false;
   const score = warScore(s, war, c);
   const duration = s.day - war.start;
   if (score < 0.05 || coldWar(s, war)) return true;

@@ -26,6 +26,7 @@ import { fortAt, onCityTaken } from './cities';
 import { isCut, routMorale } from './front';
 import { bump } from './counters';
 import { noteBattle, noteLoss } from './aftermath';
+import { noteCaptive } from './captive';
 import { mods } from './mods';
 import { depotFactor } from './role';
 import { attackFactor, COMBINED_ARMS, damageTaken, genBonus, isFleet, matchup, speedFactor, unit, XP_PER_DAY } from './units';
@@ -356,6 +357,7 @@ export function battleStep(s: GameState): void {
   // Vernichtete Armeen entfernen
   s.armies = s.armies.filter((a) => {
     if (a.strength >= MIN_ARMY) return true;
+    noteCaptive(s, a, mainFoe.get(a)?.owner ?? -1);
     s.events.push({ type: 'armyDestroyed', owner: a.owner, armyId: a.id });
     return false;
   });

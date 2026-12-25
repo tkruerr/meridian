@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { captiveBlock, captiveOpen, blowNeed, rumorChance, wedgeBlock, wedgeCost, pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
@@ -37,6 +37,7 @@ it('Partie', () => {
     for (const e of s.events) if (e.type === 'war' && (e.a === p || e.b === p)) { const o = e.a === p ? e.b : e.a; out.push(`  Tag ${s.day}: Krieg ${e.a === p ? 'gegen' : 'von'} ${s.countries[o].tag}, Heere ${Math.round(st0(p) / 1000)}k zu ${Math.round(st0(o) / 1000)}k, Beziehung ${relation(s, p, o)}, Felder ${s.stats[p].cells}`); }
     for (const e of s.events) if (e.type === 'cityTaken' && e.from === p && s.cities![e.city].pop > 800) out.push(`  Tag ${s.day}: verloren ${s.cities![e.city].de} an ${s.countries[e.by].tag}`);
     for (const e of s.events) if (e.type === 'plot' || (e.type === 'coalition' && e.against === p)) out.push(`  Tag ${s.day}: Koalition ${e.type === 'plot' ? e.what : 'greift an'} ${s.countries[e.country].tag}`);
+    for (const e of s.events) if (e.type === 'wedge' && (e.how === 'out' || e.how === 'fail')) out.push(`  Tag ${s.day}: Mehrfrontenkrieg ${e.by} ${e.how === 'out' ? 'gelungen' : 'gescheitert'} ${s.countries[e.foe].tag}`);
     for (const e of s.events) if (e.type === 'fame') out.push(`  Tag ${s.day}: Beiname ${e.id} Stufe ${e.lvl} ${JSON.stringify(s.fame!.p)}`);
     for (const e of s.events as unknown as Record<string, unknown>[]) if ((Object.values(e).includes(p) || e.type === 'demand' || e.type === 'warAim') && !['trade', 'relationsImproved'].includes(e.type as string)) { const q = e.type + (e.type === 'warAim' ? ':' + e.id : '') + (e.phase || e.how || e.what ? ':' + (e.phase ?? e.how ?? e.what) + (e.type === 'era' ? `:${e.id}:${e.place}` : '') : ''); n[q] = (n[q] ?? 0) + 1; hit = true; if (e.type === 'warAim') out.push(`  Tag ${s.day}: Kriegsziel ${e.id} gegen ${s.countries[e.foe as number].tag} ${e.how}`); }
     if (!hit) idle++;
@@ -101,6 +102,14 @@ it('Partie', () => {
     if (s.cold && process.env.COLD) do_({ t: 'cold', act: process.env.COLD as 'talk' });
     if (crisisOpen(s)) { const act = (['mediate', 'loyal', 'none'] as const).find((a) => a === 'none' || !crisisBlock(s, a))!; out.push(`  Tag ${d}: Krise bei ${Math.round(s.cold!.heat)} → ${act} ${do_({ t: 'brink', act })}`); }
     if (pinchOpen(s)) { const act = (['back', 'route', 'wait'] as const).find((a) => !pinchBlock(s, a))!; out.push(`  Tag ${d}: Handelssperre von ${s.countries[s.pinch!.by].tag}, −${Math.round(s.pinch!.loss * 100)} % → ${act} ${do_({ t: 'pinch', act })}`); }
+    if (s.wedge && !s.wedge.act && process.env.WEDGE !== 'no') {
+      const w = s.wedge, act = (process.env.WEDGE as 'buy') ?? (['buy', 'rumor', 'blow'] as const).find((a) => !wedgeBlock(s, a))!;
+      out.push(`  Tag ${d}: Mehrfrontenkrieg, ${foes.length} Gegner, ${s.countries[w.foe].tag} an der Seite von ${s.countries[w.lead].tag}, Gold ${wedgeCost(s, 'buy').toFixed(0)} von ${k.treasury.toFixed(0)}, Gerücht ${rumorChance(s)}, Schlachten ${blowNeed(s)} → ${act} ${do_({ t: 'wedge', act })}`);
+    }
+    if (captiveOpen(s)) {
+      const w = captiveOpen(s) as 'own' | 'foe', x = s.captives![w]!, act = (w === 'own' ? (['swap', 'pay', 'raid'] as const) : (['sell', 'quiz'] as const)).find((a) => !captiveBlock(s, a))!;
+      out.push(`  Tag ${d}: General ${x.gen.name} (${x.gen.xp} Kampftage) ${w === 'own' ? 'verloren an' : 'gefangen aus'} ${s.countries[x.land].tag} → ${act} ${do_({ t: 'captive', act })}`);
+    }
     if (perilOpen(s)) {
       const x = s.peril!, r = reliefFor(s), act = (process.env.PERIL as 'watch') ?? (['relief', 'watch', 'clear'] as const).find((a) => !perilBlock(s, a) && (a !== 'relief' || r.days <= 10))!;
       out.push(`  Tag ${d}: Gefahr ${s.cities![x.city].de}, ${Math.round(perilMen(s) / 1000)}k aus ${s.countries[x.foe].tag}, Entsatz ${r.ids.length} in ${r.days} Tagen → ${act} ${do_({ t: 'peril', act })}`);
