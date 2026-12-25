@@ -257,6 +257,7 @@ button.tech{display:block;width:100%;text-align:left;padding:8px 11px;position:r
 button.tech b{display:block;font-size:15.5px;line-height:1.25}
 button.tech span{display:block;font-size:12.5px;line-height:1.35;color:var(--dim)}
 button.tech em{font-style:normal;font-size:12.5px;color:var(--gold-2)}
+button.tech .spark{display:block;font-style:normal;font-size:12.5px;line-height:1.35;margin-top:3px;color:var(--dim)}button.tech .spark svg.i{width:12px;height:12px;margin-right:4px;vertical-align:-1px}button.tech .spark.lit{color:var(--good)}
 button.tech.done{opacity:1;background:#173430;border-color:#28544a}button.tech.done em{display:none}button.tech.done b{color:var(--good)}
 button.tech.cur{border-color:var(--gold);background:#2e2c25}
 button.tech.queued{border-color:var(--gold);border-style:dashed}
