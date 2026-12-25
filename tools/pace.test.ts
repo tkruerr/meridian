@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { captureOpen, openingDue, promotion, raceRival, afterOpen, aimAsk, answerOpen, applyCommand, mottoOpen, createGame, enemiesOf, sdChance, sdFights, TECHS, tick } from '../src/sim';
+import { affairOpen, candidates, openPost, captureOpen, openingDue, promotion, raceRival, afterOpen, aimAsk, answerOpen, applyCommand, mottoOpen, createGame, enemiesOf, sdChance, sdFights, TECHS, tick } from '../src/sim';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 it('Spieltempo', () => {
   const scn = buildScenario(rd('modern'), rd('modern-extras')), out: string[] = [];
@@ -24,6 +24,8 @@ it('Spieltempo', () => {
       if (mottoOpen(s)) { now.add('Losung'); applyCommand(s, p, { t: 'motto', id: s.year!.last === 'work' ? 'mind' : 'work' }); }
       if (answerOpen(s)) { now.add('Weltereignis'); applyCommand(s, p, { t: 'answer', id: 'none' }); }
       if (captureOpen(s)) { now.add('Stadt'); applyCommand(s, p, { t: 'capture', id: 'arms' }) || applyCommand(s, p, { t: 'capture', id: 'none' }); }
+      if (affairOpen(s)) { now.add('Affäre'); applyCommand(s, p, { t: 'affair', act: 'drop' }); }
+      if (openPost(s)) { now.add('Kabinett'); applyCommand(s, p, { t: 'hire', id: candidates(s, openPost(s)!)[0].id }); }
       if (raceRival(s) >= 0) { now.add('Wettlauf'); applyCommand(s, p, { t: 'race', act: 'none' }); }
       if (openingDue(s)) { now.add('Einweihung'); applyCommand(s, p, { t: 'opening', id: 'people' }); }
       { const g = promotion(s); if (g) { now.add('General'); applyCommand(s, p, { t: 'promote', id: g.id, pick: 'honour' }); } }
