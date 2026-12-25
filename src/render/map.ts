@@ -90,6 +90,7 @@ export class MapView {
   private cityG = new Graphics();
   private cityLabels = new Container();
   private cityPool: Text[] = [];
+  private cityY: number[] = []; // gewöhnlicher Platz jedes Städtenamens, unter dem Punkt
   private cityKey = '';
   private cityNameKey = '';
   private ringG = new Graphics();
@@ -398,10 +399,24 @@ export class MapView {
         if (tx.text !== c[lang]) tx.text = c[lang];
         tx.scale.set((1 + Math.max(0, scale - 3) * 0.08) / scale);
         tx.position.set(x, y);
+        this.cityY[k] = y;
         k++;
       }
     }
     for (; k < this.cityPool.length; k++) this.cityPool[k].visible = false;
+  }
+
+  /** Städtenamen weichen Truppenschildern aus: erst über die Stadt, und wenn es auch dort eng ist, ganz weg. */
+  private dodgeNames(spots: number[], scale: number): void {
+    const lift = (30 + nameDrop(scale) * 2 + (scale > SKYLINE_ZOOM ? 16 : 0)) / scale;
+    this.cityPool.forEach((tx, i) => {
+      if (!tx.visible) return;
+      const w = tx.width / 2, h = 6 / scale;
+      const hit = (y: number) => { for (let k = 0; k < spots.length; k += 3) if (Math.abs(spots[k] - tx.x) < w + spots[k + 2] * 1.1 && Math.abs(spots[k + 1] - y) < h + spots[k + 2] * 0.75) return true; return false; };
+      const low = this.cityY[i], y = !hit(low) ? low : !hit(low - lift) ? low - lift : NaN;
+      tx.renderable = !Number.isNaN(y);
+      if (tx.renderable) tx.y = y;
+    });
   }
 
   /** Kurzer Ring am Marschziel als Rückmeldung auf einen Befehl. */
@@ -641,6 +656,7 @@ export class MapView {
     const stacks = new Map<string, number>();
     for (const a of s.armies) { const k = `${a.owner}|${a.cell}|${a.next}`; stacks.set(k, (stacks.get(k) ?? 0) + 1); }
     let badge = 0;
+    const spots: number[] = [];
     const marches = new Set<string>(); // gleicher Weg: nur ein Pfeil
     for (const a of s.armies) {
       const [x, y] = armySpot(s, a, scale);
@@ -650,6 +666,7 @@ export class MapView {
       // Weltübersicht: nur eigene Truppen, Kriegsgegner und laufende Gefechte
       if (scale < 0.3 && !mine && !a.battle && !(s.player >= 0 && s.warMatrix[s.player * s.countries.length + a.owner])) continue;
       const alpha = a.retreating ? 0.55 : 1;
+      spots.push(x, y, r);
       // Aus der Nähe stehen Figuren neben dem Schild, im Gefecht zum Gegner gewandt; ein Stapel zeigt sie einmal
       if (scale > 2.4 && !this.low && (stacks.get(`${a.owner}|${a.cell}|${a.next}`) ?? 1) > 0) {
         const to = a.next >= 0 ? a.next : a.cell, foe = a.battle ? s.armies.find((b) => b.battle && b.owner !== a.owner && Math.abs((b.cell % W) - (a.cell % W)) < 2 && Math.abs(Math.floor(b.cell / W) - Math.floor(a.cell / W)) < 2) : undefined;
@@ -697,6 +714,7 @@ export class MapView {
         if (!marches.has(k)) { marches.add(k); marchArrow(this.selG, pathOf(a, x, y, W), 1 / scale, false); }
       }
     }
+    if (scale >= CITY_NAME_ZOOM) this.dodgeNames(spots, scale);
     // Schlachten merken; drawFights lässt sie in jedem Bild aufblitzen
     this.fights = [];
     const fighting = s.armies.filter((a) => a.battle && !a.retreating);
