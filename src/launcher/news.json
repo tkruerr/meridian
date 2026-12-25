@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-suedpol",
+    "date": "2026-12-25",
+    "image": "winter",
+    "title": {
+      "de": "Wettlauf zum Südpol",
+      "en": "Race to the South Pole"
+    },
+    "text": {
+      "de": "Schicke ein Team über das Eis der Antarktis. Teile Vorräte und Kräfte ein, triff Entscheidungen im Schneesturm und sei zuerst am Pol.",
+      "en": "Send a team across the ice of Antarctica. Manage supplies and strength, make decisions in the snowstorm and be first at the pole."
+    }
+  },
+  {
     "id": "2026-12-25-gegenbuendnis",
     "date": "2026-12-25",
     "image": "land",

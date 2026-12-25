@@ -6,7 +6,7 @@ import { conquests } from './conquests';
 import { CLOTH } from './cloth';
 import { Application, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { NONE, roadOpen, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind } from '../sim';
+import { NONE, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { brandHtml } from '../ui/brand';
@@ -76,6 +76,19 @@ function drawBeaches(g: Graphics, s: GameState, u: number): void {
 }
 
 /** Große Handelsroute: Bogen von Hauptstadt zu Hauptstadt. Gold ist offen, Rot unterbrochen, gestrichelt geplant. */
+/** Expedition zum Südpol: zwei Spuren über das Eis, am Ziel eine Fahne. */
+function drawPolar(g: Graphics, s: GameState, u: number): void {
+  const x = s.polar!, { col, row } = polarCoast(s), top = (row + 0.5) * CELL, end = (s.H - 1.5) * CELL, px = (col + 0.5) * CELL, wide = 46 * CELL;
+  for (const [side, v, color] of [[1, x.foeAt, 0xe0604c], [-1, x.at, GOLD]] as const) {
+    const pt = (k: number): [number, number] => [px + side * wide * (1 - k) ** 1.4, top + (end - top) * (0.15 + 0.85 * k ** 0.8)];
+    for (let k = 0; k < 40; k += 2) g.moveTo(...pt(k / 40)).lineTo(...pt((k + 1) / 40));
+    g.stroke({ color: INK, width: 2 * u, alpha: 0.55 });
+    if (v > 0) { g.moveTo(...pt(0)); for (let k = 1; k <= 30; k++) g.lineTo(...pt((k / 30) * (v / 100))); g.stroke({ color, width: 3 * u, cap: 'round' }); }
+    const [a, b] = pt(v / 100);
+    g.circle(a, b, 6 * u).fill(color).stroke({ color: INK, width: 2 * u });
+  }
+  g.moveTo(px, end).lineTo(px, end - 20 * u).stroke({ color: INK, width: 2.4 * u }).poly([px, end - 20 * u, px + 13 * u, end - 16 * u, px, end - 11 * u]).fill(x.first === undefined ? IVORY : x.first ? GOLD : 0xe0604c).stroke({ color: INK, width: 1.4 * u });
+}
 function drawRoute(g: Graphics, s: GameState, u: number): void {
   const r = s.road!, open = roadOpen(s), W = s.W, at = (c: number): [number, number] => { const k = s.countries[c].capital; return [((k % W) + 0.5) * CELL, (Math.floor(k / W) + 0.5) * CELL]; };
   let from = at(s.player);
@@ -466,7 +479,7 @@ export class MapView {
     // Bauten und Besitz ändern sich selten: alle 5 Tage oder beim Zoomen neu
     const skyline = show && scale >= SKYLINE_ZOOM && !this.low;
     const vb = skyline ? this.viewport.getVisibleBounds() : null, pad = vb ? Math.max(vb.width, vb.height) * 0.3 : 0, pan = pad * 0.6;
-    const key = show || dep || s.road || s.beach ? `${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${scale}|${s.ownerVersion}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${Math.floor(s.day / 5)}|${this.mode}|${s.player}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
+    const key = show || dep || s.road || s.beach || s.polar ? `${s.polar ? `${s.polar.phase}${s.polar.at}.${s.polar.foeAt}` : ''}|${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${scale}|${s.ownerVersion}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${Math.floor(s.day / 5)}|${this.mode}|${s.player}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
     if (key !== this.cityKey) {
       this.cityKey = key;
       const g = this.cityG, u = 1 / scale;
@@ -506,6 +519,7 @@ export class MapView {
           else g.circle(x, y, q).fill({ color: mine && c.job ? GOLD : IVORY }).stroke({ color: INK, width: 1.2 * u });
         }
       }
+      if (s.polar && s.polar.phase !== 'offer') drawPolar(g, s, u);
       if (s.road) drawRoute(g, s, u);
       if (s.beach) drawBeaches(g, s, u);
       if (show || dep) for (const w of s.walls ?? []) if (vb && skyline) drawWorks(g, s, w, CELL, (x, y) => x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad); else drawWall(g, s, w, u);

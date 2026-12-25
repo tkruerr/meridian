@@ -24,6 +24,7 @@ import { straitSituation, straitTip } from './ui/strait';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
 import { ringSituation } from './ui/ring';
+import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
 import { pickLines } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
@@ -451,6 +452,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'wall': key = 'ev_wl_' + e.how; ids = { c: e.foe }; if (e.id) keys = { what: 'wl_' + e.id }; cls = e.how === 'done' ? 'good' : e.how === 'broken' ? 'bad' : ''; break;
       case 'road': key = 'ev_rd_' + e.how; ids = { c: e.c }; cls = e.how === 'goal' || e.how === 'section' || e.how === 'again' ? 'good' : e.how === 'broken' || e.how === 'lost' ? 'bad' : ''; break;
       case 'beach': key = 'ev_bh_' + e.how; ids = { c: e.foe }; raw = { city: beachName({ s, lang: lang() }, e.cell) }; cls = e.how === 'hit' || e.how === 'held' || e.how === 'fooled' ? 'good' : e.how === 'sail' ? '' : 'bad'; break;
+      case 'polar': key = 'ev_pl_' + e.how; ids = { c: e.foe }; cls = ['good', 'pole', 'second'].includes(e.how) ? 'good' : ['bad', 'lost', 'fail'].includes(e.how) ? 'bad' : ''; break;
       case 'ring': key = 'ev_rg_' + e.how; ids = { c: e.foe, ...(e.by === undefined ? {} : { m: e.by }) }; cls = e.how === 'out' || e.how === 'left' ? 'bad' : e.how === 'join' || e.how === 'won' ? 'good' : ''; break;
       case 'frost': key = 'ev_fr_' + e.how; raw = { own: fmt(e.own ?? 0), foe: fmt(e.foe ?? 0) }; if (e.id) keys = { what: 'fr_' + e.id }; cls = e.how === 'won' ? 'good' : e.how === 'start' || e.how === 'over' ? 'bad' : ''; break;
       case 'found': key = 'ev_nc_' + e.how; raw = { city: cityName(s, e.city, lang()) }; cls = 'good'; break;
@@ -664,6 +666,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'wall': return e.how === 'broken' ? 'alarm' : 'notify';
     case 'road': return e.how === 'goal' ? 'triumph' : e.how === 'broken' || e.how === 'lost' ? 'alarm' : 'notify';
     case 'beach': return e.how === 'held' ? 'triumph' : e.how === 'fail' || e.how === 'lost' || e.how === 'leak' ? 'alarm' : 'notify';
+    case 'polar': return e.how === 'pole' ? 'triumph' : e.how === 'fail' || e.how === 'bad' ? 'alarm' : 'notify';
     case 'ring': return e.how === 'won' || e.how === 'strike' ? 'triumph' : e.how === 'out' ? 'alarm' : 'notify';
     case 'frost': return e.how === 'won' ? 'triumph' : e.how === 'start' ? 'alarm' : 'notify';
     case 'found': return e.how === 'done' || e.how === 'seat' ? 'triumph' : 'notify';
@@ -1497,6 +1500,7 @@ function render() {
     else if (!gameOver && !selected.size && view.selectedCountry < 0 && affairOpen(s)) card = affairCard(winCtx());
     else if (!gameOver && forgeOpen(s) && !selected.size && view.selectedCountry < 0) card = forgeCard(winCtx());
     else if (!gameOver && spaceCardOpen(winCtx()) && !selected.size && view.selectedCountry < 0) card = spaceCard(winCtx());
+    else if (!gameOver && polarCardOpen(winCtx()) && !selected.size && view.selectedCountry < 0) card = polarCard(winCtx());
     else if (!gameOver && firmOpen(s) && !selected.size && view.selectedCountry < 0) card = firmCard(winCtx());
     else if (!gameOver && frostOpen(s) && !selected.size && view.selectedCountry < 0) card = frostCard(winCtx());
     else if (!gameOver && roadAsk(s) >= 0 && !selected.size && view.selectedCountry < 0) card = roadCard(winCtx());
@@ -1658,7 +1662,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'showdown': case 'cold': case 'loom': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
+    case 'showdown': case 'cold': case 'loom': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;
@@ -2078,7 +2082,7 @@ function unrestHint(c: number): string {
 let moreSit = false; // ganze Liste der Lage zeigen
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
+  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   for (const x of s.countries) {
     if (x.alive || x.unrestFrom !== p || (x.unrestUntil ?? -1) <= s.day) continue;
