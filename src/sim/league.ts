@@ -5,8 +5,10 @@
 
 import { absorb } from './actions';
 import { power } from './ai-diplomacy';
+import { danger } from './ai-economy';
+import { styleOf } from './ai-style';
 import { bump } from './counters';
-import { addRelation, alliesOf, leagueOf, leaveLeague, relation, vassalsOf } from './diplomacy';
+import { addRelation, allied, alliesOf, leagueOf, leaveLeague, relation, vassalsOf } from './diplomacy';
 import { rand } from './rng';
 import { addStab } from './realm';
 import { atWar, enemiesOf, rebuildAccessMatrix, updateStats } from './state';
@@ -19,6 +21,8 @@ export const LEAGUE_COST = 60, INVITE_COST = 20, FUND_COST = 30; // Tage Einkomm
 export const FUND_GAIN = 12, FUND_DAYS = 90, INVITE_DAYS = 120, FOCUS_DAYS = 180;
 export const TIER_AT = [0, 40, 75];
 export const UNION_COH = 75, UNION_REL = 60, UNION_YEARS = 3, UNION_DAYS = 730, UNION_COST = 120, UNION_RATIO = 0.5;
+const FOCUS_FEAR = 1.2; // ab dieser Gefahr durch Nachbarn geht Verteidigung vor
+const ASK_DAYS = 45, ASK_PAUSE = 730; // Einladung an den Spieler: Bedenkzeit, höchstens alle zwei Jahre
 const AI_LEAGUES = 5; // so viele Bünde gibt es höchstens zugleich, damit nicht die ganze Welt aneinanderhängt
 
 export const leagueTier = (l: League): number => TIER_AT.filter((x) => l.coh >= x).length;
@@ -140,6 +144,14 @@ export function unite(s: GameState, c: number, v: number): boolean {
   return true;
 }
 
+/** Einladung eines Bot-Bundes an den Spieler: Antwort. Schweigen ist ein höfliches Nein ohne Folgen. */
+export function answerLeague(s: GameState, yes: boolean): boolean {
+  const q = s.leagueAsk;
+  if (!q) return false;
+  delete s.leagueAsk;
+  return yes ? joinLeague(s, q.from, s.player) : true;
+}
+
 /** Monatlicher Wandel des Zusammenhalts (für Anzeige und Schritt). */
 export function cohesionTrend(s: GameState, l: League): number {
   const lead = l.members[0], rest = l.members.slice(1);
@@ -147,6 +159,7 @@ export function cohesionTrend(s: GameState, l: League): number {
   return 0.5 + Math.max(-2, Math.min(2, (rel - 30) / 25)) - l.coh / 30 - (s.countries[lead].threat >= 40 ? 2 : 0) - 0.15 * Math.max(0, l.members.length - 3);
 }
 export function leagueStep(s: GameState): void {
+  if (s.leagueAsk && (s.leagueAsk.until <= s.day || joinBlock(s, s.leagueAsk.from, s.player) !== '')) delete s.leagueAsk;
   if (s.day % 30 !== 20 || !s.leagues?.length) return;
   for (const l of [...s.leagues]) {
     l.coh = Math.max(0, Math.min(100, l.coh + cohesionTrend(s, l)));
@@ -155,15 +168,30 @@ export function leagueStep(s: GameState): void {
   }
 }
 
+/** Welchen Schwerpunkt würde die Führungsmacht `id` wählen? In Gefahr Verteidigung, sonst nach ihrem Spielstil. */
+export function wantedFocus(s: GameState, id: number, members: number[]): LeagueFocus {
+  const style = styleOf(s, id), fighting = members.filter((m) => enemiesOf(s, m).length > 0).length;
+  if (style === 'fortress' || fighting * 2 > members.length || danger(s, id) > FOCUS_FEAR) return 'defence';
+  return style === 'trader' || style === 'conqueror' ? 'trade' : 'science'; // Eroberer brauchen Geld für ihr Heer
+}
+
 /** KI: selten einen Bund gründen, ihn pflegen und Freunde einladen. */
 export function aiLeague(s: GameState, id: number): void {
   if (!s.cities) return;
   const l = leagueOf(s, id);
   if (!l) {
-    if ((s.leagues?.length ?? 0) < AI_LEAGUES && enemiesOf(s, id).length === 0 && alliesOf(s, id).length >= 2 && rand(s) < 0.006) foundLeague(s, id, LEAGUE_FOCUS[Math.floor(rand(s) * LEAGUE_FOCUS.length)]);
+    if ((s.leagues?.length ?? 0) < AI_LEAGUES && enemiesOf(s, id).length === 0 && alliesOf(s, id).length >= 2 && rand(s) < 0.006) foundLeague(s, id, wantedFocus(s, id, [id, ...founders(s, id)]));
     return;
   }
   if (rand(s) < 0.012 && s.countries[id].treasury > days(s, id, 3 * FUND_COST)) fundLeague(s, id);
+  if (l.members[0] === id && rand(s) < 0.01) setFocus(s, id, wantedFocus(s, id, l.members));
+  // Den Spieler einladen, wenn er in der Nähe liegt und befreundet ist
+  const p = s.player;
+  if (p >= 0 && l.members[0] === id && !s.leagueAsk && (s.nextLeagueAsk ?? 0) <= s.day && rand(s) < 0.03 && l.members.some((m) => s.stats[m].neighbors.includes(p) || allied(s, m, p)) && joinBlock(s, id, p) === '') {
+    s.leagueAsk = { from: id, until: s.day + ASK_DAYS };
+    s.nextLeagueAsk = s.day + ASK_PAUSE;
+    s.events.push({ type: 'leagueAsk', from: id, to: p });
+  }
   if (l.members[0] !== id || l.coh < TIER_AT[1] || rand(s) > 0.02) return;
   const c = s.stats[id].neighbors.find((n) => n !== s.player && joinBlock(s, id, n) === '');
   if (c !== undefined) joinLeague(s, id, c);
