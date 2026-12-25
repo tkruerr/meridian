@@ -28,7 +28,7 @@ import { audio, type Sfx } from './ui/audio';
 import { countryName } from './ui/names';
 import { flagHtml } from './ui/flags';
 import { Stage, type SceneKind } from './render/scenes';
-import { artHtml, sceneHtml, topicHtml } from './ui/art';
+import { artHtml, planHtml, sceneHtml, topicHtml, warmArt } from './ui/art';
 import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } from './render/quality';
 import { bulletinHold, clearBulletins, mountBulletin, showBulletin } from './ui/bulletin';
 import { isDesktopApp, toggleFullscreen } from './ui/platform';
@@ -186,6 +186,7 @@ async function boot() {
   setDiploPalette(colorblind);
   render();
   void refreshSaves();
+  warmArt();
   let acc = 0, last = performance.now(), ticked = false;
   view.app.ticker.add(() => {
     const now = performance.now();
@@ -1444,7 +1445,6 @@ function kindButtons(p: number): string {
   }).join('');
 }
 
-/** Gattung, Erfahrung und General einer einzelnen gewählten Armee. */
 /** Ausgewählte Truppen nach Gattung im Bild, mit Stärke und Moral; darunter laufende Gefechte. */
 function troopStrip(list: GameState['armies']): string {
   const meter = (v: number, cls: string, tip: string) => `<span class="bar ${cls}" title="${esc(tip)}"><i style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>`;
@@ -1465,6 +1465,7 @@ function troopStrip(list: GameState['armies']): string {
   return `<ul class="troops${kinds.length > 1 ? ' many' : ''}">${rows}</ul>${fights}`;
 }
 
+/** Gattung, Erfahrung und General einer einzelnen gewählten Armee. */
 function armyExtra(a: GameState['armies'][number]): string {
   const g = a.gen;
   return `<dl><dt>${esc(t('u_' + (a.kind ?? 'inf')))}</dt><dd>${esc(t('xp'))} ${Math.round((a.xp ?? 0) * 100)} %</dd>${g ? `<dt>★ ${esc(g.name)}</dt><dd title="${esc(t('gtd_' + g.trait))}">${esc(t('gt_' + g.trait))}, ${esc(t('genLevel', { n: generalLevel(g.xp) }))}</dd>` : ''}</dl>${g ? '' : generalPicker(winCtx(), a.id)}`;
@@ -1544,7 +1545,7 @@ function projectList(p: number): string {
       : k.building?.id === id ? `<b>${esc(t('projUntil', { date: fdate(k.building.done) }))}</b>`
       : k.building ? `<b>${esc(t('projBusy'))}</b>`
       : `<button data-a="build" data-v="${i}" ${canBuild(s, p, id) ? '' : 'disabled'}>${esc(t('projBuild', { cost }))}</button>`;
-    return `<li><span class="grow"><b>${esc(t('proj_' + id))}</b><br><span class="hint">${esc(t('projd_' + id))}</span></span>${status}</li>`;
+    return `<li>${planHtml('proj_' + id)}<span class="grow"><b>${esc(t('proj_' + id))}</b><br><span class="hint">${esc(t('projd_' + id))}</span></span>${status}</li>`;
   }).join('');
   return `<div class="row">${head}</div><ul class="proj">${rows}</ul>`;
 }
