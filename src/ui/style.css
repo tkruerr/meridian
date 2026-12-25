@@ -855,3 +855,5 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 .polarmap>span.me{box-shadow:0 0 0 1.5px var(--gold),0 2px 6px rgba(0,0,0,.4)}.polarmap>span.foe{box-shadow:0 0 0 1.5px #8fb7d6,0 2px 6px rgba(0,0,0,.4)}.polarmap>span .flag{width:28px;height:19px;margin:0}
 .polarmap>small{position:absolute;transform:translate(14px,-90%);font:15px Marcellus,Georgia,serif;color:#17263a;text-shadow:0 0 3px #e6eef4,0 0 5px #e6eef4}
 @container (max-width:420px){.polarmap>span .flag{width:21px;height:14px}.polarmap>span b{font-size:12px}.polarmap>span{padding:2px 5px 2px 2px;gap:4px}.polarmap>small{font-size:13px}}
+
+.win .achhead{display:flex;align-items:center;gap:12px;margin:14px 0 6px;font:17px Marcellus,Georgia,serif;color:var(--ink)}.win .achhead .bar{flex:1;margin:0;max-width:220px}.win .achhead small{font:14px 'Barlow Semi Condensed',sans-serif;color:var(--dim)}

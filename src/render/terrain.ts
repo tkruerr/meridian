@@ -211,6 +211,16 @@ void main(){
         col = mix(col, crown, crowns * 0.88 * smoothstep(rad + soft, rad - soft, length(v)));
       }
     }
+    // Antarktis: Windgangeln, blaues Gletschereis und Spalten, damit das Eis nicht leer wirkt
+    float shelf = (a == 254 ? 1.0 : 0.0) * smoothstep(2.5, 9.0, px) * (1.0 - uSimple);
+    if (shelf > 0.0) {
+      vec4 q1 = texture(uNoise, p / vec2(190.0, 42.0)), q2 = texture(uNoise, p / vec2(26.0, 5.5) + 0.37);
+      col = mix(col, vec3(0.52, 0.70, 0.82), shelf * 0.60 * smoothstep(0.52, 0.80, q1.b * 0.6 + n3.a * 0.4));
+      col *= 1.0 + shelf * ((q2.b - 0.5) * 0.17 + (n3.b - 0.5) * 0.16);
+      float ice = smoothstep(0.50, 0.66, n3.a), rift = abs(texture(uNoise, p / vec2(64.0, 30.0) + 0.61).a - 0.5);
+      col = mix(col, vec3(0.20, 0.40, 0.56), shelf * ice * 0.75 * (1.0 - smoothstep(0.0, 0.012, rift)));
+      col = mix(col, vec3(0.36, 0.60, 0.76), shelf * 0.45 * exp(-max(dist, 0.0) * 0.8)); // Eiskante am Meer
+    }
     if (stripe > 0 && uFronts > 0.5) {
       // Besetztes oder unruhiges Land: Schraffur in der Farbe des alten Besitzers
       // Aus der Nähe doppelt und vierfach so feine Streifen, sonst werden sie zu breiten Balken

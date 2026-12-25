@@ -1,6 +1,6 @@
 // Expedition zum Südpol: Karte mit beiden Spuren über das Eis und Abschnitt im Forschungsfenster.
 
-import { BRIDGE_ODDS, DEPOT_ODDS, PACE, POLAR_ANGER, POLAR_BIG, POLAR_CARDS, POLAR_FX, POLAR_HALF, POLAR_LEG, POLAR_NEWS, POLAR_PICKS, POLAR_SAVED, POLAR_SMALL, POLAR_STAB, POLAR_WORLD, polarBlock, polarFx, polarOpen, polarPay, type PolarAct, type PolarCard } from '../sim';
+import { BRIDGE_ODDS, DEPOT_ODDS, PACE, POLAR_ANGER, POLAR_BIG, POLAR_CARDS, POLAR_FX, POLAR_HALF, POLAR_LEG, POLAR_NEWS, POLAR_PICKS, POLAR_SAVED, POLAR_SMALL, POLAR_STAB, POLAR_WORLD, polarBlock, polarCoast, polarFx, polarOpen, polarPay, type PolarAct, type PolarCard } from '../sim';
 import { topicHtml } from './art';
 import { t } from './i18n';
 import { iceMap, PMH, PMW, POLE_AT, trail, trailAt } from './polarmap';
@@ -45,8 +45,8 @@ export const polarCardOpen = (c: WinCtx): boolean => polarOpen(c.s);
 export function polarHtml(c: WinCtx): string {
   const { s, esc } = c, x = s.polar;
   if (!x || x.phase === 'offer') return '';
-  const now = x.phase === 'way' ? t('pl_way', { d: POLAR_LEG }) : x.pick ? `${t('pl_p_' + x.pick)}: ${fxText(polarFx(s))}` : '';
-  return `<section class="cold waraim">${x.phase === 'way' ? '' : topicHtml('polarFlag')}<h3>${esc(t('pl'))}</h3>${track(c)}<p class="hint">${esc(now)}</p>${x.phase === 'way' ? `<div class="aims">${paces(c)}</div>` : ''}</section>`;
+  const at = polarCoast(s), now = x.phase === 'way' ? t('pl_way', { d: POLAR_LEG }) : x.pick ? `${t('pl_p_' + x.pick)}: ${fxText(polarFx(s))}` : '';
+  return `<section class="cold waraim">${x.phase === 'way' ? '' : topicHtml('polarFlag')}<h3>${esc(t('pl'))}</h3>${track(c)}<p class="hint">${esc(now)}</p>${x.phase === 'way' ? `<div class="aims">${paces(c)}</div>` : ''}<div class="row"><button data-a="goCell" data-v="${(at.row + Math.floor((s.H - at.row) / 2)) * s.W + at.col}">${c.icon('MapPin')}<span>${esc(t('pe_show'))}</span></button></div></section>`;
 }
 export function polarSituation(c: WinCtx): { cls: string; text: string; w: 'research'; pg: 'feats' }[] {
   const x = c.s.polar;
