@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, enemiesOf, tick } from '../src/sim';
-import { RISK_ODDS, bestBuild, bestPact, neighborRisk } from '../src/ui/advice';
+import { RISK_ODDS, bestBuild, bestPact, neighborRisk } from '../src/sim';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 it('Ausbau und Abkommen lassen sich so ausführen, wie sie vorgeschlagen werden', () => {

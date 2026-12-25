@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-minister",
+    "date": "2026-12-25",
+    "image": "shield",
+    "title": {
+      "de": "Minister, die wirklich regieren",
+      "en": "Ministers who really govern"
+    },
+    "text": {
+      "de": "Gibst du unter Staat einen Bereich ab, beantworten deine Minister nicht mehr nur Fragen. Sie bauen Städte aus, handeln, forschen, beruhigen das Land und stellen Armeen auf. Kriege und Bündnisse bleiben bei dir.",
+      "en": "If you hand over an area under State, your ministers no longer just answer questions. They develop cities, trade, do research, calm the country and raise armies. Wars and alliances stay with you."
+    }
+  },
+  {
     "id": "2026-12-25-zuege",
     "date": "2026-12-25",
     "image": "fort",
