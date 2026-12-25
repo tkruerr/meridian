@@ -4,12 +4,13 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { planBlock, roadPath, roadAsk, nextBlock, detour, roadOpen, roadGold, wallBlock, wallOf, wallPay, type WallWork, baseBlock, basePay, baseCities, baseRent, schemeBlock, prepBlock, prepSus, launchRisk, spaceOpen, firmBlock, firmGold, firmOpen, markets, campaignOn, lostOpen, poll, record, fallenBlock, fallenOpen, loreChoices, loreDue, restLure, convoyBlock, convoyFleets, convoyOpen, convoyPay, convoyRisk, laneOdds, bubbleBlock, bubbleOn, bubbleSigns, captiveBlock, captiveOpen, blowNeed, rumorChance, wedgeBlock, wedgeCost, pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { beachBlock, beachGuard, planBlock, roadPath, roadAsk, nextBlock, detour, roadOpen, roadGold, wallBlock, wallOf, wallPay, type WallWork, baseBlock, basePay, baseCities, baseRent, schemeBlock, prepBlock, prepSus, launchRisk, spaceOpen, firmBlock, firmGold, firmOpen, markets, campaignOn, lostOpen, poll, record, fallenBlock, fallenOpen, loreChoices, loreDue, restLure, convoyBlock, convoyFleets, convoyOpen, convoyPay, convoyRisk, laneOdds, bubbleBlock, bubbleOn, bubbleSigns, captiveBlock, captiveOpen, blowNeed, rumorChance, wedgeBlock, wedgeCost, pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
   const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
   const cha = process.env.CHALLENGE, tag = cha ? challengeDef(cha)!.tag : process.env.TAG ?? 'DEU', s = createGame(buildScenario(rd('modern'), rd('modern-extras')), Number(process.env.SEED ?? 1), { mode: (process.env.WMODE ?? 'modern') as 'modern' }), out: string[] = [];
+  let beachTry = 0;
   const p = (s.player = s.countries.findIndex((c) => c.tag === tag)), k = s.countries[p];
   if (cha) startChallenge(s, cha);
   const st0 = (c: number) => s.stats[c].armyStrength;
@@ -47,6 +48,7 @@ it('Partie', () => {
     for (const e of s.events) if (e.type === 'scheme') out.push(`  Tag ${d}: Kriegsplan ${e.how} ${e.id ?? ''} gegen ${s.countries[e.foe].tag}, Verdacht ${Math.round(s.scheme?.sus ?? 0)}, Felder ${s.stats[p].cells}, Gold ${s.countries[p].treasury.toFixed(0)}`);
     for (const e of s.events) if (e.type === 'strait') out.push(`  Tag ${d}: Meerenge ${e.id} ${e.how} ${s.countries[e.by]?.tag ?? ''}, Zoll ${(s.stats[p].toll ?? 0).toFixed(2)}, Verlust ${((s.straits?.loss?.[p] ?? 0) * 100).toFixed(1)} %`);
     for (const e of s.events) if (e.type === 'road') out.push(`  Tag ${d}: Route ${e.how} ${s.countries[e.c].tag} ${s.road ? `${roadOpen(s)}/${s.road.built}/${s.road.path.length} ${s.road.path.map((x) => s.countries[x].tag).join('-')} bringt ${roadGold(s).toFixed(2)} von ${s.stats[p].income.toFixed(2)}` : ''}`);
+    for (const e of s.events) if (e.type === 'beach') out.push(`  Tag ${d}: Landung ${e.how} gegen ${s.countries[e.foe].tag}, ${s.beach?.ids?.length ?? 0} Armeen, Wache ${Math.round(beachGuard(s, e.cell) / 1000)}k, Felder ${s.stats[p].cells}`);
     for (const e of s.events) if (e.type === 'wall') out.push(`  Tag ${d}: Grenze ${s.countries[e.foe].tag} ${e.how} ${e.id ?? ''} (${s.walls?.map((w) => `${s.countries[w.foe].tag} ${w.cells.length}/${w.full} ${Math.round(w.hurt)}`).join(', ')})`);
     for (const e of s.events) if (e.type === 'base') out.push(`  Tag ${d}: Stützpunkt ${e.how} ${s.cities![e.city].de} (${s.countries[e.host].tag}), Miete ${baseRent(s).toFixed(2)}`);
     if (!hit) idle++;
@@ -98,7 +100,7 @@ it('Partie', () => {
     if (!process.env.FOE) for (const i of citiesOf(s, p)) for (const b of BUILDINGS) if (buildBlock(s, p, i, b) === '') do_({ t: 'city', city: i, b });
     if (!process.env.FOE && !k.building) for (const x of PROJECTS) if (do_({ t: 'build', project: x })) break;
     const ids = s.armies.filter((a) => a.owner === p && !a.auto).map((a) => a.id);
-    if (foes.length && ids.length) do_({ t: 'auto', ids, on: true });
+    { const free = s.beach?.ids && !s.beach.hit ? ids.filter((x) => !s.beach!.ids!.includes(x)) : ids; if (foes.length && free.length) do_({ t: 'auto', ids: free, on: true }); }
     for (const e of foes) {
       if (d % 30 || treatyBudget(s, p, e) < 30) continue;
       const list: Clause[] = [];
@@ -150,6 +152,7 @@ it('Partie', () => {
       const order = was === 'pad' ? (r > max ? ['joint', 'steal', 'test', 'launch'] : ['launch']) : was === 'wreck' ? ['mourn'] : ['go'];
       for (const act of order as 'go'[]) if (do_({ t: 'space', act })) { out.push(`  Tag ${d}: All ${x.at} ${was} → ${act}, Risiko ${r.toFixed(2)}, Gegner bei ${x.foeAt}`); break; }
     }
+    if (process.env.BEACH && d % 5 === 0) { const e = enemiesOf(s, p).find((x) => beachBlock(s, x) === ''); if (e !== undefined && (beachTry) <= d) { beachTry = d + 60; do_({ t: 'beach', act: 'plan', foe: e }); if (s.beach) { out.push(`  Tag ${d}: Strände ${s.beach.spots.map((x) => `${x.cell}/${x.days}T/${Math.round(beachGuard(s, x.cell) / 1000)}k`).join(' ')}`); if (process.env.BEACH === 'feint') do_({ t: 'beach', act: 'feint', at: 1 }); if (!do_({ t: 'beach', act: 'go', big: true })) do_({ t: 'beach', act: 'drop' }); } } }
     if (process.env.ROAD && d % 5 === 0) { if (!s.road && d % 60 === 0) { const far = s.countries.filter((c) => planBlock(s, c.id) === '').sort((a, b) => roadPath(s, p, b.id)!.length - roadPath(s, p, a.id)!.length)[0]; if (far) do_({ t: 'road', act: 'plan', to: far.id }); } if (roadAsk(s) >= 0) do_({ t: 'road', act: (process.env.ROAD as 'gift') }); if (s.road && nextBlock(s) === '') do_({ t: 'road', act: 'build' }); if (s.road && d % 30 === 0 && detour(s)) do_({ t: 'road', act: 'detour' }); if (s.road && nextBlock(s) === 'unwilling') do_({ t: 'improveRelations', target: s.road.path[s.road.built] }); }
     if (process.env.WALLS && d % 30 === 0) for (const n of [...s.stats[p].neighbors].sort((a, b) => relation(s, p, a) - relation(s, p, b))) if (wallBlock(s, n) === '' && relation(s, p, n) < 0 && k.treasury > 1.5 * wallPay(s, 40)) { do_({ t: 'wall', foe: n, id: (process.env.WALLS.split(',') as WallWork[]).find((w) => !wallOf(s, n)?.works.includes(w))! }); break; }
     if (process.env.BASES && d % 30 === 0) for (const h of s.countries) if (baseBlock(s, h.id) === '' && k.treasury > 2 * basePay(s)) { do_({ t: 'base', city: baseCities(s, h.id)[0], on: true }); break; }

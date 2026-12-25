@@ -76,6 +76,7 @@ import { meetFirm } from './firm';
 import { meetSpace } from './space';
 import { setDeputy } from './deputy';
 import { leaveBase, rentBase } from './base';
+import { moveBeach, type BeachMove } from './beach';
 import { moveRoad, planRoad, type RoadMove } from './road';
 import { buildWall, dropWall } from './wall';
 import { barStrait, setStrait } from './strait';
@@ -238,6 +239,7 @@ export type Command =
   | { t: 'wall'; foe: number; id: WallWork | 'drop' }
   | { t: 'road'; act: 'plan'; to: number }
   | { t: 'road'; act: RoadMove }
+  | ({ t: 'beach' } & BeachMove)
   | { t: 'base'; city: number; on: boolean }
   | { t: 'strait'; id: StraitId; mode: StraitMode }
   | { t: 'bar'; id: StraitId; on: number; yes: boolean }
@@ -342,6 +344,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'campaign': return who === s.player && campaign(s, cmd.act, cmd.f);
     case 'wall': return who === s.player && (cmd.id === 'drop' ? dropWall(s, cmd.foe) : buildWall(s, cmd.foe, cmd.id));
     case 'road': return who === s.player && (cmd.act === 'plan' ? planRoad(s, cmd.to) : moveRoad(s, cmd.act));
+    case 'beach': return who === s.player && moveBeach(s, cmd);
     case 'base': return who === s.player && (cmd.on ? rentBase(s, cmd.city) : leaveBase(s, cmd.city));
     case 'strait': return who === s.player && setStrait(s, cmd.id, cmd.mode);
     case 'bar': return who === s.player && barStrait(s, cmd.id, cmd.on, cmd.yes);

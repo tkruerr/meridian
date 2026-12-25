@@ -22,6 +22,7 @@ import { homePort, orderMove, teleportHome } from './actions';
 import { DIRS8, cellDistance, neighbor } from './grid';
 import { NAVAL, PathFinder } from './path';
 import { paramsOf } from './ai-params';
+import { landed } from './beach';
 import { wallCover, walled, wallEnter, wallSlow } from './wall';
 import { fortAt, onCityTaken } from './cities';
 import { isCut, routMorale } from './front';
@@ -307,7 +308,7 @@ export function battleStep(s: GameState): void {
     a.battle = true;
     const c = s.countries[a.owner];
     const defending = isCore(s, a.cell, a.owner) ? DEFENDER_BONUS : 1;
-    const landing = s.terrain[a.cell] === 0 && !isFleet(a) ? LANDING_PENALTY : 1;
+    const landing = s.terrain[a.cell] === 0 && !isFleet(a) && !landed(s, a) ? LANDING_PENALTY : 1;
     const out = a.strength * DAMAGE_RATE * c.tech * (0.4 + 0.6 * a.morale) * defending * landing * attackFactor(s, a) * (hasOtherArm(s, a, byCell) ? 1 + COMBINED_ARMS : 1);
     if (s.cities) {
       a.xp = Math.min(1, (a.xp ?? 0) + XP_PER_DAY);

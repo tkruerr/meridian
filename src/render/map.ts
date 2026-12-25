@@ -54,6 +54,27 @@ const MAX_LABEL_PX = 40;
 const mineLabel = new WeakMap<Text, boolean>(); // Beschriftung des Spielerlandes
 const labelSize = new WeakMap<Text, number>(); // Schriftgröße in Weltkoordinaten
 
+/** Große Landung: Ziel als goldenes Fadenkreuz, Scheinangriff als gestrichelter roter Ring, der dritte Strand blass. */
+function drawBeaches(g: Graphics, s: GameState, u: number): void {
+  const b = s.beach!, W = s.W;
+  b.spots.forEach((spot, i) => {
+    if (b.ids && i !== b.at && i !== b.feint) return;
+    const x = ((spot.cell % W) + 0.5) * CELL, y = (Math.floor(spot.cell / W) + 0.5) * CELL, r = 13 * u;
+    if (i === b.feint) {
+      for (const [color, width] of [[INK, 5], [0xe0604c, 2.6]] as const) { for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r).arc(x, y, r, a, a + 0.45); } g.stroke({ color, width: width * u }); }
+    } else {
+      const col = i === b.at ? GOLD : IVORY, alpha = i === b.at ? 1 : 0.75;
+      for (const [color, width] of [[INK, 5], [col, 2.6]] as const) {
+        g.circle(x, y, r);
+        if (i === b.at) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) g.moveTo(x + dx * r * 0.55, y + dy * r * 0.55).lineTo(x + dx * r * 1.5, y + dy * r * 1.5);
+        g.stroke({ color, width: width * u, alpha });
+      }
+    }
+    // Punkte zählen die Strände wie im Fenster
+    for (let k = 0; k <= i; k++) g.circle(x + (k - i / 2) * 6 * u, y, 2.2 * u).fill({ color: IVORY }).stroke({ color: INK, width: u });
+  });
+}
+
 /** Große Handelsroute: Bogen von Hauptstadt zu Hauptstadt. Gold ist offen, Rot unterbrochen, gestrichelt geplant. */
 function drawRoute(g: Graphics, s: GameState, u: number): void {
   const r = s.road!, open = roadOpen(s), W = s.W, at = (c: number): [number, number] => { const k = s.countries[c].capital; return [((k % W) + 0.5) * CELL, (Math.floor(k / W) + 0.5) * CELL]; };
@@ -445,7 +466,7 @@ export class MapView {
     // Bauten und Besitz ändern sich selten: alle 5 Tage oder beim Zoomen neu
     const skyline = show && scale >= SKYLINE_ZOOM && !this.low;
     const vb = skyline ? this.viewport.getVisibleBounds() : null, pad = vb ? Math.max(vb.width, vb.height) * 0.3 : 0, pan = pad * 0.6;
-    const key = show || dep || s.road ? `${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${scale}|${s.ownerVersion}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${Math.floor(s.day / 5)}|${this.mode}|${s.player}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
+    const key = show || dep || s.road || s.beach ? `${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${scale}|${s.ownerVersion}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${Math.floor(s.day / 5)}|${this.mode}|${s.player}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
     if (key !== this.cityKey) {
       this.cityKey = key;
       const g = this.cityG, u = 1 / scale;
@@ -486,6 +507,7 @@ export class MapView {
         }
       }
       if (s.road) drawRoute(g, s, u);
+      if (s.beach) drawBeaches(g, s, u);
       if (show || dep) for (const w of s.walls ?? []) if (vb && skyline) drawWorks(g, s, w, CELL, (x, y) => x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad); else drawWall(g, s, w, u);
       if (show || dep) for (const b of s.bases ?? []) {
         // Stützpunkt im Ausland: Fähnchen neben der Stadt, blass bis er fertig ist
