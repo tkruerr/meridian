@@ -28,6 +28,7 @@ import { audio, type Sfx } from './ui/audio';
 import { countryName } from './ui/names';
 import { flagHtml } from './ui/flags';
 import { Stage, type SceneKind } from './render/scenes';
+import { portraitHtml } from './ui/portrait';
 import { artHtml, planHtml, sceneHtml, topicHtml, warmArt } from './ui/art';
 import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } from './render/quality';
 import { bulletinHold, clearBulletins, mountBulletin, showBulletin } from './ui/bulletin';
@@ -1509,7 +1510,7 @@ function troopStrip(list: GameState['armies']): string {
 /** Gattung, Erfahrung und General einer einzelnen gewählten Armee. */
 function armyExtra(a: GameState['armies'][number]): string {
   const g = a.gen;
-  return `<dl><dt>${esc(t('u_' + (a.kind ?? 'inf')))}</dt><dd>${esc(t('xp'))} ${Math.round((a.xp ?? 0) * 100)} %</dd>${g ? `<dt>★ ${esc(g.name)}</dt><dd title="${esc(t('gtd_' + g.trait))}">${esc(t('gt_' + g.trait))}, ${esc(t('genLevel', { n: generalLevel(g.xp) }))}</dd>` : ''}</dl>${g ? '' : generalPicker(winCtx(), a.id)}`;
+  return `<dl><dt>${esc(t('u_' + (a.kind ?? 'inf')))}</dt><dd>${esc(t('xp'))} ${Math.round((a.xp ?? 0) * 100)} %</dd></dl>${g ? `<div class="genline">${portraitHtml(g.name, g.trait, generalLevel(g.xp))}<span><b>${esc(g.name)}</b><small>${esc(t('gt_' + g.trait))}, ${esc(t('genLevel', { n: generalLevel(g.xp) }))}</small><small class="good">${esc(t('gtd_' + g.trait))}</small></span></div>` : generalPicker(winCtx(), a.id)}`;
 }
 
 /** Söldner: ohne Rekruten, teuer in Anwerbung und Unterhalt. */
