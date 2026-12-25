@@ -16,7 +16,7 @@ export const FEATURES: readonly Feature[] = [
   { id: 'forge', w: 'military', pg: 'works', from: 130, when: (s, p) => !s.forge && !s.designs && s.countries[p].treasury > forgeCost(s) },
   { id: 'rest', w: 'military', pg: 'forces', from: 75, when: (s, p) => s.stats[p].upkeep > 0.6 * s.stats[p].income && !s.armies.some((a) => a.owner === p && a.rest) && s.armies.some((a) => a.owner === p && restBlock(s, a) === '') },
   { id: 'shield', w: 'state', pg: 'name', from: 120, when: (s, p) => s.stats[p].cells < 60 && shieldOffers(s, p).some((o) => o.why === 'ok') },
-  { id: 'league', w: 'council', from: 150, when: (s, p) => !leagueOf(s, p) && foundBlock(s, p) === '' },
+  { id: 'league', w: 'council', pg: 'union', from: 150, when: (s, p) => !leagueOf(s, p) && foundBlock(s, p) === '' },
   { id: 'spy', w: 'spy', from: 200, when: (s, p) => s.countries.some((c) => c.id !== p && c.alive && canSpy(s, p, c.id)) && SPY_OPS.length > 0 },
   { id: 'deputy', w: 'state', pg: 'rule', from: 300, when: (s) => !s.deputy },
   { id: 'scheme', w: 'military', pg: 'plans', from: 270, when: (s, p) => !s.scheme && s.countries[p].overlord < 0 && s.stats[p].neighbors.some((n) => schemeBlock(s, n) === '' && relation(s, p, n) < -20) },
