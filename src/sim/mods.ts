@@ -51,6 +51,9 @@ export const PERKS: Record<string, Fx> = {
   marvel: { build: -0.2, stab: 4 },
 };
 
+/** Bewaffnete Neutralität, siehe shield.ts. */
+export const NEUTRAL_FX: Fx = { def: 0.2, trade: 0.25, stab: 5 };
+
 const cache = new WeakMap<GameState, Mods[]>();
 const zero = (): Mods => Object.fromEntries(MOD_KEYS.map((k) => [k, 0])) as Mods;
 
@@ -86,6 +89,7 @@ export function refreshMods(s: GameState): void {
     if (c.draft) add(m, DRAFT[c.draft]);
     if (c.wonders) for (const w of c.wonders) add(m, WONDERS.find((x) => x.id === w)?.fx);
     if (c.perks) for (const x of c.perks) add(m, PERKS[x]);
+    if (c.neutral !== undefined) add(m, NEUTRAL_FX);
     add(m, all);
   }
 }

@@ -100,7 +100,7 @@ export function guarantees(s: GameState, by: number, of: number): boolean {
 /** Garantieren geht für kleinere, unabhängige Länder, mit denen man nicht im Krieg ist (höchstens MAX_GUARANTEES). */
 export function canGuarantee(s: GameState, by: number, of: number): boolean {
   const a = s.countries[by], b = s.countries[of];
-  if (!a || !b || by === of || !a.alive || !b.alive || a.overlord >= 0 || b.overlord >= 0) return false;
+  if (!a || !b || by === of || !a.alive || !b.alive || a.overlord >= 0 || b.overlord >= 0 || a.neutral !== undefined) return false;
   if (atWar(s, by, of) || allied(s, by, of) || guarantees(s, by, of)) return false;
   return guaranteedBy(s, by).length < MAX_GUARANTEES && s.stats[of].cells < s.stats[by].cells;
 }
@@ -135,6 +135,7 @@ export function canAlly(s: GameState, a: number, b: number): boolean {
   const ca = s.countries[a], cb = s.countries[b];
   if (!ca || !cb || a === b || !ca.alive || !cb.alive) return false;
   if (ca.overlord >= 0 || cb.overlord >= 0) return false; // Vasallen schließen keine eigenen Bündnisse
+  if (ca.neutral !== undefined || cb.neutral !== undefined) return false;
   if (atWar(s, a, b) || allied(s, a, b)) return false;
   return alliesOf(s, a).length < MAX_ALLIANCES && alliesOf(s, b).length < MAX_ALLIANCES;
 }
@@ -163,7 +164,7 @@ export type AllianceAnswer =
 export function allianceAnswer(s: GameState, ai: number, from: number): AllianceAnswer {
   const rel = relation(s, ai, from);
   const ca = s.countries[ai], cb = s.countries[from];
-  if (!ca || !cb || ai === from || !ca.alive || !cb.alive || atWar(s, ai, from) || allied(s, ai, from)) return { ok: false, why: 'impossible', rel, need: 0 };
+  if (!ca || !cb || ai === from || !ca.alive || !cb.alive || atWar(s, ai, from) || allied(s, ai, from) || ca.neutral !== undefined || cb.neutral !== undefined) return { ok: false, why: 'impossible', rel, need: 0 };
   if (ca.overlord >= 0 || cb.overlord >= 0) return { ok: false, why: 'vassal', rel, need: 0 };
   if (alliesOf(s, from).length >= MAX_ALLIANCES) return { ok: false, why: 'fullSelf', rel, need: MAX_ALLIANCES };
   if (alliesOf(s, ai).length >= MAX_ALLIANCES) return { ok: false, why: 'full', rel, need: MAX_ALLIANCES };
@@ -196,6 +197,9 @@ export function breakAlliance(s: GameState, a: number, b: number, by: number, pe
   s.events.push({ type: 'allianceBroken', a, b, by });
   return true;
 }
+
+/** Zusätzliche Bedrohung für den Angriff auf ein neutrales Land. */
+export const NEUTRAL_OUTRAGE = 12;
 
 // ---------- Kriege ----------
 
@@ -258,6 +262,8 @@ export function onWarDeclared(s: GameState, a: number, b: number, independence =
     addThreat(s, a, THREAT_WAR * Math.max(0.2, 1 + mods(s, a).threat));
     for (const al of alliesOf(s, b)) addRelation(s, a, al, REL_WAR_ALLY);
     for (const n of s.stats[b].neighbors) if (n !== a) addRelation(s, a, n, REL_WAR_NEIGHBOR);
+    // Ein Angriff auf Neutrale empört die Welt
+    if (s.countries[b].neutral !== undefined) addThreat(s, a, NEUTRAL_OUTRAGE);
   }
   for (const j of defendersOf(s, b)) {
     if (j === a || !mayJoin(s, j, a)) continue;

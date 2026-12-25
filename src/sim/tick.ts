@@ -1,5 +1,6 @@
 // Ein Spieltag. Reihenfolge: Bewegung → Kampf → Belagerung → Front → Wirtschaft → Diplomatie → Ausscheiden → Siegziele → KI.
 
+import { shieldStep } from './shield';
 import { insightStep } from './insight';
 import { WEARY_DECAY_PER_DAY, WEARY_OCCUPIED_PER_DAY, WEARY_PER_DAY } from './balance';
 import { ARMY_SIZE, DEFEND_INTERVAL, FLIP_INTERVAL, LABEL_INTERVAL, MANPOWER_REGEN_YEARS, RECRUIT_COST_PER_1000, REINFORCE_PER_DAY } from './balance';
@@ -87,6 +88,7 @@ function worldSteps(s: GameState): void {
   ambitionStep(s);
   crisisStep(s);
   settleStep(s);
+  shieldStep(s);
 }
 
 export const HISTORY_INTERVAL = 30;

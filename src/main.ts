@@ -135,7 +135,7 @@ let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-25f';
+const NEWS_ID = '2026-12-25h';
 const NEWS = ['newsBots', 'newsMap', 'newsArt', 'newsLook', ...Array.from({ length: 9 }, (_, i) => 'news' + i)];
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
@@ -383,6 +383,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'strikeHome': if (e.country === p) { key = 'ev_generalStrike'; gold = e.gold; cls = 'bad'; } break;
       case 'motion': key = 'ev_motion'; raw = { m: `motion:${e.kind}:${e.target}` }; cls = e.target === p && e.kind === 'sanction' ? 'bad' : ''; break;
       case 'resolution': key = e.passed ? 'ev_passed' : 'ev_failed'; raw = { m: `motion:${e.kind}:${e.target}` }; cls = e.target === p && e.kind === 'sanction' && e.passed ? 'bad' : ''; break;
+      case 'neutral': if (e.country === p) { key = e.on ? 'ev_neutral' : 'ev_neutralEnd'; cls = 'good'; } break;
       case 'insight': key = 'ev_insight'; keys = { tech: 'tech_' + e.tech }; cls = 'good'; break;
       case 'mission': key = 'ev_mission'; keys = { m: 'rw_' + e.reward }; gold = e.reward === 'gold' ? missionGold(s) : undefined; cls = 'good'; break;
       case 'course': if (e.country === p) { key = 'ev_course'; keys = { course: 'c_' + e.course }; cls = 'good'; } break;
