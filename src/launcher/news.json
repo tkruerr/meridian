@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-25-auto-meister",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Bessere Generäle für dich",
+      "en": "Better generals for you"
+    },
+    "text": {
+      "de": "Armeen, die du mit V freigibst, kämpfen jetzt so gut wie die Gegner auf der Stufe Meister. Sie entscheiden fast täglich neu.",
+      "en": "Armies you release with V now fight as well as Master opponents. They reconsider almost every day."
+    }
+  },
+  {
     "id": "2026-12-25-nachbarn",
     "date": "2026-12-25",
     "image": "land",

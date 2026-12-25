@@ -2,7 +2,7 @@
 import { applyCommand, createGame, tick } from '../src/sim';
 import { openWar } from '../src/sim/diplomacy';
 import { scenario } from './arena';
-const part = Number(process.env.PART ?? 0), of = Number(process.env.OF ?? 1), seed = 5;
+const part = Number(process.env.PART ?? 0), of = Number(process.env.OF ?? 1), seed = Number(process.env.SEED ?? 5);
 const base = createGame(scenario(), seed, { mode: 'equal', aiAggression: 0 });
 const pairs: [number, number][] = [];
 for (const c of base.countries) {
