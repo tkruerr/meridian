@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { beforeEach, expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, FIX_DAYS, FORGE_DAYS, forgeCost, forgeOdds, forgeOpen, loadGame, recruitCost, saveGame, type GameState } from '../src/sim';
+import { applyCommand, createGame, FIX_DAYS, FORGE_DAYS, forgeCost, forgeOdds, forgeOpen, recruitCost, type GameState } from '../src/sim';
 import { forgeStep } from '../src/sim/forge';
 import { updateStats } from '../src/sim/state';
 import { attackFactor, damageTaken, speedFactor } from '../src/sim/units';
@@ -37,9 +37,9 @@ it('In Serie wirkt der Entwurf auf alle eigenen Truppen dieser Art, auf fremde n
 });
 it('Probelauf: Mängel lassen sich beheben oder hinnehmen, so oft wie angekündigt', () => {
   let flaws = 0, gifts = 0;
-  const pts = [3, 1, 1, 0], base = saveGame(s);
+  const pts = [3, 1, 1, 0];
   for (let k = 0; k < 200; k++) {
-    s = loadGame(base); s.day = k * 3; s.countries[p].treasury = 1000;
+    delete s.designs; s.day = k * 97; s.countries[p].treasury = 1000;
     go(pts); wait(FORGE_DAYS);
     expect(forgeOpen(s)).toBe(true);
     const r = s.forge!.test!;

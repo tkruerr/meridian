@@ -43,27 +43,27 @@ it('Eigene Fracht: im Hafen sicher, unterwegs mit Gefahr, mit Geleit weniger', (
   expect(g.s.convoy).toBeUndefined();
 });
 it('Direkte Fahrt: Untergang so oft wie angekündigt', () => {
-  const g = setup(1, 1), base = saveGame(g.s);
+  const g = setup(1, 1), c = { ...g.s.convoy! };
   let lost = 0;
   const risk = convoyRisk(g.s);
   for (let k = 0; k < 200; k++) {
-    const h = { ...g, s: loadGame(base) };
-    h.s.day += 1000 + k; h.s.convoy!.until = h.s.day + 20;
-    act(h, 'direct');
-    if (sail(h)[0].how === 'lost') lost++;
+    g.s.day = 1017 + 13 * k; g.s.convoy = { ...c, until: g.s.day + 20 };
+    act(g, 'direct');
+    if (sail(g)[0].how === 'lost') lost++;
   }
   expect(Math.abs(lost / 200 - risk)).toBeLessThan(0.12);
 });
 it('Köder: Beißt der Feind an, verliert seine stärkste Flotte viel', () => {
-  const g = setup(2, 2), base = saveGame(g.s), seen = new Set<string>();
+  const g = setup(2, 2), c = { ...g.s.convoy! }, seen = new Set<string>();
   for (let k = 0; k < 40; k++) {
-    const h = { ...g, s: loadGame(base) };
-    h.s.day += 100 + k; h.s.convoy!.until = h.s.day + 20;
+    const h = g, won = counter(g.s, 'convoys');
+    g.s.day = 117 + 13 * k; g.s.convoy = { ...c, until: g.s.day + 20 };
+    for (const a of g.s.armies) if (a.kind === 'fleet') a.strength = 10000;
     expect(act(h, 'decoy')).toBe(true);
     const how = sail(h)[0].how;
     seen.add(how);
     expect(power(h, g.f)).toBeCloseTo(how === 'trap' ? 16000 : 20000);
-    expect(counter(h.s, 'convoys')).toBe(how === 'trap' ? 1 : 0);
+    expect(counter(h.s, 'convoys') - won).toBe(how === 'trap' ? 1 : 0);
   }
   expect([...seen].sort()).toEqual(['calm', 'trap']);
 });
