@@ -8,6 +8,7 @@ import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { TerrainLayer } from './terrain';
 import { drawRivers, riverLines, type River } from './rivers';
+import { RIVER_NAMES } from '../data/rivers';
 import { drawCityscape, roadNet, type Road } from './cityscape';
 import { SeaLanes, drawLanes } from './sealanes';
 import { gfxLevel } from './quality';
@@ -68,6 +69,8 @@ export class MapView {
   private roads: Road[] | null = null;
   private riverG = new Graphics();
   private rivers: River[] | null = null;
+  private riverNames = new Container();
+  private riverLang = '';
   private riverScale = 0;
   private riverBox = { x: 0, y: 0, width: 0, height: 0 };
   private roadG = new Graphics();
@@ -116,7 +119,7 @@ export class MapView {
 
     this.land = new TerrainLayer(s, CELL);
     this.seaLabels.alpha = 0.5;
-    this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.laneG, this.roadG, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG);
+    this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.laneG, this.roadG, this.riverNames, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG);
     this.applyQuality();
     this.viewport.fit(true, worldW * 0.86, worldH * 0.6);
     this.viewport.moveCenter(worldW * 0.52, worldH * 0.36);
@@ -165,6 +168,7 @@ export class MapView {
     this.drawSeaNames();
     this.scaleLabels();
     this.drawRivers();
+    this.drawRiverNames();
     this.drawRoads(s);
     this.drawCities(s);
     this.drawRings();
@@ -220,6 +224,27 @@ export class MapView {
     this.riverScale = scale;
     this.riverBox = { x: vb.x - vb.width * 0.3, y: vb.y - vb.height * 0.3, width: vb.width * 1.6, height: vb.height * 1.6 };
     drawRivers(this.riverG, (this.rivers ??= riverLines(CELL)), scale, this.riverBox);
+  }
+
+  /** Flussnamen, entlang des Laufs geneigt. Texte entstehen erst, wenn sie zum ersten Mal im Bild sind. */
+  private drawRiverNames(): void {
+    const v = this.viewport, scale = v.scale.x, box = this.riverNames;
+    box.visible = !this.low && this.mode === 'political' && scale >= 1.5;
+    if (!box.visible) return;
+    const lang = document.documentElement.lang === 'en' ? 'en' : 'de', vb = v.getVisibleBounds();
+    if (this.riverLang !== lang) { this.riverLang = lang; box.removeChildren().forEach((c) => c.destroy()); for (let i = 0; i < RIVER_NAMES.length; i++) box.addChild(new Container()); }
+    RIVER_NAMES.forEach(([rank, x, y, turn, de, en], i) => {
+      const c = box.children[i], px = x * CELL, py = y * CELL, from = rank <= 3 ? 1.5 : rank <= 5 ? 2 : 2.6;
+      c.visible = scale >= from && px > vb.x - 60 && px < vb.x + vb.width + 60 && py > vb.y - 60 && py < vb.y + vb.height + 60;
+      if (!c.visible) return;
+      if (!c.children.length) {
+        const tx = new Text({ text: lang === 'en' ? en : de, style: { fontFamily: MAP_FONT, fontStyle: 'italic', fontSize: 28, fill: 0x1d5a78, letterSpacing: 2.5, stroke: { color: 0xf4efe3, width: 5, join: 'round', alpha: 0.55 } } });
+        tx.anchor.set(0.5, 1.12);
+        c.addChild(tx); c.position.set(px, py); c.rotation = turn;
+      }
+      c.scale.set((0.46 * Math.min(1.35, 0.8 + 0.12 * scale)) / scale);
+      c.alpha = Math.min(1, (scale - from) / 0.4 + 0.2);
+    });
   }
 
   /** Straßen zwischen benachbarten Städten, einmal berechnet. */
