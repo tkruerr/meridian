@@ -6,7 +6,7 @@ import { annex, annexCost, canAnnex, canVassalize, aiAcceptsPeace, offerPeace, o
 import { aiDiplomacy, offerDue } from './ai-diplomacy';
 import { govern, raiseArmies, spend } from './ai-economy';
 import { paramsOf, type AiParams } from './ai-params';
-import { commandArmies, warPlan } from './ai-war';
+import { commandArmies, dropPlan, warPlan } from './ai-war';
 import { alliesOf, relation, vassalsOf } from './diplomacy';
 import { cellDistance } from './grid';
 import { rand } from './rng';
@@ -32,7 +32,7 @@ export function aiStep(s: GameState): void {
   for (const c of s.countries) {
     if (!c.alive || c.id === s.player) continue;
     if ((c.id + s.day) % AI_PERIOD !== 0) continue;
-    const p = paramsOf(c.id);
+    const p = paramsOf(s, c.id);
     if (p) think(s, c.id, p);
     else fallback?.(s, c.id);
   }
@@ -43,7 +43,7 @@ function think(s: GameState, id: number, p: AiParams): void {
   const st = s.stats[id];
   const acted = aiDiplomacy(s, id);
   const enemies = enemiesOf(s, id), war = enemies.length > 0;
-  if (war) delete c.plan;
+  if (war && c.plan) { if (enemies.includes(c.plan.target)) delete c.plan; else dropPlan(s, id); }
 
   // 1. Heer und Haushalt
   govern(s, id, enemies, p);
@@ -88,6 +88,7 @@ function think(s: GameState, id: number, p: AiParams): void {
     }
     return;
   }
+  if (p.tempo === 0 && Math.floor((s.day + id) / AI_PERIOD) % 4 !== 0) return; // Einsteiger: nur jedes vierte Mal
   commandArmies(s, id, enemiesOf(s, id), p);
   if (s.cities) aiFront(s, id, enemiesOf(s, id), p);
 }

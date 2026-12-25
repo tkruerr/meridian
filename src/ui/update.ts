@@ -6,9 +6,10 @@
 // zeigt dann einen Knopf "Neue Version", der speichert und neu lädt. Der Service Worker liefert
 // index.html "erst Netz", nach dem Neuladen läuft also sofort die neue Version.
 //
-// In der Windows-App liegt version.json in der .exe selbst und ändert sich nie; dort gibt es
-// keinen Hinweis, neue Versionen kommen über einen neuen Installer (siehe README).
+// In der Windows-App liegt version.json in der .exe selbst und ändert sich nie. Dort kommt die Angabe
+// vom Release (src-tauri/src/update.rs), und der Knopf führt zurück in den Launcher, der installiert.
 import { BUILD_ID, BUILD_TIME } from '../save/version';
+import { invoke } from '@tauri-apps/api/core';
 import { isDesktopApp } from './platform';
 
 export interface BuildInfo { version: string; build: string; builtAt: string }
@@ -34,11 +35,12 @@ export async function fetchBuildInfo(url = './version.json'): Promise<BuildInfo 
 }
 
 export function watchForUpdates(onUpdate: (info: BuildInfo) => void): void {
-  if (!import.meta.env.PROD || isDesktopApp()) return;
+  if (!import.meta.env.PROD) return;
+  const latest = isDesktopApp() ? () => invoke<BuildInfo>('fetch_manifest').catch(() => null) : () => fetchBuildInfo();
   let found = false;
   const check = async () => {
     if (found || !navigator.onLine) return;
-    const info = await fetchBuildInfo();
+    const info = await latest();
     if (info && isNewerBuild(info, { build: BUILD_ID, builtAt: BUILD_TIME })) {
       found = true;
       onUpdate(info);
@@ -48,4 +50,10 @@ export function watchForUpdates(onUpdate: (info: BuildInfo) => void): void {
   setInterval(check, CHECK_EVERY_MS);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void check(); });
   window.addEventListener('online', () => void check());
+}
+
+/** Neue Version holen: im Browser neu laden, in der App zurück in den Launcher. Vorher speichern! */
+export async function goToUpdate(): Promise<void> {
+  if (isDesktopApp()) await invoke('open_launcher');
+  else location.reload();
 }

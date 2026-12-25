@@ -25,6 +25,20 @@ describe('Bots', () => {
     expect(loadGame(saveGame(s)).countries[id].plan).toEqual(plan);
   });
 
+  it('warnen den Spieler vor einem Aufmarsch und lassen ihm Zeit', () => {
+    const s = createGame(scenario(), 3, { aiAggression: 0 });
+    const id = s.countries.find((c) => c.alive && (warPlan(s, c.id, DEFAULT_PARAMS, 1), c.plan))!.id;
+    const p = (s.player = s.countries[id].plan!.target);
+    let seen = 0, war = 0;
+    for (let d = 0; d < 200 && !war; d++) {
+      tick(s);
+      for (const e of s.events) { if (e.type === 'massing' && e.on && e.from === id) seen ||= s.day; if (e.type === 'war' && e.a === id && e.b === p) war = s.day; }
+      if (!s.countries[id].plan) break;
+    }
+    expect(seen).toBeGreaterThan(0);
+    if (war) expect(war - seen).toBeGreaterThanOrEqual(12);
+  });
+
   it('spielen dieselbe Welt immer gleich', () => {
     const run = () => { const s = createGame(scenario(), 11, { aiAggression: 2 }); for (let d = 0; d < 200; d++) tick(s); return [...s.owner].reduce((a, x, i) => (a * 31 + x * (i % 97)) | 0, 7) + '/' + s.countries.map((c) => c.treasury.toFixed(3)).join(); };
     expect(run()).toBe(run());

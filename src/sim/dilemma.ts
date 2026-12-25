@@ -6,6 +6,7 @@ import { ARMY_SIZE } from './balance';
 import { addRelation, allied } from './diplomacy';
 import { atWar } from './state';
 import { applyEffect, moreDilemma, MORE_DILEMMAS, type Effect } from './dilemma-more';
+import { STORY_SHARE, dueSequel, openStory, planSequel } from './story';
 import { NONE, type GameState } from './types';
 
 export const DILEMMA_KINDS = ['harvest', 'refugees', 'festival', 'reform', 'incident', 'trade'] as const;
@@ -56,6 +57,10 @@ function pick(s: GameState): Dilemma | null {
   if (s.armies.some((a) => a.owner === p)) ok.push('reform');
   const other = neighbour(s, p, r2, false);
   if (other >= 0) ok.push('incident', 'trade');
+  if (s.cities && hash(s.day + 5, p + 17) < STORY_SHARE) {
+    const st = openStory(s, r, other >= 0);
+    if (st) return { kind: st.kind, other: st.other ? other : -1, until: s.day + DILEMMA_DAYS };
+  }
   if (s.cities && hash(s.day + 2, p + 13) < 0.8) {
     const more = MORE_DILEMMAS.filter((d) => d.kind !== s.lastDilemma && (!d.other || other >= 0) && (!d.when || d.when(s, p)));
     const m = more[Math.floor(r * more.length)];
@@ -79,6 +84,13 @@ export function dilemmaStep(s: GameState): void {
     return;
   }
   s.nextDilemma ??= DILEMMA_FIRST;
+  const seq = dueSequel(s);
+  if (seq) {
+    s.dilemma = { ...seq, until: s.day + DILEMMA_DAYS };
+    s.nextDilemma = Math.max(s.nextDilemma, s.day + 40); // nicht zwei Entscheidungen direkt hintereinander
+    s.events.push({ type: 'dilemma', kind: seq.kind, other: seq.other });
+    return;
+  }
   if (s.day < s.nextDilemma) return;
   s.nextDilemma = s.day + DILEMMA_GAP + Math.floor(hash(s.day, p + 3) * DILEMMA_SPREAD);
   const d = pick(s);
@@ -119,6 +131,7 @@ export function resolveDilemma(s: GameState, opt: number): boolean {
     if (d.kind === 'incident' && s.countries[d.other]?.alive) addRelation(s, p, d.other, 15);
   }
   delete s.dilemma;
+  planSequel(s, d.kind, opt, d.other, hash(s.day + 3, p + 23));
   s.events.push({ type: 'dilemmaDone', kind: d.kind, opt, other: d.other });
   return true;
 }

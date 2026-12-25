@@ -37,7 +37,7 @@ export const SCN_WATER = 0xffff;
 export const SCN_EMPTY_LAND = 0xfffe;
 
 export interface Country {
-  plan?: { target: number; cell: number; until: number }; // KI: vorbereiteter Krieg, Truppen sammeln sich bei cell
+  plan?: { target: number; cell: number; until: number; seen?: number }; // KI: vorbereiteter Krieg, Truppen sammeln sich bei cell
   id: number;
   tag: string;
   name: { de: string; en: string };
@@ -280,6 +280,7 @@ export type GameEvent =
   | { type: 'mission'; id: string; reward: string }
   | { type: 'insight'; tech: string }
   | { type: 'op'; by: number; op: OpId; target: number; n: number }
+  | { type: 'massing'; from: number; to: number; on: boolean } // Bot sammelt Truppen an der Grenze oder bläst es ab
   | { type: 'pocket'; owner: number; cell: number; men: number; by: number } // by -1: eingeschlossen, sonst ergeben
   | { type: 'treaty'; by: number; on: number; list: string[] }
   | { type: 'ambition'; id: string; phase: 'offer' | 'start' | 'won' | 'lost' }
@@ -313,6 +314,7 @@ export interface GameResult {
 
 export interface Settings {
   aiAggression: number; // 0.5 niedrig, 1 normal, 1.6 hoch
+  aiSkill?: number; // Können der Bots: 0 Einsteiger, 1 normal (fehlt = 1)
   victory: VictoryGoal;
   mode?: StartMode;
 }
@@ -354,6 +356,8 @@ export interface GameState {
   dilemma?: { kind: string; other: number; until: number }; // offene Entscheidung des Spielers
   nextDilemma?: number;
   lastDilemma?: string;
+  story?: { kind: string; other: number; day: number }; // vorgemerkte Fortsetzung (story.ts)
+  told?: string[]; // schon erzählte Geschichten
   relSeed?: number; // legt die Grundhaltungen der Länder zueinander fest
   relief?: Uint8Array; // Gelände, siehe Scenario
   settled?: Uint8Array; // je Zelle: wie weit sich besetztes Land lebender Länder eingelebt hat (occupation.ts)

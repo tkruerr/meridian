@@ -4,6 +4,7 @@
 
 import { addRelation, addThreat } from './diplomacy';
 import { addStab } from './realm';
+import { storyDef } from './story';
 import { hasTech } from './tech';
 import { isCore } from './state';
 import type { GameState } from './types';
@@ -40,7 +41,7 @@ export const MORE_DILEMMAS: readonly MoreDilemma[] = [
   { kind: 'volunteers', a: { men: 0.2, threat: 3 }, b: { research: 0.15 } },
   { kind: 'lottery', a: { gold: -10, stab: 5 }, b: { gold: 14, stab: -5 } },
 ];
-export const moreDilemma = (kind: string): MoreDilemma | undefined => MORE_DILEMMAS.find((d) => d.kind === kind);
+export const moreDilemma = (kind: string): MoreDilemma | undefined => MORE_DILEMMAS.find((d) => d.kind === kind) ?? storyDef(kind);
 
 export function applyEffect(s: GameState, e: Effect, other: number): void {
   const p = s.player, k = s.countries[p], st = s.stats[p];
