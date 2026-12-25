@@ -548,6 +548,8 @@ export const deFront = {
   ripe_deal: 'Jetzt würde {{c}} einen guten Frieden unterschreiben: {{list}}.', ripe_plain: 'Jetzt würde {{c}} Frieden schließen.',
   ofMore: 'Mehr fordern', ofMoreTip: 'Der Gegner würde auch einen besseren Vertrag für dich unterschreiben.',
   spend_research: 'Gold liegt brach. Hier klicken und mehr für Forschung ausgeben ({{g}} am Tag, {{v}} % schneller).', spend_project: 'Gold liegt brach. Hier klicken und das Großprojekt „{{what}}“ beginnen ({{g}} Gold).', spend_wonder: 'Gold liegt brach. Hier klicken und das Weltwunder „{{what}}“ bauen ({{g}} Gold).', spend_loan: 'Gold liegt brach. Hier klicken und einen Kredit vergeben ({{c}}, {{g}} Gold, dafür {{v}} Gold Zinsen).',
+  mv_open: '{{city}} ({{c}}) ist unverteidigt.', mv_weak: '{{city}} ({{c}}) ist schwach verteidigt: {{own}} von dir gegen {{foe}}.', mv_go1: 'Hier klicken und eine Armee angreifen lassen.', mv_go: 'Hier klicken und {{n}} Armeen angreifen lassen.',
+  mv_guard1: '{{city}} ist bedroht: {{foe}} Feinde gegen {{own}} von dir. Hier klicken und eine Armee zu Hilfe schicken.', mv_guard: '{{city}} ist bedroht: {{foe}} Feinde gegen {{own}} von dir. Hier klicken und {{n}} Armeen zu Hilfe schicken.',
 };
 
 export const enFront: typeof deFront = {
@@ -1098,4 +1100,6 @@ export const enFront: typeof deFront = {
   ripe_deal: '{{c}} would now sign a good peace: {{list}}.', ripe_plain: '{{c}} would now make peace.',
   ofMore: 'Ask for more', ofMoreTip: 'The enemy would also sign a better treaty for you.',
   spend_research: 'Gold is lying idle. Click here to spend more on research ({{g}} a day, {{v}}% faster).', spend_project: 'Gold is lying idle. Click here to start the great project {{what}} ({{g}} gold).', spend_wonder: 'Gold is lying idle. Click here to build the wonder {{what}} ({{g}} gold).', spend_loan: 'Gold is lying idle. Click here to grant a loan: {{c}} borrows {{g}} gold and pays {{v}} gold in interest.',
+  mv_open: '{{city}} ({{c}}) is undefended.', mv_weak: '{{city}} ({{c}}) is weakly defended: {{own}} of yours against {{foe}}.', mv_go1: 'Click here to send one army to attack.', mv_go: 'Click here to send {{n}} armies to attack.',
+  mv_guard1: '{{city}} is threatened: {{foe}} enemies against {{own}} of yours. Click here to send one army to help.', mv_guard: '{{city}} is threatened: {{foe}} enemies against {{own}} of yours. Click here to send {{n}} armies to help.',
 };
