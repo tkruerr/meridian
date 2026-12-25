@@ -226,6 +226,7 @@ export type CaughtAct = 'ransom' | 'deny' | 'free';
 export interface Agent { name: string; xp: number; n: number; ask?: number; turn?: SpyTurn; caught?: { by: number; until: number } }
 export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
+export type PerilAct = 'relief' | 'watch' | 'clear' | 'none';
 export type ColdAct = 'talk' | 'arms' | 'smear';
 export type CrisisAct = 'mediate' | 'loyal' | 'out' | 'none';
 export type ColdCase = 'plane' | 'missile' | 'shots' | 'defector' | 'games' | 'orbit' | 'wheat';
@@ -354,6 +355,7 @@ export type GameEvent =
   | { type: 'plot'; what: 'start' | 'join' | 'left' | 'end'; country: number }
   | { type: 'clash'; how: 'start' | 'reserve' | 'flankWin' | 'flankLose' | 'pull'; foe: number; cell: number }
   | { type: 'cold'; how: ColdAct | Exclude<CrisisAct, 'none'> | 'case' | 'brink' | 'hot' | 'over' | 'thaw' | 'fall'; on: number; id?: ColdCase }
+  | { type: 'peril'; how: 'start' | PerilAct; city: number; foe: number }
   | { type: 'loom'; act: LoomAct; on: number }
   | { type: 'drill'; how: 'start' | 'done' | 'stop'; id: DrillKind }
   | { type: 'summit'; how: 'start' | 'leave' | 'fail' | SummitAsk; on: number }
@@ -487,6 +489,9 @@ export interface GameState {
   fame?: { p: Partial<Record<FameId, number>>; id?: FameId; lvl?: number }; // Ruf des Herrschers (fame.ts)
   capture?: { city: number; foe: number; until: number; capital?: boolean }; // eroberte Großstadt wartet auf eine Entscheidung (capture.ts)
   captureNext?: number;
+  peril?: { city: number; foe: number; until: number }; // Feind vor unverteidigter Großstadt (peril.ts)
+  perilNext?: number;
+  cleared?: { city: number; until: number }; // geräumte Stadt: Beim Fall ist nichts mehr zu zerstören
   opening?: { id: string; until: number }; // fertiges Weltwunder wartet auf die Einweihung (race.ts)
   worldEvent?: { kind: WorldEventKind; until: number; continent?: Continent; from?: number; answer?: string }; // laufendes Weltereignis, answer: Antwort des Spielers
   dilemma?: { kind: string; other: number; until: number }; // offene Entscheidung des Spielers

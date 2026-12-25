@@ -14,3 +14,11 @@ export function flagHtml(c: { tag: string; color: readonly number[] }, cls = '')
   if (i === undefined) return `<span class="flag ${cls}" style="background:${col}"></span>`;
   return `<span class="flag real ${cls}" style="--c:${col};background-position:${((i % COLS) / (COLS - 1)) * 100}% ${(Math.floor(i / COLS) / (ROWS - 1)) * 100}%"></span>`;
 }
+
+/** Bild mit allen Flaggen und der Platz einer Flagge darin, für die Fahnen auf der Karte. */
+export const FLAG_SHEET: string = sheet;
+export const FLAG_W = 96, FLAG_H = 72;
+export function flagPlace(tag: string): [number, number] | null {
+  const i = INDEX.get(tag);
+  return i === undefined ? null : [(i % COLS) * FLAG_W, Math.floor(i / COLS) * FLAG_H];
+}

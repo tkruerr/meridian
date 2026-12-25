@@ -138,7 +138,7 @@ export function onCityTaken(s: GameState, cell: number, from: number, by: number
   if (i < 0) return;
   const x = s.cities![i];
   delete x.job;
-  damageCity(x);
+  if (s.cleared?.city === i) delete s.cleared; else damageCity(x); // geräumt: Die Anlagen sind schon fort
   if (by === s.player) bump(s, 'cities');
   s.events.push({ type: 'cityTaken', city: i, from, by });
   roleTaken(s, i, from, by);

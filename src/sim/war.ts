@@ -82,7 +82,7 @@ export function relocateCapital(s: GameState, c: number): void {
   }
 }
 
-function speedOf(s: GameState, a: Army): number {
+export function speedOf(s: GameState, a: Army): number {
   const sea = s.terrain[a.next] === 0 || s.terrain[a.cell] === 0;
   if (sea) return SPEED_SEA * (a.retreating ? RETREAT_SPEED_BONUS : 1) * (isFleet(a) ? speedFactor(s, a, false) : 1);
   if (a.retreating) return SPEED_LAND * RETREAT_SPEED_BONUS * speedFactor(s, a, false);

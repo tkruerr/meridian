@@ -305,6 +305,12 @@ export const deFront = {
   ev_co_mediate: 'Der heiße Draht glüht: Du hast die Welt vom Abgrund zurückgeholt.', ev_co_loyal: 'Der {{b}} dankt dir die Treue mit einer Armee.', ev_co_out: 'Du hältst dich aus dem Streit der Blöcke heraus.',
   ch_thaw: 'Tauwetter', chd_thaw: 'Die Blöcke rüsten auf, die Welt hofft auf die Schweiz. Beende den Kalten Krieg, bevor er heiß wird. Frist: {{n}} Jahre.',
   ch_fronts: 'Zwischen den Fronten', chd_fronts: 'Polen liegt genau zwischen Ost und West, und der große Krieg steht bevor. Bestehe {{n}} Jahre.', chr_fronts: 'Zwei Sterne, wenn dein ganzes Land bleibt, drei, wenn es um 15 % wächst.',
+  pe: '{{city}} in Gefahr', pe_t: '{{m}} Soldaten aus {{c}} stehen vor {{city}}, und keine deiner Armeen ist nah genug.', pe_show: 'Auf der Karte zeigen', pe_none: 'Der Stadt ihr Schicksal überlassen',
+  pe_relief: 'Entsatz schicken', pe_relief_1: 'Die nächste Armee marschiert los und ist frühestens in {{d}} Tagen da. Sie fehlt dann anderswo.', pe_relief_s: 'Die {{n}} nächsten Armeen marschieren los, die erste ist frühestens in {{d}} Tagen da. Sie fehlen dann anderswo.',
+  pe_watch: 'Bürgerwehr aufstellen', pe_watch_s: '{{m}} Freiwillige graben sich sofort in der Stadt ein. Kostet {{v}} Gold, Stabilität {{st}}.',
+  pe_clear: 'Räumen', pe_clear_s: 'Rettet Vorräte und Maschinen im Wert von {{v}} Gold. Jeder Ausbau verliert eine Stufe, Stabilität {{st}}.',
+  pe_no_gold: 'Dafür fehlt dir Gold ({{v}}).', pe_no_far: 'Keine freie Armee ist nah genug.', pe_no_treaty: 'Der Friedensvertrag verbietet dir neue Truppen.',
+  ev_pe_start: '{{c}} steht vor {{city}}, und niemand verteidigt die Stadt.', ev_pe_relief: 'Entsatz für {{city}} ist unterwegs.', ev_pe_watch: 'Die Bürger von {{city}} greifen zu den Waffen.', ev_pe_clear: '{{city}} wird geräumt.',
 };
 
 export const enFront: typeof deFront = {
@@ -612,4 +618,10 @@ export const enFront: typeof deFront = {
   ev_co_mediate: 'The hotline glows: you pulled the world back from the brink.', ev_co_loyal: 'The {{b}} thanks you for your loyalty with an army.', ev_co_out: 'You stay out of the quarrel of the blocs.',
   ch_thaw: 'Thaw', chd_thaw: 'The blocs are arming and the world looks to Switzerland. End the Cold War before it turns hot. Time limit: {{n}} years.',
   ch_fronts: 'Between the fronts', chd_fronts: 'Poland lies right between East and West, and the great war is near. Last {{n}} years.', chr_fronts: 'Two stars if you keep all your land, three if it grows by 15%.',
+  pe: '{{city}} in danger', pe_t: '{{m}} soldiers from {{c}} stand before {{city}}, and none of your armies is close enough.', pe_show: 'Show on the map', pe_none: 'Leave the city to its fate',
+  pe_relief: 'Send relief', pe_relief_1: 'The nearest army sets off and arrives in {{d}} days at the earliest. It will be missing elsewhere.', pe_relief_s: 'The {{n}} nearest armies set off, the first arrives in {{d}} days at the earliest. They will be missing elsewhere.',
+  pe_watch: 'Raise a town militia', pe_watch_s: '{{m}} volunteers dig in inside the city at once. Costs {{v}} gold, stability {{st}}.',
+  pe_clear: 'Evacuate', pe_clear_s: 'Saves supplies and machinery worth {{v}} gold. Every building loses a level, stability {{st}}.',
+  pe_no_gold: 'You lack the gold ({{v}}).', pe_no_far: 'No free army is close enough.', pe_no_treaty: 'The peace treaty forbids you new troops.',
+  ev_pe_start: '{{c}} stands before {{city}}, and nobody defends the city.', ev_pe_relief: 'Relief for {{city}} is on its way.', ev_pe_watch: 'The citizens of {{city}} take up arms.', ev_pe_clear: '{{city}} is being evacuated.',
 };
