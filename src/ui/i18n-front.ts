@@ -268,6 +268,7 @@ export const deFront = {
   dl_cup: 'Das große Turnier', dlt_cup: '{{c}} schlägt vor, die Meisterschaft gemeinsam auszurichten.', dl0_cup: 'Stadien bauen', dl1_cup: 'Ablehnen, wir spielen allein',
   dl_cupFinal: 'Das Finale', dlt_cupFinal: 'Dein Land gegen {{c}}, letzte Minute, ein umstrittener Elfmeter.', dl0_cupFinal: 'Auf dem Sieg bestehen', dl1_cupFinal: 'Wiederholung anbieten',
   dl_cupEmpty: 'Leere Ränge', dlt_cupEmpty: 'Ohne {{c}} will niemand das Turnier sehen.', dl0_cupEmpty: 'Doch noch einladen', dl1_cupEmpty: 'Soldaten auf die Ränge setzen',
+  sit_peace: '{{c}} ist zum Frieden bereit. Du musst ihn nur anbieten.',
 };
 
 export const enFront: typeof deFront = {
@@ -538,4 +539,5 @@ export const enFront: typeof deFront = {
   dl_cup: 'The big tournament', dlt_cup: '{{c}} suggests hosting the championship together.', dl0_cup: 'Build stadiums', dl1_cup: 'Decline, we play alone',
   dl_cupFinal: 'The final', dlt_cupFinal: 'Your country against {{c}}, last minute, a disputed penalty.', dl0_cupFinal: 'Insist on the win', dl1_cupFinal: 'Offer a replay',
   dl_cupEmpty: 'Empty stands', dlt_cupEmpty: 'Without {{c}} nobody wants to watch the tournament.', dl0_cupEmpty: 'Invite them after all', dl1_cupEmpty: 'Fill the stands with soldiers',
+  sit_peace: '{{c}} is ready for peace. You only have to offer it.',
 };
