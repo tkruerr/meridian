@@ -5,6 +5,7 @@ import { noteCapture } from './capture';
 import { slumpLoss } from './bubble';
 import { branchIncome } from './firm';
 import { baseRent } from './base';
+import { isYoung } from './found';
 import { roadIncome } from './road';
 import { wallRent } from './wall';
 import { straitIncome } from './strait';
@@ -104,10 +105,11 @@ export function buildJobs(s: GameState, c: number): number {
   return n;
 }
 
-export type BuildBlock = '' | 'max' | 'busy' | 'slots' | 'gold' | 'coast' | 'tech' | 'war';
+export type BuildBlock = '' | 'max' | 'busy' | 'slots' | 'gold' | 'coast' | 'tech' | 'war' | 'young';
 export function buildBlock(s: GameState, c: number, i: number, b: BuildingId): BuildBlock {
   const x = s.cities?.[i];
   if (!x || s.owner[x.cell] !== c) return 'war';
+  if (isYoung(x)) return 'young';
   if ((x.b[b] ?? 0) >= MAX_LEVEL) return 'max';
   if (x.job) return 'busy';
   if (b === 'port' && harborCell(s, i) < 0) return 'coast';
@@ -186,7 +188,7 @@ export function applyWorldStats(s: GameState): void {
   const acc = new Float64Array(n * CITY_FIELDS); // Zahl, Fabrik, Kaserne, Universität, Hafen, Flugplatz
   for (const x of s.cities ?? []) {
     const o = s.owner[x.cell];
-    if (o === NONE) continue;
+    if (o === NONE || isYoung(x)) continue; // im Aufbau: zählt noch nicht zum Ausbaugrad
     const k = o * CITY_FIELDS;
     acc[k]++;
     acc[k + 1] += x.b.factory ?? 0; acc[k + 2] += x.b.barracks ?? 0; acc[k + 3] += x.b.university ?? 0; acc[k + 4] += x.b.port ?? 0; acc[k + 5] += x.b.airbase ?? 0;

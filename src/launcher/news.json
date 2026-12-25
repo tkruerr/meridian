@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-neue-staedte",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Gründe eigene Städte",
+      "en": "Found your own cities"
+    },
+    "text": {
+      "de": "Gründe eine Stadt am Rohstoff, an der Küste oder tief im Land und sieh ihr beim Wachsen zu. Auch die Hauptstadt kann umziehen.",
+      "en": "Found a city by a resource, on the coast or deep inland and watch it grow. The capital can move too."
+    }
+  },
+  {
     "id": "2026-12-25-grosse-landung",
     "date": "2026-12-25",
     "image": "sea",

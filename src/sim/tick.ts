@@ -49,6 +49,7 @@ import { spaceStep } from './space';
 import { deputyStep } from './deputy';
 import { baseStep, nearBase } from './base';
 import { wallStep } from './wall';
+import { foundStep } from './found';
 import { beachStep } from './beach';
 import { roadStep } from './road';
 import { straitStep } from './strait';
@@ -180,6 +181,7 @@ function worldSteps(s: GameState): void {
   schemeStep(s);
   straitStep(s);
   baseStep(s);
+  foundStep(s);
   beachStep(s);
   roadStep(s);
   wallStep(s);

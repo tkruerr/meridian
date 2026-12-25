@@ -425,7 +425,7 @@ export class MapView {
       const i = cityAt(s, (y + dy) * s.W + ((x + dx + s.W) % s.W));
       if (i < 0 || s.owner[s.cities![i].cell] !== s.owner[cell]) continue;
       const c = s.cities![i];
-      if (c.pop < min && s.countries[s.owner[c.cell]]?.capital !== c.cell) continue;
+      if (c.pop < min && c.grow === undefined && s.countries[s.owner[c.cell]]?.capital !== c.cell) continue;
       if (best < 0 || (!dx && !dy) || c.pop > s.cities![best].pop) best = i;
       if (!dx && !dy) return i;
     }
@@ -466,7 +466,7 @@ export class MapView {
     // Bauten und Besitz ändern sich selten: alle 5 Tage oder beim Zoomen neu
     const skyline = show && scale >= SKYLINE_ZOOM && !this.low;
     const vb = skyline ? this.viewport.getVisibleBounds() : null, pad = vb ? Math.max(vb.width, vb.height) * 0.3 : 0, pan = pad * 0.6;
-    const key = show || dep || s.road || s.beach ? `${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${scale}|${s.ownerVersion}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${Math.floor(s.day / 5)}|${this.mode}|${s.player}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
+    const key = show || dep || s.road || s.beach ? `${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${scale}|${s.ownerVersion}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${Math.floor(s.day / 5)}|${this.mode}|${s.player}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
     if (key !== this.cityKey) {
       this.cityKey = key;
       const g = this.cityG, u = 1 / scale;
@@ -488,7 +488,7 @@ export class MapView {
         const min = minCityPop(scale), wonders = vb ? wonderSites(s) : new Map<City, string[]>();
         for (const c of s.cities!) {
           const o = s.owner[c.cell], cap = o !== NONE && s.countries[o].capital === c.cell;
-          if (c.pop < min && !cap) continue;
+          if (c.pop < min && !cap && c.grow === undefined) continue;
           const x = ((c.cell % W) + 0.5) * CELL, y = (Math.floor(c.cell / W) + 0.5) * CELL;
           const q = (c.pop >= 5000 ? 3 : 2.2) * u;
           const mine = o === s.player;
@@ -526,7 +526,7 @@ export class MapView {
     let k = 0;
     if (b) {
       const min = minCityPop(scale);
-      const vis = s.cities!.filter((c) => { const x = (c.cell % W) * CELL, y = Math.floor(c.cell / W) * CELL; return c.pop >= min && x > b.x - step && x < b.x + b.width + step && y > b.y - step && y < b.y + b.height + step; })
+      const vis = s.cities!.filter((c) => { const x = (c.cell % W) * CELL, y = Math.floor(c.cell / W) * CELL; return (c.pop >= min || c.grow !== undefined) && x > b.x - step && x < b.x + b.width + step && y > b.y - step && y < b.y + b.height + step; })
         .sort((p, q) => q.pop - p.pop).slice(0, MAX_CITY_NAMES);
       const boxes: [number, number, number][] = [];
       for (const c of vis) {

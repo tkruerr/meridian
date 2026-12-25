@@ -132,6 +132,8 @@ export type GeneralTrait = 'attack' | 'defence' | 'march' | 'siege' | 'morale';
 export type MotionKind = 'sanction' | 'aid' | 'freetrade' | 'science' | 'health' | 'disarm' | 'nonuke';
 
 export type CityRole = 'bulwark' | 'depot' | 'market' | 'campus' | 'meeting';
+export type SiteKind = 'mine' | 'port' | 'heart';
+export type CityCharter = 'trade' | 'science' | 'fortress';
 export interface City {
   de: string;
   en: string;
@@ -142,6 +144,9 @@ export interface City {
   role?: CityRole; // Aufgabe der Stadt, siehe role.ts
   roleAt?: number; // Tag der Vergabe
   near?: number[]; // fremde Länder um eine Messestadt
+  grow?: number; // vom Spieler gegründet: Tage gewachsen (found.ts)
+  site?: SiteKind;
+  charter?: CityCharter;
 }
 
 export interface Trade {
@@ -400,6 +405,7 @@ export type GameEvent =
   | { type: 'bubble'; how: 'start' | 'sign' | 'crash' | 'crashSafe' | Exclude<BubbleAct, 'wait'>; idea: string; gold?: number; paid?: number }
   | { type: 'road'; how: 'plan' | 'section' | 'goal' | 'broken' | 'again' | 'ask' | 'drop' | 'lost'; c: number }
   | { type: 'beach'; how: 'sail' | 'fooled' | 'leak' | 'hit' | 'held' | 'lost' | 'fail'; foe: number; cell: number }
+  | { type: 'found'; how: 'new' | 'grown' | 'done' | 'charter' | 'seat'; city: number }
   | { type: 'wall'; how: 'start' | 'done' | 'drop' | 'broken'; foe: number; id?: WallWork }
   | { type: 'base'; how: 'rent' | 'ready' | 'left' | 'out' | 'lost'; city: number; host: number }
   | { type: 'strait'; how: 'got' | 'lost' | 'taken' | 'shut' | 'open'; id: StraitId; by: number }
@@ -541,6 +547,9 @@ export interface GameState {
   road?: Road; // große Handelsroute des Spielers (road.ts)
   // Große Landung (beach.ts): Strände, gewählter und Scheinstrand; ids und until ab der Abfahrt, hit nach der Landung
   beach?: { foe: number; spots: { cell: number; days: number }[]; at: number; feint: number; ids?: number[]; until?: number; fooled?: boolean; hit?: number };
+  founded?: number; // Zahl der gegründeten Städte (found.ts)
+  foundNext?: number;
+  seatNext?: number; // vorher kein weiterer Umzug der Hauptstadt
   walls?: Wall[]; // Grenzbefestigungen des Spielers (wall.ts)
   bases?: { city: number; host: number; ready: number }[]; // Stützpunkte im Ausland (base.ts)
   scheme?: { foe: number; since: number; done: PrepId[]; doing?: { id: PrepId; until: number; sus: number }; sus: number; out?: number; hit?: number; bought?: number }; // geheimer Kriegsplan (warplan.ts)

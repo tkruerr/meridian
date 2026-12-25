@@ -22,6 +22,7 @@ import { bubbleCard, bubbleSituation } from './ui/bubble';
 import { captiveCard } from './ui/captive';
 import { straitSituation, straitTip } from './ui/strait';
 import { roadCard, roadSituation } from './ui/road';
+import { foundSituation } from './ui/found';
 import { beachName, beachSituation } from './ui/beach';
 import { schemeSituation } from './ui/warplan';
 import { deputyText } from './ui/deputy';
@@ -444,6 +445,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'wall': key = 'ev_wl_' + e.how; ids = { c: e.foe }; if (e.id) keys = { what: 'wl_' + e.id }; cls = e.how === 'done' ? 'good' : e.how === 'broken' ? 'bad' : ''; break;
       case 'road': key = 'ev_rd_' + e.how; ids = { c: e.c }; cls = e.how === 'goal' || e.how === 'section' || e.how === 'again' ? 'good' : e.how === 'broken' || e.how === 'lost' ? 'bad' : ''; break;
       case 'beach': key = 'ev_bh_' + e.how; ids = { c: e.foe }; raw = { city: beachName({ s, lang: lang() }, e.cell) }; cls = e.how === 'hit' || e.how === 'held' || e.how === 'fooled' ? 'good' : e.how === 'sail' ? '' : 'bad'; break;
+      case 'found': key = 'ev_nc_' + e.how; raw = { city: cityName(s, e.city, lang()) }; cls = 'good'; break;
       case 'base': key = 'ev_bz_' + e.how; ids = { c: e.host }; raw = { what: cityName(s, e.city, lang()) }; cls = e.how === 'ready' ? 'good' : e.how === 'out' || e.how === 'lost' ? 'bad' : ''; break;
       case 'strait': key = 'ev_sz_' + e.how; ids = e.by >= 0 ? { c: e.by } : {}; keys = { what: 'sz_' + e.id }; cls = e.how === 'got' || e.how === 'open' ? 'good' : e.how === 'taken' ? '' : 'bad'; break;
       case 'scheme': key = 'ev_wp_' + e.how; ids = { c: e.foe, ...(e.by !== undefined ? { h: e.by } : {}) }; if (e.id) keys = { what: 'wp_' + e.id }; cls = e.how === 'out' ? 'bad' : e.how === 'hit' || e.how === 'step' ? 'good' : ''; if (e.by !== undefined) key = 'ev_wp_isolate'; break;
@@ -654,6 +656,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'wall': return e.how === 'broken' ? 'alarm' : 'notify';
     case 'road': return e.how === 'goal' ? 'triumph' : e.how === 'broken' || e.how === 'lost' ? 'alarm' : 'notify';
     case 'beach': return e.how === 'held' ? 'triumph' : e.how === 'fail' || e.how === 'lost' || e.how === 'leak' ? 'alarm' : 'notify';
+    case 'found': return e.how === 'done' || e.how === 'seat' ? 'triumph' : 'notify';
     case 'base': return e.how === 'out' || e.how === 'lost' ? 'alarm' : 'notify';
     case 'strait': return e.how === 'taken' ? null : e.how === 'shut' || e.how === 'lost' ? 'alarm' : 'notify';
     case 'scheme': return e.how === 'out' ? 'alarm' : 'notify';
@@ -1257,6 +1260,7 @@ function act(a: string, v: number) {
     case 'win': win = v >= 0 && win !== WINDOWS[v] ? WINDOWS[v] : ''; if (win) { savesOpen = false; rankOpen = false; } break;
     case 'goCell': centerOn(v); if (innerWidth <= 1000) win = ''; break; // auf kleinen Schirmen verdeckt das Fenster die Karte
     case 'goCity': centerOn(s.cities![v].cell); break;
+    case 'look': centerOn(v); view.markTarget(v); win = ''; break;
     case 'openCity': openCity = openCity === v ? -1 : v; if (openCity >= 0) centerOn(s.cities![v].cell); break;
     case 'allCities': allCities = !allCities; break;
     case 'spyPick': view.selectedCountry = v; view.invalidate(); break;
@@ -1641,7 +1645,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'showdown': case 'cold': case 'loom': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'beach': case 'road': case 'wall': case 'strait': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
+    case 'showdown': case 'cold': case 'loom': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;
@@ -2060,7 +2064,7 @@ function unrestHint(c: number): string {
 
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
+  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   for (const x of s.countries) {
     if (x.alive || x.unrestFrom !== p || (x.unrestUntil ?? -1) <= s.day) continue;
