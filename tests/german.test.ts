@@ -16,7 +16,9 @@ it('setzt Artikel nach Fall und Geschlecht', () => {
     ['Iran schickt Fracht. Schweiz wartet', 'Der Iran schickt Fracht. Die Schweiz wartet'],
     ['Handel mit Nigeria, Reise in Republik Zypern', 'Handel mit Nigeria, Reise in der Republik Zypern'],
     ['Gipfel mit Südsudan', 'Gipfel mit dem Südsudan'],
-    ['USA bietet dir Frieden an', 'USA bietet dir Frieden an'],
+    ['USA bietet dir Frieden an', 'Die USA bieten dir Frieden an'],
+    ['<b>Niederlande</b> ist fast pleite und bietet dir Land an. Polen bietet mit', '<b>Die Niederlande</b> sind fast pleite und bieten dir Land an. Polen bietet mit'],
+    ['Ringen mit Niederlande um Einfluss', 'Ringen mit den Niederlanden um Einfluss'],
     ['Schweiz', 'Schweiz'], ['Krieg gegen Polen', 'Krieg gegen Polen'],
   ]) expect(withArticles(a)).toBe(b);
 });
