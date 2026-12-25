@@ -476,6 +476,7 @@ body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
 .rel>i::after{content:"";position:absolute;left:clamp(5px,var(--x),calc(100% - 5px));top:-4px;width:10px;height:14px;margin-left:-5px;background:var(--ink);border:2px solid var(--navy-1);border-radius:3px}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 10px}.chips>span{padding:2px 8px;border:1px solid var(--line);border-radius:3px;font-size:13px;color:var(--dim)}.chips>span.bad{color:var(--war-ink)}.chips>span.good{color:var(--good)}.chips>span.gold{color:var(--gold-2);border-color:var(--gold)}
 .side h3.more{margin:16px 0 2px}
+.side .row+h3,.side .hint+h3{margin-top:12px}.side .row.seg+.hint,.side .row.deal+.hint{margin-top:8px}.side .row.deal>button{hyphens:auto;overflow-wrap:anywhere}
 /* Stadtrollen: Bild links, Text rechts */
 .rolepick .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
 .rolepick button.opt:has(.art){flex-direction:row;align-items:stretch}.rolepick button.opt .art{width:84px;height:auto;min-height:62px;flex:none;object-position:50% 50%}
@@ -642,7 +643,7 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 .acts.four+.hint{margin-top:7px}.raise.gens+h3{margin-top:12px}
 .capital{position:relative;margin:-14px -14px 0}.side .capital:not(:nth-child(2)){margin-top:14px}.capital{height:92px}.capital .cityview{position:absolute;inset:0;height:100%;aspect-ratio:auto;border-radius:3px 3px 0 0;object-fit:cover;object-position:50% 100%}.capital::after{content:"";position:absolute;inset:auto 0 0;height:38px;background:linear-gradient(transparent,var(--navy-1,#0f1b2d))}.capital figcaption{position:absolute;left:14px;top:8px;font-size:13px;color:#f4efe3;text-shadow:0 1px 4px #09111d,0 0 2px #09111d}.side .capital+h2.land{position:relative;z-index:1;margin-top:-14px;padding-top:0;border:0}
 .side:has(>.capital:nth-child(2)) .sidemin{background:rgba(9,17,29,.7)}
-.side .row.deal{display:grid;grid-template-columns:1fr 1fr;gap:6px}.side .row.deal>button{justify-content:flex-start;text-align:left;font-size:14px;line-height:1.2;padding:7px 9px;min-width:0;white-space:normal}.side .row.deal>button svg.i{flex:none}.side .row.deal>button:last-child:nth-child(odd){grid-column:1/-1}
+.side .row.deal{display:grid;grid-template-columns:1fr 1fr;gap:6px}.side .row.deal>button{justify-content:flex-start;text-align:left;font-size:14px;line-height:1.2;padding:7px 9px;min-width:0;white-space:normal}.side .row.deal>button svg.i{flex:none}.side .row.deal>button{min-height:44px}.side .row.deal>button small{display:block;font-size:12px;color:var(--dim);margin-top:1px}.side .row.deal>button.war small{color:inherit}.side .row.deal>button:last-child:nth-child(odd){grid-column:1/-1}
 @media (max-height:720px){.capital{height:58px}}
 .paper{position:relative;margin:8px 0 18px;padding:12px 12px 14px;border-radius:2px;color:#1c2231;background:linear-gradient(160deg,#f6efdc,#e9ddc0);box-shadow:0 0 0 1px #b79a5c,inset 0 0 0 4px #f3ead2,inset 0 0 0 5px rgba(150,115,50,.45),0 6px 16px rgba(0,0,0,.4)}
 .paper .signers{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 8px;border-bottom:1px solid rgba(120,90,40,.4);margin-bottom:8px}.paper .signers b{font:400 19px/1.2 var(--display);color:#1c2231}
