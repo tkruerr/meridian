@@ -23,7 +23,7 @@ const de = {
   recruit: 'Armee aufstellen ({{cost}} Gold)', mercs: 'Söldner ({{cost}} Gold)', mercHint: '10.000 Söldner ohne Rekruten: kosten das Achtfache an Gold und dreifachen Unterhalt. Für Notfälle, wenn die Rekruten aufgebraucht sind.', declare: 'Krieg erklären', warJoin: 'Bei einer Kriegserklärung kämpfen auch {{list}} gegen dich.', warAlone: 'Kein anderes Land würde ihm beistehen.', peace: 'Frieden anbieten', peaceYes: 'Würde jetzt annehmen', peaceNo: 'Lehnt im Moment ab: die Kriegsbilanz ist für ihn noch zu gut',
   atWar: 'Im Krieg mit dir', truce: 'Waffenstillstand', you: 'Dein Land', enemies: 'Kriege',
   armies: '{{n}} Armeen ausgewählt, {{men}} Soldaten', army1: '1 Armee ausgewählt, {{men}} Soldaten', armyHint: 'Rechtsklick auf die Karte schickt sie dorthin (auf dem Handy: antippen).', armyHintT: 'Tippe auf die Karte, um sie dorthin zu schicken.',
-  merge: 'Zusammenlegen', split: 'Teilen', disband: 'Auflösen', deselect: 'Abwählen',
+  merge: 'Vereinen', split: 'Teilen', disband: 'Auflösen', deselect: 'Abwählen',
   selectAll: 'Alle Armeen wählen',
   help: 'Linksklick wählt Armeen und Länder, Rechtsklick schickt Armeen los. Umschalt + Klick oder Umschalt + Ziehen wählt mehrere. Karte ziehen und scrollen zum Bewegen und Zoomen.',
   keys: 'Tasten: Leertaste Pause, 1–4 Tempo, R Armee aufstellen (Umschalt+R: 5), A alle Armeen, N nächste untätige Armee, V selbstständig vorrücken, H zur Hauptstadt, D diplomatische Karte, Esc abwählen bzw. zur Übersicht, M stumm, F Vollbild.',

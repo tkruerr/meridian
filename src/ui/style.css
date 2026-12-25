@@ -463,3 +463,34 @@ body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
 .saves.result>.resrow{position:sticky;bottom:0;margin:12px 0 0;padding:10px 16px 14px;background:var(--navy-1);border-top:1px solid var(--line);z-index:1}
 @media (max-width:640px){.result dl.stats>div{padding:7px 6px 8px 8px}.result dl.stats dt{font-size:12px}.result dl.stats dd{font-size:21px}.reshead h1{font-size:38px}.result .resrow{padding:8px 10px 10px;gap:6px}.resrow button{padding:4px 10px;font-size:14px}}
 @media (max-width:640px){.top .stat{flex:none}.top .stat .gl{display:none}}
+
+/* Länderpanel: Kennzahlen, Beziehungsskala und Schilder zuerst, dann die Knöpfe */
+.facts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:10px 0}
+.facts>span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 6px;background:var(--navy-2);border-radius:3px;min-width:0}
+.facts svg.i{width:16px;height:16px;color:var(--gold)}.facts b{font-size:15px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}.facts small{font-size:11.5px;line-height:1.2;color:var(--dim);white-space:nowrap}
+.rel{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;font-size:14px}.rel>span{color:var(--dim)}
+.rel>i{position:relative;flex:1 0 100%;height:6px;margin:6px 0 4px;border-radius:3px;background:linear-gradient(90deg,var(--war),var(--navy-3) 42%,var(--navy-3) 58%,var(--good))}
+.rel>i::after{content:"";position:absolute;left:clamp(5px,var(--x),calc(100% - 5px));top:-4px;width:10px;height:14px;margin-left:-5px;background:var(--ink);border:2px solid var(--navy-1);border-radius:3px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 10px}.chips>span{padding:2px 8px;border:1px solid var(--line);border-radius:3px;font-size:13px;color:var(--dim)}.chips>span.bad{color:var(--war-ink)}.chips>span.good{color:var(--good)}.chips>span.gold{color:var(--gold-2);border-color:var(--gold)}
+.side h3.more{margin:16px 0 2px}
+/* Stadtrollen: Bild links, Text rechts */
+.rolepick .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.rolepick button.opt:has(.art){flex-direction:row;align-items:stretch}.rolepick button.opt .art{width:84px;height:auto;min-height:62px;flex:none;object-position:50% 50%}
+/* Offenes Fenster liegt über dem Protokoll: nicht halb verdeckt daneben stehen lassen */
+body:has(.win,.saves) .log{visibility:hidden}
+/* Spielstände mit Flagge des gespielten Landes */
+.saves ul>li:has(>.flag){display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.saves ul>li>.flag{flex:none;width:44px;height:33px}.saves ul>li>.flag+div{flex:1 1 180px}
+
+/* Armeefenster: Befehle als Leiste mit Symbolen, Haltung in einer Zeile */
+.side .row.acts{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.side .row.acts>button{flex-direction:column;gap:4px;padding:8px 1px 6px;font-size:12px;line-height:1.1;min-width:0}.side .row.acts svg.i{width:18px;height:18px;color:var(--gold)}
+.side .row.acts>button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side .row.seg{gap:0;flex-wrap:nowrap}.side .row.seg>button{border-radius:0;margin-left:-1px;padding:4px 5px;font-size:14px}.side .row.seg>button:first-child{border-radius:3px 0 0 3px;margin-left:0}.side .row.seg>button:last-child{border-radius:0 3px 3px 0}
+
+/* Post aus dem Ausland: Szene, Flagge und Name des Absenders */
+.offer.envoy>p{flex:1 0 100%;margin:0 0 4px}.offer.envoy.threat{border-top-color:var(--war)}
+.offer .from{display:flex;gap:11px;align-items:flex-end;flex:1 0 100%;margin-top:-30px;font:400 21px/1.15 var(--display);position:relative}.offer .from .flag{width:58px;height:43px;box-shadow:0 0 0 2px var(--navy-1)}
+
+/* Kräfte im Land mit Sprechern */
+.win .factions .portrait{align-self:flex-start}.win .demand>.portrait{float:left;margin:0 12px 6px 0}.win .demand::after{content:"";display:block;clear:both}
+@media (max-width:640px){.win ul.rows.factions li{flex-wrap:nowrap}}

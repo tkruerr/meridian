@@ -2,6 +2,8 @@
 // Die Auswahl der Klauseln lebt nur hier; erst „Vertrag vorlegen“ macht daraus einen Befehl.
 
 import { CLAIM_DAYS, DISARM_SHARE, REPAR_SHARE, TREATY_YEARS, ULT_DAYS, atWar, borderLand, cityLand, clauseCost, clauseGold, clauseOptions, clauseTech, isGive, massed, offeredDeal, treatyBudget, treatyRest, ultimatumAnswer, ultimatumBlock, ultimatumOptions, type Clause, type Command, type GameState } from '../sim';
+import { topicHtml } from './art';
+import { flagHtml } from './flags';
 import { t } from './i18n';
 import type { WinCtx } from './windows';
 
@@ -93,7 +95,7 @@ export function offerTerms(c: WinCtx, from: number): string {
 export function ultimatumCard(c: WinCtx): string {
   const { s, esc } = c, p = s.player, u = (s.ultimata ?? []).find((x) => x.to === p);
   if (!u) return '';
-  return `<div class="offer" role="dialog">${c.icon('Flag')}${esc(t('ulCard', { c: c.name(u.from), what: clauseText(c, u.from, p, u.what), date: c.fdate(u.until) }))}${cmd(c, esc(t('ulGive')), { t: 'answerUltimatum', target: u.from, yes: true }, false, clauseTip(c, u.from, p, u.what))}${cmd(c, esc(t('ulRefuse')), { t: 'answerUltimatum', target: u.from, yes: false }, false, t('ulRefuseTip'))}</div>`;
+  return `<div class="offer envoy threat" role="dialog">${topicHtml('of_ultimatum')}<b class="from">${flagHtml(s.countries[u.from], 'huge')}${esc(c.name(u.from))}</b><p>${esc(t('ulCard', { c: c.name(u.from), what: clauseText(c, u.from, p, u.what), date: c.fdate(u.until) }))}</p>${cmd(c, esc(t('ulGive')), { t: 'answerUltimatum', target: u.from, yes: true }, false, clauseTip(c, u.from, p, u.what))}${cmd(c, esc(t('ulRefuse')), { t: 'answerUltimatum', target: u.from, yes: false }, false, t('ulRefuseTip'))}</div>`;
 }
 
 /** Liste aus dem Protokoll („treaty:<by>:<on>:klausel|klausel“) in der aktuellen Sprache. */
