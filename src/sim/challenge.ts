@@ -105,6 +105,15 @@ export const CHALLENGES: readonly Challenge[] = [
       s.countries[p].treasury += s.stats[p].income * 160;
     },
     state: (s, p, o) => ({ have: o.filter((c) => !s.wars.some((w) => (w.a === p && w.b === c) || (w.b === p && w.a === c))).length, goal: 4, fail: s.stats[p].cells < 0.25 * coreCount(s, p) }) },
+  // Insel unter Blockade: Geleitzüge durchbringen und abfangen
+  { id: 'lifeline', tag: 'GB1', years: 4, stars: [2, 1.4], aggression: 1, others: ['FR1', 'ESP'], truce: 4, army: 10,
+    setup: (s, p, o) => {
+      addRelation(s, o[0], o[1], 40); s.alliances.push({ a: Math.min(...o), b: Math.max(...o), since: s.day });
+      for (const c of [p, ...o]) { const k = s.countries[c], gold = k.treasury; k.techs = [...new Set([...(k.techs ?? []), 'navy'])]; k.manpower += 60000; k.treasury = 1e6; for (let i = 0; i < 2; i++) recruit(s, c, false, 'fleet'); k.treasury = gold; }
+      for (const c of o) { openWar(s, c, p); addRelation(s, c, p, -40); }
+      s.countries[p].treasury += s.stats[p].income * 120;
+    },
+    state: (s, p) => ({ have: Math.min(8, counter(s, 'convoys') - counter(s, 'convoysplit')), goal: 8, fail: s.stats[p].cells < 0.4 * coreCount(s, p) }) },
 ];
 export const challengeDef = (id: string | undefined): Challenge | undefined => CHALLENGES.find((c) => c.id === id);
 const ids = (s: GameState, tags: string[] = []) => tags.map((t) => s.countries.findIndex((c) => c.tag === t)).filter((i) => i >= 0);

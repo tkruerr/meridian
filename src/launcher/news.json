@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-lebensader",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Neue Herausforderung: Lebensader",
+      "en": "New challenge: Lifeline"
+    },
+    "text": {
+      "de": "Frankreich und Spanien wollen Großbritannien aushungern. Bring in vier Jahren acht Geleitzüge durch oder fang feindliche ab.",
+      "en": "France and Spain want to starve the United Kingdom out. Bring through or intercept eight convoys within four years."
+    }
+  },
+  {
     "id": "2026-12-25-konstruktion",
     "date": "2026-12-25",
     "image": "land",

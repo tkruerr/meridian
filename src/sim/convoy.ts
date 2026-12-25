@@ -9,7 +9,7 @@ import type { Army, ConvoyAct, GameState } from './types';
 
 export const CONVOY_OWN: readonly ConvoyAct[] = ['direct', 'detour', 'escort', 'decoy', 'home'];
 export const CONVOY_FOE: readonly ConvoyAct[] = ['lane0', 'lane1', 'lane2', 'split'];
-export const CONVOY_ASK = 20, CONVOY_REST = 130, CONVOY_AGE = 15, CONVOY_GAP = 4, CARGO_DAYS = 15, HAUL_DAYS = 14, SPLIT_SHARE = 0.4;
+export const CONVOY_ASK = 20, CONVOY_REST = 130, CONVOY_BUSY = 55, CONVOY_AGE = 15, CONVOY_GAP = 4, CARGO_DAYS = 15, HAUL_DAYS = 14, SPLIT_SHARE = 0.4;
 export const DETOUR_PAY = 0.7, DETOUR_RISK = 0.35, ESCORT_PAY = 0.85, ESCORT_RISK = 0.3, HOME_PAY = 0.4, DECOY_HIT = 0.4, LOST_STAB = -3;
 /** So oft nennen Funk und Fischer den richtigen Seeweg. */
 export const RADIO_TRUE = 0.65, BOAT_TRUE = 0.5;
@@ -68,7 +68,7 @@ function finish(s: GameState): void {
     k.treasury += gold;
     s.countries[x.foe].treasury = Math.max(0, s.countries[x.foe].treasury - gold);
     s.countries[x.foe].weary = Math.min(1, (s.countries[x.foe].weary ?? 0) + WEARY);
-    if (act === 'split') hurt(best(s, p), FEE_FLEET);
+    if (act === 'split') { hurt(best(s, p), FEE_FLEET); bump(s, 'convoysplit'); }
     bump(s, 'convoys');
     done('caught', gold);
     return;
@@ -100,6 +100,12 @@ export function convoyStep(s: GameState): void {
       delete s.convoy;
       return;
     }
+    // Lauert niemand mehr auf die Fracht, übernimmt ein anderer Feind, oder sie fährt ohne Frage und ohne Ruhm
+    if (!x.act && x.side === 'own' && !best(s, x.foe)) {
+      const e = enemiesOf(s, p).filter((c) => s.countries[c].alive && best(s, c)).sort((a, b) => might(s, b) - might(s, a) || a - b)[0];
+      if (e === undefined) { s.countries[p].treasury += x.gold; s.events.push({ type: 'convoy', how: 'home', foe: x.foe, gold: x.gold }); delete s.convoy; return; }
+      x.foe = e;
+    }
     if (s.day < x.until) return;
     if (x.act) finish(s);
     else if (x.side === 'own') meetConvoy(s, 'home');
@@ -114,7 +120,7 @@ export function convoyStep(s: GameState): void {
   const side = hunter !== undefined && (prey === undefined || s.convoySide !== 'own') ? 'own' : 'foe', foe = side === 'own' ? hunter : prey;
   if (foe === undefined) return;
   s.convoySide = side;
-  s.convoyNext = s.day + CONVOY_REST;
+  s.convoyNext = s.day + (s.settings.victory.id === 'lifeline' ? CONVOY_BUSY : CONVOY_REST);
   if (side === 'own') s.convoy = { side, foe, gold: CARGO_DAYS * inc(s, p), until: s.day + CONVOY_ASK };
   else {
     const q = foe * 17 + p, lane = Math.floor(odd(s.day, q) * 3), other = (n: number) => (lane + 1 + Math.floor(odd(s.day + n, q) * 2)) % 3;

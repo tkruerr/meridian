@@ -580,7 +580,7 @@ const PLAN_ART: Record<string, string> = {
   in_1: 'barracks', in_2: 'summit', in_3: 'combo', in_4: 'fort', in_5: 'station',
   er_power: 'combo', er_growth: 'gold', er_lore: 'lab', er_fame: 'summit', er_works: 'skycity',
   xa_appeal: 'mast', xa_cells: 'crowd', xa_arms: 'truck', xa_sabotage: 'boom',
-  ch_alps: 'mtn', ch_exile: 'trek', ch_union: 'summit', ch_scholars: 'university', ch_danube: 'combo', ch_dwarf: 'gold', ch_broker: 'salon2', ch_empire: 'crown', ch_broke: 'broke', ch_merchant: 'tariff', ch_thaw: 'cold0', ch_fronts: 'loom', ch_ring: 'chess',
+  ch_lifeline: 'blockade', ch_alps: 'mtn', ch_exile: 'trek', ch_union: 'summit', ch_scholars: 'university', ch_danube: 'combo', ch_dwarf: 'gold', ch_broker: 'salon2', ch_empire: 'crown', ch_broke: 'broke', ch_merchant: 'tariff', ch_thaw: 'cold0', ch_fronts: 'loom', ch_ring: 'chess',
   r_0: 'farm', r_1: 'oil', r_2: 'mine', r_3: 'crystal',
   c_balance: 'summit', c_military: 'tank', c_trade: 'port', c_science: 'lab', c_welfare: 'health', c_expansion: 'combo', c_isolation: 'fort',
 };
