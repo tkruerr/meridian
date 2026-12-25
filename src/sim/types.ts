@@ -41,6 +41,8 @@ export interface Country {
   cover?: { by: number; until: number }; // schützt auf Bitte zuerst dieses Land (cover.ts)
   nextYield?: number; // frühester Spieltag für das nächste Angebot zur Unterwerfung (surrender.ts)
   nextPlea?: number; // frühester Spieltag für die nächste Bitte um Kriegshilfe (plea.ts)
+  courting?: number; // zuletzt umworbenes Land (court.ts)
+  nextCourt?: number; // frühester Tag für das nächste Abwerben (court.ts)
   rival?: number; // KI: Erzrivale (rival.ts)
   id: number;
   tag: string;
@@ -214,6 +216,7 @@ export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | '
 export type AfterId = 'parade' | 'memorial' | 'home' | 'lessons';
 export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number }
 
+export type FameId = 'iron' | 'kind' | 'sly' | 'builder' | 'friend';
 export type CaptureId = 'plunder' | 'mercy' | 'arms';
 export type WarAimId = 'land' | 'capital' | 'army' | 'hold';
 export interface WarAim {
@@ -320,6 +323,7 @@ export type GameEvent =
   | { type: 'wonder'; country: number; wonder: string; done: boolean }
   | { type: 'race'; act: 'push' | 'sabotage' | 'deal'; rival: number; wonder: string; ok: boolean }
   | { type: 'racePush'; by: number; wonder: string }
+  | { type: 'fame'; id: FameId; lvl: number }
   | { type: 'capture'; how: CaptureId; city: number }
   | { type: 'opening'; wonder: string; id: string }
   | { type: 'wonderLost'; country: number; wonder: string; by: number }
@@ -336,6 +340,7 @@ export type GameEvent =
   | { type: 'leagueAsk'; from: number; to: number } // ein Staatenbund lädt den Spieler ein
   | { type: 'yieldAsk'; from: number; to: number } // ein geschlagener Gegner bietet dem Spieler die Unterwerfung an
   | { type: 'pleaAsk'; from: number; to: number; foe: number } // ein Verbündeter bittet den Spieler um Kriegshilfe
+  | { type: 'court'; by: number; to: number; ally: number; left: boolean } // ein Rivale umwirbt einen Verbündeten des Spielers
   | { type: 'rival'; from: number; to: number; on: boolean } // ein Bot erklärt den Spieler zum Erzrivalen oder legt die Rivalität bei
   | { type: 'massing'; from: number; to: number; on: boolean } // Bot sammelt Truppen an der Grenze oder bläst es ab
   | { type: 'pocket'; owner: number; cell: number; men: number; by: number } // by -1: eingeschlossen, sonst ergeben
@@ -420,13 +425,15 @@ export interface GameState {
   prosperityDays: number; // Tage in Folge mit dem höchsten Einkommen der Welt (Ziel Wohlstand)
   /** Chronik des Spielerlandes für den Endbildschirm (von der Oberfläche geführt, gespeichert mit dem Spielstand). */
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
+  fame?: { p: Partial<Record<FameId, number>>; id?: FameId; lvl?: number }; // Ruf des Herrschers (fame.ts)
   capture?: { city: number; foe: number; until: number; capital?: boolean }; // eroberte Großstadt wartet auf eine Entscheidung (capture.ts)
   captureNext?: number;
   opening?: { id: string; until: number }; // fertiges Weltwunder wartet auf die Einweihung (race.ts)
   worldEvent?: { kind: WorldEventKind; until: number; continent?: Continent; from?: number; answer?: string }; // laufendes Weltereignis, answer: Antwort des Spielers
   dilemma?: { kind: string; other: number; until: number }; // offene Entscheidung des Spielers
   nextDilemma?: number;
-  lastDilemma?: string;
+  lastDilemma?: string; // nur in alten Spielständen
+  seen?: string[]; // zuletzt gestellte Entscheidungen, damit sich nichts bald wiederholt
   story?: { kind: string; other: number; day: number }; // vorgemerkte Fortsetzung (story.ts)
   told?: string[]; // schon erzählte Geschichten
   relSeed?: number; // legt die Grundhaltungen der Länder zueinander fest

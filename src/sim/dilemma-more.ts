@@ -4,13 +4,14 @@
 
 import { addRelation, addThreat } from './diplomacy';
 import { addStab } from './realm';
+import { LAGE } from './dilemma-lage';
 import { storyDef } from './story';
 import { hasTech } from './tech';
 import { isCore } from './state';
 import type { GameState } from './types';
 
 export type Effect = Partial<Record<'gold' | 'men' | 'stab' | 'rel' | 'weary' | 'threat' | 'research' | 'dev' | 'morale', number>>;
-export interface MoreDilemma { kind: string; other?: boolean; when?: (s: GameState, p: number) => boolean; a: Effect; b: Effect }
+export interface MoreDilemma { kind: string; other?: boolean; when?: (s: GameState, p: number) => boolean; who?: (s: GameState, p: number, n: number) => boolean; a: Effect; b: Effect }
 const war = (s: GameState, p: number) => s.wars.some((w) => w.a === p || w.b === p);
 
 export const MORE_DILEMMAS: readonly MoreDilemma[] = [
@@ -41,7 +42,7 @@ export const MORE_DILEMMAS: readonly MoreDilemma[] = [
   { kind: 'volunteers', a: { men: 0.2, threat: 3 }, b: { research: 0.15 } },
   { kind: 'lottery', a: { gold: -10, stab: 5 }, b: { gold: 14, stab: -5 } },
 ];
-export const moreDilemma = (kind: string): MoreDilemma | undefined => MORE_DILEMMAS.find((d) => d.kind === kind) ?? storyDef(kind);
+export const moreDilemma = (kind: string): MoreDilemma | undefined => MORE_DILEMMAS.find((d) => d.kind === kind) ?? LAGE.find((d) => d.kind === kind) ?? storyDef(kind);
 
 export function applyEffect(s: GameState, e: Effect, other: number): void {
   const p = s.player, k = s.countries[p], st = s.stats[p];

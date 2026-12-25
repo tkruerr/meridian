@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-25-ruf",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Dein Ruf",
+      "en": "Your reputation"
+    },
+    "text": {
+      "de": "Eiserne Hand oder Gütiges Herz? Deine Taten geben dir einen Beinamen mit Vorteilen. Dazu 28 neue Entscheidungen passend zur Lage.",
+      "en": "Iron Hand or Kind Heart? Your deeds earn you a byname with benefits. Plus 28 new decisions that fit your situation."
+    }
+  },
+  {
     "id": "2026-12-25-wettlauf",
     "date": "2026-12-25",
     "image": "air",
@@ -36,6 +49,19 @@
     "text": {
       "de": "Rhein, Nil, Amazonas und Hunderte weitere Flüsse ziehen über die Karte. Aus der Nähe siehst du in den Wäldern einzelne Bäume.",
       "en": "The Rhine, Nile, Amazon and hundreds more rivers run across the map. Up close, forests show individual trees."
+    }
+  },
+  {
+    "id": "2026-12-25-abwerben",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Rivalen werben deine Freunde ab",
+      "en": "Rivals court your friends"
+    },
+    "text": {
+      "de": "Großmächte messen sich jetzt auch über Meere hinweg und umwerben deine Verbündeten. Halte die Beziehungen gut.",
+      "en": "Great powers now compete across the seas and court your allies. Keep your relations strong."
     }
   },
   {

@@ -6,7 +6,8 @@ import { ARMY_SIZE } from './balance';
 import { addRelation, allied } from './diplomacy';
 import { atWar } from './state';
 import { applyEffect, moreDilemma, MORE_DILEMMAS, type Effect } from './dilemma-more';
-import { STORY_SHARE, dueSequel, openStory, planSequel } from './story';
+import { LAGE } from './dilemma-lage';
+import { STORY_SHARE, dueSequel, openStory, planSequel, storyDef } from './story';
 import { NONE, type GameState } from './types';
 
 export const DILEMMA_KINDS = ['harvest', 'refugees', 'festival', 'reform', 'incident', 'trade'] as const;
@@ -16,6 +17,8 @@ export interface Dilemma { kind: string; other: number; until: number }
 export const DILEMMA_FIRST = 45; // erste Entscheidung nach so vielen Tagen
 export const DILEMMA_GAP = 110; // dann alle 110 bis 170 Tage
 export const DILEMMA_SPREAD = 60;
+export const LAGE_SHARE = 0.5; // so oft kommt eine Entscheidung zur Lage des Landes, wenn eine passt
+const SEEN_MAX = 20; // so viele andere Entscheidungen liegen mindestens zwischen zwei gleichen (mit kleinem Vorrat weniger)
 export const DILEMMA_DAYS = 45; // so lange bleibt sie offen, dann gilt die zweite Wahl
 
 function hash(a: number, b: number): number {
@@ -44,8 +47,9 @@ export function dilemmaGain(s: GameState, d: Dilemma): { gold: number; men: numb
   }
 }
 
-function neighbour(s: GameState, p: number, r: number, peaceful: boolean): number {
-  const list = s.stats[p].neighbors.filter((n) => n !== NONE && s.countries[n]?.alive && !atWar(s, p, n) && (!peaceful || !allied(s, p, n)) && s.countries[n].overlord !== p);
+type Who = (s: GameState, p: number, n: number) => boolean;
+function neighbour(s: GameState, p: number, r: number, peaceful: boolean, who?: Who): number {
+  const list = s.stats[p].neighbors.filter((n) => (!who || who(s, p, n)) && n !== NONE && s.countries[n]?.alive && !atWar(s, p, n) && (!peaceful || !allied(s, p, n)) && s.countries[n].overlord !== p);
   return list.length ? list[Math.floor(r * list.length)] : -1;
 }
 
@@ -61,12 +65,19 @@ function pick(s: GameState): Dilemma | null {
     const st = openStory(s, r, other >= 0);
     if (st) return { kind: st.kind, other: st.other ? other : -1, until: s.day + DILEMMA_DAYS };
   }
-  if (s.cities && hash(s.day + 2, p + 13) < 0.8) {
-    const more = MORE_DILEMMAS.filter((d) => d.kind !== s.lastDilemma && (!d.other || other >= 0) && (!d.when || d.when(s, p)));
+  if (s.cities && hash(s.day + 8, p + 19) < LAGE_SHARE) {
+    // Passend zur Lage des Landes; jede kommt erst wieder, wenn der Vorrat durch ist
+    const list = LAGE.filter((d) => !s.seen?.includes(d.kind) && (!d.when || d.when(s, p))).map((d) => ({ kind: d.kind, other: d.other ? neighbour(s, p, r2, false, d.who) : -2 })).filter((d) => d.other !== -1);
+    if (list.length) { const x = list[Math.floor(r * list.length)]; return { kind: x.kind, other: Math.max(-1, x.other), until: s.day + DILEMMA_DAYS }; }
+  }
+  const fresh = ok.filter((x) => !s.seen?.includes(x));
+  if (s.cities && (hash(s.day + 2, p + 13) < 0.8 || !fresh.length)) {
+    const all = MORE_DILEMMAS.filter((d) => (!d.other || other >= 0) && (!d.when || d.when(s, p))), unseen = all.filter((d) => !s.seen?.includes(d.kind)), more = unseen.length ? unseen : all.sort((x, y) => s.seen!.lastIndexOf(x.kind) - s.seen!.lastIndexOf(y.kind)).slice(0, 5);
     const m = more[Math.floor(r * more.length)];
     return { kind: m.kind, other: m.other ? other : -1, until: s.day + DILEMMA_DAYS };
   }
-  const kind = ok[Math.floor(r * ok.length)];
+  const from = fresh.length ? fresh : ok;
+  const kind = from[Math.floor(r * from.length)];
   return { kind, other: kind === 'incident' || kind === 'trade' ? other : -1, until: s.day + DILEMMA_DAYS };
 }
 
@@ -96,7 +107,7 @@ export function dilemmaStep(s: GameState): void {
   const d = pick(s);
   if (!d) return;
   s.dilemma = d;
-  if (s.cities) s.lastDilemma = d.kind;
+  if (s.cities && !storyDef(d.kind)) { s.seen = [...(s.seen ?? []), d.kind].slice(-SEEN_MAX); }
   s.events.push({ type: 'dilemma', kind: d.kind, other: d.other });
 }
 

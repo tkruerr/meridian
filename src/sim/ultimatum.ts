@@ -2,6 +2,7 @@
 // Grenze stellt, droht glaubhafter. Lehnt das Ziel ab, hat der Forderer ein halbes Jahr lang einen Kriegsgrund,
 // der niemanden beunruhigt. Lässt er ihn verstreichen, war es ein Bluff und kostet Ansehen.
 
+import { fameThreat } from './fame';
 import { REL_TRIBUTE, REL_TRIBUTE_REFUSED, THREAT_TRIBUTE, TRIBUTE_PRIDE_CHANCE, TRIBUTE_PRIDE_REL } from './balance';
 import { canDeclareWar, declareWar } from './actions';
 import { defensePower, power } from './ai-diplomacy';
@@ -38,7 +39,7 @@ export function massed(s: GameState, from: number, to: number): number {
 /** Aussicht auf Erfolg: Verhältnis der Kräfte und die Grenze, unter der das Ziel nachgibt. */
 export function ultimatumAnswer(s: GameState, from: number, to: number, c: Clause): { ok: boolean; ratio: number; need: number } {
   const bluff = (s.countries[from].bluff ?? 0) > s.day ? 0.6 : 1;
-  const threat = (demandPower(s, from) + 0.6 * massed(s, from, to) * power(s, from)) * bluff;
+  const threat = (demandPower(s, from) + 0.6 * massed(s, from, to) * power(s, from)) * bluff * fameThreat(s, from);
   const busy = enemiesOf(s, to).length ? 0.75 : 1; // wer schon kämpft, scheut eine zweite Front
   const ratio = (defensePower(s, to) * busy) / Math.max(1, threat);
   const need = YIELD[kind(c)] ?? 0;

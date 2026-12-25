@@ -6,6 +6,7 @@ import { annex, annexCost, canAnnex, canVassalize, aiAcceptsPeace, offerPeace, o
 import { aiDiplomacy, offerDue, power } from './ai-diplomacy';
 import { govern, raiseArmies, spend } from './ai-economy';
 import { DEFAULT_PARAMS, paramsOf, type AiParams } from './ai-params';
+import { court } from './court';
 import { RIVAL_PLANS, rivalStep } from './rival';
 import { askPlayer, plea } from './plea';
 import { STYLES, styleOf } from './ai-style';
@@ -116,6 +117,7 @@ function schemes(s: GameState, id: number, war: boolean): void {
     for (const n of st.neighbors) if (relation(s, id, n) <= (n === c.rival ? -20 : -40) && canIncite(s, id, n)) { incite(s, id, n); break; }
   }
   if (war) return;
+  if (s.cities && c.rival !== undefined && rand(s) < 0.02) court(s, id);
   // Reiche Länder helfen mit Gold: Verbündeten, die allein Krieg führen, und als Stellvertreter
   // jedem, der gegen einen bedrohlichen, verhassten Nachbarn kämpft (bremst Großreiche ohne eigenen Krieg)
   if (rand(s) < 0.01 && c.treasury > 3 * subsidyCost(s, id)) {

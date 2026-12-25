@@ -9,6 +9,8 @@ import {
 } from '../src/sim';
 import { MISSIONS } from '../src/sim/missions';
 import { MORE_DILEMMAS } from '../src/sim/dilemma-more';
+import { LAGE } from '../src/sim/dilemma-lage';
+import { STORIES } from '../src/sim/story';
 import { grantTech } from '../src/sim/tech';
 import { deWorld, enWorld } from '../src/ui/i18n-world';
 import { deFront, enFront } from '../src/ui/i18n-front';
@@ -202,7 +204,7 @@ describe('Texte', () => {
       ...TECHS.map((x) => 'tech_' + x.id), ...BUILDINGS.flatMap((x) => ['b_' + x, 'bd_' + x]), ...COURSE_IDS.map((x) => 'c_' + x), ...MOTIONS.flatMap((x) => ['m_' + x, 'md_' + x]),
       ...SPY_OPS.flatMap((x) => ['op_' + x, 'opd_' + x]), ...TRAITS.flatMap((x) => ['gt_' + x, 'gtd_' + x]), ...UNIT_KINDS.flatMap((x) => ['u_' + x, 'ud_' + x]), ...WONDERS.map((x) => 'wo_' + x.id),
       ...MOD_KEYS.map((x) => 'fx_' + x), ...ACHIEVEMENTS.flatMap((x) => ['a_' + x.id, 'ad_' + x.id]), ...START_MODES.flatMap((x) => ['mode_' + x, 'modeDesc_' + x]),
-      ...MISSIONS.map((x) => 'mi_' + x.id), ...MORE_DILEMMAS.flatMap((x) => ['dl_', 'dlt_', 'dl0_', 'dl1_'].map((k) => k + x.kind)), ...MORE_DILEMMAS.flatMap((x) => [...Object.keys(x.a), ...Object.keys(x.b)].map((k) => 'ex_' + k)),
+      ...MISSIONS.map((x) => 'mi_' + x.id), ...[...MORE_DILEMMAS, ...LAGE, ...STORIES].flatMap((x) => ['dl_', 'dlt_', 'dl0_', 'dl1_'].map((k) => k + x.kind)), ...MORE_DILEMMAS.flatMap((x) => [...Object.keys(x.a), ...Object.keys(x.b)].map((k) => 'ex_' + k)),
     ];
     for (const table of [{ ...deWorld, ...deFront }, { ...enWorld, ...enFront }] as Record<string, string>[]) expect(need.filter((k) => !table[k])).toEqual([]);
   });

@@ -9,7 +9,7 @@ import { addRelation, addThreat, alliesOf, breakAlliance } from './diplomacy';
 import { DIRS8, cellDistance, neighbor } from './grid';
 import { addStab } from './realm';
 import { restlessLands, restore } from './revolt';
-import { atWar, findWar, updateGeography, updateStats } from './state';
+import { heldCells, atWar, findWar, updateGeography, updateStats } from './state';
 import { canResearch, grantTech } from './tech';
 import { noteLand } from './aftermath';
 import { aimCredit } from './waraim';
@@ -29,11 +29,7 @@ const arg = (c: Clause) => Number(c.split(':')[1]);
 const kind = (c: Clause) => c.split(':')[0];
 
 /** Kernland von `of` in der Hand von `holder`. */
-function held(s: GameState, holder: number, of: number): number {
-  let n = 0;
-  for (let k = 0; k < s.landCells.length; k++) { const i = s.landCells[k]; if (s.owner[i] === holder && s.core[i] === of) n++; }
-  return n;
-}
+const held = (s: GameState, holder: number, of: number): number => heldCells(s)[of * s.countries.length + holder];
 
 /** Gebiet, das mit einer Stadt abgetreten würde: die Stadt und ihr Umland. Leer, wenn es nicht an `by` grenzt. */
 export function cityLand(s: GameState, by: number, on: number, city: number): number[] {
@@ -62,6 +58,15 @@ export function cityLand(s: GameState, by: number, on: number, city: number): nu
 
 /** Grenzgebiet: ein zusammenhängendes Stück an der gemeinsamen Grenze, möglichst weit weg von der Hauptstadt. */
 export function borderLand(s: GameState, by: number, on: number): number[] {
+  let h = borderCache.get(s);
+  if (!h || h.v !== s.ownerVersion || h.owner !== s.owner) borderCache.set(s, (h = { v: s.ownerVersion, owner: s.owner, m: new Map() }));
+  const key = `${by}:${on}:${s.countries[on].capital}:${s.stats[on].cells}`;
+  let land = h.m.get(key);
+  if (!land) h.m.set(key, (land = findBorder(s, by, on)));
+  return land;
+}
+const borderCache = new WeakMap<GameState, { v: number; owner: GameState['owner']; m: Map<string, number[]> }>();
+function findBorder(s: GameState, by: number, on: number): number[] {
   const cap = s.countries[on].capital, max = Math.max(3, Math.min(CITY_CELLS, Math.floor(s.stats[on].cells * 0.1)));
   const mine = (i: number) => i >= 0 && s.owner[i] === on && i !== cap && s.terrain[i] === 1;
   let start = -1, far = -1;

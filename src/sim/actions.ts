@@ -94,6 +94,7 @@ import { answerYield, surrender } from './surrender';
 import { setOcc } from './occupation';
 import { setAid } from './crisis';
 import { swapMission } from './missions';
+import { deedOf, noteDeed } from './fame';
 import { setCapture } from './capture';
 import { dedicate, race, type OpeningId, type RaceAct } from './race';
 import { inheritWonders, startWonder } from './wonders';
@@ -188,6 +189,11 @@ export function getPathFinder(s: GameState): PathFinder {
 
 /** Führt einen Befehl im Namen von Land `who` aus. Gibt false zurück, wenn er nicht zulässig war. */
 export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
+  const deed = who >= 0 && who === s.player ? deedOf(s, cmd) : null, ok = run(s, who, cmd);
+  if (ok && deed) noteDeed(s, deed);
+  return ok;
+}
+function run(s: GameState, who: number, cmd: Command): boolean {
   switch (cmd.t) {
     case 'research':
       return setResearch(s, who, cmd.id);
@@ -560,6 +566,7 @@ export function absorb(s: GameState, o: number, v: number): void {
     const cell = s.landCells[i];
     if (s.owner[cell] === v) s.owner[cell] = o;
   }
+  s.ownerVersion++;
   for (const a of s.armies) if (a.owner === v) { a.owner = o; delete a.auto; delete a.focus; }
   for (const sub of s.countries) if (sub.overlord === v) { sub.overlord = o; sub.vassalSince = s.day; }
   inheritWonders(s, v, o);
