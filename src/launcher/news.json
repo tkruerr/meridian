@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-herausforderungen-neu",
+    "date": "2026-12-25",
+    "image": "air",
+    "title": {
+      "de": "Drei neue Herausforderungen",
+      "en": "Three new challenges"
+    },
+    "text": {
+      "de": "Vermittle als Norwegen, halte Österreichs Reich ohne Freunde zusammen oder führe Griechenland aus der Pleite. Bis zu drei Sterne je Partie.",
+      "en": "Broker deals as Norway, hold Austria's empire without friends together or lead Greece out of bankruptcy. Up to three stars each."
+    }
+  },
+  {
     "id": "2026-12-25-vasallen-linie",
     "date": "2026-12-25",
     "image": "land",

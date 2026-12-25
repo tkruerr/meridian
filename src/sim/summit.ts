@@ -2,6 +2,7 @@
 // Spielstil und an der Lage des Gastes; jeder Ton hat seinen Preis. Wer die Stimmung hebt, darf mehr verlangen.
 
 import { styleOf } from './ai-style';
+import { bump } from './counters';
 import { addRelation, allied, canAlly, formAlliance, relation } from './diplomacy';
 import { addStab } from './realm';
 import { atWar, enemiesOf, hasTruce } from './state';
@@ -127,6 +128,7 @@ export function summitAsk(s: GameState, a: SummitAsk): boolean {
   else if (a === 'peace') s.truces.push({ a: p, b: c, until: s.day + 365 * PEACE_YEARS });
   else if (a === 'fund') { const v = askFund(s); s.countries[c].treasury -= v; s.countries[p].treasury += v; }
   else formAlliance(s, p, c);
+  if (ok && a !== 'friend') bump(s, 'summits');
   delete s.summit;
   s.events.push({ type: 'summit', how: ok ? a : 'fail', on: c });
   return true;
