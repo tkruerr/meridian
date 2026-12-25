@@ -410,3 +410,4 @@ button.opt[aria-pressed=true] .art{opacity:1}
 .side .row>button{flex:1 1 auto;justify-content:center}
 .side .row>button.opt{justify-content:flex-start}
 .saves{background:var(--navy-1,#0f1b2d)}
+.log .times{font-weight:600;color:var(--gold-2);font-variant-numeric:tabular-nums}

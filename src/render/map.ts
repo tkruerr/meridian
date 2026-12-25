@@ -381,6 +381,7 @@ export class MapView {
       const raster = onScreen <= 12 ? 12 : onScreen <= 22 ? 22 : MAX_LABEL_PX;
       if (tx.style.fontSize !== raster) { tx.style.fontSize = raster; tx.style.letterSpacing = raster * 0.1; }
       tx.scale.set(onScreen / raster / zoom);
+      tx.alpha = 0.86 - 0.42 * Math.max(0, Math.min(1, (zoom - 0.45) / 0.75)); // nah treten sie hinter Städte und Truppen zurück
       tx.renderable = onScreen >= MIN_LABEL_PX || (mineLabel.get(tx) ?? false);
       if (tx.renderable) shown.push(tx);
     }

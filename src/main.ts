@@ -1166,7 +1166,7 @@ function render() {
     if (view.mode === 'diplomacy' && s.player >= 0) parts.push(diploLegend());
     else if (view.mode !== 'political' && view.mode !== 'diplomacy') parts.push(mapLegend());
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
-    if (log.length) parts.push(`<div class="log">${log.slice(0, 30).map((l) => `<p class="${l.cls}"${logTarget(l) >= 0 ? ` data-c="${logTarget(l)}" title="${esc(t('logJump'))}"` : ''}><span class="d">${esc(fdate(l.day))}</span>${esc(logText(l))}</p>`).join('')}</div>`);
+    if (log.length) parts.push(`<div class="log">${logRows()}</div>`);
     if (gameOver) parts.push(`<div class="start over" role="dialog">${sceneHtml('air')}<h1>${esc(t('overTitle'))}</h1><p>${esc(t('overText', { name: name(s.player), date: fdate() }))}</p>${replayBox()}
       <div class="row"><button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button></div></div>`);
   }
@@ -1244,6 +1244,20 @@ function syncSound() {
 }
 
 /** Land, zu dem ein Klick auf die Protokollzeile springt: das erste beteiligte fremde Land. */
+/** Meldungen; gleichartige hintereinander (nur die Zahlen verschieden) stehen als eine Zeile mit Anzahl. */
+function logRows(): string {
+  const rows: { l: (typeof log)[number]; text: string; same: string; n: number }[] = [];
+  for (const l of log.slice(0, 60)) {
+    const text = logText(l), same = l.key + l.cls + text.replace(/[\d.,]+/g, '#'), last = rows[rows.length - 1];
+    if (last?.same === same) last.n++;
+    else if (rows.push({ l, text, same, n: 1 }) > 30) break;
+  }
+  return rows.slice(0, 30).map(({ l, text, n }) => {
+    const c = logTarget(l);
+    return `<p class="${l.cls}"${c >= 0 ? ` data-c="${c}" title="${esc(t('logJump'))}"` : ''}><span class="d">${esc(fdate(l.day))}</span>${esc(text)}${n > 1 ? ` <b class="times">×${n}</b>` : ''}</p>`;
+  }).join('');
+}
+
 function logTarget(l: (typeof log)[number]): number {
   const ids = Object.values(l.ids);
   return ids.find((id) => id !== s.player && s.countries[id]?.alive) ?? ids.find((id) => s.countries[id]?.alive) ?? -1;
