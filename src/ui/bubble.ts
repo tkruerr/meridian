@@ -24,7 +24,7 @@ function body(c: WinCtx, acts: BubbleAct[]): string {
 }
 export function bubbleCard(c: WinCtx): string {
   const { s, esc } = c, x = s.bubble!, n = { idea: t('bi_' + x.idea) }, inn = x.parts > 0;
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('cab_eco')}<b>${esc(t(inn ? 'bu_warn' : 'bu', n))}</b><p>${esc(t(inn ? 'bu_warn_t' : 'bu_t', n))}</p>${body(c, inn ? ['sell', 'half', 'wait'] : ['buy', 'guard', 'wait'])}${inn ? '' : `<p class="hint">${esc(t('bu_where'))}</p>`}</div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('bubble')}<b>${esc(t(inn ? 'bu_warn' : 'bu', n))}</b><p>${esc(t(inn ? 'bu_warn_t' : 'bu_t', n))}</p>${body(c, inn ? ['sell', 'half', 'wait'] : ['buy', 'guard', 'wait'])}${inn ? '' : `<p class="hint">${esc(t('bu_where'))}</p>`}</div>`;
 }
 export function bubbleHtml(c: WinCtx): string {
   if (!bubbleOn(c.s)) return '';
