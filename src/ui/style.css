@@ -409,9 +409,6 @@ button.opt[aria-pressed=true] .art{opacity:1}
 .picks small{text-align:right;line-height:1.3}
 .modes4{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px}
 .modes4 button.opt>span{padding:5px 9px 6px}.modes4 button.opt:last-child:nth-child(odd){grid-column:1/-1}.modes4 button.opt:last-child:nth-child(odd) .art{height:78px;object-position:50% 48%}
-.goalcard{display:flex;gap:10px;align-items:center;margin-top:7px;min-height:48px}
-.goalcard p{margin:0;font-size:13px;line-height:1.35;color:var(--dim)}
-.goalcard .art{width:76px;height:48px}
 
 /* Rangliste mit Balken, Steckbrief mit großer Flagge */
 .rank>ol>li{background:linear-gradient(90deg,rgba(143,170,200,.6),rgba(143,170,200,.28)) no-repeat 0 100%/var(--p,0) 2px}
@@ -656,3 +653,4 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 .armies .art{width:44px;height:30px;object-fit:cover;flex:none;border-radius:2px}
 .picks button{position:relative;overflow:hidden}.picks .art{position:absolute;right:0;top:0;width:62%;height:100%;object-fit:cover;object-position:50% 72%;border-radius:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 60%);mask-image:linear-gradient(90deg,transparent,#000 60%);opacity:.75}.picks button:hover .art{opacity:1}.picks .flag,.picks b,.picks small{position:relative;z-index:1}.picks b{text-shadow:0 1px 3px #09111d}.picks small{color:var(--ink);text-shadow:0 1px 3px #09111d,0 0 6px #09111d}
 @media (min-width:641px){.picks .art{right:46px;width:50%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40% 60%,transparent);mask-image:linear-gradient(90deg,transparent,#000 40% 60%,transparent)}}
+.raise.pick{margin-top:7px}.raise.pick button{height:66px}.raise.pick button[aria-pressed=true]{outline:2px solid var(--gold);outline-offset:-2px}.raise.pick button[aria-pressed=true]::before{content:"";position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:var(--gold);z-index:2}.raise.pick b{bottom:5px}

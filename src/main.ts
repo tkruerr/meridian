@@ -2235,7 +2235,7 @@ function diploButtons(c: number): string {
 
 function goalPicker(c: number): string {
   const g = goal.type;
-  const goals = GOALS.map((x, i) => `<button data-a="goal" data-v="${i}" aria-pressed="${g === x}">${esc(t('goal_' + x))}</button>`).join('');
+  const goals = GOALS.map((x, i) => `<button data-a="goal" data-v="${i}" aria-pressed="${g === x}">${planHtml('g_' + x)}<b>${esc(t('goal_' + x))}</b></button>`).join('');
   let extra = '';
   if (g === 'continent') {
     const cur = goal.continent ?? s.countries[c].continent;
@@ -2244,11 +2244,11 @@ function goalPicker(c: number): string {
     const cur = goalYears(goal);
     extra = GOAL_YEARS.map((y) => `<button data-a="goalYears" data-v="${y}" aria-pressed="${cur === y}">${esc(t('years', { n: y }))}</button>`).join('');
   }
-  const aggr = AGGRESSION.map((_, i) => `<button data-a="aggr" data-v="${i}" aria-pressed="${aggression === i}">${esc(t('aggr_' + i))}</button>`).join('');
-  const skills = [0, 1].map((i) => `<button data-a="skill" data-v="${i}" aria-pressed="${skill === i}">${esc(t('skill_' + i))}</button>`).join('');
+  const aggr = AGGRESSION.map((_, i) => `<button data-a="aggr" data-v="${i}" aria-pressed="${aggression === i}">${planHtml('ag_' + i)}<b>${esc(t('aggr_' + i))}</b></button>`).join('');
+  const skills = [0, 1].map((i) => `<button data-a="skill" data-v="${i}" aria-pressed="${skill === i}">${planHtml('sk_' + i)}<b>${esc(t('skill_' + i))}</b></button>`).join('');
   const modes = START_MODES.map((m, i) => `<button data-a="mode" data-v="${i}" class="opt" aria-pressed="${startMode === m}">${planHtml('m_' + m)}<span><b>${esc(t('mode_' + m))}</b></span></button>`).join('');
-  return `<p class="goalhead">${icon('Earth')}${esc(t('modePick'))}</p><div class="row modes4">${modes}</div><p class="hint">${esc(t('modeDesc_' + startMode))}</p><p class="goalhead">${icon('Target')}${esc(t('goalPick'))}</p><div class="row goals">${goals}</div>${extra ? `<div class="row goals">${extra}</div>` : ''}<div class="goalcard">${planHtml('g_' + g)}<p>${esc(t('goalDesc_' + g))}</p></div>
-    <p class="goalhead">${icon('Swords')}${esc(t('aggrPick'))}</p><div class="row goals">${aggr}</div><p class="hint">${esc(t('aggrDesc_' + aggression))}</p><p class="goalhead">${icon('Target')}${esc(t('skillPick'))}</p><div class="row goals">${skills}</div><p class="hint">${esc(t('skillDesc_' + skill))}</p>`;
+  return `<p class="goalhead">${icon('Earth')}${esc(t('modePick'))}</p><div class="row modes4">${modes}</div><p class="hint">${esc(t('modeDesc_' + startMode))}</p><p class="goalhead">${icon('Target')}${esc(t('goalPick'))}</p><div class="raise pick">${goals}</div>${extra ? `<div class="row goals">${extra}</div>` : ''}<p class="hint">${esc(t('goalDesc_' + g))}</p>
+    <p class="goalhead">${icon('Swords')}${esc(t('aggrPick'))}</p><div class="raise pick">${aggr}</div><p class="hint">${esc(t('aggrDesc_' + aggression))}</p><p class="goalhead">${icon('Target')}${esc(t('skillPick'))}</p><div class="raise pick">${skills}</div><p class="hint">${esc(t('skillDesc_' + skill))}</p>`;
 }
 
 function goalChip(): string {
