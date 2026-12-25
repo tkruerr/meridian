@@ -1719,13 +1719,17 @@ function startPanel(): string {
     <div class="opts">${goalPicker(c)}</div><div class="row cta"><button data-a="play" data-v="${c}" aria-pressed="true">${icon('Play')}${esc(t('play', { name: name(c) }))}</button></div></div>`;
 }
 
+/** Bildkachel zum Aufstellen einer Gattung: Bild, Name und Preis. */
+const raiseTile = (art: string, attr: string, label: string, cost: string, note = '') => `<button ${attr}>${artHtml(art)}<b>${esc(label)}</b><small>${cost ? `${icon('Coins')}${esc(cost)}` : esc(note)}</small></button>`;
+const raiseBlock = (p: number) => `<h3>${esc(t('raiseArmy'))}</h3><div class="raise">${recruitButton(p)}${kindButtons(p)}${mercButton(p)}</div>`;
+
 /** Knopf „Armee aufstellen“ mit Kosten; der Tooltip nennt den laufenden Unterhalt der neuen Armee. */
 function recruitButton(p: number): string {
   const size = Math.min(ARMY_SIZE, Math.max(0, Math.floor(s.countries[p].manpower)));
   const upkeep = (Math.max(size, 2000) / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[p].costFactor;
   const blocked = capitalBesieged(s, p) && recruitCell(s, p) < 0;
   const tip = blocked ? t('ev_recruitFailed_besieged') : t('recruitHint', { men: fmt(size), upkeep: fmt(upkeep) }) + (capitalBesieged(s, p) ? ' ' + t('recruitElsewhere') : '');
-  return `<button data-a="recruit" ${blocked ? 'disabled' : ''} title="${esc(tip)}">${icon('Plus')}${esc(t('recruit', { cost: fmt(recruitCost(s, p, size || ARMY_SIZE)) }))}</button>`;
+  return raiseTile('inf', `data-a="recruit" ${blocked ? 'disabled' : ''} title="${esc(tip)}"`, t('u_inf'), fmt(recruitCost(s, p, size || ARMY_SIZE)));
 }
 
 /** Weitere Truppengattungen, sobald ihre Technologie erforscht ist. */
@@ -1735,7 +1739,7 @@ function kindButtons(p: number): string {
   return UNIT_KINDS.map((u: UnitKind, i) => {
     if (u === 'inf' || unitWhy(s, u)) return '';
     const cost = recruitCost(s, p, size, u);
-    return `<button data-a="recruitKind" data-v="${i}" ${s.countries[p].treasury < cost ? 'disabled' : ''} title="${esc(t('ud_' + u))}">${icon(U_ICON[u] as keyof typeof ICONS)}${esc(t('u_' + u))} (${fmt(cost)})</button>`;
+    return raiseTile(u, `data-a="recruitKind" data-v="${i}" ${s.countries[p].treasury < cost ? 'disabled' : ''} title="${esc(t('ud_' + u))}"`, t('u_' + u), fmt(cost));
   }).join('');
 }
 
@@ -1768,9 +1772,8 @@ function armyExtra(a: GameState['armies'][number]): string {
 /** Söldner: ohne Rekruten, teuer in Anwerbung und Unterhalt. */
 function mercButton(p: number): string {
   const cost = mercCost(s, p), n = mercsAvailable(s, p);
-  const label = n < 1 ? t('mercsWait', { date: fdate(nextMercDay(s, p)) }) : t('mercs', { cost: fmt(cost) });
   const tip = `${t('mercHint')} ${t('mercsLeft', { n, max: MERC_POOL })}${n < MERC_POOL ? ' ' + t('mercsNext', { date: fdate(nextMercDay(s, p)) }) : ''}`;
-  return `<button data-a="mercs" ${n >= 1 && s.countries[p].treasury >= cost ? '' : 'disabled'} title="${esc(tip)}">${icon('Coins')}${esc(label)}</button>`;
+  return raiseTile('merc', `data-a="mercs" ${n >= 1 && s.countries[p].treasury >= cost ? '' : 'disabled'} title="${esc(tip)}"`, t('u_merc'), n < 1 ? '' : fmt(cost), n < 1 ? t('raiseFrom', { date: fdate(nextMercDay(s, p)) }) : '');
 }
 
 /** Aufschlüsselung des Einkommens für den Tooltip. */
@@ -1883,7 +1886,7 @@ function sidePanel(): string {
       ${k.alive ? landFacts(c) : ''}`);
     if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>${unrestHint(c)}`);
     else if (started && p >= 0) {
-      if (c === p) out.push(`<div class="row">${recruitButton(p)}${kindButtons(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div>${projectList(p)}`);
+      if (c === p) out.push(`${raiseBlock(p)}<div class="row"><button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div>${projectList(p)}`);
       else out.push(warAimPanel(winCtx(), c), ...treatyFirst(peacePanel(winCtx(), c), vassalPanel(winCtx(), c) + diploButtons(c)), frontAgainst(winCtx(), c), foreignButtons(winCtx(), c));
     }
     if (k.alive) out.push(`<h3 class="more">${esc(t('details'))}</h3><dl>
@@ -1895,7 +1898,7 @@ function sidePanel(): string {
     out.push(situation());
     out.push(warList());
     out.push(armyList());
-    out.push(`<div class="row">${recruitButton(p)}${kindButtons(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div><details class="help"><summary>${esc(t('controls'))}</summary><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p>${s.cities ? `<p class="hint">${esc(t('keys2'))}</p>` : ''}</details>`);
+    out.push(`${raiseBlock(p)}<div class="row"><button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div><details class="help"><summary>${esc(t('controls'))}</summary><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p>${s.cities ? `<p class="hint">${esc(t('keys2'))}</p>` : ''}</details>`);
   }
   return out.join('');
 }
