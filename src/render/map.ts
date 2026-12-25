@@ -278,7 +278,7 @@ export class MapView {
       this.labelAlive = alive;
       this.drawLabels(s);
     }
-    this.land.time = this.calm.matches ? 0 : (performance.now() / 1000) % 9000; this.land.day = s.day; this.land.night = this.night;
+    this.land.time = this.calm.matches ? 0 : (performance.now() / 1000) % 9000; this.land.day = s.day; this.land.towns(s); this.land.night = this.night;
     this.drawSeaLanes(s);
     this.drawTraffic(s);
     this.drawFrame(s);
