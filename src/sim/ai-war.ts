@@ -6,7 +6,7 @@ import { COVER_WEIGHT, coverOf } from './cover';
 import { RIVAL_WAR } from './rival';
 import { ARMY_SIZE, DEFENDER_BONUS, LANDING_PENALTY, MIN_RECRUIT } from './balance';
 import { canDeclareWar, declareWar, mergeArmies, orderMove } from './actions';
-import { NEUTRAL_AWE, power } from './ai-diplomacy';
+import { NEUTRAL_AWE, defensePower, power } from './ai-diplomacy';
 import { breakout } from './ai-front';
 import { paramsOf, type AiParams } from './ai-params';
 import { citiesOf, fortAt } from './cities';
@@ -333,6 +333,8 @@ export function wouldAttack(s: GameState, id: number, awe = 1): boolean {
   return appeal(s, id, n, { ...p, warRatio: p.warRatio / awe }) > 0;
 }
 
+const SHARE_MIN = 0.35, SHARE_MAX = 0.65, SHARE_ODDS = 2; // Anteil des Heeres, der vor dem Angriff bereitstehen muss; nötige Übermacht am Sammelplatz
+const SHARE_SPARE = 0.15, MARCH_DAYS = 90, STUCK_DAYS = 45, SHUN_DAYS = 730;
 const PLAN_DAYS = 120, WARN_DAYS = 20; // so lange vor dem Angriff bemerkt der Spieler den Aufmarsch mindestens
 
 /** Krieg vorbereiten: Ziel wählen, Truppen an der Grenze sammeln und erst dann losschlagen. Gibt true zurück, solange ein Plan läuft. */
@@ -341,27 +343,40 @@ export function warPlan(s: GameState, id: number, p: AiParams, chance: number): 
   if (!c.plan) {
     if (!s.armies.some((a) => a.owner === id && !isFleet(a)) || rand(s) >= chance) return false;
     let best = -1, bv = 0.04;
-    for (const n of [...s.stats[id].neighbors, ...seaTargets(s, id)]) { const v = appeal(s, id, n, p); if (v > bv) { bv = v; best = n; } }
+    for (const n of [...s.stats[id].neighbors, ...seaTargets(s, id)]) {
+      if (c.shun && c.shun.who === n && c.shun.until > s.day) continue;
+      const v = appeal(s, id, n, p); if (v > bv) { bv = v; best = n; } }
     if (best < 0) return false;
     const cell = stagingCell(s, id, best);
     if (cell < 0) return false;
     c.plan = { target: best, cell, until: s.day + PLAN_DAYS };
   }
-  const plan = c.plan, own = s.armies.filter((a) => a.owner === id && !isFleet(a));
-  if (s.day > plan.until || s.owner[plan.cell] !== id || appeal(s, id, plan.target, p) <= 0) { dropPlan(s, id); return false; }
-  let near = 0, all = 0, paths = 3;
-  for (const a of own) {
-    all += a.strength;
-    if (cellDistance(a.cell, plan.cell, s.W) <= 4) { near += a.strength; continue; }
-    if (a.next < 0 && !a.battle && !a.retreating && (a.wait ?? 0) <= s.day && paths-- > 0 && !orderMove(s, a, plan.cell, 20000)) a.wait = s.day + 60;
+  const plan = c.plan, start = plan.until - PLAN_DAYS;
+  const own = s.armies.filter((a) => a.owner === id && !isFleet(a)).map((a) => ({ a, d: cellDistance(a.cell, plan.cell, s.W) })).sort((x, y) => x.d - y.d || x.a.id - y.a.id);
+  const coming = own.some((x) => x.a.next >= 0 && x.a.path.length > 0 && cellDistance(x.a.path[x.a.path.length - 1], plan.cell, s.W) <= 4);
+  // Wer noch unterwegs ist, darf ankommen: In großen Reichen dauert der Marsch länger als die übliche Frist
+  if ((s.day > plan.until && (!coming || s.day > plan.until + MARCH_DAYS)) || s.owner[plan.cell] !== id || appeal(s, id, plan.target, p) <= 0) { dropPlan(s, id); return false; }
+  // Ein großes Reich muss nicht sein halbes Heer versammeln: Es genügt, was den Gegner sicher schlägt
+  // Gegen den Spieler marschiert weiterhin die Hauptmacht auf: Der Aufmarsch bleibt lange genug sichtbar, um zu reagieren
+  const share = plan.target === s.player ? SHARE_MAX : Math.max(SHARE_MIN, Math.min(SHARE_MAX, (SHARE_ODDS * defensePower(s, plan.target)) / Math.max(1, power(s, id))));
+  let near = 0, all = 0, sent = 0, stuck = 0, paths = 3;
+  for (const x of own) all += x.a.strength;
+  for (const { a, d } of own) {
+    if (d <= 4) { near += a.strength; sent += a.strength; continue; }
+    if ((a.wait ?? 0) > s.day) { stuck += a.strength; continue; }
+    if (sent >= all * (share + SHARE_SPARE)) continue; // die Übrigen bleiben, wo sie sind
+    sent += a.strength;
+    if (a.next < 0 && !a.battle && !a.retreating && paths-- > 0 && !orderMove(s, a, plan.cell, 20000)) a.wait = s.day + 60;
   }
+  // Findet das halbe Heer keinen Weg, ist der Sammelplatz unerreichbar: dieses Ziel vorerst vergessen
+  if (s.day > start + STUCK_DAYS && near < all * SHARE_MIN && stuck > all * 0.5) { c.shun = { who: plan.target, until: s.day + SHUN_DAYS }; dropPlan(s, id); return false; }
   const target = plan.target;
   if (target === s.player && plan.seen === undefined && near >= all * 0.35) {
     plan.seen = s.day;
     plan.until = Math.max(plan.until, s.day + 2 * WARN_DAYS);
     s.events.push({ type: 'massing', from: id, to: target, on: true });
   }
-  if (near < all * 0.65 || (target === s.player && s.day - (plan.seen ?? s.day) < WARN_DAYS)) return true;
+  if (near < all * share || (target === s.player && s.day - (plan.seen ?? s.day) < WARN_DAYS)) return true;
   // Truppen stehen an der Grenze: jetzt wirkt ein Ultimatum am stärksten. Bis zur Antwort bleiben sie dort
   if ((s.ultimata ?? []).some((u) => u.from === id && u.to === target)) return true;
   if (aiUltimatum(s, id, target)) { plan.until = Math.max(plan.until, s.day + 60); return true; }
@@ -377,15 +392,24 @@ export function dropPlan(s: GameState, id: number): void {
   delete s.countries[id].plan;
 }
 
-/** Eigene Zelle, die der Hauptstadt des Ziels am nächsten liegt. */
+/**
+ * Sammelplatz: eigene Zelle, die der Hauptstadt des Ziels am nächsten liegt, möglichst auf der Landmasse der eigenen
+ * Hauptstadt. Außenbesitz jenseits der Meere taugt nur, wenn dort auch Truppen stehen. -1: Der Krieg wäre zu weit weg.
+ */
 function stagingCell(s: GameState, id: number, target: number): number {
-  const t = s.countries[target].capital;
-  let best = -1, bd = Infinity;
+  const t = s.countries[target].capital, home = landmass(s, s.countries[id].capital);
+  let best = -1, bd = Infinity, near = -1, nd = Infinity;
   for (let k = 0; k < s.landCells.length; k++) {
     const i = s.landCells[k];
     if (s.owner[i] !== id) continue;
     const d = cellDistance(i, t, s.W);
     if (d < bd) { bd = d; best = i; }
+    if (d < nd && landmass(s, i) === home) { nd = d; near = i; }
   }
-  return best;
+  if (best < 0 || best === near || landmass(s, best) === home) return best;
+  const there = landmass(s, best);
+  let men = 0, all = 0;
+  for (const a of s.armies) if (a.owner === id && !isFleet(a)) { all += a.strength; if (landmass(s, a.cell) === there) men += a.strength; }
+  if (men >= all * SHARE_MAX) return best;
+  return near >= 0 && nd <= SEA_RANGE ? near : -1;
 }

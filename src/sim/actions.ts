@@ -684,9 +684,22 @@ export function capitalScore(s: GameState, war: War, side: number): number {
   return (s.owner[theirCap] === side ? CAPITAL_WAR_SCORE : 0) - (s.owner[myCap] === enemy ? CAPITAL_WAR_SCORE : 0);
 }
 
+const SURE_DAYS = 300, SURE_ODDS = 2, SURE_LOSS = 0.1, SURE_WEARY = 0.4;
+/**
+ * Ein weit überlegenes Land gibt nicht gleich auf, nur weil es zu Beginn etwas Randgebiet verliert: Das zählt gemessen am
+ * kleinen Gegner viel (`territoryScore`), für das große Land aber wenig. Es kämpft weiter, bis der Krieg lang wird oder ermüdet.
+ */
+export function stillConfident(s: GameState, war: War, c: number): boolean {
+  const mine = c === war.a, lost = mine ? war.takenB - war.takenA : war.takenA - war.takenB, k = s.countries[c];
+  if (s.day - war.start >= SURE_DAYS || (k.weary ?? 0) > SURE_WEARY || lost > SURE_LOSS * (mine ? war.cellsA0 : war.cellsB0) || capitalScore(s, war, c) < 0) return false;
+  let foes = 0;
+  for (const e of enemiesOf(s, c)) foes += s.stats[e].armyStrength * combatTech(s, e);
+  return s.stats[c].armyStrength * combatTech(s, c) >= SURE_ODDS * foes;
+}
+
 export function aiAcceptsPeace(s: GameState, c: number, enemy: number): boolean {
   const war = findWar(s, c, enemy);
-  if (!war) return false;
+  if (!war || stillConfident(s, war, c)) return false;
   const score = warScore(s, war, c);
   const duration = s.day - war.start;
   if (score < 0.05 || coldWar(s, war)) return true;
