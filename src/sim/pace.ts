@@ -12,6 +12,7 @@ function asks(e: GameEvent, p: number): boolean {
     case 'showdown': case 'need': case 'plot': case 'clash': return ('how' in e ? e.how : e.what) === 'start';
     case 'chance': return e.how === 'open';
     case 'massing': return e.on && e.to === p; // Karte zum Aufmarsch (loom.ts)
+    case 'peril': return e.how === 'start';
     case 'cold': return e.how === 'brink';
     case 'cabinet': return e.how === 'affair';
     case 'agent': return e.how === 'ask' || e.how === 'caught';

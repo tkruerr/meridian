@@ -24,6 +24,7 @@ import { isFleet, unit } from './units';
 const SEARCH_NEAR = 6000; // Wegsuche in der Nähe
 const SEARCH_FAR = 25000; // Übersee: höchstens eine je Nachdenken
 const PATHS = 5;
+const PATHS_PLAYER = 24; // der Spieler sieht jede müßige Armee, und es rechnet nur ein Land
 
 interface Cluster { cell: number; pow: number; n: number; siege: boolean; inside: boolean }
 interface Task { cell: number; need: number; value: number; kind: 'defend' | 'attack' | 'land' }
@@ -138,7 +139,7 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
     if (y && mergeArmies(s, id, [x.a.id, y.a.id])) { own.splice(0, own.length, ...own.filter((o) => s.armies.includes(o.a)).map((o) => ({ ...o, pow: armyPower(s, o.a) }))); break; }
   }
 
-  let paths = PATHS, far = 1;
+  let paths = only ? PATHS_PLAYER : PATHS, far = 1;
   const dead: number[] = []; // Ziele, zu denen gerade kein Weg gefunden wurde: die Kameraden suchen dort nicht noch einmal
   /** Marschbefehl; steht schon einer in diese Gegend, bleibt er bestehen. */
   const send = (a: Army, cell: number): boolean => {

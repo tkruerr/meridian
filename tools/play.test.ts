@@ -4,12 +4,12 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
   const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
-  const cha = process.env.CHALLENGE, tag = cha ? challengeDef(cha)!.tag : process.env.TAG ?? 'DEU', s = createGame(buildScenario(rd('modern'), rd('modern-extras')), Number(process.env.SEED ?? 1)), out: string[] = [];
+  const cha = process.env.CHALLENGE, tag = cha ? challengeDef(cha)!.tag : process.env.TAG ?? 'DEU', s = createGame(buildScenario(rd('modern'), rd('modern-extras')), Number(process.env.SEED ?? 1), { mode: (process.env.WMODE ?? 'modern') as 'modern' }), out: string[] = [];
   const p = (s.player = s.countries.findIndex((c) => c.tag === tag)), k = s.countries[p];
   if (cha) startChallenge(s, cha);
   const st0 = (c: number) => s.stats[c].armyStrength;
@@ -97,10 +97,18 @@ it('Partie', () => {
         if (!(u && do_({ t: 'ultimatum', target: nb, what: u })) && defensePower(s, nb) < 0.6 * power(s, p) && !atWar(s, p, nb)) do_({ t: 'declareWar', target: nb });
       }
     }
+    for (const e of s.events) if (e.type === 'cold' && e.how !== 'case') out.push(`  Tag ${d}: Kalter Krieg ${e.how}`);
+    if (s.cold && process.env.COLD) do_({ t: 'cold', act: process.env.COLD as 'talk' });
+    if (crisisOpen(s)) { const act = (['mediate', 'loyal', 'none'] as const).find((a) => a === 'none' || !crisisBlock(s, a))!; out.push(`  Tag ${d}: Krise bei ${Math.round(s.cold!.heat)} → ${act} ${do_({ t: 'brink', act })}`); }
+    if (perilOpen(s)) {
+      const x = s.peril!, r = reliefFor(s), act = (process.env.PERIL as 'watch') ?? (['relief', 'watch', 'clear'] as const).find((a) => !perilBlock(s, a) && (a !== 'relief' || r.days <= 10))!;
+      out.push(`  Tag ${d}: Gefahr ${s.cities![x.city].de}, ${Math.round(perilMen(s) / 1000)}k aus ${s.countries[x.foe].tag}, Entsatz ${r.ids.length} in ${r.days} Tagen → ${act} ${do_({ t: 'peril', act })}`);
+    }
     if (loomFoe(s) >= 0 && process.env.LOOM !== 'off') {
       const f = s.countries[loomFoe(s)].tag, can = (['call', 'show', 'buy'] as const).filter((a) => !loomBlock(s, a)), act = (process.env.LOOM as 'buy') || (can.find((a) => loomHolds(s, a)) ?? can[0] ?? 'none');
       out.push(`  Tag ${d}: Aufmarsch von ${f}, möglich ${can.map((a) => a + (loomHolds(s, a) ? '!' : '?')).join(' ') || '-'} → ${act} ${do_({ t: 'loom', act })}`);
     }
+    if (process.env.DUMP && d >= Number(process.env.DUMP) && d % 10 === 0 && d < Number(process.env.DUMP) + 120) out.push(`  DUMP ${d}: warten ${s.armies.filter((a) => a.owner === p && (a.wait ?? 0) > s.day).length} müde ${s.armies.filter((a) => a.owner === p && a.morale < 0.6).length} laufend ${s.armies.filter((a) => a.owner === p && a.next >= 0).length} Kessel ${s.armies.filter((a) => a.owner === p && a.cut).length} gesamt ${s.armies.filter((a) => a.owner === p).length} Kampf ${s.armies.filter((a) => a.owner === p && a.battle).length} Orte ${JSON.stringify(Object.entries(s.armies.filter((a) => a.owner === p).reduce((n: Record<string, number>, a) => { const q = s.countries[s.owner[a.cell]]?.tag ?? '-'; n[q] = (n[q] ?? 0) + 1; return n; }, {})))} ${Math.round(k.manpower / 1000)}k Gold ${Math.round(k.treasury)} ` + s.armies.filter((a) => a.owner === p || atWar(s, p, a.owner)).map((a) => `${s.countries[a.owner].tag}${Math.round(a.strength / 1000)}@${a.cell % s.W},${Math.floor(a.cell / s.W)}${a.auto ? 'A' : ''}${a.next >= 0 ? '>' : ''}${a.battle ? 'x' : ''}${a.retreating ? 'r' : ''}${a.cut ? 'c' + a.cut : ''}${a.stance ?? ''}${s.owner[a.cell] === p ? '' : 'f'}`).join(' '));
     if (d % 365 === 0) note();
   }
   out.push(`Epochen: Erbe ${s.era?.legacy ?? '-'}, Titel ${JSON.stringify(s.era?.titles)}`);
