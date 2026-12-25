@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-verteidigen",
+    "date": "2026-12-25",
+    "image": "shield",
+    "title": {
+      "de": "Deine Armeen verteidigen dich von selbst",
+      "en": "Your armies defend you on their own"
+    },
+    "text": {
+      "de": "Armeen ohne Befehl schlagen im Krieg gemeinsam jeden Eindringling. Neben deinen Kriegen wählst du, ob sie verteidigen, angreifen oder stehen bleiben.",
+      "en": "In war, armies without orders fight every intruder together. Next to your wars you choose whether they defend, attack or stand still."
+    }
+  },
+  {
     "id": "2026-12-25-dritterweg",
     "date": "2026-12-25",
     "image": "fort",

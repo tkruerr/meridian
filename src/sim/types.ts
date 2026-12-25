@@ -221,6 +221,7 @@ export interface Army {
   siege?: number; // Tage, die die Armee schon eine feindliche Hauptstadt belagert
   auto?: boolean; // Spieler: rückt im Krieg selbstständig gegen den Feind vor
   ownStance?: boolean; // Spieler: Haltung hat die selbstständige Armee gewählt, nicht der Spieler
+  led?: boolean; // Spieler: der laufende Marsch kam vom Oberkommando, nicht vom Spieler (standing)
   focus?: number; // Spieler: rückt selbstständig nur gegen dieses Land vor
   kind?: UnitKind;
   xp?: number; // Erfahrung 0…1
@@ -236,6 +237,7 @@ export interface Army {
   job?: FleetJob; // Auftrag einer Flotte, siehe navy.ts (fehlt = blockieren)
 }
 
+export type StandingId = 'near' | 'guard' | 'attack';
 export type CampaignAct = 'tour' | 'gifts' | 'flag' | 'smear';
 export type StraitId = 'suez' | 'malacca' | 'hormuz' | 'panama' | 'bosporus' | 'gibraltar' | 'bab' | 'sund';
 export type StraitMode = 'free' | 'toll' | 'high';
@@ -675,6 +677,7 @@ export interface GameState {
   crisis?: { kind: CrisisKind; since: number; until: number; arg?: number; fund?: number; goal?: number }; // laufende Krise
   nextCrisis?: number;
   lastCrisis?: CrisisKind;
+  standing?: StandingId; // was Armeen des Spielers ohne Befehl im Krieg tun; fehlt = guard (ai.ts)
   treaties?: { kind: 'repar' | 'disarm'; by: number; on: number; until: number; cap?: number }[]; // laufende Vertragspflichten
   year?: { prev?: YearMark; now: YearMark; start: number; motto?: MottoId; last?: MottoId; skip?: boolean }; // Jahresbilanz und Losung
   aftermath?: Aftermath; // Bericht über den letzten Krieg, solange die Entscheidung offen ist

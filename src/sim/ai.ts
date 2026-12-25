@@ -12,7 +12,7 @@ import { court } from './court';
 import { RIVAL_PLANS, rivalStep } from './rival';
 import { askPlayer, plea } from './plea';
 import { STYLES, styleOf } from './ai-style';
-import { commandArmies, dropPlan, warPlan, calmStep } from './ai-war';
+import { HOME, commandArmies, dropPlan, warPlan, calmStep } from './ai-war';
 import { alliesOf, relation, vassalsOf } from './diplomacy';
 import { rand } from './rng';
 import { aiTreaty, rumpLand } from './treaty';
@@ -20,7 +20,7 @@ import { canDemandTribute, demandTribute, tributeAnswer } from './tribute';
 import { canIncite, incite, inciteCost } from './revolt';
 import { canSubsidize, subsidize, subsidyCost } from './subsidy';
 import { enemiesOf, findWar } from './state';
-import type { GameState, War } from './types';
+import type { Army, GameState, War } from './types';
 import { aiExtra } from './ai-world';
 import { aiFront, stances } from './ai-front';
 import { isFleet } from './units';
@@ -170,6 +170,23 @@ function schemes(s: GameState, id: number, war: boolean): void {
 }
 
 /**
+ * Armeen des Spielers, denen er nichts befohlen hat: Sie schlagen gemeinsam Eindringlinge und holen eigenes Land zurück
+ * (guard) oder greifen auch an (attack). „Halten“ und Kaserne gelten als Befehl, ein Marsch des Spielers sowieso.
+ */
+function standingStep(s: GameState, p: number, enemies: number[]): void {
+  const mode = s.standing ?? 'guard';
+  if (!s.cities || mode === 'near' || !enemies.length) { for (const a of s.armies) if (a.led) delete a.led; return; }
+  const free = (a: Army): boolean => a.owner === p && !a.auto && !isFleet(a) && !a.rest && (a.stance !== 'hold' || !!a.ownStance) && (a.led || (a.next < 0 && !a.path.length && !a.siege))
+    && (mode === 'attack' || !!a.led || s.owner[a.cell] === p || s.core[a.cell] === p);
+  const list = new Set(s.armies.filter(free));
+  if (!list.size) return;
+  commandArmies(s, p, enemies, MASTER, (a) => list.has(a), mode === 'attack' ? undefined : HOME);
+  for (const a of list) if (a.next >= 0 || a.path.length) a.led = true; else delete a.led;
+}
+/** Wie viele Armeen gerade ohne Befehl des Spielers handeln. */
+export const ledArmies = (s: GameState): number => s.armies.reduce((n, a) => n + (a.owner === s.player && a.led ? 1 : 0), 0);
+
+/**
  * Selbstständiges Vorrücken für Spielerarmeen („auto“): dasselbe Oberkommando wie bei den Bots, aber nur für die
  * freigegebenen Armeen. Armeen mit Schwerpunkt greifen nur dieses Land an (und Feinde im eigenen Land).
  */
@@ -177,6 +194,7 @@ export function autoStep(s: GameState): void {
   const p = s.player;
   if (p < 0 || !s.countries[p].alive || (s.day + p) % AI_PERIOD % 2) return;
   const enemies = enemiesOf(s, p);
+  standingStep(s, p, enemies);
   for (const a of s.armies) if (a.ownStance && a.owner === p && (!a.auto || !enemies.length)) { delete a.stance; delete a.ownStance; }
   if (enemies.length === 0) return;
   const groups = new Set<number | undefined>();
