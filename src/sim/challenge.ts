@@ -5,7 +5,7 @@ import { recruit, vassalize } from './actions';
 import { counter } from './counters';
 import { addRelation, onWarDeclared, openWar } from './diplomacy';
 import { coreCount, rebuildAccessMatrix, updateGeography, updateStats } from './state';
-import type { GameState } from './types';
+import type { GameState, StartMode } from './types';
 
 export interface Challenge {
   id: string;
@@ -15,6 +15,7 @@ export interface Challenge {
   /** Sterne statt nach der Zeit nach dem Stand am Ende */
   rate?: (s: GameState, p: number) => number;
   aggression: number;
+  mode?: StartMode; // Startwelt, sonst die heutige
   others?: string[]; // beteiligte Länder für Anzeige und Aufbau
   friends?: string[]; // zu Beginn verbündet
   truce?: number; // Jahre Schonfrist mit allen Unbeteiligten
@@ -72,6 +73,14 @@ export const CHALLENGES: readonly Challenge[] = [
   { id: 'broke', tag: 'GRC', years: 8, stars: [6.5, 5], aggression: 0.5, friends: ['ITA'], truce: 4,
     setup: (s, p) => { const k = s.countries[p]; k.treasury = -s.stats[p].income * 60; k.stab = 25; },
     state: (s, p) => ({ have: Math.min(130, Math.round((s.stats[p].income / Math.max(0.01, (s.history?.[2] ?? 100) / 100)) * 100)), goal: 130 }) },
+  // Den Kalten Krieg beenden, ohne dass er heiß wird
+  { id: 'thaw', tag: 'CHE', years: 8, stars: [4.5, 2.5], aggression: 1, mode: 'cold', truce: 4,
+    setup: (s) => { if (s.cold) s.cold.heat = 68; },
+    state: (s) => ({ have: s.cold ? Math.min(99, 100 - Math.round(s.cold.heat)) : 100, goal: 100, fail: !!s.cold?.hot }) },
+  { id: 'fronts', tag: 'POL', years: 5, stars: [5, 5], aggression: 1.3, mode: 'cold', truce: 1, army: 4,
+    rate: (s, p) => { const n = s.stats[p].cells / coreCount(s, p); return n >= 0.99 ? 3 : n >= 0.75 ? 2 : 1; },
+    setup: (s, p) => { if (s.cold) s.cold.heat = 88; s.countries[p].treasury += s.stats[p].income * 150; },
+    state: (s) => survived(s, 5) },
 ];
 export const challengeDef = (id: string | undefined): Challenge | undefined => CHALLENGES.find((c) => c.id === id);
 const ids = (s: GameState, tags: string[] = []) => tags.map((t) => s.countries.findIndex((c) => c.tag === t)).filter((i) => i >= 0);
