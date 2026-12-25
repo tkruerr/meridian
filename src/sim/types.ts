@@ -222,6 +222,7 @@ export type CaughtAct = 'ransom' | 'deny' | 'free';
 /** Bester Kopf im Geheimdienst des Spielers, siehe agent.ts. */
 export interface Agent { name: string; xp: number; n: number; ask?: number; turn?: SpyTurn; caught?: { by: number; until: number } }
 export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
+export type ChanceId = 'land' | 'weak' | 'brain' | 'arms';
 export type FleetJob = 'raid' | 'guard';
 export type Stance = 'assault' | 'hold' | 'mobile';
 export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | 'partisans' | 'feint';
@@ -340,6 +341,7 @@ export type GameEvent =
   | { type: 'need'; how: 'start' | NeedId; foe: number }
   | { type: 'plot'; what: 'start' | 'join' | 'left' | 'end'; country: number }
   | { type: 'clash'; how: 'start' | 'reserve' | 'flankWin' | 'flankLose' | 'pull'; foe: number; cell: number }
+  | { type: 'chance'; how: 'open' | 'a' | 'b'; id: ChanceId; on: number }
   | { type: 'agent'; how: 'ask' | 'caught' | 'ransom' | 'deny' | 'freed' | 'failed'; name: string; by: number }
   | { type: 'cabinet'; how: 'in' | 'fired' | 'retired' | 'veteran' | 'affair' | AffairAct | 'leak'; post: PostId; name: string }
   | { type: 'fame'; id: FameId; lvl: number }
@@ -454,6 +456,9 @@ export interface GameState {
   clash?: { cell: number; foe: number; until: number }; // große Schlacht, die auf einen Befehl wartet (clash.ts)
   clashNext?: number;
   asked?: number; // Tag der letzten Frage an den Spieler (pace.ts)
+  chance?: { id: ChanceId; on: number; until: number }; // Gelegenheit (chance.ts)
+  chanceNext?: number;
+  chanceLast?: ChanceId;
   agent?: Agent;
   cabinet?: Cabinet; // Minister des Spielers (cabinet.ts)
   fame?: { p: Partial<Record<FameId, number>>; id?: FameId; lvl?: number }; // Ruf des Herrschers (fame.ts)

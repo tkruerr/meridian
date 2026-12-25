@@ -39,6 +39,7 @@ import { needStep } from './need';
 import { plotStep } from './plot';
 import { paceStep } from './pace';
 import { agentStep } from './agent';
+import { chanceStep } from './chance';
 import { clashStep } from './clash';
 import { cabinetStep } from './cabinet';
 import { fameStep } from './fame';
@@ -130,6 +131,8 @@ function worldSteps(s: GameState): void {
   shieldStep(s);
   leagueStep(s);
   roleStep(s);
+  paceStep(s);
+  chanceStep(s);
 }
 
 export const HISTORY_INTERVAL = 30;

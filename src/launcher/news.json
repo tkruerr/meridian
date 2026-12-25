@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-gelegenheit",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Gelegenheiten vor der Haustür",
+      "en": "Opportunities next door"
+    },
+    "text": {
+      "de": "Kaufe Grenzland, nimm Forscher auf oder hilf einem wankenden Nachbarn. Und Entscheidungen kommen gleichmäßiger statt alle auf einmal.",
+      "en": "Buy border land, take in researchers or help a faltering neighbour. And decisions now come evenly instead of all at once."
+    }
+  },
+  {
     "id": "2026-12-25-schlacht",
     "date": "2026-12-25",
     "image": "land",

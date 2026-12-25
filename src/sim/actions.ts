@@ -86,6 +86,7 @@ import { cancelTrade, makeDeal, makePact } from './trade';
 import { buyWeapon, strike } from './strikes';
 import { startSpy } from './spy';
 import { lobby, propose, vote } from './council';
+import { takeChance } from './chance';
 import { settleClash } from './clash';
 import { setTurn, settleCaught } from './agent';
 import { fire, hire, settleAffair } from './cabinet';
@@ -161,6 +162,7 @@ export type Command =
   | { t: 'fire'; post: PostId }
   | { t: 'affair'; act: AffairAct }
   | { t: 'clash'; act: ClashAct }
+  | { t: 'chance'; opt: 0 | 1 | -1 }
   | { t: 'spyTurn'; turn: SpyTurn }
   | { t: 'caught'; act: CaughtAct }
   | { t: 'fleetJob'; ids: number[]; job: FleetJob | '' }
@@ -259,6 +261,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'fire': return who === s.player && fire(s, cmd.post);
     case 'affair': return who === s.player && settleAffair(s, cmd.act);
     case 'clash': return who === s.player && settleClash(s, cmd.act);
+    case 'chance': return who === s.player && takeChance(s, cmd.opt);
     case 'spyTurn': return who === s.player && setTurn(s, cmd.turn);
     case 'caught': return who === s.player && settleCaught(s, cmd.act);
     case 'fleetJob': {
