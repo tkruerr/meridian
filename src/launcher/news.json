@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-25-kein-freikauf",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Großmächte lassen sich nicht billig kaufen",
+      "en": "Great powers are not cheap to buy off"
+    },
+    "text": {
+      "de": "Ein überlegenes Land beendet den Krieg nicht mehr für ein paar Goldstücke. Biete besetztes Land an oder warte, bis es müde wird.",
+      "en": "A superior country no longer ends a war for a few coins. Offer occupied land or wait until it grows weary."
+    }
+  },
+  {
     "id": "2026-12-25-angriffsgrund",
     "date": "2026-12-25",
     "image": "land",

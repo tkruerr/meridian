@@ -308,6 +308,8 @@ Beim **Haushalt** rechnen die Bots mit dem, was wirklich übrig bleibt: Vasallen
 
 **Gründe für einen Angriff:** Meldet die Aufklärung einen Aufmarsch, nennt sie auch den wichtigsten Grund: altes Kernland, Rivalität, dein Heer ist anderswo gebunden, schlechte Beziehungen, deine Schwäche oder lohnende Beute.
 
+**Kein billiger Freikauf:** Wer sich für weit überlegen hält, verlangt für einen Frieden mindestens acht Punkte an Zugeständnissen. Gold allein reicht dafür selten, besetztes Land zurückzugeben hilft.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.

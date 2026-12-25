@@ -708,6 +708,7 @@ export function capitalScore(s: GameState, war: War, side: number): number {
   return (s.owner[theirCap] === side ? CAPITAL_WAR_SCORE : 0) - (s.owner[myCap] === enemy ? CAPITAL_WAR_SCORE : 0);
 }
 
+export const SURE_PRICE = 8; // so viele Punkte kostet es mindestens, ein überlegenes Land loszuwerden: Gold allein reicht selten
 const SURE_DAYS = 300, SURE_ODDS = 2, SURE_LOSS = 0.1, SURE_WEARY = 0.4;
 /**
  * Ein weit überlegenes Land gibt nicht gleich auf, nur weil es zu Beginn etwas Randgebiet verliert: Das zählt gemessen am
