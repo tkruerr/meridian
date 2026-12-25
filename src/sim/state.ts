@@ -1,3 +1,4 @@
+import { SETTLED, SETTLED_INCOME, occOf } from './occupation';
 import {
   KM_PER_DEG,
   START_TREASURY_DAYS,
@@ -244,6 +245,7 @@ export function updateStats(s: GameState): void {
     const fell = cc.fellOn;
     integ[c] = fell !== undefined && s.day - fell < INTEGRATE_DAYS ? Math.max(0, (s.day - fell) / INTEGRATE_DAYS) : -1;
   }
+  const occInc = s.countries.map((c) => occOf(s, c.id).income), settled = s.settled;
   const owner = s.owner, core = s.core, pop = s.pop, inc = s.cellIncome, cells = s.landCells;
   for (let k = 0; k < cells.length; k++) {
     const i = cells[k];
@@ -254,21 +256,23 @@ export function updateStats(s: GameState): void {
     acc[b + 1] += pop[i];
     acc[b + 2] += rowArea[(i / W) | 0];
     const c = core[i];
+    const set = settled !== undefined && c !== o ? settled[i] / SETTLED : 0;
     const own = c === o || (c !== NONE && alive[c] === 0);
     let f = 1;
-    if (!own) { acc[b + 3]++; f = OCCUPIED_INCOME; }
+    if (!own) { acc[b + 3] += 1 - 0.8 * set; f = OCCUPIED_INCOME + SETTLED_INCOME * set; } // Eingelebtes überdehnt kaum noch
     else if (c !== o) {
       // Gebiet eines eroberten Landes: Einkommen steigt über INTEGRATE_DAYS von „besetzt“ auf voll
       const g = integ[c] < 0 ? -1 : integ[c] * integSpeed[o];
-      if (g >= 0 && g < 1) { f = OCCUPIED_INCOME + (1 - OCCUPIED_INCOME) * g; acc[b + 4]++; acc[b + 5] += g; }
+      if (g >= 0 && g < 1) { f = Math.max(OCCUPIED_INCOME + (1 - OCCUPIED_INCOME) * g, OCCUPIED_INCOME + SETTLED_INCOME * set); acc[b + 4]++; acc[b + 5] += g; }
     }
+    if (f < 1 && s.cities) f = Math.min(1, f * occInc[o]);
     const v = inc[i] * f;
     acc[b + 6] += v;
     if (f < 1) acc[b + 7] += v;
   }
   for (let c = 0; c < n; c++) {
     const x = st[c], b = c * 8;
-    x.cells = acc[b]; x.pop = acc[b + 1]; x.area = acc[b + 2]; x.occupied = acc[b + 3];
+    x.cells = acc[b]; x.pop = acc[b + 1]; x.area = acc[b + 2]; x.occupied = Math.round(acc[b + 3]);
     x.integrating = acc[b + 4]; x.integration = acc[b + 5]; x.income = acc[b + 6]; x.incOther = acc[b + 7];
   }
   for (const a of s.armies) {

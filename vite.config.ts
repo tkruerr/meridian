@@ -33,6 +33,7 @@ export default defineConfig(({ mode }) => ({
   plugins: [versionFile()],
   build: { rolldownOptions: { input: ['index.html', 'launcher.html'] }, target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 800 }, // PixiJS allein ist ~400 kB; offline ohnehin gecacht
   test: {
+    testTimeout: 20000, // echte Weltkarte über Monate: auf langsamen Rechnern mehr als die üblichen 5 s
     environment: 'node',
     // `npm run balance` misst Kriegstempo und Weltentwicklung (dauert mehrere Minuten)
     include: mode === 'balance' ? ['tools/*.test.ts'] : ['tests/**/*.test.ts'],

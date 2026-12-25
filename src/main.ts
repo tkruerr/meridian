@@ -1,7 +1,16 @@
+import '@fontsource/barlow-semi-condensed/latin-400.css';
+import '@fontsource/barlow-semi-condensed/latin-500.css';
+import '@fontsource/barlow-semi-condensed/latin-600.css';
+import '@fontsource/barlow-semi-condensed/latin-700.css';
+import '@fontsource/barlow-semi-condensed/latin-ext-400.css';
+import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
+import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
-import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers } from 'lucide';
+import { createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { MapView, MAP_MODES, armyPos, armyRadius, CELL, DIPLO, HEAT, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
+import { offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
+import { goalSituation } from './ui/goals';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
 import { STRIKES, WINDOWS, W_ICON, U_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
@@ -17,11 +26,16 @@ import { registerOffline } from './ui/offline';
 import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
 import { audio, type Sfx } from './ui/audio';
 import { countryName } from './ui/names';
+import { flagHtml } from './ui/flags';
+import { Stage, type SceneKind } from './render/scenes';
+import { sceneHtml, topicHtml } from './ui/art';
+import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } from './render/quality';
+import { bulletinHold, clearBulletins, mountBulletin, showBulletin } from './ui/bulletin';
 import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
 const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
-const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers };
+const ICONS = { ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers };
 const iconCache = new Map<string, string>(); // die Fenster zeigen viele Symbole, jedes nur einmal bauen
 const GOALS: VictoryGoalType[] = ['endless', 'domination', 'continent', 'prosperity', 'survival', 'timeLimit', 'space', 'wonders'];
 const GOAL_YEARS = [10, 25, 50, 100];
@@ -59,6 +73,15 @@ const view = new MapView();
 let speed = 0;
 let lastSpeed = 1;
 let started = false;
+// Startbildschirm: offen bis „Neues Spiel“ oder ein Spielstand; nach „Neues Spiel“ im laufenden Spiel geht es direkt zur Länderwahl
+let titleOpen = (() => { try { const skip = sessionStorage.getItem('meridian.pick') === '1'; sessionStorage.removeItem('meridian.pick'); return !skip; } catch { return true; } })();
+const stage = new Stage();
+function syncTitle() {
+  const on = titleOpen && !started;
+  if (document.body.classList.toggle('titled', on)) stage.start(); else stage.stop();
+  // Hinter dem Startbildschirm muss die Karte nicht mitlaufen
+  if (view.app.ticker) { if (on) view.app.ticker.stop(); else if (!view.app.ticker.started) view.app.ticker.start(); }
+}
 const selected = new Set<number>();
 // ids: Länder-IDs, deren Namen eingesetzt werden; keys: Textschlüssel, die übersetzt eingesetzt werden
 const log: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; list?: number[]; gold?: number; cls: string }[] = [];
@@ -111,9 +134,9 @@ let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-25b';
-const NEWS_COUNT = 9;
-let newsOpen = (() => { try { return localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
+const NEWS_ID = '2026-12-25f';
+const NEWS = ['newsMap', 'newsArt', 'newsLook', ...Array.from({ length: 9 }, (_, i) => 'news' + i)];
+let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
 const ui = document.getElementById('ui')!;
@@ -148,7 +171,11 @@ const fileInput = Object.assign(document.createElement('input'), { type: 'file',
 
 async function boot() {
   initI18n();
+  document.getElementById('map')!.after(stage.canvas);
+  if (titleOpen) { document.body.classList.add('titled'); stage.start(); }
   document.documentElement.lang = lang();
+  // Pixi zeichnet Schrift nur einmal: die Schriften müssen vorher geladen sein
+  await Promise.allSettled(['16px Marcellus', '600 16px "Barlow Semi Condensed"', '700 16px "Barlow Semi Condensed"'].map((x) => document.fonts.load(x)));
   scn = await loadScenario('modern');
   s = createGame(scn, (Date.now() % 1e9) | 0);
   await view.init(document.getElementById('map')!, s);
@@ -159,9 +186,11 @@ async function boot() {
   setDiploPalette(colorblind);
   render();
   void refreshSaves();
-  let acc = 0, last = performance.now();
+  let acc = 0, last = performance.now(), ticked = false;
   view.app.ticker.add(() => {
     const now = performance.now();
+    gfxFrame(now, ticked); // Bilder, in denen die Simulation rechnet, sagen nichts über die Grafik
+    ticked = false;
     const dt = Math.min(0.25, (now - last) / 1000);
     last = now;
     if (started && speed > 0) {
@@ -178,6 +207,7 @@ async function boot() {
         steps++;
       }
       if (steps === 4) acc = 0;
+      ticked = steps > 0;
       if (steps) renderDynamic();
       if (s.day - lastAutosave >= AUTOSAVE_DAYS && now - lastAutosaveAt >= AUTOSAVE_MIN_MS) void doAutosave();
     }
@@ -214,6 +244,23 @@ function name(id: number) { const c = s.countries[id]; return c ? countryName(c,
 const COALITION_PAUSE_GAP = 90; // Tage
 let lastCoalitionPause = -Infinity;
 let dilemmaPaused = false; // nach der Wahl geht es im alten Tempo weiter
+/** Eilmeldungen: nur Ereignisse, die dich betreffen, und Atomschläge irgendwo auf der Welt. */
+function bulletin(e: GameEvent, p: number): void {
+  if (p < 0) return;
+  const show = (scene: SceneKind, title: string, text: string, ids: number[], bad: boolean) => showBulletin({ scene, title, text, flags: ids.map((c) => flagHtml(s.countries[c], 'big')).join(''), bad });
+  if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? 'land' : 'air', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true); }
+  else if (e.type === 'capital' && e.by === p) show('land', t('bl_capital', { city: capitalName(e.country) }), t('bl_capitalText', { c: name(e.country) }), [p, e.country], false);
+  else if (e.type === 'capital' && e.country === p) show('air', t('bl_capital', { city: capitalName(p) }), t('bl_lostText', { c: name(e.by) }), [e.by, p], true);
+  else if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('dawn', t('bl_peace', { c: name(c) }), t('bl_peaceText'), [p, c], false); }
+  else if (e.type === 'crisis') show(e.phase === 'won' ? 'dawn' : e.kind === 'climate' ? 'sea' : e.kind === 'hegemon' ? 'air' : 'land', `${t('crisis')}: ${t('cr_' + e.kind)}`, t(e.phase === 'start' ? 'bl_crisis' : e.phase === 'won' ? 'bl_crisisWon' : 'bl_crisisLost'), e.arg >= 0 ? [e.arg] : [], e.phase !== 'won');
+  else if (e.type === 'ambition' && e.phase === 'won' && e.id) show('dawn', t('an_' + e.id), t('bl_ambition'), [p], false);
+  else if (e.type === 'strike' && e.kind === 'nuke' && !e.shot) show('air', t('bl_nuke', { c: name(e.on) }), t('bl_nukeText', { c: name(e.by) }), [e.by, e.on], true);
+}
+function capitalName(c: number): string {
+  const i = s.cities ? cityAt(s, s.countries[c].capital) : -1;
+  return i >= 0 ? cityName(s, i, lang()) : name(c);
+}
+
 function handleEvents(evs: GameEvent[]) {
   const p = s.player;
   // Kriegseintritte von Verbündeten erscheinen als eigene Zeile; die zugehörige Kriegserklärung nicht doppelt melden
@@ -228,7 +275,7 @@ function handleEvents(evs: GameEvent[]) {
   const pauseWhy = p < 0 || speed === 0 ? '' :
     pauseOn.war && declaredOnUs ? 'ev_autoPause' :
     pauseOn.capital && evs.some((e) => e.type === 'capital' && e.country === p) ? 'ev_autoPause_capital' :
-    pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer' || e.type === 'tributeDemand') && e.to === p) ? 'ev_autoPause_offer' :
+    pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer' || e.type === 'tributeDemand' || (e.type === 'ultimatum' && e.phase === 'sent')) && e.to === p) ? 'ev_autoPause_offer' :
     pauseOn.army && evs.some((e) => e.type === 'armyDestroyed' && e.owner === p) ? 'ev_autoPause_army' :
     evs.some((e) => e.type === 'dilemma') ? 'ev_autoPause_dilemma' : '';
   const autoPause = !!pauseWhy;
@@ -240,6 +287,7 @@ function handleEvents(evs: GameEvent[]) {
     if (e.type === 'war' && joins.has(`${e.a}>${e.b}`)) { const snd = eventSound(e, p); if (snd) audio.play(snd); continue; }
     const snd = eventSound(e, p);
     if (snd) audio.play(snd);
+    bulletin(e, p);
     let key = '', cls = '';
     let ids: Record<string, number> = {};
     let keys: Record<string, string> | undefined;
@@ -258,6 +306,15 @@ function handleEvents(evs: GameEvent[]) {
       case 'vassalDemand': if (e.to === p) addOffer(e.from, 'vassal'); break;
       case 'allianceOffer': if (e.to === p) addOffer(e.from, 'alliance'); break;
       case 'tributeDemand': if (e.to === p) addOffer(e.from, 'tribute'); break;
+      case 'treaty': { const give = e.list.every((x) => x === 'pay' || x === 'land'); key = give ? 'ev_treatyGive' : 'ev_treaty'; ids = { by: e.by, on: e.on }; keys = { list: `treaty:${e.by}:${e.on}:${e.list.join('|')}` }; cls = e.by === p ? (give ? '' : 'good') : e.on === p ? (give ? 'good' : 'bad') : ''; break; }
+      case 'ambition': key = 'ev_ambition_' + e.phase; if (e.id) keys = { a: 'an_' + e.id }; cls = e.phase === 'lost' ? 'bad' : 'good'; break;
+      case 'crisis': key = `ev_crisis_${e.kind}_${e.phase}`; if (e.arg >= 0) ids = { c: e.arg }; cls = e.phase === 'won' ? 'good' : 'bad'; break;
+      case 'treatyEnd': if (e.by === p || e.on === p) { key = 'ev_treatyEnd'; ids = { c: e.by === p ? e.on : e.by }; keys = { k: 'ty_' + e.kind }; cls = e.on === p ? 'good' : 'bad'; } break;
+      case 'freed': key = 'ev_freed'; ids = { c: e.country, by: e.by }; cls = e.by === p ? 'good' : e.from === p ? 'bad' : ''; break;
+      case 'ultimatum': if (e.from === p || e.to === p) {
+        key = e.phase === 'sent' ? (e.to === p ? 'ev_ulUs' : 'ev_ulSent') : e.phase === 'yes' ? 'ev_ulYes' : e.phase === 'no' ? 'ev_ulNo' : e.to === p ? 'ev_ulBluffThem' : 'ev_ulBluff';
+        ids = { from: e.from, to: e.to }; keys = { list: `treaty:${e.from}:${e.to}:${e.what}` }; cls = e.phase === 'sent' ? (e.to === p ? 'bad' : 'good') : (e.phase === 'yes') === (e.from === p) ? 'good' : 'bad';
+      } break;
       case 'worldEvent': key = (e.on ? 'ev_world_' : 'ev_worldEnd_') + e.kind; keys = e.continent ? { cont: 'cont_' + e.continent } : undefined; cls = e.on ? (e.kind === 'boom' || e.kind === 'breakthrough' ? 'good' : 'bad') : 'good'; break;
       case 'subsidy':
         if (e.by === p || e.to === p) { key = e.by === p ? 'ev_subsidy' : 'ev_subsidyUs'; ids = { by: e.by, to: e.to }; gold = e.gold; cls = 'good'; }
@@ -299,7 +356,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'trade': if (e.a === p || e.b === p) { key = e.on ? 'ev_tradeOn' : 'ev_tradeOff'; ids = { c: e.a === p ? e.b : e.a }; keys = { what: e.r < 0 ? 'ev_pact' : 'res_' + e.r }; cls = e.on ? 'good' : 'bad'; } break;
       case 'tradeRejected': if (e.from === p) { key = 'ev_tradeRejected'; ids = { c: e.to }; cls = 'bad'; } break;
       case 'strike':
-        if (e.by === p || e.on === p || e.kind === 'nuke') view.markBlast(e.cell, e.kind);
+        if (e.by === p || e.on === p || e.kind === 'nuke') view.markBlast(e.cell, e.kind, launchCell(e.by, e.kind, e.cell), e.shot);
         if (e.shot) { if (e.by === p || e.on === p) { key = 'ev_strikeShot'; ids = { b: e.on }; cls = e.on === p ? 'good' : 'bad'; } }
         else if (e.by === p) { key = 'ev_strikeUs_' + e.kind; ids = { c: e.on }; gold = e.lost; cls = 'good'; }
         else if (e.on === p) { key = 'ev_strikeOnUs_' + e.kind; ids = { c: e.by }; gold = e.lost; cls = 'bad'; }
@@ -330,7 +387,7 @@ function handleEvents(evs: GameEvent[]) {
         break;
     }
     if (!key) continue;
-    if (p >= 0 && !cls && !['war', 'peace', 'capital', 'eliminated', 'allianceFormed', 'vassalized', 'annexed', 'independence', 'coalition', 'revolt', 'wonder', 'motion', 'resolution', 'strike'].includes(e.type)) continue;
+    if (p >= 0 && !cls && !['war', 'peace', 'capital', 'eliminated', 'treaty', 'freed', 'allianceFormed', 'vassalized', 'annexed', 'independence', 'coalition', 'revolt', 'wonder', 'motion', 'resolution', 'strike'].includes(e.type)) continue;
     if (p >= 0 && !cls && logNear && !['motion', 'resolution', 'wonder'].includes(e.type) && !Object.values(ids).some((x) => (near ??= nearSet(p)).has(x))) continue;
     // Mehrere Länder, die am selben Tag derselben Seite beistehen, in einer Zeile zusammenfassen
     const top = log[0];
@@ -396,6 +453,10 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'strike': return e.by === p ? 'battle' : e.on === p || e.kind === 'nuke' ? 'alarm' : null;
     case 'spy': return e.by === p ? (e.ok ? 'triumph' : 'deny') : e.target === p ? 'alarm' : null;
     case 'op': return e.by === p ? 'battle' : e.target === p ? 'alarm' : null;
+    case 'treaty': return e.by === p ? 'triumph' : null;
+    case 'ambition': return e.phase === 'won' ? 'triumph' : e.phase === 'lost' ? 'loss' : 'notify';
+    case 'crisis': return e.phase === 'start' ? 'alarm' : 'notify';
+    case 'ultimatum': return e.phase === 'sent' ? (e.to === p ? 'alarm' : null) : e.from !== p ? null : e.phase === 'yes' ? 'triumph' : 'deny';
     case 'pocket': return e.by === p ? 'triumph' : e.owner === p ? 'alarm' : null;
     case 'strikeHome': return e.country === p ? 'alarm' : null;
     case 'motion': return 'notify';
@@ -430,6 +491,14 @@ function setAim(k: StrikeKind | '') {
   }
   view.setRings(rings);
   view.app.canvas.style.cursor = k ? 'crosshair' : '';
+}
+
+/** Startort eines Fernschlags für die Flugbahn: Flugplatz in Zielnähe, sonst die Hauptstadt. */
+function launchCell(c: number, kind: StrikeKind, target: number): number {
+  const cap = s.countries[c]?.capital ?? -1, W = s.W;
+  if (kind !== 'air' || !s.cities) return cap;
+  const dist = (a: number) => { const dx = Math.abs((a % W) - (target % W)); return Math.hypot(Math.min(dx, W - dx), Math.floor(a / W) - Math.floor(target / W)); };
+  return citiesOf(s, c).filter((i) => s.cities![i].b.airbase).map((i) => s.cities![i].cell).reduce((a, b) => (a < 0 || dist(b) < dist(a) ? b : a), cap);
 }
 
 function fireAt(cell: number) {
@@ -508,11 +577,12 @@ function bindInput() {
     const k = code.startsWith('Key') ? code.slice(3).toLowerCase() : e.key.toLowerCase();
     const playing = started && s.player >= 0 && !gameOver;
     if (e.repeat && code !== 'KeyR') return;
-    if (code === 'Space' || e.key === ' ') { e.preventDefault(); if (!gameOver) setSpeed(speed ? 0 : lastSpeed); }
-    else if (digit) { e.preventDefault(); if (!gameOver) setSpeed(Number(digit)); }
+    if (code === 'Space' || e.key === ' ') { e.preventDefault(); if (!gameOver && started) setSpeed(speed ? 0 : lastSpeed); }
+    else if (digit) { e.preventDefault(); if (!gameOver && started) setSpeed(Number(digit)); }
     else if (e.key === 'Escape') {
       // Erst Fenster und Armeen abwählen, beim nächsten Esc auch das Land (zurück zur Übersicht)
       if (aim) { setAim(''); render(); return; }
+      if (!started) { if (soundOpen || savesOpen || newsOpen) { soundOpen = savesOpen = newsOpen = false; renderSound(); } else if (view.selectedCountry >= 0) { view.selectedCountry = -1; view.invalidate(); } else if (!titleOpen) titleOpen = true; render(); return; }
       if (win || modeMenu) { win = ''; modeMenu = false; render(); return; }
       if (!selected.size && !soundOpen && !savesOpen && !rankOpen && started && view.selectedCountry >= 0) { view.selectedCountry = -1; view.invalidate(); }
       selected.clear(); soundOpen = false; savesOpen = false; rankOpen = false; renderSound(); render();
@@ -553,6 +623,9 @@ function bindInput() {
     else act(a, a === 'recruit' ? (e.shiftKey ? 5 : 1) : v);
   });
   document.body.append(fileInput, soundPanel, tip, boxEl);
+  mountBulletin(() => t('close'), icon('X'));
+  bulletinHold(() => speed === 0);
+  onGfx(() => { view.applyQuality(); renderSound(); });
   soundPanel.addEventListener('input', (e) => {
     const el = e.target as HTMLInputElement;
     if (el.name.startsWith('pause_')) { pauseOn[el.name.slice(6) as PauseKey] = el.checked; savePause(); return; }
@@ -574,6 +647,8 @@ function bindInput() {
       try { localStorage.setItem('meridian.uiScale', String(uiScale)); } catch { /* egal */ }
       applyUiScale(); renderSound(); render();
     }
+    const gx = (e.target as HTMLElement).closest('button[data-a=gfx]') as HTMLElement | null;
+    if (gx) setGfx(gx.dataset.v as GfxMode);
   });
   audio.onChange(() => { renderDynamic(); syncSound(); });
   fileInput.addEventListener('change', () => {
@@ -656,6 +731,7 @@ async function actSave(a: string, id: string) {
       openCity = -1; setAim('');
       started = true;
       gameOver = false;
+      clearBulletins();
       speed = 0;
       selected.clear();
       offers = [];
@@ -820,7 +896,7 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
       const st = p < 0 || !started ? '' : o === p ? t('you') : atWar(s, p, o) ? t('atWar') : allied(s, p, o) ? t('st_ally')
         : s.countries[o].overlord === p ? t('st_vassal') : s.countries[p].overlord === o ? t('st_overlord') : hasTruce(s, p, o) ? t('truce') : '';
       const cls = o !== p && p >= 0 && atWar(s, p, o) ? 'bad' : st ? 'good' : '';
-      lines.push(`<span class="tipc"><span class="flag" style="background:${rgb(s.countries[o].color)}"></span><b>${esc(name(o))}</b></span>${st ? ` <span class="${cls}">${esc(st)}</span>` : ''}`);
+      lines.push(`<span class="tipc">${flagHtml(s.countries[o])}<b>${esc(name(o))}</b></span>${st ? ` <span class="${cls}">${esc(st)}</span>` : ''}`);
       if (!isCore(s, cell, o) && s.core[cell] !== 0xffff) lines.push(esc(t('tipOccupied', { c: name(s.core[cell]) })));
     }
     if (army < 0 && near >= 0) {
@@ -871,13 +947,21 @@ function act(a: string, v: number) {
     case 'speed': if (gameOver) return; setSpeed(v); return;
     case 'spectate': gameOver = false; win = ''; setAim(''); s.player = -1; selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
     case 'restart': location.reload(); return;
+    case 'title': titleOpen = true; view.selectedCountry = -1; view.invalidate(); break;
+    case 'titleNew': titleOpen = false; view.showWorld(); break;
+    case 'news': newsOpen = true; savesOpen = false; break;
+    case 'random': {
+      const ids = s.countries.filter((c) => c.alive && difficulty(c.id) !== 'hard').map((c) => c.id);
+      act('pick', ids[Math.floor(Math.random() * ids.length)]);
+      return;
+    }
     case 'update': void applyUpdate(); return;
     case 'sound': soundOpen = !soundOpen; renderSound(); break;
     case 'saves': savesOpen = !savesOpen; if (savesOpen) win = ''; saveMsg = ''; pendingDelete = ''; pendingNew = false; pendingResign = false; break;
     case 'newGame':
       // Zweiter Klick bestätigt; vorher wird automatisch gespeichert, damit nichts verloren geht
       if (!pendingNew) { pendingNew = true; break; }
-      void doAutosave().finally(() => location.reload());
+      void doAutosave().finally(() => { try { sessionStorage.setItem('meridian.pick', '1'); } catch { /* egal */ } location.reload(); });
       return;
     case 'sideMin': sideMin = !sideMin; break;
     case 'resign':
@@ -936,6 +1020,8 @@ function act(a: string, v: number) {
     case 'selArmy': { const a = s.armies.find((x) => x.id === v && x.owner === p); if (a) { selected.clear(); selected.add(a.id); view.selectedCountry = -1; audio.play('select'); centerOn(a.cell); } break; }
     case 'goArmy': { const a = s.armies.find((x) => x.id === v); if (a) { if (a.owner === p) { selected.clear(); selected.add(a.id); } view.selectedCountry = a.owner === p ? -1 : a.owner; view.invalidate(); centerOn(a.cell); } break; }
     case 'tribute': applyCommand(s, p, { t: 'demandTribute', target: v }); break;
+    case 'clause': toggleClause(s, view.selectedCountry, v); break;
+    case 'treatyFold': toggleTreaty(); break;
     case 'incite': applyCommand(s, p, { t: 'incite', target: v }); break;
     case 'subsidize': applyCommand(s, p, { t: 'subsidize', target: v }); break;
     case 'payTribute': applyCommand(s, p, { t: 'answerTribute', target: v, pay: true }); dropOffers(v, ['tribute']); break;
@@ -1019,7 +1105,7 @@ function dilemmaCard(): string {
   const v = { c: d.other >= 0 ? name(d.other) : '', gold: fmt(g.gold), men: fmt(g.men), cost: fmt(dilemmaCost(s, d)) };
   // Die neuen Entscheidungen nennen ihre Wirkungen direkt auf dem Knopf
   const fx = (opt: number) => { const e = dilemmaEffects(d, opt); return e ? `<small>${esc(effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, fmt))}</small>` : ''; };
-  return `<div class="offer dilemma" role="dialog"><b>${esc(t('dl_' + d.kind, v))}</b><span class="hint">${esc(t('dlt_' + d.kind, v))} ${esc(t('dl_until', { date: fdate(d.until) }))}</span>
+  return `<div class="offer dilemma" role="dialog">${topicHtml(d.kind)}<b>${esc(t('dl_' + d.kind, v))}</b><span class="hint">${esc(t('dlt_' + d.kind, v))} ${esc(t('dl_until', { date: fdate(d.until) }))}</span>
     <button data-a="dilemma" data-v="0" ${canChoose(s, 0) ? '' : 'disabled'}><span>${esc(t('dl0_' + d.kind, v))}${fx(0)}</span></button><button data-a="dilemma" data-v="1"><span>${esc(t('dl1_' + d.kind, v))}${fx(1)}</span></button></div>`;
 }
 
@@ -1030,15 +1116,18 @@ function render() {
   // Rollposition der Fenster über den Neuaufbau retten
   const scroll = ['.winbody', '.side', '.log'].map((q) => [q, ui.querySelector(q)?.scrollTop ?? 0] as const);
   const parts: string[] = [];
-  parts.push(`<div class="top">${topBar()}</div>`);
-  if (!started) parts.push(startPanel());
+  syncTitle();
+  view.hideArmies = !started;
+  if (!started && titleOpen) parts.push(titleScreen());
+  else parts.push(`<div class="top">${topBar()}</div>`);
+  if (!started) { if (!titleOpen) parts.push(startPanel()); }
   else {
     if (hasDock()) parts.push(`<nav class="dock" aria-label="${esc(t('dock'))}">${dock()}</nav>`);
     if (win && hasDock()) parts.push(`<div class="win" role="dialog" data-w="${win}" aria-label="${esc(t('w_' + win))}">${windowHtml(win, winCtx())}</div>`);
     if (modeMenu) parts.push(modeMenuHtml());
     if (aim) parts.push(`<div class="offer aim" role="status">${icon('Crosshair')}${esc(t('aim', { w: t('k_' + aim) }))}<button data-a="aimOff">${esc(t('aimCancel'))}</button></div>`);
     const side = sidePanel();
-    if (side) parts.push(`<div class="side">${side}</div>`);
+    let card = ''; // Angebot oder Entscheidung, steht über dem Seitenpanel
     // Veraltete Angebote verwerfen: Frieden und Unterwerfung nur im laufenden Krieg, Unterwerfung nur, solange sie möglich ist,
     // Bündnisse nur, solange das Land noch zustimmen würde
     // Offene Tributforderungen kommen aus dem Spielstand (auch nach dem Laden)
@@ -1049,9 +1138,11 @@ function render() {
       const msg = o.kind === 'alliance' ? 'offerAlliance' : o.kind === 'vassal' ? 'offerVassal' : o.kind === 'tribute' ? 'offerTribute' : 'offer';
       const yes = o.kind === 'alliance' ? 'ally' : o.kind === 'vassal' ? 'submit' : o.kind === 'tribute' ? 'payTribute' : 'accept';
       const no = o.kind === 'alliance' ? 'allyNo' : o.kind === 'tribute' ? 'refuseTribute' : 'reject';
-      parts.push(`<div class="offer" role="dialog">${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}<button data-a="${yes}" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button><button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`);
+      card = `<div class="offer" role="dialog">${flagHtml(s.countries[o.from], 'big')}<p>${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}</p><button data-a="${yes}" aria-pressed="true" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button><button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`;
     }
-    else if (s.dilemma && !gameOver && s.player >= 0) parts.push(dilemmaCard());
+    else if (s.ultimata?.some((u) => u.to === s.player) && !gameOver) card = ultimatumCard(winCtx());
+    else if (s.dilemma && !gameOver && s.player >= 0) card = dilemmaCard();
+    if (side || card) parts.push(`<div class="right">${card}${side ? `<div class="side">${side}</div>` : ''}</div>`);
     if (rankOpen) parts.push(rankPanel());
     if (tipOpen && !introOpen && !gameOver) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row"><button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
     if (introOpen && !gameOver) parts.push(`<div class="intro" role="note"><h2>${esc(t('introTitle'))}</h2><ol>${[1, 2, 3, 4, 5].map((i) => `<li>${esc(t((touchUI() && i !== 2 && i !== 4 ? 'introT' : 'intro') + i))}</li>`).join('')}</ol><div class="row"><button data-a="intro" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
@@ -1059,7 +1150,7 @@ function render() {
     else if (view.mode !== 'political' && view.mode !== 'diplomacy') parts.push(mapLegend());
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
     if (log.length) parts.push(`<div class="log">${log.slice(0, 30).map((l) => `<p class="${l.cls}"${logTarget(l) >= 0 ? ` data-c="${logTarget(l)}" title="${esc(t('logJump'))}"` : ''}><span class="d">${esc(fdate(l.day))}</span>${esc(logText(l))}</p>`).join('')}</div>`);
-    if (gameOver) parts.push(`<div class="start over" role="dialog"><h1>${esc(t('overTitle'))}</h1><p>${esc(t('overText', { name: name(s.player), date: fdate() }))}</p>${replayBox()}
+    if (gameOver) parts.push(`<div class="start over" role="dialog">${sceneHtml('air')}<h1>${esc(t('overTitle'))}</h1><p>${esc(t('overText', { name: name(s.player), date: fdate() }))}</p>${replayBox()}
       <div class="row"><button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button></div></div>`);
   }
   if (savesOpen) parts.push(savesPanel());
@@ -1109,12 +1200,15 @@ function renderSound() {
   const st = audio.settings;
   const slider = (k: 'master' | 'music' | 'sfx') => `<label><span>${esc(t('vol_' + k))}</span>
     <input type="range" name="${k}" min="0" max="100" step="5" value="${Math.round(st[k] * 100)}"><output>${Math.round(st[k] * 100)}</output></label>`;
-  soundPanel.innerHTML = `<h2>${icon('Volume2')}${esc(t('sound'))}<span class="grow"></span><button data-a="sound" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
+  soundPanel.innerHTML = `<h2>${icon("Settings")}${esc(t("sound"))}<span class="grow"></span><button data-a="sound" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
     ${slider('master')}${slider('music')}${slider('sfx')}
     <label class="check"><input type="checkbox" name="muted" ${st.muted ? 'checked' : ''}><span>${esc(t('mute'))}</span></label>
     <p class="hint">${esc(t('soundHint'))}</p>
     <h3>${esc(t('uiScale'))}</h3>
     <div class="row">${UI_SCALES.map((v) => `<button data-a="uiScale" data-v="${v}" aria-pressed="${v === uiScale}">${Math.round(v * 100)} %</button>`).join('')}</div>
+    <h3>${esc(t('gfx'))}</h3>
+    <div class="row">${GFX_MODES.map((m) => `<button data-a="gfx" data-v="${m}" aria-pressed="${m === gfxMode()}">${esc(t('gfx_' + m))}</button>`).join('')}</div>
+    ${gfxMode() === 'auto' && gfxLevel() < 2 ? `<p class="hint">${esc(t('gfxReduced'))}</p>` : ''}
     <label class="check"><input type="checkbox" name="colorblind" ${colorblind ? 'checked' : ''}><span>${esc(t('colorblind'))}</span></label>
     <label class="check"><input type="checkbox" name="near" ${logNear ? 'checked' : ''}><span>${esc(t('logNear'))}</span></label>
     <h3>${esc(t('pauseTitle'))}</h3>
@@ -1157,6 +1251,11 @@ function involves(e: GameEvent, p: number): boolean {
     case 'revolt': return e.from === p;
     case 'guarantee': return e.by === p || e.of === p;
     case 'reparations': return e.from === p || e.to === p;
+    case 'treaty': return e.by === p || e.on === p;
+    case 'ambition': return e.phase !== 'offer';
+    case 'crisis': return true;
+    case 'freed': return e.by === p || e.from === p;
+    case 'ultimatum': return e.phase !== 'sent';
     case 'tribute': return (e.from === p || e.to === p) && e.paid;
     case 'project': return e.country === p && e.done;
     case 'wonder': return e.country === p && e.done;
@@ -1190,6 +1289,7 @@ function chronicleList(max: number): string {
 function keyText(k: string, gold?: number): string {
   if (k.startsWith('city:')) return cityName(s, Number(k.slice(5)), lang());
   if (k.startsWith('motion:')) { const [, kind, target] = k.split(':'); return motionName(kind, Number(target), name); }
+  if (k.startsWith('treaty:')) return treatyLog(winCtx(), k);
   if (k.startsWith('day:')) return fdate(Number(k.slice(4)));
   return /^\d+$/.test(k) ? k : t(k, gold === undefined ? {} : { v: fmt(gold) });
 }
@@ -1256,22 +1356,23 @@ function mapLegend(): string {
 function topBar(): string {
   const p = s.player;
   const sp = SPEEDS.map((_, i) => { const tip = esc(i === 0 ? t('pauseKey') : t('speedKey', { n: i, days: SPEEDS[i] })); return `<button data-a="speed" data-v="${i}" aria-pressed="${speed === i}" title="${tip}" aria-label="${tip}">${i === 0 ? icon('Pause') : (i === 1 ? icon('Play') : icon('FastForward')) + SPEED_LABELS[i]}</button>`; }).join('');
-  let stats = '';
+  let who = '', stats = '';
   if (p >= 0 && !s.countries[p].alive) {
     const c = s.countries[p];
-    stats = `<span class="stat"><span class="flag" style="background:${rgb(c.color)}"></span><b>${esc(countryName(c, lang()))}</b> ✝</span>`;
+    who = `${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b> ✝`;
   } else if (p >= 0) {
-    const c = s.countries[p], st = s.stats[p];
+    const c = s.countries[p], st = s.stats[p], net = st.income - st.upkeep;
     const armyBtn = c.alive && st.armies > 0
       ? `<button class="stat" data-a="all" title="${esc(t('selectAll'))}" aria-label="${esc(t('selectAll'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b></button>`
       : `<span class="stat" title="${esc(t('army'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b></span>`;
-    stats = `<span class="stat"><span class="flag" style="background:${rgb(c.color)}"></span><b>${esc(countryName(c, lang()))}</b></span>
-      <span class="stat" title="${esc(t('gold'))}">${icon('Coins')}<b>${fmt(c.treasury)}</b> (${st.income - st.upkeep >= 0 ? '+' : ''}${fmt(st.income - st.upkeep)})</span>
+    who = `<button class="link" data-a="pick" data-v="${p}" title="${esc(t('you'))}">${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b></button>`;
+    stats = `<span class="stat" title="${esc(t('gold'))}">${icon('Coins')}<b>${fmt(c.treasury)}</b><i class="${net >= 0 ? 'good' : 'bad'}">${net >= 0 ? '+' : ''}${fmt(net)}</i></span>
       <span class="stat" title="${esc(t('manpower'))}">${icon('Users')}<b>${fmt(c.manpower)}</b></span>
       ${armyBtn}${s.cities ? `<button class="stat${(c.stab ?? 60) < 40 ? ' low' : ''}" data-a="win" data-v="3" title="${esc(t('stab'))}" aria-label="${esc(t('stab'))}">${icon('Heart')}<b>${Math.round(c.stab ?? 60)}</b></button>` : ''}${goalChip()}`;
-  } else stats = `<span class="stat"><img src="./logo/meridian-icon-hell.svg" alt="" class="mark"><b>meridian</b></span>`;
-  return `${stats}<span class="grow"></span><span class="stat">${icon('Calendar')}${esc(fdate())}</span>
-    <span class="speed">${sp}</span>${started ? `<button data-a="modeMenu" aria-pressed="${modeMenu || view.mode !== 'political'}" title="${esc(t('mapMode'))} (L)" aria-label="${esc(t('mapMode'))}">${icon('Layers')}</button>` : ''}<button data-a="rank" aria-pressed="${rankOpen}" title="${esc(t('ranking'))}" aria-label="${esc(t('ranking'))}">${icon('Trophy')}</button><button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="sound" aria-pressed="${soundOpen}" title="${esc(t('sound'))} (M)" aria-label="${esc(t('sound'))}">${icon(audio.settings.muted ? 'VolumeX' : 'Volume2')}</button><button data-a="lang">${icon('Languages')}${esc(t('lang'))}</button>${updateButton()}`;
+  } else who = `<img src="./logo/meridian-icon-hell.svg" alt="" class="mark"><b>Meridian</b>`;
+  const clock = started ? `<span class="date">${esc(fdate())}</span><span class="speed">${sp}</span>` : '';
+  return `<div class="who">${started ? '' : `<button data-a="title" aria-label="${esc(t('back'))}" title="${esc(t('back'))}">${icon('ArrowLeft')}</button>`}${who}</div><div class="stats">${stats}</div><div class="clock">${clock}</div>
+    <div class="tools">${updateButton()}${started ? `<button data-a="modeMenu" aria-pressed="${modeMenu || view.mode !== 'political'}" title="${esc(t('mapMode'))} (L)" aria-label="${esc(t('mapMode'))}">${icon('Layers')}</button><button data-a="rank" aria-pressed="${rankOpen}" title="${esc(t('ranking'))}" aria-label="${esc(t('ranking'))}">${icon('Trophy')}</button>` : ''}<button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="sound" aria-pressed="${soundOpen}" title="${esc(t('sound'))} (M)" aria-label="${esc(t('sound'))}">${icon(audio.settings.muted ? 'VolumeX' : 'Settings')}</button><button data-a="lang" title="${esc(t('langHint'))}">${esc(t('lang'))}</button></div>`;
 }
 
 function updateButton(): string {
@@ -1297,16 +1398,30 @@ function difficulty(c: number): 'easy' | 'medium' | 'hard' {
   return r >= 1.2 ? 'easy' : r >= 0.25 ? 'medium' : 'hard';
 }
 
+/** Startbildschirm: Logo und Menü vor den Kriegsszenen (render/scenes.ts). */
+function titleScreen(): string {
+  const last = saves.filter((e) => e.kind !== 'backup').sort((a, b) => b.savedAt.localeCompare(a.savedAt))[0];
+  const item = (a: string, label: string, sub = '', attr = '') => `<li><button data-a="${a}" ${attr}><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button></li>`;
+  return `<div class="title"><header><img src="./logo/meridian-icon-hell.svg" alt=""><h1>Meridian</h1><p>${esc(t('tagline'))}</p></header>
+    <ul>${last ? item('load', t('continue'), `${last.player ? tagName(last.player) + ', ' : ''}${fdateIso(last.gameDate)}`, `data-id="${esc(last.id)}"`) : ''}
+    ${item('titleNew', t('newGame'), t('newGameSub'))}${last ? item('saves', t('loadGame')) : item('saves', t('importTitle'))}${item('watch', t('watch'), t('watchSub'))}${item('sound', t('sound'))}${item('news', t('newsTitle'))}</ul>
+    <footer><button class="link" data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button><span>${esc(t('versionShort', { version: GAME_VERSION }))}</span>${updateButton()}</footer></div>
+    ${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${NEWS.map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul></div>` : ''}`;
+}
+
+/** Länderwahl: Vorschläge, dann Steckbrief des gewählten Landes mit Szenario, Ziel und Schwierigkeit. */
 function startPanel(): string {
   const c = view.selectedCountry;
-  // Mit gewähltem Land kompakter (ohne Logo und Hilfetext), damit das Fenster weniger Karte verdeckt
-  const d = c >= 0 ? difficulty(c) : '';
-  const easy = EASY_TAGS.map((tag) => s.countries.findIndex((k) => k.tag === tag && k.alive)).filter((i) => i >= 0);
-  return `<div class="start">${c < 0 ? '<h1><img src="./logo/meridian-dunkel.svg" alt="meridian" class="logo"></h1>' : ''}<p>${esc(c >= 0 ? t('picked', { name: name(c), pop: fmt(s.stats[c].pop), income: fmt(s.stats[c].income) }) : t('pick'))}${d ? ` <b class="diff ${d}">${esc(t('diff_' + d))}</b>` : ''}</p>
-    ${c < 0 && easy.length ? `<p class="hint">${esc(t('easyPick'))}</p><div class="row">${easy.map((i) => `<button data-a="pick" data-v="${i}">${esc(name(i))}</button>`).join('')}</div>` : ''}
-    ${c >= 0 ? goalPicker(c) + `<div class="row"><button data-a="play" data-v="${c}" aria-pressed="true">${icon('Play')}${esc(t('play', { name: name(c) }))}</button></div>` : ''}
-    ${c < 0 && newsOpen ? `<div class="news"><h3>${icon('Lightbulb')}${esc(t('newsTitle'))}</h3><ul>${Array.from({ length: NEWS_COUNT }, (_, i) => `<li>${esc(t('news' + i))}</li>`).join('')}</ul><div class="row"><button data-a="newsOk">${esc(t('introOk'))}</button></div></div>` : ''}
-    <div class="row"><button data-a="watch">${esc(t('watch'))}</button>${saves.some((e) => e.kind !== 'backup') ? `<button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>` : ''}</div>${c < 0 ? `<p class="hint">${esc(t(touchUI() ? 'startHelpT' : 'startHelp'))}</p>` : ''}</div>`;
+  if (c < 0) {
+    const easy = EASY_TAGS.map((tag) => s.countries.findIndex((k) => k.tag === tag && k.alive)).filter((i) => i >= 0);
+    return `<div class="start"><h2>${esc(t('pickTitle'))}</h2><p>${esc(t(touchUI() ? 'startHelpT' : 'pick'))}</p>
+      <h3>${esc(t('easyPick'))}</h3><ul class="picks">${easy.map((i) => `<li><button data-a="pick" data-v="${i}">${flagHtml(s.countries[i], 'big')}<b>${esc(name(i))}</b><small>${esc(t('perDay', { v: fmt(s.stats[i].income) }))}</small></button></li>`).join('')}</ul>
+      <div class="row"><button data-a="random">${icon('RefreshCw')}${esc(t('randomPick'))}</button></div></div>`;
+  }
+  const d = difficulty(c), st = s.stats[c];
+  return `<div class="start"><h2>${flagHtml(s.countries[c], 'huge')}<span>${esc(name(c))}<b class="diff ${d}">${esc(t('diff_' + d))}</b></span></h2>
+    <dl class="facts"><div><dt>${esc(t('pop'))}</dt><dd>${fmt(st.pop)}</dd></div><div><dt>${esc(t('income'))}</dt><dd>${fmt(st.income)}</dd></div><div><dt>${esc(t('neighbors'))}</dt><dd>${st.neighbors.length}</dd></div></dl>
+    <div class="opts">${goalPicker(c)}</div><div class="row cta"><button data-a="play" data-v="${c}" aria-pressed="true">${icon('Play')}${esc(t('play', { name: name(c) }))}</button></div></div>`;
 }
 
 /** Knopf „Armee aufstellen“ mit Kosten; der Tooltip nennt den laufenden Unterhalt der neuen Armee. */
@@ -1446,7 +1561,7 @@ function sidePanel(): string {
   const c = view.selectedCountry;
   if (c >= 0) {
     const k = s.countries[c], st = s.stats[c];
-    out.push(`<h2><span class="flag" style="width:16px;height:16px;border-radius:3px;background:${rgb(k.color)}"></span>${esc(countryName(k, lang()))}</h2>
+    out.push(`<h2>${flagHtml(k, 'big')}${esc(countryName(k, lang()))}</h2>
       ${k.alive ? `<dl><dt>${esc(t('pop'))}</dt><dd>${fmt(st.pop)}</dd>
       <dt title="${esc(incomeTip(c))}">${esc(t('income'))}</dt><dd title="${esc(incomeTip(c))}">${fmt(st.income)}</dd>
       ${c === p && (st.integrating ?? 0) > 0 ? `<dt title="${esc(t('integrHint'))}">${esc(t('integr'))}</dt><dd title="${esc(t('integrHint'))}">${Math.round((st.integration ?? 0) * 100)} %</dd>` : ''}
@@ -1455,11 +1570,11 @@ function sidePanel(): string {
       <dt>${esc(t('army'))}</dt><dd>${fmt(st.armyStrength)}</dd>
       ${c !== p && p >= 0 ? `<dt title="${esc(t('strengthHint'))}">${esc(t('strength'))}</dt><dd title="${esc(t('strengthHint'))}">${esc(t(strengthWord(c, p)))}</dd>` : ''}
       ${c === p ? '' : p >= 0 && atWar(s, p, c) ? `<dt>${esc(t('atWar'))}</dt><dd>⚔</dd>${warRow(c)}` : p >= 0 && hasTruce(s, p, c) ? `<dt>${esc(t('truce'))}</dt><dd>✓</dd>` : ''}
-      ${diploRows(c)}${countryRows(winCtx(), c)}</dl>` : ''}${c === p ? historyChart(false) : ''}`);
+      ${diploRows(c)}${p >= 0 ? treatyRows(winCtx(), c) : ''}${countryRows(winCtx(), c)}</dl>` : ''}${c === p ? historyChart(false) : ''}`);
     if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>${unrestHint(c)}`);
     else if (started && p >= 0) {
       if (c === p) out.push(`<div class="row">${recruitButton(p)}${kindButtons(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div>${projectList(p)}`);
-      else out.push(diploButtons(c), frontAgainst(winCtx(), c), foreignButtons(winCtx(), c));
+      else out.push(...treatyFirst(peacePanel(winCtx(), c), diploButtons(c)), frontAgainst(winCtx(), c), foreignButtons(winCtx(), c));
     }
   } else if (started && p >= 0 && !selected.size) {
     out.push(situation());
@@ -1506,7 +1621,7 @@ function unrestHint(c: number): string {
 
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = frontSituation(s);
+  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = [...goalSituation(s), ...frontSituation(s), ...treatySituation(winCtx())];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   for (const x of s.countries) {
     if (x.alive || x.unrestFrom !== p || (x.unrestUntil ?? -1) <= s.day) continue;
@@ -1621,7 +1736,7 @@ function warList(): string {
     const e = w.a === p ? w.b : w.a;
     const v = Math.round(warScore(s, w, p) * 100);
     const cls = v >= VASSAL_DEMAND_SCORE * 100 ? 'good' : v < 0 ? 'bad' : '';
-    return `<li><button class="link" data-a="pick" data-v="${e}"><span class="flag" style="background:${rgb(s.countries[e].color)}"></span>${esc(name(e))}</button><span class="${cls}" title="${esc(t('warScoreHint'))}">${v > 0 ? '+' : ''}${v}</span></li>`;
+    return `<li><button class="link" data-a="pick" data-v="${e}">${flagHtml(s.countries[e])}${esc(name(e))}</button><span class="${cls}" title="${esc(t('warScoreHint'))}">${v > 0 ? '+' : ''}${v}</span></li>`;
   });
   const all = wars.length > 1 ? `<div class="row"><button data-a="peaceAll" title="${esc(t('peaceAllHint'))}">${icon('Handshake')}${esc(t('peaceAll'))}</button></div>` : '';
   return `<h2>${icon('Swords')}${esc(t('yourWars', { n: wars.length }))}</h2><ul class="wars">${rows.join('')}</ul>${all}`;
@@ -1680,7 +1795,7 @@ function diploButtons(c: number): string {
     b.push(`<button data-a="peace" data-v="${c}" title="${esc(t(yes ? 'peaceYes' : 'peaceNo'))}">${icon('Handshake')}${esc(t('peace'))}</button>`);
     // Land gegen Gold: besetztes Kerngebiet zurückgeben, dafür Reparationen und weniger Bedrohung
     const held = heldCoreOf(s, p, c);
-    if (held > 0) b.push(`<button data-a="peaceGold" data-v="${c}" title="${esc(t('peaceGoldHint', { n: held }))}">${icon('Coins')}${esc(t('peaceGold', { gold: fmt(reparations(s, c)) }))}</button>`);
+    if (held > 0 && !s.cities) b.push(`<button data-a="peaceGold" data-v="${c}" title="${esc(t('peaceGoldHint', { n: held }))}">${icon('Coins')}${esc(t('peaceGold', { gold: fmt(reparations(s, c)) }))}</button>`);
     // Die KI nimmt eine Unterwerfung erst ab +50 Kriegsbilanz an; vorher ist der Knopf aus und sagt, warum.
     const w = findWar(s, p, c);
     const score = w ? warScore(s, w, p) : 0;
@@ -1778,7 +1893,7 @@ function rankPanel(): string {
   if (mine >= 10) rows.push({ ...list[mine], i: mine });
   return `<div class="saves rank" role="dialog" aria-label="${esc(t('ranking'))}">
     <h2>${icon('Trophy')}${esc(t('ranking'))}<span class="grow"></span><button data-a="rank" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
-    <ol>${rows.map((r) => `<li class="${r.id === p ? 'me' : ''}"><span>${r.i + 1}.</span><span class="flag" style="background:${rgb(s.countries[r.id].color)}"></span><span class="grow">${esc(name(r.id))}</span><b>${r.score.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b></li>`).join('')}</ol>
+    <ol>${rows.map((r) => `<li class="${r.id === p ? 'me' : ''}"><span>${r.i + 1}.</span>${flagHtml(s.countries[r.id])}<span class="grow">${esc(name(r.id))}</span><b>${r.score.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b></li>`).join('')}</ol>
     <p class="hint">${esc(t('scoreHint'))}</p>${replayBox()}${chronicleList(40)}</div>`;
 }
 
@@ -1834,7 +1949,7 @@ function resultPanel(): string {
   const gname = t('goal_' + r.goal);
   const text = r.won ? t('wonText', { goal: gname }) : r.resigned ? t('lostText_resigned') : !s.countries[s.player]?.alive ? t('lostText_eliminated') : t('lostText_goal', { goal: gname });
   const alive = s.player >= 0 && s.countries[s.player].alive;
-  return `<div class="saves result" role="dialog"><h2>${icon(r.won ? 'Trophy' : 'Swords')}${esc(r.won ? t('won') : t('lost'))}</h2>
+  return `<div class="saves result" role="dialog"><h2>${icon(r.won ? 'Trophy' : 'Swords')}${esc(r.won ? t('won') : t('lost'))}</h2>${sceneHtml(r.won ? 'dawn' : 'land')}
     <p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>${alive ? resultStats() : ''}${historyChart(true)}${replayBox()}${chronicleList(40)}
     <div class="row">${alive ? `<button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
 }

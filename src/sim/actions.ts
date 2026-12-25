@@ -53,8 +53,10 @@ import {
 import { cellDistance, neighbor } from './grid';
 import { NAVAL, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
-import type { Army, BuildingId, CourseId, GameState, GeneralTrait, MotionKind, OpId, ProjectId, Res, SpyOp, Stance, StrikeKind, UnitKind, War } from './types';
+import type { Army, BuildingId, CourseId, GameState, GeneralTrait, MotionKind, OccId, OpId, ProjectId, Res, SpyOp, Stance, StrikeKind, UnitKind, War } from './types';
 import { startProject } from './projects';
+import { acceptDeal, disarmed, proposeTreaty, type Clause } from './treaty';
+import { answerUltimatum, sendUltimatum } from './ultimatum';
 import { answerTribute, demandTribute } from './tribute';
 import { incite } from './revolt';
 import { subsidize } from './subsidy';
@@ -70,6 +72,9 @@ import { buyWeapon, strike } from './strikes';
 import { startSpy } from './spy';
 import { lobby, propose, vote } from './council';
 import { setStance, startOp } from './front';
+import { chooseAmbition } from './ambition';
+import { setOcc } from './occupation';
+import { setAid } from './crisis';
 import { swapMission } from './missions';
 import { inheritWonders, startWonder } from './wonders';
 
@@ -80,6 +85,9 @@ export type Command =
   | { t: 'offerPeace'; target: number; terms?: PeaceTerms }
   | { t: 'acceptPeace'; target: number; terms?: PeaceTerms }
   | { t: 'rejectPeace'; target: number }
+  | { t: 'treaty'; target: number; list: Clause[] }
+  | { t: 'ultimatum'; target: number; what: Clause }
+  | { t: 'answerUltimatum'; target: number; yes: boolean }
   | { t: 'proposeAlliance'; target: number }
   | { t: 'breakAlliance'; target: number }
   | { t: 'improveRelations'; target: number }
@@ -106,6 +114,9 @@ export type Command =
   | { t: 'motion'; kind: MotionKind; target: number }
   | { t: 'wonder'; id: string }
   | { t: 'swapMission'; i: number }
+  | { t: 'ambition'; id: string }
+  | { t: 'aid'; level: number }
+  | { t: 'occ'; id: OccId }
   | { t: 'stance'; ids: number[]; stance: Stance | '' }
   | { t: 'op'; op: OpId; ids?: number[]; target?: number }
   | { t: 'move'; ids: number[]; cell: number }
@@ -176,6 +187,15 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return startOp(s, who, cmd.op, cmd.ids, cmd.target);
     case 'swapMission':
       return who === s.player && swapMission(s, cmd.i);
+    case 'ambition':
+      return who === s.player && chooseAmbition(s, cmd.id);
+    case 'occ': {
+      const ok = setOcc(s, who, cmd.id);
+      if (ok) updateStats(s);
+      return ok;
+    }
+    case 'aid':
+      return setAid(s, who, cmd.level);
     case 'wonder':
       return startWonder(s, who, cmd.id);
     case 'declareWar':
@@ -191,8 +211,15 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
         vassalize(s, who, cmd.target);
         return true;
       }
-      makePeace(s, who, cmd.target);
+      if (who === s.player) acceptDeal(s, cmd.target);
+      else makePeace(s, who, cmd.target);
       return true;
+    case 'treaty':
+      return proposeTreaty(s, who, cmd.target, cmd.list);
+    case 'ultimatum':
+      return sendUltimatum(s, who, cmd.target, cmd.what);
+    case 'answerUltimatum':
+      return answerUltimatum(s, who, cmd.target, cmd.yes);
     case 'proposeAlliance':
       return proposeAlliance(s, who, cmd.target);
     case 'breakAlliance':
@@ -208,6 +235,7 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
     case 'revokeGuarantee':
       return revokeGuarantee(s, who, cmd.target);
     case 'rejectPeace':
+      delete findWar(s, who, cmd.target)?.deal;
       s.events.push({ type: 'peaceRejected', from: who, to: cmd.target });
       return true;
     case 'recruit':
@@ -546,20 +574,27 @@ export function reparations(s: GameState, payer: number): number {
  */
 function payReparations(s: GameState, payer: number, receiver: number): void {
   const gold = reparations(s, payer);
+  s.countries[payer].treasury -= gold;
+  s.countries[receiver].treasury += gold;
+  const cells = returnLand(s, payer, receiver);
+  updateStats(s);
+  updateGeography(s);
+  s.events.push({ type: 'reparations', from: payer, to: receiver, gold, cells });
+}
+
+/** `receiver` gibt alles besetzte Kerngebiet von `payer` zurück; seine Bedrohung sinkt entsprechend. */
+export function returnLand(s: GameState, payer: number, receiver: number): number {
   let cells = 0;
   for (let k = 0; k < s.landCells.length; k++) {
     const i = s.landCells[k];
     if (s.owner[i] === receiver && s.core[i] === payer) { s.owner[i] = payer; cells++; }
   }
-  s.countries[payer].treasury -= gold;
-  s.countries[receiver].treasury += gold;
+  if (cells) s.ownerVersion++;
   addThreat(s, receiver, -(THREAT_GROWTH * cells) / Math.max(50, s.stats[receiver].cells - cells));
   s.countries[receiver].foreignCells = Math.max(0, s.countries[receiver].foreignCells - cells);
   const rc = s.countries[receiver];
   if (rc.heldForeign !== undefined) rc.heldForeign = Math.max(0, rc.heldForeign - cells); // Bedrohung oben schon gesenkt
-  updateStats(s);
-  updateGeography(s);
-  s.events.push({ type: 'reparations', from: payer, to: receiver, gold, cells });
+  return cells;
 }
 
 export function makePeace(s: GameState, a: number, b: number): void {
@@ -693,6 +728,10 @@ export function recruit(s: GameState, c: number, mercs = false, kind: UnitKind =
   if (!country || !country.alive) return null;
   if (mercs) kind = 'inf';
   if (kind !== 'inf' && !canRecruitKind(s, c, kind)) return null;
+  if (kind !== 'fleet' && disarmed(s, c)) {
+    if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'treaty' });
+    return null;
+  }
   const size = mercs ? MERC_SIZE : Math.min(ARMY_SIZE, Math.floor(country.manpower));
   if (size < MIN_RECRUIT) {
     if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'manpower' });

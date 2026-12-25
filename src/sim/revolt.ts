@@ -5,6 +5,7 @@
 
 import { ARMY_SIZE, INCITE_BONUS, INCITE_COST_DAYS, INCITE_DAYS, REL_INCITE, INTEGRATE_DAYS, REVOLT_BASE, REVOLT_GAP_DAYS, REVOLT_MIN_CELLS, REVOLT_WAR, REVOLT_WEARY, UNREST_DAYS, UNREST_GARRISON } from './balance';
 import { addRelation, allied, onWarDeclared, openWar } from './diplomacy';
+import { occOf } from './occupation';
 import { rand } from './rng';
 import { stability } from './mods';
 import { UNREST_BELOW } from './realm';
@@ -17,8 +18,8 @@ export const REVOLT_INTERVAL = 30;
 /** Wahrscheinlichkeit je Prüfung (alle 30 Tage), dass sich das eroberte Land `x` gegen `holder` erhebt. */
 export function revoltChance(s: GameState, holder: number): number {
   const h = s.countries[holder];
-  return REVOLT_BASE + REVOLT_WEARY * (h.weary ?? 0) + (enemiesOf(s, holder).length > 0 ? REVOLT_WAR : 0) +
-    ((h.incitedUntil ?? -1) > s.day ? INCITE_BONUS : 0) + Math.max(0, UNREST_BELOW - stability(s, holder)) / 800;
+  return (s.cities ? occOf(s, holder).revolt : 1) * (REVOLT_BASE + REVOLT_WEARY * (h.weary ?? 0) + (enemiesOf(s, holder).length > 0 ? REVOLT_WAR : 0) +
+    ((h.incitedUntil ?? -1) > s.day ? INCITE_BONUS : 0) + Math.max(0, UNREST_BELOW - stability(s, holder)) / 800);
 }
 
 /** Eroberte, noch nicht eingegliederte Länder, deren Kerngebiet `holder` großteils hält: dort kann es gären. */
@@ -117,8 +118,8 @@ export function garrison(s: GameState, x: number, holder: number): number {
   return sum;
 }
 
-/** Lässt `x` im Gebiet von `holder` wieder entstehen und erklärt ihm den Krieg. */
-export function revolt(s: GameState, x: number, holder: number): void {
+/** Lässt `x` im Gebiet von `holder` wieder entstehen: frei, mit zwei Armeen an der Hauptstadt. */
+export function restore(s: GameState, x: number, holder: number): void {
   const k = s.countries[x];
   const held = new Int32Array(s.countries.length);
   for (let j = 0; j < s.landCells.length; j++) {
@@ -128,7 +129,6 @@ export function revolt(s: GameState, x: number, holder: number): void {
     else if (s.owner[i] !== NONE && s.owner[i] !== x) held[s.owner[i]]++;
   }
   s.ownerVersion++;
-  s.countries[holder].lastRevolt = s.day;
   k.alive = true;
   if (s.owner[k.capital] !== x) relocateCapital(s, x);
   delete k.fellOn;
@@ -145,6 +145,12 @@ export function revolt(s: GameState, x: number, holder: number): void {
     s.armies.push({ id: s.nextArmyId++, owner: x, cell: k.capital, next: -1, progress: 0, path: [], strength: ARMY_SIZE, morale: 1, battle: false, retreating: false });
   }
   updateStats(s);
+}
+
+/** Aufstand: `x` ersteht im Gebiet von `holder` neu und erklärt ihm den Krieg. */
+export function revolt(s: GameState, x: number, holder: number): void {
+  restore(s, x, holder);
+  s.countries[holder].lastRevolt = s.day;
   openWar(s, x, holder);
   onWarDeclared(s, x, holder, true);
   updateGeography(s);

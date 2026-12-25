@@ -4,7 +4,7 @@ import { SAVE_VERSION, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, u
 import type { GameState } from './types';
 
 const TYPED = ['terrain', 'landCells', 'owner', 'core', 'pop', 'cellIncome', 'relations'] as const;
-const OPTIONAL_TYPED = ['relief']; // nur in Welten mit Kartenzusätzen
+const OPTIONAL_TYPED = ['relief', 'settled']; // nur in Welten mit Kartenzusätzen
 const DERIVED = ['stats', 'warMatrix', 'accessMatrix', 'events', 'ownerVersion', 'warVersion'] as const;
 
 // In Node (Tests, Werkzeuge) ist Buffer um ein Vielfaches schneller als btoa/atob
@@ -48,6 +48,7 @@ export function loadGame(json: string): GameState {
     cellIncome: new Float32Array(fromB64(o.cellIncome)),
     relations: new Int8Array(fromB64(o.relations)),
     ...(o.relief ? { relief: new Uint8Array(fromB64(o.relief)) } : {}),
+    ...(o.settled ? { settled: new Uint8Array(fromB64(o.settled)) } : {}),
     warMatrix: new Uint8Array(o.countries.length ** 2),
     accessMatrix: new Uint8Array(o.countries.length ** 2),
     stats: o.countries.map(() => ({

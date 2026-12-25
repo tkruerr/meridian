@@ -9,6 +9,8 @@ import { defendStep, flipStep, battleStep, moveStep, siegeStep } from './war';
 import { teleportHome } from './actions';
 import { projectStep } from './projects';
 import { tributeStep } from './tribute';
+import { disarmed, treatyStep } from './treaty';
+import { ultimatumStep } from './ultimatum';
 import { plagueActive, worldEventStep } from './worldevents';
 import { REVOLT_INTERVAL, revoltStep } from './revolt';
 import { dilemmaStep } from './dilemma';
@@ -27,6 +29,9 @@ import { tradeStep } from './trade';
 import { spyStep } from './spy';
 import { councilStep } from './council';
 import { inheritWonders, wonderStep } from './wonders';
+import { ambitionStep } from './ambition';
+import { settleStep } from './occupation';
+import { crisisStep } from './crisis';
 import { missionStep } from './missions';
 import { BLOCKADE_INTERVAL, blockadeStep, fleetStep } from './navy';
 import { isFleet, unit } from './units';
@@ -48,6 +53,7 @@ export function tick(s: GameState): void {
   projectStep(s);
   if (s.cities) worldSteps(s);
   tributeStep(s);
+  if (s.cities) { treatyStep(s); ultimatumStep(s); }
   worldEventStep(s);
   dilemmaStep(s);
   if (s.day % REVOLT_INTERVAL === 0) revoltStep(s);
@@ -76,6 +82,9 @@ function worldSteps(s: GameState): void {
   councilStep(s);
   wonderStep(s);
   missionStep(s);
+  ambitionStep(s);
+  crisisStep(s);
+  settleStep(s);
 }
 
 export const HISTORY_INTERVAL = 30;
@@ -150,6 +159,7 @@ export function reinforceStep(s: GameState): void {
   for (const a of s.armies) {
     if (a.strength >= ARMY_SIZE || a.battle || a.retreating || a.siege || a.cut) continue;
     if (isFleet(a) ? !nearHome(s, a) : !isCore(s, a.cell, a.owner)) continue;
+    if (s.treaties && disarmed(s, a.owner)) continue;
     const c = s.countries[a.owner];
     const men = Math.min(step, ARMY_SIZE - a.strength, c.manpower);
     if (men < 1) continue;
