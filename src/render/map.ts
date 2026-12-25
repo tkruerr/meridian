@@ -154,7 +154,7 @@ export class MapView {
       this.labelAlive = alive;
       this.drawLabels(s);
     }
-    this.land.time = this.calm.matches ? 0 : (performance.now() / 1000) % 9000;
+    this.land.time = this.calm.matches ? 0 : (performance.now() / 1000) % 9000; this.land.day = s.day;
     this.drawSeaLanes(s);
     this.drawFrame(s);
     this.drawSeaNames();
