@@ -110,6 +110,8 @@ Ein Ultimatum fordert dasselbe ohne Krieg (ohne Gold und Reparationen, dafür au
 
 Nach zwei Monaten schlägt dir dein Volk drei Reichsziele vor, eines davon kannst du wählen (Fenster „Aufträge“). Es läuft fünf bis acht Jahre. Geschafft bringt es einen dauerhaften Vorteil und +10 Stabilität, verfehlt kostet es 10 Stabilität und ein Jahr Wartezeit. Es gibt 13 Ziele, vom Großreich über den Erzrivalen bis zur Friedenszeit.
 
+Alle paar Monate verlangt das Land eine Entscheidung. Manche eröffnen eine Geschichte in Fortsetzungen: Was du mit dem Volksredner oder dem Gast aus dem Exil machst, holt dich zwei bis fünf Monate später wieder ein. Wahlen mit Nachspiel sind gekennzeichnet.
+
 Ab dem achten Jahr kommen Weltkrisen, dazwischen liegen mindestens drei Jahre. In der Klimakrise muss die Welt in zwei Jahren einen Fonds füllen, sonst sinkt das Einkommen überall dauerhaft um 8 %. In der Zeit der Erhebungen rüsten eroberte Völker gemeinsam zum Aufstand. Im Kampf gegen die Vormacht wendet sich die Welt gegen das Reich mit den größten Eroberungen, auch wenn es deines ist.
 
 ### Besatzungspolitik
