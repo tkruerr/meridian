@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-kaufmannsrepublik",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Herausforderung: Kaufmannsrepublik",
+      "en": "Challenge: Merchant republic"
+    },
+    "text": {
+      "de": "Gewinne mit den Niederlanden zwei Handelskriege ohne einen Schuss. Dazu drei neue Erfolge und fairere ältere Herausforderungen.",
+      "en": "Win two trade wars with the Netherlands without firing a shot. Plus three new achievements and fairer older challenges."
+    }
+  },
+  {
     "id": "2026-12-25-handelskrieg",
     "date": "2026-12-25",
     "image": "sea",
@@ -23,6 +36,19 @@
     "text": {
       "de": "Steht der Feind vor einer leeren Großstadt, wählst du: Entsatz, Bürgerwehr oder räumen. Der Autopilot führt große Heere jetzt viel besser.",
       "en": "When the enemy nears an undefended city, choose: relief, militia or evacuation. The autopilot now leads large armies much better."
+    }
+  },
+  {
+    "id": "2026-12-25-harter-friede",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Harter Friede statt Untergang",
+      "en": "Harsh peace instead of ruin"
+    },
+    "text": {
+      "de": "Wer einen Krieg fast verloren hat und sich nicht unterwirft, bekommt noch ein letztes Angebot: Es kostet viel, rettet aber dein Land.",
+      "en": "If you have nearly lost a war and refuse to submit, you get one last offer: it costs a lot but saves your country."
     }
   },
   {

@@ -45,3 +45,7 @@ it('Portugal beginnt im Exil', () => {
   expect(s.exile).toBeTruthy();
   expect(s.result ?? null).toBe(null);
 });
+it('Alle genannten Länder gibt es auf der Karte', () => {
+  const tags = new Set(scn.countries.map((c) => c.tag));
+  for (const d of CHALLENGES) for (const x of [d.tag, ...(d.others ?? []), ...(d.friends ?? [])]) expect(tags.has(x), `${d.id}: ${x}`).toBe(true);
+});

@@ -50,12 +50,12 @@ export const CHALLENGES: readonly Challenge[] = [
     state: (s, p, o) => { const free = s.countries[p].alive, war = s.wars.some((w) => (w.a === p && w.b === o[0]) || (w.b === p && w.a === o[0])); return { have: !free || s.day < 30 ? 0 : war ? 1 : 2, goal: 2 }; } },
   { id: 'union', tag: 'BEL', years: 10, stars: [8, 6], aggression: 0.5,
     state: (s) => ({ have: Math.min(1, counter(s, 'unions')), goal: 1, fail: counter(s, 'declared') > 0 }) },
-  { id: 'scholars', tag: 'EST', years: 9, stars: [8, 7], aggression: 0.5, friends: ['FIN', 'SWE', 'LVA'], truce: 3,
+  { id: 'scholars', tag: 'EST', years: 9, stars: [6, 4], aggression: 0.5, friends: ['FI1', 'SWE', 'LVA'], truce: 5,
     state: (s) => ({ have: Math.min(10, counter(s, 'tech')), goal: 10 }) },
   { id: 'danube', tag: 'AUT', years: 10, stars: [5, 2.5], aggression: 0.5, others: ['HUN', 'CZE', 'SVK', 'SVN'], friends: ['DEU'], truce: 5, army: 5,
     setup: (s, p) => { s.countries[p].treasury += s.stats[p].income * 250; },
     state: (s, p, o) => ({ have: Math.min(2, ruled(s, p, o)), goal: 2 }) },
-  { id: 'dwarf', tag: 'LUX', years: 8, stars: [8, 8], rate: (s, p) => (s.stats[p].cells >= 25 ? 3 : s.stats[p].cells >= 8 ? 2 : 1), aggression: 0.5, friends: ['NLD', 'BEL'], truce: 2, army: 2,
+  { id: 'dwarf', tag: 'LUX', years: 8, stars: [8, 8], rate: (s, p) => (s.stats[p].cells >= 25 ? 3 : s.stats[p].cells >= 8 ? 2 : 1), aggression: 0.5, friends: ['NL1', 'BEL'], truce: 2, army: 2,
     setup: (s, p) => { s.countries[p].treasury += Math.max(1, s.stats[p].income) * 200; },
     state: (s) => survived(s, 8) },
   { id: 'broker', tag: 'NOR', years: 5, stars: [4, 3], aggression: 1, truce: 1,
@@ -77,10 +77,14 @@ export const CHALLENGES: readonly Challenge[] = [
   { id: 'thaw', tag: 'CHE', years: 8, stars: [4.5, 2.5], aggression: 1, mode: 'cold', truce: 4,
     setup: (s) => { if (s.cold) s.cold.heat = 68; },
     state: (s) => ({ have: s.cold ? Math.min(99, 100 - Math.round(s.cold.heat)) : 100, goal: 100, fail: !!s.cold?.hot }) },
-  { id: 'fronts', tag: 'POL', years: 5, stars: [5, 5], aggression: 1.3, mode: 'cold', truce: 1, army: 4,
+  { id: 'fronts', tag: 'POL', years: 5, stars: [5, 5], aggression: 1, mode: 'cold', truce: 2, army: 5,
     rate: (s, p) => { const n = s.stats[p].cells / coreCount(s, p); return n >= 1.15 ? 3 : n >= 0.95 ? 2 : 1; },
     setup: (s, p) => { if (s.cold) s.cold.heat = 88; s.countries[p].treasury += s.stats[p].income * 150; },
     state: (s) => survived(s, 5) },
+  // Zwei der drei großen Nachbarn ohne einen Schuss zum Einlenken bringen
+  { id: 'merchant', tag: 'NL1', years: 6, stars: [4, 2.8], aggression: 0.7, others: ['DEU', 'BEL', 'GB1'], truce: 3,
+    setup: (s, p) => { s.countries[p].treasury += s.stats[p].income * 60; },
+    state: (s, _p, o) => ({ have: Math.min(2, o.filter((c) => s.squeezed?.includes(c)).length), goal: 2, fail: counter(s, 'declared') > 0 }) },
 ];
 export const challengeDef = (id: string | undefined): Challenge | undefined => CHALLENGES.find((c) => c.id === id);
 const ids = (s: GameState, tags: string[] = []) => tags.map((t) => s.countries.findIndex((c) => c.tag === t)).filter((i) => i >= 0);
