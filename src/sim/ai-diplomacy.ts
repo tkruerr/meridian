@@ -8,6 +8,7 @@ import { rand } from './rng';
 import { enemiesOf, findWar } from './state';
 import type { GameState, War } from './types';
 
+export const NEUTRAL_AWE = 1.25; // Angreifer scheuen den Ruf, Neutrale zu überfallen
 const AI_GUARANTEES = 2; // KI-Länder halten sich mit Garantien zurück, damit sich Kriege nicht weltweit verketten
 const PLAYER_OFFER_PERIOD = 360; // Bündnisangebote an den Spieler höchstens einmal im Jahr je Land
 
@@ -19,7 +20,7 @@ export function power(s: GameState, c: number): number {
 export function defensePower(s: GameState, c: number): number {
   let p = power(s, c);
   for (const d of defendersOf(s, c)) p += power(s, d);
-  return p;
+  return s.countries[c].neutral !== undefined ? p * NEUTRAL_AWE : p;
 }
 
 /**

@@ -132,6 +132,8 @@ Mit „Tribut fordern“ verlangst du von einem klar unterlegenen Nachbarn einig
 
 Mit „Kriegshilfe zahlen“ (Panel eines Landes, das gerade Krieg führt) gibst du ihm 60 Tage deines Einkommens, ohne selbst in den Krieg einzutreten: Die Beziehung steigt um 15, seine Gegner sind verärgert (−10). Höchstens alle 90 Tage; reiche KI-Länder unterstützen so ihre Verbündeten und jeden, der gegen einen bedrohlichen, verhassten Nachbarn kämpft. Wer zu schnell wächst, bekämpft also bald gut bezahlte Gegner.
 
+Kleine Länder überleben mit Diplomatie (Fenster „Staat“). Eine **Schutzmacht** in Reichweite, die mindestens doppelt so stark ist und dich mag, verteidigt dich für 8 % deines Einkommens; das schreckt Angreifer ab. Zwei sind höchstens möglich, bei hohen Schulden oder Streit endet der Schutz. **Neutralität** bringt +20 % Verteidigung, mehr Handelsgewinn und Stabilität, und wer Neutrale angreift, gilt als Bedrohung. Dafür sind Kriegserklärungen, Bündnisse und eigene Garantien tabu, mindestens ein Jahr lang.
+
 Vasallen lassen sich nach 3 Jahren eingliedern, solange sie keine eigenen Kriege führen („Eingliedern“ im Panel des Vasallen): Land, Armeen und Kasse gehen an dich, das kostet ein Jahreseinkommen des Vasallen. Die KI macht das gelegentlich auch. Die Zeile „Treue“ zeigt, ob ein Vasall sich losreißen will: Das tut er ab 80 % deiner Stärke, wenn die Beziehung unter +10 liegt.
 
 ### Welt und Siegziele
@@ -178,7 +180,7 @@ Unterschiede zum Browser:
 
 ### Launcher und Updates
 
-Die App öffnet zuerst den Launcher (`launcher.html`, `src/launcher/`): Neuigkeiten, Änderungen seit dem letzten Mal, Updates und „Spielen“. Spielen geht immer, auch offline oder während ein Update lädt.
+Die App öffnet zuerst den Launcher (`launcher.html`, `src/launcher/`): Neuigkeiten, Änderungen seit dem letzten Mal, Updates, „Spielen“ und „Letztes Spiel fortsetzen“. Spielen geht immer, auch offline oder während ein Update lädt.
 
 - Jeder Build auf `main` legt `latest.json` neben die beiden .exe-Dateien am Release (`tools/build-manifest.mjs`): Version, Größe, SHA-256, Neuigkeiten und die Titel der letzten 40 Pull Requests.
 - Ist der Build dort neuer, lädt der Launcher ihn, prüft die Prüfsumme, installiert und startet neu (`src-tauri/src/update.rs`). Die installierte Fassung nutzt dafür den Installer, die einzelne `Meridian.exe` ersetzt sich selbst. Abschalten lässt sich das mit „Updates automatisch installieren“; dann gibt es nur einen Knopf.

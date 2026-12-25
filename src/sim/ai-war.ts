@@ -4,7 +4,7 @@
 
 import { ARMY_SIZE, DEFENDER_BONUS, LANDING_PENALTY, MIN_RECRUIT } from './balance';
 import { canDeclareWar, declareWar, mergeArmies, orderMove } from './actions';
-import { power } from './ai-diplomacy';
+import { NEUTRAL_AWE, power } from './ai-diplomacy';
 import { breakout } from './ai-front';
 import type { AiParams } from './ai-params';
 import { citiesOf, fortAt } from './cities';
@@ -251,6 +251,7 @@ export function warAppeal(s: GameState, id: number, n: number, p: AiParams): num
   for (const v of vassalsOf(s, id)) mine += 0.5 * power(s, v);
   let theirs = power(s, n);
   for (const d of defendersOf(s, n)) if (d !== id && !hasTruce(s, d, id)) theirs += power(s, d) * (enemiesOf(s, d).length ? 0.4 : 0.8);
+  if (s.countries[n].neutral !== undefined) theirs *= NEUTRAL_AWE;
   let busy = 0;
   for (const e of enemiesOf(s, n)) busy += power(s, e);
   theirs *= 1 - p.warBusy * Math.min(1, busy / Math.max(1, theirs));

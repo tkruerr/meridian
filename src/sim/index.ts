@@ -52,4 +52,5 @@ export { AID_SHARE, aidCost, hegemon } from './crisis';
 export { PERKS } from './mods';
 export { INSIGHTS, INSIGHT_SHARE, hasInsight, insightProgress } from './insight';
 export { STORIES, hasSequel, storyDef } from './story';
+export { NEUTRAL_DAYS, SHIELD_FEE, SHIELD_MAX, SHIELD_REL, isNeutral, neutralBlock, shieldAnswer, shieldCost, shieldOffers, shieldsOf } from './shield';
 export { OCC, OCC_IDS, SETTLED, foreignShare, settledShare } from './occupation';

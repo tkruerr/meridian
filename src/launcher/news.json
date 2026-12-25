@@ -2,7 +2,7 @@
   {
     "id": "2026-12-25-bots",
     "date": "2026-12-25",
-    "image": "sea",
+    "image": "land",
     "title": {
       "de": "Klügere Gegner",
       "en": "Smarter opponents"
@@ -10,6 +10,19 @@
     "text": {
       "de": "Bots sammeln Truppen, greifen gemeinsam an und halten zu ihren Freunden. Vor einem Aufmarsch an deiner Grenze wirst du gewarnt.",
       "en": "Bots mass troops, attack together and stand by their friends. You are warned before a build-up on your border."
+    }
+  },
+  {
+    "id": "2026-12-25-gameplay",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Mehr zu entscheiden",
+      "en": "More to decide"
+    },
+    "text": {
+      "de": "Friedensverträge, Reichsziele, Geistesblitze und Geschichten mit Folgen. Kleine Länder finden Schutz bei starken Mächten.",
+      "en": "Peace treaties, ambitions, insights and stories with consequences. Small countries find protection with strong powers."
     }
   },
   {
