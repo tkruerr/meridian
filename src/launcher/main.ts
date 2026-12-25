@@ -9,14 +9,13 @@ import './style.css';
 import { Channel, invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { createElement, Minus, X } from 'lucide';
+import { gfxLevel } from '../render/quality';
+import { Scene, type SceneKind } from '../render/scenes';
 import { IdbSaveStore } from '../save/store';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION } from '../save/version';
 import { isDesktopApp } from '../ui/platform';
-import { isNewSince, parseManifest, parseNews, planUpdate, type Manifest, type SceneImage } from './manifest';
+import { isNewSince, parseManifest, parseNews, planUpdate, type Manifest } from './manifest';
 import bundledNews from './news.json';
-import air from './bilder/air.webp';
-import land from './bilder/land.webp';
-import sea from './bilder/sea.webp';
 import { day, lang, setLang, t, type Key } from './texts';
 
 type Phase = 'idle' | 'checking' | 'current' | 'offline' | 'offer' | 'loading' | 'installing' | 'failed' | 'starting';
@@ -24,7 +23,6 @@ interface Prefs { auto: boolean; build: string; builtAt: string; since: string |
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const app = isDesktopApp();
-const images: Record<SceneImage, string> = { land, sea, air };
 const PREFS = 'meridian.launcher', CACHE = 'meridian.launcher.manifest';
 
 function read<T>(key: string): T | null { try { return JSON.parse(localStorage.getItem(key) ?? 'null'); } catch { return null; } }
@@ -45,7 +43,7 @@ let error: Key = 'err_other';
 let again = false;
 let tab: 'news' | 'changes' = 'news';
 let active = 0;
-let last: { game: string; saved: string } | null = null;
+let last: { id: string; game: string } | null = null;
 
 const news = () => {
   // Nach einem Update kann die gemerkte Fassung älter sein als die mitgelieferte
@@ -85,8 +83,9 @@ function renderState() {
   primary.hidden = phase === 'loading' || phase === 'installing';
   primary.disabled = phase === 'starting';
   primary.textContent = t(phase === 'offer' ? 'update' : updating ? 'retry' : 'play');
-  secondary.hidden = !(updating || phase === 'loading');
-  secondary.textContent = t('playAnyway');
+  const waiting = updating || phase === 'loading';
+  secondary.hidden = phase === 'installing' || phase === 'starting' || !(waiting || last);
+  secondary.textContent = t(waiting ? 'playAnyway' : 'resume');
   const bar = $<HTMLProgressElement>('progress');
   bar.hidden = !primary.hidden;
   document.querySelector('.hero')!.classList.toggle('busy', primary.hidden);
@@ -101,8 +100,7 @@ function renderState() {
 function renderScene() {
   const list = news();
   active %= Math.max(1, list.length);
-  const image = list[active]?.image ?? 'land';
-  for (const img of $('scenes').children) img.classList.toggle('on', (img as HTMLElement).dataset.k === image);
+  showScene(list[active]?.image ?? 'land');
   [...$('news').children].forEach((li, i) => li.firstElementChild!.setAttribute('aria-current', String(i === active)));
   // Drei Meldungen passen nebeneinander, die aktive soll immer zu sehen sein
   const box = $('news'), card = box.children[active] as HTMLElement | undefined;
@@ -118,7 +116,7 @@ function render() {
   $('minimize').title = $('minimize').ariaLabel = t('minimize');
   $('close').title = $('close').ariaLabel = t('close');
   $('manual').textContent = t('manual');
-  $('last').textContent = last ? t('last', { g: day(last.game), d: day(last.saved, true) }) : '';
+  $('last').textContent = last ? t('last', { g: day(last.game) }) : '';
   $('autoText').textContent = t('auto');
   $('lang').textContent = t('lang');
   $<HTMLInputElement>('auto').checked = prefs.auto;
@@ -148,6 +146,45 @@ function render() {
     return li;
   }) : [el('li', 'empty', t('noChanges'))]));
   renderScene();
+}
+
+// ---------- Szene ----------
+
+const canvas = $<HTMLCanvasElement>('scene');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches || gfxLevel() === 0;
+let scene: Scene | null = null;
+let wanted: SceneKind = 'land';
+let changedAt = -Infinity;
+let painted = 0;
+
+function showScene(kind: SceneKind) {
+  if (kind === wanted && scene) return;
+  wanted = kind;
+  if (scene) changedAt = performance.now(); // beim Öffnen ohne Blende
+  if (still || !scene) paint(performance.now());
+}
+
+/** Wechselt über Schwarzblau: erst abdunkeln, dann die neue Szene bauen und aufhellen. */
+function paint(now: number) {
+  const w = canvas.clientWidth, h = canvas.clientHeight, k = Math.min(1.5, devicePixelRatio || 1), half = 450;
+  if (!w || !h) return;
+  const width = Math.round(w * k), height = Math.round(h * k);
+  const resized = canvas.width !== width || canvas.height !== height;
+  if (resized) { canvas.width = width; canvas.height = height; }
+  const age = now - changedAt;
+  if (!scene || resized || (scene.kind !== wanted && (still || age >= half))) scene = new Scene(wanted, w, h, k, 0.66, 0.78);
+  const c = canvas.getContext('2d')!;
+  c.setTransform(k, 0, 0, k, 0, 0);
+  scene.draw(c, still ? 6.1 : now / 1000 + 6);
+  const dark = still ? 0 : Math.max(0, 1 - Math.abs(age - half) / half);
+  if (dark) { c.fillStyle = `rgba(7,14,26,${dark})`; c.fillRect(0, 0, w, h); }
+}
+
+function animate(now: number) {
+  requestAnimationFrame(animate);
+  if (now - painted < 30) return; // rund 30 Bilder je Sekunde, wie auf dem Startbildschirm
+  painted = now;
+  paint(now);
 }
 
 // ---------- Ablauf ----------
@@ -199,7 +236,9 @@ async function install() {
   renderState();
 }
 
-async function play() {
+/** Spiel öffnen, auf Wunsch gleich im letzten Spielstand (main.ts liest die Kennung einmal aus). */
+async function play(resume = false) {
+  try { if (resume && last) localStorage.setItem('meridian.resume', last.id); else localStorage.removeItem('meridian.resume'); } catch { /* dann eben Startbildschirm */ }
   if (!app) { location.href = './index.html'; return; }
   phase = 'starting';
   renderState();
@@ -212,7 +251,7 @@ $('primary').addEventListener('click', () => {
   else if (phase === 'failed' && error !== 'err_start') void check().then(() => { if (phase === 'offer') void install(); });
   else void play();
 });
-$('secondary').addEventListener('click', () => void play());
+$('secondary').addEventListener('click', () => void play(['idle', 'checking', 'current', 'offline'].includes(phase) || error === 'err_start' && phase === 'failed'));
 $('manual').addEventListener('click', () => void invoke('open_download_page'));
 $('auto').addEventListener('change', () => { prefs.auto = $<HTMLInputElement>('auto').checked; write(PREFS, prefs); });
 $('lang').addEventListener('click', () => { setLang(lang() === 'de' ? 'en' : 'de'); render(); });
@@ -230,15 +269,15 @@ $('close').append(createElement(X));
 $('minimize').addEventListener('click', () => void getCurrentWindow().minimize());
 $('close').addEventListener('click', () => void getCurrentWindow().close());
 
-$('scenes').append(...Object.entries(images).map(([k, src]) => { const img = el('img'); img.src = src; img.alt = ''; img.dataset.k = k; return img; }));
 let rotation = 0;
 function restartRotation() {
   clearInterval(rotation);
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) rotation = window.setInterval(() => { active++; renderScene(); }, 12_000);
+  if (!still) rotation = window.setInterval(() => { active++; renderScene(); }, 12_000);
 }
 
 render();
+if (still) addEventListener('resize', () => paint(0)); else requestAnimationFrame(animate);
 restartRotation();
 $('primary').focus({ preventScroll: true });
-new IdbSaveStore().list().then(([s]) => { if (s) { last = { game: s.gameDate, saved: s.savedAt }; render(); } }).catch(() => { /* noch nie gespielt */ });
+new IdbSaveStore().list().then(([s]) => { if (s) { last = { id: s.id, game: s.gameDate }; render(); } }).catch(() => { /* noch nie gespielt */ });
 if (app) void check();

@@ -186,7 +186,10 @@ async function boot() {
   applyUiScale();
   setDiploPalette(colorblind);
   render();
-  void refreshSaves();
+  // „Letztes Spiel fortsetzen“ im Launcher: Spielstand einmalig gleich laden
+  let resume: string | null = null;
+  try { resume = localStorage.getItem('meridian.resume'); localStorage.removeItem('meridian.resume'); } catch { /* kein Speicher */ }
+  void (resume ? actSave('load', resume) : refreshSaves());
   warmArt();
   let acc = 0, last = performance.now(), ticked = false;
   view.app.ticker.add(() => {

@@ -178,7 +178,7 @@ Unterschiede zum Browser:
 
 ### Launcher und Updates
 
-Die App öffnet zuerst den Launcher (`launcher.html`, `src/launcher/`): Neuigkeiten, Änderungen seit dem letzten Mal, Updates und „Spielen“. Spielen geht immer, auch offline oder während ein Update lädt.
+Die App öffnet zuerst den Launcher (`launcher.html`, `src/launcher/`): Neuigkeiten, Änderungen seit dem letzten Mal, Updates, „Spielen“ und „Letztes Spiel fortsetzen“. Spielen geht immer, auch offline oder während ein Update lädt.
 
 - Jeder Build auf `main` legt `latest.json` neben die beiden .exe-Dateien am Release (`tools/build-manifest.mjs`): Version, Größe, SHA-256, Neuigkeiten und die Titel der letzten 40 Pull Requests.
 - Ist der Build dort neuer, lädt der Launcher ihn, prüft die Prüfsumme, installiert und startet neu (`src-tauri/src/update.rs`). Die installierte Fassung nutzt dafür den Installer, die einzelne `Meridian.exe` ersetzt sich selbst. Abschalten lässt sich das mit „Updates automatisch installieren“; dann gibt es nur einen Knopf.
