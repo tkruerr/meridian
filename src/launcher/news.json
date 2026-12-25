@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-25-vasallen",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Vasallen stehen gemeinsam auf",
+      "en": "Vassals rise together"
+    },
+    "text": {
+      "de": "Unzufriedene Vasallen verbünden sich gegen ihren Lehnsherrn, am liebsten mitten in seinem Krieg. Halte deine bei Laune.",
+      "en": "Unhappy vassals unite against their overlord, preferably in the middle of his war. Keep yours content."
+    }
+  },
+  {
     "id": "2026-12-25-kapitulation",
     "date": "2026-12-25",
     "image": "land",

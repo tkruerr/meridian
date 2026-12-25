@@ -2,9 +2,11 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, atWar, createGame, loadGame, saveGame, yieldBlock } from '../src/sim';
+import { applyCommand, atWar, createGame, loadGame, tick, saveGame, yieldBlock } from '../src/sim';
 import { openWar } from '../src/sim/diplomacy';
 import { updateGeography, updateStats } from '../src/sim/state';
+import { vassalLoyalty } from '../src/sim/ai-diplomacy';
+import { vassalize } from '../src/sim/actions';
 import { aiSurrender, yieldStep } from '../src/sim/surrender';
 import { deBots, enBots } from '../src/ui/i18n-bots';
 
@@ -59,3 +61,20 @@ it('geschlagene Bots fragen den Spieler, die Antwort entscheidet, Schweigen heiÃ
 it('jeder Ablehnungsgrund hat einen Text', () => {
   for (const d of [deBots, enBots] as Record<string, string>[]) for (const k of ['early', 'size', 'score', 'greedy']) expect(d['yieldNo_' + k]).toBeTruthy();
 });
+it('unzufriedene Vasallen stehen gemeinsam auf, zufriedene nicht', () => {
+  const { s, ltu, pol } = setup('PRT', false), n = s.countries.length, id = (x: string) => s.countries.findIndex((c) => c.tag === x), lva = id('LVA'), est = id('EST');
+  s.wars = []; s.warMatrix.fill(0);
+  const rel = (v: number, r: number) => { s.relations[v * n + pol] = s.relations[pol * n + v] = r; };
+  for (const v of [ltu, lva, est]) { vassalize(s, v, pol); rel(v, 50); }
+  rel(ltu, -50);
+  const alone = vassalLoyalty(s, ltu).ratio;
+  rel(lva, -50);
+  expect(vassalLoyalty(s, ltu).ratio).toBeGreaterThan(alone);
+  expect(vassalLoyalty(s, est).state).toBe('loyal');
+  s.armies = s.armies.filter((a) => a.owner !== pol); s.countries[pol].manpower = 0;
+  updateStats(s);
+  for (let d = 0; d < 1000 && s.countries[ltu].overlord === pol; d++) { rel(ltu, -50); rel(lva, -50); rel(est, 50); tick(s); }
+  expect(s.countries[ltu].overlord).toBe(-1);
+  expect(s.countries[lva].overlord).toBe(-1);
+  expect(s.countries[est].overlord).toBe(pol);
+}, 60000);
