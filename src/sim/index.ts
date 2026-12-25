@@ -130,3 +130,5 @@ export { linked } from './diplomacy';
 export { MAX_IMPORTS } from './trade';
 export { occOf } from './occupation';
 export { RALLY_AMOUNT } from './balance';
+export { getPathFinder } from './actions';
+export { armyPower, landmass } from './ai-war';

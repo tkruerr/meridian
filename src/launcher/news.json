@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-zuege",
+    "date": "2026-12-25",
+    "image": "fort",
+    "title": {
+      "de": "Der nächste Zug im Krieg",
+      "en": "Your next move in war"
+    },
+    "text": {
+      "de": "Im Krieg nennt die Lage schwach verteidigte Städte in Reichweite und eigene Städte in Gefahr. Ein Klick schickt genau die Armeen los, die dafür reichen, und zeigt dir den Ort.",
+      "en": "In war, the situation panel names weakly defended cities within reach and your own cities in danger. One click sends just the armies needed and shows you the place."
+    }
+  },
+  {
     "id": "2026-12-25-brachgold",
     "date": "2026-12-25",
     "image": "sea",

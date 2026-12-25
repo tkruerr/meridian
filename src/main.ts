@@ -33,6 +33,7 @@ import { ringSituation } from './ui/ring';
 import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
 import { bestBuild, bestPact, bestTarget, neighborRisk } from './ui/advice';
 import { canAskMore, ripePeace } from './ui/harvest';
+import { bestGuard, bestStrike, type Move } from './ui/tactics';
 import { bestSpend, buyRemedy, calmRemedy, purseRemedy } from './ui/remedy';
 import { lineKey, pickLines, unhushed } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
@@ -906,7 +907,7 @@ function bindInput() {
     if (mark) { audio.play('click'); act('goCell', Number(mark.dataset.v)); return; }
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
-    if (b.dataset.cmd) { const c = JSON.parse(b.dataset.cmd) as Command | Command[]; for (const x of Array.isArray(c) ? c : [c]) runCommand(x); return; }
+    if (b.dataset.cmd) { const c = JSON.parse(b.dataset.cmd) as Command | Command[]; for (const x of Array.isArray(c) ? c : [c]) runCommand(x); if (b.dataset.look) centerOn(Number(b.dataset.look)); return; }
     const a = b.dataset.a!, v = Number(b.dataset.v);
     if (!OWN_SOUND.has(a)) audio.play('click');
     // Knöpfe mit Seite schlagen das Fenster genau dort auf, statt es beim zweiten Druck zu schließen
@@ -2135,9 +2136,17 @@ function unrestHint(c: number): string {
 }
 
 let moreSit = false; // ganze Liste der Lage zeigen
+let moves: { s: GameState; day: number; n: number; guard: Move | null; strike: Move | null } | null = null;
+/** Vorschläge für den nächsten Zug, höchstens einmal am Tag und nach jedem Befehl neu gerechnet. */
+function warMoves(): { guard: Move | null; strike: Move | null } {
+  const n = s.armies.reduce((v, a) => v + (a.owner === s.player && a.next >= 0 ? a.id + 1 : 0), s.armies.length);
+  if (!moves || moves.s !== s || moves.day !== s.day || moves.n !== n) moves = { s, day: s.day, n, guard: bestGuard(s), strike: bestStrike(s) };
+  return moves;
+}
+
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number; raise?: number; fix?: Command[]; deal?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
+  const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number; raise?: number; fix?: Command[]; deal?: number; look?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   const short = shortArmies(s);
   if (short) items.push({ cls: 'bad', text: t(short === 1 ? 'sit_short1' : 'sit_shortN', { n: short, foe: fmt(foeMen(s)), own: fmt(s.stats[p].armyStrength) }), raise: short });
@@ -2229,6 +2238,10 @@ function situation(): string {
       if (partner !== undefined) items.unshift({ cls: 'good', text: t('sit_partner', { c: name(partner) }), c: partner, k: 'partner' });
     }
   }
+  // Der nächste Zug im Krieg: erst die bedrohte eigene Stadt, dann ein lohnendes Ziel
+  const { guard, strike } = warMoves();
+  if (guard) items.push({ cls: 'bad', text: t(guard.ids.length === 1 ? 'mv_guard1' : 'mv_guard', { city: s.cities![guard.city][lang()], n: guard.ids.length, foe: fmt(guard.theirs), own: fmt(guard.mine) }), c: guard.foe, fix: [{ t: 'move', ids: guard.ids, cell: guard.cell }], look: guard.cell });
+  if (strike) items.unshift({ cls: 'good', text: `${t(strike.theirs ? 'mv_weak' : 'mv_open', { city: s.cities![strike.city][lang()], c: name(strike.foe), foe: fmt(strike.theirs), own: fmt(strike.mine) })} ${t(strike.ids.length === 1 ? 'mv_go1' : 'mv_go', { n: strike.ids.length })}`, c: strike.foe, fix: [{ t: 'move', ids: strike.ids, cell: strike.cell }], look: strike.cell, k: 'strike' });
   const ripe = ripePeace(s);
   if (ripe) {
     const list = ripe.list.map((x) => clauseText(winCtx(), p, ripe.foe, x)).join(', ');
@@ -2257,7 +2270,7 @@ function situation(): string {
     const sign = x.c !== undefined ? flagHtml(s.countries[x.c]) : icon(x.a !== undefined || x.raise ? 'Shield' : x.w ? (W_ICON[x.w] as keyof typeof ICONS) : 'Lightbulb');
     const act = x.fix ? null : x.deal !== undefined ? ['harvest', x.deal] : x.raise ? ['raise', x.raise] : x.city !== undefined ? ['toCity', x.city] : x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;
     const body = `${sign}<span>${esc(x.text)}</span>`;
-    return `<li class="${x.cls}">${x.fix ? `<button class="link" data-cmd="${esc(JSON.stringify(x.fix))}">${body}</button>` : act ? `<button class="link" data-a="${act[0]}" data-v="${act[1]}"${act[0] === 'win' ? ` data-p="${x.pg ?? ''}"` : ''}>${body}</button>` : body}${x.cls === 'good' ? `<button class="hush" data-cmd="${esc(JSON.stringify({ t: 'hush', key: lineKey(x) }))}" aria-label="${esc(t('sit_hush'))}" title="${esc(t('sit_hush'))}">${icon('X')}</button>` : ''}</li>`;
+    return `<li class="${x.cls}">${x.fix ? `<button class="link" data-cmd="${esc(JSON.stringify(x.fix))}"${x.look !== undefined ? ` data-look="${x.look}"` : ''}>${body}</button>` : act ? `<button class="link" data-a="${act[0]}" data-v="${act[1]}"${act[0] === 'win' ? ` data-p="${x.pg ?? ''}"` : ''}>${body}</button>` : body}${x.cls === 'good' ? `<button class="hush" data-cmd="${esc(JSON.stringify({ t: 'hush', key: lineKey(x) }))}" aria-label="${esc(t('sit_hush'))}" title="${esc(t('sit_hush'))}">${icon('X')}</button>` : ''}</li>`;
   }).join('');
   return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2><ul class="sit">${rows}</ul>${rest ? `<button class="link more" data-a="moreSit" aria-expanded="${moreSit}">${esc(moreSit ? t('sit_less') : t(rest === 1 ? 'sit_more1' : 'sit_more', { n: rest }))}</button>` : ''}${hidden ? `<button class="link more" data-cmd="${esc(JSON.stringify({ t: 'hush', key: '' }))}">${esc(t(hidden === 1 ? 'sit_back1' : 'sit_back', { n: hidden }))}</button>` : ''}`;
 }
