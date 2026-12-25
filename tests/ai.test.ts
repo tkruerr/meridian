@@ -7,6 +7,7 @@ import { STYLE_IDS, styled, styleOf } from '../src/sim/ai-style';
 import { warPlan } from '../src/sim/ai-war';
 import { atWar } from '../src/sim/state';
 import { blocTags } from '../src/sim/blocs';
+import { power } from '../src/sim/ai-diplomacy';
 import { relBaseline, relation } from '../src/sim';
 
 describe('Bots', () => {
@@ -90,7 +91,9 @@ describe('Bots', () => {
     const with_ = s.countries.filter((c) => c.alive && c.rival !== undefined);
     expect(with_.length).toBeGreaterThan(20);
     expect(with_.length).toBeLessThan(110);
-    for (const c of with_) { expect(relation(s, c.id, c.rival!)).toBeLessThanOrEqual(15); expect(s.stats[c.id].neighbors).toContain(c.rival); }
+    // Rivalen sind Nachbarn oder andere Großmächte (Rangfolge kann sich seit der Wahl leicht verschoben haben)
+    const top = [...s.countries].sort((x, y) => power(s, y.id) - power(s, x.id)).slice(0, 20).map((c) => c.id);
+    for (const c of with_) { expect(relation(s, c.id, c.rival!)).toBeLessThanOrEqual(15); expect(s.stats[c.id].neighbors.includes(c.rival!) || top.includes(c.rival!)).toBe(true); }
     expect(loadGame(saveGame(s)).countries.map((c) => c.rival)).toEqual(s.countries.map((c) => c.rival));
     // Der Spieler wird gewarnt und kann die Rivalität durch gute Beziehungen beenden
     const x = with_[0], p = (s.player = x.rival!), n = s.countries.length;
@@ -106,6 +109,7 @@ describe('Bots', () => {
     const b = (s.player = s.countries.find((c) => c.id !== a && Math.abs(relBaseline(s, a, c.id)) < 5 && !s.stats[a].neighbors.includes(c.id))!.id);
     s.alliances = [{ a, b, since: 0 }]; s.leagues = []; s.guarantees = [];
     s.relations[a * n + b] = s.relations[b * n + a] = 50;
+    s.countries[a].aggression = 1; // kündigt am ehesten, damit der Test nicht vom Würfelglück abhängt
     const on = () => s.alliances.some((x) => x.a === a && x.b === b);
     for (let d = 0; d < 1000; d++) tick(s);
     expect(on()).toBe(true); // junge Bündnisse bleiben

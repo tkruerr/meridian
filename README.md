@@ -262,6 +262,8 @@ Im gemeinsamen Krieg kannst du Verbündete um Schutz bitten: Ihr Heer vertreibt 
 
 Staatenbünde der Bots wählen ihren Schwerpunkt nach Spielstil und Gefahr und laden dich ein, wenn du in der Nähe liegst und befreundet bist.
 
+Großmächte haben auch ferne Erzrivalen. Ein Rivale umwirbt deine Verbündeten: Pflege die Beziehungen zu ihnen, sonst wechseln sie die Seite. Mitglieder eines Staatenbunds bleiben treu.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.
