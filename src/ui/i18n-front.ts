@@ -297,6 +297,12 @@ export const deFront = {
   ev_co_plane: 'Ein Spionageflugzeug wird abgeschossen. Die Weltspannung steigt.', ev_co_missile: 'Ein Raketentest erschreckt die Welt. Die Weltspannung steigt.', ev_co_shots: 'Schüsse an der Blockgrenze. Die Weltspannung steigt.', ev_co_defector: 'Ein General läuft über. Die Weltspannung steigt.',
   ev_co_games: 'Beide Blöcke treten friedlich im Sport an. Die Weltspannung sinkt.', ev_co_orbit: 'Ein Handschlag im All. Die Weltspannung sinkt.', ev_co_wheat: 'Ein Weizengeschäft über die Blockgrenze. Die Weltspannung sinkt.',
   ev_co_brink: 'Die Welt steht am Abgrund. Noch ein Funke, und die Blöcke ziehen in den Krieg.', ev_co_hot: 'Der Kalte Krieg wird heiß! Beide Blöcke greifen zu den Waffen.', ev_co_over: 'Die Blöcke schließen Frieden. Das Misstrauen bleibt.', ev_co_thaw: 'Tauwetter! Der Kalte Krieg ist vorbei, die Friedensdividende füllt die Kassen.', ev_co_fall: 'Der Block von {{c}} zerfällt. Der Kalte Krieg ist entschieden.',
+  cr: 'Am Rand des Krieges', cr_t: 'Die Weltspannung steht bei {{n}}. Generäle beider Blöcke warten auf den Befehl. Was tust du?', cr_none: 'Abwarten',
+  cr_mediate: 'Den heißen Draht legen', cr_mediate_s: 'Du vermittelst: Spannung {{h}}, Beziehung zu beiden Vormächten {{r}}. Kostet {{v}} Gold.',
+  cr_loyal: 'Treu zu {{c}} stehen', cr_loyal_s: '{{c}} schickt dir eine erfahrene Armee. Beziehung {{lr}}, zur Gegenseite ebenso viel schlechter. Spannung {{lh}}.',
+  cr_out: 'Sich heraushalten', cr_out_s: '{{y}} Jahre Waffenruhe mit beiden Vormächten.', cr_out_m: 'Du verlässt deinen Bund, Beziehung zu {{c}} {{or}}.',
+  cr_no_gold: 'Dafür fehlt dir Gold ({{v}}).', cr_no_trust: 'Eine der Vormächte vertraut dir nicht.', cr_no_lead: 'Nicht möglich.',
+  ev_co_mediate: 'Der heiße Draht glüht: Du hast die Welt vom Abgrund zurückgeholt.', ev_co_loyal: '{{c}} dankt dir die Treue mit einer Armee.', ev_co_out: 'Du hältst dich aus dem Streit der Blöcke heraus.',
 };
 
 export const enFront: typeof deFront = {
@@ -596,4 +602,10 @@ export const enFront: typeof deFront = {
   ev_co_plane: 'A spy plane is shot down. World tension rises.', ev_co_missile: 'A missile test frightens the world. World tension rises.', ev_co_shots: 'Shots at the bloc border. World tension rises.', ev_co_defector: 'A general defects. World tension rises.',
   ev_co_games: 'Both blocs meet peacefully in sport. World tension falls.', ev_co_orbit: 'A handshake in space. World tension falls.', ev_co_wheat: 'A wheat deal across the bloc border. World tension falls.',
   ev_co_brink: 'The world is on the brink. One more spark and the blocs go to war.', ev_co_hot: 'The Cold War turns hot! Both blocs take up arms.', ev_co_over: 'The blocs make peace. The mistrust remains.', ev_co_thaw: 'Thaw! The Cold War is over and the peace dividend fills the coffers.', ev_co_fall: 'The bloc of {{c}} falls apart. The Cold War is decided.',
+  cr: 'On the brink of war', cr_t: 'World tension stands at {{n}}. Generals of both blocs await the order. What do you do?', cr_none: 'Wait and see',
+  cr_mediate: 'Set up the hotline', cr_mediate_s: 'You mediate: tension {{h}}, relations with both leading powers {{r}}. Costs {{v}} gold.',
+  cr_loyal: 'Stand by {{c}}', cr_loyal_s: '{{c}} sends you an experienced army. Relations {{lr}}, with the other side worse by the same amount. Tension {{lh}}.',
+  cr_out: 'Stay out of it', cr_out_s: '{{y}} years of truce with both leading powers.', cr_out_m: 'You leave your league, relations with {{c}} {{or}}.',
+  cr_no_gold: 'You lack the gold ({{v}}).', cr_no_trust: 'One of the leading powers does not trust you.', cr_no_lead: 'Not possible.',
+  ev_co_mediate: 'The hotline glows: you pulled the world back from the brink.', ev_co_loyal: '{{c}} thanks you for your loyalty with an army.', ev_co_out: 'You stay out of the quarrel of the blocs.',
 };

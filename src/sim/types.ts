@@ -226,6 +226,7 @@ export interface Agent { name: string; xp: number; n: number; ask?: number; turn
 export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type ColdAct = 'talk' | 'arms' | 'smear';
+export type CrisisAct = 'mediate' | 'loyal' | 'out' | 'none';
 export type ColdCase = 'plane' | 'missile' | 'shots' | 'defector' | 'games' | 'orbit' | 'wheat';
 export type DrillKind = 'quiet' | 'show' | 'joint';
 export type VassalRule = 'normal' | 'tax' | 'levy' | 'free' | 'bind';
@@ -351,7 +352,7 @@ export type GameEvent =
   | { type: 'need'; how: 'start' | NeedId; foe: number }
   | { type: 'plot'; what: 'start' | 'join' | 'left' | 'end'; country: number }
   | { type: 'clash'; how: 'start' | 'reserve' | 'flankWin' | 'flankLose' | 'pull'; foe: number; cell: number }
-  | { type: 'cold'; how: ColdAct | 'case' | 'brink' | 'hot' | 'over' | 'thaw' | 'fall'; on: number; id?: ColdCase }
+  | { type: 'cold'; how: ColdAct | Exclude<CrisisAct, 'none'> | 'case' | 'brink' | 'hot' | 'over' | 'thaw' | 'fall'; on: number; id?: ColdCase }
   | { type: 'loom'; act: LoomAct; on: number }
   | { type: 'drill'; how: 'start' | 'done' | 'stop'; id: DrillKind }
   | { type: 'summit'; how: 'start' | 'leave' | 'fail' | SummitAsk; on: number }
@@ -474,7 +475,7 @@ export interface GameState {
   summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number }; // Gipfeltreffen (summit.ts)
   summitNext?: number;
   drill?: { id: DrillKind; until: number }; // Manöver des Spielers (drill.ts)
-  cold?: { heat: number; lead: [number, number]; seen: number; next: number; wait?: number; talks?: number; hot?: boolean }; // Weltspannung (cold.ts)
+  cold?: { heat: number; lead: [number, number]; seen: number; next: number; wait?: number; talks?: number; hot?: boolean; crisis?: number; calm?: number }; // crisis: bis zu diesem Tag kann der Spieler in der Krise handeln; Weltspannung (cold.ts)
   drillNext?: number;
   drillAwe?: { id: DrillKind; until: number };
   chance?: { id: ChanceId; on: number; until: number }; // Gelegenheit (chance.ts)

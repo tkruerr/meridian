@@ -1,6 +1,6 @@
 // Weltspannung im Ratsfenster und in der Lage (nur Startwelt „Kalter Krieg“).
 
-import { ARMS_HEAT, COLD_BRINK, SMEAR_COH, SMEAR_HEAT, TALK_HEAT, coldBlock, coldGold, leagueOf, sideOf, smearSide, type ColdAct } from '../sim';
+import { crisisBlock, CRISIS_DAYS, LOYAL_HEAT, LOYAL_REL, MEDIATE_HEAT, MEDIATE_REL, mediateCost, OUT_REL, OUT_TRUCE, patron, ARMS_HEAT, COLD_BRINK, SMEAR_COH, SMEAR_HEAT, TALK_HEAT, coldBlock, coldGold, leagueOf, sideOf, smearSide, type ColdAct, type CrisisAct } from '../sim';
 import { topicHtml } from './art';
 import { t } from './i18n';
 import { flag, signed, type WinCtx } from './windows';
@@ -22,4 +22,15 @@ export function coldHtml(c: WinCtx): string {
 export function coldSituation(c: WinCtx): { cls: string; text: string; w: 'council' }[] {
   const k = c.s.cold;
   return k ? [{ cls: k.hot || k.heat >= COLD_BRINK ? 'bad' : k.heat < 25 ? 'good' : '', text: t(k.hot ? 'co_hot' : k.heat >= COLD_BRINK ? 'sit_brink' : 'sit_cold2', { n: Math.round(k.heat) }), w: 'council' }] : [];
+}
+
+/** Karte, wenn die Welt am Abgrund steht. */
+export function crisisCard(c: WinCtx): string {
+  const { s, esc } = c, k = s.cold!, to = patron(s), member = sideOf(s, s.player) >= 0, lead = k.lead.includes(s.player);
+  const n = { c: c.name(to), n: Math.round(k.heat), v: c.fmt(mediateCost(s)), h: signed(MEDIATE_HEAT), r: signed(MEDIATE_REL), lh: signed(LOYAL_HEAT), lr: signed(LOYAL_REL), y: OUT_TRUCE / 365, or: signed(OUT_REL) };
+  const btn = (act: CrisisAct, icon: string) => {
+    const why = crisisBlock(s, act);
+    return `<button data-cmd="${esc(JSON.stringify({ t: 'brink', act }))}" ${why ? 'disabled' : ''}>${c.icon(icon)}<span>${esc(t('cr_' + act, n))}<small>${esc(why ? t('cr_no_' + why, n) : t(`cr_${act}_s`, n) + (act === 'out' && member ? ' ' + t('cr_out_m', n) : ''))}</small></span></button>`;
+  };
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('sd_border')}<b>${esc(t('cr'))}</b><p>${esc(t('cr_t', { ...n, d: CRISIS_DAYS }))}</p><div class="aims">${btn('mediate', 'Handshake')}${lead ? '' : btn('loyal', 'Swords') + btn('out', 'Shield')}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'brink', act: 'none' }))}">${esc(t('cr_none'))}</button><small class="hint">${esc(t('until', { date: c.fdate(k.crisis!) }))}</small></div>`;
 }
