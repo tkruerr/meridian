@@ -23,8 +23,9 @@ export function frontEdges(s: GameState, x0: number, y0: number, x1: number, y1:
   return out;
 }
 
-export function drawTrenches(g: Graphics, s: GameState, box: Box, scale: number, cell: number): void {
-  const edges = frontEdges(s, Math.floor(box.x / cell), Math.floor(box.y / cell), Math.ceil((box.x + box.width) / cell), Math.ceil((box.y + box.height) / cell));
+/** lake: Im Wasser eines Sees gibt es weder Gräben noch Trichter. */
+export function drawTrenches(g: Graphics, s: GameState, box: Box, scale: number, cell: number, lake: (x: number, y: number) => boolean = () => false): void {
+  const edges = frontEdges(s, Math.floor(box.x / cell), Math.floor(box.y / cell), Math.ceil((box.x + box.width) / cell), Math.ceil((box.y + box.height) / cell)).filter(([x, y]) => !lake(x * cell, y * cell));
   if (!edges.length) return;
   const fade = Math.min(1, (scale - 2.2) / 0.6), u = (0.7 + scale * 0.16) / scale, off = 6.4 * u;
   const cells = new Map<string, number[]>();
