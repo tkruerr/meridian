@@ -26,6 +26,19 @@
     }
   },
   {
+    "id": "2026-12-25-truppen",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Truppen und Wahrzeichen",
+      "en": "Troops and landmarks"
+    },
+    "text": {
+      "de": "Zoom heran: Soldaten, Panzer und Schiffe stehen in Landesfarben auf der Karte, und 43 Städte zeigen ihr Wahrzeichen, etwa den Eiffelturm.",
+      "en": "Zoom in: soldiers, tanks and ships stand on the map in national colours, and 43 cities show their landmark."
+    }
+  },
+  {
     "id": "2026-12-25-ruf",
     "date": "2026-12-25",
     "image": "sea",
@@ -49,6 +62,19 @@
     "text": {
       "de": "Überhole Mitbewerber am selben Wunder, beantworte Seuchen und Ölkrisen selbst und mach aus deinen Generälen große Feldherren.",
       "en": "Outpace rivals building the same wonder, answer plagues and oil crises yourself, and turn your generals into great commanders."
+    }
+  },
+  {
+    "id": "2026-12-25-landung",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Angriffe übers Meer",
+      "en": "Attacks across the sea"
+    },
+    "text": {
+      "de": "Starke Länder planen jetzt auch Landungen auf nahen Inseln und Küsten. Deine Aufklärung warnt dich rechtzeitig.",
+      "en": "Strong countries now plan landings on nearby islands and coasts too. Your reconnaissance warns you in time."
     }
   },
   {
