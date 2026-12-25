@@ -13,6 +13,7 @@ import { brandHtml } from '../ui/brand';
 import { TerrainLayer } from './terrain';
 import { cellSpot, seaSide } from './inlets';
 import { NUKE_RADIUS } from '../sim/strikes';
+import { drawShower, flashes, showers, SKIES } from './weather';
 import { drawScar, scarAlpha, type Scar } from './scars';
 import { FROM, bridges, drawRivers, riverLines, type River } from './rivers';
 import { drawTroops, wayOf } from './troops';
@@ -203,6 +204,7 @@ export class MapView {
   private low = false;
   private cityG = new Graphics();
   private lifeG = new Graphics();
+  private skyG = new Graphics();
   private airG = new Graphics();
   private air: Airway[] = [];
   private airKey = '';
@@ -251,7 +253,7 @@ export class MapView {
 
     this.land = new TerrainLayer(s, CELL, this.app.renderer.name === 'canvas');
     this.seaLabels.alpha = 0.5;
-    this.viewport.addChild(this.land.mesh, this.riverG, this.lakeG, this.scarG, this.frameG, this.seaLabels, this.lifeG, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.peakG, this.peakNames, this.cityG, this.caravanG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.airG, this.markG, this.orbitG);
+    this.viewport.addChild(this.land.mesh, this.riverG, this.lakeG, this.scarG, this.frameG, this.seaLabels, this.lifeG, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.peakG, this.peakNames, this.cityG, this.caravanG, this.ringG, this.skyG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.airG, this.markG, this.orbitG);
     this.viewport.addChildAt(this.landLabels, this.viewport.getChildIndex(this.frontG));
     this.viewport.addChildAt(this.brandBox, this.viewport.getChildIndex(this.armyG));
     this.applyQuality();
@@ -304,7 +306,7 @@ export class MapView {
     this.scaleLabels();
     this.drawRivers();
     this.drawScars(s);
-    this.drawRiverNames(); this.drawPeaks(); this.drawSeaLife(); this.drawAir(s);
+    this.drawRiverNames(); this.drawPeaks(); this.drawSeaLife(); this.drawAir(s); this.drawWeather(s);
     this.drawRoads(s);
     this.drawFront(s);
     this.drawCities(s);
@@ -471,6 +473,18 @@ export class MapView {
     };
     BERGS.forEach(([lat, lon, size], i) => each(lat, lon, (x, y) => drawBerg(g, x, y, u * size, i, t)));
     WHALES.forEach(([lat, lon], i) => each(lat, lon, (x, y) => drawWhale(g, x, y, u, i, t)));
+  }
+
+  /** Regen, Schnee und Gewitter aus der Nähe; in den Datenansichten bleibt der Himmel klar. */
+  private drawWeather(s: GameState): void {
+    const g = this.skyG, scale = this.viewport.scale.x, near = Math.min(1, (scale - 0.9) / 0.4);
+    g.clear();
+    if (this.low || near <= 0 || this.mode !== 'political') { this.land.sky = []; return; }
+    const vb = this.viewport.getVisibleBounds(), t = this.calm.matches ? 31 : performance.now() / 1000, pad = 8 * CELL;
+    const list = showers(t, s.day, s.W, s.H).filter((q) => q.x * CELL > vb.x - pad && q.x * CELL < vb.x + vb.width + pad && q.y * CELL > vb.y - pad && q.y * CELL < vb.y + vb.height + pad)
+      .slice(0, SKIES).map((q) => ({ ...q, force: q.force * near }));
+    this.land.sky = list.map((q) => ({ x: q.x, y: q.y, force: q.force, art: flashes(q, t) ? 3 : { rain: 0, snow: 1, thunder: 2 }[q.sky] }));
+    for (const q of list) drawShower(g, q, CELL, Math.min(1.5, 0.7 + scale * 0.12) / scale, t);
   }
 
   /** Berühmte Berge und rauchende Vulkane, nur aus der Nähe. */
