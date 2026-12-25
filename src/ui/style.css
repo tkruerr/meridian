@@ -872,3 +872,5 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 @media (max-width:640px){.posts button.link{flex-wrap:wrap;row-gap:0}.posts button b,.posts button .hint{flex:none}.posts button small{flex:1 1 100%;text-align:left}}
 @media (max-height:500px){.staffmap{max-width:46%;margin-right:auto}}
 .odds>span:last-of-type{justify-content:flex-end}.odds small{grid-column:1/-1;color:var(--dim)}.odds i.tug{height:8px}
+/* Querformat auf dem Handy: Schmuckbilder in Fenstern flacher, damit der Inhalt ohne Scrollen beginnt */
+@media (max-height:500px) and (min-width:641px){.winbody .cityhead .cityview{height:78px;aspect-ratio:auto;object-fit:cover;object-position:50% 78%}.winbody .tradenet{max-width:400px}.winbody .plenary{height:118px}.win>h2{flex:none;height:46px;min-height:46px;padding-top:0;padding-bottom:0;font-size:21px}}
