@@ -1121,6 +1121,7 @@ function act(a: string, v: number) {
       dilemmaPaused = false;
       break;
     case 'dlShow': selected.clear(); view.selectedCountry = -1; view.invalidate(); break;
+    case 'rankPick': rankOpen = false; act('pick', v); break;
     case 'pick': view.selectedCountry = v; view.invalidate(); showPick(v); break;
     case 'auto': {
       const on = !s.armies.filter((a) => selected.has(a.id)).every((a) => a.auto);
@@ -1366,7 +1367,7 @@ function addChronicle(l: NonNullable<GameState['chronicle']>[number]) {
 function chronicleList(max: number): string {
   const c = s.chronicle ?? [];
   if (!c.length) return '';
-  const rows = c.slice(-max).map((l) => `<li class="${l.cls}"><span>${esc(fdate(l.day))}</span>${esc(logText(l))}</li>`).join('');
+  const rows = c.slice(-max).map((l) => `<li class="${l.cls}"><span>${esc(fdate(l.day))}</span>${logFlag(l)}<em>${esc(logText(l))}</em></li>`).join('');
   return `<div class="chron"><h3>${esc(t('chronicle'))}</h3><ol>${rows}</ol></div>`;
 }
 
@@ -2018,11 +2019,17 @@ function rankPanel(): string {
   const list = ranking(s);
   const p = s.player;
   const mine = list.findIndex((r) => r.id === p);
-  const rows = list.slice(0, 10).map((r, i) => ({ ...r, i }));
+  const points = (v: number) => v.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const share = (v: number) => `--p:${((v / Math.max(0.1, list[0].score)) * 100).toFixed(1)}%`;
+  // Siegertreppchen: links der Zweite, in der Mitte der Erste, rechts der Dritte
+  const podium = [1, 0, 2].filter((i) => list[i]).map((i) => `<button class="step s${i + 1}${list[i].id === p ? ' me' : ''}" data-a="rankPick" data-v="${list[i].id}">${flagHtml(s.countries[list[i].id], 'huge')}<b>${esc(name(list[i].id))}</b><span><i>${i + 1}</i>${points(list[i].score)}</span></button>`).join('');
+  const rows = list.slice(3, 10).map((r, i) => ({ ...r, i: i + 3 }));
   if (mine >= 10) rows.push({ ...list[mine], i: mine });
+  const figure = (ic: keyof typeof ICONS, label: string, v: number) => `<small title="${esc(label)}">${icon(ic)}${esc(fmt(v))}</small>`;
+  const row = (r: (typeof rows)[number]) => { const st = s.stats[r.id]; return `<li class="${r.id === p ? 'me' : ''}" style="${share(r.score)}"><button class="link" data-a="rankPick" data-v="${r.id}"><span>${r.i + 1}.</span>${flagHtml(s.countries[r.id])}<span class="grow">${esc(name(r.id))}</span>${figure('Users', t('pop'), st.pop)}${figure('Coins', t('fIncome'), st.income)}${figure('Shield', t('army'), st.armyStrength)}<b>${points(r.score)}</b></button></li>`; };
   return `<div class="saves rank" role="dialog" aria-label="${esc(t('ranking'))}">
     <h2>${icon('Trophy')}${esc(t('ranking'))}<span class="grow"></span><button data-a="rank" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
-    <ol>${rows.map((r) => `<li class="${r.id === p ? 'me' : ''}" style="--p:${((r.score / Math.max(0.1, list[0].score)) * 100).toFixed(1)}%"><span>${r.i + 1}.</span>${flagHtml(s.countries[r.id])}<span class="grow">${esc(name(r.id))}</span><b>${r.score.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b></li>`).join('')}</ol>
+    <div class="podiumbox">${podium}</div><ol>${rows.map(row).join('')}</ol>
     <p class="hint">${esc(t('scoreHint'))}</p>${replayBox()}${chronicleList(40)}</div>`;
 }
 
