@@ -4,6 +4,7 @@ import { NONE, type GameState } from './types';
 import { DIRS8, neighbor } from './grid';
 
 export const NAVAL = -2;
+const PROBE_AFTER = 1500, PROBE_CELLS = 4000;
 
 /**
  * A*-Wegsuche auf dem Raster. Armeen dürfen eigenes Gebiet, Gebiet von Kriegsgegnern und
@@ -18,6 +19,7 @@ export class PathFinder {
   private heapNodes: Int32Array;
   private heapPrio: Float32Array;
   private heapSize = 0;
+  private may = new Uint8Array(0);
 
   constructor(private N: number) {
     this.g = new Float32Array(N);
@@ -60,6 +62,12 @@ export class PathFinder {
     this.g[start] = 0;
     this.from[start] = -1;
     this.push(start, h(start));
+    // Durchgangsrecht je Besitzer nur einmal nachschlagen: Die Suche fragt es zigtausendfach ab
+    const n = s.countries.length, terrain = s.terrain, owner = s.owner, land = who !== NAVAL;
+    if (this.may.length !== n) this.may = new Uint8Array(n);
+    const may = this.may;
+    for (let o = 0; o < n; o++) may[o] = o === who || atWar(s, who, o) || hasAccess(s, who, o) ? 1 : 0;
+    const open = (i: number) => terrain[i] === 0 || (land && (owner[i] === NONE || may[owner[i]] === 1));
     let expanded = 0;
     while (this.heapSize > 0) {
       const cur = this.pop();
@@ -67,19 +75,28 @@ export class PathFinder {
       this.closed[cur] = this.gen;
       if (cur === goal) return this.reconstruct(goal);
       if (++expanded > maxExpand) return null;
-      const gc = this.g[cur];
-      for (const [dx, dy] of DIRS8) {
-        const nb = neighbor(cur, dx, dy, W, H);
-        if (nb < 0 || this.closed[nb] === this.gen) continue;
-        if (!PathFinder.passable(s, nb, who)) continue;
+      // Lange Suche: Liegt das Ziel in einem abgeschlossenen Gebiet, bricht sie hier ab, statt alles abzugrasen
+      if (expanded === PROBE_AFTER && this.sealed(s, start, goal, open)) return null;
+      const gc = this.g[cur], x = cur % W, row = cur - x;
+      const l = x === 0 ? W - 1 : x - 1, r = x === W - 1 ? 0 : x + 1;
+      const up = row === 0 ? -1 : row - W, down = row + W >= W * H ? -1 : row + W;
+      const oL = open(row + l), oR = open(row + r), oU = up >= 0 && open(up + x), oD = down >= 0 && open(down + x);
+      for (let k = 0; k < 8; k++) {
+        let nb = -1, diag = false;
         // keine diagonalen Sprünge über Landecken neutraler Länder
-        if (dx !== 0 && dy !== 0) {
-          const a = neighbor(cur, dx, 0, W, H);
-          const b = neighbor(cur, 0, dy, W, H);
-          if ((a >= 0 && !PathFinder.passable(s, a, who)) || (b >= 0 && !PathFinder.passable(s, b, who))) continue;
+        switch (k) {
+          case 0: if (oU && oL) { nb = up + l; diag = true; } break;
+          case 1: if (oU) nb = up + x; break;
+          case 2: if (oU && oR) { nb = up + r; diag = true; } break;
+          case 3: if (oL) nb = row + l; break;
+          case 4: if (oR) nb = row + r; break;
+          case 5: if (oD && oL) { nb = down + l; diag = true; } break;
+          case 6: if (oD) nb = down + x; break;
+          default: if (oD && oR) { nb = down + r; diag = true; }
         }
-        let cost = dx !== 0 && dy !== 0 ? Math.SQRT2 : 1;
-        if (s.terrain[nb] === 0) cost *= SEA_PATH_COST;
+        if (nb < 0 || this.closed[nb] === this.gen || (diag && !open(nb))) continue;
+        let cost = diag ? Math.SQRT2 : 1;
+        if (terrain[nb] === 0) cost *= SEA_PATH_COST;
         const ng = gc + cost;
         if (this.stamp[nb] !== this.gen || ng < this.g[nb]) {
           this.stamp[nb] = this.gen;
@@ -90,6 +107,20 @@ export class PathFinder {
       }
     }
     return null;
+  }
+
+  /** Ist das Ziel von einem kleinen Gebiet umschlossen, in dem der Start nicht liegt? Flutet vom Ziel aus höchstens PROBE_CELLS Zellen. */
+  private sealed(s: GameState, start: number, goal: number, open: (i: number) => boolean): boolean {
+    const list = [goal], seen = new Set(list);
+    for (let q = 0; q < list.length; q++) for (const [dx, dy] of DIRS8) {
+      const n = neighbor(list[q], dx, dy, s.W, s.H);
+      if (n < 0 || seen.has(n)) continue;
+      if (n === start || list.length > PROBE_CELLS) return false;
+      if (!open(n)) continue;
+      seen.add(n);
+      list.push(n);
+    }
+    return true;
   }
 
   private reconstruct(goal: number): number[] {

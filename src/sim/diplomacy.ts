@@ -238,7 +238,7 @@ export function isReconquest(s: GameState, a: number, b: number): boolean {
 const heldCache = new WeakMap<GameState, { key: number; n: Uint16Array }>();
 /** Wie isReconquest, aber schnell und mit Zwischenspeicher. */
 export function wantsBack(s: GameState, a: number, b: number): boolean {
-  const n = s.countries.length, key = s.day * 1e6 + (s.ownerVersion % 1e6);
+  const n = s.countries.length, key = s.day; // ein Stand je Tag genügt für Entscheidungen
   let h = heldCache.get(s);
   if (!h || h.key !== key) {
     h = { key, n: h?.n ?? new Uint16Array(n * n) };
