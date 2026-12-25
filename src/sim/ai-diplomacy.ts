@@ -1,6 +1,7 @@
 // KI-Diplomatie: Unabhängigkeit, Unterwerfung, Bündnisse und Koalitionen gegen bedrohliche Länder.
 // Wird aus ai.ts bei jedem Nachdenken eines Bot-Landes aufgerufen. Alles deterministisch über rand(s).
 
+import { plotJoin } from './plot';
 import { INDEPENDENCE_RATIO, MAX_ALLIANCES, THREAT_COALITION, THREAT_NOTICE, VASSAL_DEMAND_SCORE } from './balance';
 import { canDeclareWar, combatTech, canVassalize, declareIndependence, declareWar, offerPeace, warScore } from './actions';
 import { aiAcceptsAlliance, alliesOf, commonThreat, leagueOf, relBaseline, breakAlliance, canAlly, canGuarantee, defendersOf, formAlliance, guaranteedBy, guarantee, linked, relation, revokeGuarantee, vassalsOf } from './diplomacy';
@@ -116,7 +117,9 @@ export function aiDiplomacy(s: GameState, id: number): boolean {
       const busy = enemiesOf(s, x).length > 0;
       const side = power(s, id) + alliesOf(s, id).reduce((v, a) => v + power(s, a), 0);
       if (!busy && side < 0.6 * power(s, x)) continue;
-      if (rand(s) < 0.03 * c.aggression * s.settings.aiAggression + 0.01) {
+      const chance = 0.03 * c.aggression * s.settings.aiAggression + 0.01, roll = rand(s);
+      if (x === s.player && s.cities) { plotJoin(s, id, roll, chance); continue; }
+      if (roll < chance) {
         s.events.push({ type: 'coalition', country: id, against: x });
         declareWar(s, id, x);
         return true;

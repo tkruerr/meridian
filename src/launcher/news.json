@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-koalition",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Koalitionen und Stunde der Not",
+      "en": "Coalitions and the hour of need"
+    },
+    "text": {
+      "de": "Gegner beraten sich zwei Monate, bevor sie gemeinsam angreifen. Und steht der Feind tief im Land, kannst du das Ruder noch herumreißen.",
+      "en": "Enemies plot for two months before they strike together. And when the foe stands deep in your country, you can still turn the tide."
+    }
+  },
+  {
     "id": "2026-12-25-ruf",
     "date": "2026-12-25",
     "image": "sea",

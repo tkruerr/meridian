@@ -9,7 +9,7 @@ import { aiStep, autoStep } from './ai';
 import { diplomacyStep, onEliminated } from './diplomacy';
 import { checkVictory } from './victory';
 import { defendStep, flipStep, battleStep, moveStep, siegeStep } from './war';
-import { teleportHome } from './actions';
+import { canDeclareWar, declareWar, teleportHome } from './actions';
 import { projectStep } from './projects';
 import { yearStep } from './year';
 import { showdownStep } from './showdown';
@@ -35,6 +35,8 @@ import { STAB_INTERVAL, stabStep } from './realm';
 import { tradeStep } from './trade';
 import { spyStep } from './spy';
 import { councilStep } from './council';
+import { needStep } from './need';
+import { plotStep } from './plot';
 import { fameStep } from './fame';
 import { inheritWonders, wonderStep } from './wonders';
 import { ambitionStep } from './ambition';
@@ -101,6 +103,8 @@ function worldSteps(s: GameState): void {
   showdownStep(s);
   yearStep(s);
   fameStep(s);
+  needStep(s);
+  for (const id of plotStep(s)) if (canDeclareWar(s, id, s.player)) { s.events.push({ type: 'coalition', country: id, against: s.player }); declareWar(s, id, s.player); }
   warAimStep(s);
   afterStep(s);
   if (s.day % BLOCKADE_INTERVAL === 0) blockadeStep(s);

@@ -216,6 +216,7 @@ export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | '
 export type AfterId = 'parade' | 'memorial' | 'home' | 'lessons';
 export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number }
 
+export type NeedId = 'levy' | 'world' | 'gamble';
 export type FameId = 'iron' | 'kind' | 'sly' | 'builder' | 'friend';
 export type CaptureId = 'plunder' | 'mercy' | 'arms';
 export type WarAimId = 'land' | 'capital' | 'army' | 'hold';
@@ -323,6 +324,8 @@ export type GameEvent =
   | { type: 'wonder'; country: number; wonder: string; done: boolean }
   | { type: 'race'; act: 'push' | 'sabotage' | 'deal'; rival: number; wonder: string; ok: boolean }
   | { type: 'racePush'; by: number; wonder: string }
+  | { type: 'need'; how: 'start' | NeedId; foe: number }
+  | { type: 'plot'; what: 'start' | 'join' | 'left' | 'end'; country: number }
   | { type: 'fame'; id: FameId; lvl: number }
   | { type: 'capture'; how: CaptureId; city: number }
   | { type: 'opening'; wonder: string; id: string }
@@ -425,6 +428,12 @@ export interface GameState {
   prosperityDays: number; // Tage in Folge mit dem höchsten Einkommen der Welt (Ziel Wohlstand)
   /** Chronik des Spielerlandes für den Endbildschirm (von der Oberfläche geführt, gespeichert mit dem Spielstand). */
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
+  need?: { foe: number; until: number }; // Stunde der Not (need.ts)
+  needNext?: number;
+  needFx?: { id: NeedId; until: number };
+  plot?: { members: number[]; day: number; out?: number[]; done?: string[]; quiet?: boolean }; // Koalition berät sich gegen den Spieler (plot.ts)
+  plotNext?: number;
+  guardUntil?: number; // Befestigungen gegen die Koalition halten bis dahin
   fame?: { p: Partial<Record<FameId, number>>; id?: FameId; lvl?: number }; // Ruf des Herrschers (fame.ts)
   capture?: { city: number; foe: number; until: number; capital?: boolean }; // eroberte Großstadt wartet auf eine Entscheidung (capture.ts)
   captureNext?: number;
