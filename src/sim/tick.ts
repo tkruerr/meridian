@@ -47,6 +47,7 @@ import { voteStep } from './election';
 import { firmStep } from './firm';
 import { spaceStep } from './space';
 import { deputyStep } from './deputy';
+import { schemeStep } from './warplan';
 import { talksStep } from './mediate';
 import { legendStep } from './legend';
 import { captiveStep } from './captive';
@@ -171,6 +172,7 @@ function worldSteps(s: GameState): void {
   bubbleStep(s);
   firmStep(s);
   spaceStep(s);
+  schemeStep(s);
   chanceStep(s);
 }
 

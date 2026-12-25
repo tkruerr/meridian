@@ -221,6 +221,7 @@ export interface Army {
 }
 
 export type CampaignAct = 'tour' | 'gifts' | 'flag' | 'smear';
+export type PrepId = 'scout' | 'stock' | 'ruse' | 'cause' | 'isolate' | 'hide';
 export type DeputyArea = 'eco' | 'science' | 'home' | 'army';
 export type SpaceAct = 'go' | 'rush' | 'no' | 'launch' | 'test' | 'steal' | 'joint' | 'mourn' | 'hush' | 'halt' | 'shut' | 'open';
 export type FirmKind = 'food' | 'arms' | 'motor' | 'chips' | 'ship' | 'energy';
@@ -393,6 +394,7 @@ export type GameEvent =
   | { type: 'peril'; how: 'start' | PerilAct; city: number; foe: number }
   | { type: 'squeeze'; how: 'start' | 'join' | 'hit' | 'leak' | 'cowed' | 'defied' | 'won' | 'stop' | 'fail' | 'off'; foe: number; by?: number }
   | { type: 'bubble'; how: 'start' | 'sign' | 'crash' | 'crashSafe' | Exclude<BubbleAct, 'wait'>; idea: string; gold?: number; paid?: number }
+  | { type: 'scheme'; how: 'start' | 'step' | 'out' | 'hit' | 'over' | 'drop' | 'off' | 'stale'; foe: number; id?: PrepId; by?: number }
   | { type: 'deputy'; area: DeputyArea; topic: string; act: string; what?: string }
   | { type: 'space'; how: 'offer' | 'start' | 'pad' | 'first' | 'second' | 'burst' | 'wreck' | 'hushed' | 'leak' | 'foeFirst' | 'foeSecond' | 'foeFail'; stage: number; by?: number }
   | { type: 'firm'; how: 'open' | 'found' | 'ask' | 'home' | 'top' | 'branch' | 'bid' | 'sold' | 'half' | 'slump' | 'cut' | 'bust' | 'seized' | 'fled' | 'lost'; kind?: FirmKind; name?: string; by?: number; gold?: number }
@@ -521,6 +523,8 @@ export interface GameState {
   /** Wettlauf ins All (space.ts): at und foeAt zählen geschaffte Etappen, won merkt sich Platz 1 oder 2, gain senkt das Risiko. */
   space?: { at: number; phase: 'offer' | 'plan' | 'build' | 'pad' | 'wreck' | 'rest' | 'done'; from?: number; until: number; rush?: boolean; foe: number; foeAt: number; foeNext: number; won: number[]; fails: number; gain: number; tests: number; stolen?: 'yes' | 'caught'; joint?: number; shut?: boolean };
   spaceOff?: boolean;
+  scheme?: { foe: number; since: number; done: PrepId[]; doing?: { id: PrepId; until: number; sus: number }; sus: number; out?: number; hit?: number; bought?: number }; // geheimer Kriegsplan (warplan.ts)
+  schemeNext?: number;
   deputy?: { on: DeputyArea[]; log: { day: number; area: DeputyArea; topic: string; act: string; what?: string }[] }; // abgegebene Aufgaben (deputy.ts)
   firms?: Firm[];
   firmAsk?: { how: 'found' | 'grow' | 'bid' | 'slump'; i: number; until: number; opts?: { kind: FirmKind; name: string; city: number }[]; by?: number };
