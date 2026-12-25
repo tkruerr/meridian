@@ -24,6 +24,11 @@ import { continentOf } from './continents';
 import { hashString } from './rng';
 import { relBaseline } from './diplomacy';
 import { worldIncomeFactor } from './worldevents';
+import { applyWorldStats } from './cities';
+import { mods, refreshMods } from './mods';
+import { unit } from './units';
+import { attachWorld } from './world';
+import { applyStartMode } from './startmode';
 import {
   NONE,
   SCN_EMPTY_LAND,
@@ -129,10 +134,12 @@ export function createGame(scn: Scenario, seed = 1, settings: Partial<Settings> 
     warVersion: 0,
     relSeed: seed | 0,
   };
+  attachWorld(s, scn);
   // Grundhaltungen: Manche Länder sind sich von Anfang an zugeneigt, andere misstrauen sich
   for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { const v = relBaseline(s, a, b); s.relations[a * n + b] = v; s.relations[b * n + a] = v; }
   updateStats(s);
   updateGeography(s);
+  if (s.cities) { applyStartMode(s); updateStats(s); }
   for (const c of countries) {
     const st = s.stats[c.id];
     c.manpower = st.manpowerCap * 0.5;
@@ -214,22 +221,25 @@ export function rowAreas(W: number, H: number): Float64Array {
   return rowAreaCache;
 }
 
-let acc = new Float64Array(0), alive = new Uint8Array(0), integ = new Float64Array(0);
+let acc = new Float64Array(0), alive = new Uint8Array(0), integ = new Float64Array(0), integSpeed = new Float64Array(0);
 
 /** Tägliche Kennzahlen: Fläche, Bevölkerung, Einkommen, Unterhalt. */
 export function updateStats(s: GameState): void {
+  refreshMods(s);
   const st = s.stats;
   for (const x of st) {
+    x.kinds = {};
     x.cells = 0; x.occupied = 0; x.pop = 0; x.area = 0; x.income = 0; x.upkeep = 0; x.armyStrength = 0; x.armies = 0; x.integrating = 0; x.integration = 0; x.incOther = 0; x.upMerc = 0;
   }
   const W = s.W, n = s.countries.length;
   const rowArea = rowAreas(W, s.H);
   // Zähler in typisierten Puffern statt in Objekten: diese Schleife läuft täglich über alle Landzellen.
-  if (acc.length !== n * 8) { acc = new Float64Array(n * 8); alive = new Uint8Array(n); integ = new Float64Array(n); }
+  if (acc.length !== n * 8) { acc = new Float64Array(n * 8); alive = new Uint8Array(n); integ = new Float64Array(n); integSpeed = new Float64Array(n); }
   acc.fill(0);
   for (let c = 0; c < n; c++) {
     const cc = s.countries[c];
     alive[c] = cc.alive ? 1 : 0;
+    integSpeed[c] = 1 + mods(s, c).integrate;
     // Integrationsgrad eines eroberten Landes (-1: nicht mehr in Integration)
     const fell = cc.fellOn;
     integ[c] = fell !== undefined && s.day - fell < INTEGRATE_DAYS ? Math.max(0, (s.day - fell) / INTEGRATE_DAYS) : -1;
@@ -249,8 +259,8 @@ export function updateStats(s: GameState): void {
     if (!own) { acc[b + 3]++; f = OCCUPIED_INCOME; }
     else if (c !== o) {
       // Gebiet eines eroberten Landes: Einkommen steigt über INTEGRATE_DAYS von „besetzt“ auf voll
-      const g = integ[c];
-      if (g >= 0) { f = OCCUPIED_INCOME + (1 - OCCUPIED_INCOME) * g; acc[b + 4]++; acc[b + 5] += g; }
+      const g = integ[c] < 0 ? -1 : integ[c] * integSpeed[o];
+      if (g >= 0 && g < 1) { f = OCCUPIED_INCOME + (1 - OCCUPIED_INCOME) * g; acc[b + 4]++; acc[b + 5] += g; }
     }
     const v = inc[i] * f;
     acc[b + 6] += v;
@@ -264,8 +274,9 @@ export function updateStats(s: GameState): void {
   for (const a of s.armies) {
     const x = st[a.owner];
     x.armies++;
-    x.armyStrength += a.strength;
-    const up = (a.strength / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[a.owner].costFactor * (a.merc ? MERC_UPKEEP_FACTOR : 1);
+    if (a.kind) x.kinds![a.kind] = (x.kinds![a.kind] ?? 0) + 1;
+    if (a.kind !== 'fleet') x.armyStrength += a.strength; // Schiffe zählen nicht zur Landmacht
+    const up = (a.strength / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[a.owner].costFactor * (a.merc ? MERC_UPKEEP_FACTOR : 1) * unit(a).upkeep;
     x.upkeep += up;
     if (a.merc) x.upMerc = (x.upMerc ?? 0) + up;
   }
@@ -274,6 +285,12 @@ export function updateStats(s: GameState): void {
     x.manpowerCap = manpowerCapFromPop(x.pop) * (c.projects?.includes('levy') ? PROJECT_LEVY_MANPOWER : 1);
     if (x.cells > x.occupied) x.income += BASE_INCOME * c.costFactor;
     x.income *= worldIncomeFactor(s, c.id);
+    if (c.air) x.upkeep += c.air * 20 * UPKEEP_PER_1000_PER_DAY * c.costFactor;
+    x.upkeep *= Math.max(0.3, 1 + mods(s, c.id).upkeep);
+  }
+  applyWorldStats(s);
+  for (const c of s.countries) {
+    const x = st[c.id];
     if (x.integrating) x.integration = (x.integration ?? 0) / x.integrating;
     x.admin = x.income * adminShare(s, c.id);
     x.upkeep += x.admin;
@@ -299,7 +316,7 @@ export function adminShare(s: GameState, c: number): number {
   const base = Math.max(1, coreCount(s, c)), cells = s.stats[c].cells;
   if (cells <= base) return 0;
   const reform = s.countries[c].projects?.includes('reform') ? PROJECT_REFORM_ADMIN : 1;
-  return Math.min(ADMIN_MAX, ADMIN_PER_DOUBLING * Math.log2(cells / base)) * reform;
+  return Math.min(ADMIN_MAX, ADMIN_PER_DOUBLING * Math.log2(cells / base)) * reform * Math.max(0.2, 1 + mods(s, c).admin);
 }
 
 // Wiederverwendete Puffer für updateGeography (vermeidet ~5 MB Neuanlage je Aufruf)

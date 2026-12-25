@@ -1,3 +1,4 @@
+import { deWorld, enWorld } from './i18n-world';
 import i18next from 'i18next';
 
 const de = {
@@ -36,12 +37,12 @@ const de = {
   introTitle: 'Erste Schritte', introOk: 'Verstanden',
   introT1: 'Deine ersten Armeen stehen an der Hauptstadt. „Armee aufstellen“ im Panel stellt weitere auf. Das kostet Gold und Rekruten, Armeen kosten dann täglich Unterhalt.',
   introT3: '„Alle Armeen wählen“, dann das Ziel antippen. „Selbstständig vorrücken“ lässt sie allein kämpfen.',
-  introT5: 'Die Knöpfe oben pausieren und ändern das Tempo, der Globus zeigt die diplomatische Karte. Mit zwei Fingern zoomst du.',
+  introT5: 'Die Knöpfe oben pausieren und ändern das Tempo, der Stapel wechselt die Kartenansicht. Die Leiste darunter öffnet Forschung, Städte, Handel und mehr. Mit zwei Fingern zoomst du.',
   intro1: 'Deine ersten Armeen stehen an der Hauptstadt. R stellt weitere auf. Das kostet Gold und Rekruten, Armeen kosten dann täglich Unterhalt.',
   intro2: 'Wähle ein Nachbarland aus und erkläre ihm den Krieg.',
   intro3: 'A wählt alle Armeen. Rechtsklick schickt sie los, V lässt sie selbstständig vorrücken.',
   intro4: 'Erobere Land und die Hauptstadt. Ab Kriegsbilanz +50 kannst du die Unterwerfung fordern.',
-  intro5: 'Leertaste pausiert, 1–4 ändert das Tempo, D zeigt die diplomatische Karte. Alle Tasten stehen im Panel rechts.',
+  intro5: 'Leertaste pausiert, 1–4 ändert das Tempo, D zeigt die diplomatische Karte. Links öffnest du Forschung, Städte, Handel und mehr (F1 bis F9). Alle Tasten stehen im Panel rechts.',
   yourWars: 'Deine Kriege ({{n}})', logJump: 'Klicken springt zum Land',
   invest: 'Wirtschaft ausbauen ({{cost}} Gold)', investWait: 'Wirtschaft ausbauen (ab {{date}})', ev_invested: 'Wirtschaft ausgebaut: +10 % Einkommen',
   investHint: 'Dauerhaft +10 % Einkommen aus deinem Kerngebiet. Kostet 120 Tage Einkommen, jeder weitere Ausbau 35 % mehr. Bisher {{n}}× ausgebaut.',
@@ -150,14 +151,14 @@ const de = {
   mood_friendly: 'freundlich', mood_warm: 'wohlwollend', mood_neutral: 'neutral', mood_wary: 'misstrauisch', mood_hostile: 'feindselig',
   nature: 'Wesen', nature_warlike: 'kriegerisch', nature_balanced: 'ausgeglichen', nature_peaceful: 'friedfertig', natureHint: 'Wie gern dieses Land Kriege beginnt. Kriegerische Länder greifen Schwächere öfter an und fordern eher Tribut.',
   newsTitle: 'Neu im Spiel',
-  news1: 'Weltereignisse: Krisen, Seuchen und Aufschwünge treffen die ganze Welt oder einen Kontinent.',
-  news2: 'Eroberte Länder können sich erheben; Rivalen schüren Aufstände, du auch.',
-  news3: 'Tribut fordern, Kriegshilfe zahlen, Unabhängigkeit garantieren: Diplomatie ohne Krieg.',
-  news4: 'Großprojekte und Kriegsmüdigkeit geben dem Gold im Spätspiel ein Ziel.',
-  news5: 'Inselstaaten haben Nachbarn über schmale Meerengen und führen Krieg übers Meer.',
-  news6: 'Die KI sagt, warum sie dir den Krieg erklärt oder Frieden ablehnt; Länder zeigen Haltung und Wesen.',
-  news7: 'Die „Lage“ ohne Auswahl zeigt Gefahren und Gelegenheiten, dazu eine Liste deiner Armeen.',
-  news8: 'Rangliste und Endbildschirm: Chronik deines Reiches und die Welt im Zeitraffer; „Aufgeben“ im Spielstände-Fenster zeigt jederzeit die Bilanz.',
+  news1: 'Städte, Rohstoffe und Gelände auf der ganzen Welt: 793 Städte zum Ausbauen, dazu Nahrung, Öl, Eisen und Seltene Erden.',
+  news2: 'Forschungsbaum mit 32 Technologien, vom Berufsheer bis zur Mondbasis.',
+  news3: 'Neue Truppen: Gebirgsjäger, Artillerie, Panzer und Flotten, angeführt von Generälen. Dazu Luftschläge, Raketen und Atomwaffen.',
+  news4: 'Handelsabkommen und Rohstoffverträge, Steuern, Wehrform, Staatskurs und Stabilität.',
+  news5: 'Geheimdienst, Weltrat mit Abstimmungen und acht Weltwunder, die es nur einmal gibt.',
+  news6: 'Aufträge mit Belohnung, 32 Erfolge und 26 neue Entscheidungen.',
+  news7: 'Vier Startszenarien und zwei neue Siegziele: Wettlauf zum Mond und Weltwunder.',
+  news8: 'Sechs Kartenansichten (Taste L). Alle neuen Fenster öffnest du links oder mit F1 bis F9. Alte Spielstände laufen weiter.',
   newGame: 'Neues Spiel', newGameConfirm: 'Wirklich? Erst Autosave, dann neu', resign: 'Aufgeben', resignConfirm: 'Wirklich aufgeben? Danach kommt die Bilanz',
   atWarWith: 'Im Krieg mit', allies: 'Verbündete', vassals: 'Vasallen', overlord: 'Lehnsherr', none: 'keine',
   proposeAlliance: 'Bündnis anbieten', breakAlliance: 'Bündnis auflösen',
@@ -237,12 +238,12 @@ const en: typeof de = {
   introTitle: 'First steps', introOk: 'Got it',
   introT1: 'Your first armies stand at your capital. “Raise army” in the panel raises more. It costs gold and manpower, then daily upkeep.',
   introT3: '“Select all armies”, then tap the target. “Advance on their own” lets them fight by themselves.',
-  introT5: 'The buttons at the top pause and set the speed, the globe shows the diplomacy map. Pinch with two fingers to zoom.',
+  introT5: 'The buttons at the top pause and set the speed, the stack icon switches the map view. The bar below opens research, cities, trade and more. Pinch with two fingers to zoom.',
   intro1: 'Your first armies stand at your capital. R raises more. It costs gold and manpower, then daily upkeep.',
   intro2: 'Select a neighbouring country and declare war on it.',
   intro3: 'A selects all armies. Right-click sends them, V lets them advance on their own.',
   intro4: 'Take land and the capital. From a war score of +50 you can demand submission.',
-  intro5: 'Space pauses, 1–4 sets the speed, D shows the diplomacy map. All keys are listed in the panel on the right.',
+  intro5: 'Space pauses, 1–4 sets the speed, D shows the diplomacy map. On the left you open research, cities, trade and more (F1 to F9). All keys are listed in the panel on the right.',
   yourWars: 'Your wars ({{n}})', logJump: 'Click to jump to the country',
   invest: 'Grow economy ({{cost}} gold)', investWait: 'Grow economy (from {{date}})', ev_invested: 'Economy grown: +10% income',
   investHint: 'Permanently +10% income from your core land. Costs 120 days of income, each further step 35% more. Grown {{n}}× so far.',
@@ -351,14 +352,14 @@ const en: typeof de = {
   mood_friendly: 'friendly', mood_warm: 'cordial', mood_neutral: 'neutral', mood_wary: 'wary', mood_hostile: 'hostile',
   nature: 'Nature', nature_warlike: 'warlike', nature_balanced: 'balanced', nature_peaceful: 'peaceful', natureHint: 'How eager this country is to start wars. Warlike countries attack weaker ones more often and demand tribute more readily.',
   newsTitle: 'New in the game',
-  news1: 'World events: crises, plagues and booms hit the whole world or a continent.',
-  news2: 'Conquered countries can rise up; rivals incite revolts, and so can you.',
-  news3: 'Demand tribute, pay war aid, guarantee independence: diplomacy without war.',
-  news4: 'Great projects and war weariness give late-game gold a purpose.',
-  news5: 'Island nations have neighbours across narrow straits and wage war overseas.',
-  news6: 'The AI tells you why it declares war or rejects peace; countries show their attitude and nature.',
-  news7: 'With nothing selected, the “Situation” shows dangers and chances, plus a list of your armies.',
-  news8: 'Ranking and end screen: a chronicle of your realm and the world in time-lapse; “Resign” in the saves window shows your summary at any time.',
+  news1: 'Cities, resources and terrain all over the world: 793 cities to develop, plus food, oil, iron and rare earths.',
+  news2: 'A research tree with 32 technologies, from professional soldiers to a moon base.',
+  news3: 'New troops: mountain troops, artillery, tanks and fleets, led by generals. Plus air strikes, missiles and nuclear weapons.',
+  news4: 'Trade agreements and resource contracts, taxes, military service, national course and stability.',
+  news5: 'Intelligence service, a voting world council and eight wonders that exist only once.',
+  news6: 'Missions with rewards, 32 achievements and 26 new decisions.',
+  news7: 'Four starting scenarios and two new goals: Race to the Moon and Wonders of the World.',
+  news8: 'Six map views (key L). Open the new windows on the left or with F1 to F9. Old saves keep working.',
   newGame: 'New game', newGameConfirm: 'Sure? Autosave first, then restart', resign: 'Resign', resignConfirm: 'Really resign? Your summary follows',
   atWarWith: 'At war with', allies: 'Allies', vassals: 'Vassals', overlord: 'Overlord', none: 'none',
   proposeAlliance: 'Offer alliance', breakAlliance: 'Break alliance',
@@ -406,7 +407,7 @@ const en: typeof de = {
 export function initI18n(): void {
   let lng = 'de';
   try { lng = localStorage.getItem('meridian.lang') || (navigator.language.startsWith('de') ? 'de' : 'en'); } catch { /* egal */ }
-  void i18next.init({ lng, resources: { de: { translation: de }, en: { translation: en } }, interpolation: { escapeValue: false } });
+  void i18next.init({ lng, resources: { de: { translation: { ...de, ...deWorld } }, en: { translation: { ...en, ...enWorld } } }, interpolation: { escapeValue: false } });
 }
 
 export function setLang(l: 'de' | 'en'): void {

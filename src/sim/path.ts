@@ -3,6 +3,8 @@ import { atWar, hasAccess } from './state';
 import { NONE, type GameState } from './types';
 import { DIRS8, neighbor } from './grid';
 
+export const NAVAL = -2;
+
 /**
  * A*-Wegsuche auf dem Raster. Armeen dürfen eigenes Gebiet, Gebiet von Kriegsgegnern und
  * Verbündeten (auch Lehnsherr und Vasall), herrenloses Land und das Meer (Truppentransport) betreten – nicht aber neutrale Länder.
@@ -26,8 +28,10 @@ export class PathFinder {
     this.heapPrio = new Float32Array(N * 2);
   }
 
+  /** `who` = NAVAL: Kriegsschiffe, die nur auf dem Meer fahren. */
   static passable(s: GameState, cell: number, who: number): boolean {
     if (s.terrain[cell] === 0) return true;
+    if (who === NAVAL) return false;
     const o = s.owner[cell];
     return o === NONE || o === who || atWar(s, who, o) || hasAccess(s, who, o);
   }

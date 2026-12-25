@@ -1,0 +1,99 @@
+// Truppengattungen, Erfahrung und Generäle. Werte sind Faktoren gegenüber der Infanterie.
+
+import { ARMY_SIZE } from './balance';
+import { supplyRatio } from './cities';
+import { mods } from './mods';
+import { rand } from './rng';
+import type { Army, Continent, GameState, GeneralTrait, UnitKind } from './types';
+
+export interface Unit { cost: number; upkeep: number; atk: number; def: number; speed: number; hostile: number; siege: number; size: number; tech: string; port?: boolean }
+export const UNITS: Record<UnitKind, Unit> = {
+  inf: { cost: 1, upkeep: 1, atk: 1, def: 1, speed: 1, hostile: 1, siege: 1, size: ARMY_SIZE, tech: '' },
+  mtn: { cost: 1.5, upkeep: 1.2, atk: 1.05, def: 1.12, speed: 1.05, hostile: 1.1, siege: 1, size: ARMY_SIZE, tech: 'mountain' },
+  art: { cost: 2, upkeep: 1.5, atk: 1.35, def: 0.8, speed: 0.85, hostile: 0.85, siege: 2, size: ARMY_SIZE, tech: 'artillery' },
+  tank: { cost: 2.6, upkeep: 2, atk: 1.45, def: 1.15, speed: 1.6, hostile: 1.7, siege: 0.8, size: ARMY_SIZE, tech: 'mech' },
+  fleet: { cost: 3, upkeep: 1.8, atk: 1.2, def: 1.1, speed: 1.5, hostile: 1, siege: 0, size: ARMY_SIZE, tech: 'navy', port: true },
+};
+export const UNIT_KINDS = Object.keys(UNITS) as UnitKind[];
+export const unit = (a: Army): Unit => UNITS[a.kind ?? 'inf'];
+export const isFleet = (a: Army): boolean => a.kind === 'fleet';
+
+// Gelände: 0 Ebene, 1 Gebirge, 2 Wüste, 3 Dschungel, 4 Tundra
+export const RELIEF_SPEED = [1, 0.65, 0.85, 0.7, 0.8];
+export const RELIEF_DEF = [0, 0.25, 0, 0.12, 0.05]; // weniger Schaden für den, der dort steht
+export const RELIEF_TANK = [1, 0.6, 1.05, 0.65, 0.9]; // Panzer greifen in schwerem Gelände schlechter an
+
+export const XP_PER_DAY = 0.006; // Kampftag
+export const XP_DMG = 0.25; // volle Erfahrung: +25 % Schaden
+export const COMBINED_ARMS = 0.1; // zwei Landgattungen nebeneinander
+
+// ---------- Generäle ----------
+export const TRAITS: readonly GeneralTrait[] = ['attack', 'defence', 'march', 'siege', 'morale'];
+const TRAIT_BASE: Record<GeneralTrait, number> = { attack: 0.12, defence: 0.12, march: 0.2, siege: 0.5, morale: 0.25 };
+export const GENERAL_MAX_LEVEL = 5;
+export const GENERAL_COST_DAYS = 20;
+export const generalLevel = (xp: number): number => Math.min(GENERAL_MAX_LEVEL, 1 + Math.floor(Math.sqrt(xp / 25)));
+/** Wirkung eines Generals für die Eigenschaft t (0 ohne passenden General). */
+export function genBonus(a: Army, t: GeneralTrait): number {
+  return a.gen && a.gen.trait === t ? TRAIT_BASE[t] * (1 + 0.25 * (generalLevel(a.gen.xp) - 1)) : 0;
+}
+
+const NAMES: Record<Continent, string[]> = {
+  EU: ['Falk', 'Moreau', 'Lindqvist', 'Rossi', 'Novak', 'Varga', 'Petrescu', 'Janssen', 'Almeida', 'Hartmann', 'Kowal', 'Sorensen'],
+  AS: ['Tanaka', 'Rahman', 'Li', 'Kapoor', 'Nguyen', 'Haddad', 'Yilmaz', 'Park', 'Suleiman', 'Bayar', 'Santos', 'Karimi'],
+  AF: ['Okafor', 'Mbeki', 'Diallo', 'Tesfaye', 'Mensah', 'Banda', 'Traore', 'Kamau', 'Benali', 'Ndlovu', 'Sesay', 'Abebe'],
+  NA: ['Carter', 'Ramirez', 'Bennett', 'Tremblay', 'Morales', 'Hayes', 'Whitaker', 'Castillo', 'Brooks', 'Delgado', 'Sullivan', 'Vega'],
+  SA: ['Silva', 'Quispe', 'Fernandez', 'Rojas', 'Duarte', 'Acosta', 'Barros', 'Medina', 'Pereira', 'Salazar', 'Ibarra', 'Campos'],
+  OC: ['Walker', 'Tui', 'Marsh', 'Kelaua', 'Harris', 'Rangi', 'Cole', 'Vakata', 'Reid', 'Sione', 'Flynn', 'Mataafa'],
+};
+export function generalSlots(s: GameState, c: number): number { return Math.min(6, 1 + Math.floor(s.stats[c].armies / 3)); }
+export function generalCount(s: GameState, c: number): number { let n = 0; for (const a of s.armies) if (a.owner === c && a.gen) n++; return n; }
+export const generalCost = (s: GameState, c: number): number => Math.max(0.5, s.stats[c].income * GENERAL_COST_DAYS);
+export function canAppoint(s: GameState, c: number, id: number): boolean {
+  const a = s.armies.find((x) => x.id === id);
+  return !!a && a.owner === c && !a.gen && generalCount(s, c) < generalSlots(s, c) && s.countries[c].treasury >= generalCost(s, c);
+}
+export function appoint(s: GameState, c: number, id: number, trait?: GeneralTrait): boolean {
+  if (!canAppoint(s, c, id)) return false;
+  s.countries[c].treasury -= generalCost(s, c);
+  const names = NAMES[s.countries[c].continent];
+  s.armies.find((x) => x.id === id)!.gen = { name: names[Math.floor(rand(s) * names.length)], trait: trait && TRAITS.includes(trait) ? trait : TRAITS[Math.floor(rand(s) * TRAITS.length)], xp: 0 };
+  return true;
+}
+
+// ---------- Kampf- und Marschwerte ----------
+/** Allgemeiner Kampfbonus eines Landes ohne einzelne Armee (für Kräftevergleiche der KI). */
+export function attackFactorBase(s: GameState, c: number): number {
+  const m = mods(s, c);
+  return Math.max(0.3, 1 + (m.dmg + m.def) / 2);
+}
+export function attackFactor(s: GameState, a: Army): number {
+  const m = mods(s, a.owner);
+  let f = unit(a).atk * Math.max(0.3, 1 + m.dmg + genBonus(a, 'attack') + (a.xp ?? 0) * XP_DMG + (isFleet(a) ? m.fleet : 0));
+  if (a.kind === 'tank') { f *= 0.6 + 0.4 * supplyRatio(s, a.owner, 1); if (s.relief) f *= RELIEF_TANK[s.relief[a.cell]]; }
+  else if (a.kind === 'fleet') f *= 0.6 + 0.4 * supplyRatio(s, a.owner, 1);
+  return f;
+}
+/** Schadensfaktor für den Getroffenen (kleiner ist besser). */
+export function damageTaken(s: GameState, a: Army): number {
+  const m = mods(s, a.owner);
+  let f = 1 / (unit(a).def * Math.max(0.3, 1 + m.def + genBonus(a, 'defence')));
+  if (s.relief && a.kind !== 'fleet') f *= 1 - RELIEF_DEF[s.relief[a.cell]] * (a.kind === 'mtn' && s.relief[a.cell] === 1 ? 1.6 : 1);
+  return f;
+}
+/** Verhältnis Angreifer → Ziel: Schiffe gegen Land, Transporter gegen Kriegsschiffe. */
+export function matchup(s: GameState, a: Army, b: Army): number {
+  const af = a.kind === 'fleet', bf = b.kind === 'fleet';
+  if (af && bf) return 1;
+  if (af) return s.terrain[b.cell] === 0 ? 2.5 : 0.35;
+  if (bf) return s.terrain[a.cell] === 0 ? 0.4 : 0.3;
+  return 1;
+}
+export function speedFactor(s: GameState, a: Army, hostile: boolean): number {
+  const u = unit(a), m = mods(s, a.owner);
+  let f = hostile ? u.hostile * (1 + m.hostile) : u.speed;
+  f *= 1 + m.speed + genBonus(a, 'march');
+  if (a.kind === 'tank' || a.kind === 'fleet') f *= 0.7 + 0.3 * supplyRatio(s, a.owner, 1);
+  if (s.relief && a.kind !== 'fleet' && a.next >= 0) { const r = s.relief[a.next]; if (r && !(a.kind === 'mtn' && r === 1)) f *= RELIEF_SPEED[r]; }
+  return Math.max(0.2, f);
+}

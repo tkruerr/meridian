@@ -1,12 +1,14 @@
 import type { AllianceAnswer } from './sim';
-import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark } from 'lucide';
+import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers } from 'lucide';
 import { loadScenario } from './data/scenario';
-import { MapView, armyPos, CELL, DIPLO, setDiploPalette } from './render/map';
+import { MapView, MAP_MODES, armyPos, armyRadius, CELL, DIPLO, HEAT, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
+import { STRIKES, WINDOWS, W_ICON, U_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
-  type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
+  ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
+  type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
@@ -18,10 +20,15 @@ import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
 const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
-const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark };
-const GOALS: VictoryGoalType[] = ['endless', 'domination', 'continent', 'prosperity', 'survival', 'timeLimit'];
+const ICONS = { Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers };
+const iconCache = new Map<string, string>(); // die Fenster zeigen viele Symbole, jedes nur einmal bauen
+const GOALS: VictoryGoalType[] = ['endless', 'domination', 'continent', 'prosperity', 'survival', 'timeLimit', 'space', 'wonders'];
 const GOAL_YEARS = [10, 25, 50, 100];
-const icon = (n: keyof typeof ICONS) => { const e = createElement(ICONS[n]); e.setAttribute('class', 'i'); return e.outerHTML; };
+const icon = (n: keyof typeof ICONS) => {
+  let h = iconCache.get(n);
+  if (h === undefined) { const e = createElement(ICONS[n]); e.setAttribute('class', 'i'); iconCache.set(n, (h = e.outerHTML)); }
+  return h;
+};
 const esc = (v: unknown) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const fmt = (v: number) => {
   const a = Math.abs(v);
@@ -37,6 +44,16 @@ const fdate = (day?: number) => fdateIso(dateOf(s, day));
 const rgb = (c: number[]) => `rgb(${c[0]},${c[1]},${c[2]})`;
 
 let s: GameState;
+let scn: Scenario;
+// Fenster der Erweiterung (Leiste links), siehe ui/windows.ts
+let win: WindowId | '' = '';
+let openCity = -1;
+let allCities = false;
+let startMode: StartMode = 'modern';
+let modeMenu = false; // Auswahl der Kartenansicht offen
+let aim: StrikeKind | '' = ''; // Fernschlag: der nächste Klick auf die Karte ist das Ziel
+const achieved: Set<string> = (() => { try { return new Set(JSON.parse(localStorage.getItem('meridian.ach') || '[]')); } catch { return new Set(); } })();
+const winCtx = (): WinCtx => ({ s, sel: view.selectedCountry, armies: selected, city: openCity, allCities, achieved, icon: (n) => icon(n as keyof typeof ICONS), esc, fmt, fdate, name, lang: lang() });
 const view = new MapView();
 let speed = 0;
 let lastSpeed = 1;
@@ -93,7 +110,7 @@ let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-15';
+const NEWS_ID = '2026-12-25';
 const NEWS_COUNT = 8;
 let newsOpen = (() => { try { return localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
@@ -131,7 +148,7 @@ const fileInput = Object.assign(document.createElement('input'), { type: 'file',
 async function boot() {
   initI18n();
   document.documentElement.lang = lang();
-  const scn = await loadScenario('modern');
+  scn = await loadScenario('modern');
   s = createGame(scn, (Date.now() % 1e9) | 0);
   await view.init(document.getElementById('map')!, s);
   bindInput();
@@ -154,6 +171,7 @@ async function boot() {
         tick(s);
         handleEvents(s.events.splice(0)); // leeren, sonst meldet der nächste Befehl dieselben Ereignisse noch einmal
         checkTips();
+        if (s.day % 5 === 0) checkAchievements();
         battleSounds();
         acc -= 1;
         steps++;
@@ -174,6 +192,20 @@ function battleSounds() {
   for (const id of now) if (!battling.has(id)) { audio.play('battle'); break; }
   battling = now;
   audio.setMood(p >= 0 && s.wars.some((w) => w.a === p || w.b === p) ? 'war' : 'peace');
+}
+
+/** Erfolge gelten über alle Spiele hinweg und liegen im Browser, nicht im Spielstand. */
+function checkAchievements() {
+  if (s.player < 0 || !s.cities || achieved.size >= ACHIEVEMENTS.length) return;
+  const fresh = earned(s).filter((id) => !achieved.has(id));
+  if (!fresh.length) return;
+  for (const id of fresh) {
+    achieved.add(id);
+    log.unshift({ day: s.day, key: 'ev_ach', ids: {}, keys: { a: 'a_' + id }, cls: 'good' });
+  }
+  try { localStorage.setItem('meridian.ach', JSON.stringify([...achieved])); } catch { /* egal */ }
+  audio.play('triumph');
+  render();
 }
 
 function name(id: number) { const c = s.countries[id]; return c ? countryName(c, lang()) : '?'; }
@@ -211,6 +243,7 @@ function handleEvents(evs: GameEvent[]) {
     let ids: Record<string, number> = {};
     let keys: Record<string, string> | undefined;
     let gold: number | undefined;
+    let raw: Record<string, string> | undefined; // fertige Textteile (Städtenamen, Zahlen)
     switch (e.type) {
       case 'war': key = e.b === p && e.a !== p ? warReasonKey(e.a, e.rel, evs) : 'ev_war'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'bad' : ''; break;
       case 'peace': key = 'ev_peace'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'good' : ''; dropOffers(e.a === p ? e.b : e.a, ['peace', 'vassal']); break;
@@ -224,7 +257,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'vassalDemand': if (e.to === p) addOffer(e.from, 'vassal'); break;
       case 'allianceOffer': if (e.to === p) addOffer(e.from, 'alliance'); break;
       case 'tributeDemand': if (e.to === p) addOffer(e.from, 'tribute'); break;
-      case 'worldEvent': key = (e.on ? 'ev_world_' : 'ev_worldEnd_') + e.kind; keys = e.continent ? { cont: 'cont_' + e.continent } : undefined; cls = e.on ? (e.kind === 'boom' ? 'good' : 'bad') : 'good'; break;
+      case 'worldEvent': key = (e.on ? 'ev_world_' : 'ev_worldEnd_') + e.kind; keys = e.continent ? { cont: 'cont_' + e.continent } : undefined; cls = e.on ? (e.kind === 'boom' || e.kind === 'breakthrough' ? 'good' : 'bad') : 'good'; break;
       case 'subsidy':
         if (e.by === p || e.to === p) { key = e.by === p ? 'ev_subsidy' : 'ev_subsidyUs'; ids = { by: e.by, to: e.to }; gold = e.gold; cls = 'good'; }
         else if (p >= 0 && atWar(s, p, e.to)) { key = 'ev_subsidyEnemy'; ids = { by: e.by, to: e.to }; gold = e.gold; cls = 'bad'; }
@@ -257,6 +290,29 @@ function handleEvents(evs: GameEvent[]) {
       case 'guarantee': if (e.on && p >= 0 && e.by !== p && e.of !== p && s.stats[p].neighbors.includes(e.of)) { key = 'ev_guarantee'; ids = { by: e.by, of: e.of }; } else if (e.by === p || e.of === p) { key = e.on ? 'ev_guarantee' : 'ev_guaranteeEnd'; ids = { by: e.by, of: e.of }; cls = e.of === p ? (e.on ? 'good' : 'bad') : ''; if (e.by === p) cls = e.on ? 'good' : ''; } break;
       case 'reparations': if (e.from === p || e.to === p) { key = 'ev_reparations'; ids = { from: e.from, to: e.to }; cls = e.to === p ? 'good' : 'bad'; gold = e.gold; } break;
       case 'annexed': key = 'ev_annexed'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'good' : ''; break;
+      case 'tech': if (e.country === p) { key = 'ev_tech'; keys = { tech: 'tech_' + e.tech }; cls = 'good'; } break;
+      case 'cityBuilt': if (e.country === p) { key = 'ev_cityBuilt'; keys = { b: 'b_' + e.b }; raw = { n: String(e.level), city: `city:${e.city}` }; cls = 'good'; } break;
+      case 'cityTaken': if (e.by === p || e.from === p) { key = e.by === p ? 'ev_cityTaken' : 'ev_cityLost'; ids = { by: e.by }; raw = { city: `city:${e.city}` }; cls = e.by === p ? 'good' : 'bad'; } break;
+      case 'wonder': key = e.done ? 'ev_wonderDone' : 'ev_wonderStart'; ids = { c: e.country }; keys = { w: 'wo_' + e.wonder }; cls = e.country === p ? 'good' : ''; break;
+      case 'wonderLost': if (e.country === p) { key = 'ev_wonderLost'; ids = { by: e.by }; keys = { w: 'wo_' + e.wonder }; cls = 'bad'; } break;
+      case 'trade': if (e.a === p || e.b === p) { key = e.on ? 'ev_tradeOn' : 'ev_tradeOff'; ids = { c: e.a === p ? e.b : e.a }; keys = { what: e.r < 0 ? 'ev_pact' : 'res_' + e.r }; cls = e.on ? 'good' : 'bad'; } break;
+      case 'tradeRejected': if (e.from === p) { key = 'ev_tradeRejected'; ids = { c: e.to }; cls = 'bad'; } break;
+      case 'strike':
+        if (e.by === p || e.on === p || e.kind === 'nuke') view.markBlast(e.cell, e.kind);
+        if (e.shot) { if (e.by === p || e.on === p) { key = 'ev_strikeShot'; ids = { b: e.on }; cls = e.on === p ? 'good' : 'bad'; } }
+        else if (e.by === p) { key = 'ev_strikeUs_' + e.kind; ids = { c: e.on }; gold = e.lost; cls = 'good'; }
+        else if (e.on === p) { key = 'ev_strikeOnUs_' + e.kind; ids = { c: e.by }; gold = e.lost; cls = 'bad'; }
+        else if (e.kind === 'nuke') { key = 'ev_strikeWorld'; ids = { a: e.by, b: e.on }; cls = 'bad'; }
+        break;
+      case 'spy':
+        if (e.by === p) { key = !e.ok ? 'ev_spyFail' : e.tech ? 'ev_spyTech' : 'ev_spyOk'; ids = { c: e.target }; keys = { op: 'op_' + e.op, ...(e.tech ? { tech: 'tech_' + e.tech } : {}) }; cls = e.ok ? 'good' : 'bad'; }
+        else if (e.target === p) { key = e.ok ? 'ev_spyHit' : 'ev_spyOnUs'; if (!e.ok) ids = { c: e.by }; keys = { op: 'op_' + e.op }; cls = e.ok ? 'bad' : 'good'; }
+        break;
+      case 'strikeHome': if (e.country === p) { key = 'ev_generalStrike'; gold = e.gold; cls = 'bad'; } break;
+      case 'motion': key = 'ev_motion'; raw = { m: `motion:${e.kind}:${e.target}` }; cls = e.target === p && e.kind === 'sanction' ? 'bad' : ''; break;
+      case 'resolution': key = e.passed ? 'ev_passed' : 'ev_failed'; raw = { m: `motion:${e.kind}:${e.target}` }; cls = e.target === p && e.kind === 'sanction' && e.passed ? 'bad' : ''; break;
+      case 'mission': key = 'ev_mission'; keys = { m: 'rw_' + e.reward }; gold = e.reward === 'gold' ? missionGold(s) : undefined; cls = 'good'; break;
+      case 'course': if (e.country === p) { key = 'ev_course'; keys = { course: 'c_' + e.course }; cls = 'good'; } break;
       case 'relationsImproved': if (e.a === p) { key = 'ev_relationsImproved'; ids = { b: e.b }; cls = 'good'; } break;
       case 'victory':
         key = e.won ? 'ev_victory' : 'ev_defeat'; keys = { goal: 'goal_' + e.goal }; cls = e.won ? 'good' : 'bad';
@@ -265,8 +321,8 @@ function handleEvents(evs: GameEvent[]) {
         break;
     }
     if (!key) continue;
-    if (p >= 0 && !cls && !['war', 'peace', 'capital', 'eliminated', 'allianceFormed', 'vassalized', 'annexed', 'independence', 'coalition', 'revolt'].includes(e.type)) continue;
-    if (p >= 0 && !cls && logNear && !Object.values(ids).some((x) => (near ??= nearSet(p)).has(x))) continue;
+    if (p >= 0 && !cls && !['war', 'peace', 'capital', 'eliminated', 'allianceFormed', 'vassalized', 'annexed', 'independence', 'coalition', 'revolt', 'wonder', 'motion', 'resolution', 'strike'].includes(e.type)) continue;
+    if (p >= 0 && !cls && logNear && !['motion', 'resolution', 'wonder'].includes(e.type) && !Object.values(ids).some((x) => (near ??= nearSet(p)).has(x))) continue;
     // Mehrere Länder, die am selben Tag derselben Seite beistehen, in einer Zeile zusammenfassen
     const top = log[0];
     if (e.type === 'callToArms' && top && top.day === s.day && (top.key === 'ev_callToArms' || top.key === 'ev_callToArmsMany')
@@ -275,6 +331,7 @@ function handleEvents(evs: GameEvent[]) {
       top.key = 'ev_callToArmsMany';
       continue;
     }
+    if (raw) keys = { ...keys, ...raw };
     log.unshift({ day: s.day, key, ids, keys, gold, cls });
     if (p >= 0 && involves(e, p)) addChronicle({ day: s.day, key, ids, keys, gold, cls });
   }
@@ -321,12 +378,68 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'battle': return e.winner === p ? 'battle' : e.loser === p ? 'loss' : null;
     case 'recruitFailed': return e.country === p ? 'deny' : null;
     case 'noPath': return e.owner === p ? 'deny' : null;
+    case 'tech': case 'cityBuilt': return e.country === p ? 'notify' : null;
+    case 'cityTaken': return e.by === p ? 'triumph' : e.from === p ? 'alarm' : null;
+    case 'wonder': return e.country === p && e.done ? 'triumph' : null;
+    case 'wonderLost': return e.country === p ? 'loss' : null;
+    case 'trade': return (e.a === p || e.b === p) && e.on ? 'peace' : null;
+    case 'tradeRejected': return e.from === p ? 'deny' : null;
+    case 'strike': return e.by === p ? 'battle' : e.on === p || e.kind === 'nuke' ? 'alarm' : null;
+    case 'spy': return e.by === p ? (e.ok ? 'triumph' : 'deny') : e.target === p ? 'alarm' : null;
+    case 'strikeHome': return e.country === p ? 'alarm' : null;
+    case 'motion': return 'notify';
+    case 'mission': return 'triumph';
     default: return null;
   }
 }
 
 // Diese Knöpfe haben einen eigenen Klang (über Ereignisse oder direkt), sonst gibt es einen Klick.
-const OWN_SOUND = new Set(['war', 'recruit', 'accept']);
+const OWN_SOUND = new Set(['war', 'recruit', 'recruitKind', 'accept']);
+
+/** Befehl eines Knopfs aus den Fenstern ausführen. */
+function runCommand(cmd: Command) {
+  hoverKey = '';
+  if (s.player < 0 || gameOver) return;
+  const ok = applyCommand(s, s.player, cmd);
+  audio.play(ok ? 'click' : 'deny');
+  handleEvents(s.events.splice(0));
+  render();
+}
+
+/** Zielwahl für einen Fernschlag ein- oder ausschalten; zeigt die Reichweite auf der Karte. */
+function setAim(k: StrikeKind | '') {
+  aim = k;
+  const rings: { cell: number; r: number }[] = [];
+  if (k && s.player >= 0) {
+    const cap = s.countries[s.player].capital;
+    if (k === 'air') {
+      if (s.owner[cap] === s.player) rings.push({ cell: cap, r: AIR_RANGE_CAPITAL });
+      for (const i of citiesOf(s, s.player)) if (s.cities![i].b.airbase) rings.push({ cell: s.cities![i].cell, r: AIR_RANGE });
+    } else rings.push({ cell: cap, r: MISSILE_RANGE });
+  }
+  view.setRings(rings);
+  view.app.canvas.style.cursor = k ? 'crosshair' : '';
+}
+
+function fireAt(cell: number) {
+  const k = aim as StrikeKind, why = strikeBlock(s, s.player, k, cell);
+  if (why) {
+    const w = k === 'air' ? s.countries[s.player].airReady : s.countries[s.player].msReady;
+    audio.play('deny');
+    log.unshift({ day: s.day, key: 'sb_' + why, ids: {}, keys: why === 'wait' ? { date: 'day:' + (w ?? 0) } : undefined, cls: 'bad' });
+    if (why === 'none' || why === 'wait') setAim('');
+    render();
+    return;
+  }
+  setAim('');
+  runCommand({ t: 'strike', kind: k, cell });
+}
+
+/** Nächste Kartenansicht (Taste L); ohne eigenes Land gibt es keine diplomatische. */
+function nextMode(): MapMode {
+  const list = MAP_MODES.filter((m) => (m !== 'diplomacy' || s.player >= 0) && (s.cities || m === 'political' || m === 'diplomacy'));
+  return list[(list.indexOf(view.mode) + 1) % list.length];
+}
 
 function bindInput() {
   // Browser erlauben Ton erst nach einer Nutzergeste.
@@ -388,6 +501,8 @@ function bindInput() {
     else if (digit) { e.preventDefault(); if (!gameOver) setSpeed(Number(digit)); }
     else if (e.key === 'Escape') {
       // Erst Fenster und Armeen abwählen, beim nächsten Esc auch das Land (zurück zur Übersicht)
+      if (aim) { setAim(''); render(); return; }
+      if (win || modeMenu) { win = ''; modeMenu = false; render(); return; }
       if (!selected.size && !soundOpen && !savesOpen && !rankOpen && started && view.selectedCountry >= 0) { view.selectedCountry = -1; view.invalidate(); }
       selected.clear(); soundOpen = false; savesOpen = false; rankOpen = false; renderSound(); render();
     }
@@ -398,6 +513,8 @@ function bindInput() {
     else if (k === 'n' && playing) nextIdleArmy();
     else if (k === 'v' && playing && selected.size) act('auto', 0);
     else if (k === 'd' && started && s.player >= 0) act('diplo', 0);
+    else if (k === 'l' && started) { view.mode = nextMode(); render(); }
+    else if (/^F[1-9]$/.test(e.key) && playing && s.cities) { e.preventDefault(); audio.play('click'); act('win', Number(e.key.slice(1)) - 1); }
     else if (k === 'f') void toggleFullscreen();
   });
   ui.addEventListener('pointerdown', (e) => { if ((e.target as HTMLElement).closest('button')) uiHeld = true; });
@@ -418,6 +535,7 @@ function bindInput() {
     if (line) { act('pick', Number(line.dataset.c)); return; }
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
+    if (b.dataset.cmd) { runCommand(JSON.parse(b.dataset.cmd) as Command); return; }
     const a = b.dataset.a!, v = Number(b.dataset.v);
     if (!OWN_SOUND.has(a)) audio.play('click');
     if (b.dataset.id !== undefined) void actSave(a, b.dataset.id);
@@ -523,6 +641,8 @@ async function actSave(a: string, id: string) {
     if (a === 'load') {
       const r = await loadFromSlot(store, id);
       s = r.state;
+      if (attachWorld(s, scn)) saveMsg = '';
+      openCity = -1; setAim('');
       started = true;
       gameOver = false;
       speed = 0;
@@ -551,12 +671,11 @@ function armyAt(sx: number, sy: number, ownOnly: boolean, finger = false): numbe
   const minR = finger ? FINGER_RADIUS : 0;
   const p = view.viewport.toWorld(sx, sy);
   const scale = view.viewport.scale.x;
-  const base = Math.max(3, 5 / Math.sqrt(scale));
   let hit = -1, best = Infinity;
   for (const a of s.armies) {
     if (ownOnly && a.owner !== s.player) continue;
     const [x, y] = armyPos(s, a.cell, a.next, a.progress, s.W);
-    const r = base * (0.7 + Math.min(1.6, Math.sqrt(a.strength / 20000)));
+    const r = armyRadius(a.strength, scale);
     const d = Math.hypot(x - p.x, y - p.y);
     // Treffer auf dem Kreis plus ein paar Pixel Toleranz, damit Klicks daneben das Land wählen
     if (d <= Math.max(r + 5 / scale, minR / scale) && d < best) { best = d; hit = a.id; }
@@ -566,6 +685,11 @@ function armyAt(sx: number, sy: number, ownOnly: boolean, finger = false): numbe
 
 function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' | 'tap') {
   const cell = view.cellAt(s, sx, sy);
+  if (aim && started) {
+    if (mode === 'move') setAim(''); else if (cell >= 0) fireAt(cell);
+    render();
+    return;
+  }
   const canMove = selected.size > 0 && started && s.player >= 0 && !gameOver;
   if (mode === 'move') {
     if (canMove && cell >= 0) moveSelected(cell);
@@ -587,6 +711,11 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
   const o = s.owner[cell];
   const neutral = o !== 0xffff && o !== s.player && !atWar(s, s.player, o) && !hasAccess(s, s.player, o);
   if (mode === 'tap' && canMove && !neutral) { moveSelected(cell); return; }
+  // Klick auf eine eigene Stadt öffnet sie im Städtefenster (nur, wenn sie auf der Karte zu sehen ist)
+  if (started && o === s.player && s.cities && view.citiesVisible()) {
+    const i = view.cityNear(s, cell);
+    if (i >= 0) { openCity = i; win = 'cities'; audio.play('click'); }
+  }
   view.selectedCountry = o === 0xffff ? -1 : o;
   view.invalidate();
   render();
@@ -649,7 +778,8 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
   const army = armyAt(sx, sy, false);
   const o = cell >= 0 ? s.owner[cell] : 0xffff;
   if (o === 0xffff && army < 0) { tip.hidden = true; hoverKey = ''; return; }
-  const key = `${army}|${o}|${s.day}|${lang()}`;
+  const near = s.cities && view.citiesVisible() ? view.cityNear(s, cell) : -1;
+  const key = `${army}|${o}|${near}|${s.relief ? s.relief[cell] : 0}|${view.mode}|${s.day}|${lang()}`;
   if (key !== hoverKey) {
     hoverKey = key;
     const lines: string[] = [];
@@ -664,9 +794,14 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
       if (a.retreating) lines.push(esc(t('tipRetreat')));
       else if (a.battle) lines.push(`<span class="bad">${esc(t('tipBattle'))}</span>`);
       else if (a.siege) {
-        const cap = s.countries.find((k) => k.alive && atWar(s, a.owner, k.id) && Math.abs((k.capital % s.W) - (a.cell % s.W)) <= 1 && Math.abs(Math.floor(k.capital / s.W) - Math.floor(a.cell / s.W)) <= 1);
-        lines.push(esc(t('tipSiege', { d: a.siege, n: cap ? siegeDays(s, cap.id) : '?' })));
+        lines.push(esc(siegeText(a)));
       } else if (a.owner === p && men < ARMY_SIZE * stack.length && isCore(s, a.cell, p)) lines.push(esc(t('tipReinforce')));
+      if (s.cities) {
+        const kinds = UNIT_KINDS.map((u) => [u, stack.filter((x) => (x.kind ?? 'inf') === u).length] as const).filter((x) => x[1]);
+        const xp = stack.reduce((v, x) => v + (x.xp ?? 0), 0) / stack.length;
+        lines.push(esc(kinds.map(([u, n]) => (n > 1 ? `${n} × ` : '') + t('u_' + u)).join(', ') + (xp >= 0.05 ? ` · ${t('xp')} ${Math.round(xp * 100)} %` : '')));
+        for (const x of stack) if (x.gen) lines.push(`★ ${esc(x.gen.name)}, ${esc(t('gt_' + x.gen.trait))} (${esc(t('genLevel', { n: generalLevel(x.gen.xp) }))})`);
+      }
       if (a.auto) lines.push(esc(t('tipAuto')));
     }
     if (o !== 0xffff && (army < 0 || s.armies.find((x) => x.id === army)!.owner !== o)) {
@@ -676,12 +811,40 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
       lines.push(`<span class="tipc"><span class="flag" style="background:${rgb(s.countries[o].color)}"></span><b>${esc(name(o))}</b></span>${st ? ` <span class="${cls}">${esc(st)}</span>` : ''}`);
       if (!isCore(s, cell, o) && s.core[cell] !== 0xffff) lines.push(esc(t('tipOccupied', { c: name(s.core[cell]) })));
     }
+    if (army < 0 && near >= 0) {
+      const x = s.cities![near];
+      const b = BUILDINGS.filter((k) => x.b[k]).map((k) => `${t('b_' + k)} ${x.b[k]}`).join(', ');
+      lines.push(`<b>${esc(cityName(s, near, lang()))}</b>, ${esc(t('cityPop', { pop: fmt(x.pop * 1000) }))}`);
+      if (b) lines.push(esc(b));
+    }
+    if (army < 0 && s.relief && o !== 0xffff) {
+      const dep = s.deposits?.find((d) => d[1] === cell);
+      if (s.relief[cell] || view.mode === 'terrain') lines.push(`<span class="hint">${esc(t('relief_' + s.relief[cell]))}</span>`);
+      if (dep) lines.push(esc(t('tipDeposit', { r: t('res_' + dep[0]) })));
+    }
+    if (army < 0 && o !== 0xffff && view.mode === 'stability') lines.push(`${esc(t('stab'))}: ${Math.round(s.countries[o].stab ?? 60)}`);
+    if (army < 0 && o !== 0xffff && view.mode === 'tech') lines.push(`${esc(t('techCount'))}: ${s.countries[o].techs?.length ?? 0}`);
     tip.innerHTML = lines.map((l) => `<div>${l}</div>`).join('');
   }
   tip.hidden = false;
   const w = tip.offsetWidth, h = tip.offsetHeight;
   tip.style.left = Math.min(cx + 14, innerWidth - w - 6) + 'px';
   tip.style.top = Math.min(cy + 16, innerHeight - h - 6) + 'px';
+}
+
+/** Welche Stadt oder Hauptstadt eine Armee gerade belagert und wie lange es noch dauert. */
+function siegeText(a: GameState['armies'][number]): string {
+  const ax = a.cell % s.W, ay = Math.floor(a.cell / s.W);
+  let label = '', cell = -1;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    const y = ay + dy, i = y * s.W + ((ax + dx + s.W) % s.W);
+    if (y < 0 || y >= s.H || s.owner[i] === 0xffff || !atWar(s, a.owner, s.owner[i])) continue;
+    const c = cityAt(s, i), cap = s.countries[s.owner[i]].capital === i;
+    if (s.cities && siegeNeed(s, i) <= 0) continue; // unbefestigte Städte fallen sofort
+    if (cap || (c >= 0 && cell < 0)) { cell = i; label = c >= 0 ? cityName(s, c, lang()) : name(s.owner[i]); if (cap) break; }
+  }
+  if (cell < 0) return t('tipSiege', { d: a.siege, n: '?' });
+  return s.cities ? t('siege2', { c: label, d: a.siege, n: siegeNeed(s, cell) }) : t('tipSiege', { d: a.siege, n: siegeDays(s, s.owner[cell]) });
 }
 
 /** Zeigt das Ziel eines Vorrückbefehls auf der Karte an (Hauptstadt des Feindes). */
@@ -694,11 +857,11 @@ function act(a: string, v: number) {
   hoverKey = ''; // Tooltip nach einer Aktion beim nächsten Mausschritt neu aufbauen
   switch (a) {
     case 'speed': if (gameOver) return; setSpeed(v); return;
-    case 'spectate': gameOver = false; s.player = -1; selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
+    case 'spectate': gameOver = false; win = ''; setAim(''); s.player = -1; selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
     case 'restart': location.reload(); return;
     case 'update': void applyUpdate(); return;
     case 'sound': soundOpen = !soundOpen; renderSound(); break;
-    case 'saves': savesOpen = !savesOpen; saveMsg = ''; pendingDelete = ''; pendingNew = false; pendingResign = false; break;
+    case 'saves': savesOpen = !savesOpen; if (savesOpen) win = ''; saveMsg = ''; pendingDelete = ''; pendingNew = false; pendingResign = false; break;
     case 'newGame':
       // Zweiter Klick bestätigt; vorher wird automatisch gespeichert, damit nichts verloren geht
       if (!pendingNew) { pendingNew = true; break; }
@@ -713,7 +876,21 @@ function act(a: string, v: number) {
     case 'save': void saveNow(); return;
     case 'import': fileInput.click(); return;
     case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); view.invalidate(); renderSound(); break;
-    case 'play': introOpen = !introSeen(); s.player = v; s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; view.invalidate(); focusCountry(v); break;
+    case 'win': win = v >= 0 && win !== WINDOWS[v] ? WINDOWS[v] : ''; if (win) { savesOpen = false; rankOpen = false; } break;
+    case 'openCity': openCity = openCity === v ? -1 : v; if (openCity >= 0) centerOn(s.cities![v].cell); break;
+    case 'allCities': allCities = !allCities; break;
+    case 'spyPick': view.selectedCountry = v; view.invalidate(); break;
+    case 'modeMenu': modeMenu = !modeMenu; break;
+    case 'mapMode': view.mode = MAP_MODES[v]; modeMenu = false; break;
+    case 'mode': startMode = START_MODES[v]; break;
+    case 'aim': setAim(aim === STRIKES[v] ? '' : STRIKES[v]); win = ''; break;
+    case 'aimOff': setAim(''); break;
+    case 'recruitKind':
+      if (applyCommand(s, p, { t: 'recruit', kind: UNIT_KINDS[v] })) { audio.play('recruit'); selected.clear(); selected.add(s.armies[s.armies.length - 1].id); }
+      break;
+    case 'play':
+      if (startMode !== 'modern') { s = createGame(scn, (Date.now() % 1e9) | 0, { mode: startMode }); view.invalidate(); }
+      introOpen = !introSeen(); s.player = v; s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; view.invalidate(); focusCountry(v); break;
     case 'watch': s.player = -1; started = true; speed = 1; break;
     case 'recruit': {
       // Umschalt: bis zu 5 Armeen auf einmal (bricht beim ersten Fehlschlag ab)
@@ -729,7 +906,7 @@ function act(a: string, v: number) {
     case 'goalCont': goal = { ...goal, continent: CONTINENTS[v] }; break;
     case 'goalYears': goal = { ...goal, years: v }; break;
     case 'aggr': aggression = v; break;
-    case 'rank': rankOpen = !rankOpen; break;
+    case 'rank': rankOpen = !rankOpen; if (rankOpen) win = ''; break;
     case 'tipOk': tipOpen = null; break;
     case 'newsOk': newsOpen = false; try { localStorage.setItem('meridian.news', NEWS_ID); } catch { /* egal */ } break;
     case 'intro': introOpen = false; try { localStorage.setItem('meridian.intro', '1'); } catch { /* egal */ } break;
@@ -827,18 +1004,26 @@ function dilemmaCard(): string {
   const d = s.dilemma!;
   const g = dilemmaGain(s, d);
   const v = { c: d.other >= 0 ? name(d.other) : '', gold: fmt(g.gold), men: fmt(g.men), cost: fmt(dilemmaCost(s, d)) };
+  // Die neuen Entscheidungen nennen ihre Wirkungen direkt auf dem Knopf
+  const fx = (opt: number) => { const e = dilemmaEffects(d, opt); return e ? `<small>${esc(effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, fmt))}</small>` : ''; };
   return `<div class="offer dilemma" role="dialog"><b>${esc(t('dl_' + d.kind, v))}</b><span class="hint">${esc(t('dlt_' + d.kind, v))} ${esc(t('dl_until', { date: fdate(d.until) }))}</span>
-    <button data-a="dilemma" data-v="0" ${canChoose(s, 0) ? '' : 'disabled'}>${esc(t('dl0_' + d.kind, v))}</button><button data-a="dilemma" data-v="1">${esc(t('dl1_' + d.kind, v))}</button></div>`;
+    <button data-a="dilemma" data-v="0" ${canChoose(s, 0) ? '' : 'disabled'}><span>${esc(t('dl0_' + d.kind, v))}${fx(0)}</span></button><button data-a="dilemma" data-v="1"><span>${esc(t('dl1_' + d.kind, v))}${fx(1)}</span></button></div>`;
 }
 
 function render() {
   view.invalidateArmies();
   if (uiHeld) { pending = 'full'; return; }
   pruneSel();
+  // Rollposition der Fenster über den Neuaufbau retten
+  const scroll = ['.winbody', '.side', '.log'].map((q) => [q, ui.querySelector(q)?.scrollTop ?? 0] as const);
   const parts: string[] = [];
   parts.push(`<div class="top">${topBar()}</div>`);
   if (!started) parts.push(startPanel());
   else {
+    if (hasDock()) parts.push(`<nav class="dock" aria-label="${esc(t('dock'))}">${dock()}</nav>`);
+    if (win && hasDock()) parts.push(`<div class="win" role="dialog" data-w="${win}" aria-label="${esc(t('w_' + win))}">${windowHtml(win, winCtx())}</div>`);
+    if (modeMenu) parts.push(modeMenuHtml());
+    if (aim) parts.push(`<div class="offer aim" role="status">${icon('Crosshair')}${esc(t('aim', { w: t('k_' + aim) }))}<button data-a="aimOff">${esc(t('aimCancel'))}</button></div>`);
     const side = sidePanel();
     if (side) parts.push(`<div class="side">${side}</div>`);
     // Veraltete Angebote verwerfen: Frieden und Unterwerfung nur im laufenden Krieg, Unterwerfung nur, solange sie möglich ist,
@@ -858,6 +1043,7 @@ function render() {
     if (tipOpen && !introOpen && !gameOver) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row"><button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
     if (introOpen && !gameOver) parts.push(`<div class="intro" role="note"><h2>${esc(t('introTitle'))}</h2><ol>${[1, 2, 3, 4, 5].map((i) => `<li>${esc(t((touchUI() && i !== 2 && i !== 4 ? 'introT' : 'intro') + i))}</li>`).join('')}</ol><div class="row"><button data-a="intro" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
     if (view.mode === 'diplomacy' && s.player >= 0) parts.push(diploLegend());
+    else if (view.mode !== 'political' && view.mode !== 'diplomacy') parts.push(mapLegend());
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
     if (log.length) parts.push(`<div class="log">${log.slice(0, 30).map((l) => `<p class="${l.cls}"${logTarget(l) >= 0 ? ` data-c="${logTarget(l)}" title="${esc(t('logJump'))}"` : ''}><span class="d">${esc(fdate(l.day))}</span>${esc(logText(l))}</p>`).join('')}</div>`);
     if (gameOver) parts.push(`<div class="start over" role="dialog"><h1>${esc(t('overTitle'))}</h1><p>${esc(t('overText', { name: name(s.player), date: fdate() }))}</p>${replayBox()}
@@ -865,6 +1051,7 @@ function render() {
   }
   if (savesOpen) parts.push(savesPanel());
   ui.innerHTML = parts.join('');
+  for (const [q, y] of scroll) if (y) { const el = ui.querySelector(q); if (el) el.scrollTop = y; }
   syncTopHeight();
   drawReplay();
 }
@@ -959,6 +1146,10 @@ function involves(e: GameEvent, p: number): boolean {
     case 'reparations': return e.from === p || e.to === p;
     case 'tribute': return (e.from === p || e.to === p) && e.paid;
     case 'project': return e.country === p && e.done;
+    case 'wonder': return e.country === p && e.done;
+    case 'cityTaken': return e.by === p || e.from === p;
+    case 'course': return e.country === p;
+    case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;
@@ -982,10 +1173,18 @@ function chronicleList(max: number): string {
   return `<div class="chron"><h3>${esc(t('chronicle'))}</h3><ol>${rows}</ol></div>`;
 }
 
+/** Textbaustein im Protokoll: Schlüssel, „city:<Nr>“, „motion:<Art>:<Land>“ oder eine Zahl. Bleibt so in beiden Sprachen lesbar. */
+function keyText(k: string, gold?: number): string {
+  if (k.startsWith('city:')) return cityName(s, Number(k.slice(5)), lang());
+  if (k.startsWith('motion:')) { const [, kind, target] = k.split(':'); return motionName(kind, Number(target), name); }
+  if (k.startsWith('day:')) return fdate(Number(k.slice(4)));
+  return /^\d+$/.test(k) ? k : t(k, gold === undefined ? {} : { v: fmt(gold) });
+}
+
 function logText(l: (typeof log)[number]): string {
   const o: Record<string, string> = {};
   for (const k in l.ids) o[k] = name(l.ids[k]);
-  for (const k in l.keys) o[k] = t(l.keys[k], o);
+  for (const k in l.keys) o[k] = keyText(l.keys[k], l.gold);
   if (l.list) o.allies = l.list.map(name).join(', ');
   if (l.gold !== undefined) o.gold = fmt(l.gold);
   return t(l.key, o);
@@ -997,6 +1196,10 @@ function renderDynamic() {
   pruneSel();
   const top = ui.querySelector('.top');
   if (top) { const h = topBar(); if (top.getAttribute('data-h') !== h) { patch(top, h); top.setAttribute('data-h', h); syncTopHeight(); } }
+  const dk = ui.querySelector('.dock');
+  if (dk) { const h = dock(); if (dk.getAttribute('data-h') !== h) { patch(dk, h); dk.setAttribute('data-h', h); } }
+  const w = ui.querySelector('.win');
+  if (w && win) { const h = windowHtml(win, winCtx()); if (w.getAttribute('data-h') !== h) { patch(w, h); w.setAttribute('data-h', h); } }
   const side = ui.querySelector('.side');
   if (side) { const h = sidePanel(); if (side.getAttribute('data-h') !== h) { patch(side, h); side.setAttribute('data-h', h); } }
 }
@@ -1021,6 +1224,22 @@ function patch(el: Element, html: string) {
   }
 }
 
+const hasDock = () => started && s.player >= 0 && !gameOver && !!s.cities && s.countries[s.player].alive;
+function dock(): string {
+  return WINDOWS.map((w, i) => { const tip = esc(`${t('w_' + w)} (F${i + 1})`); return `<button data-a="win" data-v="${i}" aria-pressed="${win === w}" title="${tip}" aria-label="${tip}">${icon(W_ICON[w] as keyof typeof ICONS)}<span>${esc(t('w_' + w))}</span>${windowAlert(w, s) ? '<i class="dot"></i>' : ''}</button>`; }).join('');
+}
+function modeMenuHtml(): string {
+  return `<div class="modes" role="menu"><b>${esc(t('mapMode'))} (L)</b>${MAP_MODES.map((m, i) => ((m === 'diplomacy' && s.player < 0) || (!s.cities && m !== 'political' && m !== 'diplomacy') ? '' : `<button data-a="mapMode" data-v="${i}" aria-pressed="${view.mode === m}">${esc(t('mm_' + m))}</button>`)).join('')}</div>`;
+}
+/** Legende der neuen Kartenansichten. */
+function mapLegend(): string {
+  const chip = (c: readonly number[], text: string) => `<span><span class="flag" style="background:${rgb([...c])}"></span>${esc(text)}</span>`;
+  const body = view.mode === 'terrain' ? RELIEF_COLORS.map((c, i) => chip(c, t('relief_' + i))).join('')
+    : view.mode === 'resources' ? RES_COLORS.map((c, i) => chip(c, t('res_' + i))).join('')
+    : `${chip(HEAT[0], t('mm_low'))}${chip(HEAT[1], '')}${chip(HEAT[2], t('mm_high'))}`;
+  return `<div class="legend" role="note"><b>${esc(t('mm_' + view.mode))}</b>${body}</div>`;
+}
+
 function topBar(): string {
   const p = s.player;
   const sp = SPEEDS.map((_, i) => { const tip = esc(i === 0 ? t('pauseKey') : t('speedKey', { n: i, days: SPEEDS[i] })); return `<button data-a="speed" data-v="${i}" aria-pressed="${speed === i}" title="${tip}" aria-label="${tip}">${i === 0 ? icon('Pause') : (i === 1 ? icon('Play') : icon('FastForward')) + SPEED_LABELS[i]}</button>`; }).join('');
@@ -1036,10 +1255,10 @@ function topBar(): string {
     stats = `<span class="stat"><span class="flag" style="background:${rgb(c.color)}"></span><b>${esc(countryName(c, lang()))}</b></span>
       <span class="stat" title="${esc(t('gold'))}">${icon('Coins')}<b>${fmt(c.treasury)}</b> (${st.income - st.upkeep >= 0 ? '+' : ''}${fmt(st.income - st.upkeep)})</span>
       <span class="stat" title="${esc(t('manpower'))}">${icon('Users')}<b>${fmt(c.manpower)}</b></span>
-      ${armyBtn}${goalChip()}`;
+      ${armyBtn}${s.cities ? `<button class="stat${(c.stab ?? 60) < 40 ? ' low' : ''}" data-a="win" data-v="3" title="${esc(t('stab'))}" aria-label="${esc(t('stab'))}">${icon('Heart')}<b>${Math.round(c.stab ?? 60)}</b></button>` : ''}${goalChip()}`;
   } else stats = `<span class="stat"><img src="./logo/meridian-icon-hell.svg" alt="" class="mark"><b>meridian</b></span>`;
   return `${stats}<span class="grow"></span><span class="stat">${icon('Calendar')}${esc(fdate())}</span>
-    <span class="speed">${sp}</span>${p >= 0 && started ? `<button data-a="diplo" aria-pressed="${view.mode === 'diplomacy'}" title="${esc(t('diploMap'))} (D)" aria-label="${esc(t('diploMap'))}">${icon('Earth')}</button>` : ''}<button data-a="rank" aria-pressed="${rankOpen}" title="${esc(t('ranking'))}" aria-label="${esc(t('ranking'))}">${icon('Trophy')}</button><button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="sound" aria-pressed="${soundOpen}" title="${esc(t('sound'))} (M)" aria-label="${esc(t('sound'))}">${icon(audio.settings.muted ? 'VolumeX' : 'Volume2')}</button><button data-a="lang">${icon('Languages')}${esc(t('lang'))}</button>${updateButton()}`;
+    <span class="speed">${sp}</span>${started ? `<button data-a="modeMenu" aria-pressed="${modeMenu || view.mode !== 'political'}" title="${esc(t('mapMode'))} (L)" aria-label="${esc(t('mapMode'))}">${icon('Layers')}</button>` : ''}<button data-a="rank" aria-pressed="${rankOpen}" title="${esc(t('ranking'))}" aria-label="${esc(t('ranking'))}">${icon('Trophy')}</button><button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="sound" aria-pressed="${soundOpen}" title="${esc(t('sound'))} (M)" aria-label="${esc(t('sound'))}">${icon(audio.settings.muted ? 'VolumeX' : 'Volume2')}</button><button data-a="lang">${icon('Languages')}${esc(t('lang'))}</button>${updateButton()}`;
 }
 
 function updateButton(): string {
@@ -1084,6 +1303,23 @@ function recruitButton(p: number): string {
   const blocked = capitalBesieged(s, p) && recruitCell(s, p) < 0;
   const tip = blocked ? t('ev_recruitFailed_besieged') : t('recruitHint', { men: fmt(size), upkeep: fmt(upkeep) }) + (capitalBesieged(s, p) ? ' ' + t('recruitElsewhere') : '');
   return `<button data-a="recruit" ${blocked ? 'disabled' : ''} title="${esc(tip)}">${icon('Plus')}${esc(t('recruit', { cost: fmt(recruitCost(s, p, size || ARMY_SIZE)) }))}</button>`;
+}
+
+/** Weitere Truppengattungen, sobald ihre Technologie erforscht ist. */
+function kindButtons(p: number): string {
+  if (!s.cities) return '';
+  const size = Math.min(ARMY_SIZE, Math.max(0, Math.floor(s.countries[p].manpower))) || ARMY_SIZE;
+  return UNIT_KINDS.map((u: UnitKind, i) => {
+    if (u === 'inf' || unitWhy(s, u)) return '';
+    const cost = recruitCost(s, p, size, u);
+    return `<button data-a="recruitKind" data-v="${i}" ${s.countries[p].treasury < cost ? 'disabled' : ''} title="${esc(t('ud_' + u))}">${icon(U_ICON[u] as keyof typeof ICONS)}${esc(t('u_' + u))} (${fmt(cost)})</button>`;
+  }).join('');
+}
+
+/** Gattung, Erfahrung und General einer einzelnen gewählten Armee. */
+function armyExtra(a: GameState['armies'][number]): string {
+  const g = a.gen;
+  return `<dl><dt>${esc(t('u_' + (a.kind ?? 'inf')))}</dt><dd>${esc(t('xp'))} ${Math.round((a.xp ?? 0) * 100)} %</dd>${g ? `<dt>★ ${esc(g.name)}</dt><dd title="${esc(t('gtd_' + g.trait))}">${esc(t('gt_' + g.trait))}, ${esc(t('genLevel', { n: generalLevel(g.xp) }))}</dd>` : ''}</dl>${g ? '' : generalPicker(winCtx(), a.id)}`;
 }
 
 /** Söldner: ohne Rekruten, teuer in Anwerbung und Unterhalt. */
@@ -1192,7 +1428,7 @@ function sidePanel(): string {
     const men = list.reduce((x, a) => x + a.strength, 0);
     out.push(`<h2>${icon('Shield')}${esc(t(list.length === 1 ? 'army1' : 'armies', { n: list.length, men: fmt(men) }))}</h2><p class="hint">${esc(t(touchUI() ? 'armyHintT' : 'armyHint'))}</p>
       <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t('autoHint'))}">${icon('Swords')}${esc(t('auto'))}</button></div>
-      <div class="row"><button data-a="merge" ${list.length < 2 ? 'disabled' : ''}>${esc(t('merge'))}</button><button data-a="split">${esc(t('split'))}</button><button data-a="disband">${esc(t('disband'))}</button><button data-a="stop">${esc(t('stop'))}</button><button data-a="deselect">${esc(t('deselect'))}</button></div>${focusRow(list)}`);
+      <div class="row"><button data-a="merge" ${list.length < 2 ? 'disabled' : ''}>${esc(t('merge'))}</button><button data-a="split">${esc(t('split'))}</button><button data-a="disband">${esc(t('disband'))}</button><button data-a="stop">${esc(t('stop'))}</button><button data-a="deselect">${esc(t('deselect'))}</button></div>${focusRow(list)}${s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : ''}`);
   }
   const c = view.selectedCountry;
   if (c >= 0) {
@@ -1206,17 +1442,17 @@ function sidePanel(): string {
       <dt>${esc(t('army'))}</dt><dd>${fmt(st.armyStrength)}</dd>
       ${c !== p && p >= 0 ? `<dt title="${esc(t('strengthHint'))}">${esc(t('strength'))}</dt><dd title="${esc(t('strengthHint'))}">${esc(t(strengthWord(c, p)))}</dd>` : ''}
       ${c === p ? '' : p >= 0 && atWar(s, p, c) ? `<dt>${esc(t('atWar'))}</dt><dd>⚔</dd>${warRow(c)}` : p >= 0 && hasTruce(s, p, c) ? `<dt>${esc(t('truce'))}</dt><dd>✓</dd>` : ''}
-      ${diploRows(c)}</dl>` : ''}${c === p ? historyChart(false) : ''}`);
+      ${diploRows(c)}${countryRows(winCtx(), c)}</dl>` : ''}${c === p ? historyChart(false) : ''}`);
     if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>${unrestHint(c)}`);
     else if (started && p >= 0) {
-      if (c === p) out.push(`<div class="row">${recruitButton(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div>${projectList(p)}`);
-      else out.push(diploButtons(c));
+      if (c === p) out.push(`<div class="row">${recruitButton(p)}${kindButtons(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div>${projectList(p)}`);
+      else out.push(diploButtons(c), foreignButtons(winCtx(), c));
     }
   } else if (started && p >= 0 && !selected.size) {
     out.push(situation());
     out.push(warList());
     out.push(armyList());
-    out.push(`<div class="row">${recruitButton(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div><details class="help"><summary>${esc(t('controls'))}</summary><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p></details>`);
+    out.push(`<div class="row">${recruitButton(p)}${kindButtons(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div><details class="help"><summary>${esc(t('controls'))}</summary><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p>${s.cities ? `<p class="hint">${esc(t('keys2'))}</p>` : ''}</details>`);
   }
   return out.join('');
 }
@@ -1257,7 +1493,7 @@ function unrestHint(c: number): string {
 
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number }[] = [];
+  const items: { cls: string; text: string; c?: number; w?: WindowId }[] = [];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   for (const x of s.countries) {
     if (x.alive || x.unrestFrom !== p || (x.unrestUntil ?? -1) <= s.day) continue;
@@ -1265,11 +1501,19 @@ function situation(): string {
     items.push({ cls: ok ? 'good' : 'bad', text: t(ok ? 'sit_unrestHeld' : 'sit_unrest', { c: name(x.id), date: fdate(x.unrestUntil ?? 0), men: fmt(ARMY_SIZE * UNREST_GARRISON) }), c: x.id });
   }
   const we = s.worldEvent;
-  if (we) items.push({ cls: we.kind === 'boom' ? 'good' : 'bad', text: t('sit_world_' + we.kind, { cont: we.continent ? t('cont_' + we.continent) : '', date: fdate(we.until) }) });
+  if (we) items.push({ cls: we.kind === 'boom' || we.kind === 'breakthrough' ? 'good' : 'bad', text: t('sit_world_' + we.kind, { cont: we.continent ? t('cont_' + we.continent) : '', date: fdate(we.until) }) });
   if (k.treasury < 0) items.push({ cls: 'bad', text: t('sit_broke') });
   else if (st.upkeep > st.income) items.push({ cls: 'bad', text: t('sit_loss', { v: fmt(st.upkeep - st.income) }) });
   // Fast das ganze Einkommen geht für den Unterhalt drauf, obwohl Frieden herrscht: auflösen spart Gold.
   else if (st.income > 0 && st.upkeep >= 0.85 * st.income && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'bad', text: t('sit_upkeep', { pct: Math.round((st.upkeep / st.income) * 100) }) });
+  if (s.cities) {
+    if (s.council && !s.council.vote) items.push({ cls: 'good', text: t('sit_council'), w: 'council' });
+    if (!k.research && (k.techs?.length ?? 0) < 32) items.push({ cls: 'good', text: t('sit_research'), w: 'research' });
+    if ((k.stab ?? 60) < 40) items.push({ cls: 'bad', text: t('sit_stab', { v: Math.round(k.stab ?? 60) }), w: 'state' });
+    const short = ([0, 1, 2] as Res[]).filter((r) => surplus(s, p, r) < 0);
+    if (short.length) items.push({ cls: 'bad', text: t('sit_short', { r: short.map((r) => t('res_' + r)).join(', ') }), w: 'trade' });
+    if ((k.blockade ?? 0) > 0.02) items.push({ cls: 'bad', text: t('blockaded', { v: Math.round(k.blockade! * 100) }), w: 'military' });
+  }
   if (k.threat >= THREAT_COALITION - 10) items.push({ cls: 'bad', text: t('sit_threat', { n: Math.round(k.threat), max: THREAT_COALITION }) });
   if ((k.weary ?? 0) >= 0.5) items.push({ cls: 'bad', text: t('sit_weary', { n: Math.round((k.weary ?? 0) * 100) }) });
   // Wer hält Kernland, ohne dass Krieg herrscht? Zurückholen geht nur mit einem neuen Krieg.
@@ -1326,10 +1570,15 @@ function situation(): string {
       if (partner !== undefined) items.unshift({ cls: 'good', text: t('sit_partner', { c: name(partner) }), c: partner });
     }
   }
+  if (s.cities) {
+    const big = citiesOf(s, p);
+    if (big.some((i) => buildBlock(s, p, i, 'factory') === '' || buildBlock(s, p, i, 'university') === '')) items.push({ cls: 'good', text: t('sit_city'), w: 'cities' });
+    if (pactsOf(s, p).length < pactSlots(s, p) && s.countries.some((x) => x.alive && pactBlock(s, p, x.id) === '')) items.push({ cls: 'good', text: t('sit_pact'), w: 'trade' });
+  }
   if (canInvest(s, p) && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
   if (!k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });
   if (!items.length) return '';
-  const rows = items.slice(0, 6).map((x) => x.c !== undefined
+  const rows = items.slice(0, 7).map((x) => x.w ? `<li class="${x.cls}"><button class="link" data-a="win" data-v="${WINDOWS.indexOf(x.w)}">${esc(x.text)}</button></li>` : x.c !== undefined
     ? `<li class="${x.cls}"><button class="link" data-a="pick" data-v="${x.c}">${esc(x.text)}</button></li>`
     : `<li class="${x.cls}">${esc(x.text)}</li>`).join('');
   return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2><ul class="sit">${rows}</ul>`;
@@ -1486,7 +1735,8 @@ function goalPicker(c: number): string {
     extra = GOAL_YEARS.map((y) => `<button data-a="goalYears" data-v="${y}" aria-pressed="${cur === y}">${esc(t('years', { n: y }))}</button>`).join('');
   }
   const aggr = AGGRESSION.map((_, i) => `<button data-a="aggr" data-v="${i}" aria-pressed="${aggression === i}">${esc(t('aggr_' + i))}</button>`).join('');
-  return `<p class="goalhead">${icon('Target')}${esc(t('goalPick'))}</p><div class="row goals">${goals}</div>${extra ? `<div class="row goals">${extra}</div>` : ''}<p class="hint">${esc(t('goalDesc_' + g))}</p>
+  const modes = START_MODES.map((m, i) => `<button data-a="mode" data-v="${i}" aria-pressed="${startMode === m}">${esc(t('mode_' + m))}</button>`).join('');
+  return `<p class="goalhead">${icon('Earth')}${esc(t('modePick'))}</p><div class="row goals">${modes}</div><p class="hint">${esc(t('modeDesc_' + startMode))}</p><p class="goalhead">${icon('Target')}${esc(t('goalPick'))}</p><div class="row goals">${goals}</div>${extra ? `<div class="row goals">${extra}</div>` : ''}<p class="hint">${esc(t('goalDesc_' + g))}</p>
     <p class="goalhead">${icon('Swords')}${esc(t('aggrPick'))}</p><div class="row goals">${aggr}</div><p class="hint">${esc(t('aggrDesc_' + aggression))}</p>`;
 }
 
@@ -1500,6 +1750,8 @@ function goalChip(): string {
   if (s.result) v = t(s.result.won ? 'won' : 'lost');
   else if ((gp.type === 'domination' || gp.type === 'continent') && gp.hold) v = t('prog_hold', { n: fmt(Math.max(0, (gp.holdTarget ?? 0) - gp.hold)) });
   else if (gp.type === 'domination' || gp.type === 'continent') v = t('prog_share', { v: pct(gp.value), t: pct(gp.target) });
+  else if (gp.type === 'space') v = t('prog_space', { v: pct(gp.value) });
+  else if (gp.type === 'wonders') v = t('prog_wonders', { v: gp.value, t: gp.target });
   else if (gp.type === 'prosperity') v = t('prog_years', { v: fmt(gp.value / 365), t: (gp.target / 365).toFixed(0) });
   else v = t('prog_days', { n: fmt(Math.max(0, gp.target - gp.value)) }) + (gp.rank ? ' · ' + t('prog_rank', { r: gp.rank }) : '');
   return `<span class="stat" title="${esc(t('goal') + ': ' + t('goalDesc_' + gp.type))}">${icon('Target')}${esc(label)}: <b>${esc(v)}</b></span>`;

@@ -1,0 +1,354 @@
+// Fenster der Erweiterung: Forschung, Städte, Handel, Staat, Militär, Geheimdienst, Weltrat, Weltwunder, Aufträge.
+// Reine Darstellung aus dem Spielstand. Knöpfe tragen ihren Befehl als data-cmd (siehe main.ts).
+
+import {
+  ACHIEVEMENTS, BUILDINGS, BUILD_SLOTS, COURSE_IDS, COURSES, DRAFT, MAX_LEVEL, MISSILE_MAX, MOTIONS, NUKE_MAX, RES_BUDGET, SPY_OPS, TAX, TECHS, TECH_BY_ID, TRAITS, UNITS, UNIT_KINDS, WONDERS, ARMY_SIZE, NONE,
+  airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
+  lobbyCost, missionDef, missionGold, missionProgress, motionCost, needsTarget, pactBlock, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, wonderOwner,
+  type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type UnitKind,
+} from '../sim';
+import { t } from './i18n';
+
+export const WINDOWS = ['research', 'cities', 'trade', 'state', 'military', 'spy', 'council', 'wonders', 'missions'] as const;
+export type WindowId = (typeof WINDOWS)[number];
+export const STRIKES: StrikeKind[] = ['air', 'missile', 'nuke'];
+const BRANCHES: Branch[] = ['military', 'economy', 'society', 'space'];
+const RES: Res[] = [0, 1, 2, 3];
+
+export interface WinCtx {
+  s: GameState;
+  sel: number; // auf der Karte gewähltes Land
+  armies: Set<number>; // gewählte Armeen
+  city: number; // geöffnete Stadt oder -1
+  allCities: boolean;
+  achieved: Set<string>;
+  icon: (n: string) => string;
+  esc: (v: unknown) => string;
+  fmt: (v: number) => string;
+  fdate: (day?: number) => string;
+  name: (id: number) => string;
+  lang: 'de' | 'en';
+}
+
+// ---------- gemeinsame Bausteine ----------
+
+/** Bei diesen Werten ist weniger besser. */
+const LESS_IS_GOOD = new Set<ModKey>(['upkeep', 'admin', 'build', 'oil', 'weary', 'threat']);
+const signed = (v: number, digits = 0) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(digits);
+
+/** Wirkungen als Text, z. B. „+5 % Kampfkraft, −10 % Unterhalt“. */
+export function fxText(fx: Fx): string {
+  return Object.entries(fx).filter(([, v]) => v).map(([k, v]) => (k === 'slots' || k === 'stab' ? signed(v!) : signed(Math.round(v! * 100)) + ' %') + ' ' + t('fx_' + k)).join(', ');
+}
+function fxHtml(fx: Fx, c: WinCtx): string {
+  const list = Object.entries(fx).filter(([, v]) => v) as [ModKey, number][];
+  if (!list.length) return `<span class="hint">${c.esc(t('fxNone'))}</span>`;
+  return list.map(([k, v]) => `<span class="fx ${(v > 0) !== LESS_IS_GOOD.has(k) ? 'good' : 'bad'}">${c.esc(fxText({ [k]: v }))}</span>`).join(' ');
+}
+const cmdBtn = (c: WinCtx, label: string, cmd: Command, why = '', title = '', cls = '', pressed?: boolean): string =>
+  `<button data-cmd="${c.esc(JSON.stringify(cmd))}" ${why ? 'disabled' : ''} class="${cls}" ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} title="${c.esc([why, title].filter(Boolean).join(' · '))}">${label}</button>`;
+const bar = (v: number, cls = '') => `<span class="bar ${cls}"><i style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>`;
+const hint = (c: WinCtx, text: string, cls = '') => `<p class="hint ${cls}">${c.esc(text)}</p>`;
+const flag = (c: WinCtx, id: number) => { const k = c.s.countries[id].color; return `<span class="flag" style="background:rgb(${k[0]},${k[1]},${k[2]})"></span>`; };
+export const cityName = (s: GameState, i: number, lang: 'de' | 'en') => s.cities?.[i]?.[lang] ?? '?';
+export const motionName = (kind: string, target: number, name: (id: number) => string) => t('m_' + kind, { c: target >= 0 ? name(target) : '…' });
+
+// ---------- Forschung ----------
+
+function research(c: WinCtx): string {
+  const { s, esc } = c, p = s.player, k = s.countries[p];
+  const rate = Math.max(0.01, researchRate(s, p));
+  const cur = k.research;
+  const queue = new Set(k.resQueue ?? []);
+  const head = cur
+    ? `<div class="now"><b>${c.icon('FlaskConical')}${esc(t('resNow', { tech: t('tech_' + cur.id) }))}</b><span class="hint">${esc(t('resLeft', { n: Math.max(1, Math.ceil(cur.left / rate)) }))}</span>${bar(1 - cur.left / cur.total)}</div>`
+    : hint(c, t('resNone'), 'warn');
+  const next = (k.resQueue ?? []).filter((x) => x !== cur?.id);
+  const budget = `<div class="row"><span class="lbl">${esc(t('resBudget'))}</span>${RES_BUDGET.map((_, i) => cmdBtn(c, esc(t('rb_' + i)), { t: 'resBudget', level: i }, '', '', '', (k.resBudget ?? 0) === i)).join('')}</div>`;
+  const cols = BRANCHES.map((b) => `<section><h3>${esc(t('br_' + b))}</h3>${TECHS.filter((x) => x.branch === b).map((x) => {
+    const done = hasTech(s, p, x.id), now = cur?.id === x.id, open = x.need.every((n) => hasTech(s, p, n));
+    const state = done ? 'done' : now ? 'cur' : queue.has(x.id) ? 'queued' : open ? 'open' : 'locked';
+    const cost = techCost(s, x.id), days = Math.max(1, Math.ceil((now ? cur!.left : cost) / rate));
+    const unlock = t('tu_' + x.id) !== 'tu_' + x.id ? t('tu_' + x.id) : '';
+    const what = [unlock, fxText(x.fx)].filter(Boolean).join('. ');
+    const known = s.countries.reduce((n, q) => n + (q.alive && q.techs?.includes(x.id) ? 1 : 0), 0);
+    const tip = [x.need.length && !open ? t('wb_tech', { tech: x.need.filter((n) => !hasTech(s, p, n)).map((n) => t('tech_' + n)).join(', ') }) : '', t('resKnown', { n: known })].filter(Boolean).join(' · ');
+    return `<button class="tech ${state}" ${done ? 'disabled' : ''} data-cmd="${esc(JSON.stringify({ t: 'research', id: x.id }))}" title="${esc(tip)}"><b>${done ? '✓ ' : ''}${esc(t('tech_' + x.id))}</b><span>${esc(what)}</span><em>${esc(done ? t('resDone') : t('resDays', { n: days }))}</em></button>`;
+  }).join('')}</section>`).join('');
+  return `${head}${next.length ? hint(c, t('resQueue', { list: next.map((x) => t('tech_' + x)).join(', ') })) : ''}<p class="hint">${esc(t('resRate', { v: c.fmt(rate) }))}</p>${budget}<div class="tree">${cols}</div>${hint(c, t('resHint'))}`;
+}
+
+// ---------- Städte ----------
+
+export const B_ICON: Record<BuildingId, string> = { factory: 'Factory', barracks: 'Tent', fort: 'Castle', university: 'GraduationCap', port: 'Anchor', airbase: 'Plane' };
+const CITY_SHOW = 10;
+
+function cityBuildings(c: WinCtx, i: number, wide: boolean): string {
+  const { s, esc, fmt } = c, p = s.player, x = s.cities![i];
+  return BUILDINGS.map((b) => {
+    if (b === 'port' && harborCell(s, i) < 0) return '';
+    const why = buildBlock(s, p, i, b), lvl = x.b[b] ?? 0;
+    const cost = fmt(buildCost(s, p, i, b));
+    const dots = `<span class="dots">${'●'.repeat(lvl)}${'○'.repeat(MAX_LEVEL - lvl)}</span>`;
+    const tip = `${t('b_' + b)}: ${t('bd_' + b)}${why === 'max' ? '' : ' · ' + t('cost', { v: cost })}`;
+    const label = wide ? `${c.icon(B_ICON[b])}<span class="grow"><b>${esc(t('b_' + b))}</b><small>${esc(t('bd_' + b))}</small></span>${dots}<em>${esc(why === 'max' ? '✓' : cost)}</em>` : `${c.icon(B_ICON[b])}${dots}`;
+    return cmdBtn(c, label, { t: 'city', city: i, b }, why ? t('bb_' + why) : '', tip, (wide ? 'bwide' : 'bchip') + (x.job?.b === b ? ' busy' : ''));
+  }).join('');
+}
+
+function cities(c: WinCtx): string {
+  const { s, esc, fmt } = c, p = s.player;
+  const own = citiesOf(s, p).sort((a, b) => s.cities![b].pop - s.cities![a].pop);
+  if (!own.length) return hint(c, t('cityNone'));
+  const jobs = buildJobs(s, p);
+  const row = (i: number) => {
+    const x = s.cities![i];
+    const cap = s.countries[p].capital === x.cell;
+    return `<li class="${i === c.city ? 'open' : ''}"><button class="link" data-a="openCity" data-v="${i}">${cap ? c.icon('Star') : ''}<b>${esc(x[c.lang])}</b><span class="hint">${esc(t('cityPop', { pop: fmt(x.pop * 1000) }))}${cap ? ' · ' + esc(t('cityCapital')) : ''}</span></button>
+      ${x.job ? `<span class="job">${esc(t('cityBuild', { b: t('b_' + x.job.b), until: t('until', { date: c.fdate(x.job.done) }) }))}</span>` : ''}<div class="chips">${cityBuildings(c, i, i === c.city)}</div></li>`;
+  };
+  const list = c.allCities ? own : own.slice(0, CITY_SHOW);
+  if (own.includes(c.city) && !list.includes(c.city)) list.unshift(c.city);
+  // Schnellbau für große Reiche: größte Stadt, die noch Platz hat
+  const quick = BUILDINGS.map((b) => {
+    const i = own.find((x) => buildBlock(s, p, x, b) === '');
+    const any = i ?? own.find((x) => !['max', 'coast', 'busy'].includes(buildBlock(s, p, x, b))) ?? own[0];
+    const why = i === undefined ? t('bb_' + (buildBlock(s, p, any, b) || 'gold')) : '';
+    return cmdBtn(c, `${c.icon(B_ICON[b])}${esc(t('b_' + b))}`, { t: 'city', city: any, b }, why, `${t('cityAutoB', { b: t('b_' + b) })}: ${cityName(s, any, c.lang)} · ${t('cost', { v: fmt(buildCost(s, p, any, b)) })}`);
+  }).join('');
+  return `<p>${esc(t('cityCount', { n: own.length, jobs, max: BUILD_SLOTS }))}${(s.stats[p].cityIncome ?? 0) > 0.005 ? ' · ' + esc(t('cityBonus', { v: fmt(s.stats[p].cityIncome!) })) : ''}</p>
+    <h3>${esc(t('cityAuto'))}</h3><div class="row">${quick}</div>
+    <ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${hint(c, t('cityHint'))}`;
+}
+
+// ---------- Rohstoffe und Handel ----------
+
+function trade(c: WinCtx): string {
+  const { s, esc, fmt } = c, p = s.player, st = s.stats[p];
+  const others = s.countries.filter((k) => k.alive && k.id !== p).map((k) => k.id).sort((a, b) => relation(s, p, b) - relation(s, p, a) || a - b);
+  const rows = RES.map((r) => {
+    const have = Math.floor(st.sup?.[r] ?? 0), need = st.dem?.[r] ?? 0, d = surplus(s, p, r);
+    const seller = others.find((o) => goodsBlock(s, o, p, r, false) === '');
+    const buyer = others.find((o) => goodsBlock(s, p, o, r, true) === '');
+    const price = fmt(resPrice(s, r));
+    const rn = t('res_' + r);
+    const buy = cmdBtn(c, esc(t('tradeBuy')), { t: 'deal', target: seller ?? 0, r, sell: false }, seller === undefined ? t('tradeNoSeller') : '', seller === undefined ? '' : t('tradeBuyFrom', { r: rn, c: c.name(seller), v: price }));
+    const sell = cmdBtn(c, esc(t('tradeSell')), { t: 'deal', target: buyer ?? 0, r, sell: true }, d < 1 ? t('tb_supply') : buyer === undefined ? t('tradeNoBuyer') : '', buyer === undefined ? '' : t('tradeSellTo', { r: rn, c: c.name(buyer), v: price }));
+    const status = r === 3 ? '' : d < 0 ? `<b class="bad">${esc(t('tradeShort', { n: Math.ceil(-d) }))}</b>` : d > 0 ? `<b class="good">${esc(t('tradeSpare', { n: d }))}</b>` : `<b>${esc(t('tradeOk'))}</b>`;
+    return `<li><span class="res r${r}"></span><span class="grow"><b>${esc(rn)}</b> <span class="hint">${esc(t('tradeHave'))} ${have}${r === 3 ? '' : ` · ${esc(t('tradeNeed'))} ${Math.ceil(need)}`}</span><small>${esc(t('resHint_' + r))}</small></span>${status}${buy}${sell}</li>`;
+  }).join('');
+  const pacts = pactsOf(s, p), max = pactSlots(s, p);
+  const mine = pacts.map((x) => { const o = x.a === p ? x.b : x.a; return `<li>${flag(c, o)}<button class="link grow" data-a="pick" data-v="${o}">${esc(c.name(o))}</button>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: o, r: -1 })}</li>`; }).join('');
+  const offers = pacts.length >= max ? [] : others.filter((o) => pactBlock(s, p, o) === '').sort((a, b) => s.stats[b].income - s.stats[a].income).slice(0, 5);
+  // gleiche Verträge zusammenfassen
+  const deals = new Map<string, { o: number; r: Res; sell: boolean; n: number }>();
+  for (const x of s.trades ?? []) {
+    if (x.r < 0 || (x.a !== p && x.b !== p)) continue;
+    const sell = x.a === p, o = sell ? x.b : x.a, key = `${o}|${x.r}|${sell}`;
+    const e = deals.get(key) ?? { o, r: x.r as Res, sell, n: 0 };
+    e.n++;
+    deals.set(key, e);
+  }
+  const contracts = [...deals.values()].map((d) => `<li><span class="res r${d.r}"></span><span class="grow">${esc(t(d.sell ? 'contractSell' : 'contractBuy', { n: d.n, r: t('res_' + d.r), c: c.name(d.o) }))}</span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: d.o, r: d.r })}</li>`).join('');
+  return `<h3>${esc(t('tradeRes'))}</h3><ul class="rows">${rows}</ul>
+    <h3>${esc(t('pacts', { n: pacts.length, max }))}</h3>${mine ? `<ul class="rows">${mine}</ul>` : ''}
+    ${offers.length ? `<div class="row">${offers.map((o) => cmdBtn(c, `${c.icon('Handshake')}${esc(t('pactOffer', { c: c.name(o) }))}`, { t: 'pact', target: o })).join('')}</div>` : pacts.length < max ? hint(c, t('pactNone')) : ''}${hint(c, t('pactHint'))}
+    ${contracts ? `<h3>${esc(t('contracts'))}</h3><ul class="rows">${contracts}</ul>` : ''}${hint(c, t('tradeSum', { a: fmt(st.tradeIncome ?? 0), b: fmt(st.tradeCost ?? 0) }))}`;
+}
+
+// ---------- Staat ----------
+
+function state(c: WinCtx): string {
+  const { s, esc, fmt } = c, p = s.player, k = s.countries[p];
+  const now = Math.round(k.stab ?? 60), tg = stabTarget(s, p);
+  const wait = (k.nextPolicy ?? 0) > s.day ? t('policyWait', { date: c.fdate(k.nextPolicy) }) : '';
+  const parts = tg.parts.map((x) => `<span class="fx ${x.v > 0 ? 'good' : 'bad'}">${esc(t('sp_' + x.key))} ${signed(x.v)}</span>`).join(' ');
+  const policy = (key: 'tax' | 'draft', table: Record<string, Fx>) => `<h3>${esc(t(key))}</h3><div class="row">${[-1, 0, 1].map((v) => cmdBtn(c, `<span><b>${esc(t(`${key}_${v}`))}</b><small>${esc(fxText(table[String(v)]) || t('fxNone'))}</small></span>`, { t: key, v } as Command, (k[key] ?? 0) === v ? '' : wait, '', 'opt', (k[key] ?? 0) === v)).join('')}</div>`;
+  const cwait = (k.nextCourse ?? 0) > s.day ? t('policyWait', { date: c.fdate(k.nextCourse) }) : '';
+  const cost = courseCost(s, p);
+  const course = COURSE_IDS.map((id) => {
+    const on = (k.course ?? 'balance') === id;
+    return cmdBtn(c, `<span><b>${esc(t('c_' + id))}</b><small>${esc(fxText(COURSES[id]) || t('fxNone'))}</small></span>`, { t: 'course', id }, on || canCourse(s, p, id) ? '' : cwait || t('bb_gold'), '', 'opt', on);
+  }).join('');
+  return `<div class="now"><b>${c.icon('Heart')}${esc(t('stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>${hint(c, t('stabHint'))}
+    ${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}
+    <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}`;
+}
+
+// ---------- Militär ----------
+
+export const U_ICON: Record<UnitKind, string> = { inf: 'Users', mtn: 'Mountain', art: 'Crosshair', tank: 'Truck', fleet: 'Ship' };
+export const K_ICON: Record<StrikeKind, string> = { air: 'Plane', missile: 'Rocket', nuke: 'Radiation' };
+
+/** Warum sich eine Gattung nicht aufstellen lässt ('' = geht). */
+export function unitWhy(s: GameState, kind: UnitKind): string {
+  const p = s.player, u = UNITS[kind];
+  if (u.tech && !hasTech(s, p, u.tech)) return t('uNeedTech', { tech: t('tech_' + u.tech) });
+  if (!canRecruitKind(s, p, kind)) return t('uNeedPort');
+  return '';
+}
+
+/** Knöpfe zum Aufstellen eines Generals, wenn genau eine eigene Armee ohne General gewählt ist. */
+export function generalPicker(c: Pick<WinCtx, 's' | 'esc' | 'fmt' | 'icon'>, id: number): string {
+  const { s, esc, fmt } = c, p = s.player;
+  const ok = canAppoint(s, p, id), full = generalCount(s, p) >= generalSlots(s, p);
+  const why = ok ? '' : full ? t('generals', { n: generalCount(s, p), max: generalSlots(s, p) }) : t('bb_gold');
+  return `<p class="hint">${c.icon('Medal')} ${esc(t('genAppoint', { v: fmt(generalCost(s, p)) }))}</p><div class="row">${TRAITS.map((x) => `<button ${ok ? '' : 'disabled'} title="${esc([why, t('gtd_' + x)].filter(Boolean).join(' · '))}" data-cmd="${esc(JSON.stringify({ t: 'general', id, trait: x }))}">${esc(t('gt_' + x))}</button>`).join('')}</div>`;
+}
+
+function military(c: WinCtx): string {
+  const { s, esc, fmt } = c, p = s.player, k = s.countries[p];
+  const size = Math.min(ARMY_SIZE, Math.max(0, Math.floor(k.manpower))) || ARMY_SIZE;
+  const units = UNIT_KINDS.map((u, i) => {
+    const why = unitWhy(s, u), cost = recruitCost(s, p, size, u);
+    return `<li>${c.icon(U_ICON[u])}<span class="grow"><b>${esc(t('u_' + u))}</b> <span class="hint">${esc(t('uHave', { n: s.armies.reduce((n, a) => n + (a.owner === p && (a.kind ?? 'inf') === u ? 1 : 0), 0) }))}</span><small>${esc(t('ud_' + u))}</small></span><button data-a="recruitKind" data-v="${i}" ${why || k.treasury < cost ? 'disabled' : ''} title="${esc(why || (k.treasury < cost ? t('bb_gold') : ''))}">${esc(why || `${t('raise')} (${fmt(cost)})`)}</button></li>`;
+  }).join('');
+  const gens = s.armies.filter((a) => a.owner === p && a.gen).map((a) => `<li>${c.icon('Medal')}<button class="link grow" data-a="selArmy" data-v="${a.id}"><b>${esc(a.gen!.name)}</b> <span class="hint">${esc(t('gt_' + a.gen!.trait))}: ${esc(t('gtd_' + a.gen!.trait))}</span></button><span>${esc(t('genLevel', { n: generalLevel(a.gen!.xp) }))}</span></li>`).join('');
+  const picked = [...c.armies].map((id) => s.armies.find((a) => a.id === id)).filter((a) => a && a.owner === p);
+  const count: Record<StrikeKind, string> = { air: `${k.air ?? 0} / ${airCap(s, p)}`, missile: `${k.missiles ?? 0} / ${MISSILE_MAX}`, nuke: `${k.nukes ?? 0} / ${NUKE_MAX}` };
+  const need: Record<StrikeKind, string> = { air: 'flight', missile: 'missiles', nuke: 'nuclear' };
+  const war = enemiesOf(s, p).length > 0;
+  const arms = STRIKES.map((w, i) => {
+    const b = weaponBlock(s, p, w), why = b ? t('wb_' + b, { tech: t('tech_' + need[w]) }) : '';
+    const n = w === 'air' ? k.air ?? 0 : w === 'missile' ? k.missiles ?? 0 : k.nukes ?? 0;
+    const ready = w === 'air' ? k.airReady ?? 0 : k.msReady ?? 0;
+    const no = !n ? t('sb_none') : !war ? t('sb_peace') : ready > s.day ? t('sb_wait', { date: c.fdate(ready) }) : '';
+    return `<li>${c.icon(K_ICON[w])}<span class="grow"><b>${esc(t('k_' + w))}</b> <span class="hint">${count[w]}</span><small>${esc(t('kd_' + w))}</small></span>${cmdBtn(c, esc(b === 'tech' ? why : t('buyW', { v: fmt(weaponCost(s, p, w)) })), { t: 'weapon', kind: w }, why)}${n ? `<button class="war" data-a="aim" data-v="${i}" ${no ? 'disabled' : ''} title="${esc(no)}">${c.icon('Crosshair')}${esc(t(w === 'air' ? 'aimAir' : w === 'missile' ? 'aimMissile' : 'aimNuke'))}</button>` : ''}</li>`;
+  }).join('');
+  return `${(k.blockade ?? 0) > 0.005 ? hint(c, t('blockaded', { v: Math.round(k.blockade! * 100) }), 'bad') : ''}<ul class="rows">${units}</ul>${hint(c, t('combined'))}
+    <h3>${esc(t('generals', { n: generalCount(s, p), max: generalSlots(s, p) }))}</h3>${gens ? `<ul class="rows">${gens}</ul>` : hint(c, t('genNone'))}${picked.length === 1 && !picked[0]!.gen ? generalPicker(c, picked[0]!.id) : ''}${hint(c, t('genHint'))}
+    <h3>${esc(t('weapons'))}</h3><ul class="rows">${arms}</ul>`;
+}
+
+// ---------- Geheimdienst ----------
+
+function spy(c: WinCtx): string {
+  const { s, esc, fmt } = c, p = s.player, k = s.countries[p];
+  const cost = spyCost(s, p);
+  const target = c.sel >= 0 && c.sel !== p && s.countries[c.sel].alive ? c.sel : -1;
+  const near = [...new Set([...enemiesOf(s, p), ...ranking(s).slice(0, 5).map((r) => r.id), ...s.stats[p].neighbors])].filter((x) => x !== p && x !== NONE && s.countries[x]?.alive).slice(0, 12);
+  const pick = `<h3>${esc(t('spyPick'))}</h3><div class="row">${near.map((x) => `<button data-a="spyPick" data-v="${x}" aria-pressed="${x === target}">${flag(c, x)}${esc(c.name(x))}</button>`).join('')}${target >= 0 && !near.includes(target) ? `<button aria-pressed="true" data-a="spyPick" data-v="${target}">${flag(c, target)}${esc(c.name(target))}</button>` : ''}</div>`;
+  let body = '';
+  if (k.spy) body = `<div class="now"><b>${c.icon('Eye')}${esc(t('spyRun', { op: t('op_' + k.spy.op), c: c.name(k.spy.target), date: c.fdate(k.spy.done) }))}</b>${bar(1 - (k.spy.done - s.day) / 45)}</div>`;
+  else if ((k.spyNext ?? 0) > s.day) body = hint(c, t('spyWait', { date: c.fdate(k.spyNext) }), 'warn');
+  const ops = target < 0 ? hint(c, t('spyNoTarget')) : `<p><b>${esc(t('spyChance', { v: Math.round(spyChance(s, p, target) * 100) }))}</b> <span class="hint">${esc(t('techCount'))}: ${s.countries[target].techs?.length ?? 0} · ${esc(t('stab'))}: ${Math.round(s.countries[target].stab ?? 60)}</span></p><ul class="rows">${SPY_OPS.map((op) => `<li><span class="grow"><b>${esc(t('op_' + op))}</b><small>${esc(t('opd_' + op))}</small></span>${cmdBtn(c, esc(t('spyGo')), { t: 'spy', target, op }, canSpy(s, p, target) ? '' : k.spy ? t('spyRun', { op: t('op_' + k.spy.op), c: c.name(k.spy.target), date: c.fdate(k.spy.done) }) : (k.spyNext ?? 0) > s.day ? t('spyWait', { date: c.fdate(k.spyNext) }) : t('bb_gold'))}</li>`).join('')}</ul>`;
+  return `${body}${hint(c, t('spyIntro', { v: fmt(cost) }))}${pick}${ops}`;
+}
+
+// ---------- Weltrat ----------
+
+function council(c: WinCtx): string {
+  const { s, esc, fmt } = c, p = s.player, k = s.countries[p], m = s.council;
+  let now: string;
+  if (m) {
+    const v = tally(s), sum = Math.max(1, v.yes + v.no);
+    const no = !m.vote ? t('sit_council') : Math.abs(m.lobby ?? 0) >= 3 ? '3 / 3' : k.treasury < lobbyCost(s, p) ? t('bb_gold') : '';
+    now = `<div class="now"><b>${c.icon('Vote')}${esc(motionName(m.kind, m.target, c.name))}</b><span class="hint">${esc(t('md_' + m.kind))} · ${esc(t('councilNow', { date: c.fdate(m.until) }))}</span>${bar(v.yes / sum, v.yes > v.no ? 'ok' : 'low')}<span>${esc(t('votes', { yes: v.yes, no: v.no }))} · ${esc(t('yourVotes', { n: votesOf(s, p) }))}</span></div>
+      <div class="row">${cmdBtn(c, esc(t('voteYes')), { t: 'vote', yes: true }, '', '', '', m.vote === 1)}${cmdBtn(c, esc(t('voteNo')), { t: 'vote', yes: false }, '', '', '', m.vote === -1)}${cmdBtn(c, `${c.icon('Coins')}${esc(t('lobby', { v: fmt(lobbyCost(s, p)) }))}`, { t: 'lobby' }, no, t('lobbyHint'))}</div>${hint(c, t('lobbyHint'))}`;
+  } else now = hint(c, t('councilNext', { date: c.fdate(Math.max(s.day, s.nextMotion ?? 300)) }) + ' ' + t('yourVotes', { n: votesOf(s, p) }));
+  const act = (s.resolutions ?? []).map((r) => `<li><span class="grow"><b>${esc(motionName(r.kind, r.target, c.name))}</b><small>${esc(t('md_' + r.kind))}</small></span><span class="hint">${esc(t('until', { date: c.fdate(r.until) }))}</span></li>`).join('');
+  const from = Math.max(150, (s.nextMotion ?? 300) - 300);
+  const sel = c.sel >= 0 && s.countries[c.sel].alive ? c.sel : -1;
+  const list = MOTIONS.map((kind) => {
+    const tg = needsTarget(kind) ? (kind === 'sanction' && sel === p ? -1 : sel) : -1;
+    const ok = canPropose(s, p, kind, tg);
+    const why = ok ? '' : m ? t('councilNow', { date: c.fdate(m.until) }) : s.day < from ? t('proposeWait', { date: c.fdate(from) }) : needsTarget(kind) && tg < 0 ? t('proposeHint') : (s.resolutions ?? []).some((r) => r.kind === kind && r.target === tg) ? t('tb_have') : t('bb_gold');
+    return `<li><span class="grow"><b>${esc(motionName(kind, tg, c.name))}</b><small>${esc(t('md_' + kind))}</small></span>${cmdBtn(c, esc(t('propose', { v: fmt(motionCost(s, p)) })), { t: 'motion', kind, target: tg }, why)}</li>`;
+  }).join('');
+  return `${now}<h3>${esc(t('councilActive'))}</h3>${act ? `<ul class="rows">${act}</ul>` : hint(c, t('councilNone'))}
+    <h3>${esc(t('propose', { v: fmt(motionCost(s, p)) }))}</h3>${hint(c, t('proposeHint') + (!m && s.day < from ? ' ' + t('proposeWait', { date: c.fdate(from) }) : ''))}<ul class="rows">${list}</ul>`;
+}
+
+// ---------- Weltwunder ----------
+
+function wonders(c: WinCtx): string {
+  const { s, esc, fmt } = c, p = s.player, k = s.countries[p];
+  const cost = fmt(wonderCost(s, p));
+  const rows = WONDERS.map((w) => {
+    const o = wonderOwner(s, w.id), mine = k.wonder?.id === w.id, b = wonderBlock(s, p, w.id);
+    const rival = s.countries.find((x) => x.id !== p && x.alive && x.wonder?.id === w.id);
+    const right = o >= 0 ? `<b class="${o === p ? 'good' : ''}">${esc(o === p ? t('wonderYou') : t('wonderBy', { c: c.name(o) }))}</b>`
+      : mine ? `<b>${esc(t('wonderUntil', { date: c.fdate(k.wonder!.done) }))}</b>`
+      : cmdBtn(c, esc(t('wonderBuild', { v: cost })), { t: 'wonder', id: w.id }, b ? t('wob_' + b, { tech: t('tech_' + w.tech), v: cost }) : '');
+    const note = o < 0 && !mine ? [b === 'tech' ? t('wob_tech', { tech: t('tech_' + w.tech) }) : '', rival ? t('wonderRival', { c: c.name(rival.id) }) : ''].filter(Boolean).join(' · ') : '';
+    return `<li class="${o === p ? 'mine' : ''}">${c.icon('Star')}<span class="grow"><b>${esc(t('wo_' + w.id))}</b><small>${fxHtml(w.fx, c)}</small>${note ? `<small>${esc(note)}</small>` : ''}</span>${right}</li>`;
+  }).join('');
+  return `${hint(c, t('wonderHint'))}<ul class="rows">${rows}</ul>`;
+}
+
+// ---------- Aufträge und Erfolge ----------
+
+const A_ICON: Record<string, string> = { swords: 'Swords', flag: 'Flag', building: 'Building2', flask: 'FlaskConical', star: 'Star', rocket: 'Rocket', trade: 'ArrowLeftRight', handshake: 'Handshake', crown: 'Crown', heart: 'Heart', ship: 'Ship', tank: 'Truck', plane: 'Plane', eye: 'Eye', globe: 'Earth', medal: 'Medal', coins: 'Coins' };
+
+export const missionName = (id: string, goal: string) => t('mi_' + id, { n: goal });
+function missions(c: WinCtx): string {
+  const { s, esc, fmt } = c;
+  const wait = (s.missionSwap ?? 0) > s.day ? t('swapWait', { date: c.fdate(s.missionSwap) }) : '';
+  const list = (s.missions ?? []).map((m, i) => {
+    const { have, goal } = missionProgress(s, m), r = missionDef(m.id).reward;
+    return `<li>${c.icon('Target')}<span class="grow"><b>${esc(missionName(m.id, fmt(goal)))}</b><small>${esc(fmt(have))} / ${esc(fmt(goal))} · ${esc(t('rw_' + r, { v: fmt(missionGold(s)) }))}</small>${bar(have / Math.max(1e-9, goal), 'ok')}</span>${cmdBtn(c, esc(t('swap')), { t: 'swapMission', i }, wait)}</li>`;
+  }).join('');
+  const got = ACHIEVEMENTS.filter((a) => c.achieved.has(a.id)).length;
+  const ach = ACHIEVEMENTS.map((a) => { const on = c.achieved.has(a.id); return `<li class="${on ? 'on' : ''}" title="${esc(t('ad_' + a.id))}">${c.icon(A_ICON[a.icon])}<span><b>${esc(t('a_' + a.id))}</b><small>${esc(t('ad_' + a.id))}</small></span></li>`; }).join('');
+  return `<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3><ul class="rows">${list}</ul>
+    <h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3><ul class="ach">${ach}</ul>${hint(c, t('achHint'))}`;
+}
+
+const BODY: Record<WindowId, (c: WinCtx) => string> = { research, cities, trade, state, military, spy, council, wonders, missions };
+export const W_ICON: Record<WindowId, string> = { research: 'FlaskConical', cities: 'Building2', trade: 'ArrowLeftRight', state: 'Scale', military: 'Swords', spy: 'Eye', council: 'Vote', wonders: 'Star', missions: 'ListChecks' };
+
+export function windowHtml(id: WindowId, c: WinCtx): string {
+  return `<h2>${c.icon(W_ICON[id])}${c.esc(t('w_' + id))}<span class="grow"></span><button data-a="win" data-v="-1" aria-label="${c.esc(t('close'))}">${c.icon('X')}</button></h2><div class="winbody w-${id}">${BODY[id](c)}</div>`;
+}
+
+/** Wo wartet etwas auf den Spieler? (Punkt an der Leiste) */
+export function windowAlert(id: WindowId, s: GameState): boolean {
+  const p = s.player, k = s.countries[p];
+  if (!k?.alive) return false;
+  switch (id) {
+    case 'research': return !k.research;
+    case 'trade': return RES.slice(0, 3).some((r) => surplus(s, p, r) < 0);
+    case 'state': return (k.stab ?? 60) < 40;
+    case 'council': return !!s.council && !s.council.vote;
+    default: return false;
+  }
+}
+
+/** Wirkungen einer Wahl bei den neuen Entscheidungen als Text. */
+export function effectText(e: Partial<Record<string, number>>, income: number, cap: number, fmt: (v: number) => string): string {
+  const num = (v: number, show: string) => (v > 0 ? '+' : '−') + show;
+  return Object.entries(e).filter(([, v]) => v).map(([k, v0]) => {
+    const v = v0!, a = Math.abs(v);
+    const show = k === 'gold' ? fmt(a * Math.max(0.5, income)) : k === 'men' ? fmt(a * cap) : k === 'weary' || k === 'research' || k === 'dev' ? String(Math.round(a * 100)) : String(a);
+    return t('ex_' + k, { v: num(v, show) });
+  }).join(', ');
+}
+
+/** Kurzdaten der Erweiterung für das Seitenpanel eines Landes. */
+export function countryRows(c: WinCtx, id: number): string {
+  const { s, esc } = c, k = s.countries[id];
+  if (!s.cities || !k.alive) return '';
+  const st = Math.round(k.stab ?? 60);
+  const rows = [
+    `<dt title="${esc(t('stabHint'))}">${esc(t('stab'))}</dt><dd class="${st < 40 ? 'bad' : st >= 60 ? 'good' : ''}" title="${esc(t('stabHint'))}">${st}</dd>`,
+    `<dt>${esc(t('techCount'))}</dt><dd>${k.techs?.length ?? 0} / ${TECHS.length}</dd>`,
+    `<dt>${esc(t('w_cities'))}</dt><dd>${s.stats[id].cityCount ?? 0}</dd>`,
+    `<dt>${esc(t('course'))}</dt><dd>${esc(t('c_' + (k.course ?? 'balance')))}</dd>`,
+  ];
+  if ((k.air ?? 0) + (k.missiles ?? 0) + (k.nukes ?? 0) > 0) rows.push(`<dt>${esc(t('weaponsRow'))}</dt><dd class="${(k.nukes ?? 0) > 0 && id !== s.player ? 'bad' : ''}">${k.air ?? 0} / ${k.missiles ?? 0} / ${k.nukes ?? 0}</dd>`);
+  if (k.wonders?.length) rows.push(`<dt>${esc(t('w_wonders'))}</dt><dd>${esc(k.wonders.map((w) => t('wo_' + w)).join(', '))}</dd>`);
+  return rows.join('');
+}
+
+/** Knöpfe der Erweiterung im Panel eines fremden Landes. */
+export function foreignButtons(c: WinCtx, id: number): string {
+  const { s, esc, fmt } = c, p = s.player;
+  if (!s.cities || p < 0) return '';
+  const b = pactBlock(s, p, id);
+  const out: string[] = [];
+  if (b === 'have') out.push(cmdBtn(c, `${c.icon('ArrowLeftRight')}${esc(t('ev_pact'))}: ${esc(t('pactEnd'))}`, { t: 'cancelTrade', target: id, r: -1 }));
+  else if (!atWar(s, p, id)) out.push(cmdBtn(c, `${c.icon('ArrowLeftRight')}${esc(t('openTrade'))}`, { t: 'pact', target: id }, b ? t('tb_' + b) : '', t('pactHint')));
+  out.push(`<button data-a="win" data-v="${WINDOWS.indexOf('spy')}" title="${esc(t('spyIntro', { v: fmt(spyCost(s, p)) }))}">${c.icon('Eye')}${esc(t('openSpy'))}</button>`);
+  return `<div class="row">${out.join('')}</div>`;
+}
+export { TECH_BY_ID };

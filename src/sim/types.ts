@@ -28,6 +28,9 @@ export interface Scenario {
   startDate: string; // ISO-Datum des ersten Spieltags
   countries: ScenarioCountry[];
   grid: Uint16Array; // pro Zelle: Länder-ID, WATER oder EMPTY_LAND
+  relief?: Uint8Array; // Gelände je Zelle: 0 Ebene, 1 Gebirge, 2 Wüste, 3 Dschungel, 4 Tundra
+  cities?: [string, string, number, number][]; // [de, en, Zelle, Tsd. Einwohner]
+  deposits?: [number, number][]; // [Rohstoff, Zelle]
 }
 
 export const SCN_WATER = 0xffff;
@@ -68,9 +71,73 @@ export interface Country {
   nextImprove: number; // frühester Spieltag für den nächsten Befehl „Beziehungen verbessern“
   invested?: number; // so oft wurde die Wirtschaft ausgebaut (fehlt in alten Spielständen = 0)
   nextInvest?: number; // frühester Spieltag für den nächsten Ausbau
+  techs?: string[]; // erforschte Technologien
+  research?: { id: string; left: number; total: number };
+  resQueue?: string[]; // vom Spieler vorgemerkte Technologien
+  resBudget?: number; // 0 normal, 1 erhöht, 2 maximal
+  stab?: number; // Stabilität 0…100 (fehlt = 60)
+  tax?: number; // -1 niedrig, 0 normal, 1 hoch
+  draft?: number; // -1 Berufsheer, 0 Wehrpflicht, 1 Mobilmachung
+  course?: CourseId; // Staatskurs
+  nextCourse?: number;
+  wonders?: string[]; // fertige Weltwunder
+  wonder?: { id: string; done: number; paid: number };
+  air?: number; // Luftgeschwader
+  airReady?: number; // ab diesem Tag wieder einsatzbereit
+  missiles?: number;
+  nukes?: number;
+  nukedBy?: number; // hat dieses Land atomar angegriffen
+  spy?: { op: SpyOp; target: number; done: number };
+  blockade?: number; // 0…0.25: Einkommensverlust durch feindliche Flotten
+  supply?: number[]; // Versorgungsgrad 0…1 bei Nahrung, Öl, Eisen (täglich festgehalten, gilt für den nächsten Kampftag)
+  strikeDay?: number; // letzter Generalstreik
+  nextPolicy?: number; // ab diesem Tag lassen sich Steuern und Wehrform wieder ändern
+  msReady?: number; // ab diesem Tag ist wieder ein Raketenstart möglich
+  spyNext?: number; // ab diesem Tag ist wieder ein Geheimdienstauftrag möglich
 }
 
+// ---------- Erweiterung: Forschung, Staat, Städte, Rohstoffe, Truppengattungen ----------
+
+/** Truppengattung; fehlt sie an einer Armee, ist es Infanterie. */
+export type UnitKind = 'inf' | 'tank' | 'art' | 'mtn' | 'fleet';
+export type BuildingId = 'factory' | 'barracks' | 'fort' | 'university' | 'port' | 'airbase';
+/** Rohstoffe: 0 Nahrung, 1 Öl, 2 Eisen, 3 Seltene Erden */
+export type Res = 0 | 1 | 2 | 3;
+export type CourseId = 'balance' | 'military' | 'trade' | 'science' | 'welfare' | 'expansion' | 'isolation';
+export type SpyOp = 'steal' | 'sabotage' | 'unrest' | 'smear';
+export type StrikeKind = 'air' | 'missile' | 'nuke';
+export type GeneralTrait = 'attack' | 'defence' | 'march' | 'siege' | 'morale';
+export type MotionKind = 'sanction' | 'aid' | 'freetrade' | 'science' | 'health' | 'disarm' | 'nonuke';
+
+export interface City {
+  de: string;
+  en: string;
+  cell: number;
+  pop: number; // Tsd. Einwohner
+  b: Partial<Record<BuildingId, number>>; // Stufen 1…3
+  job?: { b: BuildingId; done: number }; // laufender Ausbau
+}
+
+export interface Trade {
+  a: number; // Verkäufer (bei einem Handelsabkommen gleichgestellt)
+  b: number; // Käufer
+  r: Res | -1; // -1: Handelsabkommen
+  since: number;
+}
+
+export interface General { name: string; trait: GeneralTrait; xp: number } // xp in Kampftagen
+
+export interface Mission { id: string; goal: number; from: number; arg?: number }
+
 export interface CountryStats {
+  cityCount?: number;
+  cityIncome?: number; // davon Fabriken und Häfen
+  tradeIncome?: number; // davon Handel (netto nur Einnahmen)
+  tradeCost?: number; // Ausgaben für Rohstoffeinfuhr
+  resCost?: number; // Ausgaben für das Forschungsbudget
+  sup?: number[]; // Rohstoffe: Angebot je Art (Förderung + Einfuhr − Ausfuhr)
+  dem?: number[]; // Bedarf je Art
+  kinds?: Partial<Record<UnitKind, number>>; // Armeen je Gattung
   cells: number;
   occupied: number; // davon erobert (nicht Kerngebiet)
   pop: number;
@@ -111,6 +178,9 @@ export interface Army {
   siege?: number; // Tage, die die Armee schon eine feindliche Hauptstadt belagert
   auto?: boolean; // Spieler: rückt im Krieg selbstständig gegen den Feind vor
   focus?: number; // Spieler: rückt selbstständig nur gegen dieses Land vor
+  kind?: UnitKind;
+  xp?: number; // Erfahrung 0…1
+  gen?: General;
 }
 
 export interface War {
@@ -176,14 +246,28 @@ export type GameEvent =
   | { type: 'tributeDemand'; from: number; to: number }
   | { type: 'tribute'; from: number; to: number; gold: number; paid: boolean }
   | { type: 'project'; country: number; project: ProjectId; done: boolean }
-  | { type: 'victory'; won: boolean; goal: VictoryGoalType };
+  | { type: 'victory'; won: boolean; goal: VictoryGoalType }
+  | { type: 'tech'; country: number; tech: string }
+  | { type: 'cityBuilt'; country: number; city: number; b: BuildingId; level: number }
+  | { type: 'cityTaken'; city: number; from: number; by: number }
+  | { type: 'wonder'; country: number; wonder: string; done: boolean }
+  | { type: 'wonderLost'; country: number; wonder: string; by: number }
+  | { type: 'trade'; a: number; b: number; r: number; on: boolean }
+  | { type: 'tradeRejected'; from: number; to: number }
+  | { type: 'strike'; kind: StrikeKind; by: number; on: number; cell: number; lost: number; shot: boolean }
+  | { type: 'spy'; by: number; target: number; op: SpyOp; ok: boolean; tech?: string }
+  | { type: 'strikeHome'; country: number; gold: number }
+  | { type: 'motion'; kind: MotionKind; target: number }
+  | { type: 'resolution'; kind: MotionKind; target: number; passed: boolean; yes: number }
+  | { type: 'mission'; id: string; reward: string }
+  | { type: 'course'; country: number; course: CourseId };
 
-export type WorldEventKind = 'crisis' | 'plague' | 'boom';
+export type WorldEventKind = 'crisis' | 'plague' | 'boom' | 'oilshock' | 'drought' | 'breakthrough' | 'pirates';
 
 export type ProjectId = 'trade' | 'fortress' | 'academy' | 'reform' | 'levy';
 
 /** Wählbare Siegziele; „endless“ ist die Sandbox ohne Ende. */
-export type VictoryGoalType = 'endless' | 'domination' | 'continent' | 'prosperity' | 'survival' | 'timeLimit';
+export type VictoryGoalType = 'endless' | 'domination' | 'continent' | 'prosperity' | 'survival' | 'timeLimit' | 'space' | 'wonders';
 
 export interface VictoryGoal {
   type: VictoryGoalType;
@@ -201,7 +285,11 @@ export interface GameResult {
 export interface Settings {
   aiAggression: number; // 0.5 niedrig, 1 normal, 1.6 hoch
   victory: VictoryGoal;
+  mode?: StartMode;
 }
+
+/** Startszenario: heutige Welt, gleiche Chancen, Pulverfass (viele Rivalitäten), Zeitalter der Technik (Forschungsvorsprung) */
+export type StartMode = 'modern' | 'equal' | 'powder' | 'future';
 
 export interface GameState {
   version: number;
@@ -234,9 +322,23 @@ export interface GameState {
   /** Chronik des Spielerlandes für den Endbildschirm (von der Oberfläche geführt, gespeichert mit dem Spielstand). */
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
   worldEvent?: { kind: WorldEventKind; until: number; continent?: Continent }; // laufendes Weltereignis
-  dilemma?: { kind: 'harvest' | 'refugees' | 'festival' | 'reform' | 'incident' | 'trade'; other: number; until: number }; // offene Entscheidung des Spielers
+  dilemma?: { kind: string; other: number; until: number }; // offene Entscheidung des Spielers
   nextDilemma?: number;
+  lastDilemma?: string;
   relSeed?: number; // legt die Grundhaltungen der Länder zueinander fest
+  relief?: Uint8Array; // Gelände, siehe Scenario
+  cities?: City[];
+  deposits?: [number, number][];
+  trades?: Trade[];
+  council?: { kind: MotionKind; target: number; until: number; vote?: number; lobby?: number };
+  nextMotion?: number; // Tag der nächsten Sitzung des Weltrats
+  resolutions?: { kind: MotionKind; target: number; until: number }[];
+  missions?: Mission[];
+  missionsDone?: number;
+  lastMission?: string;
+  missionSwap?: number; // ab diesem Tag lässt sich wieder eine Mission tauschen
+  spaceWinner?: number; // Land, das als erstes die Mondbasis gebaut hat
+  counters?: Record<string, number>; // Zähler des Spielers für Missionen und Erfolge
   tributeDemands?: { from: number; to: number; until: number }[]; // offene Forderungen an den Spieler
   replay?: string[]; // Kartenwiedergabe, siehe replay.ts
   history?: number[]; // Verlauf des Spielerlandes alle 30 Tage: [Tag, Zellen, Einkommen×100, Soldaten/1000] hintereinander

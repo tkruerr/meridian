@@ -32,6 +32,7 @@ import {
   TRIBUTE_SHARE,
 } from './balance';
 import { cellDistance } from './grid';
+import { mods } from './mods';
 import { atWar, hasTruce, rebuildAccessMatrix, rebuildWarMatrix } from './state';
 import { NONE, type GameState, type War } from './types';
 
@@ -239,7 +240,7 @@ export function onWarDeclared(s: GameState, a: number, b: number, independence =
   // Wer ein Land angreift, das er selbst garantiert, bricht sein Wort
   if (guarantees(s, a, b)) revokeGuarantee(s, a, b, REL_BREAK_GUARANTEE);
   if (!independence && !isReconquest(s, a, b)) {
-    addThreat(s, a, THREAT_WAR);
+    addThreat(s, a, THREAT_WAR * Math.max(0.2, 1 + mods(s, a).threat));
     for (const al of alliesOf(s, b)) addRelation(s, a, al, REL_WAR_ALLY);
     for (const n of s.stats[b].neighbors) if (n !== a) addRelation(s, a, n, REL_WAR_NEIGHBOR);
   }
@@ -301,7 +302,7 @@ function threatStep(s: GameState): void {
     const now = foreign[c.id];
     const gain = c.foreignCells >= 0 ? now - c.foreignCells : 0;
     c.foreignCells = now;
-    if (gain > 0 && c.alive) addThreat(s, c.id, (THREAT_GROWTH * gain) / Math.max(50, s.stats[c.id].cells - gain));
+    if (gain > 0 && c.alive) addThreat(s, c.id, ((THREAT_GROWTH * gain) / Math.max(50, s.stats[c.id].cells - gain)) * Math.max(0.2, 1 + mods(s, c.id).threat));
     // Wer Erobertes wieder verliert, wirkt weniger bedrohlich: so endet eine Koalition, wenn sie ihr Ziel erreicht.
     // Gezählt wird alles gehaltene fremde Kerngebiet, damit der Untergang eines Landes nicht als Verlust gilt.
     const loss = c.heldForeign !== undefined ? c.heldForeign - held[c.id] : 0;

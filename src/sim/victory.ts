@@ -3,6 +3,7 @@
 // Vasallen zählen zum beherrschten Gebiet ihres Lehnsherrn.
 
 import { CONTINENT_HOLD_DAYS, DOMINATION_HOLD_DAYS, THREAT_COALITION, DOMINATION_SHARE, PROSPERITY_DAYS, SURVIVAL_YEARS, TIME_LIMIT_YEARS } from './balance';
+import { TECH_BY_ID, TIER_COST } from './techtree';
 import { NONE, type Continent, type GameState, type VictoryGoal, type VictoryGoalType } from './types';
 
 /** Punktzahl: Anteil an Fläche, Einwohnern, Einkommen und Truppen der Welt, gleich gewichtet (0 … 100). */
@@ -57,6 +58,23 @@ export function hasHighestIncome(s: GameState, c: number): boolean {
   return s.countries.every((k) => !k.alive || k.id === c || s.stats[k.id].income < mine);
 }
 
+export const WONDER_GOAL = 3;
+/** Anteil des Weges zur Mondbasis: erforschte Voraussetzungen nach ihren Kosten. */
+export function spaceProgress(s: GameState, c: number): number {
+  const need = new Set<string>();
+  const visit = (id: string) => { if (!need.has(id)) { need.add(id); TECH_BY_ID[id].need.forEach(visit); } };
+  visit('moonbase');
+  let done = 0, all = 0;
+  const k = s.countries[c];
+  for (const id of need) {
+    const cost = TIER_COST[TECH_BY_ID[id].tier];
+    all += cost;
+    if (k.techs?.includes(id)) done += cost;
+    else if (k.research?.id === id) done += cost * (1 - k.research.left / k.research.total);
+  }
+  return done / all;
+}
+
 export interface GoalProgress {
   type: VictoryGoalType;
   value: number; // erreicht (Anteil 0…1 bzw. Tage)
@@ -75,6 +93,8 @@ export function goalProgress(s: GameState): GoalProgress | null {
     case 'domination': return { type: g.type, value: controlShare(s, p), target: DOMINATION_SHARE, hold: s.holdDays ?? 0, holdTarget: DOMINATION_HOLD_DAYS };
     case 'continent': return { type: g.type, value: controlShare(s, p, goalContinent(s, g)), target: 1, hold: s.holdDays ?? 0, holdTarget: CONTINENT_HOLD_DAYS };
     case 'prosperity': return { type: g.type, value: s.prosperityDays, target: PROSPERITY_DAYS };
+    case 'space': return { type: g.type, value: spaceProgress(s, p), target: 1 };
+    case 'wonders': return { type: g.type, value: s.countries[p].wonders?.length ?? 0, target: WONDER_GOAL };
     case 'survival': return { type: g.type, value: s.day, target: goalYears(g) * 365 };
     case 'timeLimit': {
       const rank = ranking(s).findIndex((r) => r.id === p) + 1;
@@ -124,6 +144,12 @@ export function checkVictory(s: GameState): void {
     case 'prosperity':
       s.prosperityDays = hasHighestIncome(s, p) ? s.prosperityDays + 1 : 0;
       if (s.prosperityDays >= PROSPERITY_DAYS) finish(s, true);
+      return;
+    case 'space':
+      if (s.spaceWinner !== undefined) finish(s, s.spaceWinner === p);
+      return;
+    case 'wonders':
+      if ((s.countries[p].wonders?.length ?? 0) >= WONDER_GOAL) finish(s, true);
       return;
     case 'survival':
       if (s.day >= goalYears(g) * 365) finish(s, true);
