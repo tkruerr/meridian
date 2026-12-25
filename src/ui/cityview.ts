@@ -24,6 +24,13 @@ export function cityView(c: City, coastal: boolean, name: string, look: CityLook
   return `<img class="cityview" alt="${name}" src="${make(key, W, H, 2, (g) => draw(g, c, coastal, lv, look))}">`;
 }
 
+/** Kleines Bild der Innenstadt für die Städteliste. */
+export function cityThumb(c: City, coastal: boolean, look: CityLook = {}): string {
+  const lv = (b: BuildingId) => c.b[b] ?? 0;
+  const key = `klein${c.cell}:${Math.round(Math.sqrt(c.pop) / 6)}:${coastal}:${lv('factory')}${lv('university')}${lv('fort')}${look.snow ? 's' : ''}`;
+  return `<img class="art" alt="" src="${make(key, 190, 110, 1.4, (g) => { g.translate(-235, -10); draw(g, c, coastal, lv, look); })}">`;
+}
+
 function draw(g: Ctx, city: City, coastal: boolean, lv: (b: BuildingId) => number, { snow, fire, siege }: CityLook): void {
   const r = (i: number) => Math.abs(Math.sin((city.cell % 9973) * 0.71 + i * 12.9898) * 43758.5453) % 1;
   const [top, mid, low, far, near] = snow ? WINTER : MOODS[Math.floor(r(1) * MOODS.length)], big = Math.min(1, Math.sqrt(city.pop / 12000));
