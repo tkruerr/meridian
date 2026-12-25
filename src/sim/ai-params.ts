@@ -85,7 +85,7 @@ const EASY: AiParams = { ...DEFAULT_PARAMS, tempo: 0, attRatio: 0.85, spreadOut:
  * eigens trainiert (TEMPO=2). Der Schutz des eigenen Landes und das Gewicht der Hauptstädte bleiben wie bei Normal:
  * Das Training belohnt nur Gebiet und hätte dafür die eigene Hauptstadt geopfert.
  */
-const MASTER: AiParams = {
+export const MASTER: AiParams = {
   ...DEFAULT_PARAMS, tempo: 2,
   armyWar: 0.604, burn: 59.5, tankShare: 0.516, artShare: 0.233, mtnShare: 0.704, attRatio: 1.8, spreadOut: 0.809,
   landing: 2.03, fleeRatio: 0.625, gather: 6.74, assaultAt: 2.58, holdAt: 0.765, cpKeep: 44.2, restMorale: 0.44,
