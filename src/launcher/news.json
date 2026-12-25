@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-25-harter-friede",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Harter Friede statt Untergang",
+      "en": "Harsh peace instead of ruin"
+    },
+    "text": {
+      "de": "Wer einen Krieg fast verloren hat und sich nicht unterwirft, bekommt noch ein letztes Angebot: Es kostet viel, rettet aber dein Land.",
+      "en": "If you have nearly lost a war and refuse to submit, you get one last offer: it costs a lot but saves your country."
+    }
+  },
+  {
     "id": "2026-12-25-eindaemmung",
     "date": "2026-12-25",
     "image": "sea",

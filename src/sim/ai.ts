@@ -19,7 +19,7 @@ import { canDemandTribute, demandTribute, tributeAnswer } from './tribute';
 import { canIncite, incite, inciteCost } from './revolt';
 import { canSubsidize, subsidize, subsidyCost } from './subsidy';
 import { enemiesOf, findWar } from './state';
-import type { GameState } from './types';
+import type { GameState, War } from './types';
 import { aiExtra } from './ai-world';
 import { aiFront, stances } from './ai-front';
 import { isFleet } from './units';
@@ -40,6 +40,18 @@ export function aiStep(s: GameState): void {
     if (p) think(s, c.id, p);
     else fallback?.(s, c.id);
   }
+}
+
+const HARSH_AFTER = 45, HARSH_AGGR = 0.9;
+/**
+ * Letztes Angebot vor dem Untergang: Hat der Spieler die Unterwerfung abgelehnt, verlangt der Sieger einmal harte
+ * Bedingungen (Land, Gold, Technik) und lässt ihn dafür am Leben. Die Angriffslustigsten verzichten darauf.
+ */
+function harshTerms(s: GameState, w: War, id: number): boolean {
+  if (w.terms || w.lastOffer <= w.start || s.day - w.lastOffer < HARSH_AFTER || s.countries[id].aggression >= HARSH_AGGR) return false;
+  if (warScore(s, w, id) < VASSAL_DEMAND_SCORE) return false;
+  w.terms = true;
+  return aiTreaty(s, id, s.player);
 }
 
 function think(s: GameState, id: number, p: AiParams): void {
@@ -70,6 +82,7 @@ function think(s: GameState, id: number, p: AiParams): void {
   // 3. Frieden: wer verliert oder an mehreren Fronten kämpft, sucht ihn früh; wer genug hat, auch
   for (const e of enemies) {
     const w = findWar(s, id, e);
+    if (w && s.cities && e === s.player && harshTerms(s, w, id)) continue;
     if (!w || !offerDue(s, w, e, 60, 60)) continue;
     const score = warScore(s, w, id), age = s.day - w.start, terr = territoryScore(w, id);
     // Fast besiegt: lieber die Unterwerfung abwarten (aiDiplomacy fordert sie), statt mit einem Stück Land zufrieden zu sein
