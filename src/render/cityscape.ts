@@ -1,5 +1,6 @@
 // Städte aus der Nähe: kleine Stadtbilder nach Einwohnern und Bauten, dazu Straßen zwischen Nachbarstädten.
 
+import { drawLandmark } from './landmarks';
 import type { Graphics } from 'pixi.js';
 import type { City, GameState } from '../sim';
 
@@ -43,6 +44,8 @@ export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: num
   const big = Math.min(1, Math.sqrt(c.pop / 12000)), n = 3 + Math.round(big * 6), w = 3.1 * u, half = (n * w) / 2, ground = y + 2.5 * u;
   g.ellipse(x, ground, half + 5 * u, 3.6 * u).fill({ color: INK, alpha: 0.4 });
   const box = (l: number, wide: number, h: number, color: number) => g.rect(l, ground - h, wide, h).fill({ color }).stroke({ color: INK, width: 0.8 * u });
+  const hill = c.de === 'Kapstadt'; // der Tafelberg steht hinter den Häusern
+  let mark = hill ? drawLandmark(g, c.de, x, ground, u * 1.25) : 0;
   // hintere Reihe im Schatten, vordere hell
   for (let i = 0; i < n - 1; i++) box(x - half + (i + 0.5) * w, w, (4 + 7 * big + 6 * r(i + 40) * (0.4 + big)) * u * (1 - Math.abs(i - (n - 2) / 2) / n), SHADE);
   for (let i = 0; i < n; i++) {
@@ -51,6 +54,7 @@ export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: num
     if (h > 6 * u) for (let k = 1.6 * u; k < h - 1.5 * u; k += 2 * u) g.rect(l + 0.8 * u, ground - h + k, 1.4 * u, 0.8 * u).fill({ color: 0x5a6a80, alpha: 0.8 });
   }
   let left = x - half, right = x + half;
+  if (!hill) mark = drawLandmark(g, c.de, x, ground + 2 * u, u * 1.05);
   if (c.b.factory) { // Sägedach und Schornsteine
     left -= 8 * u;
     for (let i = 0; i < Math.min(3, c.b.factory); i++) g.rect(left + (1 + i * 2.4) * u, ground - 9 * u, 1.3 * u, 7 * u).fill({ color: 0xb4583f }).stroke({ color: INK, width: 0.6 * u });
@@ -78,7 +82,7 @@ export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: num
   }
   if (c.job) g.poly([left - 3 * u, ground - 1.5 * u, left - 5.5 * u, ground - 4 * u, left - 3 * u, ground - 6.5 * u, left - 0.5 * u, ground - 4 * u]).fill({ color: GOLD }).stroke({ color: INK, width: 0.8 * u });
   if (capital) {
-    const top = ground - (10 + 12 * big) * u;
+    const top = ground - Math.max(mark, (10 + 12 * big) * u);
     g.star(x, top - 3 * u, 5, 5 * u, 2.2 * u).fill({ color: own }).stroke({ color: INK, width: u });
   }
 }
