@@ -2,10 +2,12 @@
 // Zwischenfälle, Kriege und Waffen treiben sie hoch, Gespräche senken sie. Bei 100 stürzen sich beide Blöcke aufeinander,
 // bei 0 endet der Kalte Krieg im Tauwetter. Solange er kalt bleibt, greifen Bots das andere Lager nicht an.
 
-import { addRelation, leagueOf, linked, openWar } from './diplomacy';
+import { recruitCell } from './actions';
+import { ARMY_SIZE } from './balance';
+import { addRelation, leagueOf, leaveLeague, linked, openWar, relation } from './diplomacy';
 import { addStab } from './realm';
 import { atWar, enemiesOf, hasTruce, rebuildAccessMatrix, updateStats } from './state';
-import type { ColdAct, ColdCase, GameState } from './types';
+import type { ColdAct, ColdCase, CrisisAct, GameState } from './types';
 
 export const WEST = ['US1', 'GB1', 'FR1', 'DEU', 'ITA', 'CAN'], EAST = ['RUS', 'CH1', 'BLR', 'KA1', 'PRK', 'CU1'];
 export const COLD_START = 40, COLD_MID = 45, COLD_BRINK = 75;
@@ -76,6 +78,46 @@ export function actCold(s: GameState, act: ColdAct): boolean {
   return true;
 }
 
+export const CRISIS_DAYS = 30, CRISIS_GAP = 540, MEDIATE_DAYS = 30, MEDIATE_HEAT = -25, MEDIATE_REL = 10, MEDIATE_MIN = -65;
+export const LOYAL_HEAT = 6, LOYAL_REL = 20, OUT_TRUCE = 730, OUT_REL = -25;
+/** Karte „Am Rand des Krieges“ (nur Spieler). */
+export const crisisOpen = (s: GameState): boolean => !!s.cold && !s.cold.hot && (s.cold.crisis ?? -1) >= s.day && s.player >= 0 && s.countries[s.player].alive && !s.exile;
+export const mediateCost = (s: GameState): number => Math.max(0.05, s.stats[s.player].income) * MEDIATE_DAYS;
+/** Zu welcher Vormacht hält der Spieler? Zur eigenen, blockfrei zur befreundeteren. */
+export function patron(s: GameState): number {
+  const [a, b] = s.cold!.lead, me = sideOf(s, s.player);
+  return me >= 0 ? s.cold!.lead[me as 0 | 1] : relation(s, s.player, b) > relation(s, s.player, a) ? b : a;
+}
+export function crisisBlock(s: GameState, act: CrisisAct): '' | 'gold' | 'trust' | 'lead' {
+  const p = s.player, lead = s.cold!.lead;
+  if (act === 'mediate') return lead.some((l) => l !== p && relation(s, p, l) < MEDIATE_MIN) ? 'trust' : s.countries[p].treasury < mediateCost(s) ? 'gold' : '';
+  // Die Vormacht selbst kann sich weder anschließen noch heraushalten
+  return (act === 'loyal' || act === 'out') && lead.includes(p) ? 'lead' : '';
+}
+export function meetCrisis(s: GameState, act: CrisisAct): boolean {
+  if (!crisisOpen(s) || !['mediate', 'loyal', 'out', 'none'].includes(act) || crisisBlock(s, act)) return false;
+  const c = s.cold!, p = s.player, k = s.countries[p], to = patron(s), other = c.lead[0] === to ? c.lead[1] : c.lead[0];
+  delete c.crisis;
+  if (act === 'none') return true;
+  if (act === 'mediate') {
+    k.treasury -= mediateCost(s);
+    heatUp(s, MEDIATE_HEAT);
+    c.talks = (c.talks ?? 0) + 1;
+    for (const l of c.lead) addRelation(s, p, l, MEDIATE_REL);
+  } else if (act === 'loyal') {
+    heatUp(s, LOYAL_HEAT);
+    addRelation(s, p, to, LOYAL_REL);
+    addRelation(s, p, other, -LOYAL_REL);
+    s.armies.push({ id: s.nextArmyId++, owner: p, cell: recruitCell(s, p), next: -1, progress: 0, path: [], strength: ARMY_SIZE, morale: 1, battle: false, retreating: false, xp: 0.3 });
+    updateStats(s);
+  } else {
+    if (sideOf(s, p) >= 0) { leaveLeague(s, p); addRelation(s, p, to, OUT_REL); updateStats(s); }
+    for (const l of c.lead) if (!atWar(s, p, l) && !hasTruce(s, p, l)) s.truces.push({ a: p, b: l, until: s.day + OUT_TRUCE });
+  }
+  s.events.push({ type: 'cold', how: act, on: act === 'loyal' ? to : -1 });
+  return true;
+}
+
 /** Der Kalte Krieg wird heiß: Beide Vormächte und ihre Bünde stehen im Krieg. */
 function ignite(s: GameState): void {
   const c = s.cold!, [a, b] = c.lead, go = (x: number, y: number) => { if (x !== y && s.countries[x].alive && s.countries[y].alive && !atWar(s, x, y) && !hasTruce(s, x, y) && !linked(s, x, y)) { openWar(s, x, y); addRelation(s, x, y, HOT_REL); } };
@@ -123,6 +165,10 @@ export function coldStep(s: GameState): void {
   }
   if (c.heat >= 100) ignite(s);
   else if (c.heat <= 0) thaw(s);
-  else if (c.heat >= COLD_BRINK && before < COLD_BRINK) s.events.push({ type: 'cold', how: 'brink', on: -1 });
+  else if (c.heat >= COLD_BRINK && before < COLD_BRINK && s.day >= (c.calm ?? 0)) {
+    c.crisis = s.day + CRISIS_DAYS;
+    c.calm = s.day + CRISIS_GAP;
+    s.events.push({ type: 'cold', how: 'brink', on: -1 });
+  }
   if (c.hot || !s.cold) updateStats(s);
 }

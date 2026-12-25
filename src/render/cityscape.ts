@@ -65,17 +65,27 @@ export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: num
     g.moveTo(right + 0.6 * u, ground - 3 * u).arc(right + 3 * u, ground - 3 * u, 2.4 * u, Math.PI, 0).closePath().fill({ color: 0x79b0a2 }).stroke({ color: INK, width: 0.7 * u });
     right += 7 * u;
   }
+  const wall = right; // die Festungsmauer umschließt nur die Stadt, nicht Flugplatz und Hafen
   if (c.b.airbase) { // Kontrollturm
     box(right + 0.8 * u, 1.6 * u, 6 * u, STONE);
     g.poly([right - 0.4 * u, ground - 9 * u, right + 3.6 * u, ground - 9 * u, right + 2.8 * u, ground - 6 * u, right + 0.4 * u, ground - 6 * u]).fill({ color: 0x7fb7d6 }).stroke({ color: INK, width: 0.7 * u });
-    right += 5 * u;
+    // geparkter Jet auf dem Rollfeld
+    const j = right + 5.4 * u, k = ground + 0.6 * u;
+    g.poly([j - 1 * u, k + 0.6 * u, j + 9.6 * u, k + 0.6 * u, j + 9 * u, k + 1.9 * u, j - 1.6 * u, k + 1.9 * u]).fill({ color: 0x3a4454 });
+    g.poly([j, k - 1.1 * u, j - 0.6 * u, k - 4.2 * u, j + 0.9 * u, k - 4.2 * u, j + 2.4 * u, k - 2.4 * u, j + 6 * u, k - 2.4 * u, j + 8.8 * u, k - 1 * u, j + 6 * u, k - 0.4 * u, j, k - 0.4 * u]).fill({ color: 0xdfe6ea }).stroke({ color: INK, width: 0.6 * u });
+    right += 15 * u;
   }
   if (c.b.port) { // Kran
     g.moveTo(right + 1.5 * u, ground).lineTo(right + 1.5 * u, ground - 9 * u).lineTo(right + 8 * u, ground - 9 * u).lineTo(right + 8 * u, ground - 5.5 * u).stroke({ color: INK, width: 2.6 * u });
     g.moveTo(right + 1.5 * u, ground).lineTo(right + 1.5 * u, ground - 9 * u).lineTo(right + 8 * u, ground - 9 * u).lineTo(right + 8 * u, ground - 5.5 * u).stroke({ color: 0xe08a4c, width: 1.2 * u });
-    right += 9 * u;
+    // Frachter unter dem Kran
+    const b = right + 7.6 * u, d = ground + 2.6 * u;
+    g.ellipse(b, d, 8 * u, 1.3 * u).fill({ color: 0x2f6f8c, alpha: 0.9 });
+    for (let i = 0; i < 3; i++) g.rect(b + (i * 2.4 - 1.8) * u, d - 4.4 * u, 2.2 * u, 1.9 * u).fill({ color: [0xe0523c, 0x4f86b0, GOLD][i] }).stroke({ color: INK, width: 0.5 * u });
+    g.rect(b - 5 * u, d - 5.4 * u, 2.4 * u, 2.9 * u).fill({ color: IVORY }).stroke({ color: INK, width: 0.5 * u });
+    g.poly([b - 6.4 * u, d - 2.6 * u, b + 7 * u, d - 2.6 * u, b + 5.4 * u, d, b - 5.4 * u, d]).fill({ color: 0x7a2f2a }).stroke({ color: INK, width: 0.6 * u });
+    right += 15 * u;
   }
-  const wall = right;
   for (const w of wonders) { drawLandmark(g, w, right + 11 * u, ground + 2.4 * u, u * 1.1); right += 23 * u; }
   if (site) { // Baustelle eines Weltwunders: Rohbau und Kran
     for (let i = 0; i < 3; i++) g.rect(right + 4 * u, ground - (3 + i * 4) * u, 9 * u, 4 * u).fill({ color: STONE }).stroke({ color: GOLD, width: 0.7 * u });

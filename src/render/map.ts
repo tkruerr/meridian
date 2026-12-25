@@ -643,7 +643,7 @@ export class MapView {
       if (scale > 2.4 && !this.low && (stacks.get(`${a.owner}|${a.cell}|${a.next}`) ?? 1) > 0) {
         const to = a.next >= 0 ? a.next : a.cell, foe = a.battle ? s.armies.find((b) => b.battle && b.owner !== a.owner && Math.abs((b.cell % W) - (a.cell % W)) < 2 && Math.abs(Math.floor(b.cell / W) - Math.floor(a.cell / W)) < 2) : undefined;
         const face = ((foe ? foe.cell : to) % W) < a.cell % W ? -1 : 1;
-        drawTroops(g, a, x, y + r * 0.95, r, (0.7 + scale * 0.22 + Math.max(0, scale - 3) * 0.1) / scale, tint(s.countries[a.owner].color, 0.78), ARMY_SIZE, face, !!foe);
+        drawTroops(g, a, x, y + r * 0.95, r, (0.7 + scale * 0.22 + Math.max(0, scale - 3) * 0.1) / scale, tint(s.countries[a.owner].color, 0.78), ARMY_SIZE, face, !!foe, !s.terrain[a.cell]);
       }
       unitCounter(g, a, x, y, r, s.countries[a.owner].color, mine, alpha, r * scale);
       // Eingegraben: Wall aus Sandsäcken vor dem Schild, dichter mit der Zeit
