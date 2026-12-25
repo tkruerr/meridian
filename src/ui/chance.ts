@@ -6,7 +6,7 @@ import { topicHtml } from './art';
 import { t } from './i18n';
 import { flag, signed, type WinCtx } from './windows';
 
-const PIC: Record<ChanceId, string> = { land: 'harvest', weak: 'border', brain: 'laureate', arms: 'deserters', vassal: 'patron', invite: 'hostSummit' };
+const PIC: Record<ChanceId, string> = { land: 'harvest', weak: 'border', brain: 'laureate', arms: 'deserters', vassal: 'patron', invite: 'invite' };
 const ICON: Record<ChanceId, [string, string]> = { land: ['Flag', 'HeartHandshake'], weak: ['Swords', 'HeartHandshake'], brain: ['FlaskConical', 'Handshake'], arms: ['Shield', 'Handshake'], vassal: ['Building2', 'Shield'], invite: ['Users', 'Handshake'] };
 const REL: Record<ChanceId, [number, number]> = { land: [LAND_REL, LAND_GIFT_REL], weak: [0, HELP_REL], brain: [-6, SEND_REL], arms: [0, HOME_REL], vassal: [ROAD_REL, GUNS_REL], invite: [0, INVITE_REL] };
 export function chanceCard(c: WinCtx): string {
