@@ -19,7 +19,7 @@ import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front'
 import { A_ICON, STRIKES, fxText, WINDOWS, W_ICON, U_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
-  goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, PLEA_COST, pleaBlock, yieldBlock, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
+  goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
@@ -2060,6 +2060,13 @@ function diploButtons(c: number): string {
     const why = no === '' ? t('pleaYes', { n: PLEA_COST }) : t('pleaNo_' + no, { date: fdate(s.countries[p].nextPlea ?? 0), name: name(e) });
     b.push(`<button data-cmd="${esc(JSON.stringify({ t: 'plea', target: c, foe: e }))}" ${no === '' ? '' : 'disabled'} title="${esc(why)}">${icon('HeartHandshake')}${esc(t('plea', { name: name(e) }))}</button>`);
     if (!pleaHint) pleaHint = { ok: no === '', text: why };
+  }
+  // Mitstreiter um Schutz des eigenen Landes bitten
+  const cover = coverBlock(s, p, c);
+  if (cover !== 'impossible') {
+    const why = cover === 'active' ? t('coverActive', { date: fdate(s.countries[c].cover!.until) }) : t(cover === '' ? 'coverHint' : 'coverNo', { n: COVER_COST });
+    b.push(`<button data-cmd="${esc(JSON.stringify({ t: 'cover', target: c }))}" ${cover === '' ? '' : 'disabled'} title="${esc(why)}">${icon('Shield')}${esc(t('cover'))}</button>`);
+    if (!pleaHint) pleaHint = { ok: cover !== 'relation', text: why };
   }
   // Kriegshilfe für ein Land, das gerade Krieg führt (nicht gegen uns)
   if (c !== p && !atWar(s, p, c) && enemiesOf(s, c).length > 0) {

@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-25-schutz",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Verbündete um Schutz bitten",
+      "en": "Ask allies for protection"
+    },
+    "text": {
+      "de": "Kämpft ein Freund an deiner Seite, kannst du ihn bitten, zuerst die Feinde aus deinem Land zu vertreiben.",
+      "en": "When a friend fights at your side, you can ask it to drive the enemies out of your land first."
+    }
+  },
+  {
     "id": "2026-12-25-vasallen",
     "date": "2026-12-25",
     "image": "land",

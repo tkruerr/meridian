@@ -249,6 +249,8 @@ Wer einen Krieg klar verliert, kann sich nach 20 Tagen unterwerfen: Er bekommt s
 
 Unzufriedene Vasallen (Beziehung unter +10) stehen gemeinsam auf, am ehesten dann, wenn ihr Lehnsherr anderswo Krieg führt.
 
+Im gemeinsamen Krieg kannst du Verbündete um Schutz bitten: Ihr Heer vertreibt dann ein halbes Jahr lang zuerst Feinde aus deinem Land.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.
