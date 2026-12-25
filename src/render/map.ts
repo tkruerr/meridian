@@ -3,7 +3,7 @@
 
 import { Application, Container, Graphics, Text } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { NONE, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type GameState, type StrikeKind } from '../sim';
+import { NONE, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type GameState, type StrikeKind } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { TerrainLayer } from './terrain';
@@ -327,7 +327,7 @@ export class MapView {
         g.poly([x, y - q, x + q, y, x, y + q, x - q, y]).fill({ color: (c[0] << 16) | (c[1] << 8) | c[2] }).stroke({ color: 0xffffff, width: u, alpha: 0.9 });
       }
       if (show) {
-        const min = minCityPop(scale);
+        const min = minCityPop(scale), wonders = vb ? wonderSites(s) : new Map<City, string[]>();
         for (const c of s.cities!) {
           const o = s.owner[c.cell], cap = o !== NONE && s.countries[o].capital === c.cell;
           if (c.pop < min && !cap) continue;
@@ -340,7 +340,7 @@ export class MapView {
             g.ellipse(x, y, r / cos, r).fill({ color: GOLD, alpha: 0.05 }).stroke({ color: GOLD, width: 1.2 * u, alpha: roleActive(s, c) ? 0.6 : 0.25 });
           }
           if (vb) {
-            if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) drawCityscape(g, c, x, y, u * Math.min(1.9, 0.85 + scale * 0.22), cap, own);
+            if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) drawCityscape(g, c, x, y, u * Math.min(1.9, 0.85 + scale * 0.22), cap, own, wonders.get(c), cap && !!s.countries[o].wonder);
             continue;
           }
           if (c.b.fort) g.rect(x - q * 2, y - q * 2, q * 4, q * 4).stroke({ color: INK, width: (0.8 + 0.5 * c.b.fort) * u, alpha: 0.8 });
@@ -894,6 +894,17 @@ function diplomacyColors(s: GameState): [number, number, number][] {
 
 const cityCells = new WeakMap<object, Set<number>>();
 /** Zeichenort einer Armee: Wo Städte beschriftet sind, steht sie unter dem Stadtnamen statt auf der Stadt. */
+/** Weltwunder verteilen sich auf die größten Städte ihres Landes, die Hauptstadt zuerst. */
+function wonderSites(s: GameState): Map<City, string[]> {
+  const out = new Map<City, string[]>();
+  s.countries.forEach((c, id) => {
+    if (!c.wonders?.length) return;
+    const own = s.cities!.filter((x) => s.owner[x.cell] === id).sort((a, b) => +(b.cell === c.capital) - +(a.cell === c.capital) || b.pop - a.pop).slice(0, 4);
+    if (own.length) c.wonders.forEach((w, i) => { const x = own[i % own.length], l = out.get(x); if (l) l.push(w); else out.set(x, [w]); });
+  });
+  return out;
+}
+
 export function armySpot(s: GameState, a: Army, scale: number): [number, number] {
   const p = armyPos(s, a.cell, a.next, a.progress, s.W), k = Math.min(1, (scale - 0.85) / 0.15);
   if (k <= 0 || !s.cities) return p;

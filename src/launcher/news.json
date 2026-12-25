@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-bauwerke",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Weltwunder auf der Karte",
+      "en": "Wonders on the map"
+    },
+    "text": {
+      "de": "Fertige Weltwunder stehen jetzt neben den größten Städten ihres Landes. Auf See schlagen Granaten als Wassersäulen ein.",
+      "en": "Finished wonders now stand beside the largest cities of their country. At sea, shells throw up columns of water."
+    }
+  },
+  {
     "id": "2026-12-25-truppen",
     "date": "2026-12-25",
     "image": "land",

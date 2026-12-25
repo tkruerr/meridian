@@ -39,7 +39,7 @@ export function roadNet(s: GameState, cell: number): Road[] {
 }
 
 /** Stadtbild; u = ein Bildpunkt in Weltkoordinaten. Der Boden liegt knapp unter der Mitte der Zelle. */
-export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: number, capital: boolean, own: number): void {
+export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: number, capital: boolean, own: number, wonders: readonly string[] = [], site = false): void {
   const r = (i: number) => Math.abs(Math.sin((c.cell + i * 17) * 12.9898) * 43758.5453) % 1;
   const big = Math.min(1, Math.sqrt(c.pop / 12000)), n = 3 + Math.round(big * 6), w = 3.1 * u, half = (n * w) / 2, ground = y + 2.5 * u;
   g.ellipse(x, ground, half + 5 * u, 3.6 * u).fill({ color: INK, alpha: 0.4 });
@@ -75,6 +75,14 @@ export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: num
     g.moveTo(right + 1.5 * u, ground).lineTo(right + 1.5 * u, ground - 9 * u).lineTo(right + 8 * u, ground - 9 * u).lineTo(right + 8 * u, ground - 5.5 * u).stroke({ color: 0xe08a4c, width: 1.2 * u });
     right += 9 * u;
   }
+  const wall = right;
+  for (const w of wonders) { drawLandmark(g, w, right + 11 * u, ground + 2.4 * u, u * 1.1); right += 23 * u; }
+  if (site) { // Baustelle eines Weltwunders: Rohbau und Kran
+    for (let i = 0; i < 3; i++) g.rect(right + 4 * u, ground - (3 + i * 4) * u, 9 * u, 4 * u).fill({ color: STONE }).stroke({ color: GOLD, width: 0.7 * u });
+    g.moveTo(right + 16 * u, ground + u).lineTo(right + 16 * u, ground - 19 * u).moveTo(right + 20 * u, ground - 17 * u).lineTo(right + 4 * u, ground - 17 * u).lineTo(right + 16 * u, ground - 20 * u).stroke({ color: INK, width: 2.4 * u });
+    g.moveTo(right + 16 * u, ground + u).lineTo(right + 16 * u, ground - 19 * u).moveTo(right + 20 * u, ground - 17 * u).lineTo(right + 4 * u, ground - 17 * u).lineTo(right + 16 * u, ground - 20 * u).stroke({ color: GOLD, width: 1.1 * u });
+  }
+  right = wall;
   if (c.b.fort) { // Mauer mit Zinnen vor der Stadt
     const h = (2 + c.b.fort) * u;
     g.rect(left - u, ground - h * 0.4, right - left + 2 * u, h).fill({ color: 0x8b8272 }).stroke({ color: INK, width: 0.8 * u });
