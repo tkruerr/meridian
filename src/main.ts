@@ -10,7 +10,7 @@ import { cellDistance } from './sim/grid';
 import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
 import { cityThumb, cityView } from './ui/cityview';
-import { snowy } from './ui/season';
+import { dusty, snowy } from './ui/season';
 import { plotCardHtml } from './ui/plot';
 import { needCard } from './ui/need';
 import { captureCard } from './ui/capture';
@@ -309,10 +309,11 @@ function name(id: number) { const c = s.countries[id]; return c ? countryName(c,
 const COALITION_PAUSE_GAP = 90; // Tage
 let lastCoalitionPause = -Infinity;
 let dilemmaPaused = false; // nach der Wahl geht es im alten Tempo weiter
-/** Bild zum Kriegsschauplatz: Landung ohne gemeinsame Grenze, Schnee im Winter der höheren Breiten, sonst Panzer. */
+/** Bild zum Kriegsschauplatz: Landung ohne gemeinsame Grenze, Schnee im Winter der höheren Breiten, Dünen in den Wüstenländern, sonst Panzer. */
 function warScene(by: number, on: number): SceneKind {
   if (!borderLand(s, by, on).length) return 'beach';
-  return snowy(s, s.countries[on].capital) ? 'winter' : 'land';
+  const at = s.countries[on].capital;
+  return snowy(s, at) ? 'winter' : dusty(s, at) ? 'desert' : 'land';
 }
 /** Eilmeldungen: nur Ereignisse, die dich betreffen, und Atomschläge irgendwo auf der Welt. */
 function bulletin(e: GameEvent, p: number): void {
