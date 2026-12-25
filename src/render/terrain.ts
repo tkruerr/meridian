@@ -91,6 +91,8 @@ void main(){
   float zoomIn = smoothstep(2.0, 9.0, px);
   bool isLand = a != 255;
   vec3 col;
+  // Jahreszeiten: lat in Grad, winter 1 im tiefsten Winter der jeweiligen Halbkugel, −1 im Hochsommer
+  float lat = 90.0 - vUV.y * uSize.y / 2.5, winter = lat > 0.0 ? uSeason : -uSeason;
   float meridian = abs(p.x - uSize.x * 0.5) * px;
   if (!isLand) {
     // Meer: Tiefenstufen wie auf einer Seekarte
@@ -100,6 +102,11 @@ void main(){
     col = mix(mix(mix(shelf, shallow, step1), mid, step2), deep, step3);
     col = mix(mix(col, mid, 0.45), col, smoothstep(1.4, 5.0, px)); // aus der Ferne ruhiger
     col *= 0.95 + 0.1 * n3.b;
+    // Packeis: im Winter weiter vom Pol weg und zuerst in flachen Küstengewässern, am Rand zu Schollen zerbrochen
+    float edge = abs(lat) - mix(84.0, 76.5, smoothstep(-0.6, 0.9, winter)) + 9.0 * exp(-depth * 0.32) * smoothstep(-0.2, 1.0, winter) + (n3.b - 0.5) * 6.0;
+    float ice = smoothstep(-0.8, 0.8, edge + (n1.b - 0.5) * 4.0 + (n2.b - 0.5) * 6.0 * zoomIn);
+    float crack = smoothstep(0.035, 0.0, abs(n2.a - 0.5)) * zoomIn;
+    col = mix(col, vec3(0.66, 0.76, 0.81) * (0.94 + 0.12 * n1.a), ice * (0.62 - 0.30 * crack));
     // Gradnetz alle 15 Grad
     vec2 grid = abs(fract(p / 37.5 + 0.5) - 0.5) * 37.5 * px;
     col = mix(col, vec3(0.62, 0.76, 0.82), 0.10 * max(line(grid.x, 0.5), line(grid.y, 0.5)));
@@ -128,8 +135,7 @@ void main(){
       col = mix(col, mix(col, vec3(0.86, 0.90, 0.92), 0.22), cold);
       col *= 1.0 - 0.12 * mount;
     }
-    // Jahreszeiten: Im Winter der jeweiligen Halbkugel wandert die Schneegrenze zum Äquator, in den Bergen zuerst
-    float lat = 90.0 - vUV.y * uSize.y / 2.5, winter = lat > 0.0 ? uSeason : -uSeason;
+    // Im Winter der jeweiligen Halbkugel wandert die Schneegrenze zum Äquator, in den Bergen zuerst
     float snowline = mix(82.0, 47.0, smoothstep(-0.35, 1.0, winter));
     float snow = smoothstep(-5.0, 9.0, abs(lat) + mount * 17.0 + (n2.a - 0.5) * 9.0 + (n3.b - 0.5) * 8.0 - dry * 6.0 - snowline) * (1.0 - cold * 0.6) * (a == 254 ? 0.0 : 1.0);
     col = mix(col, vec3(0.90, 0.925, 0.95), snow * (uTerrain > 0.5 ? 0.72 : uFronts > 0.5 ? 0.25 + 0.22 * smoothstep(0.55, 0.8, n1.b) : 0.0));
