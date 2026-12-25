@@ -803,7 +803,7 @@ export class Stage {
 
   private get(kind: SceneKind, w: number, h: number, k: number): Scene {
     let s = this.scenes.get(kind);
-    if (!s) { const tall = h > w; this.scenes.set(kind, (s = new Scene(kind, w, h, k, tall ? 0.5 : 0.66, tall ? 0.4 : 0.78))); }
+    if (!s) { const tall = h > w; this.scenes.set(kind, (s = new Scene(kind, w, h, k, tall ? 0.5 : 0.66, tall ? (w > 640 ? 0.4 : 0.33) : 0.78))); }
     return s;
   }
 
