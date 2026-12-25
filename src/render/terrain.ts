@@ -159,8 +159,22 @@ void main(){
       float patch0 = smoothstep(0.42, 0.6, n1.a); // Ackerland liegt in zusammenhängenden Flächen
       col *= 1.0 + open * patch0 * (h - 0.5) * 0.17;
       col *= 1.0 - open * patch0 * 0.05 * smoothstep(0.42, 0.5, max(e.x, e.y));
+      // Wüste: Dünenkämme quer zum Wind, eine Seite hell, die andere im Schatten
+      float sand = near * smoothstep(0.55, 0.95, dry) * (1.0 - smoothstep(0.15, 0.5, mount));
+      if (sand > 0.0) {
+        float w1 = dot(p, vec2(0.86, 0.52)) * 1.5 + (n1.a - 0.5) * 2.6 + (n2.b - 0.5) * 0.5, ridge = fract(w1);
+        col *= 1.0 + sand * (0.15 + 0.75 * smoothstep(0.3, 0.62, n3.b)) * (0.11 * smoothstep(0.0, 0.72, ridge) - 0.17 * smoothstep(0.72, 0.8, ridge) * (1.0 - smoothstep(0.86, 1.0, ridge)) - 0.03);
+      }
+      // Hochgebirge: Firn auf den höchsten Kämmen
+      float firn = near * smoothstep(0.7, 0.95, mount) * smoothstep(0.56, 0.68, n1.b * 0.45 + n2.a * 0.4 + n2.b * 0.15);
+      if (firn > 0.0) {
+        // Gebirge mitten in der Wüste bleiben kahl
+        vec2 far = vec2(9.0) / uSize;
+        float arid = max(max(texture(uLand, vUV + vec2(far.x, 0.0)).b, texture(uLand, vUV - vec2(far.x, 0.0)).b), max(texture(uLand, vUV + vec2(0.0, far.y)).b, texture(uLand, vUV - vec2(0.0, far.y)).b));
+        col = mix(col, vec3(0.93, 0.95, 0.97), firn * 0.5 * (1.0 - smoothstep(0.2, 0.6, arid)));
+      }
       vec4 n4 = texture(uNoise, p / 2.6 + 0.21);
-      float trees = smoothstep(0.62 - 0.30 * wood, 0.78 - 0.30 * wood, n1.a * 0.35 + n2.a * 0.45 + n4.a * 0.32) * (1.0 - dry) * near;
+      float trees = smoothstep(0.62 - 0.30 * wood, 0.78 - 0.30 * wood, n1.a * 0.35 + n2.a * 0.45 + n4.a * 0.32) * (1.0 - dry) * near * (1.0 - 0.8 * smoothstep(0.45, 0.85, mount));
       col = mix(col, mix(col * vec3(0.72, 0.82, 0.70), vec3(0.20, 0.33, 0.22), 0.28) * (1.0 - (n4.r + n4.g - 1.0) * 0.8), trees * 0.45);
       // Einzelne Baumkronen: zwei versetzte Raster, Licht von links oben, Schatten nach rechts unten
       float crowns = smoothstep(18.0, 34.0, px) * (1.0 - 0.3 * snow);
