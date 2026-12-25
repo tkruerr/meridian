@@ -737,3 +737,4 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 img.planmap{display:block;width:calc(100% + 24px);max-width:none;margin:-10px -12px 10px;aspect-ratio:720/270;object-fit:cover}
 /* Schmale Fenster und Tablets: Ein offenes Fenster nimmt die ganze Breite ein, die Karte mit der Entscheidung wartet dahinter. */
 @media (min-width:641px) and (max-width:1000px){body:has(.win) .right .offer{visibility:hidden}}
+img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-shadow:0 0 0 1px rgba(60,46,30,.6)}
