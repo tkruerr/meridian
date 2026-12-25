@@ -131,6 +131,10 @@ void main(){
     float surf = swell * step(dist, 8.0) * smoothstep(12.0, 26.0, px);
     if (surf > 0.0) {
       col = mix(col, vec3(0.30, 0.56, 0.58), surf * 0.42 * exp(-dist * 1.5) * (1.0 - smoothstep(48.0, 66.0, abs(lat))));
+      // Korallenriffe in den Tropen: helle, verästelte Bänke im flachen Wasser
+      float coral = surf * (1.0 - smoothstep(19.0, 27.0, abs(lat))) * smoothstep(0.35, 0.8, dist) * (1.0 - smoothstep(1.3, 2.2, dist)) * (1.0 - smoothstep(1.9, 2.8, depth)) * smoothstep(0.46, 0.60, n1.a);
+      col = mix(col, vec3(0.42, 0.72, 0.68), coral * 0.55 * smoothstep(0.10, 0.02, abs(n2.a - 0.5)));
+      col = mix(col, vec3(0.70, 0.78, 0.62), coral * 0.45 * smoothstep(0.60, 0.70, n2.b));
       float wob = (n1.b - 0.5) * 1.3 + (n2.a - 0.5) * 0.5, wave = fract(dist * 1.25 + wob + uTime * 0.055), age = 1.0 - smoothstep(0.15, 1.7, dist);
       float comb = smoothstep(0.0, 0.05, wave) * (1.0 - smoothstep(0.05, 0.30, wave)), gap = smoothstep(0.40, 0.60, texture(uNoise, p / 7.0 + vec2(uTime * 0.004, 0.3)).r + (n2.b - 0.5) * 0.4);
       col = mix(col, vec3(0.86, 0.93, 0.93), surf * 0.55 * age * comb * gap);
@@ -250,6 +254,13 @@ void main(){
         roof = mix(roof, vec3(0.92, 0.94, 0.96), snow * 0.75) * (side < 0.0 ? 1.10 : 0.82);
         col = mix(col, roof, on * 0.9 * smoothstep(soft, -soft, max(w.x, w.y)));
       }
+    }
+    // Strand am Meer: in warmen und gemäßigten Breiten Sand, vor Gebirge und im Norden Fels
+    if (b == 255 && a != 254 && near > 0.0) {
+      float width = 0.06 + 0.19 * smoothstep(0.35, 0.65, n1.b) + 0.06 * (n2.a - 0.5), sandy = (1.0 - smoothstep(44.0, 58.0, abs(lat))) * (1.0 - smoothstep(0.15, 0.45, mount));
+      float shore = near * (((here.b >> 4) & 3) == 0 ? 1.0 : 0.3) * ( // kleine Inseln behalten ihre Landesfarbe
+        1.0 - smoothstep(width * 0.55, width, dist));
+      col = mix(col, mix(vec3(0.47, 0.46, 0.45), vec3(0.93, 0.85, 0.66), sandy) * (0.94 + 0.12 * n2.b), shore * mix(0.30, 0.72, sandy) * (1.0 - 0.6 * snow));
     }
     // Antarktis: Windgangeln, blaues Gletschereis und Spalten, damit das Eis nicht leer wirkt
     float shelf = (a == 254 ? 1.0 : 0.0) * smoothstep(2.5, 9.0, px) * (1.0 - uSimple);
