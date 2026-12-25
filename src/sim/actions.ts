@@ -71,6 +71,7 @@ import { defaultLoan, forgive, lend, loanWar, repay } from './loan';
 import { showdownAct, type ShowdownAct } from './showdown';
 import { setMotto } from './year';
 import { promote } from './career';
+import { answerLost, campaign } from './election';
 import { meetTalks, startTalks } from './mediate';
 import { giveLore, meetFallen } from './legend';
 import { answerEvent } from './answer';
@@ -88,7 +89,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
+import type { CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -224,6 +225,8 @@ export type Command =
   | { t: 'answerYield'; yes: boolean }
   | { t: 'plea'; target: number; foe: number }
   | { t: 'motto'; id: MottoId | 'none' }
+  | { t: 'campaign'; act: CampaignAct | 'promise' | 'shut' | 'open' | 'delay'; f?: FactionId }
+  | { t: 'lostVote'; act: LostAct }
   | { t: 'mediate'; a: number; b: number }
   | { t: 'talks'; act: 'terms' | 'sign' | 'leave' | MediateMove; id?: number | MediateTerms }
   | { t: 'lore'; id: number; pick: LoreId | 'cadre' }
@@ -317,6 +320,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'rouse': return who === s.player && rouse(s);
     case 'convoy': return who === s.player && meetConvoy(s, cmd.act);
     case 'bubble': return who === s.player && meetBubble(s, cmd.act);
+    case 'campaign': return who === s.player && campaign(s, cmd.act, cmd.f);
+    case 'lostVote': return who === s.player && answerLost(s, cmd.act);
     case 'mediate': return who === s.player && startTalks(s, cmd.a, cmd.b);
     case 'talks': return who === s.player && meetTalks(s, cmd.act, cmd.id);
     case 'lore': return who === s.player && giveLore(s, cmd.id, cmd.pick);

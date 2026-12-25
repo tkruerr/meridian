@@ -3,6 +3,7 @@
 
 import { mottoFx } from './year';
 import { answerFx } from './answer';
+import { mandateFx } from './election';
 import { oathFx } from './legend';
 import { needFx } from './need';
 import { guardFx } from './plot';
@@ -113,6 +114,7 @@ export function refreshMods(s: GameState): void {
   const motto = mottoFx(s);
   if (motto && s.countries[s.player]?.alive) add(list[s.player], motto);
   if (s.worldEvent?.answer && s.countries[s.player]?.alive) add(list[s.player], answerFx(s));
+  if (s.mandate && s.countries[s.player]?.alive) for (const fx of mandateFx(s)) add(list[s.player], fx);
   if (s.legend?.oath && s.countries[s.player]?.alive) add(list[s.player], oathFx(s));
   if (s.needFx && s.countries[s.player]?.alive) add(list[s.player], needFx(s));
   if (s.guardUntil && s.countries[s.player]?.alive) add(list[s.player], guardFx(s));
