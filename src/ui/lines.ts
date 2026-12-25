@@ -11,3 +11,10 @@ export function pickLines<T extends { cls: string }>(items: readonly T[], all: b
   const tips = sorted.filter((x) => x.cls === 'good'), other = sorted.length - tips.length, keep = Math.max(LINES - other, Math.min(LINES_TIPS, tips.length));
   return { list: [...sorted.slice(0, LINES - keep), ...tips.slice(0, keep)], rest };
 }
+
+/** Woran ein Vorschlag wiedererkannt wird: an seiner Art, sonst am Text ohne Zahlen. */
+export const lineKey = (x: { text: string; k?: string }): string => x.k ?? x.text.replace(/[\d.,\s]+/g, ' ').trim().slice(0, 120);
+/** Vorschläge ohne die, die der Spieler für eine Weile nicht sehen will. Warnungen lassen sich nicht ausblenden. */
+export function unhushed<T extends { cls: string; text: string; k?: string }>(items: readonly T[], hush: Readonly<Record<string, number>> | undefined, day: number): T[] {
+  return hush ? items.filter((x) => x.cls !== 'good' || !(Object.hasOwn(hush, lineKey(x)) && hush[lineKey(x)] > day)) : [...items];
+}

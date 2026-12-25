@@ -30,7 +30,8 @@ import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
 import { ringSituation } from './ui/ring';
 import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
-import { pickLines } from './ui/lines';
+import { bestBuild, bestPact } from './ui/advice';
+import { lineKey, pickLines, unhushed } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
 import { schemeSituation } from './ui/warplan';
@@ -73,7 +74,7 @@ import {
   CONTINENTS, inTrouble, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
-  ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
+  ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
   dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, frostOpen, perilOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge,
@@ -1298,6 +1299,7 @@ function act(a: string, v: number) {
     case 'moreSit': moreSit = !moreSit; break;
     case 'look': centerOn(v); view.markTarget(v); win = ''; break;
     case 'openCity': openCity = openCity === v ? -1 : v; if (openCity >= 0) centerOn(s.cities![v].cell); break;
+    case 'toCity': win = 'cities'; pageOf.cities = 'towns'; openCity = v; savesOpen = false; rankOpen = false; centerOn(s.cities![v].cell); break;
     case 'allCities': allCities = !allCities; break;
     case 'spyPick': view.selectedCountry = v; view.invalidate(); break;
     case 'modeMenu': modeMenu = !modeMenu; break;
@@ -2128,7 +2130,7 @@ function unrestHint(c: number): string {
 let moreSit = false; // ganze Liste der Lage zeigen
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
+  const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   for (const x of s.countries) {
     if (x.alive || x.unrestFrom !== p || (x.unrestUntil ?? -1) <= s.day) continue;
@@ -2203,33 +2205,34 @@ function situation(): string {
       const v = s.stats[n].armyStrength + s.countries[n].manpower * 0.3;
       if (v < best) { best = v; target = n; }
     }
-    if (target >= 0) items.unshift({ cls: 'good', text: t('sit_target', { c: name(target) }), c: target });
+    if (target >= 0) items.unshift({ cls: 'good', text: t('sit_target', { c: name(target) }), c: target, k: 'target' });
     else {
       const partner = s.stats[p].neighbors.find((n) => s.countries[n].alive && canAlly(s, p, n) && allianceAnswer(s, n, p).ok);
-      if (partner !== undefined) items.unshift({ cls: 'good', text: t('sit_partner', { c: name(partner) }), c: partner });
+      if (partner !== undefined) items.unshift({ cls: 'good', text: t('sit_partner', { c: name(partner) }), c: partner, k: 'partner' });
     }
   }
   const calm = !inTrouble(s); // im verlorenen Krieg stehen die Auswege im Vordergrund, nicht der Ausbau
   if (!calm) { const peace = new Set([t('sit_ambition'), t('sit_council'), t('sit_drill')]); for (let i = items.length - 1; i >= 0; i--) if (peace.has(items[i].text)) items.splice(i, 1); }
   if (s.cities && calm) {
-    const big = citiesOf(s, p);
-    if (big.some((i) => buildBlock(s, p, i, 'factory') === '' || buildBlock(s, p, i, 'university') === '')) items.push({ cls: 'good', text: t('sit_city'), w: 'cities' });
-    if (pactsOf(s, p).length < pactSlots(s, p) && s.countries.some((x) => x.alive && pactBlock(s, p, x.id) === '')) items.push({ cls: 'good', text: t('sit_pact'), w: 'trade' });
+    const build = bestBuild(s, p), pact = bestPact(s, p);
+    if (build) items.push({ cls: 'good', text: t('sit_city', { b: t('b_' + build.b), city: s.cities[build.city][lang()], v: fmt(build.cost) }), w: 'cities', city: build.city, k: 'city' });
+    if (pact >= 0) items.push({ cls: 'good', text: t('sit_pact', { c: name(pact) }), c: pact, k: 'pact' });
   }
   if (calm && focusBlock(s, p) === '' && s.day - s.era!.from > 20) items.push({ cls: 'good', text: t('sit_era'), w: 'missions' });
   if (s.factions?.demand && !s.factions.demand.yes) items.unshift({ cls: 'good', text: t('sit_demand', { f: t('fa_' + s.factions.demand.f) }), w: 'state' });
   if (canInvest(s, p) && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
   if (calm && !k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });
+  const open = unhushed(items, s.hush, s.day), hidden = items.length - open.length;
   if (!items.length) return '';
   // Warnungen zuerst, dann Laufendes, dann Vorschläge. Was nicht passt, steht hinter einem Knopf, statt still wegzufallen.
-  const { list, rest } = pickLines(items, moreSit);
+  const { list, rest } = pickLines(open, moreSit);
   const rows = list.map((x) => {
     const sign = x.c !== undefined ? flagHtml(s.countries[x.c]) : icon(x.a !== undefined ? 'Shield' : x.w ? (W_ICON[x.w] as keyof typeof ICONS) : 'Lightbulb');
-    const act = x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;
+    const act = x.city !== undefined ? ['toCity', x.city] : x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;
     const body = `${sign}<span>${esc(x.text)}</span>`;
-    return `<li class="${x.cls}">${act ? `<button class="link" data-a="${act[0]}" data-v="${act[1]}"${act[0] === 'win' ? ` data-p="${x.pg ?? ''}"` : ''}>${body}</button>` : body}</li>`;
+    return `<li class="${x.cls}">${act ? `<button class="link" data-a="${act[0]}" data-v="${act[1]}"${act[0] === 'win' ? ` data-p="${x.pg ?? ''}"` : ''}>${body}</button>` : body}${x.cls === 'good' ? `<button class="hush" data-cmd="${esc(JSON.stringify({ t: 'hush', key: lineKey(x) }))}" aria-label="${esc(t('sit_hush'))}" title="${esc(t('sit_hush'))}">${icon('X')}</button>` : ''}</li>`;
   }).join('');
-  return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2><ul class="sit">${rows}</ul>${rest ? `<button class="link more" data-a="moreSit" aria-expanded="${moreSit}">${esc(moreSit ? t('sit_less') : t(rest === 1 ? 'sit_more1' : 'sit_more', { n: rest }))}</button>` : ''}`;
+  return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2><ul class="sit">${rows}</ul>${rest ? `<button class="link more" data-a="moreSit" aria-expanded="${moreSit}">${esc(moreSit ? t('sit_less') : t(rest === 1 ? 'sit_more1' : 'sit_more', { n: rest }))}</button>` : ''}${hidden ? `<button class="link more" data-cmd="${esc(JSON.stringify({ t: 'hush', key: '' }))}">${esc(t(hidden === 1 ? 'sit_back1' : 'sit_back', { n: hidden }))}</button>` : ''}`;
 }
 
 /** Eigene Armeen als Liste: verlässlicher Auswahlweg auf dem Handy, wo Marker klein sind. */

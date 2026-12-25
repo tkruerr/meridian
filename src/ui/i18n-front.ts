@@ -536,6 +536,7 @@ export const deFront = {
   wy_peace: 'Frieden mit {{c}}', wy_peace_s: 'Wird sofort angenommen. Jeder behält, was er gerade hält.', wy_peace_for: 'Wird sofort angenommen. Du gibst: {{list}}.',
   wy_plea: '{{a}} um Hilfe bitten', wy_plea_s: 'Tritt in den Krieg gegen {{c}} ein. Beziehung −{{n}}.', wy_yield: 'Unterwerfung unter {{c}}', wy_yield_s: 'Du bekommst dein Land zurück, wirst aber Vasall.',
   wy_sue_land: 'Frieden gegen Land', wy_sue_gold: 'Frieden gegen Gold', wy_sue_arms: 'Frieden gegen Abrüstung', wy_sue_s: 'Du gibst: {{list}}. Stabilität {{st}}.', wy_early: 'Mit {{c}} lässt sich erst nach 20 Kriegstagen über einen Frieden reden.', wy_greedy: '{{c}} hasst dich und verlangt deshalb mehr.',
+  sit_hush: 'Ein Jahr lang nicht mehr vorschlagen', sit_back: '{{n}} ausgeblendete Vorschläge wieder zeigen', sit_back1: 'Ausgeblendeten Vorschlag wieder zeigen',
 };
 
 export const enFront: typeof deFront = {
@@ -1074,4 +1075,5 @@ export const enFront: typeof deFront = {
   wy_peace: 'Peace with {{c}}', wy_peace_s: 'Accepted at once. Everyone keeps what they hold now.', wy_peace_for: 'Accepted at once. You give: {{list}}.',
   wy_plea: 'Ask for help: {{a}}', wy_plea_s: 'Joins the war against {{c}}. Relation −{{n}}.', wy_yield: 'Submit to {{c}}', wy_yield_s: 'You get your land back but become a vassal.',
   wy_sue_land: 'Peace for land', wy_sue_gold: 'Peace for gold', wy_sue_arms: 'Peace for disarmament', wy_sue_s: 'You give: {{list}}. Stability {{st}}.', wy_early: 'You can only talk about peace after 20 days of war. Enemy: {{c}}.', wy_greedy: 'This enemy hates you and therefore demands more: {{c}}.',
+  sit_hush: 'Do not suggest this for a year', sit_back: 'Show {{n}} hidden suggestions again', sit_back1: 'Show the hidden suggestion again',
 };

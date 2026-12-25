@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-vorschlaege",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Vorschläge, die dir wirklich helfen",
+      "en": "Suggestions that really help"
+    },
+    "text": {
+      "de": "Unter „Lage“ steht jetzt, welcher Ausbau in welcher Stadt sich lohnt und wer ein Handelsabkommen unterschreiben würde. Was dich nicht interessiert, blendest du mit dem kleinen Kreuz für ein Jahr aus.",
+      "en": "The situation panel now names the city worth building in and who would sign a trade agreement. Hide what you do not care about for a year with the small cross."
+    }
+  },
+  {
     "id": "2026-12-25-auswege",
     "date": "2026-12-25",
     "image": "fort",

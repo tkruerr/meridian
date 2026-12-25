@@ -677,6 +677,7 @@ export interface GameState {
   crisis?: { kind: CrisisKind; since: number; until: number; arg?: number; fund?: number; goal?: number }; // laufende Krise
   nextCrisis?: number;
   lastCrisis?: CrisisKind;
+  hush?: Record<string, number>; // Vorschläge unter „Lage“, die der Spieler bis zu diesem Tag nicht sehen will
   standing?: StandingId; // was Armeen des Spielers ohne Befehl im Krieg tun; fehlt = guard (ai.ts)
   treaties?: { kind: 'repar' | 'disarm'; by: number; on: number; until: number; cap?: number }[]; // laufende Vertragspflichten
   year?: { prev?: YearMark; now: YearMark; start: number; motto?: MottoId; last?: MottoId; skip?: boolean }; // Jahresbilanz und Losung
