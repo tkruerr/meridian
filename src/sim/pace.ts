@@ -21,6 +21,7 @@ function asks(e: GameEvent, p: number): boolean {
     case 'wedge': return e.how === 'start';
     case 'pinch': return e.how === 'start';
     case 'peril': return e.how === 'start';
+    case 'frost': return e.how === 'ask';
     case 'road': return e.how === 'ask';
     case 'cold': return e.how === 'brink';
     case 'cabinet': return e.how === 'affair';
