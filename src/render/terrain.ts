@@ -274,35 +274,31 @@ export class TerrainLayer {
     Object.assign(this.look, { uTerrain: k.terrain ? 1 : 0, uFronts: k.fronts ? 1 : 0, uPlayer: k.player, uSelected: k.selected });
   }
 
-  /** Besitz aller Zellen (full) oder nur der geänderten samt Umgebung. */
-  setCells(s: GameState, full: boolean): void {
-    const { W, H, cells } = this, { owner } = s;
-    if (full || this.owner.length !== owner.length) {
-      this.owner = owner.slice();
-      for (let i = 0; i < owner.length; i++) this.base(s, i);
-      this.detail(0, 0, W - 1, H - 1);
-    } else {
-      const last = this.owner, changed: number[] = [];
-      for (let i = 0; i < owner.length; i++) if (owner[i] !== last[i]) { last[i] = owner[i]; this.base(s, i); changed.push(i); }
-      if (!changed.length) return;
-      if (changed.length > 400) this.detail(0, 0, W - 1, H - 1);
-      else for (const i of changed) { const x = i % W, y = (i / W) | 0; this.detail(x - 3, y - 3, x + 3, y + 3); }
+  /** Besitz und Schraffuren neu einlesen; nur geänderte Zellen und ihre Umgebung werden aufbereitet. all prüft auch die Schraffuren (Krieg, Aufstand). */
+  setCells(s: GameState, all: boolean): void {
+    const { W, H, cells } = this, { owner, core, terrain, countries, warMatrix } = s, n = countries.length;
+    const changed: number[] = [], fresh = this.owner.length !== owner.length;
+    if (fresh) this.owner = new Uint16Array(owner.length).fill(NONE);
+    for (let i = 0; i < owner.length; i++) {
+      const o = owner[i];
+      if (!all && !fresh && o === this.owner[i]) continue;
+      this.owner[i] = o;
+      const k = core[i], land = terrain[i] !== 0;
+      let stripe = 0;
+      if (land && o !== NONE && k !== NONE && k !== o && k < n) {
+        // Im Krieg besetzt: Farbe des alten Besitzers. Angekündigter Aufstand: Farbe des untergegangenen Landes.
+        const c = countries[k];
+        if (c.alive ? warMatrix[o * n + k] === 1 : c.unrestFrom === o && (c.unrestUntil ?? -1) > s.day) stripe = k + 1;
+      }
+      const id = !land ? SEA_ID : o === NONE ? LAND_ID : o, p = i * 4;
+      if (!fresh && cells[p] === id && cells[p + 1] === stripe) continue;
+      cells[p] = id; cells[p + 1] = stripe; cells[p + 3] = 255;
+      changed.push(i);
     }
-    void cells;
+    if (!changed.length) return;
+    if (changed.length > 4000) this.detail(0, 0, W - 1, H - 1);
+    else for (const i of changed) { const x = i % W, y = (i / W) | 0; this.detail(x - 3, y - 3, x + 3, y + 3); }
     this.cellSrc.update();
-  }
-
-  private base(s: GameState, i: number): void {
-    const o = s.owner[i], k = s.core[i], n = s.countries.length, land = s.terrain[i] !== 0;
-    let stripe = 0;
-    if (land && o !== NONE && k !== NONE && k !== o && k < n) {
-      // Im Krieg besetzt: Farbe des alten Besitzers. Angekündigter Aufstand: Farbe des untergegangenen Landes.
-      const c = s.countries[k];
-      if (c.alive ? s.warMatrix[o * n + k] === 1 : c.unrestFrom === o && (c.unrestUntil ?? -1) > s.day) stripe = k + 1;
-    }
-    this.cells[i * 4] = !land ? SEA_ID : o === NONE ? LAND_ID : o;
-    this.cells[i * 4 + 1] = stripe;
-    this.cells[i * 4 + 3] = 255;
   }
 
   /** Einheitliche Umgebung und Zusatzgewicht für sehr kleine Flecken (Inseln, Kleinstaaten), damit sie nicht verschwinden. */

@@ -1,6 +1,7 @@
 // Fenster der Erweiterung: Forschung, Städte, Handel, Staat, Militär, Geheimdienst, Weltrat, Weltwunder, Aufträge.
 // Reine Darstellung aus dem Spielstand. Knöpfe tragen ihren Befehl als data-cmd (siehe main.ts).
 
+import { flagHtml } from './flags';
 import {
   ACHIEVEMENTS, BUILDINGS, BUILD_SLOTS, COURSE_IDS, COURSES, DRAFT, MAX_LEVEL, MISSILE_MAX, MOTIONS, NUKE_MAX, RES_BUDGET, SPY_OPS, TAX, TECHS, TECH_BY_ID, TRAITS, UNITS, UNIT_KINDS, WONDERS, ARMY_SIZE, NONE,
   airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
@@ -49,7 +50,7 @@ const cmdBtn = (c: WinCtx, label: string, cmd: Command, why = '', title = '', cl
   `<button data-cmd="${c.esc(JSON.stringify(cmd))}" ${why ? 'disabled' : ''} class="${cls}" ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} title="${c.esc([why, title].filter(Boolean).join(' · '))}">${label}</button>`;
 const bar = (v: number, cls = '') => `<span class="bar ${cls}"><i style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>`;
 const hint = (c: WinCtx, text: string, cls = '') => `<p class="hint ${cls}">${c.esc(text)}</p>`;
-const flag = (c: WinCtx, id: number) => { const k = c.s.countries[id].color; return `<span class="flag" style="background:rgb(${k[0]},${k[1]},${k[2]})"></span>`; };
+const flag = (c: WinCtx, id: number) => flagHtml(c.s.countries[id]);
 export const cityName = (s: GameState, i: number, lang: 'de' | 'en') => s.cities?.[i]?.[lang] ?? '?';
 export const motionName = (kind: string, target: number, name: (id: number) => string) => t('m_' + kind, { c: target >= 0 ? name(target) : '…' });
 

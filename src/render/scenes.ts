@@ -1,0 +1,403 @@
+// Gezeichnete Kriegsszenen für Startbildschirm und Fenster: Panzerschlacht, Seeschlacht, Luftangriff.
+// Alles entsteht hier aus Pfaden und Verläufen, keine Bilddateien. Hinter jeder Szene steht die Weltkugel des Logos
+// als Sonne oder Mond, mit dem Nullmeridian als goldener Linie durch das ganze Bild.
+
+export const SCENES = ['land', 'sea', 'air'] as const;
+export type SceneKind = (typeof SCENES)[number];
+
+interface Mood { sky: [number, string][]; disc: [string, string]; line: string; far: string; mid: string; near: string; haze: string; smoke: string }
+const MOOD: Record<SceneKind, Mood> = {
+  land: { sky: [[0, '#0c1830'], [0.4, '#2c3454'], [0.66, '#8d4a44'], [0.84, '#dd7f45'], [1, '#f3bd6b']], disc: ['#fbe6b4', '#ee9a4f'], line: 'rgba(120,44,30,.42)', far: '#7d4646', mid: '#3a2c3f', near: '#0c1423', haze: 'rgba(240,160,90,.34)', smoke: '#1d1a28' },
+  sea: { sky: [[0, '#071521'], [0.45, '#12344a'], [0.78, '#3a7083'], [1, '#9dbfbd']], disc: ['#f6f1df', '#b9d3cd'], line: 'rgba(18,58,76,.36)', far: '#33606f', mid: '#17394a', near: '#06131d', haze: 'rgba(170,205,200,.26)', smoke: '#0e222e' },
+  air: { sky: [[0, '#0d0f20'], [0.45, '#2b1e38'], [0.75, '#7a2f3a'], [1, '#d9603c']], disc: ['#f7d9a6', '#c95a3d'], line: 'rgba(70,16,30,.42)', far: '#612c3b', mid: '#2e1a2c', near: '#0b0c18', haze: 'rgba(225,96,58,.30)', smoke: '#1a1220' },
+};
+const GOLD = '#e6b93f';
+type Ctx = CanvasRenderingContext2D;
+
+const hash = (n: number) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+const poly = (c: Ctx, ...v: number[]) => { c.beginPath(); for (let i = 0; i < v.length; i += 2) c.lineTo(v[i], v[i + 1]); c.closePath(); c.fill(); };
+const limb = (c: Ctx, w: number, ...v: number[]) => { c.lineWidth = w; c.beginPath(); for (let i = 0; i < v.length; i += 2) c.lineTo(v[i], v[i + 1]); c.stroke(); };
+function at(c: Ctx, x: number, y: number, s: number, f: () => void, flip = false, rot = 0): void { c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(flip ? -s : s, s); f(); c.restore(); }
+
+/** Weicher runder Fleck, einmal gerechnet und dann nur noch kopiert (Rauch, Feuerschein). */
+const puffs = new Map<string, HTMLCanvasElement>();
+function puff(color: string): HTMLCanvasElement {
+  let p = puffs.get(color);
+  if (!p) {
+    p = Object.assign(document.createElement('canvas'), { width: 96, height: 96 });
+    const c = p.getContext('2d')!, g = c.createRadialGradient(48, 48, 0, 48, 48, 48);
+    g.addColorStop(0, color); g.addColorStop(0.45, color + 'a0'); g.addColorStop(1, color + '00');
+    c.fillStyle = g; c.fillRect(0, 0, 96, 96);
+    puffs.set(color, p);
+  }
+  return p;
+}
+function blob(c: Ctx, color: string, x: number, y: number, r: number, a: number): void { if (a <= 0.004) return; c.globalAlpha = a; c.drawImage(puff(color), x - r, y - r, r * 2, r * 2); c.globalAlpha = 1; }
+
+// ---------- Silhouetten (Ursprung am Boden, Blick nach rechts) ----------
+
+/** Kampfpanzer, etwa 125 breit und 40 hoch. */
+function tank(c: Ctx, body: string, light: string): void {
+  c.fillStyle = body; c.strokeStyle = body; c.lineCap = 'round';
+  limb(c, 0.8, -20, -31, -27, -66); limb(c, 0.6, -14, -31, -17, -56);
+  poly(c, -51, -15, -45, -22, 32, -23, 49, -18, 53, -12, 47, -7, -49, -7);
+  poly(c, -24, -22, -21, -30, -12, -34, 14, -34, 28, -28, 27, -22);
+  poly(c, -33, -23, -33, -30, -21, -31, -21, -23);
+  poly(c, -8, -33, -7, -38, 4, -38, 5, -33); limb(c, 1.4, 0, -39, 14, -41);
+  c.fillRect(24, -29.6, 56, 2.8); c.fillRect(44, -30.6, 13, 4.8); c.fillRect(77, -30.4, 5, 4.4);
+  c.beginPath(); c.moveTo(-46, -12); c.lineTo(46, -12); c.quadraticCurveTo(56, -9, 45, 0); c.lineTo(-43, 0); c.quadraticCurveTo(-56, -7, -46, -12); c.fill();
+  // Laufrollen und Kanten im Gegenlicht
+  c.strokeStyle = light; c.lineWidth = 0.9;
+  for (let i = 0; i < 7; i++) { c.beginPath(); c.arc(-37 + i * 12.3, -4.8, 3.9, 0, 7); c.stroke(); }
+  c.beginPath(); c.moveTo(-12, -34); c.lineTo(14, -34); c.lineTo(28, -28); c.moveTo(-45, -22); c.lineTo(-24, -22.4); c.moveTo(29, -23); c.lineTo(48, -18); c.stroke();
+}
+
+/** Soldat im Vorgehen, 60 hoch; step bewegt die Beine, pose 0 = Gewehr im Anschlag, 1 = kniend, 2 = Fahnenträger. */
+function soldier(c: Ctx, body: string, step: number, pose: number, wave = 0): void {
+  c.fillStyle = body; c.strokeStyle = body; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.save();
+  if (pose === 1) {
+    c.translate(0, 13);
+    limb(c, 6.2, 0, -28, 11, -25, 10, -13, 15, -13); limb(c, 6.2, -1, -28, -2, -15, -14, -14);
+  } else {
+    const a = Math.sin(step), b = -a;
+    const leg = (k: number) => { const kx = 2 + k * 9, fx = k * 13 - (k < 0 ? 3 : 0), fy = k < 0 ? -2 - 3 * -k : 0; limb(c, 6, 0, -28, kx, -15, fx, fy - 1); limb(c, 4, fx, fy - 1, fx + 5, fy - 0.8); };
+    leg(b); leg(a);
+    c.translate(0, -Math.abs(Math.cos(step)) * 1.2);
+  }
+  poly(c, -5.5, -26, 5, -26, 8.5, -45, 4, -49, -4, -48);
+  c.beginPath(); c.roundRect(-13, -49, 9.5, 17, 2.5); c.fill(); c.beginPath(); c.roundRect(-12, -53, 8, 4.4, 2); c.fill();
+  limb(c, 4, 3, -48, 5, -52);
+  c.beginPath(); c.arc(6, -54, 4.1, 0, 7); c.fill();
+  c.beginPath(); c.moveTo(-0.6, -54.4); c.quadraticCurveTo(-0.6, -62, 6.4, -62); c.quadraticCurveTo(12.6, -61.4, 13, -56); c.lineTo(9, -56); c.lineTo(3, -53.4); c.closePath(); c.fill();
+  if (pose === 2) {
+    limb(c, 4, 4, -45, 12, -40, 14, -47); limb(c, 1.8, 10, -26, 19, -104);
+    c.beginPath(); c.moveTo(19, -104);
+    for (let i = 0; i <= 10; i++) c.lineTo(19 - i * 4.4 + 0.2 * i, -103 + i * 0.7 + Math.sin(wave + i * 0.75) * 0.32 * i);
+    for (let i = 10; i >= 0; i--) c.lineTo(16.8 - i * 4.4 + 0.2 * i, -80 + i * 0.7 + Math.sin(wave + i * 0.75 - 0.3) * 0.32 * i);
+    c.closePath(); c.fill();
+  } else {
+    limb(c, 4.2, 4, -46, 11, -39.5, 18, -45); limb(c, 4, 2, -45, 7, -38, 12, -43);
+    poly(c, -1, -47, 9, -48, 9, -43.6, 0, -42); c.fillRect(8, -48.6, 17, 3.2); c.fillRect(25, -47.8, 10, 1.5);
+    poly(c, 12, -45.5, 15.4, -45.5, 17, -38.4, 13.6, -38); c.fillRect(11, -51, 6, 1.8);
+  }
+  c.restore();
+}
+
+/** Feldhaubitze mit hochgestelltem Rohr. */
+function howitzer(c: Ctx, body: string, light: string, recoil: number): void {
+  c.fillStyle = body; c.strokeStyle = body; c.lineCap = 'round';
+  limb(c, 4, 4, -14, -52, -1); limb(c, 3, 4, -12, -46, 0); limb(c, 4, -52, -5, -54, 1);
+  c.save(); c.translate(2, -20); c.rotate(-0.62); c.fillRect(-20 - recoil, -3.4, 38, 7); c.fillRect(14 - recoil, -2.2, 68, 4.2); c.fillRect(78 - recoil, -3.8, 8, 7.4); c.restore();
+  poly(c, 6, -8, 15, -10, 11, -37, 1, -34);
+  c.beginPath(); c.arc(3, -10.5, 10.5, 0, 7); c.fill();
+  c.strokeStyle = light; c.lineWidth = 1; c.beginPath(); c.arc(3, -10.5, 7.4, 0, 7); c.stroke(); c.beginPath(); c.arc(3, -10.5, 2, 0, 7); c.stroke();
+}
+
+/** Kriegsschiff, etwa 290 lang; turn 0..1 hebt die Rohre. */
+function warship(c: Ctx, body: string, light: string): void {
+  c.fillStyle = body; c.strokeStyle = body; c.lineCap = 'butt';
+  c.beginPath(); c.moveTo(-142, -19); c.lineTo(-60, -17); c.lineTo(60, -18); c.lineTo(150, -28); c.quadraticCurveTo(134, -10, 128, 6); c.lineTo(-134, 6); c.closePath(); c.fill();
+  poly(c, -72, -17, -70, -29, 52, -29, 56, -18); poly(c, -8, -28, -4, -48, 30, -48, 38, -28); poly(c, 2, -47, 5, -61, 24, -61, 27, -47); c.fillRect(-1, -52, 32, 2.4);
+  poly(c, -46, -28, -43, -51, -26, -53, -24, -28); poly(c, -20, -28, -18, -46, -11, -46, -10, -28);
+  poly(c, 10, -60, 13, -96, 16, -96, 20, -60); c.fillRect(3, -82, 23, 1.8); c.fillRect(6, -72, 17, 1.8); c.fillRect(14, -108, 1.2, 14); c.beginPath(); c.ellipse(14.5, -88, 7, 2.6, 0, 0, 7); c.fill();
+  limb(c, 1.4, -60, -28, -58, -72); c.fillRect(-66, -62, 15, 1.4);
+  for (const [x, y, d] of [[82, -20, 1], [58, -29, 1], [-90, -18, -1]] as const) {
+    poly(c, x - 13, y, x - 10, y - 11, x + 9, y - 11, x + 13, y);
+    for (const k of [0, 3.4]) limb(c, 2, x + d * 6, y - 7 - k * 0.6, x + d * 37, y - 15 - k);
+  }
+  limb(c, 0.6, 15, -100, 146, -29); limb(c, 0.6, 15, -100, -140, -20);
+  c.strokeStyle = light; c.lineWidth = 1; c.beginPath(); c.moveTo(-142, -19); c.lineTo(-72, -17.4); c.moveTo(56, -18.4); c.lineTo(150, -28); c.moveTo(-4, -48); c.lineTo(30, -48); c.moveTo(5, -61); c.lineTo(24, -61); c.stroke();
+  c.fillStyle = light; for (let i = 0; i < 5; i++) c.fillRect(7 + i * 3.4, -57, 2, 2);
+}
+
+/** Kampfjet von der Seite, leicht von unten, 90 lang. */
+function jet(c: Ctx, body: string): void {
+  c.fillStyle = body;
+  c.beginPath(); c.moveTo(52, 0.6); c.quadraticCurveTo(34, -4.6, 22, -5); c.quadraticCurveTo(13, -10.5, 3, -6); c.lineTo(-24, -5.4); c.lineTo(-38, -20); c.lineTo(-45, -20); c.lineTo(-39, -4.6); c.lineTo(-46, -3); c.lineTo(-46, 2.4); c.lineTo(6, 5); c.quadraticCurveTo(34, 4.4, 52, 0.6); c.fill();
+  poly(c, 14, 1, -20, 16, -29, 16, -16, 1); poly(c, -30, 0, -46, 8, -52, 8, -44, 0); c.fillRect(-14, 6, 17, 2);
+}
+
+/** Hubschrauber, 80 lang; spin 0..1 lässt den Rotor flimmern. */
+function heli(c: Ctx, body: string, spin: number): void {
+  c.fillStyle = body; c.strokeStyle = body; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(27, 1); c.quadraticCurveTo(24, -9, 11, -11); c.lineTo(-11, -11); c.quadraticCurveTo(-18, -6, -30, -5); c.lineTo(-56, -8); c.lineTo(-61, -20); c.lineTo(-65, -20); c.lineTo(-62, -3); c.lineTo(-24, 3); c.quadraticCurveTo(-8, 10, 12, 8); c.quadraticCurveTo(25, 7, 27, 1); c.fill();
+  c.fillRect(-3, -17, 4, 7); poly(c, -4, 3, 8, 3, 8, 7, -12, 7); limb(c, 1.4, -10, 13, 16, 13); limb(c, 1.2, -4, 8, -6, 13); limb(c, 1.2, 9, 8, 11, 13);
+  const w = 46 * (0.35 + 0.65 * Math.abs(Math.cos(spin * 6.28)));
+  c.globalAlpha *= 0.85; limb(c, 1.6, -1 - w, -17.5, -1 + w, -17.5); c.beginPath(); c.arc(-63, -14, 6, 0, 7); c.lineWidth = 0.8; c.stroke();
+}
+
+/** Panzersperre aus drei Trägern. */
+function hedgehog(c: Ctx, body: string): void { c.strokeStyle = body; c.lineCap = 'butt'; limb(c, 5, -20, 2, 18, -36); limb(c, 5, 20, 2, -17, -37); limb(c, 5, -25, -12, 25, -21); }
+
+/** Zerschossene Häuserzeile von x0 bis x1; Fenster als Löcher in den Himmel oder mit Glut. */
+function ruins(c: Ctx, x0: number, x1: number, y: number, unit: number, seed: number, body: string, glow: string): void {
+  for (let x = x0, i = seed; x < x1; i++) {
+    const w = (26 + 44 * hash(i)) * unit, h = (36 + 105 * hash(i + 0.5) ** 1.6) * unit, n = 5;
+    c.fillStyle = body; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - h);
+    // gebrochene Oberkante
+    if (hash(i * 3.1) > 0.35) for (let k = 1; k <= n; k++) { const d = h * 0.4 * hash(i * 7 + k) * (hash(i * 5) > 0.5 ? k / n : 1 - k / n); c.lineTo(x + (w * (k - 0.5)) / n, y - h + d); c.lineTo(x + (w * k) / n, y - h + d * 0.8); }
+    else c.lineTo(x + w, y - h);
+    c.lineTo(x + w, y); c.closePath(); c.fill();
+    if (hash(i * 2.3) > 0.72) c.fillRect(x + w * 0.4, y - h - 24 * unit, 1.6 * unit, 26 * unit);
+    c.fillStyle = glow;
+    const step = 9 * unit;
+    for (let yy = y - h * 0.62; yy < y - 8 * unit; yy += step * 1.25) for (let xx = x + step * 0.6; xx < x + w - step * 0.7; xx += step) if (hash(xx * 0.31 + yy * 0.77 + i) > 0.74) { c.globalAlpha = 0.25 + 0.6 * hash(xx + yy); c.fillRect(xx, yy, 3.4 * unit, 5 * unit); }
+    c.globalAlpha = 1;
+    x += w + (hash(i * 9.7) > 0.7 ? 14 * unit * hash(i) : -1);
+  }
+}
+
+function ridge(c: Ctx, w: number, h: number, y: number, amp: number, seed: number, color: string): void {
+  c.fillStyle = color; c.beginPath(); c.moveTo(0, h);
+  for (let x = 0; x <= w + 8; x += 8) c.lineTo(x, ridgeY(x, y, amp, seed));
+  c.lineTo(w, h); c.closePath(); c.fill();
+}
+const ridgeY = (x: number, y: number, amp: number, seed: number) => y - amp * (0.5 * Math.sin(x * 0.0061 + seed) + 0.28 * Math.sin(x * 0.0147 + seed * 2.3) + 0.09 * Math.sin(x * 0.051 + seed * 5) + 0.05 * Math.sin(x * 0.13 + seed));
+
+// ---------- Aufbau ----------
+
+export interface Frame { w: number; h: number; u: number; gy: number; cx: number; cy: number; r: number }
+/** Maße: u = Einheit der Silhouetten, gy = Boden, (cx, cy, r) = Weltkugel. focus verschiebt die Kugel (0 links, 1 rechts). */
+function frame(w: number, h: number, focus: number, ground: number): Frame {
+  const u = Math.max(0.55, Math.min(w / 1250, h / 700)), gy = h * ground, r = Math.min(h * 0.34, w * 0.42);
+  return { w, h, u, gy, cx: w * focus, cy: gy - r * 0.52, r };
+}
+
+function backdrop(c: Ctx, f: Frame, kind: SceneKind): void {
+  const m = MOOD[kind], { w, h, gy, cx, cy, r } = f;
+  const sky = c.createLinearGradient(0, 0, 0, gy);
+  for (const [p, col] of m.sky) sky.addColorStop(p, col);
+  c.fillStyle = sky; c.fillRect(0, 0, w, h);
+  // Wolkenbänke
+  for (let i = 0; i < 46; i++) { const y = gy * (0.12 + 0.72 * hash(i + 3)); c.save(); c.translate(w * hash(i * 1.7), y); c.scale(4.6, 0.42); blob(c, i % 3 ? m.smoke : m.sky[m.sky.length - 1][1], 0, 0, (30 + 70 * hash(i * 2.9)) * f.u, 0.10 + 0.13 * hash(i * 4.1)); c.restore(); }
+  blob(c, m.disc[1], cx, cy, r * 2.5, 0.5);
+  const d = c.createLinearGradient(0, cy - r, 0, cy + r);
+  d.addColorStop(0, m.disc[0]); d.addColorStop(1, m.disc[1]);
+  c.fillStyle = d; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill();
+  // Gradnetz der Kugel
+  c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 7); c.clip(); c.strokeStyle = m.line; c.lineWidth = Math.max(1, r * 0.007);
+  for (const k of [0.36, 0.71]) { c.beginPath(); c.ellipse(cx, cy, r * k, r, 0, 0, 7); c.stroke(); }
+  for (const k of [-0.75, -0.48, -0.2, 0.09, 0.38]) { const y = cy + r * k; c.beginPath(); c.moveTo(cx - r, y); c.lineTo(cx + r, y); c.stroke(); }
+  c.restore();
+  c.strokeStyle = m.disc[0]; c.globalAlpha = 0.85; c.lineWidth = Math.max(1.5, r * 0.012); c.beginPath(); c.arc(cx, cy, r * 1.045, 0, 7); c.stroke(); c.globalAlpha = 1;
+}
+
+/** Der goldene Meridian: vom oberen Bildrand bis zum Horizont. */
+function meridian(c: Ctx, f: Frame): void {
+  const top = f.cy - f.r * 1.3, w = Math.max(2.5, f.r * 0.024);
+  c.fillStyle = GOLD; c.fillRect(f.cx - w / 2, top, w, f.gy - top);
+  c.beginPath(); c.arc(f.cx, top, w * 1.75, 0, 7); c.fill();
+}
+
+/** Rauchsäule, die mit dem Wind abzieht. */
+function plume(c: Ctx, color: string, x: number, y: number, s: number, t: number, seed: number, a = 0.5): void {
+  for (let i = 0; i < 16; i++) { const k = (i / 16 + t * 0.035 + hash(seed)) % 1; blob(c, color, x + (k * k * 170 + Math.sin(i * 2.1 + seed) * 12 * k) * s, y - k * 250 * s, (10 + 62 * k) * s, a * Math.min(1, k * 7) * (1 - k)); }
+}
+
+/** Feuerschein eines Einschlags am Horizont, alle paar Sekunden. */
+function bursts(c: Ctx, f: Frame, t: number, n: number, y: (x: number) => number, size: number, seed: number): void {
+  c.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) {
+    const p = 3.2 + 3 * hash(i + seed), v = t / p + hash(i * 3 + seed), k = v % 1, x = f.w * hash(Math.floor(v) * 1.37 + i * 5.1 + seed);
+    if (k > 0.32) continue;
+    const q = k / 0.32, yy = y(x);
+    blob(c, '#ff7a35', x, yy, size * (0.7 + q) * f.u, 0.85 * (1 - q) ** 1.5); blob(c, '#ffe7b0', x, yy, size * 0.42 * (0.4 + q) * f.u, 1 - q);
+  }
+  c.globalCompositeOperation = 'source-over';
+}
+
+/** Mündungsfeuer: 1 im Augenblick des Schusses, fällt schnell ab. */
+const shot = (t: number, period: number, off: number) => { const k = ((t + off) % period) / 0.42; return k < 1 ? 1 - k : 0; };
+function muzzle(c: Ctx, x: number, y: number, s: number, a: number, dir: number, smoke: string, since: number): void {
+  if (since < 3.4) { const k = since / 3.4; for (let i = 0; i < 4; i++) blob(c, smoke, x + (dir * (12 + i * 11) * Math.min(1, k * 5) + k * 26) * s, y - (k * 34 + i * 3) * s, (8 + 26 * k + i * 3) * s, 0.42 * (1 - k)); }
+  if (a <= 0) return;
+  c.globalCompositeOperation = 'lighter';
+  blob(c, '#ff7a35', x + dir * 14 * s, y, 48 * s, a * 0.75);
+  c.fillStyle = `rgba(255,232,180,${a})`;
+  poly(c, x, y - 2 * s, x + dir * 20 * s, y - 9 * s, x + dir * 17 * s, y - 3 * s, x + dir * 40 * s, y, x + dir * 17 * s, y + 3 * s, x + dir * 20 * s, y + 9 * s, x, y + 2 * s);
+  c.globalCompositeOperation = 'source-over';
+}
+
+function embers(c: Ctx, f: Frame, t: number, n: number): void {
+  c.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) {
+    const k = (t * (0.03 + 0.05 * hash(i)) + hash(i * 3.3)) % 1, x = (hash(i * 7.7) * 1.2 - 0.1) * f.w + Math.sin(t * 0.7 + i) * 18 + k * 90, y = f.h * (1.02 - k * 0.85), s = (0.8 + 1.7 * hash(i * 2.2)) * Math.max(0.8, f.u);
+    c.fillStyle = `rgba(255,${140 + 90 * hash(i)},70,${0.85 * (1 - k) * (0.5 + 0.5 * Math.sin(t * 5 + i * 9))})`; c.fillRect(x, y, s, s);
+  }
+  c.globalCompositeOperation = 'source-over';
+}
+
+/** Eine Szene mit fertig gerechnetem Hintergrund; draw() malt den Augenblick t (Sekunden). */
+export class Scene {
+  private back = document.createElement('canvas');
+  private f: Frame;
+  constructor(readonly kind: SceneKind, w: number, h: number, scale: number, focus = 0.64, ground = 0.8) {
+    this.f = frame(w, h, focus, ground);
+    this.back.width = Math.round(w * scale); this.back.height = Math.round(h * scale);
+    const c = this.back.getContext('2d')!, f = this.f, m = MOOD[kind];
+    c.scale(scale, scale);
+    backdrop(c, f, kind);
+    if (kind === 'land') {
+      ridge(c, w, h, f.gy - 34 * f.u, 46 * f.u, 1.2, m.far);
+      ruins(c, -20, w * 0.36, f.gy + 6, f.u * 0.8, 3, m.mid, '#f0a050');
+      ruins(c, w * 0.86, w + 20, f.gy + 6, f.u * 0.95, 41, m.mid, '#f0a050');
+    } else if (kind === 'air') {
+      ruins(c, -20, w + 20, f.gy, f.u * 0.72, 71, m.far, '#ffb060');
+      ruins(c, -40, w + 20, f.gy + 26 * f.u, f.u * 1.12, 17, m.mid, '#ff9a4a');
+      c.fillStyle = m.mid; c.fillRect(0, f.gy + 25 * f.u, w, h);
+    }
+    const z = c.createLinearGradient(0, f.gy - 130 * f.u, 0, f.gy + 40 * f.u);
+    z.addColorStop(0, m.haze.replace(/[\d.]+\)$/, '0)')); z.addColorStop(0.8, m.haze); z.addColorStop(1, m.haze.replace(/[\d.]+\)$/, '0)'));
+    c.fillStyle = z; c.fillRect(0, f.gy - 130 * f.u, w, 170 * f.u);
+  }
+
+  draw(c: Ctx, t: number, alpha = 1): void {
+    const { f } = this;
+    c.save(); c.globalAlpha = alpha; c.drawImage(this.back, 0, 0, f.w, f.h); c.restore();
+    c.save(); c.lineCap = 'round';
+    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else this.air(c, t);
+    c.restore();
+  }
+
+  private land(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.land;
+    bursts(c, f, t, 4, () => gy - 26 * u, 70, 5);
+    meridian(c, f);
+    for (const [x, s, q] of [[0.09, 1, 1], [0.33, 0.8, 7], [0.93, 1.25, 4]]) plume(c, m.smoke, w * x, gy - 30 * u, s * u * 1.2, t, q, 0.55);
+    // Hubschrauber vor der Sonne
+    for (let i = 0; i < 3; i++) { const x = ((t * 15 + i * 105 * u + 420 * u) % (w + 500 * u)) - 200 * u, y = gy - (385 - i * 30) * u + Math.sin(t * 0.8 + i) * 5 * u; at(c, x, y, (0.78 - i * 0.1) * u, () => heli(c, '#2a2238', t * 3 + i * 0.3), false, 0.07); }
+    // hintere Panzer auf dem Kamm
+    const y1 = gy + 16 * u, A = 20 * u;
+    for (const [px, s, off] of [[0.44, 0.62, 1.4], [0.83, 0.7, 3.9]]) { const x = w * px + t * 1.6 * u, y = ridgeY(x, y1, A, 2.6) - 1 * u; muzzle(c, x + 82 * s * u, y - 28 * s * u, 0.6 * u, shot(t, 7.5, off), 1, m.smoke, (t + off) % 7.5); at(c, x, y, s * u, () => tank(c, m.mid, 'rgba(255,190,120,.35)')); }
+    ridge(c, w, h, y1, A, 2.6, m.mid);
+    // Kamm im Vordergrund: Trupp mit Fahne vor der Weltkugel, großer Panzer, Geschütz
+    const y2 = gy + 62 * u, B = 26 * u, body = m.near, light = 'rgba(255,196,128,.55)';
+    const g = (x: number) => ridgeY(x, y2, B, 0.4);
+    const step = t * 2.6;
+    const squad: [number, number, number][] = [[-150, 0, 0.3], [-98, 0, 1.9], [-42, 2, 0.8], [18, 0, 2.7], [74, 0, 4.4], [122, 1, 0]];
+    for (const [dx, pose, ph] of squad) { const x = f.cx + dx * u * 1.15; if (x > w + 40) continue; at(c, x, g(x) + 2 * u, 1.22 * u, () => soldier(c, body, step + ph, pose, t * 5)); if (pose === 1) { const a = (t % 5) < 1.4 ? shot(t, 0.23, 0) : 0; muzzle(c, x + 43 * u, g(x) - 40 * u, 0.24 * u, a, 1, m.smoke, 9); } }
+    const tx = Math.min(w * 0.88, f.cx + 320 * u), ta = shot(t, 9, 6), back = ta * 5 * u;
+    if (tx - f.cx > 190 * u) { muzzle(c, tx + 136 * u, g(tx) - 46 * u, 1.5 * u, ta, 1, m.smoke, (t + 6) % 9); at(c, tx - back, g(tx) + 4 * u, 1.72 * u, () => tank(c, body, light)); }
+    const hx = f.cx - 330 * u, ha = shot(t, 6.4, 2);
+    if (hx > 0) { at(c, hx, g(hx) + 4 * u, 1.5 * u, () => howitzer(c, body, light, ha * 9)); muzzle(c, hx + 116 * u, g(hx) - 101 * u, 1.1 * u, ha, 1, m.smoke, (t + 2) % 6.4); }
+    ridge(c, w, h, y2, B, 0.4, body);
+    for (const px of [0.05, 0.24, 0.58, 0.97]) at(c, w * px, h - 8 * u, 1.35 * u, () => hedgehog(c, '#060b15'));
+    wire(c, f, h - 26 * u);
+    embers(c, f, t, 46);
+  }
+
+  private sea(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.sea;
+    bursts(c, f, t, 3, () => gy - 8 * u, 60, 12);
+    meridian(c, f);
+    const water = c.createLinearGradient(0, gy, 0, h); water.addColorStop(0, '#4f8290'); water.addColorStop(0.18, '#1f4c5e'); water.addColorStop(1, '#04101a');
+    c.fillStyle = water; c.fillRect(0, gy, w, h - gy);
+    // Glanzbahn unter dem Mond
+    for (let i = 0; i < 70; i++) { const k = hash(i), y = gy + k * k * (h - gy), s = (26 + 120 * k) * u * (0.6 + 0.4 * Math.sin(t * 1.3 + i * 3)); c.fillStyle = `rgba(240,238,215,${0.34 * (1 - k)})`; c.fillRect(f.cx + (hash(i * 3.7) - 0.5) * f.r * (0.7 + 1.1 * k) - s / 2, y, s, Math.max(1, 1.8 * u)); }
+    const ship = (px: number, y: number, s: number, flip: boolean, body: string, per: number, off: number, light: string) => {
+      const x = w * px + (flip ? -1 : 1) * t * 1.4 * u, roll = Math.sin(t * 0.7 + off) * 0.012, by = y + Math.sin(t * 0.9 + off) * 2 * u, a = shot(t, per, off), since = (t + off) % per, d = flip ? -1 : 1;
+      plume(c, m.smoke, x - d * 34 * s * u, by - 50 * s * u, s * u * 0.62, t, off, 0.42);
+      at(c, x, by, s * u, () => warship(c, body, light), flip, roll);
+      muzzle(c, x + d * 120 * s * u, by - 37 * s * u, s * u, a, d, m.smoke, since); muzzle(c, x + d * 96 * s * u, by - 46 * s * u, s * u, a, d, m.smoke, since);
+      // Spiegelung des Feuers
+      if (a > 0) { c.globalCompositeOperation = 'lighter'; c.save(); c.translate(x + d * 120 * s * u, by + 16 * s * u); c.scale(0.8, 0.28); blob(c, '#ff7a35', 0, 0, 110 * s * u, a * 0.5); c.restore(); c.globalCompositeOperation = 'source-over'; }
+    };
+    ship(0.9, gy + 5 * u, 0.5, true, m.far, 6, 2.2, 'rgba(230,235,215,.35)');
+    ship(0.36, gy + 8 * u, 0.6, false, m.mid, 7.4, 4.8, 'rgba(230,235,215,.35)');
+    for (let i = 0; i < 3; i++) at(c, ((t * 46 + i * 130 * u) % (w + 900 * u)) - 300 * u, gy - (395 - i * 34) * u, 0.62 * u, () => jet(c, '#0d2836'), false, -0.05);
+    waves(c, f, t, gy + 34 * u, 5 * u, '#17394a', 1);
+    ship(Math.min(0.66, 0.5 + f.cx / w * 0.28), gy + 74 * u, 1.75, false, m.near, 8.5, 5.4, 'rgba(236,238,220,.55)');
+    // Wassersäulen von Einschlägen
+    for (let i = 0; i < 3; i++) { const p = 5.3 + i, v = t / p + i * 0.4, k = (v % 1) * 3.2; if (k > 1) continue; const x = w * (0.15 + 0.75 * hash(Math.floor(v) + i * 9)), y = gy + (30 + 36 * i) * u, hh = Math.sin(k * Math.PI) * (90 + 40 * i) * u; for (let j = 0; j < 7; j++) blob(c, '#d5e6e2', x + (j % 2 ? 1 : -1) * j * 2 * u, y - (hh * j) / 7, (13 - j) * u * (1 + k * 0.5), 0.5 * (1 - k * 0.6)); }
+    waves(c, f, t, gy + 88 * u, 8 * u, '#0b2433', 2); waves(c, f, t, gy + 122 * u, 11 * u, '#061723', 3);
+  }
+
+  private air(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.air;
+    meridian(c, f);
+    // Suchscheinwerfer
+    c.globalCompositeOperation = 'lighter';
+    for (const [px, a0, sp] of [[0.12, 0.42, 0.21], [0.42, -0.2, 0.17], [0.74, 0.12, 0.25], [0.97, -0.5, 0.19]]) {
+      const a = a0 + Math.sin(t * sp + px * 9) * 0.36, L = h * 1.15; c.save(); c.translate(w * px, gy); c.rotate(a);
+      const g = c.createLinearGradient(0, 0, 0, -L); g.addColorStop(0, 'rgba(255,236,196,.26)'); g.addColorStop(1, 'rgba(255,236,196,0)'); c.fillStyle = g; poly(c, -4 * u, 0, 4 * u, 0, 74 * u, -L, -74 * u, -L); c.restore();
+    }
+    // Leuchtspur der Flugabwehr
+    for (let i = 0; i < 9; i++) { const p = 2.2 + hash(i) * 1.6, k = ((t / p + hash(i * 5)) % 1) * 1.6; if (k > 1) continue; const x0 = w * (0.06 + 0.9 * hash(i * 2 + 1)), dx = (hash(i * 7) - 0.5) * 420 * u, hh = (330 + 200 * hash(i * 3)) * u; for (let j = 0; j < 7; j++) { const q = k - j * 0.035; if (q < 0) continue; c.strokeStyle = `rgba(255,210,120,${0.8 * (1 - q)})`; limb(c, 1.7 * u, x0 + dx * q, gy - hh * (q * 1.7 - q * q * 0.7), x0 + dx * (q + 0.014), gy - hh * ((q + 0.014) * 1.7 - (q + 0.014) ** 2 * 0.7)); } }
+    c.globalCompositeOperation = 'source-over';
+    // Sprengwolken am Himmel
+    for (let i = 0; i < 9; i++) { const p = 4.5 + hash(i) * 3, v = t / p + hash(i * 3), k = v % 1, n = Math.floor(v) * 3.1 + i * 7.3, x = w * (0.2 + 0.8 * hash(n)), y = gy - (240 + 270 * hash(n + 0.4)) * u; blob(c, '#120d18', x + k * 18 * u, y, (12 + 22 * k) * u, 0.75 * (1 - k)); if (k < 0.09) { c.globalCompositeOperation = 'lighter'; blob(c, '#ffb050', x, y, 34 * u, 1 - k / 0.09); c.globalCompositeOperation = 'source-over'; } }
+    // Staffel im Anflug mit Bomben
+    for (let i = 0; i < 5; i++) {
+      const row = i ? Math.ceil(i / 2) : 0, side = i % 2 ? -1 : 1, x = ((t * 34) % (w + 760 * u)) - 80 * u + w * 0.2 - row * 116 * u, y = gy - 372 * u + side * row * 36 * u + Math.sin(t * 0.9 + i) * 3 * u, s = (i ? 0.95 : 1.2) * u, X = ((x + 380 * u) % (w + 760 * u)) - 380 * u;
+      c.globalCompositeOperation = 'lighter'; blob(c, '#ff8a45', X - 50 * s, y, 15 * s, 0.8 + 0.2 * Math.sin(t * 30 + i)); c.globalCompositeOperation = 'source-over';
+      const tr = c.createLinearGradient(X - 330 * s, 0, X - 50 * s, 0); tr.addColorStop(0, 'rgba(255,205,160,0)'); tr.addColorStop(1, 'rgba(255,205,160,.4)'); c.fillStyle = tr; c.fillRect(X - 330 * s, y - 0.8 * s, 280 * s, 2 * s);
+      at(c, X, y, s, () => jet(c, '#120e1e'), false, 0.03);
+      if (i < 3) for (let j = 0; j < 4; j++) { const k = (t * 0.42 + j * 0.25 + i * 0.1) % 1, bx = X + 10 * u - k * 26 * u, by = y + (14 + k * k * 210) * u; c.fillStyle = '#120e1e'; c.globalAlpha = 1 - k; c.save(); c.translate(bx, by); c.rotate(0.35 + k); c.beginPath(); c.ellipse(0, 0, 6 * u, 1.9 * u, 0, 0, 7); c.fill(); c.restore(); c.globalAlpha = 1; }
+    }
+    bursts(c, f, t, 6, () => gy + 2 * u, 105, 31);
+    for (const [x, s, q] of [[0.16, 1.2, 2], [0.5, 0.9, 8], [0.7, 1.1, 5], [0.95, 1.4, 11]]) plume(c, m.smoke, w * x, gy - 24 * u, s * u * 1.15, t, q, 0.6);
+    // Geschützstellung auf dem Dach im Vordergrund
+    const y2 = gy + 72 * u;
+    c.fillStyle = m.near; c.fillRect(0, y2, w, h - y2);
+    for (let i = 0; i < 26; i++) { const x = (w * i) / 25; c.fillRect(x, y2 - 9 * u * hash(i * 1.9), (w / 25) * 0.8, 12 * u); }
+    for (const [dx, off] of [[-180, 0], [150, 0.13]]) { const x = f.cx + dx * u; if (x > w) continue; at(c, x, y2 + 2 * u, 1.45 * u, () => { howitzer(c, m.near, 'rgba(255,170,110,.5)', shot(t, 0.62, off) * 6); }); if (t % 6 < 3.6) muzzle(c, x + 112 * u, y2 - 99 * u, 0.7 * u, shot(t, 0.62, off), 1, m.smoke, 9); }
+    for (const [dx, pose] of [[-60, 1], [30, 0], [-262, 0]]) { const x = f.cx + dx * u; if (x > 0 && x < w) at(c, x, y2 + 2 * u, 1.2 * u, () => soldier(c, m.near, 0.7, pose)); }
+    embers(c, f, t, 70);
+  }
+}
+
+function waves(c: Ctx, f: Frame, t: number, y: number, amp: number, color: string, n: number): void {
+  c.fillStyle = color; c.beginPath(); c.moveTo(0, f.h);
+  for (let x = 0; x <= f.w + 10; x += 10) c.lineTo(x, y + amp * (0.6 * Math.sin((x / f.u) * 0.017 + t * (0.7 + n * 0.12) + n * 2) + 0.4 * Math.sin((x / f.u) * 0.041 - t * 0.9 + n)));
+  c.lineTo(f.w, f.h); c.closePath(); c.fill();
+}
+
+function wire(c: Ctx, f: Frame, y: number): void {
+  c.strokeStyle = '#060b15'; const u = f.u;
+  for (let x = 20 * u, i = 0; x < f.w; x += 118 * u, i++) limb(c, 4 * u, x, f.h, x + (hash(i) - 0.5) * 14 * u, y - 14 * u);
+  for (const k of [0, 11]) { c.lineWidth = 1.3 * u; c.beginPath(); for (let x = 0; x <= f.w; x += 6) c.lineTo(x, y + k * u + Math.sin((x / u) * 0.0265) * 4 * u); c.stroke(); for (let x = 14 * u; x < f.w; x += 27 * u) { const yy = y + k * u + Math.sin((x / u) * 0.0265) * 4 * u; limb(c, 1.2 * u, x - 3 * u, yy - 3 * u, x + 3 * u, yy + 3 * u); limb(c, 1.2 * u, x + 3 * u, yy - 3 * u, x - 3 * u, yy + 3 * u); } }
+}
+
+/** Bühne des Startbildschirms: wechselt alle 16 Sekunden weich zur nächsten Szene. */
+export class Stage {
+  readonly canvas = Object.assign(document.createElement('canvas'), { className: 'stage' });
+  private scenes = new Map<SceneKind, Scene>();
+  private raf = 0;
+  private last = 0;
+  private t0 = 0;
+  private size = '';
+  private kinds = [...SCENES];
+  private still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  start(): void {
+    if (this.raf) return;
+    this.t0 ||= performance.now();
+    const loop = (now: number) => {
+      this.raf = requestAnimationFrame(loop);
+      if (now - this.last < 30) return; // rund 30 Bilder je Sekunde genügen und schonen den Akku
+      this.last = now;
+      this.paint(this.still.matches ? 6.1 : (now - this.t0) / 1000 + 6);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  stop(): void { cancelAnimationFrame(this.raf); this.raf = 0; this.scenes.clear(); this.size = ''; }
+
+  private get(kind: SceneKind, w: number, h: number, k: number): Scene {
+    let s = this.scenes.get(kind);
+    if (!s) { const tall = h > w; this.scenes.set(kind, (s = new Scene(kind, w, h, k, tall ? 0.5 : 0.66, tall ? 0.46 : 0.78))); }
+    return s;
+  }
+
+  paint(t: number): void {
+    const w = this.canvas.clientWidth, h = this.canvas.clientHeight, k = Math.min(1.5, window.devicePixelRatio || 1);
+    if (!w || !h) return;
+    if (this.size !== `${w}x${h}`) { this.size = `${w}x${h}`; this.scenes.clear(); this.canvas.width = Math.round(w * k); this.canvas.height = Math.round(h * k); }
+    const c = this.canvas.getContext('2d')!, span = 16, i = Math.floor(t / span), q = t % span;
+    c.setTransform(k, 0, 0, k, 0, 0);
+    this.get(this.kinds[i % this.kinds.length], w, h, k).draw(c, t);
+    // Blende über Schwarzblau zwischen den Szenen
+    const fade = Math.max(0, 1 - q / 0.9, 1 - (span - q) / 0.9);
+    if (fade > 0 && !this.still.matches) { c.fillStyle = `rgba(7,14,26,${fade})`; c.fillRect(0, 0, w, h); }
+  }
+}

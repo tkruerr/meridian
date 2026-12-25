@@ -24,7 +24,7 @@ const minCityPop = (scale: number) => (scale < 0.7 ? 4000 : scale < 1.1 ? 1500 :
 /** Radius des Armeezeichens in Weltkoordinaten: fast gleich groß auf dem Bildschirm, unabhängig vom Zoom. */
 export const armyRadius = (men: number, scale: number) => ((2.4 + 7 * Math.min(1.25, Math.sqrt(scale))) / scale) * (0.75 + 0.35 * Math.min(1.6, Math.sqrt(men / 20000)));
 const FONT = 'Barlow Semi Condensed, sans-serif';
-const MAP_FONT = 'Marcellus, Georgia, serif'; // Namen auf der Karte
+const MAP_FONT = 'Marcellus, "Barlow Semi Condensed", Georgia, serif'; // Namen auf der Karte
 const INK = 0x0b1624, IVORY = 0xf4efe3, GOLD = 0xe6b93f, FIRE = 0xee4a2c;
 const MIN_LABEL_PX = 8.5; // kleinere Namen sind nicht lesbar und bleiben weg
 /** Meere: Breite, Länge, Schriftgröße in Weltkoordinaten, Name deutsch und englisch. */
@@ -101,6 +101,16 @@ export class MapView {
     this.viewport.fit(true, worldW * 0.86, worldH * 0.6);
     this.viewport.moveCenter(worldW * 0.52, worldH * 0.36);
   }
+
+  /** Übersicht für die Länderwahl; hochkant füllt die Karte die Höhe, statt als schmaler Streifen zu enden. */
+  showWorld(): void {
+    const { screenWidth: w, screenHeight: h, worldWidth: W, worldHeight: H } = this.viewport;
+    this.viewport.setZoom(Math.max(w / W, h > w ? h / H : 0), true);
+    this.viewport.moveCenter(W * 0.52, h > w ? H * 0.5 : H * 0.42);
+  }
+
+  /** Bei der Länderwahl stehen noch keine Truppen auf der Karte. */
+  hideArmies = false;
 
   /** Zellindex unter einer Bildschirmposition. */
   cellAt(s: GameState, sx: number, sy: number): number {
@@ -306,7 +316,7 @@ export class MapView {
       || Number(b.style.fontSize) * b.scale.x - Number(a.style.fontSize) * a.scale.x);
     const boxes: number[] = [];
     for (const tx of shown) {
-      const w = tx.width * 0.54, h = tx.height * 0.42; // etwas Abstand, damit Namen nicht ineinanderlaufen
+      const w = tx.width * 0.58, h = tx.height * 0.42; // etwas Abstand, damit Namen nicht ineinanderlaufen
       const x = tx.x, y = tx.y;
       let free = true;
       for (let k = 0; k < boxes.length; k += 4) {
@@ -400,6 +410,7 @@ export class MapView {
   private drawArmies(s: GameState, sel: Set<number>): void {
     // Armeen bewegen sich nur mit dem Spieltag: neu zeichnen nur bei neuem Tag, Zoom oder Auswahl.
     // Gezeichnet wird nur, was im Bild liegt (mit Rand, damit Schieben nicht jedes Mal neu zeichnet).
+    this.armyG.visible = this.badges.visible = !this.hideArmies;
     const vb = this.viewport.getVisibleBounds(), pad = Math.max(vb.width, vb.height) * 0.35, step = pad * 0.7;
     const key = `${s.day}|${this.viewport.scale.x}|${s.armies.length}|${Math.round(vb.x / step)}|${Math.round(vb.y / step)}|${[...sel].join(',')}`;
     if (key === this.armyKey) return;
@@ -415,7 +426,7 @@ export class MapView {
     let badge = 0;
     for (const a of s.armies) {
       const [x, y] = armyPos(s, a.cell, a.next, a.progress, W);
-      const r = armyRadius(a.strength, scale);
+      const r = armyRadius(a.strength, scale) * (scale < 0.32 && a.owner !== s.player ? 0.72 : 1); // in der Weltübersicht treten fremde Truppen zurück
       if (!sel.has(a.id) && (x < vb.x - pad || x > vb.x + vb.width + pad || y < vb.y - pad || y > vb.y + vb.height + pad)) continue;
       const mine = a.owner === s.player;
       const alpha = a.retreating ? 0.55 : 1;

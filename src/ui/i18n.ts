@@ -2,8 +2,10 @@ import { deWorld, enWorld } from './i18n-world';
 import i18next from 'i18next';
 
 const de = {
+  tagline: 'Echtzeit-Weltstrategie', continue: 'Fortsetzen', newGameSub: '199 Länder, vier Startszenarien', importTitle: 'Spielstand importieren', watchSub: 'Die Computergegner unter sich',
+  langHint: 'Switch to English', versionShort: 'Version {{version}}', pickTitle: 'Wähle dein Land', back: 'Zum Startbildschirm', perDay: '{{v}} Gold am Tag', randomPick: 'Zufälliges Land', neighbors: 'Nachbarn',
   title: 'meridian',
-  easyPick: 'Gut für den Einstieg:', diff_easy: 'Leicht', diff_medium: 'Mittel', diff_hard: 'Schwer: starke Nachbarn',
+  easyPick: 'Gut für den Einstieg', diff_easy: 'Leicht', diff_medium: 'Mittel', diff_hard: 'Schwer: starke Nachbarn',
   pick: 'Wähle ein Land auf der Karte, das du führen willst.', picked: '{{name}}: {{pop}} Einwohner, {{income}} Gold pro Tag. Ein Klick auf ein anderes Land wählt neu.',
   play: 'Als {{name}} spielen',
   watch: 'Nur zuschauen',
@@ -203,8 +205,10 @@ const de = {
   keepPlaying: 'Weiterspielen', ev_victory: 'Ziel erreicht: {{goal}}', ev_defeat: 'Niederlage',
 };
 const en: typeof de = {
+  tagline: 'Real-time world strategy', continue: 'Continue', newGameSub: '199 countries, four starting scenarios', importTitle: 'Import a saved game', watchSub: 'The computer players among themselves',
+  langHint: 'Auf Deutsch wechseln', versionShort: 'Version {{version}}', pickTitle: 'Choose your country', back: 'To the title screen', perDay: '{{v}} gold per day', randomPick: 'Random country', neighbors: 'Neighbours',
   title: 'meridian',
-  easyPick: 'Good for a first game:', diff_easy: 'Easy', diff_medium: 'Medium', diff_hard: 'Hard: strong neighbours',
+  easyPick: 'Good for a first game', diff_easy: 'Easy', diff_medium: 'Medium', diff_hard: 'Hard: strong neighbours',
   pick: 'Pick a country on the map to lead.', picked: '{{name}}: population {{pop}}, {{income}} gold per day. Click another country to change.',
   play: 'Play as {{name}}',
   watch: 'Just watch',
