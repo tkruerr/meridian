@@ -101,6 +101,7 @@ function rival(s: GameState): number {
   for (const c of s.countries) {
     if (!c.alive || c.id === p || c.overlord >= 0 || atWar(s, p, c.id) || linked(s, p, c.id) || hasTruce(s, p, c.id) || c.neutral !== undefined) continue;
     const r = power(s, c.id) / Math.max(1, me), rel = relation(s, p, c.id);
+    if (s.stats[c.id].pop < 0.05 * s.stats[p].pop) continue; // kein Kräftemessen mit Zwergstaaten
     if (r < 0.4 || r > 2.5 || rel > 35 || (!near.has(c.id) && r < 0.8)) continue;
     list.push({ c: c.id, w: (near.has(c.id) ? 3 : 1) * (1 + Math.max(0, 20 - rel) / 40) });
   }

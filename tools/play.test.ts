@@ -21,9 +21,10 @@ it('Partie', () => {
       out.push(`Jahr ${s.day / 365}: Platz ${ranking(s).findIndex((x) => (typeof x === 'number' ? x : (x as { id: number }).id) === p) + 1}, ${st.cells} Felder, Eink. ${st.income.toFixed(2)} Unterh. ${st.upkeep.toFixed(2)} Gold ${Math.round(k.treasury)} (${Math.round(k.treasury / Math.max(0.01, st.income))} Tage), Stab ${Math.round(k.stab ?? 60)} müde ${(k.weary ?? 0).toFixed(2)} Bedr. ${Math.round(k.threat)}, Kriege ${foes.length}, ruhige Tage ${idle}, Ziel ${amb}, Vorteile ${k.perks ?? '-'}, Kräfte ${Object.values(s.factions?.mood ?? {}).join('/')}${leagueOf(s, p) ? `, Bund ${leagueOf(s, p)!.members.map((m) => s.countries[m].tag + (m === p ? '' : `:${relation(s, p, m)}${unionBlock(s, p, m)}`)).join('+')} ${Math.round(leagueOf(s, p)!.coh)}` : ''}\n   ${JSON.stringify(n)}`);
       n = {}; idle = 0;
   };
+  const askDays: number[] = [];
   for (let d = 1; d <= 365 * Number(process.env.YEARS ?? 6) && (k.alive || s.exile || d === 1) && !(cha && s.result); d++) {
     if (process.env.EXILE && d === 30) { const foe = s.countries.findIndex((c) => c.tag === process.env.EXILE); for (const i of s.landCells) if (s.owner[i] === p) s.owner[i] = foe; s.ownerVersion++; }
-    tick(s);
+    tick(s); if (process.env.PACE && s.asked === s.day) askDays.push(s.day);
     if (cha && d % 180 === 0) out.push(`  Tag ${d}: ${JSON.stringify(goalProgress(s))}`);
     if (s.exile) {
       const e = s.exile, foe = occupier(s, p).id;
@@ -130,5 +131,6 @@ it('Partie', () => {
   out.push(`Epochen: Erbe ${s.era?.legacy ?? '-'}, Titel ${JSON.stringify(s.era?.titles)}`);
   if (cha) out.push(`${cha}: ${JSON.stringify(s.result)} Sterne ${challengeStars(s)}`);
   out.push(k.alive ? 'lebt' : `untergegangen an Tag ${s.day}`);
+  if (process.env.PACE) { const g = askDays.map((x, i) => x - (askDays[i - 1] ?? 0)), y = (n: number) => askDays.filter((x) => Math.ceil(x / 365) === n).length; out.push(`Fragen je Jahr ${Array.from({ length: Math.ceil(s.day / 365) }, (_, i) => y(i + 1)).join(' ')}; Abstände: längster ${Math.max(...g)}, unter 5 Tagen ${g.filter((x) => x < 5).length}, über 60 Tage ${g.filter((x) => x > 60).length} von ${g.length}`); }
   fs.writeFileSync(`play-${tag}${process.env.OUT ?? ""}.txt`, out.join('\n') + '\n');
 }, 600000);

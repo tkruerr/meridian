@@ -1286,6 +1286,7 @@ function pruneSel() { for (const id of [...selected]) if (!s.armies.some((a) => 
 /** Prüft, ob gerade eine Lage zum ersten Mal eintritt, für die es einen Tipp gibt. */
 function checkTips() {
   const p = s.player;
+  if (s.exile && tipOpen) tipOpen = null; // im Exil zählt anderes
   if (p < 0 || s.exile || gameOver || tipOpen || introOpen) return;
   if (tipsSeen.size >= TIP_COUNT + FEATURES.length) return;
   const k = s.countries[p];
