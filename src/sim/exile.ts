@@ -6,7 +6,7 @@ import { ARMY_SIZE } from './balance';
 import { relation } from './diplomacy';
 import { stability } from './mods';
 import { garrison, revolt } from './revolt';
-import { enemiesOf } from './state';
+import { enemiesOf, lacks } from './state';
 import { NONE as NO_ONE, type ExileAct, type GameState } from './types';
 
 const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
@@ -69,7 +69,7 @@ export function exileBlock(s: GameState, a: ExileAct | 'rise'): '' | 'no' | 'wai
   if (a === 'rise') return occupier(s, s.player).id < 0 ? 'no' : e.support < EXILE_RISE ? 'support' : '';
   if (e.next > s.day) return 'wait';
   if (a === 'arms' && e.arms >= EXILE_ARMS) return 'full';
-  return s.countries[s.player].treasury < exileCost(s, a) ? 'gold' : '';
+  return lacks(s, s.player, exileCost(s, a)) ? 'gold' : '';
 }
 export function exileAct(s: GameState, c: number, a: ExileAct | 'rise' | 'quit'): boolean {
   const e = s.exile;
