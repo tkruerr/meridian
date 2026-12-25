@@ -76,7 +76,7 @@ import type { AfterId, MottoId, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
-import { foundLeague, fundLeague, joinLeague, quitLeague, setFocus, unite } from './league';
+import { foundLeague, answerLeague, fundLeague, joinLeague, quitLeague, setFocus, unite } from './league';
 import { buyShield, endShield, isNeutral, setNeutral } from './shield';
 import { appoint, attackFactorBase, isFleet, UNITS } from './units';
 import { setCourse, setDraft, setTax } from './realm';
@@ -155,6 +155,7 @@ export type Command =
   | { t: 'subsidize'; target: number }
   | { t: 'answerPlea'; help: boolean }
   | { t: 'cover'; target: number }
+  | { t: 'answerLeague'; yes: boolean }
   | { t: 'surrender'; target: number }
   | { t: 'answerYield'; yes: boolean }
   | { t: 'plea'; target: number; foe: number }
@@ -333,6 +334,8 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && answerPlea(s, cmd.help);
     case 'cover':
       return askCover(s, who, cmd.target);
+    case 'answerLeague':
+      return who === s.player && answerLeague(s, cmd.yes);
     case 'surrender':
       return surrender(s, who, cmd.target);
     case 'answerYield':

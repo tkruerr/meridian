@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { allied, alliesOf, applyCommand, atWar, canDeclareWar, createGame, foundBlock, hasAccess, joinBlock, leagueOf, loadGame, mods, saveGame, unionBlock, type GameState } from '../src/sim';
-import { addRelation, breakAlliance, formAlliance, relation } from '../src/sim/diplomacy';
-import { leagueStep } from '../src/sim/league';
+import { addRelation, openWar, breakAlliance, formAlliance, relation } from '../src/sim/diplomacy';
+import { aiLeague, leagueStep, wantedFocus } from '../src/sim/league';
 import { refreshMods } from '../src/sim/mods';
 import { deFront, enFront } from '../src/ui/i18n-front';
 
@@ -81,4 +81,26 @@ it('zerstrittene Mitglieder gehen, ohne Zusammenhalt löst sich der Bund auf', (
 });
 it('Gründe und Meldungen haben Texte', () => {
   for (const l of [deFront, enFront] as Record<string, string>[]) for (const x of ['in', 'free', 'allies', 'gold', 'wait', 'lead', 'full', 'relation', 'war', 'coh', 'big', 'young'].map((b) => 'lb_' + b).concat(['found', 'join', 'leave', 'end', 'union'].map((b) => 'ev_lg_' + b))) expect(l[x], x).toBeTruthy();
+});
+
+it('ein befreundeter Bund lädt den Spieler ein, höchstens alle zwei Jahre', () => {
+  const { s, p, aut } = founded(), me = (s.player = s.countries.findIndex((c) => c.tag === 'CHE'));
+  s.nextLeagueAsk = 0;
+  const run = (g: GameState) => { for (let i = 0; i < 500 && !g.leagueAsk; i++) aiLeague(g, p); };
+  setRel(s, p, me, 0); run(s);
+  expect(s.leagueAsk).toBeUndefined();
+  setRel(s, p, me, 60); run(s);
+  expect(s.leagueAsk?.from).toBe(p);
+  const no = loadGame(saveGame(s));
+  expect(applyCommand(s, me, { t: 'answerLeague', yes: true })).toBe(true);
+  expect(allied(s, me, aut)).toBe(true);
+  expect(applyCommand(no, me, { t: 'answerLeague', yes: false })).toBe(true);
+  expect(leagueOf(no, me)).toBeUndefined();
+  run(no);
+  expect(no.leagueAsk).toBeUndefined();
+});
+it('im Krieg wählt ein Bund Verteidigung', () => {
+  const { s, p, cze, aut, pol } = founded(), m = [p, cze, aut];
+  for (const x of m) if (!atWar(s, x, pol)) openWar(s, x, pol);
+  expect(wantedFocus(s, p, m)).toBe('defence');
 });
