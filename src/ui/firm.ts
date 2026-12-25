@@ -2,11 +2,11 @@
 
 import { branchGold, BRANCH_GAIN, CUT_STAB, EDGE_MAX, FIRM_FX, FIRM_OUT, FIRM_SHARE, FIRM_TOP, FIRMS_MAX, firmBlock, firmCost, firmGold, firmPay, firmRisk, LAB_GIFT, markets, REFUSE_REL, SOLD_REL, type Firm, type FirmAct, type FirmKind } from '../sim';
 import { topicHtml } from './art';
+import { brandHtml } from './brand';
 import { t } from './i18n';
 import { portraitHtml } from './portrait';
 import { cityName, flag, fxText, signed, type WinCtx } from './windows';
 
-export const FIRM_ICON: Record<FirmKind, string> = { food: 'Tent', arms: 'Shield', motor: 'Truck', chips: 'Lightbulb', ship: 'Ship', energy: 'Flame' };
 const ICON: Record<Exclude<FirmAct, 'found' | 'skip'>, string> = { home: 'Factory', lab: 'FlaskConical', branch: 'Earth', cash: 'Coins', sell: 'Coins', half: 'Handshake', no: 'Hand', bail: 'Coins', cut: 'Split', merge: 'Handshake' };
 export const firmName = (f: { kind: FirmKind; name: string }): string => t('fi_n_' + f.kind, { n: f.name });
 const more = (k: FirmKind, n = 1): string => fxText(Object.fromEntries(Object.entries(FIRM_FX[k]).map(([a, v]) => [a, v! * n])));
@@ -16,14 +16,15 @@ const btn = (c: WinCtx, act: FirmAct, v: number | undefined, icon: string, label
 function line(c: WinCtx, f: Firm): string {
   const { s, esc } = c, risk = firmRisk(f);
   const out = f.out.map((o) => `<span class="fx good">${flag(c, o)} ${esc(c.name(o))} ${esc('+' + c.fmt(branchGold(s, o, f)))}</span>`).join(' ');
-  return `<div class="race"><div class="racer"><span>${c.icon(FIRM_ICON[f.kind])}</span><b>${esc(firmName(f))}</b><small class="good">${esc(t('fi_gold', { v: c.fmt(firmGold(s, f)) }))}</small><span class="bar ok"><i style="width:${(f.level / FIRM_TOP) * 100}%"></i></span></div></div>
-    <p class="why">${esc(t('fi_facts', { l: f.level, max: FIRM_TOP, city: cityName(s, f.city, c.lang) }))} <span class="fx ${f.edge ? 'good' : 'bad'}">${esc(t('fi_edge', { n: f.edge, max: EDGE_MAX }))}</span> <span class="fx ${risk > 0.25 ? 'bad' : 'good'}">${esc(t('fi_risk', { v: pct(risk) }))}</span>${f.half === undefined ? '' : ` <span class="fx">${esc(t('fi_with', { c: c.name(f.half) }))}</span>`} ${out}</p>`;
+  const pips = (n: number, max: number, label: string) => `<span class="pips" role="img" aria-label="${esc(label)}">${Array.from({ length: max }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>`;
+  return `<div class="firmline">${brandHtml(f)}<span><b>${esc(firmName(f))}</b><small>${esc(cityName(s, f.city, c.lang))}${f.half === undefined ? '' : `. ${esc(t('fi_with', { c: c.name(f.half) }))}`}</small></span><b class="good">${esc(t('fi_gold', { v: c.fmt(firmGold(s, f)) }))}</b></div>
+    <div class="firmfacts"><span>${pips(f.level, FIRM_TOP, `${f.level}/${FIRM_TOP}`)}<small>${esc(t('fi_size'))}</small></span><span>${pips(f.edge, EDGE_MAX, `${f.edge}/${EDGE_MAX}`)}<small>${esc(t('fi_edge'))}</small></span><span class="${risk > 0.25 ? 'bad' : ''}"><b>${esc(pct(risk))} %</b><small>${esc(t('fi_risky'))}</small></span></div>${out ? `<p class="why">${out}</p>` : ''}`;
 }
 export function firmCard(c: WinCtx): string {
   const { s, esc, fmt } = c, q = s.firmAsk!, f = s.firms?.[q.i], open = (body: string, topic: string, title: string, text: string) => `<div class="offer dilemma waraim summit talks" role="dialog">${topicHtml(topic)}<b>${esc(title)}</b><p>${esc(text)} ${esc(t('dl_until', { date: c.fdate(q.until) }))}</p>${body}</div>`;
   if (q.how === 'found') {
     const cost = fmt(firmCost(s, 'found'));
-    const btns = q.opts!.map((o, v) => btn(c, 'found', v, portraitHtml('firma' + o.name + o.kind, 'trade', 0), firmName(o), t('fi_found_s', { city: cityName(s, o.city, c.lang), v: pct(FIRM_SHARE[1]), fx: more(o.kind, FIRM_TOP), max: FIRM_TOP }), firmBlock(s, 'found', v))).join('');
+    const btns = q.opts!.map((o, v) => btn(c, 'found', v, portraitHtml('firma' + o.name + o.kind, 'trade', 0) + brandHtml(o), firmName(o), t('fi_found_s', { city: cityName(s, o.city, c.lang), v: pct(FIRM_SHARE[1]), fx: more(o.kind, FIRM_TOP), max: FIRM_TOP }), firmBlock(s, 'found', v))).join('');
     return open(`<div class="aims">${btns}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'firm', act: 'skip' }))}">${esc(t('fi_skip'))}</button>`, 'firm', t(s.firms?.length ? 'fi_found2' : 'fi_found'), t('fi_found_t', { v: cost }));
   }
   if (!f) return '';
