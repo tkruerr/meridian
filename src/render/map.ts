@@ -269,7 +269,7 @@ export class MapView {
     if (this.drawnOwner !== s.ownerVersion || this.drawnWar !== s.warVersion || diploDue || this.drawnMode !== this.mode) this.drawTerritory(s);
     let alive = 0;
     for (const c of s.countries) if (c.alive) alive++;
-    if (this.drawnLabels !== s.day && s.day % 10 === 0 || this.drawnLabels < 0 || alive !== this.labelAlive) {
+    if (Math.abs(s.day - this.drawnLabels) >= 10 || this.drawnLabels < 0 || alive !== this.labelAlive) {
       this.labelAlive = alive;
       this.drawLabels(s);
     }
@@ -723,15 +723,22 @@ export class MapView {
     for (const tx of this.labelPool) {
       if (!tx.visible) continue;
       // Schrift in Bildschirmgröße rastern (drei Stufen) und nur verkleinern, damit sie in jeder Zoomstufe scharf ist
-      const onScreen = Math.min(MAX_LABEL_PX, (labelSize.get(tx) ?? 10) * zoom);
+      const onScreen = Math.max(mineLabel.get(tx) ? 12 : 0, Math.min(MAX_LABEL_PX, (labelSize.get(tx) ?? 10) * zoom));
       const raster = onScreen <= 12 ? 12 : onScreen <= 22 ? 22 : MAX_LABEL_PX;
       if (tx.style.fontSize !== raster) {
         tx.style.fontSize = raster; tx.style.letterSpacing = raster * 0.1;
         // heller Schein wie auf gedruckten Karten: hält die Schrift auch auf dunklen Farben, Gebirge und bei Nacht lesbar
-        tx.style.dropShadow = { color: IVORY, alpha: 0.6, blur: raster * 0.16, distance: 0, angle: 0 };
+        if (tx.style.fill !== IVORY) tx.style.dropShadow = { color: IVORY, alpha: 0.6, blur: raster * 0.16, distance: 0, angle: 0 };
+      }
+      // klein geschrieben hebt sich das eigene Land hell ab, damit man es auf der Weltkarte findet
+      const bright = onScreen <= 15 && (mineLabel.get(tx) ?? false);
+      if ((tx.style.fill === IVORY) !== bright) {
+        tx.style.fill = bright ? IVORY : INK;
+        tx.style.dropShadow = bright ? { color: INK, alpha: 1, blur: 4, distance: 0, angle: 0 } : { color: IVORY, alpha: 0.6, blur: raster * 0.16, distance: 0, angle: 0 };
+        tx.style.stroke = { color: INK, width: bright ? 3 : 0, join: 'round' };
       }
       tx.scale.set(onScreen / raster / zoom);
-      tx.alpha = 0.9 - 0.36 * Math.max(0, Math.min(1, (zoom - 0.45) / 0.75)); // nah treten sie hinter Städte und Truppen zurück
+      tx.alpha = bright ? 1 : 0.9 - 0.36 * Math.max(0, Math.min(1, (zoom - 0.45) / 0.75)); // nah treten sie hinter Städte und Truppen zurück
       tx.renderable = onScreen >= MIN_LABEL_PX || (mineLabel.get(tx) ?? false);
       if (tx.renderable) shown.push(tx);
     }
@@ -850,7 +857,7 @@ export class MapView {
     const at = new Map<number, { x: number; y: number }>(); // wo der Hauptname steht
     for (const c of s.countries) {
       const st = s.stats[c.id];
-      if (!c.alive || st.labelCells < 12) continue;
+      if (!c.alive || st.labelCells < (c.id === s.player ? 1 : 12)) continue; // das eigene Land behält seinen Namen, auch als kleiner Rest
       const m = labelArea(s, c.id, st.labelX, st.labelY, st.labelW);
       put(c.id, m.x, m.y, m.w, false);
       at.set(c.id, m);
