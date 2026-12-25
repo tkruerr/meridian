@@ -17,6 +17,7 @@ import { RIVER_NAMES } from '../data/rivers';
 import { TRAFFIC_ZOOM, drawTraffic } from './traffic';
 import { PEAKS, PEAK_NAME_ZOOM, PEAK_ZOOM, drawPeak, peakAt } from './peaks';
 import { BERGS, SEA_ZOOM, WHALES, drawBerg, drawWhale, seaAt } from './sealife';
+import { airways, drawAirways, type Airway } from './airways';
 import { drawTrenches } from './trenches';
 import { cloth } from './flagcloth';
 import { LAUNCH_TIME, crafts, drawLaunch, drawOrbit, type Launch } from './orbit';
@@ -188,6 +189,9 @@ export class MapView {
   private low = false;
   private cityG = new Graphics();
   private lifeG = new Graphics();
+  private airG = new Graphics();
+  private air: Airway[] = [];
+  private airKey = '';
   private peakG = new Graphics();
   private peakNames = new Container();
   private cityLabels = new Container();
@@ -233,7 +237,7 @@ export class MapView {
 
     this.land = new TerrainLayer(s, CELL, this.app.renderer.name === 'canvas');
     this.seaLabels.alpha = 0.5;
-    this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.lifeG, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.peakG, this.peakNames, this.cityG, this.caravanG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG, this.orbitG);
+    this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.lifeG, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.peakG, this.peakNames, this.cityG, this.caravanG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.airG, this.markG, this.orbitG);
     this.viewport.addChildAt(this.landLabels, this.viewport.getChildIndex(this.frontG));
     this.viewport.addChildAt(this.brandBox, this.viewport.getChildIndex(this.armyG));
     this.applyQuality();
@@ -285,7 +289,7 @@ export class MapView {
     this.drawSeaNames();
     this.scaleLabels();
     this.drawRivers();
-    this.drawRiverNames(); this.drawPeaks(); this.drawSeaLife();
+    this.drawRiverNames(); this.drawPeaks(); this.drawSeaLife(); this.drawAir(s);
     this.drawRoads(s);
     this.drawFront(s);
     this.drawCities(s);
@@ -379,6 +383,20 @@ export class MapView {
       c.scale.set((0.46 * Math.min(1.35, 0.8 + 0.12 * scale)) / scale);
       c.alpha = Math.min(1, (scale - from) / 0.4 + 0.2);
     });
+  }
+
+  /** Linienflüge zwischen großen Städten; alle zehn Tage neu geplant, weil Kriege Strecken sperren. */
+  private drawAir(s: GameState): void {
+    const g = this.airG, scale = this.viewport.scale.x;
+    g.clear();
+    if (this.low || this.calm.matches || scale < 0.55 || scale > 4 || this.mode !== 'political') return;
+    const key = `${Math.floor(s.day / 10)}|${s.cities?.length ?? 0}`;
+    if (key !== this.airKey) {
+      this.airKey = key;
+      const n = s.countries.length;
+      this.air = airways(s, (c) => s.countries.some((o) => o.alive && s.warMatrix[c * n + o.id] === 1));
+    }
+    drawAirways(g, this.air, CELL, 1 / scale, performance.now() / 1000, Math.min(1.25, 0.75 + scale * 0.2));
   }
 
   /** Wale und Eisberge, nur aus der Nähe. */
