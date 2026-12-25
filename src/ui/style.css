@@ -820,3 +820,7 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 .spymap>i.spy svg{position:static;width:17px;height:17px}
 @keyframes spyping{to{box-shadow:0 0 0 16px rgba(233,187,69,0)}}
 @media (prefers-reduced-motion:reduce){.spymap>i.spy{animation:none}}
+/* Knöpfe zu einem fremden Land in Gruppen */
+.dealgroup{border-left:2px solid #7ec89a;padding-left:9px;margin:0 0 11px}.dealgroup.press{border-color:var(--gold)}.dealgroup.war{border-color:#e0604c}
+.dealgroup>p:first-child{margin:0 0 5px;font-size:13px;line-height:1.1;font-weight:600;color:#a9d9bb}.dealgroup.press>p:first-child{color:var(--gold)}.dealgroup.war>p:first-child{color:var(--war-ink)}
+.side .dealgroup .row.deal{margin:0}.side .dealgroup .row.deal>button:last-child:nth-child(odd){grid-column:1/-1}.dealgroup+.hint{margin-top:2px}.dealgroup>.hint{margin:7px 0 0}

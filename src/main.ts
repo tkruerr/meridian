@@ -54,6 +54,7 @@ import { Gift, MapPin, Hourglass, Flame, createElement, ArrowLeft, Settings, Sea
 import { loadScenario } from './data/scenario';
 import { mapThumb } from './ui/mapthumb';
 import { MapView, MAP_MODES, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
+import { DEAL_MANY, groupDeals } from './ui/deals';
 import { offerMap, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
@@ -2317,10 +2318,10 @@ function diploButtons(c: number): string {
   if (sch === '' || (sch === 'busy' && s.scheme?.foe === c && !s.scheme.hit)) b.push(`<button data-a="warPlan" data-v="${c}" title="${esc(t('wp_tip'))}">${icon('Eye')}${esc(t('wp'))}</button>`);
   const wl = wallBlock(s, c);
   if (((wl === '' || wl === 'gold') && relation(s, s.player, c) < 0) || wl === 'slots' || wl === 'busy') b.push(`<button data-a="warPlan" data-v="${c}" title="${esc(t('wl_tip'))}">${icon('Castle')}${esc(t('wl_one'))}</button>`);
-  if (planBlock(s, c) === '') b.push(`<button data-a="tradeWar" data-v="${c}" title="${esc(t('rd_tip'))}">${icon('Truck')}${esc(t('rd_one'))}</button>`);
+  if (planBlock(s, c) === '') b.push(`<button data-g="friend" data-a="tradeWar" data-v="${c}" title="${esc(t('rd_tip'))}">${icon('Truck')}${esc(t('rd_one'))}</button>`);
   if (beachBlock(s, c) === '' || s.beach?.foe === c) b.push(`<button data-a="warPlan" data-v="${c}" title="${esc(t('bh_tip'))}">${icon('Ship')}${esc(t('bh_one'))}</button>`);
   const bz = baseBlock(s, c);
-  if (bz === '' || bz === 'gold' || bz === 'have') b.push(`<button data-a="warPlan" data-v="${c}" title="${esc(t('bz_tip'))}">${icon('Flag')}${esc(t('bz_one'))}</button>`);
+  if (bz === '' || bz === 'gold' || bz === 'have') b.push(`<button data-g="friend" data-a="warPlan" data-v="${c}" title="${esc(t('bz_tip'))}">${icon('Flag')}${esc(t('bz_one'))}</button>`);
   b.push(summitButton(winCtx(), c), mediateButtons(winCtx(), c));
   // Verbündete um Eintritt in einen unserer Kriege bitten
   if (allied(s, p, c)) for (const e of enemiesOf(s, p)) {
@@ -2353,7 +2354,10 @@ function diploButtons(c: number): string {
   b.push(foreignButtons(winCtx(), c));
   // Preis oder Datum in Klammern steht klein unter der Beschriftung
   const deal = b.join('').replace(/>([^<>()]+) \(([^<>()]+)\)<\/button>/g, '><span>$1<small>$2</small></span></button>');
-  return `<div class="row deal">${deal}</div>${warHint ? `<p class="hint bad">${esc(warHint)}</p>` : ''}${pleaHint ? `<p class="hint ${pleaHint.ok ? 'good' : ''}">${esc(pleaHint.text)}</p>` : ''}${allyHint ? `<p class="hint ${allyHint.ok ? 'good' : ''}">${esc(allyHint.text)}</p>` : ''}${hint ? `<p class="hint">${esc(hint)}</p>` : ''}`;
+  const many = (deal.match(/<button/g)?.length ?? 0) >= DEAL_MANY;
+  const ally = allyHint ? `<p class="hint ${allyHint.ok ? 'good' : ''}">${esc(allyHint.text)}</p>` : '';
+  const rows = many ? groupDeals(deal, atWar(s, p, c)).map((g) => `<div class="dealgroup ${g.id}" role="group" aria-label="${esc(t('dg_' + g.id))}"><p>${esc(t('dg_' + g.id))}</p><div class="row deal">${g.html}</div>${g.id === 'friend' ? ally : ''}</div>`).join('') : `<div class="row deal">${deal}</div>`;
+  return `${rows}${warHint ? `<p class="hint bad">${esc(warHint)}</p>` : ''}${pleaHint ? `<p class="hint ${pleaHint.ok ? 'good' : ''}">${esc(pleaHint.text)}</p>` : ''}${many ? '' : ally}${hint ? `<p class="hint">${esc(hint)}</p>` : ''}`;
 }
 
 function goalPicker(c: number): string {
