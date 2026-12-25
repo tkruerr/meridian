@@ -12,6 +12,8 @@ import { countryName } from '../ui/names';
 import { brandHtml } from '../ui/brand';
 import { TerrainLayer } from './terrain';
 import { cellSpot, seaSide } from './inlets';
+import { NUKE_RADIUS } from '../sim/strikes';
+import { drawScar, scarAlpha, type Scar } from './scars';
 import { FROM, bridges, drawRivers, riverLines, type River } from './rivers';
 import { drawTroops, wayOf } from './troops';
 import { RIVER_NAMES } from '../data/rivers';
@@ -174,6 +176,9 @@ export class MapView {
   private roads: Road[] | null = null;
   private riverG = new Graphics();
   private lakeG = new Graphics();
+  private scarG = new Graphics();
+  private scars: Scar[] = [];
+  private scarKey = '';
   private lakes: Lake[] | null = null;
   private lakeSeason = 9;
   private lakeNight = 0;
@@ -246,7 +251,7 @@ export class MapView {
 
     this.land = new TerrainLayer(s, CELL, this.app.renderer.name === 'canvas');
     this.seaLabels.alpha = 0.5;
-    this.viewport.addChild(this.land.mesh, this.riverG, this.lakeG, this.frameG, this.seaLabels, this.lifeG, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.peakG, this.peakNames, this.cityG, this.caravanG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.airG, this.markG, this.orbitG);
+    this.viewport.addChild(this.land.mesh, this.riverG, this.lakeG, this.scarG, this.frameG, this.seaLabels, this.lifeG, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.peakG, this.peakNames, this.cityG, this.caravanG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.airG, this.markG, this.orbitG);
     this.viewport.addChildAt(this.landLabels, this.viewport.getChildIndex(this.frontG));
     this.viewport.addChildAt(this.brandBox, this.viewport.getChildIndex(this.armyG));
     this.applyQuality();
@@ -298,6 +303,7 @@ export class MapView {
     this.drawSeaNames();
     this.scaleLabels();
     this.drawRivers();
+    this.drawScars(s);
     this.drawRiverNames(); this.drawPeaks(); this.drawSeaLife(); this.drawAir(s);
     this.drawRoads(s);
     this.drawFront(s);
@@ -320,6 +326,24 @@ export class MapView {
     if (from >= 0) { [fx, fy] = center(from, W); if (Math.abs(fx - x) > (W * CELL) / 2) fx += fx < x ? W * CELL : -W * CELL; }
     const flight = from >= 0 && from !== cell ? (kind === 'air' ? 1100 : 1400) : 0;
     this.marks.push({ x, y, fx, fy, flight, t: performance.now(), kind, shot });
+  }
+
+  /** Nach dem Einschlag bleibt der Boden gezeichnet. flown: Der Flug war auf der Karte zu sehen. */
+  scar(s: GameState, cell: number, kind: StrikeKind, flown: boolean): void {
+    const [x, y] = center(cell, s.W);
+    if (this.scarOf !== s.cities) { this.scars = []; this.scarOf = s.cities; }
+    this.scars = this.scars.filter((q) => scarAlpha(q, s.day) > 0 && (q.x !== x || q.y !== y || q.kind !== kind));
+    this.scars.push({ x, y, kind, since: s.day, shown: performance.now() + (flown ? 1500 : 0) });
+  }
+  private scarOf: GameState['cities'];
+  private drawScars(s: GameState): void {
+    const now = performance.now(), on = this.scarOf === s.cities && this.scars.length > 0 && (this.mode === 'political' || this.mode === 'terrain') && this.viewport.scale.x > 0.6;
+    const list = on ? this.scars.filter((q) => q.shown <= now && scarAlpha(q, s.day) > 0) : [], key = list.length ? `${Math.floor(s.day / 5)}|${list.length}|${list[list.length - 1].x}` : '';
+    if (key === this.scarKey) return;
+    this.scarKey = key;
+    this.scarG.clear();
+    const land = (x: number, y: number) => s.terrain[Math.floor(y / CELL) * s.W + ((Math.floor(x / CELL) + s.W) % s.W)] > 0 && !this.onLake(s, x / CELL, y / CELL);
+    for (const q of list) drawScar(this.scarG, q, s.day, CELL, NUKE_RADIUS, land);
   }
 
   /** Raketenstart an der Hauptstadt. */

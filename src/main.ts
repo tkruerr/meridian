@@ -573,6 +573,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'tradeRejected': if (e.from === p) { key = 'ev_tradeRejected'; ids = { c: e.to }; cls = 'bad'; } break;
       case 'strike':
         if (e.by === p || e.on === p || e.kind === 'nuke') view.markBlast(e.cell, e.kind, launchCell(e.by, e.kind, e.cell), e.shot);
+        if (!e.shot) view.scar(s, e.cell, e.kind, e.by === p || e.on === p || e.kind === 'nuke');
         if (e.shot) { if (e.by === p || e.on === p) { key = 'ev_strikeShot'; ids = { b: e.on }; cls = e.on === p ? 'good' : 'bad'; } }
         else if (e.by === p) { key = 'ev_strikeUs_' + e.kind; ids = { c: e.on }; gold = e.lost; cls = 'good'; }
         else if (e.on === p) { key = 'ev_strikeOnUs_' + e.kind; ids = { c: e.by }; gold = e.lost; cls = 'bad'; }
