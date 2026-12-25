@@ -35,6 +35,7 @@ import { drawBase } from './basemark';
 import { drawWorks } from './wallmark';
 import { drawStrait } from './straitmark';
 import { BURN_DAYS, hurtNow, type Hurt, type HurtKind } from './ruins';
+import { holdSpan } from './span';
 import { drawBuildSite, drawCityscape, drawDeposit, roadNet, type Road } from './cityscape';
 import { SeaLanes, drawLanes } from './sealanes';
 import { gfxLevel } from './quality';
@@ -63,6 +64,7 @@ const MIN_LABEL_PX = 8.5; // kleinere Namen sind nicht lesbar und bleiben weg
 const MAX_LABEL_PX = 40;
 // größte Schrift der Ländernamen auf dem Bildschirm
 
+const CLAMP = { direction: 'all', underflow: 'center' } as const;
 const labelLook = new WeakMap<Text, string>(); // zuletzt gesetzter Schriftstil
 const mineLabel = new WeakMap<Text, boolean>(); // Beschriftung des Spielerlandes
 const labelSize = new WeakMap<Text, number>(); // Schriftgröße in Weltkoordinaten
@@ -254,7 +256,7 @@ export class MapView {
     this.app.stage.addChild(this.viewport);
     this.viewport.drag({ mouseButtons: 'left-middle' }).pinch().wheel().decelerate()
       .clampZoom({ minScale: Math.min(host.clientWidth / worldW, 0.12), maxScale: 6 })
-      .clamp({ direction: 'all', underflow: 'center' });
+      .clamp(CLAMP);
     this.app.renderer.on('resize', (w: number, h: number) => this.viewport.resize(w, h, worldW, worldH));
 
     this.land = new TerrainLayer(s, CELL, this.app.renderer.name === 'canvas');
@@ -279,9 +281,26 @@ export class MapView {
     this.roadKey = this.cityKey = '-';
   }
 
+  /** Länderwahl am Rechner: Die Karte bleibt rechts neben dem Fenster und unter der Kopfleiste, damit kein Land verdeckt ist. */
+  private inset: { left: number; top: number } | undefined;
+  setInset(q: { left: number; top: number } | undefined): void {
+    if (!q !== !this.inset) { if (q) this.viewport.plugins.remove('clamp'); else this.viewport.clamp(CLAMP); }
+    this.inset = q;
+  }
+  private holdInset(): void {
+    const v = this.viewport, q = this.inset;
+    if (!q) return;
+    v.position.set(holdSpan(v.x, v.worldWidth * v.scale.x, q.left, v.screenWidth), holdSpan(v.y, v.worldHeight * v.scale.y, q.top, v.screenHeight));
+  }
+
   /** Übersicht für die Länderwahl; hochkant füllt die Karte die Höhe, statt als schmaler Streifen zu enden. */
   showWorld(): void {
-    const { screenWidth: w, screenHeight: h, worldWidth: W, worldHeight: H } = this.viewport;
+    const { screenWidth: w, screenHeight: h, worldWidth: W, worldHeight: H } = this.viewport, q = this.inset;
+    if (q) {
+      this.viewport.setZoom(Math.min((w - q.left) / W, (h - q.top) / H) * 0.96, true);
+      this.holdInset();
+      return;
+    }
     this.viewport.setZoom(Math.max(w / W, h > w ? h / H : 0), true);
     this.viewport.moveCenter(W * 0.52, h > w ? H * 0.5 : H * 0.42);
   }
@@ -298,6 +317,7 @@ export class MapView {
   }
 
   update(s: GameState, selectedArmies: Set<number>): void {
+    this.holdInset();
     const diploDue = this.timed() ? Math.floor(s.day / 10) !== this.drawnDiplo : this.drawnMode !== this.mode;
     if (this.drawnOwner !== s.ownerVersion || this.drawnWar !== s.warVersion || diploDue || this.drawnMode !== this.mode) this.drawTerritory(s);
     let alive = 0;
