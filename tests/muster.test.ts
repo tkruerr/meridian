@@ -1,0 +1,37 @@
+// Zu wenig Truppen im Krieg: Hinweis, ein Klick, laufender Nachschub.
+import fs from 'node:fs';
+import { expect, it } from 'vitest';
+import { buildScenario } from '../src/data/scenario';
+import { applyCommand, createGame, loadGame, saveGame, shortArmies, tick } from '../src/sim';
+import { bestTarget } from '../src/ui/advice';
+
+const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
+const scn = buildScenario(read('modern'), read('modern-extras'));
+const start = (me: string, foe: string) => {
+  const s = createGame(scn, 1), id = (t: string) => s.countries.findIndex((c) => c.tag === t);
+  s.player = id(me);
+  for (let d = 0; d < 10; d++) tick(s);
+  expect(shortArmies(s)).toBe(0);
+  applyCommand(s, s.player, { t: 'declareWar', target: id(foe) });
+  return s;
+};
+
+it('sagt, wie viele Armeen fehlen, und sie lassen sich wirklich aufstellen', () => {
+  const s = start('IND', 'PAK'), n = shortArmies(s);
+  expect(n).toBeGreaterThan(1);
+  for (let i = 0; i < n; i++) expect(applyCommand(s, s.player, { t: 'recruit' })).toBe(true);
+  expect(shortArmies(s)).toBe(0);
+});
+it('laufender Nachschub hält das Land und behält eine Reserve', () => {
+  const run = (on: boolean) => { let s = start('IND', 'PAK'); if (on) { expect(applyCommand(s, s.player, { t: 'muster', on })).toBe(true); s = loadGame(saveGame(s)); } for (let d = 0; d < 120; d++) tick(s); return s; };
+  const a = run(true), b = run(false), p = a.player;
+  expect(a.stats[p].cells).toBeGreaterThan(b.stats[p].cells * 1.1);
+  expect(a.stats[p].armies).toBeGreaterThan(b.stats[p].armies);
+  expect(a.countries[p].treasury).toBeGreaterThan(10 * a.stats[p].income);
+});
+it('schlägt keinen Zwergstaat vor, wenn ein lohnenderer Gegner da ist', () => {
+  const s = createGame(scn, 1), p = (s.player = s.countries.findIndex((c) => c.tag === 'ITA'));
+  for (let d = 0; d < 10; d++) tick(s);
+  const b = bestTarget(s, p);
+  if (b) expect(['VAT', 'MCO', 'SMR']).not.toContain(s.countries[b.c].tag);
+});
