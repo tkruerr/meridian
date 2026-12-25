@@ -62,6 +62,8 @@ export class MapView {
   private badges = new Container();
   private badgePool: Text[] = [];
   private marks: Mark[] = [];
+  private frameG = new Graphics();
+  private frameZoom = 0;
   private roads: Road[] | null = null;
   private roadG = new Graphics();
   private roadKey = '';
@@ -96,7 +98,7 @@ export class MapView {
   private worldW = 0;
 
   async init(host: HTMLElement, s: GameState): Promise<void> {
-    await this.app.init({ resizeTo: host, background: '#122b40', antialias: true, preference: 'webgl', resolution: this.resolution(), autoDensity: true });
+    await this.app.init({ resizeTo: host, background: '#0a1422', antialias: true, preference: 'webgl', resolution: this.resolution(), autoDensity: true });
     host.appendChild(this.app.canvas);
     const worldW = s.W * CELL, worldH = s.H * CELL;
     this.worldW = s.W;
@@ -109,7 +111,7 @@ export class MapView {
 
     this.land = new TerrainLayer(s, CELL);
     this.seaLabels.alpha = 0.5;
-    this.viewport.addChild(this.land.mesh, this.seaLabels, this.laneG, this.roadG, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG);
+    this.viewport.addChild(this.land.mesh, this.frameG, this.seaLabels, this.laneG, this.roadG, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG);
     this.applyQuality();
     this.viewport.fit(true, worldW * 0.86, worldH * 0.6);
     this.viewport.moveCenter(worldW * 0.52, worldH * 0.36);
@@ -154,6 +156,7 @@ export class MapView {
     }
     this.land.time = this.calm.matches ? 0 : (performance.now() / 1000) % 9000;
     this.drawSeaLanes(s);
+    this.drawFrame(s);
     this.drawSeaNames();
     this.scaleLabels();
     this.drawRoads(s);
@@ -183,6 +186,22 @@ export class MapView {
     if (!on) return;
     this.seaLanes.update(s);
     drawLanes(this.laneG, this.seaLanes.lanes, 1 / scale, this.calm.matches ? 40 : performance.now() / 1000, this.viewport.getVisibleBounds(), this.worldW * CELL);
+  }
+
+  /** Kartenrahmen mit Gradteilung wie auf einer gedruckten Weltkarte. */
+  private drawFrame(s: GameState): void {
+    const scale = this.viewport.scale.x;
+    if (scale === this.frameZoom) return;
+    this.frameZoom = scale;
+    const g = this.frameG, W = s.W * CELL, H = s.H * CELL, u = 1 / scale, d = 7 * u;
+    g.clear();
+    if (scale > 1.2) return; // aus der Nähe ist der Rand nie zu sehen
+    for (let i = 0; i < 48; i++) {
+      const fill = { color: i % 2 ? IVORY : 0x33475f, alpha: 0.75 };
+      g.rect((i * W) / 48, -d, W / 48, d * 0.55).fill(fill).rect((i * W) / 48, H + d * 0.45, W / 48, d * 0.55).fill(fill);
+      if (i < 24) g.rect(-d, (i * H) / 24, d * 0.55, H / 24).fill(fill).rect(W + d * 0.45, (i * H) / 24, d * 0.55, H / 24).fill(fill);
+    }
+    g.rect(0, 0, W, H).stroke({ color: GOLD, width: 1.2 * u, alpha: 0.7 });
   }
 
   /** Straßen zwischen benachbarten Städten, einmal berechnet. */
@@ -485,6 +504,8 @@ export class MapView {
       const r = armyRadius(a.strength, scale) * (scale < 0.32 && a.owner !== s.player ? 0.72 : 1); // in der Weltübersicht treten fremde Truppen zurück
       if (!sel.has(a.id) && (x < vb.x - pad || x > vb.x + vb.width + pad || y < vb.y - pad || y > vb.y + vb.height + pad)) continue;
       const mine = a.owner === s.player;
+      // Weltübersicht: nur eigene Truppen, Kriegsgegner und laufende Gefechte
+      if (scale < 0.3 && !mine && !a.battle && !(s.player >= 0 && s.warMatrix[s.player * s.countries.length + a.owner])) continue;
       const alpha = a.retreating ? 0.55 : 1;
       unitCounter(g, a, x, y, r, s.countries[a.owner].color, mine, alpha, r * scale);
       // Eingegraben: Wall aus Sandsäcken vor dem Schild, dichter mit der Zeit
@@ -521,7 +542,7 @@ export class MapView {
       }
       if (sel.has(a.id)) {
         this.selG.roundRect(x - r * 1.6, y - r * 1.2, r * 3.2, r * 2.9, r * 0.25).stroke({ color: GOLD, width: 2 / scale });
-        if (a.next >= 0) marchArrow(this.selG, pathOf(a, x, y, W), 1 / scale, true);
+        if (a.next >= 0) marchArrow(this.selG, pathOf(a, x, y, W), Math.min(1, 0.4 + scale * 0.6) / scale, true);
       } else if (mine && a.next >= 0 && scale > 0.6 && !a.battle && !this.low) {
         const k = `${a.cell}|${a.path[a.path.length - 1] ?? a.next}`;
         if (!marches.has(k)) { marches.add(k); marchArrow(this.selG, pathOf(a, x, y, W), 1 / scale, false); }
