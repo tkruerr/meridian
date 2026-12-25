@@ -17,13 +17,13 @@ import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
-  ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
+  ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
 import { registerOffline } from './ui/offline';
-import { watchForUpdates, type BuildInfo } from './ui/update';
+import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
 import { audio, type Sfx } from './ui/audio';
 import { countryName } from './ui/names';
 import { flagHtml } from './ui/flags';
@@ -708,7 +708,7 @@ async function applyUpdate() {
       updating = false; savesOpen = true; saveMsg = `${t('updateSaveFailed')} ${saveError(e)}`; render(); return;
     }
   }
-  location.reload();
+  await goToUpdate();
 }
 
 async function saveNow() {
@@ -1110,8 +1110,8 @@ function dilemmaCard(): string {
   const g = dilemmaGain(s, d);
   const v = { c: d.other >= 0 ? name(d.other) : '', gold: fmt(g.gold), men: fmt(g.men), cost: fmt(dilemmaCost(s, d)) };
   // Die neuen Entscheidungen nennen ihre Wirkungen direkt auf dem Knopf
-  const fx = (opt: number) => { const e = dilemmaEffects(d, opt); return e ? `<small>${esc(effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, fmt))}</small>` : ''; };
-  return `<div class="offer dilemma" role="dialog">${topicHtml(d.kind)}<b>${esc(t('dl_' + d.kind, v))}</b><span class="hint">${esc(t('dlt_' + d.kind, v))} ${esc(t('dl_until', { date: fdate(d.until) }))}</span>
+  const fx = (opt: number) => { const e = dilemmaEffects(d, opt); return e ? `<small>${esc([effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, fmt), hasSequel(d.kind, opt) ? t('storyMore') : ''].filter(Boolean).join(', '))}</small>` : ''; };
+  return `<div class="offer dilemma" role="dialog">${topicHtml(d.kind)}${storyDef(d.kind) ? `<span class="hint">${esc(t(storyDef(d.kind)!.start ? 'storyNew' : 'storyGoesOn'))}</span>` : ''}<b>${esc(t('dl_' + d.kind, v))}</b><span class="hint">${esc(t('dlt_' + d.kind, v))} ${esc(t('dl_until', { date: fdate(d.until) }))}</span>
     <button data-a="dilemma" data-v="0" ${canChoose(s, 0) ? '' : 'disabled'}><span>${esc(t('dl0_' + d.kind, v))}${fx(0)}</span></button><button data-a="dilemma" data-v="1"><span>${esc(t('dl1_' + d.kind, v))}${fx(1)}</span></button></div>`;
 }
 

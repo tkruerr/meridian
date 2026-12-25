@@ -61,6 +61,8 @@ const TOPIC: Record<string, string> = {
   harvest: 'farm', refugees: 'trek', festival: 'stadium', reform: 'summit', incident: 'inf', trade: 'port', strike: 'crowd', scandal: 'gold', quake: 'quake', startup: 'lab', brain: 'university', oilfind: 'oil',
   olympics: 'stadium', press: 'crowd', veterans: 'memorial', arms: 'missile', border: 'mtn', spyCaught: 'summit', fishing: 'port', dam: 'dam', student: 'university', hacker: 'lab', robots: 'factory', reactor: 'factory',
   satcrash: 'telescope', hero: 'inf', deserters: 'trek', peaceMarch: 'crowd', farm: 'farm', museum: 'memorial', volunteers: 'barracks', lottery: 'gold',
+  orator: 'crowd', oratorCrowd: 'crowd', oratorMinister: 'summit', oratorMartyr: 'memorial', mine: 'oil', mineRich: 'gold', mineCollapse: 'quake', mineFirm: 'factory', exile: 'trek', exilePlan: 'spy', exileCrown: 'summit', exileFail: 'spy', exileThanks: 'gold',
+  lab: 'lab', labBreak: 'lab', labLeak: 'lab', labTruth: 'crowd', marshal: 'inf', marshalCoup: 'tank', marshalMemoir: 'barracks', town: 'fort', townTunnel: 'trek', townUnion: 'port',
 };
 
 const cache = new Map<string, string>();

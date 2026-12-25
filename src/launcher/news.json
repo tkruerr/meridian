@@ -1,0 +1,67 @@
+[
+  {
+    "id": "2026-12-25-launcher",
+    "date": "2026-12-25",
+    "image": "air",
+    "title": {
+      "de": "Der Launcher ist da",
+      "en": "The launcher is here"
+    },
+    "text": {
+      "de": "Meridian hält sich ab jetzt selbst aktuell. Neue Versionen werden beim Start geladen und installiert, deine Spielstände bleiben erhalten.",
+      "en": "Meridian now keeps itself up to date. New versions are downloaded and installed at launch, and your saved games stay."
+    }
+  },
+  {
+    "id": "2026-12-25-gestaltung",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Meridian sieht neu aus",
+      "en": "Meridian has a new look"
+    },
+    "text": {
+      "de": "Neu gezeichnete Karte mit weichen Küsten, Gebirgen und Gefechten, echte Flaggen, bewegte Kriegsszenen und Fenster aus einem Guss.",
+      "en": "A redrawn map with smooth coasts, mountains and battles, real flags, animated war scenes and windows in one style."
+    }
+  },
+  {
+    "id": "2026-12-25-diplomatie",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Verträge und Ultimaten",
+      "en": "Treaties and ultimatums"
+    },
+    "text": {
+      "de": "Handle Friedensverträge Klausel für Klausel aus, stelle Ultimaten und verfolge Reichsziele. Weltkrisen mischen die Karten neu.",
+      "en": "Negotiate peace treaties clause by clause, issue ultimatums and pursue realm goals. World crises reshuffle the deck."
+    }
+  },
+  {
+    "id": "2026-12-25-front",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Taktik an der Front",
+      "en": "Tactics at the front"
+    },
+    "text": {
+      "de": "Gib deinen Armeen eine Haltung, schneide den Feind vom Nachschub ab und nimm ganze Kessel gefangen. Sieben Operationen kosten Befehlspunkte.",
+      "en": "Give your armies a stance, cut the enemy off from supply and capture whole pockets. Seven operations cost command points."
+    }
+  },
+  {
+    "id": "2026-12-25-erweiterung",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Die große Erweiterung",
+      "en": "The big expansion"
+    },
+    "text": {
+      "de": "793 Städte, 32 Technologien, Rohstoffe und Handel, Panzer, Flotten und Raketen, dazu Geheimdienst, Weltrat und acht Weltwunder.",
+      "en": "793 cities, 32 technologies, resources and trade, tanks, fleets and missiles, plus spies, a world council and eight wonders."
+    }
+  }
+]
