@@ -75,6 +75,30 @@ const ART: Record<string, (c: Ctx) => void> = {
   // Weltereignisse: Kaperschiff unter schwarzer Flagge und Ärzte vor dem Krankenzelt
   pirate(c) { sky(c, ['#0b1628', '#21405a', '#7a8f86'], true, 88, 38, 24); c.fillStyle = '#0d1d30'; c.fillRect(0, 68, 132, 24); c.strokeStyle = 'rgba(200,225,230,.28)'; for (let i = 0; i < 9; i++) limb(c, 0.8, (i * 31) % 126, 73 + (i % 4) * 4, ((i * 31) % 126) + 12, 73 + (i % 4) * 4); at(c, 14, 22, 0.72, () => { c.fillStyle = INK; poly(c, 18, 58, 88, 58, 100, 52, 90, 72, 28, 72); c.fillRect(24, 50, 16, 9); c.strokeStyle = INK; for (const [x, y] of [[40, 8], [66, 16]]) limb(c, 1.8, x, 60, x, y); limb(c, 1.6, 90, 56, 110, 44); c.fillStyle = '#33475c'; for (const [x, y, w, h] of [[40, 32, 15, 20], [66, 24, 14, 14], [66, 41, 17, 13]]) { c.beginPath(); c.moveTo(x - w * 0.8, y); c.quadraticCurveTo(x + 3, y + 3, x + w * 0.8, y); c.quadraticCurveTo(x + w + 3, y + h * 0.6, x + w, y + h); c.quadraticCurveTo(x, y + h - 5, x - w, y + h); c.quadraticCurveTo(x - w * 0.7, y + h * 0.5, x - w * 0.8, y); c.fill(); } c.fillStyle = INK; poly(c, 40, 6, 12, 9, 15, 17, 12, 25, 40, 24); c.fillStyle = IVORY; c.beginPath(); c.arc(27, 13.5, 3.6, 0, 7); c.fill(); c.fillRect(25, 15.5, 4, 3); c.strokeStyle = IVORY; limb(c, 1.1, 21, 18.5, 33, 22); limb(c, 1.1, 33, 18.5, 21, 22); c.fillStyle = INK; c.fillRect(25.3, 12.6, 1.4, 1.6); c.fillRect(27.6, 12.6, 1.4, 1.6); }); },
   plague(c) { sky(c, ['#1a2436', '#4a5a5c', '#a8a07e'], true, 66, 36, 26); ground(c, 74); c.fillStyle = IVORY; poly(c, 18, 74, 30, 42, 66, 34, 102, 42, 114, 74); c.fillStyle = '#c9c2ae'; poly(c, 66, 34, 102, 42, 114, 74, 82, 74); c.fillStyle = INK; poly(c, 56, 74, 66, 48, 76, 74); c.fillStyle = '#d9503a'; c.fillRect(40, 50, 4.4, 14); c.fillRect(35.2, 54.8, 14, 4.4); c.strokeStyle = INK; limb(c, 1.4, 66, 35, 66, 18); c.fillStyle = GOLD; poly(c, 66, 18, 82, 21.5, 66, 26); for (const [x, k] of [[14, 1], [92, 1], [120, 0.9]] as const) at(c, x, 84, k, () => { c.fillStyle = INK; c.beginPath(); c.arc(0, -27, 4.2, 0, 7); c.fill(); poly(c, -6, 0, -5, -21, 5, -21, 6, 0); c.fillStyle = IVORY; c.fillRect(-4.2, -27, 8.4, 3.4); c.fillStyle = '#d9503a'; c.fillRect(-0.9, -18, 1.8, 5); c.fillRect(-2.5, -16.4, 5, 1.8); }); },
+  // Verschwörung: Gestalten im Lampenschein um einen Kartentisch
+  plot(c) {
+    sky(c, ['#070b16', '#0d1526', '#18233a'], false);
+    c.fillStyle = 'rgba(255,214,140,.16)'; poly(c, 62, 14, 70, 14, 112, 84, 20, 84); blob(c, '#ffd98a', 66, 20, 26, 0.7);
+    c.strokeStyle = INK; limb(c, 1.4, 66, 0, 66, 10); c.fillStyle = '#2b3a55'; poly(c, 60, 10, 72, 10, 78, 18, 54, 18); c.fillStyle = '#ffe9b0'; c.fillRect(56, 18, 20, 2);
+    const man = (x: number, y: number, k: number, hat: boolean, rim: number) => at(c, x, y, k, () => {
+      c.fillStyle = '#c98f4a'; c.beginPath(); c.arc(rim * 1.3, -27, 6.4, 0, 7); c.fill(); poly(c, -13 + rim * 1.4, 0, -10 + rim * 1.4, -17, -3 + rim * 1.4, -21, 3 + rim * 1.4, -21, 10 + rim * 1.4, -17, 13 + rim * 1.4, 0);
+      c.fillStyle = '#0a101d'; c.beginPath(); c.arc(0, -27, 6.2, 0, 7); c.fill(); poly(c, -13, 0, -10, -17, -3, -21, 3, -21, 10, -17, 13, 0); if (hat) { c.fillRect(-10, -31, 20, 2.4); poly(c, -6, -31, -5, -38, 5, -38, 6, -31); }
+    });
+    man(46, 60, 0.82, false, 1); man(86, 60, 0.82, true, -1); man(66, 57, 0.74, true, 0);
+    c.fillStyle = '#5b4028'; poly(c, 28, 56, 104, 56, 118, 72, 14, 72); c.fillStyle = '#d8c8a2'; poly(c, 44, 58, 88, 58, 95, 69, 37, 69); c.fillStyle = '#8fae8a'; poly(c, 50, 60, 64, 59, 66, 64, 58, 67, 48, 66); c.fillStyle = '#c98f6c'; poly(c, 70, 60, 84, 60, 87, 66, 72, 67);
+    c.strokeStyle = '#b3261e'; limb(c, 1.4, 58, 63, 76, 63); c.strokeStyle = '#dfe6ee'; limb(c, 1.6, 78, 64, 86, 55); c.strokeStyle = GOLD; limb(c, 2, 76.6, 62.4, 80, 65.4);
+    c.fillStyle = '#2f2114'; c.fillRect(14, 72, 104, 4); man(18, 86, 1.02, true, 1); man(114, 86, 1.02, false, -1);
+  },
+  // Stunde der Not: Das Volk sammelt sich vor brennendem Horizont um die Fahne
+  need(c) {
+    sky(c, ['#150f1e', '#6e2a26', '#f08a3e'], false); blob(c, '#ffb35a', 66, 66, 60, 0.7);
+    c.fillStyle = '#3a1c22'; for (let i = 0; i < 15; i++) { const h = 7 + ((i * 7) % 5) * 3; c.fillRect(i * 9, 66 - h, 8, 30); }
+    for (const [x, r] of [[16, 9], [108, 11], [122, 7], [38, 6]]) { for (let k = 0; k < 5; k++) blob(c, '#1b1118', x + k * 3, 44 - k * 9, r + k * 2, 0.42); c.globalCompositeOperation = 'lighter'; blob(c, '#ff7a35', x, 56, r, 0.9); blob(c, '#ffe7b0', x, 58, r * 0.45, 0.9); c.globalCompositeOperation = 'source-over'; }
+    ground(c, 73); c.fillStyle = INK; poly(c, 34, 76, 52, 66, 80, 66, 98, 76); c.strokeStyle = INK; limb(c, 2.2, 66, 70, 66, 17);
+    c.fillStyle = GOLD; c.beginPath(); c.moveTo(67, 18); c.bezierCurveTo(78, 12, 88, 26, 102, 19); c.lineTo(100, 38); c.bezierCurveTo(88, 45, 78, 31, 67, 37); c.fill(); c.strokeStyle = 'rgba(12,20,35,.45)'; limb(c, 1.4, 84, 21, 84, 38);
+    const one = (x: number, y: number, k: number, arm: number) => at(c, x, y, k, () => { c.fillStyle = INK; c.beginPath(); c.arc(0, -24, 4.4, 0, 7); c.fill(); poly(c, -6, -19, 6, -19, 5, 2, -5, 2); c.strokeStyle = INK; if (arm) limb(c, 2.6, arm * 5, -17, arm * 10, -31); });
+    one(61, 70, 0.78, 0); one(73, 70, 0.7, 1); one(47, 74, 0.8, 1); one(87, 74, 0.8, -1); one(33, 78, 0.9, 1); one(100, 78, 0.9, 0); one(16, 84, 1.05, 1); one(117, 84, 1.05, -1); one(54, 86, 0.95, 0); one(78, 86, 0.95, 1);
+  },
   chess(c) { sky(c, ['#0f1830', '#3a3350', '#b06a48'], true, 66, 44, 27); for (let i = 0; i < 9; i++) for (let k = 0; k < 2; k++) { c.fillStyle = (i + k) % 2 ? '#22324c' : '#8d7c66'; const a = 6 + i * 13.4, y = 66 + k * 9, w = 13.4 + k * 1.5; poly(c, a - k * 5 + i * k * 1.2, y, a - k * 5 + i * k * 1.2 + w, y, a - (k + 1) * 5 + i * (k + 1) * 1.2 + w + 1.4, y + 9, a - (k + 1) * 5 + i * (k + 1) * 1.2, y + 9); }
     const piece = (x: number, y: number, k: number, col: string, king: boolean) => at(c, x, y, k, () => { c.fillStyle = col; poly(c, -11, 0, 11, 0, 9, -5, 6, -8, 4, king ? -34 : -20, -4, king ? -34 : -20, -6, -8, -9, -5); if (king) { poly(c, -8, -46, -5, -34, 5, -34, 8, -46, 0, -42); c.fillRect(-1.3, -54, 2.6, 11); c.fillRect(-4, -51, 8, 2.6); } else { c.beginPath(); c.arc(0, -25, 6.4, 0, 7); c.fill(); } });
     piece(36, 74, 1, INK, true); piece(16, 72, 0.8, INK, false); piece(98, 74, 1, IVORY, true); piece(118, 72, 0.8, IVORY, false); piece(66, 79, 0.9, GOLD, false); },
@@ -122,6 +146,7 @@ export const planHtml = (id: string): string => artHtml(PLAN_ART[id] ?? '');
 export const techHtml = (id: string): string => artHtml(TECH_ART[id] ?? '');
 /** Bild zum Thema einer Entscheidung oder Krise. */
 const TOPIC: Record<string, string> = {
+  plot: 'plot', need: 'need',
   of_alliance: 'summit', of_peace: 'memorial', of_vassal: 'tank', of_tribute: 'gold', of_ultimatum: 'warplan', government: 'trek', sd_border: 'standoff', sd_market: 'port', sd_sphere: 'chess', yearend: 'newyear', we_pirates: 'pirate', we_plague: 'plague', af_won: 'triumph', af_lost: 'fallen', af_draw: 'memorial',
   harvest: 'farm', refugees: 'trek', festival: 'stadium', reform: 'summit', incident: 'inf', trade: 'port', strike: 'crowd', scandal: 'gold', quake: 'quake', startup: 'lab', brain: 'university', oilfind: 'oil',
   olympics: 'stadium', press: 'crowd', veterans: 'memorial', arms: 'missile', border: 'mtn', spyCaught: 'summit', fishing: 'port', dam: 'dam', student: 'university', hacker: 'lab', robots: 'factory', reactor: 'factory',
