@@ -11,6 +11,7 @@ import { FROM, bridges, drawRivers, riverLines, type River } from './rivers';
 import { drawTroops } from './troops';
 import { RIVER_NAMES } from '../data/rivers';
 import { drawTrenches } from './trenches';
+import { blastTime, drawStrike, type Blast } from './strikes';
 import { drawCityscape, drawDeposit, roadNet, type Road } from './cityscape';
 import { SeaLanes, drawLanes } from './sealanes';
 import { gfxLevel } from './quality';
@@ -67,7 +68,7 @@ export class MapView {
   private markG = new Graphics();
   private badges = new Container();
   private badgePool: Text[] = [];
-  private marks: Mark[] = [];
+  private marks: Blast[] = [];
   private frameG = new Graphics();
   private frameZoom = 0;
   private roads: Road[] | null = null;
@@ -409,7 +410,7 @@ export class MapView {
   private drawMarks(): void {
     if (!this.marks.length && !this.markG.visible) return;
     const now = performance.now();
-    this.marks = this.marks.filter((q) => now - q.t < (q.flight ?? 0) + (q.shot ? 700 : q.kind === 'nuke' ? 4200 : q.kind ? 1700 : 600));
+    this.marks = this.marks.filter((q) => now - q.t < (q.kind ? blastTime(q) : 600));
     const g = this.markG;
     g.clear();
     g.visible = this.marks.length > 0;
@@ -707,7 +708,6 @@ export class MapView {
   }
 }
 
-interface Mark { x: number; y: number; t: number; kind?: StrikeKind; fx?: number; fy?: number; flight?: number; shot?: boolean }
 const center = (cell: number, W: number): [number, number] => [((cell % W) + 0.5) * CELL, (Math.floor(cell / W) + 0.5) * CELL];
 
 /** Marschweg als Punkte, über die Datumsgrenze hinweg fortlaufend und mit runden Ecken. */
@@ -752,66 +752,6 @@ function marchArrow(g: Graphics, p: number[], u: number, strong: boolean): void 
   dx = (tx - ex) / l; dy = (ty - ey) / l;
   const shape = [...left, ex - dy * hw, ey + dx * hw, tx, ty, ex + dy * hw, ey - dx * hw, ...right.reverse().flat()];
   g.poly(shape).fill({ color: strong ? GOLD : IVORY, alpha: strong ? 0.92 : 0.5 }).stroke({ color: INK, width: (strong ? 1.3 : 0.8) * u, alpha: strong ? 0.85 : 0.45, join: 'round' });
-}
-
-const noise1 = (n: number) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
-
-/** Fernschlag: Rauchspur im Bogen, dann Feuerball, Trümmer und Rauch; Atomwaffen mit Pilz und Druckwelle. */
-function drawStrike(g: Graphics, m: Mark, ms: number, u: number, size: number): void {
-  const flight = m.flight ?? 0, fx = m.fx ?? m.x, fy = m.fy ?? m.y, d = Math.hypot(m.x - fx, m.y - fy), end = m.shot ? 0.86 : 1;
-  const lift = m.kind === 'air' ? 0.12 : 0.32;
-  const arc = (k: number): [number, number] => [fx + (m.x - fx) * k, fy + (m.y - fy) * k - Math.sin(k * Math.PI) * d * lift];
-  if (flight) {
-    const k = Math.min(1, ms / flight) * end, fade = ms > flight ? Math.max(0, 1 - (ms - flight) / 700) : 1, tail = Math.max(0, k - 0.45);
-    for (let i = 0; i < 18 && fade > 0; i++) {
-      const a = arc(tail + ((k - tail) * i) / 18), b = arc(tail + ((k - tail) * (i + 1)) / 18), q = (i + 1) / 18;
-      g.moveTo(a[0], a[1]).lineTo(b[0], b[1]).stroke({ color: IVORY, width: (1 + 2.6 * q) * u, alpha: 0.75 * q * fade, cap: 'round' });
-    }
-    if (ms < flight) {
-      const [x, y] = arc(k), [ox, oy] = arc(Math.max(0, k - 0.02)), w = Math.atan2(y - oy, x - ox), c = Math.cos(w), n = Math.sin(w);
-      const P = (v: number[]) => { const o: number[] = []; for (let i = 0; i < v.length; i += 2) o.push(x + (v[i] * c - v[i + 1] * n) * u, y + (v[i] * n + v[i + 1] * c) * u); return o; };
-      if (m.kind === 'air') g.poly(P([11, 0, 2, -2, -4, -9, -6, -9, -3, -2, -8, -2, -10, -5, -11, -5, -10, 0, -11, 5, -10, 5, -8, 2, -3, 2, -6, 9, -4, 9, 2, 2])).fill({ color: IVORY }).stroke({ color: INK, width: 1.2 * u });
-      else {
-        g.circle(x - c * 9 * u, y - n * 9 * u, 4 * u).fill({ color: 0xffb060, alpha: 0.9 });
-        g.poly(P([10, 0, 5, -3, -6, -3, -9, -6, -9, 6, -6, 3, 5, 3])).fill({ color: m.kind === 'nuke' ? GOLD : IVORY }).stroke({ color: INK, width: 1.2 * u });
-      }
-      return;
-    }
-  }
-  const t = ms - flight, [x, y] = arc(end), q = size * u;
-  if (m.shot) {
-    const k = Math.min(1, t / 700);
-    g.star(x, y, 9, (8 + 12 * k) * q, (3 + 4 * k) * q).fill({ color: 0xffd9a0, alpha: 1 - k });
-    return;
-  }
-  if (m.kind === 'nuke') {
-    const k = Math.min(1, t / 4200), rise = 1 - (1 - k) ** 3, a = Math.min(1, (1 - k) * 2);
-    g.circle(x, y, (20 + 150 * rise) * q).stroke({ color: 0xffe9b8, width: 4 * u * (1 - k), alpha: 0.8 * (1 - k) });
-    g.ellipse(x, y, (16 + 34 * rise) * q, (7 + 13 * rise) * q).fill({ color: 0x4a2a24, alpha: 0.55 * a });
-    const top = y - 62 * rise * q;
-    g.poly([x - 13 * q, y, x - 6 * q, (y + top) / 2, x - 9 * q, top, x + 9 * q, top, x + 6 * q, (y + top) / 2, x + 13 * q, y]).fill({ color: 0xc9683c, alpha: 0.9 * a });
-    for (let i = 0; i < 9; i++) {
-      const w = (i / 9) * Math.PI * 2 + t / 2600, c = Math.cos(w) * 24 * rise * q, h = Math.sin(w) * 9 * rise * q;
-      g.circle(x + c, top + h, (8 + 8 * rise) * q).fill({ color: Math.sin(w) > 0 ? 0xa34a34 : 0xe08a4c, alpha: 0.9 * a });
-    }
-    g.ellipse(x, top - 3 * q, 19 * rise * q, 10 * rise * q).fill({ color: 0xffcf86, alpha: 0.9 * a * (1 - k * 0.6) });
-    if (t < 450) g.circle(x, y, (30 + 90 * (t / 450)) * q).fill({ color: 0xfffbe8, alpha: 0.9 * (1 - t / 450) });
-    return;
-  }
-  const k = Math.min(1, t / 1700), f = Math.min(1, t / 520);
-  for (let i = 0; i < 5; i++) {
-    const n = noise1(m.x + m.y + i), s = Math.min(1, k * 1.5);
-    g.circle(x + (n - 0.5) * 26 * q, y - (6 + 26 * s * (0.5 + n)) * q, (5 + 11 * s) * q).fill({ color: 0x20242c, alpha: 0.5 * (1 - k) });
-  }
-  if (f < 1) {
-    g.circle(x, y, (8 + 26 * f) * q).stroke({ color: 0xffd9a0, width: 2.4 * u * (1 - f), alpha: 1 - f });
-    g.star(x, y, 11, (10 + 18 * f) * q, (5 + 8 * f) * q, m.x).fill({ color: FIRE, alpha: 0.95 * (1 - f) });
-    g.circle(x, y, (9 - 5 * f) * q).fill({ color: 0xfff0c8, alpha: 1 - f * 0.7 });
-    for (let i = 0; i < 9; i++) {
-      const w = noise1(m.x + i * 3.1) * Math.PI * 2, v = (16 + 20 * noise1(i + m.y)) * f * q;
-      g.circle(x + Math.cos(w) * v, y + Math.sin(w) * v * 0.8 + 14 * f * f * q, 1.6 * q).fill({ color: 0xffb060, alpha: 1 - f });
-    }
-  }
 }
 
 /**
