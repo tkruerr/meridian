@@ -58,7 +58,7 @@ export class MapView {
   private seaLabels = new Container();
   private seaLang = '';
   private fxG = new Graphics();
-  private fights: { x: number; y: number; big: boolean }[] = [];
+  private fights: { x: number; y: number; big: boolean; sea: boolean }[] = [];
   private armyG = new Graphics();
   private selG = new Graphics();
   private markG = new Graphics();
@@ -418,7 +418,15 @@ export class MapView {
       if (still) { g.star(f.x, f.y, 8, 9 * u, 4 * u).fill({ color: FIRE }).stroke({ color: 0xffd9a0, width: 1.2 * u }); continue; }
       const near = !this.low && scale > 1.1;
       if (near) { // aus der Nähe: verbrannter Boden und Leuchtspuren zwischen den Linien
-        for (let i = 0; i < 5; i++) {
+        if (f.sea) for (let i = 0; i < 5; i++) { // auf See: Wassersäulen und Schaumringe neben den Schiffen
+          const v = now * 0.55 + seed + i * 0.37, k = v % 1, n = Math.floor(v) * 5.17 + i * 2.4, x = f.x + Math.sin(n * 5.3) * 26 * u, y = f.y + 9 * u + Math.cos(n * 3.7) * 6 * u;
+          g.ellipse(x, y, (3 + 8 * k) * u, (1.3 + 3 * k) * u).stroke({ color: 0xdff0f2, width: 1.1 * u, alpha: 0.75 * (1 - k) });
+          if (k > 0.55) continue;
+          const h = Math.sin((k / 0.55) * Math.PI) * 15 * u;
+          g.poly([x - 2.6 * u, y, x - 1 * u, y - h * 0.7, x, y - h, x + 1 * u, y - h * 0.7, x + 2.6 * u, y]).fill({ color: 0xe9f5f5, alpha: 0.85 });
+          g.circle(x - 2.4 * u, y - h * 0.62, 0.8 * u).circle(x + 2.6 * u, y - h * 0.5, 0.8 * u).fill({ color: 0xe9f5f5, alpha: 0.8 });
+        }
+        else for (let i = 0; i < 5; i++) {
           const n = seed * 3.1 + i * 2.4, x = f.x + Math.sin(n * 5.3) * 15 * u, y = f.y + 5 * u + Math.cos(n * 3.7) * 7 * u;
           g.ellipse(x, y, 4.6 * u, 2.4 * u).fill({ color: 0x140f0c, alpha: 0.3 }).ellipse(x, y + 0.4 * u, 2.4 * u, 1.1 * u).fill({ color: 0x0a0807, alpha: 0.45 });
         }
@@ -646,7 +654,7 @@ export class MapView {
         done.add(k);
         const [ax, ay] = armySpot(s, a, scale);
         const [bx, by] = armySpot(s, b, scale);
-        this.fights.push({ x: (ax + bx) / 2, y: (ay + by) / 2, big: a.owner === s.player || b.owner === s.player });
+        this.fights.push({ x: (ax + bx) / 2, y: (ay + by) / 2, big: a.owner === s.player || b.owner === s.player, sea: !s.terrain[a.cell] && !s.terrain[b.cell] });
       }
     }
     for (let k = badge; k < this.badgePool.length; k++) this.badgePool[k].visible = false;
