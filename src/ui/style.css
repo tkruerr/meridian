@@ -667,3 +667,4 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 .loans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.loans button.opt:has(.art){position:relative;flex-direction:row;align-items:stretch;min-height:64px}.loans button.opt .art{width:84px;height:auto;flex:none;object-position:50% 50%}.loans button.opt>.flag{position:absolute;left:6px;top:6px;box-shadow:0 1px 4px #09111d}
 .raise.lands.lands:has(>*){grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.loans:has(>:nth-child(4):last-child){grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .with{display:flex;align-items:center;gap:8px}.with .flag{flex:none}
+.side:has(>.sidemin[aria-pressed=true]){min-height:0;flex:none}.side:has(>.sidemin[aria-pressed=true]) h2{margin:0}
