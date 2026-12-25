@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-staedte",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Städte und Generäle mit Gesicht",
+      "en": "Cities and generals come alive"
+    },
+    "text": {
+      "de": "Jede deiner Städte hat eine eigene Ansicht, die mit jedem Bau wächst. Generäle tragen Uniform, Orden und ein eigenes Gesicht.",
+      "en": "Each of your cities has its own view that grows with every building. Generals have uniforms, medals and a face of their own."
+    }
+  },
+  {
     "id": "2026-12-25-bilder",
     "date": "2026-12-25",
     "image": "sea",
