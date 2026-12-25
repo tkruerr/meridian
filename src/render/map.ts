@@ -342,7 +342,7 @@ export class MapView {
             g.ellipse(x, y, r / cos, r).fill({ color: GOLD, alpha: 0.05 }).stroke({ color: GOLD, width: 1.2 * u, alpha: roleActive(s, c) ? 0.6 : 0.25 });
           }
           if (vb) {
-            if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) drawCityscape(g, c, x, y, u * Math.min(1.9, 0.85 + scale * 0.22), cap, own, wonders.get(c), cap && !!s.countries[o].wonder);
+            if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) drawCityscape(g, c, x, y, u * (0.85 + scale * 0.22 + Math.max(0, scale - 3) * 0.24), cap, own, wonders.get(c), cap && !!s.countries[o].wonder);
             continue;
           }
           if (c.b.fort) g.rect(x - q * 2, y - q * 2, q * 4, q * 4).stroke({ color: INK, width: (0.8 + 0.5 * c.b.fort) * u, alpha: 0.8 });
@@ -364,7 +364,7 @@ export class MapView {
         .sort((p, q) => q.pop - p.pop).slice(0, MAX_CITY_NAMES);
       const boxes: [number, number, number][] = [];
       for (const c of vis) {
-        const x = ((c.cell % W) + 0.5) * CELL, y = (Math.floor(c.cell / W) + 0.5) * CELL + 13 / scale;
+        const x = ((c.cell % W) + 0.5) * CELL, y = (Math.floor(c.cell / W) + 0.5) * CELL + (13 + nameDrop(scale)) / scale;
         const w = (c[lang].length * 6) / scale;
         if (boxes.some((q) => Math.abs(q[0] - x) < (q[2] + w) / 2 + 4 / scale && Math.abs(q[1] - y) < 13 / scale)) continue;
         boxes.push([x, y, w]);
@@ -377,7 +377,7 @@ export class MapView {
         }
         tx.visible = true;
         if (tx.text !== c[lang]) tx.text = c[lang];
-        tx.scale.set(1 / scale);
+        tx.scale.set((1 + Math.max(0, scale - 3) * 0.08) / scale);
         tx.position.set(x, y);
         k++;
       }
@@ -627,7 +627,7 @@ export class MapView {
       if (scale > 2.4 && !this.low && (stacks.get(`${a.owner}|${a.cell}|${a.next}`) ?? 1) > 0) {
         const to = a.next >= 0 ? a.next : a.cell, foe = a.battle ? s.armies.find((b) => b.battle && b.owner !== a.owner && Math.abs((b.cell % W) - (a.cell % W)) < 2 && Math.abs(Math.floor(b.cell / W) - Math.floor(a.cell / W)) < 2) : undefined;
         const face = ((foe ? foe.cell : to) % W) < a.cell % W ? -1 : 1;
-        drawTroops(g, a, x, y + r * 0.95, r, Math.min(2, 0.7 + scale * 0.22) / scale, tint(s.countries[a.owner].color, 0.78), ARMY_SIZE, face, !!foe);
+        drawTroops(g, a, x, y + r * 0.95, r, (0.7 + scale * 0.22 + Math.max(0, scale - 3) * 0.1) / scale, tint(s.countries[a.owner].color, 0.78), ARMY_SIZE, face, !!foe);
       }
       unitCounter(g, a, x, y, r, s.countries[a.owner].color, mine, alpha, r * scale);
       // Eingegraben: Wall aus Sandsäcken vor dem Schild, dichter mit der Zeit
@@ -942,10 +942,13 @@ function wonderSites(s: GameState): Map<City, string[]> {
   return out;
 }
 
+/** Aus der Nähe wachsen die Stadtbilder, Name und Truppen rücken entsprechend nach unten (Bildpunkte). */
+const nameDrop = (scale: number) => Math.max(0, scale - 3) * 2.2;
+
 export function armySpot(s: GameState, a: Army, scale: number): [number, number] {
   const p = armyPos(s, a.cell, a.next, a.progress, s.W), k = Math.min(1, (scale - 0.85) / 0.15);
   if (k <= 0 || !s.cities) return p;
-  if (isCity(s, a.cell)) p[1] += k * (a.next >= 0 ? 1 - a.progress : 1) * (21 / scale + armyRadius(a.strength, scale) * 1.25);
+  if (isCity(s, a.cell)) p[1] += k * (a.next >= 0 ? 1 - a.progress : 1) * ((21 + nameDrop(scale) * 1.25) / scale + armyRadius(a.strength, scale) * 1.25);
   return p;
 }
 
