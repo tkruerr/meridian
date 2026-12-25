@@ -1,0 +1,50 @@
+// Beschreibung der neuesten Windows-Version (latest.json am Release "Windows-App").
+// tools/build-manifest.mjs schreibt sie bei jedem Build auf main; der Launcher und das
+// laufende Spiel lesen sie über die Tauri-Seite (src-tauri/src/update.rs).
+import { isNewerBuild, type BuildInfo } from '../ui/update';
+
+export type Text = { de: string; en: string };
+export type SceneImage = 'land' | 'sea' | 'air';
+export interface NewsItem { id: string; date: string; image: SceneImage; title: Text; text: Text }
+export interface Change { title: string; date: string; pr?: number }
+export interface Manifest extends BuildInfo { news: NewsItem[]; changes: Change[] }
+
+const isText = (v: unknown): v is Text => !!v && typeof (v as Text).de === 'string' && typeof (v as Text).en === 'string';
+const isDate = (v: unknown): v is string => typeof v === 'string' && !Number.isNaN(Date.parse(v));
+
+/** Prüft eine geladene Beschreibung. Kaputte Einträge fallen einzeln weg, ohne Versionsangabe ist sie wertlos. */
+export function parseManifest(raw: unknown): Manifest | null {
+  const m = raw as Partial<Manifest> | null;
+  if (!m || typeof m !== 'object' || typeof m.version !== 'string' || typeof m.build !== 'string' || !isDate(m.builtAt)) return null;
+  return { version: m.version, build: m.build, builtAt: m.builtAt, news: parseNews(m.news), changes: parseChanges(m.changes) };
+}
+
+export function parseNews(raw: unknown): NewsItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((n) => n && typeof n.id === 'string' && isDate(n.date) && isText(n.title) && isText(n.text))
+    .map((n) => ({ ...n, image: ['land', 'sea', 'air'].includes(n.image) ? n.image : 'land' }))
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+}
+
+function parseChanges(raw: unknown): Change[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.filter((c) => c && typeof c.title === 'string' && isDate(c.date)).map((c) => ({ title: c.title, date: c.date, pr: typeof c.pr === 'number' ? c.pr : undefined }));
+}
+
+export type Plan = 'current' | 'install' | 'offer';
+
+/**
+ * Was tun mit der gefundenen Version? Direkt nach einem Update (`justUpdated`) wird eine noch
+ * neuere nur angeboten: Kommt ein Installer nicht durch, gäbe es sonst Neustart um Neustart.
+ */
+export function planUpdate(remote: BuildInfo | null, current: { build: string; builtAt: string }, auto: boolean, justUpdated: boolean): Plan {
+  if (!remote || !isNewerBuild(remote, current)) return 'current';
+  return auto && !justUpdated ? 'install' : 'offer';
+}
+
+/** Änderungen, die seit dem zuletzt gespielten Build dazugekommen sind. Ohne Vorgänger gilt nichts als neu. */
+export function isNewSince(change: Change, since: string | null): boolean {
+  const s = Date.parse(since ?? '');
+  return !Number.isNaN(s) && Date.parse(change.date) > s;
+}

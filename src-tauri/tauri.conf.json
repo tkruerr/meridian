@@ -12,6 +12,23 @@
   "app": {
     "windows": [
       {
+        "label": "launcher",
+        "title": "Meridian",
+        "url": "launcher.html",
+        "width": 1100,
+        "height": 690,
+        "center": true,
+        "resizable": false,
+        "maximizable": false,
+        "decorations": false,
+        "shadow": true,
+        "backgroundColor": "#09111d",
+        "dragDropEnabled": false,
+        "focus": true
+      },
+      {
+        "label": "main",
+        "create": false,
         "title": "Meridian",
         "width": 1600,
         "height": 900,
@@ -21,7 +38,8 @@
         "maximized": true,
         "resizable": true,
         "dragDropEnabled": false,
-        "focus": true
+        "focus": true,
+        "backgroundColor": "#09111d"
       }
     ],
     "security": {
@@ -30,7 +48,9 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
+    "targets": [
+      "nsis"
+    ],
     "publisher": "Tim Krüger",
     "shortDescription": "Echtzeit-Weltstrategie",
     "category": "StrategyGame",
@@ -44,7 +64,9 @@
     "windows": {
       "nsis": {
         "installMode": "currentUser",
-        "languages": ["German"]
+        "languages": [
+          "German"
+        ]
       }
     }
   }

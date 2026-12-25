@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => ({
     __BUILD_TIME__: JSON.stringify(build.builtAt),
   },
   plugins: [versionFile()],
-  build: { target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 800 }, // PixiJS allein ist ~400 kB; offline ohnehin gecacht
+  build: { rolldownOptions: { input: ['index.html', 'launcher.html'] }, target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 800 }, // PixiJS allein ist ~400 kB; offline ohnehin gecacht
   test: {
     environment: 'node',
     // `npm run balance` misst Kriegstempo und Weltentwicklung (dauert mehrere Minuten)

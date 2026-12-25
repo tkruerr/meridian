@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian</title>
+<link rel="icon" href="./logo/meridian-icon.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="scenes" id="scenes" aria-hidden="true"></div>
+<div class="bar" id="bar" data-tauri-drag-region>
+  <button id="minimize"></button><button id="close"></button>
+</div>
+<main>
+  <section class="hero">
+    <img src="./logo/meridian-icon-hell.svg" alt="" width="64" height="64">
+    <h1>Meridian</h1>
+    <div class="play">
+      <button id="primary" class="primary"></button>
+      <button id="secondary" class="quiet"></button>
+    </div>
+    <progress id="progress" max="1" value="0"></progress>
+    <p id="status" role="status"></p>
+    <button id="manual" class="quiet"></button>
+    <p id="last" class="dim"></p>
+  </section>
+  <section class="board">
+    <div class="tabs">
+      <div role="tablist">
+        <button role="tab" id="tab-news" aria-controls="news"></button>
+        <button role="tab" id="tab-changes" aria-controls="changes"></button>
+      </div>
+      <label id="autoRow"><input type="checkbox" id="auto"><span id="autoText"></span></label>
+      <button id="lang" class="quiet"></button>
+    </div>
+    <ul id="news" role="tabpanel" aria-labelledby="tab-news"></ul>
+    <ul id="changes" role="tabpanel" aria-labelledby="tab-changes" tabindex="0"></ul>
+  </section>
+</main>
+<script type="module" src="/src/launcher/main.ts"></script>
+</body>
+</html>
