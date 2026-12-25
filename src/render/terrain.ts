@@ -89,7 +89,7 @@ void main(){
     for (int i = 0; i < count; i++) if (cs[i].r == a && cs[i].g > 0) { sw += g[i]; if (g[i] > top) { top = g[i]; stripe = cs[i].g; } }
     if (sw < w[best] * 0.5) stripe = 0;
   }
-  float dpx = dist * px;
+  float dpx = dist * px, seam = 1.0 - smoothstep(0.60, 0.97, dist / (SIGMA * 1.9426)); // läuft vor dem Ende der Abstandsmessung aus, sonst entstehen eckige Kanten
   vec4 land = texture(uLand, vUV), cover = texture(uCover, vUV);
   float zoomIn = smoothstep(2.0, 9.0, px);
   bool isLand = a != 255;
@@ -130,7 +130,7 @@ void main(){
     // Aus der Nähe rollen Wellenkämme auf den Strand zu, davor schimmert das flache Wasser türkis
     float surf = swell * step(dist, 8.0) * smoothstep(12.0, 26.0, px);
     if (surf > 0.0) {
-      col = mix(col, vec3(0.30, 0.56, 0.58), surf * 0.42 * exp(-dist * 1.5) * (1.0 - smoothstep(48.0, 66.0, abs(lat))));
+      col = mix(col, vec3(0.30, 0.56, 0.58), surf * 0.42 * exp(-dist * 1.5) * seam * (1.0 - smoothstep(48.0, 66.0, abs(lat))));
       // Korallenriffe in den Tropen: helle, verästelte Bänke im flachen Wasser
       float coral = surf * (1.0 - smoothstep(19.0, 27.0, abs(lat))) * smoothstep(0.35, 0.8, dist) * (1.0 - smoothstep(1.3, 2.2, dist)) * (1.0 - smoothstep(1.9, 2.8, depth)) * smoothstep(0.46, 0.60, n1.a);
       col = mix(col, vec3(0.42, 0.72, 0.68), coral * 0.55 * smoothstep(0.10, 0.02, abs(n2.a - 0.5)));
@@ -181,7 +181,7 @@ void main(){
     float snow = smoothstep(-5.0, 9.0, abs(lat) + mount * 17.0 + (n2.a - 0.5) * 9.0 * zoomIn + (n3.b - 0.5) * 8.0 - dry * 6.0 - snowline) * (1.0 - cold * 0.6) * (a == 254 ? 0.0 : 1.0);
     // Aus der Nähe liegt er in Flecken: Wehen fast weiß, dazwischen scheint die Landesfarbe durch. Am Grenzsaum bleibt mehr Farbe stehen
     float closeUp = smoothstep(11.0, 26.0, px) * (1.0 - uSimple), drift = smoothstep(0.36, 0.62, n1.a * 0.45 + n2.b * 0.35 + n3.b * 0.20);
-    float lies = mix(0.25 + 0.22 * mix(0.35, smoothstep(0.55, 0.8, n1.b), zoomIn), 0.34 + 0.40 * drift, closeUp) * (1.0 - 0.35 * closeUp * exp(-max(dist, 0.0) * 0.9));
+    float lies = mix(0.25 + 0.22 * mix(0.35, smoothstep(0.55, 0.8, n1.b), zoomIn), 0.34 + 0.40 * drift, closeUp) * (1.0 - 0.35 * closeUp * exp(-max(dist, 0.0) * 0.9) * seam);
     col = mix(col, vec3(0.90, 0.925, 0.95), snow * (uTerrain > 0.5 ? 0.72 : uFronts > 0.5 ? lies : 0.0));
     // Aus der Nähe: Felder und Wäldchen
     float near = smoothstep(13.0, 30.0, px) * (1.0 - uSimple) * (1.0 - cold) * (1.0 - 0.6 * snow) * (a == 254 ? 0.0 : 1.0);
@@ -269,7 +269,7 @@ void main(){
       col *= 1.0 + shelf * ((q2.b - 0.5) * 0.17 + (n3.b - 0.5) * 0.16);
       float ice = smoothstep(0.50, 0.66, n3.a), rift = abs(texture(uNoise, p / vec2(64.0, 30.0) + 0.61).a - 0.5);
       col = mix(col, vec3(0.20, 0.40, 0.56), shelf * ice * 0.75 * (1.0 - smoothstep(0.0, 0.012, rift)));
-      col = mix(col, vec3(0.36, 0.60, 0.76), shelf * 0.45 * exp(-max(dist, 0.0) * 0.8)); // Eiskante am Meer
+      col = mix(col, vec3(0.36, 0.60, 0.76), shelf * 0.45 * exp(-max(dist, 0.0) * 0.8) * seam); // Eiskante am Meer
     }
     if (stripe > 0 && uFronts > 0.5) {
       // Besetztes oder unruhiges Land: Schraffur in der Farbe des alten Besitzers
@@ -284,7 +284,7 @@ void main(){
     col *= 1.0 + hill * 0.95;
     col *= 0.975 + 0.05 * n2.b * zoomIn + 0.025 * (1.0 - zoomIn);
     // Farbsaum innen an der Grenze, wie in gedruckten Atlanten
-    float band = exp(-max(dist, 0.0) * 2.0) * step(dist, 8.0);
+    float band = exp(-max(dist, 0.0) * 2.0) * seam;
     if (uTerrain < 0.5) col = mix(col, col * mix(vec3(0.72), base, 0.35), band * 0.75 * smoothstep(1.2, 4.0, px));
     if (a < 254 && float(a) == uSelected) col = col * 1.10 + 0.07;
     // Grenz- und Küstenlinien
@@ -328,8 +328,8 @@ void main(){
         float pulse = 0.82 + 0.18 * sin(uTime * 2.4 + (p.x + p.y) * 0.7);
         vec3 red = vec3(0.93, 0.27, 0.17);
         // Verbrannter Boden beiderseits der Front, aus der Nähe
-        if (isLand) col = mix(col, vec3(0.10, 0.085, 0.075), smoothstep(8.0, 18.0, px) * (1.0 - uSimple) * 0.62 * smoothstep(0.30, 0.62, n2.a * 0.6 + n1.b * 0.4 + 0.12) * exp(-dist * 1.15));
-        col = mix(col, red, (mine ? 0.62 : 0.30) * pulse * exp(-dist * (mine ? 1.9 : 3.0)));
+        if (isLand) col = mix(col, vec3(0.10, 0.085, 0.075), smoothstep(8.0, 18.0, px) * (1.0 - uSimple) * 0.62 * smoothstep(0.30, 0.62, n2.a * 0.6 + n1.b * 0.4 + 0.12) * exp(-dist * 1.15) * seam);
+        col = mix(col, red, (mine ? 0.62 : 0.30) * pulse * exp(-dist * (mine ? 1.9 : 3.0)) * seam);
         col = mix(col, mix(red, vec3(1.0, 0.62, 0.40), 0.35 * pulse), (mine ? 1.0 : 0.75) * line(dpx, mine ? w + 0.7 : w * 0.8));
       }
     }
