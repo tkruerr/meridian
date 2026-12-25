@@ -87,7 +87,7 @@ export interface Country {
   course?: CourseId; // Staatskurs
   nextCourse?: number;
   wonders?: string[]; // fertige Weltwunder
-  wonder?: { id: string; done: number; paid: number };
+  wonder?: { id: string; done: number; paid: number; race?: number[]; pact?: number[]; pushed?: boolean }; // race, pact, pushed: Wettlauf (race.ts)
   air?: number; // Luftgeschwader
   airReady?: number; // ab diesem Tag wieder einsatzbereit
   missiles?: number;
@@ -317,6 +317,9 @@ export type GameEvent =
   | { type: 'roleTaken'; city: number; role: CityRole; from: number; by: number; gold: number }
   | { type: 'cityTaken'; city: number; from: number; by: number }
   | { type: 'wonder'; country: number; wonder: string; done: boolean }
+  | { type: 'race'; act: 'push' | 'sabotage' | 'deal'; rival: number; wonder: string; ok: boolean }
+  | { type: 'racePush'; by: number; wonder: string }
+  | { type: 'opening'; wonder: string; id: string }
   | { type: 'wonderLost'; country: number; wonder: string; by: number }
   | { type: 'trade'; a: number; b: number; r: number; on: boolean }
   | { type: 'tradeRejected'; from: number; to: number }
@@ -415,6 +418,7 @@ export interface GameState {
   prosperityDays: number; // Tage in Folge mit dem höchsten Einkommen der Welt (Ziel Wohlstand)
   /** Chronik des Spielerlandes für den Endbildschirm (von der Oberfläche geführt, gespeichert mit dem Spielstand). */
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
+  opening?: { id: string; until: number }; // fertiges Weltwunder wartet auf die Einweihung (race.ts)
   worldEvent?: { kind: WorldEventKind; until: number; continent?: Continent; from?: number; answer?: string }; // laufendes Weltereignis, answer: Antwort des Spielers
   dilemma?: { kind: string; other: number; until: number }; // offene Entscheidung des Spielers
   nextDilemma?: number;

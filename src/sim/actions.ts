@@ -94,6 +94,7 @@ import { answerYield, surrender } from './surrender';
 import { setOcc } from './occupation';
 import { setAid } from './crisis';
 import { swapMission } from './missions';
+import { dedicate, race, type OpeningId, type RaceAct } from './race';
 import { inheritWonders, startWonder } from './wonders';
 
 export type PeaceTerms = 'status' | 'vassal' | 'gold';
@@ -131,6 +132,8 @@ export type Command =
   | { t: 'lobby' }
   | { t: 'motion'; kind: MotionKind; target: number }
   | { t: 'wonder'; id: string }
+  | { t: 'race'; act: RaceAct }
+  | { t: 'opening'; id: OpeningId }
   | { t: 'swapMission'; i: number }
   | { t: 'ambition'; id: string }
   | { t: 'aid'; level: number }
@@ -255,6 +258,10 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
     }
     case 'aid':
       return setAid(s, who, cmd.level);
+    case 'race':
+      return who === s.player && race(s, cmd.act);
+    case 'opening':
+      return who === s.player && dedicate(s, cmd.id);
     case 'wonder':
       return startWonder(s, who, cmd.id);
     case 'declareWar':

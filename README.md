@@ -128,6 +128,8 @@ Im Fenster „Staat“ bestimmst du, wie dein Reich mit erobertem Land umgeht: V
 
 Agenten stehlen Technologien, sabotieren, stiften Unruhe oder schaden dem Ruf eines Landes. Der Weltrat stimmt regelmäßig ab; du kannst Stimmen werben und selbst Anträge stellen. Acht Weltwunder gibt es je nur einmal; wer ein Land erobert, übernimmt seine Wunder. Drei laufende Aufträge bringen Belohnungen, 39 Erfolge bleiben über alle Spiele erhalten.
 
+**Wettlauf ums Weltwunder:** Baut ein anderes Land am selben Wunder und liegt vorn oder dicht hinter dir, entscheidest du: Tag und Nacht bauen (100 Tage schneller, kostet Gold und 6 Stabilität), die Baustelle abkaufen (ab Beziehung +10) oder Agenten schicken. Knappe Verfolger mit voller Kasse legen einmal nach. Steht dein Wunder, wählst du die Einweihung: gute Nachbarschaft, ein Volksfest oder Eintrittsgeld.
+
 Auch die Computergegner nutzen das alles.
 
 ### Diplomatie
