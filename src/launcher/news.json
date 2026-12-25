@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-geschichten-neu",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Vier neue Geschichten",
+      "en": "Four new stories"
+    },
+    "text": {
+      "de": "Ein Signal aus dem All, der König der Schmuggler, die Wunderpille und das große Turnier: Was du heute wählst, holt dich Monate später ein.",
+      "en": "A signal from space, the king of smugglers, the miracle pill and the big tournament: what you choose today catches up with you months later."
+    }
+  },
+  {
     "id": "2026-12-25-herausforderungen-neu",
     "date": "2026-12-25",
     "image": "air",

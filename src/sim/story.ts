@@ -52,6 +52,24 @@ export const STORIES: readonly Story[] = [
   { kind: 'town', start: true, other: true, a: { gold: -12, rel: -15, stab: 4 }, b: { rel: 12, gold: 8 }, na: ['townTunnel'], nb: ['townUnion'] },
   { kind: 'townTunnel', other: true, a: { stab: -4, rel: -10 }, b: { rel: 25, stab: 4 } },
   { kind: 'townUnion', other: true, a: { gold: -10, dev: 0.02, rel: 15 }, b: { gold: 25, rel: -15 } },
+  // Das Signal aus dem All
+  { kind: 'signal', start: true, a: { gold: -15 }, b: { stab: -2, gold: 6 }, na: ['signalReal', 'signalOven'], nb: ['signalLeak'] },
+  { kind: 'signalReal', a: { research: 0.8, threat: -6 }, b: { research: 1.1, threat: 7 } },
+  { kind: 'signalOven', a: { stab: 5, gold: -4 }, b: { stab: -6 } },
+  { kind: 'signalLeak', a: { stab: -5, research: 0.4 }, b: { stab: -9, gold: 10 } },
+  // Der König der Schmuggler
+  { kind: 'kingpin', start: true, a: { gold: -8, stab: 4 }, b: { gold: 22, stab: -4 }, na: ['kingpinTrial'], nb: ['kingpinBook'] },
+  { kind: 'kingpinTrial', a: { gold: 30, stab: -5 }, b: { gold: -10, stab: 10 } },
+  { kind: 'kingpinBook', a: { gold: -25, stab: 3 }, b: { stab: -10, threat: -5 } },
+  // Die Wunderpille
+  { kind: 'pill', start: true, a: { gold: 20, stab: 3 }, b: { gold: -8 }, na: ['pillGood', 'pillSick'], nb: ['pillProof'] },
+  { kind: 'pillGood', a: { gold: 35 }, b: { men: 0.12, stab: 6 } },
+  { kind: 'pillSick', a: { gold: -28, stab: 8 }, b: { stab: -14 } },
+  { kind: 'pillProof', a: { gold: 25, research: 0.2 }, b: { stab: 9, threat: -6 } },
+  // Das große Turnier
+  { kind: 'cup', start: true, other: true, a: { gold: -15, rel: 12 }, b: { rel: -10, stab: 4 }, na: ['cupFinal'], nb: ['cupEmpty'] },
+  { kind: 'cupFinal', other: true, a: { stab: 10, rel: -12 }, b: { stab: -3, rel: 25 } },
+  { kind: 'cupEmpty', other: true, a: { gold: -8, rel: 14 }, b: { stab: -5, men: 0.06 } },
 ];
 export const storyDef = (kind: string): Story | undefined => STORIES.find((d) => d.kind === kind);
 /** Hat diese Wahl noch ein Nachspiel? */
