@@ -1,6 +1,6 @@
 // Lage: Warnungen dürfen nicht hinter Vorschlägen verschwinden.
 import { expect, it } from 'vitest';
-import { LINES, pickLines } from '../src/ui/lines';
+import { LINES, lineKey, pickLines, unhushed } from '../src/ui/lines';
 
 const make = (s: string) => [...s].map((c, i) => ({ cls: c === 'b' ? 'bad' : c === 'g' ? 'good' : '', i }));
 const show = (s: string, all = false) => { const r = pickLines(make(s), all); return { text: r.list.map((x) => (x.cls === 'bad' ? 'b' : x.cls || '-')[0]).join(''), rest: r.rest, ids: r.list.map((x) => x.i) }; };
@@ -17,4 +17,10 @@ it('Kurze Listen bleiben ganz, aufgeklappt fehlt nichts', () => {
   expect(show('gb-g')).toMatchObject({ text: 'b-gg', rest: 0 });
   expect(show('g'.repeat(LINES + 1)).rest).toBe(0);
   expect(show('ggggggggbb', true)).toMatchObject({ text: 'bbgggggggg', rest: 4 });
+});
+it('Ausgeblendete Vorschläge kommen nach einem Jahr wieder, Warnungen bleiben immer', () => {
+  const items = [{ cls: 'good', text: 'Genug Gold (161).' }, { cls: 'good', text: 'Ziel: Polen', k: 'target' }, { cls: 'bad', text: 'Ziel: Polen' }], hush = { [lineKey({ text: 'Genug Gold (99).' })]: 400, target: 400 };
+  expect(unhushed(items, hush, 100).map((x) => x.cls)).toEqual(['bad']);
+  expect(unhushed(items, hush, 400).length).toBe(3);
+  expect(unhushed(items, undefined, 0).length).toBe(3);
 });

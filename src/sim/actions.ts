@@ -153,6 +153,7 @@ export type Command =
   | { t: 'independence' }
   | { t: 'dilemma'; opt: number }
   | { t: 'sue'; target: number; kind: SueKind }
+  | { t: 'hush'; key: string }
   | { t: 'standing'; mode: StandingId }
   | { t: 'guarantee'; target: number }
   | { t: 'revokeGuarantee'; target: number }
@@ -466,6 +467,11 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return breakAlliance(s, who, cmd.target, who, REL_BREAK_ALLIANCE);
     case 'improveRelations':
       return improveRelations(s, who, cmd.target);
+    case 'hush': // leerer Schlüssel: alles wieder zeigen
+      if (who !== s.player || typeof cmd.key !== 'string' || cmd.key.length > HUSH_KEY) return false;
+      if (!cmd.key) { delete s.hush; return true; }
+      s.hush = Object.fromEntries([...Object.entries(s.hush ?? {}).filter(([, d]) => d > s.day).slice(1 - HUSH_MAX), [cmd.key, s.day + HUSH_DAYS]]);
+      return true;
     case 'standing':
       if (who !== s.player || !['near', 'guard', 'attack'].includes(cmd.mode) || (s.standing ?? 'guard') === cmd.mode) return false;
       if (cmd.mode === 'guard') delete s.standing; else s.standing = cmd.mode;
@@ -632,6 +638,9 @@ export function investCost(s: GameState, c: number): number {
   const k = s.countries[c];
   return Math.max(0.01, s.stats[c].income) * INVEST_COST_DAYS * (1 + INVEST_PRICE_STEP * (k.invested ?? 0));
 }
+
+export const HUSH_DAYS = 365;
+const HUSH_MAX = 30, HUSH_KEY = 200;
 
 /** „Moral stärken“: senkt die Kriegsmüdigkeit gegen Gold. */
 export function rallyCost(s: GameState, c: number): number {
