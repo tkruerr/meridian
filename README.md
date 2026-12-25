@@ -104,6 +104,8 @@ Operationen kosten Befehlspunkte, die im Krieg und mit Generälen schneller wach
 
 **Kriegsziele:** Zu Beginn eines Krieges legst du fest, was du erreichen willst: Land gewinnen, die Hauptstadt nehmen, das feindliche Heer zerschlagen oder (als Angegriffener) ein Jahr standhalten. Das Ziel hilft deinen Truppen auf dem Weg dorthin, und erreichst du es in der Frist, bringt es 15 bis 20 Punkte im Friedensvertrag und Stabilität. Danach darfst du nachsetzen, setzt damit aber alle gewonnenen Punkte aufs Spiel. Verpasst du die Frist, ist dein Land enttäuscht.
 
+**Eroberte Großstädte:** Fällt eine Hauptstadt oder Millionenstadt, entscheidest du, wie deine Truppen auftreten: Kassen und Lager leeren (Gold, aber Bedrohung und verärgerte Nachbarn), die Bevölkerung schützen (der Gegner wird schneller kriegsmüde, das Land nach dem Frieden schneller deins) oder Arsenale beschlagnahmen, damit nahe Armeen weiterkämpfen können.
+
 **Nach dem Krieg** bekommst du einen Bericht mit Schlachten, Verlusten und gewonnenen Feldern und entscheidest, was dein Land daraus macht: eine Siegesparade (nur nach einem Sieg, mehr Stabilität, aber auch Bedrohung), Gedenken gegen die Kriegsmüdigkeit, Soldaten heimschicken oder Lehren für das Heer ziehen.
 
 **Laufbahn der Generäle:** Auf Stufe 2 und 4 steigt ein General auf. Du gibst ihm eine zweite Begabung (zwei stehen zur Wahl) oder ehrst ihn vor dem Volk, was Stabilität bringt.
@@ -127,6 +129,8 @@ Im Fenster „Staat“ bestimmst du, wie dein Reich mit erobertem Land umgeht: V
 ### Geheimdienst, Weltrat, Weltwunder, Aufträge
 
 Agenten stehlen Technologien, sabotieren, stiften Unruhe oder schaden dem Ruf eines Landes. Der Weltrat stimmt regelmäßig ab; du kannst Stimmen werben und selbst Anträge stellen. Acht Weltwunder gibt es je nur einmal; wer ein Land erobert, übernimmt seine Wunder. Drei laufende Aufträge bringen Belohnungen, 39 Erfolge bleiben über alle Spiele erhalten.
+
+**Wettlauf ums Weltwunder:** Baut ein anderes Land am selben Wunder und liegt vorn oder dicht hinter dir, entscheidest du: Tag und Nacht bauen (100 Tage schneller, kostet Gold und 6 Stabilität), die Baustelle abkaufen (ab Beziehung +10) oder Agenten schicken. Knappe Verfolger mit voller Kasse legen einmal nach. Steht dein Wunder, wählst du die Einweihung: gute Nachbarschaft, ein Volksfest oder Eintrittsgeld.
 
 Auch die Computergegner nutzen das alles.
 

@@ -16,7 +16,7 @@ import { hasTech, techCost, techPath } from './tech';
 import { TECHS, TECH_BY_ID } from './techtree';
 import { surplus } from './trade';
 import { UNITS } from './units';
-import { startWonder, wonderBlock, wonderCost } from './wonders';
+import { rivalDone, startWonder, WONDER_DAYS, wonderBlock, wonderCost } from './wonders';
 import type { BuildingId, CourseId, GameState, UnitKind } from './types';
 
 /** Wert eines Bündels von Boni, gemessen in Anteilen des eigenen Einkommens. `war` 0…1: wie kriegerisch das Land denkt. */
@@ -147,7 +147,8 @@ export function spend(s: GameState, id: number, war: boolean, p: AiParams): void
     }
     if (!c.wonder) for (const w of WONDERS) {
       const b = wonderBlock(s, id, w.id);
-      if (b === '' || b === 'gold') offer(0.8 * fxValue(w.fx, p, mind), wonderCost(s, id), () => startWonder(s, id, w.id));
+      // Aussichtslose Wettläufe lässt die KI bleiben, knappe Rückstände nimmt sie an
+      if ((b === '' || b === 'gold') && rivalDone(s, id, w.id) > s.day + WONDER_DAYS - 100) offer(0.8 * fxValue(w.fx, p, mind), wonderCost(s, id), () => startWonder(s, id, w.id));
     }
   }
   if (run && free >= cost) (run as () => void)();

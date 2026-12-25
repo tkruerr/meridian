@@ -140,6 +140,8 @@ export function make(key: string, w: number, h: number, k: number, draw: (c: Ctx
 export const artHtml = (id: string): string => (ART[id] ? `<img class="art" alt="" src="${make(id, W, H, 2, ART[id])}">` : '');
 /** Breites Bild über einer Entscheidung. */
 export const topicHtml = (kind: string): string => { const id = TOPIC[kind]; return id ? `<img class="topic" alt="" src="${make(id + '+', W, H, 5, ART[id])}">` : ''; };
+/** Dasselbe breite Bild nach Bildnamen, etwa für Weltwunder. */
+export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt="" src="${make(id + '+', W, H, 5, ART[id])}">` : '');
 /** Zartes Bild am rechten Rand einer Fensterleiste. */
 export const headArt = (id: string): string => (ART[id] ? `<i class="headart" style="background-image:url(${make(id + '+', W, H, 5, ART[id])})"></i>` : '');
 /** Standbild einer großen Szene für Dialoge (Ergebnis, Niederlage). */
