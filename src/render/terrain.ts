@@ -4,6 +4,7 @@
 // Sieger und Zweitem ist zugleich der Abstand zur Grenze, daher sind alle Linien in jeder Zoomstufe scharf.
 // Reine Darstellung: Klicks rechnen weiter mit den Zellen der Simulation.
 
+import { riverLines } from './rivers';
 import { BufferImageSource, type Container, Mesh, MeshGeometry, Shader } from 'pixi.js';
 import { NONE, type GameState } from '../sim';
 import { FlatLand, type FlatLook } from './flatland';
@@ -138,6 +139,9 @@ void main(){
   } else {
     vec3 base = a == 254 ? vec3(0.80, 0.835, 0.85) : pal(a, 0);
     float mount = land.r, dry = land.b, wood = land.a, cold = cover.r, arid = cover.g;
+    // Flussoasen: südlich von 56 Grad steht in cover.b das bewässerte Ufer in der Wüste, nördlich das Inlandeis. Die Geländekarte zeigt weiter die Regeln
+    float inland = abs(lat) > 56.0 ? cover.b : 0.0, lush = abs(lat) > 56.0 || uTerrain > 0.5 ? 0.0 : smoothstep(0.30, 0.62, cover.b + (n2.a - 0.5) * 0.30);
+    dry *= 1.0 - lush; arid *= 1.0 - lush;
     vec2 slope = (n1.rg - 0.5) * 1.5 + (n2.rg - 0.5) * (0.55 + 0.5 * zoomIn);
     float relief = dot(slope, vec2(-0.72, -0.72));
     float hill = relief * (0.10 + 1.25 * mount) + (texture(uLand, vUV + vec2(1.2) / uSize).r - mount) * 0.35;
@@ -158,7 +162,7 @@ void main(){
       col = mix(col, mix(col, vec3(0.86, 0.90, 0.92), 0.22), cold);
       col *= 1.0 - 0.12 * mount;
     }
-    col = mix(col, vec3(0.88, 0.92, 0.945) * (0.96 + 0.08 * n1.b), cover.b * (uFronts > 0.5 || uTerrain > 0.5 ? 0.62 : 0.0)); // Inlandeis
+    col = mix(col, vec3(0.88, 0.92, 0.945) * (0.96 + 0.08 * n1.b), inland * (uFronts > 0.5 || uTerrain > 0.5 ? 0.62 : 0.0)); // Inlandeis
     // Im Winter der jeweiligen Halbkugel wandert die Schneegrenze zum Äquator, in den Bergen zuerst
     float snowline = mix(82.0, 47.0, smoothstep(-0.35, 1.0, winter));
     float snow = smoothstep(-5.0, 9.0, abs(lat) + mount * 17.0 + (n2.a - 0.5) * 9.0 * zoomIn + (n3.b - 0.5) * 8.0 - dry * 6.0 - snowline) * (1.0 - cold * 0.6) * (a == 254 ? 0.0 : 1.0);
@@ -170,7 +174,8 @@ void main(){
     float near = smoothstep(13.0, 30.0, px) * (1.0 - uSimple) * (1.0 - cold) * (1.0 - 0.6 * snow) * (a == 254 ? 0.0 : 1.0);
     if (near > 0.0) {
       float open = near * (1.0 - smoothstep(0.1, 0.45, mount)) * (1.0 - 0.85 * max(dry, arid)) * (1.0 - 0.8 * wood);
-      float patch0 = open * smoothstep(0.42, 0.68, n1.a); // Ackerland liegt in zusammenhängenden Flächen
+      col *= mix(vec3(1.0), vec3(0.84, 1.03, 0.78), lush * near * 0.8);
+      float patch0 = open * max(smoothstep(0.42, 0.68, n1.a), lush); // Ackerland liegt in zusammenhängenden Flächen
       if (patch0 > 0.0) {
         // Fluren: unregelmäßige Gewanne, jedes in eigener Richtung in schmale Äcker geteilt, dazwischen Hecken und Wege
         vec2 f = p * 1.25 + (n2.ab - 0.5) * 0.22, fi = floor(f), best = vec2(0.0), at0 = vec2(0.0);
@@ -548,6 +553,14 @@ function landData(s: GameState): [Uint8Array, Uint8Array] {
     land[i * 4] = mount[i] * 255; land[i * 4 + 1] = Math.min(1, dist[i] / 48) * 255; land[i * 4 + 2] = dry[i] * 255; land[i * 4 + 3] = wood[i] * 255;
     cover[i * 4] = cold[i] * 255; cover[i * 4 + 1] = arid[i] * 255; cover[i * 4 + 2] = icecap(i) * 255;
   }
+  // Bewässerte Ufer großer Flüsse in Wüsten: nur Farbe, die Regeln bleiben
+  const lush = new Float32Array(n);
+  for (const { rank, pts } of riverLines(1)) {
+    if (rank > 4) continue;
+    for (let k = 0; k < pts.length; k += 2) { const i = Math.floor(pts[k + 1]) * W + (Math.floor(pts[k]) % W); if (terrain[i]) lush[i] = 1; }
+  }
+  const wet = blur(lush, W, H, 1);
+  for (let i = 0; i < n; i++) if (Math.abs(90 - (Math.floor(i / W) * 360) / W) < 55) cover[i * 4 + 2] = Math.min(1, wet[i] * 2.2) * Math.min(1, Math.max(dry[i], arid[i]) * 2) * 255;
   const lamps = cityLamps(s);
   for (let i = 0; i < n; i++) cover[i * 4 + 3] = lamps[i] * 255;
   return [land, cover];
