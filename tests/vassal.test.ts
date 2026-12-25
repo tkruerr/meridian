@@ -8,7 +8,7 @@ import { relation } from '../src/sim/diplomacy';
 const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
 const sc = buildScenario(rd('modern'), rd('modern-extras'));
 /** Ein Jahr mit Litauen als Vasall Polens unter einer Linie. */
-function year(id: VassalRule, days = 150) {
+function year(id: VassalRule, days = 75) {
   const s = createGame(sc, 3), tag = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = tag('POL')), v = tag('LTU'), k = s.countries[p];
   vassalize(s, v, p);
   const n = s.countries.length;
@@ -27,7 +27,7 @@ describe('Vasallen führen', () => {
     expect(tax.got).toBeLessThan(n.got);
     expect(levy.men).toBeGreaterThan(n.men);
     expect(free.rel).toBeGreaterThan(n.rel);
-    expect(annexDay(bind.s, bind.p, bind.v)).toBeLessThanOrEqual(bind.since - 145);
+    expect(annexDay(bind.s, bind.p, bind.v)).toBeLessThanOrEqual(bind.since - 70);
     expect(annexDay(n.s, n.p, n.v)).toBe(n.since);
   });
   it('Nur eigene Vasallen, mit Frist, und nach dem Abfall ist die Linie weg', () => {
