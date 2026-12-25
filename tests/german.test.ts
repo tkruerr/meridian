@@ -24,6 +24,8 @@ it('setzt Artikel nach Fall und Geschlecht', () => {
     ['<b>Niederlande</b> ist gekränkt und zieht sein Angebot zurück. Iran ist dabei', '<b>Die Niederlande</b> sind gekränkt und ziehen ihr Angebot zurück. Der Iran ist dabei'],
     ['Philippinen liefert Öl und will Gold', 'Die Philippinen liefern Öl und wollen Gold'],
     ['Partner: USA und Iran', 'Partner: USA und Iran'],
+    ['<b>Niederlande</b> ist fast pleite und bietet dir Land an. Polen bietet mit', '<b>Die Niederlande</b> sind fast pleite und bieten dir Land an. Polen bietet mit'],
+    ['Ringen mit Niederlande um Einfluss', 'Ringen mit den Niederlanden um Einfluss'],
     ['Schweiz', 'Schweiz'], ['Krieg gegen Polen', 'Krieg gegen Polen'],
   ]) expect(withArticles(a)).toBe(b);
 });

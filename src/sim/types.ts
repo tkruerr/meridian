@@ -215,9 +215,15 @@ export interface Army {
   cut?: number; // Tage ohne Verbindung zum eigenen Land
   op?: { id: OpId; until: number }; // laufende Operation
   rest?: number; // Kaserne (rest.ts): -1 ruht, sonst der Tag, an dem sie wieder bereit ist
+  hon?: { n: number; d: Partial<Record<LoreId, number>>; at: number }; // Siege und wie sie errungen wurden (legend.ts)
+  lore?: Lore; // Name und Tradition
   job?: FleetJob; // Auftrag einer Flotte, siehe navy.ts (fehlt = blockieren)
 }
 
+export type LoreId = 'guard' | 'storm' | 'lion' | 'scout' | 'breach' | 'chase';
+export type FallenAct = 'raise' | 'oath' | 'mourn';
+/** Tradition einer Armee: Stadt des Ruhms, Siege, Tag der Verleihung. Siehe legend.ts. */
+export interface Lore { id: LoreId; city: number; n: number; since: number }
 export type PostId = 'eco' | 'war' | 'dip';
 export type MinisterId = 'banker' | 'planner' | 'merchant' | 'scholar' | 'farmer' | 'hawk' | 'mason' | 'drill' | 'admiral' | 'miser' | 'mediator' | 'shadow' | 'tribune' | 'trader' | 'victor';
 export type AffairAct = 'back' | 'drop' | 'hush';
@@ -377,6 +383,7 @@ export type GameEvent =
   | { type: 'peril'; how: 'start' | PerilAct; city: number; foe: number }
   | { type: 'squeeze'; how: 'start' | 'join' | 'hit' | 'leak' | 'cowed' | 'defied' | 'won' | 'stop' | 'fail' | 'off'; foe: number; by?: number }
   | { type: 'bubble'; how: 'start' | 'sign' | 'crash' | 'crashSafe' | Exclude<BubbleAct, 'wait'>; idea: string; gold?: number; paid?: number }
+  | { type: 'lore'; how: 'named' | 'cadre' | 'great' | 'lost' | 'kept' | 'broken' | FallenAct; id: LoreId; city: number }
   | { type: 'captive'; how: 'lost' | 'caught' | 'home' | 'left' | 'dead' | Exclude<CaptiveAct, 'wait' | 'ask'>; name: string; c: number }
   | { type: 'forge'; how: 'start' | 'test' | 'serial'; kind: ForgeKind; name: number }
   | { type: 'rest'; how: 'alarm' | 'ready' | 'rouse'; n: number }
@@ -494,6 +501,7 @@ export interface GameState {
   prosperityDays: number; // Tage in Folge mit dem höchsten Einkommen der Welt (Ziel Wohlstand)
   /** Chronik des Spielerlandes für den Endbildschirm (von der Oberfläche geführt, gespeichert mit dem Spielstand). */
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
+  legend?: { lost?: Lore & { by: number; until: number }; oath?: { foe: number; id: LoreId; city: number; until: number; n: number } }; // untergegangene Tradition und Schwur (legend.ts)
   need?: { foe: number; until: number }; // Stunde der Not (need.ts)
   needNext?: number;
   needFx?: { id: NeedId; until: number };

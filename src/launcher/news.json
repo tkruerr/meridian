@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-armeenamen",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Armeen mit Namen",
+      "en": "Named armies"
+    },
+    "text": {
+      "de": "Siegreiche Armeen verdienen sich Namen und Eigenschaft, etwa die Löwen von Warschau. Geht eine unter, entscheidest du über ihre Fahne.",
+      "en": "Victorious armies earn a name and a trait, like the Lions of Warsaw. If one falls, you decide what becomes of its colours."
+    }
+  },
+  {
     "id": "2026-12-25-tagespartie",
     "date": "2026-12-25",
     "image": "air",

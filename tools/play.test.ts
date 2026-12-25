@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { restLure, convoyBlock, convoyFleets, convoyOpen, convoyPay, convoyRisk, laneOdds, bubbleBlock, bubbleOn, bubbleSigns, captiveBlock, captiveOpen, blowNeed, rumorChance, wedgeBlock, wedgeCost, pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { fallenBlock, fallenOpen, loreChoices, loreDue, restLure, convoyBlock, convoyFleets, convoyOpen, convoyPay, convoyRisk, laneOdds, bubbleBlock, bubbleOn, bubbleSigns, captiveBlock, captiveOpen, blowNeed, rumorChance, wedgeBlock, wedgeCost, pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
@@ -119,6 +119,8 @@ it('Partie', () => {
       if (x.parts && bubbleSigns(s) >= Number(process.env.BUBBLE ?? 2)) out.push(`  Tag ${d}: Börse verkauft bei ${x.price.toFixed(2)}, ${x.crash - s.day} Tage vor dem Einbruch ${do_({ t: 'bubble', act: 'sell' })}`);
     }
     for (const e of s.events) if (e.type === 'bubble' && (e.how === 'start' || e.how.startsWith('crash'))) out.push(`  Tag ${s.day}: Börse ${e.how} ${e.idea} ${(e.gold ?? 0).toFixed(1)}`);
+    { const a = loreDue(s); if (a) { const pick = loreChoices(a)[0]; out.push(`  Tag ${d}: Tradition ${JSON.stringify(a.hon)} ${loreChoices(a)} → ${pick} ${do_({ t: 'lore', id: a.id, pick })}`); } }
+    if (fallenOpen(s)) { const act = (['raise', 'oath', 'mourn'] as const).find((x) => !fallenBlock(s, x))!; out.push(`  Tag ${d}: Tradition untergegangen → ${act} ${do_({ t: 'fallen', act })}`); }
     if (captiveOpen(s)) {
       const w = captiveOpen(s) as 'own' | 'foe', x = s.captives![w]!, act = (w === 'own' ? (['swap', 'pay', 'raid'] as const) : (['sell', 'quiz'] as const)).find((a) => !captiveBlock(s, a))!;
       out.push(`  Tag ${d}: General ${x.gen.name} (${x.gen.xp} Kampftage) ${w === 'own' ? 'verloren an' : 'gefangen aus'} ${s.countries[x.land].tag} → ${act} ${do_({ t: 'captive', act })}`);
