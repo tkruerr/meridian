@@ -263,7 +263,7 @@ function derrick(c: Ctx, body: string): void {
 export interface Frame { w: number; h: number; u: number; gy: number; cx: number; cy: number; r: number }
 /** Maße: u = Einheit der Silhouetten, gy = Boden, (cx, cy, r) = Weltkugel. focus verschiebt die Kugel (0 links, 1 rechts). */
 function frame(w: number, h: number, focus: number, ground: number): Frame {
-  const u = Math.max(0.55, Math.min(w / 1250, h / 700)), gy = h * ground, r = Math.min(h * 0.34, w * 0.42);
+  const u = Math.max(0.55, Math.min(w / 1250, h / 700)), gy = h * ground, r = Math.min(h * 0.34, w * 0.42, gy / 1.9); // die Kugel samt Meridian bleibt im Bild
   return { w, h, u, gy, cx: w * focus, cy: gy - r * 0.52, r };
 }
 

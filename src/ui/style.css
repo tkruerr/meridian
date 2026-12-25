@@ -672,3 +672,9 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 @media (min-width:641px){.win ul.rows.gallery.gallery.gallery.three{grid-template-columns:repeat(3,1fr)}}@media (max-width:640px){.win ul.rows.gallery.gallery.gallery.three>li:last-child:nth-child(odd){grid-column:1/-1}}
 .win ul.rows.gallery.gallery.gallery>li{position:relative}.win ul.rows.gallery.gallery.gallery>li>.flag{position:absolute;left:9px;top:9px;width:33px;height:24px;margin:0;box-shadow:0 1px 5px #09111d}.win ul.rows.gallery.gallery.gallery>li.now{border-color:var(--gold);border-style:dashed}.win ul.rows.gallery.gallery.gallery>li>.bar{margin:0 11px 8px}
 .win ul.rows.gallery.gallery.gallery>li>b{font-family:inherit;font-weight:600;font-size:14px;line-height:1.3}
+/* Tablet hochkant: Bild oben, Menü unten wie auf dem Handy */
+@media (min-width:641px) and (min-height:900px) and (orientation:portrait){.title{justify-content:flex-end;gap:22px;padding-bottom:clamp(24px,5vh,72px);background:linear-gradient(0deg,rgba(6,13,25,.96) 0,rgba(6,13,25,.88) 44%,rgba(6,13,25,0) 64%)}.title header img{display:none}}
+.find{flex:none}
+/* Schmale Bildschirme quer und Tablets: Eilmeldung und Meldungen zwischen Leiste und Landpanel */
+@media (min-width:641px) and (max-width:1120px){body:has(.right) .bulletin{left:calc((var(--dock) + 20px)*var(--uiz,1));transform:none;width:min(560px,calc(100vw - (var(--dock) + var(--side) + 40px)*var(--uiz,1)));animation:none}}
+@media (max-height:560px) and (min-width:641px){.bulletin{height:132px}.bulletin h2{font-size:23px}.bulletin p{font-size:14px;max-width:none}.log{left:calc(var(--dock) + 20px);width:min(390px,calc(100% - var(--dock) - var(--side) - 40px))}body:has(.bulletin:not([hidden])) .intro{margin-top:142px;max-height:calc(100% - var(--topH,64px) - 160px)}}
