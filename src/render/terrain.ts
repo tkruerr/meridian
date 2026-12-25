@@ -179,6 +179,15 @@ void main(){
       }
     }
   }
+  // Ziehende Wolkenfelder mit Schatten, nur aus der Ferne und so zart, dass die Karte lesbar bleibt
+  float high = (1.0 - uSimple) * (1.0 - smoothstep(5.0, 13.0, px)) * (1.0 - uTerrain * 0.5);
+  if (high > 0.0) {
+    vec2 w1 = p / 410.0 + vec2(uTime * 0.0004, uTime * 0.0001), w2 = p / 143.0 + vec2(uTime * 0.0008, -uTime * 0.0002);
+    float cloud = smoothstep(0.52, 1.0, texture(uNoise, w1).a * 0.62 + texture(uNoise, w2).a * 0.46);
+    float shade = smoothstep(0.52, 1.0, texture(uNoise, w1 - vec2(0.006, 0.009)).a * 0.62 + texture(uNoise, w2 - vec2(0.017, 0.025)).a * 0.46);
+    col *= 1.0 - 0.10 * high * shade * (1.0 - cloud);
+    col = mix(col, vec3(0.90, 0.93, 0.95), high * cloud * (isLand ? 0.12 : 0.15));
+  }
   // Der Nullmeridian, das Zeichen des Spiels
   col = mix(col, vec3(0.85, 0.68, 0.22), (isLand ? 0.22 : 0.55) * line(meridian, 0.6));
   outColor = vec4(col, 1.0);

@@ -8,6 +8,7 @@ import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { TerrainLayer } from './terrain';
 import { drawCityscape, roadNet, type Road } from './cityscape';
+import { SeaLanes, drawLanes } from './sealanes';
 import { gfxLevel } from './quality';
 
 export const CELL = 8; // Weltkoordinaten pro Zelle
@@ -64,6 +65,9 @@ export class MapView {
   private roads: Road[] | null = null;
   private roadG = new Graphics();
   private roadKey = '';
+  private seaLanes = new SeaLanes(CELL);
+  private laneG = new Graphics();
+  private calm = matchMedia('(prefers-reduced-motion: reduce)');
   private low = false;
   private cityG = new Graphics();
   private cityLabels = new Container();
@@ -105,7 +109,7 @@ export class MapView {
 
     this.land = new TerrainLayer(s, CELL);
     this.seaLabels.alpha = 0.5;
-    this.viewport.addChild(this.land.mesh, this.seaLabels, this.roadG, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG);
+    this.viewport.addChild(this.land.mesh, this.seaLabels, this.laneG, this.roadG, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG);
     this.applyQuality();
     this.viewport.fit(true, worldW * 0.86, worldH * 0.6);
     this.viewport.moveCenter(worldW * 0.52, worldH * 0.36);
@@ -148,7 +152,8 @@ export class MapView {
       this.labelAlive = alive;
       this.drawLabels(s);
     }
-    this.land.time = (performance.now() / 1000) % 1000;
+    this.land.time = this.calm.matches ? 0 : (performance.now() / 1000) % 9000;
+    this.drawSeaLanes(s);
     this.drawSeaNames();
     this.scaleLabels();
     this.drawRoads(s);
@@ -169,6 +174,15 @@ export class MapView {
     if (from >= 0) { [fx, fy] = center(from, W); if (Math.abs(fx - x) > (W * CELL) / 2) fx += fx < x ? W * CELL : -W * CELL; }
     const flight = from >= 0 && from !== cell ? (kind === 'air' ? 1100 : 1400) : 0;
     this.marks.push({ x, y, fx, fy, flight, t: performance.now(), kind, shot });
+  }
+
+  /** Handelswege über See mit fahrenden Frachtern. */
+  private drawSeaLanes(s: GameState): void {
+    const scale = this.viewport.scale.x, on = !!s.trades?.length && !this.hideArmies && !this.low && scale > 0.2 && this.mode !== 'terrain';
+    this.laneG.clear();
+    if (!on) return;
+    this.seaLanes.update(s);
+    drawLanes(this.laneG, this.seaLanes.lanes, 1 / scale, this.calm.matches ? 40 : performance.now() / 1000, this.viewport.getVisibleBounds(), this.worldW * CELL);
   }
 
   /** Straßen zwischen benachbarten Städten, einmal berechnet. */
