@@ -210,6 +210,9 @@ export interface Army {
 export type Stance = 'assault' | 'hold' | 'mobile';
 export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | 'partisans' | 'feint';
 
+export type AfterId = 'parade' | 'memorial' | 'home' | 'lessons';
+export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number }
+
 export type WarAimId = 'land' | 'capital' | 'army' | 'hold';
 export interface WarAim {
   foe: number;
@@ -225,6 +228,7 @@ export interface WarAim {
 
 export interface War {
   a: number; // Angreifer
+  log?: { won: number; lost: number; mine: number; theirs: number; land: number }; // Schlachten und Verluste, nur Kriege des Spielers
   b: number; // Verteidiger
   start: number; // Spieltag
   takenA: number; // von a eroberte Zellen
@@ -291,6 +295,7 @@ export type GameEvent =
   | { type: 'unrest'; country: number; from: number; until: number }
   | { type: 'revoltQuelled'; country: number; from: number }
   | { type: 'incited'; by: number; target: number }
+  | { type: 'aftermath'; how: AfterId; foe: number }
   | { type: 'warAim'; how: 'set' | 'won' | 'lost'; foe: number; id: WarAimId }
   | { type: 'year'; from: number; to: number }
   | { type: 'showdown'; how: 'start' | 'raised' | 'noDeal' | 'won' | 'lost' | 'deal' | 'war' | 'off'; foe: number; third: number; stake: ShowdownStake }
@@ -446,6 +451,7 @@ export interface GameState {
   lastCrisis?: CrisisKind;
   treaties?: { kind: 'repar' | 'disarm'; by: number; on: number; until: number; cap?: number }[]; // laufende Vertragspflichten
   year?: { prev?: YearMark; now: YearMark; start: number; motto?: MottoId; last?: MottoId; skip?: boolean }; // Jahresbilanz und Losung
+  aftermath?: Aftermath; // Bericht über den letzten Krieg, solange die Entscheidung offen ist
   waraims?: WarAim[]; // Kriegsziele des Spielers, eines je Krieg
   showdown?: Showdown; // laufende Machtprobe des Spielers
   nextShowdown?: number;

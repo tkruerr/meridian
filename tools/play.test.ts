@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
@@ -40,6 +40,7 @@ it('Partie', () => {
     if (s.era && !s.era.focus && s.day - s.era.from > 200) do_({ t: 'eraFocus', id: ((process.env.FOCUS ?? 'works').split(',')[s.era.n - 1] ?? 'lore') as 'works' });
     if (s.factions?.demand && !s.factions.demand.yes) do_({ t: 'demand', yes: process.env.DEMAND !== 'no' });
     if (s.dilemma) do_({ t: 'dilemma', opt: s.day % 2 });
+    if (afterOpen(s)) { const x = s.aftermath!; out.push(`  Tag ${s.day}: Kriegsbericht ${s.countries[x.foe].tag} ${afterOutcome(x)} ${x.days} Tage, ${x.won}:${x.lost}, Felder ${x.cells}, Verluste ${Math.round(x.mine)}/${Math.round(x.theirs)}`); for (const id of ['parade', 'memorial', 'none'] as const) if (do_({ t: 'aftermath', id })) break; }
     { const foe = aimAsk(s); if (foe >= 0) { const o = aimOptions(s, foe), w = (process.env.AIM ?? 'land,hold,army,capital').split(',').find((x) => o.includes(x as 'land')); do_({ t: 'warAim', foe, id: (w ?? 'none') as 'land' }); } }
     if (process.env.LEAGUE) {
       // Diplomat: Nachbarn umwerben, Bund gründen, füllen, vereinigen

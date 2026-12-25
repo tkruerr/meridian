@@ -37,6 +37,7 @@ import { spyStep } from './spy';
 import { councilStep } from './council';
 import { inheritWonders, wonderStep } from './wonders';
 import { ambitionStep } from './ambition';
+import { afterStep, noteEnd } from './aftermath';
 import { warAimStep } from './waraim';
 import { pleaStep } from './plea';
 import { yieldStep } from './surrender';
@@ -99,6 +100,7 @@ function worldSteps(s: GameState): void {
   showdownStep(s);
   yearStep(s);
   warAimStep(s);
+  afterStep(s);
   if (s.day % BLOCKADE_INTERVAL === 0) blockadeStep(s);
   spyStep(s);
   councilStep(s);
@@ -218,6 +220,7 @@ export function eliminationStep(s: GameState): boolean {
     inheritWonders(s, c.id, by);
     s.events.push({ type: 'eliminated', country: c.id, by });
     s.armies = s.armies.filter((a) => a.owner !== c.id);
+    if (c.id !== s.player && s.player >= 0) noteEnd(s, s.player, c.id);
     s.wars = s.wars.filter((w) => w.a !== c.id && w.b !== c.id);
     rebuildWarMatrix(s);
     onEliminated(s, c.id);

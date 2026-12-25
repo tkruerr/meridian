@@ -11,6 +11,7 @@ import { addStab } from './realm';
 import { restlessLands, restore } from './revolt';
 import { atWar, findWar, updateGeography, updateStats } from './state';
 import { canResearch, grantTech } from './tech';
+import { noteLand } from './aftermath';
 import { aimCredit } from './waraim';
 import type { GameState } from './types';
 
@@ -162,14 +163,17 @@ export function applyClause(s: GameState, by: number, on: number, c: Clause): vo
     case 'back': returnLand(s, by, on); break;
     case 'vassal': vassalize(s, on, by); break;
     case 'city':
-    case 'border':
-      for (const i of kind(c) === 'border' ? borderLand(s, by, on) : cityLand(s, by, on, arg(c))) {
+    case 'border': {
+      const land = kind(c) === 'border' ? borderLand(s, by, on) : cityLand(s, by, on, arg(c));
+      for (const i of land) {
         s.owner[i] = by;
         const x = cityAt(s, i);
         if (x >= 0) delete s.cities![x].job;
       }
+      noteLand(s, by, on, land.length);
       s.ownerVersion++;
       break;
+    }
     case 'free': {
       const x = arg(c);
       restore(s, x, on);
