@@ -45,6 +45,39 @@ describe('Bots', () => {
     if (war) expect(war - seen).toBeGreaterThanOrEqual(12);
   });
 
+  it('große Reiche schicken nur, was der Gegner erfordert, gegen den Spieler aber die Hauptmacht', () => {
+    const run = (player: boolean) => {
+      const s = createGame(scenario(), 3, { aiAggression: 0 }), id = (t: string) => s.countries.findIndex((c) => c.tag === t), ru = id('RUS'), ee = id('EST');
+      s.alliances = []; s.guarantees = []; s.leagues = [];
+      for (const k of [ru, ee]) s.relations[k * s.countries.length + (k === ru ? ee : ru)] = -60;
+      if (player) s.player = ee;
+      const home = s.countries[ru].capital, cell = s.landCells.find((i) => s.owner[i] === ru && cellDistance(i, s.countries[ee].capital, s.W) < 12)!;
+      const own = s.armies.filter((a) => a.owner === ru && a.kind !== 'fleet');
+      while (own.length < 10) { const a = { ...own[0], id: s.nextArmyId++, path: [], next: -1 }; s.armies.push(a); own.push(a); }
+      own.forEach((a, i) => { a.cell = i < 5 ? cell : home; a.strength = 10000; }); // die Hälfte steht schon an der Grenze
+      s.countries[ru].plan = { target: ee, cell, until: s.day + 120, seen: player ? s.day - 50 : undefined };
+      updateStats(s);
+      for (let k = 0; k < 3 && !atWar(s, ru, ee) && !s.ultimata?.length; k++) warPlan(s, ru, DEFAULT_PARAMS, 1);
+      return { losgeschlagen: atWar(s, ru, ee) || !!s.ultimata?.length, unterwegs: own.filter((a) => a.next >= 0).length };
+    };
+    expect(run(false)).toEqual({ losgeschlagen: true, unterwegs: 0 });
+    const p = run(true);
+    expect(p.losgeschlagen).toBe(false);
+    expect(p.unterwegs).toBeGreaterThan(0);
+  });
+
+  it('ist der Sammelplatz unerreichbar, wird das Ziel vorerst vergessen', () => {
+    const s = createGame(scenario(), 3, { aiAggression: 0 });
+    const id = s.countries.find((c) => c.alive && (warPlan(s, c.id, DEFAULT_PARAMS, 1), c.plan))!.id, target = s.countries[id].plan!.target;
+    for (const a of s.armies) if (a.owner === id) { a.cell = s.countries[id].capital; a.next = -1; a.path = []; a.wait = s.day + 100; }
+    s.countries[id].plan!.cell = [...s.landCells].filter((i) => s.owner[i] === id).sort((a, b) => cellDistance(b, s.countries[id].capital, s.W) - cellDistance(a, s.countries[id].capital, s.W))[0];
+    s.day += 50;
+    expect(warPlan(s, id, DEFAULT_PARAMS, 1)).toBe(false);
+    expect(s.countries[id].plan).toBeUndefined();
+    expect(s.countries[id].shun?.who).toBe(target);
+    for (let k = 0; k < 5; k++) { delete s.countries[id].plan; warPlan(s, id, DEFAULT_PARAMS, 1); expect((s.countries[id] as Country).plan?.target).not.toBe(target); }
+  });
+
   it('führen freigegebene Spielerarmeen, achten aber die Haltung, die der Spieler vorgibt', () => {
     const s = createGame(scenario(), 3, { aiAggression: 0 });
     const id = (t: string) => s.countries.findIndex((c) => c.tag === t), de = (s.player = id('DEU'));

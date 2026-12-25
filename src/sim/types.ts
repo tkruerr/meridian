@@ -42,6 +42,7 @@ export interface Country {
   nextYield?: number; // frühester Spieltag für das nächste Angebot zur Unterwerfung (surrender.ts)
   nextPlea?: number; // frühester Spieltag für die nächste Bitte um Kriegshilfe (plea.ts)
   courting?: number; // zuletzt umworbenes Land (court.ts)
+  shun?: { who: number; until: number }; // Kriegsziel, dessen Sammelplatz unerreichbar war
   nextAlert?: number; // Meldung an den Spieler, dass dieses Land seinen Aufmarsch bemerkt hat (ai-alert.ts)
   nextCourt?: number; // frühester Tag für das nächste Abwerben (court.ts)
   rival?: number; // KI: Erzrivale (rival.ts)

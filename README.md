@@ -292,6 +292,8 @@ Sammelst du Truppen an einer Grenze, bemerkt das Land den Aufmarsch: Es rüstet 
 
 Großmächte **werben um kleine, freie Länder**, um ihren Erzrivalen zu schwächen: Sie bieten Gold und garantieren ein Jahr lang die Unabhängigkeit, der Rivale nimmt die Zusage übel. Wer mehr verlangt, bekommt einen Nachschlag, ein Gegenangebot des Rivalen oder eine beleidigte Absage. In 24 Testpartien mit kleinen Ländern blieben mit Zusage 10 sieben Jahre lang frei, ohne Angebote 7 (`src/sim/woo.ts`).
 
+Große Reiche versammeln vor einem Krieg nur so viele Truppen, wie der Gegner erfordert (35 bis 65 % des Heeres), warten auf Nachzügler und vergessen Ziele, deren Sammelplatz sie nicht erreichen. In vier Welten über zehn Jahre verfielen so noch 4 statt 35 Kriegspläne. Gegen dich marschiert immer die Hauptmacht auf, damit du sie rechtzeitig bemerkst.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.
