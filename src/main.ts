@@ -8,7 +8,7 @@ import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
 import { createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers } from 'lucide';
 import { loadScenario } from './data/scenario';
-import { MapView, MAP_MODES, armyPos, armyRadius, CELL, DIPLO, HEAT, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
+import { MapView, MAP_MODES, armySpot, armyRadius, CELL, DIPLO, HEAT, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
@@ -770,7 +770,7 @@ function armyAt(sx: number, sy: number, ownOnly: boolean, finger = false): numbe
   let hit = -1, best = Infinity;
   for (const a of s.armies) {
     if (ownOnly && a.owner !== s.player) continue;
-    const [x, y] = armyPos(s, a.cell, a.next, a.progress, s.W);
+    const [x, y] = armySpot(s, a, view.viewport.scale.x);
     const r = armyRadius(a.strength, scale);
     const d = Math.hypot(x - p.x, y - p.y);
     // Treffer auf dem Kreis plus ein paar Pixel Toleranz, damit Klicks daneben das Land wählen
@@ -829,7 +829,7 @@ function boxSelect(x0: number, y0: number, x1: number, y1: number) {
   const before = selected.size;
   for (const a of s.armies) {
     if (a.owner !== s.player) continue;
-    const [wx, wy] = armyPos(s, a.cell, a.next, a.progress, s.W);
+    const [wx, wy] = armySpot(s, a, view.viewport.scale.x);
     const q = view.viewport.toScreen(wx, wy);
     if (q.x >= l && q.x <= r && q.y >= t2 && q.y <= b) selected.add(a.id);
   }

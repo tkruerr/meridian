@@ -501,7 +501,7 @@ export class MapView {
     let badge = 0;
     const marches = new Set<string>(); // gleicher Weg: nur ein Pfeil
     for (const a of s.armies) {
-      const [x, y] = armyPos(s, a.cell, a.next, a.progress, W);
+      const [x, y] = armySpot(s, a, scale);
       const r = armyRadius(a.strength, scale) * (scale < 0.32 && a.owner !== s.player ? 0.72 : 1); // in der Weltübersicht treten fremde Truppen zurück
       if (!sel.has(a.id) && (x < vb.x - pad || x > vb.x + vb.width + pad || y < vb.y - pad || y > vb.y + vb.height + pad)) continue;
       const mine = a.owner === s.player;
@@ -516,7 +516,7 @@ export class MapView {
       }
       // Eingekesselt: gelber Rahmen mit offenen Ecken
       if (a.cut) for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) g.moveTo(x + sx * r * 1.75, y + sy * r * 0.5).lineTo(x + sx * r * 1.75, y + sy * r * 1.45).lineTo(x + sx * r * 0.8, y + sy * r * 1.45).stroke({ color: 0xffb02e, width: 2 / scale });
-      if (a.gen && scale > (mine ? 0.25 : 2.2)) g.star(x, y - r * 1.5, 5, r * 0.6).fill({ color: GOLD, alpha }).stroke({ color: INK, width: r * 0.12 });
+      if (a.gen && scale > (mine ? 0.25 : 2.2)) g.star(x - r * 1.55, y - r * 0.8, 5, r * 0.6).fill({ color: GOLD, alpha }).stroke({ color: INK, width: r * 0.12 });
       // Balken unter dem Zeichen: Länge = Stärke (volle Armee = voller Balken), Farbe = Moral
       if (scale > 0.25 && (mine || a.battle || sel.has(a.id))) {
         const bw = r * 2.5, bh = Math.max(1.2 / scale, r * 0.3), by = y + r * 0.98;
@@ -560,8 +560,8 @@ export class MapView {
         const k = `${Math.min(a.cell, b.cell)}|${Math.max(a.cell, b.cell)}`;
         if (done.has(k)) continue;
         done.add(k);
-        const [ax, ay] = armyPos(s, a.cell, a.next, a.progress, W);
-        const [bx, by] = armyPos(s, b.cell, b.next, b.progress, W);
+        const [ax, ay] = armySpot(s, a, scale);
+        const [bx, by] = armySpot(s, b, scale);
         this.fights.push({ x: (ax + bx) / 2, y: (ay + by) / 2, big: a.owner === s.player || b.owner === s.player });
       }
     }
@@ -783,6 +783,17 @@ function diplomacyColors(s: GameState): [number, number, number][] {
     const r = Math.max(-1, Math.min(1, s.relations[p * n + c.id] / 50)); // ab ±50 volle Farbe
     return r >= 0 ? mix(DIPLO.neutral, DIPLO.good, r) : mix(DIPLO.neutral, DIPLO.bad, -r);
   });
+}
+
+const cityCells = new WeakMap<object, Set<number>>();
+/** Zeichenort einer Armee: Wo Städte beschriftet sind, steht sie unter dem Stadtnamen statt auf der Stadt. */
+export function armySpot(s: GameState, a: Army, scale: number): [number, number] {
+  const p = armyPos(s, a.cell, a.next, a.progress, s.W), k = Math.min(1, (scale - 0.85) / 0.15);
+  if (k <= 0 || !s.cities) return p;
+  let cells = cityCells.get(s.cities);
+  if (!cells) cityCells.set(s.cities, (cells = new Set(s.cities.map((c) => c.cell))));
+  if (cells.has(a.cell)) p[1] += k * (a.next >= 0 ? 1 - a.progress : 1) * (21 / scale + armyRadius(a.strength, scale) * 1.25);
+  return p;
 }
 
 export function armyPos(s: GameState, cell: number, next: number, progress: number, W: number): [number, number] {
