@@ -52,7 +52,7 @@ import { Gift, MapPin, Hourglass, Flame, createElement, ArrowLeft, Settings, Sea
 import { loadScenario } from './data/scenario';
 import { mapThumb } from './ui/mapthumb';
 import { MapView, MAP_MODES, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
-import { offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
+import { offerMap, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
 import { A_ICON, STRIKES, fxText, WINDOWS, W_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
@@ -1435,7 +1435,7 @@ function render() {
       const msg = o.kind === 'alliance' ? 'offerAlliance' : o.kind === 'vassal' ? 'offerVassal' : o.kind === 'tribute' ? 'offerTribute' : 'offer';
       const yes = o.kind === 'alliance' ? 'ally' : o.kind === 'vassal' ? 'submit' : o.kind === 'tribute' ? 'payTribute' : 'accept';
       const no = o.kind === 'alliance' ? 'allyNo' : o.kind === 'tribute' ? 'refuseTribute' : 'reject';
-      card = `<div class="offer envoy ${o.kind === 'vassal' || o.kind === 'tribute' ? 'threat' : ''}" role="dialog">${topicHtml('of_' + o.kind)}<b class="from">${flagHtml(s.countries[o.from], 'huge')}${esc(name(o.from))}</b><p>${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}</p><button data-a="${yes}" aria-pressed="true" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button><button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`;
+      card = `<div class="offer envoy ${o.kind === 'vassal' || o.kind === 'tribute' ? 'threat' : ''}" role="dialog">${topicHtml('of_' + o.kind)}<b class="from">${flagHtml(s.countries[o.from], 'huge')}${esc(name(o.from))}</b><p>${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}</p>${o.kind === 'peace' && s.cities ? offerMap(winCtx(), o.from) : ''}<button data-a="${yes}" aria-pressed="true" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button><button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`;
     }
     else if (s.yieldAsk && s.player >= 0 && !gameOver) {
       const q = s.yieldAsk, btn = (yes: boolean) => esc(JSON.stringify({ t: 'answerYield', yes }));
