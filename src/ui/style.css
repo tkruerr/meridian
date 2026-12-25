@@ -578,7 +578,7 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 .showdown>b .flag{vertical-align:-1px;margin-right:4px}
 
 /* Handy: Eine offene Karte darf höher werden, bleibt aber über der Menüleiste und lässt sich scrollen */
-@media (max-width:640px){.right:has(.offer:not(.fold)){max-height:calc(100% - var(--topH,64px) - var(--foot,60px) - 20px)}.offer:not(.fold){flex:0 1 auto;min-height:160px;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto}}
+@media (max-width:640px){.right:has(.offer:not(.fold) .topic){max-height:calc(100% - var(--topH,64px) - var(--foot,60px) - 20px)}.offer:not(.fold):has(.topic){flex:0 1 auto;min-height:160px;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto}}
 .offer.dilemma{flex-wrap:nowrap}.offer.dilemma>*{flex:none}
 
 /* Jahresbilanz */
