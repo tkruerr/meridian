@@ -23,6 +23,7 @@ export { REPLAY_INTERVAL, decodeReplayFrame, recordReplay, replayFrameAt, type R
 export { canSubsidize, subsidize, subsidyCost } from './subsidy';
 export { canChoose, dilemmaCost, dilemmaGain, type Dilemma, type DilemmaKind } from './dilemma';
 export { relBaseline } from './diplomacy';
+export { YIELD_SCORE, yieldBlock } from './surrender';
 export { ASK_REFUSED, ASK_THANKS, PLEA_COST, pleaBlock } from './plea';
 export { styleOf } from './ai-style';
 

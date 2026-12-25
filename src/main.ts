@@ -19,7 +19,7 @@ import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front'
 import { A_ICON, STRIKES, fxText, WINDOWS, W_ICON, U_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
-  goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, PLEA_COST, pleaBlock, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
+  goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, PLEA_COST, pleaBlock, yieldBlock, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
@@ -102,6 +102,7 @@ let newBest = false;
 // sonst verschwindet der Knopf zwischen Drücken und Loslassen und der Klick geht verloren.
 let uiHeld = false;
 let pending: '' | 'dynamic' | 'full' = '';
+let pendingYield = -1; // Land, dem wir uns nach dem zweiten Klick unterwerfen
 type OfferKind = 'peace' | 'vassal' | 'alliance' | 'tribute';
 let offers: { from: number; kind: OfferKind }[] = [];
 const addOffer = (from: number, kind: OfferKind) => { if (!offers.some((o) => o.from === from && o.kind === kind)) offers.push({ from, kind }); };
@@ -312,7 +313,7 @@ function handleEvents(evs: GameEvent[]) {
     pauseOn.war && declaredOnUs ? 'ev_autoPause' :
     pauseOn.war && evs.some((e) => e.type === 'massing' && e.on && e.to === p) ? 'ev_autoPause_massing' :
     pauseOn.capital && evs.some((e) => e.type === 'capital' && e.country === p) ? 'ev_autoPause_capital' :
-    pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer' || e.type === 'tributeDemand' || e.type === 'pleaAsk' || (e.type === 'ultimatum' && e.phase === 'sent')) && e.to === p) ? 'ev_autoPause_offer' :
+    pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer' || e.type === 'tributeDemand' || e.type === 'pleaAsk' || e.type === 'yieldAsk' || (e.type === 'ultimatum' && e.phase === 'sent')) && e.to === p) ? 'ev_autoPause_offer' :
     pauseOn.army && evs.some((e) => e.type === 'armyDestroyed' && e.owner === p) ? 'ev_autoPause_army' :
     evs.some((e) => e.type === 'dilemma' || (e.type === 'showdown' && e.how === 'start')) ? 'ev_autoPause_dilemma' : '';
   const autoPause = !!pauseWhy;
@@ -369,6 +370,7 @@ function handleEvents(evs: GameEvent[]) {
         break;
       case 'incited': if (e.by === p || e.target === p) { key = e.by === p ? 'ev_incited' : 'ev_incitedUs'; ids = { by: e.by, target: e.target }; cls = e.by === p ? 'good' : 'bad'; } break;
       case 'envoy': if (e.to === p) { key = e.good ? 'ev_envoyGood' : 'ev_envoyBad'; ids = { c: e.from }; cls = e.good ? 'good' : 'bad'; } break;
+      case 'yieldAsk': if (e.to === p) { key = 'ev_yieldAsk'; ids = { c: e.from }; cls = 'good'; } break;
       case 'pleaAsk': if (e.to === p) { key = 'ev_pleaAsk'; ids = { c: e.from, foe: e.foe }; } break;
       case 'rival': if (e.to === p) { key = e.on ? 'ev_rival' : 'ev_rivalEnd'; ids = { c: e.from }; cls = e.on ? 'bad' : 'good'; } break;
       case 'massing': if (e.to === p) { key = e.on ? 'ev_massing' : 'ev_massingEnd'; ids = { c: e.from }; cls = e.on ? 'bad' : 'good'; } break;
@@ -493,7 +495,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'peace': return e.a === p || e.b === p ? 'peace' : null;
     case 'capital': return e.by === p ? 'triumph' : e.country === p ? 'alarm' : null;
     case 'eliminated': return e.country === p ? 'alarm' : e.by === p ? 'triumph' : null;
-    case 'peaceOffer': case 'vassalDemand': case 'allianceOffer': case 'pleaAsk': return e.to === p ? 'notify' : null;
+    case 'peaceOffer': case 'vassalDemand': case 'allianceOffer': case 'pleaAsk': case 'yieldAsk': return e.to === p ? 'notify' : null;
     case 'allianceFormed': return e.a === p || e.b === p ? 'peace' : null;
     case 'callToArms': return e.against === p ? 'war' : null;
     case 'coalition': return e.against === p ? 'alarm' : null;
@@ -1126,6 +1128,7 @@ function act(a: string, v: number) {
       s.events = s.events.filter((e) => e.type !== 'peaceRejected');
       view.invalidate();
       break;
+    case 'yieldAsk': pendingYield = v; break;
     case 'submit': applyCommand(s, p, { t: 'acceptPeace', target: v, terms: 'vassal' }); dropOffers(v); view.invalidate(); break;
     case 'independence': applyCommand(s, p, { t: 'independence' }); view.invalidate(); break;
     case 'war': applyCommand(s, p, { t: 'declareWar', target: v }); view.invalidate(); break;
@@ -1239,6 +1242,10 @@ function render() {
       const yes = o.kind === 'alliance' ? 'ally' : o.kind === 'vassal' ? 'submit' : o.kind === 'tribute' ? 'payTribute' : 'accept';
       const no = o.kind === 'alliance' ? 'allyNo' : o.kind === 'tribute' ? 'refuseTribute' : 'reject';
       card = `<div class="offer envoy ${o.kind === 'vassal' || o.kind === 'tribute' ? 'threat' : ''}" role="dialog">${topicHtml('of_' + o.kind)}<b class="from">${flagHtml(s.countries[o.from], 'huge')}${esc(name(o.from))}</b><p>${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}</p><button data-a="${yes}" aria-pressed="true" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button><button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`;
+    }
+    else if (s.yieldAsk && s.player >= 0 && !gameOver) {
+      const q = s.yieldAsk, btn = (yes: boolean) => esc(JSON.stringify({ t: 'answerYield', yes }));
+      card = `<div class="offer envoy" role="dialog">${topicHtml('of_peace')}<b class="from">${flagHtml(s.countries[q.from], 'huge')}${esc(name(q.from))}</b><p>${esc(t('yieldText', { date: fdate(q.until) }))}</p><button data-cmd="${btn(true)}" aria-pressed="true">${icon('Crown')}${esc(t('yieldYes'))}</button><button data-cmd="${btn(false)}">${esc(t('yieldNo'))}</button></div>`;
     }
     else if (s.pleaAsk && s.player >= 0 && !gameOver) {
       const q = s.pleaAsk, btn = (help: boolean) => esc(JSON.stringify({ t: 'answerPlea', help }));
@@ -1981,6 +1988,13 @@ function diploButtons(c: number): string {
     const why = !canVassalize(s, p, c) ? t('vassalNoBigger') : score < VASSAL_DEMAND_SCORE ? t('vassalNoScore', { v: Math.round(score * 100) }) : '';
     b.push(`<button data-a="vassal" data-v="${c}" ${why ? `disabled title="${esc(why)}"` : ''}>${icon('Crown')}${esc(t('demandVassal'))}</button>`);
     hint = t(yes ? 'peaceYes' : 'peaceNo') + (why ? ' · ' + why : '');
+    // Wer verliert, kann sich unterwerfen (zweiter Klick bestätigt)
+    const no = yieldBlock(s, p, c);
+    if (score < 0 && no !== 'impossible') {
+      const text = no === '' ? t('yieldHint') : t('yieldNo_' + no, { name: name(c) });
+      b.push(`<button class="war" ${pendingYield === c && no === '' ? `data-cmd="${esc(JSON.stringify({ t: 'surrender', target: c }))}"` : `data-a="yieldAsk" data-v="${c}"`} ${no === '' ? '' : 'disabled'} title="${esc(text)}">${icon('Handshake')}${esc(t(pendingYield === c && no === '' ? 'yieldSure' : 'yield'))}</button>`);
+      hint = text;
+    }
   } else {
     if (s.countries[c].overlord === p) {
       const day = annexDay(s, p, c);
