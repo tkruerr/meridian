@@ -50,7 +50,7 @@ const signed = (v: number, digits = 0) => (v > 0 ? '+' : v < 0 ? '−' : '±') +
 
 /** Wirkungen als Text, z. B. „+5 % Kampfkraft, −10 % Unterhalt“. */
 export function fxText(fx: Fx): string {
-  return Object.entries(fx).filter(([, v]) => v).map(([k, v]) => (k === 'slots' || k === 'stab' ? signed(v!) : signed(Math.round(v! * 100)) + ' %') + ' ' + t('fx_' + k)).join(', ');
+  return Object.entries(fx).filter(([, v]) => v).map(([k, v]) => (k === 'slots' || k === 'stab' ? signed(v!) : signed(Math.round(v! * 100)) + '\u00a0%') + ' ' + t('fx_' + k)).join(', ');
 }
 function fxHtml(fx: Fx, c: WinCtx): string {
   const list = Object.entries(fx).filter(([, v]) => v) as [ModKey, number][];
@@ -148,8 +148,10 @@ function trade(c: WinCtx): string {
     const buyer = others.find((o) => goodsBlock(s, p, o, r, true) === '');
     const price = fmt(resPrice(s, r));
     const rn = t('res_' + r);
-    const buy = cmdBtn(c, esc(t('tradeBuy')), { t: 'deal', target: seller ?? 0, r, sell: false }, seller === undefined ? t('tradeNoSeller') : '', seller === undefined ? '' : t('tradeBuyFrom', { r: rn, c: c.name(seller), v: price }));
-    const sell = cmdBtn(c, esc(t('tradeSell')), { t: 'deal', target: buyer ?? 0, r, sell: true }, d < 1 ? t('tb_supply') : buyer === undefined ? t('tradeNoBuyer') : '', buyer === undefined ? '' : t('tradeSellTo', { r: rn, c: c.name(buyer), v: price }));
+    // Partner und Preis stehen auf dem Knopf, am Handy gibt es keinen Hinweis beim Zeigen
+    const deal = (k: string, o?: number) => `<span>${esc(t(k))}</span>${o === undefined ? '' : `<small>${flag(c, o)}${esc(t('tradeDay', { v: price }))}</small>`}`;
+    const buy = cmdBtn(c, deal('tradeBuy', seller), { t: 'deal', target: seller ?? 0, r, sell: false }, seller === undefined ? t('tradeNoSeller') : '', seller === undefined ? '' : t('tradeBuyFrom', { r: rn, c: c.name(seller), v: price }));
+    const sell = cmdBtn(c, deal('tradeSell', d < 1 ? undefined : buyer), { t: 'deal', target: buyer ?? 0, r, sell: true }, d < 1 ? t('tb_supply') : buyer === undefined ? t('tradeNoBuyer') : '', buyer === undefined ? '' : t('tradeSellTo', { r: rn, c: c.name(buyer), v: price }));
     const status = r === 3 ? '' : d < 0 ? `<b class="bad">${esc(t('tradeShort', { n: Math.ceil(-d) }))}</b>` : d > 0 ? `<b class="good">${esc(t('tradeSpare', { n: d }))}</b>` : `<b>${esc(t('tradeOk'))}</b>`;
     return `<li>${planHtml('r_' + r)}<span class="grow"><b><span class="res r${r}"></span>${esc(rn)}</b> <span class="hint">${esc(t('tradeHave'))} ${have}${r === 3 ? '' : ` · ${esc(t('tradeNeed'))} ${Math.ceil(need)}`}</span><small>${esc(t('resHint_' + r))}</small></span>${status}<span class="duo">${buy}${sell}</span></li>`;
   }).join('');
@@ -165,10 +167,10 @@ function trade(c: WinCtx): string {
     e.n++;
     deals.set(key, e);
   }
-  const contracts = [...deals.values()].map((d) => `<li><span class="res r${d.r}"></span><span class="grow">${esc(t(d.sell ? 'contractSell' : 'contractBuy', { n: d.n, r: t('res_' + d.r), c: c.name(d.o) }))}</span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: d.o, r: d.r })}</li>`).join('');
+  const contracts = [...deals.values()].map((d) => `<li>${flag(c, d.o)}<span class="res r${d.r}"></span><span class="grow">${esc(t(d.sell ? 'contractSell' : 'contractBuy', { n: d.n, r: t('res_' + d.r), c: c.name(d.o) }))}</span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: d.o, r: d.r })}</li>`).join('');
   return `<h3>${esc(t('tradeRes'))}</h3><ul class="rows">${rows}</ul>
     <h3>${esc(t('pacts', { n: pacts.length, max }))}</h3>${mine ? `<ul class="rows">${mine}</ul>` : ''}
-    ${offers.length ? `<div class="row">${offers.map((o) => cmdBtn(c, `${c.icon('Handshake')}${esc(t('pactOffer', { c: c.name(o) }))}`, { t: 'pact', target: o })).join('')}</div>` : pacts.length < max ? hint(c, t('pactNone')) : ''}${hint(c, t('pactHint'))}
+    ${offers.length ? `<div class="row">${offers.map((o) => cmdBtn(c, `${flag(c, o)}${esc(t('pactOffer', { c: c.name(o) }))}`, { t: 'pact', target: o })).join('')}</div>` : pacts.length < max ? hint(c, t('pactNone')) : ''}${hint(c, t('pactHint'))}
     ${contracts ? `<h3>${esc(t('contracts'))}</h3><ul class="rows">${contracts}</ul>` : ''}${hint(c, t('tradeSum', { a: fmt(st.tradeIncome ?? 0), b: fmt(st.tradeCost ?? 0) }))}`;
 }
 
@@ -247,7 +249,9 @@ function spy(c: WinCtx): string {
   let body = '';
   if (k.spy) body = `<div class="now"><b>${c.icon('Eye')}${esc(t('spyRun', { op: t('op_' + k.spy.op), c: c.name(k.spy.target), date: c.fdate(k.spy.done) }))}</b>${bar(1 - (k.spy.done - s.day) / 45)}</div>`;
   else if ((k.spyNext ?? 0) > s.day) body = hint(c, t('spyWait', { date: c.fdate(k.spyNext) }), 'warn');
-  const ops = target < 0 ? hint(c, t('spyNoTarget')) : `<p><b>${esc(t('spyChance', { v: Math.round(spyChance(s, p, target) * 100) }))}</b> <span class="hint">${esc(t('techCount'))}: ${s.countries[target].techs?.length ?? 0} · ${esc(t('stab'))}: ${Math.round(s.countries[target].stab ?? 60)}</span></p><ul class="rows">${SPY_OPS.map((op) => `<li>${planHtml('op_' + op)}<span class="grow"><b>${esc(t('op_' + op))}</b><small>${esc(t('opd_' + op))}</small></span>${cmdBtn(c, esc(t('spyGo')), { t: 'spy', target, op }, canSpy(s, p, target) ? '' : k.spy ? t('spyRun', { op: t('op_' + k.spy.op), c: c.name(k.spy.target), date: c.fdate(k.spy.done) }) : (k.spyNext ?? 0) > s.day ? t('spyWait', { date: c.fdate(k.spyNext) }) : t('bb_gold'))}</li>`).join('')}</ul>`;
+  const chance = target < 0 ? 0 : spyChance(s, p, target);
+  // Ohne Ziel trotzdem zeigen, welche Aufträge es gibt
+  const ops = target < 0 ? `${hint(c, t('spyNoTarget'))}<ul class="rows">${SPY_OPS.map((op) => `<li>${planHtml('op_' + op)}<span class="grow"><b>${esc(t('op_' + op))}</b><small>${esc(t('opd_' + op))}</small></span></li>`).join('')}</ul>` : `<div class="dossier">${flagHtml(s.countries[target], 'huge')}<div><b>${esc(c.name(target))}</b><span>${esc(t('spyChance', { v: Math.round(chance * 100) }))}</span>${bar(chance, chance >= 0.6 ? 'ok' : chance < 0.4 ? 'low' : '')}<small>${esc(t('techCount'))}: ${s.countries[target].techs?.length ?? 0} · ${esc(t('stab'))}: ${Math.round(s.countries[target].stab ?? 60)}</small></div></div><ul class="rows">${SPY_OPS.map((op) => `<li>${planHtml('op_' + op)}<span class="grow"><b>${esc(t('op_' + op))}</b><small>${esc(t('opd_' + op))}</small></span>${cmdBtn(c, esc(t('spyGo')), { t: 'spy', target, op }, canSpy(s, p, target) ? '' : k.spy ? t('spyRun', { op: t('op_' + k.spy.op), c: c.name(k.spy.target), date: c.fdate(k.spy.done) }) : (k.spyNext ?? 0) > s.day ? t('spyWait', { date: c.fdate(k.spyNext) }) : t('bb_gold'))}</li>`).join('')}</ul>`;
   return `${body}${hint(c, t('spyIntro', { v: fmt(cost) }))}${pick}${ops}`;
 }
 

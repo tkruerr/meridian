@@ -514,6 +514,28 @@ body:has(.win,.saves) .log{visibility:hidden}
 .side dl dd>.flag{margin-right:4px;vertical-align:-3px}
 .eras>button.opt:disabled{opacity:1}.eras>button.opt:disabled:not([aria-pressed=true]) .art{filter:saturate(.35) brightness(.7)}.eras>button.opt:disabled:not([aria-pressed=true]) b{color:var(--dim)}
 @media (max-width:640px){.bulletin>div{background:linear-gradient(transparent 12%,rgba(6,13,25,.62) 48%,rgba(6,13,25,.95))}}
+/* Gesperrte Karten mit Bild bleiben lesbar */
+button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=true]) .art{filter:saturate(.35) brightness(.7)}button.opt:has(.art):disabled:not([aria-pressed=true]) b{color:var(--dim)}
+
+/* Lage und Protokoll: Zeichen oder Flagge vor jeder Zeile */
+.side ul.sit li{display:flex;gap:9px;align-items:flex-start;padding:5px 0 5px 9px}.side ul.sit li>button.link{display:flex;gap:9px;align-items:flex-start;width:100%;line-height:1.35}.side ul.sit li>button.link:hover{color:var(--gold-2)}
+.side ul.sit svg.i{flex:none;width:17px;height:17px;margin:1px 2px 0;color:var(--dim)}.side ul.sit li.good svg.i{color:var(--good)}.side ul.sit li.bad svg.i{color:var(--war)}.side ul.sit .flag{margin-top:2px}
+.log p{display:grid;grid-template-columns:auto auto 1fr;gap:0 8px;align-items:start}.log .d{margin:1px 0 0}.log .flag{margin-top:2px;width:21px}.log .flag:not(.real){visibility:hidden}
+
+/* Rangliste: Treppchen für die ersten drei, darunter Zeilen mit Kennzahlen */
+.podiumbox{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin:8px 0 6px}
+.podiumbox .step{display:flex;flex-direction:column;align-items:center;gap:7px;padding:0;min-width:0;background:none;border:0;border-radius:0;color:var(--ink)}
+.podiumbox .step .flag{box-shadow:0 0 0 1px rgba(3,8,16,.6);margin:0}.podiumbox .step b{font:400 18px/1.15 var(--display);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podiumbox .step>span:last-child{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:linear-gradient(var(--navy-3),var(--navy-2));border-top:3px solid var(--top);font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums}
+.podiumbox .step i{font:400 27px/1 var(--display);color:var(--top)}.podiumbox .s1{--top:#e6b93f}.podiumbox .s2{--top:#b9c4d0}.podiumbox .s3{--top:#c48a5c}
+.podiumbox .s1>span:last-child{height:86px}.podiumbox .s2>span:last-child{height:66px}.podiumbox .s3>span:last-child{height:54px}.podiumbox .step:hover b,.podiumbox .me b{color:var(--gold-2)}
+.rank>ol>li{padding:0}.rank>ol>li>button.link{display:flex;gap:11px;align-items:center;width:100%;padding:6px 0;color:inherit;text-align:left}.rank>ol>li>button.link:hover{background:var(--navy-3)}
+.rank>ol>li>button>span:first-child{width:24px;text-align:right;color:var(--dim)}.rank>ol>li small{display:flex;gap:5px;align-items:center;width:78px;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}.rank>ol>li small svg.i{width:14px;height:14px}.rank>ol>li b{min-width:34px;text-align:right}
+@media (max-width:640px){.rank>ol>li small{display:none}.podiumbox .step b{font-size:15px}}
+.chron li em{font-style:normal}.chron li .flag{margin-top:1px;width:21px}.chron li .flag:not(.real){visibility:hidden}
+
+/* Handel: Knöpfe mit Partner und Preis am Tag */
+.w-trade .duo>button{flex-direction:column;gap:3px;min-width:78px;padding:5px 10px;justify-content:center}.w-trade .duo>button small{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--gold-2)}.w-trade .duo>button .flag{width:18px;height:13px}
 /* Herausforderungen */
 .chal{width:min(680px,calc(100% - 20px))}
 .chal>h2 small{font:600 14px/1 var(--sans,inherit);color:var(--gold)}
@@ -527,3 +549,18 @@ body:has(.win,.saves) .log{visibility:hidden}
 .stars i.on svg{opacity:1;color:var(--gold);fill:currentColor}
 .reshead .stars{margin-top:8px}.reshead .stars svg{width:28px;height:28px}
 @media(max-width:560px){.chlist .opt{flex-wrap:wrap}.chlist .stars{order:3;margin-left:46px}}
+
+/* Herausforderungen: Bild links über die ganze Höhe */
+.chlist button.opt:has(.art){flex-direction:row;padding:0;gap:0;overflow:hidden}.chlist button.opt .art{width:150px;height:auto;align-self:stretch;object-position:50% 50%;opacity:1}
+.chlist button.opt:has(.art)>.tx{padding:10px 14px}.chlist .opt b{display:flex;gap:10px;align-items:center}.chlist button.opt .stars{margin:0 14px 0 0;padding:0}
+@media(max-width:560px){.chlist button.opt .art{width:100%;height:84px;object-position:50% 60%}.chlist button.opt{position:relative}.chlist button.opt .stars{position:absolute;right:0;top:0;margin:0;padding:7px 9px;background:rgba(10,18,32,.8)}}
+
+/* Eigene Armeen: Gattung, Flagge des Ortes, Zustand, Stärke und Moral als Balken */
+.side ul.armies button.link{align-items:center;gap:9px;padding:6px 0;color:var(--ink)}.side ul.armies button.link:hover{background:var(--navy-3)}
+.side ul.armies svg.i{flex:none;width:18px;height:18px;color:var(--gold)}.side ul.armies .flag{width:21px}.side ul.armies .grow small{display:block;font-size:12.5px;color:var(--dim)}.side ul.armies .grow small.bad{color:var(--war-ink)}.side ul.armies .grow small.good{color:var(--good)}
+.side ul.armies .m{width:68px;color:var(--ink)}.side ul.armies .bar{height:4px;margin-top:4px}
+.side .sidemin{background:rgba(15,27,45,.88)}
+
+/* Geheimdienst: Akte des Ziellandes */
+.dossier{display:flex;gap:16px;align-items:center;margin:12px 0 6px;padding:12px 14px;background:var(--navy-2);border-left:3px solid var(--gold)}.dossier>div{flex:1;min-width:0;display:grid;gap:4px}
+.dossier b{font:400 21px/1.1 var(--display)}.dossier small{color:var(--dim);font-size:13px}

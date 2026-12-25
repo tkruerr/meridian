@@ -1134,6 +1134,7 @@ function act(a: string, v: number) {
       dilemmaPaused = false;
       break;
     case 'dlShow': selected.clear(); view.selectedCountry = -1; view.invalidate(); break;
+    case 'rankPick': rankOpen = false; act('pick', v); break;
     case 'pick': view.selectedCountry = v; view.invalidate(); showPick(v); break;
     case 'auto': {
       const on = !s.armies.filter((a) => selected.has(a.id)).every((a) => a.auto);
@@ -1315,8 +1316,14 @@ function logRows(): string {
   }
   return rows.slice(0, 30).map(({ l, text, n }) => {
     const c = logTarget(l);
-    return `<p class="${l.cls}"${c >= 0 ? ` data-c="${c}" title="${esc(t('logJump'))}"` : ''}><span class="d">${esc(fdate(l.day))}</span>${esc(text)}${n > 1 ? ` <b class="times">×${n}</b>` : ''}</p>`;
+    return `<p class="${l.cls}"${c >= 0 ? ` data-c="${c}" title="${esc(t('logJump'))}"` : ''}><span class="d">${esc(fdate(l.day))}</span>${logFlag(l)}<span>${esc(text)}${n > 1 ? ` <b class="times">×${n}</b>` : ''}</span></p>`;
   }).join('');
+}
+
+/** Flagge des Landes, um das es in einer Zeile geht; sonst ein leerer Platz, damit die Texte bündig stehen. */
+function logFlag(l: (typeof log)[number]): string {
+  const c = s.countries[Object.values(l.ids)[0] ?? (l.cls ? s.player : -1)];
+  return c ? flagHtml(c) : '<span class="flag"></span>';
 }
 
 function logTarget(l: (typeof log)[number]): number {
@@ -1373,7 +1380,7 @@ function addChronicle(l: NonNullable<GameState['chronicle']>[number]) {
 function chronicleList(max: number): string {
   const c = s.chronicle ?? [];
   if (!c.length) return '';
-  const rows = c.slice(-max).map((l) => `<li class="${l.cls}"><span>${esc(fdate(l.day))}</span>${esc(logText(l))}</li>`).join('');
+  const rows = c.slice(-max).map((l) => `<li class="${l.cls}"><span>${esc(fdate(l.day))}</span>${logFlag(l)}<em>${esc(logText(l))}</em></li>`).join('');
   return `<div class="chron"><h3>${esc(t('chronicle'))}</h3><ol>${rows}</ol></div>`;
 }
 
@@ -1710,7 +1717,7 @@ function sidePanel(): string {
 // ---------- Diplomatie und Siegziele ----------
 
 const names = (ids: number[]) => (ids.length ? ids.map(name).join(', ') : t('none'));
-const pct = (v: number) => Math.round(v * 100) + ' %';
+const pct = (v: number) => Math.round(v * 100) + '\u00a0%';
 const relCls = (r: number) => (r >= 25 ? 'good' : r <= -25 ? 'bad' : '');
 
 /** Kriegsbilanz gegen ein Land: positiv heißt, du gewinnst. Ab +0,5 nimmt die KI eine Unterwerfung an. */
@@ -1831,9 +1838,12 @@ function situation(): string {
   if (canInvest(s, p) && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
   if (!k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });
   if (!items.length) return '';
-  const rows = items.slice(0, 7).map((x) => x.a !== undefined ? `<li class="${x.cls}"><button class="link" data-a="goArmy" data-v="${x.a}">${esc(x.text)}</button></li>` : x.w ? `<li class="${x.cls}"><button class="link" data-a="win" data-v="${WINDOWS.indexOf(x.w)}">${esc(x.text)}</button></li>` : x.c !== undefined
-    ? `<li class="${x.cls}"><button class="link" data-a="pick" data-v="${x.c}">${esc(x.text)}</button></li>`
-    : `<li class="${x.cls}">${esc(x.text)}</li>`).join('');
+  const rows = items.slice(0, 7).map((x) => {
+    const sign = x.c !== undefined ? flagHtml(s.countries[x.c]) : icon(x.a !== undefined ? 'Shield' : x.w ? (W_ICON[x.w] as keyof typeof ICONS) : 'Lightbulb');
+    const act = x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;
+    const body = `${sign}<span>${esc(x.text)}</span>`;
+    return `<li class="${x.cls}">${act ? `<button class="link" data-a="${act[0]}" data-v="${act[1]}">${body}</button>` : body}</li>`;
+  }).join('');
   return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2><ul class="sit">${rows}</ul>`;
 }
 
@@ -1848,7 +1858,7 @@ function armyList(): string {
     const [cls, st] = status(a);
     const o = s.owner[a.cell];
     const where = o < s.countries.length ? name(o) : t('sea');
-    return `<li><button class="link" data-a="selArmy" data-v="${a.id}"><span class="grow">${esc(where)}</span><span class="${cls}">${esc(st)}</span><b>${fmt(a.strength)}</b><span class="m">${Math.round(a.morale * 100)} %</span></button></li>`;
+    return `<li><button class="link" data-a="selArmy" data-v="${a.id}">${icon(U_ICON[a.kind ?? 'inf'] as keyof typeof ICONS)}${o < s.countries.length ? flagHtml(s.countries[o]) : '<span class="flag"></span>'}<span class="grow">${esc(where)}<small class="${cls}">${esc(st)}</small></span><span class="m"><b>${fmt(a.strength)}</b><span class="bar ${a.morale < 0.4 ? 'low' : a.morale > 0.7 ? 'ok' : ''}" title="${esc(t('trMorale', { n: Math.round(a.morale * 100) }))}"><i style="width:${Math.round(a.morale * 100)}%"></i></span></span></button></li>`;
   }).join('');
   return `${head}<ul class="armies">${rows}</ul>`;
 }
@@ -2028,7 +2038,7 @@ function goalChip(): string {
   else if (gp.type === 'wonders') v = t('prog_wonders', { v: gp.value, t: gp.target });
   else if (gp.type === 'prosperity') v = t('prog_years', { v: fmt(gp.value / 365), t: (gp.target / 365).toFixed(0) });
   else v = t('prog_days', { n: fmt(Math.max(0, gp.target - gp.value)) }) + (gp.rank ? ' · ' + t('prog_rank', { r: gp.rank }) : '');
-  return `<span class="stat" title="${esc(t('goal') + ': ' + gp.type === 'challenge' ? challengeText(g.id) : t('goalDesc_' + gp.type))}">${icon('Target')}<span class="gl">${esc(label)}:</span><b>${esc(v)}</b></span>`;
+  return `<span class="stat" title="${esc(t('goal') + ': ' + (gp.type === 'challenge' ? challengeText(g.id) : t('goalDesc_' + gp.type)))}">${icon('Target')}<span class="gl">${esc(label)}:</span><b>${esc(v)}</b></span>`;
 }
 
 let rankCache: { day: number; seed: GameState | null; pos: number[] } = { day: -1, seed: null, pos: [] };
@@ -2045,11 +2055,17 @@ function rankPanel(): string {
   const list = ranking(s);
   const p = s.player;
   const mine = list.findIndex((r) => r.id === p);
-  const rows = list.slice(0, 10).map((r, i) => ({ ...r, i }));
+  const points = (v: number) => v.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const share = (v: number) => `--p:${((v / Math.max(0.1, list[0].score)) * 100).toFixed(1)}%`;
+  // Siegertreppchen: links der Zweite, in der Mitte der Erste, rechts der Dritte
+  const podium = [1, 0, 2].filter((i) => list[i]).map((i) => `<button class="step s${i + 1}${list[i].id === p ? ' me' : ''}" data-a="rankPick" data-v="${list[i].id}">${flagHtml(s.countries[list[i].id], 'huge')}<b>${esc(name(list[i].id))}</b><span><i>${i + 1}</i>${points(list[i].score)}</span></button>`).join('');
+  const rows = list.slice(3, 10).map((r, i) => ({ ...r, i: i + 3 }));
   if (mine >= 10) rows.push({ ...list[mine], i: mine });
+  const figure = (ic: keyof typeof ICONS, label: string, v: number) => `<small title="${esc(label)}">${icon(ic)}${esc(fmt(v))}</small>`;
+  const row = (r: (typeof rows)[number]) => { const st = s.stats[r.id]; return `<li class="${r.id === p ? 'me' : ''}" style="${share(r.score)}"><button class="link" data-a="rankPick" data-v="${r.id}"><span>${r.i + 1}.</span>${flagHtml(s.countries[r.id])}<span class="grow">${esc(name(r.id))}</span>${figure('Users', t('pop'), st.pop)}${figure('Coins', t('fIncome'), st.income)}${figure('Shield', t('army'), st.armyStrength)}<b>${points(r.score)}</b></button></li>`; };
   return `<div class="saves rank" role="dialog" aria-label="${esc(t('ranking'))}">
     <h2>${icon('Trophy')}${esc(t('ranking'))}<span class="grow"></span><button data-a="rank" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
-    <ol>${rows.map((r) => `<li class="${r.id === p ? 'me' : ''}" style="--p:${((r.score / Math.max(0.1, list[0].score)) * 100).toFixed(1)}%"><span>${r.i + 1}.</span>${flagHtml(s.countries[r.id])}<span class="grow">${esc(name(r.id))}</span><b>${r.score.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b></li>`).join('')}</ol>
+    <div class="podiumbox">${podium}</div><ol>${rows.map(row).join('')}</ol>
     <p class="hint">${esc(t('scoreHint'))}</p>${replayBox()}${chronicleList(40)}</div>`;
 }
 
