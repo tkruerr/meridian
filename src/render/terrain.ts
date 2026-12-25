@@ -31,7 +31,7 @@ const fragment = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 in vec2 vUV; out vec4 outColor;
 uniform sampler2D uCells, uPalette, uWar, uLand, uCover, uNoise;
-uniform vec2 uSize; uniform float uTime, uTerrain, uFronts, uPlayer, uSelected, uSimple, uSeason;
+uniform vec2 uSize; uniform float uTime, uTerrain, uFronts, uPlayer, uSelected, uSimple, uSeason, uNight;
 
 const float NIGHT = 250.0; // Sekunden je Umlauf; 9000 muss ein Vielfaches sein, dann springt die Nacht nie
 const ivec2 ORDER[25] = ivec2[25](
@@ -222,7 +222,7 @@ void main(){
   }
   // Die Nacht zieht langsam um die Erde: etwas dunkler, dafür leuchten die Städte. Nur politische Karte, nur aus der Ferne,
   // nicht bei reduzierter Bewegung (uTime steht dann auf 0).
-  float far = (1.0 - uSimple) * uFronts * step(0.001, uTime) * (1.0 - smoothstep(9.0, 20.0, px));
+  float far = (1.0 - uSimple) * uFronts * uNight * step(0.001, uTime) * (1.0 - smoothstep(9.0, 20.0, px));
   if (far > 0.0) {
     float la = radians(lat), tilt = -0.409 * uSeason, hour = (vUV.x + uTime / NIGHT) * 6.2831853; // tilt: Neigung der Sonne zur Jahreszeit
     float sun = sin(la) * sin(tilt) + cos(la) * cos(tilt) * cos(hour);
@@ -347,7 +347,7 @@ export class TerrainLayer {
         uLand: buffer(land, W, H, true), uCover: buffer(cover, W, H, true), uNoise: buffer(noiseData(), NOISE, NOISE, true, true, true),
         look: {
           uSize: { value: new Float32Array([W, H]), type: 'vec2<f32>' }, uTime: { value: 0, type: 'f32' }, uTerrain: { value: 0, type: 'f32' },
-          uFronts: { value: 1, type: 'f32' }, uPlayer: { value: -1, type: 'f32' }, uSelected: { value: -1, type: 'f32' }, uSimple: { value: 0, type: 'f32' }, uSeason: { value: 0, type: 'f32' },
+          uFronts: { value: 1, type: 'f32' }, uPlayer: { value: -1, type: 'f32' }, uSelected: { value: -1, type: 'f32' }, uSimple: { value: 0, type: 'f32' }, uSeason: { value: 0, type: 'f32' }, uNight: { value: 1, type: 'f32' },
         },
       },
     });
@@ -359,6 +359,7 @@ export class TerrainLayer {
   private get look(): Record<string, number> { return (this.shader.resources.look as { uniforms: Record<string, number> }).uniforms; }
 
   set simple(on: boolean) { this.look.uSimple = on ? 1 : 0; }
+  set night(on: boolean) { this.look.uNight = on ? 1 : 0; }
   set time(t: number) { this.look.uTime = t; }
   /** 1 = tiefster Winter im Norden (Ende Januar), −1 = tiefster Winter im Süden. */
   set day(d: number) { this.look.uSeason = Math.cos(((d - 25) / 365) * Math.PI * 2); }
