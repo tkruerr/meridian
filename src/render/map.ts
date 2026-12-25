@@ -686,7 +686,7 @@ function unitCounter(g: Graphics, a: Army, x: number, y: number, r: number, col:
   const edge = mine ? IVORY : INK;
   g.rect(l + r * 0.14, t + r * 0.2, w, h).fill({ color: 0x000000, alpha: 0.28 * alpha });
   g.rect(l, t, w, h).fill({ color: c(mine ? 0.42 : 0.5), alpha }).stroke({ color: edge, width: Math.max(r * 0.16, (mine ? 1.6 : 1.1) * r / px), alpha });
-  if (px < 7) return; // aus der Ferne nur das Schild
+  if (px < 4.5) return; // aus der Ferne nur das Schild
   glyph(g, a.kind, x, y, r * 0.98, { color: IVORY, alpha });
 }
 
