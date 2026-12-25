@@ -198,9 +198,13 @@ void main(){
     }
     if (stripe > 0 && uFronts > 0.5) {
       // Besetztes oder unruhiges Land: Schraffur in der Farbe des alten Besitzers
-      float s = abs(fract((p.x + p.y) / 2.2) - 0.5) * 2.2 * 0.7071;
-      float m = clamp((s - 0.36) * px + 0.5, 0.0, 1.0);
-      col = mix(col, pal(stripe - 1, 0) * 0.86, m);
+      // Aus der Nähe doppelt und vierfach so feine Streifen, sonst werden sie zu breiten Balken
+      float fine = clamp(log2(px / 11.0), 0.0, 2.0), step0 = floor(fine), m = 0.0;
+      for (int k = 0; k < 2; k++) {
+        float pitch = 2.2 / exp2(step0 + float(k)), s = abs(fract((p.x + p.y) / pitch) - 0.5) * pitch * 0.7071;
+        m += clamp((s - 0.1636 * pitch) * px + 0.5, 0.0, 1.0) * (k == 0 ? 1.0 - smoothstep(0.35, 0.65, fine - step0) : smoothstep(0.35, 0.65, fine - step0));
+      }
+      col = mix(col, pal(stripe - 1, 0) * 0.86, m * mix(1.0, 0.8, min(fine, 1.0)));
     }
     col *= 1.0 + hill * 0.95;
     col *= 0.975 + 0.05 * n2.b * zoomIn + 0.025 * (1.0 - zoomIn);
@@ -240,6 +244,8 @@ void main(){
         bool mine = float(a) == uPlayer || float(b) == uPlayer;
         float pulse = 0.82 + 0.18 * sin(uTime * 2.4 + (p.x + p.y) * 0.7);
         vec3 red = vec3(0.93, 0.27, 0.17);
+        // Verbrannter Boden beiderseits der Front, aus der Nähe
+        if (isLand) col = mix(col, vec3(0.10, 0.085, 0.075), smoothstep(8.0, 18.0, px) * (1.0 - uSimple) * 0.62 * smoothstep(0.30, 0.62, n2.a * 0.6 + n1.b * 0.4 + 0.12) * exp(-dist * 1.15));
         col = mix(col, red, (mine ? 0.62 : 0.30) * pulse * exp(-dist * (mine ? 1.9 : 3.0)));
         col = mix(col, mix(red, vec3(1.0, 0.62, 0.40), 0.35 * pulse), (mine ? 1.0 : 0.75) * line(dpx, mine ? w + 0.7 : w * 0.8));
       }
