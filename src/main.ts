@@ -1879,15 +1879,13 @@ function projectList(p: number): string {
   const k = s.countries[p];
   const head = `<button class="fold" data-a="projects" aria-expanded="${projOpen}" title="${esc(t('projHint'))}">${icon('Landmark')}${esc(t('projects', { n: k.projects?.length ?? 0 }))}</button>`;
   if (!projOpen) return `<div class="row">${head}</div>`;
-  const cost = fmt(projectCost(s, p));
-  const rows = PROJECTS.map((id, i) => {
-    const status = hasProject(s, p, id) ? `<b class="good">✓ ${esc(t('projDone'))}</b>`
-      : k.building?.id === id ? `<b>${esc(t('projUntil', { date: fdate(k.building.done) }))}</b>`
-      : k.building ? `<b>${esc(t('projBusy'))}</b>`
-      : `<button data-a="build" data-v="${i}" ${canBuild(s, p, id) ? '' : 'disabled'}>${esc(t('projBuild', { cost }))}</button>`;
-    return `<li>${planHtml('proj_' + id)}<span class="grow"><b>${esc(t('proj_' + id))}</b><br><span class="hint">${esc(t('projd_' + id))}</span></span>${status}</li>`;
+  const all = PROJECTS.every((id) => hasProject(s, p, id));
+  const tiles = PROJECTS.map((id, i) => {
+    const done = hasProject(s, p, id), now = k.building?.id === id;
+    const text = now ? t('projUntil', { date: fdate(k.building!.done) }) : t('projd_' + id);
+    return `<button data-a="build" data-v="${i}" class="${done ? 'done' : now ? 'now' : ''}" ${canBuild(s, p, id) ? '' : 'disabled'} title="${esc(done ? t('projDone') : t('projd_' + id))}">${planHtml('proj_' + id)}<b>${done ? '✓ ' : ''}${esc(t('proj_' + id))}</b><small>${esc(text)}</small></button>`;
   }).join('');
-  return `<div class="row">${head}</div><ul class="proj">${rows}</ul>`;
+  return `<div class="row">${head}</div>${all ? '' : `<p class="hint">${esc(k.building ? t('projBusy') : t('projCost', { cost: fmt(projectCost(s, p)) }))}</p>`}<div class="raise gens works">${tiles}</div>`;
 }
 
 /** Für gewählte Armeen im Krieg: gezielt gegen einen Feind selbstständig vorrücken. */
@@ -1963,7 +1961,8 @@ function warRow(c: number): string {
   if (!w) return '';
   const v = warScore(s, w, s.player);
   const sign = v > 0 ? '+' : '';
-  return `<dt title="${esc(t('warScoreHint'))}">${esc(t('warScore'))}</dt><dd class="${v >= VASSAL_DEMAND_SCORE ? 'good' : v < 0 ? 'bad' : ''}" title="${esc(t('warScoreHint'))}">${sign}${Math.round(v * 100)}</dd>`;
+  const n = Math.max(-100, Math.min(100, Math.round(v * 100))), cls = v >= VASSAL_DEMAND_SCORE ? 'good' : v < 0 ? 'bad' : '';
+  return `<div class="rel tug" title="${esc(t('warScoreHint'))}"><span>${esc(t('warScore'))}</span><b class="${cls}">${sign}${Math.round(v * 100)}</b><i class="${v < 0 ? 'bad' : 'good'}"><u style="left:${n < 0 ? 50 + n / 2 : 50}%;width:${Math.abs(n) / 2}%"></u></i><small>${esc(t('warScoreMark'))}</small></div>`;
 }
 
 /** Übersicht der eigenen Kriege mit Bilanz; ein Klick auf den Namen wählt das Land. */
@@ -2131,7 +2130,7 @@ function landFacts(c: number): string {
   const status = k.overlord === p ? t('st_vassal') : s.countries[p].overlord === c ? t('st_overlord') : allied(s, p, c) ? t('st_ally') : k.overlord >= 0 ? t('st_vassalOf', { o: name(k.overlord) }) : '';
   const chip = (text: string, cls = '', tip = '') => `<span class="${cls}" title="${esc(tip)}">${esc(text)}</span>`;
   out += `<div class="chips">${status ? chip(status, 'gold') : ''}${k.rival === p ? chip(t('rival'), 'bad', t('rivalHint')) : ''}${chip(t(strengthWord(c, p)), '', t('strengthHint'))}${chip(t('nature_' + nature), nature === 'warlike' ? 'bad' : nature === 'peaceful' ? 'good' : '', t('natureHint'))}${chip(t('style_' + styleOf(s, c)), '', t('styleTip_' + styleOf(s, c)))}${atWar(s, p, c) ? chip(t('atWar'), 'bad') : hasTruce(s, p, c) ? chip(t('truce')) : ''}</div>`;
-  return atWar(s, p, c) ? `${out}<dl>${warRow(c)}</dl>` : out;
+  return atWar(s, p, c) ? `${out}${warRow(c)}` : out;
 }
 
 function diploRows(c: number): string {

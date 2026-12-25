@@ -5,9 +5,9 @@ import { styleOf } from './ai-style';
 import { bump } from './counters';
 import { addRelation, allied, canAlly, formAlliance, relation } from './diplomacy';
 import { addStab } from './realm';
-import { atWar, enemiesOf, hasTruce } from './state';
+import { atWar, enemiesOf, hasTruce, lacks } from './state';
 import type { GameState, SummitAsk, SummitTone } from './types';
-import { NAMES } from './units';
+import { namesOf } from './units';
 
 export const SUMMIT_TALKS = 3, SUMMIT_DAYS = 30, SUMMIT_GAP = 300, SUMMIT_COST = 8, SUMMIT_MIN_REL = -60, INVITE_MOOD = 12;
 export const GIFT_DAYS = 10, FIRM_THREAT = 4, YIELD_STAB = 4, SECRET_REL = 15;
@@ -32,7 +32,7 @@ function hash(a: number, b: number): number {
 export const summitCost = (s: GameState): number => inc(s, s.player) * SUMMIT_COST;
 export const summitOpen = (s: GameState): boolean => !!s.summit && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function summitName(s: GameState, c: number): string {
-  const l = NAMES[s.countries[c].continent];
+  const l = namesOf(s.countries[c]);
   return l[hash(c, s.relSeed ?? 0) % l.length];
 }
 /** Ist mit diesem Land überhaupt ein Gipfel möglich? */
@@ -79,7 +79,7 @@ export function summitTones(s: GameState): SummitTone[] {
   return TONES.filter((x) => set.has(x));
 }
 export const toneCost = (s: GameState, x: SummitTone): number => (x === 'gift' ? inc(s, s.player) * GIFT_DAYS : 0);
-export const toneBlock = (s: GameState, x: SummitTone): '' | 'gold' | 'nobody' => (s.countries[s.player].treasury < toneCost(s, x) ? 'gold' : x === 'secret' && summitThird(s, s.summit!.with) < 0 ? 'nobody' : '');
+export const toneBlock = (s: GameState, x: SummitTone): '' | 'gold' | 'nobody' => (lacks(s, s.player, toneCost(s, x)) ? 'gold' : x === 'secret' && summitThird(s, s.summit!.with) < 0 ? 'nobody' : '');
 export function summitInvite(s: GameState, c: number): boolean {
   if (summitBlock(s, c) !== '') return false;
   s.countries[s.player].treasury -= summitCost(s);

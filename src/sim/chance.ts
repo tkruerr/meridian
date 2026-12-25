@@ -7,7 +7,7 @@ import { ARMY_SIZE } from './balance';
 import { addRelation, allied, linked, relation } from './diplomacy';
 import { SETTLED } from './occupation';
 import { quiet } from './pace';
-import { atWar, enemiesOf, updateGeography, updateStats } from './state';
+import { atWar, enemiesOf, updateGeography, updateStats, lacks, nearness } from './state';
 import { borderLand } from './treaty';
 import { canMeet, INVITE_MOOD, openSummit } from './summit';
 import type { ChanceId, GameState } from './types';
@@ -31,7 +31,7 @@ function hosts(s: GameState, id: ChanceId): number[] {
     case 'weak': return calm ? near(s).filter((n) => !allied(s, n, p) && !linked(s, n, p) && canDeclareWar(s, p, n) && enemiesOf(s, n).length > 0 && s.stats[n].armyStrength < s.stats[p].armyStrength * 0.8) : [];
     case 'brain': return k.research && k.research.left > k.research.total * 0.4 ? s.countries.filter((c) => c.alive && c.id !== p && !atWar(s, c.id, p) && c.continent === k.continent && ((c.stab ?? 60) < 42 || enemiesOf(s, c.id).length > 0)).map((c) => c.id) : [];
     // Es lädt ein, wer dich mag oder wer dich fürchtet
-    case 'invite': return !s.summit ? s.countries.filter((c) => canMeet(s, c.id) && !allied(s, c.id, p) && !linked(s, c.id, p) && (relation(s, c.id, p) >= 15 || (k.threat >= 25 && s.stats[p].neighbors.includes(c.id) && s.stats[c.id].armyStrength < s.stats[p].armyStrength))).map((c) => c.id) : [];
+    case 'invite': return !s.summit ? s.countries.filter((c) => canMeet(s, c.id) && (s.stats[c.id].pop >= 0.05 * s.stats[p].pop || s.stats[p].neighbors.includes(c.id)) && !allied(s, c.id, p) && !linked(s, c.id, p) && (relation(s, c.id, p) >= 15 || (k.threat >= 25 && s.stats[p].neighbors.includes(c.id) && s.stats[c.id].armyStrength < s.stats[p].armyStrength))).map((c) => c.id) : [];
     case 'vassal': return s.countries.filter((c) => c.alive && c.overlord === p && !atWar(s, c.id, p) && recruitCell(s, c.id) >= 0).map((c) => c.id);
     case 'arms': return s.countries.filter((c) => c.alive && c.id !== p && !atWar(s, c.id, p) && c.continent === k.continent && !enemiesOf(s, c.id).length && (c.weary ?? 0) > 0.15).map((c) => c.id);
   }
@@ -48,6 +48,12 @@ export function chanceCost(s: GameState, opt: 0 | 1): number {
   if (id === 'brain') return opt ? 0 : own * BRAIN_DAYS;
   return opt ? 0 : recruitCost(s, s.player) * ARMS_PRICE;
 }
+/** Eins aus der Liste, nahe Länder viel eher als ferne. */
+function closeOne(s: GameState, l: number[], r: number): number {
+  const w = l.map((c) => nearness(s, s.player, c));
+  let x = r * w.reduce((a, b) => a + b, 0);
+  return l[Math.max(0, w.findIndex((v) => (x -= v) <= 0))];
+}
 export function chanceStep(s: GameState): void {
   const p = s.player, c = s.chance;
   if (p < 0 || !s.countries[p].alive || s.exile) return;
@@ -60,7 +66,7 @@ export function chanceStep(s: GameState): void {
   // Einladungen sind fast immer möglich und kommen nur, wenn sonst nichts ansteht
   const pool = all.length > 1 ? all.filter((x) => x.id !== 'invite') : all;
   if (!pool.length) { s.chanceNext = s.day + 30; return; }
-  const { id, l } = pool[hash(s.day, p) % pool.length], on = l[hash(s.day, p + 7) % l.length];
+  const { id, l } = pool[hash(s.day, p) % pool.length], on = closeOne(s, l, hash(s.day, p + 7) / 4294967296);
   s.chance = { id, on, until: s.day + CHANCE_DAYS };
   s.chanceLast = id;
   s.chanceNext = s.day + CHANCE_GAP + (hash(s.day, p + 3) % CHANCE_SPREAD);
@@ -70,7 +76,7 @@ export function chanceBlock(s: GameState, opt: 0 | 1): '' | 'gold' | 'land' | 'c
   const { id, on } = s.chance!;
   if (id === 'land' && !opt && !borderLand(s, s.player, on).length) return 'land';
   if ((id === 'arms' && !opt && recruitCell(s, s.player) < 0) || (id === 'vassal' && opt && recruitCell(s, on) < 0)) return 'camp';
-  return s.countries[s.player].treasury < chanceCost(s, opt) ? 'gold' : '';
+  return lacks(s, s.player, chanceCost(s, opt)) ? 'gold' : '';
 }
 export function takeChance(s: GameState, opt: 0 | 1 | -1): boolean {
   if (!chanceOpen(s)) return false;

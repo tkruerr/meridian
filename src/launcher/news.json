@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-nachbarn",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Nachbarn statt Fremder",
+      "en": "Neighbours, not strangers"
+    },
+    "text": {
+      "de": "Gipfel und Machtproben kommen jetzt meist aus deiner Nähe, und Minister und Generäle tragen Namen, die zu deinem Land passen.",
+      "en": "Summits and showdowns now mostly come from your region, and ministers and generals carry names that fit your country."
+    }
+  },
+  {
     "id": "2026-12-25-lebensader",
     "date": "2026-12-25",
     "image": "sea",

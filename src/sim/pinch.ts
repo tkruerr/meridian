@@ -4,7 +4,7 @@
 import { addRelation, linked, relation } from './diplomacy';
 import { quiet } from './pace';
 import { addStab } from './realm';
-import { enemiesOf, hasTruce, updateStats } from './state';
+import { enemiesOf, hasTruce, updateStats, lacks } from './state';
 import type { GameState, PinchAct } from './types';
 
 export const PINCH_FIRST = 400, PINCH_GAP = 800, PINCH_ANGER = -15, PINCH_DAYS = 240, PINCH_SHORT = 120, PINCH_ASK = 25;
@@ -16,7 +16,7 @@ const inc = (s: GameState, c: number): number => Math.max(0.05, s.stats[c].incom
 /** Einbuße des Spielers als Anteil am Einkommen: je größer der fremde Markt, desto mehr. */
 const loss = (s: GameState, by: number): number => 0.03 + (0.12 * inc(s, by)) / (inc(s, by) + inc(s, s.player));
 export const pinchCost = (s: GameState, act: PinchAct): number => (act === 'yield' ? PINCH_PAY : act === 'route' ? PINCH_ROUTE : 0) * inc(s, s.player);
-export const pinchBlock = (s: GameState, act: PinchAct): boolean => s.countries[s.player].treasury < pinchCost(s, act);
+export const pinchBlock = (s: GameState, act: PinchAct): boolean => lacks(s, s.player, pinchCost(s, act));
 export const pinchOpen = (s: GameState): boolean => !!s.pinch?.ask && s.player >= 0 && s.countries[s.player].alive && !s.exile;
 
 /** Wer grollt dem Spieler am meisten und kann es sich leisten? Erzrivalen zuerst. */

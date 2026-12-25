@@ -76,9 +76,9 @@ export const storyDef = (kind: string): Story | undefined => STORIES.find((d) =>
 export const hasSequel = (kind: string, opt: number): boolean => !!(opt === 0 ? storyDef(kind)?.na : storyDef(kind)?.nb);
 
 /** Eine noch nicht erzählte Geschichte oder undefined; r in 0…1. Sind alle erzählt, geht es von vorn los. */
-export function openStory(s: GameState, r: number, neighbour: boolean): Story | undefined {
+export function openStory(s: GameState, r: number, neighbour: boolean, fits: (d: Story) => boolean = () => true): Story | undefined {
   if (s.story) return undefined;
-  let list = STORIES.filter((d) => d.start && (!d.other || neighbour));
+  let list = STORIES.filter((d) => d.start && (!d.other || neighbour) && fits(d));
   const fresh = list.filter((d) => !s.told?.includes(d.kind));
   if (fresh.length) list = fresh; else s.told = [];
   return list[Math.floor(r * list.length)];

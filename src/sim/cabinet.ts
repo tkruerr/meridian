@@ -5,7 +5,7 @@ import { addRelation } from './diplomacy';
 import type { Fx } from './mods';
 import { quiet } from './pace';
 import { addStab } from './realm';
-import { NAMES } from './units';
+import { namesOf } from './units';
 import type { AffairAct, GameState, MinisterId, PostId } from './types';
 
 export const POSTS: readonly PostId[] = ['eco', 'war', 'dip'];
@@ -49,7 +49,7 @@ export function openPost(s: GameState): PostId | undefined {
 export function candidates(s: GameState, post: PostId): { id: MinisterId; name: string }[] {
   const c = s.cabinet, seed = (c?.n ?? 0) * 101 + s.player * 7 + POSTS.indexOf(post);
   const pool = MINISTER_IDS.filter((x) => MINISTERS[x].post === post && x !== c?.last), out: { id: MinisterId; name: string }[] = [];
-  const names = NAMES[s.countries[s.player].continent];
+  const names = namesOf(s.countries[s.player]);
   const taken = new Set([...POSTS.map((x) => c?.in[x]?.name), s.agent?.name]);
   for (let i = 0; i < 3; i++) {
     const id = pool.splice(hash(seed, i) % pool.length, 1)[0];
