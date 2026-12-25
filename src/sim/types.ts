@@ -353,7 +353,7 @@ export type GameEvent =
   | { type: 'unrest'; country: number; from: number; until: number }
   | { type: 'revoltQuelled'; country: number; from: number }
   | { type: 'incited'; by: number; target: number }
-  | { type: 'promoted'; name: string; pick: GeneralTrait | 'honour' }
+  | { type: 'promoted'; name: string; pick: GeneralTrait | 'honour'; by?: number }
   | { type: 'answer'; kind: WorldEventKind; id: string }
   | { type: 'aftermath'; how: AfterId; foe: number }
   | { type: 'warAim'; how: 'set' | 'won' | 'lost'; foe: number; id: WarAimId }

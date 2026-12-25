@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-25-feldherren",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Gefürchtete Generäle",
+      "en": "Feared generals"
+    },
+    "text": {
+      "de": "Auch deine Gegner befördern jetzt ihre Generäle. Macht sich einer im Krieg gegen dich einen Namen, erfährst du, was er gelernt hat.",
+      "en": "Your opponents now promote their generals too. If one makes a name in a war against you, you learn what they have mastered."
+    }
+  },
+  {
     "id": "2026-12-25-tagespartie",
     "date": "2026-12-25",
     "image": "air",

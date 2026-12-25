@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, loadGame, promotion, saveGame, talentChoices } from '../src/sim';
+import { aiCareer, wanted } from '../src/sim/career';
+import { openWar } from '../src/sim/diplomacy';
 import { genBonus } from '../src/sim/units';
 import { deFront, enFront } from '../src/ui/i18n-front';
 
@@ -39,3 +41,20 @@ it('Bots warten auf nichts', () => {
   expect(promotion(s)).toBeUndefined();
 });
 it('Texte in beiden Sprachen', () => { for (const k of ['caText', 'caLearn', 'caHonour', 'caHonourSub', 'caShow', 'ev_promoted', 'ev_honoured']) { expect((deFront as Record<string, string>)[k]).toBeTruthy(); expect((enFront as Record<string, string>)[k]).toBeTruthy(); } });
+it('Bots geben ihren Generälen die Begabung, die zum Krieg passt', () => {
+  const s = createGame(scn, 4), id = (t: string) => s.countries.findIndex((c) => c.tag === t), b = id('POL'), a = s.armies.find((x) => x.owner === b)!;
+  s.player = id('DEU');
+  a.gen = { name: 'Bot', trait: 'march', xp: 25 };
+  const pick = (press: boolean) => [...talentChoices(a)].sort((x, y) => wanted(press).indexOf(x) - wanted(press).indexOf(y))[0], first = pick(true);
+  aiCareer(s, b, true);
+  expect(a.gen.extra).toEqual([first]);
+  expect(s.events.some((e) => e.type === 'promoted')).toBe(false); // geht den Spieler im Frieden nichts an
+  aiCareer(s, b, true);
+  expect(a.gen.extra).toHaveLength(1); // jede Stufe zählt einmal
+  openWar(s, s.player, b);
+  a.gen.xp = 225;
+  const second = pick(false);
+  aiCareer(s, b, false);
+  expect(a.gen.extra).toEqual([first, second]);
+  expect(s.events).toContainEqual({ type: 'promoted', name: 'Bot', pick: second, by: b });
+});

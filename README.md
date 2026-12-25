@@ -323,6 +323,8 @@ Droht einem Bot im Frieden niemand, schickt er sein Heer in die Kaserne (`aiRest
 
 Armeen, die der Spieler mit „V“ freigibt, führt auf jeder Stufe das Oberkommando der Meister (`autoStep` in `src/sim/ai.ts`). `node tools/auto-run.mjs` lässt sie in vielen Kriegen gegen Bots antreten.
 
+Auch Bots entwickeln ihre Generäle (`aiCareer` in `src/sim/career.ts`): Wer angreift, sucht Stürmer, wer sich wehrt, Verteidiger, und nach vielen Kampftagen kommt eine zweite Begabung dazu. Macht sich im Krieg ein feindlicher General einen Namen, erfährst du es.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.
