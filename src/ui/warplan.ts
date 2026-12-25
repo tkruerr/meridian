@@ -1,11 +1,12 @@
 // Geheimer Kriegsplan: Abschnitt im Militärfenster und Zeile in der Lage.
 
 import { canDeclareWar, loosest, prepBlock, prepCost, prepSus, PREP_IDS, PREPS, SCHEME_EDGE, SCHEME_FIGHT, SCHEME_OPEN, schemeBlock, schemeMassed, type PrepId } from '../sim';
-import { topicHtml } from './art';
 import { t } from './i18n';
-import { signed, type WinCtx } from './windows';
+import { planMap } from './planmap';
+import { cityName, signed, type WinCtx } from './windows';
 
 const ICON: Record<PrepId, string> = { scout: 'Eye', stock: 'Truck', ruse: 'Crosshair', cause: 'Scale', isolate: 'HeartHandshake', hide: 'Shield' };
+const plan = (c: WinCtx, foe: number): string => { const at = c.s.countries[foe].capital, i = c.s.cities!.findIndex((q) => q.cell === at); return `<img class="planmap" alt="" src="${planMap(c.s, foe, i < 0 ? c.name(foe) : cityName(c.s, i, c.lang))}">`; };
 const pct = (v?: number): number => Math.round((v ?? 0) * 100);
 const gain = (c: WinCtx, id: PrepId): string => {
   const fx = PREPS[id].fx, by = id === 'isolate' ? loosest(c.s) : -1;
@@ -18,9 +19,9 @@ export function schemeHtml(c: WinCtx): string {
     const why = schemeBlock(s, c.sel), n = { c: c.sel >= 0 ? c.name(c.sel) : '' };
     if (c.sel < 0 || why === 'none' || why === 'friend') return '';
     if (why) return `<h3>${esc(t('wp_vs', n))}</h3><p class="hint">${esc(t('wp_no_' + why, { date: c.fdate(s.schemeNext ?? 0) }))}</p>`;
-    return `<section class="cold waraim">${topicHtml('of_ultimatum')}<h3>${esc(t('wp_vs', n))}</h3><p class="hint">${esc(t('wp_t', { ...n, d: SCHEME_FIGHT }))}</p><div class="aims"><button data-cmd="${esc(JSON.stringify({ t: 'scheme', foe: c.sel }))}">${c.icon('Eye')}<span>${esc(t('wp_go'))}<small>${esc(t('wp_go_s'))}</small></span></button></div></section>`;
+    return `<section class="cold waraim">${plan(c, c.sel)}<h3>${esc(t('wp_vs', n))}</h3><p class="hint">${esc(t('wp_t', { ...n, d: SCHEME_FIGHT }))}</p><div class="aims"><button data-cmd="${esc(JSON.stringify({ t: 'scheme', foe: c.sel }))}">${c.icon('Eye')}<span>${esc(t('wp_go'))}<small>${esc(t('wp_go_s'))}</small></span></button></div></section>`;
   }
-  const n = { c: c.name(x.foe) }, v = Math.round(x.sus), head = `${topicHtml('of_ultimatum')}<h3>${esc(t('wp_vs', n))}</h3>`;
+  const n = { c: c.name(x.foe) }, v = Math.round(x.sus), head = `${plan(c, x.foe)}<h3>${esc(t('wp_vs', n))}</h3>`;
   const have = x.done.filter((id) => !(id === 'ruse' && x.out)).map((id) => `<li>${c.icon(ICON[id])}<span class="grow">${esc(id === 'isolate' && x.bought !== undefined ? t('wp_isolated', { c: c.name(x.bought) }) : gain(c, id))}</span></li>`).join('');
   if (x.hit) return `<section class="cold waraim">${head}<p>${esc(t('wp_hit', { date: c.fdate(x.hit) }))}</p><ul class="rows">${have}</ul></section>`;
   const steps = PREP_IDS.filter((id) => !x.done.includes(id) && x.doing?.id !== id && prepBlock(s, id) !== 'out').map((id) => {
