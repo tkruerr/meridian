@@ -77,7 +77,7 @@ export const CHALLENGES: readonly Challenge[] = [
   { id: 'thaw', tag: 'CHE', years: 8, stars: [4.5, 2.5], aggression: 1, mode: 'cold', truce: 4,
     setup: (s) => { if (s.cold) s.cold.heat = 68; },
     state: (s) => ({ have: s.cold ? Math.min(99, 100 - Math.round(s.cold.heat)) : 100, goal: 100, fail: !!s.cold?.hot }) },
-  { id: 'fronts', tag: 'POL', years: 5, stars: [5, 5], aggression: 1.3, mode: 'cold', truce: 1, army: 4,
+  { id: 'fronts', tag: 'POL', years: 5, stars: [5, 5], aggression: 1, mode: 'cold', truce: 2, army: 5,
     rate: (s, p) => { const n = s.stats[p].cells / coreCount(s, p); return n >= 1.15 ? 3 : n >= 0.95 ? 2 : 1; },
     setup: (s, p) => { if (s.cold) s.cold.heat = 88; s.countries[p].treasury += s.stats[p].income * 150; },
     state: (s) => survived(s, 5) },
