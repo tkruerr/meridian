@@ -37,7 +37,29 @@ function salon(c: Ctx, mood: 0 | 1 | 2): void {
   c.fillStyle = IVORY; poly(c, 42, 62, 44, 60.6, 53, 60.6, 51, 62); poly(c, 81, 62, 79, 60.6, 88, 60.6, 90, 62);
 }
 
+/** Münzstapel vor dem Schatzamt: je höher die Steuern, desto höher die Stapel. */
+function coins(c: Ctx, s: Sky, heights: number[]): void {
+  sky(c, s, true, 66, 60, 24);
+  c.fillStyle = 'rgba(12,20,35,.55)'; for (let i = 0; i < 16; i++) c.fillRect(i * 9, 62 - ((i * 7) % 5) * 2.4, 8, 24);
+  c.fillStyle = INK; c.fillRect(0, 76, W, 10); c.fillStyle = GOLD; c.fillRect(0, 76, W, 0.8);
+  heights.forEach((n, i) => {
+    const x = 66 + (i - (heights.length - 1) / 2) * 17;
+    for (let k = 0; k < n; k++) { const y = 74 - k * 3.1, q = ((i * 5 + k * 3) % 3) - 1; c.fillStyle = '#7d5516'; c.beginPath(); c.ellipse(x + q * 0.5, y + 1, 7.4, 2.3, 0, 0, 7); c.fill(); c.fillStyle = k === n - 1 ? '#ffe39a' : GOLD; c.beginPath(); c.ellipse(x + q * 0.5, y - 0.4, 7.4, 2.2, 0, 0, 7); c.fill(); }
+  });
+}
+/** Angetretene Truppe: wenige große Gestalten oder dichte Reihen. */
+function ranks(c: Ctx, s: Sky, rows: [n: number, y: number, k: number, col: string][]): void {
+  sky(c, s, true, 66, 46, 26);
+  for (const [n, y, k, col] of rows) { c.fillStyle = col; c.fillRect(0, y - 1, W, H); for (let i = 0; i < n; i++) at(c, (W * (i + 0.5)) / n, y, k, () => soldier(c, col, 0, 0)); }
+}
+
 const ART: Record<string, (c: Ctx) => void> = {
+  taxlow(c) { coins(c, DAY, [1, 2, 1]); },
+  taxmid(c) { coins(c, SEA, [3, 4, 5, 4, 3]); },
+  taxhigh(c) { coins(c, DUSK, [5, 7, 8, 7, 8, 7, 5]); },
+  draftpro(c) { ranks(c, DAY, [[3, 101, 1.05, INK]]); },
+  draftreg(c) { ranks(c, SEA, [[7, 81, 0.68, '#2a5a6b'], [5, 95, 0.86, INK]]); },
+  draftall(c) { ranks(c, DUSK, [[13, 66, 0.5, '#8a4a3c'], [11, 75, 0.6, '#4a2f3c'], [9, 86, 0.72, INK]]); },
   salon0(c) { salon(c, 0); }, salon1(c) { salon(c, 1); }, salon2(c) { salon(c, 2); },
   // Werben einer Großmacht: Gesandter mit Truhe vor dem kleinen Rathaus, der Rivale wartet als Schatten im Hintergrund
   woo(c) {
@@ -404,6 +426,7 @@ const TECH_ART: Record<string, string> = {
 };
 /** Motive für Großprojekte (proj_), Reichsziele (an_) und Staatskurse (c_). */
 const PLAN_ART: Record<string, string> = {
+  tax_1: 'taxhigh', tax_0: 'taxmid', 'tax_-1': 'taxlow', draft_1: 'draftall', draft_0: 'draftreg', 'draft_-1': 'draftpro',
   proj_trade: 'port', proj_fortress: 'fort', proj_academy: 'barracks', proj_reform: 'summit', proj_levy: 'inf',
   an_realm: 'combo', an_rival: 'tank', an_sword: 'art', an_dictate: 'summit', an_lords: 'crown', an_league: 'expo', an_traders: 'canal', an_savants: 'university', an_works: 'factory', an_bastion: 'fort', an_haven: 'memorial', an_waves: 'fleet',
   m_modern: 'expo', m_equal: 'court', m_powder: 'art', m_future: 'station', m_cold: 'cold1',
@@ -456,7 +479,7 @@ export const artHtml = (id: string): string => (ART[id] ? `<img class="art" alt=
 /** Breites Bild über einer Entscheidung. */
 export const topicHtml = (kind: string): string => (TOPIC[kind] ? wideArt(TOPIC[kind]) : '');
 /** Blickhöhe im flachen Streifen (0 oben, 100 unten) für Bilder, deren Hauptsache nicht in der Mitte liegt. */
-const FOCUS: Record<string, number> = { kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 12, mtn: 24, triumph: 14, headline: 22, crowd: 38, need: 40, agent: 44, plot: 36, fort: 42, barracks: 36, inf: 48, lab: 40,
+const FOCUS: Record<string, number> = { taxlow: 92, taxmid: 92, taxhigh: 88, draftpro: 62, draftreg: 66, draftall: 62, kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 12, mtn: 24, triumph: 14, headline: 22, crowd: 38, need: 40, agent: 44, plot: 36, fort: 42, barracks: 36, inf: 48, lab: 40,
   telescope: 40, stadium: 74, memorial: 24, spy: 60, oil: 44, chess: 44, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, loom: 62, tariff: 62, stamp: 88, smuggle: 88, blockade: 78, cold0: 26, cold1: 48, cold2: 34, trawler: 54 };
 /** Dasselbe breite Bild nach Bildnamen, etwa für Weltwunder. */
 export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt=""${focus(id)} src="${make(id + '+', W, H, 5, ART[id])}">` : '');
