@@ -9,11 +9,12 @@ import { SETTLED } from './occupation';
 import { quiet } from './pace';
 import { atWar, enemiesOf, updateGeography, updateStats } from './state';
 import { borderLand } from './treaty';
+import { canMeet, INVITE_MOOD, openSummit } from './summit';
 import type { ChanceId, GameState } from './types';
 
 export const CHANCE_FIRST = 120, CHANCE_GAP = 170, CHANCE_SPREAD = 80, CHANCE_DAYS = 30;
 export const LAND_PAYBACK = 900, LAND_REL = 15, LAND_GIFT_REL = 35, LAND_TRUCE = 365 * 3, CLAIM_DAYS = 120, HELP_DAYS = 12, HELP_REL = 30, BRAIN_DAYS = 12, BRAIN_GAIN = 0.4, SEND_REL = 12, ARMS_PRICE = 1.1, ARMS_XP = 0.4, HOME_REL = 10, LEND_DAYS = 12;
-export const ROAD_DAYS = 15, ROAD_REL = 30, ROAD_BIND = 180, GUNS_DAYS = 8, GUNS_REL = 15;
+export const ROAD_DAYS = 15, ROAD_REL = 30, ROAD_BIND = 180, GUNS_DAYS = 8, GUNS_REL = 15, INVITE_REL = 8;
 
 const inc = (s: GameState, c: number) => Math.max(0.05, s.stats[c].income);
 function hash(a: number, b: number): number {
@@ -29,6 +30,8 @@ function hosts(s: GameState, id: ChanceId): number[] {
     case 'land': return calm ? near(s).filter((n) => relation(s, n, p) >= -20 && s.countries[n].treasury < inc(s, n) * 15 && s.stats[n].cells >= 30 && borderLand(s, p, n).length >= 3 && landPrice(s, n) < Math.max(k.treasury * 1.5, inc(s, p) * 60)) : [];
     case 'weak': return calm ? near(s).filter((n) => !allied(s, n, p) && !linked(s, n, p) && canDeclareWar(s, p, n) && enemiesOf(s, n).length > 0 && s.stats[n].armyStrength < s.stats[p].armyStrength * 0.8) : [];
     case 'brain': return k.research && k.research.left > k.research.total * 0.4 ? s.countries.filter((c) => c.alive && c.id !== p && !atWar(s, c.id, p) && c.continent === k.continent && ((c.stab ?? 60) < 42 || enemiesOf(s, c.id).length > 0)).map((c) => c.id) : [];
+    // Es lädt ein, wer dich mag oder wer dich fürchtet
+    case 'invite': return !s.summit ? s.countries.filter((c) => canMeet(s, c.id) && !allied(s, c.id, p) && !linked(s, c.id, p) && (relation(s, c.id, p) >= 15 || (k.threat >= 25 && s.stats[p].neighbors.includes(c.id) && s.stats[c.id].armyStrength < s.stats[p].armyStrength))).map((c) => c.id) : [];
     case 'vassal': return s.countries.filter((c) => c.alive && c.overlord === p && !atWar(s, c.id, p) && recruitCell(s, c.id) >= 0).map((c) => c.id);
     case 'arms': return s.countries.filter((c) => c.alive && c.id !== p && !atWar(s, c.id, p) && c.continent === k.continent && !enemiesOf(s, c.id).length && (c.weary ?? 0) > 0.15).map((c) => c.id);
   }
@@ -40,6 +43,7 @@ export function chanceCost(s: GameState, opt: 0 | 1): number {
   const { id, on } = s.chance!, own = inc(s, s.player);
   if (id === 'land') return opt ? own * LEND_DAYS : landPrice(s, on);
   if (id === 'weak') return opt ? own * HELP_DAYS : 0;
+  if (id === 'invite') return 0;
   if (id === 'vassal') return own * (opt ? GUNS_DAYS : ROAD_DAYS);
   if (id === 'brain') return opt ? 0 : own * BRAIN_DAYS;
   return opt ? 0 : recruitCost(s, s.player) * ARMS_PRICE;
@@ -52,7 +56,9 @@ export function chanceStep(s: GameState): void {
     return;
   }
   if (s.day < (s.chanceNext ?? CHANCE_FIRST) || s.day % 5 || !quiet(s)) return;
-  const pool = (['land', 'weak', 'brain', 'arms', 'vassal'] as ChanceId[]).filter((x) => x !== s.chanceLast).flatMap((id) => { const l = hosts(s, id); return l.length ? [{ id, l }] : []; });
+  const all = (['land', 'weak', 'brain', 'arms', 'vassal', 'invite'] as ChanceId[]).filter((x) => x !== s.chanceLast).flatMap((id) => { const l = hosts(s, id); return l.length ? [{ id, l }] : []; });
+  // Einladungen sind fast immer möglich und kommen nur, wenn sonst nichts ansteht
+  const pool = all.length > 1 ? all.filter((x) => x.id !== 'invite') : all;
   if (!pool.length) { s.chanceNext = s.day + 30; return; }
   const { id, l } = pool[hash(s.day, p) % pool.length], on = l[hash(s.day, p + 7) % l.length];
   s.chance = { id, on, until: s.day + CHANCE_DAYS };
@@ -88,6 +94,9 @@ export function takeChance(s: GameState, opt: 0 | 1 | -1): boolean {
     }
   } else if (id === 'weak') {
     if (opt) { y.treasury += cost; addRelation(s, p, on, HELP_REL); } else (s.claims ??= []).push({ a: p, b: on, until: s.day + CLAIM_DAYS });
+  } else if (id === 'invite') {
+    if (opt) addRelation(s, p, on, INVITE_REL);
+    else openSummit(s, on, INVITE_MOOD);
   } else if (id === 'vassal') {
     addRelation(s, p, on, opt ? GUNS_REL : ROAD_REL);
     if (!opt) y.vassalSince = (y.vassalSince ?? s.day) - ROAD_BIND;

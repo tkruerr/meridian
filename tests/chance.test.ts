@@ -60,6 +60,16 @@ describe('Gelegenheiten', () => {
     expect(take(s, 1)).toBe(true);
     expect(s.armies.filter((a) => a.owner === on)).toHaveLength(n + 1);
   });
+  it('Eine Einladung führt ohne Kosten zum Gipfel und verbraucht den eigenen nicht', () => {
+    const { s, on, k } = game('invite');
+    expect(take(s, 0)).toBe(true);
+    expect(k.treasury).toBe(5000);
+    expect(s.summit?.with).toBe(on);
+    expect(s.summitNext).toBeUndefined();
+    const b = game('invite'), rel = relation(b.s, b.p, b.on);
+    expect(take(b.s, 1)).toBe(true);
+    expect(relation(b.s, b.p, b.on)).toBe(rel + 8);
+  });
   it('kommt von selbst, läuft ab und lässt sich ablehnen', () => {
     const { s, p } = game('land');
     expect(take(s, -1)).toBe(true);
