@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-auswege",
+    "date": "2026-12-25",
+    "image": "fort",
+    "title": {
+      "de": "Was hilft, wenn ein Krieg schlecht läuft",
+      "en": "What helps when a war goes badly"
+    },
+    "text": {
+      "de": "Neben der Karte stehen jetzt deine Auswege: die Hilfe eines Verbündeten oder ein Frieden, den der Gegner sofort annimmt. Du bestimmst, ob du dafür Land, Gold oder Waffen gibst. Je früher du fragst, desto weniger kostet es.",
+      "en": "Your ways out now appear next to the map: help from an ally or a peace your enemy accepts at once. You choose whether to give land, gold or weapons for it. The earlier you ask, the less it costs."
+    }
+  },
+  {
     "id": "2026-12-25-verteidigen",
     "date": "2026-12-25",
     "image": "shield",
