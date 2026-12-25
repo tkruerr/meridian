@@ -738,3 +738,20 @@ img.planmap{display:block;width:calc(100% + 24px);max-width:none;margin:-10px -1
 /* Schmale Fenster und Tablets: Ein offenes Fenster nimmt die ganze Breite ein, die Karte mit der Entscheidung wartet dahinter. */
 @media (min-width:641px) and (max-width:1000px){body:has(.win) .right .offer{visibility:hidden}}
 img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-shadow:0 0 0 1px rgba(60,46,30,.6)}
+
+/* Seekarte mit Handelswegen und Meerengen */
+.seachart{display:block;width:100%;height:auto;margin:8px 0 4px;border:1px solid var(--line);background:#0e1d31}
+.seachart .lanes path{fill:none;stroke:#cfd8e2;stroke-width:1.7;stroke-linecap:round;stroke-dasharray:1 6;opacity:.75;animation:lane 2.4s linear infinite}
+.seachart .lanes path.mine{stroke:var(--gold);stroke-width:2.6;opacity:1}
+.seachart .lanes path.shut{stroke:#e0604c;stroke-width:2;stroke-dasharray:7 6;opacity:.9;animation:none}
+.seachart .lanes path.detour{stroke:#8fb7d6;stroke-width:2;opacity:.9}
+@keyframes lane{to{stroke-dashoffset:-28}}
+.seachart .mark{cursor:pointer;color:#efe6d2}.seachart .mark.mine{color:var(--gold)}.seachart .mark.shut{color:#ee7a66}
+.seachart .mark circle{fill:#0b1729;stroke:currentColor;stroke-width:1.8}.seachart .mark .hit{fill:transparent;stroke:none}
+.seachart .mark path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.seachart .mark text{font:600 15px 'Barlow Semi Condensed',sans-serif;fill:currentColor;stroke:#0b1729;stroke-width:3.5;paint-order:stroke;stroke-linejoin:round}
+.seachart .mark:focus-visible{outline:none}.seachart .mark:focus-visible circle:not(.hit),.seachart .mark:hover circle:not(.hit){stroke-width:3.4}
+.chartkey{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:0 0 10px;font-size:13px;color:var(--dim)}
+.chartkey i{width:10px;height:10px;border-radius:50%;border:2px solid #efe6d2;margin-left:10px}.chartkey i:first-child{margin-left:0}.chartkey i.mine{border-color:var(--gold)}.chartkey i.shut{border-color:#ee7a66}
+@media (max-width:640px){.seachart .mark text{display:none}.seachart .mark circle:not(.hit){r:12px;stroke-width:3}.seachart .mark path{stroke-width:3}.seachart .mark .hit{r:26px}.seachart .lanes path{stroke-width:3}.seachart .lanes path.mine{stroke-width:4}}
+@media (prefers-reduced-motion:reduce){.seachart .lanes path{animation:none}}
