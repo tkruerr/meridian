@@ -660,7 +660,8 @@ export class MapView {
     const marches = new Set<string>(); // gleicher Weg: nur ein Pfeil
     for (const a of s.armies) {
       const [x, y] = armySpot(s, a, scale);
-      const r = armyRadius(a.strength, scale) * (scale < 0.32 && a.owner !== s.player ? 0.72 : 1); // in der Weltübersicht treten fremde Truppen zurück
+      const close = a.owner === s.player || a.battle || (s.player >= 0 && !!s.warMatrix[s.player * s.countries.length + a.owner]);
+      const r = armyRadius(a.strength, scale) * (close ? 1 : Math.max(0.7, Math.min(1, 0.7 + (scale - 0.4) * 0.5))); // aus der Ferne treten unbeteiligte Truppen zurück, eigene und feindliche bleiben groß
       if (!sel.has(a.id) && (x < vb.x - pad || x > vb.x + vb.width + pad || y < vb.y - pad || y > vb.y + vb.height + pad)) continue;
       const mine = a.owner === s.player;
       // Weltübersicht: nur eigene Truppen, Kriegsgegner und laufende Gefechte
@@ -702,7 +703,7 @@ export class MapView {
         }
         tx.visible = true;
         if (tx.text !== String(n)) tx.text = String(n);
-        tx.scale.set(1 / scale);
+        tx.scale.set((close ? 1 : Math.max(0.78, Math.min(1, scale))) / scale);
         tx.position.set(x + r * 1.3, y - r * 0.9);
         badge++;
       }
