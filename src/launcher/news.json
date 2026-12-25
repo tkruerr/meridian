@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-truppen",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Truppen und Wahrzeichen",
+      "en": "Troops and landmarks"
+    },
+    "text": {
+      "de": "Zoom heran: Soldaten, Panzer und Schiffe stehen in Landesfarben auf der Karte, und 43 Städte zeigen ihr Wahrzeichen, etwa den Eiffelturm.",
+      "en": "Zoom in: soldiers, tanks and ships stand on the map in national colours, and 43 cities show their landmark."
+    }
+  },
+  {
     "id": "2026-12-25-ruf",
     "date": "2026-12-25",
     "image": "sea",
