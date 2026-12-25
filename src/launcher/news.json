@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-brachgold",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Gold für dich arbeiten lassen",
+      "en": "Put your gold to work"
+    },
+    "text": {
+      "de": "Liegt viel Gold in der Kasse, schlägt die Lage vor, was es am meisten bringt: mehr Forschung, ein Großprojekt, ein Weltwunder oder ein Kredit mit Zinsen. Ein Klick setzt es um.",
+      "en": "If a lot of gold sits in your treasury, the situation panel suggests its best use: more research, a great project, a wonder or a loan with interest. One click does it."
+    }
+  },
+  {
     "id": "2026-12-25-ernte",
     "date": "2026-12-25",
     "image": "dawn",

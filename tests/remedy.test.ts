@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, stabTarget, surplus, tick, type Res } from '../src/sim';
-import { buyRemedy, calmRemedy, purseRemedy } from '../src/ui/remedy';
+import { SPEND_DAYS, bestSpend, buyRemedy, calmRemedy, purseRemedy } from '../src/ui/remedy';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(read('modern'), read('modern-extras'));
@@ -46,4 +46,24 @@ it('Beruhigen hebt den Zielwert, die Kasse wird besser', () => {
   for (const c of w.cmds) expect(applyCommand(y.s, y.p, c)).toBe(true);
   tick(y.s);
   expect(y.s.stats[y.p].income).toBeGreaterThan(inc);
+});
+
+it('Übriges Gold: Jeder Vorschlag geht durch, und eine knappe Kasse bleibt in Ruhe', () => {
+  const { s, p, k } = start('BRA'), seen = new Set<string>();
+  k.treasury = s.stats[p].income * (SPEND_DAYS - 1);
+  expect(bestSpend(s, p)).toBeNull();
+  applyCommand(s, p, { t: 'research', id: 'trade' });
+  k.treasury = 5000;
+  for (let i = 0; i < 12; i++) {
+    const x = bestSpend(s, p);
+    if (!x) break;
+    seen.add(x.id);
+    for (const c of x.cmds) expect(applyCommand(s, p, c)).toBe(true);
+    expect(k.treasury).toBeGreaterThanOrEqual(0);
+    if (x.id === 'research') continue;
+    k.treasury = 5000;
+  }
+  expect(seen.has('research')).toBe(true);
+  expect(seen.has('project')).toBe(true);
+  expect(seen.has('loan')).toBe(true);
 });
