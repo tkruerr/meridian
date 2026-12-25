@@ -110,7 +110,7 @@ export function convoyStep(s: GameState): void {
   const foes = enemiesOf(s, p).filter((e) => s.countries[e].alive && s.wars.some((w) => ((w.a === p && w.b === e) || (w.b === p && w.a === e)) && s.day - w.start >= CONVOY_AGE));
   if (!foes.length || !ports(s, p)) return;
   const hunter = foes.filter((e) => fleets(s, e).length).sort((a, b) => might(s, b) - might(s, a) || a - b)[0];
-  const prey = convoyFleets(s) ? foes.filter((e) => inc(s, e) >= 0.1 * inc(s, p) && ports(s, e)).sort((a, b) => inc(s, b) - inc(s, a) || a - b)[0] : undefined;
+  const prey = convoyFleets(s) ? foes.filter((e) => inc(s, e) >= 0.2 * inc(s, p) && ports(s, e)).sort((a, b) => inc(s, b) - inc(s, a) || a - b)[0] : undefined;
   const side = hunter !== undefined && (prey === undefined || s.convoySide !== 'own') ? 'own' : 'foe', foe = side === 'own' ? hunter : prey;
   if (foe === undefined) return;
   s.convoySide = side;

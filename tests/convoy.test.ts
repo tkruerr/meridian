@@ -117,3 +117,9 @@ it('Alle Texte gibt es in beiden Sprachen', () => {
   expect(keys.length).toBeGreaterThan(45);
   for (const k of keys) expect((enFront as Record<string, string>)[k], k).toBeTruthy();
 });
+it('Seemächte beginnen mit Flotten, bei gleichen Chancen niemand', () => {
+  const n = (mode: 'modern' | 'equal', tag: string) => { const s = createGame(scn, 1, { mode }); return s.armies.filter((a) => a.kind === 'fleet' && s.countries[a.owner].tag === tag).length; };
+  expect(n('modern', 'US1')).toBe(4);
+  expect(n('modern', 'AUT')).toBe(0);
+  expect(n('equal', 'US1')).toBe(0);
+});
