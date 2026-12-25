@@ -142,6 +142,9 @@ void main(){
     // Flussoasen: südlich von 56 Grad steht in cover.b das bewässerte Ufer in der Wüste, nördlich das Inlandeis. Die Geländekarte zeigt weiter die Regeln
     float inland = abs(lat) > 56.0 ? cover.b : 0.0, lush = abs(lat) > 56.0 || uTerrain > 0.5 ? 0.0 : smoothstep(0.30, 0.62, cover.b + (n2.a - 0.5) * 0.30);
     dry *= 1.0 - lush; arid *= 1.0 - lush;
+    // Nadelwald des Nordens, nur Farbe: ab etwa 57 Grad statt der Felder, zur Tundra hin lichter
+    float taiga = uTerrain > 0.5 ? 0.0 : smoothstep(55.0, 60.0, abs(lat) + (n3.b - 0.5) * 6.0) * (1.0 - smoothstep(66.0, 71.0, abs(lat))) * (1.0 - cold) * (1.0 - dry);
+    wood = max(wood, taiga * (0.30 + 0.55 * smoothstep(0.35, 0.65, n3.a)));
     vec2 slope = (n1.rg - 0.5) * 1.5 + (n2.rg - 0.5) * (0.55 + 0.5 * zoomIn);
     float relief = dot(slope, vec2(-0.72, -0.72));
     float hill = relief * (0.10 + 1.25 * mount) + (texture(uLand, vUV + vec2(1.2) / uSize).r - mount) * 0.35;
@@ -162,6 +165,12 @@ void main(){
       col = mix(col, mix(col, vec3(0.86, 0.90, 0.92), 0.22), cold);
       col *= 1.0 - 0.12 * mount;
     }
+    // Landschaft als Hauch über der Landesfarbe, damit auch die Übersicht Wüste, Urwald und Nordwald erkennen lässt
+    if (uFronts > 0.5 && uTerrain < 0.5 && uSimple < 0.5) {
+      float sandy = max(dry, arid), leafs = smoothstep(0.25, 0.75, wood + (n2.a - 0.5) * 0.9 * zoomIn + (n1.a - 0.5) * 0.7) * smoothstep(0.05, 0.3, wood);
+      col *= mix(vec3(1.0), vec3(1.08, 1.03, 0.91), sandy * (0.45 + 0.40 * n1.b));
+      col *= mix(vec3(1.0), vec3(0.72, 0.86, 0.72), leafs * (0.8 - 0.55 * smoothstep(9.0, 22.0, px))); // aus der Nähe stehen dort einzelne Bäume
+    }
     col = mix(col, vec3(0.88, 0.92, 0.945) * (0.96 + 0.08 * n1.b), inland * (uFronts > 0.5 || uTerrain > 0.5 ? 0.62 : 0.0)); // Inlandeis
     // Im Winter der jeweiligen Halbkugel wandert die Schneegrenze zum Äquator, in den Bergen zuerst
     float snowline = mix(82.0, 47.0, smoothstep(-0.35, 1.0, winter));
@@ -175,7 +184,7 @@ void main(){
     if (near > 0.0) {
       float open = near * (1.0 - smoothstep(0.1, 0.45, mount)) * (1.0 - 0.85 * max(dry, arid)) * (1.0 - 0.8 * wood);
       col *= mix(vec3(1.0), vec3(0.84, 1.03, 0.78), lush * near * 0.8);
-      float patch0 = open * max(smoothstep(0.42, 0.68, n1.a), lush); // Ackerland liegt in zusammenhängenden Flächen
+      float patch0 = open * (1.0 - taiga) * max(smoothstep(0.42, 0.68, n1.a), lush); // Ackerland liegt in zusammenhängenden Flächen
       if (patch0 > 0.0) {
         // Fluren: unregelmäßige Gewanne, jedes in eigener Richtung in schmale Äcker geteilt, dazwischen Hecken und Wege
         vec2 f = p * 1.25 + (n2.ab - 0.5) * 0.22, fi = floor(f), best = vec2(0.0), at0 = vec2(0.0);
@@ -225,6 +234,21 @@ void main(){
         vec3 crown = leaf * (1.0 + 0.45 * lit + 0.25 * (r.y - 0.5)) + col * 0.30 * (1.0 - 0.7 * snow);
         crown = mix(crown, vec3(0.93, 0.95, 0.97), snow * 0.85 * smoothstep(-0.05, 0.55, lit + (r.x - 0.5) * 0.4)); // Schnee auf der Lichtseite der Kronen
         col = mix(col, crown, crowns * 0.88 * smoothstep(rad + soft, rad - soft, length(v)));
+      }
+      // Vororte: kleine Dächer rund um die Städte, zum Rand hin lichter
+      float sprawl = smoothstep(24.0, 40.0, px) * smoothstep(0.04, 0.42, cover.a + (n2.b - 0.5) * 0.12);
+      if (sprawl > 0.0) {
+        vec2 ha = p * 5.6 + (n1.ab - 0.5) * 1.6, hi = floor(ha);
+        vec3 r = fract(sin(vec3(dot(hi, vec2(12.99, 78.23)), dot(hi, vec2(39.35, 11.14)), dot(hi, vec2(73.16, 52.24)))) * 43758.55);
+        vec2 v = fract(ha) - 0.5 - (r.xy - 0.5) * 0.22, box = r.x < 0.5 ? vec2(0.30, 0.20) : vec2(0.21, 0.28);
+        float soft = 5.6 / px, on = step(r.z, sprawl * sprawl * 0.65 + sprawl * 0.25) * smoothstep(24.0, 40.0, px);
+        col = mix(col, col * vec3(0.90, 0.89, 0.88), sprawl * 0.5);
+        vec2 q = abs(v - vec2(0.07)) - box, w = abs(v) - box;
+        col *= 1.0 - 0.34 * on * smoothstep(soft, -soft, max(q.x, q.y));
+        float side = r.x < 0.5 ? v.y : v.x; // zwei Dachflächen, die dem Licht zugewandte heller
+        vec3 roof = r.y < 0.42 ? vec3(0.60, 0.36, 0.28) : r.y < 0.8 ? vec3(0.50, 0.49, 0.50) : vec3(0.76, 0.69, 0.58);
+        roof = mix(roof, vec3(0.92, 0.94, 0.96), snow * 0.75) * (side < 0.0 ? 1.10 : 0.82);
+        col = mix(col, roof, on * 0.9 * smoothstep(soft, -soft, max(w.x, w.y)));
       }
     }
     // Antarktis: Windgangeln, blaues Gletschereis und Spalten, damit das Eis nicht leer wirkt
@@ -397,6 +421,9 @@ export class TerrainLayer {
   private war = new Uint8Array(256 * 256 * 4);
   private warSrc: BufferImageSource;
   private shader: Shader;
+  private cover: Uint8Array;
+  private coverSrc: BufferImageSource;
+  private townKey = '';
   private owner = new Uint16Array(0);
 
   constructor(s: GameState, cellSize: number, noShader = false) {
@@ -406,11 +433,12 @@ export class TerrainLayer {
     this.palSrc = buffer(this.palette, 256, 1, false);
     this.warSrc = buffer(this.war, 256, 256, false);
     const [land, cover] = landData(s);
+    this.cover = cover; this.coverSrc = buffer(cover, W, H, true); this.townKey = townKey(s);
     this.shader = Shader.from({
       gl: { vertex, fragment, name: 'meridian-land' },
       resources: {
         uCells: this.cellSrc, uPalette: this.palSrc, uWar: this.warSrc,
-        uLand: buffer(land, W, H, true), uCover: buffer(cover, W, H, true), uNoise: buffer(noiseData(), NOISE, NOISE, true, true, true),
+        uLand: buffer(land, W, H, true), uCover: this.coverSrc, uNoise: buffer(noiseData(), NOISE, NOISE, true, true, true),
         look: {
           uSize: { value: new Float32Array([W, H]), type: 'vec2<f32>' }, uTime: { value: 0, type: 'f32' }, uTerrain: { value: 0, type: 'f32' },
           uFronts: { value: 1, type: 'f32' }, uPlayer: { value: -1, type: 'f32' }, uSelected: { value: -1, type: 'f32' }, uSimple: { value: 0, type: 'f32' }, uSeason: { value: 0, type: 'f32' }, uSpring: { value: 0, type: 'f32' }, uNight: { value: 1, type: 'f32' },
@@ -433,6 +461,16 @@ export class TerrainLayer {
     const a = ((d - 25) / 365) * Math.PI * 2;
     this.look.uSeason = Math.cos(a);
     this.look.uSpring = Math.sin(a); // 1 = Frühling im Norden (Ende April), −1 = Herbst (Ende Oktober)
+  }
+
+  /** Nachtlichter und Vororte nachziehen, wenn Städte entstanden sind, und einmal im Jahr, weil Städte wachsen. */
+  towns(s: GameState): void {
+    const key = townKey(s);
+    if (key === this.townKey) return;
+    this.townKey = key;
+    const lamps = cityLamps(s);
+    for (let i = 0; i < lamps.length; i++) this.cover[i * 4 + 3] = lamps[i] * 255;
+    this.coverSrc.update();
   }
 
   /** Farben, Auswahl und Kriege; billig, darf bei jeder Änderung laufen. */
@@ -499,6 +537,7 @@ export class TerrainLayer {
   }
 }
 
+const townKey = (s: GameState) => `${s.cities?.length ?? 0}.${Math.floor(s.day / 365)}`;
 /** Lichter der Städte bei Nacht (0–1 je Zelle): heller Kern, bei großen Städten ein Schein ringsum. */
 export function cityLamps(s: Pick<GameState, 'W' | 'H' | 'cities'>): Float32Array {
   const { W, H } = s, out = new Float32Array(W * H);
@@ -556,7 +595,7 @@ function landData(s: GameState): [Uint8Array, Uint8Array] {
   // Bewässerte Ufer großer Flüsse in Wüsten: nur Farbe, die Regeln bleiben
   const lush = new Float32Array(n);
   for (const { rank, pts } of riverLines(1)) {
-    if (rank > 4) continue;
+    if (rank > 5) continue;
     for (let k = 0; k < pts.length; k += 2) { const i = Math.floor(pts[k + 1]) * W + (Math.floor(pts[k]) % W); if (terrain[i]) lush[i] = 1; }
   }
   const wet = blur(lush, W, H, 1);
