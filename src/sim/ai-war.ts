@@ -310,9 +310,8 @@ const PLAN_DAYS = 120, WARN_DAYS = 12; // so lange vor dem Angriff bemerkt der S
 /** Krieg vorbereiten: Ziel wählen, Truppen an der Grenze sammeln und erst dann losschlagen. Gibt true zurück, solange ein Plan läuft. */
 export function warPlan(s: GameState, id: number, p: AiParams, chance: number): boolean {
   const c = s.countries[id];
-  const own = s.armies.filter((a) => a.owner === id && !isFleet(a));
   if (!c.plan) {
-    if (!own.length || rand(s) >= chance) return false;
+    if (!s.armies.some((a) => a.owner === id && !isFleet(a)) || rand(s) >= chance) return false;
     let best = -1, bv = 0.04;
     for (const n of s.stats[id].neighbors) { const v = warAppeal(s, id, n, p); if (v > bv) { bv = v; best = n; } }
     if (best < 0) return false;
@@ -320,7 +319,7 @@ export function warPlan(s: GameState, id: number, p: AiParams, chance: number): 
     if (cell < 0) return false;
     c.plan = { target: best, cell, until: s.day + PLAN_DAYS };
   }
-  const plan = c.plan;
+  const plan = c.plan, own = s.armies.filter((a) => a.owner === id && !isFleet(a));
   if (s.day > plan.until || s.owner[plan.cell] !== id || warAppeal(s, id, plan.target, p) <= 0) { dropPlan(s, id); return false; }
   let near = 0, all = 0, paths = 3;
   for (const a of own) {

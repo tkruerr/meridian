@@ -284,8 +284,10 @@ export function battleStep(s: GameState): void {
   const dmg = new Map<Army, number>();
   const mainFoe = new Map<Army, Army>(); // stärkster Gegner, der diese Armee angreift
   const fromCells = new Map<Army, Set<number>>(); // aus wie vielen Richtungen eine Armee angegriffen wird
+  const fighting = new Uint8Array(s.countries.length);
+  for (const w of s.wars) { fighting[w.a] = 1; fighting[w.b] = 1; }
   for (const a of s.armies) {
-    if (a.retreating) continue;
+    if (a.retreating || !fighting[a.owner]) continue;
     const foes: Army[] = [];
     for (let k = -1; k < DIRS8.length; k++) {
       const c = k < 0 ? a.cell : neighbor(a.cell, DIRS8[k][0], DIRS8[k][1], W, H);
@@ -441,8 +443,10 @@ export function flipStep(s: GameState): void {
     const i = s.landCells[k];
     const o = owner[i];
     if (o === NONE || !fighting[o] || isGuarded(s, i)) continue;
+    const y = (i / W) | 0, x = i - y * W, row = o * n;
+    // mitten im Land: kein Gegner nebenan
+    if (x > 0 && x < W - 1 && y > 0 && y < H - 1 && owner[i - W - 1] === o && owner[i - W] === o && owner[i - W + 1] === o && owner[i - 1] === o && owner[i + 1] === o && owner[i + W - 1] === o && owner[i + W] === o && owner[i + W + 1] === o) continue;
     let land = 0, m = 0;
-    const x = i % W, y = (i / W) | 0, row = o * n;
     for (let d = 0; d < 8; d++) {
       const ny = y + FLIP_DY[d];
       if (ny < 0 || ny >= H) continue;

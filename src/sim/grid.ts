@@ -6,9 +6,9 @@ export function wrapX(x: number, W: number): number {
 
 /** Nachbarzelle oder -1 außerhalb (oben/unten). */
 export function neighbor(i: number, dx: number, dy: number, W: number, H: number): number {
-  const y = Math.floor(i / W) + dy;
+  const y0 = (i / W) | 0, y = y0 + dy, x = i - y0 * W + dx;
   if (y < 0 || y >= H) return -1;
-  return y * W + wrapX((i % W) + dx, W);
+  return y * W + (x >= 0 && x < W ? x : wrapX(x, W));
 }
 
 export const DIRS8: ReadonlyArray<readonly [number, number]> = [
@@ -27,7 +27,7 @@ export function dxWrap(x1: number, x2: number, W: number): number {
 
 export function cellDistance(a: number, b: number, W: number): number {
   const dx = Math.abs(dxWrap(a % W, b % W, W));
-  const dy = Math.abs(Math.floor(a / W) - Math.floor(b / W));
+  const dy = Math.abs(((a / W) | 0) - ((b / W) | 0));
   return Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy);
 }
 
