@@ -24,6 +24,7 @@ import { captiveCard } from './ui/captive';
 import { straitSituation, straitTip } from './ui/strait';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
+import { ASK_GAPS } from './sim/pace';
 import { ringSituation } from './ui/ring';
 import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
 import { pickLines } from './ui/lines';
@@ -191,6 +192,8 @@ let logNear = (() => { try { return localStorage.getItem('meridian.near') !== '0
 let nightOn = (() => { try { return localStorage.getItem('meridian.night') !== '0'; } catch { return true; } })(); // Nacht zieht über die Karte
 let colorblind = (() => { try { return localStorage.getItem('meridian.cb') === '1'; } catch { return false; } })();
 const UI_SCALES = [0.9, 1, 1.15, 1.3, 1.5];
+/** Wie oft die Partie etwas fragt: 0 selten, 1 normal, 2 oft. */
+let askRate: 0 | 1 | 2 = (() => { try { const v = Number(localStorage.getItem('meridian.asks') ?? 1); return v === 0 || v === 2 ? v : 1; } catch { return 1; } })();
 let uiScale = (() => { try { const v = Number(localStorage.getItem('meridian.uiScale')); return UI_SCALES.includes(v) ? v : 1; } catch { return 1; } })();
 function applyUiScale() {
   document.documentElement.style.setProperty('--uiz', String(uiScale));
@@ -273,6 +276,7 @@ async function boot() {
       let steps = 0;
       // Bricht ab, sobald ein Ereignis das Spiel anhält (Spielende, Sieg), damit kein Tag nachläuft.
       while (acc >= 1 && steps < 4 && speed > 0) {
+        if (!isDay(s.settings.victory.id)) s.settings.asks = askRate; // Partie des Tages: für alle gleich
         tick(s);
         handleEvents(s.events.splice(0)); // leeren, sonst meldet der nächste Befehl dieselben Ereignisse noch einmal
         checkTips();
@@ -920,6 +924,8 @@ function bindInput() {
   });
   soundPanel.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).closest('button[data-a=sound]')) { soundOpen = false; renderSound(); render(); }
+    const ar = (e.target as HTMLElement).closest('button[data-a=asks]') as HTMLElement | null;
+    if (ar) { askRate = Number(ar.dataset.v) as 0 | 1 | 2; try { localStorage.setItem('meridian.asks', String(askRate)); } catch { /* egal */ } renderSound(); return; }
     const sc = (e.target as HTMLElement).closest('button[data-a=uiScale]') as HTMLElement | null;
     if (sc) {
       uiScale = Number(sc.dataset.v);
@@ -1594,6 +1600,9 @@ function renderSound() {
     <label class="check"><input type="checkbox" name="night" ${nightOn ? 'checked' : ''}><span>${esc(t('nightMap'))}</span></label>
     <label class="check"><input type="checkbox" name="colorblind" ${colorblind ? 'checked' : ''}><span>${esc(t('colorblind'))}</span></label>
     <label class="check"><input type="checkbox" name="near" ${logNear ? 'checked' : ''}><span>${esc(t('logNear'))}</span></label>
+    <h3>${esc(t('asks'))}</h3>
+    <div class="row">${([0, 1, 2] as const).map((v) => `<button data-a="asks" data-v="${v}" aria-pressed="${v === askRate}">${esc(t('asks_' + v))}</button>`).join('')}</div>
+    <p class="hint">${esc(t('asks_t', { d: ASK_GAPS[askRate] }))}</p>
     <h3>${esc(t('pauseTitle'))}</h3>
     ${PAUSE_KEYS.map((k) => `<label class="check"><input type="checkbox" name="pause_${k}" ${pauseOn[k] ? 'checked' : ''}><span>${esc(t('pause_' + k))}</span></label>`).join('')}`;
 }

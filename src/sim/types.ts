@@ -507,6 +507,7 @@ export interface GameResult {
 export interface Settings {
   aiAggression: number; // 0.5 niedrig, 1 normal, 1.6 hoch
   aiSkill?: number; // Können der Bots: 0 Einsteiger, 1 normal (fehlt = 1), 2 Meister
+  asks?: 0 | 1 | 2; // wie oft der Spieler gefragt wird: selten, normal (fehlt = 1), oft (pace.ts)
   victory: VictoryGoal;
   mode?: StartMode;
 }

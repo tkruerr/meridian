@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { ringGiant, ringOpen, ringAskBlock, ringOdds, ringWant, newCityBlock, foundSites, beachBlock, beachGuard, planBlock, roadPath, roadAsk, nextBlock, detour, roadOpen, roadGold, wallBlock, wallOf, wallPay, type WallWork, baseBlock, basePay, baseCities, baseRent, schemeBlock, prepBlock, prepSus, launchRisk, spaceOpen, firmBlock, firmGold, firmOpen, markets, campaignOn, lostOpen, poll, record, fallenBlock, fallenOpen, loreChoices, loreDue, restLure, convoyBlock, convoyFleets, convoyOpen, convoyPay, convoyRisk, laneOdds, bubbleBlock, bubbleOn, bubbleSigns, captiveBlock, captiveOpen, blowNeed, rumorChance, wedgeBlock, wedgeCost, pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { asks } from '../src/sim/pace';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
@@ -22,10 +23,11 @@ it('Partie', () => {
       out.push(`Jahr ${s.day / 365}: Platz ${ranking(s).findIndex((x) => (typeof x === 'number' ? x : (x as { id: number }).id) === p) + 1}, ${st.cells} Felder, Eink. ${st.income.toFixed(2)} Unterh. ${st.upkeep.toFixed(2)} Gold ${Math.round(k.treasury)} (${Math.round(k.treasury / Math.max(0.01, st.income))} Tage), Stab ${Math.round(k.stab ?? 60)} müde ${(k.weary ?? 0).toFixed(2)} Bedr. ${Math.round(k.threat)}, Kriege ${foes.length}, ruhige Tage ${idle}, Ziel ${amb}, Vorteile ${k.perks ?? '-'}, Kräfte ${Object.values(s.factions?.mood ?? {}).join('/')}${leagueOf(s, p) ? `, Bund ${leagueOf(s, p)!.members.map((m) => s.countries[m].tag + (m === p ? '' : `:${relation(s, p, m)}${unionBlock(s, p, m)}`)).join('+')} ${Math.round(leagueOf(s, p)!.coh)}` : ''}\n   ${JSON.stringify(n)}`);
       n = {}; idle = 0;
   };
-  const askDays: number[] = [];
+  if (process.env.ASKS) s.settings.asks = Number(process.env.ASKS) as 0;
+  const askDays: number[] = [], askWhat: [number, string][] = [];
   for (let d = 1; d <= 365 * Number(process.env.YEARS ?? 6) && (k.alive || s.exile || d === 1) && !(cha && s.result); d++) {
     if (process.env.EXILE && d === 30) { const foe = s.countries.findIndex((c) => c.tag === process.env.EXILE); for (const i of s.landCells) if (s.owner[i] === p) s.owner[i] = foe; s.ownerVersion++; }
-    tick(s); if (process.env.PACE && s.asked === s.day) askDays.push(s.day);
+    tick(s); if (process.env.PACE && s.asked === s.day) { askDays.push(s.day); const w = s.events.filter((e) => asks(e, p, s)).map((e) => e.type + ('how' in e ? ':' + e.how : '')).join('+'); askWhat.push([s.day, w]); }
     if (cha && d % 180 === 0) out.push(`  Tag ${d}: ${JSON.stringify(goalProgress(s))}`);
     if (s.exile) {
       const e = s.exile, foe = occupier(s, p).id;
@@ -185,6 +187,7 @@ it('Partie', () => {
   out.push(`Epochen: Erbe ${s.era?.legacy ?? '-'}, Titel ${JSON.stringify(s.era?.titles)}`);
   if (cha) out.push(`${cha}: ${JSON.stringify(s.result)} Sterne ${challengeStars(s)}`);
   out.push(k.alive ? 'lebt' : `untergegangen an Tag ${s.day}`);
+  if (process.env.PACE) { const cnt: Record<string, number> = {}, pair: Record<string, number> = {}; askWhat.forEach(([d, w], i) => { cnt[w] = (cnt[w] ?? 0) + 1; const q = askWhat[i - 1]; if (q && d - q[0] < 5) { const k = q[1] + ' > ' + w; pair[k] = (pair[k] ?? 0) + 1; } }); const top = (o: Record<string, number>) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 24).map(([k, v]) => k + ' ' + v).join(', '); out.push('Arten: ' + top(cnt)); out.push('Eng: ' + top(pair)); }
   if (process.env.PACE) { const g = askDays.map((x, i) => x - (askDays[i - 1] ?? 0)), y = (n: number) => askDays.filter((x) => Math.ceil(x / 365) === n).length; out.push(`Fragen je Jahr ${Array.from({ length: Math.ceil(s.day / 365) }, (_, i) => y(i + 1)).join(' ')}; Abstände: längster ${Math.max(...g)}, unter 5 Tagen ${g.filter((x) => x < 5).length}, über 60 Tage ${g.filter((x) => x > 60).length} von ${g.length}`); }
   fs.writeFileSync(`play-${tag}${process.env.OUT ?? ""}.txt`, out.join('\n') + '\n');
 }, 600000);

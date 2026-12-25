@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, tick } from '../src/sim';
-import { ASK_GAP } from '../src/sim/pace';
+import { ASK_GAPS, quiet } from '../src/sim/pace';
 
 const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
 it('Forderungen, Machtproben, Affären und Entscheidungen halten Abstand zueinander', () => {
@@ -15,5 +15,19 @@ it('Forderungen, Machtproben, Affären und Entscheidungen halten Abstand zueinan
     if (s.showdown) applyCommand(s, p, { t: 'showdown', act: 'yield' });
   }
   expect(days.length).toBeGreaterThan(6);
-  for (let i = 1; i < days.length; i++) expect(days[i] - days[i - 1]).toBeGreaterThanOrEqual(ASK_GAP);
+  for (let i = 1; i < days.length; i++) expect(days[i] - days[i - 1]).toBeGreaterThanOrEqual(ASK_GAPS[1]);
 }, 60000);
+
+it('Der Spieler stellt ein, wie oft er gefragt wird', () => {
+  const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 3);
+  s.day = 100;
+  s.asked = 85;
+  expect(quiet(s)).toBe(false);
+  s.settings.asks = 2;
+  expect(quiet(s)).toBe(true);
+  s.asked = 70;
+  s.settings.asks = 0;
+  expect(quiet(s)).toBe(false);
+  delete s.settings.asks;
+  expect(quiet(s)).toBe(true);
+});
