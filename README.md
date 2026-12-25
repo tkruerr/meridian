@@ -243,6 +243,8 @@ Bündnisse mit Bots halten nicht ewig: Nach drei Jahren prüfen sie einmal im Ja
 
 Wer einen Krieg klar verliert, kann sich nach 20 Tagen unterwerfen: Er bekommt sein besetztes Kernland zurück und wird Vasall. Bots tun das auch untereinander und bieten es dir an; Erzrivalen und verhasste Eroberer lehnen ab.
 
+Unzufriedene Vasallen (Beziehung unter +10) stehen gemeinsam auf, am ehesten dann, wenn ihr Lehnsherr anderswo Krieg führt.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.
