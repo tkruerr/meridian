@@ -72,6 +72,8 @@ import { buyWeapon, strike } from './strikes';
 import { startSpy } from './spy';
 import { lobby, propose, vote } from './council';
 import { setStance, startOp } from './front';
+import { chooseAmbition } from './ambition';
+import { setAid } from './crisis';
 import { swapMission } from './missions';
 import { inheritWonders, startWonder } from './wonders';
 
@@ -111,6 +113,8 @@ export type Command =
   | { t: 'motion'; kind: MotionKind; target: number }
   | { t: 'wonder'; id: string }
   | { t: 'swapMission'; i: number }
+  | { t: 'ambition'; id: string }
+  | { t: 'aid'; level: number }
   | { t: 'stance'; ids: number[]; stance: Stance | '' }
   | { t: 'op'; op: OpId; ids?: number[]; target?: number }
   | { t: 'move'; ids: number[]; cell: number }
@@ -181,6 +185,10 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return startOp(s, who, cmd.op, cmd.ids, cmd.target);
     case 'swapMission':
       return who === s.player && swapMission(s, cmd.i);
+    case 'ambition':
+      return who === s.player && chooseAmbition(s, cmd.id);
+    case 'aid':
+      return setAid(s, who, cmd.level);
     case 'wonder':
       return startWonder(s, who, cmd.id);
     case 'declareWar':

@@ -10,6 +10,7 @@ import { createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Hands
 import { loadScenario } from './data/scenario';
 import { MapView, MAP_MODES, armyPos, armyRadius, CELL, DIPLO, HEAT, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
+import { goalSituation } from './ui/goals';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
 import { STRIKES, WINDOWS, W_ICON, U_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
@@ -133,7 +134,7 @@ let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-25d';
+const NEWS_ID = '2026-12-25e';
 const NEWS = ['newsLook', ...Array.from({ length: 9 }, (_, i) => 'news' + i)];
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
@@ -304,6 +305,8 @@ function handleEvents(evs: GameEvent[]) {
       case 'allianceOffer': if (e.to === p) addOffer(e.from, 'alliance'); break;
       case 'tributeDemand': if (e.to === p) addOffer(e.from, 'tribute'); break;
       case 'treaty': { const give = e.list.every((x) => x === 'pay' || x === 'land'); key = give ? 'ev_treatyGive' : 'ev_treaty'; ids = { by: e.by, on: e.on }; keys = { list: `treaty:${e.by}:${e.on}:${e.list.join('|')}` }; cls = e.by === p ? (give ? '' : 'good') : e.on === p ? (give ? 'good' : 'bad') : ''; break; }
+      case 'ambition': key = 'ev_ambition_' + e.phase; if (e.id) keys = { a: 'an_' + e.id }; cls = e.phase === 'lost' ? 'bad' : 'good'; break;
+      case 'crisis': key = `ev_crisis_${e.kind}_${e.phase}`; if (e.arg >= 0) ids = { c: e.arg }; cls = e.phase === 'won' ? 'good' : 'bad'; break;
       case 'treatyEnd': if (e.by === p || e.on === p) { key = 'ev_treatyEnd'; ids = { c: e.by === p ? e.on : e.by }; keys = { k: 'ty_' + e.kind }; cls = e.on === p ? 'good' : 'bad'; } break;
       case 'freed': key = 'ev_freed'; ids = { c: e.country, by: e.by }; cls = e.by === p ? 'good' : e.from === p ? 'bad' : ''; break;
       case 'ultimatum': if (e.from === p || e.to === p) {
@@ -449,6 +452,8 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'spy': return e.by === p ? (e.ok ? 'triumph' : 'deny') : e.target === p ? 'alarm' : null;
     case 'op': return e.by === p ? 'battle' : e.target === p ? 'alarm' : null;
     case 'treaty': return e.by === p ? 'triumph' : null;
+    case 'ambition': return e.phase === 'won' ? 'triumph' : e.phase === 'lost' ? 'loss' : 'notify';
+    case 'crisis': return e.phase === 'start' ? 'alarm' : 'notify';
     case 'ultimatum': return e.phase === 'sent' ? (e.to === p ? 'alarm' : null) : e.from !== p ? null : e.phase === 'yes' ? 'triumph' : 'deny';
     case 'pocket': return e.by === p ? 'triumph' : e.owner === p ? 'alarm' : null;
     case 'strikeHome': return e.country === p ? 'alarm' : null;
@@ -1245,6 +1250,8 @@ function involves(e: GameEvent, p: number): boolean {
     case 'guarantee': return e.by === p || e.of === p;
     case 'reparations': return e.from === p || e.to === p;
     case 'treaty': return e.by === p || e.on === p;
+    case 'ambition': return e.phase !== 'offer';
+    case 'crisis': return true;
     case 'freed': return e.by === p || e.from === p;
     case 'ultimatum': return e.phase !== 'sent';
     case 'tribute': return (e.from === p || e.to === p) && e.paid;
@@ -1612,7 +1619,7 @@ function unrestHint(c: number): string {
 
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = [...frontSituation(s), ...treatySituation(winCtx())];
+  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = [...goalSituation(s), ...frontSituation(s), ...treatySituation(winCtx())];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   for (const x of s.countries) {
     if (x.alive || x.unrestFrom !== p || (x.unrestUntil ?? -1) <= s.day) continue;

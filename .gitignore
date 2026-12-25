@@ -18,3 +18,5 @@ prof-report.txt
 world2-*.txt
 front-*.txt
 treaty-*.txt
+crisis-*.txt
+fuzz-report*.txt

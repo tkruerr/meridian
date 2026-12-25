@@ -34,6 +34,23 @@ export const WONDERS: { id: string; tech: string; fx: Fx }[] = [
   { id: 'telescope', tech: 'satellite', fx: { research: 0.2, spy: 0.1 } },
 ];
 
+/** Dauerhafte Vorteile aus erreichten Reichszielen (Bedingungen in ambition.ts). */
+export const PERKS: Record<string, Fx> = {
+  realm: { hostile: 0.25, integrate: 0.4, admin: -0.15 },
+  rival: { dmg: 0.05, def: 0.05 },
+  sword: { upkeep: -0.12, manpower: 0.1 },
+  dictate: { threat: -0.3, weary: -0.2 },
+  lords: { income: 0.06, threat: -0.15 },
+  league: { def: 0.08, stab: 4 },
+  traders: { trade: 0.4, income: 0.03 },
+  savants: { research: 0.18 },
+  works: { income: 0.08, build: -0.15 },
+  bastion: { def: 0.1, siege: 0.1 },
+  haven: { stab: 8, weary: -0.3 },
+  waves: { fleet: 0.25, trade: 0.15 },
+  marvel: { build: -0.2, stab: 4 },
+};
+
 const cache = new WeakMap<GameState, Mods[]>();
 const zero = (): Mods => Object.fromEntries(MOD_KEYS.map((k) => [k, 0])) as Mods;
 
@@ -68,6 +85,7 @@ export function refreshMods(s: GameState): void {
     if (c.tax) add(m, TAX[c.tax]);
     if (c.draft) add(m, DRAFT[c.draft]);
     if (c.wonders) for (const w of c.wonders) add(m, WONDERS.find((x) => x.id === w)?.fx);
+    if (c.perks) for (const x of c.perks) add(m, PERKS[x]);
     add(m, all);
   }
 }
