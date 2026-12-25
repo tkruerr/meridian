@@ -845,3 +845,12 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 @media (max-width:560px){.ringtable{aspect-ratio:640/330}.ringtable .chair{display:none}.ringtable .flag{width:34px;height:23px}.ringtable .free i{width:30px;height:20px}.ringtable small{font-size:12px}}
 
 .capital.lost figcaption{display:flex;align-items:center;gap:6px}.capital.lost figcaption .flag{width:20px;height:13px;margin:0}.capital.lost{border-top:3px solid var(--war)}
+
+/* Karte der Südpol-Expedition */
+.polarmap{position:relative;margin:6px 0 8px;overflow:hidden;border:1px solid var(--line);aspect-ratio:640/270}.polarmap img,.polarmap svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.polarmap path{fill:none;stroke-linecap:round;stroke-linejoin:round}.polarmap .rest{stroke:#2c4a6b;stroke-width:2;stroke-dasharray:1 7;opacity:.75}.polarmap .gone{stroke-width:3.6}.polarmap .me .gone{stroke:#b8860b}.polarmap .foe .gone{stroke:#2f6690}
+.polarmap .tent{stroke:#1b2b40;stroke-width:1}.polarmap .me .tent{fill:#e6b93f}.polarmap .foe .tent{fill:#8fb7d6}
+.polarmap{container-type:inline-size}.polarmap>span.me{transform:translate(-50%,28%)}.polarmap>span.foe{transform:translate(-50%,-128%)}.polarmap>span{position:absolute;display:flex;align-items:center;gap:5px;padding:3px 7px 3px 3px;background:rgba(12,22,38,.9);border-radius:3px;box-shadow:0 2px 6px rgba(0,0,0,.4)}.polarmap>span b{font-size:13px;line-height:1;white-space:nowrap}
+.polarmap>span.me{box-shadow:0 0 0 1.5px var(--gold),0 2px 6px rgba(0,0,0,.4)}.polarmap>span.foe{box-shadow:0 0 0 1.5px #8fb7d6,0 2px 6px rgba(0,0,0,.4)}.polarmap>span .flag{width:28px;height:19px;margin:0}
+.polarmap>small{position:absolute;transform:translate(14px,-90%);font:15px Marcellus,Georgia,serif;color:#17263a;text-shadow:0 0 3px #e6eef4,0 0 5px #e6eef4}
+@container (max-width:420px){.polarmap>span .flag{width:21px;height:14px}.polarmap>span b{font-size:12px}.polarmap>span{padding:2px 5px 2px 2px;gap:4px}.polarmap>small{font-size:13px}}
