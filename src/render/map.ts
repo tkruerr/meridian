@@ -19,6 +19,7 @@ import { drawTrenches } from './trenches';
 import { cloth } from './flagcloth';
 import { LAUNCH_TIME, crafts, drawLaunch, drawOrbit, type Launch } from './orbit';
 import { RAISE_TIME, blastTime, drawRaise, drawStrike, type Blast } from './strikes';
+import { drawBase } from './basemark';
 import { drawStrait } from './straitmark';
 import { drawCityscape, drawDeposit, roadNet, type Road } from './cityscape';
 import { SeaLanes, drawLanes } from './sealanes';
@@ -447,6 +448,7 @@ export class MapView {
       if (show || dep) for (const b of s.bases ?? []) {
         // Stützpunkt im Ausland: Fähnchen neben der Stadt, blass bis er fertig ist
         const cell = s.cities![b.city].cell, m = u * (skyline ? 1.3 + scale * 0.25 : 1.3), x = ((cell % W) + 0.5) * CELL + 9 * m, y = (Math.floor(cell / W) + 0.5) * CELL + 2 * m, alpha = b.ready <= s.day ? 1 : 0.5;
+        if (skyline) { drawBase(g, x + 16 * m, y - 1 * m, m, b.ready <= s.day); continue; }
         g.moveTo(x, y).lineTo(x, y - 17 * m).stroke({ color: INK, width: 3 * m, alpha }).moveTo(x, y).lineTo(x, y - 17 * m).stroke({ color: IVORY, width: 1.3 * m, alpha });
         g.poly([x, y - 17 * m, x + 11 * m, y - 13 * m, x, y - 9 * m]).fill({ color: GOLD, alpha }).stroke({ color: INK, width: m, alpha });
       }
