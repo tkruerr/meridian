@@ -31,7 +31,7 @@ const fragment = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 in vec2 vUV; out vec4 outColor;
 uniform sampler2D uCells, uPalette, uWar, uLand, uCover, uNoise;
-uniform vec2 uSize; uniform float uTime, uTerrain, uFronts, uPlayer, uSelected, uSimple, uSeason, uNight;
+uniform vec2 uSize; uniform float uTime, uTerrain, uFronts, uPlayer, uSelected, uSimple, uSeason, uSpring, uNight;
 
 const float NIGHT = 250.0; // Sekunden je Umlauf; 9000 muss ein Vielfaches sein, dann springt die Nacht nie
 const ivec2 ORDER[25] = ivec2[25](
@@ -180,8 +180,11 @@ void main(){
       float firn = near * smoothstep(0.7, 0.95, mount) * smoothstep(0.56, 0.68, n1.b * 0.45 + n2.a * 0.4 + n2.b * 0.15);
       col = mix(col, vec3(0.93, 0.95, 0.97), firn * 0.5 * (1.0 - smoothstep(0.2, 0.6, arid))); // Berge in der Wüste bleiben kahl
       vec4 n4 = texture(uNoise, p / 2.6 + 0.21);
+      // Laub: Herbst färbt die gemäßigten Breiten, Frühling macht sie heller; Tropen und hoher Norden bleiben gleich
+      float leafy = smoothstep(31.0, 39.0, abs(lat)) * (1.0 - 0.75 * smoothstep(58.0, 66.0, abs(lat))) * (1.0 - snow), turn = lat > 0.0 ? uSpring : -uSpring;
+      float autumn = leafy * smoothstep(0.35, 0.9, -turn), spring = leafy * smoothstep(0.35, 0.9, turn);
       float trees = smoothstep(0.62 - 0.30 * wood, 0.78 - 0.30 * wood, n1.a * 0.35 + n2.a * 0.45 + n4.a * 0.32) * (1.0 - max(dry, arid * 0.96)) * near * (1.0 - 0.8 * smoothstep(0.45, 0.85, mount));
-      col = mix(col, mix(col * vec3(0.72, 0.82, 0.70), vec3(0.20, 0.33, 0.22), 0.28) * (1.0 - (n4.r + n4.g - 1.0) * 0.8), trees * 0.45);
+      col = mix(col, mix(col * vec3(0.72, 0.82, 0.70), mix(vec3(0.20, 0.33, 0.22), vec3(0.62, 0.36, 0.14), autumn), 0.28 + 0.30 * autumn) * (1.0 - (n4.r + n4.g - 1.0) * 0.8), trees * 0.45);
       // Einzelne Baumkronen: zwei versetzte Raster, Licht von links oben, Schatten nach rechts unten
       float crowns = smoothstep(18.0, 34.0, px) * (1.0 - 0.3 * snow);
       if (crowns > 0.0 && trees > 0.02) for (int k = 0; k < 2; k++) {
@@ -193,7 +196,10 @@ void main(){
         vec2 sun = (k == 0 ? mat2(0.80, 0.60, -0.60, 0.80) : mat2(0.45, -0.89, 0.89, 0.45)) * vec2(-0.7, -0.7);
         col *= 1.0 - 0.32 * crowns * smoothstep(rad + soft, rad - soft, length(v + sun * 0.13));
         float lit = dot(v / rad, sun);
-        col = mix(col, vec3(0.13, 0.25, 0.16) * (1.0 + 0.45 * lit + 0.25 * (r.y - 0.5)) + col * 0.30, crowns * 0.88 * smoothstep(rad + soft, rad - soft, length(v)));
+        float hue = fract(r.z * 91.0 + r.x);
+        vec3 leaf = mix(vec3(0.13, 0.25, 0.16), vec3(0.20, 0.36, 0.15), spring * 0.8);
+        leaf = mix(leaf, hue < 0.4 ? vec3(0.62, 0.32, 0.09) : hue < 0.7 ? vec3(0.66, 0.47, 0.13) : vec3(0.48, 0.17, 0.09), autumn * step(0.18, r.y)); // ein Teil bleibt grün
+        col = mix(col, leaf * (1.0 + 0.45 * lit + 0.25 * (r.y - 0.5)) + col * 0.30, crowns * 0.88 * smoothstep(rad + soft, rad - soft, length(v)));
       }
     }
     if (stripe > 0 && uFronts > 0.5) {
@@ -347,7 +353,7 @@ export class TerrainLayer {
         uLand: buffer(land, W, H, true), uCover: buffer(cover, W, H, true), uNoise: buffer(noiseData(), NOISE, NOISE, true, true, true),
         look: {
           uSize: { value: new Float32Array([W, H]), type: 'vec2<f32>' }, uTime: { value: 0, type: 'f32' }, uTerrain: { value: 0, type: 'f32' },
-          uFronts: { value: 1, type: 'f32' }, uPlayer: { value: -1, type: 'f32' }, uSelected: { value: -1, type: 'f32' }, uSimple: { value: 0, type: 'f32' }, uSeason: { value: 0, type: 'f32' }, uNight: { value: 1, type: 'f32' },
+          uFronts: { value: 1, type: 'f32' }, uPlayer: { value: -1, type: 'f32' }, uSelected: { value: -1, type: 'f32' }, uSimple: { value: 0, type: 'f32' }, uSeason: { value: 0, type: 'f32' }, uSpring: { value: 0, type: 'f32' }, uNight: { value: 1, type: 'f32' },
         },
       },
     });
@@ -362,7 +368,11 @@ export class TerrainLayer {
   set night(on: boolean) { this.look.uNight = on ? 1 : 0; }
   set time(t: number) { this.look.uTime = t; }
   /** 1 = tiefster Winter im Norden (Ende Januar), −1 = tiefster Winter im Süden. */
-  set day(d: number) { this.look.uSeason = Math.cos(((d - 25) / 365) * Math.PI * 2); }
+  set day(d: number) {
+    const a = ((d - 25) / 365) * Math.PI * 2;
+    this.look.uSeason = Math.cos(a);
+    this.look.uSpring = Math.sin(a); // 1 = Frühling im Norden (Ende April), −1 = Herbst (Ende Oktober)
+  }
 
   /** Farben, Auswahl und Kriege; billig, darf bei jeder Änderung laufen. */
   setLook(s: GameState, k: Look): void {
