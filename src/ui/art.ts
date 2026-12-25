@@ -39,6 +39,28 @@ function salon(c: Ctx, mood: 0 | 1 | 2): void {
 
 const ART: Record<string, (c: Ctx) => void> = {
   salon0(c) { salon(c, 0); }, salon1(c) { salon(c, 1); }, salon2(c) { salon(c, 2); },
+  // Werben einer Großmacht: Gesandter mit Truhe vor dem kleinen Rathaus, der Rivale wartet als Schatten im Hintergrund
+  woo(c) {
+    sky(c, DUSK, true, 72, 40, 19); c.save(); c.translate(0, -7);
+    c.globalAlpha = 0.55; c.fillStyle = '#4a2c48'; c.beginPath(); c.arc(117, 30, 9, 0, 7); c.fill(); poly(c, 98, 72, 101, 48, 110, 40, 124, 40, 133, 48, 134, 72); c.globalAlpha = 1;
+    c.fillStyle = '#26334b'; c.fillRect(8, 40, 34, 32); poly(c, 5, 41, 25, 28, 45, 41); c.fillRect(22, 18, 6, 14); poly(c, 21, 19, 25, 12, 29, 19); c.fillStyle = GOLD; for (const x of [12, 20, 28, 36]) c.fillRect(x, 46, 3, 6); c.fillStyle = IVORY; c.beginPath(); c.arc(25, 24, 2, 0, 7); c.fill(); c.fillStyle = INK; c.fillRect(22, 59, 6, 13);
+    ground(c, 71); c.fillRect(0, 80, W, 14);
+    c.fillStyle = INK; c.strokeStyle = INK;
+    for (const [x, k, d] of [[50, 0.92, 1], [84, 1.08, -1]] as const) { c.beginPath(); c.arc(x, 47 - 4 * k, 4 * k, 0, 7); c.fill(); poly(c, x - 6.5 * k, 73, x - 6 * k, 53, x - 3 * k, 48, x + 3 * k, 48, x + 6 * k, 53, x + 6.5 * k, 73); limb(c, 2.6, x + 4 * d, 53, x + 9 * d, 57, x + 13 * d, d > 0 ? 58 : 54); }
+    c.fillStyle = '#7a4a2c'; c.fillRect(60, 64, 14, 9); poly(c, 60, 63, 62, 56, 76, 54, 74, 63); c.fillStyle = GOLD; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(62 + i * 2.1, 63 - (i % 3) * 1.2, 1.7, 0, 7); c.fill(); } c.fillRect(66, 64, 2.2, 9); blob(c, '#ffe08a', 67, 62, 13, 0.6);
+    c.restore();
+  },
+  // Einladung: gesiegelter Brief vor einem erleuchteten Palast
+  invite(c) {
+    sky(c, NIGHT, false); stars(c); blob(c, '#ffb45a', 66, 50, 62, 0.45); c.fillStyle = '#2a2038'; c.fillRect(14, 36, 104, 30); poly(c, 48, 37, 66, 24, 84, 37); c.fillRect(10, 34, 112, 3); c.beginPath(); c.ellipse(66, 24, 9, 8, 0, Math.PI, 0); c.fill(); c.strokeStyle = GOLD; limb(c, 1, 66, 17, 66, 10); c.fillStyle = GOLD; poly(c, 66, 10, 75, 12, 66, 14.6);
+    c.fillStyle = '#ffd28a'; for (let i = 0; i < 12; i++) if (i < 4 || i > 7) c.fillRect(18 + i * 8.4, 42, 4, 9); for (let i = 0; i < 4; i++) c.fillRect(52 + i * 8.2, 41, 3.4, 20); ground(c, 63, '#17142a');
+    at(c, 66, 55, 1, () => { c.fillStyle = 'rgba(0,0,0,.35)'; poly(c, -25, -11, 27, -11, 27, 19, -25, 19); c.fillStyle = IVORY; poly(c, -27, -14, 25, -14, 25, 16, -27, 16); c.strokeStyle = '#b8a98a'; limb(c, 0.9, -27, -14, -1, 4, 25, -14); limb(c, 0.7, -27, 16, -7, 0); limb(c, 0.7, 25, 16, 5, 0); c.fillStyle = '#b33a2c'; c.beginPath(); c.arc(-1, 3, 5.4, 0, 7); c.fill(); c.strokeStyle = '#ffd0a0'; c.lineWidth = 0.7; c.beginPath(); c.arc(-1, 3, 3.3, 0, 7); c.moveTo(-1, -0.3); c.lineTo(-1, 6.3); c.stroke(); }, false, -0.08);
+  },
+  // Pleite: verschlossene Staatsbank, davor eine Schlange
+  broke(c) {
+    sky(c, ['#262f38', '#5d6a70', '#b7a98c'], false); c.fillStyle = '#3b4650'; poly(c, 26, 30, 72, 12, 118, 30); c.fillRect(28, 31, 88, 4); for (let i = 0; i < 6; i++) c.fillRect(33 + i * 14.6, 36, 6, 30); c.fillRect(24, 65, 96, 8); c.fillStyle = '#1d252d'; c.fillRect(63, 40, 18, 26); c.strokeStyle = '#8a98a0'; limb(c, 1.6, 60, 44, 84, 60); limb(c, 1.6, 84, 44, 60, 60); c.fillStyle = GOLD; c.beginPath(); c.arc(72, 52, 3.2, 0, 7); c.fill(); c.strokeStyle = '#1d252d'; limb(c, 0.9, 88, 24, 84, 30, 89, 34, 86, 42); c.strokeStyle = '#ee5a3c'; limb(c, 1.6, 60, 19.5, 67, 22.5, 71, 20.5, 80, 27); c.fillStyle = '#ee5a3c'; poly(c, 83, 29, 77.4, 28.4, 81.4, 24.4);
+    ground(c, 73); c.fillStyle = INK; for (let i = 0; i < 7; i++) { const x = 8 + i * 8.4, k = 0.9 + ((i * 7) % 5) * 0.05; c.beginPath(); c.arc(x, 58, 2.9 * k, 0, 7); c.fill(); poly(c, x - 4, 76, x - 3.8, 64, x - 2, 61.4, x + 2, 61.4, x + 3.8, 64, x + 4, 76); }
+  },
   // Bitte eines Vasallen: Dorf mit Baugerüst links, Bote mit Schriftrolle vor dem Banner des Schutzherrn
   patron(c) {
     sky(c, DAY, true, 70, 36, 18); c.save(); c.translate(0, -9); c.fillStyle = '#6d93a0'; poly(c, 0, 62, 20, 46, 42, 56, 66, 44, 96, 58, 132, 48, 132, 96, 0, 96);
@@ -211,7 +233,7 @@ export const planHtml = (id: string): string => artHtml(PLAN_ART[id] ?? '');
 export const techHtml = (id: string): string => artHtml(TECH_ART[id] ?? '');
 /** Bild zum Thema einer Entscheidung oder Krise. */
 const TOPIC: Record<string, string> = {
-  summit0: 'salon0', summit1: 'salon1', summit2: 'salon2', patron: 'patron', agent: 'agent', clash: 'clash', plot: 'plot', need: 'need', cab_eco: 'gold', cab_war: 'barracks', cab_dip: 'summit', cab_affair: 'headline',
+  summit0: 'salon0', summit1: 'salon1', summit2: 'salon2', patron: 'patron', woo: 'woo', invite: 'invite', agent: 'agent', clash: 'clash', plot: 'plot', need: 'need', cab_eco: 'gold', cab_war: 'barracks', cab_dip: 'summit', cab_affair: 'headline',
   of_alliance: 'summit', of_peace: 'memorial', of_vassal: 'tank', of_tribute: 'gold', of_ultimatum: 'warplan', government: 'trek', sd_border: 'standoff', sd_market: 'port', sd_sphere: 'chess', yearend: 'newyear', we_pirates: 'pirate', we_plague: 'plague', af_won: 'triumph', af_lost: 'fallen', af_draw: 'memorial',
   harvest: 'farm', refugees: 'trek', festival: 'stadium', reform: 'summit', incident: 'inf', trade: 'port', strike: 'crowd', scandal: 'gold', quake: 'quake', startup: 'lab', brain: 'university', oilfind: 'oil',
   olympics: 'stadium', press: 'crowd', veterans: 'memorial', arms: 'missile', border: 'mtn', spyCaught: 'summit', fishing: 'port', dam: 'dam', student: 'university', hacker: 'lab', robots: 'factory', reactor: 'factory',
