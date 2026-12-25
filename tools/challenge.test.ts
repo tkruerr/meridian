@@ -2,7 +2,9 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, canDeclareWar, challengeStars, CHALLENGES, createGame, enemiesOf, goalProgress, leagueOf, recruitCost, startChallenge, TECHS, tick, unionBlock, allianceAnswer, EXILE_RISE, occupier } from '../src/sim';
+import { spend } from '../src/sim/ai-economy';
+import { DEFAULT_PARAMS, paramsOf } from '../src/sim/ai-params';
+import { askChance, askOk, summitWish, applyCommand, canDeclareWar, challengeStars, CHALLENGES, createGame, enemiesOf, goalProgress, leagueOf, recruitCost, startChallenge, TECHS, tick, unionBlock, allianceAnswer, EXILE_RISE, occupier } from '../src/sim';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 it('Herausforderungen', () => {
   const scn = buildScenario(rd('modern'), rd('modern-extras')), out: string[] = [];
@@ -22,7 +24,15 @@ it('Herausforderungen', () => {
         else applyCommand(s, p, { t: 'exile', act: e.arms < 2 && e.support > 40 ? 'arms' : 'cells' }) || applyCommand(s, p, { t: 'exile', act: 'appeal' });
         continue;
       }
-      if (s.day % 10) continue;
+      if (d.id === 'broker') {
+        for (const x of s.stats[p].neighbors.concat(s.countries.map((c) => c.id))) if (s.summit || applyCommand(s, p, { t: 'summit', act: 'invite', target: x })) break;
+        if (s.chance?.id === 'invite') applyCommand(s, p, { t: 'chance', opt: 0 });
+        while (s.summit && applyCommand(s, p, { t: 'summit', act: 'say', id: summitWish(s) }));
+        if (s.summit) { const a = (['peace', 'ally', 'fund'] as const).filter((x) => askOk(s, x)).sort((x, y) => askChance(s, y) - askChance(s, x))[0]; applyCommand(s, p, a ? { t: 'summit', act: 'ask', id: a } : { t: 'summit', act: 'leave' }); }
+      }
+      if (d.id === 'empire' && !process.env.NAIVE) for (const v of targets) { applyCommand(s, p, { t: 'rule', target: v, id: 'free' }); applyCommand(s, p, { t: 'improveRelations', target: v }); }
+      if (d.id === 'broke') { if (s.day === 1) for (const a of s.armies.filter((a) => a.owner === p).slice(1)) applyCommand(s, p, { t: 'disband', ids: [a.id] } as never); spend(s, p, false, paramsOf(s, p) ?? DEFAULT_PARAMS); }
+      if (s.day % 10 || d.id === 'broke') continue;
       const foes = enemiesOf(s, p), save = d.id === 'union' && !foes.length;
       const st = s.stats[p], want = foes.length || d.id === 'danube' ? 1.2 : 0.6;
       if (!save || st.upkeep < 0.4 * st.income) while (st.upkeep < want * st.income && k.treasury > 1.2 * recruitCost(s, p) && applyCommand(s, p, { t: 'recruit' }));

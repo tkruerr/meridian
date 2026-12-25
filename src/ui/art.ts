@@ -203,7 +203,7 @@ const PLAN_ART: Record<string, string> = {
   in_1: 'barracks', in_2: 'summit', in_3: 'combo', in_4: 'fort', in_5: 'station',
   er_power: 'combo', er_growth: 'gold', er_lore: 'lab', er_fame: 'summit', er_works: 'skycity',
   xa_appeal: 'mast', xa_cells: 'crowd', xa_arms: 'truck', xa_sabotage: 'boom',
-  ch_alps: 'mtn', ch_exile: 'trek', ch_union: 'summit', ch_scholars: 'university', ch_danube: 'combo', ch_dwarf: 'gold',
+  ch_alps: 'mtn', ch_exile: 'trek', ch_union: 'summit', ch_scholars: 'university', ch_danube: 'combo', ch_dwarf: 'gold', ch_broker: 'summit', ch_empire: 'crown', ch_broke: 'crowd',
   r_0: 'farm', r_1: 'oil', r_2: 'mine', r_3: 'crystal',
   c_balance: 'summit', c_military: 'tank', c_trade: 'port', c_science: 'lab', c_welfare: 'health', c_expansion: 'combo', c_isolation: 'fort',
 };
@@ -216,6 +216,7 @@ const TOPIC: Record<string, string> = {
   harvest: 'farm', refugees: 'trek', festival: 'stadium', reform: 'summit', incident: 'inf', trade: 'port', strike: 'crowd', scandal: 'gold', quake: 'quake', startup: 'lab', brain: 'university', oilfind: 'oil',
   olympics: 'stadium', press: 'crowd', veterans: 'memorial', arms: 'missile', border: 'mtn', spyCaught: 'summit', fishing: 'port', dam: 'dam', student: 'university', hacker: 'lab', robots: 'factory', reactor: 'factory',
   satcrash: 'telescope', hero: 'inf', deserters: 'trek', peaceMarch: 'crowd', farm: 'farm', museum: 'memorial', volunteers: 'barracks', lottery: 'gold',
+  signal: 'telescope', signalReal: 'telescope', signalOven: 'lab', signalLeak: 'headline', kingpin: 'port', kingpinTrial: 'summit', kingpinBook: 'headline', pill: 'lab', pillGood: 'university', pillSick: 'plague', pillProof: 'lab', cup: 'stadium', cupFinal: 'stadium', cupEmpty: 'stadium',
   orator: 'crowd', oratorCrowd: 'crowd', oratorMinister: 'summit', oratorMartyr: 'memorial', mine: 'oil', mineRich: 'gold', mineCollapse: 'quake', mineFirm: 'factory', exile: 'trek', exilePlan: 'spy', exileCrown: 'summit', exileFail: 'spy', exileThanks: 'gold',
   lab: 'lab', labBreak: 'lab', labLeak: 'lab', labTruth: 'crowd', marshal: 'inf', marshalCoup: 'tank', marshalMemoir: 'barracks', town: 'fort', townTunnel: 'trek', townUnion: 'port',
   emptyVault: 'gold', fullVault: 'gold', nightRiots: 'crowd', goldenYears: 'stadium', schoolbook: 'university', governor: 'chess', hotline: 'standoff', railLink: 'expo', poorNeighbour: 'farm', portSale: 'port', smugglers: 'port', laureate: 'university', smog: 'factory', manoeuvre: 'tank', falseAlarm: 'missile', fieldPost: 'trek', oldBarracks: 'barracks', hostSummit: 'summit', taxHaven: 'gold', bridge: 'dam', bridgeOpen: 'dam', bridgeCracks: 'quake', wreck: 'port', wreckGold: 'gold', wreckClaim: 'standoff', youth: 'crowd', youthVote: 'summit', youthStrike: 'crowd',

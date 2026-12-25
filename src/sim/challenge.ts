@@ -1,7 +1,7 @@
 // Herausforderungen: vorbereitete Partien mit festem Land, Ziel und Frist. Je früher geschafft, desto mehr Sterne.
 // Sie laufen als eigenes Siegziel ('challenge'), alles Übrige ist eine gewöhnliche Partie.
 
-import { recruit } from './actions';
+import { recruit, vassalize } from './actions';
 import { counter } from './counters';
 import { addRelation, onWarDeclared, openWar } from './diplomacy';
 import { coreCount, rebuildAccessMatrix, updateGeography, updateStats } from './state';
@@ -57,6 +57,21 @@ export const CHALLENGES: readonly Challenge[] = [
   { id: 'dwarf', tag: 'LUX', years: 8, stars: [8, 8], rate: (s, p) => (s.stats[p].cells >= 25 ? 3 : s.stats[p].cells >= 8 ? 2 : 1), aggression: 0.5, friends: ['NLD', 'BEL'], truce: 2, army: 2,
     setup: (s, p) => { s.countries[p].treasury += Math.max(1, s.stats[p].income) * 200; },
     state: (s) => survived(s, 8) },
+  { id: 'broker', tag: 'NOR', years: 5, stars: [4, 3], aggression: 1, truce: 1,
+    state: (s) => ({ have: Math.min(4, counter(s, 'summits')), goal: 4, fail: counter(s, 'declared') > 0 }) },
+  { id: 'empire', tag: 'AUT', years: 5, stars: [5, 5], aggression: 1, others: ['HUN', 'CZE', 'SVK'], truce: 2, army: 7,
+    rate: (s, p) => Math.max(1, ruled(s, p, ids(s, ['HUN', 'CZE', 'SVK']))),
+    setup: (s, p, o) => {
+      for (const v of o) { vassalize(s, v, p); const n = s.countries.length; s.relations[p * n + v] = s.relations[v * n + p] = -10; }
+      s.countries[p].treasury += s.stats[p].income * 200;
+      s.countries[p].threat = 0;
+    },
+    // Abtrünnige lassen sich zurückholen; am Ende muss wenigstens ein Land übrig sein
+    state: (s, p, o) => { const x = survived(s, 5); return x.have >= 5 && !ruled(s, p, o) ? { have: 4.9, goal: 5 } : x; } },
+  // Einkommen in Prozent des ersten Tages
+  { id: 'broke', tag: 'GRC', years: 8, stars: [6.5, 5], aggression: 0.5, friends: ['ITA'], truce: 4,
+    setup: (s, p) => { const k = s.countries[p]; k.treasury = -s.stats[p].income * 60; k.stab = 25; },
+    state: (s, p) => ({ have: Math.min(130, Math.round((s.stats[p].income / Math.max(0.01, (s.history?.[2] ?? 100) / 100)) * 100)), goal: 130 }) },
 ];
 export const challengeDef = (id: string | undefined): Challenge | undefined => CHALLENGES.find((c) => c.id === id);
 const ids = (s: GameState, tags: string[] = []) => tags.map((t) => s.countries.findIndex((c) => c.tag === t)).filter((i) => i >= 0);
