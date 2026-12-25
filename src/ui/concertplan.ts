@@ -3,12 +3,13 @@
 import { atWar, ranking, relation, type GameState } from '../sim';
 import { linked } from '../sim/diplomacy';
 
-const MOST = 10, OWN = 4;
-/** Wer gezeigt wird: deine stärksten Feinde und Freunde, danach die größten Mächte. */
+const MOST = 10, OWN = 4, BIG = 5;
+/** Wer gezeigt wird: deine stärksten Feinde und Freunde, die größten Mächte und wer mit ihnen verbündet oder im Krieg ist. */
 export function concertOf(s: GameState, p: number): number[] {
   const all = ranking(s).map((x) => x.id).filter((c) => c !== p && s.countries[c].alive);
   const foes = all.filter((c) => atWar(s, p, c)).slice(0, OWN), friends = all.filter((c) => linked(s, p, c)).slice(0, OWN);
-  return [...new Set([...foes, ...friends, ...all])].slice(0, MOST);
+  const core = [...new Set([...foes, ...friends, ...all.slice(0, BIG)])], near = all.filter((c) => core.some((k) => k !== c && (atWar(s, c, k) || linked(s, c, k))));
+  return [...new Set([...core, ...near, ...all])].slice(0, MOST);
 }
 export interface Spot { id: number; x: number; y: number }
 /** Plätze in Prozent: rundum nach Himmelsrichtung der Hauptstadt sortiert, Abstand nach Beziehung. */
