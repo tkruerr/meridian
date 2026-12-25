@@ -302,6 +302,8 @@ Herrscht lange Ruhe auf der Welt, werden die Bots nach dem ersten Jahr mutiger u
 
 Lehnst du die Unterwerfung ab, stellt der Sieger nach etwa 10 Tagen einmal **harte Friedensbedingungen** (etwa Gold, Abrüstung, Reparationen). Hält er schon mehr als zwei Drittel deines Landes, gibt er dir dafür die Gebiete rund um deine Hauptstadt zurück, bis dir ein Drittel bleibt. Nur die angriffslustigsten Länder verzichten darauf.
 
+Beim **Haushalt** rechnen die Bots mit dem, was wirklich übrig bleibt: Vasallen ziehen den Tribut ab, Verlierer die Reparationen. Wer auf einem großen Schatz sitzt, gibt ihn für Heer und Ausbau aus.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.
