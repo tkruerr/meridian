@@ -283,6 +283,7 @@ function bulletin(e: GameEvent, p: number): void {
     if (e.what === 'back') show('dawn', t('bl_back'), t('bl_backText'), [p], false);
     else show('land', t('bl_exile', { c: name(p) }), e.by >= 0 ? t('bl_exileText', { c: name(e.by) }) : '', e.by >= 0 ? [p, e.by] : [p], true);
   }
+  else if (e.type === 'rival' && e.on && e.to === p) show('land', t('bl_rival', { c: name(e.from) }), t('bl_rivalText'), [e.from, p], true);
   else if (e.type === 'era' && e.what === 'legacy') show('dawn', t('bl_era', { id: t('er_' + e.id) }), t('bl_eraText', { n: e.place }), [p], false);
   else if (e.type === 'era' && e.what === 'title' && e.country === p) show('dawn', t('bl_title', { id: t('er_' + e.id) }), t('bl_titleText'), [p], false);
   else if (e.type === 'strike' && e.kind === 'nuke' && !e.shot) show('air', t('bl_nuke', { c: name(e.on) }), t('bl_nukeText', { c: name(e.by) }), [e.by, e.on], true);
@@ -1891,7 +1892,7 @@ function landFacts(c: number): string {
   const nature = k.aggression >= 0.75 ? 'warlike' : k.aggression <= 0.4 ? 'peaceful' : 'balanced';
   const status = k.overlord === p ? t('st_vassal') : s.countries[p].overlord === c ? t('st_overlord') : allied(s, p, c) ? t('st_ally') : k.overlord >= 0 ? t('st_vassalOf', { o: name(k.overlord) }) : '';
   const chip = (text: string, cls = '', tip = '') => `<span class="${cls}" title="${esc(tip)}">${esc(text)}</span>`;
-  out += `<div class="chips">${status ? chip(status, 'gold') : ''}${chip(t(strengthWord(c, p)), '', t('strengthHint'))}${chip(t('nature_' + nature), nature === 'warlike' ? 'bad' : nature === 'peaceful' ? 'good' : '', t('natureHint'))}${chip(t('style_' + styleOf(s, c)), '', t('styleTip_' + styleOf(s, c)))}${atWar(s, p, c) ? chip(t('atWar'), 'bad') : hasTruce(s, p, c) ? chip(t('truce')) : ''}</div>`;
+  out += `<div class="chips">${status ? chip(status, 'gold') : ''}${k.rival === p ? chip(t('rival'), 'bad', t('rivalHint')) : ''}${chip(t(strengthWord(c, p)), '', t('strengthHint'))}${chip(t('nature_' + nature), nature === 'warlike' ? 'bad' : nature === 'peaceful' ? 'good' : '', t('natureHint'))}${chip(t('style_' + styleOf(s, c)), '', t('styleTip_' + styleOf(s, c)))}${atWar(s, p, c) ? chip(t('atWar'), 'bad') : hasTruce(s, p, c) ? chip(t('truce')) : ''}</div>`;
   return atWar(s, p, c) ? `${out}<dl>${warRow(c)}</dl>` : out;
 }
 
