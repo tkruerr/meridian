@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, enemiesOf, sdChance, sdFights, TECHS, tick } from '../src/sim';
+import { afterOpen, aimAsk, answerOpen, applyCommand, mottoOpen, createGame, enemiesOf, sdChance, sdFights, TECHS, tick } from '../src/sim';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 it('Spieltempo', () => {
   const scn = buildScenario(rd('modern'), rd('modern-extras')), out: string[] = [];
@@ -21,6 +21,10 @@ it('Spieltempo', () => {
       if (s.ambitionOffer?.length) now.add('Reichsziel');
       if (s.showdown) now.add('Machtprobe');
       if (s.crisis) now.add('Weltkrise');
+      if (mottoOpen(s)) { now.add('Losung'); applyCommand(s, p, { t: 'motto', id: s.year!.last === 'work' ? 'mind' : 'work' }); }
+      if (answerOpen(s)) { now.add('Weltereignis'); applyCommand(s, p, { t: 'answer', id: 'none' }); }
+      if (afterOpen(s)) { now.add('Kriegsbericht'); applyCommand(s, p, { t: 'aftermath', id: 'none' }); }
+      if (aimAsk(s) >= 0) { now.add('Kriegsziel'); applyCommand(s, p, { t: 'warAim', foe: aimAsk(s), id: 'none' }); }
       for (const d of s.tributeDemands ?? []) if (d.to === p) now.add('Tribut');
       if (enemiesOf(s, p).length) now.add('Krieg');
       if (!k.research) now.add('Forschung');
