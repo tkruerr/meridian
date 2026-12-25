@@ -64,6 +64,8 @@ export * from './drill';
 export * from './loom';
 export * from './tradewar';
 export * from './pinch';
+export { BLOW_DAYS, BLOW_FAIL, BLOW_STAB, blowNeed, RUMOR_DAYS, RUMOR_REL, rumorChance, WEDGE_ACTS, wedgeBlock, wedgeCost, wedgeOpen, wedgeWins } from './wedge';
+export { EAGER_DAYS, stillEager } from './actions';
 export { clearGold, CLEAR_STAB, perilBlock, perilMen, perilOpen, reliefFor, WATCH_STAB, watchCost, watchMen } from './peril';
 export * from './cold';
 export * from './clash';

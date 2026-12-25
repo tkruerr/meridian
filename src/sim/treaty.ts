@@ -2,7 +2,7 @@
 // jede Forderung kostet Punkte, jedes Zugeständnis bringt welche. Geht die Rechnung auf, unterschreibt die KI.
 // Dieselben Klauseln benutzt das Ultimatum (ultimatum.ts), nur ohne Krieg.
 
-import { aiAcceptsPeace, makePeace, returnLand, vassalize, canVassalize, warScore } from './actions';
+import { EAGER_PRICE, stillEager, aiAcceptsPeace, makePeace, returnLand, vassalize, canVassalize, warScore } from './actions';
 import { cityAt } from './cities';
 import { bump } from './counters';
 import { addRelation, addThreat, alliesOf, breakAlliance } from './diplomacy';
@@ -134,7 +134,7 @@ export function treatyBudget(s: GameState, by: number, on: number): number {
   if (!war) return -100;
   const k = s.countries[on], days = s.day - war.start;
   const v = Math.round(-100 * warScore(s, war, on) + 5 + 25 * (k.weary ?? 0) + (days > 900 ? 10 : 0));
-  return (aiAcceptsPeace(s, on, by) ? Math.max(0, v) : Math.min(-1, v)) + aimCredit(s, by, on);
+  return (aiAcceptsPeace(s, on, by) ? Math.max(0, v) : Math.min(stillEager(s, war, on) ? -EAGER_PRICE : -1, v)) + aimCredit(s, by, on);
 }
 
 /** Rest nach Abzug aller Klauseln: ab 0 unterschreibt die KI. */

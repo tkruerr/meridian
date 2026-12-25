@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-mehrere-fronten",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Krieg an mehreren Fronten",
+      "en": "War on several fronts"
+    },
+    "text": {
+      "de": "Kämpfen mehrere Länder gegen dich, brich den unwilligsten Gegner heraus: mit Gold, mit Gerüchten oder mit schnellen Siegen.",
+      "en": "When several countries fight you, break the least willing one out: with gold, with rumours or with quick victories."
+    }
+  },
+  {
     "id": "2026-12-25-kaufmannsrepublik",
     "date": "2026-12-25",
     "image": "sea",

@@ -331,6 +331,16 @@ export const deFront = {
   ev_pi_start: '{{c}} schließt seinen Markt für deine Waren.', ev_pi_over: '{{c}} öffnet seinen Markt wieder.', ev_pi_off: 'Die Handelssperre durch {{c}} ist hinfällig.', ev_pi_yield: 'Du lenkst ein, {{c}} hebt die Sperre auf.', ev_pi_route: 'Deine Händler finden neue Märkte.', ev_pi_back: 'Du sperrst jetzt auch Waren aus {{c}} aus.',
   ch_merchant: 'Kaufmannsrepublik', chd_merchant: 'Die Niederlande kämpfen mit Verträgen statt Kanonen. Bring zwei von drei Ländern im Handelskrieg zum Einlenken: Deutschland, Belgien, Großbritannien. Erklärst du einen Krieg, ist es vorbei. Frist: {{n}} Jahre.',
   mi_squeeze: 'Gewinne einen Handelskrieg gegen ein Land mit mindestens einem Viertel deines Einkommens', a_squeeze: 'Am längeren Hebel', ad_squeeze: 'Einen Handelskrieg gewonnen', a_tycoon: 'Wirtschaftsmacht', ad_tycoon: 'Vier Handelskriege gewonnen', a_saviour: 'Retter der Städte', ad_saviour: 'Drei Städte in Gefahr gehalten',
+  wd: 'Krieg an mehreren Fronten', wd_t: 'Du kämpfst gegen {{n}} Länder zugleich. {{c}} ({{m}} Mann gegen deine {{o}}) steht nicht mit ganzem Herzen an der Seite von {{h}}. Holst du das Land aus dem Krieg?',
+  wd_buy: 'Frieden erkaufen', wd_buy_s: '{{c}} geht sofort nach Hause. Kostet {{v}} Gold.',
+  wd_rumor: 'Zwietracht säen', wd_rumor_s: 'Gerüchte über {{h}}: In {{d}} Tagen steigt {{c}} mit {{p}} % Aussicht aus. Sonst Beziehung {{r}}. Kostet {{v}} Gold.',
+  wd_blow: 'Hart zuschlagen', wd_blow_s: 'Gewinne in {{b}} Tagen {{k}} Schlachten gegen {{c}}, dann gibt das Land auf und deine Stabilität steigt ({{g}}). Sonst Stabilität {{f}}.', wd_blow_1: 'Gewinne in {{b}} Tagen eine Schlacht gegen {{c}}, dann gibt das Land auf und deine Stabilität steigt ({{g}}). Sonst Stabilität {{f}}.',
+  wd_none: 'Gegen alle weiterkämpfen',
+  ev_wd_start: '{{c}} zweifelt am Krieg an der Seite von {{h}}.', ev_wd_rumor: 'In {{c}} machen Gerüchte über {{h}} die Runde.', ev_wd_blow: 'Alle Kraft gegen {{c}}: Dieser Gegner soll zuerst fallen.',
+  ev_wd_out_buy: '{{c}} nimmt dein Gold und zieht sich aus dem Krieg zurück.', ev_wd_out_rumor: '{{c}} traut {{h}} nicht mehr und steigt aus dem Krieg aus.', ev_wd_out_blow: 'Nach der Niederlage hat {{c}} genug und verlässt den Krieg.',
+  ev_wd_fail_rumor: '{{c}} hat deine Gerüchte durchschaut und kämpft weiter.', ev_wd_fail_blow: 'Der schnelle Sieg über {{c}} ist ausgeblieben.',
+  sit_wd_rumor: 'Gerüchte in {{c}}: Entscheidung am {{date}}', sit_wd_blow: 'Hart zuschlagen gegen {{c}}: {{a}} von {{b}} Schlachten gewonnen, Frist {{date}}',
+  trEager: '{{c}} ist gerade erst in den Krieg gezogen. In den ersten {{d}} Tagen gibt es ohne Zugeständnis keinen Frieden, solange der Krieg für das Land gut läuft.',
 };
 
 export const enFront: typeof deFront = {
@@ -664,4 +674,14 @@ export const enFront: typeof deFront = {
   ev_pi_start: '{{c}} closes its market to your goods.', ev_pi_over: '{{c}} opens its market again.', ev_pi_off: 'The embargo by {{c}} no longer applies.', ev_pi_yield: 'You give in, {{c}} lifts the embargo.', ev_pi_route: 'Your merchants find new markets.', ev_pi_back: 'You now shut out goods from {{c}} too.',
   ch_merchant: 'Merchant republic', chd_merchant: 'The Netherlands fight with contracts instead of cannons. Make two of three countries give in to a trade war: Germany, Belgium, Great Britain. Declaring a war ends it. Time limit: {{n}} years.',
   mi_squeeze: 'Win a trade war against a country with at least a quarter of your income', a_squeeze: 'The longer lever', ad_squeeze: 'Won a trade war', a_tycoon: 'Economic power', ad_tycoon: 'Won four trade wars', a_saviour: 'Saviour of cities', ad_saviour: 'Held three cities in danger',
+  wd: 'War on several fronts', wd_t: 'You are fighting {{n}} countries at once. {{c}} ({{m}} men against your {{o}}) stands only half-heartedly beside {{h}}. Will you get it out of the war?',
+  wd_buy: 'Buy peace', wd_buy_s: '{{c}} goes home at once. Costs {{v}} gold.',
+  wd_rumor: 'Sow discord', wd_rumor_s: 'Rumours about {{h}}: in {{d}} days {{c}} drops out with a {{p}} % chance. Otherwise relations {{r}}. Costs {{v}} gold.',
+  wd_blow: 'Strike hard', wd_blow_s: 'Win {{k}} battles against {{c}} within {{b}} days and it gives up, and your stability rises ({{g}}). Otherwise stability {{f}}.', wd_blow_1: 'Win one battle against {{c}} within {{b}} days and it gives up, and your stability rises ({{g}}). Otherwise stability {{f}}.',
+  wd_none: 'Fight on against all of them',
+  ev_wd_start: '{{c}} has doubts about the war beside {{h}}.', ev_wd_rumor: 'Rumours about {{h}} are spreading in {{c}}.', ev_wd_blow: 'All strength against {{c}}: this enemy shall fall first.',
+  ev_wd_out_buy: '{{c}} takes your gold and withdraws from the war.', ev_wd_out_rumor: '{{c}} no longer trusts {{h}} and leaves the war.', ev_wd_out_blow: 'After its defeat {{c}} has had enough and leaves the war.',
+  ev_wd_fail_rumor: '{{c}} has seen through your rumours and fights on.', ev_wd_fail_blow: 'The quick victory over {{c}} did not come.',
+  sit_wd_rumor: 'Rumours in {{c}}: decision on {{date}}', sit_wd_blow: 'Striking hard at {{c}}: {{a}} of {{b}} battles won, deadline {{date}}',
+  trEager: '{{c}} has only just gone to war. For the first {{d}} days there is no peace without a concession, as long as the war goes well for it.',
 };

@@ -1,7 +1,7 @@
 // Oberfläche der Verträge: Friedensverhandlung im Krieg, Ultimatum im Frieden, laufende Vertragspflichten.
 // Die Auswahl der Klauseln lebt nur hier; erst „Vertrag vorlegen“ macht daraus einen Befehl.
 
-import { CLAIM_DAYS, DISARM_SHARE, REPAR_SHARE, TREATY_YEARS, ULT_DAYS, atWar, borderLand, cityLand, clauseCost, clauseGold, clauseOptions, clauseTech, isGive, aiAcceptsPeace, enemiesOf, findWar, coldWar, massed, offeredDeal, rumpLand, treatyBudget, treatyRest, ultimatumAnswer, ultimatumBlock, ultimatumOptions, type Clause, type Command, type GameState } from '../sim';
+import { CLAIM_DAYS, DISARM_SHARE, REPAR_SHARE, TREATY_YEARS, ULT_DAYS, atWar, borderLand, cityLand, clauseCost, clauseGold, clauseOptions, clauseTech, isGive, aiAcceptsPeace, EAGER_DAYS, stillEager, enemiesOf, findWar, coldWar, massed, offeredDeal, rumpLand, treatyBudget, treatyRest, ultimatumAnswer, ultimatumBlock, ultimatumOptions, type Clause, type Command, type GameState } from '../sim';
 import { topicHtml } from './art';
 import { flagHtml } from './flags';
 import { t } from './i18n';
@@ -47,6 +47,7 @@ function treatyHtml(c: WinCtx, on: number): string {
   return `<p class="hint">${esc(t('trBudget', { v: plus(budget) || '0' }))}</p>
     <p class="hint">${esc(t('trWant'))}</p><div class="row">${opt.filter((x) => !isGive(x)).map(chip).join('')}</div>
     ${gives.length ? `<p class="hint">${esc(t('trGive'))}</p><div class="row">${gives.map(chip).join('')}</div>` : ''}
+    ${stillEager(s, findWar(s, p, on)!, on) ? `<p class="hint">${esc(t('trEager', { c: c.name(on), d: EAGER_DAYS }))}</p>` : ''}
     <div class="row">${cmd(c, `${c.icon('Handshake')}${esc(t('trSend'))}`, { t: 'treaty', target: on, list: draft }, rest < 0, rest < 0 ? t('trNo', { v: -rest }) : t('trYes'))}</div>
     <p class="hint ${rest < 0 ? 'bad' : 'good'}">${esc(rest < 0 ? t('trNo', { v: -rest }) : t(draft.length ? 'trYes' : 'trPlain'))}</p>`;
 }
