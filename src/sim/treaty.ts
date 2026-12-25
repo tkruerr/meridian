@@ -2,6 +2,7 @@
 // jede Forderung kostet Punkte, jedes Zugeständnis bringt welche. Geht die Rechnung auf, unterschreibt die KI.
 // Dieselben Klauseln benutzt das Ultimatum (ultimatum.ts), nur ohne Krieg.
 
+import { mateHolds, MATE_LOSS } from './mate';
 import { EAGER_PRICE, SURE_PRICE, stillConfident, stillEager, aiAcceptsPeace, makePeace, returnLand, vassalize, canVassalize, warScore } from './actions';
 import { cityAt } from './cities';
 import { bump } from './counters';
@@ -234,6 +235,8 @@ export function pickClauses(s: GameState, by: number, on: number, budget: number
 export function aiTreaty(s: GameState, id: number, e: number): boolean {
   const war = findWar(s, id, e);
   if (!war) return false;
+  // Ein Mitstreiter des Spielers lässt sich nicht herauskaufen, solange die Abmachung gilt
+  if (mateHolds(s, e, id) && warScore(s, war, e) > MATE_LOSS) { s.events.push({ type: 'peaceRejected', from: id, to: e }); return false; }
   const v = warScore(s, war, id);
   const by = v >= 0 ? id : e, on = v >= 0 ? e : id;
   // Will der Verlierer noch nicht, lohnt sich das Aufstellen der Forderungen nicht

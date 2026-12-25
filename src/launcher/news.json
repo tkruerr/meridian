@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-mitstreiter",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Gemeinsam angreifen",
+      "en": "Attack together"
+    },
+    "text": {
+      "de": "Im geheimen Kriegsplan kannst du jetzt ein anderes Land als Mitstreiter gewinnen. Es greift am selben Tag mit an, gegen Gold im Voraus oder einen Anteil nach dem Sieg. Ob du dein Versprechen hältst, entscheidest du, wenn der Krieg gewonnen ist.",
+      "en": "In the secret war plan you can now win another country as a partner. It attacks on the same day, for gold up front or a share after victory. Whether you keep your promise is up to you once the war is won."
+    }
+  },
+  {
     "id": "2026-12-25-freunde",
     "date": "2026-12-25",
     "image": "dawn",

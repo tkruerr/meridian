@@ -31,13 +31,14 @@ import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
 import { ringSituation } from './ui/ring';
 import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
-import { bestBuild, bestPact, bestTarget, friendSteps, neighborRisk } from './sim';
+import { bestBuild, bestPact, bestTarget, friendSteps, mateDue, neighborRisk } from './sim';
 import { canAskMore, ripePeace } from './ui/harvest';
 import { bestGuard, bestStrike, type Move } from './ui/tactics';
 import { bestSpend, buyRemedy, calmRemedy, purseRemedy } from './sim';
 import { lineKey, pickLines, unhushed } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
+import { mateCard } from './ui/mate';
 import { schemeSituation } from './ui/warplan';
 import { deputyText } from './ui/deputy';
 import { spaceCard, spaceCardOpen, spaceSituation } from './ui/space';
@@ -483,6 +484,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'found': key = 'ev_nc_' + e.how; raw = { city: cityName(s, e.city, lang()) }; cls = 'good'; break;
       case 'base': key = 'ev_bz_' + e.how; ids = { c: e.host }; raw = { what: cityName(s, e.city, lang()) }; cls = e.how === 'ready' ? 'good' : e.how === 'out' || e.how === 'lost' ? 'bad' : ''; break;
       case 'strait': key = 'ev_sz_' + e.how; ids = e.by >= 0 ? { c: e.by } : {}; keys = { what: 'sz_' + e.id }; cls = e.how === 'got' || e.how === 'open' ? 'good' : e.how === 'taken' ? '' : 'bad'; break;
+      case 'mate': key = 'ev_mt_' + e.how; ids = { h: e.c, c: e.foe }; cls = e.how === 'off' || e.how === 'lied' ? 'bad' : e.how === 'join' ? 'good' : ''; break;
       case 'scheme': key = 'ev_wp_' + e.how; ids = { c: e.foe, ...(e.by !== undefined ? { h: e.by } : {}) }; if (e.id) keys = { what: 'wp_' + e.id }; cls = e.how === 'out' ? 'bad' : e.how === 'hit' || e.how === 'step' ? 'good' : ''; if (e.by !== undefined) key = 'ev_wp_isolate'; break;
       case 'deputy': key = 'ev_deputy'; raw = { what: deputyText(e, name) }; cls = ''; break;
       case 'space': if (['first', 'second', 'burst', 'wreck', 'foeFirst', 'foeSecond', 'foeFail'].includes(e.how)) { const by = e.how.startsWith('foe') ? e.by ?? -1 : p; if (by >= 0) view.markLaunch(s.countries[by].capital, e.how === 'burst' || e.how === 'wreck' || e.how === 'foeFail'); }
@@ -699,6 +701,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'found': return e.how === 'done' || e.how === 'seat' ? 'triumph' : 'notify';
     case 'base': return e.how === 'out' || e.how === 'lost' ? 'alarm' : 'notify';
     case 'strait': return e.how === 'taken' ? null : e.how === 'shut' || e.how === 'lost' ? 'alarm' : 'notify';
+    case 'mate': return e.how === 'join' ? 'war' : 'notify';
     case 'scheme': return e.how === 'out' ? 'alarm' : 'notify';
     case 'space': return e.how === 'first' ? 'triumph' : e.how === 'burst' || e.how === 'wreck' || e.how === 'leak' ? 'alarm' : 'notify';
     case 'firm': return e.how === 'top' ? 'triumph' : e.how === 'slump' || e.how === 'bust' || e.how === 'lost' ? 'alarm' : 'notify';
@@ -1536,6 +1539,7 @@ function render() {
     } else if (s.player >= 0 && !gameOver && mottoOpen(s) && !selected.size && view.selectedCountry < 0) card = yearCard(winCtx(), fxText);
     else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && answerOpen(s)) card = answerCard(winCtx());
     else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && captureOpen(s)) card = captureCard(winCtx());
+    else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && mateDue(s)) card = mateCard(winCtx());
     else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && afterOpen(s)) card = aftermathCard(winCtx());
     else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && aimAsk(s) >= 0) card = warAimCard(winCtx(), aimAsk(s));
     else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && openingDue(s)) card = openingCard(winCtx());
@@ -1711,7 +1715,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'showdown': case 'cold': case 'loom': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
+    case 'showdown': case 'cold': case 'loom': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;

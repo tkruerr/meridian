@@ -106,7 +106,7 @@ export function schemeStep(s: GameState): void {
   if (x.hit) { if (s.day > x.hit || !atWar(s, p, x.foe)) end(s, 'over'); return; }
   if (atWar(s, p, x.foe)) {
     delete x.doing;
-    if (!x.done.length) { end(s, 'off'); return; }
+    if (!x.done.length && s.mate?.foe !== x.foe) { end(s, 'off'); return; }
     x.hit = s.day + SCHEME_FIGHT;
     if (!x.out && x.done.length >= 3) bump(s, 'schemes');
     s.events.push({ type: 'scheme', how: 'hit', foe: x.foe });
