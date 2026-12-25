@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-bots",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Klügere Gegner",
+      "en": "Smarter opponents"
+    },
+    "text": {
+      "de": "Bots sammeln Truppen, greifen gemeinsam an und halten zu ihren Freunden. Vor einem Aufmarsch an deiner Grenze wirst du gewarnt.",
+      "en": "Bots mass troops, attack together and stand by their friends. You are warned before a build-up on your border."
+    }
+  },
+  {
     "id": "2026-12-25-launcher",
     "date": "2026-12-25",
     "image": "air",

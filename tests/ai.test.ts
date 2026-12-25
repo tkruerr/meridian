@@ -1,7 +1,7 @@
 // Bots: messbar stärker als die eingefrorene erste KI, planen Kriege, bleiben berechenbar.
 import { describe, expect, it } from 'vitest';
 import { duels, scenario } from '../tools/arena';
-import { createGame, loadGame, saveGame, tick } from '../src/sim';
+import { applyCommand, createGame, loadGame, saveGame, tick } from '../src/sim';
 import { DEFAULT_PARAMS } from '../src/sim/ai-params';
 import { warPlan } from '../src/sim/ai-war';
 import { atWar } from '../src/sim/state';
@@ -37,6 +37,24 @@ describe('Bots', () => {
     }
     expect(seen).toBeGreaterThan(0);
     if (war) expect(war - seen).toBeGreaterThanOrEqual(12);
+  });
+
+  it('führen freigegebene Spielerarmeen, achten aber die Haltung, die der Spieler vorgibt', () => {
+    const s = createGame(scenario(), 3, { aiAggression: 0 });
+    const id = (t: string) => s.countries.findIndex((c) => c.tag === t), de = (s.player = id('DEU'));
+    for (let k = 0; k < 4; k++) applyCommand(s, de, { t: 'recruit' });
+    const mine = s.armies.filter((a) => a.owner === de), manual = mine[0], idle = mine[1];
+    applyCommand(s, de, { t: 'auto', ids: mine.filter((a) => a !== idle).map((a) => a.id), on: true });
+    applyCommand(s, de, { t: 'stance', ids: [manual.id], stance: 'hold' });
+    applyCommand(s, de, { t: 'declareWar', target: id('CZE') });
+    let own = false;
+    for (let d = 0; d < 60; d++) {
+      tick(s);
+      own ||= s.armies.some((a) => a.owner === de && a.ownStance);
+      if (s.armies.includes(manual)) expect(manual.stance).toBe('hold');
+      if (s.armies.includes(idle) && !idle.retreating) expect(idle.next).toBe(-1); // nicht freigegeben: bleibt stehen
+    }
+    expect(own).toBe(true);
   });
 
   it('spielen dieselbe Welt immer gleich', () => {
