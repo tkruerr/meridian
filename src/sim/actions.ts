@@ -53,7 +53,7 @@ import {
 import { cellDistance, neighbor } from './grid';
 import { NAVAL, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
-import type { Army, BuildingId, CourseId, GameState, GeneralTrait, MotionKind, ProjectId, Res, SpyOp, StrikeKind, UnitKind, War } from './types';
+import type { Army, BuildingId, CourseId, GameState, GeneralTrait, MotionKind, OpId, ProjectId, Res, SpyOp, Stance, StrikeKind, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { answerTribute, demandTribute } from './tribute';
 import { incite } from './revolt';
@@ -69,6 +69,7 @@ import { cancelTrade, makeDeal, makePact } from './trade';
 import { buyWeapon, strike } from './strikes';
 import { startSpy } from './spy';
 import { lobby, propose, vote } from './council';
+import { setStance, startOp } from './front';
 import { swapMission } from './missions';
 import { inheritWonders, startWonder } from './wonders';
 
@@ -105,6 +106,8 @@ export type Command =
   | { t: 'motion'; kind: MotionKind; target: number }
   | { t: 'wonder'; id: string }
   | { t: 'swapMission'; i: number }
+  | { t: 'stance'; ids: number[]; stance: Stance | '' }
+  | { t: 'op'; op: OpId; ids?: number[]; target?: number }
   | { t: 'move'; ids: number[]; cell: number }
   | { t: 'auto'; ids: number[]; on: boolean; focus?: number }
   | { t: 'stop'; ids: number[] }
@@ -167,6 +170,10 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && lobby(s);
     case 'motion':
       return propose(s, who, cmd.kind, cmd.target);
+    case 'stance':
+      return !!s.cities && setStance(s, who, cmd.ids, cmd.stance);
+    case 'op':
+      return startOp(s, who, cmd.op, cmd.ids, cmd.target);
     case 'swapMission':
       return who === s.player && swapMission(s, cmd.i);
     case 'wonder':
@@ -797,7 +804,7 @@ export function splitArmy(s: GameState, who: number, id: number): boolean {
   if (!a || a.strength < 2 * MIN_RECRUIT) return false;
   const half = Math.floor(a.strength / 2);
   a.strength -= half;
-  const twin: Army = { ...a, id: s.nextArmyId++, strength: half, path: [], next: -1, progress: 0 };
+  const twin: Army = { ...a, ...(a.op ? { op: { ...a.op } } : {}), id: s.nextArmyId++, strength: half, path: [], next: -1, progress: 0 };
   delete twin.gen; // der General bleibt bei seiner Armee
   s.armies.push(twin);
   return true;
