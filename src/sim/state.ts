@@ -24,7 +24,7 @@ import {
   techFromDev,
   COLD_DAYS,
 } from './balance';
-import { cellLat, wrapX } from './grid';
+import { cellDistance, cellLat, wrapX } from './grid';
 import { continentOf } from './continents';
 import { hashString } from './rng';
 import { relBaseline } from './diplomacy';
@@ -523,3 +523,12 @@ export function updateGeography(s: GameState): void {
     for (let j = 0; j < n; j++) if (nb[id * n + j]) st.neighbors.push(j);
   }
 }
+/** Fehlt das Gold für einen Preis? Was nichts kostet, geht auch mit Schulden. */
+export const lacks = (s: GameState, c: number, cost: number): boolean => cost > 0 && s.countries[c].treasury < cost;
+/** Wie nah zwei Länder einander sind: Nachbarn 1, sonst nach dem Abstand der Hauptstädte bis fast 0. */
+export function nearness(s: GameState, a: number, b: number): number {
+  if (s.stats[a].neighbors.includes(b)) return 1;
+  const x = s.countries[a].capital, y = s.countries[b].capital;
+  return x < 0 || y < 0 ? 0 : 1 / (1 + (cellDistance(x, y, s.W) / NEAR_CELLS) ** 3);
+}
+const NEAR_CELLS = 35;

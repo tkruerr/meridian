@@ -9,6 +9,7 @@ import { atWar, enemiesOf } from './state';
 import { applyEffect, moreDilemma, MORE_DILEMMAS, type Effect } from './dilemma-more';
 import { LAGE } from './dilemma-lage';
 import { STORY_SHARE, dueSequel, openStory, planSequel, storyDef } from './story';
+import { borderLand } from './treaty';
 import { NONE, type GameState } from './types';
 
 export const DILEMMA_KINDS = ['harvest', 'refugees', 'festival', 'reform', 'incident', 'trade'] as const;
@@ -54,6 +55,7 @@ function neighbour(s: GameState, p: number, r: number, peaceful: boolean, who?: 
   return list.length ? list[Math.floor(r * list.length)] : -1;
 }
 
+const LAND_ONLY = ['town', 'dam', 'border', 'incident']; // davon kann ein Inselland mit seinem Nachbarn jenseits des Meeres nichts erzählen
 function pick(s: GameState): Dilemma | null {
   const p = s.player, k = s.countries[p];
   const r = hash(s.day, p + 7), r2 = hash(s.day + 1, p + 11);
@@ -61,9 +63,10 @@ function pick(s: GameState): Dilemma | null {
   if ((k.weary ?? 0) >= 0.1 || k.threat >= 15) ok.push('festival');
   if (s.armies.some((a) => a.owner === p)) ok.push('reform');
   const other = neighbour(s, p, r2, false);
-  if (other >= 0) ok.push('incident', 'trade');
+  const sea = other >= 0 && !!s.cities && !borderLand(s, p, other).length, fits = (x: { kind: string }) => !sea || !LAND_ONLY.includes(x.kind);
+  if (other >= 0) ok.push(...(sea ? [] : (['incident'] as const)), 'trade');
   if (s.cities && hash(s.day + 5, p + 17) < STORY_SHARE) {
-    const st = openStory(s, r, other >= 0);
+    const st = openStory(s, r, other >= 0, fits);
     if (st) return { kind: st.kind, other: st.other ? other : -1, until: s.day + DILEMMA_DAYS };
   }
   if (s.cities && hash(s.day + 8, p + 19) < LAGE_SHARE) {
@@ -73,7 +76,7 @@ function pick(s: GameState): Dilemma | null {
   }
   const fresh = ok.filter((x) => !s.seen?.includes(x));
   if (s.cities && (hash(s.day + 2, p + 13) < 0.8 || !fresh.length)) {
-    const all = MORE_DILEMMAS.filter((d) => (!d.other || other >= 0) && (!d.when || d.when(s, p))), unseen = all.filter((d) => !s.seen?.includes(d.kind)), more = unseen.length ? unseen : all.sort((x, y) => s.seen!.lastIndexOf(x.kind) - s.seen!.lastIndexOf(y.kind)).slice(0, 5);
+    const all = MORE_DILEMMAS.filter((d) => (!d.other || other >= 0) && fits(d) && (!d.when || d.when(s, p))), unseen = all.filter((d) => !s.seen?.includes(d.kind)), more = unseen.length ? unseen : all.sort((x, y) => s.seen!.lastIndexOf(x.kind) - s.seen!.lastIndexOf(y.kind)).slice(0, 5);
     const m = more[Math.floor(r * more.length)];
     return { kind: m.kind, other: m.other ? other : -1, until: s.day + DILEMMA_DAYS };
   }

@@ -3,6 +3,7 @@
 // Kompromiss aus oder erhöht den Einsatz. Gibt nach der dritten Runde niemand nach, kann daraus Krieg werden.
 // Auswahl ohne Zufallsstrom der Simulation, damit KI und Kriege der anderen unverändert bleiben.
 
+import { borderLand } from './treaty';
 import { declareWar } from './actions';
 import { power } from './ai-diplomacy';
 import { styleOf } from './ai-style';
@@ -10,7 +11,7 @@ import { bump } from './counters';
 import { addRelation, addThreat, linked, relation } from './diplomacy';
 import { quiet } from './pace';
 import { addStab } from './realm';
-import { atWar, enemiesOf, hasTruce } from './state';
+import { atWar, enemiesOf, hasTruce, nearness } from './state';
 import type { GameState, Showdown, ShowdownStake } from './types';
 
 export const SD_FIRST = 240, SD_GAP = 330, SD_SPREAD = 300, SD_DAYS = 30, SD_ROUNDS = 3;
@@ -94,6 +95,7 @@ export function showdownAct(s: GameState, act: ShowdownAct): boolean {
   else end(s, d, 'won');
   return true;
 }
+const THIRD_NEAR = 0.15; // um Ruanda streitet Schweden nicht
 /** Rivale für die nächste Machtprobe: Nachbar oder Land vergleichbarer Stärke, kein Freund. */
 function rival(s: GameState): number {
   const p = s.player, me = power(s, p), near = new Set(s.stats[p].neighbors);
@@ -103,7 +105,7 @@ function rival(s: GameState): number {
     const r = power(s, c.id) / Math.max(1, me), rel = relation(s, p, c.id);
     if (s.stats[c.id].pop < 0.05 * s.stats[p].pop) continue; // kein Kräftemessen mit Zwergstaaten
     if (r < 0.4 || r > 2.5 || rel > 35 || (!near.has(c.id) && r < 0.8)) continue;
-    list.push({ c: c.id, w: (near.has(c.id) ? 3 : 1) * (1 + Math.max(0, 20 - rel) / 40) });
+    list.push({ c: c.id, w: (near.has(c.id) ? 3 : nearness(s, p, c.id)) * (1 + Math.max(0, 20 - rel) / 40) });
   }
   let x = mix(s.day, p + 31 + (s.relSeed ?? 0)) * list.reduce((n, e) => n + e.w, 0);
   for (const e of list) if ((x -= e.w) <= 0) return e.c;
@@ -112,9 +114,9 @@ function rival(s: GameState): number {
 function start(s: GameState): void {
   const p = s.player, foe = rival(s);
   if (foe < 0) { s.nextShowdown = s.day + 60; return; }
-  const near = s.stats[p].neighbors.includes(foe);
+  const near = s.stats[p].neighbors.includes(foe) && borderLand(s, p, foe).length > 0;
   // Drittes Land: klein, frei, Nachbar von einem der beiden
-  const thirds = [...new Set([...s.stats[p].neighbors, ...s.stats[foe].neighbors])].filter((c) => c !== p && c !== foe && s.countries[c].alive && s.countries[c].overlord < 0 && power(s, c) < power(s, p));
+  const thirds = [...new Set([...s.stats[p].neighbors, ...s.stats[foe].neighbors])].filter((c) => c !== p && c !== foe && s.countries[c].alive && s.countries[c].overlord < 0 && power(s, c) < power(s, p) && nearness(s, p, c) >= THIRD_NEAR);
   const pool: ShowdownStake[] = [...(near ? (['border'] as const) : []), 'market', ...(thirds.length ? (['sphere'] as const) : [])];
   const stake = pool[Math.floor(mix(s.day + 3, foe) * pool.length)];
   const nerve = Math.round((mix(s.day + 11, foe * 3 + (s.relSeed ?? 0)) - 0.5) * 36) + STYLE_NERVE[styleOf(s, foe)];

@@ -4,7 +4,7 @@
 import { ARMY_SIZE } from './balance';
 import { addRelation, addThreat } from './diplomacy';
 import { addStab } from './realm';
-import { findWar, updateStats } from './state';
+import { findWar, updateStats, lacks } from './state';
 import type { AfterId, Aftermath, GameState, War } from './types';
 
 export const AFTER_IDS: readonly AfterId[] = ['parade', 'memorial', 'home', 'lessons'];
@@ -56,7 +56,7 @@ export const afterOpen = (s: GameState): boolean => !!s.aftermath && s.day > s.a
 export const afterCost = (s: GameState, id: AfterId): number => AFTER_COST[id] * Math.max(0.05, s.stats[s.player].income);
 export function afterBlock(s: GameState, id: AfterId): '' | 'gold' | 'won' {
   if (id === 'parade' && afterOutcome(s.aftermath!) !== 'won') return 'won';
-  return s.countries[s.player].treasury < afterCost(s, id) ? 'gold' : '';
+  return lacks(s, s.player, afterCost(s, id)) ? 'gold' : '';
 }
 export function setAftermath(s: GameState, id: AfterId | 'none'): boolean {
   if (!afterOpen(s)) return false;
