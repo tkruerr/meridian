@@ -36,6 +36,8 @@ export const ACHIEVEMENTS = [
   T('splitter', 'globe', (s) => counter(s, 'wedges') >= 3),
   T('engineer', 'gear', (s) => Object.keys(s.designs ?? {}).length >= 3),
   T('mogul', 'building', (s) => counter(s, 'firms') >= 1),
+  T('pioneer', 'rocket', (s) => counter(s, 'firsts') >= 1),
+  T('lander', 'rocket', (s) => s.space?.won[3] === 1),
   T('elected', 'star', (s) => counter(s, 'elections') >= 3),
   T('peacemaker', 'handshake', (s) => counter(s, 'mediated') >= 3),
   T('seawolf', 'anchor', (s) => counter(s, 'convoys') >= 3),
