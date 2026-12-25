@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-25-landung",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Angriffe übers Meer",
+      "en": "Attacks across the sea"
+    },
+    "text": {
+      "de": "Starke Länder planen jetzt auch Landungen auf nahen Inseln und Küsten. Deine Aufklärung warnt dich rechtzeitig.",
+      "en": "Strong countries now plan landings on nearby islands and coasts too. Your reconnaissance warns you in time."
+    }
+  },
+  {
     "id": "2026-12-25-fluesse",
     "date": "2026-12-25",
     "image": "land",

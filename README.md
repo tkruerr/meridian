@@ -268,6 +268,8 @@ Staatenbünde der Bots wählen ihren Schwerpunkt nach Spielstil und Gefahr und l
 
 Großmächte haben auch ferne Erzrivalen. Ein Rivale umwirbt deine Verbündeten: Pflege die Beziehungen zu ihnen, sonst wechseln sie die Seite. Mitglieder eines Staatenbunds bleiben treu.
 
+Inseln sind nicht mehr sicher: Mit klarer Übermacht plant ein Bot auch Landungen gegen nahe Länder übers Meer. Zwerginseln lässt er in Ruhe.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.
