@@ -56,6 +56,7 @@ import { polarStep } from './polar';
 import { beachStep } from './beach';
 import { roadStep } from './road';
 import { straitStep } from './strait';
+import { mateStep } from './mate';
 import { schemeStep } from './warplan';
 import { talksStep } from './mediate';
 import { legendStep } from './legend';
@@ -184,6 +185,7 @@ function worldSteps(s: GameState): void {
   bubbleStep(s);
   firmStep(s);
   spaceStep(s);
+  mateStep(s);
   schemeStep(s);
   straitStep(s);
   baseStep(s);

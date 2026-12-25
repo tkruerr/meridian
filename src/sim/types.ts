@@ -242,6 +242,8 @@ export type CampaignAct = 'tour' | 'gifts' | 'flag' | 'smear';
 export type StraitId = 'suez' | 'malacca' | 'hormuz' | 'panama' | 'bosporus' | 'gibraltar' | 'bab' | 'sund';
 export type StraitMode = 'free' | 'toll' | 'high';
 export type PrepId = 'scout' | 'stock' | 'ruse' | 'cause' | 'isolate' | 'hide';
+export type MateDeal = 'gold' | 'promise';
+export type MateAct = 'pay' | 'lie';
 export type DeputyArea = 'eco' | 'science' | 'home' | 'army' | 'abroad';
 export type SpaceAct = 'go' | 'rush' | 'no' | 'launch' | 'test' | 'steal' | 'joint' | 'mourn' | 'hush' | 'halt' | 'shut' | 'open';
 export type FirmKind = 'food' | 'arms' | 'motor' | 'chips' | 'ship' | 'energy';
@@ -423,6 +425,7 @@ export type GameEvent =
   | { type: 'wall'; how: 'start' | 'done' | 'drop' | 'broken'; foe: number; id?: WallWork }
   | { type: 'base'; how: 'rent' | 'ready' | 'left' | 'out' | 'lost'; city: number; host: number }
   | { type: 'strait'; how: 'got' | 'lost' | 'taken' | 'shut' | 'open'; id: StraitId; by: number }
+  | { type: 'mate'; how: 'ask' | 'join' | 'off' | 'none' | 'due' | 'paid' | 'lied'; c: number; foe: number }
   | { type: 'scheme'; how: 'start' | 'step' | 'out' | 'hit' | 'over' | 'drop' | 'off' | 'stale'; foe: number; id?: PrepId; by?: number }
   | { type: 'deputy'; area: DeputyArea; topic: string; act: string; what?: string; c?: number }
   | { type: 'space'; how: 'offer' | 'start' | 'pad' | 'first' | 'second' | 'burst' | 'wreck' | 'hushed' | 'leak' | 'foeFirst' | 'foeSecond' | 'foeFail'; stage: number; by?: number }
@@ -575,6 +578,8 @@ export interface GameState {
   bases?: { city: number; host: number; ready: number }[]; // Stützpunkte im Ausland (base.ts)
   scheme?: { foe: number; since: number; done: PrepId[]; doing?: { id: PrepId; until: number; sus: number }; sus: number; out?: number; hit?: number; bought?: number }; // geheimer Kriegsplan (warplan.ts)
   schemeNext?: number;
+  mate?: { c: number; foe: number; deal: MateDeal; gold: number; on?: number; size?: number; left?: number; due?: { gold: number; until: number } }; // Mitstreiter im Kriegsplan (mate.ts)
+  mateLied?: number; // Tag, an dem der Spieler einen Mitstreiter um seinen Anteil gebracht hat
   deputy?: { on: DeputyArea[]; log: { day: number; area: DeputyArea; topic: string; act: string; what?: string; c?: number }[] }; // abgegebene Aufgaben (deputy.ts)
   firms?: Firm[];
   firmAsk?: { how: 'found' | 'grow' | 'bid' | 'slump'; i: number; until: number; opts?: { kind: FirmKind; name: string; city: number }[]; by?: number };

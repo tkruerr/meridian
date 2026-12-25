@@ -76,6 +76,7 @@ import { promote } from './career';
 import { answerLost, campaign } from './election';
 import { meetFirm } from './firm';
 import { meetSpace } from './space';
+import { askMate, mateHolds, MATE_LOSS, settleMate } from './mate';
 import { setDeputy } from './deputy';
 import { leaveBase, rentBase } from './base';
 import { pickFrost } from './frost';
@@ -104,7 +105,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
+import type { MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -260,6 +261,8 @@ export type Command =
   | { t: 'strait'; id: StraitId; mode: StraitMode }
   | { t: 'bar'; id: StraitId; on: number; yes: boolean }
   | { t: 'scheme'; foe: number }
+  | { t: 'mate'; act: 'ask'; target: number; deal: MateDeal }
+  | { t: 'mate'; act: MateAct }
   | { t: 'prep'; id: PrepId | 'drop' }
   | { t: 'deputy'; area: DeputyArea; on: boolean }
   | { t: 'space'; act: SpaceAct }
@@ -370,6 +373,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'base': return who === s.player && (cmd.on ? rentBase(s, cmd.city) : leaveBase(s, cmd.city));
     case 'strait': return who === s.player && setStrait(s, cmd.id, cmd.mode);
     case 'bar': return who === s.player && barStrait(s, cmd.id, cmd.on, cmd.yes);
+    case 'mate': return who === s.player && (cmd.act === 'ask' ? askMate(s, cmd.target, cmd.deal) : settleMate(s, cmd.act));
     case 'scheme': return who === s.player && startScheme(s, cmd.foe);
     case 'prep': return who === s.player && (cmd.id === 'drop' ? dropScheme(s) : prepGo(s, cmd.id));
     case 'deputy': return who === s.player && setDeputy(s, cmd.area, cmd.on);
@@ -685,6 +689,7 @@ export function invest(s: GameState, c: number): boolean {
 
 /** Kann `overlord` das Land `v` unterwerfen? Nur kleinere, freie Länder; Vasallen halten keine eigenen Vasallen. */
 export function canVassalize(s: GameState, overlord: number, v: number): boolean {
+  if (mateHolds(s, overlord, v)) return false; // ein Mitstreiter nimmt dem Spieler die Beute nicht weg
   const o = s.countries[overlord], c = s.countries[v];
   return !!o && !!c && o.alive && c.alive && overlord !== v && o.overlord < 0 && c.overlord < 0 &&
     s.stats[v].pop < s.stats[overlord].pop; // Einwohner statt Fläche: Grönland macht Dänemark nicht größer als Deutschland
@@ -826,6 +831,7 @@ const LOYAL_DAYS = 300, LOYAL_LOSS = -0.3, LOYAL_WEARY = 0.5;
  * Er verliert selbst schwer, ist kriegsmüde, oder der Krieg dauert schon zu lange.
  */
 export function standsBy(s: GameState, war: War, c: number): boolean {
+  if (mateHolds(s, c, war.a === c ? war.b : war.a)) return warScore(s, war, c) > MATE_LOSS;
   if (war.help === undefined || war.a !== c || s.day - war.start >= LOYAL_DAYS || (s.countries[c].weary ?? 0) > LOYAL_WEARY) return false;
   return !!findWar(s, war.help, war.b) && warScore(s, war, c) > LOYAL_LOSS;
 }
