@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-umzingelt",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Herausforderung: Umzingelt",
+      "en": "Challenge: Surrounded"
+    },
+    "text": {
+      "de": "Vier Nachbarn greifen Deutschland gemeinsam an. Hol einen nach dem anderen aus dem Krieg. Dazu neue Aufträge und Erfolge.",
+      "en": "Four neighbours attack Germany together. Get them out of the war one by one. Plus new missions and achievements."
+    }
+  },
+  {
     "id": "2026-12-25-boersenfieber",
     "date": "2026-12-25",
     "image": "sea",

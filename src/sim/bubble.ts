@@ -57,7 +57,7 @@ export function meetBubble(s: GameState, act: BubbleAct): boolean {
     k.treasury += v;
     x.back = (x.back ?? 0) + v;
     x.parts *= 1 - share;
-    if (act === 'sell') { x.parts = 0; if (x.back >= 1.8 * x.paid) bump(s, 'bubbles'); }
+    if (act === 'sell') { x.parts = 0; if (x.back >= 1.8 * x.paid) bump(s, 'bubbles'); if (x.back > x.paid) bump(s, 'gains'); }
     s.events.push({ type: 'bubble', how: act, idea: x.idea, gold: v, paid: x.paid * (act === 'half' ? 0.5 : 1) });
   }
   delete x.ask;

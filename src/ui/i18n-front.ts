@@ -113,7 +113,7 @@ export const deFront = {
   xa_appeal: 'Aufruf im Radio', xad_appeal: 'Rückhalt +{{n}}.', xa_cells: 'Widerstand aufbauen', xad_cells: 'Rückhalt +{{n}}.', xa_arms: 'Waffen schmuggeln', xad_arms: 'Eine Armee mehr beim Aufstand ({{have}} von {{max}}).', xa_sabotage: 'Sabotage', xad_sabotage: 'Der Besatzer verliert 6 Stabilität, Rückhalt +{{n}}.', xFree: 'Kostenlos.',
   xRise: 'Zum Aufstand rufen ({{n}} Armeen)', xRiseHint: 'Die Besatzer werden überrascht und verlieren Moral. Am besten schlägst du los, wenn wenige Truppen im Land stehen und der Besatzer anderswo kämpft.', xQuit: 'Aufgeben', xb_wait: 'Nächste Aktion ab {{date}}.', xb_gold: 'Nicht genug Gold.', xb_full: 'Mehr Waffen lassen sich nicht verstecken.', xb_support: 'Dafür brauchst du {{n}} Rückhalt.', xb_no: 'Zurzeit nicht möglich.',
   ev_exile_start: 'Deine Regierung geht ins Exil nach {{c}}', ev_exile_back: 'Die Heimat erhebt sich, deine Regierung kehrt zurück', ev_exile_end: 'Die Exilregierung löst sich auf',
-  chTitle: 'Herausforderungen', chSub: 'Zwölf Partien mit Ziel und Sternen', chSum: '{{n}} von {{m}} Sternen', chStars: '{{n}} von 3 Sternen', chDec: '$1,$2',
+  chTitle: 'Herausforderungen', chSub: 'Dreizehn Partien mit Ziel und Sternen', chSum: '{{n}} von {{m}} Sternen', chStars: '{{n}} von 3 Sternen', chDec: '$1,$2',
   chHint: 'Jede Partie beginnt mit einer besonderen Lage und hat ein festes Ziel. Deine besten Sterne bleiben auf diesem Gerät.',
   chTime: 'Zwei Sterne in {{a}} Jahren, drei in {{b}}.', chRetry: 'Noch einmal versuchen', chNew: 'Bester Versuch bisher', prog_challenge: '{{v}} von {{t}}, noch {{n}} Tage', prog_chHold: 'noch {{n}} Tage durchhalten',
   goal_challenge: 'Herausforderung', goalDesc_challenge: 'Erfülle die Aufgabe innerhalb der Frist.',
@@ -365,6 +365,9 @@ export const deFront = {
   ev_bu_sell: 'Anteile an {{idea}} verkauft: {{gold}} Gold', ev_bu_half: 'Die Hälfte der Anteile an {{idea}} verkauft: {{gold}} Gold', ev_bu_crash: 'Die Blase um {{idea}} ist geplatzt. Die Weltwirtschaft lahmt.', ev_bu_crash_in: 'Die Blase um {{idea}} ist geplatzt. Du verlierst {{gold}} Gold.', ev_bu_crashSafe: 'Die Blase um {{idea}} ist geplatzt, aber deine Banken halten stand.',
   sit_bu: 'Börsenfieber um {{idea}}: Kurs {{n}} %.', sit_bu_in: 'Deine Anteile an {{idea}} sind {{w}} Gold wert ({{n}} % seit dem Start).', sit_slump: 'Flaute nach dem Börseneinbruch: {{n}} % weniger Einkommen bis {{date}}.',
   a_broker: 'Rechtzeitig ausgestiegen', ad_broker: 'Mit Börsenfieber fast das Doppelte des Einsatzes verdient',
+  mi_wedge: 'Hole im Krieg an mehreren Fronten einen Gegner aus dem Krieg', mi_bubble: 'Verkaufe deine Anteile im Börsenfieber mit Gewinn',
+  a_splitter: 'Keiltreiber', ad_splitter: 'Drei Gegner aus einem Bündnis herausgebrochen', a_rescuer: 'Niemand bleibt zurück', ad_rescuer: 'Einen gefangenen General befreit',
+  ch_ring: 'Umzingelt', chd_ring: 'Frankreich, Polen, Tschechien und Österreich greifen Deutschland gemeinsam an. Beende alle vier Kriege, bevor zu viel verloren ist. Frist: {{n}} Jahre.', chr_ring: 'Zwei Sterne, wenn fast dein ganzes Land bleibt, drei, wenn es um 10 % wächst.',
 };
 
 export const enFront: typeof deFront = {
@@ -480,7 +483,7 @@ export const enFront: typeof deFront = {
   xa_appeal: 'Radio appeal', xad_appeal: 'Support +{{n}}.', xa_cells: 'Build resistance', xad_cells: 'Support +{{n}}.', xa_arms: 'Smuggle weapons', xad_arms: 'One more army in the uprising ({{have}} of {{max}}).', xa_sabotage: 'Sabotage', xad_sabotage: 'The occupier loses 6 stability, support +{{n}}.', xFree: 'Free.',
   xRise: 'Call for an uprising ({{n}} armies)', xRiseHint: 'The occupiers are caught off guard and lose morale. Strike when few troops are in the country and the occupier is fighting elsewhere.', xQuit: 'Give up', xb_wait: 'Next action from {{date}}.', xb_gold: 'Not enough gold.', xb_full: 'No more weapons can be hidden.', xb_support: 'You need {{n}} support for this.', xb_no: 'Not possible right now.',
   ev_exile_start: 'Your government goes into exile in {{c}}', ev_exile_back: 'Your homeland rises, your government returns', ev_exile_end: 'The government in exile dissolves',
-  chTitle: 'Challenges', chSub: 'Twelve games with a goal and stars', chSum: '{{n}} of {{m}} stars', chStars: '{{n}} of 3 stars', chDec: '$1.$2',
+  chTitle: 'Challenges', chSub: 'Thirteen games with a goal and stars', chSum: '{{n}} of {{m}} stars', chStars: '{{n}} of 3 stars', chDec: '$1.$2',
   chHint: 'Each game begins in a special situation and has a fixed goal. Your best stars stay on this device.',
   chTime: 'Two stars within {{a}} years, three within {{b}}.', chRetry: 'Try again', chNew: 'Your best attempt so far', prog_challenge: '{{v}} of {{t}}, {{n}} days left', prog_chHold: 'hold out {{n}} more days',
   goal_challenge: 'Challenge', goalDesc_challenge: 'Complete the task before time runs out.',
@@ -732,4 +735,7 @@ export const enFront: typeof deFront = {
   ev_bu_sell: 'Shares in {{idea}} sold: {{gold}} gold', ev_bu_half: 'Half of the shares in {{idea}} sold: {{gold}} gold', ev_bu_crash: 'The bubble around {{idea}} has burst. The world economy is limping.', ev_bu_crash_in: 'The bubble around {{idea}} has burst. You lose {{gold}} gold.', ev_bu_crashSafe: 'The bubble around {{idea}} has burst, but your banks hold firm.',
   sit_bu: 'Market fever around {{idea}}: price {{n}} %.', sit_bu_in: 'Your shares in {{idea}} are worth {{w}} gold ({{n}} % since the start).', sit_slump: 'Slump after the market crash: {{n}} % less income until {{date}}.',
   a_broker: 'Out in time', ad_broker: 'Earned almost double the stake from market fever',
+  mi_wedge: 'In a war on several fronts, get one enemy out of the war', mi_bubble: 'Sell your shares at a profit during market fever',
+  a_splitter: 'Divider', ad_splitter: 'Broke three enemies out of an alliance', a_rescuer: 'No one left behind', ad_rescuer: 'Freed a captured general',
+  ch_ring: 'Surrounded', chd_ring: 'France, Poland, Czechia and Austria attack Germany together. End all four wars before too much is lost. Time limit: {{n}} years.', chr_ring: 'Two stars if you keep almost all your land, three if it grows by 10%.',
 };

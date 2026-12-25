@@ -2,14 +2,14 @@
 // herausbrechen: mit Gold sofort, mit Gerüchten vielleicht, mit einem schnellen Sieg im Feld aus eigener Kraft.
 
 import { aiAcceptsPeace, makePeace } from './actions';
+import { bump } from './counters';
 import { addRelation, allied, breakAlliance, relation } from './diplomacy';
-import { quiet } from './pace';
 import { addStab } from './realm';
 import { enemiesOf, findWar, updateStats } from './state';
 import type { GameState, WedgeAct } from './types';
 
 export const WEDGE_ACTS: readonly WedgeAct[] = ['buy', 'rumor', 'blow'];
-export const WEDGE_ASK = 25, WEDGE_REST = 200, WEDGE_AGE = 10, WEDGE_ODDS = 0.8;
+export const WEDGE_ASK = 25, WEDGE_GAP = 4, WEDGE_REST = 120, WEDGE_AGE = 10, WEDGE_ODDS = 0.8;
 export const RUMOR_DAYS = 30, RUMOR_PAY = 6, RUMOR_REL = -15, BLOW_DAYS = 90, BLOW_STAB = 5, BLOW_FAIL = -4;
 
 const inc = (s: GameState, c: number): number => Math.max(0.05, s.stats[c].income);
@@ -39,6 +39,7 @@ function pick(s: GameState): { foe: number; lead: number } | undefined {
 function leave(s: GameState, how: WedgeAct): void {
   const { foe, lead } = s.wedge!, p = s.player;
   delete s.wedge;
+  bump(s, 'wedges');
   if (how === 'rumor' && allied(s, foe, lead)) breakAlliance(s, foe, lead, foe, -30);
   makePeace(s, p, foe);
   s.events.push({ type: 'wedge', how: 'out', by: how, foe, lead });
@@ -79,7 +80,7 @@ export function wedgeStep(s: GameState): void {
     delete s.wedge;
     return;
   }
-  if (s.day % 5 !== 4 || s.day < (s.wedgeNext ?? 0) || !s.countries[p].alive || s.exile || !quiet(s) || s.need) return;
+  if (s.day % 5 !== 4 || s.day < (s.wedgeNext ?? 0) || !s.countries[p].alive || s.exile || s.day - (s.asked ?? 0) < WEDGE_GAP || s.need) return; // im Krieg ist selten Ruhe, ein kurzer Abstand genügt
   const x = pick(s);
   if (!x) return;
   s.wedge = { ...x, until: s.day + WEDGE_ASK };
