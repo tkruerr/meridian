@@ -516,3 +516,8 @@ body:has(.win,.saves) .log{visibility:hidden}
 @media (max-width:640px){.bulletin>div{background:linear-gradient(transparent 12%,rgba(6,13,25,.62) 48%,rgba(6,13,25,.95))}}
 /* Gesperrte Karten mit Bild bleiben lesbar */
 button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=true]) .art{filter:saturate(.35) brightness(.7)}button.opt:has(.art):disabled:not([aria-pressed=true]) b{color:var(--dim)}
+
+/* Lage und Protokoll: Zeichen oder Flagge vor jeder Zeile */
+.side ul.sit li{display:flex;gap:9px;align-items:flex-start;padding:5px 0 5px 9px}.side ul.sit li>button.link{display:flex;gap:9px;align-items:flex-start;width:100%;line-height:1.35}.side ul.sit li>button.link:hover{color:var(--gold-2)}
+.side ul.sit svg.i{flex:none;width:17px;height:17px;margin:1px 2px 0;color:var(--dim)}.side ul.sit li.good svg.i{color:var(--good)}.side ul.sit li.bad svg.i{color:var(--war)}.side ul.sit .flag{margin-top:2px}
+.log p{display:grid;grid-template-columns:auto auto 1fr;gap:0 8px;align-items:start}.log .d{margin:1px 0 0}.log .flag{margin-top:2px;width:21px}.log .flag:not(.real){visibility:hidden}

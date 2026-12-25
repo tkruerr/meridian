@@ -1302,8 +1302,14 @@ function logRows(): string {
   }
   return rows.slice(0, 30).map(({ l, text, n }) => {
     const c = logTarget(l);
-    return `<p class="${l.cls}"${c >= 0 ? ` data-c="${c}" title="${esc(t('logJump'))}"` : ''}><span class="d">${esc(fdate(l.day))}</span>${esc(text)}${n > 1 ? ` <b class="times">×${n}</b>` : ''}</p>`;
+    return `<p class="${l.cls}"${c >= 0 ? ` data-c="${c}" title="${esc(t('logJump'))}"` : ''}><span class="d">${esc(fdate(l.day))}</span>${logFlag(l)}<span>${esc(text)}${n > 1 ? ` <b class="times">×${n}</b>` : ''}</span></p>`;
   }).join('');
+}
+
+/** Flagge des Landes, um das es in einer Zeile geht; sonst ein leerer Platz, damit die Texte bündig stehen. */
+function logFlag(l: (typeof log)[number]): string {
+  const c = s.countries[Object.values(l.ids)[0] ?? (l.cls ? s.player : -1)];
+  return c ? flagHtml(c) : '<span class="flag"></span>';
 }
 
 function logTarget(l: (typeof log)[number]): number {
@@ -1807,9 +1813,12 @@ function situation(): string {
   if (canInvest(s, p) && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
   if (!k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });
   if (!items.length) return '';
-  const rows = items.slice(0, 7).map((x) => x.a !== undefined ? `<li class="${x.cls}"><button class="link" data-a="goArmy" data-v="${x.a}">${esc(x.text)}</button></li>` : x.w ? `<li class="${x.cls}"><button class="link" data-a="win" data-v="${WINDOWS.indexOf(x.w)}">${esc(x.text)}</button></li>` : x.c !== undefined
-    ? `<li class="${x.cls}"><button class="link" data-a="pick" data-v="${x.c}">${esc(x.text)}</button></li>`
-    : `<li class="${x.cls}">${esc(x.text)}</li>`).join('');
+  const rows = items.slice(0, 7).map((x) => {
+    const sign = x.c !== undefined ? flagHtml(s.countries[x.c]) : icon(x.a !== undefined ? 'Shield' : x.w ? (W_ICON[x.w] as keyof typeof ICONS) : 'Lightbulb');
+    const act = x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;
+    const body = `${sign}<span>${esc(x.text)}</span>`;
+    return `<li class="${x.cls}">${act ? `<button class="link" data-a="${act[0]}" data-v="${act[1]}">${body}</button>` : body}</li>`;
+  }).join('');
   return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2><ul class="sit">${rows}</ul>`;
 }
 
