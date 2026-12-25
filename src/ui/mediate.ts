@@ -6,7 +6,12 @@ import { flagHtml } from './flags';
 import { t } from './i18n';
 import { flag, signed, type WinCtx } from './windows';
 
-const T_ICON: Record<MediateTerms, string> = { status: 'ArrowLeftRight', split: 'Scale', hold: 'Flag' };
+/** Kleine Lageskizze: links der Besatzer, rechts das andere Land, dazwischen die alte Grenze und der umkämpfte Streifen. */
+function sketch(c: WinCtx, terms: MediateTerms): string {
+  const x = c.s.talks!, h = talkHolder(c.s), l = h === x.b ? x.b : x.a, r = l === x.a ? x.b : x.a, col = (k: number) => `rgb(${c.s.countries[k].color.map(Math.round).join()})`;
+  const at = h < 0 || terms === 'status' ? 45 : terms === 'split' ? 57 : 69, edge = (d: number) => `L${d + 4} 9 L${d - 3} 18 L${d + 5} 28 L${d} 40`;
+  return `<svg class="sketch" viewBox="0 0 90 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0H90V40H0Z" fill="${col(r)}"/><path d="M0 0H${at} ${edge(at)} H0Z" fill="${col(l)}"/><path d="M45 0 ${edge(45)}" class="old"/><path d="M${at} 0 ${edge(at)}" class="new"/></svg>`;
+}
 export function mediateButtons(c: WinCtx, on: number): string {
   const { s, esc } = c, v = c.fmt(talkCost(s));
   return talkWars(s, on).slice(0, 2).map((e) => {
@@ -18,12 +23,13 @@ export function mediateCard(c: WinCtx): string {
   const { s, esc, fmt } = c, x = s.talks!, ready = talkReady(s), h = talkHolder(s);
   const side = (k: number) => { const w = talkWill(s, k); return `<div class="racer"><span>${flag(c, k)}</span><b>${esc(c.name(k))}</b><small class="${w >= TALK_NEED ? 'good' : 'bad'}">${esc(t(w >= TALK_NEED ? 'vm_yes' : 'vm_nay', { v: w }))}</small><span class="bar goal ${w >= TALK_NEED ? 'ok' : 'low'}"><i style="width:${w}%"></i></span></div>`; };
   const cmd = (o: object) => esc(JSON.stringify({ t: 'talks', ...o }));
-  const terms = (h < 0 ? TERMS.slice(0, 1) : TERMS).map((id) => { const to = talkThanks(s, id); return `<button data-cmd="${cmd({ act: 'terms', id })}" aria-pressed="${x.terms === id}">${c.icon(T_ICON[id])}<span>${esc(t('vm_' + id))}<small>${esc(h < 0 ? t('vm_status_none') : id === 'split' ? t('vm_even', { r: signed(FRIEND_EVEN) }) : t('vm_thanks', { c: c.name(to.to), r: signed(FRIEND_BIG), v: fmt(to.gold) }))}</small></span></button>`; }).join('');
+  const thanks = (id: MediateTerms) => { const to = talkThanks(s, id); return h < 0 ? t('vm_status_none') : id === 'split' ? t('vm_even', { r: signed(FRIEND_EVEN) }) : t('vm_thanks', { c: c.name(to.to), r: signed(FRIEND_BIG), v: fmt(to.gold) }); };
+  const terms = (h < 0 ? TERMS.slice(0, 1) : TERMS).map((id) => `<button data-cmd="${cmd({ act: 'terms', id })}" aria-pressed="${x.terms === id}" title="${esc(thanks(id))}">${sketch(c, id)}<span>${esc(t('vm_' + id))}</span></button>`).join('');
   const act = (m: MediateMove, on: number, icon: string, head: string, sub: string) => { const no = moveBlock(s, m, on); return `<button data-cmd="${cmd({ act: m, ...(on >= 0 ? { id: on } : {}) })}" ${no ? 'disabled' : ''}>${c.icon(icon)}<span>${esc(head)}<small>${esc(no && no !== 'done' ? t('vm_x_' + no) : sub)}</small></span></button>`; };
   const left = TALK_MOVES - x.moves;
-  const moves = left <= 0 ? '' : `<div class="aims two">${[x.a, x.b].map((k) => act('press', k, 'Swords', t('vm_press', { c: c.name(k) }), t('vm_press_s', { w: signed(pressWill(s, k)), r: signed(PRESS_REL), h: signed(PRESS_THREAT) }))).join('')}${[x.a, x.b].map((k) => act('pay', k, 'Coins', t('vm_pay', { c: c.name(k) }), t('vm_pay_s', { w: signed(PAY_WILL), v: fmt(payCostTalk(s, k)) }))).join('')}</div>${x.troops ? '' : `<div class="aims">${act('troops', -1, 'Shield', t('vm_troops'), t('vm_troops_s', { w: signed(TROOP_WILL), v: fmt(troopMen(s)), n: TROOP_YEARS }))}</div>`}`;
+  const moves = left <= 0 ? '' : `<div class="aims two">${[x.a, x.b].map((k) => `<span class="head">${flag(c, k)}${esc(c.name(k))}</span>`).join('')}${[x.a, x.b].map((k) => act('press', k, 'Swords', t('vm_press'), t('vm_press_s', { w: signed(pressWill(s, k)), r: signed(PRESS_REL), h: signed(PRESS_THREAT) }))).join('')}${[x.a, x.b].map((k) => act('pay', k, 'Coins', t('vm_pay'), t('vm_pay_s', { w: signed(PAY_WILL), v: fmt(payCostTalk(s, k)) }))).join('')}</div>${x.troops ? '' : `<div class="aims">${act('troops', -1, 'Shield', t('vm_troops'), t('vm_troops_s', { w: signed(TROOP_WILL), v: fmt(troopMen(s)), n: TROOP_YEARS }))}</div>`}`;
   return `<div class="offer dilemma waraim summit talks" role="dialog"><div class="salon">${topicHtml('of_alliance')}${flagHtml(s.countries[x.a], 'big')}${flagHtml(s.countries[x.b], 'big')}</div><b>${esc(t('vm_title', { a: c.name(x.a), b: c.name(x.b) }))}</b>
-    <div class="race">${side(x.a)}${side(x.b)}</div><small class="hint">${esc(t('vm_land'))}</small><div class="aims terms">${terms}</div>
+    <div class="race">${side(x.a)}${side(x.b)}</div><small class="hint">${esc(t('vm_land'))}</small><div class="terms">${terms}</div><small class="hint thanks">${esc(thanks(x.terms))}</small>
     <div class="aims"><button class="primary" data-cmd="${cmd({ act: 'sign' })}" ${ready ? '' : 'disabled'}>${c.icon('Handshake')}<span>${esc(t('vm_sign'))}<small>${esc(t(ready ? 'vm_sign_s' : 'vm_sign_no', { s: signed(DONE_STAB), h: signed(DONE_THREAT), v: TALK_NEED }))}</small></span></button></div>
     <small class="hint">${esc(t(left > 0 ? 'vm_left' : 'vm_none', { n: left }))}</small>${moves}
     <button class="link" data-cmd="${cmd({ act: 'leave' })}">${esc(t('vm_leave', { date: c.fdate(x.until) }))}</button></div>`;
