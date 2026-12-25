@@ -17,7 +17,7 @@ export const SQ_AIMS: readonly SqueezeAim[] = ['repar', 'allies', 'disarm'];
 /** Wie leicht ein Land nachgibt: Geld fällt leichter als Freunde oder Waffen. */
 export const SQ_EASE: Record<SqueezeAim, number> = { repar: 1, allies: 0.85, disarm: 0.7 };
 export const SQ_REL = -30, SQ_DAYS = 540, SQ_REST = 365, SQ_MIN = 0.2, SQ_TERM = 365;
-export const SQ_STOP_STAB = -2, SQ_FAIL_STAB = -5, SQ_WIN_STAB = 4, SQ_JOIN_DAYS = 8, SQ_JOIN_MAX = 3, SQ_JOIN_REL = 20, SQ_JOIN_MIN = 0.15; // wessen Markt zu klein ist, hilft nicht
+export const SQ_STOP_STAB = -2, SQ_FAIL_STAB = -5, SQ_WIN_STAB = 4, SQ_JOIN_DAYS = 8, SQ_JOIN_MAX = 3, SQ_JOIN_REL = 20, SQ_JOIN_MIN = 0.15, SQ_REAL = 0.25; // wessen Markt zu klein ist, hilft nicht
 export const SQ_AID_DAYS = 12, SQ_BUY_DAYS = 14, SQ_THREAT = 6, SQ_ASK_DAYS = 25, SQ_BITE = 0.03, SQ_LEAK = 0.7;
 const STEP = 10, HIT_AT = 45, LEAK_AT = 40;
 const STYLE = { balanced: 1, conqueror: 0.9, trader: 1.25, fortress: 0.8, shadow: 1 };
@@ -94,7 +94,8 @@ function end(s: GameState, how: 'won' | 'stop' | 'fail' | 'off'): void {
     else applyClause(s, p, foe, q.aim); // wie im Friedensvertrag
     if (!hasTruce(s, p, foe)) s.truces.push({ a: p, b: foe, until: s.day + SQ_TERM });
     addStab(s, p, SQ_WIN_STAB);
-    bump(s, 'showdowns');
+    (s.squeezed ??= []).push(foe);
+    if (inc(s, foe) >= SQ_REAL * inc(s, p)) bump(s, 'squeezes'); // Zwerge zählen nicht für Missionen und Erfolge
   } else if (how !== 'off') addStab(s, p, how === 'stop' ? SQ_STOP_STAB : SQ_FAIL_STAB);
   s.events.push({ type: 'squeeze', how, foe });
   updateStats(s);
