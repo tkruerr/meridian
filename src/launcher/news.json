@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-dritterweg",
+    "date": "2026-12-25",
+    "image": "fort",
+    "title": {
+      "de": "Der dritte Weg",
+      "en": "The third way"
+    },
+    "text": {
+      "de": "42 Entscheidungen haben jetzt eine dritte Antwort. Sie steht nur offen, wenn dein Ruf, deine Forschung, deine Städte oder deine Verbündeten sie möglich machen.",
+      "en": "42 decisions now have a third answer. It is only open if your reputation, research, cities or allies make it possible."
+    }
+  },
+  {
     "id": "2026-12-25-seiten",
     "date": "2026-12-25",
     "image": "land",

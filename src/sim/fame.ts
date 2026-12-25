@@ -2,6 +2,7 @@
 // bekommt einen Beinamen mit passendem Vorteil. Alte Taten verblassen, der Ruf lässt sich also ändern.
 
 import { moreDilemma } from './dilemma-more';
+import { thirdOf } from './third';
 import type { Command } from './actions';
 import type { Fx } from './mods';
 import type { FameId, GameState } from './types';
@@ -21,6 +22,8 @@ type Deed = [FameId, number];
 
 /** Entscheidungen des Landes zählen nach ihrer Wirkung. */
 function dilemmaDeed(kind: string, opt: number): Deed | null {
+  const n = opt === 2 ? thirdOf(kind)?.need : undefined;
+  if (n) return typeof n === 'object' && 'fame' in n ? [n.fame, 1] : ['builder', 1];
   const d = moreDilemma(kind), e = d && (opt === 0 ? d.a : d.b);
   if (!e) return null;
   if ((e.threat ?? 0) >= 3 || (e.rel ?? 0) <= -15) return ['iron', 1];
