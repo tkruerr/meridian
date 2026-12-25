@@ -1334,7 +1334,7 @@ function logRows(): string {
 /** Flagge des Landes, um das es in einer Zeile geht; sonst ein leerer Platz, damit die Texte bündig stehen. */
 function logFlag(l: (typeof log)[number]): string {
   const c = s.countries[Object.values(l.ids)[0] ?? (l.cls ? s.player : -1)];
-  return c ? flagHtml(c) : '<span class="flag"></span>';
+  return c ? flagHtml(c) : '<span class="flag none"></span>';
 }
 
 function logTarget(l: (typeof log)[number]): number {
