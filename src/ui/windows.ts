@@ -316,7 +316,7 @@ function wonders(c: WinCtx): string {
     const note = o < 0 ? [b === 'tech' && !mine ? t('wob_tech', { tech: t('tech_' + w.tech) }) : '', rival ? t('wonderRivalAt', { c: c.name(rival.id), date: c.fdate(rival.wonder!.done) }) : ''].filter(Boolean).join(' · ') : '';
     return `<li class="${o === p ? 'mine' : ''}">${artHtml(w.id)}<span class="grow"><b>${esc(t('wo_' + w.id))}</b><small>${fxHtml(w.fx, c)}</small>${note ? `<small>${esc(note)}</small>` : ''}</span>${right}</li>`;
   }).join('');
-  return `${hint(c, t('wonderHint'))}<ul class="rows">${rows}</ul>`;
+  return `${hint(c, t('wonderHint'))}<ul class="rows gallery">${rows}</ul>`;
 }
 
 // ---------- Aufträge und Erfolge ----------
