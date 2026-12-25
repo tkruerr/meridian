@@ -1,6 +1,7 @@
 // Kartendarstellung mit PixiJS: Landfläche als Shader (siehe terrain.ts), darüber Städte, Namen,
 // Truppen als taktische Zeichen wie auf einer Lagekarte und die Gefechte.
 
+import { conquests } from './conquests';
 import { CLOTH } from './cloth';
 import { Application, Container, Graphics, Text } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
@@ -661,14 +662,11 @@ export class MapView {
     this.labelsScaledFor = -2;
     let k = 0;
     const lang = document.documentElement.lang === 'en' ? 'en' : 'de';
-    for (const c of s.countries) {
-      const st = s.stats[c.id];
-      if (!c.alive || st.labelCells < 12) continue;
-      const { x: ax, y: ay, w: aw } = labelArea(s, c.id, st.labelX, st.labelY, st.labelW);
-      const name = countryName(c, lang).toLocaleUpperCase(lang);
-      const len = Math.max(4, name.length), most = Math.max(10, Math.min(90, (aw * CELL * 0.9) / len * 1.22));
-      const [lx, ly, room] = labelSpot(s, c.id, ax, ay, aw, len);
-      const size = Math.max(10, most * 0.62, Math.min(most, (room * CELL) / (len * GLYPH)));
+    const put = (c: number, x: number, y: number, w: number, part: boolean) => {
+      const name = countryName(s.countries[c], lang).toLocaleUpperCase(lang);
+      const len = Math.max(4, name.length), most = Math.max(10, Math.min(part ? 34 : 90, (w * CELL * 0.9) / len * 1.22));
+      const [lx, ly, room] = labelSpot(s, c, x, y, w, len);
+      const size = Math.max(part ? 6 : 10, most * 0.62, Math.min(most, (room * CELL) / (len * GLYPH)));
       let tx = this.labelPool[k];
       if (!tx) {
         tx = new Text({ text: '', style: { fontFamily: MAP_FONT, fill: INK, align: 'center' } });
@@ -680,10 +678,19 @@ export class MapView {
       tx.visible = true;
       if (tx.text !== name) tx.text = name;
       if (labelSize.get(tx) !== size) { labelSize.set(tx, size); this.labelZoom = -1; }
-      mineLabel.set(tx, c.id === s.player);
+      mineLabel.set(tx, c === s.player && !part);
       tx.position.set(lx * CELL, ly * CELL);
       k++;
+    };
+    const at = new Map<number, { x: number; y: number }>(); // wo der Hauptname steht
+    for (const c of s.countries) {
+      const st = s.stats[c.id];
+      if (!c.alive || st.labelCells < 12) continue;
+      const m = labelArea(s, c.id, st.labelX, st.labelY, st.labelW);
+      put(c.id, m.x, m.y, m.w, false);
+      at.set(c.id, m);
     }
+    for (const q of conquests(s, at)) put(q.c, q.x, q.y, q.w, true);
     for (; k < this.labelPool.length; k++) this.labelPool[k].visible = false;
   }
 

@@ -147,7 +147,7 @@ const ART: Record<string, (c: Ctx) => void> = {
     c.fillStyle = '#27466a'; c.fillRect(45, 46, 42, 26); c.fillStyle = '#1b3350'; poly(c, 87, 46, 93, 42, 93, 69, 87, 72); c.fillStyle = '#3a628c'; poly(c, 45, 46, 51, 42, 93, 42, 87, 46); c.fillStyle = INK; poly(c, 59, 44.8, 60.5, 43.4, 78, 43.4, 76.5, 44.8);
     c.strokeStyle = GOLD; c.lineWidth = 1.1; c.beginPath(); c.arc(66, 59, 8, 0, 7); c.stroke(); c.beginPath(); c.ellipse(66, 59, 3.4, 8, 0, 0, 7); c.stroke(); c.beginPath(); c.moveTo(58, 59); c.lineTo(74, 59); c.stroke();
     c.fillStyle = IVORY; poly(c, 61, 44, 63, 24, 77, 25.5, 75, 44); c.strokeStyle = '#7a2f2a'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(66, 33); c.lineTo(69, 37); c.lineTo(74, 29); c.stroke();
-    c.strokeStyle = INK; limb(c, 7, 112, 2, 90, 14); limb(c, 4.4, 90, 14, 78, 22); c.strokeStyle = IVORY; limb(c, 7.4, 93, 12.4, 91.4, 13.2);
+    c.strokeStyle = INK; limb(c, 8, 146, 21, 100, 22.5); limb(c, 5, 96, 23, 84, 25); limb(c, 3, 84, 24, 76, 25.5); limb(c, 2.4, 85, 27, 78, 30); c.strokeStyle = IVORY; limb(c, 7.6, 98.4, 22.6, 96.8, 22.7);
   },
   // Unruhige Nacht: Feuer auf der Straße, Schatten davor, eine Reihe Schilde
   riot(c) {
