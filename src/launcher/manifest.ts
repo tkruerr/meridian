@@ -5,7 +5,7 @@ import { isNewerBuild, type BuildInfo } from '../ui/update';
 
 export type Text = { de: string; en: string };
 /** Bilder für Neuigkeiten. Ältere Launcher kennen nur land, sea und air und zeigen bei allem anderen land. */
-export const NEWS_IMAGES = ['land', 'sea', 'air', 'winter', 'beach', 'shield', 'desert', 'deep', 'flood', 'revolt', 'dawn', 'parade', 'defeat'] as const;
+export const NEWS_IMAGES = ['land', 'sea', 'air', 'winter', 'beach', 'shield', 'desert', 'deep', 'flood', 'revolt', 'dawn', 'parade', 'defeat', 'vote'] as const;
 export type SceneImage = (typeof NEWS_IMAGES)[number];
 export interface NewsItem { id: string; date: string; image: SceneImage; title: Text; text: Text }
 export interface Change { title: string; date: string; pr?: number }

@@ -3,7 +3,7 @@
 // als Sonne oder Mond, mit dem Nullmeridian als goldener Linie durch das ganze Bild.
 
 export const SCENES = ['land', 'sea', 'air', 'winter', 'beach', 'shield', 'desert', 'deep'] as const; // Bühne des Startbildschirms
-export type SceneKind = (typeof SCENES)[number] | 'dawn' | 'nuke' | 'parade' | 'defeat' | 'flood' | 'revolt'; // flood: Klimakrise; revolt: Aufstände; dawn: Morgen nach dem Krieg, für Frieden; nuke: Atomschlag; parade: Sieg; defeat: Niederlage
+export type SceneKind = (typeof SCENES)[number] | 'dawn' | 'nuke' | 'parade' | 'defeat' | 'flood' | 'revolt' | 'vote'; // vote: Wahlabend; flood: Klimakrise; revolt: Aufstände; dawn: Morgen nach dem Krieg, für Frieden; nuke: Atomschlag; parade: Sieg; defeat: Niederlage
 
 interface Mood { sky: [number, string][]; disc: [string, string]; line: string; far: string; mid: string; near: string; haze: string; smoke: string }
 const MOOD: Record<SceneKind, Mood> = {
@@ -20,6 +20,7 @@ const MOOD: Record<SceneKind, Mood> = {
   nuke: { sky: [[0, '#120a14'], [0.45, '#43182a'], [0.78, '#a33a2c'], [1, '#f0a24e']], disc: ['#f6c98a', '#b8452f'], line: 'rgba(70,16,20,.42)', far: '#6a2a2c', mid: '#331722', near: '#0d0a12', haze: 'rgba(255,150,70,.42)', smoke: '#1c0f17' },
   parade: { sky: [[0, '#0b1a38'], [0.45, '#27406e'], [0.78, '#a5785a'], [1, '#f6cf86']], disc: ['#fff3cf', '#f0bc63'], line: 'rgba(120,80,30,.36)', far: '#5b5a72', mid: '#2b3350', near: '#0c1526', haze: 'rgba(255,214,140,.36)', smoke: '#22304e' },
   defeat: { sky: [[0, '#0d1218'], [0.45, '#262f38'], [0.78, '#4d5860'], [1, '#8a8d88']], disc: ['#c9c9c0', '#8f938f'], line: 'rgba(40,48,54,.36)', far: '#4a545b', mid: '#2a333a', near: '#0b1015', haze: 'rgba(170,178,178,.30)', smoke: '#12171c' },
+  vote: { sky: [[0, '#070d22'], [0.42, '#18264e'], [0.76, '#4a4a78'], [1, '#c98f78']], disc: ['#fbf1d2', '#e3b277'], line: 'rgba(96,64,60,.34)', far: '#2c3358', mid: '#1a2242', near: '#080d1c', haze: 'rgba(236,176,120,.30)', smoke: '#1f2748' },
   dawn: { sky: [[0, '#1c3a5c'], [0.45, '#5b87a0'], [0.78, '#e2c68f'], [1, '#f9e6b8']], disc: ['#fffbe9', '#f7d488'], line: 'rgba(120,96,50,.34)', far: '#8a9c8c', mid: '#4d6b62', near: '#14283a', haze: 'rgba(255,236,190,.42)', smoke: '#e9e2cf' },
 };
 const GOLD = '#e6b93f';
@@ -252,6 +253,24 @@ function person(c: Ctx, body: string, wave: number): void {
   limb(c, 4, 7, -45, 11, -55, 12 + wave * 2.5, -66); limb(c, 4, -7, -45, -11, -36, -8, -28);
 }
 
+/** Parlament mit Glaskuppel, 640 breit, Ursprung unten in der Mitte. */
+function parliament(c: Ctx, body: string, light: string): void {
+  const lit = '#ffd88a';
+  c.fillStyle = body; c.fillRect(-320, -92, 640, 92); c.fillRect(-330, -98, 660, 8);
+  for (const d of [-1, 1]) { c.fillRect(d * 294 - 34, -138, 68, 138); c.fillRect(d * 294 - 38, -144, 76, 8); c.strokeStyle = body; limb(c, 3, d * 294, -144, d * 294, -204); }
+  // Kuppel: Rippen vor warmem Licht, darin der Meridian
+  const g = c.createRadialGradient(0, -150, 8, 0, -150, 96); g.addColorStop(0, '#fff3cc'); g.addColorStop(0.55, '#f2bd68'); g.addColorStop(1, '#8a6a72');
+  c.fillStyle = body; c.fillRect(-92, -132, 184, 40); c.fillStyle = g; c.beginPath(); c.ellipse(0, -132, 80, 92, 0, Math.PI, 0); c.fill();
+  c.strokeStyle = body; c.lineWidth = 4; for (const k of [0.36, 0.72, 1]) { c.beginPath(); c.ellipse(0, -132, 80 * k, 92, 0, Math.PI, 0); c.stroke(); }
+  limb(c, 4, 0, -132, 0, -224); c.lineWidth = 3; for (const y of [30, 60]) { const q = 80 * Math.sqrt(1 - (y / 92) ** 2); limb(c, 3, -q, -132 - y, q, -132 - y); }
+  c.fillStyle = body; c.fillRect(-14, -232, 28, 10); limb(c, 3, 0, -230, 0, -262);
+  // Säulenhalle mit Giebel
+  c.fillStyle = body; c.fillRect(-112, -112, 224, 112); poly(c, -124, -110, 124, -110, 0, -150); c.fillStyle = light; poly(c, -92, -114, 92, -114, 0, -142);
+  c.fillStyle = lit; c.globalAlpha = 0.9; c.fillRect(-96, -88, 192, 84); c.globalAlpha = 1; c.fillStyle = body; for (let i = 0; i < 7; i++) c.fillRect(-101 + i * 32, -92, 10, 92);
+  c.fillStyle = light; for (let i = 0; i < 4; i++) c.fillRect(-124 - i * 8, -14 + i * 4, 248 + i * 16, 3);
+  c.fillStyle = lit; for (const d of [-1, 1]) { for (let i = 0; i < 6; i++) for (const y of [-78, -40]) { c.globalAlpha = 0.45 + 0.5 * hash(i * 3 + y + d); c.fillRect(d * (138 + i * 21) - 5, y, 10, 22); } c.globalAlpha = 0.9; c.fillRect(d * 294 - 7, -118, 14, 26); } c.globalAlpha = 1;
+}
+
 /** U-Boot von der Seite, 320 lang, Bug rechts, Ursprung in der Mitte; spin dreht die Schraube. */
 function uboat(c: Ctx, body: string, light: string, spin: number): void {
   c.fillStyle = body; c.strokeStyle = body; c.lineCap = 'round';
@@ -368,6 +387,9 @@ export class Scene {
       ridge(c, w, h, f.gy - 6 * f.u, 26 * f.u, 0.2, m.far);
     } else if (kind === 'parade') {
       ruins(c, -20, w * 0.3, f.gy, f.u * 0.5, 12, m.far, '#ffd88a'); ruins(c, w * 0.94, w + 20, f.gy, f.u * 0.5, 31, m.far, '#ffd88a');
+    } else if (kind === 'vote') {
+      ruins(c, -20, w * 0.34, f.gy, f.u * 0.55, 19, m.far, '#ffd88a'); ruins(c, w * 0.95, w + 20, f.gy, f.u * 0.55, 44, m.far, '#ffd88a');
+      at(c, f.cx, f.gy + 2, f.r / 235, () => parliament(c, m.mid, '#39406e')); c.fillStyle = m.mid; c.fillRect(0, f.gy, w, h);
     } else if (kind === 'defeat') {
       ridge(c, w, h, f.gy - 26 * f.u, 40 * f.u, 0.8, m.far);
       ruins(c, -20, w * 0.4, f.gy + 4, f.u * 0.75, 63, m.mid, '#5d6a70'); ruins(c, w * 0.82, w + 20, f.gy + 4, f.u * 0.85, 9, m.mid, '#5d6a70');
@@ -397,7 +419,7 @@ export class Scene {
     const { f } = this;
     c.save(); c.globalAlpha = alpha; c.drawImage(this.back, 0, 0, f.w, f.h); c.restore();
     c.save(); c.lineCap = 'round';
-    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else if (this.kind === 'nuke') this.nuke(c, t); else if (this.kind === 'parade') this.parade(c, t); else if (this.kind === 'defeat') this.defeat(c, t); else if (this.kind === 'shield') this.shield(c, t); else if (this.kind === 'desert') this.desert(c, t); else if (this.kind === 'deep') this.deep(c, t); else if (this.kind === 'flood') this.flood(c, t); else if (this.kind === 'revolt') this.revolt(c, t); else this.dawn(c, t);
+    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else if (this.kind === 'nuke') this.nuke(c, t); else if (this.kind === 'parade') this.parade(c, t); else if (this.kind === 'vote') this.vote(c, t); else if (this.kind === 'defeat') this.defeat(c, t); else if (this.kind === 'shield') this.shield(c, t); else if (this.kind === 'desert') this.desert(c, t); else if (this.kind === 'deep') this.deep(c, t); else if (this.kind === 'flood') this.flood(c, t); else if (this.kind === 'revolt') this.revolt(c, t); else this.dawn(c, t);
     c.restore();
   }
 
@@ -528,6 +550,40 @@ export class Scene {
     // Konfetti
     for (let i = 0; i < 110; i++) { const d = 0.5 + hash(i * 1.3), x = (hash(i * 7.1) * w + Math.sin(t * 1.1 + i) * 22 * u + t * 9 * d) % w, y = (hash(i * 3.7) * h + t * 34 * d * Math.max(0.7, u)) % h; c.fillStyle = [GOLD, '#f4efe3', '#d2553f'][i % 3]; c.globalAlpha = 0.75; c.save(); c.translate(x, y); c.rotate(t * 2 * d + i); c.fillRect(-2.6 * d * u, -1.4 * d * u, 5.2 * d * u, 2.8 * d * u * Math.abs(Math.sin(t * 3 + i)) + 0.6); c.restore(); }
     c.globalAlpha = 1;
+  }
+
+  private vote(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.vote, z = f.r / 235;
+    c.strokeStyle = GOLD; c.fillStyle = GOLD;
+    // Scheinwerfer hinter dem Parlament
+    c.globalCompositeOperation = 'lighter';
+    for (const [d, q] of [[-1, 0], [1, 2.1]] as const) { const x = f.cx + d * 250 * z, a = d * 0.34 + Math.sin(t * 0.35 + q) * 0.2, L = gy * 1.05; const g = c.createLinearGradient(x, gy - 140 * z, x + Math.sin(a) * L, gy - Math.cos(a) * L); g.addColorStop(0, 'rgba(255,232,180,.30)'); g.addColorStop(1, 'rgba(255,232,180,0)'); c.fillStyle = g; poly(c, x - 4 * z, gy - 146 * z, x + 4 * z, gy - 146 * z, x + Math.sin(a + 0.07) * L, gy - Math.cos(a + 0.07) * L, x + Math.sin(a - 0.07) * L, gy - Math.cos(a - 0.07) * L); }
+    // Feuerwerk
+    for (let i = 0; i < 6; i++) {
+      const T = 2.9 + 1.3 * hash(i * 2.3), v = t / T + hash(i * 5.7), n = Math.floor(v), k = v - n, x = w * (0.05 + 0.9 * hash(n * 1.7 + i * 9.1)), y = gy * (0.14 + 0.3 * hash(n * 2.9 + i * 3.3)), col = ['#ffd36b', '#f4efe3', '#7fc4e6'][(n + i) % 3];
+      if (k < 0.22) { const q = k / 0.22; c.strokeStyle = col; c.globalAlpha = 0.7; limb(c, 1.6 * u, x, gy + (y - gy) * q, x, gy + (y - gy) * Math.max(0, q - 0.12)); c.globalAlpha = 1; continue; }
+      const q = (k - 0.22) / 0.78, e = 1 - (1 - q) ** 3, R = (70 + 50 * hash(i + n)) * u;
+      if (q < 0.18) blob(c, col, x, y, R * 1.3, 0.7 * (1 - q / 0.18));
+      c.strokeStyle = col; c.globalAlpha = (1 - q) ** 1.4;
+      for (let j = 0; j < 22; j++) { const a = (j / 22) * 6.283 + i, r = R * (j % 2 ? 1 : 0.62), dx = Math.cos(a) * r, dy = Math.sin(a) * r, fall = 46 * u * q * q; limb(c, 1.7 * u, x + dx * e * 0.8, y + dy * e * 0.8 + fall * 0.8, x + dx * e, y + dy * e + fall); }
+      c.globalAlpha = 1;
+    }
+    c.globalCompositeOperation = 'source-over';
+    // Fahnen auf den Ecktürmen und der Kuppel
+    for (const [x, y, s] of [[-294, -140, 0.55], [294, -140, 0.55], [0, -224, 0.42]] as const) at(c, f.cx + x * z, gy + y * z, s * z, () => banner(c, m.mid, '#f4efe3', GOLD, t * 3 + x));
+    // Menge in drei Reihen, vorn die größten; dazwischen Fähnchen und Schilder mit Haken
+    for (let r = 0; r < 3; r++) {
+      const s = (0.62 + r * 0.3) * u, y = gy + (20 + r * 46) * u, gap = 25 * s, body = r === 2 ? m.near : r ? '#10172f' : '#151d3a', N = Math.ceil(w / gap) + 2;
+      for (let i = 0; i < N; i++) {
+        const x = (i + 0.6 * hash(i * 3.7 + r * 11) - 0.8) * gap, jump = Math.max(0, Math.sin(t * 4.2 + hash(i * 1.9 + r) * 6.3)) * 4 * s, q = hash(i * 5.3 + r * 7);
+        if (q > 0.93 && r) at(c, x, y - 40 * s, s * 0.8, () => banner(c, body, i % 2 ? '#f4efe3' : '#35608c', i % 2 ? '#35608c' : GOLD, t * 4 + i));
+        else if (q < 0.05 && r) at(c, x, y - jump - 60 * s, s, () => { c.strokeStyle = body; limb(c, 3, 0, 30, 0, -22); c.fillStyle = '#f4efe3'; c.fillRect(-20, -52, 40, 32); c.strokeStyle = '#27466a'; limb(c, 5, -9, -37, -2, -29, 11, -45); });
+        at(c, x, y - jump, s, () => person(c, body, Math.sin(t * 5 + i * 1.3)), hash(i * 2.7 + r) > 0.5);
+      }
+      c.fillStyle = body; c.fillRect(0, y - 3 * s, w, r === 2 ? h : 46 * u);
+    }
+    // Konfetti
+    for (let i = 0; i < 90; i++) { const k = (t * (0.05 + 0.05 * hash(i)) + hash(i * 3.1)) % 1, x = w * hash(i * 7.9) + Math.sin(t * 1.4 + i) * 16 * u, s = (2.4 + 2.6 * hash(i * 2.2)) * u; c.save(); c.translate(x, k * h); c.rotate(t * 2 + i); c.scale(1, Math.cos(t * 5 + i * 2)); c.fillStyle = [GOLD, '#f4efe3', '#7fc4e6', '#e9a05c'][i % 4]; c.globalAlpha = 0.85; c.fillRect(-s, -s * 0.6, s * 2, s * 1.2); c.restore(); }
   }
 
   private defeat(c: Ctx, t: number): void {
