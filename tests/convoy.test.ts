@@ -123,3 +123,11 @@ it('Seemächte beginnen mit Flotten, bei gleichen Chancen niemand', () => {
   expect(n('modern', 'AUT')).toBe(0);
   expect(n('equal', 'US1')).toBe(0);
 });
+it('Ohne feindliche Schiffe fährt die Fracht ungefragt und ohne Ruhm', () => {
+  const g = setup(1, 1), before = g.s.countries[g.p].treasury, gold = g.s.convoy!.gold, won = counter(g.s, 'convoys');
+  g.s.armies = g.s.armies.filter((a) => a.owner !== g.f || a.kind !== 'fleet');
+  g.s.day++; convoyStep(g.s);
+  expect(g.s.convoy).toBeUndefined();
+  expect(g.s.countries[g.p].treasury).toBeCloseTo(before + gold);
+  expect(counter(g.s, 'convoys')).toBe(won);
+});

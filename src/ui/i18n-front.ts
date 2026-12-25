@@ -113,7 +113,7 @@ export const deFront = {
   xa_appeal: 'Aufruf im Radio', xad_appeal: 'Rückhalt +{{n}}.', xa_cells: 'Widerstand aufbauen', xad_cells: 'Rückhalt +{{n}}.', xa_arms: 'Waffen schmuggeln', xad_arms: 'Eine Armee mehr beim Aufstand ({{have}} von {{max}}).', xa_sabotage: 'Sabotage', xad_sabotage: 'Der Besatzer verliert 6 Stabilität, Rückhalt +{{n}}.', xFree: 'Kostenlos.',
   xRise: 'Zum Aufstand rufen ({{n}} Armeen)', xRiseHint: 'Die Besatzer werden überrascht und verlieren Moral. Am besten schlägst du los, wenn wenige Truppen im Land stehen und der Besatzer anderswo kämpft.', xQuit: 'Aufgeben', xb_wait: 'Nächste Aktion ab {{date}}.', xb_gold: 'Nicht genug Gold.', xb_full: 'Mehr Waffen lassen sich nicht verstecken.', xb_support: 'Dafür brauchst du {{n}} Rückhalt.', xb_no: 'Zurzeit nicht möglich.',
   ev_exile_start: 'Deine Regierung geht ins Exil nach {{c}}', ev_exile_back: 'Die Heimat erhebt sich, deine Regierung kehrt zurück', ev_exile_end: 'Die Exilregierung löst sich auf',
-  chTitle: 'Herausforderungen', chSub: 'Dreizehn Partien mit Ziel und Sternen', chSum: '{{n}} von {{m}} Sternen', chStars: '{{n}} von 3 Sternen', chDec: '$1,$2',
+  chTitle: 'Herausforderungen', chSub: 'Vierzehn Partien mit Ziel und Sternen', chSum: '{{n}} von {{m}} Sternen', chStars: '{{n}} von 3 Sternen', chDec: '$1,$2',
   chHint: 'Jede Partie beginnt mit einer besonderen Lage und hat ein festes Ziel. Deine besten Sterne bleiben auf diesem Gerät.',
   chTime: 'Zwei Sterne in {{a}} Jahren, drei in {{b}}.', chRetry: 'Noch einmal versuchen', chNew: 'Bester Versuch bisher', prog_challenge: '{{v}} von {{t}}, noch {{n}} Tage', prog_chHold: 'noch {{n}} Tage durchhalten',
   goal_challenge: 'Herausforderung', goalDesc_challenge: 'Erfülle die Aufgabe innerhalb der Frist.',
@@ -367,6 +367,7 @@ export const deFront = {
   a_broker: 'Rechtzeitig ausgestiegen', ad_broker: 'Mit Börsenfieber fast das Doppelte des Einsatzes verdient',
   mi_wedge: 'Hole im Krieg an mehreren Fronten einen Gegner aus dem Krieg', mi_bubble: 'Verkaufe deine Anteile im Börsenfieber mit Gewinn',
   a_splitter: 'Keiltreiber', ad_splitter: 'Drei Gegner aus einem Bündnis herausgebrochen', a_rescuer: 'Niemand bleibt zurück', ad_rescuer: 'Einen gefangenen General befreit',
+  ch_lifeline: 'Lebensader', chd_lifeline: 'Frankreich und Spanien wollen Großbritannien aushungern. Bringe eigene Geleitzüge durch, fang feindliche ab oder lock ihre Flotte in die Falle: achtmal insgesamt. Aufgeteilte Flotten zählen nicht. Schließt du Frieden, kommen keine mehr. Frist: {{n}} Jahre.',
   ch_ring: 'Umzingelt', chd_ring: 'Frankreich, Polen, Tschechien und Österreich greifen Deutschland gemeinsam an. Beende alle vier Kriege, bevor zu viel verloren ist. Frist: {{n}} Jahre.', chr_ring: 'Zwei Sterne, wenn fast dein ganzes Land bleibt, drei, wenn es um 10 % wächst.',
   cv_own: 'Fracht im Krieg', cv_own_t: 'Ein Frachtzug mit Waren für {{g}} Gold ist beladen. Draußen warten die Schiffe von {{c}}. Wie soll er fahren?',
   cv_direct: 'Direkt durchfahren', cv_direct_s: 'Nach 12 Tagen {{v}} Gold. Gefahr {{p}} %: Dann ist alles verloren und die Stabilität sinkt ({{f}}).',
@@ -405,6 +406,7 @@ export const deFront = {
   fg_n_art0: 'Donnerkeil', fg_n_art1: 'Alte Tante', fg_n_art2: 'Hammer', fg_n_art3: 'Posaune', fg_n_art4: 'Gewitter', fg_n_art5: 'Uhu',
   fg_n_tank0: 'Bison', fg_n_tank1: 'Nashorn', fg_n_tank2: 'Keiler', fg_n_tank3: 'Grizzly', fg_n_tank4: 'Schildkröte', fg_n_tank5: 'Marder',
   fg_n_fleet0: 'Seeadler', fg_n_fleet1: 'Orca', fg_n_fleet2: 'Narwal', fg_n_fleet3: 'Sturmvogel', fg_n_fleet4: 'Barrakuda', fg_n_fleet5: 'Klabauter',
+  ev_navalWon: 'Seeschlacht bei {{x}} gewonnen: Die Flotte von {{c}} flieht und verliert {{gold}} Mann.', ev_navalLost: 'Seeschlacht bei {{x}} verloren gegen {{c}}: Deine Flotte zieht sich zurück und verliert {{gold}} Mann.',
 };
 
 export const enFront: typeof deFront = {
@@ -520,7 +522,7 @@ export const enFront: typeof deFront = {
   xa_appeal: 'Radio appeal', xad_appeal: 'Support +{{n}}.', xa_cells: 'Build resistance', xad_cells: 'Support +{{n}}.', xa_arms: 'Smuggle weapons', xad_arms: 'One more army in the uprising ({{have}} of {{max}}).', xa_sabotage: 'Sabotage', xad_sabotage: 'The occupier loses 6 stability, support +{{n}}.', xFree: 'Free.',
   xRise: 'Call for an uprising ({{n}} armies)', xRiseHint: 'The occupiers are caught off guard and lose morale. Strike when few troops are in the country and the occupier is fighting elsewhere.', xQuit: 'Give up', xb_wait: 'Next action from {{date}}.', xb_gold: 'Not enough gold.', xb_full: 'No more weapons can be hidden.', xb_support: 'You need {{n}} support for this.', xb_no: 'Not possible right now.',
   ev_exile_start: 'Your government goes into exile in {{c}}', ev_exile_back: 'Your homeland rises, your government returns', ev_exile_end: 'The government in exile dissolves',
-  chTitle: 'Challenges', chSub: 'Thirteen games with a goal and stars', chSum: '{{n}} of {{m}} stars', chStars: '{{n}} of 3 stars', chDec: '$1.$2',
+  chTitle: 'Challenges', chSub: 'Fourteen games with a goal and stars', chSum: '{{n}} of {{m}} stars', chStars: '{{n}} of 3 stars', chDec: '$1.$2',
   chHint: 'Each game begins in a special situation and has a fixed goal. Your best stars stay on this device.',
   chTime: 'Two stars within {{a}} years, three within {{b}}.', chRetry: 'Try again', chNew: 'Your best attempt so far', prog_challenge: '{{v}} of {{t}}, {{n}} days left', prog_chHold: 'hold out {{n}} more days',
   goal_challenge: 'Challenge', goalDesc_challenge: 'Complete the task before time runs out.',
@@ -774,6 +776,7 @@ export const enFront: typeof deFront = {
   a_broker: 'Out in time', ad_broker: 'Earned almost double the stake from market fever',
   mi_wedge: 'In a war on several fronts, get one enemy out of the war', mi_bubble: 'Sell your shares at a profit during market fever',
   a_splitter: 'Divider', ad_splitter: 'Broke three enemies out of an alliance', a_rescuer: 'No one left behind', ad_rescuer: 'Freed a captured general',
+  ch_lifeline: 'Lifeline', chd_lifeline: 'France and Spain want to starve the United Kingdom out. Bring your convoys through, intercept theirs or lure their fleet into a trap: eight times in all. Split fleets do not count. If you make peace, no more will come. Time limit: {{n}} years.',
   ch_ring: 'Surrounded', chd_ring: 'France, Poland, Czechia and Austria attack Germany together. End all four wars before too much is lost. Time limit: {{n}} years.', chr_ring: 'Two stars if you keep almost all your land, three if it grows by 10%.',
   cv_own: 'Cargo in wartime', cv_own_t: 'A convoy with goods worth {{g}} gold is loaded. The ships of {{c}} are waiting out there. How should it sail?',
   cv_direct: 'Sail straight through', cv_direct_s: '{{v}} gold after 12 days. Danger {{p}} %: then everything is lost and stability falls ({{f}}).',
@@ -812,4 +815,5 @@ export const enFront: typeof deFront = {
   fg_n_art0: 'Thunderbolt', fg_n_art1: 'Old Auntie', fg_n_art2: 'Hammer', fg_n_art3: 'Trombone', fg_n_art4: 'Thunderstorm', fg_n_art5: 'Eagle Owl',
   fg_n_tank0: 'Bison', fg_n_tank1: 'Rhino', fg_n_tank2: 'Wild Boar', fg_n_tank3: 'Grizzly', fg_n_tank4: 'Tortoise', fg_n_tank5: 'Marten',
   fg_n_fleet0: 'Sea Eagle', fg_n_fleet1: 'Orca', fg_n_fleet2: 'Narwhal', fg_n_fleet3: 'Petrel', fg_n_fleet4: 'Barracuda', fg_n_fleet5: 'Kraken',
+  ev_navalWon: 'Naval battle near {{x}} won: the fleet of {{c}} flees and loses {{gold}} men.', ev_navalLost: 'Naval battle near {{x}} lost to {{c}}: your fleet retreats and loses {{gold}} men.',
 };

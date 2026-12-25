@@ -49,3 +49,14 @@ it('Alle genannten Länder gibt es auf der Karte', () => {
   const tags = new Set(scn.countries.map((c) => c.tag));
   for (const d of CHALLENGES) for (const x of [d.tag, ...(d.others ?? []), ...(d.friends ?? [])]) expect(tags.has(x), `${d.id}: ${x}`).toBe(true);
 });
+it('Lebensader: Beide Gegner haben Flotten, aufgeteiltes Suchen zählt nicht', () => {
+  const s = start('lifeline'), p = s.player;
+  for (const c of [p, ...['FR1', 'ESP'].map((t) => s.countries.findIndex((x) => x.tag === t))]) expect(s.armies.filter((a) => a.owner === c && a.kind === 'fleet').length).toBeGreaterThan(1);
+  expect(s.wars.filter((w) => w.a === p || w.b === p).length).toBe(2);
+  bump(s, 'convoys'); bump(s, 'convoys'); bump(s, 'convoysplit');
+  expect(goalProgress(s)!.value).toBe(1);
+  for (let i = 0; i < 7; i++) bump(s, 'convoys');
+  s.day = 400; checkVictory(s);
+  expect(s.result?.won).toBe(true);
+  expect(challengeStars(s)).toBe(3);
+});
