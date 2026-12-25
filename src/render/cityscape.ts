@@ -1,6 +1,7 @@
 // Städte aus der Nähe: kleine Stadtbilder nach Einwohnern und Bauten, dazu Straßen zwischen Nachbarstädten.
 
 import { drawLandmark } from './landmarks';
+import { drawRubble, drawRuin, drawScaffold, houseState } from './ruins';
 import type { Graphics } from 'pixi.js';
 import type { City, GameState } from '../sim';
 
@@ -55,7 +56,7 @@ export function drawBuildSite(g: Graphics, x: number, y: number, u: number, stag
 }
 
 /** Stadtbild; u = ein Bildpunkt in Weltkoordinaten. Der Boden liegt knapp unter der Mitte der Zelle. */
-export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: number, capital: boolean, own: number, wonders: readonly string[] = [], site = false): void {
+export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: number, capital: boolean, own: number, wonders: readonly string[] = [], site = false, hurt = 0): void {
   const r = (i: number) => Math.abs(Math.sin((c.cell + i * 17) * 12.9898) * 43758.5453) % 1;
   const big = Math.min(1, Math.sqrt(c.pop / 12000)), n = 3 + Math.round(big * 6), w = 3.1 * u, half = (n * w) / 2, ground = y + 2.5 * u;
   g.ellipse(x, ground, half + 5 * u, 3.6 * u).fill({ color: INK, alpha: 0.4 });
@@ -63,14 +64,20 @@ export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: num
   const hill = c.de === 'Kapstadt'; // der Tafelberg steht hinter den Häusern
   let mark = hill ? drawLandmark(g, c.de, x, ground, u * 1.25) : 0;
   // hintere Reihe im Schatten, vordere hell
-  for (let i = 0; i < n - 1; i++) box(x - half + (i + 0.5) * w, w, (4 + 7 * big + 6 * r(i + 40) * (0.4 + big)) * u * (1 - Math.abs(i - (n - 2) / 2) / n), SHADE);
+  for (let i = 0; i < n - 1; i++) {
+    const l = x - half + (i + 0.5) * w, h = (4 + 7 * big + 6 * r(i + 40) * (0.4 + big)) * u * (1 - Math.abs(i - (n - 2) / 2) / n);
+    if (houseState(r(i + 60), hurt) === 'ruin') drawRuin(g, l, ground, w, h, u, r(i + 80), false); else box(l, w, h, SHADE);
+  }
   for (let i = 0; i < n; i++) {
-    const h = (3 + (2 + 8 * big) * r(i)) * u * (1.1 - Math.abs(i - (n - 1) / 2) / n), l = x - half + i * w;
+    const h = (3 + (2 + 8 * big) * r(i)) * u * (1.1 - Math.abs(i - (n - 1) / 2) / n), l = x - half + i * w, state = houseState(r(i + 70), hurt);
+    if (state === 'ruin') { drawRuin(g, l, ground, w, Math.max(h, 5 * u), u, r(i + 90), true); continue; }
     box(l, w, h, r(i + 9) > 0.5 ? IVORY : STONE);
     if (h > 6 * u) for (let k = 1.6 * u; k < h - 1.5 * u; k += 2 * u) g.rect(l + 0.8 * u, ground - h + k, 1.4 * u, 0.8 * u).fill({ color: 0x5a6a80, alpha: 0.8 });
+    if (state === 'repair') drawScaffold(g, l, ground, w, h, u);
   }
   let left = x - half, right = x + half;
   if (!hill) mark = drawLandmark(g, c.de, x, ground + 2 * u, u * 1.05);
+  if (hurt > 0) drawRubble(g, x, ground, half, u, hurt, r);
   if (c.b.factory) { // Sägedach und Schornsteine
     left -= 8 * u;
     for (let i = 0; i < Math.min(3, c.b.factory); i++) g.rect(left + (1 + i * 2.4) * u, ground - 9 * u, 1.3 * u, 7 * u).fill({ color: 0xb4583f }).stroke({ color: INK, width: 0.6 * u });

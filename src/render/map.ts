@@ -34,6 +34,7 @@ import { drawCaravan } from './caravan';
 import { drawBase } from './basemark';
 import { drawWorks } from './wallmark';
 import { drawStrait } from './straitmark';
+import { hurtNow, type Hurt, type HurtKind } from './ruins';
 import { drawBuildSite, drawCityscape, drawDeposit, roadNet, type Road } from './cityscape';
 import { SeaLanes, drawLanes } from './sealanes';
 import { gfxLevel } from './quality';
@@ -341,6 +342,11 @@ export class MapView {
     if (this.scarOf !== s.cities) { this.scars = []; this.scarOf = s.cities; }
     this.scars = this.scars.filter((q) => scarAlpha(q, s.day) > 0 && (q.x !== x || q.y !== y || q.kind !== kind));
     this.scars.push({ x, y, kind, since: s.day, shown: performance.now() + (flown ? 1500 : 0) });
+    if (kind !== 'nuke') this.hurt(s, cell, kind, flown);
+    else for (const c of s.cities ?? []) { // die Bombe trifft jede Stadt im Umkreis
+      const [a, b] = center(c.cell, s.W);
+      if (Math.hypot(a - x, b - y) <= NUKE_RADIUS * CELL) this.hurt(s, c.cell, kind, flown);
+    }
   }
   private scarOf: GameState['cities'];
   private drawScars(s: GameState): void {
@@ -668,7 +674,7 @@ export class MapView {
     // Bauten und Besitz ändern sich selten: alle 5 Tage oder beim Zoomen neu
     const skyline = show && scale >= SKYLINE_ZOOM && !this.low;
     const vb = skyline ? this.viewport.getVisibleBounds() : null, pad = vb ? Math.max(vb.width, vb.height) * 0.3 : 0, pan = pad * 0.6;
-    const key = show || dep || s.road || s.beach || s.polar ? `${s.polar ? `${s.polar.phase}${s.polar.pick ?? ''}${s.polar.at}.${s.polar.foeAt}` : ''}|${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${scale}|${s.ownerVersion}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${Math.floor(s.day / 5)}|${this.mode}|${s.player}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
+    const key = show || dep || s.road || s.beach || s.polar ? `${s.polar ? `${s.polar.phase}${s.polar.pick ?? ''}${s.polar.at}.${s.polar.foeAt}` : ''}|${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${scale}|${s.ownerVersion}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${Math.floor(s.day / 5)}|${this.mode}|${s.player}|${skyline ? this.hurtKey(s) : ''}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
     if (key !== this.cityKey) {
       this.cityKey = key;
       const g = this.cityG, u = 1 / scale;
@@ -700,7 +706,7 @@ export class MapView {
             g.ellipse(x, y, r / cos, r).fill({ color: GOLD, alpha: 0.05 }).stroke({ color: GOLD, width: 1.2 * u, alpha: roleActive(s, c) ? 0.6 : 0.25 });
           }
           if (vb) {
-            if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) { if (isYoung(c)) drawBuildSite(g, x, y, u * (0.85 + scale * 0.22 + Math.max(0, scale - 3) * 0.24), foundStage(c), own); else drawCityscape(g, c, x, y, u * (0.85 + scale * 0.22 + Math.max(0, scale - 3) * 0.24), cap, own, wonders.get(c), cap && !!s.countries[o].wonder); }
+            if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) { if (isYoung(c)) drawBuildSite(g, x, y, u * (0.85 + scale * 0.22 + Math.max(0, scale - 3) * 0.24), foundStage(c), own); else drawCityscape(g, c, x, y, u * (0.85 + scale * 0.22 + Math.max(0, scale - 3) * 0.24), cap, own, wonders.get(c), cap && !!s.countries[o].wonder, this.hurtOf(s, c.cell)); }
             continue;
           }
           if (c.b.fort) { // Sternschanze um den Ort, je Ausbaustufe kräftiger
@@ -808,6 +814,24 @@ export class MapView {
   burn(s: GameState, cell: number, days: number): void {
     if (this.fireOf !== s.cities) { this.fires.clear(); this.fireOf = s.cities; }
     this.fires.set(cell, Math.max(this.fires.get(cell) ?? 0, s.day + days));
+  }
+  /** Kriegsschaden an einer Stadt; der schwerere von altem und neuem bleibt. */
+  hurt(s: GameState, cell: number, kind: HurtKind, flown = false): void {
+    if (!isCity(s, cell)) return;
+    if (this.hurtsOf !== s.cities) { this.hurts.clear(); this.hurtsOf = s.cities; }
+    const next: Hurt = { kind, since: s.day, shown: performance.now() + (flown ? 1500 : 0) }, old = this.hurts.get(cell);
+    if (!old || hurtNow(old, s.day) <= hurtNow(next, s.day)) this.hurts.set(cell, next);
+  }
+  private hurts = new Map<number, Hurt>();
+  private hurtsOf: GameState['cities'];
+  private hurtOf(s: GameState, cell: number): number {
+    const q = this.hurtsOf === s.cities ? this.hurts.get(cell) : undefined;
+    return q && q.shown <= performance.now() ? hurtNow(q, s.day) : 0;
+  }
+  private hurtKey(s: GameState): string {
+    let key = '';
+    for (const cell of this.hurts.keys()) { const h = this.hurtOf(s, cell); if (h) key += `${cell}:${h},`; }
+    return key;
   }
   private drawFires(s: GameState): void {
     const scale = this.viewport.scale.x;
