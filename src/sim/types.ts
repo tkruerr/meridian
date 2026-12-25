@@ -242,7 +242,7 @@ export type CampaignAct = 'tour' | 'gifts' | 'flag' | 'smear';
 export type StraitId = 'suez' | 'malacca' | 'hormuz' | 'panama' | 'bosporus' | 'gibraltar' | 'bab' | 'sund';
 export type StraitMode = 'free' | 'toll' | 'high';
 export type PrepId = 'scout' | 'stock' | 'ruse' | 'cause' | 'isolate' | 'hide';
-export type DeputyArea = 'eco' | 'science' | 'home' | 'army';
+export type DeputyArea = 'eco' | 'science' | 'home' | 'army' | 'abroad';
 export type SpaceAct = 'go' | 'rush' | 'no' | 'launch' | 'test' | 'steal' | 'joint' | 'mourn' | 'hush' | 'halt' | 'shut' | 'open';
 export type FirmKind = 'food' | 'arms' | 'motor' | 'chips' | 'ship' | 'energy';
 export type FirmAct = 'found' | 'home' | 'lab' | 'branch' | 'cash' | 'sell' | 'half' | 'no' | 'bail' | 'cut' | 'merge' | 'skip';
@@ -424,7 +424,7 @@ export type GameEvent =
   | { type: 'base'; how: 'rent' | 'ready' | 'left' | 'out' | 'lost'; city: number; host: number }
   | { type: 'strait'; how: 'got' | 'lost' | 'taken' | 'shut' | 'open'; id: StraitId; by: number }
   | { type: 'scheme'; how: 'start' | 'step' | 'out' | 'hit' | 'over' | 'drop' | 'off' | 'stale'; foe: number; id?: PrepId; by?: number }
-  | { type: 'deputy'; area: DeputyArea; topic: string; act: string; what?: string }
+  | { type: 'deputy'; area: DeputyArea; topic: string; act: string; what?: string; c?: number }
   | { type: 'space'; how: 'offer' | 'start' | 'pad' | 'first' | 'second' | 'burst' | 'wreck' | 'hushed' | 'leak' | 'foeFirst' | 'foeSecond' | 'foeFail'; stage: number; by?: number }
   | { type: 'firm'; how: 'open' | 'found' | 'ask' | 'home' | 'top' | 'branch' | 'bid' | 'sold' | 'half' | 'slump' | 'cut' | 'bust' | 'seized' | 'fled' | 'lost'; kind?: FirmKind; name?: string; by?: number; gold?: number }
   | { type: 'vote'; how: 'start' | 'strong' | 'narrow' | 'lost' | 'delay' | LostAct; v: number }
@@ -575,7 +575,7 @@ export interface GameState {
   bases?: { city: number; host: number; ready: number }[]; // Stützpunkte im Ausland (base.ts)
   scheme?: { foe: number; since: number; done: PrepId[]; doing?: { id: PrepId; until: number; sus: number }; sus: number; out?: number; hit?: number; bought?: number }; // geheimer Kriegsplan (warplan.ts)
   schemeNext?: number;
-  deputy?: { on: DeputyArea[]; log: { day: number; area: DeputyArea; topic: string; act: string; what?: string }[] }; // abgegebene Aufgaben (deputy.ts)
+  deputy?: { on: DeputyArea[]; log: { day: number; area: DeputyArea; topic: string; act: string; what?: string; c?: number }[] }; // abgegebene Aufgaben (deputy.ts)
   firms?: Firm[];
   firmAsk?: { how: 'found' | 'grow' | 'bid' | 'slump'; i: number; until: number; opts?: { kind: FirmKind; name: string; city: number }[]; by?: number };
   firmNext?: number;

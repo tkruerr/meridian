@@ -1,0 +1,63 @@
+// Freunde finden, bevor der starke Nachbar kommt: Wer schließt jetzt ein Bündnis, wer schützt gegen Geld, um wen lohnt es
+// sich zu werben? Im Krieg: welcher Ausweg jetzt offensteht. Für „Lage“ und den Außenminister. Ohne Zufallsstrom.
+
+import { canImproveRelations, capitalBesieged, improveCost, type Command } from './actions';
+import { neighborRisk, type Risk } from './advice';
+import { power } from './ai-diplomacy';
+import { ALLIANCE_MIN_REL, DIPLO_INTERVAL, IMPROVE_COOLDOWN_DAYS, REL_DECAY, REL_IMPROVE, THREAT_COALITION } from './balance';
+import { alliesOf, canAlly, linked, relation } from './diplomacy';
+import { cellDistance } from './grid';
+import { pleaBlock } from './plea';
+import { shieldCost, shieldOffers, shieldsOf } from './shield';
+import { enemiesOf } from './state';
+import type { GameState } from './types';
+import { cheapPeace, foeRatio, inTrouble, lostShare, sueList, sueBlock, worstFoe } from './ways';
+
+export const WOO_VISITS = 4; // mehr Besuche dauern zu lange, um noch zu schützen
+export const FRIEND_NEAR = 90; // Felder zwischen den Hauptstädten: Wer weiter weg ist, kommt zu spät zu Hilfe
+export const SUE_LOST = 0.1; // ab so viel verlorenem Kernland bittet der Außenminister um Frieden
+
+/** Um wen lohnt es sich zu werben? Stark, nah und mit wenigen Besuchen zu gewinnen. */
+export function wooTarget(s: GameState, p: number, foe: number): { c: number; n: number } | null {
+  if (s.countries[p].threat >= THREAT_COALITION) return null;
+  const mine = power(s, p), top = power(s, foe), step = REL_IMPROVE - (REL_DECAY * IMPROVE_COOLDOWN_DAYS) / DIPLO_INTERVAL;
+  let best: { c: number; n: number } | null = null, max = 0;
+  for (const x of s.countries) {
+    if (x.id === foe || !canAlly(s, p, x.id) || linked(s, x.id, foe)) continue;
+    const v = power(s, x.id), near = s.stats[p].neighbors.includes(x.id);
+    if (v < 0.25 * mine || (!near && cellDistance(x.capital, s.countries[p].capital, s.W) > FRIEND_NEAR)) continue;
+    const gap = ALLIANCE_MIN_REL - relation(s, p, x.id), n = gap <= 0 ? 0 : 1 + Math.max(0, Math.ceil((gap - REL_IMPROVE) / Math.max(1, step)));
+    if (!n || n > WOO_VISITS) continue; // 0: steht schon für ein Bündnis bereit
+    const w = (Math.min(v, top) / n) * (near ? 1.2 : 1);
+    if (w > max) { max = w; best = { c: x.id, n }; }
+  }
+  return best;
+}
+export interface FriendStep { act: 'ally' | 'shield' | 'woo'; c: number; cmds: Command[]; cost: number; n: number; risk: Risk }
+/** Der nächste Schritt zu mehr Sicherheit, solange ein Nachbar gefährlich ist: Bündnis, Schutzmacht oder ein Besuch. */
+export function* friendSteps(s: GameState, p: number): Generator<FriendStep> {
+  const risk = neighborRisk(s, p);
+  if (!risk) return;
+  if (risk.ally >= 0) yield { act: 'ally', c: risk.ally, cmds: [{ t: 'proposeAlliance', target: risk.ally }], cost: 0, n: 0, risk };
+  if (!shieldsOf(s, p).length) {
+    const by = shieldOffers(s, p).find((x) => x.why === 'ok' && x.id !== risk.c && !linked(s, x.id, risk.c));
+    if (by) yield { act: 'shield', c: by.id, cmds: [{ t: 'protect', target: by.id }], cost: shieldCost(s, p), n: 0, risk };
+  }
+  const woo = s.countries[p].nextImprove <= s.day ? wooTarget(s, p, risk.c) : null;
+  if (woo && canImproveRelations(s, p, woo.c)) yield { act: 'woo', c: woo.c, cmds: [{ t: 'improveRelations', target: woo.c }], cost: improveCost(s, p), n: woo.n, risk };
+}
+export interface PeaceStep { act: 'peace' | 'plea' | 'sue'; c: number; cmds: Command[] }
+/** Was der Außenminister in einem Krieg tut, der schlecht läuft oder den man nicht gewinnen kann. */
+export function* peaceSteps(s: GameState): Generator<PeaceStep> {
+  const p = s.player, foes = enemiesOf(s, p), bad = inTrouble(s);
+  if (!foes.length || (!bad && foeRatio(s) < 1.5)) return;
+  for (const e of [...foes].sort((a, b) => power(s, b) - power(s, a) || a - b)) {
+    const list = cheapPeace(s, e);
+    if (list && (bad || !list.includes('land'))) yield { act: 'peace', c: e, cmds: [{ t: 'treaty', target: e, list }] };
+  }
+  for (const a of alliesOf(s, p)) for (const e of foes) if (pleaBlock(s, p, a, e) === '') yield { act: 'plea', c: a, cmds: [{ t: 'plea', target: a, foe: e }] };
+  // Lieber früh Gold und Waffen geben als später das ganze Land verlieren
+  const worst = worstFoe(s);
+  if (worst < 0 || !(lostShare(s) >= SUE_LOST || capitalBesieged(s, p)) || foeRatio(s) < 1.2 || sueBlock(s, worst) !== '') return;
+  for (const kind of ['gold', 'arms', 'land'] as const) if (sueList(s, worst, kind)) yield { act: 'sue', c: worst, cmds: [{ t: 'sue', target: worst, kind }] };
+}
