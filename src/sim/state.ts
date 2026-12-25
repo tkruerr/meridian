@@ -191,6 +191,7 @@ export function rebuildAccessMatrix(s: GameState): void {
   s.accessMatrix.fill(0);
   const set = (a: number, b: number) => { s.accessMatrix[a * n + b] = 1; s.accessMatrix[b * n + a] = 1; };
   for (const al of s.alliances) set(al.a, al.b);
+  for (const l of s.leagues ?? []) for (const a of l.members) for (const b of l.members) if (a < b) set(a, b);
   for (const c of s.countries) if (c.overlord >= 0) set(c.id, c.overlord);
   s.warVersion++; // Karte zeichnet Verbündete neu
 }

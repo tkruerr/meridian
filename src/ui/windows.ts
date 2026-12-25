@@ -2,6 +2,7 @@
 // Reine Darstellung aus dem Spielstand. Knöpfe tragen ihren Befehl als data-cmd (siehe main.ts).
 
 import { artHtml, headArt, planHtml, techHtml } from './art';
+import { cityView } from './cityview';
 import { flagHtml } from './flags';
 import {
   ACHIEVEMENTS, BUILDINGS, BUILD_SLOTS, COURSE_IDS, COURSES, DRAFT, MAX_LEVEL, MISSILE_MAX, MOTIONS, NUKE_MAX, RES_BUDGET, SPY_OPS, TAX, TECHS, TECH_BY_ID, TRAITS, UNITS, UNIT_KINDS, WONDERS, ARMY_SIZE, NONE,
@@ -10,6 +11,8 @@ import {
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type UnitKind,
 } from '../sim';
 import { t } from './i18n';
+import { portraitHtml } from './portrait';
+import { leagueHtml } from './league';
 import { shieldHtml } from './shield';
 import { occupationHtml } from './occupation';
 import { ambitionHtml } from './goals';
@@ -122,7 +125,10 @@ function cities(c: WinCtx): string {
     const why = i === undefined ? t('bb_' + (buildBlock(s, p, any, b) || 'gold')) : '';
     return cmdBtn(c, `${c.icon(B_ICON[b])}${esc(t('b_' + b))}`, { t: 'city', city: any, b }, why, `${t('cityAutoB', { b: t('b_' + b) })}: ${cityName(s, any, c.lang)} · ${t('cost', { v: fmt(buildCost(s, p, any, b)) })}`);
   }).join('');
-  return `<p>${esc(t('cityCount', { n: own.length, jobs, max: BUILD_SLOTS }))}${(s.stats[p].cityIncome ?? 0) > 0.005 ? ' · ' + esc(t('cityBonus', { v: fmt(s.stats[p].cityIncome!) })) : ''}</p>
+  // Oben die Ansicht der gewählten Stadt, sonst der Hauptstadt
+  const at = own.includes(c.city) ? c.city : own.find((i) => s.cities![i].cell === s.countries[p].capital) ?? own[0], v = s.cities![at];
+  const view = `<figure class="cityhead">${cityView(v, harborCell(s, at) >= 0, esc(v[c.lang]))}<figcaption><b>${esc(v[c.lang])}</b><span>${esc(t('cityPop', { pop: fmt(v.pop * 1000) }))}</span></figcaption></figure>`;
+  return `${view}<p>${esc(t('cityCount', { n: own.length, jobs, max: BUILD_SLOTS }))}${(s.stats[p].cityIncome ?? 0) > 0.005 ? ' · ' + esc(t('cityBonus', { v: fmt(s.stats[p].cityIncome!) })) : ''}</p>
     <h3>${esc(t('cityAuto'))}</h3><div class="row">${quick}</div>
     <ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${hint(c, t('cityHint'))}`;
 }
@@ -141,7 +147,7 @@ function trade(c: WinCtx): string {
     const buy = cmdBtn(c, esc(t('tradeBuy')), { t: 'deal', target: seller ?? 0, r, sell: false }, seller === undefined ? t('tradeNoSeller') : '', seller === undefined ? '' : t('tradeBuyFrom', { r: rn, c: c.name(seller), v: price }));
     const sell = cmdBtn(c, esc(t('tradeSell')), { t: 'deal', target: buyer ?? 0, r, sell: true }, d < 1 ? t('tb_supply') : buyer === undefined ? t('tradeNoBuyer') : '', buyer === undefined ? '' : t('tradeSellTo', { r: rn, c: c.name(buyer), v: price }));
     const status = r === 3 ? '' : d < 0 ? `<b class="bad">${esc(t('tradeShort', { n: Math.ceil(-d) }))}</b>` : d > 0 ? `<b class="good">${esc(t('tradeSpare', { n: d }))}</b>` : `<b>${esc(t('tradeOk'))}</b>`;
-    return `<li><span class="res r${r}"></span><span class="grow"><b>${esc(rn)}</b> <span class="hint">${esc(t('tradeHave'))} ${have}${r === 3 ? '' : ` · ${esc(t('tradeNeed'))} ${Math.ceil(need)}`}</span><small>${esc(t('resHint_' + r))}</small></span>${status}${buy}${sell}</li>`;
+    return `<li>${planHtml('r_' + r)}<span class="grow"><b><span class="res r${r}"></span>${esc(rn)}</b> <span class="hint">${esc(t('tradeHave'))} ${have}${r === 3 ? '' : ` · ${esc(t('tradeNeed'))} ${Math.ceil(need)}`}</span><small>${esc(t('resHint_' + r))}</small></span>${status}<span class="duo">${buy}${sell}</span></li>`;
   }).join('');
   const pacts = pactsOf(s, p), max = pactSlots(s, p);
   const mine = pacts.map((x) => { const o = x.a === p ? x.b : x.a; return `<li>${flag(c, o)}<button class="link grow" data-a="pick" data-v="${o}">${esc(c.name(o))}</button>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: o, r: -1 })}</li>`; }).join('');
@@ -209,7 +215,7 @@ function military(c: WinCtx): string {
     const why = unitWhy(s, u), cost = recruitCost(s, p, size, u);
     return `<li>${artHtml(u)}<span class="grow"><b>${esc(t('u_' + u))}</b> <span class="hint">${esc(t('uHave', { n: s.armies.reduce((n, a) => n + (a.owner === p && (a.kind ?? 'inf') === u ? 1 : 0), 0) }))}</span><small>${esc(t('ud_' + u))}</small></span><button data-a="recruitKind" data-v="${i}" ${why || k.treasury < cost ? 'disabled' : ''} title="${esc(why || (k.treasury < cost ? t('bb_gold') : ''))}">${esc(why || `${t('raise')} (${fmt(cost)})`)}</button></li>`;
   }).join('');
-  const gens = s.armies.filter((a) => a.owner === p && a.gen).map((a) => `<li>${c.icon('Medal')}<button class="link grow" data-a="selArmy" data-v="${a.id}"><b>${esc(a.gen!.name)}</b> <span class="hint">${esc(t('gt_' + a.gen!.trait))}: ${esc(t('gtd_' + a.gen!.trait))}</span></button><span>${esc(t('genLevel', { n: generalLevel(a.gen!.xp) }))}</span></li>`).join('');
+  const gens = s.armies.filter((a) => a.owner === p && a.gen).map((a) => `<li>${portraitHtml(a.gen!.name, a.gen!.trait, generalLevel(a.gen!.xp))}<button class="link grow" data-a="selArmy" data-v="${a.id}"><b>${esc(a.gen!.name)}</b> <span class="hint">${esc(t('gt_' + a.gen!.trait))}: ${esc(t('gtd_' + a.gen!.trait))}</span></button><span>${esc(t('genLevel', { n: generalLevel(a.gen!.xp) }))}</span></li>`).join('');
   const picked = [...c.armies].map((id) => s.armies.find((a) => a.id === id)).filter((a) => a && a.owner === p);
   const count: Record<StrikeKind, string> = { air: `${k.air ?? 0} / ${airCap(s, p)}`, missile: `${k.missiles ?? 0} / ${MISSILE_MAX}`, nuke: `${k.nukes ?? 0} / ${NUKE_MAX}` };
   const need: Record<StrikeKind, string> = { air: 'flight', missile: 'missiles', nuke: 'nuclear' };
@@ -237,7 +243,7 @@ function spy(c: WinCtx): string {
   let body = '';
   if (k.spy) body = `<div class="now"><b>${c.icon('Eye')}${esc(t('spyRun', { op: t('op_' + k.spy.op), c: c.name(k.spy.target), date: c.fdate(k.spy.done) }))}</b>${bar(1 - (k.spy.done - s.day) / 45)}</div>`;
   else if ((k.spyNext ?? 0) > s.day) body = hint(c, t('spyWait', { date: c.fdate(k.spyNext) }), 'warn');
-  const ops = target < 0 ? hint(c, t('spyNoTarget')) : `<p><b>${esc(t('spyChance', { v: Math.round(spyChance(s, p, target) * 100) }))}</b> <span class="hint">${esc(t('techCount'))}: ${s.countries[target].techs?.length ?? 0} · ${esc(t('stab'))}: ${Math.round(s.countries[target].stab ?? 60)}</span></p><ul class="rows">${SPY_OPS.map((op) => `<li><span class="grow"><b>${esc(t('op_' + op))}</b><small>${esc(t('opd_' + op))}</small></span>${cmdBtn(c, esc(t('spyGo')), { t: 'spy', target, op }, canSpy(s, p, target) ? '' : k.spy ? t('spyRun', { op: t('op_' + k.spy.op), c: c.name(k.spy.target), date: c.fdate(k.spy.done) }) : (k.spyNext ?? 0) > s.day ? t('spyWait', { date: c.fdate(k.spyNext) }) : t('bb_gold'))}</li>`).join('')}</ul>`;
+  const ops = target < 0 ? hint(c, t('spyNoTarget')) : `<p><b>${esc(t('spyChance', { v: Math.round(spyChance(s, p, target) * 100) }))}</b> <span class="hint">${esc(t('techCount'))}: ${s.countries[target].techs?.length ?? 0} · ${esc(t('stab'))}: ${Math.round(s.countries[target].stab ?? 60)}</span></p><ul class="rows">${SPY_OPS.map((op) => `<li>${planHtml('op_' + op)}<span class="grow"><b>${esc(t('op_' + op))}</b><small>${esc(t('opd_' + op))}</small></span>${cmdBtn(c, esc(t('spyGo')), { t: 'spy', target, op }, canSpy(s, p, target) ? '' : k.spy ? t('spyRun', { op: t('op_' + k.spy.op), c: c.name(k.spy.target), date: c.fdate(k.spy.done) }) : (k.spyNext ?? 0) > s.day ? t('spyWait', { date: c.fdate(k.spyNext) }) : t('bb_gold'))}</li>`).join('')}</ul>`;
   return `${body}${hint(c, t('spyIntro', { v: fmt(cost) }))}${pick}${ops}`;
 }
 
@@ -252,16 +258,16 @@ function council(c: WinCtx): string {
     now = `<div class="now"><b>${c.icon('Vote')}${esc(motionName(m.kind, m.target, c.name))}</b><span class="hint">${esc(t('md_' + m.kind))} · ${esc(t('councilNow', { date: c.fdate(m.until) }))}</span>${bar(v.yes / sum, v.yes > v.no ? 'ok' : 'low')}<span>${esc(t('votes', { yes: v.yes, no: v.no }))} · ${esc(t('yourVotes', { n: votesOf(s, p) }))}</span></div>
       <div class="row">${cmdBtn(c, esc(t('voteYes')), { t: 'vote', yes: true }, '', '', '', m.vote === 1)}${cmdBtn(c, esc(t('voteNo')), { t: 'vote', yes: false }, '', '', '', m.vote === -1)}${cmdBtn(c, `${c.icon('Coins')}${esc(t('lobby', { v: fmt(lobbyCost(s, p)) }))}`, { t: 'lobby' }, no, t('lobbyHint'))}</div>${hint(c, t('lobbyHint'))}`;
   } else now = hint(c, t('councilNext', { date: c.fdate(Math.max(s.day, s.nextMotion ?? 300)) }) + ' ' + t('yourVotes', { n: votesOf(s, p) }));
-  const act = (s.resolutions ?? []).map((r) => `<li><span class="grow"><b>${esc(motionName(r.kind, r.target, c.name))}</b><small>${esc(t('md_' + r.kind))}</small></span><span class="hint">${esc(t('until', { date: c.fdate(r.until) }))}</span></li>`).join('');
+  const act = (s.resolutions ?? []).map((r) => `<li>${planHtml('mo_' + r.kind)}<span class="grow"><b>${esc(motionName(r.kind, r.target, c.name))}</b><small>${esc(t('md_' + r.kind))}</small></span><span class="hint">${esc(t('until', { date: c.fdate(r.until) }))}</span></li>`).join('');
   const from = Math.max(150, (s.nextMotion ?? 300) - 300);
   const sel = c.sel >= 0 && s.countries[c.sel].alive ? c.sel : -1;
   const list = MOTIONS.map((kind) => {
     const tg = needsTarget(kind) ? (kind === 'sanction' && sel === p ? -1 : sel) : -1;
     const ok = canPropose(s, p, kind, tg);
     const why = ok ? '' : m ? t('councilNow', { date: c.fdate(m.until) }) : s.day < from ? t('proposeWait', { date: c.fdate(from) }) : needsTarget(kind) && tg < 0 ? t('proposeHint') : (s.resolutions ?? []).some((r) => r.kind === kind && r.target === tg) ? t('tb_have') : t('bb_gold');
-    return `<li><span class="grow"><b>${esc(motionName(kind, tg, c.name))}</b><small>${esc(t('md_' + kind))}</small></span>${cmdBtn(c, esc(t('propose', { v: fmt(motionCost(s, p)) })), { t: 'motion', kind, target: tg }, why)}</li>`;
+    return `<li>${planHtml('mo_' + kind)}<span class="grow"><b>${esc(motionName(kind, tg, c.name))}</b><small>${esc(t('md_' + kind))}</small></span>${cmdBtn(c, esc(t('propose', { v: fmt(motionCost(s, p)) })), { t: 'motion', kind, target: tg }, why)}</li>`;
   }).join('');
-  return `${now}<h3>${esc(t('councilActive'))}</h3>${act ? `<ul class="rows">${act}</ul>` : hint(c, t('councilNone'))}
+  return `${now}${leagueHtml(c, fxText)}<h3>${esc(t('councilActive'))}</h3>${act ? `<ul class="rows">${act}</ul>` : hint(c, t('councilNone'))}
     <h3>${esc(t('propose', { v: fmt(motionCost(s, p)) }))}</h3>${hint(c, t('proposeHint') + (!m && s.day < from ? ' ' + t('proposeWait', { date: c.fdate(from) }) : ''))}<ul class="rows">${list}</ul>`;
 }
 

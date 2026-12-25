@@ -778,7 +778,7 @@ function diplomacyColors(s: GameState): [number, number, number][] {
     if (c.overlord === p) return [...DIPLO.vassal];
     if (s.countries[p].overlord === c.id) return [...DIPLO.overlord];
     if (s.warMatrix[p * n + c.id]) return [...DIPLO.war];
-    if (s.alliances.some((a) => (a.a === p && a.b === c.id) || (a.b === p && a.a === c.id))) return [...DIPLO.ally];
+    if (s.alliances.some((a) => (a.a === p && a.b === c.id) || (a.b === p && a.a === c.id)) || s.leagues?.some((l) => l.members.includes(p) && l.members.includes(c.id))) return [...DIPLO.ally];
     if (s.truces.some((t) => ((t.a === p && t.b === c.id) || (t.b === p && t.a === c.id)) && t.until > s.day)) return [...DIPLO.truce];
     const r = Math.max(-1, Math.min(1, s.relations[p * n + c.id] / 50)); // ab ±50 volle Farbe
     return r >= 0 ? mix(DIPLO.neutral, DIPLO.good, r) : mix(DIPLO.neutral, DIPLO.bad, -r);
