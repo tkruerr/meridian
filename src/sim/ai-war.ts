@@ -2,6 +2,7 @@
 // erst das eigene Land verteidigen, dann gemeinsam und nur mit Übermacht angreifen, Schwache ausruhen lassen.
 // Alles wird bei jedem Nachdenken neu berechnet; gespeichert werden nur die Marschbefehle.
 
+import { RIVAL_WAR } from './rival';
 import { ARMY_SIZE, DEFENDER_BONUS, LANDING_PENALTY, MIN_RECRUIT } from './balance';
 import { canDeclareWar, declareWar, mergeArmies, orderMove } from './actions';
 import { NEUTRAL_AWE, power } from './ai-diplomacy';
@@ -300,6 +301,7 @@ export function warAppeal(s: GameState, id: number, n: number, p: AiParams): num
   const gain = Math.min(1.5, Math.max(0.05, s.stats[n].income) / Math.max(0.05, s.stats[id].income));
   let v = (1 - ratio / p.warRatio) * (0.4 + p.warGain * gain) * (1 - rel / 120) / (1 + (p.warDist * dist) / 60);
   v *= Math.max(0, 1 - (p.warThreat * c.threat) / 50);
+  if (c.rival === n) v *= RIVAL_WAR;
   return back ? v * 1.6 : v;
 }
 

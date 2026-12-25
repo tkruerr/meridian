@@ -38,6 +38,7 @@ export const SCN_EMPTY_LAND = 0xfffe;
 
 export interface Country {
   plan?: { target: number; cell: number; until: number; seen?: number }; // KI: vorbereiteter Krieg, Truppen sammeln sich bei cell
+  rival?: number; // KI: Erzrivale (rival.ts)
   id: number;
   tag: string;
   name: { de: string; en: string };
@@ -290,6 +291,7 @@ export type GameEvent =
   | { type: 'mission'; id: string; reward: string }
   | { type: 'insight'; tech: string }
   | { type: 'op'; by: number; op: OpId; target: number; n: number }
+  | { type: 'rival'; from: number; to: number; on: boolean } // ein Bot erklärt den Spieler zum Erzrivalen oder legt die Rivalität bei
   | { type: 'massing'; from: number; to: number; on: boolean } // Bot sammelt Truppen an der Grenze oder bläst es ab
   | { type: 'pocket'; owner: number; cell: number; men: number; by: number } // by -1: eingeschlossen, sonst ergeben
   | { type: 'treaty'; by: number; on: number; list: string[] }

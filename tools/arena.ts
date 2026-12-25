@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { createGame, tick, type GameState, type StartMode } from '../src/sim';
 import { setFallbackAi } from '../src/sim/ai';
+import { cellDistance } from '../src/sim/grid';
+import { landmass } from '../src/sim/ai-war';
 import { openWar } from '../src/sim/diplomacy';
 import { setParamSource, type AiParams } from '../src/sim/ai-params';
 import { thinkV1 } from './legacy/ai-v1';
@@ -45,17 +47,19 @@ export function match(A: Side, B: Side, seed: number, flip: number, days: number
 
 /**
  * Duelle: benachbarte, ähnlich starke Länder werden zu Paaren, jedes Paar beginnt am ersten Tag einen Krieg, sonst herrscht Frieden.
- * Misst nur die Kriegführung. Ergebnis: mittlerer Gebietsgewinn von A (−1 … 1), Anteil gefallener Hauptstädte je Seite.
+ * Mit `sea` liegen beide auf verschiedenen Landmassen. Misst nur die Kriegführung. Ergebnis: mittlerer Gebietsgewinn von A (−1 … 1), Anteil gefallener Hauptstädte je Seite.
  */
-export function duels(A: Side, B: Side, seed: number, flip: number, days: number, mode: StartMode = 'equal') {
+export function duels(A: Side, B: Side, seed: number, flip: number, days: number, mode: StartMode = 'equal', sea = false) {
   const s = createGame(scenario(), seed, { mode, aiAggression: 0 });
   const used = new Set<number>(), pairs: [number, number][] = [];
   const order = s.countries.map((c) => c.id).sort((x, y) => ((x * 7919 + seed * 31) % 199) - ((y * 7919 + seed * 31) % 199));
   for (const a of order) {
-    if (used.has(a) || s.stats[a].cells < 12) continue;
-    let best = -1, bd = 1.2;
-    for (const b of s.stats[a].neighbors) {
-      if (used.has(b) || s.stats[b].cells < 12) continue;
+    if (used.has(a) || s.stats[a].cells < (sea ? 1 : 12)) continue;
+    let best = -1, bd = sea ? 2.5 : 1.2;
+    const cap = s.countries[a].capital;
+    const near = sea ? order.filter((b) => b !== a && cellDistance(cap, s.countries[b].capital, s.W) < 40 && landmass(s, cap) !== landmass(s, s.countries[b].capital)) : s.stats[a].neighbors;
+    for (const b of near) {
+      if (used.has(b) || s.stats[b].cells < (sea ? 1 : 12)) continue;
       const d = Math.abs(Math.log(s.stats[a].cells / s.stats[b].cells)) + Math.abs(Math.log(s.stats[a].income / s.stats[b].income));
       if (d < bd) { bd = d; best = b; }
     }

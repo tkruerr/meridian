@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-25-rivals",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Erzrivalen",
+      "en": "Arch-rivals"
+    },
+    "text": {
+      "de": "Länder verfolgen über Jahre einen Rivalen, planen Kriege gegen ihn und verbünden sich mit seinen Nachbarn. Vielleicht bist du es.",
+      "en": "Countries pursue a rival for years, plan wars against it and ally with its neighbours. It might be you."
+    }
+  },
+  {
     "id": "2026-12-25-styles",
     "date": "2026-12-25",
     "image": "air",

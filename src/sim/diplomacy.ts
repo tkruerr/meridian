@@ -171,6 +171,8 @@ export function commonThreat(s: GameState, a: number, b: number): number {
   for (const x of na) {
     if (x === b || !s.countries[x].alive) continue;
     const near = nb.includes(x) || atWar(s, b, x) || atWar(s, a, x);
+    // der Erzrivale des einen zählt wie eine kleine Bedrohung
+    if (near && best < 0 && (s.countries[a].rival === x || s.countries[b].rival === x)) best = x;
     if (near && s.countries[x].threat > bestT) { bestT = s.countries[x].threat; best = x; }
   }
   return best;

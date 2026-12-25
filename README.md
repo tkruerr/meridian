@@ -225,6 +225,8 @@ Sammelt ein Nachbar Truppen für einen Angriff auf dich, meldet das deine Aufkl�
 
 Jedes Land hat außerdem einen eigenen Spielstil, der die ganze Partie gilt und im Länderfenster unter „Spielstil“ steht: Stratege, Eroberer, Händler, Festung oder Schattenmacht (`src/sim/ai-style.ts`). Jede neue Partie verteilt die Stile neu, passend zum Wesen des Landes. `node tools/style-run.mjs` zeigt, wie die Stile über Jahre abschneiden.
 
+Viele Länder haben einen Erzrivalen in der Nachbarschaft (`src/sim/rival.ts`). Gegen ihn planen sie eher Krieg, spionieren ihn aus und verbünden sich mit dessen Nachbarn. Wird das Verhältnis besser, endet die Rivalität. Betrachtet dich ein Land als Erzrivalen, bekommst du eine Meldung.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.

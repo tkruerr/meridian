@@ -133,7 +133,7 @@ function seekAlliance(s: GameState, id: number): void {
   for (const x of s.stats[id].neighbors) {
     const k = s.countries[x];
     if (!k.alive || linked(s, id, x) || relation(s, id, x) >= 10) continue;
-    const danger = k.threat / THREAT_NOTICE + defensePower(s, x) / Math.max(1, 1.5 * mine);
+    const danger = k.threat / THREAT_NOTICE + defensePower(s, x) / Math.max(1, 1.5 * mine) + (s.countries[id].rival === x ? 0.4 : 0);
     if (danger > 1 && danger > worst) { worst = danger; threat = x; }
   }
   if (threat < 0) return;

@@ -339,6 +339,7 @@ function handleEvents(evs: GameEvent[]) {
         break;
       case 'incited': if (e.by === p || e.target === p) { key = e.by === p ? 'ev_incited' : 'ev_incitedUs'; ids = { by: e.by, target: e.target }; cls = e.by === p ? 'good' : 'bad'; } break;
       case 'envoy': if (e.to === p) { key = e.good ? 'ev_envoyGood' : 'ev_envoyBad'; ids = { c: e.from }; cls = e.good ? 'good' : 'bad'; } break;
+      case 'rival': if (e.to === p) { key = e.on ? 'ev_rival' : 'ev_rivalEnd'; ids = { c: e.from }; cls = e.on ? 'bad' : 'good'; } break;
       case 'massing': if (e.to === p) { key = e.on ? 'ev_massing' : 'ev_massingEnd'; ids = { c: e.from }; cls = e.on ? 'bad' : 'good'; } break;
       case 'dilemma': key = 'ev_dilemma'; keys = { what: 'dl_' + e.kind }; ids = e.other >= 0 ? { c: e.other } : {}; cls = ''; break;
       case 'unrest': if (e.from === p) { key = 'ev_unrest'; ids = { c: e.country }; cls = 'bad'; } break;
@@ -1841,6 +1842,7 @@ function diploRows(c: number): string {
     if (k.alive) {
       const nature = k.aggression >= 0.75 ? 'warlike' : k.aggression <= 0.4 ? 'peaceful' : 'balanced';
       rows.push(`<dt title="${esc(t('natureHint'))}">${esc(t('nature'))}</dt><dd class="${nature === 'warlike' ? 'bad' : nature === 'peaceful' ? 'good' : ''}" title="${esc(t('natureHint'))}">${esc(t('nature_' + nature))}</dd>`);
+      if (k.rival !== undefined && s.countries[k.rival].alive) rows.push(`<dt title="${esc(t('rivalHint'))}">${esc(t('rival'))}</dt><dd class="${k.rival === p ? 'bad' : ''}" title="${esc(t('rivalHint'))}">${k.rival === p ? esc(t('rivalYou')) : `<button class="link" data-a="pick" data-v="${k.rival}">${flagHtml(s.countries[k.rival])}${esc(name(k.rival))}</button>`}</dd>`);
       const style = styleOf(s, c);
       rows.push(`<dt title="${esc(t('styleHint'))}">${esc(t('style'))}</dt><dd title="${esc(t('styleTip_' + style))}">${esc(t('style_' + style))}</dd>`);
     }
