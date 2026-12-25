@@ -428,6 +428,7 @@ function handleEvents(evs: GameEvent[]) {
         break;
       case 'incited': if (e.by === p || e.target === p) { key = e.by === p ? 'ev_incited' : 'ev_incitedUs'; ids = { by: e.by, target: e.target }; cls = e.by === p ? 'good' : 'bad'; } break;
       case 'envoy': if (e.to === p) { key = e.good ? 'ev_envoyGood' : 'ev_envoyBad'; ids = { c: e.from }; cls = e.good ? 'good' : 'bad'; } break;
+      case 'contain': if (e.against === p) { key = 'ev_contain'; ids = { c: e.by, x: e.of }; cls = 'bad'; } break;
       case 'woo': if (e.to === p) { key = 'ev_woo_' + e.phase; ids = { c: e.from, foe: e.foe }; cls = e.phase === 'gone' ? 'bad' : 'good'; } break;
       case 'leagueAsk': if (e.to === p) { key = 'ev_leagueAsk'; ids = { c: e.from }; cls = 'good'; } break;
       case 'yieldAsk': if (e.to === p) { key = 'ev_yieldAsk'; ids = { c: e.from }; cls = 'good'; } break;

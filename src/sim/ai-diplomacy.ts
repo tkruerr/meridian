@@ -1,10 +1,11 @@
 // KI-Diplomatie: Unabhängigkeit, Unterwerfung, Bündnisse und Koalitionen gegen bedrohliche Länder.
 // Wird aus ai.ts bei jedem Nachdenken eines Bot-Landes aufgerufen. Alles deterministisch über rand(s).
 
+import { powers } from './rival';
 import { plotJoin } from './plot';
 import { INDEPENDENCE_RATIO, MAX_ALLIANCES, THREAT_COALITION, THREAT_NOTICE, VASSAL_DEMAND_SCORE } from './balance';
 import { canDeclareWar, combatTech, canVassalize, declareIndependence, declareWar, offerPeace, warScore } from './actions';
-import { aiAcceptsAlliance, alliesOf, commonThreat, leagueOf, relBaseline, breakAlliance, canAlly, canGuarantee, defendersOf, formAlliance, guaranteedBy, guarantee, linked, relation, revokeGuarantee, vassalsOf } from './diplomacy';
+import { aiAcceptsAlliance, alliesOf, commonThreat, leagueOf, relBaseline, breakAlliance, canAlly, canGuarantee, defendersOf, formAlliance, guaranteedBy, guarantorsOf, guarantee, linked, relation, revokeGuarantee, vassalsOf } from './diplomacy';
 import { danger } from './ai-economy';
 import { buyShield, endShield, isNeutral, neutralBlock, setNeutral, shieldOffers, shieldsOf } from './shield';
 import { aiSurrender } from './surrender';
@@ -103,7 +104,7 @@ export function aiDiplomacy(s: GameState, id: number): boolean {
 
   // 4b. Garantien: befreundete kleine Nachbarn vor einem bedrohlichen Dritten schützen, zerrüttete aufgeben
   for (const g of guaranteedBy(s, id)) if (relation(s, id, g) < -10 && rand(s) < 0.1) revokeGuarantee(s, id, g);
-  if (enemiesOf(s, id).length === 0 && guaranteedBy(s, id).length < AI_GUARANTEES && rand(s) < 0.02) seekGuarantee(s, id);
+  if (enemiesOf(s, id).length === 0 && guaranteedBy(s, id).length < AI_GUARANTEES && rand(s) < 0.02) { if (!s.cities || !contain(s, id)) seekGuarantee(s, id); }
 
   // 4c. Schwache in Gefahr kaufen sich Schutz oder erklären sich für neutral; ist die Gefahr vorbei, sparen sie das Geld
   if (s.cities && rand(s) < 0.01) seekShield(s, id);
@@ -165,6 +166,27 @@ function seekGuarantee(s: GameState, id: number): void {
     const danger = s.stats[x].neighbors.some((y) => y !== id && s.countries[y].alive && relation(s, id, y) <= 0 && s.countries[y].threat >= THREAT_NOTICE);
     if (danger) { guarantee(s, id, x); return; }
   }
+}
+
+const CONTAIN_POWER = 0.4, CONTAIN_REL = -10;
+/**
+ * Eindämmung: Greift ein Land immer weiter um sich, stellen Großmächte, die es nicht mögen, dessen schwächste freie
+ * Nachbarn unter ihren Schutz, auch weit weg von zu Hause. Wer den nächsten überfällt, bekommt es mit ihnen zu tun.
+ */
+export function contain(s: GameState, id: number): boolean {
+  let foe = -1;
+  for (const c of s.countries) if (c.alive && c.id !== id && c.threat >= THREAT_COALITION && (foe < 0 || c.threat > s.countries[foe].threat)) foe = c.id;
+  if (foe < 0 || linked(s, id, foe) || relation(s, id, foe) >= 0 || power(s, id) < CONTAIN_POWER * power(s, foe) || !powers(s).includes(id)) return false;
+  let best = -1, bp = Infinity;
+  for (const x of s.stats[foe].neighbors) {
+    if (linked(s, x, foe) || relation(s, id, x) < CONTAIN_REL || guarantorsOf(s, x).length || !canGuarantee(s, id, x)) continue;
+    const v = power(s, x);
+    if (v < bp) { bp = v; best = x; }
+  }
+  if (best < 0) return false;
+  guarantee(s, id, best);
+  if (foe === s.player) s.events.push({ type: 'contain', by: id, of: best, against: foe });
+  return true;
 }
 
 /** Partner gegen den gefährlichsten Nachbarn suchen (oder gegen `foe`, der gerade aufmarschiert). */

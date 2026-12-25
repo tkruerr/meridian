@@ -26,6 +26,19 @@
     }
   },
   {
+    "id": "2026-12-25-eindaemmung",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Eindämmung",
+      "en": "Containment"
+    },
+    "text": {
+      "de": "Wer ein Land nach dem anderen überfällt, bekommt Gegenwind: Großmächte stellen deine schwachen Nachbarn unter ihren Schutz.",
+      "en": "Attack one country after another and you meet resistance: great powers take your weak neighbours under their protection."
+    }
+  },
+  {
     "id": "2026-12-25-abgrund",
     "date": "2026-12-25",
     "image": "land",

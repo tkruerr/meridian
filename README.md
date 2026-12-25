@@ -298,6 +298,8 @@ Ein weit überlegenes Land gibt nicht mehr nach zwei Monaten auf, nur weil es et
 
 Herrscht lange Ruhe auf der Welt, werden die Bots nach dem ersten Jahr mutiger und greifen auch gleich starke Nachbarn an. Mit den ersten Kriegen kehrt die Vorsicht zurück. In der Startwelt „Gleiche Chancen“ gab es vorher in zehn Jahren keinen einzigen Krieg.
 
+**Eindämmung:** Steigt die Bedrohung eines Landes auf 50, stellen Großmächte, die es nicht mögen, dessen schwächste Nachbarn unter ihren Schutz, auch weit weg von zu Hause. Wer sie dann angreift, hat auch die Großmacht im Krieg.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.
