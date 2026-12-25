@@ -60,6 +60,8 @@ export function deedOf(s: GameState, c: Command): Deed | null {
     case 'pinch': return c.act === 'back' ? ['iron', 2] : c.act === 'yield' ? ['kind', 1] : null;
     case 'peril': return c.act === 'clear' ? ['kind', 1] : c.act === 'watch' ? ['iron', 1] : null;
     case 'loom': return c.act === 'show' ? ['iron', 1.5] : c.act === 'buy' ? ['kind', 1] : null;
+    case 'strait': return c.mode === 'high' ? ['iron', 1] : c.mode === 'free' ? ['friend', 1] : null;
+    case 'bar': return c.yes ? ['iron', 2] : null;
     case 'prep': return c.id === 'drop' ? null : ['sly', 1.5];
     case 'drill': return c.id === 'show' ? ['iron', 1.5] : null;
     case 'rule': return c.id === 'tax' || c.id === 'levy' ? ['iron', 1.5] : c.id === 'free' ? ['kind', 2] : null;

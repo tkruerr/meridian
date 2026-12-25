@@ -2,6 +2,7 @@
 
 import { counter } from './counters';
 import { alliesOf, vassalsOf } from './diplomacy';
+import { straitsOf } from './strait';
 import { pactsOf } from './trade';
 import type { GameState } from './types';
 
@@ -36,6 +37,7 @@ export const ACHIEVEMENTS = [
   T('splitter', 'globe', (s) => counter(s, 'wedges') >= 3),
   T('engineer', 'gear', (s) => Object.keys(s.designs ?? {}).length >= 3),
   T('mogul', 'building', (s) => counter(s, 'firms') >= 1),
+  T('gatekeeper', 'globe', (s, p) => straitsOf(s, p).length >= 3),
   T('schemer', 'inf', (s) => counter(s, 'schemes') >= 1),
   T('pioneer', 'rocket', (s) => counter(s, 'firsts') >= 1),
   T('lander', 'rocket', (s) => s.space?.won[3] === 1),

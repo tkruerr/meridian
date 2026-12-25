@@ -3,6 +3,8 @@
 
 import { talkHint } from './mediate';
 import { counter } from './counters';
+import { power } from './ai-diplomacy';
+import { STRAIT_IDS, straitOwner, straitsOf } from './strait';
 import { alliesOf, vassalsOf } from './diplomacy';
 import { pactsOf } from './trade';
 import type { GameState, Mission } from './types';
@@ -35,6 +37,7 @@ export const MISSIONS: readonly Def[] = [
   { id: 'bubble', reward: 'gold', goal: () => 1, now: (s) => counter(s, 'gains'), delta: true, when: (s) => !!s.bubble && s.bubble.crash - s.day > 60 },
   { id: 'squeeze', reward: 'gold', goal: () => 1, now: (s) => counter(s, 'squeezes'), delta: true, when: (s, p) => s.day > 300 && s.countries[p].overlord < 0 && !s.wars.some((w) => w.a === p || w.b === p) },
   { id: 'wonder', reward: 'stab', goal: (s, p) => (s.countries[p].wonders?.length ?? 0) + 1, now: (s, p) => s.countries[p].wonders?.length ?? 0, when: (s) => s.day > 1000 },
+  { id: 'strait', reward: 'gold', goal: (s, p) => straitsOf(s, p).length + 1, now: (s, p) => straitsOf(s, p).length, when: (s, p) => s.day > 400 && s.countries[p].overlord < 0 && STRAIT_IDS.some((id) => s.stats[p].neighbors.includes(straitOwner(s, id)) && power(s, straitOwner(s, id)) < 0.8 * power(s, p)) },
   { id: 'vassal', reward: 'gold', goal: (s, p) => vassalsOf(s, p).length + 1, now: (s, p) => vassalsOf(s, p).length, when: (s, p) => s.day > 700 && s.countries[p].overlord < 0 },
 ];
 export const missionDef = (id: string): Def => MISSIONS.find((m) => m.id === id)!;
