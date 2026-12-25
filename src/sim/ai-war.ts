@@ -23,7 +23,7 @@ import { isFleet, unit } from './units';
 
 const SEARCH_NEAR = 6000; // Wegsuche in der Nähe
 const SEARCH_FAR = 25000; // Übersee: höchstens eine je Nachdenken
-const PATHS = 5;
+const PATHS = 5, PATHS_ARMIES = 40, PATHS_PER = 8; // neue Wege je Schritt, sehr große Heere entsprechend mehr: sonst steht der größte Teil still
 
 interface Cluster { cell: number; pow: number; n: number; siege: boolean; inside: boolean }
 interface Task { cell: number; need: number; value: number; kind: 'defend' | 'attack' | 'land' }
@@ -138,7 +138,7 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
     if (y && mergeArmies(s, id, [x.a.id, y.a.id])) { own.splice(0, own.length, ...own.filter((o) => s.armies.includes(o.a)).map((o) => ({ ...o, pow: armyPower(s, o.a) }))); break; }
   }
 
-  let paths = PATHS, far = 1;
+  let paths = PATHS + Math.ceil(Math.max(0, s.stats[id].armies - PATHS_ARMIES) / PATHS_PER), far = 1;
   const dead: number[] = []; // Ziele, zu denen gerade kein Weg gefunden wurde: die Kameraden suchen dort nicht noch einmal
   /** Marschbefehl; steht schon einer in diese Gegend, bleibt er bestehen. */
   const send = (a: Army, cell: number): boolean => {
@@ -289,6 +289,18 @@ function flank(s: GameState, id: number, from: number, to: number, i: number): n
 
 // ---------- Kriegsplanung ----------
 
+const CALM_WARS = 3, CALM_START = 365, CALM_UP = 1 / 900, CALM_DOWN = 1 / 450;
+const CALM_BOLD = 0.5; // so viel stärkere Gegner nimmt man nach langer Ruhe höchstens in Kauf
+/**
+ * Täglich: Herrscht jahrelang Frieden auf der Welt, werden die Länder mutiger. Sonst gäbe es dort, wo alle gleich stark sind
+ * („Gleiche Chancen“), nie einen Krieg. Mit den ersten Kriegen kehrt die Vorsicht langsam zurück.
+ */
+export function calmStep(s: GameState): void {
+  if (s.day < CALM_START) return;
+  const v = Math.max(0, Math.min(1, (s.calm ?? 0) + (s.wars.length < CALM_WARS ? CALM_UP : -CALM_DOWN)));
+  if (v > 0) s.calm = v; else if (s.calm !== undefined) delete s.calm;
+}
+
 /** Wie verlockend ist ein Krieg gegen n? 0 oder weniger: lieber nicht. */
 export function warAppeal(s: GameState, id: number, n: number, p: AiParams): number {
   if (!canDeclareWar(s, id, n) || deterred(s, id, n)) return 0;
@@ -303,13 +315,14 @@ export function warAppeal(s: GameState, id: number, n: number, p: AiParams): num
   theirs *= 1 - p.warBusy * Math.min(1, busy / Math.max(1, theirs));
   const rel = relation(s, id, n);
   // Verlorenes Kernland zurückzuholen lohnt mehr und beunruhigt niemanden (die Prüfung ist teuer, daher erst jetzt)
-  const back = (theirs / Math.max(1, mine)) * 0.75 < p.warRatio && wantsBack(s, id, n);
+  const back = (theirs / Math.max(1, mine)) * 0.75 < p.warRatio * (1 + CALM_BOLD) && wantsBack(s, id, n);
   const ratio = (theirs / Math.max(1, mine)) * (back ? 0.75 : 1);
-  if (ratio >= p.warRatio) return 0;
+  const limit = p.warRatio * (1 + CALM_BOLD * (s.calm ?? 0));
+  if (ratio >= limit) return 0;
   if (rel > 35 && !back) return 0;
   const dist = cellDistance(c.capital, t.capital, s.W);
   const gain = Math.min(1.5, Math.max(0.05, s.stats[n].income) / Math.max(0.05, s.stats[id].income));
-  let v = (1 - ratio / p.warRatio) * (0.4 + p.warGain * gain) * (1 - rel / 120) / (1 + (p.warDist * dist) / 60);
+  let v = (1 - ratio / limit) * (0.4 + p.warGain * gain) * (1 - rel / 120) / (1 + (p.warDist * dist) / 60);
   v *= Math.max(0, 1 - (p.warThreat * c.threat) / 50);
   if (c.rival === n) v *= RIVAL_WAR;
   return back ? v * 1.6 : v;

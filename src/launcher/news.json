@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-25-ruhe",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Leben in „Gleiche Chancen“",
+      "en": "Life in “Equal chances”"
+    },
+    "text": {
+      "de": "Sind alle gleich stark, blieb es bisher ewig friedlich. Nach langer Ruhe wagen die Gegner jetzt auch dort Kriege.",
+      "en": "With everyone equally strong, peace used to last forever. After a long calm, opponents now dare to go to war there too."
+    }
+  },
+  {
     "id": "2026-12-25-aufmarsch",
     "date": "2026-12-25",
     "image": "land",

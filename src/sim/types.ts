@@ -515,6 +515,7 @@ export interface GameState {
   missionSwap?: number; // ab diesem Tag lässt sich wieder eine Mission tauschen
   spaceWinner?: number; // Land, das als erstes die Mondbasis gebaut hat
   counters?: Record<string, number>; // Zähler des Spielers für Missionen und Erfolge
+  calm?: number; // 0 … 1: so lange herrscht schon Ruhe auf der Welt (ai-war.ts)
   woo?: { from: number; foe: number; gold: number; round: number; until: number }; // eine Großmacht wirbt um den Spieler (woo.ts)
   nextWoo?: number;
   side?: { to: number; foe: number; until: number }; // wem der Spieler seine Zusage gegeben hat
