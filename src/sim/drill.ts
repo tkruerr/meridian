@@ -58,7 +58,7 @@ export function drillStep(s: GameState): void {
   if (!s.countries[p].alive) { delete s.drill; return; }
   if (enemiesOf(s, p).length) { delete s.drill; s.events.push({ type: 'drill', how: 'stop', id: d.id }); return; }
   const allies = alliesOf(s, p), who = new Set(d.id === 'joint' ? [p, ...allies] : [p]), gain = DRILLS[d.id].xp / DRILL_DAYS;
-  for (const a of s.armies) if (who.has(a.owner) && !isFleet(a) && (a.xp ?? 0) < DRILL_CAP) a.xp = Math.min(DRILL_CAP, (a.xp ?? 0) + gain);
+  for (const a of s.armies) if (who.has(a.owner) && !isFleet(a) && !a.rest && (a.xp ?? 0) < DRILL_CAP) a.xp = Math.min(DRILL_CAP, (a.xp ?? 0) + gain);
   if (s.day < d.until) return;
   delete s.drill;
   if (DRILLS[d.id].awe > 1) s.drillAwe = { id: d.id, until: s.day + DRILL_GAP };
