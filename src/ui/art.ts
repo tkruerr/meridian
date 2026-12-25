@@ -102,7 +102,7 @@ const TOPIC: Record<string, string> = {
 };
 
 const cache = new Map<string, string>();
-function make(key: string, w: number, h: number, k: number, draw: (c: Ctx) => void): string {
+export function make(key: string, w: number, h: number, k: number, draw: (c: Ctx) => void): string {
   let url = cache.get(key);
   if (!url) {
     const cv = Object.assign(document.createElement('canvas'), { width: w * k, height: h * k }), c = cv.getContext('2d')!;

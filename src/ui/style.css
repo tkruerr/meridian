@@ -417,3 +417,10 @@ body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
 .win b>.res{display:inline-block;width:10px;height:10px;margin:0 8px 0 2px}
 .win .duo{display:flex;gap:8px;flex:none}
 @media (max-width:760px){.win ul.rows li:has(>.art)>.duo{grid-column:2/-1}.win ul.rows li:has(>.art)>.duo>button{flex:1;justify-content:center}.win ul.rows li:has(>.art)>button{max-width:132px;white-space:normal}}
+
+/* Stadtansicht oben im Städtefenster */
+.cityhead{position:relative;margin:0 0 12px;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.cityview{display:block;width:100%;height:auto;aspect-ratio:680/132;object-fit:cover}
+.cityhead figcaption{position:absolute;left:0;top:0;padding:9px 30px 14px 14px;display:flex;flex-direction:column;background:radial-gradient(ellipse at 0 0,rgba(9,17,29,.85),transparent 72%)}
+.cityhead b{font:400 21px/1.15 var(--display);color:var(--ink)}.cityhead span{font-size:13px;color:#d9d4c6}
+@media (max-width:640px){.cityview{height:104px;aspect-ratio:auto}}
