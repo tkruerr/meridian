@@ -75,6 +75,7 @@ export interface Country {
   techs?: string[]; // erforschte Technologien
   research?: { id: string; left: number; total: number };
   resQueue?: string[]; // vom Spieler vorgemerkte Technologien
+  insights?: string[]; // Technologien mit Geistesblitz (insight.ts)
   resBudget?: number; // 0 normal, 1 erhöht, 2 maximal
   stab?: number; // Stabilität 0…100 (fehlt = 60)
   tax?: number; // -1 niedrig, 0 normal, 1 hoch
@@ -277,6 +278,7 @@ export type GameEvent =
   | { type: 'motion'; kind: MotionKind; target: number }
   | { type: 'resolution'; kind: MotionKind; target: number; passed: boolean; yes: number }
   | { type: 'mission'; id: string; reward: string }
+  | { type: 'insight'; tech: string }
   | { type: 'op'; by: number; op: OpId; target: number; n: number }
   | { type: 'massing'; from: number; to: number; on: boolean } // Bot sammelt Truppen an der Grenze oder bläst es ab
   | { type: 'pocket'; owner: number; cell: number; men: number; by: number } // by -1: eingeschlossen, sonst ergeben

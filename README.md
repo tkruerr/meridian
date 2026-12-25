@@ -78,6 +78,8 @@ Nachbarn sind auch Länder, die nur eine schmale Meerenge trennt (bis etwa 270 k
 
 Die 32 Technologien stehen in vier Zweigen. Ein Klick auf eine ferne Technologie merkt alle Zwischenschritte vor; ohne Auswahl forscht dein Land an der billigsten weiter. Ein höheres Forschungsbudget kostet Einkommen. Was viele Länder schon können, ist billiger.
 
+**Geistesblitze** verbinden die Forschung mit dem Spiel: Unter jeder Technologie steht eine Bedingung, etwa zwei Fabrikstufen für die Industrie oder drei Armeen auf feindlichem Land für die Logistik. Wer sie erfüllt, spart 35 % der Forschung, auch im Voraus. Das gilt für alle Länder gleich.
+
 793 Städte liegen auf der Karte. Jede lässt sich mit Fabrik, Kaserne, Festung, Universität, Hafen (nur in Meeresnähe) und Flugplatz in je drei Stufen ausbauen, höchstens drei Baustellen gleichzeitig. Festungsstädte fallen erst nach 12 Belagerungstagen je Stufe. Wird eine Stadt erobert, verliert jedes Gebäude eine Stufe.
 
 Vier Rohstoffe kommen aus Vorkommen auf der Karte: Nahrung (sonst sinken Stabilität und Nachschub), Öl (Panzer, Schiffe, Flugzeuge), Eisen (schweres Gerät) und Seltene Erden (Forschung). Fehlt etwas, kaufst du es von einem Land mit Überschuss. Handelsabkommen bringen beiden Seiten Gold und brauchen eine Beziehung ab +5.

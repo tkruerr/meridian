@@ -28,7 +28,7 @@ import { audio, type Sfx } from './ui/audio';
 import { countryName } from './ui/names';
 import { flagHtml } from './ui/flags';
 import { Stage, type SceneKind } from './render/scenes';
-import { sceneHtml, topicHtml } from './ui/art';
+import { artHtml, sceneHtml, topicHtml } from './ui/art';
 import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } from './render/quality';
 import { bulletinHold, clearBulletins, mountBulletin, showBulletin } from './ui/bulletin';
 import { isDesktopApp, toggleFullscreen } from './ui/platform';
@@ -380,6 +380,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'strikeHome': if (e.country === p) { key = 'ev_generalStrike'; gold = e.gold; cls = 'bad'; } break;
       case 'motion': key = 'ev_motion'; raw = { m: `motion:${e.kind}:${e.target}` }; cls = e.target === p && e.kind === 'sanction' ? 'bad' : ''; break;
       case 'resolution': key = e.passed ? 'ev_passed' : 'ev_failed'; raw = { m: `motion:${e.kind}:${e.target}` }; cls = e.target === p && e.kind === 'sanction' && e.passed ? 'bad' : ''; break;
+      case 'insight': key = 'ev_insight'; keys = { tech: 'tech_' + e.tech }; cls = 'good'; break;
       case 'mission': key = 'ev_mission'; keys = { m: 'rw_' + e.reward }; gold = e.reward === 'gold' ? missionGold(s) : undefined; cls = 'good'; break;
       case 'course': if (e.country === p) { key = 'ev_course'; keys = { course: 'c_' + e.course }; cls = 'good'; } break;
       case 'relationsImproved': if (e.a === p) { key = 'ev_relationsImproved'; ids = { b: e.b }; cls = 'good'; } break;
@@ -464,7 +465,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'pocket': return e.by === p ? 'triumph' : e.owner === p ? 'alarm' : null;
     case 'strikeHome': return e.country === p ? 'alarm' : null;
     case 'motion': return 'notify';
-    case 'mission': return 'triumph';
+    case 'mission': case 'insight': return 'triumph';
     default: return null;
   }
 }
@@ -1450,6 +1451,26 @@ function kindButtons(p: number): string {
 }
 
 /** Gattung, Erfahrung und General einer einzelnen gewählten Armee. */
+/** Ausgewählte Truppen nach Gattung im Bild, mit Stärke und Moral; darunter laufende Gefechte. */
+function troopStrip(list: GameState['armies']): string {
+  const meter = (v: number, cls: string, tip: string) => `<span class="bar ${cls}" title="${esc(tip)}"><i style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>`;
+  const kinds = (['inf', 'mtn', 'art', 'tank', 'fleet'] as const).map((k) => ({ k, a: list.filter((x) => (x.kind ?? 'inf') === k) })).filter((x) => x.a.length);
+  const rows = kinds.map(({ k, a }) => {
+    const men = a.reduce((x, y) => x + y.strength, 0), mor = a.reduce((x, y) => x + y.morale * y.strength, 0) / Math.max(1, men);
+    return `<li>${artHtml(k)}<span class="grow"><b>${a.length > 1 ? `${a.length} × ` : ''}${esc(t('u_' + k))}</b><small>${kinds.length > 1 ? esc(fmt(men)) : esc(t('trMen', { n: fmt(men) }))}${kinds.length > 1 ? '' : `, ${esc(t('trMorale', { n: Math.round(mor * 100) }))}`}</small>${meter(mor, mor >= 0.6 ? 'ok' : mor >= 0.3 ? '' : 'low', t('trMorale', { n: Math.round(mor * 100) }))}</span></li>`;
+  }).join('');
+  // Gegner in Reichweite der kämpfenden Armeen, je Land zusammengefasst
+  const near = (a: number, b: number) => { const dx = Math.abs((a % s.W) - (b % s.W)); return Math.min(dx, s.W - dx) <= 1 && Math.abs(Math.floor(a / s.W) - Math.floor(b / s.W)) <= 1; };
+  const fighting = list.filter((a) => a.battle && !a.retreating);
+  const foes = new Map<number, { us: number; them: number }>();
+  if (fighting.length) for (const c of enemiesOf(s, list[0].owner)) {
+    const them = s.armies.filter((b) => b.owner === c && b.battle && fighting.some((a) => near(a.cell, b.cell)));
+    if (them.length) foes.set(c, { us: fighting.filter((a) => them.some((b) => near(a.cell, b.cell))).reduce((x, a) => x + a.strength, 0), them: them.reduce((x, a) => x + a.strength, 0) });
+  }
+  const fights = [...foes].map(([c, v]) => `<div class="clash"><span>${flagHtml(s.countries[list[0].owner])}${esc(fmt(v.us))}</span><b>${esc(t('trClash', { c: name(c) }))}</b><span>${esc(fmt(v.them))}${flagHtml(s.countries[c])}</span><i class="tug"><i style="width:${Math.round((v.us / Math.max(1, v.us + v.them)) * 100)}%"></i></i></div>`).join('');
+  return `<ul class="troops${kinds.length > 1 ? ' many' : ''}">${rows}</ul>${fights}`;
+}
+
 function armyExtra(a: GameState['armies'][number]): string {
   const g = a.gen;
   return `<dl><dt>${esc(t('u_' + (a.kind ?? 'inf')))}</dt><dd>${esc(t('xp'))} ${Math.round((a.xp ?? 0) * 100)} %</dd>${g ? `<dt>★ ${esc(g.name)}</dt><dd title="${esc(t('gtd_' + g.trait))}">${esc(t('gt_' + g.trait))}, ${esc(t('genLevel', { n: generalLevel(g.xp) }))}</dd>` : ''}</dl>${g ? '' : generalPicker(winCtx(), a.id)}`;
@@ -1559,7 +1580,7 @@ function sidePanel(): string {
   const list = s.armies.filter((a) => selected.has(a.id));
   if (list.length && p >= 0) {
     const men = list.reduce((x, a) => x + a.strength, 0);
-    out.push(`<h2>${icon('Shield')}${esc(t(list.length === 1 ? 'army1' : 'armies', { n: list.length, men: fmt(men) }))}</h2><p class="hint">${esc(t(touchUI() ? 'armyHintT' : 'armyHint'))}</p>
+    out.push(`<h2>${icon('Shield')}${esc(t(list.length === 1 ? 'army1' : 'armies', { n: list.length, men: fmt(men) }))}</h2><p class="hint">${esc(t(touchUI() ? 'armyHintT' : 'armyHint'))}</p>${troopStrip(list)}
       <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t('autoHint'))}">${icon('Swords')}${esc(t('auto'))}</button></div>
       <div class="row"><button data-a="merge" ${list.length < 2 ? 'disabled' : ''}>${esc(t('merge'))}</button><button data-a="split">${esc(t('split'))}</button><button data-a="disband">${esc(t('disband'))}</button><button data-a="stop">${esc(t('stop'))}</button><button data-a="deselect">${esc(t('deselect'))}</button></div>${focusRow(list)}${s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : ''}${frontPanel(winCtx(), list)}`);
   }

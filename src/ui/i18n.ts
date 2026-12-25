@@ -4,6 +4,7 @@ import { deBots, enBots } from './i18n-bots';
 import i18next from 'i18next';
 
 const de = {
+  trMen: '{{n}} Soldaten', trMorale: 'Moral {{n}} %', trClash: 'Gefecht mit {{c}}',
   newsMap: 'Die Karte lebt: Stadtbilder mit deinen Gebäuden, Straßen, Marschpfeile, Raketen mit Flugbahn und Frachter auf den Handelswegen. Auf langsamen Geräten stellst du die Grafik in den Einstellungen auf „Einfach“.',
   newsArt: 'Bilder für Truppen, Gebäude, Weltwunder und Entscheidungen, dazu Eilmeldungen bei Krieg, Frieden und Weltkrisen.',
   newsLook: 'Ein neues Gesicht: Startbildschirm mit Kriegsszenen, neu gezeichnete Karte mit Gebirgen und Meerestiefen, echte Flaggen, Truppenzeichen je Gattung und sichtbare Gefechte.',
@@ -213,6 +214,7 @@ const de = {
   keepPlaying: 'Weiterspielen', ev_victory: 'Ziel erreicht: {{goal}}', ev_defeat: 'Niederlage',
 };
 const en: typeof de = {
+  trMen: '{{n}} soldiers', trMorale: 'Morale {{n}}%', trClash: 'Battle with {{c}}',
   newsMap: 'The map is alive: cityscapes with your buildings, roads, marching arrows, missiles in flight and freighters on the trade routes. On slow devices, set graphics to “Simple” in the settings.',
   newsArt: 'Pictures for units, buildings, wonders and decisions, plus news flashes for war, peace and world crises.',
   newsLook: 'A new look: a title screen with war scenes, a redrawn map with mountains and ocean depths, real flags, a symbol for each kind of unit and visible battles.',
