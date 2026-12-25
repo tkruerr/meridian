@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-bilder",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Bilder für jede Technologie",
+      "en": "A picture for every technology"
+    },
+    "text": {
+      "de": "Alle 32 Technologien, Staatskurse und Ziele haben eigene Bilder. Dazu kommen eine neue Länderwahl und eine schönere Rangliste.",
+      "en": "All 32 technologies, state courses and goals have their own pictures, plus a new country selection and a better ranking."
+    }
+  },
+  {
     "id": "2026-12-25-gameplay",
     "date": "2026-12-25",
     "image": "sea",
