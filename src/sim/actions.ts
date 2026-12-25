@@ -62,6 +62,7 @@ import { answerTribute, demandTribute } from './tribute';
 import { incite } from './revolt';
 import { subsidize } from './subsidy';
 import { resolveDilemma } from './dilemma';
+import { answerDemand } from './faction';
 import { dropRole, setRole } from './role';
 import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
 import { bump } from './counters';
@@ -125,6 +126,7 @@ export type Command =
   | { t: 'league' | 'leagueFocus'; focus: LeagueFocus }
   | { t: 'leagueInvite' | 'leagueJoin' | 'unite'; target: number }
   | { t: 'leagueFund' | 'leagueQuit' }
+  | { t: 'demand'; yes: boolean }
   | { t: 'role'; city: number; role: CityRole | '' }
   | { t: 'protect' | 'unprotect'; target: number }
   | { t: 'stance'; ids: number[]; stance: Stance | '' }
@@ -168,6 +170,8 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return setCourse(s, who, cmd.id);
     case 'city':
       return !!s.cities?.[cmd.city] && buildInCity(s, who, cmd.city, cmd.b);
+    case 'demand':
+      return answerDemand(s, who, cmd.yes);
     case 'role':
       return cmd.role ? setRole(s, who, cmd.city, cmd.role) : dropRole(s, who, cmd.city);
     case 'general': {

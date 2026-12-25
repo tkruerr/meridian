@@ -138,6 +138,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Stadtrollen** (Fenster „Städte“, Stadt öffnen): Je vier Städte bekommt eine deiner Städte eine Aufgabe, höchstens vier im ganzen Land. Ein Bollwerk schützt Truppen im Umkreis, ein Heerlager füllt Armeen auch in Feindesland auf, eine Messestadt verdient an jedem friedlichen Nachbarland in Reichweite, eine Gelehrtenstadt forscht nach ihrer Universität, eine Begegnungsstadt gewinnt besetztes Land. Erobert der Feind sie, erbeutet er das Einkommen von 20 Tagen.
 
+**Kräfte im Land** (Fenster „Staat“): Militär, Wirtschaft, Volk und Wissenschaft beurteilen deine Politik auf einer Skala von 0 bis 100. Ab 70 hilft dir eine Kraft, bis 30 schadet sie dir. Etwa einmal im Jahr stellt eine von ihnen eine Forderung mit Frist. Eine gehaltene Zusage bringt Stimmung und Gold, eine gebrochene kostet mehr als eine Absage, und jede Zusage verärgert eine andere Kraft.
+
 Vasallen lassen sich nach 3 Jahren eingliedern, solange sie keine eigenen Kriege führen („Eingliedern“ im Panel des Vasallen): Land, Armeen und Kasse gehen an dich, das kostet ein Jahreseinkommen des Vasallen. Die KI macht das gelegentlich auch. Die Zeile „Treue“ zeigt, ob ein Vasall sich losreißen will: Das tut er ab 80 % deiner Stärke, wenn die Beziehung unter +10 liegt.
 
 ### Welt und Siegziele

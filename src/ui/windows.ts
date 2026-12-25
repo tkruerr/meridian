@@ -15,6 +15,7 @@ import { t } from './i18n';
 import { portraitHtml } from './portrait';
 import { medalHtml } from './medal';
 import { leagueHtml } from './league';
+import { factionHtml } from './faction';
 import { shieldHtml } from './shield';
 import { occupationHtml } from './occupation';
 import { ambitionHtml } from './goals';
@@ -184,7 +185,7 @@ function state(c: WinCtx): string {
     const on = (k.course ?? 'balance') === id;
     return cmdBtn(c, `${planHtml('c_' + id)}<span><b>${esc(t('c_' + id))}</b><small>${esc(fxText(COURSES[id]) || t('fxNone'))}</small></span>`, { t: 'course', id }, on || canCourse(s, p, id) ? '' : cwait || t('bb_gold'), '', 'opt', on);
   }).join('');
-  return `<div class="now"><b>${c.icon('Heart')}${esc(t('stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>${hint(c, t('stabHint'))}
+  return `<div class="now"><b>${c.icon('Heart')}${esc(t('stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>${hint(c, t('stabHint'))}${factionHtml(c, fxText)}
     ${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}
     <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}${shieldHtml(c)}${occupationHtml(c)}`;
 }
@@ -324,7 +325,7 @@ export function windowAlert(id: WindowId, s: GameState): boolean {
   switch (id) {
     case 'research': return !k.research;
     case 'trade': return RES.slice(0, 3).some((r) => surplus(s, p, r) < 0);
-    case 'state': return (k.stab ?? 60) < 40;
+    case 'state': return (k.stab ?? 60) < 40 || (!!s.factions?.demand && !s.factions.demand.yes);
     case 'council': return !!s.council && !s.council.vote;
     case 'missions': return !s.ambition && !!s.ambitionOffer?.length;
     default: return false;

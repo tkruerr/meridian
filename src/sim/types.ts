@@ -275,6 +275,7 @@ export type GameEvent =
   | { type: 'victory'; won: boolean; goal: VictoryGoalType }
   | { type: 'tech'; country: number; tech: string }
   | { type: 'cityBuilt'; country: number; city: number; b: BuildingId; level: number }
+  | { type: 'demand'; f: FactionId; id: string; how: 'new' | 'kept' | 'broken' | 'refused'; gold: number }
   | { type: 'roleTaken'; city: number; role: CityRole; from: number; by: number; gold: number }
   | { type: 'cityTaken'; city: number; from: number; by: number }
   | { type: 'wonder'; country: number; wonder: string; done: boolean }
@@ -299,6 +300,8 @@ export type GameEvent =
   | { type: 'ultimatum'; from: number; to: number; what: string; phase: 'sent' | 'yes' | 'no' | 'bluff' }
   | { type: 'course'; country: number; course: CourseId };
 
+export type FactionId = 'army' | 'trade' | 'people' | 'science';
+export interface Factions { mood: Record<FactionId, number>; next: number; last?: string; demand?: { f: FactionId; id: string; goal: number; until: number; yes?: boolean } }
 export type LeagueFocus = 'trade' | 'defence' | 'science';
 /** Staatenbund (league.ts); members[0] führt ihn. */
 export interface League { members: number[]; since: Record<number, number>; focus: LeagueFocus; coh: number; nextInvite?: number; nextFocus?: number; nextUnion?: number; nextFund?: Record<number, number> }
@@ -380,6 +383,7 @@ export interface GameState {
   council?: { kind: MotionKind; target: number; until: number; vote?: number; lobby?: number };
   nextMotion?: number; // Tag der nächsten Sitzung des Weltrats
   resolutions?: { kind: MotionKind; target: number; until: number }[];
+  factions?: Factions; // Kräfte im Land des Spielers, siehe faction.ts
   missions?: Mission[];
   missionsDone?: number;
   lastMission?: string;
