@@ -483,7 +483,12 @@ export class MapView {
       if (w === undefined) { w = false; for (let i = 0; i < n && !w; i++) w = !!s.warMatrix[o * n + i]; busy.set(o, w); }
       return w;
     };
-    drawTraffic(g, this.roads, 1 / scale, this.calm.matches ? 40 : performance.now() / 1000, this.viewport.getVisibleBounds(), war, (x, y) => frozen(90 - ((y / CELL) * 360) / s.W, this.land.season) < 0.6 && inLake((this.lakes ??= lakeShapes(CELL)), x, y)); // übers Eis fahren die Wagen selbst
+    drawTraffic(g, this.roads, 1 / scale, this.calm.matches ? 40 : performance.now() / 1000, this.viewport.getVisibleBounds(), war, (x, y) => this.onLake(s, x / CELL, y / CELL));
+  }
+
+  /** Offenes Wasser eines Sees an dieser Stelle (in Zellen)? Über Eis fahren Wagen und Truppen selbst. */
+  private onLake(s: GameState, x: number, y: number): boolean {
+    return frozen(90 - (y * 360) / s.W, this.land.season) < 0.6 && inLake((this.lakes ??= lakeShapes(CELL)), x * CELL, y * CELL);
   }
 
   /** Straßen zwischen benachbarten Städten, einmal berechnet. */
@@ -532,7 +537,7 @@ export class MapView {
     if (key === this.frontKey) return;
     this.frontKey = key;
     this.frontG.clear();
-    if (vb) drawTrenches(this.frontG, s, { x: vb.x - pad, y: vb.y - pad, width: vb.width + pad * 2, height: vb.height + pad * 2 }, scale, CELL);
+    if (vb) drawTrenches(this.frontG, s, { x: vb.x - pad, y: vb.y - pad, width: vb.width + pad * 2, height: vb.height + pad * 2 }, scale, CELL, (x, y) => inLake((this.lakes ??= lakeShapes(CELL)), x, y));
   }
 
   /** Reichweitenkreise für die Zielwahl (Radius in Zellen). */
@@ -1003,7 +1008,7 @@ export class MapView {
         const to = a.next >= 0 ? a.next : a.cell, foe = a.battle ? s.armies.find((b) => b.battle && b.owner !== a.owner && Math.abs((b.cell % W) - (a.cell % W)) < 2 && Math.abs(Math.floor(b.cell / W) - Math.floor(a.cell / W)) < 2) : undefined;
         const face = ((foe ? foe.cell : to) % W) < a.cell % W ? -1 : 1;
         if (a.rest && a.kind !== 'fleet') camp(g, x, y + r * 1.5, r, tint(s.countries[a.owner].color, 0.78));
-        else drawTroops(g, a, x, y + r * 0.95, r, (0.7 + scale * 0.22 + Math.max(0, scale - 3) * 0.1) / scale, tint(s.countries[a.owner].color, 0.78), ARMY_SIZE, face, !!foe, !s.terrain[a.cell]);
+        else drawTroops(g, a, x, y + r * 0.95, r, (0.7 + scale * 0.22 + Math.max(0, scale - 3) * 0.1) / scale, tint(s.countries[a.owner].color, 0.78), ARMY_SIZE, face, !!foe, !s.terrain[a.cell] || this.onLake(s, (a.cell % s.W) + 0.5, Math.floor(a.cell / s.W) + 0.5));
       }
       unitCounter(g, a, x, y, r, s.countries[a.owner].color, mine, alpha, r * scale);
       // Kaserne: ein Zelt sitzt auf dem Schild
