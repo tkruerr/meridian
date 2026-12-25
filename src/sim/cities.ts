@@ -5,6 +5,7 @@ import { noteCapture } from './capture';
 import { slumpLoss } from './bubble';
 import { branchIncome } from './firm';
 import { baseRent } from './base';
+import { roadIncome } from './road';
 import { wallRent } from './wall';
 import { straitIncome } from './strait';
 import { bump } from './counters';
@@ -208,7 +209,7 @@ export function applyWorldStats(s: GameState): void {
     if (s.squeeze) f -= c.id === s.squeeze.foe ? s.squeeze.grip : c.id === s.player ? s.squeeze.cost : 0; // Handelskrieg
     x.income = (base + x.cityIncome) * Math.max(0.3, f);
     x.manpowerCap *= Math.max(0.3, 1 + m.manpower + (acc[k + 2] / cap) * FULL.barracks);
-    x.tradeIncome = 0; x.tradeCost = 0; x.resCost = 0; x.toll = 0;
+    x.tradeIncome = 0; x.tradeCost = 0; x.resCost = 0; x.toll = 0; x.road = 0;
     const kinds = x.kinds ?? {};
     const motor = (kinds.tank ?? 0) + (kinds.fleet ?? 0) + (c.air ?? 0);
     const oil = Math.floor((motor * Math.max(0.1, 1 + m.oil)) / 2);
@@ -247,6 +248,7 @@ export function applyWorldStats(s: GameState): void {
     x.upkeep += x.tradeCost! + x.resCost;
   }
   straitIncome(s);
+  roadIncome(s);
   // Raten zuletzt, damit sie weder Handel noch Forschungsbudget verändern
   if (s.walls) s.stats[s.player].upkeep += wallRent(s); // Unterhalt der Grenzbefestigungen
   for (const b of s.bases ?? []) { const v = baseRent(s); s.stats[b.host].income += v; s.stats[s.player].upkeep += v; } // Miete für Stützpunkte

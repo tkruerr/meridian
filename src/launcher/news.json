@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-handelsroute",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Große Handelsroute",
+      "en": "Great trade route"
+    },
+    "text": {
+      "de": "Baue eine Straße Land für Land bis zu einem fernen Ziel. Je länger sie ist, desto mehr Gold bringt sie, aber Kriege können sie sperren.",
+      "en": "Build a road country by country to a distant goal. The longer it is, the more gold it brings, but wars can close it."
+    }
+  },
+  {
     "id": "2026-12-25-grenzbefestigungen",
     "date": "2026-12-25",
     "image": "land",
