@@ -852,11 +852,14 @@ function bindInput() {
   ui.addEventListener('input', (e) => { const el = e.target as HTMLInputElement; if (el.matches('[data-find]')) findLand(el); });
   ui.addEventListener('keydown', (e) => {
     const el = e.target as HTMLInputElement;
+    if ((e.key === 'Enter' || e.key === ' ') && el.matches('.seachart .mark')) { e.preventDefault(); el.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
     if (e.key === 'Enter' && el.matches('[data-find]') && el.value.trim()) ui.querySelector<HTMLButtonElement>('.picks button')?.click();
   });
   ui.addEventListener('click', (e) => {
     const line = (e.target as HTMLElement).closest('.log p[data-c]') as HTMLElement | null;
     if (line) { act('pick', Number(line.dataset.c)); return; }
+    const mark = (e.target as Element).closest<SVGGElement>('.seachart .mark');
+    if (mark) { audio.play('click'); act('goCell', Number(mark.dataset.v)); return; }
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
     if (b.dataset.cmd) { runCommand(JSON.parse(b.dataset.cmd) as Command); return; }
@@ -1243,6 +1246,7 @@ function act(a: string, v: number) {
     case 'tradeWar': win = 'trade'; savesOpen = false; rankOpen = false; break;
     case 'jump': { const b = ui.querySelector('.winbody'), h = b?.querySelectorAll('h3')[v]; if (b && h) b.scrollTop += h.getBoundingClientRect().top - b.getBoundingClientRect().top - 10; markJump(); return; }
     case 'win': win = v >= 0 && win !== WINDOWS[v] ? WINDOWS[v] : ''; if (win) { savesOpen = false; rankOpen = false; } break;
+    case 'goCell': centerOn(v); if (innerWidth <= 1000) win = ''; break; // auf kleinen Schirmen verdeckt das Fenster die Karte
     case 'goCity': centerOn(s.cities![v].cell); break;
     case 'openCity': openCity = openCity === v ? -1 : v; if (openCity >= 0) centerOn(s.cities![v].cell); break;
     case 'allCities': allCities = !allCities; break;

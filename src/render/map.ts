@@ -19,6 +19,7 @@ import { drawTrenches } from './trenches';
 import { cloth } from './flagcloth';
 import { LAUNCH_TIME, crafts, drawLaunch, drawOrbit, type Launch } from './orbit';
 import { RAISE_TIME, blastTime, drawRaise, drawStrike, type Blast } from './strikes';
+import { drawStrait } from './straitmark';
 import { drawCityscape, drawDeposit, roadNet, type Road } from './cityscape';
 import { SeaLanes, drawLanes } from './sealanes';
 import { gfxLevel } from './quality';
@@ -416,7 +417,8 @@ export class MapView {
       if (dep && hasStraits(s)) for (const id of STRAIT_IDS) {
         // Meerenge: zwei Ufer und der Durchgang; Gold gehört uns, Rot ist für uns gesperrt
         const cell = STRAITS[id].cell, x = ((cell % W) + 0.5) * CELL, y = (Math.floor(cell / W) + 0.5) * CELL, q = 7 * u;
-        const col = straitOwner(s, id) === s.player ? GOLD : s.player >= 0 && isShut(s, id, s.player) ? 0xe0604c : IVORY;
+        const st = s.player >= 0 && straitOwner(s, id) === s.player ? 'mine' : s.player >= 0 && isShut(s, id, s.player) ? 'shut' : 'open', col = st === 'mine' ? GOLD : st === 'shut' ? 0xe0604c : IVORY;
+        if (vb && scale > 2) { drawStrait(g, id, st, x, y, u * (0.75 + scale * 0.26), CELL); continue; }
         g.circle(x, y, q).fill({ color: INK, alpha: 0.85 }).stroke({ color: col, width: 1.6 * u });
         g.moveTo(x - q * 0.36, y - q * 0.6).lineTo(x - q * 0.36, y + q * 0.6).moveTo(x + q * 0.36, y - q * 0.6).lineTo(x + q * 0.36, y + q * 0.6).stroke({ color: col, width: 1.6 * u });
       }

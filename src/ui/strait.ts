@@ -4,13 +4,14 @@ import { canBar, hasStraits, isShut, atWar, STRAIT_BAR_REL, STRAIT_HATE, STRAIT_
 import { cellDistance } from '../sim/grid';
 import { topicHtml } from './art';
 import { t } from './i18n';
+import { seaChart } from './seachart';
 import { flag, signed, type WinCtx } from './windows';
 
 const MODES: readonly StraitMode[] = ['free', 'toll', 'high'], ICON: Record<StraitMode, string> = { free: 'HeartHandshake', toll: 'Coins', high: 'Scale' };
 export function straitHtml(c: WinCtx): string {
   const { s, esc } = c, p = s.player;
   if (!hasStraits(s) || !s.straits || p < 0) return '';
-  const base = s.stats[p].income - (s.stats[p].toll ?? 0);
+  const own = straitsOf(s, p), base = s.stats[p].income - (s.stats[p].toll ?? 0);
   const row = (id: StraitId): string => {
     const o = straitOwner(s, id), mine = o === p, shut = isShut(s, id, p), loss = straitLoss(s, id, p) * 100;
     const state = mine ? `<b class="good">${esc(t('sz_mine', { v: c.fmt(straitToll(s, id, base)) }))}</b>` : `<b class="${shut ? 'bad' : ''}">${esc(shut ? t('sz_shut', { n: loss.toFixed(1).replace('.', t('sz_dot')) }) : t('sz_ok'))}</b>`;
@@ -22,11 +23,11 @@ export function straitHtml(c: WinCtx): string {
       const doors = [...new Set([...bar, ...(c.sel >= 0 ? [c.sel] : [])])].filter((x) => canBar(s, id, x)).map((x) => `<button ${bar.includes(x) ? '' : 'class="war"'} data-cmd="${esc(JSON.stringify({ t: 'bar', id, on: x, yes: !bar.includes(x) }))}">${flag(c, x)}<span>${esc(t(bar.includes(x) ? 'sz_unbar' : 'sz_bar', { c: c.name(x) }))}<small>${esc(bar.includes(x) ? t('sz_unbar_s') : t('sz_bar_s', { n: (straitLoss(s, id, x) * 100).toFixed(1).replace('.', t('sz_dot')), r: signed(STRAIT_BAR_REL) }))}</small></span></button>`).join('');
       more = `<div class="aims">${modes}${doors}</div>${wait ? `<p class="hint">${esc(t('sz_wait', { date: c.fdate(wait) }))}</p>` : ''}`;
     }
-    if (mine) return `<section class="cold waraim">${topicHtml('strait')}<p><b>${esc(t('sz_' + id))}</b><br>${esc(t('sz_' + straitMode(s, id)))}: ${state}</p>${more}</section>`;
+    if (mine) return `<section class="cold waraim">${id === own[0] ? topicHtml('strait') : ''}<p><b>${esc(t('sz_' + id))}</b><br>${esc(t('sz_' + straitMode(s, id)))}: ${state}</p>${more}</section>`;
     return `<li>${o >= 0 ? flag(c, o) : ''}<span class="grow"><b>${esc(t('sz_' + id))}</b> ${o >= 0 ? `<button class="link" data-a="pick" data-v="${o}">${esc(c.name(o))}</button>` : ''}<small>${esc(why)}</small></span>${state}</li>`;
   };
-  const own = straitsOf(s, p), ids = STRAIT_IDS.filter((x) => !own.includes(x)).sort((a, b) => Number(isShut(s, b, p)) - Number(isShut(s, a, p)));
-  return `<h3>${esc(t('sz'))}</h3><p class="hint">${esc(t('sz_t'))}</p>${own.map(row).join('')}<ul class="rows">${ids.map(row).join('')}</ul>`;
+  const ids = STRAIT_IDS.filter((x) => !own.includes(x)).sort((a, b) => Number(isShut(s, b, p)) - Number(isShut(s, a, p)));
+  return `<h3>${esc(t('sz'))}</h3><p class="hint">${esc(t('sz_t'))}</p>${seaChart(s, (id) => t('sz_' + id), esc, t('sz'))}<p class="chartkey"><i class="mine"></i>${esc(t('sz_k_mine'))}<i></i>${esc(t('sz_ok'))}<i class="shut"></i>${esc(t('sz_k_shut'))}</p>${own.map(row).join('')}<ul class="rows">${ids.map(row).join('')}</ul>`;
 }
 export function straitSituation(c: WinCtx): { cls: string; text: string; w: 'trade' }[] {
   const { s } = c, p = s.player;
