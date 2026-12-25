@@ -362,7 +362,7 @@ export class MapView {
 
   /** Flüsse nur neu zeichnen, wenn sich Zoom oder Ausschnitt spürbar geändert haben. */
   private drawRivers(): void {
-    this.riverG.visible = !this.low; this.riverG.alpha = this.mode === 'political' ? 1 : 0.5;
+    this.riverG.visible = !this.low; this.riverG.alpha = this.mode === 'political' || this.mode === 'terrain' ? 1 : 0.5;
     this.lakeG.alpha = this.mode === 'political' || this.mode === 'terrain' ? 1 : 0.75;
     const v = this.viewport, scale = v.scale.x, vb = v.getVisibleBounds(), box = this.riverBox;
     const inside = vb.x >= box.x && vb.y >= box.y && vb.x + vb.width <= box.x + box.width && vb.y + vb.height <= box.y + box.height;
