@@ -2,15 +2,16 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, canInvest, canResearch, createGame, enemiesOf, shortArmies, tick, TECHS } from '../src/sim';
+import { applyCommand, canInvest, canResearch, createGame, cheapPeace, enemiesOf, inTrouble, shortArmies, tick, TECHS } from '../src/sim';
 import { bestBuild, bestPact, bestTarget, neighborRisk } from '../src/ui/advice';
+import { ripePeace } from '../src/ui/harvest';
 import { buyRemedy, calmRemedy, purseRemedy } from '../src/ui/remedy';
 
 it('Nichtstun, Frieden und Krieg nach Vorschlag', () => {
   const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8')), scn = buildScenario(rd('modern'), rd('modern-extras')), out: string[] = [];
-  for (const me of ['ITA', 'POL', 'VNM', 'BRA', 'SWE', 'EGY']) for (const way of ['Frieden', 'Schutz', 'Schutz+', 'Krieg', 'Krieg+']) for (const seed of [1, 2]) {
+  for (const me of ['ITA', 'POL', 'VNM', 'BRA', 'SWE', 'EGY']) for (const way of ['Frieden', 'Schutz', 'Schutz+', 'Krieg', 'Krieg+', 'Krieg++']) for (const seed of [1, 2]) {
     const s = createGame(scn, seed), p = (s.player = s.countries.findIndex((c) => c.tag === me)), k = s.countries[p], line: string[] = [];
-    const n = { bau: 0, pakt: 0, ausbau: 0, tech: 0, krieg: 0, heer: 0, bund: 0, kauf: 0, ruhe: 0, kasse: 0 };
+    const why: string[] = [], n = { bau: 0, pakt: 0, ausbau: 0, tech: 0, krieg: 0, heer: 0, bund: 0, kauf: 0, ruhe: 0, kasse: 0, ernte: 0, ausweg: 0 };
     for (let d = 0; d <= 5 * 365; d++) {
       if (d % 365 === 0) { const inc = s.countries.filter((c) => c.alive).map((c) => s.stats[c.id].income).sort((a, b) => b - a); line.push(`${s.stats[p].income.toFixed(2)} (${inc.indexOf(s.stats[p].income) + 1}.) ${s.stats[p].cells}F ${Math.round(k.treasury)}G S${Math.round(k.stab ?? 0)}`); }
       if (!k.alive) { line.push('untergegangen'); break; }
@@ -21,6 +22,11 @@ it('Nichtstun, Frieden und Krieg nach Vorschlag', () => {
           for (const x of buy?.cmds ?? []) if (applyCommand(s, p, x)) n.kauf++;
           for (const x of calm?.cmds ?? []) if (applyCommand(s, p, x)) n.ruhe++;
           for (const x of purse?.cmds ?? []) if (applyCommand(s, p, x)) n.kasse++;
+        }
+        if (way.endsWith('++')) { // Kriege im richtigen Moment beenden, verlorene so früh wie möglich
+          const x = ripePeace(s);
+          if (x && applyCommand(s, p, { t: 'treaty', target: x.foe, list: x.list })) { n.ernte++; why.push(`${d}:${s.countries[x.foe].tag} ${x.why} ${x.list.join('+')}`); }
+          if (inTrouble(s)) for (const e of enemiesOf(s, p)) { const l = cheapPeace(s, e); if (l && applyCommand(s, p, { t: 'treaty', target: e, list: l })) { n.ausweg++; break; } }
         }
         const r = way === 'Frieden' ? null : neighborRisk(s, p);
         if (r && r.ally >= 0) { if (applyCommand(s, p, { t: 'proposeAlliance', target: r.ally })) n.bund++; } else if (r) for (let i = 0; i < r.armies; i++) if (applyCommand(s, p, { t: 'recruit' })) n.heer++;
@@ -33,7 +39,7 @@ it('Nichtstun, Frieden und Krieg nach Vorschlag', () => {
       }
       tick(s);
     }
-    out.push(`${me} ${way} ${seed}: ${line.join(' | ')} ${JSON.stringify(n)}`);
+    out.push(`${me} ${way} ${seed}: ${line.join(' | ')} ${JSON.stringify(n)} ${why.join(', ')}`);
   }
   fs.writeFileSync('play-advice.txt', out.join('\n') + '\n');
 }, 1800000);
