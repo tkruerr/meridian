@@ -50,3 +50,4 @@ export { BLUFF_DAYS, CLAIM_DAYS, ULT_DAYS, massed, ultimatumAnswer, ultimatumBlo
 export { AMBITIONS, ambitionDef, ambitionProgress, chooseAmbition, rivalOf } from './ambition';
 export { AID_SHARE, aidCost, hegemon } from './crisis';
 export { PERKS } from './mods';
+export { OCC, OCC_IDS, SETTLED, foreignShare, settledShare } from './occupation';
