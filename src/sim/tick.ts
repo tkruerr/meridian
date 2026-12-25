@@ -29,6 +29,8 @@ import { tradeStep } from './trade';
 import { spyStep } from './spy';
 import { councilStep } from './council';
 import { inheritWonders, wonderStep } from './wonders';
+import { ambitionStep } from './ambition';
+import { crisisStep } from './crisis';
 import { missionStep } from './missions';
 import { BLOCKADE_INTERVAL, blockadeStep, fleetStep } from './navy';
 import { isFleet, unit } from './units';
@@ -79,6 +81,8 @@ function worldSteps(s: GameState): void {
   councilStep(s);
   wonderStep(s);
   missionStep(s);
+  ambitionStep(s);
+  crisisStep(s);
 }
 
 export const HISTORY_INTERVAL = 30;

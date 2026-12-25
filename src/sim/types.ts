@@ -93,6 +93,8 @@ export interface Country {
   strikeDay?: number; // letzter Generalstreik
   nextPolicy?: number; // ab diesem Tag lassen sich Steuern und Wehrform wieder ändern
   msReady?: number; // ab diesem Tag ist wieder ein Raketenstart möglich
+  perks?: string[]; // dauerhafte Vorteile aus erreichten Reichszielen (ambition.ts)
+  aid?: number; // Beitrag zum Klimafonds 0…2 (crisis.ts)
   nextUlt?: number; // frühester Tag für das nächste Ultimatum
   bluff?: number; // bis zu diesem Tag wirken Drohungen schwächer
   cp?: number; // Befehlspunkte 0…100
@@ -275,11 +277,14 @@ export type GameEvent =
   | { type: 'op'; by: number; op: OpId; target: number; n: number }
   | { type: 'pocket'; owner: number; cell: number; men: number; by: number } // by -1: eingeschlossen, sonst ergeben
   | { type: 'treaty'; by: number; on: number; list: string[] }
+  | { type: 'ambition'; id: string; phase: 'offer' | 'start' | 'won' | 'lost' }
+  | { type: 'crisis'; kind: CrisisKind; phase: 'start' | 'won' | 'lost'; arg: number }
   | { type: 'treatyEnd'; kind: string; by: number; on: number }
   | { type: 'freed'; country: number; by: number; from: number }
   | { type: 'ultimatum'; from: number; to: number; what: string; phase: 'sent' | 'yes' | 'no' | 'bluff' }
   | { type: 'course'; country: number; course: CourseId };
 
+export type CrisisKind = 'climate' | 'uprising' | 'hegemon';
 export type WorldEventKind = 'crisis' | 'plague' | 'boom' | 'oilshock' | 'drought' | 'breakthrough' | 'pirates';
 
 export type ProjectId = 'trade' | 'fortress' | 'academy' | 'reform' | 'levy';
@@ -358,6 +363,13 @@ export interface GameState {
   spaceWinner?: number; // Land, das als erstes die Mondbasis gebaut hat
   counters?: Record<string, number>; // Zähler des Spielers für Missionen und Erfolge
   tributeDemands?: { from: number; to: number; until: number }[]; // offene Forderungen an den Spieler
+  ambition?: { id: string; from: number; goal: number; until: number; arg?: number }; // laufendes Reichsziel des Spielers
+  ambitionOffer?: string[];
+  nextAmbition?: number;
+  lastAmbition?: string;
+  crisis?: { kind: CrisisKind; since: number; until: number; arg?: number; fund?: number; goal?: number }; // laufende Krise
+  nextCrisis?: number;
+  lastCrisis?: CrisisKind;
   treaties?: { kind: 'repar' | 'disarm'; by: number; on: number; until: number; cap?: number }[]; // laufende Vertragspflichten
   ultimata?: { from: number; to: number; what: string; until: number }[]; // offene Ultimaten
   claims?: { a: number; b: number; until: number }[]; // Kriegsgrund von a gegen b nach abgelehntem Ultimatum
