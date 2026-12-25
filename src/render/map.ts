@@ -409,13 +409,17 @@ export class MapView {
   /** Städtenamen weichen Truppenschildern aus: erst über die Stadt, und wenn es auch dort eng ist, ganz weg. */
   private dodgeNames(spots: number[], scale: number): void {
     const lift = (30 + nameDrop(scale) * 2 + (scale > SKYLINE_ZOOM ? 16 : 0)) / scale;
-    this.cityPool.forEach((tx, i) => {
-      if (!tx.visible) return;
-      const w = tx.width / 2, h = 6 / scale;
-      const hit = (y: number) => { for (let k = 0; k < spots.length; k += 3) if (Math.abs(spots[k] - tx.x) < w + spots[k + 2] * 1.1 && Math.abs(spots[k + 1] - y) < h + spots[k + 2] * 0.75) return true; return false; };
-      const low = this.cityY[i], y = !hit(low) ? low : !hit(low - lift) ? low - lift : NaN;
-      tx.renderable = !Number.isNaN(y);
-      if (tx.renderable) tx.y = y;
+    const names = this.cityPool.filter((tx) => tx.visible), W = names.map((tx) => tx.width / 2), h = 6 / scale, placed: number[] = [];
+    const army = (x: number, y: number, w: number) => { for (let k = 0; k < spots.length; k += 3) if (Math.abs(spots[k] - x) < w + spots[k + 2] * 1.1 && Math.abs(spots[k + 1] - y) < h + spots[k + 2] * 0.75) return true; return false; };
+    const move = names.map((tx, i) => army(tx.x, this.cityY[i], W[i]));
+    const put = (i: number, y: number) => { names[i].y = y; names[i].renderable = true; placed.push(names[i].x, y, W[i]); };
+    names.forEach((_, i) => { if (!move[i]) put(i, this.cityY[i]); }); // wer frei steht, behält seinen Platz
+    names.forEach((tx, i) => {
+      if (!move[i]) return;
+      const y = this.cityY[i] - lift;
+      let free = !army(tx.x, y, W[i]);
+      for (let k = 0; free && k < placed.length; k += 3) if (Math.abs(placed[k] - tx.x) < placed[k + 2] + W[i] && Math.abs(placed[k + 1] - y) < h * 2.1) free = false;
+      if (free) put(i, y); else tx.renderable = false;
     });
   }
 
