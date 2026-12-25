@@ -189,14 +189,19 @@ void main(){
     float closeUp = smoothstep(11.0, 26.0, px) * (1.0 - uSimple), drift = smoothstep(0.36, 0.62, n1.a * 0.45 + n2.b * 0.35 + n3.b * 0.20);
     float lies = mix(0.25 + 0.22 * mix(0.35, smoothstep(0.55, 0.8, n1.b), zoomIn), 0.34 + 0.40 * drift, closeUp) * (1.0 - 0.35 * closeUp * exp(-max(dist, 0.0) * 0.9) * seam);
     col = mix(col, vec3(0.90, 0.925, 0.95), snow * (uTerrain > 0.5 ? 0.72 : uFronts > 0.5 ? lies : 0.0));
+    // Hochebenen von Tibet und Bolivien: zu hoch für Äcker und Wald, dort wächst nur kurzes, strohfarbenes Gras
+    float lonP = vUV.x * 360.0 - 180.0, plateau = 0.0;
+    if (uFronts + uTerrain > 0.5) {
+      float fray = (n1.a - 0.5) * 0.5 + (n2.a - 0.5) * 0.2;
+      plateau = 1.0 - smoothstep(0.85, 1.1, min(length(vec2((lonP - 88.5) / 12.5, (lat - 33.6) / 4.8)), length(vec2((lonP + 67.8) / 2.6, (lat + 18.5) / 5.0))) + fray);
+      float bareness = plateau * (1.0 - smoothstep(0.2, 0.6, mount)) * (1.0 - uSimple);
+      if (uTerrain > 0.5) col = mix(col, vec3(0.64, 0.60, 0.44) * (0.94 + 0.12 * n2.b), 0.75 * bareness);
+      else col *= mix(vec3(1.0), mix(vec3(1.05, 1.0, 0.86), vec3(0.95, 0.93, 0.84), smoothstep(0.4, 0.6, n2.b)), 0.8 * bareness);
+    }
     // Aus der Nähe: Felder und Wäldchen
     // In den Ansichten für Beziehungen, Stabilität und so weiter zählt die Farbe, dort bleibt das Land glatt
     float near = (uFronts > 0.5 || uTerrain > 0.5 ? 1.0 : 0.0) * smoothstep(13.0, 30.0, px) * (1.0 - uSimple) * (1.0 - cold) * (1.0 - 0.6 * snow) * (a == 254 ? 0.0 : 1.0);
     if (near > 0.0) {
-      // Hochebenen von Tibet und Bolivien: zu hoch für Äcker und Wald, dort wächst nur kurzes Gras
-      float lonP = vUV.x * 360.0 - 180.0, fray = (n1.a - 0.5) * 0.5 + (n2.a - 0.5) * 0.2;
-      float plateau = uFronts + uTerrain > 0.5 ? 1.0 - smoothstep(0.85, 1.1, min(length(vec2((lonP - 88.5) / 12.5, (lat - 33.6) / 4.8)), length(vec2((lonP + 67.8) / 2.6, (lat + 18.5) / 5.0))) + fray) : 0.0;
-      col *= mix(vec3(1.0), mix(vec3(1.05, 1.0, 0.86), vec3(0.95, 0.93, 0.84), smoothstep(0.4, 0.6, n2.b)), plateau * near * 0.8);
       lush *= 1.0 - plateau;
       float bare = lat > 59.0 && lonP > -74.0 && lonP < -11.0 ? 1.0 : 0.0; // Grönland und Island haben weder Wald noch Äcker
       float open = (1.0 - plateau) * (1.0 - bare) * near * (1.0 - smoothstep(0.1, 0.45, mount)) * (1.0 - 0.85 * max(dry, arid)) * (1.0 - 0.8 * wood);
