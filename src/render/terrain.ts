@@ -35,7 +35,7 @@ in vec2 vUV; out vec4 outColor;
 uniform sampler2D uCells, uPalette, uWar, uLand, uCover, uNoise;
 uniform vec2 uSize; uniform float uTime, uTerrain, uFronts, uPlayer, uSelected, uSimple, uSeason, uSpring, uNight;
 
-const float NIGHT = 250.0; // Sekunden je Umlauf; 9000 muss ein Vielfaches sein, dann springt die Nacht nie
+const float NIGHT = 250.0; // auch in lakes.ts; Sekunden je Umlauf; 9000 muss ein Vielfaches sein, dann springt die Nacht nie
 const ivec2 ORDER[25] = ivec2[25](
   ivec2(0,0), ivec2(1,0), ivec2(-1,0), ivec2(0,1), ivec2(0,-1), ivec2(1,1), ivec2(-1,1), ivec2(1,-1), ivec2(-1,-1),
   ivec2(2,0), ivec2(-2,0), ivec2(0,2), ivec2(0,-2), ivec2(2,1), ivec2(2,-1), ivec2(-2,1), ivec2(-2,-1), ivec2(1,2), ivec2(-1,2), ivec2(1,-2), ivec2(-1,-2),

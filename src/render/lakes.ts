@@ -57,19 +57,31 @@ export function frozen(lat: number, season: number): number {
   return Math.min(1, Math.max(0, (Math.abs(lat) - 57 + 11 * cold) / 7));
 }
 
-/** Zeichnet die Seen im Ausschnitt: dunkles Ufer, Wasser in der Farbe des Küstenmeers, innen ein heller Saum. Kleine Seen erscheinen erst aus der Nähe. season: 1 im tiefsten Winter des Nordens, -1 im Sommer. */
-export function drawLakes(g: Graphics, lakes: Lake[], scale: number, box: Box, cell: number, season: number): void {
+/** Wie dunkel es an einem Ort ist, 0 bis 1. Dieselbe Rechnung wie für das Land im Shader (terrain.ts, NIGHT). x: 0 bis 1 von West nach Ost. */
+export function nightAt(x: number, lat: number, season: number, time: number): number {
+  const la = (lat * Math.PI) / 180, tilt = -0.409 * season, hour = (x + time / 250) * Math.PI * 2;
+  const k = Math.min(1, Math.max(0, (-0.08 - (Math.sin(la) * Math.sin(tilt) + Math.cos(la) * Math.cos(tilt) * Math.cos(hour))) / 0.42));
+  return k * k * (3 - 2 * k);
+}
+/** Farbe im Dunkeln, so getönt wie das Land daneben. */
+export function dim(color: number, dark: number): number {
+  const c = (shift: number, k: number) => Math.round(((color >> shift) & 255) * (1 - (1 - k) * dark)) << shift;
+  return c(16, 0.67) | c(8, 0.71) | c(0, 0.82);
+}
+
+/** Zeichnet die Seen im Ausschnitt: dunkles Ufer, Wasser in der Farbe des Küstenmeers, innen ein heller Saum. Kleine Seen erscheinen erst aus der Nähe. season: 1 im tiefsten Winter des Nordens, -1 im Sommer; night: wie stark die Nacht gerade gezeigt wird, 0 bis 1. */
+export function drawLakes(g: Graphics, lakes: Lake[], scale: number, box: Box, cell: number, season: number, night = 0, time = 0): void {
   g.clear();
   const u = 1 / scale, rim = Math.min(3.2, 0.3 + 0.75 * scale);
   for (const l of lakes) {
     const wide = l.size * scale, slim = (l.size * l.size) / ((l.x1 - l.x0) * (l.y1 - l.y0)), from = slim < 0.3 ? 22 : 9; // verästelte Seen brauchen mehr Platz
     if (wide < from || l.x1 < box.x || l.x0 > box.x + box.width || l.y1 < box.y || l.y0 > box.y + box.height) continue;
     const a = Math.min(1, (wide - from) / (from * 0.6)), rings = [l.shore, ...(wide > 24 ? l.isles : [])];
-    const ice = l.salt ? 0 : frozen(90 - (((l.y0 + l.y1) / 2 / cell) * 360) / 900, season);
-    g.poly(l.shore).fill({ color: l.salt ? 0xe2dccb : 0x2b6280, alpha: (l.salt ? 0.8 : 0.93) * a });
+    const lat = 90 - (((l.y0 + l.y1) / 2 / cell) * 360) / 900, ice = l.salt ? 0 : frozen(lat, season), dark = night && night * nightAt((l.x0 + l.x1) / 2 / cell / 900, lat, season, time);
+    g.poly(l.shore).fill({ color: dim(l.salt ? 0xe2dccb : 0x2b6280, dark), alpha: (l.salt ? 0.8 : 0.93) * a });
     for (const r of rings.slice(1)) g.poly(r).cut();
-    for (const r of rings) g.poly(r).stroke({ color: l.salt ? 0xf6f2e6 : 0x9acfdb, width: rim * 2 * u, alpha: 0.5 * a, alignment: r === l.shore ? 1 : 0, join: 'round' });
-    if (ice > 0) { g.poly(l.shore).fill({ color: 0xdbe9ef, alpha: 0.78 * ice * a }); for (const r of rings.slice(1)) g.poly(r).cut(); }
+    for (const r of rings) g.poly(r).stroke({ color: dim(l.salt ? 0xf6f2e6 : 0x9acfdb, dark), width: rim * 2 * u, alpha: 0.5 * a, alignment: r === l.shore ? 1 : 0, join: 'round' });
+    if (ice > 0) { g.poly(l.shore).fill({ color: dim(0xdbe9ef, dark), alpha: 0.78 * ice * a }); for (const r of rings.slice(1)) g.poly(r).cut(); }
     for (const r of rings) g.poly(r).stroke({ color: 0x10273a, width: Math.min(1.5, 0.5 + 0.3 * scale) * u, alpha: 0.8 * a, join: 'round' });
   }
 }
