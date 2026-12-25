@@ -38,6 +38,22 @@ export function roadNet(s: GameState, cell: number): Road[] {
   return out;
 }
 
+/** Stadt im Aufbau: Kran, Rohbauten und mit jeder Stufe mehr fertige Häuser. */
+export function drawBuildSite(g: Graphics, x: number, y: number, u: number, stage: number, own: number): void {
+  const ground = y + 2.5 * u, half = 11 * u, box = (l: number, w: number, h: number, color: number) => g.rect(x + l * u, ground - h * u, w * u, h * u).fill({ color }).stroke({ color: INK, width: 0.8 * u });
+  g.ellipse(x, ground, half + 4 * u, 3.6 * u).fill({ color: INK, alpha: 0.4 });
+  g.ellipse(x, ground, half, 2.4 * u).fill({ color: 0xa88b62 }).stroke({ color: INK, width: 0.8 * u });
+  const done: [number, number, number][] = [[-9.5, 3.6, 6], [-5.6, 3.6, 8.5], [4.6, 3.8, 7]];
+  done.forEach(([l, w, h], i) => {
+    if (i < stage) { box(l, w, h, i % 2 ? STONE : IVORY); for (let k = 1.6; k < h - 1.4; k += 2.1) g.rect(x + (l + 1) * u, ground - (h - k) * u, 1.6 * u, 0.9 * u).fill({ color: 0x5a6a80, alpha: 0.8 }); return; }
+    if (i > stage) return;
+    // Rohbau: nur Stützen und Decken
+    for (const [color, width] of [[INK, 2.2], [0xd9b27a, 0.9]] as const) { for (let k = 0; k <= 3; k++) g.moveTo(x + l * u, ground - (k * h * u) / 3).lineTo(x + (l + w) * u, ground - (k * h * u) / 3); for (const q of [l, l + w / 2, l + w]) g.moveTo(x + q * u, ground).lineTo(x + q * u, ground - (h + 1.2) * u); g.stroke({ color, width: width * u }); }
+  });
+  for (const [color, width] of [[INK, 3], [own, 1.4]] as const) g.moveTo(x + 1.6 * u, ground).lineTo(x + 1.6 * u, ground - 19 * u).moveTo(x - 9 * u, ground - 16.5 * u).lineTo(x + 6.4 * u, ground - 16.5 * u).moveTo(x - 7.5 * u, ground - 16.5 * u).lineTo(x + 1.6 * u, ground - 19 * u).lineTo(x + 6 * u, ground - 16.5 * u).moveTo(x - 6 * u, ground - 16.5 * u).lineTo(x - 6 * u, ground - 11.5 * u).stroke({ color, width: width * u, cap: 'round' });
+  g.rect(x - 7.8 * u, ground - 11.8 * u, 3.6 * u, 1.6 * u).fill({ color: IVORY }).stroke({ color: INK, width: 0.7 * u });
+}
+
 /** Stadtbild; u = ein Bildpunkt in Weltkoordinaten. Der Boden liegt knapp unter der Mitte der Zelle. */
 export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: number, capital: boolean, own: number, wonders: readonly string[] = [], site = false): void {
   const r = (i: number) => Math.abs(Math.sin((c.cell + i * 17) * 12.9898) * 43758.5453) % 1;

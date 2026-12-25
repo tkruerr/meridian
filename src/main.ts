@@ -343,6 +343,8 @@ function bulletin(e: GameEvent, p: number): void {
     else if (e.by === p) show('parade', t('bl_union', { c: name(e.country) }), t('bl_unionText'), [p, e.country], false);
   }
   else if (e.type === 'strait' && e.how !== 'taken' && e.how !== 'open') show('strait', t('sz_' + e.id), t('bl_sz_' + e.how, { c: e.by >= 0 ? name(e.by) : '' }), e.by >= 0 ? [e.by] : [], e.how === 'lost' || e.how === 'shut');
+  else if (e.type === 'found' && (e.how === 'new' || e.how === 'done' || e.how === 'seat')) show(e.how === 'seat' ? 'parade' : 'city', t('bl_nc_' + e.how, { city: s.cities![e.city][lang()] }), t(`bl_nc_${e.how}_s`), [p], false);
+  else if (e.type === 'beach' && (e.how === 'hit' || e.how === 'held' || e.how === 'lost' || e.how === 'fail')) show(e.how === 'fail' ? 'deep' : 'beach', t('bl_bh_' + e.how, { city: beachName({ s, lang: lang() }, e.cell) }), t(`bl_bh_${e.how}_s`), [p, e.foe], e.how === 'lost' || e.how === 'fail');
   else if (e.type === 'space' && (e.how === 'first' || e.how === 'second')) { const i = Math.min(3, e.stage); show(i === 3 ? 'moon' : 'launch', t('bl_rf_' + STAGES[i]), t('bl_rf_' + e.how), [p], false); }
   else if (e.type === 'vote' && (e.how === 'strong' || e.how === 'narrow')) show('vote', t('bl_vote', { v: fmt(e.v) }), t('bl_vote_' + e.how), [p], false);
   else if (e.type === 'exile' && e.what !== 'end') {
