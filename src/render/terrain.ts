@@ -170,13 +170,24 @@ void main(){
     float near = smoothstep(13.0, 30.0, px) * (1.0 - uSimple) * (1.0 - cold) * (1.0 - 0.6 * snow) * (a == 254 ? 0.0 : 1.0);
     if (near > 0.0) {
       float open = near * (1.0 - smoothstep(0.1, 0.45, mount)) * (1.0 - 0.85 * max(dry, arid)) * (1.0 - 0.8 * wood);
-      vec2 f = mat2(0.94, 0.34, -0.34, 0.94) * p * vec2(2.1, 3.0) + (vec2(n1.a, n1.b) - 0.5) * 1.1;
-      f.x += floor(f.y) * 0.37;
-      vec2 id = floor(f), e = abs(fract(f) - 0.5);
-      float h = fract(sin(dot(id, vec2(12.99, 78.23))) * 43758.55);
-      float patch0 = smoothstep(0.42, 0.6, n1.a); // Ackerland liegt in zusammenhängenden Flächen
-      col *= 1.0 + open * patch0 * (h - 0.5) * 0.17;
-      col *= 1.0 - open * patch0 * 0.05 * smoothstep(0.42, 0.5, max(e.x, e.y));
+      float patch0 = open * smoothstep(0.42, 0.68, n1.a); // Ackerland liegt in zusammenhängenden Flächen
+      if (patch0 > 0.0) {
+        // Fluren: unregelmäßige Gewanne, jedes in eigener Richtung in schmale Äcker geteilt, dazwischen Hecken und Wege
+        vec2 f = p * 1.25 + (n2.ab - 0.5) * 0.22, fi = floor(f), best = vec2(0.0), at0 = vec2(0.0);
+        float d1 = 9.0, d2 = 9.0;
+        for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+          vec2 g = fi + vec2(i, j), c0 = g + 0.15 + 0.7 * fract(sin(vec2(dot(g, vec2(12.99, 78.23)), dot(g, vec2(39.35, 11.14)))) * 43758.55);
+          float dd = distance(f, c0);
+          if (dd < d1) { d2 = d1; d1 = dd; best = g; at0 = c0; } else d2 = min(d2, dd);
+        }
+        float h = fract(sin(dot(best, vec2(27.17, 61.71))) * 43758.55), turn0 = h * 3.1416, strip = dot(f - at0, vec2(cos(turn0), sin(turn0))) * (3.0 + 2.5 * fract(h * 7.3)), k = floor(strip);
+        float crop = fract(sin(dot(best, vec2(5.3, 9.1)) + k * 17.7) * 43758.55), warm = lat > 0.0 ? uSpring : -uSpring;
+        // Saat grün, reifes Korn golden, Brache braun; im Frühjahr mehr Grün, im Herbst mehr Braun
+        vec3 tint = crop < 0.36 + 0.18 * warm ? vec3(0.90, 1.05, 0.84) : crop < 0.74 ? vec3(1.09, 1.045, 0.88) : vec3(0.90, 0.86, 0.82);
+        float edge = 1.0 - smoothstep(0.03, 0.09, d2 - d1), furrow = 1.0 - smoothstep(0.03, 0.10, min(fract(strip), 1.0 - fract(strip)));
+        col *= mix(vec3(1.0), tint, patch0 * (0.75 - 0.45 * snow));
+        col *= 1.0 - patch0 * max(edge * 0.20, furrow * 0.07);
+      }
       // Wüste: Dünenkämme quer zum Wind, eine Seite hell, die andere im Schatten
       float sand = near * smoothstep(0.55, 0.95, max(dry, arid)) * (1.0 - smoothstep(0.15, 0.5, mount));
       if (sand > 0.0) {
