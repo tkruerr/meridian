@@ -7,7 +7,7 @@ import { NONE, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type GameSt
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { TerrainLayer } from './terrain';
-import { drawRivers, riverLines, type River } from './rivers';
+import { FROM, bridges, drawRivers, riverLines, type River } from './rivers';
 import { RIVER_NAMES } from '../data/rivers';
 import { drawCityscape, roadNet, type Road } from './cityscape';
 import { SeaLanes, drawLanes } from './sealanes';
@@ -71,6 +71,8 @@ export class MapView {
   private rivers: River[] | null = null;
   private riverNames = new Container();
   private riverLang = '';
+  private bridges: [number, number, number, number][] | null = null;
+  private riverDraw = 0;
   private riverScale = 0;
   private riverBox = { x: 0, y: 0, width: 0, height: 0 };
   private roadG = new Graphics();
@@ -221,7 +223,7 @@ export class MapView {
     const v = this.viewport, scale = v.scale.x, vb = v.getVisibleBounds(), box = this.riverBox;
     const inside = vb.x >= box.x && vb.y >= box.y && vb.x + vb.width <= box.x + box.width && vb.y + vb.height <= box.y + box.height;
     if (inside && Math.abs(Math.log(scale / (this.riverScale || 1e-9))) < 0.12) return;
-    this.riverScale = scale;
+    this.riverScale = scale; this.riverDraw++;
     this.riverBox = { x: vb.x - vb.width * 0.3, y: vb.y - vb.height * 0.3, width: vb.width * 1.6, height: vb.height * 1.6 };
     drawRivers(this.riverG, (this.rivers ??= riverLines(CELL)), scale, this.riverBox);
   }
@@ -250,18 +252,32 @@ export class MapView {
   /** Straßen zwischen benachbarten Städten, einmal berechnet. */
   private drawRoads(s: GameState): void {
     const scale = this.viewport.scale.x, on = !!s.cities && scale >= ROAD_ZOOM && !this.low && this.mode !== 'resources';
-    const key = on ? String(scale) : '';
+    // Straßen folgen dem Ausschnitt und der Zoomstufe der Flüsse
+    const key = on ? String(this.riverDraw) : '';
     if (key === this.roadKey) return;
     this.roadKey = key;
     const g = this.roadG;
     g.clear();
     if (!on) return;
     this.roads ??= roadNet(s, CELL);
-    const u = 1 / scale, a = Math.min(1, (scale - ROAD_ZOOM) / 0.8);
+    const u = 1 / scale, a = Math.min(1, (scale - ROAD_ZOOM) / 0.8), box = this.riverBox;
+    const near = (x: number, y: number, pad = 0) => x > box.x - pad && x < box.x + box.width + pad && y > box.y - pad && y < box.y + box.height + pad;
+    const roads = this.roads.filter(([x, y]) => near(x, y, 26 * CELL));
     for (const [color, width, alpha] of [[INK, 3.4, 0.2], [0xe9dfc6, 1.5, 0.42]] as const) {
-      for (const [x0, y0, mx, my, x1, y1] of this.roads) g.moveTo(x0, y0).quadraticCurveTo(mx, my, x1, y1);
+      for (const [x0, y0, mx, my, x1, y1] of roads) g.moveTo(x0, y0).quadraticCurveTo(mx, my, x1, y1);
       g.stroke({ color, width: width * u, alpha: alpha * a, cap: 'round' });
     }
+    if (scale < 1.8) return;
+    // Brücken: Fahrbahn mit zwei hellen Geländern
+    this.bridges ??= bridges((this.rivers ??= riverLines(CELL)), this.roads);
+    const l = 6 * u, h = 2.3 * u, fade = Math.min(1, (scale - 1.8) / 0.5);
+    const spans = this.bridges.filter(([x, y, , rank]) => scale > FROM[rank] * 1.15 && near(x, y));
+    for (const [x, y, q] of spans) { const c = Math.cos(q) * l, d = Math.sin(q) * l; g.moveTo(x - c, y - d).lineTo(x + c, y + d); }
+    g.stroke({ color: INK, width: 6.4 * u, alpha: 0.85 * fade });
+    for (const [x, y, q] of spans) { const c = Math.cos(q) * l, d = Math.sin(q) * l; g.moveTo(x - c, y - d).lineTo(x + c, y + d); }
+    g.stroke({ color: 0xb9ad94, width: 4.4 * u, alpha: fade });
+    for (const [x, y, q] of spans) for (const k of [-1, 1]) { const c = Math.cos(q), d = Math.sin(q), a0 = x - d * h * k * 0.75, b0 = y + c * h * k * 0.75; g.moveTo(a0 - c * l, b0 - d * l).lineTo(a0 + c * l, b0 + d * l); }
+    g.stroke({ color: IVORY, width: 1.1 * u, alpha: fade });
   }
 
   /** Reichweitenkreise für die Zielwahl (Radius in Zellen). */

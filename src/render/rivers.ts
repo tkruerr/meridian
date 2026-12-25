@@ -16,7 +16,7 @@ export function riverLines(cell: number): River[] {
   });
 }
 
-const FROM = [0, 0.3, 0.3, 0.6, 0.95, 1.4, 1.9]; // Zoom, ab dem ein Rang erscheint
+export const FROM = [0, 0.3, 0.3, 0.6, 0.95, 1.4, 1.9]; // Zoom, ab dem ein Rang erscheint
 const WIDE = [0, 2.6, 2.4, 2, 1.7, 1.4, 1.2]; // Breite in Bildpunkten
 
 /** Zeichnet die Flüsse im Ausschnitt `box`, die bei diesem Zoom sichtbar sind: dunkles Ufer, darüber helles Wasser. */
@@ -39,5 +39,33 @@ function smooth(p: number[]): number[] {
   const out = [p[0], p[1]];
   for (let i = 2; i < p.length - 2; i += 2) for (const [j, k] of [[i - 2, 0.25], [i + 2, 0.25]]) out.push(p[i] + (p[j] - p[i]) * k, p[i + 1] + (p[j + 1] - p[i + 1]) * k);
   out.push(p[p.length - 2], p[p.length - 1]);
+  return out;
+}
+
+/** Brücken: Schnittpunkte der Straßen mit den Flüssen als Ort, Richtung der Straße und Rang des Flusses. */
+export function bridges(rivers: River[], roads: [number, number, number, number, number, number][]): [number, number, number, number][] {
+  const out: [number, number, number, number][] = [], N = 10;
+  for (const [x0, y0, mx, my, x1, y1] of roads) {
+    const lo = [Math.min(x0, mx, x1), Math.min(y0, my, y1)], hi = [Math.max(x0, mx, x1), Math.max(y0, my, y1)];
+    const line: number[] = [];
+    for (let k = 0; k <= N; k++) { const t = k / N, w = 1 - t; line.push(w * w * x0 + 2 * w * t * mx + t * t * x1, w * w * y0 + 2 * w * t * my + t * t * y1); }
+    for (const r of rivers) {
+      if (r.x1 < lo[0] || r.x0 > hi[0] || r.y1 < lo[1] || r.y0 > hi[1]) continue;
+      const p = r.pts;
+      for (let i = 0; i < p.length - 2; i += 2) {
+        if (Math.max(p[i], p[i + 2]) < lo[0] || Math.min(p[i], p[i + 2]) > hi[0] || Math.max(p[i + 1], p[i + 3]) < lo[1] || Math.min(p[i + 1], p[i + 3]) > hi[1]) continue;
+        const dx = p[i + 2] - p[i], dy = p[i + 3] - p[i + 1];
+        for (let k = 0; k < N * 2; k += 2) {
+          const ex = line[k + 2] - line[k], ey = line[k + 3] - line[k + 1], det = ex * dy - ey * dx;
+          if (Math.abs(det) < 1e-6) continue;
+          const t = ((p[i] - line[k]) * dy - (p[i + 1] - line[k + 1]) * dx) / det, w = ((p[i] - line[k]) * ey - (p[i + 1] - line[k + 1]) * ex) / det;
+          // Flach angeschnittene Flüsse bekommen keine Brücke, sonst stünden mehrere nebeneinander
+          if (t < 0 || t > 1 || w < 0 || w > 1 || Math.abs(det) < 0.45 * Math.hypot(ex, ey) * Math.hypot(dx, dy)) continue;
+          const x = line[k] + ex * t, y = line[k + 1] + ey * t;
+          if (!out.some((b) => Math.hypot(b[0] - x, b[1] - y) < 7)) out.push([x, y, Math.atan2(ey, ex), r.rank]);
+        }
+      }
+    }
+  }
   return out;
 }
