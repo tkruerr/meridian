@@ -229,6 +229,10 @@ export const deFront = {
   ag_ransom: 'Freikaufen', agd_ransom: 'Kostet {{v}}. {{name}} kommt zurück, die Beziehung erholt sich etwas', ag_deny: 'Alles abstreiten', agd_deny: 'Kostet nichts, aber {{name}} und die Erfahrung sind verloren', ag_free: 'Gewaltsam befreien', agd_free: '{{v}} % Chance: das Volk jubelt ({{a}} Stabilität). Sonst {{b}} Stabilität und {{name}} ist verloren. Die Beziehung leidet in jedem Fall',
   ag_wait: 'Schweigst du bis {{date}}, streitest du alles ab.',
   ev_ag_ask: '{{name}} meldet sich aus {{c}} und braucht eine Entscheidung', ev_ag_caught: '{{name}} ist in {{c}} aufgeflogen', ev_ag_ransom: '{{name}} ist gegen Gold wieder frei', ev_ag_deny: 'Du streitest alles ab, {{name}} bleibt in {{c}}', ev_ag_freed: '{{name}} ist befreit und wieder zu Hause', ev_ag_failed: 'Die Befreiung von {{name}} in {{c}} ist gescheitert',
+  cl_title: 'Große Schlacht bei {{city}}', cl_noMen: 'Keine Rekruten mehr',
+  cl_reserve: 'Reserven werfen', cld_reserve: '{{n}} Rekruten sofort an die Front, +{{m}} % Moral. Kostet {{v}}', cl_flank: 'Die Flanke suchen', cld_flank: '{{v}} % Chance, die feindliche Moral zu brechen. Sonst leidet die eigene',
+  cl_pull: 'Geordnet zurückgehen', cld_pull: 'Keine Verluste durch Verfolgung, aber das Feld gehört dem Feind', cl_go: 'Die Truppen machen lassen',
+  ev_cl_start: 'Große Schlacht bei {{city}} gegen {{c}}', ev_cl_reserve: 'Frische Reserven erreichen die Schlacht bei {{city}}', ev_cl_flankWin: 'Flanke durchbrochen: bei {{city}} wankt {{c}}', ev_cl_flankLose: 'Das Manöver bei {{city}} ist misslungen', ev_cl_pull: 'Deine Truppen lösen sich bei {{city}} vom Feind',
 };
 
 export const enFront: typeof deFront = {
@@ -460,4 +464,8 @@ export const enFront: typeof deFront = {
   ag_ransom: 'Pay for their release', agd_ransom: 'Costs {{v}}. {{name}} comes home and relations recover a little', ag_deny: 'Deny everything', agd_deny: 'Costs nothing, but {{name}} and all that experience are lost', ag_free: 'Break them out', agd_free: '{{v}}% chance: the people cheer ({{a}} stability). Otherwise {{b}} stability and {{name}} is lost. Relations suffer either way',
   ag_wait: 'Staying silent until {{date}} means denying everything.',
   ev_ag_ask: '{{name}} reports from {{c}} and needs a decision', ev_ag_caught: '{{name}} has been exposed in {{c}}', ev_ag_ransom: '{{name}} is free again in exchange for gold', ev_ag_deny: 'You deny everything, {{name}} stays in {{c}}', ev_ag_freed: '{{name}} has been freed and is home again', ev_ag_failed: 'The attempt to free {{name}} in {{c}} has failed',
+  cl_title: 'Great battle at {{city}}', cl_noMen: 'No recruits left',
+  cl_reserve: 'Commit the reserves', cld_reserve: '{{n}} recruits to the front at once, +{{m}}% morale. Costs {{v}}', cl_flank: 'Go for the flank', cld_flank: '{{v}}% chance to break enemy morale. Otherwise your own suffers',
+  cl_pull: 'Withdraw in good order', cld_pull: 'No losses to pursuit, but the field belongs to the enemy', cl_go: 'Let the troops handle it',
+  ev_cl_start: 'Great battle at {{city}} against {{c}}', ev_cl_reserve: 'Fresh reserves reach the battle at {{city}}', ev_cl_flankWin: 'Flank broken: {{c}} is wavering at {{city}}', ev_cl_flankLose: 'The manoeuvre at {{city}} has failed', ev_cl_pull: 'Your troops break away from the enemy at {{city}}',
 };

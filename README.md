@@ -104,6 +104,8 @@ Operationen kosten Befehlspunkte, die im Krieg und mit Generälen schneller wach
 
 **Kriegsziele:** Zu Beginn eines Krieges legst du fest, was du erreichen willst: Land gewinnen, die Hauptstadt nehmen, das feindliche Heer zerschlagen oder (als Angegriffener) ein Jahr standhalten. Das Ziel hilft deinen Truppen auf dem Weg dorthin, und erreichst du es in der Frist, bringt es 15 bis 20 Punkte im Friedensvertrag und Stabilität. Danach darfst du nachsetzen, setzt damit aber alle gewonnenen Punkte aufs Spiel. Verpasst du die Frist, ist dein Land enttäuscht.
 
+**Große Schlachten:** Treffen zwei ähnlich starke Heere aufeinander, hält das Spiel an und du gibst einen Befehl: Reserven werfen (Rekruten und Gold), die Flanke suchen (Chance steigt mit Generälen und Überzahl, sonst leidet die eigene Moral), geordnet zurückgehen oder die Truppen machen lassen. Höchstens alle 75 Tage.
+
 **Stunde der Not:** Hält der Feind mehr als ein Drittel deiner Heimat, kannst du einmal in fünf Jahren das Ruder herumreißen: das ganze Volk bewaffnen (Rekruten und starke Verteidigung, aber weniger Einkommen), die Welt um Hilfe rufen (Gold, und die Nachbarn wenden sich gegen den Angreifer) oder mit allen Armeen zum Gegenangriff übergehen.
 
 **Eroberte Großstädte:** Fällt eine Hauptstadt oder Millionenstadt, entscheidest du, wie deine Truppen auftreten: Kassen und Lager leeren (Gold, aber Bedrohung und verärgerte Nachbarn), die Bevölkerung schützen (der Gegner wird schneller kriegsmüde, das Land nach dem Frieden schneller deins) oder Arsenale beschlagnahmen, damit nahe Armeen weiterkämpfen können.

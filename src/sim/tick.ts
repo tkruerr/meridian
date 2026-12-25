@@ -38,6 +38,7 @@ import { councilStep } from './council';
 import { needStep } from './need';
 import { plotStep } from './plot';
 import { agentStep } from './agent';
+import { clashStep } from './clash';
 import { cabinetStep } from './cabinet';
 import { fameStep } from './fame';
 import { inheritWonders, wonderStep } from './wonders';
@@ -63,6 +64,7 @@ export function tick(s: GameState): void {
   refreshMods(s);
   moveStep(s);
   battleStep(s);
+  clashStep(s);
   siegeStep(s);
   if (s.cities) frontStep(s);
   if (s.day % DEFEND_INTERVAL === 0) defendStep(s);

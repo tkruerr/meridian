@@ -221,6 +221,7 @@ export type SpyTurn = 'safe' | 'stay' | 'deep';
 export type CaughtAct = 'ransom' | 'deny' | 'free';
 /** Bester Kopf im Geheimdienst des Spielers, siehe agent.ts. */
 export interface Agent { name: string; xp: number; n: number; ask?: number; turn?: SpyTurn; caught?: { by: number; until: number } }
+export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
 export type FleetJob = 'raid' | 'guard';
 export type Stance = 'assault' | 'hold' | 'mobile';
 export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | 'partisans' | 'feint';
@@ -338,6 +339,7 @@ export type GameEvent =
   | { type: 'racePush'; by: number; wonder: string }
   | { type: 'need'; how: 'start' | NeedId; foe: number }
   | { type: 'plot'; what: 'start' | 'join' | 'left' | 'end'; country: number }
+  | { type: 'clash'; how: 'start' | 'reserve' | 'flankWin' | 'flankLose' | 'pull'; foe: number; cell: number }
   | { type: 'agent'; how: 'ask' | 'caught' | 'ransom' | 'deny' | 'freed' | 'failed'; name: string; by: number }
   | { type: 'cabinet'; how: 'in' | 'fired' | 'retired' | 'veteran' | 'affair' | AffairAct | 'leak'; post: PostId; name: string }
   | { type: 'fame'; id: FameId; lvl: number }
@@ -449,6 +451,8 @@ export interface GameState {
   plot?: { members: number[]; day: number; out?: number[]; done?: string[]; quiet?: boolean }; // Koalition berät sich gegen den Spieler (plot.ts)
   plotNext?: number;
   guardUntil?: number; // Befestigungen gegen die Koalition halten bis dahin
+  clash?: { cell: number; foe: number; until: number }; // große Schlacht, die auf einen Befehl wartet (clash.ts)
+  clashNext?: number;
   agent?: Agent;
   cabinet?: Cabinet; // Minister des Spielers (cabinet.ts)
   fame?: { p: Partial<Record<FameId, number>>; id?: FameId; lvl?: number }; // Ruf des Herrschers (fame.ts)

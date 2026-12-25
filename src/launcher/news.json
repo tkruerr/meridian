@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-schlacht",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Große Schlachten",
+      "en": "Great battles"
+    },
+    "text": {
+      "de": "Treffen zwei starke Heere aufeinander, gibst du den Befehl: Reserven werfen, die Flanke suchen oder geordnet zurückgehen.",
+      "en": "When two strong armies clash, you give the order: commit the reserves, go for the flank or withdraw in good order."
+    }
+  },
+  {
     "id": "2026-12-25-agent",
     "date": "2026-12-25",
     "image": "land",
