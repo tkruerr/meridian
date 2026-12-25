@@ -36,6 +36,7 @@ import { cabinetHtml } from './cabinet';
 import { fameHtml } from './fame';
 import { factionHtml } from './faction';
 import { coldHtml } from './cold';
+import { budgetHtml } from './budget';
 import { concertHtml } from './concert';
 import { drillHtml } from './drill';
 import { squeezeHtml } from './tradewar';
@@ -84,7 +85,7 @@ function fxHtml(fx: Fx, c: WinCtx): string {
 export const cmdBtn = (c: WinCtx, label: string, cmd: Command, why = '', title = '', cls = '', pressed?: boolean): string =>
   `<button data-cmd="${c.esc(JSON.stringify(cmd))}" ${why ? 'disabled' : ''} class="${cls}" ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} title="${c.esc([why, title].filter(Boolean).join(' · '))}">${label}</button>`;
 export const bar = (v: number, cls = '') => `<span class="bar ${cls}"><i style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>`;
-const hint = (c: WinCtx, text: string, cls = '') => `<p class="hint ${cls}">${c.esc(text)}</p>`;
+export const hint = (c: WinCtx, text: string, cls = '') => `<p class="hint ${cls}">${c.esc(text)}</p>`;
 export const flag = (c: WinCtx, id: number) => flagHtml(c.s.countries[id]);
 export const cityName = (s: GameState, i: number, lang: 'de' | 'en') => s.cities?.[i]?.[lang] ?? '?';
 export const motionName = (kind: string, target: number, name: (id: number) => string) => t('m_' + kind, { c: target >= 0 ? name(target) : '…' });
@@ -212,7 +213,7 @@ function state(c: WinCtx): string {
     const on = (k.course ?? 'balance') === id;
     return cmdBtn(c, `${planHtml('c_' + id)}<span><b>${esc(t('c_' + id))}</b><small>${esc(fxText(COURSES[id]) || t('fxNone'))}</small></span>`, { t: 'course', id }, on || canCourse(s, p, id) ? '' : cwait || t('bb_gold'), '', 'opt', on);
   }).join('');
-  return `<div class="now"><b>${c.icon('Heart')}${esc(t('stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>${hint(c, t('stabHint'))}${electionHtml(c)}${cabinetHtml(c)}${deputyHtml(c)}${factionHtml(c, fxText)}
+  return `<div class="now"><b>${c.icon('Heart')}${esc(t('stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>${hint(c, t('stabHint'))}${electionHtml(c)}${cabinetHtml(c)}${deputyHtml(c)}${factionHtml(c, fxText)}${budgetHtml(c)}
     ${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}
     <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}${fameHtml(c)}${shieldHtml(c)}${occupationHtml(c)}`;
 }

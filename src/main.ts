@@ -1251,6 +1251,7 @@ function act(a: string, v: number) {
     case 'warPlan': win = 'military'; savesOpen = false; rankOpen = false; break;
     case 'tradeWar': win = 'trade'; savesOpen = false; rankOpen = false; break;
     case 'jump': { const b = ui.querySelector('.winbody'), h = b?.querySelectorAll('h3')[v]; if (b && h) b.scrollTop += h.getBoundingClientRect().top - b.getBoundingClientRect().top - 10; markJump(); return; }
+    case 'budget': win = 'state'; savesOpen = false; rankOpen = false; render(); ui.querySelector('.ledger')?.previousElementSibling?.scrollIntoView(); markJump(); return;
     case 'win': win = v >= 0 && win !== WINDOWS[v] ? WINDOWS[v] : ''; if (win) { savesOpen = false; rankOpen = false; } break;
     case 'goCell': centerOn(v); if (innerWidth <= 1000) win = ''; break; // auf kleinen Schirmen verdeckt das Fenster die Karte
     case 'goCity': centerOn(s.cities![v].cell); break;
@@ -1744,7 +1745,7 @@ function topBar(): string {
       ? `<button class="stat" data-a="all" title="${esc(t('selectAll'))}" aria-label="${esc(t('selectAll'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b></button>`
       : `<span class="stat" title="${esc(t('army'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b></span>`;
     who = `<button class="link" data-a="pick" data-v="${p}" title="${esc(t('you'))}">${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b></button>`;
-    stats = `<span class="stat" title="${esc(t('gold'))}">${icon('Coins')}<b>${fmt(c.treasury)}</b><i class="${net >= 0 ? 'good' : 'bad'}">${net >= 0 ? '+' : ''}${fmt(net)}</i></span>
+    stats = `${s.cities && c.alive ? `<button class="stat" data-a="budget" title="${esc(t('gold'))}. ${esc(t('lg_open'))}" aria-label="${esc(t('lg_open'))}">` : `<span class="stat" title="${esc(t('gold'))}">`}${icon('Coins')}<b>${fmt(c.treasury)}</b><i class="${net >= 0 ? 'good' : 'bad'}">${net >= 0 ? '+' : ''}${fmt(net)}</i></${s.cities && c.alive ? 'button' : 'span'}>
       <span class="stat" title="${esc(t('manpower'))}">${icon('Users')}<b>${fmt(c.manpower)}</b></span>
       ${armyBtn}${s.cities ? `<button class="stat${(c.stab ?? 60) < 40 ? ' low' : ''}" data-a="win" data-v="3" title="${esc(t('stab'))}" aria-label="${esc(t('stab'))}">${icon('Heart')}<b>${Math.round(c.stab ?? 60)}</b></button>` : ''}${goalChip()}`;
   } else who = `<img src="./logo/meridian-icon-hell.svg" alt="" class="mark"><b>Meridian</b>`;
