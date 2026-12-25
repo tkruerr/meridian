@@ -13,8 +13,8 @@ import { atWar } from '../src/sim/state';
 import { blocTags } from '../src/sim/blocs';
 import type { Country } from '../src/sim/types';
 import { updateStats } from '../src/sim/state';
-import { power } from '../src/sim/ai-diplomacy';
-import { relBaseline, relation } from '../src/sim';
+import { contain, power } from '../src/sim/ai-diplomacy';
+import { guarantees, relBaseline, relation } from '../src/sim';
 
 describe('Bots', () => {
   it('gewinnen Zweikämpfe gegen die erste KI deutlich', () => {
@@ -98,6 +98,25 @@ describe('Bots', () => {
     expect(s.calm).toBeUndefined(); // Kriege machen wieder vorsichtig
     s.day = 10; s.wars = []; calmStep(s);
     expect(s.calm).toBeUndefined(); // im ersten Jahr zählt Ruhe noch nicht
+  });
+
+  it('Großmächte schützen die schwachen Nachbarn eines Eroberers, auch in der Ferne', () => {
+    const s = createGame(scenario(), 3, { aiAggression: 0 }), id = (t: string) => s.countries.findIndex((c) => c.tag === t), ch = (s.player = id('CH1')), us = id('US1');
+    s.alliances = []; s.guarantees = []; s.leagues = [];
+    const rel = (a: number, b: number, v: number) => { s.relations[a * s.countries.length + b] = s.relations[b * s.countries.length + a] = v; };
+    rel(us, ch, -20);
+    for (const x of s.stats[ch].neighbors) rel(us, x, 10);
+    expect(contain(s, us)).toBe(false); // China ist noch friedlich
+    s.countries[ch].threat = 80;
+    expect(contain(s, id('LUX'))).toBe(false); // zu schwach
+    s.events = [];
+    expect(contain(s, us)).toBe(true);
+    const e = s.events.find((x) => x.type === 'contain')!;
+    expect(e).toMatchObject({ by: us, against: ch });
+    expect(s.stats[ch].neighbors).toContain((e as { of: number }).of);
+    expect(guarantees(s, us, (e as { of: number }).of)).toBe(true);
+    rel(us, ch, 30);
+    expect(contain(s, us)).toBe(false); // Freunde lassen ihn gewähren
   });
 
   it('ist der Sammelplatz unerreichbar, wird das Ziel vorerst vergessen', () => {
