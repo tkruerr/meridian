@@ -1,4 +1,4 @@
-// Training der KI durch Selbstspiel: npm run ai:train   (GENS=40 LAMBDA=8, FIT=war oder eco)
+// Training der KI durch Selbstspiel: npm run ai:train   (GENS=40 LAMBDA=8, FIT=war oder eco, TEMPO=2 für die Stufe Meister)
 // Evolutionsstrategie: Jede Generation erzeugt gespiegelte Varianten der Werte, lässt sie in denselben Welten gegen den
 // Vergleich antreten (Zweikämpfe und ganze Welten, je Hin- und Rückspiel) und verschiebt die Werte zu den besten hin.
 // Stand nach jeder Generation in tools/cache/ai-train.json; ein Neustart macht dort weiter.
@@ -13,7 +13,9 @@ const ECO = ['armyPeace', 'armyDanger', 'reservePeace', 'saveMax', 'payback', 'r
 // Wann Bots Kriege beginnen, bleibt Handarbeit: Auf Sieg trainiert würden sie kaum noch angreifen, und die Welt schliefe ein
 const HAND = ['warRatio', 'warBusy', 'warDist', 'warGain', 'warThreat'];
 const on = AI_KEYS.map((k) => !HAND.includes(k) && ECO.includes(k) === (FIT === 'eco'));
-const hand = (o) => ({ ...o, ...Object.fromEntries(HAND.map((k) => [k, DEFAULT_PARAMS[k]])) });
+// TEMPO=2: Werte für Meister, die ihre Truppen öfter führen
+const tempo = process.env.TEMPO ? { tempo: Number(process.env.TEMPO) } : {};
+const hand = (o) => ({ ...o, ...tempo, ...Object.fromEntries(HAND.map((k) => [k, DEFAULT_PARAMS[k]])) });
 // logarithmische Skala, wo der Bereich groß und positiv ist
 const lg = AI_KEYS.map((k) => AI_RANGES[k][0] > 0 && AI_RANGES[k][1] / AI_RANGES[k][0] > 4);
 const enc = (p) => AI_KEYS.map((k, i) => { const [a, b] = AI_RANGES[k]; return lg[i] ? Math.log(p[k] / a) / Math.log(b / a) : (p[k] - a) / (b - a); });

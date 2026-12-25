@@ -62,7 +62,7 @@ export const AI_RANGES = {
 } as const satisfies Record<string, readonly [number, number, number]>;
 
 export type AiKey = keyof typeof AI_RANGES;
-/** tempo: wie oft das Oberkommando im Krieg neu entscheidet (0 selten, sonst bei jedem Nachdenken). */
+/** tempo: wie oft das Oberkommando im Krieg neu entscheidet (0 selten, 2 auch zwischen den Beratungen, sonst bei jedem Nachdenken). */
 export type AiParams = Record<AiKey, number> & { tempo?: number };
 export const AI_KEYS = Object.keys(AI_RANGES) as AiKey[];
 
@@ -80,7 +80,9 @@ export const DEFAULT_PARAMS: AiParams = Object.fromEntries(AI_KEYS.map((k) => [k
 
 /** Können der Bots: Einsteiger entscheiden seltener und unvorsichtiger. Niemand bekommt Extragold oder Boni. */
 const EASY: AiParams = { ...DEFAULT_PARAMS, tempo: 0, attRatio: 0.85, spreadOut: 0, fleeRatio: 0.2, gather: 10, assaultAt: 3, holdAt: 0.2, cpKeep: 101, restMorale: 0.4, restStrength: 0.1, homeGuard: 4, relief: 0, wDefend: 2, armyPeace: DEFAULT_PARAMS.armyPeace * 0.7, armyDanger: 0.04, armyWar: DEFAULT_PARAMS.armyWar * 0.7, burn: 60, payback: DEFAULT_PARAMS.payback * 2 };
-export const SKILLS: readonly AiParams[] = [EASY, DEFAULT_PARAMS];
+/** Meister führen ihre Truppen im Krieg fast täglich statt nur bei den Beratungen alle fünf Tage. */
+const MASTER: AiParams = { ...DEFAULT_PARAMS, tempo: 2 };
+export const SKILLS: readonly AiParams[] = [EASY, DEFAULT_PARAMS, MASTER];
 
 /** Nur für Werkzeuge: andere Werte je Land, oder null für die eingefrorene alte KI. */
 let source: ((c: number) => AiParams | null) | null = null;

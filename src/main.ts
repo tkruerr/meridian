@@ -141,7 +141,7 @@ const AGGRESSION = [0.5, 1, 1.6]; // KI ruhig / normal / angriffslustig
 // Die allererste Partie beginnt gemütlich, ab der zweiten gilt „Normal“
 const firstGame = (() => { try { return localStorage.getItem('meridian.intro') !== '1'; } catch { return false; } })();
 let aggression = firstGame ? 0 : 1;
-let skill = firstGame ? 0 : 1; // Können der Bots: Einsteiger / normal
+let skill = firstGame ? 0 : 1; // Können der Bots: Einsteiger / normal / Meister
 let rankOpen = false;
 let projOpen = false;
 let armyListOpen = false; // Liste der eigenen Armeen im Übersichtspanel aufgeklappt // Liste der Großprojekte im eigenen Panel aufgeklappt
@@ -2266,7 +2266,7 @@ function goalPicker(c: number): string {
     extra = GOAL_YEARS.map((y) => `<button data-a="goalYears" data-v="${y}" aria-pressed="${cur === y}">${esc(t('years', { n: y }))}</button>`).join('');
   }
   const aggr = AGGRESSION.map((_, i) => `<button data-a="aggr" data-v="${i}" aria-pressed="${aggression === i}">${planHtml('ag_' + i)}<b>${esc(t('aggr_' + i))}</b></button>`).join('');
-  const skills = [0, 1].map((i) => `<button data-a="skill" data-v="${i}" aria-pressed="${skill === i}">${planHtml('sk_' + i)}<b>${esc(t('skill_' + i))}</b></button>`).join('');
+  const skills = [0, 1, 2].map((i) => `<button data-a="skill" data-v="${i}" aria-pressed="${skill === i}">${planHtml('sk_' + i)}<b>${esc(t('skill_' + i))}</b></button>`).join('');
   const modes = START_MODES.map((m, i) => `<button data-a="mode" data-v="${i}" class="opt" aria-pressed="${startMode === m}">${planHtml('m_' + m)}<span><b>${esc(t('mode_' + m))}</b></span></button>`).join('');
   return `<p class="goalhead">${icon('Earth')}${esc(t('modePick'))}</p><div class="row modes4">${modes}</div><p class="hint">${esc(t('modeDesc_' + startMode))}</p><p class="goalhead">${icon('Target')}${esc(t('goalPick'))}</p><div class="raise pick">${goals}</div>${extra ? `<div class="row goals">${extra}</div>` : ''}<p class="hint">${esc(t('goalDesc_' + g))}</p>
     <p class="goalhead">${icon('Swords')}${esc(t('aggrPick'))}</p><div class="raise pick">${aggr}</div><p class="hint">${esc(t('aggrDesc_' + aggression))}</p><p class="goalhead">${icon('Target')}${esc(t('skillPick'))}</p><div class="raise pick">${skills}</div><p class="hint">${esc(t('skillDesc_' + skill))}</p>`;
