@@ -230,6 +230,9 @@ export interface Alliance {
   since: number; // Spieltag
 }
 
+export type ShowdownStake = 'border' | 'market' | 'sphere';
+/** Machtprobe mit `foe`; `nerve` ist seine verborgene Entschlossenheit. */
+export interface Showdown { foe: number; stake: ShowdownStake; third: number; round: number; nerve: number; since: number; until: number; scouted?: boolean; noDeal?: boolean }
 /** Kredit von a an b: `pay` Gold am Tag, noch `left` Tage. */
 export interface Loan { a: number; b: number; sum: number; rate: number; pay: number; left: number }
 export interface Truce {
@@ -272,6 +275,7 @@ export type GameEvent =
   | { type: 'unrest'; country: number; from: number; until: number }
   | { type: 'revoltQuelled'; country: number; from: number }
   | { type: 'incited'; by: number; target: number }
+  | { type: 'showdown'; how: 'start' | 'raised' | 'noDeal' | 'won' | 'lost' | 'deal' | 'war' | 'off'; foe: number; third: number; stake: ShowdownStake }
   | { type: 'loan'; how: 'new' | 'done' | 'default' | 'forgive' | 'void'; a: number; b: number; gold: number }
   | { type: 'subsidy'; by: number; to: number; gold: number }
   | { type: 'worldEvent'; kind: WorldEventKind; continent?: Continent; on: boolean }
@@ -421,6 +425,8 @@ export interface GameState {
   nextCrisis?: number;
   lastCrisis?: CrisisKind;
   treaties?: { kind: 'repar' | 'disarm'; by: number; on: number; until: number; cap?: number }[]; // laufende Vertragspflichten
+  showdown?: Showdown; // laufende Machtprobe des Spielers
+  nextShowdown?: number;
   ultimata?: { from: number; to: number; what: string; until: number }[]; // offene Ultimaten
   claims?: { a: number; b: number; until: number }[]; // Kriegsgrund von a gegen b nach abgelehntem Ultimatum
   replay?: string[]; // Kartenwiedergabe, siehe replay.ts

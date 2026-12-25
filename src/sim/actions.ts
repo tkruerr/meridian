@@ -68,6 +68,7 @@ import { answerDemand } from './faction';
 import { dropRole, setRole } from './role';
 import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
 import { defaultLoan, forgive, lend, loanWar, repay } from './loan';
+import { showdownAct, type ShowdownAct } from './showdown';
 import { bump } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -148,6 +149,7 @@ export type Command =
   | { t: 'subsidize'; target: number }
   | { t: 'answerPlea'; help: boolean }
   | { t: 'plea'; target: number; foe: number }
+  | { t: 'showdown'; act: ShowdownAct }
   | { t: 'borrow' | 'lend'; target: number; size: number }
   | { t: 'repay' | 'default' | 'forgive'; target: number }
   | { t: 'answerTribute'; target: number; pay: boolean }
@@ -319,6 +321,8 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && answerPlea(s, cmd.help);
     case 'plea':
       return plea(s, who, cmd.target, cmd.foe);
+    case 'showdown':
+      return who === s.player && showdownAct(s, cmd.act);
     case 'borrow':
       return who === s.player && lend(s, cmd.target, who, cmd.size);
     case 'lend':

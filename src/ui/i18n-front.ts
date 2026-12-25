@@ -142,6 +142,14 @@ export const deFront = {
   tip_f_league: 'Du hast genug Freunde für einen eigenen Staatenbund. Gründe ihn im Weltrat. Hält er zusammen, können sich Mitglieder dir später friedlich anschließen.',
   tip_f_spy: 'Deine Agenten sind bereit. Sie stehlen Technologien, sabotieren oder schüren Unruhe. Fliegen sie auf, leiden die Beziehungen.',
   tip_f_wonder: 'Du kannst ein Weltwunder bauen. Jedes gibt es nur einmal auf der Welt, und wer deine Stadt erobert, bekommt es mit.',
+  sd_border: 'Zwischenfall an der Grenze zu {{c}}', sd_market: 'Handelsstreit mit {{c}}', sd_sphere: 'Ringen mit {{c}} um {{d}}',
+  sdt_border: 'Wer sich durchsetzt, hat ein Jahr lang einen anerkannten Kriegsgrund gegen den anderen.', sdt_market: 'Es geht um Märkte im Wert von {{gold}} Gold.', sdt_sphere: 'Beide wollen {{d}} auf ihre Seite ziehen. Der Sieger gewinnt dort viel Ansehen, der Verlierer büßt es ein.',
+  sdRound: 'Machtprobe, Runde {{n}} von {{max}}', sdStyle: '{{c}} gilt als {{s}}.', sdGuess: 'Chance, dass sie nachgeben: grob {{lo}} bis {{hi}} %', sdOdds: 'Chance, dass sie nachgeben: {{v}} %',
+  sdFight: 'Bleibt {{c}} bis zuletzt hart, gibt es Krieg.', sdBluff: '{{c}} blufft und wird keinen Krieg anfangen.', sdNoDeal: '{{c}} lehnt einen Kompromiss ab.',
+  sdRaise: 'Einsatz erhöhen ({{v}} Gold)', sdRaiseSub: 'Gibt der Rivale nicht nach, geht es in die nächste Runde.', sdLast: 'Aufs Ganze gehen ({{v}} Gold)', sdLastSub: 'Danach gibt der Rivale nach, oder es kommt zum Krieg.',
+  sdDeal: 'Kompromiss anbieten', sdDealSub: 'Beziehungen +12, Stabilität +2', sdDealGold: 'Beziehungen +12, {{v}} Gold', sdEarly: 'Erst ab der zweiten Runde', sdYield: 'Nachgeben', sdYieldSub: 'Stabilität −{{stab}}, das Militär murrt, der Rivale gewinnt',
+  sdScout: 'Kundschafter schicken ({{v}} Gold)', sdScoutSub: 'Zeigt die genaue Chance und ob der Rivale blufft.',
+  ev_sd_start: 'Machtprobe mit {{c}}', ev_sd_raised: '{{c}} hält dagegen und erhöht den Einsatz', ev_sd_noDeal: '{{c}} lehnt den Kompromiss ab', ev_sd_won: '{{c}} gibt nach, du hast die Machtprobe gewonnen', ev_sd_lost: 'Du gibst in der Machtprobe mit {{c}} nach', ev_sd_deal: 'Kompromiss mit {{c}}', ev_sd_war: 'Die Machtprobe mit {{c}} endet im Krieg', ev_sd_off: 'Der Streit mit {{c}} hat sich erledigt',
 };
 
 export const enFront: typeof deFront = {
@@ -286,4 +294,12 @@ export const enFront: typeof deFront = {
   tip_f_league: 'You have enough friends to found your own league. Do so in the World Council. If it holds together, members can later join you peacefully.',
   tip_f_spy: 'Your agents are ready. They steal technology, sabotage or stir up unrest. If they are caught, relations suffer.',
   tip_f_wonder: 'You can build a wonder. Each exists only once in the world, and whoever conquers your city takes it over.',
+  sd_border: 'Border incident with {{c}}', sd_market: 'Trade dispute with {{c}}', sd_sphere: 'Struggle with {{c}} over {{d}}',
+  sdt_border: 'Whoever prevails has a recognised cause for war against the other for a year.', sdt_market: 'Markets worth {{gold}} gold are at stake.', sdt_sphere: 'Both want to win over {{d}}. The winner gains a lot of standing there, the loser forfeits it.',
+  sdRound: 'Showdown, round {{n}} of {{max}}', sdStyle: '{{c}} is known as: {{s}}.', sdGuess: 'Chance they back down: roughly {{lo}} to {{hi}} %', sdOdds: 'Chance they back down: {{v}} %',
+  sdFight: 'If {{c}} holds out to the end, there will be war.', sdBluff: '{{c}} is bluffing and will not start a war.', sdNoDeal: '{{c}} rejects a compromise.',
+  sdRaise: 'Raise the stakes ({{v}} gold)', sdRaiseSub: 'If your rival does not back down, it goes to the next round.', sdLast: 'Go all in ({{v}} gold)', sdLastSub: 'After this your rival backs down or there is war.',
+  sdDeal: 'Offer a compromise', sdDealSub: 'Relations +12, stability +2', sdDealGold: 'Relations +12, {{v}} gold', sdEarly: 'From the second round', sdYield: 'Back down', sdYieldSub: 'Stability −{{stab}}, the military grumbles, your rival wins',
+  sdScout: 'Send scouts ({{v}} gold)', sdScoutSub: 'Reveals the exact chance and whether your rival is bluffing.',
+  ev_sd_start: 'Showdown with {{c}}', ev_sd_raised: '{{c}} holds firm and raises the stakes', ev_sd_noDeal: '{{c}} rejects the compromise', ev_sd_won: '{{c}} backs down, you have won the showdown', ev_sd_lost: 'You back down in the showdown with {{c}}', ev_sd_deal: 'Compromise with {{c}}', ev_sd_war: 'The showdown with {{c}} ends in war', ev_sd_off: 'The dispute with {{c}} has resolved itself',
 };
