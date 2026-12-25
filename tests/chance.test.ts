@@ -50,11 +50,21 @@ describe('Gelegenheiten', () => {
     expect(a.s.armies.filter((x) => x.owner === a.p)).toHaveLength(n + 1);
     void p;
   });
+  it('Ein Vasall bittet um Hilfe: Aufbau bindet ihn, Waffen geben ihm eine Armee', () => {
+    const { s, p, on } = game('vassal');
+    s.countries[on].overlord = p; s.countries[on].vassalSince = 0;
+    expect(take(s, 0)).toBe(true);
+    expect(s.countries[on].vassalSince).toBe(-180);
+    s.chance = { id: 'vassal', on, until: s.day + 30 };
+    const n = s.armies.filter((a) => a.owner === on).length;
+    expect(take(s, 1)).toBe(true);
+    expect(s.armies.filter((a) => a.owner === on)).toHaveLength(n + 1);
+  });
   it('kommt von selbst, läuft ab und lässt sich ablehnen', () => {
     const { s, p } = game('land');
     expect(take(s, -1)).toBe(true);
     let seen = 0;
-    for (let i = 0; i < 700; i++) { tick(s); if (chanceOpen(s)) { seen++; if (seen === 1) expect(s.chance!.until - s.day).toBeGreaterThan(20); } if (s.dilemma) applyCommand(s, p, { t: 'dilemma', opt: 1 }); }
+    for (let i = 0; i < 700 && seen <= 5; i++) { tick(s); if (chanceOpen(s)) { seen++; if (seen === 1) expect(s.chance!.until - s.day).toBeGreaterThan(20); } if (s.dilemma) applyCommand(s, p, { t: 'dilemma', opt: 1 }); }
     expect(seen).toBeGreaterThan(5);
     delete s.chance; s.player = -1;
     chanceStep(s);

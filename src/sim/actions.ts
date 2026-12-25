@@ -74,7 +74,7 @@ import { promote } from './career';
 import { answerEvent } from './answer';
 import { setWarAim } from './waraim';
 import { noteEnd, noteLand, setAftermath } from './aftermath';
-import type { AfterId, CaptureId, NeedId, MottoId, WarAimId } from './types';
+import type { AfterId, CaptureId, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -86,7 +86,9 @@ import { cancelTrade, makeDeal, makePact } from './trade';
 import { buyWeapon, strike } from './strikes';
 import { startSpy } from './spy';
 import { lobby, propose, vote } from './council';
+import { setRule } from './vassal';
 import { takeChance } from './chance';
+import { summitAsk, summitInvite, summitLeave, summitSay } from './summit';
 import { settleClash } from './clash';
 import { setTurn, settleCaught } from './agent';
 import { fire, hire, settleAffair } from './cabinet';
@@ -162,6 +164,11 @@ export type Command =
   | { t: 'fire'; post: PostId }
   | { t: 'affair'; act: AffairAct }
   | { t: 'clash'; act: ClashAct }
+  | { t: 'summit'; act: 'invite'; target: number }
+  | { t: 'summit'; act: 'say'; id: SummitTone }
+  | { t: 'summit'; act: 'ask'; id: SummitAsk }
+  | { t: 'summit'; act: 'leave' }
+  | { t: 'rule'; target: number; id: VassalRule }
   | { t: 'chance'; opt: 0 | 1 | -1 }
   | { t: 'spyTurn'; turn: SpyTurn }
   | { t: 'caught'; act: CaughtAct }
@@ -261,6 +268,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'fire': return who === s.player && fire(s, cmd.post);
     case 'affair': return who === s.player && settleAffair(s, cmd.act);
     case 'clash': return who === s.player && settleClash(s, cmd.act);
+    case 'summit': return who === s.player && (cmd.act === 'invite' ? summitInvite(s, cmd.target) : cmd.act === 'say' ? summitSay(s, cmd.id) : cmd.act === 'ask' ? summitAsk(s, cmd.id) : summitLeave(s));
+    case 'rule': return who === s.player && setRule(s, cmd.target, cmd.id);
     case 'chance': return who === s.player && takeChance(s, cmd.opt);
     case 'spyTurn': return who === s.player && setTurn(s, cmd.turn);
     case 'caught': return who === s.player && settleCaught(s, cmd.act);
@@ -559,6 +568,7 @@ export function vassalize(s: GameState, v: number, overlord: number): void {
   for (const sub of vassalsOf(s, v)) s.countries[sub].overlord = -1;
   s.countries[v].overlord = overlord;
   s.countries[v].vassalSince = s.day;
+  delete s.countries[v].rule; delete s.countries[v].nextRule;
   // Kriege des Vasallen gegen Partner des Lehnsherrn enden
   for (const e of enemiesOf(s, v)) if (e === overlord || linked(s, overlord, e)) makePeace(s, v, e);
   const k = s.countries[overlord];
