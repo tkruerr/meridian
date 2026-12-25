@@ -4,7 +4,7 @@ import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { spend } from '../src/sim/ai-economy';
 import { DEFAULT_PARAMS, paramsOf } from '../src/sim/ai-params';
-import { crisisOpen, loomBlock, loomFoe, loomHolds, askChance, askOk, summitWish, applyCommand, canDeclareWar, challengeStars, CHALLENGES, createGame, enemiesOf, goalProgress, leagueOf, recruitCost, startChallenge, TECHS, tick, unionBlock, allianceAnswer, EXILE_RISE, occupier } from '../src/sim';
+import { citiesOf, squeezeBlock, squeezeDays, leakYields, crisisOpen, loomBlock, loomFoe, loomHolds, askChance, askOk, summitWish, applyCommand, canDeclareWar, challengeStars, CHALLENGES, createGame, enemiesOf, goalProgress, leagueOf, recruitCost, startChallenge, TECHS, tick, unionBlock, allianceAnswer, EXILE_RISE, occupier } from '../src/sim';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 it('Herausforderungen', () => {
   const scn = buildScenario(rd('modern'), rd('modern-extras')), out: string[] = [];
@@ -31,6 +31,19 @@ it('Herausforderungen', () => {
         spend(s, p, enemiesOf(s, p).length > 0, paramsOf(s, p) ?? DEFAULT_PARAMS);
         for (const a of s.armies) if (a.owner === p && !a.auto) a.auto = true;
         continue;
+      }
+      if (d.id === 'scholars' && process.env.NAIVE !== '1') { // Forschungsbudget, Universitäten, Schutz bei drohendem Angriff
+        if ((k.resBudget ?? 0) < 3) for (const level of [3, 2, 1]) if (applyCommand(s, p, { t: 'resBudget', level })) break;
+        for (const c of citiesOf(s, p)) applyCommand(s, p, { t: 'city', city: c, b: 'university' });
+        if (loomFoe(s) >= 0) (['call', 'show', 'buy', 'none'] as const).find((a) => !loomBlock(s, a) && applyCommand(s, p, { t: 'loom', act: a }));
+        spend(s, p, enemiesOf(s, p).length > 0, paramsOf(s, p) ?? DEFAULT_PARAMS);
+      }
+      if (d.id === 'merchant') {
+        const smart = process.env.NAIVE !== '1', q = s.squeeze?.ask;
+        if (q) applyCommand(s, p, { t: 'squeezeAnswer', id: q.kind === 'hit' ? (smart ? 'aid' : 'bear') : smart ? (leakYields(s) ? 'warn' : 'buy') : 'let' }) || applyCommand(s, p, { t: 'squeezeAnswer', id: q.kind === 'hit' ? 'bear' : 'let' });
+        if (s.pinch?.ask) applyCommand(s, p, { t: 'pinch', act: 'back' });
+        if (smart && s.squeeze) applyCommand(s, p, { t: 'squeezeAct', act: 'join' });
+        if (!s.squeeze) { const x = targets.filter((c) => !s.squeezed?.includes(c) && squeezeBlock(s, c, 'repar') === '').sort((a, b) => squeezeDays(s, a, 'repar') - squeezeDays(s, b, 'repar'))[0]; if (x !== undefined && applyCommand(s, p, { t: 'squeeze', target: x, aim: 'repar' })) log.push(`${s.day}: gegen ${s.countries[x].tag}`); }
       }
       if (d.id === 'broker') {
         for (const x of s.stats[p].neighbors.concat(s.countries.map((c) => c.id))) if (s.summit || applyCommand(s, p, { t: 'summit', act: 'invite', target: x })) break;

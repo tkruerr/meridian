@@ -4,6 +4,7 @@
 import { moveArmies, recruitCost } from './actions';
 import { ARMY_SIZE } from './balance';
 import { citiesOf, damageCity } from './cities';
+import { bump } from './counters';
 import { cellDistance } from './grid';
 import { disarmed } from './treaty';
 import { addStab } from './realm';
@@ -11,7 +12,7 @@ import { atWar, enemiesOf, updateStats } from './state';
 import type { Army, GameState, PerilAct } from './types';
 import { speedOf } from './war';
 
-export const PERIL_POP = 1000, PERIL_RANGE = 6, PERIL_SAFE = 3.5, PERIL_DAYS = 14, PERIL_REST = 90;
+export const PERIL_POP = 1000, PERIL_RANGE = 6, PERIL_SAFE = 3.5, PERIL_DAYS = 14, PERIL_REST = 90, SAVED_DAYS = 45;
 export const WATCH_MEN = 0.6, WATCH_GOLD = 0.5, WATCH_STAB = -3, CLEAR_STAB = -2, CLEAR_DAYS = 6, CLEAR_LEVEL = 3;
 const RELIEF_WITHIN = 40, RELIEF_MAX = 3; // Tage, Armeen
 
@@ -29,6 +30,10 @@ export function perilStep(s: GameState): void {
   if (!s.cities || s.player < 0) return;
   if (s.cleared && (s.day > s.cleared.until || !s.countries[s.player].alive)) delete s.cleared;
   if (s.peril && !perilOpen(s)) delete s.peril;
+  if (s.saved) {
+    if (s.owner[s.cities[s.saved.city].cell] !== s.player) delete s.saved;
+    else if (s.day >= s.saved.until) { delete s.saved; bump(s, 'saved'); }
+  }
   if (s.peril || s.day % 2 || (s.perilNext ?? 0) > s.day || !s.countries[s.player].alive || s.exile || !enemiesOf(s, s.player).length) return;
   for (const city of worthy(s)) {
     const cell = s.cities![city].cell, foes = near(s, cell);
@@ -79,6 +84,7 @@ export function meetPeril(s: GameState, act: PerilAct): boolean {
     s.cleared = { city, until: s.day + PERIL_REST };
   }
   delete s.peril;
+  if (act === 'relief' || act === 'watch') s.saved = { city, until: s.day + SAVED_DAYS };
   if (act !== 'none') s.events.push({ type: 'peril', how: act, city, foe });
   updateStats(s);
   return true;

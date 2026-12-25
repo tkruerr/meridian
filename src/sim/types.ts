@@ -499,8 +499,10 @@ export interface GameState {
   captureNext?: number;
   peril?: { city: number; foe: number; until: number }; // Feind vor unverteidigter Großstadt (peril.ts)
   perilNext?: number;
+  saved?: { city: number; until: number }; // verteidigte Stadt: Hält sie bis dahin, zählt sie als gerettet
   squeeze?: Squeeze; // laufender Handelskrieg (tradewar.ts)
   squeezeNext?: number;
+  squeezed?: number[]; // wer in einem Handelskrieg eingelenkt hat
   pinch?: { by: number; loss: number; until: number; ask?: number; back?: number }; // Handelssperre gegen den Spieler (pinch.ts); ask: Frist der Karte, back: Einbuße des anderen
   pinchNext?: number;
   cleared?: { city: number; until: number }; // geräumte Stadt: Beim Fall ist nichts mehr zu zerstören

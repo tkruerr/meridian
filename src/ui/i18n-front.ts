@@ -113,7 +113,7 @@ export const deFront = {
   xa_appeal: 'Aufruf im Radio', xad_appeal: 'Rückhalt +{{n}}.', xa_cells: 'Widerstand aufbauen', xad_cells: 'Rückhalt +{{n}}.', xa_arms: 'Waffen schmuggeln', xad_arms: 'Eine Armee mehr beim Aufstand ({{have}} von {{max}}).', xa_sabotage: 'Sabotage', xad_sabotage: 'Der Besatzer verliert 6 Stabilität, Rückhalt +{{n}}.', xFree: 'Kostenlos.',
   xRise: 'Zum Aufstand rufen ({{n}} Armeen)', xRiseHint: 'Die Besatzer werden überrascht und verlieren Moral. Am besten schlägst du los, wenn wenige Truppen im Land stehen und der Besatzer anderswo kämpft.', xQuit: 'Aufgeben', xb_wait: 'Nächste Aktion ab {{date}}.', xb_gold: 'Nicht genug Gold.', xb_full: 'Mehr Waffen lassen sich nicht verstecken.', xb_support: 'Dafür brauchst du {{n}} Rückhalt.', xb_no: 'Zurzeit nicht möglich.',
   ev_exile_start: 'Deine Regierung geht ins Exil nach {{c}}', ev_exile_back: 'Die Heimat erhebt sich, deine Regierung kehrt zurück', ev_exile_end: 'Die Exilregierung löst sich auf',
-  chTitle: 'Herausforderungen', chSub: 'Elf Partien mit Ziel und Sternen', chSum: '{{n}} von {{m}} Sternen', chStars: '{{n}} von 3 Sternen', chDec: '$1,$2',
+  chTitle: 'Herausforderungen', chSub: 'Zwölf Partien mit Ziel und Sternen', chSum: '{{n}} von {{m}} Sternen', chStars: '{{n}} von 3 Sternen', chDec: '$1,$2',
   chHint: 'Jede Partie beginnt mit einer besonderen Lage und hat ein festes Ziel. Deine besten Sterne bleiben auf diesem Gerät.',
   chTime: 'Zwei Sterne in {{a}} Jahren, drei in {{b}}.', chRetry: 'Noch einmal versuchen', chNew: 'Bester Versuch bisher', prog_challenge: '{{v}} von {{t}}, noch {{n}} Tage', prog_chHold: 'noch {{n}} Tage durchhalten',
   goal_challenge: 'Herausforderung', goalDesc_challenge: 'Erfülle die Aufgabe innerhalb der Frist.',
@@ -329,6 +329,8 @@ export const deFront = {
   pi_back: 'Zurückschlagen', pi_back_s: '{{c}} verliert auch, du {{x}} % mehr. Nach {{k}} Monaten ist Schluss. Beziehung {{br}}, Stabilität {{bs}}.', pi_wait: 'Aussitzen', pi_wait_s: 'Nichts zahlen und {{m}} Monate durchhalten.',
   sit_pi: 'Handelssperre durch {{c}} bis {{date}}: {{n}} % weniger Einkommen.',
   ev_pi_start: '{{c}} schließt seinen Markt für deine Waren.', ev_pi_over: '{{c}} öffnet seinen Markt wieder.', ev_pi_off: 'Die Handelssperre durch {{c}} ist hinfällig.', ev_pi_yield: 'Du lenkst ein, {{c}} hebt die Sperre auf.', ev_pi_route: 'Deine Händler finden neue Märkte.', ev_pi_back: 'Du sperrst jetzt auch Waren aus {{c}} aus.',
+  ch_merchant: 'Kaufmannsrepublik', chd_merchant: 'Die Niederlande kämpfen mit Verträgen statt Kanonen. Bring zwei von drei Ländern im Handelskrieg zum Einlenken: Deutschland, Belgien, Großbritannien. Erklärst du einen Krieg, ist es vorbei. Frist: {{n}} Jahre.',
+  mi_squeeze: 'Gewinne einen Handelskrieg gegen ein Land mit mindestens einem Viertel deines Einkommens', a_squeeze: 'Am längeren Hebel', ad_squeeze: 'Einen Handelskrieg gewonnen', a_tycoon: 'Wirtschaftsmacht', ad_tycoon: 'Vier Handelskriege gewonnen', a_saviour: 'Retter der Städte', ad_saviour: 'Drei Städte in Gefahr gehalten',
 };
 
 export const enFront: typeof deFront = {
@@ -444,7 +446,7 @@ export const enFront: typeof deFront = {
   xa_appeal: 'Radio appeal', xad_appeal: 'Support +{{n}}.', xa_cells: 'Build resistance', xad_cells: 'Support +{{n}}.', xa_arms: 'Smuggle weapons', xad_arms: 'One more army in the uprising ({{have}} of {{max}}).', xa_sabotage: 'Sabotage', xad_sabotage: 'The occupier loses 6 stability, support +{{n}}.', xFree: 'Free.',
   xRise: 'Call for an uprising ({{n}} armies)', xRiseHint: 'The occupiers are caught off guard and lose morale. Strike when few troops are in the country and the occupier is fighting elsewhere.', xQuit: 'Give up', xb_wait: 'Next action from {{date}}.', xb_gold: 'Not enough gold.', xb_full: 'No more weapons can be hidden.', xb_support: 'You need {{n}} support for this.', xb_no: 'Not possible right now.',
   ev_exile_start: 'Your government goes into exile in {{c}}', ev_exile_back: 'Your homeland rises, your government returns', ev_exile_end: 'The government in exile dissolves',
-  chTitle: 'Challenges', chSub: 'Eleven games with a goal and stars', chSum: '{{n}} of {{m}} stars', chStars: '{{n}} of 3 stars', chDec: '$1.$2',
+  chTitle: 'Challenges', chSub: 'Twelve games with a goal and stars', chSum: '{{n}} of {{m}} stars', chStars: '{{n}} of 3 stars', chDec: '$1.$2',
   chHint: 'Each game begins in a special situation and has a fixed goal. Your best stars stay on this device.',
   chTime: 'Two stars within {{a}} years, three within {{b}}.', chRetry: 'Try again', chNew: 'Your best attempt so far', prog_challenge: '{{v}} of {{t}}, {{n}} days left', prog_chHold: 'hold out {{n}} more days',
   goal_challenge: 'Challenge', goalDesc_challenge: 'Complete the task before time runs out.',
@@ -660,4 +662,6 @@ export const enFront: typeof deFront = {
   pi_back: 'Strike back', pi_back_s: '{{c}} loses too, you lose {{x}} % more. It ends after {{k}} months. Relations {{br}}, stability {{bs}}.', pi_wait: 'Sit it out', pi_wait_s: 'Pay nothing and hold out for {{m}} months.',
   sit_pi: 'Embargo by {{c}} until {{date}}: {{n}} % less income.',
   ev_pi_start: '{{c}} closes its market to your goods.', ev_pi_over: '{{c}} opens its market again.', ev_pi_off: 'The embargo by {{c}} no longer applies.', ev_pi_yield: 'You give in, {{c}} lifts the embargo.', ev_pi_route: 'Your merchants find new markets.', ev_pi_back: 'You now shut out goods from {{c}} too.',
+  ch_merchant: 'Merchant republic', chd_merchant: 'The Netherlands fight with contracts instead of cannons. Make two of three countries give in to a trade war: Germany, Belgium, Great Britain. Declaring a war ends it. Time limit: {{n}} years.',
+  mi_squeeze: 'Win a trade war against a country with at least a quarter of your income', a_squeeze: 'The longer lever', ad_squeeze: 'Won a trade war', a_tycoon: 'Economic power', ad_tycoon: 'Won four trade wars', a_saviour: 'Saviour of cities', ad_saviour: 'Held three cities in danger',
 };
