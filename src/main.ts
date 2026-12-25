@@ -8,7 +8,7 @@ import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
 import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
-import { cityView } from './ui/cityview';
+import { cityThumb, cityView } from './ui/cityview';
 import { snowy } from './ui/season';
 import { plotCardHtml } from './ui/plot';
 import { needCard } from './ui/need';
@@ -1697,7 +1697,8 @@ function titleScreen(): string {
     ${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: (tag) => { const k = s.countries.find((x) => x.tag === tag); return k ? flagHtml(k, 'big') : ''; } }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${NEWS.map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul></div>` : ''}`;
 }
 
-const pickRow = (i: number): string => `<li><button data-a="pick" data-v="${i}">${flagHtml(s.countries[i], 'big')}<b>${esc(name(i))}</b><small>${esc(fmt(s.stats[i].pop))}<br>${esc(t('perDay', { v: fmt(s.stats[i].income) }))}</small></button></li>`;
+const capitalThumb = (c: number): string => { const i = s.cities?.findIndex((x) => x.cell === s.countries[c].capital) ?? -1; return i < 0 ? '' : cityThumb(s.cities![i], harborCell(s, i) >= 0, { snow: snowy(s, s.cities![i].cell) }); };
+const pickRow = (i: number): string => `<li><button data-a="pick" data-v="${i}">${capitalThumb(i)}${flagHtml(s.countries[i], 'big')}<b>${esc(name(i))}</b><small>${esc(fmt(s.stats[i].pop))}<br>${esc(t('perDay', { v: fmt(s.stats[i].income) }))}</small></button></li>`;
 
 /** Ländersuche der Länderwahl: tauscht nur die Liste aus, damit das Suchfeld den Fokus behält. Akzente und Groß- und Kleinschreibung zählen nicht. */
 function findLand(input: HTMLInputElement): void {
