@@ -5,7 +5,8 @@ import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, drowsy, resting, rouseCost, tick, WAKE_DAYS, type GameState } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
 import { power } from '../src/sim/ai-diplomacy';
-import { restStep } from '../src/sim/rest';
+import { aiRest, restStep } from '../src/sim/rest';
+import { updateStats } from '../src/sim/state';
 import { attackFactor, damageTaken } from '../src/sim/units';
 import { deFront, enFront } from '../src/ui/i18n-front';
 
@@ -51,6 +52,22 @@ it('Krieg ruft alle zusammen, Gold macht sie sofort bereit', () => {
   expect(s.countries[p].treasury).toBeCloseTo(gold - v);
   expect(drowsy(s)).toEqual([]);
   expect(applyCommand(s, p, { t: 'rouse' })).toBe(false);
+});
+it('Bots ohne Gefahr ruhen und treten an, sobald es unruhig wird', () => {
+  const b = s.countries.findIndex((c) => c.tag === 'ESP'), men = () => s.armies.filter((a) => a.owner === b);
+  aiRest(s, b, 0.4, false);
+  expect(men().some((a) => a.rest)).toBe(false); // weder ruhig noch gefährlich: alles bleibt, wie es ist
+  aiRest(s, b, 0, false); updateStats(s);
+  expect(men().some(resting)).toBe(true);
+  tick(s);
+  expect(s.events.some((e) => e.type === 'rest')).toBe(false); // der Spieler bekommt darüber keine Meldung
+  aiRest(s, b, 0.4, false);
+  expect(men().some(resting)).toBe(true);
+  aiRest(s, b, 0, true); // Aufmarsch an der Grenze oder eigener Kriegsplan
+  expect(men().some(resting)).toBe(false);
+  expect(men().some((a) => a.rest! > s.day)).toBe(true);
+  s.day += WAKE_DAYS; restStep(s);
+  expect(men().some((a) => a.rest)).toBe(false);
 });
 it('Zusammenlegen weckt niemanden vorzeitig', () => {
   const [a, b] = own().filter((x) => !x.kind);

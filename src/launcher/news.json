@@ -26,6 +26,19 @@
     }
   },
   {
+    "id": "2026-12-25-kaserne-bots",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Schlafende Heere",
+      "en": "Sleeping armies"
+    },
+    "text": {
+      "de": "Länder, die sich sicher fühlen, schicken ihr Heer in die Kaserne. Im Länderfenster siehst du, wer gerade nicht aufpasst.",
+      "en": "Countries that feel safe send their army to barracks. The country window shows who is off guard."
+    }
+  },
+  {
     "id": "2026-12-25-lebensader",
     "date": "2026-12-25",
     "image": "sea",
