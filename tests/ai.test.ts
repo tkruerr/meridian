@@ -5,6 +5,8 @@ import { createGame, loadGame, saveGame, tick } from '../src/sim';
 import { DEFAULT_PARAMS } from '../src/sim/ai-params';
 import { warPlan } from '../src/sim/ai-war';
 import { atWar } from '../src/sim/state';
+import { blocTags } from '../src/sim/blocs';
+import { relation } from '../src/sim';
 
 describe('Bots', () => {
   it('gewinnen Zweikämpfe gegen die erste KI deutlich', () => {
@@ -27,4 +29,13 @@ describe('Bots', () => {
     const run = () => { const s = createGame(scenario(), 11, { aiAggression: 2 }); for (let d = 0; d < 200; d++) tick(s); return [...s.owner].reduce((a, x, i) => (a * 31 + x * (i % 97)) | 0, 7) + '/' + s.countries.map((c) => c.treasury.toFixed(3)).join(); };
     expect(run()).toBe(run());
   }, 60000);
+
+  it('kennen Freunde und Rivalen der heutigen Welt, aber nicht in anderen Startwelten', () => {
+    const s = createGame(scenario(), 3, { mode: 'modern' }), e = createGame(scenario(), 3, { mode: 'equal' });
+    const id = (t: string) => s.countries.findIndex((c) => c.tag === t);
+    expect(blocTags().filter((t) => id(t) < 0)).toEqual([]);
+    expect(relation(s, id('US1'), id('CAN'))).toBeGreaterThanOrEqual(25);
+    expect(relation(s, id('KOR'), id('PRK'))).toBeLessThanOrEqual(-40);
+    expect(Math.abs(relation(e, id('KOR'), id('PRK')))).toBeLessThanOrEqual(20);
+  });
 });

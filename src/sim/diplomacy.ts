@@ -31,6 +31,7 @@ import {
   RECONQUEST_MIN_CELLS,
   TRIBUTE_SHARE,
 } from './balance';
+import { blocBonus } from './blocs';
 import { cellDistance } from './grid';
 import { mods } from './mods';
 import { atWar, hasTruce, rebuildAccessMatrix, rebuildWarMatrix } from './state';
@@ -331,11 +332,11 @@ function mix(a: number, b: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-/** Feste Grundhaltung zweier Länder (−20 … +20): Freundschaften und Rivalitäten, zu denen Beziehungen zurückkehren. */
+/** Feste Grundhaltung zweier Länder (−20 … +20, in der heutigen Welt plus Bündnisblöcke, siehe blocs.ts): Freundschaften und Rivalitäten, zu denen Beziehungen zurückkehren. */
 export function relBaseline(s: GameState, a: number, b: number): number {
   if (a === b) return 0;
   const lo = Math.min(a, b), hi = Math.max(a, b);
-  return Math.round((mix(lo * 4099 + hi, s.relSeed ?? 0) - 0.5) * 2 * REL_BASE_SPREAD);
+  return Math.round((mix(lo * 4099 + hi, s.relSeed ?? 0) - 0.5) * 2 * REL_BASE_SPREAD) + blocBonus(s, a, b);
 }
 
 /** Gesandte: Ein freundliches Land sucht die Nähe des Spielers, ein verfeindeter Nachbar verurteilt ihn öffentlich. */
