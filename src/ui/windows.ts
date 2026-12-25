@@ -3,7 +3,8 @@
 
 import { rolePick, roleSummary, roleTag } from './role';
 import { artHtml, headArt, planHtml, techHtml } from './art';
-import { cityView } from './cityview';
+import { plenaryHtml } from './plenary';
+import { cityThumb, cityView } from './cityview';
 import { snowy } from './season';
 import { flagHtml } from './flags';
 import {
@@ -125,7 +126,7 @@ function cities(c: WinCtx): string {
   const row = (i: number) => {
     const x = s.cities![i];
     const cap = s.countries[p].capital === x.cell;
-    return `<li class="${i === c.city ? 'open' : ''}"><button class="link" data-a="openCity" data-v="${i}">${cap ? c.icon('Star') : ''}<b>${esc(x[c.lang])}</b><span class="hint">${esc(t('cityPop', { pop: fmt(x.pop * 1000) }))}${cap ? ' · ' + esc(t('cityCapital')) : ''}</span></button>
+    return `<li class="${i === c.city ? 'open' : ''}">${c.allCities && own.indexOf(i) >= CITY_SHOW ? '<span class="art none"></span>' : cityThumb(x, harborCell(s, i) >= 0, { snow: snowy(s, x.cell) })}<button class="link" data-a="openCity" data-v="${i}">${cap ? c.icon('Star') : ''}<b>${esc(x[c.lang])}</b><span class="hint">${esc(t('cityPop', { pop: fmt(x.pop * 1000) }))}${cap ? ' · ' + esc(t('cityCapital')) : ''}</span></button>
       ${x.job ? `<span class="job">${esc(t('cityBuild', { b: t('b_' + x.job.b), until: t('until', { date: c.fdate(x.job.done) }) }))}</span>` : ''}${roleTag(c, i)}<div class="chips">${cityBuildings(c, i, i === c.city)}</div>${i === c.city ? rolePick(c, i) : ''}</li>`;
   };
   const list = c.allCities ? own : own.slice(0, CITY_SHOW);
@@ -284,7 +285,8 @@ function council(c: WinCtx): string {
     const why = ok ? '' : m ? t('councilNow', { date: c.fdate(m.until) }) : s.day < from ? t('proposeWait', { date: c.fdate(from) }) : needsTarget(kind) && tg < 0 ? t('proposeHint') : (s.resolutions ?? []).some((r) => r.kind === kind && r.target === tg) ? t('tb_have') : t('bb_gold');
     return `<li>${planHtml('mo_' + kind)}<span class="grow"><b>${esc(motionName(kind, tg, c.name))}</b><small>${esc(t('md_' + kind))}</small></span>${cmdBtn(c, esc(t('propose', { v: fmt(motionCost(s, p)) })), { t: 'motion', kind, target: tg }, why)}</li>`;
   }).join('');
-  return `${coldHtml(c)}${now}${leagueHtml(c, fxText)}<h3>${esc(t('councilActive'))}</h3>${act ? `<ul class="rows">${act}</ul>` : hint(c, t('councilNone'))}
+  const v = tally(s), all = s.countries.reduce((n, x) => n + (x.alive ? votesOf(s, x.id) : 0), 0);
+  return `${plenaryHtml(all, votesOf(s, p), m ? { yes: v.yes, no: v.no, mine: m.vote ?? 0 } : undefined)}${coldHtml(c)}${now}${leagueHtml(c, fxText)}<h3>${esc(t('councilActive'))}</h3>${act ? `<ul class="rows">${act}</ul>` : hint(c, t('councilNone'))}
     <h3>${esc(t('propose', { v: fmt(motionCost(s, p)) }))}</h3>${hint(c, t('proposeHint') + (!m && s.day < from ? ' ' + t('proposeWait', { date: c.fdate(from) }) : ''))}<ul class="rows">${list}</ul>`;
 }
 
