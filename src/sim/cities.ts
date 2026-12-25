@@ -1,6 +1,7 @@
 // Städte und Rohstoffe: Jede Stadt gehört, wem ihre Zelle gehört. Gebäude wirken nach Ausbaugrad des ganzen Landes
 // (Summe der Stufen geteilt durch das Maximum), damit kleine Länder mit einer Stadt genauso viel davon haben wie große.
 
+import { noteCapture } from './capture';
 import { bump } from './counters';
 import { mods, stability } from './mods';
 import { hasTech, RES_BUDGET, setUniShare } from './tech';
@@ -141,6 +142,7 @@ export function onCityTaken(s: GameState, cell: number, from: number, by: number
   if (by === s.player) bump(s, 'cities');
   s.events.push({ type: 'cityTaken', city: i, from, by });
   roleTaken(s, i, from, by);
+  noteCapture(s, i, from, by);
 }
 export function damageCity(x: City): void {
   for (const k of BUILDINGS) if (x.b[k]) { x.b[k] = x.b[k]! - 1; if (!x.b[k]) delete x.b[k]; }

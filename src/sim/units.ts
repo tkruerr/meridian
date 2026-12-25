@@ -35,9 +35,12 @@ const TRAIT_BASE: Record<GeneralTrait, number> = { attack: 0.12, defence: 0.12, 
 export const GENERAL_MAX_LEVEL = 5;
 export const GENERAL_COST_DAYS = 20;
 export const generalLevel = (xp: number): number => Math.min(GENERAL_MAX_LEVEL, 1 + Math.floor(Math.sqrt(xp / 25)));
+export const EXTRA_TALENT = 0.7; // zusätzliche Begabungen aus der Laufbahn wirken etwas schwächer
 /** Wirkung eines Generals für die Eigenschaft t (0 ohne passenden General). */
 export function genBonus(a: Army, t: GeneralTrait): number {
-  return a.gen && a.gen.trait === t ? TRAIT_BASE[t] * (1 + 0.25 * (generalLevel(a.gen.xp) - 1)) : 0;
+  if (!a.gen) return 0;
+  if (a.gen.trait === t) return TRAIT_BASE[t] * (1 + 0.25 * (generalLevel(a.gen.xp) - 1));
+  return a.gen.extra?.includes(t) ? TRAIT_BASE[t] * EXTRA_TALENT : 0;
 }
 
 const NAMES: Record<Continent, string[]> = {

@@ -47,7 +47,7 @@ export interface WinCtx {
 
 /** Bei diesen Werten ist weniger besser. */
 const LESS_IS_GOOD = new Set<ModKey>(['upkeep', 'admin', 'build', 'oil', 'weary', 'threat']);
-const signed = (v: number, digits = 0) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(digits);
+export const signed = (v: number, digits = 0) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(digits);
 
 /** Wirkungen als Text, z. B. „+5 % Kampfkraft, −10 % Unterhalt“. */
 export function fxText(fx: Fx): string {
@@ -222,7 +222,7 @@ function military(c: WinCtx): string {
     const why = unitWhy(s, u), cost = recruitCost(s, p, size, u);
     return `<li>${artHtml(u)}<span class="grow"><b>${esc(t('u_' + u))}</b> <span class="hint">${esc(t('uHave', { n: s.armies.reduce((n, a) => n + (a.owner === p && (a.kind ?? 'inf') === u ? 1 : 0), 0) }))}</span><small>${esc(t('ud_' + u))}</small></span><button data-a="recruitKind" data-v="${i}" ${why || k.treasury < cost ? 'disabled' : ''} title="${esc(why || (k.treasury < cost ? t('bb_gold') : ''))}">${esc(why || `${t('raise')} (${fmt(cost)})`)}</button></li>`;
   }).join('');
-  const gens = s.armies.filter((a) => a.owner === p && a.gen).map((a) => `<li>${portraitHtml(a.gen!.name, a.gen!.trait, generalLevel(a.gen!.xp))}<button class="link grow" data-a="selArmy" data-v="${a.id}"><b>${esc(a.gen!.name)}</b> <span class="hint">${esc(t('gt_' + a.gen!.trait))}: ${esc(t('gtd_' + a.gen!.trait))}</span></button><span>${esc(t('genLevel', { n: generalLevel(a.gen!.xp) }))}</span></li>`).join('');
+  const gens = s.armies.filter((a) => a.owner === p && a.gen).map((a) => `<li>${portraitHtml(a.gen!.name, a.gen!.trait, generalLevel(a.gen!.xp))}<button class="link grow" data-a="selArmy" data-v="${a.id}"><b>${esc(a.gen!.name)}</b> <span class="hint">${esc([a.gen!.trait, ...(a.gen!.extra ?? [])].map((x) => `${t('gt_' + x)}: ${t('gtd_' + x)}`).join(' · '))}</span></button><span>${esc(t('genLevel', { n: generalLevel(a.gen!.xp) }))}</span></li>`).join('');
   const picked = [...c.armies].map((id) => s.armies.find((a) => a.id === id)).filter((a) => a && a.owner === p);
   const count: Record<StrikeKind, string> = { air: `${k.air ?? 0} / ${airCap(s, p)}`, missile: `${k.missiles ?? 0} / ${MISSILE_MAX}`, nuke: `${k.nukes ?? 0} / ${NUKE_MAX}` };
   const need: Record<StrikeKind, string> = { air: 'flight', missile: 'missiles', nuke: 'nuclear' };
@@ -287,11 +287,11 @@ function wonders(c: WinCtx): string {
   const cost = fmt(wonderCost(s, p));
   const rows = WONDERS.map((w) => {
     const o = wonderOwner(s, w.id), mine = k.wonder?.id === w.id, b = wonderBlock(s, p, w.id);
-    const rival = s.countries.find((x) => x.id !== p && x.alive && x.wonder?.id === w.id);
+    const rival = s.countries.filter((x) => x.id !== p && x.alive && x.wonder?.id === w.id).sort((x, y) => x.wonder!.done - y.wonder!.done)[0];
     const right = o >= 0 ? `<b class="${o === p ? 'good' : ''}">${esc(o === p ? t('wonderYou') : t('wonderBy', { c: c.name(o) }))}</b>`
       : mine ? `<b>${esc(t('wonderUntil', { date: c.fdate(k.wonder!.done) }))}</b>`
       : cmdBtn(c, esc(t('wonderBuild', { v: cost })), { t: 'wonder', id: w.id }, b ? t('wob_' + b, { tech: t('tech_' + w.tech), v: cost }) : '');
-    const note = o < 0 && !mine ? [b === 'tech' ? t('wob_tech', { tech: t('tech_' + w.tech) }) : '', rival ? t('wonderRival', { c: c.name(rival.id) }) : ''].filter(Boolean).join(' · ') : '';
+    const note = o < 0 ? [b === 'tech' && !mine ? t('wob_tech', { tech: t('tech_' + w.tech) }) : '', rival ? t('wonderRivalAt', { c: c.name(rival.id), date: c.fdate(rival.wonder!.done) }) : ''].filter(Boolean).join(' · ') : '';
     return `<li class="${o === p ? 'mine' : ''}">${artHtml(w.id)}<span class="grow"><b>${esc(t('wo_' + w.id))}</b><small>${fxHtml(w.fx, c)}</small>${note ? `<small>${esc(note)}</small>` : ''}</span>${right}</li>`;
   }).join('');
   return `${hint(c, t('wonderHint'))}<ul class="rows">${rows}</ul>`;

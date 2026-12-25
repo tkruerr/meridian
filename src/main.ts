@@ -7,6 +7,10 @@ import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
 import { yearCard } from './ui/year';
+import { captureCard } from './ui/capture';
+import { openingCard, raceCard } from './ui/race';
+import { careerCard, talents } from './ui/career';
+import { answerCard } from './ui/answer';
 import { aftermathCard } from './ui/aftermath';
 import { warAimCard, warAimPanel, warAimSituation } from './ui/waraim';
 import { showdownCard } from './ui/showdown';
@@ -25,7 +29,7 @@ import {
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
-  creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, CHALLENGES, challengeDef, challengeStars, startChallenge,
+  creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, CHALLENGES, challengeDef, challengeStars, startChallenge,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
@@ -154,7 +158,7 @@ let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-25o';
+const NEWS_ID = '2026-12-25p';
 const NEWS = ['newsBots', 'newsMap', 'newsArt', 'newsLook', ...Array.from({ length: 9 }, (_, i) => 'news' + i)];
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
@@ -360,6 +364,12 @@ function handleEvents(evs: GameEvent[]) {
       } break;
       case 'worldEvent': key = (e.on ? 'ev_world_' : 'ev_worldEnd_') + e.kind; keys = e.continent ? { cont: 'cont_' + e.continent } : undefined; cls = e.on ? (e.kind === 'boom' || e.kind === 'breakthrough' ? 'good' : 'bad') : 'good'; break;
       case 'year': key = 'ev_year_' + (e.to < e.from ? 'up' : e.to > e.from ? 'down' : 'same'); raw = { a: String(e.from), b: String(e.to) }; cls = e.to < e.from ? 'good' : e.to > e.from ? 'bad' : ''; break;
+      case 'race': key = e.ok ? 'ev_race_' + e.act : 'ev_raceFail'; ids = { c: e.rival }; keys = { w: 'wo_' + e.wonder }; cls = e.ok ? 'good' : 'bad'; break;
+      case 'racePush': key = 'ev_racePush'; ids = { c: e.by }; keys = { w: 'wo_' + e.wonder }; cls = 'bad'; break;
+      case 'capture': key = 'ev_cp_' + e.how; raw = { city: `city:${e.city}` }; cls = 'good'; break;
+      case 'opening': key = 'ev_op_' + e.id; keys = { w: 'wo_' + e.wonder }; cls = 'good'; break;
+      case 'promoted': key = e.pick === 'honour' ? 'ev_honoured' : 'ev_promoted'; raw = { name: e.name }; keys = e.pick === 'honour' ? undefined : { x: 'gt_' + e.pick }; cls = 'good'; break;
+      case 'answer': key = 'ev_answer'; keys = { a: `aw_${e.kind}_${e.id}` }; cls = 'good'; break;
       case 'aftermath': key = `ev_af_${e.how}`; ids = { c: e.foe }; cls = 'good'; break;
       case 'warAim': key = `ev_wa_${e.how}`; ids = { c: e.foe }; keys = { w: 'was_' + e.id }; cls = e.how === 'won' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
       case 'showdown': key = 'ev_sd_' + e.how; ids = { c: e.foe }; cls = e.how === 'won' || e.how === 'deal' ? 'good' : e.how === 'lost' || e.how === 'war' ? 'bad' : ''; break;
@@ -518,6 +528,9 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'revolt': return e.from === p ? 'alarm' : null;
     case 'project': return e.country === p && e.done ? 'triumph' : null;
     case 'subsidy': return e.to === p ? 'peace' : null;
+    case 'race': return e.ok ? 'notify' : 'deny';
+    case 'racePush': return 'alarm';
+    case 'answer': case 'promoted': case 'opening': case 'capture': return 'notify';
     case 'aftermath': return e.how === 'parade' ? 'triumph' : 'notify';
     case 'warAim': return e.how === 'won' ? 'triumph' : e.how === 'set' ? 'notify' : null;
     case 'showdown': return e.how === 'won' ? 'triumph' : e.how === 'deal' ? 'peace' : e.how === 'start' || e.how === 'raised' ? 'notify' : null;
@@ -1278,8 +1291,13 @@ function render() {
       const busy = selected.size > 0 || view.selectedCountry >= 0;
       card = dilemmaCard(busy && matchMedia('(max-width:640px)').matches);
     } else if (s.player >= 0 && !gameOver && mottoOpen(s) && !selected.size && view.selectedCountry < 0) card = yearCard(winCtx(), fxText);
+    else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && answerOpen(s)) card = answerCard(winCtx());
+    else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && captureOpen(s)) card = captureCard(winCtx());
     else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && afterOpen(s)) card = aftermathCard(winCtx());
     else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && aimAsk(s) >= 0) card = warAimCard(winCtx(), aimAsk(s));
+    else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && openingDue(s)) card = openingCard(winCtx());
+    else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && raceRival(s) >= 0) card = raceCard(winCtx());
+    else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && promotion(s)) card = careerCard(winCtx());
     if (side || card) parts.push(`<div class="right">${card}${side ? `<div class="side">${side}</div>` : ''}</div>`);
     if (rankOpen) parts.push(rankPanel());
     if (tipOpen && !introOpen && !gameOver) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row">${tipWin ? `<button data-a="tipGo">${icon(W_ICON[tipWin] as keyof typeof ICONS)}${esc(t('tipShow'))}</button>` : ''}<button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
@@ -1423,7 +1441,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'showdown': case 'year': case 'warAim': case 'aftermath': return true;
+    case 'showdown': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': return true;
     case 'loan': return e.a === p || e.b === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;
@@ -1655,7 +1673,7 @@ function troopStrip(list: GameState['armies']): string {
 /** Gattung, Erfahrung und General einer einzelnen gewählten Armee. */
 function armyExtra(a: GameState['armies'][number]): string {
   const g = a.gen;
-  return `<dl><dt>${esc(t('u_' + (a.kind ?? 'inf')))}</dt><dd>${esc(t('xp'))} ${Math.round((a.xp ?? 0) * 100)} %</dd></dl>${g ? `<div class="genline">${portraitHtml(g.name, g.trait, generalLevel(g.xp))}<span><b>${esc(g.name)}</b><small>${esc(t('gt_' + g.trait))}, ${esc(t('genLevel', { n: generalLevel(g.xp) }))}</small><small class="good">${esc(t('gtd_' + g.trait))}</small></span></div>` : generalPicker(winCtx(), a.id)}`;
+  return `<dl><dt>${esc(t('u_' + (a.kind ?? 'inf')))}</dt><dd>${esc(t('xp'))} ${Math.round((a.xp ?? 0) * 100)} %</dd></dl>${g ? `<div class="genline">${portraitHtml(g.name, g.trait, generalLevel(g.xp))}<span><b>${esc(g.name)}</b><small>${esc(talents(g))}, ${esc(t('genLevel', { n: generalLevel(g.xp) }))}</small><small class="good">${esc([g.trait, ...(g.extra ?? [])].map((x) => t('gtd_' + x)).join(', '))}</small></span></div>` : generalPicker(winCtx(), a.id)}`;
 }
 
 /** Söldner: ohne Rekruten, teuer in Anwerbung und Unterhalt. */
@@ -1837,7 +1855,7 @@ function situation(): string {
     items.push({ cls: ok ? 'good' : 'bad', text: t(ok ? 'sit_unrestHeld' : 'sit_unrest', { c: name(x.id), date: fdate(x.unrestUntil ?? 0), men: fmt(ARMY_SIZE * UNREST_GARRISON) }), c: x.id });
   }
   const we = s.worldEvent;
-  if (we) items.push({ cls: we.kind === 'boom' || we.kind === 'breakthrough' ? 'good' : 'bad', text: t('sit_world_' + we.kind, { cont: we.continent ? t('cont_' + we.continent) : '', date: fdate(we.until) }) });
+  if (we) items.push({ cls: we.kind === 'boom' || we.kind === 'breakthrough' ? 'good' : 'bad', text: t('sit_world_' + we.kind, { cont: we.continent ? t('cont_' + we.continent) : '', date: fdate(we.until) }) + (we.answer && we.answer !== 'none' ? ` ${t('awDone', { a: t(`aw_${we.kind}_${we.answer}`) })}` : '') });
   if (k.treasury < 0) items.push({ cls: 'bad', text: t('sit_broke') });
   else if (st.upkeep > st.income) items.push({ cls: 'bad', text: t('sit_loss', { v: fmt(st.upkeep - st.income) }) });
   // Fast das ganze Einkommen geht für den Unterhalt drauf, obwohl Frieden herrscht: auflösen spart Gold.

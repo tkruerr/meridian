@@ -33,7 +33,7 @@ export function worldEventStep(s: GameState): void {
   if (s.day < 365 || s.day % 365 !== 200 || rand(s) >= (s.cities ? WORLD_EVENT_CHANCE * 1.8 : WORLD_EVENT_CHANCE)) return;
   const list = s.cities ? KINDS_WORLD : KINDS;
   const kind = list[Math.floor(rand(s) * list.length)];
-  const ev: NonNullable<GameState['worldEvent']> = { kind, until: s.day + WORLD_EVENT_DAYS };
+  const ev: NonNullable<GameState['worldEvent']> = { kind, until: s.day + WORLD_EVENT_DAYS, from: s.day };
   if (kind === 'boom') ev.continent = CONTINENTS[Math.floor(rand(s) * CONTINENTS.length)];
   if (kind === 'plague') for (const c of s.countries) c.manpower *= 1 - WORLD_PLAGUE_LOSS;
   s.worldEvent = ev;

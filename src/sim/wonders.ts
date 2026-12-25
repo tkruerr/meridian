@@ -4,6 +4,7 @@
 import { WONDERS } from './mods';
 import { hasTech } from './tech';
 import { updateStats } from './state';
+import { openWonder, raceStep } from './race';
 import type { GameState } from './types';
 
 export const WONDER_DAYS = 420;
@@ -14,9 +15,11 @@ export function wonderBlock(s: GameState, c: number, id: string): WonderBlock {
   const w = WONDERS.find((x) => x.id === id), k = s.countries[c];
   if (!w || wonderOwner(s, id) >= 0) return 'taken';
   if (!hasTech(s, c, w.tech)) return 'tech';
-  if (k.wonder) return 'busy';
+  if (k.wonder || s.countries[s.player]?.wonder?.pact?.includes(c) && s.countries[s.player].wonder!.id === id) return 'busy';
   return k.treasury < wonderCost(s, c) ? 'gold' : '';
 }
+/** Schnellster anderer Bau an diesem Wunder (Tag der Fertigstellung) oder Infinity. */
+export const rivalDone = (s: GameState, c: number, id: string): number => s.countries.reduce((m, k) => (k.alive && k.id !== c && k.wonder?.id === id ? Math.min(m, k.wonder.done) : m), Infinity);
 export function startWonder(s: GameState, c: number, id: string): boolean {
   if (wonderBlock(s, c, id) !== '') return false;
   const paid = wonderCost(s, c);
@@ -26,6 +29,7 @@ export function startWonder(s: GameState, c: number, id: string): boolean {
   return true;
 }
 export function wonderStep(s: GameState): void {
+  raceStep(s);
   let changed = false;
   for (const k of s.countries) {
     const w = k.wonder;
@@ -42,6 +46,7 @@ export function wonderStep(s: GameState): void {
     delete k.wonder;
     (k.wonders ??= []).push(w.id);
     changed = true;
+    if (k.id === s.player) openWonder(s, w.id);
     s.events.push({ type: 'wonder', country: k.id, wonder: w.id, done: true });
   }
   if (changed) updateStats(s);

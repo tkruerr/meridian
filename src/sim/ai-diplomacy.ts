@@ -34,7 +34,7 @@ export function defensePower(s: GameState, c: number): number {
 export function offerDue(s: GameState, war: War, to: number, after: number, every: number): boolean {
   const age = s.day - war.start;
   if (age < after) return false;
-  return to === s.player ? s.day - war.lastOffer >= 180 : age % every < 5;
+  return to === s.player ? s.day - war.lastOffer >= 180 || war.lastOffer <= war.start : age % every < 5;
 }
 
 const CONTENT = 10; // ab dieser Beziehung bleibt ein Vasall treu
