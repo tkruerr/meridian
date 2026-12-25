@@ -489,6 +489,9 @@ export class TerrainLayer {
     this.look.uSpring = Math.sin(a); // 1 = Frühling im Norden (Ende April), −1 = Herbst (Ende Oktober)
   }
 
+  /** Jahreszeit: 1 im tiefsten Winter des Nordens, −1 im Sommer. */
+  get season(): number { return this.look.uSeason; }
+
   /** Nachtlichter und Vororte nachziehen, wenn Städte entstanden sind, und einmal im Jahr, weil Städte wachsen. */
   towns(s: GameState): void {
     const key = townKey(s);

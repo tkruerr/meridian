@@ -15,7 +15,7 @@ import { FROM, bridges, drawRivers, riverLines, type River } from './rivers';
 import { drawTroops } from './troops';
 import { RIVER_NAMES } from '../data/rivers';
 import { LAKE_NAMES } from '../data/lakes';
-import { crossings, drawLakes, inLake, lakeShapes, type Lake } from './lakes';
+import { crossings, drawLakes, frozen, inLake, lakeShapes, type Lake } from './lakes';
 import { TRAFFIC_ZOOM, drawTraffic } from './traffic';
 import { PEAKS, PEAK_NAME_ZOOM, PEAK_ZOOM, drawPeak, peakAt } from './peaks';
 import { BERGS, SEA_ZOOM, WHALES, drawBerg, drawWhale, seaAt } from './sealife';
@@ -174,6 +174,7 @@ export class MapView {
   private riverG = new Graphics();
   private lakeG = new Graphics();
   private lakes: Lake[] | null = null;
+  private lakeSeason = 9;
   private ferries: Map<number, ReturnType<typeof crossings>> | null = null;
   private rivers: River[] | null = null;
   private riverNames = new Container();
@@ -363,10 +364,12 @@ export class MapView {
     this.lakeG.alpha = this.mode === 'political' || this.mode === 'terrain' ? 1 : 0.75;
     const v = this.viewport, scale = v.scale.x, vb = v.getVisibleBounds(), box = this.riverBox;
     const inside = vb.x >= box.x && vb.y >= box.y && vb.x + vb.width <= box.x + box.width && vb.y + vb.height <= box.y + box.height;
-    if (inside && Math.abs(Math.log(scale / (this.riverScale || 1e-9))) < 0.12) return;
+    const season = Math.round(this.land.season * 25) / 25; // Seen frieren nach und nach zu
+    if (inside && season === this.lakeSeason && Math.abs(Math.log(scale / (this.riverScale || 1e-9))) < 0.12) return;
+    this.lakeSeason = season;
     this.riverScale = scale; this.riverDraw++;
     this.riverBox = { x: vb.x - vb.width * 0.3, y: vb.y - vb.height * 0.3, width: vb.width * 1.6, height: vb.height * 1.6 };
-    drawLakes(this.lakeG, (this.lakes ??= lakeShapes(CELL)), scale, this.riverBox);
+    drawLakes(this.lakeG, (this.lakes ??= lakeShapes(CELL)), scale, this.riverBox, CELL, season);
     if (!this.low) drawRivers(this.riverG, (this.rivers ??= riverLines(CELL)), scale, this.riverBox);
   }
 
@@ -398,11 +401,12 @@ export class MapView {
       c.visible = fits > 1 && px > vb.x - 60 && px < vb.x + vb.width + 60 && py > vb.y - 60 && py < vb.y + vb.height + 60;
       if (!c.visible) return;
       if (!c.children.length) {
-        const tx = new Text({ text: name, style: { fontFamily: MAP_FONT, fontStyle: 'italic', fontSize: 28, fill: 0xd5e8ee, letterSpacing: 2.5 } });
+        const tx = new Text({ text: name, style: { fontFamily: MAP_FONT, fontStyle: 'italic', fontSize: 28, fill: 0xffffff, letterSpacing: 2.5 } });
         tx.anchor.set(0.5);
         c.addChild(tx); c.position.set(px, py); c.rotation = turn;
       }
       c.scale.set(size / scale);
+      c.children[0].tint = frozen(90 - (y * 360) / 900, this.lakeSeason) > 0.5 ? 0x24506a : 0xd5e8ee; // auf Eis dunkel
       c.alpha = Math.min(0.9, (fits - 1) / 0.25 + 0.2);
     });
   }
@@ -470,7 +474,7 @@ export class MapView {
       if (w === undefined) { w = false; for (let i = 0; i < n && !w; i++) w = !!s.warMatrix[o * n + i]; busy.set(o, w); }
       return w;
     };
-    drawTraffic(g, this.roads, 1 / scale, this.calm.matches ? 40 : performance.now() / 1000, this.viewport.getVisibleBounds(), war, (x, y) => inLake((this.lakes ??= lakeShapes(CELL)), x, y));
+    drawTraffic(g, this.roads, 1 / scale, this.calm.matches ? 40 : performance.now() / 1000, this.viewport.getVisibleBounds(), war, (x, y) => frozen(90 - ((y / CELL) * 360) / s.W, this.land.season) < 0.6 && inLake((this.lakes ??= lakeShapes(CELL)), x, y)); // übers Eis fahren die Wagen selbst
   }
 
   /** Straßen zwischen benachbarten Städten, einmal berechnet. */

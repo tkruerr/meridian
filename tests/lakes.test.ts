@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { LAKE_NAMES } from '../src/data/lakes';
-import { crossings, inLake, lakeShapes } from '../src/render/lakes';
+import { crossings, frozen, inLake, lakeShapes } from '../src/render/lakes';
 
 const at = (lon: number, lat: number): [number, number] => [((lon + 180) / 360) * 900, ((90 - lat) / 360) * 900];
 const lakes = lakeShapes(1);
@@ -21,4 +21,9 @@ test('Eine Straße über den See wird zur Fähre, an Land bleibt sie Straße', (
   expect(over.map((p) => p.wet)).toEqual([false, true, false]);
   const [cx, cy] = at(10, 50), [dx, dy] = at(13, 50);
   expect(crossings(lakes, [cx, cy, (cx + dx) / 2, cy, dx, dy])).toBe(null);
+});
+test('Im Winter frieren nördliche Seen zu, im Süden und im Sommer nicht', () => {
+  expect(frozen(61, 1)).toBe(1); expect(frozen(53, 1)).toBe(1);
+  expect(frozen(61, -1)).toBe(0); expect(frozen(-1, 1)).toBe(0); expect(frozen(-32, -1)).toBe(0);
+  expect(lakes.filter((l) => l.salt)).toHaveLength(3);
 });
