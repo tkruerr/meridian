@@ -414,3 +414,6 @@ button.opt[aria-pressed=true] .art{opacity:1}
 .offer.fold{width:100%;min-height:48px;padding:0 12px 0 0;gap:12px;flex-wrap:nowrap;overflow:hidden;text-align:left}
 .offer.fold .topic{width:72px;height:45px;margin:0;flex:none}.offer.fold b{flex:1;font:400 17px/1.2 var(--display)}
 body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
+.win b>.res{display:inline-block;width:10px;height:10px;margin:0 8px 0 2px}
+.win .duo{display:flex;gap:8px;flex:none}
+@media (max-width:760px){.win ul.rows li:has(>.art)>.duo{grid-column:2/-1}.win ul.rows li:has(>.art)>.duo>button{flex:1;justify-content:center}.win ul.rows li:has(>.art)>button{max-width:132px;white-space:normal}}
