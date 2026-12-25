@@ -621,3 +621,6 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 .cold .sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 9px}.cold .sides b{display:flex;align-items:center;gap:7px}.cold .sides small{color:var(--dim)}
 .offer .salon{position:relative;flex:0 0 100%}.salon .flag{position:absolute;top:12px;width:44px;height:33px;box-shadow:0 0 0 1px rgba(3,8,16,.6),0 4px 10px rgba(0,0,0,.45)}.salon .flag:nth-of-type(1){left:4px}.salon .flag:nth-of-type(2){right:4px}
 @media (max-width:640px){.salon .flag{top:2px;width:36px;height:27px}.offer .salon .topic{height:78px;object-position:50% 58%}}@media (max-height:560px) and (min-width:641px){.offer .salon{display:none}}
+
+/* Eilmeldung und Tipp zugleich: Der Tipp rückt nach unten, solange die Meldung steht */
+@media (min-width:641px) and (max-width:1560px){body:has(.bulletin:not([hidden])) .intro{margin-top:206px}}
