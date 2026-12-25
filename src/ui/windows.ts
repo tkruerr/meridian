@@ -169,7 +169,7 @@ function trade(c: WinCtx): string {
     return `<li>${planHtml('r_' + r)}<span class="grow"><b><span class="res r${r}"></span>${esc(rn)}</b> <span class="hint">${esc(t('tradeHave'))} ${have}${r === 3 ? '' : ` · ${esc(t('tradeNeed'))} ${Math.ceil(need)}`}</span><small>${esc(t('resHint_' + r))}</small></span>${status}<span class="duo">${buy}${sell}</span></li>`;
   }).join('');
   const pacts = pactsOf(s, p), max = pactSlots(s, p);
-  const mine = pacts.map((x) => { const o = x.a === p ? x.b : x.a; return `<li>${flag(c, o)}<button class="link grow" data-a="pick" data-v="${o}">${esc(c.name(o))}</button>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: o, r: -1 })}</li>`; }).join('');
+  const mine = pacts.map((x) => { const o = x.a === p ? x.b : x.a; return `<li>${capitalPic(s, o)}<span class="grow with">${flag(c, o)}<button class="link" data-a="pick" data-v="${o}">${esc(c.name(o))}</button></span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: o, r: -1 })}</li>`; }).join('');
   const offers = pacts.length >= max ? [] : others.filter((o) => pactBlock(s, p, o) === '').sort((a, b) => s.stats[b].income - s.stats[a].income).slice(0, 5);
   // gleiche Verträge zusammenfassen
   const deals = new Map<string, { o: number; r: Res; sell: boolean; n: number }>();
@@ -180,10 +180,10 @@ function trade(c: WinCtx): string {
     e.n++;
     deals.set(key, e);
   }
-  const contracts = [...deals.values()].map((d) => `<li>${flag(c, d.o)}<span class="res r${d.r}"></span><span class="grow">${esc(t(d.sell ? 'contractSell' : 'contractBuy', { n: d.n, r: t('res_' + d.r), c: c.name(d.o) }))}</span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: d.o, r: d.r })}</li>`).join('');
+  const contracts = [...deals.values()].map((d) => `<li>${planHtml('r_' + d.r)}<span class="grow with">${flag(c, d.o)}<span>${esc(t(d.sell ? 'contractSell' : 'contractBuy', { n: d.n, r: t('res_' + d.r), c: c.name(d.o) }))}</span></span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: d.o, r: d.r })}</li>`).join('');
   return `${bubbleHtml(c)}${squeezeHtml(c)}<h3>${esc(t('tradeRes'))}</h3><ul class="rows">${rows}</ul>
     <h3>${esc(t('pacts', { n: pacts.length, max }))}</h3>${mine ? `<ul class="rows">${mine}</ul>` : ''}
-    ${offers.length ? `<div class="row">${offers.map((o) => cmdBtn(c, `${flag(c, o)}${esc(t('pactOffer', { c: c.name(o) }))}`, { t: 'pact', target: o })).join('')}</div>` : pacts.length < max ? hint(c, t('pactNone')) : ''}${hint(c, t('pactHint'))}
+    ${offers.length ? `<p class="hint">${esc(t('pactNew'))}</p><div class="raise pick lands">${offers.map((o) => cmdBtn(c, `${capitalPic(s, o)}${flag(c, o)}<b>${esc(c.name(o))}</b>`, { t: 'pact', target: o }, '', t('pactOffer', { c: c.name(o) }))).join('')}</div>` : pacts.length < max ? hint(c, t('pactNone')) : ''}${hint(c, t('pactHint'))}
     ${contracts ? `<h3>${esc(t('contracts'))}</h3><ul class="rows">${contracts}</ul>` : ''}${hint(c, t('tradeSum', { a: fmt(st.tradeIncome ?? 0), b: fmt(st.tradeCost ?? 0) }))}${loanHtml(c)}`;
 }
 
@@ -256,7 +256,7 @@ function military(c: WinCtx): string {
 // ---------- Geheimdienst ----------
 
 /** Kleines Bild der Hauptstadt eines Landes. */
-function capitalPic(s: GameState, x: number): string {
+export function capitalPic(s: GameState, x: number): string {
   const i = s.cities?.findIndex((q) => q.cell === s.countries[x].capital) ?? -1;
   return i < 0 ? '' : cityThumb(s.cities![i], harborCell(s, i) >= 0, { snow: snowy(s, s.cities![i].cell) });
 }

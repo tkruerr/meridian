@@ -87,6 +87,8 @@ export class MapView {
   private roadKey = '';
   private seaLanes = new SeaLanes(CELL);
   private laneG = new Graphics();
+  /** Nacht mit Stadtlichtern auf der politischen Karte (Einstellung). */
+  night = true;
   private calm = matchMedia('(prefers-reduced-motion: reduce)');
   private low = false;
   private cityG = new Graphics();
@@ -176,7 +178,7 @@ export class MapView {
       this.labelAlive = alive;
       this.drawLabels(s);
     }
-    this.land.time = this.calm.matches ? 0 : (performance.now() / 1000) % 9000; this.land.day = s.day;
+    this.land.time = this.calm.matches ? 0 : (performance.now() / 1000) % 9000; this.land.day = s.day; this.land.night = this.night;
     this.drawSeaLanes(s);
     this.drawTraffic(s);
     this.drawFrame(s);
