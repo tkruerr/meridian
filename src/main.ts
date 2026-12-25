@@ -336,6 +336,7 @@ function bulletin(e: GameEvent, p: number): void {
     if (e.phase === 'found') show('dawn', t('lgName', { c: name(e.by) }), t('bl_league'), l?.members ?? [e.by], false);
     else if (e.by === p) show('parade', t('bl_union', { c: name(e.country) }), t('bl_unionText'), [p, e.country], false);
   }
+  else if (e.type === 'space' && (e.how === 'first' || e.how === 'second')) { const i = Math.min(3, e.stage); show(i === 3 ? 'moon' : 'launch', t('bl_rf_' + STAGES[i]), t('bl_rf_' + e.how), [p], false); }
   else if (e.type === 'vote' && (e.how === 'strong' || e.how === 'narrow')) show('vote', t('bl_vote', { v: fmt(e.v) }), t('bl_vote_' + e.how), [p], false);
   else if (e.type === 'exile' && e.what !== 'end') {
     clearBulletins(); // der Fall des Landes oder die Rückkehr verdrängt ältere Meldungen
