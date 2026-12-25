@@ -220,6 +220,8 @@ export interface Army {
   job?: FleetJob; // Auftrag einer Flotte, siehe navy.ts (fehlt = blockieren)
 }
 
+export type CampaignAct = 'tour' | 'gifts' | 'flag' | 'smear';
+export type LostAct = 'coal' | 'renew' | 'defy';
 export type MediateTerms = 'status' | 'split' | 'hold';
 export type MediateMove = 'press' | 'pay' | 'troops';
 export type LoreId = 'guard' | 'storm' | 'lion' | 'scout' | 'breach' | 'chase';
@@ -385,6 +387,7 @@ export type GameEvent =
   | { type: 'peril'; how: 'start' | PerilAct; city: number; foe: number }
   | { type: 'squeeze'; how: 'start' | 'join' | 'hit' | 'leak' | 'cowed' | 'defied' | 'won' | 'stop' | 'fail' | 'off'; foe: number; by?: number }
   | { type: 'bubble'; how: 'start' | 'sign' | 'crash' | 'crashSafe' | Exclude<BubbleAct, 'wait'>; idea: string; gold?: number; paid?: number }
+  | { type: 'vote'; how: 'start' | 'strong' | 'narrow' | 'lost' | 'delay' | LostAct; v: number }
   | { type: 'talks'; how: 'done' | 'fail'; a: number; b: number }
   | { type: 'lore'; how: 'named' | 'cadre' | 'great' | 'lost' | 'kept' | 'broken' | FallenAct; id: LoreId; city: number }
   | { type: 'captive'; how: 'lost' | 'caught' | 'home' | 'left' | 'dead' | Exclude<CaptiveAct, 'wait' | 'ask'>; name: string; c: number }
@@ -504,6 +507,11 @@ export interface GameState {
   prosperityDays: number; // Tage in Folge mit dem höchsten Einkommen der Welt (Ziel Wohlstand)
   /** Chronik des Spielerlandes für den Endbildschirm (von der Oberfläche geführt, gespeichert mit dem Spielstand). */
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
+  vote?: { on: number; foe: { name: string; f: FactionId }; plus: Partial<Record<FactionId, number>>; all: number; used: string[]; promise?: { f: FactionId; id: string; goal: number }; smear?: 'hit' | 'back'; shut?: boolean; lost?: { v: number; until: number } }; // Wahlkampf (election.ts)
+  voteNext?: number;
+  voteMark?: { rank: number; income: number; cells: number }; // Stand bei der letzten Wahl
+  delayed?: boolean; // Wahl wegen Krieg schon verschoben
+  mandate?: { kind: 'strong' | 'narrow' | 'coal'; until: number; v: number; f?: FactionId; name?: string };
   talks?: { a: number; b: number; terms: MediateTerms; until: number; moves: number; plusA: number; plusB: number; paidA?: number; paidB?: number; troops?: true }; // Vermittlung in einem fremden Krieg (mediate.ts)
   talksNext?: number;
   legend?: { lost?: Lore & { by: number; until: number }; oath?: { foe: number; id: LoreId; city: number; until: number; n: number } }; // untergegangene Tradition und Schwur (legend.ts)

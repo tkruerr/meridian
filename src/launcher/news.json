@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-wahlen",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Wahlen",
+      "en": "Elections"
+    },
+    "text": {
+      "de": "Alle vier Jahre stimmt dein Land ab. Gib Versprechen, reise durchs Land oder schwärze den Gegner an, und lebe mit dem Ergebnis.",
+      "en": "Your country votes every four years. Make promises, tour the country or smear your rival, and live with the result."
+    }
+  },
+  {
     "id": "2026-12-25-vermitteln",
     "date": "2026-12-25",
     "image": "land",
