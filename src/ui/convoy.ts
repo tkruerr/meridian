@@ -8,13 +8,19 @@ import { signed, type WinCtx } from './windows';
 const ICON: Partial<Record<ConvoyAct, string>> = { direct: 'Ship', detour: 'Earth', escort: 'Shield', decoy: 'Target', home: 'Anchor', split: 'Split' };
 const LANE_Y = [16, 60, 104];
 /** Seekarte mit drei Wegen; die Meldungen stehen an dem Weg, den sie nennen. */
+const MARK: Record<string, string> = {
+  storm: '<path class="ic" d="M-9 2a5 5 0 0 1 1-9 6.5 6.5 0 0 1 12-1 5 5 0 0 1 4 10z"/><path class="bolt" d="M1 1l-4 6h4l-2 5 6-7H1l2-4z"/>',
+  radio: '<path class="ic" d="M-1-3h2l3 12h-8z"/><circle class="ic" cy="-5" r="2.2"/><path class="wave" d="M-5-1a6 6 0 0 1 0-8M5-1a6 6 0 0 0 0-8M-8 2a10 10 0 0 1 0-14M8 2a10 10 0 0 0 0-14"/>',
+  boat: '<path class="ic" d="M-10 3h20l-4 6H-6zM-1 1v-13l8 13zM-3 1v-9l-6 9z"/>',
+};
 function chart(c: WinCtx): string {
   const { esc } = c, x = c.s.convoy!;
   const row = (l: number) => {
     const y = LANE_Y[l], marks = [l === x.storm ? 'storm' : '', l === x.radio ? 'radio' : '', l === x.boat ? 'boat' : ''].filter(Boolean);
-    return `<path d="M14 60Q60 ${y} 160 ${y}T306 60" class="${l === x.storm ? 'shut' : ''}"/>${marks.map((m, i) => `<text x="${160 + (i - (marks.length - 1) / 2) * 88}" y="${y + 4}" class="${m}">${esc(t('cv_m_' + m))}</text>`).join('')}`;
+    return `<path d="M34 60Q70 ${y} 160 ${y}T286 60" class="lane${l === x.storm ? ' shut' : ''}"/>${marks.map((m, i) => { const at = 160 + (i - (marks.length - 1) / 2) * 92; return `<g transform="translate(${at} ${y})" class="${m}"><rect x="-40" y="-13" width="80" height="26" rx="3"/><g transform="translate(-26 1)">${MARK[m]}</g><text x="-12" y="4">${esc(t('cv_m_' + m))}</text></g>`; }).join('')}`;
   };
-  return `<svg class="seaway" viewBox="0 0 320 120" role="img" aria-label="${esc(t('cv_map'))}">${[0, 1, 2].map(row).join('')}<circle cx="14" cy="60" r="5"/><circle cx="306" cy="60" r="5"/></svg>`;
+  const swell = [[70, 38], [226, 36], [96, 84], [232, 88], [118, 40], [196, 80]].map(([a, b]) => `M${a} ${b}q4-4 8 0t8 0`).join('');
+  return `<svg class="seaway" viewBox="0 0 320 120" role="img" aria-label="${esc(t('cv_map'))}"><path class="coast" d="M0 0H26l-6 12 10 14-8 16 16 12-2 14-14 10 8 16-10 12 4 14H0z"/><path class="coast" d="M320 0h-22l4 14-12 12 6 16-16 12 4 16 14 8-8 18 12 10-6 14h24z"/><path class="swell" d="${swell}"/>${[0, 1, 2].map(row).join('')}<circle cx="34" cy="60" r="4.5"/><circle cx="286" cy="60" r="4.5"/></svg>`;
 }
 export function convoyCard(c: WinCtx): string {
   const { s, esc } = c, x = s.convoy!, own = x.side === 'own', pct = (v: number) => Math.round(v * 100), few = convoyFleets(s);
