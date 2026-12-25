@@ -520,7 +520,7 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 /* Lage und Protokoll: Zeichen oder Flagge vor jeder Zeile */
 .side ul.sit li{display:flex;gap:9px;align-items:flex-start;padding:5px 0 5px 9px}.side ul.sit li>button.link{display:flex;gap:9px;align-items:flex-start;width:100%;line-height:1.35}.side ul.sit li>button.link:hover{color:var(--gold-2)}
 .side ul.sit svg.i{flex:none;width:17px;height:17px;margin:1px 2px 0;color:var(--dim)}.side ul.sit li.good svg.i{color:var(--good)}.side ul.sit li.bad svg.i{color:var(--war)}.side ul.sit .flag{margin-top:2px}
-.log p{display:grid;grid-template-columns:auto auto 1fr;gap:0 8px;align-items:start}.log .d{margin:1px 0 0}.log .flag{margin-top:2px;width:21px}.log .flag:not(.real){visibility:hidden}
+.log p{display:grid;grid-template-columns:auto auto 1fr;gap:0 8px;align-items:start}.log .d{margin:1px 0 0}.log .flag{margin-top:2px;width:21px}.log .flag.none{visibility:hidden}.log .flag:not(.real){height:15px}
 
 /* Rangliste: Treppchen für die ersten drei, darunter Zeilen mit Kennzahlen */
 .podiumbox{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin:8px 0 6px}
@@ -532,7 +532,7 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 .rank>ol>li{padding:0}.rank>ol>li>button.link{display:flex;gap:11px;align-items:center;width:100%;padding:6px 0;color:inherit;text-align:left}.rank>ol>li>button.link:hover{background:var(--navy-3)}
 .rank>ol>li>button>span:first-child{width:24px;text-align:right;color:var(--dim)}.rank>ol>li small{display:flex;gap:5px;align-items:center;width:78px;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}.rank>ol>li small svg.i{width:14px;height:14px}.rank>ol>li b{min-width:34px;text-align:right}
 @media (max-width:640px){.rank>ol>li small{display:none}.podiumbox .step b{font-size:15px}}
-.chron li em{font-style:normal}.chron li .flag{margin-top:1px;width:21px}.chron li .flag:not(.real){visibility:hidden}
+.chron li em{font-style:normal}.chron li .flag{margin-top:1px;width:21px}.chron li .flag.none{visibility:hidden}.chron li .flag:not(.real){height:15px}
 
 /* Handel: Knöpfe mit Partner und Preis am Tag */
 .w-trade .duo>button{flex-direction:column;gap:3px;min-width:78px;padding:5px 10px;justify-content:center}.w-trade .duo>button small{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--gold-2)}.w-trade .duo>button .flag{width:18px;height:13px}
@@ -564,12 +564,22 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 /* Geheimdienst: Akte des Ziellandes */
 .dossier{display:flex;gap:16px;align-items:center;margin:12px 0 6px;padding:12px 14px;background:var(--navy-2);border-left:3px solid var(--gold)}.dossier>div{flex:1;min-width:0;display:grid;gap:4px}
 .dossier b{font:400 21px/1.1 var(--display)}.dossier small{color:var(--dim);font-size:13px}
+
+/* Ländersuche in der Länderwahl */
+.find{display:flex;align-items:center;gap:10px;margin:10px 0 4px;padding:0 12px;height:44px;background:var(--navy-0);border:1px solid var(--line);border-radius:3px}.find:focus-within{border-color:var(--gold)}
+.find svg.i{flex:none;color:var(--dim)}.find input{flex:1;min-width:0;height:100%;padding:0;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:16px}.find input::placeholder{color:var(--dim)}
+.bulletin p{max-width:66%}@media (max-width:640px){.bulletin p{max-width:none}}
 .win .row.loans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px}
 
 /* Machtprobe: geschätzte Chance als Bereich auf einer Skala */
 .showdown .odds{flex:0 0 100%;font-size:14px;line-height:1.4}.showdown .odds b{display:block;font:600 15px/1.4 inherit;font-family:inherit}
 .showdown .range{position:relative;display:block;height:6px;margin:6px 0 8px;background:var(--navy-3)}.showdown .range i{position:absolute;top:0;bottom:0;background:var(--gold)}
-@media (max-width:640px){.showdown .topic{height:56px}.showdown button{min-height:44px;padding-block:4px}}
+@media (max-width:640px){.showdown .topic{height:72px;object-position:50% 42%}.showdown button{min-height:44px;padding-block:4px}}
+.showdown>b .flag{vertical-align:-1px;margin-right:4px}
+
+/* Handy: Eine offene Karte darf höher werden, bleibt aber über der Menüleiste und lässt sich scrollen */
+@media (max-width:640px){.right:has(.offer:not(.fold)){max-height:calc(100% - var(--topH,64px) - var(--foot,60px) - 20px)}.offer:not(.fold){flex:0 1 auto;min-height:160px;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto}}
+.offer.dilemma{flex-wrap:nowrap}.offer.dilemma>*{flex:none}
 
 /* Jahresbilanz */
 .yearcard dl.facts{flex:0 0 100%;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}.yearcard dl.facts>div{padding:6px 8px;background:var(--navy-2)}

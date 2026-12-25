@@ -289,6 +289,7 @@ function bulletin(e: GameEvent, p: number): void {
     if (e.what === 'back') show('dawn', t('bl_back'), t('bl_backText'), [p], false);
     else show('land', t('bl_exile', { c: name(p) }), e.by >= 0 ? t('bl_exileText', { c: name(e.by) }) : '', e.by >= 0 ? [p, e.by] : [p], true);
   }
+  else if (e.type === 'rival' && e.on && e.to === p) show('land', t('bl_rival', { c: name(e.from) }), t('bl_rivalText'), [e.from, p], true);
   else if (e.type === 'era' && e.what === 'legacy') show('dawn', t('bl_era', { id: t('er_' + e.id) }), t('bl_eraText', { n: e.place }), [p], false);
   else if (e.type === 'era' && e.what === 'title' && e.country === p) show('dawn', t('bl_title', { id: t('er_' + e.id) }), t('bl_titleText'), [p], false);
   else if (e.type === 'strike' && e.kind === 'nuke' && !e.shot) show('air', t('bl_nuke', { c: name(e.on) }), t('bl_nukeText', { c: name(e.by) }), [e.by, e.on], true);
@@ -689,6 +690,11 @@ function bindInput() {
   };
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
+  ui.addEventListener('input', (e) => { const el = e.target as HTMLInputElement; if (el.matches('[data-find]')) findLand(el); });
+  ui.addEventListener('keydown', (e) => {
+    const el = e.target as HTMLInputElement;
+    if (e.key === 'Enter' && el.matches('[data-find]') && el.value.trim()) ui.querySelector<HTMLButtonElement>('.picks button')?.click();
+  });
   ui.addEventListener('click', (e) => {
     const line = (e.target as HTMLElement).closest('.log p[data-c]') as HTMLElement | null;
     if (line) { act('pick', Number(line.dataset.c)); return; }
@@ -1218,6 +1224,7 @@ function render() {
   pruneSel();
   // Rollposition der Fenster über den Neuaufbau retten
   const scroll = ['.winbody', '.side', '.log'].map((q) => [q, ui.querySelector(q)?.scrollTop ?? 0] as const);
+  const card = ui.querySelector('.offer:not(.fold)'), cardAt = card?.scrollTop ?? 0, cardName = card?.querySelector('b')?.textContent;
   const parts: string[] = [];
   syncTitle();
   view.hideArmies = !started;
@@ -1272,6 +1279,8 @@ function render() {
   if (savesOpen) parts.push(savesPanel());
   ui.innerHTML = parts.join('');
   for (const [q, y] of scroll) if (y) { const el = ui.querySelector(q); if (el) el.scrollTop = y; }
+  // Offene Karte: Rollstand nur behalten, wenn es noch dieselbe ist
+  if (cardAt) { const el = ui.querySelector('.offer:not(.fold)'); if (el && el.querySelector('b')?.textContent === cardName) el.scrollTop = cardAt; }
   syncTopHeight();
   drawReplay();
 }
@@ -1360,7 +1369,7 @@ function logRows(): string {
 /** Flagge des Landes, um das es in einer Zeile geht; sonst ein leerer Platz, damit die Texte bündig stehen. */
 function logFlag(l: (typeof log)[number]): string {
   const c = s.countries[Object.values(l.ids)[0] ?? (l.cls ? s.player : -1)];
-  return c ? flagHtml(c) : '<span class="flag"></span>';
+  return c ? flagHtml(c) : '<span class="flag none"></span>';
 }
 
 function logTarget(l: (typeof log)[number]): number {
@@ -1559,13 +1568,27 @@ function titleScreen(): string {
     ${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: (tag) => { const k = s.countries.find((x) => x.tag === tag); return k ? flagHtml(k, 'big') : ''; } }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${NEWS.map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul></div>` : ''}`;
 }
 
+const pickRow = (i: number): string => `<li><button data-a="pick" data-v="${i}">${flagHtml(s.countries[i], 'big')}<b>${esc(name(i))}</b><small>${esc(fmt(s.stats[i].pop))}<br>${esc(t('perDay', { v: fmt(s.stats[i].income) }))}</small></button></li>`;
+
+/** Ländersuche der Länderwahl: tauscht nur die Liste aus, damit das Suchfeld den Fokus behält. Akzente und Groß- und Kleinschreibung zählen nicht. */
+function findLand(input: HTMLInputElement): void {
+  const plain = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), q = plain(input.value.trim());
+  if (!q) { render(); ui.querySelector<HTMLInputElement>('[data-find]')?.focus(); return; }
+  const hits = s.countries.filter((c) => c.alive).map((c) => ({ i: c.id, at: plain(name(c.id)).indexOf(q) })).filter((x) => x.at >= 0)
+    .sort((a, b) => a.at - b.at || s.stats[b.i].pop - s.stats[a.i].pop).slice(0, 6);
+  const box = input.closest('.start')!;
+  box.querySelector('h3')!.textContent = t(hits.length ? 'findHits' : 'findNone');
+  box.querySelector('.picks')!.innerHTML = hits.map((x) => pickRow(x.i)).join('');
+}
+
 /** Länderwahl: Vorschläge, dann Steckbrief des gewählten Landes mit Szenario, Ziel und Schwierigkeit. */
 function startPanel(): string {
   const c = view.selectedCountry;
   if (c < 0) {
     const easy = EASY_TAGS.map((tag) => s.countries.findIndex((k) => k.tag === tag && k.alive)).filter((i) => i >= 0);
     return `<div class="start"><h2>${esc(t('pickTitle'))}</h2><p>${esc(t(touchUI() ? 'startHelpT' : 'pick'))}</p>
-      <h3>${esc(t('easyPick'))}</h3><ul class="picks">${easy.map((i) => `<li><button data-a="pick" data-v="${i}">${flagHtml(s.countries[i], 'big')}<b>${esc(name(i))}</b><small>${esc(fmt(s.stats[i].pop))}<br>${esc(t('perDay', { v: fmt(s.stats[i].income) }))}</small></button></li>`).join('')}</ul>
+      <label class="find">${icon('Search')}<input type="search" data-find enterkeyhint="search" autocomplete="off" placeholder="${esc(t('findLand'))}" aria-label="${esc(t('findLand'))}"></label>
+      <h3>${esc(t('easyPick'))}</h3><ul class="picks">${easy.map(pickRow).join('')}</ul>
       <div class="row"><button data-a="random">${icon('RefreshCw')}${esc(t('randomPick'))}</button></div></div>`;
   }
   const d = difficulty(c), st = s.stats[c];
@@ -1932,7 +1955,7 @@ function landFacts(c: number): string {
   const nature = k.aggression >= 0.75 ? 'warlike' : k.aggression <= 0.4 ? 'peaceful' : 'balanced';
   const status = k.overlord === p ? t('st_vassal') : s.countries[p].overlord === c ? t('st_overlord') : allied(s, p, c) ? t('st_ally') : k.overlord >= 0 ? t('st_vassalOf', { o: name(k.overlord) }) : '';
   const chip = (text: string, cls = '', tip = '') => `<span class="${cls}" title="${esc(tip)}">${esc(text)}</span>`;
-  out += `<div class="chips">${status ? chip(status, 'gold') : ''}${chip(t(strengthWord(c, p)), '', t('strengthHint'))}${chip(t('nature_' + nature), nature === 'warlike' ? 'bad' : nature === 'peaceful' ? 'good' : '', t('natureHint'))}${chip(t('style_' + styleOf(s, c)), '', t('styleTip_' + styleOf(s, c)))}${atWar(s, p, c) ? chip(t('atWar'), 'bad') : hasTruce(s, p, c) ? chip(t('truce')) : ''}</div>`;
+  out += `<div class="chips">${status ? chip(status, 'gold') : ''}${k.rival === p ? chip(t('rival'), 'bad', t('rivalHint')) : ''}${chip(t(strengthWord(c, p)), '', t('strengthHint'))}${chip(t('nature_' + nature), nature === 'warlike' ? 'bad' : nature === 'peaceful' ? 'good' : '', t('natureHint'))}${chip(t('style_' + styleOf(s, c)), '', t('styleTip_' + styleOf(s, c)))}${atWar(s, p, c) ? chip(t('atWar'), 'bad') : hasTruce(s, p, c) ? chip(t('truce')) : ''}</div>`;
   return atWar(s, p, c) ? `${out}<dl>${warRow(c)}</dl>` : out;
 }
 
