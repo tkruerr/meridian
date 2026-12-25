@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, isGive, ranking, recruitCost, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
@@ -21,6 +21,7 @@ it('Partie', () => {
     if (d % 5) continue;
     const st = s.stats[p], foes = enemiesOf(s, p);
     if (s.dilemma) do_({ t: 'dilemma', opt: s.day % 2 });
+    if (process.env.SHIELD) { do_({ t: 'neutral', on: true }); for (const o of shieldOffers(s, p)) if (o.why === 'ok') do_({ t: 'protect', target: o.id }); }
     if (s.ambitionOffer?.length) do_({ t: 'ambition', id: s.ambitionOffer[0] });
     if ((k.occ ?? 'normal') !== 'settle') do_({ t: 'occ', id: 'settle' });
     if (s.crisis?.kind === 'climate') do_({ t: 'aid', level: 1 });

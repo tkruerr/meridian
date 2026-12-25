@@ -377,6 +377,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'strikeHome': if (e.country === p) { key = 'ev_generalStrike'; gold = e.gold; cls = 'bad'; } break;
       case 'motion': key = 'ev_motion'; raw = { m: `motion:${e.kind}:${e.target}` }; cls = e.target === p && e.kind === 'sanction' ? 'bad' : ''; break;
       case 'resolution': key = e.passed ? 'ev_passed' : 'ev_failed'; raw = { m: `motion:${e.kind}:${e.target}` }; cls = e.target === p && e.kind === 'sanction' && e.passed ? 'bad' : ''; break;
+      case 'neutral': if (e.country === p) { key = e.on ? 'ev_neutral' : 'ev_neutralEnd'; cls = 'good'; } break;
       case 'insight': key = 'ev_insight'; keys = { tech: 'tech_' + e.tech }; cls = 'good'; break;
       case 'mission': key = 'ev_mission'; keys = { m: 'rw_' + e.reward }; gold = e.reward === 'gold' ? missionGold(s) : undefined; cls = 'good'; break;
       case 'course': if (e.country === p) { key = 'ev_course'; keys = { course: 'c_' + e.course }; cls = 'good'; } break;

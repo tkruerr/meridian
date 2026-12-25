@@ -132,6 +132,8 @@ Mit „Tribut fordern“ verlangst du von einem klar unterlegenen Nachbarn einig
 
 Mit „Kriegshilfe zahlen“ (Panel eines Landes, das gerade Krieg führt) gibst du ihm 60 Tage deines Einkommens, ohne selbst in den Krieg einzutreten: Die Beziehung steigt um 15, seine Gegner sind verärgert (−10). Höchstens alle 90 Tage; reiche KI-Länder unterstützen so ihre Verbündeten und jeden, der gegen einen bedrohlichen, verhassten Nachbarn kämpft. Wer zu schnell wächst, bekämpft also bald gut bezahlte Gegner.
 
+Kleine Länder überleben mit Diplomatie (Fenster „Staat“). Eine **Schutzmacht** in Reichweite, die mindestens doppelt so stark ist und dich mag, verteidigt dich für 8 % deines Einkommens; das schreckt Angreifer ab. Zwei sind höchstens möglich, bei hohen Schulden oder Streit endet der Schutz. **Neutralität** bringt +20 % Verteidigung, mehr Handelsgewinn und Stabilität, und wer Neutrale angreift, gilt als Bedrohung. Dafür sind Kriegserklärungen, Bündnisse und eigene Garantien tabu, mindestens ein Jahr lang.
+
 Vasallen lassen sich nach 3 Jahren eingliedern, solange sie keine eigenen Kriege führen („Eingliedern“ im Panel des Vasallen): Land, Armeen und Kasse gehen an dich, das kostet ein Jahreseinkommen des Vasallen. Die KI macht das gelegentlich auch. Die Zeile „Treue“ zeigt, ob ein Vasall sich losreißen will: Das tut er ab 80 % deiner Stärke, wenn die Beziehung unter +10 liegt.
 
 ### Welt und Siegziele

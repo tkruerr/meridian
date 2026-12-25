@@ -84,6 +84,9 @@ export const deFront = {
   dl_town: 'Die geteilte Stadt', dlt_town: 'Eine Grenzstadt liegt halb in {{c}}, Schmuggel blüht.', dl0_town: 'Mauer bauen', dl1_town: 'Freie Zone einrichten',
   dl_townTunnel: 'Tunnel unter der Mauer', dlt_townTunnel: 'Familien graben sich nach {{c}} durch.', dl0_townTunnel: 'Tunnel zuschütten', dl1_townTunnel: 'Tor öffnen',
   dl_townUnion: 'Die Stadt blüht auf', dlt_townUnion: 'Händler aus {{c}} und deinem Land machen gute Geschäfte.', dl0_townUnion: 'Gemeinsam ausbauen', dl1_townUnion: 'Zölle erheben',
+  neutrality: 'Neutralität', neutralGo: 'Neutralität erklären', neutralEnd: 'Neutralität beenden', neutralHint: '+20 % Verteidigung, +25 % Handelsgewinn, +5 Stabilität. Wer dich angreift, macht sich die Welt zum Feind. Dafür keine Kriegserklärungen, Bündnisse und Garantien, mindestens ein Jahr lang.',
+  nb_war: 'Im Krieg nicht möglich.', nb_bound: 'Erst Bündnisse, Vasallen und eigene Garantien auflösen.', ev_neutral: 'Dein Land ist jetzt neutral', ev_neutralEnd: 'Dein Land gibt die Neutralität auf',
+  shields: 'Schutzmächte', shHint: 'Eine starke Macht verteidigt dich gegen Angreifer und bekommt dafür {{n}} % deines Einkommens. Höchstens zwei zugleich.', shNone: 'Keine Macht in Reichweite ist mindestens doppelt so stark wie du und noch frei.', shPays: 'Schützt dich für {{v}} Gold am Tag', shAsk: 'Würde dich für {{v}} Gold am Tag schützen', shGo: 'Schutz erbitten', shEnd: 'Beenden', shw_relation: 'Beziehung {{v}}, nötig sind +5', shw_poor: 'Verlangt Gold für 60 Tage in der Kasse', shw_busy: 'Führt gerade Krieg oder schützt schon genug Länder',
 };
 
 export const enFront: typeof deFront = {
@@ -170,4 +173,7 @@ export const enFront: typeof deFront = {
   dl_town: 'The divided town', dlt_town: 'A border town lies half in {{c}}, and smuggling thrives.', dl0_town: 'Build a wall', dl1_town: 'Create a free zone',
   dl_townTunnel: 'Tunnels under the wall', dlt_townTunnel: 'Families are digging their way to {{c}}.', dl0_townTunnel: 'Fill in the tunnels', dl1_townTunnel: 'Open a gate',
   dl_townUnion: 'The town is thriving', dlt_townUnion: 'Traders from {{c}} and your country are doing good business.', dl0_townUnion: 'Expand it together', dl1_townUnion: 'Levy tariffs',
+  neutrality: 'Neutrality', neutralGo: 'Declare neutrality', neutralEnd: 'End neutrality', neutralHint: '+20% defence, +25% trade profit, +5 stability. Whoever attacks you turns the world against them. In return no declarations of war, alliances or guarantees, for at least one year.',
+  nb_war: 'Not possible at war.', nb_bound: 'Dissolve alliances, vassals and your own guarantees first.', ev_neutral: 'Your country is now neutral', ev_neutralEnd: 'Your country gives up its neutrality',
+  shields: 'Protectors', shHint: 'A strong power defends you against attackers and receives {{n}}% of your income. Two at most.', shNone: 'No available power within reach is at least twice as strong as you.', shPays: 'Protects you for {{v}} gold a day', shAsk: 'Would protect you for {{v}} gold a day', shGo: 'Ask for protection', shEnd: 'End', shw_relation: 'Relation {{v}}, +5 needed', shw_poor: 'Wants 60 days of payment in your treasury', shw_busy: 'Currently at war or already protecting enough countries',
 };

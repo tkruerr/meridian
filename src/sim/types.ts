@@ -97,6 +97,8 @@ export interface Country {
   msReady?: number; // ab diesem Tag ist wieder ein Raketenstart möglich
   occ?: OccId; // Besatzungspolitik (fehlt = normal), siehe occupation.ts
   nextOcc?: number;
+  neutral?: number; // neutral seit diesem Tag (shield.ts)
+  nextNeutral?: number;
   perks?: string[]; // dauerhafte Vorteile aus erreichten Reichszielen (ambition.ts)
   aid?: number; // Beitrag zum Klimafonds 0…2 (crisis.ts)
   nextUlt?: number; // frühester Tag für das nächste Ultimatum
@@ -251,6 +253,7 @@ export type GameEvent =
   | { type: 'invested'; country: number }
   | { type: 'annexed'; vassal: number; overlord: number }
   | { type: 'guarantee'; by: number; of: number; on: boolean }
+  | { type: 'neutral'; country: number; on: boolean }
   | { type: 'reparations'; from: number; to: number; gold: number; cells: number }
   | { type: 'revolt'; country: number; from: number }
   | { type: 'dilemma'; kind: string; other: number }
@@ -341,7 +344,7 @@ export interface GameState {
   wars: War[];
   truces: Truce[];
   alliances: Alliance[];
-  guarantees?: { by: number; of: number; since: number }[]; // Unabhängigkeitsgarantien (by steht of bei Angriffen bei)
+  guarantees?: { by: number; of: number; since: number; fee?: number }[]; // fee: bezahlter Schutz (shield.ts); Unabhängigkeitsgarantien (by steht of bei Angriffen bei)
   relations: Int8Array; // n*n, symmetrisch, −100 … 100
   warMatrix: Uint8Array; // n*n, 1 = Krieg (abgeleitet aus wars)
   accessMatrix: Uint8Array; // n*n, 1 = Durchmarschrecht (Bündnis oder Lehnsverhältnis), abgeleitet
