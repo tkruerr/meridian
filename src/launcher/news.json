@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-konstruktion",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Dein eigener Panzer",
+      "en": "Your very own tank"
+    },
+    "text": {
+      "de": "Im neuen Konstruktionsbüro entwirfst du Gewehre, Geschütze, Panzer und Schiffe. Im Probelauf zeigt sich, ob der Entwurf hält.",
+      "en": "In the new design office you create rifles, guns, tanks and ships. The trial shows whether the design holds up."
+    }
+  },
+  {
     "id": "2026-12-25-kaserne",
     "date": "2026-12-25",
     "image": "land",

@@ -290,6 +290,7 @@ export interface Alliance {
 
 export type MottoId = 'work' | 'unity' | 'guard' | 'mind';
 export interface YearMark { rank: number; cells: number; income: number; army: number; techs: number }
+export type ForgeKind = 'inf' | 'art' | 'tank' | 'fleet';
 export type ConvoyAct = 'direct' | 'detour' | 'escort' | 'decoy' | 'home' | 'lane0' | 'lane1' | 'lane2' | 'split';
 export type BubbleAct = 'buy' | 'guard' | 'sell' | 'half' | 'wait';
 export type CaptiveAct = 'pay' | 'raid' | 'hero' | 'sell' | 'quiz' | 'free' | 'swap' | 'wait' | 'ask';
@@ -377,6 +378,7 @@ export type GameEvent =
   | { type: 'squeeze'; how: 'start' | 'join' | 'hit' | 'leak' | 'cowed' | 'defied' | 'won' | 'stop' | 'fail' | 'off'; foe: number; by?: number }
   | { type: 'bubble'; how: 'start' | 'sign' | 'crash' | 'crashSafe' | Exclude<BubbleAct, 'wait'>; idea: string; gold?: number; paid?: number }
   | { type: 'captive'; how: 'lost' | 'caught' | 'home' | 'left' | 'dead' | Exclude<CaptiveAct, 'wait' | 'ask'>; name: string; c: number }
+  | { type: 'forge'; how: 'start' | 'test' | 'serial'; kind: ForgeKind; name: number }
   | { type: 'rest'; how: 'alarm' | 'ready' | 'rouse'; n: number }
   | { type: 'convoy'; how: 'start' | 'spotted' | 'sail' | 'home' | 'lost' | 'fought' | 'trap' | 'calm' | 'caught' | 'missed'; by?: ConvoyAct; foe: number; gold?: number }
   | { type: 'wedge'; how: 'start' | 'rumor' | 'blow' | 'out' | 'fail'; by?: WedgeAct; foe: number; lead: number }
@@ -531,6 +533,9 @@ export interface GameState {
   /** Geleitzug (convoy.ts): lane ist der verborgene Seeweg, storm, radio und boat sind die Meldungen dazu. */
   convoy?: { side: 'own' | 'foe'; foe: number; gold: number; until: number; act?: ConvoyAct; risk?: number; lane?: number; storm?: number; radio?: number; boat?: number };
   convoyNext?: number;
+  /** Konstruktionsbüro (forge.ts): laufender Entwurf; test ist das Ergebnis des Probelaufs ({} heißt: alles in Ordnung). */
+  forge?: { kind: ForgeKind; pts: number[]; name: number; until: number; test?: { at: number; v: number } | Record<string, never>; fixed?: true };
+  designs?: Partial<Record<ForgeKind, { name: number; pts: number[]; since: number }>>;
   convoySide?: 'own' | 'foe';
   pinch?: { by: number; loss: number; until: number; ask?: number; back?: number }; // Handelssperre gegen den Spieler (pinch.ts); ask: Frist der Karte, back: Einbuße des anderen
   pinchNext?: number;

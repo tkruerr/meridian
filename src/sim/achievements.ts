@@ -34,6 +34,7 @@ export const ACHIEVEMENTS = [
   T('squeeze', 'trade', (s) => counter(s, 'squeezes') >= 1),
   T('tycoon', 'trade', (s) => counter(s, 'squeezes') >= 4),
   T('splitter', 'globe', (s) => counter(s, 'wedges') >= 3),
+  T('engineer', 'gear', (s) => Object.keys(s.designs ?? {}).length >= 3),
   T('seawolf', 'anchor', (s) => counter(s, 'convoys') >= 3),
   T('rescuer', 'eye', (s) => counter(s, 'raids') >= 1),
   T('broker', 'trade', (s) => counter(s, 'bubbles') >= 1),

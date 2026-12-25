@@ -79,13 +79,14 @@ import { actCold, meetCrisis } from './cold';
 import { meetLoom } from './loom';
 import { meetPeril } from './peril';
 import { meetPinch } from './pinch';
+import { forgeFx, meetForge, startForge } from './forge';
 import { rouse, setRest } from './rest';
 import { meetConvoy } from './convoy';
 import { meetBubble } from './bubble';
 import { meetCaptive } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
+import type { AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -188,6 +189,8 @@ export type Command =
   | { t: 'bubble'; act: BubbleAct }
   | { t: 'rest'; on: boolean; ids?: number[] }
   | { t: 'rouse' }
+  | { t: 'forge'; kind: ForgeKind; pts: number[]; name: number }
+  | { t: 'forgeTest'; act: 'take' | 'fix' | 'drop' }
   | { t: 'convoy'; act: ConvoyAct | 'none' }
   | { t: 'captive'; act: CaptiveAct }
   | { t: 'wedge'; act: WedgeAct | 'none' }
@@ -303,6 +306,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'squeezeAct': return who === s.player && squeezeAct(s, cmd.act);
     case 'squeezeAnswer': return who === s.player && answerSqueeze(s, cmd.id);
     case 'rest': return who === s.player && !!s.cities && setRest(s, who, cmd.on, cmd.ids);
+    case 'forge': return who === s.player && startForge(s, cmd.kind, cmd.pts, cmd.name);
+    case 'forgeTest': return who === s.player && meetForge(s, cmd.act);
     case 'rouse': return who === s.player && rouse(s);
     case 'convoy': return who === s.player && meetConvoy(s, cmd.act);
     case 'bubble': return who === s.player && meetBubble(s, cmd.act);
@@ -901,7 +906,7 @@ export function teleportHome(s: GameState, a: Army): void {
 export function recruitCost(s: GameState, c: number, size = ARMY_SIZE, kind: UnitKind = 'inf'): number {
   const u = UNITS[kind];
   const iron = kind === 'tank' || kind === 'art' || kind === 'fleet' ? 1 + 0.5 * (1 - supplyRatio(s, c, 2)) : 1; // Eisenmangel verteuert schweres Gerät
-  return (size / 1000) * RECRUIT_COST_PER_1000 * s.countries[c].costFactor * u.cost * iron;
+  return (size / 1000) * RECRUIT_COST_PER_1000 * s.countries[c].costFactor * u.cost * iron * forgeFx(s, c, kind, 3);
 }
 
 /**

@@ -1,3 +1,4 @@
+import { forgeFx } from './forge';
 import { REST_UPKEEP } from './rest';
 import { startNavies } from './seapower';
 import { SETTLED, SETTLED_INCOME, occOf } from './occupation';
@@ -319,7 +320,7 @@ export function updateStats(s: GameState): void {
     x.armies++;
     if (a.kind) x.kinds![a.kind] = (x.kinds![a.kind] ?? 0) + 1;
     if (a.kind !== 'fleet') x.armyStrength += a.strength; // Schiffe zählen nicht zur Landmacht
-    const up = (a.strength / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[a.owner].costFactor * (a.merc ? MERC_UPKEEP_FACTOR : 1) * unit(a).upkeep * (a.rest === -1 ? REST_UPKEEP : 1);
+    const up = (a.strength / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[a.owner].costFactor * (a.merc ? MERC_UPKEEP_FACTOR : 1) * unit(a).upkeep * (a.rest === -1 ? REST_UPKEEP : 1) * forgeFx(s, a.owner, a.kind, 3);
     if (a.rest && a.kind !== 'fleet') x.asleep = (x.asleep ?? 0) + a.strength;
     x.upkeep += up;
     if (a.merc) x.upMerc = (x.upMerc ?? 0) + up;
