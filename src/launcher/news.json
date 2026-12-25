@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-nachschub",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Nie wieder zu wenig Truppen",
+      "en": "Never short of troops again"
+    },
+    "text": {
+      "de": "Bist du im Krieg unterlegen, obwohl Gold und Rekruten da sind, sagt es dir die Lage, und ein Klick stellt die fehlenden Armeen auf. Auf Wunsch kommt der Nachschub von selbst.",
+      "en": "If you are outnumbered in a war despite having gold and recruits, the situation panel tells you, and one click raises the missing armies. If you like, reinforcements come on their own."
+    }
+  },
+  {
     "id": "2026-12-25-vorschlaege",
     "date": "2026-12-25",
     "image": "land",

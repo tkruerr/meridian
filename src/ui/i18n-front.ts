@@ -537,6 +537,8 @@ export const deFront = {
   wy_plea: '{{a}} um Hilfe bitten', wy_plea_s: 'Tritt in den Krieg gegen {{c}} ein. Beziehung −{{n}}.', wy_yield: 'Unterwerfung unter {{c}}', wy_yield_s: 'Du bekommst dein Land zurück, wirst aber Vasall.',
   wy_sue_land: 'Frieden gegen Land', wy_sue_gold: 'Frieden gegen Gold', wy_sue_arms: 'Frieden gegen Abrüstung', wy_sue_s: 'Du gibst: {{list}}. Stabilität {{st}}.', wy_early: 'Mit {{c}} lässt sich erst nach 20 Kriegstagen über einen Frieden reden.', wy_greedy: '{{c}} hasst dich und verlangt deshalb mehr.',
   sit_hush: 'Ein Jahr lang nicht mehr vorschlagen', sit_back: '{{n}} ausgeblendete Vorschläge wieder zeigen', sit_back1: 'Ausgeblendeten Vorschlag wieder zeigen',
+  mu: 'Laufend Truppen aufstellen', mu_t: 'Alle paar Tage entsteht eine neue Armee, bis du dem Gegner klar überlegen bist. Eine Reserve an Gold bleibt immer.', mu_men: 'Truppen: du {{own}}, Gegner {{foe}}',
+  sit_shortN: 'Zu wenig Truppen ({{own}} gegen {{foe}}): Hier klicken und {{n}} Armeen aufstellen.', sit_short1: 'Zu wenig Truppen ({{own}} gegen {{foe}}): Hier klicken und eine Armee aufstellen.',
 };
 
 export const enFront: typeof deFront = {
@@ -1076,4 +1078,6 @@ export const enFront: typeof deFront = {
   wy_plea: 'Ask for help: {{a}}', wy_plea_s: 'Joins the war against {{c}}. Relation −{{n}}.', wy_yield: 'Submit to {{c}}', wy_yield_s: 'You get your land back but become a vassal.',
   wy_sue_land: 'Peace for land', wy_sue_gold: 'Peace for gold', wy_sue_arms: 'Peace for disarmament', wy_sue_s: 'You give: {{list}}. Stability {{st}}.', wy_early: 'You can only talk about peace after 20 days of war. Enemy: {{c}}.', wy_greedy: 'This enemy hates you and therefore demands more: {{c}}.',
   sit_hush: 'Do not suggest this for a year', sit_back: 'Show {{n}} hidden suggestions again', sit_back1: 'Show the hidden suggestion again',
+  mu: 'Keep raising troops', mu_t: 'Every few days a new army forms until you clearly outnumber the enemy. A gold reserve always remains.', mu_men: 'Troops: you {{own}}, enemy {{foe}}',
+  sit_shortN: 'Too few troops ({{own}} against {{foe}}): click here to raise {{n}} armies.', sit_short1: 'Too few troops ({{own}} against {{foe}}): click here to raise one army.',
 };

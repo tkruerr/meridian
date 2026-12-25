@@ -65,6 +65,7 @@ import { restStep } from './rest';
 import { convoyStep } from './convoy';
 import { wedgeStep } from './wedge';
 import { perilStep } from './peril';
+import { musterStep } from './muster';
 import { chanceStep } from './chance';
 import { vassalStep } from './vassal';
 import { summitStep } from './summit';
@@ -174,6 +175,7 @@ function worldSteps(s: GameState): void {
   squeezeStep(s);
   pinchStep(s);
   perilStep(s);
+  musterStep(s);
   wedgeStep(s);
   convoyStep(s);
   captiveStep(s);

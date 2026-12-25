@@ -57,6 +57,7 @@ import { atWar, enemiesOf, findWar, coldWar, hasTruce, isCore, rebuildAccessMatr
 import type { AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { sue, type SueKind } from './ways';
+import { setMuster } from './muster';
 import { acceptDeal, disarmed, proposeTreaty, type Clause } from './treaty';
 import { answerUltimatum, sendUltimatum } from './ultimatum';
 import { answerTribute, demandTribute } from './tribute';
@@ -154,6 +155,7 @@ export type Command =
   | { t: 'dilemma'; opt: number }
   | { t: 'sue'; target: number; kind: SueKind }
   | { t: 'hush'; key: string }
+  | { t: 'muster'; on: boolean }
   | { t: 'standing'; mode: StandingId }
   | { t: 'guarantee'; target: number }
   | { t: 'revokeGuarantee'; target: number }
@@ -467,6 +469,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return breakAlliance(s, who, cmd.target, who, REL_BREAK_ALLIANCE);
     case 'improveRelations':
       return improveRelations(s, who, cmd.target);
+    case 'muster': return who === s.player && setMuster(s, !!cmd.on);
     case 'hush': // leerer Schlüssel: alles wieder zeigen
       if (who !== s.player || typeof cmd.key !== 'string' || cmd.key.length > HUSH_KEY) return false;
       if (!cmd.key) { delete s.hush; return true; }
