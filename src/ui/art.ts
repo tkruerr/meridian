@@ -637,7 +637,7 @@ export const techHtml = (id: string): string => artHtml(TECH_ART[id] ?? '');
 /** Bild zum Thema einer Entscheidung oder Krise. */
 const TOPIC: Record<string, string> = {
   space0: 'telescope', space1: 'orbit', space2: 'station', space3: 'moon', spacePad: 'launchpad', spaceWreck: 'farewell', firm: 'firm', firmBid: 'shake', firmSlump: 'crash', vote: 'ballot', convoy: 'sail', bubble: 'bourse', slump: 'crash', wedge: 'split',
-  beach: 'fleet', road: 'train', wall: 'fort', base: 'barracks', strait: 'canal', tariff: 'tariff', stamp: 'stamp', smuggle: 'smuggle', blockade: 'blockade',
+  found: 'skycity', beach: 'fleet', road: 'train', wall: 'fort', base: 'barracks', strait: 'canal', tariff: 'tariff', stamp: 'stamp', smuggle: 'smuggle', blockade: 'blockade',
   cold0: 'cold0', cold1: 'cold1', cold2: 'cold2', summit0: 'salon0', summit1: 'salon1', summit2: 'salon2', patron: 'patron', woo: 'woo', invite: 'invite', agent: 'agent', clash: 'clash', plot: 'plot', need: 'need', cab_eco: 'gold', cab_war: 'barracks', cab_dip: 'summit', cab_affair: 'headline',
   of_alliance: 'summit', of_peace: 'memorial', of_vassal: 'tank', of_tribute: 'gold', of_ultimatum: 'warplan', government: 'trek', sd_border: 'standoff', loom: 'loom', sd_market: 'port', sd_sphere: 'chess', yearend: 'newyear', we_pirates: 'pirate', we_plague: 'plague', af_won: 'triumph', af_lost: 'fallen', af_draw: 'memorial',
   fg_inf: 'inf', fg_art: 'art', fg_tank: 'tank', fg_fleet: 'fleet',

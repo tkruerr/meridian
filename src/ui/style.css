@@ -279,6 +279,7 @@ button.tech.locked{background:var(--navy-1);border-color:var(--navy-3)}button.te
 .rel.tug{margin:0 0 10px}.rel.tug>small{flex:0 0 100%;text-align:center;padding-left:50%;color:var(--gold-2);font-size:12px}.rel.tug>i{height:10px;background:var(--navy-3)}.rel.tug>i>u{position:absolute;top:0;bottom:0;background:var(--good);border-radius:2px}.rel.tug>i.bad>u{background:var(--war)}
 .rel.tug>i::before{content:"";position:absolute;left:75%;top:-2px;bottom:-2px;border-left:2px dotted var(--gold)}.rel.tug>i::after{left:50%;top:-3px;width:2px;height:16px;margin-left:-1px;border:0;border-radius:0}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
+.win ul.cities li>.waraim{grid-column:1/-1}.aims.sites .site{display:flex;gap:6px}.aims.sites .site button:last-child{flex:none;width:46px;justify-content:center}
 .win li.open .chips{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:6px}
 .win li.open .chips button{background:var(--navy-1)}
 button.bchip{min-height:32px;padding:2px 7px;gap:5px;font-size:11px}

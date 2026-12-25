@@ -1,6 +1,6 @@
 // Tipps zu den Möglichkeiten des Spiels: einer nach dem anderen, im Frieden und nur, wenn er gerade etwas nützt.
 
-import { ROLES, SPY_OPS, WONDERS, enemiesOf, focusBlock, forgeCost, foundBlock, leagueOf, relation, restBlock, roleBlock, schemeBlock, baseBlock, wallBlock, planBlock, beachBlock, straitsOf, roleCities, roleSlots, citiesOf, shieldOffers, canSpy, wonderBlock, type GameState } from '../sim';
+import { ROLES, SPY_OPS, WONDERS, enemiesOf, focusBlock, forgeCost, foundBlock, leagueOf, relation, restBlock, roleBlock, schemeBlock, baseBlock, wallBlock, planBlock, beachBlock, newCityBlock, straitsOf, roleCities, roleSlots, citiesOf, shieldOffers, canSpy, wonderBlock, type GameState } from '../sim';
 import type { WindowId } from './windows';
 
 export const FEATURE_GAP = 45; // Tage zwischen zwei Tipps
@@ -23,6 +23,7 @@ export const FEATURES: readonly Feature[] = [
   { id: 'wall', w: 'military', from: 220, when: (s, p) => !s.walls && s.stats[p].neighbors.some((n) => wallBlock(s, n) === '' && relation(s, p, n) < -25) },
   { id: 'road', w: 'trade', from: 180, when: (s, p) => !s.road && s.countries[p].treasury > 15 * s.stats[p].income && s.countries.some((c) => planBlock(s, c.id) === '') },
   { id: 'beach', w: 'military', from: 30, when: (s, p) => !s.beach && enemiesOf(s, p).some((e) => !s.stats[p].neighbors.includes(e) && beachBlock(s, e) === '') },
+  { id: 'found', w: 'cities', from: 260, when: (s) => !s.founded && newCityBlock(s) === '' },
   { id: 'base', w: 'military', from: 380, when: (s, p) => !s.bases && s.countries.some((c) => c.alive && c.id !== p && baseBlock(s, c.id) === '') },
   { id: 'wonder', w: 'wonders', from: 250, when: (s, p) => WONDERS.some((x) => wonderBlock(s, p, x.id) === '') },
 ];

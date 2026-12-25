@@ -1,0 +1,137 @@
+// Neue Städte und Hauptstadt (nur Spieler): Er gründet auf leerem Kernland eine Stadt. Sie wächst über vier Jahre, bringt in
+// drei Schritten mehr Einkommen und bekommt am Ende einen Schwerpunkt. Im Frieden lässt sich auch die Hauptstadt verlegen.
+
+import { cityAt, MAX_LEVEL } from './cities';
+import { bump } from './counters';
+import { cellDistance, neighbor } from './grid';
+import { addStab } from './realm';
+import { enemiesOf } from './state';
+import type { BuildingId, City, CityCharter, GameState, SiteKind } from './types';
+
+export const FOUND_PAY = 45, FOUND_MAX = 3, FOUND_GAP = 730, FOUND_DAYS = [360, 840, 1440], FOUND_GAIN = 0.02, FOUND_STAB = 40;
+export const SEAT_PAY = 60, SEAT_GAP = 3650, SEAT_STAB = -8;
+const FREE = 4, INLAND = 3, PAINT = 9, MONTH = 30, POP_START = 20, POP_MONTH = 14, SAFE_MAX = 30;
+export const CHARTERS: Record<CityCharter, Partial<Record<BuildingId, number>>> = { trade: { factory: 3 }, science: { university: 3 }, fortress: { fort: 2, barracks: 2 } };
+export const CHARTER_IDS = Object.keys(CHARTERS) as CityCharter[];
+
+const inc = (s: GameState): number => Math.max(0.05, s.stats[s.player].income);
+export const foundPay = (s: GameState): number => FOUND_PAY * inc(s);
+export const isYoung = (c: City): boolean => c.grow !== undefined && c.grow < FOUND_DAYS[2];
+export const foundStage = (c: City): number => FOUND_DAYS.filter((d) => (c.grow ?? 0) >= d).length;
+export interface Site { kind: SiteKind; cell: number; res?: number }
+
+const cache = new WeakMap<GameState, { key: string; list: Site[] }>();
+/** Bis zu drei Bauplätze: an einem Rohstoff, an der Küste und tief im Land. */
+export function foundSites(s: GameState): Site[] {
+  const p = s.player;
+  if (!s.cities || p < 0) return [];
+  const key = `${s.ownerVersion}.${s.cities.length}.${p}`, hit = cache.get(s);
+  if (hit?.key === key) return hit.list;
+  // Abstand jeder Zelle zur nächsten Stadt, bis PAINT Zellen
+  const { W, H } = s, far = new Uint8Array(W * H).fill(PAINT);
+  for (const c of s.cities) for (let dy = 1 - PAINT; dy < PAINT; dy++) for (let dx = 1 - PAINT; dx < PAINT; dx++) {
+    const i = neighbor(c.cell, dx, dy, W, H), d = Math.max(Math.abs(dx), Math.abs(dy));
+    if (i >= 0 && d < far[i]) far[i] = d;
+  }
+  const free = Array.from(s.landCells).filter((i) => s.owner[i] === p && s.core[i] === p && far[i] >= FREE), list: Site[] = [];
+  const touch = (i: number, r: number, ok: (c: number) => boolean): boolean => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const c = neighbor(i, dx, dy, W, H); if (c >= 0 && ok(c)) return true; } return false; };
+  const take = (kind: SiteKind, from: number[], score: (i: number) => number, res?: (i: number) => number): void => {
+    let best = -1, top = -Infinity;
+    for (const i of from) { if (list.some((x) => cellDistance(x.cell, i, W) < FREE)) continue; const v = score(i); if (v > top) { top = v; best = i; } }
+    if (best >= 0) list.push({ kind, cell: best, ...(res ? { res: res(best) } : {}) });
+  };
+  const dep = new Map((s.deposits ?? []).map(([r, c]) => [c, r])), rich = (i: number): number => Math.log2(1 + s.pop[i] / 1000);
+  take('mine', free.filter((i) => dep.has(i)), (i) => dep.get(i)! * 3 + far[i], (i) => dep.get(i)!);
+  take('port', free.filter((i) => touch(i, 1, (c) => s.terrain[c] === 0)), (i) => far[i] + rich(i));
+  take('heart', free.filter((i) => !touch(i, INLAND, (c) => s.terrain[c] === 0 || s.owner[c] !== p)), (i) => far[i] * 1.5 + rich(i));
+  cache.set(s, { key, list });
+  return list;
+}
+export type FoundBlock = '' | 'none' | 'full' | 'wait' | 'war' | 'space' | 'gold';
+export function newCityBlock(s: GameState): FoundBlock {
+  const p = s.player;
+  if (!s.cities || p < 0 || !s.countries[p].alive || s.exile) return 'none';
+  if ((s.founded ?? 0) >= FOUND_MAX) return 'full';
+  if ((s.foundNext ?? 0) > s.day) return 'wait';
+  if (enemiesOf(s, p).length) return 'war';
+  if (!foundSites(s).length) return 'space';
+  return s.countries[p].treasury < foundPay(s) ? 'gold' : '';
+}
+/** Name der neuen Stadt: „Neu-“ und eine der größten Städte des Landes. */
+export function foundName(s: GameState): { de: string; en: string } {
+  const own = s.cities!.filter((c) => c.grow === undefined && s.owner[c.cell] === s.player).sort((a, b) => b.pop - a.pop || a.cell - b.cell), c = own[(s.founded ?? 0) % Math.max(1, own.length)];
+  return c ? { de: `Neu-${c.de}`, en: `New ${c.en}` } : { de: 'Neustadt', en: 'Newtown' };
+}
+export function foundCity(s: GameState, kind: SiteKind): boolean {
+  const site = foundSites(s).find((x) => x.kind === kind);
+  if (newCityBlock(s) || !site) return false;
+  s.countries[s.player].treasury -= foundPay(s);
+  // Neue Liste statt Anhängen: Mehrere Zwischenspeicher hängen an ihr
+  s.cities = [...s.cities!, { ...foundName(s), cell: site.cell, pop: POP_START, b: {}, grow: 0, site: kind }];
+  s.founded = (s.founded ?? 0) + 1;
+  s.foundNext = s.day + FOUND_GAP;
+  s.events.push({ type: 'found', how: 'new', city: s.cities.length - 1 });
+  return true;
+}
+export function charter(s: GameState, i: number, id: CityCharter): boolean {
+  const c = s.cities?.[i];
+  if (!c || s.player < 0 || s.owner[c.cell] !== s.player || c.grow === undefined || isYoung(c) || c.charter || !(id in CHARTERS)) return false;
+  c.charter = id;
+  for (const [b, n] of Object.entries(CHARTERS[id]) as [BuildingId, number][]) c.b[b] = Math.min(MAX_LEVEL, Math.max(c.b[b] ?? 0, n));
+  s.events.push({ type: 'found', how: 'charter', city: i });
+  return true;
+}
+export function foundStep(s: GameState): void {
+  const p = s.player;
+  if (!s.founded || p < 0 || s.day % MONTH !== 10) return;
+  s.cities!.forEach((c, i) => {
+    if (!isYoung(c) || s.owner[c.cell] !== p || (s.countries[p].stab ?? 60) < FOUND_STAB || s.exile) return;
+    const was = foundStage(c);
+    c.grow! += MONTH;
+    c.pop += POP_MONTH;
+    if (foundStage(c) === was) return;
+    let sum = 0;
+    for (const k of s.landCells) if (s.owner[k] === p && s.core[k] === p) sum += s.cellIncome[k];
+    s.cellIncome[c.cell] += sum * FOUND_GAIN;
+    const done = !isYoung(c);
+    if (done) {
+      bump(s, 'founded');
+      if (c.site === 'port') c.b.port = Math.max(c.b.port ?? 0, 2);
+      const r = c.site === 'mine' ? s.deposits?.find((d) => d[1] === c.cell)?.[0] : undefined;
+      if (r !== undefined) s.deposits!.push([r, c.cell]); // doppelte Förderung
+      if (c.site === 'heart') { c.pop *= 2; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const k = neighbor(c.cell, dx, dy, s.W, s.H); if (k >= 0 && s.owner[k] === p && s.terrain[k]) s.pop[k] *= 1.5; } }
+    }
+    s.events.push({ type: 'found', how: done ? 'done' : 'grown', city: i });
+  });
+}
+
+export type SeatBlock = '' | 'none' | 'here' | 'war' | 'young' | 'wait' | 'gold';
+export const seatPay = (s: GameState): number => SEAT_PAY * inc(s);
+/** Darf die Hauptstadt in diese Stadt umziehen? */
+export function seatBlock(s: GameState, i: number): SeatBlock {
+  const c = s.cities?.[i], p = s.player;
+  if (!c || p < 0 || s.owner[c.cell] !== p || s.core[c.cell] !== p || !s.countries[p].alive || s.exile) return 'none';
+  if (s.countries[p].capital === c.cell) return 'here';
+  if (enemiesOf(s, p).length) return 'war';
+  if (isYoung(c)) return 'young';
+  if ((s.seatNext ?? 0) > s.day) return 'wait';
+  return s.countries[p].treasury < seatPay(s) ? 'gold' : '';
+}
+export function moveSeat(s: GameState, i: number): boolean {
+  if (seatBlock(s, i)) return false;
+  const k = s.countries[s.player];
+  k.treasury -= seatPay(s);
+  k.capital = s.cities![i].cell;
+  s.seatNext = s.day + SEAT_GAP;
+  addStab(s, s.player, SEAT_STAB);
+  s.events.push({ type: 'found', how: 'seat', city: cityAt(s, k.capital) });
+  return true;
+}
+/** Abstand einer eigenen Zelle zum nächsten fremden Land in Zellen (höchstens SAFE_MAX). */
+export function borderGap(s: GameState, cell: number): number {
+  for (let r = 1; r < SAFE_MAX; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx += Math.abs(dy) === r ? 1 : 2 * r) {
+    const c = neighbor(cell, dx, dy, s.W, s.H);
+    if (c >= 0 && s.terrain[c] !== 0 && s.owner[c] !== s.owner[cell]) return r;
+  }
+  return SAFE_MAX;
+}
