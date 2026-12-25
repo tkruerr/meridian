@@ -832,3 +832,12 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 .staffmap>button i{position:absolute;right:-2px;top:-3px}.staffmap>button:hover,.staffmap>button:focus-visible{outline:2px solid #b3261e;outline-offset:-1px}
 .posts i.no{flex:none;box-shadow:0 0 0 1px rgba(241,233,214,.35)}
 .staffmap .d-fight i,.staffmap .d-cut i,.staffmap .d-back i,.posts i.d-fight,.posts i.d-cut,.posts i.d-back{background:#b3261e}
+
+/* Runder Tisch des Gegenbündnisses */
+.ringtable{position:relative;aspect-ratio:640/250;margin:6px 0 10px;background:radial-gradient(60% 90% at 50% 45%,#1d2f49,#0c1626);border:1px solid var(--line);overflow:hidden}.ringtable svg{position:absolute;inset:0;width:100%;height:100%}
+.ringtable .tie{stroke:#e6b93f;stroke-width:2;fill:none;opacity:.75}.ringtable .talk{stroke-dasharray:4 6;stroke:#8fb7d6;animation:goods 1.2s linear infinite}
+.ringtable.out .tie,.ringtable.hit .tie{stroke:var(--war)}
+.ringtable>span{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;text-align:center}.ringtable small{font-size:13px;line-height:1.1;color:#f1e9d6;text-shadow:0 1px 3px #000,0 0 2px #000;max-width:120px}
+.ringtable .flag{width:42px;height:28px;margin:0;box-shadow:0 0 0 2px var(--gold),0 3px 8px rgba(0,0,0,.6)}.ringtable .foe .flag{box-shadow:0 0 0 2px var(--war),0 2px 5px rgba(0,0,0,.5)}.ringtable .foe small{color:#3a1a14;text-shadow:none;font-weight:600}
+.ringtable .maybe .flag{box-shadow:0 0 0 2px #8fb7d6;opacity:.75}.ringtable .free i{width:38px;height:26px;border:1.5px dashed #7488a0;border-radius:2px;background:rgba(12,22,38,.6)}.ringtable .free small{color:#a9b8c9}
+@media (max-width:560px){.ringtable{aspect-ratio:640/330}.ringtable .chair{display:none}.ringtable .flag{width:34px;height:23px}.ringtable .free i{width:30px;height:20px}.ringtable small{font-size:12px}}
