@@ -1,5 +1,5 @@
 // Kräfte im Land (nur Spieler): Militär, Wirtschaft, Volk und Wissenschaft beurteilen die Politik. Zufriedene Kräfte
-// helfen, verärgerte schaden, und alle zusammen lassen sich kaum zufriedenstellen. Etwa zweimal im Jahr stellt eine
+// helfen, verärgerte schaden, und alle zusammen lassen sich kaum zufriedenstellen. Etwa einmal im Jahr stellt eine
 // von ihnen eine Forderung: zusagen und liefern, zusagen und brechen oder gleich ablehnen.
 // Auswahl ohne Zufallsstrom der Simulation, damit KI und Kriege unverändert bleiben.
 
