@@ -34,7 +34,7 @@ import { drawCaravan } from './caravan';
 import { drawBase } from './basemark';
 import { drawWorks } from './wallmark';
 import { drawStrait } from './straitmark';
-import { hurtNow, type Hurt, type HurtKind } from './ruins';
+import { BURN_DAYS, hurtNow, type Hurt, type HurtKind } from './ruins';
 import { drawBuildSite, drawCityscape, drawDeposit, roadNet, type Road } from './cityscape';
 import { SeaLanes, drawLanes } from './sealanes';
 import { gfxLevel } from './quality';
@@ -706,7 +706,7 @@ export class MapView {
             g.ellipse(x, y, r / cos, r).fill({ color: GOLD, alpha: 0.05 }).stroke({ color: GOLD, width: 1.2 * u, alpha: roleActive(s, c) ? 0.6 : 0.25 });
           }
           if (vb) {
-            if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) { if (isYoung(c)) drawBuildSite(g, x, y, u * (0.85 + scale * 0.22 + Math.max(0, scale - 3) * 0.24), foundStage(c), own); else drawCityscape(g, c, x, y, u * (0.85 + scale * 0.22 + Math.max(0, scale - 3) * 0.24), cap, own, wonders.get(c), cap && !!s.countries[o].wonder, this.hurtOf(s, c.cell)); }
+            if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) { if (isYoung(c)) drawBuildSite(g, x, y, u * (0.85 + scale * 0.22 + Math.max(0, scale - 3) * 0.24), foundStage(c), own); else drawCityscape(g, c, x, y, u * (0.85 + scale * 0.22 + Math.max(0, scale - 3) * 0.24), cap, own, wonders.get(c), cap && !!s.countries[o].wonder, this.hurtOf(s, c.cell), this.rebuilding(s, c.cell)); }
             continue;
           }
           if (c.b.fort) { // Sternschanze um den Ort, je Ausbaustufe kräftiger
@@ -828,9 +828,10 @@ export class MapView {
     const q = this.hurtsOf === s.cities ? this.hurts.get(cell) : undefined;
     return q && q.shown <= performance.now() ? hurtNow(q, s.day) : 0;
   }
+  private rebuilding(s: GameState, cell: number): boolean { return s.day - (this.hurts.get(cell)?.since ?? 0) >= BURN_DAYS; }
   private hurtKey(s: GameState): string {
     let key = '';
-    for (const cell of this.hurts.keys()) { const h = this.hurtOf(s, cell); if (h) key += `${cell}:${h},`; }
+    for (const cell of this.hurts.keys()) { const h = this.hurtOf(s, cell); if (h) key += `${cell}:${h}${this.rebuilding(s, cell) ? 'w' : ''},`; }
     return key;
   }
   private drawFires(s: GameState): void {

@@ -20,9 +20,12 @@ export function hurtNow(q: Hurt, day: number): number {
   return k < 0 || k >= 1 ? 0 : Math.ceil(share * (1 - k) * 10) / 10;
 }
 
-/** Zustand eines Hauses: luck ist sein fester Zufallswert von 0 bis 1. Häuser an der Grenze werden gerade aufgebaut. */
-export function houseState(luck: number, hurt: number): 'whole' | 'repair' | 'ruin' {
-  return hurt <= 0 || luck >= hurt + 0.15 ? 'whole' : luck >= hurt ? 'repair' : 'ruin';
+/** So lange brennt eine eroberte Stadt; erst danach beginnt der Wiederaufbau mit Gerüsten. */
+export const BURN_DAYS = 45;
+
+/** Zustand eines Hauses: luck ist sein fester Zufallswert von 0 bis 1. Häuser an der Grenze werden gerade aufgebaut, sofern schon gebaut wird. */
+export function houseState(luck: number, hurt: number, works = true): 'whole' | 'repair' | 'ruin' {
+  return hurt <= 0 || luck >= hurt + (works ? 0.15 : 0) ? 'whole' : luck >= hurt ? 'repair' : 'ruin';
 }
 
 const INK = 0x0b1624;

@@ -16,6 +16,7 @@ it('führt jedes Haus von der Ruine über das Gerüst zum heilen Haus', () => {
   expect(houseState(0.3, 0.2)).toBe('repair');
   expect(houseState(0.3, 0.1)).toBe('whole');
   expect(houseState(0, 0)).toBe('whole');
+  expect(houseState(0.3, 0.2, false)).toBe('whole'); // solange es brennt, steht noch kein Gerüst
 });
 
 it('zerstört nach einer Atombombe jedes Haus', () => {

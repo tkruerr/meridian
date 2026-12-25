@@ -56,7 +56,7 @@ export function drawBuildSite(g: Graphics, x: number, y: number, u: number, stag
 }
 
 /** Stadtbild; u = ein Bildpunkt in Weltkoordinaten. Der Boden liegt knapp unter der Mitte der Zelle. */
-export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: number, capital: boolean, own: number, wonders: readonly string[] = [], site = false, hurt = 0): void {
+export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: number, capital: boolean, own: number, wonders: readonly string[] = [], site = false, hurt = 0, works = true): void {
   const r = (i: number) => Math.abs(Math.sin((c.cell + i * 17) * 12.9898) * 43758.5453) % 1;
   const big = Math.min(1, Math.sqrt(c.pop / 12000)), n = 3 + Math.round(big * 6), w = 3.1 * u, half = (n * w) / 2, ground = y + 2.5 * u;
   g.ellipse(x, ground, half + 5 * u, 3.6 * u).fill({ color: INK, alpha: 0.4 });
@@ -69,7 +69,7 @@ export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: num
     if (houseState(r(i + 60), hurt) === 'ruin') drawRuin(g, l, ground, w, h, u, r(i + 80), false); else box(l, w, h, SHADE);
   }
   for (let i = 0; i < n; i++) {
-    const h = (3 + (2 + 8 * big) * r(i)) * u * (1.1 - Math.abs(i - (n - 1) / 2) / n), l = x - half + i * w, state = houseState(r(i + 70), hurt);
+    const h = (3 + (2 + 8 * big) * r(i)) * u * (1.1 - Math.abs(i - (n - 1) / 2) / n), l = x - half + i * w, state = houseState(r(i + 70), hurt, works);
     if (state === 'ruin') { drawRuin(g, l, ground, w, Math.max(h, 5 * u), u, r(i + 90), true); continue; }
     box(l, w, h, r(i + 9) > 0.5 ? IVORY : STONE);
     if (h > 6 * u) for (let k = 1.6 * u; k < h - 1.5 * u; k += 2 * u) g.rect(l + 0.8 * u, ground - h + k, 1.4 * u, 0.8 * u).fill({ color: 0x5a6a80, alpha: 0.8 });

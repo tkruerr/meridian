@@ -67,6 +67,7 @@ import { bestStars, challengeList, challengeName, challengeText, daySub, keepSta
 import { Gift, MapPin, Hourglass, Flame, createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { mapThumb } from './ui/mapthumb';
+import { BURN_DAYS } from './render/ruins';
 import { MapView, MAP_MODES, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, heatOf, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { DEAL_MANY, groupDeals } from './ui/deals';
 import { clauseText, fillBest, offerMap, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
@@ -568,7 +569,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'roleTaken': if (e.by === p || e.from === p) { key = e.by === p ? 'ev_roleTaken' : 'ev_roleLost'; keys = { r: 'ro_' + e.role }; ids = { by: e.by }; raw = { city: `city:${e.city}`, v: fmt(e.gold) }; cls = e.by === p ? 'good' : 'bad'; } break;
       case 'cityTaken': {
         const at = s.cities![e.city].cell, fell = evs.some((c) => c.type === 'capital' && c.country === e.from && c.by === e.by); // die Hauptstadt ist da schon verlegt
-        view.burn(s, at, 45);
+        view.burn(s, at, BURN_DAYS);
         view.hurt(s, at, 'siege');
         if (fell || e.by === p || e.from === p) view.markFlag(s, at, e.by, fell);
         if (e.by === p || e.from === p) { key = e.by === p ? 'ev_cityTaken' : 'ev_cityLost'; ids = { by: e.by }; raw = { city: `city:${e.city}` }; cls = e.by === p ? 'good' : 'bad'; } break;
