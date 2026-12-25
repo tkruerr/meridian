@@ -845,6 +845,16 @@ function focusCountry(c: number) {
   view.viewport.animate({ position: { x: (cap % s.W + 0.5) * CELL, y: (Math.floor(cap / s.W) + 0.5) * CELL }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
+/** Länderwahl: auf das Land fliegen und es neben (Handy: über) den Steckbrief rücken. */
+function showPick(c: number) {
+  const st = s.stats[c], vp = view.viewport, sw = vp.screenWidth, sh = vp.screenHeight;
+  const phone = sh > sw, w = Math.max(24, st.labelW) * CELL;
+  const world = Math.max(sw / vp.worldWidth, phone ? sh / vp.worldHeight : 0);
+  const scale = Math.min(0.9, Math.max(world * 1.25, (sw * (phone ? 0.4 : 0.2)) / w));
+  const [dx, dy] = phone ? [0, sh * 0.22] : [Math.min(200, sw * 0.24), 0];
+  vp.animate({ position: { x: st.labelX * CELL - dx / scale, y: st.labelY * CELL + dy / scale }, scale, time: 800, ease: 'easeInOutSine', removeOnInterrupt: true });
+}
+
 let idleIdx = 0;
 /** Nächste untätige eigene Armee auswählen und hinspringen (Taste N). */
 function nextIdleArmy() {
@@ -1062,7 +1072,7 @@ function act(a: string, v: number) {
       if (dilemmaPaused && speed === 0) setSpeed(lastSpeed);
       dilemmaPaused = false;
       break;
-    case 'pick': view.selectedCountry = v; view.invalidate(); centerOn(s.countries[v].capital); break;
+    case 'pick': view.selectedCountry = v; view.invalidate(); showPick(v); break;
     case 'auto': {
       const on = !s.armies.filter((a) => selected.has(a.id)).every((a) => a.auto);
       applyCommand(s, p, { t: 'auto', ids: [...selected], on });
@@ -1416,7 +1426,7 @@ function startPanel(): string {
   if (c < 0) {
     const easy = EASY_TAGS.map((tag) => s.countries.findIndex((k) => k.tag === tag && k.alive)).filter((i) => i >= 0);
     return `<div class="start"><h2>${esc(t('pickTitle'))}</h2><p>${esc(t(touchUI() ? 'startHelpT' : 'pick'))}</p>
-      <h3>${esc(t('easyPick'))}</h3><ul class="picks">${easy.map((i) => `<li><button data-a="pick" data-v="${i}">${flagHtml(s.countries[i], 'big')}<b>${esc(name(i))}</b><small>${esc(t('perDay', { v: fmt(s.stats[i].income) }))}</small></button></li>`).join('')}</ul>
+      <h3>${esc(t('easyPick'))}</h3><ul class="picks">${easy.map((i) => `<li><button data-a="pick" data-v="${i}">${flagHtml(s.countries[i], 'big')}<b>${esc(name(i))}</b><small>${esc(fmt(s.stats[i].pop))}<br>${esc(t('perDay', { v: fmt(s.stats[i].income) }))}</small></button></li>`).join('')}</ul>
       <div class="row"><button data-a="random">${icon('RefreshCw')}${esc(t('randomPick'))}</button></div></div>`;
   }
   const d = difficulty(c), st = s.stats[c];
@@ -1884,8 +1894,8 @@ function goalPicker(c: number): string {
     extra = GOAL_YEARS.map((y) => `<button data-a="goalYears" data-v="${y}" aria-pressed="${cur === y}">${esc(t('years', { n: y }))}</button>`).join('');
   }
   const aggr = AGGRESSION.map((_, i) => `<button data-a="aggr" data-v="${i}" aria-pressed="${aggression === i}">${esc(t('aggr_' + i))}</button>`).join('');
-  const modes = START_MODES.map((m, i) => `<button data-a="mode" data-v="${i}" aria-pressed="${startMode === m}">${esc(t('mode_' + m))}</button>`).join('');
-  return `<p class="goalhead">${icon('Earth')}${esc(t('modePick'))}</p><div class="row goals">${modes}</div><p class="hint">${esc(t('modeDesc_' + startMode))}</p><p class="goalhead">${icon('Target')}${esc(t('goalPick'))}</p><div class="row goals">${goals}</div>${extra ? `<div class="row goals">${extra}</div>` : ''}<p class="hint">${esc(t('goalDesc_' + g))}</p>
+  const modes = START_MODES.map((m, i) => `<button data-a="mode" data-v="${i}" class="opt" aria-pressed="${startMode === m}">${planHtml('m_' + m)}<span><b>${esc(t('mode_' + m))}</b></span></button>`).join('');
+  return `<p class="goalhead">${icon('Earth')}${esc(t('modePick'))}</p><div class="row modes4">${modes}</div><p class="hint">${esc(t('modeDesc_' + startMode))}</p><p class="goalhead">${icon('Target')}${esc(t('goalPick'))}</p><div class="row goals">${goals}</div>${extra ? `<div class="row goals">${extra}</div>` : ''}<div class="goalcard">${planHtml('g_' + g)}<p>${esc(t('goalDesc_' + g))}</p></div>
     <p class="goalhead">${icon('Swords')}${esc(t('aggrPick'))}</p><div class="row goals">${aggr}</div><p class="hint">${esc(t('aggrDesc_' + aggression))}</p>`;
 }
 

@@ -391,3 +391,11 @@ button.opt .art{width:100%;height:46px;object-fit:cover;object-position:50% 60%;
 button.opt[aria-pressed=true] .art{opacity:1}
 .side ul.proj .art{width:46px;height:40px;object-fit:cover}
 @media (max-width:760px){.win ul.rows li:has(>.art){display:grid;grid-template-columns:64px 1fr auto}.win ul.rows li>.art{width:64px;height:48px;object-fit:cover}}
+
+/* Länderwahl: Szenarien als Bildkarten, das Ziel mit Motiv */
+.picks small{text-align:right;line-height:1.3}
+.modes4{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px}
+.modes4 button.opt>span{padding:5px 9px 6px}
+.goalcard{display:flex;gap:10px;align-items:center;margin-top:7px;min-height:48px}
+.goalcard p{margin:0;font-size:13px;line-height:1.35;color:var(--dim)}
+.goalcard .art{width:76px;height:48px}

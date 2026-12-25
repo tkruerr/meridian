@@ -186,7 +186,7 @@ void main(){
     float cloud = smoothstep(0.52, 1.0, texture(uNoise, w1).a * 0.62 + texture(uNoise, w2).a * 0.46);
     float shade = smoothstep(0.52, 1.0, texture(uNoise, w1 - vec2(0.006, 0.009)).a * 0.62 + texture(uNoise, w2 - vec2(0.017, 0.025)).a * 0.46);
     col *= 1.0 - 0.10 * high * shade * (1.0 - cloud);
-    col = mix(col, vec3(0.90, 0.93, 0.95), high * cloud * (isLand ? 0.12 : 0.15));
+    col = mix(col, vec3(0.90, 0.93, 0.95), high * cloud * (isLand ? 0.10 : 0.07));
   }
   // Der Nullmeridian, das Zeichen des Spiels
   col = mix(col, vec3(0.85, 0.68, 0.22), (isLand ? 0.22 : 0.55) * line(meridian, 0.6));

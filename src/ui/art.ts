@@ -82,6 +82,8 @@ const TECH_ART: Record<string, string> = {
 const PLAN_ART: Record<string, string> = {
   proj_trade: 'port', proj_fortress: 'fort', proj_academy: 'barracks', proj_reform: 'summit', proj_levy: 'inf',
   an_realm: 'combo', an_rival: 'tank', an_sword: 'art', an_dictate: 'summit', an_lords: 'fort', an_league: 'expo', an_traders: 'canal', an_savants: 'university', an_works: 'factory', an_bastion: 'fort', an_haven: 'memorial', an_waves: 'fleet',
+  m_modern: 'expo', m_equal: 'summit', m_powder: 'art', m_future: 'station',
+  g_endless: 'memorial', g_domination: 'tank', g_continent: 'combo', g_prosperity: 'port', g_survival: 'fort', g_timeLimit: 'summit', g_space: 'moonbase', g_wonders: 'expo',
   c_balance: 'summit', c_military: 'tank', c_trade: 'port', c_science: 'lab', c_welfare: 'health', c_expansion: 'combo', c_isolation: 'fort',
 };
 export const planHtml = (id: string): string => artHtml(PLAN_ART[id] ?? '');
