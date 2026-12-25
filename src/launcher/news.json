@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-geleitzug",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Krieg auf dem Meer",
+      "en": "War at sea"
+    },
+    "text": {
+      "de": "Seemächte starten jetzt mit Flotten. Bring deine Fracht durch, leg Köder aus oder errate aus drei Meldungen den Weg des feindlichen Geleitzugs.",
+      "en": "Naval powers now start with fleets. Get your cargo through, set bait, or work out the enemy convoy's route from three reports."
+    }
+  },
+  {
     "id": "2026-12-25-umzingelt",
     "date": "2026-12-25",
     "image": "land",

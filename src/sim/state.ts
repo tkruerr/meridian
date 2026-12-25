@@ -1,3 +1,4 @@
+import { startNavies } from './seapower';
 import { SETTLED, SETTLED_INCOME, occOf } from './occupation';
 import {
   KM_PER_DEG,
@@ -155,6 +156,7 @@ export function createGame(scn: Scenario, seed = 1, settings: Partial<Settings> 
     if (size < MIN_ARMY * 2) continue;
     for (let k = 0; k < count; k++) s.armies.push({ id: s.nextArmyId++, owner: c.id, cell: c.capital, next: -1, progress: 0, path: [], strength: size, morale: 1, battle: false, retreating: false });
   }
+  startNavies(s);
   updateStats(s);
   return s;
 }

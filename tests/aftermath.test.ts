@@ -42,7 +42,7 @@ describe('Nach dem Krieg', () => {
     expect(afterBlock(s, 'parade')).toBe('won');
     expect(applyCommand(s, p, { t: 'aftermath', id: 'parade' })).toBe(false);
     s.countries[p].manpower = 0;
-    const men = s.armies.filter((a) => a.owner === p).reduce((n, a) => n + a.strength, 0);
+    const men = s.armies.filter((a) => a.owner === p && a.kind !== 'fleet').reduce((n, a) => n + a.strength, 0);
     expect(applyCommand(s, p, { t: 'aftermath', id: 'home' })).toBe(true);
     expect(s.countries[p].manpower).toBeCloseTo(men * 0.2, 0);
   });
