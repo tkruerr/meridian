@@ -1,11 +1,14 @@
 // Spieltempo für den Spieler: Entscheidungen sollen weder im Pulk kommen noch monatelang ausbleiben. Jede Frage an den
 // Spieler wird vermerkt; alles, was warten kann, hält danach Abstand, und nach langer Stille kommt die nächste früher.
 
+import { CAPTURE_DAYS } from './capture';
 import type { GameEvent, GameState } from './types';
 
-export const ASK_GAP = 12, ASK_IDLE = 50, IDLE_PULL = 60;
+/** Tage Ruhe nach einer Frage und ab wann es zu still ist, je nach Wunsch des Spielers: selten, normal, oft. */
+export const ASK_GAPS = [40, 20, 12] as const, ASK_IDLES = [110, 60, 50] as const, IDLE_PULL = 60;
+const rate = (s: GameState): 0 | 1 | 2 => s.settings.asks ?? 1;
 
-function asks(e: GameEvent, p: number): boolean {
+export function asks(e: GameEvent, p: number, s?: GameState): boolean {
   switch (e.type) {
     case 'dilemma': case 'motion': return true;
     case 'demand': return e.how === 'new';
@@ -29,14 +32,14 @@ function asks(e: GameEvent, p: number): boolean {
     case 'cabinet': return e.how === 'affair';
     case 'agent': return e.how === 'ask' || e.how === 'caught';
     case 'war': return e.a === p || e.b === p;
-    case 'cityTaken': return e.by === p;
+    case 'cityTaken': return e.by === p && (!s || s.capture?.until === s.day + CAPTURE_DAYS); // kleine Städte fallen ohne Rückfrage
     default: return false;
   }
 }
 /** Wurde der Spieler heute etwas gefragt? Läuft mehrmals am Tag, damit auch Fragen vom selben Tag zählen. */
 export function paceStep(s: GameState): void {
-  if (s.player >= 0 && s.events.some((e) => asks(e, s.player))) s.asked = s.day;
+  if (s.player >= 0 && s.events.some((e) => asks(e, s.player, s))) s.asked = s.day;
 }
 /** Ist seit der letzten Frage genug Zeit vergangen? */
-export const quiet = (s: GameState): boolean => s.day - (s.asked ?? -ASK_GAP) >= ASK_GAP;
-export const idle = (s: GameState): boolean => s.day - (s.asked ?? 0) >= ASK_IDLE;
+export const quiet = (s: GameState): boolean => s.asked === undefined || s.day - s.asked >= ASK_GAPS[rate(s)];
+export const idle = (s: GameState): boolean => s.day - (s.asked ?? 0) >= ASK_IDLES[rate(s)];
