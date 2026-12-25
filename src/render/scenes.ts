@@ -1,8 +1,8 @@
-// Gezeichnete Kriegsszenen für Startbildschirm und Fenster: Panzerschlacht, Seeschlacht, Luftangriff, Winterfront, Landung am Strand, Raketenabwehr, Wüstenkrieg, U-Boot-Jagd, gesperrte Meerenge.
+// Gezeichnete Kriegsszenen für Startbildschirm und Fenster: Panzerschlacht, Seeschlacht, Luftangriff, Winterfront, Landung am Strand, Raketenabwehr, Wüstenkrieg, U-Boot-Jagd, gesperrte Meerenge, befestigte Grenze.
 // Alles entsteht hier aus Pfaden und Verläufen, keine Bilddateien. Hinter jeder Szene steht die Weltkugel des Logos
 // als Sonne oder Mond, mit dem Nullmeridian als goldener Linie durch das ganze Bild.
 
-export const SCENES = ['land', 'sea', 'air', 'winter', 'beach', 'shield', 'desert', 'deep', 'drop', 'strait'] as const; // Bühne des Startbildschirms
+export const SCENES = ['land', 'sea', 'air', 'winter', 'beach', 'shield', 'desert', 'deep', 'drop', 'strait', 'fort'] as const; // Bühne des Startbildschirms
 export type SceneKind = (typeof SCENES)[number] | 'dawn' | 'nuke' | 'parade' | 'defeat' | 'flood' | 'revolt' | 'vote' | 'launch' | 'moon'; // launch: Raketenstart; moon: Mondlandung; vote: Wahlabend; flood: Klimakrise; revolt: Aufstände; dawn: Morgen nach dem Krieg, für Frieden; nuke: Atomschlag; parade: Sieg; defeat: Niederlage
 
 interface Mood { sky: [number, string][]; disc: [string, string]; line: string; far: string; mid: string; near: string; haze: string; smoke: string }
@@ -17,6 +17,7 @@ const MOOD: Record<SceneKind, Mood> = {
   deep: { sky: [[0, '#5fa3a6'], [0.16, '#2f7787'], [0.55, '#134a61'], [1, '#08263a']], disc: ['#d9efe2', '#6fb3b2'], line: 'rgba(14,72,88,.34)', far: '#0f3f54', mid: '#0a2c40', near: '#03121d', haze: 'rgba(60,140,150,.22)', smoke: '#1d5b6e' },
   drop: { sky: [[0, '#040f18'], [0.42, '#0b3140'], [0.76, '#2b7a70'], [1, '#bfe0b2']], disc: ['#f4f8e6', '#b4d9b8'], line: 'rgba(24,92,84,.32)', far: '#3c7a78', mid: '#143f49', near: '#05131b', haze: 'rgba(180,226,190,.30)', smoke: '#12343c' },
   strait: { sky: [[0, '#060a16'], [0.42, '#17243a'], [0.76, '#5f5a55'], [1, '#e2b56a']], disc: ['#fdf0c8', '#dfa95e'], line: 'rgba(110,74,34,.36)', far: '#4d5260', mid: '#1d2a3c', near: '#070d18', haze: 'rgba(240,196,120,.32)', smoke: '#141b2a' },
+  fort: { sky: [[0, '#09130f'], [0.42, '#203329'], [0.76, '#6f7551'], [1, '#e0cd86']], disc: ['#f9f3cf', '#d3bd72'], line: 'rgba(84,88,40,.36)', far: '#56664f', mid: '#25372d', near: '#08110e', haze: 'rgba(224,214,150,.32)', smoke: '#15211b' },
   flood: { sky: [[0, '#070d16'], [0.45, '#1b2c3a'], [0.78, '#47606a'], [1, '#90a5a2']], disc: ['#dfe6dc', '#8fa7a5'], line: 'rgba(24,50,60,.36)', far: '#3b525c', mid: '#1f333d', near: '#071119', haze: 'rgba(150,176,176,.30)', smoke: '#101b24' },
   revolt: { sky: [[0, '#120e20'], [0.45, '#3a2034'], [0.78, '#94402f'], [1, '#e98a45']], disc: ['#f9dca2', '#d8713f'], line: 'rgba(90,26,24,.40)', far: '#6e3436', mid: '#371f30', near: '#0e0b16', haze: 'rgba(240,130,70,.32)', smoke: '#1b1420' },
   nuke: { sky: [[0, '#120a14'], [0.45, '#43182a'], [0.78, '#a33a2c'], [1, '#f0a24e']], disc: ['#f6c98a', '#b8452f'], line: 'rgba(70,16,20,.42)', far: '#6a2a2c', mid: '#331722', near: '#0d0a12', haze: 'rgba(255,150,70,.42)', smoke: '#1c0f17' },
@@ -127,6 +128,14 @@ export function warship(c: Ctx, body: string, light: string): void {
   c.fillStyle = light; for (let i = 0; i < 5; i++) c.fillRect(7 + i * 3.4, -57, 2, 2);
 }
 
+/** Bunker aus Beton mit Sehschlitz und Panzerkuppel, 250 breit. */
+function pillbox(c: Ctx, body: string, light: string, recoil: number, fire: number): void {
+  c.fillStyle = body; poly(c, -140, 10, -118, -58, 112, -58, 138, 10); poly(c, -96, -57, -78, -84, 66, -84, 86, -57);
+  c.beginPath(); c.arc(-26, -84, 34, Math.PI, 0); c.fill(); c.strokeStyle = body; c.lineCap = 'butt'; limb(c, 9, -8, -98, 92 - recoil, -116); limb(c, 13, 74 - recoil, -113, 96 - recoil, -117);
+  c.fillStyle = `rgba(255,190,96,${0.7 + 0.3 * fire})`; c.fillRect(-78, -44, 150, 9); c.fillStyle = body; for (const x of [-44, -6, 32]) c.fillRect(x, -46, 5, 13);
+  c.strokeStyle = light; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-118, -58); c.lineTo(-97, -58); c.moveTo(-78, -84); c.lineTo(66, -84); c.lineTo(86, -58); c.lineTo(112, -58); c.lineTo(136, 6); c.moveTo(-58, -92); c.quadraticCurveTo(-46, -118, -22, -118); c.stroke();
+  c.fillStyle = body; for (let i = 0; i < 9; i++) { c.beginPath(); c.ellipse(-134 + i * 13 + (i % 2) * 4, -2 - (i % 3) * 8, 12, 6, 0, 0, 7); c.fill(); }
+}
 /** Frachter mit Containern, 260 lang. */
 function freighter(c: Ctx, body: string, light: string): void {
   c.fillStyle = body; c.beginPath(); c.moveTo(-126, -22); c.lineTo(118, -22); c.lineTo(136, -31); c.quadraticCurveTo(126, -8, 116, 6); c.lineTo(-118, 6); c.closePath(); c.fill();
@@ -465,6 +474,8 @@ export class Scene {
       ridge(c, w, h, f.gy - 6 * f.u, 26 * f.u, 0.2, m.far);
     } else if (kind === 'parade') {
       ruins(c, -20, w * 0.3, f.gy, f.u * 0.5, 12, m.far, '#ffd88a'); ruins(c, w * 0.94, w + 20, f.gy, f.u * 0.5, 31, m.far, '#ffd88a');
+    } else if (kind === 'fort') {
+      ridge(c, w, h, f.gy - 30 * f.u, 44 * f.u, 4.1, m.far);
     } else if (kind === 'strait') {
       ridge(c, w, h, f.gy - 4 * f.u, 34 * f.u, 2.7, m.far);
       const g = c.createLinearGradient(0, f.gy, 0, h); g.addColorStop(0, '#b98f5e'); g.addColorStop(0.16, '#4f5563'); g.addColorStop(0.6, '#15233a'); g.addColorStop(1, '#070e1b'); c.fillStyle = g; c.fillRect(0, f.gy, w, h);
@@ -516,7 +527,7 @@ export class Scene {
     const { f } = this;
     c.save(); c.globalAlpha = alpha; c.drawImage(this.back, 0, 0, f.w, f.h); c.restore();
     c.save(); c.lineCap = 'round';
-    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else if (this.kind === 'nuke') this.nuke(c, t); else if (this.kind === 'parade') this.parade(c, t); else if (this.kind === 'vote') this.vote(c, t); else if (this.kind === 'launch') this.launch(c, t); else if (this.kind === 'moon') this.moon(c, t); else if (this.kind === 'drop') this.drop(c, t); else if (this.kind === 'strait') this.strait(c, t); else if (this.kind === 'defeat') this.defeat(c, t); else if (this.kind === 'shield') this.shield(c, t); else if (this.kind === 'desert') this.desert(c, t); else if (this.kind === 'deep') this.deep(c, t); else if (this.kind === 'flood') this.flood(c, t); else if (this.kind === 'revolt') this.revolt(c, t); else this.dawn(c, t);
+    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else if (this.kind === 'nuke') this.nuke(c, t); else if (this.kind === 'parade') this.parade(c, t); else if (this.kind === 'vote') this.vote(c, t); else if (this.kind === 'launch') this.launch(c, t); else if (this.kind === 'moon') this.moon(c, t); else if (this.kind === 'drop') this.drop(c, t); else if (this.kind === 'strait') this.strait(c, t); else if (this.kind === 'fort') this.fort(c, t); else if (this.kind === 'defeat') this.defeat(c, t); else if (this.kind === 'shield') this.shield(c, t); else if (this.kind === 'desert') this.desert(c, t); else if (this.kind === 'deep') this.deep(c, t); else if (this.kind === 'flood') this.flood(c, t); else if (this.kind === 'revolt') this.revolt(c, t); else this.dawn(c, t);
     c.restore();
   }
 
@@ -704,9 +715,35 @@ export class Scene {
   }
 
   /** Mondfähre, Fahne und zwei Raumfahrer unter der Erde. */
+  /** Befestigte Grenze: Suchscheinwerfer, Höckerlinie, Minenfeld, Bunker und Graben; am Horizont rücken Panzer an. */
+  private fort(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.fort, light = 'rgba(236,224,160,.55)', slim = w < h;
+    // Scheinwerfer hinter dem Kamm
+    c.globalCompositeOperation = 'lighter';
+    for (const [px, q, sp] of [[0.1, -0.2, 0.31], [0.4, 0.34, 0.23], [0.95, -0.42, 0.27]]) { const a = q + Math.sin(t * sp + q * 9) * 0.34, L = gy * 1.25, x = w * px, y = gy - 6 * u, X = x + Math.sin(a) * L, Y = y - Math.cos(a) * L, g = c.createLinearGradient(x, y, X, Y), W = 62 * u; g.addColorStop(0, 'rgba(240,234,180,.34)'); g.addColorStop(1, 'rgba(240,234,180,0)'); c.fillStyle = g; poly(c, x - 5 * u, y, X - Math.cos(a) * W, Y - Math.sin(a) * W, X + Math.cos(a) * W, Y + Math.sin(a) * W, x + 5 * u, y); }
+    c.globalCompositeOperation = 'source-over';
+    bursts(c, f, t, 4, () => gy - 22 * u, 66, 33); meridian(c, f);
+    for (const [x, s, q] of [[0.7, 0.9, 2], [0.96, 1.1, 6]]) plume(c, m.smoke, w * x, gy - 24 * u, s * u * 1.2, t, q, 0.5);
+    // anrückende Panzer, einer brennt
+    const y1 = gy + 12 * u, A = 16 * u;
+    for (const [dx, s, off] of [[70, 0.5, 1], [205, 0.58, 4], [330, 0.5, 6.4]]) { const x = f.cx + dx * u - ((t * 2.2) % 26) * u * 0.4, y = ridgeY(x, y1, A, 1.1) + 2 * u, k = shot(t, 7, off); if (x < w + 60 * u) { muzzle(c, x - 82 * s * u, y - 28 * s * u, 0.55 * u, k, -1, m.smoke, (t + off) % 7); at(c, x, y, s * u, () => tank(c, m.mid, light), true); } }
+    ridge(c, w, h, y1, A, 1.1, m.mid);
+    // Höckerlinie in zwei Reihen, davor Minenschilder
+    const y2 = gy + 44 * u, g2 = (x: number) => ridgeY(x, y2, 12 * u, 3.4);
+    ridge(c, w, h, y2, 12 * u, 3.4, '#16251d');
+    for (const [off, dy, k, col] of [[0, 2, 0.8, '#3c4a3d'], [27, 15, 1, '#4b5a48']] as const) for (let i = 0; i * 54 * u < w + 60 * u; i++) { const x = (i * 54 + off) * u, y = g2(x) + dy * u; c.fillStyle = col; poly(c, x - 17 * k * u, y + 5 * u, x - 4 * k * u, y - 25 * k * u, x + 5 * k * u, y - 25 * k * u, x + 17 * k * u, y + 5 * u); c.fillStyle = 'rgba(236,224,160,.30)'; poly(c, x + 5 * k * u, y - 25 * k * u, x + 17 * k * u, y + 5 * u, x + 10 * k * u, y + 5 * u, x + 1 * k * u, y - 25 * k * u); }
+    // Kamm im Vordergrund mit Bunker, Geschütz und Trupp im Graben
+    const y3 = gy + 86 * u, B = 18 * u, g = (x: number) => ridgeY(x, y3, B, 0.7), body = m.near;
+    for (const dx of slim ? [30, 170] : [-40, 130, 300]) { const x = f.cx + dx * u, y = g(x); c.fillStyle = '#050b09'; c.fillRect(x - 1.6 * u, y - 44 * u, 3.2 * u, 48 * u); c.fillStyle = GOLD; poly(c, x - 19 * u, y - 38 * u, x, y - 72 * u, x + 19 * u, y - 38 * u); c.fillStyle = '#10160f'; c.fillRect(x - 1.8 * u, y - 61 * u, 3.6 * u, 12 * u); c.fillRect(x - 1.8 * u, y - 46 * u, 3.6 * u, 3.6 * u); }
+    const bx = slim ? w * 0.2 : Math.max(150 * u, f.cx - 372 * u), bs = slim ? 1 : 1.5, k = shot(t, 6, 1.5); muzzle(c, bx + 100 * bs * u, g(bx) - 114 * bs * u, 1.3 * u, k, 1, m.smoke, (t + 1.5) % 6); at(c, bx, g(bx) + 6 * u, bs * u, () => pillbox(c, body, light, k * 12, k));
+    for (const [dx, pose, ph] of [[-196, 1, 0], [-140, 0, 0.35], [215, 1, 0], [262, 1, 0]] as const) { const x = f.cx + dx * u; if (x < bx + 150 * bs * u || x > w + 30 * u) continue; at(c, x, g(x) + 14 * u, 1.3 * u, () => soldier(c, body, ph, pose, t)); if (pose === 1) { const a = ((t + dx * 0.01) % 4) < 1.2 ? shot(t, 0.24, dx * 0.03) : 0; muzzle(c, x + 46 * u, g(x) - 31 * u, 0.24 * u, a, 1, m.smoke, 9); } }
+    ridge(c, w, h, y3, B, 0.7, body);
+    wire(c, f, Math.max(gy + 118 * u, h - 24 * u)); embers(c, f, t, 26);
+  }
+
   /** Gesperrte Meerenge: zwei Felsen, dazwischen eine Kette aus Bojen, davor wartende Frachter, dahinter die Kriegsflotte. */
   private strait(c: Ctx, t: number): void {
-    const { f } = this, { w, h, u, gy } = f, m = MOOD.strait, light = 'rgba(255,220,150,.55)', slim = w < h, lx = w * (slim ? 0.16 : 0.2), rx = w * (slim ? 0.98 : 0.93), z = Math.min(u, gy / 560);
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.strait, light = 'rgba(255,220,150,.55)', slim = w < h, lx = w * (slim ? 0.16 : h < 320 ? 0.2 : 0.345), rx = w * (slim ? 0.98 : 0.93), z = Math.min(u, gy / 560);
     bursts(c, f, t, 2, () => gy - 14 * u, 54, 27);
     meridian(c, f);
     // Frachter liegen fest
