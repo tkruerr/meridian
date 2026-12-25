@@ -42,9 +42,7 @@ function next(): void {
   el.querySelector('p')!.textContent = b.text;
   const x = el.querySelector('button')!;
   x.innerHTML = el.dataset.icon ?? ''; x.setAttribute('aria-label', label());
-  const cv = el.querySelector('canvas')!, k = Math.min(2, window.devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight, c = cv.getContext('2d')!;
-  cv.width = Math.round(w * k); cv.height = Math.round(h * k);
-  scene = new Scene(b.scene, w, h, k, 0.8, 0.72);
+  const cv = el.querySelector('canvas')!, k = Math.min(2, window.devicePixelRatio || 1), c = cv.getContext('2d')!;
   const t0 = performance.now(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   until = t0 + SHOW_MS;
   let last = 0;
@@ -52,10 +50,14 @@ function next(): void {
     if (hold()) until = Math.max(until, now + 2500);
     if (now > until) { next(); return; }
     raf = requestAnimationFrame(loop);
+    // Solange ein Fenster die Meldung verdeckt, hat sie keine Größe: Sie wartet und zeichnet erst danach
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!w || !h) { until = Math.max(until, now + SHOW_MS); return; }
     if (now - last < 30 || (still && last)) return;
     last = now;
+    if (!scene) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); scene = new Scene(b.scene, w, h, k, 0.8, 0.72); }
     c.setTransform(k, 0, 0, k, 0, 0);
-    scene!.draw(c, 5 + (now - t0) / 1000);
+    scene.draw(c, 5 + (now - t0) / 1000);
   };
   raf = requestAnimationFrame(loop);
 }

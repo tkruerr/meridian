@@ -11,6 +11,7 @@ export const PINCH_FIRST = 400, PINCH_GAP = 800, PINCH_ANGER = -15, PINCH_DAYS =
 export const PINCH_PAY = 18, PINCH_YIELD_REL = 25, PINCH_YIELD_STAB = -4, PINCH_ROUTE = 6, PINCH_HALF = 0.5, PINCH_BACK = 0.02, PINCH_BACK_REL = -15, PINCH_BACK_STAB = 3;
 export const PINCH_ACTS: readonly PinchAct[] = ['yield', 'route', 'back', 'wait'];
 
+const PINCH_POP = 0.05; // Monaco kann der Türkei nicht den Markt sperren
 const inc = (s: GameState, c: number): number => Math.max(0.05, s.stats[c].income);
 /** Einbuße des Spielers als Anteil am Einkommen: je größer der fremde Markt, desto mehr. */
 const loss = (s: GameState, by: number): number => 0.03 + (0.12 * inc(s, by)) / (inc(s, by) + inc(s, s.player));
@@ -21,7 +22,7 @@ export const pinchOpen = (s: GameState): boolean => !!s.pinch?.ask && s.player >
 /** Wer grollt dem Spieler am meisten und kann es sich leisten? Erzrivalen zuerst. */
 function grudge(s: GameState): number {
   const p = s.player, anger = (c: number) => relation(s, p, c) - (s.countries[c].rival === p ? 40 : 0);
-  return s.countries.filter((c) => c.alive && c.id !== p && c.overlord < 0 && c.neutral === undefined && relation(s, p, c.id) <= PINCH_ANGER && !linked(s, p, c.id) && !hasTruce(s, p, c.id) && inc(s, c.id) >= 0.4 * inc(s, p) && enemiesOf(s, c.id).length === 0)
+  return s.countries.filter((c) => c.alive && c.id !== p && c.overlord < 0 && c.neutral === undefined && relation(s, p, c.id) <= PINCH_ANGER && !linked(s, p, c.id) && !hasTruce(s, p, c.id) && inc(s, c.id) >= 0.4 * inc(s, p) && s.stats[c.id].pop >= PINCH_POP * s.stats[p].pop && enemiesOf(s, c.id).length === 0)
     .sort((a, b) => anger(a.id) - anger(b.id) || a.id - b.id)[0]?.id ?? -1;
 }
 function lift(s: GameState, how: 'over' | 'yield' | 'off'): void {
