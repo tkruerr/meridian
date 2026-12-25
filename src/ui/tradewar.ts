@@ -17,7 +17,7 @@ export function squeezeHtml(c: WinCtx): string {
   if (q) {
     const by = squeezeFriend(s), poor = s.countries[p].treasury < joinCost(s), v = Math.round(q.p), left = squeezeDays(s, q.foe, q.aim), late = left > q.since + SQ_DAYS - s.day;
     const partners = q.helpers.map((h) => `<span class="fx good">${flag(c, h)}${esc(c.name(h))}</span>`).join(' ') + (q.leak !== undefined && q.leak >= 0 ? ` <span class="fx bad">${flag(c, q.leak)}${esc(t('sq_leaks', { c: c.name(q.leak) }))}</span>` : '');
-    return `<section class="cold waraim">${topicHtml('sd_market')}<h3>${esc(t('sq_on', { c: c.name(q.foe) }))} <b>${v} %</b></h3><div class="heat squeeze" role="meter" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(t('sq_p'))}"><i style="left:${v}%"></i></div><div class="heatends"><span>${esc(t('sq_p'))}</span><span>${esc(t('sq_end'))}</span></div>
+    return `<section class="cold waraim">${topicHtml('tariff')}<h3>${esc(t('sq_on', { c: c.name(q.foe) }))} <b>${v} %</b></h3><div class="heat squeeze" role="meter" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(t('sq_p'))}"><i style="left:${v}%"></i></div><div class="heatends"><span>${esc(t('sq_p'))}</span><span>${esc(t('sq_end'))}</span></div>
       <p class="hint">${esc(t('sq_aim', { aim: t('sq_' + q.aim, { m: months(SQ_TERM) }) }))} ${esc(t('sq_bite', { c: c.name(q.foe), a: pct(q.grip), b: pct(q.cost) }))} <span class="${late ? 'bad' : ''}">${esc(t(late ? 'sq_late' : 'sq_left', { m: months(left), date: c.fdate(q.since + SQ_DAYS) }))}</span></p>${partners ? `<p>${partners}</p>` : ''}
       <div class="aims">${act(c, { t: 'squeezeAct', act: 'join' }, 'Handshake', by < 0 ? t('sq_join0') : t('sq_join', { c: c.name(by) }), by < 0 ? t('sq_join0_s') : t(poor ? 'sq_poor' : 'sq_join_s', { v: c.fmt(joinCost(s)) }), by < 0 || poor)}${act(c, { t: 'squeezeAct', act: 'stop' }, 'X', t('sq_stop'), t('sq_stop_s', { st: signed(SQ_STOP_STAB) }))}</div></section>`;
   }
@@ -30,7 +30,7 @@ export function squeezeHtml(c: WinCtx): string {
     const no = squeezeBlock(s, foe, aim), d = squeezeDays(s, foe, aim);
     return act(c, { t: 'squeeze', target: foe, aim }, AIM_ICON[aim], t('sq_' + aim, { m: months(SQ_TERM) }), no ? t('sq_no_' + no, n) : t(d > SQ_DAYS ? 'sq_hard' : 'sq_est', { m: months(d) }), !!no);
   }).join('');
-  return `<section class="cold waraim">${topicHtml('sd_market')}<h3>${esc(t('sq_vs', n))}</h3><p class="hint">${esc(t('sq_t', { ...n, a: pct(b.grip), b: pct(b.cost), r: signed(SQ_REL), m: months(SQ_DAYS), st: signed(SQ_FAIL_STAB) }))}</p><div class="aims">${aims}</div></section>`;
+  return `<section class="cold waraim">${topicHtml('tariff')}<h3>${esc(t('sq_vs', n))}</h3><p class="hint">${esc(t('sq_t', { ...n, a: pct(b.grip), b: pct(b.cost), r: signed(SQ_REL), m: months(SQ_DAYS), st: signed(SQ_FAIL_STAB) }))}</p><div class="aims">${aims}</div></section>`;
 }
 export function squeezeSituation(c: WinCtx): { cls: string; text: string; w: 'trade' }[] {
   const q = c.s.squeeze, x = c.s.pinch;
@@ -41,7 +41,7 @@ const ANS_ICON: Record<SqueezeAnswer, string> = { bear: 'Shield', aid: 'Coins', 
 export function squeezeCard(c: WinCtx): string {
   const { s, esc } = c, q = s.squeeze!, kind = q.ask!.kind, n = { c: c.name(q.foe), h: q.leak !== undefined && q.leak >= 0 ? c.name(q.leak) : '', x: pct(SQ_BITE), th: signed(SQ_THREAT) };
   const btns = squeezeAnswers(s).map((a) => act(c, { t: 'squeezeAnswer', id: a }, ANS_ICON[a], t('sqa_' + a, n), t(`sqa_${a}_s`, { ...n, v: c.fmt(a === 'buy' ? buyLeakCost(s) : propCost(s)) }) + (a === 'warn' ? ' ' + t(leakYields(s) ? 'sqa_yes' : 'sqa_no', n) : ''), answerBlock(s, a))).join('');
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('sd_market')}<b>${esc(t('sqk_' + kind, n))}</b><p>${esc(t(`sqk_${kind}_t`, n))}</p><div class="aims">${btns}</div><small class="hint">${esc(t('until', { date: c.fdate(q.ask!.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml(kind === 'hit' ? 'stamp' : 'smuggle')}<b>${esc(t('sqk_' + kind, n))}</b><p>${esc(t(`sqk_${kind}_t`, n))}</p><div class="aims">${btns}</div><small class="hint">${esc(t('until', { date: c.fdate(q.ask!.until) }))}</small></div>`;
 }
 
 const PI_ICON: Record<PinchAct, string> = { yield: 'Handshake', route: 'ArrowLeftRight', back: 'Swords', wait: 'Shield' };
@@ -50,5 +50,5 @@ export function pinchCard(c: WinCtx): string {
   const { s, esc } = c, q = s.pinch!, who = c.name(q.by);
   const n = { c: who, n: pct(q.loss), m: months(PINCH_DAYS), k: months(PINCH_SHORT), x: pct(PINCH_BACK), yr: signed(PINCH_YIELD_REL), ys: signed(PINCH_YIELD_STAB), br: signed(PINCH_BACK_REL), bs: signed(PINCH_BACK_STAB) };
   const btns = PINCH_ACTS.map((a) => { const no = pinchBlock(s, a), v = c.fmt(pinchCost(s, a)); return act(c, { t: 'pinch', act: a }, PI_ICON[a], t('pi_' + a, n), t(no ? 'sq_poor' : `pi_${a}_s`, { ...n, v }), no); }).join('');
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('sd_market')}<b>${esc(t('pi', n))}</b><p>${esc(t('pi_t', n))}</p><button class="link" data-a="pick" data-v="${q.by}">${flag(c, q.by)}${esc(who)}</button><div class="aims">${btns}</div></div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('blockade')}<b>${esc(t('pi', n))}</b><p>${esc(t('pi_t', n))}</p><button class="link" data-a="pick" data-v="${q.by}">${flag(c, q.by)}${esc(who)}</button><div class="aims">${btns}</div></div>`;
 }
