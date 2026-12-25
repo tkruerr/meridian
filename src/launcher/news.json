@@ -39,6 +39,19 @@
     }
   },
   {
+    "id": "2026-12-25-einladung",
+    "date": "2026-12-25",
+    "image": "air",
+    "title": {
+      "de": "Staatenbünde laden dich ein",
+      "en": "Leagues invite you"
+    },
+    "text": {
+      "de": "Bist du mit einem Staatenbund in deiner Nähe befreundet, bekommst du eine Einladung. Seinen Schwerpunkt wählt er jetzt nach seiner Lage.",
+      "en": "If you are friends with a league nearby, you will receive an invitation. It now picks its focus according to its situation."
+    }
+  },
+  {
     "id": "2026-12-25-schutz",
     "date": "2026-12-25",
     "image": "land",

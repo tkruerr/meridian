@@ -30,6 +30,7 @@ export const deBots = {
   yieldYes: 'Als Vasall annehmen', yieldNo: 'Weiterkämpfen', ev_yieldAsk: '{{c}} ist geschlagen und bietet uns die Unterwerfung an',
   cover: 'Um Schutz bitten', coverHint: 'Sein Heer vertreibt zuerst Feinde aus deinem Land und erobert dafür weniger. Gilt ein halbes Jahr und kostet {{n}} Punkte Beziehung.',
   coverActive: 'Schützt dein Land bis {{date}}.', coverNo: 'Lehnt ab: Eure Beziehung ist dafür nicht gut genug.',
+  leagueAskText: 'Tritt unserem Staatenbund bei! Mitglieder: {{list}}. Schwerpunkt: {{f}}. Wir stehen einander im Krieg bei. Antwort bis {{date}}.', ev_leagueAsk: '{{c}} lädt uns in seinen Staatenbund ein',
   sit_massing: '{{c}} sammelt Truppen an deiner Grenze',
 };
 export const enBots: typeof deBots = {
@@ -62,5 +63,6 @@ export const enBots: typeof deBots = {
   yieldYes: 'Accept as vassal', yieldNo: 'Keep fighting', ev_yieldAsk: '{{c}} is beaten and offers us its submission',
   cover: 'Ask for protection', coverHint: 'Its army drives enemies out of your land first and conquers less in return. Lasts half a year and costs {{n}} points of relations.',
   coverActive: 'Protecting your land until {{date}}.', coverNo: 'Declines: your relations are not good enough for that.',
+  leagueAskText: 'Join our league! Members: {{list}}. Focus: {{f}}. We stand by each other in war. Answer by {{date}}.', ev_leagueAsk: '{{c}} invites us to join its league',
   sit_massing: '{{c}} is massing troops on your border',
 };

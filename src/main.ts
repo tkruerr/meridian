@@ -318,7 +318,7 @@ function handleEvents(evs: GameEvent[]) {
     pauseOn.war && declaredOnUs ? 'ev_autoPause' :
     pauseOn.war && evs.some((e) => e.type === 'massing' && e.on && e.to === p) ? 'ev_autoPause_massing' :
     pauseOn.capital && evs.some((e) => e.type === 'capital' && e.country === p) ? 'ev_autoPause_capital' :
-    pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer' || e.type === 'tributeDemand' || e.type === 'pleaAsk' || e.type === 'yieldAsk' || (e.type === 'ultimatum' && e.phase === 'sent')) && e.to === p) ? 'ev_autoPause_offer' :
+    pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer' || e.type === 'tributeDemand' || e.type === 'pleaAsk' || e.type === 'yieldAsk' || e.type === 'leagueAsk' || (e.type === 'ultimatum' && e.phase === 'sent')) && e.to === p) ? 'ev_autoPause_offer' :
     pauseOn.army && evs.some((e) => e.type === 'armyDestroyed' && e.owner === p) ? 'ev_autoPause_army' :
     evs.some((e) => e.type === 'dilemma' || (e.type === 'showdown' && e.how === 'start')) ? 'ev_autoPause_dilemma' : '';
   const autoPause = !!pauseWhy;
@@ -377,6 +377,7 @@ function handleEvents(evs: GameEvent[]) {
         break;
       case 'incited': if (e.by === p || e.target === p) { key = e.by === p ? 'ev_incited' : 'ev_incitedUs'; ids = { by: e.by, target: e.target }; cls = e.by === p ? 'good' : 'bad'; } break;
       case 'envoy': if (e.to === p) { key = e.good ? 'ev_envoyGood' : 'ev_envoyBad'; ids = { c: e.from }; cls = e.good ? 'good' : 'bad'; } break;
+      case 'leagueAsk': if (e.to === p) { key = 'ev_leagueAsk'; ids = { c: e.from }; cls = 'good'; } break;
       case 'yieldAsk': if (e.to === p) { key = 'ev_yieldAsk'; ids = { c: e.from }; cls = 'good'; } break;
       case 'pleaAsk': if (e.to === p) { key = 'ev_pleaAsk'; ids = { c: e.from, foe: e.foe }; } break;
       case 'rival': if (e.to === p) { key = e.on ? 'ev_rival' : 'ev_rivalEnd'; ids = { c: e.from }; cls = e.on ? 'bad' : 'good'; } break;
@@ -502,7 +503,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'peace': return e.a === p || e.b === p ? 'peace' : null;
     case 'capital': return e.by === p ? 'triumph' : e.country === p ? 'alarm' : null;
     case 'eliminated': return e.country === p ? 'alarm' : e.by === p ? 'triumph' : null;
-    case 'peaceOffer': case 'vassalDemand': case 'allianceOffer': case 'pleaAsk': case 'yieldAsk': return e.to === p ? 'notify' : null;
+    case 'peaceOffer': case 'vassalDemand': case 'allianceOffer': case 'pleaAsk': case 'yieldAsk': case 'leagueAsk': return e.to === p ? 'notify' : null;
     case 'allianceFormed': return e.a === p || e.b === p ? 'peace' : null;
     case 'callToArms': return e.against === p ? 'war' : null;
     case 'coalition': return e.against === p ? 'alarm' : null;
@@ -1261,6 +1262,10 @@ function render() {
     else if (s.yieldAsk && s.player >= 0 && !gameOver) {
       const q = s.yieldAsk, btn = (yes: boolean) => esc(JSON.stringify({ t: 'answerYield', yes }));
       card = `<div class="offer envoy" role="dialog">${topicHtml('of_peace')}<b class="from">${flagHtml(s.countries[q.from], 'huge')}${esc(name(q.from))}</b><p>${esc(t('yieldText', { date: fdate(q.until) }))}</p><button data-cmd="${btn(true)}" aria-pressed="true">${icon('Crown')}${esc(t('yieldYes'))}</button><button data-cmd="${btn(false)}">${esc(t('yieldNo'))}</button></div>`;
+    }
+    else if (s.leagueAsk && s.player >= 0 && !gameOver && leagueOf(s, s.leagueAsk.from)) {
+      const q = s.leagueAsk, l = leagueOf(s, q.from)!, btn = (yes: boolean) => esc(JSON.stringify({ t: 'answerLeague', yes }));
+      card = `<div class="offer envoy" role="dialog">${topicHtml('of_alliance')}<b class="from">${flagHtml(s.countries[q.from], 'huge')}${esc(name(q.from))}</b><p>${esc(t('leagueAskText', { list: names(l.members), f: t('lf_' + l.focus), date: fdate(q.until) }))}</p><button data-cmd="${btn(true)}" aria-pressed="true">${icon('HeartHandshake')}${esc(t('lgJoin'))}</button><button data-cmd="${btn(false)}">${esc(t('reject'))}</button></div>`;
     }
     else if (s.pleaAsk && s.player >= 0 && !gameOver) {
       const q = s.pleaAsk, btn = (help: boolean) => esc(JSON.stringify({ t: 'answerPlea', help }));
