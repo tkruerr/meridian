@@ -214,6 +214,7 @@ export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | '
 export type AfterId = 'parade' | 'memorial' | 'home' | 'lessons';
 export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number }
 
+export type CaptureId = 'plunder' | 'mercy' | 'arms';
 export type WarAimId = 'land' | 'capital' | 'army' | 'hold';
 export interface WarAim {
   foe: number;
@@ -319,6 +320,7 @@ export type GameEvent =
   | { type: 'wonder'; country: number; wonder: string; done: boolean }
   | { type: 'race'; act: 'push' | 'sabotage' | 'deal'; rival: number; wonder: string; ok: boolean }
   | { type: 'racePush'; by: number; wonder: string }
+  | { type: 'capture'; how: CaptureId; city: number }
   | { type: 'opening'; wonder: string; id: string }
   | { type: 'wonderLost'; country: number; wonder: string; by: number }
   | { type: 'trade'; a: number; b: number; r: number; on: boolean }
@@ -418,6 +420,8 @@ export interface GameState {
   prosperityDays: number; // Tage in Folge mit dem höchsten Einkommen der Welt (Ziel Wohlstand)
   /** Chronik des Spielerlandes für den Endbildschirm (von der Oberfläche geführt, gespeichert mit dem Spielstand). */
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
+  capture?: { city: number; foe: number; until: number; capital?: boolean }; // eroberte Großstadt wartet auf eine Entscheidung (capture.ts)
+  captureNext?: number;
   opening?: { id: string; until: number }; // fertiges Weltwunder wartet auf die Einweihung (race.ts)
   worldEvent?: { kind: WorldEventKind; until: number; continent?: Continent; from?: number; answer?: string }; // laufendes Weltereignis, answer: Antwort des Spielers
   dilemma?: { kind: string; other: number; until: number }; // offene Entscheidung des Spielers

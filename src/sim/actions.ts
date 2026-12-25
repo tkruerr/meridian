@@ -74,7 +74,7 @@ import { promote } from './career';
 import { answerEvent } from './answer';
 import { setWarAim } from './waraim';
 import { noteEnd, noteLand, setAftermath } from './aftermath';
-import type { AfterId, MottoId, WarAimId } from './types';
+import type { AfterId, CaptureId, MottoId, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -94,6 +94,7 @@ import { answerYield, surrender } from './surrender';
 import { setOcc } from './occupation';
 import { setAid } from './crisis';
 import { swapMission } from './missions';
+import { setCapture } from './capture';
 import { dedicate, race, type OpeningId, type RaceAct } from './race';
 import { inheritWonders, startWonder } from './wonders';
 
@@ -132,6 +133,7 @@ export type Command =
   | { t: 'lobby' }
   | { t: 'motion'; kind: MotionKind; target: number }
   | { t: 'wonder'; id: string }
+  | { t: 'capture'; id: CaptureId | 'none' }
   | { t: 'race'; act: RaceAct }
   | { t: 'opening'; id: OpeningId }
   | { t: 'swapMission'; i: number }
@@ -258,6 +260,8 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
     }
     case 'aid':
       return setAid(s, who, cmd.level);
+    case 'capture':
+      return who === s.player && setCapture(s, cmd.id);
     case 'race':
       return who === s.player && race(s, cmd.act);
     case 'opening':
