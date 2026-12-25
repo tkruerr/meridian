@@ -41,6 +41,7 @@ import {
   aiAcceptsAlliance,
   alliesOf,
   breakAlliance,
+  leaveLeague,
   formAlliance,
   guarantee,
   linked,
@@ -53,7 +54,7 @@ import {
 import { cellDistance, neighbor } from './grid';
 import { NAVAL, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
-import type { Army, BuildingId, CourseId, GameState, GeneralTrait, MotionKind, OccId, OpId, ProjectId, Res, SpyOp, Stance, StrikeKind, UnitKind, War } from './types';
+import type { Army, BuildingId, CourseId, GameState, GeneralTrait, LeagueFocus, MotionKind, OccId, OpId, ProjectId, Res, SpyOp, Stance, StrikeKind, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { acceptDeal, disarmed, proposeTreaty, type Clause } from './treaty';
 import { answerUltimatum, sendUltimatum } from './ultimatum';
@@ -65,6 +66,7 @@ import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
 import { bump } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
+import { foundLeague, fundLeague, joinLeague, quitLeague, setFocus, unite } from './league';
 import { buyShield, endShield, isNeutral, setNeutral } from './shield';
 import { appoint, attackFactorBase, isFleet, UNITS } from './units';
 import { setCourse, setDraft, setTax } from './realm';
@@ -119,6 +121,9 @@ export type Command =
   | { t: 'aid'; level: number }
   | { t: 'occ'; id: OccId }
   | { t: 'neutral'; on: boolean }
+  | { t: 'league' | 'leagueFocus'; focus: LeagueFocus }
+  | { t: 'leagueInvite' | 'leagueJoin' | 'unite'; target: number }
+  | { t: 'leagueFund' | 'leagueQuit' }
   | { t: 'protect' | 'unprotect'; target: number }
   | { t: 'stance'; ids: number[]; stance: Stance | '' }
   | { t: 'op'; op: OpId; ids?: number[]; target?: number }
@@ -192,6 +197,13 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && swapMission(s, cmd.i);
     case 'ambition':
       return who === s.player && chooseAmbition(s, cmd.id);
+    case 'league': return foundLeague(s, who, cmd.focus);
+    case 'leagueFocus': return setFocus(s, who, cmd.focus);
+    case 'leagueInvite': return joinLeague(s, who, cmd.target);
+    case 'leagueJoin': return joinLeague(s, cmd.target, who);
+    case 'unite': return unite(s, who, cmd.target);
+    case 'leagueFund': return fundLeague(s, who);
+    case 'leagueQuit': return quitLeague(s, who);
     case 'neutral': return setNeutral(s, who, cmd.on);
     case 'protect': return buyShield(s, who, cmd.target);
     case 'unprotect': return endShield(s, who, cmd.target);
@@ -440,8 +452,17 @@ export function canAnnex(s: GameState, o: number, v: number): boolean {
  */
 export function annex(s: GameState, o: number, v: number): boolean {
   if (!canAnnex(s, o, v)) return false;
-  const k = s.countries[o], c = s.countries[v];
+  const k = s.countries[o];
   k.treasury -= annexCost(s, v);
+  absorb(s, o, v);
+  k.threat = Math.min(100, k.threat + THREAT_VASSAL);
+  s.events.push({ type: 'annexed', vassal: v, overlord: o });
+  return true;
+}
+
+/** Land, Armeen, Kasse und Wunder von v gehen an o; v scheidet aus. */
+export function absorb(s: GameState, o: number, v: number): void {
+  const k = s.countries[o], c = s.countries[v];
   k.treasury += Math.max(0, c.treasury);
   for (let i = 0; i < s.landCells.length; i++) {
     const cell = s.landCells[i];
@@ -454,14 +475,12 @@ export function annex(s: GameState, o: number, v: number): boolean {
   c.overlord = -1;
   c.treasury = 0;
   s.alliances = s.alliances.filter((x) => x.a !== v && x.b !== v);
+  leaveLeague(s, v);
   s.wars = s.wars.filter((w) => w.a !== v && w.b !== v);
   rebuildWarMatrix(s);
   rebuildAccessMatrix(s);
-  k.threat = Math.min(100, k.threat + THREAT_VASSAL);
   updateStats(s);
   updateGeography(s);
-  s.events.push({ type: 'annexed', vassal: v, overlord: o });
-  return true;
 }
 
 export function declareIndependence(s: GameState, v: number): boolean {

@@ -10,6 +10,7 @@ import {
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type UnitKind,
 } from '../sim';
 import { t } from './i18n';
+import { leagueHtml } from './league';
 import { shieldHtml } from './shield';
 import { occupationHtml } from './occupation';
 import { ambitionHtml } from './goals';
@@ -261,7 +262,7 @@ function council(c: WinCtx): string {
     const why = ok ? '' : m ? t('councilNow', { date: c.fdate(m.until) }) : s.day < from ? t('proposeWait', { date: c.fdate(from) }) : needsTarget(kind) && tg < 0 ? t('proposeHint') : (s.resolutions ?? []).some((r) => r.kind === kind && r.target === tg) ? t('tb_have') : t('bb_gold');
     return `<li>${planHtml('mo_' + kind)}<span class="grow"><b>${esc(motionName(kind, tg, c.name))}</b><small>${esc(t('md_' + kind))}</small></span>${cmdBtn(c, esc(t('propose', { v: fmt(motionCost(s, p)) })), { t: 'motion', kind, target: tg }, why)}</li>`;
   }).join('');
-  return `${now}<h3>${esc(t('councilActive'))}</h3>${act ? `<ul class="rows">${act}</ul>` : hint(c, t('councilNone'))}
+  return `${now}${leagueHtml(c, fxText)}<h3>${esc(t('councilActive'))}</h3>${act ? `<ul class="rows">${act}</ul>` : hint(c, t('councilNone'))}
     <h3>${esc(t('propose', { v: fmt(motionCost(s, p)) }))}</h3>${hint(c, t('proposeHint') + (!m && s.day < from ? ' ' + t('proposeWait', { date: c.fdate(from) }) : ''))}<ul class="rows">${list}</ul>`;
 }
 

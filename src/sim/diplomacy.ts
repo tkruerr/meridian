@@ -35,7 +35,7 @@ import { blocBonus } from './blocs';
 import { cellDistance } from './grid';
 import { mods } from './mods';
 import { atWar, hasTruce, rebuildAccessMatrix, rebuildWarMatrix } from './state';
-import { NONE, type GameState, type War } from './types';
+import { NONE, type GameState, type League, type War } from './types';
 
 // ---------- Beziehungen ----------
 
@@ -59,7 +59,27 @@ export function addThreat(s: GameState, c: number, d: number): void {
 
 // ---------- Bündnisse und Lehnsverhältnisse ----------
 
+export const leagueOf = (s: GameState, c: number): League | undefined => s.leagues?.find((l) => l.members.includes(c));
+
+/** Ein Mitglied verlässt den Bund. Geht die Führungsmacht, rückt das nächste Mitglied nach; allein bleibt niemand im Bund. */
+export function leaveLeague(s: GameState, c: number): boolean {
+  const l = leagueOf(s, c);
+  if (!l) return false;
+  const lead = l.members[0];
+  l.members = l.members.filter((m) => m !== c);
+  s.events.push({ type: 'league', phase: 'leave', by: lead, country: c });
+  if (l.members.length < 2) {
+    s.leagues = s.leagues!.filter((x) => x !== l);
+    s.events.push({ type: 'league', phase: 'end', by: l.members[0] ?? lead, country: c });
+    l.members = [];
+  }
+  rebuildAccessMatrix(s);
+  return true;
+}
+
+/** Bündnis oder gemeinsamer Bund. */
 export function allied(s: GameState, a: number, b: number): boolean {
+  if (s.leagues?.length && a !== b && leagueOf(s, a)?.members.includes(b)) return true;
   return s.alliances.some((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a));
 }
 
@@ -69,6 +89,7 @@ export function alliesOf(s: GameState, c: number): number[] {
     if (x.a === c) out.push(x.b);
     else if (x.b === c) out.push(x.a);
   }
+  if (s.leagues?.length) for (const m of leagueOf(s, c)?.members ?? []) if (m !== c && !out.includes(m)) out.push(m);
   return out;
 }
 
@@ -189,6 +210,13 @@ export function formAlliance(s: GameState, a: number, b: number): boolean {
 }
 
 export function breakAlliance(s: GameState, a: number, b: number, by: number, penalty: number): boolean {
+  // Im selben Bund: Die Führungsmacht schließt aus, sonst tritt aus, wer kündigt (bzw. a, wenn ein Dritter es erzwingt)
+  const l = leagueOf(s, a);
+  if (l?.members.includes(b)) {
+    leaveLeague(s, by === l.members[0] ? (by === a ? b : a) : by === b ? b : a);
+    addRelation(s, a, b, penalty);
+    return true;
+  }
   const before = s.alliances.length;
   s.alliances = s.alliances.filter((x) => !((x.a === a && x.b === b) || (x.a === b && x.b === a)));
   if (s.alliances.length === before) return false;
@@ -281,6 +309,7 @@ export function onWarDeclared(s: GameState, a: number, b: number, independence =
 /** Ein ausgeschiedenes Land verlässt alle Bündnisse; seine Vasallen werden frei. */
 export function onEliminated(s: GameState, c: number): void {
   s.alliances = s.alliances.filter((x) => x.a !== c && x.b !== c);
+  leaveLeague(s, c);
   if (s.guarantees) s.guarantees = s.guarantees.filter((g) => g.by !== c && g.of !== c);
   for (const k of s.countries) if (k.overlord === c) k.overlord = -1;
   s.countries[c].overlord = -1;

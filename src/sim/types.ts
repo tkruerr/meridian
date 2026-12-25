@@ -253,6 +253,7 @@ export type GameEvent =
   | { type: 'invested'; country: number }
   | { type: 'annexed'; vassal: number; overlord: number }
   | { type: 'guarantee'; by: number; of: number; on: boolean }
+  | { type: 'league'; phase: 'found' | 'join' | 'leave' | 'end' | 'union'; by: number; country: number }
   | { type: 'neutral'; country: number; on: boolean }
   | { type: 'reparations'; from: number; to: number; gold: number; cells: number }
   | { type: 'revolt'; country: number; from: number }
@@ -293,6 +294,9 @@ export type GameEvent =
   | { type: 'ultimatum'; from: number; to: number; what: string; phase: 'sent' | 'yes' | 'no' | 'bluff' }
   | { type: 'course'; country: number; course: CourseId };
 
+export type LeagueFocus = 'trade' | 'defence' | 'science';
+/** Staatenbund (league.ts); members[0] führt ihn. */
+export interface League { members: number[]; since: Record<number, number>; focus: LeagueFocus; coh: number; nextInvite?: number; nextFocus?: number; nextUnion?: number; nextFund?: Record<number, number> }
 export type OccId = 'normal' | 'harsh' | 'settle' | 'autonomy';
 export type CrisisKind = 'climate' | 'uprising' | 'hegemon';
 export type WorldEventKind = 'crisis' | 'plague' | 'boom' | 'oilshock' | 'drought' | 'breakthrough' | 'pirates';
@@ -346,6 +350,7 @@ export interface GameState {
   wars: War[];
   truces: Truce[];
   alliances: Alliance[];
+  leagues?: League[];
   guarantees?: { by: number; of: number; since: number; fee?: number }[]; // fee: bezahlter Schutz (shield.ts); Unabhängigkeitsgarantien (by steht of bei Angriffen bei)
   relations: Int8Array; // n*n, symmetrisch, −100 … 100
   warMatrix: Uint8Array; // n*n, 1 = Krieg (abgeleitet aus wars)
