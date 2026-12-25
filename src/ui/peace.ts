@@ -5,6 +5,7 @@ import { CLAIM_DAYS, DISARM_SHARE, REPAR_SHARE, TREATY_YEARS, ULT_DAYS, atWar, b
 import { topicHtml } from './art';
 import { flagHtml } from './flags';
 import { t } from './i18n';
+import { landMap } from './planmap';
 import type { WinCtx } from './windows';
 
 let draftFor = -1, draft: Clause[] = [], open = false;
@@ -33,6 +34,8 @@ export function toggleClause(s: GameState, on: number, v: number): void {
   if (x) draft = draft.includes(x) ? draft.filter((y) => y !== x) : [...draft, x];
 }
 
+/** Zellen, die eine Klausel an `by` bringt. */
+const landOf = (s: GameState, by: number, on: number, x: Clause): number[] => (x === 'border' ? borderLand(s, by, on) : x.startsWith('city:') ? cityLand(s, by, on, Number(x.split(':')[1])) : []);
 function treatyHtml(c: WinCtx, on: number): string {
   const { s, esc } = c, p = s.player;
   if (draftFor !== on) { draftFor = on; draft = []; }
@@ -45,6 +48,7 @@ function treatyHtml(c: WinCtx, on: number): string {
   };
   const gives = opt.filter(isGive), given = draft.filter(isGive).reduce((x, y) => x + clauseCost(s, p, on, y), 0), all = Math.max(1, budget + given), used = all - rest;
   return `<div class="paper"><div class="signers">${flagHtml(s.countries[p], 'big')}<b>${esc(t('trDoc'))}</b>${flagHtml(s.countries[on], 'big')}</div>
+    <img class="landmap" alt="" src="${landMap(s, on, draft.flatMap((x) => landOf(s, p, on, x)), [], c.lang)}">
     <p>${esc(t('trBudget', { v: plus(budget) || '0' }))}</p><i class="purse ${rest < 0 ? 'over' : ''}"><i style="width:${Math.round(Math.max(0, Math.min(1, used / all)) * 100)}%"></i></i>
     <h4>${esc(t('trWant'))}</h4><div class="clauses">${opt.filter((x) => !isGive(x)).map(chip).join('')}</div>
     ${gives.length ? `<h4>${esc(t('trGive'))}</h4><div class="clauses">${gives.map(chip).join('')}</div>` : ''}<span class="seal">${c.icon('Star')}</span></div>
