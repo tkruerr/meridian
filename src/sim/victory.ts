@@ -121,6 +121,7 @@ export function resign(s: GameState): boolean {
 export function checkVictory(s: GameState): void {
   const p = s.player;
   if (p < 0 || s.result) return;
+  if (s.exile) return;
   if (!s.countries[p].alive) return finish(s, false);
   const g = s.settings.victory;
   switch (g.type) {

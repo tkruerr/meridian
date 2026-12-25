@@ -36,6 +36,7 @@ import { inheritWonders, wonderStep } from './wonders';
 import { ambitionStep } from './ambition';
 import { settleStep } from './occupation';
 import { crisisStep } from './crisis';
+import { exileStep, startExile } from './exile';
 import { eraStep } from './era';
 import { factionStep } from './faction';
 import { missionStep } from './missions';
@@ -91,6 +92,7 @@ function worldSteps(s: GameState): void {
   missionStep(s);
   factionStep(s);
   eraStep(s);
+  exileStep(s);
   ambitionStep(s);
   crisisStep(s);
   settleStep(s);
@@ -205,6 +207,7 @@ export function eliminationStep(s: GameState): boolean {
     s.wars = s.wars.filter((w) => w.a !== c.id && w.b !== c.id);
     rebuildWarMatrix(s);
     onEliminated(s, c.id);
+    if (c.id === s.player) startExile(s);
   }
   return any;
 }

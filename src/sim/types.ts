@@ -277,6 +277,7 @@ export type GameEvent =
   | { type: 'cityBuilt'; country: number; city: number; b: BuildingId; level: number }
   | { type: 'demand'; f: FactionId; id: string; how: 'new' | 'kept' | 'broken' | 'refused'; gold: number }
   | { type: 'era'; what: 'title' | 'legacy' | 'even' | 'miss'; id: TitleId; country: number; place: number }
+  | { type: 'exile'; what: 'start' | 'back' | 'end'; by: number }
   | { type: 'roleTaken'; city: number; role: CityRole; from: number; by: number; gold: number }
   | { type: 'cityTaken'; city: number; from: number; by: number }
   | { type: 'wonder'; country: number; wonder: string; done: boolean }
@@ -305,6 +306,8 @@ export type FactionId = 'army' | 'trade' | 'people' | 'science';
 export interface Factions { mood: Record<FactionId, number>; next: number; last?: string; demand?: { f: FactionId; id: string; goal: number; until: number; yes?: boolean } }
 export type TitleId = 'power' | 'growth' | 'lore' | 'fame' | 'works';
 export interface Era { n: number; from: number; base: number[]; focus?: TitleId; titles?: Partial<Record<TitleId, number>>; legacy?: TitleId[] }
+export type ExileAct = 'appeal' | 'cells' | 'arms' | 'sabotage';
+export interface Exile { from: number; base: number; support: number; arms: number; next: number }
 export type LeagueFocus = 'trade' | 'defence' | 'science';
 /** Staatenbund (league.ts); members[0] führt ihn. */
 export interface League { members: number[]; since: Record<number, number>; focus: LeagueFocus; coh: number; nextInvite?: number; nextFocus?: number; nextUnion?: number; nextFund?: Record<number, number> }
@@ -386,6 +389,8 @@ export interface GameState {
   council?: { kind: MotionKind; target: number; until: number; vote?: number; lobby?: number };
   nextMotion?: number; // Tag der nächsten Sitzung des Weltrats
   resolutions?: { kind: MotionKind; target: number; until: number }[];
+  exile?: Exile; // Exilregierung des Spielers, siehe exile.ts
+  exiles?: number;
   era?: Era; // laufende Epoche, siehe era.ts
   factions?: Factions; // Kräfte im Land des Spielers, siehe faction.ts
   missions?: Mission[];

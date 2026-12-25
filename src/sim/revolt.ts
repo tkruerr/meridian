@@ -80,7 +80,7 @@ export function revoltStep(s: GameState): void {
   for (const x of s.countries) {
     const m = held[x.id];
     // Ein Aufstand weiter vorn in dieser Runde kann den Zustand geändert haben
-    if (!m || x.alive) continue;
+    if (!m || x.alive || (s.exile && x.id === s.player)) continue; // im Exil entscheidet der Spieler
     // Angekündigter Aufstand: nach der Frist bricht er los, außer der Eroberer hält dort Truppen
     if (x.unrestUntil !== undefined) {
       if (s.day < x.unrestUntil) continue;

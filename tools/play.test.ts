@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
@@ -19,8 +19,17 @@ it('Partie', () => {
       out.push(`Jahr ${s.day / 365}: Platz ${ranking(s).findIndex((x) => (typeof x === 'number' ? x : (x as { id: number }).id) === p) + 1}, ${st.cells} Felder, Eink. ${st.income.toFixed(2)} Unterh. ${st.upkeep.toFixed(2)} Gold ${Math.round(k.treasury)} (${Math.round(k.treasury / Math.max(0.01, st.income))} Tage), Stab ${Math.round(k.stab ?? 60)} müde ${(k.weary ?? 0).toFixed(2)} Bedr. ${Math.round(k.threat)}, Kriege ${foes.length}, ruhige Tage ${idle}, Ziel ${amb}, Vorteile ${k.perks ?? '-'}, Kräfte ${Object.values(s.factions?.mood ?? {}).join('/')}${leagueOf(s, p) ? `, Bund ${leagueOf(s, p)!.members.map((m) => s.countries[m].tag + (m === p ? '' : `:${relation(s, p, m)}${unionBlock(s, p, m)}`)).join('+')} ${Math.round(leagueOf(s, p)!.coh)}` : ''}\n   ${JSON.stringify(n)}`);
       n = {}; idle = 0;
   };
-  for (let d = 1; d <= 365 * Number(process.env.YEARS ?? 6) && k.alive; d++) {
+  for (let d = 1; d <= 365 * Number(process.env.YEARS ?? 6) && (k.alive || s.exile); d++) {
+    if (process.env.EXILE && d === 30) { const foe = s.countries.findIndex((c) => c.tag === process.env.EXILE); for (const i of s.landCells) if (s.owner[i] === p) s.owner[i] = foe; s.ownerVersion++; }
     tick(s);
+    if (s.exile) {
+      const e = s.exile, foe = occupier(s, p).id;
+      if (d % 30 === 0) out.push(`  Exil Tag ${d}: Rückhalt ${e.support.toFixed(0)}, Waffen ${e.arms}, Gold ${k.treasury.toFixed(0)}, Truppen ${occupierTroops(s).toFixed(0)}, Kriege ${foe >= 0 ? enemiesOf(s, foe).length : '-'}`);
+      if (e.support >= 95 || (e.support >= EXILE_RISE && foe >= 0 && enemiesOf(s, foe).length)) applyCommand(s, p, { t: 'exile', act: 'rise' });
+      else applyCommand(s, p, { t: 'exile', act: e.arms < 2 && e.support > 40 ? 'arms' : 'cells' }) || applyCommand(s, p, { t: 'exile', act: 'appeal' });
+      if (!s.exile) out.push(`  Aufstand an Tag ${d}`);
+      continue;
+    }
     let hit = false;
     for (const e of s.events as unknown as Record<string, unknown>[]) if ((Object.values(e).includes(p) || e.type === 'demand') && !['trade', 'relationsImproved'].includes(e.type as string)) { const q = e.type + (e.phase || e.how || e.what ? ':' + (e.phase ?? e.how ?? e.what) + (e.type === 'era' ? `:${e.id}:${e.place}` : '') : ''); n[q] = (n[q] ?? 0) + 1; hit = true; }
     if (!hit) idle++;
