@@ -3,7 +3,7 @@
 
 import { INDEPENDENCE_RATIO, MAX_ALLIANCES, THREAT_COALITION, THREAT_NOTICE, VASSAL_DEMAND_SCORE } from './balance';
 import { canDeclareWar, combatTech, canVassalize, declareIndependence, declareWar, offerPeace, warScore } from './actions';
-import { aiAcceptsAlliance, alliesOf, breakAlliance, canAlly, canGuarantee, defendersOf, formAlliance, guaranteedBy, guarantee, linked, relation, revokeGuarantee } from './diplomacy';
+import { aiAcceptsAlliance, alliesOf, commonThreat, leagueOf, relBaseline, breakAlliance, canAlly, canGuarantee, defendersOf, formAlliance, guaranteedBy, guarantee, linked, relation, revokeGuarantee } from './diplomacy';
 import { danger } from './ai-economy';
 import { buyShield, endShield, isNeutral, neutralBlock, setNeutral, shieldOffers, shieldsOf } from './shield';
 import { aiLeague } from './league';
@@ -73,6 +73,8 @@ export function aiDiplomacy(s: GameState, id: number): boolean {
   for (const al of alliesOf(s, id)) {
     if (relation(s, id, al) < -20 && rand(s) < 0.1) breakAlliance(s, id, al, id, -20);
   }
+  // Ein Bündnis braucht einen Zweck: einmal im Jahr wird es überprüft
+  if (s.cities && Math.floor((s.day + id * 35) / 5) % 73 === 0) reviewAlliances(s, id);
 
   // 4. Bündnis gegen eine Bedrohung suchen
   if (alliesOf(s, id).length < MAX_ALLIANCES && rand(s) < 0.1) seekAlliance(s, id);
@@ -103,6 +105,23 @@ export function aiDiplomacy(s: GameState, id: number): boolean {
     }
   }
   return false;
+}
+
+const ALLIANCE_YEARS = 3, PARTING_TRUCE = 365, PARTING_REL = -25;
+/** Nach einigen Jahren kündigt ein Bot Bündnisse, die ihm nichts mehr bringen. Danach herrscht ein Jahr Waffenstillstand. */
+function reviewAlliances(s: GameState, id: number): void {
+  if (enemiesOf(s, id).length || leagueOf(s, id)) return;
+  for (const x of s.alliances) {
+    if (x.a !== id && x.b !== id) continue;
+    const al = x.a === id ? x.b : x.a;
+    if (s.day - x.since < 365 * ALLIANCE_YEARS || enemiesOf(s, al).length || relBaseline(s, id, al) >= 10 || commonThreat(s, id, al) >= 0) continue;
+    // Gegen einen gefährlichen Nachbarn bleibt ein starker Freund willkommen
+    if (power(s, al) > 0.5 * power(s, id) && danger(s, id) > 0.3) continue;
+    if (rand(s) > 0.3 + 0.5 * s.countries[id].aggression) continue;
+    breakAlliance(s, id, al, id, PARTING_REL);
+    s.truces.push({ a: id, b: al, until: s.day + PARTING_TRUCE });
+    return;
+  }
 }
 
 function seekShield(s: GameState, id: number): void {

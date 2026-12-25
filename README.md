@@ -235,6 +235,8 @@ Viele Länder haben einen Erzrivalen in der Nachbarschaft (`src/sim/rival.ts`). 
 
 Verbündete stehen dir bei einem Angriff auf dich von selbst bei. In einen Krieg, den du begonnen hast, treten sie nur auf Bitte ein (Länderfenster des Verbündeten, `src/sim/plea.ts`). Sie prüfen Beziehung, eigene Kriege, Entfernung und Aussicht auf Sieg und nennen den Grund für ein Nein. Bots bitten sich auch untereinander, und höchstens einmal im Jahr bittet ein Verbündeter dich.
 
+Bündnisse mit Bots halten nicht ewig: Nach drei Jahren prüfen sie einmal im Jahr, ob es noch einen gemeinsamen Gegner, eine alte Freundschaft oder eine Gefahr gibt. Wenn nicht, kündigen sie womöglich; danach gilt ein Jahr Waffenstillstand.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.
