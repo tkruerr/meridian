@@ -304,6 +304,8 @@ Lehnst du die Unterwerfung ab, stellt der Sieger nach etwa 10 Tagen einmal **har
 
 Beim **Haushalt** rechnen die Bots mit dem, was wirklich übrig bleibt: Vasallen ziehen den Tribut ab, Verlierer die Reparationen. Wer auf einem großen Schatz sitzt, gibt ihn für Heer und Ausbau aus.
 
+**Helfer halten durch:** Wer einem Freund im Krieg beisteht, schließt von sich aus keinen Sonderfrieden, solange dieser noch kämpft. Er steigt erst aus, wenn er selbst schwer verliert, kriegsmüde ist oder der Krieg länger als 300 Tage dauert.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.

@@ -7,8 +7,8 @@ import { STYLE_IDS, styled, styleOf } from '../src/sim/ai-style';
 import { alertBy } from '../src/sim/ai-alert';
 import { cellDistance } from '../src/sim/grid';
 import { calmStep, warAppeal, warPlan } from '../src/sim/ai-war';
-import { aiAcceptsPeace } from '../src/sim/actions';
-import { openWar } from '../src/sim/diplomacy';
+import { aiAcceptsPeace, makePeace, standsBy } from '../src/sim/actions';
+import { onWarDeclared, openWar } from '../src/sim/diplomacy';
 import { atWar } from '../src/sim/state';
 import { blocTags } from '../src/sim/blocs';
 import type { Country } from '../src/sim/types';
@@ -165,6 +165,23 @@ describe('Bots', () => {
       return x.stats[v].armies - n;
     };
     expect(grow(own * 4000)).toBeGreaterThan(grow(own * 40));
+  });
+
+  it('Verbündete halten zu ihrem Freund und machen keinen Sonderfrieden, solange er kämpft', () => {
+    const s = createGame(scenario(), 3, { aiAggression: 0 }), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('POL')), de = id('DEU'), cz = id('CZE');
+    s.alliances = [{ a: p, b: cz, since: 0 }]; s.guarantees = []; s.leagues = [];
+    openWar(s, de, p);
+    onWarDeclared(s, de, p);
+    const w = s.wars.find((x) => x.a === cz && x.b === de)!;
+    expect(w.help).toBe(p);
+    s.day += 100;
+    expect(standsBy(s, w, cz)).toBe(true);
+    expect(aiAcceptsPeace(s, cz, de)).toBe(false);
+    s.countries[cz].weary = 0.7; // kriegsmüde: Jetzt darf er aussteigen
+    expect(standsBy(s, w, cz)).toBe(false);
+    s.countries[cz].weary = 0;
+    makePeace(s, de, p); // der Freund hat Frieden: nichts hält ihn mehr
+    expect(standsBy(s, w, cz)).toBe(false);
   });
 
   it('ist der Sammelplatz unerreichbar, wird das Ziel vorerst vergessen', () => {

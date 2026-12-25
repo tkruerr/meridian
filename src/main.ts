@@ -17,6 +17,7 @@ import { openingCard, raceCard } from './ui/race';
 import { coldSituation, crisisCard } from './ui/cold';
 import { pinchCard, squeezeCard, squeezeSituation } from './ui/tradewar';
 import { perilCard } from './ui/peril';
+import { bubbleCard, bubbleSituation } from './ui/bubble';
 import { captiveCard } from './ui/captive';
 import { wedgeCard, wedgeSituation } from './ui/wedge';
 import { loomCard } from './ui/loom';
@@ -48,7 +49,7 @@ import {
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
-  chanceOpen, CASES, WEST, crisisOpen, loomFoe, perilOpen, wedgeOpen, captiveOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge,
+  chanceOpen, CASES, WEST, crisisOpen, loomFoe, perilOpen, wedgeOpen, captiveOpen, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
@@ -398,6 +399,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'racePush': key = 'ev_racePush'; ids = { c: e.by }; keys = { w: 'wo_' + e.wonder }; cls = 'bad'; break;
       case 'cold': key = 'ev_co_' + (e.how === 'case' ? e.id : e.how); if (e.on >= 0) keys = { b: s.countries[e.on].tag === WEST[0] ? 'co_west' : 'co_east' }; cls = e.how === 'hot' || e.how === 'brink' ? 'bad' : e.how === 'thaw' || e.how === 'talk' || e.how === 'mediate' || e.how === 'out' || e.how === 'over' || (e.id && CASES[e.id] < 0) ? 'good' : ''; break;
       case 'squeeze': key = 'ev_sq_' + e.how; ids = { c: e.foe, ...(e.by !== undefined && e.by >= 0 ? { h: e.by } : {}) }; cls = e.how === 'won' || e.how === 'join' || e.how === 'cowed' ? 'good' : e.how === 'start' || e.how === 'stop' || e.how === 'off' ? '' : 'bad'; break;
+      case 'bubble': key = 'ev_bu_' + e.how + (e.how === 'crash' && e.gold ? '_in' : ''); raw = { gold: fmt(e.gold ?? 0) }; keys = { idea: 'bi_' + e.idea }; cls = e.how === 'crash' ? 'bad' : e.how === 'sell' || e.how === 'half' ? ((e.gold ?? 0) >= (e.paid ?? 0) ? 'good' : 'bad') : ''; break;
       case 'captive': key = 'ev_gf_' + e.how; raw = { name: e.name }; ids = { c: e.c }; cls = e.how === 'lost' || e.how === 'dead' ? 'bad' : e.how === 'left' ? '' : 'good'; break;
       case 'wedge': key = 'ev_wd_' + e.how + (e.how === 'out' || e.how === 'fail' ? '_' + e.by : ''); ids = { c: e.foe, h: e.lead }; cls = e.how === 'out' ? 'good' : e.how === 'fail' ? 'bad' : ''; break;
       case 'pinch': key = 'ev_pi_' + e.how; ids = { c: e.by }; cls = e.how === 'start' ? 'bad' : e.how === 'over' || e.how === 'off' ? 'good' : ''; break;
@@ -590,6 +592,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'agent': return e.how === 'caught' || e.how === 'failed' ? 'alarm' : e.how === 'freed' ? 'triumph' : 'notify';
     case 'cabinet': return e.how === 'affair' || e.how === 'leak' ? 'alarm' : 'notify';
     case 'squeeze': return e.how === 'won' ? 'triumph' : e.how === 'fail' || e.how === 'hit' ? 'alarm' : 'notify';
+    case 'bubble': return e.how === 'crash' ? 'alarm' : e.how === 'sell' && (e.gold ?? 0) > (e.paid ?? 0) ? 'triumph' : e.how === 'sign' ? null : 'notify';
     case 'captive': return e.how === 'lost' || e.how === 'dead' ? 'alarm' : e.how === 'caught' || e.how === 'raid' ? 'triumph' : 'notify';
     case 'wedge': return e.how === 'start' || e.how === 'fail' ? 'alarm' : e.how === 'out' ? 'peace' : 'notify';
     case 'pinch': return e.how === 'start' ? 'alarm' : e.how === 'over' || e.how === 'yield' ? 'peace' : 'notify';
@@ -1384,6 +1387,7 @@ function render() {
     else if (!gameOver && !selected.size && view.selectedCountry < 0 && caughtOpen(s)) card = caughtCard(winCtx());
     else if (!gameOver && !selected.size && view.selectedCountry < 0 && turnOpen(s)) card = agentCard(winCtx());
     else if (!gameOver && !selected.size && view.selectedCountry < 0 && affairOpen(s)) card = affairCard(winCtx());
+    else if (!gameOver && bubbleOpen(s) && !selected.size && view.selectedCountry < 0) card = bubbleCard(winCtx());
     else if (!gameOver && !selected.size && view.selectedCountry < 0 && openPost(s)) card = cabinetCard(winCtx());
     // Das Land darf dabei gewählt sein, damit man es sich ansehen kann; auf dem Handy ist dafür kein Platz
     else if (!gameOver && pinchOpen(s) && !selected.size && view.selectedCountry < 0) card = pinchCard(winCtx());
@@ -1537,7 +1541,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'showdown': case 'cold': case 'loom': case 'peril': case 'pinch': case 'captive': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
+    case 'showdown': case 'cold': case 'loom': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;
@@ -1955,7 +1959,7 @@ function unrestHint(c: number): string {
 
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...squeezeSituation(winCtx())];
+  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   for (const x of s.countries) {
     if (x.alive || x.unrestFrom !== p || (x.unrestUntil ?? -1) <= s.day) continue;

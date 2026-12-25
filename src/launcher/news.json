@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-25-umzingelt",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Herausforderung: Umzingelt",
+      "en": "Challenge: Surrounded"
+    },
+    "text": {
+      "de": "Vier Nachbarn greifen Deutschland gemeinsam an. Hol einen nach dem anderen aus dem Krieg. Dazu neue Aufträge und Erfolge.",
+      "en": "Four neighbours attack Germany together. Get them out of the war one by one. Plus new missions and achievements."
+    }
+  },
+  {
+    "id": "2026-12-25-boersenfieber",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Börsenfieber",
+      "en": "Market fever"
+    },
+    "text": {
+      "de": "Alle paar Jahre jagt die Welt einer neuen Idee nach. Steig ein, lies die Warnzeichen und verkaufe, bevor die Blase platzt.",
+      "en": "Every few years the world chases a new idea. Get in, read the warning signs and sell before the bubble bursts."
+    }
+  },
+  {
     "id": "2026-12-25-gefangene-generaele",
     "date": "2026-12-25",
     "image": "air",
@@ -36,6 +62,19 @@
     "text": {
       "de": "Gewinne mit den Niederlanden zwei Handelskriege ohne einen Schuss. Dazu drei neue Erfolge und fairere ältere Herausforderungen.",
       "en": "Win two trade wars with the Netherlands without firing a shot. Plus three new achievements and fairer older challenges."
+    }
+  },
+  {
+    "id": "2026-12-25-treue-helfer",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Verbündete halten durch",
+      "en": "Allies stay the course"
+    },
+    "text": {
+      "de": "Verbündete und Vasallen schließen nicht mehr nach 60 Tagen Sonderfrieden, während du noch kämpfst. Sie bleiben an deiner Seite.",
+      "en": "Allies and vassals no longer sign a separate peace after 60 days while you are still fighting. They stay by your side."
     }
   },
   {

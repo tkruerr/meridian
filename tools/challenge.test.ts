@@ -25,8 +25,10 @@ it('Herausforderungen', () => {
         continue;
       }
       if (perilOpen(s)) (['relief', 'watch', 'clear'] as const).find((a) => !perilBlock(s, a) && applyCommand(s, p, { t: 'peril', act: a }));
+      if (s.wedge && !s.wedge.act && process.env.NAIVE !== '1') (['buy', 'rumor', 'blow'] as const).find((a) => { const x = s.countries[s.wedge!.foe].tag; return applyCommand(s, p, { t: 'wedge', act: a }) && log.push(`${s.day}: ${a} ${x}`); });
       if (needOpen(s)) applyCommand(s, p, { t: 'need', id: 'levy' });
       for (const e of s.events) if (e.type === 'war' && (e.a === p || e.b === p)) log.push(`${s.day}: Krieg mit ${s.countries[e.a === p ? e.b : e.a].tag}`);
+      if (d.id === 'ring' && (s.day < 60 ? s.day % 5 === 0 : s.day % 60 === 0)) log.push(`T${s.day} ${s.stats[p].cells} F, Heer ${Math.round(s.stats[p].armyStrength / 1000)}k gegen ${targets.map((x) => Math.round(s.stats[x].armyStrength / 1000)).join('+')}`);
       if (d.mode === 'cold' && s.day % 180 === 0) log.push(`T${s.day} ${s.stats[p].cells} Felder ${s.stats[p].armies} Armeen Hitze ${Math.round(s.cold?.heat ?? 0)}`);
       if (d.mode === 'cold') {
         for (const e of enemiesOf(s, p)) if (s.day % 30 === 0) applyCommand(s, p, { t: 'offerPeace', target: e } as never);

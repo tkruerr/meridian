@@ -2,6 +2,7 @@
 // Sie laufen als eigenes Siegziel ('challenge'), alles Übrige ist eine gewöhnliche Partie.
 
 import { recruit, vassalize } from './actions';
+import { citiesOf } from './cities';
 import { counter } from './counters';
 import { addRelation, onWarDeclared, openWar } from './diplomacy';
 import { coreCount, rebuildAccessMatrix, updateGeography, updateStats } from './state';
@@ -24,6 +25,13 @@ export interface Challenge {
   hold?: number; // so viele Tage muss das Ziel gehalten werden
   /** Fortschritt; `fail` beendet die Partie sofort. */
   state: (s: GameState, p: number, o: number[]) => { have: number; goal: number; fail?: boolean };
+}
+/** Zusätzliche Armeen zum Start, ohne Gold zu kosten. */
+function recruitFree(s: GameState, c: number, n: number): void {
+  const k = s.countries[c], gold = k.treasury;
+  k.manpower += 10000 * n;
+  for (let i = 0; i < n; i++) { k.treasury = 1e6; recruit(s, c); }
+  k.treasury = gold;
 }
 const years = (s: GameState) => s.day / 365;
 /** Anteil der Länder in `o`, deren Kernland mindestens zu 70 % `p` oder einem seiner Vasallen gehört. */
@@ -85,6 +93,18 @@ export const CHALLENGES: readonly Challenge[] = [
   { id: 'merchant', tag: 'NL1', years: 6, stars: [4, 2.8], aggression: 0.7, others: ['DEU', 'BEL', 'GB1'], truce: 3,
     setup: (s, p) => { s.countries[p].treasury += s.stats[p].income * 60; },
     state: (s, _p, o) => ({ have: Math.min(2, o.filter((c) => s.squeezed?.includes(c)).length), goal: 2, fail: counter(s, 'declared') > 0 }) },
+  // Vier Nachbarn greifen gemeinsam an: überleben, indem man einen nach dem anderen aus dem Krieg holt
+  { id: 'ring', tag: 'DEU', years: 4, stars: [4, 4], aggression: 1, others: ['FR1', 'POL', 'CZE', 'AUT'], truce: 5, army: 10,
+    rate: (s, p) => { const n = s.stats[p].cells / coreCount(s, p); return n >= 1.1 ? 3 : n >= 0.95 ? 2 : 1; },
+    setup: (s, p, o) => {
+      for (const a of o) for (const b of o) if (a < b) { addRelation(s, a, b, 40); s.alliances.push({ a, b, since: s.day }); }
+      for (const c of o) { openWar(s, c, p); addRelation(s, c, p, -40); }
+      // Das Heer steht schon in den großen Städten statt nur in der Hauptstadt
+      const at = citiesOf(s, p).sort((a, b) => s.cities![b].pop - s.cities![a].pop || a - b).slice(0, 8);
+      s.armies.filter((a) => a.owner === p).forEach((a, i) => { a.cell = s.cities![at[i % at.length]].cell; });
+      s.countries[p].treasury += s.stats[p].income * 160;
+    },
+    state: (s, p, o) => ({ have: o.filter((c) => !s.wars.some((w) => (w.a === p && w.b === c) || (w.b === p && w.a === c))).length, goal: 4, fail: s.stats[p].cells < 0.25 * coreCount(s, p) }) },
 ];
 export const challengeDef = (id: string | undefined): Challenge | undefined => CHALLENGES.find((c) => c.id === id);
 const ids = (s: GameState, tags: string[] = []) => tags.map((t) => s.countries.findIndex((c) => c.tag === t)).filter((i) => i >= 0);
@@ -98,12 +118,7 @@ export function startChallenge(s: GameState, id: string): boolean {
   s.settings.aiAggression = d.aggression;
   s.history = [s.day, s.stats[p].cells, Math.round(s.stats[p].income * 100), Math.round(s.stats[p].armyStrength / 1000)];
   const o = ids(s, d.others);
-  if (d.army) {
-    const c = s.countries[p], gold = c.treasury;
-    c.manpower += 10000 * d.army;
-    for (let k = 0; k < d.army; k++) { c.treasury = 1e6; recruit(s, p); }
-    c.treasury = gold;
-  }
+  if (d.army) recruitFree(s, p, d.army);
   if (d.truce) for (const c of s.countries) if (c.id !== p && c.alive && !o.includes(c.id)) s.truces.push({ a: p, b: c.id, until: s.day + Math.round(d.truce * 365) });
   for (const f of ids(s, d.friends)) { addRelation(s, p, f, 60); s.alliances.push({ a: p, b: f, since: s.day }); }
   rebuildAccessMatrix(s);
