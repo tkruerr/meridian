@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-winter",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Winter auf der Weltkarte",
+      "en": "Winter on the world map"
+    },
+    "text": {
+      "de": "Schnee zieht mit den Jahreszeiten über die Karte. Gefechte rauchen, und die Kräfte in deinem Land haben Gesichter.",
+      "en": "Snow moves across the map with the seasons. Battles smoke, and the forces in your country have faces."
+    }
+  },
+  {
     "id": "2026-12-25-exil",
     "date": "2026-12-25",
     "image": "land",

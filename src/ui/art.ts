@@ -94,6 +94,8 @@ const PLAN_ART: Record<string, string> = {
   ro_bulwark: 'fort', ro_depot: 'barracks', ro_market: 'port', ro_campus: 'lab', ro_meeting: 'summit',
   lf_trade: 'port', lf_defence: 'fort', lf_science: 'lab',
   in_1: 'barracks', in_2: 'summit', in_3: 'combo', in_4: 'fort', in_5: 'station',
+  er_power: 'combo', er_growth: 'gold', er_lore: 'lab', er_fame: 'summit', er_works: 'skycity',
+  xa_appeal: 'mast', xa_cells: 'crowd', xa_arms: 'truck', xa_sabotage: 'boom',
   r_0: 'farm', r_1: 'oil', r_2: 'mine', r_3: 'crystal',
   c_balance: 'summit', c_military: 'tank', c_trade: 'port', c_science: 'lab', c_welfare: 'health', c_expansion: 'combo', c_isolation: 'fort',
 };
@@ -101,7 +103,7 @@ export const planHtml = (id: string): string => artHtml(PLAN_ART[id] ?? '');
 export const techHtml = (id: string): string => artHtml(TECH_ART[id] ?? '');
 /** Bild zum Thema einer Entscheidung oder Krise. */
 const TOPIC: Record<string, string> = {
-  of_alliance: 'summit', of_peace: 'memorial', of_vassal: 'tank', of_tribute: 'gold', of_ultimatum: 'art',
+  of_alliance: 'summit', of_peace: 'memorial', of_vassal: 'tank', of_tribute: 'gold', of_ultimatum: 'art', government: 'trek',
   harvest: 'farm', refugees: 'trek', festival: 'stadium', reform: 'summit', incident: 'inf', trade: 'port', strike: 'crowd', scandal: 'gold', quake: 'quake', startup: 'lab', brain: 'university', oilfind: 'oil',
   olympics: 'stadium', press: 'crowd', veterans: 'memorial', arms: 'missile', border: 'mtn', spyCaught: 'summit', fishing: 'port', dam: 'dam', student: 'university', hacker: 'lab', robots: 'factory', reactor: 'factory',
   satcrash: 'telescope', hero: 'inf', deserters: 'trek', peaceMarch: 'crowd', farm: 'farm', museum: 'memorial', volunteers: 'barracks', lottery: 'gold',
