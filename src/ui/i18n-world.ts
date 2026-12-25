@@ -4,7 +4,7 @@
 export const deWorld = {
   w_research: 'Forschung', w_cities: 'Städte', w_trade: 'Handel', w_state: 'Staat', w_military: 'Militär', w_spy: 'Geheimdienst', w_council: 'Weltrat', w_wonders: 'Weltwunder', w_missions: 'Aufträge',
   dock: 'Fenster', mapMode: 'Kartenansicht',
-  mm_political: 'Länder', mm_diplomacy: 'Diplomatie', mm_terrain: 'Gelände', mm_resources: 'Rohstoffe', mm_stability: 'Stabilität', mm_tech: 'Technik', mm_leagues: 'Staatenbünde', details: 'Mehr über das Land', fIncome: 'Gold am Tag', lgNone: 'Noch gibt es keinen Staatenbund.', bl_league: 'Der Bund ist gegründet. Seine Mitglieder stehen einander bei.', bl_union: '{{c}} gehört jetzt zu uns', bl_ach: 'Neuer Orden: {{x}}.', bl_unionText: 'Zwei Länder vereinigen sich friedlich.',
+  mm_political: 'Länder', mm_diplomacy: 'Diplomatie', mm_terrain: 'Gelände', mm_resources: 'Rohstoffe', mm_stability: 'Stabilität', mm_tech: 'Technik', mm_leagues: 'Staatenbünde', details: 'Mehr über das Land', selArmy1: 'Eine Armee ausgewählt', selArmies: '{{n}} Armeen ausgewählt', fIncome: 'Gold am Tag', lgNone: 'Noch gibt es keinen Staatenbund.', bl_league: 'Der Bund ist gegründet. Seine Mitglieder stehen einander bei.', bl_union: '{{c}} gehört jetzt zu uns', bl_ach: 'Neuer Orden: {{x}}.', bl_unionText: 'Zwei Länder vereinigen sich friedlich.',
   mm_low: 'niedrig', mm_high: 'hoch',
   relief_0: 'Ebene', relief_1: 'Gebirge', relief_2: 'Wüste', relief_3: 'Dschungel', relief_4: 'Tundra',
   res_0: 'Nahrung', res_1: 'Öl', res_2: 'Eisen', res_3: 'Seltene Erden',
@@ -126,7 +126,7 @@ export const deWorld = {
 export const enWorld: typeof deWorld = {
   w_research: 'Research', w_cities: 'Cities', w_trade: 'Trade', w_state: 'State', w_military: 'Military', w_spy: 'Intelligence', w_council: 'World council', w_wonders: 'Wonders', w_missions: 'Missions',
   dock: 'Windows', mapMode: 'Map view',
-  mm_political: 'Countries', mm_diplomacy: 'Diplomacy', mm_terrain: 'Terrain', mm_resources: 'Resources', mm_stability: 'Stability', mm_tech: 'Technology', mm_leagues: 'Leagues', details: 'More about the country', fIncome: 'Gold a day', lgNone: 'There is no league of states yet.', bl_league: 'The league is founded. Its members stand by each other.', bl_union: '{{c}} is now part of us', bl_ach: 'New medal: {{x}}.', bl_unionText: 'Two countries unite in peace.',
+  mm_political: 'Countries', mm_diplomacy: 'Diplomacy', mm_terrain: 'Terrain', mm_resources: 'Resources', mm_stability: 'Stability', mm_tech: 'Technology', mm_leagues: 'Leagues', details: 'More about the country', selArmy1: 'One army selected', selArmies: '{{n}} armies selected', fIncome: 'Gold a day', lgNone: 'There is no league of states yet.', bl_league: 'The league is founded. Its members stand by each other.', bl_union: '{{c}} is now part of us', bl_ach: 'New medal: {{x}}.', bl_unionText: 'Two countries unite in peace.',
   mm_low: 'low', mm_high: 'high',
   relief_0: 'Plains', relief_1: 'Mountains', relief_2: 'Desert', relief_3: 'Jungle', relief_4: 'Tundra',
   res_0: 'Food', res_1: 'Oil', res_2: 'Iron', res_3: 'Rare earths',

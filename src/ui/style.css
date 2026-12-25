@@ -476,3 +476,9 @@ body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
 body:has(.win,.saves) .log{visibility:hidden}
 /* Spielstände mit Flagge des gespielten Landes */
 .saves ul>li:has(>.flag){display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.saves ul>li>.flag{flex:none;width:44px;height:33px}.saves ul>li>.flag+div{flex:1 1 180px}
+
+/* Armeefenster: Befehle als Leiste mit Symbolen, Haltung in einer Zeile */
+.side .row.acts{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.side .row.acts>button{flex-direction:column;gap:4px;padding:8px 1px 6px;font-size:12px;line-height:1.1;min-width:0}.side .row.acts svg.i{width:18px;height:18px;color:var(--gold)}
+.side .row.acts>button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side .row.seg{gap:0;flex-wrap:nowrap}.side .row.seg>button{border-radius:0;margin-left:-1px;padding:4px 5px;font-size:14px}.side .row.seg>button:first-child{border-radius:3px 0 0 3px;margin-left:0}.side .row.seg>button:last-child{border-radius:0 3px 3px 0}
