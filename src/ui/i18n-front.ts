@@ -113,6 +113,16 @@ export const deFront = {
   xa_appeal: 'Aufruf im Radio', xad_appeal: 'Rückhalt +{{n}}.', xa_cells: 'Widerstand aufbauen', xad_cells: 'Rückhalt +{{n}}.', xa_arms: 'Waffen schmuggeln', xad_arms: 'Eine Armee mehr beim Aufstand ({{have}} von {{max}}).', xa_sabotage: 'Sabotage', xad_sabotage: 'Der Besatzer verliert 6 Stabilität, Rückhalt +{{n}}.', xFree: 'Kostenlos.',
   xRise: 'Zum Aufstand rufen ({{n}} Armeen)', xRiseHint: 'Die Besatzer werden überrascht und verlieren Moral. Am besten schlägst du los, wenn wenige Truppen im Land stehen und der Besatzer anderswo kämpft.', xQuit: 'Aufgeben', xb_wait: 'Nächste Aktion ab {{date}}.', xb_gold: 'Nicht genug Gold.', xb_full: 'Mehr Waffen lassen sich nicht verstecken.', xb_support: 'Dafür brauchst du {{n}} Rückhalt.', xb_no: 'Zurzeit nicht möglich.',
   ev_exile_start: 'Deine Regierung geht ins Exil nach {{c}}', ev_exile_back: 'Die Heimat erhebt sich, deine Regierung kehrt zurück', ev_exile_end: 'Die Exilregierung löst sich auf',
+  chTitle: 'Herausforderungen', chSub: 'Sechs Partien mit Ziel und Sternen', chSum: '{{n}} von {{m}} Sternen', chStars: '{{n}} von 3 Sternen', chDec: '$1,$2',
+  chHint: 'Jede Partie beginnt mit einer besonderen Lage und hat ein festes Ziel. Deine besten Sterne bleiben auf diesem Gerät.',
+  chTime: 'Zwei Sterne in {{a}} Jahren, drei in {{b}}.', chRetry: 'Noch einmal versuchen', chNew: 'Bester Versuch bisher', prog_challenge: '{{v}} von {{t}}, noch {{n}} Tage', prog_chHold: 'noch {{n}} Tage durchhalten',
+  goal_challenge: 'Herausforderung', goalDesc_challenge: 'Erfülle die Aufgabe innerhalb der Frist.',
+  ch_alps: 'Festung in den Alpen', chd_alps: 'Italien und Österreich greifen die Schweiz gleichzeitig an. Bestehe {{n}} Jahre.', chr_alps: 'Zwei Sterne mit drei Vierteln deines Landes, drei mit dem ganzen Land.',
+  ch_exile: 'Rückkehr nach Lissabon', chd_exile: 'Portugal ist besetzt, deine Regierung sitzt im Exil. Befreie die Heimat und halte sie ein Jahr lang in Frieden mit Spanien. Frist: {{n}} Jahre.',
+  ch_union: 'Einheit ohne Krieg', chd_union: 'Vereinige Belgien friedlich mit einem Land deines Bundes. Wer selbst einen Krieg erklärt, verliert. Frist: {{n}} Jahre.',
+  ch_scholars: 'Kleines Land, großer Geist', chd_scholars: 'Erforsche mit Estland 10 Technologien in {{n}} Jahren und bleib dabei frei.',
+  ch_danube: 'Reich an der Donau', chd_danube: 'Bringe mit Österreich zwei dieser vier Länder unter deine Herrschaft: Ungarn, Tschechien, Slowakei, Slowenien. Vasallen zählen mit. Frist: {{n}} Jahre.',
+  ch_dwarf: 'Zwerg unter Riesen', chd_dwarf: 'Bestehe mit Luxemburg {{n}} Jahre lang.', chr_dwarf: 'Zwei Sterne ab 8 Feldern am Ende, drei ab 25.',
 };
 
 export const enFront: typeof deFront = {
@@ -228,4 +238,14 @@ export const enFront: typeof deFront = {
   xa_appeal: 'Radio appeal', xad_appeal: 'Support +{{n}}.', xa_cells: 'Build resistance', xad_cells: 'Support +{{n}}.', xa_arms: 'Smuggle weapons', xad_arms: 'One more army in the uprising ({{have}} of {{max}}).', xa_sabotage: 'Sabotage', xad_sabotage: 'The occupier loses 6 stability, support +{{n}}.', xFree: 'Free.',
   xRise: 'Call for an uprising ({{n}} armies)', xRiseHint: 'The occupiers are caught off guard and lose morale. Strike when few troops are in the country and the occupier is fighting elsewhere.', xQuit: 'Give up', xb_wait: 'Next action from {{date}}.', xb_gold: 'Not enough gold.', xb_full: 'No more weapons can be hidden.', xb_support: 'You need {{n}} support for this.', xb_no: 'Not possible right now.',
   ev_exile_start: 'Your government goes into exile in {{c}}', ev_exile_back: 'Your homeland rises, your government returns', ev_exile_end: 'The government in exile dissolves',
+  chTitle: 'Challenges', chSub: 'Six games with a goal and stars', chSum: '{{n}} of {{m}} stars', chStars: '{{n}} of 3 stars', chDec: '$1.$2',
+  chHint: 'Each game begins in a special situation and has a fixed goal. Your best stars stay on this device.',
+  chTime: 'Two stars within {{a}} years, three within {{b}}.', chRetry: 'Try again', chNew: 'Your best attempt so far', prog_challenge: '{{v}} of {{t}}, {{n}} days left', prog_chHold: 'hold out {{n}} more days',
+  goal_challenge: 'Challenge', goalDesc_challenge: 'Complete the task before time runs out.',
+  ch_alps: 'Alpine fortress', chd_alps: 'Italy and Austria attack Switzerland at the same time. Survive {{n}} years.', chr_alps: 'Two stars with three quarters of your land, three with all of it.',
+  ch_exile: 'Return to Lisbon', chd_exile: 'Portugal is occupied and your government is in exile. Free your homeland and hold it for a year at peace with Spain. Time limit: {{n}} years.',
+  ch_union: 'Unity without war', chd_union: 'Peacefully unite Belgium with a country of your league. Declaring a war yourself means defeat. Time limit: {{n}} years.',
+  ch_scholars: 'Small country, great minds', chd_scholars: 'Research 10 technologies as Estonia within {{n}} years and stay free.',
+  ch_danube: 'Realm on the Danube', chd_danube: 'As Austria, bring two of these four countries under your rule: Hungary, Czechia, Slovakia, Slovenia. Vassals count. Time limit: {{n}} years.',
+  ch_dwarf: 'Dwarf among giants', chd_dwarf: 'Survive {{n}} years as Luxembourg.', chr_dwarf: 'Two stars with 8 cells at the end, three with 25.',
 };
