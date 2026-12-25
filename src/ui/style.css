@@ -709,3 +709,9 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 .savecard>.row{position:relative;flex:0 0 100%;display:flex;gap:1px;border-top:1px solid var(--line);background:var(--navy-1)}.savecard>.row button{border:0;border-radius:0;min-height:42px;background:none;flex:none;justify-content:center;padding:0 18px}.savecard>.row button:first-child{flex:1}.savecard>.row button+button{border-left:1px solid var(--line)}.savecard>.row button:hover{background:rgba(230,185,63,.12)}.savecard>.row button.war{background:var(--war);color:#fff}
 .saves>.acts{display:grid;grid-template-columns:1fr 1fr}.saves>.acts button{justify-content:center;min-width:0;white-space:normal}
 .picks .any button{justify-content:center;color:var(--ink)}
+
+/* Vermittlung: Lageskizzen statt langer Knöpfe, Spalte je Land */
+.talks .terms{flex:0 0 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:4px}.talks .terms button{flex-direction:column;gap:0;padding:0;overflow:hidden;min-width:0;white-space:normal;justify-content:flex-start;align-items:stretch}.talks .terms button>span{padding:6px 5px;font-size:14px;line-height:1.2;text-align:center}
+.talks .terms button[aria-pressed=true]{border-color:var(--gold);background:rgba(217,180,74,.14);color:var(--ink);box-shadow:0 0 0 1px var(--gold)}
+.sketch{display:block;width:100%;height:44px;opacity:.85}.terms button[aria-pressed=true] .sketch{opacity:1}.sketch path{stroke:none}.sketch .old{fill:none;stroke:rgba(9,17,29,.6);stroke-width:1.2;stroke-dasharray:3 2.4}.sketch .new{fill:none;stroke:#f4efe3;stroke-width:2.2}
+.talks .thanks{color:var(--gold-2)}.talks .head{display:flex;align-items:center;gap:7px;font-weight:600}.talks .aims.two button{padding:7px 8px;gap:8px}
