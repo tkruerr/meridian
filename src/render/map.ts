@@ -19,6 +19,7 @@ import { drawTrenches } from './trenches';
 import { cloth } from './flagcloth';
 import { LAUNCH_TIME, crafts, drawLaunch, drawOrbit, type Launch } from './orbit';
 import { RAISE_TIME, blastTime, drawRaise, drawStrike, type Blast } from './strikes';
+import { drawCaravan } from './caravan';
 import { drawBase } from './basemark';
 import { drawWorks } from './wallmark';
 import { drawStrait } from './straitmark';
@@ -122,6 +123,7 @@ export class MapView {
   private riverBox = { x: 0, y: 0, width: 0, height: 0 };
   private roadG = new Graphics();
   private trafficG = new Graphics();
+  private caravanG = new Graphics();
   private roadKey = '';
   private seaLanes = new SeaLanes(CELL);
   private laneG = new Graphics();
@@ -173,7 +175,7 @@ export class MapView {
 
     this.land = new TerrainLayer(s, CELL, this.app.renderer.name === 'canvas');
     this.seaLabels.alpha = 0.5;
-    this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG, this.orbitG);
+    this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.cityG, this.caravanG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG, this.orbitG);
     this.viewport.addChildAt(this.landLabels, this.viewport.getChildIndex(this.frontG));
     this.viewport.addChildAt(this.brandBox, this.viewport.getChildIndex(this.armyG));
     this.applyQuality();
@@ -325,6 +327,8 @@ export class MapView {
   private drawTraffic(s: GameState): void {
     const g = this.trafficG, scale = this.viewport.scale.x;
     g.clear();
+    this.caravanG.clear();
+    if (s.road && !this.low && scale > 0.9) drawCaravan(this.caravanG, s, CELL, 1 / scale, this.calm.matches ? 40 : performance.now() / 1000);
     if (!this.roads || this.low || scale <= TRAFFIC_ZOOM || this.mode === 'resources' || this.mode === 'terrain') return;
     const n = s.countries.length, busy = new Map<number, boolean>();
     const war = (x: number, y: number) => {

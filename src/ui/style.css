@@ -770,3 +770,15 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 .concert button:hover .flag,.concert button:focus-visible .flag{transform:scale(1.12)}
 .chartkey i.line{width:20px;height:0;border:0;border-top:3px solid var(--gold);border-radius:0}.chartkey i.line.pact{border-top:2px solid #8fb7d6}.chartkey i.line.shut{border-top:3px dashed #e0604c}
 @media (max-width:640px){.win .concert button{font-size:11.5px}.concert button .flag{width:30px;height:22px}.concert .me .flag{width:42px;height:31px}}
+
+/* Streckenbild der großen Handelsroute */
+.track{position:relative;flex:0 0 100%;aspect-ratio:640/130;min-height:96px;width:100%;margin:6px 0;overflow:hidden;border:1px solid var(--line);background:linear-gradient(#0c1a31,#2c3c5c 58%,#8a6a5a 78%)}
+.track svg{position:absolute;inset:0;width:100%;height:100%}
+.track .orb{fill:#f3dfae;opacity:.9}.track .mer{stroke:var(--gold);stroke-width:1.6}
+.track .far{fill:#33466a}.track .mid{fill:#1e2f4c}.track .near{fill:#101d33}
+.track path.bed,.track path.open,.track path.cut,.track path.plan{fill:none;stroke-linecap:round}
+.track .bed{stroke:#070f1d;stroke-width:6}.track .open{stroke:var(--gold);stroke-width:2.6}.track .cut{stroke:#e0604c;stroke-width:2.6;stroke-dasharray:9 6}.track .plan{stroke:#cfd8e2;stroke-width:1.8;stroke-dasharray:2 7;opacity:.8}
+.track .train{fill:#f1e9d6;stroke:#070f1d;stroke-width:1.2}.track .train .glass{fill:#22354f;stroke:none}.track .train .lamp{fill:#ffe9a8;opacity:.28;stroke:none}
+.track i{position:absolute;transform:translate(-50%,7px)}.track i::before{content:"";position:absolute;left:50%;top:-12px;width:7px;height:7px;border-radius:50%;transform:translateX(-50%);background:#0b1729;border:2px solid #cfd8e2}
+.track i.on::before{border-color:var(--gold)}.track i.cut::before{border-color:#e0604c}
+.track i .flag{display:block;width:26px;height:19px;margin:0;box-shadow:0 0 0 1.5px rgba(239,230,210,.55)}.track i.on .flag{box-shadow:0 0 0 1.5px var(--gold)}
