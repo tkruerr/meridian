@@ -10,6 +10,7 @@ import { cellDistance } from './sim/grid';
 import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
 import { cityThumb, cityView } from './ui/cityview';
+import { posts } from './ui/staff';
 import { dusty, snowy } from './ui/season';
 import { plotCardHtml } from './ui/plot';
 import { needCard } from './ui/need';
@@ -1318,6 +1319,7 @@ function act(a: string, v: number) {
     case 'rally': applyCommand(s, p, { t: 'rally' }); break;
     case 'projects': projOpen = !projOpen; break;
     case 'armyList': armyListOpen = !armyListOpen; break;
+    case 'selPost': { const x = posts(s, p).find((q) => q.ids.includes(v)); if (x) { selected.clear(); for (const id of x.ids) selected.add(id); view.selectedCountry = -1; audio.play('select'); centerOn(x.cell); } break; }
     case 'selArmy': { const a = s.armies.find((x) => x.id === v && x.owner === p); if (a) { selected.clear(); selected.add(a.id); view.selectedCountry = -1; audio.play('select'); centerOn(a.cell); } break; }
     case 'goArmy': { const a = s.armies.find((x) => x.id === v); if (a) { if (a.owner === p) { selected.clear(); selected.add(a.id); } view.selectedCountry = a.owner === p ? -1 : a.owner; view.invalidate(); centerOn(a.cell); } break; }
     case 'tribute': applyCommand(s, p, { t: 'demandTribute', target: v }); break;

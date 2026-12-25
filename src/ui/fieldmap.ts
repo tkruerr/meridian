@@ -2,6 +2,8 @@
 
 import { beachArmies, beachGuard, foundSites, isYoung, type GameState, type SiteKind } from '../sim';
 import { cellDistance } from '../sim/grid';
+import { type Post } from './staff';
+import { atWar } from '../sim';
 import { BLUE, cellsFrame, edge, INK, label, PW, RED, sheet, type Ctx } from './planmap';
 
 const PH = 290, INLAND = 34; // so weit darf die feindliche Hauptstadt vom Strand entfernt sein, um noch ins Bild zu kommen
@@ -84,4 +86,52 @@ export function foundMap(s: GameState, lang: 'de' | 'en'): string {
     edge(g, PH);
     return cv;
   });
+}
+
+const BLUEFILL = '#a9c3d6', REDFILL = '#e3a08c';
+/** Taktisches Zeichen: Kästchen mit Gattung, wie auf Stabskarten. */
+function unitSign(g: Ctx, x: number, y: number, kind: string, fill: string, w = 38): void {
+  const h = w * 0.64, l = x - w / 2, u = y - h / 2;
+  g.save(); g.fillStyle = 'rgba(40,26,10,.28)'; g.fillRect(l + 3, u + 4, w, h); g.fillStyle = fill; g.strokeStyle = INK; g.lineWidth = 2.4; g.fillRect(l, u, w, h); g.strokeRect(l, u, w, h);
+  g.beginPath();
+  if (kind === 'inf' || kind === 'mtn') { g.moveTo(l, u); g.lineTo(l + w, u + h); g.moveTo(l + w, u); g.lineTo(l, u + h); }
+  if (kind === 'tank') g.ellipse(x, y, w * 0.32, h * 0.28, 0, 0, 7);
+  if (kind === 'fleet') { g.moveTo(x, u + 4); g.lineTo(x, u + h - 4); g.moveTo(x - 5, u + 8); g.lineTo(x + 5, u + 8); g.moveTo(x - 9, y + 2); g.quadraticCurveTo(x - 7, u + h - 4, x, u + h - 4); g.quadraticCurveTo(x + 7, u + h - 4, x + 9, y + 2); }
+  g.stroke(); g.fillStyle = INK; g.beginPath();
+  if (kind === 'art') g.arc(x, y, 5, 0, 7);
+  if (kind === 'mtn') { g.moveTo(x - 7, u + h); g.lineTo(x, y + 1); g.lineTo(x + 7, u + h); }
+  g.fill(); g.restore();
+}
+/** Stabskarte: eigene Standorte blau, Feinde rot, Marschwege als Pfeile. `spots` sind die Plätze der Standorte in Prozent der Bildgröße. */
+export function staffMap(s: GameState, list: Post[], lang: 'de' | 'en'): { url: string; spots: [number, number][] } {
+  const p = s.player, foes = s.armies.filter((a) => atWar(s, p, a.owner)), cap = s.countries[p].capital, first = list[0];
+  const near = foes.filter((a) => cellDistance(a.cell, first.cell, s.W) < 26), foe = near.length ? near[0].owner : -9;
+  const f = cellsFrame(s.W, s.H, [...list.map((x) => x.cell), ...list.filter((x) => x.to >= 0 && cellDistance(x.to, x.cell, s.W) < 30).map((x) => x.to), ...near.map((a) => a.cell), ...(cellDistance(cap, first.cell, s.W) < 42 ? [cap] : [])], PH), q = PW / f.w;
+  // Standorte, die im Bild übereinander lägen, rücken auseinander
+  const at: [number, number][] = [];
+  const raw = (cell: number): [number, number] => { let dx = (cell % s.W) - f.x; if (dx < -s.W / 2) dx += s.W; else if (dx > s.W * 0.75) dx -= s.W; return [(dx + 0.5) * q, (Math.floor(cell / s.W) - f.y + 0.5) * q]; };
+  for (const x of list) {
+    const [X, Y] = raw(x.cell); let best: [number, number] = [X, Y];
+    for (let i = 0; i < 24; i++) { const r = i ? 30 + Math.floor((i - 1) / 8) * 24 : 0, a = (i * Math.PI) / 4, z: [number, number] = [Math.max(28, Math.min(PW - 28, X + Math.cos(a) * r)), Math.max(24, Math.min(PH - 24, Y + Math.sin(a) * r))]; if (!i) best = z; if (at.every(([u, v]) => Math.abs(u - z[0]) > 46 || Math.abs(v - z[1]) > 34)) { best = z; break; } }
+    at.push(best);
+  }
+  const key = ['staff', s.scenarioId, p, foe, s.ownerVersion, lang, cap, list.map((x) => `${x.cell}:${x.to}:${Object.keys(x.kinds).join('')}`).join('.'), near.map((a) => a.cell).join('.')].join('|');
+  const url = keep(key, () => {
+    const { g, cv, pos } = sheet(s, f, foe, PH), taken: [number, number][] = [...at];
+    const red = new Map<number, string>(); for (const a of near) red.set(a.cell, a.kind ?? 'inf');
+    const reds = [...red].map(([cell, kind]) => ({ kind, at: pos(cell) })); taken.push(...reds.map((r) => r.at));
+    const show = (s.cities ?? []).filter((c) => s.owner[c.cell] === p || s.owner[c.cell] === foe).sort((a, b) => Number(b.cell === cap) - Number(a.cell === cap) || b.pop - a.pop);
+    for (const c of show) {
+      const [x, y] = pos(c.cell); if (x < 8 || y < 8 || x > PW - 8 || y > PH - 8) continue;
+      if (c.cell === cap) star(g, x, y, 11); else { g.fillStyle = INK; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); }
+      const dy = [30, -16, 44, -30].find((d) => y + d < PH - 10 && y + d > 24 && taken.every(([X, Y]) => Math.abs(X - x) > 72 || Math.abs(Y - y - d + 6) > 30));
+      if (dy !== undefined) { label(g, c[lang], x, y + dy, 23); taken.push([x, y + dy - 6]); }
+    }
+    list.forEach((x, i) => { if (x.to >= 0) { const b = pos(x.to), L = Math.hypot(b[0] - at[i][0], b[1] - at[i][1]); if (L > 34) pen(g, at[i], b, 5, BLUE, false); } });
+    for (const r of reds) unitSign(g, r.at[0], r.at[1], r.kind, REDFILL, 34);
+    list.forEach((x, i) => unitSign(g, at[i][0], at[i][1], Object.entries(x.kinds).sort((a, b) => b[1]! - a[1]!)[0][0], BLUEFILL));
+    edge(g, PH);
+    return cv;
+  });
+  return { url, spots: at.map(([x, y]) => [(x / PW) * 100, (y / PH) * 100]) };
 }
