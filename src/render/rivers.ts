@@ -45,7 +45,7 @@ function bends(p: number[], cell: number): number[] {
   for (let i = 2; i < p.length; i += 2) len.push(len[len.length - 1] + Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]));
   const all = len[len.length - 1], seed = p[0] * 0.37 + p[1] * 0.21;
   const put = (x: number, y: number, dx: number, dy: number, s: number) => {
-    const d = Math.hypot(dx, dy) || 1, q = s / cell, a = cell * 0.085 * Math.min(1, s / cell, (all - s) / cell) * (Math.sin(q * 4.1 + seed) + 0.7 * Math.sin(q * 6.7 + seed * 2.3));
+    const d = Math.hypot(dx, dy) || 1, q = s / cell, a = cell * 0.065 * Math.min(1, s / cell, (all - s) / cell) * (Math.sin(q * 4.1 + seed) + 0.7 * Math.sin(q * 6.7 + seed * 2.3));
     out.push(x - (dy / d) * a, y + (dx / d) * a);
   };
   for (let i = 0; i < p.length - 2; i += 2) {
