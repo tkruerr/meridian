@@ -1,20 +1,21 @@
 // Kriegsziel: Auswahlkarte zu Kriegsbeginn, Stand im Panel des Gegners und Zeile in der Lage.
 
 import { AIM_CREDIT, AIM_DAYS, AIM_FX, aimAsk, aimNeed, aimOf, aimOptions, aimProgress, type Fx, type WarAim, type WarAimId } from '../sim';
-import { topicHtml } from './art';
+import { artHtml, topicHtml } from './art';
 import { flagHtml } from './flags';
 import { t } from './i18n';
 import { bar, fxText, type WinCtx } from './windows';
 
 const ICON: Record<WarAimId, string> = { land: 'Flag', capital: 'Crown', army: 'Swords', hold: 'Shield' };
+const ART: Record<WarAimId, string> = { land: 'warplan', capital: 'crown', army: 'boom', hold: 'fort' };
 const what = (c: WinCtx, foe: number, id: WarAimId, need: number) => t('wa_' + id, { c: c.name(foe), n: c.fmt(need) });
 const choices = (c: WinCtx, foe: number): string => aimOptions(c.s, foe).map((id) =>
-  `<button data-cmd="${c.esc(JSON.stringify({ t: 'warAim', foe, id }))}">${c.icon(ICON[id])}<span>${c.esc(what(c, foe, id, aimNeed(c.s, foe, id)))}<small>${c.esc(`${id === 'hold' ? '' : t('waBy', { date: c.fdate(c.s.day + AIM_DAYS[id]) }) + ' · '}${fxText(AIM_FX[id] as Fx)} · ${t('waPoints', { n: AIM_CREDIT[id] })}`)}</small></span></button>`).join('');
+  `<button data-cmd="${c.esc(JSON.stringify({ t: 'warAim', foe, id }))}">${artHtml(ART[id])}<span>${c.esc(what(c, foe, id, aimNeed(c.s, foe, id)))}<small>${c.esc(`${id === 'hold' ? '' : t('waBy', { date: c.fdate(c.s.day + AIM_DAYS[id]) }) + ' · '}${fxText(AIM_FX[id] as Fx)} · ${t('waPoints', { n: AIM_CREDIT[id] })}`)}</small></span></button>`).join('');
 const none = (c: WinCtx, foe: number, again: boolean) => `<button class="link" data-cmd="${c.esc(JSON.stringify({ t: 'warAim', foe, id: 'none' }))}">${c.esc(t(again ? 'waEnough' : 'waNone'))}</button>`;
 
 export function warAimCard(c: WinCtx, foe: number): string {
   const old = aimOf(c.s, foe);
-  return `<div class="offer envoy waraim" role="dialog">${topicHtml('of_ultimatum')}<b class="from">${flagHtml(c.s.countries[foe], 'huge')}${c.esc(c.name(foe))}</b><p><strong>${c.esc(t(old ? 'waMore' : 'waTitle'))}</strong> ${c.esc(t(old ? 'waMoreText' : 'waText', { n: old?.credit ?? 0 }))}</p><div class="aims">${choices(c, foe)}</div>${none(c, foe, !!old)}</div>`;
+  return `<div class="offer envoy waraim pics" role="dialog">${topicHtml('of_ultimatum')}<b class="from">${flagHtml(c.s.countries[foe], 'huge')}${c.esc(c.name(foe))}</b><p><strong>${c.esc(t(old ? 'waMore' : 'waTitle'))}</strong> ${c.esc(t(old ? 'waMoreText' : 'waText', { n: old?.credit ?? 0 }))}</p><div class="aims">${choices(c, foe)}</div>${none(c, foe, !!old)}</div>`;
 }
 const status = (c: WinCtx, x: WarAim): string => {
   const g = aimProgress(c.s, x);
@@ -29,7 +30,7 @@ export function warAimPanel(c: WinCtx, foe: number): string {
   }
   const open = aimAsk(s) >= 0 && aimOptions(s, foe).length > 0 && (!x || x.state === 'won');
   const credit = x?.credit ? `<p class="hint good">${esc(t('waCredit', { n: x.credit }))}</p>` : '';
-  return open ? `${credit}<div class="waraim"><p class="hint">${esc(t(x ? 'waMoreText' : 'waText', { n: x?.credit ?? 0 }))}</p><div class="aims">${choices(c, foe)}</div></div>` : credit;
+  return open ? `${credit}<div class="waraim pics"><p class="hint">${esc(t(x ? 'waMoreText' : 'waText', { n: x?.credit ?? 0 }))}</p><div class="aims">${choices(c, foe)}</div></div>` : credit;
 }
 export function warAimSituation(c: WinCtx): { cls: string; text: string; c: number }[] {
   const { s } = c;

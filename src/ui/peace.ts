@@ -41,12 +41,13 @@ function treatyHtml(c: WinCtx, on: number): string {
   const budget = treatyBudget(s, p, on), rest = treatyRest(s, p, on, draft);
   const chip = (x: Clause) => {
     const v = clauseCost(s, p, on, x), had = draft.includes(x);
-    return `<button data-a="clause" data-v="${opt.indexOf(x)}" aria-pressed="${had}" title="${esc(clauseTip(c, p, on, x))}">${esc(clauseText(c, p, on, x))} <b class="${isGive(x) ? 'good' : !had && v > rest ? 'bad' : ''}">${isGive(x) ? '+' : '−'}${v}</b></button>`;
+    return `<button data-a="clause" data-v="${opt.indexOf(x)}" aria-pressed="${had}" title="${esc(clauseTip(c, p, on, x))}"><span>${esc(clauseText(c, p, on, x))}</span><b class="${isGive(x) ? 'good' : !had && v > rest ? 'bad' : ''}">${isGive(x) ? '+' : '−'}${v}</b></button>`;
   };
-  const gives = opt.filter(isGive);
-  return `<p class="hint">${esc(t('trBudget', { v: plus(budget) || '0' }))}</p>
-    <p class="hint">${esc(t('trWant'))}</p><div class="row">${opt.filter((x) => !isGive(x)).map(chip).join('')}</div>
-    ${gives.length ? `<p class="hint">${esc(t('trGive'))}</p><div class="row">${gives.map(chip).join('')}</div>` : ''}
+  const gives = opt.filter(isGive), given = draft.filter(isGive).reduce((x, y) => x + clauseCost(s, p, on, y), 0), all = Math.max(1, budget + given), used = all - rest;
+  return `<div class="paper"><div class="signers">${flagHtml(s.countries[p], 'big')}<b>${esc(t('trDoc'))}</b>${flagHtml(s.countries[on], 'big')}</div>
+    <p>${esc(t('trBudget', { v: plus(budget) || '0' }))}</p><i class="purse ${rest < 0 ? 'over' : ''}"><i style="width:${Math.round(Math.max(0, Math.min(1, used / all)) * 100)}%"></i></i>
+    <h4>${esc(t('trWant'))}</h4><div class="clauses">${opt.filter((x) => !isGive(x)).map(chip).join('')}</div>
+    ${gives.length ? `<h4>${esc(t('trGive'))}</h4><div class="clauses">${gives.map(chip).join('')}</div>` : ''}<span class="seal">${c.icon('Star')}</span></div>
     ${stillEager(s, findWar(s, p, on)!, on) ? `<p class="hint">${esc(t('trEager', { c: c.name(on), d: EAGER_DAYS }))}</p>` : ''}
     <div class="row">${cmd(c, `${c.icon('Handshake')}${esc(t('trSend'))}`, { t: 'treaty', target: on, list: draft }, rest < 0, rest < 0 ? t('trNo', { v: -rest }) : t('trYes'))}</div>
     <p class="hint ${rest < 0 ? 'bad' : 'good'}">${esc(rest < 0 ? t('trNo', { v: -rest }) : t(draft.length ? 'trYes' : 'trPlain'))}</p>`;
@@ -58,10 +59,11 @@ function ultimatumHtml(c: WinCtx, to: number): string {
   const rows = opt.map((x) => {
     const a = ultimatumAnswer(s, p, to, x);
     const say = t(a.ok ? 'ulYes' : a.ratio < a.need * 1.4 ? 'ulMaybe' : 'ulNo', { pct: pct(a.ratio), need: pct(a.need) });
-    return cmd(c, `${esc(clauseText(c, p, to, x))} <b class="${a.ok ? 'good' : 'bad'}">${a.ok ? '✓' : '✗'}</b>`, { t: 'ultimatum', target: to, what: x }, block !== '', `${say} · ${clauseTip(c, p, to, x)}`);
+    return cmd(c, `<span>${esc(clauseText(c, p, to, x))}</span><b class="${a.ok ? 'good' : 'bad'}">${a.ok ? '✓' : '✗'}</b>`, { t: 'ultimatum', target: to, what: x }, block !== '', `${say} · ${clauseTip(c, p, to, x)}`);
   }).join('');
   const why = block === 'wait' ? t('ulWait', { date: c.fdate(s.countries[p].nextUlt) }) : block === 'open' ? t('ulOpen') : '';
-  return `<p class="hint">${esc(t('ulHint', { d: ULT_DAYS, claim: CLAIM_DAYS }))}</p><p class="hint">${esc(t('ulMass', { n: pct(massed(s, p, to)) }))}</p><div class="row">${rows || `<span class="hint">${esc(t('ulNone'))}</span>`}</div>${why ? `<p class="hint warn">${esc(why)}</p>` : ''}`;
+  return `<div class="paper threat"><div class="signers">${flagHtml(s.countries[p], 'big')}<b>${esc(t('ulTitle'))}</b>${flagHtml(s.countries[to], 'big')}</div>
+    <p>${esc(t('ulHint', { d: ULT_DAYS, claim: CLAIM_DAYS }))}</p><p>${esc(t('ulMass', { n: pct(massed(s, p, to)) }))}</p><div class="clauses">${rows || `<p>${esc(t('ulNone'))}</p>`}</div><span class="seal">${c.icon('Swords')}</span></div>${why ? `<p class="hint warn">${esc(why)}</p>` : ''}`;
 }
 
 /** Aufklappbarer Teil im Länderpanel: Verhandlung im Krieg, Ultimatum im Frieden. */
