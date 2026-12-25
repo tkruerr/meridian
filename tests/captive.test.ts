@@ -1,0 +1,95 @@
+// Gefangene Generäle: freikaufen, befreien, zum Helden machen, tauschen; fremde verkaufen, verhören, freilassen.
+import fs from 'node:fs';
+import { expect, it } from 'vitest';
+import { buildScenario } from '../src/data/scenario';
+import { applyCommand, captiveOpen, createGame, loadGame, payCost, relation, saveGame, sellGold, type CaptiveAct, type GameState } from '../src/sim';
+import { declareWar, makePeace } from '../src/sim/actions';
+import { captiveStep, noteCaptive } from '../src/sim/captive';
+import { deFront, enFront } from '../src/ui/i18n-front';
+
+const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
+const scn = buildScenario(read('modern'), read('modern-extras'));
+const gen = (name: string) => ({ name, trait: 'attack' as const, xp: 30 });
+/** Krieg zwischen Deutschland und Polen; `sides` nennt, wessen General gefangen wird. */
+function setup(...sides: ('own' | 'foe')[]): { s: GameState; p: number; f: number } {
+  const s = createGame(scn, 4), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('DEU')), f = id('POL');
+  s.countries[p].treasury = s.countries[f].treasury = 500;
+  declareWar(s, p, f);
+  for (const side of sides) {
+    const owner = side === 'own' ? p : f, a = s.armies.find((x) => x.owner === owner)!;
+    a.gen = gen(side === 'own' ? 'Falk' : 'Kowal');
+    s.armies = s.armies.filter((x) => x !== a);
+    noteCaptive(s, a, side === 'own' ? f : p);
+  }
+  return { s: loadGame(saveGame(s)), p, f };
+}
+const led = (s: GameState, p: number, name: string) => s.armies.some((a) => a.owner === p && a.gen?.name === name);
+const go = (side: 'own' | 'foe', act: CaptiveAct) => { const g = setup(side); expect(applyCommand(g.s, g.p, { t: 'captive', act })).toBe(true); return g; };
+
+it('Freikaufen bringt den General an die Spitze einer Armee zurück', () => {
+  const v = payCost(setup('own').s), { s, p, f } = go('own', 'pay');
+  expect(s.countries[p].treasury).toBeCloseTo(500 - v);
+  expect(s.countries[f].treasury).toBeCloseTo(500 + v);
+  expect(led(s, p, 'Falk')).toBe(true);
+  const poor = setup('own');
+  poor.s.countries[p].treasury = 0;
+  expect(applyCommand(poor.s, p, { t: 'captive', act: 'pay' })).toBe(false);
+});
+it('Die Befreiung gelingt oder kostet den General das Leben', () => {
+  const seen = new Set<boolean>();
+  for (let day = 0; day < 12; day++) {
+    const { s, p } = setup('own');
+    s.day = day;
+    expect(applyCommand(s, p, { t: 'captive', act: 'raid' })).toBe(true);
+    seen.add(led(s, p, 'Falk'));
+    expect(s.captives?.own).toBeUndefined();
+  }
+  expect(seen.size).toBe(2);
+});
+it('Der Held hebt die Stabilität und kehrt nicht zurück', () => {
+  const { s, p, f } = go('own', 'hero');
+  expect(s.countries[p].stab ?? 0).toBeGreaterThan(setup('own').s.countries[p].stab ?? 0);
+  makePeace(s, p, f); captiveStep(s);
+  expect(led(s, p, 'Falk')).toBe(false);
+});
+it('Wer wartet, bekommt den General mit dem Frieden zurück und kann vorher neu entscheiden', () => {
+  const { s, p, f } = go('own', 'wait');
+  expect(captiveOpen(s)).toBe('');
+  expect(applyCommand(s, p, { t: 'captive', act: 'pay' })).toBe(false);
+  expect(applyCommand(s, p, { t: 'captive', act: 'ask' })).toBe(true);
+  expect(captiveOpen(s)).toBe('own');
+  makePeace(s, p, f); captiveStep(s);
+  expect(led(s, p, 'Falk')).toBe(true);
+  expect(s.captives?.own).toBeUndefined();
+});
+it('Ohne freie Armee wartet der befreite General', () => {
+  const { s, p } = setup('own');
+  for (const a of s.armies) if (a.owner === p) a.gen = gen('Novak');
+  applyCommand(s, p, { t: 'captive', act: 'pay' });
+  expect(s.captives!.home).toHaveLength(1);
+  delete s.armies.find((a) => a.owner === p)!.gen;
+  captiveStep(s);
+  expect(led(s, p, 'Falk')).toBe(true);
+});
+it('Fremde Generäle bringen Gold, Wissen oder Freundschaft', () => {
+  const v = sellGold(setup('foe').s), a = go('foe', 'sell');
+  expect(v).toBeGreaterThan(0);
+  expect(a.s.countries[a.p].treasury).toBeCloseTo(500 + v);
+  const b = go('foe', 'quiz');
+  expect(b.s.armies.filter((x) => x.owner === b.p).every((x) => (x.xp ?? 0) > 0)).toBe(true);
+  const c = go('foe', 'free'), base = setup('foe');
+  expect(relation(c.s, c.p, c.f)).toBeGreaterThan(relation(base.s, base.p, base.f));
+  expect(applyCommand(setup('foe').s, a.p, { t: 'captive', act: 'pay' })).toBe(false);
+});
+it('Tausch: beide kommen frei', () => {
+  const { s, p } = setup('own', 'foe');
+  expect(applyCommand(s, p, { t: 'captive', act: 'swap' })).toBe(true);
+  expect([s.captives!.own, s.captives!.foe]).toEqual([undefined, undefined]);
+  expect(led(s, p, 'Falk')).toBe(true);
+  expect(applyCommand(setup('own').s, p, { t: 'captive', act: 'swap' })).toBe(false);
+});
+it('Alle Texte gibt es in beiden Sprachen', () => {
+  const keys = Object.keys(deFront).filter((k) => /^(gf_|ev_gf_)/.test(k));
+  expect(keys.length).toBeGreaterThan(30);
+  for (const k of keys) expect((enFront as Record<string, string>)[k], k).toBeTruthy();
+});

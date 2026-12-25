@@ -42,6 +42,8 @@ import { paceStep } from './pace';
 import { agentStep } from './agent';
 import { squeezeStep } from './tradewar';
 import { pinchStep } from './pinch';
+import { captiveStep } from './captive';
+import { wedgeStep } from './wedge';
 import { perilStep } from './peril';
 import { chanceStep } from './chance';
 import { vassalStep } from './vassal';
@@ -148,6 +150,8 @@ function worldSteps(s: GameState): void {
   squeezeStep(s);
   pinchStep(s);
   perilStep(s);
+  wedgeStep(s);
+  captiveStep(s);
   chanceStep(s);
 }
 

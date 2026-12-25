@@ -13,6 +13,7 @@ import {
   lobbyCost, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, pactBlock, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, wonderOwner,
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type UnitKind,
 } from '../sim';
+import { captiveRows } from './captive';
 import { t } from './i18n';
 import { portraitHtml } from './portrait';
 import { medalHtml } from './medal';
@@ -215,12 +216,13 @@ export function unitWhy(s: GameState, kind: UnitKind): string {
   return '';
 }
 
+const GEN_ART: Record<(typeof TRAITS)[number], string> = { attack: 'tank', defence: 'fort', march: 'trek', siege: 'art', morale: 'triumph' };
 /** Knöpfe zum Aufstellen eines Generals, wenn genau eine eigene Armee ohne General gewählt ist. */
 export function generalPicker(c: Pick<WinCtx, 's' | 'esc' | 'fmt' | 'icon'>, id: number): string {
   const { s, esc, fmt } = c, p = s.player;
   const ok = canAppoint(s, p, id), full = generalCount(s, p) >= generalSlots(s, p);
   const why = ok ? '' : full ? t('generals', { n: generalCount(s, p), max: generalSlots(s, p) }) : t('bb_gold');
-  return `<p class="hint">${c.icon('Medal')} ${esc(t('genAppoint', { v: fmt(generalCost(s, p)) }))}</p><div class="row">${TRAITS.map((x) => `<button ${ok ? '' : 'disabled'} title="${esc([why, t('gtd_' + x)].filter(Boolean).join(' · '))}" data-cmd="${esc(JSON.stringify({ t: 'general', id, trait: x }))}">${esc(t('gt_' + x))}</button>`).join('')}</div>`;
+  return `<h3>${esc(t('genAppoint', { v: fmt(generalCost(s, p)) }))}</h3><div class="raise gens">${TRAITS.map((x) => `<button ${ok ? '' : 'disabled'} title="${esc([why, t('gtd_' + x)].filter(Boolean).join(' · '))}" data-cmd="${esc(JSON.stringify({ t: 'general', id, trait: x }))}">${artHtml(GEN_ART[x])}<b>${esc(t('gt_' + x))}</b><small>${esc(t('gtd_' + x))}</small></button>`).join('')}</div>`;
 }
 
 function military(c: WinCtx): string {
@@ -230,7 +232,7 @@ function military(c: WinCtx): string {
     const why = unitWhy(s, u), cost = recruitCost(s, p, size, u);
     return `<li>${artHtml(u)}<span class="grow"><b>${esc(t('u_' + u))}</b> <span class="hint">${esc(t('uHave', { n: s.armies.reduce((n, a) => n + (a.owner === p && (a.kind ?? 'inf') === u ? 1 : 0), 0) }))}</span><small>${esc(t('ud_' + u))}</small></span><button data-a="recruitKind" data-v="${i}" ${why || k.treasury < cost ? 'disabled' : ''} title="${esc(why || (k.treasury < cost ? t('bb_gold') : ''))}">${esc(why || `${t('raise')} (${fmt(cost)})`)}</button></li>`;
   }).join('');
-  const gens = s.armies.filter((a) => a.owner === p && a.gen).map((a) => `<li>${portraitHtml(a.gen!.name, a.gen!.trait, generalLevel(a.gen!.xp))}<button class="link grow" data-a="selArmy" data-v="${a.id}"><b>${esc(a.gen!.name)}</b> <span class="hint">${esc([a.gen!.trait, ...(a.gen!.extra ?? [])].map((x) => `${t('gt_' + x)}: ${t('gtd_' + x)}`).join(' · '))}</span></button><span>${esc(t('genLevel', { n: generalLevel(a.gen!.xp) }))}</span></li>`).join('');
+  const gens = s.armies.filter((a) => a.owner === p && a.gen).map((a) => `<li>${portraitHtml(a.gen!.name, a.gen!.trait, generalLevel(a.gen!.xp))}<button class="link grow" data-a="selArmy" data-v="${a.id}"><b>${esc(a.gen!.name)}</b> <span class="hint">${esc([a.gen!.trait, ...(a.gen!.extra ?? [])].map((x) => `${t('gt_' + x)}: ${t('gtd_' + x)}`).join(' · '))}</span></button><span>${esc(t('genLevel', { n: generalLevel(a.gen!.xp) }))}</span></li>`).join('') + captiveRows(c);
   const picked = [...c.armies].map((id) => s.armies.find((a) => a.id === id)).filter((a) => a && a.owner === p);
   const count: Record<StrikeKind, string> = { air: `${k.air ?? 0} / ${airCap(s, p)}`, missile: `${k.missiles ?? 0} / ${MISSILE_MAX}`, nuke: `${k.nukes ?? 0} / ${NUKE_MAX}` };
   const need: Record<StrikeKind, string> = { air: 'flight', missile: 'missiles', nuke: 'nuclear' };

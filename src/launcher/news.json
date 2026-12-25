@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-25-gefangene-generaele",
+    "date": "2026-12-25",
+    "image": "air",
+    "title": {
+      "de": "Gefangene Generäle",
+      "en": "Captured generals"
+    },
+    "text": {
+      "de": "Fällt eine Armee, gerät ihr General in Gefangenschaft. Kaufe ihn frei, hol ihn heraus oder tausche ihn gegen einen Gefangenen.",
+      "en": "When an army falls, its general is taken prisoner. Pay the ransom, attempt a rescue or arrange an exchange of prisoners."
+    }
+  },
+  {
+    "id": "2026-12-25-mehrere-fronten",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Krieg an mehreren Fronten",
+      "en": "War on several fronts"
+    },
+    "text": {
+      "de": "Kämpfen mehrere Länder gegen dich, brich den unwilligsten Gegner heraus: mit Gold, mit Gerüchten oder mit schnellen Siegen.",
+      "en": "When several countries fight you, break the least willing one out: with gold, with rumours or with quick victories."
+    }
+  },
+  {
     "id": "2026-12-25-kaufmannsrepublik",
     "date": "2026-12-25",
     "image": "sea",

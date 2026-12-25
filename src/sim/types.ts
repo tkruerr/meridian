@@ -285,6 +285,10 @@ export interface Alliance {
 
 export type MottoId = 'work' | 'unity' | 'guard' | 'mind';
 export interface YearMark { rank: number; cells: number; income: number; army: number; techs: number }
+export type CaptiveAct = 'pay' | 'raid' | 'hero' | 'sell' | 'quiz' | 'free' | 'swap' | 'wait' | 'ask';
+/** Gefangener General: `land` hält ihn (eigener) oder ist seine Heimat (fremder); ask: Frist der offenen Karte. */
+export interface Captive { gen: General; land: number; ask?: number }
+export type WedgeAct = 'buy' | 'rumor' | 'blow';
 export type PinchAct = 'yield' | 'route' | 'back' | 'wait';
 export type SqueezeAim = 'repar' | 'allies' | 'disarm';
 export type SqueezeAnswer = 'bear' | 'aid' | 'let' | 'buy' | 'warn';
@@ -364,6 +368,8 @@ export type GameEvent =
   | { type: 'cold'; how: ColdAct | Exclude<CrisisAct, 'none'> | 'case' | 'brink' | 'hot' | 'over' | 'thaw' | 'fall'; on: number; id?: ColdCase }
   | { type: 'peril'; how: 'start' | PerilAct; city: number; foe: number }
   | { type: 'squeeze'; how: 'start' | 'join' | 'hit' | 'leak' | 'cowed' | 'defied' | 'won' | 'stop' | 'fail' | 'off'; foe: number; by?: number }
+  | { type: 'captive'; how: 'lost' | 'caught' | 'home' | 'left' | 'dead' | Exclude<CaptiveAct, 'wait' | 'ask'>; name: string; c: number }
+  | { type: 'wedge'; how: 'start' | 'rumor' | 'blow' | 'out' | 'fail'; by?: WedgeAct; foe: number; lead: number }
   | { type: 'pinch'; how: 'start' | 'over' | 'off' | 'yield' | 'route' | 'back'; by: number }
   | { type: 'loom'; act: LoomAct; on: number }
   | { type: 'drill'; how: 'start' | 'done' | 'stop'; id: DrillKind }
@@ -505,6 +511,9 @@ export interface GameState {
   squeeze?: Squeeze; // laufender Handelskrieg (tradewar.ts)
   squeezeNext?: number;
   squeezed?: number[]; // wer in einem Handelskrieg eingelenkt hat
+  captives?: { own?: Captive; foe?: Captive; home?: General[]; next?: number }; // gefangene Generäle (captive.ts); home: befreit, noch ohne Armee
+  wedge?: { foe: number; lead: number; until: number; act?: 'rumor' | 'blow'; odds?: number; need?: number; won?: number }; // einen Gegner aus dem Bündnis brechen (wedge.ts)
+  wedgeNext?: number;
   pinch?: { by: number; loss: number; until: number; ask?: number; back?: number }; // Handelssperre gegen den Spieler (pinch.ts); ask: Frist der Karte, back: Einbuße des anderen
   pinchNext?: number;
   cleared?: { city: number; until: number }; // geräumte Stadt: Beim Fall ist nichts mehr zu zerstören
