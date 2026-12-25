@@ -494,3 +494,4 @@ body:has(.win,.saves) .log{visibility:hidden}
 /* Kräfte im Land mit Sprechern */
 .win .factions .portrait{align-self:flex-start}.win .demand>.portrait{float:left;margin:0 12px 6px 0}.win .demand::after{content:"";display:block;clear:both}
 @media (max-width:640px){.win ul.rows.factions li{flex-wrap:nowrap}}
+.win .demand:has(>.portrait){display:grid;grid-template-columns:56px 1fr;gap:0 12px}.win .demand>.portrait{grid-row:1/span 9;margin:0}.win .demand:has(>.portrait)>:not(.portrait){grid-column:2}.win .demand::after{content:none}
