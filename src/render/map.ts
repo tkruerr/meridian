@@ -10,6 +10,7 @@ import { TerrainLayer } from './terrain';
 import { FROM, bridges, drawRivers, riverLines, type River } from './rivers';
 import { drawTroops } from './troops';
 import { RIVER_NAMES } from '../data/rivers';
+import { drawTrenches } from './trenches';
 import { drawCityscape, drawDeposit, roadNet, type Road } from './cityscape';
 import { SeaLanes, drawLanes } from './sealanes';
 import { gfxLevel } from './quality';
@@ -109,6 +110,8 @@ export class MapView {
   private drawnMode = '';
   private drawnDiplo = -1;
   private worldW = 0;
+  private frontG = new Graphics();
+  private frontKey = '';
 
   async init(host: HTMLElement, s: GameState): Promise<void> {
     await this.app.init({ resizeTo: host, background: '#0a1422', antialias: true, preference: 'webgl', resolution: this.resolution(), autoDensity: true });
@@ -124,7 +127,7 @@ export class MapView {
 
     this.land = new TerrainLayer(s, CELL);
     this.seaLabels.alpha = 0.5;
-    this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.laneG, this.roadG, this.riverNames, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG);
+    this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.laneG, this.roadG, this.riverNames, this.frontG, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG);
     this.applyQuality();
     this.viewport.fit(true, worldW * 0.86, worldH * 0.6);
     this.viewport.moveCenter(worldW * 0.52, worldH * 0.36);
@@ -175,6 +178,7 @@ export class MapView {
     this.drawRivers();
     this.drawRiverNames();
     this.drawRoads(s);
+    this.drawFront(s);
     this.drawCities(s);
     this.drawRings();
     this.drawArmies(s, selectedArmies);
@@ -281,6 +285,17 @@ export class MapView {
     g.stroke({ color: 0xb9ad94, width: 4.4 * u, alpha: fade });
     for (const [x, y, q] of spans) for (const k of [-1, 1]) { const c = Math.cos(q), d = Math.sin(q), a0 = x - d * h * k * 0.75, b0 = y + c * h * k * 0.75; g.moveTo(a0 - c * l, b0 - d * l).lineTo(a0 + c * l, b0 + d * l); }
     g.stroke({ color: IVORY, width: 1.1 * u, alpha: fade });
+  }
+
+  /** Gräben und Trichter entlang der Fronten, nur aus der Nähe. */
+  private drawFront(s: GameState): void {
+    const scale = this.viewport.scale.x, on = scale > 2.2 && !this.low && s.wars.length > 0 && this.mode !== 'resources';
+    const vb = on ? this.viewport.getVisibleBounds() : null, pad = vb ? Math.max(vb.width, vb.height) * 0.3 : 0, pan = pad * 0.6;
+    const key = vb ? `${scale}|${s.ownerVersion}|${s.warVersion}|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : '';
+    if (key === this.frontKey) return;
+    this.frontKey = key;
+    this.frontG.clear();
+    if (vb) drawTrenches(this.frontG, s, { x: vb.x - pad, y: vb.y - pad, width: vb.width + pad * 2, height: vb.height + pad * 2 }, scale, CELL);
   }
 
   /** Reichweitenkreise für die Zielwahl (Radius in Zellen). */
