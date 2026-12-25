@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-grosse-landung",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Die große Landung",
+      "en": "The great landing"
+    },
+    "text": {
+      "de": "Wähle einen von drei Stränden, täusche den Gegner mit einem Scheinangriff und lande mit bis zu sechs Armeen auf einmal.",
+      "en": "Choose one of three beaches, deceive the enemy with a feint and land with up to six armies at once."
+    }
+  },
+  {
     "id": "2026-12-25-handelsroute",
     "date": "2026-12-25",
     "image": "land",
