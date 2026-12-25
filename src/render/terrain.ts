@@ -236,6 +236,9 @@ void main(){
         float hue = fract(r.z * 91.0 + r.x);
         vec3 leaf = mix(vec3(0.13, 0.25, 0.16), vec3(0.20, 0.36, 0.15), spring * 0.8);
         leaf = mix(leaf, hue < 0.4 ? vec3(0.62, 0.32, 0.09) : hue < 0.7 ? vec3(0.66, 0.47, 0.13) : vec3(0.48, 0.17, 0.09), autumn * step(0.18, r.y)); // ein Teil bleibt grün
+        float ang = atan(v.y, v.x) + r.x * 6.28;
+        if (taiga + mount * 0.8 > 0.35 + 0.5 * r.y) { rad *= 0.86 + 0.20 * cos(ang * 7.0); leaf = vec3(0.09, 0.21, 0.17); lit = lit * 0.6 + 0.5 - length(v) / rad * 0.7; } // Nadelbaum: dunkel und leicht gezackt
+        else if (max(lush, 1.0 - smoothstep(20.0, 27.0, abs(lat))) * step(0.72 - 0.6 * lush, hue) > 0.5) { rad *= 0.62 + 0.62 * abs(cos(ang * 2.5)); leaf = vec3(0.24, 0.42, 0.16); } // Palme: fünf Wedel
         vec3 crown = leaf * (1.0 + 0.45 * lit + 0.25 * (r.y - 0.5)) + col * 0.30 * (1.0 - 0.7 * snow);
         crown = mix(crown, vec3(0.93, 0.95, 0.97), snow * 0.85 * smoothstep(-0.05, 0.55, lit + (r.x - 0.5) * 0.4)); // Schnee auf der Lichtseite der Kronen
         col = mix(col, crown, crowns * 0.88 * smoothstep(rad + soft, rad - soft, length(v)));
