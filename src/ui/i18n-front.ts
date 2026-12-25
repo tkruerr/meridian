@@ -544,6 +544,9 @@ export const deFront = {
   fix_tax: 'Hier klicken und Steuern senken (+{{v}}).', fix_occ: 'Hier klicken und besetztem Land Selbstverwaltung geben (+{{v}}).', fix_rally: 'Hier klicken und Moral stärken (+{{v}}, kostet {{g}} Gold).', fix_course: 'Hier klicken und auf Wohlfahrt setzen (+{{v}}, kostet {{g}} Gold).',
   fix_buy1: 'Hier klicken und eine Einheit kaufen ({{g}} Gold am Tag).', fix_buy: 'Hier klicken und {{n}} Einheiten kaufen ({{g}} Gold am Tag).', fix_rest1: 'Hier klicken und eine Armee in die Kaserne schicken.', fix_rest: 'Hier klicken und {{n}} Armeen in die Kaserne schicken.', fix_raise: 'Hier klicken und Steuern erhöhen (+{{v}} % Einkommen).',
   sit_weary2: 'Kriegsmüdigkeit {{n}} %.', fix_weary: 'Hier klicken und Moral stärken (kostet {{g}} Gold).',
+  trBest: 'Bestes Paket', ripe_weary: 'Dein Volk ist kriegsmüde.', ripe_stab: 'Der Krieg macht dein Land unruhig.', ripe_money: 'Der Krieg kostet mehr, als du einnimmst.', ripe_many: 'Ein Feind weniger hilft an den anderen Fronten.', ripe_long: 'Der Krieg dauert schon über ein Jahr.', ripe_rich: 'Du hast klar die Oberhand.',
+  ripe_deal: 'Jetzt würde {{c}} einen guten Frieden unterschreiben: {{list}}.', ripe_plain: 'Jetzt würde {{c}} Frieden schließen.',
+  ofMore: 'Mehr fordern', ofMoreTip: 'Der Gegner würde auch einen besseren Vertrag für dich unterschreiben.',
 };
 
 export const enFront: typeof deFront = {
@@ -1090,4 +1093,7 @@ export const enFront: typeof deFront = {
   fix_tax: 'Click here to lower taxes (+{{v}}).', fix_occ: 'Click here to give occupied land self-rule (+{{v}}).', fix_rally: 'Click here to rally the people (+{{v}}, costs {{g}} gold).', fix_course: 'Click here to switch to welfare (+{{v}}, costs {{g}} gold).',
   fix_buy1: 'Click here to buy one unit ({{g}} gold a day).', fix_buy: 'Click here to buy {{n}} units ({{g}} gold a day).', fix_rest1: 'Click here to send one army to barracks.', fix_rest: 'Click here to send {{n}} armies to barracks.', fix_raise: 'Click here to raise taxes (+{{v}}% income).',
   sit_weary2: 'War weariness {{n}}%.', fix_weary: 'Click here to rally the people (costs {{g}} gold).',
+  trBest: 'Best package', ripe_weary: 'Your people are tired of war.', ripe_stab: 'The war is making your country restless.', ripe_money: 'The war costs more than you earn.', ripe_many: 'One enemy fewer helps on the other fronts.', ripe_long: 'The war has lasted more than a year.', ripe_rich: 'You clearly have the upper hand.',
+  ripe_deal: '{{c}} would now sign a good peace: {{list}}.', ripe_plain: '{{c}} would now make peace.',
+  ofMore: 'Ask for more', ofMoreTip: 'The enemy would also sign a better treaty for you.',
 };

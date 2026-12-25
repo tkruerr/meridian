@@ -4,6 +4,7 @@
 import { CLAIM_DAYS, DISARM_SHARE, REPAR_SHARE, TREATY_YEARS, ULT_DAYS, atWar, borderLand, cityLand, clauseCost, clauseGold, clauseOptions, clauseTech, isGive, aiAcceptsPeace, EAGER_DAYS, stillConfident, stillEager, enemiesOf, findWar, coldWar, massed, offeredDeal, rumpLand, treatyBudget, treatyRest, ultimatumAnswer, ultimatumBlock, ultimatumOptions, type Clause, type Command, type GameState } from '../sim';
 import { topicHtml } from './art';
 import { flagHtml } from './flags';
+import { bestTerms } from './harvest';
 import { t } from './i18n';
 import { landMap } from './planmap';
 import type { WinCtx } from './windows';
@@ -27,6 +28,8 @@ const clauseTip = (c: WinCtx, by: number, on: number, x: Clause) => t('cld_' + x
 /** Aufgeklappt steht die Verhandlung vor den übrigen Knöpfen, damit man nicht scrollen muss. */
 export const treatyFirst = (html: string, buttons: string): string[] => (open ? [html, buttons] : [buttons, html]);
 export function toggleTreaty(): void { open = !open; }
+/** Verhandlungstisch mit dem besten Paket öffnen; vorgelegt wird es erst mit „Vertrag vorlegen“. */
+export function fillBest(s: GameState, on: number): void { open = true; draftFor = on; draft = bestTerms(s, on) ?? []; }
 /** Klausel an- oder abwählen; v ist ihr Platz in der Liste der möglichen Klauseln. */
 export function toggleClause(s: GameState, on: number, v: number): void {
   if (draftFor !== on) { draftFor = on; draft = []; }
@@ -41,7 +44,7 @@ function treatyHtml(c: WinCtx, on: number): string {
   if (draftFor !== on) { draftFor = on; draft = []; }
   const opt = clauseOptions(s, p, on);
   draft = draft.filter((x) => opt.includes(x));
-  const budget = treatyBudget(s, p, on), rest = treatyRest(s, p, on, draft);
+  const budget = treatyBudget(s, p, on), rest = treatyRest(s, p, on, draft), best = bestTerms(s, on);
   const chip = (x: Clause) => {
     const v = clauseCost(s, p, on, x), had = draft.includes(x);
     return `<button data-a="clause" data-v="${opt.indexOf(x)}" aria-pressed="${had}" title="${esc(clauseTip(c, p, on, x))}"><span>${esc(clauseText(c, p, on, x))}</span><b class="${isGive(x) ? 'good' : !had && v > rest ? 'bad' : ''}">${isGive(x) ? '+' : '−'}${v}</b></button>`;
@@ -53,7 +56,7 @@ function treatyHtml(c: WinCtx, on: number): string {
     <h4>${esc(t('trWant'))}</h4><div class="clauses">${opt.filter((x) => !isGive(x)).map(chip).join('')}</div>
     ${gives.length ? `<h4>${esc(t('trGive'))}</h4><div class="clauses">${gives.map(chip).join('')}</div>` : ''}<span class="seal">${c.icon('Star')}</span></div>
     ${stillEager(s, findWar(s, p, on)!, on) ? `<p class="hint">${esc(t('trEager', { c: c.name(on), d: EAGER_DAYS }))}</p>` : stillConfident(s, findWar(s, p, on)!, on) ? `<p class="hint">${esc(t('trSure', { c: c.name(on) }))}</p>` : ''}
-    <div class="row">${cmd(c, `${c.icon('Handshake')}${esc(t('trSend'))}`, { t: 'treaty', target: on, list: draft }, rest < 0, rest < 0 ? t('trNo', { v: -rest }) : t('trYes'))}</div>
+    <div class="row">${cmd(c, `${c.icon('Handshake')}${esc(t('trSend'))}`, { t: 'treaty', target: on, list: draft }, rest < 0, rest < 0 ? t('trNo', { v: -rest }) : t('trYes'))}${best && best.length && (best.length !== draft.length || best.some((x) => !draft.includes(x))) ? `<button data-a="harvest" data-v="${on}">${c.icon('Star')}${esc(t('trBest'))}</button>` : ''}</div>
     <p class="hint ${rest < 0 ? 'bad' : 'good'}">${esc(rest < 0 ? t('trNo', { v: -rest }) : t(draft.length ? 'trYes' : 'trPlain'))}</p>`;
 }
 

@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-ernte",
+    "date": "2026-12-25",
+    "image": "dawn",
+    "title": {
+      "de": "Kriege im richtigen Moment beenden",
+      "en": "End wars at the right moment"
+    },
+    "text": {
+      "de": "Die Lage sagt dir, wann ein Gegner einen guten Frieden unterschreiben würde und warum es sich lohnt. Am Verhandlungstisch stellt „Bestes Paket“ zusammen, was er höchstens hergibt, und bietet er dir zu wenig, forderst du mehr.",
+      "en": "The situation panel tells you when an enemy would sign a good peace and why it pays off. At the negotiating table, Best package collects the most they will give, and if they offer you too little, you can ask for more."
+    }
+  },
+  {
     "id": "2026-12-25-abhilfe",
     "date": "2026-12-25",
     "image": "land",
