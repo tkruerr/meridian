@@ -135,6 +135,7 @@ button.opt[aria-pressed=true] b,button.opt[aria-pressed=true] em{color:var(--gol
 .side ul.sit{margin:4px 0 8px}
 .side ul.sit li{padding:4px 0 4px 11px;border-left:3px solid var(--navy-3);margin:4px 0;font-size:14px}
 .side ul.sit li.good{border-left-color:var(--good);color:var(--ink)}.side ul.sit li.bad{border-left-color:var(--war)}
+.side .more{display:block;margin:0 0 8px;min-height:32px;font-size:13px;color:var(--gold-2)}
 .side ul.sit button.link{text-align:left;min-height:0;padding:1px 0;color:inherit}
 .side ul.wars{margin:4px 0 10px}
 .side ul.wars li{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line)}

@@ -24,6 +24,7 @@ import { straitSituation, straitTip } from './ui/strait';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
 import { ringSituation } from './ui/ring';
+import { pickLines } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
 import { schemeSituation } from './ui/warplan';
@@ -1270,6 +1271,7 @@ function act(a: string, v: number) {
     case 'win': win = v >= 0 && win !== WINDOWS[v] ? WINDOWS[v] : ''; if (win) { savesOpen = false; rankOpen = false; } break;
     case 'goCell': centerOn(v); if (innerWidth <= 1000) win = ''; break; // auf kleinen Schirmen verdeckt das Fenster die Karte
     case 'goCity': centerOn(s.cities![v].cell); break;
+    case 'moreSit': moreSit = !moreSit; break;
     case 'look': centerOn(v); view.markTarget(v); win = ''; break;
     case 'openCity': openCity = openCity === v ? -1 : v; if (openCity >= 0) centerOn(s.cities![v].cell); break;
     case 'allCities': allCities = !allCities; break;
@@ -2073,6 +2075,7 @@ function unrestHint(c: number): string {
   return `<p class="hint">${esc(t('unrestCalm', { date: fdate(k.fellOn + INTEGRATE_DAYS) }))}</p>`;
 }
 
+let moreSit = false; // ganze Liste der Lage zeigen
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
   const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
@@ -2143,7 +2146,8 @@ function situation(): string {
   // Im Frieden eine Richtung vorschlagen: ein schwächerer Nachbar als Ziel, sonst ein möglicher Bündnispartner
   if (!s.wars.some((w) => w.a === p || w.b === p) && !s.result) {
     let target = -1, best = Infinity;
-    for (const n of s.stats[p].neighbors) {
+    const fit = k.treasury >= 0 && (k.stab ?? 60) >= 40 && (k.weary ?? 0) < 0.5; // ein wankendes Land soll keinen Krieg vorgeschlagen bekommen
+    if (fit) for (const n of s.stats[p].neighbors) {
       const w = strengthWord(n, p);
       if (!s.countries[n].alive || (w !== 'str_muchWeaker' && w !== 'str_weaker') || !canDeclareWar(s, p, n) || allied(s, p, n) || s.countries[n].overlord === p) continue;
       const v = s.stats[n].armyStrength + s.countries[n].manpower * 0.3;
@@ -2165,13 +2169,15 @@ function situation(): string {
   if (canInvest(s, p) && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
   if (!k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });
   if (!items.length) return '';
-  const rows = items.slice(0, 7).map((x) => {
+  // Warnungen zuerst, dann Laufendes, dann Vorschläge. Was nicht passt, steht hinter einem Knopf, statt still wegzufallen.
+  const { list, rest } = pickLines(items, moreSit);
+  const rows = list.map((x) => {
     const sign = x.c !== undefined ? flagHtml(s.countries[x.c]) : icon(x.a !== undefined ? 'Shield' : x.w ? (W_ICON[x.w] as keyof typeof ICONS) : 'Lightbulb');
     const act = x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;
     const body = `${sign}<span>${esc(x.text)}</span>`;
     return `<li class="${x.cls}">${act ? `<button class="link" data-a="${act[0]}" data-v="${act[1]}">${body}</button>` : body}</li>`;
   }).join('');
-  return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2><ul class="sit">${rows}</ul>`;
+  return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2><ul class="sit">${rows}</ul>${rest ? `<button class="link more" data-a="moreSit" aria-expanded="${moreSit}">${esc(moreSit ? t('sit_less') : t(rest === 1 ? 'sit_more1' : 'sit_more', { n: rest }))}</button>` : ''}`;
 }
 
 /** Eigene Armeen als Liste: verlässlicher Auswahlweg auf dem Handy, wo Marker klein sind. */
