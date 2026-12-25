@@ -78,7 +78,7 @@ export function actCold(s: GameState, act: ColdAct): boolean {
   return true;
 }
 
-export const CRISIS_DAYS = 30, CRISIS_GAP = 540, MEDIATE_DAYS = 30, MEDIATE_HEAT = -25, MEDIATE_REL = 10, MEDIATE_MIN = -30;
+export const CRISIS_DAYS = 30, CRISIS_GAP = 540, MEDIATE_DAYS = 30, MEDIATE_HEAT = -25, MEDIATE_REL = 10, MEDIATE_MIN = -65;
 export const LOYAL_HEAT = 6, LOYAL_REL = 20, OUT_TRUCE = 730, OUT_REL = -25;
 /** Karte „Am Rand des Krieges“ (nur Spieler). */
 export const crisisOpen = (s: GameState): boolean => !!s.cold && !s.cold.hot && (s.cold.crisis ?? -1) >= s.day && s.player >= 0 && s.countries[s.player].alive && !s.exile;
