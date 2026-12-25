@@ -290,6 +290,8 @@ Inseln sind nicht mehr sicher: Mit klarer Übermacht plant ein Bot auch Landunge
 
 Sammelst du Truppen an einer Grenze, bemerkt das Land den Aufmarsch: Es rüstet auf, sichert die Stelle und sucht Verbündete. Wer überraschen will, greift schnell an.
 
+Großmächte **werben um kleine, freie Länder**, um ihren Erzrivalen zu schwächen: Sie bieten Gold und garantieren ein Jahr lang die Unabhängigkeit, der Rivale nimmt die Zusage übel. Wer mehr verlangt, bekommt einen Nachschlag, ein Gegenangebot des Rivalen oder eine beleidigte Absage. In 24 Testpartien mit kleinen Ländern blieben mit Zusage 10 sieben Jahre lang frei, ohne Angebote 7 (`src/sim/woo.ts`).
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.

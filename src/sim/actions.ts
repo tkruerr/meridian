@@ -78,6 +78,7 @@ import type { AfterId, CaptureId, NeedId, MottoId, SummitAsk, SummitTone, Vassal
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
+import { answerWoo, type WooAnswer } from './woo';
 import { foundLeague, answerLeague, fundLeague, joinLeague, quitLeague, setFocus, unite } from './league';
 import { buyShield, endShield, isNeutral, setNeutral } from './shield';
 import { appoint, attackFactorBase, isFleet, UNITS } from './units';
@@ -187,6 +188,7 @@ export type Command =
   | { t: 'answerPlea'; help: boolean }
   | { t: 'cover'; target: number }
   | { t: 'answerLeague'; yes: boolean }
+  | { t: 'answerWoo'; answer: WooAnswer }
   | { t: 'surrender'; target: number }
   | { t: 'answerYield'; yes: boolean }
   | { t: 'plea'; target: number; foe: number }
@@ -404,6 +406,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && answerPlea(s, cmd.help);
     case 'cover':
       return askCover(s, who, cmd.target);
+    case 'answerWoo':
+      return who === s.player && answerWoo(s, cmd.answer);
     case 'answerLeague':
       return who === s.player && answerLeague(s, cmd.yes);
     case 'surrender':
