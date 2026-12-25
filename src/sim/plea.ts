@@ -34,7 +34,7 @@ export function pleaBlock(s: GameState, by: number, ally: number, foe: number): 
 export function plea(s: GameState, by: number, ally: number, foe: number): boolean {
   if (pleaBlock(s, by, ally, foe) !== '') return false;
   s.countries[by].nextPlea = s.day + PLEA_DAYS;
-  openWar(s, ally, foe);
+  openWar(s, ally, foe).help = by;
   addRelation(s, by, ally, -PLEA_COST);
   s.events.push({ type: 'callToArms', ally, helps: by, against: foe });
   return true;

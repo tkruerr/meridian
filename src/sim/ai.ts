@@ -2,7 +2,7 @@
 // Haushalt in ai-economy.ts, Heerführung und Kriegsplanung in ai-war.ts, Handel und Waffen in ai-world.ts.
 
 import { MAX_ALLIANCES, OVEREXTENSION_LIMIT, THREAT_NOTICE, TRIBUTE_POWER_RATIO, VASSAL_DEMAND_SCORE, WAR_GRACE_DAYS, overextension } from './balance';
-import { annex, annexCost, canAnnex, canVassalize, aiAcceptsPeace, stillConfident, offerPeace, orderMove, teleportHome, territoryScore, warScore } from './actions';
+import { annex, annexCost, canAnnex, canVassalize, aiAcceptsPeace, stillConfident, standsBy, offerPeace, orderMove, teleportHome, territoryScore, warScore } from './actions';
 import { aiDiplomacy, offerDue, power, seekAlliance } from './ai-diplomacy';
 import { govern, raiseArmies, spend } from './ai-economy';
 import { DEFAULT_PARAMS, paramsOf, type AiParams } from './ai-params';
@@ -87,7 +87,7 @@ function think(s: GameState, id: number, p: AiParams): void {
   for (const e of enemies) {
     const w = findWar(s, id, e);
     if (w && s.cities && e === s.player && harshTerms(s, w, id)) continue;
-    if (!w || !offerDue(s, w, e, 60, 60)) continue;
+    if (!w || !offerDue(s, w, e, 60, 60) || standsBy(s, w, id)) continue;
     const score = warScore(s, w, id), age = s.day - w.start, terr = territoryScore(w, id);
     // Fast besiegt: lieber die Unterwerfung abwarten (aiDiplomacy fordert sie), statt mit einem Stück Land zufrieden zu sein
     if (score >= VASSAL_DEMAND_SCORE && age < 500 && canVassalize(s, id, e)) continue;
