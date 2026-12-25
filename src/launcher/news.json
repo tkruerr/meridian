@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-kredite",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Kredite und Tipps",
+      "en": "Loans and tips"
+    },
+    "text": {
+      "de": "Leih dir Gold bei reichen Ländern oder verleih es selbst. Tipps zeigen dir im passenden Moment, was dein Land alles kann.",
+      "en": "Borrow gold from rich countries or lend your own. Tips show you at the right moment what your country can do."
+    }
+  },
+  {
     "id": "2026-12-25-herausforderungen",
     "date": "2026-12-25",
     "image": "air",

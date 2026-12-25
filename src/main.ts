@@ -6,6 +6,7 @@ import '@fontsource/barlow-semi-condensed/latin-ext-400.css';
 import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
+import { FEATURES, FEATURE_GAP, featureTip } from './ui/tips';
 import { bestStars, challengeList, challengeText, keepStars, starsHtml } from './ui/challenge';
 import { createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone } from 'lucide';
 import { loadScenario } from './data/scenario';
@@ -120,12 +121,14 @@ const pauseOn: Record<PauseKey, boolean> = (() => {
 })();
 function savePause() { try { localStorage.setItem('meridian.pause', JSON.stringify(pauseOn)); } catch { /* egal */ } }
 // Tipps beim ersten Mal: erscheinen einmal, wenn eine Lage zum ersten Mal eintritt (gemerkt im Browser)
-type TipKey = 'war' | 'besieged' | 'armyLost' | 'manpower' | 'threat' | 'vassal' | 'weary' | 'restless' | 'gold';
+type TipKey = `f_${string}` | 'war' | 'besieged' | 'armyLost' | 'manpower' | 'threat' | 'vassal' | 'weary' | 'restless' | 'gold';
 let tipOpen: TipKey | null = null;
 const tipsSeen: Set<string> = (() => { try { return new Set(JSON.parse(localStorage.getItem('meridian.tips') || '[]')); } catch { return new Set(); } })();
-function showTip(k: TipKey) {
+let tipWin: WindowId | null = null; // Fenster, das der Tipp öffnen kann
+let tipDay = 0; // Tag des letzten Tipps zu einer Möglichkeit
+function showTip(k: TipKey, w: WindowId | null = null) {
   if (s.exile || tipOpen || introOpen || tipsSeen.has(k)) return;
-  tipOpen = k;
+  tipOpen = k; tipWin = w;
   tipsSeen.add(k);
   try { localStorage.setItem('meridian.tips', JSON.stringify([...tipsSeen])); } catch { /* egal */ }
   render();
@@ -1086,6 +1089,7 @@ function act(a: string, v: number) {
     case 'skill': skill = v; break;
     case 'rank': rankOpen = !rankOpen; if (rankOpen) win = ''; break;
     case 'tipOk': tipOpen = null; break;
+    case 'tipGo': if (tipWin) { win = tipWin; savesOpen = rankOpen = false; } tipOpen = null; break;
     case 'newsOk': newsOpen = false; try { localStorage.setItem('meridian.news', NEWS_ID); } catch { /* egal */ } break;
     case 'intro': introOpen = false; try { localStorage.setItem('meridian.intro', '1'); } catch { /* egal */ } break;
     case 'diplo': view.mode = view.mode === 'diplomacy' ? 'political' : 'diplomacy'; break;
@@ -1167,7 +1171,8 @@ function pruneSel() { for (const id of [...selected]) if (!s.armies.some((a) => 
 /** Prüft, ob gerade eine Lage zum ersten Mal eintritt, für die es einen Tipp gibt. */
 function checkTips() {
   const p = s.player;
-  if (p < 0 || s.exile || gameOver || tipOpen || introOpen || tipsSeen.size >= TIP_COUNT) return;
+  if (p < 0 || s.exile || gameOver || tipOpen || introOpen) return;
+  if (tipsSeen.size >= TIP_COUNT + FEATURES.length) return;
   const k = s.countries[p];
   const wars = s.wars.filter((w) => w.a === p || w.b === p);
   if (capitalBesieged(s, p)) return showTip('besieged');
@@ -1178,6 +1183,9 @@ function checkTips() {
   if (!wars.length && !k.building && k.treasury > 3 * projectCost(s, p)) return showTip('gold');
   if (wars.length) showTip('war');
   if (k.manpower < MIN_RECRUIT_UI && s.stats[p].armies > 0) showTip('manpower');
+  if (s.day % 5 || tipOpen || win || selected.size || (tipDay > 0 && Math.abs(s.day - tipDay) < FEATURE_GAP)) return;
+  const f = featureTip(s, tipsSeen);
+  if (f) { tipDay = s.day; showTip(`f_${f.id}`, f.w); }
 }
 const TIP_COUNT = 9;
 const MIN_RECRUIT_UI = 2000;
@@ -1237,7 +1245,7 @@ function render() {
     }
     if (side || card) parts.push(`<div class="right">${card}${side ? `<div class="side">${side}</div>` : ''}</div>`);
     if (rankOpen) parts.push(rankPanel());
-    if (tipOpen && !introOpen && !gameOver) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row"><button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
+    if (tipOpen && !introOpen && !gameOver) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row">${tipWin ? `<button data-a="tipGo">${icon(W_ICON[tipWin] as keyof typeof ICONS)}${esc(t('tipShow'))}</button>` : ''}<button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
     if (introOpen && !gameOver) parts.push(`<div class="intro" role="note"><h2>${esc(t('introTitle'))}</h2><ol>${[1, 2, 3, 4, 5].map((i) => `<li>${planHtml('in_' + i)}<span>${esc(t((touchUI() && i !== 2 && i !== 4 ? 'introT' : 'intro') + i))}</span></li>`).join('')}</ol><div class="row"><button data-a="intro" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
     if (view.mode === 'diplomacy' && s.player >= 0) parts.push(diploLegend());
     else if (view.mode !== 'political' && view.mode !== 'diplomacy') parts.push(mapLegend());

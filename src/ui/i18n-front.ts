@@ -131,6 +131,17 @@ export const deFront = {
   loForgive: 'Schulden erlassen', loForgiveHint: 'Du verzichtest auf den Rest. Beziehungen +35.', up_loan: 'Kreditraten {{v}}', inc_loan: 'Kreditraten {{v}}',
   ev_loan_in: 'Kredit von {{c}} erhalten', ev_loan_out: 'Kredit an {{c}} vergeben', ev_loan_paid: 'Kredit von {{c}} abbezahlt', ev_loan_back: '{{c}} hat den Kredit zurückgezahlt', ev_loan_stop: 'Du stellst die Zahlungen an {{c}} ein', ev_loan_lost: '{{c}} ist zahlungsunfähig, dein Kredit ist verloren',
   ev_loan_forgive: 'Du erlässt {{c}} die Schulden', ev_loan_voidb: 'Deine Schulden bei {{c}} sind hinfällig', ev_loan_voida: 'Dein Kredit an {{c}} ist verloren',
+  tipShow: 'Zeig es mir',
+  tip_f_ambition: 'Gib deinem Land ein großes Ziel. Unter „Aufträge“ wählst du ein Reichsziel. Wer es erreicht, bekommt einen Vorteil für das ganze Spiel.',
+  tip_f_era: 'Alle vier Jahre werden Titel vergeben. Wähle im ersten Jahr einer Epoche einen Schwerpunkt, in dem du vorn landen kannst. Die besten fünf bekommen ein dauerhaftes Erbe.',
+  tip_f_faction: 'Eine Kraft im Land stellt eine Forderung. Versprich sie nur, wenn du sie halten kannst: Zufriedene Kräfte bringen Vorteile, verärgerte schaden dir.',
+  tip_f_insight: 'Technologien lassen sich beschleunigen. Bei jeder steht im Forschungsfenster ein Geistesblitz: Erfüllst du die kleine Aufgabe, ist ein Teil der Forschung geschenkt.',
+  tip_f_role: 'Eine deiner Städte kann eine Rolle bekommen, etwa Bollwerk an der Grenze oder Messestadt im Landesinneren. Die Plätze sind knapp, die Lage auf der Karte entscheidet.',
+  tip_f_loan: 'Knapp bei Kasse? Im Fenster „Handel“ leihst du dir Gold und zahlst es über zwei Jahre zurück. Mit guten Beziehungen wird es billiger.',
+  tip_f_shield: 'Kleine Länder leben gefährlich. Im Fenster „Staat“ kannst du dich neutral erklären oder eine Schutzmacht suchen, die für dich eintritt.',
+  tip_f_league: 'Du hast genug Freunde für einen eigenen Staatenbund. Gründe ihn im Weltrat. Hält er zusammen, können sich Mitglieder dir später friedlich anschließen.',
+  tip_f_spy: 'Deine Agenten sind bereit. Sie stehlen Technologien, sabotieren oder schüren Unruhe. Fliegen sie auf, leiden die Beziehungen.',
+  tip_f_wonder: 'Du kannst ein Weltwunder bauen. Jedes gibt es nur einmal auf der Welt, und wer deine Stadt erobert, bekommt es mit.',
 };
 
 export const enFront: typeof deFront = {
@@ -264,4 +275,15 @@ export const enFront: typeof deFront = {
   loForgive: 'Forgive debt', loForgiveHint: 'You waive the rest. Relations +35.', up_loan: 'loan payments {{v}}', inc_loan: 'loan payments {{v}}',
   ev_loan_in: 'Loan received from {{c}}', ev_loan_out: 'Loan granted to {{c}}', ev_loan_paid: 'Loan from {{c}} paid off', ev_loan_back: '{{c}} has repaid the loan', ev_loan_stop: 'You stop paying {{c}}', ev_loan_lost: '{{c}} is insolvent, your loan is lost',
   ev_loan_forgive: 'You forgive the debt of {{c}}', ev_loan_voidb: 'Your debt to {{c}} is void', ev_loan_voida: 'Your loan to {{c}} is lost',
+  tipShow: 'Show me',
+  tip_f_ambition: 'Give your country a great goal. Pick an ambition under “Missions”. Reaching it grants a benefit for the whole game.',
+  tip_f_era: 'Titles are awarded every four years. In the first year of an era, choose a focus in which you can finish near the top. The best five receive a permanent legacy.',
+  tip_f_faction: 'A force at home is making a demand. Only promise what you can keep: content forces bring benefits, angry ones hurt you.',
+  tip_f_insight: 'Technologies can be sped up. Each one has an insight in the research window: complete the small task and part of the research is free.',
+  tip_f_role: 'One of your cities can take on a role, such as a bulwark at the border or a trade fair city inland. Slots are scarce, and location on the map decides.',
+  tip_f_loan: 'Short of cash? Borrow gold in the “Trade” window and pay it back over two years. Good relations make it cheaper.',
+  tip_f_shield: 'Small countries live dangerously. In the “State” window you can declare neutrality or find a protector who will stand up for you.',
+  tip_f_league: 'You have enough friends to found your own league. Do so in the World Council. If it holds together, members can later join you peacefully.',
+  tip_f_spy: 'Your agents are ready. They steal technology, sabotage or stir up unrest. If they are caught, relations suffer.',
+  tip_f_wonder: 'You can build a wonder. Each exists only once in the world, and whoever conquers your city takes it over.',
 };
