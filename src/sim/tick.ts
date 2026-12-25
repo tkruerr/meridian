@@ -36,6 +36,7 @@ import { inheritWonders, wonderStep } from './wonders';
 import { ambitionStep } from './ambition';
 import { settleStep } from './occupation';
 import { crisisStep } from './crisis';
+import { eraStep } from './era';
 import { factionStep } from './faction';
 import { missionStep } from './missions';
 import { BLOCKADE_INTERVAL, blockadeStep, fleetStep } from './navy';
@@ -89,6 +90,7 @@ function worldSteps(s: GameState): void {
   wonderStep(s);
   missionStep(s);
   factionStep(s);
+  eraStep(s);
   ambitionStep(s);
   crisisStep(s);
   settleStep(s);

@@ -17,7 +17,7 @@ import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
-  ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
+  ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
@@ -403,6 +403,10 @@ function handleEvents(evs: GameEvent[]) {
       }
       case 'neutral': if (e.country === p) { key = e.on ? 'ev_neutral' : 'ev_neutralEnd'; cls = 'good'; } break;
       case 'insight': key = 'ev_insight'; keys = { tech: 'tech_' + e.tech }; cls = 'good'; break;
+      case 'era':
+        if (e.what === 'title') { key = 'ev_era_title'; keys = { id: 'er_' + e.id }; ids = { c: e.country }; cls = e.country === p ? 'good' : ''; }
+        else { key = 'ev_era_' + e.what; keys = { id: 'er_' + e.id }; raw = { n: String(e.place) }; cls = e.what === 'legacy' ? 'good' : e.what === 'miss' ? 'bad' : ''; }
+        break;
       case 'demand': key = 'ev_dm_' + e.how; keys = { f: 'fa_' + e.f }; raw = { d: demandText(e.id, s.factions?.demand?.goal ?? 0) , v: fmt(e.gold) }; cls = e.how === 'kept' ? 'good' : e.how === 'broken' ? 'bad' : ''; break;
       case 'mission': key = 'ev_mission'; keys = { m: 'rw_' + e.reward }; gold = e.reward === 'gold' ? missionGold(s) : undefined; cls = 'good'; break;
       case 'course': if (e.country === p) { key = 'ev_course'; keys = { course: 'c_' + e.course }; cls = 'good'; } break;
@@ -488,6 +492,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'pocket': return e.by === p ? 'triumph' : e.owner === p ? 'alarm' : null;
     case 'strikeHome': return e.country === p ? 'alarm' : null;
     case 'motion': return 'notify';
+    case 'era': return e.country === p && (e.what === 'title' || e.what === 'legacy') ? 'triumph' : null;
     case 'demand': return e.how === 'new' ? 'notify' : e.how === 'kept' ? 'triumph' : null;
     case 'mission': case 'insight': return 'triumph';
     default: return null;
@@ -1786,6 +1791,7 @@ function situation(): string {
     if (big.some((i) => buildBlock(s, p, i, 'factory') === '' || buildBlock(s, p, i, 'university') === '')) items.push({ cls: 'good', text: t('sit_city'), w: 'cities' });
     if (pactsOf(s, p).length < pactSlots(s, p) && s.countries.some((x) => x.alive && pactBlock(s, p, x.id) === '')) items.push({ cls: 'good', text: t('sit_pact'), w: 'trade' });
   }
+  if (focusBlock(s, p) === '' && s.day - s.era!.from > 20) items.push({ cls: 'good', text: t('sit_era'), w: 'missions' });
   if (s.factions?.demand && !s.factions.demand.yes) items.unshift({ cls: 'good', text: t('sit_demand', { f: t('fa_' + s.factions.demand.f) }), w: 'state' });
   if (canInvest(s, p) && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
   if (!k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });

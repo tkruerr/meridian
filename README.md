@@ -140,6 +140,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Kräfte im Land** (Fenster „Staat“): Militär, Wirtschaft, Volk und Wissenschaft beurteilen deine Politik auf einer Skala von 0 bis 100. Ab 70 hilft dir eine Kraft, bis 30 schadet sie dir. Etwa einmal im Jahr stellt eine von ihnen eine Forderung mit Frist. Eine gehaltene Zusage bringt Stimmung und Gold, eine gebrochene kostet mehr als eine Absage, und jede Zusage verärgert eine andere Kraft.
 
+**Epochen** (Fenster „Aufträge“): Alle vier Jahre vergleicht sich die Welt in Macht, Aufschwung, Wissen, Ansehen und Baukunst. Der Beste trägt den Titel samt Vorteil bis zur nächsten Epoche. Im ersten Jahr wählst du einen Schwerpunkt: Unter den ersten fünf wird daraus ein bleibendes Erbe, hinter Platz 25 verlierst du Stabilität. Jedes Erbe gibt es nur einmal.
+
 Vasallen lassen sich nach 3 Jahren eingliedern, solange sie keine eigenen Kriege führen („Eingliedern“ im Panel des Vasallen): Land, Armeen und Kasse gehen an dich, das kostet ein Jahreseinkommen des Vasallen. Die KI macht das gelegentlich auch. Die Zeile „Treue“ zeigt, ob ein Vasall sich losreißen will: Das tut er ab 80 % deiner Stärke, wenn die Beziehung unter +10 liegt.
 
 ### Welt und Siegziele

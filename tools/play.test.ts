@@ -22,10 +22,11 @@ it('Partie', () => {
   for (let d = 1; d <= 365 * Number(process.env.YEARS ?? 6) && k.alive; d++) {
     tick(s);
     let hit = false;
-    for (const e of s.events as unknown as Record<string, unknown>[]) if ((Object.values(e).includes(p) || e.type === 'demand') && !['trade', 'relationsImproved'].includes(e.type as string)) { const q = e.type + (e.phase || e.how ? ':' + (e.phase ?? e.how) : ''); n[q] = (n[q] ?? 0) + 1; hit = true; }
+    for (const e of s.events as unknown as Record<string, unknown>[]) if ((Object.values(e).includes(p) || e.type === 'demand') && !['trade', 'relationsImproved'].includes(e.type as string)) { const q = e.type + (e.phase || e.how || e.what ? ':' + (e.phase ?? e.how ?? e.what) + (e.type === 'era' ? `:${e.id}:${e.place}` : '') : ''); n[q] = (n[q] ?? 0) + 1; hit = true; }
     if (!hit) idle++;
     if (d % 5) continue;
     const st = s.stats[p], foes = enemiesOf(s, p);
+    if (s.era && !s.era.focus && s.day - s.era.from > 200) do_({ t: 'eraFocus', id: ((process.env.FOCUS ?? 'works').split(',')[s.era.n - 1] ?? 'lore') as 'works' });
     if (s.factions?.demand && !s.factions.demand.yes) do_({ t: 'demand', yes: process.env.DEMAND !== 'no' });
     if (s.dilemma) do_({ t: 'dilemma', opt: s.day % 2 });
     if (process.env.LEAGUE) {
@@ -66,6 +67,7 @@ it('Partie', () => {
     }
     if (d % 365 === 0) note();
   }
+  out.push(`Epochen: Erbe ${s.era?.legacy ?? '-'}, Titel ${JSON.stringify(s.era?.titles)}`);
   out.push(k.alive ? 'lebt' : `untergegangen an Tag ${s.day}`);
   fs.writeFileSync(`play-${tag}.txt`, out.join('\n') + '\n');
 }, 600000);
