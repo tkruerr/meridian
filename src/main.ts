@@ -847,7 +847,8 @@ function focusCountry(c: number) {
   const tall = vp.screenHeight > vp.screenWidth ? (1.4 * vp.screenHeight) / vp.worldHeight : 0;
   const scale = Math.min(1.6, Math.max(vp.scale.x, (vp.screenWidth * 0.25) / w, tall));
   const cap = s.countries[c].capital;
-  view.viewport.animate({ position: { x: (cap % s.W + 0.5) * CELL, y: (Math.floor(cap / s.W) + 0.5) * CELL }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
+  const dy = tall ? (vp.screenHeight * 0.18) / scale : 0; // Handy: unten liegt der Steckbrief
+  view.viewport.animate({ position: { x: (cap % s.W + 0.5) * CELL, y: (Math.floor(cap / s.W) + 0.5) * CELL + dy }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
 /** Länderwahl: auf das Land fliegen und es neben (Handy: über) den Steckbrief rücken. */
@@ -1078,6 +1079,7 @@ function act(a: string, v: number) {
       if (dilemmaPaused && speed === 0) setSpeed(lastSpeed);
       dilemmaPaused = false;
       break;
+    case 'dlShow': selected.clear(); view.selectedCountry = -1; view.invalidate(); break;
     case 'pick': view.selectedCountry = v; view.invalidate(); showPick(v); break;
     case 'auto': {
       const on = !s.armies.filter((a) => selected.has(a.id)).every((a) => a.auto);
@@ -1116,10 +1118,11 @@ const TIP_COUNT = 9;
 const MIN_RECRUIT_UI = 2000;
 
 /** Offene Entscheidung des Reichs: zwei Knöpfe, die erste Wahl kann Gold kosten. */
-function dilemmaCard(): string {
+function dilemmaCard(fold = false): string {
   const d = s.dilemma!;
   const g = dilemmaGain(s, d);
   const v = { c: d.other >= 0 ? name(d.other) : '', gold: fmt(g.gold), men: fmt(g.men), cost: fmt(dilemmaCost(s, d)) };
+  if (fold) return `<button class="offer fold" data-a="dlShow">${topicHtml(d.kind)}<b>${esc(t('dl_' + d.kind, v))}</b>${icon('Plus')}</button>`;
   // Die neuen Entscheidungen nennen ihre Wirkungen direkt auf dem Knopf
   const fx = (opt: number) => { const e = dilemmaEffects(d, opt); return e ? `<small>${esc([effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, fmt), hasSequel(d.kind, opt) ? t('storyMore') : ''].filter(Boolean).join(', '))}</small>` : ''; };
   return `<div class="offer dilemma" role="dialog">${topicHtml(d.kind)}${storyDef(d.kind) ? `<span class="hint">${esc(t(storyDef(d.kind)!.start ? 'storyNew' : 'storyGoesOn'))}</span>` : ''}<b>${esc(t('dl_' + d.kind, v))}</b><span class="hint">${esc(t('dlt_' + d.kind, v))} ${esc(t('dl_until', { date: fdate(d.until) }))}</span>
@@ -1158,7 +1161,11 @@ function render() {
       card = `<div class="offer" role="dialog">${flagHtml(s.countries[o.from], 'big')}<p>${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}</p><button data-a="${yes}" aria-pressed="true" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button><button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`;
     }
     else if (s.ultimata?.some((u) => u.to === s.player) && !gameOver) card = ultimatumCard(winCtx());
-    else if (s.dilemma && !gameOver && s.player >= 0) card = dilemmaCard();
+    else if (s.dilemma && !gameOver && s.player >= 0) {
+      // Handy: Wer gerade eine Armee oder ein Land ansieht, bekommt die Entscheidung nur als Zeile; Antippen klappt sie auf
+      const busy = selected.size > 0 || view.selectedCountry >= 0;
+      card = dilemmaCard(busy && matchMedia('(max-width:640px)').matches);
+    }
     if (side || card) parts.push(`<div class="right">${card}${side ? `<div class="side">${side}</div>` : ''}</div>`);
     if (rankOpen) parts.push(rankPanel());
     if (tipOpen && !introOpen && !gameOver) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row"><button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);

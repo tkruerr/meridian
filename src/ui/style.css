@@ -335,7 +335,7 @@ button.busy{border-color:var(--gold)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* Handy: Eine offene Entscheidung verdrängt das Seitenpanel, sonst bliebe kaum Karte übrig */
-@media (max-width:640px){.right:has(.offer) .side{display:none}}
+@media (max-width:640px){.right:has(.offer:not(.fold)) .side{display:none}.offer .topic{height:84px}}
 
 /* ---------- Eilmeldung und Bilder ---------- */
 .bulletin{position:fixed;left:50%;top:calc(var(--topH,64px) * var(--uiz,1));transform:translateX(-50%);width:min(560px,calc(100vw - 16px));height:190px;border-radius:4px;overflow:hidden;box-shadow:var(--shadow);z-index:7;cursor:pointer;border:1px solid var(--line-2);border-top:3px solid var(--gold);animation:drop .35s cubic-bezier(.2,.8,.3,1)}
@@ -411,3 +411,5 @@ button.opt[aria-pressed=true] .art{opacity:1}
 .side .row>button.opt{justify-content:flex-start}
 .saves{background:var(--navy-1,#0f1b2d)}
 .log .times{font-weight:600;color:var(--gold-2);font-variant-numeric:tabular-nums}
+.offer.fold{width:100%;min-height:48px;padding:0 12px 0 0;gap:12px;flex-wrap:nowrap;overflow:hidden;text-align:left}
+.offer.fold .topic{width:72px;height:45px;margin:0;flex:none}.offer.fold b{flex:1;font:400 17px/1.2 var(--display)}
