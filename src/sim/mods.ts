@@ -1,6 +1,7 @@
 // Boni eines Landes aus Technologien, Staatskurs, Steuern, Wehrform, Weltwundern und Weltrat an einer Stelle.
 // Alle Werte sind Zuschläge (0 = nichts, 0.1 = +10 %) und werden einmal am Tag neu berechnet.
 
+import { factionFx } from './faction';
 import { eachRoleFx } from './role';
 import { TECH_BY_ID } from './techtree';
 import type { CourseId, GameState, LeagueFocus } from './types';
@@ -99,6 +100,7 @@ export function refreshMods(s: GameState): void {
     if (c.neutral !== undefined) add(m, NEUTRAL_FX);
     add(m, all);
   }
+  if (s.factions && s.countries[s.player]?.alive) for (const fx of factionFx(s)) add(list[s.player], fx);
   if (s.cities) eachRoleFx(s, (c, fx) => add(list![c], fx));
 }
 

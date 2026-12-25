@@ -16,16 +16,17 @@ it('Partie', () => {
   const note = () => {
     const st = s.stats[p], foes = enemiesOf(s, p);
       const amb = s.ambition ? `${s.ambition.id} ${ambitionProgress(s).have}/${ambitionProgress(s).goal}` : '-';
-      out.push(`Jahr ${s.day / 365}: Platz ${ranking(s).findIndex((x) => (typeof x === 'number' ? x : (x as { id: number }).id) === p) + 1}, ${st.cells} Felder, Eink. ${st.income.toFixed(2)} Unterh. ${st.upkeep.toFixed(2)} Gold ${Math.round(k.treasury)} (${Math.round(k.treasury / Math.max(0.01, st.income))} Tage), Stab ${Math.round(k.stab ?? 60)} müde ${(k.weary ?? 0).toFixed(2)} Bedr. ${Math.round(k.threat)}, Kriege ${foes.length}, ruhige Tage ${idle}, Ziel ${amb}, Vorteile ${k.perks ?? '-'}${leagueOf(s, p) ? `, Bund ${leagueOf(s, p)!.members.map((m) => s.countries[m].tag + (m === p ? '' : `:${relation(s, p, m)}${unionBlock(s, p, m)}`)).join('+')} ${Math.round(leagueOf(s, p)!.coh)}` : ''}\n   ${JSON.stringify(n)}`);
+      out.push(`Jahr ${s.day / 365}: Platz ${ranking(s).findIndex((x) => (typeof x === 'number' ? x : (x as { id: number }).id) === p) + 1}, ${st.cells} Felder, Eink. ${st.income.toFixed(2)} Unterh. ${st.upkeep.toFixed(2)} Gold ${Math.round(k.treasury)} (${Math.round(k.treasury / Math.max(0.01, st.income))} Tage), Stab ${Math.round(k.stab ?? 60)} müde ${(k.weary ?? 0).toFixed(2)} Bedr. ${Math.round(k.threat)}, Kriege ${foes.length}, ruhige Tage ${idle}, Ziel ${amb}, Vorteile ${k.perks ?? '-'}, Kräfte ${Object.values(s.factions?.mood ?? {}).join('/')}${leagueOf(s, p) ? `, Bund ${leagueOf(s, p)!.members.map((m) => s.countries[m].tag + (m === p ? '' : `:${relation(s, p, m)}${unionBlock(s, p, m)}`)).join('+')} ${Math.round(leagueOf(s, p)!.coh)}` : ''}\n   ${JSON.stringify(n)}`);
       n = {}; idle = 0;
   };
   for (let d = 1; d <= 365 * Number(process.env.YEARS ?? 6) && k.alive; d++) {
     tick(s);
     let hit = false;
-    for (const e of s.events as unknown as Record<string, unknown>[]) if (Object.values(e).includes(p) && !['trade', 'relationsImproved'].includes(e.type as string)) { const q = e.type + (e.phase ? ':' + e.phase : ''); n[q] = (n[q] ?? 0) + 1; hit = true; }
+    for (const e of s.events as unknown as Record<string, unknown>[]) if ((Object.values(e).includes(p) || e.type === 'demand') && !['trade', 'relationsImproved'].includes(e.type as string)) { const q = e.type + (e.phase || e.how ? ':' + (e.phase ?? e.how) : ''); n[q] = (n[q] ?? 0) + 1; hit = true; }
     if (!hit) idle++;
     if (d % 5) continue;
     const st = s.stats[p], foes = enemiesOf(s, p);
+    if (s.factions?.demand && !s.factions.demand.yes) do_({ t: 'demand', yes: process.env.DEMAND !== 'no' });
     if (s.dilemma) do_({ t: 'dilemma', opt: s.day % 2 });
     if (process.env.LEAGUE) {
       // Diplomat: Nachbarn umwerben, Bund gründen, füllen, vereinigen

@@ -56,5 +56,6 @@ export { NEUTRAL_DAYS, SHIELD_FEE, SHIELD_MAX, SHIELD_REL, isNeutral, neutralBlo
 export { FUND_DAYS, LEAGUE_FOCUS, LEAGUE_MAX, LEAGUE_REL, UNION_COH, UNION_REL, UNION_YEARS, cohesionTrend, foundBlock, founders, fundBlock, fundGain, joinBlock, leagueCost, leagueTier, unionBlock, unionCost, type LeagueBlock } from './league';
 export { leagueOf } from './diplomacy';
 export { LEAGUE_FX } from './mods';
+export { ANGRY, BREAK, BREAK_STAB, DEMANDS, ENVY, FACTIONS, FACTION_FX, HAPPY, KEEP, REFUSE, RIVAL, answerDemand, demandDef, demandGold, demandState, factionTarget } from './faction';
 export { BULWARK_COVER, CAMPUS_LEVEL, DEPOT_FACTOR, MARKET_MAX, MARKET_SHARE, MEETING_STAB, ROLES, ROLE_COST, ROLE_DAYS, ROLE_LOOT, ROLE_RANGE, marketGain, marketReach, roleActive, roleBlock, roleCities, roleCost, roleFx, roleSlots } from './role';
 export { OCC, OCC_IDS, SETTLED, foreignShare, settledShare } from './occupation';
