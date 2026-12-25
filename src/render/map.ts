@@ -63,6 +63,7 @@ const MIN_LABEL_PX = 8.5; // kleinere Namen sind nicht lesbar und bleiben weg
 const MAX_LABEL_PX = 40;
 // größte Schrift der Ländernamen auf dem Bildschirm
 
+const labelLook = new WeakMap<Text, string>(); // zuletzt gesetzter Schriftstil
 const mineLabel = new WeakMap<Text, boolean>(); // Beschriftung des Spielerlandes
 const labelSize = new WeakMap<Text, number>(); // Schriftgröße in Weltkoordinaten
 
@@ -232,6 +233,7 @@ export class MapView {
   private drawnLabels = -1;
   private labelAlive = -1; // Anzahl lebender Länder beim letzten Beschriften
   private labelZoom = -1;
+  private labelDark = false;
   private labelsScaledFor = -2;
   selectedCountry = -1;
   /** Kartenansicht: Länderfarben, Verhältnis zum Spieler, Gelände, Rohstoffe, Stabilität oder Technik. */
@@ -913,8 +915,9 @@ export class MapView {
 
   /** Begrenzt die Bildschirmgröße der Ländernamen, damit sie beim Hineinzoomen nicht die Nachbarn überdecken. */
   private scaleLabels(): void {
-    const zoom = this.viewport.scale.x;
-    if (zoom === this.labelZoom && this.drawnLabels === this.labelsScaledFor) return;
+    const zoom = this.viewport.scale.x, dark = this.dusk(zoom) > 0.5; // dark: hier zieht die Nacht über die Karte
+    if (zoom === this.labelZoom && this.drawnLabels === this.labelsScaledFor && dark === this.labelDark) return;
+    this.labelDark = dark;
     this.labelZoom = zoom;
     this.labelsScaledFor = this.drawnLabels;
     const shown: Text[] = [];
@@ -923,20 +926,19 @@ export class MapView {
       // Schrift in Bildschirmgröße rastern (drei Stufen) und nur verkleinern, damit sie in jeder Zoomstufe scharf ist
       const onScreen = Math.max(mineLabel.get(tx) ? 12 : 0, Math.min(MAX_LABEL_PX, (labelSize.get(tx) ?? 10) * zoom));
       const raster = onScreen <= 12 ? 12 : onScreen <= 22 ? 22 : MAX_LABEL_PX;
-      if (tx.style.fontSize !== raster) {
+      // Aus der Ferne zieht die Nacht über die Karte: Namen hell mit dunklem Schein, das eigene Land klein geschrieben in Gold, damit man es auf der Weltkarte findet.
+      // Aus der Nähe stehen sie dunkel mit hellem Schein wie auf gedruckten Karten.
+      const bright = onScreen <= 15 && (mineLabel.get(tx) ?? false), pale = !bright && dark;
+      const look = `${raster}|${bright}|${dark}`;
+      if (labelLook.get(tx) !== look) {
+        labelLook.set(tx, look);
         tx.style.fontSize = raster; tx.style.letterSpacing = raster * 0.1;
-        // heller Schein wie auf gedruckten Karten: hält die Schrift auch auf dunklen Farben, Gebirge und bei Nacht lesbar
-        if (tx.style.fill !== IVORY) tx.style.dropShadow = { color: IVORY, alpha: 0.6, blur: raster * 0.16, distance: 0, angle: 0 };
-      }
-      // klein geschrieben hebt sich das eigene Land hell ab, damit man es auf der Weltkarte findet
-      const bright = onScreen <= 15 && (mineLabel.get(tx) ?? false);
-      if ((tx.style.fill === IVORY) !== bright) {
-        tx.style.fill = bright ? IVORY : INK;
-        tx.style.dropShadow = bright ? { color: INK, alpha: 1, blur: 4, distance: 0, angle: 0 } : { color: IVORY, alpha: 0.6, blur: raster * 0.16, distance: 0, angle: 0 };
+        tx.style.fill = bright ? (dark ? GOLD : IVORY) : pale ? IVORY : INK;
+        tx.style.dropShadow = bright ? { color: INK, alpha: 1, blur: 4, distance: 0, angle: 0 } : { color: pale ? INK : IVORY, alpha: pale ? 0.75 : 0.6, blur: raster * 0.16, distance: 0, angle: 0 };
         tx.style.stroke = { color: INK, width: bright ? 3 : 0, join: 'round' };
       }
       tx.scale.set(onScreen / raster / zoom);
-      tx.alpha = bright ? 1 : 0.9 - 0.36 * Math.max(0, Math.min(1, (zoom - 0.45) / 0.75)); // nah treten sie hinter Städte und Truppen zurück
+      tx.alpha = bright ? 1 : 0.9 - (pale ? 0.22 : 0.36) * Math.max(0, Math.min(1, (zoom - 0.45) / 0.75)); // nah treten sie hinter Städte und Truppen zurück
       tx.renderable = onScreen >= MIN_LABEL_PX || (mineLabel.get(tx) ?? false);
       if (tx.renderable) shown.push(tx);
     }
