@@ -336,6 +336,9 @@ button.busy{border-color:var(--gold)}
 }
 /* Niedrige Fenster (Handy quer) */
 @media (max-height:560px) and (min-width:641px){
+  .right .offer .topic{display:none} .speed [data-v="1"] svg.i,.speed [data-v="2"] svg.i,.speed [data-v="3"] svg.i,.speed [data-v="4"] svg.i{display:none}
+  .top:has(.speed){flex-wrap:nowrap;gap:0 10px;padding-top:0;padding-bottom:0;min-height:42px}.top:has(.speed) .who{flex:none}.top:has(.speed) .who button.link b{display:none}
+  .top:has(.speed) .stats{order:0;flex:1 1 0;margin:0;overflow-x:auto;scrollbar-width:none}.top .stat{padding:4px 5px;font-size:15px}.top .date{font-size:16px}.top .tools button{padding:4px 6px}
   .dock{max-height:calc(100% - var(--topH,64px) - 10px);overflow-y:auto}.dock button{min-height:34px}
   .title{gap:10px;padding-top:12px;padding-bottom:12px}.title header img{display:none}.title h1{font-size:44px}.title header p{margin-top:2px;font-size:15px}
   .title ul{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.title>*{width:min(560px,100%)}.title ul button{min-height:42px;padding-top:3px;padding-bottom:3px}.title ul button b{font-size:19px}.title ul button small{font-size:12.5px}
