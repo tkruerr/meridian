@@ -37,6 +37,7 @@ export const SCN_WATER = 0xffff;
 export const SCN_EMPTY_LAND = 0xfffe;
 
 export interface Country {
+  plan?: { target: number; cell: number; until: number }; // KI: vorbereiteter Krieg, Truppen sammeln sich bei cell
   id: number;
   tag: string;
   name: { de: string; en: string };

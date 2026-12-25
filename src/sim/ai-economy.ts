@@ -1,0 +1,178 @@
+// Haushalt der KI: Sie vergleicht alle Ausbauten nach Ertrag je Goldstück und spart auf den besten,
+// statt zufällig zu bauen. Dazu Heeresgröße, Steuern, Staatskurs und Forschungsziele.
+
+import { AI_MAX_ARMIES, ARMY_SIZE, INVEST_GAIN, MIN_RECRUIT, PROJECT_ACADEMY_TECH, PROJECT_TRADE_GAIN, UPKEEP_PER_1000_PER_DAY } from './balance';
+import { canInvest, canRally, canRecruitKind, capitalBesieged, disbandArmy, invest, investCost, mercCost, mercsAvailable, rally, rallyCost, recruit, recruitCost } from './actions';
+import { power } from './ai-diplomacy';
+import type { AiParams } from './ai-params';
+import { BUILD_SLOTS, buildCost, buildInCity, buildJobs, citiesOf, FULL, harborCell, MAX_LEVEL } from './cities';
+import { linked, relation } from './diplomacy';
+import { COURSE_IDS, COURSES, mods, WONDERS, type Fx } from './mods';
+import { PROJECTS, projectCost, startProject } from './projects';
+import { canCourse, setCourse, setDraft, setTax } from './realm';
+import { rand } from './rng';
+import { adminShare } from './state';
+import { hasTech, techCost, techPath } from './tech';
+import { TECHS, TECH_BY_ID } from './techtree';
+import { surplus } from './trade';
+import { UNITS } from './units';
+import { startWonder, wonderBlock, wonderCost } from './wonders';
+import type { BuildingId, CourseId, GameState, UnitKind } from './types';
+
+/** Wert eines Bündels von Boni, gemessen in Anteilen des eigenen Einkommens. `war` 0…1: wie kriegerisch das Land denkt. */
+export function fxValue(fx: Fx, p: AiParams, war: number): number {
+  const m = 0.5 + war;
+  return (fx.income ?? 0) - 0.25 * (fx.upkeep ?? 0) + 0.12 * (fx.trade ?? 0) + 0.03 * (fx.slots ?? 0) - 0.12 * (fx.admin ?? 0) - 0.15 * (fx.build ?? 0) +
+    m * (p.wDmg * (fx.dmg ?? 0) + p.wDef * (fx.def ?? 0) + 0.15 * (fx.hostile ?? 0) + 0.1 * (fx.siege ?? 0) + 0.1 * (fx.speed ?? 0)) +
+    p.wRes * (fx.research ?? 0) + p.wMan * ((fx.manpower ?? 0) + 0.6 * (fx.regen ?? 0)) + p.wStab * (fx.stab ?? 0) - 0.1 * (fx.weary ?? 0) + 0.03 * (fx.food ?? 0) -
+    0.02 * (fx.oil ?? 0) + 0.05 * (fx.integrate ?? 0) - 0.05 * (fx.threat ?? 0) + 0.04 * ((fx.spy ?? 0) + (fx.spyDef ?? 0) + (fx.fleet ?? 0) + (fx.air ?? 0) + (fx.shield ?? 0));
+}
+
+const UNLOCKS: Record<string, number> = { mech: 1.6, mountain: 1, artillery: 0.7, flight: 0.8, navy: 0.3, missiles: 0.5, nuclear: 0.5 };
+
+/** Forschungsziel mit dem besten Verhältnis von Nutzen zu Kosten, samt allen Voraussetzungen; liefert den ersten Schritt. */
+export function pickTech(s: GameState, id: number, p: AiParams): string | null {
+  const war = s.countries[id].aggression;
+  const cost: Record<string, number> = {};
+  let best: string | null = null, bs = -Infinity;
+  for (const t of TECHS) {
+    const path = techPath(s, id, t.id);
+    if (!path.length) continue;
+    let v = 0, g = 0;
+    for (const x of path) { v += fxValue(TECH_BY_ID[x].fx, p, war) + (UNLOCKS[x] ?? 0) * p.wUnlock * (0.5 + war); g += cost[x] ??= techCost(s, x); }
+    const r = (v / g) * (0.9 + 0.2 * rand(s));
+    if (r > bs) { bs = r; best = path[0]; }
+  }
+  return best;
+}
+
+/** Unterhalt einer Infanteriearmee am Tag. */
+const armyUpkeep = (s: GameState, id: number): number =>
+  (ARMY_SIZE / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[id].costFactor * Math.max(0.3, 1 + mods(s, id).upkeep);
+
+/** Gefahr 0…1 durch den stärksten unfreundlichen Nachbarn. */
+export function danger(s: GameState, id: number): number {
+  const mine = Math.max(1, power(s, id));
+  let worst = 0;
+  for (const n of s.stats[id].neighbors) {
+    if (!s.countries[n].alive || linked(s, id, n)) continue;
+    const r = relation(s, id, n);
+    if (r > 25) continue;
+    worst = Math.max(worst, (power(s, n) / mine - 0.6) * (r < -15 ? 1 : 0.6));
+  }
+  return Math.max(0, Math.min(1, worst));
+}
+
+function pickKind(s: GameState, id: number, p: AiParams): UnitKind {
+  if (!s.cities) return 'inf';
+  const st = s.stats[id], k = st.kinds ?? {}, land = Math.max(1, st.armies - (k.fleet ?? 0)), gold = s.countries[id].treasury;
+  const ok = (x: UnitKind, share: number) => (k[x] ?? 0) < share * land && canRecruitKind(s, id, x) && gold > recruitCost(s, id, ARMY_SIZE, x) * 1.3;
+  if (land >= 2 && ok('tank', p.tankShare) && surplus(s, id, 1) >= 0) return 'tank';
+  if (ok('mtn', p.mtnShare)) return 'mtn';
+  if (land >= 2 && ok('art', p.artShare)) return 'art';
+  return 'inf';
+}
+
+/** Heer auf die Größe bringen, die sich das Land leisten will. `prep`: ein Krieg steht bevor. */
+export function raiseArmies(s: GameState, id: number, enemies: number[], prep: boolean, p: AiParams): void {
+  const c = s.countries[id], st = s.stats[id], war = enemies.length > 0;
+  const land = st.armies - (st.kinds?.fleet ?? 0);
+  const inc = Math.max(0.01, st.income), days = c.treasury / inc;
+  const share = war || prep ? p.armyWar + days / p.burn : p.armyPeace * (0.7 + 0.6 * c.aggression) + p.armyDanger * danger(s, id);
+  let up = armyUpkeep(s, id) * land;
+  if (st.kinds) for (const k in st.kinds) if (k !== 'fleet') up += (UNITS[k as UnitKind].upkeep - 1) * st.kinds[k as UnitKind]! * armyUpkeep(s, id);
+  const reserve = war ? 0 : inc * 15;
+  for (let k = 0, n = land; k < (war ? 3 : 1); k++) {
+    if (n >= AI_MAX_ARMIES || c.manpower < MIN_RECRUIT * (war ? 1 : 4) || (n > 0 && up + armyUpkeep(s, id) > share * inc)) break;
+    // Im Krieg lieber volle Verbände als viele Splitter, außer in der Not
+    if (n > 1 && c.manpower < ARMY_SIZE * 0.5) break;
+    const kind = pickKind(s, id, p);
+    if (c.treasury - reserve < recruitCost(s, id, Math.min(ARMY_SIZE, c.manpower), kind) * 1.05) break;
+    if (!recruit(s, id, false, kind)) break;
+    n++; up += armyUpkeep(s, id) * UNITS[kind].upkeep;
+  }
+  // Not: Hauptstadt belagert und keine Rekruten mehr, dann eben Söldner
+  if (war && c.manpower < MIN_RECRUIT && mercsAvailable(s, id) > 0 && c.treasury > 1.2 * mercCost(s, id) && capitalBesieged(s, id)) recruit(s, id, true);
+  // Pleite droht: schwächste Armee auflösen, bevor alle desertieren
+  if (!war && land > 1 && c.treasury < inc * 5 && st.income < st.upkeep) {
+    const weak = s.armies.filter((a) => a.owner === id && !a.battle && a.kind !== 'fleet').sort((a, b) => a.strength - b.strength || a.id - b.id)[0];
+    if (weak) disbandArmy(s, id, weak.id);
+  }
+}
+
+/** Alle möglichen Ausbauten vergleichen und den besten bezahlen (oder darauf sparen). */
+export function spend(s: GameState, id: number, war: boolean, p: AiParams): void {
+  if (Math.floor(s.day / 5) % 2) return; // alle zehn Tage genügt
+  const c = s.countries[id], st = s.stats[id], inc = Math.max(0.05, st.income);
+  const free = c.treasury - inc * (war ? p.reserveWar : p.reservePeace);
+  if (free <= 0) return;
+  const mind = c.aggression, core = 1 - st.occupied / Math.max(1, st.cells);
+  let best = 0, cost = 0, run: (() => void) | null = null;
+  const offer = (gain: number, price: number, f: () => void) => {
+    const v = (gain * inc) / price;
+    if (v > best && v > p.payback && price < p.saveMax * inc) { best = v; cost = price; run = f; }
+  };
+  if ((c.nextInvest ?? 0) <= s.day) offer(INVEST_GAIN * core, investCost(s, id), () => { if (canInvest(s, id)) invest(s, id); });
+  if (!c.building) {
+    const price = projectCost(s, id);
+    for (const x of PROJECTS) {
+      if (c.projects?.includes(x)) continue;
+      const g = x === 'trade' ? PROJECT_TRADE_GAIN * core : x === 'academy' ? PROJECT_ACADEMY_TECH * p.wDmg * 2 * (0.5 + mind) : x === 'reform' ? 0.5 * adminShare(s, id) : x === 'levy' ? 0.25 * p.wMan : 0.02 + 0.03 * p.wDef;
+      offer(g, price, () => startProject(s, id, x));
+    }
+  }
+  if (s.cities) {
+    const list = citiesOf(s, id), n = Math.max(1, list.length) * MAX_LEVEL;
+    if (buildJobs(s, id) < BUILD_SLOTS) {
+      const gains: [BuildingId, number][] = [
+        ['factory', FULL.factory / n], ['port', FULL.port / n], ['university', (0.6 * p.wRes) / n], ['barracks', (FULL.barracks * p.wMan) / n],
+      ];
+      for (const [b, g] of gains) {
+        // Gleiche Stufe kostet überall gleich viel: niedrigste Stufe zuerst, dann die größte Stadt
+        let pick = -1, bv = Infinity;
+        for (const i of list) {
+          const x = s.cities[i], lvl = x.b[b] ?? 0, v = lvl * 1e6 - x.pop;
+          if (v < bv && lvl < MAX_LEVEL && !x.job && (b !== 'port' || harborCell(s, i) >= 0)) { bv = v; pick = i; }
+        }
+        if (pick >= 0) offer(g, buildCost(s, id, pick, b), () => buildInCity(s, id, pick, b));
+      }
+      // Festung an der Hauptstadt und den größten Städten, wenn Gefahr droht; Flugplatz an einer davon
+      const dng = war ? 1 : danger(s, id), air = hasTech(s, id, 'flight');
+      for (const i of list.sort((x, y) => s.cities![y].pop - s.cities![x].pop || x - y).slice(0, 3)) {
+        const x = s.cities[i];
+        if (x.job) continue;
+        if ((x.b.fort ?? 0) < MAX_LEVEL) offer((x.cell === c.capital ? 0.03 : 0.012) * p.wDef * 2 * (0.4 + dng) / (1 + (x.b.fort ?? 0)), buildCost(s, id, i, 'fort'), () => buildInCity(s, id, i, 'fort'));
+        if (air && (x.b.airbase ?? 0) < MAX_LEVEL) offer(0.012 * p.wDmg * (0.5 + mind) / (1 + (x.b.airbase ?? 0)), buildCost(s, id, i, 'airbase'), () => buildInCity(s, id, i, 'airbase'));
+      }
+    }
+    if (!c.wonder) for (const w of WONDERS) {
+      const b = wonderBlock(s, id, w.id);
+      if (b === '' || b === 'gold') offer(0.8 * fxValue(w.fx, p, mind), wonderCost(s, id), () => startWonder(s, id, w.id));
+    }
+  }
+  if (run && free >= cost) (run as () => void)();
+}
+
+export function govern(s: GameState, id: number, enemies: number[], p: AiParams): void {
+  const c = s.countries[id], st = s.stats[id], war = enemies.length > 0;
+  const inc = Math.max(0.05, st.income), days = c.treasury / inc, stab = c.stab ?? 60;
+  if ((c.weary ?? 0) > 0.35 && canRally(s, id) && c.treasury > (war ? 1.5 : 3) * rallyCost(s, id)) rally(s, id);
+  if (!s.cities) return;
+  if ((c.nextPolicy ?? 0) <= s.day) {
+    const now = c.tax ?? 0;
+    const tax = stab < 30 ? -1 : now === 1 ? (stab < p.taxHigh - 17 ? 0 : 1) : stab > p.taxHigh ? 1 : 0;
+    const draft = war && c.manpower < st.manpowerCap * 0.2 && stab > 42 ? 1 : 0;
+    if (tax !== now) setTax(s, id, tax);
+    else if (draft !== (c.draft ?? 0)) setDraft(s, id, draft);
+  }
+  c.resBudget = war ? (days > p.res2 ? 1 : 0) : days > p.res2 ? 2 : days > p.res1 ? 1 : 0;
+  if ((c.nextCourse ?? 0) <= s.day && rand(s) < 0.05) {
+    // Kurs nach Lage und Wesen: Kriegerische schätzen Kampfkraft, Friedliche Handel und Forschung
+    let best: CourseId = c.course ?? 'balance', bv = fxValue(COURSES[best], p, c.aggression + (war ? 0.4 : 0)) + 0.02;
+    for (const x of COURSE_IDS) {
+      const v = fxValue(COURSES[x], p, c.aggression + (war ? 0.4 : 0)) + (stab < 40 ? 0.01 * (COURSES[x].stab ?? 0) : 0);
+      if (v > bv && canCourse(s, id, x)) { bv = v; best = x; }
+    }
+    if (best !== (c.course ?? 'balance')) setCourse(s, id, best);
+  }
+}

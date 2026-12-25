@@ -6,7 +6,7 @@ import { canDeclareWar, combatTech, canVassalize, declareIndependence, declareWa
 import { aiAcceptsAlliance, alliesOf, breakAlliance, canAlly, canGuarantee, defendersOf, formAlliance, guaranteedBy, guarantee, linked, relation, revokeGuarantee } from './diplomacy';
 import { rand } from './rng';
 import { enemiesOf, findWar } from './state';
-import type { GameState } from './types';
+import type { GameState, War } from './types';
 
 const AI_GUARANTEES = 2; // KI-Länder halten sich mit Garantien zurück, damit sich Kriege nicht weltweit verketten
 const PLAYER_OFFER_PERIOD = 360; // Bündnisangebote an den Spieler höchstens einmal im Jahr je Land
@@ -20,6 +20,16 @@ export function defensePower(s: GameState, c: number): number {
   let p = power(s, c);
   for (const d of defendersOf(s, c)) p += power(s, d);
   return p;
+}
+
+/**
+ * Ist es Zeit für ein Angebot in diesem Krieg? KI-Länder verhandeln alle `every` Tage; dem Spieler schickt jedes Land
+ * höchstens alle halbe Jahre eines. (war.lastOffer teilen sich beide Seiten, daher zählt es nur gegenüber dem Spieler.)
+ */
+export function offerDue(s: GameState, war: War, to: number, after: number, every: number): boolean {
+  const age = s.day - war.start;
+  if (age < after) return false;
+  return to === s.player ? s.day - war.lastOffer >= 180 : age % every < 5;
 }
 
 export type Loyalty = 'loyal' | 'calm' | 'restless' | 'rebel';
@@ -49,7 +59,7 @@ export function aiDiplomacy(s: GameState, id: number): boolean {
   // 2. Gewonnene Kriege: Unterwerfung fordern
   for (const e of enemiesOf(s, id)) {
     const war = findWar(s, id, e)!;
-    if (s.day - war.start < 120 || s.day - war.lastOffer < 180) continue;
+    if (!offerDue(s, war, e, 100, 40)) continue;
     if (warScore(s, war, id) < VASSAL_DEMAND_SCORE || !canVassalize(s, id, e)) continue;
     war.lastOffer = s.day;
     offerPeace(s, id, e, 'vassal');

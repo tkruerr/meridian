@@ -226,6 +226,8 @@ export function aiTreaty(s: GameState, id: number, e: number): boolean {
   if (!war) return false;
   const v = warScore(s, war, id);
   const by = v >= 0 ? id : e, on = v >= 0 ? e : id;
+  // Will der Verlierer noch nicht, lohnt sich das Aufstellen der Forderungen nicht
+  if (by === id && e !== s.player && treatyBudget(s, id, e) < 0) { s.events.push({ type: 'peaceRejected', from: id, to: e }); return false; }
   const list = v > 0.1 ? pickClauses(s, by, on, treatyBudget(s, by, on) * 0.8) : v < -0.1 ? pickClauses(s, by, on, treatyBudget(s, by, on) * 0.5) : [];
   if (e === s.player) {
     war.lastOffer = s.day;

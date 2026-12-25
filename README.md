@@ -183,7 +183,8 @@ Selbst bauen (unter Windows, mit [Rust](https://rustup.rs)): `npm install && npx
 - `src/sim/` – deterministische Simulation (eigener Zufallsgenerator mit Seed, keine Uhrzeit):
   - `types.ts` Datentypen, `balance.ts` alle Balancewerte
   - `state.ts` Spielstart und Kennzahlen, `actions.ts` Befehle (Krieg, Frieden, Rekrutieren, Bewegen …)
-  - `war.ts` Bewegung, Kampf, Eroberung, Frontglättung, `ai.ts` Bot-KI, `tick.ts` ein Spieltag
+  - `war.ts` Bewegung, Kampf, Eroberung, Frontglättung, `tick.ts` ein Spieltag
+  - `ai.ts` Bots (Ablauf je Nachdenken), `ai-war.ts` Oberkommando und Kriegsplanung, `ai-economy.ts` Haushalt und Forschung, `ai-front.ts` Haltungen und Operationen, `ai-world.ts` Generäle, Handel, Waffen, `ai-params.ts` alle Stellschrauben
   - `diplomacy.ts` Beziehungen, Bedrohung, Bündnisse, Vasallen; `ai-diplomacy.ts` Bündnissuche, Koalitionen, Unterwerfung
   - `victory.ts` Siegziele (Endlos, Vorherrschaft, Kontinent, Wohlstand, Überleben, Zeitlimit) und Punktzahl
   - `continents.ts` Kontinent je Land (für das Ziel Kontinent)
@@ -193,6 +194,15 @@ Selbst bauen (unter Windows, mit [Rust](https://rustup.rs)): `npm install && npx
 - `src/ui/audio.ts` – Klang: Effekte und generative Ambient-Musik (Frieden/Krieg) live per Web Audio API, ohne Audiodateien. Lautstärke für Gesamt/Musik/Effekte und Stumm (Taste M) im Klangmenü.
 - `tests/` – Vitest-Tests (u. a. 10 Jahre KI-Welt, Determinismus, Speichern/Laden).
 - `tools/*.test.ts` – Berichte, nicht Teil von `npm test` (`npx vitest run --mode balance tools/<datei>`): `balance-report` (Kriegstempo), `world` (10 Jahre Weltentwicklung), `perf` (Dauer je Spieltag), `fingerprint` (prüft, dass Optimierungen das Ergebnis nicht ändern), `hoard` (Ressourcen großer KI-Länder), `prof` (Zeit je Simulationsschritt eines echten Spieltags), `invariants` (20 Jahre mit Plausibilitätsprüfungen), `fuzz` (zufällige Befehle aller Art), `sea` (Seekrieg Japan gegen Korea), `front` (Kessel und Operationen), `treaty` (Kriege, Verträge und Ultimaten).
+
+## Bots und Training
+
+Die Bots bekommen kein Extragold und keine versteckten Boni; sie sehen dieselbe Welt wie du. Ein Oberkommando je Land verteilt Aufgaben: erst das eigene Land und die Hauptstadt sichern, dann mit mehreren Armeen zugleich und nur mit Übermacht angreifen, Erschöpfte ausruhen lassen. Vor einem Krieg sammeln Bots ihre Truppen an der Grenze. Wer klar gewinnt, wartet auf die Unterwerfung, wer verliert, bietet früh Frieden an. Gold geht immer in die Anschaffung, die je Goldstück am meisten bringt.
+
+Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
+
+- `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.
+- `npm run ai:train` probiert je Generation Varianten in denselben Welten aus und verschiebt die Werte zu den besten hin (`FIT=war` Kriegführung, `FIT=eco` Haushalt). Der Stand liegt in `tools/cache/ai-train.json`; ein Neustart macht dort weiter. Das Ergebnis (`params`) kommt nach `TRAINED` in `ai-params.ts`.
 
 ## Klang und Lizenzen
 
