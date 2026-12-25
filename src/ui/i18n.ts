@@ -1,7 +1,9 @@
 import { deWorld, enWorld } from './i18n-world';
+import { deFront, enFront } from './i18n-front';
 import i18next from 'i18next';
 
 const de = {
+  newsLook: 'Ein neues Gesicht: Startbildschirm mit Kriegsszenen, neu gezeichnete Karte mit Gebirgen und Meerestiefen, echte Flaggen, Truppenzeichen je Gattung und sichtbare Gefechte.',
   tagline: 'Echtzeit-Weltstrategie', continue: 'Fortsetzen', newGameSub: '199 Länder, vier Startszenarien', importTitle: 'Spielstand importieren', watchSub: 'Die Computergegner unter sich',
   langHint: 'Switch to English', versionShort: 'Version {{version}}', pickTitle: 'Wähle dein Land', back: 'Zum Startbildschirm', perDay: '{{v}} Gold am Tag', randomPick: 'Zufälliges Land', neighbors: 'Nachbarn',
   title: 'meridian',
@@ -153,12 +155,13 @@ const de = {
   mood_friendly: 'freundlich', mood_warm: 'wohlwollend', mood_neutral: 'neutral', mood_wary: 'misstrauisch', mood_hostile: 'feindselig',
   nature: 'Wesen', nature_warlike: 'kriegerisch', nature_balanced: 'ausgeglichen', nature_peaceful: 'friedfertig', natureHint: 'Wie gern dieses Land Kriege beginnt. Kriegerische Länder greifen Schwächere öfter an und fordern eher Tribut.',
   newsTitle: 'Neu im Spiel',
+  news0: 'Taktik an der Front: Gib Armeen eine Haltung, schneide den Feind vom Nachschub ab und nimm ganze Kessel gefangen. Sieben Operationen kosten Befehlspunkte.',
   news1: 'Städte, Rohstoffe und Gelände auf der ganzen Welt: 793 Städte zum Ausbauen, dazu Nahrung, Öl, Eisen und Seltene Erden.',
   news2: 'Forschungsbaum mit 32 Technologien, vom Berufsheer bis zur Mondbasis.',
   news3: 'Neue Truppen: Gebirgsjäger, Artillerie, Panzer und Flotten, angeführt von Generälen. Dazu Luftschläge, Raketen und Atomwaffen.',
   news4: 'Handelsabkommen und Rohstoffverträge, Steuern, Wehrform, Staatskurs und Stabilität.',
   news5: 'Geheimdienst, Weltrat mit Abstimmungen und acht Weltwunder, die es nur einmal gibt.',
-  news6: 'Aufträge mit Belohnung, 32 Erfolge und 26 neue Entscheidungen.',
+  news6: 'Aufträge mit Belohnung, 35 Erfolge und 26 neue Entscheidungen.',
   news7: 'Vier Startszenarien und zwei neue Siegziele: Wettlauf zum Mond und Weltwunder.',
   news8: 'Sechs Kartenansichten (Taste L). Alle neuen Fenster öffnest du links oder mit F1 bis F9. Alte Spielstände laufen weiter.',
   newGame: 'Neues Spiel', newGameConfirm: 'Wirklich? Erst Autosave, dann neu', resign: 'Aufgeben', resignConfirm: 'Wirklich aufgeben? Danach kommt die Bilanz',
@@ -205,6 +208,7 @@ const de = {
   keepPlaying: 'Weiterspielen', ev_victory: 'Ziel erreicht: {{goal}}', ev_defeat: 'Niederlage',
 };
 const en: typeof de = {
+  newsLook: 'A new look: a title screen with war scenes, a redrawn map with mountains and ocean depths, real flags, a symbol for each kind of unit and visible battles.',
   tagline: 'Real-time world strategy', continue: 'Continue', newGameSub: '199 countries, four starting scenarios', importTitle: 'Import a saved game', watchSub: 'The computer players among themselves',
   langHint: 'Auf Deutsch wechseln', versionShort: 'Version {{version}}', pickTitle: 'Choose your country', back: 'To the title screen', perDay: '{{v}} gold per day', randomPick: 'Random country', neighbors: 'Neighbours',
   title: 'meridian',
@@ -356,12 +360,13 @@ const en: typeof de = {
   mood_friendly: 'friendly', mood_warm: 'cordial', mood_neutral: 'neutral', mood_wary: 'wary', mood_hostile: 'hostile',
   nature: 'Nature', nature_warlike: 'warlike', nature_balanced: 'balanced', nature_peaceful: 'peaceful', natureHint: 'How eager this country is to start wars. Warlike countries attack weaker ones more often and demand tribute more readily.',
   newsTitle: 'New in the game',
+  news0: 'Tactics at the front: give armies a stance, cut the enemy off from supply and capture whole pockets. Seven operations cost command points.',
   news1: 'Cities, resources and terrain all over the world: 793 cities to develop, plus food, oil, iron and rare earths.',
   news2: 'A research tree with 32 technologies, from professional soldiers to a moon base.',
   news3: 'New troops: mountain troops, artillery, tanks and fleets, led by generals. Plus air strikes, missiles and nuclear weapons.',
   news4: 'Trade agreements and resource contracts, taxes, military service, national course and stability.',
   news5: 'Intelligence service, a voting world council and eight wonders that exist only once.',
-  news6: 'Missions with rewards, 32 achievements and 26 new decisions.',
+  news6: 'Missions with rewards, 35 achievements and 26 new decisions.',
   news7: 'Four starting scenarios and two new goals: Race to the Moon and Wonders of the World.',
   news8: 'Six map views (key L). Open the new windows on the left or with F1 to F9. Old saves keep working.',
   newGame: 'New game', newGameConfirm: 'Sure? Autosave first, then restart', resign: 'Resign', resignConfirm: 'Really resign? Your summary follows',
@@ -411,7 +416,7 @@ const en: typeof de = {
 export function initI18n(): void {
   let lng = 'de';
   try { lng = localStorage.getItem('meridian.lang') || (navigator.language.startsWith('de') ? 'de' : 'en'); } catch { /* egal */ }
-  void i18next.init({ lng, resources: { de: { translation: { ...de, ...deWorld } }, en: { translation: { ...en, ...enWorld } } }, interpolation: { escapeValue: false } });
+  void i18next.init({ lng, resources: { de: { translation: { ...de, ...deWorld, ...deFront } }, en: { translation: { ...en, ...enWorld, ...enFront } } }, interpolation: { escapeValue: false } });
 }
 
 export function setLang(l: 'de' | 'en'): void {

@@ -44,3 +44,4 @@ export { ACHIEVEMENTS, earned } from './achievements';
 export { siegeNeed } from './war';
 export { WONDER_GOAL, spaceProgress } from './victory';
 export { dilemmaEffects } from './dilemma';
+export { STANCES, STANCE_IDS, OPS, OP_IDS, CP_MAX, CP_START, POCKET_DAYS, cpOf, cpRate, digCover, digMax, opArmies, opBlock, supplied } from './front';

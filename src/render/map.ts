@@ -276,7 +276,7 @@ export class MapView {
     for (const f of this.fights) {
       if (f.x < b.x || f.y < b.y || f.x > b.x + b.width || f.y > b.y + b.height) continue;
       if (++shown > 60) break;
-      const u = (f.big ? 1.25 : 0.85) * Math.min(1.15, 0.55 + scale * 0.5) / scale, seed = f.x * 0.37 + f.y * 0.73;
+      const u = (f.big ? 1.9 : 1.25) * Math.min(1.15, 0.55 + scale * 0.5) / scale, seed = f.x * 0.37 + f.y * 0.73;
       if (still) { g.star(f.x, f.y, 8, 9 * u, 4 * u).fill({ color: FIRE }).stroke({ color: 0xffd9a0, width: 1.2 * u }); continue; }
       for (let i = 0; i < 2; i++) {
         const k = (now * 0.35 + seed + i * 0.5) % 1;
@@ -431,6 +431,13 @@ export class MapView {
       const mine = a.owner === s.player;
       const alpha = a.retreating ? 0.55 : 1;
       unitCounter(g, a, x, y, r, s.countries[a.owner].color, mine, alpha, r * scale);
+      // Eingegraben: Wall aus Sandsäcken vor dem Schild, dichter mit der Zeit
+      if ((a.dig ?? 0) > 0.15 && r * scale >= 5) {
+        const n = 3 + Math.round((a.dig ?? 0) * 4);
+        for (let i = 0; i < n; i++) g.roundRect(x - r * 1.5 + (i * r * 3) / n, y - r * 1.32, (r * 2.7) / n, r * 0.36, r * 0.16).fill({ color: 0xc9b183, alpha }).stroke({ color: INK, width: r * 0.08, alpha });
+      }
+      // Eingekesselt: gelber Rahmen mit offenen Ecken
+      if (a.cut) for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) g.moveTo(x + sx * r * 1.75, y + sy * r * 0.5).lineTo(x + sx * r * 1.75, y + sy * r * 1.45).lineTo(x + sx * r * 0.8, y + sy * r * 1.45).stroke({ color: 0xffb02e, width: 2 / scale });
       if (a.gen && scale > (mine ? 0.25 : 2.2)) g.star(x, y - r * 1.5, 5, r * 0.6).fill({ color: GOLD, alpha }).stroke({ color: INK, width: r * 0.12 });
       // Balken unter dem Zeichen: Länge = Stärke (volle Armee = voller Balken), Farbe = Moral
       if (scale > 0.25 && (mine || a.battle || sel.has(a.id))) {

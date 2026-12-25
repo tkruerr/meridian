@@ -20,6 +20,8 @@ export const MISSIONS: readonly Def[] = [
   { id: 'ally', reward: 'research', goal: (s, p) => alliesOf(s, p).length + 1, now: (s, p) => alliesOf(s, p).length, when: (s, p) => alliesOf(s, p).length < 3 && s.countries[p].overlord < 0 },
   { id: 'cells', reward: 'men', goal: (s, p, l) => Math.max(10, Math.min(150, Math.round(s.stats[p].cells * 0.1))) + 5 * l, now: (s) => counter(s, 'cells'), delta: true, when: (s) => s.day > 200 },
   { id: 'battles', reward: 'men', goal: (_s, _p, l) => 2 + l, now: (s) => counter(s, 'battles'), delta: true, when: (s) => s.day > 200 },
+  { id: 'pocket', reward: 'men', goal: () => 1, now: (s) => counter(s, 'pockets'), delta: true, when: (s, p) => s.wars.some((w) => w.a === p || w.b === p) },
+  { id: 'ops', reward: 'men', goal: (_s, _p, l) => 2 + l, now: (s) => counter(s, 'ops'), delta: true, when: (s, p) => s.wars.some((w) => w.a === p || w.b === p) },
   { id: 'cities', reward: 'gold', goal: (_s, _p, l) => 2 + l, now: (s) => counter(s, 'cities'), delta: true, when: (s) => s.day > 200 },
   { id: 'general', reward: 'men', goal: () => 1, now: (s) => counter(s, 'generals'), delta: true, when: (s, p) => s.armies.some((a) => a.owner === p && !a.gen) },
   { id: 'spy', reward: 'research', goal: () => 1, now: (s) => counter(s, 'spy'), delta: true },

@@ -2,6 +2,7 @@
 
 import { ARMY_SIZE } from './balance';
 import { supplyRatio } from './cities';
+import { ART_VS_DIG, digCover, frontAttack, frontSpeed, frontTaken } from './front';
 import { mods } from './mods';
 import { rand } from './rng';
 import type { Army, Continent, GameState, GeneralTrait, UnitKind } from './types';
@@ -72,14 +73,14 @@ export function attackFactor(s: GameState, a: Army): number {
   let f = unit(a).atk * Math.max(0.3, 1 + m.dmg + genBonus(a, 'attack') + (a.xp ?? 0) * XP_DMG + (isFleet(a) ? m.fleet : 0));
   if (a.kind === 'tank') { f *= 0.6 + 0.4 * supplyRatio(s, a.owner, 1); if (s.relief) f *= RELIEF_TANK[s.relief[a.cell]]; }
   else if (a.kind === 'fleet') f *= 0.6 + 0.4 * supplyRatio(s, a.owner, 1);
-  return f;
+  return f * frontAttack(a);
 }
 /** Schadensfaktor für den Getroffenen (kleiner ist besser). */
 export function damageTaken(s: GameState, a: Army): number {
   const m = mods(s, a.owner);
   let f = 1 / (unit(a).def * Math.max(0.3, 1 + m.def + genBonus(a, 'defence')));
   if (s.relief && a.kind !== 'fleet') f *= 1 - RELIEF_DEF[s.relief[a.cell]] * (a.kind === 'mtn' && s.relief[a.cell] === 1 ? 1.6 : 1);
-  return f;
+  return f * frontTaken(a);
 }
 /** Verhältnis Angreifer → Ziel: Schiffe gegen Land, Transporter gegen Kriegsschiffe. */
 export function matchup(s: GameState, a: Army, b: Army): number {
@@ -87,6 +88,7 @@ export function matchup(s: GameState, a: Army, b: Army): number {
   if (af && bf) return 1;
   if (af) return s.terrain[b.cell] === 0 ? 2.5 : 0.35;
   if (bf) return s.terrain[a.cell] === 0 ? 0.4 : 0.3;
+  if (a.kind === 'art' && b.dig) { const d = digCover(b); return (1 - d * (1 - ART_VS_DIG)) / (1 - d); } // Artillerie bricht Stellungen auf
   return 1;
 }
 export function speedFactor(s: GameState, a: Army, hostile: boolean): number {
@@ -95,5 +97,5 @@ export function speedFactor(s: GameState, a: Army, hostile: boolean): number {
   f *= 1 + m.speed + genBonus(a, 'march');
   if (a.kind === 'tank' || a.kind === 'fleet') f *= 0.7 + 0.3 * supplyRatio(s, a.owner, 1);
   if (s.relief && a.kind !== 'fleet' && a.next >= 0) { const r = s.relief[a.next]; if (r && !(a.kind === 'mtn' && r === 1)) f *= RELIEF_SPEED[r]; }
-  return Math.max(0.2, f);
+  return Math.max(0.2, f * (a.kind === 'fleet' ? 1 : frontSpeed(a, hostile)));
 }

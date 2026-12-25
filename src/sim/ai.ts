@@ -14,6 +14,7 @@ import { canSubsidize, subsidize, subsidyCost } from './subsidy';
 import { enemiesOf, findWar } from './state';
 import { NONE, type Army, type GameState } from './types';
 import { aiExtra, aiUnitKind } from './ai-world';
+import { aiFront, breakout } from './ai-front';
 import { isFleet } from './units';
 
 export const AI_PERIOD = 5;
@@ -57,7 +58,7 @@ function think(s: GameState, id: number): void {
     }
   }
 
-  if (s.cities) aiExtra(s, id, enemies);
+  if (s.cities) { aiExtra(s, id, enemies); aiFront(s, id, enemies); }
 
   // 1b. Im Frieden überschüssiges Gold in die Wirtschaft stecken (eine Reserve für Armeen bleibt)
   if (enemies.length === 0 && canInvest(s, id) && c.treasury > 2 * investCost(s, id)) invest(s, id);
@@ -146,6 +147,7 @@ function think(s: GameState, id: number): void {
   for (const a of own) {
     if (paths >= MAX_PATHS_PER_COUNTRY) break;
     if (a.retreating || a.battle || a.next >= 0 || (a.wait ?? 0) > s.day || (s.cities && a.siege)) continue;
+    if (a.cut) { paths++; if (!breakout(s, a)) a.wait = s.day + 20; continue; }
     if (a.morale < 0.7 && s.owner[a.cell] === id) continue; // erst erholen
     const t = pickTarget(s, a, targets);
     if (t < 0) continue;
@@ -174,6 +176,7 @@ export function autoStep(s: GameState): void {
   for (const a of s.armies) {
     if (a.owner !== p || !a.auto || isFleet(a) || (a.id + s.day) % AI_PERIOD !== 0) continue;
     if (a.retreating || a.battle || a.next >= 0 || a.siege || (a.wait ?? 0) > s.day) continue;
+    if (a.cut) { if (!breakout(s, a)) a.wait = s.day + 20; continue; }
     if (a.morale < 0.6) continue; // erst erholen
     // Schwerpunkt: nur gegen dieses Land (und Feinde im eigenen Land); endet mit dem Krieg gegen es
     if (a.focus !== undefined && !enemies.includes(a.focus)) delete a.focus;
