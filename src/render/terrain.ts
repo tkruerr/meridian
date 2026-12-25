@@ -162,7 +162,10 @@ void main(){
     // Im Winter der jeweiligen Halbkugel wandert die Schneegrenze zum Äquator, in den Bergen zuerst
     float snowline = mix(82.0, 47.0, smoothstep(-0.35, 1.0, winter));
     float snow = smoothstep(-5.0, 9.0, abs(lat) + mount * 17.0 + (n2.a - 0.5) * 9.0 * zoomIn + (n3.b - 0.5) * 8.0 - dry * 6.0 - snowline) * (1.0 - cold * 0.6) * (a == 254 ? 0.0 : 1.0);
-    col = mix(col, vec3(0.90, 0.925, 0.95), snow * (uTerrain > 0.5 ? 0.72 : uFronts > 0.5 ? 0.25 + 0.22 * mix(0.35, smoothstep(0.55, 0.8, n1.b), zoomIn) : 0.0));
+    // Aus der Nähe liegt er in Flecken: Wehen fast weiß, dazwischen scheint die Landesfarbe durch. Am Grenzsaum bleibt mehr Farbe stehen
+    float closeUp = smoothstep(11.0, 26.0, px) * (1.0 - uSimple), drift = smoothstep(0.36, 0.62, n1.a * 0.45 + n2.b * 0.35 + n3.b * 0.20);
+    float lies = mix(0.25 + 0.22 * mix(0.35, smoothstep(0.55, 0.8, n1.b), zoomIn), 0.34 + 0.40 * drift, closeUp) * (1.0 - 0.35 * closeUp * exp(-max(dist, 0.0) * 0.9));
+    col = mix(col, vec3(0.90, 0.925, 0.95), snow * (uTerrain > 0.5 ? 0.72 : uFronts > 0.5 ? lies : 0.0));
     // Aus der Nähe: Felder und Wäldchen
     float near = smoothstep(13.0, 30.0, px) * (1.0 - uSimple) * (1.0 - cold) * (1.0 - 0.6 * snow) * (a == 254 ? 0.0 : 1.0);
     if (near > 0.0) {
@@ -203,7 +206,9 @@ void main(){
         float hue = fract(r.z * 91.0 + r.x);
         vec3 leaf = mix(vec3(0.13, 0.25, 0.16), vec3(0.20, 0.36, 0.15), spring * 0.8);
         leaf = mix(leaf, hue < 0.4 ? vec3(0.62, 0.32, 0.09) : hue < 0.7 ? vec3(0.66, 0.47, 0.13) : vec3(0.48, 0.17, 0.09), autumn * step(0.18, r.y)); // ein Teil bleibt grün
-        col = mix(col, leaf * (1.0 + 0.45 * lit + 0.25 * (r.y - 0.5)) + col * 0.30, crowns * 0.88 * smoothstep(rad + soft, rad - soft, length(v)));
+        vec3 crown = leaf * (1.0 + 0.45 * lit + 0.25 * (r.y - 0.5)) + col * 0.30 * (1.0 - 0.7 * snow);
+        crown = mix(crown, vec3(0.93, 0.95, 0.97), snow * 0.85 * smoothstep(-0.05, 0.55, lit + (r.x - 0.5) * 0.4)); // Schnee auf der Lichtseite der Kronen
+        col = mix(col, crown, crowns * 0.88 * smoothstep(rad + soft, rad - soft, length(v)));
       }
     }
     if (stripe > 0 && uFronts > 0.5) {

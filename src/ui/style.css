@@ -824,3 +824,11 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 .dealgroup{border-left:2px solid #7ec89a;padding-left:9px;margin:0 0 11px}.dealgroup.press{border-color:var(--gold)}.dealgroup.war{border-color:#e0604c}
 .dealgroup>p:first-child{margin:0 0 5px;font-size:13px;line-height:1.1;font-weight:600;color:#a9d9bb}.dealgroup.press>p:first-child{color:var(--gold)}.dealgroup.war>p:first-child{color:var(--war-ink)}
 .side .dealgroup .row.deal{margin:0}.side .dealgroup .row.deal>button:last-child:nth-child(odd){grid-column:1/-1}.dealgroup+.hint{margin-top:2px}.dealgroup>.hint{margin:7px 0 0}
+
+/* Lagekarte im Militärfenster */
+.staffmap{position:relative;margin:6px 0 4px}.staffmap img{display:block;width:100%;height:auto;box-shadow:0 0 0 1px rgba(60,46,30,.6)}
+.staffmap>button{position:absolute;width:40px;height:34px;min-height:0;padding:0;margin:-17px 0 0 -20px;background:none;border:0;box-shadow:none}
+.staffmap>button i,.posts i.no{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#16243a;color:#f1e9d6;font:700 12px/1 "Barlow Semi Condensed",sans-serif;box-shadow:0 0 0 1.5px #f1e9d6}
+.staffmap>button i{position:absolute;right:-2px;top:-3px}.staffmap>button:hover,.staffmap>button:focus-visible{outline:2px solid #b3261e;outline-offset:-1px}
+.posts i.no{flex:none;box-shadow:0 0 0 1px rgba(241,233,214,.35)}
+.staffmap .d-fight i,.staffmap .d-cut i,.staffmap .d-back i,.posts i.d-fight,.posts i.d-cut,.posts i.d-back{background:#b3261e}
