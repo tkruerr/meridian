@@ -138,7 +138,7 @@ void main(){
     }
   } else {
     vec3 base = a == 254 ? vec3(0.80, 0.835, 0.85) : pal(a, 0);
-    float mount = land.r, dry = land.b, wood = land.a, cold = cover.r, arid = cover.g;
+    float mount = land.r, dry = land.b, wood = land.a, cold = smoothstep(0.22, 0.78, cover.r + (n3.b - 0.5) * 0.9 * step(0.004, cover.r) * step(cover.r, 0.996) + (n1.a - 0.5) * 0.45 * step(0.004, cover.r) * step(cover.r, 0.996)), arid = cover.g; // ausgefranster Rand der Tundra
     // Flussoasen: südlich von 56 Grad steht in cover.b das bewässerte Ufer in der Wüste, nördlich das Inlandeis. Die Geländekarte zeigt weiter die Regeln
     float inland = abs(lat) > 56.0 ? cover.b : 0.0, lush = abs(lat) > 56.0 || uTerrain > 0.5 ? 0.0 : smoothstep(0.30, 0.62, cover.b + (n2.a - 0.5) * 0.30);
     dry *= 1.0 - lush; arid *= 1.0 - lush;
@@ -559,7 +559,8 @@ const ARID = [[46, 23.5, 12, 9], [57, 32, 7, 5], [130, -25, 15, 8], [21, -24, 6,
 function landData(s: GameState): [Uint8Array, Uint8Array] {
   const { W, H, terrain } = s, n = W * H, relief = s.relief;
   const mask = (v: number, r: number) => blur(Float32Array.from({ length: n }, (_, i) => (relief && terrain[i] && relief[i] === v ? 1 : 0)), W, H, r);
-  const mount = mask(1, 1), dry = mask(2, 2), wood = mask(3, 2), cold = mask(4, 2);
+  const mount = mask(1, 1), dry = mask(2, 2), wood = mask(3, 2), soil = blur(Float32Array.from({ length: n }, (_, i) => (terrain[i] ? 1 : 0)), W, H, 5);
+  const cold = mask(4, 5).map((v, i) => Math.min(1, v / Math.max(0.05, soil[i]))); // nur gegen Land gemittelt, sonst wären arktische Küsten grün
   // Trockene Gegenden nur für das Aussehen: Umland der Wüsten und Steppen, die nach den Regeln Flachland sind
   const arid = blur(mask(2, 2), W, H, 7).map((v) => Math.min(1, v * 1.7));
   for (const [lon, lat, rx, ry] of ARID) {

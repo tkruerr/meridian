@@ -862,7 +862,8 @@ export class MapView {
     this.landLabels.visible = this.mode === 'terrain';
     this.labels.alpha = this.mode === 'terrain' ? 0.45 : 1; // Ländernamen treten hinter die Landschaft zurück
     for (const c of [...this.seaLabels.children, ...(this.landLabels.visible ? this.landLabels.children : [])] as Text[]) {
-      const full = (labelSize.get(c) ?? 20) * scale, on = Math.min(60, full); // aus der Nähe nicht größer als 60 Bildpunkte
+      const full = (labelSize.get(c) ?? 20) * scale, land = c.parent === this.landLabels, on = Math.min(land ? 30 : 60, full); // aus der Nähe nicht größer; Landschaften bleiben hinter Städten und Armeen zurück
+      if (land) c.alpha = 0.8;
       c.visible = on >= 9 && full < 320;
       if (!c.visible) continue;
       const raster = on <= 16 ? 16 : on <= 32 ? 32 : 60; // wie bei den Ländern: in Bildschirmgröße rastern, sonst wird die Schrift unscharf
