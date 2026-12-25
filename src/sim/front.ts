@@ -164,6 +164,7 @@ export function setStance(s: GameState, c: number, ids: readonly number[], stanc
   for (const a of s.armies) {
     if (a.owner !== c || !ids.includes(a.id) || isFleet(a)) continue;
     if (stance) a.stance = stance; else delete a.stance;
+    delete a.ownStance;
     ok = true;
   }
   return ok;

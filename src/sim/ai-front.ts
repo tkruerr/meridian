@@ -9,15 +9,13 @@ import { atWar } from './state';
 import { isFleet } from './units';
 import type { Army, GameState, OpId } from './types';
 
-/** Nach den Marschbefehlen: Haltung passend zur Lage jeder Armee, dann höchstens eine Operation. */
-export function aiFront(s: GameState, id: number, enemies: number[], p: AiParams): void {
-  const own = s.armies.filter((a) => a.owner === id && !isFleet(a));
-  if (!enemies.length) { for (const a of own) if (a.stance) delete a.stance; return; }
+/** Haltung passend zur Lage jeder Armee aus `list`. Gibt die engste laufende Schlacht zurück. */
+export function stances(s: GameState, id: number, list: Army[], p: AiParams): { cell: number; ratio: number } | null {
   const foes = s.armies.filter((a) => !isFleet(a) && !a.retreating && atWar(s, id, a.owner));
-  const mine = own.filter((a) => !a.retreating).map((a) => ({ a, pow: armyPower(s, a) })), theirs = foes.map((a) => ({ a, pow: armyPower(s, a) }));
+  const mine = s.armies.filter((a) => a.owner === id && !isFleet(a) && !a.retreating).map((a) => ({ a, pow: armyPower(s, a) })), theirs = foes.map((a) => ({ a, pow: armyPower(s, a) }));
   const near = (l: typeof mine, c: number, r: number) => { let v = 0; for (const x of l) if (cellDistance(x.a.cell, c, s.W) <= r) v += x.pow; return v; };
   let hot: { cell: number; ratio: number } | null = null; // engste laufende Schlacht
-  for (const a of own) {
+  for (const a of list) {
     if (a.retreating) continue;
     const foe = near(theirs, a.cell, 4), us = foe > 0 ? near(mine, a.cell, 3) : 0;
     if (a.battle && (!hot || Math.abs(Math.log(us / Math.max(1, foe))) < Math.abs(Math.log(hot.ratio)))) hot = { cell: a.cell, ratio: Math.max(0.01, us / Math.max(1, foe)) };
@@ -27,6 +25,15 @@ export function aiFront(s: GameState, id: number, enemies: number[], p: AiParams
     else if (us < foe * p.holdAt) a.stance = 'hold';
     else delete a.stance;
   }
+  return hot;
+}
+
+/** Nach den Marschbefehlen: Haltung passend zur Lage jeder Armee, dann höchstens eine Operation. */
+export function aiFront(s: GameState, id: number, enemies: number[], p: AiParams): void {
+  const own = s.armies.filter((a) => a.owner === id && !isFleet(a));
+  if (!enemies.length) { for (const a of own) if (a.stance) delete a.stance; return; }
+  const hot = stances(s, id, own, p);
+
   const cp = cpOf(s, id);
   if (cp < p.cpKeep) return;
   const ids = (l: Army[]) => l.map((a) => a.id);

@@ -73,7 +73,11 @@ function shelter(s: GameState, id: number, from: number, foes: Cluster[]): numbe
   return best;
 }
 
-export function commandArmies(s: GameState, id: number, enemies: number[], p: AiParams): void {
+/**
+ * Aufgaben verteilen und Marschbefehle geben. Für den Spieler nur mit `only`: Es führt dann allein diese Armeen
+ * (nur gegen `focus`, falls gesetzt) und legt nichts zusammen; alle übrigen eigenen zählen als Mitstreiter vor Ort.
+ */
+export function commandArmies(s: GameState, id: number, enemies: number[], p: AiParams, only?: (a: Army) => boolean, focus?: number): void {
   const c = s.countries[id], W = s.W;
   const isEnemy = new Set(enemies);
   const own: { a: Army; cell: number; pow: number }[] = [];
@@ -93,7 +97,7 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
   if (!own.length) return;
 
   // Reste gleicher Gattung am selben Ort zusammenlegen: das spart Führung und hält die Verbände stark
-  for (const x of own) {
+  for (const x of only ? [] : own) {
     if (x.a.battle || x.a.retreating || x.a.siege || x.a.strength > ARMY_SIZE * 0.6) continue;
     const y = own.find((o) => o !== x && !o.a.battle && !o.a.retreating && !o.a.siege && (o.a.kind ?? 'inf') === (x.a.kind ?? 'inf') && !o.a.merc === !x.a.merc &&
       o.a.strength + x.a.strength <= ARMY_SIZE * 1.1 && cellDistance(o.cell, x.cell, W) <= 2);
@@ -118,7 +122,7 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
   const free: { a: Army; cell: number; pow: number }[] = [];
   for (const x of own) {
     const a = x.a;
-    if (a.retreating || a.battle) continue;
+    if (a.retreating || a.battle || (only && !only(a))) continue;
     const foe = around(s, clusters, x.cell, 3.5);
     if (foe > 0) {
       const mine = around(s, own, x.cell, 3) + around(s, friends, x.cell, 3);
@@ -151,11 +155,11 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
     if (k.inside) {
       const near = k.siege || dCap < 3 ? 2.5 : dCap < p.homeGuard ? 1.4 : 1;
       tasks.push({ cell: k.cell, need: k.pow * (s.core[k.cell] === id ? p.defRatio : p.attRatio), value: p.wDefend * near * (k.siege ? 1 : Math.max(p.smallFoe, Math.min(1.2, k.pow / unitPow))), kind: 'defend' });
-    } else if (s.owner[k.cell] !== NONE && s.terrain[k.cell] !== 0) tasks.push({ cell: k.cell, need: k.pow * p.attRatio, value: p.wHunt, kind: 'attack' });
+    } else if ((focus === undefined || s.owner[k.cell] === focus) && s.owner[k.cell] !== NONE && s.terrain[k.cell] !== 0) tasks.push({ cell: k.cell, need: k.pow * p.attRatio, value: p.wHunt, kind: 'attack' });
   }
   // Verteidiger am Ziel zählen voll, solche in Marschweite zum Teil
   const guard = (cell: number) => { let v = 0; for (const k of clusters) { const d = cellDistance(k.cell, cell, W); if (d <= 4) v += k.pow; else if (d <= 11) v += k.pow * p.relief; } return v; };
-  for (const e of enemies) {
+  for (const e of focus === undefined ? enemies : [focus]) {
     const cap = s.countries[e].capital;
     const small = Math.min(2, 0.7 + s.stats[id].income / Math.max(0.1, s.stats[e].income) * 0.3); // lohnendes, schaffbares Ziel zuerst
     tasks.push({ cell: cap, need: guard(cap) * p.attRatio * DEFENDER_BONUS * (1 + 0.12 * fortAt(s, cap)), value: p.wCapital * small * edge, kind: 'attack' });
