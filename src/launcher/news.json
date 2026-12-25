@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-ruf",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Dein Ruf",
+      "en": "Your reputation"
+    },
+    "text": {
+      "de": "Eiserne Hand oder Gütiges Herz? Deine Taten geben dir einen Beinamen mit Vorteilen. Dazu 28 neue Entscheidungen passend zur Lage.",
+      "en": "Iron Hand or Kind Heart? Your deeds earn you a byname with benefits. Plus 28 new decisions that fit your situation."
+    }
+  },
+  {
     "id": "2026-12-25-wettlauf",
     "date": "2026-12-25",
     "image": "air",

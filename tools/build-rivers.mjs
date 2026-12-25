@@ -27,13 +27,16 @@ function simplify(p) {
 
 // Namen, die auf der Karte stehen: Quellnamen, dann deutsch und englisch
 const NAMES = [
-  ['Rhein|Rhin|Rhine|Nederrijn', 'Rhein', 'Rhine'], ['Danube|Donau', 'Donau', 'Danube'], ['Nile|El Bahr el Abyad|Bahr el Jebel', 'Nil', 'Nile'], ['Abay|El Bahr el Azraq', 'Blauer Nil', 'Blue Nile'], ['Amazonas', 'Amazonas', 'Amazon'],
+  ['Rhein|Rhin|Rhine|Nederrijn', 'Rhein', 'Rhine', 2], ['Danube|Donau', 'Donau', 'Danube'], ['Nile|El Bahr el Abyad|Bahr el Jebel', 'Nil', 'Nile'], ['Abay|El Bahr el Azraq', 'Blauer Nil', 'Blue Nile'], ['Amazonas', 'Amazonas', 'Amazon'],
   ['Chang Jiang|Yangtze|Jinsha', 'Jangtsekiang', 'Yangtze'], ['Huang', 'Gelber Fluss', 'Yellow River'], ['Lena'], ['Mississippi'], ['Missouri'], ['Angara'], ['Ayeyarwady', 'Irawadi', 'Irrawaddy'], ['Brahmaputra|Yarlung'], ['Congo|Lualaba', 'Kongo', 'Congo'],
-  ['Irtysh|Ertis', 'Irtysch', 'Irtysh'], ['Mackenzie'], ['Mekong|Lancang', 'Mekong'], ['Ob'], ['Paraná'], ['St. Lawrence', 'Sankt-Lorenz-Strom', 'Saint Lawrence'], ['Amur|Heilong Jiang', 'Amur'], ['Columbia'], ['Darling'], ['Euphrates|Firat|Al Furat', 'Euphrat', 'Euphrates'], ['Tigris|Dicle', 'Tigris'],
-  ['Ganges'], ['Indus'], ['Madeira'], ['Murray'], ['Negro', 'Rio Negro', 'Rio Negro'], ['Niger'], ['Ohio'], ['Orinoco'], ['Ubangi'], ['Volga', 'Wolga', 'Volga'], ['Yukon'], ['Zambezi', 'Sambesi', 'Zambezi'], ['Araguaia'], ['Arkansas'], ['Dnipro|Dnepre', 'Dnipro', 'Dnieper'], ['Kolyma'], ['Magdalena'], ['Oder'], ['Orange', 'Oranje', 'Orange'],
-  ['Pechora', 'Petschora', 'Pechora'], ['Rio Grande'], ['Salween|Nu', 'Saluen', 'Salween'], ['Seine'], ['São  Francisco', 'São Francisco'], ['Sénégal', 'Senegal'], ['Ural'], ['Yenisey', 'Jenissei', 'Yenisei'], ['Amu  Darya', 'Amudarja', 'Amu Darya'], ['Syr Darya', 'Syrdarja', 'Syr Darya'], ['Colorado'], ['Ebro'], ['Elbe'], ['Loire'], ['Tajo|Tejo', 'Tajo', 'Tagus'], ['Vistula', 'Weichsel', 'Vistula'], ['Tapajós'], ['Xingu'],
+  ['Irtysh|Ertis', 'Irtysch', 'Irtysh'], ['Mackenzie'], ['Mekong|Lancang', 'Mekong'], ['Ob', 'Ob', 'Ob', 2], ['Paraná'], ['St. Lawrence', 'Sankt-Lorenz-Strom', 'Saint Lawrence'], ['Amur|Heilong Jiang', 'Amur'], ['Columbia'], ['Darling'], ['Euphrates|Firat|Al Furat', 'Euphrat', 'Euphrates'], ['Tigris|Dicle', 'Tigris'],
+  ['Ganges'], ['Indus'], ['Madeira'], ['Murray'], ['Negro', 'Rio Negro', 'Rio Negro'], ['Niger'], ['Ohio'], ['Orinoco'], ['Ubangi'], ['Volga', 'Wolga', 'Volga', 2], ['Yukon'], ['Zambezi', 'Sambesi', 'Zambezi'], ['Araguaia'], ['Arkansas'], ['Dnipro|Dnepre', 'Dnipro', 'Dnieper'], ['Kolyma'], ['Magdalena'], ['Oder'], ['Orange', 'Oranje', 'Orange'],
+  ['Pechora', 'Petschora', 'Pechora'], ['Rio Grande'], ['Salween|Nu', 'Saluen', 'Salween'], ['Seine'], ['São  Francisco', 'São Francisco'], ['Sénégal', 'Senegal'], ['Ural'], ['Yenisey|Verkhniy Yenisey', 'Jenissei', 'Yenisei', 2], ['Amu  Darya', 'Amudarja', 'Amu Darya'], ['Syr Darya', 'Syrdarja', 'Syr Darya'], ['Colorado'], ['Ebro'], ['Elbe'], ['Loire'], ['Tajo|Tejo', 'Tajo', 'Tagus'], ['Vistula', 'Weichsel', 'Vistula'], ['Tapajós'], ['Xingu'],
   ['Don'], ['Dniester', 'Dnister', 'Dniester'], ['Garonne'], ['Rhône'], ['Po'], ['Thames', 'Themse', 'Thames'], ['Tisza|Tisa', 'Theiß', 'Tisza'], ['Drava', 'Drau', 'Drava'], ['Kama'], ['Limpopo'], ['Narmada'], ['Okavango|Cubango', 'Okavango'], ['Uruguay'], ['Duero', 'Duero', 'Douro'], ['Jordan'], ['Chari', 'Schari', 'Chari'], ['Tarim'],
-].map(([from, de, en]) => ({ from: from.split('|'), de: de ?? from.split('|')[0], en: en ?? de ?? from.split('|')[0] }));
+].map(([from, de, en, rank]) => ({ rank, from: from.split('|'), de: de ?? from.split('|')[0], en: en ?? de ?? from.split('|')[0] }));
+const FEATURES = read('tools/cache/ne_50m_rivers_lake_centerlines.geojson').features;
+// Ein benannter Fluss hat überall den Rang seines wichtigsten Abschnitts, sonst fehlt aus der Ferne ein Stück
+for (const n of NAMES) n.rank ??= Math.min(...FEATURES.filter((f) => n.from.includes(f.properties.name)).map((f) => f.properties.scalerank));
 const labels = [];
 /** Schildplätze entlang eines Laufs: die geradeste Stelle je Abschnitt, höchstens alle 26 Zellen eine. */
 function place(p, rank, n) {
@@ -59,14 +62,15 @@ function place(p, rank, n) {
 }
 
 const out = [];
-for (const f of read('tools/cache/ne_50m_rivers_lake_centerlines.geojson').features) {
+for (const f of FEATURES) {
   // Auch die Mittellinien der Seen, damit Flüsse durch Stauseen nicht abreißen
   const known = NAMES.find((n) => n.from.includes(f.properties.name));
+  const rank = known?.rank ?? f.properties.scalerank;
   const lines = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
   for (const line of lines) {
     // An der Küste endet der Fluss mit dem ersten Punkt im Wasser
     let part = [];
-    const flush = () => { if (part.length > 1) { const s = simplify(part); if (s.length > 1) out.push([f.properties.scalerank, s]); if (known) place(part, f.properties.scalerank, known); } part = []; };
+    const flush = () => { if (part.length > 1) { const s = simplify(part); if (s.length > 1) out.push([rank, s]); if (known) place(part, rank, known); } part = []; };
     let before = null;
     for (const [lon, lat] of line) {
       const q = [(lon + 180) * PER, (90 - lat) * PER];

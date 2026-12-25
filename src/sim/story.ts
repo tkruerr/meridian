@@ -36,6 +36,18 @@ export const STORIES: readonly Story[] = [
   { kind: 'marshal', start: true, a: { men: 0.15, morale: 1 }, b: { stab: 3, men: -0.05 }, na: ['marshalCoup'], nb: ['marshalMemoir'] },
   { kind: 'marshalCoup', a: { gold: -20, stab: 6 }, b: { men: 0.2, stab: -8, threat: 6 } },
   { kind: 'marshalMemoir', a: { stab: -3, gold: 12 }, b: { stab: -6, threat: -4 } },
+  // Die Brücke
+  { kind: 'bridge', start: true, other: true, a: { gold: -25, rel: 10 }, b: { rel: -5, gold: 5 }, na: ['bridgeOpen', 'bridgeCracks'] },
+  { kind: 'bridgeOpen', other: true, a: { dev: 0.03, rel: 20 }, b: { gold: 45, rel: -5 } },
+  { kind: 'bridgeCracks', other: true, a: { gold: -20, stab: 6, dev: 0.02 }, b: { stab: -10, rel: -10, gold: 10 } },
+  // Das Goldschiff
+  { kind: 'wreck', start: true, other: true, a: { gold: -12 }, b: { gold: 12 }, na: ['wreckGold', 'wreckClaim'] },
+  { kind: 'wreckGold', a: { gold: 50 }, b: { gold: 20, stab: 9 } },
+  { kind: 'wreckClaim', other: true, a: { gold: 45, rel: -30 }, b: { gold: 18, rel: 18 } },
+  // Das Jugendparlament
+  { kind: 'youth', start: true, a: { gold: -5, stab: 4 }, b: { stab: -3 }, na: ['youthVote'], nb: ['youthStrike'] },
+  { kind: 'youthVote', a: { gold: -22, stab: 10, research: 0.2 }, b: { stab: -8 } },
+  { kind: 'youthStrike', a: { gold: -12, stab: 9 }, b: { stab: -8, men: 0.08 } },
   // Die geteilte Stadt
   { kind: 'town', start: true, other: true, a: { gold: -12, rel: -15, stab: 4 }, b: { rel: 12, gold: 8 }, na: ['townTunnel'], nb: ['townUnion'] },
   { kind: 'townTunnel', other: true, a: { stab: -4, rel: -10 }, b: { rel: 25, stab: 4 } },

@@ -94,6 +94,7 @@ import { answerYield, surrender } from './surrender';
 import { setOcc } from './occupation';
 import { setAid } from './crisis';
 import { swapMission } from './missions';
+import { deedOf, noteDeed } from './fame';
 import { setCapture } from './capture';
 import { dedicate, race, type OpeningId, type RaceAct } from './race';
 import { inheritWonders, startWonder } from './wonders';
@@ -188,6 +189,11 @@ export function getPathFinder(s: GameState): PathFinder {
 
 /** Führt einen Befehl im Namen von Land `who` aus. Gibt false zurück, wenn er nicht zulässig war. */
 export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
+  const deed = who >= 0 && who === s.player ? deedOf(s, cmd) : null, ok = run(s, who, cmd);
+  if (ok && deed) noteDeed(s, deed);
+  return ok;
+}
+function run(s: GameState, who: number, cmd: Command): boolean {
   switch (cmd.t) {
     case 'research':
       return setResearch(s, who, cmd.id);
