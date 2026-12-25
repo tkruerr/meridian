@@ -19,10 +19,13 @@ export function surplus(s: GameState, c: number, r: number): number {
 }
 const sanctioned = (s: GameState, c: number) => (s.resolutions ?? []).some((r) => r.kind === 'sanction' && r.target === c);
 
+/** Im Handelskrieg des Spielers ist zwischen beiden Märkten Schluss. */
+const cutOff = (s: GameState, a: number, b: number) => !!s.squeeze && ((a === s.player && b === s.squeeze.foe) || (b === s.player && a === s.squeeze.foe));
+
 export type TradeBlock = '' | 'war' | 'sanction' | 'have' | 'slots' | 'slotsOther' | 'relation' | 'supply' | 'demand' | 'imports';
 export function pactBlock(s: GameState, a: number, b: number): TradeBlock {
   if (a === b || !s.countries[a]?.alive || !s.countries[b]?.alive || atWar(s, a, b)) return 'war';
-  if (sanctioned(s, a) || sanctioned(s, b)) return 'sanction';
+  if (sanctioned(s, a) || sanctioned(s, b) || cutOff(s, a, b)) return 'sanction';
   if (pactsOf(s, a).some((t) => t.a === b || t.b === b)) return 'have';
   if (pactsOf(s, a).length >= pactSlots(s, a)) return 'slots';
   if (pactsOf(s, b).length >= pactSlots(s, b)) return 'slotsOther';
@@ -31,7 +34,7 @@ export function pactBlock(s: GameState, a: number, b: number): TradeBlock {
 /** Verkauft `a` eine Einheit von r an `b`? `need`: der Käufer muss sie wirklich brauchen (KI als Käufer). */
 export function goodsBlock(s: GameState, a: number, b: number, r: number, need: boolean): TradeBlock {
   if (a === b || !s.countries[a]?.alive || !s.countries[b]?.alive || atWar(s, a, b)) return 'war';
-  if (sanctioned(s, a) || sanctioned(s, b)) return 'sanction';
+  if (sanctioned(s, a) || sanctioned(s, b) || cutOff(s, a, b)) return 'sanction';
   if (relation(s, a, b) < GOODS_REL) return 'relation';
   if (surplus(s, a, r) < 1) return 'supply';
   if (need && surplus(s, b, r) >= 0 && !(r === 3 && (s.stats[b].sup?.[3] ?? 0) < 2)) return 'demand';

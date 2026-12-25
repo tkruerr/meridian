@@ -62,6 +62,7 @@ export * from './summit';
 export * from './vassal';
 export * from './drill';
 export * from './loom';
+export * from './tradewar';
 export { clearGold, CLEAR_STAB, perilBlock, perilMen, perilOpen, reliefFor, WATCH_STAB, watchCost, watchMen } from './peril';
 export * from './cold';
 export * from './clash';
