@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-kaserne",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Ab in die Kaserne",
+      "en": "Off to barracks"
+    },
+    "text": {
+      "de": "Schick Armeen im Frieden in die Kaserne und spar 60 % Unterhalt. Bis sie wieder bereit sind, vergehen zehn Tage. Nachbarn merken das.",
+      "en": "Send armies to barracks in peace and save 60% upkeep. It takes ten days until they are ready again. Neighbours notice."
+    }
+  },
+  {
     "id": "2026-12-25-geleitzug",
     "date": "2026-12-25",
     "image": "sea",
