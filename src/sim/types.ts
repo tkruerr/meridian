@@ -38,6 +38,7 @@ export const SCN_EMPTY_LAND = 0xfffe;
 
 export interface Country {
   plan?: { target: number; cell: number; until: number; seen?: number }; // KI: vorbereiteter Krieg, Truppen sammeln sich bei cell
+  nextPlea?: number; // frühester Spieltag für die nächste Bitte um Kriegshilfe (plea.ts)
   rival?: number; // KI: Erzrivale (rival.ts)
   id: number;
   tag: string;
