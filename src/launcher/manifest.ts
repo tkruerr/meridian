@@ -4,7 +4,9 @@
 import { isNewerBuild, type BuildInfo } from '../ui/update';
 
 export type Text = { de: string; en: string };
-export type SceneImage = 'land' | 'sea' | 'air';
+/** Bilder für Neuigkeiten. Ältere Launcher kennen nur land, sea und air und zeigen bei allem anderen land. */
+export const NEWS_IMAGES = ['land', 'sea', 'air', 'winter', 'beach', 'shield', 'desert', 'flood', 'revolt', 'dawn', 'parade', 'defeat'] as const;
+export type SceneImage = (typeof NEWS_IMAGES)[number];
 export interface NewsItem { id: string; date: string; image: SceneImage; title: Text; text: Text }
 export interface Change { title: string; date: string; pr?: number }
 export interface Manifest extends BuildInfo { news: NewsItem[]; changes: Change[] }
@@ -23,7 +25,7 @@ export function parseNews(raw: unknown): NewsItem[] {
   if (!Array.isArray(raw)) return [];
   return raw
     .filter((n) => n && typeof n.id === 'string' && isDate(n.date) && isText(n.title) && isText(n.text))
-    .map((n) => ({ ...n, image: ['land', 'sea', 'air'].includes(n.image) ? n.image : 'land' }))
+    .map((n) => ({ ...n, image: NEWS_IMAGES.includes(n.image) ? n.image : 'land' }))
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 }
 

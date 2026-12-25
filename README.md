@@ -245,7 +245,7 @@ Die App öffnet zuerst den Launcher (`launcher.html`, `src/launcher/`): Neuigkei
 - Ist der Build dort neuer, lädt der Launcher ihn, prüft die Prüfsumme, installiert und startet neu (`src-tauri/src/update.rs`). Die installierte Fassung nutzt dafür den Installer, die einzelne `Meridian.exe` ersetzt sich selbst. Abschalten lässt sich das mit „Updates automatisch installieren“; dann gibt es nur einen Knopf.
 - Während des Spiels erscheint bei einer neuen Version der Knopf „Neue Version“. Er speichert und führt zurück in den Launcher.
 - Die Prüfsumme schützt vor beschädigten Downloads. Wer das Release ändern kann, kann auch Updates verteilen: Das GitHub-Konto also mit Zwei-Faktor-Anmeldung sichern. Das Repository muss öffentlich bleiben, sonst findet der Launcher keine Updates.
-- **Neuigkeit schreiben:** oben in `src/launcher/news.json` einen Eintrag ergänzen (Bild `land`, `sea` oder `air`). Er erscheint nach dem nächsten Build auf `main` bei allen, auch ohne Update.
+- **Neuigkeit schreiben:** oben in `src/launcher/news.json` einen Eintrag ergänzen (Bild aus `NEWS_IMAGES` in `src/launcher/manifest.ts`, etwa `land`, `sea`, `desert` oder `parade`). Er erscheint nach dem nächsten Build auf `main` bei allen, auch ohne Update.
 - `tools/launcher-windows.mjs` probiert in GitHub Actions bei jedem Pull Request Installation, Start und beide Update-Wege auf einem echten Windows aus.
 
 Selbst bauen (unter Windows, mit [Rust](https://rustup.rs)): `npm install && npx tauri build`. Zum Entwickeln mit Live-Neuladen: `npx tauri dev`.
