@@ -1,0 +1,55 @@
+// Aufgaben abgeben: Minister beantworten Fragen ihres Bereichs, lassen eine Reserve und schreiben mit.
+import fs from 'node:fs';
+import { expect, it } from 'vitest';
+import { buildScenario } from '../src/data/scenario';
+import { applyCommand, createGame, deputyOn, loadGame, saveGame, tick, type GameState } from '../src/sim';
+import { AREAS, deputyStep } from '../src/sim/deputy';
+import { t } from '../src/ui/i18n';
+
+const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
+const scn = buildScenario(read('modern'), read('modern-extras'));
+function start(): { s: GameState; p: number } {
+  const s = createGame(scn, 4), p = (s.player = s.countries.findIndex((c) => c.tag === 'DEU'));
+  s.countries[p].treasury = 1000;
+  return { s, p };
+}
+const ask = (s: GameState) => { s.dilemma = { kind: 'festival', other: -1, until: s.day + 40 }; };
+
+it('Nur abgegebene Bereiche werden entschieden, und das Protokoll merkt es sich', () => {
+  const { s, p } = start();
+  ask(s);
+  expect(applyCommand(s, p, { t: 'deputy', area: 'eco', on: true })).toBe(true);
+  expect(applyCommand(s, p, { t: 'deputy', area: 'eco', on: true })).toBe(false);
+  deputyStep(s);
+  expect(s.dilemma).toBeDefined();
+  applyCommand(s, p, { t: 'deputy', area: 'home', on: true });
+  deputyStep(s);
+  expect(s.dilemma).toBeUndefined();
+  expect(s.deputy!.log[0]).toMatchObject({ topic: 'dilemma', what: 'dl_festival' });
+  expect(loadGame(saveGame(s)).deputy).toEqual(s.deputy);
+  applyCommand(s, p, { t: 'deputy', area: 'home', on: false });
+  expect(deputyOn(s, 'home')).toBe(false);
+});
+it('Ohne Reserve wählen Minister den Weg, der nichts kostet', () => {
+  const { s, p } = start();
+  s.countries[p].treasury = 0.1;
+  applyCommand(s, p, { t: 'deputy', area: 'eco', on: true });
+  s.firmAsk = { how: 'found', i: -1, until: s.day + 40, opts: [{ kind: 'food', name: 'Test', city: 0 }] };
+  deputyStep(s);
+  expect(s.firmAsk).toBeUndefined();
+  expect(s.firms ?? []).toEqual([]);
+  expect(s.countries[p].treasury).toBeCloseTo(0.1);
+});
+it('Über Jahre bleibt keine Frage der abgegebenen Bereiche offen, und jede Meldung hat einen Text', () => {
+  const { s, p } = start(), seen = new Set<string>();
+  for (const area of AREAS) applyCommand(s, p, { t: 'deputy', area, on: true });
+  (s.countries[p].techs ??= []).push('flight');
+  for (let d = 0; d < 900; d++) {
+    tick(s);
+    expect(s.dilemma ?? s.firmAsk).toBeUndefined();
+    expect(s.events.some((e) => e.type === 'dilemma')).toBe(false);
+    for (const e of s.events) if (e.type === 'deputy') seen.add(`dp_${e.topic}_${e.act}`);
+  }
+  expect(seen.size).toBeGreaterThan(4);
+  for (const k of seen) expect(t(k)).not.toBe(k);
+}, 60000);

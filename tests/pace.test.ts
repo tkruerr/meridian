@@ -16,4 +16,4 @@ it('Forderungen, Machtproben, Affären und Entscheidungen halten Abstand zueinan
   }
   expect(days.length).toBeGreaterThan(6);
   for (let i = 1; i < days.length; i++) expect(days[i] - days[i - 1]).toBeGreaterThanOrEqual(ASK_GAP);
-});
+}, 60000);

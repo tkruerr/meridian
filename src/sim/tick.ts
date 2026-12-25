@@ -46,6 +46,7 @@ import { bubbleStep } from './bubble';
 import { voteStep } from './election';
 import { firmStep } from './firm';
 import { spaceStep } from './space';
+import { deputyStep } from './deputy';
 import { talksStep } from './mediate';
 import { legendStep } from './legend';
 import { captiveStep } from './captive';
@@ -115,7 +116,7 @@ export function tick(s: GameState): void {
   s.truces = s.truces.filter((t) => t.until > s.day);
   aiStep(s);
   autoStep(s);
-  if (s.cities) { fleetStep(s); paceStep(s); }
+  if (s.cities) { fleetStep(s); paceStep(s); deputyStep(s); }
 }
 
 /** Alles, was Städte, Rohstoffe und Forschung braucht (nur in Welten mit Kartenzusätzen). */

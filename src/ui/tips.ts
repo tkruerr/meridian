@@ -17,6 +17,7 @@ export const FEATURES: readonly Feature[] = [
   { id: 'shield', w: 'state', from: 120, when: (s, p) => s.stats[p].cells < 60 && shieldOffers(s, p).some((o) => o.why === 'ok') },
   { id: 'league', w: 'council', from: 150, when: (s, p) => !leagueOf(s, p) && foundBlock(s, p) === '' },
   { id: 'spy', w: 'spy', from: 200, when: (s, p) => s.countries.some((c) => c.id !== p && c.alive && canSpy(s, p, c.id)) && SPY_OPS.length > 0 },
+  { id: 'deputy', w: 'state', from: 300, when: (s) => !s.deputy },
   { id: 'wonder', w: 'wonders', from: 250, when: (s, p) => WONDERS.some((x) => wonderBlock(s, p, x.id) === '') },
 ];
 export function featureTip(s: GameState, seen: ReadonlySet<string>): Feature | null {
