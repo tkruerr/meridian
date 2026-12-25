@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-landschaft",
+    "date": "2026-12-25",
+    "image": "dawn",
+    "title": {
+      "de": "Die Karte lebt",
+      "en": "The map comes alive"
+    },
+    "text": {
+      "de": "Zoom nah heran: Du siehst Felder, Wälder, Vororte, rauchende Vulkane, Wale und Eisberge. Nil und Euphrat fließen grün durch die Wüste.",
+      "en": "Zoom in close to see fields, forests, suburbs, smoking volcanoes, whales and icebergs. The Nile and Euphrates run green through the desert."
+    }
+  },
+  {
     "id": "2026-12-25-vorschlaege",
     "date": "2026-12-25",
     "image": "land",
