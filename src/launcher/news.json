@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-winterkrieg",
+    "date": "2026-12-25",
+    "image": "winter",
+    "title": {
+      "de": "Krieg im Winter",
+      "en": "War in winter"
+    },
+    "text": {
+      "de": "Im Schnee verlieren Heere auf fremdem Boden Kraft und Männer. Kaufe Winterausrüstung, beziehe ein Lager oder siege vor dem ersten Frost.",
+      "en": "In the snow, armies on foreign soil lose strength and men. Buy winter gear, move into camps or win before the first frost."
+    }
+  },
+  {
     "id": "2026-12-25-neue-staedte",
     "date": "2026-12-25",
     "image": "land",
