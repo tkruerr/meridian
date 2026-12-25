@@ -533,6 +533,12 @@ export class MapView {
           g.moveTo(x1, y0 + dy * q).lineTo(x1 - len, y0 + dy * (q - 0.2)).stroke({ color: 0xffdf9a, width: 1.1 * u, alpha: 0.9 * (1 - q * 0.6), cap: 'round' });
         }
       }
+      const far = Math.max(0, Math.min(1, (1.5 - scale) / 0.6));
+      if (far > 0) { // aus der Ferne: Feuerschein, bei eigenen Schlachten dazu ein Ring, der sich ausbreitet
+        const px = 1 / scale, glow = far * (0.8 + 0.2 * Math.sin(now * 5.3 + seed) * Math.sin(now * 3.1 + seed * 2)), r0 = (f.big ? 26 : 17) * px;
+        for (let i = 4; i > 0; i--) g.circle(f.x, f.y, (r0 * i) / 4).fill({ color: i > 2 ? 0xff5a24 : 0xffa040, alpha: 0.13 * glow });
+        if (f.big) { const k = (now * 0.45 + seed) % 1; g.circle(f.x, f.y, (12 + 26 * k) * px).stroke({ color: FIRE, width: 2.2 * px, alpha: 0.85 * (1 - k) * far }); }
+      }
       const puffs = this.low ? 2 : f.big ? 6 : 4;
       for (let i = 0; i < puffs; i++) {
         const k = (now * 0.22 + seed + i / puffs) % 1, side = i % 2 ? 5 : -5;
