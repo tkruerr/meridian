@@ -814,3 +814,9 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 @media (prefers-reduced-motion:reduce){.tradenet path{animation:none!important}}
 .chartkey i.line.tn-buy{border-top:2px dashed #8fb7d6}.chartkey i.line.tn-sell{border-top:2px dashed #7ec89a}.chartkey i.line.tn-offer{border-top:2px dotted #cfd8e2}
 @media (min-width:641px){.win ul.rows.two{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.win ul.rows.two li:nth-child(2){border-top:0}}
+.spymap{margin:8px 0 12px}.spymap path{stroke-width:2.6}.spymap path.plan{stroke:#cfd8e2;stroke-width:1.6;stroke-dasharray:2 6;opacity:.8}
+.spymap>i.goal .flag{box-shadow:0 0 0 2.5px #e0604c,0 4px 12px rgba(0,0,0,.6)}
+.spymap>i.spy{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#0b1729;border:2px solid var(--gold);color:var(--gold);box-shadow:0 0 0 0 rgba(233,187,69,.5);animation:spyping 2.4s ease-out infinite}
+.spymap>i.spy svg{position:static;width:17px;height:17px}
+@keyframes spyping{to{box-shadow:0 0 0 16px rgba(233,187,69,0)}}
+@media (prefers-reduced-motion:reduce){.spymap>i.spy{animation:none}}

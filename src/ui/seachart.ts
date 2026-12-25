@@ -38,31 +38,32 @@ function curve(pts: readonly P[]): string {
 
 const cache = new Map<string, { key: unknown; url: string }>();
 /** Zellen als weich vergrößertes Bild mit scharfem Rand. */
-function layer(name: string, key: unknown, s: GameState, test: (cell: number) => boolean, paint: (inside: boolean, rim: boolean, x: number, y: number) => readonly [number, number, number, number]): string {
+function layer(name: string, key: unknown, s: GameState, test: (cell: number) => boolean, paint: (inside: boolean, rim: boolean, x: number, y: number) => readonly [number, number, number, number], Q = 1.6): string {
   const old = cache.get(name);
   if (old && old.key === key) return old.url;
-  const Q = 1.6, w = W * Q, h = TALL * Q, small = Object.assign(document.createElement('canvas'), { width: W, height: TALL }), k = small.getContext('2d')!, raw = k.createImageData(W, TALL);
+  const w = Math.round(W * Q), h = Math.round(TALL * Q), thick = Q > 2 ? 2 : 1, small = Object.assign(document.createElement('canvas'), { width: W, height: TALL }), k = small.getContext('2d')!, raw = k.createImageData(W, TALL);
   for (let y = 0; y < TALL; y++) for (let x = 0; x < W; x++) if (test((y + TOP) * s.W + x)) raw.data[(y * W + x) * 4 + 3] = 255;
   k.putImageData(raw, 0, 0);
   const cv = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = cv.getContext('2d', { willReadFrequently: true })!;
-  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(small, 0, 0, w, h);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.filter = `blur(${(Q * 0.55).toFixed(2)}px)`; g.drawImage(small, 0, 0, w, h);
   const img = g.getImageData(0, 0, w, h), d = img.data, m = new Uint8Array(w * h);
   for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 110 ? 1 : 0;
-  for (let i = 0; i < m.length; i++) { const rim = i % w > 0 && i >= w && (m[i] !== m[i - 1] || m[i] !== m[i - w]), c = paint(!!m[i], rim, i % w, Math.floor(i / w)); for (let j = 0; j < 4; j++) d[i * 4 + j] = c[j]; }
+  for (let i = 0; i < m.length; i++) { const rim = i % w >= thick && i >= w * thick && (m[i] !== m[i - thick] || m[i] !== m[i - w * thick]), c = paint(!!m[i], rim, i % w, Math.floor(i / w)); for (let j = 0; j < 4; j++) d[i * 4 + j] = c[j]; }
   g.putImageData(img, 0, 0);
   const url = cv.toDataURL('image/webp', 0.9);
   cache.set(name, { key, url });
   return url;
 }
 
-/** Weltkarte als Bild mit dem eigenen Land in Gold, auch für das Handelsnetz. Leer, wenn die Karte ein anderes Raster hat. */
-export function worldPics(s: GameState): string {
+/** Weltkarte als Bild mit dem eigenen Land in Gold und auf Wunsch einem zweiten in Rot, auch für das Handelsnetz. Leer, wenn die Karte ein anderes Raster hat. */
+export function worldPics(s: GameState, foe = -1): string {
   if (s.W !== W || s.H !== H) return '';
   const p = s.player;
-  const base = layer('land', s.terrain, s, (c) => !!s.terrain[c], (land, rim, x, y) => (rim ? [116, 146, 176, 255] : land ? [38, 57, 82, 255] : (y + 26) % 48 === 0 || x % 60 === 0 ? [24, 44, 70, 255] : [14, 29, 49, 255]));
+  const base = layer('land', s.terrain, s, (c) => !!s.terrain[c], (land, rim, x, y) => (rim ? [116, 146, 176, 255] : land ? [38, 57, 82, 255] : (y + 49) % 90 < 2 || x % 112.5 < 2 ? [24, 44, 70, 255] : [14, 29, 49, 255]), 3);
   const own = layer('own', `${p}|${s.scenarioId}|${s.ownerVersion}`, s, (c) => s.owner[c] === p, (on) => [214, 176, 92, on ? 150 : 0]);
   const pic = (url: string) => `<image href="${url}" x="0" y="${TOP}" width="${W}" height="${TALL}" preserveAspectRatio="none"/>`;
-  return pic(base) + pic(own);
+  const other = foe < 0 ? '' : pic(layer('foe', `${foe}|${s.scenarioId}|${s.ownerVersion}`, s, (c) => s.owner[c] === foe, (on) => [210, 88, 70, on ? 140 : 0]));
+  return pic(base) + pic(own) + other;
 }
 
 export function seaChart(s: GameState, label: (id: StraitId) => string, esc: (v: unknown) => string, alt: string): string {

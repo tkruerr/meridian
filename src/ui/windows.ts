@@ -39,6 +39,7 @@ import { fameHtml } from './fame';
 import { factionHtml } from './faction';
 import { coldHtml } from './cold';
 import { budgetHtml } from './budget';
+import { spyMap } from './spymap';
 import { tradeNetHtml } from './tradeview';
 import { concertHtml } from './concert';
 import { drillHtml } from './drill';
@@ -285,7 +286,7 @@ function spy(c: WinCtx): string {
   const tile = (x: number) => `<button data-a="spyPick" data-v="${x}" aria-pressed="${x === target}">${capitalPic(s, x)}${flag(c, x)}<b>${esc(c.name(x))}</b></button>`;
   const pick = `<h3>${esc(t('spyPick'))}</h3><div class="raise pick lands">${(target >= 0 && !near.includes(target) ? [...near.slice(0, 11), target] : near).map(tile).join('')}</div>`;
   let body = '';
-  if (k.spy) body = `<div class="now"><b>${c.icon('Eye')}${esc(t('spyRun', { op: t('op_' + k.spy.op), c: c.name(k.spy.target), date: c.fdate(k.spy.done) }))}</b>${bar(1 - (k.spy.done - s.day) / 45)}</div>`;
+  if (k.spy) body = `<div class="now"><b>${c.icon('Eye')}${esc(t('spyRun', { op: t('op_' + k.spy.op), c: c.name(k.spy.target), date: c.fdate(k.spy.done) }))}</b>${bar(1 - (k.spy.done - s.day) / 45)}</div>${spyMap(c, k.spy.target, 1 - (k.spy.done - s.day) / 45)}`;
   else if ((k.spyNext ?? 0) > s.day) body = hint(c, t('spyWait', { date: c.fdate(k.spyNext) }), 'warn');
   const chance = target < 0 ? 0 : spyChance(s, p, target);
   // Ohne Ziel trotzdem zeigen, welche Aufträge es gibt
