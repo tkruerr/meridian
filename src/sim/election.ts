@@ -59,7 +59,8 @@ export function campaignBlock(s: GameState, a: CampaignAct | 'promise', f?: Fact
 export function promiseFor(s: GameState, f: FactionId): { id: string; goal: number } | null {
   const pool = DEMANDS.filter((d) => d.f === f && d.id !== s.factions?.demand?.id && d.when(s, s.player));
   if (!pool.length) return null;
-  const d = pool[Math.floor(roll(s, 3 + FACTIONS.indexOf(f)) * pool.length)];
+  // Rangfolge je Wahl fest, damit der Wunsch nicht springt, wenn ein anderer kurz nicht passt
+  const rank = (d: (typeof pool)[number]) => roll(s, 3 + DEMANDS.indexOf(d)), d = pool.reduce((a, b) => (rank(b) < rank(a) ? b : a));
   return { id: d.id, goal: d.goal(s, s.player) };
 }
 export function campaign(s: GameState, a: CampaignAct | 'promise' | 'shut' | 'open' | 'delay', f?: FactionId): boolean {

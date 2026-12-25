@@ -20,6 +20,7 @@ import { pinchCard, squeezeCard, squeezeSituation } from './ui/tradewar';
 import { perilCard } from './ui/peril';
 import { bubbleCard, bubbleSituation } from './ui/bubble';
 import { captiveCard } from './ui/captive';
+import { firmCard, firmName } from './ui/firm';
 import { campaignCard, electionSituation, lostCard } from './ui/election';
 import { mediateButtons, mediateCard, mediateSituation } from './ui/mediate';
 import { fallenCard, loreCard, loreLine, loreName, loreSituation } from './ui/legend';
@@ -56,7 +57,7 @@ import {
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
-  dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, perilOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, campaignOn, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge,
+  dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, perilOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, campaignOn, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
@@ -418,6 +419,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'cold': key = 'ev_co_' + (e.how === 'case' ? e.id : e.how); if (e.on >= 0) keys = { b: s.countries[e.on].tag === WEST[0] ? 'co_west' : 'co_east' }; cls = e.how === 'hot' || e.how === 'brink' ? 'bad' : e.how === 'thaw' || e.how === 'talk' || e.how === 'mediate' || e.how === 'out' || e.how === 'over' || (e.id && CASES[e.id] < 0) ? 'good' : ''; break;
       case 'squeeze': key = 'ev_sq_' + e.how; ids = { c: e.foe, ...(e.by !== undefined && e.by >= 0 ? { h: e.by } : {}) }; cls = e.how === 'won' || e.how === 'join' || e.how === 'cowed' ? 'good' : e.how === 'start' || e.how === 'stop' || e.how === 'off' ? '' : 'bad'; break;
       case 'bubble': key = 'ev_bu_' + e.how + (e.how === 'crash' && e.gold ? '_in' : ''); raw = { gold: fmt(e.gold ?? 0) }; keys = { idea: 'bi_' + e.idea }; cls = e.how === 'crash' ? 'bad' : e.how === 'sell' || e.how === 'half' ? ((e.gold ?? 0) >= (e.paid ?? 0) ? 'good' : 'bad') : ''; break;
+      case 'firm': key = 'ev_fi_' + e.how; raw = { f: e.kind ? firmName({ kind: e.kind, name: e.name! }) : '', c: e.by === undefined ? '' : name(e.by), gold: fmt(e.gold ?? 0) }; cls = ['found', 'home', 'top', 'branch'].includes(e.how) ? 'good' : ['slump', 'cut', 'bust', 'seized', 'fled', 'lost'].includes(e.how) ? 'bad' : ''; break;
       case 'vote': key = 'ev_vo_' + e.how; raw = { v: fmt(e.v) }; cls = e.how === 'strong' || e.how === 'narrow' ? 'good' : e.how === 'lost' || e.how === 'defy' ? 'bad' : ''; break;
       case 'talks': key = 'ev_vm_' + e.how; ids = { a: e.a, b: e.b }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'lore': key = 'ev_lo_' + e.how; raw = { x: loreName(s, e) }; cls = e.how === 'lost' || e.how === 'broken' ? 'bad' : e.how === 'oath' || e.how === 'mourn' ? '' : 'good'; break;
@@ -617,6 +619,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'cabinet': return e.how === 'affair' || e.how === 'leak' ? 'alarm' : 'notify';
     case 'squeeze': return e.how === 'won' ? 'triumph' : e.how === 'fail' || e.how === 'hit' ? 'alarm' : 'notify';
     case 'bubble': return e.how === 'crash' ? 'alarm' : e.how === 'sell' && (e.gold ?? 0) > (e.paid ?? 0) ? 'triumph' : e.how === 'sign' ? null : 'notify';
+    case 'firm': return e.how === 'top' ? 'triumph' : e.how === 'slump' || e.how === 'bust' || e.how === 'lost' ? 'alarm' : 'notify';
     case 'vote': return e.how === 'strong' || e.how === 'narrow' ? 'triumph' : e.how === 'lost' ? 'alarm' : 'notify';
     case 'talks': return e.how === 'done' ? 'triumph' : 'notify';
     case 'lore': return e.how === 'lost' || e.how === 'broken' ? 'alarm' : e.how === 'named' || e.how === 'great' || e.how === 'kept' ? 'triumph' : 'notify';
@@ -1431,6 +1434,7 @@ function render() {
     else if (!gameOver && !selected.size && view.selectedCountry < 0 && turnOpen(s)) card = agentCard(winCtx());
     else if (!gameOver && !selected.size && view.selectedCountry < 0 && affairOpen(s)) card = affairCard(winCtx());
     else if (!gameOver && forgeOpen(s) && !selected.size && view.selectedCountry < 0) card = forgeCard(winCtx());
+    else if (!gameOver && firmOpen(s) && !selected.size && view.selectedCountry < 0) card = firmCard(winCtx());
     else if (!gameOver && bubbleOpen(s) && !selected.size && view.selectedCountry < 0) card = bubbleCard(winCtx());
     else if (!gameOver && !selected.size && view.selectedCountry < 0 && openPost(s)) card = cabinetCard(winCtx());
     // Das Land darf dabei gewählt sein, damit man es sich ansehen kann; auf dem Handy ist dafür kein Platz
@@ -1588,7 +1592,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'showdown': case 'cold': case 'loom': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
+    case 'showdown': case 'cold': case 'loom': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;

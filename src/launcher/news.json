@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-firmen",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Heimische Firmen",
+      "en": "Home companies"
+    },
+    "text": {
+      "de": "Gib einem Gründer Startgeld und mach seine Firma zum Weltkonzern. Baue Werke, forsche, eröffne Filialen oder verkaufe rechtzeitig.",
+      "en": "Back a founder and turn the company into a global giant. Build plants, do research, open branches abroad or sell in time."
+    }
+  },
+  {
     "id": "2026-12-25-wahlen",
     "date": "2026-12-25",
     "image": "land",

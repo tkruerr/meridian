@@ -221,6 +221,10 @@ export interface Army {
 }
 
 export type CampaignAct = 'tour' | 'gifts' | 'flag' | 'smear';
+export type FirmKind = 'food' | 'arms' | 'motor' | 'chips' | 'ship' | 'energy';
+export type FirmAct = 'found' | 'home' | 'lab' | 'branch' | 'cash' | 'sell' | 'half' | 'no' | 'bail' | 'cut' | 'merge' | 'skip';
+/** Heimische Firma (firm.ts): city ist ihr Sitz, edge ihr Vorsprung, out sind Länder mit Filialen, half der Miteigentümer. */
+export interface Firm { kind: FirmKind; name: string; city: number; level: number; edge: number; out: number[]; half?: number; since: number; seen: number }
 export type LostAct = 'coal' | 'renew' | 'defy';
 export type MediateTerms = 'status' | 'split' | 'hold';
 export type MediateMove = 'press' | 'pay' | 'troops';
@@ -387,6 +391,7 @@ export type GameEvent =
   | { type: 'peril'; how: 'start' | PerilAct; city: number; foe: number }
   | { type: 'squeeze'; how: 'start' | 'join' | 'hit' | 'leak' | 'cowed' | 'defied' | 'won' | 'stop' | 'fail' | 'off'; foe: number; by?: number }
   | { type: 'bubble'; how: 'start' | 'sign' | 'crash' | 'crashSafe' | Exclude<BubbleAct, 'wait'>; idea: string; gold?: number; paid?: number }
+  | { type: 'firm'; how: 'open' | 'found' | 'ask' | 'home' | 'top' | 'branch' | 'bid' | 'sold' | 'half' | 'slump' | 'cut' | 'bust' | 'seized' | 'fled' | 'lost'; kind?: FirmKind; name?: string; by?: number; gold?: number }
   | { type: 'vote'; how: 'start' | 'strong' | 'narrow' | 'lost' | 'delay' | LostAct; v: number }
   | { type: 'talks'; how: 'done' | 'fail'; a: number; b: number }
   | { type: 'lore'; how: 'named' | 'cadre' | 'great' | 'lost' | 'kept' | 'broken' | FallenAct; id: LoreId; city: number }
@@ -509,6 +514,9 @@ export interface GameState {
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
   vote?: { on: number; foe: { name: string; f: FactionId }; plus: Partial<Record<FactionId, number>>; all: number; used: string[]; promise?: { f: FactionId; id: string; goal: number }; smear?: 'hit' | 'back'; shut?: boolean; lost?: { v: number; until: number } }; // Wahlkampf (election.ts)
   voteNext?: number;
+  firms?: Firm[];
+  firmAsk?: { how: 'found' | 'grow' | 'bid' | 'slump'; i: number; until: number; opts?: { kind: FirmKind; name: string; city: number }[]; by?: number };
+  firmNext?: number;
   voteMark?: { rank: number; income: number; cells: number }; // Stand bei der letzten Wahl
   delayed?: boolean; // Wahl wegen Krieg schon verschoben
   mandate?: { kind: 'strong' | 'narrow' | 'coal'; until: number; v: number; f?: FactionId; name?: string };
