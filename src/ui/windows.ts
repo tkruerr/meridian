@@ -19,6 +19,7 @@ import { factionHtml } from './faction';
 import { shieldHtml } from './shield';
 import { occupationHtml } from './occupation';
 import { ambitionHtml } from './goals';
+import { eraHtml } from './era';
 
 export const WINDOWS = ['research', 'cities', 'trade', 'state', 'military', 'spy', 'council', 'wonders', 'missions'] as const;
 export type WindowId = (typeof WINDOWS)[number];
@@ -260,7 +261,7 @@ function council(c: WinCtx): string {
     const no = !m.vote ? t('sit_council') : Math.abs(m.lobby ?? 0) >= 3 ? '3 / 3' : k.treasury < lobbyCost(s, p) ? t('bb_gold') : '';
     now = `<div class="now"><b>${c.icon('Vote')}${esc(motionName(m.kind, m.target, c.name))}</b><span class="hint">${esc(t('md_' + m.kind))} · ${esc(t('councilNow', { date: c.fdate(m.until) }))}</span>${bar(v.yes / sum, v.yes > v.no ? 'ok' : 'low')}<span>${esc(t('votes', { yes: v.yes, no: v.no }))} · ${esc(t('yourVotes', { n: votesOf(s, p) }))}</span></div>
       <div class="row">${cmdBtn(c, esc(t('voteYes')), { t: 'vote', yes: true }, '', '', '', m.vote === 1)}${cmdBtn(c, esc(t('voteNo')), { t: 'vote', yes: false }, '', '', '', m.vote === -1)}${cmdBtn(c, `${c.icon('Coins')}${esc(t('lobby', { v: fmt(lobbyCost(s, p)) }))}`, { t: 'lobby' }, no, t('lobbyHint'))}</div>${hint(c, t('lobbyHint'))}`;
-  } else now = hint(c, t('councilNext', { date: c.fdate(Math.max(s.day, s.nextMotion ?? 300)) }) + ' ' + t('yourVotes', { n: votesOf(s, p) }));
+  } else now = hint(c, t('councilNext', { date: c.fdate(Math.max(s.day, s.nextMotion ?? 300)) }) + '. ' + t('yourVotes', { n: votesOf(s, p) }));
   const act = (s.resolutions ?? []).map((r) => `<li>${planHtml('mo_' + r.kind)}<span class="grow"><b>${esc(motionName(r.kind, r.target, c.name))}</b><small>${esc(t('md_' + r.kind))}</small></span><span class="hint">${esc(t('until', { date: c.fdate(r.until) }))}</span></li>`).join('');
   const from = Math.max(150, (s.nextMotion ?? 300) - 300);
   const sel = c.sel >= 0 && s.countries[c.sel].alive ? c.sel : -1;
@@ -305,7 +306,7 @@ function missions(c: WinCtx): string {
   }).join('');
   const got = ACHIEVEMENTS.filter((a) => c.achieved.has(a.id)).length;
   const ach = ACHIEVEMENTS.map((a) => { const on = c.achieved.has(a.id); return `<li class="${on ? 'on' : ''}" title="${esc(t('ad_' + a.id))}">${medalHtml(a.id, a.icon, c.icon(A_ICON[a.icon]), on)}<span><b>${esc(t('a_' + a.id))}</b><small>${esc(t('ad_' + a.id))}</small></span></li>`; }).join('');
-  return `${ambitionHtml(c)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3><ul class="rows">${list}</ul>
+  return `${ambitionHtml(c)}${eraHtml(c, fxText)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3><ul class="rows">${list}</ul>
     <h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3><ul class="ach">${ach}</ul>${hint(c, t('achHint'))}`;
 }
 

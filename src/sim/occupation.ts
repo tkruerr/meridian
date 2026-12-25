@@ -3,7 +3,9 @@
 // Im Frieden wächst auch abgetretenes Land lebender Nachbarn langsam ins Reich hinein (settled je Zelle, 0…SETTLED).
 
 import { inRole, MEETING_SPEED } from './role';
-import { NONE, type GameState, type OccId } from './types';
+import { NONE as NO_ONE, type GameState, type OccId } from './types';
+
+const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
 
 export const SETTLED = 240; // voll eingelebt: bei normaler Politik nach fünf Jahren Frieden
 export const SETTLED_INCOME = 0.4; // so viel Einkommen kommt durch Einleben zur Hälfte der Besatzung hinzu

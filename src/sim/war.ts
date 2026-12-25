@@ -29,7 +29,9 @@ import { mods } from './mods';
 import { depotFactor } from './role';
 import { attackFactor, COMBINED_ARMS, damageTaken, genBonus, isFleet, matchup, speedFactor, unit, XP_PER_DAY } from './units';
 import { atWar, findWar, isCore } from './state';
-import { NONE, type Army, type GameState } from './types';
+import { NONE as NO_ONE, type Army, type GameState } from './types';
+
+const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
 
 /** Übergibt eine Zelle an einen neuen Besitzer und führt die Kriegsbilanz. */
 export function captureCell(s: GameState, cell: number, by: number): void {

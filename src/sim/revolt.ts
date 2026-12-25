@@ -11,7 +11,9 @@ import { stability } from './mods';
 import { UNREST_BELOW } from './realm';
 import { relocateCapital } from './war';
 import { enemiesOf, updateGeography, updateStats } from './state';
-import { NONE, type GameState } from './types';
+import { NONE as NO_ONE, type GameState } from './types';
+
+const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
 
 export const REVOLT_INTERVAL = 30;
 
@@ -80,7 +82,7 @@ export function revoltStep(s: GameState): void {
   for (const x of s.countries) {
     const m = held[x.id];
     // Ein Aufstand weiter vorn in dieser Runde kann den Zustand geändert haben
-    if (!m || x.alive) continue;
+    if (!m || x.alive || (s.exile && x.id === s.player)) continue; // im Exil entscheidet der Spieler
     // Angekündigter Aufstand: nach der Frist bricht er los, außer der Eroberer hält dort Truppen
     if (x.unrestUntil !== undefined) {
       if (s.day < x.unrestUntil) continue;

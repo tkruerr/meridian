@@ -6,7 +6,7 @@ import '@fontsource/barlow-semi-condensed/latin-ext-400.css';
 import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
-import { createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand } from 'lucide';
+import { createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { MapView, MAP_MODES, armySpot, armyRadius, CELL, DIPLO, HEAT, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
@@ -17,7 +17,7 @@ import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
-  ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
+  ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
@@ -29,6 +29,7 @@ import { countryName } from './ui/names';
 import { flagHtml } from './ui/flags';
 import { Stage, type SceneKind } from './render/scenes';
 import { portraitHtml } from './ui/portrait';
+import { exileHtml } from './ui/exile';
 import { demandText } from './ui/faction';
 import { medalHtml } from './ui/medal';
 import { leagueName } from './ui/league';
@@ -39,7 +40,7 @@ import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
 const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
-const ICONS = { ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand };
+const ICONS = { ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone };
 const iconCache = new Map<string, string>(); // die Fenster zeigen viele Symbole, jedes nur einmal bauen
 const GOALS: VictoryGoalType[] = ['endless', 'domination', 'continent', 'prosperity', 'survival', 'timeLimit', 'space', 'wonders'];
 const GOAL_YEARS = [10, 25, 50, 100];
@@ -119,7 +120,7 @@ type TipKey = 'war' | 'besieged' | 'armyLost' | 'manpower' | 'threat' | 'vassal'
 let tipOpen: TipKey | null = null;
 const tipsSeen: Set<string> = (() => { try { return new Set(JSON.parse(localStorage.getItem('meridian.tips') || '[]')); } catch { return new Set(); } })();
 function showTip(k: TipKey) {
-  if (tipOpen || introOpen || tipsSeen.has(k)) return;
+  if (s.exile || tipOpen || introOpen || tipsSeen.has(k)) return;
   tipOpen = k;
   tipsSeen.add(k);
   try { localStorage.setItem('meridian.tips', JSON.stringify([...tipsSeen])); } catch { /* egal */ }
@@ -139,7 +140,7 @@ let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-25i';
+const NEWS_ID = '2026-12-25k';
 const NEWS = ['newsBots', 'newsMap', 'newsArt', 'newsLook', ...Array.from({ length: 9 }, (_, i) => 'news' + i)];
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
@@ -270,6 +271,13 @@ function bulletin(e: GameEvent, p: number): void {
     if (e.phase === 'found') show('dawn', t('lgName', { c: name(e.by) }), t('bl_league'), l?.members ?? [e.by], false);
     else if (e.by === p) show('dawn', t('bl_union', { c: name(e.country) }), t('bl_unionText'), [p, e.country], false);
   }
+  else if (e.type === 'exile' && e.what !== 'end') {
+    clearBulletins(); // der Fall des Landes oder die Rückkehr verdrängt ältere Meldungen
+    if (e.what === 'back') show('dawn', t('bl_back'), t('bl_backText'), [p], false);
+    else show('land', t('bl_exile', { c: name(p) }), e.by >= 0 ? t('bl_exileText', { c: name(e.by) }) : '', e.by >= 0 ? [p, e.by] : [p], true);
+  }
+  else if (e.type === 'era' && e.what === 'legacy') show('dawn', t('bl_era', { id: t('er_' + e.id) }), t('bl_eraText', { n: e.place }), [p], false);
+  else if (e.type === 'era' && e.what === 'title' && e.country === p) show('dawn', t('bl_title', { id: t('er_' + e.id) }), t('bl_titleText'), [p], false);
   else if (e.type === 'strike' && e.kind === 'nuke' && !e.shot) show('air', t('bl_nuke', { c: name(e.on) }), t('bl_nukeText', { c: name(e.by) }), [e.by, e.on], true);
 }
 function capitalName(c: number): string {
@@ -317,7 +325,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'eliminated':
         key = 'ev_eliminated'; ids = { c: e.country }; cls = e.country === p ? 'bad' : '';
         dropOffers(e.country);
-        if (p >= 0 && e.country === p) { gameOver = true; speed = 0; selected.clear(); }
+        if (p >= 0 && e.country === p) { gameOver = !s.exile; speed = 0; selected.clear(); view.selectedCountry = -1; }
         break;
       case 'peaceOffer': if (e.to === p) addOffer(e.from, 'peace'); break;
       case 'vassalDemand': if (e.to === p) addOffer(e.from, 'vassal'); break;
@@ -404,6 +412,14 @@ function handleEvents(evs: GameEvent[]) {
       }
       case 'neutral': if (e.country === p) { key = e.on ? 'ev_neutral' : 'ev_neutralEnd'; cls = 'good'; } break;
       case 'insight': key = 'ev_insight'; keys = { tech: 'tech_' + e.tech }; cls = 'good'; break;
+      case 'era':
+        if (e.what === 'title') { key = 'ev_era_title'; keys = { id: 'er_' + e.id }; ids = { c: e.country }; cls = e.country === p ? 'good' : ''; }
+        else { key = 'ev_era_' + e.what; keys = { id: 'er_' + e.id }; raw = { n: String(e.place) }; cls = e.what === 'legacy' ? 'good' : e.what === 'miss' ? 'bad' : ''; }
+        break;
+      case 'exile':
+        key = 'ev_exile_' + e.what; if (e.by >= 0) ids = { c: e.by }; cls = e.what === 'back' ? 'good' : 'bad'; speed = 0;
+        if (e.what === 'end') gameOver = true;
+        break;
       case 'demand': key = 'ev_dm_' + e.how; keys = { f: 'fa_' + e.f }; raw = { d: demandText(e.id, s.factions?.demand?.goal ?? 0) , v: fmt(e.gold) }; cls = e.how === 'kept' ? 'good' : e.how === 'broken' ? 'bad' : ''; break;
       case 'mission': key = 'ev_mission'; keys = { m: 'rw_' + e.reward }; gold = e.reward === 'gold' ? missionGold(s) : undefined; cls = 'good'; break;
       case 'course': if (e.country === p) { key = 'ev_course'; keys = { course: 'c_' + e.course }; cls = 'good'; } break;
@@ -489,6 +505,8 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'pocket': return e.by === p ? 'triumph' : e.owner === p ? 'alarm' : null;
     case 'strikeHome': return e.country === p ? 'alarm' : null;
     case 'motion': return 'notify';
+    case 'exile': return e.what === 'back' ? 'triumph' : 'alarm';
+    case 'era': return e.country === p && (e.what === 'title' || e.what === 'legacy') ? 'triumph' : null;
     case 'demand': return e.how === 'new' ? 'notify' : e.how === 'kept' ? 'triumph' : null;
     case 'mission': case 'insight': return 'triumph';
     default: return null;
@@ -1126,7 +1144,7 @@ function pruneSel() { for (const id of [...selected]) if (!s.armies.some((a) => 
 /** Prüft, ob gerade eine Lage zum ersten Mal eintritt, für die es einen Tipp gibt. */
 function checkTips() {
   const p = s.player;
-  if (p < 0 || gameOver || tipOpen || introOpen || tipsSeen.size >= TIP_COUNT) return;
+  if (p < 0 || s.exile || gameOver || tipOpen || introOpen || tipsSeen.size >= TIP_COUNT) return;
   const k = s.countries[p];
   const wars = s.wars.filter((w) => w.a === p || w.b === p);
   if (capitalBesieged(s, p)) return showTip('besieged');
@@ -1422,7 +1440,7 @@ function topBar(): string {
   let who = '', stats = '';
   if (p >= 0 && !s.countries[p].alive) {
     const c = s.countries[p];
-    who = `${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b> ✝`;
+    who = `${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b>${s.exile ? ` <small class="hint">${esc(t('exile'))}</small>` : ' ✝'}`;
   } else if (p >= 0) {
     const c = s.countries[p], st = s.stats[p], net = st.income - st.upkeep;
     const armyBtn = c.alive && st.armies > 0
@@ -1642,6 +1660,7 @@ function sidePanel(): string {
       <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? 'disabled' : ''}>${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${focusRow(list)}${s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : ''}${frontPanel(winCtx(), list)}`);
   }
   const c = view.selectedCountry;
+  if (c < 0 && s.exile) return out.join('') + exileHtml(winCtx());
   if (c >= 0) {
     const k = s.countries[c], st = s.stats[c];
     out.push(`<h2 class="land">${flagHtml(k, 'huge')}<span>${esc(countryName(k, lang()))}${k.alive ? `<small>${esc(t('rankOf', { n: rankOf(c) }))}</small>` : ''}</span></h2>
@@ -1784,6 +1803,7 @@ function situation(): string {
     if (big.some((i) => buildBlock(s, p, i, 'factory') === '' || buildBlock(s, p, i, 'university') === '')) items.push({ cls: 'good', text: t('sit_city'), w: 'cities' });
     if (pactsOf(s, p).length < pactSlots(s, p) && s.countries.some((x) => x.alive && pactBlock(s, p, x.id) === '')) items.push({ cls: 'good', text: t('sit_pact'), w: 'trade' });
   }
+  if (focusBlock(s, p) === '' && s.day - s.era!.from > 20) items.push({ cls: 'good', text: t('sit_era'), w: 'missions' });
   if (s.factions?.demand && !s.factions.demand.yes) items.unshift({ cls: 'good', text: t('sit_demand', { f: t('fa_' + s.factions.demand.f) }), w: 'state' });
   if (canInvest(s, p) && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
   if (!k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });

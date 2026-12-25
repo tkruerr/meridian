@@ -31,7 +31,7 @@ const fragment = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 in vec2 vUV; out vec4 outColor;
 uniform sampler2D uCells, uPalette, uWar, uLand, uCover, uNoise;
-uniform vec2 uSize; uniform float uTime, uTerrain, uFronts, uPlayer, uSelected, uSimple;
+uniform vec2 uSize; uniform float uTime, uTerrain, uFronts, uPlayer, uSelected, uSimple, uSeason;
 
 const ivec2 ORDER[25] = ivec2[25](
   ivec2(0,0), ivec2(1,0), ivec2(-1,0), ivec2(0,1), ivec2(0,-1), ivec2(1,1), ivec2(-1,1), ivec2(1,-1), ivec2(-1,-1),
@@ -128,8 +128,13 @@ void main(){
       col = mix(col, mix(col, vec3(0.86, 0.90, 0.92), 0.22), cold);
       col *= 1.0 - 0.12 * mount;
     }
+    // Jahreszeiten: Im Winter der jeweiligen Halbkugel wandert die Schneegrenze zum Äquator, in den Bergen zuerst
+    float lat = 90.0 - vUV.y * uSize.y / 2.5, winter = lat > 0.0 ? uSeason : -uSeason;
+    float snowline = mix(82.0, 47.0, smoothstep(-0.35, 1.0, winter));
+    float snow = smoothstep(-5.0, 9.0, abs(lat) + mount * 17.0 + (n2.a - 0.5) * 9.0 + (n3.b - 0.5) * 8.0 - dry * 6.0 - snowline) * (1.0 - cold * 0.6) * (a == 254 ? 0.0 : 1.0);
+    col = mix(col, vec3(0.90, 0.925, 0.95), snow * (uTerrain > 0.5 ? 0.72 : uFronts > 0.5 ? 0.25 + 0.22 * smoothstep(0.55, 0.8, n1.b) : 0.0));
     // Aus der Nähe: Felder und Wäldchen
-    float near = smoothstep(13.0, 30.0, px) * (1.0 - uSimple) * (1.0 - cold) * (a == 254 ? 0.0 : 1.0);
+    float near = smoothstep(13.0, 30.0, px) * (1.0 - uSimple) * (1.0 - cold) * (1.0 - 0.6 * snow) * (a == 254 ? 0.0 : 1.0);
     if (near > 0.0) {
       float open = near * (1.0 - smoothstep(0.1, 0.45, mount)) * (1.0 - 0.85 * dry) * (1.0 - 0.8 * wood);
       vec2 f = mat2(0.94, 0.34, -0.34, 0.94) * p * vec2(2.1, 3.0) + (vec2(n1.a, n1.b) - 0.5) * 1.1;
@@ -275,7 +280,7 @@ export class TerrainLayer {
         uLand: buffer(land, W, H, true), uCover: buffer(cover, W, H, true), uNoise: buffer(noiseData(), NOISE, NOISE, true, true, true),
         look: {
           uSize: { value: new Float32Array([W, H]), type: 'vec2<f32>' }, uTime: { value: 0, type: 'f32' }, uTerrain: { value: 0, type: 'f32' },
-          uFronts: { value: 1, type: 'f32' }, uPlayer: { value: -1, type: 'f32' }, uSelected: { value: -1, type: 'f32' }, uSimple: { value: 0, type: 'f32' },
+          uFronts: { value: 1, type: 'f32' }, uPlayer: { value: -1, type: 'f32' }, uSelected: { value: -1, type: 'f32' }, uSimple: { value: 0, type: 'f32' }, uSeason: { value: 0, type: 'f32' },
         },
       },
     });
@@ -288,6 +293,8 @@ export class TerrainLayer {
 
   set simple(on: boolean) { this.look.uSimple = on ? 1 : 0; }
   set time(t: number) { this.look.uTime = t; }
+  /** 1 = tiefster Winter im Norden (Ende Januar), −1 = tiefster Winter im Süden. */
+  set day(d: number) { this.look.uSeason = Math.cos(((d - 25) / 365) * Math.PI * 2); }
 
   /** Farben, Auswahl und Kriege; billig, darf bei jeder Änderung laufen. */
   setLook(s: GameState, k: Look): void {
