@@ -3,7 +3,7 @@
 // als Sonne oder Mond, mit dem Nullmeridian als goldener Linie durch das ganze Bild.
 
 export const SCENES = ['land', 'sea', 'air', 'winter', 'beach'] as const; // Bühne des Startbildschirms
-export type SceneKind = (typeof SCENES)[number] | 'dawn' | 'nuke'; // dawn: Morgen nach dem Krieg, für Frieden und Sieg; nuke: Atomschlag
+export type SceneKind = (typeof SCENES)[number] | 'dawn' | 'nuke' | 'parade' | 'defeat'; // dawn: Morgen nach dem Krieg, für Frieden; nuke: Atomschlag; parade: Sieg; defeat: Niederlage
 
 interface Mood { sky: [number, string][]; disc: [string, string]; line: string; far: string; mid: string; near: string; haze: string; smoke: string }
 const MOOD: Record<SceneKind, Mood> = {
@@ -13,6 +13,8 @@ const MOOD: Record<SceneKind, Mood> = {
   winter: { sky: [[0, '#101a34'], [0.4, '#34466c'], [0.72, '#8291ae'], [1, '#e3cfcb']], disc: ['#fff6ea', '#e9b9ae'], line: 'rgba(86,72,104,.32)', far: '#7f8eab', mid: '#aebbd0', near: '#101a2c', haze: 'rgba(226,222,232,.40)', smoke: '#2b3650' },
   beach: { sky: [[0, '#0d1b26'], [0.42, '#26444c'], [0.74, '#7d8a72'], [1, '#e6c37c']], disc: ['#fbedbd', '#e2b566'], line: 'rgba(84,76,36,.36)', far: '#5d7168', mid: '#2c454c', near: '#0b1519', haze: 'rgba(230,206,140,.32)', smoke: '#15252b' },
   nuke: { sky: [[0, '#120a14'], [0.45, '#43182a'], [0.78, '#a33a2c'], [1, '#f0a24e']], disc: ['#f6c98a', '#b8452f'], line: 'rgba(70,16,20,.42)', far: '#6a2a2c', mid: '#331722', near: '#0d0a12', haze: 'rgba(255,150,70,.42)', smoke: '#1c0f17' },
+  parade: { sky: [[0, '#0b1a38'], [0.45, '#27406e'], [0.78, '#a5785a'], [1, '#f6cf86']], disc: ['#fff3cf', '#f0bc63'], line: 'rgba(120,80,30,.36)', far: '#5b5a72', mid: '#2b3350', near: '#0c1526', haze: 'rgba(255,214,140,.36)', smoke: '#22304e' },
+  defeat: { sky: [[0, '#0d1218'], [0.45, '#262f38'], [0.78, '#4d5860'], [1, '#8a8d88']], disc: ['#c9c9c0', '#8f938f'], line: 'rgba(40,48,54,.36)', far: '#4a545b', mid: '#2a333a', near: '#0b1015', haze: 'rgba(170,178,178,.30)', smoke: '#12171c' },
   dawn: { sky: [[0, '#1c3a5c'], [0.45, '#5b87a0'], [0.78, '#e2c68f'], [1, '#f9e6b8']], disc: ['#fffbe9', '#f7d488'], line: 'rgba(120,96,50,.34)', far: '#8a9c8c', mid: '#4d6b62', near: '#14283a', haze: 'rgba(255,236,190,.42)', smoke: '#e9e2cf' },
 };
 const GOLD = '#e6b93f';
@@ -157,6 +159,31 @@ function landingCraft(c: Ctx, body: string, light: string, open: number): void {
   c.strokeStyle = light; c.lineWidth = 1; c.beginPath(); c.moveTo(-64, -30); c.lineTo(48, -30); c.moveTo(-58, -52); c.lineTo(-34, -52); c.stroke();
 }
 
+/** Triumphbogen, 190 breit und 170 hoch, mit offenem Durchgang. */
+function arch(c: Ctx, body: string, light: string): void {
+  c.fillStyle = body; c.beginPath();
+  c.moveTo(-95, 0); c.lineTo(-95, -170); c.lineTo(95, -170); c.lineTo(95, 0); c.lineTo(32, 0); c.lineTo(32, -74); c.arc(0, -74, 32, 0, Math.PI, true); c.lineTo(-32, 0); c.closePath();
+  for (const d of [-1, 1]) { c.moveTo(d * 63 + 11, 0); c.lineTo(d * 63 + 11, -44); c.arc(d * 63, -44, 11, 0, Math.PI, true); c.lineTo(d * 63 - 11, 0); c.closePath(); }
+  c.fill('evenodd'); c.fillRect(-101, -176, 202, 8); c.fillRect(-100, -132, 200, 5);
+  c.strokeStyle = light; c.lineWidth = 1.2;
+  for (const y of [-168, -132, -122]) { c.beginPath(); c.moveTo(-95, y); c.lineTo(95, y); c.stroke(); }
+  c.beginPath(); c.arc(0, -74, 36, 0, Math.PI, true); c.stroke();
+  for (const x of [-88, -42, 42, 88]) { c.beginPath(); c.moveTo(x, -4); c.lineTo(x, -118); c.stroke(); }
+  // Viergespann als kleine Figurengruppe auf dem Dach
+  c.fillStyle = body; for (const x of [-22, -8, 6, 20]) { poly(c, x - 5, -176, x - 5, -188, x + 4, -188, x + 7, -197, x + 11, -194, x + 7, -184, x + 6, -176); } poly(c, -38, -176, -36, -204, -29, -204, -27, -176); c.beginPath(); c.arc(-32.5, -208, 4, 0, 7); c.fill();
+}
+
+/** Lange Siegesfahne an einem Mast, 120 hoch. */
+function banner(c: Ctx, body: string, cloth: string, stripe: string, wave: number): void {
+  c.strokeStyle = body; c.lineCap = 'round'; limb(c, 2.6, 0, 0, 0, -122); c.fillStyle = GOLD; c.beginPath(); c.arc(0, -124, 3.4, 0, 7); c.fill();
+  for (const [col, a, b] of [[cloth, 0, 1], [stripe, 0.4, 0.6]] as const) {
+    c.fillStyle = col; c.beginPath();
+    for (let i = 0; i <= 10; i++) c.lineTo(2 + i * 5.4, -118 + 34 * a + Math.sin(wave - i * 0.6) * 0.42 * i);
+    for (let i = 10; i >= 0; i--) c.lineTo(2 + i * 5.4, -118 + 34 * b + Math.sin(wave - i * 0.6) * 0.42 * i);
+    c.closePath(); c.fill();
+  }
+}
+
 /** Panzersperre aus drei Trägern. */
 export function hedgehog(c: Ctx, body: string): void { c.strokeStyle = body; c.lineCap = 'butt'; limb(c, 5, -20, 2, 18, -36); limb(c, 5, 20, 2, -17, -37); limb(c, 5, -25, -12, 25, -21); }
 
@@ -280,6 +307,11 @@ export class Scene {
       for (let i = 0; i < 46; i++) { const x = w * hash(i * 1.9 + 4); at(c, x, ridgeY(x, f.gy + 10 * f.u, 18 * f.u, 5.2) + 3 * f.u, (0.34 + 0.4 * hash(i * 3.1)) * f.u, () => fir(c, '#4a5a78', '#c2cddd')); }
     } else if (kind === 'beach') {
       ridge(c, w, h, f.gy - 6 * f.u, 26 * f.u, 0.2, m.far);
+    } else if (kind === 'parade') {
+      ruins(c, -20, w * 0.3, f.gy, f.u * 0.5, 12, m.far, '#ffd88a'); ruins(c, w * 0.94, w + 20, f.gy, f.u * 0.5, 31, m.far, '#ffd88a');
+    } else if (kind === 'defeat') {
+      ridge(c, w, h, f.gy - 26 * f.u, 40 * f.u, 0.8, m.far);
+      ruins(c, -20, w * 0.4, f.gy + 4, f.u * 0.75, 63, m.mid, '#5d6a70'); ruins(c, w * 0.82, w + 20, f.gy + 4, f.u * 0.85, 9, m.mid, '#5d6a70');
     } else if (kind === 'nuke') {
       ruins(c, -20, w + 20, f.gy, f.u * 0.62, 57, m.far, '#ffc070');
     } else if (kind === 'air') {
@@ -296,7 +328,7 @@ export class Scene {
     const { f } = this;
     c.save(); c.globalAlpha = alpha; c.drawImage(this.back, 0, 0, f.w, f.h); c.restore();
     c.save(); c.lineCap = 'round';
-    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else if (this.kind === 'nuke') this.nuke(c, t); else this.dawn(c, t);
+    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else if (this.kind === 'nuke') this.nuke(c, t); else if (this.kind === 'parade') this.parade(c, t); else if (this.kind === 'defeat') this.defeat(c, t); else this.dawn(c, t);
     c.restore();
   }
 
@@ -396,6 +428,59 @@ export class Scene {
     for (const [dx, pose] of [[-300, 0], [-346, 1], [250, 0]]) { const px = cx + dx * u; if (px > 0 && px < w) at(c, px, g(px) + 3 * u, 1.2 * u, () => soldier(c, m.near, 0.4, pose), dx < 0 ? false : true); }
     ridge(c, w, h, gy + 66 * u, 18 * u, 1.1, m.near);
     embers(c, f, t, 90);
+  }
+
+  private parade(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.parade, z = f.r / 235;
+    // Lichtsäulen hinter dem Bogen
+    c.globalCompositeOperation = 'lighter';
+    for (const [dx, a0] of [[-260, -0.3], [-150, -0.12], [150, 0.12], [260, 0.3]]) { const L = h * 1.1; c.save(); c.translate(f.cx + dx * u, gy); c.rotate(a0 + Math.sin(t * 0.25 + dx) * 0.08); const g = c.createLinearGradient(0, 0, 0, -L); g.addColorStop(0, 'rgba(255,232,180,.24)'); g.addColorStop(1, 'rgba(255,232,180,0)'); c.fillStyle = g; poly(c, -4 * u, 0, 4 * u, 0, 58 * u, -L, -58 * u, -L); c.restore(); }
+    c.globalCompositeOperation = 'source-over';
+    meridian(c, f);
+    // Feuerwerk
+    c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 6; i++) {
+      const p = 3.4 + hash(i) * 1.6, v = t / p + hash(i * 3), k = v % 1, n = Math.floor(v) * 2.7 + i * 5.3, x = w * (0.08 + 0.86 * hash(n)), y = gy * (0.14 + 0.4 * hash(n + 0.6)), R = (60 + 60 * hash(n + 1)) * u * (1 - (1 - k) ** 3), col = ['#ffd36b', '#f4efe3', '#ff8a5c'][Math.floor(hash(n + 2) * 3)];
+      if (k < 0.12) blob(c, '#fff0c8', x, y, 34 * u, 0.8 * (1 - k / 0.12));
+      for (let j = 0; j < 26; j++) { const a = (j / 26) * 6.283, q = 0.65 + 0.35 * hash(j + n), px = x + Math.cos(a) * R * q, py = y + Math.sin(a) * R * q + k * k * 34 * u; blob(c, col, px, py, (7 - 4 * k) * u, (1 - k) * 0.95); blob(c, col, x + (px - x) * 0.82, y + (py - y) * 0.82, 4 * u, (1 - k) * 0.5); }
+    }
+    c.globalCompositeOperation = 'source-over';
+    // Staffel mit goldenen und weißen Rauchfahnen
+    const X = ((t * 62) % (w + 1500 * u)) - 200 * u;
+    for (let i = 0; i < 5; i++) { const x = X - Math.abs(i - 2) * 58 * u, y = gy - (392 - (i - 2) * 25) * u, tr = c.createLinearGradient(x - 520 * u, 0, x - 34 * u, 0), col = i % 2 ? '244,239,227' : '230,185,63'; tr.addColorStop(0, `rgba(${col},0)`); tr.addColorStop(1, `rgba(${col},.75)`); c.fillStyle = tr; c.fillRect(x - 520 * u, y - 2.6 * u, 486 * u, 5.2 * u); at(c, x, y, 0.66 * u, () => jet(c, '#101c34')); }
+    at(c, f.cx, gy + 24 * u, 1.42 * z, () => arch(c, m.mid, 'rgba(255,222,160,.55)'));
+    c.fillStyle = m.near; c.fillRect(0, gy + 22 * u, w, h - gy);
+    const road = c.createLinearGradient(0, gy + 22 * u, 0, Math.min(h, gy + 190 * u)); road.addColorStop(0, '#8a6b50'); road.addColorStop(0.35, '#3a3a50'); road.addColorStop(1, m.near); c.fillStyle = road; c.fillRect(0, gy + 22 * u, w, h - gy);
+    for (let i = 0; i < 9; i++) { const x = f.cx + (i - 4) * 172 * z; if (i !== 4 && x > -60 * u && x < w + 20) at(c, x, gy + 40 * u, 1.3 * z, () => banner(c, m.near, i % 2 ? '#2b4a80' : '#e9e0c6', GOLD, t * 3 + i)); }
+    // Marschkolonne und Panzer
+    const step = t * 3.4, span = 74 * u, off = (t * 26 * u) % span, y2 = gy + 86 * u;
+    for (let x = -span + off, i = Math.floor((t * 26 * u) / span); x < w + span; x += span) { const n = Math.round((x - off) / span) - i, v = ((n % 9) + 9) % 9; if (v < 6) for (const d of [0, 1]) at(c, x + d * 30 * u, y2 - d * 9 * u, 1.14 * u, () => soldier(c, m.near, step, v === 2 && !d ? 2 : 0, t * 5)); else if (v === 7) at(c, x, y2, 1.4 * u, () => tank(c, m.near, 'rgba(255,214,140,.6)')); }
+    c.fillStyle = m.near; c.fillRect(0, y2, w, 2.4 * u);
+    // Konfetti
+    for (let i = 0; i < 110; i++) { const d = 0.5 + hash(i * 1.3), x = (hash(i * 7.1) * w + Math.sin(t * 1.1 + i) * 22 * u + t * 9 * d) % w, y = (hash(i * 3.7) * h + t * 34 * d * Math.max(0.7, u)) % h; c.fillStyle = [GOLD, '#f4efe3', '#d2553f'][i % 3]; c.globalAlpha = 0.75; c.save(); c.translate(x, y); c.rotate(t * 2 * d + i); c.fillRect(-2.6 * d * u, -1.4 * d * u, 5.2 * d * u, 2.8 * d * u * Math.abs(Math.sin(t * 3 + i)) + 0.6); c.restore(); }
+    c.globalAlpha = 1;
+  }
+
+  private defeat(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.defeat, light = 'rgba(190,198,198,.4)', y2 = gy + 58 * u, g = (x: number) => ridgeY(x, y2, 24 * u, 3.1);
+    meridian(c, f);
+    for (const [x, s, q] of [[0.1, 1.1, 2], [0.9, 1.3, 7]]) plume(c, m.smoke, w * x, gy - 30 * u, s * u * 1.3, t, q, 0.55);
+    ridge(c, w, h, gy + 16 * u, 16 * u, 4.1, m.mid);
+    // Krähen
+    c.strokeStyle = '#12181d'; for (let i = 0; i < 7; i++) { const a = t * 0.3 + i * 0.9, x = f.cx + Math.cos(a) * (150 + i * 22) * u, y = gy - (250 + 40 * Math.sin(a * 1.3 + i)) * u, q = 8 * u * Math.sin(t * 5 + i * 2); limb(c, 2.4 * u, x - 11 * u, y - q, x, y, x + 11 * u, y - q); }
+    // zerstörter Panzer mit gesenktem Rohr
+    const tx = Math.min(w * 0.84, f.cx + 210 * u);
+    blob(c, '#ff7a35', tx - 6 * u, g(tx) - 54 * u, 40 * u, 0.45 + 0.12 * Math.sin(t * 7)); plume(c, m.smoke, tx - 8 * u, g(tx) - 50 * u, 1.25 * u, t, 5, 0.75);
+    at(c, tx, g(tx) + 8 * u, 1.7 * u, () => tank(c, m.near, light), true, 0.13);
+    // Gewehre mit Helm als Feldgräber, dahinter die gesenkte Fahne
+    for (const [dx, s] of [[-250, 0.95], [-185, 1.1], [-112, 1], [-44, 1.15], [30, 0.95]]) { const x = f.cx + dx * u; if (x < 10) continue; at(c, x, g(x) + 5 * u, s * 1.35 * u, () => { c.fillStyle = m.near; c.strokeStyle = m.near; limb(c, 2.6, 0, 0, 1.5, -40); poly(c, -2.6, -30, 4, -30, 4.6, -43, -1.6, -43); c.beginPath(); c.moveTo(-9, -41); c.quadraticCurveTo(-8, -52, 2, -52); c.quadraticCurveTo(12, -51, 12, -41); c.closePath(); c.fill(); poly(c, -13, 2, -6, -5, 9, -5, 15, 2); }, false, (hash(dx) - 0.5) * 0.16); }
+    const fx = f.cx + 96 * u; at(c, fx, g(fx) + 4 * u, 1.35 * u, () => { c.fillStyle = m.near; c.strokeStyle = m.near; limb(c, 2.4, 0, 0, 14, -84); c.beginPath(); c.moveTo(14, -84); for (let i = 0; i <= 8; i++) c.lineTo(14 - i * 1.7 + Math.sin(t * 1.6 + i) * 0.9, -84 + i * 5.6); c.lineTo(20, -46); c.lineTo(15, -56); c.closePath(); c.fill(); });
+    ridge(c, w, h, y2, 24 * u, 3.1, m.near);
+    for (const px of [0.05, 0.55, 0.96]) at(c, w * px, h - 6 * u, 1.35 * u, () => hedgehog(c, '#05090c'));
+    wire(c, f, h - 22 * u);
+    // Regen
+    c.strokeStyle = 'rgba(200,212,216,.26)'; c.lineWidth = 1.1; c.beginPath();
+    for (let i = 0; i < 170; i++) { const d = 0.6 + 0.8 * hash(i * 1.7), x = (hash(i * 7.3) * (w + 120) + 4000 - t * 120 * d) % (w + 120) - 20, y = (hash(i * 2.9) * h + t * 620 * d) % (h + 30) - 30, L = 20 * d * Math.max(0.7, u); c.moveTo(x, y); c.lineTo(x - L * 0.2, y + L); } c.stroke();
   }
 
   private beach(c: Ctx, t: number): void {
