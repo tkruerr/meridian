@@ -4,8 +4,11 @@
 // - Effekte: kurze Synthese-Klänge (Klick, Auswahl, Kriegserklärung, Gefecht, Frieden …).
 // - Musik: generatives Ambient (langsame Flächen + seltene Melodietöne), zwei Stimmungen:
 //   "peace" (D-Dorisch, hell) und "war" (A-Moll, dunkler, mit leiser Pauke).
-// - Einstellungen (Gesamt, Musik, Effekte, Stumm) liegen in localStorage.
+// - Umgebung: Brandung, Wind, Regen, Donner und ferne Front, je nachdem, was auf der Karte zu sehen ist (ambience.ts).
+// - Einstellungen (Gesamt, Musik, Effekte, Umgebung, Stumm) liegen in localStorage.
 // Ohne AudioContext (Tests, alte Browser) sind alle Funktionen still.
+
+import { SILENCE, type Scene } from './ambience';
 
 export type Sfx =
   | 'click' | 'select' | 'move' | 'recruit' | 'war' | 'battle' | 'peace'
@@ -16,10 +19,11 @@ export interface AudioSettings {
   master: number; // 0…1
   music: number;
   sfx: number;
+  ambient: number;
   muted: boolean;
 }
 
-export const DEFAULT_AUDIO: AudioSettings = { master: 0.7, music: 0.5, sfx: 0.8, muted: false };
+export const DEFAULT_AUDIO: AudioSettings = { master: 0.7, music: 0.5, sfx: 0.8, ambient: 0.5, muted: false };
 const KEY = 'meridian.audio';
 
 const clamp01 = (v: unknown, d: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : d);
@@ -33,6 +37,7 @@ export function parseSettings(raw: string | null): AudioSettings {
     master: clamp01(o.master, DEFAULT_AUDIO.master),
     music: clamp01(o.music, DEFAULT_AUDIO.music),
     sfx: clamp01(o.sfx, DEFAULT_AUDIO.sfx),
+    ambient: clamp01(o.ambient, DEFAULT_AUDIO.ambient),
     muted: typeof o.muted === 'boolean' ? o.muted : DEFAULT_AUDIO.muted,
   };
 }
@@ -62,6 +67,9 @@ class AudioEngine {
   private master!: GainNode;
   private music!: GainNode;
   private sfx!: GainNode;
+  private ambient!: GainNode;
+  private beds: Partial<Record<keyof Scene, GainNode>> = {};
+  private scene: Scene = SILENCE;
   private verb!: ConvolverNode;
   private noise!: AudioBuffer;
   private last: Partial<Record<Sfx, number>> = {};
@@ -88,6 +96,8 @@ class AudioEngine {
     this.sfx = ctx.createGain();
     this.music.connect(this.master);
     this.sfx.connect(this.master);
+    this.ambient = ctx.createGain();
+    this.ambient.connect(this.master);
     this.master.connect(ctx.destination);
     // Hall: kurz abklingendes Rauschen als Impulsantwort.
     this.verb = ctx.createConvolver();
@@ -104,6 +114,7 @@ class AudioEngine {
     this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const nd = this.noise.getChannelData(0);
     for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    this.makeBeds();
     this.applyGains();
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) void ctx.suspend(); else void ctx.resume();
@@ -130,6 +141,7 @@ class AudioEngine {
     this.master.gain.setTargetAtTime(st.muted ? 0 : st.master, t, 0.05);
     this.music.gain.setTargetAtTime(st.music * 0.6, t, 0.3);
     this.sfx.gain.setTargetAtTime(st.sfx, t, 0.05);
+    this.ambient.gain.setTargetAtTime(st.ambient, t, 0.1);
   }
 
   private silent(): boolean {
@@ -222,11 +234,68 @@ class AudioEngine {
     return f;
   }
 
+  // ---------- Umgebung ----------
+
+  /** Drei Rauschflächen laufen leise mit; setScene blendet sie ein und aus. */
+  private makeBeds(): void {
+    const ctx = this.ctx!, len = ctx.sampleRate * 7, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    let low = 0;
+    for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; low = low * 0.97 + w * 0.03; d[i] = w * 0.35 + low * 3; }
+    // Ende in den Anfang überblenden, damit die Schleife nicht knackt
+    const fade = ctx.sampleRate / 2;
+    for (let i = 0; i < fade; i++) { const k = i / fade; d[len - fade + i] = d[len - fade + i] * (1 - k) + d[i] * k; }
+    const bed = (key: keyof Scene, type: BiquadFilterType, freq: number, q: number, rate: number, beat: number, depth: number) => {
+      const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), swell = ctx.createGain(), out = ctx.createGain();
+      src.buffer = buf; src.loop = true; src.loopStart = 0.5; src.playbackRate.value = rate;
+      f.type = type; f.frequency.value = freq; f.Q.value = q;
+      swell.gain.value = 1 - depth; out.gain.value = 0;
+      // Zwei langsame Wellen ungleicher Länge, damit kein Takt entsteht
+      for (const [hz, part] of [[beat, 0.65], [beat * 0.618, 0.35]] as const) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = hz; g.gain.value = depth * part;
+        o.connect(g).connect(swell.gain); o.start();
+      }
+      src.connect(f).connect(swell).connect(out).connect(this.ambient);
+      src.start(0, Math.random() * 6);
+      this.beds[key] = out;
+    };
+    bed('sea', 'lowpass', 620, 0.4, 0.8, 0.12, 0.45);
+    bed('wind', 'bandpass', 420, 1.6, 0.6, 0.07, 0.5);
+    bed('rain', 'highpass', 2600, 0.3, 1, 0.21, 0.12);
+    this.setScene(this.scene);
+  }
+
+  setScene(q: Scene): void {
+    this.scene = q;
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, loud = { sea: 0.1, wind: 0.2, rain: 0.075 } as const;
+    for (const k of ['sea', 'wind', 'rain'] as const) this.beds[k]?.gain.setTargetAtTime(q[k] * loud[k], t, 0.9);
+  }
+
+  /** Fernes Grollen der Front: unregelmäßig, je lauter das Gefecht, desto dichter. */
+  private rumble(): void {
+    const n = this.scene.front;
+    if (n <= 0 || this.settings.ambient === 0 || this.silent()) return;
+    for (let i = 0; i < 2; i++) if (Math.random() < 0.2 + n * 0.5) {
+      const at = this.ctx!.currentTime + Math.random(), v = n * (0.06 + Math.random() * 0.08);
+      this.tone(48 + Math.random() * 22, at, 0.7, v, 'sine', this.ambient, 30, 0.01, 0.35);
+      this.hiss(at, 0.5, v * 0.7, 'lowpass', 260, 0.6, this.ambient, 0.35);
+    }
+  }
+
+  /** Donner kurz nach dem Blitz. */
+  thunder(force = 1): void {
+    if (this.silent() || this.settings.ambient === 0) return;
+    const t = this.ctx!.currentTime + 0.5 + Math.random() * 0.7;
+    for (const [d, dur, v, hz] of [[0, 0.5, 0.5, 700], [0.18, 2.2, 0.9, 210], [0.9, 2.6, 0.6, 130]] as const) this.hiss(t + d, dur, v * force, 'lowpass', hz, 0.5, this.ambient, 0.5);
+  }
+
   // ---------- Musik ----------
 
   private schedule(): void {
     const ctx = this.ctx;
     if (!ctx || ctx.state !== 'running') return;
+    this.rumble();
     if (this.settings.muted || this.settings.music === 0 || this.settings.master === 0) {
       this.nextChord = Math.max(this.nextChord, ctx.currentTime + 0.5);
       return;
