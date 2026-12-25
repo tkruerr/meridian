@@ -164,11 +164,12 @@ function seekGuarantee(s: GameState, id: number): void {
   }
 }
 
-function seekAlliance(s: GameState, id: number): void {
+/** Partner gegen den gefährlichsten Nachbarn suchen (oder gegen `foe`, der gerade aufmarschiert). */
+export function seekAlliance(s: GameState, id: number, foe = -1): void {
   const mine = power(s, id);
   // gefährlichster Nachbar
-  let threat = -1, worst = 0;
-  for (const x of s.stats[id].neighbors) {
+  let threat = foe, worst = 0;
+  if (foe < 0) for (const x of s.stats[id].neighbors) {
     const k = s.countries[x];
     if (!k.alive || linked(s, id, x) || relation(s, id, x) >= 10) continue;
     const danger = k.threat / THREAT_NOTICE + defensePower(s, x) / Math.max(1, 1.5 * mine) + (s.countries[id].rival === x ? 0.4 : 0);

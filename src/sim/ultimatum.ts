@@ -23,12 +23,13 @@ const BORDER = 5; // so nah an der Grenze zählen Armeen als aufmarschiert
 const YIELD: Record<string, number> = { city: 0.35, border: 0.4, vassal: 0.18, free: 0.4, allies: 0.6, back: 0.6, disarm: 0.35, tech: 0.5, humble: 0.55 };
 const kind = (c: Clause) => c.split(':')[0];
 
-/** Anteil der eigenen Truppen, der nahe am Gebiet des Ziels steht. */
-export function massed(s: GameState, from: number, to: number): number {
+/** Anteil der eigenen Truppen, der nahe am Gebiet des Ziels steht. `skip`: Orte, die nicht als Aufmarsch zählen. */
+export function massed(s: GameState, from: number, to: number, skip?: (cell: number) => boolean): number {
   let all = 0, near = 0;
   for (const a of s.armies) {
     if (a.owner !== from || a.kind === 'fleet') continue;
     all += a.strength;
+    if (skip?.(a.cell)) continue;
     let hit = s.owner[a.cell] === to;
     for (const [dx, dy] of DIRS8) for (let r = 1; r <= BORDER && !hit; r++) { const n = neighbor(a.cell, dx * r, dy * r, s.W, s.H); hit = n >= 0 && s.terrain[n] === 1 && s.owner[n] === to; }
     if (hit) near += a.strength;

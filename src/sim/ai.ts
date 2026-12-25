@@ -1,11 +1,12 @@
 // Bot-KI: Jedes Land denkt nur jeden AI_PERIOD-ten Tag nach (verteilt), damit die KI billig bleibt.
 // Haushalt in ai-economy.ts, Heerführung und Kriegsplanung in ai-war.ts, Handel und Waffen in ai-world.ts.
 
-import { OVEREXTENSION_LIMIT, THREAT_NOTICE, TRIBUTE_POWER_RATIO, VASSAL_DEMAND_SCORE, WAR_GRACE_DAYS, overextension } from './balance';
+import { MAX_ALLIANCES, OVEREXTENSION_LIMIT, THREAT_NOTICE, TRIBUTE_POWER_RATIO, VASSAL_DEMAND_SCORE, WAR_GRACE_DAYS, overextension } from './balance';
 import { annex, annexCost, canAnnex, canVassalize, aiAcceptsPeace, offerPeace, orderMove, teleportHome, territoryScore, warScore } from './actions';
-import { aiDiplomacy, offerDue, power } from './ai-diplomacy';
+import { aiDiplomacy, offerDue, power, seekAlliance } from './ai-diplomacy';
 import { govern, raiseArmies, spend } from './ai-economy';
 import { DEFAULT_PARAMS, paramsOf, type AiParams } from './ai-params';
+import { alertBy, manBorder } from './ai-alert';
 import { court } from './court';
 import { RIVAL_PLANS, rivalStep } from './rival';
 import { askPlayer, plea } from './plea';
@@ -50,7 +51,9 @@ function think(s: GameState, id: number, p: AiParams): void {
 
   // 1. Heer und Haushalt
   govern(s, id, enemies, p);
-  raiseArmies(s, id, enemies, !!c.plan, p);
+  const foe = s.cities && !war ? alertBy(s, id) : -1;
+  raiseArmies(s, id, enemies, !!c.plan || foe >= 0, p);
+  if (foe >= 0 && c.overlord < 0 && alliesOf(s, id).length < MAX_ALLIANCES && rand(s) < 0.4) seekAlliance(s, id, foe);
   if (s.cities) aiExtra(s, id, enemies);
   spend(s, id, war, p);
 
@@ -85,6 +88,7 @@ function think(s: GameState, id: number, p: AiParams): void {
     const agg = c.aggression * s.settings.aiAggression * Math.max(0, 1 - oe / OVEREXTENSION_LIMIT) * (1 - (c.weary ?? 0));
     if (!acted && c.overlord < 0 && s.day > WAR_GRACE_DAYS && warPlan(s, id, p, WAR_CHANCE * agg * STYLES[styleOf(s, id)].war * (c.rival !== undefined ? RIVAL_PLANS : 1))) return;
     if (s.cities) aiFront(s, id, [], p);
+    if (foe >= 0) { manBorder(s, id, foe); return; }
     // Frieden: heimkehren, wenn außerhalb des eigenen Landes
     let paths = 0;
     for (const a of own()) {
