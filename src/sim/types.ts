@@ -220,6 +220,8 @@ export interface Army {
   job?: FleetJob; // Auftrag einer Flotte, siehe navy.ts (fehlt = blockieren)
 }
 
+export type MediateTerms = 'status' | 'split' | 'hold';
+export type MediateMove = 'press' | 'pay' | 'troops';
 export type LoreId = 'guard' | 'storm' | 'lion' | 'scout' | 'breach' | 'chase';
 export type FallenAct = 'raise' | 'oath' | 'mourn';
 /** Tradition einer Armee: Stadt des Ruhms, Siege, Tag der Verleihung. Siehe legend.ts. */
@@ -383,6 +385,7 @@ export type GameEvent =
   | { type: 'peril'; how: 'start' | PerilAct; city: number; foe: number }
   | { type: 'squeeze'; how: 'start' | 'join' | 'hit' | 'leak' | 'cowed' | 'defied' | 'won' | 'stop' | 'fail' | 'off'; foe: number; by?: number }
   | { type: 'bubble'; how: 'start' | 'sign' | 'crash' | 'crashSafe' | Exclude<BubbleAct, 'wait'>; idea: string; gold?: number; paid?: number }
+  | { type: 'talks'; how: 'done' | 'fail'; a: number; b: number }
   | { type: 'lore'; how: 'named' | 'cadre' | 'great' | 'lost' | 'kept' | 'broken' | FallenAct; id: LoreId; city: number }
   | { type: 'captive'; how: 'lost' | 'caught' | 'home' | 'left' | 'dead' | Exclude<CaptiveAct, 'wait' | 'ask'>; name: string; c: number }
   | { type: 'forge'; how: 'start' | 'test' | 'serial'; kind: ForgeKind; name: number }
@@ -501,6 +504,8 @@ export interface GameState {
   prosperityDays: number; // Tage in Folge mit dem höchsten Einkommen der Welt (Ziel Wohlstand)
   /** Chronik des Spielerlandes für den Endbildschirm (von der Oberfläche geführt, gespeichert mit dem Spielstand). */
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
+  talks?: { a: number; b: number; terms: MediateTerms; until: number; moves: number; plusA: number; plusB: number; paidA?: number; paidB?: number; troops?: true }; // Vermittlung in einem fremden Krieg (mediate.ts)
+  talksNext?: number;
   legend?: { lost?: Lore & { by: number; until: number }; oath?: { foe: number; id: LoreId; city: number; until: number; n: number } }; // untergegangene Tradition und Schwur (legend.ts)
   need?: { foe: number; until: number }; // Stunde der Not (need.ts)
   needNext?: number;

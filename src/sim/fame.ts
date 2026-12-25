@@ -48,6 +48,7 @@ export function deedOf(s: GameState, c: Command): Deed | null {
     case 'squeeze': return ['iron', 2];
     case 'bubble': return c.act === 'guard' ? ['builder', 2] : null;
     case 'captive': return c.act === 'free' ? ['kind', 3] : c.act === 'pay' || c.act === 'swap' ? ['kind', 1] : c.act === 'raid' ? ['sly', 2] : c.act === 'quiz' ? ['iron', 2] : null;
+    case 'talks': return c.act === 'sign' ? ['kind', 4] : c.act === 'press' ? ['iron', 1.5] : null;
     case 'fallen': return c.act === 'oath' ? ['iron', 2] : c.act === 'mourn' ? ['kind', 2] : null;
     case 'forge': return ['builder', 1];
     case 'convoy': return c.act === 'decoy' ? ['sly', 3] : c.act === 'escort' || c.act.startsWith('lane') ? ['iron', 1] : null;

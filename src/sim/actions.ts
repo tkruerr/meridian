@@ -71,6 +71,7 @@ import { defaultLoan, forgive, lend, loanWar, repay } from './loan';
 import { showdownAct, type ShowdownAct } from './showdown';
 import { setMotto } from './year';
 import { promote } from './career';
+import { meetTalks, startTalks } from './mediate';
 import { giveLore, meetFallen } from './legend';
 import { answerEvent } from './answer';
 import { setWarAim } from './waraim';
@@ -87,7 +88,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { FallenAct, LoreId, AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
+import type { MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -223,6 +224,8 @@ export type Command =
   | { t: 'answerYield'; yes: boolean }
   | { t: 'plea'; target: number; foe: number }
   | { t: 'motto'; id: MottoId | 'none' }
+  | { t: 'mediate'; a: number; b: number }
+  | { t: 'talks'; act: 'terms' | 'sign' | 'leave' | MediateMove; id?: number | MediateTerms }
   | { t: 'lore'; id: number; pick: LoreId | 'cadre' }
   | { t: 'fallen'; act: FallenAct }
   | { t: 'promote'; id: number; pick: GeneralTrait | 'honour' }
@@ -314,6 +317,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'rouse': return who === s.player && rouse(s);
     case 'convoy': return who === s.player && meetConvoy(s, cmd.act);
     case 'bubble': return who === s.player && meetBubble(s, cmd.act);
+    case 'mediate': return who === s.player && startTalks(s, cmd.a, cmd.b);
+    case 'talks': return who === s.player && meetTalks(s, cmd.act, cmd.id);
     case 'lore': return who === s.player && giveLore(s, cmd.id, cmd.pick);
     case 'fallen': return who === s.player && meetFallen(s, cmd.act);
     case 'captive': return who === s.player && meetCaptive(s, cmd.act);
@@ -845,12 +850,15 @@ function payReparations(s: GameState, payer: number, receiver: number): void {
 }
 
 /** `receiver` gibt alles besetzte Kerngebiet von `payer` zurück; seine Bedrohung sinkt entsprechend. */
-export function returnLand(s: GameState, payer: number, receiver: number): number {
-  let cells = 0;
-  for (let k = 0; k < s.landCells.length; k++) {
-    const i = s.landCells[k];
-    if (s.owner[i] === receiver && s.core[i] === payer) { s.owner[i] = payer; cells++; }
+export function returnLand(s: GameState, payer: number, receiver: number, share = 1): number {
+  let back: number[] = [];
+  for (let k = 0; k < s.landCells.length; k++) { const i = s.landCells[k]; if (s.owner[i] === receiver && s.core[i] === payer) back.push(i); }
+  if (share < 1) { // nur der Teil, der der Hauptstadt des Empfängers am nächsten liegt
+    const cap = s.countries[payer].capital, d = new Map(back.map((i) => [i, cellDistance(i, cap, s.W)]));
+    back = back.sort((x, y) => d.get(x)! - d.get(y)! || x - y).slice(0, Math.ceil(back.length * share));
   }
+  const cells = back.length;
+  for (const i of back) s.owner[i] = payer;
   if (cells) s.ownerVersion++;
   noteLand(s, payer, receiver, cells);
   addThreat(s, receiver, -(THREAT_GROWTH * cells) / Math.max(50, s.stats[receiver].cells - cells));
