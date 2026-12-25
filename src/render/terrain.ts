@@ -100,6 +100,9 @@ void main(){
     float depth = land.g * 48.0 + (n1.b - 0.5) * 2.2; // Abstand zur Küste in Zellen
     float step1 = smoothstep(1.7, 2.3, depth), step2 = smoothstep(4.8, 5.6, depth), step3 = smoothstep(11.0, 12.4, depth);
     vec3 shelf = vec3(0.176, 0.361, 0.443), shallow = vec3(0.125, 0.278, 0.365), mid = vec3(0.094, 0.216, 0.302), deep = vec3(0.071, 0.169, 0.251);
+    // Warme Meere schimmern im Flachen türkis, kalte bleiben graublau
+    float warm = 1.0 - smoothstep(18.0, 40.0, abs(lat));
+    shelf = mix(shelf, vec3(0.160, 0.440, 0.470), warm * 0.8); shallow = mix(shallow, vec3(0.110, 0.312, 0.385), warm * 0.7);
     col = mix(mix(mix(shelf, shallow, step1), mid, step2), deep, step3);
     col = mix(mix(col, mid, 0.45), col, smoothstep(1.4, 5.0, px)); // aus der Ferne ruhiger
     col *= 0.95 + 0.1 * n3.b;

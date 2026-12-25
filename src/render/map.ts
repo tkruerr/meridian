@@ -630,12 +630,17 @@ export class MapView {
         const tx = new Text({ text: lang === 'en' ? en : de, style: { fontFamily: MAP_FONT, fontStyle: 'italic', fontSize: size, fill: 0x9cc3d2, letterSpacing: size * 0.16 } });
         tx.anchor.set(0.5);
         tx.position.set(((lon + 180) / 360) * W * CELL, ((90 - lat) / 180) * (W / 2) * CELL);
+        labelSize.set(tx, size);
         this.seaLabels.addChild(tx);
       }
     }
     for (const c of this.seaLabels.children as Text[]) {
-      const on = Number(c.style.fontSize) * scale;
-      c.visible = on >= 9 && on < 150;
+      const full = (labelSize.get(c) ?? 20) * scale, on = Math.min(60, full); // aus der Nähe nicht größer als 60 Bildpunkte
+      c.visible = on >= 9 && full < 320;
+      if (!c.visible) continue;
+      const raster = on <= 16 ? 16 : on <= 32 ? 32 : 60; // wie bei den Ländern: in Bildschirmgröße rastern, sonst wird die Schrift unscharf
+      if (c.style.fontSize !== raster) { c.style.fontSize = raster; c.style.letterSpacing = raster * 0.16; }
+      c.scale.set(on / raster / scale);
     }
   }
 
