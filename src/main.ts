@@ -14,6 +14,7 @@ import { plotCardHtml } from './ui/plot';
 import { needCard } from './ui/need';
 import { captureCard } from './ui/capture';
 import { openingCard, raceCard } from './ui/race';
+import { coldSituation } from './ui/cold';
 import { loomCard } from './ui/loom';
 import { chanceCard } from './ui/chance';
 import { vassalPanel } from './ui/vassal';
@@ -42,7 +43,7 @@ import {
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
-  chanceOpen, loomFoe, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge,
+  chanceOpen, CASES, loomFoe, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
@@ -387,6 +388,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'year': key = 'ev_year_' + (e.to < e.from ? 'up' : e.to > e.from ? 'down' : 'same'); raw = { a: String(e.from), b: String(e.to) }; cls = e.to < e.from ? 'good' : e.to > e.from ? 'bad' : ''; break;
       case 'race': key = e.ok ? 'ev_race_' + e.act : 'ev_raceFail'; ids = { c: e.rival }; keys = { w: 'wo_' + e.wonder }; cls = e.ok ? 'good' : 'bad'; break;
       case 'racePush': key = 'ev_racePush'; ids = { c: e.by }; keys = { w: 'wo_' + e.wonder }; cls = 'bad'; break;
+      case 'cold': key = 'ev_co_' + (e.how === 'case' ? e.id : e.how); if (e.on >= 0) ids = { c: e.on }; cls = e.how === 'hot' || e.how === 'brink' ? 'bad' : e.how === 'thaw' || e.how === 'talk' || e.how === 'over' || (e.id && CASES[e.id] < 0) ? 'good' : ''; break;
       case 'loom': key = 'ev_lo_' + e.act; ids = { c: e.on }; cls = 'good'; break;
       case 'drill': key = `ev_dr_${e.how}`; keys = { what: 'dr_' + e.id }; cls = e.how === 'done' ? 'good' : e.how === 'stop' ? 'bad' : ''; break;
       case 'summit': key = 'ev_su_' + e.how; ids = { c: e.on }; cls = e.how === 'fail' ? 'bad' : e.how === 'start' || e.how === 'leave' ? '' : 'good'; break;
@@ -564,6 +566,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'subsidy': return e.to === p ? 'peace' : null;
     case 'race': return e.ok ? 'notify' : 'deny';
     case 'chance': case 'summit': case 'drill': case 'loom': return 'notify';
+    case 'cold': return e.how === 'hot' || e.how === 'brink' ? 'alarm' : e.how === 'thaw' ? 'triumph' : 'notify';
     case 'clash': return e.how === 'start' ? 'battle' : e.how === 'flankWin' ? 'triumph' : e.how === 'flankLose' ? 'alarm' : 'notify';
     case 'agent': return e.how === 'caught' || e.how === 'failed' ? 'alarm' : e.how === 'freed' ? 'triumph' : 'notify';
     case 'cabinet': return e.how === 'affair' || e.how === 'leak' ? 'alarm' : 'notify';
@@ -1502,7 +1505,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'showdown': case 'loom': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
+    case 'showdown': case 'cold': case 'loom': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;
@@ -1909,7 +1912,7 @@ function unrestHint(c: number): string {
 
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx())];
+  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx())];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   for (const x of s.countries) {
     if (x.alive || x.unrestFrom !== p || (x.unrestUntil ?? -1) <= s.day) continue;

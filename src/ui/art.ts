@@ -254,7 +254,7 @@ const TECH_ART: Record<string, string> = {
 const PLAN_ART: Record<string, string> = {
   proj_trade: 'port', proj_fortress: 'fort', proj_academy: 'barracks', proj_reform: 'summit', proj_levy: 'inf',
   an_realm: 'combo', an_rival: 'tank', an_sword: 'art', an_dictate: 'summit', an_lords: 'crown', an_league: 'expo', an_traders: 'canal', an_savants: 'university', an_works: 'factory', an_bastion: 'fort', an_haven: 'memorial', an_waves: 'fleet',
-  m_modern: 'expo', m_equal: 'summit', m_powder: 'art', m_future: 'station',
+  m_modern: 'expo', m_equal: 'summit', m_powder: 'art', m_future: 'station', m_cold: 'standoff',
   g_endless: 'memorial', g_domination: 'tank', g_continent: 'combo', g_prosperity: 'port', g_survival: 'fort', g_timeLimit: 'summit', g_space: 'moon', g_wonders: 'expo',
   mo_sanction: 'fort', mo_aid: 'gold', mo_freetrade: 'port', mo_science: 'lab', mo_health: 'health', mo_disarm: 'memorial', mo_nonuke: 'nuke',
   op_steal: 'safe', op_sabotage: 'boom', op_unrest: 'crowd', op_smear: 'paper',

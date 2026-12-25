@@ -286,6 +286,17 @@ export const deFront = {
   lo_no_gold: 'Dafür fehlt dir Gold ({{v}}).', lo_no_help: 'Niemand Starkes ist bereit, dir beizustehen.', lo_no_drill: 'Gerade ist kein Manöver möglich.',
   ev_lo_buy: '{{c}} nimmt dein Gold und zieht ab.', ev_lo_call: '{{c}} stellt sich schützend vor dich.', ev_lo_show: 'Deine Armeen zeigen an der Grenze Stärke.',
   sit_cold: 'Der Krieg gegen {{c}} ist eingeschlafen. Beide Seiten wollen Frieden.',
+  mode_cold: 'Kalter Krieg', modeDesc_cold: 'Zwei Blöcke belauern sich. Senke die Weltspannung bis zum Tauwetter, verdiene an ihr oder erlebe den großen Krieg.',
+  co: 'Weltspannung', co_0: 'Tauwetter', co_100: 'Weltkrieg', co_west: 'Westblock', co_east: 'Ostblock', co_side: '{{n}} Länder, Zusammenhalt {{coh}}',
+  co_free: 'Du bist blockfrei. Erreicht die Spannung 100, ziehen beide Blöcke in den Krieg.', co_in: 'Du stehst an der Seite von {{c}}. Erreicht die Spannung 100, bist du mit im Krieg.', co_hot: 'Der Kalte Krieg ist heiß geworden. Beide Blöcke kämpfen.',
+  co_talk: 'Zu Gesprächen einladen', co_talk_s: 'Spannung {{h}}, Beziehung zu beiden Vormächten +4. Kostet {{v}} Gold.', co_arms: 'Waffen an beide Seiten verkaufen', co_arms_s: 'Bringt {{v}} Gold. Spannung {{h}}.',
+  co_smear: 'Gegen den Block von {{c}} hetzen', co_smear_s: 'Sein Zusammenhalt −{{z}}, bei 0 zerfällt er. Spannung {{h}}. Kostet {{v}} Gold.',
+  co_no_wait: 'Wieder möglich ab {{date}}.', co_no_gold: 'Dafür fehlt dir Gold ({{v}}).', co_no_war: 'Du bist mit einer Vormacht im Krieg.', co_no_hot: 'Zu spät.', co_no_none: 'Nicht möglich.',
+  sit_cold2: 'Weltspannung {{n}} von 100', sit_brink: 'Weltspannung {{n}} von 100: Die Welt steht am Abgrund.',
+  ev_co_talk: 'Du bringst die Blöcke an einen Tisch.', ev_co_arms: 'Du verkaufst Waffen an beide Blöcke.', ev_co_smear: 'Deine Hetze sät Zwietracht im Block von {{c}}.',
+  ev_co_plane: 'Ein Spionageflugzeug wird abgeschossen. Die Weltspannung steigt.', ev_co_missile: 'Ein Raketentest erschreckt die Welt. Die Weltspannung steigt.', ev_co_shots: 'Schüsse an der Blockgrenze. Die Weltspannung steigt.', ev_co_defector: 'Ein General läuft über. Die Weltspannung steigt.',
+  ev_co_games: 'Beide Blöcke treten friedlich im Sport an. Die Weltspannung sinkt.', ev_co_orbit: 'Ein Handschlag im All. Die Weltspannung sinkt.', ev_co_wheat: 'Ein Weizengeschäft über die Blockgrenze. Die Weltspannung sinkt.',
+  ev_co_brink: 'Die Welt steht am Abgrund. Noch ein Funke, und die Blöcke ziehen in den Krieg.', ev_co_hot: 'Der Kalte Krieg wird heiß! Beide Blöcke greifen zu den Waffen.', ev_co_over: 'Die Blöcke schließen Frieden. Das Misstrauen bleibt.', ev_co_thaw: 'Tauwetter! Der Kalte Krieg ist vorbei, die Friedensdividende füllt die Kassen.', ev_co_fall: 'Der Block von {{c}} zerfällt. Der Kalte Krieg ist entschieden.',
 };
 
 export const enFront: typeof deFront = {
@@ -574,4 +585,15 @@ export const enFront: typeof deFront = {
   lo_no_gold: 'You lack the gold ({{v}}).', lo_no_help: 'Nobody strong is willing to stand by you.', lo_no_drill: 'No exercise is possible right now.',
   ev_lo_buy: '{{c}} takes your gold and withdraws.', ev_lo_call: '{{c}} stands in front of you as protector.', ev_lo_show: 'Your armies show strength at the border.',
   sit_cold: 'The war against {{c}} has gone quiet. Both sides want peace.',
+  mode_cold: 'Cold War', modeDesc_cold: 'Two blocs watch each other. Lower world tension until the thaw, profit from it or live through the great war.',
+  co: 'World tension', co_0: 'Thaw', co_100: 'World war', co_west: 'Western bloc', co_east: 'Eastern bloc', co_side: '{{n}} countries, cohesion {{coh}}',
+  co_free: 'You are non-aligned. If tension reaches 100, both blocs go to war.', co_in: 'You stand with {{c}}. If tension reaches 100, you are in the war too.', co_hot: 'The Cold War has turned hot. Both blocs are fighting.',
+  co_talk: 'Invite both sides to talks', co_talk_s: 'Tension {{h}}, relations with both leading powers +4. Costs {{v}} gold.', co_arms: 'Sell weapons to both sides', co_arms_s: 'Brings {{v}} gold. Tension {{h}}.',
+  co_smear: 'Stir up trouble in the bloc of {{c}}', co_smear_s: 'Its cohesion −{{z}}, at 0 it falls apart. Tension {{h}}. Costs {{v}} gold.',
+  co_no_wait: 'Possible again from {{date}}.', co_no_gold: 'You lack the gold ({{v}}).', co_no_war: 'You are at war with a leading power.', co_no_hot: 'Too late.', co_no_none: 'Not possible.',
+  sit_cold2: 'World tension {{n}} of 100', sit_brink: 'World tension {{n}} of 100: the world is on the brink.',
+  ev_co_talk: 'You bring the blocs to one table.', ev_co_arms: 'You sell weapons to both blocs.', ev_co_smear: 'Your agitation sows discord in the bloc of {{c}}.',
+  ev_co_plane: 'A spy plane is shot down. World tension rises.', ev_co_missile: 'A missile test frightens the world. World tension rises.', ev_co_shots: 'Shots at the bloc border. World tension rises.', ev_co_defector: 'A general defects. World tension rises.',
+  ev_co_games: 'Both blocs meet peacefully in sport. World tension falls.', ev_co_orbit: 'A handshake in space. World tension falls.', ev_co_wheat: 'A wheat deal across the bloc border. World tension falls.',
+  ev_co_brink: 'The world is on the brink. One more spark and the blocs go to war.', ev_co_hot: 'The Cold War turns hot! Both blocs take up arms.', ev_co_over: 'The blocs make peace. The mistrust remains.', ev_co_thaw: 'Thaw! The Cold War is over and the peace dividend fills the coffers.', ev_co_fall: 'The bloc of {{c}} falls apart. The Cold War is decided.',
 };

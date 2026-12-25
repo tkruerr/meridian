@@ -10,6 +10,7 @@ import { NEUTRAL_AWE, power } from './ai-diplomacy';
 import { breakout } from './ai-front';
 import { paramsOf, type AiParams } from './ai-params';
 import { citiesOf, fortAt } from './cities';
+import { deterred } from './cold';
 import { drillAwe } from './drill';
 import { defendersOf, wantsBack, relation, vassalsOf } from './diplomacy';
 import { digCover } from './front';
@@ -290,7 +291,7 @@ function flank(s: GameState, id: number, from: number, to: number, i: number): n
 
 /** Wie verlockend ist ein Krieg gegen n? 0 oder weniger: lieber nicht. */
 export function warAppeal(s: GameState, id: number, n: number, p: AiParams): number {
-  if (!canDeclareWar(s, id, n)) return 0;
+  if (!canDeclareWar(s, id, n) || deterred(s, id, n)) return 0;
   const c = s.countries[id], t = s.countries[n];
   let mine = power(s, id);
   for (const v of vassalsOf(s, id)) mine += 0.5 * power(s, v);

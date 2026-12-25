@@ -225,6 +225,8 @@ export type CaughtAct = 'ransom' | 'deny' | 'free';
 export interface Agent { name: string; xp: number; n: number; ask?: number; turn?: SpyTurn; caught?: { by: number; until: number } }
 export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
+export type ColdAct = 'talk' | 'arms' | 'smear';
+export type ColdCase = 'plane' | 'missile' | 'shots' | 'defector' | 'games' | 'orbit' | 'wheat';
 export type DrillKind = 'quiet' | 'show' | 'joint';
 export type VassalRule = 'normal' | 'tax' | 'levy' | 'free' | 'bind';
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
@@ -349,6 +351,7 @@ export type GameEvent =
   | { type: 'need'; how: 'start' | NeedId; foe: number }
   | { type: 'plot'; what: 'start' | 'join' | 'left' | 'end'; country: number }
   | { type: 'clash'; how: 'start' | 'reserve' | 'flankWin' | 'flankLose' | 'pull'; foe: number; cell: number }
+  | { type: 'cold'; how: ColdAct | 'case' | 'brink' | 'hot' | 'over' | 'thaw' | 'fall'; on: number; id?: ColdCase }
   | { type: 'loom'; act: LoomAct; on: number }
   | { type: 'drill'; how: 'start' | 'done' | 'stop'; id: DrillKind }
   | { type: 'summit'; how: 'start' | 'leave' | 'fail' | SummitAsk; on: number }
@@ -426,7 +429,7 @@ export interface Settings {
 }
 
 /** Startszenario: heutige Welt, gleiche Chancen, Pulverfass (viele Rivalitäten), Zeitalter der Technik (Forschungsvorsprung) */
-export type StartMode = 'modern' | 'equal' | 'powder' | 'future';
+export type StartMode = 'modern' | 'equal' | 'powder' | 'future' | 'cold';
 
 export interface GameState {
   version: number;
@@ -471,6 +474,7 @@ export interface GameState {
   summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number }; // Gipfeltreffen (summit.ts)
   summitNext?: number;
   drill?: { id: DrillKind; until: number }; // Manöver des Spielers (drill.ts)
+  cold?: { heat: number; lead: [number, number]; seen: number; next: number; wait?: number; talks?: number; hot?: boolean }; // Weltspannung (cold.ts)
   drillNext?: number;
   drillAwe?: { id: DrillKind; until: number };
   chance?: { id: ChanceId; on: number; until: number }; // Gelegenheit (chance.ts)

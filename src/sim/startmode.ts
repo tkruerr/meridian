@@ -1,15 +1,17 @@
 // Startszenarien: Ausgangslage der Welt je nach gewähltem Modus.
 
 import { cellIncomeOf, costFactorFromDev, techFromDev } from './balance';
+import { setupCold } from './cold';
 import { TECHS } from './techtree';
 import { NONE, type GameState, type StartMode } from './types';
 
-export const START_MODES: readonly StartMode[] = ['modern', 'equal', 'powder', 'future'];
+export const START_MODES: readonly StartMode[] = ['modern', 'equal', 'powder', 'future', 'cold'];
 const EQUAL_POP = 30e6;
 const EQUAL_DEV = 20;
 
 export function applyStartMode(s: GameState): void {
   const mode = s.settings.mode ?? 'modern';
+  if (mode === 'cold') setupCold(s);
   if (mode === 'equal') {
     // Gleiche Chancen: jedes Land hat gleich viele Einwohner, Einkommen und Technik, nur die Lage unterscheidet sich
     const cells = new Int32Array(s.countries.length);

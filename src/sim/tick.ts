@@ -43,6 +43,7 @@ import { agentStep } from './agent';
 import { chanceStep } from './chance';
 import { vassalStep } from './vassal';
 import { summitStep } from './summit';
+import { coldStep } from './cold';
 import { drillStep } from './drill';
 import { clashStep } from './clash';
 import { cabinetStep } from './cabinet';
@@ -140,6 +141,7 @@ function worldSteps(s: GameState): void {
   vassalStep(s);
   summitStep(s);
   drillStep(s);
+  coldStep(s);
   chanceStep(s);
 }
 
