@@ -2006,7 +2006,11 @@ function strengthWord(c: number, p: number): string {
 /** Ansicht der Hauptstadt über dem Landesnamen; steht der Feind davor, zeigt sie die Belagerung. */
 function capitalView(c: number): string {
   const k = s.countries[c], i = k.alive ? s.cities?.findIndex((x) => x.cell === k.capital) ?? -1 : -1, x = s.cities?.[i];
-  if (!x || s.owner[x.cell] !== c) return '';
+  if (!x || s.owner[x.cell] !== c) {
+    // Sitz verloren: die größte besetzte Stadt des Landes, brennend, mit der Flagge des Besatzers
+    const lost = started ? s.cities!.reduce((b, q, j) => (s.core[q.cell] === c && s.owner[q.cell] !== c && s.owner[q.cell] < s.countries.length && (b < 0 || q.pop > s.cities![b].pop) ? j : b), -1) : -1, q = s.cities?.[lost];
+    return q ? `<figure class="capital lost">${cityView(q, harborCell(s, lost) >= 0, '', { snow: snowy(s, q.cell), fire: k.alive, siege: k.alive })}<figcaption>${flagHtml(s.countries[s.owner[q.cell]])}${esc(t('cap_lost', { city: q[lang()], c: name(s.owner[q.cell]) }))}</figcaption></figure>` : '';
+  }
   return `<figure class="capital">${cityView(x, harborCell(s, i) >= 0, '', { snow: snowy(s, x.cell), siege: started && capitalBesieged(s, c) })}<figcaption>${esc(x[lang()])}</figcaption></figure>`;
 }
 
