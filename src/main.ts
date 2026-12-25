@@ -320,7 +320,7 @@ function warScene(by: number, on: number): SceneKind {
 function bulletin(e: GameEvent, p: number): void {
   if (p < 0) return;
   const show = (scene: SceneKind, title: string, text: string, ids: number[], bad: boolean) => showBulletin({ scene, title, text, flags: ids.map((c) => flagHtml(s.countries[c], 'big')).join(''), bad });
-  if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? warScene(e.a, e.b) : 'air', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true); }
+  if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? warScene(e.a, e.b) : borderLand(s, e.a, e.b).length ? 'air' : 'deep', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true); }
   else if (e.type === 'capital' && e.by === p) show('parade', t('bl_capital', { city: capitalName(e.country) }), t('bl_capitalText', { c: name(e.country) }), [p, e.country], false);
   else if (e.type === 'capital' && e.country === p) show('defeat', t('bl_capital', { city: capitalName(p) }), t('bl_lostText', { c: name(e.by) }), [e.by, p], true);
   else if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('dawn', t('bl_peace', { c: name(c) }), t('bl_peaceText'), [p, c], false); }
