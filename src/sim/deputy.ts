@@ -1,6 +1,7 @@
-// Aufgaben abgeben (nur Spieler): Für vier Bereiche kann er seine Minister entscheiden lassen. Sie handeln vorsichtig, geben
+// Aufgaben abgeben (nur Spieler): Für fünf Bereiche kann er seine Minister entscheiden lassen. Sie handeln vorsichtig, geben
 // nie die letzte Reserve aus und schreiben auf, was sie getan haben. Sie beantworten Fragen ihres Bereichs und erledigen den
-// Alltag: bauen, handeln, forschen, beruhigen, aufstellen. Kriege, Bündnisse und Forderungen der Kräfte bleiben beim Spieler.
+// Alltag: bauen, handeln, forschen, beruhigen, aufstellen,
+// Freunde suchen. Kriegserklärungen und Forderungen der Kräfte bleiben beim Spieler.
 
 import { applyCommand, canInvest, canRally, investCost, rallyCost, type Command } from './actions';
 import { bestBuild, bestPact, neighborRisk } from './advice';
@@ -14,6 +15,7 @@ import { promotion, talentChoices } from './career';
 import { canChoose, dilemmaCost } from './dilemma';
 import { campaignCost, campaignOn, lostOpen } from './election';
 import { firmCost, firmOpen, markets } from './firm';
+import { friendSteps, peaceSteps } from './friends';
 import { fallenBlock, fallenOpen, loreChoices, loreDue, raiseCost } from './legend';
 import { openingDue, pushCost, raceRival } from './race';
 import { bestSpend, buyRemedy, calmRemedy, purseRemedy } from './remedy';
@@ -25,7 +27,7 @@ import { TECHS } from './techtree';
 import type { DeputyArea, GameState } from './types';
 import { mottoOpen } from './year';
 
-export const AREAS: readonly DeputyArea[] = ['eco', 'science', 'home', 'army'];
+export const AREAS: readonly DeputyArea[] = ['eco', 'science', 'home', 'army', 'abroad'];
 export const DEPUTY_LOG = 8, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2;
 type Pick = [act: string, cmd: Command | null];
 
@@ -55,7 +57,7 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (affairOpen(s)) yield ['affair', [['back', { t: 'affair', act: 'back' }]]];
     if (mottoOpen(s)) { const low = (s.countries[s.player].stab ?? 60) < 55; yield ['motto', (low ? (['unity', 'work'] as const) : (['work', 'mind'] as const)).map((id): Pick => [id, { t: 'motto', id }])]; }
     if (afterOpen(s)) yield ['after', [...when(!afterBlock(s, 'memorial') && has(s, afterCost(s, 'memorial')), 'memorial', { t: 'aftermath', id: 'memorial' }), ['home', { t: 'aftermath', id: 'home' }]]];
-  } else {
+  } else if (area === 'army') {
     const a = promotion(s), l = loreDue(s), c = captiveOpen(s);
     if (a) yield ['promote', talentChoices(a).slice(0, 1).map((pick): Pick => ['done', { t: 'promote', id: a.id, pick }])];
     if (l) yield ['lore', loreChoices(l).slice(0, 1).map((pick): Pick => ['done', { t: 'lore', id: l.id, pick }])];
@@ -64,7 +66,7 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (captureOpen(s)) yield ['capture', [...when(has(s, mercyCost(s)), 'mercy', { t: 'capture', id: 'mercy' }), ['none', { t: 'capture', id: 'none' }]]];
   }
 }
-type Job = [act: string, cmds: Command[], cost: number, what?: string];
+type Job = [act: string, cmds: Command[], cost: number, what?: string, c?: number];
 /** Der Alltag eines Bereichs: Was ein Minister von sich aus anpackt, das Dringende zuerst. */
 function* chores(s: GameState, area: DeputyArea): Generator<Job> {
   const p = s.player, k = s.countries[p], st = s.stats[p], loss = k.treasury < 0 || st.upkeep >= 0.85 * st.income, peace = !enemiesOf(s, p).length;
@@ -84,6 +86,9 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     const calm = (k.stab ?? 60) < 45 ? calmRemedy(s, p) : null;
     if (calm) yield ['calm', calm.cmds, calm.cost];
     if ((k.weary ?? 0) >= 0.4 && canRally(s, p)) yield ['calm', [{ t: 'rally' }], rallyCost(s, p)];
+  } else if (area === 'abroad') {
+    for (const x of peaceSteps(s)) yield [x.act, x.cmds, 0, undefined, x.c];
+    if (!loss) for (const x of friendSteps(s, p)) yield [x.act, x.cmds, x.cost, undefined, x.c];
   } else {
     const n = shortArmies(s) || (neighborRisk(s, p)?.armies ?? 0), purse = loss ? purseRemedy(s, p) : null;
     if (n) yield ['raise', Array.from({ length: n }, (): Command => ({ t: 'recruit' })), 0];
@@ -92,11 +97,11 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
 }
 function work(s: GameState, area: DeputyArea): void {
   const d = s.deputy!;
-  for (const [act, cmds, cost, what] of chores(s, area)) {
+  for (const [act, cmds, cost, what, c] of chores(s, area)) {
     if (!has(s, cost) || !cmds.filter((c) => applyCommand(s, s.player, c)).length) continue;
     // Alltag steht nur im Protokoll und unterbricht nicht; Gleiches hintereinander zählt als ein Eintrag
-    const last = d.log[0], same = last && last.topic === 'work' && last.act === act && last.what === what;
-    d.log = [{ day: s.day, area, topic: 'work', act, ...(what ? { what } : {}) }, ...(same ? d.log.slice(1) : d.log)].slice(0, DEPUTY_LOG);
+    const last = d.log[0], same = last && last.topic === 'work' && last.act === act && last.what === what && last.c === c;
+    d.log = [{ day: s.day, area, topic: 'work', act, ...(what ? { what } : {}), ...(c === undefined ? {} : { c }) }, ...(same ? d.log.slice(1) : d.log)].slice(0, DEPUTY_LOG);
     return; // eins nach dem anderen
   }
 }

@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-freunde",
+    "date": "2026-12-25",
+    "image": "dawn",
+    "title": {
+      "de": "Freunde finden, bevor es brennt",
+      "en": "Find friends before trouble starts"
+    },
+    "text": {
+      "de": "Ist ein Nachbar viel stärker als du, schließt ein Klick in der Lage ein Bündnis, bezahlt eine Schutzmacht oder wirbt um den besten Partner. Neu unter Staat ist das Amt Äußeres: Es sucht Freunde und beendet Kriege, die du nicht gewinnen kannst.",
+      "en": "If a neighbour is far stronger than you, one click under Situation forms an alliance, pays a protector or courts the best partner. New under State is the foreign office: it finds friends and ends wars you cannot win."
+    }
+  },
+  {
     "id": "2026-12-25-minister",
     "date": "2026-12-25",
     "image": "shield",
