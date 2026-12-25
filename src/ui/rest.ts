@@ -35,11 +35,11 @@ export function restButton(c: WinCtx, list: Army[]): string {
   const why = list.map((a) => restBlock(s, a)), no = !why.includes('') ? why[0] : '';
   return no === 'war' ? '' : `<button aria-pressed="false" ${no ? 'disabled' : ''} ${cmd(c, { t: 'rest', on: true, ids })} title="${esc(no ? t('rs_no_' + no) : t('rs_hint', nums()))}">${c.icon('Tent')}${esc(t('rs'))}</button>`;
 }
-export function restSituation(c: WinCtx): { cls: string; text: string; w: 'military' }[] {
+export function restSituation(c: WinCtx): { cls: string; text: string; w: 'military'; pg: 'forces' }[] {
   const { s } = c, list = drowsy(s);
   if (!list.length) return [];
   const war = enemiesOf(s, s.player).length > 0, last = Math.max(...list.map((a) => a.rest!));
-  if (last > 0 || war) { const k = list.filter((a) => !resting(a)).length || list.length; return [{ cls: war ? 'bad' : '', text: t(k === 1 ? 'rs_wake1' : 'rs_wake', { n: k, date: c.fdate(Math.max(last, s.day)) }), w: 'military' }]; }
+  if (last > 0 || war) { const k = list.filter((a) => !resting(a)).length || list.length; return [{ cls: war ? 'bad' : '', text: t(k === 1 ? 'rs_wake1' : 'rs_wake', { n: k, date: c.fdate(Math.max(last, s.day)) }), w: 'military', pg: 'forces' }]; }
   const lure = restLure(s);
-  return [{ cls: lure >= 0 ? 'bad' : '', text: (lure >= 0 ? t('rs_lure', { c: c.name(lure) }) + ' ' : '') + t(list.length === 1 ? 'rs_now1' : 'rs_now', { n: list.length, all: s.armies.filter((a) => a.owner === s.player).length }), w: 'military' }];
+  return [{ cls: lure >= 0 ? 'bad' : '', text: (lure >= 0 ? t('rs_lure', { c: c.name(lure) }) + ' ' : '') + t(list.length === 1 ? 'rs_now1' : 'rs_now', { n: list.length, all: s.armies.filter((a) => a.owner === s.player).length }), w: 'military', pg: 'forces' }];
 }
