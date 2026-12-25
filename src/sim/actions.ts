@@ -77,7 +77,8 @@ import { noteEnd, noteLand, setAftermath } from './aftermath';
 import { startDrill } from './drill';
 import { actCold, meetCrisis } from './cold';
 import { meetLoom } from './loom';
-import type { AfterId, CaptureId, DrillKind, LoomAct, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
+import { meetPeril } from './peril';
+import type { AfterId, CaptureId, DrillKind, LoomAct, PerilAct, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -175,6 +176,7 @@ export type Command =
   | { t: 'cold'; act: ColdAct }
   | { t: 'brink'; act: CrisisAct }
   | { t: 'loom'; act: LoomAct }
+  | { t: 'peril'; act: PerilAct }
   | { t: 'drill'; id: DrillKind }
   | { t: 'rule'; target: number; id: VassalRule }
   | { t: 'chance'; opt: 0 | 1 | -1 }
@@ -280,6 +282,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'summit': return who === s.player && (cmd.act === 'invite' ? summitInvite(s, cmd.target) : cmd.act === 'say' ? summitSay(s, cmd.id) : cmd.act === 'ask' ? summitAsk(s, cmd.id) : summitLeave(s));
     case 'brink': return who === s.player && meetCrisis(s, cmd.act);
     case 'cold': return who === s.player && actCold(s, cmd.act);
+    case 'peril': return who === s.player && meetPeril(s, cmd.act);
     case 'loom': return who === s.player && meetLoom(s, cmd.act);
     case 'drill': return who === s.player && startDrill(s, cmd.id);
     case 'rule': return who === s.player && setRule(s, cmd.target, cmd.id);
