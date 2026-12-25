@@ -120,8 +120,8 @@ export const deFront = {
   ch_alps: 'Festung in den Alpen', chd_alps: 'Italien und Österreich greifen die Schweiz gleichzeitig an. Bestehe {{n}} Jahre.', chr_alps: 'Zwei Sterne mit drei Vierteln deines Landes, drei mit dem ganzen Land.',
   ch_exile: 'Rückkehr nach Lissabon', chd_exile: 'Portugal ist besetzt, deine Regierung sitzt im Exil. Befreie die Heimat und halte sie ein Jahr lang in Frieden mit Spanien. Frist: {{n}} Jahre.',
   ch_union: 'Einheit ohne Krieg', chd_union: 'Vereinige Belgien friedlich mit einem Land deines Bundes. Wer selbst einen Krieg erklärt, verliert. Frist: {{n}} Jahre.',
-  ch_scholars: 'Kleines Land, großer Geist', chd_scholars: 'Erforsche mit Estland 11 Technologien in {{n}} Jahren und bleib dabei frei.',
-  ch_danube: 'Reich an der Donau', chd_danube: 'Bringe mit Österreich drei dieser vier Länder unter deine Herrschaft: Ungarn, Tschechien, Slowakei, Slowenien. Vasallen zählen mit. Frist: {{n}} Jahre.',
+  ch_scholars: 'Kleines Land, großer Geist', chd_scholars: 'Erforsche mit Estland 10 Technologien in {{n}} Jahren und bleib dabei frei.',
+  ch_danube: 'Reich an der Donau', chd_danube: 'Bringe mit Österreich zwei dieser vier Länder unter deine Herrschaft: Ungarn, Tschechien, Slowakei, Slowenien. Vasallen zählen mit. Frist: {{n}} Jahre.',
   ch_dwarf: 'Zwerg unter Riesen', chd_dwarf: 'Bestehe mit Luxemburg {{n}} Jahre lang.', chr_dwarf: 'Zwei Sterne ab 8 Feldern am Ende, drei ab 25.',
 };
 
@@ -245,7 +245,7 @@ export const enFront: typeof deFront = {
   ch_alps: 'Alpine fortress', chd_alps: 'Italy and Austria attack Switzerland at the same time. Survive {{n}} years.', chr_alps: 'Two stars with three quarters of your land, three with all of it.',
   ch_exile: 'Return to Lisbon', chd_exile: 'Portugal is occupied and your government is in exile. Free your homeland and hold it for a year at peace with Spain. Time limit: {{n}} years.',
   ch_union: 'Unity without war', chd_union: 'Peacefully unite Belgium with a country of your league. Declaring a war yourself means defeat. Time limit: {{n}} years.',
-  ch_scholars: 'Small country, great minds', chd_scholars: 'Research 11 technologies as Estonia within {{n}} years and stay free.',
-  ch_danube: 'Realm on the Danube', chd_danube: 'As Austria, bring three of these four countries under your rule: Hungary, Czechia, Slovakia, Slovenia. Vassals count. Time limit: {{n}} years.',
+  ch_scholars: 'Small country, great minds', chd_scholars: 'Research 10 technologies as Estonia within {{n}} years and stay free.',
+  ch_danube: 'Realm on the Danube', chd_danube: 'As Austria, bring two of these four countries under your rule: Hungary, Czechia, Slovakia, Slovenia. Vassals count. Time limit: {{n}} years.',
   ch_dwarf: 'Dwarf among giants', chd_dwarf: 'Survive {{n}} years as Luxembourg.', chr_dwarf: 'Two stars with 8 cells at the end, three with 25.',
 };

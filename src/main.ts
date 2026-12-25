@@ -354,6 +354,7 @@ function handleEvents(evs: GameEvent[]) {
         break;
       case 'incited': if (e.by === p || e.target === p) { key = e.by === p ? 'ev_incited' : 'ev_incitedUs'; ids = { by: e.by, target: e.target }; cls = e.by === p ? 'good' : 'bad'; } break;
       case 'envoy': if (e.to === p) { key = e.good ? 'ev_envoyGood' : 'ev_envoyBad'; ids = { c: e.from }; cls = e.good ? 'good' : 'bad'; } break;
+      case 'rival': if (e.to === p) { key = e.on ? 'ev_rival' : 'ev_rivalEnd'; ids = { c: e.from }; cls = e.on ? 'bad' : 'good'; } break;
       case 'massing': if (e.to === p) { key = e.on ? 'ev_massing' : 'ev_massingEnd'; ids = { c: e.from }; cls = e.on ? 'bad' : 'good'; } break;
       case 'dilemma': key = 'ev_dilemma'; keys = { what: 'dl_' + e.kind }; ids = e.other >= 0 ? { c: e.other } : {}; cls = ''; break;
       case 'unrest': if (e.from === p) { key = 'ev_unrest'; ids = { c: e.country }; cls = 'bad'; } break;
@@ -1901,6 +1902,7 @@ function diploRows(c: number): string {
   if (p >= 0 && c !== p) {
     const base = relBaseline(s, p, c), baseHint = relHint(base);
     if (k.alive && Math.abs(base) >= 8) rows.push(`<dt title="${esc(baseHint)}">${esc(t('relBase'))}</dt><dd class="${base > 0 ? 'good' : 'bad'}" title="${esc(baseHint)}">${esc(t(base > 0 ? 'relBase_friend' : 'relBase_rival'))}</dd>`);
+    if (k.alive && k.rival !== undefined && s.countries[k.rival].alive) rows.push(`<dt title="${esc(t('rivalHint'))}">${esc(t('rival'))}</dt><dd class="${k.rival === p ? 'bad' : ''}" title="${esc(t('rivalHint'))}">${k.rival === p ? esc(t('rivalYou')) : `<button class="link" data-a="pick" data-v="${k.rival}">${flagHtml(s.countries[k.rival])}${esc(name(k.rival))}</button>`}</dd>`);
     if (k.overlord === p) {
       const l = vassalLoyalty(s, c);
       rows.push(`<dt title="${esc(t('loyaltyHint'))}">${esc(t('loyalty'))}</dt><dd class="${l.state === 'loyal' ? 'good' : l.state === 'rebel' ? 'bad' : ''}" title="${esc(t('loyaltyHint'))}">${esc(t('loy_' + l.state, { pct: Math.round(l.ratio * 100) }))}</dd>`);
