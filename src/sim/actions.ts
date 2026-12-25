@@ -79,6 +79,7 @@ import { actCold, meetCrisis } from './cold';
 import { meetLoom } from './loom';
 import { meetPeril } from './peril';
 import { meetPinch } from './pinch';
+import { rouse, setRest } from './rest';
 import { meetConvoy } from './convoy';
 import { meetBubble } from './bubble';
 import { meetCaptive } from './captive';
@@ -185,6 +186,8 @@ export type Command =
   | { t: 'peril'; act: PerilAct }
   | { t: 'pinch'; act: PinchAct }
   | { t: 'bubble'; act: BubbleAct }
+  | { t: 'rest'; on: boolean; ids?: number[] }
+  | { t: 'rouse' }
   | { t: 'convoy'; act: ConvoyAct | 'none' }
   | { t: 'captive'; act: CaptiveAct }
   | { t: 'wedge'; act: WedgeAct | 'none' }
@@ -299,6 +302,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'squeeze': return who === s.player && startSqueeze(s, cmd.target, cmd.aim);
     case 'squeezeAct': return who === s.player && squeezeAct(s, cmd.act);
     case 'squeezeAnswer': return who === s.player && answerSqueeze(s, cmd.id);
+    case 'rest': return who === s.player && !!s.cities && setRest(s, who, cmd.on, cmd.ids);
+    case 'rouse': return who === s.player && rouse(s);
     case 'convoy': return who === s.player && meetConvoy(s, cmd.act);
     case 'bubble': return who === s.player && meetBubble(s, cmd.act);
     case 'captive': return who === s.player && meetCaptive(s, cmd.act);
@@ -1080,6 +1085,7 @@ export function mergeArmies(s: GameState, who: number, ids: number[]): boolean {
     if (host.xp || other.xp) host.xp = ((host.xp ?? 0) * host.strength + (other.xp ?? 0) * other.strength) / total;
     if (other.gen && (!host.gen || other.gen.xp > host.gen.xp)) host.gen = other.gen; // der erfahrenere General führt
     host.strength = total;
+    if (other.rest) host.rest = host.rest && host.rest !== other.rest ? Math.max(host.rest, other.rest, s.day + 1) : other.rest; // wer schläft, hält alle auf
     if (other.merc) host.merc = true; // Söldner im Verband: ganzer Verband zahlt Söldnerunterhalt
     s.armies.splice(s.armies.indexOf(other), 1);
     merged = true;

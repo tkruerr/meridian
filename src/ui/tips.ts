@@ -1,6 +1,6 @@
 // Tipps zu den Möglichkeiten des Spiels: einer nach dem anderen, im Frieden und nur, wenn er gerade etwas nützt.
 
-import { ROLES, SPY_OPS, WONDERS, enemiesOf, focusBlock, foundBlock, leagueOf, roleBlock, roleCities, roleSlots, citiesOf, shieldOffers, canSpy, wonderBlock, type GameState } from '../sim';
+import { ROLES, SPY_OPS, WONDERS, enemiesOf, focusBlock, foundBlock, leagueOf, restBlock, roleBlock, roleCities, roleSlots, citiesOf, shieldOffers, canSpy, wonderBlock, type GameState } from '../sim';
 import type { WindowId } from './windows';
 
 export const FEATURE_GAP = 45; // Tage zwischen zwei Tipps
@@ -12,6 +12,7 @@ export const FEATURES: readonly Feature[] = [
   { id: 'insight', w: 'research', from: 60, when: (s, p) => !!s.countries[p].research },
   { id: 'role', w: 'cities', from: 90, when: (s, p) => roleCities(s, p).length < roleSlots(s, p) && citiesOf(s, p).some((i) => ROLES.some((r) => roleBlock(s, p, i, r) === '')) },
   { id: 'loan', w: 'trade', from: 100, when: (s, p) => !s.loans?.length && s.countries[p].treasury < 15 * s.stats[p].income },
+  { id: 'rest', w: 'military', from: 75, when: (s, p) => s.stats[p].upkeep > 0.6 * s.stats[p].income && !s.armies.some((a) => a.owner === p && a.rest) && s.armies.some((a) => a.owner === p && restBlock(s, a) === '') },
   { id: 'shield', w: 'state', from: 120, when: (s, p) => s.stats[p].cells < 60 && shieldOffers(s, p).some((o) => o.why === 'ok') },
   { id: 'league', w: 'council', from: 150, when: (s, p) => !leagueOf(s, p) && foundBlock(s, p) === '' },
   { id: 'spy', w: 'spy', from: 200, when: (s, p) => s.countries.some((c) => c.id !== p && c.alive && canSpy(s, p, c.id)) && SPY_OPS.length > 0 },

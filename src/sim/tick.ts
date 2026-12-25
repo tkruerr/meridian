@@ -44,6 +44,7 @@ import { squeezeStep } from './tradewar';
 import { pinchStep } from './pinch';
 import { bubbleStep } from './bubble';
 import { captiveStep } from './captive';
+import { restStep } from './rest';
 import { convoyStep } from './convoy';
 import { wedgeStep } from './wedge';
 import { perilStep } from './peril';
@@ -148,6 +149,7 @@ function worldSteps(s: GameState): void {
   vassalStep(s);
   summitStep(s);
   drillStep(s);
+  restStep(s);
   coldStep(s);
   squeezeStep(s);
   pinchStep(s);

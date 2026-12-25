@@ -173,6 +173,7 @@ export interface CountryStats {
   weary?: number; // davon Kriegsmüdigkeit, Gold pro Tag
   admin?: number; // davon Verwaltung großer Reiche, Gold pro Tag
   incOther?: number; // davon aus besetztem oder noch nicht eingegliedertem Gebiet
+  asleep?: number; // Männer in der Kaserne, siehe rest.ts
   upMerc?: number; // davon Söldnerunterhalt
   integrating?: number; // Gebiete eroberter Länder, die noch eingegliedert werden
   integration?: number; // Fortschritt dieser Eingliederung, 0..1 (Mittel)
@@ -213,6 +214,7 @@ export interface Army {
   sup?: number; // 0…1 Nachschub (fehlt = voll)
   cut?: number; // Tage ohne Verbindung zum eigenen Land
   op?: { id: OpId; until: number }; // laufende Operation
+  rest?: number; // Kaserne (rest.ts): -1 ruht, sonst der Tag, an dem sie wieder bereit ist
   job?: FleetJob; // Auftrag einer Flotte, siehe navy.ts (fehlt = blockieren)
 }
 
@@ -375,6 +377,7 @@ export type GameEvent =
   | { type: 'squeeze'; how: 'start' | 'join' | 'hit' | 'leak' | 'cowed' | 'defied' | 'won' | 'stop' | 'fail' | 'off'; foe: number; by?: number }
   | { type: 'bubble'; how: 'start' | 'sign' | 'crash' | 'crashSafe' | Exclude<BubbleAct, 'wait'>; idea: string; gold?: number; paid?: number }
   | { type: 'captive'; how: 'lost' | 'caught' | 'home' | 'left' | 'dead' | Exclude<CaptiveAct, 'wait' | 'ask'>; name: string; c: number }
+  | { type: 'rest'; how: 'alarm' | 'ready' | 'rouse'; n: number }
   | { type: 'convoy'; how: 'start' | 'spotted' | 'sail' | 'home' | 'lost' | 'fought' | 'trap' | 'calm' | 'caught' | 'missed'; by?: ConvoyAct; foe: number; gold?: number }
   | { type: 'wedge'; how: 'start' | 'rumor' | 'blow' | 'out' | 'fail'; by?: WedgeAct; foe: number; lead: number }
   | { type: 'pinch'; how: 'start' | 'over' | 'off' | 'yield' | 'route' | 'back'; by: number }

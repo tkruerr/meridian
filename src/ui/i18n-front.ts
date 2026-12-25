@@ -384,6 +384,13 @@ export const deFront = {
   ev_cv_home: 'Die Fracht ist verkauft: {{gold}} Gold.', ev_cv_lost: '{{c}} hat den Frachtzug versenkt.', ev_cv_fought: 'Deine Kriegsschiffe haben {{c}} abgewehrt. Die Fracht bringt {{gold}} Gold.', ev_cv_trap: '{{c}} ist auf den Köder hereingefallen und verliert viele Schiffe.', ev_cv_calm: '{{c}} hat den Köder nicht angerührt.', ev_cv_caught: 'Geleitzug von {{c}} abgefangen: {{gold}} Gold Beute.', ev_cv_missed: 'Der Geleitzug von {{c}} ist entkommen.',
   sit_cv_sail: 'Frachtzug mit {{v}} Gold auf See, Ankunft {{date}}', sit_cv_decoy: 'Köder für {{c}} auf See bis {{date}}', sit_cv_hunt: 'Deine Flotte lauert auf den Geleitzug von {{c}} bis {{date}}',
   mi_convoy: 'Bringe einen Frachtzug durch oder fange einen feindlichen ab', a_seawolf: 'Seewolf', ad_seawolf: 'Drei Geleitzüge durchgebracht oder abgefangen',
+  rs: 'Kaserne', rs_hint: 'Ruhende Armeen kosten {{u}} % weniger Unterhalt. Sie brauchen {{d}} Tage, bis sie wieder marschieren, und kämpfen solange {{f}} % schlechter. Nachbarn merken, wenn viele ruhen.',
+  rs_now: '{{n}} von {{all}} Armeen ruhen in der Kaserne.', rs_now1: 'Eine Armee ruht in der Kaserne.', rs_wake: '{{n}} Armeen treten an und sind am {{date}} bereit.', rs_wake1: 'Eine Armee tritt an und ist am {{date}} bereit.',
+  rs_lure: '{{c}} ist gerade stärker als deine wachen Truppen und mag dich nicht besonders.',
+  rs_all: 'Alle ruhen lassen', rs_up: 'Alle antreten lassen', rs_rouse: 'Sofort bereit ({{v}} Gold)', rs_sleeps: 'Ruht in der Kaserne', rs_until: 'Bereit am {{date}}',
+  rs_no_away: 'Nur auf eigenem Boden, Flotten nur im Hafen', rs_no_busy: 'Die Armee ist unterwegs', rs_no_merc: 'Söldner gehen nicht in die Kaserne', rs_no_on: 'Diese Armee ruht schon',
+  ev_rs_alarm: 'Krieg! {{n}} Armeen rücken aus der Kaserne aus und brauchen zehn Tage.', ev_rs_alarm1: 'Krieg! Eine Armee rückt aus der Kaserne aus und braucht zehn Tage.', ev_rs_ready: '{{n}} Armeen sind wieder einsatzbereit.', ev_rs_ready1: 'Eine Armee ist wieder einsatzbereit.', ev_rs_rouse: '{{n}} Armeen stehen sofort bereit.', ev_rs_rouse1: 'Eine Armee steht sofort bereit.',
+  tip_f_rest: 'Dein Heer kostet viel. Schick Armeen im Frieden in die Kaserne, dann sparst du mehr als die Hälfte. Lass aber an gefährlichen Grenzen jemanden wach.',
 };
 
 export const enFront: typeof deFront = {
@@ -770,4 +777,11 @@ export const enFront: typeof deFront = {
   ev_cv_home: 'The cargo is sold: {{gold}} gold.', ev_cv_lost: '{{c}} has sunk the convoy.', ev_cv_fought: 'Your warships fought off {{c}}. The cargo brings {{gold}} gold.', ev_cv_trap: '{{c}} took the bait and loses many ships.', ev_cv_calm: '{{c}} did not touch the bait.', ev_cv_caught: 'Convoy from {{c}} intercepted: {{gold}} gold captured.', ev_cv_missed: 'The convoy from {{c}} got away.',
   sit_cv_sail: 'Convoy with {{v}} gold at sea, arrival {{date}}', sit_cv_decoy: 'Bait for {{c}} at sea until {{date}}', sit_cv_hunt: 'Your fleet is waiting for the convoy from {{c}} until {{date}}',
   mi_convoy: 'Bring a convoy through or intercept an enemy one', a_seawolf: 'Sea wolf', ad_seawolf: 'Brought through or intercepted three convoys',
+  rs: 'Barracks', rs_hint: 'Resting armies cost {{u}} % less upkeep. They need {{d}} days before they march again and fight {{f}} % worse until then. Neighbours notice when many are resting.',
+  rs_now: '{{n}} of {{all}} armies are resting in barracks.', rs_now1: 'One army is resting in barracks.', rs_wake: '{{n}} armies are falling in and will be ready on {{date}}.', rs_wake1: 'One army is falling in and will be ready on {{date}}.',
+  rs_lure: '{{c}} is stronger than your waking troops right now and does not like you much.',
+  rs_all: 'Rest all', rs_up: 'Call all up', rs_rouse: 'Ready at once ({{v}} gold)', rs_sleeps: 'Resting in barracks', rs_until: 'Ready on {{date}}',
+  rs_no_away: 'Only on your own soil, fleets only in port', rs_no_busy: 'The army is on the move', rs_no_merc: 'Mercenaries do not go to barracks', rs_no_on: 'This army is already resting',
+  ev_rs_alarm: 'War! {{n}} armies are leaving barracks and need ten days.', ev_rs_alarm1: 'War! One army is leaving barracks and needs ten days.', ev_rs_ready: '{{n}} armies are ready for action again.', ev_rs_ready1: 'One army is ready for action again.', ev_rs_rouse: '{{n}} armies are ready at once.', ev_rs_rouse1: 'One army is ready at once.',
+  tip_f_rest: 'Your army costs a lot. In peace, send armies to barracks and save more than half. But keep someone awake at dangerous borders.',
 };

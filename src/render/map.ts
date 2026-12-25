@@ -693,7 +693,7 @@ export class MapView {
       const mine = a.owner === s.player;
       // Weltübersicht: nur eigene Truppen, Kriegsgegner und laufende Gefechte
       if (scale < 0.3 && !mine && !a.battle && !(s.player >= 0 && s.warMatrix[s.player * s.countries.length + a.owner])) continue;
-      const alpha = a.retreating ? 0.55 : 1;
+      const alpha = a.retreating ? 0.55 : a.rest ? 0.7 : 1; // blass: auf dem Rückzug oder in der Kaserne
       spots.push(x, y, r);
       // Aus der Nähe stehen Figuren neben dem Schild, im Gefecht zum Gegner gewandt; ein Stapel zeigt sie einmal
       if (scale > 2.4 && !this.low && (stacks.get(`${a.owner}|${a.cell}|${a.next}`) ?? 1) > 0) {

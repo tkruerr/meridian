@@ -1,5 +1,6 @@
 // Truppengattungen, Erfahrung und Generäle. Werte sind Faktoren gegenüber der Infanterie.
 
+import { restFight } from './rest';
 import { ARMY_SIZE } from './balance';
 import { supplyRatio } from './cities';
 import { ART_VS_DIG, digCover, frontAttack, frontSpeed, frontTaken } from './front';
@@ -78,7 +79,7 @@ export function attackFactor(s: GameState, a: Army): number {
   if (a.kind === 'tank') { f *= 0.6 + 0.4 * supplyRatio(s, a.owner, 1); if (s.relief) f *= RELIEF_TANK[s.relief[a.cell]]; }
   else if (a.kind === 'fleet') f *= 0.6 + 0.4 * supplyRatio(s, a.owner, 1);
   if (a.job) f *= a.job === 'raid' ? 0.8 : 1.2; // verstreut auf Kaperfahrt, geschlossen im Geleit
-  return f * frontAttack(a);
+  return f * frontAttack(a) * restFight(a);
 }
 /** Schadensfaktor für den Getroffenen (kleiner ist besser). */
 export function damageTaken(s: GameState, a: Army): number {
@@ -86,7 +87,7 @@ export function damageTaken(s: GameState, a: Army): number {
   let f = 1 / (unit(a).def * Math.max(0.3, 1 + m.def + genBonus(a, 'defence')));
   if (a.kind !== 'fleet') f *= bulwarkCover(s, a);
   if (s.relief && a.kind !== 'fleet') f *= 1 - RELIEF_DEF[s.relief[a.cell]] * (a.kind === 'mtn' && s.relief[a.cell] === 1 ? 1.6 : 1);
-  return f * frontTaken(a);
+  return (f * frontTaken(a)) / restFight(a);
 }
 /** Verhältnis Angreifer → Ziel: Schiffe gegen Land, Transporter gegen Kriegsschiffe. */
 export function matchup(s: GameState, a: Army, b: Army): number {

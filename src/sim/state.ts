@@ -1,3 +1,4 @@
+import { REST_UPKEEP } from './rest';
 import { startNavies } from './seapower';
 import { SETTLED, SETTLED_INCOME, occOf } from './occupation';
 import {
@@ -259,7 +260,7 @@ export function updateStats(s: GameState): void {
   const st = s.stats;
   for (const x of st) {
     x.kinds = {};
-    x.cells = 0; x.occupied = 0; x.pop = 0; x.area = 0; x.income = 0; x.upkeep = 0; x.armyStrength = 0; x.armies = 0; x.integrating = 0; x.integration = 0; x.incOther = 0; x.upMerc = 0;
+    x.cells = 0; x.occupied = 0; x.pop = 0; x.area = 0; x.income = 0; x.upkeep = 0; x.armyStrength = 0; x.armies = 0; x.integrating = 0; x.integration = 0; x.incOther = 0; x.upMerc = 0; delete x.asleep;
   }
   const n = s.countries.length;
   const area = landAreas(s);
@@ -318,7 +319,8 @@ export function updateStats(s: GameState): void {
     x.armies++;
     if (a.kind) x.kinds![a.kind] = (x.kinds![a.kind] ?? 0) + 1;
     if (a.kind !== 'fleet') x.armyStrength += a.strength; // Schiffe zählen nicht zur Landmacht
-    const up = (a.strength / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[a.owner].costFactor * (a.merc ? MERC_UPKEEP_FACTOR : 1) * unit(a).upkeep;
+    const up = (a.strength / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[a.owner].costFactor * (a.merc ? MERC_UPKEEP_FACTOR : 1) * unit(a).upkeep * (a.rest === -1 ? REST_UPKEEP : 1);
+    if (a.rest && a.kind !== 'fleet') x.asleep = (x.asleep ?? 0) + a.strength;
     x.upkeep += up;
     if (a.merc) x.upMerc = (x.upMerc ?? 0) + up;
   }
