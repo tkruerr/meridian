@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-meerengen",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Kampf um die Meerengen",
+      "en": "The fight for the straits"
+    },
+    "text": {
+      "de": "Suez, Panama, Bosporus: Wer eine der acht Meerengen hält, kassiert Zoll und kann Gegner aussperren. Mit Feinden wird die Durchfahrt gesperrt.",
+      "en": "Suez, Panama, Bosporus: whoever holds one of the eight straits collects a toll and can shut rivals out. Enemies close the passage to you."
+    }
+  },
+  {
     "id": "2026-12-25-kriegsplan",
     "date": "2026-12-25",
     "image": "land",

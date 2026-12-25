@@ -6,6 +6,7 @@ import { firmHtml } from './firm';
 import { spaceHtml } from './space';
 import { deputyHtml } from './deputy';
 import { schemeHtml } from './warplan';
+import { straitHtml } from './strait';
 import { loreHtml } from './legend';
 import { rolePick, roleSummary, roleTag } from './role';
 import { artHtml, headArt, missionHtml, planHtml, techHtml } from './art';
@@ -187,7 +188,7 @@ function trade(c: WinCtx): string {
     deals.set(key, e);
   }
   const contracts = [...deals.values()].map((d) => `<li>${planHtml('r_' + d.r)}<span class="grow with">${flag(c, d.o)}<span>${esc(t(d.sell ? 'contractSell' : 'contractBuy', { n: d.n, r: t('res_' + d.r), c: c.name(d.o) }))}</span></span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: d.o, r: d.r })}</li>`).join('');
-  return `${bubbleHtml(c)}${squeezeHtml(c)}${firmHtml(c)}<h3>${esc(t('tradeRes'))}</h3><ul class="rows">${rows}</ul>
+  return `${bubbleHtml(c)}${squeezeHtml(c)}${firmHtml(c)}${straitHtml(c)}<h3>${esc(t('tradeRes'))}</h3><ul class="rows">${rows}</ul>
     <h3>${esc(t('pacts', { n: pacts.length, max }))}</h3>${mine ? `<ul class="rows">${mine}</ul>` : ''}
     ${offers.length ? `<p class="hint">${esc(t('pactNew'))}</p><div class="raise pick lands">${offers.map((o) => cmdBtn(c, `${capitalPic(s, o)}${flag(c, o)}<b>${esc(c.name(o))}</b>`, { t: 'pact', target: o }, '', t('pactOffer', { c: c.name(o) }))).join('')}</div>` : pacts.length < max ? hint(c, t('pactNone')) : ''}${hint(c, t('pactHint'))}
     ${contracts ? `<h3>${esc(t('contracts'))}</h3><ul class="rows">${contracts}</ul>` : ''}${hint(c, t('tradeSum', { a: fmt(st.tradeIncome ?? 0), b: fmt(st.tradeCost ?? 0) }))}${loanHtml(c)}`;

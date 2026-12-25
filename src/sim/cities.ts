@@ -4,6 +4,7 @@
 import { noteCapture } from './capture';
 import { slumpLoss } from './bubble';
 import { branchIncome } from './firm';
+import { straitIncome } from './strait';
 import { bump } from './counters';
 import { mods, stability } from './mods';
 import { hasTech, RES_BUDGET, setUniShare } from './tech';
@@ -201,10 +202,11 @@ export function applyWorldStats(s: GameState): void {
     if (sanctioned.has(c.id)) f -= 0.12;
     if (s.slump) f -= slumpLoss(s, c.id);
     if (s.pinch) f -= c.id === s.player ? s.pinch.loss : c.id === s.pinch.by ? s.pinch.back ?? 0 : 0;
+    if (s.straits?.loss) f -= s.straits.loss[c.id] ?? 0; // gesperrte Meerengen (strait.ts)
     if (s.squeeze) f -= c.id === s.squeeze.foe ? s.squeeze.grip : c.id === s.player ? s.squeeze.cost : 0; // Handelskrieg
     x.income = (base + x.cityIncome) * Math.max(0.3, f);
     x.manpowerCap *= Math.max(0.3, 1 + m.manpower + (acc[k + 2] / cap) * FULL.barracks);
-    x.tradeIncome = 0; x.tradeCost = 0; x.resCost = 0;
+    x.tradeIncome = 0; x.tradeCost = 0; x.resCost = 0; x.toll = 0;
     const kinds = x.kinds ?? {};
     const motor = (kinds.tank ?? 0) + (kinds.fleet ?? 0) + (c.air ?? 0);
     const oil = Math.floor((motor * Math.max(0.1, 1 + m.oil)) / 2);
@@ -242,6 +244,7 @@ export function applyWorldStats(s: GameState): void {
     x.resCost = Math.max(0, x.income) * RES_BUDGET[c.resBudget ?? 0].cost;
     x.upkeep += x.tradeCost! + x.resCost;
   }
+  straitIncome(s);
   // Raten zuletzt, damit sie weder Handel noch Forschungsbudget verändern
   for (const l of loans) { s.stats[l.a].income += l.pay; s.stats[l.b].upkeep += l.pay; }
 }

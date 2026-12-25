@@ -45,6 +45,7 @@ it('Partie', () => {
     for (const e of s.events) if (e.type === 'firm' && !['open', 'ask'].includes(e.how)) out.push(`  Tag ${d}: Firma ${e.how} ${e.kind} ${e.name} ${e.gold?.toFixed(1) ?? ''}`);
     for (const e of s.events) if (e.type === 'deputy') out.push(`  Tag ${d}: Minister ${e.topic} ${e.act} ${e.what ?? ''}`);
     for (const e of s.events) if (e.type === 'scheme') out.push(`  Tag ${d}: Kriegsplan ${e.how} ${e.id ?? ''} gegen ${s.countries[e.foe].tag}, Verdacht ${Math.round(s.scheme?.sus ?? 0)}, Felder ${s.stats[p].cells}, Gold ${s.countries[p].treasury.toFixed(0)}`);
+    for (const e of s.events) if (e.type === 'strait') out.push(`  Tag ${d}: Meerenge ${e.id} ${e.how} ${s.countries[e.by]?.tag ?? ''}, Zoll ${(s.stats[p].toll ?? 0).toFixed(2)}, Verlust ${((s.straits?.loss?.[p] ?? 0) * 100).toFixed(1)} %`);
     if (!hit) idle++;
     if (d % 5) continue;
     const st = s.stats[p], foes = enemiesOf(s, p);
