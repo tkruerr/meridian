@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { schemeBlock, prepBlock, prepSus, launchRisk, spaceOpen, firmBlock, firmGold, firmOpen, markets, campaignOn, lostOpen, poll, record, fallenBlock, fallenOpen, loreChoices, loreDue, restLure, convoyBlock, convoyFleets, convoyOpen, convoyPay, convoyRisk, laneOdds, bubbleBlock, bubbleOn, bubbleSigns, captiveBlock, captiveOpen, blowNeed, rumorChance, wedgeBlock, wedgeCost, pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { baseBlock, basePay, baseCities, baseRent, schemeBlock, prepBlock, prepSus, launchRisk, spaceOpen, firmBlock, firmGold, firmOpen, markets, campaignOn, lostOpen, poll, record, fallenBlock, fallenOpen, loreChoices, loreDue, restLure, convoyBlock, convoyFleets, convoyOpen, convoyPay, convoyRisk, laneOdds, bubbleBlock, bubbleOn, bubbleSigns, captiveBlock, captiveOpen, blowNeed, rumorChance, wedgeBlock, wedgeCost, pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
@@ -46,6 +46,7 @@ it('Partie', () => {
     for (const e of s.events) if (e.type === 'deputy') out.push(`  Tag ${d}: Minister ${e.topic} ${e.act} ${e.what ?? ''}`);
     for (const e of s.events) if (e.type === 'scheme') out.push(`  Tag ${d}: Kriegsplan ${e.how} ${e.id ?? ''} gegen ${s.countries[e.foe].tag}, Verdacht ${Math.round(s.scheme?.sus ?? 0)}, Felder ${s.stats[p].cells}, Gold ${s.countries[p].treasury.toFixed(0)}`);
     for (const e of s.events) if (e.type === 'strait') out.push(`  Tag ${d}: Meerenge ${e.id} ${e.how} ${s.countries[e.by]?.tag ?? ''}, Zoll ${(s.stats[p].toll ?? 0).toFixed(2)}, Verlust ${((s.straits?.loss?.[p] ?? 0) * 100).toFixed(1)} %`);
+    for (const e of s.events) if (e.type === 'base') out.push(`  Tag ${d}: Stützpunkt ${e.how} ${s.cities![e.city].de} (${s.countries[e.host].tag}), Miete ${baseRent(s).toFixed(2)}`);
     if (!hit) idle++;
     if (d % 5) continue;
     const st = s.stats[p], foes = enemiesOf(s, p);
@@ -147,6 +148,7 @@ it('Partie', () => {
       const order = was === 'pad' ? (r > max ? ['joint', 'steal', 'test', 'launch'] : ['launch']) : was === 'wreck' ? ['mourn'] : ['go'];
       for (const act of order as 'go'[]) if (do_({ t: 'space', act })) { out.push(`  Tag ${d}: All ${x.at} ${was} → ${act}, Risiko ${r.toFixed(2)}, Gegner bei ${x.foeAt}`); break; }
     }
+    if (process.env.BASES && d % 30 === 0) for (const h of s.countries) if (baseBlock(s, h.id) === '' && k.treasury > 2 * basePay(s)) { do_({ t: 'base', city: baseCities(s, h.id)[0], on: true }); break; }
     if (process.env.DEPUTY && d === 5) for (const area of ['eco', 'science', 'home', 'army'] as const) do_({ t: 'deputy', area, on: true });
     if (lostOpen(s)) do_({ t: 'lostVote', act: 'coal' });
     if (captiveOpen(s)) {

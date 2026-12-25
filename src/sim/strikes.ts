@@ -1,6 +1,7 @@
 // Fernschläge: Luftgeschwader, Raketen und Atomwaffen.
 
 import { ARMY_SIZE, MIN_ARMY, RECRUIT_COST_PER_1000 } from './balance';
+import { baseCells } from './base';
 import { heatUp } from './cold';
 import { cityAt, damageCity } from './cities';
 import { bump } from './counters';
@@ -59,6 +60,7 @@ export function strikeBlock(s: GameState, c: number, k: StrikeKind, cell: number
   if (k === 'nuke') return '';
   if (cellDistance(x.capital, cell, s.W) <= (k === 'missile' ? MISSILE_RANGE : AIR_RANGE_CAPITAL)) return '';
   for (const y of s.cities ?? []) if ((k === 'missile' || y.b.airbase) && s.owner[y.cell] === c && cellDistance(y.cell, cell, s.W) <= (k === 'missile' ? MISSILE_RANGE : AIR_RANGE)) return '';
+  for (const y of baseCells(s, c)) if (cellDistance(y, cell, s.W) <= (k === 'missile' ? MISSILE_RANGE : AIR_RANGE)) return '';
   return 'range';
 }
 /** Wen träfe ein Schlag auf diese Zelle? Feindliches Land oder eine feindliche Armee; -1: niemanden. */
