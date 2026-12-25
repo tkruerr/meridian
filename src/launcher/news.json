@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-tagespartie",
+    "date": "2026-12-25",
+    "image": "air",
+    "title": {
+      "de": "Partie des Tages",
+      "en": "Game of the day"
+    },
+    "text": {
+      "de": "Jeden Tag ein anderes Land mit eigenem Ziel und einer Besonderheit, für alle Spieler gleich. Sammle Sterne und halte deine Serie.",
+      "en": "Every day a different country with its own goal and twist, the same for every player. Collect stars and keep your streak."
+    }
+  },
+  {
     "id": "2026-12-25-nachbarn",
     "date": "2026-12-25",
     "image": "land",

@@ -407,6 +407,10 @@ export const deFront = {
   fg_n_tank0: 'Bison', fg_n_tank1: 'Nashorn', fg_n_tank2: 'Keiler', fg_n_tank3: 'Grizzly', fg_n_tank4: 'Schildkröte', fg_n_tank5: 'Marder',
   fg_n_fleet0: 'Seeadler', fg_n_fleet1: 'Orca', fg_n_fleet2: 'Narwal', fg_n_fleet3: 'Sturmvogel', fg_n_fleet4: 'Barrakuda', fg_n_fleet5: 'Klabauter',
   ev_navalWon: 'Seeschlacht bei {{x}} gewonnen: Die Flotte von {{c}} flieht und verliert {{gold}} Mann.', ev_navalLost: 'Seeschlacht bei {{x}} verloren gegen {{c}}: Deine Flotte zieht sich zurück und verliert {{gold}} Mann.',
+  ch_day: 'Partie des Tages', dayDate: 'Partie des Tages, {{d}}', daySub: '{{c}}: {{g}}', dayStreak1: 'Serie: 1 Tag', dayStreak: 'Serie: {{n}} Tage', dayNoStreak: 'Ein Stern genügt, und deine Serie beginnt.', dayPast: 'Verpasst? Die letzten Tage kannst du nachholen.',
+  dg_land: 'Vergrößere dein Land auf {{n}} %', dg_gold: 'Bring dein Einkommen auf {{n}} %', dg_tech: 'Erforsche {{n}} Technologien', dg_battles: 'Gewinne {{n}} Schlachten', dg_built: 'Baue deine Städte {{n}} Mal aus', dg_summits: 'Setze auf Gipfeln {{n}} Bitten durch',
+  dt_broke: 'Du beginnst mit Schulden und wenig Stabilität.', dt_hated: 'Deine Nachbarn können dich nicht leiden.', dt_bare: 'Dir bleibt nur eine einzige Armee.', dt_army: 'Sechs Armeen mehr stehen bereit und kosten Unterhalt.', dt_slump: 'Zwei Jahre lang herrscht Weltwirtschaftskrise.', dt_rich: 'Deine Staatskasse ist prall gefüllt.',
+  dayRule: 'Frist: {{n}} Jahre. Für alle Spieler dieselbe Welt.',
 };
 
 export const enFront: typeof deFront = {
@@ -816,4 +820,8 @@ export const enFront: typeof deFront = {
   fg_n_tank0: 'Bison', fg_n_tank1: 'Rhino', fg_n_tank2: 'Wild Boar', fg_n_tank3: 'Grizzly', fg_n_tank4: 'Tortoise', fg_n_tank5: 'Marten',
   fg_n_fleet0: 'Sea Eagle', fg_n_fleet1: 'Orca', fg_n_fleet2: 'Narwhal', fg_n_fleet3: 'Petrel', fg_n_fleet4: 'Barracuda', fg_n_fleet5: 'Kraken',
   ev_navalWon: 'Naval battle near {{x}} won: the fleet of {{c}} flees and loses {{gold}} men.', ev_navalLost: 'Naval battle near {{x}} lost to {{c}}: your fleet retreats and loses {{gold}} men.',
+  ch_day: 'Game of the day', dayDate: 'Game of the day, {{d}}', daySub: '{{c}}: {{g}}', dayStreak1: 'Streak: 1 day', dayStreak: 'Streak: {{n}} days', dayNoStreak: 'One star is enough to start your streak.', dayPast: 'Missed one? You can still play the last few days.',
+  dg_land: 'Grow your country to {{n}}%', dg_gold: 'Bring your income to {{n}}%', dg_tech: 'Research {{n}} technologies', dg_battles: 'Win {{n}} battles', dg_built: 'Expand your cities {{n}} times', dg_summits: 'Get {{n}} requests granted at summits',
+  dt_broke: 'You start in debt and with little stability.', dt_hated: 'Your neighbours cannot stand you.', dt_bare: 'You are left with a single army.', dt_army: 'Six extra armies stand ready and cost upkeep.', dt_slump: 'A world economic crisis lasts for two years.', dt_rich: 'Your treasury is filled to the brim.',
+  dayRule: 'Time limit: {{n}} years. The same world for every player.',
 };
