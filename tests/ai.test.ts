@@ -7,6 +7,8 @@ import { STYLE_IDS, styled, styleOf } from '../src/sim/ai-style';
 import { alertBy } from '../src/sim/ai-alert';
 import { cellDistance } from '../src/sim/grid';
 import { warPlan } from '../src/sim/ai-war';
+import { aiAcceptsPeace } from '../src/sim/actions';
+import { openWar } from '../src/sim/diplomacy';
 import { atWar } from '../src/sim/state';
 import { blocTags } from '../src/sim/blocs';
 import type { Country } from '../src/sim/types';
@@ -64,6 +66,22 @@ describe('Bots', () => {
     const p = run(true);
     expect(p.losgeschlagen).toBe(false);
     expect(p.unterwegs).toBeGreaterThan(0);
+  });
+
+  it('ein Riese gibt nicht auf, nur weil er etwas Randgebiet verliert', () => {
+    const s = createGame(scenario(), 3, { aiAggression: 0 }), id = (t: string) => s.countries.findIndex((c) => c.tag === t), big = id('IDN'), small = id('TLS');
+    openWar(s, big, small);
+    const w = s.wars[s.wars.length - 1]; // am kleinen Gegner gemessen ist der Verlust riesig, für Indonesien fällt er kaum auf
+    if (w.a === big) w.takenB = 35; else w.takenA = 35;
+    s.day += 70;
+    expect(aiAcceptsPeace(s, big, small)).toBe(false);
+    s.countries[big].weary = 0.6; // müde oder nach langer Zeit lenkt er ein
+    expect(aiAcceptsPeace(s, big, small)).toBe(true);
+    s.countries[big].weary = 0; s.day += 300;
+    expect(aiAcceptsPeace(s, big, small)).toBe(true);
+    s.day = w.start + 70;
+    if (w.a === big) w.takenB = w.cellsA0 * 0.2; else w.takenA = w.cellsB0 * 0.2; // ein Fünftel des Landes ist eine echte Niederlage
+    expect(aiAcceptsPeace(s, big, small)).toBe(true);
   });
 
   it('ist der Sammelplatz unerreichbar, wird das Ziel vorerst vergessen', () => {

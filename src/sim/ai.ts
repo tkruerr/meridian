@@ -2,7 +2,7 @@
 // Haushalt in ai-economy.ts, Heerführung und Kriegsplanung in ai-war.ts, Handel und Waffen in ai-world.ts.
 
 import { MAX_ALLIANCES, OVEREXTENSION_LIMIT, THREAT_NOTICE, TRIBUTE_POWER_RATIO, VASSAL_DEMAND_SCORE, WAR_GRACE_DAYS, overextension } from './balance';
-import { annex, annexCost, canAnnex, canVassalize, aiAcceptsPeace, offerPeace, orderMove, teleportHome, territoryScore, warScore } from './actions';
+import { annex, annexCost, canAnnex, canVassalize, aiAcceptsPeace, stillConfident, offerPeace, orderMove, teleportHome, territoryScore, warScore } from './actions';
 import { aiDiplomacy, offerDue, power, seekAlliance } from './ai-diplomacy';
 import { govern, raiseArmies, spend } from './ai-economy';
 import { DEFAULT_PARAMS, paramsOf, type AiParams } from './ai-params';
@@ -75,7 +75,7 @@ function think(s: GameState, id: number, p: AiParams): void {
     if (score >= VASSAL_DEMAND_SCORE && age < 500 && canVassalize(s, id, e)) continue;
     const front = enemies.length > 1 ? 0.1 : 0;
     const enough = terr >= p.peaceGoal || (age > 540 && terr > 0.05) || age > 1100;
-    const losing = score < p.peaceLosing + front || (age > 360 && score < 0.05) || (age > 120 && (c.weary ?? 0) > 0.5 && score < 0.25);
+    const losing = !stillConfident(s, w, id) && (score < p.peaceLosing + front || (age > 360 && score < 0.05) || (age > 120 && (c.weary ?? 0) > 0.5 && score < 0.25));
     if (!enough && !losing && !(age > 400 && aiAcceptsPeace(s, id, e))) continue;
     w.lastOffer = s.day;
     if (s.cities) aiTreaty(s, id, e); else offerPeace(s, id, e);

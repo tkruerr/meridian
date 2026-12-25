@@ -294,6 +294,8 @@ Großmächte **werben um kleine, freie Länder**, um ihren Erzrivalen zu schwäc
 
 Große Reiche versammeln vor einem Krieg nur so viele Truppen, wie der Gegner erfordert (35 bis 65 % des Heeres), warten auf Nachzügler und vergessen Ziele, deren Sammelplatz sie nicht erreichen. In vier Welten über zehn Jahre verfielen so noch 4 statt 35 Kriegspläne. Gegen dich marschiert immer die Hauptmacht auf, damit du sie rechtzeitig bemerkst.
 
+Ein weit überlegenes Land gibt nicht mehr nach zwei Monaten auf, nur weil es etwas Randgebiet verliert. Es lenkt erst ein, wenn der Krieg lang wird, das Volk müde ist oder ein Zehntel des Landes fehlt.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.
