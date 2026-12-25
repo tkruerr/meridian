@@ -269,6 +269,15 @@ export const deFront = {
   dl_cupFinal: 'Das Finale', dlt_cupFinal: 'Dein Land gegen {{c}}, letzte Minute, ein umstrittener Elfmeter.', dl0_cupFinal: 'Auf dem Sieg bestehen', dl1_cupFinal: 'Wiederholung anbieten',
   dl_cupEmpty: 'Leere Ränge', dlt_cupEmpty: 'Ohne {{c}} will niemand das Turnier sehen.', dl0_cupEmpty: 'Doch noch einladen', dl1_cupEmpty: 'Soldaten auf die Ränge setzen',
   sit_peace: '{{c}} ist zum Frieden bereit. Du musst ihn nur anbieten.',
+  dr: 'Manöver', dr_quiet: 'Stille Übung', dr_show: 'Machtprobe an der Grenze', dr_joint: 'Mit Verbündeten üben',
+  dr_hint: 'Im Frieden üben alle Landarmeen {{d}} Tage lang. Das bringt Erfahrung bis höchstens {{cap}} %. Danach sind {{m}} Monate Pause.',
+  drd_quiet: '+{{x}} % Erfahrung, niemand merkt etwas. Kostet {{v}} Gold.',
+  drd_show: '+{{x}} % Erfahrung. Angreifer halten dein Heer danach 8 Monate lang für {{a}} % stärker, Nachbarn sind verärgert ({{r}}). Kostet {{v}} Gold.',
+  drd_joint: '+{{x}} % Erfahrung, auch für die Verbündeten. Beziehung +{{r}}, du wirkst {{a}} % stärker. Kostet {{v}} Gold.',
+  dr_on: '{{what}} läuft bis {{date}}. Ein Krieg würde das Manöver beenden.', dr_awe: 'Dein Heer wirkt bis {{date}} um {{n}} % stärker auf mögliche Angreifer.', dr_wait: 'Das nächste Manöver ist ab {{date}} möglich.',
+  dr_no_army: 'Du hast keine Landarmee.', dr_no_ally: 'Dafür brauchst du einen Verbündeten.', dr_no_gold: 'Nicht genug Gold.',
+  ev_dr_start: 'Manöver begonnen: {{what}}', ev_dr_done: 'Manöver beendet: {{what}}. Deine Armeen haben dazugelernt.', ev_dr_stop: 'Der Krieg beendet das Manöver vorzeitig.',
+  sit_drill: 'Ein Angriff droht. Eine Machtprobe (Manöver) kann ihn verhindern.',
 };
 
 export const enFront: typeof deFront = {
@@ -540,4 +549,13 @@ export const enFront: typeof deFront = {
   dl_cupFinal: 'The final', dlt_cupFinal: 'Your country against {{c}}, last minute, a disputed penalty.', dl0_cupFinal: 'Insist on the win', dl1_cupFinal: 'Offer a replay',
   dl_cupEmpty: 'Empty stands', dlt_cupEmpty: 'Without {{c}} nobody wants to watch the tournament.', dl0_cupEmpty: 'Invite them after all', dl1_cupEmpty: 'Fill the stands with soldiers',
   sit_peace: '{{c}} is ready for peace. You only have to offer it.',
+  dr: 'Exercises', dr_quiet: 'Quiet training', dr_show: 'Show of force at the border', dr_joint: 'Train with allies',
+  dr_hint: 'In peace all land armies train for {{d}} days. This gives experience up to {{cap}} %. Then there is a break of {{m}} months.',
+  drd_quiet: '+{{x}} % experience, nobody notices. Costs {{v}} gold.',
+  drd_show: '+{{x}} % experience. For 8 months attackers think your army is {{a}} % stronger, neighbours are annoyed ({{r}}). Costs {{v}} gold.',
+  drd_joint: '+{{x}} % experience, for your allies too. Relations +{{r}}, you seem {{a}} % stronger. Costs {{v}} gold.',
+  dr_on: '{{what}} runs until {{date}}. A war would end the exercise.', dr_awe: 'Until {{date}} your army seems {{n}} % stronger to possible attackers.', dr_wait: 'The next exercise is possible from {{date}}.',
+  dr_no_army: 'You have no land army.', dr_no_ally: 'You need an ally for this.', dr_no_gold: 'Not enough gold.',
+  ev_dr_start: 'Exercise started: {{what}}', ev_dr_done: 'Exercise finished: {{what}}. Your armies have learned.', ev_dr_stop: 'The war ends the exercise early.',
+  sit_drill: 'An attack is looming. A show of force (exercise) may prevent it.',
 };

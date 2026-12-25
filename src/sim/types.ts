@@ -224,6 +224,7 @@ export type CaughtAct = 'ransom' | 'deny' | 'free';
 /** Bester Kopf im Geheimdienst des Spielers, siehe agent.ts. */
 export interface Agent { name: string; xp: number; n: number; ask?: number; turn?: SpyTurn; caught?: { by: number; until: number } }
 export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
+export type DrillKind = 'quiet' | 'show' | 'joint';
 export type VassalRule = 'normal' | 'tax' | 'levy' | 'free' | 'bind';
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
 export type SummitAsk = 'friend' | 'peace' | 'fund' | 'ally';
@@ -346,6 +347,7 @@ export type GameEvent =
   | { type: 'need'; how: 'start' | NeedId; foe: number }
   | { type: 'plot'; what: 'start' | 'join' | 'left' | 'end'; country: number }
   | { type: 'clash'; how: 'start' | 'reserve' | 'flankWin' | 'flankLose' | 'pull'; foe: number; cell: number }
+  | { type: 'drill'; how: 'start' | 'done' | 'stop'; id: DrillKind }
   | { type: 'summit'; how: 'start' | 'leave' | 'fail' | SummitAsk; on: number }
   | { type: 'chance'; how: 'open' | 'a' | 'b'; id: ChanceId; on: number }
   | { type: 'agent'; how: 'ask' | 'caught' | 'ransom' | 'deny' | 'freed' | 'failed'; name: string; by: number }
@@ -465,6 +467,9 @@ export interface GameState {
   asked?: number; // Tag der letzten Frage an den Spieler (pace.ts)
   summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number }; // Gipfeltreffen (summit.ts)
   summitNext?: number;
+  drill?: { id: DrillKind; until: number }; // Manöver des Spielers (drill.ts)
+  drillNext?: number;
+  drillAwe?: { id: DrillKind; until: number };
   chance?: { id: ChanceId; on: number; until: number }; // Gelegenheit (chance.ts)
   chanceNext?: number;
   chanceLast?: ChanceId;

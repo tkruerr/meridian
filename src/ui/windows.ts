@@ -20,6 +20,7 @@ import { agentHtml } from './agent';
 import { cabinetHtml } from './cabinet';
 import { fameHtml } from './fame';
 import { factionHtml } from './faction';
+import { drillHtml } from './drill';
 import { shieldHtml } from './shield';
 import { occupationHtml } from './occupation';
 import { ambitionHtml } from './goals';
@@ -240,6 +241,7 @@ function military(c: WinCtx): string {
   }).join('');
   return `${(k.blockade ?? 0) > 0.005 ? hint(c, t('blockaded', { v: Math.round(k.blockade! * 100) }), 'bad') : ''}<ul class="rows">${units}</ul>${hint(c, t('combined'))}
     <h3>${esc(t('generals', { n: generalCount(s, p), max: generalSlots(s, p) }))}</h3>${gens ? `<ul class="rows">${gens}</ul>` : hint(c, t('genNone'))}${picked.length === 1 && !picked[0]!.gen ? generalPicker(c, picked[0]!.id) : ''}${hint(c, t('genHint'))}
+    ${drillHtml(c)}
     <h3>${esc(t('weapons'))}</h3><ul class="rows">${arms}</ul>`;
 }
 

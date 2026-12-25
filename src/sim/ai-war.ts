@@ -10,6 +10,7 @@ import { NEUTRAL_AWE, power } from './ai-diplomacy';
 import { breakout } from './ai-front';
 import type { AiParams } from './ai-params';
 import { citiesOf, fortAt } from './cities';
+import { drillAwe } from './drill';
 import { defendersOf, wantsBack, relation, vassalsOf } from './diplomacy';
 import { digCover } from './front';
 import { aiUltimatum } from './ultimatum';
@@ -293,7 +294,7 @@ export function warAppeal(s: GameState, id: number, n: number, p: AiParams): num
   const c = s.countries[id], t = s.countries[n];
   let mine = power(s, id);
   for (const v of vassalsOf(s, id)) mine += 0.5 * power(s, v);
-  let theirs = power(s, n);
+  let theirs = power(s, n) * drillAwe(s, n);
   for (const d of defendersOf(s, n)) if (d !== id && !hasTruce(s, d, id)) theirs += power(s, d) * (enemiesOf(s, d).length ? 0.4 : 0.8);
   if (s.countries[n].neutral !== undefined) theirs *= NEUTRAL_AWE;
   let busy = 0;

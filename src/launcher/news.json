@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-manoever",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Manöver im Frieden",
+      "en": "Peacetime exercises"
+    },
+    "text": {
+      "de": "Lass deine Armeen still üben, zeige an der Grenze Stärke oder übe mit Verbündeten. Wer Stärke zeigt, wird seltener angegriffen.",
+      "en": "Let your armies train quietly, show strength at the border or train with allies. Those who show strength are attacked less often."
+    }
+  },
+  {
     "id": "2026-12-25-geschichten-neu",
     "date": "2026-12-25",
     "image": "land",
