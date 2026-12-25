@@ -22,6 +22,7 @@ import { homePort, orderMove, teleportHome } from './actions';
 import { DIRS8, cellDistance, neighbor } from './grid';
 import { NAVAL, PathFinder } from './path';
 import { paramsOf } from './ai-params';
+import { wallCover, walled, wallEnter, wallSlow } from './wall';
 import { fortAt, onCityTaken } from './cities';
 import { isCut, routMorale } from './front';
 import { loreBonus, noteBreach, noteFallen, noteVictory } from './legend';
@@ -90,7 +91,7 @@ export function speedOf(s: GameState, a: Army): number {
   if (a.retreating) return SPEED_LAND * RETREAT_SPEED_BONUS * speedFactor(s, a, false);
   // In Feindesland muss jede Zelle erst besetzt werden – das kostet Zeit.
   const hostile = atWar(s, a.owner, s.owner[a.next]);
-  return (hostile ? SPEED_HOSTILE : SPEED_LAND) * speedFactor(s, a, hostile);
+  return (hostile ? SPEED_HOSTILE : SPEED_LAND) * speedFactor(s, a, hostile) * (hostile ? wallSlow(s, a) : 1);
 }
 
 // Kontrollzonen: Für jede Zelle merken wir, ob eine (nicht fliehende) Armee ihres Besitzers
@@ -190,7 +191,7 @@ export function moveStep(s: GameState): void {
     while (a.progress >= 1 && a.next >= 0) {
       a.progress -= 1;
       a.cell = a.next;
-      if (!a.retreating) occupyAround(s, a);
+      if (!a.retreating) { wallEnter(s, a); occupyAround(s, a); }
       const nx = a.path.shift();
       a.next = nx === undefined ? -1 : nx;
       if (a.next >= 0 && !PathFinder.passable(s, a.next, isFleet(a) ? NAVAL : a.owner)) {
@@ -269,7 +270,7 @@ export function occupyAround(s: GameState, a: Army): void {
       const o = s.owner[c];
       if (o === a.owner) continue;
       if (o === NONE) { captureCell(s, c, a.owner); continue; }
-      if (!atWar(s, a.owner, o) || s.countries[o].capital === c || isGuarded(s, c) || fortAt(s, c)) continue;
+      if (!atWar(s, a.owner, o) || s.countries[o].capital === c || isGuarded(s, c) || fortAt(s, c) || (c !== a.cell && walled(s, c))) continue;
       captureCell(s, c, a.owner);
     }
   }
@@ -327,7 +328,7 @@ export function battleStep(s: GameState): void {
   for (const [a, d0] of dmg) {
     // Umfassung: aus mehreren Richtungen angegriffen zu werden, kostet mehr
     const dirs = fromCells.get(a)?.size ?? 1;
-    const d = d0 * (1 + Math.min(2, dirs - 1) * FLANK_BONUS) * damageTaken(s, a) * (1 - FORT_COVER * nearFort(s, a));
+    const d = d0 * (1 + Math.min(2, dirs - 1) * FLANK_BONUS) * damageTaken(s, a) * (1 - FORT_COVER * nearFort(s, a)) * wallCover(s, a);
     const loss = Math.min(a.strength, d);
     a.morale = Math.max(0, a.morale - (loss / Math.max(1, a.strength)) * MORALE_LOSS_FACTOR * (1 - genBonus(a, 'morale')) * (1 - loreBonus(a, 'lion')));
     a.strength -= loss;
@@ -482,7 +483,7 @@ export function flipStep(s: GameState): void {
     }
     if (bestN >= FLIP_NEIGHBORS || bestN === land) {
       if (s.countries[o].capital === i) continue; // Hauptstädte fallen nur durch Belagerung
-      if (bestN !== land && fortAt(s, i)) continue; // befestigte Städte halten stand, solange sie nicht ganz abgeschnitten sind
+      if (bestN !== land && (fortAt(s, i) || walled(s, i))) continue; // befestigte Städte halten stand, solange sie nicht ganz abgeschnitten sind
       changes.push(i, bestOwner);
     }
   }

@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-grenzbefestigungen",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Grenzen befestigen",
+      "en": "Fortify your borders"
+    },
+    "text": {
+      "de": "Sichere eine Grenze mit Bunkern, Minenfeldern oder Geschützen. Feinde kommen dort nur mühsam voran, du siehst die Linie auf der Karte.",
+      "en": "Secure a border with bunkers, minefields or guns. Enemies struggle to advance there, and you see the line on the map."
+    }
+  },
+  {
     "id": "2026-12-25-stuetzpunkte",
     "date": "2026-12-25",
     "image": "air",
