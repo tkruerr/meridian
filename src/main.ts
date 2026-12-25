@@ -58,7 +58,7 @@ import { bestStars, challengeList, challengeName, challengeText, daySub, keepSta
 import { Gift, MapPin, Hourglass, Flame, createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { mapThumb } from './ui/mapthumb';
-import { MapView, MAP_MODES, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
+import { MapView, MAP_MODES, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, heatOf, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { DEAL_MANY, groupDeals } from './ui/deals';
 import { offerMap, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
@@ -1759,13 +1759,22 @@ function dock(): string {
 function modeMenuHtml(): string {
   return `<div class="modes" role="menu"><b>${esc(t('mapMode'))} (L)</b>${MAP_MODES.map((m, i) => ((m === 'diplomacy' && s.player < 0) || (!s.cities && m !== 'political' && m !== 'diplomacy') ? '' : `<button data-a="mapMode" data-v="${i}" aria-pressed="${view.mode === m}"><img alt="" src="${mapThumb(s, m, { look: modeLook, relief: RELIEF_COLORS, res: RES_COLORS })}">${esc(t('mm_' + m))}</button>`)).join('')}</div>`;
 }
+/** Farbverlauf von niedrig bis hoch, darauf die Fahnen des eigenen und des gewählten Landes. */
+function heatLegend(mode: 'stability' | 'tech'): string {
+  const heat = heatOf(s, mode), pick = view.selectedCountry, who = [...new Set([s.player, pick])].filter((c) => c >= 0 && s.countries[c]?.alive);
+  const val = (c: number) => (mode === 'tech' ? s.countries[c].techs?.length ?? 0 : Math.round(s.countries[c].stab ?? 60));
+  const pins = who.map((c) => `<i style="left:${(heat[c] * 100).toFixed(1)}%">${flagHtml(s.countries[c])}</i>`).join('');
+  return `<div class="legend range" role="note"><b>${esc(t('mm_' + mode))}</b><div class="scale" style="background:linear-gradient(90deg,${HEAT.map((c) => rgb([...c])).join(',')})">${pins}</div><small>${esc(t('mm_low'))}</small><small>${esc(t('mm_high'))}</small>${who.map((c) => `<span>${flagHtml(s.countries[c])}${esc(name(c))} <em>${val(c)}</em></span>`).join('')}</div>`;
+}
 /** Legende der neuen Kartenansichten. */
 function mapLegend(): string {
   const chip = (c: readonly number[], text: string) => `<span><span class="flag" style="background:${rgb([...c])}"></span>${esc(text)}</span>`;
+  if (view.mode === 'stability' || view.mode === 'tech') return heatLegend(view.mode);
+  // Rohstoffe als Rauten wie auf der Karte, dahinter die eigenen Vorkommen
+  const mine = (i: number) => (s.player < 0 ? '' : ` <em>${(s.deposits ?? []).filter(([r, cell]) => r === i && s.owner[cell] === s.player).length}</em>`);
   const body = view.mode === 'terrain' ? RELIEF_COLORS.map((c, i) => chip(c, t('relief_' + i))).join('')
-    : view.mode === 'resources' ? RES_COLORS.map((c, i) => chip(c, t('res_' + i))).join('')
-    : view.mode === 'leagues' ? leagueColors(s).map((c, i) => chip(c, t('lgName', { c: name(s.leagues![i].members[0]) }))).join('') || esc(t('lgNone'))
-    : `${chip(HEAT[0], t('mm_low'))}${chip(HEAT[1], '')}${chip(HEAT[2], t('mm_high'))}`;
+    : view.mode === 'resources' ? RES_COLORS.map((c, i) => `<span><i class="gem" style="background:${rgb([...c])}"></i>${esc(t('res_' + i))}${mine(i)}</span>`).join('') + (s.player < 0 ? '' : `<small>${esc(t('mm_mine'))}</small>`)
+    : leagueColors(s).map((c, i) => chip(c, t('lgName', { c: name(s.leagues![i].members[0]) }))).join('') || esc(t('lgNone'));
   return `<div class="legend" role="note"><b>${esc(t('mm_' + view.mode))}</b>${body}</div>`;
 }
 

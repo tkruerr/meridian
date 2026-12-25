@@ -1083,6 +1083,11 @@ export function leagueColors(s: GameState): RGB[] {
 /** Länderfarben der Ansichten Rohstoffe, Stabilität und Technik; null = normale Farben. */
 /** Länderfarben einer Kartenansicht; null, wenn die normalen gelten. */
 export const modeLook = (s: GameState, mode: MapMode): RGB[] | null => (mode === 'diplomacy' ? (s.player >= 0 ? diplomacyColors(s) : null) : modeColors(s, mode));
+/** Stand jedes Landes in den Ansichten Stabilität und Technik, 0 (niedrig) bis 1 (hoch). */
+export function heatOf(s: GameState, mode: MapMode): number[] {
+  const max = Math.max(1, ...s.countries.map((c) => (c.alive ? c.techs?.length ?? 0 : 0)));
+  return s.countries.map((c) => Math.max(0, Math.min(1, mode === 'tech' ? (c.techs?.length ?? 0) / max : ((c.stab ?? 60) - 15) / 70)));
+}
 function modeColors(s: GameState, mode: MapMode): RGB[] | null {
   if (mode === 'resources') return s.countries.map((c) => c.color.map((v) => 120 + v * 0.35) as RGB);
   if (mode === 'leagues') {
@@ -1092,9 +1097,7 @@ function modeColors(s: GameState, mode: MapMode): RGB[] | null {
     return out;
   }
   if (mode !== 'stability' && mode !== 'tech') return null;
-  const max = Math.max(1, ...s.countries.map((c) => (c.alive ? c.techs?.length ?? 0 : 0)));
-  return s.countries.map((c) => {
-    const v = Math.max(0, Math.min(1, mode === 'tech' ? (c.techs?.length ?? 0) / max : ((c.stab ?? 60) - 15) / 70));
+  return heatOf(s, mode).map((v) => {
     const [a, b, k] = v < 0.5 ? [HEAT[0], HEAT[1], v * 2] : [HEAT[1], HEAT[2], v * 2 - 1];
     return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * k) as RGB;
   });
