@@ -20,7 +20,7 @@ import {
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
-  CHALLENGES, challengeDef, challengeStars, startChallenge,
+  creditsOf, debtsOf, CHALLENGES, challengeDef, challengeStars, startChallenge,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
@@ -348,6 +348,14 @@ function handleEvents(evs: GameEvent[]) {
         ids = { from: e.from, to: e.to }; keys = { list: `treaty:${e.from}:${e.to}:${e.what}` }; cls = e.phase === 'sent' ? (e.to === p ? 'bad' : 'good') : (e.phase === 'yes') === (e.from === p) ? 'good' : 'bad';
       } break;
       case 'worldEvent': key = (e.on ? 'ev_world_' : 'ev_worldEnd_') + e.kind; keys = e.continent ? { cont: 'cont_' + e.continent } : undefined; cls = e.on ? (e.kind === 'boom' || e.kind === 'breakthrough' ? 'good' : 'bad') : 'good'; break;
+      case 'loan': {
+        const mine = e.b === p; // der Spieler ist Schuldner
+        if (!mine && e.a !== p) break;
+        ids = { c: mine ? e.a : e.b };
+        key = 'ev_loan_' + (e.how === 'new' ? (mine ? 'in' : 'out') : e.how === 'done' ? (mine ? 'paid' : 'back') : e.how === 'default' ? (mine ? 'stop' : 'lost') : e.how === 'forgive' ? 'forgive' : mine ? 'voidb' : 'voida');
+        cls = e.how === 'default' || (e.how === 'void' && !mine) ? 'bad' : 'good';
+        break;
+      }
       case 'subsidy':
         if (e.by === p || e.to === p) { key = e.by === p ? 'ev_subsidy' : 'ev_subsidyUs'; ids = { by: e.by, to: e.to }; gold = e.gold; cls = 'good'; }
         else if (p >= 0 && atWar(s, p, e.to)) { key = 'ev_subsidyEnemy'; ids = { by: e.by, to: e.to }; gold = e.gold; cls = 'bad'; }
@@ -493,6 +501,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'revolt': return e.from === p ? 'alarm' : null;
     case 'project': return e.country === p && e.done ? 'triumph' : null;
     case 'subsidy': return e.to === p ? 'peace' : null;
+    case 'loan': return e.b === p && e.how === 'new' ? 'peace' : null;
     case 'guarantee': return e.of === p && e.on ? 'peace' : null;
     case 'armyDestroyed': return e.owner === p ? 'loss' : null;
     case 'battle': return e.winner === p ? 'battle' : e.loser === p ? 'loss' : null;
@@ -1367,6 +1376,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
+    case 'loan': return e.a === p || e.b === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;
     default: return false;
@@ -1598,8 +1608,9 @@ function mercButton(p: number): string {
 function incomeTip(c: number): string {
   const st = s.stats[c], k = s.countries[c];
   const base = st.cells > st.occupied ? BASE_INCOME * k.costFactor : 0;
-  const other = st.incOther ?? 0;
-  const parts = [t('inc_core', { v: fmt(st.income - other - base) })];
+  const other = st.incOther ?? 0, loan = creditsOf(s, c).reduce((x, l) => x + l.pay, 0);
+  const parts = [t('inc_core', { v: fmt(st.income - other - base - loan) })];
+  if (loan > 0.005) parts.push(t('inc_loan', { v: fmt(loan) }));
   if (other > 0.005) parts.push(t('inc_other', { v: fmt(other) }));
   if (base > 0) parts.push(t('inc_base', { v: fmt(base) }));
   if ((k.invested ?? 0) > 0) parts.push(t('inc_invest', { n: k.invested ?? 0 }));
@@ -1611,11 +1622,12 @@ function incomeTip(c: number): string {
 /** Aufschlüsselung des Unterhalts für den Tooltip. */
 function upkeepTip(c: number): string {
   const st = s.stats[c];
-  const admin = st.admin ?? 0, merc = st.upMerc ?? 0, weary = st.weary ?? 0;
-  const parts = [t('up_army', { v: fmt(st.upkeep - admin - weary) })];
+  const admin = st.admin ?? 0, merc = st.upMerc ?? 0, weary = st.weary ?? 0, loan = debtsOf(s, c).reduce((x, l) => x + l.pay, 0);
+  const parts = [t('up_army', { v: fmt(st.upkeep - admin - weary - loan) })];
   if (merc > 0) parts.push(t('up_merc', { v: fmt(merc) }));
   if (admin > 0.005) parts.push(t('up_admin', { v: fmt(admin) }));
   if (weary > 0.005) parts.push(t('up_weary', { v: fmt(weary) }));
+  if (loan > 0.005) parts.push(t('up_loan', { v: fmt(loan) }));
   return parts.join(' · ');
 }
 

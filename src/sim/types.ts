@@ -230,6 +230,8 @@ export interface Alliance {
   since: number; // Spieltag
 }
 
+/** Kredit von a an b: `pay` Gold am Tag, noch `left` Tage. */
+export interface Loan { a: number; b: number; sum: number; rate: number; pay: number; left: number }
 export interface Truce {
   a: number;
   b: number;
@@ -270,6 +272,7 @@ export type GameEvent =
   | { type: 'unrest'; country: number; from: number; until: number }
   | { type: 'revoltQuelled'; country: number; from: number }
   | { type: 'incited'; by: number; target: number }
+  | { type: 'loan'; how: 'new' | 'done' | 'default' | 'forgive' | 'void'; a: number; b: number; gold: number }
   | { type: 'subsidy'; by: number; to: number; gold: number }
   | { type: 'worldEvent'; kind: WorldEventKind; continent?: Continent; on: boolean }
   | { type: 'tributeDemand'; from: number; to: number }
@@ -392,6 +395,8 @@ export interface GameState {
   cities?: City[];
   deposits?: [number, number][];
   trades?: Trade[];
+  loans?: Loan[]; // Kredite des Spielers, genommen und vergeben
+  loanBan?: number; // bis zu diesem Tag leiht dem Spieler niemand Gold
   council?: { kind: MotionKind; target: number; until: number; vote?: number; lobby?: number };
   nextMotion?: number; // Tag der nächsten Sitzung des Weltrats
   resolutions?: { kind: MotionKind; target: number; until: number }[];

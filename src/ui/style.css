@@ -564,3 +564,4 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 /* Geheimdienst: Akte des Ziellandes */
 .dossier{display:flex;gap:16px;align-items:center;margin:12px 0 6px;padding:12px 14px;background:var(--navy-2);border-left:3px solid var(--gold)}.dossier>div{flex:1;min-width:0;display:grid;gap:4px}
 .dossier b{font:400 21px/1.1 var(--display)}.dossier small{color:var(--dim);font-size:13px}
+.win .row.loans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px}

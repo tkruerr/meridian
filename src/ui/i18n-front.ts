@@ -123,6 +123,14 @@ export const deFront = {
   ch_scholars: 'Kleines Land, großer Geist', chd_scholars: 'Erforsche mit Estland 10 Technologien in {{n}} Jahren und bleib dabei frei.',
   ch_danube: 'Reich an der Donau', chd_danube: 'Bringe mit Österreich zwei dieser vier Länder unter deine Herrschaft: Ungarn, Tschechien, Slowakei, Slowenien. Vasallen zählen mit. Frist: {{n}} Jahre.',
   ch_dwarf: 'Zwerg unter Riesen', chd_dwarf: 'Bestehe mit Luxemburg {{n}} Jahre lang.', chr_dwarf: 'Zwei Sterne ab 8 Feldern am Ende, drei ab 25.',
+  loTitle: 'Gold leihen', loOut: 'Gold verleihen', loTake: '{{v}} Gold leihen', loOffer: '{{c}}: {{pay}} am Tag, zwei Jahre lang, {{r}} % Zinsen',
+  loRow: 'Noch {{v}} Gold, {{pay}} am Tag, {{n}} Tage', loRepay: 'Ablösen ({{v}} Gold)', loRepayHint: 'Vorzeitig zurückzahlen spart die Hälfte der restlichen Zinsen.', loStop: 'Zahlung einstellen',
+  loStopHint: 'Beziehungen zum Geldgeber {{rel}}, zu allen anderen etwas schlechter, Stabilität {{stab}}, {{n}} Jahre lang kein neuer Kredit.', loHint: 'Gute Beziehungen senken den Zins, offene Schulden und Unruhe erhöhen ihn. Wer seinen Geldgeber angreift, gilt als zahlungsunfähig.',
+  loBan: 'Bis {{date}} leiht dir niemand Gold.', loMax: 'Mehr als {{n}} Kredite zugleich bekommst du nicht.', loNone: 'Zurzeit will oder kann dir niemand Gold leihen. Bessere Beziehungen helfen.',
+  loLend: '{{v}} Gold an {{c}}', loLendSub: 'Zurück kommen {{v}} in zwei Jahren ({{r}} % Zinsen), Beziehungen +12', loOutHint: 'Geht der Schuldner pleite, fällt er oder führt ihr Krieg, ist das Gold verloren.', loNoNeed: 'Zurzeit braucht kein passendes Land Gold, das du dir leisten kannst.',
+  loForgive: 'Schulden erlassen', loForgiveHint: 'Du verzichtest auf den Rest. Beziehungen +35.', up_loan: 'Kreditraten {{v}}', inc_loan: 'Kreditraten {{v}}',
+  ev_loan_in: 'Kredit von {{c}} erhalten', ev_loan_out: 'Kredit an {{c}} vergeben', ev_loan_paid: 'Kredit von {{c}} abbezahlt', ev_loan_back: '{{c}} hat den Kredit zurückgezahlt', ev_loan_stop: 'Du stellst die Zahlungen an {{c}} ein', ev_loan_lost: '{{c}} ist zahlungsunfähig, dein Kredit ist verloren',
+  ev_loan_forgive: 'Du erlässt {{c}} die Schulden', ev_loan_voidb: 'Deine Schulden bei {{c}} sind hinfällig', ev_loan_voida: 'Dein Kredit an {{c}} ist verloren',
 };
 
 export const enFront: typeof deFront = {
@@ -248,4 +256,12 @@ export const enFront: typeof deFront = {
   ch_scholars: 'Small country, great minds', chd_scholars: 'Research 10 technologies as Estonia within {{n}} years and stay free.',
   ch_danube: 'Realm on the Danube', chd_danube: 'As Austria, bring two of these four countries under your rule: Hungary, Czechia, Slovakia, Slovenia. Vassals count. Time limit: {{n}} years.',
   ch_dwarf: 'Dwarf among giants', chd_dwarf: 'Survive {{n}} years as Luxembourg.', chr_dwarf: 'Two stars with 8 cells at the end, three with 25.',
+  loTitle: 'Borrow gold', loOut: 'Lend gold', loTake: 'Borrow {{v}} gold', loOffer: '{{c}}: {{pay}} a day for two years, {{r}} % interest',
+  loRow: '{{v}} gold left, {{pay}} a day, {{n}} days', loRepay: 'Pay off ({{v}} gold)', loRepayHint: 'Paying early saves half of the remaining interest.', loStop: 'Stop paying',
+  loStopHint: 'Relations with the lender {{rel}}, slightly worse with everyone else, stability {{stab}}, no new loan for {{n}} years.', loHint: 'Good relations lower the interest, open debts and unrest raise it. Attacking your lender counts as a default.',
+  loBan: 'Nobody will lend you gold until {{date}}.', loMax: 'You cannot have more than {{n}} loans at once.', loNone: 'Nobody is willing or able to lend you gold right now. Better relations help.',
+  loLend: '{{v}} gold to {{c}}', loLendSub: '{{v}} comes back within two years ({{r}} % interest), relations +12', loOutHint: 'If the debtor goes broke, falls or you go to war with each other, the gold is lost.', loNoNeed: 'No suitable country needs gold you can afford right now.',
+  loForgive: 'Forgive debt', loForgiveHint: 'You waive the rest. Relations +35.', up_loan: 'loan payments {{v}}', inc_loan: 'loan payments {{v}}',
+  ev_loan_in: 'Loan received from {{c}}', ev_loan_out: 'Loan granted to {{c}}', ev_loan_paid: 'Loan from {{c}} paid off', ev_loan_back: '{{c}} has repaid the loan', ev_loan_stop: 'You stop paying {{c}}', ev_loan_lost: '{{c}} is insolvent, your loan is lost',
+  ev_loan_forgive: 'You forgive the debt of {{c}}', ev_loan_voidb: 'Your debt to {{c}} is void', ev_loan_voida: 'Your loan to {{c}} is lost',
 };
