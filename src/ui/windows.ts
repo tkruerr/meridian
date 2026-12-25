@@ -141,7 +141,7 @@ function trade(c: WinCtx): string {
     const buy = cmdBtn(c, esc(t('tradeBuy')), { t: 'deal', target: seller ?? 0, r, sell: false }, seller === undefined ? t('tradeNoSeller') : '', seller === undefined ? '' : t('tradeBuyFrom', { r: rn, c: c.name(seller), v: price }));
     const sell = cmdBtn(c, esc(t('tradeSell')), { t: 'deal', target: buyer ?? 0, r, sell: true }, d < 1 ? t('tb_supply') : buyer === undefined ? t('tradeNoBuyer') : '', buyer === undefined ? '' : t('tradeSellTo', { r: rn, c: c.name(buyer), v: price }));
     const status = r === 3 ? '' : d < 0 ? `<b class="bad">${esc(t('tradeShort', { n: Math.ceil(-d) }))}</b>` : d > 0 ? `<b class="good">${esc(t('tradeSpare', { n: d }))}</b>` : `<b>${esc(t('tradeOk'))}</b>`;
-    return `<li><span class="res r${r}"></span><span class="grow"><b>${esc(rn)}</b> <span class="hint">${esc(t('tradeHave'))} ${have}${r === 3 ? '' : ` · ${esc(t('tradeNeed'))} ${Math.ceil(need)}`}</span><small>${esc(t('resHint_' + r))}</small></span>${status}${buy}${sell}</li>`;
+    return `<li>${planHtml('r_' + r)}<span class="grow"><b><span class="res r${r}"></span>${esc(rn)}</b> <span class="hint">${esc(t('tradeHave'))} ${have}${r === 3 ? '' : ` · ${esc(t('tradeNeed'))} ${Math.ceil(need)}`}</span><small>${esc(t('resHint_' + r))}</small></span>${status}<span class="duo">${buy}${sell}</span></li>`;
   }).join('');
   const pacts = pactsOf(s, p), max = pactSlots(s, p);
   const mine = pacts.map((x) => { const o = x.a === p ? x.b : x.a; return `<li>${flag(c, o)}<button class="link grow" data-a="pick" data-v="${o}">${esc(c.name(o))}</button>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: o, r: -1 })}</li>`; }).join('');
@@ -252,14 +252,14 @@ function council(c: WinCtx): string {
     now = `<div class="now"><b>${c.icon('Vote')}${esc(motionName(m.kind, m.target, c.name))}</b><span class="hint">${esc(t('md_' + m.kind))} · ${esc(t('councilNow', { date: c.fdate(m.until) }))}</span>${bar(v.yes / sum, v.yes > v.no ? 'ok' : 'low')}<span>${esc(t('votes', { yes: v.yes, no: v.no }))} · ${esc(t('yourVotes', { n: votesOf(s, p) }))}</span></div>
       <div class="row">${cmdBtn(c, esc(t('voteYes')), { t: 'vote', yes: true }, '', '', '', m.vote === 1)}${cmdBtn(c, esc(t('voteNo')), { t: 'vote', yes: false }, '', '', '', m.vote === -1)}${cmdBtn(c, `${c.icon('Coins')}${esc(t('lobby', { v: fmt(lobbyCost(s, p)) }))}`, { t: 'lobby' }, no, t('lobbyHint'))}</div>${hint(c, t('lobbyHint'))}`;
   } else now = hint(c, t('councilNext', { date: c.fdate(Math.max(s.day, s.nextMotion ?? 300)) }) + ' ' + t('yourVotes', { n: votesOf(s, p) }));
-  const act = (s.resolutions ?? []).map((r) => `<li><span class="grow"><b>${esc(motionName(r.kind, r.target, c.name))}</b><small>${esc(t('md_' + r.kind))}</small></span><span class="hint">${esc(t('until', { date: c.fdate(r.until) }))}</span></li>`).join('');
+  const act = (s.resolutions ?? []).map((r) => `<li>${planHtml('mo_' + r.kind)}<span class="grow"><b>${esc(motionName(r.kind, r.target, c.name))}</b><small>${esc(t('md_' + r.kind))}</small></span><span class="hint">${esc(t('until', { date: c.fdate(r.until) }))}</span></li>`).join('');
   const from = Math.max(150, (s.nextMotion ?? 300) - 300);
   const sel = c.sel >= 0 && s.countries[c.sel].alive ? c.sel : -1;
   const list = MOTIONS.map((kind) => {
     const tg = needsTarget(kind) ? (kind === 'sanction' && sel === p ? -1 : sel) : -1;
     const ok = canPropose(s, p, kind, tg);
     const why = ok ? '' : m ? t('councilNow', { date: c.fdate(m.until) }) : s.day < from ? t('proposeWait', { date: c.fdate(from) }) : needsTarget(kind) && tg < 0 ? t('proposeHint') : (s.resolutions ?? []).some((r) => r.kind === kind && r.target === tg) ? t('tb_have') : t('bb_gold');
-    return `<li><span class="grow"><b>${esc(motionName(kind, tg, c.name))}</b><small>${esc(t('md_' + kind))}</small></span>${cmdBtn(c, esc(t('propose', { v: fmt(motionCost(s, p)) })), { t: 'motion', kind, target: tg }, why)}</li>`;
+    return `<li>${planHtml('mo_' + kind)}<span class="grow"><b>${esc(motionName(kind, tg, c.name))}</b><small>${esc(t('md_' + kind))}</small></span>${cmdBtn(c, esc(t('propose', { v: fmt(motionCost(s, p)) })), { t: 'motion', kind, target: tg }, why)}</li>`;
   }).join('');
   return `${now}<h3>${esc(t('councilActive'))}</h3>${act ? `<ul class="rows">${act}</ul>` : hint(c, t('councilNone'))}
     <h3>${esc(t('propose', { v: fmt(motionCost(s, p)) }))}</h3>${hint(c, t('proposeHint') + (!m && s.day < from ? ' ' + t('proposeWait', { date: c.fdate(from) }) : ''))}<ul class="rows">${list}</ul>`;
