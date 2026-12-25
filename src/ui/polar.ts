@@ -48,7 +48,7 @@ export function polarHtml(c: WinCtx): string {
   const now = x.phase === 'way' ? t('pl_way', { d: POLAR_LEG }) : x.pick ? `${t('pl_p_' + x.pick)}: ${fxText(polarFx(s))}` : '';
   return `<section class="cold waraim">${x.phase === 'way' ? '' : topicHtml('polarFlag')}<h3>${esc(t('pl'))}</h3>${track(c)}<p class="hint">${esc(now)}</p>${x.phase === 'way' ? `<div class="aims">${paces(c)}</div>` : ''}</section>`;
 }
-export function polarSituation(c: WinCtx): { cls: string; text: string; w: 'research' }[] {
+export function polarSituation(c: WinCtx): { cls: string; text: string; w: 'research'; pg: 'feats' }[] {
   const x = c.s.polar;
-  return x?.phase === 'way' ? [{ cls: Math.min(x.food, x.team) < 25 ? 'bad' : '', text: t('sit_pl', { v: pct(x.at), foe: c.name(x.foe), w: pct(x.foeAt), f: pct(x.food), m: pct(x.team) }), w: 'research' }] : [];
+  return x?.phase === 'way' ? [{ cls: Math.min(x.food, x.team) < 25 ? 'bad' : '', text: t('sit_pl', { v: pct(x.at), foe: c.name(x.foe), w: pct(x.foeAt), f: pct(x.food), m: pct(x.team) }), w: 'research', pg: 'feats' }] : [];
 }

@@ -60,7 +60,7 @@ export function electionHtml(c: WinCtx): string {
   return `<h3>${esc(t('vo_head'))}</h3>${now}${run}<p class="hint">${esc(t('vo_hint', { date: c.fdate(s.vote?.on ?? s.voteNext), v: STRONG, fx: fxText(STRONG_FX) }))}</p>`;
 }
 const sum = (l: ReturnType<typeof mandateFx>): (typeof l)[number] => { const o: Record<string, number> = {}; for (const fx of l) for (const [k, v] of Object.entries(fx)) o[k] = (o[k] ?? 0) + v!; return o as (typeof l)[number]; };
-export function electionSituation(c: WinCtx): { cls: string; text: string; w: 'state' }[] {
+export function electionSituation(c: WinCtx): { cls: string; text: string; w: 'state'; pg: 'rule' }[] {
   const { s } = c;
-  return campaignOn(s) && s.vote!.shut ? [{ cls: poll(s) >= 50 ? 'good' : 'bad', text: t('vo_sit', { date: c.fdate(s.vote!.on), v: range(poll(s)) }), w: 'state' }] : [];
+  return campaignOn(s) && s.vote!.shut ? [{ cls: poll(s) >= 50 ? 'good' : 'bad', text: t('vo_sit', { date: c.fdate(s.vote!.on), v: range(poll(s)) }), w: 'state', pg: 'rule' }] : [];
 }

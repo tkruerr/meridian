@@ -30,7 +30,7 @@ export function cityExtra(c: WinCtx, i: number): string {
   const n = { v: c.fmt(seatPay(s)), s: signed(SEAT_STAB), y: SEAT_GAP / 365, a: c.fmt(borderGap(s, x.cell) * KM), b: c.fmt(borderGap(s, s.countries[p].capital) * KM), date: c.fdate(s.seatNext ?? 0) };
   return `<div class="waraim">${out}<div class="aims"><button data-cmd="${esc(JSON.stringify({ t: 'seat', city: i }))}" ${why ? 'disabled' : ''}>${c.icon('Star')}<span>${esc(t('nc_seat'))}<small>${esc(why ? t('nc_seat_' + why, n) : t('nc_seat_s', n))}</small></span></button></div></div>`;
 }
-export function foundSituation(c: WinCtx): { cls: string; text: string; w: 'cities' }[] {
+export function foundSituation(c: WinCtx): { cls: string; text: string; w: 'cities'; pg: 'found' }[] {
   const { s } = c, x = s.founded ? s.cities?.find((q) => q.grow !== undefined && !isYoung(q) && !q.charter && s.owner[q.cell] === s.player) : undefined;
-  return x ? [{ cls: 'good', text: t('sit_nc', { city: x[c.lang] }), w: 'cities' }] : [];
+  return x ? [{ cls: 'good', text: t('sit_nc', { city: x[c.lang] }), w: 'cities', pg: 'found' }] : [];
 }

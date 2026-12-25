@@ -32,9 +32,9 @@ export function ringHtml(c: WinCtx): string {
   const why = ringStrikeBlock(s), now = x.due !== undefined ? 'rg_out' : x.talk ? 'rg_talk' : x.members.length >= RING_MAX ? 'rg_full' : ask ? 'rg_ask' : 'rg_nobody';
   return `<section class="cold waraim">${head}<p class="${x.due !== undefined ? 'bad' : ''}">${esc(t(now, { ...n, m: x.talk ? c.name(x.talk.with) : '', until: c.fdate(x.talk?.until ?? 0) }))}</p><div class="aims">${why === 'alone' || why === 'none' ? '' : `<button class="war" ${cmd(c, { t: 'ring', act: 'strike' })} ${why ? 'disabled' : ''}>${c.icon('Swords')}<span>${esc(t('rg_strike', n))}<small>${esc(t(why ? 'rg_strike_no' : 'rg_strike_s', { n: x.members.length }))}</small></span></button>`}${ask}<button ${cmd(c, { t: 'ring', act: 'drop' })}>${c.icon('X')}<span>${esc(t('rg_drop'))}<small>${esc(t(x.members.length ? 'rg_drop_s' : 'rg_drop_0', { v: signed(RING_LEFT / (x.due === undefined ? 3 : 1)) }))}</small></span></button></div></section>`;
 }
-export function ringSituation(c: WinCtx): { cls: string; text: string; w: 'military' }[] {
+export function ringSituation(c: WinCtx): { cls: string; text: string; w: 'military'; pg: 'plans' }[] {
   const x = c.s.ring;
   if (!x) return [];
   const n = { c: c.name(x.foe), n: x.members.length, d: (x.due ?? 0) - c.s.day, v: pct(ringOdds(c.s)) };
-  return [{ cls: x.due !== undefined ? 'bad' : x.hit === undefined && x.members.length && ringOdds(c.s) >= 1 ? 'good' : '', text: t(x.hit !== undefined ? 'sit_rg_hit' : x.due !== undefined ? 'sit_rg_out' : 'sit_rg', n), w: 'military' }];
+  return [{ cls: x.due !== undefined ? 'bad' : x.hit === undefined && x.members.length && ringOdds(c.s) >= 1 ? 'good' : '', text: t(x.hit !== undefined ? 'sit_rg_hit' : x.due !== undefined ? 'sit_rg_out' : 'sit_rg', n), w: 'military', pg: 'plans' }];
 }

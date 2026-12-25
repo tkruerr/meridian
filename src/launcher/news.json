@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-seiten",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Fenster mit Seiten statt langer Listen",
+      "en": "Windows with pages instead of long lists"
+    },
+    "text": {
+      "de": "Militär, Staat, Handel, Städte, Forschung und Aufträge haben jetzt Reiter. Vorschläge unter Lage führen direkt zur passenden Seite.",
+      "en": "Military, state, trade, cities, research and missions now have tabs. Suggestions under Situation lead straight to the right page."
+    }
+  },
+  {
     "id": "2026-12-25-fragenabstand",
     "date": "2026-12-25",
     "image": "sea",

@@ -31,10 +31,10 @@ export function bubbleHtml(c: WinCtx): string {
   const x = c.s.bubble!;
   return `<section class="cold waraim"><h3>${c.esc(t('bu', { idea: t('bi_' + x.idea) }))}</h3>${body(c, x.parts > 0 ? ['buy', 'half', 'sell', 'guard'] : ['buy', 'guard'])}</section>`;
 }
-export function bubbleSituation(c: WinCtx): { cls: string; text: string; w: 'trade' }[] {
+export function bubbleSituation(c: WinCtx): { cls: string; text: string; w: 'trade'; pg: 'money' }[] {
   const { s } = c, x = s.bubble;
-  if (s.slump && slumpLoss(s, s.player)) return [{ cls: 'bad', text: t('sit_slump', { n: Math.round(SLUMP * 100), date: c.fdate(s.slump.until) }), w: 'trade' }];
+  if (s.slump && slumpLoss(s, s.player)) return [{ cls: 'bad', text: t('sit_slump', { n: Math.round(SLUMP * 100), date: c.fdate(s.slump.until) }), w: 'trade', pg: 'money' }];
   if (!x || !bubbleOn(s)) return [];
   const signs = bubbleSigns(s), v = { idea: t('bi_' + x.idea), n: signed(Math.round((x.price - 1) * 100)), k: signs, w: c.fmt(bubbleWorth(s)) };
-  return [{ cls: signs && x.parts ? 'bad' : '', text: t(x.parts ? 'sit_bu_in' : 'sit_bu', v) + (signs ? ' ' + t(signs === 1 ? 'bu_sign1' : 'bu_signs', { n: signs }) : ''), w: 'trade' }];
+  return [{ cls: signs && x.parts ? 'bad' : '', text: t(x.parts ? 'sit_bu_in' : 'sit_bu', v) + (signs ? ' ' + t(signs === 1 ? 'bu_sign1' : 'bu_signs', { n: signs }) : ''), w: 'trade', pg: 'money' }];
 }
