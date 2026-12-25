@@ -6,6 +6,7 @@ import { canDeclareWar, combatTech, canVassalize, declareIndependence, declareWa
 import { aiAcceptsAlliance, alliesOf, commonThreat, leagueOf, relBaseline, breakAlliance, canAlly, canGuarantee, defendersOf, formAlliance, guaranteedBy, guarantee, linked, relation, revokeGuarantee } from './diplomacy';
 import { danger } from './ai-economy';
 import { buyShield, endShield, isNeutral, neutralBlock, setNeutral, shieldOffers, shieldsOf } from './shield';
+import { aiSurrender } from './surrender';
 import { aiLeague } from './league';
 import { rand } from './rng';
 import { enemiesOf, findWar } from './state';
@@ -63,11 +64,14 @@ export function aiDiplomacy(s: GameState, id: number): boolean {
   // 2. Gewonnene Kriege: Unterwerfung fordern
   for (const e of enemiesOf(s, id)) {
     const war = findWar(s, id, e)!;
-    if (!offerDue(s, war, e, 100, 40)) continue;
+    if (!offerDue(s, war, e, e === s.player ? 30 : 100, 40)) continue;
     if (warScore(s, war, id) < VASSAL_DEMAND_SCORE || !canVassalize(s, id, e)) continue;
     war.lastOffer = s.day;
     offerPeace(s, id, e, 'vassal');
   }
+
+  // 2b. Aussichtslose Kriege: lieber Vasall als ausgelöscht
+  if (s.cities && aiSurrender(s, id)) return true;
 
   // 3. Zerrüttete Bündnisse lösen
   for (const al of alliesOf(s, id)) {

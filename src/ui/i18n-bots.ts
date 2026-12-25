@@ -22,6 +22,12 @@ export const deBots = {
   pleaNo_far: 'Lehnt ab: {{name}} ist zu weit weg.', pleaNo_weak: 'Lehnt ab: Der Krieg wirkt aussichtslos.',
   askText: 'Wir kämpfen gegen {{foe}} und brauchen dich. Tritt an unserer Seite in den Krieg ein! Ja: Beziehung +{{yes}}, Nein: Beziehung −{{no}}. Antwort bis {{date}}.', askYes: 'In den Krieg ziehen',
   ev_pleaAsk: '{{c}} bittet uns um Hilfe im Krieg gegen {{foe}}',
+  yield: 'Unterwerfung anbieten', yieldSure: 'Wirklich unterwerfen? Noch einmal klicken',
+  yieldHint: 'Du verlierst diesen Krieg. Als Vasall bekommst du dein besetztes Kernland zurück, zahlst Tribut und kannst dich später wieder losreißen.',
+  yieldNo_early: '{{name}} verhandelt noch nicht, der Krieg hat gerade erst begonnen.', yieldNo_size: '{{name}} ist zu klein, um dich zu beherrschen.',
+  yieldNo_score: '{{name}} nimmt eine Unterwerfung erst an, wenn du klar verlierst.', yieldNo_greedy: '{{name}} hasst dich und will dein ganzes Land. Verteidige dich oder suche Hilfe.',
+  yieldText: 'Wir sind geschlagen. Lass uns als dein Vasall weiterleben: Du gibst unser besetztes Kernland zurück, wir zahlen dir Tribut. Antwort bis {{date}}.',
+  yieldYes: 'Als Vasall annehmen', yieldNo: 'Weiterkämpfen', ev_yieldAsk: '{{c}} ist geschlagen und bietet uns die Unterwerfung an',
   sit_massing: '{{c}} sammelt Truppen an deiner Grenze',
 };
 export const enBots: typeof deBots = {
@@ -46,5 +52,11 @@ export const enBots: typeof deBots = {
   pleaNo_far: 'Declines: {{name}} is too far away.', pleaNo_weak: 'Declines: the war looks hopeless.',
   askText: 'We are fighting {{foe}} and need you. Join the war on our side! Yes: relations +{{yes}}, no: relations −{{no}}. Answer by {{date}}.', askYes: 'Go to war',
   ev_pleaAsk: '{{c}} asks us for help in its war against {{foe}}',
+  yield: 'Offer submission', yieldSure: 'Really submit? Click again',
+  yieldHint: 'You are losing this war. As a vassal you get your occupied core land back, pay tribute and can break free later.',
+  yieldNo_early: '{{name}} is not negotiating yet, the war has only just begun.', yieldNo_size: '{{name}} is too small to rule over you.',
+  yieldNo_score: '{{name}} only accepts a submission once you are clearly losing.', yieldNo_greedy: '{{name}} hates you and wants all of your land. Defend yourself or look for help.',
+  yieldText: 'We are beaten. Let us live on as your vassal: you return our occupied core land, we pay you tribute. Answer by {{date}}.',
+  yieldYes: 'Accept as vassal', yieldNo: 'Keep fighting', ev_yieldAsk: '{{c}} is beaten and offers us its submission',
   sit_massing: '{{c}} is massing troops on your border',
 };

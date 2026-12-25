@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-25-kapitulation",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Unterwerfen statt untergehen",
+      "en": "Submit instead of perish"
+    },
+    "text": {
+      "de": "Wer einen Krieg klar verliert, kann Vasall werden und bekommt sein Kernland zurück. Auch geschlagene Gegner bieten dir das an.",
+      "en": "If you are clearly losing a war, you can become a vassal and keep your core land. Beaten enemies will offer you the same."
+    }
+  },
+  {
     "id": "2026-12-25-herausforderungen",
     "date": "2026-12-25",
     "image": "air",
