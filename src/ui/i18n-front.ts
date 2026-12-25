@@ -163,6 +163,7 @@ export const deFront = {
   awt_crisis: 'Weltwirtschaftskrise', awt_plague: 'Eine Seuche geht um', awt_boom: 'Aufschwung auf deinem Kontinent', awt_oilshock: 'Ölkrise', awt_drought: 'Weltweite Dürre', awt_breakthrough: 'Zeitalter der Entdeckungen', awt_pirates: 'Piraten auf allen Meeren',
   aw_crisis_spend: 'Die Wirtschaft stützen', aw_crisis_save: 'Eisern sparen', aw_plague_close: 'Grenzen schließen', aw_plague_open: 'Alles offen lassen', aw_boom_build: 'Jetzt bauen', aw_boom_feast: 'Den Wohlstand feiern', aw_oilshock_ration: 'Öl rationieren', aw_oilshock_drill: 'Neue Händler suchen',
   aw_drought_relief: 'Bauern helfen', aw_drought_share: 'Vorräte mit Nachbarn teilen', aw_breakthrough_labs: 'Labore ausbauen', aw_breakthrough_apply: 'Erfindungen verkaufen', aw_pirates_convoy: 'Schiffe begleiten', aw_pirates_raid: 'Selbst auf Kaperfahrt gehen',
+  caText: 'Nach {{n}} Kampftagen steigt dein General auf. Was soll aus ihm werden?', caLearn: 'Neue Begabung: {{x}}', caHonour: 'Vor dem Volk ehren', caHonourSub: '+{{n}} Stabilität, keine neue Begabung', caShow: 'Armee zeigen', ev_promoted: '{{name}} steigt auf und lernt dazu: {{x}}', ev_honoured: '{{name}} wird vor dem ganzen Volk geehrt',
 };
 
 export const enFront: typeof deFront = {
@@ -328,4 +329,5 @@ export const enFront: typeof deFront = {
   awt_crisis: 'World economic crisis', awt_plague: 'A plague spreads', awt_boom: 'Boom on your continent', awt_oilshock: 'Oil crisis', awt_drought: 'Global drought', awt_breakthrough: 'Age of discovery', awt_pirates: 'Pirates on every sea',
   aw_crisis_spend: 'Prop up the economy', aw_crisis_save: 'Cut spending hard', aw_plague_close: 'Close the borders', aw_plague_open: 'Keep everything open', aw_boom_build: 'Build now', aw_boom_feast: 'Celebrate prosperity', aw_oilshock_ration: 'Ration oil', aw_oilshock_drill: 'Find new traders',
   aw_drought_relief: 'Help the farmers', aw_drought_share: 'Share supplies with neighbours', aw_breakthrough_labs: 'Expand the labs', aw_breakthrough_apply: 'Sell the inventions', aw_pirates_convoy: 'Escort the ships', aw_pirates_raid: 'Go privateering yourself',
+  caText: 'After {{n}} days of battle your general is promoted. What shall become of them?', caLearn: 'New talent: {{x}}', caHonour: 'Honour them publicly', caHonourSub: '+{{n}} stability, no new talent', caShow: 'Show army', ev_promoted: '{{name}} is promoted and learns: {{x}}', ev_honoured: '{{name}} is honoured before the whole nation',
 };

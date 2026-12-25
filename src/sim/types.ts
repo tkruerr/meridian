@@ -144,7 +144,7 @@ export interface Trade {
   since: number;
 }
 
-export interface General { name: string; trait: GeneralTrait; xp: number } // xp in Kampftagen
+export interface General { name: string; trait: GeneralTrait; xp: number; extra?: GeneralTrait[]; picks?: number } // xp in Kampftagen; extra, picks: Laufbahn (career.ts)
 
 export interface Mission { id: string; goal: number; from: number; arg?: number }
 
@@ -296,6 +296,7 @@ export type GameEvent =
   | { type: 'unrest'; country: number; from: number; until: number }
   | { type: 'revoltQuelled'; country: number; from: number }
   | { type: 'incited'; by: number; target: number }
+  | { type: 'promoted'; name: string; pick: GeneralTrait | 'honour' }
   | { type: 'answer'; kind: WorldEventKind; id: string }
   | { type: 'aftermath'; how: AfterId; foe: number }
   | { type: 'warAim'; how: 'set' | 'won' | 'lost'; foe: number; id: WarAimId }
