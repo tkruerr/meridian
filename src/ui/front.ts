@@ -45,7 +45,7 @@ function seaPanel(c: WinCtx, sea: Army[]): string {
   if (cover > 0.005) now.push(esc(t('fj_cover', { n: pct(cover) })));
   const all = (x: '' | FleetJob) => sea.every((a) => (a.job ?? '') === x);
   const cur = (['', 'raid', 'guard'] as const).find(all);
-  return `<p class="hint">${esc(t('fj'))}</p><div class="row seg">${(['', 'raid', 'guard'] as const).map((x) => btn(c, esc(t('fj_' + (x || 'block'))), { t: 'fleetJob', ids, job: x }, '', t('fjd_' + (x || 'block')), all(x))).join('')}</div>${cur !== undefined ? `<p class="hint">${esc(t('fjd_' + (cur || 'block')))}</p>` : ''}${now.length ? `<p class="hint">${now.join(' · ')}</p>` : ''}`;
+  return `<h3>${esc(t('fj'))}</h3><div class="row seg">${(['', 'raid', 'guard'] as const).map((x) => btn(c, esc(t('fj_' + (x || 'block'))), { t: 'fleetJob', ids, job: x }, '', t('fjd_' + (x || 'block')), all(x))).join('')}</div>${cur !== undefined ? `<p class="hint">${esc(t('fjd_' + (cur || 'block')))}</p>` : ''}${now.length ? `<p class="hint">${now.join(' · ')}</p>` : ''}`;
 }
 
 /** Stellung, Nachschub und laufende Operation einer Armee als kurze Textteile. */
