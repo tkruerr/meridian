@@ -1,16 +1,16 @@
 // Fernschläge auf der Karte: Bomberstaffel, Rakete, Atomrakete und Abwehr.
 // Alles in Weltkoordinaten; u ist ein Bildpunkt, q die Größe der Wirkung am Ziel.
 
-import type { Graphics } from 'pixi.js';
+import type { Graphics, Texture } from 'pixi.js';
 import type { StrikeKind } from '../sim';
 
-export interface Blast { x: number; y: number; t: number; kind?: StrikeKind; fx?: number; fy?: number; flight?: number; shot?: boolean }
+export interface Blast { x: number; y: number; t: number; kind?: StrikeKind; fx?: number; fy?: number; flight?: number; shot?: boolean; flag?: number; tag?: string; big?: boolean }
 const INK = 0x0b1624, IVORY = 0xf4efe3, GOLD = 0xe6b93f, FIRE = 0xee4a2c, FLAME = 0xffb060, SMOKE = 0x20242c;
 const SHOT_AT = 0.84; // so weit kommt ein abgefangenes Geschoss
 const noise = (n: number) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
 
 /** Dauer der ganzen Darstellung in Millisekunden. */
-export const blastTime = (m: Blast): number => (m.flight ?? 0) + (m.shot ? 1300 : m.kind === 'nuke' ? 5200 : m.kind === 'air' ? 2300 : 1900);
+export const blastTime = (m: Blast): number => (m.flight ?? 0) + (m.shot ? 1300 : m.kind === 'nuke' ? 5200 : m.kind === 'air' ? 2200 : 1900);
 
 const BODY = [12, 0, 7, -3.2, -7, -3.2, -11, -7.5, -11, -2.4, -11, 2.4, -11, 7.5, -7, 3.2, 7, 3.2];
 const JET = [12, 0, 4, -2, -3, -10, -6, -10, -3, -2.4, -8, -2, -11, -5.5, -12.5, -5.5, -11, 0, -12.5, 5.5, -11, 5.5, -8, 2, -3, 2.4, -6, 10, -3, 10, 4, 2];
@@ -125,4 +125,21 @@ export function drawStrike(g: Graphics, m: Blast, ms: number, u: number, size: n
     const w = Math.atan2(dy, dx) * (flight ? 1 : 0), c = Math.cos(w), n = Math.sin(w);
     for (let i = 0; i < 5; i++) { const o = (i - 2) * 13 * q, s = (i % 2 ? 6 : -6) * q; burst(g, m.x + c * o - n * s, m.y + n * o + c * s, (t - i * 130) / 1700, q * 0.62, u, seed + i * 7); }
   } else burst(g, m.x, m.y, t / 1900, q * 1.15, u, seed);
+}
+
+export const RAISE_TIME = 5200;
+/** Eine Stadt ist gefallen: Ring in der Farbe des neuen Besitzers, dann steigt seine Fahne auf und weht. */
+export function drawRaise(g: Graphics, m: Blast, ms: number, u: number, size: number, cloth?: Texture[]): void {
+  const k = ms / RAISE_TIME, q = size * u * (m.big ? 1.35 : 1) * (k < 0.93 ? 1 : Math.max(0.05, (1 - k) / 0.07)), r = Math.min(1, ms / 900), up = 1 - (1 - Math.min(1, Math.max(0, ms - 250) / 1100)) ** 3, col = m.flag ?? IVORY;
+  if (r < 1) g.circle(m.x, m.y, (8 + 46 * r) * q).fill({ color: col, alpha: 0.35 * (1 - r) }).stroke({ color: IVORY, width: 2.5 * u * (1 - r), alpha: 1 - r });
+  const h = 46 * q, x = m.x, y = m.y, top = y - h, w = 27 * q, fh = 20 * q, fy = y - 21 * q - (h - 22 * q) * up;
+  g.ellipse(x + 2 * q, y, 6 * q, 2.2 * q).fill({ color: 0x000000, alpha: 0.35 });
+  g.moveTo(x, y).lineTo(x, top).stroke({ color: INK, width: 3.6 * q, cap: 'round' }).moveTo(x, y).lineTo(x, top).stroke({ color: 0xd8d2c0, width: 1.7 * q, cap: 'round' });
+  g.circle(x, top - 1.5 * q, 2.4 * q).fill({ color: GOLD }).stroke({ color: INK, width: 0.8 * q });
+  // Tuch: weht am freien Ende stärker, helle und dunkle Bahnen als Falten
+  const n = 8, wave = (i: number) => Math.sin(ms / 170 - i * 0.95) * 2.6 * q * (i / n), at = (i: number): [number, number] => [x + (w * i) / n, fy + wave(i)];
+  const edge: number[] = []; for (let i = 0; i <= n; i++) edge.push(...at(i)); for (let i = n; i >= 0; i--) { const [X, Y] = at(i); edge.push(X, Y + fh); }
+  g.poly(edge).fill({ color: col }).stroke({ color: INK, width: 2.2 * q, join: 'round' });
+  if (cloth) for (let i = 0; i < n; i++) g.texture(cloth[i], 0xffffff, x + (w * i) / n, fy + (wave(i) + wave(i + 1)) / 2, w / n + 0.4 * q, fh);
+  for (let i = 0; i < n; i++) { const s = Math.cos(ms / 170 - i * 0.95), [x0, y0] = at(i), [x1, y1] = at(i + 1); g.poly([x0, y0, x1, y1, x1, y1 + fh, x0, y0 + fh]).fill({ color: s > 0 ? 0xffffff : 0x000000, alpha: 0.2 * Math.abs(s) * (i / n) }); }
 }

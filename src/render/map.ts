@@ -11,7 +11,8 @@ import { FROM, bridges, drawRivers, riverLines, type River } from './rivers';
 import { drawTroops } from './troops';
 import { RIVER_NAMES } from '../data/rivers';
 import { drawTrenches } from './trenches';
-import { blastTime, drawStrike, type Blast } from './strikes';
+import { cloth } from './flagcloth';
+import { RAISE_TIME, blastTime, drawRaise, drawStrike, type Blast } from './strikes';
 import { drawCityscape, drawDeposit, roadNet, type Road } from './cityscape';
 import { SeaLanes, drawLanes } from './sealanes';
 import { gfxLevel } from './quality';
@@ -117,6 +118,7 @@ export class MapView {
   async init(host: HTMLElement, s: GameState): Promise<void> {
     await this.app.init({ resizeTo: host, background: '#0a1422', antialias: true, preference: 'webgl', resolution: this.resolution(), autoDensity: true });
     host.appendChild(this.app.canvas);
+    cloth(''); // Flaggen laden, bevor die erste Stadt fällt
     const worldW = s.W * CELL, worldH = s.H * CELL;
     this.worldW = s.W;
     this.viewport = new Viewport({ screenWidth: host.clientWidth, screenHeight: host.clientHeight, worldWidth: worldW, worldHeight: worldH, events: this.app.renderer.events });
@@ -407,15 +409,23 @@ export class MapView {
     this.marks.push({ x: ((cell % W) + 0.5) * CELL, y: (Math.floor(cell / W) + 0.5) * CELL, t: performance.now() });
   }
 
+  /** Eine Stadt wechselt im Krieg den Besitzer: Seine Fahne steigt auf. Hauptstädte bekommen eine größere. */
+  markFlag(s: GameState, cell: number, by: number, big = false): void {
+    const [x, y] = center(cell, s.W);
+    this.marks = this.marks.filter((q) => q.flag === undefined || q.x !== x || q.y !== y);
+    this.marks.push({ x, y, t: performance.now(), flag: tint(s.countries[by].color, 0.92), tag: s.countries[by].tag, big });
+  }
+
   private drawMarks(): void {
     if (!this.marks.length && !this.markG.visible) return;
     const now = performance.now();
-    this.marks = this.marks.filter((q) => now - q.t < (q.kind ? blastTime(q) : 600));
+    this.marks = this.marks.filter((q) => now - q.t < (q.flag !== undefined ? RAISE_TIME : q.kind ? blastTime(q) : 600));
     const g = this.markG;
     g.clear();
     g.visible = this.marks.length > 0;
     const scale = this.viewport.scale.x;
     for (const q of this.marks) {
+      if (q.flag !== undefined) { drawRaise(g, q, now - q.t, 1 / scale, Math.min(1.5, 0.75 + scale * 0.3), q.tag ? cloth(q.tag) : undefined); continue; }
       if (q.kind) { drawStrike(g, q, now - q.t, 1 / scale, Math.min(1.6, 0.7 + scale * 0.4)); continue; }
       const k = (now - q.t) / 600;
       g.circle(q.x, q.y, (4 + 14 * k) / Math.sqrt(scale) * 2).stroke({ color: GOLD, width: 2 / scale, alpha: 1 - k });
