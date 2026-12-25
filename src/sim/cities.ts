@@ -5,6 +5,7 @@ import { noteCapture } from './capture';
 import { slumpLoss } from './bubble';
 import { branchIncome } from './firm';
 import { baseRent } from './base';
+import { wallRent } from './wall';
 import { straitIncome } from './strait';
 import { bump } from './counters';
 import { mods, stability } from './mods';
@@ -247,6 +248,7 @@ export function applyWorldStats(s: GameState): void {
   }
   straitIncome(s);
   // Raten zuletzt, damit sie weder Handel noch Forschungsbudget verändern
+  if (s.walls) s.stats[s.player].upkeep += wallRent(s); // Unterhalt der Grenzbefestigungen
   for (const b of s.bases ?? []) { const v = baseRent(s); s.stats[b.host].income += v; s.stats[s.player].upkeep += v; } // Miete für Stützpunkte
   for (const l of loans) { s.stats[l.a].income += l.pay; s.stats[l.b].upkeep += l.pay; }
 }

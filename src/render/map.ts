@@ -6,7 +6,7 @@ import { conquests } from './conquests';
 import { CLOTH } from './cloth';
 import { Application, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { NONE, STRAITS, STRAIT_IDS, hasStraits, isShut, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind } from '../sim';
+import { NONE, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { brandHtml } from '../ui/brand';
@@ -51,6 +51,22 @@ const MAX_LABEL_PX = 40;
 
 const mineLabel = new WeakMap<Text, boolean>(); // Beschriftung des Spielerlandes
 const labelSize = new WeakMap<Text, number>(); // Schriftgröße in Weltkoordinaten
+
+/** Grenzbefestigung: Linie entlang der befestigten Zellen mit einem Bunker auf jeder zweiten, blass im Bau. */
+function drawWall(g: Graphics, s: GameState, w: Wall, u: number): void {
+  const W = s.W, own = new Set(w.cells.filter((c) => s.owner[c] === s.player)), alpha = w.works.length ? 1 : 0.45, at = (c: number): [number, number] => [((c % W) + 0.5) * CELL, (Math.floor(c / W) + 0.5) * CELL];
+  for (const [color, width] of [[INK, 5], [GOLD, 2.2]] as const) {
+    for (const c of own) {
+      const [x, y] = at(c), right = own.has(c + 1), down = own.has(c + W);
+      if (right) g.moveTo(x, y).lineTo(x + CELL, y);
+      if (down) g.moveTo(x, y).lineTo(x, y + CELL);
+      if (own.has(c + W + 1) && !right && !down) g.moveTo(x, y).lineTo(x + CELL, y + CELL);
+      if (own.has(c + W - 1) && !down && !own.has(c - 1)) g.moveTo(x, y).lineTo(x - CELL, y + CELL);
+    }
+    g.stroke({ color, width: width * u, alpha });
+  }
+  for (const c of own) if (((c % W) + Math.floor(c / W) * 2) % 3 === 0) { const [x, y] = at(c), q = 3.4 * u; g.rect(x - q, y - q, 2 * q, 2 * q).fill({ color: INK, alpha }).stroke({ color: GOLD, width: 1.6 * u, alpha }); }
+}
 
 export class MapView {
   app = new Application();
@@ -405,7 +421,7 @@ export class MapView {
     // Bauten und Besitz ändern sich selten: alle 5 Tage oder beim Zoomen neu
     const skyline = show && scale >= SKYLINE_ZOOM && !this.low;
     const vb = skyline ? this.viewport.getVisibleBounds() : null, pad = vb ? Math.max(vb.width, vb.height) * 0.3 : 0, pan = pad * 0.6;
-    const key = show || dep ? `${scale}|${s.ownerVersion}|${s.bases?.length ?? 0}|${Math.floor(s.day / 5)}|${this.mode}|${s.player}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
+    const key = show || dep ? `${scale}|${s.ownerVersion}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${Math.floor(s.day / 5)}|${this.mode}|${s.player}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
     if (key !== this.cityKey) {
       this.cityKey = key;
       const g = this.cityG, u = 1 / scale;
@@ -445,6 +461,7 @@ export class MapView {
           else g.circle(x, y, q).fill({ color: mine && c.job ? GOLD : IVORY }).stroke({ color: INK, width: 1.2 * u });
         }
       }
+      if (show || dep) for (const w of s.walls ?? []) drawWall(g, s, w, u * (skyline ? 1 + scale * 0.18 : 1));
       if (show || dep) for (const b of s.bases ?? []) {
         // Stützpunkt im Ausland: Fähnchen neben der Stadt, blass bis er fertig ist
         const cell = s.cities![b.city].cell, m = u * (skyline ? 1.3 + scale * 0.25 : 1.3), x = ((cell % W) + 0.5) * CELL + 9 * m, y = (Math.floor(cell / W) + 0.5) * CELL + 2 * m, alpha = b.ready <= s.day ? 1 : 0.5;

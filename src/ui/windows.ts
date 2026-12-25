@@ -8,6 +8,7 @@ import { deputyHtml } from './deputy';
 import { schemeHtml } from './warplan';
 import { straitHtml } from './strait';
 import { baseHtml } from './base';
+import { wallHtml } from './wall';
 import { loreHtml } from './legend';
 import { rolePick, roleSummary, roleTag } from './role';
 import { artHtml, headArt, missionHtml, planHtml, techHtml } from './art';
@@ -258,7 +259,7 @@ function military(c: WinCtx): string {
   }).join('');
   return `${(k.blockade ?? 0) > 0.005 ? hint(c, t('blockaded', { v: Math.round(k.blockade! * 100) }), 'bad') : ''}${schemeHtml(c)}<ul class="rows">${units}</ul>${hint(c, t('combined'))}
     <h3>${esc(t('generals', { n: generalCount(s, p), max: generalSlots(s, p) }))}</h3>${gens ? `<ul class="rows">${gens}</ul>` : hint(c, t('genNone'))}${picked.length === 1 && !picked[0]!.gen ? generalPicker(c, picked[0]!.id) : ''}${hint(c, t('genHint'))}
-    ${loreHtml(c)}${forgeHtml(c)}${restHtml(c)}${drillHtml(c)}${baseHtml(c)}
+    ${loreHtml(c)}${forgeHtml(c)}${restHtml(c)}${drillHtml(c)}${wallHtml(c)}${baseHtml(c)}
     <h3>${esc(t('weapons'))}</h3><ul class="rows">${arms}</ul>`;
 }
 

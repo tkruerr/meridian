@@ -76,6 +76,7 @@ import { meetFirm } from './firm';
 import { meetSpace } from './space';
 import { setDeputy } from './deputy';
 import { leaveBase, rentBase } from './base';
+import { buildWall, dropWall } from './wall';
 import { barStrait, setStrait } from './strait';
 import { dropScheme, prepGo, startScheme } from './warplan';
 import { meetTalks, startTalks } from './mediate';
@@ -95,7 +96,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
+import type { WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -233,6 +234,7 @@ export type Command =
   | { t: 'motto'; id: MottoId | 'none' }
   | { t: 'campaign'; act: CampaignAct | 'promise' | 'shut' | 'open' | 'delay'; f?: FactionId }
   | { t: 'lostVote'; act: LostAct }
+  | { t: 'wall'; foe: number; id: WallWork | 'drop' }
   | { t: 'base'; city: number; on: boolean }
   | { t: 'strait'; id: StraitId; mode: StraitMode }
   | { t: 'bar'; id: StraitId; on: number; yes: boolean }
@@ -335,6 +337,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'convoy': return who === s.player && meetConvoy(s, cmd.act);
     case 'bubble': return who === s.player && meetBubble(s, cmd.act);
     case 'campaign': return who === s.player && campaign(s, cmd.act, cmd.f);
+    case 'wall': return who === s.player && (cmd.id === 'drop' ? dropWall(s, cmd.foe) : buildWall(s, cmd.foe, cmd.id));
     case 'base': return who === s.player && (cmd.on ? rentBase(s, cmd.city) : leaveBase(s, cmd.city));
     case 'strait': return who === s.player && setStrait(s, cmd.id, cmd.mode);
     case 'bar': return who === s.player && barStrait(s, cmd.id, cmd.on, cmd.yes);
