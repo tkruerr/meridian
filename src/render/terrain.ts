@@ -176,6 +176,12 @@ void main(){
       col *= mix(vec3(1.0), vec3(0.72, 0.86, 0.72), leafs * (0.72 - 0.47 * smoothstep(9.0, 22.0, px))); // aus der Nähe stehen dort einzelne Bäume
     }
     col = mix(col, vec3(0.88, 0.92, 0.945) * (0.96 + 0.08 * n1.b), inland * (uFronts > 0.5 || uTerrain > 0.5 ? 0.62 : 0.0)); // Inlandeis
+    // Aus der Nähe: Schneewehen auf Grönland und der Antarktis
+    float ice = (a == 254 ? 1.0 : inland) * (uFronts + uTerrain > 0.5 ? 1.0 : 0.0) * (1.0 - uSimple) * smoothstep(11.0, 24.0, px);
+    if (ice > 0.02) {
+      float w0 = dot(p, vec2(0.42, 0.91)) * 1.1 + (n1.a - 0.5) * 3.0 + (n2.b - 0.5) * 0.7, wave = fract(w0);
+      col *= 1.0 + ice * 0.07 * smoothstep(0.35, 0.65, n3.b) * (smoothstep(0.0, 0.75, wave) - 1.6 * smoothstep(0.75, 0.84, wave) * (1.0 - smoothstep(0.88, 1.0, wave)));
+    }
     // Im Winter der jeweiligen Halbkugel wandert die Schneegrenze zum Äquator, in den Bergen zuerst
     float snowline = mix(82.0, 47.0, smoothstep(-0.35, 1.0, winter));
     float snow = smoothstep(-5.0, 9.0, abs(lat) + mount * 17.0 + (n2.a - 0.5) * 9.0 * zoomIn + (n3.b - 0.5) * 8.0 - dry * 6.0 - snowline) * (1.0 - cold * 0.6) * (a == 254 ? 0.0 : 1.0);
@@ -192,7 +198,8 @@ void main(){
       float plateau = uFronts + uTerrain > 0.5 ? 1.0 - smoothstep(0.85, 1.1, min(length(vec2((lonP - 88.5) / 12.5, (lat - 33.6) / 4.8)), length(vec2((lonP + 67.8) / 2.6, (lat + 18.5) / 5.0))) + fray) : 0.0;
       col *= mix(vec3(1.0), mix(vec3(1.05, 1.0, 0.86), vec3(0.95, 0.93, 0.84), smoothstep(0.4, 0.6, n2.b)), plateau * near * 0.8);
       lush *= 1.0 - plateau;
-      float open = (1.0 - plateau) * near * (1.0 - smoothstep(0.1, 0.45, mount)) * (1.0 - 0.85 * max(dry, arid)) * (1.0 - 0.8 * wood);
+      float bare = lat > 59.0 && lonP > -74.0 && lonP < -11.0 ? 1.0 : 0.0; // Grönland und Island haben weder Wald noch Äcker
+      float open = (1.0 - plateau) * (1.0 - bare) * near * (1.0 - smoothstep(0.1, 0.45, mount)) * (1.0 - 0.85 * max(dry, arid)) * (1.0 - 0.8 * wood);
       col *= mix(vec3(1.0), vec3(0.84, 1.03, 0.78), lush * near * 0.8);
       float patch0 = open * (1.0 - taiga) * max(smoothstep(0.42, 0.68, n1.a), lush); // Ackerland liegt in zusammenhängenden Flächen
       if (patch0 > 0.0) {
@@ -225,7 +232,7 @@ void main(){
       // Laub: Herbst färbt die gemäßigten Breiten, Frühling macht sie heller; Tropen und hoher Norden bleiben gleich
       float leafy = smoothstep(31.0, 39.0, abs(lat)) * (1.0 - 0.75 * smoothstep(58.0, 66.0, abs(lat))) * (1.0 - snow), turn = lat > 0.0 ? uSpring : -uSpring;
       float autumn = leafy * smoothstep(0.35, 0.9, -turn), spring = leafy * smoothstep(0.35, 0.9, turn);
-      float trees = (1.0 - plateau) * smoothstep(0.62 - 0.30 * wood, 0.78 - 0.30 * wood, n1.a * 0.35 + n2.a * 0.45 + n4.a * 0.32) * (1.0 - max(dry, arid * 0.96)) * near * (1.0 - 0.8 * smoothstep(0.45, 0.85, mount));
+      float trees = (1.0 - plateau) * (1.0 - bare) * smoothstep(0.62 - 0.30 * wood, 0.78 - 0.30 * wood, n1.a * 0.35 + n2.a * 0.45 + n4.a * 0.32) * (1.0 - max(dry, arid * 0.96)) * near * (1.0 - 0.8 * smoothstep(0.45, 0.85, mount));
       col = mix(col, mix(col * vec3(0.72, 0.82, 0.70), mix(vec3(0.20, 0.33, 0.22), vec3(0.62, 0.36, 0.14), autumn), 0.28 + 0.30 * autumn) * (1.0 - (n4.r + n4.g - 1.0) * 0.8), trees * 0.45);
       // Einzelne Baumkronen: zwei versetzte Raster, Licht von links oben, Schatten nach rechts unten
       float crowns = smoothstep(18.0, 34.0, px) * (1.0 - 0.3 * snow);
