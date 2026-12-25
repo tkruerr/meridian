@@ -1,5 +1,6 @@
 // Ein Spieltag. Reihenfolge: Bewegung → Kampf → Belagerung → Front → Wirtschaft → Diplomatie → Ausscheiden → Siegziele → KI.
 
+import { insightStep } from './insight';
 import { WEARY_DECAY_PER_DAY, WEARY_OCCUPIED_PER_DAY, WEARY_PER_DAY } from './balance';
 import { ARMY_SIZE, DEFEND_INTERVAL, FLIP_INTERVAL, LABEL_INTERVAL, MANPOWER_REGEN_YEARS, RECRUIT_COST_PER_1000, REINFORCE_PER_DAY } from './balance';
 import { aiStep, autoStep } from './ai';
@@ -74,6 +75,7 @@ export function tick(s: GameState): void {
 /** Alles, was Städte, Rohstoffe und Forschung braucht (nur in Welten mit Kartenzusätzen). */
 function worldSteps(s: GameState): void {
   cityStep(s);
+  insightStep(s);
   researchStep(s);
   if (s.day % STAB_INTERVAL === 0) stabStep(s);
   if (s.day % 10 === 5) tradeStep(s);

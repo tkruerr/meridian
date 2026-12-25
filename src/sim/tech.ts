@@ -5,6 +5,7 @@ import { mods, stability } from './mods';
 import { TECHS, TECH_BY_ID, TIER_COST } from './techtree';
 import { rand } from './rng';
 import { bump } from './counters';
+import { INSIGHT_SHARE } from './insight';
 import type { GameState } from './types';
 
 /** Anteil des Einkommens und Tempo je Budgetstufe. */
@@ -56,7 +57,8 @@ function begin(s: GameState, c: number, id: string): boolean {
   // Beim Wechsel bleibt die Hälfte des Fortschritts als Vorsprung erhalten
   const carry = k.research ? (k.research.total - k.research.left) * 0.5 : 0;
   const total = techCost(s, id);
-  k.research = { id, total, left: Math.max(total * 0.1, total - carry) };
+  const gift = k.insights?.includes(id) ? total * INSIGHT_SHARE : 0;
+  k.research = { id, total, left: Math.max(total * 0.1, total - carry - gift) };
   return true;
 }
 
