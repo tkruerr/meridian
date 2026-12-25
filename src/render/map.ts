@@ -4,11 +4,12 @@
 import { LANDS, SEAS } from './placenames';
 import { conquests } from './conquests';
 import { CLOTH } from './cloth';
-import { Application, Container, Graphics, Text } from 'pixi.js';
+import { Application, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { NONE, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type GameState, type StrikeKind } from '../sim';
+import { NONE, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
+import { brandHtml } from '../ui/brand';
 import { TerrainLayer } from './terrain';
 import { FROM, bridges, drawRivers, riverLines, type River } from './rivers';
 import { drawTroops } from './troops';
@@ -53,6 +54,8 @@ export class MapView {
   viewport!: Viewport;
   private land!: TerrainLayer;
   private seaLabels = new Container();
+  private brandBox = new Container(); // Logos eigener Firmen an Sitz und Filialen
+  private brandKey = '';
   private landLabels = new Container(); // Landschaften, nur auf der Geländekarte
   private seaLang = '';
   private fxG = new Graphics();
@@ -131,6 +134,7 @@ export class MapView {
     this.seaLabels.alpha = 0.5;
     this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG);
     this.viewport.addChildAt(this.landLabels, this.viewport.getChildIndex(this.frontG));
+    this.viewport.addChildAt(this.brandBox, this.viewport.getChildIndex(this.armyG));
     this.applyQuality();
     this.viewport.fit(true, worldW * 0.86, worldH * 0.6);
     this.viewport.moveCenter(worldW * 0.52, worldH * 0.36);
@@ -184,6 +188,7 @@ export class MapView {
     this.drawRoads(s);
     this.drawFront(s);
     this.drawCities(s);
+    this.drawBrands(s);
     this.drawRings();
     this.drawArmies(s, selectedArmies);
     this.drawFights(s);
@@ -347,6 +352,32 @@ export class MapView {
   }
 
   /** Städte (Punkt, Hauptstadt mit Ring, Festung mit Quadrat, Baustelle gelb) und Rohstoffvorkommen. */
+  /** Firmenlogos auf der Karte: groß am Sitz, klein an der Hauptstadt eines Landes mit Filiale. */
+  private drawBrands(s: GameState): void {
+    const box = this.brandBox, scale = this.viewport.scale.x, W = s.W;
+    box.visible = !!s.firms?.length && !!s.cities && scale >= SKYLINE_ZOOM && !this.low && this.mode === 'political';
+    if (!box.visible) return;
+    const key = s.firms!.map((f) => `${f.kind}${f.name}${f.city}>${f.out.map((o) => `${o}@${s.countries[o].capital}`)}`).join('|');
+    if (key !== this.brandKey) {
+      this.brandKey = key;
+      box.removeChildren().forEach((c) => c.destroy());
+      const used = new Map<number, number>();
+      for (const f of s.firms!) for (const [cell, big] of [[s.cities![f.city]?.cell ?? -1, true], ...f.out.map((o) => [s.countries[o].capital, false])] as [number, boolean][]) {
+        if (cell < 0) continue;
+        const n = used.get(cell) ?? 0, sp = new Sprite(Texture.EMPTY); used.set(cell, n + 1);
+        sp.anchor.set(0.5); sp.position.set(((cell % W) + 0.5) * CELL, (Math.floor(cell / W) + 0.5) * CELL);
+        const slot = new Container({ children: [sp] }); box.addChild(slot);
+        sp.label = `${big ? 1 : 0}${n}`;
+        void brandTexture(f).then((tx) => { if (!sp.destroyed) { sp.texture = tx; sp.scale.set(1); } });
+      }
+    }
+    const u = Math.min(1.5, 0.8 + 0.12 * scale) / scale;
+    for (const slot of box.children) {
+      const sp = slot.children[0] as Sprite, px = (sp.label[0] === '1' ? 21 : 17) * u, n = Number(sp.label.slice(1));
+      sp.setSize(px); slot.position.set((27 + n * 20) * u, -12 * u);
+    }
+  }
+
   private drawCities(s: GameState): void {
     const scale = this.viewport.scale.x, W = s.W;
     const show = !!s.cities && scale >= CITY_ZOOM, dep = !!s.deposits && (this.mode === 'resources' || scale >= 1.1);
@@ -1009,6 +1040,16 @@ function diplomacyColors(s: GameState): [number, number, number][] {
   });
 }
 
+const brands = new Map<string, Promise<Texture>>();
+function brandTexture(f: { kind: FirmKind; name: string }): Promise<Texture> {
+  const key = f.kind + f.name;
+  let p = brands.get(key);
+  if (!p) {
+    p = new Promise((done) => { const img = new Image(96, 96); img.onload = () => { const c = Object.assign(document.createElement('canvas'), { width: 96, height: 96 }); c.getContext('2d')!.drawImage(img, 0, 0, 96, 96); done(Texture.from(c)); }; img.src = `data:image/svg+xml,${encodeURIComponent(brandHtml(f).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" '))}`; });
+    brands.set(key, p);
+  }
+  return p;
+}
 const cityCells = new WeakMap<object, Set<number>>();
 /** Zeichenort einer Armee: Wo Städte beschriftet sind, steht sie unter dem Stadtnamen statt auf der Stadt. */
 function isCity(s: GameState, cell: number): boolean {
