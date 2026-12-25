@@ -625,3 +625,4 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 
 /* Eilmeldung und Tipp zugleich: Der Tipp rückt nach unten, solange die Meldung steht */
 @media (min-width:641px) and (max-width:1560px){body:has(.bulletin:not([hidden])) .intro{margin-top:206px}}
+.cold p .flag{margin-right:8px;vertical-align:-3px}
