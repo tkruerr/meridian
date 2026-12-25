@@ -80,8 +80,18 @@ export const DEFAULT_PARAMS: AiParams = Object.fromEntries(AI_KEYS.map((k) => [k
 
 /** Können der Bots: Einsteiger entscheiden seltener und unvorsichtiger. Niemand bekommt Extragold oder Boni. */
 const EASY: AiParams = { ...DEFAULT_PARAMS, tempo: 0, attRatio: 0.85, spreadOut: 0, fleeRatio: 0.2, gather: 10, assaultAt: 3, holdAt: 0.2, cpKeep: 101, restMorale: 0.4, restStrength: 0.1, homeGuard: 4, relief: 0, wDefend: 2, armyPeace: DEFAULT_PARAMS.armyPeace * 0.7, armyDanger: 0.04, armyWar: DEFAULT_PARAMS.armyWar * 0.7, burn: 60, payback: DEFAULT_PARAMS.payback * 2 };
-/** Meister führen ihre Truppen im Krieg fast täglich statt nur bei den Beratungen alle fünf Tage. */
-const MASTER: AiParams = { ...DEFAULT_PARAMS, tempo: 2 };
+/**
+ * Meister führen ihre Truppen im Krieg fast täglich statt nur bei den Beratungen alle fünf Tage. Dafür sind ihre Werte
+ * eigens trainiert (TEMPO=2). Der Schutz des eigenen Landes und das Gewicht der Hauptstädte bleiben wie bei Normal:
+ * Das Training belohnt nur Gebiet und hätte dafür die eigene Hauptstadt geopfert.
+ */
+const MASTER: AiParams = {
+  ...DEFAULT_PARAMS, tempo: 2,
+  armyWar: 0.604, burn: 59.5, tankShare: 0.516, artShare: 0.233, mtnShare: 0.704, attRatio: 1.8, spreadOut: 0.809,
+  landing: 2.03, fleeRatio: 0.625, gather: 6.74, assaultAt: 2.58, holdAt: 0.765, cpKeep: 44.2, restMorale: 0.44,
+  restStrength: 0.194, wCity: 0.93, wHunt: 0.207, wLand: 2.68, distBase: 2.25, smallFoe: 0.174, relief: 0.0297,
+  persist: 0.219, reserveWar: 264.0, peaceLosing: -0.161, peaceGoal: 0.644,
+};
 export const SKILLS: readonly AiParams[] = [EASY, DEFAULT_PARAMS, MASTER];
 
 /** Nur für Werkzeuge: andere Werte je Land, oder null für die eingefrorene alte KI. */
