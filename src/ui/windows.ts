@@ -29,7 +29,7 @@ import {
 } from '../sim';
 import { forgeHtml } from './forge';
 import { standingHtml } from './standing';
-import { pickPage, type Paged, type PageId } from './pages';
+import { PAGE_ICON, pickPage, type Paged, type PageId } from './pages';
 import { restHtml } from './rest';
 import { bubbleHtml } from './bubble';
 import { captiveRows } from './captive';
@@ -392,7 +392,7 @@ export function windowHtml(id: WindowId, c: WinCtx, want?: PageId): string {
   else {
     const list = (Object.keys(raw.pages) as PageId[]).filter((x) => raw.pages[x]), on = pickPage(list, want);
     body = raw.top + (raw.pages[on] ?? '');
-    nav = list.length < 2 ? '' : `<nav class="pages">${list.map((x) => `<button data-a="page" data-p="${x}" aria-current="${x === on}">${c.esc(t('pg_' + x))}${x !== on && urgent(raw.pages[x]!) ? '<i class="dot"></i>' : ''}</button>`).join('')}</nav>`;
+    nav = list.length < 2 ? '' : `<nav class="pages">${list.map((x) => `<button data-a="page" data-p="${x}" aria-current="${x === on}">${c.icon(PAGE_ICON[x])}<span>${c.esc(t('pg_' + x))}${x !== on && urgent(raw.pages[x]!) ? '<i class="dot"></i>' : ''}</span></button>`).join('')}</nav>`;
   }
   return `<h2>${headArt(W_ART[id])}${c.icon(W_ICON[id])}${c.esc(t('w_' + id))}<span class="grow"></span><button data-a="win" data-v="-1" aria-label="${c.esc(t('close'))}">${c.icon('X')}</button></h2>${nav}<div class="winbody w-${id}">${body}</div>`;
 }

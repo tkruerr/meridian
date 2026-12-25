@@ -257,6 +257,14 @@ void main(){
       float lamp = cover.a * (0.72 + 0.56 * n2.a);
       col += dark * (vec3(1.0, 0.70, 0.30) * smoothstep(0.05, 0.70, lamp) * 0.70 + vec3(1.0, 0.92, 0.70) * smoothstep(0.50, 0.95, lamp) * 0.50);
     }
+    // Polarlicht: grüne Schleier in der dunklen Winternacht hoher Breiten, nach oben violett
+    float al = abs(lat);
+    if (al > 56.0 && al < 82.0 && winter > 0.0) {
+      vec4 wa = texture(uNoise, vec2(p.x / 300.0 + uTime * 0.0012, 0.31)), wb = texture(uNoise, vec2(p.x / 46.0 - uTime * 0.004, 0.77));
+      float foot = 63.0 + 9.0 * wa.a + 2.4 * wb.a, up = al - foot;
+      float veil = smoothstep(-0.7, 0.3, up) * exp(-max(up, 0.0) * 0.42) * (0.35 + 0.65 * smoothstep(0.30, 0.70, wb.a)) * smoothstep(0.32, 0.58, wa.b);
+      col += dark * smoothstep(0.1, 0.7, winter) * veil * mix(vec3(0.16, 0.74, 0.46), vec3(0.46, 0.26, 0.72), smoothstep(0.5, 4.5, up)) * 0.80;
+    }
   }
   // Umriss des eigenen und des gewählten Landes, Fronten
   if (a != b) {
@@ -284,6 +292,22 @@ void main(){
     float shade = smoothstep(0.52, 1.0, texture(uNoise, w1 - vec2(0.006, 0.009)).a * 0.62 + texture(uNoise, w2 - vec2(0.017, 0.025)).a * 0.46);
     col *= 1.0 - 0.10 * high * shade * (1.0 - cloud);
     col = mix(col, vec3(0.90, 0.93, 0.95), high * cloud * (isLand ? 0.10 : 0.07));
+  }
+  // Wirbelstürme ziehen im Spätsommer der jeweiligen Halbkugel über die warmen Meere
+  if (high > 0.0 && uTime > 0.001 && abs(lat) < 42.0) {
+    float late = (uSeason + uSpring) * 0.7071;
+    if (abs(late) > 0.35) for (int i = 0; i < 5; i++) {
+      vec4 way = i == 0 ? vec4(-38.0, 13.0, -72.0, 31.0) : i == 1 ? vec4(152.0, 11.0, 127.0, 29.0) : i == 2 ? vec4(-108.0, 12.0, -128.0, 23.0) : i == 3 ? vec4(82.0, -11.0, 55.0, -26.0) : vec4(172.0, -12.0, 158.0, -27.0);
+      float side = i < 3 ? 1.0 : -1.0, there = smoothstep(0.35, 0.85, -side * late), k = fract(uTime / 110.0 + float(i) * 0.37);
+      if (there <= 0.0) continue;
+      vec2 at = vec2(mix(way.x, way.z, k) + 180.0, 90.0 - mix(way.y, way.w, k * k)) * 2.5, d = p - at;
+      d.x -= uSize.x * round(d.x / uSize.x);
+      float r = length(d);
+      if (r > 17.0) continue;
+      float arm = 0.5 + 0.5 * sin(2.0 * side * atan(d.y, d.x) - 4.6 * log(r + 0.6) + uTime * 0.9);
+      float body = (1.0 - smoothstep(4.0, 17.0, r)) * mix(1.0, arm, smoothstep(1.5, 6.5, r)) * smoothstep(0.5, 1.5, r) * (0.75 + 0.5 * n1.b);
+      col = mix(col, vec3(0.93, 0.95, 0.97), min(0.82, body) * high * there * smoothstep(0.0, 0.12, k) * (1.0 - smoothstep(0.85, 1.0, k)) * (isLand ? 0.35 : 0.85));
+    }
   }
   // Der Nullmeridian, das Zeichen des Spiels
   col = mix(col, vec3(0.85, 0.68, 0.22), (isLand ? 0.22 : 0.55) * line(meridian, 0.6));

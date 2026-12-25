@@ -7,6 +7,11 @@ export const PAGE_WIN = {
   rule: 'state', laws: 'state', name: 'state', forces: 'military', plans: 'military', works: 'military', arms: 'military', aims: 'missions', medals: 'missions',
 } as const satisfies Record<string, WindowId>;
 export type PageId = keyof typeof PAGE_WIN;
+/** Symbol je Seite, Namen aus ICONS in main.ts. */
+export const PAGE_ICON: Record<PageId, string> = {
+  tree: 'FlaskConical', feats: 'Rocket', towns: 'Building2', found: 'Tent', goods: 'ArrowLeftRight', firms: 'Factory', power: 'Hand', money: 'Coins',
+  rule: 'Landmark', laws: 'Scale', name: 'Crown', forces: 'Users', plans: 'Target', works: 'Castle', arms: 'Rocket', aims: 'ListChecks', medals: 'Medal',
+};
 export interface Paged { top: string; pages: Partial<Record<PageId, string>> } // top steht über jeder Seite; leere Seiten fallen weg
 
 export const isPage = (x: string | undefined): x is PageId => !!x && Object.hasOwn(PAGE_WIN, x);
