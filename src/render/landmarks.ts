@@ -57,6 +57,8 @@ const MARKS: Record<string, (k: Pen) => void> = {
   Budapest: (k) => { k.b(IVORY, 0, 0, 22, 5); for (const x of [-9, -5, 5, 9]) k.p(IVORY, x - 0.8, 5, x + 0.8, 5, x, 9.4); k.b(IVORY, 0, 5, 5.4, 3); k.d(BRICK, 0, 8, 3, 5); k.l(INK, 0.7, 0, 13, 0, 16); },
   Amsterdam: (k) => { k.p(BRICK, -3.4, 0, 3.4, 0, 2.2, 9, -2.2, 9); k.d(0x3d4a5e, 0, 9, 2.3, 2.6); for (const [x, y] of [[7, 5], [-7, -5], [5, -7], [-5, 7]]) k.l(IVORY, 1.3, 0, 10, x, 10 + y); k.c(GOLD, 0, 10, 0.9); },
   München: (k) => { k.b(BRICK, 0, 0, 10, 5); for (const x of [-3, 3]) { k.b(BRICK, x, 0, 3.4, 13); k.d(MINT, x, 13, 1.8, 3); } },
+  Hamburg: (k) => { k.b(BRICK, 0, 0, 17, 6); for (let i = 0; i < 6; i++) k.b(INK, -6.6 + i * 2.64, 1.6, 0.6, 2.4); k.p(STEEL, -8.5, 6.8, 8.5, 6.8, 8.5, 12, 6.4, 13.4, 4, 11.6, 0.6, 14.6, -3, 12.6, -5.6, 15.4, -8.5, 18); },
+  Frankfurt: (k) => { k.b(STEEL, -5.4, 0, 4, 15); k.p(BRICK, -7.4, 15, -3.4, 15, -5.4, 20); k.b(ROCK, 1.8, 0, 5, 18); k.b(ROCK, 0.6, 18, 2.4, 3); k.l(INK, 0.7, 0.6, 21, 0.6, 26); k.b(SAND, 7, 0, 3.4, 11); },
   Kapstadt: (k) => k.p(0x7f8a78, -18, 0, 18, 0, 13, 5, 11, 9.4, -11, 9.4, -13, 5),
   'Mexiko-Stadt': (k) => { for (let i = 0; i < 4; i++) k.b(i % 2 ? SAND : 0xcfa35f, 0, i * 2.7, 20 - i * 4.4, 2.7); k.b(BRICK, 0, 10.8, 4, 2.6); k.p(IVORY, -1.4, 0, 1.4, 0, 0.9, 10.8, -0.9, 10.8); },
   Cusco: (k) => { k.p(0x5f7f5a, -4, 0, 14, 0, 6, 16, 3, 13); for (let i = 0; i < 4; i++) k.b(ROCK, -5 + i, i * 2.2, 14 - i * 2.4, 2.2); },
@@ -70,20 +72,40 @@ const MARKS: Record<string, (k: Pen) => void> = {
 
 export const LANDMARK_CITIES = Object.keys(MARKS);
 
-/** Zeichnet das Wahrzeichen; Rückgabe ist seine Höhe, 0 ohne Wahrzeichen. */
-export function drawLandmark(g: Graphics, city: string, x: number, ground: number, u: number): number {
+interface Brush { fill(color: number): void; line(color: number, w: number): void }
+
+/** Zeichnet mit beliebigem Pinsel (Pixi oder Canvas); Rückgabe ist die Höhe, 0 ohne Wahrzeichen. */
+function paint(g: Pick<Graphics, 'moveTo' | 'lineTo' | 'rect' | 'arc' | 'bezierCurveTo' | 'closePath'> | CanvasRenderingContext2D, brush: Brush, begin: () => void, city: string, x: number, ground: number, u: number): number {
   const mark = MARKS[city];
   if (!mark) return 0;
   let top = 0;
-  const at = (v: number[]) => v.map((q, i) => { if (i % 2) top = Math.max(top, q); return i % 2 ? ground - q * u : x + q * u; });
-  const edge = { color: INK, width: 0.8 * u };
-  const path = (v: number[]) => { g.moveTo(v[0], v[1]); for (let i = 2; i < v.length; i += 2) g.lineTo(v[i], v[i + 1]); return g; };
+  const see = (y: number) => { top = Math.max(top, y); };
+  const path = (v: number[]) => { begin(); for (let i = 0; i < v.length; i += 2) { see(v[i + 1]); const X = x + v[i] * u, Y = ground - v[i + 1] * u; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); } };
+  const body = (color: number) => { brush.fill(color); brush.line(INK, 0.8 * u); };
   mark({
-    p: (color, ...v) => { g.poly(at(v)).fill({ color }).stroke(edge); },
-    b: (color, cx, y, w, h) => { top = Math.max(top, y + h); g.rect(x + (cx - w / 2) * u, ground - (y + h) * u, w * u, h * u).fill({ color }).stroke(edge); },
-    c: (color, cx, y, r) => { top = Math.max(top, y + r); g.circle(x + cx * u, ground - y * u, r * u).fill({ color }).stroke(edge); },
-    l: (color, w, ...v) => { const q = at(v); if (color !== INK) path(q).stroke({ color: INK, width: (w + 1.3) * u, cap: 'round', join: 'round' }); path(q).stroke({ color, width: w * u, cap: 'round', join: 'round' }); },
-    d: (color, cx, y, r, h) => { top = Math.max(top, y + h); const X = x + cx * u, Y = ground - y * u, R = r * u, H = h * u; g.moveTo(X - R, Y).bezierCurveTo(X - R * 1.25, Y - H * 0.75, X - R * 0.3, Y - H * 0.85, X, Y - H).bezierCurveTo(X + R * 0.3, Y - H * 0.85, X + R * 1.25, Y - H * 0.75, X + R, Y).closePath().fill({ color }).stroke(edge); },
+    p: (color, ...v) => { path(v); g.closePath(); body(color); },
+    b: (color, cx, y, w, h) => { see(y + h); begin(); g.rect(x + (cx - w / 2) * u, ground - (y + h) * u, w * u, h * u); body(color); },
+    c: (color, cx, y, r) => { see(y + r); begin(); g.moveTo(x + (cx + r) * u, ground - y * u); g.arc(x + cx * u, ground - y * u, r * u, 0, Math.PI * 2); g.closePath(); body(color); },
+    l: (color, w, ...v) => { if (color !== INK) { path(v); brush.line(INK, (w + 1.3) * u); } path(v); brush.line(color, w * u); },
+    d: (color, cx, y, r, h) => {
+      const X = x + cx * u, Y = ground - y * u, R = r * u, H = h * u;
+      see(y + h); begin();
+      g.moveTo(X - R, Y); g.bezierCurveTo(X - R * 1.25, Y - H * 0.75, X - R * 0.3, Y - H * 0.85, X, Y - H); g.bezierCurveTo(X + R * 0.3, Y - H * 0.85, X + R * 1.25, Y - H * 0.75, X + R, Y); g.closePath();
+      body(color);
+    },
   });
   return top * u;
+}
+
+/** Wahrzeichen auf der Karte. */
+export const drawLandmark = (g: Graphics, city: string, x: number, ground: number, u: number): number =>
+  paint(g, { fill: (color) => g.fill({ color }), line: (color, width) => g.stroke({ color, width, cap: 'round', join: 'round' }) }, () => {}, city, x, ground, u);
+
+/** Wahrzeichen in der Stadtansicht. */
+export function landmarkOn(c: CanvasRenderingContext2D, city: string, x: number, ground: number, u: number): number {
+  const css = (n: number) => '#' + n.toString(16).padStart(6, '0');
+  c.save(); c.lineCap = c.lineJoin = 'round';
+  const h = paint(c, { fill: (n) => { c.fillStyle = css(n); c.fill(); }, line: (n, w) => { c.strokeStyle = css(n); c.lineWidth = w; c.stroke(); } }, () => c.beginPath(), city, x, ground, u);
+  c.restore();
+  return h;
 }
