@@ -7,7 +7,7 @@ import { STYLE_IDS, styled, styleOf } from '../src/sim/ai-style';
 import { alertBy } from '../src/sim/ai-alert';
 import { cellDistance } from '../src/sim/grid';
 import { calmStep, warAppeal, warMotive, warPlan } from '../src/sim/ai-war';
-import { aiAcceptsPeace, makePeace, standsBy } from '../src/sim/actions';
+import { aiAcceptsPeace, makePeace, standsBy, stillConfident, SURE_PRICE } from '../src/sim/actions';
 import { addRelation, onWarDeclared, openWar } from '../src/sim/diplomacy';
 import { atWar } from '../src/sim/state';
 import { blocTags } from '../src/sim/blocs';
@@ -15,7 +15,7 @@ import type { Country } from '../src/sim/types';
 import { updateStats } from '../src/sim/state';
 import { contain, power } from '../src/sim/ai-diplomacy';
 import { netIncome } from '../src/sim/ai-economy';
-import { guarantees, relBaseline, relation, rumpLand } from '../src/sim';
+import { guarantees, relBaseline, relation, rumpLand, treatyBudget } from '../src/sim';
 
 describe('Bots', () => {
   it('gewinnen Zweikämpfe gegen die erste KI deutlich', () => {
@@ -195,6 +195,20 @@ describe('Bots', () => {
     expect(warMotive(s, de, p)).toBe('busy');
     s.countries[de].rival = p;
     expect(warMotive(s, de, p)).toBe('rival');
+  });
+
+  it('ein überlegenes Land lässt sich nicht für ein paar Goldstücke loswerden', () => {
+    const s = createGame(scenario(), 3, { aiAggression: 0 }), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('POL')), de = id('DEU');
+    openWar(s, p, de); // der Spieler hat angegriffen, daher gilt die Schonfrist frischer Angreifer nicht
+    for (const a of s.armies) if (a.owner === p) a.strength = 5000;
+    updateStats(s);
+    s.day += 100;
+    const w = s.wars[0];
+    w.takenA = Math.floor(w.cellsB0 * 0.09); // ein breiter Grenzstreifen ist verloren, die Lage spricht für den Spieler
+    expect(stillConfident(s, w, de)).toBe(true);
+    expect(treatyBudget(s, p, de)).toBe(-SURE_PRICE);
+    s.countries[de].weary = 0.6; // müde geworden: Jetzt geht es auch ohne
+    expect(treatyBudget(s, p, de)).toBeGreaterThanOrEqual(0);
   });
 
   it('ist der Sammelplatz unerreichbar, wird das Ziel vorerst vergessen', () => {
