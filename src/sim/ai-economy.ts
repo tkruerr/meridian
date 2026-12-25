@@ -15,7 +15,9 @@ import { adminShare } from './state';
 import { hasTech, techCost, techPath } from './tech';
 import { TECHS, TECH_BY_ID } from './techtree';
 import { surplus } from './trade';
+import { REPAR_SHARE } from './treaty';
 import { UNITS } from './units';
+import { ruleOf, RULES } from './vassal';
 import { rivalDone, startWonder, WONDER_DAYS, wonderBlock, wonderCost } from './wonders';
 import type { BuildingId, CourseId, GameState, UnitKind } from './types';
 
@@ -73,11 +75,30 @@ function pickKind(s: GameState, id: number, p: AiParams): UnitKind {
   return 'inf';
 }
 
+const BROKE_SHARE = 0.9; // wer pleite ist und mehr als diesen Anteil fürs Heer braucht, wird kleiner
+/** Was vom Einkommen wirklich bleibt: ohne Tribut und Reparationen, die das Land zahlt, mit denen, die es bekommt. */
+export function netIncome(s: GameState, id: number): number {
+  const own = Math.max(0, s.stats[id].income);
+  let net = own;
+  if (s.countries[id].overlord >= 0) net -= own * RULES[ruleOf(s, id)].share;
+  for (const v of s.countries) if (v.alive && v.overlord === id) net += Math.max(0, s.stats[v.id].income) * RULES[ruleOf(s, v.id)].share;
+  for (const x of s.treaties ?? []) {
+    if (x.kind !== 'repar') continue;
+    if (x.on === id) net -= own * REPAR_SHARE;
+    else if (x.by === id) net += Math.max(0, s.stats[x.on].income) * REPAR_SHARE;
+  }
+  return Math.max(0, net);
+}
+
+const HOARD_DAYS = 400;
+/** Womit das Land planen darf: das bleibende Einkommen oder, bei einem großen Schatz, was dieser auf Dauer hergibt. */
+const means = (s: GameState, id: number): number => Math.max(netIncome(s, id), s.countries[id].treasury / HOARD_DAYS);
+
 /** Heer auf die Größe bringen, die sich das Land leisten will. `prep`: ein Krieg steht bevor. */
 export function raiseArmies(s: GameState, id: number, enemies: number[], prep: boolean, p: AiParams): void {
   const c = s.countries[id], st = s.stats[id], war = enemies.length > 0;
   const land = st.armies - (st.kinds?.fleet ?? 0);
-  const inc = Math.max(0.01, st.income), days = c.treasury / inc;
+  const inc = Math.max(0.01, means(s, id)), days = c.treasury / inc;
   const share = war || prep ? p.armyWar + days / p.burn : p.armyPeace * (0.7 + 0.6 * c.aggression) + p.armyDanger * danger(s, id);
   let up = armyUpkeep(s, id) * land;
   if (st.kinds) for (const k in st.kinds) if (k !== 'fleet') up += (UNITS[k as UnitKind].upkeep - 1) * st.kinds[k as UnitKind]! * armyUpkeep(s, id);
@@ -94,7 +115,7 @@ export function raiseArmies(s: GameState, id: number, enemies: number[], prep: b
   // Not: Hauptstadt belagert und keine Rekruten mehr, dann eben Söldner
   if (war && c.manpower < MIN_RECRUIT && mercsAvailable(s, id) > 0 && c.treasury > 1.2 * mercCost(s, id) && capitalBesieged(s, id)) recruit(s, id, true);
   // Pleite droht: schwächste Armee auflösen, bevor alle desertieren
-  if (!war && land > 1 && c.treasury < inc * 5 && st.income < st.upkeep) {
+  if (!war && land > 1 && c.treasury < inc * 5 && inc * BROKE_SHARE < st.upkeep) {
     const weak = s.armies.filter((a) => a.owner === id && !a.battle && a.kind !== 'fleet').sort((a, b) => a.strength - b.strength || a.id - b.id)[0];
     if (weak) disbandArmy(s, id, weak.id);
   }
@@ -103,7 +124,7 @@ export function raiseArmies(s: GameState, id: number, enemies: number[], prep: b
 /** Alle möglichen Ausbauten vergleichen und den besten bezahlen (oder darauf sparen). */
 export function spend(s: GameState, id: number, war: boolean, p: AiParams): void {
   if (Math.floor(s.day / 5) % 2) return; // alle zehn Tage genügt
-  const c = s.countries[id], st = s.stats[id], inc = Math.max(0.05, st.income);
+  const c = s.countries[id], st = s.stats[id], inc = Math.max(0.05, means(s, id));
   const free = c.treasury - inc * (war ? p.reserveWar : p.reservePeace);
   if (free <= 0) return;
   const mind = c.aggression, core = 1 - st.occupied / Math.max(1, st.cells);
