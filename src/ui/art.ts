@@ -54,6 +54,7 @@ function ranks(c: Ctx, s: Sky, rows: [n: number, y: number, k: number, col: stri
 }
 
 const ART: Record<string, (c: Ctx) => void> = {
+  camp(c) { sky(c, ['#0b1428', '#22385a', '#5b6f86'], false); stars(c); ground(c, 74); c.fillStyle = '#26334b'; poly(c, 8, 77, 30, 40, 52, 77); c.fillStyle = '#16213a'; poly(c, 30, 40, 52, 77, 38, 77); poly(c, 25, 77, 30, 54, 35, 77); c.fillStyle = '#26334b'; poly(c, 92, 77, 111, 46, 130, 77); c.fillStyle = '#16213a'; poly(c, 111, 46, 130, 77, 118, 77); c.globalCompositeOperation = 'lighter'; blob(c, '#ff8a3d', 72, 68, 34, 0.9); blob(c, '#ffe0a0', 72, 70, 12, 1); c.globalCompositeOperation = 'source-over'; c.strokeStyle = INK; limb(c, 3, 63, 79, 82, 74); limb(c, 3, 81, 79, 62, 74); c.fillStyle = '#ffd98a'; poly(c, 67, 74, 72, 58, 77, 74); at(c, 56, 79, 0.62, () => soldier(c, INK, 0, 2)); at(c, 92, 79, 0.62, () => soldier(c, INK, 0, 2), true); },
   merc(c) { sky(c, ['#1a1f36', '#5b3f3a', '#c98a45'], true, 96, 42, 22); ground(c, 76); at(c, 40, 78, 0.95, () => soldier(c, INK, 0, 0)); at(c, 74, 78, 0.95, () => soldier(c, INK, 0, 0), true); c.fillStyle = '#e2c793'; c.beginPath(); c.ellipse(108, 73, 12, 9, 0, 0, 7); c.fill(); poly(c, 102, 66, 105, 58, 111, 58, 114, 66); c.strokeStyle = '#7d5516'; limb(c, 1.4, 103, 65, 113, 65); c.fillStyle = GOLD; for (const [x, y] of [[92, 79], [98, 81], [118, 81], [124, 79]]) { c.beginPath(); c.ellipse(x, y, 4.6, 1.9, 0, 0, 7); c.fill(); } },
   taxlow(c) { coins(c, DAY, [1, 2, 1]); },
   taxmid(c) { coins(c, SEA, [3, 4, 5, 4, 3]); },
