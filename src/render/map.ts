@@ -298,6 +298,7 @@ export class MapView {
     const { screenWidth: w, screenHeight: h, worldWidth: W, worldHeight: H } = this.viewport, q = this.inset;
     if (q) {
       this.viewport.setZoom(Math.min((w - q.left) / W, (h - q.top) / H) * 0.96, true);
+      this.viewport.position.set((q.left + w) / 2 - W * 0.52 * this.viewport.scale.x, (q.top + h) / 2 - H * 0.42 * this.viewport.scale.y); // passt sie nicht ganz hinein, liegt Europa in der Mitte
       this.holdInset();
       return;
     }

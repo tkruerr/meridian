@@ -1270,7 +1270,7 @@ function act(a: string, v: number) {
     case 'spectate': gameOver = false; win = ''; setAim(''); s.player = -1; selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
     case 'restart': location.reload(); return;
     case 'title': titleOpen = true; view.selectedCountry = -1; view.invalidate(); break;
-    case 'titleNew': titleOpen = false; insetMap(); view.showWorld(); break;
+    case 'titleNew': titleOpen = false; render(); view.showWorld(); break; // erst zeichnen: Die Karte richtet sich nach dem Fenster
     case 'news': newsOpen = true; savesOpen = chalOpen = false; break;
     case 'chal': chalOpen = true; savesOpen = newsOpen = false; break;
     case 'chalOff': chalOpen = false; break;
@@ -1462,10 +1462,10 @@ function dilemmaCard(fold = false): string {
     <button data-a="dilemma" data-v="0" ${canChoose(s, 0) ? '' : 'disabled'}><span>${esc(t('dl0_' + d.kind, v))}${fx(0)}</span></button><button data-a="dilemma" data-v="1"><span>${esc(t('dl1_' + d.kind, v))}${fx(1)}</span></button>${thirdButton(winCtx(), d.kind, fx(2))}</div>`;
 }
 
-/** Bei der Länderwahl steht die Karte neben dem Fenster (hochkant liegt sie dahinter). Maße wie .start und .top in style.css. */
+/** Bei der Länderwahl steht die Karte neben dem Fenster, hochkant liegt sie dahinter. Gemessen, weil Handy und Bediengröße die Maße ändern. */
 function insetMap() {
-  const { screenWidth: w, screenHeight: h } = view.viewport;
-  view.setInset(!started && !titleOpen && w > h && w > 900 ? { left: 410, top: 50 } : undefined);
+  const { screenWidth: w, screenHeight: h } = view.viewport, box = !started && !titleOpen && w > h ? ui.querySelector('.start')?.getBoundingClientRect() : undefined;
+  view.setInset(box && w - box.right > 260 ? { left: box.right + 10, top: ui.querySelector('.top')?.getBoundingClientRect().bottom ?? 0 } : undefined);
 }
 
 function render() {
@@ -1478,7 +1478,6 @@ function render() {
   const parts: string[] = [];
   syncTitle();
   view.hideArmies = !started;
-  insetMap();
   if (!started && titleOpen) parts.push(titleScreen());
   else parts.push(`<div class="top">${topBar()}</div>`);
   if (!started) { if (!titleOpen) parts.push(startPanel()); }
@@ -1581,6 +1580,7 @@ function render() {
   // Offene Karte: Rollstand nur behalten, wenn es noch dieselbe ist
   if (cardAt) { const el = ui.querySelector('.offer:not(.fold)'); if (el && el.querySelector('b')?.textContent === cardName) el.scrollTop = cardAt; }
   syncTopHeight();
+  insetMap();
   drawReplay();
 }
 
