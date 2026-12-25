@@ -160,7 +160,7 @@ let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-25p';
+const NEWS_ID = '2026-12-25q';
 const NEWS = ['newsBots', 'newsMap', 'newsArt', 'newsLook', ...Array.from({ length: 9 }, (_, i) => 'news' + i)];
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
@@ -323,14 +323,17 @@ function handleEvents(evs: GameEvent[]) {
   const pauseWhy = p < 0 || speed === 0 ? '' :
     pauseOn.war && declaredOnUs ? 'ev_autoPause' :
     pauseOn.war && evs.some((e) => e.type === 'massing' && e.on && e.to === p) ? 'ev_autoPause_massing' :
+    pauseOn.war && evs.some((e) => e.type === 'plot' && e.what === 'start') ? 'ev_autoPause_plot' :
     pauseOn.capital && evs.some((e) => e.type === 'capital' && e.country === p) ? 'ev_autoPause_capital' :
     pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer' || e.type === 'tributeDemand' || e.type === 'pleaAsk' || e.type === 'yieldAsk' || e.type === 'leagueAsk' || (e.type === 'ultimatum' && e.phase === 'sent')) && e.to === p) ? 'ev_autoPause_offer' :
     pauseOn.army && evs.some((e) => e.type === 'armyDestroyed' && e.owner === p) ? 'ev_autoPause_army' :
-    evs.some((e) => e.type === 'dilemma' || (e.type === 'showdown' && e.how === 'start')) ? 'ev_autoPause_dilemma' : '';
+    evs.some((e) => e.type === 'dilemma' || (e.type === 'showdown' && e.how === 'start') || (e.type === 'need' && e.how === 'start')) ? 'ev_autoPause_dilemma' : '';
   const autoPause = !!pauseWhy;
   let tipLater: TipKey | null = null;
   if (autoPause) speed = 0;
   if (pauseWhy === 'ev_autoPause_dilemma') dilemmaPaused = true;
+  // Angehalten für eine Karte, die nur ohne Auswahl erscheint: Auswahl aufheben, sonst steht das Spiel ohne Grund
+  if (evs.some((e) => e.type === 'need' && e.how === 'start') || pauseWhy === 'ev_autoPause_plot') { selected.clear(); view.selectedCountry = -1; }
   let near: Set<number> | null = null;
   for (const e of evs) {
     if (e.type === 'war' && joins.has(`${e.a}>${e.b}`)) { const snd = eventSound(e, p); if (snd) audio.play(snd); continue; }
@@ -583,6 +586,8 @@ function runCommand(cmd: Command) {
   audio.play(ok ? 'click' : 'deny');
   handleEvents(s.events.splice(0));
   // Nach der Machtprobe geht es wie nach jeder Entscheidung im alten Tempo weiter
+  // Stunde der Not: Nach der Wahl geht es im alten Tempo weiter
+  if (cmd.t === 'need' && !s.need && dilemmaPaused) { if (speed === 0) setSpeed(lastSpeed); dilemmaPaused = false; }
   if (cmd.t === 'showdown' && !s.showdown && dilemmaPaused) { if (speed === 0 && !enemiesOf(s, s.player).length) setSpeed(lastSpeed); dilemmaPaused = false; }
   render();
 }
@@ -1792,10 +1797,10 @@ function sidePanel(): string {
   out.push(`<button class="sidemin" data-a="sideMin" aria-pressed="false" title="${esc(t('panelHide'))}">${icon('X')}</button>`);
   const list = s.armies.filter((a) => selected.has(a.id));
   if (list.length && p >= 0) {
-    const men = list.reduce((x, a) => x + a.strength, 0);
+    const men = list.reduce((x, a) => x + a.strength, 0), extra = s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : '';
     out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t('trMen', { n: fmt(men) }))}<small>${esc(t(list.length === 1 ? 'selArmy1' : 'selArmies', { n: list.length }))}</small></span></h2><p class="hint">${esc(t(touchUI() ? 'armyHintT' : 'armyHint'))}</p>${troopStrip(list)}
       <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t('autoHint'))}">${icon('Swords')}${esc(t('auto'))}</button></div>
-      <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? 'disabled' : ''}>${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${focusRow(list)}${s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : ''}${frontPanel(winCtx(), list)}`);
+      <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? 'disabled' : ''}>${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${focusRow(list)}${list.every((a) => a.kind === 'fleet') ? frontPanel(winCtx(), list) + extra : extra + frontPanel(winCtx(), list)}`);
   }
   const c = view.selectedCountry;
   if (c < 0 && s.exile) return out.join('') + exileHtml(winCtx());
@@ -1877,6 +1882,7 @@ function situation(): string {
     if ((k.stab ?? 60) < 40) items.push({ cls: 'bad', text: t('sit_stab', { v: Math.round(k.stab ?? 60) }), w: 'state' });
     const short = ([0, 1, 2] as Res[]).filter((r) => surplus(s, p, r) < 0);
     if (short.length) items.push({ cls: 'bad', text: t('sit_short', { r: short.map((r) => t('res_' + r)).join(', ') }), w: 'trade' });
+    if (k.prey) items.push({ cls: 'good', text: t('sit_prey', { v: fmt(k.prey) }) });
     if ((k.blockade ?? 0) > 0.02) items.push({ cls: 'bad', text: t('blockaded', { v: Math.round(k.blockade! * 100) }), w: 'military' });
   }
   if (k.threat >= THREAT_COALITION - 10) items.push({ cls: 'bad', text: t('sit_threat', { n: Math.round(k.threat), max: THREAT_COALITION }) });

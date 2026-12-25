@@ -203,6 +203,13 @@ export const deFront = {
   ev_plot_start: '{{c}} versammelt Länder gegen dich', ev_plot_join: '{{c}} schließt sich den Verschwörern an', ev_plot_left: '{{c}} verlässt die Koalition gegen dich', ev_plot_end: 'Die Koalition gegen dich hat sich aufgelöst',
   neTitle: 'Stunde der Not', neText: 'Der Feind ({{c}}) steht tief im Land, du hältst noch {{n}} % deiner Heimat. Das Volk schaut auf dich.', ne_levy: 'Das ganze Volk zu den Waffen', ne_world: 'Die Welt um Hilfe rufen', ne_gamble: 'Alles auf eine Karte', neMen: '+{{v}} Rekruten', neWorldSub: 'Druck auf {{c}}: +25 Kriegsmüdigkeit, verärgerte Nachbarn', neGambleSub: 'alle Armeen bis zu +{{v}} % Stärke, volle Moral, mehr Kriegsmüdigkeit', neFor: '{{n}} Tage lang',
   ev_need_start: 'Stunde der Not: Der Feind steht tief im Land', ev_need_levy: 'Das ganze Volk greift zu den Waffen', ev_need_world: 'Die Welt hört deinen Hilferuf und wendet sich gegen {{c}}', ev_need_gamble: 'Alle Armeen gehen zum Gegenangriff über',
+  fj: 'Auftrag', fj_block: 'Blockade', fj_raid: 'Kaperfahrt', fj_guard: 'Geleit',
+  fjd_block: 'Riegelt feindliche Häfen ab: je Flotte 8 % weniger Einkommen für den Feind.',
+  fjd_raid: 'Jagt Frachter vor feindlichen Küsten: je Flotte 5 % seines Einkommens für dich, 4 % weniger für ihn. Kostet Ansehen bei seinen Handelspartnern, etwas Bedrohung und 20 % Kampfkraft.',
+  fjd_guard: 'Schützt deine Häfen: je Flotte 40 % weniger Schaden durch Blockade und Kaperei, dazu 20 % mehr Kampfkraft.',
+  fj_prey: 'Beute: bis zu {{v}} am Tag', fj_hurt: 'Deine Häfen leiden: −{{n}} % Einkommen', fj_cover: 'Geleit hält {{n}} % des Schadens ab',
+  sit_prey: 'Deine Kaperflotten bringen bis zu {{v}} am Tag.',
+  ev_autoPause_plot: 'Angehalten: gegen dich bildet sich eine Koalition. Leertaste spielt weiter.',
 };
 
 export const enFront: typeof deFront = {
@@ -408,4 +415,11 @@ export const enFront: typeof deFront = {
   ev_plot_start: '{{c}} is gathering countries against you', ev_plot_join: '{{c}} joins the plotters', ev_plot_left: '{{c}} leaves the coalition against you', ev_plot_end: 'The coalition against you has fallen apart',
   neTitle: 'Hour of need', neText: 'The enemy ({{c}}) stands deep in your country; you still hold {{n}} % of your homeland. The people look to you.', ne_levy: 'The whole nation to arms', ne_world: 'Call on the world for help', ne_gamble: 'Stake everything on one card', neMen: '+{{v}} recruits', neWorldSub: 'pressure on {{c}}: +25 war weariness, angry neighbours', neGambleSub: 'all armies up to +{{v}} % strength, full morale, more war weariness', neFor: 'for {{n}} days',
   ev_need_start: 'Hour of need: the enemy stands deep in your country', ev_need_levy: 'The whole nation takes up arms', ev_need_world: 'The world hears your call and turns against {{c}}', ev_need_gamble: 'All armies go on the counter-attack',
+  fj: 'Mission', fj_block: 'Blockade', fj_raid: 'Raiding', fj_guard: 'Escort',
+  fjd_block: 'Seals off enemy ports: 8% less income for the enemy per fleet.',
+  fjd_raid: 'Hunts freighters off enemy coasts: 5% of their income for you per fleet, 4% less for them. Costs standing with their trade partners, a little threat and 20% combat strength.',
+  fjd_guard: 'Protects your ports: 40% less damage from blockades and raids per fleet, plus 20% combat strength.',
+  fj_prey: 'Loot: up to {{v}} a day', fj_hurt: 'Your ports are suffering: −{{n}}% income', fj_cover: 'Escorts ward off {{n}}% of the damage',
+  sit_prey: 'Your raiding fleets bring in up to {{v}} a day.',
+  ev_autoPause_plot: 'Paused: a coalition is forming against you. Press space to continue.',
 };

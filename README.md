@@ -90,7 +90,7 @@ Steuern, Wehrform und Staatskurs sind Abwägungen zwischen Einkommen, Truppen un
 
 ### Truppengattungen und Fernwaffen
 
-Gebirgsjäger, Artillerie, Panzer und Flotten kommen mit ihrer Technologie. Zwei verschiedene Landgattungen nebeneinander kämpfen 10 % stärker, das Gelände zählt mit, und Kampferfahrung bringt bis zu 25 %. Generäle geben einer Armee eine Eigenschaft und steigen mit jedem Kampftag auf. Flotten versenken Transporte und blockieren Häfen. Geschwader starten von Flugplätzen, Raketen reichen rund 5000 km. Wer eine Atomwaffe einsetzt, hat die Welt gegen sich.
+Gebirgsjäger, Artillerie, Panzer und Flotten kommen mit ihrer Technologie. Zwei verschiedene Landgattungen nebeneinander kämpfen 10 % stärker, das Gelände zählt mit, und Kampferfahrung bringt bis zu 25 %. Generäle geben einer Armee eine Eigenschaft und steigen mit jedem Kampftag auf. Flotten versenken Transporte und haben einen Auftrag: Blockade (je Flotte 8 % weniger Einkommen für den Feind), Kaperfahrt (Beute für dich, höchstens 15 % deines Einkommens, dafür Ärger mit den Handelspartnern des Opfers und 20 % weniger Kampfkraft) oder Geleit (hält je Flotte 40 % solcher Schäden ab, 20 % mehr Kampfkraft). Geschwader starten von Flugplätzen, Raketen reichen rund 5000 km. Wer eine Atomwaffe einsetzt, hat die Welt gegen sich.
 
 ### Haltung, Kessel und Operationen
 

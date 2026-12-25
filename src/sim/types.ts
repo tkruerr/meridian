@@ -97,6 +97,7 @@ export interface Country {
   nukedBy?: number; // hat dieses Land atomar angegriffen
   spy?: { op: SpyOp; target: number; done: number };
   blockade?: number; // 0…0.25: Einkommensverlust durch feindliche Flotten
+  prey?: number; // Beute eigener Kaperflotten in Gold am Tag
   supply?: number[]; // Versorgungsgrad 0…1 bei Nahrung, Öl, Eisen (täglich festgehalten, gilt für den nächsten Kampftag)
   strikeDay?: number; // letzter Generalstreik
   nextPolicy?: number; // ab diesem Tag lassen sich Steuern und Wehrform wieder ändern
@@ -208,8 +209,10 @@ export interface Army {
   sup?: number; // 0…1 Nachschub (fehlt = voll)
   cut?: number; // Tage ohne Verbindung zum eigenen Land
   op?: { id: OpId; until: number }; // laufende Operation
+  job?: FleetJob; // Auftrag einer Flotte, siehe navy.ts (fehlt = blockieren)
 }
 
+export type FleetJob = 'raid' | 'guard';
 export type Stance = 'assault' | 'hold' | 'mobile';
 export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | 'partisans' | 'feint';
 
