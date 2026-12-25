@@ -663,9 +663,10 @@ export class MapView {
     for (const c of s.countries) {
       const st = s.stats[c.id];
       if (!c.alive || st.labelCells < 12) continue;
+      const { x: ax, y: ay, w: aw } = labelArea(s, c.id, st.labelX, st.labelY, st.labelW);
       const name = countryName(c, lang).toLocaleUpperCase(lang);
-      const len = Math.max(4, name.length), most = Math.max(10, Math.min(90, (st.labelW * CELL * 0.9) / len * 1.22));
-      const [lx, ly, room] = labelSpot(s, c.id, st.labelX, st.labelY, st.labelW, len);
+      const len = Math.max(4, name.length), most = Math.max(10, Math.min(90, (aw * CELL * 0.9) / len * 1.22));
+      const [lx, ly, room] = labelSpot(s, c.id, ax, ay, aw, len);
       const size = Math.max(10, most * 0.62, Math.min(most, (room * CELL) / (len * GLYPH)));
       let tx = this.labelPool[k];
       if (!tx) {
@@ -915,6 +916,24 @@ function modeColors(s: GameState, mode: MapMode): RGB[] | null {
     const [a, b, k] = v < 0.5 ? [HEAT[0], HEAT[1], v * 2] : [HEAT[1], HEAT[2], v * 2 - 1];
     return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * k) as RGB;
   });
+}
+
+/**
+ * Fläche für den Ländernamen: die größte zusammenhängende. Liegt sie weitab der Hauptstadt (Grönland, Übersee),
+ * trägt das Land um die Hauptstadt den Namen, sofern es dafür groß genug ist.
+ */
+function labelArea(s: GameState, c: number, x: number, y: number, w: number): { x: number; y: number; w: number } {
+  const { W, H } = s, cap = s.countries[c].capital, big = { x, y, w };
+  let dx = Math.abs((cap % W) - x); if (dx > W / 2) dx = W - dx;
+  if (s.owner[cap] !== c || Math.hypot(dx, ((cap / W) | 0) - y) < w * 0.75) return big;
+  const seen = new Set([cap]), x0 = cap % W; // Spalten ab der Hauptstadt gezählt, damit der Kartenrand nicht trennt
+  let sx = 0, sy = 0, lo = 0, hi = 0;
+  for (const i of seen) {
+    const cy = (i / W) | 0; let d = (i % W) - x0; if (d > W / 2) d -= W; else if (d < -W / 2) d += W;
+    sx += d; sy += cy; lo = Math.min(lo, d); hi = Math.max(hi, d);
+    for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const yy = cy + oy, j = yy * W + (((i % W) + ox + W) % W); if (yy >= 0 && yy < H && s.owner[j] === c) seen.add(j); }
+  }
+  return seen.size < 12 ? big : { x: (x0 + sx / seen.size + 0.5 + W) % W, y: sy / seen.size + 0.5, w: hi - lo + 1 };
 }
 
 const GLYPH = 0.8; // Breite eines Großbuchstabens samt Abstand, im Verhältnis zur Schriftgröße
