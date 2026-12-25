@@ -1,6 +1,6 @@
 // Konkrete Vorschläge für „Lage“: welcher Ausbau in welcher Stadt, welches Abkommen mit wem.
 
-import { MAX_LEVEL, allied, buildBlock, buildCost, canDeclareWar, cellDistance, citiesOf, defensePower, pactBlock, pactSlots, pactsOf, power, warJoiners, type BuildingId, type GameState } from '../sim';
+import { ARMY_SIZE, MAX_LEVEL, allianceAnswer, allied, canAlly, enemiesOf, hasTruce, linked, musterRoom, buildBlock, buildCost, canDeclareWar, cellDistance, citiesOf, defensePower, pactBlock, pactSlots, pactsOf, power, warJoiners, type BuildingId, type GameState } from '../sim';
 
 /** Der beste bezahlbare Ausbau: in der größten Stadt mit der niedrigsten Stufe, Fabrik vor Universität. */
 export function bestBuild(s: GameState, p: number): { city: number; b: BuildingId; cost: number } | null {
@@ -36,4 +36,29 @@ export function bestTarget(s: GameState, p: number): { c: number; odds: number; 
     if (v > top) { top = v; best = { c, odds, friends: warJoiners(s, p, c).length }; }
   }
   return best;
+}
+
+export const RISK_ODDS = 1.3; // ab dieser Übermacht ist ein Nachbar eine Gefahr, auch wenn gerade Frieden herrscht
+export const RISK_HOPELESS = 4; // ab hier helfen ein paar Armeen mehr nicht, sie kosten nur Geld
+export const RISK_KEEP = 0.4; // so viel vom Einkommen bleibt neben dem Heer frei
+export interface Risk { c: number; odds: number; ally: number; armies: number }
+/** Der gefährlichste Nachbar und was gegen ihn hilft: ein Bündnis (ally) oder mehr Truppen (armies). null: keine Gefahr. */
+export function neighborRisk(s: GameState, p: number): Risk | null {
+  if (enemiesOf(s, p).length || s.countries[p].overlord >= 0) return null;
+  const mine = Math.max(1, defensePower(s, p));
+  let c = -1, top = 0;
+  for (const x of s.stats[p].neighbors) {
+    if (!s.countries[x].alive || linked(s, p, x) || hasTruce(s, p, x)) continue;
+    const v = power(s, x);
+    if (v > top) { top = v; c = x; }
+  }
+  const odds = top / mine;
+  if (c < 0 || odds < RISK_ODDS) return null;
+  let ally = -1;
+  for (const x of s.countries) if (x.id !== c && canAlly(s, p, x.id) && allianceAnswer(s, x.id, p).ok && (ally < 0 || power(s, x.id) > power(s, ally))) ally = x.id;
+  if (ally >= 0 && power(s, ally) < 0.25 * mine) ally = -1; // ein Zwerg als Freund schreckt niemanden ab
+  const each = (power(s, p) / Math.max(1, s.stats[p].armyStrength)) * ARMY_SIZE;
+  // Im Frieden muss das Heer dauerhaft bezahlbar bleiben, sonst fehlt das Geld für den Aufbau
+  const x = s.stats[p], upkeep = (x.upkeep / Math.max(1, x.armyStrength)) * ARMY_SIZE, spare = upkeep > 0 ? Math.max(0, Math.floor((x.income * (1 - RISK_KEEP) - x.upkeep) / upkeep)) : 5;
+  return { c, odds, ally, armies: odds >= RISK_HOPELESS ? 0 : Math.min(musterRoom(s), spare, 5, Math.ceil((top / RISK_ODDS - mine) / Math.max(1, each * 0.7))) };
 }

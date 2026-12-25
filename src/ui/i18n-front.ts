@@ -539,6 +539,7 @@ export const deFront = {
   sit_hush: 'Ein Jahr lang nicht mehr vorschlagen', sit_back: '{{n}} ausgeblendete Vorschläge wieder zeigen', sit_back1: 'Ausgeblendeten Vorschlag wieder zeigen',
   mu: 'Laufend Truppen aufstellen', mu_t: 'Alle paar Tage entsteht eine neue Armee, bis du dem Gegner klar überlegen bist. Eine Reserve an Gold bleibt immer.', mu_men: 'Truppen: du {{own}}, Gegner {{foe}}',
   sit_shortN: 'Zu wenig Truppen ({{own}} gegen {{foe}}): Hier klicken und {{n}} Armeen aufstellen.', sit_short1: 'Zu wenig Truppen ({{own}} gegen {{foe}}): Hier klicken und eine Armee aufstellen.',
+  sit_risk: '{{c}} ist {{v}}-mal so stark wie du samt Freunden.', sit_risk_ally: 'Schutz: {{a}} würde ein Bündnis mit dir eingehen.', sit_risk_n: 'Schutz: Hier klicken und {{n}} Armeen aufstellen.', sit_risk_1: 'Schutz: Hier klicken und eine Armee aufstellen.', sit_risk_rel: 'Pflege die Beziehung, dann greift es dich seltener an.',
 };
 
 export const enFront: typeof deFront = {
@@ -1080,4 +1081,5 @@ export const enFront: typeof deFront = {
   sit_hush: 'Do not suggest this for a year', sit_back: 'Show {{n}} hidden suggestions again', sit_back1: 'Show the hidden suggestion again',
   mu: 'Keep raising troops', mu_t: 'Every few days a new army forms until you clearly outnumber the enemy. A gold reserve always remains.', mu_men: 'Troops: you {{own}}, enemy {{foe}}',
   sit_shortN: 'Too few troops ({{own}} against {{foe}}): click here to raise {{n}} armies.', sit_short1: 'Too few troops ({{own}} against {{foe}}): click here to raise one army.',
+  sit_risk: '{{c}} is {{v}} times as strong as you and your friends.', sit_risk_ally: 'Protection: {{a}} would agree to an alliance with you.', sit_risk_n: 'Protection: click here to raise {{n}} armies.', sit_risk_1: 'Protection: click here to raise one army.', sit_risk_rel: 'Keep relations good and it will attack you less often.',
 };

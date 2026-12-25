@@ -126,3 +126,4 @@ export { HUSH_DAYS } from './actions';
 export { defensePower, power } from './ai-diplomacy';
 export { foeMen, musterRoom, shortArmies } from './muster';
 export { cellDistance } from './grid';
+export { linked } from './diplomacy';
