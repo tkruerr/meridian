@@ -70,6 +70,7 @@ import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
 import { defaultLoan, forgive, lend, loanWar, repay } from './loan';
 import { showdownAct, type ShowdownAct } from './showdown';
 import { setMotto } from './year';
+import { answerEvent } from './answer';
 import { setWarAim } from './waraim';
 import { noteEnd, noteLand, setAftermath } from './aftermath';
 import type { AfterId, MottoId, WarAimId } from './types';
@@ -159,6 +160,7 @@ export type Command =
   | { t: 'answerYield'; yes: boolean }
   | { t: 'plea'; target: number; foe: number }
   | { t: 'motto'; id: MottoId | 'none' }
+  | { t: 'answer'; id: string }
   | { t: 'aftermath'; id: AfterId | 'none' }
   | { t: 'warAim'; foe: number; id: WarAimId | 'none' }
   | { t: 'showdown'; act: ShowdownAct }
@@ -339,6 +341,8 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && answerYield(s, cmd.yes);
     case 'plea':
       return plea(s, who, cmd.target, cmd.foe);
+    case 'answer':
+      return who === s.player && answerEvent(s, cmd.id);
     case 'aftermath':
       return who === s.player && setAftermath(s, cmd.id);
     case 'warAim':

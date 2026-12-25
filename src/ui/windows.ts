@@ -47,7 +47,7 @@ export interface WinCtx {
 
 /** Bei diesen Werten ist weniger besser. */
 const LESS_IS_GOOD = new Set<ModKey>(['upkeep', 'admin', 'build', 'oil', 'weary', 'threat']);
-const signed = (v: number, digits = 0) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(digits);
+export const signed = (v: number, digits = 0) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(digits);
 
 /** Wirkungen als Text, z. B. „+5 % Kampfkraft, −10 % Unterhalt“. */
 export function fxText(fx: Fx): string {
