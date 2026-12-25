@@ -43,6 +43,7 @@ export function deedOf(s: GameState, c: Command): Deed | null {
     case 'draft': return c.v > 0 ? ['iron', 1] : null;
     case 'rally': return ['kind', 1];
     case 'promote': return c.pick === 'honour' ? ['kind', 1] : null;
+    case 'affair': return c.act === 'hush' ? ['sly', 2] : null;
     case 'spy': return ['sly', 2];
     case 'incite': case 'default': case 'breakAlliance': return ['sly', 3];
     case 'race': return c.act === 'push' ? ['builder', 2] : c.act === 'sabotage' ? ['sly', 3] : c.act === 'deal' ? ['friend', 2] : null;

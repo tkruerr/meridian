@@ -43,7 +43,7 @@ export function genBonus(a: Army, t: GeneralTrait): number {
   return a.gen.extra?.includes(t) ? TRAIT_BASE[t] * EXTRA_TALENT : 0;
 }
 
-const NAMES: Record<Continent, string[]> = {
+export const NAMES: Record<Continent, string[]> = {
   EU: ['Falk', 'Moreau', 'Lindqvist', 'Rossi', 'Novak', 'Varga', 'Petrescu', 'Janssen', 'Almeida', 'Hartmann', 'Kowal', 'Sorensen'],
   AS: ['Tanaka', 'Rahman', 'Li', 'Kapoor', 'Nguyen', 'Haddad', 'Yilmaz', 'Park', 'Suleiman', 'Bayar', 'Santos', 'Karimi'],
   AF: ['Okafor', 'Mbeki', 'Diallo', 'Tesfaye', 'Mensah', 'Banda', 'Traore', 'Kamau', 'Benali', 'Ndlovu', 'Sesay', 'Abebe'],
