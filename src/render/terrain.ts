@@ -142,7 +142,7 @@ void main(){
     }
   } else {
     vec3 base = a == 254 ? vec3(0.80, 0.835, 0.85) : pal(a, 0);
-    float mount = land.r, dry = land.b, wood = land.a, cold = smoothstep(0.22, 0.78, cover.r + (n3.b - 0.5) * 0.9 * step(0.004, cover.r) * step(cover.r, 0.996) + (n1.a - 0.5) * 0.45 * step(0.004, cover.r) * step(cover.r, 0.996)), arid = cover.g; // ausgefranster Rand der Tundra
+    float mount = land.r, dry = land.b, wood = land.a, cold = smoothstep(0.22, 0.78, cover.r + ((n3.b - 0.5) * 0.9 + (n1.a - 0.5) * 0.45) * smoothstep(0.0, 0.3, cover.r) * (1.0 - smoothstep(0.7, 1.0, cover.r))), arid = cover.g; // ausgefranster Rand der Tundra
     // Flussoasen: südlich von 56 Grad steht in cover.b das bewässerte Ufer in der Wüste, nördlich das Inlandeis. Die Geländekarte zeigt weiter die Regeln
     float inland = abs(lat) > 56.0 ? cover.b : 0.0, lush = abs(lat) > 56.0 || uTerrain > 0.5 ? 0.0 : smoothstep(0.30, 0.62, cover.b + (n2.a - 0.5) * 0.30);
     dry *= 1.0 - lush; arid *= 1.0 - lush;

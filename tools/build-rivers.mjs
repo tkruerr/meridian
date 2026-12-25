@@ -34,6 +34,8 @@ const NAMES = [
   ['Pechora', 'Petschora', 'Pechora'], ['Rio Grande'], ['Salween|Nu', 'Saluen', 'Salween'], ['Seine'], ['São  Francisco', 'São Francisco'], ['Sénégal', 'Senegal'], ['Ural'], ['Yenisey|Verkhniy Yenisey', 'Jenissei', 'Yenisei', 2], ['Amu  Darya', 'Amudarja', 'Amu Darya'], ['Syr Darya', 'Syrdarja', 'Syr Darya'], ['Colorado'], ['Ebro'], ['Elbe'], ['Loire'], ['Tajo|Tejo', 'Tajo', 'Tagus'], ['Vistula', 'Weichsel', 'Vistula'], ['Tapajós'], ['Xingu'],
   ['Don'], ['Dniester', 'Dnister', 'Dniester'], ['Garonne'], ['Rhône'], ['Po'], ['Thames', 'Themse', 'Thames'], ['Tisza|Tisa', 'Theiß', 'Tisza'], ['Drava', 'Drau', 'Drava'], ['Kama'], ['Limpopo'], ['Narmada'], ['Okavango|Cubango', 'Okavango'], ['Uruguay'], ['Duero', 'Duero', 'Douro'], ['Jordan'], ['Chari', 'Schari', 'Chari'], ['Tarim'],
 ].map(([from, de, en, rank]) => ({ rank, from: from.split('|'), de: de ?? from.split('|')[0], en: en ?? de ?? from.split('|')[0] }));
+// Diese Läufe sind in den Daten von der Mündung zur Quelle gezeichnet
+const UPSTREAM = ['Amazonas', 'Hong', 'Lena', 'Mississippi', 'Rupert', 'Yenisey'];
 const FEATURES = read('tools/cache/ne_50m_rivers_lake_centerlines.geojson').features;
 // Ein benannter Fluss hat überall den Rang seines wichtigsten Abschnitts, sonst fehlt aus der Ferne ein Stück
 for (const n of NAMES) n.rank ??= Math.min(...FEATURES.filter((f) => n.from.includes(f.properties.name)).map((f) => f.properties.scalerank));
@@ -70,7 +72,7 @@ for (const f of FEATURES) {
   for (const line of lines) {
     // An der Küste endet der Fluss mit dem ersten Punkt im Wasser
     let part = [];
-    const flush = () => { if (part.length > 1) { const s = simplify(part); if (s.length > 1) out.push([rank, s]); if (known) place(part, rank, known); } part = []; };
+    const flush = () => { if (part.length > 1) { const s = simplify(part); if (s.length > 1) out.push([rank, UPSTREAM.includes(f.properties.name) ? s.reverse() : s, f.properties.name]); if (known) place(part, rank, known); } part = []; };
     let before = null;
     for (const [lon, lat] of line) {
       const q = [(lon + 180) * PER, (90 - lat) * PER];
@@ -80,6 +82,41 @@ for (const f of FEATURES) {
     flush();
   }
 }
+// Mündungen: In den Daten enden viele Flüsse am Trichter. Endet ein Lauf kurz vor dem Meer und mündet er in keinen anderen, führt er bis ans Wasser weiter
+const through = new Set(), ended = new Set(), id = ([x, y]) => `${Math.round(x * Q)},${Math.round(y * Q)}`;
+for (const [, p] of out) for (const q of p.slice(0, -1)) through.add(id(q)); // hier fließt das Wasser weiter
+// Als Meer zählt nur zusammenhängendes Wasser, keine einzelne Zelle in einem Trichter
+const open = new Uint8Array(W * H), done = new Uint8Array(W * H);
+for (let i = 0; i < W * H; i++) {
+  if (done[i] || grid[i] !== 0xffff) continue;
+  const all = [i]; done[i] = 1;
+  for (let k = 0; k < all.length; k++) {
+    const c = all[k], x = c % W;
+    for (const n of [x ? c - 1 : c + W - 1, x < W - 1 ? c + 1 : c - W + 1, c - W, c + W]) if (n >= 0 && n < W * H && !done[n] && grid[n] === 0xffff) { done[n] = 1; all.push(n); }
+  }
+  if (all.length > 60) for (const c of all) open[c] = 1;
+}
+const isSea = ([x, y]) => open[Math.min(H - 1, Math.max(0, Math.floor(y))) * W + Math.min(W - 1, Math.max(0, Math.floor(x)))] === 1;
+let mouths = 0;
+for (const [, p, name] of out) {
+  if (name === 'St. Lawrence') continue; // fließt hier in den Ontariosee
+  const REACH = name === 'Amazonas' ? 14 : 9; // der längste Trichter
+  const [x, y] = p[p.length - 1], back = p[Math.max(0, p.length - 4)];
+  const key = id([x, y]);
+  if (through.has(key) || ended.has(key) || isSea([x, y])) continue;
+  ended.add(key);
+  const len = Math.hypot(x - back[0], y - back[1]) || 1, dx = (x - back[0]) / len, dy = (y - back[1]) / len;
+  let best = null;
+  for (let j = -REACH; j <= REACH; j++) for (let i = -REACH; i <= REACH; i++) {
+    const q = [Math.floor(x) + i + 0.5, Math.floor(y) + j + 0.5], d = Math.hypot(q[0] - x, q[1] - y);
+    if (d > REACH || !isSea(q)) continue;
+    // Lieber geradeaus weiter als scharf zurück
+    const ahead = ((q[0] - x) * dx + (q[1] - y) * dy) / (d || 1), cost = d * (2.4 - 1.4 * ahead);
+    if (ahead > -0.35 && (!best || cost < best.cost)) best = { cost, q };
+  }
+  if (best) { p.push(best.q); mouths++; }
+}
+console.log(mouths, 'Mündungen verlängert');
 out.sort((a, b) => a[0] - b[0]);
 const text = out.map(([rank, p]) => {
   let x0 = 0, y0 = 0;
