@@ -586,6 +586,12 @@ const PLAN_ART: Record<string, string> = {
 };
 /** Manöver im Militärfenster. */
 export const drillArt = (id: string): string => artHtml(({ quiet: 'quiet', show: 'loom', joint: 'joint' } as Record<string, string>)[id] ?? '');
+/** Bild zu jedem laufenden Auftrag. */
+const MISSION_ART: Record<string, string> = {
+  tech: 'lab', build: 'factory', income: 'gold', army: 'barracks', stab: 'stadium', pacts: 'port', ally: 'shake', cells: 'tank', battles: 'clash', pocket: 'standoff', ops: 'warplan', treaty: 'letters', cities: 'triumph', general: 'marshal',
+  spy: 'spy', votes: 'summit', wedge: 'split', forge: 'exo', convoy: 'sail', bubble: 'bourse', squeeze: 'tariff', wonder: 'expo', vassal: 'crown',
+};
+export const missionHtml = (id: string): string => artHtml(MISSION_ART[id] ?? '');
 export const planHtml = (id: string): string => artHtml(PLAN_ART[id] ?? '');
 export const techHtml = (id: string): string => artHtml(TECH_ART[id] ?? '');
 /** Bild zum Thema einer Entscheidung oder Krise. */

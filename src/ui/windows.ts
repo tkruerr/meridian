@@ -2,7 +2,7 @@
 // Reine Darstellung aus dem Spielstand. Knöpfe tragen ihren Befehl als data-cmd (siehe main.ts).
 
 import { rolePick, roleSummary, roleTag } from './role';
-import { artHtml, headArt, planHtml, techHtml } from './art';
+import { artHtml, headArt, missionHtml, planHtml, techHtml } from './art';
 import { plenaryHtml } from './plenary';
 import { cityThumb, cityView } from './cityview';
 import { snowy } from './season';
@@ -330,7 +330,7 @@ function missions(c: WinCtx): string {
   const wait = (s.missionSwap ?? 0) > s.day ? t('swapWait', { date: c.fdate(s.missionSwap) }) : '';
   const list = (s.missions ?? []).map((m, i) => {
     const { have, goal } = missionProgress(s, m), r = missionDef(m.id).reward;
-    return `<li>${c.icon('Target')}<span class="grow"><b>${esc(missionName(m.id, fmt(goal)))}</b><small>${esc(fmt(have))} / ${esc(fmt(goal))} · ${esc(t('rw_' + r, { v: fmt(missionGold(s)) }))}</small>${bar(have / Math.max(1e-9, goal), 'ok')}</span>${cmdBtn(c, esc(t('swap')), { t: 'swapMission', i }, wait)}</li>`;
+    return `<li>${missionHtml(m.id) || c.icon('Target')}<span class="grow"><b>${esc(missionName(m.id, fmt(goal)))}</b><small>${esc(fmt(have))} / ${esc(fmt(goal))} · ${esc(t('rw_' + r, { v: fmt(missionGold(s)) }))}</small>${bar(have / Math.max(1e-9, goal), 'ok')}</span>${cmdBtn(c, esc(t('swap')), { t: 'swapMission', i }, wait)}</li>`;
   }).join('');
   const got = ACHIEVEMENTS.filter((a) => c.achieved.has(a.id)).length;
   const ach = ACHIEVEMENTS.map((a) => { const on = c.achieved.has(a.id); return `<li class="${on ? 'on' : ''}" title="${esc(t('ad_' + a.id))}">${medalHtml(a.id, a.icon, c.icon(A_ICON[a.icon]), on)}<span><b>${esc(t('a_' + a.id))}</b><small>${esc(t('ad_' + a.id))}</small></span></li>`; }).join('');
