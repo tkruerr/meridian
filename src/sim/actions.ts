@@ -71,7 +71,7 @@ import { defaultLoan, forgive, lend, loanWar, repay } from './loan';
 import { showdownAct, type ShowdownAct } from './showdown';
 import { setMotto } from './year';
 import type { MottoId } from './types';
-import { bump } from './counters';
+import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
 import { foundLeague, fundLeague, joinLeague, quitLeague, setFocus, unite } from './league';
@@ -367,10 +367,14 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
 export { hasTruce };
 
 /** Vasallen erklären keine Kriege (außer der Unabhängigkeit); Verbündete und Lehnspartner sind tabu. */
+export const SPARE_DAYS = 3 * 365;
+/** Schonzeit auf der Stufe „Einsteiger“: Drei Jahre lang greift niemand den Spieler an, solange er selbst keinen Krieg erklärt. */
+export const spared = (s: GameState, c: number): boolean =>
+  c === s.player && s.settings.aiSkill === 0 && s.day < SPARE_DAYS && s.settings.victory.type !== 'challenge' && !counter(s, 'declared');
 export function canDeclareWar(s: GameState, a: number, b: number): boolean {
   const ca = s.countries[a], cb = s.countries[b];
   return !!ca && !!cb && a !== b && ca.alive && cb.alive && ca.overlord < 0 && !isNeutral(s, a) && !atWar(s, a, b) &&
-    !hasTruce(s, a, b) && !linked(s, a, b);
+    !hasTruce(s, a, b) && !linked(s, a, b) && !spared(s, b);
 }
 
 export function declareWar(s: GameState, a: number, b: number): boolean {
