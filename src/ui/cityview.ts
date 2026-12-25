@@ -14,15 +14,19 @@ const MOODS = [
   ['#0d0f20', '#4a2c48', '#d9705c', '#53304a', '#161b2e'],
 ] as const;
 
-export function cityView(c: City, coastal: boolean, name: string): string {
+const WINTER = ['#1b2745', '#7d8cab', '#efd9d2', '#8a99b6', '#1f2c47'] as const;
+/** snow: Winter mit Schnee auf Dächern und Boden; fire: frisch gefallene Stadt mit Bränden. */
+export interface CityLook { snow?: boolean; fire?: boolean }
+
+export function cityView(c: City, coastal: boolean, name: string, look: CityLook = {}): string {
   const lv = (b: BuildingId) => c.b[b] ?? 0;
-  const key = `stadt${c.cell}:${Math.round(Math.sqrt(c.pop) / 6)}:${coastal}:${(['factory', 'barracks', 'fort', 'university', 'port', 'airbase'] as const).map(lv).join('')}${c.job ? 'b' : ''}`;
-  return `<img class="cityview" alt="${name}" src="${make(key, W, H, 2, (g) => draw(g, c, coastal, lv))}">`;
+  const key = `stadt${c.cell}:${Math.round(Math.sqrt(c.pop) / 6)}:${coastal}:${(['factory', 'barracks', 'fort', 'university', 'port', 'airbase'] as const).map(lv).join('')}${c.job ? 'b' : ''}${look.snow ? 's' : ''}${look.fire ? 'f' : ''}`;
+  return `<img class="cityview" alt="${name}" src="${make(key, W, H, 2, (g) => draw(g, c, coastal, lv, look))}">`;
 }
 
-function draw(g: Ctx, city: City, coastal: boolean, lv: (b: BuildingId) => number): void {
+function draw(g: Ctx, city: City, coastal: boolean, lv: (b: BuildingId) => number, { snow, fire }: CityLook): void {
   const r = (i: number) => Math.abs(Math.sin((city.cell % 9973) * 0.71 + i * 12.9898) * 43758.5453) % 1;
-  const [top, mid, low, far, near] = MOODS[Math.floor(r(1) * MOODS.length)], big = Math.min(1, Math.sqrt(city.pop / 12000));
+  const [top, mid, low, far, near] = snow ? WINTER : MOODS[Math.floor(r(1) * MOODS.length)], big = Math.min(1, Math.sqrt(city.pop / 12000));
   const sky = g.createLinearGradient(0, 0, 0, G);
   sky.addColorStop(0, top); sky.addColorStop(0.62, mid); sky.addColorStop(1, low);
   g.fillStyle = sky; g.fillRect(0, 0, W, H);
@@ -37,9 +41,16 @@ function draw(g: Ctx, city: City, coastal: boolean, lv: (b: BuildingId) => numbe
     g.fillRect(x, G - 8 - (12 + 40 * big) * mitte * (0.35 + r(i + 60) * 0.65), w - 1, 80);
     x += w;
   }
+  if (fire) for (let i = 0; i < 4; i++) { // Brände hinter den Häusern, der Rauch zieht nach rechts
+    const x = 190 + i * 88 + r(i + 300) * 40;
+    blob(g, '#ff7a35', x, G - 14, 46, 0.75); blob(g, '#ffd08a', x, G - 10, 20, 0.8);
+    for (let k = 0; k < 12; k++) blob(g, '#1a1620', x + k * k * 0.9, G - 26 - k * 9, 9 + k * 3.4, 0.5 * (1 - k / 14));
+  }
+  const SNOW = '#e6ecf4';
   // Boden, bei Hafenstädten rechts Wasser
   const shore = coastal ? 520 : W + 40;
   g.fillStyle = INK; g.fillRect(0, G, shore, H);
+  if (snow) { const ice = g.createLinearGradient(0, G, 0, H); ice.addColorStop(0, SNOW); ice.addColorStop(1, '#7f8fae'); g.fillStyle = ice; g.fillRect(0, G, coastal ? shore - 30 : shore, H); }
   if (coastal) {
     const sea = g.createLinearGradient(0, G - 2, 0, H); sea.addColorStop(0, '#3a7083'); sea.addColorStop(1, '#0a1f2e');
     g.fillStyle = sea; g.fillRect(shore - 14, G - 2, W, H);
@@ -54,11 +65,12 @@ function draw(g: Ctx, city: City, coastal: boolean, lv: (b: BuildingId) => numbe
     const w = 13 + r(i + 120) * 6, mitte = 1 - Math.abs((i + 0.5) / n - 0.5) * 1.3, h = (18 + 66 * big * (0.35 + 0.65 * r(i + 150))) * (0.45 + 0.55 * mitte), x = x0 + i * 17, y = G - h;
     g.fillStyle = near; g.fillRect(x, y, w, h);
     if (h > 58) limb((g.strokeStyle = near, g), 1.6, x + w / 2, y, x + w / 2, y - 12); else if (r(i + 170) > 0.6) poly(g, x, y, x + w, y, x + w, y - 5);
+    if (snow) { g.fillStyle = SNOW; g.fillRect(x - 0.6, y - 1.6, w + 1.2, 2.6); }
     g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(x, y, 2, h);
-    for (let wy = y + 5, k = 0; wy < G - 6; wy += 6) for (let wx = x + 3; wx < x + w - 3; wx += 4, k++) if (r(i * 31 + k) > 0.45) { g.fillStyle = r(i * 17 + k) > 0.8 ? IVORY : GOLD; g.globalAlpha = 0.85; g.fillRect(wx, wy, 2, 3); g.globalAlpha = 1; }
+    for (let wy = y + 5, k = 0; wy < G - 6; wy += 6) for (let wx = x + 3; wx < x + w - 3; wx += 4, k++) if (r(i * 31 + k) > (fire ? 0.8 : 0.45)) { g.fillStyle = r(i * 17 + k) > 0.8 ? IVORY : GOLD; g.globalAlpha = 0.85; g.fillRect(wx, wy, 2, 3); g.globalAlpha = 1; }
   }
   g.fillStyle = near; // Vororte
-  for (let i = 0; i < 26; i++) { const x = r(i + 200) * (shore - 40), h = 6 + r(i + 230) * 7; if (x > x0 - 14 && x < x0 + n * 17) continue; g.fillRect(x, G - h, 14, h); poly(g, x - 2, G - h, x + 7, G - h - 6, x + 16, G - h); }
+  for (let i = 0; i < 26; i++) { const x = r(i + 200) * (shore - 40), h = 6 + r(i + 230) * 7; if (x > x0 - 14 && x < x0 + n * 17) continue; g.fillRect(x, G - h, 14, h); g.fillStyle = snow ? SNOW : near; poly(g, x - 2, G - h, x + 7, G - h - 6, x + 16, G - h); g.fillStyle = near; }
 
   if (!hill) landmarkOn(g, city.de, 330, G + 1, 3.4);
 
@@ -101,4 +113,5 @@ function draw(g: Ctx, city: City, coastal: boolean, lv: (b: BuildingId) => numbe
   if (city.job) { // Baustelle: gelber Kran
     g.strokeStyle = GOLD; limb(g, 2, 412, G, 412, G - 74); limb(g, 2, 392, G - 70, 452, G - 70); limb(g, 1, 412, G - 82, 446, G - 70); limb(g, 1, 412, G - 82, 396, G - 70); limb(g, 2, 412, G - 74, 412, G - 82); limb(g, 0.8, 440, G - 70, 440, G - 48); g.fillStyle = GOLD; g.fillRect(435, G - 48, 10, 6);
   }
+  if (snow) { g.fillStyle = '#fff'; for (let i = 0; i < 90; i++) { g.globalAlpha = 0.35 + 0.5 * r(i + 400); g.beginPath(); g.arc(r(i + 500) * W, r(i + 600) * H, 0.6 + r(i + 700) * 0.9, 0, 7); g.fill(); } g.globalAlpha = 1; }
 }

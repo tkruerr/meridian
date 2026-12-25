@@ -2,6 +2,7 @@
 
 import { ARMS_SHARE, armsFor, harborCell, mercyCost, PLUNDER_REL, PLUNDER_THREAT, plunderGold, type CaptureId } from '../sim';
 import { cityView } from './cityview';
+import { snowy } from './season';
 import { t } from './i18n';
 import { signed, type WinCtx } from './windows';
 
@@ -12,5 +13,5 @@ export function captureCard(c: WinCtx): string {
   const aims = btn('plunder', `${t('awGain', { v: fmt(plunderGold(s)) })} · ${signed(PLUNDER_THREAT)} ${t('awThreat')} · ${signed(-PLUNDER_REL)} ${t('awRel')} · ${t('cpDamage')}`)
     + btn('mercy', `${t('cpMercySub', { c: c.name(x.foe) })} · ${t('awCost', { v: fmt(mercyCost(s)) })}`, s.countries[s.player].treasury < mercyCost(s))
     + btn('arms', n ? t('cpArmsSub', { n, v: Math.round(ARMS_SHARE * 100) }) : t('cpArmsNone'), !n);
-  return `<div class="offer dilemma waraim capture" role="dialog">${cityView(city, harborCell(s, x.city) >= 0, esc(name)).replace('cityview', 'topic')}<b>${esc(t('cpTitle', { city: name }))}</b><p>${esc(t(x.capital ? 'cpCapital' : 'cpText', { c: c.name(x.foe) }))}</p><div class="aims">${aims}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'capture', id: 'none' }))}">${esc(t('cpNone'))}</button></div>`;
+  return `<div class="offer dilemma waraim capture" role="dialog">${cityView(city, harborCell(s, x.city) >= 0, esc(name), { snow: snowy(s, city.cell), fire: true }).replace('cityview', 'topic')}<b>${esc(t('cpTitle', { city: name }))}</b><p>${esc(t(x.capital ? 'cpCapital' : 'cpText', { c: c.name(x.foe) }))}</p><div class="aims">${aims}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'capture', id: 'none' }))}">${esc(t('cpNone'))}</button></div>`;
 }

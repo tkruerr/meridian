@@ -3,7 +3,7 @@
 // als Sonne oder Mond, mit dem Nullmeridian als goldener Linie durch das ganze Bild.
 
 export const SCENES = ['land', 'sea', 'air', 'winter', 'beach'] as const; // Bühne des Startbildschirms
-export type SceneKind = (typeof SCENES)[number] | 'dawn'; // dawn: Morgen nach dem Krieg, für Frieden und Sieg
+export type SceneKind = (typeof SCENES)[number] | 'dawn' | 'nuke'; // dawn: Morgen nach dem Krieg, für Frieden und Sieg; nuke: Atomschlag
 
 interface Mood { sky: [number, string][]; disc: [string, string]; line: string; far: string; mid: string; near: string; haze: string; smoke: string }
 const MOOD: Record<SceneKind, Mood> = {
@@ -12,6 +12,7 @@ const MOOD: Record<SceneKind, Mood> = {
   air: { sky: [[0, '#0d0f20'], [0.45, '#2b1e38'], [0.75, '#7a2f3a'], [1, '#d9603c']], disc: ['#f7d9a6', '#c95a3d'], line: 'rgba(70,16,30,.42)', far: '#612c3b', mid: '#2e1a2c', near: '#0b0c18', haze: 'rgba(225,96,58,.30)', smoke: '#1a1220' },
   winter: { sky: [[0, '#101a34'], [0.4, '#34466c'], [0.72, '#8291ae'], [1, '#e3cfcb']], disc: ['#fff6ea', '#e9b9ae'], line: 'rgba(86,72,104,.32)', far: '#7f8eab', mid: '#aebbd0', near: '#101a2c', haze: 'rgba(226,222,232,.40)', smoke: '#2b3650' },
   beach: { sky: [[0, '#0d1b26'], [0.42, '#26444c'], [0.74, '#7d8a72'], [1, '#e6c37c']], disc: ['#fbedbd', '#e2b566'], line: 'rgba(84,76,36,.36)', far: '#5d7168', mid: '#2c454c', near: '#0b1519', haze: 'rgba(230,206,140,.32)', smoke: '#15252b' },
+  nuke: { sky: [[0, '#120a14'], [0.45, '#43182a'], [0.78, '#a33a2c'], [1, '#f0a24e']], disc: ['#f6c98a', '#b8452f'], line: 'rgba(70,16,20,.42)', far: '#6a2a2c', mid: '#331722', near: '#0d0a12', haze: 'rgba(255,150,70,.42)', smoke: '#1c0f17' },
   dawn: { sky: [[0, '#1c3a5c'], [0.45, '#5b87a0'], [0.78, '#e2c68f'], [1, '#f9e6b8']], disc: ['#fffbe9', '#f7d488'], line: 'rgba(120,96,50,.34)', far: '#8a9c8c', mid: '#4d6b62', near: '#14283a', haze: 'rgba(255,236,190,.42)', smoke: '#e9e2cf' },
 };
 const GOLD = '#e6b93f';
@@ -279,6 +280,8 @@ export class Scene {
       for (let i = 0; i < 46; i++) { const x = w * hash(i * 1.9 + 4); at(c, x, ridgeY(x, f.gy + 10 * f.u, 18 * f.u, 5.2) + 3 * f.u, (0.34 + 0.4 * hash(i * 3.1)) * f.u, () => fir(c, '#4a5a78', '#c2cddd')); }
     } else if (kind === 'beach') {
       ridge(c, w, h, f.gy - 6 * f.u, 26 * f.u, 0.2, m.far);
+    } else if (kind === 'nuke') {
+      ruins(c, -20, w + 20, f.gy, f.u * 0.62, 57, m.far, '#ffc070');
     } else if (kind === 'air') {
       ruins(c, -20, w + 20, f.gy, f.u * 0.72, 71, m.far, '#ffb060');
       ruins(c, -40, w + 20, f.gy + 26 * f.u, f.u * 1.12, 17, m.mid, '#ff9a4a');
@@ -293,7 +296,7 @@ export class Scene {
     const { f } = this;
     c.save(); c.globalAlpha = alpha; c.drawImage(this.back, 0, 0, f.w, f.h); c.restore();
     c.save(); c.lineCap = 'round';
-    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else this.dawn(c, t);
+    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else if (this.kind === 'nuke') this.nuke(c, t); else this.dawn(c, t);
     c.restore();
   }
 
@@ -369,6 +372,30 @@ export class Scene {
     c.fillStyle = '#fff';
     for (let i = 0; i < 230; i++) { const d = 0.4 + 1.1 * hash(i * 1.3), x = (hash(i * 7.1) * (w + 80) + t * 34 * d + Math.sin(t * 0.8 + i) * 12) % (w + 40) - 20, y = (hash(i * 3.7) * h + t * 46 * d * Math.max(0.8, u)) % h, r = d * 1.5 * Math.max(0.8, u); c.globalAlpha = 0.3 + 0.35 * d; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
     c.globalAlpha = 1;
+  }
+
+  private nuke(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy, cx } = f, m = MOOD.nuke, x = cx, z = f.r / 235, top = gy - 300 * z, rise = 1 + 0.03 * Math.sin(t * 0.3);
+    meridian(c, f);
+    c.globalCompositeOperation = 'lighter'; blob(c, '#ff7a35', x, gy - 120 * z, 420 * z, 0.45 + 0.05 * Math.sin(t * 2)); c.globalCompositeOperation = 'source-over';
+    // Stiel: aufsteigender Rauch, unten breit, in der Mitte schmal
+    for (let i = 0; i < 44; i++) { const k = (i / 44 + t * 0.03) % 1, q = 30 + 70 * (1 - k) ** 3 + 26 * k ** 4, side = Math.sin(i * 2.4 + t * 0.15); blob(c, i % 3 ? '#5a2024' : '#e0672f', x + side * q * 0.5 * z, gy - k * 280 * z, q * z, i % 3 ? 0.62 : 0.4); }
+    // Staubring am Boden
+    for (let i = 0; i < 30; i++) { const a = i / 30 - 0.5; blob(c, i % 2 ? '#7a3027' : '#3a1820', x + a * 620 * z + Math.sin(t * 0.3 + i) * 8 * z, gy + (4 - 12 * hash(i)) * z, (34 + 26 * hash(i * 3)) * z, 0.55); }
+    // Hut: dunkle Ballen außen, Glut von unten
+    for (let i = 0; i < 60; i++) {
+      const a = i * 2.39996 + t * 0.03, d = Math.sqrt(i / 60), px = x + Math.cos(a) * d * 190 * z * rise, py = top + Math.sin(a) * d * 74 * z - (1 - d) * 40 * z, low = Math.sin(a) * d;
+      blob(c, low > 0.25 ? '#f08a3c' : i % 4 === 0 ? '#a8432c' : '#43181f', px, py, (62 - 18 * d) * z * rise, low > 0.25 ? 0.5 : 0.8);
+    }
+    c.globalCompositeOperation = 'lighter'; blob(c, '#ffb45a', x, top + 62 * z, 130 * z, 0.6); blob(c, '#fff0c8', x, gy - 18 * z, 90 * z, 0.5 + 0.1 * Math.sin(t * 5)); c.globalCompositeOperation = 'source-over';
+    // Ringwolke um den Stiel
+    c.strokeStyle = 'rgba(255,226,190,.42)'; c.lineWidth = 7 * z; c.beginPath(); c.ellipse(x, gy - 176 * z, 128 * z, 15 * z, 0, 0, 7); c.stroke();
+    ruins(c, -40, w + 20, gy + 30 * u, u * 0.95, 88, m.mid, '#ff9a4a');
+    c.fillStyle = m.mid; c.fillRect(0, gy + 29 * u, w, h);
+    const g = (v: number) => ridgeY(v, gy + 66 * u, 18 * u, 1.1);
+    for (const [dx, pose] of [[-300, 0], [-346, 1], [250, 0]]) { const px = cx + dx * u; if (px > 0 && px < w) at(c, px, g(px) + 3 * u, 1.2 * u, () => soldier(c, m.near, 0.4, pose), dx < 0 ? false : true); }
+    ridge(c, w, h, gy + 66 * u, 18 * u, 1.1, m.near);
+    embers(c, f, t, 90);
   }
 
   private beach(c: Ctx, t: number): void {

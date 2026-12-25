@@ -6,10 +6,10 @@ import '@fontsource/barlow-semi-condensed/latin-ext-400.css';
 import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
-import { cellLat } from './sim/grid';
 import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
 import { cityView } from './ui/cityview';
+import { snowy } from './ui/season';
 import { plotCardHtml } from './ui/plot';
 import { needCard } from './ui/need';
 import { captureCard } from './ui/capture';
@@ -292,8 +292,7 @@ let dilemmaPaused = false; // nach der Wahl geht es im alten Tempo weiter
 /** Bild zum Kriegsschauplatz: Landung ohne gemeinsame Grenze, Schnee im Winter der höheren Breiten, sonst Panzer. */
 function warScene(by: number, on: number): SceneKind {
   if (!borderLand(s, by, on).length) return 'beach';
-  const lat = cellLat((s.countries[on].capital / s.W) | 0, s.H), month = +dateOf(s).slice(5, 7);
-  return Math.abs(lat) > 40 && (lat > 0 ? month === 12 || month < 3 : month > 5 && month < 9) ? 'winter' : 'land';
+  return snowy(s, s.countries[on].capital) ? 'winter' : 'land';
 }
 /** Eilmeldungen: nur Ereignisse, die dich betreffen, und Atomschläge irgendwo auf der Welt. */
 function bulletin(e: GameEvent, p: number): void {
@@ -318,7 +317,7 @@ function bulletin(e: GameEvent, p: number): void {
   else if (e.type === 'rival' && e.on && e.to === p) show('winter', t('bl_rival', { c: name(e.from) }), t('bl_rivalText'), [e.from, p], true);
   else if (e.type === 'era' && e.what === 'legacy') show('dawn', t('bl_era', { id: t('er_' + e.id) }), t('bl_eraText', { n: e.place }), [p], false);
   else if (e.type === 'era' && e.what === 'title' && e.country === p) show('dawn', t('bl_title', { id: t('er_' + e.id) }), t('bl_titleText'), [p], false);
-  else if (e.type === 'strike' && e.kind === 'nuke' && !e.shot) show('air', t('bl_nuke', { c: name(e.on) }), t('bl_nukeText', { c: name(e.by) }), [e.by, e.on], true);
+  else if (e.type === 'strike' && e.kind === 'nuke' && !e.shot) show('nuke', t('bl_nuke', { c: name(e.on) }), t('bl_nukeText', { c: name(e.by) }), [e.by, e.on], true);
 }
 function capitalName(c: number): string {
   const i = s.cities ? cityAt(s, s.countries[c].capital) : -1;
@@ -1678,7 +1677,7 @@ function startPanel(): string {
       <div class="row"><button data-a="random">${icon('RefreshCw')}${esc(t('randomPick'))}</button></div></div>`;
   }
   const d = difficulty(c), st = s.stats[c], at = s.cities?.findIndex((x) => x.cell === s.countries[c].capital) ?? -1, home = s.cities?.[at];
-  const view1 = home ? `<figure class="home">${cityView(home, harborCell(s, at) >= 0, '')}<figcaption>${esc(home[lang()])}</figcaption></figure>` : '';
+  const view1 = home ? `<figure class="home">${cityView(home, harborCell(s, at) >= 0, '', { snow: snowy(s, home.cell) })}<figcaption>${esc(home[lang()])}</figcaption></figure>` : '';
   return `<div class="start">${view1}<h2>${flagHtml(s.countries[c], 'huge')}<span>${esc(name(c))}<b class="diff ${d}">${esc(t('diff_' + d))}</b></span></h2>
     <dl class="facts"><div><dt>${esc(t('pop'))}</dt><dd>${fmt(st.pop)}</dd></div><div><dt>${esc(t('income'))}</dt><dd>${fmt(st.income)}</dd></div><div><dt>${esc(t('neighbors'))}</dt><dd>${st.neighbors.length}</dd></div></dl>
     <div class="opts">${goalPicker(c)}</div><div class="row cta"><button data-a="play" data-v="${c}" aria-pressed="true">${icon('Play')}${esc(t('play', { name: name(c) }))}</button></div></div>`;
