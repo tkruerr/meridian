@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import { buildScenario } from '../src/data/scenario';
+import { applyCommand, askChance, ASKS, createGame, FRIEND_REL, summitBlock, summitThird, summitTones, summitWish, tick, toneTaste, type Command } from '../src/sim';
+import { declareWar } from '../src/sim/actions';
+import { styleOf } from '../src/sim/ai-style';
+import { allied, relation } from '../src/sim/diplomacy';
+import { hasTruce } from '../src/sim/state';
+
+const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
+const sc = buildScenario(rd('modern'), rd('modern-extras'));
+function game(guest = 'POL') {
+  const s = createGame(sc, 3), tag = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = tag('DEU')), on = tag(guest);
+  s.countries[p].treasury = 5000;
+  return { s, p, on, k: s.countries[p], run: (c: Command) => applyCommand(s, p, c) };
+}
+describe('Gipfeltreffen', () => {
+  it('Einladung kostet Gold und hat eine lange Pause', () => {
+    const { s, on, k, run } = game();
+    expect(run({ t: 'summit', act: 'invite', target: on })).toBe(true);
+    expect(k.treasury).toBeLessThan(5000);
+    expect(summitBlock(s, on)).toBe('open');
+    expect(run({ t: 'summit', act: 'leave' })).toBe(true);
+    expect(summitBlock(s, on)).toBe('wait');
+    expect(run({ t: 'summit', act: 'say', id: 'honour' })).toBe(false);
+  });
+  it('Wer den richtigen Ton trifft, darf mehr verlangen; jeder Ton hat seinen Preis', () => {
+    for (const guest of ['POL', 'ITA', 'ESP', 'SWE', 'TUR']) {
+      const { s, p, on, k, run } = game(guest);
+      expect(run({ t: 'summit', act: 'invite', target: on })).toBe(true);
+      const before = askChance(s, 'fund'), third = summitThird(s, on);
+      for (let i = 0; i < 3; i++) {
+        const w = summitWish(s), was = [k.treasury, k.threat, k.stab ?? 60, third < 0 ? 0 : relation(s, p, third)];
+        expect(summitTones(s)).toHaveLength(3);
+        expect(summitTones(s)).toContain(w);
+        expect(run({ t: 'summit', act: 'say', id: w })).toBe(true);
+        const now = [k.treasury, k.threat, k.stab ?? 60, third < 0 ? 0 : relation(s, p, third)];
+        if (w !== 'honour') expect(now).not.toEqual(was);
+      }
+      expect(run({ t: 'summit', act: 'say', id: 'honour' })).toBe(false);
+      expect(askChance(s, 'fund')).toBeGreaterThan(before);
+      expect(askChance(s, 'ally')).toBeLessThan(askChance(s, 'friend'));
+    }
+  });
+  it('Der Charakter des Gastes entscheidet, was ankommt', () => {
+    const { s, p } = game(), by = (st: string) => s.countries.filter((c) => c.alive && c.id !== p && styleOf(s, c.id) === st).map((c) => c.id);
+    for (const c of by('trader')) expect(toneTaste(s, c, 'gift')).toBeGreaterThan(toneTaste(s, c, 'firm'));
+    for (const c of by('fortress')) expect(toneTaste(s, c, 'yield')).toBeGreaterThan(toneTaste(s, c, 'firm'));
+  });
+  it('Zusagen gelten, Absagen kosten Beziehung', () => {
+    for (const a of ASKS) for (const mood of [500, -500]) {
+      const { s, p, on, run } = game();
+      s.countries[on].treasury = 1000;
+      run({ t: 'summit', act: 'invite', target: on });
+      s.summit!.mood = mood;
+      const rel = relation(s, p, on), gold = s.countries[p].treasury;
+      expect(run({ t: 'summit', act: 'ask', id: a })).toBe(true);
+      const got = relation(s, p, on) >= rel;
+      if (!got) { expect(relation(s, p, on)).toBeLessThan(rel); continue; }
+      if (a === 'friend') expect(relation(s, p, on)).toBe(Math.min(100, rel + FRIEND_REL));
+      if (a === 'peace') { expect(hasTruce(s, p, on)).toBe(true); expect(declareWar(s, p, on)).toBe(false); }
+      if (a === 'fund') expect(s.countries[p].treasury).toBeGreaterThan(gold);
+      if (a === 'ally') expect(allied(s, p, on)).toBe(true);
+    }
+  });
+  it('endet nach der Frist von selbst', () => {
+    const { s, on, run } = game();
+    run({ t: 'summit', act: 'invite', target: on });
+    for (let i = 0; i < 35; i++) tick(s);
+    expect(s.summit).toBeUndefined();
+  });
+});

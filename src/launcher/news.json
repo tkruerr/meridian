@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-gipfel",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Gipfeltreffen",
+      "en": "Summits"
+    },
+    "text": {
+      "de": "Lade einen Staatschef ein, triff den richtigen Ton und bitte um Freundschaft, Frieden, Gold oder ein Bündnis. Jeder Ton hat seinen Preis.",
+      "en": "Invite a leader, strike the right tone and ask for friendship, peace, gold or an alliance. Every tone has its price."
+    }
+  },
+  {
     "id": "2026-12-25-gelegenheit",
     "date": "2026-12-25",
     "image": "land",
