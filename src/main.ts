@@ -1219,6 +1219,7 @@ function render() {
   pruneSel();
   // Rollposition der Fenster über den Neuaufbau retten
   const scroll = ['.winbody', '.side', '.log'].map((q) => [q, ui.querySelector(q)?.scrollTop ?? 0] as const);
+  const card = ui.querySelector('.offer:not(.fold)'), cardAt = card?.scrollTop ?? 0, cardName = card?.querySelector('b')?.textContent;
   const parts: string[] = [];
   syncTitle();
   view.hideArmies = !started;
@@ -1269,6 +1270,8 @@ function render() {
   if (savesOpen) parts.push(savesPanel());
   ui.innerHTML = parts.join('');
   for (const [q, y] of scroll) if (y) { const el = ui.querySelector(q); if (el) el.scrollTop = y; }
+  // Offene Karte: Rollstand nur behalten, wenn es noch dieselbe ist
+  if (cardAt) { const el = ui.querySelector('.offer:not(.fold)'); if (el && el.querySelector('b')?.textContent === cardName) el.scrollTop = cardAt; }
   syncTopHeight();
   drawReplay();
 }
