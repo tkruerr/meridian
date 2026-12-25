@@ -1,0 +1,45 @@
+// Armeen ohne Befehl: verteidigen, angreifen oder stehen bleiben; Befehle des Spielers gehen vor.
+import fs from 'node:fs';
+import { expect, it } from 'vitest';
+import { buildScenario } from '../src/data/scenario';
+import { applyCommand, createGame, loadGame, saveGame, tick, type StandingId } from '../src/sim';
+
+const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
+const scn = buildScenario(read('modern'), read('modern-extras'));
+const war = (mode: StandingId) => {
+  const s = createGame(scn, 2), id = (t: string) => s.countries.findIndex((c) => c.tag === t);
+  s.player = id('POL');
+  for (let d = 0; d < 10; d++) tick(s);
+  applyCommand(s, id('SVK'), { t: 'declareWar', target: s.player });
+  applyCommand(s, s.player, { t: 'standing', mode });
+  return s;
+};
+const after = (mode: StandingId, days: number) => { const s = war(mode); for (let d = 0; d < days; d++) tick(s); return s; };
+
+it('verteidigen hält das Land, stehen bleiben nicht', () => {
+  const guard = after('guard', 150), near = after('near', 150);
+  expect(guard.stats[guard.player].cells).toBeGreaterThan(near.stats[near.player].cells * 1.5);
+});
+it('verteidigende Armeen gehen nicht ohne Befehl ins Feindesland', () => {
+  const s = war('guard'), svk = s.countries.findIndex((c) => c.tag === 'SVK');
+  for (let d = 0; d < 60; d++) { tick(s); for (const a of s.armies) if (a.owner === s.player && a.led && a.path.length) expect(s.core[a.path[a.path.length - 1]]).not.toBe(svk); }
+});
+it('ein eigener Marschbefehl, „Halten“ und das Kriegsende beenden das Handeln von selbst', () => {
+  const s = war('guard');
+  for (let d = 0; d < 60 && !s.armies.some((a) => a.led); d++) tick(s);
+  const a = s.armies.find((x) => x.led)!;
+  expect(a).toBeDefined();
+  applyCommand(s, s.player, { t: 'move', ids: [a.id], cell: s.countries[s.player].capital });
+  expect(a.led).toBeUndefined();
+  for (const x of s.armies) if (x.owner === s.player) { x.stance = 'hold'; x.path = []; x.next = -1; delete x.led; }
+  for (let d = 0; d < 8; d++) tick(s);
+  expect(s.armies.some((x) => x.led)).toBe(false);
+});
+it('der Auftrag gilt nur für gültige Werte und übersteht das Speichern', () => {
+  const s = war('attack');
+  expect(loadGame(saveGame(s)).standing).toBe('attack');
+  expect(applyCommand(s, s.player, { t: 'standing', mode: 'attack' })).toBe(false);
+  expect(applyCommand(s, s.player, { t: 'standing', mode: 'x' as StandingId })).toBe(false);
+  expect(applyCommand(s, s.player, { t: 'standing', mode: 'guard' })).toBe(true);
+  expect(s.standing).toBeUndefined();
+});

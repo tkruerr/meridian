@@ -119,3 +119,5 @@ export { ANGRY, BREAK, BREAK_STAB, DEMANDS, ENVY, FACTIONS, FACTION_FX, HAPPY, K
 export { BULWARK_COVER, CAMPUS_LEVEL, DEPOT_FACTOR, MARKET_MAX, MARKET_SHARE, MEETING_STAB, ROLES, ROLE_COST, ROLE_DAYS, ROLE_LOOT, ROLE_RANGE, marketGain, marketReach, roleActive, roleBlock, roleCities, roleCost, roleFx, roleSlots } from './role';
 export { OCC, OCC_IDS, SETTLED, foreignShare, settledShare } from './occupation';
 export { warMotive } from './ai-war';
+export { ledArmies } from './ai';
+export type { StandingId } from './types';

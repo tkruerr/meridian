@@ -18,6 +18,8 @@ const NAME = [...ARTICLE_NAMES.keys()].map((n) => n.replace('.', '\\.')).join('|
 const TAGS = '((?:<[^>]+>)*)', END = '(?![\\p{L}-])';
 const OWNER = new RegExp(`(?<=(?<!\\p{L})(?:${OWNED}) )von ${TAGS}(${NAME})${END}`, 'gu');
 const AFTER = new RegExp(`(?<![\\p{L}-])(von|aus|mit|in|zu|bei|gegenüber|nach|gegen|für|durch|um|auf|an|ohne|über) ${TAGS}(${NAME})${END}`, 'giu');
+// „Du hast Slowakei den Krieg erklärt“ → „Du hast der Slowakei den Krieg erklärt“
+const TO = new RegExp(`(?<=(?<!\\p{L})(?:erklärt|erklären|hast|hat|haben) )${TAGS}(${NAME})(?=(?:<[^>]+>)* den Krieg(?!\\p{L}))`, 'gu');
 const FIRST = new RegExp(`(^|[.!?:] )${TAGS}(${NAME})(?=(?:<[^>]+>)* \\p{Ll})`, 'gu');
 // Mehrzahl am Satzanfang: Aus „USA hat dir den Krieg erklärt“ wird „Die USA haben dir den Krieg erklärt“.
 const IRREGULAR: Record<string, string> = {
@@ -55,6 +57,7 @@ export function withArticles(text: string): string {
       if (word !== low) out = out[0].toUpperCase() + out.slice(1);
       return `${out} ${tags}${n}${n === 'Niederlande' && DATIVE.has(low) ? 'n' : ''}`;
     })
+    .replace(TO, (_, tags: string, n: string) => `${DAT[ARTICLE_NAMES.get(n)!]} ${tags}${n}${n === 'Niederlande' ? 'n' : ''}`)
     .replace(FIRST, (all, start: string, tags: string, n: string) => { const g = ARTICLE_NAMES.get(n)!; return g === 'p' ? all : `${start}${tags}${g === 'f' ? 'Die' : 'Der'} ${n}`; })
     .replace(MANY, many);
 }

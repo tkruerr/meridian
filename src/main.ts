@@ -16,6 +16,7 @@ import { plotCardHtml } from './ui/plot';
 import { needCard } from './ui/need';
 import { captureCard } from './ui/capture';
 import { thirdButton } from './ui/third';
+import { standingHtml } from './ui/standing';
 import { openingCard, raceCard } from './ui/race';
 import { coldSituation, crisisCard } from './ui/cold';
 import { pinchCard, squeezeCard, squeezeSituation } from './ui/tradewar';
@@ -2246,7 +2247,7 @@ function warList(): string {
     return `<li><button class="link" data-a="pick" data-v="${e}">${flagHtml(s.countries[e])}${esc(name(e))}</button><span class="${cls}" title="${esc(t('warScoreHint'))}">${v > 0 ? '+' : ''}${v}</span><i class="lead ${v < 0 ? 'low' : ''}"><i style="width:${Math.min(50, Math.abs(v) / 2)}%"></i></i></li>`;
   });
   const all = wars.length > 1 ? `<div class="row"><button data-a="peaceAll" title="${esc(t('peaceAllHint'))}">${icon('Handshake')}${esc(t('peaceAll'))}</button></div>` : '';
-  return `<h2>${icon('Swords')}${esc(t('yourWars', { n: wars.length }))}</h2><ul class="wars">${rows.join('')}</ul>${all}`;
+  return `<h2>${icon('Swords')}${esc(t('yourWars', { n: wars.length }))}</h2><ul class="wars">${rows.join('')}</ul>${all}${standingHtml(winCtx())}`;
 }
 
 const relHint = (base: number) => t('relBaseHint', { v: (base > 0 ? '+' : '') + base, what: t(base >= 8 ? 'relBase_friend' : base <= -8 ? 'relBase_rival' : 'relBase_none') });

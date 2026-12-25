@@ -100,7 +100,7 @@ function setSail(s: GameState, big: boolean): boolean {
   if (!atWar(s, s.player, b.foe) || sea < 0 || k.treasury < pay) return false;
   const go = beachForce(s, big).filter((a) => orderMove(s, a, sea));
   if (go.length < BEACH_MIN) return false;
-  for (const a of go) { delete a.auto; delete a.focus; }
+  for (const a of go) { delete a.auto; delete a.focus; delete a.led; }
   k.treasury -= pay;
   const days = Math.max(...go.map((a) => a.path.length + 1)) / SPEED_SEA;
   b.ids = go.map((a) => a.id);
