@@ -71,6 +71,7 @@ import { defaultLoan, forgive, lend, loanWar, repay } from './loan';
 import { showdownAct, type ShowdownAct } from './showdown';
 import { setMotto } from './year';
 import { promote } from './career';
+import { giveLore, meetFallen } from './legend';
 import { answerEvent } from './answer';
 import { setWarAim } from './waraim';
 import { noteEnd, noteLand, setAftermath } from './aftermath';
@@ -86,7 +87,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
+import type { FallenAct, LoreId, AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -222,6 +223,8 @@ export type Command =
   | { t: 'answerYield'; yes: boolean }
   | { t: 'plea'; target: number; foe: number }
   | { t: 'motto'; id: MottoId | 'none' }
+  | { t: 'lore'; id: number; pick: LoreId | 'cadre' }
+  | { t: 'fallen'; act: FallenAct }
   | { t: 'promote'; id: number; pick: GeneralTrait | 'honour' }
   | { t: 'answer'; id: string }
   | { t: 'aftermath'; id: AfterId | 'none' }
@@ -311,6 +314,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'rouse': return who === s.player && rouse(s);
     case 'convoy': return who === s.player && meetConvoy(s, cmd.act);
     case 'bubble': return who === s.player && meetBubble(s, cmd.act);
+    case 'lore': return who === s.player && giveLore(s, cmd.id, cmd.pick);
+    case 'fallen': return who === s.player && meetFallen(s, cmd.act);
     case 'captive': return who === s.player && meetCaptive(s, cmd.act);
     case 'wedge': return who === s.player && meetWedge(s, cmd.act);
     case 'pinch': return who === s.player && meetPinch(s, cmd.act);
@@ -1089,6 +1094,8 @@ export function mergeArmies(s: GameState, who: number, ids: number[]): boolean {
     host.morale = (host.morale * host.strength + other.morale * other.strength) / total;
     if (host.xp || other.xp) host.xp = ((host.xp ?? 0) * host.strength + (other.xp ?? 0) * other.strength) / total;
     if (other.gen && (!host.gen || other.gen.xp > host.gen.xp)) host.gen = other.gen; // der erfahrenere General führt
+    if (other.lore && !host.lore) host.lore = other.lore;
+    if (host.lore) delete host.hon; else if ((other.hon?.n ?? 0) > (host.hon?.n ?? 0)) host.hon = other.hon;
     host.strength = total;
     if (other.rest) host.rest = host.rest && host.rest !== other.rest ? Math.max(host.rest, other.rest, s.day + 1) : other.rest; // wer schläft, hält alle auf
     if (other.merc) host.merc = true; // Söldner im Verband: ganzer Verband zahlt Söldnerunterhalt
@@ -1104,7 +1111,8 @@ export function splitArmy(s: GameState, who: number, id: number): boolean {
   const half = Math.floor(a.strength / 2);
   a.strength -= half;
   const twin: Army = { ...a, ...(a.op ? { op: { ...a.op } } : {}), id: s.nextArmyId++, strength: half, path: [], next: -1, progress: 0 };
-  delete twin.gen; // der General bleibt bei seiner Armee
+  delete twin.lore; delete twin.hon;
+  delete twin.gen; // General und Name bleiben bei seiner Armee
   s.armies.push(twin);
   return true;
 }

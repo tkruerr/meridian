@@ -1,6 +1,7 @@
 // Fenster der Erweiterung: Forschung, Städte, Handel, Staat, Militär, Geheimdienst, Weltrat, Weltwunder, Aufträge.
 // Reine Darstellung aus dem Spielstand. Knöpfe tragen ihren Befehl als data-cmd (siehe main.ts).
 
+import { loreHtml } from './legend';
 import { rolePick, roleSummary, roleTag } from './role';
 import { artHtml, headArt, missionHtml, planHtml, techHtml } from './art';
 import { plenaryHtml } from './plenary';
@@ -249,7 +250,7 @@ function military(c: WinCtx): string {
   }).join('');
   return `${(k.blockade ?? 0) > 0.005 ? hint(c, t('blockaded', { v: Math.round(k.blockade! * 100) }), 'bad') : ''}<ul class="rows">${units}</ul>${hint(c, t('combined'))}
     <h3>${esc(t('generals', { n: generalCount(s, p), max: generalSlots(s, p) }))}</h3>${gens ? `<ul class="rows">${gens}</ul>` : hint(c, t('genNone'))}${picked.length === 1 && !picked[0]!.gen ? generalPicker(c, picked[0]!.id) : ''}${hint(c, t('genHint'))}
-    ${forgeHtml(c)}${restHtml(c)}${drillHtml(c)}
+    ${loreHtml(c)}${forgeHtml(c)}${restHtml(c)}${drillHtml(c)}
     <h3>${esc(t('weapons'))}</h3><ul class="rows">${arms}</ul>`;
 }
 
