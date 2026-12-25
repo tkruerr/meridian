@@ -315,7 +315,7 @@ function bulletin(e: GameEvent, p: number): void {
   else if (e.type === 'rival' && e.on && e.to === p) show('winter', t('bl_rival', { c: name(e.from) }), t('bl_rivalText'), [e.from, p], true);
   else if (e.type === 'era' && e.what === 'legacy') show('dawn', t('bl_era', { id: t('er_' + e.id) }), t('bl_eraText', { n: e.place }), [p], false);
   else if (e.type === 'era' && e.what === 'title' && e.country === p) show('dawn', t('bl_title', { id: t('er_' + e.id) }), t('bl_titleText'), [p], false);
-  else if (e.type === 'strike' && e.kind === 'nuke' && !e.shot) show('air', t('bl_nuke', { c: name(e.on) }), t('bl_nukeText', { c: name(e.by) }), [e.by, e.on], true);
+  else if (e.type === 'strike' && e.kind === 'nuke' && !e.shot) show('nuke', t('bl_nuke', { c: name(e.on) }), t('bl_nukeText', { c: name(e.by) }), [e.by, e.on], true);
 }
 function capitalName(c: number): string {
   const i = s.cities ? cityAt(s, s.countries[c].capital) : -1;
