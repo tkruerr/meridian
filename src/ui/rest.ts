@@ -1,6 +1,7 @@
 // Kaserne: Abschnitt im Militärfenster, Knopf an der gewählten Armee und Zeile in der Lage.
 
 import { drowsy, enemiesOf, REST_FIGHT, REST_UPKEEP, restBlock, resting, restLure, rouseCost, WAKE_DAYS, type GameState } from '../sim';
+import { artHtml } from './art';
 import { t } from './i18n';
 import type { WinCtx } from './windows';
 
@@ -20,7 +21,7 @@ export function restHtml(c: WinCtx): string {
     sleep.length ? `<button ${cmd(c, { t: 'rest', on: false })}>${c.icon('Flag')}<span>${esc(t('rs_up'))}</span></button>` : '',
     list.length ? `<button ${cmd(c, { t: 'rouse' })} ${poor ? 'disabled' : ''} title="${esc(poor ? t('pe_no_gold', { v: c.fmt(v) }) : '')}">${c.icon('Coins')}<span>${esc(t('rs_rouse', { v: c.fmt(v) }))}</span></button>` : '',
   ].join('');
-  return `<h3>${esc(t('rs'))}</h3>${now ? `<p>${esc(now)}</p>` : ''}<p class="hint">${esc(t('rs_hint', nums()))}</p>${lure >= 0 ? `<p class="hint bad">${esc(t('rs_lure', { c: c.name(lure) }))}</p>` : ''}<div class="row">${btns}</div>`;
+  return `<h3>${esc(t('rs'))}</h3><ul class="rows"><li>${artHtml('camp')}<span class="grow">${now ? `<b>${esc(now)}</b>` : ''}<small>${esc(t('rs_hint', nums()))}</small></span></li></ul>${lure >= 0 ? `<p class="hint bad">${esc(t('rs_lure', { c: c.name(lure) }))}</p>` : ''}<div class="row">${btns}</div>`;
 }
 /** Knopf für die gewählten Armeen. */
 export function restButton(c: WinCtx, list: Army[]): string {

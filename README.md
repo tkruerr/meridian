@@ -1,6 +1,15 @@
-# meridian
+# Meridian
 
-Echtzeit-Weltstrategie im Browser (Hobbyprojekt). TypeScript, Vite, PixiJS.
+![Startbildschirm: Truppen landen vor einer Weltkugel im Abendlicht](docs/bilder/start.webp)
+
+Echtzeit-Weltstrategie im Browser: Du führst eines von 199 Ländern durch Krieg, Handel und Diplomatie. Hobbyprojekt mit TypeScript, Vite und PixiJS.
+
+| | |
+|---|---|
+| ![Europa bei Nacht mit leuchtenden Städten](docs/bilder/nacht.webp) | ![Front mit Schützengräben und verbrannter Erde](docs/bilder/front.webp) |
+| Nachts leuchten die Städte. | An der Front brennt die Erde. |
+| ![Mitteleuropa mit bunten Wäldern im Herbst](docs/bilder/herbst.webp) | ![Konstruktionsbüro mit der Blaupause eines Gewehrs](docs/bilder/konstruktion.webp) |
+| Die Wälder folgen den Jahreszeiten. | Im Konstruktionsbüro entwirfst du eigene Ausrüstung. |
 
 ## Loslegen
 

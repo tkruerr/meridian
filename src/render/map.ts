@@ -712,9 +712,12 @@ export class MapView {
       if (scale > 2.4 && !this.low && (stacks.get(`${a.owner}|${a.cell}|${a.next}`) ?? 1) > 0) {
         const to = a.next >= 0 ? a.next : a.cell, foe = a.battle ? s.armies.find((b) => b.battle && b.owner !== a.owner && Math.abs((b.cell % W) - (a.cell % W)) < 2 && Math.abs(Math.floor(b.cell / W) - Math.floor(a.cell / W)) < 2) : undefined;
         const face = ((foe ? foe.cell : to) % W) < a.cell % W ? -1 : 1;
-        drawTroops(g, a, x, y + r * 0.95, r, (0.7 + scale * 0.22 + Math.max(0, scale - 3) * 0.1) / scale, tint(s.countries[a.owner].color, 0.78), ARMY_SIZE, face, !!foe, !s.terrain[a.cell]);
+        if (a.rest && a.kind !== 'fleet') camp(g, x, y + r * 1.5, r, tint(s.countries[a.owner].color, 0.78));
+        else drawTroops(g, a, x, y + r * 0.95, r, (0.7 + scale * 0.22 + Math.max(0, scale - 3) * 0.1) / scale, tint(s.countries[a.owner].color, 0.78), ARMY_SIZE, face, !!foe, !s.terrain[a.cell]);
       }
       unitCounter(g, a, x, y, r, s.countries[a.owner].color, mine, alpha, r * scale);
+      // Kaserne: ein Zelt sitzt auf dem Schild
+      if (a.rest && mine && a.kind !== 'fleet' && scale > 0.25) tent(g, x - r * 0.9, y - r * 0.92, r * 0.62, 0xe9dfc6);
       // Eingegraben: Wall aus Sandsäcken vor dem Schild, dichter mit der Zeit
       if ((a.dig ?? 0) > 0.15 && r * scale >= 5) {
         const n = 3 + Math.round((a.dig ?? 0) * 4);
@@ -775,6 +778,20 @@ export class MapView {
     }
     for (let k = badge; k < this.badgePool.length; k++) this.badgePool[k].visible = false;
   }
+}
+
+/** Zelt mit offenem Eingang; x, y ist die Mitte der Grundlinie, k die halbe Breite. */
+function tent(g: Graphics, x: number, y: number, k: number, color: number): void {
+  g.poly([x - k, y, x, y - k * 1.25, x + k, y]).fill({ color }).stroke({ color: INK, width: k * 0.16, join: 'round' });
+  g.poly([x - k * 0.28, y, x, y - k * 0.8, x + k * 0.28, y]).fill({ color: INK });
+}
+/** Lager neben dem Schild einer ruhenden Armee: drei Zelte um ein Feuer. */
+function camp(g: Graphics, x: number, y: number, r: number, color: number): void {
+  tent(g, x - r * 2.1, y - r * 0.7, r * 0.7, color); tent(g, x + r * 2.1, y - r * 0.6, r * 0.7, color);
+  g.circle(x - r * 0.1, y + r * 0.75, r * 1.1).fill({ color: 0xffa94d, alpha: 0.16 }).circle(x - r * 0.1, y + r * 0.75, r * 0.55).fill({ color: 0xffd38a, alpha: 0.3 });
+  tent(g, x - r * 1.35, y + r * 0.8, r * 0.85, color);
+  g.poly([x - r * 0.32, y + r * 0.85, x - r * 0.2, y + r * 0.4, x - r * 0.08, y + r * 0.6, x + r * 0.02, y + r * 0.2, x + r * 0.18, y + r * 0.85]).fill({ color: 0xff9a3c });
+  tent(g, x + r * 1.15, y + r * 0.85, r * 0.85, color);
 }
 
 const center = (cell: number, W: number): [number, number] => [((cell % W) + 0.5) * CELL, (Math.floor(cell / W) + 0.5) * CELL];
