@@ -547,6 +547,7 @@ export const deFront = {
   trBest: 'Bestes Paket', ripe_weary: 'Dein Volk ist kriegsmüde.', ripe_stab: 'Der Krieg macht dein Land unruhig.', ripe_money: 'Der Krieg kostet mehr, als du einnimmst.', ripe_many: 'Ein Feind weniger hilft an den anderen Fronten.', ripe_long: 'Der Krieg dauert schon über ein Jahr.', ripe_rich: 'Du hast klar die Oberhand.',
   ripe_deal: 'Jetzt würde {{c}} einen guten Frieden unterschreiben: {{list}}.', ripe_plain: 'Jetzt würde {{c}} Frieden schließen.',
   ofMore: 'Mehr fordern', ofMoreTip: 'Der Gegner würde auch einen besseren Vertrag für dich unterschreiben.',
+  spend_research: 'Gold liegt brach. Hier klicken und mehr für Forschung ausgeben ({{g}} am Tag, {{v}} % schneller).', spend_project: 'Gold liegt brach. Hier klicken und das Großprojekt „{{what}}“ beginnen ({{g}} Gold).', spend_wonder: 'Gold liegt brach. Hier klicken und das Weltwunder „{{what}}“ bauen ({{g}} Gold).', spend_loan: 'Gold liegt brach. Hier klicken und einen Kredit vergeben ({{c}}, {{g}} Gold, dafür {{v}} Gold Zinsen).',
 };
 
 export const enFront: typeof deFront = {
@@ -1096,4 +1097,5 @@ export const enFront: typeof deFront = {
   trBest: 'Best package', ripe_weary: 'Your people are tired of war.', ripe_stab: 'The war is making your country restless.', ripe_money: 'The war costs more than you earn.', ripe_many: 'One enemy fewer helps on the other fronts.', ripe_long: 'The war has lasted more than a year.', ripe_rich: 'You clearly have the upper hand.',
   ripe_deal: '{{c}} would now sign a good peace: {{list}}.', ripe_plain: '{{c}} would now make peace.',
   ofMore: 'Ask for more', ofMoreTip: 'The enemy would also sign a better treaty for you.',
+  spend_research: 'Gold is lying idle. Click here to spend more on research ({{g}} a day, {{v}}% faster).', spend_project: 'Gold is lying idle. Click here to start the great project {{what}} ({{g}} gold).', spend_wonder: 'Gold is lying idle. Click here to build the wonder {{what}} ({{g}} gold).', spend_loan: 'Gold is lying idle. Click here to grant a loan: {{c}} borrows {{g}} gold and pays {{v}} gold in interest.',
 };

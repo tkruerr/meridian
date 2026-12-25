@@ -1,7 +1,7 @@
 // Abhilfe per Klick für die Warnungen unter „Lage“: Rohstoffe einkaufen, das Land beruhigen, die Kasse sanieren.
 // Jeder Vorschlag ist eine Liste von Befehlen, die sich jetzt auch wirklich ausführen lassen.
 
-import { COURSES, MAX_IMPORTS, OCC, RALLY_AMOUNT, TAX, canCourse, canRally, courseCost, enemiesOf, foreignShare, goodsBlock, occOf, rallyCost, relation, resPrice, restBlock, stabTarget, surplus, type Command, type GameState, type Res } from '../sim';
+import { PROJECTS, RES_BUDGET, WONDERS, WONDER_DAYS, canBuild, creditsOf, loanBlock, loanRate, loanSum, projectCost, rivalDone, stability, wonderBlock, wonderCost, COURSES, MAX_IMPORTS, OCC, RALLY_AMOUNT, TAX, canCourse, canRally, courseCost, enemiesOf, foreignShare, goodsBlock, occOf, rallyCost, relation, resPrice, restBlock, stabTarget, surplus, type ProjectId, type Command, type GameState, type Res } from '../sim';
 import { neighborRisk } from './advice';
 
 export interface Remedy { id: string; cmds: Command[]; v: number; cost: number; n: number }
@@ -48,4 +48,31 @@ export function purseRemedy(s: GameState, p: number): Remedy | null {
   // Neben einem viel stärkeren Nachbarn bleibt das Heer lieber wach, solange Steuern reichen
   if (!up || (rest && !neighborRisk(s, p))) return rest;
   return { id: 'raise', cmds: [{ t: 'tax', v: tax + 1 }], v: Math.round(((TAX[tax + 1].income ?? 0) - (TAX[tax].income ?? 0)) * 100), cost: 0, n: 1 };
+}
+
+export const SPEND_LOANS = 3; // mehr Schuldner auf einmal schlägt die Lage nicht vor
+export const SPEND_DAYS = 45; // ab so vielen Tagen Einkommen in der Kasse liegt Gold brach
+const PROJECT_ORDER: readonly ProjectId[] = ['trade', 'reform', 'academy', 'fortress', 'levy'];
+const WONDER_FIRST = ['expo', 'canal']; // bringen selbst wieder Gold
+export interface Spend { id: 'research' | 'project' | 'wonder' | 'loan'; what: string; target: number; cmds: Command[]; cost: number; gain: number }
+/** Wohin mit dem übrigen Gold? Forschung, ein Großprojekt, ein Weltwunder, zuletzt ein Kredit mit Zinsen. */
+export function bestSpend(s: GameState, p: number): Spend | null {
+  const k = s.countries[p], st = s.stats[p], inc = Math.max(0.05, st.income);
+  if (!s.cities || k.treasury < SPEND_DAYS * inc || enemiesOf(s, p).length) return null;
+  const b = k.resBudget ?? 0;
+  if (k.research && b < RES_BUDGET.length - 1 && st.upkeep + (RES_BUDGET[b + 1].cost - RES_BUDGET[b].cost) * inc < 0.85 * inc) return { id: 'research', what: '', target: -1, cmds: [{ t: 'resBudget', level: b + 1 }], cost: (RES_BUDGET[b + 1].cost - RES_BUDGET[b].cost) * inc, gain: Math.round((RES_BUDGET[b + 1].f / RES_BUDGET[b].f - 1) * 100) };
+  const pr = PROJECT_ORDER.find((x) => PROJECTS.includes(x) && canBuild(s, p, x));
+  if (pr) return { id: 'project', what: pr, target: -1, cmds: [{ t: 'build', project: pr }], cost: projectCost(s, p), gain: 0 };
+  // Kein Wunder, das ein anderer sicher früher fertig hat: Dann wäre das Gold weg
+  const w = WONDERS.filter((x) => wonderBlock(s, p, x.id) === '' && rivalDone(s, p, x.id) > s.day + WONDER_DAYS).sort((x, y) => Number(WONDER_FIRST.includes(y.id)) - Number(WONDER_FIRST.includes(x.id)))[0];
+  if (w) return { id: 'wonder', what: w.id, target: -1, cmds: [{ t: 'wonder', id: w.id }], cost: wonderCost(s, p), gain: 0 };
+  if (creditsOf(s, p).length >= SPEND_LOANS) return null;
+  let best: Spend | null = null;
+  for (const c of s.countries) for (const size of [2, 1, 0]) {
+    if (c.id === p || !c.alive || stability(s, c.id) < 50 || relation(s, p, c.id) < 0 || enemiesOf(s, c.id).length || loanBlock(s, p, c.id, size) !== '') continue;
+    const sum = loanSum(s, c.id, size), gain = sum * loanRate(s, p, c.id, size);
+    if (sum > 0.5 * k.treasury || (best && gain <= best.gain)) continue;
+    best = { id: 'loan', what: '', target: c.id, cmds: [{ t: 'lend', target: c.id, size }], cost: sum, gain };
+  }
+  return best && best.gain >= 5 * inc ? best : null;
 }
