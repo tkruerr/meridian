@@ -1,3 +1,11 @@
+import '@fontsource/barlow-semi-condensed/latin-400.css';
+import '@fontsource/barlow-semi-condensed/latin-500.css';
+import '@fontsource/barlow-semi-condensed/latin-600.css';
+import '@fontsource/barlow-semi-condensed/latin-700.css';
+import '@fontsource/barlow-semi-condensed/latin-ext-400.css';
+import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
+import '@fontsource/marcellus/latin-400.css';
+import '@fontsource/marcellus/latin-ext-400.css';
 import type { AllianceAnswer } from './sim';
 import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers } from 'lucide';
 import { loadScenario } from './data/scenario';
@@ -148,6 +156,8 @@ const fileInput = Object.assign(document.createElement('input'), { type: 'file',
 async function boot() {
   initI18n();
   document.documentElement.lang = lang();
+  // Pixi zeichnet Schrift nur einmal: die Schriften müssen vorher geladen sein
+  await Promise.allSettled(['16px Marcellus', '600 16px "Barlow Semi Condensed"', '700 16px "Barlow Semi Condensed"'].map((x) => document.fonts.load(x)));
   scn = await loadScenario('modern');
   s = createGame(scn, (Date.now() % 1e9) | 0);
   await view.init(document.getElementById('map')!, s);

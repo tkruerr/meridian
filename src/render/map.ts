@@ -1,43 +1,56 @@
-// Kartendarstellung mit PixiJS: Länder als Textur (2 × 2 Pixel je Zelle, Grenzen als dunkle Kante),
-// Armeen als Kreise, Ländernamen als Text.
+// Kartendarstellung mit PixiJS: Landfläche als Shader (siehe terrain.ts), darüber Städte, Namen,
+// Truppen als taktische Zeichen wie auf einer Lagekarte und die Gefechte.
 
-import { Application, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
+import { Application, Container, Graphics, Text } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
 import { NONE, ARMY_SIZE, cityAt, type Army, type GameState, type StrikeKind } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
+import { TerrainLayer } from './terrain';
 
 export const CELL = 8; // Weltkoordinaten pro Zelle
-const SUB = 2; // Texturpixel je Zelle
-const SEA: [number, number, number] = [15, 34, 51];
-const EMPTY: [number, number, number] = [205, 210, 214];
 /** Kartenansichten, in der Reihenfolge der Taste L. */
 export const MAP_MODES = ['political', 'diplomacy', 'terrain', 'resources', 'stability', 'tech'] as const;
 export type MapMode = (typeof MAP_MODES)[number];
 type RGB = [number, number, number];
-export const RELIEF_COLORS: RGB[] = [[126, 166, 108], [142, 128, 118], [222, 196, 134], [58, 120, 78], [186, 202, 208]]; // Ebene, Gebirge, Wüste, Dschungel, Tundra
+export const RELIEF_COLORS: RGB[] = [[122, 146, 96], [128, 116, 106], [208, 182, 128], [54, 106, 72], [184, 198, 202]]; // Ebene, Gebirge, Wüste, Dschungel, Tundra
 export const RES_COLORS: RGB[] = [[242, 201, 76], [40, 40, 48], [196, 98, 66], [156, 110, 224]]; // Nahrung, Öl, Eisen, Seltene Erden
 export const HEAT: RGB[] = [[196, 72, 62], [226, 196, 110], [84, 166, 112]]; // niedrig, mittel, hoch
-const RELIEF_SHADE = [1, 0.86, 1.06, 0.93, 1.04]; // zarte Schattierung in der politischen Karte
 const CITY_ZOOM = 0.42; // ab hier erscheinen Städte
 const CITY_NAME_ZOOM = 1;
 const MAX_CITY_NAMES = 70;
 /** Kleinste gezeigte Stadt (Tsd. Einwohner) je nach Zoom. */
 const minCityPop = (scale: number) => (scale < 0.7 ? 4000 : scale < 1.1 ? 1500 : 0);
 /** Radius des Armeezeichens in Weltkoordinaten: fast gleich groß auf dem Bildschirm, unabhängig vom Zoom. */
-export const armyRadius = (men: number, scale: number) => ((4 + 5 * Math.min(1.2, Math.sqrt(scale))) / scale) * (0.75 + 0.35 * Math.min(1.6, Math.sqrt(men / 20000)));
-const MAX_LABEL_PX = 44;
+export const armyRadius = (men: number, scale: number) => ((2.4 + 7 * Math.min(1.25, Math.sqrt(scale))) / scale) * (0.75 + 0.35 * Math.min(1.6, Math.sqrt(men / 20000)));
+const FONT = 'Barlow Semi Condensed, sans-serif';
+const MAP_FONT = 'Marcellus, Georgia, serif'; // Namen auf der Karte
+const INK = 0x0b1624, IVORY = 0xf4efe3, GOLD = 0xe6b93f, FIRE = 0xee4a2c;
+const MIN_LABEL_PX = 8.5; // kleinere Namen sind nicht lesbar und bleiben weg
+/** Meere: Breite, Länge, Schriftgröße in Weltkoordinaten, Name deutsch und englisch. */
+const SEAS: [number, number, number, string, string][] = [
+  [30, -46, 84, 'Nordatlantik', 'North Atlantic'], [-26, -18, 78, 'Südatlantik', 'South Atlantic'], [8, -142, 100, 'Pazifischer Ozean', 'Pacific Ocean'],
+  [28, 164, 74, 'Nordpazifik', 'North Pacific'], [-32, -112, 80, 'Südpazifik', 'South Pacific'], [-22, 80, 88, 'Indischer Ozean', 'Indian Ocean'],
+  [-60, 40, 64, 'Südpolarmeer', 'Southern Ocean'], [82.5, 10, 46, 'Nordpolarmeer', 'Arctic Ocean'], [35, 18.2, 17, 'Mittelmeer', 'Mediterranean'],
+  [56.2, 3.4, 16, 'Nordsee', 'North Sea'], [70, 2, 30, 'Nordmeer', 'Norwegian Sea'], [43.3, 34, 14, 'Schwarzes Meer', 'Black Sea'], [15, -74, 24, 'Karibik', 'Caribbean'],
+  [25, -90, 22, 'Golf von Mexiko', 'Gulf of Mexico'], [15, 64, 28, 'Arabisches Meer', 'Arabian Sea'], [13, 88, 24, 'Golf von Bengalen', 'Bay of Bengal'],
+  [13, 114, 24, 'Südchinesisches Meer', 'South China Sea'], [40, 135, 18, 'Japanisches Meer', 'Sea of Japan'], [57, -178, 32, 'Beringmeer', 'Bering Sea'],
+  [-38, 160, 36, 'Tasmansee', 'Tasman Sea'], [59.5, -85, 24, 'Hudson Bay', 'Hudson Bay'], [57, -52, 28, 'Labradorsee', 'Labrador Sea'], [74, 40, 26, 'Barentssee', 'Barents Sea'],
+];
+const MAX_LABEL_PX = 40;
 // größte Schrift der Ländernamen auf dem Bildschirm
 
 const mineLabel = new WeakMap<Text, boolean>(); // Beschriftung des Spielerlandes
+const labelSize = new WeakMap<Text, number>(); // Schriftgröße in Weltkoordinaten
 
 export class MapView {
   app = new Application();
   viewport!: Viewport;
-  private canvas = document.createElement('canvas');
-  private ctx!: CanvasRenderingContext2D;
-  private img!: ImageData;
-  private tex!: Texture;
+  private land!: TerrainLayer;
+  private seaLabels = new Container();
+  private seaLang = '';
+  private fxG = new Graphics();
+  private fights: { x: number; y: number; big: boolean }[] = [];
   private armyG = new Graphics();
   private selG = new Graphics();
   private markG = new Graphics();
@@ -58,7 +71,6 @@ export class MapView {
   private drawnWar = -1;
   private drawnSel = -2;
   private drawnPlayer = -2;
-  private lastOwner = new Uint16Array(0);
   private armyKey = '';
   private drawnLabels = -1;
   private labelAlive = -1; // Anzahl lebender Länder beim letzten Beschriften
@@ -68,12 +80,11 @@ export class MapView {
   /** Kartenansicht: Länderfarben, Verhältnis zum Spieler, Gelände, Rohstoffe, Stabilität oder Technik. */
   mode: MapMode = 'political';
   private drawnMode = '';
-  private diploColors: [number, number, number][] | null = null;
   private drawnDiplo = -1;
   private worldW = 0;
 
   async init(host: HTMLElement, s: GameState): Promise<void> {
-    await this.app.init({ resizeTo: host, background: '#0f2233', antialias: true, preference: 'webgl' });
+    await this.app.init({ resizeTo: host, background: '#122b40', antialias: true, preference: 'webgl', resolution: Math.min(2, window.devicePixelRatio || 1), autoDensity: true });
     host.appendChild(this.app.canvas);
     const worldW = s.W * CELL, worldH = s.H * CELL;
     this.worldW = s.W;
@@ -84,15 +95,9 @@ export class MapView {
       .clamp({ direction: 'all', underflow: 'center' });
     this.app.renderer.on('resize', (w: number, h: number) => this.viewport.resize(w, h, worldW, worldH));
 
-    this.canvas.width = s.W * SUB;
-    this.canvas.height = s.H * SUB;
-    this.ctx = this.canvas.getContext('2d')!;
-    this.img = this.ctx.createImageData(this.canvas.width, this.canvas.height);
-    this.tex = Texture.from(this.canvas);
-    this.tex.source.scaleMode = 'linear'; // weiche Kanten statt Pixelklötze
-    const sprite = new Sprite(this.tex);
-    sprite.scale.set(CELL / SUB);
-    this.viewport.addChild(sprite, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.markG);
+    this.land = new TerrainLayer(s, CELL);
+    this.seaLabels.alpha = 0.5;
+    this.viewport.addChild(this.land.mesh, this.seaLabels, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG);
     this.viewport.fit(true, worldW * 0.86, worldH * 0.6);
     this.viewport.moveCenter(worldW * 0.52, worldH * 0.36);
   }
@@ -114,10 +119,13 @@ export class MapView {
       this.labelAlive = alive;
       this.drawLabels(s);
     }
+    this.land.time = (performance.now() / 1000) % 1000;
+    this.drawSeaNames();
     this.scaleLabels();
     this.drawCities(s);
     this.drawRings();
     this.drawArmies(s, selectedArmies);
+    this.drawFights();
     this.drawMarks();
   }
 
@@ -137,7 +145,7 @@ export class MapView {
     this.ringScale = scale;
     const g = this.ringG, W = this.worldW;
     g.clear();
-    for (const q of this.rings) g.circle(((q.cell % W) + 0.5) * CELL, (Math.floor(q.cell / W) + 0.5) * CELL, q.r * CELL).fill({ color: 0xffe14a, alpha: 0.05 }).stroke({ color: 0xffe14a, width: 1.5 / scale, alpha: 0.8 });
+    for (const q of this.rings) g.circle(((q.cell % W) + 0.5) * CELL, (Math.floor(q.cell / W) + 0.5) * CELL, q.r * CELL).fill({ color: GOLD, alpha: 0.05 }).stroke({ color: GOLD, width: 1.5 / scale, alpha: 0.8 });
   }
 
   citiesVisible(): boolean { return this.viewport.scale.x >= CITY_ZOOM; }
@@ -180,9 +188,10 @@ export class MapView {
           const x = ((c.cell % W) + 0.5) * CELL, y = (Math.floor(c.cell / W) + 0.5) * CELL;
           const q = (c.pop >= 5000 ? 3 : 2.2) * u;
           const mine = o === s.player;
-          if (c.b.fort) g.rect(x - q * 2, y - q * 2, q * 4, q * 4).stroke({ color: 0x0b1520, width: (0.8 + 0.5 * c.b.fort) * u, alpha: 0.8 });
-          if (cap) g.circle(x, y, q * 1.9).stroke({ color: 0x0b1520, width: 1.4 * u });
-          g.circle(x, y, q).fill({ color: mine && c.job ? 0xffe14a : 0xffffff }).stroke({ color: 0x0b1520, width: u });
+          const own = mine ? GOLD : IVORY;
+          if (c.b.fort) g.rect(x - q * 2, y - q * 2, q * 4, q * 4).stroke({ color: INK, width: (0.8 + 0.5 * c.b.fort) * u, alpha: 0.8 });
+          if (cap) g.star(x, y, 5, q * 2.3, q * 1.05).fill({ color: own }).stroke({ color: INK, width: 1.2 * u });
+          else g.circle(x, y, q).fill({ color: mine && c.job ? GOLD : IVORY }).stroke({ color: INK, width: 1.2 * u });
         }
       }
     }
@@ -199,13 +208,13 @@ export class MapView {
         .sort((p, q) => q.pop - p.pop).slice(0, MAX_CITY_NAMES);
       const boxes: [number, number, number][] = [];
       for (const c of vis) {
-        const x = ((c.cell % W) + 0.5) * CELL, y = (Math.floor(c.cell / W) + 0.5) * CELL + 9 / scale;
+        const x = ((c.cell % W) + 0.5) * CELL, y = (Math.floor(c.cell / W) + 0.5) * CELL + 13 / scale;
         const w = (c[lang].length * 6) / scale;
         if (boxes.some((q) => Math.abs(q[0] - x) < (q[2] + w) / 2 + 4 / scale && Math.abs(q[1] - y) < 13 / scale)) continue;
         boxes.push([x, y, w]);
         let tx = this.cityPool[k];
         if (!tx) {
-          tx = new Text({ text: '', style: { fontFamily: 'Barlow Semi Condensed, sans-serif', fontWeight: '600', fontSize: 12, fill: 0xffffff, stroke: { color: 0x0b1520, width: 3 } } });
+          tx = new Text({ text: '', style: { fontFamily: FONT, fontWeight: '600', fontSize: 12, fill: IVORY, stroke: { color: INK, width: 3, join: 'round' } } });
           tx.anchor.set(0.5);
           this.cityPool.push(tx);
           this.cityLabels.addChild(tx);
@@ -238,11 +247,39 @@ export class MapView {
         // Einschlag: Feuerball, der verblasst, dazu eine Druckwelle; Atomwaffen größer und länger
         const big = m.kind === 'nuke', k = (now - m.t) / (big ? 2600 : 1100), q = (big ? 60 : 20) / Math.sqrt(scale);
         g.circle(m.x, m.y, q * Math.sqrt(k)).fill({ color: big ? 0xfff0c0 : 0xffa040, alpha: 0.75 * (1 - k) });
-        g.circle(m.x, m.y, q * 1.7 * k).stroke({ color: 0xff4a2e, width: 3 / scale, alpha: 1 - k });
+        g.circle(m.x, m.y, q * 1.7 * k).stroke({ color: FIRE, width: 3 / scale, alpha: 1 - k });
         continue;
       }
       const k = (now - m.t) / 600;
-      g.circle(m.x, m.y, (4 + 14 * k) / Math.sqrt(scale) * 2).stroke({ color: 0xffe14a, width: 2 / scale, alpha: 1 - k });
+      g.circle(m.x, m.y, (4 + 14 * k) / Math.sqrt(scale) * 2).stroke({ color: GOLD, width: 2 / scale, alpha: 1 - k });
+    }
+  }
+
+  /** Gefechte: Mündungsfeuer, Einschläge und Rauch, unabhängig vom Spieltempo. */
+  private drawFights(): void {
+    const g = this.fxG;
+    g.clear();
+    if (!this.fights.length) return;
+    const scale = this.viewport.scale.x, b = this.viewport.getVisibleBounds(), now = performance.now() / 1000;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let shown = 0;
+    for (const f of this.fights) {
+      if (f.x < b.x || f.y < b.y || f.x > b.x + b.width || f.y > b.y + b.height) continue;
+      if (++shown > 60) break;
+      const u = (f.big ? 1.25 : 0.85) * Math.min(1.15, 0.55 + scale * 0.5) / scale, seed = f.x * 0.37 + f.y * 0.73;
+      if (still) { g.star(f.x, f.y, 8, 9 * u, 4 * u).fill({ color: FIRE }).stroke({ color: 0xffd9a0, width: 1.2 * u }); continue; }
+      for (let i = 0; i < 2; i++) {
+        const k = (now * 0.35 + seed + i * 0.5) % 1;
+        g.circle(f.x + (i ? 5 : -5) * u + k * 7 * u, f.y - k * 20 * u, (3 + 6 * k) * u).fill({ color: 0x1a1f28, alpha: 0.42 * (1 - k) });
+      }
+      for (let i = 0; i < 4; i++) {
+        const v = now * (1.3 + i * 0.23) + seed + i * 1.7, k = v % 1, n = Math.floor(v) * 12.9898 + i * 78.2;
+        const dx = (Math.abs(Math.sin(n) * 437.5) % 1 - 0.5) * 24 * u, dy = (Math.abs(Math.sin(n * 1.7) * 317.3) % 1 - 0.5) * 15 * u;
+        if (k > 0.55) continue;
+        const q = k / 0.55;
+        g.star(f.x + dx, f.y + dy, 7, (3 + 6 * q) * u, (1.5 + 2.4 * q) * u, n).fill({ color: FIRE, alpha: 0.9 * (1 - q) });
+        g.circle(f.x + dx, f.y + dy, (3.2 - 2 * q) * u).fill({ color: 0xffe9b8, alpha: 1 - q });
+      }
     }
   }
 
@@ -255,9 +292,13 @@ export class MapView {
     const shown: Text[] = [];
     for (const tx of this.labelPool) {
       if (!tx.visible) continue;
-      const onScreen = Number(tx.style.fontSize) * zoom;
-      tx.scale.set(onScreen > MAX_LABEL_PX ? MAX_LABEL_PX / onScreen : 1);
-      shown.push(tx);
+      // Schrift in Bildschirmgröße rastern (drei Stufen) und nur verkleinern, damit sie in jeder Zoomstufe scharf ist
+      const onScreen = Math.min(MAX_LABEL_PX, (labelSize.get(tx) ?? 10) * zoom);
+      const raster = onScreen <= 12 ? 12 : onScreen <= 22 ? 22 : MAX_LABEL_PX;
+      if (tx.style.fontSize !== raster) { tx.style.fontSize = raster; tx.style.letterSpacing = raster * 0.1; }
+      tx.scale.set(onScreen / raster / zoom);
+      tx.renderable = onScreen >= MIN_LABEL_PX || (mineLabel.get(tx) ?? false);
+      if (tx.renderable) shown.push(tx);
     }
     // Überlappende Namen ausblenden; größere Länder (größere Schrift) haben Vorrang.
     // Das eigene Land steht immer da.
@@ -289,92 +330,41 @@ export class MapView {
     this.cityNameKey = '-';
   }
 
-  /**
-   * Zeichnet die Länderfläche. Ändern sich nur Besitzer einzelner Zellen, werden nur diese Zellen
-   * und ihre linken/oberen Nachbarn (deren Grenzkante) neu gezeichnet; sonst alles.
-   */
+  /** Übergibt Besitz, Farben und Kriege an den Shader. Ändert sich nur Besitz, werden nur die betroffenen Zellen neu berechnet. */
   private drawTerritory(s: GameState): void {
     // Diplomatische Karte: Beziehungen ändern sich langsam, alle 10 Tage neu einfärben
     const diplo = this.timed() ? Math.floor(s.day / 10) : -1;
-    const full = this.drawnWar !== s.warVersion || this.drawnSel !== this.selectedCountry || this.drawnPlayer !== s.player
-      || this.lastOwner.length !== s.owner.length || this.drawnOwner < 0 || this.drawnMode !== this.mode || this.drawnDiplo !== diplo;
+    const all = this.drawnWar !== s.warVersion || this.drawnOwner < 0; // Kriege ändern auch, was als besetzt gilt
+    if (all || this.drawnSel !== this.selectedCountry || this.drawnPlayer !== s.player || this.drawnMode !== this.mode || this.drawnDiplo !== diplo) {
+      const special = this.mode === 'diplomacy' ? (s.player >= 0 ? diplomacyColors(s) : null) : modeColors(s, this.mode);
+      this.land.setLook(s, { colors: special ?? s.countries.map((c) => c.color), fronts: !special && this.mode !== 'terrain', terrain: this.mode === 'terrain', selected: this.selectedCountry, player: s.player });
+    }
+    if (all || this.drawnOwner !== s.ownerVersion) this.land.setCells(s, all);
     this.drawnMode = this.mode;
     this.drawnDiplo = diplo;
-    if (full) this.diploColors = this.mode === 'diplomacy' ? (s.player >= 0 ? diplomacyColors(s) : null) : modeColors(s, this.mode);
     this.drawnOwner = s.ownerVersion;
     this.drawnWar = s.warVersion;
     this.drawnSel = this.selectedCountry;
     this.drawnPlayer = s.player;
-    const { W, H, owner } = s;
-    if (full) {
-      this.lastOwner = owner.slice();
-      for (let i = 0; i < W * H; i++) this.drawCell(s, i);
-      this.ctx.putImageData(this.img, 0, 0);
-    } else {
-      const last = this.lastOwner;
-      let x0 = W, y0 = H, x1 = -1, y1 = -1;
-      for (let i = 0; i < owner.length; i++) {
-        if (owner[i] === last[i]) continue;
-        last[i] = owner[i];
-        const x = i % W, y = (i / W) | 0;
-        this.drawCell(s, i);
-        this.drawCell(s, y * W + ((x - 1 + W) % W));
-        if (y > 0) this.drawCell(s, i - W);
-        if (x - 1 < x0) x0 = Math.max(0, x - 1);
-        if (x > x1) x1 = x;
-        if (y - 1 < y0) y0 = Math.max(0, y - 1);
-        if (y > y1) y1 = y;
-        if (x === 0) { x0 = 0; x1 = W - 1; } // linker Nachbar liegt am anderen Kartenrand
-      }
-      if (x1 < 0) return;
-      this.ctx.putImageData(this.img, 0, 0, x0 * SUB, y0 * SUB, (x1 - x0 + 1) * SUB, (y1 - y0 + 1) * SUB);
-    }
-    this.tex.source.update();
   }
 
-  private drawCell(s: GameState, i: number): void {
-    const { W, H, owner, terrain } = s;
-    const d = this.img.data;
-    const TW = W * SUB;
-    const n = s.countries.length;
-    const player = s.player;
-    const x = i % W, y = (i / W) | 0;
-    const o = owner[i];
-    const relief = s.relief && terrain[i] ? s.relief[i] : 0;
-    const c = terrain[i] === 0 ? SEA : this.mode === 'terrain' && s.relief ? RELIEF_COLORS[relief] : o === NONE ? EMPTY : this.diploColors ? this.diploColors[o] : s.countries[o].color;
-    // Politische Karte: Gebirge dunkler, Wüste heller, damit man das Gelände ahnt
-    const shade = relief && this.mode === 'political' ? RELIEF_SHADE[relief] : 1;
-    let r = Math.min(255, c[0] * shade), g = Math.min(255, c[1] * shade), b = Math.min(255, c[2] * shade);
-    if (o !== NONE && o === this.selectedCountry) { r = r * 0.7 + 76; g = g * 0.7 + 76; b = b * 0.7 + 76; }
-    const right = y * W + ((x + 1) % W);
-    const down = y + 1 < H ? i + W : i;
-    const borderR = owner[right] !== o && terrain[i] + terrain[right] > 0;
-    const borderD = owner[down] !== o && terrain[i] + terrain[down] > 0;
-    const plain = this.diploColors !== null || this.mode === 'terrain'; // nur die politische Karte hat Streifen
-    // Feindliches Land bekommt einen roten Grenzrand statt eines Karomusters über die ganze Fläche
-    const hostile = !plain && player >= 0 && o !== NONE && o !== player && s.warMatrix[player * n + o] === 1;
-    // Im Krieg besetztes Land: Grundfarbe des alten Besitzers, Streifen in der Farbe des Besatzers.
-    // So sieht man auf einen Blick, wer wie weit vorgerückt ist.
-    const k = s.core[i];
-    const occupied = !plain && terrain[i] !== 0 && o !== NONE && k !== NONE && k !== o && k < n && s.countries[k].alive && s.warMatrix[o * n + k] === 1;
-    // Angekündigter Aufstand: Das unruhige Gebiet trägt Streifen in der Farbe des alten Landes
-    const unrest = !plain && !occupied && terrain[i] !== 0 && o !== NONE && k !== NONE && k !== o && k < n && !s.countries[k].alive &&
-      s.countries[k].unrestFrom === o && (s.countries[k].unrestUntil ?? -1) > s.day;
-    let br = r, bg = g, bb0 = b;
-    if (unrest) { const kc = s.countries[k].color; br = kc[0]; bg = kc[1]; bb0 = kc[2]; }
-    if (occupied) { const kc = s.countries[k].color; br = kc[0]; bg = kc[1]; bb0 = kc[2]; }
-    for (let sy = 0; sy < SUB; sy++) {
-      for (let sx = 0; sx < SUB; sx++) {
-        let rr = r, gg = g, bb = b;
-        if ((occupied || unrest) && ((x * SUB + sx) + (y * SUB + sy)) % 6 >= 3) { rr = br; gg = bg; bb = bb0; }
-        const edge = (sx === SUB - 1 && borderR) || (sy === SUB - 1 && borderD);
-        if (edge && terrain[i]) {
-          if (hostile || (owner[right] !== NONE && edgeHostile(s, player, owner[right], n)) || (owner[down] !== NONE && edgeHostile(s, player, owner[down], n))) { rr = 200; gg = 50; bb = 40; }
-          else { rr *= 0.55; gg *= 0.55; bb *= 0.55; }
-        }
-        const p = ((y * SUB + sy) * TW + x * SUB + sx) * 4;
-        d[p] = rr; d[p + 1] = gg; d[p + 2] = bb; d[p + 3] = 255;
+  /** Namen der Meere, kursiv und zurückhaltend wie auf gedruckten Karten. */
+  private drawSeaNames(): void {
+    const lang = document.documentElement.lang === 'en' ? 'en' : 'de', scale = this.viewport.scale.x;
+    if (this.seaLang !== lang) {
+      this.seaLang = lang;
+      this.seaLabels.removeChildren().forEach((c) => c.destroy());
+      const W = this.worldW;
+      for (const [lat, lon, size, de, en] of SEAS) {
+        const tx = new Text({ text: lang === 'en' ? en : de, style: { fontFamily: MAP_FONT, fontStyle: 'italic', fontSize: size, fill: 0x9cc3d2, letterSpacing: size * 0.16 } });
+        tx.anchor.set(0.5);
+        tx.position.set(((lon + 180) / 360) * W * CELL, ((90 - lat) / 180) * (W / 2) * CELL);
+        this.seaLabels.addChild(tx);
       }
+    }
+    for (const c of this.seaLabels.children as Text[]) {
+      const on = Number(c.style.fontSize) * scale;
+      c.visible = on >= 9 && on < 150;
     }
   }
 
@@ -386,19 +376,19 @@ export class MapView {
     for (const c of s.countries) {
       const st = s.stats[c.id];
       if (!c.alive || st.labelCells < 12) continue;
-      const name = countryName(c, lang);
-      const size = Math.max(10, Math.min(90, (st.labelW * CELL * 0.9) / Math.max(4, name.length) * 1.6));
+      const name = countryName(c, lang).toLocaleUpperCase(lang);
+      const size = Math.max(10, Math.min(90, (st.labelW * CELL * 0.9) / Math.max(4, name.length) * 1.22));
       let tx = this.labelPool[k];
       if (!tx) {
-        tx = new Text({ text: '', style: { fontFamily: 'Barlow Semi Condensed, sans-serif', fontWeight: '600', fill: 0x0b1520, align: 'center', letterSpacing: 1 } });
+        tx = new Text({ text: '', style: { fontFamily: MAP_FONT, fill: INK, align: 'center' } });
         tx.anchor.set(0.5);
-        tx.alpha = 0.72;
+        tx.alpha = 0.86;
         this.labelPool.push(tx);
         this.labels.addChild(tx);
       }
       tx.visible = true;
       if (tx.text !== name) tx.text = name;
-      tx.style.fontSize = size;
+      if (labelSize.get(tx) !== size) { labelSize.set(tx, size); this.labelZoom = -1; }
       mineLabel.set(tx, c.id === s.player);
       const [lx, ly] = labelSpot(s, c.id, st.labelX, st.labelY);
       tx.position.set(lx * CELL, ly * CELL);
@@ -409,7 +399,9 @@ export class MapView {
 
   private drawArmies(s: GameState, sel: Set<number>): void {
     // Armeen bewegen sich nur mit dem Spieltag: neu zeichnen nur bei neuem Tag, Zoom oder Auswahl.
-    const key = `${s.day}|${this.viewport.scale.x}|${s.armies.length}|${[...sel].join(',')}`;
+    // Gezeichnet wird nur, was im Bild liegt (mit Rand, damit Schieben nicht jedes Mal neu zeichnet).
+    const vb = this.viewport.getVisibleBounds(), pad = Math.max(vb.width, vb.height) * 0.35, step = pad * 0.7;
+    const key = `${s.day}|${this.viewport.scale.x}|${s.armies.length}|${Math.round(vb.x / step)}|${Math.round(vb.y / step)}|${[...sel].join(',')}`;
     if (key === this.armyKey) return;
     this.armyKey = key;
     const g = this.armyG;
@@ -417,8 +409,6 @@ export class MapView {
     this.selG.clear();
     const W = s.W;
     const scale = this.viewport.scale.x;
-    // Größe in Bildschirmpunkten fast unabhängig vom Zoom (5–10 px), damit Armeen nie zu winzigen Punkten werden
-    const base = armyRadius(0, scale) / 0.75;
     // Stapel: mehrere Armeen eines Landes auf derselben Zelle bekommen eine Zahl
     const stacks = new Map<string, number>();
     for (const a of s.armies) { const k = `${a.owner}|${a.cell}|${a.next}`; stacks.set(k, (stacks.get(k) ?? 0) + 1); }
@@ -426,22 +416,17 @@ export class MapView {
     for (const a of s.armies) {
       const [x, y] = armyPos(s, a.cell, a.next, a.progress, W);
       const r = armyRadius(a.strength, scale);
-      const col = s.countries[a.owner].color;
-      // dunkler als das Land, damit die Armee sich vom eigenen Gebiet abhebt, aber in Landesfarbe erkennbar bleibt
-      const fill = ((col[0] * 0.5) << 16) | ((col[1] * 0.5) << 8) | (col[2] * 0.5);
+      if (!sel.has(a.id) && (x < vb.x - pad || x > vb.x + vb.width + pad || y < vb.y - pad || y > vb.y + vb.height + pad)) continue;
       const mine = a.owner === s.player;
       const alpha = a.retreating ? 0.55 : 1;
-      // Dunkle Scheibe mit Kern in Landesfarbe: auf jedem Land sichtbar, auch auf dem eigenen
-      armyShape(g, a, x, y, r).fill({ color: fill, alpha }).stroke({ color: mine ? 0xffffff : 0x0b1520, width: mine ? Math.max(1.6, r * 0.3) : Math.max(1, r * 0.25), alpha });
-      if (a.gen && scale > (mine ? 0.25 : 2.2)) g.star(x, y - r * 1.55, 5, r * 0.62).fill({ color: 0xffd34a, alpha }).stroke({ color: 0x0b1520, width: r * 0.12 });
-      if (a.battle) g.circle(x, y, r + 3).stroke({ color: 0xff4a2e, width: 2 });
-      // Balken unter der Armee: Länge = Stärke (volle Armee = voller Balken), Farbe = Moral
+      unitCounter(g, a, x, y, r, s.countries[a.owner].color, mine, alpha, r * scale);
+      if (a.gen && scale > (mine ? 0.25 : 2.2)) g.star(x, y - r * 1.5, 5, r * 0.6).fill({ color: GOLD, alpha }).stroke({ color: INK, width: r * 0.12 });
+      // Balken unter dem Zeichen: Länge = Stärke (volle Armee = voller Balken), Farbe = Moral
       if (scale > 0.25 && (mine || a.battle || sel.has(a.id))) {
-        const bw = r * 2.4, bh = Math.max(1.2, r * 0.32), by = y + r + 2.5;
-        const fillW = bw * Math.min(1, a.strength / ARMY_SIZE);
-        const mc = a.morale >= 0.6 ? 0x5fd17a : a.morale >= RETREAT_MORALE ? 0xe8c27a : 0xff6b4a;
-        g.rect(x - bw / 2, by, bw, bh).fill({ color: 0x0b1520, alpha: 0.85 });
-        g.rect(x - bw / 2, by, fillW, bh).fill({ color: mc });
+        const bw = r * 2.5, bh = Math.max(1.2 / scale, r * 0.3), by = y + r * 0.98;
+        const mc = a.morale >= 0.6 ? 0x7cc98f : a.morale >= RETREAT_MORALE ? GOLD : FIRE;
+        g.rect(x - bw / 2 - r * 0.08, by - r * 0.06, bw + r * 0.16, bh + r * 0.12).fill({ color: INK, alpha: 0.9 });
+        g.rect(x - bw / 2, by, bw * Math.min(1, a.strength / ARMY_SIZE), bh).fill({ color: mc });
       }
       const k = `${a.owner}|${a.cell}|${a.next}`;
       const n = stacks.get(k) ?? 1;
@@ -449,7 +434,7 @@ export class MapView {
         stacks.set(k, 0); // Zahl nur einmal je Stapel
         let tx = this.badgePool[badge];
         if (!tx) {
-          tx = new Text({ text: '', style: { fontFamily: 'Barlow Semi Condensed, sans-serif', fontWeight: '700', fontSize: 13, fill: 0xffffff, stroke: { color: 0x0b1520, width: 3 } } });
+          tx = new Text({ text: '', style: { fontFamily: FONT, fontWeight: '700', fontSize: 13, fill: IVORY, stroke: { color: INK, width: 3, join: 'round' } } });
           tx.anchor.set(0.5);
           this.badgePool.push(tx);
           this.badges.addChild(tx);
@@ -457,25 +442,30 @@ export class MapView {
         tx.visible = true;
         if (tx.text !== String(n)) tx.text = String(n);
         tx.scale.set(1 / scale);
-        tx.position.set(x + r * 0.9, y - r * 0.9);
+        tx.position.set(x + r * 1.3, y - r * 0.9);
         badge++;
       }
       if (sel.has(a.id)) {
-        this.selG.circle(x, y, r + 4).stroke({ color: 0xffe14a, width: 2 });
+        this.selG.roundRect(x - r * 1.6, y - r * 1.2, r * 3.2, r * 2.9, r * 0.25).stroke({ color: GOLD, width: 2 / scale });
         if (a.next >= 0) {
           this.selG.moveTo(x, y);
-          let px = x;
+          let px = x, ex = x, ey = y, fx = x, fy = y;
           for (const c of [a.next, ...a.path]) {
             let cx = (c % W + 0.5) * CELL;
             if (Math.abs(cx - px) > (W * CELL) / 2) cx += cx < px ? W * CELL : -W * CELL;
-            this.selG.lineTo(cx, (Math.floor(c / W) + 0.5) * CELL);
+            fx = ex; fy = ey; ex = cx; ey = (Math.floor(c / W) + 0.5) * CELL;
+            this.selG.lineTo(ex, ey);
             px = cx;
           }
-          this.selG.stroke({ color: 0xffe14a, width: 1.2, alpha: 0.7 });
+          this.selG.stroke({ color: GOLD, width: 2.2 / scale, alpha: 0.9, cap: 'round', join: 'round' });
+          // Pfeilspitze am Ziel
+          const w = Math.atan2(ey - fy, ex - fx), q = 9 / scale;
+          this.selG.poly([ex + Math.cos(w) * q, ey + Math.sin(w) * q, ex + Math.cos(w + 2.4) * q, ey + Math.sin(w + 2.4) * q, ex + Math.cos(w - 2.4) * q, ey + Math.sin(w - 2.4) * q]).fill({ color: GOLD });
         }
       }
     }
-    // Schlachten: rote gekreuzte Linien zwischen den kämpfenden Armeen
+    // Schlachten merken; drawFights lässt sie in jedem Bild aufblitzen
+    this.fights = [];
     const fighting = s.armies.filter((a) => a.battle && !a.retreating);
     const done = new Set<string>();
     for (const a of fighting) {
@@ -487,23 +477,52 @@ export class MapView {
         done.add(k);
         const [ax, ay] = armyPos(s, a.cell, a.next, a.progress, W);
         const [bx, by] = armyPos(s, b.cell, b.next, b.progress, W);
-        const mx = (ax + bx) / 2, my = (ay + by) / 2, q = base * 1.3;
-        g.moveTo(mx - q, my - q).lineTo(mx + q, my + q).moveTo(mx + q, my - q).lineTo(mx - q, my + q)
-          .stroke({ color: 0xff4a2e, width: Math.max(1.5, base * 0.45) });
+        this.fights.push({ x: (ax + bx) / 2, y: (ay + by) / 2, big: a.owner === s.player || b.owner === s.player });
       }
     }
     for (let k = badge; k < this.badgePool.length; k++) this.badgePool[k].visible = false;
   }
 }
 
-/** Umriss je Gattung: Kreis Infanterie, Dreieck Gebirgsjäger, Raute Artillerie, Rechteck Panzer, Rumpf Flotte. */
-function armyShape(g: Graphics, a: Army, x: number, y: number, r: number): Graphics {
-  switch (a.kind) {
-    case 'tank': return g.roundRect(x - r * 1.25, y - r * 0.8, r * 2.5, r * 1.6, r * 0.3);
-    case 'art': return g.poly([x, y - r * 1.25, x + r * 1.25, y, x, y + r * 1.25, x - r * 1.25, y]);
-    case 'mtn': return g.poly([x, y - r * 1.25, x + r * 1.25, y + r * 0.9, x - r * 1.25, y + r * 0.9]);
-    case 'fleet': return g.poly([x - r * 1.5, y - r * 0.5, x + r * 1.5, y - r * 0.5, x + r * 0.9, y + r * 0.8, x - r * 0.9, y + r * 0.8]);
-    default: return g.circle(x, y, r);
+/**
+ * Zeichen wie auf einer Lagekarte: Schild in Landesfarbe mit dem Sinnbild der Gattung
+ * (Soldat, Berg, Geschütz, Panzer, Schiff).
+ */
+function unitCounter(g: Graphics, a: Army, x: number, y: number, r: number, col: readonly number[], mine: boolean, alpha: number, px: number): void {
+  const w = r * 2.5, h = r * 1.7, l = x - w / 2, t = y - h / 2;
+  const c = (k: number) => (Math.round(col[0] * k) << 16) | (Math.round(col[1] * k) << 8) | Math.round(col[2] * k);
+  const edge = mine ? IVORY : INK;
+  g.rect(l + r * 0.14, t + r * 0.2, w, h).fill({ color: 0x000000, alpha: 0.28 * alpha });
+  g.rect(l, t, w, h).fill({ color: c(mine ? 0.42 : 0.5), alpha }).stroke({ color: edge, width: Math.max(r * 0.16, (mine ? 1.6 : 1.1) * r / px), alpha });
+  if (px < 7) return; // aus der Ferne nur das Schild
+  glyph(g, a.kind, x, y, r * 0.98, { color: IVORY, alpha });
+}
+
+/** Sinnbild der Gattung als Silhouette, Breite etwa 1,9 q. */
+function glyph(g: Graphics, kind: Army['kind'], x: number, y: number, q: number, f: { color: number; alpha: number }): void {
+  const P = (...v: number[]) => g.poly(v.map((k, i) => (i % 2 ? y : x) + k * q)).fill(f);
+  switch (kind) {
+    case 'tank':
+      P(-0.95, 0.12, -0.75, -0.08, 0.78, -0.08, 0.95, 0.12, 0.72, 0.5, -0.72, 0.5);
+      P(-0.42, -0.14, -0.3, -0.5, 0.26, -0.5, 0.36, -0.36, 1.08, -0.42, 1.08, -0.3, 0.38, -0.22, 0.36, -0.14);
+      break;
+    case 'art':
+      P(-0.5, 0.05, 0.86, -0.62, 0.95, -0.45, -0.3, 0.26);
+      P(-0.15, 0.2, -1, 0.52, -1, 0.4, -0.2, 0.02);
+      g.circle(x + 0.02 * q, y + 0.24 * q, 0.29 * q).fill(f);
+      break;
+    case 'mtn':
+      P(-0.95, 0.52, -0.3, -0.56, 0.02, -0.02, 0.24, -0.32, 0.95, 0.52);
+      break;
+    case 'fleet':
+      P(-1, 0.08, 1.02, 0.08, 0.74, 0.5, -0.78, 0.5);
+      P(-0.42, 0.02, -0.42, -0.24, -0.16, -0.24, -0.1, -0.62, 0.06, -0.62, 0.1, -0.24, 0.4, -0.24, 0.44, 0.02);
+      P(0.48, 0.02, 0.5, -0.12, 0.88, -0.2, 0.88, -0.1, 0.66, 0.02);
+      break;
+    default: // Soldat: Helm, Gesicht, Schultern
+      P(-0.42, -0.2, -0.34, -0.46, -0.12, -0.62, 0.12, -0.62, 0.34, -0.46, 0.42, -0.2);
+      P(-0.24, -0.14, 0.24, -0.14, 0.18, 0.08, 0, 0.16, -0.18, 0.08);
+      P(-0.66, 0.56, -0.58, 0.28, -0.24, 0.14, 0, 0.26, 0.24, 0.14, 0.58, 0.28, 0.66, 0.56);
   }
 }
 
@@ -517,11 +536,6 @@ function modeColors(s: GameState, mode: MapMode): RGB[] | null {
     const [a, b, k] = v < 0.5 ? [HEAT[0], HEAT[1], v * 2] : [HEAT[1], HEAT[2], v * 2 - 1];
     return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * k) as RGB;
   });
-}
-
-/** Grenze zu einem Kriegsgegner des Spielers? (für die rote Frontlinie) */
-function edgeHostile(s: GameState, player: number, o: number, n: number): boolean {
-  return player >= 0 && o !== player && s.warMatrix[player * n + o] === 1;
 }
 
 /**
