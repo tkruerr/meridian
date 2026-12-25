@@ -179,7 +179,7 @@ export function moveStep(s: GameState): void {
   updateGuard(s);
   for (const a of s.armies) {
     if (a.next < 0) continue;
-    if (a.battle && !a.retreating) continue;
+    if ((a.battle || a.rest) && !a.retreating) continue;
     if (!PathFinder.passable(s, a.next, isFleet(a) ? NAVAL : a.owner)) {
       a.next = -1; a.path = []; a.progress = 0;
       continue;

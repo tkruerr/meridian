@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-25-konstruktion",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Dein eigener Panzer",
+      "en": "Your very own tank"
+    },
+    "text": {
+      "de": "Im neuen Konstruktionsbüro entwirfst du Gewehre, Geschütze, Panzer und Schiffe. Im Probelauf zeigt sich, ob der Entwurf hält.",
+      "en": "In the new design office you create rifles, guns, tanks and ships. The trial shows whether the design holds up."
+    }
+  },
+  {
+    "id": "2026-12-25-kaserne",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Ab in die Kaserne",
+      "en": "Off to barracks"
+    },
+    "text": {
+      "de": "Schick Armeen im Frieden in die Kaserne und spar 60 % Unterhalt. Bis sie wieder bereit sind, vergehen zehn Tage. Nachbarn merken das.",
+      "en": "Send armies to barracks in peace and save 60% upkeep. It takes ten days until they are ready again. Neighbours notice."
+    }
+  },
+  {
     "id": "2026-12-25-geleitzug",
     "date": "2026-12-25",
     "image": "sea",

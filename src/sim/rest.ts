@@ -1,0 +1,74 @@
+// Kaserne (nur Spieler): Im Frieden kosten ruhende Armeen viel weniger. Dafür brauchen sie zehn Tage, bis sie wieder
+// marschieren, kämpfen solange schlechter, und die Nachbarn sehen, dass die Grenze schwach besetzt ist.
+
+import { homePort, recruitCost } from './actions';
+import { defensePower, power } from './ai-diplomacy';
+import { linked, relation } from './diplomacy';
+import { cellDistance } from './grid';
+import { enemiesOf, hasTruce, updateStats } from './state';
+import type { Army, GameState } from './types';
+
+export const REST_UPKEEP = 0.4, WAKE_DAYS = 10, REST_FIGHT = 0.75, REST_SEEN = 0.6, ROUSE_SHARE = 0.12;
+export const ASLEEP = -1;
+
+export const resting = (a: Army): boolean => a.rest === ASLEEP;
+/** Kampfkraft in der Kaserne und beim Aufstellen. */
+export const restFight = (a: Army): number => (a.rest ? REST_FIGHT : 1);
+export function restBlock(s: GameState, a: Army): '' | 'on' | 'war' | 'busy' | 'away' | 'merc' {
+  if (a.rest) return 'on';
+  if (enemiesOf(s, a.owner).length) return 'war';
+  if (a.merc) return 'merc';
+  if (a.battle || a.retreating || a.next >= 0) return 'busy';
+  if (a.kind === 'fleet') { const h = homePort(s, a.owner, a.cell); return h >= 0 && cellDistance(h, a.cell, s.W) <= 2 ? '' : 'away'; }
+  return s.owner[a.cell] === a.owner ? '' : 'away';
+}
+/** Armeen, die noch nicht einsatzbereit sind. */
+export const drowsy = (s: GameState): Army[] => s.armies.filter((a) => a.owner === s.player && !!a.rest);
+/** Sofort bereit: Sonderzüge und Überstunden kosten Gold. */
+export const rouseCost = (s: GameState): number => drowsy(s).reduce((n, a) => n + ROUSE_SHARE * recruitCost(s, s.player, a.strength, a.kind ?? 'inf'), 0);
+
+export function setRest(s: GameState, who: number, on: boolean, ids?: number[]): boolean {
+  let ok = false;
+  for (const a of s.armies) {
+    if (a.owner !== who || (ids && !ids.includes(a.id))) continue;
+    if (on ? restBlock(s, a) !== '' : !resting(a)) continue;
+    a.rest = on ? ASLEEP : s.day + WAKE_DAYS;
+    ok = true;
+  }
+  if (ok) updateStats(s);
+  return ok;
+}
+export function rouse(s: GameState): boolean {
+  const list = drowsy(s), v = rouseCost(s), k = s.countries[s.player];
+  if (!list.length || k.treasury < v) return false;
+  k.treasury -= v;
+  for (const a of list) delete a.rest;
+  s.events.push({ type: 'rest', how: 'rouse', n: list.length });
+  updateStats(s);
+  return true;
+}
+export function restStep(s: GameState): void {
+  const p = s.player;
+  if (p < 0) return;
+  const war = enemiesOf(s, p).length > 0;
+  let alarm = 0, ready = 0;
+  for (const a of s.armies) {
+    if (!a.rest) continue;
+    if (a.owner !== p || a.retreating) { delete a.rest; continue; }
+    if (resting(a)) {
+      // Marschbefehl oder Krieg: Die Truppe tritt an und zieht los, sobald sie bereit ist
+      if (war) alarm++;
+      if (war || a.next >= 0) a.rest = s.day + WAKE_DAYS;
+    } else if (s.day >= a.rest) { delete a.rest; ready++; }
+  }
+  if (alarm) s.events.push({ type: 'rest', how: 'alarm', n: alarm });
+  if (ready) s.events.push({ type: 'rest', how: 'ready', n: ready });
+  if (alarm || ready) updateStats(s);
+}
+/** Der Nachbar, den unsere schwache Grenze am ehesten reizt: unfreundlich und stärker als das, was man von uns sieht. -1: keiner. */
+export function restLure(s: GameState): number {
+  const p = s.player;
+  if (!s.stats[p].asleep) return -1;
+  const mine = defensePower(s, p), foes = s.stats[p].neighbors.filter((n) => s.countries[n]?.alive && !linked(s, p, n) && !hasTruce(s, p, n) && relation(s, p, n) < 25 && power(s, n) > mine);
+  return foes.sort((a, b) => power(s, b) - power(s, a) || a - b)[0] ?? -1;
+}
