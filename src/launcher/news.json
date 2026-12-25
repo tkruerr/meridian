@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-kaufmannsrepublik",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Herausforderung: Kaufmannsrepublik",
+      "en": "Challenge: Merchant republic"
+    },
+    "text": {
+      "de": "Gewinne mit den Niederlanden zwei Handelskriege ohne einen Schuss. Dazu drei neue Erfolge und fairere ältere Herausforderungen.",
+      "en": "Win two trade wars with the Netherlands without firing a shot. Plus three new achievements and fairer older challenges."
+    }
+  },
+  {
     "id": "2026-12-25-handelskrieg",
     "date": "2026-12-25",
     "image": "sea",

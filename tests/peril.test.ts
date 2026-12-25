@@ -64,3 +64,12 @@ it('Zieht der Feind ab, schließt sich die Frage', () => {
 it('Alle Texte gibt es in beiden Sprachen', () => {
   for (const d of [deFront, enFront] as Record<string, string>[]) for (const k of ['pe', 'pe_t', 'pe_show', 'pe_none', 'pe_relief_1', 'pe_relief_s', 'pe_no_gold', 'pe_no_far', 'pe_no_treaty', 'ev_pe_start', ...['relief', 'watch', 'clear'].flatMap((a) => ['pe_' + a, 'ev_pe_' + a])]) expect(d[k], k).toBeTruthy();
 });
+it('Eine gehaltene Stadt zählt als gerettet, eine verlorene nicht', () => {
+  const a = go('watch');
+  a.s.day = a.s.saved!.until; perilStep(a.s);
+  expect(a.s.counters?.saved).toBe(1);
+  const b = go('watch');
+  b.s.owner[b.s.cities![b.city].cell] = b.f; perilStep(b.s);
+  expect(b.s.saved).toBeUndefined();
+  expect(b.s.counters?.saved).toBeUndefined();
+});

@@ -10,6 +10,7 @@ import { TerrainLayer } from './terrain';
 import { FROM, bridges, drawRivers, riverLines, type River } from './rivers';
 import { drawTroops } from './troops';
 import { RIVER_NAMES } from '../data/rivers';
+import { TRAFFIC_ZOOM, drawTraffic } from './traffic';
 import { drawTrenches } from './trenches';
 import { cloth } from './flagcloth';
 import { RAISE_TIME, blastTime, drawRaise, drawStrike, type Blast } from './strikes';
@@ -82,6 +83,7 @@ export class MapView {
   private riverScale = 0;
   private riverBox = { x: 0, y: 0, width: 0, height: 0 };
   private roadG = new Graphics();
+  private trafficG = new Graphics();
   private roadKey = '';
   private seaLanes = new SeaLanes(CELL);
   private laneG = new Graphics();
@@ -131,7 +133,7 @@ export class MapView {
 
     this.land = new TerrainLayer(s, CELL);
     this.seaLabels.alpha = 0.5;
-    this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.laneG, this.roadG, this.riverNames, this.frontG, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG);
+    this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG);
     this.applyQuality();
     this.viewport.fit(true, worldW * 0.86, worldH * 0.6);
     this.viewport.moveCenter(worldW * 0.52, worldH * 0.36);
@@ -176,6 +178,7 @@ export class MapView {
     }
     this.land.time = this.calm.matches ? 0 : (performance.now() / 1000) % 9000; this.land.day = s.day;
     this.drawSeaLanes(s);
+    this.drawTraffic(s);
     this.drawFrame(s);
     this.drawSeaNames();
     this.scaleLabels();
@@ -258,6 +261,22 @@ export class MapView {
       c.scale.set((0.46 * Math.min(1.35, 0.8 + 0.12 * scale)) / scale);
       c.alpha = Math.min(1, (scale - from) / 0.4 + 0.2);
     });
+  }
+
+  /** Lastwagen und Kolonnen auf den Straßen, bewegt und nur aus der Nähe. */
+  private drawTraffic(s: GameState): void {
+    const g = this.trafficG, scale = this.viewport.scale.x;
+    g.clear();
+    if (!this.roads || this.low || scale <= TRAFFIC_ZOOM || this.mode === 'resources' || this.mode === 'terrain') return;
+    const n = s.countries.length, busy = new Map<number, boolean>();
+    const war = (x: number, y: number) => {
+      const o = s.owner[Math.floor(y / CELL) * s.W + Math.floor(x / CELL)];
+      if (o === NONE) return false;
+      let w = busy.get(o);
+      if (w === undefined) { w = false; for (let i = 0; i < n && !w; i++) w = !!s.warMatrix[o * n + i]; busy.set(o, w); }
+      return w;
+    };
+    drawTraffic(g, this.roads, 1 / scale, this.calm.matches ? 40 : performance.now() / 1000, this.viewport.getVisibleBounds(), war);
   }
 
   /** Straßen zwischen benachbarten Städten, einmal berechnet. */

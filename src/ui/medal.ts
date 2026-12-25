@@ -6,7 +6,7 @@ import { make } from './art';
 const W = 46, H = 58, CX = 23, CY = 38;
 type Metal = [light: string, mid: string, dark: string];
 const GOLD: Metal = ['#fbe6a2', '#e0b03a', '#8a6420'], SILVER: Metal = ['#f3f5f7', '#a9b6c4', '#5f6d7d'], BRONZE: Metal = ['#f0c39a', '#b87a4a', '#6d4224'], BLANK: Metal = ['#33486a', '#24364f', '#17253a'];
-const RARE = new Set(['warlord', 'empire', 'hannibal', 'legend', 'allTech', 'wonders', 'moon', 'emperor', 'oldEmpire', 'general', 'pacifist', 'rich']);
+const RARE = new Set(['warlord', 'empire', 'hannibal', 'legend', 'allTech', 'wonders', 'moon', 'emperor', 'oldEmpire', 'general', 'pacifist', 'tycoon', 'rich']);
 const COMMON = new Set(['firstBlood', 'conqueror', 'builder', 'scholar', 'trader', 'dictate', 'pocket', 'friend', 'overlord', 'admiral', 'tanks']);
 /** Bandfarben je Symbol: Krieg rot, Wissen blau, Aufbau und Handel grün, Staat violett. */
 const RIBBON: Record<string, [string, string]> = {
