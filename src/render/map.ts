@@ -15,6 +15,7 @@ import { FROM, bridges, drawRivers, riverLines, type River } from './rivers';
 import { drawTroops } from './troops';
 import { RIVER_NAMES } from '../data/rivers';
 import { TRAFFIC_ZOOM, drawTraffic } from './traffic';
+import { PEAKS, PEAK_NAME_ZOOM, PEAK_ZOOM, drawPeak, peakAt } from './peaks';
 import { drawTrenches } from './trenches';
 import { cloth } from './flagcloth';
 import { LAUNCH_TIME, crafts, drawLaunch, drawOrbit, type Launch } from './orbit';
@@ -185,6 +186,8 @@ export class MapView {
   private calm = matchMedia('(prefers-reduced-motion: reduce)');
   private low = false;
   private cityG = new Graphics();
+  private peakG = new Graphics();
+  private peakNames = new Container();
   private cityLabels = new Container();
   private cityPool: Text[] = [];
   private cityY: number[] = []; // gewöhnlicher Platz jedes Städtenamens, unter dem Punkt
@@ -228,7 +231,7 @@ export class MapView {
 
     this.land = new TerrainLayer(s, CELL, this.app.renderer.name === 'canvas');
     this.seaLabels.alpha = 0.5;
-    this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.cityG, this.caravanG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG, this.orbitG);
+    this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.peakG, this.peakNames, this.cityG, this.caravanG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG, this.orbitG);
     this.viewport.addChildAt(this.landLabels, this.viewport.getChildIndex(this.frontG));
     this.viewport.addChildAt(this.brandBox, this.viewport.getChildIndex(this.armyG));
     this.applyQuality();
@@ -280,7 +283,7 @@ export class MapView {
     this.drawSeaNames();
     this.scaleLabels();
     this.drawRivers();
-    this.drawRiverNames();
+    this.drawRiverNames(); this.drawPeaks();
     this.drawRoads(s);
     this.drawFront(s);
     this.drawCities(s);
@@ -373,6 +376,26 @@ export class MapView {
       }
       c.scale.set((0.46 * Math.min(1.35, 0.8 + 0.12 * scale)) / scale);
       c.alpha = Math.min(1, (scale - from) / 0.4 + 0.2);
+    });
+  }
+
+  /** Berühmte Berge und rauchende Vulkane, nur aus der Nähe. */
+  private drawPeaks(): void {
+    const g = this.peakG, names = this.peakNames, scale = this.viewport.scale.x, on = !this.low && scale >= PEAK_ZOOM && (this.mode === 'political' || this.mode === 'terrain');
+    g.clear();
+    g.visible = names.visible = on;
+    if (!on) return;
+    const lang = document.documentElement.lang === 'en' ? 'en' : 'de', vb = this.viewport.getVisibleBounds(), u = Math.min(1.5, 0.75 + scale * 0.13) / scale, t = this.calm.matches ? 0 : performance.now() / 1000;
+    PEAKS.forEach(([, , fire, de, en], i) => {
+      const [cx, cy] = peakAt(i, this.worldW), x = cx * CELL, y = cy * CELL, seen = x > vb.x - 60 && x < vb.x + vb.width + 60 && y > vb.y - 60 && y < vb.y + vb.height + 90;
+      let tx = names.children[i] as Text | undefined;
+      if (!tx) { tx = new Text({ text: '', style: { fontFamily: MAP_FONT, fontStyle: 'italic', fontSize: 28, fill: IVORY, stroke: { color: INK, width: 6, join: 'round' } } }); tx.anchor.set(0, 0.5); names.addChild(tx); }
+      tx.visible = seen && scale >= PEAK_NAME_ZOOM;
+      if (!seen) return;
+      const word = lang === 'en' ? en : de;
+      if (tx.text !== word) tx.text = word;
+      tx.scale.set(0.5 / scale); tx.position.set(x + 13 * u, y - 14 * u); // rechts vom Gipfel, unten stehen oft Städte
+      drawPeak(g, x, y, u, fire, t);
     });
   }
 
