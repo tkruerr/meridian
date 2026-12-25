@@ -19,13 +19,30 @@ const TAGS = '((?:<[^>]+>)*)', END = '(?![\\p{L}-])';
 const OWNER = new RegExp(`(?<=(?<!\\p{L})(?:${OWNED}) )von ${TAGS}(${NAME})${END}`, 'gu');
 const AFTER = new RegExp(`(?<![\\p{L}-])(von|aus|mit|in|zu|bei|gegenüber|nach|gegen|für|durch|um|auf|an|ohne|über) ${TAGS}(${NAME})${END}`, 'giu');
 const FIRST = new RegExp(`(^|[.!?:] )${TAGS}(${NAME})(?=(?:<[^>]+>)* \\p{Ll})`, 'gu');
-// Länder in der Mehrzahl: „Die USA bieten“ statt „USA bietet“, auch nach „und“
-const ODD: Record<string, string> = { ist: 'sind', hat: 'haben', will: 'wollen', muss: 'müssen', kann: 'können', mag: 'mögen', wird: 'werden', wurde: 'wurden', würde: 'würden', möchte: 'möchten', tritt: 'treten', verlässt: 'verlassen', hält: 'halten', gibt: 'geben', gilt: 'gelten', überlässt: 'überlassen', schlägt: 'schlagen', übernimmt: 'übernehmen', nimmt: 'nehmen', sieht: 'sehen', umwirbt: 'umwerben', wirbt: 'werben', lässt: 'lassen', lädt: 'laden', bietet: 'bieten', bittet: 'bitten', meldet: 'melden', bereitet: 'bereiten', betrachtet: 'betrachten', verhandelt: 'verhandeln', sammelt: 'sammeln', versammelt: 'versammeln', wartet: 'warten', zweifelt: 'zweifeln', fordert: 'fordern', liefert: 'liefern' };
-const EVEN = 'führt|stellt|blufft|lehnt|steigt|baut|legt|schließt|spottet|geht|kommt|steckt|dankt|schickt|zieht|steht|verliert|zahlt|sperrt|lenkt|grollt|öffnet|traut|kehrt|bleibt|hasst|gehört|beginnt|vollendet|setzt|plant|erhebt|erklärt|verurteilt|erhöht|lernt|liegt|sitzt|braucht|deckt|kämpft|sucht|kündigt|grenzt'.split('|');
-const PLURAL = new Map([...Object.entries(ODD), ...EVEN.map((v) => [v, v.replace(/e?t$/, 'en')] as [string, string])]);
-const VERB = [...PLURAL.keys()].join('|');
-const MANY = new RegExp(`(^|[.!?:] )${TAGS}(${NAMES.p.join('|')})((?:<[^>]+>)*) (${VERB})(?!\\p{L})([^.!?]*)`, 'gu');
-const AND = new RegExp(`(?<= und )(${VERB})(?!\\p{L})`, 'gu');
+// Mehrzahl am Satzanfang: Aus „USA hat dir den Krieg erklärt“ wird „Die USA haben dir den Krieg erklärt“.
+const IRREGULAR: Record<string, string> = {
+  ist: 'sind', war: 'waren', hat: 'haben', hatte: 'hatten', wird: 'werden', wurde: 'wurden', würde: 'würden', kann: 'können', will: 'wollen', muss: 'müssen', darf: 'dürfen', soll: 'sollen', mag: 'mögen', möchte: 'möchten', weiß: 'wissen', braucht: 'brauchen',
+  erhält: 'erhalten', hält: 'halten', behält: 'behalten', lädt: 'laden', lässt: 'lassen', verlässt: 'verlassen', überlässt: 'überlassen', entlässt: 'entlassen', fällt: 'fallen', schlägt: 'schlagen', trägt: 'tragen', gibt: 'geben', übergibt: 'übergeben', gilt: 'gelten', nimmt: 'nehmen', übernimmt: 'übernehmen', bekommt: 'bekommen', sieht: 'sehen', spricht: 'sprechen', bricht: 'brechen', tritt: 'treten', wirbt: 'werben', umwirbt: 'umwerben', greift: 'greifen', verliert: 'verlieren', garantiert: 'garantieren',
+};
+const REGULAR = new Set(('baut bittet beginnt beliefert bereitet betrachtet beugt bezahlt bietet bleibt blufft dankt deckt droht erbeutet erhebt erhöht erklärt erobert fordert führt geht gehört gliedert grenzt grollt gründet hasst holt kämpft kauft kehrt kommt kündigt legt lehnt leidet lenkt lernt liefert liegt meldet öffnet plant rüstet sammelt schickt schließt schürt senkt setzt sitzt sperrt spottet steckt steht steigt stellt stimmt sucht traut unterstützt verhandelt versammelt verstärkt verurteilt verweigert vollendet wartet weist zahlt zieht zweifelt').split(' '));
+/** Mehrzahl eines Verbs in der dritten Person, leer bei unbekannten Wörtern. */
+export function pluralVerb(v: string): string {
+  if (IRREGULAR[v]) return IRREGULAR[v];
+  if (!REGULAR.has(v)) return '';
+  if (/[td]et$|[fg]net$/.test(v)) return v.slice(0, -1) + 'n';
+  return v.slice(0, -1) + (/(?:el|er)t$/.test(v) ? 'n' : 'en');
+}
+const MANY = new RegExp(`(^|[.!?:] )${TAGS}(${NAME})((?:<[^>]+>)*) (\\p{Ll}+)(?!\\p{L})(.*?)(?=[.!?](?: |$)|$)`, 'gu');
+function many(all: string, start: string, tags: string, n: string, close: string, verb: string, rest: string): string {
+  const v = ARTICLE_NAMES.get(n) === 'p' ? pluralVerb(verb) : '';
+  if (!v) return all;
+  // Weitere Verben desselben Satzes, „sein Angebot“ und „Es hält dich …“ nach dem Doppelpunkt folgen der Mehrzahl
+  const tail = rest
+    .replace(/(, | und )(\p{Ll}+)(?!\p{L})/gu, (x, a: string, w: string) => { const q = pluralVerb(w); return q ? a + q : x; })
+    .replace(/: Es (\p{Ll}+)(?!\p{L})/gu, (x, w: string) => { const q = pluralVerb(w); return q ? `: Sie ${q}` : x; })
+    .replace(/(?<!\p{L})sein(e[mnrs]?(?!\p{L})|(?= \p{Lu}))/gu, 'ihr$1');
+  return `${start}${tags}Die ${n}${close} ${v}${tail}`;
+}
 
 export function withArticles(text: string): string {
   return text
@@ -38,7 +55,6 @@ export function withArticles(text: string): string {
       if (word !== low) out = out[0].toUpperCase() + out.slice(1);
       return `${out} ${tags}${n}${n === 'Niederlande' && DATIVE.has(low) ? 'n' : ''}`;
     })
-    .replace(MANY, (_, start: string, tags: string, n: string, end: string, v: string, rest: string) => `${start}${tags}Die ${n}${end} ${PLURAL.get(v)}${rest.replace(AND, (x) => PLURAL.get(x)!)}`)
-    // Übrige Verben in der Mehrzahl sind unbekannt: dann lieber ohne Artikel
-    .replace(FIRST, (all, start: string, tags: string, n: string) => { const g = ARTICLE_NAMES.get(n)!; return g === 'p' ? all : `${start}${tags}${g === 'f' ? 'Die' : 'Der'} ${n}`; });
+    .replace(FIRST, (all, start: string, tags: string, n: string) => { const g = ARTICLE_NAMES.get(n)!; return g === 'p' ? all : `${start}${tags}${g === 'f' ? 'Die' : 'Der'} ${n}`; })
+    .replace(MANY, many);
 }

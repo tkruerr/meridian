@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-vermitteln",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Frieden stiften",
+      "en": "Make peace"
+    },
+    "text": {
+      "de": "Vermittle in fremden Kriegen: Schlage Bedingungen vor, hilf mit Druck, Gold oder Friedenstruppen nach und gewinne dankbare Freunde.",
+      "en": "Mediate in foreign wars: propose terms, help along with pressure, gold or peacekeepers, and win grateful friends."
+    }
+  },
+  {
     "id": "2026-12-25-armeenamen",
     "date": "2026-12-25",
     "image": "land",
