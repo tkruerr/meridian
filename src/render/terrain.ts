@@ -258,8 +258,7 @@ void main(){
     // Strand am Meer: in warmen und gemäßigten Breiten Sand, vor Gebirge und im Norden Fels
     if (b == 255 && a != 254 && near > 0.0) {
       float width = 0.06 + 0.19 * smoothstep(0.35, 0.65, n1.b) + 0.06 * (n2.a - 0.5), sandy = (1.0 - smoothstep(44.0, 58.0, abs(lat))) * (1.0 - smoothstep(0.15, 0.45, mount));
-      float shore = near * (((here.b >> 4) & 3) == 0 ? 1.0 : 0.3) * ( // kleine Inseln behalten ihre Landesfarbe
-        1.0 - smoothstep(width * 0.55, width, dist));
+      float shore = near * (((here.b >> 4) & 3) == 0 ? 1.0 : 0.3) * (1.0 - smoothstep(width * 0.55, width, dist)); // kleine Inseln behalten ihre Landesfarbe
       col = mix(col, mix(vec3(0.47, 0.46, 0.45), vec3(0.93, 0.85, 0.66), sandy) * (0.94 + 0.12 * n2.b), shore * mix(0.30, 0.72, sandy) * (1.0 - 0.6 * snow));
     }
     // Antarktis: Windgangeln, blaues Gletschereis und Spalten, damit das Eis nicht leer wirkt
