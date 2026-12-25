@@ -25,6 +25,7 @@ import { paramsOf } from './ai-params';
 import { fortAt, onCityTaken } from './cities';
 import { isCut, routMorale } from './front';
 import { bump } from './counters';
+import { noteBattle, noteLoss } from './aftermath';
 import { mods } from './mods';
 import { depotFactor } from './role';
 import { attackFactor, COMBINED_ARMS, damageTaken, genBonus, isFleet, matchup, speedFactor, unit, XP_PER_DAY } from './units';
@@ -326,6 +327,8 @@ export function battleStep(s: GameState): void {
     const loss = Math.min(a.strength, d);
     a.morale = Math.max(0, a.morale - (loss / Math.max(1, a.strength)) * MORALE_LOSS_FACTOR * (1 - genBonus(a, 'morale')));
     a.strength -= loss;
+    const by = mainFoe.get(a);
+    if (by && (a.owner === s.player || by.owner === s.player)) noteLoss(s, a.owner, by.owner, loss);
   }
   // Moral erholt sich außerhalb des Kampfes, schneller im eigenen Land.
   for (const a of s.armies) {
@@ -341,6 +344,7 @@ export function battleStep(s: GameState): void {
       a.strength -= lost;
       const w = mainFoe.get(a);
       if (w && w.owner === s.player) bump(s, 'battles');
+      if (w && (a.owner === s.player || w.owner === s.player)) { noteLoss(s, a.owner, w.owner, lost); noteBattle(s, w.owner, a.owner); }
       if (w && (a.owner === s.player || w.owner === s.player)) s.events.push({ type: 'battle', winner: w.owner, loser: a.owner, cell: a.cell, lost: Math.round(lost) });
       startRetreat(s, a);
     }

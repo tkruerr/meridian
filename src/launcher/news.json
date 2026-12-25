@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-25-kriegsziele",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Kriegsziele und Jahreslosung",
+      "en": "War aims and yearly mottos"
+    },
+    "text": {
+      "de": "Versprich deinem Land, was der Krieg bringen soll. Jedes Jahr gibst du eine Losung aus, und Einsteiger haben drei Jahre Schonzeit.",
+      "en": "Promise your country what the war will bring. Set a motto every year, and beginners get three years of peace."
+    }
+  },
+  {
     "id": "2026-12-25-kredite",
     "date": "2026-12-25",
     "image": "sea",
