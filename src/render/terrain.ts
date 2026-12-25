@@ -24,7 +24,7 @@ export interface Look {
   player: number;
 }
 
-const vertex = `#version 300 es
+export const vertex = `#version 300 es
 in vec2 aPosition; in vec2 aUV; out vec2 vUV;
 uniform mat3 uProjectionMatrix; uniform mat3 uWorldTransformMatrix; uniform mat3 uTransformMatrix;
 void main(){ gl_Position = vec4((uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix * vec3(aPosition, 1.0)).xy, 0.0, 1.0); vUV = aUV; }`;
@@ -34,7 +34,6 @@ precision highp float; precision highp int; precision highp sampler2D;
 in vec2 vUV; out vec4 outColor;
 uniform sampler2D uCells, uPalette, uWar, uLand, uCover, uNoise;
 uniform vec2 uSize; uniform float uTime, uTerrain, uFronts, uPlayer, uSelected, uSimple, uSeason, uSpring, uNight;
-uniform vec4 uSky[6]; // Regenwolken aus der Nähe: Ort, Dichte, Art (0 Regen, 1 Schnee, 2 Gewitter, 3 Blitz)
 
 const float NIGHT = 250.0; // auch in lakes.ts; Sekunden je Umlauf; 9000 muss ein Vielfaches sein, dann springt die Nacht nie
 const ivec2 ORDER[25] = ivec2[25](
@@ -365,23 +364,6 @@ void main(){
     col *= 1.0 - 0.10 * high * shade * (1.0 - cloud);
     col = mix(col, vec3(0.90, 0.93, 0.95), high * cloud * (isLand ? 0.10 : 0.07));
   }
-  // Regenwolken aus der Nähe (weather.ts), oben hell und unten grau, der Schatten liegt etwas tiefer auf dem Boden
-  for (int i = 0; i < 6; i++) {
-    vec4 sky = uSky[i];
-    if (sky.z <= 0.0) continue;
-    vec2 d = p - sky.xy;
-    if (abs(d.x) > 8.0 || abs(d.y) > 7.5) continue;
-    vec2 roll = vec2(uTime * 0.004, 0.0), big = p / 23.0 - roll, fine = p / 7.0 - roll * 2.0;
-    float puff = (texture(uNoise, big).a - 0.5) * 1.1 + (texture(uNoise, fine).b - 0.5) * 0.8;
-    float low = (texture(uNoise, big - vec2(0.02, 0.13)).a - 0.5) * 1.1;
-    float body = smoothstep(0.12, 0.62, 1.0 - length(d * vec2(0.20, 0.40)) + puff * 0.62);
-    float under = smoothstep(0.05, 0.75, 1.0 - length((d - vec2(0.5, 3.1)) * vec2(0.21, 0.42)) + low * 0.6);
-    col *= 1.0 - 0.30 * under * sky.z;
-    vec3 grey = sky.w > 1.5 ? vec3(0.44, 0.50, 0.57) : vec3(0.62, 0.68, 0.74);
-    vec3 tone = mix(grey, vec3(0.95, 0.965, 0.98), clamp(0.55 - d.y * 0.42 + puff * 0.9, 0.0, 1.0));
-    if (sky.w > 2.5) tone = mix(tone, vec3(1.0, 0.97, 0.86), 0.7);
-    col = mix(col, tone, body * sky.z * 0.76);
-  }
   // Wirbelstürme ziehen im Spätsommer der jeweiligen Halbkugel über die warmen Meere
   if (high > 0.0 && uTime > 0.001 && abs(lat) < 42.0) {
     float late = (uSeason + uSpring) * 0.7071;
@@ -460,6 +442,8 @@ const buffer = (resource: Uint8Array, width: number, height: number, linear: boo
 
 export class TerrainLayer {
   readonly mesh: Container;
+  /** Kachelbares Rauschen, auch für die Wolken (clouds.ts). */
+  readonly noise = buffer(noiseData(), NOISE, NOISE, true, true, true);
   private flat: FlatLand | null = null; // ohne WebGL
   private W: number;
   private H: number;
@@ -488,9 +472,9 @@ export class TerrainLayer {
       gl: { vertex, fragment, name: 'meridian-land' },
       resources: {
         uCells: this.cellSrc, uPalette: this.palSrc, uWar: this.warSrc,
-        uLand: buffer(land, W, H, true), uCover: this.coverSrc, uNoise: buffer(noiseData(), NOISE, NOISE, true, true, true),
+        uLand: buffer(land, W, H, true), uCover: this.coverSrc, uNoise: this.noise,
         look: {
-          uSize: { value: new Float32Array([W, H]), type: 'vec2<f32>' }, uTime: { value: 0, type: 'f32' }, uSky: { value: new Float32Array(24), type: 'vec4<f32>', size: 6 }, uTerrain: { value: 0, type: 'f32' },
+          uSize: { value: new Float32Array([W, H]), type: 'vec2<f32>' }, uTime: { value: 0, type: 'f32' }, uTerrain: { value: 0, type: 'f32' },
           uFronts: { value: 1, type: 'f32' }, uPlayer: { value: -1, type: 'f32' }, uSelected: { value: -1, type: 'f32' }, uSimple: { value: 0, type: 'f32' }, uSeason: { value: 0, type: 'f32' }, uSpring: { value: 0, type: 'f32' }, uNight: { value: 1, type: 'f32' },
         },
       },
@@ -514,12 +498,6 @@ export class TerrainLayer {
   }
 
   /** Jahreszeit: 1 im tiefsten Winter des Nordens, −1 im Sommer. */
-  /** Regenwolken für den Shader; mehr als sechs passen nicht hinein. */
-  set sky(list: readonly { x: number; y: number; force: number; art: number }[]) {
-    const v = (this.look as unknown as { uSky: Float32Array }).uSky;
-    v.fill(0);
-    list.slice(0, 6).forEach((q, i) => v.set([q.x, q.y, q.force, q.art], i * 4));
-  }
   get season(): number { return this.look.uSeason; }
 
   /** Nachtlichter und Vororte nachziehen, wenn Städte entstanden sind, und einmal im Jahr, weil Städte wachsen. */

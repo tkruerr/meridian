@@ -1,5 +1,5 @@
 // Wetter aus der Nähe: ziehende Regen-, Schnee- und Gewitterwolken über Gegenden, in denen es viel regnet.
-// Die Wolken selbst zeichnet der Shader der Karte (terrain.ts, uSky), hier entstehen ihre Orte und der Niederschlag.
+// Die Wolken selbst zeichnet ein eigener Shader (clouds.ts), hier entstehen ihre Orte und der Niederschlag.
 // Reine Darstellung ohne Wirkung im Spiel. Wirbelstürme auf den Meeren zeichnet der Shader allein.
 
 import type { Graphics } from 'pixi.js';
@@ -7,7 +7,7 @@ import type { Graphics } from 'pixi.js';
 const RAIN = 0xc4dcee;
 export type Sky = 'rain' | 'snow' | 'thunder';
 export interface Shower { x: number; y: number; sky: Sky; seed: number; /** 0 bis 1: wie dicht, am Anfang und Ende dünn */ force: number }
-/** So viele Wolken kennt der Shader. */
+/** So viele Wolken sind höchstens zugleich im Bild. */
 export const SKIES = 6;
 
 const noise = (n: number) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;

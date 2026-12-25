@@ -14,13 +14,14 @@ import { TerrainLayer } from './terrain';
 import { cellSpot, seaSide } from './inlets';
 import { NUKE_RADIUS } from '../sim/strikes';
 import type { Sight } from '../ui/ambience';
+import { CloudLayer } from './clouds';
 import { drawShower, flashes, showers, SKIES } from './weather';
 import { drawScar, scarAlpha, type Scar } from './scars';
 import { FROM, bridges, drawRivers, riverLines, type River } from './rivers';
 import { drawTroops, wayOf } from './troops';
 import { RIVER_NAMES } from '../data/rivers';
 import { LAKE_NAMES } from '../data/lakes';
-import { crossings, drawLakes, frozen, inLake, lakeShapes, type Lake } from './lakes';
+import { crossings, drawLakes, frozen, inLake, lakeShapes, nightAt, type Lake } from './lakes';
 import { TRAFFIC_ZOOM, drawTraffic } from './traffic';
 import { PEAKS, PEAK_NAME_ZOOM, PEAK_ZOOM, drawPeak, peakAt } from './peaks';
 import { BERGS, SEA_ZOOM, WHALES, drawBerg, drawWhale, seaAt } from './sealife';
@@ -206,6 +207,7 @@ export class MapView {
   private cityG = new Graphics();
   private lifeG = new Graphics();
   private skyG = new Graphics();
+  private clouds!: CloudLayer;
   private airG = new Graphics();
   private air: Airway[] = [];
   private airKey = '';
@@ -253,8 +255,10 @@ export class MapView {
     this.app.renderer.on('resize', (w: number, h: number) => this.viewport.resize(w, h, worldW, worldH));
 
     this.land = new TerrainLayer(s, CELL, this.app.renderer.name === 'canvas');
+    this.clouds = new CloudLayer(this.land.noise, CELL);
+    this.clouds.view.renderable = this.app.renderer.name !== 'canvas';
     this.seaLabels.alpha = 0.5;
-    this.viewport.addChild(this.land.mesh, this.riverG, this.lakeG, this.scarG, this.frameG, this.seaLabels, this.lifeG, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.peakG, this.peakNames, this.cityG, this.caravanG, this.ringG, this.skyG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.airG, this.markG, this.orbitG);
+    this.viewport.addChild(this.land.mesh, this.riverG, this.lakeG, this.scarG, this.frameG, this.seaLabels, this.lifeG, this.laneG, this.roadG, this.trafficG, this.clouds.view, this.riverNames, this.frontG, this.peakG, this.peakNames, this.cityG, this.caravanG, this.ringG, this.skyG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.airG, this.markG, this.orbitG);
     this.viewport.addChildAt(this.landLabels, this.viewport.getChildIndex(this.frontG));
     this.viewport.addChildAt(this.brandBox, this.viewport.getChildIndex(this.armyG));
     this.applyQuality();
@@ -396,7 +400,7 @@ export class MapView {
     const inside = vb.x >= box.x && vb.y >= box.y && vb.x + vb.width <= box.x + box.width && vb.y + vb.height <= box.y + box.height;
     const season = Math.round(this.land.season * 25) / 25; // Seen frieren nach und nach zu
     // Von fern wandert die Nacht über die Seen wie über das Land, alle anderthalb Sekunden ein kleiner Schritt
-    const q = Math.min(1, Math.max(0, (scale * CELL - 9) / 11)), night = this.night && !this.low && !this.calm.matches && this.mode === 'political' ? 1 - q * q * (3 - 2 * q) : 0, time = (performance.now() / 1000) % 9000;
+    const night = this.dusk(scale), time = (performance.now() / 1000) % 9000;
     const lakes = () => { this.lakeTime = time; drawLakes(this.lakeG, (this.lakes ??= lakeShapes(CELL)), scale, this.riverBox, CELL, season, night, time); };
     if (inside && season === this.lakeSeason && Math.abs(Math.log(scale / (this.riverScale || 1e-9))) < 0.12) {
       if (night !== this.lakeNight || (night > 0 && Math.abs(time - this.lakeTime) > 1.5)) { this.lakeNight = night; lakes(); }
@@ -476,6 +480,11 @@ export class MapView {
     WHALES.forEach(([lat, lon], i) => each(lat, lon, (x, y) => drawWhale(g, x, y, u, i, t)));
   }
 
+  /** Wie stark die Nacht auf der Karte zu sehen ist; aus der Nähe bleibt es hell. */
+  private dusk(scale: number): number {
+    const q = Math.min(1, Math.max(0, (scale * CELL - 9) / 11));
+    return this.night && !this.low && !this.calm.matches && this.mode === 'political' ? 1 - q * q * (3 - 2 * q) : 0;
+  }
   private lit = false;
   onThunder?: () => void;
   /** Was gerade im Bild ist, für den Umgebungsklang. */
@@ -487,7 +496,7 @@ export class MapView {
       if (y >= 0 && y < s.H && !s.terrain[y * s.W + (((x % s.W) + s.W) % s.W)]) sea++;
     }
     const inside = (x: number, y: number) => x > vb.x && x < vb.x + vb.width && y > vb.y && y < vb.y + vb.height;
-    const rain = this.low || this.mode !== 'political' ? [] : showers(performance.now() / 1000, s.day, s.W, s.H).filter((q) => q.sky !== 'snow' && inside(q.x * CELL, q.y * CELL)).map((q) => q.force);
+    const rain = this.low || this.mode !== 'political' || !this.clouds.view.renderable ? [] : showers(performance.now() / 1000, s.day, s.W, s.H).filter((q) => q.sky !== 'snow' && inside(q.x * CELL, q.y * CELL)).map((q) => q.force);
     return { scale, sea: sea / (N * N), rain: Math.max(0, ...rain), fights: s.armies.filter((a) => a.battle && inside(((a.cell % s.W) + 0.5) * CELL, (Math.floor(a.cell / s.W) + 0.5) * CELL)).length };
   }
 
@@ -495,12 +504,13 @@ export class MapView {
   private drawWeather(s: GameState): void {
     const g = this.skyG, scale = this.viewport.scale.x, near = Math.min(1, (scale - 0.9) / 0.4);
     g.clear();
-    if (this.low || near <= 0 || this.mode !== 'political') { this.land.sky = []; return; }
+    if (this.low || near <= 0 || this.mode !== 'political' || !this.clouds.view.renderable) { this.clouds.show([], 0); return; }
     const vb = this.viewport.getVisibleBounds(), t = this.calm.matches ? 31 : performance.now() / 1000, pad = 8 * CELL;
     const list = showers(t, s.day, s.W, s.H).filter((q) => q.x * CELL > vb.x - pad && q.x * CELL < vb.x + vb.width + pad && q.y * CELL > vb.y - pad && q.y * CELL < vb.y + vb.height + pad)
       .slice(0, SKIES).map((q) => ({ ...q, force: q.force * near }));
     if (list.some((q) => flashes(q, t))) { if (!this.lit) this.onThunder?.(); this.lit = true; } else this.lit = false;
-    this.land.sky = list.map((q) => ({ x: q.x, y: q.y, force: q.force, art: flashes(q, t) ? 3 : { rain: 0, snow: 1, thunder: 2 }[q.sky] }));
+    const dusk = this.dusk(scale), time = t % 9000;
+    this.clouds.show(list.map((q) => ({ x: q.x, y: q.y, force: q.force, art: flashes(q, t) ? 3 : { rain: 0, snow: 1, thunder: 2 }[q.sky], night: dusk && dusk * nightAt(q.x / s.W, 90 - (q.y / s.H) * 180, this.land.season, time) })), time);
     for (const q of list) drawShower(g, q, CELL, Math.min(1.5, 0.7 + scale * 0.12) / scale, t);
   }
 
