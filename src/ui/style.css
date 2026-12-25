@@ -513,3 +513,4 @@ body:has(.win,.saves) .log{visibility:hidden}
 .side:has(>.exhead)>.sidemin{z-index:2;margin:0 0 -40px;background:rgba(10,18,32,.7)}
 .side dl dd>.flag{margin-right:4px;vertical-align:-3px}
 .eras>button.opt:disabled{opacity:1}.eras>button.opt:disabled:not([aria-pressed=true]) .art{filter:saturate(.35) brightness(.7)}.eras>button.opt:disabled:not([aria-pressed=true]) b{color:var(--dim)}
+@media (max-width:640px){.bulletin>div{background:linear-gradient(transparent 12%,rgba(6,13,25,.62) 48%,rgba(6,13,25,.95))}}

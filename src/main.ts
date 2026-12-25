@@ -120,7 +120,7 @@ type TipKey = 'war' | 'besieged' | 'armyLost' | 'manpower' | 'threat' | 'vassal'
 let tipOpen: TipKey | null = null;
 const tipsSeen: Set<string> = (() => { try { return new Set(JSON.parse(localStorage.getItem('meridian.tips') || '[]')); } catch { return new Set(); } })();
 function showTip(k: TipKey) {
-  if (tipOpen || introOpen || tipsSeen.has(k)) return;
+  if (s.exile || tipOpen || introOpen || tipsSeen.has(k)) return;
   tipOpen = k;
   tipsSeen.add(k);
   try { localStorage.setItem('meridian.tips', JSON.stringify([...tipsSeen])); } catch { /* egal */ }
@@ -271,6 +271,13 @@ function bulletin(e: GameEvent, p: number): void {
     if (e.phase === 'found') show('dawn', t('lgName', { c: name(e.by) }), t('bl_league'), l?.members ?? [e.by], false);
     else if (e.by === p) show('dawn', t('bl_union', { c: name(e.country) }), t('bl_unionText'), [p, e.country], false);
   }
+  else if (e.type === 'exile' && e.what !== 'end') {
+    clearBulletins(); // der Fall des Landes oder die Rückkehr verdrängt ältere Meldungen
+    if (e.what === 'back') show('dawn', t('bl_back'), t('bl_backText'), [p], false);
+    else show('land', t('bl_exile', { c: name(p) }), e.by >= 0 ? t('bl_exileText', { c: name(e.by) }) : '', e.by >= 0 ? [p, e.by] : [p], true);
+  }
+  else if (e.type === 'era' && e.what === 'legacy') show('dawn', t('bl_era', { id: t('er_' + e.id) }), t('bl_eraText', { n: e.place }), [p], false);
+  else if (e.type === 'era' && e.what === 'title' && e.country === p) show('dawn', t('bl_title', { id: t('er_' + e.id) }), t('bl_titleText'), [p], false);
   else if (e.type === 'strike' && e.kind === 'nuke' && !e.shot) show('air', t('bl_nuke', { c: name(e.on) }), t('bl_nukeText', { c: name(e.by) }), [e.by, e.on], true);
 }
 function capitalName(c: number): string {
@@ -1136,7 +1143,7 @@ function pruneSel() { for (const id of [...selected]) if (!s.armies.some((a) => 
 /** Prüft, ob gerade eine Lage zum ersten Mal eintritt, für die es einen Tipp gibt. */
 function checkTips() {
   const p = s.player;
-  if (p < 0 || gameOver || tipOpen || introOpen || tipsSeen.size >= TIP_COUNT) return;
+  if (p < 0 || s.exile || gameOver || tipOpen || introOpen || tipsSeen.size >= TIP_COUNT) return;
   const k = s.countries[p];
   const wars = s.wars.filter((w) => w.a === p || w.b === p);
   if (capitalBesieged(s, p)) return showTip('besieged');
