@@ -150,6 +150,8 @@ export const deFront = {
   sdDeal: 'Kompromiss anbieten', sdDealSub: 'Beziehungen +12, Stabilität +2', sdDealGold: 'Beziehungen +12, {{v}} Gold', sdEarly: 'Erst ab der zweiten Runde', sdYield: 'Nachgeben', sdYieldSub: 'Stabilität −{{stab}}, das Militär murrt, der Rivale gewinnt',
   sdScout: 'Kundschafter schicken ({{v}} Gold)', sdScoutSub: 'Zeigt die genaue Chance und ob der Rivale blufft.',
   ev_sd_start: 'Machtprobe mit {{c}}', ev_sd_raised: '{{c}} hält dagegen und erhöht den Einsatz', ev_sd_noDeal: '{{c}} lehnt den Kompromiss ab', ev_sd_won: '{{c}} gibt nach, du hast die Machtprobe gewonnen', ev_sd_lost: 'Du gibst in der Machtprobe mit {{c}} nach', ev_sd_deal: 'Kompromiss mit {{c}}', ev_sd_war: 'Die Machtprobe mit {{c}} endet im Krieg', ev_sd_off: 'Der Streit mit {{c}} hat sich erledigt',
+  yrTitle: 'Jahresbilanz: {{n}}. Jahr', yr_rank: 'Platz', yr_income: 'Einnahmen', yr_land: 'Felder', yr_army: 'Truppen', yrPick: 'Welche Losung gibst du für das neue Jahr aus? Sie wirkt zwölf Monate.', yrLast: 'Galt schon im letzten Jahr', yrSkip: 'Ohne Losung weiter',
+  yrm_work: 'Fleiß und Arbeit', yrm_unity: 'Zusammenhalt', yrm_guard: 'Wachsamkeit', yrm_mind: 'Neugier', ev_year_up: 'Jahresbilanz: Dein Land steigt von Platz {{a}} auf Platz {{b}}', ev_year_down: 'Jahresbilanz: Dein Land fällt von Platz {{a}} auf Platz {{b}}', ev_year_same: 'Jahresbilanz: Dein Land hält Platz {{b}}',
 };
 
 export const enFront: typeof deFront = {
@@ -302,4 +304,6 @@ export const enFront: typeof deFront = {
   sdDeal: 'Offer a compromise', sdDealSub: 'Relations +12, stability +2', sdDealGold: 'Relations +12, {{v}} gold', sdEarly: 'From the second round', sdYield: 'Back down', sdYieldSub: 'Stability −{{stab}}, the military grumbles, your rival wins',
   sdScout: 'Send scouts ({{v}} gold)', sdScoutSub: 'Reveals the exact chance and whether your rival is bluffing.',
   ev_sd_start: 'Showdown with {{c}}', ev_sd_raised: '{{c}} holds firm and raises the stakes', ev_sd_noDeal: '{{c}} rejects the compromise', ev_sd_won: '{{c}} backs down, you have won the showdown', ev_sd_lost: 'You back down in the showdown with {{c}}', ev_sd_deal: 'Compromise with {{c}}', ev_sd_war: 'The showdown with {{c}} ends in war', ev_sd_off: 'The dispute with {{c}} has resolved itself',
+  yrTitle: 'Year in review: year {{n}}', yr_rank: 'Rank', yr_income: 'Income', yr_land: 'Cells', yr_army: 'Troops', yrPick: 'Which motto do you set for the new year? It lasts twelve months.', yrLast: 'Already used last year', yrSkip: 'Continue without a motto',
+  yrm_work: 'Hard work', yrm_unity: 'Togetherness', yrm_guard: 'Vigilance', yrm_mind: 'Curiosity', ev_year_up: 'Year in review: your country rises from rank {{a}} to rank {{b}}', ev_year_down: 'Year in review: your country falls from rank {{a}} to rank {{b}}', ev_year_same: 'Year in review: your country holds rank {{b}}',
 };
