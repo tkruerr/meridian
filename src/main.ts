@@ -1432,7 +1432,7 @@ function topBar(): string {
   let who = '', stats = '';
   if (p >= 0 && !s.countries[p].alive) {
     const c = s.countries[p];
-    who = `${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b> ✝`;
+    who = `${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b>${s.exile ? ` <small class="hint">${esc(t('exile'))}</small>` : ' ✝'}`;
   } else if (p >= 0) {
     const c = s.countries[p], st = s.stats[p], net = st.income - st.upkeep;
     const armyBtn = c.alive && st.armies > 0

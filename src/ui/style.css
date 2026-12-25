@@ -495,3 +495,21 @@ body:has(.win,.saves) .log{visibility:hidden}
 .win .factions .portrait{align-self:flex-start}.win .demand>.portrait{float:left;margin:0 12px 6px 0}.win .demand::after{content:"";display:block;clear:both}
 @media (max-width:640px){.win ul.rows.factions li{flex-wrap:nowrap}}
 .win .demand:has(>.portrait){display:grid;grid-template-columns:56px 1fr;gap:0 12px}.win .demand>.portrait{grid-row:1/span 9;margin:0}.win .demand:has(>.portrait)>:not(.portrait){grid-column:2}.win .demand::after{content:none}
+
+/* Epochen: fünf Disziplinen mit Platz, Führenden und Preis */
+.bar.era{margin:2px 0 8px;height:4px}
+.win .row.eras{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:8px;align-items:stretch}
+.eras>button.opt{position:relative;justify-content:flex-start;min-width:0}.eras>button.opt .art{height:62px}.eras>button.opt>span{width:100%}
+.eras .place{position:absolute;right:0;top:0;padding:2px 9px 3px;background:rgba(10,18,32,.86);font-style:normal;font-size:14px;color:var(--dim)}.eras .place.ahead{background:var(--gold);color:#14213a;font-weight:600}
+.eras .podium{display:flex;gap:5px;margin:6px 0}.eras .podium>span{display:inline-flex;padding:2px;border-bottom:2px solid transparent}.eras .podium>.me{border-color:var(--gold)}
+.eras .holder .flag{margin-right:5px;vertical-align:-2px}
+@media (max-width:640px){.win .row.eras{grid-template-columns:1fr 1fr}.eras>button.opt:last-child{grid-column:1/-1}}
+
+/* Exilregierung */
+.exhead{position:relative;margin:-2px 0 8px}.exhead .topic{display:block;width:100%;height:112px;object-fit:cover;object-position:50% 70%;margin:0;filter:saturate(.7)}
+.side .exhead h2{position:absolute;inset:auto 0 0;margin:0;padding:34px 10px 8px;display:flex;align-items:center;gap:10px;background:linear-gradient(transparent,var(--navy-1))}
+.goalbar{position:relative;height:9px;margin:5px 0}.goalbar::after{content:"";position:absolute;left:var(--at);top:0;bottom:0;width:2px;background:var(--ink)}
+.side .row.exacts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.exacts>button.opt{min-width:0}.exacts>button.opt:disabled .art{filter:saturate(.35) brightness(.72)}
+.side:has(>.exhead)>.sidemin{z-index:2;margin:0 0 -40px;background:rgba(10,18,32,.7)}
+.side dl dd>.flag{margin-right:4px;vertical-align:-3px}
+.eras>button.opt:disabled{opacity:1}.eras>button.opt:disabled:not([aria-pressed=true]) .art{filter:saturate(.35) brightness(.7)}.eras>button.opt:disabled:not([aria-pressed=true]) b{color:var(--dim)}
