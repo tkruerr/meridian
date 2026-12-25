@@ -54,6 +54,67 @@ function ranks(c: Ctx, s: Sky, rows: [n: number, y: number, k: number, col: stri
 }
 
 const ART: Record<string, (c: Ctx) => void> = {
+  // Volksredner auf der Kiste, vor ihm die Menge
+  speaker(c) {
+    sky(c, DUSK, true, 84, 34, 24); c.fillStyle = '#5a3442'; for (let i = 0; i < 9; i++) c.fillRect(i * 16, 50 - ((i * 7) % 4) * 5, 13, 40);
+    c.fillStyle = '#4a2c22'; poly(c, 73, 66, 97, 66, 99, 84, 71, 84); c.fillStyle = INK; c.strokeStyle = INK; poly(c, 78, 66, 79, 38, 84, 34, 89, 34, 93, 38, 93, 66); c.beginPath(); c.arc(86, 28, 5.2, 0, 7); c.fill();
+    limb(c, 3.2, 81, 38, 73, 32, 70, 20); limb(c, 3.2, 91, 39, 97, 47, 92, 52); c.beginPath(); c.arc(69.6, 18.6, 2.4, 0, 7); c.fill(); c.fillStyle = '#ee5a3c'; poly(c, 84, 34, 88, 34, 87, 44, 85, 44);
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 11; i++) { const x = i * 13 + r * 6 - 2, y = 68 + r * 8 + ((i * 5) % 3); c.fillStyle = c.strokeStyle = r ? INK : '#2a2033'; c.beginPath(); c.arc(x, y, 4.4, 0, 7); c.fill(); c.fillRect(x - 6, y + 4.6, 12, 20); if ((i + r) % 4 === 1) limb(c, 2.4, x + 4, y + 7, x + 7, y - 9); }
+  },
+  // Unruhige Nacht: Feuer auf der Straße, Schatten davor, eine Reihe Schilde
+  riot(c) {
+    sky(c, NIGHT, false); c.fillStyle = '#1a1626'; for (let i = 0; i < 9; i++) c.fillRect(i * 16 - 3, 18 + ((i * 11) % 5) * 5, 15, 70); c.fillStyle = 'rgba(230,185,63,.55)'; for (let i = 0; i < 9; i++) for (let k = 0; k < 3; k++) if ((i * 3 + k * 5) % 4 === 0) c.fillRect(i * 16 + 2, 44 + k * 7, 2.6, 3.4);
+    for (let i = 0; i < 7; i++) blob(c, '#0d0a14', 62 + i * 5, 34 - i * 5, 11 + i * 2, 0.6);
+    c.globalCompositeOperation = 'lighter'; blob(c, '#ff6a2c', 60, 62, 40, 0.9); blob(c, '#ffd690', 60, 66, 18, 0.9); c.globalCompositeOperation = 'source-over';
+    c.fillStyle = '#ff8a3a'; poly(c, 44, 76, 47, 58, 52, 64, 57, 44, 63, 60, 68, 52, 72, 64, 76, 76); c.fillStyle = '#ffe0a0'; poly(c, 52, 76, 56, 62, 60, 68, 64, 60, 68, 76); ground(c, 74);
+    c.fillStyle = c.strokeStyle = INK; for (const [x, d] of [[16, 1], [32, 1], [84, -1]] as const) { c.beginPath(); c.arc(x, 48, 4, 0, 7); c.fill(); poly(c, x - 5, 66, x - 5, 53, x + 5, 53, x + 4, 66); limb(c, 3, x - 2, 65, x - 6, 78); limb(c, 3, x + 2, 65, x + 7, 78); limb(c, 2.6, x + d * 3, 55, x + d * 10, 46); limb(c, 2.6, x - d * 3, 55, x - d * 8, 62); }
+    for (const x of [102, 115, 128]) { c.fillStyle = INK; c.beginPath(); c.arc(x + 4, 47, 4.6, 0, 7); c.fill(); c.fillStyle = '#31425f'; c.fillRect(x - 5, 51, 11, 26); c.fillStyle = 'rgba(244,239,227,.35)'; c.fillRect(x - 5, 51, 1.4, 26); c.fillRect(x - 3, 54, 7, 4); }
+  },
+  // Streik: Werkstor zu, Feuertonne davor, Schilder in der Luft
+  picket(c) {
+    sky(c, ['#24314d', '#6d6a78', '#d9b48a'], true, 100, 40, 20); c.fillStyle = '#2a3247'; poly(c, 0, 80, 0, 40, 18, 30, 18, 40, 36, 30, 36, 40, 54, 30, 54, 80); c.fillRect(60, 12, 7, 60); c.fillRect(72, 20, 6, 60);
+    ground(c, 75); c.strokeStyle = '#101a2c'; for (let i = 0; i < 12; i++) limb(c, 1.5, 6 + i * 11, 48, 6 + i * 11, 78); limb(c, 2, 0, 50, W, 50); limb(c, 2, 0, 72, W, 72); c.strokeStyle = GOLD; limb(c, 1.6, 60, 58, 72, 66); limb(c, 1.6, 72, 58, 60, 66);
+    blob(c, '#ff9a45', 66, 68, 20, 0.75); c.fillStyle = '#ffb45c'; poly(c, 61, 71, 63, 61, 66, 66, 69, 59, 71, 71); c.fillStyle = '#1b2436'; c.fillRect(59, 70, 14, 14);
+    for (const [x, y, col] of [[18, 28, '#ee5a3c'], [44, 34, IVORY], [92, 33, GOLD], [116, 27, '#ee5a3c']] as const) { c.strokeStyle = c.fillStyle = INK; limb(c, 1.8, x + 5, 60, x + 5, y); c.beginPath(); c.arc(x, 56, 4.8, 0, 7); c.fill(); poly(c, x - 7, 86, x - 6, 62, x + 6, 62, x + 7, 86); limb(c, 3, x + 4, 65, x + 6, 56); c.fillStyle = col; c.fillRect(x - 6, y - 7, 22, 13); c.fillStyle = 'rgba(12,20,35,.75)'; c.fillRect(x - 3, y - 4, 16, 2); c.fillRect(x - 3, y, 10, 2); }
+  },
+  // Leerer Tresor: Tür offen, innen nur Spinnweben und eine Münze
+  vault(c) {
+    sky(c, ['#141c2e', '#2a3650', '#4a5268'], false); blob(c, '#ffe2a4', 52, 30, 46, 0.35); c.fillStyle = '#0a101c'; c.fillRect(0, 74, W, 12); c.fillStyle = '#5c6a82'; c.fillRect(22, 10, 60, 64); c.fillStyle = '#0b111e'; c.fillRect(28, 16, 48, 52);
+    c.strokeStyle = '#33415c'; for (const y of [33, 50]) limb(c, 1.6, 28, y, 76, y); c.strokeStyle = 'rgba(244,239,227,.45)'; for (const [x, y] of [[44, 16], [40, 26], [30, 30]]) limb(c, 0.6, 28, 16, x, y); limb(c, 0.6, 38, 16, 36, 22, 28, 25); limb(c, 0.6, 43, 16, 39.6, 25, 29, 29);
+    c.fillStyle = '#7a889f'; poly(c, 82, 10, 112, 4, 112, 82, 82, 74); c.fillStyle = '#66748c'; poly(c, 86, 15, 108, 10, 108, 76, 86, 69); c.strokeStyle = GOLD; c.lineWidth = 2; c.beginPath(); c.ellipse(97, 42, 6.5, 9, 0, 0, 7); c.stroke(); limb(c, 1.6, 97, 31, 97, 53); limb(c, 1.6, 89, 42, 105, 42);
+    c.fillStyle = '#7d5516'; c.beginPath(); c.ellipse(52, 66.6, 5, 1.8, 0, 0, 7); c.fill(); c.fillStyle = GOLD; c.beginPath(); c.ellipse(52, 65.6, 5, 1.8, 0, 0, 7); c.fill();
+  },
+  // Skandal: Koffer voller Scheine unter der Schreibtischlampe
+  bribe(c) {
+    sky(c, ['#0e1322', '#2a2434', '#5a3d38'], false); blob(c, '#ffdf9a', 66, 44, 52, 0.6); c.fillStyle = '#3a241c'; c.fillRect(0, 66, W, 20); c.fillStyle = '#5a3a2a'; c.fillRect(0, 64, W, 3);
+    c.fillStyle = '#1b2436'; poly(c, 32, 40, 38, 12, 98, 12, 100, 40); c.fillStyle = '#2b3850'; poly(c, 36, 38, 41, 15, 95, 15, 97, 38); c.fillStyle = '#1b2436'; c.fillRect(28, 44, 76, 22); c.fillStyle = '#0e1626'; c.fillRect(31, 41, 70, 6);
+    for (let i = 0; i < 6; i++) { const x = 33 + i * 11.2; c.fillStyle = '#4d7f62'; c.fillRect(x, 36 - (i % 2) * 2, 10, 9); c.fillStyle = '#a9cfa9'; c.fillRect(x, 36 - (i % 2) * 2, 10, 2); c.fillStyle = IVORY; c.fillRect(x + 3.6, 36 - (i % 2) * 2, 2.8, 9); }
+    c.fillStyle = GOLD; c.fillRect(42, 47, 6, 5); c.fillRect(84, 47, 6, 5); c.strokeStyle = '#0e1626'; limb(c, 2.4, 58, 48, 58, 54, 74, 54, 74, 48); c.fillStyle = c.strokeStyle = INK; limb(c, 7, W, 62, 112, 58); limb(c, 2.6, 112, 57, 103, 54); limb(c, 2.6, 113, 60, 104, 58); c.fillStyle = IVORY; c.fillRect(114, 53.6, 3, 9);
+  },
+  // Lostrommel mit Kugeln
+  lotto(c) {
+    sky(c, DAY, false); blob(c, '#fff3cf', 66, 40, 50, 0.7); c.fillStyle = INK; c.fillRect(0, 76, W, 10); poly(c, 48, 78, 58, 60, 74, 60, 84, 78); c.fillStyle = 'rgba(20,40,64,.35)'; c.beginPath(); c.arc(66, 38, 29, 0, 7); c.fill();
+    const cols = [GOLD, '#ee5a3c', IVORY, '#3a7083', '#7fb2c9']; for (let i = 0; i < 17; i++) { const r = i % 7, row = (i / 7) | 0, x = 66 + (r - 3) * (7.2 - row * 0.2) + (row % 2) * 3.4, y = 58 - row * 7 - Math.abs(r - 3) * Math.abs(r - 3) * 1.15; c.fillStyle = cols[(i * 3) % 5]; c.beginPath(); c.arc(x, y, 3.8, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.arc(x - 1.2, y - 1.3, 1, 0, 7); c.fill(); }
+    c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.arc(66, 38, 29, 0, 7); c.stroke(); limb(c, 1, 37, 38, 95, 38); c.beginPath(); c.lineWidth = 1; c.ellipse(66, 38, 13, 29, 0, 0, 7); c.stroke(); limb(c, 2.6, 95, 38, 107, 38, 107, 50); c.fillStyle = '#ee5a3c'; c.beginPath(); c.arc(107, 51, 3.4, 0, 7); c.fill(); c.fillStyle = GOLD; c.beginPath(); c.arc(22, 71, 6, 0, 7); c.fill(); c.fillStyle = INK; c.font = '700 8px sans-serif'; c.textAlign = 'center'; c.fillText('7', 22, 74);
+  },
+  // Briefkastenfirmen: eine Wand voller Fächer, eine Tür
+  boxes(c) {
+    sky(c, ['#1a2438', '#34425c', '#8d7a66'], false); blob(c, '#ffe2a4', 40, 24, 54, 0.4); for (let r = 0; r < 5; r++) for (let i = 0; i < 6; i++) { const x = 6 + i * 13.4, y = 7 + r * 13.4, on = (i * 5 + r * 3) % 7 === 0; c.fillStyle = on ? '#8a6a34' : '#46546e'; c.fillRect(x, y, 12, 12); c.fillStyle = '#141d30'; c.fillRect(x + 2, y + 2.6, 8, 1.6); c.fillStyle = on ? '#ffe39a' : 'rgba(230,185,63,.7)'; c.fillRect(x + 2.6, y + 7.4, 6.8, 2.2); if ((i * 7 + r * 5) % 9 === 0) { c.fillStyle = IVORY; poly(c, x + 3, y + 3.6, x + 10, y + 1, x + 11, y + 4, x + 4, y + 6.4); } }
+    c.fillStyle = '#10182a'; c.fillRect(0, 76, W, 10); c.fillStyle = '#2a1f24'; c.fillRect(94, 14, 30, 62); c.fillStyle = '#ffdf9a'; c.fillRect(98, 19, 22, 20); c.fillStyle = INK; c.beginPath(); c.arc(109, 30, 4, 0, 7); c.fill(); poly(c, 101, 39, 103, 35, 115, 35, 117, 39); c.fillStyle = GOLD; c.beginPath(); c.arc(98.6, 50, 1.6, 0, 7); c.fill();
+  },
+  // Alter Schatz: Vase und Maske in der Vitrine
+  relic(c) {
+    sky(c, ['#18203a', '#3b3550', '#8a5f52'], false); blob(c, '#ffe7b0', 66, 34, 48, 0.75); c.fillStyle = '#10182a'; c.fillRect(0, 76, W, 10); c.fillStyle = '#26334b'; c.fillRect(40, 62, 52, 16); c.fillStyle = GOLD; c.fillRect(40, 61, 52, 1.4); c.fillRect(56, 67, 20, 5);
+    c.fillStyle = '#a4512f'; c.beginPath(); c.moveTo(58, 61); c.quadraticCurveTo(42, 40, 60, 27); c.lineTo(60, 20); c.lineTo(72, 20); c.lineTo(72, 27); c.quadraticCurveTo(90, 40, 74, 61); c.fill(); c.strokeStyle = '#a4512f'; c.lineWidth = 2.4; c.beginPath(); c.arc(56, 29, 6, 1.6, 5.6); c.stroke(); c.beginPath(); c.arc(76, 29, 6, 3.8, 1.5); c.stroke();
+    c.fillStyle = INK; c.fillRect(58, 18, 16, 3); c.fillRect(52, 36, 28, 1.6); c.fillRect(52, 49, 28, 1.6); for (let i = 0; i < 6; i++) poly(c, 52.6 + i * 4.6, 47, 55 + i * 4.6, 40, 57.2 + i * 4.6, 47); c.strokeStyle = 'rgba(244,239,227,.55)'; c.lineWidth = 1; c.strokeRect(40, 9, 52, 52); c.fillStyle = 'rgba(244,239,227,.10)'; poly(c, 44, 60, 60, 10, 70, 10, 54, 60);
+    for (const [x, h] of [[18, 56], [112, 54], [124, 60]]) { c.fillStyle = INK; c.beginPath(); c.arc(x, h, 4.4, 0, 7); c.fill(); poly(c, x - 6.5, 86, x - 5.6, h + 6, x + 5.6, h + 6, x + 6.5, 86); }
+  },
+  // Jugendparlament: junge Leute im Halbrund, einer meldet sich
+  youth(c) {
+    sky(c, DAY, true, 66, 26, 17); c.fillStyle = '#31506a'; for (let i = 0; i < 6; i++) c.fillRect(8 + i * 22.4, 4, 4, 48); c.fillStyle = '#274056'; c.fillRect(0, 48, W, 40);
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 7; i++) { const x = 66 + (i - 3) * (17 + r * 4), y = 44 + r * 18 - Math.abs(i - 3) * 1.8, up = (i + r * 2) % 4 === 1; c.fillStyle = ['#ee5a3c', GOLD, '#7fb2c9', IVORY, '#4d7f62'][(i * 2 + r) % 5]; poly(c, x - 6, y + 16, x - 5, y + 5, x + 5, y + 5, x + 6, y + 16); c.strokeStyle = c.fillStyle; if (up) limb(c, 2.6, x + 4, y + 7, x + 7.4, y - 7); c.fillStyle = INK; c.beginPath(); c.arc(x, y, 4.5, 0, 7); c.fill(); if (up) { c.beginPath(); c.arc(x + 7.6, y - 8.6, 1.7, 0, 7); c.fill(); } if (!r) { c.fillStyle = '#7a4a2c'; c.fillRect(0, y + 13 + Math.abs(i - 3) * 1.8, W, i === 6 ? 3 : 0); } }
+    c.fillStyle = '#5a3a2a'; c.fillRect(0, 77, W, 9); c.fillStyle = GOLD; c.fillRect(0, 76.4, W, 0.9);
+  },
   camp(c) { sky(c, ['#0b1428', '#22385a', '#5b6f86'], false); stars(c); ground(c, 74); c.fillStyle = '#26334b'; poly(c, 8, 77, 30, 40, 52, 77); c.fillStyle = '#16213a'; poly(c, 30, 40, 52, 77, 38, 77); poly(c, 25, 77, 30, 54, 35, 77); c.fillStyle = '#26334b'; poly(c, 92, 77, 111, 46, 130, 77); c.fillStyle = '#16213a'; poly(c, 111, 46, 130, 77, 118, 77); c.globalCompositeOperation = 'lighter'; blob(c, '#ff8a3d', 72, 68, 34, 0.9); blob(c, '#ffe0a0', 72, 70, 12, 1); c.globalCompositeOperation = 'source-over'; c.strokeStyle = INK; limb(c, 3, 63, 79, 82, 74); limb(c, 3, 81, 79, 62, 74); c.fillStyle = '#ffd98a'; poly(c, 67, 74, 72, 58, 77, 74); at(c, 56, 79, 0.62, () => soldier(c, INK, 0, 2)); at(c, 92, 79, 0.62, () => soldier(c, INK, 0, 2), true); },
   merc(c) { sky(c, ['#1a1f36', '#5b3f3a', '#c98a45'], true, 96, 42, 22); ground(c, 76); at(c, 40, 78, 0.95, () => soldier(c, INK, 0, 0)); at(c, 74, 78, 0.95, () => soldier(c, INK, 0, 0), true); c.fillStyle = '#e2c793'; c.beginPath(); c.ellipse(108, 73, 12, 9, 0, 0, 7); c.fill(); poly(c, 102, 66, 105, 58, 111, 58, 114, 66); c.strokeStyle = '#7d5516'; limb(c, 1.4, 103, 65, 113, 65); c.fillStyle = GOLD; for (const [x, y] of [[92, 79], [98, 81], [118, 81], [124, 79]]) { c.beginPath(); c.ellipse(x, y, 4.6, 1.9, 0, 0, 7); c.fill(); } },
   taxlow(c) { coins(c, DAY, [1, 2, 1]); },
@@ -454,13 +515,13 @@ const TOPIC: Record<string, string> = {
   tariff: 'tariff', stamp: 'stamp', smuggle: 'smuggle', blockade: 'blockade',
   cold0: 'cold0', cold1: 'cold1', cold2: 'cold2', summit0: 'salon0', summit1: 'salon1', summit2: 'salon2', patron: 'patron', woo: 'woo', invite: 'invite', agent: 'agent', clash: 'clash', plot: 'plot', need: 'need', cab_eco: 'gold', cab_war: 'barracks', cab_dip: 'summit', cab_affair: 'headline',
   of_alliance: 'summit', of_peace: 'memorial', of_vassal: 'tank', of_tribute: 'gold', of_ultimatum: 'warplan', government: 'trek', sd_border: 'standoff', loom: 'loom', sd_market: 'port', sd_sphere: 'chess', yearend: 'newyear', we_pirates: 'pirate', we_plague: 'plague', af_won: 'triumph', af_lost: 'fallen', af_draw: 'memorial',
-  harvest: 'farm', refugees: 'trek', festival: 'stadium', reform: 'summit', incident: 'inf', trade: 'port', strike: 'crowd', scandal: 'gold', quake: 'quake', startup: 'lab', brain: 'university', oilfind: 'oil',
+  harvest: 'farm', refugees: 'trek', festival: 'stadium', reform: 'draftreg', incident: 'inf', trade: 'port', strike: 'picket', scandal: 'bribe', quake: 'quake', startup: 'lab', brain: 'university', oilfind: 'oil',
   olympics: 'stadium', press: 'crowd', veterans: 'memorial', arms: 'missile', border: 'mtn', spyCaught: 'jail', fishing: 'trawler', dam: 'dam', student: 'university', hacker: 'hacker', robots: 'robot', reactor: 'reactor',
-  satcrash: 'telescope', hero: 'inf', deserters: 'trek', peaceMarch: 'crowd', farm: 'farm', museum: 'memorial', volunteers: 'barracks', lottery: 'gold',
+  satcrash: 'telescope', hero: 'inf', deserters: 'trek', peaceMarch: 'crowd', farm: 'farm', museum: 'relic', volunteers: 'barracks', lottery: 'lotto',
   signal: 'telescope', signalReal: 'telescope', signalOven: 'oven', signalLeak: 'headline', kingpin: 'kingpin', kingpinTrial: 'court', kingpinBook: 'headline', pill: 'pill', pillGood: 'university', pillSick: 'plague', pillProof: 'lab', cup: 'stadium', cupFinal: 'penalty', cupEmpty: 'stadium',
-  orator: 'crowd', oratorCrowd: 'crowd', oratorMinister: 'summit', oratorMartyr: 'memorial', mine: 'shaft', mineRich: 'shaft', mineCollapse: 'quake', mineFirm: 'factory', exile: 'trek', exilePlan: 'spy', exileCrown: 'summit', exileFail: 'spy', exileThanks: 'gold',
+  orator: 'speaker', oratorCrowd: 'speaker', oratorMinister: 'summit', oratorMartyr: 'memorial', mine: 'shaft', mineRich: 'shaft', mineCollapse: 'quake', mineFirm: 'factory', exile: 'trek', exilePlan: 'spy', exileCrown: 'summit', exileFail: 'spy', exileThanks: 'gold',
   lab: 'lab', labBreak: 'lab', labLeak: 'lab', labTruth: 'crowd', marshal: 'inf', marshalCoup: 'tank', marshalMemoir: 'barracks', town: 'wall', townTunnel: 'wall', townUnion: 'port',
-  emptyVault: 'gold', fullVault: 'gold', nightRiots: 'crowd', goldenYears: 'stadium', schoolbook: 'school', governor: 'chess', hotline: 'standoff', railLink: 'train', poorNeighbour: 'farm', portSale: 'port', smugglers: 'port', laureate: 'university', smog: 'factory', manoeuvre: 'tank', falseAlarm: 'missile', fieldPost: 'letters', oldBarracks: 'barracks', hostSummit: 'summit', taxHaven: 'gold', bridge: 'bridge', bridgeOpen: 'bridge', bridgeCracks: 'quake', wreck: 'wreck', wreckGold: 'wreck', wreckClaim: 'standoff', youth: 'crowd', youthVote: 'summit', youthStrike: 'crowd',
+  emptyVault: 'vault', fullVault: 'gold', nightRiots: 'riot', goldenYears: 'stadium', schoolbook: 'school', governor: 'chess', hotline: 'standoff', railLink: 'train', poorNeighbour: 'farm', portSale: 'port', smugglers: 'smuggle', laureate: 'university', smog: 'factory', manoeuvre: 'tank', falseAlarm: 'missile', fieldPost: 'letters', oldBarracks: 'barracks', hostSummit: 'summit', taxHaven: 'boxes', bridge: 'bridge', bridgeOpen: 'bridge', bridgeCracks: 'quake', wreck: 'wreck', wreckGold: 'wreck', wreckClaim: 'standoff', youth: 'youth', youthVote: 'youth', youthStrike: 'picket',
 };
 
 const cache = new Map<string, string>();
@@ -482,7 +543,7 @@ export const artHtml = (id: string): string => (ART[id] ? `<img class="art" alt=
 /** Breites Bild über einer Entscheidung. */
 export const topicHtml = (kind: string): string => (TOPIC[kind] ? wideArt(TOPIC[kind]) : '');
 /** Blickhöhe im flachen Streifen (0 oben, 100 unten) für Bilder, deren Hauptsache nicht in der Mitte liegt. */
-const FOCUS: Record<string, number> = { taxlow: 92, taxmid: 92, taxhigh: 88, draftpro: 62, draftreg: 66, draftall: 62, kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 12, mtn: 24, triumph: 14, headline: 22, crowd: 38, need: 40, agent: 44, plot: 36, fort: 42, barracks: 36, inf: 48, lab: 40,
+const FOCUS: Record<string, number> = { speaker: 56, riot: 66, picket: 50, vault: 74, bribe: 40, lotto: 58, boxes: 34, relic: 44, youth: 62, taxlow: 92, taxmid: 92, taxhigh: 88, draftpro: 62, draftreg: 66, draftall: 62, kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 12, mtn: 24, triumph: 14, headline: 22, crowd: 38, need: 40, agent: 44, plot: 36, fort: 42, barracks: 36, inf: 48, lab: 40,
   telescope: 40, stadium: 74, memorial: 24, spy: 60, oil: 44, chess: 44, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, loom: 62, tariff: 62, stamp: 88, smuggle: 88, blockade: 78, cold0: 26, cold1: 48, cold2: 34, trawler: 54 };
 /** Dasselbe breite Bild nach Bildnamen, etwa für Weltwunder. */
 export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt=""${focus(id)} src="${make(id + '+', W, H, 5, ART[id])}">` : '');
