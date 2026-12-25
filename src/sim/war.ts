@@ -220,7 +220,7 @@ export function defendStep(s: GameState): void {
   }
   for (const a of s.armies) {
     if (!fighting[a.owner] || (a.owner !== s.player && paramsOf(s, a.owner)) || a.next >= 0 || a.retreating || a.battle || a.morale < 0.6) continue;
-    if (!fighting[a.owner] || a.next >= 0 || a.retreating || a.battle || a.morale < 0.6) continue;
+    if (a.auto && a.owner === s.player) continue; // führt das Oberkommando (autoStep)
     if (a.stance === 'hold' && a.owner === s.player) continue; // „Halten“ heißt für den Spieler: Stellung nicht verlassen
     if ((a.wait ?? 0) > s.day) continue;
     if (s.owner[a.cell] !== a.owner || s.terrain[a.cell] === 0) continue;

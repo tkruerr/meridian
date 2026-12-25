@@ -1,10 +1,9 @@
 import { SEA_PATH_COST } from './balance';
 import { atWar, hasAccess } from './state';
 import { NONE, type GameState } from './types';
-import { DIRS8, neighbor } from './grid';
 
 export const NAVAL = -2;
-const PROBE_AFTER = 1500, PROBE_CELLS = 4000;
+const HURRY = 1.3, PROBE_AFTER = 1500, PROBE_CELLS = 4000;
 
 /**
  * A*-Wegsuche auf dem Raster. Armeen dürfen eigenes Gebiet, Gebiet von Kriegsgegnern und
@@ -20,12 +19,15 @@ export class PathFinder {
   private heapPrio: Float32Array;
   private heapSize = 0;
   private may = new Uint8Array(0);
+  private flood = new Int32Array(PROBE_CELLS);
+  private probed: Uint32Array;
 
   constructor(private N: number) {
     this.g = new Float32Array(N);
     this.from = new Int32Array(N);
     this.stamp = new Uint32Array(N);
     this.closed = new Uint32Array(N);
+    this.probed = new Uint32Array(N);
     this.heapNodes = new Int32Array(N * 2);
     this.heapPrio = new Float32Array(N * 2);
   }
@@ -47,15 +49,18 @@ export class PathFinder {
     if (gen === 0xffffffff) {
       this.stamp.fill(0);
       this.closed.fill(0);
+      this.probed.fill(0);
       this.gen = 1;
     }
     const gx = goal % W;
     const gy = Math.floor(goal / W);
+    // Bots suchen zielstrebiger: höchstens HURRY-mal so lange Wege, dafür nur ein Bruchteil der Felder
+    const hurry = maxExpand < 120000 ? HURRY : 1;
     const h = (i: number) => {
       let dx = Math.abs((i % W) - gx);
       if (dx > W / 2) dx = W - dx;
       const dy = Math.abs(Math.floor(i / W) - gy);
-      return Math.max(dx, dy) + 0.41421356 * Math.min(dx, dy);
+      return hurry * (Math.max(dx, dy) + 0.41421356 * Math.min(dx, dy));
     };
     this.heapSize = 0;
     this.stamp[start] = this.gen;
@@ -111,14 +116,23 @@ export class PathFinder {
 
   /** Ist das Ziel von einem kleinen Gebiet umschlossen, in dem der Start nicht liegt? Flutet vom Ziel aus höchstens PROBE_CELLS Zellen. */
   private sealed(s: GameState, start: number, goal: number, open: (i: number) => boolean): boolean {
-    const list = [goal], seen = new Set(list);
-    for (let q = 0; q < list.length; q++) for (const [dx, dy] of DIRS8) {
-      const n = neighbor(list[q], dx, dy, s.W, s.H);
-      if (n < 0 || seen.has(n)) continue;
-      if (n === start || list.length > PROBE_CELLS) return false;
-      if (!open(n)) continue;
-      seen.add(n);
-      list.push(n);
+    const list = this.flood, seen = this.probed, gen = this.gen, W = s.W, end = W * s.H;
+    let size = 1;
+    list[0] = goal; seen[goal] = gen;
+    for (let q = 0; q < size; q++) {
+      const c = list[q], x = c % W, row = c - x;
+      for (let dy = -W; dy <= W; dy += W) {
+        const r = row + dy;
+        if (r < 0 || r >= end) continue;
+        for (let dx = -1; dx <= 1; dx++) {
+          const n = r + (x + dx + W) % W;
+          if (seen[n] === gen) continue;
+          if (n === start || size >= PROBE_CELLS) return false;
+          if (!open(n)) continue;
+          seen[n] = gen;
+          list[size++] = n;
+        }
+      }
     }
     return true;
   }

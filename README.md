@@ -138,6 +138,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Stadtrollen** (Fenster „Städte“, Stadt öffnen): Je vier Städte bekommt eine deiner Städte eine Aufgabe, höchstens vier im ganzen Land. Ein Bollwerk schützt Truppen im Umkreis, ein Heerlager füllt Armeen auch in Feindesland auf, eine Messestadt verdient an jedem friedlichen Nachbarland in Reichweite, eine Gelehrtenstadt forscht nach ihrer Universität, eine Begegnungsstadt gewinnt besetztes Land. Erobert der Feind sie, erbeutet er das Einkommen von 20 Tagen.
 
+**Kräfte im Land** (Fenster „Staat“): Militär, Wirtschaft, Volk und Wissenschaft beurteilen deine Politik auf einer Skala von 0 bis 100. Ab 70 hilft dir eine Kraft, bis 30 schadet sie dir. Etwa einmal im Jahr stellt eine von ihnen eine Forderung mit Frist. Eine gehaltene Zusage bringt Stimmung und Gold, eine gebrochene kostet mehr als eine Absage, und jede Zusage verärgert eine andere Kraft.
+
 Vasallen lassen sich nach 3 Jahren eingliedern, solange sie keine eigenen Kriege führen („Eingliedern“ im Panel des Vasallen): Land, Armeen und Kasse gehen an dich, das kostet ein Jahreseinkommen des Vasallen. Die KI macht das gelegentlich auch. Die Zeile „Treue“ zeigt, ob ein Vasall sich losreißen will: Das tut er ab 80 % deiner Stärke, wenn die Beziehung unter +10 liegt.
 
 ### Welt und Siegziele
@@ -220,6 +222,8 @@ Selbst bauen (unter Windows, mit [Rust](https://rustup.rs)): `npm install && npx
 Die Bots bekommen kein Extragold und keine versteckten Boni; sie sehen dieselbe Welt wie du. Ein Oberkommando je Land verteilt Aufgaben: erst das eigene Land und die Hauptstadt sichern, dann mit mehreren Armeen zugleich und nur mit Übermacht angreifen, Erschöpfte ausruhen lassen. Vor einem Krieg sammeln Bots ihre Truppen an der Grenze. Wer klar gewinnt, wartet auf die Unterwerfung, wer verliert, bietet früh Frieden an. Gold geht immer in die Anschaffung, die je Goldstück am meisten bringt.
 
 Sammelt ein Nachbar Truppen für einen Angriff auf dich, meldet das deine Aufklärung und das Spiel hält an. Bis zum Angriff bleiben mindestens 12 Tage; wer die Grenze verstärkt oder Verbündete findet, kann ihn noch abwenden. Beim Start wählst du das Können der Gegner: „Einsteiger“ entscheiden im Krieg nur jedes vierte Mal, greifen unüberlegt an und halten kleinere Heere.
+
+Jedes Land hat außerdem einen eigenen Spielstil, der die ganze Partie gilt und im Länderfenster unter „Spielstil“ steht: Stratege, Eroberer, Händler, Festung oder Schattenmacht (`src/sim/ai-style.ts`). Jede neue Partie verteilt die Stile neu, passend zum Wesen des Landes. `node tools/style-run.mjs` zeigt, wie die Stile über Jahre abschneiden.
 
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 

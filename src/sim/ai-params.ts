@@ -1,6 +1,9 @@
 // Stellschrauben der KI. Die Startwerte wurden in vielen simulierten Partien trainiert (npm run ai:train):
 // Länder mit veränderten Werten spielen in derselben Welt gegen Länder mit den bisherigen, bessere Werte bleiben.
 
+import { styled, styleOf } from './ai-style';
+import type { GameState } from './types';
+
 export const AI_RANGES = {
   // Heer: Anteil des Einkommens, der in den Unterhalt von Armeen fließen darf
   armyPeace: [0.08, 0.5, 0.2],
@@ -43,8 +46,8 @@ export const AI_RANGES = {
   reserveWar: [0, 400, 100],
   saveMax: [100, 700, 300],
   payback: [0.00005, 0.0006, 0.0002], // geringster Ertrag je Tag Einkommen, für den sich ein Ausbau lohnt
-  res1: [10, 250, 60],
-  res2: [40, 500, 200],
+  res1: [10, 250, 30],
+  res2: [40, 500, 120],
   taxHigh: [45, 85, 62],
   // Wert der Boni in Anteilen Einkommen
   wDmg: [0, 2, 0.5],
@@ -64,7 +67,14 @@ export type AiParams = Record<AiKey, number> & { tempo?: number };
 export const AI_KEYS = Object.keys(AI_RANGES) as AiKey[];
 
 /** Ergebnis des Trainings; fehlende Werte kommen aus AI_RANGES. */
-export const TRAINED: Partial<AiParams> = {};
+export const TRAINED: Partial<AiParams> = {
+  armyWar: 0.742, burn: 50.5, tankShare: 0.356, artShare: 0.0375, mtnShare: 0.582, attRatio: 2.41,
+  defRatio: 0.867, spreadOut: 0.887, landing: 2.1, fleeRatio: 0.607, gather: 4.31, assaultAt: 1.58,
+  holdAt: 0.755, cpKeep: 35.9, restMorale: 0.522, restStrength: 0.195, homeGuard: 4.73, wCapital: 4.03,
+  wCity: 1.7, wHunt: 0.464, wLand: 1.67, wDefend: 4.82, distBase: 5.65, smallFoe: 0.404,
+  relief: 0.0754, persist: 0.482,
+  reserveWar: 101, peaceLosing: -0.0434, peaceGoal: 0.45,
+};
 
 export const DEFAULT_PARAMS: AiParams = Object.fromEntries(AI_KEYS.map((k) => [k, TRAINED[k] ?? AI_RANGES[k][2]])) as AiParams;
 
@@ -75,4 +85,4 @@ export const SKILLS: readonly AiParams[] = [EASY, DEFAULT_PARAMS];
 /** Nur für Werkzeuge: andere Werte je Land, oder null für die eingefrorene alte KI. */
 let source: ((c: number) => AiParams | null) | null = null;
 export function setParamSource(f: typeof source): void { source = f; }
-export function paramsOf(s: { settings: { aiSkill?: number } }, c: number): AiParams | null { return source ? source(c) : SKILLS[s.settings.aiSkill ?? 1] ?? DEFAULT_PARAMS; }
+export function paramsOf(s: GameState, c: number): AiParams | null { return source ? source(c) : styled(SKILLS[s.settings.aiSkill ?? 1] ?? DEFAULT_PARAMS, styleOf(s, c)); }

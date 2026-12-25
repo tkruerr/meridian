@@ -5,24 +5,23 @@ import { OVEREXTENSION_LIMIT, THREAT_NOTICE, TRIBUTE_POWER_RATIO, VASSAL_DEMAND_
 import { annex, annexCost, canAnnex, canVassalize, aiAcceptsPeace, offerPeace, orderMove, teleportHome, territoryScore, warScore } from './actions';
 import { aiDiplomacy, offerDue } from './ai-diplomacy';
 import { govern, raiseArmies, spend } from './ai-economy';
-import { paramsOf, type AiParams } from './ai-params';
+import { DEFAULT_PARAMS, paramsOf, type AiParams } from './ai-params';
+import { STYLES, styleOf } from './ai-style';
 import { commandArmies, dropPlan, warPlan } from './ai-war';
 import { alliesOf, relation, vassalsOf } from './diplomacy';
-import { cellDistance } from './grid';
 import { rand } from './rng';
 import { aiTreaty } from './treaty';
 import { canDemandTribute, demandTribute, tributeAnswer } from './tribute';
 import { canIncite, incite, inciteCost } from './revolt';
 import { canSubsidize, subsidize, subsidyCost } from './subsidy';
 import { enemiesOf, findWar } from './state';
-import { NONE, type GameState } from './types';
+import type { GameState } from './types';
 import { aiExtra } from './ai-world';
-import { aiFront, breakout } from './ai-front';
+import { aiFront, stances } from './ai-front';
 import { isFleet } from './units';
 
 export const AI_PERIOD = 5;
 const MAX_PATHS_PER_COUNTRY = 3;
-const AI_EXPAND = 6000; // selbstständige Armeen suchen erst nahe Ziele, sonst wird es teuer
 
 /** Nur für Werkzeuge: Denkfunktion für Länder ohne Parameter (eingefrorene alte KI). */
 let fallback: ((s: GameState, id: number) => void) | null = null;
@@ -74,7 +73,7 @@ function think(s: GameState, id: number, p: AiParams): void {
   if (enemiesOf(s, id).length === 0) {
     const oe = overextension(st.cells, st.occupied);
     const agg = c.aggression * s.settings.aiAggression * Math.max(0, 1 - oe / OVEREXTENSION_LIMIT) * (1 - (c.weary ?? 0));
-    if (!acted && c.overlord < 0 && s.day > WAR_GRACE_DAYS && warPlan(s, id, p, WAR_CHANCE * agg)) return;
+    if (!acted && c.overlord < 0 && s.day > WAR_GRACE_DAYS && warPlan(s, id, p, WAR_CHANCE * agg * STYLES[styleOf(s, id)].war)) return;
     if (s.cities) aiFront(s, id, [], p);
     // Frieden: heimkehren, wenn außerhalb des eigenen Landes
     let paths = 0;
@@ -104,7 +103,7 @@ function schemes(s: GameState, id: number, war: boolean): void {
     }
   }
   // Reiche Länder schüren Aufstände beim Erzfeind
-  if (rand(s) < 0.004 && c.treasury > 3 * inciteCost(s, id)) {
+  if (rand(s) < 0.003 * STYLES[styleOf(s, id)].spy && c.treasury > 3 * inciteCost(s, id)) {
     for (const n of st.neighbors) if (relation(s, id, n) <= -40 && canIncite(s, id, n)) { incite(s, id, n); break; }
   }
   if (war) return;
@@ -125,61 +124,26 @@ function schemes(s: GameState, id: number, war: boolean): void {
 }
 
 /**
- * Selbstständiges Vorrücken für Spielerarmeen („auto“): wie die KI, aber ohne Zufall.
- * Untätige Armeen suchen das nächste Ziel (Eindringlinge im eigenen Land zuerst) und verteilen sich
- * auf verschiedene Ziele. Belagernde Armeen bleiben stehen, bis die Hauptstadt fällt.
+ * Selbstständiges Vorrücken für Spielerarmeen („auto“): dasselbe Oberkommando wie bei den Bots, aber nur für die
+ * freigegebenen Armeen. Armeen mit Schwerpunkt greifen nur dieses Land an (und Feinde im eigenen Land).
  */
 export function autoStep(s: GameState): void {
   const p = s.player;
-  if (p < 0 || !s.countries[p].alive) return;
+  if (p < 0 || !s.countries[p].alive || (s.day + p) % AI_PERIOD !== 0) return;
   const enemies = enemiesOf(s, p);
+  for (const a of s.armies) if (a.ownStance && a.owner === p && (!a.auto || !enemies.length)) { delete a.stance; delete a.ownStance; }
   if (enemies.length === 0) return;
-  let targets: number[] | null = null;
-  const focused = new Map<number, number[]>(); // Ziele je Schwerpunktland
-  let bigSearches = 2;
-  const claimed = new Map<number, number>(); // Ziel → so viele Armeen sind schon dorthin unterwegs
+  const groups = new Set<number | undefined>();
   for (const a of s.armies) {
-    if (a.owner === p && a.auto && a.next >= 0 && a.path.length) { const t = a.path[a.path.length - 1]; claimed.set(t, (claimed.get(t) ?? 0) + 1); }
-  }
-  for (const a of s.armies) {
-    if (a.owner !== p || !a.auto || isFleet(a) || (a.id + s.day) % AI_PERIOD !== 0) continue;
-    if (a.retreating || a.battle || a.next >= 0 || a.siege || (a.wait ?? 0) > s.day) continue;
-    if (a.cut) { if (!breakout(s, a)) a.wait = s.day + 20; continue; }
-    if (a.morale < 0.6) continue; // erst erholen
-    // Schwerpunkt: nur gegen dieses Land (und Feinde im eigenen Land); endet mit dem Krieg gegen es
+    if (a.owner !== p || !a.auto || isFleet(a)) continue;
+    // Der Schwerpunkt endet mit dem Krieg gegen dieses Land
     if (a.focus !== undefined && !enemies.includes(a.focus)) delete a.focus;
-    let list: number[];
-    if (a.focus !== undefined) {
-      const f = a.focus;
-      if (!focused.has(f)) focused.set(f, targetCells(s, p, enemies).filter((t) => s.owner[t] === f || s.owner[t] === p));
-      list = focused.get(f)!;
-    } else list = targets ??= targetCells(s, p, enemies);
-    if (list.length === 0) continue;
-    let best = -1, bestD = Infinity;
-    for (const t of list) {
-      if (t === a.cell) continue;
-      // Hauptstädte entscheiden Kriege: sie zählen wie halb so weit entfernt
-      const o = s.owner[t];
-      const cap = o !== NONE && s.countries[o].capital === t ? 0.5 : 1;
-      const d = cellDistance(a.cell, t, s.W) * cap + 15 * (claimed.get(t) ?? 0);
-      if (d < bestD) { bestD = d; best = t; }
-    }
-    if (best < 0) continue;
-    claimed.set(best, (claimed.get(best) ?? 0) + 1);
-    if (orderMove(s, a, best, AI_EXPAND)) continue;
-    // Ferne Ziele (Übersee) brauchen eine längere Wegsuche; begrenzt, damit das Spiel nicht stockt
-    if (bigSearches > 0) { bigSearches--; if (orderMove(s, a, best)) continue; }
-    a.wait = s.day + 20;
+    groups.add(a.focus);
   }
-}
-
-/** Mögliche Ziele: feindliche Armeen im eigenen Land, feindliche Zellen, feindliche Hauptstädte. */
-function targetCells(s: GameState, id: number, enemies: number[]): number[] {
-  const out: number[] = [];
-  for (const a of s.armies) if (enemies.includes(a.owner) && !isFleet(a) && s.owner[a.cell] === id) out.push(a.cell);
-  for (const e of enemies) {
-    out.push(s.countries[e].capital);
-    for (const c of s.stats[e].samples) if (s.owner[c] === e) out.push(c);
-  }
-  return out;
+  for (const f of groups) commandArmies(s, p, enemies, DEFAULT_PARAMS, (a) => !!a.auto && a.focus === f, f);
+  // Auch die Haltung wählen sie selbst, solange der Spieler keine vorgibt
+  if (!s.cities) return;
+  const free = s.armies.filter((a) => a.owner === p && a.auto && !isFleet(a) && (!a.stance || a.ownStance));
+  stances(s, p, free, DEFAULT_PARAMS);
+  for (const a of free) if (a.stance) a.ownStance = true; else delete a.ownStance;
 }

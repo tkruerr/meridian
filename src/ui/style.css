@@ -250,6 +250,10 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold);margin:0}
 .win ul.rows li.mine>svg.i{color:var(--gold)}
 .win ul.rows button{flex:none}.win ul.rows button.link{flex:1;text-align:left}
 .win ul.rows .bar{margin-top:5px}
+.win .factions .why{display:block;margin-top:4px}
+.win .factions .ic,.win .factions b svg,.win .demand b svg{vertical-align:-3px;margin-right:6px}
+.win .demand{padding:12px;border-left:3px solid var(--gold);background:var(--navy-2);margin:6px 0}
+.win .demand p{margin:6px 0}
 .res{flex:none;width:13px;height:13px;transform:rotate(45deg);border:1px solid rgba(244,239,227,.8);margin:0 4px}
 .res.r0{background:#f2c94c}.res.r1{background:#282830}.res.r2{background:#c46242}.res.r3{background:#9c6ee0}
 /* Forschungsbaum: eine Spalte je Zweig, verbunden durch eine Linie wie Längengrade */
