@@ -2,7 +2,7 @@
 
 import type { Graphics } from 'pixi.js';
 
-const INK = 0x0b1624, IVORY = 0xf4efe3, SAND = 0xe3bd78, ROCK = 0xb9a88c, IRON = 0x8a6a4c, GOLD = 0xe8b93e, MINT = 0x79b0a2, BRICK = 0xb4583f, RED = 0xcf4a3a, STEEL = 0x9fb6c8;
+const INK = 0x0b1624, IVORY = 0xf4efe3, SAND = 0xe3bd78, ROCK = 0xb9a88c, IRON = 0x8a6a4c, GOLD = 0xe8b93e, MINT = 0x79b0a2, BRICK = 0xb4583f, RED = 0xcf4a3a, STEEL = 0x9fb6c8, BLUE = 0x3f86a6, GLASS = 0x7fb7d6;
 
 interface Pen {
   /** Fläche aus x,y-Paaren */
@@ -68,9 +68,54 @@ const MARKS: Record<string, (k: Pen) => void> = {
   'Sankt Petersburg': (k) => { k.b(IVORY, 0, 0, 18, 5); temple(k, 4, 4); k.b(IVORY, 0, 8, 5.6, 3); k.d(GOLD, 0, 11, 3.4, 5); k.l(GOLD, 0.7, 0, 16, 0, 19); },
   Kopenhagen: (k) => { k.b(BRICK, 0, 0, 12, 6); k.b(BRICK, 0, 6, 4, 4); k.p(MINT, -2.2, 10, 2.2, 10, 0.4, 22, -0.4, 22); },
   Kiew: (k) => { k.b(IVORY, 0, 0, 14, 7); for (const [x, y] of [[-5, 7], [5, 7], [0, 9]]) { k.b(IVORY, x, y - 1, 2.6, 2); k.d(GOLD, x, y + 1, 2.3, 4); k.l(GOLD, 0.7, x, y + 5, x, y + 7.4); } },
+  // Europa
+  Warschau: (k) => { k.b(SAND, 0, 0, 20, 5); for (const x of [-7.6, 7.6]) k.b(SAND, x, 5, 3, 3); k.b(SAND, 0, 5, 9, 9); k.b(SAND, 0, 14, 6, 6); for (const x of [-1.4, 1.4]) k.l(INK, 0.5, x, 7, x, 18); k.b(SAND, 0, 20, 3.4, 3); k.p(IRON, -1.2, 23, 1.2, 23, 0, 31); },
+  Madrid: (k) => { k.b(IVORY, 0, 0, 22, 9); for (const [x, r, h] of [[-8.6, 1.1, 4], [-4.6, 1.6, 6], [0, 1.6, 6], [4.6, 1.6, 6], [8.6, 1.1, 4]]) k.d(INK, x, 0, r, h); k.b(IVORY, 0, 9, 9, 3); k.p(IVORY, -4.5, 12, 4.5, 12, 0, 15); },
+  Lissabon: (k) => { k.b(ROCK, 0, 0, 20, 2); k.b(IVORY, -3, 2, 13, 5); k.b(IVORY, 4, 2, 7, 13); k.b(IVORY, 4, 15, 8.4, 2); k.b(IVORY, 4, 17, 5, 4); for (const x of [0.6, 7.4]) k.d(IVORY, x, 17, 0.9, 2); k.d(IVORY, -8.4, 7, 1, 2.2); k.d(INK, 4, 8, 1, 3); },
+  Stockholm: (k) => { k.b(BRICK, -3, 0, 18, 7); for (let i = 0; i < 5; i++) k.d(INK, -10 + i * 3.4, 1, 0.9, 3); k.b(BRICK, 8, 0, 5.4, 18); k.b(IVORY, 8, 18, 4, 2.4); k.d(MINT, 8, 20.4, 2, 3); k.c(GOLD, 8, 24.6, 1); },
+  Oslo: (k) => { k.p(IVORY, -15, 0, 14, 0, 9, 6, 4, 6, -6, 3); k.p(GLASS, -2, 4.6, 7, 6, 7, 10, 0, 10); k.p(IVORY, -3, 10, 9, 10, 7.6, 11.6, -1.6, 11.6); },
+  Helsinki: (k) => { k.b(ROCK, 0, 0, 22, 2.4); k.b(IVORY, 0, 2.4, 15, 6); k.p(IVORY, -4.4, 8.4, 4.4, 8.4, 0, 11); for (const x of [-6, 6]) { k.b(IVORY, x, 8.4, 2.4, 2); k.d(MINT, x, 10.4, 1.5, 2.4); } k.b(IVORY, 0, 10.4, 5.4, 4); k.d(MINT, 0, 14.4, 3.2, 5); k.l(GOLD, 0.7, 0, 19.4, 0, 21.8); },
+  Dublin: (k) => { k.l(IVORY, 1.6, -14, 2, 14, 2); k.l(IVORY, 1.6, 6, 2, 9, 9, 6, 18); for (const x of [-12, -9, -6, -3, 0, 3]) k.l(IVORY, 0.4, x, 2.6, 6 + (x + 12) * 0.16, 17 - (x + 12) * 0.55); },
+  Mailand: (k) => { k.p(IVORY, -12, 0, 12, 0, 12, 5, 7, 8, 4, 11, 0, 15, -4, 11, -7, 8, -12, 5); for (const [x, y] of [[-12, 5], [-8, 7.6], [-4, 11], [0, 15], [4, 11], [8, 7.6], [12, 5]]) k.p(IVORY, x - 0.8, y - 1, x + 0.8, y - 1, x, y + 4.4); for (const x of [-7.4, 0, 7.4]) k.d(INK, x, 0, 1.3, 4); },
+  Venedig: (k) => { k.b(BRICK, 4, 0, 4.6, 16); k.b(IVORY, 4, 16, 5.4, 3); k.p(MINT, 1.6, 19, 6.4, 19, 4, 26); k.p(BLUE, -15, 0, 14, 0, 14, 1.6, -15, 1.6); k.p(INK, -14, 5, -12.6, 2, -3, 2, -1, 4.6, -4, 3.2, -11.6, 3.2); k.l(IVORY, 1.6, -5.6, 3.6, -5.6, 7); k.c(RED, -5.6, 8.4, 1); },
+  Bukarest: (k) => { k.b(IVORY, 0, 0, 28, 5); k.b(IVORY, 0, 5, 20, 4); k.b(IVORY, 0, 9, 11, 4); for (let i = 0; i < 7; i++) k.d(INK, -10.5 + i * 3.5, 0.8, 0.8, 3); for (let i = 0; i < 5; i++) k.d(INK, -7 + i * 3.5, 5.6, 0.7, 2.6); },
+  Sofia: (k) => { k.b(IVORY, 0, 0, 18, 6); for (const [x, y, r, h] of [[-6.4, 6, 2.2, 2.4], [6.4, 6, 2.2, 2.4], [2, 8.4, 3.6, 4.4], [-3.4, 8, 2.4, 6]]) { k.b(IVORY, x, y - 1, r * 1.8, 2); k.d(x === -3.4 || x === 2 ? GOLD : MINT, x, y + 1, r, h); } k.d(INK, 0, 0, 1.4, 3.6); },
+  Belgrad: (k) => { k.b(IVORY, 0, 0, 17, 7); for (const x of [-7.6, 7.6]) { k.b(IVORY, x, 0, 2.6, 13); k.d(MINT, x, 13, 1.5, 2.4); } k.d(MINT, -3.8, 7, 2.8, 2.8); k.d(MINT, 3.8, 7, 2.8, 2.8); k.b(IVORY, 0, 7, 7.4, 4); k.d(MINT, 0, 11, 4.6, 6); k.l(GOLD, 0.8, 0, 17, 0, 20.4); },
+  Riga: (k) => { k.b(BRICK, 0, 0, 9, 7); k.b(BRICK, 0, 7, 5, 6); k.d(0x3d4a5e, 0, 13, 2.8, 3); k.b(BRICK, 0, 16, 2.4, 2); k.d(0x3d4a5e, 0, 18, 1.6, 2.4); k.p(0x3d4a5e, -0.6, 20.4, 0.6, 20.4, 0, 29); },
+  Tallinn: (k) => { for (const [x, h] of [[-7, 9], [7, 11]]) { k.b(ROCK, x, 0, 6, h); k.p(BRICK, x - 4, h, x + 4, h, x, h + 7); } k.b(ROCK, 0, 0, 9, 6); k.d(INK, 0, 0, 2, 4.6); },
+  Minsk: (k) => { k.b(STEEL, 0, 0, 16, 2); k.p(GLASS, -4, 2, 4, 2, 9, 7, 9, 14, 4, 19, -4, 19, -9, 14, -9, 7); k.l(IVORY, 0.7, -9, 7, 9, 7); k.l(IVORY, 0.7, -9, 14, 9, 14); k.l(IVORY, 0.7, -4, 2, -4, 19); k.l(IVORY, 0.7, 4, 2, 4, 19); },
+  // Amerika
+  Chicago: (k) => { k.b(0x33475f, 0, 0, 10, 12); k.b(0x33475f, -1.4, 12, 7, 6); k.b(0x33475f, 0, 18, 4, 6); for (const x of [-1.2, 1.2]) k.l(IVORY, 0.7, x, 24, x, 30); k.b(STEEL, 9, 0, 5, 14); },
+  'Los Angeles': (k) => { k.p(0x6f7f56, -18, 0, 18, 0, 13, 7, 5, 10, -6, 9, -14, 5); for (let i = 0; i < 9; i++) k.b(IVORY, -10 + i * 2.5, 4 + Math.sin(i * 1.3) * 0.6, 1.7, 3); },
+  Ottawa: (k) => { k.b(SAND, 0, 0, 22, 6); k.p(MINT, -11.6, 6, 11.6, 6, 9, 9, -9, 9); k.b(SAND, 0, 0, 5, 18); k.c(IVORY, 0, 14.6, 1.6); k.p(MINT, -3, 18, 3, 18, 0, 25); k.d(INK, 0, 0, 1.2, 3.6); },
+  Montreal: (k) => { k.p(IVORY, -9, 0, 9, 0, 5, 3, -5, 3); k.p(IVORY, 4, 2, 9, 2, -4, 21, -8, 20); k.l(INK, 0.5, -5, 19.6, -9, 3); k.l(INK, 0.5, -5.6, 19.4, -2, 3); },
+  Havanna: (k) => { k.b(IVORY, 0, 0, 24, 5); temple(k, 5, 5); k.b(IVORY, 0, 9, 6, 3); k.d(SAND, 0, 12, 3.6, 5.4); k.b(IVORY, 0, 17, 1.6, 2.4); },
+  Brasília: (k) => { k.b(IVORY, 0, 0, 27, 2); k.d(IVORY, -8, 2, 4, 3.4); k.p(IVORY, 4, 6, 12, 6, 10, 2, 6, 2); for (const x of [-2, 1.4]) k.b(STEEL, x, 0, 2.6, 17); k.b(IVORY, -0.3, 9, 1.4, 1.6); },
+  'São Paulo': (k) => { k.b(IVORY, 0, 0, 12, 9); k.b(IVORY, 0, 9, 8, 7); k.b(IVORY, 0, 16, 5, 4); k.b(IVORY, 0, 20, 2.4, 2.6); k.l(INK, 0.7, 0, 22.6, 0, 27); for (const x of [-2, 0, 2]) k.l(INK, 0.5, x, 2, x, 15); },
+  'Buenos Aires': (k) => { k.b(ROCK, 0, 0, 9, 1.6); k.p(IVORY, -2.4, 1.6, 2.4, 1.6, 1.6, 23, -1.6, 23); k.p(IVORY, -1.6, 23, 1.6, 23, 0, 26); k.b(INK, 0, 20, 0.8, 1.4); },
+  'Santiago de Chile': (k) => { k.p(0xd8dfe8, -20, 0, 20, 0, 14, 9, 9, 6, 4, 11, -3, 6, -10, 12, -15, 6); k.p(GLASS, -3, 0, 3, 0, 2.2, 22, -2.2, 22); k.p(IVORY, -2.2, 22, 2.2, 22, 1.4, 27, -1.4, 27); },
+  // Afrika und Naher Osten
+  Casablanca: (k) => { k.b(IVORY, 5, 0, 15, 6); k.p(MINT, -3, 6, 13, 6, 10, 9, 0, 9); k.b(SAND, -7, 0, 5.4, 20); k.b(MINT, -7, 16, 5.4, 2); k.b(SAND, -7, 20, 3, 4); k.p(MINT, -8.8, 24, -5.2, 24, -7, 27); k.d(INK, 5, 0, 1.8, 4); },
+  Algier: (k) => { for (const d of [-1, 1]) k.p(IVORY, 9 * d, 0, 5.6 * d, 0, 1.6 * d, 10, 1.2 * d, 22, 2.6 * d, 22, 4 * d, 10); k.p(IVORY, -2, 0, 2, 0, 0, 22); k.b(STEEL, 0, 12, 5, 3); },
+  Dakar: (k) => { k.p(0x7f8a5a, -16, 0, 16, 0, 8, 6, -8, 6); k.p(IRON, -3, 6, 3, 6, 2, 13, 3.4, 17, 0.8, 17.6, -1.4, 13); k.c(IRON, 2.6, 19.4, 1.5); k.l(IRON, 1.5, 2.4, 16.4, 8, 21.4); k.l(IRON, 1.3, 1, 16, -5, 12); k.c(IRON, 6.4, 23, 1.2); },
+  Nairobi: (k) => { k.c(IRON, 0, 11, 6.2); k.b(SAND, 0, 0, 9, 19); for (const x of [-2.4, 0, 2.4]) k.l(INK, 0.5, x, 1, x, 18); k.b(SAND, 0, 19, 11.6, 3); k.l(INK, 0.7, 0, 22, 0, 26); k.d(SAND, -11, 0, 4, 5); },
+  Johannesburg: (k) => { k.b(STEEL, -8, 0, 5, 12); k.b(ROCK, 8, 0, 5.4, 15); k.b(IVORY, 0, 0, 2.6, 20); k.p(IVORY, -2.6, 17, 2.6, 17, 3.4, 22, -3.4, 22); k.l(RED, 0.9, 0, 22, 0, 29); },
+  Bagdad: (k) => { k.b(ROCK, 0, 0, 24, 2); k.p(0x4f9ab0, -9, 2, -1.4, 2, -1.8, 9, -3, 14, -5.4, 18.4, -8.6, 12, -9.6, 7); k.p(0x4f9ab0, 2.4, 2, 9.6, 2, 10.4, 7, 9.4, 12, 6, 18.4, 3.4, 13, 2.2, 8); k.c(GOLD, 0.6, 4.6, 1.3); },
+  Damaskus: (k) => { k.b(SAND, 0, 0, 20, 6); k.p(BRICK, -6, 6, 6, 6, 0, 10); k.d(STEEL, 0, 9, 3.4, 4.6); for (const x of [-10, 10]) { k.b(SAND, x, 0, 3, 13); k.d(IVORY, x, 13, 1.4, 4); } k.d(INK, 0, 0, 1.6, 4); },
+  Ankara: (k) => { k.b(ROCK, 0, 0, 26, 2.6); k.b(SAND, 0, 2.6, 21, 1.4); for (let i = 0; i < 8; i++) k.b(SAND, -8.4 + i * 2.4, 4, 1.2, 8); k.b(SAND, 0, 12, 20, 2.6); k.l(RED, 1.2, 13, 2, 13, 18); k.p(RED, 13, 18, 18, 17, 13, 14.6); },
+  // Asien
+  Mumbai: (k) => { k.b(SAND, 0, 0, 19, 11); k.d(INK, 0, 0, 2.8, 8); for (const x of [-6.6, 6.6]) k.d(INK, x, 0, 1.5, 5); for (const x of [-8.4, -3.6, 3.6, 8.4]) { k.b(SAND, x, 11, 1.8, 4); k.d(SAND, x, 15, 1.2, 1.8); } k.d(SAND, 0, 11, 2.6, 2.4); },
+  Lahore: (k) => { k.b(ROCK, 0, 0, 16, 1.6); for (const x of [-3.6, 3.6]) k.p(IVORY, x - 2.4, 1.6, x + 2.4, 1.6, x * 0.4, 7); k.p(IVORY, -2, 3, 2, 3, 1.2, 21, -1.2, 21); k.b(IVORY, 0, 20, 4, 1.4); k.d(STEEL, 0, 21.4, 1.4, 2.8); },
+  Islamabad: (k) => { k.p(0x5f7f5a, -20, 0, 20, 0, 12, 9, 3, 7, -8, 11); for (const x of [-11, 11]) k.p(IVORY, x - 0.9, 0, x + 0.9, 0, x, 19); k.p(IVORY, -9, 0, 9, 0, 0, 12); k.p(STEEL, -4.4, 0, 4.4, 0, 0, 12); k.c(GOLD, 0, 13, 0.8); },
+  Kathmandu: (k) => { k.b(IVORY, 0, 0, 22, 2.4); k.d(IVORY, 0, 2.4, 8, 7); k.b(GOLD, 0, 9, 5, 4); for (const x of [-1.2, 1.2]) k.c(INK, x, 11.2, 0.5); k.p(GOLD, -2.6, 13, 2.6, 13, 0, 22); k.l(RED, 0.5, 0, 21, -12, 3); k.l(BLUE, 0.5, 0, 21, 12, 3); },
+  Rangun: (k) => { k.b(IVORY, 0, 0, 20, 2); k.p(GOLD, -9, 2, 9, 2, 6.6, 6, 4.4, 8, 3.4, 13, 1.4, 17, 0, 27, -1.4, 17, -3.4, 13, -4.4, 8, -6.6, 6); for (const x of [-9.4, 9.4]) k.p(GOLD, x - 1.6, 2, x + 1.6, 2, x, 8); },
+  Hanoi: (k) => { k.p(BLUE, -13, 0, 13, 0, 13, 1.6, -13, 1.6); k.b(0x5f7f5a, 0, 1.6, 15, 1.4); for (const [y, w] of [[3, 10], [8, 7.4], [12, 5]]) { k.b(SAND, 0, y, w, 4); for (const x of w > 6 ? [-w / 4, w / 4] : [0]) k.d(INK, x, y, 0.9, 2.6); } k.p(BRICK, -3.4, 16, 3.4, 16, 0, 19); },
+  Jakarta: (k) => { k.p(IVORY, -3, 0, 3, 0, 9, 5.4, -9, 5.4); k.p(IVORY, -2, 5.4, 2, 5.4, 0.9, 21, -0.9, 21); k.b(IVORY, 0, 21, 4.4, 1.6); k.p(GOLD, -1.6, 22.6, 1.4, 22.6, 1.8, 25, 0.4, 28, -0.4, 25.6, -1.6, 25); },
+  Ōsaka: (k) => { k.p(ROCK, -11, 0, 11, 0, 8.4, 5, -8.4, 5); for (const [y, w] of [[5, 7], [9, 5.4], [13, 3.8]]) { k.b(IVORY, 0, y, w * 1.9, 3); k.p(MINT, -w - 2, y + 2.8, w + 2, y + 2.8, w * 0.7, y + 5, -w * 0.7, y + 5); } k.l(GOLD, 0.9, -2.6, 18, -2.6, 20); k.l(GOLD, 0.9, 2.6, 18, 2.6, 20); },
+  Pjöngjang: (k) => { k.p(STEEL, -13, 0, 13, 0, 1, 27, -1, 27); k.p(GLASS, -4.4, 0, 4.4, 0, 1, 27, -1, 27); k.p(IVORY, -1, 25, 1, 25, 0, 30); },
+  'Xi’an': (k) => { for (let i = 0; i < 6; i++) { const w = 6.4 - i * 0.8; k.b(SAND, 0, 2 + i * 4, w * 2, 3.4); k.b(ROCK, 0, 5.2 + i * 4, w * 2 + 1.6, 0.9); k.d(INK, 0, 2 + i * 4, 0.8, 2.2); } k.b(ROCK, 0, 0, 16, 2); k.p(SAND, -1.4, 26, 1.4, 26, 0, 29); },
 };
 
-const BLUE = 0x3f86a6, GLASS = 0x7fb7d6;
 /** Weltwunder stehen neben den größten Städten ihres Landes. */
 const WONDER_MARKS: Record<string, (k: Pen) => void> = {
   expo: (k) => { k.b(ROCK, 0, 0, 12, 1.6); k.c(GLASS, 0, 9, 8); for (const x of [-3.4, 0, 3.4]) k.l(INK, 0.6, x * 0.6, 1.4, x, 9, x * 0.6, 16.6); k.l(INK, 0.6, -7.6, 6.4, 7.6, 6.4); k.l(INK, 0.6, -7.6, 11.6, 7.6, 11.6); k.p(RED, 0, 17, 5, 18.8, 0, 20.6); },
