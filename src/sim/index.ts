@@ -1,6 +1,6 @@
 // Öffentliche Schnittstelle der Simulation.
 export * from './types';
-export { createGame, atWar, enemiesOf, findWar, hasAccess, isCore, adminShare } from './state';
+export { createGame, atWar, enemiesOf, findWar, coldWar, hasAccess, isCore, adminShare } from './state';
 export {
   applyCommand, aiAcceptsPeace, annex, annexCost, annexDay, canAnnex, canInvest, canRally, rallyCost, capitalBesieged, recruitCell, investCost, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, canVassalize, hasTruce, improveCost, warScore, recruitCost,
   type Command, type PeaceTerms,
@@ -62,6 +62,7 @@ export * from './summit';
 export * from './vassal';
 export * from './drill';
 export * from './loom';
+export * from './cold';
 export * from './clash';
 export { GUARD_COVER, GUARD_MAX, RAID_GOLD, RAID_HURT, BLOCKADE_PER_FLEET, escort } from './navy';
 export { STANCES, STANCE_IDS, OPS, OP_IDS, CP_MAX, CP_START, POCKET_DAYS, cpOf, cpRate, digCover, digMax, opArmies, opBlock, supplied } from './front';

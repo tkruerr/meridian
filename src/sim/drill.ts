@@ -1,6 +1,7 @@
 // Manöver im Frieden (nur Spieler): 30 Tage üben alle Landarmeen. Still bringt am meisten Erfahrung, eine Machtprobe schreckt
 // Angreifer ab und verärgert die Nachbarn, mit Verbündeten übt auch deren Heer. Ein Kriegsausbruch beendet das Manöver.
 
+import { heatUp } from './cold';
 import { addRelation, addThreat, alliesOf } from './diplomacy';
 import { enemiesOf } from './state';
 import type { DrillKind, GameState } from './types';
@@ -15,6 +16,7 @@ export const DRILLS: Record<DrillKind, { pay: number; xp: number; awe: number }>
 };
 export const DRILL_IDS = Object.keys(DRILLS) as DrillKind[];
 export const SHOW_REL = -8, SHOW_THREAT = 5, JOINT_REL = 8;
+const SHOW_HEAT = 6; // Startwelt „Kalter Krieg“
 const SHOW_FRIEND = 40; // Freunde stören sich nicht an einer Machtprobe
 
 export const drillCost = (s: GameState, id: DrillKind): number => Math.max(0.05, s.stats[s.player].income) * DRILLS[id].pay;
@@ -35,6 +37,7 @@ export function startDrill(s: GameState, id: DrillKind): boolean {
   s.drillNext = s.day + DRILL_GAP;
   if (id === 'show') {
     addThreat(s, p, SHOW_THREAT);
+    heatUp(s, SHOW_HEAT);
     for (const n of s.stats[p].neighbors) if (s.relations[p * s.countries.length + n] < SHOW_FRIEND) addRelation(s, p, n, SHOW_REL);
   }
   s.events.push({ type: 'drill', how: 'start', id });
