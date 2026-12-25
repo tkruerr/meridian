@@ -108,8 +108,10 @@ const addOffer = (from: number, kind: OfferKind) => { if (!offers.some((o) => o.
 const dropOffers = (from: number, kinds: OfferKind[] = ['peace', 'vassal', 'alliance']) => { offers = offers.filter((o) => o.from !== from || !kinds.includes(o.kind)); };
 let goal: VictoryGoal = { type: 'endless' };
 const AGGRESSION = [0.5, 1, 1.6]; // KI ruhig / normal / angriffslustig
-let aggression = 1;
-let skill = 1; // Können der Bots: Einsteiger / normal
+// Die allererste Partie beginnt gemütlich, ab der zweiten gilt „Normal“
+const firstGame = (() => { try { return localStorage.getItem('meridian.intro') !== '1'; } catch { return false; } })();
+let aggression = firstGame ? 0 : 1;
+let skill = firstGame ? 0 : 1; // Können der Bots: Einsteiger / normal
 let rankOpen = false;
 let projOpen = false;
 let armyListOpen = false; // Liste der eigenen Armeen im Übersichtspanel aufgeklappt // Liste der Großprojekte im eigenen Panel aufgeklappt
