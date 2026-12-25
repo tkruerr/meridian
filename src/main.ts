@@ -33,7 +33,7 @@ import { ringSituation } from './ui/ring';
 import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
 import { bestBuild, bestPact, bestTarget, neighborRisk } from './ui/advice';
 import { canAskMore, ripePeace } from './ui/harvest';
-import { buyRemedy, calmRemedy, purseRemedy } from './ui/remedy';
+import { bestSpend, buyRemedy, calmRemedy, purseRemedy } from './ui/remedy';
 import { lineKey, pickLines, unhushed } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
@@ -2244,7 +2244,11 @@ function situation(): string {
   if (calm && focusBlock(s, p) === '' && s.day - s.era!.from > 20) items.push({ cls: 'good', text: t('sit_era'), w: 'missions' });
   if (s.factions?.demand && !s.factions.demand.yes) items.unshift({ cls: 'good', text: t('sit_demand', { f: t('fa_' + s.factions.demand.f) }), w: 'state' });
   if (canInvest(s, p) && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
-  if (calm && !k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });
+  const spend = calm ? bestSpend(s, p) : null;
+  if (spend) {
+    const what = spend.id === 'project' ? t('proj_' + spend.what) : spend.id === 'wonder' ? t('wo_' + spend.what) : '';
+    items.push({ cls: 'good', text: t('spend_' + spend.id, { what, c: spend.target >= 0 ? name(spend.target) : '', g: fmt(spend.cost), v: spend.id === 'loan' ? fmt(spend.gain) : spend.gain }), w: spend.id === 'research' ? 'research' : spend.id === 'wonder' ? 'wonders' : undefined, c: spend.target >= 0 ? spend.target : undefined, fix: spend.cmds, k: 'spend_' + spend.id });
+  } else if (calm && !k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });
   const open = unhushed(items, s.hush, s.day), hidden = items.length - open.length;
   if (!items.length) return '';
   // Warnungen zuerst, dann Laufendes, dann Vorschläge. Was nicht passt, steht hinter einem Knopf, statt still wegzufallen.
