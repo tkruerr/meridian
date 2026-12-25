@@ -37,7 +37,7 @@ export const SCN_WATER = 0xffff;
 export const SCN_EMPTY_LAND = 0xfffe;
 
 export interface Country {
-  plan?: { target: number; cell: number; until: number }; // KI: vorbereiteter Krieg, Truppen sammeln sich bei cell
+  plan?: { target: number; cell: number; until: number; seen?: number }; // KI: vorbereiteter Krieg, Truppen sammeln sich bei cell
   id: number;
   tag: string;
   name: { de: string; en: string };
@@ -278,6 +278,7 @@ export type GameEvent =
   | { type: 'resolution'; kind: MotionKind; target: number; passed: boolean; yes: number }
   | { type: 'mission'; id: string; reward: string }
   | { type: 'op'; by: number; op: OpId; target: number; n: number }
+  | { type: 'massing'; from: number; to: number; on: boolean } // Bot sammelt Truppen an der Grenze oder bläst es ab
   | { type: 'pocket'; owner: number; cell: number; men: number; by: number } // by -1: eingeschlossen, sonst ergeben
   | { type: 'treaty'; by: number; on: number; list: string[] }
   | { type: 'ambition'; id: string; phase: 'offer' | 'start' | 'won' | 'lost' }

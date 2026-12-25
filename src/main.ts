@@ -135,7 +135,7 @@ let introOpen = false;
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
 const NEWS_ID = '2026-12-25f';
-const NEWS = ['newsMap', 'newsArt', 'newsLook', ...Array.from({ length: 9 }, (_, i) => 'news' + i)];
+const NEWS = ['newsBots', 'newsMap', 'newsArt', 'newsLook', ...Array.from({ length: 9 }, (_, i) => 'news' + i)];
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -274,6 +274,7 @@ function handleEvents(evs: GameEvent[]) {
   if (declaredOnUs && coalitionOnly && pauseOn.war) lastCoalitionPause = s.day;
   const pauseWhy = p < 0 || speed === 0 ? '' :
     pauseOn.war && declaredOnUs ? 'ev_autoPause' :
+    pauseOn.war && evs.some((e) => e.type === 'massing' && e.on && e.to === p) ? 'ev_autoPause_massing' :
     pauseOn.capital && evs.some((e) => e.type === 'capital' && e.country === p) ? 'ev_autoPause_capital' :
     pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer' || e.type === 'tributeDemand' || (e.type === 'ultimatum' && e.phase === 'sent')) && e.to === p) ? 'ev_autoPause_offer' :
     pauseOn.army && evs.some((e) => e.type === 'armyDestroyed' && e.owner === p) ? 'ev_autoPause_army' :
@@ -322,6 +323,7 @@ function handleEvents(evs: GameEvent[]) {
         break;
       case 'incited': if (e.by === p || e.target === p) { key = e.by === p ? 'ev_incited' : 'ev_incitedUs'; ids = { by: e.by, target: e.target }; cls = e.by === p ? 'good' : 'bad'; } break;
       case 'envoy': if (e.to === p) { key = e.good ? 'ev_envoyGood' : 'ev_envoyBad'; ids = { c: e.from }; cls = e.good ? 'good' : 'bad'; } break;
+      case 'massing': if (e.to === p) { key = e.on ? 'ev_massing' : 'ev_massingEnd'; ids = { c: e.from }; cls = e.on ? 'bad' : 'good'; } break;
       case 'dilemma': key = 'ev_dilemma'; keys = { what: 'dl_' + e.kind }; ids = e.other >= 0 ? { c: e.other } : {}; cls = ''; break;
       case 'unrest': if (e.from === p) { key = 'ev_unrest'; ids = { c: e.country }; cls = 'bad'; } break;
       case 'revoltQuelled': if (e.from === p) { key = 'ev_quelled'; ids = { c: e.country }; cls = 'good'; } break;
@@ -429,6 +431,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'allianceFormed': return e.a === p || e.b === p ? 'peace' : null;
     case 'callToArms': return e.against === p ? 'war' : null;
     case 'coalition': return e.against === p ? 'alarm' : null;
+    case 'massing': return e.to === p ? (e.on ? 'alarm' : 'notify') : null;
     case 'vassalized': return e.overlord === p ? 'triumph' : e.vassal === p ? 'alarm' : null;
     case 'annexed': return e.overlord === p ? 'triumph' : null;
     case 'independence': return e.overlord === p ? 'alarm' : null;
@@ -1649,6 +1652,7 @@ function situation(): string {
   for (let j = 0; j < s.landCells.length; j++) { const i = s.landCells[j], o = s.owner[i]; if (s.core[i] === p && o !== p && o < s.countries.length && !atWar(s, p, o)) lost.set(o, (lost.get(o) ?? 0) + 1); }
   const top = [...lost].sort((a, b) => b[1] - a[1])[0];
   if (top && top[1] >= 5) items.push({ cls: 'bad', text: t('sit_lost', { c: name(top[0]), n: top[1] }), c: top[0] });
+  for (const x of s.countries) if (x.alive && x.plan?.seen !== undefined && x.plan.target === p) items.push({ cls: 'bad', text: t('sit_massing', { c: name(x.id) }), c: x.id });
   for (const d of s.tributeDemands ?? []) if (d.to === p) items.push({ cls: 'bad', text: t('sit_tribute', { c: name(d.from), date: fdate(d.until) }), c: d.from });
   for (const w of s.wars) {
     if (w.a !== p && w.b !== p) continue;
