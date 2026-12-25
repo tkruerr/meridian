@@ -113,6 +113,8 @@ function shelter(s: GameState, id: number, from: number, foes: Cluster[]): numbe
  * Aufgaben verteilen und Marschbefehle geben. Für den Spieler nur mit `only`: Es führt dann allein diese Armeen
  * (nur gegen `focus`, falls gesetzt) und legt nichts zusammen; alle übrigen eigenen zählen als Mitstreiter vor Ort.
  */
+/** Schwerpunkt „Heimat“: nur Eindringlinge schlagen und eigenes Kernland zurückholen. */
+export const HOME = -2;
 export function commandArmies(s: GameState, id: number, enemies: number[], p: AiParams, only?: (a: Army) => boolean, focus?: number): void {
   const c = s.countries[id], W = s.W;
   const isEnemy = new Set(enemies);
@@ -203,7 +205,12 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
   // Verteidiger am Ziel zählen voll, solche in Marschweite zum Teil
   const guard = (cell: number) => { let v = 0; for (const k of clusters) { const d = cellDistance(k.cell, cell, W); if (d <= 4) v += k.pow; else if (d <= 11) v += k.pow * p.relief; } return v; };
   const open = reachable(s, id);
-  for (const e of focus === undefined ? enemies : [focus]) {
+  for (const e of focus === undefined || focus === HOME ? enemies : [focus]) {
+    if (focus === HOME) {
+      const back = [...(s.cities ? citiesOf(s, e).map((i) => s.cities![i].cell) : []), ...s.stats[e].samples];
+      for (const cell of back) if (s.core[cell] === id && s.owner[cell] === e) tasks.push({ cell, need: guard(cell) * p.attRatio, value: p.wLand * 2.5, kind: 'land' });
+      continue;
+    }
     if (!open.has(e) || (focus === undefined && remote(s, id, e))) continue;
     const cap = s.countries[e].capital;
     const small = Math.min(2, 0.7 + s.stats[id].income / Math.max(0.1, s.stats[e].income) * 0.3); // lohnendes, schaffbares Ziel zuerst

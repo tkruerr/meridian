@@ -102,7 +102,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
+import type { StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -151,6 +151,7 @@ export type Command =
   | { t: 'improveRelations'; target: number }
   | { t: 'independence' }
   | { t: 'dilemma'; opt: number }
+  | { t: 'standing'; mode: StandingId }
   | { t: 'guarantee'; target: number }
   | { t: 'revokeGuarantee'; target: number }
   | { t: 'recruit'; mercs?: boolean; kind?: UnitKind }
@@ -462,6 +463,11 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return breakAlliance(s, who, cmd.target, who, REL_BREAK_ALLIANCE);
     case 'improveRelations':
       return improveRelations(s, who, cmd.target);
+    case 'standing':
+      if (who !== s.player || !['near', 'guard', 'attack'].includes(cmd.mode) || (s.standing ?? 'guard') === cmd.mode) return false;
+      if (cmd.mode === 'guard') delete s.standing; else s.standing = cmd.mode;
+      for (const a of s.armies) if (a.owner === who && a.led) { a.path = []; delete a.led; } // mit dem neuen Auftrag neu planen
+      return true;
     case 'dilemma':
       return who === s.player && resolveDilemma(s, cmd.opt);
     case 'independence':
@@ -484,6 +490,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
         if (a.owner !== who || !cmd.ids.includes(a.id)) continue;
         if (cmd.on) {
           a.auto = true;
+          delete a.led;
           delete a.wait;
           const f = cmd.focus !== undefined && cmd.focus >= 0 && cmd.focus !== who && s.countries[cmd.focus]?.alive ? cmd.focus : undefined;
           // Neues Ziel: laufenden Marsch nach dem nächsten Feld abbrechen, damit sie umschwenken
@@ -1134,6 +1141,7 @@ export function moveArmies(s: GameState, who: number, ids: number[], cell: numbe
   for (const army of s.armies) {
     if (army.owner !== who || !ids.includes(army.id)) continue;
     delete army.auto;
+    delete army.led;
     delete army.focus; // ein eigener Marschbefehl beendet das selbstständige Vorrücken
     if (orderMove(s, army, cell)) {
       ok = true;

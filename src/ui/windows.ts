@@ -28,6 +28,7 @@ import {
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type UnitKind,
 } from '../sim';
 import { forgeHtml } from './forge';
+import { standingHtml } from './standing';
 import { PAGE_ICON, pickPage, type Paged, type PageId } from './pages';
 import { restHtml } from './rest';
 import { bubbleHtml } from './bubble';
@@ -272,7 +273,7 @@ function military(c: WinCtx): Paged {
     return `<li>${artHtml(w)}<span class="grow"><b>${esc(t('k_' + w))}</b> <span class="hint">${count[w]}</span><small>${esc(t('kd_' + w))}</small></span>${cmdBtn(c, esc(b === 'tech' ? why : t('buyW', { v: fmt(weaponCost(s, p, w)) })), { t: 'weapon', kind: w }, why)}${n ? `<button class="war" data-a="aim" data-v="${i}" ${no ? 'disabled' : ''} title="${esc(no)}">${c.icon('Crosshair')}${esc(t(w === 'air' ? 'aimAir' : w === 'missile' ? 'aimMissile' : 'aimNuke'))}</button>` : ''}</li>`;
   }).join('');
   const top = (k.blockade ?? 0) > 0.005 ? hint(c, t('blockaded', { v: Math.round(k.blockade! * 100) }), 'bad') : '';
-  const forces = `${staffHtml(c)}<h3>${esc(t('st_raise'))}</h3><ul class="rows">${units}</ul>${hint(c, t('combined'))}
+  const forces = `${staffHtml(c)}${standingHtml(c)}<h3>${esc(t('st_raise'))}</h3><ul class="rows">${units}</ul>${hint(c, t('combined'))}
     <h3>${esc(t('generals', { n: generalCount(s, p), max: generalSlots(s, p) }))}</h3>${gens ? `<ul class="rows">${gens}</ul>` : hint(c, t('genNone'))}${picked.length === 1 && !picked[0]!.gen ? generalPicker(c, picked[0]!.id) : ''}${hint(c, t('genHint'))}${restHtml(c)}${loreHtml(c)}`;
   return { top, pages: { forces, plans: schemeHtml(c) + beachHtml(c) + ringHtml(c) + drillHtml(c), works: wallHtml(c) + baseHtml(c) + forgeHtml(c), arms: `<h3>${esc(t('weapons'))}</h3><ul class="rows">${arms}</ul>` } };
 }
