@@ -13,12 +13,12 @@ import { digCover } from './front';
 import { aiUltimatum } from './ultimatum';
 import { cellDistance, DIRS8, dxWrap, neighbor } from './grid';
 import { rand } from './rng';
-import { atWar, enemiesOf, hasTruce, isCore } from './state';
+import { atWar, enemiesOf, hasAccess, hasTruce, isCore } from './state';
 import { NONE, type Army, type GameState } from './types';
 import { isFleet, unit } from './units';
 
 const SEARCH_NEAR = 6000; // Wegsuche in der Nähe
-const SEARCH_FAR = 40000; // Übersee: höchstens eine je Nachdenken
+const SEARCH_FAR = 25000; // Übersee: höchstens eine je Nachdenken
 const PATHS = 5;
 
 interface Cluster { cell: number; pow: number; n: number; siege: boolean; inside: boolean }
@@ -50,6 +50,32 @@ export function landmass(s: GameState, cell: number): number {
   return m[cell];
 }
 
+const REMOTE = 90; // Zellen zwischen den Hauptstädten
+/** Ferne Gegner, in deren Krieg uns nur ein Bündnis zog: Ohne klare Übermacht lohnt keine Expedition um die halbe Welt. */
+const remote = (s: GameState, id: number, e: number): boolean =>
+  cellDistance(s.countries[id].capital, s.countries[e].capital, s.W) > REMOTE && !s.stats[id].neighbors.includes(e) && power(s, id) < 1.5 * power(s, e);
+
+const coastCache = new WeakMap<Uint8Array, Int32Array>();
+const shoreCache = new WeakMap<GameState, { day: number; set: Set<number> }>();
+/** Länder, zu denen Truppen von `id` überhaupt gelangen: über eigenes, feindliches und befreundetes Land oder das Meer. */
+function reachable(s: GameState, id: number): Set<number> {
+  let coast = coastCache.get(s.terrain);
+  if (!coast) { coast = s.landCells.filter((i) => DIRS8.some(([dx, dy]) => { const n = neighbor(i, dx, dy, s.W, s.H); return n >= 0 && s.terrain[n] === 0; })); coastCache.set(s.terrain, coast); }
+  const may = (o: number) => o === id || atWar(s, id, o) || hasAccess(s, id, o);
+  let sc = shoreCache.get(s);
+  if (!sc || sc.day !== s.day) {
+    shoreCache.set(s, (sc = { day: s.day, set: new Set() }));
+    for (let k = 0; k < coast.length; k++) { const o = s.owner[coast[k]]; if (o !== NONE) sc.set.add(o); }
+  }
+  const out = new Set([id]), shore = sc.set;
+  let sea = false;
+  for (const x of out) {
+    if (!sea && shore.has(x)) { sea = true; for (const o of shore) if (may(o)) out.add(o); }
+    for (const n of s.stats[x].neighbors) if (may(n)) out.add(n);
+  }
+  return out;
+}
+
 function around(s: GameState, list: { cell: number; pow: number }[], cell: number, r: number): number {
   let p = 0;
   for (const x of list) if (cellDistance(x.cell, cell, s.W) <= r) p += x.pow;
@@ -73,7 +99,11 @@ function shelter(s: GameState, id: number, from: number, foes: Cluster[]): numbe
   return best;
 }
 
-export function commandArmies(s: GameState, id: number, enemies: number[], p: AiParams): void {
+/**
+ * Aufgaben verteilen und Marschbefehle geben. Für den Spieler nur mit `only`: Es führt dann allein diese Armeen
+ * (nur gegen `focus`, falls gesetzt) und legt nichts zusammen; alle übrigen eigenen zählen als Mitstreiter vor Ort.
+ */
+export function commandArmies(s: GameState, id: number, enemies: number[], p: AiParams, only?: (a: Army) => boolean, focus?: number): void {
   const c = s.countries[id], W = s.W;
   const isEnemy = new Set(enemies);
   const own: { a: Army; cell: number; pow: number }[] = [];
@@ -93,7 +123,7 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
   if (!own.length) return;
 
   // Reste gleicher Gattung am selben Ort zusammenlegen: das spart Führung und hält die Verbände stark
-  for (const x of own) {
+  for (const x of only ? [] : own) {
     if (x.a.battle || x.a.retreating || x.a.siege || x.a.strength > ARMY_SIZE * 0.6) continue;
     const y = own.find((o) => o !== x && !o.a.battle && !o.a.retreating && !o.a.siege && (o.a.kind ?? 'inf') === (x.a.kind ?? 'inf') && !o.a.merc === !x.a.merc &&
       o.a.strength + x.a.strength <= ARMY_SIZE * 1.1 && cellDistance(o.cell, x.cell, W) <= 2);
@@ -101,16 +131,20 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
   }
 
   let paths = PATHS, far = 1;
+  const dead: number[] = []; // Ziele, zu denen gerade kein Weg gefunden wurde: die Kameraden suchen dort nicht noch einmal
   /** Marschbefehl; steht schon einer in diese Gegend, bleibt er bestehen. */
   const send = (a: Army, cell: number): boolean => {
     const end = a.path.length ? a.path[a.path.length - 1] : a.next;
     if (a.next >= 0 && end >= 0 && cellDistance(end, cell, W) <= 1.5) return true;
     if (a.next < 0 && a.cell === cell) return true;
     if (paths <= 0) return false;
-    paths--;
-    if (orderMove(s, a, cell, SEARCH_NEAR)) return true;
-    if (far > 0) { far--; if (orderMove(s, a, cell, SEARCH_FAR)) return true; }
-    a.wait = s.day + 25 + Math.floor(rand(s) * 20); // unerreichbar: die Suche ist teuer
+    if (!dead.some((x) => cellDistance(x, cell, W) <= 3)) {
+      paths--;
+      if (orderMove(s, a, cell, far > 0 ? SEARCH_FAR : SEARCH_NEAR)) return true;
+      if (far > 0) far--;
+      dead.push(cell);
+    }
+    a.wait = s.day + 30 + Math.floor(rand(s) * 30); // unerreichbar: die Suche ist teuer
     return false;
   };
 
@@ -118,7 +152,7 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
   const free: { a: Army; cell: number; pow: number }[] = [];
   for (const x of own) {
     const a = x.a;
-    if (a.retreating || a.battle) continue;
+    if (a.retreating || a.battle || (only && !only(a))) continue;
     const foe = around(s, clusters, x.cell, 3.5);
     if (foe > 0) {
       const mine = around(s, own, x.cell, 3) + around(s, friends, x.cell, 3);
@@ -151,11 +185,13 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
     if (k.inside) {
       const near = k.siege || dCap < 3 ? 2.5 : dCap < p.homeGuard ? 1.4 : 1;
       tasks.push({ cell: k.cell, need: k.pow * (s.core[k.cell] === id ? p.defRatio : p.attRatio), value: p.wDefend * near * (k.siege ? 1 : Math.max(p.smallFoe, Math.min(1.2, k.pow / unitPow))), kind: 'defend' });
-    } else if (s.owner[k.cell] !== NONE && s.terrain[k.cell] !== 0) tasks.push({ cell: k.cell, need: k.pow * p.attRatio, value: p.wHunt, kind: 'attack' });
+    } else if ((focus === undefined || s.owner[k.cell] === focus) && s.owner[k.cell] !== NONE && s.terrain[k.cell] !== 0) tasks.push({ cell: k.cell, need: k.pow * p.attRatio, value: p.wHunt, kind: 'attack' });
   }
   // Verteidiger am Ziel zählen voll, solche in Marschweite zum Teil
   const guard = (cell: number) => { let v = 0; for (const k of clusters) { const d = cellDistance(k.cell, cell, W); if (d <= 4) v += k.pow; else if (d <= 11) v += k.pow * p.relief; } return v; };
-  for (const e of enemies) {
+  const open = reachable(s, id);
+  for (const e of focus === undefined ? enemies : [focus]) {
+    if (!open.has(e) || (focus === undefined && remote(s, id, e))) continue;
     const cap = s.countries[e].capital;
     const small = Math.min(2, 0.7 + s.stats[id].income / Math.max(0.1, s.stats[e].income) * 0.3); // lohnendes, schaffbares Ziel zuerst
     tasks.push({ cell: cap, need: guard(cap) * p.attRatio * DEFENDER_BONUS * (1 + 0.12 * fortAt(s, cap)), value: p.wCapital * small * edge, kind: 'attack' });
@@ -217,7 +253,10 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
         if (x === lead) { if (x.a.next >= 0) { x.a.path = []; } }
         else if (cellDistance(x.cell, lead.cell, W) > 1.5) send(x.a, lead.cell);
       }
-    } else team.forEach((x, i) => send(x.a, team.length === 1 || p.spreadOut < 0.5 ? t.cell : flank(s, id, lead.cell, t.cell, i)));
+    } else team.forEach((x, i) => {
+      const side = team.length === 1 || p.spreadOut < 0.5 ? t.cell : flank(s, id, lead.cell, t.cell, i), o = s.owner[side];
+      send(x.a, focus === undefined || o === focus || o === id || o === NONE ? side : t.cell); // nicht ins Land eines anderen Gegners ausweichen
+    });
     // benachbarte Ziele nicht doppelt anlaufen
     for (let i = tasks.length - 1; i >= 0; i--) if (tasks[i].kind === 'land' && cellDistance(tasks[i].cell, t.cell, W) < 4) tasks.splice(i, 1);
   }

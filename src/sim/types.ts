@@ -191,6 +191,7 @@ export interface Army {
   wait?: number; // KI: bis zu diesem Tag keinen neuen Weg suchen
   siege?: number; // Tage, die die Armee schon eine feindliche Hauptstadt belagert
   auto?: boolean; // Spieler: rückt im Krieg selbstständig gegen den Feind vor
+  ownStance?: boolean; // Spieler: Haltung hat die selbstständige Armee gewählt, nicht der Spieler
   focus?: number; // Spieler: rückt selbstständig nur gegen dieses Land vor
   kind?: UnitKind;
   xp?: number; // Erfahrung 0…1

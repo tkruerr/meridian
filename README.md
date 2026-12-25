@@ -221,6 +221,8 @@ Die Bots bekommen kein Extragold und keine versteckten Boni; sie sehen dieselbe 
 
 Sammelt ein Nachbar Truppen für einen Angriff auf dich, meldet das deine Aufklärung und das Spiel hält an. Bis zum Angriff bleiben mindestens 12 Tage; wer die Grenze verstärkt oder Verbündete findet, kann ihn noch abwenden. Beim Start wählst du das Können der Gegner: „Einsteiger“ entscheiden im Krieg nur jedes vierte Mal, greifen unüberlegt an und halten kleinere Heere.
 
+Jedes Land hat außerdem einen eigenen Spielstil, der die ganze Partie gilt und im Länderfenster unter „Spielstil“ steht: Stratege, Eroberer, Händler, Festung oder Schattenmacht (`src/sim/ai-style.ts`). Jede neue Partie verteilt die Stile neu, passend zum Wesen des Landes. `node tools/style-run.mjs` zeigt, wie die Stile über Jahre abschneiden.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.

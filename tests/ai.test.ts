@@ -1,8 +1,9 @@
 // Bots: messbar stärker als die eingefrorene erste KI, planen Kriege, bleiben berechenbar.
 import { describe, expect, it } from 'vitest';
 import { duels, scenario } from '../tools/arena';
-import { createGame, loadGame, saveGame, tick } from '../src/sim';
+import { applyCommand, createGame, loadGame, saveGame, tick } from '../src/sim';
 import { DEFAULT_PARAMS } from '../src/sim/ai-params';
+import { STYLE_IDS, styled, styleOf } from '../src/sim/ai-style';
 import { warPlan } from '../src/sim/ai-war';
 import { atWar } from '../src/sim/state';
 import { blocTags } from '../src/sim/blocs';
@@ -39,6 +40,24 @@ describe('Bots', () => {
     if (war) expect(war - seen).toBeGreaterThanOrEqual(12);
   });
 
+  it('führen freigegebene Spielerarmeen, achten aber die Haltung, die der Spieler vorgibt', () => {
+    const s = createGame(scenario(), 3, { aiAggression: 0 });
+    const id = (t: string) => s.countries.findIndex((c) => c.tag === t), de = (s.player = id('DEU'));
+    for (let k = 0; k < 4; k++) applyCommand(s, de, { t: 'recruit' });
+    const mine = s.armies.filter((a) => a.owner === de), manual = mine[0], idle = mine[1];
+    applyCommand(s, de, { t: 'auto', ids: mine.filter((a) => a !== idle).map((a) => a.id), on: true });
+    applyCommand(s, de, { t: 'stance', ids: [manual.id, idle.id], stance: 'hold' }); // „Halten“ schaltet auch das automatische Verteidigen ab
+    applyCommand(s, de, { t: 'declareWar', target: id('CZE') });
+    let own = false;
+    for (let d = 0; d < 60; d++) {
+      tick(s);
+      own ||= s.armies.some((a) => a.owner === de && a.ownStance);
+      if (s.armies.includes(manual)) expect(manual.stance).toBe('hold');
+      if (s.armies.includes(idle) && !idle.retreating) expect(idle.next).toBe(-1); // nicht freigegeben: bleibt stehen
+    }
+    expect(own).toBe(true);
+  });
+
   it('spielen dieselbe Welt immer gleich', () => {
     const run = () => { const s = createGame(scenario(), 11, { aiAggression: 2 }); for (let d = 0; d < 200; d++) tick(s); return [...s.owner].reduce((a, x, i) => (a * 31 + x * (i % 97)) | 0, 7) + '/' + s.countries.map((c) => c.treasury.toFixed(3)).join(); };
     expect(run()).toBe(run());
@@ -51,5 +70,17 @@ describe('Bots', () => {
     expect(relation(s, id('US1'), id('CAN'))).toBeGreaterThanOrEqual(25);
     expect(relation(s, id('KOR'), id('PRK'))).toBeLessThanOrEqual(-40);
     expect(Math.abs(relation(e, id('KOR'), id('PRK')))).toBeLessThanOrEqual(20);
+  });
+
+  it('haben eigene Spielstile, die die ganze Partie gelten und auch zu ihrem Wesen passen', () => {
+    const s = createGame(scenario(), 5, { mode: 'modern' }), all = s.countries.map((c) => styleOf(s, c.id));
+    for (const x of STYLE_IDS) expect(all.filter((y) => y === x).length).toBeGreaterThan(s.countries.length / 15);
+    const other = createGame(scenario(), 6, { mode: 'modern' });
+    expect(other.countries.some((c) => styleOf(other, c.id) !== all[c.id])).toBe(true); // jede Partie verteilt neu
+    for (let d = 0; d < 30; d++) tick(s);
+    const l = loadGame(saveGame(s));
+    expect(l.countries.map((c) => styleOf(l, c.id))).toEqual(all);
+    s.countries.forEach((c, i) => { if (all[i] === 'conqueror') expect(c.aggression).toBeGreaterThan(0.45); });
+    for (const x of STYLE_IDS) for (const v of Object.values(styled(DEFAULT_PARAMS, x))) expect(Number.isFinite(v)).toBe(true);
   });
 });
