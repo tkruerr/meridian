@@ -49,7 +49,7 @@ export function candidates(s: GameState, post: PostId): { id: MinisterId; name: 
   const c = s.cabinet, seed = (c?.n ?? 0) * 101 + s.player * 7 + POSTS.indexOf(post);
   const pool = MINISTER_IDS.filter((x) => MINISTERS[x].post === post && x !== c?.last), out: { id: MinisterId; name: string }[] = [];
   const names = NAMES[s.countries[s.player].continent];
-  const taken = new Set(POSTS.map((x) => c?.in[x]?.name));
+  const taken = new Set([...POSTS.map((x) => c?.in[x]?.name), s.agent?.name]);
   for (let i = 0; i < 3; i++) {
     const id = pool.splice(hash(seed, i) % pool.length, 1)[0];
     let k = hash(seed, i + 40) % names.length;

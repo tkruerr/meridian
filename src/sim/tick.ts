@@ -37,6 +37,7 @@ import { spyStep } from './spy';
 import { councilStep } from './council';
 import { needStep } from './need';
 import { plotStep } from './plot';
+import { agentStep } from './agent';
 import { cabinetStep } from './cabinet';
 import { fameStep } from './fame';
 import { inheritWonders, wonderStep } from './wonders';
@@ -105,6 +106,7 @@ function worldSteps(s: GameState): void {
   yearStep(s);
   fameStep(s);
   cabinetStep(s);
+  agentStep(s);
   needStep(s);
   for (const id of plotStep(s)) if (canDeclareWar(s, id, s.player)) { s.events.push({ type: 'coalition', country: id, against: s.player }); declareWar(s, id, s.player); }
   warAimStep(s);

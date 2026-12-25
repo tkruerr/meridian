@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-agent",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Agenten mit Namen",
+      "en": "Agents with a name"
+    },
+    "text": {
+      "de": "Dein bester Kopf im Geheimdienst meldet sich mitten im Auftrag: zugreifen, warten oder tiefer hinein? Und wer auffliegt, braucht dich.",
+      "en": "Your best agent reports in mid-mission: grab it, wait or go deeper? And whoever gets caught needs you."
+    }
+  },
+  {
     "id": "2026-12-25-kabinett",
     "date": "2026-12-25",
     "image": "land",

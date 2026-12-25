@@ -221,6 +221,14 @@ export const deFront = {
   af_back: 'Rückendeckung geben', afd_back: '{{v}} Stabilität, das Amt bleibt besetzt', af_drop: 'Entlassen', afd_drop: '{{v}} Stabilität, das Amt wird frei', af_hush: 'Vertuschen', afd_hush: 'Kostet {{v}}. Zu {{p}} % kommt es heraus: {{w}} Stabilität und das Amt ist frei',
   af_wait: 'Schweigst du bis {{date}}, gilt das als Rückendeckung.',
   ev_cab_in: '{{name}} übernimmt das Amt {{post}}', ev_cab_fired: '{{name}} ist entlassen ({{post}})', ev_cab_retired: '{{name}} geht in den Ruhestand ({{post}})', ev_cab_veteran: '{{name}} ist jetzt erfahren im Amt ({{post}})', ev_cab_affair: 'Affäre um {{name}} ({{post}})', ev_cab_back: 'Du stellst dich vor {{name}}', ev_cab_drop: '{{name}} muss nach der Affäre gehen', ev_cab_hush: 'Über {{name}} spricht niemand mehr', ev_cab_leak: 'Vertuschung aufgeflogen: {{name}} muss gehen, das Land ist empört',
+  ag_line: 'Dein bester Kopf im Geheimdienst', ag_xp: '{{n}} gelungene Aufträge, +{{v}} % Erfolgschance', ag_sit: 'in Haft in {{c}}',
+  ag_title: 'Nachricht aus {{c}}', ag_steal: '{{name}} hat einen Schlüssel zum Labor, und dahinter liegt noch ein Tresor.', ag_sabotage: '{{name}} ist im Werk. Nebenan steht ein zweites, schlecht bewacht.', ag_unrest: '{{name}} hat Kontakt zu den Wortführern. Mit etwas mehr Zeit gehen ganze Städte auf die Straße.', ag_smear: '{{name}} hat genug für eine Schlagzeile. Ein Zeuge verspricht noch mehr.',
+  ag_safe: 'Sofort nehmen, was da ist', agd_safe: 'Halbe Wirkung, {{v}} % Chance, Ergebnis sofort', ag_stay: 'Beim Plan bleiben', agd_stay: 'Volle Wirkung, {{v}} % Chance', ag_deep: 'Tiefer hineingehen', agd_deep: 'Fast doppelte Wirkung, {{v}} % Chance',
+  ag_plan: 'Ohne Antwort bleibt es beim Plan.',
+  ag_caught: 'Festgenommen in {{c}}', ag_caughtText: '{{name}} ist aufgeflogen und sitzt in Haft. {{c}} wartet auf deine Antwort.',
+  ag_ransom: 'Freikaufen', agd_ransom: 'Kostet {{v}}. {{name}} kommt zurück, die Beziehung erholt sich etwas', ag_deny: 'Alles abstreiten', agd_deny: 'Kostet nichts, aber {{name}} und die Erfahrung sind verloren', ag_free: 'Gewaltsam befreien', agd_free: '{{v}} % Chance: das Volk jubelt ({{a}} Stabilität). Sonst {{b}} Stabilität und {{name}} ist verloren. Die Beziehung leidet in jedem Fall',
+  ag_wait: 'Schweigst du bis {{date}}, streitest du alles ab.',
+  ev_ag_ask: '{{name}} meldet sich aus {{c}} und braucht eine Entscheidung', ev_ag_caught: '{{name}} ist in {{c}} aufgeflogen', ev_ag_ransom: '{{name}} ist gegen Gold wieder frei', ev_ag_deny: 'Du streitest alles ab, {{name}} bleibt in {{c}}', ev_ag_freed: '{{name}} ist befreit und wieder zu Hause', ev_ag_failed: 'Die Befreiung von {{name}} in {{c}} ist gescheitert',
 };
 
 export const enFront: typeof deFront = {
@@ -444,4 +452,12 @@ export const enFront: typeof deFront = {
   af_back: 'Stand by them', afd_back: '{{v}} stability, the post stays filled', af_drop: 'Dismiss', afd_drop: '{{v}} stability, the post becomes vacant', af_hush: 'Cover it up', afd_hush: 'Costs {{v}}. {{p}}% chance it comes out: {{w}} stability and the post is vacant',
   af_wait: 'Staying silent until {{date}} counts as standing by them.',
   ev_cab_in: '{{name}} takes office ({{post}})', ev_cab_fired: '{{name}} has been dismissed ({{post}})', ev_cab_retired: '{{name}} retires ({{post}})', ev_cab_veteran: '{{name}} is now experienced in office ({{post}})', ev_cab_affair: 'Scandal around {{name}} ({{post}})', ev_cab_back: 'You stand by {{name}}', ev_cab_drop: '{{name}} has to go after the scandal', ev_cab_hush: 'Nobody talks about {{name}} any more', ev_cab_leak: 'Cover-up exposed: {{name}} has to go, the country is outraged',
+  ag_line: 'Your best mind in the secret service', ag_xp: '{{n}} missions accomplished, +{{v}}% chance of success', ag_sit: 'imprisoned in {{c}}',
+  ag_title: 'Message from {{c}}', ag_steal: '{{name}} has a key to the laboratory, and there is a vault behind it.', ag_sabotage: '{{name}} is inside the plant. There is a second one next door, poorly guarded.', ag_unrest: '{{name}} is in touch with the ringleaders. With a little more time whole cities will take to the streets.', ag_smear: '{{name}} has enough for a headline. A witness promises even more.',
+  ag_safe: 'Take what is there now', agd_safe: 'Half the effect, {{v}}% chance, result at once', ag_stay: 'Stick to the plan', agd_stay: 'Full effect, {{v}}% chance', ag_deep: 'Go in deeper', agd_deep: 'Almost double the effect, {{v}}% chance',
+  ag_plan: 'Without an answer the plan stands.',
+  ag_caught: 'Arrested in {{c}}', ag_caughtText: '{{name}} has been exposed and sits in prison. {{c}} awaits your answer.',
+  ag_ransom: 'Pay for their release', agd_ransom: 'Costs {{v}}. {{name}} comes home and relations recover a little', ag_deny: 'Deny everything', agd_deny: 'Costs nothing, but {{name}} and all that experience are lost', ag_free: 'Break them out', agd_free: '{{v}}% chance: the people cheer ({{a}} stability). Otherwise {{b}} stability and {{name}} is lost. Relations suffer either way',
+  ag_wait: 'Staying silent until {{date}} means denying everything.',
+  ev_ag_ask: '{{name}} reports from {{c}} and needs a decision', ev_ag_caught: '{{name}} has been exposed in {{c}}', ev_ag_ransom: '{{name}} is free again in exchange for gold', ev_ag_deny: 'You deny everything, {{name}} stays in {{c}}', ev_ag_freed: '{{name}} has been freed and is home again', ev_ag_failed: 'The attempt to free {{name}} in {{c}} has failed',
 };
