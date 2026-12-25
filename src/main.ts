@@ -7,6 +7,7 @@ import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
 import { yearCard } from './ui/year';
+import { warAimCard, warAimPanel, warAimSituation } from './ui/waraim';
 import { showdownCard } from './ui/showdown';
 import { FEATURES, FEATURE_GAP, featureTip } from './ui/tips';
 import { bestStars, challengeList, challengeText, keepStars, starsHtml } from './ui/challenge';
@@ -23,7 +24,7 @@ import {
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
-  creditsOf, debtsOf, mottoOpen, CHALLENGES, challengeDef, challengeStars, startChallenge,
+  creditsOf, debtsOf, mottoOpen, aimAsk, CHALLENGES, challengeDef, challengeStars, startChallenge,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
@@ -152,7 +153,7 @@ let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-25n';
+const NEWS_ID = '2026-12-25o';
 const NEWS = ['newsBots', 'newsMap', 'newsArt', 'newsLook', ...Array.from({ length: 9 }, (_, i) => 'news' + i)];
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
@@ -358,6 +359,7 @@ function handleEvents(evs: GameEvent[]) {
       } break;
       case 'worldEvent': key = (e.on ? 'ev_world_' : 'ev_worldEnd_') + e.kind; keys = e.continent ? { cont: 'cont_' + e.continent } : undefined; cls = e.on ? (e.kind === 'boom' || e.kind === 'breakthrough' ? 'good' : 'bad') : 'good'; break;
       case 'year': key = 'ev_year_' + (e.to < e.from ? 'up' : e.to > e.from ? 'down' : 'same'); raw = { a: String(e.from), b: String(e.to) }; cls = e.to < e.from ? 'good' : e.to > e.from ? 'bad' : ''; break;
+      case 'warAim': key = `ev_wa_${e.how}`; ids = { c: e.foe }; keys = { w: 'was_' + e.id }; cls = e.how === 'won' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
       case 'showdown': key = 'ev_sd_' + e.how; ids = { c: e.foe }; cls = e.how === 'won' || e.how === 'deal' ? 'good' : e.how === 'lost' || e.how === 'war' ? 'bad' : ''; break;
       case 'loan': {
         const mine = e.b === p; // der Spieler ist Schuldner
@@ -513,6 +515,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'revolt': return e.from === p ? 'alarm' : null;
     case 'project': return e.country === p && e.done ? 'triumph' : null;
     case 'subsidy': return e.to === p ? 'peace' : null;
+    case 'warAim': return e.how === 'won' ? 'triumph' : e.how === 'set' ? 'notify' : null;
     case 'showdown': return e.how === 'won' ? 'triumph' : e.how === 'deal' ? 'peace' : e.how === 'start' || e.how === 'raised' ? 'notify' : null;
     case 'loan': return e.b === p && e.how === 'new' ? 'peace' : null;
     case 'guarantee': return e.of === p && e.on ? 'peace' : null;
@@ -1267,6 +1270,7 @@ function render() {
       const busy = selected.size > 0 || view.selectedCountry >= 0;
       card = dilemmaCard(busy && matchMedia('(max-width:640px)').matches);
     } else if (s.player >= 0 && !gameOver && mottoOpen(s) && !selected.size && view.selectedCountry < 0) card = yearCard(winCtx(), fxText);
+    else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && aimAsk(s) >= 0) card = warAimCard(winCtx(), aimAsk(s));
     if (side || card) parts.push(`<div class="right">${card}${side ? `<div class="side">${side}</div>` : ''}</div>`);
     if (rankOpen) parts.push(rankPanel());
     if (tipOpen && !introOpen && !gameOver) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row">${tipWin ? `<button data-a="tipGo">${icon(W_ICON[tipWin] as keyof typeof ICONS)}${esc(t('tipShow'))}</button>` : ''}<button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
@@ -1410,7 +1414,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'showdown': case 'year': return true;
+    case 'showdown': case 'year': case 'warAim': return true;
     case 'loan': return e.a === p || e.b === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;
@@ -1764,7 +1768,7 @@ function sidePanel(): string {
     if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>${unrestHint(c)}`);
     else if (started && p >= 0) {
       if (c === p) out.push(`<div class="row">${recruitButton(p)}${kindButtons(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div>${projectList(p)}`);
-      else out.push(...treatyFirst(peacePanel(winCtx(), c), diploButtons(c)), frontAgainst(winCtx(), c), foreignButtons(winCtx(), c));
+      else out.push(warAimPanel(winCtx(), c), ...treatyFirst(peacePanel(winCtx(), c), diploButtons(c)), frontAgainst(winCtx(), c), foreignButtons(winCtx(), c));
     }
     if (k.alive) out.push(`<h3 class="more">${esc(t('details'))}</h3><dl>
       ${c === p && (st.integrating ?? 0) > 0 ? `<dt title="${esc(t('integrHint'))}">${esc(t('integr'))}</dt><dd title="${esc(t('integrHint'))}">${Math.round((st.integration ?? 0) * 100)} %</dd>` : ''}
@@ -1816,7 +1820,7 @@ function unrestHint(c: number): string {
 
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = [...goalSituation(s), ...frontSituation(s), ...treatySituation(winCtx())];
+  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx())];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   for (const x of s.countries) {
     if (x.alive || x.unrestFrom !== p || (x.unrestUntil ?? -1) <= s.day) continue;

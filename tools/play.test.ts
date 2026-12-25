@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
@@ -33,13 +33,14 @@ it('Partie', () => {
       continue;
     }
     let hit = false;
-    for (const e of s.events as unknown as Record<string, unknown>[]) if ((Object.values(e).includes(p) || e.type === 'demand') && !['trade', 'relationsImproved'].includes(e.type as string)) { const q = e.type + (e.phase || e.how || e.what ? ':' + (e.phase ?? e.how ?? e.what) + (e.type === 'era' ? `:${e.id}:${e.place}` : '') : ''); n[q] = (n[q] ?? 0) + 1; hit = true; }
+    for (const e of s.events as unknown as Record<string, unknown>[]) if ((Object.values(e).includes(p) || e.type === 'demand' || e.type === 'warAim') && !['trade', 'relationsImproved'].includes(e.type as string)) { const q = e.type + (e.type === 'warAim' ? ':' + e.id : '') + (e.phase || e.how || e.what ? ':' + (e.phase ?? e.how ?? e.what) + (e.type === 'era' ? `:${e.id}:${e.place}` : '') : ''); n[q] = (n[q] ?? 0) + 1; hit = true; if (e.type === 'warAim') out.push(`  Tag ${s.day}: Kriegsziel ${e.id} gegen ${s.countries[e.foe as number].tag} ${e.how}`); }
     if (!hit) idle++;
     if (d % 5) continue;
     const st = s.stats[p], foes = enemiesOf(s, p);
     if (s.era && !s.era.focus && s.day - s.era.from > 200) do_({ t: 'eraFocus', id: ((process.env.FOCUS ?? 'works').split(',')[s.era.n - 1] ?? 'lore') as 'works' });
     if (s.factions?.demand && !s.factions.demand.yes) do_({ t: 'demand', yes: process.env.DEMAND !== 'no' });
     if (s.dilemma) do_({ t: 'dilemma', opt: s.day % 2 });
+    { const foe = aimAsk(s); if (foe >= 0) { const o = aimOptions(s, foe), w = (process.env.AIM ?? 'land,hold,army,capital').split(',').find((x) => o.includes(x as 'land')); do_({ t: 'warAim', foe, id: (w ?? 'none') as 'land' }); } }
     if (process.env.LEAGUE) {
       // Diplomat: Nachbarn umwerben, Bund gründen, füllen, vereinigen
       const l = leagueOf(s, p), nb = [...st.neighbors].filter((x) => s.countries[x].overlord < 0 && !atWar(s, p, x));

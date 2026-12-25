@@ -11,6 +11,7 @@ import { addStab } from './realm';
 import { restlessLands, restore } from './revolt';
 import { atWar, findWar, updateGeography, updateStats } from './state';
 import { canResearch, grantTech } from './tech';
+import { aimCredit } from './waraim';
 import type { GameState } from './types';
 
 /** Klauseln: 'gold', 'repar', 'disarm', 'allies', 'tech', 'humble', 'back', 'vassal', 'border', 'city:<n>', 'free:<land>'; Zugeständnisse: 'pay', 'land'. */
@@ -127,7 +128,7 @@ export function treatyBudget(s: GameState, by: number, on: number): number {
   if (!war) return -100;
   const k = s.countries[on], days = s.day - war.start;
   const v = Math.round(-100 * warScore(s, war, on) + 5 + 25 * (k.weary ?? 0) + (days > 900 ? 10 : 0));
-  return aiAcceptsPeace(s, on, by) ? Math.max(0, v) : Math.min(-1, v);
+  return (aiAcceptsPeace(s, on, by) ? Math.max(0, v) : Math.min(-1, v)) + aimCredit(s, by, on);
 }
 
 /** Rest nach Abzug aller Klauseln: ab 0 unterschreibt die KI. */

@@ -37,6 +37,7 @@ import { spyStep } from './spy';
 import { councilStep } from './council';
 import { inheritWonders, wonderStep } from './wonders';
 import { ambitionStep } from './ambition';
+import { warAimStep } from './waraim';
 import { pleaStep } from './plea';
 import { yieldStep } from './surrender';
 import { settleStep } from './occupation';
@@ -97,6 +98,7 @@ function worldSteps(s: GameState): void {
   loanStep(s);
   showdownStep(s);
   yearStep(s);
+  warAimStep(s);
   if (s.day % BLOCKADE_INTERVAL === 0) blockadeStep(s);
   spyStep(s);
   councilStep(s);

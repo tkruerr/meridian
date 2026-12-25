@@ -102,6 +102,8 @@ Operationen kosten Befehlspunkte, die im Krieg und mit Generälen schneller wach
 
 ### Friedensverträge und Ultimaten
 
+**Kriegsziele:** Zu Beginn eines Krieges legst du fest, was du erreichen willst: Land gewinnen, die Hauptstadt nehmen, das feindliche Heer zerschlagen oder (als Angegriffener) ein Jahr standhalten. Das Ziel hilft deinen Truppen auf dem Weg dorthin, und erreichst du es in der Frist, bringt es 15 bis 20 Punkte im Friedensvertrag und Stabilität. Danach darfst du nachsetzen, setzt damit aber alle gewonnenen Punkte aufs Spiel. Verpasst du die Frist, ist dein Land enttäuscht.
+
 Im Krieg öffnet „Frieden verhandeln“ im Panel des Gegners eine Liste von Klauseln. Kriegsbilanz und Kriegsmüdigkeit des Gegners ergeben einen Spielraum in Punkten; jede Forderung kostet, jedes Zugeständnis bringt Punkte. Fordern lassen sich eigenes Kernland, ein Grenzgebiet, eine Stadt mit Umland, Gold, Reparationen (5 Jahre lang 15 % des Einkommens), Abrüstung, eine Technologie, das Ende der Bündnisse, eine Demütigung und die Befreiung eines untergegangenen Landes. Anbieten kannst du Gold und die Rückgabe von Eroberungen. Auch die KI knüpft ihre Friedensangebote an Klauseln.
 
 Ein Ultimatum fordert dasselbe ohne Krieg (ohne Gold und Reparationen, dafür auch Unterwerfung), einmal im Jahr. Die Antwort kommt nach 20 Tagen und richtet sich nach dem Kräfteverhältnis an diesem Tag; Armeen an der Grenze verstärken die Drohung. Ein Nein gibt dir 180 Tage lang einen Kriegsgrund, der keine Bedrohung erzeugt. Greifst du nicht an, war es ein Bluff: −5 Stabilität, und zwei Jahre lang wirken deine Drohungen schwächer. Die KI stellt ebenfalls Ultimaten; dir bleiben dann 30 Tage für die Antwort.
