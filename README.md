@@ -319,6 +319,8 @@ Beim **Haushalt** rechnen die Bots mit dem, was wirklich übrig bleibt: Vasallen
 
 **Kein billiger Freikauf:** Wer sich für weit überlegen hält, verlangt für einen Frieden mindestens acht Punkte an Zugeständnissen. Gold allein reicht dafür selten, besetztes Land zurückzugeben hilft.
 
+Droht einem Bot im Frieden niemand, schickt er sein Heer in die Kaserne (`aiRest` in `src/sim/rest.ts`) und spart Unterhalt, genau wie du es kannst. Plant er einen Krieg, marschiert jemand an seiner Grenze auf oder werden die Nachbarn zu stark, tritt es wieder an. Im Länderfenster siehst du, wessen Heer gerade ruht.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.

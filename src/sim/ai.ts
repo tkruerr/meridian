@@ -4,7 +4,8 @@
 import { MAX_ALLIANCES, OVEREXTENSION_LIMIT, THREAT_NOTICE, TRIBUTE_POWER_RATIO, VASSAL_DEMAND_SCORE, WAR_GRACE_DAYS, overextension } from './balance';
 import { annex, annexCost, canAnnex, canVassalize, aiAcceptsPeace, stillConfident, standsBy, offerPeace, orderMove, teleportHome, territoryScore, warScore } from './actions';
 import { aiDiplomacy, offerDue, power, seekAlliance } from './ai-diplomacy';
-import { govern, raiseArmies, spend } from './ai-economy';
+import { danger, govern, raiseArmies, spend } from './ai-economy';
+import { aiRest } from './rest';
 import { DEFAULT_PARAMS, paramsOf, type AiParams } from './ai-params';
 import { alertBy, manBorder } from './ai-alert';
 import { court } from './court';
@@ -113,6 +114,7 @@ function think(s: GameState, id: number, p: AiParams): void {
   // 4. Krieg planen: überdehnte und müde Länder müssen erst verdauen
   const own = () => s.armies.filter((a) => a.owner === id && !isFleet(a));
   if (enemiesOf(s, id).length === 0) {
+    if (s.cities) aiRest(s, id, danger(s, id), foe >= 0 || !!c.plan);
     const oe = overextension(st.cells, st.occupied);
     const agg = c.aggression * s.settings.aiAggression * Math.max(0, 1 - oe / OVEREXTENSION_LIMIT) * (1 - (c.weary ?? 0));
     if (!acted && c.overlord < 0 && s.day > WAR_GRACE_DAYS && warPlan(s, id, p, WAR_CHANCE * agg * STYLES[styleOf(s, id)].war * (c.rival !== undefined ? RIVAL_PLANS : 1))) return;

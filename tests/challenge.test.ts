@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { CHALLENGES, challengeDef, challengeStars, createGame, goalProgress, loadGame, saveGame, startChallenge, tick } from '../src/sim';
+import { CHALLENGES, challengeDef, dayDef, dayId, daySeed, isDay, challengeStars, createGame, goalProgress, loadGame, saveGame, startChallenge, tick } from '../src/sim';
 import { bump } from '../src/sim/counters';
 import { checkVictory } from '../src/sim/victory';
 import { deFront, enFront } from '../src/ui/i18n-front';
@@ -59,4 +59,29 @@ it('Lebensader: Beide Gegner haben Flotten, aufgeteiltes Suchen zählt nicht', (
   s.day = 400; checkVictory(s);
   expect(s.result?.won).toBe(true);
   expect(challengeStars(s)).toBe(3);
+});
+it('Partie des Tages: jeder Tag hat ein gültiges Land, Ziel und Texte, nichts wiederholt sich gleich', () => {
+  const tags = new Set(scn.countries.map((c) => c.tag));
+  let last = dayDef(dayId(new Date(2027, 0, 1)));
+  for (let i = 2; i < 400; i++) {
+    const id = dayId(new Date(2027, 0, i)), d = dayDef(id);
+    expect(isDay(id), id).toBe(true);
+    expect(tags.has(d.tag), d.tag).toBe(true);
+    expect(d.tag).not.toBe(last.tag);
+    for (const x of [deFront, enFront] as Record<string, string>[]) for (const k of ['dg_' + d.day, 'dt_' + d.twist]) expect(x[k], k).toBeTruthy();
+    last = d;
+  }
+  expect(dayId(new Date(2027, 2, 1), 1)).toBe('day:2027-02-28');
+  expect(isDay('ring') || isDay('day:x') || isDay(undefined)).toBe(false);
+});
+it('Partie des Tages: startet offen, gleiche Welt für alle, übersteht das Speichern', () => {
+  for (let i = 0; i < 6; i++) {
+    const id = dayId(new Date(2027, 4, 1 + i)), s = createGame(scn, daySeed(id)), two = createGame(scn, daySeed(id));
+    expect(startChallenge(s, id) && startChallenge(two, id)).toBe(true);
+    const g = goalProgress(s)!;
+    expect(g.value, id).toBeLessThan(g.target);
+    tick(s); tick(two);
+    expect(saveGame(s)).toEqual(saveGame(two));
+    if (!i) expect(goalProgress(loadGame(saveGame(s)))!.target).toBe(g.target);
+  }
 });

@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-tagespartie",
+    "date": "2026-12-25",
+    "image": "air",
+    "title": {
+      "de": "Partie des Tages",
+      "en": "Game of the day"
+    },
+    "text": {
+      "de": "Jeden Tag ein anderes Land mit eigenem Ziel und einer Besonderheit, für alle Spieler gleich. Sammle Sterne und halte deine Serie.",
+      "en": "Every day a different country with its own goal and twist, the same for every player. Collect stars and keep your streak."
+    }
+  },
+  {
     "id": "2026-12-25-wueste",
     "date": "2026-12-25",
     "image": "desert",
@@ -23,6 +36,19 @@
     "text": {
       "de": "Gipfel und Machtproben kommen jetzt meist aus deiner Nähe, und Minister und Generäle tragen Namen, die zu deinem Land passen.",
       "en": "Summits and showdowns now mostly come from your region, and ministers and generals carry names that fit your country."
+    }
+  },
+  {
+    "id": "2026-12-25-kaserne-bots",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Schlafende Heere",
+      "en": "Sleeping armies"
+    },
+    "text": {
+      "de": "Länder, die sich sicher fühlen, schicken ihr Heer in die Kaserne. Im Länderfenster siehst du, wer gerade nicht aufpasst.",
+      "en": "Countries that feel safe send their army to barracks. The country window shows who is off guard."
     }
   },
   {
