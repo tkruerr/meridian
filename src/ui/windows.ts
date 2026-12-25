@@ -347,8 +347,14 @@ export const W_ICON: Record<WindowId, string> = { research: 'FlaskConical', citi
 
 const W_ART: Record<WindowId, string> = { research: 'lab', cities: 'factory', trade: 'port', state: 'university', military: 'tank', spy: 'spy', council: 'summit', wonders: 'expo', missions: 'mtn' };
 
+/** Sprungleiste für lange Fenster: ein Knopf je Überschrift, ohne Zähler und Zusätze. */
+function jumpBar(body: string): string {
+  const heads = [...body.matchAll(/<h3[^>]*>(.*?)<\/h3>/g)].map((m) => m[1].replace(/<[^>]*>/g, '').replace(/\s*(\(| · |:).*$/, '').trim());
+  return heads.length < 5 ? '' : `<nav class="jump">${heads.map((h, i) => `<button data-a="jump" data-v="${i}">${h}</button>`).join('')}</nav>`;
+}
 export function windowHtml(id: WindowId, c: WinCtx): string {
-  return `<h2>${headArt(W_ART[id])}${c.icon(W_ICON[id])}${c.esc(t('w_' + id))}<span class="grow"></span><button data-a="win" data-v="-1" aria-label="${c.esc(t('close'))}">${c.icon('X')}</button></h2><div class="winbody w-${id}">${BODY[id](c)}</div>`;
+  const body = BODY[id](c);
+  return `<h2>${headArt(W_ART[id])}${c.icon(W_ICON[id])}${c.esc(t('w_' + id))}<span class="grow"></span><button data-a="win" data-v="-1" aria-label="${c.esc(t('close'))}">${c.icon('X')}</button></h2>${jumpBar(body)}<div class="winbody w-${id}">${body}</div>`;
 }
 
 /** Wo wartet etwas auf den Spieler? (Punkt an der Leiste) */
