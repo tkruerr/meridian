@@ -17,7 +17,7 @@ export function clauseText(c: Pick<WinCtx, 's' | 'name' | 'fmt' | 'lang'>, by: n
   const { s } = c, [k, a] = x.split(':'), i = Number(a);
   if (k === 'city') return t('cl_city', { city: s.cities?.[i]?.[c.lang] ?? '?' });
   if (k === 'free') return t('cl_free', { c: c.name(i) });
-  if (full && (k === 'gold' || k === 'pay')) return `${t('cl_' + k)} (${c.fmt(clauseGold(s, k === 'gold' ? on : by, on))})`;
+  if (full && (k === 'gold' || k === 'pay')) return `${t('cl_' + k)} (${c.fmt(clauseGold(s, k === 'gold' ? on : by, on))} ${c.lang === 'de' ? 'Gold' : 'gold'})`;
   if (full && k === 'tech') { const id = clauseTech(s, by, on); if (id) return `${t('cl_tech')}: ${t('tech_' + id)}`; }
   return t('cl_' + k);
 }

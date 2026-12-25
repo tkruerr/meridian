@@ -1,3 +1,4 @@
+import { withArticles } from './german';
 import { deWorld, enWorld } from './i18n-world';
 import { deFront, enFront } from './i18n-front';
 import { deBots, enBots } from './i18n-bots';
@@ -436,5 +437,8 @@ export function setLang(l: 'de' | 'en'): void {
 }
 
 /** Prozentzeichen bleiben per geschütztem Leerzeichen bei ihrer Zahl. */
-export const t = (k: string, o: Record<string, unknown> = {}) => (i18next.t(k, o) as string).replace(/(\d|\}) %/g, '$1\u00a0%');
+export const t = (k: string, o?: Record<string, unknown>): string => {
+  const x = (i18next.t(k, o ?? {}) as string).replace(/(\d|\}) %/g, '$1\u00a0%');
+  return o && i18next.language !== 'en' ? withArticles(x) : x;
+};
 export const lang = () => (i18next.language === 'en' ? 'en' : 'de');

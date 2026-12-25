@@ -541,6 +541,12 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 .chal{width:min(680px,calc(100% - 20px))}
 .chal>h2 small{font:600 14px/1 var(--sans,inherit);color:var(--gold)}
 .chlist{display:grid;gap:6px;margin-top:10px}
+.daybox{border:1px solid var(--gold);border-radius:4px;overflow:hidden;margin-bottom:8px}
+.daybox>.opt{border:0;border-radius:0}
+.days{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
+.days>span{flex:1 1 200px;display:grid;gap:3px;min-width:0}.days b{display:flex;gap:6px;align-items:center;font:600 14px/1.2 inherit;color:var(--gold)}.days b svg{width:16px;height:16px}.days small{color:var(--dim);line-height:1.35}
+@media(max-width:560px){.days>span{flex-basis:100%}.days>button{flex:1}}
+.days>button{display:grid;justify-items:center;gap:4px;height:auto;min-width:46px;padding:6px 4px}.days .stars svg{width:11px;height:11px}.chlist .days .stars{order:0;margin:0}
 .chlist .opt{width:100%;height:auto;min-height:72px;padding:10px 12px;gap:14px;justify-content:flex-start;text-align:left;align-items:center}
 .chlist .opt>.tx{flex:1;min-width:0;white-space:normal}
 .chlist .opt b{font:400 19px/1.2 var(--display)}

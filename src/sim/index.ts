@@ -89,6 +89,7 @@ export { leagueOf } from './diplomacy';
 export { LEAGUE_FX } from './mods';
 export { ERA_DAYS, ERA_MISS, ERA_MISS_STAB, ERA_TOP, LEGACY_FX, TITLES, TITLE_FX, eraEnd, eraRanking, focusBlock } from './era';
 export { EXILE_ACTS, EXILE_ARMS, EXILE_DAYS, EXILE_RISE, exileBlock, exileCost, exileHost, occupier, occupierTroops, risingArmies, supportTrend } from './exile';
+export { dayDef, dayId, daySeed, isDay, type DayDef } from './daily';
 export { CHALLENGES, challengeDef, challengeStars, startChallenge, type Challenge } from './challenge';
 export * from './loan';
 export * from './year';

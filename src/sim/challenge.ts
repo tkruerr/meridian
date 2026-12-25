@@ -4,6 +4,7 @@
 import { recruit, vassalize } from './actions';
 import { citiesOf } from './cities';
 import { counter } from './counters';
+import { dayDef, isDay } from './daily';
 import { addRelation, onWarDeclared, openWar } from './diplomacy';
 import { coreCount, rebuildAccessMatrix, updateGeography, updateStats } from './state';
 import type { GameState, StartMode } from './types';
@@ -115,7 +116,7 @@ export const CHALLENGES: readonly Challenge[] = [
     },
     state: (s, p) => ({ have: Math.min(8, counter(s, 'convoys') - counter(s, 'convoysplit')), goal: 8, fail: s.stats[p].cells < 0.4 * coreCount(s, p) }) },
 ];
-export const challengeDef = (id: string | undefined): Challenge | undefined => CHALLENGES.find((c) => c.id === id);
+export const challengeDef = (id: string | undefined): Challenge | undefined => (isDay(id) ? dayDef(id) : CHALLENGES.find((c) => c.id === id));
 const ids = (s: GameState, tags: string[] = []) => tags.map((t) => s.countries.findIndex((c) => c.tag === t)).filter((i) => i >= 0);
 export const challengeCountry = (s: GameState, d: Challenge): number => s.countries.findIndex((c) => c.tag === d.tag);
 /** Bereitet eine frische Partie vor. Der Aufrufer hat sie mit createGame angelegt. */
