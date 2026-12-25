@@ -33,6 +33,7 @@ in vec2 vUV; out vec4 outColor;
 uniform sampler2D uCells, uPalette, uWar, uLand, uCover, uNoise;
 uniform vec2 uSize; uniform float uTime, uTerrain, uFronts, uPlayer, uSelected, uSimple, uSeason;
 
+const float NIGHT = 250.0; // Sekunden je Umlauf; 9000 muss ein Vielfaches sein, dann springt die Nacht nie
 const ivec2 ORDER[25] = ivec2[25](
   ivec2(0,0), ivec2(1,0), ivec2(-1,0), ivec2(0,1), ivec2(0,-1), ivec2(1,1), ivec2(-1,1), ivec2(1,-1), ivec2(-1,-1),
   ivec2(2,0), ivec2(-2,0), ivec2(0,2), ivec2(0,-2), ivec2(2,1), ivec2(2,-1), ivec2(-2,1), ivec2(-2,-1), ivec2(1,2), ivec2(-1,2), ivec2(1,-2), ivec2(-1,-2),
@@ -213,6 +214,19 @@ void main(){
       float wide = clamp(px * 0.11, 0.55, 1.5);
       if (b == 255) col = mix(col, ink, 0.55 * line(dpx, wide * 0.8));
       else col = mix(col, ink, 0.78 * line(dpx, wide));
+    }
+  }
+  // Die Nacht zieht langsam um die Erde: etwas dunkler, dafür leuchten die Städte. Nur politische Karte, nur aus der Ferne,
+  // nicht bei reduzierter Bewegung (uTime steht dann auf 0).
+  float far = (1.0 - uSimple) * uFronts * step(0.001, uTime) * (1.0 - smoothstep(9.0, 20.0, px));
+  if (far > 0.0) {
+    float la = radians(lat), tilt = -0.409 * uSeason, hour = (vUV.x + uTime / NIGHT) * 6.2831853; // tilt: Neigung der Sonne zur Jahreszeit
+    float sun = sin(la) * sin(tilt) + cos(la) * cos(tilt) * cos(hour);
+    float dark = far * smoothstep(-0.08, -0.50, sun);
+    col *= mix(vec3(1.0), isLand ? vec3(0.67, 0.71, 0.82) : vec3(0.68, 0.73, 0.84), dark);
+    if (isLand) {
+      float lamp = cover.a * (0.72 + 0.56 * n2.a);
+      col += dark * (vec3(1.0, 0.70, 0.30) * smoothstep(0.05, 0.70, lamp) * 0.70 + vec3(1.0, 0.92, 0.70) * smoothstep(0.50, 0.95, lamp) * 0.50);
     }
   }
   // Umriss des eigenen und des gewählten Landes, Fronten
@@ -400,6 +414,21 @@ export class TerrainLayer {
   }
 }
 
+/** Lichter der Städte bei Nacht (0–1 je Zelle): heller Kern, bei großen Städten ein Schein ringsum. */
+export function cityLamps(s: Pick<GameState, 'W' | 'H' | 'cities'>): Float32Array {
+  const { W, H } = s, out = new Float32Array(W * H);
+  for (const c of s.cities ?? []) {
+    const big = Math.min(1, Math.sqrt(c.pop / 9000)), r = big > 0.6 ? 2 : 1, cx = c.cell % W, cy = (c.cell / W) | 0;
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      const y = cy + dy;
+      if (y < 0 || y >= H) continue;
+      const i = y * W + ((cx + dx + W) % W), d = Math.hypot(dx, dy);
+      out[i] = Math.min(1, Math.max(out[i], (0.45 + 0.55 * big) * (d ? Math.max(0, 1 - d / (r + 0.6)) * 0.8 : 1)));
+    }
+  }
+  return out;
+}
+
 /** Trockengebiete als Ellipsen: Länge, Breite, Halbachsen in Grad (Arabien, Iran, Australien, Kalahari, Sonora, Taklamakan, Gobi, Atacama, Horn von Afrika, Karakum). */
 const ARID = [[46, 23.5, 12, 9], [57, 32, 7, 5], [130, -25, 15, 8], [21, -24, 6, 6], [-112, 32.5, 6, 5], [84, 39.5, 9, 4], [106, 43, 11, 4], [-69.5, -23, 2.5, 6], [46, 7, 6, 6], [59, 40, 7, 4]];
 /** Feste Geländedaten: weiche Masken für Gebirge, Wüste, Wald, Tundra und der Abstand des Meeres zur Küste. */
@@ -437,7 +466,9 @@ function landData(s: GameState): [Uint8Array, Uint8Array] {
   const land = new Uint8Array(n * 4), cover = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
     land[i * 4] = mount[i] * 255; land[i * 4 + 1] = Math.min(1, dist[i] / 48) * 255; land[i * 4 + 2] = dry[i] * 255; land[i * 4 + 3] = wood[i] * 255;
-    cover[i * 4] = cold[i] * 255; cover[i * 4 + 1] = arid[i] * 255; cover[i * 4 + 2] = icecap(i) * 255; cover[i * 4 + 3] = 255;
+    cover[i * 4] = cold[i] * 255; cover[i * 4 + 1] = arid[i] * 255; cover[i * 4 + 2] = icecap(i) * 255;
   }
+  const lamps = cityLamps(s);
+  for (let i = 0; i < n; i++) cover[i * 4 + 3] = lamps[i] * 255;
   return [land, cover];
 }
