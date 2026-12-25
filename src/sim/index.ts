@@ -64,6 +64,7 @@ export * from './drill';
 export * from './loom';
 export * from './tradewar';
 export * from './pinch';
+export { bubbleBlock, bubbleOn, bubbleOpen, bubbleSigns, bubbleWorth, CRASH_LEFT, guardCost, SLUMP, SLUMP_DAYS, slumpLoss, stakeCost, STAKES } from './bubble';
 export { canSwap, captiveBlock, captiveOpen, FOE_ACTS, FREE_REL, FREE_THREAT, HERO_FAIL, HERO_STAB, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold } from './captive';
 export { BLOW_DAYS, BLOW_FAIL, BLOW_STAB, blowNeed, RUMOR_DAYS, RUMOR_REL, rumorChance, WEDGE_ACTS, wedgeBlock, wedgeCost, wedgeOpen, wedgeWins } from './wedge';
 export { EAGER_DAYS, stillEager } from './actions';

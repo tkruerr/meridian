@@ -13,6 +13,7 @@ import {
   lobbyCost, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, pactBlock, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, wonderOwner,
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type UnitKind,
 } from '../sim';
+import { bubbleHtml } from './bubble';
 import { captiveRows } from './captive';
 import { t } from './i18n';
 import { portraitHtml } from './portrait';
@@ -178,7 +179,7 @@ function trade(c: WinCtx): string {
     deals.set(key, e);
   }
   const contracts = [...deals.values()].map((d) => `<li>${flag(c, d.o)}<span class="res r${d.r}"></span><span class="grow">${esc(t(d.sell ? 'contractSell' : 'contractBuy', { n: d.n, r: t('res_' + d.r), c: c.name(d.o) }))}</span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: d.o, r: d.r })}</li>`).join('');
-  return `${squeezeHtml(c)}<h3>${esc(t('tradeRes'))}</h3><ul class="rows">${rows}</ul>
+  return `${bubbleHtml(c)}${squeezeHtml(c)}<h3>${esc(t('tradeRes'))}</h3><ul class="rows">${rows}</ul>
     <h3>${esc(t('pacts', { n: pacts.length, max }))}</h3>${mine ? `<ul class="rows">${mine}</ul>` : ''}
     ${offers.length ? `<div class="row">${offers.map((o) => cmdBtn(c, `${flag(c, o)}${esc(t('pactOffer', { c: c.name(o) }))}`, { t: 'pact', target: o })).join('')}</div>` : pacts.length < max ? hint(c, t('pactNone')) : ''}${hint(c, t('pactHint'))}
     ${contracts ? `<h3>${esc(t('contracts'))}</h3><ul class="rows">${contracts}</ul>` : ''}${hint(c, t('tradeSum', { a: fmt(st.tradeIncome ?? 0), b: fmt(st.tradeCost ?? 0) }))}${loanHtml(c)}`;

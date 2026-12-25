@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-boersenfieber",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Börsenfieber",
+      "en": "Market fever"
+    },
+    "text": {
+      "de": "Alle paar Jahre jagt die Welt einer neuen Idee nach. Steig ein, lies die Warnzeichen und verkaufe, bevor die Blase platzt.",
+      "en": "Every few years the world chases a new idea. Get in, read the warning signs and sell before the bubble bursts."
+    }
+  },
+  {
     "id": "2026-12-25-gefangene-generaele",
     "date": "2026-12-25",
     "image": "air",

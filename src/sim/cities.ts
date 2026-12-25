@@ -2,6 +2,7 @@
 // (Summe der Stufen geteilt durch das Maximum), damit kleine Länder mit einer Stadt genauso viel davon haben wie große.
 
 import { noteCapture } from './capture';
+import { slumpLoss } from './bubble';
 import { bump } from './counters';
 import { mods, stability } from './mods';
 import { hasTech, RES_BUDGET, setUniShare } from './tech';
@@ -197,6 +198,7 @@ export function applyWorldStats(s: GameState): void {
     x.cityIncome = base * ((acc[k + 1] / cap) * FULL.factory + port);
     let f = 1 + m.income + (stability(s, c.id) - 60) * 0.0025 - (c.blockade ?? 0);
     if (sanctioned.has(c.id)) f -= 0.12;
+    if (s.slump) f -= slumpLoss(s, c.id);
     if (s.pinch) f -= c.id === s.player ? s.pinch.loss : c.id === s.pinch.by ? s.pinch.back ?? 0 : 0;
     if (s.squeeze) f -= c.id === s.squeeze.foe ? s.squeeze.grip : c.id === s.player ? s.squeeze.cost : 0; // Handelskrieg
     x.income = (base + x.cityIncome) * Math.max(0.3, f);

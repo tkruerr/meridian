@@ -354,6 +354,17 @@ export const deFront = {
   ev_gf_lost: '{{name}} ist in die Hände von {{c}} gefallen.', ev_gf_caught: 'General {{name}} aus {{c}} ist dein Gefangener.', ev_gf_home: '{{name}} kehrt aus der Gefangenschaft in {{c}} heim.',
   ev_gf_left: 'General {{name}} kehrt nach {{c}} heim.', ev_gf_dead: 'Die Befreiung ist gescheitert: {{name}} ist in {{c}} gefallen.', ev_gf_pay: '{{name}} ist gegen Gold wieder frei.', ev_gf_raid: 'Dein Trupp hat {{name}} aus {{c}} herausgeholt.',
   ev_gf_hero: '{{name}} bleibt in {{c}}. Zu Hause gilt der General als Held.', ev_gf_sell: '{{c}} zahlt Lösegeld für General {{name}}.', ev_gf_quiz: 'General {{name}} aus {{c}} hat geredet.', ev_gf_free: 'Du lässt General {{name}} ehrenvoll nach {{c}} ziehen.', ev_gf_swap: 'Gefangenentausch mit {{c}}: {{name}} ist zurück.',
+  bi_chips: 'KI-Chips', bi_space: 'Raumfahrt', bi_hydrogen: 'Wasserstoff', bi_coins: 'Digitalmünzen', bi_genes: 'Gentechnik', bi_uranium: 'Uran', bi_plastic: 'Kunststoff', bi_radio: 'Fernsehgeräte',
+  bu: 'Börsenfieber: {{idea}}', bu_t: 'Alle Welt kauft Aktien rund um {{idea}}, und die Kurse steigen. Irgendwann platzt die Blase. Wer vorher verkauft, macht ein Vermögen.',
+  bu_warn: 'Warnzeichen: {{idea}}', bu_warn_t: 'Erste Anleger bei {{idea}} werden nervös. Vor einem Einbruch häufen sich solche Zeichen, manche sind aber nur Gerede.',
+  bu_chart: 'Kurs seit dem Start: {{n}} %.', bu_sign0: 'Keine Warnzeichen.', bu_sign1: 'Ein Warnzeichen in zwei Monaten.', bu_signs: '{{n}} Warnzeichen in zwei Monaten.', bu_have: 'Dein Anteil ist {{w}} Gold wert, eingezahlt hast du {{p}}.',
+  bu_buy: 'Einsteigen', bu_more: 'Nachkaufen', bu_buy_s: 'Kostet {{v}} Gold ({{k}} von {{max}} Käufen).', bu_guard: 'Banken absichern', bu_guard_s: 'Kostet {{g}} Gold. Sonst verlierst du nach dem Einbruch {{m}} Monate lang {{l}} % Einkommen.',
+  bu_sell: 'Alles verkaufen', bu_sell_s: 'Bringt sofort {{w}} Gold.', bu_half: 'Die Hälfte verkaufen', bu_half_s: 'Bringt sofort {{h}} Gold, der Rest läuft weiter.', bu_wait: 'Abwarten', bu_wait_s: 'Beim Einbruch bleibt nur ein Viertel des Werts.',
+  bu_full_buy: 'Mehr geben die Märkte nicht her.', bu_full_guard: 'Deine Banken sind schon abgesichert.', bu_where: 'Kurs, Kauf und Verkauf findest du jederzeit im Handelsfenster.',
+  ev_bu_start: 'Börsenfieber: Alle Welt kauft {{idea}}.', ev_bu_sign: 'Warnzeichen an der Börse: {{idea}}', ev_bu_buy: 'Dein Land investiert {{gold}} Gold in {{idea}}.', ev_bu_guard: 'Deine Banken sind gegen einen Einbruch abgesichert.',
+  ev_bu_sell: 'Anteile an {{idea}} verkauft: {{gold}} Gold', ev_bu_half: 'Die Hälfte der Anteile an {{idea}} verkauft: {{gold}} Gold', ev_bu_crash: 'Die Blase um {{idea}} ist geplatzt. Die Weltwirtschaft lahmt.', ev_bu_crash_in: 'Die Blase um {{idea}} ist geplatzt. Du verlierst {{gold}} Gold.', ev_bu_crashSafe: 'Die Blase um {{idea}} ist geplatzt, aber deine Banken halten stand.',
+  sit_bu: 'Börsenfieber um {{idea}}: Kurs {{n}} %.', sit_bu_in: 'Deine Anteile an {{idea}} sind {{w}} Gold wert ({{n}} % seit dem Start).', sit_slump: 'Flaute nach dem Börseneinbruch: {{n}} % weniger Einkommen bis {{date}}.',
+  a_broker: 'Rechtzeitig ausgestiegen', ad_broker: 'Mit Börsenfieber fast das Doppelte des Einsatzes verdient',
 };
 
 export const enFront: typeof deFront = {
@@ -710,4 +721,15 @@ export const enFront: typeof deFront = {
   ev_gf_lost: '{{name}} has fallen into the hands of {{c}}.', ev_gf_caught: 'General {{name}} from {{c}} is your prisoner.', ev_gf_home: '{{name}} returns home from captivity in {{c}}.',
   ev_gf_left: 'General {{name}} returns home to {{c}}.', ev_gf_dead: 'The rescue has failed: {{name}} died in {{c}}.', ev_gf_pay: '{{name}} is free again in exchange for gold.', ev_gf_raid: 'Your team has brought {{name}} out of {{c}}.',
   ev_gf_hero: '{{name}} stays in {{c}}. At home the general is a hero.', ev_gf_sell: '{{c}} pays a ransom for general {{name}}.', ev_gf_quiz: 'General {{name}} from {{c}} has talked.', ev_gf_free: 'You let general {{name}} return to {{c}} with honour.', ev_gf_swap: 'Prisoner exchange with {{c}}: {{name}} is back.',
+  bi_chips: 'AI chips', bi_space: 'space travel', bi_hydrogen: 'hydrogen', bi_coins: 'digital coins', bi_genes: 'gene technology', bi_uranium: 'uranium', bi_plastic: 'plastics', bi_radio: 'television sets',
+  bu: 'Market fever: {{idea}}', bu_t: 'The whole world is buying shares in {{idea}}, and prices are rising. One day the bubble will burst. Whoever sells in time makes a fortune.',
+  bu_warn: 'Warning sign: {{idea}}', bu_warn_t: 'The first investors in {{idea}} are getting nervous. Such signs pile up before a crash, but some are just talk.',
+  bu_chart: 'Price since the start: {{n}} %.', bu_sign0: 'No warning signs.', bu_sign1: 'One warning sign in two months.', bu_signs: '{{n}} warning signs in two months.', bu_have: 'Your share is worth {{w}} gold, you paid in {{p}}.',
+  bu_buy: 'Get in', bu_more: 'Buy more', bu_buy_s: 'Costs {{v}} gold ({{k}} of {{max}} purchases).', bu_guard: 'Protect the banks', bu_guard_s: 'Costs {{g}} gold. Otherwise you lose {{l}} % income for {{m}} months after the crash.',
+  bu_sell: 'Sell everything', bu_sell_s: 'Brings {{w}} gold at once.', bu_half: 'Sell half', bu_half_s: 'Brings {{h}} gold at once, the rest keeps running.', bu_wait: 'Wait', bu_wait_s: 'In a crash only a quarter of the value remains.',
+  bu_full_buy: 'The markets have no more to offer.', bu_full_guard: 'Your banks are already protected.', bu_where: 'You can always check the price, buy and sell in the trade window.',
+  ev_bu_start: 'Market fever: the whole world is buying {{idea}}.', ev_bu_sign: 'Warning sign on the markets: {{idea}}', ev_bu_buy: 'Your country invests {{gold}} gold in {{idea}}.', ev_bu_guard: 'Your banks are protected against a crash.',
+  ev_bu_sell: 'Shares in {{idea}} sold: {{gold}} gold', ev_bu_half: 'Half of the shares in {{idea}} sold: {{gold}} gold', ev_bu_crash: 'The bubble around {{idea}} has burst. The world economy is limping.', ev_bu_crash_in: 'The bubble around {{idea}} has burst. You lose {{gold}} gold.', ev_bu_crashSafe: 'The bubble around {{idea}} has burst, but your banks hold firm.',
+  sit_bu: 'Market fever around {{idea}}: price {{n}} %.', sit_bu_in: 'Your shares in {{idea}} are worth {{w}} gold ({{n}} % since the start).', sit_slump: 'Slump after the market crash: {{n}} % less income until {{date}}.',
+  a_broker: 'Out in time', ad_broker: 'Earned almost double the stake from market fever',
 };
