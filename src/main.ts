@@ -569,6 +569,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'cityTaken': {
         const at = s.cities![e.city].cell, fell = evs.some((c) => c.type === 'capital' && c.country === e.from && c.by === e.by); // die Hauptstadt ist da schon verlegt
         view.burn(s, at, 45);
+        view.hurt(s, at, 'siege');
         if (fell || e.by === p || e.from === p) view.markFlag(s, at, e.by, fell);
         if (e.by === p || e.from === p) { key = e.by === p ? 'ev_cityTaken' : 'ev_cityLost'; ids = { by: e.by }; raw = { city: `city:${e.city}` }; cls = e.by === p ? 'good' : 'bad'; } break;
       }
