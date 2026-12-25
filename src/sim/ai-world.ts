@@ -2,7 +2,8 @@
 // Jede Entscheidung hängt an einer kleinen Chance je Nachdenken (alle 5 Tage), damit die KI billig und unberechenbar bleibt.
 
 import { STYLES, styleOf } from './ai-style';
-import { recruit, recruitCost } from './actions';
+import { recruit, recruitCost, warScore } from './actions';
+import { aiCareer, wanted } from './career';
 import { citiesOf, harborCell, resPrice } from './cities';
 import { canPropose, propose } from './council';
 import { relation } from './diplomacy';
@@ -10,6 +11,7 @@ import { cellDistance } from './grid';
 import { rand } from './rng';
 import { canSpy, spyChance, spyCost, startSpy } from './spy';
 import { buyWeapon, strike, strikeBlock, weaponBlock, weaponCost } from './strikes';
+import { findWar } from './state';
 import { hasTech } from './tech';
 import { goodsBlock, makeDeal, makePact, pactBlock, pactSlots, pactsOf, surplus } from './trade';
 import { appoint, canAppoint, generalCost } from './units';
@@ -19,11 +21,13 @@ export function aiExtra(s: GameState, id: number, enemies: number[]): void {
   const c = s.countries[id], st = s.stats[id], inc = Math.max(0.05, st.income);
   const war = enemies.length > 0, days = c.treasury / inc; // Schatz in Tagen Einkommen
 
-  // Generäle
+  // Generäle: Begabungen nach Lage und Wesen
+  const press = war ? enemies.reduce((v, e) => v + warScore(s, findWar(s, id, e)!, id), 0) >= 0 : c.aggression >= 0.5;
   if (days > 50 && rand(s) < 0.1) {
     const best = s.armies.filter((a) => a.owner === id && !a.gen && a.kind !== 'fleet').sort((a, b) => b.strength - a.strength || a.id - b.id)[0];
-    if (best && c.treasury > 2 * generalCost(s, id) && canAppoint(s, id, best.id)) appoint(s, id, best.id);
+    if (best && c.treasury > 2 * generalCost(s, id) && canAppoint(s, id, best.id)) appoint(s, id, best.id, wanted(press)[rand(s) < 0.5 ? 0 : 1 + Math.floor(rand(s) * 4)]);
   }
+  if (war) aiCareer(s, id, press);
 
   // Handel
   if (rand(s) < 0.3) {

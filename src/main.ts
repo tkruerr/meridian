@@ -437,7 +437,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'fame': key = 'ev_fame' + e.lvl; keys = { n: 'fa_' + e.id }; cls = 'good'; break;
       case 'capture': key = 'ev_cp_' + e.how; raw = { city: `city:${e.city}` }; cls = 'good'; break;
       case 'opening': key = 'ev_op_' + e.id; keys = { w: 'wo_' + e.wonder }; cls = 'good'; break;
-      case 'promoted': key = e.pick === 'honour' ? 'ev_honoured' : 'ev_promoted'; raw = { name: e.name }; keys = e.pick === 'honour' ? undefined : { x: 'gt_' + e.pick }; cls = 'good'; break;
+      case 'promoted': key = e.by !== undefined ? 'ev_foeGen' : e.pick === 'honour' ? 'ev_honoured' : 'ev_promoted'; raw = { name: e.name }; if (e.by !== undefined) ids = { c: e.by }; keys = e.pick === 'honour' ? undefined : { x: 'gt_' + e.pick }; cls = e.by !== undefined ? 'bad' : 'good'; break;
       case 'answer': key = 'ev_answer'; keys = { a: `aw_${e.kind}_${e.id}` }; cls = 'good'; break;
       case 'aftermath': key = `ev_af_${e.how}`; ids = { c: e.foe }; cls = 'good'; break;
       case 'warAim': key = `ev_wa_${e.how}`; ids = { c: e.foe }; keys = { w: 'was_' + e.id }; cls = e.how === 'won' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
@@ -1111,7 +1111,7 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
         const xp = stack.reduce((v, x) => v + (x.xp ?? 0), 0) / stack.length;
         lines.push(esc(kinds.map(([u, n]) => (n > 1 ? `${n} × ` : '') + t('u_' + u)).join(', ') + (xp >= 0.05 ? ` · ${t('xp')} ${Math.round(xp * 100)} %` : '')));
         for (const x of stack) if (x.lore) lines.push(`<b>${esc(loreName(s, x.lore))}</b>`);
-        for (const x of stack) if (x.gen) lines.push(`★ ${esc(x.gen.name)}, ${esc(t('gt_' + x.gen.trait))} (${esc(t('genLevel', { n: generalLevel(x.gen.xp) }))})`);
+        for (const x of stack) if (x.gen) lines.push(`★ ${esc(x.gen.name)}, ${esc([x.gen.trait, ...(x.gen.extra ?? [])].map((g) => t('gt_' + g)).join(', '))} (${esc(t('genLevel', { n: generalLevel(x.gen.xp) }))})`);
       }
       if (stack.length === 1) lines.push(...armyState(winCtx(), a));
       if (a.auto) lines.push(esc(t('tipAuto')));
