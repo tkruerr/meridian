@@ -16,8 +16,10 @@ gb-report.txt
 dbg-report.txt
 prof-report.txt
 world2-*.txt
+arena-report.txt
 front-*.txt
 treaty-*.txt
 crisis-*.txt
 fuzz-report*.txt
 play-*.txt
+insight*.txt

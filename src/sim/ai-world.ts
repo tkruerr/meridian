@@ -1,50 +1,22 @@
-// KI für die erweiterten Systeme: Truppengattungen, Stadtausbau, Generäle, Staatskurs, Handel, Luftwaffe, Geheimdienst.
+// KI für die erweiterten Systeme: Generäle, Handel, Flotte, Luftwaffe, Geheimdienst (Haushalt siehe ai-economy.ts).
 // Jede Entscheidung hängt an einer kleinen Chance je Nachdenken (alle 5 Tage), damit die KI billig und unberechenbar bleibt.
 
-import { canRecruitKind, recruit, recruitCost } from './actions';
-import { buildBlock, buildCost, buildInCity, citiesOf, harborCell, MAX_LEVEL, resPrice } from './cities';
+import { recruit, recruitCost } from './actions';
+import { citiesOf, harborCell, resPrice } from './cities';
 import { canPropose, propose } from './council';
 import { relation } from './diplomacy';
 import { cellDistance } from './grid';
-import { WONDERS } from './mods';
-import { canCourse, setCourse, setDraft, setTax } from './realm';
 import { rand } from './rng';
 import { canSpy, SPY_OPS, spyCost, startSpy } from './spy';
 import { buyWeapon, strike, strikeBlock, weaponBlock, weaponCost } from './strikes';
 import { hasTech } from './tech';
 import { goodsBlock, makeDeal, makePact, pactBlock, pactSlots, pactsOf, surplus } from './trade';
 import { appoint, canAppoint, generalCost } from './units';
-import { startWonder, wonderBlock, wonderCost } from './wonders';
-import { NONE, type BuildingId, type CourseId, type GameState, type Res, type StrikeKind, type UnitKind } from './types';
-
-/** Welche Gattung stellt die KI als Nächstes auf? Ein Gemisch, das Öl und Eisen nicht überfordert. */
-export function aiUnitKind(s: GameState, c: number): UnitKind {
-  const st = s.stats[c], k = st.kinds ?? {}, land = st.armies - (k.fleet ?? 0);
-  if (land < 2) return 'inf';
-  const rich = s.countries[c].treasury > recruitCost(s, c) * 4;
-  if (rich && canRecruitKind(s, c, 'tank') && (k.tank ?? 0) * 3 < land && surplus(s, c, 1) >= 0) return 'tank';
-  if (rich && canRecruitKind(s, c, 'art') && (k.art ?? 0) * 4 < land) return 'art';
-  if (canRecruitKind(s, c, 'mtn') && (k.mtn ?? 0) * 5 < land) return 'mtn';
-  return 'inf';
-}
+import { NONE, type GameState, type Res, type StrikeKind } from './types';
 
 export function aiExtra(s: GameState, id: number, enemies: number[]): void {
   const c = s.countries[id], st = s.stats[id], inc = Math.max(0.05, st.income);
   const war = enemies.length > 0, days = c.treasury / inc; // Schatz in Tagen Einkommen
-
-  // Staat
-  if (rand(s) < 0.05) {
-    const stab = c.stab ?? 60;
-    const tax = stab < 35 ? -1 : (c.treasury < 0 || war) && stab > 55 ? 1 : stab < 50 ? Math.min(0, c.tax ?? 0) : 0;
-    if (tax !== (c.tax ?? 0)) setTax(s, id, tax);
-    else setDraft(s, id, war && c.manpower < st.manpowerCap * 0.15 && stab > 45 ? 1 : 0);
-  }
-  if (rand(s) < 0.004) {
-    const stab = c.stab ?? 60;
-    const want: CourseId = stab < 40 ? 'welfare' : c.aggression > 0.8 ? 'expansion' : c.aggression > 0.6 ? 'military' : c.dev > 30 ? 'science' : c.aggression < 0.35 ? 'isolation' : 'trade';
-    if (canCourse(s, id, want)) setCourse(s, id, want);
-  }
-  c.resBudget = days > 260 ? 2 : days > 110 ? 1 : days < 40 ? 0 : c.resBudget ?? 0;
 
   // Generäle
   if (days > 50 && rand(s) < 0.1) {
@@ -52,17 +24,8 @@ export function aiExtra(s: GameState, id: number, enemies: number[]): void {
     if (best && c.treasury > 2 * generalCost(s, id) && canAppoint(s, id, best.id)) appoint(s, id, best.id);
   }
 
-  // Städte
-  if (!war || days > 200) {
-    if (rand(s) < 0.12 && days > 60) aiBuild(s, id);
-    if (rand(s) < 0.01 && c.treasury > 1.6 * wonderCost(s, id)) {
-      const w = WONDERS.find((x) => wonderBlock(s, id, x.id) === '');
-      if (w) startWonder(s, id, w.id);
-    }
-  }
-
   // Handel
-  if (rand(s) < 0.12) {
+  if (rand(s) < 0.3) {
     for (const r of [0, 1, 2, 3] as Res[]) {
       if (surplus(s, id, r) >= (r === 3 ? 1 : 0) || (r === 3 && days < 100) || resPrice(s, r) > 0.07 * inc) continue;
       const from = seller(s, id, r);
@@ -70,7 +33,7 @@ export function aiExtra(s: GameState, id: number, enemies: number[]): void {
       break;
     }
   }
-  if (rand(s) < 0.02 && pactsOf(s, id).length < pactSlots(s, id)) {
+  if (rand(s) < 0.1 && pactsOf(s, id).length < pactSlots(s, id)) {
     let best = -1, bs = -Infinity;
     for (const o of s.countries) {
       if (o.id === s.player || !o.alive || pactBlock(s, id, o.id) !== '') continue;
@@ -116,22 +79,6 @@ function seller(s: GameState, id: number, r: Res): number {
     if (v > bs) { bs = v; best = o.id; }
   }
   return best;
-}
-
-function aiBuild(s: GameState, id: number): void {
-  const list = citiesOf(s, id), c = s.countries[id];
-  if (!list.length) return;
-  const r = rand(s);
-  const want: BuildingId = r < 0.35 ? 'factory' : r < 0.55 ? 'university' : r < 0.7 ? 'barracks' : r < 0.85 ? 'port' : r < 0.95 ? 'fort' : 'airbase';
-  // Festungen gehören an die größten Städte, alles andere dorthin, wo noch am wenigsten steht
-  let best = -1, bs = Infinity;
-  for (const i of list) {
-    const x = s.cities![i], lvl = x.b[want] ?? 0;
-    if (lvl >= MAX_LEVEL || buildBlock(s, id, i, want) !== '') continue;
-    const v = want === 'fort' || want === 'airbase' ? -x.pop + lvl * 3000 : lvl * 1e5 - x.pop;
-    if (v < bs) { bs = v; best = i; }
-  }
-  if (best >= 0 && c.treasury > 2 * buildCost(s, id, best, want)) buildInCity(s, id, best, want);
 }
 
 function aiStrikes(s: GameState, id: number, enemies: number[]): void {

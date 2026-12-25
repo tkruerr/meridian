@@ -378,6 +378,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'strikeHome': if (e.country === p) { key = 'ev_generalStrike'; gold = e.gold; cls = 'bad'; } break;
       case 'motion': key = 'ev_motion'; raw = { m: `motion:${e.kind}:${e.target}` }; cls = e.target === p && e.kind === 'sanction' ? 'bad' : ''; break;
       case 'resolution': key = e.passed ? 'ev_passed' : 'ev_failed'; raw = { m: `motion:${e.kind}:${e.target}` }; cls = e.target === p && e.kind === 'sanction' && e.passed ? 'bad' : ''; break;
+      case 'insight': key = 'ev_insight'; keys = { tech: 'tech_' + e.tech }; cls = 'good'; break;
       case 'mission': key = 'ev_mission'; keys = { m: 'rw_' + e.reward }; gold = e.reward === 'gold' ? missionGold(s) : undefined; cls = 'good'; break;
       case 'course': if (e.country === p) { key = 'ev_course'; keys = { course: 'c_' + e.course }; cls = 'good'; } break;
       case 'relationsImproved': if (e.a === p) { key = 'ev_relationsImproved'; ids = { b: e.b }; cls = 'good'; } break;
@@ -461,7 +462,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'pocket': return e.by === p ? 'triumph' : e.owner === p ? 'alarm' : null;
     case 'strikeHome': return e.country === p ? 'alarm' : null;
     case 'motion': return 'notify';
-    case 'mission': return 'triumph';
+    case 'mission': case 'insight': return 'triumph';
     default: return null;
   }
 }

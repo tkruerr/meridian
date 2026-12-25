@@ -31,6 +31,7 @@ import {
   RECONQUEST_MIN_CELLS,
   TRIBUTE_SHARE,
 } from './balance';
+import { blocBonus } from './blocs';
 import { cellDistance } from './grid';
 import { mods } from './mods';
 import { atWar, hasTruce, rebuildAccessMatrix, rebuildWarMatrix } from './state';
@@ -234,6 +235,20 @@ export function heldCoreCells(s: GameState, a: number, b: number): number {
 export function isReconquest(s: GameState, a: number, b: number): boolean {
   return heldCoreCells(s, a, b) >= RECONQUEST_MIN_CELLS;
 }
+// Zählung für alle Länderpaare auf einmal, gültig bis zur nächsten Grenzänderung (die KI fragt sehr oft)
+const heldCache = new WeakMap<GameState, { key: number; n: Uint16Array }>();
+/** Wie isReconquest, aber schnell und mit Zwischenspeicher. */
+export function wantsBack(s: GameState, a: number, b: number): boolean {
+  const n = s.countries.length, key = s.day; // ein Stand je Tag genügt für Entscheidungen
+  let h = heldCache.get(s);
+  if (!h || h.key !== key) {
+    h = { key, n: h?.n ?? new Uint16Array(n * n) };
+    h.n.fill(0);
+    for (let k = 0; k < s.landCells.length; k++) { const i = s.landCells[k], c = s.core[i], o = s.owner[i]; if (c !== o && c !== NONE && o !== NONE) h.n[c * n + o]++; }
+    heldCache.set(s, h);
+  }
+  return h.n[a * n + b] >= RECONQUEST_MIN_CELLS;
+}
 
 export function onWarDeclared(s: GameState, a: number, b: number, independence = false): void {
   addRelation(s, a, b, REL_WAR_TARGET);
@@ -317,11 +332,11 @@ function mix(a: number, b: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-/** Feste Grundhaltung zweier Länder (−20 … +20): Freundschaften und Rivalitäten, zu denen Beziehungen zurückkehren. */
+/** Feste Grundhaltung zweier Länder (−20 … +20, in der heutigen Welt plus Bündnisblöcke, siehe blocs.ts): Freundschaften und Rivalitäten, zu denen Beziehungen zurückkehren. */
 export function relBaseline(s: GameState, a: number, b: number): number {
   if (a === b) return 0;
   const lo = Math.min(a, b), hi = Math.max(a, b);
-  return Math.round((mix(lo * 4099 + hi, s.relSeed ?? 0) - 0.5) * 2 * REL_BASE_SPREAD);
+  return Math.round((mix(lo * 4099 + hi, s.relSeed ?? 0) - 0.5) * 2 * REL_BASE_SPREAD) + blocBonus(s, a, b);
 }
 
 /** Gesandte: Ein freundliches Land sucht die Nähe des Spielers, ein verfeindeter Nachbar verurteilt ihn öffentlich. */
