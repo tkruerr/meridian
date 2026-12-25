@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, leagueOf, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
@@ -21,6 +21,14 @@ it('Partie', () => {
     if (d % 5) continue;
     const st = s.stats[p], foes = enemiesOf(s, p);
     if (s.dilemma) do_({ t: 'dilemma', opt: s.day % 2 });
+    if (process.env.LEAGUE) {
+      // Diplomat: Nachbarn umwerben, Bund gründen, füllen, vereinigen
+      const l = leagueOf(s, p), nb = [...st.neighbors].filter((x) => s.countries[x].overlord < 0 && !atWar(s, p, x));
+      if (!l) { for (const x of nb) if (allianceAnswer(s, x, p).ok) do_({ t: 'proposeAlliance', target: x }); do_({ t: 'league', focus: 'trade' }); }
+      else { do_({ t: 'leagueFund' }); for (const x of l.members) if (x !== p) do_({ t: 'unite', target: x }); for (const x of nb) do_({ t: 'leagueInvite', target: x }); }
+      const aim = [...new Set([...(l?.members ?? []), ...nb])].filter((x) => x !== p && relation(s, p, x) < 80).sort((a, b) => s.stats[a].cells - s.stats[b].cells)[0];
+      if (aim !== undefined) do_({ t: 'improveRelations', target: aim });
+    }
     if (process.env.SHIELD) { do_({ t: 'neutral', on: true }); for (const o of shieldOffers(s, p)) if (o.why === 'ok') do_({ t: 'protect', target: o.id }); }
     if (s.ambitionOffer?.length) do_({ t: 'ambition', id: s.ambitionOffer[0] });
     if ((k.occ ?? 'normal') !== 'settle') do_({ t: 'occ', id: 'settle' });
@@ -40,7 +48,7 @@ it('Partie', () => {
       for (const c of clauseOptions(s, p, e).filter((c) => !isGive(c))) if (treatyRest(s, p, e, [...list, c]) >= 0) list.push(c);
       do_({ t: 'treaty', target: e, list });
     }
-    if (!foes.length && d % 60 === 0 && k.threat < 35 && (k.weary ?? 0) < 0.2) {
+    if (!process.env.LEAGUE && !foes.length && d % 60 === 0 && k.threat < 35 && (k.weary ?? 0) < 0.2) {
       const nb = st.neighbors.filter((x) => canDeclareWar(s, p, x)).sort((a, b) => defensePower(s, a) - defensePower(s, b))[0];
       if (nb !== undefined) {
         const u = ultimatumOptions(s, p, nb).find((c) => ultimatumAnswer(s, p, nb, c).ok);
