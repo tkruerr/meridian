@@ -5,7 +5,7 @@ import { buildScenario } from '../src/data/scenario';
 import { applyCommand, atWar, createGame, loadGame, tick, saveGame, yieldBlock } from '../src/sim';
 import { openWar } from '../src/sim/diplomacy';
 import { updateGeography, updateStats } from '../src/sim/state';
-import { vassalLoyalty } from '../src/sim/ai-diplomacy';
+import { aiDiplomacy, offerDue, vassalLoyalty } from '../src/sim/ai-diplomacy';
 import { vassalize } from '../src/sim/actions';
 import { aiSurrender, yieldStep } from '../src/sim/surrender';
 import { deBots, enBots } from '../src/ui/i18n-bots';
@@ -57,6 +57,17 @@ it('geschlagene Bots fragen den Spieler, die Antwort entscheidet, Schweigen hei�
   expect(atWar(late, ltu, pol)).toBe(true);
   aiSurrender(late, ltu);
   expect(late.yieldAsk).toBeUndefined(); // nicht gleich wieder fragen
+});
+it('ein überlegener Gegner fordert vom Spieler schon nach einem Monat die Unterwerfung', () => {
+  const { s, ltu, pol, w } = setup('LTU', true);
+  w.lastOffer = w.start = s.day;
+  expect(offerDue(s, w, ltu, 30, 40)).toBe(false);
+  s.day += 30;
+  expect(offerDue(s, w, ltu, 30, 40)).toBe(true);
+  aiDiplomacy(s, pol);
+  expect(s.events.some((e) => e.type === 'vassalDemand' && e.from === pol && e.to === ltu)).toBe(true);
+  s.day += 40;
+  expect(offerDue(s, w, ltu, 30, 40)).toBe(false); // danach höchstens alle halbe Jahre
 });
 it('jeder Ablehnungsgrund hat einen Text', () => {
   for (const d of [deBots, enBots] as Record<string, string>[]) for (const k of ['early', 'size', 'score', 'greedy']) expect(d['yieldNo_' + k]).toBeTruthy();
