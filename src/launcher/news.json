@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-25-geschichten-neu",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Vier neue Geschichten",
+      "en": "Four new stories"
+    },
+    "text": {
+      "de": "Ein Signal aus dem All, der König der Schmuggler, die Wunderpille und das große Turnier: Was du heute wählst, holt dich Monate später ein.",
+      "en": "A signal from space, the king of smugglers, the miracle pill and the big tournament: what you choose today catches up with you months later."
+    }
+  },
+  {
+    "id": "2026-12-25-herausforderungen-neu",
+    "date": "2026-12-25",
+    "image": "air",
+    "title": {
+      "de": "Drei neue Herausforderungen",
+      "en": "Three new challenges"
+    },
+    "text": {
+      "de": "Vermittle als Norwegen, halte Österreichs Reich ohne Freunde zusammen oder führe Griechenland aus der Pleite. Bis zu drei Sterne je Partie.",
+      "en": "Broker deals as Norway, hold Austria's empire without friends together or lead Greece out of bankruptcy. Up to three stars each."
+    }
+  },
+  {
     "id": "2026-12-25-vasallen-linie",
     "date": "2026-12-25",
     "image": "land",
@@ -101,6 +127,19 @@
     "text": {
       "de": "Flotten bekommen einen Auftrag: Häfen abriegeln, feindliche Frachter ausrauben oder die eigene Küste schützen.",
       "en": "Fleets now take on missions: seal off ports, rob enemy freighters or protect your own coast."
+    }
+  },
+  {
+    "id": "2026-12-25-umworben",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Großmächte werben um dich",
+      "en": "Great powers court you"
+    },
+    "text": {
+      "de": "Als kleines Land bekommst du Angebote: Gold und Schutz, wenn du dich gegen ihren Rivalen stellst. Verhandle, aber überreize nicht.",
+      "en": "As a small country you get offers: gold and protection for siding against their rival. Haggle, but do not push your luck."
     }
   },
   {

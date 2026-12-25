@@ -33,6 +33,10 @@ export const deBots = {
   yieldYes: 'Als Vasall annehmen', yieldNo: 'Weiterkämpfen', ev_yieldAsk: '{{c}} ist geschlagen und bietet uns die Unterwerfung an',
   cover: 'Um Schutz bitten', coverHint: 'Sein Heer vertreibt zuerst Feinde aus deinem Land und erobert dafür weniger. Gilt ein halbes Jahr und kostet {{n}} Punkte Beziehung.',
   coverActive: 'Schützt dein Land bis {{date}}.', coverNo: 'Lehnt ab: Eure Beziehung ist dafür nicht gut genug.',
+  wooText: 'Stell dich auf unsere Seite gegen {{foe}}. Du bekommst {{gold}} Gold, und wir garantieren ein Jahr lang deine Unabhängigkeit. Beziehung zu uns +{{rel}}, zu {{foe}} −{{rel}}. Antwort bis {{date}}.',
+  wooSwitch: 'Dein Wort an {{old}} brichst du damit: Beziehung −{{n}}.', wooYes: 'Zusagen', wooMore: 'Mehr verlangen',
+  wooMoreHint: '{{c}} legt vielleicht nach, oder {{foe}} überbietet das Angebot. Vielleicht ist {{c}} aber auch gekränkt und geht.',
+  ev_woo_ask: '{{c}} wirbt um uns und will uns gegen {{foe}} auf seine Seite ziehen', ev_woo_more: '{{c}} bietet uns mehr, damit wir uns von {{foe}} abwenden', ev_woo_gone: '{{c}} ist gekränkt und zieht sein Angebot zurück',
   leagueAskText: 'Tritt unserem Staatenbund bei! Mitglieder: {{list}}. Schwerpunkt: {{f}}. Wir stehen einander im Krieg bei. Antwort bis {{date}}.', ev_leagueAsk: '{{c}} lädt uns in seinen Staatenbund ein',
   sit_massing: '{{c}} sammelt Truppen an deiner Grenze', sit_massingSea: '{{c}} bereitet eine Landung bei dir vor',
 };
@@ -69,6 +73,10 @@ export const enBots: typeof deBots = {
   yieldYes: 'Accept as vassal', yieldNo: 'Keep fighting', ev_yieldAsk: '{{c}} is beaten and offers us its submission',
   cover: 'Ask for protection', coverHint: 'Its army drives enemies out of your land first and conquers less in return. Lasts half a year and costs {{n}} points of relations.',
   coverActive: 'Protecting your land until {{date}}.', coverNo: 'Declines: your relations are not good enough for that.',
+  wooText: 'Take our side against {{foe}}. You get {{gold}} gold, and we guarantee your independence for one year. Relations with us +{{rel}}, with {{foe}} −{{rel}}. Answer by {{date}}.',
+  wooSwitch: 'This breaks your word to {{old}}: relations −{{n}}.', wooYes: 'Agree', wooMore: 'Ask for more',
+  wooMoreHint: '{{c}} may raise its offer, or {{foe}} may outbid it. But {{c}} may also take offence and leave.',
+  ev_woo_ask: '{{c}} is courting us and wants us on its side against {{foe}}', ev_woo_more: '{{c}} offers us more to turn away from {{foe}}', ev_woo_gone: '{{c}} takes offence and withdraws its offer',
   leagueAskText: 'Join our league! Members: {{list}}. Focus: {{f}}. We stand by each other in war. Answer by {{date}}.', ev_leagueAsk: '{{c}} invites us to join its league',
   sit_massing: '{{c}} is massing troops on your border', sit_massingSea: '{{c}} is preparing a landing against you',
 };

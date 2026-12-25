@@ -25,6 +25,7 @@ export { canChoose, dilemmaCost, dilemmaGain, type Dilemma, type DilemmaKind } f
 export { relBaseline } from './diplomacy';
 export { COURT_LEAVE } from './court';
 export { COVER_COST, coverBlock } from './cover';
+export { canHaggle, WOO_REL, WOO_SWITCH } from './woo';
 export { YIELD_SCORE, yieldBlock } from './surrender';
 export { ASK_REFUSED, ASK_THANKS, PLEA_COST, pleaBlock } from './plea';
 export { styleOf } from './ai-style';

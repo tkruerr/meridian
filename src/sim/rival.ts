@@ -31,7 +31,8 @@ function farHeat(s: GameState, id: number, x: number, held: boolean): number {
   if (q < (held ? 0.4 : 0.6) || q > (held ? 2.5 : 1.7)) return 0;
   return 10 - r + 20 * Math.min(q, 1 / q) + 0.5 * k.threat + (held ? 20 : 0);
 }
-function powers(s: GameState): number[] {
+/** Die stärksten Länder, das stärkste zuerst. */
+export function powers(s: GameState): number[] {
   return s.countries.filter((c) => c.alive).map((c) => ({ id: c.id, p: power(s, c.id) })).sort((a, b) => b.p - a.p || a.id - b.id).slice(0, POWERS).map((c) => c.id);
 }
 
