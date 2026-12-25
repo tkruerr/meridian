@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-herausforderungen",
+    "date": "2026-12-25",
+    "image": "air",
+    "title": {
+      "de": "Sechs Herausforderungen mit Sternen",
+      "en": "Six challenges with stars"
+    },
+    "text": {
+      "de": "Halte die Alpen, befreie Portugal oder vereine Länder ohne Krieg. Je besser du bist, desto mehr Sterne bekommst du.",
+      "en": "Hold the Alps, free Portugal or unite countries without war. The better you do, the more stars you earn."
+    }
+  },
+  {
     "id": "2026-12-25-winter",
     "date": "2026-12-25",
     "image": "land",

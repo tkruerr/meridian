@@ -6,6 +6,7 @@ import '@fontsource/barlow-semi-condensed/latin-ext-400.css';
 import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
+import { bestStars, challengeList, challengeText, keepStars, starsHtml } from './ui/challenge';
 import { createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { MapView, MAP_MODES, armySpot, armyRadius, CELL, DIPLO, HEAT, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
@@ -19,6 +20,7 @@ import {
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
+  CHALLENGES, challengeDef, challengeStars, startChallenge,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
@@ -91,6 +93,8 @@ const selected = new Set<number>();
 // ids: Länder-IDs, deren Namen eingesetzt werden; keys: Textschlüssel, die übersetzt eingesetzt werden
 const log: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; list?: number[]; gold?: number; cls: string }[] = [];
 let gameOver = false;
+let chalOpen = false; // Auswahl der Herausforderungen im Startbildschirm
+let newBest = false;
 // Solange eine Maustaste auf der Oberfläche gedrückt ist, wird sie nicht neu aufgebaut,
 // sonst verschwindet der Knopf zwischen Drücken und Loslassen und der Klick geht verloren.
 let uiHeld = false;
@@ -140,7 +144,7 @@ let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-25k';
+const NEWS_ID = '2026-12-25m';
 const NEWS = ['newsBots', 'newsMap', 'newsArt', 'newsLook', ...Array.from({ length: 9 }, (_, i) => 'news' + i)];
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
@@ -195,6 +199,9 @@ async function boot() {
   let resume: string | null = null;
   try { resume = localStorage.getItem('meridian.resume'); localStorage.removeItem('meridian.resume'); } catch { /* kein Speicher */ }
   void (resume ? actSave('load', resume) : refreshSaves());
+  let again: string | null = null;
+  try { again = sessionStorage.getItem('meridian.challenge'); sessionStorage.removeItem('meridian.challenge'); } catch { /* kein Speicher */ }
+  if (again && !resume) { beginChallenge(again); render(); }
   warmArt();
   let acc = 0, last = performance.now(), ticked = false;
   view.app.ticker.add(() => {
@@ -428,6 +435,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'victory':
         key = e.won ? 'ev_victory' : 'ev_defeat'; keys = { goal: 'goal_' + e.goal }; cls = e.won ? 'good' : 'bad';
         // Ausscheiden zeigt schon den eigenen Dialog „Dein Land ist gefallen“
+        if (e.goal === 'challenge' && s.settings.victory.id) { const id = s.settings.victory.id, n = challengeStars(s); newBest = n > (bestStars()[id] ?? 0); keepStars(id, n); }
         if (p >= 0 && s.countries[p].alive) { resultOpen = true; speed = 0; }
         break;
     }
@@ -631,7 +639,7 @@ function bindInput() {
     else if (e.key === 'Escape') {
       // Erst Fenster und Armeen abwählen, beim nächsten Esc auch das Land (zurück zur Übersicht)
       if (aim) { setAim(''); render(); return; }
-      if (!started) { if (soundOpen || savesOpen || newsOpen) { soundOpen = savesOpen = newsOpen = false; renderSound(); } else if (view.selectedCountry >= 0) { view.selectedCountry = -1; view.invalidate(); } else if (!titleOpen) titleOpen = true; render(); return; }
+      if (!started) { if (soundOpen || savesOpen || newsOpen || chalOpen) { soundOpen = savesOpen = newsOpen = chalOpen = false; renderSound(); } else if (view.selectedCountry >= 0) { view.selectedCountry = -1; view.invalidate(); } else if (!titleOpen) titleOpen = true; render(); return; }
       if (win || modeMenu) { win = ''; modeMenu = false; render(); return; }
       if (!selected.size && !soundOpen && !savesOpen && !rankOpen && started && view.selectedCountry >= 0) { view.selectedCountry = -1; view.invalidate(); }
       selected.clear(); soundOpen = false; savesOpen = false; rankOpen = false; renderSound(); render();
@@ -1009,7 +1017,11 @@ function act(a: string, v: number) {
     case 'restart': location.reload(); return;
     case 'title': titleOpen = true; view.selectedCountry = -1; view.invalidate(); break;
     case 'titleNew': titleOpen = false; view.showWorld(); break;
-    case 'news': newsOpen = true; savesOpen = false; break;
+    case 'news': newsOpen = true; savesOpen = chalOpen = false; break;
+    case 'chal': chalOpen = true; savesOpen = newsOpen = false; break;
+    case 'chalOff': chalOpen = false; break;
+    case 'challenge': beginChallenge(CHALLENGES[v]?.id); break;
+    case 'chalRetry': try { sessionStorage.setItem('meridian.challenge', s.settings.victory.id ?? ''); } catch { /* egal */ } location.reload(); break;
     case 'random': {
       const ids = s.countries.filter((c) => c.alive && difficulty(c.id) !== 'hard').map((c) => c.id);
       act('pick', ids[Math.floor(Math.random() * ids.length)]);
@@ -1222,7 +1234,7 @@ function render() {
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
     if (log.length) parts.push(`<div class="log">${logRows()}</div>`);
     if (gameOver) parts.push(`<div class="start over" role="dialog">${sceneHtml('air')}<h1>${esc(t('overTitle'))}</h1><p>${esc(t('overText', { name: name(s.player), date: fdate() }))}</p>${replayBox()}
-      <div class="row"><button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button></div></div>`);
+      <div class="row">${s.settings.victory.type === 'challenge' ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t('chRetry'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button></div></div>`);
   }
   if (savesOpen) parts.push(savesPanel());
   ui.innerHTML = parts.join('');
@@ -1484,15 +1496,26 @@ function difficulty(c: number): 'easy' | 'medium' | 'hard' {
   return r >= 1.2 ? 'easy' : r >= 0.25 ? 'medium' : 'hard';
 }
 
+/** Startet eine vorbereitete Partie. */
+function beginChallenge(id: string | undefined): void {
+  if (!id) return;
+  const n = createGame(scn, (Date.now() % 1e9) | 0, { mode: 'modern' });
+  if (!startChallenge(n, id)) return;
+  s = n; n.settings.aiSkill = skill;
+  chalOpen = titleOpen = newsOpen = resultOpen = gameOver = newBest = false;
+  introOpen = !introSeen(); started = true; speed = 0;
+  view.invalidate(); focusCountry(n.player);
+}
+
 /** Startbildschirm: Logo und Menü vor den Kriegsszenen (render/scenes.ts). */
 function titleScreen(): string {
   const last = saves.filter((e) => e.kind !== 'backup').sort((a, b) => b.savedAt.localeCompare(a.savedAt))[0];
   const item = (a: string, label: string, sub = '', attr = '') => `<li><button data-a="${a}" ${attr}><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button></li>`;
   return `<div class="title"><header><img src="./logo/meridian-icon-hell.svg" alt=""><h1>Meridian</h1><p>${esc(t('tagline'))}</p></header>
     <ul>${last ? item('load', t('continue'), `${last.player ? tagName(last.player) + ', ' : ''}${fdateIso(last.gameDate)}`, `data-id="${esc(last.id)}"`) : ''}
-    ${item('titleNew', t('newGame'), t('newGameSub'))}${last ? item('saves', t('loadGame')) : item('saves', t('importTitle'))}${item('watch', t('watch'), t('watchSub'))}${item('sound', t('sound'))}${item('news', t('newsTitle'))}</ul>
+    ${item('titleNew', t('newGame'), t('newGameSub'))}${last ? item('saves', t('loadGame')) : item('saves', t('importTitle'))}${item('chal', t('chTitle'), t('chSub'))}${item('watch', t('watch'), t('watchSub'))}${item('sound', t('sound'))}${item('news', t('newsTitle'))}</ul>
     <footer><button class="link" data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button><span>${esc(t('versionShort', { version: GAME_VERSION }))}</span>${updateButton()}</footer></div>
-    ${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${NEWS.map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul></div>` : ''}`;
+    ${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: (tag) => { const k = s.countries.find((x) => x.tag === tag); return k ? flagHtml(k, 'big') : ''; } }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${NEWS.map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul></div>` : ''}`;
 }
 
 /** Länderwahl: Vorschläge, dann Steckbrief des gewählten Landes mit Szenario, Ziel und Schwierigkeit. */
@@ -2001,14 +2024,16 @@ function goalChip(): string {
   let label = t('goal_' + gp.type);
   if (gp.type === 'continent') label += ' ' + t('cont_' + goalContinent(s, g));
   let v = '';
+  if (gp.type === 'challenge') label = t('ch_' + g.id);
   if (s.result) v = t(s.result.won ? 'won' : 'lost');
   else if ((gp.type === 'domination' || gp.type === 'continent') && gp.hold) v = t('prog_hold', { n: fmt(Math.max(0, (gp.holdTarget ?? 0) - gp.hold)) });
   else if (gp.type === 'domination' || gp.type === 'continent') v = t('prog_share', { v: pct(gp.value), t: pct(gp.target) });
+  else if (gp.type === 'challenge') { const left = Math.max(0, (gp.until ?? 0) - s.day); v = challengeDef(g.id)?.rate ? t('prog_days', { n: fmt(left) }) : gp.hold ? t('prog_hold', { n: fmt(Math.max(0, (gp.holdTarget ?? 0) - gp.hold)) }) : t('prog_challenge', { v: gp.value, t: gp.target, n: fmt(left) }); }
   else if (gp.type === 'space') v = t('prog_space', { v: pct(gp.value) });
   else if (gp.type === 'wonders') v = t('prog_wonders', { v: gp.value, t: gp.target });
   else if (gp.type === 'prosperity') v = t('prog_years', { v: fmt(gp.value / 365), t: (gp.target / 365).toFixed(0) });
   else v = t('prog_days', { n: fmt(Math.max(0, gp.target - gp.value)) }) + (gp.rank ? ' · ' + t('prog_rank', { r: gp.rank }) : '');
-  return `<span class="stat" title="${esc(t('goal') + ': ' + t('goalDesc_' + gp.type))}">${icon('Target')}<span class="gl">${esc(label)}:</span><b>${esc(v)}</b></span>`;
+  return `<span class="stat" title="${esc(t('goal') + ': ' + gp.type === 'challenge' ? challengeText(g.id) : t('goalDesc_' + gp.type))}">${icon('Target')}<span class="gl">${esc(label)}:</span><b>${esc(v)}</b></span>`;
 }
 
 let rankCache: { day: number; seed: GameState | null; pos: number[] } = { day: -1, seed: null, pos: [] };
@@ -2084,11 +2109,12 @@ function resultStats(): string {
 
 function resultPanel(): string {
   const r = s.result!;
-  const gname = t('goal_' + r.goal);
+  const ch = r.goal === 'challenge' ? s.settings.victory.id : undefined;
+  const gname = t(ch ? 'ch_' + ch : 'goal_' + r.goal);
   const text = r.won ? t('wonText', { goal: gname }) : r.resigned ? t('lostText_resigned') : !s.countries[s.player]?.alive ? t('lostText_eliminated') : t('lostText_goal', { goal: gname });
   const alive = s.player >= 0 && s.countries[s.player].alive;
-  return `<div class="saves result ${r.won ? '' : 'lost'}" role="dialog"><div class="reshead">${sceneHtml(r.won ? 'dawn' : 'land')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(r.won ? t('won') : t('lost'))}</h1><p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p></div></div>${alive ? resultStats() : ''}${historyChart(true)}${replayBox()}${chronicleList(40)}
-    <div class="row resrow">${alive ? `<button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
+  return `<div class="saves result ${r.won ? '' : 'lost'}" role="dialog"><div class="reshead">${sceneHtml(r.won ? 'dawn' : 'land')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(r.won ? t('won') : t('lost'))}</h1><p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>${ch && r.won ? starsHtml(challengeStars(s), (n) => icon(n as keyof typeof ICONS)) + (newBest ? `<p class="hint good">${esc(t('chNew'))}</p>` : '') : ''}</div></div>${alive ? resultStats() : ''}${historyChart(true)}${replayBox()}${chronicleList(40)}
+    <div class="row resrow">${ch ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t('chRetry'))}</button>` : ''}${alive ? `<button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
 }
 
 // Kartenwiedergabe in Rangliste und Endbildschirmen: Besitzkarte alle 120 Tage im Zeitraffer

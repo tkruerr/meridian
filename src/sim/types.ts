@@ -323,12 +323,13 @@ export type WorldEventKind = 'crisis' | 'plague' | 'boom' | 'oilshock' | 'drough
 export type ProjectId = 'trade' | 'fortress' | 'academy' | 'reform' | 'levy';
 
 /** Wählbare Siegziele; „endless“ ist die Sandbox ohne Ende. */
-export type VictoryGoalType = 'endless' | 'domination' | 'continent' | 'prosperity' | 'survival' | 'timeLimit' | 'space' | 'wonders';
+export type VictoryGoalType = 'endless' | 'domination' | 'continent' | 'prosperity' | 'survival' | 'timeLimit' | 'space' | 'wonders' | 'challenge';
 
 export interface VictoryGoal {
   type: VictoryGoalType;
   continent?: Continent; // nur für 'continent'
   years?: number; // für 'survival' und 'timeLimit'
+  id?: string; // für 'challenge', siehe challenge.ts
 }
 
 export interface GameResult {

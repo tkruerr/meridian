@@ -3,6 +3,7 @@
 // Vasallen zählen zum beherrschten Gebiet ihres Lehnsherrn.
 
 import { CONTINENT_HOLD_DAYS, DOMINATION_HOLD_DAYS, THREAT_COALITION, DOMINATION_SHARE, PROSPERITY_DAYS, SURVIVAL_YEARS, TIME_LIMIT_YEARS } from './balance';
+import { challengeState } from './challenge';
 import { TECH_BY_ID, TIER_COST } from './techtree';
 import { NONE, type Continent, type GameState, type VictoryGoal, type VictoryGoalType } from './types';
 
@@ -80,6 +81,7 @@ export interface GoalProgress {
   value: number; // erreicht (Anteil 0…1 bzw. Tage)
   target: number;
   rank?: number; // Platz in der Rangliste (Zeitlimit)
+  until?: number; // letzter Tag (Herausforderung)
   hold?: number; // Tage, die das Ziel schon gehalten wird
   holdTarget?: number; // so lange muss es gehalten werden
 }
@@ -95,6 +97,7 @@ export function goalProgress(s: GameState): GoalProgress | null {
     case 'prosperity': return { type: g.type, value: s.prosperityDays, target: PROSPERITY_DAYS };
     case 'space': return { type: g.type, value: spaceProgress(s, p), target: 1 };
     case 'wonders': return { type: g.type, value: s.countries[p].wonders?.length ?? 0, target: WONDER_GOAL };
+    case 'challenge': { const c = challengeState(s); return c && { type: g.type, value: c.have, target: c.goal, until: c.until, hold: s.holdDays ?? 0, holdTarget: c.hold }; }
     case 'survival': return { type: g.type, value: s.day, target: goalYears(g) * 365 };
     case 'timeLimit': {
       const rank = ranking(s).findIndex((r) => r.id === p) + 1;
@@ -152,6 +155,17 @@ export function checkVictory(s: GameState): void {
     case 'wonders':
       if ((s.countries[p].wonders?.length ?? 0) >= WONDER_GOAL) finish(s, true);
       return;
+    case 'challenge': {
+      if (s.day % 5) return;
+      const c = challengeState(s);
+      if (!c) return;
+      if (c.fail) finish(s, false);
+      s.holdDays = c.have >= c.goal ? (s.holdDays ?? 0) + 5 : 0;
+      if (s.result) return;
+      if (c.have >= c.goal && s.holdDays >= c.hold) finish(s, true);
+      else if (s.day > c.until + 10) finish(s, false);
+      return;
+    }
     case 'survival':
       if (s.day >= goalYears(g) * 365) finish(s, true);
       return;

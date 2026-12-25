@@ -1,0 +1,43 @@
+// Weist nach, dass jede Herausforderung mit zielstrebigem Spiel zu schaffen ist: npx vitest run --mode balance tools/challenge.test.ts (ONLY=danube, SEEDS=2)
+import fs from 'node:fs';
+import { it } from 'vitest';
+import { buildScenario } from '../src/data/scenario';
+import { applyCommand, canDeclareWar, challengeStars, CHALLENGES, createGame, enemiesOf, goalProgress, leagueOf, recruitCost, startChallenge, TECHS, tick, unionBlock, allianceAnswer, EXILE_RISE, occupier } from '../src/sim';
+const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
+it('Herausforderungen', () => {
+  const scn = buildScenario(rd('modern'), rd('modern-extras')), out: string[] = [];
+  for (const d of CHALLENGES) for (let seed = 1; seed <= Number(process.env.SEEDS ?? 2); seed++) {
+    if (process.env.ONLY && process.env.ONLY !== d.id) continue;
+    const s = createGame(scn, seed); startChallenge(s, d.id);
+    const p = s.player, k = s.countries[p], targets = (d.others ?? []).map((t) => s.countries.findIndex((c) => c.tag === t));
+    const log: string[] = [];
+    while (!s.result && s.day < d.years * 365 + 20) {
+      tick(s);
+      if (!k.alive && !s.exile) break;
+      if (!k.research) for (const x of TECHS) if (applyCommand(s, p, { t: 'research', id: x.id })) break;
+      if (s.dilemma) applyCommand(s, p, { t: 'dilemma', opt: 0 });
+      if (s.exile) {
+        const e = s.exile, foe = occupier(s, p).id;
+        if (e.support >= 95 || (e.support >= EXILE_RISE && foe >= 0 && enemiesOf(s, foe).length)) applyCommand(s, p, { t: 'exile', act: 'rise' });
+        else applyCommand(s, p, { t: 'exile', act: e.arms < 2 && e.support > 40 ? 'arms' : 'cells' }) || applyCommand(s, p, { t: 'exile', act: 'appeal' });
+        continue;
+      }
+      if (s.day % 10) continue;
+      const foes = enemiesOf(s, p), save = d.id === 'union' && !foes.length;
+      const st = s.stats[p], want = foes.length || d.id === 'danube' ? 1.2 : 0.6;
+      if (!save || st.upkeep < 0.4 * st.income) while (st.upkeep < want * st.income && k.treasury > 1.2 * recruitCost(s, p) && applyCommand(s, p, { t: 'recruit' }));
+      if (d.id === 'danube' && !foes.length) for (const x of targets) if (s.countries[x].alive && canDeclareWar(s, p, x) && st.armyStrength > 1.5 * s.stats[x].armyStrength) { applyCommand(s, p, { t: 'declareWar', target: x }); break; }
+      if (d.id === 'union') {
+        const l = leagueOf(s, p), nb = s.stats[p].neighbors;
+        if (!l) { for (const x of nb) if (allianceAnswer(s, x, p).ok) applyCommand(s, p, { t: 'proposeAlliance', target: x }); applyCommand(s, p, { t: 'league', focus: 'trade' }); }
+        else { if (l.coh < 75) applyCommand(s, p, { t: 'leagueFund' }); for (const x of l.members) if (x !== p) applyCommand(s, p, { t: 'unite', target: x }); for (const x of nb) applyCommand(s, p, { t: 'leagueInvite', target: x }); }
+      }
+      for (const e of foes) if (s.day % 60 === 0 && d.id !== 'danube') applyCommand(s, p, { t: 'offerPeace', target: e } as never);
+      const ids = s.armies.filter((a) => a.owner === p && !a.auto).map((a) => a.id);
+      if (foes.length && ids.length) applyCommand(s, p, { t: 'auto', ids, on: true });
+      if (s.day % 730 === 0) { const l = leagueOf(s, p); log.push(`J${s.day / 365} ${goalProgress(s)?.value}/${goalProgress(s)?.target} Gold ${Math.round(k.treasury)} Eink ${st.income.toFixed(2)}${l ? ' Bund ' + l.members.map((m) => s.countries[m].tag + ':' + (m === p ? '' : unionBlock(s, p, m))).join('+') : ''}`); }
+    }
+    out.push(`${d.id} ${seed}: ${s.result ? (s.result.won ? 'geschafft' : 'verloren') : 'offen'} Tag ${s.day}, Sterne ${challengeStars(s)}, zuletzt ${goalProgress(s)?.value}/${goalProgress(s)?.target} | ${log.join(' | ')}`);
+    fs.writeFileSync(`challenge-${process.env.ONLY ?? 'alle'}.txt`, out.join('\n') + '\n');
+  }
+}, 1e6);
