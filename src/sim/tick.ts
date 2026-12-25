@@ -52,6 +52,7 @@ import { wallStep } from './wall';
 import { foundStep } from './found';
 import { frostStep } from './frost';
 import { ringStep } from './ring';
+import { polarStep } from './polar';
 import { beachStep } from './beach';
 import { roadStep } from './road';
 import { straitStep } from './strait';
@@ -186,6 +187,7 @@ function worldSteps(s: GameState): void {
   baseStep(s);
   foundStep(s);
   ringStep(s);
+  polarStep(s);
   beachStep(s);
   roadStep(s);
   wallStep(s);

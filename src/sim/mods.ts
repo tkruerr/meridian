@@ -6,6 +6,7 @@ import { answerFx } from './answer';
 import { mandateFx } from './election';
 import { firmFx } from './firm';
 import { spaceFx } from './space';
+import { polarFx } from './polar';
 import { oathFx } from './legend';
 import { needFx } from './need';
 import { guardFx } from './plot';
@@ -120,6 +121,7 @@ export function refreshMods(s: GameState): void {
   if (s.mandate && s.countries[s.player]?.alive) for (const fx of mandateFx(s)) add(list[s.player], fx);
   if (s.firms?.length && s.countries[s.player]?.alive) for (const fx of firmFx(s)) add(list[s.player], fx);
   if (s.space?.won.length && s.countries[s.player]?.alive) for (const fx of spaceFx(s)) add(list[s.player], fx);
+  if (s.polar?.pick && s.countries[s.player]?.alive) add(list[s.player], polarFx(s));
   if (s.legend?.oath && s.countries[s.player]?.alive) add(list[s.player], oathFx(s));
   if (s.needFx && s.countries[s.player]?.alive) add(list[s.player], needFx(s));
   if (s.guardUntil && s.countries[s.player]?.alive) add(list[s.player], guardFx(s));

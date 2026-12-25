@@ -132,6 +132,11 @@ export type GeneralTrait = 'attack' | 'defence' | 'march' | 'siege' | 'morale';
 export type MotionKind = 'sanction' | 'aid' | 'freetrade' | 'science' | 'health' | 'disarm' | 'nonuke';
 
 export type CityRole = 'bulwark' | 'depot' | 'market' | 'campus' | 'meeting';
+export type PolarCard = 'storm' | 'gap' | 'camp' | 'depot' | 'sick' | 'radio';
+export type PolarPick = 'station' | 'mine' | 'treaty';
+export type PolarAct = 'big' | 'small' | 'no' | 'steady' | 'fast' | 0 | 1 | PolarPick;
+/** Expedition zum Südpol: at und foeAt = Weg in Prozent, food = Vorräte, team = Kräfte, next = Tag der nächsten Etappe. */
+export interface Polar { phase: 'offer' | 'way' | 'pole' | 'done'; foe: number; at: number; foeAt: number; food: number; team: number; pace: 'steady' | 'fast'; next: number; seen: PolarCard[]; card?: PolarCard; legs?: number; first?: boolean; pick?: PolarPick }
 export type RingWant = 'grudge' | 'gold' | 'sure';
 /** Gegenbündnis: due = aufgeflogen, bis dahin losschlagen; hit = Tag des Angriffs; cells = Größe des Ziels an diesem Tag. */
 export interface Ring { foe: number; since: number; members: number[]; no?: number[]; talk?: { with: number; until: number; pay: number }; due?: number; hit?: number; cells?: number }
@@ -409,6 +414,7 @@ export type GameEvent =
   | { type: 'bubble'; how: 'start' | 'sign' | 'crash' | 'crashSafe' | Exclude<BubbleAct, 'wait'>; idea: string; gold?: number; paid?: number }
   | { type: 'road'; how: 'plan' | 'section' | 'goal' | 'broken' | 'again' | 'ask' | 'drop' | 'lost'; c: number }
   | { type: 'beach'; how: 'sail' | 'fooled' | 'leak' | 'hit' | 'held' | 'lost' | 'fail'; foe: number; cell: number }
+  | { type: 'polar'; how: 'offer' | 'go' | 'card' | 'good' | 'bad' | 'lost' | 'pole' | 'second' | 'fail' | 'done'; foe: number }
   | { type: 'ring'; how: 'plan' | 'join' | 'out' | 'strike' | 'drop' | 'off' | 'won' | 'over' | 'left'; foe: number; by?: number }
   | { type: 'frost'; how: 'ask' | 'pick' | 'start' | 'won' | 'over'; id?: FrostPick; own?: number; foe?: number }
   | { type: 'found'; how: 'new' | 'grown' | 'done' | 'charter' | 'seat'; city: number }
@@ -553,6 +559,8 @@ export interface GameState {
   road?: Road; // große Handelsroute des Spielers (road.ts)
   // Große Landung (beach.ts): Strände, gewählter und Scheinstrand; ids und until ab der Abfahrt, hit nach der Landung
   beach?: { foe: number; spots: { cell: number; days: number }[]; at: number; feint: number; ids?: number[]; until?: number; fooled?: boolean; hit?: number };
+  polar?: Polar; // Expedition zum Südpol (polar.ts)
+  polarNext?: number;
   ring?: Ring; // Gegenbündnis (ring.ts)
   ringNext?: number;
   frost?: { north: boolean; start: number; own: number; foe: number; pick?: FrostPick }; // Winterkrieg (frost.ts)

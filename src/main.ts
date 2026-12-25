@@ -25,6 +25,8 @@ import { straitSituation, straitTip } from './ui/strait';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
 import { ringSituation } from './ui/ring';
+import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
+import { pickLines } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
 import { schemeSituation } from './ui/warplan';
@@ -453,6 +455,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'wall': key = 'ev_wl_' + e.how; ids = { c: e.foe }; if (e.id) keys = { what: 'wl_' + e.id }; cls = e.how === 'done' ? 'good' : e.how === 'broken' ? 'bad' : ''; break;
       case 'road': key = 'ev_rd_' + e.how; ids = { c: e.c }; cls = e.how === 'goal' || e.how === 'section' || e.how === 'again' ? 'good' : e.how === 'broken' || e.how === 'lost' ? 'bad' : ''; break;
       case 'beach': key = 'ev_bh_' + e.how; ids = { c: e.foe }; raw = { city: beachName({ s, lang: lang() }, e.cell) }; cls = e.how === 'hit' || e.how === 'held' || e.how === 'fooled' ? 'good' : e.how === 'sail' ? '' : 'bad'; break;
+      case 'polar': key = 'ev_pl_' + e.how; ids = { c: e.foe }; cls = ['good', 'pole', 'second'].includes(e.how) ? 'good' : ['bad', 'lost', 'fail'].includes(e.how) ? 'bad' : ''; break;
       case 'ring': key = 'ev_rg_' + e.how; ids = { c: e.foe, ...(e.by === undefined ? {} : { m: e.by }) }; cls = e.how === 'out' || e.how === 'left' ? 'bad' : e.how === 'join' || e.how === 'won' ? 'good' : ''; break;
       case 'frost': key = 'ev_fr_' + e.how; raw = { own: fmt(e.own ?? 0), foe: fmt(e.foe ?? 0) }; if (e.id) keys = { what: 'fr_' + e.id }; cls = e.how === 'won' ? 'good' : e.how === 'start' || e.how === 'over' ? 'bad' : ''; break;
       case 'found': key = 'ev_nc_' + e.how; raw = { city: cityName(s, e.city, lang()) }; cls = 'good'; break;
@@ -666,6 +669,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'wall': return e.how === 'broken' ? 'alarm' : 'notify';
     case 'road': return e.how === 'goal' ? 'triumph' : e.how === 'broken' || e.how === 'lost' ? 'alarm' : 'notify';
     case 'beach': return e.how === 'held' ? 'triumph' : e.how === 'fail' || e.how === 'lost' || e.how === 'leak' ? 'alarm' : 'notify';
+    case 'polar': return e.how === 'pole' ? 'triumph' : e.how === 'fail' || e.how === 'bad' ? 'alarm' : 'notify';
     case 'ring': return e.how === 'won' || e.how === 'strike' ? 'triumph' : e.how === 'out' ? 'alarm' : 'notify';
     case 'frost': return e.how === 'won' ? 'triumph' : e.how === 'start' ? 'alarm' : 'notify';
     case 'found': return e.how === 'done' || e.how === 'seat' ? 'triumph' : 'notify';
@@ -1273,6 +1277,7 @@ function act(a: string, v: number) {
     case 'win': win = v >= 0 && win !== WINDOWS[v] ? WINDOWS[v] : ''; if (win) { savesOpen = false; rankOpen = false; } break;
     case 'goCell': centerOn(v); if (innerWidth <= 1000) win = ''; break; // auf kleinen Schirmen verdeckt das Fenster die Karte
     case 'goCity': centerOn(s.cities![v].cell); break;
+    case 'moreSit': moreSit = !moreSit; break;
     case 'look': centerOn(v); view.markTarget(v); win = ''; break;
     case 'openCity': openCity = openCity === v ? -1 : v; if (openCity >= 0) centerOn(s.cities![v].cell); break;
     case 'allCities': allCities = !allCities; break;
@@ -1499,6 +1504,7 @@ function render() {
     else if (!gameOver && !selected.size && view.selectedCountry < 0 && affairOpen(s)) card = affairCard(winCtx());
     else if (!gameOver && forgeOpen(s) && !selected.size && view.selectedCountry < 0) card = forgeCard(winCtx());
     else if (!gameOver && spaceCardOpen(winCtx()) && !selected.size && view.selectedCountry < 0) card = spaceCard(winCtx());
+    else if (!gameOver && polarCardOpen(winCtx()) && !selected.size && view.selectedCountry < 0) card = polarCard(winCtx());
     else if (!gameOver && firmOpen(s) && !selected.size && view.selectedCountry < 0) card = firmCard(winCtx());
     else if (!gameOver && frostOpen(s) && !selected.size && view.selectedCountry < 0) card = frostCard(winCtx());
     else if (!gameOver && roadAsk(s) >= 0 && !selected.size && view.selectedCountry < 0) card = roadCard(winCtx());
@@ -1660,7 +1666,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'showdown': case 'cold': case 'loom': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
+    case 'showdown': case 'cold': case 'loom': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;
@@ -2081,9 +2087,10 @@ function unrestHint(c: number): string {
   return `<p class="hint">${esc(t('unrestCalm', { date: fdate(k.fellOn + INTEGRATE_DAYS) }))}</p>`;
 }
 
+let moreSit = false; // ganze Liste der Lage zeigen
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
+  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   for (const x of s.countries) {
     if (x.alive || x.unrestFrom !== p || (x.unrestUntil ?? -1) <= s.day) continue;
@@ -2151,7 +2158,8 @@ function situation(): string {
   // Im Frieden eine Richtung vorschlagen: ein schwächerer Nachbar als Ziel, sonst ein möglicher Bündnispartner
   if (!s.wars.some((w) => w.a === p || w.b === p) && !s.result) {
     let target = -1, best = Infinity;
-    for (const n of s.stats[p].neighbors) {
+    const fit = k.treasury >= 0 && (k.stab ?? 60) >= 40 && (k.weary ?? 0) < 0.5; // ein wankendes Land soll keinen Krieg vorgeschlagen bekommen
+    if (fit) for (const n of s.stats[p].neighbors) {
       const w = strengthWord(n, p);
       if (!s.countries[n].alive || (w !== 'str_muchWeaker' && w !== 'str_weaker') || !canDeclareWar(s, p, n) || allied(s, p, n) || s.countries[n].overlord === p) continue;
       const v = s.stats[n].armyStrength + s.countries[n].manpower * 0.3;
@@ -2173,13 +2181,15 @@ function situation(): string {
   if (canInvest(s, p) && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
   if (!k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });
   if (!items.length) return '';
-  const rows = items.slice(0, 7).map((x) => {
+  // Warnungen zuerst, dann Laufendes, dann Vorschläge. Was nicht passt, steht hinter einem Knopf, statt still wegzufallen.
+  const { list, rest } = pickLines(items, moreSit);
+  const rows = list.map((x) => {
     const sign = x.c !== undefined ? flagHtml(s.countries[x.c]) : icon(x.a !== undefined ? 'Shield' : x.w ? (W_ICON[x.w] as keyof typeof ICONS) : 'Lightbulb');
     const act = x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;
     const body = `${sign}<span>${esc(x.text)}</span>`;
     return `<li class="${x.cls}">${act ? `<button class="link" data-a="${act[0]}" data-v="${act[1]}">${body}</button>` : body}</li>`;
   }).join('');
-  return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2><ul class="sit">${rows}</ul>`;
+  return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2><ul class="sit">${rows}</ul>${rest ? `<button class="link more" data-a="moreSit" aria-expanded="${moreSit}">${esc(moreSit ? t('sit_less') : t(rest === 1 ? 'sit_more1' : 'sit_more', { n: rest }))}</button>` : ''}`;
 }
 
 /** Eigene Armeen als Liste: verlässlicher Auswahlweg auf dem Handy, wo Marker klein sind. */
