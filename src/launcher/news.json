@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-vorgewarnt",
+    "date": "2026-12-25",
+    "image": "shield",
+    "title": {
+      "de": "Vorgewarnt vor starken Nachbarn",
+      "en": "Forewarned of strong neighbours"
+    },
+    "text": {
+      "de": "Ist ein Nachbar viel stärker als du, warnt dich die Lage schon im Frieden und nennt den besten Schutz: ein passendes Bündnis oder so viele Armeen, wie du dir dauerhaft leisten kannst.",
+      "en": "If a neighbour is much stronger than you, the situation panel now warns you in peacetime and names the best protection: a fitting alliance, or as many armies as you can afford for good."
+    }
+  },
+  {
     "id": "2026-12-25-nachschub",
     "date": "2026-12-25",
     "image": "land",

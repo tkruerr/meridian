@@ -2,8 +2,8 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, tick } from '../src/sim';
-import { bestBuild, bestPact } from '../src/ui/advice';
+import { applyCommand, createGame, enemiesOf, tick } from '../src/sim';
+import { RISK_ODDS, bestBuild, bestPact, neighborRisk } from '../src/ui/advice';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 it('Ausbau und Abkommen lassen sich so ausführen, wie sie vorgeschlagen werden', () => {
@@ -18,4 +18,25 @@ it('Ausbau und Abkommen lassen sich so ausführen, wie sie vorgeschlagen werden'
   }
   expect(builds).toBeGreaterThan(3);
   expect(pacts).toBeGreaterThan(1);
+});
+
+it('Gefahr aus der Nachbarschaft: nur im Frieden, und der Rat lässt sich ausführen', () => {
+  const scn = buildScenario(read('modern'), read('modern-extras'));
+  let armies = 0, allies = 0;
+  for (const tag of ['POL', 'VNM', 'SWE', 'PAK', 'IND']) {
+    const s = createGame(scn, 2), p = (s.player = s.countries.findIndex((c) => c.tag === tag));
+    for (let d = 0; d < 5; d++) tick(s);
+    const r = neighborRisk(s, p);
+    if (tag === 'IND') { expect(r).toBeNull(); continue; }
+    expect(r!.odds).toBeGreaterThanOrEqual(RISK_ODDS);
+    expect(s.stats[p].neighbors).toContain(r!.c);
+    for (let i = 0; i < r!.armies; i++) { expect(applyCommand(s, p, { t: 'recruit' })).toBe(true); armies++; }
+    for (const x of s.countries) if (x.id !== p) { s.relations[x.id * s.countries.length + p] = 100; s.relations[p * s.countries.length + x.id] = 100; }
+    const f = neighborRisk(s, p);
+    if (f && f.ally >= 0) { expect(applyCommand(s, p, { t: 'proposeAlliance', target: f.ally })).toBe(true); allies++; }
+    applyCommand(s, p, { t: 'declareWar', target: s.stats[p].neighbors.find((n) => n !== f?.ally)! });
+    if (enemiesOf(s, p).length) expect(neighborRisk(s, p)).toBeNull();
+  }
+  expect(armies).toBeGreaterThan(0);
+  expect(allies).toBeGreaterThan(0);
 });

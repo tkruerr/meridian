@@ -30,7 +30,7 @@ import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
 import { ringSituation } from './ui/ring';
 import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
-import { bestBuild, bestPact, bestTarget } from './ui/advice';
+import { bestBuild, bestPact, bestTarget, neighborRisk } from './ui/advice';
 import { lineKey, pickLines, unhushed } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
@@ -2203,7 +2203,14 @@ function situation(): string {
     const fit = k.treasury >= 0 && (k.stab ?? 60) >= 40 && (k.weary ?? 0) < 0.5; // ein wankendes Land soll keinen Krieg vorgeschlagen bekommen
     const target = fit ? bestTarget(s, p)?.c ?? -1 : -1;
     if (target >= 0) items.unshift({ cls: 'good', text: t('sit_target', { c: name(target) }), c: target, k: 'target' });
-    else {
+    // Frieden ist keine Sicherheit: Vor einem viel stärkeren Nachbarn schützen Freunde oder Truppen
+    const risk = neighborRisk(s, p);
+    if (risk) {
+      const v = (risk.odds >= 10 ? Math.round(risk.odds) : Math.round(risk.odds * 10) / 10).toLocaleString(lang()), lead = t('sit_risk', { c: name(risk.c), v });
+      if (risk.ally >= 0) items.unshift({ cls: 'good', text: `${lead} ${t('sit_risk_ally', { a: name(risk.ally) })}`, c: risk.ally, k: 'risk' });
+      else if (risk.armies) items.unshift({ cls: 'good', text: `${lead} ${t(risk.armies === 1 ? 'sit_risk_1' : 'sit_risk_n', { n: risk.armies })}`, raise: risk.armies, k: 'risk' });
+      else items.push({ cls: 'good', text: `${lead} ${t('sit_risk_rel')}`, c: risk.c, k: 'risk' }); // gerade nichts zu tun: kein Platz ganz oben
+    } else if (target < 0) {
       const partner = s.stats[p].neighbors.find((n) => s.countries[n].alive && canAlly(s, p, n) && allianceAnswer(s, n, p).ok);
       if (partner !== undefined) items.unshift({ cls: 'good', text: t('sit_partner', { c: name(partner) }), c: partner, k: 'partner' });
     }
