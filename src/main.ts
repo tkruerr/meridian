@@ -7,6 +7,7 @@ import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
 import { yearCard } from './ui/year';
+import { cityView } from './ui/cityview';
 import { plotCardHtml } from './ui/plot';
 import { needCard } from './ui/need';
 import { captureCard } from './ui/capture';
@@ -33,6 +34,7 @@ import {
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge,
+  harborCell,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
@@ -1646,8 +1648,9 @@ function startPanel(): string {
       <h3>${esc(t('easyPick'))}</h3><ul class="picks">${easy.map(pickRow).join('')}</ul>
       <div class="row"><button data-a="random">${icon('RefreshCw')}${esc(t('randomPick'))}</button></div></div>`;
   }
-  const d = difficulty(c), st = s.stats[c];
-  return `<div class="start"><h2>${flagHtml(s.countries[c], 'huge')}<span>${esc(name(c))}<b class="diff ${d}">${esc(t('diff_' + d))}</b></span></h2>
+  const d = difficulty(c), st = s.stats[c], at = s.cities?.findIndex((x) => x.cell === s.countries[c].capital) ?? -1, home = s.cities?.[at];
+  const view1 = home ? `<figure class="home">${cityView(home, harborCell(s, at) >= 0, '')}<figcaption>${esc(home[lang()])}</figcaption></figure>` : '';
+  return `<div class="start">${view1}<h2>${flagHtml(s.countries[c], 'huge')}<span>${esc(name(c))}<b class="diff ${d}">${esc(t('diff_' + d))}</b></span></h2>
     <dl class="facts"><div><dt>${esc(t('pop'))}</dt><dd>${fmt(st.pop)}</dd></div><div><dt>${esc(t('income'))}</dt><dd>${fmt(st.income)}</dd></div><div><dt>${esc(t('neighbors'))}</dt><dd>${st.neighbors.length}</dd></div></dl>
     <div class="opts">${goalPicker(c)}</div><div class="row cta"><button data-a="play" data-v="${c}" aria-pressed="true">${icon('Play')}${esc(t('play', { name: name(c) }))}</button></div></div>`;
 }
