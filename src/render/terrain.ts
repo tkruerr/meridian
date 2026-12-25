@@ -89,6 +89,9 @@ void main(){
     for (int i = 0; i < count; i++) if (cs[i].r == a && cs[i].g > 0) { sw += g[i]; if (g[i] > top) { top = g[i]; stripe = cs[i].g; } }
     if (sw < w[best] * 0.5) stripe = 0;
   }
+  // Wo der Abstand über eine ganze Zelle fast null bleibt (Gleichstand zweier Länder), gäbe es statt einer Linie einen schwarzen Fleck.
+  // Mit Vorzeichen läuft der Abstand glatt über die Grenze, seine Steigung unterscheidet Linie und Fleck.
+  float side = a < b ? dist : -dist, crisp = mix(0.12, 1.0, smoothstep(0.12, 0.45, length(vec2(dFdx(side), dFdy(side))) * px));
   float dpx = dist * px, seam = 1.0 - smoothstep(0.60, 0.97, dist / (SIGMA * 1.9426)); // läuft vor dem Ende der Abstandsmessung aus, sonst entstehen eckige Kanten
   vec4 land = texture(uLand, vUV), cover = texture(uCover, vUV);
   float zoomIn = smoothstep(2.0, 9.0, px);
@@ -312,8 +315,8 @@ void main(){
     if (b != a) {
       vec3 ink = vec3(0.045, 0.085, 0.13);
       float wide = clamp(px * 0.11, 0.55, 1.5);
-      if (b == 255) col = mix(col, ink, 0.55 * line(dpx, wide * 0.8));
-      else col = mix(col, ink, 0.78 * line(dpx, wide));
+      if (b == 255) col = mix(col, ink, 0.55 * crisp * line(dpx, wide * 0.8));
+      else col = mix(col, ink, 0.78 * crisp * line(dpx, wide));
     }
   }
   // Die Nacht zieht langsam um die Erde: etwas dunkler, dafür leuchten die Städte. Nur politische Karte, nur aus der Ferne,
@@ -340,7 +343,7 @@ void main(){
   // Umriss des eigenen und des gewählten Landes, Fronten
   if (a != b) {
     float w = clamp(px * 0.16, 0.7, 2.2);
-    if (uPlayer >= 0.0 && float(a) == uPlayer) col = mix(col, vec3(0.957, 0.937, 0.890), 0.92 * line(dpx, w));
+    if (uPlayer >= 0.0 && float(a) == uPlayer) col = mix(col, vec3(0.957, 0.937, 0.890), 0.92 * crisp * line(dpx, w));
     if (uSelected >= 0.0 && float(a) == uSelected) col = mix(col, vec3(0.90, 0.73, 0.25), line(dpx, w + 0.5));
     if (uFronts > 0.5) {
       float f = max(war(a, b), war(b, a));
