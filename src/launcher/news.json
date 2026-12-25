@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-handelskrieg",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Handelskrieg",
+      "en": "Trade war"
+    },
+    "text": {
+      "de": "Sperre einem Rivalen deinen Markt und zwing ihn ohne Waffen zum Einlenken. Aber Vorsicht: Auch andere können dir ihren Markt sperren.",
+      "en": "Close your market to a rival and make it give in without weapons. But beware: others can close their markets to you as well."
+    }
+  },
+  {
     "id": "2026-12-25-stadt-in-gefahr",
     "date": "2026-12-25",
     "image": "land",

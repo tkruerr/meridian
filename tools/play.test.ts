@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
@@ -100,6 +100,7 @@ it('Partie', () => {
     for (const e of s.events) if (e.type === 'cold' && e.how !== 'case') out.push(`  Tag ${d}: Kalter Krieg ${e.how}`);
     if (s.cold && process.env.COLD) do_({ t: 'cold', act: process.env.COLD as 'talk' });
     if (crisisOpen(s)) { const act = (['mediate', 'loyal', 'none'] as const).find((a) => a === 'none' || !crisisBlock(s, a))!; out.push(`  Tag ${d}: Krise bei ${Math.round(s.cold!.heat)} → ${act} ${do_({ t: 'brink', act })}`); }
+    if (pinchOpen(s)) { const act = (['back', 'route', 'wait'] as const).find((a) => !pinchBlock(s, a))!; out.push(`  Tag ${d}: Handelssperre von ${s.countries[s.pinch!.by].tag}, −${Math.round(s.pinch!.loss * 100)} % → ${act} ${do_({ t: 'pinch', act })}`); }
     if (perilOpen(s)) {
       const x = s.peril!, r = reliefFor(s), act = (process.env.PERIL as 'watch') ?? (['relief', 'watch', 'clear'] as const).find((a) => !perilBlock(s, a) && (a !== 'relief' || r.days <= 10))!;
       out.push(`  Tag ${d}: Gefahr ${s.cities![x.city].de}, ${Math.round(perilMen(s) / 1000)}k aus ${s.countries[x.foe].tag}, Entsatz ${r.ids.length} in ${r.days} Tagen → ${act} ${do_({ t: 'peril', act })}`);

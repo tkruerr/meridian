@@ -1,6 +1,6 @@
 // Stadtansicht im Städtefenster: wächst mit Einwohnern und Bauten, gleiche Stadt sieht immer gleich aus.
 
-import { at, blob, jet, limb, poly, soldier, type Ctx } from '../render/scenes';
+import { at, blob, jet, limb, poly, soldier, tank, type Ctx } from '../render/scenes';
 import type { BuildingId, City } from '../sim';
 import { landmarkOn } from '../render/landmarks';
 import { make } from './art';
@@ -15,16 +15,16 @@ const MOODS = [
 ] as const;
 
 const WINTER = ['#1b2745', '#7d8cab', '#efd9d2', '#8a99b6', '#1f2c47'] as const;
-/** snow: Winter mit Schnee auf Dächern und Boden; fire: frisch gefallene Stadt mit Bränden. */
-export interface CityLook { snow?: boolean; fire?: boolean }
+/** snow: Winter mit Schnee auf Dächern und Boden; fire: frisch gefallene Stadt mit Bränden; siege: Feind vor den Toren. */
+export interface CityLook { snow?: boolean; fire?: boolean; siege?: boolean }
 
 export function cityView(c: City, coastal: boolean, name: string, look: CityLook = {}): string {
   const lv = (b: BuildingId) => c.b[b] ?? 0;
-  const key = `stadt${c.cell}:${Math.round(Math.sqrt(c.pop) / 6)}:${coastal}:${(['factory', 'barracks', 'fort', 'university', 'port', 'airbase'] as const).map(lv).join('')}${c.job ? 'b' : ''}${look.snow ? 's' : ''}${look.fire ? 'f' : ''}`;
+  const key = `stadt${c.cell}:${Math.round(Math.sqrt(c.pop) / 6)}:${coastal}:${(['factory', 'barracks', 'fort', 'university', 'port', 'airbase'] as const).map(lv).join('')}${c.job ? 'b' : ''}${look.snow ? 's' : ''}${look.fire ? 'f' : ''}${look.siege ? 'b!' : ''}`;
   return `<img class="cityview" alt="${name}" src="${make(key, W, H, 2, (g) => draw(g, c, coastal, lv, look))}">`;
 }
 
-function draw(g: Ctx, city: City, coastal: boolean, lv: (b: BuildingId) => number, { snow, fire }: CityLook): void {
+function draw(g: Ctx, city: City, coastal: boolean, lv: (b: BuildingId) => number, { snow, fire, siege }: CityLook): void {
   const r = (i: number) => Math.abs(Math.sin((city.cell % 9973) * 0.71 + i * 12.9898) * 43758.5453) % 1;
   const [top, mid, low, far, near] = snow ? WINTER : MOODS[Math.floor(r(1) * MOODS.length)], big = Math.min(1, Math.sqrt(city.pop / 12000));
   const sky = g.createLinearGradient(0, 0, 0, G);
@@ -112,6 +112,16 @@ function draw(g: Ctx, city: City, coastal: boolean, lv: (b: BuildingId) => numbe
   }
   if (city.job) { // Baustelle: gelber Kran
     g.strokeStyle = GOLD; limb(g, 2, 412, G, 412, G - 74); limb(g, 2, 392, G - 70, 452, G - 70); limb(g, 1, 412, G - 82, 446, G - 70); limb(g, 1, 412, G - 82, 396, G - 70); limb(g, 2, 412, G - 74, 412, G - 82); limb(g, 0.8, 440, G - 70, 440, G - 48); g.fillStyle = GOLD; g.fillRect(435, G - 48, 10, 6);
+  }
+  if (siege) { // Feuerschein am Horizont, Panzer und Trupps rücken von beiden Seiten an (am Meer nur von links)
+    g.globalCompositeOperation = 'lighter'; for (const [x, a] of [[176, 0.6], [214, 0.35], [coastal ? 236 : 500, 0.5]]) { blob(g, '#ff7a35', x, G - 6, 44, a); blob(g, '#ffe0a0', x, G - 5, 15, a); } g.globalCompositeOperation = 'source-over';
+    for (const x of [176, coastal ? 236 : 500]) for (let k = 0; k < 9; k++) blob(g, '#1a1620', x + k * k * 0.8, G - 14 - k * 9, 7 + k * 2.6, 0.42 * (1 - k / 11));
+    g.fillStyle = '#070b14'; g.beginPath(); g.moveTo(0, H); g.lineTo(0, G + 1); for (let x = 0; x <= shore - 20; x += 14) g.lineTo(x, G + 7 + 2.5 * Math.sin(x * 0.05) + 5 * (1 - Math.abs(x / W - 0.5) * 2)); g.lineTo(shore - 14, H); g.fill();
+    const rim = 'rgba(255,176,110,.75)', foe = '#070b14';
+    for (const [x, k] of [[196, 0.52], [140, 0.44], [80, 0.4]]) at(g, x, G + 14, k, () => tank(g, foe, rim));
+    if (!coastal) for (const [x, k] of [[478, 0.52], [540, 0.44], [604, 0.4]]) at(g, x, G + 14, k, () => tank(g, foe, rim), true);
+    for (const [x, pose] of [[248, 1], [262, 0], [168, 0]]) at(g, x, G + 15, 0.5, () => soldier(g, foe, x, pose));
+    if (!coastal) for (const [x, pose] of [[430, 1], [416, 0], [510, 0]]) at(g, x, G + 15, 0.5, () => soldier(g, foe, x, pose), true);
   }
   if (snow) { g.fillStyle = '#fff'; for (let i = 0; i < 90; i++) { g.globalAlpha = 0.35 + 0.5 * r(i + 400); g.beginPath(); g.arc(r(i + 500) * W, r(i + 600) * H, 0.6 + r(i + 700) * 0.9, 0, 7); g.fill(); } g.globalAlpha = 1; }
 }

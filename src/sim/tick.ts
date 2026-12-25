@@ -40,6 +40,8 @@ import { needStep } from './need';
 import { plotStep } from './plot';
 import { paceStep } from './pace';
 import { agentStep } from './agent';
+import { squeezeStep } from './tradewar';
+import { pinchStep } from './pinch';
 import { perilStep } from './peril';
 import { chanceStep } from './chance';
 import { vassalStep } from './vassal';
@@ -143,6 +145,8 @@ function worldSteps(s: GameState): void {
   summitStep(s);
   drillStep(s);
   coldStep(s);
+  squeezeStep(s);
+  pinchStep(s);
   perilStep(s);
   chanceStep(s);
 }
