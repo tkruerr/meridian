@@ -14,6 +14,7 @@ import { plotCardHtml } from './ui/plot';
 import { needCard } from './ui/need';
 import { captureCard } from './ui/capture';
 import { openingCard, raceCard } from './ui/race';
+import { loomCard } from './ui/loom';
 import { chanceCard } from './ui/chance';
 import { vassalPanel } from './ui/vassal';
 import { summitButton, summitCard } from './ui/summit';
@@ -41,7 +42,7 @@ import {
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
-  chanceOpen, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge,
+  chanceOpen, loomFoe, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
@@ -386,6 +387,8 @@ function handleEvents(evs: GameEvent[]) {
       case 'year': key = 'ev_year_' + (e.to < e.from ? 'up' : e.to > e.from ? 'down' : 'same'); raw = { a: String(e.from), b: String(e.to) }; cls = e.to < e.from ? 'good' : e.to > e.from ? 'bad' : ''; break;
       case 'race': key = e.ok ? 'ev_race_' + e.act : 'ev_raceFail'; ids = { c: e.rival }; keys = { w: 'wo_' + e.wonder }; cls = e.ok ? 'good' : 'bad'; break;
       case 'racePush': key = 'ev_racePush'; ids = { c: e.by }; keys = { w: 'wo_' + e.wonder }; cls = 'bad'; break;
+      case 'loom': key = 'ev_lo_' + e.act; ids = { c: e.on }; cls = 'good'; break;
+      case 'drill': key = `ev_dr_${e.how}`; keys = { what: 'dr_' + e.id }; cls = e.how === 'done' ? 'good' : e.how === 'stop' ? 'bad' : ''; break;
       case 'summit': key = 'ev_su_' + e.how; ids = { c: e.on }; cls = e.how === 'fail' ? 'bad' : e.how === 'start' || e.how === 'leave' ? '' : 'good'; break;
       case 'chance': key = e.how === 'open' ? 'ev_ch_open' : `ev_ch_${e.id}_${e.how}`; ids = { c: e.on }; keys = { what: 'ch_' + e.id }; cls = e.how === 'open' ? '' : 'good'; break;
       case 'clash': key = 'ev_cl_' + e.how; ids = { c: e.foe }; raw = { city: battlePlace(winCtx(), e.cell) }; cls = e.how === 'flankWin' ? 'good' : e.how === 'flankLose' ? 'bad' : e.how === 'start' ? 'bad' : ''; break;
@@ -560,7 +563,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'project': return e.country === p && e.done ? 'triumph' : null;
     case 'subsidy': return e.to === p ? 'peace' : null;
     case 'race': return e.ok ? 'notify' : 'deny';
-    case 'chance': case 'summit': return 'notify';
+    case 'chance': case 'summit': case 'drill': case 'loom': return 'notify';
     case 'clash': return e.how === 'start' ? 'battle' : e.how === 'flankWin' ? 'triumph' : e.how === 'flankLose' ? 'alarm' : 'notify';
     case 'agent': return e.how === 'caught' || e.how === 'failed' ? 'alarm' : e.how === 'freed' ? 'triumph' : 'notify';
     case 'cabinet': return e.how === 'affair' || e.how === 'leak' ? 'alarm' : 'notify';
@@ -1351,6 +1354,7 @@ function render() {
     else if (!gameOver && !selected.size && view.selectedCountry < 0 && affairOpen(s)) card = affairCard(winCtx());
     else if (!gameOver && !selected.size && view.selectedCountry < 0 && openPost(s)) card = cabinetCard(winCtx());
     // Das Land darf dabei gewählt sein, damit man es sich ansehen kann; auf dem Handy ist dafür kein Platz
+    else if (!gameOver && loomFoe(s) >= 0 && !selected.size && (view.selectedCountry < 0 || !matchMedia('(max-width:640px)').matches)) card = loomCard(winCtx());
     else if (!gameOver && summitOpen(s) && !selected.size && (view.selectedCountry < 0 || !matchMedia('(max-width:640px)').matches)) card = summitCard(winCtx());
     else if (!gameOver && chanceOpen(s) && !selected.size && (view.selectedCountry < 0 || !matchMedia('(max-width:640px)').matches)) card = chanceCard(winCtx());
     else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && promotion(s)) card = careerCard(winCtx());
@@ -1498,7 +1502,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'showdown': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
+    case 'showdown': case 'loom': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;
@@ -1935,6 +1939,7 @@ function situation(): string {
   const top = [...lost].sort((a, b) => b[1] - a[1])[0];
   if (top && top[1] >= 5) items.push({ cls: 'bad', text: t('sit_lost', { c: name(top[0]), n: top[1] }), c: top[0] });
   for (const x of s.countries) if (x.alive && x.plan?.seen !== undefined && x.plan.target === p) items.push({ cls: 'bad', text: t(s.stats[p].neighbors.includes(x.id) ? 'sit_massing' : 'sit_massingSea', { c: name(x.id) }), c: x.id });
+  if (s.cities && loomFoe(s) < 0 && s.countries.some((x) => x.alive && x.plan?.seen !== undefined && x.plan.target === p) && !drillBlock(s, 'show')) items.push({ cls: 'good', text: t('sit_drill'), w: 'military' });
   for (const d of s.tributeDemands ?? []) if (d.to === p) items.push({ cls: 'bad', text: t('sit_tribute', { c: name(d.from), date: fdate(d.until) }), c: d.from });
   for (const w of s.wars) {
     if (w.a !== p && w.b !== p) continue;
