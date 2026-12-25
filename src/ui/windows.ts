@@ -287,11 +287,11 @@ function wonders(c: WinCtx): string {
   const cost = fmt(wonderCost(s, p));
   const rows = WONDERS.map((w) => {
     const o = wonderOwner(s, w.id), mine = k.wonder?.id === w.id, b = wonderBlock(s, p, w.id);
-    const rival = s.countries.find((x) => x.id !== p && x.alive && x.wonder?.id === w.id);
+    const rival = s.countries.filter((x) => x.id !== p && x.alive && x.wonder?.id === w.id).sort((x, y) => x.wonder!.done - y.wonder!.done)[0];
     const right = o >= 0 ? `<b class="${o === p ? 'good' : ''}">${esc(o === p ? t('wonderYou') : t('wonderBy', { c: c.name(o) }))}</b>`
       : mine ? `<b>${esc(t('wonderUntil', { date: c.fdate(k.wonder!.done) }))}</b>`
       : cmdBtn(c, esc(t('wonderBuild', { v: cost })), { t: 'wonder', id: w.id }, b ? t('wob_' + b, { tech: t('tech_' + w.tech), v: cost }) : '');
-    const note = o < 0 && !mine ? [b === 'tech' ? t('wob_tech', { tech: t('tech_' + w.tech) }) : '', rival ? t('wonderRival', { c: c.name(rival.id) }) : ''].filter(Boolean).join(' · ') : '';
+    const note = o < 0 ? [b === 'tech' && !mine ? t('wob_tech', { tech: t('tech_' + w.tech) }) : '', rival ? t('wonderRivalAt', { c: c.name(rival.id), date: c.fdate(rival.wonder!.done) }) : ''].filter(Boolean).join(' · ') : '';
     return `<li class="${o === p ? 'mine' : ''}">${artHtml(w.id)}<span class="grow"><b>${esc(t('wo_' + w.id))}</b><small>${fxHtml(w.fx, c)}</small>${note ? `<small>${esc(note)}</small>` : ''}</span>${right}</li>`;
   }).join('');
   return `${hint(c, t('wonderHint'))}<ul class="rows">${rows}</ul>`;

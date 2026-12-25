@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-wettlauf",
+    "date": "2026-12-25",
+    "image": "air",
+    "title": {
+      "de": "Wettlauf ums Weltwunder",
+      "en": "Race for the wonders"
+    },
+    "text": {
+      "de": "Überhole Mitbewerber am selben Wunder, beantworte Seuchen und Ölkrisen selbst und mach aus deinen Generälen große Feldherren.",
+      "en": "Outpace rivals building the same wonder, answer plagues and oil crises yourself, and turn your generals into great commanders."
+    }
+  },
+  {
     "id": "2026-12-25-fluesse",
     "date": "2026-12-25",
     "image": "land",
