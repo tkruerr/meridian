@@ -40,6 +40,8 @@ import { plotStep } from './plot';
 import { paceStep } from './pace';
 import { agentStep } from './agent';
 import { chanceStep } from './chance';
+import { vassalStep } from './vassal';
+import { summitStep } from './summit';
 import { clashStep } from './clash';
 import { cabinetStep } from './cabinet';
 import { fameStep } from './fame';
@@ -132,6 +134,8 @@ function worldSteps(s: GameState): void {
   leagueStep(s);
   roleStep(s);
   paceStep(s);
+  vassalStep(s);
+  summitStep(s);
   chanceStep(s);
 }
 

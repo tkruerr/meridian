@@ -104,7 +104,9 @@ Operationen kosten Befehlspunkte, die im Krieg und mit Generälen schneller wach
 
 **Kriegsziele:** Zu Beginn eines Krieges legst du fest, was du erreichen willst: Land gewinnen, die Hauptstadt nehmen, das feindliche Heer zerschlagen oder (als Angegriffener) ein Jahr standhalten. Das Ziel hilft deinen Truppen auf dem Weg dorthin, und erreichst du es in der Frist, bringt es 15 bis 20 Punkte im Friedensvertrag und Stabilität. Danach darfst du nachsetzen, setzt damit aber alle gewonnenen Punkte aufs Spiel. Verpasst du die Frist, ist dein Land enttäuscht.
 
-**Gelegenheiten:** Alle paar Monate tut sich in der Nachbarschaft etwas auf: Ein klammes Land verkauft Grenzland, ein Nachbar wankt im Krieg, Forscher suchen eine neue Heimat oder erfahrene Truppen einen Dienstherrn. Du hast zwei Wege und 30 Tage Zeit; wer nichts tut, verliert nichts.
+**Gipfeltreffen:** Im Länderblatt lädst du ein anderes Land zum Gespräch ein. In bis zu drei Runden sagt dir der Gast, was ihn bewegt, und du wählst den Ton: Stärke, Geschenk, Entgegenkommen, Geheimnisse oder Lob. Was ankommt, hängt an seinem Spielstil und seiner Lage, und jeder Ton kostet etwas anderes. Danach bittest du um Freundschaft, einen Nichtangriffspakt, Finanzhilfe oder ein Bündnis; die Chance steht am Knopf. Einmal alle zehn Monate.
+
+**Gelegenheiten:** Alle paar Monate tut sich in der Nachbarschaft etwas auf: Ein klammes Land verkauft Grenzland, ein Nachbar wankt im Krieg, Forscher suchen eine neue Heimat oder erfahrene Truppen einen Dienstherrn, oder ein Vasall bittet um Hilfe. Du hast zwei Wege und 30 Tage Zeit; wer nichts tut, verliert nichts.
 
 **Große Schlachten:** Treffen zwei ähnlich starke Heere aufeinander, hält das Spiel an und du gibst einen Befehl: Reserven werfen (Rekruten und Gold), die Flanke suchen (Chance steigt mit Generälen und Überzahl, sonst leidet die eigene Moral), geordnet zurückgehen oder die Truppen machen lassen. Höchstens alle 75 Tage.
 
@@ -179,6 +181,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 **Herausforderungen:** Im Startmenü gibt es sechs vorbereitete Partien mit festem Land, Ziel und Frist, etwa die Schweiz unter Angriff oder Portugal im Exil. Für jede bekommst du bis zu drei Sterne. Die besten Ergebnisse bleiben auf dem Gerät.
 
 **Exilregierung:** Fällt dein Land, ist noch nicht Schluss. Vier Jahre lang sammelst du aus dem Ausland Rückhalt, baust den Widerstand auf, schmuggelst Waffen und schwächst den Besatzer. Ab 60 Rückhalt rufst du zum Aufstand und bekommst das Kernland zurück, das der Besatzer hält. Nach zwei Jahren lässt der Rückhalt nach. Das geht höchstens zweimal je Partie und nicht beim Ziel „Überleben“.
+
+Für jeden eigenen Vasallen legst du eine Linie fest: hohe Abgaben (45 %, die Beziehung fällt), Truppen (Rekruten statt Gold), Freiheiten (kaum Abgaben, echte Freundschaft, weniger Bedrohung) oder enge Bindung (du zahlst, dafür ist er doppelt so schnell reif zur Eingliederung). Ändern geht alle 120 Tage.
 
 Vasallen lassen sich nach 3 Jahren eingliedern, solange sie keine eigenen Kriege führen („Eingliedern“ im Panel des Vasallen): Land, Armeen und Kasse gehen an dich, das kostet ein Jahreseinkommen des Vasallen. Die KI macht das gelegentlich auch. Die Zeile „Treue“ zeigt, ob ein Vasall sich losreißen will: Das tut er ab 80 % deiner Stärke, wenn die Beziehung unter +10 liegt.
 

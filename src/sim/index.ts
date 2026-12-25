@@ -57,6 +57,8 @@ export { dilemmaEffects } from './dilemma';
 export * from './agent';
 export * from './cabinet';
 export * from './chance';
+export * from './summit';
+export * from './vassal';
 export * from './clash';
 export { GUARD_COVER, GUARD_MAX, RAID_GOLD, RAID_HURT, BLOCKADE_PER_FLEET, escort } from './navy';
 export { STANCES, STANCE_IDS, OPS, OP_IDS, CP_MAX, CP_START, POCKET_DAYS, cpOf, cpRate, digCover, digMax, opArmies, opBlock, supplied } from './front';

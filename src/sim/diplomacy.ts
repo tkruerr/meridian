@@ -29,13 +29,13 @@ import {
   THREAT_GROWTH,
   THREAT_WAR,
   RECONQUEST_MIN_CELLS,
-  TRIBUTE_SHARE,
 } from './balance';
 import { blocBonus } from './blocs';
 import { cellDistance } from './grid';
 import { mods } from './mods';
 import { atWar, hasTruce, rebuildAccessMatrix, rebuildWarMatrix } from './state';
 import { NONE as NO_ONE, type GameState, type League, type War } from './types';
+import { ruleDrift, ruleOf, RULES } from './vassal';
 
 const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
 
@@ -328,7 +328,7 @@ export function diplomacyStep(s: GameState): void {
     if (!c.alive) continue;
     if (c.threat > 0) c.threat = Math.max(0, c.threat - THREAT_DECAY_PER_YEAR / 365);
     if (c.overlord < 0) continue;
-    const tribute = Math.max(0, s.stats[c.id].income) * TRIBUTE_SHARE;
+    const tribute = Math.max(0, s.stats[c.id].income) * RULES[ruleOf(s, c.id)].share;
     c.treasury -= tribute;
     s.countries[c.overlord].treasury += tribute;
   }
@@ -411,7 +411,9 @@ function relationsStep(s: GameState): void {
       if (!alive[b]) continue;
       const r = R[a * n + b];
       let v = r;
-      if (linked(s, a, b)) v = r < 50 ? Math.min(50, r + REL_ALLY_DRIFT) : r;
+      const v0 = s.countries[a].overlord === s.player && s.countries[a].rule && b === s.player ? a : s.countries[b].overlord === s.player && s.countries[b].rule && a === s.player ? b : -1;
+      if (v0 >= 0) v = ruleDrift(r, ruleOf(s, v0));
+      else if (linked(s, a, b)) v = r < 50 ? Math.min(50, r + REL_ALLY_DRIFT) : r;
       else {
         const base = relBaseline(s, a, b);
         if (r > base) v = Math.max(base, r - REL_DECAY);
