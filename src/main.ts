@@ -1174,7 +1174,7 @@ function render() {
     if (side || card) parts.push(`<div class="right">${card}${side ? `<div class="side">${side}</div>` : ''}</div>`);
     if (rankOpen) parts.push(rankPanel());
     if (tipOpen && !introOpen && !gameOver) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row"><button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
-    if (introOpen && !gameOver) parts.push(`<div class="intro" role="note"><h2>${esc(t('introTitle'))}</h2><ol>${[1, 2, 3, 4, 5].map((i) => `<li>${esc(t((touchUI() && i !== 2 && i !== 4 ? 'introT' : 'intro') + i))}</li>`).join('')}</ol><div class="row"><button data-a="intro" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
+    if (introOpen && !gameOver) parts.push(`<div class="intro" role="note"><h2>${esc(t('introTitle'))}</h2><ol>${[1, 2, 3, 4, 5].map((i) => `<li>${planHtml('in_' + i)}<span>${esc(t((touchUI() && i !== 2 && i !== 4 ? 'introT' : 'intro') + i))}</span></li>`).join('')}</ol><div class="row"><button data-a="intro" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
     if (view.mode === 'diplomacy' && s.player >= 0) parts.push(diploLegend());
     else if (view.mode !== 'political' && view.mode !== 'diplomacy') parts.push(mapLegend());
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
