@@ -583,14 +583,19 @@ export class MapView {
       || Number(b.style.fontSize) * b.scale.x - Number(a.style.fontSize) * a.scale.x);
     const boxes: number[] = [];
     for (const tx of shown) {
-      const w = tx.width * 0.58, h = tx.height * 0.42; // etwas Abstand, damit Namen nicht ineinanderlaufen
-      const x = tx.x, y = tx.y;
-      let free = true;
-      for (let k = 0; k < boxes.length; k += 4) {
-        if (Math.abs(x - boxes[k]) < w + boxes[k + 2] && Math.abs(y - boxes[k + 1]) < h + boxes[k + 3]) { free = false; break; }
+      const x = tx.x, y = tx.y, w0 = tx.width * 0.53, h0 = tx.height * 0.38, px = Number(tx.style.fontSize) * tx.scale.x * zoom;
+      tx.renderable = false;
+      for (const q of [1, 0.75]) { // passt der Name nicht neben die Nachbarn, dann kleiner, erst danach gar nicht
+        if (q < 1 && px * q < MIN_LABEL_PX) break;
+        const w = w0 * q, h = h0 * q;
+        let free = true;
+        for (let k = 0; k < boxes.length && free; k += 4) free = Math.abs(x - boxes[k]) >= w + boxes[k + 2] || Math.abs(y - boxes[k + 1]) >= h + boxes[k + 3];
+        if (!free) continue;
+        if (q < 1) tx.scale.set(tx.scale.x * q);
+        tx.renderable = true;
+        boxes.push(x, y, w, h);
+        break;
       }
-      tx.renderable = free;
-      if (free) boxes.push(x, y, w, h);
     }
   }
 
@@ -659,7 +664,9 @@ export class MapView {
       const st = s.stats[c.id];
       if (!c.alive || st.labelCells < 12) continue;
       const name = countryName(c, lang).toLocaleUpperCase(lang);
-      const size = Math.max(10, Math.min(90, (st.labelW * CELL * 0.9) / Math.max(4, name.length) * 1.22));
+      const len = Math.max(4, name.length), most = Math.max(10, Math.min(90, (st.labelW * CELL * 0.9) / len * 1.22));
+      const [lx, ly, room] = labelSpot(s, c.id, st.labelX, st.labelY, st.labelW, len);
+      const size = Math.max(10, most * 0.62, Math.min(most, (room * CELL) / (len * GLYPH)));
       let tx = this.labelPool[k];
       if (!tx) {
         tx = new Text({ text: '', style: { fontFamily: MAP_FONT, fill: INK, align: 'center' } });
@@ -672,7 +679,6 @@ export class MapView {
       if (tx.text !== name) tx.text = name;
       if (labelSize.get(tx) !== size) { labelSize.set(tx, size); this.labelZoom = -1; }
       mineLabel.set(tx, c.id === s.player);
-      const [lx, ly] = labelSpot(s, c.id, st.labelX, st.labelY);
       tx.position.set(lx * CELL, ly * CELL);
       k++;
     }
@@ -911,27 +917,33 @@ function modeColors(s: GameState, mode: MapMode): RGB[] | null {
   });
 }
 
+const GLYPH = 0.8; // Breite eines Großbuchstabens samt Abstand, im Verhältnis zur Schriftgröße
 /**
- * Der Schwerpunkt einer Fläche liegt bei gebogenen Ländern (Norwegen, Chile) oft im Nachbarland.
- * Dann den Namen auf die nächste eigene Zelle setzen.
+ * Platz für den Ländernamen: die Zeile, in der das Land breit genug ist, nah am Schwerpunkt und nicht auf der Hauptstadt,
+ * wo Stern, Name und Truppen stehen. Liefert Mitte und nutzbare Breite in Zellen.
  */
-function labelSpot(s: GameState, c: number, x: number, y: number): [number, number] {
-  const { W, H } = s;
-  const cx = Math.floor(x), cy = Math.floor(y);
+function labelSpot(s: GameState, c: number, x: number, y: number, width: number, len: number): [number, number, number] {
+  const { W, H } = s, reach = Math.max(4, Math.ceil(width * 0.6)), cap = s.countries[c].capital, capX = cap % W, capY = (cap / W) | 0;
   const own = (xx: number, yy: number) => yy >= 0 && yy < H && s.owner[yy * W + ((xx % W) + W) % W] === c;
-  if (own(cx, cy)) return [x, y];
-  for (let r = 1; r <= 20; r++) {
-    let best: [number, number] | null = null, bestD = Infinity;
-    for (let dy = -r; dy <= r; dy++) {
-      for (let dx = -r; dx <= r; dx++) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || !own(cx + dx, cy + dy)) continue;
-        const d = dx * dx + dy * dy;
-        if (d < bestD) { bestD = d; best = [cx + dx + 0.5, cy + dy + 0.5]; }
-      }
+  const cx = Math.floor(x), cy = Math.floor(y);
+  let best: [number, number, number] = [x, y, width], bestV = 0;
+  for (let yy = Math.max(1, cy - reach); yy <= Math.min(H - 2, cy + reach); yy++) {
+    for (let a = cx - reach; a <= cx + reach; a++) {
+      if (!own(a, yy)) continue;
+      let b = a; while (b < cx + reach && own(b + 1, yy)) b++;
+      const run = b - a + 1, mid = (a + b + 1) / 2;
+      // die Zeilen darüber und darunter zählen mit, sonst ragt die Schrift in enge Stellen
+      const lift = Math.max(1, Math.round(Math.min(run, width) / len / 1.5));
+      let in3 = 0; for (let q = a; q <= b; q++) in3 += Number(own(q, yy - lift)) + Number(own(q, yy + lift));
+      const room = run * (0.4 + 0.3 * (in3 / run)), tall = Math.max(1, room / len), half = Math.min(room, width) / 2 + 1;
+      let dx = Math.abs(((capX + 0.5 - mid + W * 1.5) % W) - W / 2); if (dx > W / 2) dx = W - dx;
+      const near = capY - yy, onCap = dx < half && near < tall + 1 && near > -tall - 2.5;
+      const v = Math.min(room, width * 0.95) * (1 - 0.45 * Math.min(1, Math.hypot(yy + 0.5 - y, (mid - x) * 0.5) / reach)) * (onCap ? 0.6 : 1);
+      if (v > bestV) { bestV = v; best = [mid, yy + 0.5, room]; }
+      a = b;
     }
-    if (best) return best;
   }
-  return [x, y];
+  return best;
 }
 
 /** Farben der diplomatischen Karte (siehe Legende in main.ts: DIPLO_LEGEND). */
