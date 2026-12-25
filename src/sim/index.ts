@@ -51,4 +51,5 @@ export { AMBITIONS, ambitionDef, ambitionProgress, chooseAmbition, rivalOf } fro
 export { AID_SHARE, aidCost, hegemon } from './crisis';
 export { PERKS } from './mods';
 export { INSIGHTS, INSIGHT_SHARE, hasInsight, insightProgress } from './insight';
+export { STORIES, hasSequel, storyDef } from './story';
 export { OCC, OCC_IDS, SETTLED, foreignShare, settledShare } from './occupation';

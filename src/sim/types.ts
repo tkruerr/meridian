@@ -354,6 +354,8 @@ export interface GameState {
   dilemma?: { kind: string; other: number; until: number }; // offene Entscheidung des Spielers
   nextDilemma?: number;
   lastDilemma?: string;
+  story?: { kind: string; other: number; day: number }; // vorgemerkte Fortsetzung (story.ts)
+  told?: string[]; // schon erzählte Geschichten
   relSeed?: number; // legt die Grundhaltungen der Länder zueinander fest
   relief?: Uint8Array; // Gelände, siehe Scenario
   settled?: Uint8Array; // je Zelle: wie weit sich besetztes Land lebender Länder eingelebt hat (occupation.ts)
