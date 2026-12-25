@@ -33,7 +33,8 @@ import { FEATURES, FEATURE_GAP, featureTip } from './ui/tips';
 import { bestStars, challengeList, challengeText, keepStars, starsHtml } from './ui/challenge';
 import { createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone } from 'lucide';
 import { loadScenario } from './data/scenario';
-import { MapView, MAP_MODES, armySpot, armyRadius, CELL, DIPLO, HEAT, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
+import { mapThumb } from './ui/mapthumb';
+import { MapView, MAP_MODES, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
@@ -1609,7 +1610,7 @@ function dock(): string {
   return WINDOWS.map((w, i) => { const tip = esc(`${t('w_' + w)} (F${i + 1})`); return `<button data-a="win" data-v="${i}" aria-pressed="${win === w}" title="${tip}" aria-label="${tip}">${icon(W_ICON[w] as keyof typeof ICONS)}<span>${esc(t('w_' + w))}</span>${windowAlert(w, s) ? '<i class="dot"></i>' : ''}</button>`; }).join('');
 }
 function modeMenuHtml(): string {
-  return `<div class="modes" role="menu"><b>${esc(t('mapMode'))} (L)</b>${MAP_MODES.map((m, i) => ((m === 'diplomacy' && s.player < 0) || (!s.cities && m !== 'political' && m !== 'diplomacy') ? '' : `<button data-a="mapMode" data-v="${i}" aria-pressed="${view.mode === m}">${esc(t('mm_' + m))}</button>`)).join('')}</div>`;
+  return `<div class="modes" role="menu"><b>${esc(t('mapMode'))} (L)</b>${MAP_MODES.map((m, i) => ((m === 'diplomacy' && s.player < 0) || (!s.cities && m !== 'political' && m !== 'diplomacy') ? '' : `<button data-a="mapMode" data-v="${i}" aria-pressed="${view.mode === m}"><img alt="" src="${mapThumb(s, m, { look: modeLook, relief: RELIEF_COLORS, res: RES_COLORS })}">${esc(t('mm_' + m))}</button>`)).join('')}</div>`;
 }
 /** Legende der neuen Kartenansichten. */
 function mapLegend(): string {

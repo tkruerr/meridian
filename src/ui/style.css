@@ -630,3 +630,5 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 .win ul.cities li{grid-template-columns:86px minmax(130px,1fr) auto}.win ul.cities>li>.art{width:86px;height:50px;object-fit:cover;border-radius:2px;grid-row:span 2;align-self:start}.win ul.cities>li>.art.none{height:1px}
 @media (max-width:640px){.win ul.cities li{grid-template-columns:86px 1fr;gap:6px 12px}.win ul.cities>li>.art{grid-row:auto;align-self:center}.win ul.cities .chips{grid-column:1/-1}}
 .seat{position:relative;overflow:hidden}.seat>svg:not(.i){position:absolute;inset:0;fill:#26385a}.seat svg.i{position:absolute;right:3px;bottom:3px;width:18px;height:18px;padding:2px;border-radius:2px;background:#0c1423}
+.modes{min-width:214px;overflow:auto;max-height:calc(100% - var(--topH,64px) - 12px)}.modes button{justify-content:flex-start;gap:12px;padding:4px 10px 4px 5px;font-size:15px}.modes img{width:78px;height:44px;border-radius:2px;display:block;box-shadow:0 0 0 1px var(--line)}.modes button[aria-pressed=true] img{box-shadow:0 0 0 1px var(--gold)}
+@media (max-width:640px){.modes{max-height:calc(100% - var(--topH,64px) - var(--foot,60px) - 12px)}}

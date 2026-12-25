@@ -601,7 +601,7 @@ export class MapView {
     const diplo = this.timed() ? Math.floor(s.day / 10) : -1;
     const all = this.drawnWar !== s.warVersion || this.drawnOwner < 0; // Kriege ändern auch, was als besetzt gilt
     if (all || this.drawnSel !== this.selectedCountry || this.drawnPlayer !== s.player || this.drawnMode !== this.mode || this.drawnDiplo !== diplo) {
-      const special = this.mode === 'diplomacy' ? (s.player >= 0 ? diplomacyColors(s) : null) : modeColors(s, this.mode);
+      const special = modeLook(s, this.mode);
       this.land.setLook(s, { colors: special ?? s.countries.map((c) => c.color), fronts: !special && this.mode !== 'terrain', terrain: this.mode === 'terrain', selected: this.selectedCountry, player: s.player });
     }
     if (all || this.drawnOwner !== s.ownerVersion) this.land.setCells(s, all);
@@ -858,6 +858,8 @@ export function leagueColors(s: GameState): RGB[] {
 }
 
 /** Länderfarben der Ansichten Rohstoffe, Stabilität und Technik; null = normale Farben. */
+/** Länderfarben einer Kartenansicht; null, wenn die normalen gelten. */
+export const modeLook = (s: GameState, mode: MapMode): RGB[] | null => (mode === 'diplomacy' ? (s.player >= 0 ? diplomacyColors(s) : null) : modeColors(s, mode));
 function modeColors(s: GameState, mode: MapMode): RGB[] | null {
   if (mode === 'resources') return s.countries.map((c) => c.color.map((v) => 120 + v * 0.35) as RGB);
   if (mode === 'leagues') {
