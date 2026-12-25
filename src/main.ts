@@ -2,6 +2,7 @@ import type { AllianceAnswer } from './sim';
 import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { MapView, MAP_MODES, armyPos, armyRadius, CELL, DIPLO, HEAT, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
+import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
 import { STRIKES, WINDOWS, W_ICON, U_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
@@ -110,8 +111,8 @@ let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-25';
-const NEWS_COUNT = 8;
+const NEWS_ID = '2026-12-25b';
+const NEWS_COUNT = 9;
 let newsOpen = (() => { try { return localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -308,6 +309,14 @@ function handleEvents(evs: GameEvent[]) {
         if (e.by === p) { key = !e.ok ? 'ev_spyFail' : e.tech ? 'ev_spyTech' : 'ev_spyOk'; ids = { c: e.target }; keys = { op: 'op_' + e.op, ...(e.tech ? { tech: 'tech_' + e.tech } : {}) }; cls = e.ok ? 'good' : 'bad'; }
         else if (e.target === p) { key = e.ok ? 'ev_spyHit' : 'ev_spyOnUs'; if (!e.ok) ids = { c: e.by }; keys = { op: 'op_' + e.op }; cls = e.ok ? 'bad' : 'good'; }
         break;
+      case 'op':
+        if (e.by === p) { key = 'ev_op'; keys = { o: 'o_' + e.op }; cls = 'good'; }
+        else if (e.target === p) { key = 'ev_opUs'; ids = { c: e.by }; keys = { o: 'o_' + e.op }; cls = 'bad'; }
+        break;
+      case 'pocket':
+        if (e.owner === p) { key = e.by < 0 ? 'ev_cutUs' : 'ev_pocketUs'; ids = e.by < 0 ? {} : { c: e.by }; gold = e.men; cls = 'bad'; }
+        else if (e.by === p || (e.by < 0 && p >= 0 && atWar(s, p, e.owner))) { key = e.by < 0 ? 'ev_cutFoe' : 'ev_pocketFoe'; ids = { c: e.owner }; gold = e.men; cls = 'good'; }
+        break;
       case 'strikeHome': if (e.country === p) { key = 'ev_generalStrike'; gold = e.gold; cls = 'bad'; } break;
       case 'motion': key = 'ev_motion'; raw = { m: `motion:${e.kind}:${e.target}` }; cls = e.target === p && e.kind === 'sanction' ? 'bad' : ''; break;
       case 'resolution': key = e.passed ? 'ev_passed' : 'ev_failed'; raw = { m: `motion:${e.kind}:${e.target}` }; cls = e.target === p && e.kind === 'sanction' && e.passed ? 'bad' : ''; break;
@@ -386,6 +395,8 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'tradeRejected': return e.from === p ? 'deny' : null;
     case 'strike': return e.by === p ? 'battle' : e.on === p || e.kind === 'nuke' ? 'alarm' : null;
     case 'spy': return e.by === p ? (e.ok ? 'triumph' : 'deny') : e.target === p ? 'alarm' : null;
+    case 'op': return e.by === p ? 'battle' : e.target === p ? 'alarm' : null;
+    case 'pocket': return e.by === p ? 'triumph' : e.owner === p ? 'alarm' : null;
     case 'strikeHome': return e.country === p ? 'alarm' : null;
     case 'motion': return 'notify';
     case 'mission': return 'triumph';
@@ -802,6 +813,7 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
         lines.push(esc(kinds.map(([u, n]) => (n > 1 ? `${n} × ` : '') + t('u_' + u)).join(', ') + (xp >= 0.05 ? ` · ${t('xp')} ${Math.round(xp * 100)} %` : '')));
         for (const x of stack) if (x.gen) lines.push(`★ ${esc(x.gen.name)}, ${esc(t('gt_' + x.gen.trait))} (${esc(t('genLevel', { n: generalLevel(x.gen.xp) }))})`);
       }
+      if (stack.length === 1) lines.push(...armyState(winCtx(), a));
       if (a.auto) lines.push(esc(t('tipAuto')));
     }
     if (o !== 0xffff && (army < 0 || s.armies.find((x) => x.id === army)!.owner !== o)) {
@@ -922,6 +934,7 @@ function act(a: string, v: number) {
     case 'projects': projOpen = !projOpen; break;
     case 'armyList': armyListOpen = !armyListOpen; break;
     case 'selArmy': { const a = s.armies.find((x) => x.id === v && x.owner === p); if (a) { selected.clear(); selected.add(a.id); view.selectedCountry = -1; audio.play('select'); centerOn(a.cell); } break; }
+    case 'goArmy': { const a = s.armies.find((x) => x.id === v); if (a) { if (a.owner === p) { selected.clear(); selected.add(a.id); } view.selectedCountry = a.owner === p ? -1 : a.owner; view.invalidate(); centerOn(a.cell); } break; }
     case 'tribute': applyCommand(s, p, { t: 'demandTribute', target: v }); break;
     case 'incite': applyCommand(s, p, { t: 'incite', target: v }); break;
     case 'subsidize': applyCommand(s, p, { t: 'subsidize', target: v }); break;
@@ -1292,7 +1305,7 @@ function startPanel(): string {
   return `<div class="start">${c < 0 ? '<h1><img src="./logo/meridian-dunkel.svg" alt="meridian" class="logo"></h1>' : ''}<p>${esc(c >= 0 ? t('picked', { name: name(c), pop: fmt(s.stats[c].pop), income: fmt(s.stats[c].income) }) : t('pick'))}${d ? ` <b class="diff ${d}">${esc(t('diff_' + d))}</b>` : ''}</p>
     ${c < 0 && easy.length ? `<p class="hint">${esc(t('easyPick'))}</p><div class="row">${easy.map((i) => `<button data-a="pick" data-v="${i}">${esc(name(i))}</button>`).join('')}</div>` : ''}
     ${c >= 0 ? goalPicker(c) + `<div class="row"><button data-a="play" data-v="${c}" aria-pressed="true">${icon('Play')}${esc(t('play', { name: name(c) }))}</button></div>` : ''}
-    ${c < 0 && newsOpen ? `<div class="news"><h3>${icon('Lightbulb')}${esc(t('newsTitle'))}</h3><ul>${Array.from({ length: NEWS_COUNT }, (_, i) => `<li>${esc(t('news' + (i + 1)))}</li>`).join('')}</ul><div class="row"><button data-a="newsOk">${esc(t('introOk'))}</button></div></div>` : ''}
+    ${c < 0 && newsOpen ? `<div class="news"><h3>${icon('Lightbulb')}${esc(t('newsTitle'))}</h3><ul>${Array.from({ length: NEWS_COUNT }, (_, i) => `<li>${esc(t('news' + i))}</li>`).join('')}</ul><div class="row"><button data-a="newsOk">${esc(t('introOk'))}</button></div></div>` : ''}
     <div class="row"><button data-a="watch">${esc(t('watch'))}</button>${saves.some((e) => e.kind !== 'backup') ? `<button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>` : ''}</div>${c < 0 ? `<p class="hint">${esc(t(touchUI() ? 'startHelpT' : 'startHelp'))}</p>` : ''}</div>`;
 }
 
@@ -1428,7 +1441,7 @@ function sidePanel(): string {
     const men = list.reduce((x, a) => x + a.strength, 0);
     out.push(`<h2>${icon('Shield')}${esc(t(list.length === 1 ? 'army1' : 'armies', { n: list.length, men: fmt(men) }))}</h2><p class="hint">${esc(t(touchUI() ? 'armyHintT' : 'armyHint'))}</p>
       <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t('autoHint'))}">${icon('Swords')}${esc(t('auto'))}</button></div>
-      <div class="row"><button data-a="merge" ${list.length < 2 ? 'disabled' : ''}>${esc(t('merge'))}</button><button data-a="split">${esc(t('split'))}</button><button data-a="disband">${esc(t('disband'))}</button><button data-a="stop">${esc(t('stop'))}</button><button data-a="deselect">${esc(t('deselect'))}</button></div>${focusRow(list)}${s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : ''}`);
+      <div class="row"><button data-a="merge" ${list.length < 2 ? 'disabled' : ''}>${esc(t('merge'))}</button><button data-a="split">${esc(t('split'))}</button><button data-a="disband">${esc(t('disband'))}</button><button data-a="stop">${esc(t('stop'))}</button><button data-a="deselect">${esc(t('deselect'))}</button></div>${focusRow(list)}${s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : ''}${frontPanel(winCtx(), list)}`);
   }
   const c = view.selectedCountry;
   if (c >= 0) {
@@ -1446,7 +1459,7 @@ function sidePanel(): string {
     if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>${unrestHint(c)}`);
     else if (started && p >= 0) {
       if (c === p) out.push(`<div class="row">${recruitButton(p)}${kindButtons(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div>${projectList(p)}`);
-      else out.push(diploButtons(c), foreignButtons(winCtx(), c));
+      else out.push(diploButtons(c), frontAgainst(winCtx(), c), foreignButtons(winCtx(), c));
     }
   } else if (started && p >= 0 && !selected.size) {
     out.push(situation());
@@ -1493,7 +1506,7 @@ function unrestHint(c: number): string {
 
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId }[] = [];
+  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = frontSituation(s);
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   for (const x of s.countries) {
     if (x.alive || x.unrestFrom !== p || (x.unrestUntil ?? -1) <= s.day) continue;
@@ -1578,7 +1591,7 @@ function situation(): string {
   if (canInvest(s, p) && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
   if (!k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });
   if (!items.length) return '';
-  const rows = items.slice(0, 7).map((x) => x.w ? `<li class="${x.cls}"><button class="link" data-a="win" data-v="${WINDOWS.indexOf(x.w)}">${esc(x.text)}</button></li>` : x.c !== undefined
+  const rows = items.slice(0, 7).map((x) => x.a !== undefined ? `<li class="${x.cls}"><button class="link" data-a="goArmy" data-v="${x.a}">${esc(x.text)}</button></li>` : x.w ? `<li class="${x.cls}"><button class="link" data-a="win" data-v="${WINDOWS.indexOf(x.w)}">${esc(x.text)}</button></li>` : x.c !== undefined
     ? `<li class="${x.cls}"><button class="link" data-a="pick" data-v="${x.c}">${esc(x.text)}</button></li>`
     : `<li class="${x.cls}">${esc(x.text)}</li>`).join('');
   return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2><ul class="sit">${rows}</ul>`;

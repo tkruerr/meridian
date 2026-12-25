@@ -17,6 +17,7 @@ import { atWar, coreCount, enemiesOf, hasAccess, isCore } from './state';
 import { NONE } from './types';
 import { rebuildWarMatrix, updateGeography, updateStats } from './state';
 import type { Army, GameState } from './types';
+import { frontStep } from './front';
 import { DIRS8, neighbor } from './grid';
 import { cityStep, recordSupply, supplyRatio } from './cities';
 import { mods, refreshMods } from './mods';
@@ -37,6 +38,7 @@ export function tick(s: GameState): void {
   moveStep(s);
   battleStep(s);
   siegeStep(s);
+  if (s.cities) frontStep(s);
   if (s.day % DEFEND_INTERVAL === 0) defendStep(s);
   if (s.day % FLIP_INTERVAL === 0) flipStep(s);
   expelStep(s);
@@ -146,7 +148,7 @@ export function economyStep(s: GameState): void {
 export function reinforceStep(s: GameState): void {
   const step = ARMY_SIZE * REINFORCE_PER_DAY;
   for (const a of s.armies) {
-    if (a.strength >= ARMY_SIZE || a.battle || a.retreating || a.siege) continue;
+    if (a.strength >= ARMY_SIZE || a.battle || a.retreating || a.siege || a.cut) continue;
     if (isFleet(a) ? !nearHome(s, a) : !isCore(s, a.cell, a.owner)) continue;
     const c = s.countries[a.owner];
     const men = Math.min(step, ARMY_SIZE - a.strength, c.manpower);

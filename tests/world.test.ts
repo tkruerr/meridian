@@ -11,6 +11,7 @@ import { MISSIONS } from '../src/sim/missions';
 import { MORE_DILEMMAS } from '../src/sim/dilemma-more';
 import { grantTech } from '../src/sim/tech';
 import { deWorld, enWorld } from '../src/ui/i18n-world';
+import { deFront, enFront } from '../src/ui/i18n-front';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const meta = read('modern');
@@ -203,6 +204,6 @@ describe('Texte', () => {
       ...MOD_KEYS.map((x) => 'fx_' + x), ...ACHIEVEMENTS.flatMap((x) => ['a_' + x.id, 'ad_' + x.id]), ...START_MODES.flatMap((x) => ['mode_' + x, 'modeDesc_' + x]),
       ...MISSIONS.map((x) => 'mi_' + x.id), ...MORE_DILEMMAS.flatMap((x) => ['dl_', 'dlt_', 'dl0_', 'dl1_'].map((k) => k + x.kind)), ...MORE_DILEMMAS.flatMap((x) => [...Object.keys(x.a), ...Object.keys(x.b)].map((k) => 'ex_' + k)),
     ];
-    for (const table of [deWorld, enWorld] as Record<string, string>[]) expect(need.filter((k) => !table[k])).toEqual([]);
+    for (const table of [{ ...deWorld, ...deFront }, { ...enWorld, ...enFront }] as Record<string, string>[]) expect(need.filter((k) => !table[k])).toEqual([]);
   });
 });

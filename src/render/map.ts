@@ -434,6 +434,7 @@ export class MapView {
       // Dunkle Scheibe mit Kern in Landesfarbe: auf jedem Land sichtbar, auch auf dem eigenen
       armyShape(g, a, x, y, r).fill({ color: fill, alpha }).stroke({ color: mine ? 0xffffff : 0x0b1520, width: mine ? Math.max(1.6, r * 0.3) : Math.max(1, r * 0.25), alpha });
       if (a.gen && scale > (mine ? 0.25 : 2.2)) g.star(x, y - r * 1.55, 5, r * 0.62).fill({ color: 0xffd34a, alpha }).stroke({ color: 0x0b1520, width: r * 0.12 });
+      if (a.cut) g.circle(x, y, r + 5).stroke({ color: 0xffb02e, width: 2, alpha: 0.9 }); // eingekesselt
       if (a.battle) g.circle(x, y, r + 3).stroke({ color: 0xff4a2e, width: 2 });
       // Balken unter der Armee: Länge = Stärke (volle Armee = voller Balken), Farbe = Moral
       if (scale > 0.25 && (mine || a.battle || sel.has(a.id))) {
