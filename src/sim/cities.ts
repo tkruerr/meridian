@@ -37,22 +37,44 @@ export function citiesOf(s: GameState, c: number): number[] {
 }
 
 const coast = new WeakMap<City[], Int32Array>();
-/** Meereszelle vor der Stadt oder -1 (Binnenstadt). */
+const HARBOR_RANGE = 3; // Zellen (≈ 130 km): Flusshäfen wie Hamburg oder London zählen mit
+const SEA_MIN = 100; // kleinere Gewässer sind Binnenseen ohne Weg aufs Meer
+/** Nächste Meereszelle vor der Stadt oder -1 (Binnenstadt). */
 export function harborCell(s: GameState, i: number): number {
   const list = s.cities!;
   let m = coast.get(list);
   if (!m) {
+    const sea = openSea(s);
     m = new Int32Array(list.length).fill(-1);
     list.forEach((c, k) => {
       const x = c.cell % s.W, y = (c.cell / s.W) | 0;
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-        const j = (y + dy) * s.W + ((x + dx + s.W) % s.W);
-        if (m![k] < 0 && y + dy >= 0 && y + dy < s.H && s.terrain[j] === 0) m![k] = j;
+      const cos = Math.max(0.2, Math.cos((0.5 - (y + 0.5) / s.H) * Math.PI)); // Zellen werden zu den Polen hin schmaler
+      const wide = Math.ceil(HARBOR_RANGE / cos);
+      let best = Infinity;
+      for (let dy = -HARBOR_RANGE; dy <= HARBOR_RANGE; dy++) for (let dx = -wide; dx <= wide; dx++) {
+        if (y + dy < 0 || y + dy >= s.H) continue;
+        const j = (y + dy) * s.W + ((x + dx + s.W) % s.W), d = dx * dx * cos * cos + dy * dy;
+        if (d < best && d <= HARBOR_RANGE * HARBOR_RANGE && sea[j]) { best = d; m![k] = j; }
       }
     });
     coast.set(list, m);
   }
   return m[i];
+}
+/** Wasserzellen, die zu einem großen Gewässer gehören. */
+function openSea(s: GameState): Uint8Array {
+  const { W, H, terrain } = s, out = new Uint8Array(W * H), seen = new Uint8Array(W * H);
+  for (let start = 0; start < W * H; start++) {
+    if (terrain[start] || seen[start]) continue;
+    const part = [start];
+    seen[start] = 1;
+    for (let q = 0; q < part.length; q++) {
+      const c = part[q], x = c % W, y = (c / W) | 0;
+      for (const n of [y * W + ((x + 1) % W), y * W + ((x - 1 + W) % W), y > 0 ? c - W : -1, y < H - 1 ? c + W : -1]) if (n >= 0 && !terrain[n] && !seen[n]) { seen[n] = 1; part.push(n); }
+    }
+    if (part.length >= SEA_MIN) for (const c of part) out[c] = 1;
+  }
+  return out;
 }
 
 /** Festungsstufe der Stadt auf dieser Zelle. */

@@ -23,6 +23,8 @@ npm run data:fetch && npm run data:build   # Weltdaten neu bauen (optional)
 | Alle Armeen / nächste untätige Armee | A / N |
 | Zur Hauptstadt | H |
 | Diplomatische Karte | D |
+| Kartenansicht wechseln | L |
+| Fenster (Forschung, Städte, Handel, Staat, Militär, Geheimdienst, Weltrat, Weltwunder, Aufträge) | F1 bis F9 oder Leiste links |
 | Pause, Tempo | Leertaste, 1–4 |
 | Abwählen, zurück zur Übersicht | Esc (zweimal) |
 | Stumm | M |
@@ -72,6 +74,28 @@ Statt besetztes Land zu behalten, kannst du im Krieg „Land gegen Gold“ anbie
 
 Nachbarn sind auch Länder, die nur eine schmale Meerenge trennt (bis etwa 270 km offenes Meer), etwa Japan und Korea oder Großbritannien und Frankreich. So führen auch Inselstaaten Kriege, fordern Tribut und suchen Bündnisse; Armeen setzen über das Meer über.
 
+### Forschung, Städte und Handel
+
+Die 32 Technologien stehen in vier Zweigen. Ein Klick auf eine ferne Technologie merkt alle Zwischenschritte vor; ohne Auswahl forscht dein Land an der billigsten weiter. Ein höheres Forschungsbudget kostet Einkommen. Was viele Länder schon können, ist billiger.
+
+793 Städte liegen auf der Karte. Jede lässt sich mit Fabrik, Kaserne, Festung, Universität, Hafen (nur in Meeresnähe) und Flugplatz in je drei Stufen ausbauen, höchstens drei Baustellen gleichzeitig. Festungsstädte fallen erst nach 12 Belagerungstagen je Stufe. Wird eine Stadt erobert, verliert jedes Gebäude eine Stufe.
+
+Vier Rohstoffe kommen aus Vorkommen auf der Karte: Nahrung (sonst sinken Stabilität und Nachschub), Öl (Panzer, Schiffe, Flugzeuge), Eisen (schweres Gerät) und Seltene Erden (Forschung). Fehlt etwas, kaufst du es von einem Land mit Überschuss. Handelsabkommen bringen beiden Seiten Gold und brauchen eine Beziehung ab +5.
+
+### Staat und Stabilität
+
+Steuern, Wehrform und Staatskurs sind Abwägungen zwischen Einkommen, Truppen und Stabilität. Stabilität über 60 bringt Einkommen, darunter kostet sie. Unter 40 steigt die Aufstandsgefahr, unter 15 droht ein Generalstreik. Kriegsmüdigkeit, Überdehnung, Hunger, Schulden und Seeblockaden drücken sie.
+
+### Truppengattungen und Fernwaffen
+
+Gebirgsjäger, Artillerie, Panzer und Flotten kommen mit ihrer Technologie. Zwei verschiedene Landgattungen nebeneinander kämpfen 10 % stärker, das Gelände zählt mit, und Kampferfahrung bringt bis zu 25 %. Generäle geben einer Armee eine Eigenschaft und steigen mit jedem Kampftag auf. Flotten versenken Transporte und blockieren Häfen. Geschwader starten von Flugplätzen, Raketen reichen rund 5000 km. Wer eine Atomwaffe einsetzt, hat die Welt gegen sich.
+
+### Geheimdienst, Weltrat, Weltwunder, Aufträge
+
+Agenten stehlen Technologien, sabotieren, stiften Unruhe oder schaden dem Ruf eines Landes. Der Weltrat stimmt regelmäßig ab; du kannst Stimmen werben und selbst Anträge stellen. Acht Weltwunder gibt es je nur einmal; wer ein Land erobert, übernimmt seine Wunder. Drei laufende Aufträge bringen Belohnungen, 32 Erfolge bleiben über alle Spiele erhalten.
+
+Auch die Computergegner nutzen das alles.
+
 ### Diplomatie
 
 Du kannst bis zu drei kleineren Ländern die Unabhängigkeit garantieren. Greift jemand ein garantiertes Land an, trittst du dem Krieg automatisch bei; das schreckt Angreifer ab und verbessert die Beziehung. Wer sein eigenes Schutzland angreift, verliert die Garantie und viel Ansehen. Auch KI-Länder garantieren ihre kleinen Nachbarn, sobald nebenan ein bedrohliches Land wächst; wer aggressiv erobert, stößt so schnell auf Schutzmächte.
@@ -84,7 +108,9 @@ Vasallen lassen sich nach 3 Jahren eingliedern, solange sie keine eigenen Kriege
 
 ### Welt und Siegziele
 
-Ab dem zweiten Jahr kann einmal im Jahr ein Weltereignis eintreten, das ein Jahr dauert: eine Weltwirtschaftskrise (−15 % Einkommen für alle), eine Seuche (40 % der Rekruten verloren, halber Nachschub) oder ein Aufschwung auf einem Kontinent (+15 % Einkommen dort). Die „Lage“ zeigt, was gerade gilt.
+Vor dem Start wählst du das Startszenario: Heutige Welt, Gleiche Chancen (alle Länder gleich reich), Pulverfass (verfeindete Nachbarn) oder Nahe Zukunft (viele Technologien von Beginn an). Beim Wettlauf zum Mond gewinnt, wer zuerst die Mondbasis erforscht; beim Ziel Weltwunder brauchst du drei Wunder zugleich.
+
+Ab dem zweiten Jahr kann einmal im Jahr ein Weltereignis eintreten, das ein Jahr dauert: eine Weltwirtschaftskrise (−15 % Einkommen für alle), eine Seuche (40 % der Rekruten verloren, halber Nachschub) oder ein Aufschwung auf einem Kontinent (+15 % Einkommen dort). Dazu kommen Ölkrise, Dürre, Piraten und ein Zeitalter der Entdeckungen. Die „Lage“ zeigt, was gerade gilt.
 
 Siegziele Vorherrschaft (40 % der Welt) und Kontinent müssen gehalten werden: ein Jahr beziehungsweise 90 Tage. Beim Kontinentziel zeigt die „Lage“ ab der Hälfte, wer noch Land hält, das dir fehlt. Beim Wohlstandsziel nennt sie, wer gerade das höchste Einkommen hat. Während du die Vorherrschaft hältst, bleibt deine Bedrohung über der Koalitionsschwelle, und die Welt verbündet sich gegen dich.
 

@@ -3,10 +3,11 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, loadGame, saveGame, tick, PROJECTS, type Command } from '../src/sim';
+import { applyCommand, citiesOf, createGame, loadGame, saveGame, tick, BUILDINGS, COURSE_IDS, MOTIONS, PROJECTS, SPY_OPS, TECHS, UNIT_KINDS, WONDERS, type Command, type StrikeKind } from '../src/sim';
 
 it('Zufallsbefehle', () => {
-  const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')));
+  const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
+  const scn = buildScenario(read('modern'), read('modern-extras'));
   const out: string[] = [];
   for (const [seed, tag] of [[21, 'DEU'], [22, 'BRA'], [23, 'LUX'], [24, 'IND']] as const) {
     let s = createGame(scn, seed, { aiAggression: 1.6 });
@@ -20,7 +21,15 @@ it('Zufallsbefehle', () => {
         const target = nb.length && rnd(3) ? nb[rnd(nb.length)] : rnd(s.countries.length);
         const own = s.armies.filter((a) => a.owner === p);
         const army = own.length ? own[rnd(own.length)] : null;
+        const res = rnd(4) as 0 | 1 | 2 | 3, kind = (['air', 'missile', 'nuke'] as StrikeKind[])[rnd(3)], mine = citiesOf(s, p);
+        // Ab und zu Geld schenken, damit auch teure Befehle durchkommen
+        if (d % 60 === 0 && k === 0) s.countries[p].treasury += s.stats[p].income * 100;
         const cmds: Command[] = [
+          { t: 'research', id: TECHS[rnd(TECHS.length)].id }, { t: 'resBudget', level: rnd(4) }, { t: 'tax', v: rnd(4) - 1 }, { t: 'draft', v: rnd(4) - 1 }, { t: 'course', id: COURSE_IDS[rnd(COURSE_IDS.length)] },
+          { t: 'city', city: mine.length && rnd(4) ? mine[rnd(mine.length)] : rnd(900), b: BUILDINGS[rnd(BUILDINGS.length)] }, { t: 'general', id: army?.id ?? -1 }, { t: 'pact', target }, { t: 'deal', target, r: res, sell: rnd(2) === 0 },
+          { t: 'cancelTrade', target, r: rnd(5) - 1 }, { t: 'weapon', kind }, { t: 'strike', kind, cell: s.armies.length ? s.armies[rnd(s.armies.length)].cell : 0 }, { t: 'spy', target, op: SPY_OPS[rnd(SPY_OPS.length)] },
+          { t: 'vote', yes: rnd(2) === 0 }, { t: 'lobby' }, { t: 'motion', kind: MOTIONS[rnd(MOTIONS.length)], target }, { t: 'wonder', id: WONDERS[rnd(WONDERS.length)].id }, { t: 'swapMission', i: rnd(4) }, { t: 'dilemma', opt: rnd(2) },
+          { t: 'recruit', kind: UNIT_KINDS[rnd(UNIT_KINDS.length)] },
           { t: 'declareWar', target }, { t: 'offerPeace', target, terms: (['status', 'vassal', 'gold'] as const)[rnd(3)] },
           { t: 'acceptPeace', target }, { t: 'rejectPeace', target }, { t: 'proposeAlliance', target }, { t: 'breakAlliance', target },
           { t: 'improveRelations', target }, { t: 'independence' }, { t: 'guarantee', target }, { t: 'revokeGuarantee', target },

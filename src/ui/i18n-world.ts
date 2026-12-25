@@ -121,7 +121,6 @@ export const deWorld = {
   dl_volunteers: 'Freiwillige', dlt_volunteers: 'Tausende junge Leute wollen dienen.', dl0_volunteers: 'In die Armee', dl1_volunteers: 'In die Labore',
   dl_lottery: 'Staatslotterie', dlt_lottery: 'Eine Lotterie könnte die Kasse füllen.', dl0_lottery: 'Gewinne großzügig ausschütten', dl1_lottery: 'Das meiste behalten',
   keys2: 'Fenster: F1 bis F9 oder Leiste links. L wechselt die Kartenansicht.',
-  tip_world: 'Links öffnest du Forschung, Städte, Handel, Staat, Militär, Geheimdienst, Weltrat, Weltwunder und Aufträge.',
 };
 
 export const enWorld: typeof deWorld = {
@@ -231,5 +230,4 @@ export const enWorld: typeof deWorld = {
   dl_volunteers: 'Volunteers', dlt_volunteers: 'Thousands of young people want to serve.', dl0_volunteers: 'Into the army', dl1_volunteers: 'Into the labs',
   dl_lottery: 'State lottery', dlt_lottery: 'A lottery could fill the coffers.', dl0_lottery: 'Pay out generous prizes', dl1_lottery: 'Keep most of it',
   keys2: 'Windows: F1 to F9 or the bar on the left. L switches the map view.',
-  tip_world: 'On the left you open research, cities, trade, state, military, intelligence, the world council, wonders and missions.',
 };
