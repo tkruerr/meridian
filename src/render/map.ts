@@ -17,6 +17,7 @@ import { RIVER_NAMES } from '../data/rivers';
 import { TRAFFIC_ZOOM, drawTraffic } from './traffic';
 import { drawTrenches } from './trenches';
 import { cloth } from './flagcloth';
+import { LAUNCH_TIME, crafts, drawLaunch, drawOrbit, type Launch } from './orbit';
 import { RAISE_TIME, blastTime, drawRaise, drawStrike, type Blast } from './strikes';
 import { drawCityscape, drawDeposit, roadNet, type Road } from './cityscape';
 import { SeaLanes, drawLanes } from './sealanes';
@@ -65,6 +66,8 @@ export class MapView {
   private armyG = new Graphics();
   private selG = new Graphics();
   private markG = new Graphics();
+  private orbitG = new Graphics();
+  private launches: Launch[] = [];
   private badges = new Container();
   private badgePool: Text[] = [];
   private marks: Blast[] = [];
@@ -132,7 +135,7 @@ export class MapView {
 
     this.land = new TerrainLayer(s, CELL, this.app.renderer.name === 'canvas');
     this.seaLabels.alpha = 0.5;
-    this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG);
+    this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG, this.orbitG);
     this.viewport.addChildAt(this.landLabels, this.viewport.getChildIndex(this.frontG));
     this.viewport.addChildAt(this.brandBox, this.viewport.getChildIndex(this.armyG));
     this.applyQuality();
@@ -193,6 +196,7 @@ export class MapView {
     this.drawArmies(s, selectedArmies);
     this.drawFights(s);
     this.drawMarks();
+    this.drawSpace(s);
   }
 
   /** Ansichten, deren Farben sich mit der Zeit ändern (alle 10 Tage neu). */
@@ -205,6 +209,20 @@ export class MapView {
     if (from >= 0) { [fx, fy] = center(from, W); if (Math.abs(fx - x) > (W * CELL) / 2) fx += fx < x ? W * CELL : -W * CELL; }
     const flight = from >= 0 && from !== cell ? (kind === 'air' ? 1100 : 1400) : 0;
     this.marks.push({ x, y, fx, fy, flight, t: performance.now(), kind, shot });
+  }
+
+  /** Raketenstart an der Hauptstadt. */
+  markLaunch(cell: number, fail = false): void { const [x, y] = center(cell, this.worldW); this.launches.push({ x, y, t: performance.now(), fail }); }
+
+  /** Starts, Satelliten und Raumstationen aus dem Wettlauf ins All. */
+  private drawSpace(s: GameState): void {
+    const g = this.orbitG, now = performance.now(), scale = this.viewport.scale.x;
+    this.launches = this.launches.filter((m) => now - m.t < LAUNCH_TIME);
+    const list = s.space && !this.low && !this.hideArmies ? crafts(s.space.at, s.space.foe < 0 ? 0 : s.space.foeAt) : [];
+    if (!list.length && !this.launches.length && !g.visible) return;
+    g.clear(); g.visible = list.length + this.launches.length > 0;
+    if (list.length) drawOrbit(g, list, this.calm.matches ? 12 : now / 1000, this.worldW * CELL, s.H * CELL, Math.min(1.5, 0.85 + scale * 0.2) / scale);
+    for (const m of this.launches) drawLaunch(g, m, this.calm.matches ? 2400 : now - m.t, 1 / scale, Math.min(1.5, 0.8 + scale * 0.3));
   }
 
   /** Handelswege über See mit fahrenden Frachtern. */
