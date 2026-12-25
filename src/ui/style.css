@@ -474,3 +474,5 @@ body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
 .rolepick button.opt:has(.art){flex-direction:row;align-items:stretch}.rolepick button.opt .art{width:84px;height:auto;min-height:62px;flex:none;object-position:50% 50%}
 /* Offenes Fenster liegt über dem Protokoll: nicht halb verdeckt daneben stehen lassen */
 body:has(.win,.saves) .log{visibility:hidden}
+/* Spielstände mit Flagge des gespielten Landes */
+.saves ul>li:has(>.flag){display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.saves ul>li>.flag{flex:none;width:44px;height:33px}.saves ul>li>.flag+div{flex:1 1 180px}

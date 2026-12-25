@@ -1222,7 +1222,7 @@ function tagName(tag: string): string {
 
 function savesPanel(): string {
   const when = (iso: string) => new Date(iso).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { dateStyle: 'short', timeStyle: 'short' });
-  const items = saves.filter((e) => e.kind !== 'backup').map((e) => `<li><div><b>${esc(e.name)}</b>
+  const items = saves.filter((e) => e.kind !== 'backup').map((e) => `<li>${flagHtml(s.countries.find((c) => c.tag === e.player) ?? { tag: '', color: [34, 54, 79] }, 'big')}<div><b>${esc(e.name)}</b>
       <span class="hint">${esc(fdateIso(e.gameDate))}${e.player ? ' · ' + esc(tagName(e.player)) : ''} · ${esc(when(e.savedAt))} · v${esc(e.gameVersion)}</span></div>
       <div class="row"><button data-a="load" data-id="${esc(e.id)}">${icon('FolderOpen')}${esc(t('load'))}</button>
       <button data-a="export" data-id="${esc(e.id)}" title="${esc(t('export'))}" aria-label="${esc(t('export'))}">${icon('Download')}</button>
