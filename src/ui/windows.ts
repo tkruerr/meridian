@@ -1,7 +1,7 @@
 // Fenster der Erweiterung: Forschung, Städte, Handel, Staat, Militär, Geheimdienst, Weltrat, Weltwunder, Aufträge.
 // Reine Darstellung aus dem Spielstand. Knöpfe tragen ihren Befehl als data-cmd (siehe main.ts).
 
-import { artHtml } from './art';
+import { artHtml, headArt } from './art';
 import { flagHtml } from './flags';
 import {
   ACHIEVEMENTS, BUILDINGS, BUILD_SLOTS, COURSE_IDS, COURSES, DRAFT, MAX_LEVEL, MISSILE_MAX, MOTIONS, NUKE_MAX, RES_BUDGET, SPY_OPS, TAX, TECHS, TECH_BY_ID, TRAITS, UNITS, UNIT_KINDS, WONDERS, ARMY_SIZE, NONE,
@@ -95,7 +95,7 @@ function cityBuildings(c: WinCtx, i: number, wide: boolean): string {
     const cost = fmt(buildCost(s, p, i, b));
     const dots = `<span class="dots">${'●'.repeat(lvl)}${'○'.repeat(MAX_LEVEL - lvl)}</span>`;
     const tip = `${t('b_' + b)}: ${t('bd_' + b)}${why === 'max' ? '' : ' · ' + t('cost', { v: cost })}`;
-    const label = wide ? `${c.icon(B_ICON[b])}<span class="grow"><b>${esc(t('b_' + b))}</b><small>${esc(t('bd_' + b))}</small></span>${dots}<em>${esc(why === 'max' ? '✓' : cost)}</em>` : `${c.icon(B_ICON[b])}${dots}`;
+    const label = wide ? `${artHtml(b)}<span class="grow"><b>${esc(t('b_' + b))}</b><small>${esc(t('bd_' + b))}</small></span>${dots}<em>${esc(why === 'max' ? '✓' : cost)}</em>` : `${c.icon(B_ICON[b])}${dots}`;
     return cmdBtn(c, label, { t: 'city', city: i, b }, why ? t('bb_' + why) : '', tip, (wide ? 'bwide' : 'bchip') + (x.job?.b === b ? ' busy' : ''));
   }).join('');
 }
@@ -301,8 +301,10 @@ function missions(c: WinCtx): string {
 const BODY: Record<WindowId, (c: WinCtx) => string> = { research, cities, trade, state, military, spy, council, wonders, missions };
 export const W_ICON: Record<WindowId, string> = { research: 'FlaskConical', cities: 'Building2', trade: 'ArrowLeftRight', state: 'Scale', military: 'Swords', spy: 'Eye', council: 'Vote', wonders: 'Star', missions: 'ListChecks' };
 
+const W_ART: Record<WindowId, string> = { research: 'lab', cities: 'factory', trade: 'port', state: 'university', military: 'tank', spy: 'spy', council: 'summit', wonders: 'expo', missions: 'mtn' };
+
 export function windowHtml(id: WindowId, c: WinCtx): string {
-  return `<h2>${c.icon(W_ICON[id])}${c.esc(t('w_' + id))}<span class="grow"></span><button data-a="win" data-v="-1" aria-label="${c.esc(t('close'))}">${c.icon('X')}</button></h2><div class="winbody w-${id}">${BODY[id](c)}</div>`;
+  return `<h2>${headArt(W_ART[id])}${c.icon(W_ICON[id])}${c.esc(t('w_' + id))}<span class="grow"></span><button data-a="win" data-v="-1" aria-label="${c.esc(t('close'))}">${c.icon('X')}</button></h2><div class="winbody w-${id}">${BODY[id](c)}</div>`;
 }
 
 /** Wo wartet etwas auf den Spieler? (Punkt an der Leiste) */

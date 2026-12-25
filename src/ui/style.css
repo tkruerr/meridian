@@ -152,6 +152,10 @@ button.opt[aria-pressed=true] b,button.opt[aria-pressed=true] em{color:var(--gol
 .offer>p{flex:1 1 180px}.offer>button{flex:1 1 auto;justify-content:center}
 .offer.dilemma{flex-direction:column;align-items:stretch}
 .offer.dilemma>b{font:400 19px/1.2 var(--display)}
+.offer .topic{display:block;width:calc(100% + 28px);margin:-12px -14px 4px;height:112px;object-fit:cover;object-position:50% 62%}
+button.bwide .art{width:66px;height:42px}
+button.bwide:disabled .art{filter:saturate(.35) brightness(.72)}
+@media (max-height:700px){.offer .topic{height:76px}}
 .offer.dilemma button{text-align:left;justify-content:flex-start}
 .offer.aim{position:absolute;left:50%;top:var(--topH,64px);transform:translateX(-50%);border-top-color:var(--war);max-width:calc(100% - 20px)}
 .offer.aim svg.i{color:var(--war)}
@@ -348,3 +352,9 @@ button.busy{border-color:var(--gold)}
 .saves>.scene{margin:0!important}
 .start.over .scene{margin:-18px -18px 12px;width:calc(100% + 36px)}
 @media (max-width:640px){.art{width:76px;height:48px}.bulletin{height:150px}.bulletin h2{font-size:23px}}
+
+/* Bild am rechten Rand der Fensterleiste */
+.headart{position:absolute;right:0;top:0;bottom:0;width:min(330px,62%);background-size:cover;background-position:50% 58%;opacity:.62;-webkit-mask-image:linear-gradient(90deg,transparent,#000 60%);mask-image:linear-gradient(90deg,transparent,#000 60%);pointer-events:none}
+.win[data-w=spy] .headart{background-position:50% 38%}
+.win>h2{min-height:64px}.win>h2>*:not(.headart){position:relative}
+.win>h2>button{background:rgba(6,13,25,.6)}
