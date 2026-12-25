@@ -283,6 +283,11 @@ export interface Alliance {
 
 export type MottoId = 'work' | 'unity' | 'guard' | 'mind';
 export interface YearMark { rank: number; cells: number; income: number; army: number; techs: number }
+export type PinchAct = 'yield' | 'route' | 'back' | 'wait';
+export type SqueezeAim = 'repar' | 'allies' | 'disarm';
+export type SqueezeAnswer = 'bear' | 'aid' | 'let' | 'buy' | 'warn';
+/** Handelskrieg des Spielers, siehe tradewar.ts. p: Druck 0…100; grip, cost: Einbußen des Gegners und eigene; leak: Lieferant (-1: keiner mehr). */
+export interface Squeeze { foe: number; aim: SqueezeAim; since: number; p: number; helpers: number[]; grip: number; cost: number; hit?: boolean; hurt?: boolean; leak?: number; ask?: { kind: 'hit' | 'leak'; until: number } }
 export type ShowdownStake = 'border' | 'market' | 'sphere';
 /** Machtprobe mit `foe`; `nerve` ist seine verborgene Entschlossenheit. */
 export interface Showdown { foe: number; stake: ShowdownStake; third: number; round: number; nerve: number; since: number; until: number; scouted?: boolean; noDeal?: boolean }
@@ -356,6 +361,8 @@ export type GameEvent =
   | { type: 'clash'; how: 'start' | 'reserve' | 'flankWin' | 'flankLose' | 'pull'; foe: number; cell: number }
   | { type: 'cold'; how: ColdAct | Exclude<CrisisAct, 'none'> | 'case' | 'brink' | 'hot' | 'over' | 'thaw' | 'fall'; on: number; id?: ColdCase }
   | { type: 'peril'; how: 'start' | PerilAct; city: number; foe: number }
+  | { type: 'squeeze'; how: 'start' | 'join' | 'hit' | 'leak' | 'cowed' | 'defied' | 'won' | 'stop' | 'fail' | 'off'; foe: number; by?: number }
+  | { type: 'pinch'; how: 'start' | 'over' | 'off' | 'yield' | 'route' | 'back'; by: number }
   | { type: 'loom'; act: LoomAct; on: number }
   | { type: 'drill'; how: 'start' | 'done' | 'stop'; id: DrillKind }
   | { type: 'summit'; how: 'start' | 'leave' | 'fail' | SummitAsk; on: number }
@@ -491,6 +498,10 @@ export interface GameState {
   captureNext?: number;
   peril?: { city: number; foe: number; until: number }; // Feind vor unverteidigter Großstadt (peril.ts)
   perilNext?: number;
+  squeeze?: Squeeze; // laufender Handelskrieg (tradewar.ts)
+  squeezeNext?: number;
+  pinch?: { by: number; loss: number; until: number; ask?: number; back?: number }; // Handelssperre gegen den Spieler (pinch.ts); ask: Frist der Karte, back: Einbuße des anderen
+  pinchNext?: number;
   cleared?: { city: number; until: number }; // geräumte Stadt: Beim Fall ist nichts mehr zu zerstören
   opening?: { id: string; until: number }; // fertiges Weltwunder wartet auf die Einweihung (race.ts)
   worldEvent?: { kind: WorldEventKind; until: number; continent?: Continent; from?: number; answer?: string }; // laufendes Weltereignis, answer: Antwort des Spielers

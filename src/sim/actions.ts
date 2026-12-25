@@ -78,7 +78,9 @@ import { startDrill } from './drill';
 import { actCold, meetCrisis } from './cold';
 import { meetLoom } from './loom';
 import { meetPeril } from './peril';
-import type { AfterId, CaptureId, DrillKind, LoomAct, PerilAct, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
+import { meetPinch } from './pinch';
+import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
+import type { AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -177,6 +179,10 @@ export type Command =
   | { t: 'brink'; act: CrisisAct }
   | { t: 'loom'; act: LoomAct }
   | { t: 'peril'; act: PerilAct }
+  | { t: 'pinch'; act: PinchAct }
+  | { t: 'squeeze'; target: number; aim: SqueezeAim }
+  | { t: 'squeezeAct'; act: 'join' | 'stop' }
+  | { t: 'squeezeAnswer'; id: SqueezeAnswer }
   | { t: 'drill'; id: DrillKind }
   | { t: 'rule'; target: number; id: VassalRule }
   | { t: 'chance'; opt: 0 | 1 | -1 }
@@ -282,6 +288,10 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'summit': return who === s.player && (cmd.act === 'invite' ? summitInvite(s, cmd.target) : cmd.act === 'say' ? summitSay(s, cmd.id) : cmd.act === 'ask' ? summitAsk(s, cmd.id) : summitLeave(s));
     case 'brink': return who === s.player && meetCrisis(s, cmd.act);
     case 'cold': return who === s.player && actCold(s, cmd.act);
+    case 'squeeze': return who === s.player && startSqueeze(s, cmd.target, cmd.aim);
+    case 'squeezeAct': return who === s.player && squeezeAct(s, cmd.act);
+    case 'squeezeAnswer': return who === s.player && answerSqueeze(s, cmd.id);
+    case 'pinch': return who === s.player && meetPinch(s, cmd.act);
     case 'peril': return who === s.player && meetPeril(s, cmd.act);
     case 'loom': return who === s.player && meetLoom(s, cmd.act);
     case 'drill': return who === s.player && startDrill(s, cmd.id);
