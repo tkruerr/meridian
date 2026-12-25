@@ -3,6 +3,7 @@
 import { BRIDGE_ODDS, DEPOT_ODDS, PACE, POLAR_ANGER, POLAR_BIG, POLAR_CARDS, POLAR_FX, POLAR_HALF, POLAR_LEG, POLAR_NEWS, POLAR_PICKS, POLAR_SAVED, POLAR_SMALL, POLAR_STAB, POLAR_WORLD, polarBlock, polarFx, polarOpen, polarPay, type PolarAct, type PolarCard } from '../sim';
 import { topicHtml } from './art';
 import { t } from './i18n';
+import { iceMap, PMH, PMW, POLE_AT, trail, trailAt } from './polarmap';
 import { flag, fxText, signed, type WinCtx } from './windows';
 
 const ICON: Record<string, string> = { big: 'Truck', small: 'Tent', steady: 'Shield', fast: 'FastForward', station: 'FlaskConical', mine: 'Factory', treaty: 'Handshake' };
@@ -12,9 +13,10 @@ const pct = (v: number): number => Math.round(v);
 /** Zwei Spuren zum Pol, darunter Vorräte und Kräfte. */
 function track(c: WinCtx): string {
   const { s, esc } = c, x = s.polar!;
-  const lane = (id: number, v: number, who: string) => `<div class="lane ${who}" role="img" aria-label="${esc(t('pl_lane', { c: c.name(id), v: pct(v) }))}"><i style="width:${v}%"></i><span style="left:${v}%">${flag(c, id)}</span></div>`;
+  const line = (me: boolean, v: number) => `<path class="rest" d="${trail(me, 0, 100)}"/>${v > 0.5 ? `<path class="gone" d="${trail(me, 0, v)}"/>` : ''}${[20, 40, 60, 80].filter((k) => k < v - 3).map((k) => { const [X, Y] = trailAt(me, k); return `<path class="tent" d="M${(X - 6).toFixed(1)} ${(Y + 4).toFixed(1)}l6 -10l6 10z"/>`; }).join('')}`;
+  const team = (id: number, v: number, who: string) => { const [X, Y] = trailAt(who === 'me', v); return `<span class="${who}" style="left:${((X / PMW) * 100).toFixed(1)}%;top:${((Y / PMH) * 100).toFixed(1)}%" role="img" aria-label="${esc(t('pl_lane', { c: c.name(id), v: pct(v) }))}">${flag(c, id)}<b>${pct(v)} %</b></span>`; };
   const meter = (k: 'food' | 'team', v: number, max: number) => `<div class="mood ${v < 25 ? 'low' : ''}"><span>${esc(t('pl_' + k))}</span><i><u style="width:${Math.min(100, (v / max) * 100)}%"></u></i><b>${pct(v)}</b></div>`;
-  return `<div class="polar">${lane(s.player, x.at, 'me')}${lane(x.foe, x.foeAt, 'foe')}<small>${esc(t('pl_pole'))}</small></div>${x.phase === 'way' ? `<div class="polarm">${meter('food', x.food, POLAR_BIG.food)}${meter('team', x.team, 100)}</div>` : ''}`;
+  return `<div class="polarmap"><img src="${iceMap(s)}" alt=""><svg viewBox="0 0 ${PMW} ${PMH}" aria-hidden="true"><g class="foe">${line(false, x.foeAt)}</g><g class="me">${line(true, x.at)}</g></svg><small style="left:${(POLE_AT[0] / PMW) * 100}%;top:${((POLE_AT[1] + 14) / PMH) * 100}%">${esc(t('pl_pole'))}</small>${team(x.foe, x.foeAt, 'foe')}${team(s.player, x.at, 'me')}</div>${x.phase === 'way' ? `<div class="polarm">${meter('food', x.food, POLAR_BIG.food)}${meter('team', x.team, 100)}</div>` : ''}`;
 }
 function gain(id: PolarCard, i: 0 | 1): string {
   const g = POLAR_CARDS[id].opt[i], out = (['at', 'food', 'team'] as const).filter((k) => g[k]).map((k) => t('pl_g_' + k, { v: signed(g[k]!) }));
@@ -44,7 +46,7 @@ export function polarHtml(c: WinCtx): string {
   const { s, esc } = c, x = s.polar;
   if (!x || x.phase === 'offer') return '';
   const now = x.phase === 'way' ? t('pl_way', { d: POLAR_LEG }) : x.pick ? `${t('pl_p_' + x.pick)}: ${fxText(polarFx(s))}` : '';
-  return `<section class="cold waraim">${topicHtml(x.phase === 'way' ? 'polar' : 'polarFlag')}<h3>${esc(t('pl'))}</h3>${track(c)}<p class="hint">${esc(now)}</p>${x.phase === 'way' ? `<div class="aims">${paces(c)}</div>` : ''}</section>`;
+  return `<section class="cold waraim">${x.phase === 'way' ? '' : topicHtml('polarFlag')}<h3>${esc(t('pl'))}</h3>${track(c)}<p class="hint">${esc(now)}</p>${x.phase === 'way' ? `<div class="aims">${paces(c)}</div>` : ''}</section>`;
 }
 export function polarSituation(c: WinCtx): { cls: string; text: string; w: 'research' }[] {
   const x = c.s.polar;

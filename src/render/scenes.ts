@@ -3,7 +3,7 @@
 // als Sonne oder Mond, mit dem Nullmeridian als goldener Linie durch das ganze Bild.
 
 export const SCENES = ['land', 'sea', 'air', 'winter', 'beach', 'shield', 'desert', 'deep', 'drop', 'strait', 'fort'] as const; // Bühne des Startbildschirms
-export type SceneKind = (typeof SCENES)[number] | 'dawn' | 'nuke' | 'parade' | 'defeat' | 'flood' | 'revolt' | 'vote' | 'launch' | 'moon' | 'city'; // city: neue Stadt im Bau; launch: Raketenstart; moon: Mondlandung; vote: Wahlabend; flood: Klimakrise; revolt: Aufstände; dawn: Morgen nach dem Krieg, für Frieden; nuke: Atomschlag; parade: Sieg; defeat: Niederlage
+export type SceneKind = (typeof SCENES)[number] | 'dawn' | 'nuke' | 'parade' | 'defeat' | 'flood' | 'revolt' | 'vote' | 'launch' | 'moon' | 'city' | 'ice'; // ice: Expedition am Südpol; city: neue Stadt im Bau; launch: Raketenstart; moon: Mondlandung; vote: Wahlabend; flood: Klimakrise; revolt: Aufstände; dawn: Morgen nach dem Krieg, für Frieden; nuke: Atomschlag; parade: Sieg; defeat: Niederlage
 
 interface Mood { sky: [number, string][]; disc: [string, string]; line: string; far: string; mid: string; near: string; haze: string; smoke: string }
 const MOOD: Record<SceneKind, Mood> = {
@@ -27,6 +27,7 @@ const MOOD: Record<SceneKind, Mood> = {
   vote: { sky: [[0, '#070d22'], [0.42, '#18264e'], [0.76, '#4a4a78'], [1, '#c98f78']], disc: ['#fbf1d2', '#e3b277'], line: 'rgba(96,64,60,.34)', far: '#2c3358', mid: '#1a2242', near: '#080d1c', haze: 'rgba(236,176,120,.30)', smoke: '#1f2748' },
   launch: { sky: [[0, '#050a1c'], [0.42, '#14224a'], [0.76, '#5b4672'], [1, '#e79a62']], disc: ['#f8f0dc', '#d9b48c'], line: 'rgba(96,64,70,.32)', far: '#2a3258', mid: '#182243', near: '#070c1a', haze: 'rgba(255,168,96,.34)', smoke: '#1a2346' },
   moon: { sky: [[0, '#02040c'], [0.6, '#050a1a'], [1, '#0a1328']], disc: ['#cfeaf0', '#2f7fa6'], line: 'rgba(14,58,92,.34)', far: '#59616e', mid: '#8b929c', near: '#0a0e18', haze: 'rgba(150,180,210,.10)', smoke: '#050a1a' },
+  ice: { sky: [[0, '#071226'], [0.4, '#143a5e'], [0.76, '#5fa3b8'], [1, '#f2dcb4']], disc: ['#fffaf0', '#f3d9a4'], line: 'rgba(120,104,70,.32)', far: '#8fb3c9', mid: '#b9d0de', near: '#0d1829', haze: 'rgba(255,240,214,.34)', smoke: '#16304c' },
   dawn: { sky: [[0, '#1c3a5c'], [0.45, '#5b87a0'], [0.78, '#e2c68f'], [1, '#f9e6b8']], disc: ['#fffbe9', '#f7d488'], line: 'rgba(120,96,50,.34)', far: '#8a9c8c', mid: '#4d6b62', near: '#14283a', haze: 'rgba(255,236,190,.42)', smoke: '#e9e2cf' },
 };
 const GOLD = '#e6b93f';
@@ -450,6 +451,14 @@ function astronaut(c: Ctx, step: number, pose = 0): void {
   limb(c, 7, 7, -42, ...(pose ? [17, -50, 11, -62] : [15, -33, 20, -26 + a * 0.4]) as [number, number, number, number]); c.strokeStyle = '#c3cad2'; limb(c, 7, -6, -42, -13, -30, -9 - a, -21);
   c.fillStyle = '#eef0ee'; c.beginPath(); c.arc(1, -56, 11, 0, 7); c.fill(); c.fillStyle = '#d59a2c'; c.beginPath(); c.ellipse(5, -56, 6.6, 7.4, 0, 0, 7); c.fill(); c.fillStyle = '#ffe7a6'; c.beginPath(); c.ellipse(7, -59, 2, 2.6, 0, 0, 7); c.fill(); c.fillStyle = '#d9503a'; c.fillRect(-1, -42, 7, 4);
 }
+/** Polarforscher in Parka, vornübergebeugt, mit Stock. */
+function explorer(c: Ctx, body: string, p: number): void {
+  const a = Math.sin(p), q = Math.sin(p + Math.PI); c.strokeStyle = c.fillStyle = body; c.lineCap = 'round';
+  limb(c, 9, -2, -34, a * 11, -17); limb(c, 8, a * 11, -17, a * 15 - 3, 0); limb(c, 9, -2, -34, q * 11, -17); limb(c, 8, q * 11, -17, q * 15 - 3, 0);
+  c.beginPath(); c.moveTo(-15, -28); c.quadraticCurveTo(-15, -58, 0, -66); c.quadraticCurveTo(16, -62, 13, -28); c.closePath(); c.fill();
+  c.beginPath(); c.arc(9, -72, 10.5, 0, 7); c.fill(); c.strokeStyle = '#dfe9ef'; c.lineWidth = 2.6; c.beginPath(); c.arc(10, -72, 9, -1.1, 1.3); c.stroke();
+  c.strokeStyle = body; limb(c, 7, 4, -56, 19, -42 + a * 3); limb(c, 2.4, 20, -52, 27 + a * 5, 0);
+}
 const starfield = (c: Ctx, w: number, h: number, u: number, n: number) => { c.fillStyle = '#f4efe3'; for (let i = 0; i < n; i++) { c.globalAlpha = 0.25 + 0.7 * hash(i * 3.3); c.beginPath(); c.arc(w * hash(i * 1.37 + 5), h * hash(i * 2.71 + 9), (0.6 + 1.5 * hash(i * 5.1) ** 4) * Math.max(0.7, u), 0, 7); c.fill(); } c.globalAlpha = 1; };
 
 export class Scene {
@@ -500,6 +509,8 @@ export class Scene {
       c.strokeStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 9; i++) { const y = cy + r * (hash(i * 2.3) * 1.7 - 0.85), x = cx + r * (hash(i * 4.1) * 1.4 - 0.9); c.lineWidth = r * (0.03 + 0.04 * hash(i)); c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + r * 0.2, y - r * 0.08, x + r * (0.35 + 0.3 * hash(i * 7)), y + r * 0.03); c.stroke(); }
       const g = c.createRadialGradient(cx - r * 0.5, cy - r * 0.35, r * 0.6, cx - r * 0.35, cy - r * 0.2, r * 1.5); g.addColorStop(0, 'rgba(2,6,18,0)'); g.addColorStop(1, 'rgba(2,6,18,.92)'); c.fillStyle = g; c.fillRect(cx - r, cy - r, r * 2, r * 2); c.restore();
       meridian(c, f); ridge(c, w, h, f.gy - 26 * f.u, 44 * f.u, 1.7, m.far);
+    } else if (kind === 'ice') {
+      peaks(c, f, -0.02, 0.44, 150, 6, '#5d86a3', '#e4eef4'); peaks(c, f, 0.8, 1.08, 130, 12, '#5d86a3', '#e4eef4'); ridge(c, w, h, f.gy - 8 * f.u, 14 * f.u, 2.3, m.far);
     } else if (kind === 'vote') {
       ruins(c, -20, w * 0.34, f.gy, f.u * 0.55, 19, m.far, '#ffd88a'); ruins(c, w * 0.95, w + 20, f.gy, f.u * 0.55, 44, m.far, '#ffd88a');
       at(c, f.cx, f.gy + 2, f.r / 235, () => parliament(c, m.mid, '#39406e')); c.fillStyle = m.mid; c.fillRect(0, f.gy, w, h);
@@ -532,7 +543,7 @@ export class Scene {
     const { f } = this;
     c.save(); c.globalAlpha = alpha; c.drawImage(this.back, 0, 0, f.w, f.h); c.restore();
     c.save(); c.lineCap = 'round';
-    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else if (this.kind === 'nuke') this.nuke(c, t); else if (this.kind === 'parade') this.parade(c, t); else if (this.kind === 'vote') this.vote(c, t); else if (this.kind === 'launch') this.launch(c, t); else if (this.kind === 'moon') this.moon(c, t); else if (this.kind === 'drop') this.drop(c, t); else if (this.kind === 'strait') this.strait(c, t); else if (this.kind === 'fort') this.fort(c, t); else if (this.kind === 'city') this.city(c, t); else if (this.kind === 'defeat') this.defeat(c, t); else if (this.kind === 'shield') this.shield(c, t); else if (this.kind === 'desert') this.desert(c, t); else if (this.kind === 'deep') this.deep(c, t); else if (this.kind === 'flood') this.flood(c, t); else if (this.kind === 'revolt') this.revolt(c, t); else this.dawn(c, t);
+    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else if (this.kind === 'nuke') this.nuke(c, t); else if (this.kind === 'parade') this.parade(c, t); else if (this.kind === 'vote') this.vote(c, t); else if (this.kind === 'launch') this.launch(c, t); else if (this.kind === 'moon') this.moon(c, t); else if (this.kind === 'ice') this.ice(c, t); else if (this.kind === 'drop') this.drop(c, t); else if (this.kind === 'strait') this.strait(c, t); else if (this.kind === 'fort') this.fort(c, t); else if (this.kind === 'city') this.city(c, t); else if (this.kind === 'defeat') this.defeat(c, t); else if (this.kind === 'shield') this.shield(c, t); else if (this.kind === 'desert') this.desert(c, t); else if (this.kind === 'deep') this.deep(c, t); else if (this.kind === 'flood') this.flood(c, t); else if (this.kind === 'revolt') this.revolt(c, t); else this.dawn(c, t);
     c.restore();
   }
 
@@ -836,6 +847,37 @@ export class Scene {
     for (const [q, z] of [[0.03, 1.2], [0.2, 0.6], [0.93, 1.5], [0.8, 0.5]]) at(c, w * q, h + 6 * u, z * u, () => { c.fillStyle = m.near; poly(c, -80, 0, -58, -44, -14, -62, 34, -48, 72, 0); c.fillStyle = 'rgba(200,214,226,.24)'; poly(c, -58, -44, -14, -62, 34, -48, -8, -46); });
   }
 
+  /** Expedition am Südpol: Zelt, Fahne am Pol und ein Zug, der seinen Schlitten durch den Schnee zieht. */
+  private ice(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.ice, y1 = gy + 30 * u, B = 16 * u, g = (x: number) => ridgeY(x, y1, B, 3.4);
+    // Polarlicht: Vorhänge aus schmalen Streifen
+    c.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 2; k++) for (let i = 0; i < 90; i++) {
+      const q = i / 90, x = w * q, y = gy * (0.16 + 0.12 * k) + Math.sin(q * 7 + t * 0.16 + k * 2.1) * 34 * u + Math.sin(q * 17 - t * 0.1) * 12 * u, H = (90 + 70 * hash(i * 1.3 + k)) * u, a = 0.2 * Math.max(0, Math.sin(q * 5.2 + t * 0.09 + k * 1.7)) * (0.6 + 0.4 * Math.sin(t * 0.7 + i * 0.6));
+      if (a < 0.01) continue;
+      const z = c.createLinearGradient(0, y, 0, y + H); z.addColorStop(0, `rgba(120,220,190,0)`); z.addColorStop(0.7, `rgba(${k ? '110,170,230' : '110,230,180'},${a.toFixed(3)})`); z.addColorStop(1, 'rgba(110,230,180,0)'); c.fillStyle = z; c.fillRect(x, y, w / 90 + 1, H);
+    }
+    c.globalCompositeOperation = 'source-over';
+    meridian(c, f);
+    ridge(c, w, h, gy + 8 * u, 12 * u, 1.1, m.mid);
+    // Zelt mit Licht darin
+    const tx = f.cx + 168 * u, ty = g(tx) + 6 * u, glow = 0.75 + 0.12 * Math.sin(t * 2.1);
+    ridge(c, w, h, y1, B, 3.4, '#e3edf3');
+    c.fillStyle = 'rgba(40,72,104,.30)'; for (const [x, W] of [[tx - 20 * u, 96], [f.cx - 20 * u, 50]] as const) { c.beginPath(); c.ellipse(x, g(x) + 9 * u, W * u, 7 * u, 0, 0, 7); c.fill(); }
+    at(c, tx, ty, 1.15 * u, () => { c.fillStyle = m.near; poly(c, -72, 0, -8, -84, 6, -84, 70, 0); c.fillStyle = `rgba(255,190,92,${glow})`; poly(c, -40, 0, -4, -62, 22, 0); c.fillStyle = m.near; poly(c, -8, 0, -4, -62, 2, 0); c.strokeStyle = m.near; limb(c, 2.4, -72, 0, -96, 6); limb(c, 2.4, 70, 0, 94, 6); limb(c, 3, -1, -80, -1, -98); });
+    // Fahne am Pol
+    const px = f.cx; at(c, px, g(px) + 6 * u, 1.35 * u, () => banner(c, m.near, '#f4efe3', GOLD, t * 2.2));
+    // Der Zug kommt von links: drei am Seil, dahinter der Schlitten
+    const walk = f.cx - 92 * u + Math.sin(t * 0.12) * 14 * u, step = t * 2.4;
+    for (let i = 0; i < 26; i++) { const x = walk - (250 + i * 26) * u; if (x < -10) break; c.fillStyle = 'rgba(70,104,136,.45)'; c.beginPath(); c.ellipse(x, g(x) + (12 + (i % 2) * 6) * u, 7 * u, 2 * u, 0, 0, 7); c.fill(); }
+    c.strokeStyle = 'rgba(13,24,41,.85)'; c.lineWidth = 2 * u; c.beginPath(); c.moveTo(walk, g(walk) - 46 * u); c.quadraticCurveTo(walk - 90 * u, g(walk) - 30 * u, walk - 196 * u, g(walk - 196 * u) - 12 * u); c.stroke();
+    [0, 62, 124].forEach((d, i) => { const x = walk - d * u; at(c, x, g(x) + 6 * u, (1.12 - i * 0.03) * u, () => explorer(c, m.near, step + i * 1.9)); });
+    const sx = walk - 232 * u; at(c, sx, g(sx) + 6 * u, 1.1 * u, () => { c.strokeStyle = m.near; c.fillStyle = m.near; limb(c, 4, -46, -3, 40, -3); limb(c, 4, 40, -3, 52, -14); for (const x of [-34, 0, 30]) limb(c, 3, x, -3, x, -14); c.fillRect(-42, -34, 76, 20); c.fillStyle = '#8a4b32'; c.fillRect(-36, -50, 34, 16); c.fillStyle = GOLD; c.fillRect(4, -46, 24, 12); });
+    // Schatten nach vorn, Windgangeln und Schneefahnen
+    const s = c.createLinearGradient(0, y1, 0, h); s.addColorStop(0, 'rgba(60,100,138,0)'); s.addColorStop(1, 'rgba(14,30,54,.88)'); c.fillStyle = s; c.fillRect(0, y1, w, h - y1);
+    c.lineCap = 'round'; for (let i = 0; i < 34; i++) { const q = hash(i * 2.7), x = w * hash(i * 1.9 + 5), y = y1 + (26 + 150 * q) * u; c.strokeStyle = `rgba(236,244,250,${0.12 + 0.2 * (1 - q)})`; c.lineWidth = (1.4 + 2 * q) * u; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 40 * u, y - 5 * u, x + (70 + 60 * q) * u, y + 2 * u); c.stroke(); }
+    c.fillStyle = '#fff'; for (let i = 0; i < 120; i++) { const d = 0.4 + hash(i * 1.3), x = (hash(i * 7.1) * (w + 80) + t * 95 * d) % (w + 40) - 20, y = gy + (hash(i * 3.7) * 190 - 60 + Math.sin(t * 1.6 + i) * 5) * u; c.globalAlpha = 0.16 + 0.3 * d; c.beginPath(); c.ellipse(x, y, 3.4 * d * u, 1 * d * u, 0, 0, 7); c.fill(); } c.globalAlpha = 1;
+  }
   private vote(c: Ctx, t: number): void {
     const { f } = this, { w, h, u, gy } = f, m = MOOD.vote, z = f.r / 235;
     c.strokeStyle = GOLD; c.fillStyle = GOLD;
