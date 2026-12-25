@@ -43,6 +43,7 @@ export function deedOf(s: GameState, c: Command): Deed | null {
     case 'draft': return c.v > 0 ? ['iron', 1] : null;
     case 'rally': return ['kind', 1];
     case 'promote': return c.pick === 'honour' ? ['kind', 1] : null;
+    case 'cold': return c.act === 'talk' ? ['kind', 2] : c.act === 'smear' ? ['iron', 1] : null;
     case 'loom': return c.act === 'show' ? ['iron', 1.5] : c.act === 'buy' ? ['kind', 1] : null;
     case 'drill': return c.id === 'show' ? ['iron', 1.5] : null;
     case 'rule': return c.id === 'tax' || c.id === 'levy' ? ['iron', 1.5] : c.id === 'free' ? ['kind', 2] : null;

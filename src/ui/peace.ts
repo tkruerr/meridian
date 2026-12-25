@@ -1,7 +1,7 @@
 // Oberfläche der Verträge: Friedensverhandlung im Krieg, Ultimatum im Frieden, laufende Vertragspflichten.
 // Die Auswahl der Klauseln lebt nur hier; erst „Vertrag vorlegen“ macht daraus einen Befehl.
 
-import { CLAIM_DAYS, DISARM_SHARE, REPAR_SHARE, TREATY_YEARS, ULT_DAYS, atWar, borderLand, cityLand, clauseCost, clauseGold, clauseOptions, clauseTech, isGive, aiAcceptsPeace, enemiesOf, findWar, massed, offeredDeal, treatyBudget, treatyRest, ultimatumAnswer, ultimatumBlock, ultimatumOptions, type Clause, type Command, type GameState } from '../sim';
+import { CLAIM_DAYS, DISARM_SHARE, REPAR_SHARE, TREATY_YEARS, ULT_DAYS, atWar, borderLand, cityLand, clauseCost, clauseGold, clauseOptions, clauseTech, isGive, aiAcceptsPeace, enemiesOf, findWar, coldWar, massed, offeredDeal, treatyBudget, treatyRest, ultimatumAnswer, ultimatumBlock, ultimatumOptions, type Clause, type Command, type GameState } from '../sim';
 import { topicHtml } from './art';
 import { flagHtml } from './flags';
 import { t } from './i18n';
@@ -109,7 +109,7 @@ export function treatySituation(c: WinCtx): { cls: string; text: string; c?: num
   // Lange Kriege ohne Ergebnis machen nur müde: sagen, wer zum Frieden bereit ist
   if (p >= 0) for (const e of enemiesOf(s, p)) {
     const w = findWar(s, p, e)!;
-    if (s.day - w.start > 90 && s.countries[e].overlord !== p && aiAcceptsPeace(s, e, p)) out.push({ cls: 'good', text: t('sit_peace', { c: c.name(e) }), c: e });
+    if (s.day - w.start > 90 && s.countries[e].overlord !== p && aiAcceptsPeace(s, e, p)) out.push({ cls: 'good', text: t(coldWar(s, w) ? 'sit_cold' : 'sit_peace', { c: c.name(e) }), c: e });
   }
   return out;
 }

@@ -27,11 +27,15 @@ const RIVALS: [number, string, string][] = [
   [-20, 'AFG', 'PAK'], [-15, 'THA', 'KHM'], [-15, 'BOL', 'CHL'], [-15, 'COL', 'VEN'], [-25, 'SOM', 'SOL'],
 ];
 
+/** Startwelt „Kalter Krieg“ (cold.ts): die beiden Lager samt Freunden. */
+const C_WEST = 'US1 GB1 FR1 DEU ITA CAN NL1 BEL LUX ESP PRT DN1 NOR ISL GRC TUR JPN KOR AU1 NZ1 IS1 TWN', C_EAST = 'RUS CH1 BLR KA1 PRK CU1 MNG KGZ TJK UZB TKM VNM LAO SYR IRN VEN NIC SRB AGO MOZ';
+
 const cache = new WeakMap<GameState['countries'], Int8Array>();
 
 /** Zuschlag für das Paar a, b; 0 in allen anderen Startwelten. */
 export function blocBonus(s: GameState, a: number, b: number): number {
-  if (s.settings.mode !== 'modern') return 0;
+  const cold = s.settings.mode === 'cold';
+  if (s.settings.mode !== 'modern' && !cold) return 0;
   const n = s.countries.length;
   let m = cache.get(s.countries);
   if (!m) {
@@ -41,6 +45,7 @@ export function blocBonus(s: GameState, a: number, b: number): number {
     const M = m, put = (x: number, y: number, v: number) => { M[x * n + y] = v; M[y * n + x] = v; };
     for (const [v, l] of FRIENDS) { const g = ids(l); for (const x of g) for (const y of g) if (x !== y && v > M[x * n + y]) put(x, y, v); }
     for (const [v, l, r] of RIVALS) for (const x of ids(l)) for (const y of ids(r)) put(x, y, v);
+    if (cold) for (const [x, y, v] of [[C_WEST, C_WEST, 50], [C_EAST, C_EAST, 50], [C_WEST, C_EAST, -45]] as const) for (const a1 of ids(x)) for (const b1 of ids(y)) if (a1 !== b1) put(a1, b1, v);
     cache.set(s.countries, m);
   }
   return m[a * n + b];

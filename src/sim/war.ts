@@ -48,6 +48,7 @@ export function captureCell(s: GameState, cell: number, by: number): void {
   if (war) {
     if (war.a === by) war.takenA++;
     else war.takenB++;
+    war.hot = s.day;
   }
   const loser = s.countries[prev];
   if (loser.capital === cell) {
@@ -343,6 +344,8 @@ export function battleStep(s: GameState): void {
       const lost = a.strength * ROUT_LOSS;
       a.strength -= lost;
       const w = mainFoe.get(a);
+      const fight = w && findWar(s, a.owner, w.owner);
+      if (fight) fight.hot = s.day;
       if (w && w.owner === s.player) bump(s, 'battles');
       if (w && (a.owner === s.player || w.owner === s.player)) { noteLoss(s, a.owner, w.owner, lost); noteBattle(s, w.owner, a.owner); }
       if (w && (a.owner === s.player || w.owner === s.player)) s.events.push({ type: 'battle', winner: w.owner, loser: a.owner, cell: a.cell, lost: Math.round(lost) });

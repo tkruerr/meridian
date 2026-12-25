@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-kalter-krieg",
+    "date": "2026-12-25",
+    "image": "air",
+    "title": {
+      "de": "Startwelt Kalter Krieg",
+      "en": "Cold War scenario"
+    },
+    "text": {
+      "de": "Zwei Blöcke, eine Weltspannung: Lade zu Gesprächen, verkaufe Waffen oder säe Zwietracht. Bei 100 beginnt der große Krieg, bei 0 das Tauwetter.",
+      "en": "Two blocs, one world tension: invite to talks, sell weapons or sow discord. At 100 the great war begins, at 0 comes the thaw."
+    }
+  },
+  {
     "id": "2026-12-25-aufmarsch",
     "date": "2026-12-25",
     "image": "land",

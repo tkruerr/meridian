@@ -53,7 +53,7 @@ import {
 } from './diplomacy';
 import { cellDistance, neighbor } from './grid';
 import { NAVAL, PathFinder } from './path';
-import { atWar, enemiesOf, findWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
+import { atWar, enemiesOf, findWar, coldWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
 import type { AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { acceptDeal, disarmed, proposeTreaty, type Clause } from './treaty';
@@ -75,8 +75,9 @@ import { answerEvent } from './answer';
 import { setWarAim } from './waraim';
 import { noteEnd, noteLand, setAftermath } from './aftermath';
 import { startDrill } from './drill';
+import { actCold } from './cold';
 import { meetLoom } from './loom';
-import type { AfterId, CaptureId, DrillKind, LoomAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
+import type { AfterId, CaptureId, DrillKind, LoomAct, ColdAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -171,6 +172,7 @@ export type Command =
   | { t: 'summit'; act: 'say'; id: SummitTone }
   | { t: 'summit'; act: 'ask'; id: SummitAsk }
   | { t: 'summit'; act: 'leave' }
+  | { t: 'cold'; act: ColdAct }
   | { t: 'loom'; act: LoomAct }
   | { t: 'drill'; id: DrillKind }
   | { t: 'rule'; target: number; id: VassalRule }
@@ -275,6 +277,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'affair': return who === s.player && settleAffair(s, cmd.act);
     case 'clash': return who === s.player && settleClash(s, cmd.act);
     case 'summit': return who === s.player && (cmd.act === 'invite' ? summitInvite(s, cmd.target) : cmd.act === 'say' ? summitSay(s, cmd.id) : cmd.act === 'ask' ? summitAsk(s, cmd.id) : summitLeave(s));
+    case 'cold': return who === s.player && actCold(s, cmd.act);
     case 'loom': return who === s.player && meetLoom(s, cmd.act);
     case 'drill': return who === s.player && startDrill(s, cmd.id);
     case 'rule': return who === s.player && setRule(s, cmd.target, cmd.id);
@@ -686,7 +689,7 @@ export function aiAcceptsPeace(s: GameState, c: number, enemy: number): boolean 
   if (!war) return false;
   const score = warScore(s, war, c);
   const duration = s.day - war.start;
-  if (score < 0.05) return true;
+  if (score < 0.05 || coldWar(s, war)) return true;
   // Kriegsmüde Länder geben eher nach
   const w = s.countries[c].weary ?? 0;
   if (w > 0.5 && score < 0.3 + 0.4 * (w - 0.5)) return true;

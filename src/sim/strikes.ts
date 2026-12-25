@@ -1,6 +1,7 @@
 // Fernschläge: Luftgeschwader, Raketen und Atomwaffen.
 
 import { ARMY_SIZE, MIN_ARMY, RECRUIT_COST_PER_1000 } from './balance';
+import { heatUp } from './cold';
 import { cityAt, damageCity } from './cities';
 import { bump } from './counters';
 import { addRelation, addThreat } from './diplomacy';
@@ -115,6 +116,7 @@ export function strike(s: GameState, c: number, k: StrikeKind, cell: number): bo
     });
   }
   if (c === s.player) bump(s, k);
+  heatUp(s, k === 'nuke' ? 40 : k === 'missile' ? 8 : 2);
   s.events.push({ type: 'strike', kind: k, by: c, on: v, cell, lost: Math.round(lost), shot });
   if (k === 'nuke') {
     // Die Welt wendet sich ab

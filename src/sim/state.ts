@@ -19,6 +19,7 @@ import {
   costFactorFromDev,
   manpowerCapFromPop,
   techFromDev,
+  COLD_DAYS,
 } from './balance';
 import { cellLat, wrapX } from './grid';
 import { continentOf } from './continents';
@@ -224,6 +225,8 @@ export function enemiesOf(s: GameState, c: number): number[] {
   return out;
 }
 
+/** Eingeschlafener Krieg: seit vielen Monaten hat niemand gekämpft oder Land gewonnen. */
+export const coldWar = (s: GameState, w: GameState['wars'][number]): boolean => !!s.cities && s.day - (w.hot ?? w.start) > COLD_DAYS;
 export function findWar(s: GameState, a: number, b: number) {
   return s.wars.find((w) => (w.a === a && w.b === b) || (w.a === b && w.b === a));
 }
