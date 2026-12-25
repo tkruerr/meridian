@@ -16,7 +16,40 @@ const ground = (c: Ctx, y: number, col = INK) => { c.fillStyle = col; c.beginPat
 const water = (c: Ctx, y: number, a: string, b: string) => { const g = c.createLinearGradient(0, y, 0, H); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(0, y, W, H - y); };
 const stars = (c: Ctx) => { for (let i = 0; i < 46; i++) { c.fillStyle = `rgba(244,239,227,${0.25 + ((i * 37) % 60) / 90})`; c.fillRect((i * 53.7) % W, (i * 31.3) % H, i % 7 ? 0.8 : 1.5, i % 7 ? 0.8 : 1.5); } };
 
+/** Saal des Gipfeltreffens: zwei Staatschefs am Tisch, das Wetter vor dem Fenster zeigt die Stimmung (0 frostig, 1 offen, 2 herzlich). */
+function salon(c: Ctx, mood: 0 | 1 | 2): void {
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1c2438'); g.addColorStop(1, '#2c2a36'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.save(); c.beginPath(); c.moveTo(40, 58); c.lineTo(40, 26); c.quadraticCurveTo(66, 4, 92, 26); c.lineTo(92, 58); c.closePath(); c.clip();
+  sky(c, [NIGHT, DUSK, DAY][mood], mood > 0, 66, 46, 17);
+  if (mood === 0) { for (let i = 0; i < 9; i++) blob(c, '#14101c', 40 + i * 6.5, 18 + (i % 3) * 5, 12, 0.8); c.strokeStyle = IVORY; limb(c, 0.9, 74, 22, 70, 32, 74, 33, 68, 47); c.strokeStyle = 'rgba(200,212,226,.4)'; for (let i = 0; i < 34; i++) { const x = 40 + ((i * 17.3) % 54), y = 16 + ((i * 11.9) % 44); limb(c, 0.4, x, y, x - 1, y + 5); } }
+  c.fillStyle = 'rgba(12,20,35,.55)'; for (let i = 0; i < 12; i++) c.fillRect(39 + i * 4.6, 53 - ((i * 7) % 5) * 1.7, 4, 12);
+  c.restore();
+  c.strokeStyle = GOLD; c.lineWidth = 1; c.beginPath(); c.moveTo(40, 58); c.lineTo(40, 26); c.quadraticCurveTo(66, 4, 92, 26); c.lineTo(92, 58); c.stroke(); c.lineWidth = 0.6; for (const x of [57, 75]) { c.beginPath(); c.moveTo(x, 58); c.lineTo(x, 17.5); c.stroke(); } limb(c, 0.6, 40, 32, 92, 32);
+  for (const x of [22, 110]) { blob(c, '#ffd28a', x, 26, 17, 0.6); c.fillStyle = IVORY; poly(c, x - 3.4, 28, x + 3.4, 28, x + 2, 22, x - 2, 22); c.fillStyle = GOLD; c.fillRect(x - 0.6, 28, 1.2, 4); }
+  // die beiden am Tisch: einander zugewandt, bei schlechter Stimmung mit verschränkten Armen
+  for (const d of [-1, 1]) at(c, 66 + d * (mood === 2 ? 15 : 22), 62, 1, () => {
+    c.fillStyle = INK; poly(c, -11, 6, -10, -11, -4, -15, 4, -15, 9, -11, 10, 6); c.beginPath(); c.arc(1, -20.5, 5, 0, 7); c.fill();
+    c.fillStyle = IVORY; poly(c, 3, -15, 6, -14, 4.4, -7); c.fillStyle = d < 0 ? '#7fb2c9' : GOLD; poly(c, 4.2, -13.6, 5.4, -13.4, 5, -8);
+    c.strokeStyle = '#1b2740'; if (mood === 0) limb(c, 3, -7, -8, 3, -4, 8, -7); else if (mood === 1) limb(c, 3, -5, -9, 1, -2, 10, -1); else limb(c, 3, -4, -10, 5, -5, 14.5, -5);
+  }, d > 0);
+  if (mood === 2) { c.fillStyle = IVORY; c.beginPath(); c.ellipse(66, 57, 3.4, 2, 0, 0, 7); c.fill(); }
+  c.fillStyle = '#5a3a2a'; c.fillRect(18, 62, 96, 4); c.fillStyle = '#3a241c'; c.fillRect(18, 66, 96, 20); c.fillStyle = GOLD; c.fillRect(18, 65.4, 96, 0.8);
+  c.fillStyle = IVORY; poly(c, 42, 62, 44, 60.6, 53, 60.6, 51, 62); poly(c, 81, 62, 79, 60.6, 88, 60.6, 90, 62);
+}
+
 const ART: Record<string, (c: Ctx) => void> = {
+  salon0(c) { salon(c, 0); }, salon1(c) { salon(c, 1); }, salon2(c) { salon(c, 2); },
+  // Bitte eines Vasallen: Dorf mit Baugerüst links, Bote mit Schriftrolle vor dem Banner des Schutzherrn
+  patron(c) {
+    sky(c, DAY, true, 70, 36, 18); c.save(); c.translate(0, -9); c.fillStyle = '#6d93a0'; poly(c, 0, 62, 20, 46, 42, 56, 66, 44, 96, 58, 132, 48, 132, 96, 0, 96);
+    for (const [x, h] of [[8, 9], [22, 13], [37, 8]]) { c.fillStyle = '#203a52'; c.fillRect(x, 66 - h, 11, h); poly(c, x - 2, 66 - h, x + 5.5, 58 - h, x + 13, 66 - h); c.fillStyle = GOLD; c.fillRect(x + 4, 62 - h * 0.4, 2.4, 3); }
+    c.strokeStyle = '#c98a4a'; for (const x of [50, 57, 64]) limb(c, 1, x, 67, x, 38); for (const y of [40, 49, 58]) limb(c, 1, 48, y, 66, y); limb(c, 0.8, 50, 58, 57, 49); limb(c, 0.8, 57, 49, 64, 40);
+    ground(c, 66); c.fillRect(0, 80, W, 16);
+    c.strokeStyle = INK; limb(c, 2, 112, 68, 112, 16); c.fillStyle = GOLD; c.beginPath(); c.arc(112, 15, 2, 0, 7); c.fill(); c.fillStyle = '#27406e'; poly(c, 100, 21, 124, 21, 124, 48, 112, 55, 100, 48); c.strokeStyle = GOLD; limb(c, 1.6, 98, 20.6, 126, 20.6); c.lineWidth = 1; c.beginPath(); c.arc(112, 34, 6, 0, 7); c.stroke(); limb(c, 1, 112, 26, 112, 43);
+    c.fillStyle = INK; c.strokeStyle = INK; c.beginPath(); c.arc(100, 39.5, 4.1, 0, 7); c.fill(); poly(c, 93, 67, 94, 47.5, 97, 44.5, 103, 44.5, 106, 47.5, 107, 67); limb(c, 2.6, 96, 49, 92, 53);
+    c.beginPath(); c.arc(80, 43, 3.8, 0, 7); c.fill(); poly(c, 74, 67, 75, 50, 78, 47.5, 82, 47.5, 85, 50, 86, 67); limb(c, 2.6, 82, 51, 87, 54, 90, 52); c.fillStyle = IVORY; c.fillRect(88, 46.5, 5, 7.5); c.fillStyle = GOLD; c.fillRect(87.2, 46, 6.6, 1.1); c.fillRect(87.2, 53.6, 6.6, 1.1); c.restore();
+  },
+
   inf(c) { sky(c, DUSK); ground(c, 74); for (const [x, p, s] of [[34, 0, 0.9], [66, 0, 2.3], [98, 1, 0]]) at(c, x, 76, 0.86, () => soldier(c, INK, s, p)); },
   mtn(c) { sky(c, DAY, true, 98, 30, 17); c.fillStyle = '#5f7f8d'; poly(c, 0, 84, 0, 52, 26, 22, 48, 48, 74, 10, 108, 52, 132, 36, 132, 84); c.fillStyle = IVORY; poly(c, 74, 10, 63, 26, 71, 24, 76, 30, 82, 23, 87, 26); poly(c, 26, 22, 18, 32, 25, 31, 30, 34, 34, 31); c.fillStyle = INK; poly(c, 0, 84, 0, 80, 60, 70, 100, 56, 132, 48, 132, 84); at(c, 62, 71, 0.72, () => soldier(c, INK, 1.2, 0)); at(c, 100, 58, 0.72, () => soldier(c, INK, 2.2, 2, 1)); },
   art(c) { sky(c, DUSK, true, 60, 56, 27); ground(c, 74); at(c, 50, 76, 1.02, () => howitzer(c, INK, RIM, 0)); c.globalCompositeOperation = 'lighter'; blob(c, '#ff7a35', 122, 5, 24, 0.8); blob(c, '#ffe7b0', 122, 5, 11, 1); c.globalCompositeOperation = 'source-over'; at(c, 22, 76, 0.62, () => soldier(c, INK, 0.5, 1)); },
@@ -178,7 +211,7 @@ export const planHtml = (id: string): string => artHtml(PLAN_ART[id] ?? '');
 export const techHtml = (id: string): string => artHtml(TECH_ART[id] ?? '');
 /** Bild zum Thema einer Entscheidung oder Krise. */
 const TOPIC: Record<string, string> = {
-  agent: 'agent', clash: 'clash', plot: 'plot', need: 'need', cab_eco: 'gold', cab_war: 'barracks', cab_dip: 'summit', cab_affair: 'headline',
+  summit0: 'salon0', summit1: 'salon1', summit2: 'salon2', patron: 'patron', agent: 'agent', clash: 'clash', plot: 'plot', need: 'need', cab_eco: 'gold', cab_war: 'barracks', cab_dip: 'summit', cab_affair: 'headline',
   of_alliance: 'summit', of_peace: 'memorial', of_vassal: 'tank', of_tribute: 'gold', of_ultimatum: 'warplan', government: 'trek', sd_border: 'standoff', sd_market: 'port', sd_sphere: 'chess', yearend: 'newyear', we_pirates: 'pirate', we_plague: 'plague', af_won: 'triumph', af_lost: 'fallen', af_draw: 'memorial',
   harvest: 'farm', refugees: 'trek', festival: 'stadium', reform: 'summit', incident: 'inf', trade: 'port', strike: 'crowd', scandal: 'gold', quake: 'quake', startup: 'lab', brain: 'university', oilfind: 'oil',
   olympics: 'stadium', press: 'crowd', veterans: 'memorial', arms: 'missile', border: 'mtn', spyCaught: 'summit', fishing: 'port', dam: 'dam', student: 'university', hacker: 'lab', robots: 'factory', reactor: 'factory',
