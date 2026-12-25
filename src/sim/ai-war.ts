@@ -264,7 +264,7 @@ export function warAppeal(s: GameState, id: number, n: number, p: AiParams): num
   return back ? v * 1.6 : v;
 }
 
-const PLAN_DAYS = 120;
+const PLAN_DAYS = 120, WARN_DAYS = 12; // so lange vor dem Angriff bemerkt der Spieler den Aufmarsch mindestens
 
 /** Krieg vorbereiten: Ziel wählen, Truppen an der Grenze sammeln und erst dann losschlagen. Gibt true zurück, solange ein Plan läuft. */
 export function warPlan(s: GameState, id: number, p: AiParams, chance: number): boolean {
@@ -280,21 +280,33 @@ export function warPlan(s: GameState, id: number, p: AiParams, chance: number): 
     c.plan = { target: best, cell, until: s.day + PLAN_DAYS };
   }
   const plan = c.plan;
-  if (s.day > plan.until || s.owner[plan.cell] !== id || warAppeal(s, id, plan.target, p) <= 0) { delete c.plan; return false; }
+  if (s.day > plan.until || s.owner[plan.cell] !== id || warAppeal(s, id, plan.target, p) <= 0) { dropPlan(s, id); return false; }
   let near = 0, all = 0, paths = 3;
   for (const a of own) {
     all += a.strength;
     if (cellDistance(a.cell, plan.cell, s.W) <= 4) { near += a.strength; continue; }
     if (a.next < 0 && !a.battle && !a.retreating && (a.wait ?? 0) <= s.day && paths-- > 0 && !orderMove(s, a, plan.cell, 20000)) a.wait = s.day + 60;
   }
-  if (near < all * 0.65) return true;
   const target = plan.target;
+  if (target === s.player && plan.seen === undefined && near >= all * 0.35) {
+    plan.seen = s.day;
+    plan.until = Math.max(plan.until, s.day + 2 * WARN_DAYS);
+    s.events.push({ type: 'massing', from: id, to: target, on: true });
+  }
+  if (near < all * 0.65 || (target === s.player && s.day - (plan.seen ?? s.day) < WARN_DAYS)) return true;
   // Truppen stehen an der Grenze: jetzt wirkt ein Ultimatum am stärksten. Bis zur Antwort bleiben sie dort
   if ((s.ultimata ?? []).some((u) => u.from === id && u.to === target)) return true;
   if (aiUltimatum(s, id, target)) { plan.until = Math.max(plan.until, s.day + 60); return true; }
   delete c.plan;
   declareWar(s, id, target);
   return true;
+}
+
+/** Plan aufgeben; hatte der Spieler den Aufmarsch bemerkt, erfährt er auch vom Abzug. */
+export function dropPlan(s: GameState, id: number): void {
+  const plan = s.countries[id].plan;
+  if (plan?.seen !== undefined && plan.target === s.player) s.events.push({ type: 'massing', from: id, to: plan.target, on: false });
+  delete s.countries[id].plan;
 }
 
 /** Eigene Zelle, die der Hauptstadt des Ziels am nächsten liegt. */

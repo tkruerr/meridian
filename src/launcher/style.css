@@ -1,0 +1,72 @@
+/* Launcher im Stil des Startbildschirms: Marineblau und Elfenbein, Gold für den Hauptknopf und die
+   Auswahl, Rot nur für Fehler. Oben die Szene mit dem Meridian, unten die Tafel mit Neuigkeiten. */
+:root{--navy-0:#09111d;--navy-1:#0f1b2d;--navy-3:#22364f;--line:rgba(244,239,227,.13);--ink:#f4efe3;--dim:#a9b6c4;
+  --gold:#e6b93f;--gold-2:#f3d37b;--war-ink:#ffb09c;--display:Marcellus,"Barlow Semi Condensed",Georgia,serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--navy-0);color:var(--ink);font:15px/1.4 "Barlow Semi Condensed",system-ui,sans-serif;user-select:none;cursor:default}
+h1,p,ul{margin:0;padding:0;list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.dim{color:#c3c8cd}
+
+.scenes{position:fixed;inset:0 0 auto;height:460px;overflow:hidden}
+.scenes canvas{display:block;width:100%;height:100%}
+.scenes::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,13,25,.88) 0,rgba(6,13,25,.66) 30%,rgba(6,13,25,0) 58%)}
+
+.bar{position:fixed;inset:0 0 auto;height:38px;display:flex;justify-content:flex-end;z-index:2}
+.bar button{width:46px;height:38px;display:grid;place-items:center}
+.bar button:hover{background:rgba(9,17,29,.6)}
+#close:hover{background:#c42b1c;color:#fff}
+.bar svg{width:17px;height:17px;pointer-events:none}
+
+main{position:relative;height:100%;display:grid;grid-template-rows:460px 1fr}
+.hero{padding:88px 0 0 48px;width:460px;display:flex;flex-direction:column;align-items:flex-start}
+/* Während des Ladens steht der Balken dort, wo sonst der Hauptknopf ist */
+.hero.busy .play{order:1;margin-top:6px}.hero.busy #last{order:2}.hero.busy progress{margin-top:22px}
+.hero img{margin-left:-9px}
+.hero h1{font:400 68px/1.05 var(--display);letter-spacing:.015em;margin:2px 0 24px -3px}
+.play{display:flex;align-items:center;gap:20px}
+.primary{min-width:200px;min-height:54px;padding:8px 28px;background:var(--gold);color:#1a1405;border-radius:3px;font:400 24px/1.2 var(--display);transition:background .12s}
+.primary:hover{background:var(--gold-2)}
+.primary:active{transform:translateY(1px)}
+.primary:disabled{opacity:.6;cursor:default}
+.primary:focus-visible{outline-color:var(--ink)}
+.quiet{min-height:30px;color:var(--ink);text-decoration:underline;text-decoration-color:rgba(244,239,227,.4);text-underline-offset:4px}
+.quiet:hover{text-decoration-color:var(--gold)}
+progress{appearance:none;width:330px;height:6px;margin-top:14px;border:0;background:rgba(244,239,227,.2);border-radius:3px;overflow:hidden}
+progress::-webkit-progress-bar{background:rgba(244,239,227,.2)}
+progress::-webkit-progress-value{background:var(--gold);transition:width .15s}
+progress:indeterminate{background:linear-gradient(90deg,transparent,var(--gold),transparent) 0 0/50% 100% no-repeat,rgba(244,239,227,.2);animation:run 1.4s linear infinite}
+progress:indeterminate::-webkit-progress-bar{background:none}
+@keyframes run{from{background-position:-100% 0,0 0}to{background-position:200% 0,0 0}}
+#status{margin-top:14px;max-width:400px;text-wrap:balance}
+#status.bad{color:var(--war-ink)}
+#last{font-size:14px;margin-top:4px}
+
+.board{background:var(--navy-0);border-top:1px solid var(--line);display:flex;flex-direction:column;min-height:0;padding:0 48px 20px}
+.tabs{display:flex;align-items:center;gap:26px;min-height:50px}
+[role=tablist]{display:flex;gap:26px;margin-right:auto;align-self:stretch}
+[role=tab]{position:relative;font:400 19px/1 var(--display);color:var(--dim)}
+[role=tab]:hover,[role=tab][aria-selected=true]{color:var(--ink)}
+[role=tab][aria-selected=true]::after{content:"";position:absolute;left:0;right:0;top:-1px;height:3px;background:var(--gold)}
+label{display:flex;align-items:center;gap:8px;cursor:pointer}
+input{accent-color:var(--gold);width:16px;height:16px;margin:0}
+
+#news{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/3);gap:24px;overflow:auto hidden;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:var(--navy-3) transparent}
+#news li{display:grid}
+.card{display:flex;flex-direction:column;gap:3px;text-align:left;padding:4px 0 4px 16px;border-left:2px solid var(--line);overflow:hidden;transition:border-color .3s;outline-offset:-2px}
+.card:hover{border-left-color:rgba(244,239,227,.5)}
+.card[aria-current=true]{border-left-color:var(--gold)}
+.card b{font:400 20px/1.2 var(--display)}
+.card span{color:#d2d6d8}
+time{color:var(--dim);font-size:13.5px;white-space:nowrap}
+#changes{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--navy-3) transparent}
+#changes li{display:flex;gap:10px;align-items:baseline;padding:5px 8px 5px 0;border-top:1px solid var(--line)}
+#changes li:first-child{border-top:0}
+#changes span{flex:1}
+#changes em{font-style:normal;font-weight:600;color:var(--gold)}
+#changes .empty{color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Im Browser und auf dem Handy: untereinander statt fester Höhen */
+@media (max-width:900px){html,body{overflow:auto}main{display:block}.hero{width:auto;min-height:460px;padding-left:24px}.board{padding:0 24px 24px}.tabs{flex-wrap:wrap}#news{grid-auto-flow:row}}

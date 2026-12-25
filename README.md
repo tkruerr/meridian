@@ -176,7 +176,18 @@ Die Dateien sind nicht signiert. Windows warnt deshalb beim ersten Start („Der
 Unterschiede zum Browser:
 
 - Spielstände liegen im App-Datenordner (`%LOCALAPPDATA%\de.meridian.spiel`) und sind getrennt von denen im Browser. Zum Umziehen ein Spiel im Browser als Datei exportieren und in der App importieren (oder die Datei ins Fenster ziehen). „Als Datei exportieren“ öffnet in der App den Windows-Dialog „Speichern unter“. Die App-Kennung `de.meridian.spiel` nie ändern, sonst findet die App ihre Spielstände nicht mehr.
-- Kein Service Worker und kein Hinweis „Neue Version“: alle Dateien stecken in der .exe. Einen automatischen Updater gibt es nicht, weil das Repository privat ist und Updates dafür öffentlich erreichbar und signiert sein müssten. Für ein Update den neuen Installer laden und drüberinstallieren, Spielstände bleiben erhalten.
+- Kein Service Worker: alle Dateien stecken in der .exe. Updates kommen über den Launcher (nächster Abschnitt).
+
+### Launcher und Updates
+
+Die App öffnet zuerst den Launcher (`launcher.html`, `src/launcher/`): Neuigkeiten, Änderungen seit dem letzten Mal, Updates, „Spielen“ und „Letztes Spiel fortsetzen“. Spielen geht immer, auch offline oder während ein Update lädt.
+
+- Jeder Build auf `main` legt `latest.json` neben die beiden .exe-Dateien am Release (`tools/build-manifest.mjs`): Version, Größe, SHA-256, Neuigkeiten und die Titel der letzten 40 Pull Requests.
+- Ist der Build dort neuer, lädt der Launcher ihn, prüft die Prüfsumme, installiert und startet neu (`src-tauri/src/update.rs`). Die installierte Fassung nutzt dafür den Installer, die einzelne `Meridian.exe` ersetzt sich selbst. Abschalten lässt sich das mit „Updates automatisch installieren“; dann gibt es nur einen Knopf.
+- Während des Spiels erscheint bei einer neuen Version der Knopf „Neue Version“. Er speichert und führt zurück in den Launcher.
+- Die Prüfsumme schützt vor beschädigten Downloads. Wer das Release ändern kann, kann auch Updates verteilen: Das GitHub-Konto also mit Zwei-Faktor-Anmeldung sichern. Das Repository muss öffentlich bleiben, sonst findet der Launcher keine Updates.
+- **Neuigkeit schreiben:** oben in `src/launcher/news.json` einen Eintrag ergänzen (Bild `land`, `sea` oder `air`). Er erscheint nach dem nächsten Build auf `main` bei allen, auch ohne Update.
+- `tools/launcher-windows.mjs` probiert in GitHub Actions bei jedem Pull Request Installation, Start und beide Update-Wege auf einem echten Windows aus.
 
 Selbst bauen (unter Windows, mit [Rust](https://rustup.rs)): `npm install && npx tauri build`. Zum Entwickeln mit Live-Neuladen: `npx tauri dev`.
 
@@ -195,6 +206,7 @@ Selbst bauen (unter Windows, mit [Rust](https://rustup.rs)): `npm install && npx
   - `path.ts` A*-Wegsuche, `save.ts` Speichern/Laden
   - `projects.ts` Großprojekte, `tribute.ts` Tributforderungen, `subsidy.ts` Kriegshilfe, `revolt.ts` Aufstände und Aufwiegeln
   - `worldevents.ts` Weltereignisse, `replay.ts` Kartenwiedergabe (Zeitraffer)
+- `src/launcher/` – Startfenster der Windows-App mit Neuigkeiten und Updates.
 - `src/ui/audio.ts` – Klang: Effekte und generative Ambient-Musik (Frieden/Krieg) live per Web Audio API, ohne Audiodateien. Lautstärke für Gesamt/Musik/Effekte und Stumm (Taste M) im Klangmenü.
 - `tests/` – Vitest-Tests (u. a. 10 Jahre KI-Welt, Determinismus, Speichern/Laden).
 - `tools/*.test.ts` – Berichte, nicht Teil von `npm test` (`npx vitest run --mode balance tools/<datei>`): `balance-report` (Kriegstempo), `world` (10 Jahre Weltentwicklung), `perf` (Dauer je Spieltag), `fingerprint` (prüft, dass Optimierungen das Ergebnis nicht ändern), `hoard` (Ressourcen großer KI-Länder), `prof` (Zeit je Simulationsschritt eines echten Spieltags), `invariants` (20 Jahre mit Plausibilitätsprüfungen), `fuzz` (zufällige Befehle aller Art), `sea` (Seekrieg Japan gegen Korea), `front` (Kessel und Operationen), `treaty` (Kriege, Verträge und Ultimaten).
@@ -202,6 +214,8 @@ Selbst bauen (unter Windows, mit [Rust](https://rustup.rs)): `npm install && npx
 ## Bots und Training
 
 Die Bots bekommen kein Extragold und keine versteckten Boni; sie sehen dieselbe Welt wie du. Ein Oberkommando je Land verteilt Aufgaben: erst das eigene Land und die Hauptstadt sichern, dann mit mehreren Armeen zugleich und nur mit Übermacht angreifen, Erschöpfte ausruhen lassen. Vor einem Krieg sammeln Bots ihre Truppen an der Grenze. Wer klar gewinnt, wartet auf die Unterwerfung, wer verliert, bietet früh Frieden an. Gold geht immer in die Anschaffung, die je Goldstück am meisten bringt.
+
+Sammelt ein Nachbar Truppen für einen Angriff auf dich, meldet das deine Aufklärung und das Spiel hält an. Bis zum Angriff bleiben mindestens 12 Tage; wer die Grenze verstärkt oder Verbündete findet, kann ihn noch abwenden. Beim Start wählst du das Können der Gegner: „Einsteiger“ entscheiden im Krieg nur jedes vierte Mal, greifen unüberlegt an und halten kleinere Heere.
 
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 

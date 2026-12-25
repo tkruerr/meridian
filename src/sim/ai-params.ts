@@ -59,7 +59,8 @@ export const AI_RANGES = {
 } as const satisfies Record<string, readonly [number, number, number]>;
 
 export type AiKey = keyof typeof AI_RANGES;
-export type AiParams = Record<AiKey, number>;
+/** tempo: wie oft das Oberkommando im Krieg neu entscheidet (0 selten, sonst bei jedem Nachdenken). */
+export type AiParams = Record<AiKey, number> & { tempo?: number };
 export const AI_KEYS = Object.keys(AI_RANGES) as AiKey[];
 
 /** Ergebnis des Trainings; fehlende Werte kommen aus AI_RANGES. */
@@ -67,7 +68,11 @@ export const TRAINED: Partial<AiParams> = {};
 
 export const DEFAULT_PARAMS: AiParams = Object.fromEntries(AI_KEYS.map((k) => [k, TRAINED[k] ?? AI_RANGES[k][2]])) as AiParams;
 
+/** Können der Bots: Einsteiger entscheiden seltener und unvorsichtiger. Niemand bekommt Extragold oder Boni. */
+const EASY: AiParams = { ...DEFAULT_PARAMS, tempo: 0, attRatio: 0.85, spreadOut: 0, fleeRatio: 0.2, gather: 10, assaultAt: 3, holdAt: 0.2, cpKeep: 101, restMorale: 0.4, restStrength: 0.1, homeGuard: 4, relief: 0, wDefend: 2, armyPeace: DEFAULT_PARAMS.armyPeace * 0.7, armyDanger: 0.04, armyWar: DEFAULT_PARAMS.armyWar * 0.7, burn: 60, payback: DEFAULT_PARAMS.payback * 2 };
+export const SKILLS: readonly AiParams[] = [EASY, DEFAULT_PARAMS];
+
 /** Nur für Werkzeuge: andere Werte je Land, oder null für die eingefrorene alte KI. */
 let source: ((c: number) => AiParams | null) | null = null;
 export function setParamSource(f: typeof source): void { source = f; }
-export function paramsOf(c: number): AiParams | null { return source ? source(c) : DEFAULT_PARAMS; }
+export function paramsOf(s: { settings: { aiSkill?: number } }, c: number): AiParams | null { return source ? source(c) : SKILLS[s.settings.aiSkill ?? 1] ?? DEFAULT_PARAMS; }
