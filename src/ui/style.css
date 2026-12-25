@@ -678,3 +678,4 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 /* Schmale Bildschirme quer und Tablets: Eilmeldung und Meldungen zwischen Leiste und Landpanel */
 @media (min-width:641px) and (max-width:1120px){body:has(.right) .bulletin{left:calc((var(--dock) + 20px)*var(--uiz,1));transform:none;width:min(560px,calc(100vw - (var(--dock) + var(--side) + 40px)*var(--uiz,1)));animation:none}}
 @media (max-height:560px) and (min-width:641px){.bulletin{height:132px}.bulletin h2{font-size:23px}.bulletin p{font-size:14px;max-width:none}.log{left:calc(var(--dock) + 20px);width:min(390px,calc(100% - var(--dock) - var(--side) - 40px))}body:has(.bulletin:not([hidden])) .intro{margin-top:142px;max-height:calc(100% - var(--topH,64px) - 160px)}}
+@media (min-width:641px){.win .row.eras{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.win .row.eras>button.opt{min-width:0}}
