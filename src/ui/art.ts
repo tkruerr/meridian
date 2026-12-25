@@ -433,7 +433,7 @@ const PLAN_ART: Record<string, string> = {
   an_realm: 'combo', an_rival: 'tank', an_sword: 'art', an_dictate: 'summit', an_lords: 'crown', an_league: 'expo', an_traders: 'canal', an_savants: 'university', an_works: 'factory', an_bastion: 'fort', an_haven: 'memorial', an_waves: 'fleet',
   m_modern: 'expo', m_equal: 'court', m_powder: 'art', m_future: 'station', m_cold: 'cold1',
   g_endless: 'memorial', g_domination: 'tank', g_continent: 'combo', g_prosperity: 'port', g_survival: 'fort', g_timeLimit: 'newyear', g_space: 'moon', g_wonders: 'skycity',
-  ag_0: 'summit', ag_1: 'standoff', ag_2: 'art', sk_0: 'school', sk_1: 'chess',
+  ag_0: 'summit', ag_1: 'standoff', ag_2: 'art', sk_0: 'school', sk_1: 'chess', sk_2: 'crown',
   mo_sanction: 'fort', mo_aid: 'gold', mo_freetrade: 'port', mo_science: 'lab', mo_health: 'health', mo_disarm: 'memorial', mo_nonuke: 'nuke',
   op_steal: 'safe', op_sabotage: 'boom', op_unrest: 'crowd', op_smear: 'paper',
   ro_bulwark: 'fort', ro_depot: 'barracks', ro_market: 'port', ro_campus: 'lab', ro_meeting: 'summit',

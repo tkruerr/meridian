@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { duels, scenario } from '../tools/arena';
 import { applyCommand, createGame, loadGame, saveGame, tick } from '../src/sim';
 import { DEFAULT_PARAMS } from '../src/sim/ai-params';
+import { aiStep } from '../src/sim/ai';
 import { STYLE_IDS, styled, styleOf } from '../src/sim/ai-style';
 import { alertBy } from '../src/sim/ai-alert';
 import { cellDistance } from '../src/sim/grid';
@@ -314,6 +315,21 @@ describe('Bots', () => {
     expect(plan()).toBe(twn);
     s.stats[twn].cells = 3;
     expect(plan()).toBeUndefined();
+  });
+
+  it('führen ihre Truppen auf der Stufe Meister auch zwischen den Beratungen', () => {
+    const orders = (skill: number) => {
+      const s = createGame(scenario(), 5, { aiAggression: 0 }), id = (t: string) => s.countries.findIndex((c) => c.tag === t), a = id('DEU'), b = id('POL');
+      s.settings.aiSkill = skill; s.truces = []; s.alliances = []; s.guarantees = []; s.leagues = [];
+      openWar(s, a, b);
+      // Zwei Tage nach der Beratung von a: Normal gibt keine Befehle, Meister schon
+      s.day = 5 * 100 - a + 5 * Math.ceil(a / 5) + 2;
+      for (const x of s.armies) { x.path = []; x.next = -1; }
+      aiStep(s);
+      return s.armies.filter((x) => x.owner === a && x.path.length).length;
+    };
+    expect(orders(1)).toBe(0);
+    expect(orders(2)).toBeGreaterThan(0);
   });
 
   it('bemerken den Aufmarsch des Spielers und sichern die Grenze', () => {

@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-25-meister",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Neue Stufe: Meister",
+      "en": "New level: Master"
+    },
+    "text": {
+      "de": "Auf der Stufe „Meister“ führen die Gegner ihre Truppen im Krieg fast täglich und reagieren schneller. Extragold bekommen sie nicht.",
+      "en": "On Master, opponents command their troops almost daily in war and react faster. They get no extra gold."
+    }
+  },
+  {
     "id": "2026-12-25-umzingelt",
     "date": "2026-12-25",
     "image": "land",
