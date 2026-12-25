@@ -86,7 +86,8 @@ import { exileHtml } from './ui/exile';
 import { demandText } from './ui/faction';
 import { medalHtml } from './ui/medal';
 import { leagueName } from './ui/league';
-import { artHtml, planHtml, sceneHtml, topicHtml, warmArt } from './ui/art';
+import { landTrend } from './ui/trend';
+import { headArt, artHtml, planHtml, sceneHtml, topicHtml, warmArt } from './ui/art';
 import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } from './render/quality';
 import { bulletinHold, clearBulletins, mountBulletin, showBulletin } from './ui/bulletin';
 import { isDesktopApp, toggleFullscreen } from './ui/platform';
@@ -1573,7 +1574,7 @@ function savesPanel(): string {
       <button data-a="export" data-id="${esc(e.id)}" title="${esc(t('export'))}" aria-label="${esc(t('export'))}">${icon('Download')}</button>
       <button data-a="del" data-id="${esc(e.id)}" ${pendingDelete === e.id ? 'class="war"' : ''} aria-label="${esc(t('del'))}">${icon('Trash2')}${pendingDelete === e.id ? esc(t('delConfirm')) : ''}</button></div></li>`);
   return `<div class="saves" role="dialog" aria-label="${esc(t('saves'))}">
-    <h2>${icon('Save')}${esc(t('saves'))}<span class="grow"></span><button data-a="saves" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
+    <h2>${headArt('safe')}${icon('Save')}${esc(t('saves'))}<span class="grow"></span><button data-a="saves" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
     <div class="row acts">${started ? `<button data-a="save" aria-pressed="true">${icon('Save')}${esc(t('saveNow'))}</button>` : ''}<button data-a="import">${icon('Upload')}${esc(t('import'))}</button>${started ? `<button data-a="newGame" ${pendingNew ? 'class="war"' : ''}>${icon('RefreshCw')}${esc(t(pendingNew ? 'newGameConfirm' : 'newGame'))}</button>` : ''}${started && s.player >= 0 && !s.result && !gameOver ? `<button data-a="resign" ${pendingResign ? 'class="war"' : ''}>${icon('Flag')}${esc(t(pendingResign ? 'resignConfirm' : 'resign'))}</button>` : ''}</div>
     ${saveMsg ? `<p class="msg">${esc(saveMsg)}</p>` : ''}
     ${items.length ? `<ul>${items.join('')}</ul>` : `<p class="hint">${esc(t('noSaves'))}</p>`}
@@ -2450,19 +2451,21 @@ function rankOf(c: number): number {
 function rankPanel(): string {
   const list = ranking(s);
   const p = s.player;
+  const land = landTrend(s);
+  const mark = (c: number) => { const v = land.get(c); return v === undefined ? '' : `<em class="${v > 0 ? 'up' : 'down'}" title="${esc(t('rankLand'))}">${v > 0 ? '▲' : '▼'} ${Math.min(999, Math.abs(v))} %</em>`; };
   const mine = list.findIndex((r) => r.id === p);
   const points = (v: number) => v.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const share = (v: number) => `--p:${((v / Math.max(0.1, list[0].score)) * 100).toFixed(1)}%`;
   // Siegertreppchen: links der Zweite, in der Mitte der Erste, rechts der Dritte
-  const podium = [1, 0, 2].filter((i) => list[i]).map((i) => `<button class="step s${i + 1}${list[i].id === p ? ' me' : ''}" data-a="rankPick" data-v="${list[i].id}">${flagHtml(s.countries[list[i].id], 'huge')}<b>${esc(name(list[i].id))}</b><span><i>${i + 1}</i>${points(list[i].score)}</span></button>`).join('');
+  const podium = [1, 0, 2].filter((i) => list[i]).map((i) => `<button class="step s${i + 1}${list[i].id === p ? ' me' : ''}" data-a="rankPick" data-v="${list[i].id}">${flagHtml(s.countries[list[i].id], 'huge')}<b>${esc(name(list[i].id))}</b><span><i>${i + 1}</i>${points(list[i].score)}${mark(list[i].id)}</span></button>`).join('');
   const rows = list.slice(3, 10).map((r, i) => ({ ...r, i: i + 3 }));
   if (mine >= 10) rows.push({ ...list[mine], i: mine });
   const figure = (ic: keyof typeof ICONS, label: string, v: number) => `<small title="${esc(label)}">${icon(ic)}${esc(fmt(v))}</small>`;
-  const row = (r: (typeof rows)[number]) => { const st = s.stats[r.id]; return `<li class="${r.id === p ? 'me' : ''}" style="${share(r.score)}"><button class="link" data-a="rankPick" data-v="${r.id}"><span>${r.i + 1}.</span>${flagHtml(s.countries[r.id])}<span class="grow">${esc(name(r.id))}</span>${figure('Users', t('pop'), st.pop)}${figure('Coins', t('fIncome'), st.income)}${figure('Shield', t('army'), st.armyStrength)}<b>${points(r.score)}</b></button></li>`; };
+  const row = (r: (typeof rows)[number]) => { const st = s.stats[r.id]; return `<li class="${r.id === p ? 'me' : ''}" style="${share(r.score)}"><button class="link" data-a="rankPick" data-v="${r.id}"><span>${r.i + 1}.</span>${flagHtml(s.countries[r.id])}<span class="grow">${esc(name(r.id))}${mark(r.id)}</span>${figure('Users', t('pop'), st.pop)}${figure('Coins', t('fIncome'), st.income)}${figure('Shield', t('army'), st.armyStrength)}<b>${points(r.score)}</b></button></li>`; };
   return `<div class="saves rank" role="dialog" aria-label="${esc(t('ranking'))}">
-    <h2>${icon('Trophy')}${esc(t('ranking'))}<span class="grow"></span><button data-a="rank" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
+    <h2>${headArt('skycity')}${icon('Trophy')}${esc(t('ranking'))}<span class="grow"></span><button data-a="rank" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
     <div class="podiumbox">${podium}</div><ol>${rows.map(row).join('')}</ol>
-    <p class="hint">${esc(t('scoreHint'))}</p>${replayBox()}${chronicleList(40)}</div>`;
+    <p class="hint">${esc(t('scoreHint'))}${land.size ? ' ' + esc(t('rankLand')) : ''}</p>${replayBox()}${chronicleList(40)}</div>`;
 }
 
 /**
