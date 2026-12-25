@@ -1857,7 +1857,7 @@ function armyList(): string {
     const [cls, st] = status(a);
     const o = s.owner[a.cell];
     const where = o < s.countries.length ? name(o) : t('sea');
-    return `<li><button class="link" data-a="selArmy" data-v="${a.id}"><span class="grow">${esc(where)}</span><span class="${cls}">${esc(st)}</span><b>${fmt(a.strength)}</b><span class="m">${Math.round(a.morale * 100)} %</span></button></li>`;
+    return `<li><button class="link" data-a="selArmy" data-v="${a.id}">${icon(U_ICON[a.kind ?? 'inf'] as keyof typeof ICONS)}${o < s.countries.length ? flagHtml(s.countries[o]) : '<span class="flag"></span>'}<span class="grow">${esc(where)}<small class="${cls}">${esc(st)}</small></span><span class="m"><b>${fmt(a.strength)}</b><span class="bar ${a.morale < 0.4 ? 'low' : a.morale > 0.7 ? 'ok' : ''}" title="${esc(t('trMorale', { n: Math.round(a.morale * 100) }))}"><i style="width:${Math.round(a.morale * 100)}%"></i></span></span></button></li>`;
   }).join('');
   return `${head}<ul class="armies">${rows}</ul>`;
 }
