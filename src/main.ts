@@ -985,7 +985,8 @@ function showPick(c: number) {
   const phone = sh > sw, w = Math.max(24, st.labelW) * CELL;
   const world = Math.max(sw / vp.worldWidth, phone ? sh / vp.worldHeight : 0);
   const scale = Math.min(0.9, Math.max(world * 1.25, (sw * (phone ? 0.4 : 0.2)) / w));
-  const [dx, dy] = phone ? [0, sh * 0.22] : [Math.min(200, sw * 0.24), 0];
+  // Beim Start liegt der Steckbrief links, im Spiel rechts
+  const [dx, dy] = phone ? [0, sh * 0.22] : [started ? -Math.min(160, sw * 0.14) : Math.min(200, sw * 0.24), 0];
   vp.animate({ position: { x: st.labelX * CELL - dx / scale, y: st.labelY * CELL + dy / scale }, scale, time: 800, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
