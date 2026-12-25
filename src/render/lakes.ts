@@ -5,7 +5,7 @@ import { LAKES } from '../data/lakes';
 import type { Box } from './rivers';
 
 /** Ufer und Inseln in Weltkoordinaten. */
-export interface Lake { shore: number[]; isles: number[][]; salt: boolean; x0: number; y0: number; x1: number; y1: number }
+export interface Lake { shore: number[]; isles: number[][]; salt: boolean; /** Kantenlänge eines gleich großen Quadrats. */ size: number; x0: number; y0: number; x1: number; y1: number }
 
 export function lakeShapes(cell: number): Lake[] {
   return LAKES.split(';').map((l) => {
@@ -16,7 +16,9 @@ export function lakeShapes(cell: number): Lake[] {
       return round(pts);
     });
     const xs = shore.filter((_, i) => !(i % 2)), ys = shore.filter((_, i) => i % 2);
-    return { shore, isles, salt, x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+    let area = 0;
+    for (let i = 0, j = shore.length - 2; i < shore.length; j = i, i += 2) area += shore[j] * shore[i + 1] - shore[i] * shore[j + 1];
+    return { shore, isles, salt, size: Math.sqrt(Math.abs(area) / 2), x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
   });
 }
 /** Rundet die Ecken eines geschlossenen Rings ab. */
@@ -58,11 +60,11 @@ export function frozen(lat: number, season: number): number {
 /** Zeichnet die Seen im Ausschnitt: dunkles Ufer, Wasser in der Farbe des Küstenmeers, innen ein heller Saum. Kleine Seen erscheinen erst aus der Nähe. season: 1 im tiefsten Winter des Nordens, -1 im Sommer. */
 export function drawLakes(g: Graphics, lakes: Lake[], scale: number, box: Box, cell: number, season: number): void {
   g.clear();
-  const u = 1 / scale, rim = Math.min(3.2, 0.6 + 0.7 * scale);
+  const u = 1 / scale, rim = Math.min(3.2, 0.3 + 0.75 * scale);
   for (const l of lakes) {
-    const wide = Math.max(l.x1 - l.x0, l.y1 - l.y0) * scale;
-    if (wide < 5 || l.x1 < box.x || l.x0 > box.x + box.width || l.y1 < box.y || l.y0 > box.y + box.height) continue;
-    const a = Math.min(1, (wide - 5) / 6), rings = [l.shore, ...(wide > 40 ? l.isles : [])];
+    const wide = l.size * scale, slim = (l.size * l.size) / ((l.x1 - l.x0) * (l.y1 - l.y0)), from = slim < 0.3 ? 22 : 9; // verästelte Seen brauchen mehr Platz
+    if (wide < from || l.x1 < box.x || l.x0 > box.x + box.width || l.y1 < box.y || l.y0 > box.y + box.height) continue;
+    const a = Math.min(1, (wide - from) / (from * 0.6)), rings = [l.shore, ...(wide > 24 ? l.isles : [])];
     const ice = l.salt ? 0 : frozen(90 - (((l.y0 + l.y1) / 2 / cell) * 360) / 900, season);
     g.poly(l.shore).fill({ color: l.salt ? 0xe2dccb : 0x2b6280, alpha: (l.salt ? 0.8 : 0.93) * a });
     for (const r of rings.slice(1)) g.poly(r).cut();
