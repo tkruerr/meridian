@@ -23,7 +23,7 @@ import {
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
 import { registerOffline } from './ui/offline';
-import { watchForUpdates, type BuildInfo } from './ui/update';
+import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
 import { audio, type Sfx } from './ui/audio';
 import { countryName } from './ui/names';
 import { flagHtml } from './ui/flags';
@@ -704,7 +704,7 @@ async function applyUpdate() {
       updating = false; savesOpen = true; saveMsg = `${t('updateSaveFailed')} ${saveError(e)}`; render(); return;
     }
   }
-  location.reload();
+  await goToUpdate();
 }
 
 async function saveNow() {
