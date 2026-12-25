@@ -1,0 +1,88 @@
+// Boni eines Landes aus Technologien, Staatskurs, Steuern, Wehrform, Weltwundern und Weltrat an einer Stelle.
+// Alle Werte sind Zuschläge (0 = nichts, 0.1 = +10 %) und werden einmal am Tag neu berechnet.
+
+import { TECH_BY_ID } from './techtree';
+import type { CourseId, GameState } from './types';
+
+export const MOD_KEYS = ['dmg', 'def', 'speed', 'hostile', 'siege', 'income', 'upkeep', 'manpower', 'regen', 'research', 'admin', 'build', 'slots', 'trade', 'oil', 'food', 'stab', 'weary', 'spy', 'spyDef', 'fleet', 'air', 'shield', 'threat', 'integrate'] as const;
+export type ModKey = (typeof MOD_KEYS)[number];
+export type Fx = Partial<Record<ModKey, number>>;
+export type Mods = Record<ModKey, number>;
+
+export const COURSES: Record<CourseId, Fx> = {
+  balance: {},
+  military: { dmg: 0.06, upkeep: -0.15, stab: -5, research: -0.1 },
+  trade: { trade: 0.5, slots: 2, income: 0.03, dmg: -0.05 },
+  science: { research: 0.3, upkeep: 0.1 },
+  welfare: { stab: 14, weary: -0.3, income: -0.05 },
+  expansion: { hostile: 0.25, integrate: 0.5, stab: -6, threat: 0.25 },
+  isolation: { def: 0.15, stab: 6, trade: -0.5, spyDef: 0.15 },
+};
+export const COURSE_IDS = Object.keys(COURSES) as CourseId[];
+export const TAX: Record<string, Fx> = { '-1': { income: -0.12, stab: 10 }, '0': {}, '1': { income: 0.15, stab: -15 } };
+export const DRAFT: Record<string, Fx> = { '-1': { manpower: -0.3, dmg: 0.08, stab: 4 }, '0': {}, '1': { manpower: 0.45, income: -0.12, stab: -8 } };
+
+/** Weltwunder: jedes gibt es nur einmal auf der Welt. */
+export const WONDERS: { id: string; tech: string; fx: Fx }[] = [
+  { id: 'expo', tech: 'trade', fx: { trade: 0.4, slots: 1, stab: 3 } },
+  { id: 'canal', tech: 'rail', fx: { income: 0.08, trade: 0.2 } },
+  { id: 'seedvault', tech: 'agrar', fx: { food: 1, regen: 0.2, stab: 4 } },
+  { id: 'memorial', tech: 'welfare', fx: { weary: -0.4, stab: 8, threat: -0.3 } },
+  { id: 'accelerator', tech: 'education', fx: { research: 0.25 } },
+  { id: 'skycity', tech: 'automation', fx: { manpower: 0.2, income: 0.05, stab: 3 } },
+  { id: 'dome', tech: 'missiles', fx: { shield: 0.6, def: 0.05 } },
+  { id: 'telescope', tech: 'satellite', fx: { research: 0.2, spy: 0.1 } },
+];
+
+const cache = new WeakMap<GameState, Mods[]>();
+const zero = (): Mods => Object.fromEntries(MOD_KEYS.map((k) => [k, 0])) as Mods;
+
+// Summe der Technologie-Boni je Land; Technologien kommen nur hinzu, daher genügt die Anzahl als Schlüssel
+const techSums = new WeakMap<string[], { n: number; fx: Fx }>();
+function techSum(techs: string[]): Fx {
+  const hit = techSums.get(techs);
+  if (hit && hit.n === techs.length) return hit.fx;
+  const fx: Fx = {};
+  for (const id of techs) { const t = TECH_BY_ID[id]?.fx; for (const k in t) fx[k as ModKey] = (fx[k as ModKey] ?? 0) + t[k as ModKey]!; }
+  techSums.set(techs, { n: techs.length, fx });
+  return fx;
+}
+
+export function refreshMods(s: GameState): void {
+  let list = cache.get(s);
+  if (!list) cache.set(s, (list = s.countries.map(zero)));
+  const all: Fx = {};
+  const extra = (fx: Fx) => { for (const k in fx) all[k as ModKey] = (all[k as ModKey] ?? 0) + fx[k as ModKey]!; };
+  for (const r of s.resolutions ?? []) {
+    if (r.kind === 'freetrade') extra({ income: 0.04, trade: 0.2 });
+    else if (r.kind === 'science') extra({ research: 0.15 });
+    else if (r.kind === 'health') extra({ regen: 0.2, stab: 3 });
+    else if (r.kind === 'disarm') extra({ upkeep: 0.2, threat: 0.3 });
+  }
+  for (const c of s.countries) {
+    const m = list[c.id];
+    for (const k of MOD_KEYS) m[k] = 0;
+    if (!c.alive) continue;
+    if (c.techs) add(m, techSum(c.techs));
+    if (c.course) add(m, COURSES[c.course]);
+    if (c.tax) add(m, TAX[c.tax]);
+    if (c.draft) add(m, DRAFT[c.draft]);
+    if (c.wonders) for (const w of c.wonders) add(m, WONDERS.find((x) => x.id === w)?.fx);
+    add(m, all);
+  }
+}
+
+function add(m: Mods, fx: Fx | undefined | null): void {
+  if (!fx) return;
+  for (const k in fx) m[k as ModKey] += fx[k as ModKey]!;
+}
+
+export function mods(s: GameState, c: number): Mods {
+  let list = cache.get(s);
+  if (!list) { refreshMods(s); list = cache.get(s)!; }
+  return list[c];
+}
+
+export function stability(s: GameState, c: number): number {
+  return s.countries[c].stab ?? 60;
+}

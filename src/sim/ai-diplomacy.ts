@@ -2,7 +2,7 @@
 // Wird aus ai.ts bei jedem Nachdenken eines Bot-Landes aufgerufen. Alles deterministisch über rand(s).
 
 import { INDEPENDENCE_RATIO, MAX_ALLIANCES, THREAT_COALITION, THREAT_NOTICE, VASSAL_DEMAND_SCORE } from './balance';
-import { canDeclareWar, canVassalize, declareIndependence, declareWar, offerPeace, warScore } from './actions';
+import { canDeclareWar, combatTech, canVassalize, declareIndependence, declareWar, offerPeace, warScore } from './actions';
 import { aiAcceptsAlliance, alliesOf, breakAlliance, canAlly, canGuarantee, defendersOf, formAlliance, guaranteedBy, guarantee, linked, relation, revokeGuarantee } from './diplomacy';
 import { rand } from './rng';
 import { enemiesOf, findWar } from './state';
@@ -12,7 +12,7 @@ const AI_GUARANTEES = 2; // KI-Länder halten sich mit Garantien zurück, damit 
 const PLAYER_OFFER_PERIOD = 360; // Bündnisangebote an den Spieler höchstens einmal im Jahr je Land
 
 export function power(s: GameState, c: number): number {
-  return (s.stats[c].armyStrength + s.countries[c].manpower * 0.3) * s.countries[c].tech;
+  return (s.stats[c].armyStrength + s.countries[c].manpower * 0.3) * combatTech(s, c);
 }
 
 /** Stärke eines Landes samt allen, die ihm bei einem Angriff beistehen. */

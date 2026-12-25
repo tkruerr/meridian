@@ -16,11 +16,24 @@ import { recordReplay } from './replay';
 import { atWar, coreCount, enemiesOf, hasAccess, isCore } from './state';
 import { NONE } from './types';
 import { rebuildWarMatrix, updateGeography, updateStats } from './state';
-import type { GameState } from './types';
+import type { Army, GameState } from './types';
+import { DIRS8, neighbor } from './grid';
+import { cityStep, recordSupply, supplyRatio } from './cities';
+import { mods, refreshMods } from './mods';
+import { researchStep } from './tech';
+import { STAB_INTERVAL, stabStep } from './realm';
+import { tradeStep } from './trade';
+import { spyStep } from './spy';
+import { councilStep } from './council';
+import { inheritWonders, wonderStep } from './wonders';
+import { missionStep } from './missions';
+import { BLOCKADE_INTERVAL, blockadeStep, fleetStep } from './navy';
+import { isFleet, unit } from './units';
 
 export function tick(s: GameState): void {
   s.events = [];
   s.day++;
+  refreshMods(s);
   moveStep(s);
   battleStep(s);
   siegeStep(s);
@@ -31,6 +44,7 @@ export function tick(s: GameState): void {
   economyStep(s);
   if (s.day % WEARY_INTERVAL === 0) wearyStep(s);
   projectStep(s);
+  if (s.cities) worldSteps(s);
   tributeStep(s);
   worldEventStep(s);
   dilemmaStep(s);
@@ -46,6 +60,20 @@ export function tick(s: GameState): void {
   s.truces = s.truces.filter((t) => t.until > s.day);
   aiStep(s);
   autoStep(s);
+  if (s.cities) fleetStep(s);
+}
+
+/** Alles, was Städte, Rohstoffe und Forschung braucht (nur in Welten mit Kartenzusätzen). */
+function worldSteps(s: GameState): void {
+  cityStep(s);
+  researchStep(s);
+  if (s.day % STAB_INTERVAL === 0) stabStep(s);
+  if (s.day % 10 === 5) tradeStep(s);
+  if (s.day % BLOCKADE_INTERVAL === 0) blockadeStep(s);
+  spyStep(s);
+  councilStep(s);
+  wonderStep(s);
+  missionStep(s);
 }
 
 export const HISTORY_INTERVAL = 30;
@@ -69,7 +97,7 @@ export function wearyStep(s: GameState): void {
     const w = c.weary ?? 0;
     if (enemiesOf(s, c.id).length > 0) {
       const occ = lostCore[c.id] / Math.max(1, coreCount(s, c.id));
-      c.weary = Math.min(1, w + WEARY_INTERVAL * (WEARY_PER_DAY + WEARY_OCCUPIED_PER_DAY * occ));
+      c.weary = Math.min(1, w + WEARY_INTERVAL * (WEARY_PER_DAY + WEARY_OCCUPIED_PER_DAY * occ) * Math.max(0.2, 1 + mods(s, c.id).weary));
     } else if (w > 0) {
       c.weary = Math.max(0, w - WEARY_INTERVAL * WEARY_DECAY_PER_DAY);
       if (c.weary === 0) delete c.weary;
@@ -97,14 +125,16 @@ export function expelStep(s: GameState): void {
 
 export function economyStep(s: GameState): void {
   const plague = plagueActive(s);
+  recordSupply(s);
   for (const c of s.countries) {
     if (!c.alive) continue;
     const st = s.stats[c.id];
     c.treasury += st.income - st.upkeep;
-    c.manpower = Math.min(st.manpowerCap, c.manpower + (st.manpowerCap / (365 * MANPOWER_REGEN_YEARS)) * (plague ? 0.5 : 1));
+    c.manpower = Math.min(st.manpowerCap, c.manpower + (st.manpowerCap / (365 * MANPOWER_REGEN_YEARS)) * (plague ? 0.5 : 1) * Math.max(0.2, 1 + mods(s, c.id).regen) * (0.6 + 0.4 * supplyRatio(s, c.id, 0)));
     if (c.treasury < 0) {
       // Pleite: Truppen desertieren
       for (const a of s.armies) if (a.owner === c.id) { a.strength *= 0.99; a.morale = Math.max(0, a.morale - 0.01); }
+      if (c.air && s.day % 30 === 0) c.air--; // unbezahlte Geschwader werden aufgelöst
     }
   }
 }
@@ -117,16 +147,22 @@ export function reinforceStep(s: GameState): void {
   const step = ARMY_SIZE * REINFORCE_PER_DAY;
   for (const a of s.armies) {
     if (a.strength >= ARMY_SIZE || a.battle || a.retreating || a.siege) continue;
-    if (!isCore(s, a.cell, a.owner)) continue;
+    if (isFleet(a) ? !nearHome(s, a) : !isCore(s, a.cell, a.owner)) continue;
     const c = s.countries[a.owner];
     const men = Math.min(step, ARMY_SIZE - a.strength, c.manpower);
     if (men < 1) continue;
-    const cost = (men / 1000) * RECRUIT_COST_PER_1000 * c.costFactor;
+    const cost = (men / 1000) * RECRUIT_COST_PER_1000 * c.costFactor * unit(a).cost;
     if (c.treasury < cost) continue;
     c.treasury -= cost;
     c.manpower -= men;
     a.strength += men;
   }
+}
+
+/** Liegt die Flotte vor der eigenen Küste? */
+function nearHome(s: GameState, a: Army): boolean {
+  for (const [dx, dy] of DIRS8) { const c = neighbor(a.cell, dx, dy, s.W, s.H); if (c >= 0 && isCore(s, c, a.owner) && s.owner[c] === a.owner) return true; }
+  return false;
 }
 
 export function eliminationStep(s: GameState): boolean {
@@ -138,6 +174,7 @@ export function eliminationStep(s: GameState): boolean {
     c.fellOn = s.day; // erobertes Land wird erst nach und nach eingegliedert
     const killer = s.wars.find((w) => w.a === c.id || w.b === c.id);
     const by = killer ? (killer.a === c.id ? killer.b : killer.a) : -1;
+    inheritWonders(s, c.id, by);
     s.events.push({ type: 'eliminated', country: c.id, by });
     s.armies = s.armies.filter((a) => a.owner !== c.id);
     s.wars = s.wars.filter((w) => w.a !== c.id && w.b !== c.id);

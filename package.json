@@ -11,8 +11,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "balance": "vitest run --mode balance tools/balance-report.test.ts",
-    "data:fetch": "curl -sSfL -o tools/cache/ne_50m_admin_0_countries.geojson https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson && curl -sSfL -o tools/cache/ne_50m_populated_places_simple.geojson https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_populated_places_simple.geojson",
-    "data:build": "node tools/build-world.mjs"
+    "data:fetch": "curl -sSfL -o tools/cache/ne_50m_admin_0_countries.geojson https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson && curl -sSfL -o tools/cache/ne_50m_populated_places_simple.geojson https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_populated_places_simple.geojson && curl -sSfL -o tools/cache/ne_50m_populated_places.geojson https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_populated_places.geojson && curl -sSfL -o tools/cache/ne_50m_geography_regions_polys.geojson https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_geography_regions_polys.geojson",
+    "data:build": "node tools/build-world.mjs && node tools/build-extras.mjs"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",

@@ -1,0 +1,55 @@
+// Weltwunder: Jedes steht nur einmal auf der Welt. Wer es zuerst fertigstellt, behält es; alle anderen
+// bekommen die Hälfte ihres Einsatzes zurück. Fällt ein Land, gehen seine Wunder an den Eroberer.
+
+import { WONDERS } from './mods';
+import { hasTech } from './tech';
+import { updateStats } from './state';
+import type { GameState } from './types';
+
+export const WONDER_DAYS = 420;
+export const wonderOwner = (s: GameState, id: string): number => s.countries.find((c) => c.wonders?.includes(id))?.id ?? -1;
+export const wonderCost = (s: GameState, c: number): number => Math.max(0.05, s.stats[c].income) * 150 * (1 + 0.3 * (s.countries[c].wonders?.length ?? 0));
+export type WonderBlock = '' | 'tech' | 'taken' | 'busy' | 'gold';
+export function wonderBlock(s: GameState, c: number, id: string): WonderBlock {
+  const w = WONDERS.find((x) => x.id === id), k = s.countries[c];
+  if (!w || wonderOwner(s, id) >= 0) return 'taken';
+  if (!hasTech(s, c, w.tech)) return 'tech';
+  if (k.wonder) return 'busy';
+  return k.treasury < wonderCost(s, c) ? 'gold' : '';
+}
+export function startWonder(s: GameState, c: number, id: string): boolean {
+  if (wonderBlock(s, c, id) !== '') return false;
+  const paid = wonderCost(s, c);
+  s.countries[c].treasury -= paid;
+  s.countries[c].wonder = { id, done: s.day + WONDER_DAYS, paid };
+  s.events.push({ type: 'wonder', country: c, wonder: id, done: false });
+  return true;
+}
+export function wonderStep(s: GameState): void {
+  let changed = false;
+  for (const k of s.countries) {
+    const w = k.wonder;
+    if (!w) continue;
+    if (!k.alive) { delete k.wonder; continue; }
+    const owner = wonderOwner(s, w.id);
+    if (owner >= 0) {
+      delete k.wonder;
+      k.treasury += w.paid * 0.5;
+      s.events.push({ type: 'wonderLost', country: k.id, wonder: w.id, by: owner });
+      continue;
+    }
+    if (w.done > s.day) continue;
+    delete k.wonder;
+    (k.wonders ??= []).push(w.id);
+    changed = true;
+    s.events.push({ type: 'wonder', country: k.id, wonder: w.id, done: true });
+  }
+  if (changed) updateStats(s);
+}
+/** Wunder und Technologien eines untergegangenen Landes gehen an den Sieger. */
+export function inheritWonders(s: GameState, from: number, to: number): void {
+  const a = s.countries[from];
+  if (!a.wonders?.length) return;
+  if (to >= 0) (s.countries[to].wonders ??= []).push(...a.wonders);
+  delete a.wonders;
+}

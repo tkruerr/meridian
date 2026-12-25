@@ -1,3 +1,4 @@
+import { deWorld, enWorld } from './i18n-world';
 import i18next from 'i18next';
 
 const de = {
@@ -406,7 +407,7 @@ const en: typeof de = {
 export function initI18n(): void {
   let lng = 'de';
   try { lng = localStorage.getItem('meridian.lang') || (navigator.language.startsWith('de') ? 'de' : 'en'); } catch { /* egal */ }
-  void i18next.init({ lng, resources: { de: { translation: de }, en: { translation: en } }, interpolation: { escapeValue: false } });
+  void i18next.init({ lng, resources: { de: { translation: { ...de, ...deWorld } }, en: { translation: { ...en, ...enWorld } } }, interpolation: { escapeValue: false } });
 }
 
 export function setLang(l: 'de' | 'en'): void {

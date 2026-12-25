@@ -2,7 +2,7 @@
 // Jedes Land denkt nur jeden AI_PERIOD-ten Tag nach (verteilt), damit die KI billig bleibt.
 
 import { AI_MAX_ARMIES, MIN_RECRUIT, OVEREXTENSION_LIMIT, THREAT_NOTICE, TRIBUTE_POWER_RATIO, WAR_GRACE_DAYS, overextension } from './balance';
-import { canRally, rally, rallyCost, annex, annexCost, canAnnex, canInvest, invest, investCost, canDeclareWar, declareWar, aiAcceptsPeace, aiWarGoalReached, offerPeace, orderMove, recruit, recruitCost, teleportHome } from './actions';
+import { combatTech, canRally, rally, rallyCost, annex, annexCost, canAnnex, canInvest, invest, investCost, canDeclareWar, declareWar, aiAcceptsPeace, aiWarGoalReached, offerPeace, orderMove, recruit, recruitCost, teleportHome } from './actions';
 import { aiDiplomacy, defensePower } from './ai-diplomacy';
 import { alliesOf, isReconquest, relation, vassalsOf } from './diplomacy';
 import { cellDistance } from './grid';
@@ -13,6 +13,8 @@ import { canIncite, incite, inciteCost } from './revolt';
 import { canSubsidize, subsidize, subsidyCost } from './subsidy';
 import { enemiesOf, findWar } from './state';
 import { NONE, type Army, type GameState } from './types';
+import { aiExtra, aiUnitKind } from './ai-world';
+import { isFleet } from './units';
 
 export const AI_PERIOD = 5;
 const MAX_PATHS_PER_COUNTRY = 3;
@@ -27,7 +29,7 @@ export function aiStep(s: GameState): void {
 }
 
 function power(s: GameState, c: number): number {
-  return (s.stats[c].armyStrength + s.countries[c].manpower * 0.3) * s.countries[c].tech;
+  return (s.stats[c].armyStrength + s.countries[c].manpower * 0.3) * combatTech(s, c);
 }
 
 function think(s: GameState, id: number): void {
@@ -44,16 +46,18 @@ function think(s: GameState, id: number): void {
     enemies.length > 0 ? 2 + Math.floor(coreCells / 80) : 1 + Math.floor(coreCells / 250),
     AI_MAX_ARMIES,
   );
-  for (let k = 0, armies = st.armies; k < (enemies.length > 0 ? 2 : 1); k++) {
+  for (let k = 0, armies = st.armies - (st.kinds?.fleet ?? 0); k < (enemies.length > 0 ? 2 : 1); k++) {
     if (
       armies < wantArmies &&
       c.manpower >= MIN_RECRUIT &&
       c.treasury > recruitCost(s, id) * (enemies.length > 0 ? 1.1 : 2) &&
       net > st.income * 0.15
     ) {
-      if (recruit(s, id)) armies++;
+      if (recruit(s, id, false, s.cities ? aiUnitKind(s, id) : 'inf')) armies++;
     }
   }
+
+  if (s.cities) aiExtra(s, id, enemies);
 
   // 1b. Im Frieden überschüssiges Gold in die Wirtschaft stecken (eine Reserve für Armeen bleibt)
   if (enemies.length === 0 && canInvest(s, id) && c.treasury > 2 * investCost(s, id)) invest(s, id);
@@ -123,7 +127,7 @@ function think(s: GameState, id: number): void {
   }
 
   // 4. Armeen führen
-  const own = s.armies.filter((a) => a.owner === id);
+  const own = s.armies.filter((a) => a.owner === id && !isFleet(a));
   let paths = 0;
   if (enemies.length === 0) {
     // Frieden: heimkehren, wenn außerhalb des eigenen Landes
@@ -141,7 +145,7 @@ function think(s: GameState, id: number): void {
   if (targets.length === 0) return;
   for (const a of own) {
     if (paths >= MAX_PATHS_PER_COUNTRY) break;
-    if (a.retreating || a.battle || a.next >= 0 || (a.wait ?? 0) > s.day) continue;
+    if (a.retreating || a.battle || a.next >= 0 || (a.wait ?? 0) > s.day || (s.cities && a.siege)) continue;
     if (a.morale < 0.7 && s.owner[a.cell] === id) continue; // erst erholen
     const t = pickTarget(s, a, targets);
     if (t < 0) continue;
@@ -168,7 +172,7 @@ export function autoStep(s: GameState): void {
     if (a.owner === p && a.auto && a.next >= 0 && a.path.length) { const t = a.path[a.path.length - 1]; claimed.set(t, (claimed.get(t) ?? 0) + 1); }
   }
   for (const a of s.armies) {
-    if (a.owner !== p || !a.auto || (a.id + s.day) % AI_PERIOD !== 0) continue;
+    if (a.owner !== p || !a.auto || isFleet(a) || (a.id + s.day) % AI_PERIOD !== 0) continue;
     if (a.retreating || a.battle || a.next >= 0 || a.siege || (a.wait ?? 0) > s.day) continue;
     if (a.morale < 0.6) continue; // erst erholen
     // Schwerpunkt: nur gegen dieses Land (und Feinde im eigenen Land); endet mit dem Krieg gegen es
@@ -201,7 +205,7 @@ export function autoStep(s: GameState): void {
 /** Mögliche Ziele: feindliche Armeen im eigenen Land, feindliche Zellen, feindliche Hauptstädte. */
 function targetCells(s: GameState, id: number, enemies: number[]): number[] {
   const out: number[] = [];
-  for (const a of s.armies) if (enemies.includes(a.owner) && s.owner[a.cell] === id) out.push(a.cell);
+  for (const a of s.armies) if (enemies.includes(a.owner) && !isFleet(a) && s.owner[a.cell] === id) out.push(a.cell);
   for (const e of enemies) {
     out.push(s.countries[e].capital);
     for (const c of s.stats[e].samples) if (s.owner[c] === e) out.push(c);

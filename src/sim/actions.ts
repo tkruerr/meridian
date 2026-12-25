@@ -50,15 +50,27 @@ import {
   vassalsOf,
   relation,
 } from './diplomacy';
-import { cellDistance } from './grid';
-import { PathFinder } from './path';
+import { cellDistance, neighbor } from './grid';
+import { NAVAL, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
-import type { Army, GameState, ProjectId, War } from './types';
+import type { Army, BuildingId, CourseId, GameState, GeneralTrait, MotionKind, ProjectId, Res, SpyOp, StrikeKind, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { answerTribute, demandTribute } from './tribute';
 import { incite } from './revolt';
 import { subsidize } from './subsidy';
 import { resolveDilemma } from './dilemma';
+import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
+import { bump } from './counters';
+import { mods } from './mods';
+import { hasTech, setResearch } from './tech';
+import { appoint, attackFactorBase, isFleet, UNITS } from './units';
+import { setCourse, setDraft, setTax } from './realm';
+import { cancelTrade, makeDeal, makePact } from './trade';
+import { buyWeapon, strike } from './strikes';
+import { startSpy } from './spy';
+import { lobby, propose, vote } from './council';
+import { swapMission } from './missions';
+import { inheritWonders, startWonder } from './wonders';
 
 export type PeaceTerms = 'status' | 'vassal' | 'gold';
 
@@ -74,7 +86,25 @@ export type Command =
   | { t: 'dilemma'; opt: number }
   | { t: 'guarantee'; target: number }
   | { t: 'revokeGuarantee'; target: number }
-  | { t: 'recruit'; mercs?: boolean }
+  | { t: 'recruit'; mercs?: boolean; kind?: UnitKind }
+  | { t: 'research'; id: string }
+  | { t: 'resBudget'; level: number }
+  | { t: 'tax'; v: number }
+  | { t: 'draft'; v: number }
+  | { t: 'course'; id: CourseId }
+  | { t: 'city'; city: number; b: BuildingId }
+  | { t: 'general'; id: number; trait?: GeneralTrait }
+  | { t: 'pact'; target: number }
+  | { t: 'deal'; target: number; r: Res; sell: boolean }
+  | { t: 'cancelTrade'; target: number; r: number }
+  | { t: 'weapon'; kind: StrikeKind }
+  | { t: 'strike'; kind: StrikeKind; cell: number }
+  | { t: 'spy'; target: number; op: SpyOp }
+  | { t: 'vote'; yes: boolean }
+  | { t: 'lobby' }
+  | { t: 'motion'; kind: MotionKind; target: number }
+  | { t: 'wonder'; id: string }
+  | { t: 'swapMission'; i: number }
   | { t: 'move'; ids: number[]; cell: number }
   | { t: 'auto'; ids: number[]; on: boolean; focus?: number }
   | { t: 'stop'; ids: number[] }
@@ -99,6 +129,48 @@ export function getPathFinder(s: GameState): PathFinder {
 /** Führt einen Befehl im Namen von Land `who` aus. Gibt false zurück, wenn er nicht zulässig war. */
 export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
   switch (cmd.t) {
+    case 'research':
+      return setResearch(s, who, cmd.id);
+    case 'resBudget':
+      if (![0, 1, 2].includes(cmd.level)) return false;
+      s.countries[who].resBudget = cmd.level;
+      updateStats(s);
+      return true;
+    case 'tax':
+      return setTax(s, who, cmd.v);
+    case 'draft':
+      return setDraft(s, who, cmd.v);
+    case 'course':
+      return setCourse(s, who, cmd.id);
+    case 'city':
+      return !!s.cities?.[cmd.city] && buildInCity(s, who, cmd.city, cmd.b);
+    case 'general': {
+      const ok = appoint(s, who, cmd.id, cmd.trait);
+      if (ok && who === s.player) bump(s, 'generals');
+      return ok;
+    }
+    case 'pact':
+      return !!s.countries[cmd.target] && makePact(s, who, cmd.target);
+    case 'deal':
+      return !!s.countries[cmd.target] && makeDeal(s, who, cmd.target, cmd.r, cmd.sell);
+    case 'cancelTrade':
+      return cancelTrade(s, who, cmd.target, cmd.r);
+    case 'weapon':
+      return buyWeapon(s, who, cmd.kind);
+    case 'strike':
+      return cmd.cell >= 0 && cmd.cell < s.W * s.H && strike(s, who, cmd.kind, cmd.cell);
+    case 'spy':
+      return startSpy(s, who, cmd.target, cmd.op);
+    case 'vote':
+      return who === s.player && vote(s, cmd.yes);
+    case 'lobby':
+      return who === s.player && lobby(s);
+    case 'motion':
+      return propose(s, who, cmd.kind, cmd.target);
+    case 'swapMission':
+      return who === s.player && swapMission(s, cmd.i);
+    case 'wonder':
+      return startWonder(s, who, cmd.id);
     case 'declareWar':
       return declareWar(s, who, cmd.target);
     case 'offerPeace':
@@ -132,7 +204,7 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       s.events.push({ type: 'peaceRejected', from: who, to: cmd.target });
       return true;
     case 'recruit':
-      return recruit(s, who, cmd.mercs) !== null;
+      return recruit(s, who, cmd.mercs, cmd.kind) !== null;
     case 'move':
       return moveArmies(s, who, cmd.ids, cmd.cell);
     case 'auto': {
@@ -336,6 +408,7 @@ export function annex(s: GameState, o: number, v: number): boolean {
   }
   for (const a of s.armies) if (a.owner === v) { a.owner = o; delete a.auto; delete a.focus; }
   for (const sub of s.countries) if (sub.overlord === v) { sub.overlord = o; sub.vassalSince = s.day; }
+  inheritWonders(s, v, o);
   c.alive = false;
   c.overlord = -1;
   c.treasury = 0;
@@ -364,12 +437,15 @@ export function declareIndependence(s: GameState, v: number): boolean {
   return true;
 }
 
+/** Kampfkraft je Soldat: Ausbildungsstand und Kampfboni (für Kräftevergleiche). */
+export const combatTech = (s: GameState, c: number): number => s.countries[c].tech * attackFactorBase(s, c);
+
 /** Kriegsbilanz aus Sicht von `side`: >0 gewinnt, <0 verliert. */
 export function warScore(s: GameState, war: War, side: number): number {
   const terr = territoryScore(war, side) + capitalScore(s, war, side);
   const enemy = side === war.a ? war.b : war.a;
-  const ms = s.stats[side].armyStrength * s.countries[side].tech;
-  const es = s.stats[enemy].armyStrength * s.countries[enemy].tech;
+  const ms = s.stats[side].armyStrength * combatTech(s, side);
+  const es = s.stats[enemy].armyStrength * combatTech(s, enemy);
   const mil = (ms - es) / Math.max(1, ms + es); // -1 … 1
   return terr + 0.3 * mil;
 }
@@ -503,16 +579,33 @@ export function stopArmy(a: Army): void {
   }
 }
 
+/** Heimathafen einer Flotte: die Küstenstadt, die ihr am nächsten liegt (-1: keine). */
+export function homePort(s: GameState, c: number, near: number): number {
+  let best = -1, bestD = Infinity;
+  for (const i of citiesOf(s, c)) {
+    const h = harborCell(s, i);
+    if (h < 0) continue;
+    const d = cellDistance(h, near, s.W) - 40 * (s.cities![i].b.port ?? 0);
+    if (d < bestD) { bestD = d; best = h; }
+  }
+  return best;
+}
+
 export function teleportHome(s: GameState, a: Army): void {
-  a.cell = s.countries[a.owner].capital;
+  if (isFleet(a)) {
+    const h = homePort(s, a.owner, a.cell);
+    if (h >= 0) a.cell = h;
+  } else a.cell = s.countries[a.owner].capital;
   a.next = -1;
   a.path = [];
   a.progress = 0;
   a.retreating = false;
 }
 
-export function recruitCost(s: GameState, c: number, size = ARMY_SIZE): number {
-  return (size / 1000) * RECRUIT_COST_PER_1000 * s.countries[c].costFactor;
+export function recruitCost(s: GameState, c: number, size = ARMY_SIZE, kind: UnitKind = 'inf'): number {
+  const u = UNITS[kind];
+  const iron = kind === 'tank' || kind === 'art' || kind === 'fleet' ? 1 + 0.5 * (1 - supplyRatio(s, c, 2)) : 1; // Eisenmangel verteuert schweres Gerät
+  return (size / 1000) * RECRUIT_COST_PER_1000 * s.countries[c].costFactor * u.cost * iron;
 }
 
 /**
@@ -524,7 +617,7 @@ export function capitalBesieged(s: GameState, c: number): boolean {
   const cap = s.countries[c].capital, W = s.W;
   const cx = cap % W, cy = (cap / W) | 0;
   for (const a of s.armies) {
-    if (a.owner === c || a.retreating || !atWar(s, a.owner, c)) continue;
+    if (a.owner === c || a.retreating || a.kind === 'fleet' || !atWar(s, a.owner, c)) continue;
     const dx = Math.abs((a.cell % W) - cx), dy = Math.abs(((a.cell / W) | 0) - cy);
     if (Math.min(dx, W - dx) <= 1 && dy <= 1) return true;
   }
@@ -542,7 +635,7 @@ export function recruitCell(s: GameState, c: number): number {
   const W = s.W, H = s.H;
   const danger = new Set<number>();
   for (const a of s.armies) {
-    if (a.owner === c || !atWar(s, a.owner, c)) continue;
+    if (a.owner === c || a.kind === 'fleet' || !atWar(s, a.owner, c)) continue;
     const ax = a.cell % W, ay = (a.cell / W) | 0;
     for (let dy = -3; dy <= 3; dy++) {
       const y = ay + dy;
@@ -582,9 +675,17 @@ export function mercCost(s: GameState, c: number): number {
   return recruitCost(s, c, MERC_SIZE) * MERC_COST_FACTOR;
 }
 
-export function recruit(s: GameState, c: number, mercs = false): Army | null {
+/** Darf das Land diese Gattung aufstellen? (Technologie; Flotten brauchen eine Hafenstadt) */
+export function canRecruitKind(s: GameState, c: number, kind: UnitKind): boolean {
+  const u = UNITS[kind];
+  return !!u && (!u.tech || hasTech(s, c, u.tech)) && (!u.port || homePort(s, c, s.countries[c].capital) >= 0);
+}
+
+export function recruit(s: GameState, c: number, mercs = false, kind: UnitKind = 'inf'): Army | null {
   const country = s.countries[c];
   if (!country || !country.alive) return null;
+  if (mercs) kind = 'inf';
+  if (kind !== 'inf' && !canRecruitKind(s, c, kind)) return null;
   const size = mercs ? MERC_SIZE : Math.min(ARMY_SIZE, Math.floor(country.manpower));
   if (size < MIN_RECRUIT) {
     if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'manpower' });
@@ -594,12 +695,12 @@ export function recruit(s: GameState, c: number, mercs = false): Army | null {
     if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'mercs' });
     return null;
   }
-  const cost = mercs ? mercCost(s, c) : recruitCost(s, c, size);
+  const cost = mercs ? mercCost(s, c) : recruitCost(s, c, size, kind);
   if (country.treasury < cost) {
     if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'money' });
     return null;
   }
-  const cell = recruitCell(s, c);
+  const cell = kind === 'fleet' ? homePort(s, c, country.capital) : recruitCell(s, c);
   if (cell < 0) {
     if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'besieged' });
     return null;
@@ -620,20 +721,34 @@ export function recruit(s: GameState, c: number, mercs = false): Army | null {
     retreating: false,
   };
   if (mercs) army.merc = true;
+  if (kind !== 'inf') army.kind = kind;
+  if (c === s.player) bump(s, 'recruits');
   s.armies.push(army);
   s.stats[c].armies++;
-  s.stats[c].armyStrength += size;
-  s.stats[c].upkeep += (size / 1000) * UPKEEP_PER_1000_PER_DAY * country.costFactor * (mercs ? MERC_UPKEEP_FACTOR : 1); // sofort sichtbar, auch in der Pause
+  if (kind !== 'inf') (s.stats[c].kinds ??= {})[kind] = (s.stats[c].kinds![kind] ?? 0) + 1;
+  if (kind !== 'fleet') s.stats[c].armyStrength += size;
+  s.stats[c].upkeep += (size / 1000) * UPKEEP_PER_1000_PER_DAY * country.costFactor * (mercs ? MERC_UPKEEP_FACTOR : 1) * UNITS[kind].upkeep * Math.max(0.3, 1 + mods(s, c).upkeep); // sofort sichtbar, auch in der Pause
   return army;
+}
+
+/** Nächste Meereszelle im Umkreis von zwei Zellen (Flotten, die auf eine Küste geschickt werden). */
+function nearSea(s: GameState, cell: number): number {
+  for (let r = 1; r <= 2; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    const c = neighbor(cell, dx, dy, s.W, s.H);
+    if (c >= 0 && s.terrain[c] === 0) return c;
+  }
+  return -1;
 }
 
 export function orderMove(s: GameState, army: Army, cell: number, maxExpand?: number): boolean {
   const from = army.next >= 0 ? army.next : army.cell;
+  const naval = isFleet(army);
+  if (naval && s.terrain[cell] !== 0) { cell = nearSea(s, cell); if (cell < 0) return false; }
   if (cell === army.cell && army.next < 0) {
     army.path = [];
     return true;
   }
-  const path = getPathFinder(s).find(s, from, cell, army.owner, maxExpand);
+  const path = getPathFinder(s).find(s, from, cell, naval ? NAVAL : army.owner, maxExpand);
   if (!path) return false;
   army.path = path;
   if (army.next < 0) {
@@ -664,9 +779,11 @@ export function mergeArmies(s: GameState, who: number, ids: number[]): boolean {
   const host = list[0];
   let merged = false;
   for (const other of list.slice(1)) {
-    if (cellDistance(host.cell, other.cell, s.W) > 2.5) continue;
+    if (cellDistance(host.cell, other.cell, s.W) > 2.5 || (host.kind ?? 'inf') !== (other.kind ?? 'inf')) continue;
     const total = host.strength + other.strength;
     host.morale = (host.morale * host.strength + other.morale * other.strength) / total;
+    if (host.xp || other.xp) host.xp = ((host.xp ?? 0) * host.strength + (other.xp ?? 0) * other.strength) / total;
+    if (other.gen && (!host.gen || other.gen.xp > host.gen.xp)) host.gen = other.gen; // der erfahrenere General führt
     host.strength = total;
     if (other.merc) host.merc = true; // Söldner im Verband: ganzer Verband zahlt Söldnerunterhalt
     s.armies.splice(s.armies.indexOf(other), 1);
@@ -680,7 +797,9 @@ export function splitArmy(s: GameState, who: number, id: number): boolean {
   if (!a || a.strength < 2 * MIN_RECRUIT) return false;
   const half = Math.floor(a.strength / 2);
   a.strength -= half;
-  s.armies.push({ ...a, id: s.nextArmyId++, strength: half, path: [], next: -1, progress: 0 });
+  const twin: Army = { ...a, id: s.nextArmyId++, strength: half, path: [], next: -1, progress: 0 };
+  delete twin.gen; // der General bleibt bei seiner Armee
+  s.armies.push(twin);
   return true;
 }
 

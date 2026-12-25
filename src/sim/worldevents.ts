@@ -6,6 +6,7 @@ import { rand } from './rng';
 import { CONTINENTS, type GameState, type WorldEventKind } from './types';
 
 const KINDS: WorldEventKind[] = ['crisis', 'plague', 'boom'];
+const KINDS_WORLD: WorldEventKind[] = [...KINDS, 'oilshock', 'drought', 'breakthrough', 'pirates']; // mit Städten und Rohstoffen
 
 /** Einkommensfaktor eines Landes unter dem laufenden Weltereignis. */
 export function worldIncomeFactor(s: GameState, c: number): number {
@@ -29,8 +30,9 @@ export function worldEventStep(s: GameState): void {
     }
     return;
   }
-  if (s.day < 365 || s.day % 365 !== 200 || rand(s) >= WORLD_EVENT_CHANCE) return;
-  const kind = KINDS[Math.floor(rand(s) * KINDS.length)];
+  if (s.day < 365 || s.day % 365 !== 200 || rand(s) >= (s.cities ? WORLD_EVENT_CHANCE * 1.8 : WORLD_EVENT_CHANCE)) return;
+  const list = s.cities ? KINDS_WORLD : KINDS;
+  const kind = list[Math.floor(rand(s) * list.length)];
   const ev: NonNullable<GameState['worldEvent']> = { kind, until: s.day + WORLD_EVENT_DAYS };
   if (kind === 'boom') ev.continent = CONTINENTS[Math.floor(rand(s) * CONTINENTS.length)];
   if (kind === 'plague') for (const c of s.countries) c.manpower *= 1 - WORLD_PLAGUE_LOSS;

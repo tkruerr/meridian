@@ -23,3 +23,24 @@ export { REPLAY_INTERVAL, decodeReplayFrame, recordReplay, replayFrameAt, type R
 export { canSubsidize, subsidize, subsidyCost } from './subsidy';
 export { canChoose, dilemmaCost, dilemmaGain, type Dilemma, type DilemmaKind } from './dilemma';
 export { relBaseline } from './diplomacy';
+
+// Erweiterung: Städte, Forschung, Staat, Handel, Fernwaffen, Geheimdienst, Weltrat, Weltwunder, Missionen, Erfolge
+export { attachWorld } from './world';
+export { START_MODES } from './startmode';
+export { mods, COURSES, COURSE_IDS, TAX, DRAFT, WONDERS, MOD_KEYS, stability, type Fx, type ModKey } from './mods';
+export { TECHS, TECH_BY_ID, type Tech, type Branch } from './techtree';
+export { RES_BUDGET, canResearch, hasTech, researchRate, techCost, techPath } from './tech';
+export { BUILDINGS, MAX_LEVEL, BUILD_DAYS, BUILD_SLOTS, FULL, buildBlock, buildCost, buildJobs, citiesOf, cityAt, cityOwner, harborCell, resPrice, supplyRatio } from './cities';
+export { canRecruitKind, homePort } from './actions';
+export { UNITS, UNIT_KINDS, TRAITS, appoint, canAppoint, generalCost, generalCount, generalLevel, generalSlots, isFleet } from './units';
+export { COURSE_DAYS, POLICY_DAYS, canCourse, courseCost, stabTarget } from './realm';
+export { goodsBlock, pactBlock, pactSlots, pactsOf, surplus } from './trade';
+export { AIR_RANGE, AIR_RANGE_CAPITAL, MISSILE_RANGE, MISSILE_MAX, NUKE_MAX, airCap, strikeBlock, weaponBlock, weaponCost } from './strikes';
+export { SPY_OPS, canSpy, spyChance, spyCost } from './spy';
+export { MOTIONS, canPropose, lobbyCost, motionCost, needsTarget, tally, votesOf } from './council';
+export { WONDER_DAYS, wonderBlock, wonderCost, wonderOwner } from './wonders';
+export { missionDef, missionGold, missionProgress } from './missions';
+export { ACHIEVEMENTS, earned } from './achievements';
+export { siegeNeed } from './war';
+export { WONDER_GOAL, spaceProgress } from './victory';
+export { dilemmaEffects } from './dilemma';

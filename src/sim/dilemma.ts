@@ -5,11 +5,12 @@
 import { ARMY_SIZE } from './balance';
 import { addRelation, allied } from './diplomacy';
 import { atWar } from './state';
+import { applyEffect, moreDilemma, MORE_DILEMMAS, type Effect } from './dilemma-more';
 import { NONE, type GameState } from './types';
 
 export const DILEMMA_KINDS = ['harvest', 'refugees', 'festival', 'reform', 'incident', 'trade'] as const;
 export type DilemmaKind = (typeof DILEMMA_KINDS)[number];
-export interface Dilemma { kind: DilemmaKind; other: number; until: number }
+export interface Dilemma { kind: string; other: number; until: number }
 
 export const DILEMMA_FIRST = 45; // erste Entscheidung nach so vielen Tagen
 export const DILEMMA_GAP = 110; // dann alle 110 bis 170 Tage
@@ -25,6 +26,8 @@ function hash(a: number, b: number): number {
 /** Was die erste Wahl kostet (in Gold), abhängig vom Einkommen. 0 = kostenlos. */
 export function dilemmaCost(s: GameState, d: Dilemma): number {
   const inc = Math.max(0.5, s.stats[s.player].income);
+  const more = moreDilemma(d.kind);
+  if (more) return Math.max(0, -(more.a.gold ?? 0)) * inc;
   return d.kind === 'refugees' ? inc * 15 : d.kind === 'festival' ? inc * 20 : d.kind === 'reform' ? inc * 40 : 0;
 }
 
@@ -53,8 +56,19 @@ function pick(s: GameState): Dilemma | null {
   if (s.armies.some((a) => a.owner === p)) ok.push('reform');
   const other = neighbour(s, p, r2, false);
   if (other >= 0) ok.push('incident', 'trade');
+  if (s.cities && hash(s.day + 2, p + 13) < 0.8) {
+    const more = MORE_DILEMMAS.filter((d) => d.kind !== s.lastDilemma && (!d.other || other >= 0) && (!d.when || d.when(s, p)));
+    const m = more[Math.floor(r * more.length)];
+    return { kind: m.kind, other: m.other ? other : -1, until: s.day + DILEMMA_DAYS };
+  }
   const kind = ok[Math.floor(r * ok.length)];
   return { kind, other: kind === 'incident' || kind === 'trade' ? other : -1, until: s.day + DILEMMA_DAYS };
+}
+
+/** Wirkungen einer Wahl bei den neuen Entscheidungen (für die Anzeige), sonst null. */
+export function dilemmaEffects(d: Dilemma, opt: number): Effect | null {
+  const m = moreDilemma(d.kind);
+  return m ? (opt === 0 ? m.a : m.b) : null;
 }
 
 export function dilemmaStep(s: GameState): void {
@@ -70,6 +84,7 @@ export function dilemmaStep(s: GameState): void {
   const d = pick(s);
   if (!d) return;
   s.dilemma = d;
+  if (s.cities) s.lastDilemma = d.kind;
   s.events.push({ type: 'dilemma', kind: d.kind, other: d.other });
 }
 
@@ -77,7 +92,7 @@ export function canChoose(s: GameState, opt: number): boolean {
   const d = s.dilemma;
   if (!d || (opt !== 0 && opt !== 1)) return false;
   if (opt === 1) return true;
-  if ((d.kind === 'incident' || d.kind === 'trade') && !s.countries[d.other]?.alive) return false;
+  if ((d.kind === 'incident' || d.kind === 'trade' || moreDilemma(d.kind)?.other) && !s.countries[d.other]?.alive) return false;
   const cost = dilemmaCost(s, d);
   return cost <= 0 || s.countries[s.player].treasury >= cost;
 }
@@ -88,7 +103,9 @@ export function resolveDilemma(s: GameState, opt: number): boolean {
   if (!d || !canChoose(s, opt)) return false;
   const k = s.countries[p], st = s.stats[p];
   const g = dilemmaGain(s, d);
-  if (opt === 0) {
+  const fx = dilemmaEffects(d, opt);
+  if (fx) applyEffect(s, fx, d.other);
+  else if (opt === 0) {
     k.treasury -= dilemmaCost(s, d);
     k.treasury += g.gold;
     if (d.kind !== 'harvest') k.manpower = Math.min(st.manpowerCap, k.manpower + g.men);
