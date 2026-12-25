@@ -3,7 +3,7 @@
 
 import { INDEPENDENCE_RATIO, MAX_ALLIANCES, THREAT_COALITION, THREAT_NOTICE, VASSAL_DEMAND_SCORE } from './balance';
 import { canDeclareWar, combatTech, canVassalize, declareIndependence, declareWar, offerPeace, warScore } from './actions';
-import { aiAcceptsAlliance, alliesOf, commonThreat, leagueOf, relBaseline, breakAlliance, canAlly, canGuarantee, defendersOf, formAlliance, guaranteedBy, guarantee, linked, relation, revokeGuarantee } from './diplomacy';
+import { aiAcceptsAlliance, alliesOf, commonThreat, leagueOf, relBaseline, breakAlliance, canAlly, canGuarantee, defendersOf, formAlliance, guaranteedBy, guarantee, linked, relation, revokeGuarantee, vassalsOf } from './diplomacy';
 import { danger } from './ai-economy';
 import { buyShield, endShield, isNeutral, neutralBlock, setNeutral, shieldOffers, shieldsOf } from './shield';
 import { aiSurrender } from './surrender';
@@ -37,14 +37,27 @@ export function offerDue(s: GameState, war: War, to: number, after: number, ever
   return to === s.player ? s.day - war.lastOffer >= 180 : age % every < 5;
 }
 
+const CONTENT = 10; // ab dieser Beziehung bleibt ein Vasall treu
 export type Loyalty = 'loyal' | 'calm' | 'restless' | 'rebel';
 
-/** Treue eines Vasallen: Er reißt sich los, wenn er stark genug und unzufrieden ist (gleiche Regel wie unten). */
+/** Andere unzufriedene Vasallen desselben Lehnsherrn: Sie stehen gemeinsam auf. (Der Spieler entscheidet selbst.) */
+export const fellowRebels = (s: GameState, v: number): number[] => {
+  const o = s.countries[v].overlord;
+  return o < 0 ? [] : vassalsOf(s, o).filter((x) => x !== v && x !== s.player && relation(s, x, o) < CONTENT);
+};
+
+/**
+ * Treue eines Vasallen: Er reißt sich los, wenn er unzufrieden ist und die Lage es hergibt. Dafür zählen auch andere
+ * unzufriedene Vasallen und zur Hälfte die Länder, die gerade gegen den Lehnsherrn kämpfen.
+ */
 export function vassalLoyalty(s: GameState, v: number): { state: Loyalty; ratio: number } {
   const o = s.countries[v].overlord;
   if (o < 0) return { state: 'calm', ratio: 0 };
-  const ratio = power(s, v) / Math.max(1, power(s, o));
-  if (relation(s, v, o) >= 10) return { state: 'loyal', ratio };
+  let side = power(s, v);
+  for (const x of fellowRebels(s, v)) side += power(s, x);
+  for (const x of enemiesOf(s, o)) if (s.countries[x].overlord !== o) side += 0.5 * power(s, x);
+  const ratio = side / Math.max(1, power(s, o));
+  if (relation(s, v, o) >= CONTENT) return { state: 'loyal', ratio };
   return { state: ratio >= INDEPENDENCE_RATIO ? 'rebel' : ratio >= INDEPENDENCE_RATIO * 0.6 ? 'restless' : 'calm', ratio };
 }
 
@@ -55,7 +68,9 @@ export function aiDiplomacy(s: GameState, id: number): boolean {
   // 1. Vasall: sich losreißen, wenn stark genug und unzufrieden
   if (c.overlord >= 0) {
     if (vassalLoyalty(s, id).state === 'rebel' && rand(s) < 0.02) {
+      const others = s.cities ? fellowRebels(s, id) : [];
       declareIndependence(s, id);
+      for (const x of others) declareIndependence(s, x);
       return true;
     }
     return false;

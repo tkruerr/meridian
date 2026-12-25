@@ -85,6 +85,7 @@ import { lobby, propose, vote } from './council';
 import { setStance, startOp } from './front';
 import { chooseAmbition } from './ambition';
 import { answerPlea, plea } from './plea';
+import { askCover } from './cover';
 import { answerYield, surrender } from './surrender';
 import { setOcc } from './occupation';
 import { setAid } from './crisis';
@@ -151,6 +152,7 @@ export type Command =
   | { t: 'incite'; target: number }
   | { t: 'subsidize'; target: number }
   | { t: 'answerPlea'; help: boolean }
+  | { t: 'cover'; target: number }
   | { t: 'surrender'; target: number }
   | { t: 'answerYield'; yes: boolean }
   | { t: 'plea'; target: number; foe: number }
@@ -325,6 +327,8 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return incite(s, who, cmd.target);
     case 'answerPlea':
       return who === s.player && answerPlea(s, cmd.help);
+    case 'cover':
+      return askCover(s, who, cmd.target);
     case 'surrender':
       return surrender(s, who, cmd.target);
     case 'answerYield':
