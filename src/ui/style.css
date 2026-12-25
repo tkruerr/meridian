@@ -533,3 +533,6 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 .rank>ol>li>button>span:first-child{width:24px;text-align:right;color:var(--dim)}.rank>ol>li small{display:flex;gap:5px;align-items:center;width:78px;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}.rank>ol>li small svg.i{width:14px;height:14px}.rank>ol>li b{min-width:34px;text-align:right}
 @media (max-width:640px){.rank>ol>li small{display:none}.podiumbox .step b{font-size:15px}}
 .chron li em{font-style:normal}.chron li .flag{margin-top:1px;width:21px}.chron li .flag:not(.real){visibility:hidden}
+
+/* Handel: Knöpfe mit Partner und Preis am Tag */
+.w-trade .duo>button{flex-direction:column;gap:3px;min-width:78px;padding:5px 10px;justify-content:center}.w-trade .duo>button small{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--gold-2)}.w-trade .duo>button .flag{width:18px;height:13px}

@@ -148,8 +148,10 @@ function trade(c: WinCtx): string {
     const buyer = others.find((o) => goodsBlock(s, p, o, r, true) === '');
     const price = fmt(resPrice(s, r));
     const rn = t('res_' + r);
-    const buy = cmdBtn(c, esc(t('tradeBuy')), { t: 'deal', target: seller ?? 0, r, sell: false }, seller === undefined ? t('tradeNoSeller') : '', seller === undefined ? '' : t('tradeBuyFrom', { r: rn, c: c.name(seller), v: price }));
-    const sell = cmdBtn(c, esc(t('tradeSell')), { t: 'deal', target: buyer ?? 0, r, sell: true }, d < 1 ? t('tb_supply') : buyer === undefined ? t('tradeNoBuyer') : '', buyer === undefined ? '' : t('tradeSellTo', { r: rn, c: c.name(buyer), v: price }));
+    // Partner und Preis stehen auf dem Knopf, am Handy gibt es keinen Hinweis beim Zeigen
+    const deal = (k: string, o?: number) => `<span>${esc(t(k))}</span>${o === undefined ? '' : `<small>${flag(c, o)}${esc(t('tradeDay', { v: price }))}</small>`}`;
+    const buy = cmdBtn(c, deal('tradeBuy', seller), { t: 'deal', target: seller ?? 0, r, sell: false }, seller === undefined ? t('tradeNoSeller') : '', seller === undefined ? '' : t('tradeBuyFrom', { r: rn, c: c.name(seller), v: price }));
+    const sell = cmdBtn(c, deal('tradeSell', d < 1 ? undefined : buyer), { t: 'deal', target: buyer ?? 0, r, sell: true }, d < 1 ? t('tb_supply') : buyer === undefined ? t('tradeNoBuyer') : '', buyer === undefined ? '' : t('tradeSellTo', { r: rn, c: c.name(buyer), v: price }));
     const status = r === 3 ? '' : d < 0 ? `<b class="bad">${esc(t('tradeShort', { n: Math.ceil(-d) }))}</b>` : d > 0 ? `<b class="good">${esc(t('tradeSpare', { n: d }))}</b>` : `<b>${esc(t('tradeOk'))}</b>`;
     return `<li>${planHtml('r_' + r)}<span class="grow"><b><span class="res r${r}"></span>${esc(rn)}</b> <span class="hint">${esc(t('tradeHave'))} ${have}${r === 3 ? '' : ` · ${esc(t('tradeNeed'))} ${Math.ceil(need)}`}</span><small>${esc(t('resHint_' + r))}</small></span>${status}<span class="duo">${buy}${sell}</span></li>`;
   }).join('');
@@ -165,10 +167,10 @@ function trade(c: WinCtx): string {
     e.n++;
     deals.set(key, e);
   }
-  const contracts = [...deals.values()].map((d) => `<li><span class="res r${d.r}"></span><span class="grow">${esc(t(d.sell ? 'contractSell' : 'contractBuy', { n: d.n, r: t('res_' + d.r), c: c.name(d.o) }))}</span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: d.o, r: d.r })}</li>`).join('');
+  const contracts = [...deals.values()].map((d) => `<li>${flag(c, d.o)}<span class="res r${d.r}"></span><span class="grow">${esc(t(d.sell ? 'contractSell' : 'contractBuy', { n: d.n, r: t('res_' + d.r), c: c.name(d.o) }))}</span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: d.o, r: d.r })}</li>`).join('');
   return `<h3>${esc(t('tradeRes'))}</h3><ul class="rows">${rows}</ul>
     <h3>${esc(t('pacts', { n: pacts.length, max }))}</h3>${mine ? `<ul class="rows">${mine}</ul>` : ''}
-    ${offers.length ? `<div class="row">${offers.map((o) => cmdBtn(c, `${c.icon('Handshake')}${esc(t('pactOffer', { c: c.name(o) }))}`, { t: 'pact', target: o })).join('')}</div>` : pacts.length < max ? hint(c, t('pactNone')) : ''}${hint(c, t('pactHint'))}
+    ${offers.length ? `<div class="row">${offers.map((o) => cmdBtn(c, `${flag(c, o)}${esc(t('pactOffer', { c: c.name(o) }))}`, { t: 'pact', target: o })).join('')}</div>` : pacts.length < max ? hint(c, t('pactNone')) : ''}${hint(c, t('pactHint'))}
     ${contracts ? `<h3>${esc(t('contracts'))}</h3><ul class="rows">${contracts}</ul>` : ''}${hint(c, t('tradeSum', { a: fmt(st.tradeIncome ?? 0), b: fmt(st.tradeCost ?? 0) }))}`;
 }
 
