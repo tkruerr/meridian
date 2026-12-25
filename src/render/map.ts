@@ -16,6 +16,7 @@ import { drawTroops } from './troops';
 import { RIVER_NAMES } from '../data/rivers';
 import { TRAFFIC_ZOOM, drawTraffic } from './traffic';
 import { PEAKS, PEAK_NAME_ZOOM, PEAK_ZOOM, drawPeak, peakAt } from './peaks';
+import { BERGS, SEA_ZOOM, WHALES, drawBerg, drawWhale, seaAt } from './sealife';
 import { drawTrenches } from './trenches';
 import { cloth } from './flagcloth';
 import { LAUNCH_TIME, crafts, drawLaunch, drawOrbit, type Launch } from './orbit';
@@ -186,6 +187,7 @@ export class MapView {
   private calm = matchMedia('(prefers-reduced-motion: reduce)');
   private low = false;
   private cityG = new Graphics();
+  private lifeG = new Graphics();
   private peakG = new Graphics();
   private peakNames = new Container();
   private cityLabels = new Container();
@@ -231,7 +233,7 @@ export class MapView {
 
     this.land = new TerrainLayer(s, CELL, this.app.renderer.name === 'canvas');
     this.seaLabels.alpha = 0.5;
-    this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.peakG, this.peakNames, this.cityG, this.caravanG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG, this.orbitG);
+    this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.lifeG, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.peakG, this.peakNames, this.cityG, this.caravanG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG, this.orbitG);
     this.viewport.addChildAt(this.landLabels, this.viewport.getChildIndex(this.frontG));
     this.viewport.addChildAt(this.brandBox, this.viewport.getChildIndex(this.armyG));
     this.applyQuality();
@@ -283,7 +285,7 @@ export class MapView {
     this.drawSeaNames();
     this.scaleLabels();
     this.drawRivers();
-    this.drawRiverNames(); this.drawPeaks();
+    this.drawRiverNames(); this.drawPeaks(); this.drawSeaLife();
     this.drawRoads(s);
     this.drawFront(s);
     this.drawCities(s);
@@ -377,6 +379,20 @@ export class MapView {
       c.scale.set((0.46 * Math.min(1.35, 0.8 + 0.12 * scale)) / scale);
       c.alpha = Math.min(1, (scale - from) / 0.4 + 0.2);
     });
+  }
+
+  /** Wale und Eisberge, nur aus der Nähe. */
+  private drawSeaLife(): void {
+    const g = this.lifeG, scale = this.viewport.scale.x;
+    g.clear();
+    if (this.low || scale < SEA_ZOOM || (this.mode !== 'political' && this.mode !== 'terrain')) return;
+    const vb = this.viewport.getVisibleBounds(), u = Math.min(1.5, 0.75 + scale * 0.13) / scale, t = this.calm.matches ? 2.6 : performance.now() / 1000;
+    const each = (lat: number, lon: number, draw: (x: number, y: number) => void) => {
+      const [cx, cy] = seaAt(lat, lon, this.worldW), x = cx * CELL, y = cy * CELL;
+      if (x > vb.x - 40 && x < vb.x + vb.width + 40 && y > vb.y - 40 && y < vb.y + vb.height + 40) draw(x, y);
+    };
+    BERGS.forEach(([lat, lon, size], i) => each(lat, lon, (x, y) => drawBerg(g, x, y, u * size, i, t)));
+    WHALES.forEach(([lat, lon], i) => each(lat, lon, (x, y) => drawWhale(g, x, y, u, i, t)));
   }
 
   /** Berühmte Berge und rauchende Vulkane, nur aus der Nähe. */
