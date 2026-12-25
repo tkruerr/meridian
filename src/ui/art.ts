@@ -141,6 +141,24 @@ const ART: Record<string, (c: Ctx) => void> = {
     c.fillStyle = IVORY; for (const [x, y, a] of [[92, 46, 0.3], [98, 48, -0.4], [94, 53, 0.1], [99, 54, 0.5]]) at(c, x, y, 1, () => { c.beginPath(); c.ellipse(0, 0, 3.2, 1.4, 0, 0, 7); c.fill(); poly(c, 2.6, 0, 5, -1.6, 5, 1.6); }, false, a);
     c.fillStyle = IVORY; c.fillRect(38, 35, 17, 14); c.fillStyle = '#ee5a3c'; c.fillRect(36.4, 33, 20.4, 2.6); c.fillStyle = '#2a4a66'; c.fillRect(40.4, 38, 5, 4.6); c.fillRect(47.4, 38, 5, 4.6); c.fillStyle = '#b33a2c'; c.beginPath(); c.moveTo(20, 44); c.quadraticCurveTo(24, 58, 32, 64); c.lineTo(80, 64); c.lineTo(86, 48); c.lineTo(34, 49); c.fill(); c.fillStyle = IVORY; c.fillRect(27, 53, 57, 1.8); c.strokeStyle = 'rgba(255,255,255,.7)'; limb(c, 1.6, 18, 65, 92, 65); c.fillStyle = INK; c.beginPath(); c.arc(72, 38, 2.8, 0, 7); c.fill(); c.fillStyle = GOLD; poly(c, 68, 49, 69, 41, 75, 41, 76, 49);
   },
+  // Aufmarsch: Panzerreihen rollen im Abendrot auf den geschlossenen Schlagbaum zu
+  loom(c) {
+    sky(c, NIGHT, true, 96, 40, 17); for (const [x, y, q] of [[88, 54, 17], [110, 52, 19], [70, 58, 13], [126, 57, 15]]) blob(c, '#c98a6a', x, y, q, 0.4); c.fillStyle = '#3a2030'; c.beginPath(); c.moveTo(0, 85); c.lineTo(0, 62); c.quadraticCurveTo(66, 48, W, 56); c.lineTo(W, 85); c.fill();
+    for (const [x, y, k] of [[74, 57, 0.24], [91, 56, 0.24], [108, 56.5, 0.24], [124, 57.5, 0.24]]) at(c, x, y, k, () => tank(c, '#4e2836', '#4e2836'), true); for (const [x, y, k] of [[82, 65, 0.4], [112, 66, 0.42]]) at(c, x, y, k, () => tank(c, '#2a1826', RIM), true);
+    ground(c, 73); at(c, 109, 81, 0.66, () => tank(c, INK, RIM), true);
+    c.fillStyle = '#26334b'; c.fillRect(6, 44, 20, 32); c.fillStyle = INK; poly(c, 3, 45, 7, 39, 25, 39, 29, 45); c.fillStyle = '#ffd28a'; c.fillRect(11, 50, 10, 9); c.strokeStyle = INK; limb(c, 1, 16, 50, 16, 59); c.fillStyle = INK; c.fillRect(31, 54, 5, 24); for (let i = 0; i < 7; i++) { c.fillStyle = i % 2 ? IVORY : '#ee5a3c'; c.fillRect(33 + i * 6.4, 58, 6.4, 3.4); } c.fillStyle = '#ff5a3c'; c.beginPath(); c.arc(33.5, 52.6, 2, 0, 7); c.fill(); blob(c, '#ff5a3c', 33.5, 52.6, 8, 0.8);
+    c.strokeStyle = INK; limb(c, 1.4, 30, 40, 30, 12); c.fillStyle = GOLD; c.beginPath(); c.moveTo(30, 13); c.quadraticCurveTo(38, 10, 46, 14); c.lineTo(46, 24); c.quadraticCurveTo(38, 20, 30, 23); c.fill();
+  },
+  // Stille Übung: Trupp pirscht nachts durch den Wald
+  quiet(c) {
+    sky(c, ['#0c1a34', '#27507c', '#6f9cb4'], true, 98, 22, 11); stars(c); for (let i = 0; i < 9; i++) { const x = i * 16.4, h = 42 + ((i * 17) % 20); c.fillStyle = i % 2 ? '#1f4a6a' : '#183c5a'; for (let j = 0; j < 3; j++) poly(c, x, 72 - h + j * 11, x + 7 + j * 2.6, 72 - h + 19 + j * 12, x - 7 - j * 2.6, 72 - h + 19 + j * 12); }
+    ground(c, 72, '#081220'); for (const [x, k] of [[34, 0.8], [64, 0.84], [96, 0.88]]) at(c, x, 78, k, () => soldier(c, INK, x * 0.07, 0));
+  },
+  // Gemeinsame Übung: zwei Fahnen, Panzer und Flugzeuge in Formation
+  joint(c) {
+    sky(c, DAY, true, 66, 42, 18); for (const [x, y] of [[66, 13], [48, 21], [84, 21]]) at(c, x, y, 0.3, () => jet(c, INK)); ground(c, 70); at(c, 27, 76, 0.5, () => tank(c, INK, RIM)); at(c, 105, 76, 0.5, () => tank(c, INK, RIM), true);
+    c.strokeStyle = INK; for (const [x, k, d] of [[54, '#4f86b0', -1], [78, GOLD, 1]] as const) { limb(c, 1.4, x, 76, x, 28); c.fillStyle = k; c.beginPath(); c.moveTo(x, 29); c.quadraticCurveTo(x + d * 9, 26, x + d * 18, 30); c.lineTo(x + d * 18, 41); c.quadraticCurveTo(x + d * 9, 37, x, 40); c.fill(); }
+  },
   // Teeküche der Sternwarte: die Mikrowelle als Quelle des Signals, draußen das Teleskop
   oven(c) {
     c.fillStyle = '#26334b'; c.fillRect(0, 0, W, H); c.save(); c.beginPath(); c.rect(8, 12, 44, 38); c.clip(); sky(c, SPACE, false); stars(c); c.fillStyle = '#4c6a86'; c.beginPath(); c.arc(30, 34, 11, 0.5, 3.65); c.fill(); c.strokeStyle = IVORY; limb(c, 1, 29, 35, 36, 25); limb(c, 1.6, 27, 43, 24, 52); c.restore(); c.strokeStyle = IVORY; c.lineWidth = 1.6; c.strokeRect(8, 12, 44, 38); limb(c, 1, 30, 12, 30, 50);
@@ -347,12 +365,14 @@ const PLAN_ART: Record<string, string> = {
   r_0: 'farm', r_1: 'oil', r_2: 'mine', r_3: 'crystal',
   c_balance: 'summit', c_military: 'tank', c_trade: 'port', c_science: 'lab', c_welfare: 'health', c_expansion: 'combo', c_isolation: 'fort',
 };
+/** Manöver im Militärfenster. */
+export const drillArt = (id: string): string => artHtml(({ quiet: 'quiet', show: 'loom', joint: 'joint' } as Record<string, string>)[id] ?? '');
 export const planHtml = (id: string): string => artHtml(PLAN_ART[id] ?? '');
 export const techHtml = (id: string): string => artHtml(TECH_ART[id] ?? '');
 /** Bild zum Thema einer Entscheidung oder Krise. */
 const TOPIC: Record<string, string> = {
   summit0: 'salon0', summit1: 'salon1', summit2: 'salon2', patron: 'patron', woo: 'woo', invite: 'invite', agent: 'agent', clash: 'clash', plot: 'plot', need: 'need', cab_eco: 'gold', cab_war: 'barracks', cab_dip: 'summit', cab_affair: 'headline',
-  of_alliance: 'summit', of_peace: 'memorial', of_vassal: 'tank', of_tribute: 'gold', of_ultimatum: 'warplan', government: 'trek', sd_border: 'standoff', sd_market: 'port', sd_sphere: 'chess', yearend: 'newyear', we_pirates: 'pirate', we_plague: 'plague', af_won: 'triumph', af_lost: 'fallen', af_draw: 'memorial',
+  of_alliance: 'summit', of_peace: 'memorial', of_vassal: 'tank', of_tribute: 'gold', of_ultimatum: 'warplan', government: 'trek', sd_border: 'standoff', loom: 'loom', sd_market: 'port', sd_sphere: 'chess', yearend: 'newyear', we_pirates: 'pirate', we_plague: 'plague', af_won: 'triumph', af_lost: 'fallen', af_draw: 'memorial',
   harvest: 'farm', refugees: 'trek', festival: 'stadium', reform: 'summit', incident: 'inf', trade: 'port', strike: 'crowd', scandal: 'gold', quake: 'quake', startup: 'lab', brain: 'university', oilfind: 'oil',
   olympics: 'stadium', press: 'crowd', veterans: 'memorial', arms: 'missile', border: 'mtn', spyCaught: 'jail', fishing: 'trawler', dam: 'dam', student: 'university', hacker: 'hacker', robots: 'robot', reactor: 'reactor',
   satcrash: 'telescope', hero: 'inf', deserters: 'trek', peaceMarch: 'crowd', farm: 'farm', museum: 'memorial', volunteers: 'barracks', lottery: 'gold',
@@ -380,7 +400,7 @@ export const artHtml = (id: string): string => (ART[id] ? `<img class="art" alt=
 export const topicHtml = (kind: string): string => (TOPIC[kind] ? wideArt(TOPIC[kind]) : '');
 /** Blickhöhe im flachen Streifen (0 oben, 100 unten) für Bilder, deren Hauptsache nicht in der Mitte liegt. */
 const FOCUS: Record<string, number> = { kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 12, mtn: 24, triumph: 14, headline: 22, crowd: 38, need: 40, agent: 44, plot: 36, fort: 42, barracks: 36, inf: 48, lab: 40,
-  telescope: 40, stadium: 74, memorial: 24, spy: 60, oil: 44, chess: 44, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, trawler: 54 };
+  telescope: 40, stadium: 74, memorial: 24, spy: 60, oil: 44, chess: 44, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, loom: 62, trawler: 54 };
 /** Dasselbe breite Bild nach Bildnamen, etwa für Weltwunder. */
 export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt=""${FOCUS[id] === undefined ? '' : ` style="object-position:50% ${FOCUS[id]}%"`} src="${make(id + '+', W, H, 5, ART[id])}">` : '');
 /** Zartes Bild am rechten Rand einer Fensterleiste. */
