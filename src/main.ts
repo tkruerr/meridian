@@ -1324,7 +1324,7 @@ function render() {
     }
     else if (s.woo && s.player >= 0 && !gameOver) {
       const q = s.woo, btn = (answer: string) => esc(JSON.stringify({ t: 'answerWoo', answer })), old = s.side;
-      card = `<div class="offer envoy" role="dialog">${topicHtml('of_alliance')}<b class="from">${flagHtml(s.countries[q.from], 'huge')}${esc(name(q.from))}</b><p>${esc(t('wooText', { foe: name(q.foe), gold: fmt(q.gold), date: fdate(q.until), rel: WOO_REL }))}${old && old.to !== q.from ? ' ' + esc(t('wooSwitch', { old: name(old.to), n: WOO_SWITCH })) : ''}</p><button data-cmd="${btn('yes')}" aria-pressed="true">${icon('HeartHandshake')}${esc(t('wooYes'))}</button>${canHaggle(s) ? `<button data-cmd="${btn('more')}" title="${esc(t('wooMoreHint', { c: name(q.from), foe: name(q.foe) }))}">${esc(t('wooMore'))}</button>` : ''}<button data-cmd="${btn('no')}">${esc(t('reject'))}</button></div>`;
+      card = `<div class="offer envoy" role="dialog">${topicHtml('woo')}<b class="from">${flagHtml(s.countries[q.from], 'huge')}${esc(name(q.from))}</b><p>${esc(t('wooText', { foe: name(q.foe), gold: fmt(q.gold), date: fdate(q.until), rel: WOO_REL }))}${old && old.to !== q.from ? ' ' + esc(t('wooSwitch', { old: name(old.to), n: WOO_SWITCH })) : ''}</p><button data-cmd="${btn('yes')}" aria-pressed="true">${icon('HeartHandshake')}${esc(t('wooYes'))}</button>${canHaggle(s) ? `<button data-cmd="${btn('more')}" title="${esc(t('wooMoreHint', { c: name(q.from), foe: name(q.foe) }))}">${esc(t('wooMore'))}</button>` : ''}<button data-cmd="${btn('no')}">${esc(t('reject'))}</button></div>`;
     }
     else if (s.pleaAsk && s.player >= 0 && !gameOver) {
       const q = s.pleaAsk, btn = (help: boolean) => esc(JSON.stringify({ t: 'answerPlea', help }));
