@@ -26,6 +26,19 @@
     }
   },
   {
+    "id": "2026-12-25-plea",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Verbündete zu Hilfe rufen",
+      "en": "Call allies for help"
+    },
+    "text": {
+      "de": "Bitte einen Verbündeten, in deinen Krieg einzutreten. Er wägt ab und sagt dir bei einem Nein den Grund.",
+      "en": "Ask an ally to join your war. It weighs its options and tells you why if it declines."
+    }
+  },
+  {
     "id": "2026-12-25-exil",
     "date": "2026-12-25",
     "image": "land",

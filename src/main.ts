@@ -16,7 +16,7 @@ import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front'
 import { A_ICON, STRIKES, WINDOWS, W_ICON, U_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
-  goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
+  goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, PLEA_COST, pleaBlock, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
@@ -1930,6 +1930,7 @@ function diploButtons(c: number): string {
   const p = s.player;
   const b: string[] = [];
   let hint = '', warHint = '';
+  let pleaHint: { ok: boolean; text: string } | null = null;
   let allyHint: { ok: boolean; text: string } | null = null;
   if (s.countries[p].overlord === c) {
     b.push(`<button class="war" data-a="independence" data-v="${c}">${icon('Swords')}${esc(t('independence'))}</button>`);
@@ -1980,6 +1981,14 @@ function diploButtons(c: number): string {
     const wait = s.countries[p].nextImprove > s.day;
     b.push(`<button data-a="improve" data-v="${c}" ${canImproveRelations(s, p, c) ? '' : 'disabled'}>${esc(wait ? t('improveWait', { date: fdate(s.countries[p].nextImprove) }) : t('improve', { cost: fmt(improveCost(s, p)) }))}</button>`);
   }
+  // Verbündete um Eintritt in einen unserer Kriege bitten
+  if (allied(s, p, c)) for (const e of enemiesOf(s, p)) {
+    const no = pleaBlock(s, p, c, e);
+    if (no === 'impossible') continue;
+    const why = no === '' ? t('pleaYes', { n: PLEA_COST }) : t('pleaNo_' + no, { date: fdate(s.countries[p].nextPlea ?? 0), name: name(e) });
+    b.push(`<button data-cmd="${esc(JSON.stringify({ t: 'plea', target: c, foe: e }))}" ${no === '' ? '' : 'disabled'} title="${esc(why)}">${icon('HeartHandshake')}${esc(t('plea', { name: name(e) }))}</button>`);
+    if (!pleaHint) pleaHint = { ok: no === '', text: why };
+  }
   // Kriegshilfe für ein Land, das gerade Krieg führt (nicht gegen uns)
   if (c !== p && !atWar(s, p, c) && enemiesOf(s, c).length > 0) {
     const next = s.countries[p].nextSubsidy ?? 0;
@@ -1993,7 +2002,7 @@ function diploButtons(c: number): string {
     b.push(`<button data-a="incite" data-v="${c}" ${canIncite(s, p, c) ? '' : 'disabled'} title="${esc(t('inciteHint', { list: names(restless) }))}">${icon('Flag')}${esc(label)}</button>`);
   }
   if (s.countries[p].overlord >= 0 && s.countries[p].overlord !== c) hint = t('vassalHint', { o: name(s.countries[p].overlord) });
-  return `<div class="row">${b.join('')}</div>${warHint ? `<p class="hint bad">${esc(warHint)}</p>` : ''}${allyHint ? `<p class="hint ${allyHint.ok ? 'good' : ''}">${esc(allyHint.text)}</p>` : ''}${hint ? `<p class="hint">${esc(hint)}</p>` : ''}`;
+  return `<div class="row">${b.join('')}</div>${warHint ? `<p class="hint bad">${esc(warHint)}</p>` : ''}${pleaHint ? `<p class="hint ${pleaHint.ok ? 'good' : ''}">${esc(pleaHint.text)}</p>` : ''}${allyHint ? `<p class="hint ${allyHint.ok ? 'good' : ''}">${esc(allyHint.text)}</p>` : ''}${hint ? `<p class="hint">${esc(hint)}</p>` : ''}`;
 }
 
 function goalPicker(c: number): string {

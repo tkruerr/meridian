@@ -80,6 +80,7 @@ import { startSpy } from './spy';
 import { lobby, propose, vote } from './council';
 import { setStance, startOp } from './front';
 import { chooseAmbition } from './ambition';
+import { plea } from './plea';
 import { setOcc } from './occupation';
 import { setAid } from './crisis';
 import { swapMission } from './missions';
@@ -144,6 +145,7 @@ export type Command =
   | { t: 'demandTribute'; target: number }
   | { t: 'incite'; target: number }
   | { t: 'subsidize'; target: number }
+  | { t: 'plea'; target: number; foe: number }
   | { t: 'answerTribute'; target: number; pay: boolean }
   | { t: 'annex'; target: number }
   | { t: 'merge'; ids: number[] }
@@ -309,6 +311,8 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return rally(s, who);
     case 'incite':
       return incite(s, who, cmd.target);
+    case 'plea':
+      return plea(s, who, cmd.target, cmd.foe);
     case 'subsidize':
       return subsidize(s, who, cmd.target);
     case 'demandTribute':
