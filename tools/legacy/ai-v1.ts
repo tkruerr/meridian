@@ -12,7 +12,7 @@ import { canDemandTribute, demandTribute, tributeAnswer } from '../../src/sim/tr
 import { canIncite, incite, inciteCost } from '../../src/sim/revolt';
 import { canSubsidize, subsidize, subsidyCost } from '../../src/sim/subsidy';
 import { enemiesOf, findWar } from '../../src/sim/state';
-import { NONE, type Army, type GameState } from '../../src/sim/types';
+import type { Army, GameState } from '../../src/sim/types';
 import { aiExtra, aiUnitKind } from './ai-world-v1';
 import { aiFront, breakout } from './ai-front-v1';
 import { isFleet } from '../../src/sim/units';
