@@ -41,7 +41,7 @@ it('Zufallsbefehle', () => {
           { t: 'research', id: TECHS[rnd(TECHS.length)].id }, { t: 'resBudget', level: rnd(4) }, { t: 'tax', v: rnd(4) - 1 }, { t: 'draft', v: rnd(4) - 1 }, { t: 'course', id: COURSE_IDS[rnd(COURSE_IDS.length)] },
           { t: 'city', city: mine.length && rnd(4) ? mine[rnd(mine.length)] : rnd(900), b: BUILDINGS[rnd(BUILDINGS.length)] }, { t: 'general', id: army?.id ?? -1 }, { t: 'pact', target }, { t: 'deal', target, r: res, sell: rnd(2) === 0 },
           { t: 'cancelTrade', target, r: rnd(5) - 1 }, { t: 'weapon', kind }, { t: 'strike', kind, cell: s.armies.length ? s.armies[rnd(s.armies.length)].cell : 0 }, { t: 'spy', target, op: SPY_OPS[rnd(SPY_OPS.length)] },
-          { t: 'vote', yes: rnd(2) === 0 }, { t: 'lobby' }, { t: 'motion', kind: MOTIONS[rnd(MOTIONS.length)], target }, { t: 'wonder', id: WONDERS[rnd(WONDERS.length)].id }, { t: 'swapMission', i: rnd(4) }, { t: 'dilemma', opt: rnd(2) },
+          { t: 'vote', yes: rnd(2) === 0 }, { t: 'lobby' }, { t: 'motion', kind: MOTIONS[rnd(MOTIONS.length)], target }, { t: 'wonder', id: WONDERS[rnd(WONDERS.length)].id }, { t: 'swapMission', i: rnd(4) }, { t: 'dilemma', opt: rnd(3) },
           { t: 'recruit', kind: UNIT_KINDS[rnd(UNIT_KINDS.length)] },
           { t: 'declareWar', target }, { t: 'offerPeace', target, terms: (['status', 'vassal', 'gold'] as const)[rnd(3)] },
           { t: 'acceptPeace', target }, { t: 'rejectPeace', target }, { t: 'proposeAlliance', target }, { t: 'breakAlliance', target },

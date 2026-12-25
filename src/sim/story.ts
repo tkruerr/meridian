@@ -3,6 +3,7 @@
 // Der Ausgang mit mehreren Möglichkeiten hängt nicht am Zufallsstrom der Simulation.
 
 import type { MoreDilemma } from './dilemma-more';
+import { thirdOf } from './third';
 import { NONE, type GameState } from './types';
 
 /** na/nb: mögliche Fortsetzungen nach Wahl 0 bzw. 1; start: kann eine Geschichte eröffnen. */
@@ -73,7 +74,7 @@ export const STORIES: readonly Story[] = [
 ];
 export const storyDef = (kind: string): Story | undefined => STORIES.find((d) => d.kind === kind);
 /** Hat diese Wahl noch ein Nachspiel? */
-export const hasSequel = (kind: string, opt: number): boolean => !!(opt === 0 ? storyDef(kind)?.na : storyDef(kind)?.nb);
+export const hasSequel = (kind: string, opt: number): boolean => !!(opt === 2 ? thirdOf(kind)?.next : opt === 0 ? storyDef(kind)?.na : storyDef(kind)?.nb);
 
 /** Eine noch nicht erzählte Geschichte oder undefined; r in 0…1. Sind alle erzählt, geht es von vorn los. */
 export function openStory(s: GameState, r: number, neighbour: boolean, fits: (d: Story) => boolean = () => true): Story | undefined {
@@ -88,7 +89,7 @@ export function planSequel(s: GameState, kind: string, opt: number, other: numbe
   const d = storyDef(kind);
   if (!d) return;
   if (d.start) (s.told ??= []).push(kind);
-  const next = opt === 0 ? d.na : d.nb;
+  const third = thirdOf(kind)?.next, next = opt === 2 ? third && [third] : opt === 0 ? d.na : d.nb;
   if (next) s.story = { kind: next[Math.floor(r * next.length)], other, day: s.day + STORY_DELAY + Math.floor(((r * 7) % 1) * STORY_SPREAD) };
 }
 /** Fällige Fortsetzung holen. Ist das beteiligte Land untergegangen oder im Krieg mit dem Spieler, endet die Geschichte. */
