@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { LAKE_NAMES } from '../src/data/lakes';
-import { crossings, frozen, inLake, lakeShapes } from '../src/render/lakes';
+import { crossings, dim, frozen, inLake, lakeShapes, nightAt } from '../src/render/lakes';
 
 const at = (lon: number, lat: number): [number, number] => [((lon + 180) / 360) * 900, ((90 - lat) / 360) * 900];
 const lakes = lakeShapes(1);
@@ -26,4 +26,8 @@ test('Im Winter frieren nördliche Seen zu, im Süden und im Sommer nicht', () =
   expect(frozen(61, 1)).toBe(1); expect(frozen(53, 1)).toBe(1);
   expect(frozen(61, -1)).toBe(0); expect(frozen(-1, 1)).toBe(0); expect(frozen(-32, -1)).toBe(0);
   expect(lakes.filter((l) => l.salt)).toHaveLength(3);
+});
+test('Nachts sind Seen dunkler, mittags unverändert', () => {
+  expect(nightAt(0, 0, 0, 0)).toBe(0); expect(nightAt(0.5, 0, 0, 0)).toBe(1); expect(nightAt(0.5, 0, 0, 125)).toBe(0);
+  expect(dim(0x2b6280, 0)).toBe(0x2b6280); expect(dim(0xffffff, 1)).toBe(0xabb5d1);
 });

@@ -175,6 +175,8 @@ export class MapView {
   private lakeG = new Graphics();
   private lakes: Lake[] | null = null;
   private lakeSeason = 9;
+  private lakeNight = 0;
+  private lakeTime = 0;
   private ferries: Map<number, ReturnType<typeof crossings>> | null = null;
   private rivers: River[] | null = null;
   private riverNames = new Container();
@@ -365,11 +367,18 @@ export class MapView {
     const v = this.viewport, scale = v.scale.x, vb = v.getVisibleBounds(), box = this.riverBox;
     const inside = vb.x >= box.x && vb.y >= box.y && vb.x + vb.width <= box.x + box.width && vb.y + vb.height <= box.y + box.height;
     const season = Math.round(this.land.season * 25) / 25; // Seen frieren nach und nach zu
-    if (inside && season === this.lakeSeason && Math.abs(Math.log(scale / (this.riverScale || 1e-9))) < 0.12) return;
+    // Von fern wandert die Nacht über die Seen wie über das Land, alle anderthalb Sekunden ein kleiner Schritt
+    const q = Math.min(1, Math.max(0, (scale * CELL - 9) / 11)), night = this.night && !this.low && !this.calm.matches && this.mode === 'political' ? 1 - q * q * (3 - 2 * q) : 0, time = (performance.now() / 1000) % 9000;
+    const lakes = () => { this.lakeTime = time; drawLakes(this.lakeG, (this.lakes ??= lakeShapes(CELL)), scale, this.riverBox, CELL, season, night, time); };
+    if (inside && season === this.lakeSeason && Math.abs(Math.log(scale / (this.riverScale || 1e-9))) < 0.12) {
+      if (night !== this.lakeNight || (night > 0 && Math.abs(time - this.lakeTime) > 1.5)) { this.lakeNight = night; lakes(); }
+      return;
+    }
+    this.lakeNight = night;
     this.lakeSeason = season;
     this.riverScale = scale; this.riverDraw++;
     this.riverBox = { x: vb.x - vb.width * 0.3, y: vb.y - vb.height * 0.3, width: vb.width * 1.6, height: vb.height * 1.6 };
-    drawLakes(this.lakeG, (this.lakes ??= lakeShapes(CELL)), scale, this.riverBox, CELL, season);
+    lakes();
     if (!this.low) drawRivers(this.riverG, (this.rivers ??= riverLines(CELL)), scale, this.riverBox);
   }
 
