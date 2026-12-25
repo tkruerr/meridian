@@ -110,6 +110,10 @@ Nach zwei Monaten schlägt dir dein Volk drei Reichsziele vor, eines davon kanns
 
 Ab dem achten Jahr kommen Weltkrisen, dazwischen liegen mindestens drei Jahre. In der Klimakrise muss die Welt in zwei Jahren einen Fonds füllen, sonst sinkt das Einkommen überall dauerhaft um 8 %. In der Zeit der Erhebungen rüsten eroberte Völker gemeinsam zum Aufstand. Im Kampf gegen die Vormacht wendet sich die Welt gegen das Reich mit den größten Eroberungen, auch wenn es deines ist.
 
+### Besatzungspolitik
+
+Im Fenster „Staat“ bestimmst du, wie dein Reich mit erobertem Land umgeht: Verwalten, Ausbeuten (mehr Gold, mehr Aufstände, weniger Stabilität), Ansiedeln (erst weniger Gold, dafür schnell eigenes Land) oder Selbstverwaltung (ruhig, aber langsam). Herrscht Frieden mit dem früheren Besitzer, lebt sich abgetretenes Land ein und bringt am Ende 90 statt 50 % seines Einkommens.
+
 ### Geheimdienst, Weltrat, Weltwunder, Aufträge
 
 Agenten stehlen Technologien, sabotieren, stiften Unruhe oder schaden dem Ruf eines Landes. Der Weltrat stimmt regelmäßig ab; du kannst Stimmen werben und selbst Anträge stellen. Acht Weltwunder gibt es je nur einmal; wer ein Land erobert, übernimmt seine Wunder. Drei laufende Aufträge bringen Belohnungen, 39 Erfolge bleiben über alle Spiele erhalten.

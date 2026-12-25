@@ -1,0 +1,84 @@
+// Städte aus der Nähe: kleine Stadtbilder nach Einwohnern und Bauten, dazu Straßen zwischen Nachbarstädten.
+
+import type { Graphics } from 'pixi.js';
+import type { City, GameState } from '../sim';
+
+const INK = 0x0b1624, IVORY = 0xf4efe3, STONE = 0xcfc6b2, SHADE = 0x8d94a0, GOLD = 0xe6b93f;
+/** Anfang, Biegepunkt, Ende in Weltkoordinaten. */
+export type Road = [number, number, number, number, number, number];
+
+/** Verbindet jede Stadt mit ihren nächsten Nachbarn, soweit der Weg über Land führt. */
+export function roadNet(s: GameState, cell: number): Road[] {
+  const list = s.cities ?? [], W = s.W, out: Road[] = [], seen = new Set<number>();
+  const at = (i: number): [number, number] => [(list[i].cell % W) + 0.5, Math.floor(list[i].cell / W) + 0.5];
+  const dry = (x: number, y: number) => s.terrain[Math.floor(y) * W + Math.floor(x)] !== 0;
+  for (let i = 0; i < list.length; i++) {
+    const [x, y] = at(i), near: [number, number][] = [];
+    for (let j = 0; j < list.length; j++) {
+      if (j === i) continue;
+      const [a, b] = at(j), d = Math.hypot(a - x, b - y);
+      if (d < 26) near.push([d, j]);
+    }
+    near.sort((p, q) => p[0] - q[0]);
+    let links = 0;
+    for (const [d, j] of near) {
+      if (links >= 3) break;
+      const [a, b] = at(j), key = Math.min(i, j) * 4096 + Math.max(i, j);
+      if (seen.has(key)) { links++; continue; }
+      const bend = (((i * 7 + j * 13) % 9) / 9 - 0.45) * 0.28, mx = (x + a) / 2 - (b - y) * bend, my = (y + b) / 2 + (a - x) * bend;
+      const n = Math.ceil(d * 2);
+      let wet = false;
+      for (let k = 0; k <= n && !wet; k++) { const t = k / n, u = 1 - t; wet = !dry(u * u * x + 2 * u * t * mx + t * t * a, u * u * y + 2 * u * t * my + t * t * b); }
+      if (wet) continue;
+      seen.add(key); links++;
+      out.push([x * cell, y * cell, mx * cell, my * cell, a * cell, b * cell]);
+    }
+  }
+  return out;
+}
+
+/** Stadtbild; u = ein Bildpunkt in Weltkoordinaten. Der Boden liegt knapp unter der Mitte der Zelle. */
+export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: number, capital: boolean, own: number): void {
+  const r = (i: number) => Math.abs(Math.sin((c.cell + i * 17) * 12.9898) * 43758.5453) % 1;
+  const big = Math.min(1, Math.sqrt(c.pop / 12000)), n = 3 + Math.round(big * 6), w = 3.1 * u, half = (n * w) / 2, ground = y + 2.5 * u;
+  g.ellipse(x, ground, half + 5 * u, 3.6 * u).fill({ color: INK, alpha: 0.4 });
+  const box = (l: number, wide: number, h: number, color: number) => g.rect(l, ground - h, wide, h).fill({ color }).stroke({ color: INK, width: 0.8 * u });
+  // hintere Reihe im Schatten, vordere hell
+  for (let i = 0; i < n - 1; i++) box(x - half + (i + 0.5) * w, w, (4 + 7 * big + 6 * r(i + 40) * (0.4 + big)) * u * (1 - Math.abs(i - (n - 2) / 2) / n), SHADE);
+  for (let i = 0; i < n; i++) {
+    const h = (3 + (2 + 8 * big) * r(i)) * u * (1.1 - Math.abs(i - (n - 1) / 2) / n), l = x - half + i * w;
+    box(l, w, h, r(i + 9) > 0.5 ? IVORY : STONE);
+    if (h > 6 * u) for (let k = 1.6 * u; k < h - 1.5 * u; k += 2 * u) g.rect(l + 0.8 * u, ground - h + k, 1.4 * u, 0.8 * u).fill({ color: 0x5a6a80, alpha: 0.8 });
+  }
+  let left = x - half, right = x + half;
+  if (c.b.factory) { // Sägedach und Schornsteine
+    left -= 8 * u;
+    for (let i = 0; i < Math.min(3, c.b.factory); i++) g.rect(left + (1 + i * 2.4) * u, ground - 9 * u, 1.3 * u, 7 * u).fill({ color: 0xb4583f }).stroke({ color: INK, width: 0.6 * u });
+    g.poly([left, ground, left, ground - 3 * u, left + 2.6 * u, ground - 5 * u, left + 2.6 * u, ground - 3 * u, left + 5.2 * u, ground - 5 * u, left + 5.2 * u, ground - 3 * u, left + 7.8 * u, ground - 5 * u, left + 7.8 * u, ground]).fill({ color: 0xa9adb3 }).stroke({ color: INK, width: 0.8 * u });
+  }
+  if (c.b.university) { // Kuppelbau
+    box(right, 6 * u, 3 * u, IVORY);
+    g.moveTo(right + 0.6 * u, ground - 3 * u).arc(right + 3 * u, ground - 3 * u, 2.4 * u, Math.PI, 0).closePath().fill({ color: 0x79b0a2 }).stroke({ color: INK, width: 0.7 * u });
+    right += 7 * u;
+  }
+  if (c.b.airbase) { // Kontrollturm
+    box(right + 0.8 * u, 1.6 * u, 6 * u, STONE);
+    g.poly([right - 0.4 * u, ground - 9 * u, right + 3.6 * u, ground - 9 * u, right + 2.8 * u, ground - 6 * u, right + 0.4 * u, ground - 6 * u]).fill({ color: 0x7fb7d6 }).stroke({ color: INK, width: 0.7 * u });
+    right += 5 * u;
+  }
+  if (c.b.port) { // Kran
+    g.moveTo(right + 1.5 * u, ground).lineTo(right + 1.5 * u, ground - 9 * u).lineTo(right + 8 * u, ground - 9 * u).lineTo(right + 8 * u, ground - 5.5 * u).stroke({ color: INK, width: 2.6 * u });
+    g.moveTo(right + 1.5 * u, ground).lineTo(right + 1.5 * u, ground - 9 * u).lineTo(right + 8 * u, ground - 9 * u).lineTo(right + 8 * u, ground - 5.5 * u).stroke({ color: 0xe08a4c, width: 1.2 * u });
+    right += 9 * u;
+  }
+  if (c.b.fort) { // Mauer mit Zinnen vor der Stadt
+    const h = (2 + c.b.fort) * u;
+    g.rect(left - u, ground - h * 0.4, right - left + 2 * u, h).fill({ color: 0x8b8272 }).stroke({ color: INK, width: 0.8 * u });
+    for (let q = left - u; q < right; q += 3 * u) g.rect(q, ground - h * 0.4 - 1.4 * u, 1.7 * u, 1.5 * u).fill({ color: 0x8b8272 }).stroke({ color: INK, width: 0.5 * u });
+  }
+  if (c.job) g.poly([left - 3 * u, ground - 1.5 * u, left - 5.5 * u, ground - 4 * u, left - 3 * u, ground - 6.5 * u, left - 0.5 * u, ground - 4 * u]).fill({ color: GOLD }).stroke({ color: INK, width: 0.8 * u });
+  if (capital) {
+    const top = ground - (10 + 12 * big) * u;
+    g.star(x, top - 3 * u, 5, 5 * u, 2.2 * u).fill({ color: own }).stroke({ color: INK, width: u });
+  }
+}

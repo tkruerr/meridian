@@ -1,6 +1,7 @@
 // Staat: Stabilität, Steuern, Wehrform und Staatskurs.
 
 import { overextension } from './balance';
+import { occStab } from './occupation';
 import { supplyRatio } from './cities';
 import { COURSE_IDS, mods } from './mods';
 import { updateStats } from './state';
@@ -22,6 +23,7 @@ export function stabTarget(s: GameState, c: number): { value: number; parts: { k
     { key: 'policy', v: mods(s, c).stab },
     { key: 'weary', v: -30 * (k.weary ?? 0) },
     { key: 'over', v: -25 * Math.min(1, overextension(st.cells, st.occupied)) - 10 * Math.min(1, (st.integrating ?? 0) / Math.max(1, st.cells)) },
+    { key: 'occ', v: occStab(s, c) },
     { key: 'food', v: -20 * (1 - supplyRatio(s, c, 0)) },
     { key: 'debt', v: k.treasury < 0 ? -15 : 0 },
     { key: 'blockade', v: -40 * (k.blockade ?? 0) },

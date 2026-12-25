@@ -1,0 +1,373 @@
+// Landfläche der Karte als Shader: Aus dem groben Zellraster entstehen beim Zeichnen weiche Küsten und Grenzen.
+//
+// Je Bildpunkt stimmen die 5 × 5 Zellen ringsum ab, wem er gehört (Gewicht fällt mit dem Abstand). Der Abstand zwischen
+// Sieger und Zweitem ist zugleich der Abstand zur Grenze, daher sind alle Linien in jeder Zoomstufe scharf.
+// Reine Darstellung: Klicks rechnen weiter mit den Zellen der Simulation.
+
+import { BufferImageSource, Mesh, MeshGeometry, Shader } from 'pixi.js';
+import { NONE, type GameState } from '../sim';
+
+const SEA_ID = 255, LAND_ID = 254; // Meer, herrenloses Land (Antarktis); darunter Länder-IDs
+const PLAIN = 8; // Bit: Umgebung einheitlich, der Shader spart sich die Abstimmung
+const NOISE = 512;
+
+export interface Look {
+  /** Länderfarben (0–255) */
+  colors: readonly (readonly number[])[];
+  /** Streifen und Fronten zeigen (nur politische Karte) */
+  fronts: boolean;
+  /** Natürliche Farben statt Länderfarben */
+  terrain: boolean;
+  selected: number;
+  player: number;
+}
+
+const vertex = `#version 300 es
+in vec2 aPosition; in vec2 aUV; out vec2 vUV;
+uniform mat3 uProjectionMatrix; uniform mat3 uWorldTransformMatrix; uniform mat3 uTransformMatrix;
+void main(){ gl_Position = vec4((uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix * vec3(aPosition, 1.0)).xy, 0.0, 1.0); vUV = aUV; }`;
+
+const fragment = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2D;
+in vec2 vUV; out vec4 outColor;
+uniform sampler2D uCells, uPalette, uWar, uLand, uCover, uNoise;
+uniform vec2 uSize; uniform float uTime, uTerrain, uFronts, uPlayer, uSelected, uSimple;
+
+const ivec2 ORDER[25] = ivec2[25](
+  ivec2(0,0), ivec2(1,0), ivec2(-1,0), ivec2(0,1), ivec2(0,-1), ivec2(1,1), ivec2(-1,1), ivec2(1,-1), ivec2(-1,-1),
+  ivec2(2,0), ivec2(-2,0), ivec2(0,2), ivec2(0,-2), ivec2(2,1), ivec2(2,-1), ivec2(-2,1), ivec2(-2,-1), ivec2(1,2), ivec2(-1,2), ivec2(1,-2), ivec2(-1,-2),
+  ivec2(2,2), ivec2(-2,2), ivec2(2,-2), ivec2(-2,-2));
+
+ivec4 cellAt(ivec2 c){
+  ivec2 s = ivec2(uSize);
+  c.x = (c.x + s.x) % s.x; c.y = clamp(c.y, 0, s.y - 1);
+  return ivec4(texelFetch(uCells, c, 0) * 255.0 + 0.5);
+}
+vec3 pal(int id, int row){ return texelFetch(uPalette, ivec2(id, row), 0).rgb; }
+float war(int a, int b){ return a < 254 && b < 254 ? texelFetch(uWar, ivec2(a, b), 0).r : 0.0; }
+float line(float d, float w){ return 1.0 - smoothstep(w - 0.6, w + 0.6, d); } // d und w in Bildpunkten
+
+void main(){
+  vec2 p = vUV * uSize;
+  float SIGMA = uSimple > 0.5 ? 0.6 : 0.78; int count = uSimple > 0.5 ? 9 : 25; // einfach: nur die 3 × 3 Zellen ringsum
+  float px = 1.0 / max(length(dFdx(p)), 1e-5); // Bildpunkte je Zelle
+  vec4 n1 = texture(uNoise, p / 37.5), n2 = texture(uNoise, p / 9.375 + 0.37), n3 = texture(uNoise, p / 150.0);
+  // Leicht verzerrte Abtastung: bricht die Treppen des Rasters, ohne eine Zelle zu verschieben
+  vec2 q = p + (vec2(n1.a, n2.a) - 0.5) * 0.7 + (vec2(n2.b, n2.a) - 0.5) * 0.35;
+  ivec2 c = ivec2(floor(q));
+  ivec4 here = cellAt(c);
+  int a = here.r, b = here.r, stripe = here.g;
+  float dist = 9.0; // Abstand zur Grenze in Zellen
+  if ((here.b & 8) == 0) {
+    ivec4 ids = ivec4(-1); vec4 w = vec4(0.0); int used = 0;
+    float total = 0.0;
+    float g[25]; ivec4 cs[25];
+    for (int i = 0; i < count; i++) {
+      ivec2 o = c + ORDER[i];
+      ivec4 t = i == 0 ? here : cellAt(o);
+      vec2 d = vec2(o) + 0.5 - q;
+      float boost = float((t.b >> 4) & 3);
+      float k = exp(-dot(d, d) / (2.0 * SIGMA * SIGMA)) * (1.0 + boost * 0.85);
+      g[i] = k; cs[i] = t;
+      bvec4 same = equal(ids, ivec4(t.r));
+      if (any(same)) w += vec4(same) * k;
+      else if (used < 4) { ids[used] = t.r; w[used] = k; used++; }
+    }
+    int best = 0, second = -1;
+    for (int i = 1; i < 4; i++) if (w[i] > w[best]) best = i;
+    for (int i = 0; i < 4; i++) if (i != best && ids[i] >= 0 && (second < 0 || w[i] > w[second])) second = i;
+    a = ids[best];
+    if (second >= 0) {
+      b = ids[second];
+      float e = (w[best] - w[second]) / (w[best] + w[second]);
+      dist = SIGMA * 1.2533 * e * (1.0 + 0.55 * e * e);
+    }
+    float sw = 0.0, top = 0.0; stripe = 0;
+    for (int i = 0; i < count; i++) if (cs[i].r == a && cs[i].g > 0) { sw += g[i]; if (g[i] > top) { top = g[i]; stripe = cs[i].g; } }
+    if (sw < w[best] * 0.5) stripe = 0;
+  }
+  float dpx = dist * px;
+  vec4 land = texture(uLand, vUV), cover = texture(uCover, vUV);
+  float zoomIn = smoothstep(2.0, 9.0, px);
+  bool isLand = a != 255;
+  vec3 col;
+  float meridian = abs(p.x - uSize.x * 0.5) * px;
+  if (!isLand) {
+    // Meer: Tiefenstufen wie auf einer Seekarte
+    float depth = land.g * 48.0 + (n1.b - 0.5) * 2.2; // Abstand zur Küste in Zellen
+    float step1 = smoothstep(1.7, 2.3, depth), step2 = smoothstep(4.8, 5.6, depth), step3 = smoothstep(11.0, 12.4, depth);
+    vec3 shelf = vec3(0.176, 0.361, 0.443), shallow = vec3(0.125, 0.278, 0.365), mid = vec3(0.094, 0.216, 0.302), deep = vec3(0.071, 0.169, 0.251);
+    col = mix(mix(mix(shelf, shallow, step1), mid, step2), deep, step3);
+    col = mix(mix(col, mid, 0.45), col, smoothstep(1.4, 5.0, px)); // aus der Ferne ruhiger
+    col *= 0.95 + 0.1 * n3.b;
+    // Gradnetz alle 15 Grad
+    vec2 grid = abs(fract(p / 37.5 + 0.5) - 0.5) * 37.5 * px;
+    col = mix(col, vec3(0.62, 0.76, 0.82), 0.10 * max(line(grid.x, 0.5), line(grid.y, 0.5)));
+    // Brandungssaum
+    col = mix(col, vec3(0.55, 0.74, 0.78), 0.30 * exp(-dist * 3.2) * step(dist, 8.0));
+  } else {
+    vec3 base = a == 254 ? vec3(0.80, 0.835, 0.85) : pal(a, 0);
+    float mount = land.r, dry = land.b, wood = land.a, cold = cover.r;
+    vec2 slope = (n1.rg - 0.5) * 1.5 + (n2.rg - 0.5) * (0.55 + 0.5 * zoomIn);
+    float relief = dot(slope, vec2(-0.72, -0.72));
+    float hill = relief * (0.10 + 1.25 * mount) + (texture(uLand, vUV + vec2(1.2) / uSize).r - mount) * 0.35;
+    if (uTerrain > 0.5) {
+      vec3 plain = mix(vec3(0.43, 0.55, 0.35), vec3(0.53, 0.60, 0.40), n3.b);
+      col = mix(plain, vec3(0.82, 0.71, 0.49), dry);
+      col = mix(col, vec3(0.20, 0.41, 0.27), wood);
+      col = mix(col, vec3(0.72, 0.78, 0.79), cold);
+      float peak = smoothstep(0.35, 0.8, mount) ;
+      col = mix(col, vec3(0.49, 0.44, 0.40), mount * 0.85);
+      col = mix(col, vec3(0.90, 0.91, 0.92), peak * smoothstep(0.72, 0.95, n1.b) * 0.8);
+      if (a == 254) col = mix(col, vec3(0.88, 0.91, 0.93), 0.8);
+    } else {
+      float grey = dot(base, vec3(0.30, 0.59, 0.11));
+      col = mix(vec3(grey), base, 1.08) * 0.90;
+      col = mix(col, col * vec3(1.10, 1.05, 0.90), dry * 0.6);
+      col = mix(col, col * vec3(0.80, 0.90, 0.82), wood * 0.5);
+      col = mix(col, mix(col, vec3(0.86, 0.90, 0.92), 0.22), cold);
+      col *= 1.0 - 0.12 * mount;
+    }
+    // Aus der Nähe: Felder und Wäldchen
+    float near = smoothstep(13.0, 30.0, px) * (1.0 - uSimple) * (1.0 - cold) * (a == 254 ? 0.0 : 1.0);
+    if (near > 0.0) {
+      float open = near * (1.0 - smoothstep(0.1, 0.45, mount)) * (1.0 - 0.85 * dry) * (1.0 - 0.8 * wood);
+      vec2 f = mat2(0.94, 0.34, -0.34, 0.94) * p * vec2(2.1, 3.0) + (vec2(n1.a, n1.b) - 0.5) * 1.1;
+      f.x += floor(f.y) * 0.37;
+      vec2 id = floor(f), e = abs(fract(f) - 0.5);
+      float h = fract(sin(dot(id, vec2(12.99, 78.23))) * 43758.55);
+      float patch0 = smoothstep(0.42, 0.6, n1.a); // Ackerland liegt in zusammenhängenden Flächen
+      col *= 1.0 + open * patch0 * (h - 0.5) * 0.17;
+      col *= 1.0 - open * patch0 * 0.05 * smoothstep(0.42, 0.5, max(e.x, e.y));
+      vec4 n4 = texture(uNoise, p / 2.6 + 0.21);
+      float trees = smoothstep(0.62 - 0.30 * wood, 0.78 - 0.30 * wood, n1.a * 0.35 + n2.a * 0.45 + n4.a * 0.32) * (1.0 - dry) * near;
+      col = mix(col, mix(col * vec3(0.72, 0.82, 0.70), vec3(0.20, 0.33, 0.22), 0.28) * (1.0 - (n4.r + n4.g - 1.0) * 0.8), trees * 0.7);
+    }
+    if (stripe > 0 && uFronts > 0.5) {
+      // Besetztes oder unruhiges Land: Schraffur in der Farbe des alten Besitzers
+      float s = abs(fract((p.x + p.y) / 2.2) - 0.5) * 2.2 * 0.7071;
+      float m = clamp((s - 0.36) * px + 0.5, 0.0, 1.0);
+      col = mix(col, pal(stripe - 1, 0) * 0.86, m);
+    }
+    col *= 1.0 + hill * 0.95;
+    col *= 0.975 + 0.05 * n2.b * zoomIn + 0.025 * (1.0 - zoomIn);
+    // Farbsaum innen an der Grenze, wie in gedruckten Atlanten
+    float band = exp(-max(dist, 0.0) * 2.0) * step(dist, 8.0);
+    if (uTerrain < 0.5) col = mix(col, col * mix(vec3(0.72), base, 0.35), band * 0.75 * smoothstep(1.2, 4.0, px));
+    if (a < 254 && float(a) == uSelected) col = col * 1.10 + 0.07;
+    // Grenz- und Küstenlinien
+    if (b != a) {
+      vec3 ink = vec3(0.045, 0.085, 0.13);
+      float wide = clamp(px * 0.11, 0.55, 1.5);
+      if (b == 255) col = mix(col, ink, 0.55 * line(dpx, wide * 0.8));
+      else col = mix(col, ink, 0.78 * line(dpx, wide));
+    }
+  }
+  // Umriss des eigenen und des gewählten Landes, Fronten
+  if (a != b) {
+    float w = clamp(px * 0.16, 0.7, 2.2);
+    if (uPlayer >= 0.0 && float(a) == uPlayer) col = mix(col, vec3(0.957, 0.937, 0.890), 0.92 * line(dpx, w));
+    if (uSelected >= 0.0 && float(a) == uSelected) col = mix(col, vec3(0.90, 0.73, 0.25), line(dpx, w + 0.5));
+    if (uFronts > 0.5) {
+      float f = max(war(a, b), war(b, a));
+      if (f > 0.0) {
+        bool mine = float(a) == uPlayer || float(b) == uPlayer;
+        float pulse = 0.82 + 0.18 * sin(uTime * 2.4 + (p.x + p.y) * 0.7);
+        vec3 red = vec3(0.93, 0.27, 0.17);
+        col = mix(col, red, (mine ? 0.62 : 0.30) * pulse * exp(-dist * (mine ? 1.9 : 3.0)));
+        col = mix(col, mix(red, vec3(1.0, 0.62, 0.40), 0.35 * pulse), (mine ? 1.0 : 0.75) * line(dpx, mine ? w + 0.7 : w * 0.8));
+      }
+    }
+  }
+  // Ziehende Wolkenfelder mit Schatten, nur aus der Ferne und so zart, dass die Karte lesbar bleibt
+  float high = (1.0 - uSimple) * (1.0 - smoothstep(5.0, 13.0, px)) * (1.0 - uTerrain * 0.5);
+  if (high > 0.0) {
+    vec2 w1 = p / 410.0 + vec2(uTime * 0.0004, uTime * 0.0001), w2 = p / 143.0 + vec2(uTime * 0.0008, -uTime * 0.0002);
+    float cloud = smoothstep(0.52, 1.0, texture(uNoise, w1).a * 0.62 + texture(uNoise, w2).a * 0.46);
+    float shade = smoothstep(0.52, 1.0, texture(uNoise, w1 - vec2(0.006, 0.009)).a * 0.62 + texture(uNoise, w2 - vec2(0.017, 0.025)).a * 0.46);
+    col *= 1.0 - 0.10 * high * shade * (1.0 - cloud);
+    col = mix(col, vec3(0.90, 0.93, 0.95), high * cloud * (isLand ? 0.12 : 0.15));
+  }
+  // Der Nullmeridian, das Zeichen des Spiels
+  col = mix(col, vec3(0.85, 0.68, 0.22), (isLand ? 0.22 : 0.55) * line(meridian, 0.6));
+  outColor = vec4(col, 1.0);
+}`;
+
+/** Eigener kleiner Zufall, damit das Gelände in jedem Spiel gleich aussieht und die Simulation unberührt bleibt. */
+function rand(seed: number): () => number {
+  let a = seed;
+  return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+/** Kachelbares Rauschen: Oktaven aus weich interpolierten Zufallsgittern. */
+function fbm(size: number, first: number, octaves: number, seed: number, ridged: boolean): Float32Array {
+  const out = new Float32Array(size * size);
+  const r = rand(seed);
+  let amp = 1, sum = 0;
+  for (let o = 0, cells = first; o < octaves && cells <= size / 2; o++, cells *= 2, amp *= 0.55) {
+    const g = Float32Array.from({ length: cells * cells }, r);
+    const f = cells / size;
+    sum += amp;
+    for (let y = 0; y < size; y++) {
+      const v = y * f, y0 = Math.floor(v), ty = v - y0, sy = ty * ty * (3 - 2 * ty);
+      const a0 = (y0 % cells) * cells, a1 = ((y0 + 1) % cells) * cells;
+      for (let x = 0; x < size; x++) {
+        const u = x * f, x0 = Math.floor(u), tx = u - x0, sx = tx * tx * (3 - 2 * tx), x1 = (x0 + 1) % cells;
+        const top = g[a0 + x0] + (g[a0 + x1] - g[a0 + x0]) * sx, bot = g[a1 + x0] + (g[a1 + x1] - g[a1 + x0]) * sx;
+        const n = top + (bot - top) * sy;
+        out[y * size + x] += amp * (ridged ? 1 - Math.abs(n * 2 - 1) : n);
+      }
+    }
+  }
+  for (let i = 0; i < out.length; i++) out[i] /= sum;
+  return out;
+}
+
+function noiseData(): Uint8Array {
+  const N = NOISE, ridge = fbm(N, 6, 6, 11, true), soft = fbm(N, 8, 5, 29, false);
+  const d = new Uint8Array(N * N * 4);
+  const byte = (v: number) => Math.max(0, Math.min(255, Math.round(v * 255)));
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x;
+    const gx = ridge[y * N + ((x + 1) % N)] - ridge[y * N + ((x - 1 + N) % N)], gy = ridge[((y + 1) % N) * N + x] - ridge[((y - 1 + N) % N) * N + x];
+    d[i * 4] = byte(0.5 + gx * 5); d[i * 4 + 1] = byte(0.5 + gy * 5); d[i * 4 + 2] = byte((ridge[i] - 0.25) * 1.6); d[i * 4 + 3] = byte((soft[i] - 0.5) * 1.7 + 0.5);
+  }
+  return d;
+}
+
+/** Weichzeichnen in zwei Läufen, waagerecht über den Kartenrand hinweg. */
+function blur(src: Float32Array, W: number, H: number, r: number): Float32Array {
+  const t = new Float32Array(src.length), o = new Float32Array(src.length), k = 2 * r + 1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = 0; for (let d = -r; d <= r; d++) v += src[y * W + ((x + d + W) % W)]; t[y * W + x] = v / k; }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = 0; for (let d = -r; d <= r; d++) v += t[Math.max(0, Math.min(H - 1, y + d)) * W + x]; o[y * W + x] = v / k; }
+  return o;
+}
+
+const buffer = (resource: Uint8Array, width: number, height: number, linear: boolean, repeat = false, mips = false) => new BufferImageSource({
+  resource, width, height, format: 'rgba8unorm', alphaMode: 'no-premultiply-alpha', scaleMode: linear ? 'linear' : 'nearest',
+  addressModeU: repeat ? 'repeat' : 'clamp-to-edge', addressModeV: repeat ? 'repeat' : 'clamp-to-edge', autoGenerateMipmaps: mips, autoGarbageCollect: false,
+});
+
+export class TerrainLayer {
+  readonly mesh: Mesh<MeshGeometry, Shader>;
+  private W: number;
+  private H: number;
+  private cells: Uint8Array;
+  private cellSrc: BufferImageSource;
+  private palette = new Uint8Array(256 * 4);
+  private palSrc: BufferImageSource;
+  private war = new Uint8Array(256 * 256 * 4);
+  private warSrc: BufferImageSource;
+  private shader: Shader;
+  private owner = new Uint16Array(0);
+
+  constructor(s: GameState, cellSize: number) {
+    const W = (this.W = s.W), H = (this.H = s.H);
+    this.cells = new Uint8Array(W * H * 4);
+    this.cellSrc = buffer(this.cells, W, H, false);
+    this.palSrc = buffer(this.palette, 256, 1, false);
+    this.warSrc = buffer(this.war, 256, 256, false);
+    const [land, cover] = landData(s);
+    this.shader = Shader.from({
+      gl: { vertex, fragment, name: 'meridian-land' },
+      resources: {
+        uCells: this.cellSrc, uPalette: this.palSrc, uWar: this.warSrc,
+        uLand: buffer(land, W, H, true), uCover: buffer(cover, W, H, true), uNoise: buffer(noiseData(), NOISE, NOISE, true, true, true),
+        look: {
+          uSize: { value: new Float32Array([W, H]), type: 'vec2<f32>' }, uTime: { value: 0, type: 'f32' }, uTerrain: { value: 0, type: 'f32' },
+          uFronts: { value: 1, type: 'f32' }, uPlayer: { value: -1, type: 'f32' }, uSelected: { value: -1, type: 'f32' }, uSimple: { value: 0, type: 'f32' },
+        },
+      },
+    });
+    const w = W * cellSize, h = H * cellSize;
+    const geometry = new MeshGeometry({ positions: new Float32Array([0, 0, w, 0, w, h, 0, h]), uvs: new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), indices: new Uint32Array([0, 1, 2, 0, 2, 3]) });
+    this.mesh = new Mesh({ geometry, shader: this.shader });
+  }
+
+  private get look(): Record<string, number> { return (this.shader.resources.look as { uniforms: Record<string, number> }).uniforms; }
+
+  set simple(on: boolean) { this.look.uSimple = on ? 1 : 0; }
+  set time(t: number) { this.look.uTime = t; }
+
+  /** Farben, Auswahl und Kriege; billig, darf bei jeder Änderung laufen. */
+  setLook(s: GameState, k: Look): void {
+    k.colors.forEach((c, i) => { for (let j = 0; j < 3; j++) this.palette[i * 4 + j] = Math.max(0, Math.min(255, Math.round(c[j]))); this.palette[i * 4 + 3] = 255; });
+    this.palSrc.update();
+    const n = s.countries.length;
+    for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) this.war[(b * 256 + a) * 4] = s.warMatrix[a * n + b] ? 255 : 0;
+    this.warSrc.update();
+    Object.assign(this.look, { uTerrain: k.terrain ? 1 : 0, uFronts: k.fronts ? 1 : 0, uPlayer: k.player, uSelected: k.selected });
+  }
+
+  /** Besitz und Schraffuren neu einlesen; nur geänderte Zellen und ihre Umgebung werden aufbereitet. all prüft auch die Schraffuren (Krieg, Aufstand). */
+  setCells(s: GameState, all: boolean): void {
+    const { W, H, cells } = this, { owner, core, terrain, countries, warMatrix } = s, n = countries.length;
+    const changed: number[] = [], fresh = this.owner.length !== owner.length;
+    if (fresh) this.owner = new Uint16Array(owner.length).fill(NONE);
+    for (let i = 0; i < owner.length; i++) {
+      const o = owner[i];
+      if (!all && !fresh && o === this.owner[i]) continue;
+      this.owner[i] = o;
+      const k = core[i], land = terrain[i] !== 0;
+      let stripe = 0;
+      if (land && o !== NONE && k !== NONE && k !== o && k < n) {
+        // Im Krieg besetzt: Farbe des alten Besitzers. Angekündigter Aufstand: Farbe des untergegangenen Landes.
+        const c = countries[k];
+        if (c.alive ? warMatrix[o * n + k] === 1 : c.unrestFrom === o && (c.unrestUntil ?? -1) > s.day) stripe = k + 1;
+      }
+      const id = !land ? SEA_ID : o === NONE ? LAND_ID : o, p = i * 4;
+      if (!fresh && cells[p] === id && cells[p + 1] === stripe) continue;
+      cells[p] = id; cells[p + 1] = stripe; cells[p + 3] = 255;
+      changed.push(i);
+    }
+    if (!changed.length) return;
+    if (changed.length > 4000) this.detail(0, 0, W - 1, H - 1);
+    else for (const i of changed) { const x = i % W, y = (i / W) | 0; this.detail(x - 3, y - 3, x + 3, y + 3); }
+    this.cellSrc.update();
+  }
+
+  /** Einheitliche Umgebung und Zusatzgewicht für sehr kleine Flecken (Inseln, Kleinstaaten), damit sie nicht verschwinden. */
+  private detail(x0: number, y0: number, x1: number, y1: number): void {
+    const { W, H, cells } = this;
+    for (let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) for (let xx = x0; xx <= x1; xx++) {
+      const x = (xx + W) % W, i = y * W + x, id = cells[i * 4], st = cells[i * 4 + 1];
+      let plain = true, same = 0;
+      for (let dy = -3; dy <= 3 && (plain || dy < 2); dy++) {
+        const yy = Math.max(0, Math.min(H - 1, y + dy));
+        for (let dx = -3; dx <= 3; dx++) {
+          const j = (yy * W + ((x + dx + W) % W)) * 4, eq = cells[j] === id;
+          if (!eq || cells[j + 1] !== st) plain = false;
+          if (eq && dx * dx <= 1 && dy * dy <= 1 && (dx || dy)) same++;
+        }
+      }
+      const boost = id === SEA_ID ? 0 : same === 0 ? 3 : same <= 2 ? 2 : same <= 4 ? 1 : 0;
+      cells[i * 4 + 2] = (plain ? PLAIN : 0) | (boost << 4);
+    }
+  }
+}
+
+/** Feste Geländedaten: weiche Masken für Gebirge, Wüste, Wald, Tundra und der Abstand des Meeres zur Küste. */
+function landData(s: GameState): [Uint8Array, Uint8Array] {
+  const { W, H, terrain } = s, n = W * H, relief = s.relief;
+  const mask = (v: number, r: number) => blur(Float32Array.from({ length: n }, (_, i) => (relief && terrain[i] && relief[i] === v ? 1 : 0)), W, H, r);
+  const mount = mask(1, 1), dry = mask(2, 2), wood = mask(3, 2), cold = mask(4, 2);
+  // Abstand zur Küste: zwei Läufe mit Diagonalen (Chamfer)
+  const dist = new Float32Array(n);
+  for (let i = 0; i < n; i++) dist[i] = terrain[i] ? 0 : 1e6;
+  const relax = (i: number, x: number, y: number, dy: number) => {
+    let v = dist[i];
+    if (y + dy >= 0 && y + dy < H) for (let dx = -1; dx <= 1; dx++) v = Math.min(v, dist[(y + dy) * W + ((x + dx + W) % W)] + (dx ? 1.414 : 1));
+    v = Math.min(v, dist[y * W + ((x + W + dy) % W)] + 1);
+    dist[i] = v;
+  };
+  for (let pass = 0; pass < 2; pass++) {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) relax(y * W + x, x, y, -1);
+    for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) relax(y * W + x, x, y, 1);
+  }
+  const land = new Uint8Array(n * 4), cover = new Uint8Array(n * 4);
+  for (let i = 0; i < n; i++) {
+    land[i * 4] = mount[i] * 255; land[i * 4 + 1] = Math.min(1, dist[i] / 48) * 255; land[i * 4 + 2] = dry[i] * 255; land[i * 4 + 3] = wood[i] * 255;
+    cover[i * 4] = cold[i] * 255; cover[i * 4 + 3] = 255;
+  }
+  return [land, cover];
+}

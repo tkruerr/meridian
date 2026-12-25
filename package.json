@@ -17,6 +17,8 @@
     "data:build": "node tools/build-world.mjs && node tools/build-extras.mjs"
   },
   "devDependencies": {
+    "@fontsource/barlow-semi-condensed": "^5.3.1",
+    "@fontsource/marcellus": "^5.3.1",
     "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^26.6.12",
     "fake-indexeddb": "^6.2.9",
