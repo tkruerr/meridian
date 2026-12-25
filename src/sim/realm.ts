@@ -57,7 +57,7 @@ function policy(s: GameState, c: number, key: 'tax' | 'draft', v: number): boole
   if (![-1, 0, 1].includes(v) || (k[key] ?? 0) === v || (k.nextPolicy ?? 0) > s.day) return false;
   k[key] = v;
   k.nextPolicy = s.day + POLICY_DAYS;
-  updateStats(s);
+  if (c === s.player) updateStats(s); // für die Anzeige sofort, sonst rechnet der nächste Tag damit
   return true;
 }
 
@@ -72,7 +72,7 @@ export function setCourse(s: GameState, c: number, id: CourseId): boolean {
   k.treasury -= courseCost(s, c);
   k.course = id;
   k.nextCourse = s.day + COURSE_DAYS;
-  updateStats(s);
+  if (c === s.player) updateStats(s); // für die Anzeige sofort, sonst rechnet der nächste Tag damit
   s.events.push({ type: 'course', country: c, course: id });
   return true;
 }

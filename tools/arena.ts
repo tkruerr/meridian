@@ -15,14 +15,15 @@ export const scenario = () => (scn ??= buildScenario(read('modern'), read('moder
 
 const coin = (seed: number, id: number): number => { let h = Math.imul(seed * 7919 + id * 104729 + 13, 1274126177); h ^= h >>> 15; h = Math.imul(h, 668265263); return ((h ^ (h >>> 13)) >>> 0) & 1; };
 
-export interface Result { score: number; land: number; income: number; army: number; alive: number; ms: number; wars: number }
+export interface Result { score: number; land: number; income: number; army: number; alive: number; tech: number; eco: number; ms: number; wars: number }
 function sums(s: GameState, side: Uint8Array) {
-  const r = [{ land: 0, income: 0, army: 0, alive: 0, dev: 0 }, { land: 0, income: 0, army: 0, alive: 0, dev: 0 }];
+  const r = [{ land: 0, income: 0, army: 0, alive: 0, tech: 1 }, { land: 0, income: 0, army: 0, alive: 0, tech: 1 }];
   for (const c of s.countries) {
     if (!c.alive) continue;
     // Vasallen zählen halb für den Lehnsherrn
     const x = r[side[c.id]], o = c.overlord >= 0 ? r[side[c.overlord]] : x, st = s.stats[c.id];
     x.alive++;
+    x.tech += c.techs?.length ?? 0;
     for (const [q, f] of [[x, 0.5], [o, 0.5]] as const) { q.land += Math.sqrt(st.pop) * f; q.income += st.income * f; q.army += st.armyStrength * c.tech * f; }
   }
   return r;
@@ -37,9 +38,9 @@ export function match(A: Side, B: Side, seed: number, flip: number, days: number
   let wars = 0;
   try { for (let d = 0; d < days; d++) { tick(s); for (const e of s.events) if (e.type === 'war') wars++; } } finally { setParamSource(null); }
   const a1 = sums(s, side);
-  const g = (k: 'land' | 'income' | 'army' | 'alive') => Math.log((Math.max(1e-6, a1[0][k]) / a0[0][k]) / (Math.max(1e-6, a1[1][k]) / a0[1][k]));
-  const r = { land: g('land'), income: g('income'), army: g('army'), alive: g('alive') };
-  return { ...r, score: r.land + r.income + 0.25 * r.army + 0.5 * r.alive, ms: (performance.now() - t0) / days, wars };
+  const g = (k: 'land' | 'income' | 'army' | 'alive' | 'tech') => Math.log((Math.max(1e-6, a1[0][k]) / a0[0][k]) / (Math.max(1e-6, a1[1][k]) / a0[1][k]));
+  const r = { land: g('land'), income: g('income'), army: g('army'), alive: g('alive'), tech: g('tech') };
+  return { ...r, score: r.land + r.income + 0.25 * r.army + 0.5 * r.alive, eco: r.income + 0.3 * r.tech + 0.15 * r.army, ms: (performance.now() - t0) / days, wars };
 }
 
 /**

@@ -234,6 +234,20 @@ export function heldCoreCells(s: GameState, a: number, b: number): number {
 export function isReconquest(s: GameState, a: number, b: number): boolean {
   return heldCoreCells(s, a, b) >= RECONQUEST_MIN_CELLS;
 }
+// Zählung für alle Länderpaare auf einmal, gültig bis zur nächsten Grenzänderung (die KI fragt sehr oft)
+const heldCache = new WeakMap<GameState, { key: number; n: Uint16Array }>();
+/** Wie isReconquest, aber schnell und mit Zwischenspeicher. */
+export function wantsBack(s: GameState, a: number, b: number): boolean {
+  const n = s.countries.length, key = s.day * 1e6 + (s.ownerVersion % 1e6);
+  let h = heldCache.get(s);
+  if (!h || h.key !== key) {
+    h = { key, n: h?.n ?? new Uint16Array(n * n) };
+    h.n.fill(0);
+    for (let k = 0; k < s.landCells.length; k++) { const i = s.landCells[k], c = s.core[i], o = s.owner[i]; if (c !== o && c !== NONE && o !== NONE) h.n[c * n + o]++; }
+    heldCache.set(s, h);
+  }
+  return h.n[a * n + b] >= RECONQUEST_MIN_CELLS;
+}
 
 export function onWarDeclared(s: GameState, a: number, b: number, independence = false): void {
   addRelation(s, a, b, REL_WAR_TARGET);

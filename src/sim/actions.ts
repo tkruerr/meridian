@@ -331,7 +331,7 @@ export function rally(s: GameState, c: number): boolean {
   k.treasury -= rallyCost(s, c);
   k.weary = Math.max(0, (k.weary ?? 0) - RALLY_AMOUNT);
   k.nextRally = s.day + RALLY_COOLDOWN_DAYS;
-  updateStats(s);
+  if (c === s.player) updateStats(s);
   return true;
 }
 

@@ -8,7 +8,7 @@ import { power } from './ai-diplomacy';
 import { breakout } from './ai-front';
 import type { AiParams } from './ai-params';
 import { citiesOf, fortAt } from './cities';
-import { defendersOf, isReconquest, relation, vassalsOf } from './diplomacy';
+import { defendersOf, wantsBack, relation, vassalsOf } from './diplomacy';
 import { digCover } from './front';
 import { cellDistance, DIRS8, dxWrap, neighbor } from './grid';
 import { rand } from './rng';
@@ -249,10 +249,11 @@ export function warAppeal(s: GameState, id: number, n: number, p: AiParams): num
   let busy = 0;
   for (const e of enemiesOf(s, n)) busy += power(s, e);
   theirs *= 1 - p.warBusy * Math.min(1, busy / Math.max(1, theirs));
-  const back = isReconquest(s, id, n);
+  const rel = relation(s, id, n);
+  // Verlorenes Kernland zurückzuholen lohnt mehr und beunruhigt niemanden (die Prüfung ist teuer, daher erst jetzt)
+  const back = (theirs / Math.max(1, mine)) * 0.75 < p.warRatio && wantsBack(s, id, n);
   const ratio = (theirs / Math.max(1, mine)) * (back ? 0.75 : 1);
   if (ratio >= p.warRatio) return 0;
-  const rel = relation(s, id, n);
   if (rel > 35 && !back) return 0;
   const dist = cellDistance(c.capital, t.capital, s.W);
   const gain = Math.min(1.5, Math.max(0.05, s.stats[n].income) / Math.max(0.05, s.stats[id].income));

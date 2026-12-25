@@ -5,14 +5,14 @@ import { AI_MAX_ARMIES, ARMY_SIZE, INVEST_GAIN, MIN_RECRUIT, PROJECT_ACADEMY_TEC
 import { canInvest, canRally, canRecruitKind, capitalBesieged, disbandArmy, invest, investCost, mercCost, mercsAvailable, rally, rallyCost, recruit, recruitCost } from './actions';
 import { power } from './ai-diplomacy';
 import type { AiParams } from './ai-params';
-import { buildBlock, buildCost, buildInCity, citiesOf, FULL, MAX_LEVEL } from './cities';
+import { BUILD_SLOTS, buildCost, buildInCity, buildJobs, citiesOf, FULL, harborCell, MAX_LEVEL } from './cities';
 import { linked, relation } from './diplomacy';
 import { COURSE_IDS, COURSES, mods, WONDERS, type Fx } from './mods';
 import { PROJECTS, projectCost, startProject } from './projects';
 import { canCourse, setCourse, setDraft, setTax } from './realm';
 import { rand } from './rng';
 import { adminShare } from './state';
-import { techCost, techPath } from './tech';
+import { hasTech, techCost, techPath } from './tech';
 import { TECHS, TECH_BY_ID } from './techtree';
 import { surplus } from './trade';
 import { UNITS } from './units';
@@ -102,6 +102,7 @@ export function raiseArmies(s: GameState, id: number, enemies: number[], prep: b
 
 /** Alle möglichen Ausbauten vergleichen und den besten bezahlen (oder darauf sparen). */
 export function spend(s: GameState, id: number, war: boolean, p: AiParams): void {
+  if (Math.floor(s.day / 5) % 2) return; // alle zehn Tage genügt
   const c = s.countries[id], st = s.stats[id], inc = Math.max(0.05, st.income);
   const free = c.treasury - inc * (war ? p.reserveWar : p.reservePeace);
   if (free <= 0) return;
@@ -122,25 +123,27 @@ export function spend(s: GameState, id: number, war: boolean, p: AiParams): void
   }
   if (s.cities) {
     const list = citiesOf(s, id), n = Math.max(1, list.length) * MAX_LEVEL;
-    const gains: [BuildingId, number][] = [
-      ['factory', FULL.factory / n], ['port', FULL.port / n], ['university', (0.6 * p.wRes) / n], ['barracks', (FULL.barracks * p.wMan) / n],
-    ];
-    for (const [b, g] of gains) {
-      let pick = -1, bv = Infinity;
-      for (const i of list) {
-        const block = buildBlock(s, id, i, b);
-        if (block !== '' && block !== 'gold') continue;
-        const v = (s.cities[i].b[b] ?? 0) * 1e6 - s.cities[i].pop;
-        if (v < bv) { bv = v; pick = i; }
+    if (buildJobs(s, id) < BUILD_SLOTS) {
+      const gains: [BuildingId, number][] = [
+        ['factory', FULL.factory / n], ['port', FULL.port / n], ['university', (0.6 * p.wRes) / n], ['barracks', (FULL.barracks * p.wMan) / n],
+      ];
+      for (const [b, g] of gains) {
+        // Gleiche Stufe kostet überall gleich viel: niedrigste Stufe zuerst, dann die größte Stadt
+        let pick = -1, bv = Infinity;
+        for (const i of list) {
+          const x = s.cities[i], lvl = x.b[b] ?? 0, v = lvl * 1e6 - x.pop;
+          if (v < bv && lvl < MAX_LEVEL && !x.job && (b !== 'port' || harborCell(s, i) >= 0)) { bv = v; pick = i; }
+        }
+        if (pick >= 0) offer(g, buildCost(s, id, pick, b), () => buildInCity(s, id, pick, b));
       }
-      if (pick >= 0) offer(g, buildCost(s, id, pick, b), () => buildInCity(s, id, pick, b));
-    }
-    // Festung an der Hauptstadt und einer Grenzstadt, wenn Gefahr droht; Flugplatz an der größten Stadt
-    const dng = war ? 1 : danger(s, id);
-    for (const i of list.slice().sort((a, b) => s.cities![b].pop - s.cities![a].pop).slice(0, 3)) {
-      const x = s.cities[i], block = buildBlock(s, id, i, 'fort'), airb = buildBlock(s, id, i, 'airbase');
-      if (block === '' || block === 'gold') offer((x.cell === c.capital ? 0.03 : 0.012) * p.wDef * 2 * (0.4 + dng) / (1 + (x.b.fort ?? 0)), buildCost(s, id, i, 'fort'), () => buildInCity(s, id, i, 'fort'));
-      if (airb === '' || airb === 'gold') offer(0.012 * p.wDmg * (0.5 + mind) / (1 + (x.b.airbase ?? 0)), buildCost(s, id, i, 'airbase'), () => buildInCity(s, id, i, 'airbase'));
+      // Festung an der Hauptstadt und den größten Städten, wenn Gefahr droht; Flugplatz an einer davon
+      const dng = war ? 1 : danger(s, id), air = hasTech(s, id, 'flight');
+      for (const i of list.sort((x, y) => s.cities![y].pop - s.cities![x].pop || x - y).slice(0, 3)) {
+        const x = s.cities[i];
+        if (x.job) continue;
+        if ((x.b.fort ?? 0) < MAX_LEVEL) offer((x.cell === c.capital ? 0.03 : 0.012) * p.wDef * 2 * (0.4 + dng) / (1 + (x.b.fort ?? 0)), buildCost(s, id, i, 'fort'), () => buildInCity(s, id, i, 'fort'));
+        if (air && (x.b.airbase ?? 0) < MAX_LEVEL) offer(0.012 * p.wDmg * (0.5 + mind) / (1 + (x.b.airbase ?? 0)), buildCost(s, id, i, 'airbase'), () => buildInCity(s, id, i, 'airbase'));
+      }
     }
     if (!c.wonder) for (const w of WONDERS) {
       const b = wonderBlock(s, id, w.id);

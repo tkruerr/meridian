@@ -1,9 +1,9 @@
 // Bot-KI: Jedes Land denkt nur jeden AI_PERIOD-ten Tag nach (verteilt), damit die KI billig bleibt.
 // Haushalt in ai-economy.ts, Heerführung und Kriegsplanung in ai-war.ts, Handel und Waffen in ai-world.ts.
 
-import { OVEREXTENSION_LIMIT, THREAT_NOTICE, TRIBUTE_POWER_RATIO, WAR_GRACE_DAYS, overextension } from './balance';
-import { annex, annexCost, canAnnex, aiAcceptsPeace, offerPeace, orderMove, teleportHome, territoryScore, warScore } from './actions';
-import { aiDiplomacy } from './ai-diplomacy';
+import { OVEREXTENSION_LIMIT, THREAT_NOTICE, TRIBUTE_POWER_RATIO, VASSAL_DEMAND_SCORE, WAR_GRACE_DAYS, overextension } from './balance';
+import { annex, annexCost, canAnnex, canVassalize, aiAcceptsPeace, offerPeace, orderMove, teleportHome, territoryScore, warScore } from './actions';
+import { aiDiplomacy, offerDue } from './ai-diplomacy';
 import { govern, raiseArmies, spend } from './ai-economy';
 import { paramsOf, type AiParams } from './ai-params';
 import { commandArmies, warPlan } from './ai-war';
@@ -56,8 +56,10 @@ function think(s: GameState, id: number, p: AiParams): void {
   // 3. Frieden: wer verliert oder an mehreren Fronten kämpft, sucht ihn früh; wer genug hat, auch
   for (const e of enemies) {
     const w = findWar(s, id, e);
-    if (!w || s.day - w.start < 60 || s.day - w.lastOffer < 90) continue;
+    if (!w || !offerDue(s, w, e, 60, 60)) continue;
     const score = warScore(s, w, id), age = s.day - w.start, terr = territoryScore(w, id);
+    // Fast besiegt: lieber die Unterwerfung abwarten (aiDiplomacy fordert sie), statt mit einem Stück Land zufrieden zu sein
+    if (score >= VASSAL_DEMAND_SCORE && age < 500 && canVassalize(s, id, e)) continue;
     const front = enemies.length > 1 ? 0.1 : 0;
     const enough = terr >= p.peaceGoal || (age > 540 && terr > 0.05) || age > 1100;
     const losing = score < p.peaceLosing + front || (age > 360 && score < 0.05) || (age > 120 && (c.weary ?? 0) > 0.5 && score < 0.25);
