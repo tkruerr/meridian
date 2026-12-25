@@ -47,7 +47,7 @@ export interface WinCtx {
 
 /** Bei diesen Werten ist weniger besser. */
 const LESS_IS_GOOD = new Set<ModKey>(['upkeep', 'admin', 'build', 'oil', 'weary', 'threat']);
-const signed = (v: number, digits = 0) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(digits);
+export const signed = (v: number, digits = 0) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(digits);
 
 /** Wirkungen als Text, z. B. „+5 % Kampfkraft, −10 % Unterhalt“. */
 export function fxText(fx: Fx): string {
@@ -222,7 +222,7 @@ function military(c: WinCtx): string {
     const why = unitWhy(s, u), cost = recruitCost(s, p, size, u);
     return `<li>${artHtml(u)}<span class="grow"><b>${esc(t('u_' + u))}</b> <span class="hint">${esc(t('uHave', { n: s.armies.reduce((n, a) => n + (a.owner === p && (a.kind ?? 'inf') === u ? 1 : 0), 0) }))}</span><small>${esc(t('ud_' + u))}</small></span><button data-a="recruitKind" data-v="${i}" ${why || k.treasury < cost ? 'disabled' : ''} title="${esc(why || (k.treasury < cost ? t('bb_gold') : ''))}">${esc(why || `${t('raise')} (${fmt(cost)})`)}</button></li>`;
   }).join('');
-  const gens = s.armies.filter((a) => a.owner === p && a.gen).map((a) => `<li>${portraitHtml(a.gen!.name, a.gen!.trait, generalLevel(a.gen!.xp))}<button class="link grow" data-a="selArmy" data-v="${a.id}"><b>${esc(a.gen!.name)}</b> <span class="hint">${esc(t('gt_' + a.gen!.trait))}: ${esc(t('gtd_' + a.gen!.trait))}</span></button><span>${esc(t('genLevel', { n: generalLevel(a.gen!.xp) }))}</span></li>`).join('');
+  const gens = s.armies.filter((a) => a.owner === p && a.gen).map((a) => `<li>${portraitHtml(a.gen!.name, a.gen!.trait, generalLevel(a.gen!.xp))}<button class="link grow" data-a="selArmy" data-v="${a.id}"><b>${esc(a.gen!.name)}</b> <span class="hint">${esc([a.gen!.trait, ...(a.gen!.extra ?? [])].map((x) => `${t('gt_' + x)}: ${t('gtd_' + x)}`).join(' · '))}</span></button><span>${esc(t('genLevel', { n: generalLevel(a.gen!.xp) }))}</span></li>`).join('');
   const picked = [...c.armies].map((id) => s.armies.find((a) => a.id === id)).filter((a) => a && a.owner === p);
   const count: Record<StrikeKind, string> = { air: `${k.air ?? 0} / ${airCap(s, p)}`, missile: `${k.missiles ?? 0} / ${MISSILE_MAX}`, nuke: `${k.nukes ?? 0} / ${NUKE_MAX}` };
   const need: Record<StrikeKind, string> = { air: 'flight', missile: 'missiles', nuke: 'nuclear' };

@@ -144,7 +144,7 @@ export interface Trade {
   since: number;
 }
 
-export interface General { name: string; trait: GeneralTrait; xp: number } // xp in Kampftagen
+export interface General { name: string; trait: GeneralTrait; xp: number; extra?: GeneralTrait[]; picks?: number } // xp in Kampftagen; extra, picks: Laufbahn (career.ts)
 
 export interface Mission { id: string; goal: number; from: number; arg?: number }
 
@@ -296,6 +296,8 @@ export type GameEvent =
   | { type: 'unrest'; country: number; from: number; until: number }
   | { type: 'revoltQuelled'; country: number; from: number }
   | { type: 'incited'; by: number; target: number }
+  | { type: 'promoted'; name: string; pick: GeneralTrait | 'honour' }
+  | { type: 'answer'; kind: WorldEventKind; id: string }
   | { type: 'aftermath'; how: AfterId; foe: number }
   | { type: 'warAim'; how: 'set' | 'won' | 'lost'; foe: number; id: WarAimId }
   | { type: 'year'; from: number; to: number }
@@ -413,7 +415,7 @@ export interface GameState {
   prosperityDays: number; // Tage in Folge mit dem höchsten Einkommen der Welt (Ziel Wohlstand)
   /** Chronik des Spielerlandes für den Endbildschirm (von der Oberfläche geführt, gespeichert mit dem Spielstand). */
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
-  worldEvent?: { kind: WorldEventKind; until: number; continent?: Continent }; // laufendes Weltereignis
+  worldEvent?: { kind: WorldEventKind; until: number; continent?: Continent; from?: number; answer?: string }; // laufendes Weltereignis, answer: Antwort des Spielers
   dilemma?: { kind: string; other: number; until: number }; // offene Entscheidung des Spielers
   nextDilemma?: number;
   lastDilemma?: string;

@@ -106,6 +106,8 @@ Operationen kosten Befehlspunkte, die im Krieg und mit Generälen schneller wach
 
 **Nach dem Krieg** bekommst du einen Bericht mit Schlachten, Verlusten und gewonnenen Feldern und entscheidest, was dein Land daraus macht: eine Siegesparade (nur nach einem Sieg, mehr Stabilität, aber auch Bedrohung), Gedenken gegen die Kriegsmüdigkeit, Soldaten heimschicken oder Lehren für das Heer ziehen.
 
+**Laufbahn der Generäle:** Auf Stufe 2 und 4 steigt ein General auf. Du gibst ihm eine zweite Begabung (zwei stehen zur Wahl) oder ehrst ihn vor dem Volk, was Stabilität bringt.
+
 Im Krieg öffnet „Frieden verhandeln“ im Panel des Gegners eine Liste von Klauseln. Kriegsbilanz und Kriegsmüdigkeit des Gegners ergeben einen Spielraum in Punkten; jede Forderung kostet, jedes Zugeständnis bringt Punkte. Fordern lassen sich eigenes Kernland, ein Grenzgebiet, eine Stadt mit Umland, Gold, Reparationen (5 Jahre lang 15 % des Einkommens), Abrüstung, eine Technologie, das Ende der Bündnisse, eine Demütigung und die Befreiung eines untergegangenen Landes. Anbieten kannst du Gold und die Rückgabe von Eroberungen. Auch die KI knüpft ihre Friedensangebote an Klauseln.
 
 Ein Ultimatum fordert dasselbe ohne Krieg (ohne Gold und Reparationen, dafür auch Unterwerfung), einmal im Jahr. Die Antwort kommt nach 20 Tagen und richtet sich nach dem Kräfteverhältnis an diesem Tag; Armeen an der Grenze verstärken die Drohung. Ein Nein gibt dir 180 Tage lang einen Kriegsgrund, der keine Bedrohung erzeugt. Greifst du nicht an, war es ein Bluff: −5 Stabilität, und zwei Jahre lang wirken deine Drohungen schwächer. Die KI stellt ebenfalls Ultimaten; dir bleiben dann 30 Tage für die Antwort.
@@ -149,6 +151,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 **Einstieg:** Auf der Stufe „Einsteiger“ greift dich in den ersten drei Jahren niemand an, solange du selbst keinen Krieg erklärst. Die allererste Partie ist auf „Einsteiger“ und „Friedlich“ voreingestellt.
 
 **Jahresbilanz:** Einmal im Jahr siehst du, wie dein Land im Vergleich zum Vorjahr dasteht, und gibst eine Losung für zwölf Monate aus: mehr Einkommen, Stabilität, Verteidigung oder Forschung. Dieselbe Losung geht nie zweimal hintereinander.
+
+**Weltereignisse:** Seuche, Dürre, Ölkrise oder Aufschwung treffen alle, aber du entscheidest, wie dein Land damit umgeht: zum Beispiel Grenzen schließen oder offen lassen, Vorräte teilen oder den eigenen Bauern helfen. Die Wirkung hält, solange das Ereignis läuft.
 
 **Machtproben:** Etwa alle ein bis zwei Jahre gerätst du mit einem Rivalen aneinander: ein Zwischenfall an der Grenze, ein Handelsstreit oder das Ringen um ein drittes Land. In bis zu drei Runden erhöhst du den Einsatz, bietest einen Kompromiss an oder gibst nach. Die Chance siehst du nur grob, Kundschafter zeigen sie genau und verraten, ob der Rivale blufft. Bleiben beide bis zuletzt hart, gibt es Krieg.
 
@@ -218,6 +222,7 @@ Selbst bauen (unter Windows, mit [Rust](https://rustup.rs)): `npm install && npx
 ## Aufbau
 
 - `tools/build-world.mjs` – baut aus Natural-Earth-Daten (gemeinfrei) das Weltraster (900 × 450 Zellen, 0,4°) und 199 Länder mit Hauptstädten nach `public/data/`.
+- `tools/build-rivers.mjs` – baut daraus auch die Flüsse der Karte (reine Optik).
 - `src/data/` – lädt Szenarien.
 - `src/sim/` – deterministische Simulation (eigener Zufallsgenerator mit Seed, keine Uhrzeit):
   - `types.ts` Datentypen, `balance.ts` alle Balancewerte

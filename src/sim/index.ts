@@ -66,6 +66,8 @@ export { CHALLENGES, challengeDef, challengeStars, startChallenge, type Challeng
 export * from './loan';
 export * from './year';
 export * from './waraim';
+export { HONOUR_STAB, promotion, talentChoices } from './career';
+export { ANSWERS, answerGold, answerOpen, answersFor, type Answer } from './answer';
 export { AFTER_COST, AFTER_IDS, HOME_SHARE, HOME_STAB, LESSON_XP, MEMORIAL_REL, MEMORIAL_WEARY, PARADE_STAB, PARADE_THREAT, afterBlock, afterCost, afterOpen, afterOutcome } from './aftermath';
 export * from './showdown';
 export { ANGRY, BREAK, BREAK_STAB, DEMANDS, ENVY, FACTIONS, FACTION_FX, HAPPY, KEEP, REFUSE, RIVAL, answerDemand, demandDef, demandGold, demandState, factionTarget } from './faction';
