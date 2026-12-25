@@ -107,6 +107,15 @@ void main(){
     float ice = smoothstep(-0.8, 0.8, edge + (n1.b - 0.5) * 4.0 + (n2.b - 0.5) * 6.0 * zoomIn);
     float crack = smoothstep(0.035, 0.0, abs(n2.a - 0.5)) * zoomIn;
     col = mix(col, vec3(0.66, 0.76, 0.81) * (0.94 + 0.12 * n1.a), ice * (0.62 - 0.30 * crack));
+    // Aus der Nähe: Dünung und Lichtflecken, die sehr langsam ziehen; unter Eis ist das Meer still
+    float swell = zoomIn * (1.0 - uSimple) * (1.0 - ice);
+    if (swell > 0.0) {
+      vec2 drift = vec2(uTime * 0.0035, uTime * 0.0016);
+      vec4 s1 = texture(uNoise, p * vec2(0.09, 0.26) + drift), s2 = texture(uNoise, p * vec2(0.21, 0.55) - drift.yx * 1.7);
+      float crest = (s1.r - 0.5) * 0.6 + (s2.r - 0.5) * 0.4;
+      col *= 1.0 + swell * crest * 0.30;
+      col = mix(col, vec3(0.62, 0.79, 0.83), swell * 0.10 * smoothstep(0.62, 0.86, s1.a * 0.5 + s2.a * 0.5));
+    }
     // Gradnetz alle 15 Grad
     vec2 grid = abs(fract(p / 37.5 + 0.5) - 0.5) * 37.5 * px;
     col = mix(col, vec3(0.62, 0.76, 0.82), 0.10 * max(line(grid.x, 0.5), line(grid.y, 0.5)));
