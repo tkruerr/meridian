@@ -2,6 +2,7 @@
 
 import { canDeclareWar, loosest, prepBlock, prepCost, prepSus, PREP_IDS, PREPS, SCHEME_EDGE, SCHEME_FIGHT, SCHEME_OPEN, schemeBlock, schemeMassed, type PrepId } from '../sim';
 import { t } from './i18n';
+import { fitting, targetRow } from './targets';
 import { planMap } from './planmap';
 import { cityName, signed, type WinCtx } from './windows';
 
@@ -17,9 +18,10 @@ export function schemeHtml(c: WinCtx): string {
   if (!s.cities) return '';
   if (!x) {
     const why = schemeBlock(s, c.sel), n = { c: c.sel >= 0 ? c.name(c.sel) : '' };
-    if (c.sel < 0 || why === 'none' || why === 'friend') return '';
+    const near = targetRow(c, fitting(c, true, (x) => schemeBlock(s, x) === '', s.stats[s.player].neighbors));
+    if (c.sel < 0 || why === 'none' || why === 'friend') return near && `<h3>${esc(t('wp'))}</h3><p class="hint">${esc(t('wp_whom', { d: SCHEME_FIGHT }))}</p>${near}`;
     if (why) return `<h3>${esc(t('wp_vs', n))}</h3><p class="hint">${esc(t('wp_no_' + why, { date: c.fdate(s.schemeNext ?? 0) }))}</p>`;
-    return `<section class="cold waraim">${plan(c, c.sel)}<h3>${esc(t('wp_vs', n))}</h3><p class="hint">${esc(t('wp_t', { ...n, d: SCHEME_FIGHT }))}</p><div class="aims"><button data-cmd="${esc(JSON.stringify({ t: 'scheme', foe: c.sel }))}">${c.icon('Eye')}<span>${esc(t('wp_go'))}<small>${esc(t('wp_go_s'))}</small></span></button></div></section>`;
+    return `${near}<section class="cold waraim">${plan(c, c.sel)}<h3>${esc(t('wp_vs', n))}</h3><p class="hint">${esc(t('wp_t', { ...n, d: SCHEME_FIGHT }))}</p><div class="aims"><button data-cmd="${esc(JSON.stringify({ t: 'scheme', foe: c.sel }))}">${c.icon('Eye')}<span>${esc(t('wp_go'))}<small>${esc(t('wp_go_s'))}</small></span></button></div></section>`;
   }
   const n = { c: c.name(x.foe) }, v = Math.round(x.sus), head = `${plan(c, x.foe)}<h3>${esc(t('wp_vs', n))}</h3>`;
   const have = x.done.filter((id) => !(id === 'ruse' && x.out)).map((id) => `<li>${c.icon(ICON[id])}<span class="grow">${esc(id === 'isolate' && x.bought !== undefined ? t('wp_isolated', { c: c.name(x.bought) }) : gain(c, id))}</span></li>`).join('');
@@ -34,9 +36,9 @@ export function schemeHtml(c: WinCtx): string {
   const now = x.doing ? t('wp_doing', { what: t('wp_' + x.doing.id), date: c.fdate(x.doing.until) }) : t(x.done.length ? 'wp_ready' : 'wp_pick', { date: c.fdate(x.since + SCHEME_OPEN), d: SCHEME_FIGHT });
   return `<section class="cold waraim">${head}${meter}<p>${esc(now)}</p>${have ? `<ul class="rows">${have}</ul>` : ''}<div class="aims">${war}${steps}<button data-cmd="${esc(JSON.stringify({ t: 'prep', id: 'drop' }))}">${c.icon('X')}<span>${esc(t('wp_drop'))}<small>${esc(t('wp_drop_s'))}</small></span></button></div></section>`;
 }
-export function schemeSituation(c: WinCtx): { cls: string; text: string; w: 'military' }[] {
+export function schemeSituation(c: WinCtx): { cls: string; text: string; w: 'military'; pg: 'plans' }[] {
   const x = c.s.scheme;
   if (!x) return [];
   const n = { c: c.name(x.foe), n: x.done.length, v: Math.round(x.sus) };
-  return [{ cls: x.hit ? 'good' : x.out || x.sus >= SCHEME_EDGE ? 'bad' : '', text: x.hit ? t('sit_wp_hit', { ...n, date: c.fdate(x.hit) }) : t(x.out ? 'sit_wp_out' : 'sit_wp', n), w: 'military' }];
+  return [{ cls: x.hit ? 'good' : x.out || x.sus >= SCHEME_EDGE ? 'bad' : '', text: x.hit ? t('sit_wp_hit', { ...n, date: c.fdate(x.hit) }) : t(x.out ? 'sit_wp_out' : 'sit_wp', n), w: 'military', pg: 'plans' }];
 }

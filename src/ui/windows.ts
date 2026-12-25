@@ -28,6 +28,7 @@ import {
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type UnitKind,
 } from '../sim';
 import { forgeHtml } from './forge';
+import { pickPage, type Paged, type PageId } from './pages';
 import { restHtml } from './rest';
 import { bubbleHtml } from './bubble';
 import { captiveRows } from './captive';
@@ -99,7 +100,7 @@ export const motionName = (kind: string, target: number, name: (id: number) => s
 
 // ---------- Forschung ----------
 
-function research(c: WinCtx): string {
+function research(c: WinCtx): Paged {
   const { s, esc } = c, p = s.player, k = s.countries[p];
   const rate = Math.max(0.01, researchRate(s, p));
   const cur = k.research;
@@ -120,7 +121,7 @@ function research(c: WinCtx): string {
     const tip = [x.need.length && !open ? t('wb_tech', { tech: x.need.filter((n) => !hasTech(s, p, n)).map((n) => t('tech_' + n)).join(', ') }) : '', t('resKnown', { n: known })].filter(Boolean).join(' · ');
     return `<button class="tech ${state}" ${done ? 'disabled' : ''} data-cmd="${esc(JSON.stringify({ t: 'research', id: x.id }))}" title="${esc(tip)}">${techHtml(x.id)}<b>${done ? '✓ ' : ''}${esc(t('tech_' + x.id))}</b><span>${esc(what)}</span><em>${esc(done ? t('resDone') : t('resDays', { n: days }))}</em>${done ? '' : `<i class="spark ${lit ? 'lit' : ''}">${c.icon('Lightbulb')}${esc(lit ? t('inLit') : `${t('in_' + x.id, { n: ins[x.id].goal })} (${ins[x.id].have}/${ins[x.id].goal})`)}</i>`}</button>`;
   }).join('')}</section>`).join('');
-  return `${head}${next.length ? hint(c, t('resQueue', { list: next.map((x) => t('tech_' + x)).join(', ') })) : ''}<p class="hint">${esc(t('resRate', { v: c.fmt(rate) }))}</p>${budget}${hint(c, t('inHint', { n: Math.round(INSIGHT_SHARE * 100) }))}${spaceHtml(c)}${polarHtml(c)}<div class="tree">${cols}</div>${hint(c, t('resHint'))}`;
+  return { top: '', pages: { tree: `${head}${next.length ? hint(c, t('resQueue', { list: next.map((x) => t('tech_' + x)).join(', ') })) : ''}<p class="hint">${esc(t('resRate', { v: c.fmt(rate) }))}</p>${budget}${hint(c, t('inHint', { n: Math.round(INSIGHT_SHARE * 100) }))}<div class="tree">${cols}</div>${hint(c, t('resHint'))}`, feats: spaceHtml(c) + polarHtml(c) } };
 }
 
 // ---------- Städte ----------
@@ -141,10 +142,10 @@ function cityBuildings(c: WinCtx, i: number, wide: boolean): string {
   }).join('');
 }
 
-function cities(c: WinCtx): string {
+function cities(c: WinCtx): Paged {
   const { s, esc, fmt } = c, p = s.player;
   const own = citiesOf(s, p).sort((a, b) => s.cities![b].pop - s.cities![a].pop);
-  if (!own.length) return hint(c, t('cityNone')) + foundHtml(c);
+  if (!own.length) return { top: '', pages: { towns: hint(c, t('cityNone')) + foundHtml(c) } };
   const jobs = buildJobs(s, p);
   const row = (i: number) => {
     const x = s.cities![i];
@@ -165,14 +166,15 @@ function cities(c: WinCtx): string {
   // Oben die Ansicht der gewählten Stadt, sonst der Hauptstadt
   const at = own.includes(c.city) ? c.city : own.find((i) => s.cities![i].cell === s.countries[p].capital) ?? own[0], v = s.cities![at];
   const view = `<figure class="cityhead">${cityView(v, harborCell(s, at) >= 0, esc(v[c.lang]), { snow: snowy(s, v.cell) })}<figcaption><b>${esc(v[c.lang])}</b><span>${esc(t('cityPop', { pop: fmt(v.pop * 1000) }))}</span></figcaption></figure>`;
-  return `${view}<p>${esc(t('cityCount', { n: own.length, jobs, max: BUILD_SLOTS }))}${(s.stats[p].cityIncome ?? 0) > 0.005 ? ' · ' + esc(t('cityBonus', { v: fmt(s.stats[p].cityIncome!) })) : ''}</p>
+  const towns = `${view}<p>${esc(t('cityCount', { n: own.length, jobs, max: BUILD_SLOTS }))}${(s.stats[p].cityIncome ?? 0) > 0.005 ? ' · ' + esc(t('cityBonus', { v: fmt(s.stats[p].cityIncome!) })) : ''}</p>
     <h3>${esc(t('cityAuto'))}</h3><div class="raise builds">${quick}</div>
-    ${roleSummary(c)}<ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${foundHtml(c)}${hint(c, t('cityHint'))}`;
+    ${roleSummary(c)}<ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${hint(c, t('cityHint'))}`;
+  return { top: '', pages: { towns, found: foundHtml(c) } };
 }
 
 // ---------- Rohstoffe und Handel ----------
 
-function trade(c: WinCtx): string {
+function trade(c: WinCtx): Paged {
   const { s, esc, fmt } = c, p = s.player, st = s.stats[p];
   const others = s.countries.filter((k) => k.alive && k.id !== p).map((k) => k.id).sort((a, b) => relation(s, p, b) - relation(s, p, a) || a - b);
   const rows = RES.map((r) => {
@@ -201,15 +203,16 @@ function trade(c: WinCtx): string {
     deals.set(key, e);
   }
   const contracts = [...deals.values()].map((d) => `<li>${planHtml('r_' + d.r)}<span class="grow with">${flag(c, d.o)}<span>${esc(t(d.sell ? 'contractSell' : 'contractBuy', { n: d.n, r: t('res_' + d.r), c: c.name(d.o) }))}</span></span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: d.o, r: d.r })}</li>`).join('');
-  return `${bubbleHtml(c)}${squeezeHtml(c)}${firmHtml(c)}${roadHtml(c)}${tradeNetHtml(c, offers)}${straitHtml(c)}<h3>${esc(t('tradeRes'))}</h3><ul class="rows">${rows}</ul>
+  const goods = `${tradeNetHtml(c, offers)}<h3>${esc(t('tradeRes'))}</h3><ul class="rows">${rows}</ul>
     <h3>${esc(t('pacts', { n: pacts.length, max }))}</h3>${mine ? `<ul class="rows">${mine}</ul>` : ''}
     ${offers.length ? `<p class="hint">${esc(t('pactNew'))}</p><div class="raise pick lands">${offers.map((o) => cmdBtn(c, `${capitalPic(s, o)}${flag(c, o)}<b>${esc(c.name(o))}</b>`, { t: 'pact', target: o }, '', t('pactOffer', { c: c.name(o) }))).join('')}</div>` : pacts.length < max ? hint(c, t('pactNone')) : ''}${hint(c, t('pactHint'))}
-    ${contracts ? `<h3>${esc(t('contracts'))}</h3><ul class="rows">${contracts}</ul>` : ''}${hint(c, t('tradeSum', { a: fmt(st.tradeIncome ?? 0), b: fmt(st.tradeCost ?? 0) }))}${loanHtml(c)}`;
+    ${contracts ? `<h3>${esc(t('contracts'))}</h3><ul class="rows">${contracts}</ul>` : ''}${hint(c, t('tradeSum', { a: fmt(st.tradeIncome ?? 0), b: fmt(st.tradeCost ?? 0) }))}`;
+  return { top: '', pages: { goods, firms: firmHtml(c) + roadHtml(c), power: squeezeHtml(c) + straitHtml(c), money: bubbleHtml(c) + loanHtml(c) } };
 }
 
 // ---------- Staat ----------
 
-function state(c: WinCtx): string {
+function state(c: WinCtx): Paged {
   const { s, esc, fmt } = c, p = s.player, k = s.countries[p];
   const now = Math.round(k.stab ?? 60), tg = stabTarget(s, p);
   const wait = (k.nextPolicy ?? 0) > s.day ? t('policyWait', { date: c.fdate(k.nextPolicy) }) : '';
@@ -221,9 +224,10 @@ function state(c: WinCtx): string {
     const on = (k.course ?? 'balance') === id;
     return cmdBtn(c, `${planHtml('c_' + id)}<span><b>${esc(t('c_' + id))}</b><small>${esc(fxText(COURSES[id]) || t('fxNone'))}</small></span>`, { t: 'course', id }, on || canCourse(s, p, id) ? '' : cwait || t('bb_gold'), '', 'opt', on);
   }).join('');
-  return `<div class="now"><b>${c.icon('Heart')}${esc(t('stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>${hint(c, t('stabHint'))}${electionHtml(c)}${cabinetHtml(c)}${deputyHtml(c)}${factionHtml(c, fxText)}${budgetHtml(c)}
-    ${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}
-    <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}${fameHtml(c)}${shieldHtml(c)}${occupationHtml(c)}`;
+  const top = `<div class="now"><b>${c.icon('Heart')}${esc(t('stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>`;
+  const laws = `${budgetHtml(c)}${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}
+    <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}${occupationHtml(c)}`;
+  return { top, pages: { rule: hint(c, t('stabHint')) + electionHtml(c) + factionHtml(c, fxText) + cabinetHtml(c) + deputyHtml(c), laws, name: fameHtml(c) + shieldHtml(c) } };
 }
 
 // ---------- Militär ----------
@@ -248,7 +252,7 @@ export function generalPicker(c: Pick<WinCtx, 's' | 'esc' | 'fmt' | 'icon'>, id:
   return `<h3>${esc(t('genAppoint', { v: fmt(generalCost(s, p)) }))}</h3><div class="raise gens">${TRAITS.map((x) => `<button ${ok ? '' : 'disabled'} title="${esc([why, t('gtd_' + x)].filter(Boolean).join(' · '))}" data-cmd="${esc(JSON.stringify({ t: 'general', id, trait: x }))}">${artHtml(GEN_ART[x])}<b>${esc(t('gt_' + x))}</b><small>${esc(t('gtd_' + x))}</small></button>`).join('')}</div>`;
 }
 
-function military(c: WinCtx): string {
+function military(c: WinCtx): Paged {
   const { s, esc, fmt } = c, p = s.player, k = s.countries[p];
   const size = Math.min(ARMY_SIZE, Math.max(0, Math.floor(k.manpower))) || ARMY_SIZE;
   const units = UNIT_KINDS.map((u, i) => {
@@ -267,10 +271,10 @@ function military(c: WinCtx): string {
     const no = !n ? t('sb_none') : !war ? t('sb_peace') : ready > s.day ? t('sb_wait', { date: c.fdate(ready) }) : '';
     return `<li>${artHtml(w)}<span class="grow"><b>${esc(t('k_' + w))}</b> <span class="hint">${count[w]}</span><small>${esc(t('kd_' + w))}</small></span>${cmdBtn(c, esc(b === 'tech' ? why : t('buyW', { v: fmt(weaponCost(s, p, w)) })), { t: 'weapon', kind: w }, why)}${n ? `<button class="war" data-a="aim" data-v="${i}" ${no ? 'disabled' : ''} title="${esc(no)}">${c.icon('Crosshair')}${esc(t(w === 'air' ? 'aimAir' : w === 'missile' ? 'aimMissile' : 'aimNuke'))}</button>` : ''}</li>`;
   }).join('');
-  return `${(k.blockade ?? 0) > 0.005 ? hint(c, t('blockaded', { v: Math.round(k.blockade! * 100) }), 'bad') : ''}${staffHtml(c)}${schemeHtml(c)}${ringHtml(c)}${beachHtml(c)}<h3>${esc(t('st_raise'))}</h3><ul class="rows">${units}</ul>${hint(c, t('combined'))}
-    <h3>${esc(t('generals', { n: generalCount(s, p), max: generalSlots(s, p) }))}</h3>${gens ? `<ul class="rows">${gens}</ul>` : hint(c, t('genNone'))}${picked.length === 1 && !picked[0]!.gen ? generalPicker(c, picked[0]!.id) : ''}${hint(c, t('genHint'))}
-    ${loreHtml(c)}${forgeHtml(c)}${restHtml(c)}${drillHtml(c)}${wallHtml(c)}${baseHtml(c)}
-    <h3>${esc(t('weapons'))}</h3><ul class="rows">${arms}</ul>`;
+  const top = (k.blockade ?? 0) > 0.005 ? hint(c, t('blockaded', { v: Math.round(k.blockade! * 100) }), 'bad') : '';
+  const forces = `${staffHtml(c)}<h3>${esc(t('st_raise'))}</h3><ul class="rows">${units}</ul>${hint(c, t('combined'))}
+    <h3>${esc(t('generals', { n: generalCount(s, p), max: generalSlots(s, p) }))}</h3>${gens ? `<ul class="rows">${gens}</ul>` : hint(c, t('genNone'))}${picked.length === 1 && !picked[0]!.gen ? generalPicker(c, picked[0]!.id) : ''}${hint(c, t('genHint'))}${restHtml(c)}${loreHtml(c)}`;
+  return { top, pages: { forces, plans: schemeHtml(c) + beachHtml(c) + ringHtml(c) + drillHtml(c), works: wallHtml(c) + baseHtml(c) + forgeHtml(c), arms: `<h3>${esc(t('weapons'))}</h3><ul class="rows">${arms}</ul>` } };
 }
 
 // ---------- Geheimdienst ----------
@@ -349,7 +353,7 @@ const ACH_OTHER: Record<string, string> = { southpole: 'flask', cityTaker: 'swor
 export const A_ICON: Record<string, string> = { swords: 'Swords', flag: 'Flag', building: 'Building2', flask: 'FlaskConical', star: 'Star', rocket: 'Rocket', trade: 'ArrowLeftRight', handshake: 'Handshake', crown: 'Crown', heart: 'Heart', ship: 'Ship', tank: 'Truck', plane: 'Plane', eye: 'Eye', globe: 'Earth', medal: 'Medal', coins: 'Coins', anchor: 'Anchor', gear: 'Settings', shield: 'Shield', inf: 'Users' };
 
 export const missionName = (id: string, goal: string) => t('mi_' + id, { n: goal });
-function missions(c: WinCtx): string {
+function missions(c: WinCtx): Paged {
   const { s, esc, fmt } = c;
   const wait = (s.missionSwap ?? 0) > s.day ? t('swapWait', { date: c.fdate(s.missionSwap) }) : '';
   const list = (s.missions ?? []).map((m, i) => {
@@ -363,11 +367,12 @@ function missions(c: WinCtx): string {
     const cards = [...have, ...all.filter((a) => !c.achieved.has(a.id))].map((a) => { const on = c.achieved.has(a.id); return `<li class="${on ? 'on' : ''}" title="${esc(t('ad_' + a.id))}">${medalHtml(a.id, a.icon, c.icon(A_ICON[a.icon]), on)}<span><b>${esc(t('a_' + a.id))}</b><small>${esc(t('ad_' + a.id))}</small></span></li>`; }).join('');
     return `<h4 class="achhead"><span>${esc(t('ag_' + id))}</span>${bar(have.length / Math.max(1, all.length), 'ok')}<small>${have.length} / ${all.length}</small></h4><ul class="ach">${cards}</ul>`;
   }).join('');
-  return `${ambitionHtml(c)}${eraHtml(c, fxText)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3><ul class="rows">${list}</ul>
-    <h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3>${ach}${hint(c, t('achHint'))}`;
+  const aims = `${ambitionHtml(c)}${eraHtml(c, fxText)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3><ul class="rows">${list}</ul>`;
+  const medals = `<h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3>${ach}${hint(c, t('achHint'))}`;
+  return { top: '', pages: { aims, medals } };
 }
 
-const BODY: Record<WindowId, (c: WinCtx) => string> = { research, cities, trade, state, military, spy, council, wonders, missions };
+const BODY: Record<WindowId, (c: WinCtx) => string | Paged> = { research, cities, trade, state, military, spy, council, wonders, missions };
 export const W_ICON: Record<WindowId, string> = { research: 'FlaskConical', cities: 'Building2', trade: 'ArrowLeftRight', state: 'Scale', military: 'Swords', spy: 'Eye', council: 'Vote', wonders: 'Star', missions: 'ListChecks' };
 
 const W_ART: Record<WindowId, string> = { research: 'lab', cities: 'factory', trade: 'port', state: 'university', military: 'tank', spy: 'spy', council: 'summit', wonders: 'expo', missions: 'mtn' };
@@ -377,9 +382,18 @@ function jumpBar(body: string): string {
   const heads = [...body.matchAll(/<h3[^>]*>(.*?)<\/h3>/g)].map((m) => m[1].replace(/<[^>]*>/g, '').replace(/\s*(\(| · |:).*$/, '').trim());
   return heads.length < 5 ? '' : `<nav class="jump">${heads.map((h, i) => `<button data-a="jump" data-v="${i}">${h}</button>`).join('')}</nav>`;
 }
-export function windowHtml(id: WindowId, c: WinCtx): string {
-  const body = BODY[id](c);
-  return `<h2>${headArt(W_ART[id])}${c.icon(W_ICON[id])}${c.esc(t('w_' + id))}<span class="grow"></span><button data-a="win" data-v="-1" aria-label="${c.esc(t('close'))}">${c.icon('X')}</button></h2>${jumpBar(body)}<div class="winbody w-${id}">${body}</div>`;
+/** Steht auf dieser Seite etwas, das nicht warten sollte? */
+const urgent = (html: string): boolean => /class="(demand|hint (bad|warn))[ "]/.test(html);
+export function windowHtml(id: WindowId, c: WinCtx, want?: PageId): string {
+  const raw = BODY[id](c);
+  let body: string, nav: string;
+  if (typeof raw === 'string') { body = raw; nav = jumpBar(raw); }
+  else {
+    const list = (Object.keys(raw.pages) as PageId[]).filter((x) => raw.pages[x]), on = pickPage(list, want);
+    body = raw.top + (raw.pages[on] ?? '');
+    nav = list.length < 2 ? '' : `<nav class="pages">${list.map((x) => `<button data-a="page" data-p="${x}" aria-current="${x === on}">${c.esc(t('pg_' + x))}${x !== on && urgent(raw.pages[x]!) ? '<i class="dot"></i>' : ''}</button>`).join('')}</nav>`;
+  }
+  return `<h2>${headArt(W_ART[id])}${c.icon(W_ICON[id])}${c.esc(t('w_' + id))}<span class="grow"></span><button data-a="win" data-v="-1" aria-label="${c.esc(t('close'))}">${c.icon('X')}</button></h2>${nav}<div class="winbody w-${id}">${body}</div>`;
 }
 
 /** Wo wartet etwas auf den Spieler? (Punkt an der Leiste) */

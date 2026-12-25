@@ -29,11 +29,11 @@ export function straitHtml(c: WinCtx): string {
   const ids = STRAIT_IDS.filter((x) => !own.includes(x)).sort((a, b) => Number(isShut(s, b, p)) - Number(isShut(s, a, p)));
   return `<h3>${esc(t('sz'))}</h3><p class="hint">${esc(t('sz_t'))}</p>${seaChart(s, (id) => t('sz_' + id), esc, t('sz'))}<p class="chartkey"><i class="mine"></i>${esc(t('sz_k_mine'))}<i></i>${esc(t('sz_ok'))}<i class="shut"></i>${esc(t('sz_k_shut'))}</p>${own.map(row).join('')}<ul class="rows two">${ids.map(row).join('')}</ul>`;
 }
-export function straitSituation(c: WinCtx): { cls: string; text: string; w: 'trade' }[] {
+export function straitSituation(c: WinCtx): { cls: string; text: string; w: 'trade'; pg: 'power' }[] {
   const { s } = c, p = s.player;
   if (!hasStraits(s) || !s.straits || p < 0) return [];
   const shut = STRAIT_IDS.filter((id) => isShut(s, id, p)), n = shut.reduce((v, id) => v + straitLoss(s, id, p) * 100, 0);
-  return shut.length ? [{ cls: 'bad', text: t('sit_sz', { list: shut.map((id) => t('sz_' + id)).join(', '), n: Math.round(n) }), w: 'trade' }] : [];
+  return shut.length ? [{ cls: 'bad', text: t('sit_sz', { list: shut.map((id) => t('sz_' + id)).join(', '), n: Math.round(n) }), w: 'trade', pg: 'power' }] : [];
 }
 export function straitTip(c: WinCtx, cell: number): string {
   const { s, esc } = c;

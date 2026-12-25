@@ -1,0 +1,14 @@
+// Lange Fenster haben Seiten statt einer endlosen Liste: oben ein Reiter je Thema, darunter nur, was dazugehört.
+
+import type { WindowId } from './windows';
+
+export const PAGE_WIN = {
+  tree: 'research', feats: 'research', towns: 'cities', found: 'cities', goods: 'trade', firms: 'trade', power: 'trade', money: 'trade',
+  rule: 'state', laws: 'state', name: 'state', forces: 'military', plans: 'military', works: 'military', arms: 'military', aims: 'missions', medals: 'missions',
+} as const satisfies Record<string, WindowId>;
+export type PageId = keyof typeof PAGE_WIN;
+export interface Paged { top: string; pages: Partial<Record<PageId, string>> } // top steht über jeder Seite; leere Seiten fallen weg
+
+export const isPage = (x: string | undefined): x is PageId => !!x && Object.hasOwn(PAGE_WIN, x);
+/** Die gewünschte Seite, sonst die erste. */
+export const pickPage = (list: readonly PageId[], want?: PageId): PageId => (want && list.includes(want) ? want : list[0]);

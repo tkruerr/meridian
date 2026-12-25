@@ -47,7 +47,7 @@ export function spaceHtml(c: WinCtx): string {
   const fx = x.won.map((w, i) => `<span class="fx good">${esc(`${stage(i)}: ${fxText(w === 1 ? STAGE_FX[i] : Object.fromEntries(Object.entries(STAGE_FX[i]).map(([k, v]) => [k, v! / 2])))}`)}</span>`).join(' ');
   return `<h3>${esc(t('rf_head'))}</h3>${tracks(c)}${fx ? `<p class="why">${fx}</p>` : ''}${now ? `<p class="hint">${esc(now)}</p>` : ''}${spaceOpen(s) && x.shut ? `<div class="row"><button data-cmd="${esc(JSON.stringify({ t: 'space', act: 'open' }))}">${c.icon('Rocket')}${esc(t('rf_open'))}</button></div>` : ''}`;
 }
-export function spaceSituation(c: WinCtx): { cls: string; text: string; w: 'research' }[] {
+export function spaceSituation(c: WinCtx): { cls: string; text: string; w: 'research'; pg: 'feats' }[] {
   const x = c.s.space;
-  return x && spaceOpen(c.s) && x.shut ? [{ cls: '', text: t(x.phase === 'pad' ? 'rf_sit_pad' : 'rf_sit_plan', { s: stage(x.at) }), w: 'research' }] : [];
+  return x && spaceOpen(c.s) && x.shut ? [{ cls: '', text: t(x.phase === 'pad' ? 'rf_sit_pad' : 'rf_sit_plan', { s: stage(x.at) }), w: 'research', pg: 'feats' }] : [];
 }

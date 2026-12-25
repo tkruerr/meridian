@@ -34,9 +34,9 @@ export function beachHtml(c: WinCtx): string {
   const go = [false, true].map((big) => { const l = beachForce(s, big), v = beachPay(s, big); return big && l.length === beachForce(s, false).length ? '' : btn(c, { act: 'go', big }, 'Ship', t(big ? 'bh_big' : 'bh_small', { n: l.length }), t('bh_go_s', { m: c.fmt(Math.round(l.reduce((q, a) => q + a.strength, 0))), v: c.fmt(v) }), false, l.length < BEACH_MIN || s.countries[p].treasury < v); }).join('');
   return wrap(`${head}<p><b>${esc(t('bh_where'))}</b></p><div class="aims">${spots}</div>${feints}<p><b>${esc(t('bh_who'))}</b></p><div class="aims">${go}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'beach', act: 'drop' }))}">${esc(t('bh_drop'))}</button>`);
 }
-export function beachSituation(c: WinCtx): { cls: string; text: string; w: 'military' }[] {
+export function beachSituation(c: WinCtx): { cls: string; text: string; w: 'military'; pg: 'plans' }[] {
   const b = c.s.beach;
   if (!b?.ids) return [];
   const n = { city: beachName(c, b.spots[b.at].cell), n: b.ids.length };
-  return [{ cls: b.hit ? 'good' : '', text: t(b.hit ? 'sit_bh_hit' : 'sit_bh', n), w: 'military' }];
+  return [{ cls: b.hit ? 'good' : '', text: t(b.hit ? 'sit_bh_hit' : 'sit_bh', n), w: 'military', pg: 'plans' }];
 }

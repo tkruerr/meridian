@@ -3,6 +3,7 @@
 import { PINCH_ACTS, PINCH_BACK, PINCH_BACK_REL, PINCH_BACK_STAB, PINCH_DAYS, PINCH_SHORT, PINCH_YIELD_REL, PINCH_YIELD_STAB, pinchBlock, pinchCost, type PinchAct, propCost, answerBlock, buyLeakCost, joinCost, leakYields, SQ_AIMS, SQ_BITE, SQ_DAYS, SQ_FAIL_STAB, SQ_REL, SQ_STOP_STAB, SQ_TERM, SQ_THREAT, squeezeAnswers, squeezeBite, squeezeBlock, squeezeDays, squeezeFriend, type Command, type SqueezeAim, type SqueezeAnswer } from '../sim';
 import { topicHtml } from './art';
 import { t } from './i18n';
+import { fitting, targetRow } from './targets';
 import { flag, signed, type WinCtx } from './windows';
 
 const AIM_ICON: Record<SqueezeAim, string> = { repar: 'Coins', allies: 'HeartHandshake', disarm: 'Shield' };
@@ -22,7 +23,10 @@ export function squeezeHtml(c: WinCtx): string {
       <div class="aims">${act(c, { t: 'squeezeAct', act: 'join' }, 'Handshake', by < 0 ? t('sq_join0') : t('sq_join', { c: c.name(by) }), by < 0 ? t('sq_join0_s') : t(poor ? 'sq_poor' : 'sq_join_s', { v: c.fmt(joinCost(s)) }), by < 0 || poor)}${act(c, { t: 'squeezeAct', act: 'stop' }, 'X', t('sq_stop'), t('sq_stop_s', { st: signed(SQ_STOP_STAB) }))}</div></section>`;
   }
   const foe = c.sel;
-  if (foe < 0 || foe === p || !s.countries[foe]?.alive) return '';
+  // Wer kaum etwas verdient, gibt auch nichts her: Nachbarn und die größten Volkswirtschaften
+  const worth = [...new Set([...s.stats[p].neighbors, ...s.countries.filter((k) => k.alive).sort((a, b) => s.stats[b.id].income - s.stats[a.id].income || a.id - b.id).slice(0, 25).map((k) => k.id)])];
+  const weak = targetRow(c, fitting(c, true, (x) => squeezeBlock(s, x) === '', worth));
+  if (foe < 0 || foe === p || !s.countries[foe]?.alive) return weak && `<h3>${esc(t('sq'))}</h3><p class="hint">${esc(t('sq_whom'))}</p>${weak}`;
   const why = squeezeBlock(s, foe), n = { c: c.name(foe) };
   if (why) return why === 'none' ? '' : `<h3>${esc(t('sq_vs', n))}</h3><p class="hint">${esc(t('sq_no_' + why, { ...n, date: c.fdate(s.squeezeNext ?? 0) }))}</p>`;
   const b = squeezeBite(s, foe);
@@ -30,12 +34,12 @@ export function squeezeHtml(c: WinCtx): string {
     const no = squeezeBlock(s, foe, aim), d = squeezeDays(s, foe, aim);
     return act(c, { t: 'squeeze', target: foe, aim }, AIM_ICON[aim], t('sq_' + aim, { m: months(SQ_TERM) }), no ? t('sq_no_' + no, n) : t(d > SQ_DAYS ? 'sq_hard' : 'sq_est', { m: months(d) }), !!no);
   }).join('');
-  return `<section class="cold waraim">${topicHtml('tariff')}<h3>${esc(t('sq_vs', n))}</h3><p class="hint">${esc(t('sq_t', { ...n, a: pct(b.grip), b: pct(b.cost), r: signed(SQ_REL), m: months(SQ_DAYS), st: signed(SQ_FAIL_STAB) }))}</p><div class="aims">${aims}</div></section>`;
+  return `${weak}<section class="cold waraim">${topicHtml('tariff')}<h3>${esc(t('sq_vs', n))}</h3><p class="hint">${esc(t('sq_t', { ...n, a: pct(b.grip), b: pct(b.cost), r: signed(SQ_REL), m: months(SQ_DAYS), st: signed(SQ_FAIL_STAB) }))}</p><div class="aims">${aims}</div></section>`;
 }
-export function squeezeSituation(c: WinCtx): { cls: string; text: string; w: 'trade' }[] {
+export function squeezeSituation(c: WinCtx): { cls: string; text: string; w: 'trade'; pg: 'power' }[] {
   const q = c.s.squeeze, x = c.s.pinch;
-  if (x) return [{ cls: 'bad', text: t('sit_pi', { c: c.name(x.by), n: pct(x.loss), date: c.fdate(x.until) }), w: 'trade' }];
-  return q ? [{ cls: q.p >= 60 ? 'good' : '', text: t('sit_sq', { c: c.name(q.foe), n: Math.round(q.p) }), w: 'trade' }] : [];
+  if (x) return [{ cls: 'bad', text: t('sit_pi', { c: c.name(x.by), n: pct(x.loss), date: c.fdate(x.until) }), w: 'trade', pg: 'power' }];
+  return q ? [{ cls: q.p >= 60 ? 'good' : '', text: t('sit_sq', { c: c.name(q.foe), n: Math.round(q.p) }), w: 'trade', pg: 'power' }] : [];
 }
 const ANS_ICON: Record<SqueezeAnswer, string> = { bear: 'Shield', aid: 'Coins', let: 'X', buy: 'Coins', warn: 'Swords' };
 export function squeezeCard(c: WinCtx): string {

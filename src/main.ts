@@ -54,6 +54,7 @@ import { aftermathCard } from './ui/aftermath';
 import { warAimCard, warAimPanel, warAimSituation } from './ui/waraim';
 import { showdownCard } from './ui/showdown';
 import { FEATURES, FEATURE_GAP, featureTip } from './ui/tips';
+import { isPage, PAGE_WIN, type PageId } from './ui/pages';
 import { bestStars, challengeList, challengeName, challengeText, daySub, keepStars, starsHtml } from './ui/challenge';
 import { Gift, MapPin, Hourglass, Flame, createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone } from 'lucide';
 import { loadScenario } from './data/scenario';
@@ -178,11 +179,12 @@ function savePause() { try { localStorage.setItem('meridian.pause', JSON.stringi
 type TipKey = `f_${string}` | 'war' | 'besieged' | 'armyLost' | 'manpower' | 'threat' | 'vassal' | 'weary' | 'restless' | 'gold';
 let tipOpen: TipKey | null = null;
 const tipsSeen: Set<string> = (() => { try { return new Set(JSON.parse(localStorage.getItem('meridian.tips') || '[]')); } catch { return new Set(); } })();
-let tipWin: WindowId | null = null; // Fenster, das der Tipp öffnen kann
+let tipWin: WindowId | null = null, tipPage: PageId | undefined; // Fenster und Seite, die der Tipp öffnen kann
+const pageOf: Partial<Record<WindowId, PageId>> = {}; // zuletzt aufgeschlagene Seite je Fenster
 let tipDay = 0; // Tag des letzten Tipps zu einer Möglichkeit
-function showTip(k: TipKey, w: WindowId | null = null) {
+function showTip(k: TipKey, w: WindowId | null = null, pg?: PageId) {
   if (s.exile || tipOpen || introOpen || tipsSeen.has(k)) return;
-  tipOpen = k; tipWin = w;
+  tipOpen = k; tipWin = w; tipPage = pg;
   tipsSeen.add(k);
   try { localStorage.setItem('meridian.tips', JSON.stringify([...tipsSeen])); } catch { /* egal */ }
   render();
@@ -899,6 +901,9 @@ function bindInput() {
     if (b.dataset.cmd) { runCommand(JSON.parse(b.dataset.cmd) as Command); return; }
     const a = b.dataset.a!, v = Number(b.dataset.v);
     if (!OWN_SOUND.has(a)) audio.play('click');
+    // Knöpfe mit Seite schlagen das Fenster genau dort auf, statt es beim zweiten Druck zu schließen
+    const pg = b.dataset.p;
+    if (pg !== undefined) { if (isPage(pg)) pageOf[PAGE_WIN[pg]] = pg; else delete pageOf[WINDOWS[v]]; if (a === 'win') win = ''; }
     if (b.dataset.id !== undefined) void actSave(a, b.dataset.id);
     else act(a, a === 'recruit' ? (e.shiftKey ? 5 : 1) : v);
   });
@@ -1281,7 +1286,8 @@ function act(a: string, v: number) {
     case 'warPlan': win = 'military'; savesOpen = false; rankOpen = false; break;
     case 'tradeWar': win = 'trade'; savesOpen = false; rankOpen = false; break;
     case 'jump': { const b = ui.querySelector('.winbody'), h = b?.querySelectorAll('h3')[v]; if (b && h) b.scrollTop += h.getBoundingClientRect().top - b.getBoundingClientRect().top - 10; markJump(); return; }
-    case 'budget': win = 'state'; savesOpen = false; rankOpen = false; render(); ui.querySelector('.ledger')?.previousElementSibling?.scrollIntoView(); markJump(); return;
+    case 'page': { render(); const b = ui.querySelector('.winbody'); if (b) b.scrollTop = 0; return; }
+    case 'budget': win = 'state'; pageOf.state = 'laws'; savesOpen = false; rankOpen = false; render(); ui.querySelector('.ledger')?.previousElementSibling?.scrollIntoView(); markJump(); return;
     case 'win': win = v >= 0 && win !== WINDOWS[v] ? WINDOWS[v] : ''; if (win) { savesOpen = false; rankOpen = false; } break;
     case 'goCell': centerOn(v); if (innerWidth <= 1000) win = ''; break; // auf kleinen Schirmen verdeckt das Fenster die Karte
     case 'goCity': centerOn(s.cities![v].cell); break;
@@ -1320,7 +1326,7 @@ function act(a: string, v: number) {
     case 'skill': skill = v; break;
     case 'rank': rankOpen = !rankOpen; if (rankOpen) { win = ''; savesOpen = false; } break;
     case 'tipOk': tipOpen = null; break;
-    case 'tipGo': if (tipWin) { win = tipWin; savesOpen = rankOpen = false; } tipOpen = null; break;
+    case 'tipGo': if (tipWin) { win = tipWin; pageOf[win] = tipPage; savesOpen = rankOpen = false; } tipOpen = null; break;
     case 'newsOk': newsOpen = false; try { localStorage.setItem('meridian.news', NEWS_ID); } catch { /* egal */ } break;
     case 'intro': introOpen = false; try { localStorage.setItem('meridian.intro', '1'); } catch { /* egal */ } break;
     case 'diplo': view.mode = view.mode === 'diplomacy' ? 'political' : 'diplomacy'; break;
@@ -1419,7 +1425,7 @@ function checkTips() {
   if (k.manpower < MIN_RECRUIT_UI && s.stats[p].armies > 0) showTip('manpower');
   if (s.day % 5 || tipOpen || win || selected.size || (tipDay > 0 && Math.abs(s.day - tipDay) < FEATURE_GAP)) return;
   const f = featureTip(s, tipsSeen);
-  if (f) { tipDay = s.day; showTip(`f_${f.id}`, f.w); }
+  if (f) { tipDay = s.day; showTip(`f_${f.id}`, f.w, f.pg); }
 }
 const TIP_COUNT = 9;
 const MIN_RECRUIT_UI = 2000;
@@ -1451,7 +1457,7 @@ function render() {
   if (!started) { if (!titleOpen) parts.push(startPanel()); }
   else {
     if (hasDock()) parts.push(`<nav class="dock" aria-label="${esc(t('dock'))}">${dock()}</nav>`);
-    if (win && hasDock()) parts.push(`<div class="win" role="dialog" data-w="${win}" aria-label="${esc(t('w_' + win))}">${windowHtml(win, winCtx())}</div>`);
+    if (win && hasDock()) parts.push(`<div class="win" role="dialog" data-w="${win}" aria-label="${esc(t('w_' + win))}">${windowHtml(win, winCtx(), pageOf[win])}</div>`);
     if (modeMenu) parts.push(modeMenuHtml());
     if (aim) parts.push(`<div class="offer aim" role="status">${icon('Crosshair')}${esc(t('aim', { w: t('k_' + aim) }))}<button data-a="aimOff">${esc(t('aimCancel'))}</button></div>`);
     const side = sidePanel();
@@ -1728,7 +1734,7 @@ function renderDynamic() {
   const dk = ui.querySelector('.dock');
   if (dk) { const h = dock(); if (dk.getAttribute('data-h') !== h) { patch(dk, h); dk.setAttribute('data-h', h); } }
   const w = ui.querySelector('.win');
-  if (w && win) { const h = windowHtml(win, winCtx()); if (w.getAttribute('data-h') !== h) { patch(w, h); w.setAttribute('data-h', h); } }
+  if (w && win) { const h = windowHtml(win, winCtx(), pageOf[win]); if (w.getAttribute('data-h') !== h) { patch(w, h); w.setAttribute('data-h', h); } }
   const side = ui.querySelector('.side');
   if (side) { const h = sidePanel(); if (side.getAttribute('data-h') !== h) { patch(side, h); side.setAttribute('data-h', h); } }
 }
@@ -2110,7 +2116,7 @@ function unrestHint(c: number): string {
 let moreSit = false; // ganze Liste der Lage zeigen
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
+  const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   for (const x of s.countries) {
     if (x.alive || x.unrestFrom !== p || (x.unrestUntil ?? -1) <= s.day) continue;
@@ -2140,7 +2146,7 @@ function situation(): string {
   const top = [...lost].sort((a, b) => b[1] - a[1])[0];
   if (top && top[1] >= 5) items.push({ cls: 'bad', text: t('sit_lost', { c: name(top[0]), n: top[1] }), c: top[0] });
   for (const x of s.countries) if (x.alive && x.plan?.seen !== undefined && x.plan.target === p) items.push({ cls: 'bad', text: t(s.stats[p].neighbors.includes(x.id) ? 'sit_massing' : 'sit_massingSea', { c: name(x.id) }) + '. ' + t('mw_' + warMotive(s, x.id, p)), c: x.id });
-  if (s.cities && loomFoe(s) < 0 && s.countries.some((x) => x.alive && x.plan?.seen !== undefined && x.plan.target === p) && !drillBlock(s, 'show')) items.push({ cls: 'good', text: t('sit_drill'), w: 'military' });
+  if (s.cities && loomFoe(s) < 0 && s.countries.some((x) => x.alive && x.plan?.seen !== undefined && x.plan.target === p) && !drillBlock(s, 'show')) items.push({ cls: 'good', text: t('sit_drill'), w: 'military', pg: 'plans' });
   for (const d of s.tributeDemands ?? []) if (d.to === p) items.push({ cls: 'bad', text: t('sit_tribute', { c: name(d.from), date: fdate(d.until) }), c: d.from });
   for (const w of s.wars) {
     if (w.a !== p && w.b !== p) continue;
@@ -2207,7 +2213,7 @@ function situation(): string {
     const sign = x.c !== undefined ? flagHtml(s.countries[x.c]) : icon(x.a !== undefined ? 'Shield' : x.w ? (W_ICON[x.w] as keyof typeof ICONS) : 'Lightbulb');
     const act = x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;
     const body = `${sign}<span>${esc(x.text)}</span>`;
-    return `<li class="${x.cls}">${act ? `<button class="link" data-a="${act[0]}" data-v="${act[1]}">${body}</button>` : body}</li>`;
+    return `<li class="${x.cls}">${act ? `<button class="link" data-a="${act[0]}" data-v="${act[1]}"${act[0] === 'win' ? ` data-p="${x.pg ?? ''}"` : ''}>${body}</button>` : body}</li>`;
   }).join('');
   return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2><ul class="sit">${rows}</ul>${rest ? `<button class="link more" data-a="moreSit" aria-expanded="${moreSit}">${esc(moreSit ? t('sit_less') : t(rest === 1 ? 'sit_more1' : 'sit_more', { n: rest }))}</button>` : ''}`;
 }
@@ -2354,15 +2360,15 @@ function diploButtons(c: number): string {
   }
   // Handelskrieg: Einzelheiten und Ziele stehen im Handelsfenster
   const sq = squeezeBlock(s, c);
-  if (sq === '' || (sq === 'busy' && s.squeeze?.foe === c)) b.push(`<button data-a="tradeWar" data-v="${c}" title="${esc(t('sq_hint'))}">${icon('ArrowLeftRight')}${esc(t('sq'))}</button>`);
+  if (sq === '' || (sq === 'busy' && s.squeeze?.foe === c)) b.push(`<button data-a="tradeWar" data-p="power" data-v="${c}" title="${esc(t('sq_hint'))}">${icon('ArrowLeftRight')}${esc(t('sq'))}</button>`);
   const sch = schemeBlock(s, c);
-  if (sch === '' || (sch === 'busy' && s.scheme?.foe === c && !s.scheme.hit)) b.push(`<button data-a="warPlan" data-v="${c}" title="${esc(t('wp_tip'))}">${icon('Eye')}${esc(t('wp'))}</button>`);
+  if (sch === '' || (sch === 'busy' && s.scheme?.foe === c && !s.scheme.hit)) b.push(`<button data-a="warPlan" data-p="plans" data-v="${c}" title="${esc(t('wp_tip'))}">${icon('Eye')}${esc(t('wp'))}</button>`);
   const wl = wallBlock(s, c);
-  if (((wl === '' || wl === 'gold') && relation(s, s.player, c) < 0) || wl === 'slots' || wl === 'busy') b.push(`<button data-a="warPlan" data-v="${c}" title="${esc(t('wl_tip'))}">${icon('Castle')}${esc(t('wl_one'))}</button>`);
-  if (planBlock(s, c) === '') b.push(`<button data-g="friend" data-a="tradeWar" data-v="${c}" title="${esc(t('rd_tip'))}">${icon('Truck')}${esc(t('rd_one'))}</button>`);
-  if (beachBlock(s, c) === '' || s.beach?.foe === c) b.push(`<button data-a="warPlan" data-v="${c}" title="${esc(t('bh_tip'))}">${icon('Ship')}${esc(t('bh_one'))}</button>`);
+  if (((wl === '' || wl === 'gold') && relation(s, s.player, c) < 0) || wl === 'slots' || wl === 'busy') b.push(`<button data-a="warPlan" data-p="works" data-v="${c}" title="${esc(t('wl_tip'))}">${icon('Castle')}${esc(t('wl_one'))}</button>`);
+  if (planBlock(s, c) === '') b.push(`<button data-g="friend" data-a="tradeWar" data-p="firms" data-v="${c}" title="${esc(t('rd_tip'))}">${icon('Truck')}${esc(t('rd_one'))}</button>`);
+  if (beachBlock(s, c) === '' || s.beach?.foe === c) b.push(`<button data-a="warPlan" data-p="plans" data-v="${c}" title="${esc(t('bh_tip'))}">${icon('Ship')}${esc(t('bh_one'))}</button>`);
   const bz = baseBlock(s, c);
-  if (bz === '' || bz === 'gold' || bz === 'have') b.push(`<button data-g="friend" data-a="warPlan" data-v="${c}" title="${esc(t('bz_tip'))}">${icon('Flag')}${esc(t('bz_one'))}</button>`);
+  if (bz === '' || bz === 'gold' || bz === 'have') b.push(`<button data-g="friend" data-a="warPlan" data-p="works" data-v="${c}" title="${esc(t('bz_tip'))}">${icon('Flag')}${esc(t('bz_one'))}</button>`);
   b.push(summitButton(winCtx(), c), mediateButtons(winCtx(), c));
   // Verbündete um Eintritt in einen unserer Kriege bitten
   if (allied(s, p, c)) for (const e of enemiesOf(s, p)) {
