@@ -6,13 +6,14 @@ import { make } from './art';
 const W = 46, H = 58, CX = 23, CY = 38;
 type Metal = [light: string, mid: string, dark: string];
 const GOLD: Metal = ['#fbe6a2', '#e0b03a', '#8a6420'], SILVER: Metal = ['#f3f5f7', '#a9b6c4', '#5f6d7d'], BRONZE: Metal = ['#f0c39a', '#b87a4a', '#6d4224'], BLANK: Metal = ['#33486a', '#24364f', '#17253a'];
-const RARE = new Set(['warlord', 'empire', 'hannibal', 'legend', 'allTech', 'wonders', 'moon', 'emperor', 'oldEmpire', 'general', 'pacifist', 'tycoon', 'rich']);
+const RARE = new Set(['warlord', 'empire', 'hannibal', 'legend', 'allTech', 'wonders', 'moon', 'emperor', 'oldEmpire', 'general', 'pacifist', 'tycoon', 'rich', 'southpole', 'giant']);
 const COMMON = new Set(['firstBlood', 'conqueror', 'builder', 'scholar', 'trader', 'dictate', 'pocket', 'friend', 'overlord', 'admiral', 'tanks']);
 /** Bandfarben je Symbol: Krieg rot, Wissen blau, Aufbau und Handel grün, Staat violett. */
 const RIBBON: Record<string, [string, string]> = {
   swords: ['#a63a34', '#f4efe3'], flag: ['#a63a34', '#1b2a44'], medal: ['#7d2b33', '#e0b03a'], tank: ['#59663c', '#f4efe3'], plane: ['#4a7ea8', '#f4efe3'], ship: ['#23558a', '#f4efe3'],
   flask: ['#2f7f9c', '#f4efe3'], rocket: ['#4a4a92', '#e0b03a'], building: ['#3d7a5a', '#f4efe3'], trade: ['#3d7a5a', '#e0b03a'], coins: ['#8a6420', '#f4efe3'],
   handshake: ['#4a7ea8', '#e0b03a'], globe: ['#2f5f80', '#f4efe3'], star: ['#7a4f94', '#e0b03a'], crown: ['#7a4f94', '#f4efe3'], heart: ['#b0506a', '#f4efe3'], eye: ['#3b4252', '#a63a34'],
+  anchor: ['#1f4f6b', '#e0b03a'], gear: ['#4b5563', '#e0b03a'], shield: ['#3f5c7a', '#f4efe3'], inf: ['#59663c', '#e0b03a'],
 };
 
 export function medalHtml(id: string, theme: string, symbol: string, on: boolean): string {

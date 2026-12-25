@@ -342,7 +342,11 @@ function wonders(c: WinCtx): string {
 
 // ---------- Aufträge und Erfolge ----------
 
-export const A_ICON: Record<string, string> = { swords: 'Swords', flag: 'Flag', building: 'Building2', flask: 'FlaskConical', star: 'Star', rocket: 'Rocket', trade: 'ArrowLeftRight', handshake: 'Handshake', crown: 'Crown', heart: 'Heart', ship: 'Ship', tank: 'Truck', plane: 'Plane', eye: 'Eye', globe: 'Earth', medal: 'Medal', coins: 'Coins' };
+/** Themen der Erfolge und die Symbole, die dazugehören. */
+const ACH_GROUPS: [string, string[]][] = [['war', ['swords', 'medal', 'flag', 'shield', 'tank', 'plane', 'ship', 'anchor', 'inf']], ['build', ['building', 'trade', 'coins', 'gear']], ['mind', ['flask', 'rocket']], ['state', ['star', 'crown', 'heart', 'handshake', 'globe', 'eye']]];
+/** Erfolge, deren Symbol nicht zum Thema passt. */
+const ACH_OTHER: Record<string, string> = { southpole: 'flask', cityTaker: 'swords', missions: 'star' };
+export const A_ICON: Record<string, string> = { swords: 'Swords', flag: 'Flag', building: 'Building2', flask: 'FlaskConical', star: 'Star', rocket: 'Rocket', trade: 'ArrowLeftRight', handshake: 'Handshake', crown: 'Crown', heart: 'Heart', ship: 'Ship', tank: 'Truck', plane: 'Plane', eye: 'Eye', globe: 'Earth', medal: 'Medal', coins: 'Coins', anchor: 'Anchor', gear: 'Settings', shield: 'Shield', inf: 'Users' };
 
 export const missionName = (id: string, goal: string) => t('mi_' + id, { n: goal });
 function missions(c: WinCtx): string {
@@ -353,9 +357,14 @@ function missions(c: WinCtx): string {
     return `<li>${missionHtml(m.id) || c.icon('Target')}<span class="grow"><b>${esc(missionName(m.id, fmt(goal)))}</b><small>${esc(fmt(have))} / ${esc(fmt(goal))} · ${esc(t('rw_' + r, { v: fmt(missionGold(s)) }))}</small>${bar(have / Math.max(1e-9, goal), 'ok')}</span>${cmdBtn(c, esc(t('swap')), { t: 'swapMission', i }, wait)}</li>`;
   }).join('');
   const got = ACHIEVEMENTS.filter((a) => c.achieved.has(a.id)).length;
-  const ach = ACHIEVEMENTS.map((a) => { const on = c.achieved.has(a.id); return `<li class="${on ? 'on' : ''}" title="${esc(t('ad_' + a.id))}">${medalHtml(a.id, a.icon, c.icon(A_ICON[a.icon]), on)}<span><b>${esc(t('a_' + a.id))}</b><small>${esc(t('ad_' + a.id))}</small></span></li>`; }).join('');
+  // Nach Themen geordnet, Erreichtes steht vorn
+  const ach = ACH_GROUPS.map(([id, icons]) => {
+    const all = ACHIEVEMENTS.filter((a) => icons.includes(ACH_OTHER[a.id] ?? a.icon)), have = all.filter((a) => c.achieved.has(a.id));
+    const cards = [...have, ...all.filter((a) => !c.achieved.has(a.id))].map((a) => { const on = c.achieved.has(a.id); return `<li class="${on ? 'on' : ''}" title="${esc(t('ad_' + a.id))}">${medalHtml(a.id, a.icon, c.icon(A_ICON[a.icon]), on)}<span><b>${esc(t('a_' + a.id))}</b><small>${esc(t('ad_' + a.id))}</small></span></li>`; }).join('');
+    return `<h4 class="achhead"><span>${esc(t('ag_' + id))}</span>${bar(have.length / Math.max(1, all.length), 'ok')}<small>${have.length} / ${all.length}</small></h4><ul class="ach">${cards}</ul>`;
+  }).join('');
   return `${ambitionHtml(c)}${eraHtml(c, fxText)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3><ul class="rows">${list}</ul>
-    <h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3><ul class="ach">${ach}</ul>${hint(c, t('achHint'))}`;
+    <h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3>${ach}${hint(c, t('achHint'))}`;
 }
 
 const BODY: Record<WindowId, (c: WinCtx) => string> = { research, cities, trade, state, military, spy, council, wonders, missions };
