@@ -540,6 +540,10 @@ export const deFront = {
   mu: 'Laufend Truppen aufstellen', mu_t: 'Alle paar Tage entsteht eine neue Armee, bis du dem Gegner klar überlegen bist. Eine Reserve an Gold bleibt immer.', mu_men: 'Truppen: du {{own}}, Gegner {{foe}}',
   sit_shortN: 'Zu wenig Truppen ({{own}} gegen {{foe}}): Hier klicken und {{n}} Armeen aufstellen.', sit_short1: 'Zu wenig Truppen ({{own}} gegen {{foe}}): Hier klicken und eine Armee aufstellen.',
   sit_risk: '{{c}} ist {{v}}-mal so stark wie du samt Freunden.', sit_risk_ally: 'Schutz: {{a}} würde ein Bündnis mit dir eingehen.', sit_risk_n: 'Schutz: Hier klicken und {{n}} Armeen aufstellen.', sit_risk_1: 'Schutz: Hier klicken und eine Armee aufstellen.', sit_risk_rel: 'Pflege die Beziehung, dann greift es dich seltener an.',
+  sit_stab2: 'Stabilität nur {{v}}.', sit_stab3: 'Stabilität nur {{v}}, sie erholt sich aber von selbst.', sit_short2: 'Mangel an {{r}}.', sit_upkeep2: 'Dein Heer frisst {{pct}} % deines Einkommens.',
+  fix_tax: 'Hier klicken und Steuern senken (+{{v}}).', fix_occ: 'Hier klicken und besetztem Land Selbstverwaltung geben (+{{v}}).', fix_rally: 'Hier klicken und Moral stärken (+{{v}}, kostet {{g}} Gold).', fix_course: 'Hier klicken und auf Wohlfahrt setzen (+{{v}}, kostet {{g}} Gold).',
+  fix_buy1: 'Hier klicken und eine Einheit kaufen ({{g}} Gold am Tag).', fix_buy: 'Hier klicken und {{n}} Einheiten kaufen ({{g}} Gold am Tag).', fix_rest1: 'Hier klicken und eine Armee in die Kaserne schicken.', fix_rest: 'Hier klicken und {{n}} Armeen in die Kaserne schicken.', fix_raise: 'Hier klicken und Steuern erhöhen (+{{v}} % Einkommen).',
+  sit_weary2: 'Kriegsmüdigkeit {{n}} %.', fix_weary: 'Hier klicken und Moral stärken (kostet {{g}} Gold).',
 };
 
 export const enFront: typeof deFront = {
@@ -1082,4 +1086,8 @@ export const enFront: typeof deFront = {
   mu: 'Keep raising troops', mu_t: 'Every few days a new army forms until you clearly outnumber the enemy. A gold reserve always remains.', mu_men: 'Troops: you {{own}}, enemy {{foe}}',
   sit_shortN: 'Too few troops ({{own}} against {{foe}}): click here to raise {{n}} armies.', sit_short1: 'Too few troops ({{own}} against {{foe}}): click here to raise one army.',
   sit_risk: '{{c}} is {{v}} times as strong as you and your friends.', sit_risk_ally: 'Protection: {{a}} would agree to an alliance with you.', sit_risk_n: 'Protection: click here to raise {{n}} armies.', sit_risk_1: 'Protection: click here to raise one army.', sit_risk_rel: 'Keep relations good and it will attack you less often.',
+  sit_stab2: 'Stability is only {{v}}.', sit_stab3: 'Stability is only {{v}}, but it is recovering on its own.', sit_short2: 'Short of {{r}}.', sit_upkeep2: 'Your army eats {{pct}}% of your income.',
+  fix_tax: 'Click here to lower taxes (+{{v}}).', fix_occ: 'Click here to give occupied land self-rule (+{{v}}).', fix_rally: 'Click here to rally the people (+{{v}}, costs {{g}} gold).', fix_course: 'Click here to switch to welfare (+{{v}}, costs {{g}} gold).',
+  fix_buy1: 'Click here to buy one unit ({{g}} gold a day).', fix_buy: 'Click here to buy {{n}} units ({{g}} gold a day).', fix_rest1: 'Click here to send one army to barracks.', fix_rest: 'Click here to send {{n}} armies to barracks.', fix_raise: 'Click here to raise taxes (+{{v}}% income).',
+  sit_weary2: 'War weariness {{n}}%.', fix_weary: 'Click here to rally the people (costs {{g}} gold).',
 };

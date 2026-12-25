@@ -127,3 +127,6 @@ export { defensePower, power } from './ai-diplomacy';
 export { foeMen, musterRoom, shortArmies } from './muster';
 export { cellDistance } from './grid';
 export { linked } from './diplomacy';
+export { MAX_IMPORTS } from './trade';
+export { occOf } from './occupation';
+export { RALLY_AMOUNT } from './balance';
