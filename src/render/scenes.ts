@@ -1,8 +1,8 @@
-// Gezeichnete Kriegsszenen für Startbildschirm und Fenster: Panzerschlacht, Seeschlacht, Luftangriff, Winterfront, Landung am Strand.
+// Gezeichnete Kriegsszenen für Startbildschirm und Fenster: Panzerschlacht, Seeschlacht, Luftangriff, Winterfront, Landung am Strand, Raketenabwehr.
 // Alles entsteht hier aus Pfaden und Verläufen, keine Bilddateien. Hinter jeder Szene steht die Weltkugel des Logos
 // als Sonne oder Mond, mit dem Nullmeridian als goldener Linie durch das ganze Bild.
 
-export const SCENES = ['land', 'sea', 'air', 'winter', 'beach'] as const; // Bühne des Startbildschirms
+export const SCENES = ['land', 'sea', 'air', 'winter', 'beach', 'shield'] as const; // Bühne des Startbildschirms
 export type SceneKind = (typeof SCENES)[number] | 'dawn' | 'nuke' | 'parade' | 'defeat'; // dawn: Morgen nach dem Krieg, für Frieden; nuke: Atomschlag; parade: Sieg; defeat: Niederlage
 
 interface Mood { sky: [number, string][]; disc: [string, string]; line: string; far: string; mid: string; near: string; haze: string; smoke: string }
@@ -12,6 +12,7 @@ const MOOD: Record<SceneKind, Mood> = {
   air: { sky: [[0, '#0d0f20'], [0.45, '#2b1e38'], [0.75, '#7a2f3a'], [1, '#d9603c']], disc: ['#f7d9a6', '#c95a3d'], line: 'rgba(70,16,30,.42)', far: '#612c3b', mid: '#2e1a2c', near: '#0b0c18', haze: 'rgba(225,96,58,.30)', smoke: '#1a1220' },
   winter: { sky: [[0, '#101a34'], [0.4, '#34466c'], [0.72, '#8291ae'], [1, '#e3cfcb']], disc: ['#fff6ea', '#e9b9ae'], line: 'rgba(86,72,104,.32)', far: '#7f8eab', mid: '#aebbd0', near: '#101a2c', haze: 'rgba(226,222,232,.40)', smoke: '#2b3650' },
   beach: { sky: [[0, '#0d1b26'], [0.42, '#26444c'], [0.74, '#7d8a72'], [1, '#e6c37c']], disc: ['#fbedbd', '#e2b566'], line: 'rgba(84,76,36,.36)', far: '#5d7168', mid: '#2c454c', near: '#0b1519', haze: 'rgba(230,206,140,.32)', smoke: '#15252b' },
+  shield: { sky: [[0, '#070b1e'], [0.42, '#1b2552'], [0.74, '#4f4684'], [1, '#c58f9c']], disc: ['#f4ecf6', '#b79fce'], line: 'rgba(62,46,104,.36)', far: '#3b3a6c', mid: '#1e2148', near: '#080c1c', haze: 'rgba(150,120,176,.34)', smoke: '#2a2748' },
   nuke: { sky: [[0, '#120a14'], [0.45, '#43182a'], [0.78, '#a33a2c'], [1, '#f0a24e']], disc: ['#f6c98a', '#b8452f'], line: 'rgba(70,16,20,.42)', far: '#6a2a2c', mid: '#331722', near: '#0d0a12', haze: 'rgba(255,150,70,.42)', smoke: '#1c0f17' },
   parade: { sky: [[0, '#0b1a38'], [0.45, '#27406e'], [0.78, '#a5785a'], [1, '#f6cf86']], disc: ['#fff3cf', '#f0bc63'], line: 'rgba(120,80,30,.36)', far: '#5b5a72', mid: '#2b3350', near: '#0c1526', haze: 'rgba(255,214,140,.36)', smoke: '#22304e' },
   defeat: { sky: [[0, '#0d1218'], [0.45, '#262f38'], [0.78, '#4d5860'], [1, '#8a8d88']], disc: ['#c9c9c0', '#8f938f'], line: 'rgba(40,48,54,.36)', far: '#4a545b', mid: '#2a333a', near: '#0b1015', haze: 'rgba(170,178,178,.30)', smoke: '#12171c' },
@@ -314,6 +315,9 @@ export class Scene {
       ruins(c, -20, w * 0.4, f.gy + 4, f.u * 0.75, 63, m.mid, '#5d6a70'); ruins(c, w * 0.82, w + 20, f.gy + 4, f.u * 0.85, 9, m.mid, '#5d6a70');
     } else if (kind === 'nuke') {
       ruins(c, -20, w + 20, f.gy, f.u * 0.62, 57, m.far, '#ffc070');
+    } else if (kind === 'shield') {
+      ruins(c, -20, w + 20, f.gy, f.u * 0.7, 88, m.far, '#ffd890'); c.fillStyle = m.far; c.fillRect(0, f.gy - 1, w, h); ruins(c, -30, w + 20, f.gy + 24 * f.u, f.u * 1.05, 26, m.mid, '#ffcf7a');
+      c.fillStyle = m.mid; c.fillRect(0, f.gy + 23 * f.u, w, h);
     } else if (kind === 'air') {
       ruins(c, -20, w + 20, f.gy, f.u * 0.72, 71, m.far, '#ffb060');
       ruins(c, -40, w + 20, f.gy + 26 * f.u, f.u * 1.12, 17, m.mid, '#ff9a4a');
@@ -328,7 +332,7 @@ export class Scene {
     const { f } = this;
     c.save(); c.globalAlpha = alpha; c.drawImage(this.back, 0, 0, f.w, f.h); c.restore();
     c.save(); c.lineCap = 'round';
-    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else if (this.kind === 'nuke') this.nuke(c, t); else if (this.kind === 'parade') this.parade(c, t); else if (this.kind === 'defeat') this.defeat(c, t); else this.dawn(c, t);
+    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else if (this.kind === 'nuke') this.nuke(c, t); else if (this.kind === 'parade') this.parade(c, t); else if (this.kind === 'defeat') this.defeat(c, t); else if (this.kind === 'shield') this.shield(c, t); else this.dawn(c, t);
     c.restore();
   }
 
@@ -542,6 +546,50 @@ export class Scene {
     // Wassersäulen von Einschlägen
     for (let i = 0; i < 3; i++) { const p = 5.3 + i, v = t / p + i * 0.4, k = (v % 1) * 3.2; if (k > 1) continue; const x = w * (0.15 + 0.75 * hash(Math.floor(v) + i * 9)), y = gy + (30 + 36 * i) * u, hh = Math.sin(k * Math.PI) * (90 + 40 * i) * u; for (let j = 0; j < 7; j++) blob(c, '#d5e6e2', x + (j % 2 ? 1 : -1) * j * 2 * u, y - (hh * j) / 7, (13 - j) * u * (1 + k * 0.5), 0.5 * (1 - k * 0.6)); }
     waves(c, f, t, gy + 88 * u, 8 * u, '#0b2433', 2); waves(c, f, t, gy + 122 * u, 11 * u, '#061723', 3);
+  }
+
+  /** Raketenabwehr: Einfallende Raketen werden hoch über der Stadt von Abfangraketen getroffen. */
+  private shield(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.shield, y2 = gy + 74 * u;
+    meridian(c, f);
+    const base = [f.cx - 262 * u, f.cx + 176 * u].filter((x) => x > 30 && x < w - 20), guns = base.length ? base : [f.cx];
+    const fired = guns.map(() => 9);
+    for (let i = 0; i < 7; i++) {
+      const p = 5.2 + 2.4 * hash(i * 2.7), v = t / p + hash(i * 4.1), k = v % 1, n = Math.floor(v) * 2.3 + i * 6.1;
+      const mx = w * (0.16 + 0.8 * hash(n)), my = gy - (235 + 250 * hash(n + 0.6)) * u, gi = i % guns.length, gx = guns[gi] + 16 * u, y0 = y2 - 86 * u, hit = 0.52;
+      const sx = mx - (190 + 150 * hash(n + 0.2)) * u, sy = my - 420 * u; // Anflug von links oben
+      const fade = k < 0.6 ? 1 : Math.max(0, 1 - (k - 0.6) / 0.4);
+      // Bahn der einfallenden Rakete
+      const a = Math.min(1, k / hit), ax = sx + (mx - sx) * a, ay = sy + (my - sy) * a, tail = Math.max(0, a - 0.55), g = c.createLinearGradient(sx + (mx - sx) * tail, sy + (my - sy) * tail, ax, ay);
+      g.addColorStop(0, 'rgba(255,120,80,0)'); g.addColorStop(1, `rgba(255,150,105,${0.75 * fade})`); c.strokeStyle = g; limb(c, 2.4 * u, sx + (mx - sx) * tail, sy + (my - sy) * tail, ax, ay);
+      if (k < hit) { c.globalCompositeOperation = 'lighter'; blob(c, '#ff7a45', ax, ay, 16 * u, 0.95); c.globalCompositeOperation = 'source-over'; }
+      // Abfangrakete: steigt steil und dreht dann auf den Treffpunkt ein
+      const lift = 0.16;
+      if (k > lift) {
+        const b = Math.min(1, (k - lift) / (hit - lift)), bend = (q: number): [number, number] => { const o = 1 - q, qx = gx + 46 * u, qy = y0 - (y0 - my) * 0.72; return [o * o * gx + 2 * o * q * qx + q * q * mx, o * o * y0 + 2 * o * q * qy + q * q * my]; };
+        fired[gi] = Math.min(fired[gi], (k - lift) * p);
+        c.lineCap = 'butt'; for (let j = 0; j < 18; j++) { const q0 = (b * j) / 18, q1 = (b * (j + 1)) / 18; c.strokeStyle = m.mid; c.globalAlpha = 0.34 * (j / 18) * fade; limb(c, 6.5 * u, ...bend(q0), ...bend(q1)); } c.globalAlpha = 1; // dunkler Rauch, damit die Spur auch vor der hellen Kugel steht
+        for (let j = 0; j < 18; j++) { const q0 = (b * j) / 18, q1 = (b * (j + 1)) / 18; c.strokeStyle = `rgba(226,226,255,${(0.1 + 0.6 * (j / 18)) * fade})`; limb(c, (1.4 + 2.6 * (1 - j / 18)) * u, ...bend(q0), ...bend(q1)); }
+        if (b < 1) { const [bx, by] = bend(b); c.globalCompositeOperation = 'lighter'; blob(c, '#ff9a4a', bx, by, 15 * u, 0.9); c.globalCompositeOperation = 'source-over'; const [px, py] = bend(Math.max(0, b - 0.03)), d = Math.hypot(bx - px, by - py) || 1; c.strokeStyle = m.near; limb(c, 3.4 * u, bx, by, bx + ((bx - px) / d) * 13 * u, by + ((by - py) / d) * 13 * u); }
+      }
+      // Treffer: Lichtblitz, Ring und fallende Trümmer
+      if (k >= hit) {
+        const q = (k - hit) / (1 - hit), z = Math.min(1, q * 3);
+        blob(c, m.smoke, mx + q * 16 * u, my, (22 + 34 * q) * u, 0.6 * (1 - q));
+        c.globalCompositeOperation = 'lighter'; blob(c, '#ffb45a', mx, my, (46 + 60 * z) * u, 0.95 * (1 - z)); blob(c, '#fff4d8', mx, my, (24 + 26 * z) * u, 1 - z); c.globalCompositeOperation = 'source-over';
+        if (z < 1) { c.strokeStyle = `rgba(255,232,190,${0.8 * (1 - z)})`; c.lineWidth = 2 * u; c.beginPath(); c.arc(mx, my, (14 + 62 * z) * u, 0, 7); c.stroke(); }
+        for (let j = 0; j < 7; j++) { const an = j * 0.9 + n, d = (18 + 34 * hash(j + n)) * q * 1.6 * u; c.fillStyle = `rgba(255,${150 + 80 * hash(j)},90,${1 - q})`; c.fillRect(mx + Math.cos(an) * d, my + Math.sin(an) * d * 0.6 + q * q * 120 * u, 2.6 * u, 2.6 * u); }
+      }
+    }
+    for (const [x, s, q] of [[0.1, 0.9, 3], [0.9, 1.1, 8]]) plume(c, m.smoke, w * x, gy - 20 * u, s * u, t, q, 0.45);
+    // Stellung im Vordergrund: Werfer, Radar und Bedienung
+    ridge(c, w, h, y2 + 6 * u, 10 * u, 6.2, m.near);
+    guns.forEach((x, i) => { const q = fired[i]; if (q < 2.6) for (let j = 0; j < 5; j++) blob(c, '#8b86b0', x + (j - 2) * 24 * u - q * 9 * u, y2 - 14 * u - q * 8 * u, (18 + 20 * q) * u, 0.42 * (1 - q / 2.6)); if (q < 0.5) { c.globalCompositeOperation = 'lighter'; blob(c, '#ff9a4a', x + 14 * u, y2 - 78 * u, 74 * u, 0.9 * (1 - q * 2)); blob(c, '#ffe7b0', x + 14 * u, y2 - 78 * u, 28 * u, 1 - q * 2); c.globalCompositeOperation = 'source-over'; } at(c, x, y2 + 6 * u, 1.35 * u, () => launcher(c, m.near, 'rgba(196,186,255,.5)')); });
+    const rx = f.cx - 60 * u, turn = Math.cos(t * 0.9);
+    at(c, rx, y2 + 6 * u, 1.3 * u, () => { c.fillStyle = m.near; c.strokeStyle = m.near; limb(c, 4, -13, 0, 0, -34, 13, 0); limb(c, 5, 0, 0, 0, -44); c.save(); c.translate(0, -56); c.scale(0.25 + 0.75 * Math.abs(turn), 1); c.fillRect(-27, -17, 54, 33); c.strokeStyle = 'rgba(196,186,255,.5)'; c.lineWidth = 0.9; c.strokeRect(-25, -15, 50, 29); for (let j = 1; j < 5; j++) limb(c, 0.7, -25 + j * 10, -15, -25 + j * 10, 14); c.restore(); });
+    for (const [dx, pose, wave] of [[-128, 0, 0], [22, 2, t * 4], [62, 0, 0]]) { const x = f.cx + dx * u; if (x > 0 && x < w) at(c, x, y2 + 7 * u, 1.15 * u, () => soldier(c, m.near, 0.6, pose, wave), dx < 0); }
+    c.lineCap = 'round';
+    embers(c, f, t, 26);
   }
 
   private air(c: Ctx, t: number): void {

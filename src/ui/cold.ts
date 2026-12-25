@@ -33,5 +33,5 @@ export function crisisCard(c: WinCtx): string {
     const why = crisisBlock(s, act);
     return `<button data-cmd="${esc(JSON.stringify({ t: 'brink', act }))}" ${why ? 'disabled' : ''}>${c.icon(icon)}<span>${esc(t('cr_' + act, n))}<small>${esc(why ? t('cr_no_' + why, n) : t(`cr_${act}_s`, n) + (act === 'out' && member ? ' ' + t('cr_out_m', n) : ''))}</small></span></button>`;
   };
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('sd_border')}<b>${esc(t('cr'))}</b><p>${esc(t('cr_t', { ...n, d: CRISIS_DAYS }))}</p><div class="aims">${btn('mediate', 'Handshake')}${lead ? '' : btn('loyal', 'Swords') + btn('out', 'Shield')}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'brink', act: 'none' }))}">${esc(t('cr_none'))}</button><small class="hint">${esc(t('until', { date: c.fdate(k.crisis!) }))}</small></div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('cold2')}<b>${esc(t('cr'))}</b><p>${esc(t('cr_t', { ...n, d: CRISIS_DAYS }))}</p><div class="aims">${btn('mediate', 'Handshake')}${lead ? '' : btn('loyal', 'Swords') + btn('out', 'Shield')}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'brink', act: 'none' }))}">${esc(t('cr_none'))}</button><small class="hint">${esc(t('until', { date: c.fdate(k.crisis!) }))}</small></div>`;
 }

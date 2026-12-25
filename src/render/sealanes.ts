@@ -137,9 +137,14 @@ export function drawLanes(g: Graphics, lanes: Lane[], u: number, time: number, v
     const wrap = (x: number) => ((x % width) + width) % width;
     const gap = 9 * u;
     let dots = 0;
-    for (let d = gap; d < total - gap && dots < 400; d += gap) {
-      const [x0, y] = along(l, d), x = wrap(x0);
-      if (seen(x, y)) { g.circle(x, y, (l.mine ? 1.25 : 0.95) * u); dots++; }
+    // Stück für Stück: Abschnitte außerhalb des Bildes kosten nur einen Vergleich
+    for (let i = 1; i < l.len.length && dots < 400; i++) {
+      const a = l.len[i - 1], b = Math.min(l.len[i], total - gap), long = l.len[i] - a, ax = l.pts[i * 2 - 2], ay = l.pts[i * 2 - 1], mx = wrap(ax);
+      if (long <= 0 || ay < view.y - long || ay > view.y + view.height + long || mx < view.x - long || mx > view.x + view.width + long) continue;
+      for (let d = Math.max(1, Math.ceil(a / gap)) * gap; d < b && dots < 400; d += gap) {
+        const k = (d - a) / long, x = wrap(ax + (l.pts[i * 2] - ax) * k), y = ay + (l.pts[i * 2 + 1] - ay) * k;
+        if (seen(x, y)) { g.circle(x, y, (l.mine ? 1.25 : 0.95) * u); dots++; }
+      }
     }
     if (dots) g.fill({ color, alpha: l.mine ? 0.6 : 0.32 });
     const count = Math.max(1, Math.min(4, Math.round(total / 900)));

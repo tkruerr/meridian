@@ -385,7 +385,7 @@ const PLAN_ART: Record<string, string> = {
   in_1: 'barracks', in_2: 'summit', in_3: 'combo', in_4: 'fort', in_5: 'station',
   er_power: 'combo', er_growth: 'gold', er_lore: 'lab', er_fame: 'summit', er_works: 'skycity',
   xa_appeal: 'mast', xa_cells: 'crowd', xa_arms: 'truck', xa_sabotage: 'boom',
-  ch_alps: 'mtn', ch_exile: 'trek', ch_union: 'summit', ch_scholars: 'university', ch_danube: 'combo', ch_dwarf: 'gold', ch_broker: 'salon2', ch_empire: 'crown', ch_broke: 'broke', ch_thaw: 'salon2', ch_fronts: 'standoff',
+  ch_alps: 'mtn', ch_exile: 'trek', ch_union: 'summit', ch_scholars: 'university', ch_danube: 'combo', ch_dwarf: 'gold', ch_broker: 'salon2', ch_empire: 'crown', ch_broke: 'broke', ch_thaw: 'cold0', ch_fronts: 'loom',
   r_0: 'farm', r_1: 'oil', r_2: 'mine', r_3: 'crystal',
   c_balance: 'summit', c_military: 'tank', c_trade: 'port', c_science: 'lab', c_welfare: 'health', c_expansion: 'combo', c_isolation: 'fort',
 };
@@ -419,14 +419,16 @@ export function make(key: string, w: number, h: number, k: number, draw: (c: Ctx
   return url;
 }
 /** Bild zu einer Gattung, Waffe oder einem Weltwunder; leer, wenn es keines gibt. */
-export const artHtml = (id: string): string => (ART[id] ? `<img class="art" alt="" src="${make(id, W, H, 2, ART[id])}">` : '');
+/** Ausschnitt, wenn das Bild als Streifen erscheint: hält Köpfe und Hauptsache im Bild. */
+const focus = (id: string): string => (FOCUS[id] === undefined ? '' : ` style="object-position:50% ${FOCUS[id]}%"`);
+export const artHtml = (id: string): string => (ART[id] ? `<img class="art" alt=""${focus(id)} src="${make(id, W, H, 2, ART[id])}">` : '');
 /** Breites Bild über einer Entscheidung. */
 export const topicHtml = (kind: string): string => (TOPIC[kind] ? wideArt(TOPIC[kind]) : '');
 /** Blickhöhe im flachen Streifen (0 oben, 100 unten) für Bilder, deren Hauptsache nicht in der Mitte liegt. */
 const FOCUS: Record<string, number> = { kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 12, mtn: 24, triumph: 14, headline: 22, crowd: 38, need: 40, agent: 44, plot: 36, fort: 42, barracks: 36, inf: 48, lab: 40,
   telescope: 40, stadium: 74, memorial: 24, spy: 60, oil: 44, chess: 44, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, loom: 62, cold0: 26, cold1: 48, cold2: 34, trawler: 54 };
 /** Dasselbe breite Bild nach Bildnamen, etwa für Weltwunder. */
-export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt=""${FOCUS[id] === undefined ? '' : ` style="object-position:50% ${FOCUS[id]}%"`} src="${make(id + '+', W, H, 5, ART[id])}">` : '');
+export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt=""${focus(id)} src="${make(id + '+', W, H, 5, ART[id])}">` : '');
 /** Zartes Bild am rechten Rand einer Fensterleiste. */
 export const headArt = (id: string): string => (ART[id] ? `<i class="headart" style="background-image:url(${make(id + '+', W, H, 5, ART[id])})"></i>` : '');
 /** Standbild einer großen Szene für Dialoge (Ergebnis, Niederlage). */
