@@ -93,6 +93,8 @@ export interface Country {
   strikeDay?: number; // letzter Generalstreik
   nextPolicy?: number; // ab diesem Tag lassen sich Steuern und Wehrform wieder ändern
   msReady?: number; // ab diesem Tag ist wieder ein Raketenstart möglich
+  occ?: OccId; // Besatzungspolitik (fehlt = normal), siehe occupation.ts
+  nextOcc?: number;
   perks?: string[]; // dauerhafte Vorteile aus erreichten Reichszielen (ambition.ts)
   aid?: number; // Beitrag zum Klimafonds 0…2 (crisis.ts)
   nextUlt?: number; // frühester Tag für das nächste Ultimatum
@@ -284,6 +286,7 @@ export type GameEvent =
   | { type: 'ultimatum'; from: number; to: number; what: string; phase: 'sent' | 'yes' | 'no' | 'bluff' }
   | { type: 'course'; country: number; course: CourseId };
 
+export type OccId = 'normal' | 'harsh' | 'settle' | 'autonomy';
 export type CrisisKind = 'climate' | 'uprising' | 'hegemon';
 export type WorldEventKind = 'crisis' | 'plague' | 'boom' | 'oilshock' | 'drought' | 'breakthrough' | 'pirates';
 
@@ -350,6 +353,7 @@ export interface GameState {
   lastDilemma?: string;
   relSeed?: number; // legt die Grundhaltungen der Länder zueinander fest
   relief?: Uint8Array; // Gelände, siehe Scenario
+  settled?: Uint8Array; // je Zelle: wie weit sich besetztes Land lebender Länder eingelebt hat (occupation.ts)
   cities?: City[];
   deposits?: [number, number][];
   trades?: Trade[];

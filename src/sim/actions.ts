@@ -53,7 +53,7 @@ import {
 import { cellDistance, neighbor } from './grid';
 import { NAVAL, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
-import type { Army, BuildingId, CourseId, GameState, GeneralTrait, MotionKind, OpId, ProjectId, Res, SpyOp, Stance, StrikeKind, UnitKind, War } from './types';
+import type { Army, BuildingId, CourseId, GameState, GeneralTrait, MotionKind, OccId, OpId, ProjectId, Res, SpyOp, Stance, StrikeKind, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { acceptDeal, disarmed, proposeTreaty, type Clause } from './treaty';
 import { answerUltimatum, sendUltimatum } from './ultimatum';
@@ -73,6 +73,7 @@ import { startSpy } from './spy';
 import { lobby, propose, vote } from './council';
 import { setStance, startOp } from './front';
 import { chooseAmbition } from './ambition';
+import { setOcc } from './occupation';
 import { setAid } from './crisis';
 import { swapMission } from './missions';
 import { inheritWonders, startWonder } from './wonders';
@@ -115,6 +116,7 @@ export type Command =
   | { t: 'swapMission'; i: number }
   | { t: 'ambition'; id: string }
   | { t: 'aid'; level: number }
+  | { t: 'occ'; id: OccId }
   | { t: 'stance'; ids: number[]; stance: Stance | '' }
   | { t: 'op'; op: OpId; ids?: number[]; target?: number }
   | { t: 'move'; ids: number[]; cell: number }
@@ -187,6 +189,11 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && swapMission(s, cmd.i);
     case 'ambition':
       return who === s.player && chooseAmbition(s, cmd.id);
+    case 'occ': {
+      const ok = setOcc(s, who, cmd.id);
+      if (ok) updateStats(s);
+      return ok;
+    }
     case 'aid':
       return setAid(s, who, cmd.level);
     case 'wonder':

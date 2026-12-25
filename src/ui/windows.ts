@@ -8,6 +8,7 @@ import {
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type UnitKind,
 } from '../sim';
 import { t } from './i18n';
+import { occupationHtml } from './occupation';
 import { ambitionHtml } from './goals';
 
 export const WINDOWS = ['research', 'cities', 'trade', 'state', 'military', 'spy', 'council', 'wonders', 'missions'] as const;
@@ -173,7 +174,7 @@ function state(c: WinCtx): string {
   }).join('');
   return `<div class="now"><b>${c.icon('Heart')}${esc(t('stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>${hint(c, t('stabHint'))}
     ${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}
-    <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}`;
+    <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}${occupationHtml(c)}`;
 }
 
 // ---------- Militär ----------

@@ -34,6 +34,7 @@ export function captureCell(s: GameState, cell: number, by: number): void {
   const prev = s.owner[cell];
   if (prev === by || s.terrain[cell] === 0) return;
   s.owner[cell] = by;
+  if (s.settled) s.settled[cell] = 0;
   s.ownerVersion++;
   if (prev === NONE) return;
   if (by === s.player) bump(s, 'cells');

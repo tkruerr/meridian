@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { OP_IDS, STANCE_IDS, applyCommand, citiesOf, clauseOptions, ultimatumOptions, createGame, loadGame, saveGame, tick, BUILDINGS, COURSE_IDS, MOTIONS, PROJECTS, SPY_OPS, TECHS, UNIT_KINDS, WONDERS, type Command, type StrikeKind } from '../src/sim';
+import { OCC_IDS, OP_IDS, STANCE_IDS, applyCommand, citiesOf, clauseOptions, ultimatumOptions, createGame, loadGame, saveGame, tick, BUILDINGS, COURSE_IDS, MOTIONS, PROJECTS, SPY_OPS, TECHS, UNIT_KINDS, WONDERS, type Command, type StrikeKind } from '../src/sim';
 
 it('Zufallsbefehle', () => {
   const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
@@ -36,7 +36,7 @@ it('Zufallsbefehle', () => {
           { t: 'improveRelations', target }, { t: 'independence' }, { t: 'guarantee', target }, { t: 'revokeGuarantee', target },
           { t: 'recruit', mercs: rnd(2) === 0 }, { t: 'invest' }, { t: 'rally' }, { t: 'build', project: PROJECTS[rnd(PROJECTS.length)] },
           { t: 'treaty', target, list: clauseOptions(s, p, target).filter(() => rnd(3) === 0) }, { t: 'ultimatum', target, what: ultimatumOptions(s, p, target)[0] ?? 'city:1' }, { t: 'answerUltimatum', target: s.ultimata?.find((u) => u.to === p)?.from ?? target, yes: rnd(2) === 0 },
-          { t: 'ambition', id: s.ambitionOffer?.[rnd(3)] ?? '' }, { t: 'aid', level: rnd(4) }, { t: 'op', op: OP_IDS[rnd(OP_IDS.length)], ids: own.map((a) => a.id), target }, { t: 'stance', ids: own.map((a) => a.id), stance: STANCE_IDS[rnd(STANCE_IDS.length)] },
+          { t: 'ambition', id: s.ambitionOffer?.[rnd(3)] ?? '' }, { t: 'aid', level: rnd(4) }, { t: 'occ', id: OCC_IDS[rnd(4)] }, { t: 'op', op: OP_IDS[rnd(OP_IDS.length)], ids: own.map((a) => a.id), target }, { t: 'stance', ids: own.map((a) => a.id), stance: STANCE_IDS[rnd(STANCE_IDS.length)] },
           { t: 'demandTribute', target }, { t: 'incite', target }, { t: 'answerTribute', target, pay: rnd(2) === 0 }, { t: 'annex', target },
           ...(army ? [{ t: 'move', ids: [army.id], cell: s.landCells[rnd(s.landCells.length)] } as Command, { t: 'auto', ids: [army.id], on: true } as Command,
             { t: 'split', id: army.id } as Command, { t: 'merge', ids: own.slice(0, 2).map((a) => a.id) } as Command, { t: 'disband', id: army.id } as Command] : []),

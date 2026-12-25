@@ -5,6 +5,7 @@
 
 import { ARMY_SIZE, INCITE_BONUS, INCITE_COST_DAYS, INCITE_DAYS, REL_INCITE, INTEGRATE_DAYS, REVOLT_BASE, REVOLT_GAP_DAYS, REVOLT_MIN_CELLS, REVOLT_WAR, REVOLT_WEARY, UNREST_DAYS, UNREST_GARRISON } from './balance';
 import { addRelation, allied, onWarDeclared, openWar } from './diplomacy';
+import { occOf } from './occupation';
 import { rand } from './rng';
 import { stability } from './mods';
 import { UNREST_BELOW } from './realm';
@@ -17,8 +18,8 @@ export const REVOLT_INTERVAL = 30;
 /** Wahrscheinlichkeit je Prüfung (alle 30 Tage), dass sich das eroberte Land `x` gegen `holder` erhebt. */
 export function revoltChance(s: GameState, holder: number): number {
   const h = s.countries[holder];
-  return REVOLT_BASE + REVOLT_WEARY * (h.weary ?? 0) + (enemiesOf(s, holder).length > 0 ? REVOLT_WAR : 0) +
-    ((h.incitedUntil ?? -1) > s.day ? INCITE_BONUS : 0) + Math.max(0, UNREST_BELOW - stability(s, holder)) / 800;
+  return (s.cities ? occOf(s, holder).revolt : 1) * (REVOLT_BASE + REVOLT_WEARY * (h.weary ?? 0) + (enemiesOf(s, holder).length > 0 ? REVOLT_WAR : 0) +
+    ((h.incitedUntil ?? -1) > s.day ? INCITE_BONUS : 0) + Math.max(0, UNREST_BELOW - stability(s, holder)) / 800);
 }
 
 /** Eroberte, noch nicht eingegliederte Länder, deren Kerngebiet `holder` großteils hält: dort kann es gären. */

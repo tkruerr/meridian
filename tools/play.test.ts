@@ -1,0 +1,57 @@
+// Eine Partie mit einem einfachen, aber vernünftigen Spieler (nicht Teil der normalen Tests):
+// TAG=DEU YEARS=6 npx vitest run --mode balance tools/play.test.ts  → play-<tag>.txt
+// Zeigt je Jahr Größe, Einkommen, Gold, freie Mittel und was dem Spieler passiert ist: Wo wird es langweilig oder unfair?
+import fs from 'node:fs';
+import { it } from 'vitest';
+import { buildScenario } from '../src/data/scenario';
+import { BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, isGive, ranking, recruitCost, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { defensePower, power } from '../src/sim/ai-diplomacy';
+
+it('Partie', () => {
+  const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
+  const tag = process.env.TAG ?? 'DEU', s = createGame(buildScenario(rd('modern'), rd('modern-extras')), Number(process.env.SEED ?? 1)), out: string[] = [];
+  const p = (s.player = s.countries.findIndex((c) => c.tag === tag)), k = s.countries[p];
+  let n: Record<string, number> = {}, idle = 0;
+  const do_ = (c: Parameters<typeof applyCommand>[2]) => { const ok = applyCommand(s, p, c); if (ok) n['b:' + c.t] = (n['b:' + c.t] ?? 0) + 1; return ok; };
+  for (let d = 1; d <= 365 * Number(process.env.YEARS ?? 6) && k.alive; d++) {
+    tick(s);
+    let hit = false;
+    for (const e of s.events as unknown as Record<string, unknown>[]) if (Object.values(e).includes(p) && !['trade', 'relationsImproved'].includes(e.type as string)) { const q = e.type + (e.phase ? ':' + e.phase : ''); n[q] = (n[q] ?? 0) + 1; hit = true; }
+    if (!hit) idle++;
+    if (d % 5) continue;
+    const st = s.stats[p], foes = enemiesOf(s, p);
+    if (s.dilemma) do_({ t: 'dilemma', opt: s.day % 2 });
+    if (s.ambitionOffer?.length) do_({ t: 'ambition', id: s.ambitionOffer[0] });
+    if ((k.occ ?? 'normal') !== 'settle') do_({ t: 'occ', id: 'settle' });
+    if (s.crisis?.kind === 'climate') do_({ t: 'aid', level: 1 });
+    if (!k.research) for (const x of TECHS) if (do_({ t: 'research', id: x.id })) break;
+    if (canRally(s, p) && (k.weary ?? 0) > 0.3) do_({ t: 'rally' });
+    const want = foes.length ? 1.0 : 0.6;
+    while (st.upkeep < want * st.income && k.treasury > 2 * recruitCost(s, p) && do_({ t: 'recruit' }));
+    if (canInvest(s, p) && !foes.length) do_({ t: 'invest' });
+    for (const i of citiesOf(s, p)) for (const b of BUILDINGS) if (buildBlock(s, p, i, b) === '') do_({ t: 'city', city: i, b });
+    if (!k.building) for (const x of PROJECTS) if (do_({ t: 'build', project: x })) break;
+    const ids = s.armies.filter((a) => a.owner === p && !a.auto).map((a) => a.id);
+    if (foes.length && ids.length) do_({ t: 'auto', ids, on: true });
+    for (const e of foes) {
+      if (d % 30 || treatyBudget(s, p, e) < 30) continue;
+      const list: Clause[] = [];
+      for (const c of clauseOptions(s, p, e).filter((c) => !isGive(c))) if (treatyRest(s, p, e, [...list, c]) >= 0) list.push(c);
+      do_({ t: 'treaty', target: e, list });
+    }
+    if (!foes.length && d % 60 === 0 && k.threat < 35 && (k.weary ?? 0) < 0.2) {
+      const nb = st.neighbors.filter((x) => canDeclareWar(s, p, x)).sort((a, b) => defensePower(s, a) - defensePower(s, b))[0];
+      if (nb !== undefined) {
+        const u = ultimatumOptions(s, p, nb).find((c) => ultimatumAnswer(s, p, nb, c).ok);
+        if (!(u && do_({ t: 'ultimatum', target: nb, what: u })) && defensePower(s, nb) < 0.6 * power(s, p) && !atWar(s, p, nb)) do_({ t: 'declareWar', target: nb });
+      }
+    }
+    if (d % 365 === 0) {
+      const amb = s.ambition ? `${s.ambition.id} ${ambitionProgress(s).have}/${ambitionProgress(s).goal}` : '-';
+      out.push(`Jahr ${d / 365}: Platz ${ranking(s).findIndex((x) => (typeof x === 'number' ? x : (x as { id: number }).id) === p) + 1}, ${st.cells} Felder, Eink. ${st.income.toFixed(2)} Unterh. ${st.upkeep.toFixed(2)} Gold ${Math.round(k.treasury)} (${Math.round(k.treasury / Math.max(0.01, st.income))} Tage), Stab ${Math.round(k.stab ?? 60)} müde ${(k.weary ?? 0).toFixed(2)} Bedr. ${Math.round(k.threat)}, Kriege ${foes.length}, ruhige Tage ${idle}, Ziel ${amb}, Vorteile ${k.perks ?? '-'}\n   ${JSON.stringify(n)}`);
+      n = {}; idle = 0;
+    }
+  }
+  out.push(k.alive ? 'lebt' : `untergegangen an Tag ${s.day}`);
+  fs.writeFileSync(`play-${tag}.txt`, out.join('\n') + '\n');
+}, 600000);
