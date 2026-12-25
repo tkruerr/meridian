@@ -14,6 +14,8 @@ import { TerrainLayer } from './terrain';
 import { FROM, bridges, drawRivers, riverLines, type River } from './rivers';
 import { drawTroops } from './troops';
 import { RIVER_NAMES } from '../data/rivers';
+import { LAKE_NAMES } from '../data/lakes';
+import { crossings, drawLakes, inLake, lakeShapes, type Lake } from './lakes';
 import { TRAFFIC_ZOOM, drawTraffic } from './traffic';
 import { PEAKS, PEAK_NAME_ZOOM, PEAK_ZOOM, drawPeak, peakAt } from './peaks';
 import { BERGS, SEA_ZOOM, WHALES, drawBerg, drawWhale, seaAt } from './sealife';
@@ -170,6 +172,9 @@ export class MapView {
   private frameZoom = 0;
   private roads: Road[] | null = null;
   private riverG = new Graphics();
+  private lakeG = new Graphics();
+  private lakes: Lake[] | null = null;
+  private ferries: Map<number, ReturnType<typeof crossings>> | null = null;
   private rivers: River[] | null = null;
   private riverNames = new Container();
   private riverLang = '';
@@ -237,7 +242,7 @@ export class MapView {
 
     this.land = new TerrainLayer(s, CELL, this.app.renderer.name === 'canvas');
     this.seaLabels.alpha = 0.5;
-    this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.lifeG, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.peakG, this.peakNames, this.cityG, this.caravanG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.airG, this.markG, this.orbitG);
+    this.viewport.addChild(this.land.mesh, this.riverG, this.lakeG, this.frameG, this.seaLabels, this.lifeG, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.peakG, this.peakNames, this.cityG, this.caravanG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.airG, this.markG, this.orbitG);
     this.viewport.addChildAt(this.landLabels, this.viewport.getChildIndex(this.frontG));
     this.viewport.addChildAt(this.brandBox, this.viewport.getChildIndex(this.armyG));
     this.applyQuality();
@@ -355,13 +360,14 @@ export class MapView {
   /** Flüsse nur neu zeichnen, wenn sich Zoom oder Ausschnitt spürbar geändert haben. */
   private drawRivers(): void {
     this.riverG.visible = !this.low; this.riverG.alpha = this.mode === 'political' ? 1 : 0.5;
-    if (this.low) return;
+    this.lakeG.alpha = this.mode === 'political' || this.mode === 'terrain' ? 1 : 0.75;
     const v = this.viewport, scale = v.scale.x, vb = v.getVisibleBounds(), box = this.riverBox;
     const inside = vb.x >= box.x && vb.y >= box.y && vb.x + vb.width <= box.x + box.width && vb.y + vb.height <= box.y + box.height;
     if (inside && Math.abs(Math.log(scale / (this.riverScale || 1e-9))) < 0.12) return;
     this.riverScale = scale; this.riverDraw++;
     this.riverBox = { x: vb.x - vb.width * 0.3, y: vb.y - vb.height * 0.3, width: vb.width * 1.6, height: vb.height * 1.6 };
-    drawRivers(this.riverG, (this.rivers ??= riverLines(CELL)), scale, this.riverBox);
+    drawLakes(this.lakeG, (this.lakes ??= lakeShapes(CELL)), scale, this.riverBox);
+    if (!this.low) drawRivers(this.riverG, (this.rivers ??= riverLines(CELL)), scale, this.riverBox);
   }
 
   /** Flussnamen, entlang des Laufs geneigt. Texte entstehen erst, wenn sie zum ersten Mal im Bild sind. */
@@ -370,10 +376,12 @@ export class MapView {
     box.visible = !this.low && (this.mode === 'political' || this.mode === 'terrain') && scale >= 1.5;
     if (!box.visible) return;
     const lang = document.documentElement.lang === 'en' ? 'en' : 'de', vb = v.getVisibleBounds();
-    if (this.riverLang !== lang) { this.riverLang = lang; box.removeChildren().forEach((c) => c.destroy()); for (let i = 0; i < RIVER_NAMES.length; i++) box.addChild(new Container()); }
+    if (this.riverLang !== lang) { this.riverLang = lang; box.removeChildren().forEach((c) => c.destroy()); for (let i = 0; i < RIVER_NAMES.length + LAKE_NAMES.length; i++) box.addChild(new Container()); }
+    const lakes = (this.lakes ??= lakeShapes(CELL));
     RIVER_NAMES.forEach(([rank, x, y, turn, de, en], i) => {
       const c = box.children[i], px = x * CELL, py = y * CELL, from = rank <= 3 ? 1.5 : rank <= 5 ? 2 : 2.6;
       c.visible = scale >= from && px > vb.x - 60 && px < vb.x + vb.width + 60 && py > vb.y - 60 && py < vb.y + vb.height + 60;
+      if (c.visible && inLake(lakes, px, py)) c.visible = false; // im See steht dessen eigener Name
       if (!c.visible) return;
       if (!c.children.length) {
         const tx = new Text({ text: lang === 'en' ? en : de, style: { fontFamily: MAP_FONT, fontStyle: 'italic', fontSize: 28, fill: 0x1d5a78, letterSpacing: 2.5, stroke: { color: 0xf4efe3, width: 5, join: 'round', alpha: 0.55 } } });
@@ -382,6 +390,20 @@ export class MapView {
       }
       c.scale.set((0.46 * Math.min(1.35, 0.8 + 0.12 * scale)) / scale);
       c.alpha = Math.min(1, (scale - from) / 0.4 + 0.2);
+    });
+    // Seenamen stehen im Wasser und erscheinen, sobald sie hineinpassen
+    LAKE_NAMES.forEach(([x, y, turn, long, de, en], i) => {
+      const c = box.children[RIVER_NAMES.length + i], px = x * CELL, py = y * CELL, name = lang === 'en' ? en : de, size = 0.42 * Math.min(1.35, 0.8 + 0.12 * scale);
+      const fits = (long * CELL * scale) / (name.length * 15.5 * size);
+      c.visible = fits > 1 && px > vb.x - 60 && px < vb.x + vb.width + 60 && py > vb.y - 60 && py < vb.y + vb.height + 60;
+      if (!c.visible) return;
+      if (!c.children.length) {
+        const tx = new Text({ text: name, style: { fontFamily: MAP_FONT, fontStyle: 'italic', fontSize: 28, fill: 0xd5e8ee, letterSpacing: 2.5 } });
+        tx.anchor.set(0.5);
+        c.addChild(tx); c.position.set(px, py); c.rotation = turn;
+      }
+      c.scale.set(size / scale);
+      c.alpha = Math.min(0.9, (fits - 1) / 0.25 + 0.2);
     });
   }
 
@@ -448,7 +470,7 @@ export class MapView {
       if (w === undefined) { w = false; for (let i = 0; i < n && !w; i++) w = !!s.warMatrix[o * n + i]; busy.set(o, w); }
       return w;
     };
-    drawTraffic(g, this.roads, 1 / scale, this.calm.matches ? 40 : performance.now() / 1000, this.viewport.getVisibleBounds(), war);
+    drawTraffic(g, this.roads, 1 / scale, this.calm.matches ? 40 : performance.now() / 1000, this.viewport.getVisibleBounds(), war, (x, y) => inLake((this.lakes ??= lakeShapes(CELL)), x, y));
   }
 
   /** Straßen zwischen benachbarten Städten, einmal berechnet. */
@@ -464,14 +486,21 @@ export class MapView {
     this.roads ??= roadNet(s, CELL);
     const u = 1 / scale, a = Math.min(1, (scale - ROAD_ZOOM) / 0.8), box = this.riverBox;
     const near = (x: number, y: number, pad = 0) => x > box.x - pad && x < box.x + box.width + pad && y > box.y - pad && y < box.y + box.height + pad;
-    const roads = this.roads.filter(([x, y]) => near(x, y, 26 * CELL));
+    const shapes = (this.lakes ??= lakeShapes(CELL)), ferries = (this.ferries ??= new Map(this.roads.map((r, i) => [i, crossings(shapes, r)] as const).filter(([, c]) => c)));
+    const seen = this.roads.map((r, i) => ({ r, over: ferries.get(i) })).filter(({ r: [x, y] }) => near(x, y, 26 * CELL)), roads = seen.filter((q) => !q.over).map((q) => q.r);
+    const parts = seen.flatMap((q) => q.over ?? []);
     for (const [color, width, alpha] of [[INK, 3.4, 0.2], [0xe9dfc6, 1.5, 0.42]] as const) {
       for (const [x0, y0, mx, my, x1, y1] of roads) g.moveTo(x0, y0).quadraticCurveTo(mx, my, x1, y1);
+      for (const { wet, pts } of parts) if (!wet) { g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); }
       g.stroke({ color, width: width * u, alpha: alpha * a, cap: 'round' });
     }
+    // Über einen See führt eine gestrichelte Fährlinie
+    let dashes = 0;
+    for (const { wet, pts } of parts) if (wet) for (let i = 0; i + 3 < pts.length; i += 4) { g.moveTo(pts[i], pts[i + 1]).lineTo(pts[i + 2], pts[i + 3]); dashes++; }
+    if (dashes) g.stroke({ color: 0xd5e8ee, width: 1.1 * u, alpha: 0.5 * a });
     if (scale < 1.8) return;
     // Brücken: Fahrbahn mit zwei hellen Geländern
-    this.bridges ??= bridges((this.rivers ??= riverLines(CELL)), this.roads);
+    this.bridges ??= bridges((this.rivers ??= riverLines(CELL)), this.roads).filter(([x, y]) => !inLake((this.lakes ??= lakeShapes(CELL)), x, y));
     const l = 6 * u, h = 2.3 * u, fade = Math.min(1, (scale - 1.8) / 0.5);
     const spans = this.bridges.filter(([x, y, , rank]) => scale > FROM[rank] * 1.15 && near(x, y));
     for (const [x, y, q] of spans) { const c = Math.cos(q) * l, d = Math.sin(q) * l; g.moveTo(x - c, y - d).lineTo(x + c, y + d); }

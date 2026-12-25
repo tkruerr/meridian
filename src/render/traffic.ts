@@ -13,8 +13,8 @@ export function onRoad([x0, y0, mx, my, x1, y1]: Road, k: number): [number, numb
   return [o * o * x0 + 2 * o * k * mx + k * k * x1, o * o * y0 + 2 * o * k * my + k * k * y1, Math.atan2(dy, dx)];
 }
 
-/** war: führt das Land an dieser Stelle Krieg? u ist ein Bildpunkt in Weltkoordinaten. */
-export function drawTraffic(g: Graphics, roads: Road[], u: number, time: number, view: View, war: (x: number, y: number) => boolean): number {
+/** war: führt das Land an dieser Stelle Krieg? lake: Über einen See setzt der Wagen mit der Fähre. u ist ein Bildpunkt in Weltkoordinaten. */
+export function drawTraffic(g: Graphics, roads: Road[], u: number, time: number, view: View, war: (x: number, y: number) => boolean, lake: (x: number, y: number) => boolean = () => false): number {
   const fade = Math.min(1, (1 / u - TRAFFIC_ZOOM) / 0.6), s = u * Math.min(1.5, 0.75 + 0.1 / u);
   let n = 0;
   roads.forEach((r, i) => {
@@ -28,12 +28,20 @@ export function drawTraffic(g: Graphics, roads: Road[], u: number, time: number,
         if (k0 < 0.04 || k0 > 0.96) continue; // in der Stadt nicht zu sehen
         const k = back ? 1 - k0 : k0, [x, y, w] = onRoad(r, k);
         if (x < view.x || y < view.y || x > view.x + view.width || y > view.y + view.height) continue;
-        truck(g, x, y, back ? w + Math.PI : w, s, army ? 0x5f6b45 : PAINT[Math.floor(seed * 97) % PAINT.length], army, fade);
+        (lake(x, y) ? ferry : truck)(g, x, y, back ? w + Math.PI : w, s, army ? 0x5f6b45 : PAINT[Math.floor(seed * 97) % PAINT.length], army, fade);
         n++;
       }
     }
   });
   return n;
+}
+
+/** Fähre von oben: spitzer Bug, Wagen auf dem Deck, Kielwasser. */
+function ferry(g: Graphics, px: number, py: number, w: number, s: number, color: number, army: boolean, alpha: number): void {
+  const c = Math.cos(w), n = Math.sin(w), at = (p: number[]) => p.map((_, i, v) => (i % 2 ? py + (v[i - 1] * n + v[i] * c) * s : px + (v[i] * c - v[i + 1] * n) * s));
+  g.poly(at([-6, -2, -15, -5, -15, 5, -6, 2])).fill({ color: 0xd5e8ee, alpha: 0.28 * alpha });
+  g.poly(at([-7, -3.2, 4.5, -3.2, 8.5, 0, 4.5, 3.2, -7, 3.2])).fill({ color: army ? 0x6d7780 : IVORY, alpha }).stroke({ color: INK, width: 0.8 * s, alpha });
+  g.poly(at([-5, -1.7, 1, -1.7, 1, 1.7, -5, 1.7])).fill({ color, alpha }).stroke({ color: INK, width: 0.5 * s, alpha });
 }
 
 /** Von oben gesehen, Ladefläche hinten, Führerhaus vorn; fährt rechts. */
