@@ -11,6 +11,7 @@ import { checkVictory } from './victory';
 import { defendStep, flipStep, battleStep, moveStep, siegeStep } from './war';
 import { teleportHome } from './actions';
 import { projectStep } from './projects';
+import { yearStep } from './year';
 import { showdownStep } from './showdown';
 import { loanStep } from './loan';
 import { tributeStep } from './tribute';
@@ -93,6 +94,7 @@ function worldSteps(s: GameState): void {
   if (s.day % 10 === 5) tradeStep(s);
   loanStep(s);
   showdownStep(s);
+  yearStep(s);
   if (s.day % BLOCKADE_INTERVAL === 0) blockadeStep(s);
   spyStep(s);
   councilStep(s);

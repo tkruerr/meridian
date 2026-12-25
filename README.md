@@ -142,6 +142,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Epochen** (Fenster „Aufträge“): Alle vier Jahre vergleicht sich die Welt in Macht, Aufschwung, Wissen, Ansehen und Baukunst. Der Beste trägt den Titel samt Vorteil bis zur nächsten Epoche. Im ersten Jahr wählst du einen Schwerpunkt: Unter den ersten fünf wird daraus ein bleibendes Erbe, hinter Platz 25 verlierst du Stabilität. Jedes Erbe gibt es nur einmal.
 
+**Jahresbilanz:** Einmal im Jahr siehst du, wie dein Land im Vergleich zum Vorjahr dasteht, und gibst eine Losung für zwölf Monate aus: mehr Einkommen, Stabilität, Verteidigung oder Forschung. Dieselbe Losung geht nie zweimal hintereinander.
+
 **Machtproben:** Etwa alle ein bis zwei Jahre gerätst du mit einem Rivalen aneinander: ein Zwischenfall an der Grenze, ein Handelsstreit oder das Ringen um ein drittes Land. In bis zu drei Runden erhöhst du den Einsatz, bietest einen Kompromiss an oder gibst nach. Die Chance siehst du nur grob, Kundschafter zeigen sie genau und verraten, ob der Rivale blufft. Bleiben beide bis zuletzt hart, gibt es Krieg.
 
 **Kredite:** Im Fenster „Handel“ leihst du dir Gold bei reichen Ländern und zahlst es zwei Jahre lang mit Zinsen zurück. Gute Beziehungen senken den Zins. Wer die Zahlung einstellt oder seinen Geldgeber angreift, verliert Ansehen und Stabilität und bekommt drei Jahre lang nichts mehr. Du kannst auch selbst verleihen: Das bringt Zinsen und Freunde, ist aber verloren, wenn der Schuldner pleitegeht oder fällt.
@@ -238,6 +240,8 @@ Jedes Land hat außerdem einen eigenen Spielstil, der die ganze Partie gilt und 
 Viele Länder haben einen Erzrivalen in der Nachbarschaft (`src/sim/rival.ts`). Gegen ihn planen sie eher Krieg, spionieren ihn aus und verbünden sich mit dessen Nachbarn. Wird das Verhältnis besser, endet die Rivalität. Betrachtet dich ein Land als Erzrivalen, bekommst du eine Meldung.
 
 Verbündete stehen dir bei einem Angriff auf dich von selbst bei. In einen Krieg, den du begonnen hast, treten sie nur auf Bitte ein (Länderfenster des Verbündeten, `src/sim/plea.ts`). Sie prüfen Beziehung, eigene Kriege, Entfernung und Aussicht auf Sieg und nennen den Grund für ein Nein. Bots bitten sich auch untereinander, und höchstens einmal im Jahr bittet ein Verbündeter dich.
+
+Bündnisse mit Bots halten nicht ewig: Nach drei Jahren prüfen sie einmal im Jahr, ob es noch einen gemeinsamen Gegner, eine alte Freundschaft oder eine Gefahr gibt. Wenn nicht, kündigen sie womöglich; danach gilt ein Jahr Waffenstillstand.
 
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 

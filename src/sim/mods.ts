@@ -1,6 +1,7 @@
 // Boni eines Landes aus Technologien, Staatskurs, Steuern, Wehrform, Weltwundern und Weltrat an einer Stelle.
 // Alle Werte sind Zuschläge (0 = nichts, 0.1 = +10 %) und werden einmal am Tag neu berechnet.
 
+import { mottoFx } from './year';
 import { eachEraFx } from './era';
 import { factionFx } from './faction';
 import { eachRoleFx } from './role';
@@ -102,6 +103,8 @@ export function refreshMods(s: GameState): void {
     add(m, all);
   }
   if (s.factions && s.countries[s.player]?.alive) for (const fx of factionFx(s)) add(list[s.player], fx);
+  const motto = mottoFx(s);
+  if (motto && s.countries[s.player]?.alive) add(list[s.player], motto);
   if (s.era) eachEraFx(s, (c, fx) => add(list![c], fx));
   if (s.cities) eachRoleFx(s, (c, fx) => add(list![c], fx));
 }
