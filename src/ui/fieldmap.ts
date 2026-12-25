@@ -3,7 +3,7 @@
 import { beachArmies, beachGuard, foundSites, isYoung, type GameState, type SiteKind } from '../sim';
 import { cellDistance } from '../sim/grid';
 import { type Post } from './staff';
-import { atWar } from '../sim';
+import { atWar, enemiesOf } from '../sim';
 import { BLUE, cellsFrame, edge, INK, label, PW, RED, sheet, type Ctx } from './planmap';
 
 const PH = 290, INLAND = 34; // so weit darf die feindliche Hauptstadt vom Strand entfernt sein, um noch ins Bild zu kommen
@@ -105,7 +105,7 @@ function unitSign(g: Ctx, x: number, y: number, kind: string, fill: string, w = 
 /** Stabskarte: eigene Standorte blau, Feinde rot, Marschwege als Pfeile. `spots` sind die Plätze der Standorte in Prozent der Bildgröße. */
 export function staffMap(s: GameState, list: Post[], lang: 'de' | 'en'): { url: string; spots: [number, number][] } {
   const p = s.player, foes = s.armies.filter((a) => atWar(s, p, a.owner)), cap = s.countries[p].capital, first = list[0];
-  const near = foes.filter((a) => cellDistance(a.cell, first.cell, s.W) < 26), foe = near.length ? near[0].owner : -9;
+  const near = foes.filter((a) => cellDistance(a.cell, first.cell, s.W) < 26), foe = new Set(enemiesOf(s, p));
   const f = cellsFrame(s.W, s.H, [...list.map((x) => x.cell), ...list.filter((x) => x.to >= 0 && cellDistance(x.to, x.cell, s.W) < 30).map((x) => x.to), ...near.map((a) => a.cell), ...(cellDistance(cap, first.cell, s.W) < 42 ? [cap] : [])], PH), q = PW / f.w;
   // Standorte, die im Bild übereinander lägen, rücken auseinander
   const at: [number, number][] = [];
@@ -115,17 +115,17 @@ export function staffMap(s: GameState, list: Post[], lang: 'de' | 'en'): { url: 
     for (let i = 0; i < 24; i++) { const r = i ? 30 + Math.floor((i - 1) / 8) * 24 : 0, a = (i * Math.PI) / 4, z: [number, number] = [Math.max(28, Math.min(PW - 28, X + Math.cos(a) * r)), Math.max(24, Math.min(PH - 24, Y + Math.sin(a) * r))]; if (!i) best = z; if (at.every(([u, v]) => Math.abs(u - z[0]) > 46 || Math.abs(v - z[1]) > 34)) { best = z; break; } }
     at.push(best);
   }
-  const key = ['staff', s.scenarioId, p, foe, s.ownerVersion, lang, cap, list.map((x) => `${x.cell}:${x.to}:${Object.keys(x.kinds).join('')}`).join('.'), near.map((a) => a.cell).join('.')].join('|');
+  const key = ['staff', s.scenarioId, p, [...foe].join('+'), s.ownerVersion, lang, cap, list.map((x) => `${x.cell}:${x.to}:${Object.keys(x.kinds).join('')}`).join('.'), near.map((a) => a.cell).join('.')].join('|');
   const url = keep(key, () => {
-    const { g, cv, pos } = sheet(s, f, foe, PH), taken: [number, number][] = [...at];
+    const { g, cv, pos } = sheet(s, f, foe, PH), taken: [number, number, number][] = at.map(([x, y]) => [x, y, 24]);
     const red = new Map<number, string>(); for (const a of near) red.set(a.cell, a.kind ?? 'inf');
-    const reds = [...red].map(([cell, kind]) => ({ kind, at: pos(cell) })); taken.push(...reds.map((r) => r.at));
-    const show = (s.cities ?? []).filter((c) => s.owner[c.cell] === p || s.owner[c.cell] === foe).sort((a, b) => Number(b.cell === cap) - Number(a.cell === cap) || b.pop - a.pop);
+    const reds = [...red].map(([cell, kind]) => ({ kind, at: pos(cell) })); taken.push(...reds.map((r): [number, number, number] => [...r.at, 22]));
+    const show = (s.cities ?? []).filter((c) => s.owner[c.cell] === p || foe.has(s.owner[c.cell])).sort((a, b) => Number(b.cell === cap) - Number(a.cell === cap) || b.pop - a.pop);
     for (const c of show) {
       const [x, y] = pos(c.cell); if (x < 8 || y < 8 || x > PW - 8 || y > PH - 8) continue;
       if (c.cell === cap) star(g, x, y, 11); else { g.fillStyle = INK; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); }
-      const dy = [30, -16, 44, -30].find((d) => y + d < PH - 10 && y + d > 24 && taken.every(([X, Y]) => Math.abs(X - x) > 72 || Math.abs(Y - y - d + 6) > 30));
-      if (dy !== undefined) { label(g, c[lang], x, y + dy, 23); taken.push([x, y + dy - 6]); }
+      const half = c[lang].length * 6.2 + 5, dy = [30, -16, 44, -30].find((d) => y + d < PH - 10 && y + d > 24 && taken.every(([X, Y, w]) => Math.abs(X - x) > w + half || Math.abs(Y - y - d + 6) > 30));
+      if (dy !== undefined) { label(g, c[lang], x, y + dy, 23); taken.push([x, y + dy - 6, half]); }
     }
     list.forEach((x, i) => { if (x.to >= 0) { const b = pos(x.to), L = Math.hypot(b[0] - at[i][0], b[1] - at[i][1]); if (L > 34) pen(g, at[i], b, 5, BLUE, false); } });
     for (const r of reds) unitSign(g, r.at[0], r.at[1], r.kind, REDFILL, 34);

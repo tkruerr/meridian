@@ -35,7 +35,7 @@ export interface Frame { x: number; y: number; w: number; h: number }
 export type Ctx = CanvasRenderingContext2D;
 const canvas = (width: number, height: number) => Object.assign(document.createElement('canvas'), { width, height });
 /** Papier, Meer, Küsten und Grenzen. Länder: `foe` rötlich, das eigene grün, übrige wie Papier; `gain` golden und `loss` rot schraffiert. */
-export function sheet(s: GameState, f: Frame, foe: number, ph: number, gain?: Set<number>, loss?: Set<number>): { g: Ctx; cv: HTMLCanvasElement; pos: (cell: number) => [number, number] } {
+export function sheet(s: GameState, f: Frame, foe: number | Set<number>, ph: number, gain?: Set<number>, loss?: Set<number>): { g: Ctx; cv: HTMLCanvasElement; pos: (cell: number) => [number, number] } {
   const q = PW / f.w, at = (cx: number, cy: number) => (f.y + cy) * s.W + (((f.x + cx) % s.W) + s.W) % s.W;
   const pos = (cell: number): [number, number] => { let dx = (cell % s.W) - f.x; if (dx < -s.W / 2) dx += s.W; else if (dx > s.W * 0.75) dx -= s.W; return [(dx + 0.5) * q, (Math.floor(cell / s.W) - f.y + 0.5) * q]; };
   const cv = canvas(PW, ph), g = cv.getContext('2d', { willReadFrequently: true })!;
@@ -46,7 +46,7 @@ export function sheet(s: GameState, f: Frame, foe: number, ph: number, gain?: Se
     g.clearRect(0, 0, PW, ph); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(m, -q, -q, (f.w + 2) * q, (f.h + 2) * q);
     return g.getImageData(0, 0, PW, ph).data;
   };
-  const land = mask((c) => !!s.terrain[c]), his = mask((c) => s.owner[c] === foe), my = mask((c) => s.owner[c] === s.player), plus = gain?.size ? mask((c) => gain.has(c)) : null, minus = loss?.size ? mask((c) => loss.has(c)) : null;
+  const land = mask((c) => !!s.terrain[c]), his = mask((c) => (typeof foe === 'number' ? s.owner[c] === foe : foe.has(s.owner[c]))), my = mask((c) => s.owner[c] === s.player), plus = gain?.size ? mask((c) => gain.has(c)) : null, minus = loss?.size ? mask((c) => loss.has(c)) : null;
   const img = g.createImageData(PW, ph), d = img.data, kind = new Uint8Array(PW * ph);
   for (let i = 0; i < kind.length; i++) { const a = i * 4 + 3; kind[i] = land[a] < 128 ? 0 : plus && plus[a] > 127 ? 4 : minus && minus[a] > 127 ? 5 : his[a] > 127 ? 2 : my[a] > 127 ? 3 : 1; }
   const COL = [[171, 187, 180], [222, 207, 170], [214, 148, 112], [154, 178, 138], [232, 186, 72], [190, 72, 58]];
