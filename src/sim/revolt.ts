@@ -10,7 +10,7 @@ import { rand } from './rng';
 import { stability } from './mods';
 import { UNREST_BELOW } from './realm';
 import { relocateCapital } from './war';
-import { enemiesOf, updateGeography, updateStats } from './state';
+import { heldCells, enemiesOf, updateGeography, updateStats } from './state';
 import { NONE as NO_ONE, type GameState } from './types';
 
 const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
@@ -31,13 +31,9 @@ export function restlessLands(s: GameState, holder: number): number[] {
   let any = false;
   for (const x of s.countries) if (!x.alive && x.fellOn !== undefined && s.day - x.fellOn < INTEGRATE_DAYS) { open[x.id] = 1; any = true; }
   if (!any) return [];
-  const cnt = new Int32Array(n);
-  for (let k = 0; k < s.landCells.length; k++) {
-    const i = s.landCells[k], c = s.core[i];
-    if (c >= 0 && c < n && open[c] && s.owner[i] === holder) cnt[c]++;
-  }
+  const held = heldCells(s);
   const out: number[] = [];
-  for (let c = 0; c < n; c++) if (cnt[c] >= REVOLT_MIN_CELLS) out.push(c);
+  for (let c = 0; c < n; c++) if (open[c] && held[c * n + holder] >= REVOLT_MIN_CELLS) out.push(c);
   return out;
 }
 
