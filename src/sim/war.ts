@@ -26,6 +26,7 @@ import { fortAt, onCityTaken } from './cities';
 import { isCut, routMorale } from './front';
 import { bump } from './counters';
 import { mods } from './mods';
+import { depotFactor } from './role';
 import { attackFactor, COMBINED_ARMS, damageTaken, genBonus, isFleet, matchup, speedFactor, unit, XP_PER_DAY } from './units';
 import { atWar, findWar, isCore } from './state';
 import { NONE, type Army, type GameState } from './types';
@@ -326,7 +327,7 @@ export function battleStep(s: GameState): void {
   for (const a of s.armies) {
     if (a.battle) continue;
     const home = s.owner[a.cell] === a.owner || isFleet(a);
-    a.morale = Math.min(1, a.morale + (home ? 0.04 : 0.015) * (a.sup ?? 1));
+    a.morale = Math.min(1, a.morale + (home ? 0.04 : 0.015) * depotFactor(s, a) * (a.sup ?? 1));
   }
   // Rückzug bei gebrochener Moral
   for (const a of s.armies) {

@@ -8,7 +8,7 @@ import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
 import { createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers } from 'lucide';
 import { loadScenario } from './data/scenario';
-import { MapView, MAP_MODES, armySpot, armyRadius, CELL, DIPLO, HEAT, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
+import { MapView, MAP_MODES, armySpot, armyRadius, CELL, DIPLO, HEAT, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
@@ -137,7 +137,7 @@ let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-25h';
+const NEWS_ID = '2026-12-25i';
 const NEWS = ['newsBots', 'newsMap', 'newsArt', 'newsLook', ...Array.from({ length: 9 }, (_, i) => 'news' + i)];
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
@@ -261,6 +261,11 @@ function bulletin(e: GameEvent, p: number): void {
   else if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('dawn', t('bl_peace', { c: name(c) }), t('bl_peaceText'), [p, c], false); }
   else if (e.type === 'crisis') show(e.phase === 'won' ? 'dawn' : e.kind === 'climate' ? 'sea' : e.kind === 'hegemon' ? 'air' : 'land', `${t('crisis')}: ${t('cr_' + e.kind)}`, t(e.phase === 'start' ? 'bl_crisis' : e.phase === 'won' ? 'bl_crisisWon' : 'bl_crisisLost'), e.arg >= 0 ? [e.arg] : [], e.phase !== 'won');
   else if (e.type === 'ambition' && e.phase === 'won' && e.id) show('dawn', t('an_' + e.id), t('bl_ambition'), [p], false);
+  else if (e.type === 'league' && (e.phase === 'found' || e.phase === 'union') && (e.by === p || e.country === p || leagueOf(s, p)?.members.includes(e.by))) {
+    const l = leagueOf(s, e.by);
+    if (e.phase === 'found') show('dawn', t('lgName', { c: name(e.by) }), t('bl_league'), l?.members ?? [e.by], false);
+    else if (e.by === p) show('dawn', t('bl_union', { c: name(e.country) }), t('bl_unionText'), [p, e.country], false);
+  }
   else if (e.type === 'strike' && e.kind === 'nuke' && !e.shot) show('air', t('bl_nuke', { c: name(e.on) }), t('bl_nukeText', { c: name(e.by) }), [e.by, e.on], true);
 }
 function capitalName(c: number): string {
@@ -359,6 +364,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'annexed': key = 'ev_annexed'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'good' : ''; break;
       case 'tech': if (e.country === p) { key = 'ev_tech'; keys = { tech: 'tech_' + e.tech }; cls = 'good'; } break;
       case 'cityBuilt': if (e.country === p) { key = 'ev_cityBuilt'; keys = { b: 'b_' + e.b }; raw = { n: String(e.level), city: `city:${e.city}` }; cls = 'good'; } break;
+      case 'roleTaken': if (e.by === p || e.from === p) { key = e.by === p ? 'ev_roleTaken' : 'ev_roleLost'; keys = { r: 'ro_' + e.role }; ids = { by: e.by }; raw = { city: `city:${e.city}`, v: fmt(e.gold) }; cls = e.by === p ? 'good' : 'bad'; } break;
       case 'cityTaken': if (e.by === p || e.from === p) { key = e.by === p ? 'ev_cityTaken' : 'ev_cityLost'; ids = { by: e.by }; raw = { city: `city:${e.city}` }; cls = e.by === p ? 'good' : 'bad'; } break;
       case 'wonder': key = e.done ? 'ev_wonderDone' : 'ev_wonderStart'; ids = { c: e.country }; keys = { w: 'wo_' + e.wonder }; cls = e.country === p ? 'good' : ''; break;
       case 'wonderLost': if (e.country === p) { key = 'ev_wonderLost'; ids = { by: e.by }; keys = { w: 'wo_' + e.wonder }; cls = 'bad'; } break;
@@ -1308,7 +1314,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'tribute': return (e.from === p || e.to === p) && e.paid;
     case 'project': return e.country === p && e.done;
     case 'wonder': return e.country === p && e.done;
-    case 'cityTaken': return e.by === p || e.from === p;
+    case 'cityTaken': case 'roleTaken': return e.by === p || e.from === p;
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
@@ -1398,6 +1404,7 @@ function mapLegend(): string {
   const chip = (c: readonly number[], text: string) => `<span><span class="flag" style="background:${rgb([...c])}"></span>${esc(text)}</span>`;
   const body = view.mode === 'terrain' ? RELIEF_COLORS.map((c, i) => chip(c, t('relief_' + i))).join('')
     : view.mode === 'resources' ? RES_COLORS.map((c, i) => chip(c, t('res_' + i))).join('')
+    : view.mode === 'leagues' ? leagueColors(s).map((c, i) => chip(c, t('lgName', { c: name(s.leagues![i].members[0]) }))).join('') || esc(t('lgNone'))
     : `${chip(HEAT[0], t('mm_low'))}${chip(HEAT[1], '')}${chip(HEAT[2], t('mm_high'))}`;
   return `<div class="legend" role="note"><b>${esc(t('mm_' + view.mode))}</b>${body}</div>`;
 }

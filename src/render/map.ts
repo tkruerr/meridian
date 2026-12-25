@@ -3,7 +3,7 @@
 
 import { Application, Container, Graphics, Text } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { NONE, ARMY_SIZE, cityAt, type Army, type GameState, type StrikeKind } from '../sim';
+import { NONE, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type GameState, type StrikeKind } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { TerrainLayer } from './terrain';
@@ -13,7 +13,7 @@ import { gfxLevel } from './quality';
 
 export const CELL = 8; // Weltkoordinaten pro Zelle
 /** Kartenansichten, in der Reihenfolge der Taste L. */
-export const MAP_MODES = ['political', 'diplomacy', 'terrain', 'resources', 'stability', 'tech'] as const;
+export const MAP_MODES = ['political', 'diplomacy', 'terrain', 'resources', 'stability', 'tech', 'leagues'] as const;
 export type MapMode = (typeof MAP_MODES)[number];
 type RGB = [number, number, number];
 export const RELIEF_COLORS: RGB[] = [[122, 146, 96], [128, 116, 106], [208, 182, 128], [54, 106, 72], [184, 198, 202]]; // Ebene, Gebirge, Wüste, Dschungel, Tundra
@@ -168,7 +168,7 @@ export class MapView {
   }
 
   /** Ansichten, deren Farben sich mit der Zeit ändern (alle 10 Tage neu). */
-  private timed(): boolean { return this.mode === 'diplomacy' || this.mode === 'stability' || this.mode === 'tech'; }
+  private timed(): boolean { return this.mode === 'diplomacy' || this.mode === 'stability' || this.mode === 'tech' || this.mode === 'leagues'; }
 
   /** Fernschlag: Flugbahn vom Startort, dann der Einschlag. shot: kurz vor dem Ziel abgefangen. */
   markBlast(cell: number, kind: StrikeKind, from = -1, shot = false): void {
@@ -275,6 +275,10 @@ export class MapView {
           const q = (c.pop >= 5000 ? 3 : 2.2) * u;
           const mine = o === s.player;
           const own = mine ? GOLD : IVORY;
+          if (mine && c.role && ROLE_RANGE[c.role]) {
+            const r = (ROLE_RANGE[c.role] + 0.5) * CELL, cos = Math.max(0.2, Math.cos((0.5 - (Math.floor(c.cell / W) + 0.5) / s.H) * Math.PI));
+            g.ellipse(x, y, r / cos, r).fill({ color: GOLD, alpha: 0.05 }).stroke({ color: GOLD, width: 1.2 * u, alpha: roleActive(s, c) ? 0.6 : 0.25 });
+          }
           if (vb) {
             if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) drawCityscape(g, c, x, y, u * Math.min(1.9, 0.85 + scale * 0.22), cap, own);
             continue;
@@ -718,9 +722,23 @@ function glyph(g: Graphics, kind: Army['kind'], x: number, y: number, q: number,
   }
 }
 
+/** Farben der Staatenbünde: der eigene ist gold wie alles, was dem Spieler gehört. */
+const LEAGUE_OWN: RGB = [236, 196, 84], LEAGUE_NONE: RGB = [96, 106, 120];
+const LEAGUE_TINTS: RGB[] = [[92, 160, 224], [112, 188, 128], [190, 120, 200], [224, 134, 92], [84, 190, 190], [214, 120, 146], [150, 150, 230], [176, 186, 96]];
+export function leagueColors(s: GameState): RGB[] {
+  let k = 0;
+  return (s.leagues ?? []).map((l) => (l.members.includes(s.player) ? LEAGUE_OWN : LEAGUE_TINTS[k++ % LEAGUE_TINTS.length]));
+}
+
 /** Länderfarben der Ansichten Rohstoffe, Stabilität und Technik; null = normale Farben. */
 function modeColors(s: GameState, mode: MapMode): RGB[] | null {
   if (mode === 'resources') return s.countries.map((c) => c.color.map((v) => 120 + v * 0.35) as RGB);
+  if (mode === 'leagues') {
+    const col = leagueColors(s), out = s.countries.map(() => [...LEAGUE_NONE] as RGB);
+    // Die Führungsmacht steht kräftig, die übrigen Mitglieder etwas ruhiger.
+    s.leagues?.forEach((l, i) => l.members.forEach((m, j) => { out[m] = j ? col[i].map((v, q) => v * 0.78 + LEAGUE_NONE[q] * 0.22) as RGB : [...col[i]]; }));
+    return out;
+  }
   if (mode !== 'stability' && mode !== 'tech') return null;
   const max = Math.max(1, ...s.countries.map((c) => (c.alive ? c.techs?.length ?? 0 : 0)));
   return s.countries.map((c) => {

@@ -136,6 +136,8 @@ Kleine Länder überleben mit Diplomatie (Fenster „Staat“). Eine **Schutzmac
 
 Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei Verbündeten ab Beziehung +40 gründest du ihn, mit dem Schwerpunkt Handel, Verteidigung oder Wissenschaft. Alle Mitglieder stehen einander bei. Gute Beziehungen und Gold für die gemeinsame Kasse heben den Zusammenhalt und damit die Vorteile, hohe Bedrohung senkt ihn. Als Führungsmacht kannst du höchstens halb so starke Mitglieder nach drei Jahren friedlich mit deinem Land vereinigen. Auch die KI gründet Bünde, höchstens fünf zugleich; einem fremden Bund kannst du beitreten.
 
+**Stadtrollen** (Fenster „Städte“, Stadt öffnen): Je vier Städte bekommt eine deiner Städte eine Aufgabe, höchstens vier im ganzen Land. Ein Bollwerk schützt Truppen im Umkreis, ein Heerlager füllt Armeen auch in Feindesland auf, eine Messestadt verdient an jedem friedlichen Nachbarland in Reichweite, eine Gelehrtenstadt forscht nach ihrer Universität, eine Begegnungsstadt gewinnt besetztes Land. Erobert der Feind sie, erbeutet er das Einkommen von 20 Tagen.
+
 Vasallen lassen sich nach 3 Jahren eingliedern, solange sie keine eigenen Kriege führen („Eingliedern“ im Panel des Vasallen): Land, Armeen und Kasse gehen an dich, das kostet ein Jahreseinkommen des Vasallen. Die KI macht das gelegentlich auch. Die Zeile „Treue“ zeigt, ob ein Vasall sich losreißen will: Das tut er ab 80 % deiner Stärke, wenn die Beziehung unter +10 liegt.
 
 ### Welt und Siegziele

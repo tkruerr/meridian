@@ -91,6 +91,7 @@ const PLAN_ART: Record<string, string> = {
   g_endless: 'memorial', g_domination: 'tank', g_continent: 'combo', g_prosperity: 'port', g_survival: 'fort', g_timeLimit: 'summit', g_space: 'moonbase', g_wonders: 'expo',
   mo_sanction: 'fort', mo_aid: 'gold', mo_freetrade: 'port', mo_science: 'lab', mo_health: 'health', mo_disarm: 'memorial', mo_nonuke: 'nuke',
   op_steal: 'safe', op_sabotage: 'boom', op_unrest: 'crowd', op_smear: 'paper',
+  lf_trade: 'port', lf_defence: 'fort', lf_science: 'lab',
   in_1: 'barracks', in_2: 'summit', in_3: 'combo', in_4: 'fort', in_5: 'station',
   r_0: 'farm', r_1: 'oil', r_2: 'mine', r_3: 'crystal',
   c_balance: 'summit', c_military: 'tank', c_trade: 'port', c_science: 'lab', c_welfare: 'health', c_expansion: 'combo', c_isolation: 'fort',

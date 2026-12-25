@@ -4,6 +4,7 @@
 import { bump } from './counters';
 import { mods, stability } from './mods';
 import { hasTech, RES_BUDGET, setUniShare } from './tech';
+import { roleTaken } from './role';
 import { atWar } from './state';
 import { NONE, type BuildingId, type City, type GameState, type Res } from './types';
 
@@ -139,6 +140,7 @@ export function onCityTaken(s: GameState, cell: number, from: number, by: number
   damageCity(x);
   if (by === s.player) bump(s, 'cities');
   s.events.push({ type: 'cityTaken', city: i, from, by });
+  roleTaken(s, i, from, by);
 }
 export function damageCity(x: City): void {
   for (const k of BUILDINGS) if (x.b[k]) { x.b[k] = x.b[k]! - 1; if (!x.b[k]) delete x.b[k]; }

@@ -26,6 +26,19 @@
     }
   },
   {
+    "id": "2026-12-25-bund",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Bünde und Stadtrollen",
+      "en": "Leagues and city roles"
+    },
+    "text": {
+      "de": "Gründe einen Staatenbund und vereinige Länder ganz ohne Krieg. Gib Städten Rollen, bei denen die Lage zählt.",
+      "en": "Found a league of states and unite countries without war. Give cities roles where location matters."
+    }
+  },
+  {
     "id": "2026-12-25-staedte",
     "date": "2026-12-25",
     "image": "land",
