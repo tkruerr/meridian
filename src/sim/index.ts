@@ -69,7 +69,7 @@ export * from './cold';
 export * from './clash';
 export { GUARD_COVER, GUARD_MAX, RAID_GOLD, RAID_HURT, BLOCKADE_PER_FLEET, escort } from './navy';
 export { STANCES, STANCE_IDS, OPS, OP_IDS, CP_MAX, CP_START, POCKET_DAYS, cpOf, cpRate, digCover, digMax, opArmies, opBlock, supplied } from './front';
-export { DISARM_SHARE, REPAR_SHARE, TREATY_YEARS, borderLand, cityLand, clauseCost, clauseGold, clauseOptions, clauseTech, disarmed, isGive, offeredDeal, treatyBudget, treatyRest, type Clause } from './treaty';
+export { DISARM_SHARE, REPAR_SHARE, TREATY_YEARS, borderLand, cityLand, clauseCost, clauseGold, clauseOptions, clauseTech, disarmed, isGive, offeredDeal, rumpLand, treatyBudget, treatyRest, type Clause } from './treaty';
 export { BLUFF_DAYS, CLAIM_DAYS, ULT_DAYS, massed, ultimatumAnswer, ultimatumBlock, ultimatumOptions } from './ultimatum';
 export { AMBITIONS, ambitionDef, ambitionProgress, chooseAmbition, rivalOf } from './ambition';
 export { AID_SHARE, aidCost, hegemon } from './crisis';

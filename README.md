@@ -300,7 +300,7 @@ Herrscht lange Ruhe auf der Welt, werden die Bots nach dem ersten Jahr mutiger u
 
 **Eindämmung:** Steigt die Bedrohung eines Landes auf 50, stellen Großmächte, die es nicht mögen, dessen schwächste Nachbarn unter ihren Schutz, auch weit weg von zu Hause. Wer sie dann angreift, hat auch die Großmacht im Krieg.
 
-Lehnst du die Unterwerfung ab, stellt der Sieger nach 45 Tagen einmal **harte Friedensbedingungen** (etwa Grenzland, Abrüstung, Reparationen) und lässt dich dafür am Leben. Nur die angriffslustigsten Länder verzichten darauf.
+Lehnst du die Unterwerfung ab, stellt der Sieger nach etwa 10 Tagen einmal **harte Friedensbedingungen** (etwa Gold, Abrüstung, Reparationen). Hält er schon mehr als zwei Drittel deines Landes, gibt er dir dafür die Gebiete rund um deine Hauptstadt zurück, bis dir ein Drittel bleibt. Nur die angriffslustigsten Länder verzichten darauf.
 
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 

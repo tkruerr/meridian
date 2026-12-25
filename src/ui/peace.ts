@@ -1,7 +1,7 @@
 // Oberfläche der Verträge: Friedensverhandlung im Krieg, Ultimatum im Frieden, laufende Vertragspflichten.
 // Die Auswahl der Klauseln lebt nur hier; erst „Vertrag vorlegen“ macht daraus einen Befehl.
 
-import { CLAIM_DAYS, DISARM_SHARE, REPAR_SHARE, TREATY_YEARS, ULT_DAYS, atWar, borderLand, cityLand, clauseCost, clauseGold, clauseOptions, clauseTech, isGive, aiAcceptsPeace, enemiesOf, findWar, coldWar, massed, offeredDeal, treatyBudget, treatyRest, ultimatumAnswer, ultimatumBlock, ultimatumOptions, type Clause, type Command, type GameState } from '../sim';
+import { CLAIM_DAYS, DISARM_SHARE, REPAR_SHARE, TREATY_YEARS, ULT_DAYS, atWar, borderLand, cityLand, clauseCost, clauseGold, clauseOptions, clauseTech, isGive, aiAcceptsPeace, enemiesOf, findWar, coldWar, massed, offeredDeal, rumpLand, treatyBudget, treatyRest, ultimatumAnswer, ultimatumBlock, ultimatumOptions, type Clause, type Command, type GameState } from '../sim';
 import { topicHtml } from './art';
 import { flagHtml } from './flags';
 import { t } from './i18n';
@@ -87,8 +87,9 @@ export function treatyRows(c: WinCtx, id: number): string {
 /** Was die KI mit ihrem Friedensangebot verlangt oder bietet, als Zusatz zum Angebotstext. */
 export function offerTerms(c: WinCtx, from: number): string {
   const d = offeredDeal(c.s, from);
-  if (!d.list.length) return ' ' + t('ofPlain');
-  return ' ' + t(d.by === c.s.player ? 'ofGives' : 'ofWants', { list: d.list.map((x) => clauseText(c, d.by, d.on, x)).join(', ') });
+  const n = rumpLand(c.s, from).length, back = n ? ' ' + t('ofRump', { n }) : '';
+  if (!d.list.length) return ' ' + (back ? '' : t('ofPlain')) + back;
+  return ' ' + t(d.by === c.s.player ? 'ofGives' : 'ofWants', { list: d.list.map((x) => clauseText(c, d.by, d.on, x)).join(', ') }) + back;
 }
 
 /** Offenes Ultimatum an den Spieler. */
