@@ -3,6 +3,7 @@
 
 import { noteCapture } from './capture';
 import { slumpLoss } from './bubble';
+import { branchIncome } from './firm';
 import { bump } from './counters';
 import { mods, stability } from './mods';
 import { hasTech, RES_BUDGET, setUniShare } from './tech';
@@ -232,6 +233,7 @@ export function applyWorldStats(s: GameState): void {
       B.tradeCost! += p; B.sup![t.r]++;
     }
   }
+  if (s.firms?.length && s.player >= 0) s.stats[s.player].tradeIncome! += branchIncome(s); // Filialen heimischer Firmen (firm.ts)
   const loans = (s.loans ?? []).filter((l) => s.countries[l.a].alive && s.countries[l.b].alive);
   for (const c of s.countries) {
     const x = s.stats[c.id];
