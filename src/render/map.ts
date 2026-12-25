@@ -6,7 +6,7 @@ import { conquests } from './conquests';
 import { CLOTH } from './cloth';
 import { Application, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { NONE, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind } from '../sim';
+import { NONE, roadOpen, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { brandHtml } from '../ui/brand';
@@ -50,6 +50,25 @@ const MAX_LABEL_PX = 40;
 
 const mineLabel = new WeakMap<Text, boolean>(); // Beschriftung des Spielerlandes
 const labelSize = new WeakMap<Text, number>(); // Schriftgröße in Weltkoordinaten
+
+/** Große Handelsroute: Bogen von Hauptstadt zu Hauptstadt. Gold ist offen, Rot unterbrochen, gestrichelt geplant. */
+function drawRoute(g: Graphics, s: GameState, u: number): void {
+  const r = s.road!, open = roadOpen(s), W = s.W, at = (c: number): [number, number] => { const k = s.countries[c].capital; return [((k % W) + 0.5) * CELL, (Math.floor(k / W) + 0.5) * CELL]; };
+  let from = at(s.player);
+  r.path.forEach((c, i) => {
+    const to = at(c), dx = to[0] - from[0], dy = to[1] - from[1], len = Math.hypot(dx, dy) || 1, bend = (i % 2 ? -1 : 1) * 0.12;
+    if (Math.abs(dx) < (W * CELL) / 2) {
+      const mx = (from[0] + to[0]) / 2 - dy * bend, my = (from[1] + to[1]) / 2 + dx * bend, n = Math.max(8, Math.min(60, Math.round(len / (7 * u)))), color = i < open ? GOLD : i < r.built ? 0xe0604c : IVORY;
+      const pt = (k: number): [number, number] => { const q = k / n, a = 1 - q; return [a * a * from[0] + 2 * a * q * mx + q * q * to[0], a * a * from[1] + 2 * a * q * my + q * q * to[1]]; };
+      for (const [col, width] of [[INK, 5.5], [color, 2.8]] as const) {
+        for (let k = 0; k < n; k++) if (i < r.built || k % 2 === 0) g.moveTo(...pt(k)).lineTo(...pt(k + 1));
+        g.stroke({ color: col, width: width * u, alpha: i < r.built ? 0.95 : 0.6, cap: 'round' });
+      }
+    }
+    from = to;
+  });
+  r.path.forEach((c, i) => { const [x, y] = at(c), goal = i === r.path.length - 1; g.circle(x, y, (goal ? 8 : 5.5) * u).stroke({ color: INK, width: 4 * u }).circle(x, y, (goal ? 8 : 5.5) * u).stroke({ color: i < open ? GOLD : IVORY, width: 2 * u }); });
+}
 
 /** Grenzbefestigung: Linie entlang der befestigten Zellen mit einem Bunker auf jeder zweiten, blass im Bau. */
 function drawWall(g: Graphics, s: GameState, w: Wall, u: number): void {
@@ -420,7 +439,7 @@ export class MapView {
     // Bauten und Besitz ändern sich selten: alle 5 Tage oder beim Zoomen neu
     const skyline = show && scale >= SKYLINE_ZOOM && !this.low;
     const vb = skyline ? this.viewport.getVisibleBounds() : null, pad = vb ? Math.max(vb.width, vb.height) * 0.3 : 0, pan = pad * 0.6;
-    const key = show || dep ? `${scale}|${s.ownerVersion}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${Math.floor(s.day / 5)}|${this.mode}|${s.player}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
+    const key = show || dep || s.road ? `${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${scale}|${s.ownerVersion}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${Math.floor(s.day / 5)}|${this.mode}|${s.player}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
     if (key !== this.cityKey) {
       this.cityKey = key;
       const g = this.cityG, u = 1 / scale;
@@ -460,6 +479,7 @@ export class MapView {
           else g.circle(x, y, q).fill({ color: mine && c.job ? GOLD : IVORY }).stroke({ color: INK, width: 1.2 * u });
         }
       }
+      if (s.road) drawRoute(g, s, u);
       if (show || dep) for (const w of s.walls ?? []) drawWall(g, s, w, u * (skyline ? 1 + scale * 0.18 : 1));
       if (show || dep) for (const b of s.bases ?? []) {
         // Stützpunkt im Ausland: Fähnchen neben der Stadt, blass bis er fertig ist

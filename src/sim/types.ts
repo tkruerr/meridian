@@ -174,6 +174,7 @@ export interface CountryStats {
   admin?: number; // davon Verwaltung großer Reiche, Gold pro Tag
   incOther?: number; // davon aus besetztem oder noch nicht eingegliedertem Gebiet
   asleep?: number; // Männer in der Kaserne, siehe rest.ts
+  road?: number; // Einnahmen der großen Handelsroute (road.ts), im Einkommen enthalten
   toll?: number; // Zoll aus Meerengen (strait.ts), im Einkommen enthalten
   upMerc?: number; // davon Söldnerunterhalt
   integrating?: number; // Gebiete eroberter Länder, die noch eingegliedert werden
@@ -397,6 +398,7 @@ export type GameEvent =
   | { type: 'peril'; how: 'start' | PerilAct; city: number; foe: number }
   | { type: 'squeeze'; how: 'start' | 'join' | 'hit' | 'leak' | 'cowed' | 'defied' | 'won' | 'stop' | 'fail' | 'off'; foe: number; by?: number }
   | { type: 'bubble'; how: 'start' | 'sign' | 'crash' | 'crashSafe' | Exclude<BubbleAct, 'wait'>; idea: string; gold?: number; paid?: number }
+  | { type: 'road'; how: 'plan' | 'section' | 'goal' | 'broken' | 'again' | 'ask' | 'drop' | 'lost'; c: number }
   | { type: 'wall'; how: 'start' | 'done' | 'drop' | 'broken'; foe: number; id?: WallWork }
   | { type: 'base'; how: 'rent' | 'ready' | 'left' | 'out' | 'lost'; city: number; host: number }
   | { type: 'strait'; how: 'got' | 'lost' | 'taken' | 'shut' | 'open'; id: StraitId; by: number }
@@ -493,6 +495,8 @@ export interface Settings {
 /** Startszenario: heutige Welt, gleiche Chancen, Pulverfass (viele Rivalitäten), Zeitalter der Technik (Forschungsvorsprung) */
 export type StartMode = 'modern' | 'equal' | 'powder' | 'future' | 'cold';
 
+/** `path`: Länder ab dem eigenen bis zum Ziel; `built`: fertige Abschnitte; `share`: Länder mit größerem Anteil; `calm`: bis dahin fordert ein Land nichts. */
+export interface Road { path: number[]; built: number; since: number; doing?: number; was?: number; share: number[]; calm: Record<number, number>; asked?: number; ask?: { c: number; until: number }; shut?: { c: number; until: number } }
 export type WallWork = 'bunker' | 'mines' | 'guns';
 export interface Wall { foe: number; cells: number[]; full: number; works: WallWork[]; doing?: { id: WallWork; until: number }; hurt: number }
 export interface GameState {
@@ -533,6 +537,7 @@ export interface GameState {
   spaceOff?: boolean;
   // Meerengen (strait.ts): Besitzer, ausgesperrte Länder, Handelsstrom, Einbußen je Land und die Regeln des Spielers
   straits?: { own: Partial<Record<StraitId, number>>; shut: Partial<Record<StraitId, number[]>>; flow: Partial<Record<StraitId, number>>; loss?: Record<number, number>; rule?: Partial<Record<StraitId, { mode: StraitMode; at?: number; bar?: number[] }>> };
+  road?: Road; // große Handelsroute des Spielers (road.ts)
   walls?: Wall[]; // Grenzbefestigungen des Spielers (wall.ts)
   bases?: { city: number; host: number; ready: number }[]; // Stützpunkte im Ausland (base.ts)
   scheme?: { foe: number; since: number; done: PrepId[]; doing?: { id: PrepId; until: number; sus: number }; sus: number; out?: number; hit?: number; bought?: number }; // geheimer Kriegsplan (warplan.ts)

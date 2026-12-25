@@ -38,6 +38,7 @@ export const ACHIEVEMENTS = [
   T('engineer', 'gear', (s) => Object.keys(s.designs ?? {}).length >= 3),
   T('mogul', 'building', (s) => counter(s, 'firms') >= 1),
   T('rampart', 'medal', (s) => counter(s, 'wall') >= 30000),
+  T('silkroad', 'trade', (s) => counter(s, 'roadLen') >= 5),
   T('outposts', 'flag', (s) => (s.bases?.filter((b) => b.ready <= s.day).length ?? 0) >= 3),
   T('gatekeeper', 'globe', (s, p) => straitsOf(s, p).length >= 3),
   T('schemer', 'inf', (s) => counter(s, 'schemes') >= 1),
