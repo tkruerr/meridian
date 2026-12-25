@@ -6,7 +6,7 @@ import { annex, annexCost, canAnnex, canVassalize, aiAcceptsPeace, stillConfiden
 import { aiDiplomacy, offerDue, power, seekAlliance } from './ai-diplomacy';
 import { danger, govern, raiseArmies, spend } from './ai-economy';
 import { aiRest } from './rest';
-import { DEFAULT_PARAMS, paramsOf, type AiParams } from './ai-params';
+import { MASTER, paramsOf, type AiParams } from './ai-params';
 import { alertBy, manBorder } from './ai-alert';
 import { court } from './court';
 import { RIVAL_PLANS, rivalStep } from './rival';
@@ -175,7 +175,7 @@ function schemes(s: GameState, id: number, war: boolean): void {
  */
 export function autoStep(s: GameState): void {
   const p = s.player;
-  if (p < 0 || !s.countries[p].alive || (s.day + p) % AI_PERIOD !== 0) return;
+  if (p < 0 || !s.countries[p].alive || (s.day + p) % AI_PERIOD % 2) return;
   const enemies = enemiesOf(s, p);
   for (const a of s.armies) if (a.ownStance && a.owner === p && (!a.auto || !enemies.length)) { delete a.stance; delete a.ownStance; }
   if (enemies.length === 0) return;
@@ -186,10 +186,10 @@ export function autoStep(s: GameState): void {
     if (a.focus !== undefined && !enemies.includes(a.focus)) delete a.focus;
     groups.add(a.focus);
   }
-  for (const f of groups) commandArmies(s, p, enemies, DEFAULT_PARAMS, (a) => !!a.auto && a.focus === f, f);
+  for (const f of groups) commandArmies(s, p, enemies, MASTER, (a) => !!a.auto && a.focus === f, f);
   // Auch die Haltung wählen sie selbst, solange der Spieler keine vorgibt
   if (!s.cities) return;
   const free = s.armies.filter((a) => a.owner === p && a.auto && !isFleet(a) && (!a.stance || a.ownStance));
-  stances(s, p, free, DEFAULT_PARAMS);
+  stances(s, p, free, MASTER);
   for (const a of free) if (a.stance) a.ownStance = true; else delete a.ownStance;
 }
