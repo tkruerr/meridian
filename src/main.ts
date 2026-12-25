@@ -1593,7 +1593,7 @@ function sidePanel(): string {
   const c = view.selectedCountry;
   if (c >= 0) {
     const k = s.countries[c], st = s.stats[c];
-    out.push(`<h2>${flagHtml(k, 'big')}${esc(countryName(k, lang()))}</h2>
+    out.push(`<h2 class="land">${flagHtml(k, 'huge')}<span>${esc(countryName(k, lang()))}${k.alive ? `<small>${esc(t('rankOf', { n: rankOf(c) }))}</small>` : ''}</span></h2>
       ${k.alive ? `<dl><dt>${esc(t('pop'))}</dt><dd>${fmt(st.pop)}</dd>
       <dt title="${esc(incomeTip(c))}">${esc(t('income'))}</dt><dd title="${esc(incomeTip(c))}">${fmt(st.income)}</dd>
       ${c === p && (st.integrating ?? 0) > 0 ? `<dt title="${esc(t('integrHint'))}">${esc(t('integr'))}</dt><dd title="${esc(t('integrHint'))}">${Math.round((st.integration ?? 0) * 100)} %</dd>` : ''}
@@ -1917,6 +1917,16 @@ function goalChip(): string {
   return `<span class="stat" title="${esc(t('goal') + ': ' + t('goalDesc_' + gp.type))}">${icon('Target')}${esc(label)}: <b>${esc(v)}</b></span>`;
 }
 
+let rankCache: { day: number; seed: GameState | null; pos: number[] } = { day: -1, seed: null, pos: [] };
+/** Platz eines Landes in der Rangliste, einmal am Spieltag berechnet. */
+function rankOf(c: number): number {
+  if (rankCache.day !== s.day || rankCache.seed !== s) {
+    rankCache = { day: s.day, seed: s, pos: [] };
+    ranking(s).forEach((r, i) => { rankCache.pos[r.id] = i + 1; });
+  }
+  return rankCache.pos[c] ?? 0;
+}
+
 function rankPanel(): string {
   const list = ranking(s);
   const p = s.player;
@@ -1925,7 +1935,7 @@ function rankPanel(): string {
   if (mine >= 10) rows.push({ ...list[mine], i: mine });
   return `<div class="saves rank" role="dialog" aria-label="${esc(t('ranking'))}">
     <h2>${icon('Trophy')}${esc(t('ranking'))}<span class="grow"></span><button data-a="rank" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
-    <ol>${rows.map((r) => `<li class="${r.id === p ? 'me' : ''}"><span>${r.i + 1}.</span>${flagHtml(s.countries[r.id])}<span class="grow">${esc(name(r.id))}</span><b>${r.score.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b></li>`).join('')}</ol>
+    <ol>${rows.map((r) => `<li class="${r.id === p ? 'me' : ''}" style="--p:${((r.score / Math.max(0.1, list[0].score)) * 100).toFixed(1)}%"><span>${r.i + 1}.</span>${flagHtml(s.countries[r.id])}<span class="grow">${esc(name(r.id))}</span><b>${r.score.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b></li>`).join('')}</ol>
     <p class="hint">${esc(t('scoreHint'))}</p>${replayBox()}${chronicleList(40)}</div>`;
 }
 
@@ -1998,31 +2008,48 @@ function replayFrames(): ReplayFrame[] {
 }
 function replayBox(): string {
   if (!s.replay?.length) return '';
-  return `<div class="replay"><h3>${esc(t('replay'))}</h3><canvas id="replay" width="180" height="90" aria-label="${esc(t('replay'))}"></canvas>
+  return `<div class="replay"><h3>${esc(t('replay'))}</h3><canvas id="replay" width="720" height="360" aria-label="${esc(t('replay'))}"></canvas>
     <div class="row"><button data-a="replay">${icon(replayTimer ? 'Pause' : 'Play')}${esc(t(replayTimer ? 'replayStop' : 'replayPlay'))}</button><span id="replayDate" class="hint"></span></div></div>`;
+}
+/** Verdoppelt ein Raster und rundet schräge Kanten ab (Scale2x), ohne Farben zu mischen. */
+function smooth2x(src: Uint16Array, w: number, h: number): Uint16Array {
+  const out = new Uint16Array(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const k = y * w + x, e = src[k], b = y ? src[k - w] : e, d = x ? src[k - 1] : e, f = x < w - 1 ? src[k + 1] : e, v = y < h - 1 ? src[k + w] : e;
+    const q = y * 4 * w + x * 2, round = b !== v && d !== f;
+    out[q] = round && d === b ? d : e;
+    out[q + 1] = round && b === f ? f : e;
+    out[q + 2 * w] = round && d === v ? d : e;
+    out[q + 2 * w + 1] = round && v === f ? f : e;
+  }
+  return out;
 }
 function drawReplay(): void {
   const cv = document.getElementById('replay') as HTMLCanvasElement | null;
   if (!cv) return;
   const frames = replayFrames();
   const f = replayIdx >= 0 && replayIdx < frames.length ? frames[replayIdx] : decodeReplayFrame(replayFrameAt(s));
-  if (cv.width !== f.w || cv.height !== f.h) { cv.width = f.w; cv.height = f.h; }
+  // Zweimal verdoppeln und dabei Treppen glätten: aus 180 Feldern werden 720 Bildpunkte mit runden Küsten
+  const codes = smooth2x(smooth2x(f.codes, f.w, f.h), f.w * 2, f.h * 2), w = f.w * 4, h = f.h * 4;
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const ctx = cv.getContext('2d');
   if (!ctx) return;
-  const img = ctx.createImageData(f.w, f.h);
+  const img = ctx.createImageData(w, h), px = img.data;
   const p = s.player;
-  for (let k = 0; k < f.codes.length; k++) {
-    const code = f.codes[k], o = k * 4;
-    let r = 14, g = 26, b = 38; // Meer
-    if (code === 1) { r = 70; g = 74; b = 80; }
+  for (let k = 0, o = 0; k < codes.length; k++, o += 4) {
+    const code = codes[k], x = k % w;
+    const right = x < w - 1 ? codes[k + 1] : code, down = k + w < codes.length ? codes[k + w] : code;
+    const mine = p >= 0 && code - 2 === p;
+    let r = 15, g = 34, b = 54, m = 1; // Meer
+    if (code === 1) { r = 112; g = 120; b = 128; }
     else if (code >= 2) {
       const c = s.countries[code - 2]?.color ?? [90, 90, 90];
-      // Das eigene Land leuchtet, alle anderen etwas gedämpft
-      const k2 = p < 0 || code - 2 === p ? 1 : 0.62;
-      r = c[0] * k2; g = c[1] * k2; b = c[2] * k2;
-      if (p >= 0 && code - 2 === p) { r = Math.min(255, r + 40); g = Math.min(255, g + 40); b = Math.min(255, b + 40); }
+      if (mine) { r = 236; g = 196; b = 84; } // das eigene Land in Gold, alle anderen gedämpft
+      else { r = c[0] * 0.66; g = c[1] * 0.66; b = c[2] * 0.66; }
     }
-    img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = b; img.data[o + 3] = 255;
+    if (right !== code || down !== code) m = code && right && down ? 0.55 : code ? 1.25 : 1.9; // Grenze dunkel, Küste hell
+    else if (!code && (x === w >> 1 || k % (w * 60) < w || x % 60 === 0)) m = 1.3; // Gradnetz
+    px[o] = r * m; px[o + 1] = g * m; px[o + 2] = b * m; px[o + 3] = 255;
   }
   ctx.putImageData(img, 0, 0);
   const d = document.getElementById('replayDate');

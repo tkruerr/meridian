@@ -228,7 +228,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold);margin:0}
 .chron ol{max-height:190px;overflow-y:auto;font-size:13px;line-height:1.45}
 .chron li{display:flex;gap:9px;padding:3px 0;border-top:1px solid var(--line)}
 .chron li span{flex:none;width:74px;color:var(--dim);font-variant-numeric:tabular-nums}
-.replay canvas{display:block;width:100%;aspect-ratio:2/1;image-rendering:pixelated;border-radius:2px;background:#0e1a26}
+.replay canvas{display:block;width:100%;aspect-ratio:2/1;border-radius:2px;background:#0e1a26}
 .replay .row{align-items:center;gap:10px}.replay .hint{font-variant-numeric:tabular-nums}
 
 /* ---------- Fenster F1 bis F9 ---------- */
@@ -400,3 +400,13 @@ button.opt[aria-pressed=true] .art{opacity:1}
 .goalcard{display:flex;gap:10px;align-items:center;margin-top:7px;min-height:48px}
 .goalcard p{margin:0;font-size:13px;line-height:1.35;color:var(--dim)}
 .goalcard .art{width:76px;height:48px}
+
+/* Rangliste mit Balken, Steckbrief mit großer Flagge */
+.rank>ol>li{background:linear-gradient(90deg,rgba(143,170,200,.6),rgba(143,170,200,.28)) no-repeat 0 100%/var(--p,0) 2px}
+.rank>ol>li.me{background:linear-gradient(90deg,var(--gold),rgba(230,185,63,.5)) no-repeat 0 100%/var(--p,0) 3px,linear-gradient(90deg,rgba(230,185,63,.13),transparent)}
+.side h2.land{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.side h2.land small{display:block;font:500 13.5px/1.3 var(--sans);color:var(--dim);margin-top:2px}
+.side h2.land .flag.huge{width:52px;height:39px}
+.side .row>button{flex:1 1 auto;justify-content:center}
+.side .row>button.opt{justify-content:flex-start}
+.saves{background:var(--navy-1,#0f1b2d)}
