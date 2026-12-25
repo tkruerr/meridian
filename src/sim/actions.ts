@@ -721,6 +721,16 @@ export function stillConfident(s: GameState, war: War, c: number): boolean {
   return s.stats[c].armyStrength * combatTech(s, c) >= SURE_ODDS * foes;
 }
 
+const LOYAL_DAYS = 300, LOYAL_LOSS = -0.3, LOYAL_WEARY = 0.5;
+/**
+ * Wer einem Freund beisteht, macht keinen Sonderfrieden, solange dieser noch gegen denselben Feind kämpft. Ausnahmen:
+ * Er verliert selbst schwer, ist kriegsmüde, oder der Krieg dauert schon zu lange.
+ */
+export function standsBy(s: GameState, war: War, c: number): boolean {
+  if (war.help === undefined || war.a !== c || s.day - war.start >= LOYAL_DAYS || (s.countries[c].weary ?? 0) > LOYAL_WEARY) return false;
+  return !!findWar(s, war.help, war.b) && warScore(s, war, c) > LOYAL_LOSS;
+}
+
 export const EAGER_DAYS = 75, EAGER_LOSS = -0.15, EAGER_PRICE = 12;
 /**
  * Wer dem Spieler gerade den Krieg erklärt hat (auch als Verbündeter seines Gegners), lässt sich nicht am nächsten Tag
@@ -732,7 +742,7 @@ export function stillEager(s: GameState, war: War, c: number): boolean {
 
 export function aiAcceptsPeace(s: GameState, c: number, enemy: number): boolean {
   const war = findWar(s, c, enemy);
-  if (!war || stillConfident(s, war, c) || stillEager(s, war, c)) return false;
+  if (!war || stillConfident(s, war, c) || stillEager(s, war, c) || (enemy !== s.player && standsBy(s, war, c))) return false;
   const score = warScore(s, war, c);
   const duration = s.day - war.start;
   if (score < 0.05 || coldWar(s, war)) return true;

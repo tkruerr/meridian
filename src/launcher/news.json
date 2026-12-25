@@ -65,6 +65,19 @@
     }
   },
   {
+    "id": "2026-12-25-treue-helfer",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Verbündete halten durch",
+      "en": "Allies stay the course"
+    },
+    "text": {
+      "de": "Verbündete und Vasallen schließen nicht mehr nach 60 Tagen Sonderfrieden, während du noch kämpfst. Sie bleiben an deiner Seite.",
+      "en": "Allies and vassals no longer sign a separate peace after 60 days while you are still fighting. They stay by your side."
+    }
+  },
+  {
     "id": "2026-12-25-haushalt",
     "date": "2026-12-25",
     "image": "land",

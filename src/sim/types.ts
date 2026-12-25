@@ -272,6 +272,7 @@ export interface War {
   capB0?: number;
   deal?: { from: number; by: number; list: string[]; rump?: true }; // Friedensvertrag, den `from` dem Spieler anbietet (siehe treaty.ts)
   lastOffer: number; // Tag des letzten KI-Friedensangebots an den Spieler
+  help?: number; // `a` führt diesen Krieg nur, um diesem Land beizustehen
   terms?: true; // hat dem Spieler nach abgelehnter Unterwerfung schon harte Bedingungen gestellt (ai.ts)
 }
 

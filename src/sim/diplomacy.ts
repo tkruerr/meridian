@@ -299,12 +299,12 @@ export function onWarDeclared(s: GameState, a: number, b: number, independence =
   }
   for (const j of defendersOf(s, b)) {
     if (j === a || !mayJoin(s, j, a)) continue;
-    openWar(s, j, a);
+    openWar(s, j, a).help = b;
     s.events.push({ type: 'callToArms', ally: j, helps: b, against: a });
   }
   for (const j of vassalsOf(s, a)) {
     if (!mayJoin(s, j, b)) continue;
-    openWar(s, j, b);
+    openWar(s, j, b).help = a;
     s.events.push({ type: 'callToArms', ally: j, helps: a, against: b });
   }
 }
