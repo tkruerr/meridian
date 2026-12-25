@@ -43,8 +43,8 @@ export const AI_RANGES = {
   reserveWar: [0, 400, 100],
   saveMax: [100, 700, 300],
   payback: [0.00005, 0.0006, 0.0002], // geringster Ertrag je Tag Einkommen, für den sich ein Ausbau lohnt
-  res1: [10, 250, 60],
-  res2: [40, 500, 200],
+  res1: [10, 250, 30],
+  res2: [40, 500, 120],
   taxHigh: [45, 85, 62],
   // Wert der Boni in Anteilen Einkommen
   wDmg: [0, 2, 0.5],

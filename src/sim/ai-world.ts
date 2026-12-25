@@ -7,12 +7,12 @@ import { canPropose, propose } from './council';
 import { relation } from './diplomacy';
 import { cellDistance } from './grid';
 import { rand } from './rng';
-import { canSpy, SPY_OPS, spyCost, startSpy } from './spy';
+import { canSpy, spyChance, spyCost, startSpy } from './spy';
 import { buyWeapon, strike, strikeBlock, weaponBlock, weaponCost } from './strikes';
 import { hasTech } from './tech';
 import { goodsBlock, makeDeal, makePact, pactBlock, pactSlots, pactsOf, surplus } from './trade';
 import { appoint, canAppoint, generalCost } from './units';
-import { NONE, type GameState, type Res, type StrikeKind } from './types';
+import { type GameState, type Res, type SpyOp, type StrikeKind } from './types';
 
 export function aiExtra(s: GameState, id: number, enemies: number[]): void {
   const c = s.countries[id], st = s.stats[id], inc = Math.max(0.05, st.income);
@@ -50,7 +50,7 @@ export function aiExtra(s: GameState, id: number, enemies: number[]): void {
   }
 
   // Waffen und Schläge
-  if (rand(s) < 0.06) {
+  if (rand(s) < (war ? 0.2 : 0.06)) {
     for (const k of ['air', 'missile', 'nuke'] as StrikeKind[]) {
       if (k === 'nuke' && c.aggression < 0.55) continue;
       if (weaponBlock(s, id, k) === '' && c.treasury > weaponCost(s, id, k) * (war ? 1.5 : 3) && (k !== 'missile' || (c.missiles ?? 0) < 2 || war)) { buyWeapon(s, id, k); break; }
@@ -59,11 +59,7 @@ export function aiExtra(s: GameState, id: number, enemies: number[]): void {
   if (war) aiStrikes(s, id, enemies);
 
   // Geheimdienst und Weltrat
-  if (rand(s) < 0.006 && c.treasury > 5 * spyCost(s, id)) {
-    let t = -1, worst = -25;
-    for (const n of st.neighbors) if (s.countries[n].alive && relation(s, id, n) < worst) { worst = relation(s, id, n); t = n; }
-    if (t >= 0 && canSpy(s, id, t)) startSpy(s, id, t, SPY_OPS[Math.floor(rand(s) * SPY_OPS.length)]);
-  }
+  if (rand(s) < 0.006 && c.treasury > 4 * spyCost(s, id)) espionage(s, id, enemies);
   if (rand(s) < 0.0004 && !s.council) {
     const foe = st.neighbors.find((n) => s.countries[n].threat > 30 && relation(s, id, n) < -30);
     if (foe !== undefined && canPropose(s, id, 'sanction', foe)) propose(s, id, 'sanction', foe);
@@ -90,14 +86,36 @@ function aiStrikes(s: GameState, id: number, enemies: number[]): void {
   const kinds: StrikeKind[] = [];
   if (c.air && (c.airReady ?? 0) <= s.day) kinds.push('air');
   if (c.missiles && (c.msReady ?? 0) <= s.day) kinds.push('missile');
-  if (!kinds.length || rand(s) > 0.5) return;
-  let best = -1, bs = -Infinity;
-  for (const a of s.armies) {
-    if (!enemies.includes(a.owner)) continue;
-    const near = s.owner[a.cell] === id ? 40 : 0;
-    const v = a.strength / 1000 + near + (a.battle ? 25 : 0) - cellDistance(a.cell, c.capital, s.W) * 0.3;
-    if (v > bs && s.owner[a.cell] !== NONE) { bs = v; best = a.cell; }
+  if (!kinds.length) return;
+  // Wert eines Ziels: alle Truppen im Umkreis des Einschlags, mehr bei laufender Schlacht und auf eigenem Boden
+  const foes = s.armies.filter((a) => enemies.includes(a.owner) && a.kind !== 'fleet');
+  const list = foes.map((a) => {
+    let men = 0;
+    for (const b of foes) if (cellDistance(a.cell, b.cell, s.W) < 2) men += b.strength;
+    return { cell: a.cell, v: men * (a.battle ? 1.6 : 1) * (s.core[a.cell] === id ? 1.5 : 1) };
+  }).sort((a, b) => b.v - a.v || a.cell - b.cell);
+  for (const e of enemies) list.push({ cell: s.countries[e].capital, v: 0 });
+  for (const k of kinds) {
+    // Raketen sind teuer: nur auf lohnende Ziele; Geschwader fliegen, sobald sie bereit sind
+    const x = list.slice(0, 12).concat(list.slice(-enemies.length)).find((y) => (k === 'air' || y.v > 8000) && strikeBlock(s, id, k, y.cell) === '');
+    if (x) { strike(s, id, k, x.cell); return; }
   }
-  if (best < 0) best = s.countries[enemies[0]].capital;
-  for (const k of kinds) if (strikeBlock(s, id, k, best) === '') { strike(s, id, k, best); return; }
+}
+
+/** Im Krieg den Gegner schwächen, sonst dem verhasstesten Nachbarn schaden oder von Fortgeschrittenen Technik stehlen. */
+function espionage(s: GameState, id: number, enemies: number[]): void {
+  let t = -1, op: SpyOp = 'unrest';
+  if (enemies.length) { t = enemies[Math.floor(rand(s) * enemies.length)]; op = rand(s) < 0.5 ? 'unrest' : 'sabotage'; }
+  else {
+    const has = s.countries[id].techs?.length ?? 0;
+    let best = 0;
+    for (const o of s.countries) {
+      const r = relation(s, id, o.id), near = s.stats[id].neighbors.includes(o.id);
+      if (o.id === id || !o.alive || r > (near ? 10 : 0) || (o.id === s.player && r > -20)) continue;
+      const lead = (o.techs?.length ?? 0) - has, steal = lead > 1 ? lead * spyChance(s, id, o.id) * (1 - r / 100) : 0;
+      const harm = near && r < -25 ? -r / 20 : 0;
+      if (Math.max(steal, harm) > best) { best = Math.max(steal, harm); t = o.id; op = steal >= harm ? 'steal' : o.threat > 20 ? 'smear' : rand(s) < 0.5 ? 'unrest' : 'sabotage'; }
+    }
+  }
+  if (t >= 0 && canSpy(s, id, t)) startSpy(s, id, t, op);
 }
