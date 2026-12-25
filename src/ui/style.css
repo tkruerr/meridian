@@ -679,3 +679,7 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 @media (min-width:641px) and (max-width:1120px){body:has(.right) .bulletin{left:calc((var(--dock) + 20px)*var(--uiz,1));transform:none;width:min(560px,calc(100vw - (var(--dock) + var(--side) + 40px)*var(--uiz,1)));animation:none}}
 @media (max-height:560px) and (min-width:641px){.bulletin{height:132px}.bulletin h2{font-size:23px}.bulletin p{font-size:14px;max-width:none}.log{left:calc(var(--dock) + 20px);width:min(390px,calc(100% - var(--dock) - var(--side) - 40px))}body:has(.bulletin:not([hidden])) .intro{margin-top:142px;max-height:calc(100% - var(--topH,64px) - 160px)}}
 @media (min-width:641px){.win .row.eras{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.win .row.eras>button.opt{min-width:0}}
+/* Einstellungen: Auswahlknöpfe als eine Leiste gleich breiter Felder */
+.sound .row{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;border:1px solid var(--line-2);border-radius:3px;overflow:hidden}.sound .row button{min-width:0;padding-inline:4px;justify-content:center;border:0;border-left:1px solid var(--line);border-radius:0;white-space:nowrap}.sound .row button:first-child{border-left:0}
+@media (max-width:640px){.sound{width:calc(100% - 20px)}}
+.sound .row button:focus-visible{outline-offset:-3px}
