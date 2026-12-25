@@ -65,6 +65,7 @@ import { MapView, MAP_MODES, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, 
 import { DEAL_MANY, groupDeals } from './ui/deals';
 import { offerMap, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
+import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
 import { A_ICON, STRIKES, fxText, WINDOWS, W_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
@@ -2042,6 +2043,14 @@ function capitalView(c: number): string {
   return `<figure class="capital">${cityView(x, harborCell(s, i) >= 0, '', { snow: snowy(s, x.cell), siege: started && capitalBesieged(s, c) })}<figcaption>${esc(x[lang()])}</figcaption></figure>`;
 }
 
+/** Waage der Kräfte rund um die gewählten Armeen, sobald ein Feind in der Nähe steht. */
+function oddsHtml(list: GameState['armies']): string {
+  const x = list[0].owner === s.player ? odds(s, list) : null;
+  if (!x) return '';
+  const q = x.own / Math.max(1, x.own + x.their), word = q > 0.6 ? 'od_good' : q < 0.4 ? 'od_bad' : 'od_even';
+  return `<div class="clash odds" title="${esc(t('od_hint'))}"><span>${flagHtml(s.countries[s.player])}${esc(fmt(x.own))}</span><b>${esc(t(word))}</b><span>${esc(fmt(x.their))}${flagHtml(s.countries[x.foe])}</span><i class="tug"><i style="width:${Math.round(q * 100)}%"></i></i>${x.friends ? `<small>${esc(t('od_friends', { v: fmt(x.friends) }))}</small>` : ''}</div>`;
+}
+
 function sidePanel(): string {
   const p = s.player;
   const out: string[] = [];
@@ -2051,9 +2060,9 @@ function sidePanel(): string {
   const list = s.armies.filter((a) => selected.has(a.id));
   if (list.length && p >= 0) {
     const men = list.reduce((x, a) => x + a.strength, 0), extra = s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : '';
-    out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t('trMen', { n: fmt(men) }))}<small>${esc(t(list.length === 1 ? 'selArmy1' : 'selArmies', { n: list.length }))}</small></span></h2><p class="hint">${esc(t(touchUI() ? 'armyHintT' : 'armyHint'))}</p>${troopStrip(list)}
+    out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t('trMen', { n: fmt(men) }))}<small>${esc(t(list.length === 1 ? 'selArmy1' : 'selArmies', { n: list.length }))}</small></span></h2><p class="hint">${esc(t(touchUI() ? 'armyHintT' : 'armyHint'))}</p>${troopStrip(list)}${oddsHtml(list)}
       <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t('autoHint'))}">${icon('Swords')}${esc(t('auto'))}</button>${restButton(winCtx(), list)}</div>
-      <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? 'disabled' : ''}>${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${focusRow(list)}${list.every((a) => a.kind === 'fleet') ? frontPanel(winCtx(), list) + extra : extra + frontPanel(winCtx(), list)}`);
+      <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? 'disabled' : ''}>${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${focusRow(list)}${list.every((a) => a.kind === 'fleet') || enemiesOf(s, p).length ? frontPanel(winCtx(), list) + extra : extra + frontPanel(winCtx(), list)}`);
   }
   const c = view.selectedCountry;
   if (c < 0 && s.exile) return out.join('') + exileHtml(winCtx());
