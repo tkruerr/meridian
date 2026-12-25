@@ -94,6 +94,7 @@ export { CHALLENGES, challengeDef, challengeStars, startChallenge, type Challeng
 export * from './loan';
 export * from './year';
 export * from './waraim';
+export { CAMPAIGN, CAMPAIGN_MOVES, campaignBlock, campaignCost, campaignOn, canDelay, COALITION_COST, DEFY_MOOD, DEFY_STAB, DEFY_THREAT, DELAY_STAB, FLAG_GAIN, FLAG_THREAT, GIFT_GAIN, lostOpen, mandateFx, NOISE, poll, PROMISE_GAIN, promiseFor, record, renewCost, SMEAR_GAIN, SMEAR_ODDS, STRONG, STRONG_FX, support, TOUR_GAIN, WEIGHT } from './election';
 export { DONE_STAB, DONE_THREAT, FRIEND_BIG, FRIEND_EVEN, FRIEND_SMALL, moveBlock, PAY_WILL, payCostTalk, PRESS_REL, PRESS_THREAT, pressWill, talkBlock, talkCost, talkHint, talkHolder, talkReady, talksOpen, talkThanks, talkWars, talkWill, TALK_GAP, TALK_MOVES, TALK_NEED, TERMS, TROOP_WILL, TROOP_YEARS, troopMen } from './mediate';
 export { CADRE_XP, FALLEN_ACTS, FALLEN_STAB, fallenBlock, fallenOpen, legends, LORE_FX, LORE_GREAT, LORE_GROW, LORE_MAX, LORE_WINS, loreChoices, loreCity, loreDue, LORES, MOURN_STAB, OATH_BROKEN, OATH_DAYS, OATH_FX, OATH_KEPT, OATH_WINS, raiseCost } from './legend';
 export { HONOUR_STAB, promotion, talentChoices } from './career';

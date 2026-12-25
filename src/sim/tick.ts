@@ -43,6 +43,7 @@ import { agentStep } from './agent';
 import { squeezeStep } from './tradewar';
 import { pinchStep } from './pinch';
 import { bubbleStep } from './bubble';
+import { voteStep } from './election';
 import { talksStep } from './mediate';
 import { legendStep } from './legend';
 import { captiveStep } from './captive';
@@ -139,6 +140,7 @@ function worldSteps(s: GameState): void {
   missionStep(s);
   paceStep(s);
   factionStep(s);
+  voteStep(s);
   eraStep(s);
   exileStep(s);
   ambitionStep(s);

@@ -139,6 +139,16 @@ const ART: Record<string, (c: Ctx) => void> = {
     limb(c, 3.2, 81, 38, 73, 32, 70, 20); limb(c, 3.2, 91, 39, 97, 47, 92, 52); c.beginPath(); c.arc(69.6, 18.6, 2.4, 0, 7); c.fill(); c.fillStyle = '#ee5a3c'; poly(c, 84, 34, 88, 34, 87, 44, 85, 44);
     for (let r = 0; r < 2; r++) for (let i = 0; i < 11; i++) { const x = i * 13 + r * 6 - 2, y = 68 + r * 8 + ((i * 5) % 3); c.fillStyle = c.strokeStyle = r ? INK : '#2a2033'; c.beginPath(); c.arc(x, y, 4.4, 0, 7); c.fill(); c.fillRect(x - 6, y + 4.6, 12, 20); if ((i + r) % 4 === 1) limb(c, 2.4, x + 4, y + 7, x + 7, y - 9); }
   },
+  // Wahllokal: Urne mit Weltkugel, eine Hand wirft den Zettel ein, dahinter die Schlange
+  ballot(c) {
+    sky(c, ['#24344e', '#8a6a5c', '#f0c98a'], true, 66, 40, 25); ground(c, 70, '#3a2a30');
+    for (const [x, d] of [[12, 0], [27, 2], [105, 1], [120, 3]] as const) { c.fillStyle = INK; c.beginPath(); c.arc(x, 40 + d, 5, 0, 7); c.fill(); poly(c, x - 7, 74, x - 6, 50 + d, x - 3, 46 + d, x + 3, 46 + d, x + 6, 50 + d, x + 7, 74); }
+    c.fillStyle = '#5a3a2a'; c.fillRect(30, 72, 72, 4); c.fillStyle = '#3a241c'; c.fillRect(30, 76, 72, 12);
+    c.fillStyle = '#27466a'; c.fillRect(45, 46, 42, 26); c.fillStyle = '#1b3350'; poly(c, 87, 46, 93, 42, 93, 69, 87, 72); c.fillStyle = '#3a628c'; poly(c, 45, 46, 51, 42, 93, 42, 87, 46); c.fillStyle = INK; poly(c, 59, 44.8, 60.5, 43.4, 78, 43.4, 76.5, 44.8);
+    c.strokeStyle = GOLD; c.lineWidth = 1.1; c.beginPath(); c.arc(66, 59, 8, 0, 7); c.stroke(); c.beginPath(); c.ellipse(66, 59, 3.4, 8, 0, 0, 7); c.stroke(); c.beginPath(); c.moveTo(58, 59); c.lineTo(74, 59); c.stroke();
+    c.fillStyle = IVORY; poly(c, 61, 44, 63, 24, 77, 25.5, 75, 44); c.strokeStyle = '#7a2f2a'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(66, 33); c.lineTo(69, 37); c.lineTo(74, 29); c.stroke();
+    c.strokeStyle = INK; limb(c, 7, 112, 2, 90, 14); limb(c, 4.4, 90, 14, 78, 22); c.strokeStyle = IVORY; limb(c, 7.4, 93, 12.4, 91.4, 13.2);
+  },
   // Unruhige Nacht: Feuer auf der Straße, Schatten davor, eine Reihe Schilde
   riot(c) {
     sky(c, NIGHT, false); c.fillStyle = '#1a1626'; for (let i = 0; i < 9; i++) c.fillRect(i * 16 - 3, 18 + ((i * 11) % 5) * 5, 15, 70); c.fillStyle = 'rgba(230,185,63,.55)'; for (let i = 0; i < 9; i++) for (let k = 0; k < 3; k++) if ((i * 3 + k * 5) % 4 === 0) c.fillRect(i * 16 + 2, 44 + k * 7, 2.6, 3.4);
@@ -597,7 +607,7 @@ export const planHtml = (id: string): string => artHtml(PLAN_ART[id] ?? '');
 export const techHtml = (id: string): string => artHtml(TECH_ART[id] ?? '');
 /** Bild zum Thema einer Entscheidung oder Krise. */
 const TOPIC: Record<string, string> = {
-  convoy: 'sail', bubble: 'bourse', slump: 'crash', wedge: 'split',
+  vote: 'ballot', convoy: 'sail', bubble: 'bourse', slump: 'crash', wedge: 'split',
   tariff: 'tariff', stamp: 'stamp', smuggle: 'smuggle', blockade: 'blockade',
   cold0: 'cold0', cold1: 'cold1', cold2: 'cold2', summit0: 'salon0', summit1: 'salon1', summit2: 'salon2', patron: 'patron', woo: 'woo', invite: 'invite', agent: 'agent', clash: 'clash', plot: 'plot', need: 'need', cab_eco: 'gold', cab_war: 'barracks', cab_dip: 'summit', cab_affair: 'headline',
   of_alliance: 'summit', of_peace: 'memorial', of_vassal: 'tank', of_tribute: 'gold', of_ultimatum: 'warplan', government: 'trek', sd_border: 'standoff', loom: 'loom', sd_market: 'port', sd_sphere: 'chess', yearend: 'newyear', we_pirates: 'pirate', we_plague: 'plague', af_won: 'triumph', af_lost: 'fallen', af_draw: 'memorial',
@@ -631,7 +641,7 @@ export const artHtml = (id: string): string => (ART[id] ? `<img class="art" alt=
 export const topicHtml = (kind: string): string => (TOPIC[kind] ? wideArt(TOPIC[kind]) : '');
 /** Blickhöhe im flachen Streifen (0 oben, 100 unten) für Bilder, deren Hauptsache nicht in der Mitte liegt. */
 const FOCUS: Record<string, number> = { sail: 80, bourse: 72, crash: 40, split: 48, march: 36, torch: 0, trophy: 30, marshal: 56, medal: 78, laurel: 34, shake: 80, homecoming: 72, speaker: 56, riot: 66, picket: 50, vault: 74, bribe: 40, lotto: 58, boxes: 34, relic: 44, youth: 62, taxlow: 92, taxmid: 92, taxhigh: 88, draftpro: 62, draftreg: 66, draftall: 62, kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 12, mtn: 24, triumph: 14, headline: 22, crowd: 38, need: 40, agent: 44, plot: 36, fort: 42, barracks: 36, inf: 48, lab: 40,
-  telescope: 40, stadium: 36, memorial: 24, spy: 60, oil: 44, chess: 44, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, loom: 62, tariff: 62, stamp: 88, smuggle: 88, blockade: 78, cold0: 26, cold1: 48, cold2: 34, trawler: 54 };
+  ballot: 46, telescope: 40, stadium: 36, memorial: 24, spy: 60, oil: 44, chess: 44, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, loom: 62, tariff: 62, stamp: 88, smuggle: 88, blockade: 78, cold0: 26, cold1: 48, cold2: 34, trawler: 54 };
 /** Dasselbe breite Bild nach Bildnamen, etwa für Weltwunder. */
 export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt=""${focus(id)} src="${make(id + '+', W, H, 5, ART[id])}">` : '');
 /** Zartes Bild am rechten Rand einer Fensterleiste. */
