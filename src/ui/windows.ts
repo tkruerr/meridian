@@ -384,6 +384,6 @@ export function foreignButtons(c: WinCtx, id: number): string {
   if (b === 'have') out.push(cmdBtn(c, `${c.icon('ArrowLeftRight')}${esc(t('ev_pact'))}: ${esc(t('pactEnd'))}`, { t: 'cancelTrade', target: id, r: -1 }));
   else if (!atWar(s, p, id)) out.push(cmdBtn(c, `${c.icon('ArrowLeftRight')}${esc(t('openTrade'))}`, { t: 'pact', target: id }, b ? t('tb_' + b) : '', t('pactHint')));
   out.push(`<button data-a="win" data-v="${WINDOWS.indexOf('spy')}" title="${esc(t('spyIntro', { v: fmt(spyCost(s, p)) }))}">${c.icon('Eye')}${esc(t('openSpy'))}</button>`);
-  return `<div class="row">${out.join('')}</div>`;
+  return `<div class="row deal">${out.join('')}</div>`;
 }
 export { TECH_BY_ID };
