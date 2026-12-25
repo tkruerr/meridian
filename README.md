@@ -104,9 +104,15 @@ Im Krieg öffnet „Frieden verhandeln“ im Panel des Gegners eine Liste von Kl
 
 Ein Ultimatum fordert dasselbe ohne Krieg (ohne Gold und Reparationen, dafür auch Unterwerfung), einmal im Jahr. Die Antwort kommt nach 20 Tagen und richtet sich nach dem Kräfteverhältnis an diesem Tag; Armeen an der Grenze verstärken die Drohung. Ein Nein gibt dir 180 Tage lang einen Kriegsgrund, der keine Bedrohung erzeugt. Greifst du nicht an, war es ein Bluff: −5 Stabilität, und zwei Jahre lang wirken deine Drohungen schwächer. Die KI stellt ebenfalls Ultimaten; dir bleiben dann 30 Tage für die Antwort.
 
+### Reichsziele und Weltkrisen
+
+Nach zwei Monaten schlägt dir dein Volk drei Reichsziele vor, eines davon kannst du wählen (Fenster „Aufträge“). Es läuft fünf bis acht Jahre. Geschafft bringt es einen dauerhaften Vorteil und +10 Stabilität, verfehlt kostet es 10 Stabilität und ein Jahr Wartezeit. Es gibt 13 Ziele, vom Großreich über den Erzrivalen bis zur Friedenszeit.
+
+Ab dem achten Jahr kommen Weltkrisen, dazwischen liegen mindestens drei Jahre. In der Klimakrise muss die Welt in zwei Jahren einen Fonds füllen, sonst sinkt das Einkommen überall dauerhaft um 8 %. In der Zeit der Erhebungen rüsten eroberte Völker gemeinsam zum Aufstand. Im Kampf gegen die Vormacht wendet sich die Welt gegen das Reich mit den größten Eroberungen, auch wenn es deines ist.
+
 ### Geheimdienst, Weltrat, Weltwunder, Aufträge
 
-Agenten stehlen Technologien, sabotieren, stiften Unruhe oder schaden dem Ruf eines Landes. Der Weltrat stimmt regelmäßig ab; du kannst Stimmen werben und selbst Anträge stellen. Acht Weltwunder gibt es je nur einmal; wer ein Land erobert, übernimmt seine Wunder. Drei laufende Aufträge bringen Belohnungen, 37 Erfolge bleiben über alle Spiele erhalten.
+Agenten stehlen Technologien, sabotieren, stiften Unruhe oder schaden dem Ruf eines Landes. Der Weltrat stimmt regelmäßig ab; du kannst Stimmen werben und selbst Anträge stellen. Acht Weltwunder gibt es je nur einmal; wer ein Land erobert, übernimmt seine Wunder. Drei laufende Aufträge bringen Belohnungen, 39 Erfolge bleiben über alle Spiele erhalten.
 
 Auch die Computergegner nutzen das alles.
 

@@ -19,3 +19,5 @@ world2-*.txt
 arena-report.txt
 front-*.txt
 treaty-*.txt
+crisis-*.txt
+fuzz-report*.txt
