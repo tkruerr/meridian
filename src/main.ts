@@ -12,6 +12,9 @@ import { plotCardHtml } from './ui/plot';
 import { needCard } from './ui/need';
 import { captureCard } from './ui/capture';
 import { openingCard, raceCard } from './ui/race';
+import { chanceCard } from './ui/chance';
+import { battlePlace, clashCard } from './ui/clash';
+import { agentCard, caughtCard } from './ui/agent';
 import { affairCard, cabinetCard } from './ui/cabinet';
 import { careerCard, talents } from './ui/career';
 import { answerCard } from './ui/answer';
@@ -33,8 +36,8 @@ import {
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
-  affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge,
   harborCell,
+  chanceOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
@@ -163,7 +166,7 @@ let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-25r';
+const NEWS_ID = '2026-12-25t';
 const NEWS = ['newsBots', 'newsMap', 'newsArt', 'newsLook', ...Array.from({ length: 9 }, (_, i) => 'news' + i)];
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
@@ -330,7 +333,7 @@ function handleEvents(evs: GameEvent[]) {
     pauseOn.capital && evs.some((e) => e.type === 'capital' && e.country === p) ? 'ev_autoPause_capital' :
     pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer' || e.type === 'tributeDemand' || e.type === 'pleaAsk' || e.type === 'yieldAsk' || e.type === 'leagueAsk' || (e.type === 'ultimatum' && e.phase === 'sent')) && e.to === p) ? 'ev_autoPause_offer' :
     pauseOn.army && evs.some((e) => e.type === 'armyDestroyed' && e.owner === p) ? 'ev_autoPause_army' :
-    evs.some((e) => e.type === 'dilemma' || (e.type === 'showdown' && e.how === 'start') || (e.type === 'need' && e.how === 'start')) ? 'ev_autoPause_dilemma' : '';
+    evs.some((e) => e.type === 'dilemma' || (e.type === 'showdown' && e.how === 'start') || (e.type === 'need' && e.how === 'start') || (e.type === 'clash' && e.how === 'start')) ? 'ev_autoPause_dilemma' : '';
   const autoPause = !!pauseWhy;
   let tipLater: TipKey | null = null;
   if (autoPause) speed = 0;
@@ -374,6 +377,9 @@ function handleEvents(evs: GameEvent[]) {
       case 'year': key = 'ev_year_' + (e.to < e.from ? 'up' : e.to > e.from ? 'down' : 'same'); raw = { a: String(e.from), b: String(e.to) }; cls = e.to < e.from ? 'good' : e.to > e.from ? 'bad' : ''; break;
       case 'race': key = e.ok ? 'ev_race_' + e.act : 'ev_raceFail'; ids = { c: e.rival }; keys = { w: 'wo_' + e.wonder }; cls = e.ok ? 'good' : 'bad'; break;
       case 'racePush': key = 'ev_racePush'; ids = { c: e.by }; keys = { w: 'wo_' + e.wonder }; cls = 'bad'; break;
+      case 'chance': key = e.how === 'open' ? 'ev_ch_open' : `ev_ch_${e.id}_${e.how}`; ids = { c: e.on }; keys = { what: 'ch_' + e.id }; cls = e.how === 'open' ? '' : 'good'; break;
+      case 'clash': key = 'ev_cl_' + e.how; ids = { c: e.foe }; raw = { city: battlePlace(winCtx(), e.cell) }; cls = e.how === 'flankWin' ? 'good' : e.how === 'flankLose' ? 'bad' : e.how === 'start' ? 'bad' : ''; break;
+      case 'agent': key = 'ev_ag_' + e.how; raw = { name: e.name }; ids = { c: e.by }; cls = e.how === 'caught' || e.how === 'failed' ? 'bad' : e.how === 'freed' || e.how === 'ransom' ? 'good' : ''; break;
       case 'cabinet': key = 'ev_cab_' + e.how; raw = { name: e.name }; keys = { post: 'cabp_' + e.post }; cls = e.how === 'affair' || e.how === 'leak' ? 'bad' : e.how === 'veteran' || e.how === 'hush' ? 'good' : ''; break;
       case 'need': key = 'ev_need_' + e.how; ids = { c: e.foe }; cls = e.how === 'start' ? 'bad' : 'good'; break;
       case 'plot': key = 'ev_plot_' + e.what; ids = { c: e.country }; cls = e.what === 'start' || e.what === 'join' ? 'bad' : 'good'; break;
@@ -543,6 +549,9 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'project': return e.country === p && e.done ? 'triumph' : null;
     case 'subsidy': return e.to === p ? 'peace' : null;
     case 'race': return e.ok ? 'notify' : 'deny';
+    case 'chance': return 'notify';
+    case 'clash': return e.how === 'start' ? 'battle' : e.how === 'flankWin' ? 'triumph' : e.how === 'flankLose' ? 'alarm' : 'notify';
+    case 'agent': return e.how === 'caught' || e.how === 'failed' ? 'alarm' : e.how === 'freed' ? 'triumph' : 'notify';
     case 'cabinet': return e.how === 'affair' || e.how === 'leak' ? 'alarm' : 'notify';
     case 'need': return e.how === 'start' ? 'alarm' : 'notify';
     case 'plot': return e.what === 'start' ? 'alarm' : 'notify';
@@ -592,8 +601,8 @@ function runCommand(cmd: Command) {
   audio.play(ok ? 'click' : 'deny');
   handleEvents(s.events.splice(0));
   // Nach der Machtprobe geht es wie nach jeder Entscheidung im alten Tempo weiter
-  // Stunde der Not: Nach der Wahl geht es im alten Tempo weiter
-  if (cmd.t === 'need' && !s.need && dilemmaPaused) { if (speed === 0) setSpeed(lastSpeed); dilemmaPaused = false; }
+  // Stunde der Not und große Schlacht: Nach der Wahl geht es im alten Tempo weiter
+  if (((cmd.t === 'need' && !s.need) || (cmd.t === 'clash' && !s.clash)) && dilemmaPaused) { if (speed === 0) setSpeed(lastSpeed); dilemmaPaused = false; }
   if (cmd.t === 'showdown' && !s.showdown && dilemmaPaused) { if (speed === 0 && !enemiesOf(s, s.player).length) setSpeed(lastSpeed); dilemmaPaused = false; }
   render();
 }
@@ -1305,6 +1314,7 @@ function render() {
     }
     else if (s.ultimata?.some((u) => u.to === s.player) && !gameOver) card = ultimatumCard(winCtx());
     else if (s.showdown && !gameOver && s.player >= 0) card = showdownCard(winCtx());
+    else if (!gameOver && clashOpen(s)) card = clashCard(winCtx());
     else if (!gameOver && needOpen(s) && !selected.size && view.selectedCountry < 0) card = needCard(winCtx());
     else if (!gameOver && plotCard(s) && !selected.size && view.selectedCountry < 0) card = plotCardHtml(winCtx());
     else if (s.dilemma && !gameOver && s.player >= 0) {
@@ -1318,8 +1328,12 @@ function render() {
     else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && aimAsk(s) >= 0) card = warAimCard(winCtx(), aimAsk(s));
     else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && openingDue(s)) card = openingCard(winCtx());
     else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && raceRival(s) >= 0) card = raceCard(winCtx());
+    else if (!gameOver && !selected.size && view.selectedCountry < 0 && caughtOpen(s)) card = caughtCard(winCtx());
+    else if (!gameOver && !selected.size && view.selectedCountry < 0 && turnOpen(s)) card = agentCard(winCtx());
     else if (!gameOver && !selected.size && view.selectedCountry < 0 && affairOpen(s)) card = affairCard(winCtx());
     else if (!gameOver && !selected.size && view.selectedCountry < 0 && openPost(s)) card = cabinetCard(winCtx());
+    // Das Land darf dabei gewählt sein, damit man es sich ansehen kann; auf dem Handy ist dafür kein Platz
+    else if (!gameOver && chanceOpen(s) && !selected.size && (view.selectedCountry < 0 || !matchMedia('(max-width:640px)').matches)) card = chanceCard(winCtx());
     else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && promotion(s)) card = careerCard(winCtx());
     else if (s.plot && s.player >= 0 && !gameOver) card = plotCardHtml(winCtx(), true);
     if (side || card) parts.push(`<div class="right">${card}${side ? `<div class="side">${side}</div>` : ''}</div>`);
@@ -1465,7 +1479,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'showdown': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': return true;
+    case 'showdown': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': return true;
     case 'loan': return e.a === p || e.b === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;

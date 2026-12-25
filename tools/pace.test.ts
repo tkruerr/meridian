@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { affairOpen, candidates, openPost, captureOpen, openingDue, promotion, raceRival, afterOpen, aimAsk, answerOpen, applyCommand, mottoOpen, createGame, enemiesOf, sdChance, sdFights, TECHS, tick } from '../src/sim';
+import { chanceOpen, affairOpen, candidates, openPost, captureOpen, openingDue, promotion, raceRival, afterOpen, aimAsk, answerOpen, applyCommand, mottoOpen, createGame, enemiesOf, sdChance, sdFights, TECHS, tick } from '../src/sim';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 it('Spieltempo', () => {
   const scn = buildScenario(rd('modern'), rd('modern-extras')), out: string[] = [];
@@ -11,7 +11,9 @@ it('Spieltempo', () => {
     const s = createGame(scn, 1), p = (s.player = s.countries.findIndex((c) => c.tag === tag)), k = s.countries[p];
     let last = 0, had = new Set<string>();
     const sd: Record<string, number> = {}, gaps: number[] = [], n: Record<string, number> = {}, perYear: number[] = [];
-    const ask = (what: string) => { n[what] = (n[what] ?? 0) + 1; gaps.push(s.day - last); last = s.day; const y = Math.floor(s.day / 365); perYear[y] = (perYear[y] ?? 0) + 1; };
+    const ch: Record<string, number> = {}, tight: string[] = [];
+    let prev = '';
+    const ask = (what: string) => { if (s.day - last < 6) tight.push(`${prev}+${what} ${s.day}`); prev = what; n[what] = (n[what] ?? 0) + 1; gaps.push(s.day - last); last = s.day; const y = Math.floor(s.day / 365); perYear[y] = (perYear[y] ?? 0) + 1; };
     while (s.day < 365 * Number(process.env.YEARS ?? 6) && k.alive) {
       tick(s);
       const now = new Set<string>();
@@ -24,6 +26,7 @@ it('Spieltempo', () => {
       if (mottoOpen(s)) { now.add('Losung'); applyCommand(s, p, { t: 'motto', id: s.year!.last === 'work' ? 'mind' : 'work' }); }
       if (answerOpen(s)) { now.add('Weltereignis'); applyCommand(s, p, { t: 'answer', id: 'none' }); }
       if (captureOpen(s)) { now.add('Stadt'); applyCommand(s, p, { t: 'capture', id: 'arms' }) || applyCommand(s, p, { t: 'capture', id: 'none' }); }
+      if (chanceOpen(s)) { now.add('Gelegenheit'); had.delete('Gelegenheit'); ch[s.chance!.id] = (ch[s.chance!.id] ?? 0) + 1; applyCommand(s, p, { t: 'chance', opt: 0 }) || applyCommand(s, p, { t: 'chance', opt: -1 }); }
       if (affairOpen(s)) { now.add('Affäre'); applyCommand(s, p, { t: 'affair', act: 'drop' }); }
       if (openPost(s)) { now.add('Kabinett'); applyCommand(s, p, { t: 'hire', id: candidates(s, openPost(s)!)[0].id }); }
       if (raceRival(s) >= 0) { now.add('Wettlauf'); applyCommand(s, p, { t: 'race', act: 'none' }); }
@@ -48,7 +51,7 @@ it('Spieltempo', () => {
       if (!k.research) for (const x of TECHS) if (applyCommand(s, p, { t: 'research', id: x.id })) break;
     }
     gaps.sort((a, b) => a - b);
-    out.push(`${tag} bis Tag ${s.day}: je Jahr ${perYear.join('/')}, Pause im Mittel ${Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length)}, längste ${gaps.slice(-4).join(', ')} | Machtproben ${JSON.stringify(sd)} | ${Object.entries(n).map((x) => x.join(' ')).join(', ')}`);
+    out.push(`${tag} bis Tag ${s.day}: je Jahr ${perYear.join('/')}, Pause im Mittel ${Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length)}; dicht (unter 6 Tagen) ${gaps.filter((g) => g < 6).length} von ${gaps.length}: ${tight.slice(0, 12).join(', ')}; längste ${gaps.slice(-4).join(', ')} | Machtproben ${JSON.stringify(sd)}, Gelegenheiten ${JSON.stringify(ch)} | ${Object.entries(n).map((x) => x.join(' ')).join(', ')}`);
   }
   fs.writeFileSync(`pace${process.env.SHOW ?? ''}.txt`, out.join('\n') + '\n');
 }, 1e6);

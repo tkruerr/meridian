@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import { buildScenario } from '../src/data/scenario';
+import { applyCommand, clashOpen, clashSides, clashStep, createGame, flankChance, reserveMen, type Army } from '../src/sim';
+import { declareWar } from '../src/sim/actions';
+import { neighbor } from '../src/sim/grid';
+
+const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
+function game(own = 60000, their = 50000) {
+  const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 3), id = (t: string) => s.countries.findIndex((c) => c.tag === t);
+  const p = (s.player = id('POL')), foe = id('DEU'), cell = s.countries[p].capital;
+  if (!declareWar(s, p, foe)) throw new Error('kein Krieg');
+  const mk = (n: number, owner: number, c: number, strength: number): Army => ({ id: n, owner, cell: c, next: -1, progress: 0, path: [], strength, morale: 0.9, battle: true, retreating: false });
+  s.armies = [mk(1, p, cell, own), mk(2, foe, neighbor(cell, 1, 0, s.W, s.H), their)];
+  s.countries[p].treasury = 5000; s.countries[p].manpower = 50000;
+  s.events.length = 0;
+  return { s, p, foe };
+}
+
+describe('Große Schlacht', () => {
+  it('kommt nur bei ähnlich starken großen Heeren und dann eine Weile nicht mehr', () => {
+    for (const [a, b, open] of [[60000, 50000, true], [25000, 25000, true], [12000, 12000, false], [100000, 30000, false]] as const) {
+      const { s } = game(a, b);
+      clashStep(s);
+      expect(clashOpen(s)).toBe(open);
+      if (!open) continue;
+      expect(applyCommand(s, s.player, { t: 'clash', act: 'x' as never })).toBe(false);
+      expect(applyCommand(s, s.player, { t: 'clash', act: 'go' })).toBe(true);
+      clashStep(s);
+      expect(clashOpen(s)).toBe(false);
+    }
+  });
+  it('Reserven kosten Rekruten und Gold und stärken das Heer', () => {
+    const { s, p } = game();
+    clashStep(s);
+    const men = reserveMen(s), gold = s.countries[p].treasury;
+    expect(men).toBe(18000);
+    expect(applyCommand(s, p, { t: 'clash', act: 'reserve' })).toBe(true);
+    expect(s.armies[0].strength).toBeCloseTo(78000);
+    expect(s.countries[p].manpower).toBe(32000);
+    expect(s.countries[p].treasury).toBeLessThan(gold);
+    const poor = game();
+    poor.s.countries[poor.p].treasury = 0;
+    clashStep(poor.s);
+    expect(applyCommand(poor.s, poor.p, { t: 'clash', act: 'reserve' })).toBe(false);
+  });
+  it('Flanke trifft die Moral einer Seite, Generäle helfen, Rückzug löst vom Feind', () => {
+    const { s, p } = game();
+    clashStep(s);
+    const v = flankChance(s);
+    s.armies[0].gen = { name: 'Falk', trait: 'attack', xp: 0 } as never;
+    expect(flankChance(s)).toBeGreaterThan(v);
+    applyCommand(s, p, { t: 'clash', act: 'flank' });
+    expect(Math.min(s.armies[0].morale, s.armies[1].morale)).toBeLessThan(0.8);
+    expect(Math.max(s.armies[0].morale, s.armies[1].morale)).toBeCloseTo(0.9);
+    const b = game();
+    clashStep(b.s);
+    applyCommand(b.s, b.p, { t: 'clash', act: 'pull' });
+    expect(clashSides(b.s, b.s.countries[b.p].capital, b.foe).mine).toHaveLength(0);
+    expect(b.s.armies[0].strength).toBe(60000);
+  });
+});

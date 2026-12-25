@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
@@ -48,6 +48,7 @@ it('Partie', () => {
     if (s.plot && process.env.PLOT !== 'no') { for (const act of (process.env.PLOT ?? 'calm,fort,buy').split(',') as 'calm'[]) if (s.plot && do_({ t: 'plot', act })) out.push(`  Tag ${s.day}: Verschwörung ${s.plot?.members.map((m) => s.countries[m].tag).join(' ')} → ${act}, Bedrohung ${Math.round(k.threat)}`); }
     if (needOpen(s)) { out.push(`  Tag ${s.day}: Stunde der Not, Heimat ${Math.round(homeShare(s) * 100)} %, Gegner ${s.countries[s.need!.foe].tag}`); if (process.env.NEED !== 'no') do_({ t: 'need', id: (process.env.NEED ?? 'levy') as 'levy' }); else delete s.need; }
     if (captureOpen(s)) { out.push(`  Tag ${s.day}: Stadt ${s.cities![s.capture!.city].de} gefallen, Beute ${plunderGold(s).toFixed(1)}`); if (!do_({ t: 'capture', id: (process.env.CAPTURE ?? 'arms') as 'arms' })) do_({ t: 'capture', id: 'none' }); }
+    if (clashOpen(s)) { const x = clashSides(s, s.clash!.cell, s.clash!.foe), act = (process.env.CLASH ?? 'reserve') as 'reserve'; out.push(`  Tag ${s.day}: Schlacht ${Math.round(x.own / 1000)}k gegen ${Math.round(x.their / 1000)}k (${s.countries[s.clash!.foe].tag}), Flanke ${Math.round(flankChance(s) * 100)} %`); if (!do_({ t: 'clash', act })) do_({ t: 'clash', act: 'go' }); }
     if (process.env.CAB !== 'no' && affairOpen(s)) { out.push(`  Tag ${s.day}: Affäre (${s.cabinet!.affair!.post})`); do_({ t: 'affair', act: 'back' }); }
     if (process.env.CAB !== 'no' && openPost(s)) { const x = candidates(s, openPost(s)!)[0]; out.push(`  Tag ${s.day}: Kabinett ${openPost(s)} → ${x.id}`); do_({ t: 'hire', id: x.id }); }
     if (raceRival(s) >= 0) { out.push(`  Tag ${s.day}: Wettlauf mit ${s.countries[raceRival(s)].tag}`); if (!do_({ t: 'race', act: 'push' })) do_({ t: 'race', act: 'none' }); }

@@ -37,6 +37,10 @@ import { spyStep } from './spy';
 import { councilStep } from './council';
 import { needStep } from './need';
 import { plotStep } from './plot';
+import { paceStep } from './pace';
+import { agentStep } from './agent';
+import { chanceStep } from './chance';
+import { clashStep } from './clash';
 import { cabinetStep } from './cabinet';
 import { fameStep } from './fame';
 import { inheritWonders, wonderStep } from './wonders';
@@ -62,6 +66,7 @@ export function tick(s: GameState): void {
   refreshMods(s);
   moveStep(s);
   battleStep(s);
+  clashStep(s);
   siegeStep(s);
   if (s.cities) frontStep(s);
   if (s.day % DEFEND_INTERVAL === 0) defendStep(s);
@@ -77,6 +82,7 @@ export function tick(s: GameState): void {
   yieldStep(s);
   if (s.cities) { treatyStep(s); ultimatumStep(s); }
   worldEventStep(s);
+  if (s.cities) paceStep(s);
   dilemmaStep(s);
   if (s.day % REVOLT_INTERVAL === 0) revoltStep(s);
   reinforceStep(s);
@@ -90,7 +96,7 @@ export function tick(s: GameState): void {
   s.truces = s.truces.filter((t) => t.until > s.day);
   aiStep(s);
   autoStep(s);
-  if (s.cities) fleetStep(s);
+  if (s.cities) { fleetStep(s); paceStep(s); }
 }
 
 /** Alles, was Städte, Rohstoffe und Forschung braucht (nur in Welten mit Kartenzusätzen). */
@@ -105,6 +111,7 @@ function worldSteps(s: GameState): void {
   yearStep(s);
   fameStep(s);
   cabinetStep(s);
+  agentStep(s);
   needStep(s);
   for (const id of plotStep(s)) if (canDeclareWar(s, id, s.player)) { s.events.push({ type: 'coalition', country: id, against: s.player }); declareWar(s, id, s.player); }
   warAimStep(s);
@@ -114,6 +121,7 @@ function worldSteps(s: GameState): void {
   councilStep(s);
   wonderStep(s);
   missionStep(s);
+  paceStep(s);
   factionStep(s);
   eraStep(s);
   exileStep(s);
@@ -123,6 +131,8 @@ function worldSteps(s: GameState): void {
   shieldStep(s);
   leagueStep(s);
   roleStep(s);
+  paceStep(s);
+  chanceStep(s);
 }
 
 export const HISTORY_INTERVAL = 30;
