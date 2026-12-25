@@ -1,8 +1,8 @@
-// Gezeichnete Kriegsszenen für Startbildschirm und Fenster: Panzerschlacht, Seeschlacht, Luftangriff, Winterfront, Landung am Strand, Raketenabwehr, Wüstenkrieg.
+// Gezeichnete Kriegsszenen für Startbildschirm und Fenster: Panzerschlacht, Seeschlacht, Luftangriff, Winterfront, Landung am Strand, Raketenabwehr, Wüstenkrieg, U-Boot-Jagd.
 // Alles entsteht hier aus Pfaden und Verläufen, keine Bilddateien. Hinter jeder Szene steht die Weltkugel des Logos
 // als Sonne oder Mond, mit dem Nullmeridian als goldener Linie durch das ganze Bild.
 
-export const SCENES = ['land', 'sea', 'air', 'winter', 'beach', 'shield', 'desert'] as const; // Bühne des Startbildschirms
+export const SCENES = ['land', 'sea', 'air', 'winter', 'beach', 'shield', 'desert', 'deep'] as const; // Bühne des Startbildschirms
 export type SceneKind = (typeof SCENES)[number] | 'dawn' | 'nuke' | 'parade' | 'defeat' | 'flood' | 'revolt'; // flood: Klimakrise; revolt: Aufstände; dawn: Morgen nach dem Krieg, für Frieden; nuke: Atomschlag; parade: Sieg; defeat: Niederlage
 
 interface Mood { sky: [number, string][]; disc: [string, string]; line: string; far: string; mid: string; near: string; haze: string; smoke: string }
@@ -14,6 +14,7 @@ const MOOD: Record<SceneKind, Mood> = {
   beach: { sky: [[0, '#0d1b26'], [0.42, '#26444c'], [0.74, '#7d8a72'], [1, '#e6c37c']], disc: ['#fbedbd', '#e2b566'], line: 'rgba(84,76,36,.36)', far: '#5d7168', mid: '#2c454c', near: '#0b1519', haze: 'rgba(230,206,140,.32)', smoke: '#15252b' },
   shield: { sky: [[0, '#070b1e'], [0.42, '#1b2552'], [0.74, '#4f4684'], [1, '#c58f9c']], disc: ['#f4ecf6', '#b79fce'], line: 'rgba(62,46,104,.36)', far: '#3b3a6c', mid: '#1e2148', near: '#080c1c', haze: 'rgba(150,120,176,.34)', smoke: '#2a2748' },
   desert: { sky: [[0, '#2a2c40'], [0.34, '#6d5560'], [0.68, '#c98f5c'], [1, '#f7d796']], disc: ['#fff5d2', '#f3c069'], line: 'rgba(134,84,34,.34)', far: '#c08a58', mid: '#8a5a3e', near: '#191521', haze: 'rgba(250,214,146,.46)', smoke: '#241c22' },
+  deep: { sky: [[0, '#5fa3a6'], [0.16, '#2f7787'], [0.55, '#134a61'], [1, '#08263a']], disc: ['#d9efe2', '#6fb3b2'], line: 'rgba(14,72,88,.34)', far: '#0f3f54', mid: '#0a2c40', near: '#03121d', haze: 'rgba(60,140,150,.22)', smoke: '#1d5b6e' },
   flood: { sky: [[0, '#070d16'], [0.45, '#1b2c3a'], [0.78, '#47606a'], [1, '#90a5a2']], disc: ['#dfe6dc', '#8fa7a5'], line: 'rgba(24,50,60,.36)', far: '#3b525c', mid: '#1f333d', near: '#071119', haze: 'rgba(150,176,176,.30)', smoke: '#101b24' },
   revolt: { sky: [[0, '#120e20'], [0.45, '#3a2034'], [0.78, '#94402f'], [1, '#e98a45']], disc: ['#f9dca2', '#d8713f'], line: 'rgba(90,26,24,.40)', far: '#6e3436', mid: '#371f30', near: '#0e0b16', haze: 'rgba(240,130,70,.32)', smoke: '#1b1420' },
   nuke: { sky: [[0, '#120a14'], [0.45, '#43182a'], [0.78, '#a33a2c'], [1, '#f0a24e']], disc: ['#f6c98a', '#b8452f'], line: 'rgba(70,16,20,.42)', far: '#6a2a2c', mid: '#331722', near: '#0d0a12', haze: 'rgba(255,150,70,.42)', smoke: '#1c0f17' },
@@ -251,6 +252,18 @@ function person(c: Ctx, body: string, wave: number): void {
   limb(c, 4, 7, -45, 11, -55, 12 + wave * 2.5, -66); limb(c, 4, -7, -45, -11, -36, -8, -28);
 }
 
+/** U-Boot von der Seite, 320 lang, Bug rechts, Ursprung in der Mitte; spin dreht die Schraube. */
+function uboat(c: Ctx, body: string, light: string, spin: number): void {
+  c.fillStyle = body; c.strokeStyle = body; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-158, 0); c.quadraticCurveTo(-120, -19, -60, -21); c.lineTo(110, -21); c.quadraticCurveTo(158, -19, 162, 0); c.quadraticCurveTo(156, 18, 108, 20); c.lineTo(-70, 20); c.quadraticCurveTo(-124, 15, -158, 0); c.fill();
+  c.beginPath(); c.moveTo(-8, -20); c.lineTo(0, -52); c.lineTo(46, -52); c.quadraticCurveTo(56, -40, 60, -20); c.closePath(); c.fill();
+  limb(c, 3, 14, -50, 14, -84); limb(c, 2.4, 14, -84, 20, -84); limb(c, 2.2, 28, -50, 28, -72); poly(c, 6, -42, -10, -39, -10, -35, 8, -36);
+  poly(c, -146, -4, -158, -34, -138, -34, -122, -10); poly(c, -146, 4, -158, 30, -138, 30, -122, 10); poly(c, 112, -3, 104, 3, 126, 5, 130, 0);
+  const q = 17 * Math.abs(Math.cos(spin)); c.beginPath(); c.ellipse(-164, 0, 3, Math.max(3, q), 0, 0, 7); c.fill();
+  c.strokeStyle = light; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-120, -14); c.quadraticCurveTo(-90, -20, -60, -21); c.lineTo(-8, -21); c.moveTo(60, -21); c.lineTo(110, -21); c.quadraticCurveTo(148, -20, 158, -9); c.moveTo(0, -52); c.lineTo(46, -52); c.stroke();
+  c.fillStyle = light; for (let i = 0; i < 11; i++) c.fillRect(-52 + i * 14, 12, 7, 1.6);
+}
+
 /** Bohrturm, 120 hoch. */
 function derrick(c: Ctx, body: string): void {
   c.strokeStyle = body; c.lineCap = 'butt'; limb(c, 3, -19, 0, -4, -118); limb(c, 3, 19, 0, 4, -118);
@@ -384,7 +397,7 @@ export class Scene {
     const { f } = this;
     c.save(); c.globalAlpha = alpha; c.drawImage(this.back, 0, 0, f.w, f.h); c.restore();
     c.save(); c.lineCap = 'round';
-    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else if (this.kind === 'nuke') this.nuke(c, t); else if (this.kind === 'parade') this.parade(c, t); else if (this.kind === 'defeat') this.defeat(c, t); else if (this.kind === 'shield') this.shield(c, t); else if (this.kind === 'desert') this.desert(c, t); else if (this.kind === 'flood') this.flood(c, t); else if (this.kind === 'revolt') this.revolt(c, t); else this.dawn(c, t);
+    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else if (this.kind === 'nuke') this.nuke(c, t); else if (this.kind === 'parade') this.parade(c, t); else if (this.kind === 'defeat') this.defeat(c, t); else if (this.kind === 'shield') this.shield(c, t); else if (this.kind === 'desert') this.desert(c, t); else if (this.kind === 'deep') this.deep(c, t); else if (this.kind === 'flood') this.flood(c, t); else if (this.kind === 'revolt') this.revolt(c, t); else this.dawn(c, t);
     c.restore();
   }
 
@@ -681,6 +694,40 @@ export class Scene {
     embers(c, f, t, 22);
   }
 
+  /** U-Boot-Jagd: unter Wasser, die Kugel scheint durch die Oberfläche, von oben fallen Wasserbomben. */
+  private deep(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.deep, top = Math.max(26 * u, f.cy - f.r * 1.62);
+    // Lichtbahnen aus der Oberfläche
+    c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 9; i++) { const x = f.cx + (i - 4) * 120 * u + Math.sin(t * 0.3 + i * 2) * 26 * u, L = h * 0.95, d = (i - 4) * 58 * u, g = c.createLinearGradient(0, top, 0, top + L); g.addColorStop(0, `rgba(190,240,225,${0.13 + 0.05 * Math.sin(t * 0.7 + i)})`); g.addColorStop(1, 'rgba(190,240,225,0)'); c.fillStyle = g; poly(c, x - 14 * u, top, x + 14 * u, top, x + d + 64 * u, top + L, x + d - 40 * u, top + L); }
+    c.globalCompositeOperation = 'source-over';
+    meridian(c, f);
+    // Oberfläche von unten mit den Rümpfen der Jäger
+    for (const [px, s, d] of [[0.3, 0.62, 1], [0.86, 0.86, 1.4]]) { const x = w * px + t * 2.4 * d * u, y = top + 3 * u; c.fillStyle = m.near; c.beginPath(); c.moveTo(x - 140 * s * u, y - 5 * u); c.lineTo(x + 150 * s * u, y - 5 * u); c.quadraticCurveTo(x + 112 * s * u, y + 24 * s * u, x + 70 * s * u, y + 25 * s * u); c.lineTo(x - 112 * s * u, y + 22 * s * u); c.closePath(); c.fill(); for (let i = 0; i < 9; i++) blob(c, '#d9efe2', x - (140 + i * 22) * s * u, y + (4 + 5 * Math.sin(t * 5 + i)) * u, (13 - i * 0.7) * s * u, 0.42 - i * 0.04); }
+    c.fillStyle = 'rgba(214,240,228,.42)'; c.beginPath(); for (let x = 0; x <= w + 12; x += 12) c.lineTo(x, top + (3 * Math.sin((x / u) * 0.03 + t * 1.2) + 2 * Math.sin((x / u) * 0.071 - t)) * u); for (let x = w + 12; x >= -12; x -= 12) c.lineTo(x, top - 5 * u + 3 * Math.sin((x / u) * 0.03 + t * 1.2) * u); c.closePath(); c.fill();
+    // Wasserbomben sinken und zünden
+    for (let i = 0; i < 6; i++) {
+      const p = 6 + 2 * hash(i), v = t / p + hash(i * 3.3), k = v % 1, n = Math.floor(v) * 1.9 + i * 4.7, x = w * (0.16 + 0.8 * hash(n)), y1 = top + (gy - top) * (0.35 + 0.42 * hash(n + 0.5)), hit = 0.62;
+      if (k < hit) { const y = top + 20 * u + (y1 - top - 20 * u) * (k / hit); c.save(); c.translate(x, y); c.rotate(Math.sin(t * 2 + i) * 0.5); c.fillStyle = m.near; c.beginPath(); c.roundRect(-6 * u, -8 * u, 12 * u, 16 * u, 3 * u); c.fill(); c.restore(); for (let j = 1; j < 7; j++) blob(c, '#d9efe2', x + Math.sin(j * 2 + t * 3) * 3 * u, y - j * 13 * u, (2 + j * 0.5) * u, 0.5 - j * 0.06); }
+      else { const q = (k - hit) / (1 - hit); c.globalCompositeOperation = 'lighter'; blob(c, '#ffd890', x, y1, (30 + 70 * q) * u, 0.9 * Math.max(0, 1 - q * 3)); blob(c, '#7fd0cf', x, y1, (40 + 120 * q) * u, 0.55 * (1 - q)); c.globalCompositeOperation = 'source-over'; c.strokeStyle = `rgba(220,245,236,${0.6 * Math.max(0, 1 - q * 1.6)})`; c.lineWidth = 2.4 * u; c.beginPath(); c.arc(x, y1, (16 + 130 * q) * u, 0, 7); c.stroke(); for (let j = 0; j < 14; j++) { const a = j * 2.4, d = (14 + 50 * hash(j + n)) * Math.min(1, q * 3) * u; blob(c, '#e6f5ee', x + Math.cos(a) * d, y1 + Math.sin(a) * d * 0.8 - q * q * 120 * u, (3 + 7 * hash(j * 2)) * u, 0.6 * (1 - q)); } }
+    }
+    // zweites Boot in der Ferne, Meeresgrund mit Wrack
+    at(c, w * 0.2 + ((t * 5 * u) % (w * 1.2)), gy - 110 * u, 0.52 * u, () => uboat(c, m.far, 'rgba(170,225,215,.35)', t * 5));
+    ridge(c, w, h, gy + 34 * u, 34 * u, 2.7, m.far);
+    at(c, Math.max(120 * u, f.cx - 470 * u), gy + 34 * u, 0.95 * u, () => warship(c, m.mid, 'rgba(120,180,180,.22)'), false, 0.17);
+    ridge(c, w, h, gy + 62 * u, 26 * u, 5.1, m.mid);
+    // das eigene Boot im Vordergrund mit laufendem Torpedo
+    const bx = f.cx - 30 * u + Math.sin(t * 0.2) * 24 * u, by = gy - 22 * u + Math.sin(t * 0.6) * 5 * u, s = 1.3 * u;
+    c.globalCompositeOperation = 'lighter'; const lamp = c.createLinearGradient(bx + 200 * u, 0, bx + 640 * u, 0); lamp.addColorStop(0, 'rgba(230,246,214,.34)'); lamp.addColorStop(1, 'rgba(230,246,214,0)'); c.fillStyle = lamp; poly(c, bx + 200 * u, by - 3 * u, bx + 640 * u, by - 70 * u, bx + 640 * u, by + 96 * u, bx + 200 * u, by + 5 * u); c.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 16; i++) { const k = (i / 16 + t * 0.4) % 1; blob(c, '#d9efe2', bx - (212 + k * 190) * u, by + Math.sin(i * 2.4 + t) * 12 * k * u - k * 16 * u, (3 + 8 * k) * u, 0.42 * (1 - k)); }
+    at(c, bx, by, s, () => uboat(c, m.near, 'rgba(200,240,226,.6)', t * 7), false, Math.sin(t * 0.5) * 0.012);
+    const tq = (t % 7) / 7, tx = bx + (210 + tq * tq * 900) * u; if (tx < w + 90 * u) { for (let j = 0; j < 18 && tx - (16 + j * 15) * u > bx + 214 * u; j++) blob(c, '#e6f5ee', tx - (16 + j * 15) * u, by + 6 * u + Math.sin(j * 1.7 + t * 6) * 2.6 * u, (3 + j * 0.5) * u, (0.6 - j * 0.032) * Math.min(1, tq * 12)); c.fillStyle = m.near; c.beginPath(); c.roundRect(tx - 20 * u, by + 2 * u, 44 * u, 7.5 * u, 3.6 * u); c.fill(); poly(c, tx - 18 * u, by + 5 * u, tx - 28 * u, by - 2 * u, tx - 28 * u, by + 13 * u); }
+    // Tang und Blasen vorn
+    ridge(c, w, h, gy + 104 * u, 22 * u, 0.6, m.near);
+    for (let i = 0; i < 26; i++) { const x = w * hash(i * 1.9), y = ridgeY(x, gy + 104 * u, 22 * u, 0.6) + 4 * u, L = (34 + 56 * hash(i * 3.1)) * u; c.strokeStyle = m.near; c.lineWidth = 4.4 * u; c.beginPath(); for (let j = 0; j <= 6; j++) c.lineTo(x + Math.sin(t * 0.9 + i + j * 0.7) * j * 2.6 * u, y - (L * j) / 6); c.stroke(); }
+    c.strokeStyle = 'rgba(220,245,236,.42)'; for (let i = 0; i < 46; i++) { const k = (hash(i * 3.3) + t * (0.03 + 0.05 * hash(i))) % 1, x = w * hash(i * 7.7) + Math.sin(t + i) * 8 * u; c.lineWidth = u; c.beginPath(); c.arc(x, h - k * (h - top), (1.4 + 3.6 * hash(i * 2.1)) * u, 0, 7); c.stroke(); }
+  }
+
   /** Klimakrise: Das Meer steht in den Straßen, Blitze über der Stadt, Menschen auf dem Dach und im Boot. */
   private flood(c: Ctx, t: number): void {
     const { f } = this, { w, h, u, gy } = f, m = MOOD.flood;
@@ -803,7 +850,7 @@ export class Stage {
 
   private get(kind: SceneKind, w: number, h: number, k: number): Scene {
     let s = this.scenes.get(kind);
-    if (!s) { const tall = h > w; this.scenes.set(kind, (s = new Scene(kind, w, h, k, tall ? 0.5 : 0.66, tall ? 0.4 : 0.78))); }
+    if (!s) { const tall = h > w; this.scenes.set(kind, (s = new Scene(kind, w, h, k, tall ? 0.5 : 0.66, tall ? (w > 640 ? 0.4 : 0.33) : 0.78))); }
     return s;
   }
 
