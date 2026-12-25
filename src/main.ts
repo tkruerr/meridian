@@ -12,7 +12,7 @@ import { MapView, MAP_MODES, armySpot, armyRadius, CELL, DIPLO, HEAT, leagueColo
 import { offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
-import { STRIKES, WINDOWS, W_ICON, U_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
+import { A_ICON, STRIKES, WINDOWS, W_ICON, U_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
@@ -30,6 +30,7 @@ import { flagHtml } from './ui/flags';
 import { Stage, type SceneKind } from './render/scenes';
 import { portraitHtml } from './ui/portrait';
 import { demandText } from './ui/faction';
+import { medalHtml } from './ui/medal';
 import { leagueName } from './ui/league';
 import { artHtml, planHtml, sceneHtml, topicHtml, warmArt } from './ui/art';
 import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } from './render/quality';
@@ -240,6 +241,8 @@ function checkAchievements() {
   if (!fresh.length) return;
   for (const id of fresh) {
     achieved.add(id);
+    const a = ACHIEVEMENTS.find((x) => x.id === id)!;
+    showBulletin({ scene: 'dawn', title: t('a_' + id), text: t('bl_ach', { x: t('ad_' + id) }), flags: medalHtml(id, a.icon, icon(A_ICON[a.icon] as keyof typeof ICONS), true), bad: false });
     log.unshift({ day: s.day, key: 'ev_ach', ids: {}, keys: { a: 'a_' + id }, cls: 'good' });
   }
   try { localStorage.setItem('meridian.ach', JSON.stringify([...achieved])); } catch { /* egal */ }
@@ -1966,7 +1969,7 @@ function goalChip(): string {
   else if (gp.type === 'wonders') v = t('prog_wonders', { v: gp.value, t: gp.target });
   else if (gp.type === 'prosperity') v = t('prog_years', { v: fmt(gp.value / 365), t: (gp.target / 365).toFixed(0) });
   else v = t('prog_days', { n: fmt(Math.max(0, gp.target - gp.value)) }) + (gp.rank ? ' · ' + t('prog_rank', { r: gp.rank }) : '');
-  return `<span class="stat" title="${esc(t('goal') + ': ' + t('goalDesc_' + gp.type))}">${icon('Target')}${esc(label)}: <b>${esc(v)}</b></span>`;
+  return `<span class="stat" title="${esc(t('goal') + ': ' + t('goalDesc_' + gp.type))}">${icon('Target')}<span class="gl">${esc(label)}:</span><b>${esc(v)}</b></span>`;
 }
 
 let rankCache: { day: number; seed: GameState | null; pos: number[] } = { day: -1, seed: null, pos: [] };
@@ -2004,7 +2007,9 @@ function historyChart(big: boolean): string {
   const lines = series.map(([k, col]) => {
     let max = 1, min = Infinity;
     for (let i = 0; i < n; i++) { max = Math.max(max, h[i * 4 + k]); min = Math.min(min, h[i * 4 + k]); }
-    min = Math.min(min, max * 0.85); // kleine Schwankungen nicht übertreiben
+    // Kleine Schwankungen nicht übertreiben und ruhige Linien in die Mitte setzen
+    const room = Math.max(0, max * 0.15 - (max - min)) / 2;
+    min -= room; max += room;
     const pts = Array.from({ length: n }, (_, i) => `${((i / (n - 1)) * W).toFixed(1)},${(H - 3 - ((h[i * 4 + k] - min) / Math.max(1, max - min)) * (H - 6)).toFixed(1)}`).join(' ');
     return `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
   }).join('');
@@ -2032,10 +2037,10 @@ function resultStats(): string {
   const vassals = s.countries.filter((c) => c.alive && c.overlord === p).length;
   const years = (s.day / 365).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 1 });
   return `<dl class="stats">
-    <dt>${esc(t('resRank'))}</dt><dd>${rank}.</dd>
-    <dt>${esc(t('resLand'))}</dt><dd>${pct >= 0 ? '+' : ''}${pct} %</dd>
-    <dt>${esc(t('vassals'))}</dt><dd>${vassals}</dd>
-    <dt>${esc(t('resYears'))}</dt><dd>${years}</dd></dl>`;
+    <div><dt>${esc(t('resRank'))}</dt><dd>${rank}.</dd></div>
+    <div><dt>${esc(t('resLand'))}</dt><dd>${pct >= 0 ? '+' : ''}${pct} %</dd></div>
+    <div><dt>${esc(t('vassals'))}</dt><dd>${vassals}</dd></div>
+    <div><dt>${esc(t('resYears'))}</dt><dd>${years}</dd></div></dl>`;
 }
 
 function resultPanel(): string {
@@ -2043,9 +2048,8 @@ function resultPanel(): string {
   const gname = t('goal_' + r.goal);
   const text = r.won ? t('wonText', { goal: gname }) : r.resigned ? t('lostText_resigned') : !s.countries[s.player]?.alive ? t('lostText_eliminated') : t('lostText_goal', { goal: gname });
   const alive = s.player >= 0 && s.countries[s.player].alive;
-  return `<div class="saves result" role="dialog"><h2>${icon(r.won ? 'Trophy' : 'Swords')}${esc(r.won ? t('won') : t('lost'))}</h2>${sceneHtml(r.won ? 'dawn' : 'land')}
-    <p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>${alive ? resultStats() : ''}${historyChart(true)}${replayBox()}${chronicleList(40)}
-    <div class="row">${alive ? `<button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
+  return `<div class="saves result ${r.won ? '' : 'lost'}" role="dialog"><div class="reshead">${sceneHtml(r.won ? 'dawn' : 'land')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(r.won ? t('won') : t('lost'))}</h1><p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p></div></div>${alive ? resultStats() : ''}${historyChart(true)}${replayBox()}${chronicleList(40)}
+    <div class="row resrow">${alive ? `<button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
 }
 
 // Kartenwiedergabe in Rangliste und Endbildschirmen: Besitzkarte alle 120 Tage im Zeitraffer
