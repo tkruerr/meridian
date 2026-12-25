@@ -33,6 +33,7 @@ it('Partie', () => {
       continue;
     }
     let hit = false;
+    for (const e of s.events) if (e.type === 'fame') out.push(`  Tag ${s.day}: Beiname ${e.id} Stufe ${e.lvl} ${JSON.stringify(s.fame!.p)}`);
     for (const e of s.events as unknown as Record<string, unknown>[]) if ((Object.values(e).includes(p) || e.type === 'demand' || e.type === 'warAim') && !['trade', 'relationsImproved'].includes(e.type as string)) { const q = e.type + (e.type === 'warAim' ? ':' + e.id : '') + (e.phase || e.how || e.what ? ':' + (e.phase ?? e.how ?? e.what) + (e.type === 'era' ? `:${e.id}:${e.place}` : '') : ''); n[q] = (n[q] ?? 0) + 1; hit = true; if (e.type === 'warAim') out.push(`  Tag ${s.day}: Kriegsziel ${e.id} gegen ${s.countries[e.foe as number].tag} ${e.how}`); }
     if (!hit) idle++;
     if (d % 5) continue;

@@ -197,6 +197,8 @@ export const deFront = {
   dl_youth: 'Das Jugendparlament', dlt_youth: 'Schüler verlangen einen eigenen Rat, der bei Gesetzen mitreden darf.', dl0_youth: 'Einrichten', dl1_youth: 'Belächeln',
   dl_youthVote: 'Der erste Beschluss', dlt_youthVote: 'Das Jugendparlament verlangt bessere Schulen, und das ganze Land hört zu.', dl0_youthVote: 'Umsetzen', dl1_youthVote: 'Vertagen',
   dl_youthStrike: 'Leere Klassenzimmer', dlt_youthStrike: 'Die Schüler, die du belächelt hast, streiken. Ihre Lehrer gehen mit.', dl0_youthStrike: 'Verhandeln', dl1_youthStrike: 'Aussitzen',
+  fame: 'Dein Ruf', fameNone: 'Noch kennt dich kaum jemand. Deine Taten entscheiden, wofür dein Name einmal steht.', fameNow: 'Man nennt dich „{{n}}“, {{w}}.', faLvl_1: 'und das ganze Land weiß warum', faLvl_2: 'und die ganze Welt weiß warum', fameEnd: 'In den Geschichtsbüchern heißt du „{{n}}“.', ev_fame1: 'Das Volk gibt dir einen Beinamen: {{n}}', ev_fame2: 'Dein Beiname geht um die Welt: {{n}}',
+  fa_iron: 'Eiserne Hand', fad_iron: 'Kriege, Drohungen, Plünderungen, harte Besatzung', fa_kind: 'Gütiges Herz', fad_kind: 'Schutz, Gedenken, Feste, niedrige Steuern', fa_sly: 'Fuchs im Schatten', fad_sly: 'Agenten, Sabotage, gebrochene Bündnisse', fa_builder: 'Weltenbauer', fad_builder: 'Städte, Großprojekte, Weltwunder, Forschung', fa_friend: 'Brückenbauer', fad_friend: 'Handel, Garantien, Hilfe, Kompromisse',
 };
 
 export const enFront: typeof deFront = {
@@ -396,4 +398,6 @@ export const enFront: typeof deFront = {
   dl_youth: 'The youth parliament', dlt_youth: 'Pupils demand a council of their own with a say in laws.', dl0_youth: 'Set it up', dl1_youth: 'Smile and move on',
   dl_youthVote: 'The first resolution', dlt_youthVote: 'The youth parliament demands better schools, and the whole country is listening.', dl0_youthVote: 'Do it', dl1_youthVote: 'Postpone it',
   dl_youthStrike: 'Empty classrooms', dlt_youthStrike: 'The pupils you smiled at are on strike. Their teachers join them.', dl0_youthStrike: 'Negotiate', dl1_youthStrike: 'Sit it out',
+  fame: 'Your reputation', fameNone: 'Hardly anyone knows you yet. Your deeds decide what your name will stand for.', fameNow: 'They call you “{{n}}”, {{w}}.', faLvl_1: 'and the whole country knows why', faLvl_2: 'and the whole world knows why', fameEnd: 'The history books call you “{{n}}”.', ev_fame1: 'The people give you a byname: {{n}}', ev_fame2: 'Your byname travels around the world: {{n}}',
+  fa_iron: 'Iron Hand', fad_iron: 'Wars, threats, plunder, harsh occupation', fa_kind: 'Kind Heart', fad_kind: 'Protection, remembrance, feasts, low taxes', fa_sly: 'Fox in the Shadows', fad_sly: 'Agents, sabotage, broken alliances', fa_builder: 'World Builder', fad_builder: 'Cities, great projects, wonders, research', fa_friend: 'Bridge Builder', fad_friend: 'Trade, guarantees, aid, compromise',
 };

@@ -3,6 +3,7 @@
 
 import { mottoFx } from './year';
 import { answerFx } from './answer';
+import { fameFx } from './fame';
 import { aimFx } from './waraim';
 import { eachEraFx } from './era';
 import { factionFx } from './faction';
@@ -108,6 +109,7 @@ export function refreshMods(s: GameState): void {
   const motto = mottoFx(s);
   if (motto && s.countries[s.player]?.alive) add(list[s.player], motto);
   if (s.worldEvent?.answer && s.countries[s.player]?.alive) add(list[s.player], answerFx(s));
+  if (s.fame?.id && s.countries[s.player]?.alive) add(list[s.player], fameFx(s));
   if (s.waraims && s.countries[s.player]?.alive) for (const fx of aimFx(s)) add(list[s.player], fx);
   if (s.era) eachEraFx(s, (c, fx) => add(list![c], fx));
   if (s.cities) eachRoleFx(s, (c, fx) => add(list![c], fx));

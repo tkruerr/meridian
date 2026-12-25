@@ -156,6 +156,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Jahresbilanz:** Einmal im Jahr siehst du, wie dein Land im Vergleich zum Vorjahr dasteht, und gibst eine Losung für zwölf Monate aus: mehr Einkommen, Stabilität, Verteidigung oder Forschung. Dieselbe Losung geht nie zweimal hintereinander.
 
+**Dein Ruf** (Fenster „Staat“): Deine Taten prägen, wie man dich nennt: Eiserne Hand, Gütiges Herz, Fuchs im Schatten, Weltenbauer oder Brückenbauer. Jeder Beiname hat zwei Stufen und einen passenden Vorteil, bei der Eisernen Hand etwa mehr Kampfkraft und glaubwürdigere Ultimaten auf Kosten der Stabilität. Alte Taten verblassen, also lässt sich der Ruf ändern.
+
 **Weltereignisse:** Seuche, Dürre, Ölkrise oder Aufschwung treffen alle, aber du entscheidest, wie dein Land damit umgeht: zum Beispiel Grenzen schließen oder offen lassen, Vorräte teilen oder den eigenen Bauern helfen. Die Wirkung hält, solange das Ereignis läuft.
 
 **Machtproben:** Etwa alle ein bis zwei Jahre gerätst du mit einem Rivalen aneinander: ein Zwischenfall an der Grenze, ein Handelsstreit oder das Ringen um ein drittes Land. In bis zu drei Runden erhöhst du den Einsatz, bietest einen Kompromiss an oder gibst nach. Die Chance siehst du nur grob, Kundschafter zeigen sie genau und verraten, ob der Rivale blufft. Bleiben beide bis zuletzt hart, gibt es Krieg.
