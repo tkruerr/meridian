@@ -20,6 +20,7 @@ const NAMES = {
   'Lake Tanganyika': ['Tanganjikasee', 'Lake Tanganyika'], 'Lake Malawi': ['Malawisee', 'Lake Malawi'], 'Lake Baikal': ['Baikalsee', 'Lake Baikal'], 'Lake Ladoga': ['Ladogasee', 'Lake Ladoga'], 'Lake Onega': ['Onegasee', 'Lake Onega'],
   'Lake Balkhash': ['Balchaschsee', 'Lake Balkhash'], 'Lago Titicaca': ['Titicacasee', 'Lake Titicaca'], 'Vänern': ['Vänern', 'Vänern'], 'Lake Turkana': ['Turkanasee', 'Lake Turkana'], 'Issyk-Kul': ['Yssykköl', 'Issyk-Kul'], 'Lago de Nicaragua': ['Nicaraguasee', 'Lake Nicaragua'],
 };
+const SALT = ['Lake Eyre North', 'Lake Torrens', 'Lake Gairdner']; // meist trockene Salzpfannen
 const area = (p) => p.reduce((n, a, i) => { const b = p[(i + 1) % p.length]; return n + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;
 function line(p) {
   if (p.length < 3) return p;
@@ -41,7 +42,7 @@ for (const f of read('tools/cache/ne_50m_lakes.geojson').features) for (const po
   // Manche Seen stehen doppelt in den Daten; was auf unserer Karte im Meer liegt, bleibt weg
   if (size < MIN || seen.has(key) || shore.filter(isLand).length < shore.length * 0.8) continue;
   seen.add(key);
-  out.push({ size, rings: [shore, ...poly.slice(1).map(ring).filter((r) => r.length > 2 && Math.abs(area(r)) >= ISLE)] });
+  out.push({ size, salt: SALT.includes(f.properties.name), rings: [shore, ...poly.slice(1).map(ring).filter((r) => r.length > 2 && Math.abs(area(r)) >= ISLE)] });
   const n = NAMES[f.properties.name];
   if (!n) continue;
   // Der Name steht in der Mitte, entlang der längsten Richtung
@@ -53,6 +54,6 @@ for (const f of read('tools/cache/ne_50m_lakes.geojson').features) for (const po
   names.push([size, cx, cy, Math.atan2(2 * c, a - b) / 2, long, ...n]);
 }
 out.sort((a, b) => b.size - a.size); names.sort((a, b) => b[0] - a[0]);
-const text = out.map((l) => l.rings.map(pack).join('|')).join(';');
-fs.writeFileSync(path.join(root, 'src/data/lakes.ts'), `// Erzeugt von tools/build-lakes.mjs aus Natural Earth 1:50m (gemeinfrei). Nicht von Hand ändern.\n// Je See „Ufer|Insel|Insel …“, jeder Ring „dx,dy dx,dy …“ in Zwanzigstelzellen, der erste Punkt zählt vom Kartenrand. Der größte See steht vorn.\nexport const LAKES = '${text}';\n/** Namen: Mitte in Zellen, Neigung, Länge in Zellen, deutsch, englisch. */\nexport const LAKE_NAMES: [number, number, number, number, string, string][] = [\n${names.map(([, x, y, g, l, de, en]) => `  [${x.toFixed(2)}, ${y.toFixed(2)}, ${g.toFixed(2)}, ${l.toFixed(1)}, '${de}', '${en}'],`).join('\n')}\n];\n`);
+const text = out.map((l) => (l.salt ? '!' : '') + l.rings.map(pack).join('|')).join(';');
+fs.writeFileSync(path.join(root, 'src/data/lakes.ts'), `// Erzeugt von tools/build-lakes.mjs aus Natural Earth 1:50m (gemeinfrei). Nicht von Hand ändern.\n// Je See „Ufer|Insel|Insel …“, jeder Ring „dx,dy dx,dy …“ in Zwanzigstelzellen, der erste Punkt zählt vom Kartenrand. Der größte See steht vorn, „!“ kennzeichnet Salzpfannen.\nexport const LAKES = '${text}';\n/** Namen: Mitte in Zellen, Neigung, Länge in Zellen, deutsch, englisch. */\nexport const LAKE_NAMES: [number, number, number, number, string, string][] = [\n${names.map(([, x, y, g, l, de, en]) => `  [${x.toFixed(2)}, ${y.toFixed(2)}, ${g.toFixed(2)}, ${l.toFixed(1)}, '${de}', '${en}'],`).join('\n')}\n];\n`);
 console.log(out.length, 'Seen,', names.length, 'Namen,', text.length, 'Zeichen');

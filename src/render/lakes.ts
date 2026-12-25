@@ -5,18 +5,18 @@ import { LAKES } from '../data/lakes';
 import type { Box } from './rivers';
 
 /** Ufer und Inseln in Weltkoordinaten. */
-export interface Lake { shore: number[]; isles: number[][]; x0: number; y0: number; x1: number; y1: number }
+export interface Lake { shore: number[]; isles: number[][]; salt: boolean; x0: number; y0: number; x1: number; y1: number }
 
 export function lakeShapes(cell: number): Lake[] {
   return LAKES.split(';').map((l) => {
-    const [shore, ...isles] = l.split('|').map((r) => {
+    const salt = l[0] === '!', [shore, ...isles] = (salt ? l.slice(1) : l).split('|').map((r) => {
       let x = 0, y = 0;
       const pts: number[] = [];
       for (const q of r.split(' ')) { const [dx, dy] = q.split(','); x += Number(dx); y += Number(dy); pts.push((x * cell) / 20, (y * cell) / 20); }
       return round(pts);
     });
     const xs = shore.filter((_, i) => !(i % 2)), ys = shore.filter((_, i) => i % 2);
-    return { shore, isles, x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
+    return { shore, isles, salt, x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
   });
 }
 /** Rundet die Ecken eines geschlossenen Rings ab. */
@@ -30,15 +30,15 @@ const inRing = (p: number[], x: number, y: number): boolean => {
   for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) if (p[i + 1] > y !== p[j + 1] > y && x < ((p[j] - p[i]) * (y - p[i + 1])) / (p[j + 1] - p[i + 1]) + p[i]) on = !on;
   return on;
 };
-/** Liegt der Punkt im Wasser eines Sees? Inseln zählen als Land. */
+/** Liegt der Punkt im Wasser eines Sees? Inseln und Salzpfannen zählen als Land. */
 export function inLake(lakes: Lake[], x: number, y: number): boolean {
-  return lakes.some((l) => x > l.x0 && x < l.x1 && y > l.y0 && y < l.y1 && inRing(l.shore, x, y) && !l.isles.some((r) => inRing(r, x, y)));
+  return lakes.some((l) => !l.salt && x > l.x0 && x < l.x1 && y > l.y0 && y < l.y1 && inRing(l.shore, x, y) && !l.isles.some((r) => inRing(r, x, y)));
 }
 
 /** Teilt eine Straße (Bogen mit Stützpunkt) in Stücke an Land und Fährstrecken über einen See. null: Sie berührt keinen See. */
 export function crossings(lakes: Lake[], [x0, y0, mx, my, x1, y1]: [number, number, number, number, number, number]): { wet: boolean; pts: number[] }[] | null {
   const lo = [Math.min(x0, mx, x1), Math.min(y0, my, y1)], hi = [Math.max(x0, mx, x1), Math.max(y0, my, y1)];
-  const near = lakes.filter((l) => l.x1 > lo[0] && l.x0 < hi[0] && l.y1 > lo[1] && l.y0 < hi[1]);
+  const near = lakes.filter((l) => !l.salt && l.x1 > lo[0] && l.x0 < hi[0] && l.y1 > lo[1] && l.y0 < hi[1]);
   if (!near.length) return null;
   const N = Math.max(12, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 2)), out: { wet: boolean; pts: number[] }[] = [];
   for (let i = 0; i <= N; i++) {
@@ -49,17 +49,25 @@ export function crossings(lakes: Lake[], [x0, y0, mx, my, x1, y1]: [number, numb
   return out.some((p) => p.wet) ? out.filter((p) => p.pts.length > 2) : null;
 }
 
-/** Zeichnet die Seen im Ausschnitt: dunkles Ufer, Wasser in der Farbe des Küstenmeers, innen ein heller Saum. Kleine Seen erscheinen erst aus der Nähe. */
-export function drawLakes(g: Graphics, lakes: Lake[], scale: number, box: Box): void {
+/** Eis auf einem See, 0 bis 1: im Winter der jeweiligen Halbkugel, je weiter vom Äquator, desto länger. */
+export function frozen(lat: number, season: number): number {
+  const cold = lat > 0 ? season : -season;
+  return Math.min(1, Math.max(0, (Math.abs(lat) - 57 + 11 * cold) / 7));
+}
+
+/** Zeichnet die Seen im Ausschnitt: dunkles Ufer, Wasser in der Farbe des Küstenmeers, innen ein heller Saum. Kleine Seen erscheinen erst aus der Nähe. season: 1 im tiefsten Winter des Nordens, -1 im Sommer. */
+export function drawLakes(g: Graphics, lakes: Lake[], scale: number, box: Box, cell: number, season: number): void {
   g.clear();
   const u = 1 / scale, rim = Math.min(3.2, 0.6 + 0.7 * scale);
   for (const l of lakes) {
     const wide = Math.max(l.x1 - l.x0, l.y1 - l.y0) * scale;
     if (wide < 5 || l.x1 < box.x || l.x0 > box.x + box.width || l.y1 < box.y || l.y0 > box.y + box.height) continue;
     const a = Math.min(1, (wide - 5) / 6), rings = [l.shore, ...(wide > 40 ? l.isles : [])];
-    g.poly(l.shore).fill({ color: 0x2b6280, alpha: 0.93 * a });
+    const ice = l.salt ? 0 : frozen(90 - (((l.y0 + l.y1) / 2 / cell) * 360) / 900, season);
+    g.poly(l.shore).fill({ color: l.salt ? 0xe2dccb : 0x2b6280, alpha: (l.salt ? 0.8 : 0.93) * a });
     for (const r of rings.slice(1)) g.poly(r).cut();
-    for (const r of rings) g.poly(r).stroke({ color: 0x9acfdb, width: rim * 2 * u, alpha: 0.5 * a, alignment: r === l.shore ? 1 : 0, join: 'round' });
+    for (const r of rings) g.poly(r).stroke({ color: l.salt ? 0xf6f2e6 : 0x9acfdb, width: rim * 2 * u, alpha: 0.5 * a, alignment: r === l.shore ? 1 : 0, join: 'round' });
+    if (ice > 0) { g.poly(l.shore).fill({ color: 0xdbe9ef, alpha: 0.78 * ice * a }); for (const r of rings.slice(1)) g.poly(r).cut(); }
     for (const r of rings) g.poly(r).stroke({ color: 0x10273a, width: Math.min(1.5, 0.5 + 0.3 * scale) * u, alpha: 0.8 * a, join: 'round' });
   }
 }
