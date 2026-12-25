@@ -37,3 +37,21 @@ export function posts(s: GameState, p: number): Post[] {
 export function theatre(s: GameState, list: Post[], reach = 42): Post[] {
   return list.length ? list.filter((x) => cellDistance(x.cell, list[0].cell, s.W) <= reach) : [];
 }
+
+export interface Odds { own: number; their: number; foe: number; friends: number }
+/** Kräfte rund um die gewählten Armeen: alles auf unserer Seite gegen alle Feinde in der Nähe, Land und See getrennt. Ohne Feind null. */
+export function odds(s: GameState, list: Army[]): Odds | null {
+  if (!list.length) return null;
+  const p = list[0].owner, sea = list.every((a) => a.kind === 'fleet');
+  const near = (b: Army) => (b.kind === 'fleet') === sea && list.some((a) => (a.kind === 'fleet') === sea && cellDistance(a.cell, b.cell, s.W) <= NEAR);
+  const by = new Map<number, number>();
+  for (const b of s.armies) if (atWar(s, p, b.owner) && near(b)) by.set(b.owner, (by.get(b.owner) ?? 0) + b.strength);
+  if (!by.size) return null;
+  const foe = [...by].sort((a, b) => b[1] - a[1])[0][0];
+  let own = 0, friends = 0;
+  for (const b of s.armies) {
+    if (b.owner === p && near(b)) own += b.strength;
+    else if (b.owner !== p && atWar(s, b.owner, foe) && !atWar(s, p, b.owner) && near(b)) friends += b.strength;
+  }
+  return { own: own + friends, their: [...by.values()].reduce((x, v) => x + v, 0), foe, friends };
+}
