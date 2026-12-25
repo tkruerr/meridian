@@ -150,6 +150,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Stadtrollen** (Fenster „Städte“, Stadt öffnen): Je vier Städte bekommt eine deiner Städte eine Aufgabe, höchstens vier im ganzen Land. Ein Bollwerk schützt Truppen im Umkreis, ein Heerlager füllt Armeen auch in Feindesland auf, eine Messestadt verdient an jedem friedlichen Nachbarland in Reichweite, eine Gelehrtenstadt forscht nach ihrer Universität, eine Begegnungsstadt gewinnt besetztes Land. Erobert der Feind sie, erbeutet er das Einkommen von 20 Tagen.
 
+**Kabinett** (Fenster „Staat“): Wirtschaft, Verteidigung und Äußeres besetzt du selbst. Drei Bewerber stellen sich vor, jeder mit einer Stärke und einer Schwäche. Nach zwei Jahren im Amt wächst die Stärke um die Hälfte, nach fünf Jahren folgt der Ruhestand. Hin und wieder kommt eine Affäre ans Licht: Rückendeckung, Entlassung oder Vertuschung.
+
 **Kräfte im Land** (Fenster „Staat“): Militär, Wirtschaft, Volk und Wissenschaft beurteilen deine Politik auf einer Skala von 0 bis 100. Ab 70 hilft dir eine Kraft, bis 30 schadet sie dir. Etwa einmal im Jahr stellt eine von ihnen eine Forderung mit Frist. Eine gehaltene Zusage bringt Stimmung und Gold, eine gebrochene kostet mehr als eine Absage, und jede Zusage verärgert eine andere Kraft.
 
 **Epochen** (Fenster „Aufträge“): Alle vier Jahre vergleicht sich die Welt in Macht, Aufschwung, Wissen, Ansehen und Baukunst. Der Beste trägt den Titel samt Vorteil bis zur nächsten Epoche. Im ersten Jahr wählst du einen Schwerpunkt: Unter den ersten fünf wird daraus ein bleibendes Erbe, hinter Platz 25 verlierst du Stabilität. Jedes Erbe gibt es nur einmal.
@@ -275,6 +277,8 @@ Staatenbünde der Bots wählen ihren Schwerpunkt nach Spielstil und Gefahr und l
 Großmächte haben auch ferne Erzrivalen. Ein Rivale umwirbt deine Verbündeten: Pflege die Beziehungen zu ihnen, sonst wechseln sie die Seite. Mitglieder eines Staatenbunds bleiben treu.
 
 Inseln sind nicht mehr sicher: Mit klarer Übermacht plant ein Bot auch Landungen gegen nahe Länder übers Meer. Zwerginseln lässt er in Ruhe.
+
+Sammelst du Truppen an einer Grenze, bemerkt das Land den Aufmarsch: Es rüstet auf, sichert die Stelle und sucht Verbündete. Wer überraschen will, greift schnell an.
 
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 

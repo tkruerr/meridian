@@ -42,6 +42,7 @@ export interface Country {
   nextYield?: number; // frühester Spieltag für das nächste Angebot zur Unterwerfung (surrender.ts)
   nextPlea?: number; // frühester Spieltag für die nächste Bitte um Kriegshilfe (plea.ts)
   courting?: number; // zuletzt umworbenes Land (court.ts)
+  nextAlert?: number; // Meldung an den Spieler, dass dieses Land seinen Aufmarsch bemerkt hat (ai-alert.ts)
   nextCourt?: number; // frühester Tag für das nächste Abwerben (court.ts)
   rival?: number; // KI: Erzrivale (rival.ts)
   id: number;
@@ -212,6 +213,10 @@ export interface Army {
   job?: FleetJob; // Auftrag einer Flotte, siehe navy.ts (fehlt = blockieren)
 }
 
+export type PostId = 'eco' | 'war' | 'dip';
+export type MinisterId = 'banker' | 'planner' | 'merchant' | 'scholar' | 'farmer' | 'hawk' | 'mason' | 'drill' | 'admiral' | 'miser' | 'mediator' | 'shadow' | 'tribune' | 'trader' | 'victor';
+export type AffairAct = 'back' | 'drop' | 'hush';
+export interface Cabinet { in: Partial<Record<PostId, { id: MinisterId; name: string; since: number; trouble?: number }>>; n: number; next: number; last?: MinisterId; calm?: number; affair?: { post: PostId; kind: number; until: number } }
 export type FleetJob = 'raid' | 'guard';
 export type Stance = 'assault' | 'hold' | 'mobile';
 export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | 'partisans' | 'feint';
@@ -329,6 +334,7 @@ export type GameEvent =
   | { type: 'racePush'; by: number; wonder: string }
   | { type: 'need'; how: 'start' | NeedId; foe: number }
   | { type: 'plot'; what: 'start' | 'join' | 'left' | 'end'; country: number }
+  | { type: 'cabinet'; how: 'in' | 'fired' | 'retired' | 'veteran' | 'affair' | AffairAct | 'leak'; post: PostId; name: string }
   | { type: 'fame'; id: FameId; lvl: number }
   | { type: 'capture'; how: CaptureId; city: number }
   | { type: 'opening'; wonder: string; id: string }
@@ -346,6 +352,7 @@ export type GameEvent =
   | { type: 'leagueAsk'; from: number; to: number } // ein Staatenbund lädt den Spieler ein
   | { type: 'yieldAsk'; from: number; to: number } // ein geschlagener Gegner bietet dem Spieler die Unterwerfung an
   | { type: 'pleaAsk'; from: number; to: number; foe: number } // ein Verbündeter bittet den Spieler um Kriegshilfe
+  | { type: 'alert'; by: number; to: number } // ein Land hat den Aufmarsch des Spielers bemerkt
   | { type: 'court'; by: number; to: number; ally: number; left: boolean } // ein Rivale umwirbt einen Verbündeten des Spielers
   | { type: 'rival'; from: number; to: number; on: boolean } // ein Bot erklärt den Spieler zum Erzrivalen oder legt die Rivalität bei
   | { type: 'massing'; from: number; to: number; on: boolean } // Bot sammelt Truppen an der Grenze oder bläst es ab
@@ -437,6 +444,7 @@ export interface GameState {
   plot?: { members: number[]; day: number; out?: number[]; done?: string[]; quiet?: boolean }; // Koalition berät sich gegen den Spieler (plot.ts)
   plotNext?: number;
   guardUntil?: number; // Befestigungen gegen die Koalition halten bis dahin
+  cabinet?: Cabinet; // Minister des Spielers (cabinet.ts)
   fame?: { p: Partial<Record<FameId, number>>; id?: FameId; lvl?: number }; // Ruf des Herrschers (fame.ts)
   capture?: { city: number; foe: number; until: number; capital?: boolean }; // eroberte Großstadt wartet auf eine Entscheidung (capture.ts)
   captureNext?: number;

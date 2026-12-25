@@ -210,6 +210,17 @@ export const deFront = {
   fj_prey: 'Beute: bis zu {{v}} am Tag', fj_hurt: 'Deine Häfen leiden: −{{n}} % Einkommen', fj_cover: 'Geleit hält {{n}} % des Schadens ab',
   sit_prey: 'Deine Kaperflotten bringen bis zu {{v}} am Tag.',
   ev_autoPause_plot: 'Angehalten: gegen dich bildet sich eine Koalition. Leertaste spielt weiter.',
+  cab: 'Kabinett', cab_eco: 'Wer führt die Wirtschaft?', cab_war: 'Wer führt die Verteidigung?', cab_dip: 'Wer vertritt dich nach außen?',
+  cabp_eco: 'Wirtschaft', cabp_war: 'Verteidigung', cabp_dip: 'Äußeres', cabEmpty: 'Noch unbesetzt. Bewerber melden sich nach und nach.', cabVet: 'erfahren',
+  cabText: 'Ein Amt in deinem Kabinett ist frei. Alle können etwas und alle haben eine Schwäche.', cabLater: 'Amt vorerst frei lassen', cabFire: 'Entlassen', cabFireHint: '{{v}} Stabilität, nach zwei Monaten melden sich neue Bewerber',
+  cabHint: 'Nach zwei Jahren im Amt wächst die Stärke um die Hälfte, nach fünf Jahren folgt der Ruhestand.',
+  mi_banker: 'Finanzwelt', mi_planner: 'Bauplanung', mi_merchant: 'Fernhandel', mi_scholar: 'Wissenschaft', mi_farmer: 'Landwirtschaft',
+  mi_hawk: 'Angriffsgeist', mi_mason: 'Festungsbau', mi_drill: 'Ausbildung', mi_admiral: 'Flotte und Luftwaffe', mi_miser: 'Sparkurs',
+  mi_mediator: 'Vermittlung', mi_shadow: 'Geheimdienst', mi_tribune: 'Volksnähe', mi_trader: 'Handelsdiplomatie', mi_victor: 'Neue Provinzen',
+  af_title: 'Affäre im Kabinett', af_kind0: 'Gelder aus dem Ministerium sind auf einem privaten Konto gelandet. Die Zeitungen fragen, was {{name}} wusste.', af_kind1: 'Geheime Akten lagen eine Nacht lang im Taxi. Unterschrieben hat sie {{name}}.', af_kind2: 'Ein Mitschnitt macht die Runde: {{name}} spottet über das eigene Volk.',
+  af_back: 'Rückendeckung geben', afd_back: '{{v}} Stabilität, das Amt bleibt besetzt', af_drop: 'Entlassen', afd_drop: '{{v}} Stabilität, das Amt wird frei', af_hush: 'Vertuschen', afd_hush: 'Kostet {{v}}. Zu {{p}} % kommt es heraus: {{w}} Stabilität und das Amt ist frei',
+  af_wait: 'Schweigst du bis {{date}}, gilt das als Rückendeckung.',
+  ev_cab_in: '{{name}} übernimmt das Amt {{post}}', ev_cab_fired: '{{name}} ist entlassen ({{post}})', ev_cab_retired: '{{name}} geht in den Ruhestand ({{post}})', ev_cab_veteran: '{{name}} ist jetzt erfahren im Amt ({{post}})', ev_cab_affair: 'Affäre um {{name}} ({{post}})', ev_cab_back: 'Du stellst dich vor {{name}}', ev_cab_drop: '{{name}} muss nach der Affäre gehen', ev_cab_hush: 'Über {{name}} spricht niemand mehr', ev_cab_leak: 'Vertuschung aufgeflogen: {{name}} muss gehen, das Land ist empört',
 };
 
 export const enFront: typeof deFront = {
@@ -422,4 +433,15 @@ export const enFront: typeof deFront = {
   fj_prey: 'Loot: up to {{v}} a day', fj_hurt: 'Your ports are suffering: −{{n}}% income', fj_cover: 'Escorts ward off {{n}}% of the damage',
   sit_prey: 'Your raiding fleets bring in up to {{v}} a day.',
   ev_autoPause_plot: 'Paused: a coalition is forming against you. Press space to continue.',
+  cab: 'Cabinet', cab_eco: 'Who runs the economy?', cab_war: 'Who runs defence?', cab_dip: 'Who speaks for you abroad?',
+  cabp_eco: 'Economy', cabp_war: 'Defence', cabp_dip: 'Foreign affairs', cabEmpty: 'Still vacant. Candidates will come forward over time.', cabVet: 'experienced',
+  cabText: 'A post in your cabinet is vacant. Everyone has a strength, and everyone has a weakness.', cabLater: 'Leave the post vacant for now', cabFire: 'Dismiss', cabFireHint: '{{v}} stability, new candidates come forward after two months',
+  cabHint: 'After two years in office the strength grows by half, after five years comes retirement.',
+  mi_banker: 'finance', mi_planner: 'construction', mi_merchant: 'long-distance trade', mi_scholar: 'science', mi_farmer: 'farming',
+  mi_hawk: 'fighting spirit', mi_mason: 'fortifications', mi_drill: 'training', mi_admiral: 'navy and air force', mi_miser: 'thrift',
+  mi_mediator: 'mediation', mi_shadow: 'intelligence', mi_tribune: 'close to the people', mi_trader: 'trade diplomacy', mi_victor: 'new provinces',
+  af_title: 'Cabinet scandal', af_kind0: 'Ministry money has ended up in a private account. The papers ask what {{name}} knew.', af_kind1: 'Secret files spent a night in a taxi. The signature on them: {{name}}.', af_kind2: 'A recording is making the rounds: {{name}} mocking the nation’s own people.',
+  af_back: 'Stand by them', afd_back: '{{v}} stability, the post stays filled', af_drop: 'Dismiss', afd_drop: '{{v}} stability, the post becomes vacant', af_hush: 'Cover it up', afd_hush: 'Costs {{v}}. {{p}}% chance it comes out: {{w}} stability and the post is vacant',
+  af_wait: 'Staying silent until {{date}} counts as standing by them.',
+  ev_cab_in: '{{name}} takes office ({{post}})', ev_cab_fired: '{{name}} has been dismissed ({{post}})', ev_cab_retired: '{{name}} retires ({{post}})', ev_cab_veteran: '{{name}} is now experienced in office ({{post}})', ev_cab_affair: 'Scandal around {{name}} ({{post}})', ev_cab_back: 'You stand by {{name}}', ev_cab_drop: '{{name}} has to go after the scandal', ev_cab_hush: 'Nobody talks about {{name}} any more', ev_cab_leak: 'Cover-up exposed: {{name}} has to go, the country is outraged',
 };

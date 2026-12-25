@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-25-kabinett",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Dein Kabinett",
+      "en": "Your cabinet"
+    },
+    "text": {
+      "de": "Besetze drei Ämter mit Leuten, die etwas können und eine Schwäche haben. Und entscheide, was bei einer Affäre passiert.",
+      "en": "Fill three posts with people who have a strength and a weakness. And decide what happens when a scandal breaks."
+    }
+  },
+  {
     "id": "2026-12-25-kaperfahrt",
     "date": "2026-12-25",
     "image": "sea",
@@ -62,6 +75,19 @@
     "text": {
       "de": "Eiserne Hand oder Gütiges Herz? Deine Taten geben dir einen Beinamen mit Vorteilen. Dazu 28 neue Entscheidungen passend zur Lage.",
       "en": "Iron Hand or Kind Heart? Your deeds earn you a byname with benefits. Plus 28 new decisions that fit your situation."
+    }
+  },
+  {
+    "id": "2026-12-25-alarm",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Gegner bemerken deinen Aufmarsch",
+      "en": "Opponents notice your build-up"
+    },
+    "text": {
+      "de": "Stehen deine Truppen lange an einer Grenze, rüstet das Nachbarland auf und sucht Verbündete. Überraschung zahlt sich aus.",
+      "en": "If your troops stay at a border for long, the neighbour arms itself and looks for allies. Surprise pays off."
     }
   },
   {

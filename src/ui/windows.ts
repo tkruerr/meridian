@@ -15,6 +15,7 @@ import { t } from './i18n';
 import { portraitHtml } from './portrait';
 import { medalHtml } from './medal';
 import { leagueHtml } from './league';
+import { cabinetHtml } from './cabinet';
 import { fameHtml } from './fame';
 import { factionHtml } from './faction';
 import { shieldHtml } from './shield';
@@ -190,7 +191,7 @@ function state(c: WinCtx): string {
     const on = (k.course ?? 'balance') === id;
     return cmdBtn(c, `${planHtml('c_' + id)}<span><b>${esc(t('c_' + id))}</b><small>${esc(fxText(COURSES[id]) || t('fxNone'))}</small></span>`, { t: 'course', id }, on || canCourse(s, p, id) ? '' : cwait || t('bb_gold'), '', 'opt', on);
   }).join('');
-  return `<div class="now"><b>${c.icon('Heart')}${esc(t('stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>${hint(c, t('stabHint'))}${factionHtml(c, fxText)}
+  return `<div class="now"><b>${c.icon('Heart')}${esc(t('stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>${hint(c, t('stabHint'))}${cabinetHtml(c)}${factionHtml(c, fxText)}
     ${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}
     <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}${fameHtml(c)}${shieldHtml(c)}${occupationHtml(c)}`;
 }

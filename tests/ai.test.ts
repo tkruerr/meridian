@@ -4,6 +4,8 @@ import { duels, scenario } from '../tools/arena';
 import { applyCommand, createGame, loadGame, saveGame, tick } from '../src/sim';
 import { DEFAULT_PARAMS } from '../src/sim/ai-params';
 import { STYLE_IDS, styled, styleOf } from '../src/sim/ai-style';
+import { alertBy } from '../src/sim/ai-alert';
+import { cellDistance } from '../src/sim/grid';
 import { warPlan } from '../src/sim/ai-war';
 import { atWar } from '../src/sim/state';
 import { blocTags } from '../src/sim/blocs';
@@ -133,5 +135,25 @@ describe('Bots', () => {
     expect(plan()).toBe(twn);
     s.stats[twn].cells = 3;
     expect(plan()).toBeUndefined();
+  });
+
+  it('bemerken den Aufmarsch des Spielers und sichern die Grenze', () => {
+    const s = createGame(scenario(), 5, { aiAggression: 0 }), id = (t: string) => s.countries.findIndex((c) => c.tag === t), n = s.countries.length, p = (s.player = id('DEU')), pol = id('POL');
+    s.truces = []; s.alliances = []; s.guarantees = []; s.leagues = [];
+    s.relations[p * n + pol] = s.relations[pol * n + p] = -20;
+    expect(alertBy(s, pol)).toBe(-1);
+    // Deutsche Truppen direkt an die polnische Grenze
+    const edge = s.landCells.find((i) => s.owner[i] === p && cellDistance(i, s.countries[p].capital, s.W) > 3 && [i - 1, i + 1, i - s.W, i + s.W].some((x) => s.owner[x] === pol))!;
+    for (const a of s.armies) if (a.owner === p) a.cell = edge;
+    expect(alertBy(s, pol)).toBe(p);
+    const far = () => Math.min(...s.armies.filter((a) => a.owner === pol).map((a) => cellDistance(a.path.at(-1) ?? a.cell, edge, s.W)));
+    const before = far();
+    let told = 0;
+    for (let d = 0; d < 20; d++) { tick(s); told += s.events.filter((e) => e.type === 'alert' && e.by === pol && e.to === p).length; }
+    expect(told).toBe(1);
+    expect(far()).toBeLessThan(before);
+    // Freunde beunruhigt das nicht
+    s.relations[p * n + pol] = s.relations[pol * n + p] = 40;
+    expect(alertBy(s, pol)).toBe(-1);
   });
 });

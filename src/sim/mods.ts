@@ -7,6 +7,7 @@ import { needFx } from './need';
 import { guardFx } from './plot';
 import { fameFx } from './fame';
 import { aimFx } from './waraim';
+import { cabinetFx } from './cabinet';
 import { eachEraFx } from './era';
 import { factionFx } from './faction';
 import { eachRoleFx } from './role';
@@ -113,6 +114,7 @@ export function refreshMods(s: GameState): void {
   if (s.worldEvent?.answer && s.countries[s.player]?.alive) add(list[s.player], answerFx(s));
   if (s.needFx && s.countries[s.player]?.alive) add(list[s.player], needFx(s));
   if (s.guardUntil && s.countries[s.player]?.alive) add(list[s.player], guardFx(s));
+  if (s.cabinet && s.countries[s.player]?.alive) for (const fx of cabinetFx(s)) add(list[s.player], fx);
   if (s.fame?.id && s.countries[s.player]?.alive) add(list[s.player], fameFx(s));
   if (s.waraims && s.countries[s.player]?.alive) for (const fx of aimFx(s)) add(list[s.player], fx);
   if (s.era) eachEraFx(s, (c, fx) => add(list![c], fx));
