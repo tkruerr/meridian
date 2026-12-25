@@ -2,13 +2,14 @@
 // Spielstil und an der Lage des Gastes; jeder Ton hat seinen Preis. Wer die Stimmung hebt, darf mehr verlangen.
 
 import { styleOf } from './ai-style';
+import { bump } from './counters';
 import { addRelation, allied, canAlly, formAlliance, relation } from './diplomacy';
 import { addStab } from './realm';
 import { atWar, enemiesOf, hasTruce } from './state';
 import type { GameState, SummitAsk, SummitTone } from './types';
 import { NAMES } from './units';
 
-export const SUMMIT_TALKS = 3, SUMMIT_DAYS = 30, SUMMIT_GAP = 300, SUMMIT_COST = 8, SUMMIT_MIN_REL = -60;
+export const SUMMIT_TALKS = 3, SUMMIT_DAYS = 30, SUMMIT_GAP = 300, SUMMIT_COST = 8, SUMMIT_MIN_REL = -60, INVITE_MOOD = 12;
 export const GIFT_DAYS = 10, FIRM_THREAT = 4, YIELD_STAB = 4, SECRET_REL = 15;
 export const FRIEND_REL = 25, PEACE_YEARS = 3, FUND_DAYS = 40, FUND_SHARE = 0.4, FAIL_REL = 8;
 export const TONES: readonly SummitTone[] = ['firm', 'gift', 'yield', 'secret', 'honour'];
@@ -34,13 +35,18 @@ export function summitName(s: GameState, c: number): string {
   const l = NAMES[s.countries[c].continent];
   return l[hash(c, s.relSeed ?? 0) % l.length];
 }
-export function summitBlock(s: GameState, c: number): '' | 'impossible' | 'open' | 'wait' | 'relation' | 'gold' {
+/** Ist mit diesem Land überhaupt ein Gipfel möglich? */
+export function canMeet(s: GameState, c: number): boolean {
   const p = s.player, k = s.countries[p], x = s.countries[c];
-  if (!s.cities || p < 0 || c === p || !x?.alive || !k.alive || s.exile || atWar(s, p, c) || x.overlord >= 0 || k.overlord === c) return 'impossible';
+  return !!s.cities && p >= 0 && c !== p && !!x?.alive && k.alive && !s.exile && !atWar(s, p, c) && x.overlord < 0 && k.overlord !== c;
+}
+export function summitBlock(s: GameState, c: number): '' | 'impossible' | 'open' | 'wait' | 'relation' | 'gold' {
+  const p = s.player;
+  if (!canMeet(s, c)) return 'impossible';
   if (s.summit) return 'open';
   if ((s.summitNext ?? 0) > s.day) return 'wait';
   if (relation(s, p, c) < SUMMIT_MIN_REL) return 'relation';
-  return k.treasury < summitCost(s) ? 'gold' : '';
+  return s.countries[p].treasury < summitCost(s) ? 'gold' : '';
 }
 /** Wie gern hört der Gast diesen Ton? Etwa −3 bis 5. */
 export function toneTaste(s: GameState, c: number, x: SummitTone): number {
@@ -76,14 +82,17 @@ export const toneCost = (s: GameState, x: SummitTone): number => (x === 'gift' ?
 export const toneBlock = (s: GameState, x: SummitTone): '' | 'gold' | 'nobody' => (s.countries[s.player].treasury < toneCost(s, x) ? 'gold' : x === 'secret' && summitThird(s, s.summit!.with) < 0 ? 'nobody' : '');
 export function summitInvite(s: GameState, c: number): boolean {
   if (summitBlock(s, c) !== '') return false;
-  const p = s.player;
-  s.countries[p].treasury -= summitCost(s);
-  const wishes = TONES.filter((x) => x !== 'secret' || summitThird(s, c) >= 0).sort((a, b) => toneTaste(s, c, b) - toneTaste(s, c, a)).slice(0, SUMMIT_TALKS);
-  s.summit = { with: c, mood: Math.round(clamp(5 + relation(s, p, c) / 4, -10, 25)), said: [], wishes, until: s.day + SUMMIT_DAYS };
+  s.countries[s.player].treasury -= summitCost(s);
   s.summitNext = s.day + SUMMIT_GAP;
+  openSummit(s, c, 0);
+  return true;
+}
+/** Das Gespräch beginnt. Wer selbst eingeladen hat, kommt besser gelaunt (bonus). */
+export function openSummit(s: GameState, c: number, bonus: number): void {
+  const wishes = TONES.filter((x) => x !== 'secret' || summitThird(s, c) >= 0).sort((a, b) => toneTaste(s, c, b) - toneTaste(s, c, a)).slice(0, SUMMIT_TALKS);
+  s.summit = { with: c, mood: Math.round(clamp(5 + relation(s, s.player, c) / 4, -10, 25)) + bonus, said: [], wishes, until: s.day + SUMMIT_DAYS };
   s.asked = s.day;
   s.events.push({ type: 'summit', how: 'start', on: c });
-  return true;
 }
 export function summitSay(s: GameState, x: SummitTone): boolean {
   if (!summitOpen(s)) return false;
@@ -119,6 +128,7 @@ export function summitAsk(s: GameState, a: SummitAsk): boolean {
   else if (a === 'peace') s.truces.push({ a: p, b: c, until: s.day + 365 * PEACE_YEARS });
   else if (a === 'fund') { const v = askFund(s); s.countries[c].treasury -= v; s.countries[p].treasury += v; }
   else formAlliance(s, p, c);
+  if (ok && a !== 'friend') bump(s, 'summits');
   delete s.summit;
   s.events.push({ type: 'summit', how: ok ? a : 'fail', on: c });
   return true;

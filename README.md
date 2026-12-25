@@ -104,7 +104,7 @@ Operationen kosten Befehlspunkte, die im Krieg und mit Generälen schneller wach
 
 **Kriegsziele:** Zu Beginn eines Krieges legst du fest, was du erreichen willst: Land gewinnen, die Hauptstadt nehmen, das feindliche Heer zerschlagen oder (als Angegriffener) ein Jahr standhalten. Das Ziel hilft deinen Truppen auf dem Weg dorthin, und erreichst du es in der Frist, bringt es 15 bis 20 Punkte im Friedensvertrag und Stabilität. Danach darfst du nachsetzen, setzt damit aber alle gewonnenen Punkte aufs Spiel. Verpasst du die Frist, ist dein Land enttäuscht.
 
-**Gipfeltreffen:** Im Länderblatt lädst du ein anderes Land zum Gespräch ein. In bis zu drei Runden sagt dir der Gast, was ihn bewegt, und du wählst den Ton: Stärke, Geschenk, Entgegenkommen, Geheimnisse oder Lob. Was ankommt, hängt an seinem Spielstil und seiner Lage, und jeder Ton kostet etwas anderes. Danach bittest du um Freundschaft, einen Nichtangriffspakt, Finanzhilfe oder ein Bündnis; die Chance steht am Knopf. Einmal alle zehn Monate.
+**Gipfeltreffen:** Im Länderblatt lädst du ein anderes Land zum Gespräch ein. In bis zu drei Runden sagt dir der Gast, was ihn bewegt, und du wählst den Ton: Stärke, Geschenk, Entgegenkommen, Geheimnisse oder Lob. Was ankommt, hängt an seinem Spielstil und seiner Lage, und jeder Ton kostet etwas anderes. Danach bittest du um Freundschaft, einen Nichtangriffspakt, Finanzhilfe oder ein Bündnis; die Chance steht am Knopf. Einmal alle zehn Monate. Wer dich mag oder fürchtet, lädt dich manchmal selbst ein: Das kostet nichts und die Stimmung ist besser.
 
 **Gelegenheiten:** Alle paar Monate tut sich in der Nachbarschaft etwas auf: Ein klammes Land verkauft Grenzland, ein Nachbar wankt im Krieg, Forscher suchen eine neue Heimat oder erfahrene Truppen einen Dienstherrn, oder ein Vasall bittet um Hilfe. Du hast zwei Wege und 30 Tage Zeit; wer nichts tut, verliert nichts.
 
@@ -178,7 +178,7 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Kredite:** Im Fenster „Handel“ leihst du dir Gold bei reichen Ländern und zahlst es zwei Jahre lang mit Zinsen zurück. Gute Beziehungen senken den Zins. Wer die Zahlung einstellt oder seinen Geldgeber angreift, verliert Ansehen und Stabilität und bekommt drei Jahre lang nichts mehr. Du kannst auch selbst verleihen: Das bringt Zinsen und Freunde, ist aber verloren, wenn der Schuldner pleitegeht oder fällt.
 
-**Herausforderungen:** Im Startmenü gibt es sechs vorbereitete Partien mit festem Land, Ziel und Frist, etwa die Schweiz unter Angriff oder Portugal im Exil. Für jede bekommst du bis zu drei Sterne. Die besten Ergebnisse bleiben auf dem Gerät.
+**Herausforderungen:** Im Startmenü gibt es neun vorbereitete Partien mit festem Land, Ziel und Frist, etwa die Schweiz unter Angriff oder Portugal im Exil. Für jede bekommst du bis zu drei Sterne. Die besten Ergebnisse bleiben auf dem Gerät.
 
 **Exilregierung:** Fällt dein Land, ist noch nicht Schluss. Vier Jahre lang sammelst du aus dem Ausland Rückhalt, baust den Widerstand auf, schmuggelst Waffen und schwächst den Besatzer. Ab 60 Rückhalt rufst du zum Aufstand und bekommst das Kernland zurück, das der Besatzer hält. Nach zwei Jahren lässt der Rückhalt nach. Das geht höchstens zweimal je Partie und nicht beim Ziel „Überleben“.
 
