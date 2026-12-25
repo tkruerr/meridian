@@ -47,3 +47,6 @@ export { dilemmaEffects } from './dilemma';
 export { STANCES, STANCE_IDS, OPS, OP_IDS, CP_MAX, CP_START, POCKET_DAYS, cpOf, cpRate, digCover, digMax, opArmies, opBlock, supplied } from './front';
 export { DISARM_SHARE, REPAR_SHARE, TREATY_YEARS, borderLand, cityLand, clauseCost, clauseGold, clauseOptions, clauseTech, disarmed, isGive, offeredDeal, treatyBudget, treatyRest, type Clause } from './treaty';
 export { BLUFF_DAYS, CLAIM_DAYS, ULT_DAYS, massed, ultimatumAnswer, ultimatumBlock, ultimatumOptions } from './ultimatum';
+export { AMBITIONS, ambitionDef, ambitionProgress, chooseAmbition, rivalOf } from './ambition';
+export { AID_SHARE, aidCost, hegemon } from './crisis';
+export { PERKS } from './mods';

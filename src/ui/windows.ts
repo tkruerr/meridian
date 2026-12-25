@@ -8,6 +8,7 @@ import {
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type UnitKind,
 } from '../sim';
 import { t } from './i18n';
+import { ambitionHtml } from './goals';
 
 export const WINDOWS = ['research', 'cities', 'trade', 'state', 'military', 'spy', 'council', 'wonders', 'missions'] as const;
 export type WindowId = (typeof WINDOWS)[number];
@@ -290,7 +291,7 @@ function missions(c: WinCtx): string {
   }).join('');
   const got = ACHIEVEMENTS.filter((a) => c.achieved.has(a.id)).length;
   const ach = ACHIEVEMENTS.map((a) => { const on = c.achieved.has(a.id); return `<li class="${on ? 'on' : ''}" title="${esc(t('ad_' + a.id))}">${c.icon(A_ICON[a.icon])}<span><b>${esc(t('a_' + a.id))}</b><small>${esc(t('ad_' + a.id))}</small></span></li>`; }).join('');
-  return `<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3><ul class="rows">${list}</ul>
+  return `${ambitionHtml(c)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3><ul class="rows">${list}</ul>
     <h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3><ul class="ach">${ach}</ul>${hint(c, t('achHint'))}`;
 }
 
@@ -310,6 +311,7 @@ export function windowAlert(id: WindowId, s: GameState): boolean {
     case 'trade': return RES.slice(0, 3).some((r) => surplus(s, p, r) < 0);
     case 'state': return (k.stab ?? 60) < 40;
     case 'council': return !!s.council && !s.council.vote;
+    case 'missions': return !s.ambition && !!s.ambitionOffer?.length;
     default: return false;
   }
 }
