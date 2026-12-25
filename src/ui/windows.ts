@@ -9,6 +9,7 @@ import { schemeHtml } from './warplan';
 import { straitHtml } from './strait';
 import { baseHtml } from './base';
 import { wallHtml } from './wall';
+import { cityExtra, foundHtml } from './found';
 import { beachHtml } from './beach';
 import { roadHtml } from './road';
 import { loreHtml } from './legend';
@@ -140,20 +141,21 @@ function cityBuildings(c: WinCtx, i: number, wide: boolean): string {
 function cities(c: WinCtx): string {
   const { s, esc, fmt } = c, p = s.player;
   const own = citiesOf(s, p).sort((a, b) => s.cities![b].pop - s.cities![a].pop);
-  if (!own.length) return hint(c, t('cityNone'));
+  if (!own.length) return hint(c, t('cityNone')) + foundHtml(c);
   const jobs = buildJobs(s, p);
   const row = (i: number) => {
     const x = s.cities![i];
     const cap = s.countries[p].capital === x.cell;
     return `<li class="${i === c.city ? 'open' : ''}">${c.allCities && own.indexOf(i) >= CITY_SHOW ? '<span class="art none"></span>' : cityThumb(x, harborCell(s, i) >= 0, { snow: snowy(s, x.cell) })}<button class="link" data-a="openCity" data-v="${i}">${cap ? c.icon('Star') : ''}<b>${esc(x[c.lang])}</b><span class="hint">${esc(t('cityPop', { pop: fmt(x.pop * 1000) }))}${cap ? ' · ' + esc(t('cityCapital')) : ''}</span></button>
-      ${x.job ? `<span class="job">${esc(t('cityBuild', { b: t('b_' + x.job.b), until: t('until', { date: c.fdate(x.job.done) }) }))}</span>` : ''}${roleTag(c, i)}<div class="chips">${cityBuildings(c, i, i === c.city)}</div>${i === c.city ? rolePick(c, i) : ''}</li>`;
+      ${x.job ? `<span class="job">${esc(t('cityBuild', { b: t('b_' + x.job.b), until: t('until', { date: c.fdate(x.job.done) }) }))}</span>` : ''}${roleTag(c, i)}<div class="chips">${cityBuildings(c, i, i === c.city)}</div>${i === c.city ? rolePick(c, i) + cityExtra(c, i) : ''}</li>`;
   };
   const list = c.allCities ? own : own.slice(0, CITY_SHOW);
+  for (const i of own) if (s.cities![i].grow !== undefined && !s.cities![i].charter && !list.includes(i)) list.push(i); // eigene Gründungen immer zeigen
   if (own.includes(c.city) && !list.includes(c.city)) list.unshift(c.city);
   // Schnellbau für große Reiche: größte Stadt, die noch Platz hat
   const quick = BUILDINGS.map((b) => {
     const i = own.find((x) => buildBlock(s, p, x, b) === '');
-    const any = i ?? own.find((x) => !['max', 'coast', 'busy'].includes(buildBlock(s, p, x, b))) ?? own[0];
+    const any = i ?? own.find((x) => !['max', 'coast', 'busy', 'young'].includes(buildBlock(s, p, x, b))) ?? own[0];
     const why = i === undefined ? t('bb_' + (buildBlock(s, p, any, b) || 'gold')) : '';
     return cmdBtn(c, `${artHtml(b)}<b>${esc(t('b_' + b))}</b><small>${any < 0 ? '' : `${c.icon('Coins')}${esc(fmt(buildCost(s, p, any, b)))}`}</small>`, { t: 'city', city: any, b }, why, `${t('cityAutoB', { b: t('b_' + b) })}: ${cityName(s, any, c.lang)} · ${t('cost', { v: fmt(buildCost(s, p, any, b)) })}`);
   }).join('');
@@ -162,7 +164,7 @@ function cities(c: WinCtx): string {
   const view = `<figure class="cityhead">${cityView(v, harborCell(s, at) >= 0, esc(v[c.lang]), { snow: snowy(s, v.cell) })}<figcaption><b>${esc(v[c.lang])}</b><span>${esc(t('cityPop', { pop: fmt(v.pop * 1000) }))}</span></figcaption></figure>`;
   return `${view}<p>${esc(t('cityCount', { n: own.length, jobs, max: BUILD_SLOTS }))}${(s.stats[p].cityIncome ?? 0) > 0.005 ? ' · ' + esc(t('cityBonus', { v: fmt(s.stats[p].cityIncome!) })) : ''}</p>
     <h3>${esc(t('cityAuto'))}</h3><div class="raise builds">${quick}</div>
-    ${roleSummary(c)}<ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${hint(c, t('cityHint'))}`;
+    ${roleSummary(c)}<ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${foundHtml(c)}${hint(c, t('cityHint'))}`;
 }
 
 // ---------- Rohstoffe und Handel ----------
