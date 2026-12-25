@@ -482,3 +482,7 @@ body:has(.win,.saves) .log{visibility:hidden}
 .side .row.acts>button{flex-direction:column;gap:4px;padding:8px 1px 6px;font-size:12px;line-height:1.1;min-width:0}.side .row.acts svg.i{width:18px;height:18px;color:var(--gold)}
 .side .row.acts>button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side .row.seg{gap:0;flex-wrap:nowrap}.side .row.seg>button{border-radius:0;margin-left:-1px;padding:4px 5px;font-size:14px}.side .row.seg>button:first-child{border-radius:3px 0 0 3px;margin-left:0}.side .row.seg>button:last-child{border-radius:0 3px 3px 0}
+
+/* Post aus dem Ausland: Szene, Flagge und Name des Absenders */
+.offer.envoy>p{flex:1 0 100%;margin:0 0 4px}.offer.envoy.threat{border-top-color:var(--war)}
+.offer .from{display:flex;gap:11px;align-items:flex-end;flex:1 0 100%;margin-top:-30px;font:400 21px/1.15 var(--display);position:relative}.offer .from .flag{width:58px;height:43px;box-shadow:0 0 0 2px var(--navy-1)}
