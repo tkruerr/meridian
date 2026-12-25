@@ -3,6 +3,7 @@
 
 import { ARMY_SIZE, RETREAT_MORALE } from './balance';
 import { bump } from './counters';
+import { noteCaptive } from './captive';
 import { DIRS8, cellDistance, neighbor } from './grid';
 import { atWar, enemiesOf, hasAccess } from './state';
 import { hasTech } from './tech';
@@ -221,6 +222,7 @@ export function frontStep(s: GameState): void {
     const gone = new Set(fallen.map((f) => f.a));
     s.armies = s.armies.filter((a) => !gone.has(a));
     for (const { a, by } of fallen) {
+      noteCaptive(s, a, by);
       if (by === s.player) bump(s, 'pockets');
       s.events.push({ type: 'pocket', owner: a.owner, cell: a.cell, men: Math.round(a.strength), by });
       if (a.owner === s.player) s.events.push({ type: 'armyDestroyed', owner: a.owner, armyId: a.id });

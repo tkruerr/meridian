@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { blowNeed, rumorChance, wedgeBlock, wedgeCost, pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { captiveBlock, captiveOpen, blowNeed, rumorChance, wedgeBlock, wedgeCost, pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
@@ -105,6 +105,10 @@ it('Partie', () => {
     if (s.wedge && !s.wedge.act && process.env.WEDGE !== 'no') {
       const w = s.wedge, act = (process.env.WEDGE as 'buy') ?? (['buy', 'rumor', 'blow'] as const).find((a) => !wedgeBlock(s, a))!;
       out.push(`  Tag ${d}: Mehrfrontenkrieg, ${foes.length} Gegner, ${s.countries[w.foe].tag} an der Seite von ${s.countries[w.lead].tag}, Gold ${wedgeCost(s, 'buy').toFixed(0)} von ${k.treasury.toFixed(0)}, Gerücht ${rumorChance(s)}, Schlachten ${blowNeed(s)} → ${act} ${do_({ t: 'wedge', act })}`);
+    }
+    if (captiveOpen(s)) {
+      const w = captiveOpen(s) as 'own' | 'foe', x = s.captives![w]!, act = (w === 'own' ? (['swap', 'pay', 'raid'] as const) : (['sell', 'quiz'] as const)).find((a) => !captiveBlock(s, a))!;
+      out.push(`  Tag ${d}: General ${x.gen.name} (${x.gen.xp} Kampftage) ${w === 'own' ? 'verloren an' : 'gefangen aus'} ${s.countries[x.land].tag} → ${act} ${do_({ t: 'captive', act })}`);
     }
     if (perilOpen(s)) {
       const x = s.peril!, r = reliefFor(s), act = (process.env.PERIL as 'watch') ?? (['relief', 'watch', 'clear'] as const).find((a) => !perilBlock(s, a) && (a !== 'relief' || r.days <= 10))!;
