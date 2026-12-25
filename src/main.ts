@@ -224,6 +224,7 @@ async function boot() {
   document.getElementById('map')!.after(stage.canvas);
   if (titleOpen) { document.body.classList.add('titled'); stage.start(); }
   document.documentElement.lang = lang();
+  ui.innerHTML = waitScreen(`<p id="loading">${esc(t('worldLoad'))}</p>`);
   // Pixi zeichnet Schrift nur einmal: die Schriften müssen vorher geladen sein
   await Promise.allSettled(['16px Marcellus', '600 16px "Barlow Semi Condensed"', '700 16px "Barlow Semi Condensed"'].map((x) => document.fonts.load(x)));
   scn = await loadScenario('modern');
@@ -1727,10 +1728,13 @@ function beginChallenge(id: string | undefined): void {
 }
 
 /** Startbildschirm: Logo und Menü vor den Kriegsszenen (render/scenes.ts). */
+const wordmark = () => `<header><img src="./logo/meridian-icon-hell.svg" alt=""><h1>Meridian</h1><p>${esc(t('tagline'))}</p></header>`;
+/** Startbildschirm ohne Menü: während die Welt lädt oder wenn das Laden scheitert. */
+function waitScreen(body: string): string { return `<div class="title wait">${wordmark()}${body}</div>`; }
 function titleScreen(): string {
   const last = saves.filter((e) => e.kind !== 'backup').sort((a, b) => b.savedAt.localeCompare(a.savedAt))[0];
   const item = (a: string, label: string, sub = '', attr = '') => `<li><button data-a="${a}" ${attr}><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button></li>`;
-  return `<div class="title"><header><img src="./logo/meridian-icon-hell.svg" alt=""><h1>Meridian</h1><p>${esc(t('tagline'))}</p></header>
+  return `<div class="title">${wordmark()}
     <ul>${last ? item('load', t('continue'), `${last.player ? tagName(last.player) + ', ' : ''}${fdateIso(last.gameDate)}`, `data-id="${esc(last.id)}"`) : ''}
     ${item('titleNew', t('newGame'), t('newGameSub'))}${last ? item('saves', t('loadGame')) : item('saves', t('importTitle'))}${item('chal', t('ch_day'), daySub(tagName))}${item('chal', t('chTitle'), t('chSub'))}${item('watch', t('watch'), t('watchSub'))}${item('sound', t('sound'))}${item('news', t('newsTitle'))}</ul>
     <footer><button class="link" data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button><span>${esc(t('versionShort', { version: GAME_VERSION }))}</span>${updateButton()}</footer></div>
@@ -2471,4 +2475,8 @@ function toggleReplay(): void {
 
 registerOffline();
 watchForUpdates((info) => { update = info; render(); });
-boot().catch((e) => { ui.innerHTML = `<p id="loading">${esc(e?.message ?? e)}</p>`; console.error(e); });
+boot().catch((e) => {
+  console.error(e);
+  ui.innerHTML = waitScreen(`<div class="loadfail" role="alert"><b>${esc(t('worldFail'))}</b><p>${esc(t(scn ? 'worldFailGfx' : 'worldFailText'))}</p><button>${esc(t('worldAgain'))}</button><small>${esc(String(e?.message ?? e))}</small></div>`);
+  ui.querySelector('.loadfail button')!.addEventListener('click', () => location.reload());
+});

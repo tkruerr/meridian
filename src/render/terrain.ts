@@ -4,8 +4,9 @@
 // Sieger und Zweitem ist zugleich der Abstand zur Grenze, daher sind alle Linien in jeder Zoomstufe scharf.
 // Reine Darstellung: Klicks rechnen weiter mit den Zellen der Simulation.
 
-import { BufferImageSource, Mesh, MeshGeometry, Shader } from 'pixi.js';
+import { BufferImageSource, type Container, Mesh, MeshGeometry, Shader } from 'pixi.js';
 import { NONE, type GameState } from '../sim';
+import { FlatLand, type FlatLook } from './flatland';
 
 const SEA_ID = 255, LAND_ID = 254; // Meer, herrenloses Land (Antarktis); darunter Länder-IDs
 const PLAIN = 8; // Bit: Umgebung einheitlich, der Shader spart sich die Abstimmung
@@ -330,7 +331,8 @@ const buffer = (resource: Uint8Array, width: number, height: number, linear: boo
 });
 
 export class TerrainLayer {
-  readonly mesh: Mesh<MeshGeometry, Shader>;
+  readonly mesh: Container;
+  private flat: FlatLand | null = null; // ohne WebGL
   private W: number;
   private H: number;
   private cells: Uint8Array;
@@ -342,7 +344,7 @@ export class TerrainLayer {
   private shader: Shader;
   private owner = new Uint16Array(0);
 
-  constructor(s: GameState, cellSize: number) {
+  constructor(s: GameState, cellSize: number, noShader = false) {
     const W = (this.W = s.W), H = (this.H = s.H);
     this.cells = new Uint8Array(W * H * 4);
     this.cellSrc = buffer(this.cells, W, H, false);
@@ -362,7 +364,8 @@ export class TerrainLayer {
     });
     const w = W * cellSize, h = H * cellSize;
     const geometry = new MeshGeometry({ positions: new Float32Array([0, 0, w, 0, w, h, 0, h]), uvs: new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), indices: new Uint32Array([0, 1, 2, 0, 2, 3]) });
-    this.mesh = new Mesh({ geometry, shader: this.shader });
+    if (noShader) this.flat = new FlatLand(W, H, cellSize, land, cover);
+    this.mesh = this.flat?.sprite ?? new Mesh({ geometry, shader: this.shader });
   }
 
   private get look(): Record<string, number> { return (this.shader.resources.look as { uniforms: Record<string, number> }).uniforms; }
@@ -385,7 +388,10 @@ export class TerrainLayer {
     for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) this.war[(b * 256 + a) * 4] = s.warMatrix[a * n + b] ? 255 : 0;
     this.warSrc.update();
     Object.assign(this.look, { uTerrain: k.terrain ? 1 : 0, uFronts: k.fronts ? 1 : 0, uPlayer: k.player, uSelected: k.selected });
+    this.flat?.relook(this.cells, this.flatLook());
   }
+
+  private flatLook(): FlatLook { return { palette: this.palette, terrain: this.look.uTerrain > 0, player: this.look.uPlayer, selected: this.look.uSelected }; }
 
   /** Besitz und Schraffuren neu einlesen; nur geänderte Zellen und ihre Umgebung werden aufbereitet. all prüft auch die Schraffuren (Krieg, Aufstand). */
   setCells(s: GameState, all: boolean): void {
@@ -412,6 +418,10 @@ export class TerrainLayer {
     if (changed.length > 4000) this.detail(0, 0, W - 1, H - 1);
     else for (const i of changed) { const x = i % W, y = (i / W) | 0; this.detail(x - 3, y - 3, x + 3, y + 3); }
     this.cellSrc.update();
+    if (!this.flat) return;
+    if (changed.length > 4000) this.flat.paint(cells, this.flatLook());
+    else for (const i of changed) { const x = i % W, y = (i / W) | 0; this.flat.paint(cells, this.flatLook(), x - 2, y - 2, x + 2, y + 2); }
+    this.flat.done();
   }
 
   /** Einheitliche Umgebung und Zusatzgewicht für sehr kleine Flecken (Inseln, Kleinstaaten), damit sie nicht verschwinden. */
