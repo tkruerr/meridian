@@ -1,8 +1,8 @@
-// Gezeichnete Kriegsszenen für Startbildschirm und Fenster: Panzerschlacht, Seeschlacht, Luftangriff.
+// Gezeichnete Kriegsszenen für Startbildschirm und Fenster: Panzerschlacht, Seeschlacht, Luftangriff, Winterfront, Landung am Strand.
 // Alles entsteht hier aus Pfaden und Verläufen, keine Bilddateien. Hinter jeder Szene steht die Weltkugel des Logos
 // als Sonne oder Mond, mit dem Nullmeridian als goldener Linie durch das ganze Bild.
 
-export const SCENES = ['land', 'sea', 'air'] as const; // Bühne des Startbildschirms
+export const SCENES = ['land', 'sea', 'air', 'winter', 'beach'] as const; // Bühne des Startbildschirms
 export type SceneKind = (typeof SCENES)[number] | 'dawn'; // dawn: Morgen nach dem Krieg, für Frieden und Sieg
 
 interface Mood { sky: [number, string][]; disc: [string, string]; line: string; far: string; mid: string; near: string; haze: string; smoke: string }
@@ -10,6 +10,8 @@ const MOOD: Record<SceneKind, Mood> = {
   land: { sky: [[0, '#0c1830'], [0.4, '#2c3454'], [0.66, '#8d4a44'], [0.84, '#dd7f45'], [1, '#f3bd6b']], disc: ['#fbe6b4', '#ee9a4f'], line: 'rgba(120,44,30,.42)', far: '#7d4646', mid: '#3a2c3f', near: '#0c1423', haze: 'rgba(240,160,90,.34)', smoke: '#1d1a28' },
   sea: { sky: [[0, '#071521'], [0.45, '#12344a'], [0.78, '#3a7083'], [1, '#9dbfbd']], disc: ['#f6f1df', '#b9d3cd'], line: 'rgba(18,58,76,.36)', far: '#33606f', mid: '#17394a', near: '#06131d', haze: 'rgba(170,205,200,.26)', smoke: '#0e222e' },
   air: { sky: [[0, '#0d0f20'], [0.45, '#2b1e38'], [0.75, '#7a2f3a'], [1, '#d9603c']], disc: ['#f7d9a6', '#c95a3d'], line: 'rgba(70,16,30,.42)', far: '#612c3b', mid: '#2e1a2c', near: '#0b0c18', haze: 'rgba(225,96,58,.30)', smoke: '#1a1220' },
+  winter: { sky: [[0, '#101a34'], [0.4, '#34466c'], [0.72, '#8291ae'], [1, '#e3cfcb']], disc: ['#fff6ea', '#e9b9ae'], line: 'rgba(86,72,104,.32)', far: '#7f8eab', mid: '#aebbd0', near: '#101a2c', haze: 'rgba(226,222,232,.40)', smoke: '#2b3650' },
+  beach: { sky: [[0, '#0d1b26'], [0.42, '#26444c'], [0.74, '#7d8a72'], [1, '#e6c37c']], disc: ['#fbedbd', '#e2b566'], line: 'rgba(84,76,36,.36)', far: '#5d7168', mid: '#2c454c', near: '#0b1519', haze: 'rgba(230,206,140,.32)', smoke: '#15252b' },
   dawn: { sky: [[0, '#1c3a5c'], [0.45, '#5b87a0'], [0.78, '#e2c68f'], [1, '#f9e6b8']], disc: ['#fffbe9', '#f7d488'], line: 'rgba(120,96,50,.34)', far: '#8a9c8c', mid: '#4d6b62', near: '#14283a', haze: 'rgba(255,236,190,.42)', smoke: '#e9e2cf' },
 };
 const GOLD = '#e6b93f';
@@ -126,6 +128,32 @@ function heli(c: Ctx, body: string, spin: number): void {
   c.fillRect(-3, -17, 4, 7); poly(c, -4, 3, 8, 3, 8, 7, -12, 7); limb(c, 1.4, -10, 13, 16, 13); limb(c, 1.2, -4, 8, -6, 13); limb(c, 1.2, 9, 8, 11, 13);
   const w = 46 * (0.35 + 0.65 * Math.abs(Math.cos(spin * 6.28)));
   c.globalAlpha *= 0.85; limb(c, 1.6, -1 - w, -17.5, -1 + w, -17.5); c.beginPath(); c.arc(-63, -14, 6, 0, 7); c.lineWidth = 0.8; c.stroke();
+}
+
+/** Raketenwerfer auf Lastwagen, etwa 120 lang; die Rohre zeigen nach rechts oben. */
+function launcher(c: Ctx, body: string, light: string): void {
+  c.fillStyle = body; c.strokeStyle = body; c.lineCap = 'butt';
+  poly(c, -58, -20, 58, -20, 58, -11, -58, -11); poly(c, 28, -20, 28, -45, 47, -45, 57, -31, 58, -20);
+  for (const x of [-42, -20, 40]) { c.beginPath(); c.arc(x, -8, 8.4, 0, 7); c.fill(); }
+  poly(c, -40, -20, -30, -34, -14, -34, -6, -20);
+  c.save(); c.translate(-26, -34); c.rotate(-0.62); c.fillRect(-22, -13, 66, 17);
+  c.strokeStyle = light; c.lineWidth = 0.9; for (const y of [-9, -4.6, -0.2]) { c.beginPath(); c.moveTo(-20, y); c.lineTo(43, y); c.stroke(); } c.restore();
+  c.beginPath(); c.moveTo(28, -45); c.lineTo(47, -45); c.lineTo(57, -31); c.stroke();
+  for (const x of [-42, -20, 40]) { c.beginPath(); c.arc(x, -8, 4.6, 0, 7); c.stroke(); }
+}
+
+/** Verschneite Tanne, 100 hoch. */
+function fir(c: Ctx, body: string, snow: string): void {
+  c.fillStyle = body; c.fillRect(-2.5, -14, 5, 15);
+  for (const [y, b, t] of [[-10, 27, -46], [-34, 21, -70], [-58, 14, -100]]) { c.fillStyle = body; poly(c, -b, y, 0, t, b, y, b * 0.4, y - 4, 0, y + 1, -b * 0.45, y - 4); c.fillStyle = snow; poly(c, 0, t, b, y, b * 0.62, y - 5, b * 0.24, y - 13); }
+}
+
+/** Landungsboot von der Seite, 130 lang, Bugklappe rechts; open 0..1 senkt die Klappe. */
+function landingCraft(c: Ctx, body: string, light: string, open: number): void {
+  c.fillStyle = body; c.strokeStyle = body; c.lineCap = 'butt';
+  poly(c, -64, -30, 48, -30, 58, -2, 50, 8, -58, 8); poly(c, -60, -30, -58, -52, -34, -52, -32, -30); limb(c, 1.4, -47, -52, -47, -82);
+  c.save(); c.translate(56, -2); c.rotate(open * 1.75); c.fillRect(-3, -36, 5, 38); c.restore();
+  c.strokeStyle = light; c.lineWidth = 1; c.beginPath(); c.moveTo(-64, -30); c.lineTo(48, -30); c.moveTo(-58, -52); c.lineTo(-34, -52); c.stroke();
 }
 
 /** Panzersperre aus drei Trägern. */
@@ -245,6 +273,12 @@ export class Scene {
       ruins(c, w * 0.86, w + 20, f.gy + 6, f.u * 0.95, 41, m.mid, '#f0a050');
     } else if (kind === 'dawn') {
       ridge(c, w, h, f.gy - 30 * f.u, 60 * f.u, 2.1, m.far); ridge(c, w, h, f.gy + 4 * f.u, 34 * f.u, 4.4, m.mid);
+    } else if (kind === 'winter') {
+      ridge(c, w, h, f.gy - 44 * f.u, 70 * f.u, 3.3, m.far);
+      ruins(c, w * 0.8, w + 20, f.gy + 4, f.u * 0.7, 23, '#6c7a98', '#ffc98a');
+      for (let i = 0; i < 46; i++) { const x = w * hash(i * 1.9 + 4); at(c, x, ridgeY(x, f.gy + 10 * f.u, 18 * f.u, 5.2) + 3 * f.u, (0.34 + 0.4 * hash(i * 3.1)) * f.u, () => fir(c, '#4a5a78', '#c2cddd')); }
+    } else if (kind === 'beach') {
+      ridge(c, w, h, f.gy - 6 * f.u, 26 * f.u, 0.2, m.far);
     } else if (kind === 'air') {
       ruins(c, -20, w + 20, f.gy, f.u * 0.72, 71, m.far, '#ffb060');
       ruins(c, -40, w + 20, f.gy + 26 * f.u, f.u * 1.12, 17, m.mid, '#ff9a4a');
@@ -259,7 +293,7 @@ export class Scene {
     const { f } = this;
     c.save(); c.globalAlpha = alpha; c.drawImage(this.back, 0, 0, f.w, f.h); c.restore();
     c.save(); c.lineCap = 'round';
-    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else this.dawn(c, t);
+    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else this.dawn(c, t);
     c.restore();
   }
 
@@ -302,6 +336,74 @@ export class Scene {
     ridge(c, w, h, y2, 30 * u, 0.9, m.near);
     // Mohn im Vordergrund
     for (let i = 0; i < 40; i++) { const x = w * hash(i * 1.3), y = h - (6 + 40 * hash(i * 2.7)) * u, s = Math.sin(t * 1.2 + i) * 2 * u; c.strokeStyle = '#0d1c2a'; limb(c, 1.3 * u, x, h, x + s, y); c.fillStyle = '#d6452f'; c.beginPath(); c.ellipse(x + s, y, 4.4 * u, 3.2 * u, 0, 0, 7); c.fill(); }
+  }
+
+  private winter(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.winter, light = 'rgba(236,240,250,.5)';
+    bursts(c, f, t, 3, () => gy - 30 * u, 62, 19);
+    meridian(c, f);
+    for (const [x, s, q] of [[0.14, 0.9, 3], [0.88, 1.2, 9]]) plume(c, m.smoke, w * x, gy - 26 * u, s * u * 1.2, t, q, 0.5);
+    ridge(c, w, h, gy + 12 * u, 18 * u, 5.2, m.mid);
+    // Panzerkolonne im Schnee
+    for (let i = 0; i < 4; i++) { const x = ((t * 6 + i * 190 * u) % (w + 300 * u)) - 120 * u, y = ridgeY(x, gy + 30 * u, 12 * u, 1.7) + 4 * u; blob(c, '#eef2f8', x - 56 * u, y - 4 * u, 24 * u, 0.6); at(c, x, y, 0.62 * u, () => tank(c, '#34425e', light)); }
+    ridge(c, w, h, gy + 32 * u, 12 * u, 1.7, '#cbd5e3');
+    // Raketenwerfer feuern Salven über das Bild
+    const y2 = gy + 66 * u, B = 22 * u, g = (x: number) => ridgeY(x, y2, B, 2.2), per = 11;
+    for (const [px, off] of [[f.cx - 330 * u, 5.2], [f.cx + 270 * u, 0]]) {
+      if (px < 0 || px > w) continue;
+      const q = (t + off) % per, x0 = px + 11 * u, y0 = g(px) - 94 * u;
+      if (q < 5) for (let i = 0; i < 6; i++) blob(c, '#dfe5ee', px - (70 + i * 26 * Math.min(1, q) + q * 8) * u, g(px) - (8 + i * 5 * Math.min(1, q)) * u, (22 + q * 13 + i * 3) * u, 0.5 * (1 - q / 5));
+      for (let i = 0; i < 8; i++) {
+        const k = q - i * 0.28; if (k < 0 || k > 2.6) continue;
+        const pos = (v: number) => [x0 + v * 360 * u, y0 - (v * 262 - v * v * 40) * u] as const, [x, y] = pos(k);
+        for (let j = 1; j < 12; j++) { const v = k - j * 0.055; if (v > 0) { const [a, b] = pos(v); blob(c, '#e8ebf2', a, b, (3 + j * 1.1) * u, 0.42 * (1 - j / 12) * (1 - k / 2.6)); } }
+        c.globalCompositeOperation = 'lighter'; blob(c, '#ff8a45', x, y, 17 * u, 0.9 * (1 - k / 3)); blob(c, '#fff0c8', x, y, 6 * u, 1 - k / 3); if (k < 0.2) blob(c, '#ff9a50', x0, y0, 80 * u, 0.7 * (1 - k / 0.2)); c.globalCompositeOperation = 'source-over';
+      }
+      at(c, px, g(px) + 4 * u, 1.55 * u, () => launcher(c, m.near, light));
+    }
+    for (const [dx, pose, ph] of [[-128, 0, 0.3], [-72, 1, 0], [-18, 0, 1.8], [40, 2, 0.9], [104, 0, 2.6]]) { const x = f.cx + dx * u; if (x > 0 && x < w) at(c, x, g(x) + 4 * u, 1.2 * u, () => soldier(c, m.near, ph + t * 1.8, pose, t * 5)); }
+    ridge(c, w, h, y2, B, 2.2, '#e6ebf2');
+    const s = c.createLinearGradient(0, y2, 0, Math.min(h, y2 + 210 * u)); s.addColorStop(0, 'rgba(40,58,96,0)'); s.addColorStop(1, 'rgba(18,30,54,.93)'); c.fillStyle = s; c.fillRect(0, y2, w, h - y2);
+    for (const [px, k] of [[0.03, 2.1], [0.1, 1.6], [0.9, 1.9], [0.98, 2.4]]) at(c, w * px, h + 6 * u, k * u, () => fir(c, '#0d1728', '#a9b8cf'));
+    // Schneetreiben in drei Tiefen
+    c.fillStyle = '#fff';
+    for (let i = 0; i < 230; i++) { const d = 0.4 + 1.1 * hash(i * 1.3), x = (hash(i * 7.1) * (w + 80) + t * 34 * d + Math.sin(t * 0.8 + i) * 12) % (w + 40) - 20, y = (hash(i * 3.7) * h + t * 46 * d * Math.max(0.8, u)) % h, r = d * 1.5 * Math.max(0.8, u); c.globalAlpha = 0.3 + 0.35 * d; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+    c.globalAlpha = 1;
+  }
+
+  private beach(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.beach, light = 'rgba(250,228,170,.5)';
+    bursts(c, f, t, 3, () => gy - 14 * u, 66, 44);
+    meridian(c, f);
+    const water = c.createLinearGradient(0, gy, 0, h); water.addColorStop(0, '#b0b48a'); water.addColorStop(0.3, '#6f8f86'); water.addColorStop(1, '#2b4d53');
+    c.fillStyle = water; c.fillRect(0, gy, w, h - gy);
+    for (let i = 0; i < 50; i++) { const k = hash(i), y = gy + k * k * 60 * u, s = (24 + 100 * k) * u * (0.6 + 0.4 * Math.sin(t * 1.3 + i * 3)); c.fillStyle = `rgba(252,232,180,${0.36 * (1 - k)})`; c.fillRect(f.cx + (hash(i * 3.7) - 0.5) * f.r * (0.8 + k) - s / 2, y, s, 1.6 * u); }
+    // Flotte am Horizont gibt Feuerschutz
+    for (const [px, s, off] of [[0.12, 0.5, 1], [0.46, 0.42, 3.6], [0.9, 0.56, 5.2]]) {
+      const x = w * px, y = gy + 5 * u, a = shot(t, 6.8, off); at(c, x, y, s * u, () => warship(c, m.mid, 'rgba(240,224,170,.3)')); muzzle(c, x + 120 * s * u, y - 37 * s * u, s * u, a, 1, m.smoke, (t + off) % 6.8);
+    }
+    for (let i = 0; i < 4; i++) at(c, ((t * 40 + i * 120 * u) % (w + 800 * u)) - 260 * u, gy - (380 - Math.abs(i - 1) * 32) * u, 0.6 * u, () => jet(c, '#132a30'), false, 0.02);
+    waves(c, f, t, gy + 24 * u, 4 * u, '#7b968a', 1);
+    for (const [px, s, off] of [[0.3, 0.6, 0], [0.72, 0.66, 2], [0.96, 0.6, 4]]) { const x = w * px + Math.sin(t * 0.2 + off) * 16 * u, y = gy + 32 * u + Math.sin(t * 1.1 + off) * 2 * u; at(c, x, y, s * u, () => landingCraft(c, '#2b474c', 'rgba(240,224,170,.35)', 0), false, Math.sin(t * 0.9 + off) * 0.03); blob(c, '#e9eee0', x + 38 * s * u, y + 4 * u, 20 * s * u, 0.45); }
+    waves(c, f, t, gy + 42 * u, 5 * u, '#5f8179', 2);
+    // Wassersäulen von Einschlägen
+    for (let i = 0; i < 3; i++) { const v = t / (4.7 + i) + i * 0.37, k = (v % 1) * 3; if (k > 1) continue; const x = w * (0.1 + 0.8 * hash(Math.floor(v) * 2.3 + i * 5)), hh = Math.sin(k * Math.PI) * (110 + 30 * i) * u; for (let j = 0; j < 9; j++) blob(c, '#eef0e2', x + (hash(j + i) - 0.5) * 16 * u * (j / 4), gy + (44 - (hh / u) * (j / 9)) * u, (15 - j) * u, 0.55 * (1 - k * 0.5)); }
+    // Boote mit offener Klappe, der Trupp watet an Land
+    const y2 = gy + 74 * u, sand = '#b3a271', g = (x: number) => ridgeY(x, gy + 104 * u, 16 * u, 0.7);
+    for (const [bx, off] of [[f.cx - 470 * u, 0], [f.cx - 70 * u, 1.7]]) {
+      const by = y2 + Math.sin(t * 1.2 + off) * 2.4 * u;
+      if (bx > -120 * u) { at(c, bx, by, 1.6 * u, () => landingCraft(c, m.near, light, 1), false, Math.sin(t + off) * 0.015); }
+      for (let i = 0; i < 4; i++) { const k = ((t * 0.045 + i / 4 + off * 0.3) % 1), x = bx + (84 + k * 230) * u, y = by + 14 * u + (g(x) + 4 * u - by - 14 * u) * k; c.globalAlpha = Math.min(1, k * 8, (1 - k) * 8); if (x > 0 && x < w) at(c, x, y, 1.12 * u, () => soldier(c, m.near, t * 3.4 + i * 1.7, 0)); c.globalAlpha = 1; }
+    }
+    waves(c, f, t, gy + 86 * u, 3.4 * u, 'rgba(84,118,110,.94)', 3);
+    // Brandungssaum und Strand
+    c.strokeStyle = 'rgba(236,238,220,.55)'; c.lineWidth = 3 * u; c.beginPath(); for (let x = 0; x <= w + 10; x += 10) c.lineTo(x, g(x) - (5 + 4 * Math.sin(t * 0.9 + x * 0.006)) * u); c.stroke();
+    ridge(c, w, h, gy + 104 * u, 16 * u, 0.7, sand);
+    const dusk = c.createLinearGradient(0, gy + 100 * u, 0, Math.min(h, gy + 270 * u)); dusk.addColorStop(0, 'rgba(24,34,32,0)'); dusk.addColorStop(1, 'rgba(12,20,24,.95)'); c.fillStyle = dusk; c.fillRect(0, gy + 100 * u, w, h);
+    for (const [px, s] of [[0.06, 1.2], [0.17, 0.9], [0.4, 1], [0.76, 0.9], [0.96, 1.5]]) { const x = w * px; at(c, x, g(x) + 6 * u, s * u, () => hedgehog(c, m.near)); }
+    for (const [dx, pose] of [[262, 2], [336, 1]]) { const x = f.cx + dx * u; if (x > 40 && x < w - 20) { const a = pose === 1 && (t + dx) % 4 < 1.2 ? shot(t, 0.23, dx) : 0; at(c, x, g(x) + 10 * u, 1.3 * u, () => soldier(c, m.near, 0.5, pose, t * 5)); if (a) muzzle(c, x + 46 * u, g(x) - 34 * u, 0.4 * u, a, 1, m.smoke, 9); } }
+    wire(c, f, h - 18 * u);
+    embers(c, f, t, 26);
   }
 
   private sea(c: Ctx, t: number): void {
@@ -384,7 +486,7 @@ export class Stage {
   private last = 0;
   private t0 = 0;
   private size = '';
-  private kinds = [...SCENES];
+  private kinds = ((n) => [...SCENES.slice(n), ...SCENES.slice(0, n)])(Math.floor(Math.random() * SCENES.length)); // jeder Start beginnt mit einer anderen Szene
   private still = matchMedia('(prefers-reduced-motion: reduce)');
 
   start(): void {
@@ -402,7 +504,7 @@ export class Stage {
 
   private get(kind: SceneKind, w: number, h: number, k: number): Scene {
     let s = this.scenes.get(kind);
-    if (!s) { const tall = h > w; this.scenes.set(kind, (s = new Scene(kind, w, h, k, tall ? 0.5 : 0.66, tall ? 0.46 : 0.78))); }
+    if (!s) { const tall = h > w; this.scenes.set(kind, (s = new Scene(kind, w, h, k, tall ? 0.5 : 0.66, tall ? 0.4 : 0.78))); }
     return s;
   }
 

@@ -6,6 +6,8 @@ import '@fontsource/barlow-semi-condensed/latin-ext-400.css';
 import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
+import { cellLat } from './sim/grid';
+import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
 import { cityView } from './ui/cityview';
 import { plotCardHtml } from './ui/plot';
@@ -285,11 +287,17 @@ function name(id: number) { const c = s.countries[id]; return c ? countryName(c,
 const COALITION_PAUSE_GAP = 90; // Tage
 let lastCoalitionPause = -Infinity;
 let dilemmaPaused = false; // nach der Wahl geht es im alten Tempo weiter
+/** Bild zum Kriegsschauplatz: Landung ohne gemeinsame Grenze, Schnee im Winter der höheren Breiten, sonst Panzer. */
+function warScene(by: number, on: number): SceneKind {
+  if (!borderLand(s, by, on).length) return 'beach';
+  const lat = cellLat((s.countries[on].capital / s.W) | 0, s.H), month = +dateOf(s).slice(5, 7);
+  return Math.abs(lat) > 40 && (lat > 0 ? month === 12 || month < 3 : month > 5 && month < 9) ? 'winter' : 'land';
+}
 /** Eilmeldungen: nur Ereignisse, die dich betreffen, und Atomschläge irgendwo auf der Welt. */
 function bulletin(e: GameEvent, p: number): void {
   if (p < 0) return;
   const show = (scene: SceneKind, title: string, text: string, ids: number[], bad: boolean) => showBulletin({ scene, title, text, flags: ids.map((c) => flagHtml(s.countries[c], 'big')).join(''), bad });
-  if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? 'land' : 'air', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true); }
+  if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? warScene(e.a, e.b) : 'air', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true); }
   else if (e.type === 'capital' && e.by === p) show('land', t('bl_capital', { city: capitalName(e.country) }), t('bl_capitalText', { c: name(e.country) }), [p, e.country], false);
   else if (e.type === 'capital' && e.country === p) show('air', t('bl_capital', { city: capitalName(p) }), t('bl_lostText', { c: name(e.by) }), [e.by, p], true);
   else if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('dawn', t('bl_peace', { c: name(c) }), t('bl_peaceText'), [p, c], false); }
@@ -305,7 +313,7 @@ function bulletin(e: GameEvent, p: number): void {
     if (e.what === 'back') show('dawn', t('bl_back'), t('bl_backText'), [p], false);
     else show('land', t('bl_exile', { c: name(p) }), e.by >= 0 ? t('bl_exileText', { c: name(e.by) }) : '', e.by >= 0 ? [p, e.by] : [p], true);
   }
-  else if (e.type === 'rival' && e.on && e.to === p) show('land', t('bl_rival', { c: name(e.from) }), t('bl_rivalText'), [e.from, p], true);
+  else if (e.type === 'rival' && e.on && e.to === p) show('winter', t('bl_rival', { c: name(e.from) }), t('bl_rivalText'), [e.from, p], true);
   else if (e.type === 'era' && e.what === 'legacy') show('dawn', t('bl_era', { id: t('er_' + e.id) }), t('bl_eraText', { n: e.place }), [p], false);
   else if (e.type === 'era' && e.what === 'title' && e.country === p) show('dawn', t('bl_title', { id: t('er_' + e.id) }), t('bl_titleText'), [p], false);
   else if (e.type === 'strike' && e.kind === 'nuke' && !e.shot) show('air', t('bl_nuke', { c: name(e.on) }), t('bl_nukeText', { c: name(e.by) }), [e.by, e.on], true);
