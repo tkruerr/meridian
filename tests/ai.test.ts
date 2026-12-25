@@ -6,7 +6,7 @@ import { DEFAULT_PARAMS } from '../src/sim/ai-params';
 import { STYLE_IDS, styled, styleOf } from '../src/sim/ai-style';
 import { alertBy } from '../src/sim/ai-alert';
 import { cellDistance } from '../src/sim/grid';
-import { warPlan } from '../src/sim/ai-war';
+import { calmStep, warAppeal, warPlan } from '../src/sim/ai-war';
 import { aiAcceptsPeace } from '../src/sim/actions';
 import { openWar } from '../src/sim/diplomacy';
 import { atWar } from '../src/sim/state';
@@ -82,6 +82,22 @@ describe('Bots', () => {
     s.day = w.start + 70;
     if (w.a === big) w.takenB = w.cellsA0 * 0.2; else w.takenA = w.cellsB0 * 0.2; // ein Fünftel des Landes ist eine echte Niederlage
     expect(aiAcceptsPeace(s, big, small)).toBe(true);
+  });
+
+  it('nach langem Weltfrieden trauen sich auch gleich starke Länder einen Krieg zu', () => {
+    const s = createGame(scenario(), 3, { mode: 'equal' });
+    const tempted = () => s.countries.reduce((n, c) => n + s.stats[c.id].neighbors.filter((x) => warAppeal(s, c.id, x, DEFAULT_PARAMS) > 0.04).length, 0);
+    for (let d = 0; d < 5; d++) tick(s);
+    expect(tempted()).toBe(0);
+    s.wars = []; s.day = 400;
+    for (let d = 0; d < 900; d++) calmStep(s);
+    expect(s.calm).toBeCloseTo(1);
+    expect(tempted()).toBeGreaterThan(20);
+    for (let k = 0; k < 3; k++) openWar(s, k * 2, k * 2 + 1);
+    for (let d = 0; d < 500; d++) calmStep(s);
+    expect(s.calm).toBeUndefined(); // Kriege machen wieder vorsichtig
+    s.day = 10; s.wars = []; calmStep(s);
+    expect(s.calm).toBeUndefined(); // im ersten Jahr zählt Ruhe noch nicht
   });
 
   it('ist der Sammelplatz unerreichbar, wird das Ziel vorerst vergessen', () => {
