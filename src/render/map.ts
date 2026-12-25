@@ -7,6 +7,7 @@ import { NONE, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type GameSt
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { TerrainLayer } from './terrain';
+import { drawRivers, riverLines, type River } from './rivers';
 import { drawCityscape, roadNet, type Road } from './cityscape';
 import { SeaLanes, drawLanes } from './sealanes';
 import { gfxLevel } from './quality';
@@ -65,6 +66,10 @@ export class MapView {
   private frameG = new Graphics();
   private frameZoom = 0;
   private roads: Road[] | null = null;
+  private riverG = new Graphics();
+  private rivers: River[] | null = null;
+  private riverScale = 0;
+  private riverBox = { x: 0, y: 0, width: 0, height: 0 };
   private roadG = new Graphics();
   private roadKey = '';
   private seaLanes = new SeaLanes(CELL);
@@ -111,7 +116,7 @@ export class MapView {
 
     this.land = new TerrainLayer(s, CELL);
     this.seaLabels.alpha = 0.5;
-    this.viewport.addChild(this.land.mesh, this.frameG, this.seaLabels, this.laneG, this.roadG, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG);
+    this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.laneG, this.roadG, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG);
     this.applyQuality();
     this.viewport.fit(true, worldW * 0.86, worldH * 0.6);
     this.viewport.moveCenter(worldW * 0.52, worldH * 0.36);
@@ -159,6 +164,7 @@ export class MapView {
     this.drawFrame(s);
     this.drawSeaNames();
     this.scaleLabels();
+    this.drawRivers();
     this.drawRoads(s);
     this.drawCities(s);
     this.drawRings();
@@ -202,6 +208,18 @@ export class MapView {
       if (i < 24) g.rect(-d, (i * H) / 24, d * 0.55, H / 24).fill(fill).rect(W + d * 0.45, (i * H) / 24, d * 0.55, H / 24).fill(fill);
     }
     g.rect(0, 0, W, H).stroke({ color: GOLD, width: 1.2 * u, alpha: 0.7 });
+  }
+
+  /** Flüsse nur neu zeichnen, wenn sich Zoom oder Ausschnitt spürbar geändert haben. */
+  private drawRivers(): void {
+    this.riverG.visible = !this.low; this.riverG.alpha = this.mode === 'political' ? 1 : 0.5;
+    if (this.low) return;
+    const v = this.viewport, scale = v.scale.x, vb = v.getVisibleBounds(), box = this.riverBox;
+    const inside = vb.x >= box.x && vb.y >= box.y && vb.x + vb.width <= box.x + box.width && vb.y + vb.height <= box.y + box.height;
+    if (inside && Math.abs(Math.log(scale / (this.riverScale || 1e-9))) < 0.12) return;
+    this.riverScale = scale;
+    this.riverBox = { x: vb.x - vb.width * 0.3, y: vb.y - vb.height * 0.3, width: vb.width * 1.6, height: vb.height * 1.6 };
+    drawRivers(this.riverG, (this.rivers ??= riverLines(CELL)), scale, this.riverBox);
   }
 
   /** Straßen zwischen benachbarten Städten, einmal berechnet. */

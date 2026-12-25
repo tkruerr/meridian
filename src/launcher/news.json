@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-fluesse",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Flüsse und Wälder",
+      "en": "Rivers and forests"
+    },
+    "text": {
+      "de": "Rhein, Nil, Amazonas und Hunderte weitere Flüsse ziehen über die Karte. Aus der Nähe siehst du in den Wäldern einzelne Bäume.",
+      "en": "The Rhine, Nile, Amazon and hundreds more rivers run across the map. Up close, forests show individual trees."
+    }
+  },
+  {
     "id": "2026-12-25-kredite",
     "date": "2026-12-25",
     "image": "sea",
