@@ -77,6 +77,7 @@ export function attackFactor(s: GameState, a: Army): number {
   let f = unit(a).atk * Math.max(0.3, 1 + m.dmg + genBonus(a, 'attack') + (a.xp ?? 0) * XP_DMG + (isFleet(a) ? m.fleet : 0));
   if (a.kind === 'tank') { f *= 0.6 + 0.4 * supplyRatio(s, a.owner, 1); if (s.relief) f *= RELIEF_TANK[s.relief[a.cell]]; }
   else if (a.kind === 'fleet') f *= 0.6 + 0.4 * supplyRatio(s, a.owner, 1);
+  if (a.job) f *= a.job === 'raid' ? 0.8 : 1.2; // verstreut auf Kaperfahrt, geschlossen im Geleit
   return f * frontAttack(a);
 }
 /** Schadensfaktor für den Getroffenen (kleiner ist besser). */

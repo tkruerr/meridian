@@ -54,7 +54,7 @@ import {
 import { cellDistance, neighbor } from './grid';
 import { NAVAL, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
-import type { Army, BuildingId, CityRole, CourseId, ExileAct, GameState, GeneralTrait, LeagueFocus, MotionKind, OccId, OpId, ProjectId, Res, SpyOp, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
+import type { Army, BuildingId, CityRole, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MotionKind, OccId, OpId, ProjectId, Res, SpyOp, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { acceptDeal, disarmed, proposeTreaty, type Clause } from './treaty';
 import { answerUltimatum, sendUltimatum } from './ultimatum';
@@ -74,7 +74,7 @@ import { promote } from './career';
 import { answerEvent } from './answer';
 import { setWarAim } from './waraim';
 import { noteEnd, noteLand, setAftermath } from './aftermath';
-import type { AfterId, CaptureId, MottoId, WarAimId } from './types';
+import type { AfterId, CaptureId, NeedId, MottoId, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -95,6 +95,8 @@ import { setOcc } from './occupation';
 import { setAid } from './crisis';
 import { swapMission } from './missions';
 import { deedOf, noteDeed } from './fame';
+import { plotAct, type PlotAct } from './plot';
+import { setNeed } from './need';
 import { setCapture } from './capture';
 import { dedicate, race, type OpeningId, type RaceAct } from './race';
 import { inheritWonders, startWonder } from './wonders';
@@ -135,6 +137,8 @@ export type Command =
   | { t: 'motion'; kind: MotionKind; target: number }
   | { t: 'wonder'; id: string }
   | { t: 'capture'; id: CaptureId | 'none' }
+  | { t: 'plot'; act: PlotAct }
+  | { t: 'need'; id: NeedId }
   | { t: 'race'; act: RaceAct }
   | { t: 'opening'; id: OpeningId }
   | { t: 'swapMission'; i: number }
@@ -150,6 +154,7 @@ export type Command =
   | { t: 'demand'; yes: boolean }
   | { t: 'role'; city: number; role: CityRole | '' }
   | { t: 'protect' | 'unprotect'; target: number }
+  | { t: 'fleetJob'; ids: number[]; job: FleetJob | '' }
   | { t: 'stance'; ids: number[]; stance: Stance | '' }
   | { t: 'op'; op: OpId; ids?: number[]; target?: number }
   | { t: 'move'; ids: number[]; cell: number }
@@ -241,6 +246,19 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && lobby(s);
     case 'motion':
       return propose(s, who, cmd.kind, cmd.target);
+    case 'fleetJob': {
+      let ok = false;
+      if (cmd.job && cmd.job !== 'raid' && cmd.job !== 'guard') return false;
+      for (const a of s.armies) {
+        if (a.owner !== who || !isFleet(a) || !cmd.ids.includes(a.id)) continue;
+        if (cmd.job) a.job = cmd.job; else delete a.job;
+        a.auto = true; // die Flotte sucht sich den Weg selbst
+        delete a.wait;
+        if (!a.retreating) a.path = [];
+        ok = true;
+      }
+      return ok;
+    }
     case 'stance':
       return !!s.cities && setStance(s, who, cmd.ids, cmd.stance);
     case 'op':
@@ -268,6 +286,10 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return setAid(s, who, cmd.level);
     case 'capture':
       return who === s.player && setCapture(s, cmd.id);
+    case 'plot':
+      return who === s.player && plotAct(s, cmd.act);
+    case 'need':
+      return who === s.player && setNeed(s, cmd.id);
     case 'race':
       return who === s.player && race(s, cmd.act);
     case 'opening':

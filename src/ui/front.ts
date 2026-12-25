@@ -1,7 +1,7 @@
 // Oberfläche der Fronttaktik: Haltung, Stellung, Nachschub und Operationen im Armee- und Länderpanel.
 // Nur HTML aus dem Spielstand; Knöpfe tragen ihren Befehl als data-cmd (siehe main.ts).
 
-import { CP_MAX, OPS, OP_IDS, POCKET_DAYS, STANCE_IDS, atWar, cpOf, cpRate, digCover, enemiesOf, isFleet, opArmies, opBlock, type Army, type Command, type GameState, type OpId } from '../sim';
+import { CP_MAX, OPS, OP_IDS, POCKET_DAYS, STANCE_IDS, atWar, cpOf, cpRate, digCover, enemiesOf, escort, isFleet, opArmies, opBlock, type Army, type Command, type FleetJob, type GameState, type OpId } from '../sim';
 import { t } from './i18n';
 import type { WinCtx } from './windows';
 
@@ -22,12 +22,27 @@ const cpLine = (c: WinCtx) => `<p class="hint" title="${c.esc(t('cpHint'))}">${c
 export function frontPanel(c: WinCtx, list: Army[]): string {
   const { s, esc } = c;
   const land = list.filter((a) => a.owner === s.player && !isFleet(a));
-  if (!s.cities || !land.length) return '';
+  if (!s.cities) return '';
+  const sea = list.filter((a) => a.owner === s.player && isFleet(a));
+  if (!land.length) return sea.length ? seaPanel(c, sea) : '';
   const ids = land.map((a) => a.id);
   const stance = `<p class="hint">${esc(t('stance'))}</p><div class="row seg">${(['', ...STANCE_IDS] as const).map((x) => btn(c, esc(t('s_' + (x || 'normal'))), { t: 'stance', ids, stance: x }, '', t('sd_' + (x || 'normal')), land.every((a) => (a.stance ?? '') === x))).join('')}</div>`;
   const state = land.length === 1 ? armyState(c, land[0]) : land.filter((a) => a.cut).length ? [`<span class="bad">${esc(t('cutMany', { n: land.filter((a) => a.cut).length }))}</span>`] : [];
   const ops = enemiesOf(s, s.player).length ? cpLine(c) + `<div class="row">${OP_IDS.filter((o) => !OPS[o].target).map((o) => opButton(c, o, ids)).join('')}</div>` : '';
-  return `${stance}${state.length ? `<p class="hint">${state.join(' · ')}</p>` : ''}${ops}`;
+  return `${sea.length ? seaPanel(c, sea) : ''}${stance}${state.length ? `<p class="hint">${state.join(' · ')}</p>` : ''}${ops}`;
+}
+
+/** Auftrag der gewählten Flotten und was sie gerade bewirken. */
+function seaPanel(c: WinCtx, sea: Army[]): string {
+  const { s, esc } = c, k = s.countries[s.player], ids = sea.map((a) => a.id);
+  const now: string[] = [];
+  if (k.prey) now.push(`<span class="good">${esc(t('fj_prey', { v: c.fmt(k.prey) }))}</span>`);
+  if (k.blockade) now.push(`<span class="bad">${esc(t('fj_hurt', { n: pct(k.blockade) }))}</span>`);
+  const cover = escort(s, s.player);
+  if (cover > 0.005) now.push(esc(t('fj_cover', { n: pct(cover) })));
+  const all = (x: '' | FleetJob) => sea.every((a) => (a.job ?? '') === x);
+  const cur = (['', 'raid', 'guard'] as const).find(all);
+  return `<p class="hint">${esc(t('fj'))}</p><div class="row seg">${(['', 'raid', 'guard'] as const).map((x) => btn(c, esc(t('fj_' + (x || 'block'))), { t: 'fleetJob', ids, job: x }, '', t('fjd_' + (x || 'block')), all(x))).join('')}</div>${cur !== undefined ? `<p class="hint">${esc(t('fjd_' + (cur || 'block')))}</p>` : ''}${now.length ? `<p class="hint">${now.join(' · ')}</p>` : ''}`;
 }
 
 /** Stellung, Nachschub und laufende Operation einer Armee als kurze Textteile. */

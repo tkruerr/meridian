@@ -90,7 +90,7 @@ Steuern, Wehrform und Staatskurs sind Abwägungen zwischen Einkommen, Truppen un
 
 ### Truppengattungen und Fernwaffen
 
-Gebirgsjäger, Artillerie, Panzer und Flotten kommen mit ihrer Technologie. Zwei verschiedene Landgattungen nebeneinander kämpfen 10 % stärker, das Gelände zählt mit, und Kampferfahrung bringt bis zu 25 %. Generäle geben einer Armee eine Eigenschaft und steigen mit jedem Kampftag auf. Flotten versenken Transporte und blockieren Häfen. Geschwader starten von Flugplätzen, Raketen reichen rund 5000 km. Wer eine Atomwaffe einsetzt, hat die Welt gegen sich.
+Gebirgsjäger, Artillerie, Panzer und Flotten kommen mit ihrer Technologie. Zwei verschiedene Landgattungen nebeneinander kämpfen 10 % stärker, das Gelände zählt mit, und Kampferfahrung bringt bis zu 25 %. Generäle geben einer Armee eine Eigenschaft und steigen mit jedem Kampftag auf. Flotten versenken Transporte und haben einen Auftrag: Blockade (je Flotte 8 % weniger Einkommen für den Feind), Kaperfahrt (Beute für dich, höchstens 15 % deines Einkommens, dafür Ärger mit den Handelspartnern des Opfers und 20 % weniger Kampfkraft) oder Geleit (hält je Flotte 40 % solcher Schäden ab, 20 % mehr Kampfkraft). Geschwader starten von Flugplätzen, Raketen reichen rund 5000 km. Wer eine Atomwaffe einsetzt, hat die Welt gegen sich.
 
 ### Haltung, Kessel und Operationen
 
@@ -103,6 +103,8 @@ Operationen kosten Befehlspunkte, die im Krieg und mit Generälen schneller wach
 ### Friedensverträge und Ultimaten
 
 **Kriegsziele:** Zu Beginn eines Krieges legst du fest, was du erreichen willst: Land gewinnen, die Hauptstadt nehmen, das feindliche Heer zerschlagen oder (als Angegriffener) ein Jahr standhalten. Das Ziel hilft deinen Truppen auf dem Weg dorthin, und erreichst du es in der Frist, bringt es 15 bis 20 Punkte im Friedensvertrag und Stabilität. Danach darfst du nachsetzen, setzt damit aber alle gewonnenen Punkte aufs Spiel. Verpasst du die Frist, ist dein Land enttäuscht.
+
+**Stunde der Not:** Hält der Feind mehr als ein Drittel deiner Heimat, kannst du einmal in fünf Jahren das Ruder herumreißen: das ganze Volk bewaffnen (Rekruten und starke Verteidigung, aber weniger Einkommen), die Welt um Hilfe rufen (Gold, und die Nachbarn wenden sich gegen den Angreifer) oder mit allen Armeen zum Gegenangriff übergehen.
 
 **Eroberte Großstädte:** Fällt eine Hauptstadt oder Millionenstadt, entscheidest du, wie deine Truppen auftreten: Kassen und Lager leeren (Gold, aber Bedrohung und verärgerte Nachbarn), die Bevölkerung schützen (der Gegner wird schneller kriegsmüde, das Land nach dem Frieden schneller deins) oder Arsenale beschlagnahmen, damit nahe Armeen weiterkämpfen können.
 
@@ -155,6 +157,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 **Einstieg:** Auf der Stufe „Einsteiger“ greift dich in den ersten drei Jahren niemand an, solange du selbst keinen Krieg erklärst. Die allererste Partie ist auf „Einsteiger“ und „Friedlich“ voreingestellt.
 
 **Jahresbilanz:** Einmal im Jahr siehst du, wie dein Land im Vergleich zum Vorjahr dasteht, und gibst eine Losung für zwölf Monate aus: mehr Einkommen, Stabilität, Verteidigung oder Forschung. Dieselbe Losung geht nie zweimal hintereinander.
+
+**Koalitionen gegen dich** kommen nicht aus heiterem Himmel: Ab Bedrohung 50 beraten sich deine Gegner zwei Monate lang, und du siehst, wer dabei ist. Du kannst öffentlich einlenken (weniger Bedrohung), das stärkste Mitglied herauskaufen oder deine Grenzen befestigen. Fällt die Bedrohung unter 50, löst sich die Runde auf, sonst schlagen alle am selben Tag los.
 
 **Dein Ruf** (Fenster „Staat“): Deine Taten prägen, wie man dich nennt: Eiserne Hand, Gütiges Herz, Fuchs im Schatten, Weltenbauer oder Brückenbauer. Jeder Beiname hat zwei Stufen und einen passenden Vorteil, bei der Eisernen Hand etwa mehr Kampfkraft und glaubwürdigere Ultimaten auf Kosten der Stabilität. Alte Taten verblassen, also lässt sich der Ruf ändern.
 
