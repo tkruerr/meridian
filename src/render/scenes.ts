@@ -3,7 +3,7 @@
 // als Sonne oder Mond, mit dem Nullmeridian als goldener Linie durch das ganze Bild.
 
 export const SCENES = ['land', 'sea', 'air', 'winter', 'beach', 'shield', 'desert'] as const; // Bühne des Startbildschirms
-export type SceneKind = (typeof SCENES)[number] | 'dawn' | 'nuke' | 'parade' | 'defeat'; // dawn: Morgen nach dem Krieg, für Frieden; nuke: Atomschlag; parade: Sieg; defeat: Niederlage
+export type SceneKind = (typeof SCENES)[number] | 'dawn' | 'nuke' | 'parade' | 'defeat' | 'flood' | 'revolt'; // flood: Klimakrise; revolt: Aufstände; dawn: Morgen nach dem Krieg, für Frieden; nuke: Atomschlag; parade: Sieg; defeat: Niederlage
 
 interface Mood { sky: [number, string][]; disc: [string, string]; line: string; far: string; mid: string; near: string; haze: string; smoke: string }
 const MOOD: Record<SceneKind, Mood> = {
@@ -14,6 +14,8 @@ const MOOD: Record<SceneKind, Mood> = {
   beach: { sky: [[0, '#0d1b26'], [0.42, '#26444c'], [0.74, '#7d8a72'], [1, '#e6c37c']], disc: ['#fbedbd', '#e2b566'], line: 'rgba(84,76,36,.36)', far: '#5d7168', mid: '#2c454c', near: '#0b1519', haze: 'rgba(230,206,140,.32)', smoke: '#15252b' },
   shield: { sky: [[0, '#070b1e'], [0.42, '#1b2552'], [0.74, '#4f4684'], [1, '#c58f9c']], disc: ['#f4ecf6', '#b79fce'], line: 'rgba(62,46,104,.36)', far: '#3b3a6c', mid: '#1e2148', near: '#080c1c', haze: 'rgba(150,120,176,.34)', smoke: '#2a2748' },
   desert: { sky: [[0, '#2a2c40'], [0.34, '#6d5560'], [0.68, '#c98f5c'], [1, '#f7d796']], disc: ['#fff5d2', '#f3c069'], line: 'rgba(134,84,34,.34)', far: '#c08a58', mid: '#8a5a3e', near: '#191521', haze: 'rgba(250,214,146,.46)', smoke: '#241c22' },
+  flood: { sky: [[0, '#070d16'], [0.45, '#1b2c3a'], [0.78, '#47606a'], [1, '#90a5a2']], disc: ['#dfe6dc', '#8fa7a5'], line: 'rgba(24,50,60,.36)', far: '#3b525c', mid: '#1f333d', near: '#071119', haze: 'rgba(150,176,176,.30)', smoke: '#101b24' },
+  revolt: { sky: [[0, '#120e20'], [0.45, '#3a2034'], [0.78, '#94402f'], [1, '#e98a45']], disc: ['#f9dca2', '#d8713f'], line: 'rgba(90,26,24,.40)', far: '#6e3436', mid: '#371f30', near: '#0e0b16', haze: 'rgba(240,130,70,.32)', smoke: '#1b1420' },
   nuke: { sky: [[0, '#120a14'], [0.45, '#43182a'], [0.78, '#a33a2c'], [1, '#f0a24e']], disc: ['#f6c98a', '#b8452f'], line: 'rgba(70,16,20,.42)', far: '#6a2a2c', mid: '#331722', near: '#0d0a12', haze: 'rgba(255,150,70,.42)', smoke: '#1c0f17' },
   parade: { sky: [[0, '#0b1a38'], [0.45, '#27406e'], [0.78, '#a5785a'], [1, '#f6cf86']], disc: ['#fff3cf', '#f0bc63'], line: 'rgba(120,80,30,.36)', far: '#5b5a72', mid: '#2b3350', near: '#0c1526', haze: 'rgba(255,214,140,.36)', smoke: '#22304e' },
   defeat: { sky: [[0, '#0d1218'], [0.45, '#262f38'], [0.78, '#4d5860'], [1, '#8a8d88']], disc: ['#c9c9c0', '#8f938f'], line: 'rgba(40,48,54,.36)', far: '#4a545b', mid: '#2a333a', near: '#0b1015', haze: 'rgba(170,178,178,.30)', smoke: '#12171c' },
@@ -241,6 +243,14 @@ function mesa(c: Ctx, x: number, y: number, w: number, h: number, seed: number, 
   c.lineTo(x + w * 0.5, y - h * 0.42); c.lineTo(x + w * 0.72, y); c.closePath(); c.fill();
 }
 
+/** Zivilist, 60 hoch, ein Arm oben; wave -1..1 bewegt ihn. */
+function person(c: Ctx, body: string, wave: number): void {
+  c.fillStyle = body; c.strokeStyle = body; c.lineCap = 'round';
+  limb(c, 6, -3, -26, -4.5, -1); limb(c, 6, 3, -26, 5, -1); poly(c, -7, -24, 7, -24, 8.5, -46, 4, -49, -4, -49, -8.5, -46);
+  c.beginPath(); c.arc(0, -55, 5, 0, 7); c.fill();
+  limb(c, 4, 7, -45, 11, -55, 12 + wave * 2.5, -66); limb(c, 4, -7, -45, -11, -36, -8, -28);
+}
+
 /** Bohrturm, 120 hoch. */
 function derrick(c: Ctx, body: string): void {
   c.strokeStyle = body; c.lineCap = 'butt'; limb(c, 3, -19, 0, -4, -118); limb(c, 3, 19, 0, 4, -118);
@@ -350,6 +360,10 @@ export class Scene {
       ruins(c, -20, w * 0.4, f.gy + 4, f.u * 0.75, 63, m.mid, '#5d6a70'); ruins(c, w * 0.82, w + 20, f.gy + 4, f.u * 0.85, 9, m.mid, '#5d6a70');
     } else if (kind === 'nuke') {
       ruins(c, -20, w + 20, f.gy, f.u * 0.62, 57, m.far, '#ffc070');
+    } else if (kind === 'flood') {
+      ruins(c, -20, w + 20, f.gy + 10 * f.u, f.u * 0.8, 33, m.far, '#ffe2a0');
+    } else if (kind === 'revolt') {
+      ruins(c, -20, w * 0.44, f.gy, f.u * 0.9, 61, m.far, '#ffb868'); ruins(c, w * 0.86, w + 20, f.gy, f.u * 0.9, 14, m.far, '#ffb868'); c.fillStyle = m.far; c.fillRect(0, f.gy - 1, w, h);
     } else if (kind === 'desert') {
       mesa(c, w * 0.05, f.gy + 6 * f.u, 190 * f.u, 96 * f.u, 3, '#b98560'); mesa(c, w * 0.27, f.gy + 6 * f.u, 110 * f.u, 62 * f.u, 8, '#c49468'); mesa(c, w * 0.93, f.gy + 6 * f.u, 230 * f.u, 120 * f.u, 5, '#b07a58');
       dunes(c, w, h, f.gy + 4 * f.u, 34 * f.u, 1.4, '#cf9a62', '#a3704c');
@@ -370,7 +384,7 @@ export class Scene {
     const { f } = this;
     c.save(); c.globalAlpha = alpha; c.drawImage(this.back, 0, 0, f.w, f.h); c.restore();
     c.save(); c.lineCap = 'round';
-    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else if (this.kind === 'nuke') this.nuke(c, t); else if (this.kind === 'parade') this.parade(c, t); else if (this.kind === 'defeat') this.defeat(c, t); else if (this.kind === 'shield') this.shield(c, t); else if (this.kind === 'desert') this.desert(c, t); else this.dawn(c, t);
+    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else if (this.kind === 'nuke') this.nuke(c, t); else if (this.kind === 'parade') this.parade(c, t); else if (this.kind === 'defeat') this.defeat(c, t); else if (this.kind === 'shield') this.shield(c, t); else if (this.kind === 'desert') this.desert(c, t); else if (this.kind === 'flood') this.flood(c, t); else if (this.kind === 'revolt') this.revolt(c, t); else this.dawn(c, t);
     c.restore();
   }
 
@@ -665,6 +679,56 @@ export class Scene {
     for (let i = 0; i < 80; i++) { const d = 0.6 + hash(i * 1.7), x = (hash(i * 7.3) * (w + 200) + t * 210 * d) % (w + 200) - 100, y = gy + (hash(i * 2.9) * 170 - 20) * u + Math.sin(t * 1.4 + i) * 5 * u; c.moveTo(x, y); c.lineTo(x - 30 * d * u, y + 1.5 * u); }
     c.stroke();
     embers(c, f, t, 22);
+  }
+
+  /** Klimakrise: Das Meer steht in den Straßen, Blitze über der Stadt, Menschen auf dem Dach und im Boot. */
+  private flood(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.flood;
+    // Blitz: kurz hell, der Weg wechselt bei jedem Schlag
+    const v = t / 4.3, k = (v % 1) * 4.3, n = Math.floor(v), a = k < 0.12 ? 1 : k < 0.2 ? 0.25 : k < 0.5 ? 0.8 * (1 - (k - 0.2) / 0.3) : 0;
+    if (a > 0) {
+      let x = w * (0.2 + 0.7 * hash(n * 1.9)), y = 0; const path = [x, y]; while (y < gy - 60 * u) { x += (hash(y + n) - 0.5) * 70 * u; y += (24 + 34 * hash(x)) * u; path.push(x, y); }
+      c.globalCompositeOperation = 'lighter'; blob(c, '#9fc0d8', path[0], gy * 0.3, 420 * u, 0.4 * a); c.strokeStyle = `rgba(214,232,246,${a})`; limb(c, 3 * u, ...path); c.globalCompositeOperation = 'source-over';
+    }
+    meridian(c, f);
+    waves(c, f, t, gy + 6 * u, 5 * u, '#45626c', 1);
+    ruins(c, -30, w * 0.34, gy + 40 * u, u * 1.15, 26, m.mid, '#ffd890'); ruins(c, w * 0.84, w + 20, gy + 40 * u, u * 1.2, 47, m.mid, '#ffd890');
+    waves(c, f, t, gy + 26 * u, 7 * u, '#2c4753', 2);
+    // Dach mit Wartenden und Notfeuer
+    const rx = f.cx + 170 * u, ry = gy + 34 * u; c.fillStyle = m.near; poly(c, rx - 96 * u, ry + 40 * u, rx - 60 * u, ry - 18 * u, rx + 74 * u, ry - 18 * u, rx + 108 * u, ry + 40 * u); c.fillRect(rx + 34 * u, ry - 46 * u, 17 * u, 34 * u);
+    for (const [dx, s, ph] of [[-38, 0.95, 0], [-8, 1.05, 2], [22, 0.7, 4]]) at(c, rx + dx * u, ry - 17 * u, s * u, () => person(c, m.near, Math.sin(t * 5 + ph)));
+    c.globalCompositeOperation = 'lighter'; blob(c, '#ff5a3a', rx - 58 * u, ry - 70 * u, (30 + 5 * Math.sin(t * 11)) * u, 0.85); blob(c, '#ffe0c0', rx - 58 * u, ry - 70 * u, 8 * u, 1); c.globalCompositeOperation = 'source-over';
+    // Rettungsboot
+    const bx = f.cx - 130 * u + Math.sin(t * 0.3) * 26 * u, by = gy + 62 * u + Math.sin(t * 1.3) * 4 * u;
+    at(c, bx, by, 1.25 * u, () => { for (const [x, s, q] of [[-34, 0.8, 0], [-10, 0.9, 1], [14, 0.62, 3], [38, 0.95, 5]]) at(c, x, -4, s, () => person(c, m.near, q === 5 ? Math.sin(t * 5) : -1)); c.fillStyle = m.near; c.beginPath(); c.moveTo(-66, -16); c.lineTo(70, -18); c.quadraticCurveTo(58, 8, 44, 10); c.lineTo(-52, 10); c.closePath(); c.fill(); c.strokeStyle = 'rgba(224,232,224,.5)'; limb(c, 1.2, -66, -16, 70, -18); }, false, Math.sin(t * 1.1) * 0.05);
+    waves(c, f, t, gy + 68 * u, 10 * u, '#152a35', 2); waves(c, f, t, gy + 104 * u, 13 * u, m.near, 3);
+    c.strokeStyle = 'rgba(200,216,222,.30)'; c.lineWidth = 1.2; c.beginPath();
+    for (let i = 0; i < 200; i++) { const d = 0.6 + 0.8 * hash(i * 1.7), x = (hash(i * 7.3) * (w + 160) + 9000 - t * 260 * d) % (w + 160) - 20, y = ((hash(i * 2.9) * h + t * 700 * d) % (h + 30)) - 30, L = 24 * d * Math.max(0.7, u); c.moveTo(x, y); c.lineTo(x - L * 0.38, y + L); } c.stroke();
+  }
+
+  /** Aufstände: Die Menge zieht mit Fackeln und Fahnen durch die Straßen, dahinter brennt es. */
+  private revolt(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.revolt;
+    bursts(c, f, t, 2, () => gy - 20 * u, 70, 23);
+    meridian(c, f);
+    for (const [x, s, q] of [[0.12, 1, 2], [0.36, 0.7, 7], [0.93, 1.2, 4]]) { c.globalCompositeOperation = 'lighter'; blob(c, '#ff7a35', w * x, gy - 24 * u, 60 * s * u, 0.5 + 0.1 * Math.sin(t * 6 + q)); c.globalCompositeOperation = 'source-over'; plume(c, m.smoke, w * x, gy - 34 * u, s * u * 1.3, t, q, 0.6); }
+    // zwei Reihen Menschen, hinten klein und blass, vorn groß und dunkel
+    for (const [y, s, body, n, sp] of [[gy + 34 * u, 0.8, m.mid, 3, 7], [gy + 84 * u, 1.4, m.near, 11, 12]] as const) {
+      const gap = 31 * s * u, off = (t * sp * u) % gap, base = Math.floor((t * sp * u) / gap);
+      for (let i = -2; i * gap < w + gap * 2; i++) {
+        const q = i - base, r = hash(q * 1.7 + n), x = i * gap + off + (r - 0.5) * 12 * u, z = s * (0.88 + 0.24 * hash(q * 3.3 + n)) * u, bob = Math.abs(Math.sin(t * 3 + q * 1.9)) * 3 * u, yy = y - bob;
+        at(c, x, yy, z, () => person(c, body, Math.sin(t * 4 + q * 2)));
+        if (r > 0.8) { // Fahne
+          c.strokeStyle = body; limb(c, 2 * z, x + 11 * z, yy - 20 * z, x + 17 * z, yy - 118 * z); c.fillStyle = q % 2 ? '#a83a2c' : body; c.beginPath();
+          for (let j = 0; j <= 9; j++) c.lineTo(x + (17 - j * 6) * z, yy - (118 - Math.sin(t * 5 + q + j * 0.7) * 0.5 * j) * z); for (let j = 9; j >= 0; j--) c.lineTo(x + (16 - j * 6) * z, yy - (86 - Math.sin(t * 5 + q + j * 0.7 - 0.3) * 0.5 * j) * z); c.closePath(); c.fill();
+        } else if (r > 0.55) { // Fackel
+          c.strokeStyle = body; limb(c, 2.6 * z, x + 12 * z, yy - 52 * z, x + 16 * z, yy - 82 * z);
+          c.globalCompositeOperation = 'lighter'; blob(c, '#ff7a35', x + 16 * z, yy - 90 * z, 30 * z, 0.6 + 0.12 * Math.sin(t * 9 + q)); for (let j = 0; j < 4; j++) { const p = (t * 1.7 + j / 4 + r) % 1; blob(c, '#ffd890', x + (16 - p * 7) * z, yy - (84 + p * 20) * z, (7 - 5 * p) * z, 0.9 * (1 - p)); } c.globalCompositeOperation = 'source-over';
+        } else if (r < 0.14) { c.fillStyle = body; c.fillRect(x - 8 * z, yy - 104 * z, 40 * z, 24 * z); c.fillRect(x + 11 * z, yy - 82 * z, 2.4 * z, 42 * z); c.fillStyle = 'rgba(255,206,140,.5)'; c.fillRect(x - 3 * z, yy - 98 * z, 30 * z, 2.4 * z); c.fillRect(x - 3 * z, yy - 91 * z, 21 * z, 2.4 * z); }
+      }
+      c.fillStyle = body; c.fillRect(0, y - 3 * u, w, h);
+    }
+    embers(c, f, t, 70);
   }
 
   private air(c: Ctx, t: number): void {
