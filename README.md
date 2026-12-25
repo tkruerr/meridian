@@ -218,6 +218,7 @@ Selbst bauen (unter Windows, mit [Rust](https://rustup.rs)): `npm install && npx
 ## Aufbau
 
 - `tools/build-world.mjs` – baut aus Natural-Earth-Daten (gemeinfrei) das Weltraster (900 × 450 Zellen, 0,4°) und 199 Länder mit Hauptstädten nach `public/data/`.
+- `tools/build-rivers.mjs` – baut daraus auch die Flüsse der Karte (reine Optik).
 - `src/data/` – lädt Szenarien.
 - `src/sim/` – deterministische Simulation (eigener Zufallsgenerator mit Seed, keine Uhrzeit):
   - `types.ts` Datentypen, `balance.ts` alle Balancewerte

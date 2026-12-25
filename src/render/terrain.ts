@@ -161,7 +161,20 @@ void main(){
       col *= 1.0 - open * patch0 * 0.05 * smoothstep(0.42, 0.5, max(e.x, e.y));
       vec4 n4 = texture(uNoise, p / 2.6 + 0.21);
       float trees = smoothstep(0.62 - 0.30 * wood, 0.78 - 0.30 * wood, n1.a * 0.35 + n2.a * 0.45 + n4.a * 0.32) * (1.0 - dry) * near;
-      col = mix(col, mix(col * vec3(0.72, 0.82, 0.70), vec3(0.20, 0.33, 0.22), 0.28) * (1.0 - (n4.r + n4.g - 1.0) * 0.8), trees * 0.7);
+      col = mix(col, mix(col * vec3(0.72, 0.82, 0.70), vec3(0.20, 0.33, 0.22), 0.28) * (1.0 - (n4.r + n4.g - 1.0) * 0.8), trees * 0.45);
+      // Einzelne Baumkronen: zwei versetzte Raster, Licht von links oben, Schatten nach rechts unten
+      float crowns = smoothstep(18.0, 34.0, px) * (1.0 - 0.3 * snow);
+      if (crowns > 0.0 && trees > 0.02) for (int k = 0; k < 2; k++) {
+        vec2 g2 = (k == 0 ? mat2(0.80, 0.60, -0.60, 0.80) : mat2(0.45, -0.89, 0.89, 0.45)) * p * (k == 0 ? 4.6 : 5.7), gi = floor(g2);
+        vec3 r = fract(sin(vec3(dot(gi, vec2(12.99, 78.23)), dot(gi, vec2(39.35, 11.14)), dot(gi, vec2(73.16, 52.24))) + float(k)) * 43758.55);
+        float full = min(trees, 0.74);
+        if (r.z > full) continue;
+        vec2 v = fract(g2) - 0.5 - (r.xy - 0.5) * 0.42; float rad = (0.19 + 0.12 * fract(r.z * 37.0)) * smoothstep(0.0, 0.14, full - r.z) + 0.01, soft = (k == 0 ? 4.6 : 5.7) / px;
+        vec2 sun = (k == 0 ? mat2(0.80, 0.60, -0.60, 0.80) : mat2(0.45, -0.89, 0.89, 0.45)) * vec2(-0.7, -0.7);
+        col *= 1.0 - 0.32 * crowns * smoothstep(rad + soft, rad - soft, length(v + sun * 0.13));
+        float lit = dot(v / rad, sun);
+        col = mix(col, vec3(0.13, 0.25, 0.16) * (1.0 + 0.45 * lit + 0.25 * (r.y - 0.5)) + col * 0.30, crowns * 0.88 * smoothstep(rad + soft, rad - soft, length(v)));
+      }
     }
     if (stripe > 0 && uFronts > 0.5) {
       // Besetztes oder unruhiges Land: Schraffur in der Farbe des alten Besitzers
