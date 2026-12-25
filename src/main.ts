@@ -354,6 +354,20 @@ function capitalName(c: number): string {
   return i >= 0 ? cityName(s, i, lang()) : name(c);
 }
 
+/** Hebt in der Sprungleiste den Abschnitt hervor, der gerade oben steht. */
+function markJump(follow = true): void {
+  const bar = ui.querySelector('.jump'), body = ui.querySelector('.winbody');
+  if (!bar || !body) return;
+  const top = body.getBoundingClientRect().top + 40, end = body.scrollTop + body.clientHeight >= body.scrollHeight - 2, heads = [...body.querySelectorAll('h3')];
+  const at = end && body.scrollTop > 0 ? -1 : heads.filter((h) => h.getBoundingClientRect().top < top).length - 1, on = at < 0 && end && body.scrollTop > 0 ? heads.length - 1 : Math.max(0, at);
+  [...bar.children].forEach((b, i) => {
+    if ((b.getAttribute('aria-current') === 'true') === (i === on)) return;
+    b.setAttribute('aria-current', String(i === on));
+    if (i === on && follow) bar.scrollLeft += b.getBoundingClientRect().left - bar.getBoundingClientRect().left - bar.clientWidth / 3;
+  });
+}
+ui.addEventListener('scroll', (e) => { if ((e.target as Element).classList?.contains('winbody')) markJump(); }, true);
+
 function handleEvents(evs: GameEvent[]) {
   const p = s.player;
   // Kriegseintritte von Verbündeten erscheinen als eigene Zeile; die zugehörige Kriegserklärung nicht doppelt melden
@@ -1209,6 +1223,7 @@ function act(a: string, v: number) {
     case 'import': fileInput.click(); return;
     case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); view.invalidate(); renderSound(); break;
     case 'tradeWar': win = 'trade'; savesOpen = false; rankOpen = false; break;
+    case 'jump': { const b = ui.querySelector('.winbody'), h = b?.querySelectorAll('h3')[v]; if (b && h) b.scrollTop += h.getBoundingClientRect().top - b.getBoundingClientRect().top - 10; markJump(); return; }
     case 'win': win = v >= 0 && win !== WINDOWS[v] ? WINDOWS[v] : ''; if (win) { savesOpen = false; rankOpen = false; } break;
     case 'goCity': centerOn(s.cities![v].cell); break;
     case 'openCity': openCity = openCity === v ? -1 : v; if (openCity >= 0) centerOn(s.cities![v].cell); break;
@@ -1364,7 +1379,7 @@ function render() {
   if (uiHeld) { pending = 'full'; return; }
   pruneSel();
   // Rollposition der Fenster über den Neuaufbau retten
-  const scroll = ['.winbody', '.side', '.log'].map((q) => [q, ui.querySelector(q)?.scrollTop ?? 0] as const);
+  const scroll = ['.winbody', '.side', '.log'].map((q) => [q, ui.querySelector(q)?.scrollTop ?? 0] as const), jumpAt = ui.querySelector('.jump')?.scrollLeft ?? 0;
   const card = ui.querySelector('.offer:not(.fold)'), cardAt = card?.scrollTop ?? 0, cardName = card?.querySelector('b')?.textContent;
   const parts: string[] = [];
   syncTitle();
@@ -1462,6 +1477,7 @@ function render() {
   if (savesOpen) parts.push(savesPanel());
   ui.innerHTML = parts.join('');
   for (const [q, y] of scroll) if (y) { const el = ui.querySelector(q); if (el) el.scrollTop = y; }
+  if (win) { const j = ui.querySelector('.jump'); if (j) { j.scrollLeft = jumpAt; markJump(false); } }
   // Offene Karte: Rollstand nur behalten, wenn es noch dieselbe ist
   if (cardAt) { const el = ui.querySelector('.offer:not(.fold)'); if (el && el.querySelector('b')?.textContent === cardName) el.scrollTop = cardAt; }
   syncTopHeight();
