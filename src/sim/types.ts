@@ -93,6 +93,7 @@ export interface Country {
   strikeDay?: number; // letzter Generalstreik
   nextPolicy?: number; // ab diesem Tag lassen sich Steuern und Wehrform wieder ändern
   msReady?: number; // ab diesem Tag ist wieder ein Raketenstart möglich
+  plan?: { target: number; cell: number; until: number }; // KI: vorbereiteter Krieg, Truppen sammeln sich bei cell
   spyNext?: number; // ab diesem Tag ist wieder ein Geheimdienstauftrag möglich
 }
 

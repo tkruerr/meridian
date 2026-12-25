@@ -22,6 +22,7 @@ import {
 import { homePort, orderMove, teleportHome } from './actions';
 import { DIRS8, cellDistance, neighbor } from './grid';
 import { NAVAL, PathFinder } from './path';
+import { paramsOf } from './ai-params';
 import { fortAt, onCityTaken } from './cities';
 import { bump } from './counters';
 import { mods } from './mods';
@@ -198,7 +199,7 @@ export function moveStep(s: GameState): void {
  * Heimatverteidigung: Eine Armee ohne Befehl, die im eigenen Land steht, greift feindliche Armeen an,
  * die im Umkreis von DEFEND_RADIUS in ihr Kerngebiet eingedrungen sind (Belagerer der Hauptstadt
  * immer). Ist kein Feind in der Nähe, befreit sie besetztes Kerngebiet in diesem Umkreis.
- * Gilt für Spieler und KI; ein eigener Befehl hat immer Vorrang.
+ * Gilt für den Spieler; KI-Länder führt das Oberkommando in ai-war.ts. Ein eigener Befehl hat immer Vorrang.
  */
 export function defendStep(s: GameState): void {
   if (s.wars.length === 0) return;
@@ -216,7 +217,7 @@ export function defendStep(s: GameState): void {
     l.push(b);
   }
   for (const a of s.armies) {
-    if (!fighting[a.owner] || a.next >= 0 || a.retreating || a.battle || a.morale < 0.6) continue;
+    if (!fighting[a.owner] || (a.owner !== s.player && paramsOf(a.owner)) || a.next >= 0 || a.retreating || a.battle || a.morale < 0.6) continue;
     if ((a.wait ?? 0) > s.day) continue;
     if (s.owner[a.cell] !== a.owner || s.terrain[a.cell] === 0) continue;
     const capital = s.countries[a.owner].capital;

@@ -4,6 +4,8 @@
 import { mods, stability } from './mods';
 import { TECHS, TECH_BY_ID, TIER_COST } from './techtree';
 import { rand } from './rng';
+import { pickTech } from './ai-economy';
+import { paramsOf } from './ai-params';
 import { bump } from './counters';
 import type { GameState } from './types';
 
@@ -98,6 +100,8 @@ export function researchStep(s: GameState): void {
 function autoPick(s: GameState, c: number): void {
   const open = TECHS.filter((t) => canResearch(s, c, t.id));
   if (!open.length) return;
+  const p = c === s.player ? null : paramsOf(c);
+  if (p) { const id = pickTech(s, c, p); if (id) begin(s, c, id); return; }
   // Der Spieler bekommt vorhersehbar die billigste, die KI nach Wesen gewichtet eine der billigsten
   const warlike = s.countries[c].aggression;
   const score = (t: (typeof open)[number]) => t.tier * 10 + (c === s.player ? 0 : (t.branch === 'military' ? 8 * (1 - 2 * warlike) : 0) + rand(s) * 14);
