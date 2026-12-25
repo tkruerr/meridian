@@ -783,3 +783,16 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 .track i{position:absolute;transform:translate(-50%,7px)}.track i::before{content:"";position:absolute;left:50%;top:-12px;width:7px;height:7px;border-radius:50%;transform:translateX(-50%);background:#0b1729;border:2px solid #cfd8e2}
 .track i.on::before{border-color:var(--gold)}.track i.cut::before{border-color:#e0604c}
 .track i .flag{display:block;width:26px;height:19px;margin:0;box-shadow:0 0 0 1.5px rgba(239,230,210,.55)}.track i.on .flag{box-shadow:0 0 0 1.5px var(--gold)}
+/* Staatshaushalt: Ströme aus Gold */
+.ledger{margin:6px 0 8px;padding:10px 12px 12px;border:1px solid var(--line);background:linear-gradient(#0c1a31,#101f38)}
+.ledger .lsum{display:flex;justify-content:space-between;gap:12px;color:var(--dim);font-size:14px}.ledger .lsum b{color:var(--ink,#efe6d2);font-size:17px;font-weight:600}
+.ledger .flows{display:grid;grid-template-columns:auto minmax(110px,1fr) auto;height:calc(var(--n)*36px);min-height:130px;margin-top:6px}
+.ledger ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ledger li{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;line-height:1.12;padding:0 8px 0 0;margin:0;border:0;font-size:14px;white-space:nowrap}
+.ledger ul:last-child li{padding:0 0 0 8px;text-align:right}
+.ledger li b{font-variant-numeric:tabular-nums;font-weight:600;color:#f1e9d6}.ledger li.save b{color:var(--gold)}.ledger li.drain b{color:var(--war-ink)}
+.ledger .pic{position:relative}.ledger .pic>svg{position:absolute;inset:0;width:100%;height:100%}
+.ledger path{opacity:.82}.ledger path.in,.ledger path.save{fill:#d9a93a}.ledger path.in:nth-of-type(even){fill:#b98d2c}.ledger path.out{fill:#8fb7d6}.ledger path.out:nth-of-type(even){fill:#6c94b4}.ledger path.drain{fill:#d2503d}
+.ledger .coin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:66px;height:66px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal;background:#0b1729;border:2px solid var(--gold);color:var(--gold);box-shadow:0 0 0 4px rgba(11,23,41,.7)}
+.ledger .coin svg.i{width:20px;height:20px}.ledger .coin b{color:#f1e9d6;font-size:15px;line-height:1.1}.ledger .coin.over{border-color:#e0604c;color:#e0604c}
+@media (max-width:640px){.ledger{padding:8px}.ledger li{font-size:13px}.ledger .flows{grid-template-columns:auto minmax(84px,1fr) auto}.ledger .coin{min-width:54px;height:54px}.ledger .coin b{font-size:13px}}
