@@ -7,6 +7,8 @@ import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
 import { yearCard } from './ui/year';
+import { plotCardHtml } from './ui/plot';
+import { needCard } from './ui/need';
 import { captureCard } from './ui/capture';
 import { openingCard, raceCard } from './ui/race';
 import { careerCard, talents } from './ui/career';
@@ -29,7 +31,7 @@ import {
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
-  creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, CHALLENGES, challengeDef, challengeStars, startChallenge,
+  creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
@@ -158,7 +160,7 @@ let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-25p';
+const NEWS_ID = '2026-12-25q';
 const NEWS = ['newsBots', 'newsMap', 'newsArt', 'newsLook', ...Array.from({ length: 9 }, (_, i) => 'news' + i)];
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
@@ -321,14 +323,17 @@ function handleEvents(evs: GameEvent[]) {
   const pauseWhy = p < 0 || speed === 0 ? '' :
     pauseOn.war && declaredOnUs ? 'ev_autoPause' :
     pauseOn.war && evs.some((e) => e.type === 'massing' && e.on && e.to === p) ? 'ev_autoPause_massing' :
+    pauseOn.war && evs.some((e) => e.type === 'plot' && e.what === 'start') ? 'ev_autoPause_plot' :
     pauseOn.capital && evs.some((e) => e.type === 'capital' && e.country === p) ? 'ev_autoPause_capital' :
     pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer' || e.type === 'tributeDemand' || e.type === 'pleaAsk' || e.type === 'yieldAsk' || e.type === 'leagueAsk' || (e.type === 'ultimatum' && e.phase === 'sent')) && e.to === p) ? 'ev_autoPause_offer' :
     pauseOn.army && evs.some((e) => e.type === 'armyDestroyed' && e.owner === p) ? 'ev_autoPause_army' :
-    evs.some((e) => e.type === 'dilemma' || (e.type === 'showdown' && e.how === 'start')) ? 'ev_autoPause_dilemma' : '';
+    evs.some((e) => e.type === 'dilemma' || (e.type === 'showdown' && e.how === 'start') || (e.type === 'need' && e.how === 'start')) ? 'ev_autoPause_dilemma' : '';
   const autoPause = !!pauseWhy;
   let tipLater: TipKey | null = null;
   if (autoPause) speed = 0;
   if (pauseWhy === 'ev_autoPause_dilemma') dilemmaPaused = true;
+  // Angehalten für eine Karte, die nur ohne Auswahl erscheint: Auswahl aufheben, sonst steht das Spiel ohne Grund
+  if (evs.some((e) => e.type === 'need' && e.how === 'start') || pauseWhy === 'ev_autoPause_plot') { selected.clear(); view.selectedCountry = -1; }
   let near: Set<number> | null = null;
   for (const e of evs) {
     if (e.type === 'war' && joins.has(`${e.a}>${e.b}`)) { const snd = eventSound(e, p); if (snd) audio.play(snd); continue; }
@@ -366,6 +371,8 @@ function handleEvents(evs: GameEvent[]) {
       case 'year': key = 'ev_year_' + (e.to < e.from ? 'up' : e.to > e.from ? 'down' : 'same'); raw = { a: String(e.from), b: String(e.to) }; cls = e.to < e.from ? 'good' : e.to > e.from ? 'bad' : ''; break;
       case 'race': key = e.ok ? 'ev_race_' + e.act : 'ev_raceFail'; ids = { c: e.rival }; keys = { w: 'wo_' + e.wonder }; cls = e.ok ? 'good' : 'bad'; break;
       case 'racePush': key = 'ev_racePush'; ids = { c: e.by }; keys = { w: 'wo_' + e.wonder }; cls = 'bad'; break;
+      case 'need': key = 'ev_need_' + e.how; ids = { c: e.foe }; cls = e.how === 'start' ? 'bad' : 'good'; break;
+      case 'plot': key = 'ev_plot_' + e.what; ids = { c: e.country }; cls = e.what === 'start' || e.what === 'join' ? 'bad' : 'good'; break;
       case 'fame': key = 'ev_fame' + e.lvl; keys = { n: 'fa_' + e.id }; cls = 'good'; break;
       case 'capture': key = 'ev_cp_' + e.how; raw = { city: `city:${e.city}` }; cls = 'good'; break;
       case 'opening': key = 'ev_op_' + e.id; keys = { w: 'wo_' + e.wonder }; cls = 'good'; break;
@@ -531,6 +538,8 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'project': return e.country === p && e.done ? 'triumph' : null;
     case 'subsidy': return e.to === p ? 'peace' : null;
     case 'race': return e.ok ? 'notify' : 'deny';
+    case 'need': return e.how === 'start' ? 'alarm' : 'notify';
+    case 'plot': return e.what === 'start' ? 'alarm' : 'notify';
     case 'racePush': return 'alarm';
     case 'answer': case 'promoted': case 'opening': case 'capture': case 'fame': return 'notify';
     case 'aftermath': return e.how === 'parade' ? 'triumph' : 'notify';
@@ -577,6 +586,8 @@ function runCommand(cmd: Command) {
   audio.play(ok ? 'click' : 'deny');
   handleEvents(s.events.splice(0));
   // Nach der Machtprobe geht es wie nach jeder Entscheidung im alten Tempo weiter
+  // Stunde der Not: Nach der Wahl geht es im alten Tempo weiter
+  if (cmd.t === 'need' && !s.need && dilemmaPaused) { if (speed === 0) setSpeed(lastSpeed); dilemmaPaused = false; }
   if (cmd.t === 'showdown' && !s.showdown && dilemmaPaused) { if (speed === 0 && !enemiesOf(s, s.player).length) setSpeed(lastSpeed); dilemmaPaused = false; }
   render();
 }
@@ -1288,6 +1299,8 @@ function render() {
     }
     else if (s.ultimata?.some((u) => u.to === s.player) && !gameOver) card = ultimatumCard(winCtx());
     else if (s.showdown && !gameOver && s.player >= 0) card = showdownCard(winCtx());
+    else if (!gameOver && needOpen(s) && !selected.size && view.selectedCountry < 0) card = needCard(winCtx());
+    else if (!gameOver && plotCard(s) && !selected.size && view.selectedCountry < 0) card = plotCardHtml(winCtx());
     else if (s.dilemma && !gameOver && s.player >= 0) {
       // Handy: Wer gerade eine Armee oder ein Land ansieht, bekommt die Entscheidung nur als Zeile; Antippen klappt sie auf
       const busy = selected.size > 0 || view.selectedCountry >= 0;
@@ -1300,6 +1313,7 @@ function render() {
     else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && openingDue(s)) card = openingCard(winCtx());
     else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && raceRival(s) >= 0) card = raceCard(winCtx());
     else if (s.player >= 0 && !gameOver && !selected.size && view.selectedCountry < 0 && promotion(s)) card = careerCard(winCtx());
+    else if (s.plot && s.player >= 0 && !gameOver) card = plotCardHtml(winCtx(), true);
     if (side || card) parts.push(`<div class="right">${card}${side ? `<div class="side">${side}</div>` : ''}</div>`);
     if (rankOpen) parts.push(rankPanel());
     if (tipOpen && !introOpen && !gameOver) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row">${tipWin ? `<button data-a="tipGo">${icon(W_ICON[tipWin] as keyof typeof ICONS)}${esc(t('tipShow'))}</button>` : ''}<button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
@@ -1443,7 +1457,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'showdown': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': return true;
+    case 'showdown': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': return true;
     case 'loan': return e.a === p || e.b === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;
@@ -1783,10 +1797,10 @@ function sidePanel(): string {
   out.push(`<button class="sidemin" data-a="sideMin" aria-pressed="false" title="${esc(t('panelHide'))}">${icon('X')}</button>`);
   const list = s.armies.filter((a) => selected.has(a.id));
   if (list.length && p >= 0) {
-    const men = list.reduce((x, a) => x + a.strength, 0);
+    const men = list.reduce((x, a) => x + a.strength, 0), extra = s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : '';
     out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t('trMen', { n: fmt(men) }))}<small>${esc(t(list.length === 1 ? 'selArmy1' : 'selArmies', { n: list.length }))}</small></span></h2><p class="hint">${esc(t(touchUI() ? 'armyHintT' : 'armyHint'))}</p>${troopStrip(list)}
       <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t('autoHint'))}">${icon('Swords')}${esc(t('auto'))}</button></div>
-      <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? 'disabled' : ''}>${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${focusRow(list)}${s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : ''}${frontPanel(winCtx(), list)}`);
+      <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? 'disabled' : ''}>${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${focusRow(list)}${list.every((a) => a.kind === 'fleet') ? frontPanel(winCtx(), list) + extra : extra + frontPanel(winCtx(), list)}`);
   }
   const c = view.selectedCountry;
   if (c < 0 && s.exile) return out.join('') + exileHtml(winCtx());
@@ -1868,6 +1882,7 @@ function situation(): string {
     if ((k.stab ?? 60) < 40) items.push({ cls: 'bad', text: t('sit_stab', { v: Math.round(k.stab ?? 60) }), w: 'state' });
     const short = ([0, 1, 2] as Res[]).filter((r) => surplus(s, p, r) < 0);
     if (short.length) items.push({ cls: 'bad', text: t('sit_short', { r: short.map((r) => t('res_' + r)).join(', ') }), w: 'trade' });
+    if (k.prey) items.push({ cls: 'good', text: t('sit_prey', { v: fmt(k.prey) }) });
     if ((k.blockade ?? 0) > 0.02) items.push({ cls: 'bad', text: t('blockaded', { v: Math.round(k.blockade! * 100) }), w: 'military' });
   }
   if (k.threat >= THREAT_COALITION - 10) items.push({ cls: 'bad', text: t('sit_threat', { n: Math.round(k.threat), max: THREAT_COALITION }) });

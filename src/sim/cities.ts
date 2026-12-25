@@ -232,6 +232,7 @@ export function applyWorldStats(s: GameState): void {
   for (const c of s.countries) {
     const x = s.stats[c.id];
     x.income += x.tradeIncome!;
+    if (c.prey) x.income += Math.min(c.prey, Math.max(0, x.income) * 0.15); // Beute der Kaperflotten, höchstens 15 %
     x.resCost = Math.max(0, x.income) * RES_BUDGET[c.resBudget ?? 0].cost;
     x.upkeep += x.tradeCost! + x.resCost;
   }

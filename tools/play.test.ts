@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
@@ -12,6 +12,7 @@ it('Partie', () => {
   const cha = process.env.CHALLENGE, tag = cha ? challengeDef(cha)!.tag : process.env.TAG ?? 'DEU', s = createGame(buildScenario(rd('modern'), rd('modern-extras')), Number(process.env.SEED ?? 1)), out: string[] = [];
   const p = (s.player = s.countries.findIndex((c) => c.tag === tag)), k = s.countries[p];
   if (cha) startChallenge(s, cha);
+  const st0 = (c: number) => s.stats[c].armyStrength;
   let n: Record<string, number> = {}, idle = 0;
   const do_ = (c: Parameters<typeof applyCommand>[2]) => { const ok = applyCommand(s, p, c); if (ok) n['b:' + c.t] = (n['b:' + c.t] ?? 0) + 1; return ok; };
   const note = () => {
@@ -33,6 +34,9 @@ it('Partie', () => {
       continue;
     }
     let hit = false;
+    for (const e of s.events) if (e.type === 'war' && (e.a === p || e.b === p)) { const o = e.a === p ? e.b : e.a; out.push(`  Tag ${s.day}: Krieg ${e.a === p ? 'gegen' : 'von'} ${s.countries[o].tag}, Heere ${Math.round(st0(p) / 1000)}k zu ${Math.round(st0(o) / 1000)}k, Beziehung ${relation(s, p, o)}, Felder ${s.stats[p].cells}`); }
+    for (const e of s.events) if (e.type === 'cityTaken' && e.from === p && s.cities![e.city].pop > 800) out.push(`  Tag ${s.day}: verloren ${s.cities![e.city].de} an ${s.countries[e.by].tag}`);
+    for (const e of s.events) if (e.type === 'plot' || (e.type === 'coalition' && e.against === p)) out.push(`  Tag ${s.day}: Koalition ${e.type === 'plot' ? e.what : 'greift an'} ${s.countries[e.country].tag}`);
     for (const e of s.events) if (e.type === 'fame') out.push(`  Tag ${s.day}: Beiname ${e.id} Stufe ${e.lvl} ${JSON.stringify(s.fame!.p)}`);
     for (const e of s.events as unknown as Record<string, unknown>[]) if ((Object.values(e).includes(p) || e.type === 'demand' || e.type === 'warAim') && !['trade', 'relationsImproved'].includes(e.type as string)) { const q = e.type + (e.type === 'warAim' ? ':' + e.id : '') + (e.phase || e.how || e.what ? ':' + (e.phase ?? e.how ?? e.what) + (e.type === 'era' ? `:${e.id}:${e.place}` : '') : ''); n[q] = (n[q] ?? 0) + 1; hit = true; if (e.type === 'warAim') out.push(`  Tag ${s.day}: Kriegsziel ${e.id} gegen ${s.countries[e.foe as number].tag} ${e.how}`); }
     if (!hit) idle++;
@@ -41,6 +45,8 @@ it('Partie', () => {
     if (s.era && !s.era.focus && s.day - s.era.from > 200) do_({ t: 'eraFocus', id: ((process.env.FOCUS ?? 'works').split(',')[s.era.n - 1] ?? 'lore') as 'works' });
     if (s.factions?.demand && !s.factions.demand.yes) do_({ t: 'demand', yes: process.env.DEMAND !== 'no' });
     if (s.dilemma) do_({ t: 'dilemma', opt: s.day % 2 });
+    if (s.plot && process.env.PLOT !== 'no') { for (const act of (process.env.PLOT ?? 'calm,fort,buy').split(',') as 'calm'[]) if (s.plot && do_({ t: 'plot', act })) out.push(`  Tag ${s.day}: Verschwörung ${s.plot?.members.map((m) => s.countries[m].tag).join(' ')} → ${act}, Bedrohung ${Math.round(k.threat)}`); }
+    if (needOpen(s)) { out.push(`  Tag ${s.day}: Stunde der Not, Heimat ${Math.round(homeShare(s) * 100)} %, Gegner ${s.countries[s.need!.foe].tag}`); if (process.env.NEED !== 'no') do_({ t: 'need', id: (process.env.NEED ?? 'levy') as 'levy' }); else delete s.need; }
     if (captureOpen(s)) { out.push(`  Tag ${s.day}: Stadt ${s.cities![s.capture!.city].de} gefallen, Beute ${plunderGold(s).toFixed(1)}`); if (!do_({ t: 'capture', id: (process.env.CAPTURE ?? 'arms') as 'arms' })) do_({ t: 'capture', id: 'none' }); }
     if (raceRival(s) >= 0) { out.push(`  Tag ${s.day}: Wettlauf mit ${s.countries[raceRival(s)].tag}`); if (!do_({ t: 'race', act: 'push' })) do_({ t: 'race', act: 'none' }); }
     if (openingDue(s)) { out.push(`  Tag ${s.day}: Weltwunder ${s.opening!.id} eingeweiht`); do_({ t: 'opening', id: 'people' }); }
@@ -91,5 +97,5 @@ it('Partie', () => {
   out.push(`Epochen: Erbe ${s.era?.legacy ?? '-'}, Titel ${JSON.stringify(s.era?.titles)}`);
   if (cha) out.push(`${cha}: ${JSON.stringify(s.result)} Sterne ${challengeStars(s)}`);
   out.push(k.alive ? 'lebt' : `untergegangen an Tag ${s.day}`);
-  fs.writeFileSync(`play-${tag}.txt`, out.join('\n') + '\n');
+  fs.writeFileSync(`play-${tag}${process.env.OUT ?? ""}.txt`, out.join('\n') + '\n');
 }, 600000);

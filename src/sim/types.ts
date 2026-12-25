@@ -97,6 +97,7 @@ export interface Country {
   nukedBy?: number; // hat dieses Land atomar angegriffen
   spy?: { op: SpyOp; target: number; done: number };
   blockade?: number; // 0…0.25: Einkommensverlust durch feindliche Flotten
+  prey?: number; // Beute eigener Kaperflotten in Gold am Tag
   supply?: number[]; // Versorgungsgrad 0…1 bei Nahrung, Öl, Eisen (täglich festgehalten, gilt für den nächsten Kampftag)
   strikeDay?: number; // letzter Generalstreik
   nextPolicy?: number; // ab diesem Tag lassen sich Steuern und Wehrform wieder ändern
@@ -208,14 +209,17 @@ export interface Army {
   sup?: number; // 0…1 Nachschub (fehlt = voll)
   cut?: number; // Tage ohne Verbindung zum eigenen Land
   op?: { id: OpId; until: number }; // laufende Operation
+  job?: FleetJob; // Auftrag einer Flotte, siehe navy.ts (fehlt = blockieren)
 }
 
+export type FleetJob = 'raid' | 'guard';
 export type Stance = 'assault' | 'hold' | 'mobile';
 export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | 'partisans' | 'feint';
 
 export type AfterId = 'parade' | 'memorial' | 'home' | 'lessons';
 export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number }
 
+export type NeedId = 'levy' | 'world' | 'gamble';
 export type FameId = 'iron' | 'kind' | 'sly' | 'builder' | 'friend';
 export type CaptureId = 'plunder' | 'mercy' | 'arms';
 export type WarAimId = 'land' | 'capital' | 'army' | 'hold';
@@ -323,6 +327,8 @@ export type GameEvent =
   | { type: 'wonder'; country: number; wonder: string; done: boolean }
   | { type: 'race'; act: 'push' | 'sabotage' | 'deal'; rival: number; wonder: string; ok: boolean }
   | { type: 'racePush'; by: number; wonder: string }
+  | { type: 'need'; how: 'start' | NeedId; foe: number }
+  | { type: 'plot'; what: 'start' | 'join' | 'left' | 'end'; country: number }
   | { type: 'fame'; id: FameId; lvl: number }
   | { type: 'capture'; how: CaptureId; city: number }
   | { type: 'opening'; wonder: string; id: string }
@@ -425,6 +431,12 @@ export interface GameState {
   prosperityDays: number; // Tage in Folge mit dem höchsten Einkommen der Welt (Ziel Wohlstand)
   /** Chronik des Spielerlandes für den Endbildschirm (von der Oberfläche geführt, gespeichert mit dem Spielstand). */
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
+  need?: { foe: number; until: number }; // Stunde der Not (need.ts)
+  needNext?: number;
+  needFx?: { id: NeedId; until: number };
+  plot?: { members: number[]; day: number; out?: number[]; done?: string[]; quiet?: boolean }; // Koalition berät sich gegen den Spieler (plot.ts)
+  plotNext?: number;
+  guardUntil?: number; // Befestigungen gegen die Koalition halten bis dahin
   fame?: { p: Partial<Record<FameId, number>>; id?: FameId; lvl?: number }; // Ruf des Herrschers (fame.ts)
   capture?: { city: number; foe: number; until: number; capital?: boolean }; // eroberte Großstadt wartet auf eine Entscheidung (capture.ts)
   captureNext?: number;
