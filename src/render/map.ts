@@ -1,6 +1,7 @@
 // Kartendarstellung mit PixiJS: Landfläche als Shader (siehe terrain.ts), darüber Städte, Namen,
 // Truppen als taktische Zeichen wie auf einer Lagekarte und die Gefechte.
 
+import { LANDS, SEAS } from './placenames';
 import { conquests } from './conquests';
 import { CLOTH } from './cloth';
 import { Application, Container, Graphics, Text } from 'pixi.js';
@@ -41,16 +42,6 @@ const FONT = 'Barlow Semi Condensed, sans-serif';
 const MAP_FONT = 'Marcellus, "Barlow Semi Condensed", Georgia, serif'; // Namen auf der Karte
 const INK = 0x0b1624, IVORY = 0xf4efe3, GOLD = 0xe6b93f, FIRE = 0xee4a2c;
 const MIN_LABEL_PX = 8.5; // kleinere Namen sind nicht lesbar und bleiben weg
-/** Meere: Breite, Länge, Schriftgröße in Weltkoordinaten, Name deutsch und englisch. */
-const SEAS: [number, number, number, string, string][] = [
-  [30, -46, 84, 'Nordatlantik', 'North Atlantic'], [-26, -18, 78, 'Südatlantik', 'South Atlantic'], [8, -142, 100, 'Pazifischer Ozean', 'Pacific Ocean'],
-  [28, 164, 74, 'Nordpazifik', 'North Pacific'], [-32, -112, 80, 'Südpazifik', 'South Pacific'], [-22, 80, 88, 'Indischer Ozean', 'Indian Ocean'],
-  [-60, 40, 64, 'Südpolarmeer', 'Southern Ocean'], [82.5, 10, 46, 'Nordpolarmeer', 'Arctic Ocean'], [35, 18.2, 17, 'Mittelmeer', 'Mediterranean'],
-  [56.2, 3.4, 16, 'Nordsee', 'North Sea'], [70, 2, 30, 'Nordmeer', 'Norwegian Sea'], [43.3, 34, 14, 'Schwarzes Meer', 'Black Sea'], [15, -74, 24, 'Karibik', 'Caribbean'],
-  [25, -90, 22, 'Golf von Mexiko', 'Gulf of Mexico'], [15, 64, 28, 'Arabisches Meer', 'Arabian Sea'], [13, 88, 24, 'Golf von Bengalen', 'Bay of Bengal'],
-  [13, 114, 24, 'Südchinesisches Meer', 'South China Sea'], [40, 135, 18, 'Japanisches Meer', 'Sea of Japan'], [57, -178, 32, 'Beringmeer', 'Bering Sea'],
-  [-38, 160, 36, 'Tasmansee', 'Tasman Sea'], [59.5, -85, 24, 'Hudson Bay', 'Hudson Bay'], [57, -52, 28, 'Labradorsee', 'Labrador Sea'], [74, 40, 26, 'Barentssee', 'Barents Sea'],
-];
 const MAX_LABEL_PX = 40;
 // größte Schrift der Ländernamen auf dem Bildschirm
 
@@ -62,6 +53,7 @@ export class MapView {
   viewport!: Viewport;
   private land!: TerrainLayer;
   private seaLabels = new Container();
+  private landLabels = new Container(); // Landschaften, nur auf der Geländekarte
   private seaLang = '';
   private fxG = new Graphics();
   private fights: { x: number; y: number; big: boolean; sea: boolean }[] = [];
@@ -138,6 +130,7 @@ export class MapView {
     this.land = new TerrainLayer(s, CELL, this.app.renderer.name === 'canvas');
     this.seaLabels.alpha = 0.5;
     this.viewport.addChild(this.land.mesh, this.riverG, this.frameG, this.seaLabels, this.laneG, this.roadG, this.trafficG, this.riverNames, this.frontG, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG);
+    this.viewport.addChildAt(this.landLabels, this.viewport.getChildIndex(this.frontG));
     this.applyQuality();
     this.viewport.fit(true, worldW * 0.86, worldH * 0.6);
     this.viewport.moveCenter(worldW * 0.52, worldH * 0.36);
@@ -249,7 +242,7 @@ export class MapView {
   /** Flussnamen, entlang des Laufs geneigt. Texte entstehen erst, wenn sie zum ersten Mal im Bild sind. */
   private drawRiverNames(): void {
     const v = this.viewport, scale = v.scale.x, box = this.riverNames;
-    box.visible = !this.low && this.mode === 'political' && scale >= 1.5;
+    box.visible = !this.low && (this.mode === 'political' || this.mode === 'terrain') && scale >= 1.5;
     if (!box.visible) return;
     const lang = document.documentElement.lang === 'en' ? 'en' : 'de', vb = v.getVisibleBounds();
     if (this.riverLang !== lang) { this.riverLang = lang; box.removeChildren().forEach((c) => c.destroy()); for (let i = 0; i < RIVER_NAMES.length; i++) box.addChild(new Container()); }
@@ -637,17 +630,26 @@ export class MapView {
     const lang = document.documentElement.lang === 'en' ? 'en' : 'de', scale = this.viewport.scale.x;
     if (this.seaLang !== lang) {
       this.seaLang = lang;
-      this.seaLabels.removeChildren().forEach((c) => c.destroy());
+      for (const box of [this.seaLabels, this.landLabels]) box.removeChildren().forEach((c) => c.destroy());
       const W = this.worldW;
       for (const [lat, lon, size, de, en] of SEAS) {
-        const tx = new Text({ text: lang === 'en' ? en : de, style: { fontFamily: MAP_FONT, fontStyle: 'italic', fontSize: size, fill: 0x9cc3d2, letterSpacing: size * 0.16 } });
+        const tx = new Text({ text: lang === 'en' ? en : de, style: { fontFamily: MAP_FONT, fontStyle: 'italic', align: 'center', fontSize: size, fill: 0x9cc3d2, letterSpacing: size * 0.16 } });
         tx.anchor.set(0.5);
         tx.position.set(((lon + 180) / 360) * W * CELL, ((90 - lat) / 180) * (W / 2) * CELL);
         labelSize.set(tx, size);
         this.seaLabels.addChild(tx);
       }
+      for (const [lat, lon, size, turn, de, en] of LANDS) {
+        const tx = new Text({ text: lang === 'en' ? en : de, style: { fontFamily: MAP_FONT, fontStyle: 'italic', align: 'center', fontSize: size, fill: 0x4a2a16, letterSpacing: size * 0.16, dropShadow: { color: IVORY, alpha: 0.7, blur: 4, distance: 0, angle: 0 } } });
+        tx.anchor.set(0.5); tx.rotation = (turn * Math.PI) / 180;
+        tx.position.set(((lon + 180) / 360) * W * CELL, ((90 - lat) / 180) * (W / 2) * CELL);
+        labelSize.set(tx, size);
+        this.landLabels.addChild(tx);
+      }
     }
-    for (const c of this.seaLabels.children as Text[]) {
+    this.landLabels.visible = this.mode === 'terrain';
+    this.labels.alpha = this.mode === 'terrain' ? 0.45 : 1; // Ländernamen treten hinter die Landschaft zurück
+    for (const c of [...this.seaLabels.children, ...(this.landLabels.visible ? this.landLabels.children : [])] as Text[]) {
       const full = (labelSize.get(c) ?? 20) * scale, on = Math.min(60, full); // aus der Nähe nicht größer als 60 Bildpunkte
       c.visible = on >= 9 && full < 320;
       if (!c.visible) continue;
