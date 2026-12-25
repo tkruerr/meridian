@@ -130,6 +130,7 @@ export interface City {
   job?: { b: BuildingId; done: number }; // laufender Ausbau
   role?: CityRole; // Aufgabe der Stadt, siehe role.ts
   roleAt?: number; // Tag der Vergabe
+  near?: number[]; // fremde Länder um eine Messestadt
 }
 
 export interface Trade {

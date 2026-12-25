@@ -35,7 +35,9 @@ import { blocBonus } from './blocs';
 import { cellDistance } from './grid';
 import { mods } from './mods';
 import { atWar, hasTruce, rebuildAccessMatrix, rebuildWarMatrix } from './state';
-import { NONE, type GameState, type League, type War } from './types';
+import { NONE as NO_ONE, type GameState, type League, type War } from './types';
+
+const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
 
 // ---------- Beziehungen ----------
 

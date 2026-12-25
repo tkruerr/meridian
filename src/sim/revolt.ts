@@ -11,7 +11,9 @@ import { stability } from './mods';
 import { UNREST_BELOW } from './realm';
 import { relocateCapital } from './war';
 import { enemiesOf, updateGeography, updateStats } from './state';
-import { NONE, type GameState } from './types';
+import { NONE as NO_ONE, type GameState } from './types';
+
+const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
 
 export const REVOLT_INTERVAL = 30;
 

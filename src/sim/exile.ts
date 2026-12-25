@@ -7,7 +7,9 @@ import { relation } from './diplomacy';
 import { stability } from './mods';
 import { garrison, revolt } from './revolt';
 import { enemiesOf } from './state';
-import { NONE, type ExileAct, type GameState } from './types';
+import { NONE as NO_ONE, type ExileAct, type GameState } from './types';
+
+const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
 
 export const EXILE_DAYS = 1460, EXILE_WAIT = 90, EXILE_RISE = 60, EXILE_MAX = 2, EXILE_FADE = 730, EXILE_ARMS = 4;
 /** Kosten in Tagen des früheren Einkommens, Gewinn an Rückhalt. */

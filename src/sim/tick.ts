@@ -19,7 +19,7 @@ import { REVOLT_INTERVAL, revoltStep } from './revolt';
 import { dilemmaStep } from './dilemma';
 import { recordReplay } from './replay';
 import { atWar, coreCount, enemiesOf, hasAccess, isCore } from './state';
-import { NONE } from './types';
+import { NONE as NO_ONE } from './types';
 import { rebuildWarMatrix, updateGeography, updateStats } from './state';
 import type { Army, GameState } from './types';
 import { frontStep } from './front';
@@ -42,6 +42,8 @@ import { factionStep } from './faction';
 import { missionStep } from './missions';
 import { BLOCKADE_INTERVAL, blockadeStep, fleetStep } from './navy';
 import { isFleet, unit } from './units';
+
+const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
 
 export function tick(s: GameState): void {
   s.events = [];
