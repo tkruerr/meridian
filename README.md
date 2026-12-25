@@ -182,6 +182,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Exilregierung:** Fällt dein Land, ist noch nicht Schluss. Vier Jahre lang sammelst du aus dem Ausland Rückhalt, baust den Widerstand auf, schmuggelst Waffen und schwächst den Besatzer. Ab 60 Rückhalt rufst du zum Aufstand und bekommst das Kernland zurück, das der Besatzer hält. Nach zwei Jahren lässt der Rückhalt nach. Das geht höchstens zweimal je Partie und nicht beim Ziel „Überleben“.
 
+Für jeden eigenen Vasallen legst du eine Linie fest: hohe Abgaben (45 %, die Beziehung fällt), Truppen (Rekruten statt Gold), Freiheiten (kaum Abgaben, echte Freundschaft, weniger Bedrohung) oder enge Bindung (du zahlst, dafür ist er doppelt so schnell reif zur Eingliederung). Ändern geht alle 120 Tage.
+
 Vasallen lassen sich nach 3 Jahren eingliedern, solange sie keine eigenen Kriege führen („Eingliedern“ im Panel des Vasallen): Land, Armeen und Kasse gehen an dich, das kostet ein Jahreseinkommen des Vasallen. Die KI macht das gelegentlich auch. Die Zeile „Treue“ zeigt, ob ein Vasall sich losreißen will: Das tut er ab 80 % deiner Stärke, wenn die Beziehung unter +10 liegt.
 
 ### Welt und Siegziele

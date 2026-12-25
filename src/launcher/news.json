@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-vasallen",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Vasallen führen",
+      "en": "Lead your vassals"
+    },
+    "text": {
+      "de": "Hohe Abgaben, Truppen, Freiheiten oder enge Bindung: Du legst für jeden Vasallen fest, was er dir bringt und wie treu er bleibt.",
+      "en": "Heavy taxes, troops, freedoms or close ties: decide for each vassal what it gives you and how loyal it stays."
+    }
+  },
+  {
     "id": "2026-12-25-gipfel",
     "date": "2026-12-25",
     "image": "sea",

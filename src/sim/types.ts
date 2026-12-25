@@ -72,6 +72,8 @@ export interface Country {
   building?: { id: ProjectId; done: number }; // laufendes Großprojekt
   nextRally?: number; // frühester Spieltag für „Moral stärken“
   mercRefill?: number; // Spieltag, an dem der Söldnermarkt wieder voll ist
+  rule?: VassalRule; // Vasall des Spielers: wie er geführt wird (vassal.ts)
+  nextRule?: number;
   vassalSince?: number; // Spieltag, seit dem das Land Vasall ist (für die Eingliederung)
   threat: number; // Bedrohung 0…100: steigt durch Eroberung und Kriegserklärungen, sinkt mit der Zeit
   heldForeign?: number; // gehaltenes fremdes Kerngebiet inkl. untergegangener Länder (für Bedrohungsabbau bei Verlusten)
@@ -222,6 +224,7 @@ export type CaughtAct = 'ransom' | 'deny' | 'free';
 /** Bester Kopf im Geheimdienst des Spielers, siehe agent.ts. */
 export interface Agent { name: string; xp: number; n: number; ask?: number; turn?: SpyTurn; caught?: { by: number; until: number } }
 export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
+export type VassalRule = 'normal' | 'tax' | 'levy' | 'free' | 'bind';
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
 export type SummitAsk = 'friend' | 'peace' | 'fund' | 'ally';
 export type ChanceId = 'land' | 'weak' | 'brain' | 'arms';

@@ -13,6 +13,7 @@ import { needCard } from './ui/need';
 import { captureCard } from './ui/capture';
 import { openingCard, raceCard } from './ui/race';
 import { chanceCard } from './ui/chance';
+import { vassalPanel } from './ui/vassal';
 import { summitButton, summitCard } from './ui/summit';
 import { battlePlace, clashCard } from './ui/clash';
 import { agentCard, caughtCard } from './ui/agent';
@@ -1839,7 +1840,7 @@ function sidePanel(): string {
     if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>${unrestHint(c)}`);
     else if (started && p >= 0) {
       if (c === p) out.push(`<div class="row">${recruitButton(p)}${kindButtons(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div>${projectList(p)}`);
-      else out.push(warAimPanel(winCtx(), c), ...treatyFirst(peacePanel(winCtx(), c), diploButtons(c)), frontAgainst(winCtx(), c), foreignButtons(winCtx(), c));
+      else out.push(warAimPanel(winCtx(), c), ...treatyFirst(peacePanel(winCtx(), c), vassalPanel(winCtx(), c) + diploButtons(c)), frontAgainst(winCtx(), c), foreignButtons(winCtx(), c));
     }
     if (k.alive) out.push(`<h3 class="more">${esc(t('details'))}</h3><dl>
       ${c === p && (st.integrating ?? 0) > 0 ? `<dt title="${esc(t('integrHint'))}">${esc(t('integr'))}</dt><dd title="${esc(t('integrHint'))}">${Math.round((st.integration ?? 0) * 100)} %</dd>` : ''}
