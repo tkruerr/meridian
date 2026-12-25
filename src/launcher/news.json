@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-nacht",
+    "date": "2026-12-25",
+    "image": "air",
+    "title": {
+      "de": "Die Nacht zieht um die Welt",
+      "en": "Night moves around the world"
+    },
+    "text": {
+      "de": "Städte leuchten im Dunkeln, Wälder färben sich im Herbst, und an der Front ist die Erde verbrannt. Die Nacht lässt sich abschalten.",
+      "en": "Cities glow in the dark, forests turn in autumn, and the ground at the front is scorched. You can switch the night off."
+    }
+  },
+  {
     "id": "2026-12-25-geleitzug",
     "date": "2026-12-25",
     "image": "sea",
