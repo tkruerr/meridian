@@ -53,4 +53,7 @@ export { PERKS } from './mods';
 export { INSIGHTS, INSIGHT_SHARE, hasInsight, insightProgress } from './insight';
 export { STORIES, hasSequel, storyDef } from './story';
 export { NEUTRAL_DAYS, SHIELD_FEE, SHIELD_MAX, SHIELD_REL, isNeutral, neutralBlock, shieldAnswer, shieldCost, shieldOffers, shieldsOf } from './shield';
+export { FUND_DAYS, LEAGUE_FOCUS, LEAGUE_MAX, LEAGUE_REL, UNION_COH, UNION_REL, UNION_YEARS, cohesionTrend, foundBlock, founders, fundBlock, fundGain, joinBlock, leagueCost, leagueTier, unionBlock, unionCost, type LeagueBlock } from './league';
+export { leagueOf } from './diplomacy';
+export { LEAGUE_FX } from './mods';
 export { OCC, OCC_IDS, SETTLED, foreignShare, settledShare } from './occupation';
