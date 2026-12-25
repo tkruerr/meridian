@@ -20,6 +20,31 @@ const OWNER = new RegExp(`(?<=(?<!\\p{L})(?:${OWNED}) )von ${TAGS}(${NAME})${END
 const AFTER = new RegExp(`(?<![\\p{L}-])(von|aus|mit|in|zu|bei|gegenüber|nach|gegen|für|durch|um|auf|an|ohne|über) ${TAGS}(${NAME})${END}`, 'giu');
 const FIRST = new RegExp(`(^|[.!?:] )${TAGS}(${NAME})(?=(?:<[^>]+>)* \\p{Ll})`, 'gu');
 
+// Mehrzahl am Satzanfang: Aus „USA hat dir den Krieg erklärt“ wird „Die USA haben dir den Krieg erklärt“.
+const IRREGULAR: Record<string, string> = {
+  ist: 'sind', war: 'waren', hat: 'haben', hatte: 'hatten', wird: 'werden', wurde: 'wurden', würde: 'würden', kann: 'können', will: 'wollen', muss: 'müssen', darf: 'dürfen', soll: 'sollen', mag: 'mögen', möchte: 'möchten', weiß: 'wissen', braucht: 'brauchen',
+  erhält: 'erhalten', hält: 'halten', behält: 'behalten', lädt: 'laden', lässt: 'lassen', verlässt: 'verlassen', überlässt: 'überlassen', entlässt: 'entlassen', fällt: 'fallen', schlägt: 'schlagen', trägt: 'tragen', gibt: 'geben', übergibt: 'übergeben', gilt: 'gelten', nimmt: 'nehmen', übernimmt: 'übernehmen', bekommt: 'bekommen', sieht: 'sehen', spricht: 'sprechen', bricht: 'brechen', tritt: 'treten', wirbt: 'werben', umwirbt: 'umwerben', greift: 'greifen', verliert: 'verlieren', garantiert: 'garantieren',
+};
+const REGULAR = new Set(('baut bittet beginnt beliefert bereitet betrachtet beugt bezahlt bietet bleibt blufft dankt deckt droht erbeutet erhebt erhöht erklärt erobert fordert führt geht gehört gliedert grenzt grollt gründet hasst holt kämpft kauft kehrt kommt kündigt legt lehnt leidet lenkt lernt liefert liegt meldet öffnet plant rüstet sammelt schickt schließt schürt senkt setzt sitzt sperrt spottet steckt steht steigt stellt stimmt sucht traut unterstützt verhandelt versammelt verstärkt verurteilt verweigert vollendet wartet weist zahlt zieht zweifelt').split(' '));
+/** Mehrzahl eines Verbs in der dritten Person, leer bei unbekannten Wörtern. */
+export function pluralVerb(v: string): string {
+  if (IRREGULAR[v]) return IRREGULAR[v];
+  if (!REGULAR.has(v)) return '';
+  if (/[td]et$|[fg]net$/.test(v)) return v.slice(0, -1) + 'n';
+  return v.slice(0, -1) + (/(?:el|er)t$/.test(v) ? 'n' : 'en');
+}
+const MANY = new RegExp(`(^|[.!?:] )${TAGS}(${NAME})((?:<[^>]+>)*) (\\p{Ll}+)(?!\\p{L})(.*?)(?=[.!?](?: |$)|$)`, 'gu');
+function many(all: string, start: string, tags: string, n: string, close: string, verb: string, rest: string): string {
+  const v = ARTICLE_NAMES.get(n) === 'p' ? pluralVerb(verb) : '';
+  if (!v) return all;
+  // Weitere Verben desselben Satzes, „sein Angebot“ und „Es hält dich …“ nach dem Doppelpunkt folgen der Mehrzahl
+  const tail = rest
+    .replace(/(, | und )(\p{Ll}+)(?!\p{L})/gu, (x, a: string, w: string) => { const q = pluralVerb(w); return q ? a + q : x; })
+    .replace(/: Es (\p{Ll}+)(?!\p{L})/gu, (x, w: string) => { const q = pluralVerb(w); return q ? `: Sie ${q}` : x; })
+    .replace(/(?<!\p{L})sein(e[mnrs]?(?!\p{L})|(?= \p{Lu}))/gu, 'ihr$1');
+  return `${start}${tags}Die ${n}${close} ${v}${tail}`;
+}
+
 export function withArticles(text: string): string {
   return text
     .replace(OWNER, (_, tags: string, n: string) => `${GEN[ARTICLE_NAMES.get(n)!]} ${tags}${n}`)
@@ -31,6 +56,6 @@ export function withArticles(text: string): string {
       if (word !== low) out = out[0].toUpperCase() + out.slice(1);
       return `${out} ${tags}${n}`;
     })
-    // Am Satzanfang nur in der Einzahl: „Die USA bietet“ wäre falsch
-    .replace(FIRST, (all, start: string, tags: string, n: string) => { const g = ARTICLE_NAMES.get(n)!; return g === 'p' ? all : `${start}${tags}${g === 'f' ? 'Die' : 'Der'} ${n}`; });
+    .replace(FIRST, (all, start: string, tags: string, n: string) => { const g = ARTICLE_NAMES.get(n)!; return g === 'p' ? all : `${start}${tags}${g === 'f' ? 'Die' : 'Der'} ${n}`; })
+    .replace(MANY, many);
 }

@@ -1,8 +1,10 @@
 // Ländernamen mit Artikel in deutschen Texten.
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
-import { ARTICLE_NAMES, withArticles } from '../src/ui/german';
+import { ARTICLE_NAMES, pluralVerb, withArticles } from '../src/ui/german';
 import { countryName } from '../src/ui/names';
+
+const NO_VERB = new Set(['caught']);
 
 it('setzt Artikel nach Fall und Geschlecht', () => {
   for (const [a, b] of [
@@ -16,11 +18,24 @@ it('setzt Artikel nach Fall und Geschlecht', () => {
     ['Iran schickt Fracht. Schweiz wartet', 'Der Iran schickt Fracht. Die Schweiz wartet'],
     ['Handel mit Nigeria, Reise in Republik Zypern', 'Handel mit Nigeria, Reise in der Republik Zypern'],
     ['Gipfel mit Südsudan', 'Gipfel mit dem Südsudan'],
-    ['USA bietet dir Frieden an', 'USA bietet dir Frieden an'],
+    ['USA bietet dir Frieden an', 'Die USA bieten dir Frieden an'],
+    ['USA hat dir den Krieg erklärt.', 'Die USA haben dir den Krieg erklärt.'],
+    ['USA erklärt dir den Krieg: Es hält dich für leichte Beute', 'Die USA erklären dir den Krieg: Sie halten dich für leichte Beute'],
+    ['<b>Niederlande</b> ist gekränkt und zieht sein Angebot zurück. Iran ist dabei', '<b>Die Niederlande</b> sind gekränkt und ziehen ihr Angebot zurück. Der Iran ist dabei'],
+    ['Philippinen liefert Öl und will Gold', 'Die Philippinen liefern Öl und wollen Gold'],
+    ['Partner: USA und Iran', 'Partner: USA und Iran'],
     ['Schweiz', 'Schweiz'], ['Krieg gegen Polen', 'Krieg gegen Polen'],
   ]) expect(withArticles(a)).toBe(b);
 });
 it('jeder Name kommt im Spiel vor', () => {
   const all = new Set(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')).countries.map((c: { tag: string; de: string; en: string }) => countryName({ tag: c.tag, name: c }, 'de')));
   for (const n of ARTICLE_NAMES.keys()) expect(all.has(n), n).toBe(true);
+});
+it('kennt die Mehrzahl aller Verben hinter Ländernamen', () => {
+  const missing = new Set<string>();
+  for (const f of fs.readdirSync('src/ui').filter((x) => /^i18n.*\.ts$/.test(x))) {
+    const de = fs.readFileSync(`src/ui/${f}`, 'utf8');
+    for (const m of de.matchAll(/(?:'|[.!?:] )\{\{(?:c|a|by|from|foe|country|ally)\}\}(?:<[^>]+>)* (\p{Ll}+(?:t|ß|will|kann|muss|mag))(?!\p{L})/gu)) if (!pluralVerb(m[1]) && !NO_VERB.has(m[1])) missing.add(m[1]);
+  }
+  expect([...missing]).toEqual([]);
 });
