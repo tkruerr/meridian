@@ -25,7 +25,7 @@ export function ambitionHtml(c: WinCtx): string {
       const d = ambitionDef(id)!, arg = id === 'rival' ? rivalOf(s, p) : -1;
       return `<li>${planHtml('an_' + id)}<span class="grow"><b>${esc(t('an_' + id))}</b><small>${esc(goalText(c, id, d.goal(s, p, arg), arg))} · ${esc(t('years', { n: d.years }))}</small><small class="good">${esc(t('amPerk', { fx: fxText(PERKS[id]) }))}</small></span>${btn(c, esc(t('amPick')), { t: 'ambition', id })}</li>`;
     }).join('');
-    out.push(`<h3>${esc(t('amChoose'))}</h3><p class="hint">${esc(t('amHint'))}</p><ul class="rows">${rows}</ul>`);
+    out.push(`<h3>${esc(t('amChoose'))}</h3><p class="hint">${esc(t('amHint'))}</p><ul class="rows gallery three">${rows}</ul>`);
   } else if ((s.nextAmbition ?? 0) > s.day) out.push(`<h3>${esc(t('ambition'))}</h3><p class="hint">${esc(t('amNext', { date: c.fdate(s.nextAmbition) }))}</p>`);
   if (k?.perks?.length) out.push(`<p class="hint">${esc(t('amPerks'))}</p><ul class="rows">${k.perks.map((x) => `<li>${c.icon('Medal')}<span class="grow"><b>${esc(t('an_' + x))}</b><small>${esc(fxText(PERKS[x]))}</small></span></li>`).join('')}</ul>`);
   return crisisHtml(c) + out.join('');
