@@ -121,6 +121,15 @@ void main(){
     col = mix(col, vec3(0.62, 0.76, 0.82), 0.10 * max(line(grid.x, 0.5), line(grid.y, 0.5)));
     // Brandungssaum
     col = mix(col, vec3(0.55, 0.74, 0.78), 0.30 * exp(-dist * 3.2) * step(dist, 8.0));
+    // Aus der Nähe rollen Wellenkämme auf den Strand zu, davor schimmert das flache Wasser türkis
+    float surf = swell * step(dist, 8.0) * smoothstep(12.0, 26.0, px);
+    if (surf > 0.0) {
+      col = mix(col, vec3(0.30, 0.56, 0.58), surf * 0.42 * exp(-dist * 1.5) * (1.0 - smoothstep(48.0, 66.0, abs(lat))));
+      float wob = (n1.b - 0.5) * 1.3 + (n2.a - 0.5) * 0.5, wave = fract(dist * 1.25 + wob + uTime * 0.055), age = 1.0 - smoothstep(0.15, 1.7, dist);
+      float comb = smoothstep(0.0, 0.05, wave) * (1.0 - smoothstep(0.05, 0.30, wave)), gap = smoothstep(0.40, 0.60, texture(uNoise, p / 7.0 + vec2(uTime * 0.004, 0.3)).r + (n2.b - 0.5) * 0.4);
+      col = mix(col, vec3(0.86, 0.93, 0.93), surf * 0.55 * age * comb * gap);
+      col = mix(col, vec3(0.90, 0.95, 0.94), surf * 0.5 * exp(-max(0.0, dist - 0.05 - 0.05 * sin(uTime * 0.5 + wob * 9.0)) * 13.0));
+    }
   } else {
     vec3 base = a == 254 ? vec3(0.80, 0.835, 0.85) : pal(a, 0);
     float mount = land.r, dry = land.b, wood = land.a, cold = cover.r, arid = cover.g;
