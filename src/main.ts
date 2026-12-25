@@ -393,7 +393,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'pleaAsk': if (e.to === p) { key = 'ev_pleaAsk'; ids = { c: e.from, foe: e.foe }; } break;
       case 'court': if (e.to === p) { key = e.left ? 'ev_courtLeft' : 'ev_court'; ids = { c: e.by, a: e.ally }; cls = 'bad'; } break;
       case 'rival': if (e.to === p) { key = e.on ? 'ev_rival' : 'ev_rivalEnd'; ids = { c: e.from }; cls = e.on ? 'bad' : 'good'; } break;
-      case 'massing': if (e.to === p) { key = e.on ? 'ev_massing' : 'ev_massingEnd'; ids = { c: e.from }; cls = e.on ? 'bad' : 'good'; } break;
+      case 'massing': if (e.to === p) { key = !e.on ? 'ev_massingEnd' : s.stats[p].neighbors.includes(e.from) ? 'ev_massing' : 'ev_massingSea'; ids = { c: e.from }; cls = e.on ? 'bad' : 'good'; } break;
       case 'dilemma': key = 'ev_dilemma'; keys = { what: 'dl_' + e.kind }; ids = e.other >= 0 ? { c: e.other } : {}; cls = ''; break;
       case 'unrest': if (e.from === p) { key = 'ev_unrest'; ids = { c: e.country }; cls = 'bad'; } break;
       case 'revoltQuelled': if (e.from === p) { key = 'ev_quelled'; ids = { c: e.country }; cls = 'good'; } break;
@@ -1877,7 +1877,7 @@ function situation(): string {
   for (let j = 0; j < s.landCells.length; j++) { const i = s.landCells[j], o = s.owner[i]; if (s.core[i] === p && o !== p && o < s.countries.length && !atWar(s, p, o)) lost.set(o, (lost.get(o) ?? 0) + 1); }
   const top = [...lost].sort((a, b) => b[1] - a[1])[0];
   if (top && top[1] >= 5) items.push({ cls: 'bad', text: t('sit_lost', { c: name(top[0]), n: top[1] }), c: top[0] });
-  for (const x of s.countries) if (x.alive && x.plan?.seen !== undefined && x.plan.target === p) items.push({ cls: 'bad', text: t('sit_massing', { c: name(x.id) }), c: x.id });
+  for (const x of s.countries) if (x.alive && x.plan?.seen !== undefined && x.plan.target === p) items.push({ cls: 'bad', text: t(s.stats[p].neighbors.includes(x.id) ? 'sit_massing' : 'sit_massingSea', { c: name(x.id) }), c: x.id });
   for (const d of s.tributeDemands ?? []) if (d.to === p) items.push({ cls: 'bad', text: t('sit_tribute', { c: name(d.from), date: fdate(d.until) }), c: d.from });
   for (const w of s.wars) {
     if (w.a !== p && w.b !== p) continue;

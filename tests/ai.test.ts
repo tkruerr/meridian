@@ -7,6 +7,8 @@ import { STYLE_IDS, styled, styleOf } from '../src/sim/ai-style';
 import { warPlan } from '../src/sim/ai-war';
 import { atWar } from '../src/sim/state';
 import { blocTags } from '../src/sim/blocs';
+import type { Country } from '../src/sim/types';
+import { updateStats } from '../src/sim/state';
 import { power } from '../src/sim/ai-diplomacy';
 import { relBaseline, relation } from '../src/sim';
 
@@ -117,4 +119,19 @@ describe('Bots', () => {
     expect(on()).toBe(false);
     expect(s.truces.some((x) => x.a === a && x.b === b)).toBe(true);
   }, 60000);
+
+  it('planen mit klarer Übermacht auch Landungen, lassen Zwerginseln aber in Ruhe', () => {
+    const s = createGame(scenario(), 5), id = (t: string) => s.countries.findIndex((c) => c.tag === t), n = s.countries.length, phl = id('PHL'), twn = id('TWN');
+    s.truces = []; s.alliances = []; s.guarantees = []; s.leagues = [];
+    s.countries[phl].aggression = 1;
+    for (let x = 0; x < n; x++) s.relations[phl * n + x] = s.relations[x * n + phl] = x === twn ? -60 : 60;
+    const plan = () => { delete s.countries[phl].plan; warPlan(s, phl, DEFAULT_PARAMS, 1); return (s.countries[phl] as Country).plan?.target; };
+    expect(s.stats[phl].neighbors).not.toContain(twn);
+    s.countries[twn].manpower = 1e7; // viel zu stark für eine Landung
+    expect(plan()).toBeUndefined();
+    s.countries[twn].manpower = 0; s.armies = s.armies.filter((a) => a.owner !== twn); updateStats(s);
+    expect(plan()).toBe(twn);
+    s.stats[twn].cells = 3;
+    expect(plan()).toBeUndefined();
+  });
 });
