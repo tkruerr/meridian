@@ -17,7 +17,7 @@ export const LEAGUE_MAX = 6;
 export const LEAGUE_COST = 60, INVITE_COST = 20, FUND_COST = 30; // Tage Einkommen
 export const FUND_GAIN = 12, FUND_DAYS = 90, INVITE_DAYS = 120, FOCUS_DAYS = 180;
 export const TIER_AT = [0, 40, 75];
-export const UNION_COH = 85, UNION_REL = 60, UNION_YEARS = 3, UNION_DAYS = 730, UNION_COST = 180, UNION_RATIO = 0.5;
+export const UNION_COH = 65, UNION_REL = 55, UNION_YEARS = 2, UNION_DAYS = 730, UNION_COST = 120, UNION_RATIO = 0.5;
 const AI_LEAGUES = 5; // so viele Bünde gibt es höchstens zugleich, damit nicht die ganze Welt aneinanderhängt
 
 export const leagueTier = (l: League): number => TIER_AT.filter((x) => l.coh >= x).length;

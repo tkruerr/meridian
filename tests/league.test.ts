@@ -61,7 +61,7 @@ it('Einladen, gemeinsame Kasse, Ausschluss und Austritt', () => {
 it('Vereinigung braucht Jahre, Zusammenhalt und Freundschaft und kostet keine Bedrohung', () => {
   const { s, p, cze } = founded(), l = s.leagues![0], cells = s.stats[p].cells + s.stats[cze].cells, threat = s.countries[p].threat;
   expect(unionBlock(s, p, cze)).toBe('young');
-  s.day += 3 * 365;
+  s.day += 2 * 365;
   expect(unionBlock(s, p, cze)).toBe('coh');
   l.coh = 90;
   expect(applyCommand(s, p, { t: 'unite', target: cze })).toBe(true);

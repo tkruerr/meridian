@@ -8,7 +8,7 @@ import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
 import { createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers } from 'lucide';
 import { loadScenario } from './data/scenario';
-import { MapView, MAP_MODES, armyPos, armyRadius, CELL, DIPLO, HEAT, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
+import { MapView, MAP_MODES, armySpot, armyRadius, CELL, DIPLO, HEAT, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
@@ -29,7 +29,7 @@ import { countryName } from './ui/names';
 import { flagHtml } from './ui/flags';
 import { Stage, type SceneKind } from './render/scenes';
 import { leagueName } from './ui/league';
-import { artHtml, sceneHtml, topicHtml } from './ui/art';
+import { artHtml, planHtml, sceneHtml, topicHtml, warmArt } from './ui/art';
 import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } from './render/quality';
 import { bulletinHold, clearBulletins, mountBulletin, showBulletin } from './ui/bulletin';
 import { isDesktopApp, toggleFullscreen } from './ui/platform';
@@ -191,6 +191,7 @@ async function boot() {
   let resume: string | null = null;
   try { resume = localStorage.getItem('meridian.resume'); localStorage.removeItem('meridian.resume'); } catch { /* kein Speicher */ }
   void (resume ? actSave('load', resume) : refreshSaves());
+  warmArt();
   let acc = 0, last = performance.now(), ticked = false;
   view.app.ticker.add(() => {
     const now = performance.now();
@@ -776,7 +777,7 @@ function armyAt(sx: number, sy: number, ownOnly: boolean, finger = false): numbe
   let hit = -1, best = Infinity;
   for (const a of s.armies) {
     if (ownOnly && a.owner !== s.player) continue;
-    const [x, y] = armyPos(s, a.cell, a.next, a.progress, s.W);
+    const [x, y] = armySpot(s, a, view.viewport.scale.x);
     const r = armyRadius(a.strength, scale);
     const d = Math.hypot(x - p.x, y - p.y);
     // Treffer auf dem Kreis plus ein paar Pixel Toleranz, damit Klicks daneben das Land wählen
@@ -835,7 +836,7 @@ function boxSelect(x0: number, y0: number, x1: number, y1: number) {
   const before = selected.size;
   for (const a of s.armies) {
     if (a.owner !== s.player) continue;
-    const [wx, wy] = armyPos(s, a.cell, a.next, a.progress, s.W);
+    const [wx, wy] = armySpot(s, a, view.viewport.scale.x);
     const q = view.viewport.toScreen(wx, wy);
     if (q.x >= l && q.x <= r && q.y >= t2 && q.y <= b) selected.add(a.id);
   }
@@ -856,7 +857,18 @@ function focusCountry(c: number) {
   const tall = vp.screenHeight > vp.screenWidth ? (1.4 * vp.screenHeight) / vp.worldHeight : 0;
   const scale = Math.min(1.6, Math.max(vp.scale.x, (vp.screenWidth * 0.25) / w, tall));
   const cap = s.countries[c].capital;
-  view.viewport.animate({ position: { x: (cap % s.W + 0.5) * CELL, y: (Math.floor(cap / s.W) + 0.5) * CELL }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
+  const dy = tall ? (vp.screenHeight * 0.18) / scale : 0; // Handy: unten liegt der Steckbrief
+  view.viewport.animate({ position: { x: (cap % s.W + 0.5) * CELL, y: (Math.floor(cap / s.W) + 0.5) * CELL + dy }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
+}
+
+/** Länderwahl: auf das Land fliegen und es neben (Handy: über) den Steckbrief rücken. */
+function showPick(c: number) {
+  const st = s.stats[c], vp = view.viewport, sw = vp.screenWidth, sh = vp.screenHeight;
+  const phone = sh > sw, w = Math.max(24, st.labelW) * CELL;
+  const world = Math.max(sw / vp.worldWidth, phone ? sh / vp.worldHeight : 0);
+  const scale = Math.min(0.9, Math.max(world * 1.25, (sw * (phone ? 0.4 : 0.2)) / w));
+  const [dx, dy] = phone ? [0, sh * 0.22] : [Math.min(200, sw * 0.24), 0];
+  vp.animate({ position: { x: st.labelX * CELL - dx / scale, y: st.labelY * CELL + dy / scale }, scale, time: 800, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
 let idleIdx = 0;
@@ -1077,7 +1089,8 @@ function act(a: string, v: number) {
       if (dilemmaPaused && speed === 0) setSpeed(lastSpeed);
       dilemmaPaused = false;
       break;
-    case 'pick': view.selectedCountry = v; view.invalidate(); centerOn(s.countries[v].capital); break;
+    case 'dlShow': selected.clear(); view.selectedCountry = -1; view.invalidate(); break;
+    case 'pick': view.selectedCountry = v; view.invalidate(); showPick(v); break;
     case 'auto': {
       const on = !s.armies.filter((a) => selected.has(a.id)).every((a) => a.auto);
       applyCommand(s, p, { t: 'auto', ids: [...selected], on });
@@ -1115,10 +1128,11 @@ const TIP_COUNT = 9;
 const MIN_RECRUIT_UI = 2000;
 
 /** Offene Entscheidung des Reichs: zwei Knöpfe, die erste Wahl kann Gold kosten. */
-function dilemmaCard(): string {
+function dilemmaCard(fold = false): string {
   const d = s.dilemma!;
   const g = dilemmaGain(s, d);
   const v = { c: d.other >= 0 ? name(d.other) : '', gold: fmt(g.gold), men: fmt(g.men), cost: fmt(dilemmaCost(s, d)) };
+  if (fold) return `<button class="offer fold" data-a="dlShow">${topicHtml(d.kind)}<b>${esc(t('dl_' + d.kind, v))}</b>${icon('Plus')}</button>`;
   // Die neuen Entscheidungen nennen ihre Wirkungen direkt auf dem Knopf
   const fx = (opt: number) => { const e = dilemmaEffects(d, opt); return e ? `<small>${esc([effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, fmt), hasSequel(d.kind, opt) ? t('storyMore') : ''].filter(Boolean).join(', '))}</small>` : ''; };
   return `<div class="offer dilemma" role="dialog">${topicHtml(d.kind)}${storyDef(d.kind) ? `<span class="hint">${esc(t(storyDef(d.kind)!.start ? 'storyNew' : 'storyGoesOn'))}</span>` : ''}<b>${esc(t('dl_' + d.kind, v))}</b><span class="hint">${esc(t('dlt_' + d.kind, v))} ${esc(t('dl_until', { date: fdate(d.until) }))}</span>
@@ -1157,7 +1171,11 @@ function render() {
       card = `<div class="offer" role="dialog">${flagHtml(s.countries[o.from], 'big')}<p>${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}</p><button data-a="${yes}" aria-pressed="true" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button><button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`;
     }
     else if (s.ultimata?.some((u) => u.to === s.player) && !gameOver) card = ultimatumCard(winCtx());
-    else if (s.dilemma && !gameOver && s.player >= 0) card = dilemmaCard();
+    else if (s.dilemma && !gameOver && s.player >= 0) {
+      // Handy: Wer gerade eine Armee oder ein Land ansieht, bekommt die Entscheidung nur als Zeile; Antippen klappt sie auf
+      const busy = selected.size > 0 || view.selectedCountry >= 0;
+      card = dilemmaCard(busy && matchMedia('(max-width:640px)').matches);
+    }
     if (side || card) parts.push(`<div class="right">${card}${side ? `<div class="side">${side}</div>` : ''}</div>`);
     if (rankOpen) parts.push(rankPanel());
     if (tipOpen && !introOpen && !gameOver) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row"><button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
@@ -1165,7 +1183,7 @@ function render() {
     if (view.mode === 'diplomacy' && s.player >= 0) parts.push(diploLegend());
     else if (view.mode !== 'political' && view.mode !== 'diplomacy') parts.push(mapLegend());
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
-    if (log.length) parts.push(`<div class="log">${log.slice(0, 30).map((l) => `<p class="${l.cls}"${logTarget(l) >= 0 ? ` data-c="${logTarget(l)}" title="${esc(t('logJump'))}"` : ''}><span class="d">${esc(fdate(l.day))}</span>${esc(logText(l))}</p>`).join('')}</div>`);
+    if (log.length) parts.push(`<div class="log">${logRows()}</div>`);
     if (gameOver) parts.push(`<div class="start over" role="dialog">${sceneHtml('air')}<h1>${esc(t('overTitle'))}</h1><p>${esc(t('overText', { name: name(s.player), date: fdate() }))}</p>${replayBox()}
       <div class="row"><button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button></div></div>`);
   }
@@ -1243,6 +1261,20 @@ function syncSound() {
 }
 
 /** Land, zu dem ein Klick auf die Protokollzeile springt: das erste beteiligte fremde Land. */
+/** Meldungen; gleichartige hintereinander (nur die Zahlen verschieden) stehen als eine Zeile mit Anzahl. */
+function logRows(): string {
+  const rows: { l: (typeof log)[number]; text: string; same: string; n: number }[] = [];
+  for (const l of log.slice(0, 60)) {
+    const text = logText(l), same = l.key + l.cls + text.replace(/[\d.,]+/g, '#'), last = rows[rows.length - 1];
+    if (last?.same === same) last.n++;
+    else if (rows.push({ l, text, same, n: 1 }) > 30) break;
+  }
+  return rows.slice(0, 30).map(({ l, text, n }) => {
+    const c = logTarget(l);
+    return `<p class="${l.cls}"${c >= 0 ? ` data-c="${c}" title="${esc(t('logJump'))}"` : ''}><span class="d">${esc(fdate(l.day))}</span>${esc(text)}${n > 1 ? ` <b class="times">×${n}</b>` : ''}</p>`;
+  }).join('');
+}
+
 function logTarget(l: (typeof log)[number]): number {
   const ids = Object.values(l.ids);
   return ids.find((id) => id !== s.player && s.countries[id]?.alive) ?? ids.find((id) => s.countries[id]?.alive) ?? -1;
@@ -1431,7 +1463,7 @@ function startPanel(): string {
   if (c < 0) {
     const easy = EASY_TAGS.map((tag) => s.countries.findIndex((k) => k.tag === tag && k.alive)).filter((i) => i >= 0);
     return `<div class="start"><h2>${esc(t('pickTitle'))}</h2><p>${esc(t(touchUI() ? 'startHelpT' : 'pick'))}</p>
-      <h3>${esc(t('easyPick'))}</h3><ul class="picks">${easy.map((i) => `<li><button data-a="pick" data-v="${i}">${flagHtml(s.countries[i], 'big')}<b>${esc(name(i))}</b><small>${esc(t('perDay', { v: fmt(s.stats[i].income) }))}</small></button></li>`).join('')}</ul>
+      <h3>${esc(t('easyPick'))}</h3><ul class="picks">${easy.map((i) => `<li><button data-a="pick" data-v="${i}">${flagHtml(s.countries[i], 'big')}<b>${esc(name(i))}</b><small>${esc(fmt(s.stats[i].pop))}<br>${esc(t('perDay', { v: fmt(s.stats[i].income) }))}</small></button></li>`).join('')}</ul>
       <div class="row"><button data-a="random">${icon('RefreshCw')}${esc(t('randomPick'))}</button></div></div>`;
   }
   const d = difficulty(c), st = s.stats[c];
@@ -1460,7 +1492,6 @@ function kindButtons(p: number): string {
   }).join('');
 }
 
-/** Gattung, Erfahrung und General einer einzelnen gewählten Armee. */
 /** Ausgewählte Truppen nach Gattung im Bild, mit Stärke und Moral; darunter laufende Gefechte. */
 function troopStrip(list: GameState['armies']): string {
   const meter = (v: number, cls: string, tip: string) => `<span class="bar ${cls}" title="${esc(tip)}"><i style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>`;
@@ -1481,6 +1512,7 @@ function troopStrip(list: GameState['armies']): string {
   return `<ul class="troops${kinds.length > 1 ? ' many' : ''}">${rows}</ul>${fights}`;
 }
 
+/** Gattung, Erfahrung und General einer einzelnen gewählten Armee. */
 function armyExtra(a: GameState['armies'][number]): string {
   const g = a.gen;
   return `<dl><dt>${esc(t('u_' + (a.kind ?? 'inf')))}</dt><dd>${esc(t('xp'))} ${Math.round((a.xp ?? 0) * 100)} %</dd>${g ? `<dt>★ ${esc(g.name)}</dt><dd title="${esc(t('gtd_' + g.trait))}">${esc(t('gt_' + g.trait))}, ${esc(t('genLevel', { n: generalLevel(g.xp) }))}</dd>` : ''}</dl>${g ? '' : generalPicker(winCtx(), a.id)}`;
@@ -1560,7 +1592,7 @@ function projectList(p: number): string {
       : k.building?.id === id ? `<b>${esc(t('projUntil', { date: fdate(k.building.done) }))}</b>`
       : k.building ? `<b>${esc(t('projBusy'))}</b>`
       : `<button data-a="build" data-v="${i}" ${canBuild(s, p, id) ? '' : 'disabled'}>${esc(t('projBuild', { cost }))}</button>`;
-    return `<li><span class="grow"><b>${esc(t('proj_' + id))}</b><br><span class="hint">${esc(t('projd_' + id))}</span></span>${status}</li>`;
+    return `<li>${planHtml('proj_' + id)}<span class="grow"><b>${esc(t('proj_' + id))}</b><br><span class="hint">${esc(t('projd_' + id))}</span></span>${status}</li>`;
   }).join('');
   return `<div class="row">${head}</div><ul class="proj">${rows}</ul>`;
 }
@@ -1597,7 +1629,7 @@ function sidePanel(): string {
   const c = view.selectedCountry;
   if (c >= 0) {
     const k = s.countries[c], st = s.stats[c];
-    out.push(`<h2>${flagHtml(k, 'big')}${esc(countryName(k, lang()))}</h2>
+    out.push(`<h2 class="land">${flagHtml(k, 'huge')}<span>${esc(countryName(k, lang()))}${k.alive ? `<small>${esc(t('rankOf', { n: rankOf(c) }))}</small>` : ''}</span></h2>
       ${k.alive ? `<dl><dt>${esc(t('pop'))}</dt><dd>${fmt(st.pop)}</dd>
       <dt title="${esc(incomeTip(c))}">${esc(t('income'))}</dt><dd title="${esc(incomeTip(c))}">${fmt(st.income)}</dd>
       ${c === p && (st.integrating ?? 0) > 0 ? `<dt title="${esc(t('integrHint'))}">${esc(t('integr'))}</dt><dd title="${esc(t('integrHint'))}">${Math.round((st.integration ?? 0) * 100)} %</dd>` : ''}
@@ -1903,8 +1935,8 @@ function goalPicker(c: number): string {
   }
   const aggr = AGGRESSION.map((_, i) => `<button data-a="aggr" data-v="${i}" aria-pressed="${aggression === i}">${esc(t('aggr_' + i))}</button>`).join('');
   const skills = [0, 1].map((i) => `<button data-a="skill" data-v="${i}" aria-pressed="${skill === i}">${esc(t('skill_' + i))}</button>`).join('');
-  const modes = START_MODES.map((m, i) => `<button data-a="mode" data-v="${i}" aria-pressed="${startMode === m}">${esc(t('mode_' + m))}</button>`).join('');
-  return `<p class="goalhead">${icon('Earth')}${esc(t('modePick'))}</p><div class="row goals">${modes}</div><p class="hint">${esc(t('modeDesc_' + startMode))}</p><p class="goalhead">${icon('Target')}${esc(t('goalPick'))}</p><div class="row goals">${goals}</div>${extra ? `<div class="row goals">${extra}</div>` : ''}<p class="hint">${esc(t('goalDesc_' + g))}</p>
+  const modes = START_MODES.map((m, i) => `<button data-a="mode" data-v="${i}" class="opt" aria-pressed="${startMode === m}">${planHtml('m_' + m)}<span><b>${esc(t('mode_' + m))}</b></span></button>`).join('');
+  return `<p class="goalhead">${icon('Earth')}${esc(t('modePick'))}</p><div class="row modes4">${modes}</div><p class="hint">${esc(t('modeDesc_' + startMode))}</p><p class="goalhead">${icon('Target')}${esc(t('goalPick'))}</p><div class="row goals">${goals}</div>${extra ? `<div class="row goals">${extra}</div>` : ''}<div class="goalcard">${planHtml('g_' + g)}<p>${esc(t('goalDesc_' + g))}</p></div>
     <p class="goalhead">${icon('Swords')}${esc(t('aggrPick'))}</p><div class="row goals">${aggr}</div><p class="hint">${esc(t('aggrDesc_' + aggression))}</p><p class="goalhead">${icon('Target')}${esc(t('skillPick'))}</p><div class="row goals">${skills}</div><p class="hint">${esc(t('skillDesc_' + skill))}</p>`;
 }
 
@@ -1925,6 +1957,16 @@ function goalChip(): string {
   return `<span class="stat" title="${esc(t('goal') + ': ' + t('goalDesc_' + gp.type))}">${icon('Target')}${esc(label)}: <b>${esc(v)}</b></span>`;
 }
 
+let rankCache: { day: number; seed: GameState | null; pos: number[] } = { day: -1, seed: null, pos: [] };
+/** Platz eines Landes in der Rangliste, einmal am Spieltag berechnet. */
+function rankOf(c: number): number {
+  if (rankCache.day !== s.day || rankCache.seed !== s) {
+    rankCache = { day: s.day, seed: s, pos: [] };
+    ranking(s).forEach((r, i) => { rankCache.pos[r.id] = i + 1; });
+  }
+  return rankCache.pos[c] ?? 0;
+}
+
 function rankPanel(): string {
   const list = ranking(s);
   const p = s.player;
@@ -1933,7 +1975,7 @@ function rankPanel(): string {
   if (mine >= 10) rows.push({ ...list[mine], i: mine });
   return `<div class="saves rank" role="dialog" aria-label="${esc(t('ranking'))}">
     <h2>${icon('Trophy')}${esc(t('ranking'))}<span class="grow"></span><button data-a="rank" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
-    <ol>${rows.map((r) => `<li class="${r.id === p ? 'me' : ''}"><span>${r.i + 1}.</span>${flagHtml(s.countries[r.id])}<span class="grow">${esc(name(r.id))}</span><b>${r.score.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b></li>`).join('')}</ol>
+    <ol>${rows.map((r) => `<li class="${r.id === p ? 'me' : ''}" style="--p:${((r.score / Math.max(0.1, list[0].score)) * 100).toFixed(1)}%"><span>${r.i + 1}.</span>${flagHtml(s.countries[r.id])}<span class="grow">${esc(name(r.id))}</span><b>${r.score.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</b></li>`).join('')}</ol>
     <p class="hint">${esc(t('scoreHint'))}</p>${replayBox()}${chronicleList(40)}</div>`;
 }
 
@@ -2006,31 +2048,48 @@ function replayFrames(): ReplayFrame[] {
 }
 function replayBox(): string {
   if (!s.replay?.length) return '';
-  return `<div class="replay"><h3>${esc(t('replay'))}</h3><canvas id="replay" width="180" height="90" aria-label="${esc(t('replay'))}"></canvas>
+  return `<div class="replay"><h3>${esc(t('replay'))}</h3><canvas id="replay" width="720" height="360" aria-label="${esc(t('replay'))}"></canvas>
     <div class="row"><button data-a="replay">${icon(replayTimer ? 'Pause' : 'Play')}${esc(t(replayTimer ? 'replayStop' : 'replayPlay'))}</button><span id="replayDate" class="hint"></span></div></div>`;
+}
+/** Verdoppelt ein Raster und rundet schräge Kanten ab (Scale2x), ohne Farben zu mischen. */
+function smooth2x(src: Uint16Array, w: number, h: number): Uint16Array {
+  const out = new Uint16Array(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const k = y * w + x, e = src[k], b = y ? src[k - w] : e, d = x ? src[k - 1] : e, f = x < w - 1 ? src[k + 1] : e, v = y < h - 1 ? src[k + w] : e;
+    const q = y * 4 * w + x * 2, round = b !== v && d !== f;
+    out[q] = round && d === b ? d : e;
+    out[q + 1] = round && b === f ? f : e;
+    out[q + 2 * w] = round && d === v ? d : e;
+    out[q + 2 * w + 1] = round && v === f ? f : e;
+  }
+  return out;
 }
 function drawReplay(): void {
   const cv = document.getElementById('replay') as HTMLCanvasElement | null;
   if (!cv) return;
   const frames = replayFrames();
   const f = replayIdx >= 0 && replayIdx < frames.length ? frames[replayIdx] : decodeReplayFrame(replayFrameAt(s));
-  if (cv.width !== f.w || cv.height !== f.h) { cv.width = f.w; cv.height = f.h; }
+  // Zweimal verdoppeln und dabei Treppen glätten: aus 180 Feldern werden 720 Bildpunkte mit runden Küsten
+  const codes = smooth2x(smooth2x(f.codes, f.w, f.h), f.w * 2, f.h * 2), w = f.w * 4, h = f.h * 4;
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const ctx = cv.getContext('2d');
   if (!ctx) return;
-  const img = ctx.createImageData(f.w, f.h);
+  const img = ctx.createImageData(w, h), px = img.data;
   const p = s.player;
-  for (let k = 0; k < f.codes.length; k++) {
-    const code = f.codes[k], o = k * 4;
-    let r = 14, g = 26, b = 38; // Meer
-    if (code === 1) { r = 70; g = 74; b = 80; }
+  for (let k = 0, o = 0; k < codes.length; k++, o += 4) {
+    const code = codes[k], x = k % w;
+    const right = x < w - 1 ? codes[k + 1] : code, down = k + w < codes.length ? codes[k + w] : code;
+    const mine = p >= 0 && code - 2 === p;
+    let r = 15, g = 34, b = 54, m = 1; // Meer
+    if (code === 1) { r = 112; g = 120; b = 128; }
     else if (code >= 2) {
       const c = s.countries[code - 2]?.color ?? [90, 90, 90];
-      // Das eigene Land leuchtet, alle anderen etwas gedämpft
-      const k2 = p < 0 || code - 2 === p ? 1 : 0.62;
-      r = c[0] * k2; g = c[1] * k2; b = c[2] * k2;
-      if (p >= 0 && code - 2 === p) { r = Math.min(255, r + 40); g = Math.min(255, g + 40); b = Math.min(255, b + 40); }
+      if (mine) { r = 236; g = 196; b = 84; } // das eigene Land in Gold, alle anderen gedämpft
+      else { r = c[0] * 0.66; g = c[1] * 0.66; b = c[2] * 0.66; }
     }
-    img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = b; img.data[o + 3] = 255;
+    if (right !== code || down !== code) m = code && right && down ? 0.55 : code ? 1.25 : 1.9; // Grenze dunkel, Küste hell
+    else if (!code && (x === w >> 1 || k % (w * 60) < w || x % 60 === 0)) m = 1.3; // Gradnetz
+    px[o] = r * m; px[o + 1] = g * m; px[o + 2] = b * m; px[o + 3] = 255;
   }
   ctx.putImageData(img, 0, 0);
   const d = document.getElementById('replayDate');

@@ -1,6 +1,7 @@
 // Oberfläche der Reichsziele und Krisen: Auswahlkarten, Fortschritt, dauerhafte Vorteile, Klimafonds.
 
 import { AID_SHARE, PERKS, aidCost, ambitionDef, ambitionProgress, rivalOf, type Command, type GameState } from '../sim';
+import { planHtml } from './art';
 import { t } from './i18n';
 import { fxText, type WinCtx } from './windows';
 
@@ -18,11 +19,11 @@ export function ambitionHtml(c: WinCtx): string {
   const out: string[] = [];
   if (a) {
     const { have, goal } = ambitionProgress(s);
-    out.push(`<h3>${esc(t('ambition'))}</h3><ul class="rows"><li>${c.icon('Star')}<span class="grow"><b>${esc(t('an_' + a.id))}</b><small>${esc(goalText(c, a.id, a.goal, a.arg ?? -1))} · ${esc(c.fmt(have))} / ${esc(c.fmt(goal))} · ${esc(t('until', { date: c.fdate(a.until) }))}</small>${bar(have / Math.max(1e-9, goal))}<small class="good">${esc(t('amPerk', { fx: fxText(PERKS[a.id]) }))}</small></span></li></ul>`);
+    out.push(`<h3>${esc(t('ambition'))}</h3><ul class="rows"><li>${planHtml('an_' + a.id)}<span class="grow"><b>${esc(t('an_' + a.id))}</b><small>${esc(goalText(c, a.id, a.goal, a.arg ?? -1))} · ${esc(c.fmt(have))} / ${esc(c.fmt(goal))} · ${esc(t('until', { date: c.fdate(a.until) }))}</small>${bar(have / Math.max(1e-9, goal))}<small class="good">${esc(t('amPerk', { fx: fxText(PERKS[a.id]) }))}</small></span></li></ul>`);
   } else if (s.ambitionOffer?.length) {
     const rows = s.ambitionOffer.map((id) => {
       const d = ambitionDef(id)!, arg = id === 'rival' ? rivalOf(s, p) : -1;
-      return `<li>${c.icon('Star')}<span class="grow"><b>${esc(t('an_' + id))}</b><small>${esc(goalText(c, id, d.goal(s, p, arg), arg))} · ${esc(t('years', { n: d.years }))}</small><small class="good">${esc(t('amPerk', { fx: fxText(PERKS[id]) }))}</small></span>${btn(c, esc(t('amPick')), { t: 'ambition', id })}</li>`;
+      return `<li>${planHtml('an_' + id)}<span class="grow"><b>${esc(t('an_' + id))}</b><small>${esc(goalText(c, id, d.goal(s, p, arg), arg))} · ${esc(t('years', { n: d.years }))}</small><small class="good">${esc(t('amPerk', { fx: fxText(PERKS[id]) }))}</small></span>${btn(c, esc(t('amPick')), { t: 'ambition', id })}</li>`;
     }).join('');
     out.push(`<h3>${esc(t('amChoose'))}</h3><p class="hint">${esc(t('amHint'))}</p><ul class="rows">${rows}</ul>`);
   } else if ((s.nextAmbition ?? 0) > s.day) out.push(`<h3>${esc(t('ambition'))}</h3><p class="hint">${esc(t('amNext', { date: c.fdate(s.nextAmbition) }))}</p>`);
