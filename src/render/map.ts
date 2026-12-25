@@ -6,7 +6,7 @@ import { conquests } from './conquests';
 import { CLOTH } from './cloth';
 import { Application, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { NONE, roadOpen, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind } from '../sim';
+import { NONE, roadOpen, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { brandHtml } from '../ui/brand';
@@ -23,7 +23,7 @@ import { drawCaravan } from './caravan';
 import { drawBase } from './basemark';
 import { drawWorks } from './wallmark';
 import { drawStrait } from './straitmark';
-import { drawCityscape, drawDeposit, roadNet, type Road } from './cityscape';
+import { drawBuildSite, drawCityscape, drawDeposit, roadNet, type Road } from './cityscape';
 import { SeaLanes, drawLanes } from './sealanes';
 import { gfxLevel } from './quality';
 
@@ -498,7 +498,7 @@ export class MapView {
             g.ellipse(x, y, r / cos, r).fill({ color: GOLD, alpha: 0.05 }).stroke({ color: GOLD, width: 1.2 * u, alpha: roleActive(s, c) ? 0.6 : 0.25 });
           }
           if (vb) {
-            if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) drawCityscape(g, c, x, y, u * (0.85 + scale * 0.22 + Math.max(0, scale - 3) * 0.24), cap, own, wonders.get(c), cap && !!s.countries[o].wonder);
+            if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) { if (isYoung(c)) drawBuildSite(g, x, y, u * (0.85 + scale * 0.22 + Math.max(0, scale - 3) * 0.24), foundStage(c), own); else drawCityscape(g, c, x, y, u * (0.85 + scale * 0.22 + Math.max(0, scale - 3) * 0.24), cap, own, wonders.get(c), cap && !!s.countries[o].wonder); }
             continue;
           }
           if (c.b.fort) g.rect(x - q * 2, y - q * 2, q * 4, q * 4).stroke({ color: INK, width: (0.8 + 0.5 * c.b.fort) * u, alpha: 0.8 });
@@ -520,7 +520,7 @@ export class MapView {
     const names = show && scale >= CITY_NAME_ZOOM;
     const b = names ? this.viewport.getVisibleBounds() : null;
     const step = 120 / scale;
-    const nameKey = b ? `${lang}|${scale}|${Math.round(b.x / step)}|${Math.round(b.y / step)}` : '';
+    const nameKey = b ? `${lang}|${s.scenarioId}|${s.cities?.length ?? 0}|${scale}|${Math.round(b.x / step)}|${Math.round(b.y / step)}` : '';
     if (nameKey === this.cityNameKey) return;
     this.cityNameKey = nameKey;
     let k = 0;
