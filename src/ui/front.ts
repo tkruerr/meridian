@@ -24,7 +24,7 @@ export function frontPanel(c: WinCtx, list: Army[]): string {
   const land = list.filter((a) => a.owner === s.player && !isFleet(a));
   if (!s.cities || !land.length) return '';
   const ids = land.map((a) => a.id);
-  const stance = `<p class="hint">${esc(t('stance'))}</p><div class="row">${(['', ...STANCE_IDS] as const).map((x) => btn(c, esc(t('s_' + (x || 'normal'))), { t: 'stance', ids, stance: x }, '', t('sd_' + (x || 'normal')), land.every((a) => (a.stance ?? '') === x))).join('')}</div>`;
+  const stance = `<p class="hint">${esc(t('stance'))}</p><div class="row seg">${(['', ...STANCE_IDS] as const).map((x) => btn(c, esc(t('s_' + (x || 'normal'))), { t: 'stance', ids, stance: x }, '', t('sd_' + (x || 'normal')), land.every((a) => (a.stance ?? '') === x))).join('')}</div>`;
   const state = land.length === 1 ? armyState(c, land[0]) : land.filter((a) => a.cut).length ? [`<span class="bad">${esc(t('cutMany', { n: land.filter((a) => a.cut).length }))}</span>`] : [];
   const ops = enemiesOf(s, s.player).length ? cpLine(c) + `<div class="row">${OP_IDS.filter((o) => !OPS[o].target).map((o) => opButton(c, o, ids)).join('')}</div>` : '';
   return `${stance}${state.length ? `<p class="hint">${state.join(' · ')}</p>` : ''}${ops}`;

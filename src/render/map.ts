@@ -356,9 +356,23 @@ export class MapView {
       if (++shown > (this.low ? 12 : 60)) break;
       const u = (f.big ? 1.9 : 1.25) * Math.min(1.15, 0.55 + scale * 0.5) / scale, seed = f.x * 0.37 + f.y * 0.73;
       if (still) { g.star(f.x, f.y, 8, 9 * u, 4 * u).fill({ color: FIRE }).stroke({ color: 0xffd9a0, width: 1.2 * u }); continue; }
-      for (let i = 0; i < 2; i++) {
-        const k = (now * 0.35 + seed + i * 0.5) % 1;
-        g.circle(f.x + (i ? 5 : -5) * u + k * 7 * u, f.y - k * 20 * u, (3 + 6 * k) * u).fill({ color: 0x1a1f28, alpha: 0.42 * (1 - k) });
+      const near = !this.low && scale > 1.1;
+      if (near) { // aus der Nähe: verbrannter Boden und Leuchtspuren zwischen den Linien
+        for (let i = 0; i < 5; i++) {
+          const n = seed * 3.1 + i * 2.4, x = f.x + Math.sin(n * 5.3) * 15 * u, y = f.y + 5 * u + Math.cos(n * 3.7) * 7 * u;
+          g.ellipse(x, y, 4.6 * u, 2.4 * u).fill({ color: 0x140f0c, alpha: 0.3 }).ellipse(x, y + 0.4 * u, 2.4 * u, 1.1 * u).fill({ color: 0x0a0807, alpha: 0.45 });
+        }
+        for (let i = 0; i < 3; i++) {
+          const v = now * (1.9 + i * 0.4) + seed * 2 + i * 0.7, k = v % 1, n = Math.floor(v) * 7.13 + i, dir = Math.floor(v + i) % 2 ? 1 : -1;
+          if (k > 0.5) continue;
+          const y0 = f.y + Math.sin(n) * 6 * u, x0 = f.x - dir * 17 * u, q = k * 2, x1 = x0 + dir * 34 * u * q, len = 7 * u * dir, dy = Math.sin(n * 2.1) * 5 * u;
+          g.moveTo(x1, y0 + dy * q).lineTo(x1 - len, y0 + dy * (q - 0.2)).stroke({ color: 0xffdf9a, width: 1.1 * u, alpha: 0.9 * (1 - q * 0.6), cap: 'round' });
+        }
+      }
+      const puffs = this.low ? 2 : f.big ? 6 : 4;
+      for (let i = 0; i < puffs; i++) {
+        const k = (now * 0.22 + seed + i / puffs) % 1, side = i % 2 ? 5 : -5;
+        g.circle(f.x + (side + k * 11 + Math.sin(k * 5 + i) * 1.5) * u, f.y - k * (f.big ? 34 : 25) * u, (2.5 + 7 * k) * u).fill({ color: k < 0.15 ? 0x4a3326 : 0x1a1f28, alpha: 0.4 * (1 - k) });
       }
       for (let i = 0; i < 4; i++) {
         const v = now * (1.3 + i * 0.23) + seed + i * 1.7, k = v % 1, n = Math.floor(v) * 12.9898 + i * 78.2;
