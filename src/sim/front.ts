@@ -1,6 +1,7 @@
 // Taktik an der Front: Haltung, Eingraben, Nachschub mit Kesseln und Operationen gegen Befehlspunkte.
 // Gilt nur in Welten mit Kartenzusätzen (s.cities); ältere Spielstände laufen unverändert weiter.
 
+import { landed } from './beach';
 import { ARMY_SIZE, RETREAT_MORALE } from './balance';
 import { bump } from './counters';
 import { noteFallen, noteVictory } from './legend';
@@ -209,7 +210,7 @@ export function frontStep(s: GameState): void {
       else if (!a.cut) { a.cut = 1; s.events.push({ type: 'pocket', owner: a.owner, cell: a.cell, men: Math.round(a.strength), by: -1 }); }
     }
     if (a.cut) a.cut++;
-    const fed = !a.cut || a.op?.id === 'airlift';
+    const fed = !a.cut || a.op?.id === 'airlift' || landed(s, a);
     if (fed) { if (a.sup !== undefined) { a.sup += SUPPLY_GAIN; if (a.sup >= 1) delete a.sup; } }
     else {
       a.sup = Math.max(0, (a.sup ?? 1) - SUPPLY_LOSS);
