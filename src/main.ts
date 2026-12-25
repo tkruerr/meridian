@@ -460,7 +460,12 @@ function handleEvents(evs: GameEvent[]) {
       case 'tech': if (e.country === p) { key = 'ev_tech'; keys = { tech: 'tech_' + e.tech }; cls = 'good'; } break;
       case 'cityBuilt': if (e.country === p) { key = 'ev_cityBuilt'; keys = { b: 'b_' + e.b }; raw = { n: String(e.level), city: `city:${e.city}` }; cls = 'good'; } break;
       case 'roleTaken': if (e.by === p || e.from === p) { key = e.by === p ? 'ev_roleTaken' : 'ev_roleLost'; keys = { r: 'ro_' + e.role }; ids = { by: e.by }; raw = { city: `city:${e.city}`, v: fmt(e.gold) }; cls = e.by === p ? 'good' : 'bad'; } break;
-      case 'cityTaken': view.burn(s, s.cities![e.city].cell, 45); if (e.by === p || e.from === p) { key = e.by === p ? 'ev_cityTaken' : 'ev_cityLost'; ids = { by: e.by }; raw = { city: `city:${e.city}` }; cls = e.by === p ? 'good' : 'bad'; } break;
+      case 'cityTaken': {
+        const at = s.cities![e.city].cell, fell = evs.some((c) => c.type === 'capital' && c.country === e.from && c.by === e.by); // die Hauptstadt ist da schon verlegt
+        view.burn(s, at, 45);
+        if (fell || e.by === p || e.from === p) view.markFlag(s, at, e.by, fell);
+        if (e.by === p || e.from === p) { key = e.by === p ? 'ev_cityTaken' : 'ev_cityLost'; ids = { by: e.by }; raw = { city: `city:${e.city}` }; cls = e.by === p ? 'good' : 'bad'; } break;
+      }
       case 'wonder': key = e.done ? 'ev_wonderDone' : 'ev_wonderStart'; ids = { c: e.country }; keys = { w: 'wo_' + e.wonder }; cls = e.country === p ? 'good' : ''; break;
       case 'wonderLost': if (e.country === p) { key = 'ev_wonderLost'; ids = { by: e.by }; keys = { w: 'wo_' + e.wonder }; cls = 'bad'; } break;
       case 'trade': if (e.a === p || e.b === p) { key = e.on ? 'ev_tradeOn' : 'ev_tradeOff'; ids = { c: e.a === p ? e.b : e.a }; keys = { what: e.r < 0 ? 'ev_pact' : 'res_' + e.r }; cls = e.on ? 'good' : 'bad'; } break;
