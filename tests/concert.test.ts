@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { expect, test } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { createGame } from '../src/sim';
-import { concertOf, concertSpots } from '../src/ui/concert';
+import { concertOf, concertSpots } from '../src/ui/concertplan';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 test('Konzert der Mächte: Verbündete sind dabei, jeder steht im Bild und keiner auf dem anderen', () => {

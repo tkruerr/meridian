@@ -1,28 +1,11 @@
 // Schaubild „Konzert der Mächte“ im Weltrat: die großen Länder um dich herum. Je näher, desto besser die Beziehung.
 
-import { allied, atWar, ranking, relation, type GameState } from '../sim';
+import { allied, atWar, relation } from '../sim';
 import { linked } from '../sim/diplomacy';
+import { concertOf, concertSpots, type Spot } from './concertplan';
 import { t } from './i18n';
 import { flag, signed, type WinCtx } from './windows';
 
-const MOST = 10, OWN = 4;
-/** Wer gezeigt wird: deine stärksten Feinde und Freunde, danach die größten Mächte. */
-export function concertOf(s: GameState, p: number): number[] {
-  const all = ranking(s).map((x) => x.id).filter((c) => c !== p && s.countries[c].alive);
-  const foes = all.filter((c) => atWar(s, p, c)).slice(0, OWN), friends = all.filter((c) => linked(s, p, c)).slice(0, OWN);
-  return [...new Set([...foes, ...friends, ...all])].slice(0, MOST);
-}
-export interface Spot { id: number; x: number; y: number }
-/** Plätze in Prozent: rundum nach Himmelsrichtung der Hauptstadt sortiert, Abstand nach Beziehung. */
-export function concertSpots(s: GameState, p: number, ids: readonly number[]): Spot[] {
-  const at = (c: number) => { const cell = s.countries[c].capital; return [cell % s.W, Math.floor(cell / s.W)]; }, [px, py] = at(p);
-  const angle = (c: number) => { const [x, y] = at(c); let dx = x - px; if (dx > s.W / 2) dx -= s.W; else if (dx < -s.W / 2) dx += s.W; return Math.atan2(y - py, dx); };
-  const list = ids.map((id) => ({ id, a: angle(id) })).sort((u, v) => u.a - v.a || u.id - v.id), n = list.length;
-  return list.map(({ id }, i) => {
-    const a = -Math.PI + ((i + 0.5) / n) * Math.PI * 2, r = 1 - (Math.max(-100, Math.min(100, relation(s, p, id))) + 100) / 200 * 0.55;
-    return { id, x: 50 + Math.cos(a) * r * 43, y: 48 + Math.sin(a) * r * 40 };
-  });
-}
 export function concertHtml(c: WinCtx): string {
   const { s, esc } = c, p = s.player;
   if (p < 0) return '';
