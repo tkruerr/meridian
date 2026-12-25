@@ -96,6 +96,7 @@ export * from './year';
 export * from './waraim';
 export * from './warplan';
 export * from './strait';
+export * from './road';
 export * from './wall';
 export * from './base';
 export { AREAS, deputyOn, DEPUTY_RESERVE } from './deputy';
