@@ -6,7 +6,7 @@ import '@fontsource/barlow-semi-condensed/latin-ext-400.css';
 import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
-import { createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers } from 'lucide';
+import { createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { MapView, MAP_MODES, armySpot, armyRadius, CELL, DIPLO, HEAT, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
@@ -39,7 +39,7 @@ import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
 const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
-const ICONS = { ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers };
+const ICONS = { ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand };
 const iconCache = new Map<string, string>(); // die Fenster zeigen viele Symbole, jedes nur einmal bauen
 const GOALS: VictoryGoalType[] = ['endless', 'domination', 'continent', 'prosperity', 'survival', 'timeLimit', 'space', 'wonders'];
 const GOAL_YEARS = [10, 25, 50, 100];
@@ -1181,7 +1181,7 @@ function render() {
       const msg = o.kind === 'alliance' ? 'offerAlliance' : o.kind === 'vassal' ? 'offerVassal' : o.kind === 'tribute' ? 'offerTribute' : 'offer';
       const yes = o.kind === 'alliance' ? 'ally' : o.kind === 'vassal' ? 'submit' : o.kind === 'tribute' ? 'payTribute' : 'accept';
       const no = o.kind === 'alliance' ? 'allyNo' : o.kind === 'tribute' ? 'refuseTribute' : 'reject';
-      card = `<div class="offer" role="dialog">${flagHtml(s.countries[o.from], 'big')}<p>${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}</p><button data-a="${yes}" aria-pressed="true" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button><button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`;
+      card = `<div class="offer envoy ${o.kind === 'vassal' || o.kind === 'tribute' ? 'threat' : ''}" role="dialog">${topicHtml('of_' + o.kind)}<b class="from">${flagHtml(s.countries[o.from], 'huge')}${esc(name(o.from))}</b><p>${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}</p><button data-a="${yes}" aria-pressed="true" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button><button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`;
     }
     else if (s.ultimata?.some((u) => u.to === s.player) && !gameOver) card = ultimatumCard(winCtx());
     else if (s.dilemma && !gameOver && s.player >= 0) {
@@ -1225,7 +1225,7 @@ function tagName(tag: string): string {
 
 function savesPanel(): string {
   const when = (iso: string) => new Date(iso).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { dateStyle: 'short', timeStyle: 'short' });
-  const items = saves.filter((e) => e.kind !== 'backup').map((e) => `<li><div><b>${esc(e.name)}</b>
+  const items = saves.filter((e) => e.kind !== 'backup').map((e) => `<li>${flagHtml(s.countries.find((c) => c.tag === e.player) ?? { tag: '', color: [34, 54, 79] }, 'big')}<div><b>${esc(e.name)}</b>
       <span class="hint">${esc(fdateIso(e.gameDate))}${e.player ? ' · ' + esc(tagName(e.player)) : ''} · ${esc(when(e.savedAt))} · v${esc(e.gameVersion)}</span></div>
       <div class="row"><button data-a="load" data-id="${esc(e.id)}">${icon('FolderOpen')}${esc(t('load'))}</button>
       <button data-a="export" data-id="${esc(e.id)}" title="${esc(t('export'))}" aria-label="${esc(t('export'))}">${icon('Download')}</button>
@@ -1636,28 +1636,25 @@ function sidePanel(): string {
   const list = s.armies.filter((a) => selected.has(a.id));
   if (list.length && p >= 0) {
     const men = list.reduce((x, a) => x + a.strength, 0);
-    out.push(`<h2>${icon('Shield')}${esc(t(list.length === 1 ? 'army1' : 'armies', { n: list.length, men: fmt(men) }))}</h2><p class="hint">${esc(t(touchUI() ? 'armyHintT' : 'armyHint'))}</p>${troopStrip(list)}
+    out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t('trMen', { n: fmt(men) }))}<small>${esc(t(list.length === 1 ? 'selArmy1' : 'selArmies', { n: list.length }))}</small></span></h2><p class="hint">${esc(t(touchUI() ? 'armyHintT' : 'armyHint'))}</p>${troopStrip(list)}
       <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t('autoHint'))}">${icon('Swords')}${esc(t('auto'))}</button></div>
-      <div class="row"><button data-a="merge" ${list.length < 2 ? 'disabled' : ''}>${esc(t('merge'))}</button><button data-a="split">${esc(t('split'))}</button><button data-a="disband">${esc(t('disband'))}</button><button data-a="stop">${esc(t('stop'))}</button><button data-a="deselect">${esc(t('deselect'))}</button></div>${focusRow(list)}${s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : ''}${frontPanel(winCtx(), list)}`);
+      <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? 'disabled' : ''}>${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${focusRow(list)}${s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : ''}${frontPanel(winCtx(), list)}`);
   }
   const c = view.selectedCountry;
   if (c >= 0) {
     const k = s.countries[c], st = s.stats[c];
     out.push(`<h2 class="land">${flagHtml(k, 'huge')}<span>${esc(countryName(k, lang()))}${k.alive ? `<small>${esc(t('rankOf', { n: rankOf(c) }))}</small>` : ''}</span></h2>
-      ${k.alive ? `<dl><dt>${esc(t('pop'))}</dt><dd>${fmt(st.pop)}</dd>
-      <dt title="${esc(incomeTip(c))}">${esc(t('income'))}</dt><dd title="${esc(incomeTip(c))}">${fmt(st.income)}</dd>
-      ${c === p && (st.integrating ?? 0) > 0 ? `<dt title="${esc(t('integrHint'))}">${esc(t('integr'))}</dt><dd title="${esc(t('integrHint'))}">${Math.round((st.integration ?? 0) * 100)} %</dd>` : ''}
-      ${c === p ? `<dt title="${esc(upkeepTip(c))}">${esc(t('upkeep'))}</dt><dd class="${st.upkeep > st.income ? 'bad' : ''}" title="${esc(upkeepTip(c))}">${fmt(st.upkeep)}</dd>` : ''}
-      ${(k.weary ?? 0) >= 0.01 ? `<dt title="${esc(t('wearyHint'))}">${esc(t('weary'))}</dt><dd class="${(k.weary ?? 0) > 0.5 ? 'bad' : ''}" title="${esc(t('wearyHint'))}">${Math.round((k.weary ?? 0) * 100)} %</dd>` : ''}
-      <dt>${esc(t('army'))}</dt><dd>${fmt(st.armyStrength)}</dd>
-      ${c !== p && p >= 0 ? `<dt title="${esc(t('strengthHint'))}">${esc(t('strength'))}</dt><dd title="${esc(t('strengthHint'))}">${esc(t(strengthWord(c, p)))}</dd>` : ''}
-      ${c === p ? '' : p >= 0 && atWar(s, p, c) ? `<dt>${esc(t('atWar'))}</dt><dd>⚔</dd>${warRow(c)}` : p >= 0 && hasTruce(s, p, c) ? `<dt>${esc(t('truce'))}</dt><dd>✓</dd>` : ''}
-      ${diploRows(c)}${p >= 0 ? treatyRows(winCtx(), c) : ''}${countryRows(winCtx(), c)}</dl>` : ''}${c === p ? historyChart(false) : ''}`);
+      ${k.alive ? landFacts(c) : ''}`);
     if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>${unrestHint(c)}`);
     else if (started && p >= 0) {
       if (c === p) out.push(`<div class="row">${recruitButton(p)}${kindButtons(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div>${projectList(p)}`);
       else out.push(...treatyFirst(peacePanel(winCtx(), c), diploButtons(c)), frontAgainst(winCtx(), c), foreignButtons(winCtx(), c));
     }
+    if (k.alive) out.push(`<h3 class="more">${esc(t('details'))}</h3><dl>
+      ${c === p && (st.integrating ?? 0) > 0 ? `<dt title="${esc(t('integrHint'))}">${esc(t('integr'))}</dt><dd title="${esc(t('integrHint'))}">${Math.round((st.integration ?? 0) * 100)} %</dd>` : ''}
+      ${c === p ? `<dt title="${esc(upkeepTip(c))}">${esc(t('upkeep'))}</dt><dd class="${st.upkeep > st.income ? 'bad' : ''}" title="${esc(upkeepTip(c))}">${fmt(st.upkeep)}</dd>` : ''}
+      ${(k.weary ?? 0) >= 0.01 ? `<dt title="${esc(t('wearyHint'))}">${esc(t('weary'))}</dt><dd class="${(k.weary ?? 0) > 0.5 ? 'bad' : ''}" title="${esc(t('wearyHint'))}">${Math.round((k.weary ?? 0) * 100)} %</dd>` : ''}
+      ${diploRows(c)}${p >= 0 ? treatyRows(winCtx(), c) : ''}${countryRows(winCtx(), c)}</dl>${c === p ? historyChart(false) : ''}`);
   } else if (started && p >= 0 && !selected.size) {
     out.push(situation());
     out.push(warList());
@@ -1826,27 +1823,31 @@ function warList(): string {
   return `<h2>${icon('Swords')}${esc(t('yourWars', { n: wars.length }))}</h2><ul class="wars">${rows.join('')}</ul>${all}`;
 }
 
+const relHint = (base: number) => t('relBaseHint', { v: (base > 0 ? '+' : '') + base, what: t(base >= 8 ? 'relBase_friend' : base <= -8 ? 'relBase_rival' : 'relBase_none') });
+/** Kopf des Länderpanels: Kennzahlen mit den Symbolen der Kopfleiste, Beziehung als Skala, kurze Schilder. */
+function landFacts(c: number): string {
+  const p = s.player, k = s.countries[c], st = s.stats[c];
+  const fact = (ic: keyof typeof ICONS, label: string, v: string, tip = label) => `<span title="${esc(tip)}">${icon(ic)}<b>${esc(v)}</b><small>${esc(label)}</small></span>`;
+  let out = `<div class="facts">${fact('Users', t('pop'), fmt(st.pop))}${fact('Coins', t('fIncome'), fmt(st.income), `${t('income')}\n${incomeTip(c)}`)}${fact('Shield', t('army'), fmt(st.armyStrength))}${s.cities ? fact('Building2', t('w_cities'), String(st.cityCount ?? 0)) : ''}</div>`;
+  if (p < 0 || c === p) return out;
+  // Zahl und Haltungswort aus derselben Beziehung
+  const r = relation(s, p, c), hint = relHint(relBaseline(s, p, c));
+  const mood = r >= 50 ? 'friendly' : r >= 15 ? 'warm' : r > -15 ? 'neutral' : r > -50 ? 'wary' : 'hostile';
+  out += `<div class="rel" title="${esc(hint)}"><span>${esc(t('relations'))}</span><b class="${relCls(r)}">${esc(t('mood_' + mood))} (${r > 0 ? '+' : ''}${r})</b><i style="--x:${Math.max(0, Math.min(100, (r + 100) / 2))}%"></i></div>`;
+  const nature = k.aggression >= 0.75 ? 'warlike' : k.aggression <= 0.4 ? 'peaceful' : 'balanced';
+  const status = k.overlord === p ? t('st_vassal') : s.countries[p].overlord === c ? t('st_overlord') : allied(s, p, c) ? t('st_ally') : k.overlord >= 0 ? t('st_vassalOf', { o: name(k.overlord) }) : '';
+  const chip = (text: string, cls = '', tip = '') => `<span class="${cls}" title="${esc(tip)}">${esc(text)}</span>`;
+  out += `<div class="chips">${status ? chip(status, 'gold') : ''}${chip(t(strengthWord(c, p)), '', t('strengthHint'))}${chip(t('nature_' + nature), nature === 'warlike' ? 'bad' : nature === 'peaceful' ? 'good' : '', t('natureHint'))}${chip(t('style_' + styleOf(s, c)), '', t('styleTip_' + styleOf(s, c)))}${atWar(s, p, c) ? chip(t('atWar'), 'bad') : hasTruce(s, p, c) ? chip(t('truce')) : ''}</div>`;
+  return atWar(s, p, c) ? `${out}<dl>${warRow(c)}</dl>` : out;
+}
+
 function diploRows(c: number): string {
   const p = s.player;
   const k = s.countries[c];
   const rows: string[] = [];
   if (p >= 0 && c !== p) {
-    const r = relation(s, p, c);
-    // Zahl und Haltungswort aus derselben Beziehung, dazu das Wesen der KI: liest sich schneller als nur eine Zahl
-    const mood = r >= 50 ? 'friendly' : r >= 15 ? 'warm' : r > -15 ? 'neutral' : r > -50 ? 'wary' : 'hostile';
-    const base = relBaseline(s, p, c);
-    const baseHint = t('relBaseHint', { v: (base > 0 ? '+' : '') + base, what: t(base >= 8 ? 'relBase_friend' : base <= -8 ? 'relBase_rival' : 'relBase_none') });
-    rows.push(`<dt title="${esc(baseHint)}">${esc(t('relations'))}</dt><dd class="${relCls(r)}" title="${esc(baseHint)}">${esc(t('mood_' + mood))} (${r > 0 ? '+' : ''}${r})</dd>`);
+    const base = relBaseline(s, p, c), baseHint = relHint(base);
     if (k.alive && Math.abs(base) >= 8) rows.push(`<dt title="${esc(baseHint)}">${esc(t('relBase'))}</dt><dd class="${base > 0 ? 'good' : 'bad'}" title="${esc(baseHint)}">${esc(t(base > 0 ? 'relBase_friend' : 'relBase_rival'))}</dd>`);
-    if (k.alive) {
-      const nature = k.aggression >= 0.75 ? 'warlike' : k.aggression <= 0.4 ? 'peaceful' : 'balanced';
-      rows.push(`<dt title="${esc(t('natureHint'))}">${esc(t('nature'))}</dt><dd class="${nature === 'warlike' ? 'bad' : nature === 'peaceful' ? 'good' : ''}" title="${esc(t('natureHint'))}">${esc(t('nature_' + nature))}</dd>`);
-      const style = styleOf(s, c);
-      rows.push(`<dt title="${esc(t('styleHint'))}">${esc(t('style'))}</dt><dd title="${esc(t('styleTip_' + style))}">${esc(t('style_' + style))}</dd>`);
-    }
-    const st = k.overlord === p ? t('st_vassal') : s.countries[p].overlord === c ? t('st_overlord') : allied(s, p, c) ? t('st_ally')
-      : k.overlord >= 0 ? t('st_vassalOf', { o: name(k.overlord) }) : '';
-    if (st) rows.push(`<dt>${esc(t('status'))}</dt><dd>${esc(st)}</dd>`);
     if (k.overlord === p) {
       const l = vassalLoyalty(s, c);
       rows.push(`<dt title="${esc(t('loyaltyHint'))}">${esc(t('loyalty'))}</dt><dd class="${l.state === 'loyal' ? 'good' : l.state === 'rebel' ? 'bad' : ''}" title="${esc(t('loyaltyHint'))}">${esc(t('loy_' + l.state, { pct: Math.round(l.ratio * 100) }))}</dd>`);
