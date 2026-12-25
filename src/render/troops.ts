@@ -63,11 +63,11 @@ const KIND: Record<string, [Draw, number, number]> = { inf: [soldier, 8.6, 4], m
 const AFLOAT: [Draw, number, number] = [transport, 24, 2];
 
 /** Figuren neben dem Schild: volle Armeen zeigen mehr davon, im Gefecht stehen sie hinter dem Schild und blicken zum Gegner. */
-export function drawTroops(g: Graphics, a: Army, x: number, y: number, r: number, u: number, color: number, full: number, face: number, fighting: boolean, sea = false): void {
+export function drawTroops(g: Graphics, a: Army, x: number, y: number, r: number, u: number, color: number, full: number, face: number, fighting: boolean, sea = false, lead = 1): void {
   const aboard = sea && a.kind !== 'fleet', [draw, gap, most] = aboard ? AFLOAT : KIND[a.kind ?? 'inf'] ?? KIND.inf;
   const n = Math.max(1, Math.round(Math.min(1, a.strength / full) * most)), start = r * 1.6 + gap * 0.62 * u, marching = a.next >= 0;
   for (let i = 0; i < n; i++) {
-    const side = fighting ? -face : i % 2 ? -1 : 1, row = fighting ? i : i >> 1;
+    const side = fighting ? -face : i % 2 ? -lead : lead, row = fighting ? i : i >> 1;
     (draw === ship && i === 0 && n > 1 ? carrier : draw)(g, x + side * (start + row * gap * u), y + (row % 2 ? 1.6 : 0) * u, u, face, color, marching ? (i % 3) / 2 : 0.1);
   }
 }

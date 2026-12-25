@@ -11,6 +11,7 @@ import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { brandHtml } from '../ui/brand';
 import { TerrainLayer } from './terrain';
+import { cellSpot, seaSide } from './inlets';
 import { FROM, bridges, drawRivers, riverLines, type River } from './rivers';
 import { drawTroops } from './troops';
 import { RIVER_NAMES } from '../data/rivers';
@@ -1008,7 +1009,7 @@ export class MapView {
         const to = a.next >= 0 ? a.next : a.cell, foe = a.battle ? s.armies.find((b) => b.battle && b.owner !== a.owner && Math.abs((b.cell % W) - (a.cell % W)) < 2 && Math.abs(Math.floor(b.cell / W) - Math.floor(a.cell / W)) < 2) : undefined;
         const face = ((foe ? foe.cell : to) % W) < a.cell % W ? -1 : 1;
         if (a.rest && a.kind !== 'fleet') camp(g, x, y + r * 1.5, r, tint(s.countries[a.owner].color, 0.78));
-        else drawTroops(g, a, x, y + r * 0.95, r, (0.7 + scale * 0.22 + Math.max(0, scale - 3) * 0.1) / scale, tint(s.countries[a.owner].color, 0.78), ARMY_SIZE, face, !!foe, !s.terrain[a.cell] || this.onLake(s, (a.cell % s.W) + 0.5, Math.floor(a.cell / s.W) + 0.5));
+        else drawTroops(g, a, x, y + r * 0.95, r, (0.7 + scale * 0.22 + Math.max(0, scale - 3) * 0.1) / scale, tint(s.countries[a.owner].color, 0.78), ARMY_SIZE, face, !!foe, !s.terrain[a.cell] || this.onLake(s, (a.cell % s.W) + 0.5, Math.floor(a.cell / s.W) + 0.5), a.kind === 'fleet' && a.next < 0 ? seaSide(s.terrain, a.cell, W) : 1);
       }
       unitCounter(g, a, x, y, r, s.countries[a.owner].color, mine, alpha, r * scale);
       // Kaserne: ein Zelt sitzt auf dem Schild
@@ -1049,10 +1050,10 @@ export class MapView {
       }
       if (sel.has(a.id)) {
         this.selG.roundRect(x - r * 1.6, y - r * 1.2, r * 3.2, r * 2.9, r * 0.25).stroke({ color: GOLD, width: 2 / scale });
-        if (a.next >= 0) marchArrow(this.selG, pathOf(a, x, y, W), Math.min(1, 0.4 + scale * 0.6) / scale, true);
+        if (a.next >= 0) marchArrow(this.selG, pathOf(a, x, y, s), Math.min(1, 0.4 + scale * 0.6) / scale, true);
       } else if (mine && a.next >= 0 && scale > 0.6 && !a.battle && !this.low) {
         const k = `${a.cell}|${a.path[a.path.length - 1] ?? a.next}`;
-        if (!marches.has(k)) { marches.add(k); marchArrow(this.selG, pathOf(a, x, y, W), 1 / scale, false); }
+        if (!marches.has(k)) { marches.add(k); marchArrow(this.selG, pathOf(a, x, y, s), 1 / scale, false); }
       }
     }
     if (scale >= CITY_NAME_ZOOM) this.dodgeNames(spots, scale);
@@ -1094,10 +1095,11 @@ function camp(g: Graphics, x: number, y: number, r: number, color: number): void
 const center = (cell: number, W: number): [number, number] => [((cell % W) + 0.5) * CELL, (Math.floor(cell / W) + 0.5) * CELL];
 
 /** Marschweg als Punkte, über die Datumsgrenze hinweg fortlaufend und mit runden Ecken. */
-function pathOf(a: Army, x: number, y: number, W: number): number[] {
+function pathOf(a: Army, x: number, y: number, s: GameState): number[] {
+  const W = s.W;
   let p = [x, y], px = x;
   for (const c of [a.next, ...a.path]) {
-    let [cx, cy] = center(c, W);
+    let [cx, cy] = cellSpot(s.terrain, c, W).map((v) => v * CELL);
     if (Math.abs(cx - px) > (W * CELL) / 2) cx += cx < px ? W * CELL : -W * CELL;
     p.push(cx, cy); px = cx;
   }
@@ -1331,14 +1333,12 @@ export function armySpot(s: GameState, a: Army, scale: number): [number, number]
 }
 
 export function armyPos(s: GameState, cell: number, next: number, progress: number, W: number): [number, number] {
-  let x = (cell % W) + 0.5, y = Math.floor(cell / W) + 0.5;
+  let [x, y] = cellSpot(s.terrain, cell, W);
   if (next >= 0 && progress > 0) {
-    let nx = (next % W) + 0.5;
-    const ny = Math.floor(next / W) + 0.5;
+    let [nx, ny] = cellSpot(s.terrain, next, W);
     if (Math.abs(nx - x) > W / 2) nx += nx < x ? W : -W;
     x += (nx - x) * progress;
     y += (ny - y) * progress;
   }
-  void s;
   return [x * CELL, y * CELL];
 }
