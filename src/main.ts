@@ -1472,14 +1472,14 @@ function tagName(tag: string): string {
 
 function savesPanel(): string {
   const when = (iso: string) => new Date(iso).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { dateStyle: 'short', timeStyle: 'short' });
-  const items = saves.filter((e) => e.kind !== 'backup').map((e) => `<li>${flagHtml(s.countries.find((c) => c.tag === e.player) ?? { tag: '', color: [34, 54, 79] }, 'big')}<div><b>${esc(e.name)}</b>
-      <span class="hint">${esc(fdateIso(e.gameDate))}${e.player ? ' · ' + esc(tagName(e.player)) : ''} · ${esc(when(e.savedAt))} · v${esc(e.gameVersion)}</span></div>
+  const items = saves.filter((e) => e.kind !== 'backup').map((e) => `<li class="savecard">${capitalThumb(s.countries.findIndex((c) => c.tag === e.player))}${flagHtml(s.countries.find((c) => c.tag === e.player) ?? { tag: '', color: [34, 54, 79] }, 'big')}<div><b>${esc(e.name)}</b>
+      <span class="hint">${esc(fdateIso(e.gameDate))}${e.player && tagName(e.player) !== e.name ? ', ' + esc(tagName(e.player)) : ''}</span><small>${esc(t('savedAt', { x: when(e.savedAt), v: e.gameVersion }))}</small></div>
       <div class="row"><button data-a="load" data-id="${esc(e.id)}">${icon('FolderOpen')}${esc(t('load'))}</button>
       <button data-a="export" data-id="${esc(e.id)}" title="${esc(t('export'))}" aria-label="${esc(t('export'))}">${icon('Download')}</button>
       <button data-a="del" data-id="${esc(e.id)}" ${pendingDelete === e.id ? 'class="war"' : ''} aria-label="${esc(t('del'))}">${icon('Trash2')}${pendingDelete === e.id ? esc(t('delConfirm')) : ''}</button></div></li>`);
   return `<div class="saves" role="dialog" aria-label="${esc(t('saves'))}">
     <h2>${icon('Save')}${esc(t('saves'))}<span class="grow"></span><button data-a="saves" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
-    <div class="row">${started ? `<button data-a="save" aria-pressed="true">${icon('Save')}${esc(t('saveNow'))}</button>` : ''}<button data-a="import">${icon('Upload')}${esc(t('import'))}</button>${started ? `<button data-a="newGame" ${pendingNew ? 'class="war"' : ''}>${icon('RefreshCw')}${esc(t(pendingNew ? 'newGameConfirm' : 'newGame'))}</button>` : ''}${started && s.player >= 0 && !s.result && !gameOver ? `<button data-a="resign" ${pendingResign ? 'class="war"' : ''}>${icon('Flag')}${esc(t(pendingResign ? 'resignConfirm' : 'resign'))}</button>` : ''}</div>
+    <div class="row acts">${started ? `<button data-a="save" aria-pressed="true">${icon('Save')}${esc(t('saveNow'))}</button>` : ''}<button data-a="import">${icon('Upload')}${esc(t('import'))}</button>${started ? `<button data-a="newGame" ${pendingNew ? 'class="war"' : ''}>${icon('RefreshCw')}${esc(t(pendingNew ? 'newGameConfirm' : 'newGame'))}</button>` : ''}${started && s.player >= 0 && !s.result && !gameOver ? `<button data-a="resign" ${pendingResign ? 'class="war"' : ''}>${icon('Flag')}${esc(t(pendingResign ? 'resignConfirm' : 'resign'))}</button>` : ''}</div>
     ${saveMsg ? `<p class="msg">${esc(saveMsg)}</p>` : ''}
     ${items.length ? `<ul>${items.join('')}</ul>` : `<p class="hint">${esc(t('noSaves'))}</p>`}
     <p class="hint">${esc(t('backupHint'))}</p>
@@ -1741,7 +1741,7 @@ function titleScreen(): string {
     ${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, date: fdateIso, flag: (tag) => { const k = s.countries.find((x) => x.tag === tag); return k ? flagHtml(k, 'big') : ''; } }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${NEWS.map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul></div>` : ''}`;
 }
 
-const capitalThumb = (c: number): string => { const i = s.cities?.findIndex((x) => x.cell === s.countries[c].capital) ?? -1; return i < 0 ? '' : cityThumb(s.cities![i], harborCell(s, i) >= 0, { snow: snowy(s, s.cities![i].cell) }); };
+const capitalThumb = (c: number): string => { const i = c < 0 ? -1 : s.cities?.findIndex((x) => x.cell === s.countries[c].capital) ?? -1; return i < 0 ? '' : cityThumb(s.cities![i], harborCell(s, i) >= 0, { snow: snowy(s, s.cities![i].cell) }); };
 const pickRow = (i: number): string => `<li><button data-a="pick" data-v="${i}">${capitalThumb(i)}${flagHtml(s.countries[i], 'big')}<b>${esc(name(i))}</b><small>${esc(fmt(s.stats[i].pop))}<br>${esc(t('perDay', { v: fmt(s.stats[i].income) }))}</small></button></li>`;
 
 /** Ländersuche der Länderwahl: tauscht nur die Liste aus, damit das Suchfeld den Fokus behält. Akzente und Groß- und Kleinschreibung zählen nicht. */
@@ -1762,8 +1762,7 @@ function startPanel(): string {
     const easy = EASY_TAGS.map((tag) => s.countries.findIndex((k) => k.tag === tag && k.alive)).filter((i) => i >= 0);
     return `<div class="start"><h2>${esc(t('pickTitle'))}</h2><p>${esc(t(touchUI() ? 'startHelpT' : 'pick'))}</p>
       <label class="find">${icon('Search')}<input type="search" data-find enterkeyhint="search" autocomplete="off" placeholder="${esc(t('findLand'))}" aria-label="${esc(t('findLand'))}"></label>
-      <h3>${esc(t('easyPick'))}</h3><ul class="picks">${easy.map(pickRow).join('')}</ul>
-      <div class="row"><button data-a="random">${icon('RefreshCw')}${esc(t('randomPick'))}</button></div></div>`;
+      <h3>${esc(t('easyPick'))}</h3><ul class="picks">${easy.map(pickRow).join('')}<li class="any"><button data-a="random">${icon('RefreshCw')}${esc(t('randomPick'))}</button></li></ul></div>`;
   }
   const d = difficulty(c), st = s.stats[c], at = s.cities?.findIndex((x) => x.cell === s.countries[c].capital) ?? -1, home = s.cities?.[at];
   const view1 = home ? `<figure class="home">${cityView(home, harborCell(s, at) >= 0, '', { snow: snowy(s, home.cell) })}<figcaption>${esc(home[lang()])}</figcaption></figure>` : '';
