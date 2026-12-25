@@ -25,3 +25,14 @@ test('Große Ströme erreichen das Meer', () => {
     expect(riverLines(1).some((r) => Math.hypot(r.pts[r.pts.length - 2] - x, r.pts[r.pts.length - 1] - y) < 3), `${lon} ${lat}`).toBe(true);
   }
 });
+test('Kein Fluss springt vom Oberlauf quer übers Land ans Meer', () => {
+  // Obere Donau an die Adria, Elbe an die Ostsee, mittlerer Dnipro ans Schwarze Meer: dort liegt in Wahrheit kein Fluss
+  for (const [lon, lat] of [[12.8, 47], [12.3, 52.85], [31.45, 47.3]]) {
+    const x = ((lon + 180) / 360) * 900, y = ((90 - lat) / 360) * 900;
+    for (const r of riverLines(1)) for (let i = 2; i < r.pts.length; i += 2) {
+      const [ax, ay, bx, by] = r.pts.slice(i - 2, i + 2), dx = bx - ax, dy = by - ay;
+      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+      expect(Math.hypot(ax + dx * t - x, ay + dy * t - y), `${lon} ${lat}`).toBeGreaterThan(0.5);
+    }
+  }
+});

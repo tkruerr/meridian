@@ -456,6 +456,7 @@ export class TerrainLayer {
   private coverSrc: BufferImageSource;
   private townKey = '';
   private owner = new Uint16Array(0);
+  private puddles: [number, number][] = [];
 
   constructor(s: GameState, cellSize: number, noShader = false) {
     const W = (this.W = s.W), H = (this.H = s.H);
@@ -524,7 +525,7 @@ export class TerrainLayer {
   setCells(s: GameState, all: boolean): void {
     const { W, H, cells } = this, { owner, core, terrain, countries, warMatrix } = s, n = countries.length;
     const changed: number[] = [], fresh = this.owner.length !== owner.length;
-    if (fresh) this.owner = new Uint16Array(owner.length).fill(NONE);
+    if (fresh) { this.owner = new Uint16Array(owner.length).fill(NONE); this.puddles = puddles(terrain, W, H, 5, Math.round(H * 24 / 180)); /* bis 66° Nord */ }
     for (let i = 0; i < owner.length; i++) {
       const o = owner[i];
       if (!all && !fresh && o === this.owner[i]) continue;
@@ -540,6 +541,12 @@ export class TerrainLayer {
       if (!fresh && cells[p] === id && cells[p + 1] === stripe) continue;
       cells[p] = id; cells[p + 1] = stripe; cells[p + 3] = 255;
       changed.push(i);
+    }
+    // Winzige Wasserflächen bekommen die Farbe des Landes daneben, sonst wären sie nur schwarze Flecken aus Küstenlinie
+    for (const [i, from] of this.puddles) {
+      const p = i * 4, q = from * 4;
+      if (cells[p] === cells[q] && cells[p + 1] === cells[q + 1]) continue;
+      cells[p] = cells[q]; cells[p + 1] = cells[q + 1]; cells[p + 3] = 255; changed.push(i);
     }
     if (!changed.length) return;
     if (changed.length > 4000) this.detail(0, 0, W - 1, H - 1);
@@ -583,6 +590,40 @@ export function cityLamps(s: Pick<GameState, 'W' | 'H' | 'cities'>): Float32Arra
       const i = y * W + ((cx + dx + W) % W), d = Math.hypot(dx, dy);
       out[i] = Math.min(1, Math.max(out[i], (0.45 + 0.55 * big) * (d ? Math.max(0, 1 - d / (r + 0.6)) * 0.8 : 1)));
     }
+  }
+  return out;
+}
+
+/** Wasserflächen bis zu fünf Zellen, die höchstens über Eck am Meer hängen: Zelle und die Landzelle, deren Farbe sie übernimmt. */
+export function puddles(terrain: ArrayLike<number>, W: number, H: number, most = 5, arctic = 0): [number, number][] {
+  const done = new Uint8Array(W * H), out: [number, number][] = [];
+  const near = (c: number) => {
+    const x = c % W, list = [c - x + ((x + 1) % W), c - x + ((x + W - 1) % W)];
+    if (c >= W) list.push(c - W);
+    if (c < W * (H - 1)) list.push(c + W);
+    return list;
+  };
+  for (let i = 0; i < W * H; i++) {
+    if (terrain[i] || done[i]) continue;
+    const all = [i]; done[i] = 1;
+    for (let k = 0; k < all.length; k++) for (const n of near(all[k])) if (!terrain[n] && !done[n]) { done[n] = 1; all.push(n); }
+    if (all.length > most) continue;
+    const shore = all.flatMap((c) => near(c)).find((n) => terrain[n]);
+    if (shore !== undefined) for (const c of all) out.push([c, shore]);
+  }
+  // Am Eismeer (Zeilen bis arctic) dazu die Enden von Rinnen, die nur eine Zelle breit sind. Weiter südlich liegen dort Häfen mit Schiffen.
+  // Meerengen bleiben, sie haben zwei offene Seiten.
+  const filled = new Map(out);
+  for (let round = 0; round < 4; round++) {
+    const found: [number, number][] = [];
+    for (let i = W; i < W * Math.min(arctic, H - 1); i++) {
+      if (terrain[i] || filled.has(i)) continue;
+      const sides = near(i), wet = (c: number) => !terrain[c] && !filled.has(c);
+      if (sides.filter(wet).length > 1) continue;
+      const corners = [sides[0] - W, sides[0] + W, sides[1] - W, sides[1] + W], shore = sides.find((n) => terrain[n]);
+      if (shore !== undefined && sides.concat(corners).filter(wet).length <= 2) found.push([i, shore]);
+    }
+    for (const [c, from] of found) { filled.set(c, from); out.push([c, from]); }
   }
   return out;
 }

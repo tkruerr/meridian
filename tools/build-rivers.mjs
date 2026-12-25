@@ -35,7 +35,7 @@ const NAMES = [
   ['Don'], ['Dniester', 'Dnister', 'Dniester'], ['Garonne'], ['Rhône'], ['Po'], ['Thames', 'Themse', 'Thames'], ['Tisza|Tisa', 'Theiß', 'Tisza'], ['Drava', 'Drau', 'Drava'], ['Kama'], ['Limpopo'], ['Narmada'], ['Okavango|Cubango', 'Okavango'], ['Uruguay'], ['Duero', 'Duero', 'Douro'], ['Jordan'], ['Chari', 'Schari', 'Chari'], ['Tarim'],
 ].map(([from, de, en, rank]) => ({ rank, from: from.split('|'), de: de ?? from.split('|')[0], en: en ?? de ?? from.split('|')[0] }));
 // Diese Läufe sind in den Daten von der Mündung zur Quelle gezeichnet
-const UPSTREAM = ['Amazonas', 'Hong', 'Lena', 'Mississippi', 'Rupert', 'Yenisey'];
+const UPSTREAM = ['Amazonas', 'Dnipro', 'Hong', 'Lena', 'Mississippi', 'Rupert', 'Yenisey'];
 const FEATURES = read('tools/cache/ne_50m_rivers_lake_centerlines.geojson').features;
 // Ein benannter Fluss hat überall den Rang seines wichtigsten Abschnitts, sonst fehlt aus der Ferne ein Stück
 for (const n of NAMES) n.rank ??= Math.min(...FEATURES.filter((f) => n.from.includes(f.properties.name)).map((f) => f.properties.scalerank));
@@ -83,6 +83,11 @@ for (const f of FEATURES) {
   }
 }
 // Mündungen: In den Daten enden viele Flüsse am Trichter. Endet ein Lauf kurz vor dem Meer und mündet er in keinen anderen, führt er bis ans Wasser weiter
+// Ein Stück, das zu seinem Anfang zurückkehrt (Elbe bei Hamburg), endet am fernsten Punkt
+for (const row of out) {
+  const p = row[1], far = (q) => Math.hypot(q[0] - p[0][0], q[1] - p[0][1]);
+  if (p.length > 3 && far(p[p.length - 1]) < 0.1) { console.log('Schleife', row[2] || '', p.length); row[1] = p.slice(0, p.reduce((b, q, i) => (far(q) > far(p[b]) ? i : b), 0) + 1); }
+}
 const through = new Set(), ended = new Set(), id = ([x, y]) => `${Math.round(x * Q)},${Math.round(y * Q)}`;
 for (const [, p] of out) for (const q of p.slice(0, -1)) through.add(id(q)); // hier fließt das Wasser weiter
 // Als Meer zählt nur zusammenhängendes Wasser, keine einzelne Zelle in einem Trichter
@@ -96,15 +101,25 @@ for (let i = 0; i < W * H; i++) {
   }
   if (all.length > 60) for (const c of all) open[c] = 1;
 }
-const isSea = ([x, y]) => open[Math.min(H - 1, Math.max(0, Math.floor(y))) * W + Math.min(W - 1, Math.max(0, Math.floor(x)))] === 1;
-let mouths = 0;
+const seaAt = (x, y) => y >= 0 && y < H && open[y * W + ((x + W) % W)] === 1;
+// Schmale Rinnen glättet die Karte zu Land, deshalb muss ringsum genug Wasser liegen
+const isSea = ([x, y]) => {
+  const X = Math.floor(x), Y = Math.floor(y); let n = 0;
+  for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (seaAt(X + i, Y + j)) n++;
+  return seaAt(X, Y) && n >= 6;
+};
+// Nur diese münden in lange Trichter. Bei allen anderen wäre ein weiter Sprung zum Meer falsch, etwa von der oberen Donau an die Adria.
+const WIDE = { Amazonas: 14, Tocantins: 9, Xingu: 9, Uruguay: 9, 'Anadyr’': 9, Churchill: 9, Don: 9, Ob: 9, Yangtze: 9, Stikine: 9, Yenisey: 7, 'Suez Canal': 8, Dnipro: 6, Neva: 6, Susitna: 6, Thelon: 7, Taz: 6 };
+let mouths = 0, near = 0;
 for (const [, p, name] of out) {
-  if (name === 'St. Lawrence') continue; // fließt hier in den Ontariosee
-  const REACH = name === 'Amazonas' ? 14 : 9; // der längste Trichter
+  if (name === 'St. Lawrence' || (name === 'Loire' && p[p.length - 1][1] > (90 - 46) * PER)) continue; // fließt hier in den Ontariosee; Quelle nahe am Mittelmeer
+  const REACH = WIDE[name] ?? 4;
   const [x, y] = p[p.length - 1], back = p[Math.max(0, p.length - 4)];
   const key = id([x, y]);
   if (through.has(key) || ended.has(key) || isSea([x, y])) continue;
   ended.add(key);
+  // Liegt gleich daneben ein anderes Stück, fließt der Fluss dort weiter
+  if (out.some(([, o]) => o !== p && o.some((q, i) => Math.hypot(q[0] - x, q[1] - y) < 0.6 && Math.hypot(q[0] - p[0][0], q[1] - p[0][1]) > 0.1 && (i < o.length - 1 || isSea(q))))) { near++; continue; }
   const len = Math.hypot(x - back[0], y - back[1]) || 1, dx = (x - back[0]) / len, dy = (y - back[1]) / len;
   let best = null;
   for (let j = -REACH; j <= REACH; j++) for (let i = -REACH; i <= REACH; i++) {
@@ -116,7 +131,7 @@ for (const [, p, name] of out) {
   }
   if (best) { p.push(best.q); mouths++; }
 }
-console.log(mouths, 'Mündungen verlängert');
+console.log(mouths, 'Mündungen verlängert,', near, 'fließen in ein Nachbarstück');
 out.sort((a, b) => a[0] - b[0]);
 const text = out.map(([rank, p]) => {
   let x0 = 0, y0 = 0;
