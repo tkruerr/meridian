@@ -3,7 +3,7 @@
 // als Sonne oder Mond, mit dem Nullmeridian als goldener Linie durch das ganze Bild.
 
 export const SCENES = ['land', 'sea', 'air', 'winter', 'beach', 'shield', 'desert', 'deep', 'drop'] as const; // Bühne des Startbildschirms
-export type SceneKind = (typeof SCENES)[number] | 'dawn' | 'nuke' | 'parade' | 'defeat' | 'flood' | 'revolt' | 'vote'; // vote: Wahlabend; flood: Klimakrise; revolt: Aufstände; dawn: Morgen nach dem Krieg, für Frieden; nuke: Atomschlag; parade: Sieg; defeat: Niederlage
+export type SceneKind = (typeof SCENES)[number] | 'dawn' | 'nuke' | 'parade' | 'defeat' | 'flood' | 'revolt' | 'vote' | 'launch' | 'moon'; // launch: Raketenstart; moon: Mondlandung; vote: Wahlabend; flood: Klimakrise; revolt: Aufstände; dawn: Morgen nach dem Krieg, für Frieden; nuke: Atomschlag; parade: Sieg; defeat: Niederlage
 
 interface Mood { sky: [number, string][]; disc: [string, string]; line: string; far: string; mid: string; near: string; haze: string; smoke: string }
 const MOOD: Record<SceneKind, Mood> = {
@@ -22,6 +22,8 @@ const MOOD: Record<SceneKind, Mood> = {
   parade: { sky: [[0, '#0b1a38'], [0.45, '#27406e'], [0.78, '#a5785a'], [1, '#f6cf86']], disc: ['#fff3cf', '#f0bc63'], line: 'rgba(120,80,30,.36)', far: '#5b5a72', mid: '#2b3350', near: '#0c1526', haze: 'rgba(255,214,140,.36)', smoke: '#22304e' },
   defeat: { sky: [[0, '#0d1218'], [0.45, '#262f38'], [0.78, '#4d5860'], [1, '#8a8d88']], disc: ['#c9c9c0', '#8f938f'], line: 'rgba(40,48,54,.36)', far: '#4a545b', mid: '#2a333a', near: '#0b1015', haze: 'rgba(170,178,178,.30)', smoke: '#12171c' },
   vote: { sky: [[0, '#070d22'], [0.42, '#18264e'], [0.76, '#4a4a78'], [1, '#c98f78']], disc: ['#fbf1d2', '#e3b277'], line: 'rgba(96,64,60,.34)', far: '#2c3358', mid: '#1a2242', near: '#080d1c', haze: 'rgba(236,176,120,.30)', smoke: '#1f2748' },
+  launch: { sky: [[0, '#050a1c'], [0.42, '#14224a'], [0.76, '#5b4672'], [1, '#e79a62']], disc: ['#f8f0dc', '#d9b48c'], line: 'rgba(96,64,70,.32)', far: '#2a3258', mid: '#182243', near: '#070c1a', haze: 'rgba(255,168,96,.34)', smoke: '#1a2346' },
+  moon: { sky: [[0, '#02040c'], [0.6, '#050a1a'], [1, '#0a1328']], disc: ['#cfeaf0', '#2f7fa6'], line: 'rgba(14,58,92,.34)', far: '#59616e', mid: '#8b929c', near: '#0a0e18', haze: 'rgba(150,180,210,.10)', smoke: '#050a1a' },
   dawn: { sky: [[0, '#1c3a5c'], [0.45, '#5b87a0'], [0.78, '#e2c68f'], [1, '#f9e6b8']], disc: ['#fffbe9', '#f7d488'], line: 'rgba(120,96,50,.34)', far: '#8a9c8c', mid: '#4d6b62', near: '#14283a', haze: 'rgba(255,236,190,.42)', smoke: '#e9e2cf' },
 };
 const GOLD = '#e6b93f';
@@ -392,6 +394,37 @@ function embers(c: Ctx, f: Frame, t: number, n: number): void {
 }
 
 /** Eine Szene mit fertig gerechnetem Hintergrund; draw() malt den Augenblick t (Sekunden). */
+/** Startturm mit Gitterstreben, etwa 330 hoch, Ursprung am Boden. */
+function gantry(c: Ctx, body: string, lamp: number): void {
+  c.strokeStyle = body; c.fillStyle = body; c.fillRect(-26, -330, 5, 330); c.fillRect(21, -330, 5, 330);
+  for (let y = 0; y < 330; y += 30) { limb(c, 2.4, -24, -y, 24, -y - 30); limb(c, 2.4, 24, -y, -24, -y - 30); c.fillRect(-26, -y - 31, 52, 2.6); }
+  poly(c, -8, -330, 0, -392, 8, -330); for (const y of [-300, -196, -92]) c.fillRect(-84, y, 62, 7);
+  if (lamp > 0) { c.fillStyle = '#ff6a4a'; c.globalAlpha = lamp; c.beginPath(); c.arc(0, -392, 4.5, 0, 7); c.fill(); c.globalAlpha = 1; }
+}
+/** Trägerrakete mit zwei Boostern, etwa 260 hoch, Ursprung an den Düsen. */
+function rocket(c: Ctx, white: string, shade: string, trim: string): void {
+  for (const d of [-1, 1]) { c.fillStyle = shade; poly(c, d * 17, 0, d * 34, 0, d * 34, -108, d * 25.5, -132, d * 17, -108); c.fillStyle = trim; c.fillRect(Math.min(d * 17, d * 34), -92, 17, 7); }
+  c.fillStyle = white; c.fillRect(-18, -196, 36, 196); c.beginPath(); c.moveTo(-18, -196); c.quadraticCurveTo(-16, -238, 0, -258); c.quadraticCurveTo(16, -238, 18, -196); c.fill();
+  c.fillStyle = shade; c.beginPath(); c.moveTo(7, 0); c.lineTo(18, 0); c.lineTo(18, -196); c.quadraticCurveTo(16, -238, 0, -258); c.quadraticCurveTo(7, -232, 7, -196); c.fill();
+  c.fillStyle = trim; c.fillRect(-18, -170, 36, 8); c.fillRect(-18, -58, 36, 14); c.fillStyle = '#1a2346'; c.beginPath(); c.arc(-3, -204, 5.5, 0, 7); c.fill(); poly(c, -14, 0, 14, 0, 19, 9, -19, 9);
+}
+/** Mondfähre auf vier Beinen, etwa 150 hoch. */
+function lander(c: Ctx): void {
+  c.strokeStyle = '#c9a240'; for (const d of [-1, 1]) { limb(c, 4, d * 40, -52, d * 78, -4); limb(c, 2.6, d * 44, -26, d * 62, -24); c.fillStyle = '#c9a240'; c.fillRect(d * 78 - 12, -5, 24, 5); }
+  c.fillStyle = GOLD; poly(c, -50, -30, 50, -30, 50, -66, -50, -66); c.fillStyle = '#a9822c'; poly(c, 14, -30, 50, -30, 50, -66, 26, -66); c.fillStyle = '#f7dc8b'; for (const x of [-40, -18, 4]) poly(c, x, -34, x + 8, -62, x + 13, -62, x + 7, -34);
+  c.fillStyle = '#e7e9ea'; poly(c, -34, -66, 34, -66, 42, -92, 30, -128, -28, -128, -42, -92); c.fillStyle = '#a8b0ba'; poly(c, 10, -66, 34, -66, 42, -92, 30, -128, 12, -128);
+  c.fillStyle = '#16233f'; poly(c, -30, -98, -10, -98, -14, -116, -25, -116); c.fillRect(-12, -88, 20, 22); c.strokeStyle = '#e7e9ea'; limb(c, 2.4, 14, -128, 22, -152); c.beginPath(); c.arc(24, -156, 11, 0.5, 3.6); c.stroke();
+  c.strokeStyle = '#d9dde0'; limb(c, 2, -8, -64, -20, -2); limb(c, 2, 6, -64, -6, -2); for (let i = 1; i < 6; i++) limb(c, 1.8, -8 - i * 2, -64 + i * 10.4, 6 - i * 2, -64 + i * 10.4);
+}
+/** Mensch im Raumanzug, etwa 66 hoch. pose 1: grüßt. */
+function astronaut(c: Ctx, step: number, pose = 0): void {
+  const a = Math.sin(step) * 5; c.lineCap = 'round'; c.fillStyle = '#9aa3af'; c.fillRect(-15, -50, 9, 25);
+  c.strokeStyle = '#c3cad2'; limb(c, 9, 3, -24, 5 + a, -5); c.strokeStyle = '#eef0ee'; limb(c, 9, -3, -24, -5 - a, -5); c.fillStyle = '#eef0ee'; poly(c, -9, -22, 9, -22, 10, -46, -9, -46);
+  limb(c, 7, 7, -42, ...(pose ? [17, -50, 11, -62] : [15, -33, 20, -26 + a * 0.4]) as [number, number, number, number]); c.strokeStyle = '#c3cad2'; limb(c, 7, -6, -42, -13, -30, -9 - a, -21);
+  c.fillStyle = '#eef0ee'; c.beginPath(); c.arc(1, -56, 11, 0, 7); c.fill(); c.fillStyle = '#d59a2c'; c.beginPath(); c.ellipse(5, -56, 6.6, 7.4, 0, 0, 7); c.fill(); c.fillStyle = '#ffe7a6'; c.beginPath(); c.ellipse(7, -59, 2, 2.6, 0, 0, 7); c.fill(); c.fillStyle = '#d9503a'; c.fillRect(-1, -42, 7, 4);
+}
+const starfield = (c: Ctx, w: number, h: number, u: number, n: number) => { c.fillStyle = '#f4efe3'; for (let i = 0; i < n; i++) { c.globalAlpha = 0.25 + 0.7 * hash(i * 3.3); c.beginPath(); c.arc(w * hash(i * 1.37 + 5), h * hash(i * 2.71 + 9), (0.6 + 1.5 * hash(i * 5.1) ** 4) * Math.max(0.7, u), 0, 7); c.fill(); } c.globalAlpha = 1; };
+
 export class Scene {
   private back = document.createElement('canvas');
   private f: Frame;
@@ -418,6 +451,17 @@ export class Scene {
     } else if (kind === 'drop') {
       peaks(c, f, -0.02, 0.5, 210, 3, m.far, '#d6ece0'); peaks(c, f, 0.72, 1.06, 180, 8, m.far, '#d6ece0');
       const g = c.createLinearGradient(0, f.gy - 6 * f.u, 0, h); g.addColorStop(0, '#8cc7ab'); g.addColorStop(0.25, '#2d6f70'); g.addColorStop(1, '#0a2832'); c.fillStyle = g; c.fillRect(0, f.gy - 6 * f.u, w, h);
+    } else if (kind === 'launch') {
+      ridge(c, w, h, f.gy - 14 * f.u, 22 * f.u, 2.2, m.far); ruins(c, -20, w * 0.2, f.gy + 4, f.u * 0.45, 27, m.mid, '#ffd88a'); c.fillStyle = m.mid; c.fillRect(0, f.gy, w, h);
+      const z = Math.min(f.u, f.gy / 470); at(c, f.cx + 104 * z, f.gy + 6 * f.u, 1.12 * z, () => gantry(c, m.mid, 0));
+    } else if (kind === 'moon') {
+      const { cx, cy, r } = f; c.save(); c.beginPath(); c.rect(0, 0, w, h); c.arc(cx, cy, r * 1.07, 0, 7, true); c.clip(); starfield(c, w, f.gy, f.u, 190); c.restore();
+      // Kontinente, Wolken und Nachtseite der Erde
+      c.save(); c.beginPath(); c.arc(cx, cy, r, 0, 7); c.clip(); c.fillStyle = 'rgba(112,158,104,.85)';
+      for (const v of [[-0.5, -0.62, 0.1, -0.7, 0.3, -0.42, 0.02, -0.3, -0.12, -0.12, -0.42, -0.2, -0.66, -0.36], [-0.34, -0.02, 0.12, -0.08, 0.36, 0.14, 0.16, 0.5, 0, 0.72, -0.14, 0.4, -0.38, 0.18], [0.44, -0.5, 0.86, -0.4, 0.92, 0, 0.62, 0.1, 0.42, -0.2]]) { c.beginPath(); const n = v.length / 2; for (let i = 0; i <= n; i++) { const a = i % n, b = (i + 1) % n, x = cx + r * (v[a * 2] + v[b * 2]) / 2, y = cy + r * (v[a * 2 + 1] + v[b * 2 + 1]) / 2; if (i) c.quadraticCurveTo(cx + r * v[a * 2], cy + r * v[a * 2 + 1], x, y); else c.moveTo(x, y); } c.fill(); }
+      c.strokeStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 9; i++) { const y = cy + r * (hash(i * 2.3) * 1.7 - 0.85), x = cx + r * (hash(i * 4.1) * 1.4 - 0.9); c.lineWidth = r * (0.03 + 0.04 * hash(i)); c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + r * 0.2, y - r * 0.08, x + r * (0.35 + 0.3 * hash(i * 7)), y + r * 0.03); c.stroke(); }
+      const g = c.createRadialGradient(cx - r * 0.5, cy - r * 0.35, r * 0.6, cx - r * 0.35, cy - r * 0.2, r * 1.5); g.addColorStop(0, 'rgba(2,6,18,0)'); g.addColorStop(1, 'rgba(2,6,18,.92)'); c.fillStyle = g; c.fillRect(cx - r, cy - r, r * 2, r * 2); c.restore();
+      meridian(c, f); ridge(c, w, h, f.gy - 26 * f.u, 44 * f.u, 1.7, m.far);
     } else if (kind === 'vote') {
       ruins(c, -20, w * 0.34, f.gy, f.u * 0.55, 19, m.far, '#ffd88a'); ruins(c, w * 0.95, w + 20, f.gy, f.u * 0.55, 44, m.far, '#ffd88a');
       at(c, f.cx, f.gy + 2, f.r / 235, () => parliament(c, m.mid, '#39406e')); c.fillStyle = m.mid; c.fillRect(0, f.gy, w, h);
@@ -450,7 +494,7 @@ export class Scene {
     const { f } = this;
     c.save(); c.globalAlpha = alpha; c.drawImage(this.back, 0, 0, f.w, f.h); c.restore();
     c.save(); c.lineCap = 'round';
-    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else if (this.kind === 'nuke') this.nuke(c, t); else if (this.kind === 'parade') this.parade(c, t); else if (this.kind === 'vote') this.vote(c, t); else if (this.kind === 'drop') this.drop(c, t); else if (this.kind === 'defeat') this.defeat(c, t); else if (this.kind === 'shield') this.shield(c, t); else if (this.kind === 'desert') this.desert(c, t); else if (this.kind === 'deep') this.deep(c, t); else if (this.kind === 'flood') this.flood(c, t); else if (this.kind === 'revolt') this.revolt(c, t); else this.dawn(c, t);
+    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else if (this.kind === 'nuke') this.nuke(c, t); else if (this.kind === 'parade') this.parade(c, t); else if (this.kind === 'vote') this.vote(c, t); else if (this.kind === 'launch') this.launch(c, t); else if (this.kind === 'moon') this.moon(c, t); else if (this.kind === 'drop') this.drop(c, t); else if (this.kind === 'defeat') this.defeat(c, t); else if (this.kind === 'shield') this.shield(c, t); else if (this.kind === 'desert') this.desert(c, t); else if (this.kind === 'deep') this.deep(c, t); else if (this.kind === 'flood') this.flood(c, t); else if (this.kind === 'revolt') this.revolt(c, t); else this.dawn(c, t);
     c.restore();
   }
 
@@ -616,6 +660,42 @@ export class Scene {
     for (const [dx, pose, ph] of [[-190, 0, 0.4], [-130, 1, 0], [-70, 0, 2.2], [0, 2, 1], [66, 0, 3.4], [128, 0, 5]] as const) { const x = f.cx + dx * u; at(c, x, g(x) + 3 * u, 1.24 * u, () => soldier(c, m.near, step + ph, pose, t * 4)); }
     ridge(c, w, h, y2, B, 3.7, m.near);
     c.strokeStyle = 'rgba(190,232,206,.5)'; c.lineWidth = 2 * u; c.beginPath(); for (let x = 0; x <= w; x += 8) c.lineTo(x, g(x)); c.stroke();
+  }
+
+  /** Die Rakete steigt langsam über dem Startplatz, davor die Zuschauer. */
+  private launch(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.launch, x = f.cx, z = Math.min(u, gy / 470), up = (96 + 70 * (1 - Math.exp(-t / 9))) * z + Math.sin(t * 1.3) * 2 * z, y = gy - up, s = 0.98 * z, fl = 0.9 + 0.1 * Math.sin(t * 41) + 0.06 * Math.sin(t * 67);
+    blob(c, '#ff6a4a', x + 104 * z, gy - 433 * z, 16 * z, 0.4 + 0.4 * Math.sin(t * 3));
+    c.globalCompositeOperation = 'lighter'; blob(c, '#ff9a4a', x, gy - 10 * u, 420 * u * fl, 0.42); blob(c, '#ffd9a0', x, y + 40 * u, 170 * u * fl, 0.6); c.globalCompositeOperation = 'source-over';
+    // Rauchwalzen zu beiden Seiten
+    for (let i = 0; i < 54; i++) { const k = (hash(i * 2.7) + t * (0.07 + 0.05 * hash(i))) % 1, d = i % 2 ? 1 : -1, e = 1 - (1 - k) ** 2; blob(c, k < 0.3 ? '#ffd2a0' : k < 0.6 ? '#d8b4a8' : '#8d86a6', x + d * (14 + 390 * e * (0.5 + 0.5 * hash(i * 3.9))) * u, gy + 8 * u - (90 * k * hash(i * 5.3) + 8) * u, (24 + 78 * k) * u, 0.62 * Math.min(1, k * 8) * (1 - k)); }
+    // Feuerstrahl
+    for (const [dx, W, L] of [[-25, 9, 0.8], [25, 9, 0.8], [0, 15, 1]] as const) { const len = up * L * fl; for (const [q, col] of [[1, '#ff9440'], [0.66, '#ffd06a'], [0.34, '#fffbe6']] as const) { const g = c.createLinearGradient(0, y, 0, y + len * (0.5 + q * 0.5)); g.addColorStop(0, col); g.addColorStop(1, col + '00'); c.fillStyle = g; c.beginPath(); c.moveTo(x + (dx - W * q * 0.7) * z, y); c.quadraticCurveTo(x + (dx - W * q * 1.9) * z, y + len * 0.4, x + dx * z, y + len * (0.5 + q * 0.5)); c.quadraticCurveTo(x + (dx + W * q * 1.9) * z, y + len * 0.4, x + (dx + W * q * 0.7) * z, y); c.fill(); } }
+    at(c, x, y, s, () => rocket(c, '#f4efe3', '#b9b3ba', '#d9503a'));
+    // Zuschauer
+    for (let r = 0; r < 2; r++) {
+      const k = (0.66 + r * 0.44) * u, by = gy + (52 + r * 44) * u, gap = 34 * k, body = r ? m.near : '#101935', N = Math.ceil(w / gap) + 2;
+      for (let i = 0; i < N; i++) { if (hash(i * 4.3 + r) < 0.16) continue; at(c, (i + 0.6 * hash(i * 3.7 + r * 11) - 0.8) * gap, by - Math.max(0, Math.sin(t * 3.6 + hash(i * 1.9 + r) * 6.3)) * 2 * k, k, () => person(c, body, Math.sin(t * 4 + i * 1.3)), hash(i * 2.7 + r) > 0.5); }
+      c.fillStyle = body; c.fillRect(0, by - 3 * k, w, r ? h : 46 * u);
+    }
+    c.fillStyle = 'rgba(255,190,130,.35)'; c.fillRect(0, gy + 49 * u, w, 1.6 * u);
+  }
+
+  /** Mondfähre, Fahne und zwei Raumfahrer unter der Erde. */
+  private moon(c: Ctx, t: number): void {
+    const { f } = this, { w, h, gy } = f, u = Math.min(f.u, gy / 470), m = MOOD.moon, y1 = gy + 22 * u, B = 15 * u, g = (x: number) => ridgeY(x, y1, B, 0.9);
+    ridge(c, w, h, y1, B, 0.9, '#8d949e');
+    const sh = c.createLinearGradient(0, y1, 0, h); sh.addColorStop(0, 'rgba(12,18,32,0)'); sh.addColorStop(1, 'rgba(12,18,32,.72)'); c.fillStyle = sh; c.fillRect(0, y1, w, h);
+    for (let i = 0; i < 16; i++) { const q = hash(i * 2.9), x = w * hash(i * 1.7 + 3), y = gy + (52 + 170 * q) * u, r = (12 + 46 * q) * u; c.fillStyle = 'rgba(40,48,64,.55)'; c.beginPath(); c.ellipse(x, y, r, r * 0.26, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(226,231,236,.5)'; c.lineWidth = 1.8 * u; c.beginPath(); c.ellipse(x, y, r, r * 0.26, 0, 0.2, 2.9); c.stroke(); }
+    const lx = f.cx + 128 * u, fx = f.cx - 64 * u, ax = fx - 74 * u, bx = f.cx - 260 * u, hop = Math.abs(Math.sin(t * 1.1)) * 13 * u;
+    c.fillStyle = 'rgba(10,15,28,.55)'; for (const [x, W] of [[lx + 44 * u, 150], [fx + 26 * u, 54], [ax + 18 * u, 34], [bx + 18 * u, 32 - hop / u]] as const) { c.beginPath(); c.ellipse(x, g(x) + 14 * u, W * u, 6 * u, 0, 0, 7); c.fill(); }
+    at(c, lx, g(lx) + 13 * u, 1.36 * u, () => lander(c));
+    at(c, fx, g(fx) + 13 * u, 1.05 * u, () => banner(c, '#d9dde0', '#f4efe3', GOLD, 0.6 + Math.sin(t * 0.5) * 0.15)); // ohne Wind steht die Fahne still
+    at(c, ax, g(ax) + 13 * u, 1.3 * u, () => astronaut(c, 0.4, 1)); at(c, bx, g(bx) + 13 * u - hop, 1.12 * u, () => astronaut(c, t * 1.1));
+    // Fußspuren
+    c.fillStyle = 'rgba(38,46,62,.6)'; for (let i = 0; i < 17; i++) { const x = bx + (lx - 60 * u - bx) * (i / 16); c.beginPath(); c.ellipse(x, g(x) + (22 + (i % 2) * 7) * u, 5 * u, 1.9 * u, 0.1, 0, 7); c.fill(); }
+    // Gesteinsbrocken vorn
+    for (const [q, z] of [[0.03, 1.2], [0.2, 0.6], [0.93, 1.5], [0.8, 0.5]]) at(c, w * q, h + 6 * u, z * u, () => { c.fillStyle = m.near; poly(c, -80, 0, -58, -44, -14, -62, 34, -48, 72, 0); c.fillStyle = 'rgba(200,214,226,.24)'; poly(c, -58, -44, -14, -62, 34, -48, -8, -46); });
   }
 
   private vote(c: Ctx, t: number): void {

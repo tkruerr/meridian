@@ -9,11 +9,18 @@ const ICON: Partial<Record<SpaceAct, string>> = { go: 'Factory', rush: 'FastForw
 const ACTS: Record<string, readonly SpaceAct[]> = { offer: ['go', 'rush'], plan: ['go', 'rush'], pad: ['launch', 'test', 'steal', 'joint'], wreck: ['mourn', 'hush', 'halt'] };
 const pct = (v: number): number => Math.round(v * 100);
 const stage = (i: number): string => t('rf_s_' + STAGES[Math.min(3, i)]);
+/** Flugbahn von der Erde zum Mond, u von 0 bis 1, im Bild von 320 mal 92. */
+const path = (u: number, off = 0): [number, number] => [34 * (1 - u) ** 2 + 2 * 108 * u * (1 - u) + 286 * u * u, 64 * (1 - u) ** 2 + 2 * 18 * u * (1 - u) + 38 * u * u + off];
+const ST_ART = ['<path d="M-3-3h6v6h-6zM-9-2h5v4h-5zM4-2h5v4h-5z"/>', '<path d="M-5 5-2.5-5h5L5 5z"/><circle r="1.6" cy="0" class="hole"/>', '<path d="M-2.4-7h4.8V7h-4.8zM-9-5h5.4v3.6H-9zM3.6-5H9v3.6H3.6zM-9 1.4h5.4V5H-9zM3.6 1.4H9V5H3.6z"/>', ''];
 /** Beide Länder auf dem Weg zum Mond, mit einer Marke je Etappe. */
 function tracks(c: WinCtx): string {
-  const { s, esc } = c, x = s.space!;
-  const row = (id: number, who: 'me' | 'foe', n: number) => `<div class="racer"><span>${flag(c, id)}</span><b>${esc(c.name(id))}</b><small>${esc(n ? t('rf_done', { s: stage(n - 1) }) : t('rf_none'))}</small><span class="bar quarters ${who === 'me' ? 'ok' : 'low'}"><i style="width:${pct(spaceTrack(s, who))}%"></i></span></div>`;
-  return `<div class="race">${row(s.player, 'me', x.at)}${x.foe < 0 ? '' : row(x.foe, 'foe', x.foeAt)}</div>`;
+  const { s, esc } = c, x = s.space!, me = spaceTrack(s, 'me'), foe = spaceTrack(s, 'foe'), next = Math.min(3, x.at);
+  const line = (u: number, off: number, cls: string) => u <= 0 ? '' : `<path class="${cls}" d="M${Array.from({ length: 25 }, (_, i) => path(u * i / 24, off).map((v) => v.toFixed(1)).join(' ')).join('L')}"/>`;
+  const stops = STAGES.map((_, i) => { const [a, b] = path((i + 1) / 4); return `<g transform="translate(${a.toFixed(1)} ${b.toFixed(1)})" class="stop${x.at > i ? ' me' : ''}${x.at <= i && x.foeAt > i ? ' foe' : ''}${i === next && x.at < 4 ? ' next' : ''}"><title>${esc(stage(i))}</title><circle r="${i === 3 ? 17 : 11}"/>${i === 3 ? '<g class="crater"><circle cx="-5" cy="-5" r="3.4"/><circle cx="6" cy="3" r="4.4"/><circle cx="-5" cy="8" r="2.2"/></g>' : ST_ART[i]}</g>`; }).join('');
+  const pin = (id: number, u: number, off: number, who: string) => { const [a, b] = path(u, off); return `<span class="pin ${who}" style="left:${(a / 3.2).toFixed(1)}%;top:${(b / 0.92).toFixed(1)}%">${flag(c, id)}</span>`; };
+  const row = (id: number, who: string, n: number) => `<div class="racer ${who}"><span>${flag(c, id)}</span><b>${esc(c.name(id))}</b><small>${esc(n ? t('rf_done', { s: stage(n - 1) }) : t('rf_none'))}</small></div>`;
+  const sky = Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 97 + 13) % 320}" cy="${(i * 53 + 7) % 92}" r="${i % 5 ? 0.6 : 1.1}"/>`).join('');
+  return `<div class="race"><div class="flight"><svg viewBox="0 0 320 92" aria-hidden="true"><g class="sky">${sky}</g><circle class="earth" cx="14" cy="104" r="50"/><g class="grid"><ellipse cx="14" cy="104" rx="21" ry="50"/><path d="M-30 80h88M-36 96h100"/></g>${line(1, 0, 'way')}${x.foe < 0 ? '' : line(foe, 3, 'foe')}${line(me, -3, 'me')}${stops}</svg>${x.foe < 0 ? '' : pin(x.foe, foe, 20, 'foe')}${pin(s.player, me, -20, 'me')}</div>${row(s.player, 'me', x.at)}${x.foe < 0 ? '' : row(x.foe, 'foe', x.foeAt)}</div>`;
 }
 export const spaceCardOpen = (c: WinCtx): boolean => spaceOpen(c.s) && !c.s.space!.shut;
 export function spaceCard(c: WinCtx): string {
