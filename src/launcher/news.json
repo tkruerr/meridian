@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-truppen",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Truppen zum Anfassen",
+      "en": "Troops up close"
+    },
+    "text": {
+      "de": "Zoom heran: Soldaten, Panzer, Geschütze und Schiffe stehen jetzt in den Farben ihres Landes neben ihrem Schild auf der Karte.",
+      "en": "Zoom in: soldiers, tanks, guns and ships now stand on the map beside their counter, in the colours of their country."
+    }
+  },
+  {
     "id": "2026-12-25-wettlauf",
     "date": "2026-12-25",
     "image": "air",

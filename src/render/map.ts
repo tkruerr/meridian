@@ -8,6 +8,7 @@ import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { TerrainLayer } from './terrain';
 import { FROM, bridges, drawRivers, riverLines, type River } from './rivers';
+import { drawTroops } from './troops';
 import { RIVER_NAMES } from '../data/rivers';
 import { drawCityscape, roadNet, type Road } from './cityscape';
 import { SeaLanes, drawLanes } from './sealanes';
@@ -585,6 +586,12 @@ export class MapView {
       // Weltübersicht: nur eigene Truppen, Kriegsgegner und laufende Gefechte
       if (scale < 0.3 && !mine && !a.battle && !(s.player >= 0 && s.warMatrix[s.player * s.countries.length + a.owner])) continue;
       const alpha = a.retreating ? 0.55 : 1;
+      // Aus der Nähe stehen Figuren neben dem Schild, im Gefecht zum Gegner gewandt; ein Stapel zeigt sie einmal
+      if (scale > 2.4 && !this.low && (stacks.get(`${a.owner}|${a.cell}|${a.next}`) ?? 1) > 0) {
+        const to = a.next >= 0 ? a.next : a.cell, foe = a.battle ? s.armies.find((b) => b.battle && b.owner !== a.owner && Math.abs((b.cell % W) - (a.cell % W)) < 2 && Math.abs(Math.floor(b.cell / W) - Math.floor(a.cell / W)) < 2) : undefined;
+        const face = ((foe ? foe.cell : to) % W) < a.cell % W ? -1 : 1;
+        drawTroops(g, a, x, y + r * 0.95, r, Math.min(2, 0.7 + scale * 0.22) / scale, tint(s.countries[a.owner].color, 0.78), ARMY_SIZE, face, !!foe);
+      }
       unitCounter(g, a, x, y, r, s.countries[a.owner].color, mine, alpha, r * scale);
       // Eingegraben: Wall aus Sandsäcken vor dem Schild, dichter mit der Zeit
       if ((a.dig ?? 0) > 0.15 && r * scale >= 5) {
@@ -759,13 +766,14 @@ function drawStrike(g: Graphics, m: Mark, ms: number, u: number, size: number): 
  */
 function unitCounter(g: Graphics, a: Army, x: number, y: number, r: number, col: readonly number[], mine: boolean, alpha: number, px: number): void {
   const w = r * 2.5, h = r * 1.7, l = x - w / 2, t = y - h / 2;
-  const c = (k: number) => (Math.round(col[0] * k) << 16) | (Math.round(col[1] * k) << 8) | Math.round(col[2] * k);
   const edge = mine ? IVORY : INK;
   g.rect(l + r * 0.14, t + r * 0.2, w, h).fill({ color: 0x000000, alpha: 0.28 * alpha });
-  g.rect(l, t, w, h).fill({ color: c(mine ? 0.42 : 0.5), alpha }).stroke({ color: edge, width: Math.max(r * 0.16, (mine ? 1.6 : 1.1) * r / px), alpha });
+  g.rect(l, t, w, h).fill({ color: tint(col, mine ? 0.42 : 0.5), alpha }).stroke({ color: edge, width: Math.max(r * 0.16, (mine ? 1.6 : 1.1) * r / px), alpha });
   if (px < 4.5) return; // aus der Ferne nur das Schild
   glyph(g, a.kind, x, y, r * 0.98, { color: IVORY, alpha });
 }
+
+const tint = (c: readonly number[], k: number) => (Math.round(c[0] * k) << 16) | (Math.round(c[1] * k) << 8) | Math.round(c[2] * k);
 
 /** Sinnbild der Gattung als Silhouette, Breite etwa 1,9 q. */
 function glyph(g: Graphics, kind: Army['kind'], x: number, y: number, q: number, f: { color: number; alpha: number }): void {
