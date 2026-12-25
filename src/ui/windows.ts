@@ -12,6 +12,7 @@ import {
 } from '../sim';
 import { t } from './i18n';
 import { portraitHtml } from './portrait';
+import { medalHtml } from './medal';
 import { leagueHtml } from './league';
 import { shieldHtml } from './shield';
 import { occupationHtml } from './occupation';
@@ -290,7 +291,7 @@ function wonders(c: WinCtx): string {
 
 // ---------- Aufträge und Erfolge ----------
 
-const A_ICON: Record<string, string> = { swords: 'Swords', flag: 'Flag', building: 'Building2', flask: 'FlaskConical', star: 'Star', rocket: 'Rocket', trade: 'ArrowLeftRight', handshake: 'Handshake', crown: 'Crown', heart: 'Heart', ship: 'Ship', tank: 'Truck', plane: 'Plane', eye: 'Eye', globe: 'Earth', medal: 'Medal', coins: 'Coins' };
+export const A_ICON: Record<string, string> = { swords: 'Swords', flag: 'Flag', building: 'Building2', flask: 'FlaskConical', star: 'Star', rocket: 'Rocket', trade: 'ArrowLeftRight', handshake: 'Handshake', crown: 'Crown', heart: 'Heart', ship: 'Ship', tank: 'Truck', plane: 'Plane', eye: 'Eye', globe: 'Earth', medal: 'Medal', coins: 'Coins' };
 
 export const missionName = (id: string, goal: string) => t('mi_' + id, { n: goal });
 function missions(c: WinCtx): string {
@@ -301,7 +302,7 @@ function missions(c: WinCtx): string {
     return `<li>${c.icon('Target')}<span class="grow"><b>${esc(missionName(m.id, fmt(goal)))}</b><small>${esc(fmt(have))} / ${esc(fmt(goal))} · ${esc(t('rw_' + r, { v: fmt(missionGold(s)) }))}</small>${bar(have / Math.max(1e-9, goal), 'ok')}</span>${cmdBtn(c, esc(t('swap')), { t: 'swapMission', i }, wait)}</li>`;
   }).join('');
   const got = ACHIEVEMENTS.filter((a) => c.achieved.has(a.id)).length;
-  const ach = ACHIEVEMENTS.map((a) => { const on = c.achieved.has(a.id); return `<li class="${on ? 'on' : ''}" title="${esc(t('ad_' + a.id))}">${c.icon(A_ICON[a.icon])}<span><b>${esc(t('a_' + a.id))}</b><small>${esc(t('ad_' + a.id))}</small></span></li>`; }).join('');
+  const ach = ACHIEVEMENTS.map((a) => { const on = c.achieved.has(a.id); return `<li class="${on ? 'on' : ''}" title="${esc(t('ad_' + a.id))}">${medalHtml(a.id, a.icon, c.icon(A_ICON[a.icon]), on)}<span><b>${esc(t('a_' + a.id))}</b><small>${esc(t('ad_' + a.id))}</small></span></li>`; }).join('');
   return `${ambitionHtml(c)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3><ul class="rows">${list}</ul>
     <h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3><ul class="ach">${ach}</ul>${hint(c, t('achHint'))}`;
 }

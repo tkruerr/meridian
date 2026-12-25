@@ -438,3 +438,8 @@ body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
 
 /* Staatenbund: Fahnenreihe der Mitglieder */
 .lgflags{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0}.lgflags>span{display:inline-flex}
+
+/* Orden für Erfolge */
+.medal{position:relative;display:inline-block;flex:none;width:46px;height:58px}.medal img{display:block;width:100%;height:100%}
+.medal svg.i,.win ul.ach .medal svg.i{position:absolute;left:15px;top:30px;width:16px;height:16px;color:#5c708c;opacity:1}.medal.on svg.i,.win ul.ach li.on .medal svg.i{color:#fff4d6}
+.win ul.ach li{padding:6px 10px 6px 8px}.win ul.ach li.on{box-shadow:none;background:linear-gradient(90deg,rgba(230,185,63,.13),var(--navy-2) 70%)}
