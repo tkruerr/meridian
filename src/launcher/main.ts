@@ -134,7 +134,7 @@ function render() {
 
   $('news').replaceChildren(...news().map((n, i) => {
     const li = el('li'), b = el('button', 'card');
-    b.append(el('time', '', day(n.date)), el('b', '', n.title[lang()]), el('span', '', n.text[lang()]));
+    b.append(el('time', '', day(n.date)), el('b', '', n.title[lang()]), el('span', '', n.text[lang()]), thumb(n.image));
     b.addEventListener('click', () => { active = i; renderScene(); restartRotation(); });
     li.append(b);
     return li;
@@ -149,6 +149,20 @@ function render() {
 }
 
 // ---------- Szene ----------
+
+const thumbs = new Map<SceneKind, string>();
+/** Kleines Standbild der Szene unter der Meldung, einmal gezeichnet; der Platz dafür entscheidet, ob es zu sehen ist. */
+function thumb(kind: SceneKind): HTMLElement {
+  const box = el('i', 'thumb');
+  if (!thumbs.has(kind)) {
+    const c = document.createElement('canvas');
+    c.width = 640; c.height = 260;
+    new Scene(kind, 640, 260, 1, 0.62, 0.76).draw(c.getContext('2d')!, 6.1);
+    thumbs.set(kind, `url(${c.toDataURL('image/webp', 0.86)})`);
+  }
+  box.style.backgroundImage = thumbs.get(kind)!;
+  return box;
+}
 
 const canvas = $<HTMLCanvasElement>('scene');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches || gfxLevel() === 0;

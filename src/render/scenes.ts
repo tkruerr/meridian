@@ -735,7 +735,7 @@ export class Scene {
     // Kamm im Vordergrund mit Bunker, Geschütz und Trupp im Graben
     const y3 = gy + 86 * u, B = 18 * u, g = (x: number) => ridgeY(x, y3, B, 0.7), body = m.near;
     for (const dx of slim ? [30, 170] : [-40, 130, 300]) { const x = f.cx + dx * u, y = g(x); c.fillStyle = '#050b09'; c.fillRect(x - 1.6 * u, y - 44 * u, 3.2 * u, 48 * u); c.fillStyle = GOLD; poly(c, x - 19 * u, y - 38 * u, x, y - 72 * u, x + 19 * u, y - 38 * u); c.fillStyle = '#10160f'; c.fillRect(x - 1.8 * u, y - 61 * u, 3.6 * u, 12 * u); c.fillRect(x - 1.8 * u, y - 46 * u, 3.6 * u, 3.6 * u); }
-    const bx = slim ? w * 0.2 : Math.max(150 * u, f.cx - 430 * u), bs = slim ? 1 : 1.5, k = shot(t, 6, 1.5); muzzle(c, bx + 100 * bs * u, g(bx) - 114 * bs * u, 1.3 * u, k, 1, m.smoke, (t + 1.5) % 6); at(c, bx, g(bx) + 6 * u, bs * u, () => pillbox(c, body, light, k * 12, k));
+    const bx = slim ? w * 0.2 : Math.max(150 * u, f.cx - 372 * u), bs = slim ? 1 : 1.5, k = shot(t, 6, 1.5); muzzle(c, bx + 100 * bs * u, g(bx) - 114 * bs * u, 1.3 * u, k, 1, m.smoke, (t + 1.5) % 6); at(c, bx, g(bx) + 6 * u, bs * u, () => pillbox(c, body, light, k * 12, k));
     for (const [dx, pose, ph] of [[-196, 1, 0], [-140, 0, 0.35], [215, 1, 0], [262, 1, 0]] as const) { const x = f.cx + dx * u; if (x < bx + 150 * bs * u || x > w + 30 * u) continue; at(c, x, g(x) + 14 * u, 1.3 * u, () => soldier(c, body, ph, pose, t)); if (pose === 1) { const a = ((t + dx * 0.01) % 4) < 1.2 ? shot(t, 0.24, dx * 0.03) : 0; muzzle(c, x + 46 * u, g(x) - 31 * u, 0.24 * u, a, 1, m.smoke, 9); } }
     ridge(c, w, h, y3, B, 0.7, body);
     wire(c, f, Math.max(gy + 118 * u, h - 24 * u)); embers(c, f, t, 26);
@@ -743,7 +743,7 @@ export class Scene {
 
   /** Gesperrte Meerenge: zwei Felsen, dazwischen eine Kette aus Bojen, davor wartende Frachter, dahinter die Kriegsflotte. */
   private strait(c: Ctx, t: number): void {
-    const { f } = this, { w, h, u, gy } = f, m = MOOD.strait, light = 'rgba(255,220,150,.55)', slim = w < h, lx = w * (slim ? 0.16 : 0.2), rx = w * (slim ? 0.98 : 0.93), z = Math.min(u, gy / 560);
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.strait, light = 'rgba(255,220,150,.55)', slim = w < h, lx = w * (slim ? 0.16 : h < 320 ? 0.2 : 0.345), rx = w * (slim ? 0.98 : 0.93), z = Math.min(u, gy / 560);
     bursts(c, f, t, 2, () => gy - 14 * u, 54, 27);
     meridian(c, f);
     // Frachter liegen fest
