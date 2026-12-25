@@ -219,8 +219,9 @@ button.bwide:disabled .art{filter:saturate(.35) brightness(.72)}
 .sound output{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:var(--gold)}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold);margin:0}
-.hist{margin-top:12px}.hist p.hint{margin:0 0 3px}.hist svg{display:block;width:100%;height:48px;background:var(--navy-0);border-radius:2px}.result .hist svg{height:80px}
-.hist .hl{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;color:var(--dim);margin-top:4px}.hist .hl i{display:inline-block;width:10px;height:3px;margin-right:4px;vertical-align:middle}
+.hist{margin-top:14px;display:grid;grid-template-columns:auto minmax(60px,1fr) auto auto;gap:7px 10px;align-items:center;font-size:14px}.hist h3{grid-column:1/-1;margin:0}.hist>div{display:grid;grid-template-columns:subgrid;grid-column:1/-1;align-items:center}.hist>div>span:first-child{color:var(--dim)}.hist b{text-align:right;font-variant-numeric:tabular-nums}.hist em{font-style:normal;font-size:12.5px;text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}.hist em.good{color:var(--good)}.hist em.bad{color:var(--war-ink)}
+.hist .plot{position:relative;height:30px;background:linear-gradient(transparent calc(100% - 1px),var(--line-2) 0)}.hist svg{display:block;width:100%;height:100%;overflow:visible}.hist polyline{fill:none;stroke:var(--k);stroke-width:1.8;stroke-linejoin:round}.hist polygon{fill:var(--k);opacity:.16}.hist .plot i{position:absolute;right:-3px;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--k);box-shadow:0 0 0 2px var(--navy-1)}.hist .land{--k:#e6b93f}.hist .gold{--k:#7fd18b}.hist .army{--k:#8fb7d6}.result .hist .plot{height:42px}
+.side .row.foes{display:grid;grid-template-columns:1fr 1fr}.side .row.foes>button{justify-content:flex-start;text-align:left;min-width:0;gap:9px}.side .row.foes>button:last-child:nth-child(odd){grid-column:1/-1}.row.foes .flag{margin-bottom:2px}.side dl.xp .bar:has([style="width:0%"]){display:none}.side dl.xp .bar{grid-column:1/-1;height:4px;margin:0}
 .chron h3,.replay h3{margin:14px 0 6px}
 .chron ol{max-height:190px;overflow-y:auto;font-size:13px;line-height:1.45}
 .chron li{display:flex;gap:9px;padding:3px 0;border-top:1px solid var(--line)}

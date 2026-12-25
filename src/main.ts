@@ -1857,7 +1857,7 @@ function troopStrip(list: GameState['armies']): string {
 /** Gattung, Erfahrung und General einer einzelnen gewählten Armee. */
 function armyExtra(a: GameState['armies'][number]): string {
   const g = a.gen;
-  return `<dl><dt>${esc(t('u_' + (a.kind ?? 'inf')))}</dt><dd>${esc(t('xp'))} ${Math.round((a.xp ?? 0) * 100)} %</dd></dl>${loreLine(winCtx(), a)}${g ? `<div class="genline">${portraitHtml(g.name, g.trait, generalLevel(g.xp))}<span><b>${esc(g.name)}</b><small>${esc(talents(g))}, ${esc(t('genLevel', { n: generalLevel(g.xp) }))}</small><small class="good">${esc([g.trait, ...(g.extra ?? [])].map((x) => t('gtd_' + x)).join(', '))}</small></span></div>` : generalPicker(winCtx(), a.id)}`;
+  return `<dl class="xp"><dt>${esc(t('xp'))}</dt><dd>${Math.round((a.xp ?? 0) * 100)} %</dd><span class="bar"><i style="width:${Math.round((a.xp ?? 0) * 100)}%"></i></span></dl>${loreLine(winCtx(), a)}${g ? `<div class="genline">${portraitHtml(g.name, g.trait, generalLevel(g.xp))}<span><b>${esc(g.name)}</b><small>${esc(talents(g))}, ${esc(t('genLevel', { n: generalLevel(g.xp) }))}</small><small class="good">${esc([g.trait, ...(g.extra ?? [])].map((x) => t('gtd_' + x)).join(', '))}</small></span></div>` : generalPicker(winCtx(), a.id)}`;
 }
 
 /** Söldner: ohne Rekruten, teuer in Anwerbung und Unterhalt. */
@@ -1943,7 +1943,7 @@ function focusRow(list: { focus?: number; auto?: boolean }[]): string {
   const p = s.player;
   const foes = enemiesOf(s, p).slice(0, 4);
   if (!foes.length) return '';
-  return `<div class="row">${foes.map((e) => `<button data-a="focus" data-v="${e}" aria-pressed="${list.every((a) => a.auto && a.focus === e)}" title="${esc(t('focusHint'))}">${icon('Swords')}${esc(t('focus', { c: name(e) }))}</button>`).join('')}</div>`;
+  return `<div class="row foes">${foes.map((e) => `<button data-a="focus" data-v="${e}" aria-pressed="${list.every((a) => a.auto && a.focus === e)}" title="${esc(t('focusHint'))}">${flagHtml(s.countries[e])}<span>${esc(t('focus', { c: name(e) }))}</span></button>`).join('')}</div>`;
 }
 
 /** Militärische Stärke eines Landes im Vergleich zu dir, als Wort statt einer Kennzahl. */
@@ -1989,7 +1989,7 @@ function sidePanel(): string {
       ${c === p && (st.integrating ?? 0) > 0 ? `<dt title="${esc(t('integrHint'))}">${esc(t('integr'))}</dt><dd title="${esc(t('integrHint'))}">${Math.round((st.integration ?? 0) * 100)} %</dd>` : ''}
       ${c === p ? `<dt title="${esc(upkeepTip(c))}">${esc(t('upkeep'))}</dt><dd class="${st.upkeep > st.income ? 'bad' : ''}" title="${esc(upkeepTip(c))}">${fmt(st.upkeep)}</dd>` : ''}
       ${(k.weary ?? 0) >= 0.01 ? `<dt title="${esc(t('wearyHint'))}">${esc(t('weary'))}</dt><dd class="${(k.weary ?? 0) > 0.5 ? 'bad' : ''}" title="${esc(t('wearyHint'))}">${Math.round((k.weary ?? 0) * 100)} %</dd>` : ''}
-      ${diploRows(c)}${p >= 0 ? treatyRows(winCtx(), c) : ''}${countryRows(winCtx(), c)}</dl>${c === p ? historyChart(false) : ''}`);
+      ${diploRows(c)}${p >= 0 ? treatyRows(winCtx(), c) : ''}${countryRows(winCtx(), c)}</dl>${c === p ? historyChart() : ''}`);
   } else if (started && p >= 0 && !selected.size) {
     out.push(situation());
     out.push(warList());
@@ -2379,35 +2379,29 @@ function rankPanel(): string {
 }
 
 /**
- * Verlauf des eigenen Landes als kleine Kurven (Fläche, Einkommen, Truppen), je zwischen Minimum und Maximum skaliert.
+ * Verlauf des eigenen Landes: je eine Zeile für Fläche, Einkommen und Truppen mit Kurve, heutigem Wert und Veränderung.
  * Daten kommen alle 30 Spieltage aus der Simulation (s.history).
  */
-function historyChart(big: boolean): string {
-  const h = s.history ?? [];
-  const n = h.length / 4;
+function historyChart(): string {
+  const h = s.history ?? [], n = h.length / 4, W = 200, H = 30;
   if (n < 2) return '';
-  const W = big ? 300 : 240, H = big ? 70 : 44;
-  const series: [number, string, string][] = [[1, '#e8c27a', t('cells')], [2, '#7fd18b', t('income')], [3, '#e86f5a', t('army')]];
-  const lines = series.map(([k, col]) => {
+  const series: [number, string, string, (v: number) => string][] = [[1, 'land', t('cells'), (v) => fmt(v)], [2, 'gold', t('fIncome'), (v) => fmt(v / 100)], [3, 'army', t('army'), (v) => fmt(v * 1000)]];
+  const rows = series.map(([k, cls, label, show]) => {
     let max = 1, min = Infinity;
     for (let i = 0; i < n; i++) { max = Math.max(max, h[i * 4 + k]); min = Math.min(min, h[i * 4 + k]); }
     // Kleine Schwankungen nicht übertreiben und ruhige Linien in die Mitte setzen
     const room = Math.max(0, max * 0.15 - (max - min)) / 2;
     min -= room; max += room;
-    const pts = Array.from({ length: n }, (_, i) => `${((i / (n - 1)) * W).toFixed(1)},${(H - 3 - ((h[i * 4 + k] - min) / Math.max(1, max - min)) * (H - 6)).toFixed(1)}`).join(' ');
-    return `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;
-  }).join('');
-  // Veränderung seit Beginn der Aufzeichnung (Truppen ab dem ersten Wert über null, sonst wäre es immer +∞)
-  const change = (k: number): string => {
+    const y = (i: number) => H - 3 - ((h[i * 4 + k] - min) / Math.max(1, max - min)) * (H - 7);
+    const pts = Array.from({ length: n }, (_, i) => `${((i / (n - 1)) * W).toFixed(1)},${y(i).toFixed(1)}`).join(' ');
+    // Veränderung seit Beginn der Aufzeichnung (Truppen ab dem ersten Wert über null, sonst wäre es immer +∞)
     let i0 = 0;
     while (i0 < n - 1 && h[i0 * 4 + k] <= 0) i0++;
-    const a = h[i0 * 4 + k], b = h[(n - 1) * 4 + k];
-    if (a <= 0) return '';
-    const pc = Math.round((b / a - 1) * 100);
-    return ` <b class="${pc > 0 ? 'good' : pc < 0 ? 'bad' : ''}">${pc > 0 ? '+' : pc < 0 ? '−' : '±'}${Math.abs(pc)} %</b>`;
-  };
-  const legend = series.map(([k, col, label]) => `<span><i style="background:${col}"></i>${esc(label)}${change(k)}</span>`).join('');
-  return `<div class="hist"><p class="hint">${esc(t('history', { from: fdate(h[0]) }))}</p><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(t('history', { from: fdate(h[0]) }))}">${lines}</svg><div class="hl">${legend}</div></div>`;
+    const a = h[i0 * 4 + k], b = h[(n - 1) * 4 + k], pc = a > 0 ? Math.round((b / a - 1) * 100) : 0;
+    const change = a > 0 ? `<em class="${pc > 0 ? 'good' : pc < 0 ? 'bad' : ''}">${pc > 0 ? '+' : pc < 0 ? '−' : '±'}${Math.abs(pc)} %</em>` : '<em></em>';
+    return `<div class="${cls}"><span>${esc(label)}</span><span class="plot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${H} ${pts} ${W},${H}"/><polyline points="${pts}" vector-effect="non-scaling-stroke"/></svg><i style="top:${((y(n - 1) / H) * 100).toFixed(1)}%"></i></span><b>${show(b)}</b>${change}</div>`;
+  }).join('');
+  return `<div class="hist"><h3>${esc(t('history', { from: fdate(h[0]) }))}</h3>${rows}</div>`;
 }
 
 /** Bilanz für das Ergebnisfenster: Platz, Fläche gegenüber dem Start, Vasallen, Spieldauer. */
@@ -2433,7 +2427,7 @@ function resultPanel(): string {
   const gname = ch ? challengeName(ch) : t('goal_' + r.goal);
   const text = r.won ? t('wonText', { goal: gname }) : r.resigned ? t('lostText_resigned') : !s.countries[s.player]?.alive ? t('lostText_eliminated') : t('lostText_goal', { goal: gname });
   const alive = s.player >= 0 && s.countries[s.player].alive;
-  return `<div class="saves result ${r.won ? '' : 'lost'}" role="dialog"><div class="reshead">${sceneHtml(r.won ? 'parade' : 'defeat')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(r.won ? t('won') : t('lost'))}</h1><p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>${s.fame?.id ? `<p>${esc(t('fameEnd', { n: t('fa_' + s.fame.id) }))}</p>` : ''}${ch && r.won ? starsHtml(challengeStars(s), (n) => icon(n as keyof typeof ICONS)) + (newBest ? `<p class="hint good">${esc(t('chNew'))}</p>` : '') : ''}</div></div>${alive ? resultStats() : ''}${historyChart(true)}${replayBox()}${chronicleList(40)}
+  return `<div class="saves result ${r.won ? '' : 'lost'}" role="dialog"><div class="reshead">${sceneHtml(r.won ? 'parade' : 'defeat')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(r.won ? t('won') : t('lost'))}</h1><p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>${s.fame?.id ? `<p>${esc(t('fameEnd', { n: t('fa_' + s.fame.id) }))}</p>` : ''}${ch && r.won ? starsHtml(challengeStars(s), (n) => icon(n as keyof typeof ICONS)) + (newBest ? `<p class="hint good">${esc(t('chNew'))}</p>` : '') : ''}</div></div>${alive ? resultStats() : ''}${historyChart()}${replayBox()}${chronicleList(40)}
     <div class="row resrow">${ch ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t('chRetry'))}</button>` : ''}${alive ? `<button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
 }
 
