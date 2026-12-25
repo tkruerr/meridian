@@ -1,15 +1,20 @@
-// Gezeichnete Kriegsszenen für Startbildschirm und Fenster: Panzerschlacht, Seeschlacht, Luftangriff.
+// Gezeichnete Kriegsszenen für Startbildschirm und Fenster: Panzerschlacht, Seeschlacht, Luftangriff, Winterfront, Landung am Strand.
 // Alles entsteht hier aus Pfaden und Verläufen, keine Bilddateien. Hinter jeder Szene steht die Weltkugel des Logos
 // als Sonne oder Mond, mit dem Nullmeridian als goldener Linie durch das ganze Bild.
 
-export const SCENES = ['land', 'sea', 'air'] as const; // Bühne des Startbildschirms
-export type SceneKind = (typeof SCENES)[number] | 'dawn'; // dawn: Morgen nach dem Krieg, für Frieden und Sieg
+export const SCENES = ['land', 'sea', 'air', 'winter', 'beach'] as const; // Bühne des Startbildschirms
+export type SceneKind = (typeof SCENES)[number] | 'dawn' | 'nuke' | 'parade' | 'defeat'; // dawn: Morgen nach dem Krieg, für Frieden; nuke: Atomschlag; parade: Sieg; defeat: Niederlage
 
 interface Mood { sky: [number, string][]; disc: [string, string]; line: string; far: string; mid: string; near: string; haze: string; smoke: string }
 const MOOD: Record<SceneKind, Mood> = {
   land: { sky: [[0, '#0c1830'], [0.4, '#2c3454'], [0.66, '#8d4a44'], [0.84, '#dd7f45'], [1, '#f3bd6b']], disc: ['#fbe6b4', '#ee9a4f'], line: 'rgba(120,44,30,.42)', far: '#7d4646', mid: '#3a2c3f', near: '#0c1423', haze: 'rgba(240,160,90,.34)', smoke: '#1d1a28' },
   sea: { sky: [[0, '#071521'], [0.45, '#12344a'], [0.78, '#3a7083'], [1, '#9dbfbd']], disc: ['#f6f1df', '#b9d3cd'], line: 'rgba(18,58,76,.36)', far: '#33606f', mid: '#17394a', near: '#06131d', haze: 'rgba(170,205,200,.26)', smoke: '#0e222e' },
   air: { sky: [[0, '#0d0f20'], [0.45, '#2b1e38'], [0.75, '#7a2f3a'], [1, '#d9603c']], disc: ['#f7d9a6', '#c95a3d'], line: 'rgba(70,16,30,.42)', far: '#612c3b', mid: '#2e1a2c', near: '#0b0c18', haze: 'rgba(225,96,58,.30)', smoke: '#1a1220' },
+  winter: { sky: [[0, '#101a34'], [0.4, '#34466c'], [0.72, '#8291ae'], [1, '#e3cfcb']], disc: ['#fff6ea', '#e9b9ae'], line: 'rgba(86,72,104,.32)', far: '#7f8eab', mid: '#aebbd0', near: '#101a2c', haze: 'rgba(226,222,232,.40)', smoke: '#2b3650' },
+  beach: { sky: [[0, '#0d1b26'], [0.42, '#26444c'], [0.74, '#7d8a72'], [1, '#e6c37c']], disc: ['#fbedbd', '#e2b566'], line: 'rgba(84,76,36,.36)', far: '#5d7168', mid: '#2c454c', near: '#0b1519', haze: 'rgba(230,206,140,.32)', smoke: '#15252b' },
+  nuke: { sky: [[0, '#120a14'], [0.45, '#43182a'], [0.78, '#a33a2c'], [1, '#f0a24e']], disc: ['#f6c98a', '#b8452f'], line: 'rgba(70,16,20,.42)', far: '#6a2a2c', mid: '#331722', near: '#0d0a12', haze: 'rgba(255,150,70,.42)', smoke: '#1c0f17' },
+  parade: { sky: [[0, '#0b1a38'], [0.45, '#27406e'], [0.78, '#a5785a'], [1, '#f6cf86']], disc: ['#fff3cf', '#f0bc63'], line: 'rgba(120,80,30,.36)', far: '#5b5a72', mid: '#2b3350', near: '#0c1526', haze: 'rgba(255,214,140,.36)', smoke: '#22304e' },
+  defeat: { sky: [[0, '#0d1218'], [0.45, '#262f38'], [0.78, '#4d5860'], [1, '#8a8d88']], disc: ['#c9c9c0', '#8f938f'], line: 'rgba(40,48,54,.36)', far: '#4a545b', mid: '#2a333a', near: '#0b1015', haze: 'rgba(170,178,178,.30)', smoke: '#12171c' },
   dawn: { sky: [[0, '#1c3a5c'], [0.45, '#5b87a0'], [0.78, '#e2c68f'], [1, '#f9e6b8']], disc: ['#fffbe9', '#f7d488'], line: 'rgba(120,96,50,.34)', far: '#8a9c8c', mid: '#4d6b62', near: '#14283a', haze: 'rgba(255,236,190,.42)', smoke: '#e9e2cf' },
 };
 const GOLD = '#e6b93f';
@@ -126,6 +131,57 @@ function heli(c: Ctx, body: string, spin: number): void {
   c.fillRect(-3, -17, 4, 7); poly(c, -4, 3, 8, 3, 8, 7, -12, 7); limb(c, 1.4, -10, 13, 16, 13); limb(c, 1.2, -4, 8, -6, 13); limb(c, 1.2, 9, 8, 11, 13);
   const w = 46 * (0.35 + 0.65 * Math.abs(Math.cos(spin * 6.28)));
   c.globalAlpha *= 0.85; limb(c, 1.6, -1 - w, -17.5, -1 + w, -17.5); c.beginPath(); c.arc(-63, -14, 6, 0, 7); c.lineWidth = 0.8; c.stroke();
+}
+
+/** Raketenwerfer auf Lastwagen, etwa 120 lang; die Rohre zeigen nach rechts oben. */
+function launcher(c: Ctx, body: string, light: string): void {
+  c.fillStyle = body; c.strokeStyle = body; c.lineCap = 'butt';
+  poly(c, -58, -20, 58, -20, 58, -11, -58, -11); poly(c, 28, -20, 28, -45, 47, -45, 57, -31, 58, -20);
+  for (const x of [-42, -20, 40]) { c.beginPath(); c.arc(x, -8, 8.4, 0, 7); c.fill(); }
+  poly(c, -40, -20, -30, -34, -14, -34, -6, -20);
+  c.save(); c.translate(-26, -34); c.rotate(-0.62); c.fillRect(-22, -13, 66, 17);
+  c.strokeStyle = light; c.lineWidth = 0.9; for (const y of [-9, -4.6, -0.2]) { c.beginPath(); c.moveTo(-20, y); c.lineTo(43, y); c.stroke(); } c.restore();
+  c.beginPath(); c.moveTo(28, -45); c.lineTo(47, -45); c.lineTo(57, -31); c.stroke();
+  for (const x of [-42, -20, 40]) { c.beginPath(); c.arc(x, -8, 4.6, 0, 7); c.stroke(); }
+}
+
+/** Verschneite Tanne, 100 hoch. */
+function fir(c: Ctx, body: string, snow: string): void {
+  c.fillStyle = body; c.fillRect(-2.5, -14, 5, 15);
+  for (const [y, b, t] of [[-10, 27, -46], [-34, 21, -70], [-58, 14, -100]]) { c.fillStyle = body; poly(c, -b, y, 0, t, b, y, b * 0.4, y - 4, 0, y + 1, -b * 0.45, y - 4); c.fillStyle = snow; poly(c, 0, t, b, y, b * 0.62, y - 5, b * 0.24, y - 13); }
+}
+
+/** Landungsboot von der Seite, 130 lang, Bugklappe rechts; open 0..1 senkt die Klappe. */
+function landingCraft(c: Ctx, body: string, light: string, open: number): void {
+  c.fillStyle = body; c.strokeStyle = body; c.lineCap = 'butt';
+  poly(c, -64, -30, 48, -30, 58, -2, 50, 8, -58, 8); poly(c, -60, -30, -58, -52, -34, -52, -32, -30); limb(c, 1.4, -47, -52, -47, -82);
+  c.save(); c.translate(56, -2); c.rotate(open * 1.75); c.fillRect(-3, -36, 5, 38); c.restore();
+  c.strokeStyle = light; c.lineWidth = 1; c.beginPath(); c.moveTo(-64, -30); c.lineTo(48, -30); c.moveTo(-58, -52); c.lineTo(-34, -52); c.stroke();
+}
+
+/** Triumphbogen, 190 breit und 170 hoch, mit offenem Durchgang. */
+function arch(c: Ctx, body: string, light: string): void {
+  c.fillStyle = body; c.beginPath();
+  c.moveTo(-95, 0); c.lineTo(-95, -170); c.lineTo(95, -170); c.lineTo(95, 0); c.lineTo(32, 0); c.lineTo(32, -74); c.arc(0, -74, 32, 0, Math.PI, true); c.lineTo(-32, 0); c.closePath();
+  for (const d of [-1, 1]) { c.moveTo(d * 63 + 11, 0); c.lineTo(d * 63 + 11, -44); c.arc(d * 63, -44, 11, 0, Math.PI, true); c.lineTo(d * 63 - 11, 0); c.closePath(); }
+  c.fill('evenodd'); c.fillRect(-101, -176, 202, 8); c.fillRect(-100, -132, 200, 5);
+  c.strokeStyle = light; c.lineWidth = 1.2;
+  for (const y of [-168, -132, -122]) { c.beginPath(); c.moveTo(-95, y); c.lineTo(95, y); c.stroke(); }
+  c.beginPath(); c.arc(0, -74, 36, 0, Math.PI, true); c.stroke();
+  for (const x of [-88, -42, 42, 88]) { c.beginPath(); c.moveTo(x, -4); c.lineTo(x, -118); c.stroke(); }
+  // Viergespann als kleine Figurengruppe auf dem Dach
+  c.fillStyle = body; for (const x of [-22, -8, 6, 20]) { poly(c, x - 5, -176, x - 5, -188, x + 4, -188, x + 7, -197, x + 11, -194, x + 7, -184, x + 6, -176); } poly(c, -38, -176, -36, -204, -29, -204, -27, -176); c.beginPath(); c.arc(-32.5, -208, 4, 0, 7); c.fill();
+}
+
+/** Lange Siegesfahne an einem Mast, 120 hoch. */
+function banner(c: Ctx, body: string, cloth: string, stripe: string, wave: number): void {
+  c.strokeStyle = body; c.lineCap = 'round'; limb(c, 2.6, 0, 0, 0, -122); c.fillStyle = GOLD; c.beginPath(); c.arc(0, -124, 3.4, 0, 7); c.fill();
+  for (const [col, a, b] of [[cloth, 0, 1], [stripe, 0.4, 0.6]] as const) {
+    c.fillStyle = col; c.beginPath();
+    for (let i = 0; i <= 10; i++) c.lineTo(2 + i * 5.4, -118 + 34 * a + Math.sin(wave - i * 0.6) * 0.42 * i);
+    for (let i = 10; i >= 0; i--) c.lineTo(2 + i * 5.4, -118 + 34 * b + Math.sin(wave - i * 0.6) * 0.42 * i);
+    c.closePath(); c.fill();
+  }
 }
 
 /** Panzersperre aus drei Trägern. */
@@ -245,6 +301,19 @@ export class Scene {
       ruins(c, w * 0.86, w + 20, f.gy + 6, f.u * 0.95, 41, m.mid, '#f0a050');
     } else if (kind === 'dawn') {
       ridge(c, w, h, f.gy - 30 * f.u, 60 * f.u, 2.1, m.far); ridge(c, w, h, f.gy + 4 * f.u, 34 * f.u, 4.4, m.mid);
+    } else if (kind === 'winter') {
+      ridge(c, w, h, f.gy - 44 * f.u, 70 * f.u, 3.3, m.far);
+      ruins(c, w * 0.8, w + 20, f.gy + 4, f.u * 0.7, 23, '#6c7a98', '#ffc98a');
+      for (let i = 0; i < 46; i++) { const x = w * hash(i * 1.9 + 4); at(c, x, ridgeY(x, f.gy + 10 * f.u, 18 * f.u, 5.2) + 3 * f.u, (0.34 + 0.4 * hash(i * 3.1)) * f.u, () => fir(c, '#4a5a78', '#c2cddd')); }
+    } else if (kind === 'beach') {
+      ridge(c, w, h, f.gy - 6 * f.u, 26 * f.u, 0.2, m.far);
+    } else if (kind === 'parade') {
+      ruins(c, -20, w * 0.3, f.gy, f.u * 0.5, 12, m.far, '#ffd88a'); ruins(c, w * 0.94, w + 20, f.gy, f.u * 0.5, 31, m.far, '#ffd88a');
+    } else if (kind === 'defeat') {
+      ridge(c, w, h, f.gy - 26 * f.u, 40 * f.u, 0.8, m.far);
+      ruins(c, -20, w * 0.4, f.gy + 4, f.u * 0.75, 63, m.mid, '#5d6a70'); ruins(c, w * 0.82, w + 20, f.gy + 4, f.u * 0.85, 9, m.mid, '#5d6a70');
+    } else if (kind === 'nuke') {
+      ruins(c, -20, w + 20, f.gy, f.u * 0.62, 57, m.far, '#ffc070');
     } else if (kind === 'air') {
       ruins(c, -20, w + 20, f.gy, f.u * 0.72, 71, m.far, '#ffb060');
       ruins(c, -40, w + 20, f.gy + 26 * f.u, f.u * 1.12, 17, m.mid, '#ff9a4a');
@@ -259,7 +328,7 @@ export class Scene {
     const { f } = this;
     c.save(); c.globalAlpha = alpha; c.drawImage(this.back, 0, 0, f.w, f.h); c.restore();
     c.save(); c.lineCap = 'round';
-    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else this.dawn(c, t);
+    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else if (this.kind === 'winter') this.winter(c, t); else if (this.kind === 'beach') this.beach(c, t); else if (this.kind === 'nuke') this.nuke(c, t); else if (this.kind === 'parade') this.parade(c, t); else if (this.kind === 'defeat') this.defeat(c, t); else this.dawn(c, t);
     c.restore();
   }
 
@@ -302,6 +371,151 @@ export class Scene {
     ridge(c, w, h, y2, 30 * u, 0.9, m.near);
     // Mohn im Vordergrund
     for (let i = 0; i < 40; i++) { const x = w * hash(i * 1.3), y = h - (6 + 40 * hash(i * 2.7)) * u, s = Math.sin(t * 1.2 + i) * 2 * u; c.strokeStyle = '#0d1c2a'; limb(c, 1.3 * u, x, h, x + s, y); c.fillStyle = '#d6452f'; c.beginPath(); c.ellipse(x + s, y, 4.4 * u, 3.2 * u, 0, 0, 7); c.fill(); }
+  }
+
+  private winter(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.winter, light = 'rgba(236,240,250,.5)';
+    bursts(c, f, t, 3, () => gy - 30 * u, 62, 19);
+    meridian(c, f);
+    for (const [x, s, q] of [[0.14, 0.9, 3], [0.88, 1.2, 9]]) plume(c, m.smoke, w * x, gy - 26 * u, s * u * 1.2, t, q, 0.5);
+    ridge(c, w, h, gy + 12 * u, 18 * u, 5.2, m.mid);
+    // Panzerkolonne im Schnee
+    for (let i = 0; i < 4; i++) { const x = ((t * 6 + i * 190 * u) % (w + 300 * u)) - 120 * u, y = ridgeY(x, gy + 30 * u, 12 * u, 1.7) + 4 * u; blob(c, '#eef2f8', x - 56 * u, y - 4 * u, 24 * u, 0.6); at(c, x, y, 0.62 * u, () => tank(c, '#34425e', light)); }
+    ridge(c, w, h, gy + 32 * u, 12 * u, 1.7, '#cbd5e3');
+    // Raketenwerfer feuern Salven über das Bild
+    const y2 = gy + 66 * u, B = 22 * u, g = (x: number) => ridgeY(x, y2, B, 2.2), per = 11;
+    for (const [px, off] of [[f.cx - 330 * u, 5.2], [f.cx + 270 * u, 0]]) {
+      if (px < 0 || px > w) continue;
+      const q = (t + off) % per, x0 = px + 11 * u, y0 = g(px) - 94 * u;
+      if (q < 5) for (let i = 0; i < 6; i++) blob(c, '#dfe5ee', px - (70 + i * 26 * Math.min(1, q) + q * 8) * u, g(px) - (8 + i * 5 * Math.min(1, q)) * u, (22 + q * 13 + i * 3) * u, 0.5 * (1 - q / 5));
+      for (let i = 0; i < 8; i++) {
+        const k = q - i * 0.28; if (k < 0 || k > 2.6) continue;
+        const pos = (v: number) => [x0 + v * 360 * u, y0 - (v * 262 - v * v * 40) * u] as const, [x, y] = pos(k);
+        for (let j = 1; j < 12; j++) { const v = k - j * 0.055; if (v > 0) { const [a, b] = pos(v); blob(c, '#e8ebf2', a, b, (3 + j * 1.1) * u, 0.42 * (1 - j / 12) * (1 - k / 2.6)); } }
+        c.globalCompositeOperation = 'lighter'; blob(c, '#ff8a45', x, y, 17 * u, 0.9 * (1 - k / 3)); blob(c, '#fff0c8', x, y, 6 * u, 1 - k / 3); if (k < 0.2) blob(c, '#ff9a50', x0, y0, 80 * u, 0.7 * (1 - k / 0.2)); c.globalCompositeOperation = 'source-over';
+      }
+      at(c, px, g(px) + 4 * u, 1.55 * u, () => launcher(c, m.near, light));
+    }
+    for (const [dx, pose, ph] of [[-128, 0, 0.3], [-72, 1, 0], [-18, 0, 1.8], [40, 2, 0.9], [104, 0, 2.6]]) { const x = f.cx + dx * u; if (x > 0 && x < w) at(c, x, g(x) + 4 * u, 1.2 * u, () => soldier(c, m.near, ph + t * 1.8, pose, t * 5)); }
+    ridge(c, w, h, y2, B, 2.2, '#e6ebf2');
+    const s = c.createLinearGradient(0, y2, 0, Math.min(h, y2 + 210 * u)); s.addColorStop(0, 'rgba(40,58,96,0)'); s.addColorStop(1, 'rgba(18,30,54,.93)'); c.fillStyle = s; c.fillRect(0, y2, w, h - y2);
+    for (const [px, k] of [[0.03, 2.1], [0.1, 1.6], [0.9, 1.9], [0.98, 2.4]]) at(c, w * px, h + 6 * u, k * u, () => fir(c, '#0d1728', '#a9b8cf'));
+    // Schneetreiben in drei Tiefen
+    c.fillStyle = '#fff';
+    for (let i = 0; i < 230; i++) { const d = 0.4 + 1.1 * hash(i * 1.3), x = (hash(i * 7.1) * (w + 80) + t * 34 * d + Math.sin(t * 0.8 + i) * 12) % (w + 40) - 20, y = (hash(i * 3.7) * h + t * 46 * d * Math.max(0.8, u)) % h, r = d * 1.5 * Math.max(0.8, u); c.globalAlpha = 0.3 + 0.35 * d; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+    c.globalAlpha = 1;
+  }
+
+  private nuke(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy, cx } = f, m = MOOD.nuke, x = cx, z = f.r / 235, top = gy - 300 * z, rise = 1 + 0.03 * Math.sin(t * 0.3);
+    meridian(c, f);
+    c.globalCompositeOperation = 'lighter'; blob(c, '#ff7a35', x, gy - 120 * z, 420 * z, 0.45 + 0.05 * Math.sin(t * 2)); c.globalCompositeOperation = 'source-over';
+    // Stiel: aufsteigender Rauch, unten breit, in der Mitte schmal
+    for (let i = 0; i < 44; i++) { const k = (i / 44 + t * 0.03) % 1, q = 30 + 70 * (1 - k) ** 3 + 26 * k ** 4, side = Math.sin(i * 2.4 + t * 0.15); blob(c, i % 3 ? '#5a2024' : '#e0672f', x + side * q * 0.5 * z, gy - k * 280 * z, q * z, i % 3 ? 0.62 : 0.4); }
+    // Staubring am Boden
+    for (let i = 0; i < 30; i++) { const a = i / 30 - 0.5; blob(c, i % 2 ? '#7a3027' : '#3a1820', x + a * 620 * z + Math.sin(t * 0.3 + i) * 8 * z, gy + (4 - 12 * hash(i)) * z, (34 + 26 * hash(i * 3)) * z, 0.55); }
+    // Hut: dunkle Ballen außen, Glut von unten
+    for (let i = 0; i < 60; i++) {
+      const a = i * 2.39996 + t * 0.03, d = Math.sqrt(i / 60), px = x + Math.cos(a) * d * 190 * z * rise, py = top + Math.sin(a) * d * 74 * z - (1 - d) * 40 * z, low = Math.sin(a) * d;
+      blob(c, low > 0.25 ? '#f08a3c' : i % 4 === 0 ? '#a8432c' : '#43181f', px, py, (62 - 18 * d) * z * rise, low > 0.25 ? 0.5 : 0.8);
+    }
+    c.globalCompositeOperation = 'lighter'; blob(c, '#ffb45a', x, top + 62 * z, 130 * z, 0.6); blob(c, '#fff0c8', x, gy - 18 * z, 90 * z, 0.5 + 0.1 * Math.sin(t * 5)); c.globalCompositeOperation = 'source-over';
+    // Ringwolke um den Stiel
+    c.strokeStyle = 'rgba(255,226,190,.42)'; c.lineWidth = 7 * z; c.beginPath(); c.ellipse(x, gy - 176 * z, 128 * z, 15 * z, 0, 0, 7); c.stroke();
+    ruins(c, -40, w + 20, gy + 30 * u, u * 0.95, 88, m.mid, '#ff9a4a');
+    c.fillStyle = m.mid; c.fillRect(0, gy + 29 * u, w, h);
+    const g = (v: number) => ridgeY(v, gy + 66 * u, 18 * u, 1.1);
+    for (const [dx, pose] of [[-300, 0], [-346, 1], [250, 0]]) { const px = cx + dx * u; if (px > 0 && px < w) at(c, px, g(px) + 3 * u, 1.2 * u, () => soldier(c, m.near, 0.4, pose), dx < 0 ? false : true); }
+    ridge(c, w, h, gy + 66 * u, 18 * u, 1.1, m.near);
+    embers(c, f, t, 90);
+  }
+
+  private parade(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.parade, z = f.r / 235;
+    // Lichtsäulen hinter dem Bogen
+    c.globalCompositeOperation = 'lighter';
+    for (const [dx, a0] of [[-260, -0.3], [-150, -0.12], [150, 0.12], [260, 0.3]]) { const L = h * 1.1; c.save(); c.translate(f.cx + dx * u, gy); c.rotate(a0 + Math.sin(t * 0.25 + dx) * 0.08); const g = c.createLinearGradient(0, 0, 0, -L); g.addColorStop(0, 'rgba(255,232,180,.24)'); g.addColorStop(1, 'rgba(255,232,180,0)'); c.fillStyle = g; poly(c, -4 * u, 0, 4 * u, 0, 58 * u, -L, -58 * u, -L); c.restore(); }
+    c.globalCompositeOperation = 'source-over';
+    meridian(c, f);
+    // Feuerwerk
+    c.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 6; i++) {
+      const p = 3.4 + hash(i) * 1.6, v = t / p + hash(i * 3), k = v % 1, n = Math.floor(v) * 2.7 + i * 5.3, x = w * (0.08 + 0.86 * hash(n)), y = gy * (0.14 + 0.4 * hash(n + 0.6)), R = (60 + 60 * hash(n + 1)) * u * (1 - (1 - k) ** 3), col = ['#ffd36b', '#f4efe3', '#ff8a5c'][Math.floor(hash(n + 2) * 3)];
+      if (k < 0.12) blob(c, '#fff0c8', x, y, 34 * u, 0.8 * (1 - k / 0.12));
+      for (let j = 0; j < 26; j++) { const a = (j / 26) * 6.283, q = 0.65 + 0.35 * hash(j + n), px = x + Math.cos(a) * R * q, py = y + Math.sin(a) * R * q + k * k * 34 * u; blob(c, col, px, py, (7 - 4 * k) * u, (1 - k) * 0.95); blob(c, col, x + (px - x) * 0.82, y + (py - y) * 0.82, 4 * u, (1 - k) * 0.5); }
+    }
+    c.globalCompositeOperation = 'source-over';
+    // Staffel mit goldenen und weißen Rauchfahnen
+    const X = ((t * 62) % (w + 1500 * u)) - 200 * u;
+    for (let i = 0; i < 5; i++) { const x = X - Math.abs(i - 2) * 58 * u, y = gy - (392 - (i - 2) * 25) * u, tr = c.createLinearGradient(x - 520 * u, 0, x - 34 * u, 0), col = i % 2 ? '244,239,227' : '230,185,63'; tr.addColorStop(0, `rgba(${col},0)`); tr.addColorStop(1, `rgba(${col},.75)`); c.fillStyle = tr; c.fillRect(x - 520 * u, y - 2.6 * u, 486 * u, 5.2 * u); at(c, x, y, 0.66 * u, () => jet(c, '#101c34')); }
+    at(c, f.cx, gy + 24 * u, 1.42 * z, () => arch(c, m.mid, 'rgba(255,222,160,.55)'));
+    c.fillStyle = m.near; c.fillRect(0, gy + 22 * u, w, h - gy);
+    const road = c.createLinearGradient(0, gy + 22 * u, 0, Math.min(h, gy + 190 * u)); road.addColorStop(0, '#8a6b50'); road.addColorStop(0.35, '#3a3a50'); road.addColorStop(1, m.near); c.fillStyle = road; c.fillRect(0, gy + 22 * u, w, h - gy);
+    for (let i = 0; i < 9; i++) { const x = f.cx + (i - 4) * 172 * z; if (i !== 4 && x > -60 * u && x < w + 20) at(c, x, gy + 40 * u, 1.3 * z, () => banner(c, m.near, i % 2 ? '#2b4a80' : '#e9e0c6', GOLD, t * 3 + i)); }
+    // Marschkolonne und Panzer
+    const step = t * 3.4, span = 74 * u, off = (t * 26 * u) % span, y2 = gy + 86 * u;
+    for (let x = -span + off, i = Math.floor((t * 26 * u) / span); x < w + span; x += span) { const n = Math.round((x - off) / span) - i, v = ((n % 9) + 9) % 9; if (v < 6) for (const d of [0, 1]) at(c, x + d * 30 * u, y2 - d * 9 * u, 1.14 * u, () => soldier(c, m.near, step, v === 2 && !d ? 2 : 0, t * 5)); else if (v === 7) at(c, x, y2, 1.4 * u, () => tank(c, m.near, 'rgba(255,214,140,.6)')); }
+    c.fillStyle = m.near; c.fillRect(0, y2, w, 2.4 * u);
+    // Konfetti
+    for (let i = 0; i < 110; i++) { const d = 0.5 + hash(i * 1.3), x = (hash(i * 7.1) * w + Math.sin(t * 1.1 + i) * 22 * u + t * 9 * d) % w, y = (hash(i * 3.7) * h + t * 34 * d * Math.max(0.7, u)) % h; c.fillStyle = [GOLD, '#f4efe3', '#d2553f'][i % 3]; c.globalAlpha = 0.75; c.save(); c.translate(x, y); c.rotate(t * 2 * d + i); c.fillRect(-2.6 * d * u, -1.4 * d * u, 5.2 * d * u, 2.8 * d * u * Math.abs(Math.sin(t * 3 + i)) + 0.6); c.restore(); }
+    c.globalAlpha = 1;
+  }
+
+  private defeat(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.defeat, light = 'rgba(190,198,198,.4)', y2 = gy + 58 * u, g = (x: number) => ridgeY(x, y2, 24 * u, 3.1);
+    meridian(c, f);
+    for (const [x, s, q] of [[0.1, 1.1, 2], [0.9, 1.3, 7]]) plume(c, m.smoke, w * x, gy - 30 * u, s * u * 1.3, t, q, 0.55);
+    ridge(c, w, h, gy + 16 * u, 16 * u, 4.1, m.mid);
+    // Krähen
+    c.strokeStyle = '#12181d'; for (let i = 0; i < 7; i++) { const a = t * 0.3 + i * 0.9, x = f.cx + Math.cos(a) * (150 + i * 22) * u, y = gy - (250 + 40 * Math.sin(a * 1.3 + i)) * u, q = 8 * u * Math.sin(t * 5 + i * 2); limb(c, 2.4 * u, x - 11 * u, y - q, x, y, x + 11 * u, y - q); }
+    // zerstörter Panzer mit gesenktem Rohr
+    const tx = Math.min(w * 0.84, f.cx + 210 * u);
+    blob(c, '#ff7a35', tx - 6 * u, g(tx) - 54 * u, 40 * u, 0.45 + 0.12 * Math.sin(t * 7)); plume(c, m.smoke, tx - 8 * u, g(tx) - 50 * u, 1.25 * u, t, 5, 0.75);
+    at(c, tx, g(tx) + 8 * u, 1.7 * u, () => tank(c, m.near, light), true, 0.13);
+    // Gewehre mit Helm als Feldgräber, dahinter die gesenkte Fahne
+    for (const [dx, s] of [[-250, 0.95], [-185, 1.1], [-112, 1], [-44, 1.15], [30, 0.95]]) { const x = f.cx + dx * u; if (x < 10) continue; at(c, x, g(x) + 5 * u, s * 1.35 * u, () => { c.fillStyle = m.near; c.strokeStyle = m.near; limb(c, 2.6, 0, 0, 1.5, -40); poly(c, -2.6, -30, 4, -30, 4.6, -43, -1.6, -43); c.beginPath(); c.moveTo(-9, -41); c.quadraticCurveTo(-8, -52, 2, -52); c.quadraticCurveTo(12, -51, 12, -41); c.closePath(); c.fill(); poly(c, -13, 2, -6, -5, 9, -5, 15, 2); }, false, (hash(dx) - 0.5) * 0.16); }
+    const fx = f.cx + 96 * u; at(c, fx, g(fx) + 4 * u, 1.35 * u, () => { c.fillStyle = m.near; c.strokeStyle = m.near; limb(c, 2.4, 0, 0, 14, -84); c.beginPath(); c.moveTo(14, -84); for (let i = 0; i <= 8; i++) c.lineTo(14 - i * 1.7 + Math.sin(t * 1.6 + i) * 0.9, -84 + i * 5.6); c.lineTo(20, -46); c.lineTo(15, -56); c.closePath(); c.fill(); });
+    ridge(c, w, h, y2, 24 * u, 3.1, m.near);
+    for (const px of [0.05, 0.55, 0.96]) at(c, w * px, h - 6 * u, 1.35 * u, () => hedgehog(c, '#05090c'));
+    wire(c, f, h - 22 * u);
+    // Regen
+    c.strokeStyle = 'rgba(200,212,216,.26)'; c.lineWidth = 1.1; c.beginPath();
+    for (let i = 0; i < 170; i++) { const d = 0.6 + 0.8 * hash(i * 1.7), x = (hash(i * 7.3) * (w + 120) + 4000 - t * 120 * d) % (w + 120) - 20, y = (hash(i * 2.9) * h + t * 620 * d) % (h + 30) - 30, L = 20 * d * Math.max(0.7, u); c.moveTo(x, y); c.lineTo(x - L * 0.2, y + L); } c.stroke();
+  }
+
+  private beach(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.beach, light = 'rgba(250,228,170,.5)';
+    bursts(c, f, t, 3, () => gy - 14 * u, 66, 44);
+    meridian(c, f);
+    const water = c.createLinearGradient(0, gy, 0, h); water.addColorStop(0, '#b0b48a'); water.addColorStop(0.3, '#6f8f86'); water.addColorStop(1, '#2b4d53');
+    c.fillStyle = water; c.fillRect(0, gy, w, h - gy);
+    for (let i = 0; i < 50; i++) { const k = hash(i), y = gy + k * k * 60 * u, s = (24 + 100 * k) * u * (0.6 + 0.4 * Math.sin(t * 1.3 + i * 3)); c.fillStyle = `rgba(252,232,180,${0.36 * (1 - k)})`; c.fillRect(f.cx + (hash(i * 3.7) - 0.5) * f.r * (0.8 + k) - s / 2, y, s, 1.6 * u); }
+    // Flotte am Horizont gibt Feuerschutz
+    for (const [px, s, off] of [[0.12, 0.5, 1], [0.46, 0.42, 3.6], [0.9, 0.56, 5.2]]) {
+      const x = w * px, y = gy + 5 * u, a = shot(t, 6.8, off); at(c, x, y, s * u, () => warship(c, m.mid, 'rgba(240,224,170,.3)')); muzzle(c, x + 120 * s * u, y - 37 * s * u, s * u, a, 1, m.smoke, (t + off) % 6.8);
+    }
+    for (let i = 0; i < 4; i++) at(c, ((t * 40 + i * 120 * u) % (w + 800 * u)) - 260 * u, gy - (380 - Math.abs(i - 1) * 32) * u, 0.6 * u, () => jet(c, '#132a30'), false, 0.02);
+    waves(c, f, t, gy + 24 * u, 4 * u, '#7b968a', 1);
+    for (const [px, s, off] of [[0.3, 0.6, 0], [0.72, 0.66, 2], [0.96, 0.6, 4]]) { const x = w * px + Math.sin(t * 0.2 + off) * 16 * u, y = gy + 32 * u + Math.sin(t * 1.1 + off) * 2 * u; at(c, x, y, s * u, () => landingCraft(c, '#2b474c', 'rgba(240,224,170,.35)', 0), false, Math.sin(t * 0.9 + off) * 0.03); blob(c, '#e9eee0', x + 38 * s * u, y + 4 * u, 20 * s * u, 0.45); }
+    waves(c, f, t, gy + 42 * u, 5 * u, '#5f8179', 2);
+    // Wassersäulen von Einschlägen
+    for (let i = 0; i < 3; i++) { const v = t / (4.7 + i) + i * 0.37, k = (v % 1) * 3; if (k > 1) continue; const x = w * (0.1 + 0.8 * hash(Math.floor(v) * 2.3 + i * 5)), hh = Math.sin(k * Math.PI) * (110 + 30 * i) * u; for (let j = 0; j < 9; j++) blob(c, '#eef0e2', x + (hash(j + i) - 0.5) * 16 * u * (j / 4), gy + (44 - (hh / u) * (j / 9)) * u, (15 - j) * u, 0.55 * (1 - k * 0.5)); }
+    // Boote mit offener Klappe, der Trupp watet an Land
+    const y2 = gy + 74 * u, sand = '#b3a271', g = (x: number) => ridgeY(x, gy + 104 * u, 16 * u, 0.7);
+    for (const [bx, off] of [[f.cx - 470 * u, 0], [f.cx - 70 * u, 1.7]]) {
+      const by = y2 + Math.sin(t * 1.2 + off) * 2.4 * u;
+      if (bx > -120 * u) { at(c, bx, by, 1.6 * u, () => landingCraft(c, m.near, light, 1), false, Math.sin(t + off) * 0.015); }
+      for (let i = 0; i < 4; i++) { const k = ((t * 0.045 + i / 4 + off * 0.3) % 1), x = bx + (84 + k * 230) * u, y = by + 14 * u + (g(x) + 4 * u - by - 14 * u) * k; c.globalAlpha = Math.min(1, k * 8, (1 - k) * 8); if (x > 0 && x < w) at(c, x, y, 1.12 * u, () => soldier(c, m.near, t * 3.4 + i * 1.7, 0)); c.globalAlpha = 1; }
+    }
+    waves(c, f, t, gy + 86 * u, 3.4 * u, 'rgba(84,118,110,.94)', 3);
+    // Brandungssaum und Strand
+    c.strokeStyle = 'rgba(236,238,220,.55)'; c.lineWidth = 3 * u; c.beginPath(); for (let x = 0; x <= w + 10; x += 10) c.lineTo(x, g(x) - (5 + 4 * Math.sin(t * 0.9 + x * 0.006)) * u); c.stroke();
+    ridge(c, w, h, gy + 104 * u, 16 * u, 0.7, sand);
+    const dusk = c.createLinearGradient(0, gy + 100 * u, 0, Math.min(h, gy + 270 * u)); dusk.addColorStop(0, 'rgba(24,34,32,0)'); dusk.addColorStop(1, 'rgba(12,20,24,.95)'); c.fillStyle = dusk; c.fillRect(0, gy + 100 * u, w, h);
+    for (const [px, s] of [[0.06, 1.2], [0.17, 0.9], [0.4, 1], [0.76, 0.9], [0.96, 1.5]]) { const x = w * px; at(c, x, g(x) + 6 * u, s * u, () => hedgehog(c, m.near)); }
+    for (const [dx, pose] of [[262, 2], [336, 1]]) { const x = f.cx + dx * u; if (x > 40 && x < w - 20) { const a = pose === 1 && (t + dx) % 4 < 1.2 ? shot(t, 0.23, dx) : 0; at(c, x, g(x) + 10 * u, 1.3 * u, () => soldier(c, m.near, 0.5, pose, t * 5)); if (a) muzzle(c, x + 46 * u, g(x) - 34 * u, 0.4 * u, a, 1, m.smoke, 9); } }
+    wire(c, f, h - 18 * u);
+    embers(c, f, t, 26);
   }
 
   private sea(c: Ctx, t: number): void {
@@ -384,7 +598,7 @@ export class Stage {
   private last = 0;
   private t0 = 0;
   private size = '';
-  private kinds = [...SCENES];
+  private kinds = ((n) => [...SCENES.slice(n), ...SCENES.slice(0, n)])(Math.floor(Math.random() * SCENES.length)); // jeder Start beginnt mit einer anderen Szene
   private still = matchMedia('(prefers-reduced-motion: reduce)');
 
   start(): void {
@@ -402,7 +616,7 @@ export class Stage {
 
   private get(kind: SceneKind, w: number, h: number, k: number): Scene {
     let s = this.scenes.get(kind);
-    if (!s) { const tall = h > w; this.scenes.set(kind, (s = new Scene(kind, w, h, k, tall ? 0.5 : 0.66, tall ? 0.46 : 0.78))); }
+    if (!s) { const tall = h > w; this.scenes.set(kind, (s = new Scene(kind, w, h, k, tall ? 0.5 : 0.66, tall ? 0.4 : 0.78))); }
     return s;
   }
 

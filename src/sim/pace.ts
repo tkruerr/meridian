@@ -1,0 +1,27 @@
+// Spieltempo für den Spieler: Entscheidungen sollen weder im Pulk kommen noch monatelang ausbleiben. Jede Frage an den
+// Spieler wird vermerkt; alles, was warten kann, hält danach Abstand, und nach langer Stille kommt die nächste früher.
+
+import type { GameEvent, GameState } from './types';
+
+export const ASK_GAP = 12, ASK_IDLE = 50, IDLE_PULL = 60;
+
+function asks(e: GameEvent, p: number): boolean {
+  switch (e.type) {
+    case 'dilemma': case 'motion': return true;
+    case 'demand': return e.how === 'new';
+    case 'showdown': case 'need': case 'plot': case 'clash': return ('how' in e ? e.how : e.what) === 'start';
+    case 'chance': return e.how === 'open';
+    case 'cabinet': return e.how === 'affair';
+    case 'agent': return e.how === 'ask' || e.how === 'caught';
+    case 'war': return e.a === p || e.b === p;
+    case 'cityTaken': return e.by === p;
+    default: return false;
+  }
+}
+/** Wurde der Spieler heute etwas gefragt? Läuft mehrmals am Tag, damit auch Fragen vom selben Tag zählen. */
+export function paceStep(s: GameState): void {
+  if (s.player >= 0 && s.events.some((e) => asks(e, s.player))) s.asked = s.day;
+}
+/** Ist seit der letzten Frage genug Zeit vergangen? */
+export const quiet = (s: GameState): boolean => s.day - (s.asked ?? -ASK_GAP) >= ASK_GAP;
+export const idle = (s: GameState): boolean => s.day - (s.asked ?? 0) >= ASK_IDLE;

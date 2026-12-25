@@ -4,6 +4,7 @@
 import { rolePick, roleSummary, roleTag } from './role';
 import { artHtml, headArt, planHtml, techHtml } from './art';
 import { cityView } from './cityview';
+import { snowy } from './season';
 import { flagHtml } from './flags';
 import {
   ACHIEVEMENTS, BUILDINGS, BUILD_SLOTS, COURSE_IDS, COURSES, DRAFT, MAX_LEVEL, MISSILE_MAX, MOTIONS, NUKE_MAX, RES_BUDGET, SPY_OPS, TAX, TECHS, TECH_BY_ID, TRAITS, UNITS, UNIT_KINDS, WONDERS, ARMY_SIZE, NONE,
@@ -15,6 +16,8 @@ import { t } from './i18n';
 import { portraitHtml } from './portrait';
 import { medalHtml } from './medal';
 import { leagueHtml } from './league';
+import { agentHtml } from './agent';
+import { cabinetHtml } from './cabinet';
 import { fameHtml } from './fame';
 import { factionHtml } from './faction';
 import { shieldHtml } from './shield';
@@ -133,7 +136,7 @@ function cities(c: WinCtx): string {
   }).join('');
   // Oben die Ansicht der gewählten Stadt, sonst der Hauptstadt
   const at = own.includes(c.city) ? c.city : own.find((i) => s.cities![i].cell === s.countries[p].capital) ?? own[0], v = s.cities![at];
-  const view = `<figure class="cityhead">${cityView(v, harborCell(s, at) >= 0, esc(v[c.lang]))}<figcaption><b>${esc(v[c.lang])}</b><span>${esc(t('cityPop', { pop: fmt(v.pop * 1000) }))}</span></figcaption></figure>`;
+  const view = `<figure class="cityhead">${cityView(v, harborCell(s, at) >= 0, esc(v[c.lang]), { snow: snowy(s, v.cell) })}<figcaption><b>${esc(v[c.lang])}</b><span>${esc(t('cityPop', { pop: fmt(v.pop * 1000) }))}</span></figcaption></figure>`;
   return `${view}<p>${esc(t('cityCount', { n: own.length, jobs, max: BUILD_SLOTS }))}${(s.stats[p].cityIncome ?? 0) > 0.005 ? ' · ' + esc(t('cityBonus', { v: fmt(s.stats[p].cityIncome!) })) : ''}</p>
     <h3>${esc(t('cityAuto'))}</h3><div class="row">${quick}</div>
     ${roleSummary(c)}<ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${hint(c, t('cityHint'))}`;
@@ -190,7 +193,7 @@ function state(c: WinCtx): string {
     const on = (k.course ?? 'balance') === id;
     return cmdBtn(c, `${planHtml('c_' + id)}<span><b>${esc(t('c_' + id))}</b><small>${esc(fxText(COURSES[id]) || t('fxNone'))}</small></span>`, { t: 'course', id }, on || canCourse(s, p, id) ? '' : cwait || t('bb_gold'), '', 'opt', on);
   }).join('');
-  return `<div class="now"><b>${c.icon('Heart')}${esc(t('stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>${hint(c, t('stabHint'))}${factionHtml(c, fxText)}
+  return `<div class="now"><b>${c.icon('Heart')}${esc(t('stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>${hint(c, t('stabHint'))}${cabinetHtml(c)}${factionHtml(c, fxText)}
     ${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}
     <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}${fameHtml(c)}${shieldHtml(c)}${occupationHtml(c)}`;
 }
@@ -254,7 +257,7 @@ function spy(c: WinCtx): string {
   const chance = target < 0 ? 0 : spyChance(s, p, target);
   // Ohne Ziel trotzdem zeigen, welche Aufträge es gibt
   const ops = target < 0 ? `${hint(c, t('spyNoTarget'))}<ul class="rows">${SPY_OPS.map((op) => `<li>${planHtml('op_' + op)}<span class="grow"><b>${esc(t('op_' + op))}</b><small>${esc(t('opd_' + op))}</small></span></li>`).join('')}</ul>` : `<div class="dossier">${flagHtml(s.countries[target], 'huge')}<div><b>${esc(c.name(target))}</b><span>${esc(t('spyChance', { v: Math.round(chance * 100) }))}</span>${bar(chance, chance >= 0.6 ? 'ok' : chance < 0.4 ? 'low' : '')}<small>${esc(t('techCount'))}: ${s.countries[target].techs?.length ?? 0} · ${esc(t('stab'))}: ${Math.round(s.countries[target].stab ?? 60)}</small></div></div><ul class="rows">${SPY_OPS.map((op) => `<li>${planHtml('op_' + op)}<span class="grow"><b>${esc(t('op_' + op))}</b><small>${esc(t('opd_' + op))}</small></span>${cmdBtn(c, esc(t('spyGo')), { t: 'spy', target, op }, canSpy(s, p, target) ? '' : k.spy ? t('spyRun', { op: t('op_' + k.spy.op), c: c.name(k.spy.target), date: c.fdate(k.spy.done) }) : (k.spyNext ?? 0) > s.day ? t('spyWait', { date: c.fdate(k.spyNext) }) : t('bb_gold'))}</li>`).join('')}</ul>`;
-  return `${body}${hint(c, t('spyIntro', { v: fmt(cost) }))}${pick}${ops}`;
+  return `${body}${agentHtml(c)}${hint(c, t('spyIntro', { v: fmt(cost) }))}${pick}${ops}`;
 }
 
 // ---------- Weltrat ----------

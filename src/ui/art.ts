@@ -99,6 +99,38 @@ const ART: Record<string, (c: Ctx) => void> = {
     const one = (x: number, y: number, k: number, arm: number) => at(c, x, y, k, () => { c.fillStyle = INK; c.beginPath(); c.arc(0, -24, 4.4, 0, 7); c.fill(); poly(c, -6, -19, 6, -19, 5, 2, -5, 2); c.strokeStyle = INK; if (arm) limb(c, 2.6, arm * 5, -17, arm * 10, -31); });
     one(61, 70, 0.78, 0); one(73, 70, 0.7, 1); one(47, 74, 0.8, 1); one(87, 74, 0.8, -1); one(33, 78, 0.9, 1); one(100, 78, 0.9, 0); one(16, 84, 1.05, 1); one(117, 84, 1.05, -1); one(54, 86, 0.95, 0); one(78, 86, 0.95, 1);
   },
+  // Affäre: Schlagzeile mit Blitzlicht
+  headline(c) {
+    sky(c, ['#0c1424', '#1d2a44', '#3b4b69'], false); c.globalCompositeOperation = 'lighter';
+    for (const [x, y, r] of [[14, 20, 16], [118, 30, 20], [104, 10, 9]]) { blob(c, '#fff1cf', x, y, r, 0.75); blob(c, '#ffffff', x, y, r * 0.35, 1); }
+    c.globalCompositeOperation = 'source-over'; c.fillStyle = INK;
+    for (const [x, y] of [[14, 24], [118, 34]]) { c.fillRect(x - 9, y - 4, 18, 12); c.fillRect(x - 3, y - 8, 7, 5); c.beginPath(); c.arc(x, y + 2, 5, 0, 7); c.fill(); c.fillStyle = '#5d7ea0'; c.beginPath(); c.arc(x, y + 2, 2.8, 0, 7); c.fill(); c.fillStyle = INK; poly(c, x - 14, 84, x - 8, y + 6, x + 8, y + 6, x + 14, 84); }
+    at(c, 66, 45, 1, () => {
+      c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(-32, -28, 70, 64); c.fillStyle = '#e9e2cf'; c.fillRect(-35, -31, 70, 66); c.fillStyle = '#cfc6ad'; poly(c, -35, 3, 35, 1, 35, 4, -35, 6);
+      c.fillStyle = INK; c.fillRect(-30, -27, 60, 5); c.fillStyle = '#b3261e'; c.fillRect(-30, -19, 60, 5.5); c.fillRect(-30, -11.5, 41, 5.5);
+      c.fillStyle = '#6d7787'; c.fillRect(-30, -3, 27, 27); c.fillStyle = '#2a3548'; c.beginPath(); c.arc(-16.5, 6, 5, 0, 7); c.fill(); poly(c, -26, 24, -24, 14, -16.5, 11.5, -9, 14, -7, 24); c.fillStyle = INK; c.fillRect(-23, 4, 13, 3.4);
+      c.fillStyle = '#8d8776'; for (let i = 0; i < 8; i++) c.fillRect(2, -3 + i * 3.7, i % 4 === 3 ? 17 : 28, 1.6);
+    }, false, -0.07);
+  },
+  // Große Schlacht: Panzer und Soldaten beider Seiten, dazwischen das Feuer
+  clash(c) {
+    sky(c, ['#120d1a', '#5e2426', '#ee7f3a'], true, 66, 46, 27); ground(c, 72);
+    for (const [x, r] of [[24, 9], [104, 10]]) for (let k = 0; k < 5; k++) blob(c, '#1b1118', x + k * 3, 50 - k * 9, r + k * 2, 0.45);
+    at(c, 82, 10, 0.42, () => jet(c, INK), false, 0.1); at(c, 52, 20, 0.32, () => jet(c, INK), true, -0.1);
+    at(c, 24, 78, 0.72, () => tank(c, INK, RIM)); at(c, 108, 78, 0.72, () => tank(c, INK, RIM), true);
+    c.globalCompositeOperation = 'lighter'; blob(c, '#ff7a35', 66, 62, 25, 1); blob(c, '#ffe7b0', 66, 64, 12, 1); c.globalCompositeOperation = 'source-over';
+    c.fillStyle = '#ffd98a'; for (let i = 0; i < 9; i++) { const a = Math.PI + (i / 8) * Math.PI, r = i % 2 ? 15 : 24; poly(c, 66 + Math.cos(a - 0.1) * 6, 68 + Math.sin(a - 0.1) * 6, 66 + Math.cos(a) * r, 68 + Math.sin(a) * r, 66 + Math.cos(a + 0.1) * 6, 68 + Math.sin(a + 0.1) * 6); }
+    at(c, 48, 84, 0.62, () => soldier(c, INK, 0.6, 0)); at(c, 84, 84, 0.62, () => soldier(c, INK, 1.8, 0), true);
+  },
+  // Agent: Gestalt im Laternenlicht, hinten erleuchtete Fenster
+  agent(c) {
+    sky(c, ['#060a14', '#0f1a2e', '#24385a'], true, 26, 26, 13); c.fillStyle = '#0a1222'; c.fillRect(0, 30, 16, 60); c.fillRect(92, 14, 42, 70); c.fillStyle = '#101c33'; c.fillRect(16, 42, 22, 42);
+    c.fillStyle = GOLD; for (let i = 0; i < 12; i++) if ((i * 7) % 5 < 2) c.fillRect(97 + (i % 4) * 9, 20 + Math.floor(i / 4) * 13, 4, 6);
+    c.fillStyle = 'rgba(255,214,140,.18)'; poly(c, 84, 18, 90, 18, 116, 80, 48, 80); blob(c, '#ffd98a', 86, 18, 16, 0.95);
+    ground(c, 77); c.strokeStyle = INK; limb(c, 2, 74, 80, 74, 14); limb(c, 2, 74, 14, 86, 14); c.fillStyle = INK; poly(c, 81, 14, 91, 14, 94, 19, 78, 19);
+    c.fillStyle = 'rgba(0,0,0,.45)'; poly(c, 58, 78, 66, 78, 30, 84, 14, 84);
+    at(c, 60, 79, 0.98, () => { for (const [d, col] of [[1.2, '#c98f4a'], [0, '#0a101d']] as const) { c.fillStyle = col; c.beginPath(); c.arc(d, -39, 4.6, 0, 7); c.fill(); c.fillRect(-8 + d, -43, 16, 1.9); poly(c, -4.6 + d, -43, -3.8 + d, -48.5, 3.8 + d, -48.5, 4.6 + d, -43); poly(c, -8 + d, -32, -3 + d, -35, 3 + d, -35, 8 + d, -32, 10 + d, -5, -10 + d, -5); c.fillRect(-5 + d, -6, 3.4, 6); c.fillRect(1.6 + d, -6, 3.4, 6); } c.fillStyle = '#3a2a1c'; c.fillRect(8, -15, 11, 8); c.strokeStyle = '#3a2a1c'; limb(c, 1.2, 11.5, -15, 11.5, -17.5); limb(c, 1.2, 11.5, -17.5, 15.5, -17.5); limb(c, 1.2, 15.5, -17.5, 15.5, -15); });
+  },
   chess(c) { sky(c, ['#0f1830', '#3a3350', '#b06a48'], true, 66, 44, 27); for (let i = 0; i < 9; i++) for (let k = 0; k < 2; k++) { c.fillStyle = (i + k) % 2 ? '#22324c' : '#8d7c66'; const a = 6 + i * 13.4, y = 66 + k * 9, w = 13.4 + k * 1.5; poly(c, a - k * 5 + i * k * 1.2, y, a - k * 5 + i * k * 1.2 + w, y, a - (k + 1) * 5 + i * (k + 1) * 1.2 + w + 1.4, y + 9, a - (k + 1) * 5 + i * (k + 1) * 1.2, y + 9); }
     const piece = (x: number, y: number, k: number, col: string, king: boolean) => at(c, x, y, k, () => { c.fillStyle = col; poly(c, -11, 0, 11, 0, 9, -5, 6, -8, 4, king ? -34 : -20, -4, king ? -34 : -20, -6, -8, -9, -5); if (king) { poly(c, -8, -46, -5, -34, 5, -34, 8, -46, 0, -42); c.fillRect(-1.3, -54, 2.6, 11); c.fillRect(-4, -51, 8, 2.6); } else { c.beginPath(); c.arc(0, -25, 6.4, 0, 7); c.fill(); } });
     piece(36, 74, 1, INK, true); piece(16, 72, 0.8, INK, false); piece(98, 74, 1, IVORY, true); piece(118, 72, 0.8, IVORY, false); piece(66, 79, 0.9, GOLD, false); },
@@ -146,7 +178,7 @@ export const planHtml = (id: string): string => artHtml(PLAN_ART[id] ?? '');
 export const techHtml = (id: string): string => artHtml(TECH_ART[id] ?? '');
 /** Bild zum Thema einer Entscheidung oder Krise. */
 const TOPIC: Record<string, string> = {
-  plot: 'plot', need: 'need',
+  agent: 'agent', clash: 'clash', plot: 'plot', need: 'need', cab_eco: 'gold', cab_war: 'barracks', cab_dip: 'summit', cab_affair: 'headline',
   of_alliance: 'summit', of_peace: 'memorial', of_vassal: 'tank', of_tribute: 'gold', of_ultimatum: 'warplan', government: 'trek', sd_border: 'standoff', sd_market: 'port', sd_sphere: 'chess', yearend: 'newyear', we_pirates: 'pirate', we_plague: 'plague', af_won: 'triumph', af_lost: 'fallen', af_draw: 'memorial',
   harvest: 'farm', refugees: 'trek', festival: 'stadium', reform: 'summit', incident: 'inf', trade: 'port', strike: 'crowd', scandal: 'gold', quake: 'quake', startup: 'lab', brain: 'university', oilfind: 'oil',
   olympics: 'stadium', press: 'crowd', veterans: 'memorial', arms: 'missile', border: 'mtn', spyCaught: 'summit', fishing: 'port', dam: 'dam', student: 'university', hacker: 'lab', robots: 'factory', reactor: 'factory',

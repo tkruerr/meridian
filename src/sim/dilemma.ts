@@ -4,7 +4,8 @@
 
 import { ARMY_SIZE } from './balance';
 import { addRelation, allied } from './diplomacy';
-import { atWar } from './state';
+import { IDLE_PULL, idle, quiet } from './pace';
+import { atWar, enemiesOf } from './state';
 import { applyEffect, moreDilemma, MORE_DILEMMAS, type Effect } from './dilemma-more';
 import { LAGE } from './dilemma-lage';
 import { STORY_SHARE, dueSequel, openStory, planSequel, storyDef } from './story';
@@ -95,6 +96,7 @@ export function dilemmaStep(s: GameState): void {
     return;
   }
   s.nextDilemma ??= DILEMMA_FIRST;
+  if (s.cities && !quiet(s)) return; // andere Fragen gehen vor
   const seq = dueSequel(s);
   if (seq) {
     s.dilemma = { ...seq, until: s.day + DILEMMA_DAYS };
@@ -102,7 +104,8 @@ export function dilemmaStep(s: GameState): void {
     s.events.push({ type: 'dilemma', kind: seq.kind, other: seq.other });
     return;
   }
-  if (s.day < s.nextDilemma) return;
+  // Nach langer Ruhe im Frieden kommt die nächste Entscheidung früher
+  if (s.day < s.nextDilemma - (s.cities && idle(s) && !enemiesOf(s, p).length ? IDLE_PULL : 0)) return;
   s.nextDilemma = s.day + DILEMMA_GAP + Math.floor(hash(s.day, p + 3) * DILEMMA_SPREAD);
   const d = pick(s);
   if (!d) return;

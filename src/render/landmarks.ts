@@ -70,13 +70,26 @@ const MARKS: Record<string, (k: Pen) => void> = {
   Kiew: (k) => { k.b(IVORY, 0, 0, 14, 7); for (const [x, y] of [[-5, 7], [5, 7], [0, 9]]) { k.b(IVORY, x, y - 1, 2.6, 2); k.d(GOLD, x, y + 1, 2.3, 4); k.l(GOLD, 0.7, x, y + 5, x, y + 7.4); } },
 };
 
-export const LANDMARK_CITIES = Object.keys(MARKS);
+const BLUE = 0x3f86a6, GLASS = 0x7fb7d6;
+/** Weltwunder stehen neben den größten Städten ihres Landes. */
+const WONDER_MARKS: Record<string, (k: Pen) => void> = {
+  expo: (k) => { k.b(ROCK, 0, 0, 12, 1.6); k.c(GLASS, 0, 9, 8); for (const x of [-3.4, 0, 3.4]) k.l(INK, 0.6, x * 0.6, 1.4, x, 9, x * 0.6, 16.6); k.l(INK, 0.6, -7.6, 6.4, 7.6, 6.4); k.l(INK, 0.6, -7.6, 11.6, 7.6, 11.6); k.p(RED, 0, 17, 5, 18.8, 0, 20.6); },
+  canal: (k) => { k.p(BLUE, -10, 0, 10, 0, 7, 4, -7, 4); for (const x of [-8.6, 8.6]) { k.b(ROCK, x, 0, 3.4, 9); k.b(GOLD, x, 9, 4.2, 1.4); } k.b(BRICK, 0, 3.4, 9, 2.6); k.b(IVORY, -2, 6, 3, 3.4); k.b(GOLD, 2, 6, 3, 1.8); },
+  seedvault: (k) => { k.p(IVORY, -11, 0, 11, 0, 7, 6, -1, 8, -8, 5); k.p(ROCK, -3.6, 0, 3.6, 0, 3.6, 12, 0.6, 13, -3.6, 13); k.b(GLASS, 0, 6.4, 4, 4.6); k.b(INK, 0, 0, 3, 4); },
+  memorial: (k) => { k.b(ROCK, 0, 0, 11, 1.6); k.b(ROCK, 0, 1.6, 7, 1.6); k.p(IVORY, -2, 3.2, 2, 3.2, 1.2, 17, -1.2, 17); k.p(IVORY, -6, 21, -1, 18.4, 1, 18, 6, 22.4, 2.4, 21, 0, 20.4); k.c(GOLD, 0, 10, 1.7); },
+  accelerator: (k) => { k.b(ROCK, 0, 0, 13, 2); k.c(STEEL, 0, 10, 8); k.c(0x14304a, 0, 10, 5.6); k.c(GOLD, 0, 10, 1.8); k.l(GOLD, 0.7, -4, 13, 4, 7); k.l(GOLD, 0.7, -4, 7, 4, 13); },
+  skycity: (k) => { k.p(GLASS, -2.2, 0, 2.2, 0, 1.1, 20, -1.1, 20); k.p(IVORY, -9, 9, 9, 9, 6, 11.4, -6, 11.4); k.p(IVORY, -6.4, 15, 6.4, 15, 4, 17.2, -4, 17.2); k.l(INK, 0.7, 0, 20, 0, 25); for (const x of [-5, 5]) k.b(MINT, x, 11.4, 2, 1.6); },
+  dome: (k) => { k.l(GLASS, 1.1, -11, 0, -10, 7, -6, 13, 0, 15.6, 6, 13, 10, 7, 11, 0); k.b(STEEL, 0, 0, 7, 3); k.p(IVORY, -5, 9.6, -3.6, 4.4, 1.6, 4, 4.6, 7.4); k.l(INK, 0.7, 0, 6, 2.6, 11.4); k.c(RED, 2.8, 11.8, 0.9); },
+  telescope: (k) => { k.b(IVORY, 0, 0, 12, 6); k.d(STEEL, 0, 6, 6.2, 7.4); k.p(INK, 0.4, 8, 3, 7.2, 5, 12.6, 2.6, 13.6); k.l(GOLD, 2, 2, 9, 7.4, 18); },
+};
+
+export const LANDMARK_CITIES = Object.keys(MARKS), WONDER_MODELS = Object.keys(WONDER_MARKS);
 
 interface Brush { fill(color: number): void; line(color: number, w: number): void }
 
 /** Zeichnet mit beliebigem Pinsel (Pixi oder Canvas); Rückgabe ist die Höhe, 0 ohne Wahrzeichen. */
 function paint(g: Pick<Graphics, 'moveTo' | 'lineTo' | 'rect' | 'arc' | 'bezierCurveTo' | 'closePath'> | CanvasRenderingContext2D, brush: Brush, begin: () => void, city: string, x: number, ground: number, u: number): number {
-  const mark = MARKS[city];
+  const mark = MARKS[city] ?? WONDER_MARKS[city];
   if (!mark) return 0;
   let top = 0;
   const see = (y: number) => { top = Math.max(top, y); };

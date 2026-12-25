@@ -9,7 +9,7 @@ const ICON: Record<string, string> = { calm: 'Handshake', buy: 'Coins', fort: 'S
 export function plotCardHtml(c: WinCtx, fold = false): string {
   const { s, esc, fmt } = c, x = s.plot!, days = x.day - s.day, head = plotHead(s), threat = Math.round(s.countries[s.player].threat);
   const wait = esc(JSON.stringify({ t: 'plot', act: 'wait' }));
-  if (fold) return `<button class="offer fold" data-cmd="${wait}">${topicHtml('sd_sphere')}<b>${esc(t('plTitle', { n: days }))}</b>${c.icon('Plus')}</button>`;
+  if (fold) return `<button class="offer fold" data-cmd="${wait}">${topicHtml('plot')}<b>${esc(t('plTitle', { n: days }))}</b>${c.icon('Plus')}</button>`;
   const army = x.members.reduce((n, m) => n + s.stats[m].armyStrength, 0);
   const sub: Record<string, string> = {
     calm: `${signed(-PLOT_CALM_THREAT)} ${t('awThreat')} · ${signed(-PLOT_CALM_STAB)} ${t('awStab')}`,
@@ -17,5 +17,5 @@ export function plotCardHtml(c: WinCtx, fold = false): string {
     fort: `${fxText(PLOT_FORT_FX)} · ${t('plFortSub')}`,
   };
   const btns = (['calm', 'buy', 'fort'] as PlotAct[]).map((a) => { const b = plotBlock(s, a); return `<button data-cmd="${esc(JSON.stringify({ t: 'plot', act: a }))}" ${b ? 'disabled' : ''}>${c.icon(ICON[a])}<span>${esc(t('pl_' + a))}<small>${esc(b === 'used' ? t('plUsed') : `${sub[a]} · ${t('awCost', { v: fmt(plotCost(s, a)) })}`)}</small></span></button>`; }).join('');
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('sd_sphere')}<b>${esc(t('plTitle', { n: days }))}</b><p>${esc(t('plText', { n: threat, max: THREAT_COALITION }))}</p><div class="plotters">${x.members.map((m) => `<button class="link" data-a="pick" data-v="${m}">${flag(c, m)}${esc(c.name(m))}</button>`).join('')}</div><p class="hint">${esc(t('plArmy', { a: fmt(army), b: fmt(s.stats[s.player].armyStrength) }))}</p><div class="aims">${btns}</div><button class="link" data-cmd="${wait}">${esc(t('plWait'))}</button></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('plot')}<b>${esc(t('plTitle', { n: days }))}</b><p>${esc(t('plText', { n: threat, max: THREAT_COALITION }))}</p><div class="plotters">${x.members.map((m) => `<button class="link" data-a="pick" data-v="${m}">${flag(c, m)}${esc(c.name(m))}</button>`).join('')}</div><p class="hint">${esc(t('plArmy', { a: fmt(army), b: fmt(s.stats[s.player].armyStrength) }))}</p><div class="aims">${btns}</div><button class="link" data-cmd="${wait}">${esc(t('plWait'))}</button></div>`;
 }

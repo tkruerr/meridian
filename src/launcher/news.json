@@ -1,5 +1,96 @@
 [
   {
+    "id": "2026-12-25-vasallen-linie",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Vasallen führen",
+      "en": "Lead your vassals"
+    },
+    "text": {
+      "de": "Hohe Abgaben, Truppen, Freiheiten oder enge Bindung: Du legst für jeden Vasallen fest, was er dir bringt und wie treu er bleibt.",
+      "en": "Heavy taxes, troops, freedoms or close ties: decide for each vassal what it gives you and how loyal it stays."
+    }
+  },
+  {
+    "id": "2026-12-25-gipfel",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Gipfeltreffen",
+      "en": "Summits"
+    },
+    "text": {
+      "de": "Lade einen Staatschef ein, triff den richtigen Ton und bitte um Freundschaft, Frieden, Gold oder ein Bündnis. Jeder Ton hat seinen Preis.",
+      "en": "Invite a leader, strike the right tone and ask for friendship, peace, gold or an alliance. Every tone has its price."
+    }
+  },
+  {
+    "id": "2026-12-25-gelegenheit",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Gelegenheiten vor der Haustür",
+      "en": "Opportunities next door"
+    },
+    "text": {
+      "de": "Kaufe Grenzland, nimm Forscher auf oder hilf einem wankenden Nachbarn. Und Entscheidungen kommen gleichmäßiger statt alle auf einmal.",
+      "en": "Buy border land, take in researchers or help a faltering neighbour. And decisions now come evenly instead of all at once."
+    }
+  },
+  {
+    "id": "2026-12-25-schlacht",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Große Schlachten",
+      "en": "Great battles"
+    },
+    "text": {
+      "de": "Treffen zwei starke Heere aufeinander, gibst du den Befehl: Reserven werfen, die Flanke suchen oder geordnet zurückgehen.",
+      "en": "When two strong armies clash, you give the order: commit the reserves, go for the flank or withdraw in good order."
+    }
+  },
+  {
+    "id": "2026-12-25-agent",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Agenten mit Namen",
+      "en": "Agents with a name"
+    },
+    "text": {
+      "de": "Dein bester Kopf im Geheimdienst meldet sich mitten im Auftrag: zugreifen, warten oder tiefer hinein? Und wer auffliegt, braucht dich.",
+      "en": "Your best agent reports in mid-mission: grab it, wait or go deeper? And whoever gets caught needs you."
+    }
+  },
+  {
+    "id": "2026-12-25-bauwerke",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Weltwunder auf der Karte",
+      "en": "Wonders on the map"
+    },
+    "text": {
+      "de": "Fertige Weltwunder stehen jetzt neben den größten Städten ihres Landes. Auf See schlagen Granaten als Wassersäulen ein.",
+      "en": "Finished wonders now stand beside the largest cities of their country. At sea, shells throw up columns of water."
+    }
+  },
+  {
+    "id": "2026-12-25-kabinett",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Dein Kabinett",
+      "en": "Your cabinet"
+    },
+    "text": {
+      "de": "Besetze drei Ämter mit Leuten, die etwas können und eine Schwäche haben. Und entscheide, was bei einer Affäre passiert.",
+      "en": "Fill three posts with people who have a strength and a weakness. And decide what happens when a scandal breaks."
+    }
+  },
+  {
     "id": "2026-12-25-kaperfahrt",
     "date": "2026-12-25",
     "image": "sea",

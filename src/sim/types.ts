@@ -72,6 +72,8 @@ export interface Country {
   building?: { id: ProjectId; done: number }; // laufendes Großprojekt
   nextRally?: number; // frühester Spieltag für „Moral stärken“
   mercRefill?: number; // Spieltag, an dem der Söldnermarkt wieder voll ist
+  rule?: VassalRule; // Vasall des Spielers: wie er geführt wird (vassal.ts)
+  nextRule?: number;
   vassalSince?: number; // Spieltag, seit dem das Land Vasall ist (für die Eingliederung)
   threat: number; // Bedrohung 0…100: steigt durch Eroberung und Kriegserklärungen, sinkt mit der Zeit
   heldForeign?: number; // gehaltenes fremdes Kerngebiet inkl. untergegangener Länder (für Bedrohungsabbau bei Verlusten)
@@ -213,6 +215,19 @@ export interface Army {
   job?: FleetJob; // Auftrag einer Flotte, siehe navy.ts (fehlt = blockieren)
 }
 
+export type PostId = 'eco' | 'war' | 'dip';
+export type MinisterId = 'banker' | 'planner' | 'merchant' | 'scholar' | 'farmer' | 'hawk' | 'mason' | 'drill' | 'admiral' | 'miser' | 'mediator' | 'shadow' | 'tribune' | 'trader' | 'victor';
+export type AffairAct = 'back' | 'drop' | 'hush';
+export interface Cabinet { in: Partial<Record<PostId, { id: MinisterId; name: string; since: number; trouble?: number }>>; n: number; next: number; last?: MinisterId; calm?: number; affair?: { post: PostId; kind: number; until: number } }
+export type SpyTurn = 'safe' | 'stay' | 'deep';
+export type CaughtAct = 'ransom' | 'deny' | 'free';
+/** Bester Kopf im Geheimdienst des Spielers, siehe agent.ts. */
+export interface Agent { name: string; xp: number; n: number; ask?: number; turn?: SpyTurn; caught?: { by: number; until: number } }
+export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
+export type VassalRule = 'normal' | 'tax' | 'levy' | 'free' | 'bind';
+export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
+export type SummitAsk = 'friend' | 'peace' | 'fund' | 'ally';
+export type ChanceId = 'land' | 'weak' | 'brain' | 'arms' | 'vassal';
 export type FleetJob = 'raid' | 'guard';
 export type Stance = 'assault' | 'hold' | 'mobile';
 export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | 'partisans' | 'feint';
@@ -330,6 +345,11 @@ export type GameEvent =
   | { type: 'racePush'; by: number; wonder: string }
   | { type: 'need'; how: 'start' | NeedId; foe: number }
   | { type: 'plot'; what: 'start' | 'join' | 'left' | 'end'; country: number }
+  | { type: 'clash'; how: 'start' | 'reserve' | 'flankWin' | 'flankLose' | 'pull'; foe: number; cell: number }
+  | { type: 'summit'; how: 'start' | 'leave' | 'fail' | SummitAsk; on: number }
+  | { type: 'chance'; how: 'open' | 'a' | 'b'; id: ChanceId; on: number }
+  | { type: 'agent'; how: 'ask' | 'caught' | 'ransom' | 'deny' | 'freed' | 'failed'; name: string; by: number }
+  | { type: 'cabinet'; how: 'in' | 'fired' | 'retired' | 'veteran' | 'affair' | AffairAct | 'leak'; post: PostId; name: string }
   | { type: 'fame'; id: FameId; lvl: number }
   | { type: 'capture'; how: CaptureId; city: number }
   | { type: 'opening'; wonder: string; id: string }
@@ -440,6 +460,16 @@ export interface GameState {
   plot?: { members: number[]; day: number; out?: number[]; done?: string[]; quiet?: boolean }; // Koalition berät sich gegen den Spieler (plot.ts)
   plotNext?: number;
   guardUntil?: number; // Befestigungen gegen die Koalition halten bis dahin
+  clash?: { cell: number; foe: number; until: number }; // große Schlacht, die auf einen Befehl wartet (clash.ts)
+  clashNext?: number;
+  asked?: number; // Tag der letzten Frage an den Spieler (pace.ts)
+  summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number }; // Gipfeltreffen (summit.ts)
+  summitNext?: number;
+  chance?: { id: ChanceId; on: number; until: number }; // Gelegenheit (chance.ts)
+  chanceNext?: number;
+  chanceLast?: ChanceId;
+  agent?: Agent;
+  cabinet?: Cabinet; // Minister des Spielers (cabinet.ts)
   fame?: { p: Partial<Record<FameId, number>>; id?: FameId; lvl?: number }; // Ruf des Herrschers (fame.ts)
   capture?: { city: number; foe: number; until: number; capital?: boolean }; // eroberte Großstadt wartet auf eine Entscheidung (capture.ts)
   captureNext?: number;

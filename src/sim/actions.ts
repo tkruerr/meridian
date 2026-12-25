@@ -54,7 +54,7 @@ import {
 import { cellDistance, neighbor } from './grid';
 import { NAVAL, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
-import type { Army, BuildingId, CityRole, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MotionKind, OccId, OpId, ProjectId, Res, SpyOp, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
+import type { AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { acceptDeal, disarmed, proposeTreaty, type Clause } from './treaty';
 import { answerUltimatum, sendUltimatum } from './ultimatum';
@@ -74,7 +74,7 @@ import { promote } from './career';
 import { answerEvent } from './answer';
 import { setWarAim } from './waraim';
 import { noteEnd, noteLand, setAftermath } from './aftermath';
-import type { AfterId, CaptureId, NeedId, MottoId, WarAimId } from './types';
+import type { AfterId, CaptureId, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -87,6 +87,12 @@ import { cancelTrade, makeDeal, makePact } from './trade';
 import { buyWeapon, strike } from './strikes';
 import { startSpy } from './spy';
 import { lobby, propose, vote } from './council';
+import { setRule } from './vassal';
+import { takeChance } from './chance';
+import { summitAsk, summitInvite, summitLeave, summitSay } from './summit';
+import { settleClash } from './clash';
+import { setTurn, settleCaught } from './agent';
+import { fire, hire, settleAffair } from './cabinet';
 import { setStance, startOp } from './front';
 import { chooseAmbition } from './ambition';
 import { answerPlea, plea } from './plea';
@@ -155,6 +161,18 @@ export type Command =
   | { t: 'demand'; yes: boolean }
   | { t: 'role'; city: number; role: CityRole | '' }
   | { t: 'protect' | 'unprotect'; target: number }
+  | { t: 'hire'; id: MinisterId | '' }
+  | { t: 'fire'; post: PostId }
+  | { t: 'affair'; act: AffairAct }
+  | { t: 'clash'; act: ClashAct }
+  | { t: 'summit'; act: 'invite'; target: number }
+  | { t: 'summit'; act: 'say'; id: SummitTone }
+  | { t: 'summit'; act: 'ask'; id: SummitAsk }
+  | { t: 'summit'; act: 'leave' }
+  | { t: 'rule'; target: number; id: VassalRule }
+  | { t: 'chance'; opt: 0 | 1 | -1 }
+  | { t: 'spyTurn'; turn: SpyTurn }
+  | { t: 'caught'; act: CaughtAct }
   | { t: 'fleetJob'; ids: number[]; job: FleetJob | '' }
   | { t: 'stance'; ids: number[]; stance: Stance | '' }
   | { t: 'op'; op: OpId; ids?: number[]; target?: number }
@@ -248,6 +266,15 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && lobby(s);
     case 'motion':
       return propose(s, who, cmd.kind, cmd.target);
+    case 'hire': return who === s.player && hire(s, cmd.id);
+    case 'fire': return who === s.player && fire(s, cmd.post);
+    case 'affair': return who === s.player && settleAffair(s, cmd.act);
+    case 'clash': return who === s.player && settleClash(s, cmd.act);
+    case 'summit': return who === s.player && (cmd.act === 'invite' ? summitInvite(s, cmd.target) : cmd.act === 'say' ? summitSay(s, cmd.id) : cmd.act === 'ask' ? summitAsk(s, cmd.id) : summitLeave(s));
+    case 'rule': return who === s.player && setRule(s, cmd.target, cmd.id);
+    case 'chance': return who === s.player && takeChance(s, cmd.opt);
+    case 'spyTurn': return who === s.player && setTurn(s, cmd.turn);
+    case 'caught': return who === s.player && settleCaught(s, cmd.act);
     case 'fleetJob': {
       let ok = false;
       if (cmd.job && cmd.job !== 'raid' && cmd.job !== 'guard') return false;
@@ -545,6 +572,7 @@ export function vassalize(s: GameState, v: number, overlord: number): void {
   for (const sub of vassalsOf(s, v)) s.countries[sub].overlord = -1;
   s.countries[v].overlord = overlord;
   s.countries[v].vassalSince = s.day;
+  delete s.countries[v].rule; delete s.countries[v].nextRule;
   // Kriege des Vasallen gegen Partner des Lehnsherrn enden
   for (const e of enemiesOf(s, v)) if (e === overlord || linked(s, overlord, e)) makePeace(s, v, e);
   const k = s.countries[overlord];
