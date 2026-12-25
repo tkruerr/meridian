@@ -4,6 +4,8 @@ import i18next from 'i18next';
 
 const de = {
   newsLook: 'Ein neues Gesicht: Startbildschirm mit Kriegsszenen, neu gezeichnete Karte mit Gebirgen und Meerestiefen, echte Flaggen, Truppenzeichen je Gattung und sichtbare Gefechte.',
+  bl_war: 'Krieg mit {{c}}', bl_warByUs: 'Du hast {{c}} den Krieg erklärt.', bl_warOnUs: '{{c}} hat dir den Krieg erklärt.', bl_capital: '{{city}} ist gefallen', bl_capitalText: 'Deine Truppen halten die Hauptstadt von {{c}}.', bl_lostText: 'Truppen aus {{c}} stehen in deiner Hauptstadt.',
+  bl_peace: 'Frieden mit {{c}}', bl_peaceText: 'Die Waffen schweigen.', bl_nuke: 'Atomschlag gegen {{c}}', bl_nukeText: '{{c}} hat eine Atomwaffe eingesetzt.',
   tagline: 'Echtzeit-Weltstrategie', continue: 'Fortsetzen', newGameSub: '199 Länder, vier Startszenarien', importTitle: 'Spielstand importieren', watchSub: 'Die Computergegner unter sich',
   langHint: 'Switch to English', versionShort: 'Version {{version}}', pickTitle: 'Wähle dein Land', back: 'Zum Startbildschirm', perDay: '{{v}} Gold am Tag', randomPick: 'Zufälliges Land', neighbors: 'Nachbarn',
   title: 'meridian',
@@ -138,7 +140,7 @@ const de = {
   'err_not-a-save': 'Das ist keine Meridian-Spielstanddatei.', err_corrupt: 'Der Spielstand ist beschädigt.',
   err_newer: 'Der Spielstand stammt aus einer neueren Version. Bitte das Spiel aktualisieren.',
   'err_not-found': 'Spielstand nicht gefunden.', 'err_missing-migration': 'Dieser Spielstand kann noch nicht übernommen werden.',
-  sound: 'Einstellungen', pauseTitle: 'Spiel anhalten, wenn …', uiScale: 'Größe der Bedienelemente', colorblind: 'Diplomatiekarte für Rot-Grün-Sehschwäche', pause_war: '… dir jemand den Krieg erklärt', pause_capital: '… deine Hauptstadt fällt', pause_offer: '… ein Angebot kommt', pause_army: '… eine deiner Armeen vernichtet wird',
+  sound: 'Einstellungen', pauseTitle: 'Spiel anhalten, wenn …', uiScale: 'Größe der Bedienelemente', gfx: 'Grafik', gfx_auto: 'Automatisch', gfx_high: 'Voll', gfx_low: 'Einfach', gfxReduced: 'Dein Gerät war zu langsam für die volle Grafik, deshalb ist sie gerade verringert.', colorblind: 'Diplomatiekarte für Rot-Grün-Sehschwäche', pause_war: '… dir jemand den Krieg erklärt', pause_capital: '… deine Hauptstadt fällt', pause_offer: '… ein Angebot kommt', pause_army: '… eine deiner Armeen vernichtet wird',
   ev_autoPause_capital: 'Angehalten: deine Hauptstadt ist gefallen. Leertaste spielt weiter.', ev_autoPause_offer: 'Angehalten: ein Angebot wartet. Leertaste spielt weiter.', ev_autoPause_dilemma: 'Angehalten: eine Entscheidung wartet. Nach deiner Wahl geht es weiter.', ev_autoPause_army: 'Angehalten: eine deiner Armeen wurde vernichtet. Leertaste spielt weiter.',
   vol_master: 'Gesamt', vol_music: 'Musik', vol_sfx: 'Effekte', mute: 'Stumm (Taste M)',
   soundHint: 'Musik und Effekte entstehen live im Browser, ganz ohne Downloads.',
@@ -209,6 +211,8 @@ const de = {
 };
 const en: typeof de = {
   newsLook: 'A new look: a title screen with war scenes, a redrawn map with mountains and ocean depths, real flags, a symbol for each kind of unit and visible battles.',
+  bl_war: 'War with {{c}}', bl_warByUs: 'You declared war on {{c}}.', bl_warOnUs: '{{c}} declared war on you.', bl_capital: '{{city}} has fallen', bl_capitalText: 'Your troops hold the capital of {{c}}.', bl_lostText: 'Troops from {{c}} are in your capital.',
+  bl_peace: 'Peace with {{c}}', bl_peaceText: 'The guns fall silent.', bl_nuke: 'Nuclear strike on {{c}}', bl_nukeText: '{{c}} has used a nuclear weapon.',
   tagline: 'Real-time world strategy', continue: 'Continue', newGameSub: '199 countries, four starting scenarios', importTitle: 'Import a saved game', watchSub: 'The computer players among themselves',
   langHint: 'Auf Deutsch wechseln', versionShort: 'Version {{version}}', pickTitle: 'Choose your country', back: 'To the title screen', perDay: '{{v}} gold per day', randomPick: 'Random country', neighbors: 'Neighbours',
   title: 'meridian',
@@ -343,7 +347,7 @@ const en: typeof de = {
   'err_not-a-save': 'This is not a Meridian save file.', err_corrupt: 'The saved game is damaged.',
   err_newer: 'This saved game is from a newer version. Please update the game.',
   'err_not-found': 'Saved game not found.', 'err_missing-migration': 'This saved game cannot be converted yet.',
-  sound: 'Settings', pauseTitle: 'Pause the game when …', uiScale: 'Interface size', colorblind: 'Diplomacy map for red-green colour blindness', pause_war: '… someone declares war on you', pause_capital: '… your capital falls', pause_offer: '… an offer arrives', pause_army: '… one of your armies is destroyed',
+  sound: 'Settings', pauseTitle: 'Pause the game when …', uiScale: 'Interface size', gfx: 'Graphics', gfx_auto: 'Automatic', gfx_high: 'Full', gfx_low: 'Simple', gfxReduced: 'Your device was too slow for full graphics, so they are currently reduced.', colorblind: 'Diplomacy map for red-green colour blindness', pause_war: '… someone declares war on you', pause_capital: '… your capital falls', pause_offer: '… an offer arrives', pause_army: '… one of your armies is destroyed',
   ev_autoPause_capital: 'Paused: your capital has fallen. Press space to continue.', ev_autoPause_offer: 'Paused: an offer is waiting. Press space to continue.', ev_autoPause_dilemma: 'Paused: a decision is waiting. The game resumes after your choice.', ev_autoPause_army: 'Paused: one of your armies was destroyed. Press space to continue.',
   vol_master: 'Master', vol_music: 'Music', vol_sfx: 'Effects', mute: 'Mute (M key)',
   soundHint: 'Music and effects are generated live in the browser, no downloads needed.',

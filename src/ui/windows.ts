@@ -1,6 +1,7 @@
 // Fenster der Erweiterung: Forschung, Städte, Handel, Staat, Militär, Geheimdienst, Weltrat, Weltwunder, Aufträge.
 // Reine Darstellung aus dem Spielstand. Knöpfe tragen ihren Befehl als data-cmd (siehe main.ts).
 
+import { artHtml } from './art';
 import { flagHtml } from './flags';
 import {
   ACHIEVEMENTS, BUILDINGS, BUILD_SLOTS, COURSE_IDS, COURSES, DRAFT, MAX_LEVEL, MISSILE_MAX, MOTIONS, NUKE_MAX, RES_BUDGET, SPY_OPS, TAX, TECHS, TECH_BY_ID, TRAITS, UNITS, UNIT_KINDS, WONDERS, ARMY_SIZE, NONE,
@@ -202,7 +203,7 @@ function military(c: WinCtx): string {
   const size = Math.min(ARMY_SIZE, Math.max(0, Math.floor(k.manpower))) || ARMY_SIZE;
   const units = UNIT_KINDS.map((u, i) => {
     const why = unitWhy(s, u), cost = recruitCost(s, p, size, u);
-    return `<li>${c.icon(U_ICON[u])}<span class="grow"><b>${esc(t('u_' + u))}</b> <span class="hint">${esc(t('uHave', { n: s.armies.reduce((n, a) => n + (a.owner === p && (a.kind ?? 'inf') === u ? 1 : 0), 0) }))}</span><small>${esc(t('ud_' + u))}</small></span><button data-a="recruitKind" data-v="${i}" ${why || k.treasury < cost ? 'disabled' : ''} title="${esc(why || (k.treasury < cost ? t('bb_gold') : ''))}">${esc(why || `${t('raise')} (${fmt(cost)})`)}</button></li>`;
+    return `<li>${artHtml(u)}<span class="grow"><b>${esc(t('u_' + u))}</b> <span class="hint">${esc(t('uHave', { n: s.armies.reduce((n, a) => n + (a.owner === p && (a.kind ?? 'inf') === u ? 1 : 0), 0) }))}</span><small>${esc(t('ud_' + u))}</small></span><button data-a="recruitKind" data-v="${i}" ${why || k.treasury < cost ? 'disabled' : ''} title="${esc(why || (k.treasury < cost ? t('bb_gold') : ''))}">${esc(why || `${t('raise')} (${fmt(cost)})`)}</button></li>`;
   }).join('');
   const gens = s.armies.filter((a) => a.owner === p && a.gen).map((a) => `<li>${c.icon('Medal')}<button class="link grow" data-a="selArmy" data-v="${a.id}"><b>${esc(a.gen!.name)}</b> <span class="hint">${esc(t('gt_' + a.gen!.trait))}: ${esc(t('gtd_' + a.gen!.trait))}</span></button><span>${esc(t('genLevel', { n: generalLevel(a.gen!.xp) }))}</span></li>`).join('');
   const picked = [...c.armies].map((id) => s.armies.find((a) => a.id === id)).filter((a) => a && a.owner === p);
@@ -214,7 +215,7 @@ function military(c: WinCtx): string {
     const n = w === 'air' ? k.air ?? 0 : w === 'missile' ? k.missiles ?? 0 : k.nukes ?? 0;
     const ready = w === 'air' ? k.airReady ?? 0 : k.msReady ?? 0;
     const no = !n ? t('sb_none') : !war ? t('sb_peace') : ready > s.day ? t('sb_wait', { date: c.fdate(ready) }) : '';
-    return `<li>${c.icon(K_ICON[w])}<span class="grow"><b>${esc(t('k_' + w))}</b> <span class="hint">${count[w]}</span><small>${esc(t('kd_' + w))}</small></span>${cmdBtn(c, esc(b === 'tech' ? why : t('buyW', { v: fmt(weaponCost(s, p, w)) })), { t: 'weapon', kind: w }, why)}${n ? `<button class="war" data-a="aim" data-v="${i}" ${no ? 'disabled' : ''} title="${esc(no)}">${c.icon('Crosshair')}${esc(t(w === 'air' ? 'aimAir' : w === 'missile' ? 'aimMissile' : 'aimNuke'))}</button>` : ''}</li>`;
+    return `<li>${artHtml(w)}<span class="grow"><b>${esc(t('k_' + w))}</b> <span class="hint">${count[w]}</span><small>${esc(t('kd_' + w))}</small></span>${cmdBtn(c, esc(b === 'tech' ? why : t('buyW', { v: fmt(weaponCost(s, p, w)) })), { t: 'weapon', kind: w }, why)}${n ? `<button class="war" data-a="aim" data-v="${i}" ${no ? 'disabled' : ''} title="${esc(no)}">${c.icon('Crosshair')}${esc(t(w === 'air' ? 'aimAir' : w === 'missile' ? 'aimMissile' : 'aimNuke'))}</button>` : ''}</li>`;
   }).join('');
   return `${(k.blockade ?? 0) > 0.005 ? hint(c, t('blockaded', { v: Math.round(k.blockade! * 100) }), 'bad') : ''}<ul class="rows">${units}</ul>${hint(c, t('combined'))}
     <h3>${esc(t('generals', { n: generalCount(s, p), max: generalSlots(s, p) }))}</h3>${gens ? `<ul class="rows">${gens}</ul>` : hint(c, t('genNone'))}${picked.length === 1 && !picked[0]!.gen ? generalPicker(c, picked[0]!.id) : ''}${hint(c, t('genHint'))}
@@ -272,7 +273,7 @@ function wonders(c: WinCtx): string {
       : mine ? `<b>${esc(t('wonderUntil', { date: c.fdate(k.wonder!.done) }))}</b>`
       : cmdBtn(c, esc(t('wonderBuild', { v: cost })), { t: 'wonder', id: w.id }, b ? t('wob_' + b, { tech: t('tech_' + w.tech), v: cost }) : '');
     const note = o < 0 && !mine ? [b === 'tech' ? t('wob_tech', { tech: t('tech_' + w.tech) }) : '', rival ? t('wonderRival', { c: c.name(rival.id) }) : ''].filter(Boolean).join(' · ') : '';
-    return `<li class="${o === p ? 'mine' : ''}">${c.icon('Star')}<span class="grow"><b>${esc(t('wo_' + w.id))}</b><small>${fxHtml(w.fx, c)}</small>${note ? `<small>${esc(note)}</small>` : ''}</span>${right}</li>`;
+    return `<li class="${o === p ? 'mine' : ''}">${artHtml(w.id)}<span class="grow"><b>${esc(t('wo_' + w.id))}</b><small>${fxHtml(w.fx, c)}</small>${note ? `<small>${esc(note)}</small>` : ''}</span>${right}</li>`;
   }).join('');
   return `${hint(c, t('wonderHint'))}<ul class="rows">${rows}</ul>`;
 }

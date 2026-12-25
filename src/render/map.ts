@@ -7,6 +7,8 @@ import { NONE, ARMY_SIZE, cityAt, type Army, type GameState, type StrikeKind } f
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { TerrainLayer } from './terrain';
+import { drawCityscape, roadNet, type Road } from './cityscape';
+import { gfxLevel } from './quality';
 
 export const CELL = 8; // Weltkoordinaten pro Zelle
 /** Kartenansichten, in der Reihenfolge der Taste L. */
@@ -18,6 +20,8 @@ export const RES_COLORS: RGB[] = [[242, 201, 76], [40, 40, 48], [196, 98, 66], [
 export const HEAT: RGB[] = [[196, 72, 62], [226, 196, 110], [84, 166, 112]]; // niedrig, mittel, hoch
 const CITY_ZOOM = 0.42; // ab hier erscheinen Städte
 const CITY_NAME_ZOOM = 1;
+const SKYLINE_ZOOM = 1.7; // ab hier Stadtbilder statt Punkte
+const ROAD_ZOOM = 0.9;
 const MAX_CITY_NAMES = 70;
 /** Kleinste gezeigte Stadt (Tsd. Einwohner) je nach Zoom. */
 const minCityPop = (scale: number) => (scale < 0.7 ? 4000 : scale < 1.1 ? 1500 : 0);
@@ -56,7 +60,11 @@ export class MapView {
   private markG = new Graphics();
   private badges = new Container();
   private badgePool: Text[] = [];
-  private marks: { x: number; y: number; t: number; kind?: StrikeKind }[] = [];
+  private marks: Mark[] = [];
+  private roads: Road[] | null = null;
+  private roadG = new Graphics();
+  private roadKey = '';
+  private low = false;
   private cityG = new Graphics();
   private cityLabels = new Container();
   private cityPool: Text[] = [];
@@ -84,7 +92,7 @@ export class MapView {
   private worldW = 0;
 
   async init(host: HTMLElement, s: GameState): Promise<void> {
-    await this.app.init({ resizeTo: host, background: '#122b40', antialias: true, preference: 'webgl', resolution: Math.min(2, window.devicePixelRatio || 1), autoDensity: true });
+    await this.app.init({ resizeTo: host, background: '#122b40', antialias: true, preference: 'webgl', resolution: this.resolution(), autoDensity: true });
     host.appendChild(this.app.canvas);
     const worldW = s.W * CELL, worldH = s.H * CELL;
     this.worldW = s.W;
@@ -97,9 +105,20 @@ export class MapView {
 
     this.land = new TerrainLayer(s, CELL);
     this.seaLabels.alpha = 0.5;
-    this.viewport.addChild(this.land.mesh, this.seaLabels, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG);
+    this.viewport.addChild(this.land.mesh, this.seaLabels, this.roadG, this.cityG, this.ringG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.markG);
+    this.applyQuality();
     this.viewport.fit(true, worldW * 0.86, worldH * 0.6);
     this.viewport.moveCenter(worldW * 0.52, worldH * 0.36);
+  }
+
+  private resolution(): number { return Math.min(gfxLevel() === 2 ? 2 : 1, window.devicePixelRatio || 1); }
+  /** Grafikstufe übernehmen (Auflösung, einfacher Shader, weniger Beiwerk). */
+  applyQuality(): void {
+    const res = this.resolution();
+    if (this.app.renderer.resolution !== res) this.app.renderer.resize(this.app.screen.width, this.app.screen.height, res);
+    this.low = gfxLevel() === 0;
+    this.land.simple = this.low;
+    this.roadKey = this.cityKey = '-';
   }
 
   /** Übersicht für die Länderwahl; hochkant füllt die Karte die Höhe, statt als schmaler Streifen zu enden. */
@@ -132,6 +151,7 @@ export class MapView {
     this.land.time = (performance.now() / 1000) % 1000;
     this.drawSeaNames();
     this.scaleLabels();
+    this.drawRoads(s);
     this.drawCities(s);
     this.drawRings();
     this.drawArmies(s, selectedArmies);
@@ -142,9 +162,30 @@ export class MapView {
   /** Ansichten, deren Farben sich mit der Zeit ändern (alle 10 Tage neu). */
   private timed(): boolean { return this.mode === 'diplomacy' || this.mode === 'stability' || this.mode === 'tech'; }
 
-  /** Einschlag eines Fernschlags. */
-  markBlast(cell: number, kind: StrikeKind, W = this.worldW): void {
-    this.marks.push({ x: ((cell % W) + 0.5) * CELL, y: (Math.floor(cell / W) + 0.5) * CELL, t: performance.now(), kind });
+  /** Fernschlag: Flugbahn vom Startort, dann der Einschlag. shot: kurz vor dem Ziel abgefangen. */
+  markBlast(cell: number, kind: StrikeKind, from = -1, shot = false): void {
+    const W = this.worldW, [x, y] = center(cell, W);
+    let fx = x, fy = y;
+    if (from >= 0) { [fx, fy] = center(from, W); if (Math.abs(fx - x) > (W * CELL) / 2) fx += fx < x ? W * CELL : -W * CELL; }
+    const flight = from >= 0 && from !== cell ? (kind === 'air' ? 1100 : 1400) : 0;
+    this.marks.push({ x, y, fx, fy, flight, t: performance.now(), kind, shot });
+  }
+
+  /** Straßen zwischen benachbarten Städten, einmal berechnet. */
+  private drawRoads(s: GameState): void {
+    const scale = this.viewport.scale.x, on = !!s.cities && scale >= ROAD_ZOOM && !this.low && this.mode !== 'resources';
+    const key = on ? String(scale) : '';
+    if (key === this.roadKey) return;
+    this.roadKey = key;
+    const g = this.roadG;
+    g.clear();
+    if (!on) return;
+    this.roads ??= roadNet(s, CELL);
+    const u = 1 / scale, a = Math.min(1, (scale - ROAD_ZOOM) / 0.8);
+    for (const [color, width, alpha] of [[INK, 3.4, 0.2], [0xe9dfc6, 1.5, 0.42]] as const) {
+      for (const [x0, y0, mx, my, x1, y1] of this.roads) g.moveTo(x0, y0).quadraticCurveTo(mx, my, x1, y1);
+      g.stroke({ color, width: width * u, alpha: alpha * a, cap: 'round' });
+    }
   }
 
   /** Reichweitenkreise für die Zielwahl (Radius in Zellen). */
@@ -181,7 +222,9 @@ export class MapView {
     const show = !!s.cities && scale >= CITY_ZOOM, dep = !!s.deposits && (this.mode === 'resources' || scale >= 1.1);
     const lang = document.documentElement.lang === 'en' ? 'en' : 'de';
     // Bauten und Besitz ändern sich selten: alle 5 Tage oder beim Zoomen neu
-    const key = show || dep ? `${scale}|${s.ownerVersion}|${Math.floor(s.day / 5)}|${this.mode}|${s.player}` : '';
+    const skyline = show && scale >= SKYLINE_ZOOM && !this.low;
+    const vb = skyline ? this.viewport.getVisibleBounds() : null, pad = vb ? Math.max(vb.width, vb.height) * 0.3 : 0, pan = pad * 0.6;
+    const key = show || dep ? `${scale}|${s.ownerVersion}|${Math.floor(s.day / 5)}|${this.mode}|${s.player}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
     if (key !== this.cityKey) {
       this.cityKey = key;
       const g = this.cityG, u = 1 / scale;
@@ -199,6 +242,10 @@ export class MapView {
           const q = (c.pop >= 5000 ? 3 : 2.2) * u;
           const mine = o === s.player;
           const own = mine ? GOLD : IVORY;
+          if (vb) {
+            if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) drawCityscape(g, c, x, y, u * Math.min(1.9, 0.85 + scale * 0.22), cap, own);
+            continue;
+          }
           if (c.b.fort) g.rect(x - q * 2, y - q * 2, q * 4, q * 4).stroke({ color: INK, width: (0.8 + 0.5 * c.b.fort) * u, alpha: 0.8 });
           if (cap) g.star(x, y, 5, q * 2.3, q * 1.05).fill({ color: own }).stroke({ color: INK, width: 1.2 * u });
           else g.circle(x, y, q).fill({ color: mine && c.job ? GOLD : IVORY }).stroke({ color: INK, width: 1.2 * u });
@@ -247,21 +294,15 @@ export class MapView {
   private drawMarks(): void {
     if (!this.marks.length && !this.markG.visible) return;
     const now = performance.now();
-    this.marks = this.marks.filter((m) => now - m.t < (m.kind === 'nuke' ? 2600 : m.kind ? 1100 : 600));
+    this.marks = this.marks.filter((q) => now - q.t < (q.flight ?? 0) + (q.shot ? 700 : q.kind === 'nuke' ? 4200 : q.kind ? 1700 : 600));
     const g = this.markG;
     g.clear();
     g.visible = this.marks.length > 0;
     const scale = this.viewport.scale.x;
-    for (const m of this.marks) {
-      if (m.kind) {
-        // Einschlag: Feuerball, der verblasst, dazu eine Druckwelle; Atomwaffen größer und länger
-        const big = m.kind === 'nuke', k = (now - m.t) / (big ? 2600 : 1100), q = (big ? 60 : 20) / Math.sqrt(scale);
-        g.circle(m.x, m.y, q * Math.sqrt(k)).fill({ color: big ? 0xfff0c0 : 0xffa040, alpha: 0.75 * (1 - k) });
-        g.circle(m.x, m.y, q * 1.7 * k).stroke({ color: FIRE, width: 3 / scale, alpha: 1 - k });
-        continue;
-      }
-      const k = (now - m.t) / 600;
-      g.circle(m.x, m.y, (4 + 14 * k) / Math.sqrt(scale) * 2).stroke({ color: GOLD, width: 2 / scale, alpha: 1 - k });
+    for (const q of this.marks) {
+      if (q.kind) { drawStrike(g, q, now - q.t, 1 / scale, Math.min(1.6, 0.7 + scale * 0.4)); continue; }
+      const k = (now - q.t) / 600;
+      g.circle(q.x, q.y, (4 + 14 * k) / Math.sqrt(scale) * 2).stroke({ color: GOLD, width: 2 / scale, alpha: 1 - k });
     }
   }
 
@@ -275,7 +316,7 @@ export class MapView {
     let shown = 0;
     for (const f of this.fights) {
       if (f.x < b.x || f.y < b.y || f.x > b.x + b.width || f.y > b.y + b.height) continue;
-      if (++shown > 60) break;
+      if (++shown > (this.low ? 12 : 60)) break;
       const u = (f.big ? 1.9 : 1.25) * Math.min(1.15, 0.55 + scale * 0.5) / scale, seed = f.x * 0.37 + f.y * 0.73;
       if (still) { g.star(f.x, f.y, 8, 9 * u, 4 * u).fill({ color: FIRE }).stroke({ color: 0xffd9a0, width: 1.2 * u }); continue; }
       for (let i = 0; i < 2; i++) {
@@ -424,6 +465,7 @@ export class MapView {
     const stacks = new Map<string, number>();
     for (const a of s.armies) { const k = `${a.owner}|${a.cell}|${a.next}`; stacks.set(k, (stacks.get(k) ?? 0) + 1); }
     let badge = 0;
+    const marches = new Set<string>(); // gleicher Weg: nur ein Pfeil
     for (const a of s.armies) {
       const [x, y] = armyPos(s, a.cell, a.next, a.progress, W);
       const r = armyRadius(a.strength, scale) * (scale < 0.32 && a.owner !== s.player ? 0.72 : 1); // in der Weltübersicht treten fremde Truppen zurück
@@ -465,21 +507,10 @@ export class MapView {
       }
       if (sel.has(a.id)) {
         this.selG.roundRect(x - r * 1.6, y - r * 1.2, r * 3.2, r * 2.9, r * 0.25).stroke({ color: GOLD, width: 2 / scale });
-        if (a.next >= 0) {
-          this.selG.moveTo(x, y);
-          let px = x, ex = x, ey = y, fx = x, fy = y;
-          for (const c of [a.next, ...a.path]) {
-            let cx = (c % W + 0.5) * CELL;
-            if (Math.abs(cx - px) > (W * CELL) / 2) cx += cx < px ? W * CELL : -W * CELL;
-            fx = ex; fy = ey; ex = cx; ey = (Math.floor(c / W) + 0.5) * CELL;
-            this.selG.lineTo(ex, ey);
-            px = cx;
-          }
-          this.selG.stroke({ color: GOLD, width: 2.2 / scale, alpha: 0.9, cap: 'round', join: 'round' });
-          // Pfeilspitze am Ziel
-          const w = Math.atan2(ey - fy, ex - fx), q = 9 / scale;
-          this.selG.poly([ex + Math.cos(w) * q, ey + Math.sin(w) * q, ex + Math.cos(w + 2.4) * q, ey + Math.sin(w + 2.4) * q, ex + Math.cos(w - 2.4) * q, ey + Math.sin(w - 2.4) * q]).fill({ color: GOLD });
-        }
+        if (a.next >= 0) marchArrow(this.selG, pathOf(a, x, y, W), 1 / scale, true);
+      } else if (mine && a.next >= 0 && scale > 0.6 && !a.battle && !this.low) {
+        const k = `${a.cell}|${a.path[a.path.length - 1] ?? a.next}`;
+        if (!marches.has(k)) { marches.add(k); marchArrow(this.selG, pathOf(a, x, y, W), 1 / scale, false); }
       }
     }
     // Schlachten merken; drawFights lässt sie in jedem Bild aufblitzen
@@ -499,6 +530,113 @@ export class MapView {
       }
     }
     for (let k = badge; k < this.badgePool.length; k++) this.badgePool[k].visible = false;
+  }
+}
+
+interface Mark { x: number; y: number; t: number; kind?: StrikeKind; fx?: number; fy?: number; flight?: number; shot?: boolean }
+const center = (cell: number, W: number): [number, number] => [((cell % W) + 0.5) * CELL, (Math.floor(cell / W) + 0.5) * CELL];
+
+/** Marschweg als Punkte, über die Datumsgrenze hinweg fortlaufend und mit runden Ecken. */
+function pathOf(a: Army, x: number, y: number, W: number): number[] {
+  let p = [x, y], px = x;
+  for (const c of [a.next, ...a.path]) {
+    let [cx, cy] = center(c, W);
+    if (Math.abs(cx - px) > (W * CELL) / 2) cx += cx < px ? W * CELL : -W * CELL;
+    p.push(cx, cy); px = cx;
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    const q = [p[0], p[1]];
+    for (let i = 0; i + 3 < p.length; i += 2) q.push(p[i] * 0.75 + p[i + 2] * 0.25, p[i + 1] * 0.75 + p[i + 3] * 0.25, p[i] * 0.25 + p[i + 2] * 0.75, p[i + 1] * 0.25 + p[i + 3] * 0.75);
+    q.push(p[p.length - 2], p[p.length - 1]);
+    p = q;
+  }
+  return p;
+}
+
+/** Marschpfeil wie auf einer Lagekarte: am Anfang schmal, zur Spitze hin breiter. */
+function marchArrow(g: Graphics, p: number[], u: number, strong: boolean): void {
+  let len = 0;
+  const at = [0];
+  for (let i = 2; i < p.length; i += 2) at.push((len += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1])));
+  const head = Math.min(len * 0.6, (strong ? 15 : 9) * u), w1 = (strong ? 4 : 1.6) * u, w0 = w1 * 0.35;
+  if (len < 3 * u) return;
+  const left: number[] = [], right: [number, number][] = [];
+  let ex = p[0], ey = p[1], dx = 1, dy = 0;
+  const side = (x: number, y: number, k: number) => { const w = w0 + (w1 - w0) * k; left.push(x - dy * w, y + dx * w); right.push([x + dy * w, y - dx * w]); };
+  for (let i = 0; i < at.length; i++) {
+    const j = Math.min(i, at.length - 2) * 2, l = Math.hypot(p[j + 2] - p[j], p[j + 3] - p[j + 1]);
+    if (l > 1e-6) { dx = (p[j + 2] - p[j]) / l; dy = (p[j + 3] - p[j + 1]) / l; }
+    if (at[i] >= len - head && i) {
+      const d = at[i] - at[i - 1] || 1, k = (len - head - at[i - 1]) / d, q = i * 2;
+      ex = p[q - 2] + (p[q] - p[q - 2]) * k; ey = p[q - 1] + (p[q + 1] - p[q - 1]) * k;
+      side(ex, ey, 1);
+      break;
+    }
+    side(p[i * 2], p[i * 2 + 1], at[i] / Math.max(1e-6, len - head));
+  }
+  const tx = p[p.length - 2], ty = p[p.length - 1], l = Math.hypot(tx - ex, ty - ey) || 1, hw = head * 0.62;
+  dx = (tx - ex) / l; dy = (ty - ey) / l;
+  const shape = [...left, ex - dy * hw, ey + dx * hw, tx, ty, ex + dy * hw, ey - dx * hw, ...right.reverse().flat()];
+  g.poly(shape).fill({ color: strong ? GOLD : IVORY, alpha: strong ? 0.92 : 0.5 }).stroke({ color: INK, width: (strong ? 1.3 : 0.8) * u, alpha: strong ? 0.85 : 0.45, join: 'round' });
+}
+
+const noise1 = (n: number) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
+
+/** Fernschlag: Rauchspur im Bogen, dann Feuerball, Trümmer und Rauch; Atomwaffen mit Pilz und Druckwelle. */
+function drawStrike(g: Graphics, m: Mark, ms: number, u: number, size: number): void {
+  const flight = m.flight ?? 0, fx = m.fx ?? m.x, fy = m.fy ?? m.y, d = Math.hypot(m.x - fx, m.y - fy), end = m.shot ? 0.86 : 1;
+  const lift = m.kind === 'air' ? 0.12 : 0.32;
+  const arc = (k: number): [number, number] => [fx + (m.x - fx) * k, fy + (m.y - fy) * k - Math.sin(k * Math.PI) * d * lift];
+  if (flight) {
+    const k = Math.min(1, ms / flight) * end, fade = ms > flight ? Math.max(0, 1 - (ms - flight) / 700) : 1, tail = Math.max(0, k - 0.45);
+    for (let i = 0; i < 18 && fade > 0; i++) {
+      const a = arc(tail + ((k - tail) * i) / 18), b = arc(tail + ((k - tail) * (i + 1)) / 18), q = (i + 1) / 18;
+      g.moveTo(a[0], a[1]).lineTo(b[0], b[1]).stroke({ color: IVORY, width: (1 + 2.6 * q) * u, alpha: 0.75 * q * fade, cap: 'round' });
+    }
+    if (ms < flight) {
+      const [x, y] = arc(k), [ox, oy] = arc(Math.max(0, k - 0.02)), w = Math.atan2(y - oy, x - ox), c = Math.cos(w), n = Math.sin(w);
+      const P = (v: number[]) => { const o: number[] = []; for (let i = 0; i < v.length; i += 2) o.push(x + (v[i] * c - v[i + 1] * n) * u, y + (v[i] * n + v[i + 1] * c) * u); return o; };
+      if (m.kind === 'air') g.poly(P([11, 0, 2, -2, -4, -9, -6, -9, -3, -2, -8, -2, -10, -5, -11, -5, -10, 0, -11, 5, -10, 5, -8, 2, -3, 2, -6, 9, -4, 9, 2, 2])).fill({ color: IVORY }).stroke({ color: INK, width: 1.2 * u });
+      else {
+        g.circle(x - c * 9 * u, y - n * 9 * u, 4 * u).fill({ color: 0xffb060, alpha: 0.9 });
+        g.poly(P([10, 0, 5, -3, -6, -3, -9, -6, -9, 6, -6, 3, 5, 3])).fill({ color: m.kind === 'nuke' ? GOLD : IVORY }).stroke({ color: INK, width: 1.2 * u });
+      }
+      return;
+    }
+  }
+  const t = ms - flight, [x, y] = arc(end), q = size * u;
+  if (m.shot) {
+    const k = Math.min(1, t / 700);
+    g.star(x, y, 9, (8 + 12 * k) * q, (3 + 4 * k) * q).fill({ color: 0xffd9a0, alpha: 1 - k });
+    return;
+  }
+  if (m.kind === 'nuke') {
+    const k = Math.min(1, t / 4200), rise = 1 - (1 - k) ** 3, a = Math.min(1, (1 - k) * 2);
+    g.circle(x, y, (20 + 150 * rise) * q).stroke({ color: 0xffe9b8, width: 4 * u * (1 - k), alpha: 0.8 * (1 - k) });
+    g.ellipse(x, y, (16 + 34 * rise) * q, (7 + 13 * rise) * q).fill({ color: 0x4a2a24, alpha: 0.55 * a });
+    const top = y - 62 * rise * q;
+    g.poly([x - 13 * q, y, x - 6 * q, (y + top) / 2, x - 9 * q, top, x + 9 * q, top, x + 6 * q, (y + top) / 2, x + 13 * q, y]).fill({ color: 0xc9683c, alpha: 0.9 * a });
+    for (let i = 0; i < 9; i++) {
+      const w = (i / 9) * Math.PI * 2 + t / 2600, c = Math.cos(w) * 24 * rise * q, h = Math.sin(w) * 9 * rise * q;
+      g.circle(x + c, top + h, (8 + 8 * rise) * q).fill({ color: Math.sin(w) > 0 ? 0xa34a34 : 0xe08a4c, alpha: 0.9 * a });
+    }
+    g.ellipse(x, top - 3 * q, 19 * rise * q, 10 * rise * q).fill({ color: 0xffcf86, alpha: 0.9 * a * (1 - k * 0.6) });
+    if (t < 450) g.circle(x, y, (30 + 90 * (t / 450)) * q).fill({ color: 0xfffbe8, alpha: 0.9 * (1 - t / 450) });
+    return;
+  }
+  const k = Math.min(1, t / 1700), f = Math.min(1, t / 520);
+  for (let i = 0; i < 5; i++) {
+    const n = noise1(m.x + m.y + i), s = Math.min(1, k * 1.5);
+    g.circle(x + (n - 0.5) * 26 * q, y - (6 + 26 * s * (0.5 + n)) * q, (5 + 11 * s) * q).fill({ color: 0x20242c, alpha: 0.5 * (1 - k) });
+  }
+  if (f < 1) {
+    g.circle(x, y, (8 + 26 * f) * q).stroke({ color: 0xffd9a0, width: 2.4 * u * (1 - f), alpha: 1 - f });
+    g.star(x, y, 11, (10 + 18 * f) * q, (5 + 8 * f) * q, m.x).fill({ color: FIRE, alpha: 0.95 * (1 - f) });
+    g.circle(x, y, (9 - 5 * f) * q).fill({ color: 0xfff0c8, alpha: 1 - f * 0.7 });
+    for (let i = 0; i < 9; i++) {
+      const w = noise1(m.x + i * 3.1) * Math.PI * 2, v = (16 + 20 * noise1(i + m.y)) * f * q;
+      g.circle(x + Math.cos(w) * v, y + Math.sin(w) * v * 0.8 + 14 * f * f * q, 1.6 * q).fill({ color: 0xffb060, alpha: 1 - f });
+    }
   }
 }
 

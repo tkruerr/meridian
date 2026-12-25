@@ -25,7 +25,10 @@ import { watchForUpdates, type BuildInfo } from './ui/update';
 import { audio, type Sfx } from './ui/audio';
 import { countryName } from './ui/names';
 import { flagHtml } from './ui/flags';
-import { Stage } from './render/scenes';
+import { Stage, type SceneKind } from './render/scenes';
+import { sceneHtml } from './ui/art';
+import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } from './render/quality';
+import { bulletinHold, clearBulletins, mountBulletin, showBulletin } from './ui/bulletin';
 import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
@@ -181,9 +184,11 @@ async function boot() {
   setDiploPalette(colorblind);
   render();
   void refreshSaves();
-  let acc = 0, last = performance.now();
+  let acc = 0, last = performance.now(), ticked = false;
   view.app.ticker.add(() => {
     const now = performance.now();
+    gfxFrame(now, ticked); // Bilder, in denen die Simulation rechnet, sagen nichts über die Grafik
+    ticked = false;
     const dt = Math.min(0.25, (now - last) / 1000);
     last = now;
     if (started && speed > 0) {
@@ -200,6 +205,7 @@ async function boot() {
         steps++;
       }
       if (steps === 4) acc = 0;
+      ticked = steps > 0;
       if (steps) renderDynamic();
       if (s.day - lastAutosave >= AUTOSAVE_DAYS && now - lastAutosaveAt >= AUTOSAVE_MIN_MS) void doAutosave();
     }
@@ -236,6 +242,21 @@ function name(id: number) { const c = s.countries[id]; return c ? countryName(c,
 const COALITION_PAUSE_GAP = 90; // Tage
 let lastCoalitionPause = -Infinity;
 let dilemmaPaused = false; // nach der Wahl geht es im alten Tempo weiter
+/** Eilmeldungen: nur Ereignisse, die dich betreffen, und Atomschläge irgendwo auf der Welt. */
+function bulletin(e: GameEvent, p: number): void {
+  if (p < 0) return;
+  const show = (scene: SceneKind, title: string, text: string, ids: number[], bad: boolean) => showBulletin({ scene, title, text, flags: ids.map((c) => flagHtml(s.countries[c], 'big')).join(''), bad });
+  if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? 'land' : 'air', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true); }
+  else if (e.type === 'capital' && e.by === p) show('land', t('bl_capital', { city: capitalName(e.country) }), t('bl_capitalText', { c: name(e.country) }), [p, e.country], false);
+  else if (e.type === 'capital' && e.country === p) show('air', t('bl_capital', { city: capitalName(p) }), t('bl_lostText', { c: name(e.by) }), [e.by, p], true);
+  else if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('dawn', t('bl_peace', { c: name(c) }), t('bl_peaceText'), [p, c], false); }
+  else if (e.type === 'strike' && e.kind === 'nuke' && !e.shot) show('air', t('bl_nuke', { c: name(e.on) }), t('bl_nukeText', { c: name(e.by) }), [e.by, e.on], true);
+}
+function capitalName(c: number): string {
+  const i = s.cities ? cityAt(s, s.countries[c].capital) : -1;
+  return i >= 0 ? cityName(s, i, lang()) : name(c);
+}
+
 function handleEvents(evs: GameEvent[]) {
   const p = s.player;
   // Kriegseintritte von Verbündeten erscheinen als eigene Zeile; die zugehörige Kriegserklärung nicht doppelt melden
@@ -262,6 +283,7 @@ function handleEvents(evs: GameEvent[]) {
     if (e.type === 'war' && joins.has(`${e.a}>${e.b}`)) { const snd = eventSound(e, p); if (snd) audio.play(snd); continue; }
     const snd = eventSound(e, p);
     if (snd) audio.play(snd);
+    bulletin(e, p);
     let key = '', cls = '';
     let ids: Record<string, number> = {};
     let keys: Record<string, string> | undefined;
@@ -321,7 +343,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'trade': if (e.a === p || e.b === p) { key = e.on ? 'ev_tradeOn' : 'ev_tradeOff'; ids = { c: e.a === p ? e.b : e.a }; keys = { what: e.r < 0 ? 'ev_pact' : 'res_' + e.r }; cls = e.on ? 'good' : 'bad'; } break;
       case 'tradeRejected': if (e.from === p) { key = 'ev_tradeRejected'; ids = { c: e.to }; cls = 'bad'; } break;
       case 'strike':
-        if (e.by === p || e.on === p || e.kind === 'nuke') view.markBlast(e.cell, e.kind);
+        if (e.by === p || e.on === p || e.kind === 'nuke') view.markBlast(e.cell, e.kind, launchCell(e.by, e.kind, e.cell), e.shot);
         if (e.shot) { if (e.by === p || e.on === p) { key = 'ev_strikeShot'; ids = { b: e.on }; cls = e.on === p ? 'good' : 'bad'; } }
         else if (e.by === p) { key = 'ev_strikeUs_' + e.kind; ids = { c: e.on }; gold = e.lost; cls = 'good'; }
         else if (e.on === p) { key = 'ev_strikeOnUs_' + e.kind; ids = { c: e.by }; gold = e.lost; cls = 'bad'; }
@@ -454,6 +476,14 @@ function setAim(k: StrikeKind | '') {
   view.app.canvas.style.cursor = k ? 'crosshair' : '';
 }
 
+/** Startort eines Fernschlags für die Flugbahn: Flugplatz in Zielnähe, sonst die Hauptstadt. */
+function launchCell(c: number, kind: StrikeKind, target: number): number {
+  const cap = s.countries[c]?.capital ?? -1, W = s.W;
+  if (kind !== 'air' || !s.cities) return cap;
+  const dist = (a: number) => { const dx = Math.abs((a % W) - (target % W)); return Math.hypot(Math.min(dx, W - dx), Math.floor(a / W) - Math.floor(target / W)); };
+  return citiesOf(s, c).filter((i) => s.cities![i].b.airbase).map((i) => s.cities![i].cell).reduce((a, b) => (a < 0 || dist(b) < dist(a) ? b : a), cap);
+}
+
 function fireAt(cell: number) {
   const k = aim as StrikeKind, why = strikeBlock(s, s.player, k, cell);
   if (why) {
@@ -576,6 +606,9 @@ function bindInput() {
     else act(a, a === 'recruit' ? (e.shiftKey ? 5 : 1) : v);
   });
   document.body.append(fileInput, soundPanel, tip, boxEl);
+  mountBulletin(() => t('close'), icon('X'));
+  bulletinHold(() => speed === 0);
+  onGfx(() => { view.applyQuality(); renderSound(); });
   soundPanel.addEventListener('input', (e) => {
     const el = e.target as HTMLInputElement;
     if (el.name.startsWith('pause_')) { pauseOn[el.name.slice(6) as PauseKey] = el.checked; savePause(); return; }
@@ -597,6 +630,8 @@ function bindInput() {
       try { localStorage.setItem('meridian.uiScale', String(uiScale)); } catch { /* egal */ }
       applyUiScale(); renderSound(); render();
     }
+    const gx = (e.target as HTMLElement).closest('button[data-a=gfx]') as HTMLElement | null;
+    if (gx) setGfx(gx.dataset.v as GfxMode);
   });
   audio.onChange(() => { renderDynamic(); syncSound(); });
   fileInput.addEventListener('change', () => {
@@ -679,6 +714,7 @@ async function actSave(a: string, id: string) {
       openCity = -1; setAim('');
       started = true;
       gameOver = false;
+      clearBulletins();
       speed = 0;
       selected.clear();
       offers = [];
@@ -1094,7 +1130,7 @@ function render() {
     else if (view.mode !== 'political' && view.mode !== 'diplomacy') parts.push(mapLegend());
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
     if (log.length) parts.push(`<div class="log">${log.slice(0, 30).map((l) => `<p class="${l.cls}"${logTarget(l) >= 0 ? ` data-c="${logTarget(l)}" title="${esc(t('logJump'))}"` : ''}><span class="d">${esc(fdate(l.day))}</span>${esc(logText(l))}</p>`).join('')}</div>`);
-    if (gameOver) parts.push(`<div class="start over" role="dialog"><h1>${esc(t('overTitle'))}</h1><p>${esc(t('overText', { name: name(s.player), date: fdate() }))}</p>${replayBox()}
+    if (gameOver) parts.push(`<div class="start over" role="dialog">${sceneHtml('air')}<h1>${esc(t('overTitle'))}</h1><p>${esc(t('overText', { name: name(s.player), date: fdate() }))}</p>${replayBox()}
       <div class="row"><button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button></div></div>`);
   }
   if (savesOpen) parts.push(savesPanel());
@@ -1150,6 +1186,9 @@ function renderSound() {
     <p class="hint">${esc(t('soundHint'))}</p>
     <h3>${esc(t('uiScale'))}</h3>
     <div class="row">${UI_SCALES.map((v) => `<button data-a="uiScale" data-v="${v}" aria-pressed="${v === uiScale}">${Math.round(v * 100)} %</button>`).join('')}</div>
+    <h3>${esc(t('gfx'))}</h3>
+    <div class="row">${GFX_MODES.map((m) => `<button data-a="gfx" data-v="${m}" aria-pressed="${m === gfxMode()}">${esc(t('gfx_' + m))}</button>`).join('')}</div>
+    ${gfxMode() === 'auto' && gfxLevel() < 2 ? `<p class="hint">${esc(t('gfxReduced'))}</p>` : ''}
     <label class="check"><input type="checkbox" name="colorblind" ${colorblind ? 'checked' : ''}><span>${esc(t('colorblind'))}</span></label>
     <label class="check"><input type="checkbox" name="near" ${logNear ? 'checked' : ''}><span>${esc(t('logNear'))}</span></label>
     <h3>${esc(t('pauseTitle'))}</h3>
@@ -1884,7 +1923,7 @@ function resultPanel(): string {
   const gname = t('goal_' + r.goal);
   const text = r.won ? t('wonText', { goal: gname }) : r.resigned ? t('lostText_resigned') : !s.countries[s.player]?.alive ? t('lostText_eliminated') : t('lostText_goal', { goal: gname });
   const alive = s.player >= 0 && s.countries[s.player].alive;
-  return `<div class="saves result" role="dialog"><h2>${icon(r.won ? 'Trophy' : 'Swords')}${esc(r.won ? t('won') : t('lost'))}</h2>
+  return `<div class="saves result" role="dialog"><h2>${icon(r.won ? 'Trophy' : 'Swords')}${esc(r.won ? t('won') : t('lost'))}</h2>${sceneHtml(r.won ? 'dawn' : 'land')}
     <p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>${alive ? resultStats() : ''}${historyChart(true)}${replayBox()}${chronicleList(40)}
     <div class="row">${alive ? `<button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
 }

@@ -2,22 +2,23 @@
 // Alles entsteht hier aus Pfaden und Verläufen, keine Bilddateien. Hinter jeder Szene steht die Weltkugel des Logos
 // als Sonne oder Mond, mit dem Nullmeridian als goldener Linie durch das ganze Bild.
 
-export const SCENES = ['land', 'sea', 'air'] as const;
-export type SceneKind = (typeof SCENES)[number];
+export const SCENES = ['land', 'sea', 'air'] as const; // Bühne des Startbildschirms
+export type SceneKind = (typeof SCENES)[number] | 'dawn'; // dawn: Morgen nach dem Krieg, für Frieden und Sieg
 
 interface Mood { sky: [number, string][]; disc: [string, string]; line: string; far: string; mid: string; near: string; haze: string; smoke: string }
 const MOOD: Record<SceneKind, Mood> = {
   land: { sky: [[0, '#0c1830'], [0.4, '#2c3454'], [0.66, '#8d4a44'], [0.84, '#dd7f45'], [1, '#f3bd6b']], disc: ['#fbe6b4', '#ee9a4f'], line: 'rgba(120,44,30,.42)', far: '#7d4646', mid: '#3a2c3f', near: '#0c1423', haze: 'rgba(240,160,90,.34)', smoke: '#1d1a28' },
   sea: { sky: [[0, '#071521'], [0.45, '#12344a'], [0.78, '#3a7083'], [1, '#9dbfbd']], disc: ['#f6f1df', '#b9d3cd'], line: 'rgba(18,58,76,.36)', far: '#33606f', mid: '#17394a', near: '#06131d', haze: 'rgba(170,205,200,.26)', smoke: '#0e222e' },
   air: { sky: [[0, '#0d0f20'], [0.45, '#2b1e38'], [0.75, '#7a2f3a'], [1, '#d9603c']], disc: ['#f7d9a6', '#c95a3d'], line: 'rgba(70,16,30,.42)', far: '#612c3b', mid: '#2e1a2c', near: '#0b0c18', haze: 'rgba(225,96,58,.30)', smoke: '#1a1220' },
+  dawn: { sky: [[0, '#1c3a5c'], [0.45, '#5b87a0'], [0.78, '#e2c68f'], [1, '#f9e6b8']], disc: ['#fffbe9', '#f7d488'], line: 'rgba(120,96,50,.34)', far: '#8a9c8c', mid: '#4d6b62', near: '#14283a', haze: 'rgba(255,236,190,.42)', smoke: '#e9e2cf' },
 };
 const GOLD = '#e6b93f';
-type Ctx = CanvasRenderingContext2D;
+export type Ctx = CanvasRenderingContext2D;
 
 const hash = (n: number) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
-const poly = (c: Ctx, ...v: number[]) => { c.beginPath(); for (let i = 0; i < v.length; i += 2) c.lineTo(v[i], v[i + 1]); c.closePath(); c.fill(); };
-const limb = (c: Ctx, w: number, ...v: number[]) => { c.lineWidth = w; c.beginPath(); for (let i = 0; i < v.length; i += 2) c.lineTo(v[i], v[i + 1]); c.stroke(); };
-function at(c: Ctx, x: number, y: number, s: number, f: () => void, flip = false, rot = 0): void { c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(flip ? -s : s, s); f(); c.restore(); }
+export const poly = (c: Ctx, ...v: number[]) => { c.beginPath(); for (let i = 0; i < v.length; i += 2) c.lineTo(v[i], v[i + 1]); c.closePath(); c.fill(); };
+export const limb = (c: Ctx, w: number, ...v: number[]) => { c.lineWidth = w; c.beginPath(); for (let i = 0; i < v.length; i += 2) c.lineTo(v[i], v[i + 1]); c.stroke(); };
+export function at(c: Ctx, x: number, y: number, s: number, f: () => void, flip = false, rot = 0): void { c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(flip ? -s : s, s); f(); c.restore(); }
 
 /** Weicher runder Fleck, einmal gerechnet und dann nur noch kopiert (Rauch, Feuerschein). */
 const puffs = new Map<string, HTMLCanvasElement>();
@@ -32,12 +33,12 @@ function puff(color: string): HTMLCanvasElement {
   }
   return p;
 }
-function blob(c: Ctx, color: string, x: number, y: number, r: number, a: number): void { if (a <= 0.004) return; c.globalAlpha = a; c.drawImage(puff(color), x - r, y - r, r * 2, r * 2); c.globalAlpha = 1; }
+export function blob(c: Ctx, color: string, x: number, y: number, r: number, a: number): void { if (a <= 0.004) return; c.globalAlpha = a; c.drawImage(puff(color), x - r, y - r, r * 2, r * 2); c.globalAlpha = 1; }
 
 // ---------- Silhouetten (Ursprung am Boden, Blick nach rechts) ----------
 
 /** Kampfpanzer, etwa 125 breit und 40 hoch. */
-function tank(c: Ctx, body: string, light: string): void {
+export function tank(c: Ctx, body: string, light: string): void {
   c.fillStyle = body; c.strokeStyle = body; c.lineCap = 'round';
   limb(c, 0.8, -20, -31, -27, -66); limb(c, 0.6, -14, -31, -17, -56);
   poly(c, -51, -15, -45, -22, 32, -23, 49, -18, 53, -12, 47, -7, -49, -7);
@@ -53,7 +54,7 @@ function tank(c: Ctx, body: string, light: string): void {
 }
 
 /** Soldat im Vorgehen, 60 hoch; step bewegt die Beine, pose 0 = Gewehr im Anschlag, 1 = kniend, 2 = Fahnenträger. */
-function soldier(c: Ctx, body: string, step: number, pose: number, wave = 0): void {
+export function soldier(c: Ctx, body: string, step: number, pose: number, wave = 0): void {
   c.fillStyle = body; c.strokeStyle = body; c.lineCap = 'round'; c.lineJoin = 'round';
   c.save();
   if (pose === 1) {
@@ -85,7 +86,7 @@ function soldier(c: Ctx, body: string, step: number, pose: number, wave = 0): vo
 }
 
 /** Feldhaubitze mit hochgestelltem Rohr. */
-function howitzer(c: Ctx, body: string, light: string, recoil: number): void {
+export function howitzer(c: Ctx, body: string, light: string, recoil: number): void {
   c.fillStyle = body; c.strokeStyle = body; c.lineCap = 'round';
   limb(c, 4, 4, -14, -52, -1); limb(c, 3, 4, -12, -46, 0); limb(c, 4, -52, -5, -54, 1);
   c.save(); c.translate(2, -20); c.rotate(-0.62); c.fillRect(-20 - recoil, -3.4, 38, 7); c.fillRect(14 - recoil, -2.2, 68, 4.2); c.fillRect(78 - recoil, -3.8, 8, 7.4); c.restore();
@@ -95,7 +96,7 @@ function howitzer(c: Ctx, body: string, light: string, recoil: number): void {
 }
 
 /** Kriegsschiff, etwa 290 lang; turn 0..1 hebt die Rohre. */
-function warship(c: Ctx, body: string, light: string): void {
+export function warship(c: Ctx, body: string, light: string): void {
   c.fillStyle = body; c.strokeStyle = body; c.lineCap = 'butt';
   c.beginPath(); c.moveTo(-142, -19); c.lineTo(-60, -17); c.lineTo(60, -18); c.lineTo(150, -28); c.quadraticCurveTo(134, -10, 128, 6); c.lineTo(-134, 6); c.closePath(); c.fill();
   poly(c, -72, -17, -70, -29, 52, -29, 56, -18); poly(c, -8, -28, -4, -48, 30, -48, 38, -28); poly(c, 2, -47, 5, -61, 24, -61, 27, -47); c.fillRect(-1, -52, 32, 2.4);
@@ -112,7 +113,7 @@ function warship(c: Ctx, body: string, light: string): void {
 }
 
 /** Kampfjet von der Seite, leicht von unten, 90 lang. */
-function jet(c: Ctx, body: string): void {
+export function jet(c: Ctx, body: string): void {
   c.fillStyle = body;
   c.beginPath(); c.moveTo(52, 0.6); c.quadraticCurveTo(34, -4.6, 22, -5); c.quadraticCurveTo(13, -10.5, 3, -6); c.lineTo(-24, -5.4); c.lineTo(-38, -20); c.lineTo(-45, -20); c.lineTo(-39, -4.6); c.lineTo(-46, -3); c.lineTo(-46, 2.4); c.lineTo(6, 5); c.quadraticCurveTo(34, 4.4, 52, 0.6); c.fill();
   poly(c, 14, 1, -20, 16, -29, 16, -16, 1); poly(c, -30, 0, -46, 8, -52, 8, -44, 0); c.fillRect(-14, 6, 17, 2);
@@ -128,10 +129,10 @@ function heli(c: Ctx, body: string, spin: number): void {
 }
 
 /** Panzersperre aus drei Trägern. */
-function hedgehog(c: Ctx, body: string): void { c.strokeStyle = body; c.lineCap = 'butt'; limb(c, 5, -20, 2, 18, -36); limb(c, 5, 20, 2, -17, -37); limb(c, 5, -25, -12, 25, -21); }
+export function hedgehog(c: Ctx, body: string): void { c.strokeStyle = body; c.lineCap = 'butt'; limb(c, 5, -20, 2, 18, -36); limb(c, 5, 20, 2, -17, -37); limb(c, 5, -25, -12, 25, -21); }
 
 /** Zerschossene Häuserzeile von x0 bis x1; Fenster als Löcher in den Himmel oder mit Glut. */
-function ruins(c: Ctx, x0: number, x1: number, y: number, unit: number, seed: number, body: string, glow: string): void {
+export function ruins(c: Ctx, x0: number, x1: number, y: number, unit: number, seed: number, body: string, glow: string): void {
   for (let x = x0, i = seed; x < x1; i++) {
     const w = (26 + 44 * hash(i)) * unit, h = (36 + 105 * hash(i + 0.5) ** 1.6) * unit, n = 5;
     c.fillStyle = body; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - h);
@@ -242,6 +243,8 @@ export class Scene {
       ridge(c, w, h, f.gy - 34 * f.u, 46 * f.u, 1.2, m.far);
       ruins(c, -20, w * 0.36, f.gy + 6, f.u * 0.8, 3, m.mid, '#f0a050');
       ruins(c, w * 0.86, w + 20, f.gy + 6, f.u * 0.95, 41, m.mid, '#f0a050');
+    } else if (kind === 'dawn') {
+      ridge(c, w, h, f.gy - 30 * f.u, 60 * f.u, 2.1, m.far); ridge(c, w, h, f.gy + 4 * f.u, 34 * f.u, 4.4, m.mid);
     } else if (kind === 'air') {
       ruins(c, -20, w + 20, f.gy, f.u * 0.72, 71, m.far, '#ffb060');
       ruins(c, -40, w + 20, f.gy + 26 * f.u, f.u * 1.12, 17, m.mid, '#ff9a4a');
@@ -256,7 +259,7 @@ export class Scene {
     const { f } = this;
     c.save(); c.globalAlpha = alpha; c.drawImage(this.back, 0, 0, f.w, f.h); c.restore();
     c.save(); c.lineCap = 'round';
-    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else this.air(c, t);
+    if (this.kind === 'land') this.land(c, t); else if (this.kind === 'sea') this.sea(c, t); else if (this.kind === 'air') this.air(c, t); else this.dawn(c, t);
     c.restore();
   }
 
@@ -285,6 +288,20 @@ export class Scene {
     for (const px of [0.05, 0.24, 0.58, 0.97]) at(c, w * px, h - 8 * u, 1.35 * u, () => hedgehog(c, '#060b15'));
     wire(c, f, h - 26 * u);
     embers(c, f, t, 46);
+  }
+
+  private dawn(c: Ctx, t: number): void {
+    const { f } = this, { w, h, u, gy } = f, m = MOOD.dawn, y2 = gy + 58 * u, g = (x: number) => ridgeY(x, y2, 30 * u, 0.9);
+    meridian(c, f);
+    // Vogelzug
+    c.strokeStyle = '#2b4257';
+    for (let i = 0; i < 9; i++) { const x = ((t * 16 + i * 31 * u) % (w + 300 * u)) - 40 * u, y = gy - (330 - Math.abs(i - 4) * 15) * u, q = 9 * u * (0.55 + 0.45 * Math.sin(t * 6 + i)); limb(c, 1.8 * u, x - 9 * u, y - q * 0.7, x, y, x + 9 * u, y - q * 0.7); }
+    at(c, f.cx - 26 * u, g(f.cx - 26 * u) + 3 * u, 1.7 * u, () => soldier(c, m.near, 0.35, 2, t * 4));
+    at(c, f.cx - 150 * u, g(f.cx - 150 * u) + 3 * u, 1.3 * u, () => soldier(c, m.near, 0.4, 0));
+    at(c, f.cx + 210 * u, g(f.cx + 210 * u) + 5 * u, 1.35 * u, () => tank(c, m.near, 'rgba(255,240,200,.6)'), true);
+    ridge(c, w, h, y2, 30 * u, 0.9, m.near);
+    // Mohn im Vordergrund
+    for (let i = 0; i < 40; i++) { const x = w * hash(i * 1.3), y = h - (6 + 40 * hash(i * 2.7)) * u, s = Math.sin(t * 1.2 + i) * 2 * u; c.strokeStyle = '#0d1c2a'; limb(c, 1.3 * u, x, h, x + s, y); c.fillStyle = '#d6452f'; c.beginPath(); c.ellipse(x + s, y, 4.4 * u, 3.2 * u, 0, 0, 7); c.fill(); }
   }
 
   private sea(c: Ctx, t: number): void {

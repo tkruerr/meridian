@@ -31,13 +31,12 @@ const fragment = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 in vec2 vUV; out vec4 outColor;
 uniform sampler2D uCells, uPalette, uWar, uLand, uCover, uNoise;
-uniform vec2 uSize; uniform float uTime, uTerrain, uFronts, uPlayer, uSelected;
+uniform vec2 uSize; uniform float uTime, uTerrain, uFronts, uPlayer, uSelected, uSimple;
 
 const ivec2 ORDER[25] = ivec2[25](
   ivec2(0,0), ivec2(1,0), ivec2(-1,0), ivec2(0,1), ivec2(0,-1), ivec2(1,1), ivec2(-1,1), ivec2(1,-1), ivec2(-1,-1),
   ivec2(2,0), ivec2(-2,0), ivec2(0,2), ivec2(0,-2), ivec2(2,1), ivec2(2,-1), ivec2(-2,1), ivec2(-2,-1), ivec2(1,2), ivec2(-1,2), ivec2(1,-2), ivec2(-1,-2),
   ivec2(2,2), ivec2(-2,2), ivec2(2,-2), ivec2(-2,-2));
-const float SIGMA = 0.78;
 
 ivec4 cellAt(ivec2 c){
   ivec2 s = ivec2(uSize);
@@ -50,6 +49,7 @@ float line(float d, float w){ return 1.0 - smoothstep(w - 0.6, w + 0.6, d); } //
 
 void main(){
   vec2 p = vUV * uSize;
+  float SIGMA = uSimple > 0.5 ? 0.6 : 0.78; int count = uSimple > 0.5 ? 9 : 25; // einfach: nur die 3 × 3 Zellen ringsum
   float px = 1.0 / max(length(dFdx(p)), 1e-5); // Bildpunkte je Zelle
   vec4 n1 = texture(uNoise, p / 37.5), n2 = texture(uNoise, p / 9.375 + 0.37), n3 = texture(uNoise, p / 150.0);
   // Leicht verzerrte Abtastung: bricht die Treppen des Rasters, ohne eine Zelle zu verschieben
@@ -62,7 +62,7 @@ void main(){
     ivec4 ids = ivec4(-1); vec4 w = vec4(0.0); int used = 0;
     float total = 0.0;
     float g[25]; ivec4 cs[25];
-    for (int i = 0; i < 25; i++) {
+    for (int i = 0; i < count; i++) {
       ivec2 o = c + ORDER[i];
       ivec4 t = i == 0 ? here : cellAt(o);
       vec2 d = vec2(o) + 0.5 - q;
@@ -83,7 +83,7 @@ void main(){
       dist = SIGMA * 1.2533 * e * (1.0 + 0.55 * e * e);
     }
     float sw = 0.0, top = 0.0; stripe = 0;
-    for (int i = 0; i < 25; i++) if (cs[i].r == a && cs[i].g > 0) { sw += g[i]; if (g[i] > top) { top = g[i]; stripe = cs[i].g; } }
+    for (int i = 0; i < count; i++) if (cs[i].r == a && cs[i].g > 0) { sw += g[i]; if (g[i] > top) { top = g[i]; stripe = cs[i].g; } }
     if (sw < w[best] * 0.5) stripe = 0;
   }
   float dpx = dist * px;
@@ -127,6 +127,21 @@ void main(){
       col = mix(col, col * vec3(0.80, 0.90, 0.82), wood * 0.5);
       col = mix(col, mix(col, vec3(0.86, 0.90, 0.92), 0.22), cold);
       col *= 1.0 - 0.12 * mount;
+    }
+    // Aus der Nähe: Felder und Wäldchen
+    float near = smoothstep(13.0, 30.0, px) * (1.0 - uSimple) * (1.0 - cold) * (a == 254 ? 0.0 : 1.0);
+    if (near > 0.0) {
+      float open = near * (1.0 - smoothstep(0.1, 0.45, mount)) * (1.0 - 0.85 * dry) * (1.0 - 0.8 * wood);
+      vec2 f = mat2(0.94, 0.34, -0.34, 0.94) * p * vec2(2.1, 3.0) + (vec2(n1.a, n1.b) - 0.5) * 1.1;
+      f.x += floor(f.y) * 0.37;
+      vec2 id = floor(f), e = abs(fract(f) - 0.5);
+      float h = fract(sin(dot(id, vec2(12.99, 78.23))) * 43758.55);
+      float patch0 = smoothstep(0.42, 0.6, n1.a); // Ackerland liegt in zusammenhängenden Flächen
+      col *= 1.0 + open * patch0 * (h - 0.5) * 0.17;
+      col *= 1.0 - open * patch0 * 0.05 * smoothstep(0.42, 0.5, max(e.x, e.y));
+      vec4 n4 = texture(uNoise, p / 2.6 + 0.21);
+      float trees = smoothstep(0.62 - 0.30 * wood, 0.78 - 0.30 * wood, n1.a * 0.35 + n2.a * 0.45 + n4.a * 0.32) * (1.0 - dry) * near;
+      col = mix(col, mix(col * vec3(0.72, 0.82, 0.70), vec3(0.20, 0.33, 0.22), 0.28) * (1.0 - (n4.r + n4.g - 1.0) * 0.8), trees * 0.7);
     }
     if (stripe > 0 && uFronts > 0.5) {
       // Besetztes oder unruhiges Land: Schraffur in der Farbe des alten Besitzers
@@ -251,7 +266,7 @@ export class TerrainLayer {
         uLand: buffer(land, W, H, true), uCover: buffer(cover, W, H, true), uNoise: buffer(noiseData(), NOISE, NOISE, true, true, true),
         look: {
           uSize: { value: new Float32Array([W, H]), type: 'vec2<f32>' }, uTime: { value: 0, type: 'f32' }, uTerrain: { value: 0, type: 'f32' },
-          uFronts: { value: 1, type: 'f32' }, uPlayer: { value: -1, type: 'f32' }, uSelected: { value: -1, type: 'f32' },
+          uFronts: { value: 1, type: 'f32' }, uPlayer: { value: -1, type: 'f32' }, uSelected: { value: -1, type: 'f32' }, uSimple: { value: 0, type: 'f32' },
         },
       },
     });
@@ -262,6 +277,7 @@ export class TerrainLayer {
 
   private get look(): Record<string, number> { return (this.shader.resources.look as { uniforms: Record<string, number> }).uniforms; }
 
+  set simple(on: boolean) { this.look.uSimple = on ? 1 : 0; }
   set time(t: number) { this.look.uTime = t; }
 
   /** Farben, Auswahl und Kriege; billig, darf bei jeder Änderung laufen. */
