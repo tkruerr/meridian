@@ -33,14 +33,29 @@ async fn export_save(app: AppHandle, file_name: String, data: Vec<u8>) -> Result
     Ok(true)
 }
 
+/// Fenster aus tauri.conf.json öffnen.
+fn open(app: &AppHandle, label: &str) -> Result<(), String> {
+    let config = app.config().app.windows.iter().find(|w| w.label == label).ok_or("Fenster fehlt")?;
+    let builder = WebviewWindowBuilder::from_config(app, config).map_err(|e| e.to_string())?;
+    // Nur für tools/launcher-windows.mjs: WebView2 fernsteuerbar machen. Der übliche Weg über
+    // WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS wirkt nicht, wenn die App wie in GitHub Actions mit
+    // Administratorrechten läuft. Der erste Teil ist die Vorgabe von Tauri, die sonst wegfiele.
+    #[cfg(windows)]
+    let builder = match std::env::var("MERIDIAN_TEST_DEBUG_PORT").ok().and_then(|p| p.parse::<u16>().ok()) {
+        Some(port) => builder.additional_browser_args(&format!(
+            "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port={port}"
+        )),
+        None => builder,
+    };
+    builder.build().map(|_| ()).map_err(|e| e.to_string())
+}
+
 /// Von einem Fenster zum anderen wechseln. Erst das neue öffnen, dann das alte schließen:
 /// Ohne offenes Fenster würde sich die App beenden.
 fn switch(app: &AppHandle, from: &str, to: &str) -> Result<(), String> {
-    if let Some(open) = app.get_webview_window(to) {
-        open.set_focus().map_err(|e| e.to_string())?;
-    } else {
-        let config = app.config().app.windows.iter().find(|w| w.label == to).ok_or("Fenster fehlt")?;
-        WebviewWindowBuilder::from_config(app, config).and_then(|b| b.build()).map_err(|e| e.to_string())?;
+    match app.get_webview_window(to) {
+        Some(w) => w.set_focus().map_err(|e| e.to_string())?,
+        None => open(app, to)?,
     }
     if let Some(old) = app.get_webview_window(from) {
         old.destroy().map_err(|e| e.to_string())?;
@@ -82,9 +97,9 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(Updater::default())
-        .setup(|_| {
+        .setup(|app| {
             update::clean_up();
-            Ok(())
+            Ok(open(app.handle(), "launcher")?)
         })
         .invoke_handler(tauri::generate_handler![
             export_save,

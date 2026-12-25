@@ -50,7 +50,7 @@ async function stop() {
 }
 const start = (exe) => spawn(exe, [], {
   detached: true, stdio: 'ignore',
-  env: { ...process.env, MERIDIAN_UPDATE_TEST_PORT: String(server.address().port), WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${DEBUG_PORT}` },
+  env: { ...process.env, MERIDIAN_UPDATE_TEST_PORT: String(server.address().port), MERIDIAN_TEST_DEBUG_PORT: String(DEBUG_PORT) },
 }).pid;
 
 // Fernsteuerung des WebViews über das DevTools-Protokoll
