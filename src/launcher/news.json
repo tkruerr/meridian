@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-stadt-in-gefahr",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Stadt in Gefahr",
+      "en": "City in danger"
+    },
+    "text": {
+      "de": "Steht der Feind vor einer leeren Großstadt, wählst du: Entsatz, Bürgerwehr oder räumen. Der Autopilot führt große Heere jetzt viel besser.",
+      "en": "When the enemy nears an undefended city, choose: relief, militia or evacuation. The autopilot now leads large armies much better."
+    }
+  },
+  {
     "id": "2026-12-25-abgrund",
     "date": "2026-12-25",
     "image": "land",
