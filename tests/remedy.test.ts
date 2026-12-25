@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, stabTarget, surplus, tick, type Res } from '../src/sim';
-import { SPEND_DAYS, bestSpend, buyRemedy, calmRemedy, purseRemedy } from '../src/ui/remedy';
+import { SPEND_DAYS, bestSpend, buyRemedy, calmRemedy, purseRemedy } from '../src/sim';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(read('modern'), read('modern-extras'));

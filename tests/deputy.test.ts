@@ -53,3 +53,19 @@ it('Über Jahre bleibt keine Frage der abgegebenen Bereiche offen, und jede Meld
   expect(seen.size).toBeGreaterThan(4);
   for (const k of seen) expect(t(k)).not.toBe(k);
 }, 60000);
+it('Minister erledigen den Alltag ihres Bereichs, aber nur ihres, und behalten eine Reserve', () => {
+  const run = (areas: readonly (typeof AREAS)[number][]) => {
+    const { s, p } = start(), seen = new Set<string>();
+    for (const area of areas) applyCommand(s, p, { t: 'deputy', area, on: true });
+    for (let d = 0; d < 120; d++) { tick(s); for (const x of s.deputy?.log ?? []) if (x.topic === 'work') { seen.add(x.act); expect(t(`dp_work_${x.act}`)).not.toBe(`dp_work_${x.act}`); if (x.what) expect(t(x.what)).not.toBe(x.what); } }
+    return { s, p, seen };
+  };
+  const none = run([]), eco = run(['eco']), sci = run(['science']);
+  expect(none.seen.size).toBe(0);
+  expect(eco.seen.has('build')).toBe(true);
+  for (const act of ['study', 'research', 'project', 'wonder', 'raise']) expect(eco.seen.has(act)).toBe(false);
+  expect([...sci.seen].some((x) => ['study', 'research', 'project', 'wonder'].includes(x))).toBe(true);
+  expect(sci.seen.has('build')).toBe(false);
+  expect(eco.s.countries[eco.p].treasury).toBeGreaterThan(0);
+  expect(eco.s.deputy!.log.length).toBeLessThanOrEqual(8);
+}, 60000);

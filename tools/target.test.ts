@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { allied, applyCommand, atWar, canDeclareWar, createGame, enemiesOf, tick, type GameState } from '../src/sim';
-import { bestTarget } from '../src/ui/advice';
+import { bestTarget } from '../src/sim';
 
 const old = (s: GameState, p: number): number => {
   const v = (c: number) => s.stats[c].armyStrength * s.countries[c].tech + s.countries[c].manpower * 0.3;

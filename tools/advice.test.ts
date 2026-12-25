@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, canInvest, canResearch, createGame, cheapPeace, enemiesOf, inTrouble, shortArmies, tick, TECHS } from '../src/sim';
-import { bestBuild, bestPact, bestTarget, neighborRisk } from '../src/ui/advice';
+import { bestBuild, bestPact, bestTarget, neighborRisk } from '../src/sim';
 import { ripePeace } from '../src/ui/harvest';
-import { bestSpend, buyRemedy, calmRemedy, purseRemedy } from '../src/ui/remedy';
+import { bestSpend, buyRemedy, calmRemedy, purseRemedy } from '../src/sim';
 
 it('Nichtstun, Frieden und Krieg nach Vorschlag', () => {
   const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8')), scn = buildScenario(rd('modern'), rd('modern-extras')), out: string[] = [];
