@@ -54,7 +54,7 @@ import {
 import { cellDistance, neighbor } from './grid';
 import { NAVAL, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
-import type { Army, BuildingId, CityRole, CourseId, GameState, GeneralTrait, LeagueFocus, MotionKind, OccId, OpId, ProjectId, Res, SpyOp, Stance, StrikeKind, UnitKind, War } from './types';
+import type { Army, BuildingId, CityRole, CourseId, ExileAct, GameState, GeneralTrait, LeagueFocus, MotionKind, OccId, OpId, ProjectId, Res, SpyOp, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { acceptDeal, disarmed, proposeTreaty, type Clause } from './treaty';
 import { answerUltimatum, sendUltimatum } from './ultimatum';
@@ -62,6 +62,8 @@ import { answerTribute, demandTribute } from './tribute';
 import { incite } from './revolt';
 import { subsidize } from './subsidy';
 import { resolveDilemma } from './dilemma';
+import { setEraFocus } from './era';
+import { exileAct } from './exile';
 import { answerDemand } from './faction';
 import { dropRole, setRole } from './role';
 import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
@@ -126,6 +128,8 @@ export type Command =
   | { t: 'league' | 'leagueFocus'; focus: LeagueFocus }
   | { t: 'leagueInvite' | 'leagueJoin' | 'unite'; target: number }
   | { t: 'leagueFund' | 'leagueQuit' }
+  | { t: 'eraFocus'; id: TitleId }
+  | { t: 'exile'; act: ExileAct | 'rise' | 'quit' }
   | { t: 'demand'; yes: boolean }
   | { t: 'role'; city: number; role: CityRole | '' }
   | { t: 'protect' | 'unprotect'; target: number }
@@ -170,6 +174,10 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return setCourse(s, who, cmd.id);
     case 'city':
       return !!s.cities?.[cmd.city] && buildInCity(s, who, cmd.city, cmd.b);
+    case 'eraFocus':
+      return setEraFocus(s, who, cmd.id);
+    case 'exile':
+      return exileAct(s, who, cmd.act);
     case 'demand':
       return answerDemand(s, who, cmd.yes);
     case 'role':
