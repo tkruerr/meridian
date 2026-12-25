@@ -7,7 +7,7 @@ import { STYLE_IDS, styled, styleOf } from '../src/sim/ai-style';
 import { warPlan } from '../src/sim/ai-war';
 import { atWar } from '../src/sim/state';
 import { blocTags } from '../src/sim/blocs';
-import { relation } from '../src/sim';
+import { relBaseline, relation } from '../src/sim';
 
 describe('Bots', () => {
   it('gewinnen Zweikämpfe gegen die erste KI deutlich', () => {
@@ -100,4 +100,17 @@ describe('Bots', () => {
     expect(end).toBe(true);
     expect(x.rival).not.toBe(p);
   }, 30000);
+
+  it('kündigen nach Jahren Bündnisse ohne Zweck, danach herrscht Waffenstillstand', () => {
+    const s = createGame(scenario(), 5, { aiAggression: 0 }), n = s.countries.length, a = s.countries.findIndex((c) => c.tag === 'BGR');
+    const b = (s.player = s.countries.find((c) => c.id !== a && Math.abs(relBaseline(s, a, c.id)) < 5 && !s.stats[a].neighbors.includes(c.id))!.id);
+    s.alliances = [{ a, b, since: 0 }]; s.leagues = []; s.guarantees = [];
+    s.relations[a * n + b] = s.relations[b * n + a] = 50;
+    const on = () => s.alliances.some((x) => x.a === a && x.b === b);
+    for (let d = 0; d < 1000; d++) tick(s);
+    expect(on()).toBe(true); // junge Bündnisse bleiben
+    for (let d = 0; d < 1500 && on(); d++) tick(s);
+    expect(on()).toBe(false);
+    expect(s.truces.some((x) => x.a === a && x.b === b)).toBe(true);
+  }, 60000);
 });
