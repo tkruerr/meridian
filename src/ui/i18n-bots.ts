@@ -2,8 +2,9 @@
 
 export const deBots = {
   ev_massing: 'Aufklärung: {{c}} zieht Truppen an unserer Grenze zusammen. Verstärke die Grenze oder suche Verbündete, das kann den Angriff noch verhindern',
-  ev_massingEnd: '{{c}} zieht seine Truppen von unserer Grenze ab',
-  ev_autoPause_massing: 'Spiel angehalten: Truppen an deiner Grenze (Leertaste spielt weiter)',
+  ev_massingSea: 'Aufklärung: {{c}} zieht Truppen an seiner Küste zusammen und bereitet eine Landung bei uns vor. Verstärke deine Küste oder suche Verbündete',
+  ev_massingEnd: '{{c}} zieht seine Truppen wieder ab',
+  ev_autoPause_massing: 'Spiel angehalten: Ein Angriff wird vorbereitet (Leertaste spielt weiter)',
   newsBots: 'Klügere Gegner: Sie sammeln Truppen, greifen gemeinsam an, schützen ihre Hauptstadt und halten zu ihren Freunden. Deine Aufklärung warnt dich vor einem Aufmarsch.',
   skillPick: 'Können der Gegner', skill_0: 'Einsteiger', skill_1: 'Normal',
   skillDesc_0: 'Die Gegner reagieren langsam, greifen unüberlegt an und halten kleinere Heere. In den ersten drei Jahren greift dich niemand an, solange du selbst keinen Krieg erklärst.', skillDesc_1: 'Die Gegner planen ihre Kriege und greifen gemeinsam an. Extragold oder Boni bekommen sie nicht.',
@@ -32,12 +33,13 @@ export const deBots = {
   cover: 'Um Schutz bitten', coverHint: 'Sein Heer vertreibt zuerst Feinde aus deinem Land und erobert dafür weniger. Gilt ein halbes Jahr und kostet {{n}} Punkte Beziehung.',
   coverActive: 'Schützt dein Land bis {{date}}.', coverNo: 'Lehnt ab: Eure Beziehung ist dafür nicht gut genug.',
   leagueAskText: 'Tritt unserem Staatenbund bei! Mitglieder: {{list}}. Schwerpunkt: {{f}}. Wir stehen einander im Krieg bei. Antwort bis {{date}}.', ev_leagueAsk: '{{c}} lädt uns in seinen Staatenbund ein',
-  sit_massing: '{{c}} sammelt Truppen an deiner Grenze',
+  sit_massing: '{{c}} sammelt Truppen an deiner Grenze', sit_massingSea: '{{c}} bereitet eine Landung bei dir vor',
 };
 export const enBots: typeof deBots = {
   ev_massing: 'Reconnaissance: {{c}} is massing troops on our border. Reinforce it or look for allies, that may still prevent the attack',
-  ev_massingEnd: '{{c}} is pulling its troops back from our border',
-  ev_autoPause_massing: 'Game paused: troops on your border (space to continue)',
+  ev_massingSea: 'Reconnaissance: {{c}} is massing troops on its coast and preparing a landing against us. Reinforce your coast or look for allies',
+  ev_massingEnd: '{{c}} is pulling its troops back',
+  ev_autoPause_massing: 'Game paused: an attack is being prepared (space to continue)',
   newsBots: 'Smarter opponents: they mass troops, attack together, guard their capital and stand by their friends. Your reconnaissance warns you of a build-up.',
   skillPick: 'Opponent skill', skill_0: 'Beginner', skill_1: 'Normal',
   skillDesc_0: 'Opponents react slowly, attack carelessly and keep smaller armies. For the first three years nobody attacks you unless you declare a war yourself.', skillDesc_1: 'Opponents plan their wars and attack together. They get no extra gold or bonuses.',
@@ -66,5 +68,5 @@ export const enBots: typeof deBots = {
   cover: 'Ask for protection', coverHint: 'Its army drives enemies out of your land first and conquers less in return. Lasts half a year and costs {{n}} points of relations.',
   coverActive: 'Protecting your land until {{date}}.', coverNo: 'Declines: your relations are not good enough for that.',
   leagueAskText: 'Join our league! Members: {{list}}. Focus: {{f}}. We stand by each other in war. Answer by {{date}}.', ev_leagueAsk: '{{c}} invites us to join its league',
-  sit_massing: '{{c}} is massing troops on your border',
+  sit_massing: '{{c}} is massing troops on your border', sit_massingSea: '{{c}} is preparing a landing against you',
 };

@@ -59,17 +59,21 @@ const remote = (s: GameState, id: number, e: number): boolean =>
 
 const coastCache = new WeakMap<Uint8Array, Int32Array>();
 const shoreCache = new WeakMap<GameState, { day: number; set: Set<number> }>();
-/** Länder, zu denen Truppen von `id` überhaupt gelangen: über eigenes, feindliches und befreundetes Land oder das Meer. */
-function reachable(s: GameState, id: number): Set<number> {
+/** Länder mit eigener Küste (Stand des Tages). */
+function shores(s: GameState): Set<number> {
   let coast = coastCache.get(s.terrain);
   if (!coast) { coast = s.landCells.filter((i) => DIRS8.some(([dx, dy]) => { const n = neighbor(i, dx, dy, s.W, s.H); return n >= 0 && s.terrain[n] === 0; })); coastCache.set(s.terrain, coast); }
-  const may = (o: number) => o === id || atWar(s, id, o) || hasAccess(s, id, o);
   let sc = shoreCache.get(s);
   if (!sc || sc.day !== s.day) {
     shoreCache.set(s, (sc = { day: s.day, set: new Set() }));
     for (let k = 0; k < coast.length; k++) { const o = s.owner[coast[k]]; if (o !== NONE) sc.set.add(o); }
   }
-  const out = new Set([id]), shore = sc.set;
+  return sc.set;
+}
+/** Länder, zu denen Truppen von `id` überhaupt gelangen: über eigenes, feindliches und befreundetes Land oder das Meer. */
+function reachable(s: GameState, id: number): Set<number> {
+  const may = (o: number) => o === id || atWar(s, id, o) || hasAccess(s, id, o);
+  const out = new Set([id]), shore = shores(s);
   let sea = false;
   for (const x of out) {
     if (!sea && shore.has(x)) { sea = true; for (const o of shore) if (may(o)) out.add(o); }
@@ -309,6 +313,17 @@ export function warAppeal(s: GameState, id: number, n: number, p: AiParams): num
   return back ? v * 1.6 : v;
 }
 
+const SEA_RANGE = 55, SEA_CELLS = 6, SEA_RATIO = 0.6; // Reichweite einer Landung (Zellen zwischen den Hauptstädten); Zwerginseln lohnen nicht; nötige Übermacht, kleiner ist strenger
+/** Ziele übers Meer: nahe Länder auf einer anderen Landmasse (Inseln und ihre Gegenküsten). */
+function seaTargets(s: GameState, id: number): number[] {
+  if (!s.cities || !shores(s).has(id)) return [];
+  const cap = s.countries[id].capital, home = landmass(s, cap);
+  return s.countries.filter((x) => x.alive && x.id !== id && s.stats[x.id].cells >= SEA_CELLS && !s.stats[id].neighbors.includes(x.id) && cellDistance(cap, x.capital, s.W) <= SEA_RANGE && landmass(s, x.capital) !== home && shores(s).has(x.id)).map((x) => x.id);
+}
+/** Wie `warAppeal`, übers Meer aber nur mit klarer Übermacht: Landungen sind schwer. */
+const appeal = (s: GameState, id: number, n: number, p: AiParams): number =>
+  warAppeal(s, id, n, s.stats[id].neighbors.includes(n) ? p : { ...p, warRatio: p.warRatio * SEA_RATIO });
+
 const PLAN_DAYS = 120, WARN_DAYS = 12; // so lange vor dem Angriff bemerkt der Spieler den Aufmarsch mindestens
 
 /** Krieg vorbereiten: Ziel wählen, Truppen an der Grenze sammeln und erst dann losschlagen. Gibt true zurück, solange ein Plan läuft. */
@@ -317,14 +332,14 @@ export function warPlan(s: GameState, id: number, p: AiParams, chance: number): 
   if (!c.plan) {
     if (!s.armies.some((a) => a.owner === id && !isFleet(a)) || rand(s) >= chance) return false;
     let best = -1, bv = 0.04;
-    for (const n of s.stats[id].neighbors) { const v = warAppeal(s, id, n, p); if (v > bv) { bv = v; best = n; } }
+    for (const n of [...s.stats[id].neighbors, ...seaTargets(s, id)]) { const v = appeal(s, id, n, p); if (v > bv) { bv = v; best = n; } }
     if (best < 0) return false;
     const cell = stagingCell(s, id, best);
     if (cell < 0) return false;
     c.plan = { target: best, cell, until: s.day + PLAN_DAYS };
   }
   const plan = c.plan, own = s.armies.filter((a) => a.owner === id && !isFleet(a));
-  if (s.day > plan.until || s.owner[plan.cell] !== id || warAppeal(s, id, plan.target, p) <= 0) { dropPlan(s, id); return false; }
+  if (s.day > plan.until || s.owner[plan.cell] !== id || appeal(s, id, plan.target, p) <= 0) { dropPlan(s, id); return false; }
   let near = 0, all = 0, paths = 3;
   for (const a of own) {
     all += a.strength;
