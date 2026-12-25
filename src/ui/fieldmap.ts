@@ -106,7 +106,7 @@ function unitSign(g: Ctx, x: number, y: number, kind: string, fill: string, w = 
 export function staffMap(s: GameState, list: Post[], lang: 'de' | 'en'): { url: string; spots: [number, number][] } {
   const p = s.player, foes = s.armies.filter((a) => atWar(s, p, a.owner)), cap = s.countries[p].capital, first = list[0];
   const near = foes.filter((a) => cellDistance(a.cell, first.cell, s.W) < 26), foe = near.length ? near[0].owner : -9;
-  const f = cellsFrame(s.W, s.H, [...list.map((x) => x.cell), ...near.map((a) => a.cell), ...(cellDistance(cap, first.cell, s.W) < 42 ? [cap] : [])], PH), q = PW / f.w;
+  const f = cellsFrame(s.W, s.H, [...list.map((x) => x.cell), ...list.filter((x) => x.to >= 0 && cellDistance(x.to, x.cell, s.W) < 30).map((x) => x.to), ...near.map((a) => a.cell), ...(cellDistance(cap, first.cell, s.W) < 42 ? [cap] : [])], PH), q = PW / f.w;
   // Standorte, die im Bild übereinander lägen, rücken auseinander
   const at: [number, number][] = [];
   const raw = (cell: number): [number, number] => { let dx = (cell % s.W) - f.x; if (dx < -s.W / 2) dx += s.W; else if (dx > s.W * 0.75) dx -= s.W; return [(dx + 0.5) * q, (Math.floor(cell / s.W) - f.y + 0.5) * q]; };
