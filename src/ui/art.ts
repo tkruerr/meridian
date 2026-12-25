@@ -299,7 +299,8 @@ export const artHtml = (id: string): string => (ART[id] ? `<img class="art" alt=
 /** Breites Bild über einer Entscheidung. */
 export const topicHtml = (kind: string): string => (TOPIC[kind] ? wideArt(TOPIC[kind]) : '');
 /** Blickhöhe im flachen Streifen (0 oben, 100 unten) für Bilder, deren Hauptsache nicht in der Mitte liegt. */
-const FOCUS: Record<string, number> = { kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80 };
+const FOCUS: Record<string, number> = { kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 12, mtn: 24, triumph: 14, headline: 22, crowd: 38, need: 40, agent: 44, plot: 36, fort: 42, barracks: 36, inf: 48, lab: 40,
+  telescope: 40, stadium: 74, memorial: 24, spy: 60, oil: 44, chess: 44, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70 };
 /** Dasselbe breite Bild nach Bildnamen, etwa für Weltwunder. */
 export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt=""${FOCUS[id] === undefined ? '' : ` style="object-position:50% ${FOCUS[id]}%"`} src="${make(id + '+', W, H, 5, ART[id])}">` : '');
 /** Zartes Bild am rechten Rand einer Fensterleiste. */
