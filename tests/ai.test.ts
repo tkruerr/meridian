@@ -6,9 +6,9 @@ import { DEFAULT_PARAMS } from '../src/sim/ai-params';
 import { STYLE_IDS, styled, styleOf } from '../src/sim/ai-style';
 import { alertBy } from '../src/sim/ai-alert';
 import { cellDistance } from '../src/sim/grid';
-import { calmStep, warAppeal, warPlan } from '../src/sim/ai-war';
+import { calmStep, warAppeal, warMotive, warPlan } from '../src/sim/ai-war';
 import { aiAcceptsPeace, makePeace, standsBy } from '../src/sim/actions';
-import { onWarDeclared, openWar } from '../src/sim/diplomacy';
+import { addRelation, onWarDeclared, openWar } from '../src/sim/diplomacy';
 import { atWar } from '../src/sim/state';
 import { blocTags } from '../src/sim/blocs';
 import type { Country } from '../src/sim/types';
@@ -182,6 +182,19 @@ describe('Bots', () => {
     s.countries[cz].weary = 0;
     makePeace(s, de, p); // der Freund hat Frieden: nichts hält ihn mehr
     expect(standsBy(s, w, cz)).toBe(false);
+  });
+
+  it('die Aufklärung nennt den wichtigsten Grund für einen Angriff', () => {
+    const s = createGame(scenario(), 3, { aiAggression: 0 }), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('POL')), de = id('DEU');
+    delete s.countries[de].rival;
+    s.relations.fill(0);
+    expect(warMotive(s, de, p)).toBe(power(s, p) < 0.5 * power(s, de) ? 'weak' : 'gain');
+    addRelation(s, de, p, -200);
+    expect(warMotive(s, de, p)).toBe('hate');
+    openWar(s, id('RUS'), p);
+    expect(warMotive(s, de, p)).toBe('busy');
+    s.countries[de].rival = p;
+    expect(warMotive(s, de, p)).toBe('rival');
   });
 
   it('ist der Sammelplatz unerreichbar, wird das Ziel vorerst vergessen', () => {

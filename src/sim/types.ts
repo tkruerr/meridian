@@ -258,6 +258,9 @@ export interface WarAim {
   done?: WarAimId[];
 }
 
+/** Warum ein Bot angreifen will (siehe `warMotive`). */
+export type WarMotive = 'land' | 'rival' | 'busy' | 'hate' | 'weak' | 'gain';
+
 export interface War {
   a: number; // Angreifer
   log?: { won: number; lost: number; mine: number; theirs: number; land: number }; // Schlachten und Verluste, nur Kriege des Spielers
@@ -401,7 +404,7 @@ export type GameEvent =
   | { type: 'alert'; by: number; to: number } // ein Land hat den Aufmarsch des Spielers bemerkt
   | { type: 'court'; by: number; to: number; ally: number; left: boolean } // ein Rivale umwirbt einen Verbündeten des Spielers
   | { type: 'rival'; from: number; to: number; on: boolean } // ein Bot erklärt den Spieler zum Erzrivalen oder legt die Rivalität bei
-  | { type: 'massing'; from: number; to: number; on: boolean } // Bot sammelt Truppen an der Grenze oder bläst es ab
+  | { type: 'massing'; from: number; to: number; on: boolean; why?: WarMotive } // Bot sammelt Truppen an der Grenze oder bläst es ab
   | { type: 'pocket'; owner: number; cell: number; men: number; by: number } // by -1: eingeschlossen, sonst ergeben
   | { type: 'treaty'; by: number; on: number; list: string[] }
   | { type: 'ambition'; id: string; phase: 'offer' | 'start' | 'won' | 'lost' }

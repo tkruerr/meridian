@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-25-angriffsgrund",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Warum greifen sie an?",
+      "en": "Why are they attacking?"
+    },
+    "text": {
+      "de": "Zieht ein Gegner Truppen an deiner Grenze zusammen, nennt die Aufklärung jetzt den Grund. So weißt du, was ihn umstimmen kann.",
+      "en": "When a rival masses troops on your border, reconnaissance now tells you why. So you know what may change its mind."
+    }
+  },
+  {
     "id": "2026-12-25-boersenfieber",
     "date": "2026-12-25",
     "image": "sea",
