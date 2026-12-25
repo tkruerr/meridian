@@ -17,6 +17,9 @@ export const AI_RANGES = {
   landing: [1, 3, 1.6], // Aufschlag für Angriffe übers Meer
   fleeRatio: [0.2, 0.9, 0.5], // darunter weicht eine Armee aus
   gather: [2, 10, 4], // so nah müssen Armeen beisammen sein, bevor sie gemeinsam losschlagen
+  assaultAt: [0.7, 3, 1.3], // Übermacht, ab der gestürmt wird
+  holdAt: [0.2, 1.5, 0.9],
+  cpKeep: [20, 80, 35], // Befehlspunkte, ab denen Operationen laufen
   restMorale: [0.3, 0.9, 0.65],
   restStrength: [0.05, 0.6, 0.3],
   homeGuard: [4, 24, 11], // Feinde in diesem Umkreis der Hauptstadt binden Verteidiger

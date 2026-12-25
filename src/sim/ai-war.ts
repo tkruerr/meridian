@@ -5,9 +5,11 @@
 import { ARMY_SIZE, DEFENDER_BONUS, LANDING_PENALTY, MIN_RECRUIT } from './balance';
 import { canDeclareWar, declareWar, mergeArmies, orderMove } from './actions';
 import { power } from './ai-diplomacy';
+import { breakout } from './ai-front';
 import type { AiParams } from './ai-params';
 import { citiesOf, fortAt } from './cities';
 import { defendersOf, isReconquest, relation, vassalsOf } from './diplomacy';
+import { digCover } from './front';
 import { cellDistance, DIRS8, dxWrap, neighbor } from './grid';
 import { rand } from './rng';
 import { atWar, enemiesOf, hasTruce, isCore } from './state';
@@ -23,7 +25,7 @@ interface Task { cell: number; need: number; value: number; kind: 'defend' | 'at
 
 export function armyPower(s: GameState, a: Army): number {
   const u = unit(a);
-  return a.strength * s.countries[a.owner].tech * Math.sqrt(u.atk * u.def) * (0.4 + 0.6 * a.morale) * (1 + 0.2 * (a.xp ?? 0)) * (s.terrain[a.cell] === 0 ? Math.sqrt(LANDING_PENALTY) : 1);
+  return a.strength * s.countries[a.owner].tech * Math.sqrt(u.atk * u.def) * (0.4 + 0.6 * a.morale) * (1 + 0.2 * (a.xp ?? 0)) * (0.6 + 0.4 * (a.sup ?? 1)) * Math.sqrt(1 / (1 - digCover(a))) * (s.terrain[a.cell] === 0 ? Math.sqrt(LANDING_PENALTY) : 1);
 }
 
 const massCache = new WeakMap<Uint8Array, Int32Array>();
@@ -126,6 +128,8 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
       }
     }
     if (a.siege) continue;
+    // Im Kessel: ausbrechen, solange noch Kraft da ist (ein Belagerer der Hauptstadt hält durch)
+    if (a.cut) { if (a.next < 0 && (a.wait ?? 0) <= s.day && !breakout(s, a)) a.wait = s.day + 10; continue; }
     if ((a.wait ?? 0) > s.day) continue;
     const homeCell = s.owner[x.cell] === id && isCore(s, x.cell, id);
     if (a.morale < p.restMorale || (a.strength < ARMY_SIZE * p.restStrength && c.manpower > MIN_RECRUIT)) {

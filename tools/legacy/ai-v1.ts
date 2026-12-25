@@ -1,4 +1,4 @@
-// Eingefrorene erste KI (Stand PR 88) als Vergleichsgegner für tools/arena.ts. Nicht Teil des Spiels.
+// Eingefrorene erste KI (Stand PR 89) als Vergleichsgegner für tools/arena.ts. Nicht Teil des Spiels.
 import { AI_MAX_ARMIES, MIN_RECRUIT, OVEREXTENSION_LIMIT, THREAT_NOTICE, TRIBUTE_POWER_RATIO, WAR_GRACE_DAYS, overextension } from '../../src/sim/balance';
 import { combatTech, canRally, rally, rallyCost, annex, annexCost, canAnnex, canInvest, invest, investCost, canDeclareWar, declareWar, aiAcceptsPeace, aiWarGoalReached, offerPeace, orderMove, recruit, recruitCost, teleportHome } from '../../src/sim/actions';
 import { aiDiplomacy, defensePower } from './ai-diplomacy-v1';
@@ -12,6 +12,7 @@ import { canSubsidize, subsidize, subsidyCost } from '../../src/sim/subsidy';
 import { enemiesOf, findWar } from '../../src/sim/state';
 import { NONE, type Army, type GameState } from '../../src/sim/types';
 import { aiExtra, aiUnitKind } from './ai-world-v1';
+import { aiFront, breakout } from './ai-front-v1';
 import { isFleet } from '../../src/sim/units';
 
 const MAX_PATHS_PER_COUNTRY = 3;
@@ -46,7 +47,7 @@ export function thinkV1(s: GameState, id: number): void {
     }
   }
 
-  if (s.cities) aiExtra(s, id, enemies);
+  if (s.cities) { aiExtra(s, id, enemies); aiFront(s, id, enemies); }
 
   // 1b. Im Frieden überschüssiges Gold in die Wirtschaft stecken (eine Reserve für Armeen bleibt)
   if (enemies.length === 0 && canInvest(s, id) && c.treasury > 2 * investCost(s, id)) invest(s, id);
@@ -135,6 +136,7 @@ export function thinkV1(s: GameState, id: number): void {
   for (const a of own) {
     if (paths >= MAX_PATHS_PER_COUNTRY) break;
     if (a.retreating || a.battle || a.next >= 0 || (a.wait ?? 0) > s.day || (s.cities && a.siege)) continue;
+    if (a.cut) { paths++; if (!breakout(s, a)) a.wait = s.day + 20; continue; }
     if (a.morale < 0.7 && s.owner[a.cell] === id) continue; // erst erholen
     const t = pickTarget(s, a, targets);
     if (t < 0) continue;

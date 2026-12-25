@@ -1,0 +1,60 @@
+// Oberfläche der Fronttaktik: Haltung, Stellung, Nachschub und Operationen im Armee- und Länderpanel.
+// Nur HTML aus dem Spielstand; Knöpfe tragen ihren Befehl als data-cmd (siehe main.ts).
+
+import { CP_MAX, OPS, OP_IDS, POCKET_DAYS, STANCE_IDS, atWar, cpOf, cpRate, digCover, enemiesOf, isFleet, opArmies, opBlock, type Army, type Command, type GameState, type OpId } from '../sim';
+import { t } from './i18n';
+import type { WinCtx } from './windows';
+
+const OP_ICON: Record<OpId, string> = { blitz: 'FastForward', barrage: 'Crosshair', laststand: 'Shield', regroup: 'Heart', airlift: 'Plane', partisans: 'Flag', feint: 'Eye' };
+const btn = (c: WinCtx, label: string, cmd: Command, why: string, tip: string, pressed?: boolean) =>
+  `<button data-cmd="${c.esc(JSON.stringify(cmd))}" ${why ? 'disabled' : ''} ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} title="${c.esc([why, tip].filter(Boolean).join(' · '))}">${label}</button>`;
+const pct = (v: number) => Math.round(v * 100);
+
+function opButton(c: WinCtx, op: OpId, ids: number[], target = -1): string {
+  const why = opBlock(c.s, c.s.player, op, ids, target);
+  if (why === 'tech') return ''; // erst zeigen, wenn es sie gibt
+  const n = opArmies(c.s, c.s.player, op, ids, target).length;
+  return btn(c, `${c.icon(OP_ICON[op])}${c.esc(t('o_' + op))} (${OPS[op].cost})`, { t: 'op', op, ids, target }, why ? t(why === 'none' ? 'on_' + op : 'ob_' + why, { n: OPS[op].cost }) : '', t('od_' + op) + (n ? ' · ' + t('oCount', { n }) : ''));
+}
+const cpLine = (c: WinCtx) => `<p class="hint" title="${c.esc(t('cpHint'))}">${c.icon('Star')} ${c.esc(t('cp', { n: Math.floor(cpOf(c.s, c.s.player)), max: CP_MAX, v: cpRate(c.s, c.s.player).toFixed(1).replace('.', c.lang === 'de' ? ',' : '.') }))}</p>`;
+
+/** Haltung, Zustand und Operationen der gewählten Armeen. */
+export function frontPanel(c: WinCtx, list: Army[]): string {
+  const { s, esc } = c;
+  const land = list.filter((a) => a.owner === s.player && !isFleet(a));
+  if (!s.cities || !land.length) return '';
+  const ids = land.map((a) => a.id);
+  const stance = `<p class="hint">${esc(t('stance'))}</p><div class="row">${(['', ...STANCE_IDS] as const).map((x) => btn(c, esc(t('s_' + (x || 'normal'))), { t: 'stance', ids, stance: x }, '', t('sd_' + (x || 'normal')), land.every((a) => (a.stance ?? '') === x))).join('')}</div>`;
+  const state = land.length === 1 ? armyState(c, land[0]) : land.filter((a) => a.cut).length ? [`<span class="bad">${esc(t('cutMany', { n: land.filter((a) => a.cut).length }))}</span>`] : [];
+  const ops = enemiesOf(s, s.player).length ? cpLine(c) + `<div class="row">${OP_IDS.filter((o) => !OPS[o].target).map((o) => opButton(c, o, ids)).join('')}</div>` : '';
+  return `${stance}${state.length ? `<p class="hint">${state.join(' · ')}</p>` : ''}${ops}`;
+}
+
+/** Stellung, Nachschub und laufende Operation einer Armee als kurze Textteile. */
+export function armyState(c: WinCtx, a: Army): string[] {
+  const { s, esc } = c, out: string[] = [];
+  if (!s.cities || isFleet(a)) return out;
+  if (a.stance) out.push(esc(t('s_' + a.stance)));
+  if (digCover(a) >= 0.02) out.push(esc(t('dug', { n: pct(digCover(a)) })));
+  if (a.cut) out.push(`<span class="${a.owner === s.player ? 'bad' : 'good'}">${esc(t('cut', { n: a.cut, max: POCKET_DAYS, sup: pct(a.sup ?? 1) }))}</span>`);
+  else if (a.sup !== undefined) out.push(esc(t('sup', { n: pct(a.sup) })));
+  if (a.op) out.push(`${esc(t('o_' + a.op.id))} ${esc(t('until', { date: c.fdate(a.op.until) }))}`);
+  return out;
+}
+
+/** Operationen gegen ein ganzes Land, im Panel des Kriegsgegners. */
+export function frontAgainst(c: WinCtx, target: number): string {
+  const { s } = c, p = s.player;
+  if (!s.cities || p < 0 || !atWar(s, p, target)) return '';
+  return `<div class="row">${OP_IDS.filter((o) => OPS[o].target).map((o) => opButton(c, o, [], target)).join('')}</div>${cpLine(c)}`;
+}
+
+/** Hinweise für die „Lage“: eigene und feindliche Kessel. a: Armee, zu der der Klick springt. */
+export function frontSituation(s: GameState): { cls: string; text: string; a?: number }[] {
+  const p = s.player, out: { cls: string; text: string; a?: number }[] = [];
+  if (!s.cities || p < 0) return out;
+  const mine = s.armies.filter((a) => a.owner === p && a.cut), foe = s.armies.filter((a) => a.cut && atWar(s, p, a.owner));
+  if (mine.length) out.push({ cls: 'bad', text: t('sit_cut', { n: mine.length }), a: mine[0].id });
+  if (foe.length) out.push({ cls: 'good', text: t('sit_foeCut', { n: foe.length }), a: foe[0].id });
+  return out;
+}

@@ -94,6 +94,7 @@ export interface Country {
   nextPolicy?: number; // ab diesem Tag lassen sich Steuern und Wehrform wieder ändern
   msReady?: number; // ab diesem Tag ist wieder ein Raketenstart möglich
   plan?: { target: number; cell: number; until: number }; // KI: vorbereiteter Krieg, Truppen sammeln sich bei cell
+  cp?: number; // Befehlspunkte 0…100
   spyNext?: number; // ab diesem Tag ist wieder ein Geheimdienstauftrag möglich
 }
 
@@ -182,7 +183,15 @@ export interface Army {
   kind?: UnitKind;
   xp?: number; // Erfahrung 0…1
   gen?: General;
+  stance?: Stance; // Haltung, siehe front.ts
+  dig?: number; // 0…1 eingegraben
+  sup?: number; // 0…1 Nachschub (fehlt = voll)
+  cut?: number; // Tage ohne Verbindung zum eigenen Land
+  op?: { id: OpId; until: number }; // laufende Operation
 }
+
+export type Stance = 'assault' | 'hold' | 'mobile';
+export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | 'partisans' | 'feint';
 
 export interface War {
   a: number; // Angreifer
@@ -261,6 +270,8 @@ export type GameEvent =
   | { type: 'motion'; kind: MotionKind; target: number }
   | { type: 'resolution'; kind: MotionKind; target: number; passed: boolean; yes: number }
   | { type: 'mission'; id: string; reward: string }
+  | { type: 'op'; by: number; op: OpId; target: number; n: number }
+  | { type: 'pocket'; owner: number; cell: number; men: number; by: number } // by -1: eingeschlossen, sonst ergeben
   | { type: 'course'; country: number; course: CourseId };
 
 export type WorldEventKind = 'crisis' | 'plague' | 'boom' | 'oilshock' | 'drought' | 'breakthrough' | 'pirates';

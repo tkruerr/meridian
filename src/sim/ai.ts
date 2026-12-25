@@ -16,6 +16,7 @@ import { canSubsidize, subsidize, subsidyCost } from './subsidy';
 import { enemiesOf, findWar } from './state';
 import { NONE, type GameState } from './types';
 import { aiExtra } from './ai-world';
+import { aiFront, breakout } from './ai-front';
 import { isFleet } from './units';
 
 export const AI_PERIOD = 5;
@@ -71,6 +72,7 @@ function think(s: GameState, id: number, p: AiParams): void {
     const oe = overextension(st.cells, st.occupied);
     const agg = c.aggression * s.settings.aiAggression * Math.max(0, 1 - oe / OVEREXTENSION_LIMIT) * (1 - (c.weary ?? 0));
     if (!acted && c.overlord < 0 && s.day > WAR_GRACE_DAYS && warPlan(s, id, p, WAR_CHANCE * agg)) return;
+    if (s.cities) aiFront(s, id, [], p);
     // Frieden: heimkehren, wenn außerhalb des eigenen Landes
     let paths = 0;
     for (const a of own()) {
@@ -84,6 +86,7 @@ function think(s: GameState, id: number, p: AiParams): void {
     return;
   }
   commandArmies(s, id, enemiesOf(s, id), p);
+  if (s.cities) aiFront(s, id, enemiesOf(s, id), p);
 }
 
 export const WAR_CHANCE = 0.006; // je Nachdenken, mal Angriffslust
@@ -137,6 +140,7 @@ export function autoStep(s: GameState): void {
   for (const a of s.armies) {
     if (a.owner !== p || !a.auto || isFleet(a) || (a.id + s.day) % AI_PERIOD !== 0) continue;
     if (a.retreating || a.battle || a.next >= 0 || a.siege || (a.wait ?? 0) > s.day) continue;
+    if (a.cut) { if (!breakout(s, a)) a.wait = s.day + 20; continue; }
     if (a.morale < 0.6) continue; // erst erholen
     // Schwerpunkt: nur gegen dieses Land (und Feinde im eigenen Land); endet mit dem Krieg gegen es
     if (a.focus !== undefined && !enemies.includes(a.focus)) delete a.focus;

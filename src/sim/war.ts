@@ -11,7 +11,6 @@ import {
   MIN_ARMY,
   MORALE_LOSS_FACTOR,
   RECOVER_MORALE,
-  RETREAT_MORALE,
   RETREAT_SPEED_BONUS,
   SIEGE_DAYS_BASE,
   PROJECT_FORTRESS_SIEGE,
@@ -24,6 +23,7 @@ import { DIRS8, cellDistance, neighbor } from './grid';
 import { NAVAL, PathFinder } from './path';
 import { paramsOf } from './ai-params';
 import { fortAt, onCityTaken } from './cities';
+import { isCut, routMorale } from './front';
 import { bump } from './counters';
 import { mods } from './mods';
 import { attackFactor, COMBINED_ARMS, damageTaken, genBonus, isFleet, matchup, speedFactor, unit, XP_PER_DAY } from './units';
@@ -218,6 +218,8 @@ export function defendStep(s: GameState): void {
   }
   for (const a of s.armies) {
     if (!fighting[a.owner] || (a.owner !== s.player && paramsOf(a.owner)) || a.next >= 0 || a.retreating || a.battle || a.morale < 0.6) continue;
+    if (!fighting[a.owner] || a.next >= 0 || a.retreating || a.battle || a.morale < 0.6) continue;
+    if (a.stance === 'hold' && a.owner === s.player) continue; // „Halten“ heißt für den Spieler: Stellung nicht verlassen
     if ((a.wait ?? 0) > s.day) continue;
     if (s.owner[a.cell] !== a.owner || s.terrain[a.cell] === 0) continue;
     const capital = s.countries[a.owner].capital;
@@ -323,11 +325,11 @@ export function battleStep(s: GameState): void {
   for (const a of s.armies) {
     if (a.battle) continue;
     const home = s.owner[a.cell] === a.owner || isFleet(a);
-    a.morale = Math.min(1, a.morale + (home ? 0.04 : 0.015));
+    a.morale = Math.min(1, a.morale + (home ? 0.04 : 0.015) * (a.sup ?? 1));
   }
   // Rückzug bei gebrochener Moral
   for (const a of s.armies) {
-    if (!a.retreating && a.battle && a.morale < RETREAT_MORALE && a.strength >= MIN_ARMY && (a.wait ?? 0) <= s.day) {
+    if (!a.retreating && a.battle && a.morale < routMorale(a) && a.strength >= MIN_ARMY && (a.wait ?? 0) <= s.day) {
       // Geschlagen: Verfolgung kostet Truppen, dann Rückzug weg vom Feind
       const lost = a.strength * ROUT_LOSS;
       a.strength -= lost;
@@ -382,7 +384,7 @@ export function startRetreat(s: GameState, a: Army): void {
   if (cap !== a.cell && !foeNear(s, a.owner, cap, 2) && orderMove(s, a, cap, 4000)) return;
   // Kein sicherer Ort erreichbar (eingeschlossen, Hauptstadt belagert): letztes Gefecht statt endloser Flucht
   // (eine Weile nicht erneut nach einem Fluchtweg suchen, das kostet sonst jeden Tag Rechenzeit)
-  if (s.owner[a.cell] === a.owner) { a.retreating = false; a.wait = s.day + 10; return; }
+  if (s.owner[a.cell] === a.owner || isCut(a)) { a.retreating = false; a.wait = s.day + 10; return; }
   teleportHome(s, a);
 }
 

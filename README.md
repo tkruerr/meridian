@@ -90,9 +90,17 @@ Steuern, Wehrform und Staatskurs sind Abwägungen zwischen Einkommen, Truppen un
 
 Gebirgsjäger, Artillerie, Panzer und Flotten kommen mit ihrer Technologie. Zwei verschiedene Landgattungen nebeneinander kämpfen 10 % stärker, das Gelände zählt mit, und Kampferfahrung bringt bis zu 25 %. Generäle geben einer Armee eine Eigenschaft und steigen mit jedem Kampftag auf. Flotten versenken Transporte und blockieren Häfen. Geschwader starten von Flugplätzen, Raketen reichen rund 5000 km. Wer eine Atomwaffe einsetzt, hat die Welt gegen sich.
 
+### Haltung, Kessel und Operationen
+
+Im Armeepanel wählst du eine Haltung: Sturm (mehr Angriff, mehr Verluste), Halten (gräbt sich tief ein, flieht kaum, verlässt die Stellung nicht von selbst), Beweglich (schnell, weicht früh aus) oder Ausgewogen. Wer steht, gräbt sich ein; Artillerie bricht Stellungen auf.
+
+Armeen brauchen eine Verbindung über eigenes oder verbündetes Land zur Hauptstadt, ins Hinterland oder zu einer Küste ohne feindliche Flotte. Ist sie unterbrochen, sitzt die Armee im Kessel (gelber Ring): Nach 20 Tagen ist der Nachschub verbraucht, ab dem 40. Tag ergibt sie sich, wenn der Feind davorsteht.
+
+Operationen kosten Befehlspunkte, die im Krieg und mit Generälen schneller wachsen: Blitzvorstoß, Trommelfeuer, Bis zuletzt, Sammeln und Luftbrücke im Armeepanel, Partisanen und Täuschung im Panel des Gegners. Die Regeln stehen in `src/sim/front.ts`, die KI dazu in `ai-front.ts`.
+
 ### Geheimdienst, Weltrat, Weltwunder, Aufträge
 
-Agenten stehlen Technologien, sabotieren, stiften Unruhe oder schaden dem Ruf eines Landes. Der Weltrat stimmt regelmäßig ab; du kannst Stimmen werben und selbst Anträge stellen. Acht Weltwunder gibt es je nur einmal; wer ein Land erobert, übernimmt seine Wunder. Drei laufende Aufträge bringen Belohnungen, 32 Erfolge bleiben über alle Spiele erhalten.
+Agenten stehlen Technologien, sabotieren, stiften Unruhe oder schaden dem Ruf eines Landes. Der Weltrat stimmt regelmäßig ab; du kannst Stimmen werben und selbst Anträge stellen. Acht Weltwunder gibt es je nur einmal; wer ein Land erobert, übernimmt seine Wunder. Drei laufende Aufträge bringen Belohnungen, 35 Erfolge bleiben über alle Spiele erhalten.
 
 Auch die Computergegner nutzen das alles.
 
@@ -166,7 +174,7 @@ Selbst bauen (unter Windows, mit [Rust](https://rustup.rs)): `npm install && npx
   - `worldevents.ts` Weltereignisse, `replay.ts` Kartenwiedergabe (Zeitraffer)
 - `src/ui/audio.ts` – Klang: Effekte und generative Ambient-Musik (Frieden/Krieg) live per Web Audio API, ohne Audiodateien. Lautstärke für Gesamt/Musik/Effekte und Stumm (Taste M) im Klangmenü.
 - `tests/` – Vitest-Tests (u. a. 10 Jahre KI-Welt, Determinismus, Speichern/Laden).
-- `tools/*.test.ts` – Berichte, nicht Teil von `npm test` (`npx vitest run --mode balance tools/<datei>`): `balance-report` (Kriegstempo), `world` (10 Jahre Weltentwicklung), `perf` (Dauer je Spieltag), `fingerprint` (prüft, dass Optimierungen das Ergebnis nicht ändern), `hoard` (Ressourcen großer KI-Länder), `prof` (Zeit je Simulationsschritt eines echten Spieltags), `invariants` (20 Jahre mit Plausibilitätsprüfungen), `fuzz` (zufällige Befehle aller Art), `sea` (Seekrieg Japan gegen Korea).
+- `tools/*.test.ts` – Berichte, nicht Teil von `npm test` (`npx vitest run --mode balance tools/<datei>`): `balance-report` (Kriegstempo), `world` (10 Jahre Weltentwicklung), `perf` (Dauer je Spieltag), `fingerprint` (prüft, dass Optimierungen das Ergebnis nicht ändern), `hoard` (Ressourcen großer KI-Länder), `prof` (Zeit je Simulationsschritt eines echten Spieltags), `invariants` (20 Jahre mit Plausibilitätsprüfungen), `fuzz` (zufällige Befehle aller Art), `sea` (Seekrieg Japan gegen Korea), `front` (Kessel und Operationen).
 
 ## Klang und Lizenzen
 
