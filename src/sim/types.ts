@@ -93,6 +93,8 @@ export interface Country {
   strikeDay?: number; // letzter Generalstreik
   nextPolicy?: number; // ab diesem Tag lassen sich Steuern und Wehrform wieder ändern
   msReady?: number; // ab diesem Tag ist wieder ein Raketenstart möglich
+  nextUlt?: number; // frühester Tag für das nächste Ultimatum
+  bluff?: number; // bis zu diesem Tag wirken Drohungen schwächer
   cp?: number; // Befehlspunkte 0…100
   spyNext?: number; // ab diesem Tag ist wieder ein Geheimdienstauftrag möglich
 }
@@ -202,6 +204,7 @@ export interface War {
   cellsB0: number;
   capA0?: number; // Hauptstadt-Zelle zu Kriegsbeginn (fehlt in alten Spielständen)
   capB0?: number;
+  deal?: { from: number; by: number; list: string[] }; // Friedensvertrag, den `from` dem Spieler anbietet (siehe treaty.ts)
   lastOffer: number; // Tag des letzten KI-Friedensangebots an den Spieler
 }
 
@@ -227,7 +230,7 @@ export type GameEvent =
   | { type: 'eliminated'; country: number; by: number }
   | { type: 'armyDestroyed'; owner: number; armyId: number }
   | { type: 'battle'; winner: number; loser: number; cell: number; lost: number } // eine Armee flieht geschlagen
-  | { type: 'recruitFailed'; country: number; reason: 'money' | 'manpower' | 'besieged' | 'mercs' }
+  | { type: 'recruitFailed'; country: number; reason: 'money' | 'manpower' | 'besieged' | 'mercs' | 'treaty' }
   | { type: 'noPath'; owner: number }
   | { type: 'allianceFormed'; a: number; b: number }
   | { type: 'allianceBroken'; a: number; b: number; by: number }
@@ -271,6 +274,10 @@ export type GameEvent =
   | { type: 'mission'; id: string; reward: string }
   | { type: 'op'; by: number; op: OpId; target: number; n: number }
   | { type: 'pocket'; owner: number; cell: number; men: number; by: number } // by -1: eingeschlossen, sonst ergeben
+  | { type: 'treaty'; by: number; on: number; list: string[] }
+  | { type: 'treatyEnd'; kind: string; by: number; on: number }
+  | { type: 'freed'; country: number; by: number; from: number }
+  | { type: 'ultimatum'; from: number; to: number; what: string; phase: 'sent' | 'yes' | 'no' | 'bluff' }
   | { type: 'course'; country: number; course: CourseId };
 
 export type WorldEventKind = 'crisis' | 'plague' | 'boom' | 'oilshock' | 'drought' | 'breakthrough' | 'pirates';
@@ -351,6 +358,9 @@ export interface GameState {
   spaceWinner?: number; // Land, das als erstes die Mondbasis gebaut hat
   counters?: Record<string, number>; // Zähler des Spielers für Missionen und Erfolge
   tributeDemands?: { from: number; to: number; until: number }[]; // offene Forderungen an den Spieler
+  treaties?: { kind: 'repar' | 'disarm'; by: number; on: number; until: number; cap?: number }[]; // laufende Vertragspflichten
+  ultimata?: { from: number; to: number; what: string; until: number }[]; // offene Ultimaten
+  claims?: { a: number; b: number; until: number }[]; // Kriegsgrund von a gegen b nach abgelehntem Ultimatum
   replay?: string[]; // Kartenwiedergabe, siehe replay.ts
   history?: number[]; // Verlauf des Spielerlandes alle 30 Tage: [Tag, Zellen, Einkommen×100, Soldaten/1000] hintereinander
   player: number; // -1 = Zuschauer

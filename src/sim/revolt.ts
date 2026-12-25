@@ -117,8 +117,8 @@ export function garrison(s: GameState, x: number, holder: number): number {
   return sum;
 }
 
-/** Lässt `x` im Gebiet von `holder` wieder entstehen und erklärt ihm den Krieg. */
-export function revolt(s: GameState, x: number, holder: number): void {
+/** Lässt `x` im Gebiet von `holder` wieder entstehen: frei, mit zwei Armeen an der Hauptstadt. */
+export function restore(s: GameState, x: number, holder: number): void {
   const k = s.countries[x];
   const held = new Int32Array(s.countries.length);
   for (let j = 0; j < s.landCells.length; j++) {
@@ -128,7 +128,6 @@ export function revolt(s: GameState, x: number, holder: number): void {
     else if (s.owner[i] !== NONE && s.owner[i] !== x) held[s.owner[i]]++;
   }
   s.ownerVersion++;
-  s.countries[holder].lastRevolt = s.day;
   k.alive = true;
   if (s.owner[k.capital] !== x) relocateCapital(s, x);
   delete k.fellOn;
@@ -145,6 +144,12 @@ export function revolt(s: GameState, x: number, holder: number): void {
     s.armies.push({ id: s.nextArmyId++, owner: x, cell: k.capital, next: -1, progress: 0, path: [], strength: ARMY_SIZE, morale: 1, battle: false, retreating: false });
   }
   updateStats(s);
+}
+
+/** Aufstand: `x` ersteht im Gebiet von `holder` neu und erklärt ihm den Krieg. */
+export function revolt(s: GameState, x: number, holder: number): void {
+  restore(s, x, holder);
+  s.countries[holder].lastRevolt = s.day;
   openWar(s, x, holder);
   onWarDeclared(s, x, holder, true);
   updateGeography(s);

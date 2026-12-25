@@ -16,6 +16,8 @@ export const ACHIEVEMENTS = [
   T('pocket', 'swords', (s) => counter(s, 'pockets') >= 1),
   T('hannibal', 'swords', (s) => counter(s, 'pockets') >= 10),
   T('strategist', 'medal', (s) => counter(s, 'ops') >= 25),
+  T('dictate', 'handshake', (s) => counter(s, 'treaties') >= 1),
+  T('ultimatum', 'globe', (s) => counter(s, 'ultimata') >= 3),
   T('cityTaker', 'building', (s) => counter(s, 'cities') >= 10),
   T('builder', 'building', (s) => counter(s, 'built') >= 5),
   T('architect', 'building', (s) => counter(s, 'built') >= 30),
