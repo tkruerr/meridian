@@ -64,7 +64,7 @@ describe('Gelegenheiten', () => {
     const { s, p } = game('land');
     expect(take(s, -1)).toBe(true);
     let seen = 0;
-    for (let i = 0; i < 700; i++) { tick(s); if (chanceOpen(s)) { seen++; if (seen === 1) expect(s.chance!.until - s.day).toBeGreaterThan(20); } if (s.dilemma) applyCommand(s, p, { t: 'dilemma', opt: 1 }); }
+    for (let i = 0; i < 700 && seen <= 5; i++) { tick(s); if (chanceOpen(s)) { seen++; if (seen === 1) expect(s.chance!.until - s.day).toBeGreaterThan(20); } if (s.dilemma) applyCommand(s, p, { t: 'dilemma', opt: 1 }); }
     expect(seen).toBeGreaterThan(5);
     delete s.chance; s.player = -1;
     chanceStep(s);
