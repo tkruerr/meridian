@@ -13,6 +13,7 @@ import { brandHtml } from '../ui/brand';
 import { TerrainLayer } from './terrain';
 import { cellSpot, seaSide } from './inlets';
 import { NUKE_RADIUS } from '../sim/strikes';
+import type { Sight } from '../ui/ambience';
 import { drawShower, flashes, showers, SKIES } from './weather';
 import { drawScar, scarAlpha, type Scar } from './scars';
 import { FROM, bridges, drawRivers, riverLines, type River } from './rivers';
@@ -475,6 +476,21 @@ export class MapView {
     WHALES.forEach(([lat, lon], i) => each(lat, lon, (x, y) => drawWhale(g, x, y, u, i, t)));
   }
 
+  private lit = false;
+  onThunder?: () => void;
+  /** Was gerade im Bild ist, für den Umgebungsklang. */
+  sight(s: GameState): Sight {
+    const vb = this.viewport.getVisibleBounds(), scale = this.viewport.scale.x, N = 6;
+    let sea = 0;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const x = Math.floor((vb.x + (vb.width * (i + 0.5)) / N) / CELL), y = Math.floor((vb.y + (vb.height * (j + 0.5)) / N) / CELL);
+      if (y >= 0 && y < s.H && !s.terrain[y * s.W + (((x % s.W) + s.W) % s.W)]) sea++;
+    }
+    const inside = (x: number, y: number) => x > vb.x && x < vb.x + vb.width && y > vb.y && y < vb.y + vb.height;
+    const rain = this.low || this.mode !== 'political' ? [] : showers(performance.now() / 1000, s.day, s.W, s.H).filter((q) => q.sky !== 'snow' && inside(q.x * CELL, q.y * CELL)).map((q) => q.force);
+    return { scale, sea: sea / (N * N), rain: Math.max(0, ...rain), fights: s.armies.filter((a) => a.battle && inside(((a.cell % s.W) + 0.5) * CELL, (Math.floor(a.cell / s.W) + 0.5) * CELL)).length };
+  }
+
   /** Regen, Schnee und Gewitter aus der Nähe; in den Datenansichten bleibt der Himmel klar. */
   private drawWeather(s: GameState): void {
     const g = this.skyG, scale = this.viewport.scale.x, near = Math.min(1, (scale - 0.9) / 0.4);
@@ -483,6 +499,7 @@ export class MapView {
     const vb = this.viewport.getVisibleBounds(), t = this.calm.matches ? 31 : performance.now() / 1000, pad = 8 * CELL;
     const list = showers(t, s.day, s.W, s.H).filter((q) => q.x * CELL > vb.x - pad && q.x * CELL < vb.x + vb.width + pad && q.y * CELL > vb.y - pad && q.y * CELL < vb.y + vb.height + pad)
       .slice(0, SKIES).map((q) => ({ ...q, force: q.force * near }));
+    if (list.some((q) => flashes(q, t))) { if (!this.lit) this.onThunder?.(); this.lit = true; } else this.lit = false;
     this.land.sky = list.map((q) => ({ x: q.x, y: q.y, force: q.force, art: flashes(q, t) ? 3 : { rain: 0, snow: 1, thunder: 2 }[q.sky] }));
     for (const q of list) drawShower(g, q, CELL, Math.min(1.5, 0.7 + scale * 0.12) / scale, t);
   }

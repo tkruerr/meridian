@@ -6,12 +6,12 @@ describe('Klang', () => {
     expect(parseSettings(null)).toEqual(DEFAULT_AUDIO);
     expect(parseSettings('kaputt{')).toEqual(DEFAULT_AUDIO);
     expect(parseSettings('null')).toEqual(DEFAULT_AUDIO);
-    expect(parseSettings('{"master":2,"music":-1,"sfx":"x","muted":true}')).toEqual({ master: 1, music: 0, sfx: DEFAULT_AUDIO.sfx, muted: true });
+    expect(parseSettings('{"master":2,"music":-1,"sfx":"x","muted":true}')).toEqual({ master: 1, music: 0, sfx: DEFAULT_AUDIO.sfx, ambient: DEFAULT_AUDIO.ambient, muted: true });
     expect(parseSettings('{"master":0.3}').master).toBe(0.3);
   });
 
   it('ist ohne AudioContext still und wirft nicht', () => {
-    expect(() => { audio.unlock(); audio.play('war'); audio.play('battle'); audio.setMood('war'); }).not.toThrow();
+    expect(() => { audio.unlock(); audio.play('war'); audio.play('battle'); audio.setMood('war'); audio.setScene({ sea: 1, wind: 1, rain: 1, front: 1 }); audio.thunder(); }).not.toThrow();
     audio.set({ muted: true, music: 0.25 });
     expect(audio.settings.muted).toBe(true);
     expect(audio.settings.music).toBe(0.25);

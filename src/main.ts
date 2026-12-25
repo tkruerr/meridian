@@ -88,6 +88,7 @@ import { initI18n, lang, setLang, t } from './ui/i18n';
 import { registerOffline } from './ui/offline';
 import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
 import { audio, type Sfx } from './ui/audio';
+import { mix, SILENCE } from './ui/ambience';
 import { countryName } from './ui/names';
 import { flagHtml } from './ui/flags';
 import { Stage, type SceneKind } from './render/scenes';
@@ -139,6 +140,9 @@ let aim: StrikeKind | '' = ''; // Fernschlag: der nächste Klick auf die Karte i
 const achieved: Set<string> = (() => { try { return new Set(JSON.parse(localStorage.getItem('meridian.ach') || '[]')); } catch { return new Set(); } })();
 const winCtx = (): WinCtx => ({ s, sel: view.selectedCountry, armies: selected, city: openCity, allCities, achieved, icon: (n) => icon(n as keyof typeof ICONS), esc, fmt, fdate, name, lang: lang() });
 const view = new MapView();
+view.onThunder = () => { if (started) audio.thunder(); };
+// Umgebungsklang nach dem, was auf der Karte zu sehen ist; ein Hintergrundtab ist ohnehin still
+window.setInterval(() => { if (!document.hidden) audio.setScene(started ? mix(view.sight(s)) : SILENCE); }, 700);
 let speed = 0;
 let lastSpeed = 1;
 let started = false;
@@ -935,7 +939,7 @@ function bindInput() {
       try { localStorage.setItem('meridian.cb', colorblind ? '1' : '0'); } catch { /* egal */ }
       setDiploPalette(colorblind); view.invalidate(); render(); return;
     }
-    const k = el.name as 'master' | 'music' | 'sfx' | 'muted';
+    const k = el.name as 'master' | 'music' | 'sfx' | 'ambient' | 'muted';
     if (k === 'muted') audio.set({ muted: el.checked });
     else audio.set({ [k]: Number(el.value) / 100 });
   });
@@ -1609,10 +1613,10 @@ function renderSound() {
   if (!soundOpen) return;
   soundPanel.setAttribute('aria-label', t('sound'));
   const st = audio.settings;
-  const slider = (k: 'master' | 'music' | 'sfx') => `<label><span>${esc(t('vol_' + k))}</span>
+  const slider = (k: 'master' | 'music' | 'sfx' | 'ambient') => `<label><span>${esc(t('vol_' + k))}</span>
     <input type="range" name="${k}" min="0" max="100" step="5" value="${Math.round(st[k] * 100)}"><output>${Math.round(st[k] * 100)}</output></label>`;
   soundPanel.innerHTML = `<h2>${icon("Settings")}${esc(t("sound"))}<span class="grow"></span><button data-a="sound" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
-    ${slider('master')}${slider('music')}${slider('sfx')}
+    ${slider('master')}${slider('music')}${slider('sfx')}${slider('ambient')}
     <label class="check"><input type="checkbox" name="muted" ${st.muted ? 'checked' : ''}><span>${esc(t('mute'))}</span></label>
     <p class="hint">${esc(t('soundHint'))}</p>
     <h3>${esc(t('uiScale'))}</h3>
@@ -1635,7 +1639,7 @@ function syncSound() {
   if (!soundOpen) return;
   for (const el of soundPanel.querySelectorAll('input')) {
     if (el.name.startsWith('pause_') || el.name === 'colorblind' || el.name === 'night' || el.name === 'near') continue;
-    const k = el.name as 'master' | 'music' | 'sfx' | 'muted';
+    const k = el.name as 'master' | 'music' | 'sfx' | 'ambient' | 'muted';
     if (k === 'muted') el.checked = audio.settings.muted;
     else { el.value = String(Math.round(audio.settings[k] * 100)); el.nextElementSibling!.textContent = el.value; }
   }
