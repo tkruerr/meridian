@@ -100,7 +100,7 @@ export function researchStep(s: GameState): void {
 function autoPick(s: GameState, c: number): void {
   const open = TECHS.filter((t) => canResearch(s, c, t.id));
   if (!open.length) return;
-  const p = c === s.player ? null : paramsOf(c);
+  const p = c === s.player ? null : paramsOf(s, c);
   if (p) { const id = pickTech(s, c, p); if (id) begin(s, c, id); return; }
   // Der Spieler bekommt vorhersehbar die billigste, die KI nach Wesen gewichtet eine der billigsten
   const warlike = s.countries[c].aggression;

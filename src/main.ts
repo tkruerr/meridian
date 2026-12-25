@@ -97,6 +97,7 @@ const dropOffers = (from: number, kinds: OfferKind[] = ['peace', 'vassal', 'alli
 let goal: VictoryGoal = { type: 'endless' };
 const AGGRESSION = [0.5, 1, 1.6]; // KI ruhig / normal / angriffslustig
 let aggression = 1;
+let skill = 1; // Können der Bots: Einsteiger / normal
 let rankOpen = false;
 let projOpen = false;
 let armyListOpen = false; // Liste der eigenen Armeen im Übersichtspanel aufgeklappt // Liste der Großprojekte im eigenen Panel aufgeklappt
@@ -989,7 +990,7 @@ function act(a: string, v: number) {
       break;
     case 'play':
       if (startMode !== 'modern') { s = createGame(scn, (Date.now() % 1e9) | 0, { mode: startMode }); view.invalidate(); }
-      introOpen = !introSeen(); s.player = v; s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; view.invalidate(); focusCountry(v); break;
+      introOpen = !introSeen(); s.player = v; s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.aiSkill = skill; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; view.invalidate(); focusCountry(v); break;
     case 'watch': s.player = -1; started = true; speed = 1; break;
     case 'recruit': {
       // Umschalt: bis zu 5 Armeen auf einmal (bricht beim ersten Fehlschlag ab)
@@ -1005,6 +1006,7 @@ function act(a: string, v: number) {
     case 'goalCont': goal = { ...goal, continent: CONTINENTS[v] }; break;
     case 'goalYears': goal = { ...goal, years: v }; break;
     case 'aggr': aggression = v; break;
+    case 'skill': skill = v; break;
     case 'rank': rankOpen = !rankOpen; if (rankOpen) win = ''; break;
     case 'tipOk': tipOpen = null; break;
     case 'newsOk': newsOpen = false; try { localStorage.setItem('meridian.news', NEWS_ID); } catch { /* egal */ } break;
@@ -1867,9 +1869,10 @@ function goalPicker(c: number): string {
     extra = GOAL_YEARS.map((y) => `<button data-a="goalYears" data-v="${y}" aria-pressed="${cur === y}">${esc(t('years', { n: y }))}</button>`).join('');
   }
   const aggr = AGGRESSION.map((_, i) => `<button data-a="aggr" data-v="${i}" aria-pressed="${aggression === i}">${esc(t('aggr_' + i))}</button>`).join('');
+  const skills = [0, 1].map((i) => `<button data-a="skill" data-v="${i}" aria-pressed="${skill === i}">${esc(t('skill_' + i))}</button>`).join('');
   const modes = START_MODES.map((m, i) => `<button data-a="mode" data-v="${i}" aria-pressed="${startMode === m}">${esc(t('mode_' + m))}</button>`).join('');
   return `<p class="goalhead">${icon('Earth')}${esc(t('modePick'))}</p><div class="row goals">${modes}</div><p class="hint">${esc(t('modeDesc_' + startMode))}</p><p class="goalhead">${icon('Target')}${esc(t('goalPick'))}</p><div class="row goals">${goals}</div>${extra ? `<div class="row goals">${extra}</div>` : ''}<p class="hint">${esc(t('goalDesc_' + g))}</p>
-    <p class="goalhead">${icon('Swords')}${esc(t('aggrPick'))}</p><div class="row goals">${aggr}</div><p class="hint">${esc(t('aggrDesc_' + aggression))}</p>`;
+    <p class="goalhead">${icon('Swords')}${esc(t('aggrPick'))}</p><div class="row goals">${aggr}</div><p class="hint">${esc(t('aggrDesc_' + aggression))}</p><p class="goalhead">${icon('Target')}${esc(t('skillPick'))}</p><div class="row goals">${skills}</div><p class="hint">${esc(t('skillDesc_' + skill))}</p>`;
 }
 
 function goalChip(): string {

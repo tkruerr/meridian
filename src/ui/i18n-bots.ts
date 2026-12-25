@@ -5,6 +5,8 @@ export const deBots = {
   ev_massingEnd: '{{c}} zieht seine Truppen von unserer Grenze ab',
   ev_autoPause_massing: 'Spiel angehalten: Truppen an deiner Grenze (Leertaste spielt weiter)',
   newsBots: 'Klügere Gegner: Sie sammeln Truppen, greifen gemeinsam an, schützen ihre Hauptstadt und halten zu ihren Freunden. Deine Aufklärung warnt dich vor einem Aufmarsch.',
+  skillPick: 'Können der Gegner', skill_0: 'Einsteiger', skill_1: 'Normal',
+  skillDesc_0: 'Die Gegner reagieren langsam, greifen unüberlegt an und halten kleinere Heere.', skillDesc_1: 'Die Gegner planen ihre Kriege und greifen gemeinsam an. Extragold oder Boni bekommen sie nicht.',
   sit_massing: '{{c}} sammelt Truppen an deiner Grenze',
 };
 export const enBots: typeof deBots = {
@@ -12,5 +14,7 @@ export const enBots: typeof deBots = {
   ev_massingEnd: '{{c}} is pulling its troops back from our border',
   ev_autoPause_massing: 'Game paused: troops on your border (space to continue)',
   newsBots: 'Smarter opponents: they mass troops, attack together, guard their capital and stand by their friends. Your reconnaissance warns you of a build-up.',
+  skillPick: 'Opponent skill', skill_0: 'Beginner', skill_1: 'Normal',
+  skillDesc_0: 'Opponents react slowly, attack carelessly and keep smaller armies.', skillDesc_1: 'Opponents plan their wars and attack together. They get no extra gold or bonuses.',
   sit_massing: '{{c}} is massing troops on your border',
 };

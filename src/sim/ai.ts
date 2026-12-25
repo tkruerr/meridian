@@ -32,7 +32,7 @@ export function aiStep(s: GameState): void {
   for (const c of s.countries) {
     if (!c.alive || c.id === s.player) continue;
     if ((c.id + s.day) % AI_PERIOD !== 0) continue;
-    const p = paramsOf(c.id);
+    const p = paramsOf(s, c.id);
     if (p) think(s, c.id, p);
     else fallback?.(s, c.id);
   }
@@ -88,6 +88,7 @@ function think(s: GameState, id: number, p: AiParams): void {
     }
     return;
   }
+  if (p.tempo === 0 && Math.floor((s.day + id) / AI_PERIOD) % 4 !== 0) return; // Einsteiger: nur jedes vierte Mal
   commandArmies(s, id, enemiesOf(s, id), p);
   if (s.cities) aiFront(s, id, enemiesOf(s, id), p);
 }
