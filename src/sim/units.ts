@@ -14,7 +14,7 @@ export const UNITS: Record<UnitKind, Unit> = {
   mtn: { cost: 1.5, upkeep: 1.2, atk: 1.05, def: 1.12, speed: 1.05, hostile: 1.1, siege: 1, size: ARMY_SIZE, tech: 'mountain' },
   art: { cost: 2, upkeep: 1.5, atk: 1.35, def: 0.8, speed: 0.85, hostile: 0.85, siege: 2, size: ARMY_SIZE, tech: 'artillery' },
   tank: { cost: 2.6, upkeep: 2, atk: 1.45, def: 1.15, speed: 1.6, hostile: 1.7, siege: 0.8, size: ARMY_SIZE, tech: 'mech' },
-  fleet: { cost: 3, upkeep: 1.8, atk: 1.2, def: 1.1, speed: 1.5, hostile: 1, siege: 0, size: ARMY_SIZE, tech: 'navy', port: true },
+  fleet: { cost: 3, upkeep: 1.4, atk: 1.2, def: 1.1, speed: 1.5, hostile: 1, siege: 0, size: ARMY_SIZE, tech: 'navy', port: true },
 };
 export const UNIT_KINDS = Object.keys(UNITS) as UnitKind[];
 export const unit = (a: Army): Unit => UNITS[a.kind ?? 'inf'];

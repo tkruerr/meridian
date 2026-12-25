@@ -28,6 +28,7 @@ export const MISSIONS: readonly Def[] = [
   { id: 'spy', reward: 'research', goal: () => 1, now: (s) => counter(s, 'spy'), delta: true },
   { id: 'votes', reward: 'gold', goal: () => 1, now: (s) => counter(s, 'votes'), delta: true, when: (s) => s.day > 150 },
   { id: 'wedge', reward: 'stab', goal: () => 1, now: (s) => counter(s, 'wedges'), delta: true, when: (s) => !!s.wedge },
+  { id: 'convoy', reward: 'gold', goal: () => 1, now: (s) => counter(s, 'convoys'), delta: true, when: (s) => !!s.convoy },
   { id: 'bubble', reward: 'gold', goal: () => 1, now: (s) => counter(s, 'gains'), delta: true, when: (s) => !!s.bubble && s.bubble.crash - s.day > 60 },
   { id: 'squeeze', reward: 'gold', goal: () => 1, now: (s) => counter(s, 'squeezes'), delta: true, when: (s, p) => s.day > 300 && s.countries[p].overlord < 0 && !s.wars.some((w) => w.a === p || w.b === p) },
   { id: 'wonder', reward: 'stab', goal: (s, p) => (s.countries[p].wonders?.length ?? 0) + 1, now: (s, p) => s.countries[p].wonders?.length ?? 0, when: (s) => s.day > 1000 },

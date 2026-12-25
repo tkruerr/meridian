@@ -292,6 +292,7 @@ describe('Bots', () => {
     s.alliances = [{ a, b, since: 0 }]; s.leagues = []; s.guarantees = [];
     s.relations[a * n + b] = s.relations[b * n + a] = 50;
     s.countries[a].aggression = 1; // kündigt am ehesten, damit der Test nicht vom Würfelglück abhängt
+    for (const c of s.countries) c.nextCourt = 1e9; // hier geht es ums Kündigen, nicht ums Abwerben
     const on = () => s.alliances.some((x) => x.a === a && x.b === b);
     for (let d = 0; d < 1000; d++) tick(s);
     expect(on()).toBe(true); // junge Bündnisse bleiben
