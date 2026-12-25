@@ -65,11 +65,12 @@ function sheet(s: GameState, f: Frame, foe: number, ph: number, gain?: Set<numbe
 function edge(g: Ctx, ph: number): void { const v = g.createRadialGradient(PW / 2, ph / 2, ph * 0.6, PW / 2, ph / 2, PW * 0.62); v.addColorStop(0, 'rgba(40,26,10,0)'); v.addColorStop(1, 'rgba(40,26,10,.42)'); g.fillStyle = v; g.fillRect(0, 0, PW, ph); }
 function label(g: Ctx, name: string, x: number, y: number, size = 26): void { g.font = `${size}px Marcellus, Georgia, serif`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = 'rgba(232,218,184,.9)'; const w = g.measureText(name).width / 2 + 8, X = Math.max(w, Math.min(PW - w, x)); g.strokeText(name, X, y); g.fillStyle = INK; g.fillText(name, X, y); }
 
-let landLast = { key: '', url: '' };
+const landCache = new Map<string, string>();
 /** Karte zu Friedensvertrag und Kriegsbericht: Land, das du bekommst oder abgibst, mit den Städten darin. */
 export function landMap(s: GameState, foe: number, gain: number[], loss: number[], lang: 'de' | 'en'): string {
   const key = [s.scenarioId, s.player, foe, s.ownerVersion, lang, gain.length, loss.length, gain.reduce((a, c) => (a * 31 + c) >>> 0, 7), loss.reduce((a, c) => (a * 31 + c) >>> 0, 7)].join('|');
-  if (landLast.key === key) return landLast.url;
+  const old = landCache.get(key);
+  if (old) return old;
   const cap = s.countries[foe].capital, own = s.countries[s.player].capital, all = [...gain, ...loss], near = all.length ? all : [cap, ...planStarts(s, cap).slice(0, 1)], ph = 250;
   const f = cellsFrame(s.W, s.H, near, ph), plus = new Set(gain), minus = new Set(loss), { g, cv, pos } = sheet(s, f, foe, ph, plus, minus);
   for (const c of s.cities ?? []) {
@@ -79,8 +80,10 @@ export function landMap(s: GameState, foe: number, gain: number[], loss: number[
     if (hit || big) label(g, c[lang], x, y > ph - 56 ? y - 20 : y + 44, hit ? 38 : 33);
   }
   edge(g, ph);
-  landLast = { key, url: cv.toDataURL('image/webp', 0.92) };
-  return landLast.url;
+  const url = cv.toDataURL('image/webp', 0.92);
+  if (landCache.size > 5) landCache.delete(landCache.keys().next().value!);
+  landCache.set(key, url);
+  return url;
 }
 
 let last = { key: '', url: '' };

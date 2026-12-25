@@ -99,11 +99,19 @@ export function offerTerms(c: WinCtx, from: number): string {
   return ' ' + t(d.by === c.s.player ? 'ofGives' : 'ofWants', { list: d.list.map((x) => clauseText(c, d.by, d.on, x)).join(', ') }) + back;
 }
 
+/** Karte zu einem Angebot oder Ultimatum, wenn Land den Besitzer wechselt. */
+function dealMap(c: WinCtx, by: number, on: number, list: readonly Clause[], back: number[] = []): string {
+  const { s } = c, p = s.player, land = list.flatMap((x) => landOf(s, by, on, x));
+  if (!land.length && !back.length) return '';
+  return `<img class="landmap" alt="" src="${by === p ? landMap(s, on, [...land, ...back], [], c.lang) : landMap(s, by, back, land, c.lang)}">`;
+}
+export function offerMap(c: WinCtx, from: number): string { const d = offeredDeal(c.s, from); return dealMap(c, d.by, d.on, d.list, rumpLand(c.s, from)); }
+
 /** Offenes Ultimatum an den Spieler. */
 export function ultimatumCard(c: WinCtx): string {
   const { s, esc } = c, p = s.player, u = (s.ultimata ?? []).find((x) => x.to === p);
   if (!u) return '';
-  return `<div class="offer envoy threat" role="dialog">${topicHtml('of_ultimatum')}<b class="from">${flagHtml(s.countries[u.from], 'huge')}${esc(c.name(u.from))}</b><p>${esc(t('ulCard', { c: c.name(u.from), what: clauseText(c, u.from, p, u.what), date: c.fdate(u.until) }))}</p>${cmd(c, esc(t('ulGive')), { t: 'answerUltimatum', target: u.from, yes: true }, false, clauseTip(c, u.from, p, u.what))}${cmd(c, esc(t('ulRefuse')), { t: 'answerUltimatum', target: u.from, yes: false }, false, t('ulRefuseTip'))}</div>`;
+  return `<div class="offer envoy threat" role="dialog">${topicHtml('of_ultimatum')}<b class="from">${flagHtml(s.countries[u.from], 'huge')}${esc(c.name(u.from))}</b><p>${esc(t('ulCard', { c: c.name(u.from), what: clauseText(c, u.from, p, u.what), date: c.fdate(u.until) }))}</p>${dealMap(c, u.from, p, [u.what])}${cmd(c, esc(t('ulGive')), { t: 'answerUltimatum', target: u.from, yes: true }, false, clauseTip(c, u.from, p, u.what))}${cmd(c, esc(t('ulRefuse')), { t: 'answerUltimatum', target: u.from, yes: false }, false, t('ulRefuseTip'))}</div>`;
 }
 
 /** Liste aus dem Protokoll („treaty:<by>:<on>:klausel|klausel“) in der aktuellen Sprache. */
