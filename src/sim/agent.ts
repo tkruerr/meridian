@@ -4,7 +4,7 @@
 import { addRelation } from './diplomacy';
 import { mods } from './mods';
 import { addStab } from './realm';
-import { NAMES } from './units';
+import { namesOf } from './units';
 import type { CaughtAct, GameState, SpyTurn } from './types';
 
 export const AGENT_XP = 0.04, AGENT_MAX = 5; // Erfolgschance je gelungenem Auftrag, höchstens fünfmal
@@ -20,7 +20,7 @@ function hash(a: number, b: number): number {
 }
 const live = (s: GameState): boolean => s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 function recruit(s: GameState, n: number): void {
-  const names = NAMES[s.countries[s.player].continent];
+  const names = namesOf(s.countries[s.player]);
   s.agent = { name: names[hash(s.player * 31 + n, 9) % names.length], xp: 0, n };
 }
 export const agentBonus = (s: GameState, c: number): number => (c === s.player && s.agent && !s.agent.caught ? AGENT_XP * Math.min(AGENT_MAX, s.agent.xp) : 0);

@@ -1,5 +1,6 @@
 // Truppengattungen, Erfahrung und Generäle. Werte sind Faktoren gegenüber der Infanterie.
 
+import { localNames } from './persons';
 import { forgeFx } from './forge';
 import { restFight } from './rest';
 import { ARMY_SIZE } from './balance';
@@ -45,7 +46,9 @@ export function genBonus(a: Army, t: GeneralTrait): number {
   return a.gen.extra?.includes(t) ? TRAIT_BASE[t] * EXTRA_TALENT : 0;
 }
 
-export const NAMES: Record<Continent, string[]> = {
+/** Zwölf Nachnamen, die zum Land passen. */
+export const namesOf = (k: { tag: string; continent: Continent }): readonly string[] => localNames(k.tag) ?? NAMES[k.continent];
+const NAMES: Record<Continent, string[]> = {
   EU: ['Falk', 'Moreau', 'Lindqvist', 'Rossi', 'Novak', 'Varga', 'Petrescu', 'Janssen', 'Almeida', 'Hartmann', 'Kowal', 'Sorensen'],
   AS: ['Tanaka', 'Rahman', 'Li', 'Kapoor', 'Nguyen', 'Haddad', 'Yilmaz', 'Park', 'Suleiman', 'Bayar', 'Santos', 'Karimi'],
   AF: ['Okafor', 'Mbeki', 'Diallo', 'Tesfaye', 'Mensah', 'Banda', 'Traore', 'Kamau', 'Benali', 'Ndlovu', 'Sesay', 'Abebe'],
@@ -63,7 +66,7 @@ export function canAppoint(s: GameState, c: number, id: number): boolean {
 export function appoint(s: GameState, c: number, id: number, trait?: GeneralTrait): boolean {
   if (!canAppoint(s, c, id)) return false;
   s.countries[c].treasury -= generalCost(s, c);
-  const names = NAMES[s.countries[c].continent];
+  const names = namesOf(s.countries[c]);
   s.armies.find((x) => x.id === id)!.gen = { name: names[Math.floor(rand(s) * names.length)], trait: trait && TRAITS.includes(trait) ? trait : TRAITS[Math.floor(rand(s) * TRAITS.length)], xp: 0 };
   return true;
 }
