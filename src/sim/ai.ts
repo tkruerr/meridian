@@ -11,7 +11,7 @@ import { court } from './court';
 import { RIVAL_PLANS, rivalStep } from './rival';
 import { askPlayer, plea } from './plea';
 import { STYLES, styleOf } from './ai-style';
-import { commandArmies, dropPlan, warPlan } from './ai-war';
+import { commandArmies, dropPlan, warPlan, calmStep } from './ai-war';
 import { alliesOf, relation, vassalsOf } from './diplomacy';
 import { rand } from './rng';
 import { aiTreaty } from './treaty';
@@ -32,6 +32,7 @@ let fallback: ((s: GameState, id: number) => void) | null = null;
 export function setFallbackAi(f: typeof fallback): void { fallback = f; }
 
 export function aiStep(s: GameState): void {
+  if (s.cities) calmStep(s);
   for (const c of s.countries) {
     if (!c.alive || c.id === s.player) continue;
     if ((c.id + s.day) % AI_PERIOD !== 0) continue;

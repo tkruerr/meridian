@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-handelskrieg",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Handelskrieg",
+      "en": "Trade war"
+    },
+    "text": {
+      "de": "Sperre einem Rivalen deinen Markt und zwing ihn ohne Waffen zum Einlenken. Aber Vorsicht: Auch andere können dir ihren Markt sperren.",
+      "en": "Close your market to a rival and make it give in without weapons. But beware: others can close their markets to you as well."
+    }
+  },
+  {
     "id": "2026-12-25-stadt-in-gefahr",
     "date": "2026-12-25",
     "image": "land",
@@ -36,6 +49,19 @@
     "text": {
       "de": "Zwei Blöcke, eine Weltspannung: Lade zu Gesprächen, verkaufe Waffen oder säe Zwietracht. Bei 100 beginnt der große Krieg, bei 0 das Tauwetter.",
       "en": "Two blocs, one world tension: invite to talks, sell weapons or sow discord. At 100 the great war begins, at 0 comes the thaw."
+    }
+  },
+  {
+    "id": "2026-12-25-ruhe",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Leben in „Gleiche Chancen“",
+      "en": "Life in “Equal chances”"
+    },
+    "text": {
+      "de": "Sind alle gleich stark, blieb es bisher ewig friedlich. Nach langer Ruhe wagen die Gegner jetzt auch dort Kriege.",
+      "en": "With everyone equally strong, peace used to last forever. After a long calm, opponents now dare to go to war there too."
     }
   },
   {

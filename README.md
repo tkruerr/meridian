@@ -296,6 +296,8 @@ Große Reiche versammeln vor einem Krieg nur so viele Truppen, wie der Gegner er
 
 Ein weit überlegenes Land gibt nicht mehr nach zwei Monaten auf, nur weil es etwas Randgebiet verliert. Es lenkt erst ein, wenn der Krieg lang wird, das Volk müde ist oder ein Zehntel des Landes fehlt.
 
+Herrscht lange Ruhe auf der Welt, werden die Bots nach dem ersten Jahr mutiger und greifen auch gleich starke Nachbarn an. Mit den ersten Kriegen kehrt die Vorsicht zurück. In der Startwelt „Gleiche Chancen“ gab es vorher in zehn Jahren keinen einzigen Krieg.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.
