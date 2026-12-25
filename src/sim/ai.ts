@@ -35,11 +35,22 @@ export function aiStep(s: GameState): void {
   if (s.cities) calmStep(s);
   for (const c of s.countries) {
     if (!c.alive || c.id === s.player) continue;
-    if ((c.id + s.day) % AI_PERIOD !== 0) continue;
     const p = paramsOf(s, c.id);
+    if ((c.id + s.day) % AI_PERIOD !== 0) {
+      // Meister führen ihre Truppen im Krieg auch zwischen den Beratungen
+      if (p?.tempo === 2 && (c.id + s.day) % AI_PERIOD % 2 === 0) command(s, c.id, p);
+      continue;
+    }
     if (p) think(s, c.id, p);
     else fallback?.(s, c.id);
   }
+}
+
+function command(s: GameState, id: number, p: AiParams): void {
+  const enemies = enemiesOf(s, id);
+  if (!enemies.length) return;
+  commandArmies(s, id, enemies, p);
+  if (s.cities) aiFront(s, id, enemies, p);
 }
 
 const HARSH_AFTER = 10, HARSH_AGGR = 0.9;
