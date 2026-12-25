@@ -168,6 +168,7 @@ function showTip(k: TipKey, w: WindowId | null = null) {
 // Größe der Bedienelemente (Barrierefreiheit, kleine oder sehr große Bildschirme), gespeichert im Browser
 // Protokoll: Weltgeschehen nur aus deiner Nähe (Nachbarn, Partner, Gegner, die fünf Großmächte)
 let logNear = (() => { try { return localStorage.getItem('meridian.near') !== '0'; } catch { return true; } })();
+let nightOn = (() => { try { return localStorage.getItem('meridian.night') !== '0'; } catch { return true; } })(); // Nacht zieht über die Karte
 let colorblind = (() => { try { return localStorage.getItem('meridian.cb') === '1'; } catch { return false; } })();
 const UI_SCALES = [0.9, 1, 1.15, 1.3, 1.5];
 let uiScale = (() => { try { const v = Number(localStorage.getItem('meridian.uiScale')); return UI_SCALES.includes(v) ? v : 1; } catch { return 1; } })();
@@ -228,6 +229,7 @@ async function boot() {
   // Für automatische Browser-Tests (nur im Entwicklungsmodus)
   if (import.meta.env.DEV) Object.assign(window, { __meridian: { get s() { return s; }, set s(v: GameState) { s = v; }, view, selected, tick, applyCommand, handleEvents } });
   applyUiScale();
+  view.night = nightOn;
   setDiploPalette(colorblind);
   render();
   // „Letztes Spiel fortsetzen“ im Launcher: Spielstand einmalig gleich laden
@@ -813,6 +815,11 @@ function bindInput() {
     const el = e.target as HTMLInputElement;
     if (el.name.startsWith('pause_')) { pauseOn[el.name.slice(6) as PauseKey] = el.checked; savePause(); return; }
     if (el.name === 'near') { logNear = el.checked; try { localStorage.setItem('meridian.near', logNear ? '1' : '0'); } catch { /* egal */ } return; }
+    if (el.name === 'night') {
+      nightOn = view.night = el.checked;
+      try { localStorage.setItem('meridian.night', nightOn ? '1' : '0'); } catch { /* egal */ }
+      return;
+    }
     if (el.name === 'colorblind') {
       colorblind = el.checked;
       try { localStorage.setItem('meridian.cb', colorblind ? '1' : '0'); } catch { /* egal */ }
@@ -1472,6 +1479,7 @@ function renderSound() {
     <h3>${esc(t('gfx'))}</h3>
     <div class="row">${GFX_MODES.map((m) => `<button data-a="gfx" data-v="${m}" aria-pressed="${m === gfxMode()}">${esc(t('gfx_' + m))}</button>`).join('')}</div>
     ${gfxMode() === 'auto' && gfxLevel() < 2 ? `<p class="hint">${esc(t('gfxReduced'))}</p>` : ''}
+    <label class="check"><input type="checkbox" name="night" ${nightOn ? 'checked' : ''}><span>${esc(t('nightMap'))}</span></label>
     <label class="check"><input type="checkbox" name="colorblind" ${colorblind ? 'checked' : ''}><span>${esc(t('colorblind'))}</span></label>
     <label class="check"><input type="checkbox" name="near" ${logNear ? 'checked' : ''}><span>${esc(t('logNear'))}</span></label>
     <h3>${esc(t('pauseTitle'))}</h3>
@@ -1482,7 +1490,7 @@ function renderSound() {
 function syncSound() {
   if (!soundOpen) return;
   for (const el of soundPanel.querySelectorAll('input')) {
-    if (el.name.startsWith('pause_') || el.name === 'colorblind' || el.name === 'near') continue;
+    if (el.name.startsWith('pause_') || el.name === 'colorblind' || el.name === 'night' || el.name === 'near') continue;
     const k = el.name as 'master' | 'music' | 'sfx' | 'muted';
     if (k === 'muted') el.checked = audio.settings.muted;
     else { el.value = String(Math.round(audio.settings[k] * 100)); el.nextElementSibling!.textContent = el.value; }
