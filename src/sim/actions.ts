@@ -56,6 +56,7 @@ import { NAVAL, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, coldWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
 import type { AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
 import { startProject } from './projects';
+import { sue, type SueKind } from './ways';
 import { acceptDeal, disarmed, proposeTreaty, type Clause } from './treaty';
 import { answerUltimatum, sendUltimatum } from './ultimatum';
 import { answerTribute, demandTribute } from './tribute';
@@ -151,6 +152,7 @@ export type Command =
   | { t: 'improveRelations'; target: number }
   | { t: 'independence' }
   | { t: 'dilemma'; opt: number }
+  | { t: 'sue'; target: number; kind: SueKind }
   | { t: 'standing'; mode: StandingId }
   | { t: 'guarantee'; target: number }
   | { t: 'revokeGuarantee'; target: number }
@@ -378,6 +380,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'captive': return who === s.player && meetCaptive(s, cmd.act);
     case 'wedge': return who === s.player && meetWedge(s, cmd.act);
     case 'pinch': return who === s.player && meetPinch(s, cmd.act);
+    case 'sue': return who === s.player && sue(s, cmd.target, cmd.kind);
     case 'peril': return who === s.player && meetPeril(s, cmd.act);
     case 'loom': return who === s.player && meetLoom(s, cmd.act);
     case 'drill': return who === s.player && startDrill(s, cmd.id);
