@@ -13,7 +13,7 @@ import { atWar, enemiesOf, hasTruce } from './state';
 import type { GameState, Showdown, ShowdownStake } from './types';
 
 export const SD_FIRST = 240, SD_GAP = 330, SD_SPREAD = 300, SD_DAYS = 30, SD_ROUNDS = 3;
-export const SD_COST = [6, 12, 20]; // Tage Einkommen je Erhöhung
+export const SD_COST = [8, 18, 32]; // Tage Einkommen je Erhöhung
 export const SD_SCOUT = 8;
 export const SD_GOLD = 45; // Marktanteile: Gewinn in Tagen Einkommen
 export const SD_CLAIM = 365;
@@ -30,7 +30,7 @@ const mood = (s: GameState, d: number) => { const m = s.factions?.mood; if (m) m
 /** Wahrscheinlichkeit, dass der Rivale nach der nächsten Erhöhung nachgibt. */
 export function sdChance(s: GameState, d: Showdown): number {
   const ratio = Math.max(0.25, Math.min(4, power(s, s.player) / Math.max(1, power(s, d.foe))));
-  return Math.max(0.08, Math.min(0.9, 0.42 + 0.17 * Math.log2(ratio) + 0.08 * d.round + 0.06 * Math.min(3, enemiesOf(s, d.foe).length) - d.nerve / 100));
+  return Math.max(0.08, Math.min(0.9, 0.36 + 0.17 * Math.log2(ratio) + 0.06 * Math.min(3, enemiesOf(s, d.foe).length) - d.nerve / 100));
 }
 /** Was der Spieler sieht: ohne Kundschafter nur eine grobe Spanne, die den wahren Wert enthält. */
 export function sdSeen(s: GameState, d: Showdown): [number, number] {
@@ -40,7 +40,7 @@ export function sdSeen(s: GameState, d: Showdown): [number, number] {
   return [Math.max(0, c + shift - 0.15), Math.min(1, c + shift + 0.15)];
 }
 /** Zieht der Rivale nach der letzten Runde in den Krieg? */
-export const sdFights = (s: GameState, d: Showdown): boolean => d.nerve > 6 && power(s, d.foe) > 0.7 * power(s, s.player) && !hasTruce(s, d.foe, s.player);
+export const sdFights = (s: GameState, d: Showdown): boolean => d.nerve > 0 && power(s, d.foe) > 0.6 * power(s, s.player) && !hasTruce(s, d.foe, s.player);
 /** Einen Kompromiss lehnt nur ab, wer sich sicher fühlt. */
 export const sdDealOk = (s: GameState, d: Showdown): boolean => d.round > 0 && sdChance(s, d) > 0.22;
 

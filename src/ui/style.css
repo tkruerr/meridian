@@ -565,3 +565,8 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 .dossier{display:flex;gap:16px;align-items:center;margin:12px 0 6px;padding:12px 14px;background:var(--navy-2);border-left:3px solid var(--gold)}.dossier>div{flex:1;min-width:0;display:grid;gap:4px}
 .dossier b{font:400 21px/1.1 var(--display)}.dossier small{color:var(--dim);font-size:13px}
 .win .row.loans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px}
+
+/* Machtprobe: geschätzte Chance als Bereich auf einer Skala */
+.showdown .odds{flex:0 0 100%;font-size:14px;line-height:1.4}.showdown .odds b{display:block;font:600 15px/1.4 inherit;font-family:inherit}
+.showdown .range{position:relative;display:block;height:6px;margin:6px 0 8px;background:var(--navy-3)}.showdown .range i{position:absolute;top:0;bottom:0;background:var(--gold)}
+@media (max-width:640px){.showdown .topic{height:56px}.showdown button{min-height:44px;padding-block:4px}}

@@ -17,7 +17,7 @@ export function showdownCard(c: WinCtx): string {
   const last = d.round === SD_ROUNDS - 1;
   return `<div class="offer dilemma showdown" role="dialog">${topicHtml('incident')}<span class="hint">${esc(t('sdRound', { n: d.round + 1, max: SD_ROUNDS }))}</span><b>${flag(c, d.foe)} ${esc(t('sd_' + d.stake, v))}</b>
     <span class="hint">${esc(t('sdt_' + d.stake, v))} ${esc(t('sdStyle', { c: foe, s: t('style_' + styleOf(s, d.foe)) }))} ${esc(t('dl_until', { date: c.fdate(d.until) }))}</span>
-    <p><b>${esc(odds)}</b>${d.scouted ? ` ${esc(t(sdFights(s, d) ? 'sdFight' : 'sdBluff', v))}` : ''}${d.noDeal ? ` <span class="bad">${esc(t('sdNoDeal', v))}</span>` : ''}</p>
+    <div class="odds"><b>${esc(odds)}</b><span class="range"><i style="left:${lo}%;width:${Math.max(2, hi - lo)}%"></i></span>${d.scouted ? ` ${esc(t(sdFights(s, d) ? 'sdFight' : 'sdBluff', v))}` : ''}${d.noDeal ? ` <span class="bad">${esc(t('sdNoDeal', v))}</span>` : ''}</div>
     ${btn('raise', t(last ? 'sdLast' : 'sdRaise', { v: fmt(SD_COST[d.round] * day) }), t(last ? 'sdLastSub' : 'sdRaiseSub'))}
     ${btn('deal', t('sdDeal'), t(d.stake === 'market' ? 'sdDealGold' : 'sdDealSub', { v: fmt(0.3 * SD_GOLD * day) }))}
     ${btn('yield', t('sdYield'), t('sdYieldSub', { stab: 4 + 2 * d.round }))}
