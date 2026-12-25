@@ -344,6 +344,7 @@ export type GameEvent =
   | { type: 'mission'; id: string; reward: string }
   | { type: 'insight'; tech: string }
   | { type: 'op'; by: number; op: OpId; target: number; n: number }
+  | { type: 'woo'; from: number; to: number; foe: number; phase: 'ask' | 'more' | 'gone' } // eine Großmacht wirbt um den Spieler, legt nach oder zieht ab
   | { type: 'leagueAsk'; from: number; to: number } // ein Staatenbund lädt den Spieler ein
   | { type: 'yieldAsk'; from: number; to: number } // ein geschlagener Gegner bietet dem Spieler die Unterwerfung an
   | { type: 'pleaAsk'; from: number; to: number; foe: number } // ein Verbündeter bittet den Spieler um Kriegshilfe
@@ -471,6 +472,9 @@ export interface GameState {
   missionSwap?: number; // ab diesem Tag lässt sich wieder eine Mission tauschen
   spaceWinner?: number; // Land, das als erstes die Mondbasis gebaut hat
   counters?: Record<string, number>; // Zähler des Spielers für Missionen und Erfolge
+  woo?: { from: number; foe: number; gold: number; round: number; until: number }; // eine Großmacht wirbt um den Spieler (woo.ts)
+  nextWoo?: number;
+  side?: { to: number; foe: number; until: number }; // wem der Spieler seine Zusage gegeben hat
   leagueAsk?: { from: number; until: number }; // Einladung in einen Staatenbund (league.ts)
   nextLeagueAsk?: number;
   yieldAsk?: { from: number; until: number }; // ein geschlagener Gegner bietet die Unterwerfung an (surrender.ts)

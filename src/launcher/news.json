@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-25-umworben",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Großmächte werben um dich",
+      "en": "Great powers court you"
+    },
+    "text": {
+      "de": "Als kleines Land bekommst du Angebote: Gold und Schutz, wenn du dich gegen ihren Rivalen stellst. Verhandle, aber überreize nicht.",
+      "en": "As a small country you get offers: gold and protection for siding against their rival. Haggle, but do not push your luck."
+    }
+  },
+  {
     "id": "2026-12-25-koalition",
     "date": "2026-12-25",
     "image": "land",

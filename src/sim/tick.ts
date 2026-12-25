@@ -1,6 +1,7 @@
 // Ein Spieltag. Reihenfolge: Bewegung → Kampf → Belagerung → Front → Wirtschaft → Diplomatie → Ausscheiden → Siegziele → KI.
 
 import { leagueStep } from './league';
+import { wooStep } from './woo';
 import { shieldStep } from './shield';
 import { insightStep } from './insight';
 import { WEARY_DECAY_PER_DAY, WEARY_OCCUPIED_PER_DAY, WEARY_PER_DAY } from './balance';
@@ -120,6 +121,7 @@ function worldSteps(s: GameState): void {
   settleStep(s);
   shieldStep(s);
   leagueStep(s);
+  wooStep(s);
   roleStep(s);
 }
 
