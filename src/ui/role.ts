@@ -1,11 +1,12 @@
 // Stadtrollen im Fenster „Städte“: Auswahl bei der geöffneten Stadt, Übersicht darüber.
 
-import { BULWARK_COVER, CAMPUS_LEVEL, DEPOT_FACTOR, MARKET_MAX, MARKET_SHARE, MEETING_STAB, ROLES, ROLE_LOOT, ROLE_RANGE, marketReach, roleActive, roleBlock, roleCities, roleCost, roleSlots, ROLE_DAYS, type CityRole } from '../sim';
+import { BULWARK_COVER, CAMPUS_LEVEL, DEPOT_FACTOR, MARKET_MAX, MARKET_SHARE, MEETING_STAB, ROLES, ROLE_LOOT, ROLE_RANGE, marketGain, marketReach, roleActive, roleBlock, roleCities, roleCost, roleSlots, ROLE_DAYS, type CityRole } from '../sim';
 import { t } from './i18n';
 import type { WinCtx } from './windows';
 
 const ICON: Record<CityRole, string> = { bulwark: 'Shield', depot: 'Tent', market: 'Coins', campus: 'GraduationCap', meeting: 'Handshake' };
 const KM = 40;
+const pct = (v: number) => (Math.round(v * 10) / 10).toLocaleString(document.documentElement.lang === 'en' ? 'en' : 'de');
 /** Kurzes Schild hinter dem Stadtnamen. */
 export function roleTag(c: WinCtx, i: number): string {
   const x = c.s.cities![i];
@@ -23,9 +24,9 @@ export function rolePick(c: WinCtx, i: number): string {
   const btns = ROLES.map((r) => {
     const why = roleBlock(s, p, i, r), on = why === 'same';
     let now = '';
-    if (r === 'market') { const m = marketReach(s, p, i); now = m.war ? t('roMarketWar') : t('roMarketNow', { n: m.lands.length, v: Math.round(100 * MARKET_SHARE * Math.min(MARKET_MAX, m.lands.length)) }); }
+    if (r === 'market') { const m = marketReach(s, p, i); now = m.war ? t('roMarketWar') : t('roMarketNow', { n: marketGain(s, p, i), v: pct(100 * MARKET_SHARE * marketGain(s, p, i)) }); }
     if (r === 'campus') now = t('roCampusNow', { v: Math.round(100 * CAMPUS_LEVEL * (x.b.university ?? 0)) });
-    const text = t('rod_' + r, { km: ROLE_RANGE[r] * KM, n: Math.round(100 * (r === 'bulwark' ? BULWARK_COVER : r === 'market' ? MARKET_SHARE : CAMPUS_LEVEL)), max: MARKET_MAX, f: DEPOT_FACTOR, s: MEETING_STAB });
+    const text = t('rod_' + r, { km: ROLE_RANGE[r] * KM, n: pct(100 * (r === 'bulwark' ? BULWARK_COVER : r === 'market' ? MARKET_SHARE : CAMPUS_LEVEL)), max: MARKET_MAX, f: DEPOT_FACTOR, s: MEETING_STAB });
     return `<button class="opt" data-cmd="${esc(JSON.stringify({ t: 'role', city: i, role: r }))}" ${why ? 'disabled' : ''} aria-pressed="${on}" title="${esc(why && !on ? t('rb_' + why) : '')}">${c.icon(ICON[r])}<span><b>${esc(t('ro_' + r))}</b><small>${esc(`${text}${now ? ' ' + now : ''}`)}</small></span></button>`;
   }).join('');
   const why = ROLES.map((r) => roleBlock(s, p, i, r)).find((w) => w && w !== 'same') ?? '';

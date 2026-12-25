@@ -8,7 +8,7 @@ import { NONE, type Army, type City, type CityRole, type GameState } from './typ
 export const ROLES: readonly CityRole[] = ['bulwark', 'depot', 'market', 'campus', 'meeting'];
 export const ROLE_RANGE: Record<CityRole, number> = { bulwark: 4, depot: 6, market: 6, campus: 0, meeting: 8 }; // Zellen, je etwa 40 km
 export const ROLE_DAYS = 60, ROLE_LOCK = 365, ROLE_COST = 25, ROLE_MAX = 4, ROLE_PER = 4;
-export const BULWARK_COVER = 0.15, DEPOT_FACTOR = 2, MARKET_SHARE = 0.02, MARKET_MAX = 4, CAMPUS_LEVEL = 0.04, MEETING_SPEED = 6, MEETING_STAB = 2;
+export const BULWARK_COVER = 0.15, DEPOT_FACTOR = 2, MARKET_SHARE = 0.015, MARKET_MAX = 4, CAMPUS_LEVEL = 0.06, MEETING_SPEED = 6, MEETING_STAB = 2;
 export const ROLE_LOOT = 20, ROLE_LOSS = 4; // Beute in Tagen Einkommen des Verlierers, verlorene Stabilität
 
 export const roleSlots = (s: GameState, c: number): number => Math.min(ROLE_MAX, 1 + Math.floor((s.stats[c].cityCount ?? 0) / ROLE_PER));
@@ -92,27 +92,57 @@ export const bulwarkCover = (s: GameState, a: Army): number => (inRole(s, a.owne
 export const depotFactor = (s: GameState, a: Army): number => (inRole(s, a.owner, a.cell, 'depot') ? DEPOT_FACTOR : 1);
 
 /** Fremde Länder in Reichweite einer Messestadt; mit einem davon im Krieg bleibt sie leer. */
+const reach = new WeakMap<City, { key: string; lands: number[] }>();
 export function marketReach(s: GameState, c: number, i: number): { lands: number[]; war: boolean } {
-  const cell = s.cities![i].cell, W = s.W, r = ROLE_RANGE.market, x0 = cell % W, y0 = (cell / W) | 0, lands: number[] = [];
-  const wide = Math.ceil(r / Math.max(0.2, Math.cos((0.5 - (y0 + 0.5) / s.H) * Math.PI)));
-  let war = false;
+  const key = `${c}|${s.day}|${s.ownerVersion}`, x = s.cities![i];
+  let hit = reach.get(x);
+  if (hit?.key !== key) reach.set(x, (hit = { key, lands: scanMarket(s, c, x.cell) }));
+  return { lands: hit!.lands, war: hit!.lands.some((o) => s.warMatrix[c * s.countries.length + o] === 1) };
+}
+function scanMarket(s: GameState, c: number, cell: number): number[] {
+  const W = s.W, r = ROLE_RANGE.market, x0 = cell % W, y0 = (cell / W) | 0, cos = Math.max(0.2, Math.cos((0.5 - (y0 + 0.5) / s.H) * Math.PI)), wide = Math.ceil(r / cos), lands: number[] = [];
   for (let y = Math.max(0, y0 - r); y <= Math.min(s.H - 1, y0 + r); y++) for (let dx = -wide; dx <= wide; dx++) {
-    const j = y * W + ((x0 + dx + W) % W), o = s.owner[j];
-    if (o === NONE || o === c || s.terrain[j] === 0 || lands.includes(o) || !near(s, j, cell, r)) continue;
-    lands.push(o);
-    if (s.warMatrix[c * s.countries.length + o]) war = true;
+    if (dx * dx * cos * cos + (y - y0) * (y - y0) > r * r) continue;
+    const o = s.owner[y * W + ((x0 + dx + W) % W)];
+    if (o !== NONE && o !== c && !lands.includes(o)) lands.push(o);
   }
-  return { lands, war };
+  return lands;
+}
+/** Länder, die diese Messestadt neu bringt: Jedes Land zählt nur einmal, auch wenn mehrere Messestädte es erreichen. */
+export function marketGain(s: GameState, c: number, i: number): number {
+  const m = marketReach(s, c, i);
+  if (m.war || !m.lands.length) return 0;
+  const mine = s.cities![i].role === 'market', taken = new Set<number>();
+  for (const x of roleCities(s, c)) if (x !== i && s.cities![x].role === 'market' && (!mine || x < i)) for (const o of marketReach(s, c, x).lands) taken.add(o);
+  return Math.min(MARKET_MAX, m.lands.filter((o) => !taken.has(o)).length);
 }
 /** Was eine Rolle dem ganzen Land bringt oder brächte (Bollwerk und Heerlager wirken nur vor Ort). */
 export function roleFx(s: GameState, c: number, i: number, r: CityRole): Fx {
-  if (r === 'market') { const m = marketReach(s, c, i); return m.war ? {} : { income: MARKET_SHARE * Math.min(MARKET_MAX, m.lands.length) }; }
+  if (r === 'market') return { income: MARKET_SHARE * marketGain(s, c, i) };
   if (r === 'campus') return { research: CAMPUS_LEVEL * (s.cities![i].b.university ?? 0) };
   return r === 'meeting' ? { stab: MEETING_STAB } : {};
 }
-/** Für refreshMods: Summe aller wirksamen Rollen je Land. */
+const fxCache = new WeakMap<City[], { day: number; list: [number, Fx][] }>();
+/** Für refreshMods: alle wirksamen Rollen, einmal am Tag berechnet. */
 export function eachRoleFx(s: GameState, add: (c: number, fx: Fx) => void): void {
-  (s.cities ?? []).forEach((x, i) => { const o = s.owner[x.cell]; if (o !== NONE && roleActive(s, x)) add(o, roleFx(s, o, i, x.role!)); });
+  let m = fxCache.get(s.cities!);
+  if (!m || m.day !== s.day) {
+    m = { day: s.day, list: [] };
+    const taken = new Map<number, Set<number>>();
+    s.cities!.forEach((x, i) => {
+      const o = s.owner[x.cell];
+      if (!x.role || o === NONE) return;
+      const on = roleActive(s, x);
+      if (x.role !== 'market') { if (on) m!.list.push([o, roleFx(s, o, i, x.role)]); return; }
+      // Wie marketGain, aber in einem Durchgang
+      const r = marketReach(s, o, i), seen = taken.get(o) ?? new Set<number>();
+      if (on && !r.war) m!.list.push([o, { income: MARKET_SHARE * Math.min(MARKET_MAX, r.lands.filter((l) => !seen.has(l)).length) }]);
+      for (const l of r.lands) seen.add(l);
+      taken.set(o, seen);
+    });
+    fxCache.set(s.cities!, m);
+  }
+  for (const [c, fx] of m.list) add(c, fx);
 }
 
 /** Alle 90 Tage vergibt jedes KI-Land höchstens eine Rolle: im Krieg an der Front, im Frieden dort, wo sie am meisten bringt. */
@@ -128,13 +158,13 @@ export function roleStep(s: GameState): void {
       const m = marketReach(s, c, i), big = Math.min(1, x.pop / 1e4) * 0.01;
       const foes = m.lands.filter((o) => s.warMatrix[c * s.countries.length + o] || s.relations[c * s.countries.length + o] < -30).length;
       const opts: [CityRole, number][] = [
-        ['market', m.war ? 0 : MARKET_SHARE * Math.min(MARKET_MAX, m.lands.length)],
+        ['market', m.war ? 0 : MARKET_SHARE * marketGain(s, c, i)],
         ['campus', has.includes('campus') ? 0 : 0.5 * CAMPUS_LEVEL * (x.b.university ?? 0)],
-        ['bulwark', has.includes('bulwark') ? 0 : foes * (war ? 0.08 : 0.03)],
+        ['bulwark', has.includes('bulwark') ? 0 : foes * (war ? 0.08 : 0.035)],
         ['depot', has.includes('depot') || !war ? 0 : foes * 0.05],
         ['meeting', has.includes('meeting') ? 0 : 0.15 * Math.min(0.5, s.stats[c].occupied / Math.max(1, s.stats[c].cells))],
       ];
-      for (const [r, v] of opts) if (v > 0.015 && v + big > best) { best = v + big; city = i; role = r; }
+      for (const [r, v] of opts) if (v >= 0.03 && v + big > best) { best = v + big; city = i; role = r; }
     });
     if (city >= 0) setRole(s, c, city, role);
   }

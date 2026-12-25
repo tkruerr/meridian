@@ -46,7 +46,7 @@ it('Messestadt lebt von friedlichen Nachbarn und überlebt das Speichern', () =>
   const x = loadGame(saveGame(s)); refreshMods(x);
   expect(mods(x, p).income).toBeCloseTo(with_);
   const n = s.countries.length, o = m.lands[0];
-  s.warMatrix[p * n + o] = s.warMatrix[o * n + p] = 1; refreshMods(s);
+  s.warMatrix[p * n + o] = s.warMatrix[o * n + p] = 1; s.day++; refreshMods(s);
   expect(mods(s, p).income).toBeCloseTo(before);
 });
 it('Fällt eine Stadt mit Rolle, macht der Eroberer Beute und die Rolle ist weg', () => {
