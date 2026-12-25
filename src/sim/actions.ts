@@ -65,6 +65,7 @@ import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
 import { bump } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
+import { buyShield, endShield, isNeutral, setNeutral } from './shield';
 import { appoint, attackFactorBase, isFleet, UNITS } from './units';
 import { setCourse, setDraft, setTax } from './realm';
 import { cancelTrade, makeDeal, makePact } from './trade';
@@ -117,6 +118,8 @@ export type Command =
   | { t: 'ambition'; id: string }
   | { t: 'aid'; level: number }
   | { t: 'occ'; id: OccId }
+  | { t: 'neutral'; on: boolean }
+  | { t: 'protect' | 'unprotect'; target: number }
   | { t: 'stance'; ids: number[]; stance: Stance | '' }
   | { t: 'op'; op: OpId; ids?: number[]; target?: number }
   | { t: 'move'; ids: number[]; cell: number }
@@ -189,6 +192,9 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && swapMission(s, cmd.i);
     case 'ambition':
       return who === s.player && chooseAmbition(s, cmd.id);
+    case 'neutral': return setNeutral(s, who, cmd.on);
+    case 'protect': return buyShield(s, who, cmd.target);
+    case 'unprotect': return endShield(s, who, cmd.target);
     case 'occ': {
       const ok = setOcc(s, who, cmd.id);
       if (ok) updateStats(s);
@@ -299,7 +305,7 @@ export { hasTruce };
 /** Vasallen erklären keine Kriege (außer der Unabhängigkeit); Verbündete und Lehnspartner sind tabu. */
 export function canDeclareWar(s: GameState, a: number, b: number): boolean {
   const ca = s.countries[a], cb = s.countries[b];
-  return !!ca && !!cb && a !== b && ca.alive && cb.alive && ca.overlord < 0 && !atWar(s, a, b) &&
+  return !!ca && !!cb && a !== b && ca.alive && cb.alive && ca.overlord < 0 && !isNeutral(s, a) && !atWar(s, a, b) &&
     !hasTruce(s, a, b) && !linked(s, a, b);
 }
 

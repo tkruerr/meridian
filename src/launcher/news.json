@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-25-gameplay",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Mehr zu entscheiden",
+      "en": "More to decide"
+    },
+    "text": {
+      "de": "Friedensverträge, Reichsziele, Geistesblitze und Geschichten mit Folgen. Kleine Länder finden Schutz bei starken Mächten.",
+      "en": "Peace treaties, ambitions, insights and stories with consequences. Small countries find protection with strong powers."
+    }
+  },
+  {
     "id": "2026-12-25-launcher",
     "date": "2026-12-25",
     "image": "air",
