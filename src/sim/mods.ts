@@ -2,7 +2,7 @@
 // Alle Werte sind Zuschläge (0 = nichts, 0.1 = +10 %) und werden einmal am Tag neu berechnet.
 
 import { TECH_BY_ID } from './techtree';
-import type { CourseId, GameState } from './types';
+import type { CourseId, GameState, LeagueFocus } from './types';
 
 export const MOD_KEYS = ['dmg', 'def', 'speed', 'hostile', 'siege', 'income', 'upkeep', 'manpower', 'regen', 'research', 'admin', 'build', 'slots', 'trade', 'oil', 'food', 'stab', 'weary', 'spy', 'spyDef', 'fleet', 'air', 'shield', 'threat', 'integrate'] as const;
 export type ModKey = (typeof MOD_KEYS)[number];
@@ -51,6 +51,9 @@ export const PERKS: Record<string, Fx> = {
   marvel: { build: -0.2, stab: 4 },
 };
 
+/** Wirkung eines Staatenbunds je Stufe, siehe league.ts. */
+export const LEAGUE_FX: Record<LeagueFocus, Fx> = { trade: { income: 0.025, trade: 0.1 }, defence: { def: 0.05, upkeep: -0.04 }, science: { research: 0.08 } };
+
 /** Bewaffnete Neutralität, siehe shield.ts. */
 export const NEUTRAL_FX: Fx = { def: 0.2, trade: 0.25, stab: 5 };
 
@@ -79,6 +82,8 @@ export function refreshMods(s: GameState): void {
     else if (r.kind === 'health') extra({ regen: 0.2, stab: 3 });
     else if (r.kind === 'disarm') extra({ upkeep: 0.2, threat: 0.3 });
   }
+  const inLeague: Record<number, Fx> = {};
+  for (const l of s.leagues ?? []) { const n = l.coh >= 75 ? 3 : l.coh >= 40 ? 2 : 1, fx = Object.fromEntries(Object.entries(LEAGUE_FX[l.focus]).map(([k, v]) => [k, v! * n])) as Fx; for (const x of l.members) inLeague[x] = fx; }
   for (const c of s.countries) {
     const m = list[c.id];
     for (const k of MOD_KEYS) m[k] = 0;
@@ -89,6 +94,7 @@ export function refreshMods(s: GameState): void {
     if (c.draft) add(m, DRAFT[c.draft]);
     if (c.wonders) for (const w of c.wonders) add(m, WONDERS.find((x) => x.id === w)?.fx);
     if (c.perks) for (const x of c.perks) add(m, PERKS[x]);
+    if (inLeague[c.id]) add(m, inLeague[c.id]);
     if (c.neutral !== undefined) add(m, NEUTRAL_FX);
     add(m, all);
   }

@@ -4,6 +4,7 @@
 import { INDEPENDENCE_RATIO, MAX_ALLIANCES, THREAT_COALITION, THREAT_NOTICE, VASSAL_DEMAND_SCORE } from './balance';
 import { canDeclareWar, combatTech, canVassalize, declareIndependence, declareWar, offerPeace, warScore } from './actions';
 import { aiAcceptsAlliance, alliesOf, breakAlliance, canAlly, canGuarantee, defendersOf, formAlliance, guaranteedBy, guarantee, linked, relation, revokeGuarantee } from './diplomacy';
+import { aiLeague } from './league';
 import { rand } from './rng';
 import { enemiesOf, findWar } from './state';
 import type { GameState, War } from './types';
@@ -73,6 +74,8 @@ export function aiDiplomacy(s: GameState, id: number): boolean {
 
   // 4. Bündnis gegen eine Bedrohung suchen
   if (alliesOf(s, id).length < MAX_ALLIANCES && rand(s) < 0.1) seekAlliance(s, id);
+
+  aiLeague(s, id);
 
   // 4b. Garantien: befreundete kleine Nachbarn vor einem bedrohlichen Dritten schützen, zerrüttete aufgeben
   for (const g of guaranteedBy(s, id)) if (relation(s, id, g) < -10 && rand(s) < 0.1) revokeGuarantee(s, id, g);
