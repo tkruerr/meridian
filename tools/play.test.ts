@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { ringGiant, ringOpen, ringAskBlock, ringOdds, ringWant, newCityBlock, foundSites, beachBlock, beachGuard, planBlock, roadPath, roadAsk, nextBlock, detour, roadOpen, roadGold, wallBlock, wallOf, wallPay, type WallWork, baseBlock, basePay, baseCities, baseRent, schemeBlock, prepBlock, prepSus, launchRisk, spaceOpen, firmBlock, firmGold, firmOpen, markets, campaignOn, lostOpen, poll, record, fallenBlock, fallenOpen, loreChoices, loreDue, restLure, convoyBlock, convoyFleets, convoyOpen, convoyPay, convoyRisk, laneOdds, bubbleBlock, bubbleOn, bubbleSigns, captiveBlock, captiveOpen, blowNeed, rumorChance, wedgeBlock, wedgeCost, pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { canChoose, thirdOf } from '../src/sim';
 import { asks } from '../src/sim/pace';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
@@ -62,7 +63,7 @@ it('Partie', () => {
     const st = s.stats[p], foes = enemiesOf(s, p);
     if (s.era && !s.era.focus && s.day - s.era.from > 200) do_({ t: 'eraFocus', id: ((process.env.FOCUS ?? 'works').split(',')[s.era.n - 1] ?? 'lore') as 'works' });
     if (s.factions?.demand && !s.factions.demand.yes) do_({ t: 'demand', yes: process.env.DEMAND !== 'no' });
-    if (s.dilemma) do_({ t: 'dilemma', opt: s.day % 2 });
+    if (s.dilemma) { const q = s.dilemma.kind, x = thirdOf(q), open = canChoose(s, 2); if (x) out.push(`  Tag ${s.day}: dritter Weg ${q} ${open ? 'offen' : 'zu'} ${JSON.stringify(x.need)}`); if (!(open && process.env.THIRD !== '0' && do_({ t: 'dilemma', opt: 2 }))) do_({ t: 'dilemma', opt: s.day % 2 }); else n.dritter = (n.dritter ?? 0) + 1; }
     if (s.plot && process.env.PLOT !== 'no') { for (const act of (process.env.PLOT ?? 'calm,fort,buy').split(',') as 'calm'[]) if (s.plot && do_({ t: 'plot', act })) out.push(`  Tag ${s.day}: Verschwörung ${s.plot?.members.map((m) => s.countries[m].tag).join(' ')} → ${act}, Bedrohung ${Math.round(k.threat)}`); }
     if (needOpen(s)) { out.push(`  Tag ${s.day}: Stunde der Not, Heimat ${Math.round(homeShare(s) * 100)} %, Gegner ${s.countries[s.need!.foe].tag}`); if (process.env.NEED !== 'no') do_({ t: 'need', id: (process.env.NEED ?? 'levy') as 'levy' }); else delete s.need; }
     if (captureOpen(s)) { out.push(`  Tag ${s.day}: Stadt ${s.cities![s.capture!.city].de} gefallen, Beute ${plunderGold(s).toFixed(1)}`); if (!do_({ t: 'capture', id: (process.env.CAPTURE ?? 'arms') as 'arms' })) do_({ t: 'capture', id: 'none' }); }

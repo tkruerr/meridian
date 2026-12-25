@@ -154,6 +154,7 @@ button.bwide .art{width:66px;height:42px}
 button.bwide:disabled .art{filter:saturate(.35) brightness(.72)}
 @media (max-height:700px){.offer .topic{height:76px}}
 .offer.dilemma button{text-align:left;justify-content:flex-start}
+.offer.dilemma .third{flex:1 1 100%;gap:12px;border-color:var(--gold);background:linear-gradient(90deg,rgba(230,185,63,.16),transparent 75%),var(--navy-2)}.offer .third>svg.i{flex:none;width:20px;height:20px;color:var(--gold)}.offer .third em{display:block;font-style:normal;font-size:13.5px;color:var(--gold-2)}.offer.dilemma .third:disabled{opacity:1;border-color:var(--line);border-style:dashed;background:none;color:var(--dim)}.offer .third:disabled>svg.i,.offer .third:disabled em{color:var(--dim)}
 .offer.aim{position:absolute;left:50%;top:var(--topH,64px);transform:translateX(-50%);border-top-color:var(--war);max-width:calc(100% - 20px)}
 .offer.aim svg.i{color:var(--war)}
 

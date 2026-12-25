@@ -55,6 +55,7 @@ export { ACHIEVEMENTS, earned } from './achievements';
 export { siegeNeed } from './war';
 export { WONDER_GOAL, spaceProgress } from './victory';
 export { dilemmaEffects } from './dilemma';
+export { THIRDS, THIRD_FAME, THIRD_GEN, THIRD_LEVELS, THIRD_STAB, thirdOf, thirdOpen, type ThirdNeed } from './third';
 export * from './agent';
 export * from './cabinet';
 export * from './chance';
