@@ -231,6 +231,8 @@ export interface Alliance {
   since: number; // Spieltag
 }
 
+export type MottoId = 'work' | 'unity' | 'guard' | 'mind';
+export interface YearMark { rank: number; cells: number; income: number; army: number; techs: number }
 export type ShowdownStake = 'border' | 'market' | 'sphere';
 /** Machtprobe mit `foe`; `nerve` ist seine verborgene Entschlossenheit. */
 export interface Showdown { foe: number; stake: ShowdownStake; third: number; round: number; nerve: number; since: number; until: number; scouted?: boolean; noDeal?: boolean }
@@ -276,6 +278,7 @@ export type GameEvent =
   | { type: 'unrest'; country: number; from: number; until: number }
   | { type: 'revoltQuelled'; country: number; from: number }
   | { type: 'incited'; by: number; target: number }
+  | { type: 'year'; from: number; to: number }
   | { type: 'showdown'; how: 'start' | 'raised' | 'noDeal' | 'won' | 'lost' | 'deal' | 'war' | 'off'; foe: number; third: number; stake: ShowdownStake }
   | { type: 'loan'; how: 'new' | 'done' | 'default' | 'forgive' | 'void'; a: number; b: number; gold: number }
   | { type: 'subsidy'; by: number; to: number; gold: number }
@@ -428,6 +431,7 @@ export interface GameState {
   nextCrisis?: number;
   lastCrisis?: CrisisKind;
   treaties?: { kind: 'repar' | 'disarm'; by: number; on: number; until: number; cap?: number }[]; // laufende Vertragspflichten
+  year?: { prev?: YearMark; now: YearMark; start: number; motto?: MottoId; last?: MottoId; skip?: boolean }; // Jahresbilanz und Losung
   showdown?: Showdown; // laufende Machtprobe des Spielers
   nextShowdown?: number;
   ultimata?: { from: number; to: number; what: string; until: number }[]; // offene Ultimaten

@@ -142,6 +142,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Epochen** (Fenster „Aufträge“): Alle vier Jahre vergleicht sich die Welt in Macht, Aufschwung, Wissen, Ansehen und Baukunst. Der Beste trägt den Titel samt Vorteil bis zur nächsten Epoche. Im ersten Jahr wählst du einen Schwerpunkt: Unter den ersten fünf wird daraus ein bleibendes Erbe, hinter Platz 25 verlierst du Stabilität. Jedes Erbe gibt es nur einmal.
 
+**Jahresbilanz:** Einmal im Jahr siehst du, wie dein Land im Vergleich zum Vorjahr dasteht, und gibst eine Losung für zwölf Monate aus: mehr Einkommen, Stabilität, Verteidigung oder Forschung. Dieselbe Losung geht nie zweimal hintereinander.
+
 **Machtproben:** Etwa alle ein bis zwei Jahre gerätst du mit einem Rivalen aneinander: ein Zwischenfall an der Grenze, ein Handelsstreit oder das Ringen um ein drittes Land. In bis zu drei Runden erhöhst du den Einsatz, bietest einen Kompromiss an oder gibst nach. Die Chance siehst du nur grob, Kundschafter zeigen sie genau und verraten, ob der Rivale blufft. Bleiben beide bis zuletzt hart, gibt es Krieg.
 
 **Kredite:** Im Fenster „Handel“ leihst du dir Gold bei reichen Ländern und zahlst es zwei Jahre lang mit Zinsen zurück. Gute Beziehungen senken den Zins. Wer die Zahlung einstellt oder seinen Geldgeber angreift, verliert Ansehen und Stabilität und bekommt drei Jahre lang nichts mehr. Du kannst auch selbst verleihen: Das bringt Zinsen und Freunde, ist aber verloren, wenn der Schuldner pleitegeht oder fällt.
