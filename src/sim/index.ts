@@ -43,6 +43,7 @@ export { AIR_RANGE, AIR_RANGE_CAPITAL, MISSILE_RANGE, MISSILE_MAX, NUKE_MAX, air
 export { SPY_OPS, canSpy, spyChance, spyCost } from './spy';
 export { MOTIONS, canPropose, lobbyCost, motionCost, needsTarget, tally, votesOf } from './council';
 export { ARMS_SHARE, armsFor, captureOpen, mercyCost, PLUNDER_REL, PLUNDER_THREAT, plunderGold } from './capture';
+export { FAME_IDS, FAME_LEVELS, fameFx, famePoints } from './fame';
 export { dealCost, DEAL_REL, dedicate, openingDue, openingGold, OPENINGS, pushCost, PUSH_DAYS, PUSH_STAB, raceBlock, raceRival, SABOTAGE_DAYS, type OpeningId, type RaceAct } from './race';
 export { rivalDone, WONDER_DAYS, wonderBlock, wonderCost, wonderOwner } from './wonders';
 export { missionDef, missionGold, missionProgress } from './missions';

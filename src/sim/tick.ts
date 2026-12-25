@@ -35,6 +35,7 @@ import { STAB_INTERVAL, stabStep } from './realm';
 import { tradeStep } from './trade';
 import { spyStep } from './spy';
 import { councilStep } from './council';
+import { fameStep } from './fame';
 import { inheritWonders, wonderStep } from './wonders';
 import { ambitionStep } from './ambition';
 import { afterStep, noteEnd } from './aftermath';
@@ -99,6 +100,7 @@ function worldSteps(s: GameState): void {
   loanStep(s);
   showdownStep(s);
   yearStep(s);
+  fameStep(s);
   warAimStep(s);
   afterStep(s);
   if (s.day % BLOCKADE_INTERVAL === 0) blockadeStep(s);

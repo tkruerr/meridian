@@ -118,7 +118,7 @@ Ein Ultimatum fordert dasselbe ohne Krieg (ohne Gold und Reparationen, dafür au
 
 Nach zwei Monaten schlägt dir dein Volk drei Reichsziele vor, eines davon kannst du wählen (Fenster „Aufträge“). Es läuft fünf bis acht Jahre. Geschafft bringt es einen dauerhaften Vorteil und +10 Stabilität, verfehlt kostet es 10 Stabilität und ein Jahr Wartezeit. Es gibt 13 Ziele, vom Großreich über den Erzrivalen bis zur Friedenszeit.
 
-Alle paar Monate verlangt das Land eine Entscheidung. Manche eröffnen eine Geschichte in Fortsetzungen: Was du mit dem Volksredner oder dem Gast aus dem Exil machst, holt dich zwei bis fünf Monate später wieder ein. Wahlen mit Nachspiel sind gekennzeichnet.
+Alle paar Monate verlangt das Land eine Entscheidung. Manche eröffnen eine Geschichte in Fortsetzungen: Was du mit dem Volksredner oder dem Gast aus dem Exil machst, holt dich zwei bis fünf Monate später wieder ein. Wahlen mit Nachspiel sind gekennzeichnet. Viele Entscheidungen richten sich nach der Lage deines Landes: leere oder volle Kassen, besetztes Land, ein mächtiger Nachbar, lange Kriege. Dieselbe Entscheidung kommt frühestens nach zwanzig anderen wieder, solange der Vorrat reicht.
 
 Ab dem achten Jahr kommen Weltkrisen, dazwischen liegen mindestens drei Jahre. In der Klimakrise muss die Welt in zwei Jahren einen Fonds füllen, sonst sinkt das Einkommen überall dauerhaft um 8 %. In der Zeit der Erhebungen rüsten eroberte Völker gemeinsam zum Aufstand. Im Kampf gegen die Vormacht wendet sich die Welt gegen das Reich mit den größten Eroberungen, auch wenn es deines ist.
 
@@ -155,6 +155,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 **Einstieg:** Auf der Stufe „Einsteiger“ greift dich in den ersten drei Jahren niemand an, solange du selbst keinen Krieg erklärst. Die allererste Partie ist auf „Einsteiger“ und „Friedlich“ voreingestellt.
 
 **Jahresbilanz:** Einmal im Jahr siehst du, wie dein Land im Vergleich zum Vorjahr dasteht, und gibst eine Losung für zwölf Monate aus: mehr Einkommen, Stabilität, Verteidigung oder Forschung. Dieselbe Losung geht nie zweimal hintereinander.
+
+**Dein Ruf** (Fenster „Staat“): Deine Taten prägen, wie man dich nennt: Eiserne Hand, Gütiges Herz, Fuchs im Schatten, Weltenbauer oder Brückenbauer. Jeder Beiname hat zwei Stufen und einen passenden Vorteil, bei der Eisernen Hand etwa mehr Kampfkraft und glaubwürdigere Ultimaten auf Kosten der Stabilität. Alte Taten verblassen, also lässt sich der Ruf ändern.
 
 **Weltereignisse:** Seuche, Dürre, Ölkrise oder Aufschwung treffen alle, aber du entscheidest, wie dein Land damit umgeht: zum Beispiel Grenzen schließen oder offen lassen, Vorräte teilen oder den eigenen Bauern helfen. Die Wirkung hält, solange das Ereignis läuft.
 

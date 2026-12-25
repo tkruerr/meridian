@@ -15,6 +15,7 @@ import { t } from './i18n';
 import { portraitHtml } from './portrait';
 import { medalHtml } from './medal';
 import { leagueHtml } from './league';
+import { fameHtml } from './fame';
 import { factionHtml } from './faction';
 import { shieldHtml } from './shield';
 import { occupationHtml } from './occupation';
@@ -191,7 +192,7 @@ function state(c: WinCtx): string {
   }).join('');
   return `<div class="now"><b>${c.icon('Heart')}${esc(t('stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>${hint(c, t('stabHint'))}${factionHtml(c, fxText)}
     ${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}
-    <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}${shieldHtml(c)}${occupationHtml(c)}`;
+    <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}${fameHtml(c)}${shieldHtml(c)}${occupationHtml(c)}`;
 }
 
 // ---------- Militär ----------

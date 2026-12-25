@@ -122,6 +122,7 @@ const TOPIC: Record<string, string> = {
   satcrash: 'telescope', hero: 'inf', deserters: 'trek', peaceMarch: 'crowd', farm: 'farm', museum: 'memorial', volunteers: 'barracks', lottery: 'gold',
   orator: 'crowd', oratorCrowd: 'crowd', oratorMinister: 'summit', oratorMartyr: 'memorial', mine: 'oil', mineRich: 'gold', mineCollapse: 'quake', mineFirm: 'factory', exile: 'trek', exilePlan: 'spy', exileCrown: 'summit', exileFail: 'spy', exileThanks: 'gold',
   lab: 'lab', labBreak: 'lab', labLeak: 'lab', labTruth: 'crowd', marshal: 'inf', marshalCoup: 'tank', marshalMemoir: 'barracks', town: 'fort', townTunnel: 'trek', townUnion: 'port',
+  emptyVault: 'gold', fullVault: 'gold', nightRiots: 'crowd', goldenYears: 'stadium', schoolbook: 'university', governor: 'chess', hotline: 'standoff', railLink: 'expo', poorNeighbour: 'farm', portSale: 'port', smugglers: 'port', laureate: 'university', smog: 'factory', manoeuvre: 'tank', falseAlarm: 'missile', fieldPost: 'trek', oldBarracks: 'barracks', hostSummit: 'summit', taxHaven: 'gold', bridge: 'dam', bridgeOpen: 'dam', bridgeCracks: 'quake', wreck: 'port', wreckGold: 'gold', wreckClaim: 'standoff', youth: 'crowd', youthVote: 'summit', youthStrike: 'crowd',
 };
 
 const cache = new Map<string, string>();
