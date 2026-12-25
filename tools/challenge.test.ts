@@ -4,13 +4,13 @@ import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { spend } from '../src/sim/ai-economy';
 import { DEFAULT_PARAMS, paramsOf } from '../src/sim/ai-params';
-import { askChance, askOk, summitWish, applyCommand, canDeclareWar, challengeStars, CHALLENGES, createGame, enemiesOf, goalProgress, leagueOf, recruitCost, startChallenge, TECHS, tick, unionBlock, allianceAnswer, EXILE_RISE, occupier } from '../src/sim';
+import { crisisOpen, loomBlock, loomFoe, loomHolds, askChance, askOk, summitWish, applyCommand, canDeclareWar, challengeStars, CHALLENGES, createGame, enemiesOf, goalProgress, leagueOf, recruitCost, startChallenge, TECHS, tick, unionBlock, allianceAnswer, EXILE_RISE, occupier } from '../src/sim';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 it('Herausforderungen', () => {
   const scn = buildScenario(rd('modern'), rd('modern-extras')), out: string[] = [];
   for (const d of CHALLENGES) for (let seed = 1; seed <= Number(process.env.SEEDS ?? 2); seed++) {
     if (process.env.ONLY && process.env.ONLY !== d.id) continue;
-    const s = createGame(scn, seed); startChallenge(s, d.id);
+    const s = createGame(scn, seed, { mode: d.mode ?? 'modern' }); startChallenge(s, d.id);
     const p = s.player, k = s.countries[p], targets = (d.others ?? []).map((t) => s.countries.findIndex((c) => c.tag === t));
     const log: string[] = [];
     while (!s.result && s.day < d.years * 365 + 20) {
@@ -22,6 +22,14 @@ it('Herausforderungen', () => {
         const e = s.exile, foe = occupier(s, p).id;
         if (e.support >= 95 || (e.support >= EXILE_RISE && foe >= 0 && enemiesOf(s, foe).length)) applyCommand(s, p, { t: 'exile', act: 'rise' });
         else applyCommand(s, p, { t: 'exile', act: e.arms < 2 && e.support > 40 ? 'arms' : 'cells' }) || applyCommand(s, p, { t: 'exile', act: 'appeal' });
+        continue;
+      }
+      if (d.mode === 'cold') {
+        if (process.env.NAIVE !== '1') applyCommand(s, p, { t: 'cold', act: 'talk' });
+        if (crisisOpen(s) && process.env.NAIVE !== '1') applyCommand(s, p, { t: 'brink', act: 'mediate' }) || applyCommand(s, p, { t: 'brink', act: 'out' });
+        if (loomFoe(s) >= 0) (['call', 'show', 'buy', 'none'] as const).find((a) => !loomBlock(s, a) && (a === 'none' || loomHolds(s, a)) && applyCommand(s, p, { t: 'loom', act: a }));
+        spend(s, p, enemiesOf(s, p).length > 0, paramsOf(s, p) ?? DEFAULT_PARAMS);
+        for (const a of s.armies) if (a.owner === p && !a.auto) a.auto = true;
         continue;
       }
       if (d.id === 'broker') {

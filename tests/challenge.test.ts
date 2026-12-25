@@ -2,14 +2,14 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { CHALLENGES, challengeStars, createGame, goalProgress, loadGame, saveGame, startChallenge, tick } from '../src/sim';
+import { CHALLENGES, challengeDef, challengeStars, createGame, goalProgress, loadGame, saveGame, startChallenge, tick } from '../src/sim';
 import { bump } from '../src/sim/counters';
 import { checkVictory } from '../src/sim/victory';
 import { deFront, enFront } from '../src/ui/i18n-front';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(read('modern'), read('modern-extras'));
-const start = (id: string) => { const s = createGame(scn, 3); expect(startChallenge(s, id)).toBe(true); return s; };
+const start = (id: string) => { const s = createGame(scn, 3, { mode: challengeDef(id)?.mode ?? 'modern' }); expect(startChallenge(s, id)).toBe(true); return s; };
 
 it('Jede Herausforderung startet offen und hat Texte in beiden Sprachen', () => {
   for (const d of CHALLENGES) {

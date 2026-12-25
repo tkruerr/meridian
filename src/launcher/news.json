@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-abgrund",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Am Rand des Krieges",
+      "en": "On the brink of war"
+    },
+    "text": {
+      "de": "Steht die Welt im Kalten Krieg am Abgrund, entscheidest du: vermitteln, treu bleiben oder heraushalten. Dazu zwei neue Herausforderungen.",
+      "en": "When the Cold War nears the brink, you decide: mediate, stay loyal or keep out. Plus two new challenges."
+    }
+  },
+  {
     "id": "2026-12-25-kalter-krieg",
     "date": "2026-12-25",
     "image": "air",
