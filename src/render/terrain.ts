@@ -171,9 +171,9 @@ void main(){
     }
     // Landschaft als Hauch über der Landesfarbe, damit auch die Übersicht Wüste, Urwald und Nordwald erkennen lässt
     if (uFronts > 0.5 && uTerrain < 0.5 && uSimple < 0.5) {
-      float sandy = max(dry, arid), leafs = smoothstep(0.25, 0.75, wood + (n2.a - 0.5) * 0.9 * zoomIn + (n1.a - 0.5) * 0.7) * smoothstep(0.05, 0.3, wood);
+      float sandy = max(dry, arid), leafs = smoothstep(0.05, 0.95, wood + (n2.a - 0.5) * 0.6 * zoomIn + (n1.a - 0.5) * 0.45) * smoothstep(0.05, 0.3, wood);
       col *= mix(vec3(1.0), vec3(1.08, 1.03, 0.91), sandy * (0.45 + 0.40 * n1.b));
-      col *= mix(vec3(1.0), vec3(0.72, 0.86, 0.72), leafs * (0.8 - 0.55 * smoothstep(9.0, 22.0, px))); // aus der Nähe stehen dort einzelne Bäume
+      col *= mix(vec3(1.0), vec3(0.72, 0.86, 0.72), leafs * (0.72 - 0.47 * smoothstep(9.0, 22.0, px))); // aus der Nähe stehen dort einzelne Bäume
     }
     col = mix(col, vec3(0.88, 0.92, 0.945) * (0.96 + 0.08 * n1.b), inland * (uFronts > 0.5 || uTerrain > 0.5 ? 0.62 : 0.0)); // Inlandeis
     // Im Winter der jeweiligen Halbkugel wandert die Schneegrenze zum Äquator, in den Bergen zuerst
