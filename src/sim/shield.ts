@@ -81,7 +81,7 @@ export function shieldStep(s: GameState): void {
   for (const g of [...(s.guarantees ?? [])]) {
     if (!g.fee) continue;
     const c = s.countries[g.of], by = s.countries[g.by];
-    if (!c.alive || !by.alive || c.overlord >= 0 || by.overlord >= 0 || atWar(s, g.of, g.by) || c.treasury < -SHIELD_DEBT * Math.max(0.01, s.stats[g.of].income) || relation(s, g.of, g.by) < SHIELD_BREAK_REL) { endShield(s, g.of, g.by); continue; }
+    if ((g.until ?? Infinity) <= s.day || !c.alive || !by.alive || c.overlord >= 0 || by.overlord >= 0 || atWar(s, g.of, g.by) || c.treasury < -SHIELD_DEBT * Math.max(0.01, s.stats[g.of].income) || relation(s, g.of, g.by) < SHIELD_BREAK_REL) { endShield(s, g.of, g.by); continue; }
     const pay = Math.max(0, s.stats[g.of].income) * g.fee;
     c.treasury -= pay;
     by.treasury += pay;
