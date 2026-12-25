@@ -572,7 +572,10 @@ export class MapView {
             if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) { if (isYoung(c)) drawBuildSite(g, x, y, u * (0.85 + scale * 0.22 + Math.max(0, scale - 3) * 0.24), foundStage(c), own); else drawCityscape(g, c, x, y, u * (0.85 + scale * 0.22 + Math.max(0, scale - 3) * 0.24), cap, own, wonders.get(c), cap && !!s.countries[o].wonder); }
             continue;
           }
-          if (c.b.fort) g.rect(x - q * 2, y - q * 2, q * 4, q * 4).stroke({ color: INK, width: (0.8 + 0.5 * c.b.fort) * u, alpha: 0.8 });
+          if (c.b.fort) { // Sternschanze um den Ort, je Ausbaustufe kräftiger
+            const r = (cap ? 7.6 : 6) * u + (c.b.fort - 1) * 0.7 * u;
+            g.star(x, y, 8, r, r * 0.76).fill({ color: INK, alpha: 0.42 }).stroke({ color: own, width: (0.7 + 0.25 * c.b.fort) * u, alpha: 0.9, join: 'miter' });
+          }
           if (cap) g.star(x, y, 5, q * 2.3, q * 1.05).fill({ color: own }).stroke({ color: INK, width: 1.2 * u });
           else g.circle(x, y, q).fill({ color: mine && c.job ? GOLD : IVORY }).stroke({ color: INK, width: 1.2 * u });
         }
