@@ -448,6 +448,7 @@ body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
 .intro{width:min(430px,calc(100% - 90px))}
 .intro ol{list-style:none;padding:0}.intro li{display:flex;gap:12px;align-items:center;margin:0;padding:7px 0;border-top:1px solid var(--line)}.intro li:first-child{border:0}
 .intro li .art{width:76px;height:50px;object-fit:cover}
+@media (max-height:560px) and (min-width:641px){body:has(.intro:not(.tipbox)) :is(.right,.log,.bulletin){display:none}body .intro.intro:not(.tipbox){margin-top:0!important;left:auto;right:var(--gap);width:min(400px,50%);padding-bottom:0}.intro:not(.tipbox)>:last-child{position:sticky;bottom:0;margin:0 -16px;padding:8px 16px 10px;background:#0e192b}.intro li{padding:5px 0;line-height:1.3}.intro li .art{width:60px;height:40px}}
 @media (max-width:640px){.intro{width:auto;max-height:70%;padding:10px 14px}.intro li{padding:5px 0;font-size:14px;line-height:1.3}.intro li .art{width:56px;height:40px}body:has(.intro) .right{display:none}}
 
 /* Staatenbund: Fahnenreihe der Mitglieder */
@@ -871,3 +872,5 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 @media (max-width:640px){.posts button.link{flex-wrap:wrap;row-gap:0}.posts button b,.posts button .hint{flex:none}.posts button small{flex:1 1 100%;text-align:left}}
 @media (max-height:500px){.staffmap{max-width:46%;margin-right:auto}}
 .odds>span:last-of-type{justify-content:flex-end}.odds small{grid-column:1/-1;color:var(--dim)}.odds i.tug{height:8px}
+/* Querformat auf dem Handy: Schmuckbilder in Fenstern flacher, damit der Inhalt ohne Scrollen beginnt */
+@media (max-height:500px) and (min-width:641px){.winbody .cityhead .cityview{height:78px;aspect-ratio:auto;object-fit:cover;object-position:50% 78%}.winbody .tradenet{max-width:400px}.winbody .plenary{height:118px}.win>h2{flex:none;height:46px;min-height:46px;padding-top:0;padding-bottom:0;font-size:21px}}
