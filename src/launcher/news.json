@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-orden",
+    "date": "2026-12-25",
+    "image": "air",
+    "title": {
+      "de": "Orden für deine Erfolge",
+      "en": "Medals for your achievements"
+    },
+    "text": {
+      "de": "39 gezeichnete Orden warten auf dich. Staatenbünde haben eine eigene Karte, und das Spielende zeigt eine große Bilanz.",
+      "en": "39 hand-drawn medals await you. Leagues have their own map, and the end of a game shows a grand summary."
+    }
+  },
+  {
     "id": "2026-12-25-staedte",
     "date": "2026-12-25",
     "image": "land",
