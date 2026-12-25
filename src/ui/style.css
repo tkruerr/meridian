@@ -135,6 +135,7 @@ button.opt[aria-pressed=true] b,button.opt[aria-pressed=true] em{color:var(--gol
 .side ul.sit{margin:4px 0 8px}
 .side ul.sit li{padding:4px 0 4px 11px;border-left:3px solid var(--navy-3);margin:4px 0;font-size:14px}
 .side ul.sit li.good{border-left-color:var(--good);color:var(--ink)}.side ul.sit li.bad{border-left-color:var(--war)}
+.side .more{display:block;margin:0 0 8px;min-height:32px;font-size:13px;color:var(--gold-2)}
 .side ul.sit button.link{text-align:left;min-height:0;padding:1px 0;color:inherit}
 .side ul.wars{margin:4px 0 10px}
 .side ul.wars li{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line)}
@@ -279,7 +280,8 @@ button.tech.locked{background:var(--navy-1);border-color:var(--navy-3)}button.te
 .rel.tug{margin:0 0 10px}.rel.tug>small{flex:0 0 100%;text-align:center;padding-left:50%;color:var(--gold-2);font-size:12px}.rel.tug>i{height:10px;background:var(--navy-3)}.rel.tug>i>u{position:absolute;top:0;bottom:0;background:var(--good);border-radius:2px}.rel.tug>i.bad>u{background:var(--war)}
 .rel.tug>i::before{content:"";position:absolute;left:75%;top:-2px;bottom:-2px;border-left:2px dotted var(--gold)}.rel.tug>i::after{left:50%;top:-3px;width:2px;height:16px;margin-left:-1px;border:0;border-radius:0}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
-.win ul.cities li>.waraim{grid-column:1/-1}.ringbar{height:10px;border-radius:5px;overflow:hidden;background:var(--war);position:relative}.ringbar i{display:block;height:100%;background:var(--gold)}.ringbar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ink)}.aims.sites .site{display:flex;gap:6px}.aims.sites .site button:last-child{flex:none;width:46px;justify-content:center}
+.win ul.cities li>.waraim{grid-column:1/-1}.polar{margin:12px 0 10px;display:grid;gap:20px;padding:8px 18px 0 0;position:relative}.polar .lane{position:relative;height:6px;border-radius:3px;background:rgba(214,230,246,.22);border-right:3px solid var(--gold)}.polar .lane i{display:block;height:100%;border-radius:3px;background:#d6e6f6}.polar .lane.me i{background:var(--gold)}.polar .lane span{position:absolute;top:50%;transform:translate(-50%,-50%)}.polar small{text-align:right;margin-right:-18px;color:var(--dim)}.polarm{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-bottom:8px;font-size:13px}.polarm .mood{display:flex;align-items:center;gap:7px}.polarm .mood>i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.polarm .mood u{display:block;height:100%;background:#8fc1a9}.polarm .low u{background:var(--war)}.polarm .low b{color:var(--war)}
+.ringbar{height:10px;border-radius:5px;overflow:hidden;background:var(--war);position:relative}.ringbar i{display:block;height:100%;background:var(--gold)}.ringbar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ink)}.aims.sites .site{display:flex;gap:6px}.aims.sites .site button:last-child{flex:none;width:46px;justify-content:center}
 .win li.open .chips{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:6px}
 .win li.open .chips button{background:var(--navy-1)}
 button.bchip{min-height:32px;padding:2px 7px;gap:5px;font-size:11px}

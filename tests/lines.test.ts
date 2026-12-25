@@ -1,0 +1,20 @@
+// Lage: Warnungen dürfen nicht hinter Vorschlägen verschwinden.
+import { expect, it } from 'vitest';
+import { LINES, pickLines } from '../src/ui/lines';
+
+const make = (s: string) => [...s].map((c, i) => ({ cls: c === 'b' ? 'bad' : c === 'g' ? 'good' : '', i }));
+const show = (s: string, all = false) => { const r = pickLines(make(s), all); return { text: r.list.map((x) => (x.cls === 'bad' ? 'b' : x.cls || '-')[0]).join(''), rest: r.rest, ids: r.list.map((x) => x.i) }; };
+
+it('Warnungen stehen oben, auch wenn sie zuletzt kommen', () => {
+  expect(show('ggggggggbb')).toMatchObject({ text: 'bbgggg', rest: 4 });
+  expect(show('ggggggggbb').ids).toEqual([8, 9, 0, 1, 2, 3]);
+});
+it('Bei vielen Warnungen bleiben zwei Vorschläge sichtbar', () => {
+  expect(show('bbbbbbbb--ggg')).toMatchObject({ text: 'bbbbgg', rest: 7 });
+  expect(show('bbbbbbbbb')).toMatchObject({ text: 'bbbbbb', rest: 3 });
+});
+it('Kurze Listen bleiben ganz, aufgeklappt fehlt nichts', () => {
+  expect(show('gb-g')).toMatchObject({ text: 'b-gg', rest: 0 });
+  expect(show('g'.repeat(LINES + 1)).rest).toBe(0);
+  expect(show('ggggggggbb', true)).toMatchObject({ text: 'bbgggggggg', rest: 4 });
+});

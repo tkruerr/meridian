@@ -99,6 +99,7 @@ export * from './strait';
 export * from './found';
 export * from './frost';
 export * from './ring';
+export * from './polar';
 export * from './beach';
 export * from './road';
 export * from './wall';
