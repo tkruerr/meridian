@@ -304,7 +304,7 @@ export const deFront = {
   cr_no_gold: 'Dafür fehlt dir Gold ({{v}}).', cr_no_trust: 'Eine der Vormächte vertraut dir nicht.', cr_no_lead: 'Nicht möglich.',
   ev_co_mediate: 'Der heiße Draht glüht: Du hast die Welt vom Abgrund zurückgeholt.', ev_co_loyal: 'Der {{b}} dankt dir die Treue mit einer Armee.', ev_co_out: 'Du hältst dich aus dem Streit der Blöcke heraus.',
   ch_thaw: 'Tauwetter', chd_thaw: 'Die Blöcke rüsten auf, die Welt hofft auf die Schweiz. Beende den Kalten Krieg, bevor er heiß wird. Frist: {{n}} Jahre.',
-  ch_fronts: 'Zwischen den Fronten', chd_fronts: 'Polen liegt genau zwischen Ost und West, und der große Krieg steht bevor. Bestehe {{n}} Jahre und halte möglichst viel Land.',
+  ch_fronts: 'Zwischen den Fronten', chd_fronts: 'Polen liegt genau zwischen Ost und West, und der große Krieg steht bevor. Bestehe {{n}} Jahre.', chr_fronts: 'Zwei Sterne, wenn dein ganzes Land bleibt, drei, wenn es um 15 % wächst.',
 };
 
 export const enFront: typeof deFront = {
@@ -611,5 +611,5 @@ export const enFront: typeof deFront = {
   cr_no_gold: 'You lack the gold ({{v}}).', cr_no_trust: 'One of the leading powers does not trust you.', cr_no_lead: 'Not possible.',
   ev_co_mediate: 'The hotline glows: you pulled the world back from the brink.', ev_co_loyal: 'The {{b}} thanks you for your loyalty with an army.', ev_co_out: 'You stay out of the quarrel of the blocs.',
   ch_thaw: 'Thaw', chd_thaw: 'The blocs are arming and the world looks to Switzerland. End the Cold War before it turns hot. Time limit: {{n}} years.',
-  ch_fronts: 'Between the fronts', chd_fronts: 'Poland lies right between East and West, and the great war is near. Last {{n}} years and keep as much land as you can.',
+  ch_fronts: 'Between the fronts', chd_fronts: 'Poland lies right between East and West, and the great war is near. Last {{n}} years.', chr_fronts: 'Two stars if you keep all your land, three if it grows by 15%.',
 };
