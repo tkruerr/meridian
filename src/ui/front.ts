@@ -2,10 +2,12 @@
 // Nur HTML aus dem Spielstand; Knöpfe tragen ihren Befehl als data-cmd (siehe main.ts).
 
 import { CP_MAX, OPS, OP_IDS, POCKET_DAYS, STANCE_IDS, atWar, cpOf, cpRate, digCover, enemiesOf, escort, isFleet, opArmies, opBlock, type Army, type Command, type FleetJob, type GameState, type OpId } from '../sim';
+import { artHtml } from './art';
 import { t } from './i18n';
 import type { WinCtx } from './windows';
 
-const OP_ICON: Record<OpId, string> = { blitz: 'FastForward', barrage: 'Crosshair', laststand: 'Shield', regroup: 'Heart', airlift: 'Plane', partisans: 'Flag', feint: 'Eye' };
+const OP_ART: Record<OpId, string> = { blitz: 'tank', barrage: 'art', laststand: 'fort', regroup: 'camp', airlift: 'air', partisans: 'trek', feint: 'spy' };
+const STANCE_ICON: Record<string, string> = { '': 'Scale', assault: 'Swords', hold: 'Shield', mobile: 'FastForward' };
 const btn = (c: WinCtx, label: string, cmd: Command, why: string, tip: string, pressed?: boolean) =>
   `<button data-cmd="${c.esc(JSON.stringify(cmd))}" ${why ? 'disabled' : ''} ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} title="${c.esc([why, tip].filter(Boolean).join(' · '))}">${label}</button>`;
 const pct = (v: number) => Math.round(v * 100);
@@ -14,7 +16,7 @@ function opButton(c: WinCtx, op: OpId, ids: number[], target = -1): string {
   const why = opBlock(c.s, c.s.player, op, ids, target);
   if (why === 'tech') return ''; // erst zeigen, wenn es sie gibt
   const n = opArmies(c.s, c.s.player, op, ids, target).length;
-  return btn(c, `${c.icon(OP_ICON[op])}${c.esc(t('o_' + op))} (${OPS[op].cost})`, { t: 'op', op, ids, target }, why ? t(why === 'none' ? 'on_' + op : 'ob_' + why, { n: OPS[op].cost }) : '', t('od_' + op) + (n ? ' · ' + t('oCount', { n }) : ''));
+  return btn(c, `${artHtml(OP_ART[op])}<b>${c.esc(t('o_' + op))}</b><small>${c.icon('Star')}${OPS[op].cost}</small>`, { t: 'op', op, ids, target }, why ? t(why === 'none' ? 'on_' + op : 'ob_' + why, { n: OPS[op].cost }) : '', t('od_' + op) + (n ? ' · ' + t('oCount', { n }) : ''));
 }
 const cpLine = (c: WinCtx) => `<p class="hint" title="${c.esc(t('cpHint'))}">${c.icon('Star')} ${c.esc(t('cp', { n: Math.floor(cpOf(c.s, c.s.player)), max: CP_MAX, v: cpRate(c.s, c.s.player).toFixed(1).replace('.', c.lang === 'de' ? ',' : '.') }))}</p>`;
 
@@ -26,9 +28,10 @@ export function frontPanel(c: WinCtx, list: Army[]): string {
   const sea = list.filter((a) => a.owner === s.player && isFleet(a));
   if (!land.length) return sea.length ? seaPanel(c, sea) : '';
   const ids = land.map((a) => a.id);
-  const stance = `<p class="hint">${esc(t('stance'))}</p><div class="row seg">${(['', ...STANCE_IDS] as const).map((x) => btn(c, esc(t('s_' + (x || 'normal'))), { t: 'stance', ids, stance: x }, '', t('sd_' + (x || 'normal')), land.every((a) => (a.stance ?? '') === x))).join('')}</div>`;
+  const cur = (['', ...STANCE_IDS] as const).find((x) => land.every((a) => (a.stance ?? '') === x));
+  const stance = `<h3>${esc(t('stance'))}</h3><div class="row acts four">${(['', ...STANCE_IDS] as const).map((x) => btn(c, `${c.icon(STANCE_ICON[x])}<span>${esc(t('s_' + (x || 'normal')))}</span>`, { t: 'stance', ids, stance: x }, '', t('sd_' + (x || 'normal')), land.every((a) => (a.stance ?? '') === x))).join('')}</div>${cur === undefined ? '' : `<p class="hint">${esc(t('sd_' + (cur || 'normal')))}</p>`}`;
   const state = land.length === 1 ? armyState(c, land[0]) : land.filter((a) => a.cut).length ? [`<span class="bad">${esc(t('cutMany', { n: land.filter((a) => a.cut).length }))}</span>`] : [];
-  const ops = enemiesOf(s, s.player).length ? cpLine(c) + `<div class="row">${OP_IDS.filter((o) => !OPS[o].target).map((o) => opButton(c, o, ids)).join('')}</div>` : '';
+  const ops = enemiesOf(s, s.player).length ? cpLine(c) + `<div class="raise ops">${OP_IDS.filter((o) => !OPS[o].target).map((o) => opButton(c, o, ids)).join('')}</div>` : '';
   return `${sea.length ? seaPanel(c, sea) : ''}${stance}${state.length ? `<p class="hint">${state.join(' · ')}</p>` : ''}${ops}`;
 }
 
@@ -61,7 +64,7 @@ export function armyState(c: WinCtx, a: Army): string[] {
 export function frontAgainst(c: WinCtx, target: number): string {
   const { s } = c, p = s.player;
   if (!s.cities || p < 0 || !atWar(s, p, target)) return '';
-  return `<div class="row">${OP_IDS.filter((o) => OPS[o].target).map((o) => opButton(c, o, [], target)).join('')}</div>${cpLine(c)}`;
+  return `<div class="raise ops">${OP_IDS.filter((o) => OPS[o].target).map((o) => opButton(c, o, [], target)).join('')}</div>${cpLine(c)}`;
 }
 
 /** Hinweise für die „Lage“: eigene und feindliche Kessel. a: Armee, zu der der Klick springt. */

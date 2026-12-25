@@ -215,12 +215,13 @@ export function unitWhy(s: GameState, kind: UnitKind): string {
   return '';
 }
 
+const GEN_ART: Record<(typeof TRAITS)[number], string> = { attack: 'tank', defence: 'fort', march: 'trek', siege: 'art', morale: 'triumph' };
 /** Knöpfe zum Aufstellen eines Generals, wenn genau eine eigene Armee ohne General gewählt ist. */
 export function generalPicker(c: Pick<WinCtx, 's' | 'esc' | 'fmt' | 'icon'>, id: number): string {
   const { s, esc, fmt } = c, p = s.player;
   const ok = canAppoint(s, p, id), full = generalCount(s, p) >= generalSlots(s, p);
   const why = ok ? '' : full ? t('generals', { n: generalCount(s, p), max: generalSlots(s, p) }) : t('bb_gold');
-  return `<p class="hint">${c.icon('Medal')} ${esc(t('genAppoint', { v: fmt(generalCost(s, p)) }))}</p><div class="row">${TRAITS.map((x) => `<button ${ok ? '' : 'disabled'} title="${esc([why, t('gtd_' + x)].filter(Boolean).join(' · '))}" data-cmd="${esc(JSON.stringify({ t: 'general', id, trait: x }))}">${esc(t('gt_' + x))}</button>`).join('')}</div>`;
+  return `<h3>${esc(t('genAppoint', { v: fmt(generalCost(s, p)) }))}</h3><div class="raise gens">${TRAITS.map((x) => `<button ${ok ? '' : 'disabled'} title="${esc([why, t('gtd_' + x)].filter(Boolean).join(' · '))}" data-cmd="${esc(JSON.stringify({ t: 'general', id, trait: x }))}">${artHtml(GEN_ART[x])}<b>${esc(t('gt_' + x))}</b><small>${esc(t('gtd_' + x))}</small></button>`).join('')}</div>`;
 }
 
 function military(c: WinCtx): string {
