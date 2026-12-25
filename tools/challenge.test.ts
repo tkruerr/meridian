@@ -4,7 +4,7 @@ import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { spend } from '../src/sim/ai-economy';
 import { DEFAULT_PARAMS, paramsOf } from '../src/sim/ai-params';
-import { perilOpen, perilBlock, needOpen, citiesOf, squeezeBlock, squeezeDays, leakYields, crisisOpen, loomBlock, loomFoe, loomHolds, askChance, askOk, summitWish, applyCommand, canDeclareWar, challengeStars, CHALLENGES, createGame, enemiesOf, goalProgress, leagueOf, recruitCost, startChallenge, TECHS, tick, unionBlock, allianceAnswer, EXILE_RISE, occupier } from '../src/sim';
+import { convoyOpen, convoyBlock, convoyFleets, convoyRisk, laneOdds, perilOpen, perilBlock, needOpen, citiesOf, squeezeBlock, squeezeDays, leakYields, crisisOpen, loomBlock, loomFoe, loomHolds, askChance, askOk, summitWish, applyCommand, canDeclareWar, challengeStars, CHALLENGES, createGame, enemiesOf, goalProgress, leagueOf, recruitCost, startChallenge, TECHS, tick, unionBlock, allianceAnswer, EXILE_RISE, occupier } from '../src/sim';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 it('Herausforderungen', () => {
   const scn = buildScenario(rd('modern'), rd('modern-extras')), out: string[] = [];
@@ -25,7 +25,11 @@ it('Herausforderungen', () => {
         continue;
       }
       if (perilOpen(s)) (['relief', 'watch', 'clear'] as const).find((a) => !perilBlock(s, a) && applyCommand(s, p, { t: 'peril', act: a }));
-      if (s.wedge && !s.wedge.act && process.env.NAIVE !== '1') (['buy', 'rumor', 'blow'] as const).find((a) => { const x = s.countries[s.wedge!.foe].tag; return applyCommand(s, p, { t: 'wedge', act: a }) && log.push(`${s.day}: ${a} ${x}`); });
+      if (d.id !== 'lifeline' && s.wedge && !s.wedge.act && process.env.NAIVE !== '1') (['buy', 'rumor', 'blow'] as const).find((a) => { const x = s.countries[s.wedge!.foe].tag; return applyCommand(s, p, { t: 'wedge', act: a }) && log.push(`${s.day}: ${a} ${x}`); });
+      if (convoyOpen(s)) {
+        const x = s.convoy!, naive = process.env.NAIVE === '1', best = x.side === 'foe' ? naive ? 'lane0' : (`lane${laneOdds(s).indexOf(Math.max(...laneOdds(s)))}` as const) : naive ? 'direct' : (['escort', 'detour'] as const).find((a) => !convoyBlock(s, a))!;
+        log.push(`${s.day}: ${x.side} ${best} ${applyCommand(s, p, { t: 'convoy', act: best as 'home' })} Risiko ${convoyRisk(s).toFixed(2)} Flotten ${convoyFleets(s)} Stand ${s.counters?.convoys ?? 0}`);
+      }
       if (needOpen(s)) applyCommand(s, p, { t: 'need', id: 'levy' });
       for (const e of s.events) if (e.type === 'war' && (e.a === p || e.b === p)) log.push(`${s.day}: Krieg mit ${s.countries[e.a === p ? e.b : e.a].tag}`);
       if (d.id === 'ring' && (s.day < 60 ? s.day % 5 === 0 : s.day % 60 === 0)) log.push(`T${s.day} ${s.stats[p].cells} F, Heer ${Math.round(s.stats[p].armyStrength / 1000)}k gegen ${targets.map((x) => Math.round(s.stats[x].armyStrength / 1000)).join('+')}`);
@@ -70,7 +74,7 @@ it('Herausforderungen', () => {
         if (!l) { for (const x of nb) if (allianceAnswer(s, x, p).ok) applyCommand(s, p, { t: 'proposeAlliance', target: x }); applyCommand(s, p, { t: 'league', focus: 'trade' }); }
         else { if (l.coh < 75) applyCommand(s, p, { t: 'leagueFund' }); for (const x of l.members) if (x !== p) applyCommand(s, p, { t: 'unite', target: x }); for (const x of nb) applyCommand(s, p, { t: 'leagueInvite', target: x }); }
       }
-      for (const e of foes) if (s.day % 60 === 0 && d.id !== 'danube') applyCommand(s, p, { t: 'offerPeace', target: e } as never);
+      for (const e of foes) if (s.day % 60 === 0 && d.id !== 'danube' && d.id !== 'lifeline') applyCommand(s, p, { t: 'offerPeace', target: e } as never);
       const ids = s.armies.filter((a) => a.owner === p && !a.auto).map((a) => a.id);
       if (foes.length && ids.length) applyCommand(s, p, { t: 'auto', ids, on: true });
       if (s.day % 730 === 0) { const l = leagueOf(s, p); log.push(`J${s.day / 365} ${goalProgress(s)?.value}/${goalProgress(s)?.target} Gold ${Math.round(k.treasury)} Eink ${st.income.toFixed(2)}${l ? ' Bund ' + l.members.map((m) => s.countries[m].tag + ':' + (m === p ? '' : unionBlock(s, p, m))).join('+') : ''}`); }
