@@ -278,6 +278,13 @@ export const deFront = {
   dr_no_army: 'Du hast keine Landarmee.', dr_no_ally: 'Dafür brauchst du einen Verbündeten.', dr_no_gold: 'Nicht genug Gold.',
   ev_dr_start: 'Manöver begonnen: {{what}}', ev_dr_done: 'Manöver beendet: {{what}}. Deine Armeen haben dazugelernt.', ev_dr_stop: 'Der Krieg beendet das Manöver vorzeitig.',
   sit_drill: 'Ein Angriff droht. Eine Machtprobe (Manöver) kann ihn verhindern.',
+  lo: 'Aufmarsch an der Grenze', lo_t: '{{c}} zieht Truppen gegen dich zusammen. Du hast nur wenige Wochen.', lo_none: 'Nichts tun und die Verteidigung vorbereiten',
+  lo_buy: '{{c}} auszahlen', lo_buy_s: 'Kostet {{v}} Gold, dafür ein Jahr Waffenruhe. Beziehung {{r}}, Stabilität {{st}}.',
+  lo_call: '{{h}} um Schutz bitten', lo_call0: 'Eine Schutzmacht rufen', lo_call_s: 'Kostet {{v}} Gold und zwei Jahre lang {{f}} % deines Einkommens.',
+  lo_show: 'Stärke zeigen', lo_show_s: 'Großes Manöver für {{v}} Gold, Beziehung zu Nachbarn {{r}}.',
+  lo_yes: 'Deine Generäle glauben: Das reicht.', lo_maybe: 'Deine Generäle zweifeln, ob das reicht.',
+  lo_no_gold: 'Dafür fehlt dir Gold ({{v}}).', lo_no_help: 'Niemand Starkes ist bereit, dir beizustehen.', lo_no_drill: 'Gerade ist kein Manöver möglich.',
+  ev_lo_buy: '{{c}} nimmt dein Gold und zieht ab.', ev_lo_call: '{{c}} stellt sich schützend vor dich.', ev_lo_show: 'Deine Armeen zeigen an der Grenze Stärke.',
 };
 
 export const enFront: typeof deFront = {
@@ -558,4 +565,11 @@ export const enFront: typeof deFront = {
   dr_no_army: 'You have no land army.', dr_no_ally: 'You need an ally for this.', dr_no_gold: 'Not enough gold.',
   ev_dr_start: 'Exercise started: {{what}}', ev_dr_done: 'Exercise finished: {{what}}. Your armies have learned.', ev_dr_stop: 'The war ends the exercise early.',
   sit_drill: 'An attack is looming. A show of force (exercise) may prevent it.',
+  lo: 'Troops at the border', lo_t: '{{c}} is massing troops against you. You only have a few weeks.', lo_none: 'Do nothing and prepare the defence',
+  lo_buy: 'Pay off {{c}}', lo_buy_s: 'Costs {{v}} gold and brings a truce for one year. Relations {{r}}, stability {{st}}.',
+  lo_call: 'Ask {{h}} for protection', lo_call0: 'Call a protector', lo_call_s: 'Costs {{v}} gold and {{f}} % of your income for two years.',
+  lo_show: 'Show strength', lo_show_s: 'Large exercise for {{v}} gold, relations with neighbours {{r}}.',
+  lo_yes: 'Your generals believe this is enough.', lo_maybe: 'Your generals doubt this is enough.',
+  lo_no_gold: 'You lack the gold ({{v}}).', lo_no_help: 'Nobody strong is willing to stand by you.', lo_no_drill: 'No exercise is possible right now.',
+  ev_lo_buy: '{{c}} takes your gold and withdraws.', ev_lo_call: '{{c}} stands in front of you as protector.', ev_lo_show: 'Your armies show strength at the border.',
 };

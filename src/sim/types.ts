@@ -37,7 +37,7 @@ export const SCN_WATER = 0xffff;
 export const SCN_EMPTY_LAND = 0xfffe;
 
 export interface Country {
-  plan?: { target: number; cell: number; until: number; seen?: number }; // KI: vorbereiteter Krieg, Truppen sammeln sich bei cell
+  plan?: { target: number; cell: number; until: number; seen?: number; met?: boolean }; // KI: vorbereiteter Krieg, Truppen sammeln sich bei cell
   cover?: { by: number; until: number }; // schützt auf Bitte zuerst dieses Land (cover.ts)
   nextYield?: number; // frühester Spieltag für das nächste Angebot zur Unterwerfung (surrender.ts)
   nextPlea?: number; // frühester Spieltag für die nächste Bitte um Kriegshilfe (plea.ts)
@@ -224,6 +224,7 @@ export type CaughtAct = 'ransom' | 'deny' | 'free';
 /** Bester Kopf im Geheimdienst des Spielers, siehe agent.ts. */
 export interface Agent { name: string; xp: number; n: number; ask?: number; turn?: SpyTurn; caught?: { by: number; until: number } }
 export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
+export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type DrillKind = 'quiet' | 'show' | 'joint';
 export type VassalRule = 'normal' | 'tax' | 'levy' | 'free' | 'bind';
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
@@ -347,6 +348,7 @@ export type GameEvent =
   | { type: 'need'; how: 'start' | NeedId; foe: number }
   | { type: 'plot'; what: 'start' | 'join' | 'left' | 'end'; country: number }
   | { type: 'clash'; how: 'start' | 'reserve' | 'flankWin' | 'flankLose' | 'pull'; foe: number; cell: number }
+  | { type: 'loom'; act: LoomAct; on: number }
   | { type: 'drill'; how: 'start' | 'done' | 'stop'; id: DrillKind }
   | { type: 'summit'; how: 'start' | 'leave' | 'fail' | SummitAsk; on: number }
   | { type: 'chance'; how: 'open' | 'a' | 'b'; id: ChanceId; on: number }
@@ -447,7 +449,7 @@ export interface GameState {
   truces: Truce[];
   alliances: Alliance[];
   leagues?: League[];
-  guarantees?: { by: number; of: number; since: number; fee?: number }[]; // fee: bezahlter Schutz (shield.ts); Unabhängigkeitsgarantien (by steht of bei Angriffen bei)
+  guarantees?: { by: number; of: number; since: number; fee?: number; until?: number }[]; // fee: bezahlter Schutz (shield.ts); Unabhängigkeitsgarantien (by steht of bei Angriffen bei)
   relations: Int8Array; // n*n, symmetrisch, −100 … 100
   warMatrix: Uint8Array; // n*n, 1 = Krieg (abgeleitet aus wars)
   accessMatrix: Uint8Array; // n*n, 1 = Durchmarschrecht (Bündnis oder Lehnsverhältnis), abgeleitet

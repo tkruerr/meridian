@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-aufmarsch",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Aufmarsch an der Grenze",
+      "en": "Troops at the border"
+    },
+    "text": {
+      "de": "Will dich ein Nachbar angreifen, hast du jetzt Auswege: Zahle ihn aus, rufe eine Schutzmacht oder zeige Stärke. Deine Generäle schätzen, ob es reicht.",
+      "en": "If a neighbour wants to attack, you now have ways out: pay them off, call a protector or show strength. Your generals judge if it is enough."
+    }
+  },
+  {
     "id": "2026-12-25-manoever",
     "date": "2026-12-25",
     "image": "land",
