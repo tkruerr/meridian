@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
@@ -96,6 +96,10 @@ it('Partie', () => {
         const u = ultimatumOptions(s, p, nb).find((c) => ultimatumAnswer(s, p, nb, c).ok);
         if (!(u && do_({ t: 'ultimatum', target: nb, what: u })) && defensePower(s, nb) < 0.6 * power(s, p) && !atWar(s, p, nb)) do_({ t: 'declareWar', target: nb });
       }
+    }
+    if (loomFoe(s) >= 0 && process.env.LOOM !== 'off') {
+      const f = s.countries[loomFoe(s)].tag, can = (['call', 'show', 'buy'] as const).filter((a) => !loomBlock(s, a)), act = (process.env.LOOM as 'buy') || (can.find((a) => loomHolds(s, a)) ?? can[0] ?? 'none');
+      out.push(`  Tag ${d}: Aufmarsch von ${f}, möglich ${can.map((a) => a + (loomHolds(s, a) ? '!' : '?')).join(' ') || '-'} → ${act} ${do_({ t: 'loom', act })}`);
     }
     if (d % 365 === 0) note();
   }

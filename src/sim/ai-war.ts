@@ -8,8 +8,9 @@ import { ARMY_SIZE, DEFENDER_BONUS, LANDING_PENALTY, MIN_RECRUIT } from './balan
 import { canDeclareWar, declareWar, mergeArmies, orderMove } from './actions';
 import { NEUTRAL_AWE, defensePower, power } from './ai-diplomacy';
 import { breakout } from './ai-front';
-import type { AiParams } from './ai-params';
+import { paramsOf, type AiParams } from './ai-params';
 import { citiesOf, fortAt } from './cities';
+import { drillAwe } from './drill';
 import { defendersOf, wantsBack, relation, vassalsOf } from './diplomacy';
 import { digCover } from './front';
 import { aiUltimatum } from './ultimatum';
@@ -293,7 +294,7 @@ export function warAppeal(s: GameState, id: number, n: number, p: AiParams): num
   const c = s.countries[id], t = s.countries[n];
   let mine = power(s, id);
   for (const v of vassalsOf(s, id)) mine += 0.5 * power(s, v);
-  let theirs = power(s, n);
+  let theirs = power(s, n) * drillAwe(s, n);
   for (const d of defendersOf(s, n)) if (d !== id && !hasTruce(s, d, id)) theirs += power(s, d) * (enemiesOf(s, d).length ? 0.4 : 0.8);
   if (s.countries[n].neutral !== undefined) theirs *= NEUTRAL_AWE;
   let busy = 0;
@@ -324,9 +325,16 @@ function seaTargets(s: GameState, id: number): number[] {
 const appeal = (s: GameState, id: number, n: number, p: AiParams): number =>
   warAppeal(s, id, n, s.stats[id].neighbors.includes(n) ? p : { ...p, warRatio: p.warRatio * SEA_RATIO });
 
+/** Lockt der geplante Krieg noch, wenn wir das Ziel um `awe` stärker einschätzen? */
+export function wouldAttack(s: GameState, id: number, awe = 1): boolean {
+  const n = s.countries[id].plan?.target, p = paramsOf(s, id);
+  if (n === undefined || !p) return false;
+  return appeal(s, id, n, { ...p, warRatio: p.warRatio / awe }) > 0;
+}
+
 const SHARE_MIN = 0.35, SHARE_MAX = 0.65, SHARE_ODDS = 2; // Anteil des Heeres, der vor dem Angriff bereitstehen muss; nötige Übermacht am Sammelplatz
 const SHARE_SPARE = 0.15, MARCH_DAYS = 90, STUCK_DAYS = 45, SHUN_DAYS = 730;
-const PLAN_DAYS = 120, WARN_DAYS = 12; // so lange vor dem Angriff bemerkt der Spieler den Aufmarsch mindestens
+const PLAN_DAYS = 120, WARN_DAYS = 20; // so lange vor dem Angriff bemerkt der Spieler den Aufmarsch mindestens
 
 /** Krieg vorbereiten: Ziel wählen, Truppen an der Grenze sammeln und erst dann losschlagen. Gibt true zurück, solange ein Plan läuft. */
 export function warPlan(s: GameState, id: number, p: AiParams, chance: number): boolean {
