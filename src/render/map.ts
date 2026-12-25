@@ -6,7 +6,7 @@ import { conquests } from './conquests';
 import { CLOTH } from './cloth';
 import { Application, Container, Graphics, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { NONE, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind } from '../sim';
+import { NONE, STRAITS, STRAIT_IDS, hasStraits, isShut, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { brandHtml } from '../ui/brand';
@@ -412,6 +412,13 @@ export class MapView {
         const x = ((cell % W) + 0.5) * CELL, y = (Math.floor(cell / W) + 0.5) * CELL, q = (this.mode === 'resources' ? 6 : 4) * u, c = RES_COLORS[r];
         if (vb && !isCity(s, cell) && scale > 2) { if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) drawDeposit(g, r, x, y, u * (0.75 + scale * 0.26)); continue; }
         g.poly([x, y - q, x + q, y, x, y + q, x - q, y]).fill({ color: (c[0] << 16) | (c[1] << 8) | c[2] }).stroke({ color: 0xffffff, width: u, alpha: 0.9 });
+      }
+      if (dep && hasStraits(s)) for (const id of STRAIT_IDS) {
+        // Meerenge: zwei Ufer und der Durchgang; Gold gehört uns, Rot ist für uns gesperrt
+        const cell = STRAITS[id].cell, x = ((cell % W) + 0.5) * CELL, y = (Math.floor(cell / W) + 0.5) * CELL, q = 7 * u;
+        const col = straitOwner(s, id) === s.player ? GOLD : s.player >= 0 && isShut(s, id, s.player) ? 0xe0604c : IVORY;
+        g.circle(x, y, q).fill({ color: INK, alpha: 0.85 }).stroke({ color: col, width: 1.6 * u });
+        g.moveTo(x - q * 0.36, y - q * 0.6).lineTo(x - q * 0.36, y + q * 0.6).moveTo(x + q * 0.36, y - q * 0.6).lineTo(x + q * 0.36, y + q * 0.6).stroke({ color: col, width: 1.6 * u });
       }
       if (show) {
         const min = minCityPop(scale), wonders = vb ? wonderSites(s) : new Map<City, string[]>();
