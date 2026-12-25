@@ -139,6 +139,24 @@ const ART: Record<string, (c: Ctx) => void> = {
     limb(c, 3.2, 81, 38, 73, 32, 70, 20); limb(c, 3.2, 91, 39, 97, 47, 92, 52); c.beginPath(); c.arc(69.6, 18.6, 2.4, 0, 7); c.fill(); c.fillStyle = '#ee5a3c'; poly(c, 84, 34, 88, 34, 87, 44, 85, 44);
     for (let r = 0; r < 2; r++) for (let i = 0; i < 11; i++) { const x = i * 13 + r * 6 - 2, y = 68 + r * 8 + ((i * 5) % 3); c.fillStyle = c.strokeStyle = r ? INK : '#2a2033'; c.beginPath(); c.arc(x, y, 4.4, 0, 7); c.fill(); c.fillRect(x - 6, y + 4.6, 12, 20); if ((i + r) % 4 === 1) limb(c, 2.4, x + 4, y + 7, x + 7, y - 9); }
   },
+  // Rakete am Startturm in der Abenddämmerung, Dampf am Boden, Scheinwerfer und Zuschauer
+  launchpad(c) {
+    sky(c, ['#101a33', '#5a3a5c', '#f0a868'], true, 26, 44, 17); ground(c, 74, '#1b2233');
+    for (const [x, d] of [[34, 1], [100, -1]] as const) { c.fillStyle = 'rgba(255,240,200,.16)'; poly(c, x, 74, 66 - d * 8, 6, 66 + d * 10, 6); }
+    c.strokeStyle = '#2b3550'; for (const x of [80, 90]) limb(c, 1.6, x, 74, x, 12); c.lineWidth = 0.9; for (let y = 14; y < 72; y += 8) { limb(c, 0.9, 80, y, 90, y + 8); limb(c, 0.9, 90, y, 80, y + 8); } limb(c, 1.6, 71, 24, 80, 24); limb(c, 1.6, 71, 44, 80, 44);
+    c.fillStyle = IVORY; c.fillRect(61, 22, 10, 48); poly(c, 61, 22, 66, 8, 71, 22); c.fillStyle = '#c9c2b4'; c.fillRect(68, 22, 3, 48); c.fillStyle = '#d9603c'; c.fillRect(61, 32, 10, 3); poly(c, 61, 58, 54, 71, 61, 71); poly(c, 71, 58, 78, 71, 71, 71); poly(c, 64, 13.6, 66, 8, 68, 13.6);
+    c.fillStyle = INK; c.beginPath(); c.arc(66, 27, 1.8, 0, 7); c.fill(); for (let i = 0; i < 9; i++) blob(c, '#f4e2cc', 40 + i * 6.4, 74 - (i % 2) * 2, 9 + (i % 3) * 2, 0.5);
+    c.fillStyle = INK; for (let i = 0; i < 9; i++) { const x = 6 + i * 15, y = 82 - ((i * 5) % 3); c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); c.fillRect(x - 3, y + 2, 6, 8); }
+  },
+  // Kapsel über der Erde, am Fenster ein Mensch im Helm
+  orbit(c) {
+    sky(c, SPACE, false); stars(c); c.fillStyle = '#2d6f86'; c.beginPath(); c.arc(66, 150, 88, 0, 7); c.fill(); c.fillStyle = '#6f9a6c'; for (const [x, y, a, b] of [[38, 74, 13, 4], [82, 70, 17, 4], [108, 80, 9, 3]] as const) { c.beginPath(); c.ellipse(x, y, a, b, 0.15, 0, 7); c.fill(); }
+    blob(c, '#9fd8ee', 66, 62, 60, 0.18); at(c, 66, 36, 1, () => {
+      c.fillStyle = '#c9c2b4'; poly(c, -16, 14, -7, -14, 7, -14, 16, 14); c.fillStyle = IVORY; poly(c, -16, 14, -7, -14, 1, -14, 4, 14); c.fillStyle = '#5a4636'; c.fillRect(-17, 14, 34, 4); c.fillStyle = '#d9603c'; c.fillRect(-7, -17, 14, 3);
+      c.fillStyle = GOLD; c.beginPath(); c.arc(0, 2, 7.6, 0, 7); c.fill(); c.fillStyle = '#14233c'; c.beginPath(); c.arc(0, 2, 6.2, 0, 7); c.fill(); c.fillStyle = IVORY; c.beginPath(); c.arc(0, 3.4, 4.2, 0, 7); c.fill(); c.fillStyle = '#c98a62'; c.beginPath(); c.arc(0, 3.6, 2.8, 0, 7); c.fill();
+      c.fillStyle = '#3a628c'; for (const d of [-1, 1]) for (let i = 0; i < 3; i++) c.fillRect(d > 0 ? 17 + i * 8 : -24 - i * 8, 2, 7, 10);
+    }, false, -0.2);
+  },
   // Heimische Firma: Werkshalle mit Sägedach und Schornsteinen, davor Gründerin und Lastwagen mit Kisten
   firm(c) {
     sky(c, ['#1f3a56', '#b0705a', '#f4cf8e'], true, 98, 38, 26); ground(c, 70, '#33302e');
@@ -617,7 +635,7 @@ export const planHtml = (id: string): string => artHtml(PLAN_ART[id] ?? '');
 export const techHtml = (id: string): string => artHtml(TECH_ART[id] ?? '');
 /** Bild zum Thema einer Entscheidung oder Krise. */
 const TOPIC: Record<string, string> = {
-  firm: 'firm', firmBid: 'shake', firmSlump: 'crash', vote: 'ballot', convoy: 'sail', bubble: 'bourse', slump: 'crash', wedge: 'split',
+  space0: 'telescope', space1: 'orbit', space2: 'station', space3: 'moon', spacePad: 'launchpad', spaceWreck: 'fallen', firm: 'firm', firmBid: 'shake', firmSlump: 'crash', vote: 'ballot', convoy: 'sail', bubble: 'bourse', slump: 'crash', wedge: 'split',
   tariff: 'tariff', stamp: 'stamp', smuggle: 'smuggle', blockade: 'blockade',
   cold0: 'cold0', cold1: 'cold1', cold2: 'cold2', summit0: 'salon0', summit1: 'salon1', summit2: 'salon2', patron: 'patron', woo: 'woo', invite: 'invite', agent: 'agent', clash: 'clash', plot: 'plot', need: 'need', cab_eco: 'gold', cab_war: 'barracks', cab_dip: 'summit', cab_affair: 'headline',
   of_alliance: 'summit', of_peace: 'memorial', of_vassal: 'tank', of_tribute: 'gold', of_ultimatum: 'warplan', government: 'trek', sd_border: 'standoff', loom: 'loom', sd_market: 'port', sd_sphere: 'chess', yearend: 'newyear', we_pirates: 'pirate', we_plague: 'plague', af_won: 'triumph', af_lost: 'fallen', af_draw: 'memorial',
@@ -651,7 +669,7 @@ export const artHtml = (id: string): string => (ART[id] ? `<img class="art" alt=
 export const topicHtml = (kind: string): string => (TOPIC[kind] ? wideArt(TOPIC[kind]) : '');
 /** Blickhöhe im flachen Streifen (0 oben, 100 unten) für Bilder, deren Hauptsache nicht in der Mitte liegt. */
 const FOCUS: Record<string, number> = { sail: 80, bourse: 72, crash: 40, split: 48, march: 36, torch: 0, trophy: 30, marshal: 56, medal: 78, laurel: 34, shake: 80, homecoming: 72, speaker: 56, riot: 66, picket: 50, vault: 74, bribe: 40, lotto: 58, boxes: 34, relic: 44, youth: 62, taxlow: 92, taxmid: 92, taxhigh: 88, draftpro: 62, draftreg: 66, draftall: 62, kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 12, mtn: 24, triumph: 14, headline: 22, crowd: 38, need: 40, agent: 44, plot: 36, fort: 42, barracks: 36, inf: 48, lab: 40,
-  firm: 62, ballot: 46, telescope: 40, stadium: 36, memorial: 24, spy: 60, oil: 44, chess: 44, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, loom: 62, tariff: 62, stamp: 88, smuggle: 88, blockade: 78, cold0: 26, cold1: 48, cold2: 34, trawler: 54 };
+  launchpad: 42, orbit: 45, firm: 62, ballot: 46, telescope: 40, stadium: 36, memorial: 24, spy: 60, oil: 44, chess: 44, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, loom: 62, tariff: 62, stamp: 88, smuggle: 88, blockade: 78, cold0: 26, cold1: 48, cold2: 34, trawler: 54 };
 /** Dasselbe breite Bild nach Bildnamen, etwa für Weltwunder. */
 export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt=""${focus(id)} src="${make(id + '+', W, H, 5, ART[id])}">` : '');
 /** Zartes Bild am rechten Rand einer Fensterleiste. */

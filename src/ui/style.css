@@ -433,6 +433,7 @@ body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
 
 /* Bildnisse der Generäle */
 .portrait{flex:none;width:56px;height:56px;border-radius:2px;display:block;box-shadow:0 0 0 1px var(--gold)}.seat{flex:none;width:56px;height:56px;box-sizing:border-box;border:1px dashed rgba(230,185,63,.55);border-radius:2px;display:grid;place-items:center;color:var(--gold);background:radial-gradient(circle at 50% 35%,rgba(230,185,63,.14),transparent 70%)}.seat svg.i{width:24px;height:24px;margin:0}
+.bar.quarters{position:relative}.bar.quarters::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 3px),var(--navy-1) calc(25% - 3px) 25%)}
 .why .flag{vertical-align:middle}
 .genline{display:flex;gap:12px;align-items:center;margin:8px 0;padding:8px;background:var(--navy-2);border-radius:3px}
 .lore{display:flex;gap:9px;align-items:center;margin:8px 0;padding:8px;border-left:3px solid var(--gold);background:var(--navy-2)}.lore b{display:block;font:400 17px/1.2 var(--display)}.lore small{display:block;font-size:13px;color:var(--dim)}.lore svg{color:var(--gold);flex:none}
