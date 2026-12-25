@@ -167,12 +167,13 @@ void main(){
       if (crowns > 0.0 && trees > 0.02) for (int k = 0; k < 2; k++) {
         vec2 g2 = (k == 0 ? mat2(0.80, 0.60, -0.60, 0.80) : mat2(0.45, -0.89, 0.89, 0.45)) * p * (k == 0 ? 4.6 : 5.7), gi = floor(g2);
         vec3 r = fract(sin(vec3(dot(gi, vec2(12.99, 78.23)), dot(gi, vec2(39.35, 11.14)), dot(gi, vec2(73.16, 52.24))) + float(k)) * 43758.55);
-        if (r.z > trees * 1.05) continue;
-        vec2 v = fract(g2) - 0.5 - (r.xy - 0.5) * 0.3; float rad = (0.22 + 0.13 * r.x) * smoothstep(0.0, 0.18, trees * 1.05 - r.z) + 0.01, soft = (k == 0 ? 4.6 : 5.7) / px;
+        float full = min(trees, 0.74);
+        if (r.z > full) continue;
+        vec2 v = fract(g2) - 0.5 - (r.xy - 0.5) * 0.42; float rad = (0.19 + 0.12 * fract(r.z * 37.0)) * smoothstep(0.0, 0.14, full - r.z) + 0.01, soft = (k == 0 ? 4.6 : 5.7) / px;
         vec2 sun = (k == 0 ? mat2(0.80, 0.60, -0.60, 0.80) : mat2(0.45, -0.89, 0.89, 0.45)) * vec2(-0.7, -0.7);
         col *= 1.0 - 0.32 * crowns * smoothstep(rad + soft, rad - soft, length(v + sun * 0.13));
         float lit = dot(v / rad, sun);
-        col = mix(col, vec3(0.17, 0.31, 0.20) * (1.0 + 0.45 * lit + 0.25 * (r.y - 0.5)) + col * 0.16, crowns * 0.88 * smoothstep(rad + soft, rad - soft, length(v)));
+        col = mix(col, vec3(0.13, 0.25, 0.16) * (1.0 + 0.45 * lit + 0.25 * (r.y - 0.5)) + col * 0.30, crowns * 0.88 * smoothstep(rad + soft, rad - soft, length(v)));
       }
     }
     if (stripe > 0 && uFronts > 0.5) {
