@@ -6,7 +6,7 @@ import { t } from './i18n';
 import { fxText, signed, type WinCtx } from './windows';
 
 const ICON: Record<string, string> = { spend: 'Coins', save: 'Scale', close: 'Shield', open: 'Users', build: 'Factory', feast: 'Star', ration: 'Truck', drill: 'ArrowLeftRight', relief: 'Heart', share: 'Handshake', labs: 'FlaskConical', apply: 'Building2', convoy: 'Ship', raid: 'Anchor' };
-const ART: Record<string, string> = { crisis: 'scandal', plague: 'we_plague', boom: 'festival', oilshock: 'oilfind', drought: 'harvest', breakthrough: 'startup', pirates: 'we_pirates' };
+const ART: Record<string, string> = { crisis: 'slump', plague: 'we_plague', boom: 'festival', oilshock: 'oilfind', drought: 'harvest', breakthrough: 'startup', pirates: 'we_pirates' };
 function effects(c: WinCtx, a: Answer): string {
   const gold = answerGold(c.s, a), out: string[] = [];
   if (a.fx) out.push(fxText(a.fx as Fx));

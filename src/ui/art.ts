@@ -54,6 +54,32 @@ function ranks(c: Ctx, s: Sky, rows: [n: number, y: number, k: number, col: stri
 }
 
 const ART: Record<string, (c: Ctx) => void> = {
+  // Geleitzug: Frachter hintereinander, ein Kriegsschiff sichert, vorne ein Sehrohr
+  sail(c) {
+    sky(c, ['#2a3a5c', '#8a6a78', '#eeb98a'], true, 88, 44, 21); c.fillStyle = '#46506e'; c.fillRect(0, 52, W, 3); water(c, 54, '#47637f', '#12233c');
+    const ship = (x: number, y: number, k: number, col: string) => at(c, x, y, k, () => { c.fillStyle = col; poly(c, -24, -4, 26, -5, 21, 6, -20, 6); c.fillRect(-20, -17, 9, 13); c.fillRect(-17, -24, 4, 8); c.fillStyle = '#ffe2a4'; c.fillRect(-18.6, -14, 6, 1.6); for (let i = 0; i < 6; i++) for (let r = 0; r < 2; r++) { c.fillStyle = ['#c65a3c', GOLD, '#3f7a86', '#d9d3c6'][(i + r * 3 + (x | 0)) % 4]; c.fillRect(-9 + i * 5, -8.6 - r * 4, 4.6, 3.7); } });
+    ship(104, 53, 0.55, '#33405c'); ship(66, 58, 0.78, '#222d47'); ship(26, 66, 1.05, INK); c.strokeStyle = 'rgba(244,239,227,.4)'; for (const [x, y, w] of [[2, 73, 48], [50, 63, 34], [92, 56.6, 24], [70, 78, 30], [104, 70, 22]]) limb(c, 0.9, x, y, x + w, y);
+    c.fillStyle = c.strokeStyle = INK; at(c, 96, 74, 0.95, () => { poly(c, -30, -5, 32, -7, 24, 5, -26, 5); poly(c, -12, -6, -8, -16, 8, -16, 12, -6); c.fillRect(-3, -26, 3, 12); limb(c, 1, 3, -16, 3, -30); limb(c, 1, -1, -25, 7, -25); c.fillRect(15, -11, 7, 5); limb(c, 1.8, 21, -9.6, 31, -12); c.fillRect(-23, -9, 7, 5); limb(c, 1.8, -23, -8, -32, -11); });
+  },
+  // Börsenfieber: die Kurve schießt nach oben, Händler jubeln
+  bourse(c) {
+    sky(c, ['#0d1f33', '#17405a', '#2c6a6c'], false); blob(c, '#ffe7b0', 104, 16, 34, 0.7); c.strokeStyle = 'rgba(244,239,227,.14)'; for (let i = 1; i < 6; i++) limb(c, 0.7, 0, i * 12, W, i * 12); for (let i = 1; i < 11; i++) limb(c, 0.7, i * 13, 0, i * 13, 66);
+    const y = [62, 59, 61, 56, 58, 51, 53, 45, 47, 37, 30]; c.fillStyle = 'rgba(230,185,63,.22)'; c.beginPath(); c.moveTo(0, 70); y.forEach((v, i) => c.lineTo(i * 11, v)); c.lineTo(110, 70); c.fill(); c.strokeStyle = GOLD; c.lineJoin = 'round'; c.lineWidth = 2.8; c.beginPath(); y.forEach((v, i) => (i ? c.lineTo(i * 11, v) : c.moveTo(0, v))); c.stroke(); c.fillStyle = GOLD; poly(c, 117, 22, 115.4, 33, 106, 26.6);
+    c.fillStyle = c.strokeStyle = INK; for (let i = 0; i < 9; i++) { const x = 6 + i * 15, h = 68 + (i * 7) % 5; c.beginPath(); c.arc(x, h, 4.6, 0, 7); c.fill(); c.fillRect(x - 6, h + 4.8, 12, 20); if (i % 2) { limb(c, 2.6, x - 4, h + 7, x - 8, h - 9); limb(c, 2.6, x + 4, h + 7, x + 8, h - 10); c.fillStyle = IVORY; c.fillRect(x + 5.4, h - 15, 5.4, 6.4); c.fillStyle = INK; } }
+  },
+  // Einbruch: die Kurve stürzt, Papiere fliegen
+  crash(c) {
+    sky(c, ['#160f1e', '#3c1a26', '#7a2f2a'], false); c.strokeStyle = 'rgba(244,239,227,.12)'; for (let i = 1; i < 6; i++) limb(c, 0.7, 0, i * 12, W, i * 12); for (let i = 1; i < 11; i++) limb(c, 0.7, i * 13, 0, i * 13, 72);
+    const y = [26, 20, 23, 14, 17, 11, 30, 27, 48, 45, 66]; c.fillStyle = 'rgba(238,90,60,.2)'; c.beginPath(); c.moveTo(0, 76); y.forEach((v, i) => c.lineTo(i * 11, v)); c.lineTo(110, 76); c.fill(); c.strokeStyle = '#ee5a3c'; c.lineJoin = 'round'; c.lineWidth = 3; c.beginPath(); y.forEach((v, i) => (i ? c.lineTo(i * 11, v) : c.moveTo(0, v))); c.stroke(); c.fillStyle = '#ee5a3c'; poly(c, 114, 74, 103.6, 67, 114.6, 63.4);
+    for (let i = 0; i < 9; i++) { const x = 60 + (i * 29) % 70, v = 6 + (i * 17) % 44; at(c, x, v, 1, () => { c.rotate(i * 0.9); c.fillStyle = i % 3 ? '#d9d3c6' : IVORY; c.fillRect(-3.4, -4.4, 6.8, 8.8); c.fillStyle = 'rgba(12,20,35,.5)'; c.fillRect(-2.2, -2.4, 4.4, 0.9); c.fillRect(-2.2, -0.4, 3.2, 0.9); }); }
+    ground(c, 76); c.fillStyle = c.strokeStyle = INK; c.beginPath(); c.arc(28, 58, 5, 0, 7); c.fill(); poly(c, 20, 80, 21, 66, 26, 63, 34, 65, 36, 80); limb(c, 3, 33, 66, 36, 58, 31, 55); limb(c, 3, 22, 67, 20, 59, 25, 55);
+  },
+  // Ein Bündnis zerbricht: zwei Schilde Seite an Seite, ein Keil schlägt dazwischen
+  split(c) {
+    sky(c, DUSK, true, 66, 40, 27); ground(c, 76); const shield = (x: number, col: string, rot: number) => at(c, x, 45, 1, () => { c.rotate(rot); c.fillStyle = INK; c.beginPath(); c.moveTo(-19, -25); c.lineTo(19, -25); c.quadraticCurveTo(20, 14, 0, 28); c.quadraticCurveTo(-20, 14, -19, -25); c.fill(); c.fillStyle = col; c.beginPath(); c.moveTo(-15.6, -21.6); c.lineTo(15.6, -21.6); c.quadraticCurveTo(16.4, 11, 0, 23); c.quadraticCurveTo(-16.4, 11, -15.6, -21.6); c.fill(); c.fillStyle = 'rgba(255,255,255,.14)'; c.beginPath(); c.moveTo(-15.6, -21.6); c.lineTo(0, -21.6); c.lineTo(0, 23); c.quadraticCurveTo(-16.4, 11, -15.6, -21.6); c.fill(); });
+    shield(38, '#31608a', -0.16); shield(94, '#7a2f2a', 0.16); at(c, 38, 45, 1, () => { c.rotate(-0.16); c.fillStyle = IVORY; poly(c, -10, 2, 0, -9, 10, 2, 10, 7, 0, -4, -10, 7); poly(c, -10, -7, 0, -18, 10, -7, 10, -2, 0, -13, -10, -2); }); at(c, 94, 45, 1, () => { c.rotate(0.16); c.fillStyle = GOLD; poly(c, 0, -14, 9, 0, 0, 12, -9, 0); });
+    blob(c, '#ffe2a4', 66, 48, 22, 0.9); c.fillStyle = '#c9ced8'; poly(c, 57, 0, 75, 0, 66, 56); c.fillStyle = '#eef0f4'; poly(c, 57, 0, 64, 0, 66, 56); c.strokeStyle = GOLD; for (const [x, y] of [[56, 62], [66, 68], [76, 62], [50, 54], [82, 54]]) limb(c, 1.6, 66 + (x - 66) * 0.5, 54 + (y - 54) * 0.5, x, y);
+  },
   // Friedensmarsch: weiße Fahnen, Kerzen, eine Taube vor der Sonne
   march(c) {
     sky(c, ['#33506f', '#a9808c', '#f2c79a'], true, 66, 34, 23); c.fillStyle = '#5f5670'; for (let i = 0; i < 5; i++) { c.fillRect(-4 + i * 9, 30 + i * 6, 10, 60); c.fillRect(126 - i * 9, 30 + i * 6, 10, 60); }
@@ -564,6 +590,7 @@ export const planHtml = (id: string): string => artHtml(PLAN_ART[id] ?? '');
 export const techHtml = (id: string): string => artHtml(TECH_ART[id] ?? '');
 /** Bild zum Thema einer Entscheidung oder Krise. */
 const TOPIC: Record<string, string> = {
+  convoy: 'sail', bubble: 'bourse', slump: 'crash', wedge: 'split',
   tariff: 'tariff', stamp: 'stamp', smuggle: 'smuggle', blockade: 'blockade',
   cold0: 'cold0', cold1: 'cold1', cold2: 'cold2', summit0: 'salon0', summit1: 'salon1', summit2: 'salon2', patron: 'patron', woo: 'woo', invite: 'invite', agent: 'agent', clash: 'clash', plot: 'plot', need: 'need', cab_eco: 'gold', cab_war: 'barracks', cab_dip: 'summit', cab_affair: 'headline',
   of_alliance: 'summit', of_peace: 'memorial', of_vassal: 'tank', of_tribute: 'gold', of_ultimatum: 'warplan', government: 'trek', sd_border: 'standoff', loom: 'loom', sd_market: 'port', sd_sphere: 'chess', yearend: 'newyear', we_pirates: 'pirate', we_plague: 'plague', af_won: 'triumph', af_lost: 'fallen', af_draw: 'memorial',
@@ -596,7 +623,7 @@ export const artHtml = (id: string): string => (ART[id] ? `<img class="art" alt=
 /** Breites Bild über einer Entscheidung. */
 export const topicHtml = (kind: string): string => (TOPIC[kind] ? wideArt(TOPIC[kind]) : '');
 /** Blickhöhe im flachen Streifen (0 oben, 100 unten) für Bilder, deren Hauptsache nicht in der Mitte liegt. */
-const FOCUS: Record<string, number> = { march: 36, torch: 0, trophy: 30, marshal: 56, medal: 78, laurel: 34, shake: 80, homecoming: 72, speaker: 56, riot: 66, picket: 50, vault: 74, bribe: 40, lotto: 58, boxes: 34, relic: 44, youth: 62, taxlow: 92, taxmid: 92, taxhigh: 88, draftpro: 62, draftreg: 66, draftall: 62, kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 12, mtn: 24, triumph: 14, headline: 22, crowd: 38, need: 40, agent: 44, plot: 36, fort: 42, barracks: 36, inf: 48, lab: 40,
+const FOCUS: Record<string, number> = { sail: 80, bourse: 72, crash: 40, split: 48, march: 36, torch: 0, trophy: 30, marshal: 56, medal: 78, laurel: 34, shake: 80, homecoming: 72, speaker: 56, riot: 66, picket: 50, vault: 74, bribe: 40, lotto: 58, boxes: 34, relic: 44, youth: 62, taxlow: 92, taxmid: 92, taxhigh: 88, draftpro: 62, draftreg: 66, draftall: 62, kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 12, mtn: 24, triumph: 14, headline: 22, crowd: 38, need: 40, agent: 44, plot: 36, fort: 42, barracks: 36, inf: 48, lab: 40,
   telescope: 40, stadium: 74, memorial: 24, spy: 60, oil: 44, chess: 44, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, loom: 62, tariff: 62, stamp: 88, smuggle: 88, blockade: 78, cold0: 26, cold1: 48, cold2: 34, trawler: 54 };
 /** Dasselbe breite Bild nach Bildnamen, etwa für Weltwunder. */
 export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt=""${focus(id)} src="${make(id + '+', W, H, 5, ART[id])}">` : '');
