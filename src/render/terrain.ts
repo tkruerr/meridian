@@ -70,7 +70,7 @@ void main(){
       ivec4 t = i == 0 ? here : cellAt(o);
       vec2 d = vec2(o) + 0.5 - q;
       float boost = float((t.b >> 4) & 3);
-      float k = exp(-dot(d, d) / (2.0 * SIGMA * SIGMA)) * (1.0 + boost * 0.85);
+      float k = exp(-dot(d, d) / (2.0 * SIGMA * SIGMA)) * (boost > 2.5 ? 4.8 : 1.0 + boost * 0.85);
       g[i] = k; cs[i] = t;
       bvec4 same = equal(ids, ivec4(t.r));
       if (any(same)) w += vec4(same) * k;
@@ -560,7 +560,7 @@ export class TerrainLayer {
     this.flat.done();
   }
 
-  /** Einheitliche Umgebung und Zusatzgewicht für sehr kleine Flecken (Inseln, Kleinstaaten), damit sie nicht verschwinden. */
+  /** Einheitliche Umgebung und Zusatzgewicht für sehr kleine Flecken (Inseln, Kleinstaaten, Reste nach einem Krieg), damit sie nicht verschwinden oder ganz aus Grenzlinie bestehen. */
   private detail(x0: number, y0: number, x1: number, y1: number): void {
     const { W, H, cells } = this;
     for (let y = Math.max(0, y0); y <= Math.min(H - 1, y1); y++) for (let xx = x0; xx <= x1; xx++) {
