@@ -299,8 +299,8 @@ function bulletin(e: GameEvent, p: number): void {
   if (p < 0) return;
   const show = (scene: SceneKind, title: string, text: string, ids: number[], bad: boolean) => showBulletin({ scene, title, text, flags: ids.map((c) => flagHtml(s.countries[c], 'big')).join(''), bad });
   if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? warScene(e.a, e.b) : 'air', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true); }
-  else if (e.type === 'capital' && e.by === p) show('land', t('bl_capital', { city: capitalName(e.country) }), t('bl_capitalText', { c: name(e.country) }), [p, e.country], false);
-  else if (e.type === 'capital' && e.country === p) show('air', t('bl_capital', { city: capitalName(p) }), t('bl_lostText', { c: name(e.by) }), [e.by, p], true);
+  else if (e.type === 'capital' && e.by === p) show('parade', t('bl_capital', { city: capitalName(e.country) }), t('bl_capitalText', { c: name(e.country) }), [p, e.country], false);
+  else if (e.type === 'capital' && e.country === p) show('defeat', t('bl_capital', { city: capitalName(p) }), t('bl_lostText', { c: name(e.by) }), [e.by, p], true);
   else if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('dawn', t('bl_peace', { c: name(c) }), t('bl_peaceText'), [p, c], false); }
   else if (e.type === 'crisis') show(e.phase === 'won' ? 'dawn' : e.kind === 'climate' ? 'sea' : e.kind === 'hegemon' ? 'air' : 'land', `${t('crisis')}: ${t('cr_' + e.kind)}`, t(e.phase === 'start' ? 'bl_crisis' : e.phase === 'won' ? 'bl_crisisWon' : 'bl_crisisLost'), e.arg >= 0 ? [e.arg] : [], e.phase !== 'won');
   else if (e.type === 'ambition' && e.phase === 'won' && e.id) show('dawn', t('an_' + e.id), t('bl_ambition'), [p], false);
@@ -312,7 +312,7 @@ function bulletin(e: GameEvent, p: number): void {
   else if (e.type === 'exile' && e.what !== 'end') {
     clearBulletins(); // der Fall des Landes oder die Rückkehr verdrängt ältere Meldungen
     if (e.what === 'back') show('dawn', t('bl_back'), t('bl_backText'), [p], false);
-    else show('land', t('bl_exile', { c: name(p) }), e.by >= 0 ? t('bl_exileText', { c: name(e.by) }) : '', e.by >= 0 ? [p, e.by] : [p], true);
+    else show('defeat', t('bl_exile', { c: name(p) }), e.by >= 0 ? t('bl_exileText', { c: name(e.by) }) : '', e.by >= 0 ? [p, e.by] : [p], true);
   }
   else if (e.type === 'rival' && e.on && e.to === p) show('winter', t('bl_rival', { c: name(e.from) }), t('bl_rivalText'), [e.from, p], true);
   else if (e.type === 'era' && e.what === 'legacy') show('dawn', t('bl_era', { id: t('er_' + e.id) }), t('bl_eraText', { n: e.place }), [p], false);
@@ -1358,7 +1358,7 @@ function render() {
     else if (view.mode !== 'political' && view.mode !== 'diplomacy') parts.push(mapLegend());
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
     if (log.length) parts.push(`<div class="log">${logRows()}</div>`);
-    if (gameOver) parts.push(`<div class="start over" role="dialog">${sceneHtml('air')}<h1>${esc(t('overTitle'))}</h1><p>${esc(t('overText', { name: name(s.player), date: fdate() }))}</p>${replayBox()}
+    if (gameOver) parts.push(`<div class="start over" role="dialog">${sceneHtml('defeat')}<h1>${esc(t('overTitle'))}</h1><p>${esc(t('overText', { name: name(s.player), date: fdate() }))}</p>${replayBox()}
       <div class="row">${s.settings.victory.type === 'challenge' ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t('chRetry'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button></div></div>`);
   }
   if (savesOpen) parts.push(savesPanel());
@@ -2290,7 +2290,7 @@ function resultPanel(): string {
   const gname = t(ch ? 'ch_' + ch : 'goal_' + r.goal);
   const text = r.won ? t('wonText', { goal: gname }) : r.resigned ? t('lostText_resigned') : !s.countries[s.player]?.alive ? t('lostText_eliminated') : t('lostText_goal', { goal: gname });
   const alive = s.player >= 0 && s.countries[s.player].alive;
-  return `<div class="saves result ${r.won ? '' : 'lost'}" role="dialog"><div class="reshead">${sceneHtml(r.won ? 'dawn' : 'land')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(r.won ? t('won') : t('lost'))}</h1><p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>${s.fame?.id ? `<p>${esc(t('fameEnd', { n: t('fa_' + s.fame.id) }))}</p>` : ''}${ch && r.won ? starsHtml(challengeStars(s), (n) => icon(n as keyof typeof ICONS)) + (newBest ? `<p class="hint good">${esc(t('chNew'))}</p>` : '') : ''}</div></div>${alive ? resultStats() : ''}${historyChart(true)}${replayBox()}${chronicleList(40)}
+  return `<div class="saves result ${r.won ? '' : 'lost'}" role="dialog"><div class="reshead">${sceneHtml(r.won ? 'parade' : 'defeat')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(r.won ? t('won') : t('lost'))}</h1><p>${esc(text)}</p><p class="hint">${esc(fdate(r.day))}</p>${s.fame?.id ? `<p>${esc(t('fameEnd', { n: t('fa_' + s.fame.id) }))}</p>` : ''}${ch && r.won ? starsHtml(challengeStars(s), (n) => icon(n as keyof typeof ICONS)) + (newBest ? `<p class="hint good">${esc(t('chNew'))}</p>` : '') : ''}</div></div>${alive ? resultStats() : ''}${historyChart(true)}${replayBox()}${chronicleList(40)}
     <div class="row resrow">${ch ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t('chRetry'))}</button>` : ''}${alive ? `<button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
 }
 

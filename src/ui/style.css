@@ -459,7 +459,7 @@ body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
 /* Spielende: große Szene mit Titel, Bilanz in Feldern, Knöpfe immer sichtbar */
 .saves.result{padding-top:0;padding-bottom:0}
 .saves.result>.reshead{position:relative;margin:0;overflow:hidden;border-top:3px solid var(--gold)}.saves.lost>.reshead{border-color:var(--war)}
-.result .reshead .scene{display:block;width:100%;margin:0;aspect-ratio:1.8/1;height:auto;object-fit:cover}.lost .reshead .scene{filter:saturate(.55) brightness(.85)}
+.result .reshead .scene{display:block;width:100%;margin:0;aspect-ratio:1.8/1;height:auto;object-fit:cover}
 .reshead>div{position:absolute;inset:auto 0 0;padding:60px 16px 4px;background:linear-gradient(transparent,rgba(15,27,45,.55) 50%,var(--navy-1))}
 .reshead h1{margin:6px 0 2px;font:400 44px/1 var(--display);color:var(--gold-2)}.lost .reshead h1{color:var(--ink)}
 .result dl.stats{grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 16px 0;justify-content:stretch}
@@ -467,6 +467,7 @@ body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
 .result dl.stats dt{font-size:13px;line-height:1.25}.result dl.stats dd{text-align:left;font:400 24px/1.25 var(--display)}
 .saves.result>.resrow{position:sticky;bottom:0;margin:12px 0 0;padding:10px 16px 14px;background:var(--navy-1);border-top:1px solid var(--line);z-index:1}
 @media (max-width:640px){.result dl.stats>div{padding:7px 6px 8px 8px}.result dl.stats dt{font-size:12px}.result dl.stats dd{font-size:21px}.reshead h1{font-size:38px}.result .resrow{padding:8px 10px 10px;gap:6px}.resrow button{padding:4px 10px;font-size:14px}}
+@media (max-height:560px) and (min-width:641px){.result .reshead .scene{aspect-ratio:auto;height:150px}.reshead h1{font-size:32px}}
 @media (max-width:640px){.top .stat{flex:none}.top .stat .gl{display:none}}
 
 /* Länderpanel: Kennzahlen, Beziehungsskala und Schilder zuerst, dann die Knöpfe */
