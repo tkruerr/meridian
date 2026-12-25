@@ -2,7 +2,11 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, atWar, createGame, loadGame, pleaBlock, relation, saveGame, type GameState } from '../src/sim';
+import { applyCommand, atWar, coverBlock, createGame, loadGame, pleaBlock, relation, saveGame, type GameState } from '../src/sim';
+import { commandArmies } from '../src/sim/ai-war';
+import { DEFAULT_PARAMS } from '../src/sim/ai-params';
+import { cellDistance } from '../src/sim/grid';
+import { rebuildAccessMatrix } from '../src/sim/state';
 import { addRelation, openWar } from '../src/sim/diplomacy';
 import { askPlayer, pleaStep } from '../src/sim/plea';
 import { deBots, enBots } from '../src/ui/i18n-bots';
@@ -61,4 +65,25 @@ it('Verbündete bitten den Spieler: Ja führt in den Krieg, Schweigen gilt als N
 });
 it('jeder Grund hat einen Text in beiden Sprachen', () => {
   for (const l of [deBots, enBots] as Record<string, string>[]) for (const x of ['wait', 'neutral', 'truce', 'busy', 'weary', 'relation', 'far', 'weak']) expect(l['pleaNo_' + x], x).toBeTruthy();
+});
+
+it('ein Mitstreiter schützt auf Bitte zuerst unser Land', () => {
+  const { s, p, pol, lva, rel } = setup();
+  expect(coverBlock(s, p, pol)).toBe('impossible'); // noch kein gemeinsamer Krieg
+  openWar(s, pol, lva);
+  rel(p, pol, 10);
+  expect(coverBlock(s, p, pol)).toBe('relation');
+  rel(p, pol, 60);
+  rebuildAccessMatrix(s);
+  // Ein lettischer Verband steht in unserer Hauptstadt, alle anderen sind weg
+  const foe = s.armies.find((a) => a.owner === lva)!, cap = s.countries[p].capital;
+  s.armies = s.armies.filter((a) => a === foe || a.owner === pol); foe.cell = cap; foe.next = -1; foe.path = [];
+  expect(applyCommand(s, p, { t: 'cover', target: pol })).toBe(true);
+  expect(relation(s, p, pol)).toBe(55);
+  expect(coverBlock(s, p, pol)).toBe('active');
+  commandArmies(s, pol, [lva], DEFAULT_PARAMS);
+  const near = (c: number) => cellDistance(c, cap, s.W) < 3;
+  expect(s.armies.some((a) => a.owner === pol && (near(a.cell) || near(a.path[a.path.length - 1] ?? a.next)))).toBe(true);
+  s.day += 200;
+  expect(coverBlock(s, p, pol)).toBe('');
 });

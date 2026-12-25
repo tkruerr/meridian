@@ -28,6 +28,8 @@ export const deBots = {
   yieldNo_score: '{{name}} nimmt eine Unterwerfung erst an, wenn du klar verlierst.', yieldNo_greedy: '{{name}} hasst dich und will dein ganzes Land. Verteidige dich oder suche Hilfe.',
   yieldText: 'Wir sind geschlagen. Lass uns als dein Vasall weiterleben: Du gibst unser besetztes Kernland zurück, wir zahlen dir Tribut. Antwort bis {{date}}.',
   yieldYes: 'Als Vasall annehmen', yieldNo: 'Weiterkämpfen', ev_yieldAsk: '{{c}} ist geschlagen und bietet uns die Unterwerfung an',
+  cover: 'Um Schutz bitten', coverHint: 'Sein Heer vertreibt zuerst Feinde aus deinem Land und erobert dafür weniger. Gilt ein halbes Jahr und kostet {{n}} Punkte Beziehung.',
+  coverActive: 'Schützt dein Land bis {{date}}.', coverNo: 'Lehnt ab: Eure Beziehung ist dafür nicht gut genug.',
   sit_massing: '{{c}} sammelt Truppen an deiner Grenze',
 };
 export const enBots: typeof deBots = {
@@ -58,5 +60,7 @@ export const enBots: typeof deBots = {
   yieldNo_score: '{{name}} only accepts a submission once you are clearly losing.', yieldNo_greedy: '{{name}} hates you and wants all of your land. Defend yourself or look for help.',
   yieldText: 'We are beaten. Let us live on as your vassal: you return our occupied core land, we pay you tribute. Answer by {{date}}.',
   yieldYes: 'Accept as vassal', yieldNo: 'Keep fighting', ev_yieldAsk: '{{c}} is beaten and offers us its submission',
+  cover: 'Ask for protection', coverHint: 'Its army drives enemies out of your land first and conquers less in return. Lasts half a year and costs {{n}} points of relations.',
+  coverActive: 'Protecting your land until {{date}}.', coverNo: 'Declines: your relations are not good enough for that.',
   sit_massing: '{{c}} is massing troops on your border',
 };

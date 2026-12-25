@@ -2,6 +2,7 @@
 // erst das eigene Land verteidigen, dann gemeinsam und nur mit Übermacht angreifen, Schwache ausruhen lassen.
 // Alles wird bei jedem Nachdenken neu berechnet; gespeichert werden nur die Marschbefehle.
 
+import { COVER_WEIGHT, coverOf } from './cover';
 import { RIVAL_WAR } from './rival';
 import { ARMY_SIZE, DEFENDER_BONUS, LANDING_PENALTY, MIN_RECRUIT } from './balance';
 import { canDeclareWar, declareWar, mergeArmies, orderMove } from './actions';
@@ -180,12 +181,15 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
   const unitPow = total / own.length, edge = Math.max(0.5, Math.min(2.2, total / Math.max(1, foeTotal)));
   const tasks: Task[] = [];
   let capitalFoe = 0;
+  const friend = coverOf(s, id);
   for (const k of clusters) {
     const dCap = cellDistance(k.cell, c.capital, W);
     if (dCap <= p.homeGuard) capitalFoe = Math.max(capitalFoe, k.pow);
     if (k.inside) {
       const near = k.siege || dCap < 3 ? 2.5 : dCap < p.homeGuard ? 1.4 : 1;
       tasks.push({ cell: k.cell, need: k.pow * (s.core[k.cell] === id ? p.defRatio : p.attRatio), value: p.wDefend * near * (k.siege ? 1 : Math.max(p.smallFoe, Math.min(1.2, k.pow / unitPow))), kind: 'defend' });
+    } else if (friend >= 0 && (s.owner[k.cell] === friend || s.core[k.cell] === friend)) {
+      tasks.push({ cell: k.cell, need: k.pow * p.defRatio, value: p.wDefend * COVER_WEIGHT * (k.siege ? 2 : 1), kind: 'defend' });
     } else if ((focus === undefined || s.owner[k.cell] === focus) && s.owner[k.cell] !== NONE && s.terrain[k.cell] !== 0) tasks.push({ cell: k.cell, need: k.pow * p.attRatio, value: p.wHunt, kind: 'attack' });
   }
   // Verteidiger am Ziel zählen voll, solche in Marschweite zum Teil
