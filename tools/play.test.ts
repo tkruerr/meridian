@@ -43,6 +43,7 @@ it('Partie', () => {
     for (const e of s.events as unknown as Record<string, unknown>[]) if ((Object.values(e).includes(p) || e.type === 'demand' || e.type === 'warAim') && !['trade', 'relationsImproved'].includes(e.type as string)) { const q = e.type + (e.type === 'warAim' ? ':' + e.id : '') + (e.phase || e.how || e.what ? ':' + (e.phase ?? e.how ?? e.what) + (e.type === 'era' ? `:${e.id}:${e.place}` : '') : ''); n[q] = (n[q] ?? 0) + 1; hit = true; if (e.type === 'warAim') out.push(`  Tag ${s.day}: Kriegsziel ${e.id} gegen ${s.countries[e.foe as number].tag} ${e.how}`); }
     for (const e of s.events) if (e.type === 'space') out.push(`  Tag ${d}: All ${e.how} ${e.stage}`);
     for (const e of s.events) if (e.type === 'firm' && !['open', 'ask'].includes(e.how)) out.push(`  Tag ${d}: Firma ${e.how} ${e.kind} ${e.name} ${e.gold?.toFixed(1) ?? ''}`);
+    for (const e of s.events) if (e.type === 'deputy') out.push(`  Tag ${d}: Minister ${e.topic} ${e.act} ${e.what ?? ''}`);
     if (!hit) idle++;
     if (d % 5) continue;
     const st = s.stats[p], foes = enemiesOf(s, p);
@@ -135,6 +136,7 @@ it('Partie', () => {
       const order = was === 'pad' ? (r > max ? ['joint', 'steal', 'test', 'launch'] : ['launch']) : was === 'wreck' ? ['mourn'] : ['go'];
       for (const act of order as 'go'[]) if (do_({ t: 'space', act })) { out.push(`  Tag ${d}: All ${x.at} ${was} → ${act}, Risiko ${r.toFixed(2)}, Gegner bei ${x.foeAt}`); break; }
     }
+    if (process.env.DEPUTY && d === 5) for (const area of ['eco', 'science', 'home', 'army'] as const) do_({ t: 'deputy', area, on: true });
     if (lostOpen(s)) do_({ t: 'lostVote', act: 'coal' });
     if (captiveOpen(s)) {
       const w = captiveOpen(s) as 'own' | 'foe', x = s.captives![w]!, act = (w === 'own' ? (['swap', 'pay', 'raid'] as const) : (['sell', 'quiz'] as const)).find((a) => !captiveBlock(s, a))!;

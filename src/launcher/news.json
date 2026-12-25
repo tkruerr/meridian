@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-aufgaben",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Aufgaben abgeben",
+      "en": "Hand over tasks"
+    },
+    "text": {
+      "de": "Zu viele Fragen auf einmal? Überlass Wirtschaft, Forschung, Inneres oder Heer deinen Ministern und lies nach, was sie entschieden haben.",
+      "en": "Too many questions at once? Leave the economy, research, home affairs or the army to your ministers and read what they decided."
+    }
+  },
+  {
     "id": "2026-12-25-weltall",
     "date": "2026-12-25",
     "image": "air",
