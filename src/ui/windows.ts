@@ -349,7 +349,6 @@ export function countryRows(c: WinCtx, id: number): string {
   const rows = [
     `<dt title="${esc(t('stabHint'))}">${esc(t('stab'))}</dt><dd class="${st < 40 ? 'bad' : st >= 60 ? 'good' : ''}" title="${esc(t('stabHint'))}">${st}</dd>`,
     `<dt>${esc(t('techCount'))}</dt><dd>${k.techs?.length ?? 0} / ${TECHS.length}</dd>`,
-    `<dt>${esc(t('w_cities'))}</dt><dd>${s.stats[id].cityCount ?? 0}</dd>`,
     `<dt>${esc(t('course'))}</dt><dd>${esc(t('c_' + (k.course ?? 'balance')))}</dd>`,
   ];
   if ((k.air ?? 0) + (k.missiles ?? 0) + (k.nukes ?? 0) > 0) rows.push(`<dt>${esc(t('weaponsRow'))}</dt><dd class="${(k.nukes ?? 0) > 0 && id !== s.player ? 'bad' : ''}">${k.air ?? 0} / ${k.missiles ?? 0} / ${k.nukes ?? 0}</dd>`);
