@@ -323,12 +323,12 @@ function bulletin(e: GameEvent, p: number): void {
   else if (e.type === 'capital' && e.by === p) show('parade', t('bl_capital', { city: capitalName(e.country) }), t('bl_capitalText', { c: name(e.country) }), [p, e.country], false);
   else if (e.type === 'capital' && e.country === p) show('defeat', t('bl_capital', { city: capitalName(p) }), t('bl_lostText', { c: name(e.by) }), [e.by, p], true);
   else if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('dawn', t('bl_peace', { c: name(c) }), t('bl_peaceText'), [p, c], false); }
-  else if (e.type === 'crisis') show(e.phase === 'won' ? 'dawn' : e.kind === 'climate' ? 'sea' : e.kind === 'hegemon' ? 'air' : 'land', `${t('crisis')}: ${t('cr_' + e.kind)}`, t(e.phase === 'start' ? 'bl_crisis' : e.phase === 'won' ? 'bl_crisisWon' : 'bl_crisisLost'), e.arg >= 0 ? [e.arg] : [], e.phase !== 'won');
-  else if (e.type === 'ambition' && e.phase === 'won' && e.id) show('dawn', t('an_' + e.id), t('bl_ambition'), [p], false);
+  else if (e.type === 'crisis') show(e.phase === 'won' ? 'dawn' : e.kind === 'climate' ? 'flood' : e.kind === 'hegemon' ? 'air' : 'revolt', `${t('crisis')}: ${t('cr_' + e.kind)}`, t(e.phase === 'start' ? 'bl_crisis' : e.phase === 'won' ? 'bl_crisisWon' : 'bl_crisisLost'), e.arg >= 0 ? [e.arg] : [], e.phase !== 'won');
+  else if (e.type === 'ambition' && e.phase === 'won' && e.id) show('parade', t('an_' + e.id), t('bl_ambition'), [p], false);
   else if (e.type === 'league' && (e.phase === 'found' || e.phase === 'union') && (e.by === p || e.country === p || leagueOf(s, p)?.members.includes(e.by))) {
     const l = leagueOf(s, e.by);
     if (e.phase === 'found') show('dawn', t('lgName', { c: name(e.by) }), t('bl_league'), l?.members ?? [e.by], false);
-    else if (e.by === p) show('dawn', t('bl_union', { c: name(e.country) }), t('bl_unionText'), [p, e.country], false);
+    else if (e.by === p) show('parade', t('bl_union', { c: name(e.country) }), t('bl_unionText'), [p, e.country], false);
   }
   else if (e.type === 'exile' && e.what !== 'end') {
     clearBulletins(); // der Fall des Landes oder die Rückkehr verdrängt ältere Meldungen
@@ -336,8 +336,8 @@ function bulletin(e: GameEvent, p: number): void {
     else show('defeat', t('bl_exile', { c: name(p) }), e.by >= 0 ? t('bl_exileText', { c: name(e.by) }) : '', e.by >= 0 ? [p, e.by] : [p], true);
   }
   else if (e.type === 'rival' && e.on && e.to === p) show('winter', t('bl_rival', { c: name(e.from) }), t('bl_rivalText'), [e.from, p], true);
-  else if (e.type === 'era' && e.what === 'legacy') show('dawn', t('bl_era', { id: t('er_' + e.id) }), t('bl_eraText', { n: e.place }), [p], false);
-  else if (e.type === 'era' && e.what === 'title' && e.country === p) show('dawn', t('bl_title', { id: t('er_' + e.id) }), t('bl_titleText'), [p], false);
+  else if (e.type === 'era' && e.what === 'legacy') show('parade', t('bl_era', { id: t('er_' + e.id) }), t('bl_eraText', { n: e.place }), [p], false);
+  else if (e.type === 'era' && e.what === 'title' && e.country === p) show('parade', t('bl_title', { id: t('er_' + e.id) }), t('bl_titleText'), [p], false);
   else if (e.type === 'cold' && s.cold && (e.how === 'brink' || e.how === 'hot')) show(e.how === 'hot' ? 'air' : 'winter', e.how === 'hot' ? t('co_100') : `${t('co')}: ${Math.round(s.cold.heat)}`, t('ev_co_' + e.how), [...s.cold.lead], true);
   else if (e.type === 'cold' && e.how === 'thaw') show('dawn', t('co_0'), t('ev_co_thaw'), s.cold ? [...s.cold.lead] : [], false);
   else if (e.type === 'strike' && e.kind === 'nuke' && !e.shot) show('nuke', t('bl_nuke', { c: name(e.on) }), t('bl_nukeText', { c: name(e.by) }), [e.by, e.on], true);
