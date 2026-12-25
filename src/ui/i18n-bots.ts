@@ -16,6 +16,10 @@ export const deBots = {
   styleTip_shadow: 'Spioniert, stiftet Unruhe und schlägt zu, wenn du anderswo kämpfst.',
   rival: 'Erzrivale', rivalYou: 'du', rivalHint: 'Gegen seinen Erzrivalen plant dieses Land eher Krieg, spioniert ihn aus und verbündet sich gern mit dessen Nachbarn. Bessere Beziehungen beenden die Rivalität.',
   ev_rival: '{{c}} betrachtet uns als Erzrivalen. Bessere Beziehungen könnten das beenden', ev_rivalEnd: '{{c}} sieht in uns keinen Erzrivalen mehr',
+  plea: 'Um Hilfe bitten gegen {{name}}', pleaYes: 'Würde an deiner Seite in den Krieg eintreten. Der Gefallen kostet {{n}} Punkte Beziehung.',
+  pleaNo_wait: 'Du hast erst kürzlich um Hilfe gebeten. Wieder möglich ab {{date}}.', pleaNo_neutral: 'Lehnt ab: Neutral oder mit {{name}} verbündet.', pleaNo_truce: 'Lehnt ab: Waffenstillstand mit {{name}}.',
+  pleaNo_busy: 'Lehnt ab: führt schon selbst Krieg.', pleaNo_weary: 'Lehnt ab: Die Bevölkerung ist kriegsmüde.', pleaNo_relation: 'Lehnt ab: Eure Beziehung ist dafür nicht gut genug.',
+  pleaNo_far: 'Lehnt ab: {{name}} ist zu weit weg.', pleaNo_weak: 'Lehnt ab: Der Krieg wirkt aussichtslos.',
   sit_massing: '{{c}} sammelt Truppen an deiner Grenze',
 };
 export const enBots: typeof deBots = {
@@ -34,5 +38,9 @@ export const enBots: typeof deBots = {
   styleTip_shadow: 'Spies, stirs up unrest and strikes while you are fighting elsewhere.',
   rival: 'Arch-rival', rivalYou: 'you', rivalHint: 'This country is more likely to plan war against its arch-rival, spies on it and gladly allies with its neighbours. Better relations end the rivalry.',
   ev_rival: '{{c}} sees us as its arch-rival. Better relations could end this', ev_rivalEnd: '{{c}} no longer sees us as its arch-rival',
+  plea: 'Ask for help against {{name}}', pleaYes: 'Would join the war on your side. The favour costs {{n}} points of relations.',
+  pleaNo_wait: 'You asked for help only recently. Possible again from {{date}}.', pleaNo_neutral: 'Declines: neutral or allied with {{name}}.', pleaNo_truce: 'Declines: truce with {{name}}.',
+  pleaNo_busy: 'Declines: already at war itself.', pleaNo_weary: 'Declines: its people are war-weary.', pleaNo_relation: 'Declines: your relations are not good enough for that.',
+  pleaNo_far: 'Declines: {{name}} is too far away.', pleaNo_weak: 'Declines: the war looks hopeless.',
   sit_massing: '{{c}} is massing troops on your border',
 };

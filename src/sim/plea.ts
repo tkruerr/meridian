@@ -1,0 +1,41 @@
+// Bitte um Kriegshilfe: Wer selbst angreift oder allein kämpft, kann einen Verbündeten bitten, in einen laufenden Krieg
+// einzutreten. Der Verbündete wägt ab: Freundschaft, eigene Kriege, Reichweite und Aussicht auf Sieg. Der Gefallen kostet Ansehen.
+
+import { power } from './ai-diplomacy';
+import { addRelation, allied, linked, openWar, relation } from './diplomacy';
+import { cellDistance } from './grid';
+import { atWar, enemiesOf, hasTruce } from './state';
+import type { GameState } from './types';
+
+export const PLEA_REL = 35, PLEA_REL_RIVAL = 10; // nötige Beziehung, gegen den eigenen Erzrivalen genügt weniger
+export const PLEA_COST = 10; // Beziehung, die der Gefallen kostet
+export const PLEA_DAYS = 180; // so lange kann man danach niemanden bitten
+const PLEA_RANGE = 60, PLEA_WEARY = 0.4, PLEA_ODDS = 0.9;
+
+export type PleaBlock = '' | 'impossible' | 'wait' | 'neutral' | 'truce' | 'busy' | 'weary' | 'relation' | 'far' | 'weak';
+
+/** Würde `ally` für `by` in den Krieg gegen `foe` eintreten? '' heißt ja, sonst der Grund. */
+export function pleaBlock(s: GameState, by: number, ally: number, foe: number): PleaBlock {
+  const a = s.countries[ally], f = s.countries[foe], c = s.countries[by];
+  if (!a?.alive || !f?.alive || !c?.alive || ally === s.player || !allied(s, by, ally) || !atWar(s, by, foe) || atWar(s, ally, foe) || ally === foe) return 'impossible';
+  if ((c.nextPlea ?? 0) > s.day) return 'wait';
+  if (linked(s, ally, foe) || a.neutral !== undefined) return 'neutral';
+  if (hasTruce(s, ally, foe)) return 'truce';
+  if (enemiesOf(s, ally).length) return 'busy';
+  if ((a.weary ?? 0) > PLEA_WEARY) return 'weary';
+  if (relation(s, ally, by) < (a.rival === foe ? PLEA_REL_RIVAL : PLEA_REL) || relation(s, ally, foe) > relation(s, ally, by)) return 'relation';
+  if (!s.stats[ally].neighbors.includes(foe) && cellDistance(a.capital, f.capital, s.W) > PLEA_RANGE) return 'far';
+  let ours = power(s, ally), theirs = power(s, foe);
+  for (const e of enemiesOf(s, foe)) ours += power(s, e);
+  for (const e of enemiesOf(s, by)) if (e !== foe && linked(s, e, foe)) theirs += power(s, e);
+  return ours < PLEA_ODDS * theirs ? 'weak' : '';
+}
+
+export function plea(s: GameState, by: number, ally: number, foe: number): boolean {
+  if (pleaBlock(s, by, ally, foe) !== '') return false;
+  s.countries[by].nextPlea = s.day + PLEA_DAYS;
+  openWar(s, ally, foe);
+  addRelation(s, by, ally, -PLEA_COST);
+  s.events.push({ type: 'callToArms', ally, helps: by, against: foe });
+  return true;
+}

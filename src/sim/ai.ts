@@ -3,10 +3,11 @@
 
 import { OVEREXTENSION_LIMIT, THREAT_NOTICE, TRIBUTE_POWER_RATIO, VASSAL_DEMAND_SCORE, WAR_GRACE_DAYS, overextension } from './balance';
 import { annex, annexCost, canAnnex, canVassalize, aiAcceptsPeace, offerPeace, orderMove, teleportHome, territoryScore, warScore } from './actions';
-import { aiDiplomacy, offerDue } from './ai-diplomacy';
+import { aiDiplomacy, offerDue, power } from './ai-diplomacy';
 import { govern, raiseArmies, spend } from './ai-economy';
 import { DEFAULT_PARAMS, paramsOf, type AiParams } from './ai-params';
 import { RIVAL_PLANS, rivalStep } from './rival';
+import { plea } from './plea';
 import { STYLES, styleOf } from './ai-style';
 import { commandArmies, dropPlan, warPlan } from './ai-war';
 import { alliesOf, relation, vassalsOf } from './diplomacy';
@@ -51,6 +52,12 @@ function think(s: GameState, id: number, p: AiParams): void {
   raiseArmies(s, id, enemies, !!c.plan, p);
   if (s.cities) aiExtra(s, id, enemies);
   spend(s, id, war, p);
+
+  // Wer nicht klar gewinnt, bittet Verbündete um Hilfe (den Spieler nicht)
+  if (war && rand(s) < 0.015) {
+    const foe = enemies.find((e) => power(s, e) > 0.7 * power(s, id));
+    if (foe !== undefined) for (const a of alliesOf(s, id)) if (plea(s, id, a, foe)) break;
+  }
 
   // 2. Kleine Machtspiele: Tribut, Aufstände, Kriegshilfe, Eingliederung
   schemes(s, id, war);

@@ -231,6 +231,8 @@ Jedes Land hat außerdem einen eigenen Spielstil, der die ganze Partie gilt und 
 
 Viele Länder haben einen Erzrivalen in der Nachbarschaft (`src/sim/rival.ts`). Gegen ihn planen sie eher Krieg, spionieren ihn aus und verbünden sich mit dessen Nachbarn. Wird das Verhältnis besser, endet die Rivalität. Betrachtet dich ein Land als Erzrivalen, bekommst du eine Meldung.
 
+Verbündete stehen dir bei einem Angriff auf dich von selbst bei. In einen Krieg, den du begonnen hast, treten sie nur auf Bitte ein (Länderfenster des Verbündeten, `src/sim/plea.ts`). Sie prüfen Beziehung, eigene Kriege, Entfernung und Aussicht auf Sieg und nennen den Grund für ein Nein. Bots bitten sich auch untereinander.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.
