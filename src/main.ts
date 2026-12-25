@@ -8,7 +8,7 @@ import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
 import { createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers } from 'lucide';
 import { loadScenario } from './data/scenario';
-import { MapView, MAP_MODES, armySpot, armyRadius, CELL, DIPLO, HEAT, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
+import { MapView, MAP_MODES, armySpot, armyRadius, CELL, DIPLO, HEAT, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
@@ -261,6 +261,11 @@ function bulletin(e: GameEvent, p: number): void {
   else if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('dawn', t('bl_peace', { c: name(c) }), t('bl_peaceText'), [p, c], false); }
   else if (e.type === 'crisis') show(e.phase === 'won' ? 'dawn' : e.kind === 'climate' ? 'sea' : e.kind === 'hegemon' ? 'air' : 'land', `${t('crisis')}: ${t('cr_' + e.kind)}`, t(e.phase === 'start' ? 'bl_crisis' : e.phase === 'won' ? 'bl_crisisWon' : 'bl_crisisLost'), e.arg >= 0 ? [e.arg] : [], e.phase !== 'won');
   else if (e.type === 'ambition' && e.phase === 'won' && e.id) show('dawn', t('an_' + e.id), t('bl_ambition'), [p], false);
+  else if (e.type === 'league' && (e.phase === 'found' || e.phase === 'union') && (e.by === p || e.country === p || leagueOf(s, p)?.members.includes(e.by))) {
+    const l = leagueOf(s, e.by);
+    if (e.phase === 'found') show('dawn', t('lgName', { c: name(e.by) }), t('bl_league'), l?.members ?? [e.by], false);
+    else if (e.by === p) show('dawn', t('bl_union', { c: name(e.country) }), t('bl_unionText'), [p, e.country], false);
+  }
   else if (e.type === 'strike' && e.kind === 'nuke' && !e.shot) show('air', t('bl_nuke', { c: name(e.on) }), t('bl_nukeText', { c: name(e.by) }), [e.by, e.on], true);
 }
 function capitalName(c: number): string {
@@ -1398,6 +1403,7 @@ function mapLegend(): string {
   const chip = (c: readonly number[], text: string) => `<span><span class="flag" style="background:${rgb([...c])}"></span>${esc(text)}</span>`;
   const body = view.mode === 'terrain' ? RELIEF_COLORS.map((c, i) => chip(c, t('relief_' + i))).join('')
     : view.mode === 'resources' ? RES_COLORS.map((c, i) => chip(c, t('res_' + i))).join('')
+    : view.mode === 'leagues' ? leagueColors(s).map((c, i) => chip(c, t('lgName', { c: name(s.leagues![i].members[0]) }))).join('') || esc(t('lgNone'))
     : `${chip(HEAT[0], t('mm_low'))}${chip(HEAT[1], '')}${chip(HEAT[2], t('mm_high'))}`;
   return `<div class="legend" role="note"><b>${esc(t('mm_' + view.mode))}</b>${body}</div>`;
 }

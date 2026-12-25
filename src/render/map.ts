@@ -13,7 +13,7 @@ import { gfxLevel } from './quality';
 
 export const CELL = 8; // Weltkoordinaten pro Zelle
 /** Kartenansichten, in der Reihenfolge der Taste L. */
-export const MAP_MODES = ['political', 'diplomacy', 'terrain', 'resources', 'stability', 'tech'] as const;
+export const MAP_MODES = ['political', 'diplomacy', 'terrain', 'resources', 'stability', 'tech', 'leagues'] as const;
 export type MapMode = (typeof MAP_MODES)[number];
 type RGB = [number, number, number];
 export const RELIEF_COLORS: RGB[] = [[122, 146, 96], [128, 116, 106], [208, 182, 128], [54, 106, 72], [184, 198, 202]]; // Ebene, Gebirge, Wüste, Dschungel, Tundra
@@ -168,7 +168,7 @@ export class MapView {
   }
 
   /** Ansichten, deren Farben sich mit der Zeit ändern (alle 10 Tage neu). */
-  private timed(): boolean { return this.mode === 'diplomacy' || this.mode === 'stability' || this.mode === 'tech'; }
+  private timed(): boolean { return this.mode === 'diplomacy' || this.mode === 'stability' || this.mode === 'tech' || this.mode === 'leagues'; }
 
   /** Fernschlag: Flugbahn vom Startort, dann der Einschlag. shot: kurz vor dem Ziel abgefangen. */
   markBlast(cell: number, kind: StrikeKind, from = -1, shot = false): void {
@@ -718,9 +718,23 @@ function glyph(g: Graphics, kind: Army['kind'], x: number, y: number, q: number,
   }
 }
 
+/** Farben der Staatenbünde: der eigene ist gold wie alles, was dem Spieler gehört. */
+const LEAGUE_OWN: RGB = [236, 196, 84], LEAGUE_NONE: RGB = [96, 106, 120];
+const LEAGUE_TINTS: RGB[] = [[92, 160, 224], [112, 188, 128], [190, 120, 200], [224, 134, 92], [84, 190, 190], [214, 120, 146], [150, 150, 230], [176, 186, 96]];
+export function leagueColors(s: GameState): RGB[] {
+  let k = 0;
+  return (s.leagues ?? []).map((l) => (l.members.includes(s.player) ? LEAGUE_OWN : LEAGUE_TINTS[k++ % LEAGUE_TINTS.length]));
+}
+
 /** Länderfarben der Ansichten Rohstoffe, Stabilität und Technik; null = normale Farben. */
 function modeColors(s: GameState, mode: MapMode): RGB[] | null {
   if (mode === 'resources') return s.countries.map((c) => c.color.map((v) => 120 + v * 0.35) as RGB);
+  if (mode === 'leagues') {
+    const col = leagueColors(s), out = s.countries.map(() => [...LEAGUE_NONE] as RGB);
+    // Die Führungsmacht steht kräftig, die übrigen Mitglieder etwas ruhiger.
+    s.leagues?.forEach((l, i) => l.members.forEach((m, j) => { out[m] = j ? col[i].map((v, q) => v * 0.78 + LEAGUE_NONE[q] * 0.22) as RGB : [...col[i]]; }));
+    return out;
+  }
   if (mode !== 'stability' && mode !== 'tech') return null;
   const max = Math.max(1, ...s.countries.map((c) => (c.alive ? c.techs?.length ?? 0 : 0)));
   return s.countries.map((c) => {
