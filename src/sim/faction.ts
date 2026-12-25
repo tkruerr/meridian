@@ -5,6 +5,7 @@
 
 import { counter } from './counters';
 import type { Fx } from './mods';
+import { quiet } from './pace';
 import type { FactionId, GameState } from './types';
 
 export const FACTIONS: readonly FactionId[] = ['army', 'trade', 'people', 'science'];
@@ -135,7 +136,7 @@ export function factionStep(s: GameState): void {
     else if (s.day >= d.until) close(s, !d.yes ? 'refused' : d.id === 'nowar' || def.now(s, p) >= d.goal ? 'kept' : 'broken');
     return;
   }
-  if (s.day < x.next) return;
+  if (s.day < x.next || !quiet(s)) return;
   // Unzufriedene melden sich eher zu Wort
   const pool = DEMANDS.filter((q) => q.id !== x.last && q.when(s, p)), w = pool.map((q) => 110 - x.mood[q.f]);
   let r = mix(s.day * 17 + 5, p + 91 + (s.relSeed ?? 0)) * w.reduce((a, b) => a + b, 0), i = 0;

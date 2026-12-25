@@ -3,6 +3,7 @@
 
 import { addRelation } from './diplomacy';
 import type { Fx } from './mods';
+import { quiet } from './pace';
 import { addStab } from './realm';
 import { NAMES } from './units';
 import type { AffairAct, GameState, MinisterId, PostId } from './types';
@@ -105,8 +106,10 @@ export function settleAffair(s: GameState, act: AffairAct): boolean {
   return true;
 }
 export function cabinetStep(s: GameState): void {
-  const c = s.cabinet;
-  if (!c || !live(s)) return;
+  if (!live(s)) return;
+  const c = (s.cabinet ??= { in: {}, n: 0, next: CAB_FIRST });
+  // Bewerber warten, bis andere Fragen beantwortet sind
+  if (s.day === c.next && openPost(s)) { if (quiet(s)) s.asked = s.day; else c.next++; }
   // Wer eine Affäre aussitzt, stellt sich vor den Minister
   if (c.affair && s.day > c.affair.until) settleAffair(s, 'back');
   for (const post of POSTS) {
@@ -115,7 +118,7 @@ export function cabinetStep(s: GameState): void {
     const t = s.day - m.since;
     if (t >= CAB_TERM && c.affair?.post !== post) { leave(s, post); s.events.push({ type: 'cabinet', how: 'retired', post, name: m.name }); continue; }
     if (t === CAB_VETERAN) s.events.push({ type: 'cabinet', how: 'veteran', post, name: m.name });
-    if (!c.affair && m.trouble && s.day >= m.trouble && s.day >= (c.calm ?? 0)) {
+    if (!c.affair && m.trouble && s.day >= m.trouble && s.day >= (c.calm ?? 0) && quiet(s)) {
       c.calm = s.day + AFFAIR_REST;
       delete m.trouble;
       c.affair = { post, kind: hash(m.since, s.day) % 3, until: s.day + AFFAIR_DAYS };

@@ -453,6 +453,7 @@ export interface GameState {
   guardUntil?: number; // Befestigungen gegen die Koalition halten bis dahin
   clash?: { cell: number; foe: number; until: number }; // große Schlacht, die auf einen Befehl wartet (clash.ts)
   clashNext?: number;
+  asked?: number; // Tag der letzten Frage an den Spieler (pace.ts)
   agent?: Agent;
   cabinet?: Cabinet; // Minister des Spielers (cabinet.ts)
   fame?: { p: Partial<Record<FameId, number>>; id?: FameId; lvl?: number }; // Ruf des Herrschers (fame.ts)

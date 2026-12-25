@@ -11,7 +11,9 @@ it('Spieltempo', () => {
     const s = createGame(scn, 1), p = (s.player = s.countries.findIndex((c) => c.tag === tag)), k = s.countries[p];
     let last = 0, had = new Set<string>();
     const sd: Record<string, number> = {}, gaps: number[] = [], n: Record<string, number> = {}, perYear: number[] = [];
-    const ask = (what: string) => { n[what] = (n[what] ?? 0) + 1; gaps.push(s.day - last); last = s.day; const y = Math.floor(s.day / 365); perYear[y] = (perYear[y] ?? 0) + 1; };
+    const tight: string[] = [];
+    let prev = '';
+    const ask = (what: string) => { if (s.day - last < 6) tight.push(`${prev}+${what} ${s.day}`); prev = what; n[what] = (n[what] ?? 0) + 1; gaps.push(s.day - last); last = s.day; const y = Math.floor(s.day / 365); perYear[y] = (perYear[y] ?? 0) + 1; };
     while (s.day < 365 * Number(process.env.YEARS ?? 6) && k.alive) {
       tick(s);
       const now = new Set<string>();
@@ -48,7 +50,7 @@ it('Spieltempo', () => {
       if (!k.research) for (const x of TECHS) if (applyCommand(s, p, { t: 'research', id: x.id })) break;
     }
     gaps.sort((a, b) => a - b);
-    out.push(`${tag} bis Tag ${s.day}: je Jahr ${perYear.join('/')}, Pause im Mittel ${Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length)}, längste ${gaps.slice(-4).join(', ')} | Machtproben ${JSON.stringify(sd)} | ${Object.entries(n).map((x) => x.join(' ')).join(', ')}`);
+    out.push(`${tag} bis Tag ${s.day}: je Jahr ${perYear.join('/')}, Pause im Mittel ${Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length)}; dicht (unter 6 Tagen) ${gaps.filter((g) => g < 6).length} von ${gaps.length}: ${tight.slice(0, 12).join(', ')}; längste ${gaps.slice(-4).join(', ')} | Machtproben ${JSON.stringify(sd)} | ${Object.entries(n).map((x) => x.join(' ')).join(', ')}`);
   }
   fs.writeFileSync(`pace${process.env.SHOW ?? ''}.txt`, out.join('\n') + '\n');
 }, 1e6);
