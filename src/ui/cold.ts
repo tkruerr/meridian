@@ -15,7 +15,7 @@ export function coldHtml(c: WinCtx): string {
     const why = coldBlock(s, act), v = coldGold(s, act), n = { v: c.fmt(Math.abs(v)), h: signed(act === 'talk' ? TALK_HEAT : act === 'arms' ? ARMS_HEAT : SMEAR_HEAT), c: c.name(k.lead[smearSide(s)]), z: SMEAR_COH };
     return `<button data-cmd="${esc(JSON.stringify({ t: 'cold', act }))}" ${why ? 'disabled' : ''}>${c.icon(ICON[act])}<span>${esc(t('co_' + act, n))}<small>${esc(why ? t('co_no_' + why, { date: c.fdate(k.wait ?? 0), v: n.v }) : t(`co_${act}_s`, n))}</small></span></button>`;
   };
-  return `<section class="cold waraim ${h >= COLD_BRINK ? 'brink' : ''}">${topicHtml('sd_border')}<h3>${esc(t('co'))} <b>${h}</b></h3>
+  return `<section class="cold waraim ${h >= COLD_BRINK ? 'brink' : ''}">${topicHtml(h >= COLD_BRINK || k.hot ? 'cold2' : h < 25 ? 'cold0' : 'cold1')}<h3>${esc(t('co'))} <b>${h}</b></h3>
     <div class="heat" role="meter" aria-valuenow="${h}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(t('co'))}"><i style="left:${h}%"></i></div><div class="heatends"><span>${esc(t('co_0'))}</span><span>${esc(t('co_100'))}</span></div>
     <p class="hint">${esc(t(k.hot ? 'co_hot' : me < 0 ? 'co_free' : 'co_in', { c: me < 0 ? '' : c.name(k.lead[me as 0 | 1]) }))}</p><div class="sides">${side(0)}${side(1)}</div>${k.hot ? '' : `<div class="aims">${btn('talk')}${btn('arms')}${btn('smear')}</div>`}</section>`;
 }

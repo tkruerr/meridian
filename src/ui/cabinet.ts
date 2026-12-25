@@ -21,11 +21,12 @@ export function affairCard(c: WinCtx): string {
   const btn = (act: AffairAct, ic: string, n: Record<string, string | number>, off = false) => `<button data-cmd="${esc(JSON.stringify({ t: 'affair', act }))}" ${off ? 'disabled' : ''}>${c.icon(ic)}<span>${esc(t('af_' + act))}<small>${esc(t(off ? 'bb_gold' : 'afd_' + act, n))}</small></span></button>`;
   return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('cab_affair')}<div class="genline">${face(m.name, m.id, veteran(s, a.post))}<span><b>${esc(t('af_title'))}</b><small>${esc(`${m.name}, ${t('cabp_' + a.post)}`)}</small></span></div><p>${esc(t('af_kind' + a.kind, { name: m.name }))}</p><div class="aims">${btn('back', 'Shield', { v: signed(BACK_STAB) })}${btn('drop', 'UserX', { v: signed(DROP_STAB) })}${btn('hush', 'Coins', { v: c.fmt(cost), p: Math.round(HUSH_LEAK * 100), w: signed(LEAK_STAB) }, poor)}</div><small class="hint">${esc(t('af_wait', { date: c.fdate(a.until), n: AFFAIR_DAYS }))}</small></div>`;
 }
+const SEAT: Record<(typeof POSTS)[number], string> = { eco: 'Coins', war: 'Swords', dip: 'Handshake' }; // Zeichen für ein leeres Amt
 export function cabinetHtml(c: WinCtx): string {
   const { s, esc } = c, k = s.cabinet;
   const rows = POSTS.map((x) => {
     const m = k?.in[x];
-    if (!m) return `<li><span class="grow"><b>${esc(t('cabp_' + x))}</b><small>${esc(t('cabEmpty'))}</small></span></li>`;
+    if (!m) return `<li><span class="seat">${c.icon(SEAT[x])}</span><span class="grow"><b>${esc(t('cabp_' + x))}</b><small>${esc(t('cabEmpty'))}</small></span></li>`;
     const vet = veteran(s, x), busy = k!.affair?.post === x;
     return `<li>${face(m.name, m.id, vet)}<span class="grow"><b>${esc(m.name)}</b> <span class="hint">${esc(t('cabp_' + x))}, ${esc(t('mi_' + m.id))}${vet ? `, ${esc(t('cabVet'))}` : ''}</span><small>${both(c, m.id, vet)}</small></span>${cmdBtn(c, esc(t('cabFire')), { t: 'fire', post: x }, busy ? t('af_title') : '', t('cabFireHint', { v: signed(FIRE_STAB) }))}</li>`;
   }).join('');
