@@ -1,4 +1,4 @@
-// Kaserne (nur Spieler): Im Frieden kosten ruhende Armeen viel weniger. Dafür brauchen sie zehn Tage, bis sie wieder
+// Kaserne: Im Frieden kosten ruhende Armeen viel weniger. Dafür brauchen sie zehn Tage, bis sie wieder
 // marschieren, kämpfen solange schlechter, und die Nachbarn sehen, dass die Grenze schwach besetzt ist.
 
 import { homePort, recruitCost } from './actions';
@@ -35,7 +35,7 @@ export function setRest(s: GameState, who: number, on: boolean, ids?: number[]):
     a.rest = on ? ASLEEP : s.day + WAKE_DAYS;
     ok = true;
   }
-  if (ok) updateStats(s);
+  if (ok && who === s.player) updateStats(s); // für die Anzeige sofort, sonst rechnet der nächste Tag damit
   return ok;
 }
 export function rouse(s: GameState): boolean {
@@ -49,17 +49,16 @@ export function rouse(s: GameState): boolean {
 }
 export function restStep(s: GameState): void {
   const p = s.player;
-  if (p < 0) return;
-  const war = enemiesOf(s, p).length > 0;
   let alarm = 0, ready = 0;
   for (const a of s.armies) {
     if (!a.rest) continue;
-    if (a.owner !== p || a.retreating) { delete a.rest; continue; }
+    if (a.retreating) { delete a.rest; continue; }
     if (resting(a)) {
       // Marschbefehl oder Krieg: Die Truppe tritt an und zieht los, sobald sie bereit ist
-      if (war) alarm++;
+      const war = enemiesOf(s, a.owner).length > 0;
+      if (war && a.owner === p) alarm++;
       if (war || a.next >= 0) a.rest = s.day + WAKE_DAYS;
-    } else if (s.day >= a.rest) { delete a.rest; ready++; }
+    } else if (s.day >= a.rest) { delete a.rest; if (a.owner === p) ready++; }
   }
   if (alarm) s.events.push({ type: 'rest', how: 'alarm', n: alarm });
   if (ready) s.events.push({ type: 'rest', how: 'ready', n: ready });
@@ -71,4 +70,11 @@ export function restLure(s: GameState): number {
   if (!s.stats[p].asleep) return -1;
   const mine = defensePower(s, p), foes = s.stats[p].neighbors.filter((n) => s.countries[n]?.alive && !linked(s, p, n) && !hasTruce(s, p, n) && relation(s, p, n) < 25 && power(s, n) > mine);
   return foes.sort((a, b) => power(s, b) - power(s, a) || a - b)[0] ?? -1;
+}
+
+const CALM = 0.2, UNEASY = 0.55; // Abstand, weil ein schlafendes Heer schwächer wirkt und die Gefahr dadurch steigt
+/** Bots: Droht niemand, geht das Heer in die Kaserne. Wird es unruhig oder ist ein Krieg geplant, tritt es wieder an. */
+export function aiRest(s: GameState, id: number, danger: number, alert: boolean): void {
+  if (alert || danger > UNEASY) { if (s.stats[id].asleep) setRest(s, id, false); }
+  else if (danger < CALM) setRest(s, id, true);
 }
