@@ -1963,7 +1963,8 @@ function warRow(c: number): string {
   if (!w) return '';
   const v = warScore(s, w, s.player);
   const sign = v > 0 ? '+' : '';
-  return `<dt title="${esc(t('warScoreHint'))}">${esc(t('warScore'))}</dt><dd class="${v >= VASSAL_DEMAND_SCORE ? 'good' : v < 0 ? 'bad' : ''}" title="${esc(t('warScoreHint'))}">${sign}${Math.round(v * 100)}</dd>`;
+  const n = Math.max(-100, Math.min(100, Math.round(v * 100))), cls = v >= VASSAL_DEMAND_SCORE ? 'good' : v < 0 ? 'bad' : '';
+  return `<div class="rel tug" title="${esc(t('warScoreHint'))}"><span>${esc(t('warScore'))}</span><b class="${cls}">${sign}${Math.round(v * 100)}</b><i class="${v < 0 ? 'bad' : 'good'}"><u style="left:${n < 0 ? 50 + n / 2 : 50}%;width:${Math.abs(n) / 2}%"></u></i><small>${esc(t('warScoreMark'))}</small></div>`;
 }
 
 /** Übersicht der eigenen Kriege mit Bilanz; ein Klick auf den Namen wählt das Land. */
@@ -2131,7 +2132,7 @@ function landFacts(c: number): string {
   const status = k.overlord === p ? t('st_vassal') : s.countries[p].overlord === c ? t('st_overlord') : allied(s, p, c) ? t('st_ally') : k.overlord >= 0 ? t('st_vassalOf', { o: name(k.overlord) }) : '';
   const chip = (text: string, cls = '', tip = '') => `<span class="${cls}" title="${esc(tip)}">${esc(text)}</span>`;
   out += `<div class="chips">${status ? chip(status, 'gold') : ''}${k.rival === p ? chip(t('rival'), 'bad', t('rivalHint')) : ''}${chip(t(strengthWord(c, p)), '', t('strengthHint'))}${chip(t('nature_' + nature), nature === 'warlike' ? 'bad' : nature === 'peaceful' ? 'good' : '', t('natureHint'))}${chip(t('style_' + styleOf(s, c)), '', t('styleTip_' + styleOf(s, c)))}${atWar(s, p, c) ? chip(t('atWar'), 'bad') : hasTruce(s, p, c) ? chip(t('truce')) : ''}</div>`;
-  return atWar(s, p, c) ? `${out}<dl>${warRow(c)}</dl>` : out;
+  return atWar(s, p, c) ? `${out}${warRow(c)}` : out;
 }
 
 function diploRows(c: number): string {
