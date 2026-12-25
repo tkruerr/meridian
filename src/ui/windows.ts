@@ -190,7 +190,7 @@ function state(c: WinCtx): string {
   const now = Math.round(k.stab ?? 60), tg = stabTarget(s, p);
   const wait = (k.nextPolicy ?? 0) > s.day ? t('policyWait', { date: c.fdate(k.nextPolicy) }) : '';
   const parts = tg.parts.map((x) => `<span class="fx ${x.v > 0 ? 'good' : 'bad'}">${esc(t('sp_' + x.key))} ${signed(x.v)}</span>`).join(' ');
-  const policy = (key: 'tax' | 'draft', table: Record<string, Fx>) => `<h3>${esc(t(key))}</h3><div class="row">${[-1, 0, 1].map((v) => cmdBtn(c, `<span><b>${esc(t(`${key}_${v}`))}</b><small>${esc(fxText(table[String(v)]) || t('fxNone'))}</small></span>`, { t: key, v } as Command, (k[key] ?? 0) === v ? '' : wait, '', 'opt', (k[key] ?? 0) === v)).join('')}</div>`;
+  const policy = (key: 'tax' | 'draft', table: Record<string, Fx>) => `<h3>${esc(t(key))}</h3><div class="row">${[-1, 0, 1].map((v) => cmdBtn(c, `${planHtml(`${key}_${v}`)}<span><b>${esc(t(`${key}_${v}`))}</b><small>${esc(fxText(table[String(v)]) || t('fxNone'))}</small></span>`, { t: key, v } as Command, (k[key] ?? 0) === v ? '' : wait, '', 'opt', (k[key] ?? 0) === v)).join('')}</div>`;
   const cwait = (k.nextCourse ?? 0) > s.day ? t('policyWait', { date: c.fdate(k.nextCourse) }) : '';
   const cost = courseCost(s, p);
   const course = COURSE_IDS.map((id) => {

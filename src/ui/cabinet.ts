@@ -26,7 +26,7 @@ export function cabinetHtml(c: WinCtx): string {
   const { s, esc } = c, k = s.cabinet;
   const rows = POSTS.map((x) => {
     const m = k?.in[x];
-    if (!m) return `<li><span class="seat">${c.icon(SEAT[x])}</span><span class="grow"><b>${esc(t('cabp_' + x))}</b><small>${esc(t('cabEmpty'))}</small></span></li>`;
+    if (!m) return `<li><span class="seat"><svg viewBox="0 0 56 56" aria-hidden="true"><ellipse cx="28" cy="22" rx="9" ry="11"/><path d="M5 56q1-17 16-20h14q15 3 16 20z"/></svg>${c.icon(SEAT[x])}</span><span class="grow"><b>${esc(t('cabp_' + x))}</b><small>${esc(t('cabEmpty'))}</small></span></li>`;
     const vet = veteran(s, x), busy = k!.affair?.post === x;
     return `<li>${face(m.name, m.id, vet)}<span class="grow"><b>${esc(m.name)}</b> <span class="hint">${esc(t('cabp_' + x))}, ${esc(t('mi_' + m.id))}${vet ? `, ${esc(t('cabVet'))}` : ''}</span><small>${both(c, m.id, vet)}</small></span>${cmdBtn(c, esc(t('cabFire')), { t: 'fire', post: x }, busy ? t('af_title') : '', t('cabFireHint', { v: signed(FIRE_STAB) }))}</li>`;
   }).join('');
