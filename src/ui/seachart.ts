@@ -55,12 +55,20 @@ function layer(name: string, key: unknown, s: GameState, test: (cell: number) =>
   return url;
 }
 
-export function seaChart(s: GameState, label: (id: StraitId) => string, esc: (v: unknown) => string, alt: string): string {
-  if (!hasStraits(s) || s.W !== W || s.H !== H) return '';
-  const p = s.player, state = (id: StraitId) => (straitOwner(s, id) === p ? 'mine' : isShut(s, id, p) ? 'shut' : 'open');
+/** Weltkarte als Bild mit dem eigenen Land in Gold, auch für das Handelsnetz. Leer, wenn die Karte ein anderes Raster hat. */
+export function worldPics(s: GameState): string {
+  if (s.W !== W || s.H !== H) return '';
+  const p = s.player;
   const base = layer('land', s.terrain, s, (c) => !!s.terrain[c], (land, rim, x, y) => (rim ? [116, 146, 176, 255] : land ? [38, 57, 82, 255] : (y + 26) % 48 === 0 || x % 60 === 0 ? [24, 44, 70, 255] : [14, 29, 49, 255]));
   const own = layer('own', `${p}|${s.scenarioId}|${s.ownerVersion}`, s, (c) => s.owner[c] === p, (on) => [214, 176, 92, on ? 150 : 0]);
   const pic = (url: string) => `<image href="${url}" x="0" y="${TOP}" width="${W}" height="${TALL}" preserveAspectRatio="none"/>`;
+  return pic(base) + pic(own);
+}
+
+export function seaChart(s: GameState, label: (id: StraitId) => string, esc: (v: unknown) => string, alt: string): string {
+  if (!hasStraits(s) || s.W !== W || s.H !== H) return '';
+  const p = s.player, state = (id: StraitId) => (straitOwner(s, id) === p ? 'mine' : isShut(s, id, p) ? 'shut' : 'open');
+  const pics = worldPics(s);
   const detour = (['suez', 'bab', 'gibraltar'] as const).some((id) => state(id) === 'shut');
   const legs = LEGS.map((l) => `<path class="${l.via ? state(l.via) : 'open'}" d="${curve(l.pts)}"/>`).join('');
   // Beschriftung links oder rechts, damit sich die Namen am Roten Meer nicht überdecken
@@ -70,5 +78,5 @@ export function seaChart(s: GameState, label: (id: StraitId) => string, esc: (v:
     const sign = st === 'shut' ? `M-3.6 -3.6L3.6 3.6M3.6 -3.6L-3.6 3.6` : 'M-2.6 -4.4V4.4M2.6 -4.4V4.4';
     return `<g class="mark ${st}" data-a="goCell" data-v="${c}" role="button" tabindex="0" aria-label="${esc(label(id))}" transform="translate(${x} ${y})"><circle class="hit" r="17"/><circle r="8.5"/><path d="${sign}"/><text x="${left[id] ? -13 : 13}" y="5" text-anchor="${left[id] ? 'end' : 'start'}">${esc(label(id))}</text></g>`;
   }).join('');
-  return `<svg class="seachart" viewBox="0 ${TOP} ${W} ${TALL}" role="group" aria-label="${esc(alt)}">${pic(base)}${pic(own)}<g class="lanes">${detour ? `<path class="detour" d="${curve(CAPE)}"/>` : ''}${legs}</g>${marks}</svg>`;
+  return `<svg class="seachart" viewBox="0 ${TOP} ${W} ${TALL}" role="group" aria-label="${esc(alt)}">${pics}<g class="lanes">${detour ? `<path class="detour" d="${curve(CAPE)}"/>` : ''}${legs}</g>${marks}</svg>`;
 }
