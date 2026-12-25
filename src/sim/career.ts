@@ -1,7 +1,9 @@
-// Laufbahn der Generäle (nur Spieler): Auf Stufe 2 und 4 steigt ein General auf. Der Spieler gibt ihm eine zweite
+// Laufbahn der Generäle: Auf Stufe 2 und 4 steigt ein General auf. Der Spieler gibt ihm eine zweite
 // Begabung oder ehrt ihn vor dem ganzen Land. So wachsen aus namenlosen Kommandeuren unterschiedliche Feldherren.
+// Bots geben ihren Generälen die Begabung, die zu ihrem Krieg passt. Ist der Gegner der Spieler, erfährt er davon.
 
 import { addStab } from './realm';
+import { atWar } from './state';
 import { generalLevel, TRAITS } from './units';
 import type { Army, GameState, GeneralTrait } from './types';
 
@@ -28,4 +30,16 @@ export function promote(s: GameState, id: number, pick: GeneralTrait | 'honour')
   if (pick === 'honour') addStab(s, s.player, HONOUR_STAB); else g.extra = [...(g.extra ?? []), pick];
   s.events.push({ type: 'promoted', name: g.name, pick });
   return true;
+}
+
+/** Was ein Land gerade braucht: Wer angreift, sucht Stürmer, wer sich wehrt, Verteidiger. */
+export const wanted = (press: boolean): GeneralTrait[] => (press ? ['attack', 'defence', 'morale', 'march', 'siege'] : ['defence', 'attack', 'morale', 'march', 'siege']);
+export function aiCareer(s: GameState, id: number, press: boolean): void {
+  for (const a of s.armies) {
+    if (a.owner !== id || !a.gen || due(a) <= 0) continue;
+    const g = a.gen, rank = wanted(press), pick = talentChoices(a).sort((x, y) => rank.indexOf(x) - rank.indexOf(y))[0];
+    g.picks = (g.picks ?? 0) + 1;
+    g.extra = [...(g.extra ?? []), pick];
+    if (s.player >= 0 && atWar(s, id, s.player)) s.events.push({ type: 'promoted', name: g.name, pick, by: id });
+  }
 }
