@@ -104,6 +104,12 @@ function renderScene() {
   const image = list[active]?.image ?? 'land';
   for (const img of $('scenes').children) img.classList.toggle('on', (img as HTMLElement).dataset.k === image);
   [...$('news').children].forEach((li, i) => li.firstElementChild!.setAttribute('aria-current', String(i === active)));
+  // Drei Meldungen passen nebeneinander, die aktive soll immer zu sehen sein
+  const box = $('news'), card = box.children[active] as HTMLElement | undefined;
+  if (!card) return;
+  const x = card.offsetLeft - box.offsetLeft, right = x + card.offsetWidth - box.clientWidth;
+  if (x < box.scrollLeft) box.scrollTo({ left: x, behavior: 'smooth' });
+  else if (right > box.scrollLeft + 1) box.scrollTo({ left: right, behavior: 'smooth' });
 }
 
 function render() {
