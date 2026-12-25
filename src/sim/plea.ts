@@ -39,3 +39,44 @@ export function plea(s: GameState, by: number, ally: number, foe: number): boole
   s.events.push({ type: 'callToArms', ally, helps: by, against: foe });
   return true;
 }
+
+// ---------- Bitte eines Bots an den Spieler ----------
+
+export const ASK_DAYS = 30, ASK_PAUSE = 365; // Bedenkzeit; höchstens eine Bitte im Jahr
+export const ASK_THANKS = 25, ASK_REFUSED = 8; // Beziehung bei Ja und bei Nein (auch durch Schweigen)
+
+/** Kann `by` den Spieler gerade sinnvoll um Hilfe gegen `foe` bitten? */
+const askable = (s: GameState, by: number, foe: number): boolean => {
+  const p = s.player;
+  return p >= 0 && by !== p && !!s.countries[p]?.alive && s.countries[by].alive && s.countries[foe].alive && allied(s, by, p) && atWar(s, by, foe) &&
+    !atWar(s, p, foe) && !linked(s, p, foe) && !hasTruce(s, p, foe) && s.countries[p].neutral === undefined && s.countries[p].overlord < 0;
+};
+export function askPlayer(s: GameState, by: number, foe: number): boolean {
+  const p = s.player;
+  if (s.pleaAsk || (s.nextAsk ?? 0) > s.day || !askable(s, by, foe) || enemiesOf(s, p).length) return false;
+  // Nur wenn der Spieler auch hinkommt
+  if (!s.stats[p].neighbors.includes(foe) && cellDistance(s.countries[p].capital, s.countries[foe].capital, s.W) > PLEA_RANGE) return false;
+  s.pleaAsk = { from: by, foe, until: s.day + ASK_DAYS };
+  s.nextAsk = s.day + ASK_PAUSE;
+  s.events.push({ type: 'pleaAsk', from: by, to: p, foe });
+  return true;
+}
+export function answerPlea(s: GameState, help: boolean): boolean {
+  const q = s.pleaAsk;
+  if (!q) return false;
+  delete s.pleaAsk;
+  if (!askable(s, q.from, q.foe)) return false;
+  if (help) {
+    openWar(s, s.player, q.foe);
+    s.events.push({ type: 'callToArms', ally: s.player, helps: q.from, against: q.foe });
+  }
+  addRelation(s, s.player, q.from, help ? ASK_THANKS : -ASK_REFUSED);
+  return true;
+}
+/** Täglich: erledigte Bitten verfallen folgenlos, unbeantwortete gelten als Nein. */
+export function pleaStep(s: GameState): void {
+  const q = s.pleaAsk;
+  if (!q) return;
+  if (!askable(s, q.from, q.foe)) delete s.pleaAsk;
+  else if (q.until <= s.day) answerPlea(s, false);
+}

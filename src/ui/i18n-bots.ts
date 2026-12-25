@@ -20,6 +20,8 @@ export const deBots = {
   pleaNo_wait: 'Du hast erst kürzlich um Hilfe gebeten. Wieder möglich ab {{date}}.', pleaNo_neutral: 'Lehnt ab: Neutral oder mit {{name}} verbündet.', pleaNo_truce: 'Lehnt ab: Waffenstillstand mit {{name}}.',
   pleaNo_busy: 'Lehnt ab: führt schon selbst Krieg.', pleaNo_weary: 'Lehnt ab: Die Bevölkerung ist kriegsmüde.', pleaNo_relation: 'Lehnt ab: Eure Beziehung ist dafür nicht gut genug.',
   pleaNo_far: 'Lehnt ab: {{name}} ist zu weit weg.', pleaNo_weak: 'Lehnt ab: Der Krieg wirkt aussichtslos.',
+  askText: 'Wir kämpfen gegen {{foe}} und brauchen dich. Tritt an unserer Seite in den Krieg ein! Ja: Beziehung +{{yes}}, Nein: Beziehung −{{no}}. Antwort bis {{date}}.', askYes: 'In den Krieg ziehen',
+  ev_pleaAsk: '{{c}} bittet uns um Hilfe im Krieg gegen {{foe}}',
   sit_massing: '{{c}} sammelt Truppen an deiner Grenze',
 };
 export const enBots: typeof deBots = {
@@ -42,5 +44,7 @@ export const enBots: typeof deBots = {
   pleaNo_wait: 'You asked for help only recently. Possible again from {{date}}.', pleaNo_neutral: 'Declines: neutral or allied with {{name}}.', pleaNo_truce: 'Declines: truce with {{name}}.',
   pleaNo_busy: 'Declines: already at war itself.', pleaNo_weary: 'Declines: its people are war-weary.', pleaNo_relation: 'Declines: your relations are not good enough for that.',
   pleaNo_far: 'Declines: {{name}} is too far away.', pleaNo_weak: 'Declines: the war looks hopeless.',
+  askText: 'We are fighting {{foe}} and need you. Join the war on our side! Yes: relations +{{yes}}, no: relations −{{no}}. Answer by {{date}}.', askYes: 'Go to war',
+  ev_pleaAsk: '{{c}} asks us for help in its war against {{foe}}',
   sit_massing: '{{c}} is massing troops on your border',
 };
