@@ -187,7 +187,12 @@ void main(){
     // In den Ansichten für Beziehungen, Stabilität und so weiter zählt die Farbe, dort bleibt das Land glatt
     float near = (uFronts > 0.5 || uTerrain > 0.5 ? 1.0 : 0.0) * smoothstep(13.0, 30.0, px) * (1.0 - uSimple) * (1.0 - cold) * (1.0 - 0.6 * snow) * (a == 254 ? 0.0 : 1.0);
     if (near > 0.0) {
-      float open = near * (1.0 - smoothstep(0.1, 0.45, mount)) * (1.0 - 0.85 * max(dry, arid)) * (1.0 - 0.8 * wood);
+      // Hochebenen von Tibet und Bolivien: zu hoch für Äcker und Wald, dort wächst nur kurzes Gras
+      float lonP = vUV.x * 360.0 - 180.0, fray = (n1.a - 0.5) * 0.5 + (n2.a - 0.5) * 0.2;
+      float plateau = uFronts + uTerrain > 0.5 ? 1.0 - smoothstep(0.85, 1.1, min(length(vec2((lonP - 88.5) / 12.5, (lat - 33.6) / 4.8)), length(vec2((lonP + 67.8) / 2.6, (lat + 18.5) / 5.0))) + fray) : 0.0;
+      col *= mix(vec3(1.0), mix(vec3(1.05, 1.0, 0.86), vec3(0.95, 0.93, 0.84), smoothstep(0.4, 0.6, n2.b)), plateau * near * 0.8);
+      lush *= 1.0 - plateau;
+      float open = (1.0 - plateau) * near * (1.0 - smoothstep(0.1, 0.45, mount)) * (1.0 - 0.85 * max(dry, arid)) * (1.0 - 0.8 * wood);
       col *= mix(vec3(1.0), vec3(0.84, 1.03, 0.78), lush * near * 0.8);
       float patch0 = open * (1.0 - taiga) * max(smoothstep(0.42, 0.68, n1.a), lush); // Ackerland liegt in zusammenhängenden Flächen
       if (patch0 > 0.0) {
@@ -220,7 +225,7 @@ void main(){
       // Laub: Herbst färbt die gemäßigten Breiten, Frühling macht sie heller; Tropen und hoher Norden bleiben gleich
       float leafy = smoothstep(31.0, 39.0, abs(lat)) * (1.0 - 0.75 * smoothstep(58.0, 66.0, abs(lat))) * (1.0 - snow), turn = lat > 0.0 ? uSpring : -uSpring;
       float autumn = leafy * smoothstep(0.35, 0.9, -turn), spring = leafy * smoothstep(0.35, 0.9, turn);
-      float trees = smoothstep(0.62 - 0.30 * wood, 0.78 - 0.30 * wood, n1.a * 0.35 + n2.a * 0.45 + n4.a * 0.32) * (1.0 - max(dry, arid * 0.96)) * near * (1.0 - 0.8 * smoothstep(0.45, 0.85, mount));
+      float trees = (1.0 - plateau) * smoothstep(0.62 - 0.30 * wood, 0.78 - 0.30 * wood, n1.a * 0.35 + n2.a * 0.45 + n4.a * 0.32) * (1.0 - max(dry, arid * 0.96)) * near * (1.0 - 0.8 * smoothstep(0.45, 0.85, mount));
       col = mix(col, mix(col * vec3(0.72, 0.82, 0.70), mix(vec3(0.20, 0.33, 0.22), vec3(0.62, 0.36, 0.14), autumn), 0.28 + 0.30 * autumn) * (1.0 - (n4.r + n4.g - 1.0) * 0.8), trees * 0.45);
       // Einzelne Baumkronen: zwei versetzte Raster, Licht von links oben, Schatten nach rechts unten
       float crowns = smoothstep(18.0, 34.0, px) * (1.0 - 0.3 * snow);
@@ -236,6 +241,9 @@ void main(){
         float hue = fract(r.z * 91.0 + r.x);
         vec3 leaf = mix(vec3(0.13, 0.25, 0.16), vec3(0.20, 0.36, 0.15), spring * 0.8);
         leaf = mix(leaf, hue < 0.4 ? vec3(0.62, 0.32, 0.09) : hue < 0.7 ? vec3(0.66, 0.47, 0.13) : vec3(0.48, 0.17, 0.09), autumn * step(0.18, r.y)); // ein Teil bleibt grün
+        float ang = atan(v.y, v.x) + r.x * 6.28;
+        if (taiga + mount * 0.8 > 0.35 + 0.5 * r.y) { rad *= 0.86 + 0.20 * cos(ang * 7.0); leaf = vec3(0.09, 0.21, 0.17); lit = lit * 0.6 + 0.5 - length(v) / rad * 0.7; } // Nadelbaum: dunkel und leicht gezackt
+        else if (max(lush, 1.0 - smoothstep(20.0, 27.0, abs(lat))) * step(0.72 - 0.6 * lush, hue) > 0.5) { rad *= 0.62 + 0.62 * abs(cos(ang * 2.5)); leaf = vec3(0.24, 0.42, 0.16); } // Palme: fünf Wedel
         vec3 crown = leaf * (1.0 + 0.45 * lit + 0.25 * (r.y - 0.5)) + col * 0.30 * (1.0 - 0.7 * snow);
         crown = mix(crown, vec3(0.93, 0.95, 0.97), snow * 0.85 * smoothstep(-0.05, 0.55, lit + (r.x - 0.5) * 0.4)); // Schnee auf der Lichtseite der Kronen
         col = mix(col, crown, crowns * 0.88 * smoothstep(rad + soft, rad - soft, length(v)));
