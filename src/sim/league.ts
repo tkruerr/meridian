@@ -5,6 +5,7 @@
 
 import { absorb } from './actions';
 import { power } from './ai-diplomacy';
+import { bump } from './counters';
 import { addRelation, alliesOf, leagueOf, leaveLeague, relation, vassalsOf } from './diplomacy';
 import { rand } from './rng';
 import { addStab } from './realm';
@@ -134,6 +135,7 @@ export function unite(s: GameState, c: number, v: number): boolean {
   l.coh = Math.max(0, l.coh - 25); // die übrigen fragen sich, wer als Nächstes dran ist
   absorb(s, c, v);
   addStab(s, c, 5);
+  if (c === s.player) bump(s, 'unions');
   s.events.push({ type: 'league', phase: 'union', by: c, country: v });
   return true;
 }

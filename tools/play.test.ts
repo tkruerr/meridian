@@ -4,13 +4,14 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
   const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
-  const tag = process.env.TAG ?? 'DEU', s = createGame(buildScenario(rd('modern'), rd('modern-extras')), Number(process.env.SEED ?? 1)), out: string[] = [];
+  const cha = process.env.CHALLENGE, tag = cha ? challengeDef(cha)!.tag : process.env.TAG ?? 'DEU', s = createGame(buildScenario(rd('modern'), rd('modern-extras')), Number(process.env.SEED ?? 1)), out: string[] = [];
   const p = (s.player = s.countries.findIndex((c) => c.tag === tag)), k = s.countries[p];
+  if (cha) startChallenge(s, cha);
   let n: Record<string, number> = {}, idle = 0;
   const do_ = (c: Parameters<typeof applyCommand>[2]) => { const ok = applyCommand(s, p, c); if (ok) n['b:' + c.t] = (n['b:' + c.t] ?? 0) + 1; return ok; };
   const note = () => {
@@ -19,9 +20,10 @@ it('Partie', () => {
       out.push(`Jahr ${s.day / 365}: Platz ${ranking(s).findIndex((x) => (typeof x === 'number' ? x : (x as { id: number }).id) === p) + 1}, ${st.cells} Felder, Eink. ${st.income.toFixed(2)} Unterh. ${st.upkeep.toFixed(2)} Gold ${Math.round(k.treasury)} (${Math.round(k.treasury / Math.max(0.01, st.income))} Tage), Stab ${Math.round(k.stab ?? 60)} müde ${(k.weary ?? 0).toFixed(2)} Bedr. ${Math.round(k.threat)}, Kriege ${foes.length}, ruhige Tage ${idle}, Ziel ${amb}, Vorteile ${k.perks ?? '-'}, Kräfte ${Object.values(s.factions?.mood ?? {}).join('/')}${leagueOf(s, p) ? `, Bund ${leagueOf(s, p)!.members.map((m) => s.countries[m].tag + (m === p ? '' : `:${relation(s, p, m)}${unionBlock(s, p, m)}`)).join('+')} ${Math.round(leagueOf(s, p)!.coh)}` : ''}\n   ${JSON.stringify(n)}`);
       n = {}; idle = 0;
   };
-  for (let d = 1; d <= 365 * Number(process.env.YEARS ?? 6) && (k.alive || s.exile); d++) {
+  for (let d = 1; d <= 365 * Number(process.env.YEARS ?? 6) && (k.alive || s.exile || d === 1) && !(cha && s.result); d++) {
     if (process.env.EXILE && d === 30) { const foe = s.countries.findIndex((c) => c.tag === process.env.EXILE); for (const i of s.landCells) if (s.owner[i] === p) s.owner[i] = foe; s.ownerVersion++; }
     tick(s);
+    if (cha && d % 180 === 0) out.push(`  Tag ${d}: ${JSON.stringify(goalProgress(s))}`);
     if (s.exile) {
       const e = s.exile, foe = occupier(s, p).id;
       if (d % 30 === 0) out.push(`  Exil Tag ${d}: Rückhalt ${e.support.toFixed(0)}, Waffen ${e.arms}, Gold ${k.treasury.toFixed(0)}, Truppen ${occupierTroops(s).toFixed(0)}, Kriege ${foe >= 0 ? enemiesOf(s, foe).length : '-'}`);
@@ -77,6 +79,7 @@ it('Partie', () => {
     if (d % 365 === 0) note();
   }
   out.push(`Epochen: Erbe ${s.era?.legacy ?? '-'}, Titel ${JSON.stringify(s.era?.titles)}`);
+  if (cha) out.push(`${cha}: ${JSON.stringify(s.result)} Sterne ${s.result?.won ? challengeStars(cha, s.day) : 0}`);
   out.push(k.alive ? 'lebt' : `untergegangen an Tag ${s.day}`);
   fs.writeFileSync(`play-${tag}.txt`, out.join('\n') + '\n');
 }, 600000);
