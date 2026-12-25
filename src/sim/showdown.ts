@@ -8,6 +8,7 @@ import { power } from './ai-diplomacy';
 import { styleOf } from './ai-style';
 import { bump } from './counters';
 import { addRelation, addThreat, linked, relation } from './diplomacy';
+import { quiet } from './pace';
 import { addStab } from './realm';
 import { atWar, enemiesOf, hasTruce } from './state';
 import type { GameState, Showdown, ShowdownStake } from './types';
@@ -129,6 +130,6 @@ export function showdownStep(s: GameState): void {
     return;
   }
   s.nextShowdown ??= s.day + SD_FIRST + Math.floor(mix(s.day + 1, p + (s.relSeed ?? 0)) * SD_SPREAD);
-  if (s.day < s.nextShowdown || s.exile || s.dilemma || s.countries[p].overlord >= 0 || s.countries[p].neutral !== undefined || enemiesOf(s, p).length || s.ultimata?.some((u) => u.to === p)) return;
+  if (s.day < s.nextShowdown || !quiet(s) || s.exile || s.dilemma || s.countries[p].overlord >= 0 || s.countries[p].neutral !== undefined || enemiesOf(s, p).length || s.ultimata?.some((u) => u.to === p)) return;
   start(s);
 }

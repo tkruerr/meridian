@@ -15,6 +15,7 @@ import { t } from './i18n';
 import { portraitHtml } from './portrait';
 import { medalHtml } from './medal';
 import { leagueHtml } from './league';
+import { agentHtml } from './agent';
 import { cabinetHtml } from './cabinet';
 import { fameHtml } from './fame';
 import { factionHtml } from './faction';
@@ -255,7 +256,7 @@ function spy(c: WinCtx): string {
   const chance = target < 0 ? 0 : spyChance(s, p, target);
   // Ohne Ziel trotzdem zeigen, welche Aufträge es gibt
   const ops = target < 0 ? `${hint(c, t('spyNoTarget'))}<ul class="rows">${SPY_OPS.map((op) => `<li>${planHtml('op_' + op)}<span class="grow"><b>${esc(t('op_' + op))}</b><small>${esc(t('opd_' + op))}</small></span></li>`).join('')}</ul>` : `<div class="dossier">${flagHtml(s.countries[target], 'huge')}<div><b>${esc(c.name(target))}</b><span>${esc(t('spyChance', { v: Math.round(chance * 100) }))}</span>${bar(chance, chance >= 0.6 ? 'ok' : chance < 0.4 ? 'low' : '')}<small>${esc(t('techCount'))}: ${s.countries[target].techs?.length ?? 0} · ${esc(t('stab'))}: ${Math.round(s.countries[target].stab ?? 60)}</small></div></div><ul class="rows">${SPY_OPS.map((op) => `<li>${planHtml('op_' + op)}<span class="grow"><b>${esc(t('op_' + op))}</b><small>${esc(t('opd_' + op))}</small></span>${cmdBtn(c, esc(t('spyGo')), { t: 'spy', target, op }, canSpy(s, p, target) ? '' : k.spy ? t('spyRun', { op: t('op_' + k.spy.op), c: c.name(k.spy.target), date: c.fdate(k.spy.done) }) : (k.spyNext ?? 0) > s.day ? t('spyWait', { date: c.fdate(k.spyNext) }) : t('bb_gold'))}</li>`).join('')}</ul>`;
-  return `${body}${hint(c, t('spyIntro', { v: fmt(cost) }))}${pick}${ops}`;
+  return `${body}${agentHtml(c)}${hint(c, t('spyIntro', { v: fmt(cost) }))}${pick}${ops}`;
 }
 
 // ---------- Weltrat ----------

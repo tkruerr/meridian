@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-25-gelegenheit",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Gelegenheiten vor der Haustür",
+      "en": "Opportunities next door"
+    },
+    "text": {
+      "de": "Kaufe Grenzland, nimm Forscher auf oder hilf einem wankenden Nachbarn. Und Entscheidungen kommen gleichmäßiger statt alle auf einmal.",
+      "en": "Buy border land, take in researchers or help a faltering neighbour. And decisions now come evenly instead of all at once."
+    }
+  },
+  {
+    "id": "2026-12-25-schlacht",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Große Schlachten",
+      "en": "Great battles"
+    },
+    "text": {
+      "de": "Treffen zwei starke Heere aufeinander, gibst du den Befehl: Reserven werfen, die Flanke suchen oder geordnet zurückgehen.",
+      "en": "When two strong armies clash, you give the order: commit the reserves, go for the flank or withdraw in good order."
+    }
+  },
+  {
+    "id": "2026-12-25-agent",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Agenten mit Namen",
+      "en": "Agents with a name"
+    },
+    "text": {
+      "de": "Dein bester Kopf im Geheimdienst meldet sich mitten im Auftrag: zugreifen, warten oder tiefer hinein? Und wer auffliegt, braucht dich.",
+      "en": "Your best agent reports in mid-mission: grab it, wait or go deeper? And whoever gets caught needs you."
+    }
+  },
+  {
     "id": "2026-12-25-bauwerke",
     "date": "2026-12-25",
     "image": "sea",

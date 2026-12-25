@@ -146,6 +146,7 @@ export const planHtml = (id: string): string => artHtml(PLAN_ART[id] ?? '');
 export const techHtml = (id: string): string => artHtml(TECH_ART[id] ?? '');
 /** Bild zum Thema einer Entscheidung oder Krise. */
 const TOPIC: Record<string, string> = {
+  clash: 'warplan',
   plot: 'plot', need: 'need',
   of_alliance: 'summit', of_peace: 'memorial', of_vassal: 'tank', of_tribute: 'gold', of_ultimatum: 'warplan', government: 'trek', sd_border: 'standoff', sd_market: 'port', sd_sphere: 'chess', yearend: 'newyear', we_pirates: 'pirate', we_plague: 'plague', af_won: 'triumph', af_lost: 'fallen', af_draw: 'memorial',
   harvest: 'farm', refugees: 'trek', festival: 'stadium', reform: 'summit', incident: 'inf', trade: 'port', strike: 'crowd', scandal: 'gold', quake: 'quake', startup: 'lab', brain: 'university', oilfind: 'oil',

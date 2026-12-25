@@ -54,7 +54,7 @@ import {
 import { cellDistance, neighbor } from './grid';
 import { NAVAL, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
-import type { AffairAct, Army, BuildingId, CityRole, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
+import type { AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { acceptDeal, disarmed, proposeTreaty, type Clause } from './treaty';
 import { answerUltimatum, sendUltimatum } from './ultimatum';
@@ -86,6 +86,9 @@ import { cancelTrade, makeDeal, makePact } from './trade';
 import { buyWeapon, strike } from './strikes';
 import { startSpy } from './spy';
 import { lobby, propose, vote } from './council';
+import { takeChance } from './chance';
+import { settleClash } from './clash';
+import { setTurn, settleCaught } from './agent';
 import { fire, hire, settleAffair } from './cabinet';
 import { setStance, startOp } from './front';
 import { chooseAmbition } from './ambition';
@@ -158,6 +161,10 @@ export type Command =
   | { t: 'hire'; id: MinisterId | '' }
   | { t: 'fire'; post: PostId }
   | { t: 'affair'; act: AffairAct }
+  | { t: 'clash'; act: ClashAct }
+  | { t: 'chance'; opt: 0 | 1 | -1 }
+  | { t: 'spyTurn'; turn: SpyTurn }
+  | { t: 'caught'; act: CaughtAct }
   | { t: 'fleetJob'; ids: number[]; job: FleetJob | '' }
   | { t: 'stance'; ids: number[]; stance: Stance | '' }
   | { t: 'op'; op: OpId; ids?: number[]; target?: number }
@@ -253,6 +260,10 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'hire': return who === s.player && hire(s, cmd.id);
     case 'fire': return who === s.player && fire(s, cmd.post);
     case 'affair': return who === s.player && settleAffair(s, cmd.act);
+    case 'clash': return who === s.player && settleClash(s, cmd.act);
+    case 'chance': return who === s.player && takeChance(s, cmd.opt);
+    case 'spyTurn': return who === s.player && setTurn(s, cmd.turn);
+    case 'caught': return who === s.player && settleCaught(s, cmd.act);
     case 'fleetJob': {
       let ok = false;
       if (cmd.job && cmd.job !== 'raid' && cmd.job !== 'guard') return false;

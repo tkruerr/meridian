@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import { buildScenario } from '../src/data/scenario';
+import { applyCommand, chanceCost, chanceOpen, chanceStep, createGame, tick, type ChanceId, type GameState } from '../src/sim';
+import { declareWar } from '../src/sim/actions';
+import { relation } from '../src/sim/diplomacy';
+import { borderLand } from '../src/sim/treaty';
+
+const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
+function game(id: ChanceId) {
+  const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 3), tag = (t: string) => s.countries.findIndex((c) => c.tag === t);
+  const p = (s.player = tag('DEU')), on = tag('POL');
+  s.countries[p].treasury = 5000;
+  s.chance = { id, on, until: s.day + 30 };
+  return { s, p, on, k: s.countries[p] };
+}
+const take = (s: GameState, opt: 0 | 1 | -1) => applyCommand(s, s.player, { t: 'chance', opt });
+
+describe('Gelegenheiten', () => {
+  it('Grenzland kaufen: Felder und Gold wechseln den Besitzer, ohne Bedrohung und ohne Unruhe', () => {
+    const { s, p, on, k } = game('land'), land = borderLand(s, p, on), cost = chanceCost(s, 0), gold = s.countries[on].treasury;
+    expect(land.length).toBeGreaterThan(2);
+    expect(take(s, 0)).toBe(true);
+    for (const i of land) expect(s.owner[i]).toBe(p);
+    expect(k.treasury).toBeCloseTo(5000 - cost);
+    expect(s.countries[on].treasury).toBeCloseTo(gold + cost);
+    for (let i = 0; i < 15; i++) tick(s);
+    expect(k.threat).toBeLessThan(1);
+    expect(s.truces.some((t) => t.a === p && t.b === on)).toBe(true);
+  });
+  it('Ansprüche ersparen die Bedrohung beim Angriff, Hilfe bringt Freundschaft', () => {
+    const { s, p, on, k } = game('weak');
+    expect(take(s, 0)).toBe(true);
+    expect(declareWar(s, p, on)).toBe(true);
+    expect(k.threat).toBe(0);
+    const h = game('weak'), rel = relation(h.s, h.p, h.on);
+    expect(take(h.s, 1)).toBe(true);
+    expect(relation(h.s, h.p, h.on)).toBeGreaterThan(rel);
+  });
+  it('Forscher und Truppen wirken sofort; ohne Gold geht es nicht', () => {
+    const { s, p, k } = game('brain');
+    k.research = { id: 'rail', left: 100, total: 100 };
+    expect(take(s, 0)).toBe(true);
+    expect(k.research!.left).toBeCloseTo(60);
+    const a = game('arms'), n = a.s.armies.filter((x) => x.owner === a.p).length;
+    a.k.treasury = 0;
+    expect(take(a.s, 0)).toBe(false);
+    a.k.treasury = 5000;
+    expect(take(a.s, 0)).toBe(true);
+    expect(a.s.armies.filter((x) => x.owner === a.p)).toHaveLength(n + 1);
+    void p;
+  });
+  it('kommt von selbst, läuft ab und lässt sich ablehnen', () => {
+    const { s, p } = game('land');
+    expect(take(s, -1)).toBe(true);
+    let seen = 0;
+    for (let i = 0; i < 700; i++) { tick(s); if (chanceOpen(s)) { seen++; if (seen === 1) expect(s.chance!.until - s.day).toBeGreaterThan(20); } if (s.dilemma) applyCommand(s, p, { t: 'dilemma', opt: 1 }); }
+    expect(seen).toBeGreaterThan(5);
+    delete s.chance; s.player = -1;
+    chanceStep(s);
+    expect(s.chance).toBeUndefined();
+  });
+});
