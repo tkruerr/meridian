@@ -17,6 +17,7 @@ import { needCard } from './ui/need';
 import { captureCard } from './ui/capture';
 import { thirdButton } from './ui/third';
 import { standingHtml } from './ui/standing';
+import { waysHtml } from './ui/ways';
 import { openingCard, raceCard } from './ui/race';
 import { coldSituation, crisisCard } from './ui/cold';
 import { pinchCard, squeezeCard, squeezeSituation } from './ui/tradewar';
@@ -69,7 +70,7 @@ import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
 import { A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
-  CONTINENTS, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, inTrouble, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
@@ -2082,7 +2083,7 @@ function sidePanel(): string {
       ${diploRows(c)}${p >= 0 ? treatyRows(winCtx(), c) : ''}${countryRows(winCtx(), c)}</dl>${c === p ? historyChart() : ''}`);
   } else if (started && p >= 0 && !selected.size) {
     out.push(situation());
-    out.push(warList());
+    out.push(waysHtml(winCtx()), warList());
     out.push(armyList());
     out.push(`${raiseBlock(p)}<div class="row"><button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div><details class="help"><summary>${esc(t('controls'))}</summary><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p>${s.cities ? `<p class="hint">${esc(t('keys2'))}</p>` : ''}</details>`);
   }
@@ -2208,15 +2209,17 @@ function situation(): string {
       if (partner !== undefined) items.unshift({ cls: 'good', text: t('sit_partner', { c: name(partner) }), c: partner });
     }
   }
-  if (s.cities) {
+  const calm = !inTrouble(s); // im verlorenen Krieg stehen die Auswege im Vordergrund, nicht der Ausbau
+  if (!calm) { const peace = new Set([t('sit_ambition'), t('sit_council'), t('sit_drill')]); for (let i = items.length - 1; i >= 0; i--) if (peace.has(items[i].text)) items.splice(i, 1); }
+  if (s.cities && calm) {
     const big = citiesOf(s, p);
     if (big.some((i) => buildBlock(s, p, i, 'factory') === '' || buildBlock(s, p, i, 'university') === '')) items.push({ cls: 'good', text: t('sit_city'), w: 'cities' });
     if (pactsOf(s, p).length < pactSlots(s, p) && s.countries.some((x) => x.alive && pactBlock(s, p, x.id) === '')) items.push({ cls: 'good', text: t('sit_pact'), w: 'trade' });
   }
-  if (focusBlock(s, p) === '' && s.day - s.era!.from > 20) items.push({ cls: 'good', text: t('sit_era'), w: 'missions' });
+  if (calm && focusBlock(s, p) === '' && s.day - s.era!.from > 20) items.push({ cls: 'good', text: t('sit_era'), w: 'missions' });
   if (s.factions?.demand && !s.factions.demand.yes) items.unshift({ cls: 'good', text: t('sit_demand', { f: t('fa_' + s.factions.demand.f) }), w: 'state' });
   if (canInvest(s, p) && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
-  if (!k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });
+  if (calm && !k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });
   if (!items.length) return '';
   // Warnungen zuerst, dann Laufendes, dann Vorschläge. Was nicht passt, steht hinter einem Knopf, statt still wegzufallen.
   const { list, rest } = pickLines(items, moreSit);

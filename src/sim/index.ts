@@ -121,3 +121,4 @@ export { OCC, OCC_IDS, SETTLED, foreignShare, settledShare } from './occupation'
 export { warMotive } from './ai-war';
 export { ledArmies } from './ai';
 export type { StandingId } from './types';
+export { cheapPeace, foeRatio, greedy as greedyFoe, inTrouble, lostShare, SUE_KINDS, SUE_STAB, sueBlock, sueList, suePrice, worstFoe, type SueKind } from './ways';

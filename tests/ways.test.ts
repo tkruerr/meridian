@@ -1,0 +1,44 @@
+// Auswege aus einem Krieg, der schlecht läuft.
+import fs from 'node:fs';
+import { expect, it } from 'vitest';
+import { buildScenario } from '../src/data/scenario';
+import { applyCommand, atWar, cheapPeace, createGame, inTrouble, loadGame, lostShare, saveGame, sueBlock, sueList, suePrice, tick } from '../src/sim';
+
+const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
+const scn = buildScenario(read('modern'), read('modern-extras'));
+it('Frieden gegen Land, Gold oder Abrüstung beendet den Krieg und wird später teurer', () => {
+  const s = createGame(scn, 2), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('ROU')), foe = id('UKR');
+  for (let d = 0; d < 10; d++) tick(s);
+  expect(sueBlock(s, foe)).toBe('impossible');
+  applyCommand(s, foe, { t: 'declareWar', target: p });
+  expect(sueBlock(s, foe)).toBe('early');
+  expect(applyCommand(s, p, { t: 'sue', target: foe, kind: 'land' })).toBe(false);
+  while (sueBlock(s, foe) === 'early') tick(s);
+  const list = sueList(s, foe, 'gold')!, price = suePrice(s, foe), later = loadGame(saveGame(s));
+  expect(list[0]).toBe('repar');
+  expect(applyCommand(s, p, { t: 'sue', target: foe, kind: 'gold' })).toBe(true);
+  expect(atWar(s, p, foe)).toBe(false);
+  expect(s.treaties?.some((x) => x.kind === 'repar' && x.by === foe && x.on === p)).toBe(true);
+  for (let d = 0; d < 40; d++) tick(later);
+  expect(inTrouble(later)).toBe(true);
+  expect(suePrice(later, foe)).toBeGreaterThan(price);
+});
+it('der angezeigte Frieden wird wirklich angenommen', () => {
+  let tried = 0;
+  for (const seed of [1, 2, 3]) {
+    const s = createGame(scn, seed), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('ROU')), foe = id('UKR');
+    for (let d = 0; d < 5; d++) tick(s);
+    applyCommand(s, foe, { t: 'declareWar', target: p });
+    for (let d = 0; d < 400 && atWar(s, p, foe); d++) {
+      tick(s);
+      const list = d % 10 ? null : cheapPeace(s, foe);
+      if (!list) continue;
+      expect(applyCommand(s, p, { t: 'treaty', target: foe, list })).toBe(true);
+      expect(atWar(s, p, foe)).toBe(false);
+      tried++;
+      break;
+    }
+    expect(lostShare(s)).toBeGreaterThanOrEqual(0);
+  }
+  expect(tried).toBeGreaterThan(0);
+});
