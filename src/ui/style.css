@@ -755,3 +755,18 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 .chartkey i{width:10px;height:10px;border-radius:50%;border:2px solid #efe6d2;margin-left:10px}.chartkey i:first-child{margin-left:0}.chartkey i.mine{border-color:var(--gold)}.chartkey i.shut{border-color:#ee7a66}
 @media (max-width:640px){.seachart .mark text{display:none}.seachart .mark circle:not(.hit){r:12px;stroke-width:3}.seachart .mark path{stroke-width:3}.seachart .mark .hit{r:26px}.seachart .lanes path{stroke-width:3}.seachart .lanes path.mine{stroke-width:4}}
 @media (prefers-reduced-motion:reduce){.seachart .lanes path{animation:none}}
+
+/* Konzert der Mächte im Weltrat */
+.concert{position:relative;height:clamp(300px,46vw,380px);margin:8px 0 4px;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 48%,#1c3352,#0d1a2c 75%)}
+.concert svg{position:absolute;inset:0;width:100%;height:100%}
+.concert ellipse{fill:none;stroke:#8fb7d6;stroke-width:1;stroke-dasharray:2 6;opacity:.35}
+.concert line{stroke-width:1.5;stroke:#8fb7d6;opacity:.75}.concert line.own{stroke:var(--gold);stroke-width:3;opacity:1}.concert line.war{stroke:#e0604c;stroke-width:2.5;stroke-dasharray:7 5;opacity:1}
+.concert button,.concert .me{position:absolute;transform:translate(-50%,-50%)}
+.concert .me .flag{width:52px;height:39px;box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(231,185,63,.45)}
+.win .concert button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:44px;padding:2px 4px;border:0;background:none;color:var(--text,#efe6d2);font-size:13px;line-height:1.15;text-shadow:0 0 4px #0b1729,0 1px 3px #0b1729}
+.concert button .flag{width:36px;height:27px;margin:0;box-shadow:0 0 0 1.5px rgba(239,230,210,.5)}
+.concert button.own .flag{box-shadow:0 0 0 2px var(--gold)}.concert button.war .flag{box-shadow:0 0 0 2px #e0604c}
+.concert button>span:last-child{white-space:nowrap;padding:0 4px;border-radius:2px;background:rgba(13,26,44,.78)}.concert button b{margin-left:4px}
+.concert button:hover .flag,.concert button:focus-visible .flag{transform:scale(1.12)}
+.chartkey i.line{width:20px;height:0;border:0;border-top:3px solid var(--gold);border-radius:0}.chartkey i.line.pact{border-top:2px solid #8fb7d6}.chartkey i.line.shut{border-top:3px dashed #e0604c}
+@media (max-width:640px){.win .concert button{font-size:11.5px}.concert button .flag{width:30px;height:22px}.concert .me .flag{width:42px;height:31px}}
