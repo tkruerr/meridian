@@ -4,7 +4,7 @@ import { FUND_DAYS, LEAGUE_FOCUS, LEAGUE_FX, LEAGUE_REL, UNION_COH, UNION_REL, U
 import { t } from './i18n';
 import { planHtml } from './art';
 import { flagHtml } from './flags';
-import type { WinCtx } from './windows';
+import { capitalPic, type WinCtx } from './windows';
 
 const SHOWN = 5;
 export function leagueName(s: GameState, c: number, name: (id: number) => string): string {
@@ -18,7 +18,7 @@ export function leagueHtml(c: WinCtx, fxText: (fx: Fx) => string): string {
   const flag = (id: number) => flagHtml(s.countries[id], 'big');
   // Fahnenreihe des Bundes, die Führungsmacht zuerst.
   const flags = (ids: number[]) => `<span class="lgflags">${ids.map((m) => `<span title="${esc(c.name(m))}">${flag(m)}</span>`).join('')}</span>`;
-  const row = (id: number, small: string, right = '') => `<li>${flag(id)}<span class="grow"><b>${esc(c.name(id))}</b><small>${esc(small)}</small></span>${right}</li>`;
+  const row = (id: number, small: string, right = '') => `<li>${capitalPic(s, id)}<span class="grow"><b class="with">${flag(id)}${esc(c.name(id))}</b><small>${esc(small)}</small></span>${right}</li>`;
   const why = (b: string) => (b ? t('lb_' + b, { rel: b === 'relation' ? LEAGUE_REL : '', y: UNION_YEARS }) : '');
   const fx = (f: (typeof LEAGUE_FOCUS)[number], n: number) => fxText(Object.fromEntries(Object.entries(LEAGUE_FX[f]).map(([k, v]) => [k, v! * n])) as Fx);
   let out = `<h3>${esc(t('league'))}</h3>`;
@@ -40,6 +40,6 @@ export function leagueHtml(c: WinCtx, fxText: (fx: Fx) => string): string {
     }
   }
   const other = (s.leagues ?? []).filter((x) => x !== l);
-  if (other.length) out += `<h3>${esc(t('lgOther'))}</h3><ul class="rows">${other.map((x) => { const j = joinBlock(s, x.members[0], p); return `<li><span class="grow"><b>${esc(t('lgName', { c: c.name(x.members[0]) }))}</b>${flags(x.members)}<small>${esc(`${x.members.map(c.name).join(', ')} · ${t('lf_' + x.focus)} · ${t('lgCoh')} ${Math.round(x.coh)}${!l && j ? ' · ' + why(j) : ''}`)}</small></span>${l ? '' : btn(esc(t('lgJoin')), { t: 'leagueJoin', target: x.members[0] }, why(j))}</li>`; }).join('')}</ul>`;
+  if (other.length) out += `<h3>${esc(t('lgOther'))}</h3><ul class="rows">${other.map((x) => { const j = joinBlock(s, x.members[0], p); return `<li>${planHtml('lf_' + x.focus)}<span class="grow"><b>${esc(t('lgName', { c: c.name(x.members[0]) }))}</b>${flags(x.members)}<small>${esc(`${x.members.map(c.name).join(', ')} · ${t('lf_' + x.focus)} · ${t('lgCoh')} ${Math.round(x.coh)}${!l && j ? ' · ' + why(j) : ''}`)}</small></span>${l ? '' : btn(esc(t('lgJoin')), { t: 'leagueJoin', target: x.members[0] }, why(j))}</li>`; }).join('')}</ul>`;
   return out;
 }
