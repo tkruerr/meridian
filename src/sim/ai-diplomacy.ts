@@ -1,6 +1,7 @@
 // KI-Diplomatie: Unabhängigkeit, Unterwerfung, Bündnisse und Koalitionen gegen bedrohliche Länder.
 // Wird aus ai.ts bei jedem Nachdenken eines Bot-Landes aufgerufen. Alles deterministisch über rand(s).
 
+import { REST_SEEN } from './rest';
 import { powers } from './rival';
 import { plotJoin } from './plot';
 import { INDEPENDENCE_RATIO, MAX_ALLIANCES, THREAT_COALITION, THREAT_NOTICE, VASSAL_DEMAND_SCORE } from './balance';
@@ -19,7 +20,7 @@ const AI_GUARANTEES = 2; // KI-Länder halten sich mit Garantien zurück, damit 
 const PLAYER_OFFER_PERIOD = 360; // Bündnisangebote an den Spieler höchstens einmal im Jahr je Land
 
 export function power(s: GameState, c: number): number {
-  return (s.stats[c].armyStrength + s.countries[c].manpower * 0.3) * combatTech(s, c);
+  return (s.stats[c].armyStrength - (s.stats[c].asleep ?? 0) * (1 - REST_SEEN) + s.countries[c].manpower * 0.3) * combatTech(s, c);
 }
 
 /** Stärke eines Landes samt allen, die ihm bei einem Angriff beistehen. */

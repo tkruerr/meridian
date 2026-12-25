@@ -1,0 +1,44 @@
+// Kaserne: Abschnitt im Militärfenster, Knopf an der gewählten Armee und Zeile in der Lage.
+
+import { drowsy, enemiesOf, REST_FIGHT, REST_UPKEEP, restBlock, resting, restLure, rouseCost, WAKE_DAYS, type GameState } from '../sim';
+import { t } from './i18n';
+import type { WinCtx } from './windows';
+
+type Army = GameState['armies'][number];
+const cmd = (c: WinCtx, o: object) => `data-cmd="${c.esc(JSON.stringify(o))}"`;
+const nums = () => ({ u: Math.round((1 - REST_UPKEEP) * 100), d: WAKE_DAYS, f: Math.round((1 - REST_FIGHT) * 100) });
+export function restHtml(c: WinCtx): string {
+  const { s, esc } = c, own = s.armies.filter((a) => a.owner === s.player);
+  if (!s.cities || !own.length) return '';
+  const list = drowsy(s), sleep = list.filter(resting), can = own.filter((a) => restBlock(s, a) === ''), v = rouseCost(s), poor = s.countries[s.player].treasury < v;
+  const waking = list.length - sleep.length, last = Math.max(0, ...list.map((a) => a.rest!));
+  const now = [sleep.length ? t(sleep.length === 1 ? 'rs_now1' : 'rs_now', { n: sleep.length, all: own.length }) : '', waking ? t(waking === 1 ? 'rs_wake1' : 'rs_wake', { n: waking, date: c.fdate(last) }) : ''].filter(Boolean).join(' ');
+  if (!list.length && !can.length) return '';
+  const lure = restLure(s);
+  const btns = [
+    can.length ? `<button ${cmd(c, { t: 'rest', on: true })}>${c.icon('Tent')}<span>${esc(t('rs_all'))}</span></button>` : '',
+    sleep.length ? `<button ${cmd(c, { t: 'rest', on: false })}>${c.icon('Flag')}<span>${esc(t('rs_up'))}</span></button>` : '',
+    list.length ? `<button ${cmd(c, { t: 'rouse' })} ${poor ? 'disabled' : ''} title="${esc(poor ? t('pe_no_gold', { v: c.fmt(v) }) : '')}">${c.icon('Coins')}<span>${esc(t('rs_rouse', { v: c.fmt(v) }))}</span></button>` : '',
+  ].join('');
+  return `<h3>${esc(t('rs'))}</h3>${now ? `<p>${esc(now)}</p>` : ''}<p class="hint">${esc(t('rs_hint', nums()))}</p>${lure >= 0 ? `<p class="hint bad">${esc(t('rs_lure', { c: c.name(lure) }))}</p>` : ''}<div class="row">${btns}</div>`;
+}
+/** Knopf für die gewählten Armeen. */
+export function restButton(c: WinCtx, list: Army[]): string {
+  const { s, esc } = c;
+  if (!s.cities || !list.length || list.some((a) => a.owner !== s.player)) return '';
+  const ids = list.map((a) => a.id), asleep = list.every((a) => a.rest);
+  if (asleep) {
+    const late = Math.max(...list.map((a) => a.rest!));
+    return list.some(resting) ? `<button aria-pressed="true" ${cmd(c, { t: 'rest', on: false, ids })} title="${esc(t('rs_hint', nums()))}">${c.icon('Tent')}${esc(t('rs_sleeps'))}</button>` : `<button disabled>${c.icon('Tent')}${esc(t('rs_until', { date: c.fdate(late) }))}</button>`;
+  }
+  const why = list.map((a) => restBlock(s, a)), no = !why.includes('') ? why[0] : '';
+  return no === 'war' ? '' : `<button aria-pressed="false" ${no ? 'disabled' : ''} ${cmd(c, { t: 'rest', on: true, ids })} title="${esc(no ? t('rs_no_' + no) : t('rs_hint', nums()))}">${c.icon('Tent')}${esc(t('rs'))}</button>`;
+}
+export function restSituation(c: WinCtx): { cls: string; text: string; w: 'military' }[] {
+  const { s } = c, list = drowsy(s);
+  if (!list.length) return [];
+  const war = enemiesOf(s, s.player).length > 0, last = Math.max(...list.map((a) => a.rest!));
+  if (last > 0 || war) { const k = list.filter((a) => !resting(a)).length || list.length; return [{ cls: war ? 'bad' : '', text: t(k === 1 ? 'rs_wake1' : 'rs_wake', { n: k, date: c.fdate(Math.max(last, s.day)) }), w: 'military' }]; }
+  const lure = restLure(s);
+  return [{ cls: lure >= 0 ? 'bad' : '', text: (lure >= 0 ? t('rs_lure', { c: c.name(lure) }) + ' ' : '') + t(list.length === 1 ? 'rs_now1' : 'rs_now', { n: list.length, all: s.armies.filter((a) => a.owner === s.player).length }), w: 'military' }];
+}
