@@ -142,6 +142,9 @@ void main(){
     // Flussoasen: südlich von 56 Grad steht in cover.b das bewässerte Ufer in der Wüste, nördlich das Inlandeis. Die Geländekarte zeigt weiter die Regeln
     float inland = abs(lat) > 56.0 ? cover.b : 0.0, lush = abs(lat) > 56.0 || uTerrain > 0.5 ? 0.0 : smoothstep(0.30, 0.62, cover.b + (n2.a - 0.5) * 0.30);
     dry *= 1.0 - lush; arid *= 1.0 - lush;
+    // Nadelwald des Nordens, nur Farbe: ab etwa 57 Grad statt der Felder, zur Tundra hin lichter
+    float taiga = uTerrain > 0.5 ? 0.0 : smoothstep(55.0, 60.0, abs(lat) + (n3.b - 0.5) * 6.0) * (1.0 - smoothstep(66.0, 71.0, abs(lat))) * (1.0 - cold) * (1.0 - dry);
+    wood = max(wood, taiga * (0.30 + 0.55 * smoothstep(0.35, 0.65, n3.a)));
     vec2 slope = (n1.rg - 0.5) * 1.5 + (n2.rg - 0.5) * (0.55 + 0.5 * zoomIn);
     float relief = dot(slope, vec2(-0.72, -0.72));
     float hill = relief * (0.10 + 1.25 * mount) + (texture(uLand, vUV + vec2(1.2) / uSize).r - mount) * 0.35;
@@ -162,6 +165,12 @@ void main(){
       col = mix(col, mix(col, vec3(0.86, 0.90, 0.92), 0.22), cold);
       col *= 1.0 - 0.12 * mount;
     }
+    // Landschaft als Hauch über der Landesfarbe, damit auch die Übersicht Wüste, Urwald und Nordwald erkennen lässt
+    if (uFronts > 0.5 && uTerrain < 0.5 && uSimple < 0.5) {
+      float sandy = max(dry, arid), leafs = smoothstep(0.25, 0.75, wood + (n2.a - 0.5) * 0.9 * zoomIn + (n1.a - 0.5) * 0.7) * smoothstep(0.05, 0.3, wood);
+      col *= mix(vec3(1.0), vec3(1.08, 1.03, 0.91), sandy * (0.45 + 0.40 * n1.b));
+      col *= mix(vec3(1.0), vec3(0.72, 0.86, 0.72), leafs * (0.8 - 0.55 * smoothstep(9.0, 22.0, px))); // aus der Nähe stehen dort einzelne Bäume
+    }
     col = mix(col, vec3(0.88, 0.92, 0.945) * (0.96 + 0.08 * n1.b), inland * (uFronts > 0.5 || uTerrain > 0.5 ? 0.62 : 0.0)); // Inlandeis
     // Im Winter der jeweiligen Halbkugel wandert die Schneegrenze zum Äquator, in den Bergen zuerst
     float snowline = mix(82.0, 47.0, smoothstep(-0.35, 1.0, winter));
@@ -175,7 +184,7 @@ void main(){
     if (near > 0.0) {
       float open = near * (1.0 - smoothstep(0.1, 0.45, mount)) * (1.0 - 0.85 * max(dry, arid)) * (1.0 - 0.8 * wood);
       col *= mix(vec3(1.0), vec3(0.84, 1.03, 0.78), lush * near * 0.8);
-      float patch0 = open * max(smoothstep(0.42, 0.68, n1.a), lush); // Ackerland liegt in zusammenhängenden Flächen
+      float patch0 = open * (1.0 - taiga) * max(smoothstep(0.42, 0.68, n1.a), lush); // Ackerland liegt in zusammenhängenden Flächen
       if (patch0 > 0.0) {
         // Fluren: unregelmäßige Gewanne, jedes in eigener Richtung in schmale Äcker geteilt, dazwischen Hecken und Wege
         vec2 f = p * 1.25 + (n2.ab - 0.5) * 0.22, fi = floor(f), best = vec2(0.0), at0 = vec2(0.0);
@@ -586,7 +595,7 @@ function landData(s: GameState): [Uint8Array, Uint8Array] {
   // Bewässerte Ufer großer Flüsse in Wüsten: nur Farbe, die Regeln bleiben
   const lush = new Float32Array(n);
   for (const { rank, pts } of riverLines(1)) {
-    if (rank > 4) continue;
+    if (rank > 5) continue;
     for (let k = 0; k < pts.length; k += 2) { const i = Math.floor(pts[k + 1]) * W + (Math.floor(pts[k]) % W); if (terrain[i]) lush[i] = 1; }
   }
   const wet = blur(lush, W, H, 1);
