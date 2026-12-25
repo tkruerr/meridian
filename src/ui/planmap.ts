@@ -3,8 +3,9 @@
 import { NONE, type GameState } from '../sim';
 import { t } from './i18n';
 
-const PW = 720, PH = 270;
-const INK = '#2a2a33', RED = '#b3261e', BLUE = '#2f5f8f';
+export const PW = 720;
+const PH = 270;
+export const INK = '#2a2a33', RED = '#b3261e', BLUE = '#2f5f8f';
 /** Ausschnitt in Zellen: Mitte zwischen feindlicher Hauptstadt und nächstem eigenen Land, so groß, dass beides hineinpasst. */
 export function planFrame(W: number, H: number, target: number, from: number): Frame {
   const tx = target % W, ty = Math.floor(target / W);
@@ -31,10 +32,10 @@ export function cellsFrame(W: number, H: number, cells: number[], ph = PH): Fram
   return { x: Math.round(x0 + (l + r) / 2 - w / 2), y: Math.max(0, Math.min(H - h, Math.round((u + d) / 2 - h / 2))), w, h };
 }
 export interface Frame { x: number; y: number; w: number; h: number }
-type Ctx = CanvasRenderingContext2D;
+export type Ctx = CanvasRenderingContext2D;
 const canvas = (width: number, height: number) => Object.assign(document.createElement('canvas'), { width, height });
 /** Papier, Meer, Küsten und Grenzen. Länder: `foe` rötlich, das eigene grün, übrige wie Papier; `gain` golden und `loss` rot schraffiert. */
-function sheet(s: GameState, f: Frame, foe: number, ph: number, gain?: Set<number>, loss?: Set<number>): { g: Ctx; cv: HTMLCanvasElement; pos: (cell: number) => [number, number] } {
+export function sheet(s: GameState, f: Frame, foe: number, ph: number, gain?: Set<number>, loss?: Set<number>): { g: Ctx; cv: HTMLCanvasElement; pos: (cell: number) => [number, number] } {
   const q = PW / f.w, at = (cx: number, cy: number) => (f.y + cy) * s.W + (((f.x + cx) % s.W) + s.W) % s.W;
   const pos = (cell: number): [number, number] => { let dx = (cell % s.W) - f.x; if (dx < -s.W / 2) dx += s.W; else if (dx > s.W * 0.75) dx -= s.W; return [(dx + 0.5) * q, (Math.floor(cell / s.W) - f.y + 0.5) * q]; };
   const cv = canvas(PW, ph), g = cv.getContext('2d', { willReadFrequently: true })!;
@@ -62,8 +63,8 @@ function sheet(s: GameState, f: Frame, foe: number, ph: number, gain?: Set<numbe
   return { g, cv, pos };
 }
 /** Dunkler Rand wie bei altem Papier. */
-function edge(g: Ctx, ph: number): void { const v = g.createRadialGradient(PW / 2, ph / 2, ph * 0.6, PW / 2, ph / 2, PW * 0.62); v.addColorStop(0, 'rgba(40,26,10,0)'); v.addColorStop(1, 'rgba(40,26,10,.42)'); g.fillStyle = v; g.fillRect(0, 0, PW, ph); }
-function label(g: Ctx, name: string, x: number, y: number, size = 26): void { g.font = `${size}px Marcellus, Georgia, serif`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = 'rgba(232,218,184,.9)'; const w = g.measureText(name).width / 2 + 8, X = Math.max(w, Math.min(PW - w, x)); g.strokeText(name, X, y); g.fillStyle = INK; g.fillText(name, X, y); }
+export function edge(g: Ctx, ph: number): void { const v = g.createRadialGradient(PW / 2, ph / 2, ph * 0.6, PW / 2, ph / 2, PW * 0.62); v.addColorStop(0, 'rgba(40,26,10,0)'); v.addColorStop(1, 'rgba(40,26,10,.42)'); g.fillStyle = v; g.fillRect(0, 0, PW, ph); }
+export function label(g: Ctx, name: string, x: number, y: number, size = 26): void { g.font = `${size}px Marcellus, Georgia, serif`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = 'rgba(232,218,184,.9)'; const w = g.measureText(name).width / 2 + 8, X = Math.max(w, Math.min(PW - w, x)); g.strokeText(name, X, y); g.fillStyle = INK; g.fillText(name, X, y); }
 
 const landCache = new Map<string, string>();
 /** Karte zu Friedensvertrag und Kriegsbericht: Land, das du bekommst oder abgibst, mit den Städten darin. */
