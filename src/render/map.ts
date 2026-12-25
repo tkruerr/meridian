@@ -79,15 +79,34 @@ function drawBeaches(g: Graphics, s: GameState, u: number): void {
 /** Expedition zum Südpol: zwei Spuren über das Eis, am Ziel eine Fahne. */
 function drawPolar(g: Graphics, s: GameState, u: number): void {
   const x = s.polar!, { col, row } = polarCoast(s), top = (row + 0.5) * CELL, end = (s.H - 1.5) * CELL, px = (col + 0.5) * CELL, wide = 46 * CELL;
-  for (const [side, v, color] of [[1, x.foeAt, 0xe0604c], [-1, x.at, GOLD]] as const) {
-    const pt = (k: number): [number, number] => [px + side * wide * (1 - k) ** 1.4, top + (end - top) * (0.15 + 0.85 * k ** 0.8)];
+  for (const [side, v, color] of [[1, x.foeAt, 0x5f9cc9], [-1, x.at, GOLD]] as const) {
+    const pt = (k: number): [number, number] => [px + side * wide * (1 - k) ** 1.4 + side * 9 * u * k, top + (end - top) * (0.05 + 0.95 * k ** 0.8)];
     for (let k = 0; k < 40; k += 2) g.moveTo(...pt(k / 40)).lineTo(...pt((k + 1) / 40));
     g.stroke({ color: INK, width: 2 * u, alpha: 0.55 });
-    if (v > 0) { g.moveTo(...pt(0)); for (let k = 1; k <= 30; k++) g.lineTo(...pt((k / 30) * (v / 100))); g.stroke({ color, width: 3 * u, cap: 'round' }); }
-    const [a, b] = pt(v / 100);
-    g.circle(a, b, 6 * u).fill(color).stroke({ color: INK, width: 2 * u });
+    if (v > 0) { g.moveTo(...pt(0)); for (let k = 1; k <= 30; k++) g.lineTo(...pt((k / 30) * (v / 100))); g.stroke({ color: INK, width: 4.6 * u, cap: 'round', alpha: 0.55 }); g.moveTo(...pt(0)); for (let k = 1; k <= 30; k++) g.lineTo(...pt((k / 30) * (v / 100))); g.stroke({ color, width: 2.6 * u, cap: 'round' }); }
+    // Lager am Weg und das Team mit Schlitten; ist der Wettlauf vorbei, bleiben nur die Spuren
+    for (const k of [0.2, 0.4, 0.6, 0.8]) if (k * 100 < v - 5) { const [X, Y] = pt(k); g.poly([X - 7 * u, Y + 4 * u, X, Y - 7 * u, X + 7 * u, Y + 4 * u]).fill(color).stroke({ color: INK, width: 1.6 * u, join: 'round' }).poly([X - 1.8 * u, Y + 4 * u, X, Y - 1.5 * u, X + 1.8 * u, Y + 4 * u]).fill(INK); }
+    if (x.phase !== 'way') continue;
+    const [a, b] = pt(v / 100), d = -side; // Laufrichtung zur Mitte
+    g.ellipse(a - d * 8 * u, b + 2 * u, 27 * u, 4 * u).fill({ color: INK, alpha: 0.22 });
+    for (const [w, c] of [[4.6, INK], [1.8, color]] as const) for (const q of [0, 10]) { const X = a - d * q * u; g.moveTo(X, b - 7 * u).lineTo(X - 2.6 * u, b + u).moveTo(X, b - 7 * u).lineTo(X + 2.6 * u, b + u).moveTo(X, b - 7 * u).lineTo(X + d * 1.4 * u, b - 14 * u).stroke({ color: c, width: w * u, cap: 'round' }); }
+    for (const q of [0, 10]) g.circle(a + d * (1.8 - q) * u, b - 17.4 * u, 3.4 * u).fill(color).stroke({ color: INK, width: 1.3 * u });
+    g.moveTo(a - d * 12 * u, b - 9 * u).lineTo(a - d * 20 * u, b - 3 * u).stroke({ color: INK, width: 1.2 * u });
+    const l = a - d * 27 * u; g.rect(l - 6.5 * u, b - 9 * u, 13 * u, 6 * u).fill(IVORY).stroke({ color: INK, width: 1.5 * u }).moveTo(l - 9 * u, b).lineTo(l + 9 * u, b).moveTo(l - 5 * u, b).lineTo(l - 5 * u, b - 3 * u).moveTo(l + 5 * u, b).lineTo(l + 5 * u, b - 3 * u).stroke({ color: INK, width: 1.7 * u, cap: 'round' });
   }
-  g.moveTo(px, end).lineTo(px, end - 20 * u).stroke({ color: INK, width: 2.4 * u }).poly([px, end - 20 * u, px + 13 * u, end - 16 * u, px, end - 11 * u]).fill(x.first === undefined ? IVORY : x.first ? GOLD : 0xe0604c).stroke({ color: INK, width: 1.4 * u });
+  const flagC = x.first === undefined ? IVORY : x.first ? GOLD : 0x2f6690, r = 1.5 * u;
+  g.ellipse(px + 5 * u, end, 14 * u, 3.4 * u).fill({ color: INK, alpha: 0.22 });
+  if (x.pick === 'station') { // Forschungsstation auf Stelzen mit Kuppel
+    for (const q of [10, 20, 30, 40]) g.moveTo(px + q * u, end).lineTo(px + q * u, end - 7 * u); g.stroke({ color: INK, width: 1.8 * u });
+    g.roundRect(px + 6 * u, end - 18 * u, 38 * u, 11 * u, 3 * u).fill(0xc9503a).stroke({ color: INK, width: 1.6 * u }); for (const q of [11, 18, 25, 32]) g.rect(px + q * u, end - 14.5 * u, 4 * u, 3.6 * u).fill(0xffe3a0);
+    g.circle(px + 49 * u, end - 6 * u, 8 * u).fill(IVORY).stroke({ color: INK, width: 1.6 * u });
+  } else if (x.pick === 'mine') { // Bohrturm
+    for (const q of [0.2, 0.5, 0.8]) g.moveTo(px + (12 + 9 * q) * u, end - 30 * q * u).lineTo(px + (30 - 9 * q) * u, end - 30 * q * u);
+    g.moveTo(px + 12 * u, end).lineTo(px + 21 * u, end - 30 * u).lineTo(px + 30 * u, end).stroke({ color: INK, width: 2.2 * u, join: 'round' }); g.rect(px + 30 * u, end - 10 * u, 15 * u, 10 * u).fill(GOLD).stroke({ color: INK, width: 1.6 * u });
+  } else if (x.pick === 'treaty') { // Kreis aus Fahnen für alle Länder
+    for (const [q, c] of [[14, 0x8fb7d6], [24, 0x7ec89a], [34, IVORY], [44, 0xc9503a]] as const) g.moveTo(px + q * u, end).lineTo(px + q * u, end - 17 * u).stroke({ color: INK, width: 1.7 * u }).rect(px + q * u, end - 17 * u, 8 * u, 5.4 * u).fill(c).stroke({ color: INK, width: 1.2 * u });
+  }
+  g.moveTo(px, end).lineTo(px, end - 27 * u).stroke({ color: INK, width: 2.6 * u }).poly([px, end - 27 * u, px + 17 * u, end - 22 * u, px, end - 16 * u]).fill(flagC).stroke({ color: INK, width: r }).circle(px, end - 29 * u, 2.8 * u).fill(GOLD).stroke({ color: INK, width: u });
 }
 function drawRoute(g: Graphics, s: GameState, u: number): void {
   const r = s.road!, open = roadOpen(s), W = s.W, at = (c: number): [number, number] => { const k = s.countries[c].capital; return [((k % W) + 0.5) * CELL, (Math.floor(k / W) + 0.5) * CELL]; };
@@ -479,7 +498,7 @@ export class MapView {
     // Bauten und Besitz ändern sich selten: alle 5 Tage oder beim Zoomen neu
     const skyline = show && scale >= SKYLINE_ZOOM && !this.low;
     const vb = skyline ? this.viewport.getVisibleBounds() : null, pad = vb ? Math.max(vb.width, vb.height) * 0.3 : 0, pan = pad * 0.6;
-    const key = show || dep || s.road || s.beach || s.polar ? `${s.polar ? `${s.polar.phase}${s.polar.at}.${s.polar.foeAt}` : ''}|${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${scale}|${s.ownerVersion}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${Math.floor(s.day / 5)}|${this.mode}|${s.player}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
+    const key = show || dep || s.road || s.beach || s.polar ? `${s.polar ? `${s.polar.phase}${s.polar.pick ?? ''}${s.polar.at}.${s.polar.foeAt}` : ''}|${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${scale}|${s.ownerVersion}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${Math.floor(s.day / 5)}|${this.mode}|${s.player}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
     if (key !== this.cityKey) {
       this.cityKey = key;
       const g = this.cityG, u = 1 / scale;
