@@ -76,6 +76,7 @@ import { meetFirm } from './firm';
 import { meetSpace } from './space';
 import { setDeputy } from './deputy';
 import { leaveBase, rentBase } from './base';
+import { pickFrost } from './frost';
 import { charter, foundCity, moveSeat } from './found';
 import { moveBeach, type BeachMove } from './beach';
 import { moveRoad, planRoad, type RoadMove } from './road';
@@ -99,7 +100,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
+import type { FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -241,6 +242,7 @@ export type Command =
   | { t: 'road'; act: 'plan'; to: number }
   | { t: 'road'; act: RoadMove }
   | ({ t: 'beach' } & BeachMove)
+  | { t: 'frost'; id: FrostPick }
   | { t: 'found'; kind: SiteKind }
   | { t: 'charter'; city: number; id: CityCharter }
   | { t: 'seat'; city: number }
@@ -349,6 +351,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'wall': return who === s.player && (cmd.id === 'drop' ? dropWall(s, cmd.foe) : buildWall(s, cmd.foe, cmd.id));
     case 'road': return who === s.player && (cmd.act === 'plan' ? planRoad(s, cmd.to) : moveRoad(s, cmd.act));
     case 'beach': return who === s.player && moveBeach(s, cmd);
+    case 'frost': return who === s.player && pickFrost(s, cmd.id);
     case 'found': return who === s.player && foundCity(s, cmd.kind);
     case 'charter': return who === s.player && charter(s, cmd.city, cmd.id);
     case 'seat': return who === s.player && moveSeat(s, cmd.city);

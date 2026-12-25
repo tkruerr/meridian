@@ -97,6 +97,7 @@ export * from './waraim';
 export * from './warplan';
 export * from './strait';
 export * from './found';
+export * from './frost';
 export * from './beach';
 export * from './road';
 export * from './wall';

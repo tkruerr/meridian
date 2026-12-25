@@ -23,6 +23,7 @@ import { DIRS8, cellDistance, neighbor } from './grid';
 import { NAVAL, PathFinder } from './path';
 import { paramsOf } from './ai-params';
 import { landed } from './beach';
+import { frostCover, frostHit, frostSpeed } from './frost';
 import { wallCover, walled, wallEnter, wallSlow } from './wall';
 import { fortAt, onCityTaken } from './cities';
 import { isCut, routMorale } from './front';
@@ -92,7 +93,7 @@ export function speedOf(s: GameState, a: Army): number {
   if (a.retreating) return SPEED_LAND * RETREAT_SPEED_BONUS * speedFactor(s, a, false);
   // In Feindesland muss jede Zelle erst besetzt werden – das kostet Zeit.
   const hostile = atWar(s, a.owner, s.owner[a.next]);
-  return (hostile ? SPEED_HOSTILE : SPEED_LAND) * speedFactor(s, a, hostile) * (hostile ? wallSlow(s, a) : 1);
+  return (hostile ? SPEED_HOSTILE : SPEED_LAND) * speedFactor(s, a, hostile) * (hostile ? wallSlow(s, a) : 1) * frostSpeed(s, a);
 }
 
 // Kontrollzonen: Für jede Zelle merken wir, ob eine (nicht fliehende) Armee ihres Besitzers
@@ -309,7 +310,7 @@ export function battleStep(s: GameState): void {
     const c = s.countries[a.owner];
     const defending = isCore(s, a.cell, a.owner) ? DEFENDER_BONUS : 1;
     const landing = s.terrain[a.cell] === 0 && !isFleet(a) && !landed(s, a) ? LANDING_PENALTY : 1;
-    const out = a.strength * DAMAGE_RATE * c.tech * (0.4 + 0.6 * a.morale) * defending * landing * attackFactor(s, a) * (hasOtherArm(s, a, byCell) ? 1 + COMBINED_ARMS : 1);
+    const out = a.strength * DAMAGE_RATE * c.tech * (0.4 + 0.6 * a.morale) * defending * landing * attackFactor(s, a) * frostHit(s, a) * (hasOtherArm(s, a, byCell) ? 1 + COMBINED_ARMS : 1);
     if (s.cities) {
       a.xp = Math.min(1, (a.xp ?? 0) + XP_PER_DAY);
       if (a.gen) a.gen.xp++;
@@ -329,7 +330,7 @@ export function battleStep(s: GameState): void {
   for (const [a, d0] of dmg) {
     // Umfassung: aus mehreren Richtungen angegriffen zu werden, kostet mehr
     const dirs = fromCells.get(a)?.size ?? 1;
-    const d = d0 * (1 + Math.min(2, dirs - 1) * FLANK_BONUS) * damageTaken(s, a) * (1 - FORT_COVER * nearFort(s, a)) * wallCover(s, a);
+    const d = d0 * (1 + Math.min(2, dirs - 1) * FLANK_BONUS) * damageTaken(s, a) * (1 - FORT_COVER * nearFort(s, a)) * wallCover(s, a) * frostCover(s, a);
     const loss = Math.min(a.strength, d);
     a.morale = Math.max(0, a.morale - (loss / Math.max(1, a.strength)) * MORALE_LOSS_FACTOR * (1 - genBonus(a, 'morale')) * (1 - loreBonus(a, 'lion')));
     a.strength -= loss;

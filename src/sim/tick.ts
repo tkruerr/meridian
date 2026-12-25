@@ -50,6 +50,7 @@ import { deputyStep } from './deputy';
 import { baseStep, nearBase } from './base';
 import { wallStep } from './wall';
 import { foundStep } from './found';
+import { frostStep } from './frost';
 import { beachStep } from './beach';
 import { roadStep } from './road';
 import { straitStep } from './strait';
@@ -93,6 +94,7 @@ export function tick(s: GameState): void {
   refreshMods(s);
   moveStep(s);
   battleStep(s);
+  frostStep(s);
   clashStep(s);
   siegeStep(s);
   if (s.cities) frontStep(s);
