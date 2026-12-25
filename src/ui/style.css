@@ -514,3 +514,16 @@ body:has(.win,.saves) .log{visibility:hidden}
 .side dl dd>.flag{margin-right:4px;vertical-align:-3px}
 .eras>button.opt:disabled{opacity:1}.eras>button.opt:disabled:not([aria-pressed=true]) .art{filter:saturate(.35) brightness(.7)}.eras>button.opt:disabled:not([aria-pressed=true]) b{color:var(--dim)}
 @media (max-width:640px){.bulletin>div{background:linear-gradient(transparent 12%,rgba(6,13,25,.62) 48%,rgba(6,13,25,.95))}}
+/* Herausforderungen */
+.chal{width:min(680px,calc(100% - 20px))}
+.chal>h2 small{font:600 14px/1 var(--sans,inherit);color:var(--gold)}
+.chlist{display:grid;gap:6px;margin-top:10px}
+.chlist .opt{width:100%;height:auto;min-height:72px;padding:10px 12px;gap:14px;justify-content:flex-start;text-align:left;align-items:center}
+.chlist .opt>.tx{flex:1;min-width:0;white-space:normal}
+.chlist .opt b{font:400 19px/1.2 var(--display)}
+.chlist .opt small{line-height:1.4}
+.stars{display:inline-flex;gap:2px;flex:none}
+.stars i svg{width:20px;height:20px;opacity:.35}
+.stars i.on svg{opacity:1;color:var(--gold);fill:currentColor}
+.reshead .stars{margin-top:8px}.reshead .stars svg{width:28px;height:28px}
+@media(max-width:560px){.chlist .opt{flex-wrap:wrap}.chlist .stars{order:3;margin-left:46px}}

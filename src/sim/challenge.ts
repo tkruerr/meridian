@@ -1,10 +1,10 @@
 // Herausforderungen: vorbereitete Partien mit festem Land, Ziel und Frist. Je früher geschafft, desto mehr Sterne.
 // Sie laufen als eigenes Siegziel ('challenge'), alles Übrige ist eine gewöhnliche Partie.
 
+import { recruit } from './actions';
 import { counter } from './counters';
-import { onWarDeclared, openWar } from './diplomacy';
-import { eraRanking } from './era';
-import { coreCount, updateGeography, updateStats } from './state';
+import { addRelation, onWarDeclared, openWar } from './diplomacy';
+import { coreCount, rebuildAccessMatrix, updateGeography, updateStats } from './state';
 import type { GameState } from './types';
 
 export interface Challenge {
@@ -12,8 +12,13 @@ export interface Challenge {
   tag: string;
   years: number; // Frist
   stars: [number, number]; // Jahre für zwei und drei Sterne
+  /** Sterne statt nach der Zeit nach dem Stand am Ende */
+  rate?: (s: GameState, p: number) => number;
   aggression: number;
   others?: string[]; // beteiligte Länder für Anzeige und Aufbau
+  friends?: string[]; // zu Beginn verbündet
+  truce?: number; // Jahre Schonfrist mit allen Unbeteiligten
+  army?: number; // zusätzliche Armeen zum Start
   setup?: (s: GameState, p: number, o: number[]) => void;
   hold?: number; // so viele Tage muss das Ziel gehalten werden
   /** Fortschritt; `fail` beendet die Partie sofort. */
@@ -29,28 +34,29 @@ function ruled(s: GameState, p: number, o: number[]): number {
   }
   return o.filter((c) => n.get(c)! >= 0.7 * coreCount(s, c)).length;
 }
-const threeStarSurvival = (s: GameState, y: number) => ({ have: Math.min(y, Math.floor(years(s) * 10) / 10), goal: y });
+const survived = (s: GameState, y: number) => ({ have: Math.min(y, Math.floor(years(s) * 10) / 10), goal: y });
 
 export const CHALLENGES: readonly Challenge[] = [
-  { id: 'alps', tag: 'CHE', years: 3, stars: [3, 3], aggression: 1, others: ['DEU', 'FR1', 'ITA', 'AUT'],
-    setup: (s, p, o) => { for (const c of o) { openWar(s, c, p); onWarDeclared(s, c, p); } s.countries[p].treasury += s.stats[p].income * 120; },
-    state: (s) => threeStarSurvival(s, 3) },
+  { id: 'alps', tag: 'CHE', years: 3, stars: [3, 3], rate: (s, p) => { const n = s.stats[p].cells / coreCount(s, p); return n >= 0.99 ? 3 : n >= 0.75 ? 2 : 1; }, aggression: 1, others: ['ITA', 'AUT'], truce: 3, army: 6,
+    setup: (s, p, o) => { for (const c of o) { openWar(s, c, p); onWarDeclared(s, c, p); } s.countries[p].treasury += s.stats[p].income * 200; s.countries[p].manpower += 20000; },
+    state: (s) => survived(s, 3) },
   { id: 'exile', tag: 'PRT', years: 7, stars: [5, 3.5], hold: 365, aggression: 1, others: ['ESP'],
     setup: (s, p, o) => {
       for (const i of s.landCells) if (s.owner[i] === p) s.owner[i] = o[0];
       s.ownerVersion++;
     },
     // Heimgekehrt und den Freiheitskrieg überstanden
-    state: (s, p, o) => { const free = s.countries[p].alive, war = s.wars.some((w) => (w.a === p && w.b === o[0]) || (w.b === p && w.a === o[0])); return { have: !free ? 0 : war ? 1 : 2, goal: 2 }; } },
-  { id: 'union', tag: 'BEL', years: 14, stars: [11, 8], aggression: 0.5,
-    state: (s) => ({ have: Math.min(2, counter(s, 'unions')), goal: 2, fail: counter(s, 'declared') > 0 }) },
-  { id: 'scholars', tag: 'EST', years: 10, stars: [8, 6], aggression: 0.5,
-    state: (s, p) => { const r = eraRanking(s, 'lore').findIndex((x) => x.id === p) + 1 || 200; return { have: s.day < 365 ? 0 : Math.max(0, Math.min(1, (60 - r) / 55)), goal: 1 }; } },
-  { id: 'danube', tag: 'AUT', years: 15, stars: [11, 7], aggression: 1, others: ['HUN', 'CZE', 'SVK', 'SVN'],
-    state: (s, p, o) => ({ have: ruled(s, p, o), goal: o.length }) },
-  { id: 'dwarf', tag: 'LUX', years: 10, stars: [7, 4], aggression: 1,
+    state: (s, p, o) => { const free = s.countries[p].alive, war = s.wars.some((w) => (w.a === p && w.b === o[0]) || (w.b === p && w.a === o[0])); return { have: !free || s.day < 30 ? 0 : war ? 1 : 2, goal: 2 }; } },
+  { id: 'union', tag: 'BEL', years: 10, stars: [8, 6], aggression: 0.5,
+    state: (s) => ({ have: Math.min(1, counter(s, 'unions')), goal: 1, fail: counter(s, 'declared') > 0 }) },
+  { id: 'scholars', tag: 'EST', years: 9, stars: [8, 7], aggression: 0.5, friends: ['FIN', 'SWE', 'LVA'], truce: 3,
+    state: (s) => ({ have: Math.min(11, counter(s, 'tech')), goal: 11 }) },
+  { id: 'danube', tag: 'AUT', years: 12, stars: [9, 6], aggression: 0.5, others: ['HUN', 'CZE', 'SVK', 'SVN'], friends: ['DEU'], truce: 5, army: 5,
+    setup: (s, p) => { s.countries[p].treasury += s.stats[p].income * 250; },
+    state: (s, p, o) => ({ have: Math.min(3, ruled(s, p, o)), goal: 3 }) },
+  { id: 'dwarf', tag: 'LUX', years: 8, stars: [8, 8], rate: (s, p) => (s.stats[p].cells >= 25 ? 3 : s.stats[p].cells >= 8 ? 2 : 1), aggression: 0.5, friends: ['NLD', 'BEL'], truce: 2, army: 2,
     setup: (s, p) => { s.countries[p].treasury += Math.max(1, s.stats[p].income) * 200; },
-    state: (s, p) => ({ have: Math.min(60, s.stats[p].cells), goal: 60 }) },
+    state: (s) => survived(s, 8) },
 ];
 export const challengeDef = (id: string | undefined): Challenge | undefined => CHALLENGES.find((c) => c.id === id);
 const ids = (s: GameState, tags: string[] = []) => tags.map((t) => s.countries.findIndex((c) => c.tag === t)).filter((i) => i >= 0);
@@ -63,7 +69,18 @@ export function startChallenge(s: GameState, id: string): boolean {
   s.settings.victory = { type: 'challenge', id };
   s.settings.aiAggression = d.aggression;
   s.history = [s.day, s.stats[p].cells, Math.round(s.stats[p].income * 100), Math.round(s.stats[p].armyStrength / 1000)];
-  d.setup?.(s, p, ids(s, d.others));
+  const o = ids(s, d.others);
+  if (d.army) {
+    const c = s.countries[p], gold = c.treasury;
+    c.manpower += 10000 * d.army;
+    for (let k = 0; k < d.army; k++) { c.treasury = 1e6; recruit(s, p); }
+    c.treasury = gold;
+  }
+  if (d.truce) for (const c of s.countries) if (c.id !== p && c.alive && !o.includes(c.id)) s.truces.push({ a: p, b: c.id, until: s.day + Math.round(d.truce * 365) });
+  for (const f of ids(s, d.friends)) { addRelation(s, p, f, 60); s.alliances.push({ a: p, b: f, since: s.day }); }
+  rebuildAccessMatrix(s);
+  d.setup?.(s, p, o);
+  s.events.length = 0;
   updateStats(s);
   updateGeography(s);
   return true;
@@ -72,8 +89,9 @@ export function challengeState(s: GameState): { have: number; goal: number; fail
   const d = challengeDef(s.settings.victory.id);
   return d && s.player >= 0 ? { ...d.state(s, s.player, ids(s, d.others)), until: Math.round(d.years * 365), hold: d.hold ?? 0 } : null;
 }
-/** Sterne für einen Sieg am heutigen Tag. */
-export function challengeStars(id: string, day: number): number {
-  const d = challengeDef(id);
-  return !d ? 0 : day <= d.stars[1] * 365 + 5 ? 3 : day <= d.stars[0] * 365 + 5 ? 2 : 1;
+/** Sterne für den errungenen Sieg. */
+export function challengeStars(s: GameState): number {
+  const d = challengeDef(s.settings.victory.id), r = s.result;
+  if (!d || !r?.won) return 0;
+  return d.rate ? d.rate(s, s.player) : r.day <= d.stars[1] * 365 + 5 ? 3 : r.day <= d.stars[0] * 365 + 5 ? 2 : 1;
 }

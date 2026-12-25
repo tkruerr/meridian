@@ -69,7 +69,11 @@ it('Partie', () => {
       for (const c of clauseOptions(s, p, e).filter((c) => !isGive(c))) if (treatyRest(s, p, e, [...list, c]) >= 0) list.push(c);
       do_({ t: 'treaty', target: e, list });
     }
-    if (!process.env.LEAGUE && !foes.length && d % 60 === 0 && k.threat < 35 && (k.weary ?? 0) < 0.2) {
+    if (process.env.TARGETS && !foes.length && d % 30 === 0) {
+      const x = process.env.TARGETS.split(',').map((q) => s.countries.findIndex((c) => c.tag === q)).filter((q) => canDeclareWar(s, p, q)).sort((a, b) => defensePower(s, a) - defensePower(s, b))[0];
+      if (x !== undefined && s.stats[p].armyStrength > 0.7 * s.stats[x].armyStrength) do_({ t: 'declareWar', target: x });
+    }
+    if (!process.env.TARGETS && !process.env.LEAGUE && !foes.length && d % 60 === 0 && k.threat < 35 && (k.weary ?? 0) < 0.2) {
       const nb = st.neighbors.filter((x) => canDeclareWar(s, p, x)).sort((a, b) => defensePower(s, a) - defensePower(s, b))[0];
       if (nb !== undefined) {
         const u = ultimatumOptions(s, p, nb).find((c) => ultimatumAnswer(s, p, nb, c).ok);
@@ -79,7 +83,7 @@ it('Partie', () => {
     if (d % 365 === 0) note();
   }
   out.push(`Epochen: Erbe ${s.era?.legacy ?? '-'}, Titel ${JSON.stringify(s.era?.titles)}`);
-  if (cha) out.push(`${cha}: ${JSON.stringify(s.result)} Sterne ${s.result?.won ? challengeStars(cha, s.day) : 0}`);
+  if (cha) out.push(`${cha}: ${JSON.stringify(s.result)} Sterne ${challengeStars(s)}`);
   out.push(k.alive ? 'lebt' : `untergegangen an Tag ${s.day}`);
   fs.writeFileSync(`play-${tag}.txt`, out.join('\n') + '\n');
 }, 600000);
