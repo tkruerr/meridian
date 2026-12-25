@@ -17,3 +17,11 @@ test('Alle Flüsse haben gültige Punkte, die Stufen an der Quelle liegen der Re
     expect(r.spring.every((v, i) => v % 2 === 0 && v < r.pts.length && (!i || v > r.spring[i - 1]))).toBe(true);
   }
 });
+test('Große Ströme erreichen das Meer', () => {
+  // Mündungen in Zellen: Jangtse, Amazonas, Seine
+  const at = (lon: number, lat: number) => [((lon + 180) / 360) * 900, ((90 - lat) / 360) * 900];
+  for (const [lon, lat] of [[121.5, 32], [-50.5, 0], [0.2, 49.5]]) {
+    const [x, y] = at(lon, lat);
+    expect(riverLines(1).some((r) => Math.hypot(r.pts[r.pts.length - 2] - x, r.pts[r.pts.length - 1] - y) < 3), `${lon} ${lat}`).toBe(true);
+  }
+});
