@@ -61,6 +61,52 @@ const ART: Record<string, (c: Ctx) => void> = {
     sky(c, ['#262f38', '#5d6a70', '#b7a98c'], false); c.fillStyle = '#3b4650'; poly(c, 26, 30, 72, 12, 118, 30); c.fillRect(28, 31, 88, 4); for (let i = 0; i < 6; i++) c.fillRect(33 + i * 14.6, 36, 6, 30); c.fillRect(24, 65, 96, 8); c.fillStyle = '#1d252d'; c.fillRect(63, 40, 18, 26); c.strokeStyle = '#8a98a0'; limb(c, 1.6, 60, 44, 84, 60); limb(c, 1.6, 84, 44, 60, 60); c.fillStyle = GOLD; c.beginPath(); c.arc(72, 52, 3.2, 0, 7); c.fill(); c.strokeStyle = '#1d252d'; limb(c, 0.9, 88, 24, 84, 30, 89, 34, 86, 42); c.strokeStyle = '#ee5a3c'; limb(c, 1.6, 60, 19.5, 67, 22.5, 71, 20.5, 80, 27); c.fillStyle = '#ee5a3c'; poly(c, 83, 29, 77.4, 28.4, 81.4, 24.4);
     ground(c, 73); c.fillStyle = INK; for (let i = 0; i < 7; i++) { const x = 8 + i * 8.4, k = 0.9 + ((i * 7) % 5) * 0.05; c.beginPath(); c.arc(x, 58, 2.9 * k, 0, 7); c.fill(); poly(c, x - 4, 76, x - 3.8, 64, x - 2, 61.4, x + 2, 61.4, x + 3.8, 64, x + 4, 76); }
   },
+  // Gefasster Spion: Zelle, Gitterfenster und Lichtstreifen, Hut neben ihm auf der Pritsche
+  jail(c) {
+    c.fillStyle = '#1b2438'; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(244,239,227,.07)'; for (let y = 0; y < 5; y++) { limb(c, 0.7, 0, 14 + y * 12, W, 14 + y * 12); for (let x = 0; x < 8; x++) limb(c, 0.7, x * 20 + (y % 2) * 10, 14 + y * 12, x * 20 + (y % 2) * 10, 26 + y * 12); }
+    c.save(); c.beginPath(); c.rect(84, 12, 32, 24); c.clip(); c.fillStyle = '#3c5f86'; c.fillRect(84, 12, 32, 24); blob(c, '#ffe7b0', 101, 25, 16, 0.6); c.fillStyle = '#fff0cd'; c.beginPath(); c.arc(101, 25, 7.5, 0, 7); c.fill(); c.restore(); c.strokeStyle = INK; for (let i = 0; i < 5; i++) limb(c, 1.8, 87 + i * 6.5, 12, 87 + i * 6.5, 36); c.strokeStyle = '#5b6b86'; c.lineWidth = 2; c.strokeRect(84, 12, 32, 24);
+    c.fillStyle = 'rgba(255,226,160,.15)'; poly(c, 84, 36, 116, 36, 84, 85, 24, 85);
+    c.fillStyle = '#0c1423'; c.fillRect(0, 71, W, 14); c.fillStyle = '#4a5a74'; c.fillRect(18, 58, 72, 4); c.fillRect(22, 62, 3, 11); c.fillRect(83, 62, 3, 11);
+    c.fillStyle = '#080e1a'; c.strokeStyle = '#080e1a'; c.beginPath(); c.arc(53, 30, 6, 0, 7); c.fill(); poly(c, 42, 59, 43, 41, 50, 36, 57, 37, 64, 44, 64, 59); limb(c, 7, 48, 57, 64, 56, 65, 72); limb(c, 4.4, 60, 43, 68, 51, 73, 53); limb(c, 3, 65, 72, 71, 72); c.fillStyle = IVORY; c.fillRect(70, 51, 4.4, 4); c.fillStyle = '#080e1a';
+    c.beginPath(); c.ellipse(31, 57, 9, 1.7, 0, 0, 7); c.fill(); poly(c, 25, 57, 26, 50, 31, 51, 36, 50, 37, 57); c.fillStyle = '#b33a2c'; c.fillRect(25, 54, 12, 1.8);
+    c.fillStyle = '#6b7a92'; for (let i = 0; i < 4; i++) c.fillRect(2 + i * 5, 0, 1.8, H); c.fillRect(0, 40, 19, 2.4);
+  },
+  // Schrägseilbrücke im Abendlicht, ein Schiff fährt darunter durch
+  bridge(c) {
+    sky(c, DUSK, true, 66, 34, 17); c.fillStyle = '#5a4a5c'; poly(c, 0, 58, 0, 44, 18, 38, 34, 58); poly(c, 132, 58, 132, 41, 112, 36, 98, 58);
+    c.fillStyle = '#17405c'; c.fillRect(0, 58, W, 28); c.strokeStyle = 'rgba(255,214,150,.45)'; for (let i = 0; i < 9; i++) limb(c, 0.8, 50 + ((i * 7) % 13), 61 + i * 2.6, 70 + ((i * 11) % 17), 61 + i * 2.6);
+    c.strokeStyle = INK; for (const x of [38, 94]) { for (let i = 1; i < 8; i++) { limb(c, 0.6, x, 15 + i * 1.6, x - i * 5, 49); limb(c, 0.6, x, 15 + i * 1.6, x + i * 4, 49); } } c.fillStyle = INK; for (const x of [38, 94]) poly(c, x - 1.4, 10, x + 1.4, 10, x + 3, 66, x - 3, 66); c.fillRect(0, 49, W, 3.4);
+    for (let i = 0; i < 9; i++) { c.fillStyle = i % 3 ? '#ffe6a8' : '#ff7a55'; c.fillRect(6 + i * 14.5, 47.2, 3.4, 1.8); } c.fillStyle = IVORY; poly(c, 54, 63, 78, 63, 75, 68, 57, 68); c.fillRect(60, 59.4, 9, 3.8); c.fillStyle = '#ee5a3c'; c.fillRect(63, 56, 3, 3.6);
+  },
+  // Goldschiff am Meeresgrund, ein Taucher leuchtet hinein
+  wreck(c) {
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2f8a9c'); g.addColorStop(0.55, '#14506e'); g.addColorStop(1, '#0a2036'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.fillStyle = 'rgba(214,244,240,.1)'; for (let i = 0; i < 4; i++) poly(c, 14 + i * 28, 0, 24 + i * 28, 0, 8 + i * 30, 85, -14 + i * 30, 85);
+    c.fillStyle = '#0a1a2c'; c.beginPath(); c.moveTo(0, 85); c.lineTo(0, 72); c.quadraticCurveTo(40, 64, 80, 71); c.quadraticCurveTo(110, 75, W, 68); c.lineTo(W, 85); c.fill();
+    at(c, 82, 58, 1, () => { c.fillStyle = '#2a2230'; poly(c, -36, -10, -30, 14, 26, 14, 36, -14, 24, -8, -20, -8); c.fillStyle = '#4a3a3c'; for (let i = 0; i < 3; i++) c.fillRect(-32 + i * 1.6, -4 + i * 5, 62 - i * 3, 1); c.strokeStyle = '#2a2230'; limb(c, 2.2, -8, -8, -12, -38); limb(c, 1.6, -21, -28, -2, -31); limb(c, 2, 14, -8, 16, -24); c.fillStyle = '#0a1420'; c.beginPath(); c.arc(-12, 4, 6, 0, 7); c.fill(); }, false, -0.1);
+    c.fillStyle = 'rgba(255,240,180,.28)'; poly(c, 41, 43, 72, 53, 68, 73); blob(c, '#ffd84a', 66, 65, 14, 0.8); c.fillStyle = GOLD; for (let i = 0; i < 12; i++) { c.beginPath(); c.ellipse(57 + (i % 6) * 3.4, 71 - (i > 5 ? 2.6 : 0) - (i % 2), 2.2, 1.3, 0, 0, 7); c.fill(); }
+    at(c, 30, 38, 1, () => { c.fillStyle = INK; c.strokeStyle = INK; c.beginPath(); c.arc(8, -1, 4.4, 0, 7); c.fill(); limb(c, 7, 4, 1, -9, -2); limb(c, 3.4, -9, -2, -20, -1, -27, -6); limb(c, 3.4, -9, -1, -18, 4, -26, 3); limb(c, 2.8, 3, 2, 11, 5); c.fillStyle = '#e0a23c'; c.beginPath(); c.roundRect(-8, -9, 11, 5, 2.4); c.fill(); c.fillStyle = '#9fe0e6'; c.fillRect(9.4, -3, 3, 3.4); }, false, 0.12);
+    c.strokeStyle = 'rgba(230,250,250,.7)'; c.lineWidth = 0.8; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(41 + Math.sin(i * 2) * 2, 31 - i * 5.4, 1 + (i % 3) * 0.6, 0, 7); c.stroke(); }
+  },
+  // Bergwerk: Stolleneingang im Fels mit Lore voller Erz
+  shaft(c) {
+    sky(c, DUSK, true, 108, 20, 11); c.fillStyle = '#4d4252'; poly(c, 0, 85, 0, 30, 26, 8, 48, 16, 70, 6, 100, 34, 132, 44, 132, 85); c.fillStyle = '#5f5162'; poly(c, 26, 8, 48, 16, 40, 44, 20, 50); poly(c, 70, 6, 100, 34, 84, 48, 72, 26);
+    c.fillStyle = '#0a0f1a'; c.beginPath(); c.moveTo(24, 74); c.lineTo(24, 46); c.quadraticCurveTo(44, 30, 64, 46); c.lineTo(64, 74); c.fill(); blob(c, '#ffb45a', 44, 50, 17, 0.75); c.fillStyle = '#7a5232'; c.fillRect(21, 42, 5, 32); c.fillRect(62, 42, 5, 32); poly(c, 17, 43, 17, 37, 71, 37, 71, 43); c.strokeStyle = INK; limb(c, 0.8, 44, 43, 44, 47); c.fillStyle = '#ffe6a8'; c.beginPath(); c.arc(44, 49, 2.4, 0, 7); c.fill();
+    c.fillStyle = '#2b2430'; c.fillRect(0, 73, W, 12); c.strokeStyle = '#8b93a4'; limb(c, 1.4, 36, 75, 132, 75); limb(c, 1.4, 30, 80, 132, 80);
+    c.fillStyle = '#d9824a'; for (const [x, y, q] of [[82, 51, 5], [91, 48, 6.4], [101, 51, 5.4]]) poly(c, x - q, y + 4, x - q * 0.6, y - q * 0.7, x + q * 0.5, y - q, x + q, y + 4); c.fillStyle = GOLD; for (const [x, y] of [[84, 50], [92, 45], [100, 49], [94, 51]]) poly(c, x, y - 1.8, x + 1.8, y, x, y + 1.8, x - 1.8, y);
+    c.fillStyle = INK; poly(c, 73, 54, 111, 54, 106, 71, 78, 71); c.fillStyle = '#33415c'; c.fillRect(73, 54, 38, 2.6); for (const x of [84, 100]) { c.fillStyle = INK; c.beginPath(); c.arc(x, 73.5, 4.4, 0, 7); c.fill(); c.fillStyle = '#8b93a4'; c.beginPath(); c.arc(x, 73.5, 1.5, 0, 7); c.fill(); }
+  },
+  // Geteilte Stadt: Mauer zwischen warmen und kalten Fenstern
+  wall(c) {
+    sky(c, NIGHT, true, 66, 22, 12); for (let i = 0; i < 4; i++) for (const k of [0, 1]) { const h = 30 + ((i * 13 + k * 7) % 17), x = k ? 117 - i * 14 : i * 14; c.fillStyle = k ? '#141d33' : '#3a2734'; c.fillRect(x, 66 - h, 13.4, h); poly(c, x - 1, 66 - h, x + 6.7, 59 - h, x + 14.4, 66 - h); c.fillStyle = k ? '#5e7698' : '#ffce6a'; for (let j = 0; j < 6; j++) if ((i + j + k) % 3) c.fillRect(x + 2.6 + (j % 2) * 5.4, 70 - h + (j >> 1) * 8, 2.8, 3.8); }
+    c.fillStyle = '#39405a'; c.fillRect(0, 66, W, 19); c.fillStyle = '#8e97a8'; poly(c, 58, 40, 70, 40, 82, 85, 46, 85); c.fillStyle = '#6b7488'; poly(c, 70, 40, 73, 41, 88, 85, 82, 85); c.strokeStyle = 'rgba(12,20,35,.5)'; for (let i = 1; i < 5; i++) limb(c, 0.8, 58 - i * 2.4, 40 + i * 9, 70 + i * 2.4, 40 + i * 9);
+    c.strokeStyle = INK; c.lineWidth = 1; c.beginPath(); for (let i = 0; i < 5; i++) c.arc(58 + i * 3, 37.4, 2.4, 0, 7); c.stroke(); c.fillStyle = '#ee5a3c'; c.beginPath(); c.arc(62, 63, 3, 0, 7); c.arc(67.4, 63, 3, 0, 7); c.fill(); poly(c, 59.2, 64.4, 70.2, 64.4, 64.7, 71.4);
+    c.fillStyle = INK; for (const x of [34, 101]) { c.beginPath(); c.arc(x, 60, 2.8, 0, 7); c.fill(); poly(c, x - 3.6, 77, x - 3, 63.6, x + 3, 63.6, x + 3.6, 77); } c.strokeStyle = INK; limb(c, 1.8, 36, 65, 42, 58); limb(c, 1.8, 99, 65, 92, 58);
+  },
+  // Schnellzug, der auf den Betrachter zurast
+  train(c) {
+    sky(c, SEA, true, 100, 28, 13); c.fillStyle = '#35707a'; poly(c, 0, 56, 22, 36, 44, 50, 70, 38, 100, 52, 132, 42, 132, 62, 0, 62); c.fillStyle = '#4d8a5c'; c.fillRect(0, 57, W, 28); c.fillStyle = '#6b6470'; poly(c, 0, 68, W, 62, W, 72, 0, 82); c.strokeStyle = INK; limb(c, 1.2, 0, 73, W, 66); for (const x of [16, 62, 108]) { limb(c, 1.6, x, 72, x, 22); limb(c, 1.2, x, 26, x + 10, 26); } limb(c, 0.6, 0, 27, W, 26);
+    c.fillStyle = IVORY; c.beginPath(); c.moveTo(0, 38); c.lineTo(78, 40); c.quadraticCurveTo(104, 43, 118, 61); c.quadraticCurveTo(119, 66, 110, 66.6); c.lineTo(0, 72.5); c.fill(); c.fillStyle = '#ee5a3c'; poly(c, 0, 58, 110, 57, 117, 61.5, 116, 63.6, 0, 63); c.fillStyle = INK; for (let i = 0; i < 6; i++) { c.beginPath(); c.roundRect(3 + i * 12, 44.5, 9, 6.6, 1.4); c.fill(); } poly(c, 82, 44, 92, 45.4, 103, 53, 84, 53); c.fillStyle = '#9fd4e4'; poly(c, 84, 45.6, 91, 46.6, 95, 49.6, 85, 49.6); blob(c, '#fff3c0', 113, 58, 10, 0.95); c.strokeStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 4; i++) limb(c, 0.8, 0, 33 - i * 5, 30 + i * 9, 33 - i * 5);
+  },
   // Teeküche der Sternwarte: die Mikrowelle als Quelle des Signals, draußen das Teleskop
   oven(c) {
     c.fillStyle = '#26334b'; c.fillRect(0, 0, W, H); c.save(); c.beginPath(); c.rect(8, 12, 44, 38); c.clip(); sky(c, SPACE, false); stars(c); c.fillStyle = '#4c6a86'; c.beginPath(); c.arc(30, 34, 11, 0.5, 3.65); c.fill(); c.strokeStyle = IVORY; limb(c, 1, 29, 35, 36, 25); limb(c, 1.6, 27, 43, 24, 52); c.restore(); c.strokeStyle = IVORY; c.lineWidth = 1.6; c.strokeRect(8, 12, 44, 38); limb(c, 1, 30, 12, 30, 50);
@@ -274,12 +320,12 @@ const TOPIC: Record<string, string> = {
   summit0: 'salon0', summit1: 'salon1', summit2: 'salon2', patron: 'patron', woo: 'woo', invite: 'invite', agent: 'agent', clash: 'clash', plot: 'plot', need: 'need', cab_eco: 'gold', cab_war: 'barracks', cab_dip: 'summit', cab_affair: 'headline',
   of_alliance: 'summit', of_peace: 'memorial', of_vassal: 'tank', of_tribute: 'gold', of_ultimatum: 'warplan', government: 'trek', sd_border: 'standoff', sd_market: 'port', sd_sphere: 'chess', yearend: 'newyear', we_pirates: 'pirate', we_plague: 'plague', af_won: 'triumph', af_lost: 'fallen', af_draw: 'memorial',
   harvest: 'farm', refugees: 'trek', festival: 'stadium', reform: 'summit', incident: 'inf', trade: 'port', strike: 'crowd', scandal: 'gold', quake: 'quake', startup: 'lab', brain: 'university', oilfind: 'oil',
-  olympics: 'stadium', press: 'crowd', veterans: 'memorial', arms: 'missile', border: 'mtn', spyCaught: 'summit', fishing: 'port', dam: 'dam', student: 'university', hacker: 'lab', robots: 'factory', reactor: 'factory',
+  olympics: 'stadium', press: 'crowd', veterans: 'memorial', arms: 'missile', border: 'mtn', spyCaught: 'jail', fishing: 'port', dam: 'dam', student: 'university', hacker: 'lab', robots: 'factory', reactor: 'factory',
   satcrash: 'telescope', hero: 'inf', deserters: 'trek', peaceMarch: 'crowd', farm: 'farm', museum: 'memorial', volunteers: 'barracks', lottery: 'gold',
   signal: 'telescope', signalReal: 'telescope', signalOven: 'oven', signalLeak: 'headline', kingpin: 'kingpin', kingpinTrial: 'court', kingpinBook: 'headline', pill: 'pill', pillGood: 'university', pillSick: 'plague', pillProof: 'lab', cup: 'stadium', cupFinal: 'penalty', cupEmpty: 'stadium',
-  orator: 'crowd', oratorCrowd: 'crowd', oratorMinister: 'summit', oratorMartyr: 'memorial', mine: 'oil', mineRich: 'gold', mineCollapse: 'quake', mineFirm: 'factory', exile: 'trek', exilePlan: 'spy', exileCrown: 'summit', exileFail: 'spy', exileThanks: 'gold',
-  lab: 'lab', labBreak: 'lab', labLeak: 'lab', labTruth: 'crowd', marshal: 'inf', marshalCoup: 'tank', marshalMemoir: 'barracks', town: 'fort', townTunnel: 'trek', townUnion: 'port',
-  emptyVault: 'gold', fullVault: 'gold', nightRiots: 'crowd', goldenYears: 'stadium', schoolbook: 'university', governor: 'chess', hotline: 'standoff', railLink: 'expo', poorNeighbour: 'farm', portSale: 'port', smugglers: 'port', laureate: 'university', smog: 'factory', manoeuvre: 'tank', falseAlarm: 'missile', fieldPost: 'trek', oldBarracks: 'barracks', hostSummit: 'summit', taxHaven: 'gold', bridge: 'dam', bridgeOpen: 'dam', bridgeCracks: 'quake', wreck: 'port', wreckGold: 'gold', wreckClaim: 'standoff', youth: 'crowd', youthVote: 'summit', youthStrike: 'crowd',
+  orator: 'crowd', oratorCrowd: 'crowd', oratorMinister: 'summit', oratorMartyr: 'memorial', mine: 'shaft', mineRich: 'shaft', mineCollapse: 'quake', mineFirm: 'factory', exile: 'trek', exilePlan: 'spy', exileCrown: 'summit', exileFail: 'spy', exileThanks: 'gold',
+  lab: 'lab', labBreak: 'lab', labLeak: 'lab', labTruth: 'crowd', marshal: 'inf', marshalCoup: 'tank', marshalMemoir: 'barracks', town: 'wall', townTunnel: 'wall', townUnion: 'port',
+  emptyVault: 'gold', fullVault: 'gold', nightRiots: 'crowd', goldenYears: 'stadium', schoolbook: 'university', governor: 'chess', hotline: 'standoff', railLink: 'train', poorNeighbour: 'farm', portSale: 'port', smugglers: 'port', laureate: 'university', smog: 'factory', manoeuvre: 'tank', falseAlarm: 'missile', fieldPost: 'trek', oldBarracks: 'barracks', hostSummit: 'summit', taxHaven: 'gold', bridge: 'bridge', bridgeOpen: 'bridge', bridgeCracks: 'quake', wreck: 'wreck', wreckGold: 'wreck', wreckClaim: 'standoff', youth: 'crowd', youthVote: 'summit', youthStrike: 'crowd',
 };
 
 const cache = new Map<string, string>();
@@ -300,7 +346,7 @@ export const artHtml = (id: string): string => (ART[id] ? `<img class="art" alt=
 export const topicHtml = (kind: string): string => (TOPIC[kind] ? wideArt(TOPIC[kind]) : '');
 /** Blickhöhe im flachen Streifen (0 oben, 100 unten) für Bilder, deren Hauptsache nicht in der Mitte liegt. */
 const FOCUS: Record<string, number> = { kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 12, mtn: 24, triumph: 14, headline: 22, crowd: 38, need: 40, agent: 44, plot: 36, fort: 42, barracks: 36, inf: 48, lab: 40,
-  telescope: 40, stadium: 74, memorial: 24, spy: 60, oil: 44, chess: 44, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70 };
+  telescope: 40, stadium: 74, memorial: 24, spy: 60, oil: 44, chess: 44, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56 };
 /** Dasselbe breite Bild nach Bildnamen, etwa für Weltwunder. */
 export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt=""${FOCUS[id] === undefined ? '' : ` style="object-position:50% ${FOCUS[id]}%"`} src="${make(id + '+', W, H, 5, ART[id])}">` : '');
 /** Zartes Bild am rechten Rand einer Fensterleiste. */
