@@ -683,7 +683,7 @@ export class Scene {
 
   /** Mondfähre, Fahne und zwei Raumfahrer unter der Erde. */
   private moon(c: Ctx, t: number): void {
-    const { f } = this, { w, h, u, gy } = f, m = MOOD.moon, y1 = gy + 22 * u, B = 15 * u, g = (x: number) => ridgeY(x, y1, B, 0.9);
+    const { f } = this, { w, h, gy } = f, u = Math.min(f.u, gy / 470), m = MOOD.moon, y1 = gy + 22 * u, B = 15 * u, g = (x: number) => ridgeY(x, y1, B, 0.9);
     ridge(c, w, h, y1, B, 0.9, '#8d949e');
     const sh = c.createLinearGradient(0, y1, 0, h); sh.addColorStop(0, 'rgba(12,18,32,0)'); sh.addColorStop(1, 'rgba(12,18,32,.72)'); c.fillStyle = sh; c.fillRect(0, y1, w, h);
     for (let i = 0; i < 16; i++) { const q = hash(i * 2.9), x = w * hash(i * 1.7 + 3), y = gy + (52 + 170 * q) * u, r = (12 + 46 * q) * u; c.fillStyle = 'rgba(40,48,64,.55)'; c.beginPath(); c.ellipse(x, y, r, r * 0.26, 0, 0, 7); c.fill(); c.strokeStyle = 'rgba(226,231,236,.5)'; c.lineWidth = 1.8 * u; c.beginPath(); c.ellipse(x, y, r, r * 0.26, 0, 0.2, 2.9); c.stroke(); }
