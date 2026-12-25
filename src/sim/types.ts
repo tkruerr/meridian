@@ -132,6 +132,9 @@ export type GeneralTrait = 'attack' | 'defence' | 'march' | 'siege' | 'morale';
 export type MotionKind = 'sanction' | 'aid' | 'freetrade' | 'science' | 'health' | 'disarm' | 'nonuke';
 
 export type CityRole = 'bulwark' | 'depot' | 'market' | 'campus' | 'meeting';
+export type RingWant = 'grudge' | 'gold' | 'sure';
+/** Gegenbündnis: due = aufgeflogen, bis dahin losschlagen; hit = Tag des Angriffs; cells = Größe des Ziels an diesem Tag. */
+export interface Ring { foe: number; since: number; members: number[]; no?: number[]; talk?: { with: number; until: number; pay: number }; due?: number; hit?: number; cells?: number }
 export type FrostPick = 'gear' | 'camp' | 'rush' | 'none';
 export type SiteKind = 'mine' | 'port' | 'heart';
 export type CityCharter = 'trade' | 'science' | 'fortress';
@@ -406,6 +409,7 @@ export type GameEvent =
   | { type: 'bubble'; how: 'start' | 'sign' | 'crash' | 'crashSafe' | Exclude<BubbleAct, 'wait'>; idea: string; gold?: number; paid?: number }
   | { type: 'road'; how: 'plan' | 'section' | 'goal' | 'broken' | 'again' | 'ask' | 'drop' | 'lost'; c: number }
   | { type: 'beach'; how: 'sail' | 'fooled' | 'leak' | 'hit' | 'held' | 'lost' | 'fail'; foe: number; cell: number }
+  | { type: 'ring'; how: 'plan' | 'join' | 'out' | 'strike' | 'drop' | 'off' | 'won' | 'over' | 'left'; foe: number; by?: number }
   | { type: 'frost'; how: 'ask' | 'pick' | 'start' | 'won' | 'over'; id?: FrostPick; own?: number; foe?: number }
   | { type: 'found'; how: 'new' | 'grown' | 'done' | 'charter' | 'seat'; city: number }
   | { type: 'wall'; how: 'start' | 'done' | 'drop' | 'broken'; foe: number; id?: WallWork }
@@ -549,6 +553,8 @@ export interface GameState {
   road?: Road; // große Handelsroute des Spielers (road.ts)
   // Große Landung (beach.ts): Strände, gewählter und Scheinstrand; ids und until ab der Abfahrt, hit nach der Landung
   beach?: { foe: number; spots: { cell: number; days: number }[]; at: number; feint: number; ids?: number[]; until?: number; fooled?: boolean; hit?: number };
+  ring?: Ring; // Gegenbündnis (ring.ts)
+  ringNext?: number;
   frost?: { north: boolean; start: number; own: number; foe: number; pick?: FrostPick }; // Winterkrieg (frost.ts)
   frostLast?: number;
   founded?: number; // Zahl der gegründeten Städte (found.ts)

@@ -42,6 +42,7 @@ export const ACHIEVEMENTS = [
   T('beachhead', 'ship', (s) => counter(s, 'beaches') >= 1),
   T('founder', 'building', (s) => counter(s, 'founded') >= 1),
   T('frost', 'shield', (s) => counter(s, 'frost') >= 1),
+  T('giant', 'swords', (s) => counter(s, 'ring') >= 1),
   T('outposts', 'flag', (s) => (s.bases?.filter((b) => b.ready <= s.day).length ?? 0) >= 3),
   T('gatekeeper', 'globe', (s, p) => straitsOf(s, p).length >= 3),
   T('schemer', 'inf', (s) => counter(s, 'schemes') >= 1),
