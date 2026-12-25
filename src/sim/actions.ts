@@ -566,6 +566,7 @@ export function absorb(s: GameState, o: number, v: number): void {
     const cell = s.landCells[i];
     if (s.owner[cell] === v) s.owner[cell] = o;
   }
+  s.ownerVersion++;
   for (const a of s.armies) if (a.owner === v) { a.owner = o; delete a.auto; delete a.focus; }
   for (const sub of s.countries) if (sub.overlord === v) { sub.overlord = o; sub.vassalSince = s.day; }
   inheritWonders(s, v, o);

@@ -39,6 +39,19 @@
     }
   },
   {
+    "id": "2026-12-25-abwerben",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Rivalen werben deine Freunde ab",
+      "en": "Rivals court your friends"
+    },
+    "text": {
+      "de": "Großmächte messen sich jetzt auch über Meere hinweg und umwerben deine Verbündeten. Halte die Beziehungen gut.",
+      "en": "Great powers now compete across the seas and court your allies. Keep your relations strong."
+    }
+  },
+  {
     "id": "2026-12-25-kriegsziele",
     "date": "2026-12-25",
     "image": "land",

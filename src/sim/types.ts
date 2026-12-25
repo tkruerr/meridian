@@ -41,6 +41,8 @@ export interface Country {
   cover?: { by: number; until: number }; // schützt auf Bitte zuerst dieses Land (cover.ts)
   nextYield?: number; // frühester Spieltag für das nächste Angebot zur Unterwerfung (surrender.ts)
   nextPlea?: number; // frühester Spieltag für die nächste Bitte um Kriegshilfe (plea.ts)
+  courting?: number; // zuletzt umworbenes Land (court.ts)
+  nextCourt?: number; // frühester Tag für das nächste Abwerben (court.ts)
   rival?: number; // KI: Erzrivale (rival.ts)
   id: number;
   tag: string;
@@ -338,6 +340,7 @@ export type GameEvent =
   | { type: 'leagueAsk'; from: number; to: number } // ein Staatenbund lädt den Spieler ein
   | { type: 'yieldAsk'; from: number; to: number } // ein geschlagener Gegner bietet dem Spieler die Unterwerfung an
   | { type: 'pleaAsk'; from: number; to: number; foe: number } // ein Verbündeter bittet den Spieler um Kriegshilfe
+  | { type: 'court'; by: number; to: number; ally: number; left: boolean } // ein Rivale umwirbt einen Verbündeten des Spielers
   | { type: 'rival'; from: number; to: number; on: boolean } // ein Bot erklärt den Spieler zum Erzrivalen oder legt die Rivalität bei
   | { type: 'massing'; from: number; to: number; on: boolean } // Bot sammelt Truppen an der Grenze oder bläst es ab
   | { type: 'pocket'; owner: number; cell: number; men: number; by: number } // by -1: eingeschlossen, sonst ergeben

@@ -188,6 +188,19 @@ export function hasAccess(s: GameState, a: number, b: number): boolean {
   return s.accessMatrix[a * s.countries.length + b] === 1;
 }
 
+const heldCache = new WeakMap<GameState, { v: number; owner: GameState['owner']; n: Uint32Array }>();
+/** Zellen je Kernland c und Besitzer o an Stelle c * n + o. Zählt nur neu, wenn sich Besitz geändert hat (ownerVersion). */
+export function heldCells(s: GameState): Uint32Array {
+  let h = heldCache.get(s);
+  if (h && h.v === s.ownerVersion && h.owner === s.owner) return h.n;
+  const n = s.countries.length;
+  if (!h) heldCache.set(s, (h = { v: 0, owner: s.owner, n: new Uint32Array(n * n) }));
+  h.v = s.ownerVersion; h.owner = s.owner;
+  h.n.fill(0);
+  for (let k = 0; k < s.landCells.length; k++) { const i = s.landCells[k], c = s.core[i], o = s.owner[i]; if (c >= 0 && c < n && o >= 0 && o < n) h.n[c * n + o]++; }
+  return h.n;
+}
+
 export function rebuildAccessMatrix(s: GameState): void {
   const n = s.countries.length;
   s.accessMatrix.fill(0);
