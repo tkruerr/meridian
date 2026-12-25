@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-abhilfe",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Probleme lösen mit einem Klick",
+      "en": "Solve problems with one click"
+    },
+    "text": {
+      "de": "Fehlt Nahrung, wird das Land unruhig oder leert sich die Kasse, nennt die Lage jetzt nicht nur das Problem, sondern auch die beste Abhilfe mit Preis und Wirkung. Ein Klick genügt.",
+      "en": "If food runs short, the country grows restless or the treasury drains, the situation panel now names not just the problem but the best remedy, with its price and effect. One click is enough."
+    }
+  },
+  {
     "id": "2026-12-25-vorgewarnt",
     "date": "2026-12-25",
     "image": "shield",
