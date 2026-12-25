@@ -78,6 +78,19 @@
     }
   },
   {
+    "id": "2026-12-25-grossreiche",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Großreiche planen besser",
+      "en": "Empires plan better"
+    },
+    "text": {
+      "de": "Russland, China oder Brasilien brechen ihre Feldzüge nicht mehr ab, nur weil das halbe Heer noch unterwegs ist.",
+      "en": "Russia, China or Brazil no longer call off their campaigns just because half the army is still on the march."
+    }
+  },
+  {
     "id": "2026-12-25-gipfel",
     "date": "2026-12-25",
     "image": "sea",
