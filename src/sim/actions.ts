@@ -53,7 +53,7 @@ import {
 } from './diplomacy';
 import { cellDistance, neighbor } from './grid';
 import { NAVAL, PathFinder } from './path';
-import { atWar, enemiesOf, findWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
+import { atWar, enemiesOf, findWar, coldWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
 import type { AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { acceptDeal, disarmed, proposeTreaty, type Clause } from './treaty';
@@ -686,7 +686,7 @@ export function aiAcceptsPeace(s: GameState, c: number, enemy: number): boolean 
   if (!war) return false;
   const score = warScore(s, war, c);
   const duration = s.day - war.start;
-  if (score < 0.05) return true;
+  if (score < 0.05 || coldWar(s, war)) return true;
   // Kriegsmüde Länder geben eher nach
   const w = s.countries[c].weary ?? 0;
   if (w > 0.5 && score < 0.3 + 0.4 * (w - 0.5)) return true;

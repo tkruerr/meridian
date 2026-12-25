@@ -258,6 +258,7 @@ export interface War {
   log?: { won: number; lost: number; mine: number; theirs: number; land: number }; // Schlachten und Verluste, nur Kriege des Spielers
   b: number; // Verteidiger
   start: number; // Spieltag
+  hot?: number; // letzter Kampf oder Landgewinn (fehlt: noch keiner)
   takenA: number; // von a eroberte Zellen
   takenB: number;
   cellsA0: number; // Größe zu Kriegsbeginn

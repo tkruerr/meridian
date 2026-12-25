@@ -4,7 +4,7 @@ import { leagueStep } from './league';
 import { wooStep } from './woo';
 import { shieldStep } from './shield';
 import { insightStep } from './insight';
-import { WEARY_DECAY_PER_DAY, WEARY_OCCUPIED_PER_DAY, WEARY_PER_DAY } from './balance';
+import { COLD_WEARY, WEARY_DECAY_PER_DAY, WEARY_OCCUPIED_PER_DAY, WEARY_PER_DAY } from './balance';
 import { ARMY_SIZE, DEFEND_INTERVAL, FLIP_INTERVAL, LABEL_INTERVAL, MANPOWER_REGEN_YEARS, RECRUIT_COST_PER_1000, REINFORCE_PER_DAY } from './balance';
 import { aiStep, autoStep } from './ai';
 import { diplomacyStep, onEliminated } from './diplomacy';
@@ -22,7 +22,7 @@ import { plagueActive, worldEventStep } from './worldevents';
 import { REVOLT_INTERVAL, revoltStep } from './revolt';
 import { dilemmaStep } from './dilemma';
 import { recordReplay } from './replay';
-import { atWar, coreCount, enemiesOf, hasAccess, isCore } from './state';
+import { atWar, coldWar, coreCount, enemiesOf, hasAccess, isCore } from './state';
 import { NONE as NO_ONE } from './types';
 import { rebuildWarMatrix, updateGeography, updateStats } from './state';
 import type { Army, GameState } from './types';
@@ -164,7 +164,7 @@ export function wearyStep(s: GameState): void {
     const w = c.weary ?? 0;
     if (enemiesOf(s, c.id).length > 0) {
       const occ = lostCore[c.id] / Math.max(1, coreCount(s, c.id));
-      c.weary = Math.min(1, w + WEARY_INTERVAL * (WEARY_PER_DAY + WEARY_OCCUPIED_PER_DAY * occ) * Math.max(0.2, 1 + mods(s, c.id).weary));
+      c.weary = Math.min(1, w + WEARY_INTERVAL * (WEARY_PER_DAY + WEARY_OCCUPIED_PER_DAY * occ) * Math.max(0.2, 1 + mods(s, c.id).weary) * (s.wars.every((x) => (x.a !== c.id && x.b !== c.id) || coldWar(s, x)) ? COLD_WEARY : 1));
     } else if (w > 0) {
       c.weary = Math.max(0, w - WEARY_INTERVAL * WEARY_DECAY_PER_DAY);
       if (c.weary === 0) delete c.weary;

@@ -1,6 +1,6 @@
 // Öffentliche Schnittstelle der Simulation.
 export * from './types';
-export { createGame, atWar, enemiesOf, findWar, hasAccess, isCore, adminShare } from './state';
+export { createGame, atWar, enemiesOf, findWar, coldWar, hasAccess, isCore, adminShare } from './state';
 export {
   applyCommand, aiAcceptsPeace, annex, annexCost, annexDay, canAnnex, canInvest, canRally, rallyCost, capitalBesieged, recruitCell, investCost, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, canVassalize, hasTruce, improveCost, warScore, recruitCost,
   type Command, type PeaceTerms,

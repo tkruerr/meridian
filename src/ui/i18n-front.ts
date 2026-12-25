@@ -285,6 +285,7 @@ export const deFront = {
   lo_yes: 'Deine Generäle glauben: Das reicht.', lo_maybe: 'Deine Generäle zweifeln, ob das reicht.',
   lo_no_gold: 'Dafür fehlt dir Gold ({{v}}).', lo_no_help: 'Niemand Starkes ist bereit, dir beizustehen.', lo_no_drill: 'Gerade ist kein Manöver möglich.',
   ev_lo_buy: '{{c}} nimmt dein Gold und zieht ab.', ev_lo_call: '{{c}} stellt sich schützend vor dich.', ev_lo_show: 'Deine Armeen zeigen an der Grenze Stärke.',
+  sit_cold: 'Der Krieg gegen {{c}} ist eingeschlafen. Beide Seiten wollen Frieden.',
 };
 
 export const enFront: typeof deFront = {
@@ -572,4 +573,5 @@ export const enFront: typeof deFront = {
   lo_yes: 'Your generals believe this is enough.', lo_maybe: 'Your generals doubt this is enough.',
   lo_no_gold: 'You lack the gold ({{v}}).', lo_no_help: 'Nobody strong is willing to stand by you.', lo_no_drill: 'No exercise is possible right now.',
   ev_lo_buy: '{{c}} takes your gold and withdraws.', ev_lo_call: '{{c}} stands in front of you as protector.', ev_lo_show: 'Your armies show strength at the border.',
+  sit_cold: 'The war against {{c}} has gone quiet. Both sides want peace.',
 };
