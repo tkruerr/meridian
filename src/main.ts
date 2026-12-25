@@ -1686,7 +1686,7 @@ function sidePanel(): string {
 // ---------- Diplomatie und Siegziele ----------
 
 const names = (ids: number[]) => (ids.length ? ids.map(name).join(', ') : t('none'));
-const pct = (v: number) => Math.round(v * 100) + ' %';
+const pct = (v: number) => Math.round(v * 100) + '\u00a0%';
 const relCls = (r: number) => (r >= 25 ? 'good' : r <= -25 ? 'bad' : '');
 
 /** Kriegsbilanz gegen ein Land: positiv heißt, du gewinnst. Ab +0,5 nimmt die KI eine Unterwerfung an. */

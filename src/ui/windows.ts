@@ -50,7 +50,7 @@ const signed = (v: number, digits = 0) => (v > 0 ? '+' : v < 0 ? '−' : '±') +
 
 /** Wirkungen als Text, z. B. „+5 % Kampfkraft, −10 % Unterhalt“. */
 export function fxText(fx: Fx): string {
-  return Object.entries(fx).filter(([, v]) => v).map(([k, v]) => (k === 'slots' || k === 'stab' ? signed(v!) : signed(Math.round(v! * 100)) + ' %') + ' ' + t('fx_' + k)).join(', ');
+  return Object.entries(fx).filter(([, v]) => v).map(([k, v]) => (k === 'slots' || k === 'stab' ? signed(v!) : signed(Math.round(v! * 100)) + '\u00a0%') + ' ' + t('fx_' + k)).join(', ');
 }
 function fxHtml(fx: Fx, c: WinCtx): string {
   const list = Object.entries(fx).filter(([, v]) => v) as [ModKey, number][];

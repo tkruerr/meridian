@@ -435,5 +435,6 @@ export function setLang(l: 'de' | 'en'): void {
   try { localStorage.setItem('meridian.lang', l); } catch { /* egal */ }
 }
 
-export const t = (k: string, o: Record<string, unknown> = {}) => i18next.t(k, o) as string;
+/** Prozentzeichen bleiben per geschütztem Leerzeichen bei ihrer Zahl. */
+export const t = (k: string, o: Record<string, unknown> = {}) => (i18next.t(k, o) as string).replace(/(\d|\}) %/g, '$1\u00a0%');
 export const lang = () => (i18next.language === 'en' ? 'en' : 'de');
