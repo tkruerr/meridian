@@ -54,6 +54,58 @@ function ranks(c: Ctx, s: Sky, rows: [n: number, y: number, k: number, col: stri
 }
 
 const ART: Record<string, (c: Ctx) => void> = {
+  // Friedensmarsch: weiße Fahnen, Kerzen, eine Taube vor der Sonne
+  march(c) {
+    sky(c, ['#33506f', '#a9808c', '#f2c79a'], true, 66, 34, 23); c.fillStyle = '#5f5670'; for (let i = 0; i < 5; i++) { c.fillRect(-4 + i * 9, 30 + i * 6, 10, 60); c.fillRect(126 - i * 9, 30 + i * 6, 10, 60); }
+    c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(52, 30); c.quadraticCurveTo(60, 25, 66, 29); c.quadraticCurveTo(66, 16, 80, 12); c.quadraticCurveTo(79, 24, 74, 29); c.quadraticCurveTo(82, 30, 86, 36); c.quadraticCurveTo(76, 38, 69, 36); c.quadraticCurveTo(60, 37, 52, 30); c.fill(); c.strokeStyle = '#4d7f62'; limb(c, 1.2, 53, 31, 46, 35); limb(c, 1.6, 49, 33, 47, 30);
+    for (const [x, y, f] of [[22, 44, 1], [112, 42, -1]] as const) { c.strokeStyle = INK; limb(c, 1.8, x, 74, x, y - 14); c.fillStyle = IVORY; c.beginPath(); c.moveTo(x, y - 14); c.quadraticCurveTo(x + f * 10, y - 18, x + f * 20, y - 12); c.lineTo(x + f * 20, y); c.quadraticCurveTo(x + f * 10, y - 5, x, y - 1); c.fill(); }
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 9 + r; i++) { const k = 0.7 + r * 0.22, x = 66 + (i - 4 - r / 2) * (11 + r * 3), y = 57 + r * 9; c.fillStyle = ['#4a4560', '#2c3049', INK][r]; c.beginPath(); c.arc(x, y, 4.6 * k, 0, 7); c.fill(); c.fillRect(x - 5.8 * k, y + 4.8 * k, 11.6 * k, 26); if ((i + r) % 3 === 0) { blob(c, '#ffdf9a', x + 6 * k, y + 5, 6, 0.8); c.fillStyle = '#fff3cf'; c.fillRect(x + 5.3 * k, y + 4, 1.6, 4); } }
+  },
+  // Weltspiele: Feuerschale über dem Stadion
+  torch(c) {
+    sky(c, DUSK, false); c.fillStyle = '#3a2a3c'; c.beginPath(); c.ellipse(66, 78, 84, 30, 0, 0, 7); c.fill(); c.fillStyle = '#241d30'; c.beginPath(); c.ellipse(66, 82, 70, 21, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,226,164,.75)'; for (let r = 0; r < 3; r++) for (let i = 0; i < 26; i++) { const w = Math.PI * (1.06 + i * 0.0355); c.fillRect(66 + Math.cos(w) * (80 - r * 5), 78 + Math.sin(w) * (27 - r * 3), 1.2, 1.2); }
+    c.fillStyle = '#ee5a3c'; for (let i = 0; i < 6; i++) c.fillRect(i * 24 + 4, 52 - Math.sin((i + 0.6) / 6 * 3.1) * 14, 1, 10), poly(c, i * 24 + 5, 52 - Math.sin((i + 0.6) / 6 * 3.1) * 14, i * 24 + 13, 54 - Math.sin((i + 0.6) / 6 * 3.1) * 14, i * 24 + 5, 57 - Math.sin((i + 0.6) / 6 * 3.1) * 14);
+    blob(c, '#ff9a45', 66, 26, 40, 0.8); blob(c, '#ffe2a4', 66, 28, 18, 0.9); c.fillStyle = INK; poly(c, 61, 86, 64, 46, 68, 46, 71, 86); poly(c, 48, 38, 84, 38, 76, 48, 56, 48); c.fillStyle = GOLD; c.fillRect(47, 36.6, 38, 2.4);
+    c.fillStyle = '#ff7a35'; c.beginPath(); c.moveTo(51, 37); c.quadraticCurveTo(50, 22, 60, 18); c.quadraticCurveTo(60, 8, 70, 3); c.quadraticCurveTo(68, 13, 76, 17); c.quadraticCurveTo(84, 26, 80, 37); c.fill(); c.fillStyle = '#ffe39a'; c.beginPath(); c.moveTo(58, 37); c.quadraticCurveTo(58, 27, 66, 19); c.quadraticCurveTo(68, 27, 73, 28); c.quadraticCurveTo(75, 33, 73, 37); c.fill();
+  },
+  // Pokal im Flutlicht
+  trophy(c) {
+    sky(c, ['#0e2038', '#1d4a4e', '#3f7a52'], false); for (const x of [14, 118]) { blob(c, '#fff3cf', x, 14, 30, 0.8); c.fillStyle = INK; c.fillRect(x - 1, 14, 2, 50); c.fillRect(x - 8, 8, 16, 9); c.fillStyle = '#fffbe8'; for (let i = 0; i < 6; i++) c.fillRect(x - 6.6 + (i % 3) * 4.8, 9.6 + ((i / 3) | 0) * 3.4, 3.4, 2.2); }
+    c.fillStyle = '#2f6b46'; c.fillRect(0, 64, W, 24); c.fillStyle = '#397b50'; for (let i = 0; i < 4; i++) poly(c, 10 + i * 34, 64, 26 + i * 34, 64, 22 + i * 38, 88, 2 + i * 38, 88); blob(c, '#ffe7b0', 66, 38, 40, 0.7);
+    c.fillStyle = '#c99a2c'; c.beginPath(); c.moveTo(46, 14); c.quadraticCurveTo(47, 46, 63, 50); c.lineTo(63, 60); c.lineTo(69, 60); c.lineTo(69, 50); c.quadraticCurveTo(85, 46, 86, 14); c.fill(); c.strokeStyle = '#c99a2c'; c.lineWidth = 3.4; c.beginPath(); c.arc(46, 25, 9, 1.2, 4.9); c.stroke(); c.beginPath(); c.arc(86, 25, 9, 4.5, 8.2); c.stroke();
+    c.fillStyle = '#ffe39a'; poly(c, 50, 15, 57, 15, 59, 40, 54, 34); c.fillStyle = GOLD; c.fillRect(44, 12, 44, 3.6); c.fillStyle = INK; poly(c, 52, 70, 56, 60, 76, 60, 80, 70); c.fillRect(48, 70, 36, 8); c.fillStyle = GOLD; c.fillRect(60, 72.4, 12, 3); c.fillStyle = IVORY; c.beginPath(); c.arc(104, 74, 7, 0, 7); c.fill(); c.fillStyle = INK; poly(c, 104, 70.6, 107, 73, 106, 76.6, 102, 76.6, 101, 73);
+  },
+  // Der gefeierte General: Brust voller Orden, hinter ihm Fahnen
+  marshal(c) {
+    sky(c, ['#1a1830', '#5a2f3e', '#b5663f'], false); for (const [x, col] of [[12, '#8f2a22'], [34, '#c0392b'], [98, '#c0392b'], [120, '#8f2a22']] as const) { c.fillStyle = col; c.beginPath(); c.moveTo(x - 10, 0); c.quadraticCurveTo(x - 14, 40, x - 8, 86); c.lineTo(x + 10, 86); c.quadraticCurveTo(x + 4, 40, x + 11, 0); c.fill(); } blob(c, '#ffd690', 66, 30, 38, 0.8);
+    c.fillStyle = '#1d2b3f'; c.beginPath(); c.moveTo(24, 88); c.quadraticCurveTo(26, 56, 52, 50); c.lineTo(80, 50); c.quadraticCurveTo(106, 56, 108, 88); c.fill(); c.fillStyle = '#7b4a35'; c.fillRect(58, 40, 16, 13); c.beginPath(); c.ellipse(66, 32, 10.4, 13, 0, 0, 7); c.fill(); c.fillStyle = '#d9d3c6'; c.fillRect(59, 36.6, 14, 2.6); c.fillStyle = INK; c.fillRect(59.5, 29, 4.4, 1.6); c.fillRect(68.2, 29, 4.4, 1.6);
+    c.fillStyle = '#16202f'; c.beginPath(); c.moveTo(48, 22); c.quadraticCurveTo(48, 8, 66, 7); c.quadraticCurveTo(84, 8, 84, 22); c.fill(); c.fillStyle = '#8f2a22'; c.fillRect(54, 20, 24, 4); c.fillStyle = INK; poly(c, 53, 24, 79, 24, 77, 28, 55, 28); c.fillStyle = GOLD; c.beginPath(); c.arc(66, 16, 3.6, 0, 7); c.fill(); c.fillRect(54, 23.4, 24, 1);
+    c.fillStyle = IVORY; poly(c, 60, 50, 72, 50, 66, 62); c.fillStyle = INK; poly(c, 64, 52, 68, 52, 69, 70, 66, 74, 63, 70); for (const x of [36, 96]) { c.fillStyle = GOLD; c.beginPath(); c.ellipse(x, 57, 10, 3.6, x < 66 ? -0.35 : 0.35, 0, 7); c.fill(); for (let i = 0; i < 5; i++) c.fillRect(x - 9 + i * 4.2, 58, 1.4, 6); }
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) { const x = 77 + i * 6.4, y = 65 + r * 10; c.fillStyle = ['#ee5a3c', '#7fb2c9', IVORY, '#4d7f62'][(i + r) % 4]; c.fillRect(x - 2, y, 4, 3.4); c.fillStyle = GOLD; c.beginPath(); c.arc(x, y + 5.4, 2.3, 0, 7); c.fill(); }
+  },
+  // Heldin: Orden am Band, dahinter die Soldatin im Morgenlicht
+  medal(c) {
+    sky(c, DUSK, true, 92, 40, 24); ground(c, 74); at(c, 92, 80, 0.8, () => soldier(c, INK, 0, 0)); c.fillStyle = '#c0392b'; poly(c, 26, 0, 38, 0, 48, 36, 40, 38); c.fillStyle = '#8f2a22'; poly(c, 58, 0, 46, 0, 36, 36, 44, 38); c.fillStyle = IVORY; poly(c, 30.6, 0, 33.4, 0, 43.6, 37, 41.6, 37.5); poly(c, 53.4, 0, 50.6, 0, 40.4, 37, 42.4, 37.5);
+    blob(c, '#ffe7b0', 42, 56, 30, 0.8); c.fillStyle = '#c99a2c'; const st: number[] = []; for (let i = 0; i < 16; i++) { const w = i * Math.PI / 8 - Math.PI / 2, r = i % 2 ? 13.6 : 20; st.push(42 + Math.cos(w) * r, 56 + Math.sin(w) * r); } poly(c, ...st); c.fillStyle = GOLD; c.beginPath(); c.arc(42, 56, 12, 0, 7); c.fill(); c.fillStyle = '#fff1c4'; const s5: number[] = []; for (let i = 0; i < 10; i++) { const w = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 3.6 : 8.8; s5.push(42 + Math.cos(w) * r, 56 + Math.sin(w) * r); } poly(c, ...s5);
+  },
+  // Preisverleihung: Urkunde, Lorbeer und Pult im Licht
+  laurel(c) {
+    sky(c, ['#141a33', '#3a2f55', '#7a4f5c'], false); c.fillStyle = 'rgba(255,231,176,.16)'; poly(c, 40, 0, 56, 0, 96, 86, 20, 86); poly(c, 92, 0, 78, 0, 40, 86, 112, 86); blob(c, '#ffe7b0', 66, 40, 42, 0.75); c.strokeStyle = '#4d7f62'; for (const f of [-1, 1]) { c.lineWidth = 2; c.beginPath(); c.arc(66, 36, 27, f > 0 ? -1.1 : Math.PI + 1.1, f > 0 ? 1.45 : Math.PI - 1.45, f < 0); c.stroke(); for (let i = 0; i < 9; i++) { const w = -1.05 + i * 0.29, x = 66 + f * Math.cos(w) * 27, y = 36 + Math.sin(w) * 27; c.fillStyle = i % 2 ? '#79a86f' : '#5c9163'; at(c, x, y, 1, () => { c.rotate(f * (w + 0.5)); c.beginPath(); c.ellipse(f * 3, -2.4, 6, 2.3, f * -0.6, 0, 7); c.fill(); c.beginPath(); c.ellipse(f * -3, -2.4, 6, 2.3, f * 0.6, 0, 7); c.fill(); }); } }
+    c.fillStyle = '#c99a2c'; c.beginPath(); c.arc(66, 36, 18, 0, 7); c.fill(); c.fillStyle = GOLD; c.beginPath(); c.arc(66, 36, 15.6, 0, 7); c.fill(); c.fillStyle = '#8a641a'; poly(c, 63, 26, 69, 26, 69, 33, 75.6, 45, 56.4, 45, 63, 33); c.fillRect(61.4, 24.6, 9.2, 2); c.fillStyle = '#fff1c4'; poly(c, 60.6, 40, 71.4, 40, 73.6, 43.6, 58.4, 43.6);
+    c.fillStyle = INK; for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(4 + i * 15.5, 79 + (i % 2) * 2, 5, 0, 7); c.fill(); c.fillRect(-3 + i * 15.5, 83, 14, 6); }
+  },
+  // Handschlag über dem Hafen
+  shake(c) {
+    sky(c, SEA, true, 66, 30, 22); water(c, 56, '#5f8f9f', '#16324a'); c.fillStyle = '#27506a'; for (const x of [10, 28, 104]) { c.fillRect(x, 34, 2, 24); c.fillRect(x - 5, 34, 20, 2); c.fillRect(x + 7, 26, 1.6, 9); } for (let i = 0; i < 7; i++) { c.fillStyle = ['#ee5a3c', GOLD, '#3a7083'][i % 3]; c.fillRect(36 + i * 9, 52 - (i % 2) * 5, 8, 5); }
+    c.fillStyle = '#1d2b3f'; poly(c, 0, 58, 34, 50, 40, 66, 0, 86); c.fillStyle = '#7a3a2c'; poly(c, W, 58, 98, 50, 92, 66, W, 86); c.fillStyle = IVORY; poly(c, 34, 49.4, 40, 48, 46, 64.4, 40, 67); poly(c, 98, 49.4, 92, 48, 86, 64.4, 92, 67);
+    c.fillStyle = '#e0ad83'; c.beginPath(); c.moveTo(39, 50); c.lineTo(58, 43); c.quadraticCurveTo(72, 42, 80, 54); c.lineTo(76, 64); c.lineTo(62, 68); c.lineTo(45, 64); c.fill(); c.fillStyle = '#8a5638'; c.beginPath(); c.moveTo(93, 50); c.lineTo(76, 45); c.quadraticCurveTo(66, 45, 58, 53); c.quadraticCurveTo(60, 58, 68, 55); c.lineTo(87, 64); c.fill(); for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(60 + i * 5.4, 66.6 - i * 0.6, 2.6, 4.4, 0.4, 0, 7); c.fill(); }
+  },
+  // Heimkehr: ein Soldat mit Krücke, jemand läuft ihm entgegen
+  homecoming(c) {
+    sky(c, ['#3a4a6a', '#c98a76', '#f6cf98'], true, 74, 42, 24); c.fillStyle = '#7a5f6a'; c.beginPath(); c.moveTo(0, 62); c.quadraticCurveTo(40, 48, 80, 60); c.quadraticCurveTo(110, 66, W, 56); c.lineTo(W, 90); c.lineTo(0, 90); c.fill(); c.fillStyle = '#3d3340'; poly(c, 100, 60, 100, 40, 114, 28, 128, 40, 128, 60); c.fillStyle = '#ffdf9a'; c.fillRect(110, 45, 7, 8); ground(c, 74);
+    c.fillStyle = c.strokeStyle = INK; c.beginPath(); c.arc(40, 37, 5, 0, 7); c.fill(); c.beginPath(); c.arc(40, 36, 6.4, Math.PI, 0); c.fill(); c.fillRect(32.6, 35, 15, 1.8); poly(c, 34, 43, 46, 43, 46, 62, 35, 62); c.fillStyle = '#46583e'; c.fillRect(26.6, 44, 8, 14); limb(c, 4, 38, 61, 37, 78); limb(c, 4, 43, 61, 46, 70); limb(c, 1.8, 51, 47, 53, 79); limb(c, 1.8, 48, 47, 54, 47); limb(c, 3, 45, 46, 52, 56);
+    c.fillStyle = c.strokeStyle = '#7a2f2a'; c.beginPath(); poly(c, 76, 52, 83, 51, 88, 68, 74, 68); limb(c, 2.6, 77, 54, 67, 50); limb(c, 2.6, 80, 54, 70, 56); c.fillStyle = c.strokeStyle = INK; c.beginPath(); c.arc(78, 46.6, 4, 0, 7); c.fill(); poly(c, 80, 43, 88, 46, 86, 50, 80, 50); limb(c, 2.6, 77, 68, 73, 78); limb(c, 2.6, 84, 68, 91, 74);
+  },
   // Volksredner auf der Kiste, vor ihm die Menge
   speaker(c) {
     sky(c, DUSK, true, 84, 34, 24); c.fillStyle = '#5a3442'; for (let i = 0; i < 9; i++) c.fillRect(i * 16, 50 - ((i * 7) % 4) * 5, 13, 40);
@@ -516,13 +568,13 @@ const TOPIC: Record<string, string> = {
   cold0: 'cold0', cold1: 'cold1', cold2: 'cold2', summit0: 'salon0', summit1: 'salon1', summit2: 'salon2', patron: 'patron', woo: 'woo', invite: 'invite', agent: 'agent', clash: 'clash', plot: 'plot', need: 'need', cab_eco: 'gold', cab_war: 'barracks', cab_dip: 'summit', cab_affair: 'headline',
   of_alliance: 'summit', of_peace: 'memorial', of_vassal: 'tank', of_tribute: 'gold', of_ultimatum: 'warplan', government: 'trek', sd_border: 'standoff', loom: 'loom', sd_market: 'port', sd_sphere: 'chess', yearend: 'newyear', we_pirates: 'pirate', we_plague: 'plague', af_won: 'triumph', af_lost: 'fallen', af_draw: 'memorial',
   fg_inf: 'inf', fg_art: 'art', fg_tank: 'tank', fg_fleet: 'fleet',
-  harvest: 'farm', refugees: 'trek', festival: 'stadium', reform: 'draftreg', incident: 'inf', trade: 'port', strike: 'picket', scandal: 'bribe', quake: 'quake', startup: 'lab', brain: 'university', oilfind: 'oil',
-  olympics: 'stadium', press: 'crowd', veterans: 'memorial', arms: 'missile', border: 'mtn', spyCaught: 'jail', fishing: 'trawler', dam: 'dam', student: 'university', hacker: 'hacker', robots: 'robot', reactor: 'reactor',
-  satcrash: 'telescope', hero: 'inf', deserters: 'trek', peaceMarch: 'crowd', farm: 'farm', museum: 'relic', volunteers: 'barracks', lottery: 'lotto',
-  signal: 'telescope', signalReal: 'telescope', signalOven: 'oven', signalLeak: 'headline', kingpin: 'kingpin', kingpinTrial: 'court', kingpinBook: 'headline', pill: 'pill', pillGood: 'university', pillSick: 'plague', pillProof: 'lab', cup: 'stadium', cupFinal: 'penalty', cupEmpty: 'stadium',
-  orator: 'speaker', oratorCrowd: 'speaker', oratorMinister: 'summit', oratorMartyr: 'memorial', mine: 'shaft', mineRich: 'shaft', mineCollapse: 'quake', mineFirm: 'factory', exile: 'trek', exilePlan: 'spy', exileCrown: 'summit', exileFail: 'spy', exileThanks: 'gold',
-  lab: 'lab', labBreak: 'lab', labLeak: 'lab', labTruth: 'crowd', marshal: 'inf', marshalCoup: 'tank', marshalMemoir: 'barracks', town: 'wall', townTunnel: 'wall', townUnion: 'port',
-  emptyVault: 'vault', fullVault: 'gold', nightRiots: 'riot', goldenYears: 'stadium', schoolbook: 'school', governor: 'chess', hotline: 'standoff', railLink: 'train', poorNeighbour: 'farm', portSale: 'port', smugglers: 'smuggle', laureate: 'university', smog: 'factory', manoeuvre: 'tank', falseAlarm: 'missile', fieldPost: 'letters', oldBarracks: 'barracks', hostSummit: 'summit', taxHaven: 'boxes', bridge: 'bridge', bridgeOpen: 'bridge', bridgeCracks: 'quake', wreck: 'wreck', wreckGold: 'wreck', wreckClaim: 'standoff', youth: 'youth', youthVote: 'youth', youthStrike: 'picket',
+  harvest: 'farm', refugees: 'trek', festival: 'stadium', reform: 'draftreg', incident: 'inf', trade: 'shake', strike: 'picket', scandal: 'bribe', quake: 'quake', startup: 'lab', brain: 'university', oilfind: 'oil',
+  olympics: 'torch', press: 'paper', veterans: 'homecoming', arms: 'missile', border: 'mtn', spyCaught: 'jail', fishing: 'trawler', dam: 'dam', student: 'university', hacker: 'hacker', robots: 'robot', reactor: 'reactor',
+  satcrash: 'telescope', hero: 'medal', deserters: 'trek', peaceMarch: 'march', farm: 'farm', museum: 'relic', volunteers: 'barracks', lottery: 'lotto',
+  signal: 'telescope', signalReal: 'telescope', signalOven: 'oven', signalLeak: 'headline', kingpin: 'kingpin', kingpinTrial: 'court', kingpinBook: 'headline', pill: 'pill', pillGood: 'university', pillSick: 'plague', pillProof: 'lab', cup: 'trophy', cupFinal: 'penalty', cupEmpty: 'stadium',
+  orator: 'speaker', oratorCrowd: 'speaker', oratorMinister: 'summit', oratorMartyr: 'memorial', mine: 'shaft', mineRich: 'shaft', mineCollapse: 'quake', mineFirm: 'factory', exile: 'trek', exilePlan: 'spy', exileCrown: 'crown', exileFail: 'spy', exileThanks: 'gold',
+  lab: 'lab', labBreak: 'lab', labLeak: 'lab', labTruth: 'headline', marshal: 'marshal', marshalCoup: 'tank', marshalMemoir: 'barracks', town: 'wall', townTunnel: 'wall', townUnion: 'port',
+  emptyVault: 'vault', fullVault: 'gold', nightRiots: 'riot', goldenYears: 'stadium', schoolbook: 'school', governor: 'chess', hotline: 'standoff', railLink: 'train', poorNeighbour: 'farm', portSale: 'port', smugglers: 'smuggle', laureate: 'laurel', smog: 'factory', manoeuvre: 'tank', falseAlarm: 'missile', fieldPost: 'letters', oldBarracks: 'barracks', hostSummit: 'summit', taxHaven: 'boxes', bridge: 'bridge', bridgeOpen: 'bridge', bridgeCracks: 'quake', wreck: 'wreck', wreckGold: 'wreck', wreckClaim: 'standoff', youth: 'youth', youthVote: 'youth', youthStrike: 'picket',
 };
 
 const cache = new Map<string, string>();
@@ -544,7 +596,7 @@ export const artHtml = (id: string): string => (ART[id] ? `<img class="art" alt=
 /** Breites Bild über einer Entscheidung. */
 export const topicHtml = (kind: string): string => (TOPIC[kind] ? wideArt(TOPIC[kind]) : '');
 /** Blickhöhe im flachen Streifen (0 oben, 100 unten) für Bilder, deren Hauptsache nicht in der Mitte liegt. */
-const FOCUS: Record<string, number> = { speaker: 56, riot: 66, picket: 50, vault: 74, bribe: 40, lotto: 58, boxes: 34, relic: 44, youth: 62, taxlow: 92, taxmid: 92, taxhigh: 88, draftpro: 62, draftreg: 66, draftall: 62, kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 12, mtn: 24, triumph: 14, headline: 22, crowd: 38, need: 40, agent: 44, plot: 36, fort: 42, barracks: 36, inf: 48, lab: 40,
+const FOCUS: Record<string, number> = { march: 36, torch: 0, trophy: 30, marshal: 56, medal: 78, laurel: 34, shake: 80, homecoming: 72, speaker: 56, riot: 66, picket: 50, vault: 74, bribe: 40, lotto: 58, boxes: 34, relic: 44, youth: 62, taxlow: 92, taxmid: 92, taxhigh: 88, draftpro: 62, draftreg: 66, draftall: 62, kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 12, mtn: 24, triumph: 14, headline: 22, crowd: 38, need: 40, agent: 44, plot: 36, fort: 42, barracks: 36, inf: 48, lab: 40,
   telescope: 40, stadium: 74, memorial: 24, spy: 60, oil: 44, chess: 44, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, loom: 62, tariff: 62, stamp: 88, smuggle: 88, blockade: 78, cold0: 26, cold1: 48, cold2: 34, trawler: 54 };
 /** Dasselbe breite Bild nach Bildnamen, etwa für Weltwunder. */
 export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt=""${focus(id)} src="${make(id + '+', W, H, 5, ART[id])}">` : '');
