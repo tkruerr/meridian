@@ -55,6 +55,8 @@ import { NAVAL, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
 import type { Army, BuildingId, CourseId, GameState, GeneralTrait, MotionKind, OpId, ProjectId, Res, SpyOp, Stance, StrikeKind, UnitKind, War } from './types';
 import { startProject } from './projects';
+import { acceptDeal, disarmed, proposeTreaty, type Clause } from './treaty';
+import { answerUltimatum, sendUltimatum } from './ultimatum';
 import { answerTribute, demandTribute } from './tribute';
 import { incite } from './revolt';
 import { subsidize } from './subsidy';
@@ -80,6 +82,9 @@ export type Command =
   | { t: 'offerPeace'; target: number; terms?: PeaceTerms }
   | { t: 'acceptPeace'; target: number; terms?: PeaceTerms }
   | { t: 'rejectPeace'; target: number }
+  | { t: 'treaty'; target: number; list: Clause[] }
+  | { t: 'ultimatum'; target: number; what: Clause }
+  | { t: 'answerUltimatum'; target: number; yes: boolean }
   | { t: 'proposeAlliance'; target: number }
   | { t: 'breakAlliance'; target: number }
   | { t: 'improveRelations'; target: number }
@@ -191,8 +196,15 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
         vassalize(s, who, cmd.target);
         return true;
       }
-      makePeace(s, who, cmd.target);
+      if (who === s.player) acceptDeal(s, cmd.target);
+      else makePeace(s, who, cmd.target);
       return true;
+    case 'treaty':
+      return proposeTreaty(s, who, cmd.target, cmd.list);
+    case 'ultimatum':
+      return sendUltimatum(s, who, cmd.target, cmd.what);
+    case 'answerUltimatum':
+      return answerUltimatum(s, who, cmd.target, cmd.yes);
     case 'proposeAlliance':
       return proposeAlliance(s, who, cmd.target);
     case 'breakAlliance':
@@ -208,6 +220,7 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
     case 'revokeGuarantee':
       return revokeGuarantee(s, who, cmd.target);
     case 'rejectPeace':
+      delete findWar(s, who, cmd.target)?.deal;
       s.events.push({ type: 'peaceRejected', from: who, to: cmd.target });
       return true;
     case 'recruit':
@@ -546,20 +559,27 @@ export function reparations(s: GameState, payer: number): number {
  */
 function payReparations(s: GameState, payer: number, receiver: number): void {
   const gold = reparations(s, payer);
+  s.countries[payer].treasury -= gold;
+  s.countries[receiver].treasury += gold;
+  const cells = returnLand(s, payer, receiver);
+  updateStats(s);
+  updateGeography(s);
+  s.events.push({ type: 'reparations', from: payer, to: receiver, gold, cells });
+}
+
+/** `receiver` gibt alles besetzte Kerngebiet von `payer` zurück; seine Bedrohung sinkt entsprechend. */
+export function returnLand(s: GameState, payer: number, receiver: number): number {
   let cells = 0;
   for (let k = 0; k < s.landCells.length; k++) {
     const i = s.landCells[k];
     if (s.owner[i] === receiver && s.core[i] === payer) { s.owner[i] = payer; cells++; }
   }
-  s.countries[payer].treasury -= gold;
-  s.countries[receiver].treasury += gold;
+  if (cells) s.ownerVersion++;
   addThreat(s, receiver, -(THREAT_GROWTH * cells) / Math.max(50, s.stats[receiver].cells - cells));
   s.countries[receiver].foreignCells = Math.max(0, s.countries[receiver].foreignCells - cells);
   const rc = s.countries[receiver];
   if (rc.heldForeign !== undefined) rc.heldForeign = Math.max(0, rc.heldForeign - cells); // Bedrohung oben schon gesenkt
-  updateStats(s);
-  updateGeography(s);
-  s.events.push({ type: 'reparations', from: payer, to: receiver, gold, cells });
+  return cells;
 }
 
 export function makePeace(s: GameState, a: number, b: number): void {
@@ -693,6 +713,10 @@ export function recruit(s: GameState, c: number, mercs = false, kind: UnitKind =
   if (!country || !country.alive) return null;
   if (mercs) kind = 'inf';
   if (kind !== 'inf' && !canRecruitKind(s, c, kind)) return null;
+  if (kind !== 'fleet' && disarmed(s, c)) {
+    if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'treaty' });
+    return null;
+  }
   const size = mercs ? MERC_SIZE : Math.min(ARMY_SIZE, Math.floor(country.manpower));
   if (size < MIN_RECRUIT) {
     if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'manpower' });

@@ -98,9 +98,15 @@ Armeen brauchen eine Verbindung über eigenes oder verbündetes Land zur Hauptst
 
 Operationen kosten Befehlspunkte, die im Krieg und mit Generälen schneller wachsen: Blitzvorstoß, Trommelfeuer, Bis zuletzt, Sammeln und Luftbrücke im Armeepanel, Partisanen und Täuschung im Panel des Gegners. Die Regeln stehen in `src/sim/front.ts`, die KI dazu in `ai-front.ts`.
 
+### Friedensverträge und Ultimaten
+
+Im Krieg öffnet „Frieden verhandeln“ im Panel des Gegners eine Liste von Klauseln. Kriegsbilanz und Kriegsmüdigkeit des Gegners ergeben einen Spielraum in Punkten; jede Forderung kostet, jedes Zugeständnis bringt Punkte. Fordern lassen sich eigenes Kernland, ein Grenzgebiet, eine Stadt mit Umland, Gold, Reparationen (5 Jahre lang 15 % des Einkommens), Abrüstung, eine Technologie, das Ende der Bündnisse, eine Demütigung und die Befreiung eines untergegangenen Landes. Anbieten kannst du Gold und die Rückgabe von Eroberungen. Auch die KI knüpft ihre Friedensangebote an Klauseln.
+
+Ein Ultimatum fordert dasselbe ohne Krieg (ohne Gold und Reparationen, dafür auch Unterwerfung), einmal im Jahr. Die Antwort kommt nach 20 Tagen und richtet sich nach dem Kräfteverhältnis an diesem Tag; Armeen an der Grenze verstärken die Drohung. Ein Nein gibt dir 180 Tage lang einen Kriegsgrund, der keine Bedrohung erzeugt. Greifst du nicht an, war es ein Bluff: −5 Stabilität, und zwei Jahre lang wirken deine Drohungen schwächer. Die KI stellt ebenfalls Ultimaten; dir bleiben dann 30 Tage für die Antwort.
+
 ### Geheimdienst, Weltrat, Weltwunder, Aufträge
 
-Agenten stehlen Technologien, sabotieren, stiften Unruhe oder schaden dem Ruf eines Landes. Der Weltrat stimmt regelmäßig ab; du kannst Stimmen werben und selbst Anträge stellen. Acht Weltwunder gibt es je nur einmal; wer ein Land erobert, übernimmt seine Wunder. Drei laufende Aufträge bringen Belohnungen, 35 Erfolge bleiben über alle Spiele erhalten.
+Agenten stehlen Technologien, sabotieren, stiften Unruhe oder schaden dem Ruf eines Landes. Der Weltrat stimmt regelmäßig ab; du kannst Stimmen werben und selbst Anträge stellen. Acht Weltwunder gibt es je nur einmal; wer ein Land erobert, übernimmt seine Wunder. Drei laufende Aufträge bringen Belohnungen, 37 Erfolge bleiben über alle Spiele erhalten.
 
 Auch die Computergegner nutzen das alles.
 
@@ -174,7 +180,7 @@ Selbst bauen (unter Windows, mit [Rust](https://rustup.rs)): `npm install && npx
   - `worldevents.ts` Weltereignisse, `replay.ts` Kartenwiedergabe (Zeitraffer)
 - `src/ui/audio.ts` – Klang: Effekte und generative Ambient-Musik (Frieden/Krieg) live per Web Audio API, ohne Audiodateien. Lautstärke für Gesamt/Musik/Effekte und Stumm (Taste M) im Klangmenü.
 - `tests/` – Vitest-Tests (u. a. 10 Jahre KI-Welt, Determinismus, Speichern/Laden).
-- `tools/*.test.ts` – Berichte, nicht Teil von `npm test` (`npx vitest run --mode balance tools/<datei>`): `balance-report` (Kriegstempo), `world` (10 Jahre Weltentwicklung), `perf` (Dauer je Spieltag), `fingerprint` (prüft, dass Optimierungen das Ergebnis nicht ändern), `hoard` (Ressourcen großer KI-Länder), `prof` (Zeit je Simulationsschritt eines echten Spieltags), `invariants` (20 Jahre mit Plausibilitätsprüfungen), `fuzz` (zufällige Befehle aller Art), `sea` (Seekrieg Japan gegen Korea), `front` (Kessel und Operationen).
+- `tools/*.test.ts` – Berichte, nicht Teil von `npm test` (`npx vitest run --mode balance tools/<datei>`): `balance-report` (Kriegstempo), `world` (10 Jahre Weltentwicklung), `perf` (Dauer je Spieltag), `fingerprint` (prüft, dass Optimierungen das Ergebnis nicht ändern), `hoard` (Ressourcen großer KI-Länder), `prof` (Zeit je Simulationsschritt eines echten Spieltags), `invariants` (20 Jahre mit Plausibilitätsprüfungen), `fuzz` (zufällige Befehle aller Art), `sea` (Seekrieg Japan gegen Korea), `front` (Kessel und Operationen), `treaty` (Kriege, Verträge und Ultimaten).
 
 ## Klang und Lizenzen
 

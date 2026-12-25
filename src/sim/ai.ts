@@ -2,6 +2,8 @@
 // Jedes Land denkt nur jeden AI_PERIOD-ten Tag nach (verteilt), damit die KI billig bleibt.
 
 import { AI_MAX_ARMIES, MIN_RECRUIT, OVEREXTENSION_LIMIT, THREAT_NOTICE, TRIBUTE_POWER_RATIO, WAR_GRACE_DAYS, overextension } from './balance';
+import { aiTreaty } from './treaty';
+import { aiUltimatum } from './ultimatum';
 import { combatTech, canRally, rally, rallyCost, annex, annexCost, canAnnex, canInvest, invest, investCost, canDeclareWar, declareWar, aiAcceptsPeace, aiWarGoalReached, offerPeace, orderMove, recruit, recruitCost, teleportHome } from './actions';
 import { aiDiplomacy, defensePower } from './ai-diplomacy';
 import { alliesOf, isReconquest, relation, vassalsOf } from './diplomacy';
@@ -108,7 +110,7 @@ function think(s: GameState, id: number): void {
     if (s.day - war.start < 120 || s.day - war.lastOffer < 180) continue;
     if (aiAcceptsPeace(s, id, e) || aiWarGoalReached(s, id, e)) {
       war.lastOffer = s.day;
-      offerPeace(s, id, e);
+      if (s.cities) aiTreaty(s, id, e); else offerPeace(s, id, e);
     }
   }
 
@@ -124,7 +126,7 @@ function think(s: GameState, id: number): void {
       const ratio = (defensePower(s, n) / Math.max(1, mine)) * (1 + relation(s, id, n) / 200) * (isReconquest(s, id, n) ? 0.7 : 1);
       if (ratio < bestRatio) { bestRatio = ratio; best = n; }
     }
-    if (best >= 0) declareWar(s, id, best);
+    if (best >= 0 && !aiUltimatum(s, id, best)) declareWar(s, id, best);
   }
 
   // 4. Armeen führen
