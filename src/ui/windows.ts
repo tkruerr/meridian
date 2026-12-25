@@ -5,6 +5,7 @@ import { electionHtml } from './election';
 import { firmHtml } from './firm';
 import { spaceHtml } from './space';
 import { deputyHtml } from './deputy';
+import { schemeHtml } from './warplan';
 import { loreHtml } from './legend';
 import { rolePick, roleSummary, roleTag } from './role';
 import { artHtml, headArt, missionHtml, planHtml, techHtml } from './art';
@@ -252,7 +253,7 @@ function military(c: WinCtx): string {
     const no = !n ? t('sb_none') : !war ? t('sb_peace') : ready > s.day ? t('sb_wait', { date: c.fdate(ready) }) : '';
     return `<li>${artHtml(w)}<span class="grow"><b>${esc(t('k_' + w))}</b> <span class="hint">${count[w]}</span><small>${esc(t('kd_' + w))}</small></span>${cmdBtn(c, esc(b === 'tech' ? why : t('buyW', { v: fmt(weaponCost(s, p, w)) })), { t: 'weapon', kind: w }, why)}${n ? `<button class="war" data-a="aim" data-v="${i}" ${no ? 'disabled' : ''} title="${esc(no)}">${c.icon('Crosshair')}${esc(t(w === 'air' ? 'aimAir' : w === 'missile' ? 'aimMissile' : 'aimNuke'))}</button>` : ''}</li>`;
   }).join('');
-  return `${(k.blockade ?? 0) > 0.005 ? hint(c, t('blockaded', { v: Math.round(k.blockade! * 100) }), 'bad') : ''}<ul class="rows">${units}</ul>${hint(c, t('combined'))}
+  return `${(k.blockade ?? 0) > 0.005 ? hint(c, t('blockaded', { v: Math.round(k.blockade! * 100) }), 'bad') : ''}${schemeHtml(c)}<ul class="rows">${units}</ul>${hint(c, t('combined'))}
     <h3>${esc(t('generals', { n: generalCount(s, p), max: generalSlots(s, p) }))}</h3>${gens ? `<ul class="rows">${gens}</ul>` : hint(c, t('genNone'))}${picked.length === 1 && !picked[0]!.gen ? generalPicker(c, picked[0]!.id) : ''}${hint(c, t('genHint'))}
     ${loreHtml(c)}${forgeHtml(c)}${restHtml(c)}${drillHtml(c)}
     <h3>${esc(t('weapons'))}</h3><ul class="rows">${arms}</ul>`;

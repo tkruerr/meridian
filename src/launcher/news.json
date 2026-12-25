@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-kriegsplan",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Geheime Kriegspläne",
+      "en": "Secret war plans"
+    },
+    "text": {
+      "de": "Bereite einen Angriff heimlich vor: Späher, Vorräte, falsche Fährten. Aber Vorsicht, mit jedem Schritt wächst der Verdacht.",
+      "en": "Prepare an attack in secret: scouts, supplies, false trails. But beware, every step makes your target more suspicious."
+    }
+  },
+  {
     "id": "2026-12-25-aufgaben",
     "date": "2026-12-25",
     "image": "land",

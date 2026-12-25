@@ -1,6 +1,6 @@
 // Tipps zu den Möglichkeiten des Spiels: einer nach dem anderen, im Frieden und nur, wenn er gerade etwas nützt.
 
-import { ROLES, SPY_OPS, WONDERS, enemiesOf, focusBlock, forgeCost, foundBlock, leagueOf, restBlock, roleBlock, roleCities, roleSlots, citiesOf, shieldOffers, canSpy, wonderBlock, type GameState } from '../sim';
+import { ROLES, SPY_OPS, WONDERS, enemiesOf, focusBlock, forgeCost, foundBlock, leagueOf, relation, restBlock, roleBlock, schemeBlock, roleCities, roleSlots, citiesOf, shieldOffers, canSpy, wonderBlock, type GameState } from '../sim';
 import type { WindowId } from './windows';
 
 export const FEATURE_GAP = 45; // Tage zwischen zwei Tipps
@@ -18,6 +18,7 @@ export const FEATURES: readonly Feature[] = [
   { id: 'league', w: 'council', from: 150, when: (s, p) => !leagueOf(s, p) && foundBlock(s, p) === '' },
   { id: 'spy', w: 'spy', from: 200, when: (s, p) => s.countries.some((c) => c.id !== p && c.alive && canSpy(s, p, c.id)) && SPY_OPS.length > 0 },
   { id: 'deputy', w: 'state', from: 300, when: (s) => !s.deputy },
+  { id: 'scheme', w: 'military', from: 270, when: (s, p) => !s.scheme && s.countries[p].overlord < 0 && s.stats[p].neighbors.some((n) => schemeBlock(s, n) === '' && relation(s, p, n) < -20) },
   { id: 'wonder', w: 'wonders', from: 250, when: (s, p) => WONDERS.some((x) => wonderBlock(s, p, x.id) === '') },
 ];
 export function featureTip(s: GameState, seen: ReadonlySet<string>): Feature | null {
