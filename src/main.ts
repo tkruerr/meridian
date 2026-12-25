@@ -15,6 +15,7 @@ import { needCard } from './ui/need';
 import { captureCard } from './ui/capture';
 import { openingCard, raceCard } from './ui/race';
 import { coldSituation, crisisCard } from './ui/cold';
+import { perilCard } from './ui/peril';
 import { loomCard } from './ui/loom';
 import { chanceCard } from './ui/chance';
 import { vassalPanel } from './ui/vassal';
@@ -43,7 +44,7 @@ import {
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
-  chanceOpen, CASES, WEST, crisisOpen, loomFoe, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge,
+  chanceOpen, CASES, WEST, crisisOpen, loomFoe, perilOpen, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
@@ -391,6 +392,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'race': key = e.ok ? 'ev_race_' + e.act : 'ev_raceFail'; ids = { c: e.rival }; keys = { w: 'wo_' + e.wonder }; cls = e.ok ? 'good' : 'bad'; break;
       case 'racePush': key = 'ev_racePush'; ids = { c: e.by }; keys = { w: 'wo_' + e.wonder }; cls = 'bad'; break;
       case 'cold': key = 'ev_co_' + (e.how === 'case' ? e.id : e.how); if (e.on >= 0) keys = { b: s.countries[e.on].tag === WEST[0] ? 'co_west' : 'co_east' }; cls = e.how === 'hot' || e.how === 'brink' ? 'bad' : e.how === 'thaw' || e.how === 'talk' || e.how === 'mediate' || e.how === 'out' || e.how === 'over' || (e.id && CASES[e.id] < 0) ? 'good' : ''; break;
+      case 'peril': key = 'ev_pe_' + e.how; ids = { c: e.foe }; raw = { city: `city:${e.city}` }; cls = e.how === 'start' ? 'bad' : ''; break;
       case 'loom': key = 'ev_lo_' + e.act; ids = { c: e.on }; cls = 'good'; break;
       case 'drill': key = `ev_dr_${e.how}`; keys = { what: 'dr_' + e.id }; cls = e.how === 'done' ? 'good' : e.how === 'stop' ? 'bad' : ''; break;
       case 'summit': key = 'ev_su_' + e.how; ids = { c: e.on }; cls = e.how === 'fail' ? 'bad' : e.how === 'start' || e.how === 'leave' ? '' : 'good'; break;
@@ -572,6 +574,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'clash': return e.how === 'start' ? 'battle' : e.how === 'flankWin' ? 'triumph' : e.how === 'flankLose' ? 'alarm' : 'notify';
     case 'agent': return e.how === 'caught' || e.how === 'failed' ? 'alarm' : e.how === 'freed' ? 'triumph' : 'notify';
     case 'cabinet': return e.how === 'affair' || e.how === 'leak' ? 'alarm' : 'notify';
+    case 'peril': return e.how === 'start' ? 'alarm' : 'notify';
     case 'need': return e.how === 'start' ? 'alarm' : 'notify';
     case 'plot': return e.what === 'start' ? 'alarm' : 'notify';
     case 'racePush': return 'alarm';
@@ -1144,6 +1147,7 @@ function act(a: string, v: number) {
     case 'import': fileInput.click(); return;
     case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); view.invalidate(); renderSound(); break;
     case 'win': win = v >= 0 && win !== WINDOWS[v] ? WINDOWS[v] : ''; if (win) { savesOpen = false; rankOpen = false; } break;
+    case 'goCity': centerOn(s.cities![v].cell); break;
     case 'openCity': openCity = openCity === v ? -1 : v; if (openCity >= 0) centerOn(s.cities![v].cell); break;
     case 'allCities': allCities = !allCities; break;
     case 'spyPick': view.selectedCountry = v; view.invalidate(); break;
@@ -1342,6 +1346,7 @@ function render() {
     else if (s.showdown && !gameOver && s.player >= 0) card = showdownCard(winCtx());
     else if (!gameOver && clashOpen(s)) card = clashCard(winCtx());
     else if (!gameOver && needOpen(s) && !selected.size && view.selectedCountry < 0) card = needCard(winCtx());
+    else if (!gameOver && perilOpen(s) && !selected.size && view.selectedCountry < 0) card = perilCard(winCtx());
     else if (!gameOver && plotCard(s) && !selected.size && view.selectedCountry < 0) card = plotCardHtml(winCtx());
     else if (s.dilemma && !gameOver && s.player >= 0) {
       // Handy: Wer gerade eine Armee oder ein Land ansieht, bekommt die Entscheidung nur als Zeile; Antippen klappt sie auf
@@ -1508,7 +1513,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'showdown': case 'cold': case 'loom': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
+    case 'showdown': case 'cold': case 'loom': case 'peril': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;

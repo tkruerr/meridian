@@ -62,6 +62,7 @@ export * from './summit';
 export * from './vassal';
 export * from './drill';
 export * from './loom';
+export { clearGold, CLEAR_STAB, perilBlock, perilMen, perilOpen, reliefFor, WATCH_STAB, watchCost, watchMen } from './peril';
 export * from './cold';
 export * from './clash';
 export { GUARD_COVER, GUARD_MAX, RAID_GOLD, RAID_HURT, BLOCKADE_PER_FLEET, escort } from './navy';
