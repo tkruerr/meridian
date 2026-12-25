@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, atWar, coldGold, createGame, deterred, EAST, leagueOf, loadGame, saveGame, sideOf, TALK_HEAT, tick, WEST } from '../src/sim';
+import { applyCommand, atWar, coldGold, createGame, crisisOpen, deterred, EAST, leagueOf, loadGame, saveGame, sideOf, TALK_HEAT, tick, WEST } from '../src/sim';
 import { coldStep } from '../src/sim/cold';
 import { relation } from '../src/sim/diplomacy';
 
@@ -60,6 +60,25 @@ describe('Startwelt Kalter Krieg', () => {
     coldStep(b.s);
     expect(b.s.cold).toBeUndefined();
     expect(b.s.events.some((e) => e.type === 'cold' && e.how === 'fall' && e.on === b.ru)).toBe(true);
+  });
+  it('Am Abgrund: vermitteln, Treue zeigen oder heraushalten', () => {
+    const brink = (who: string) => { const g = fresh(who); g.s.cold!.heat = 74.99; g.s.cold!.next = 0; g.s.day = 11; for (let i = 0; i < 40 && !g.s.cold!.crisis; i++) { g.s.cold!.heat = 74.99; g.s.cold!.next = g.s.day; coldStep(g.s); g.s.day++; } expect(crisisOpen(g.s)).toBe(true); return g; };
+    const a = brink('CHE'), h = a.s.cold!.heat;
+    expect(applyCommand(a.s, a.p, { t: 'brink', act: 'mediate' })).toBe(true);
+    expect(a.s.cold!.heat).toBeCloseTo(h - 25);
+    expect(applyCommand(a.s, a.p, { t: 'brink', act: 'mediate' })).toBe(false);
+    const b = brink('DEU'), n = b.s.armies.filter((x) => x.owner === b.p).length;
+    expect(applyCommand(b.s, b.p, { t: 'brink', act: 'loyal' })).toBe(true);
+    expect(b.s.armies.filter((x) => x.owner === b.p).length).toBe(n + 1);
+    const c = brink('DEU');
+    expect(applyCommand(c.s, c.p, { t: 'brink', act: 'out' })).toBe(true);
+    expect(sideOf(c.s, c.p)).toBe(-1);
+    c.s.cold!.heat = 100;
+    coldStep(c.s);
+    expect(c.s.cold!.hot).toBe(true);
+    expect(atWar(c.s, c.p, c.ru)).toBe(false);
+    const u = brink('US1');
+    expect(applyCommand(u.s, u.p, { t: 'brink', act: 'out' })).toBe(false);
   });
   it('Steht so im Spielstand', () => {
     const { s } = fresh();
