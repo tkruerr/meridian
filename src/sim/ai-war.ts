@@ -253,7 +253,10 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
         if (x === lead) { if (x.a.next >= 0) { x.a.path = []; } }
         else if (cellDistance(x.cell, lead.cell, W) > 1.5) send(x.a, lead.cell);
       }
-    } else team.forEach((x, i) => send(x.a, team.length === 1 || p.spreadOut < 0.5 ? t.cell : flank(s, id, lead.cell, t.cell, i)));
+    } else team.forEach((x, i) => {
+      const side = team.length === 1 || p.spreadOut < 0.5 ? t.cell : flank(s, id, lead.cell, t.cell, i), o = s.owner[side];
+      send(x.a, focus === undefined || o === focus || o === id || o === NONE ? side : t.cell); // nicht ins Land eines anderen Gegners ausweichen
+    });
     // benachbarte Ziele nicht doppelt anlaufen
     for (let i = tasks.length - 1; i >= 0; i--) if (tasks[i].kind === 'land' && cellDistance(tasks[i].cell, t.cell, W) < 4) tasks.splice(i, 1);
   }
