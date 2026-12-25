@@ -15,6 +15,7 @@ function asks(e: GameEvent, p: number): boolean {
     case 'squeeze': return e.how === 'hit' || e.how === 'leak';
     case 'bubble': return e.how === 'start' || e.how === 'sign';
     case 'captive': return e.how === 'lost' || e.how === 'caught';
+    case 'lore': return e.how === 'lost';
     case 'forge': return e.how === 'test';
     case 'convoy': return e.how === 'start' || e.how === 'spotted';
     case 'wedge': return e.how === 'start';

@@ -24,6 +24,7 @@ import { NAVAL, PathFinder } from './path';
 import { paramsOf } from './ai-params';
 import { fortAt, onCityTaken } from './cities';
 import { isCut, routMorale } from './front';
+import { loreBonus, noteBreach, noteFallen, noteVictory } from './legend';
 import { bump } from './counters';
 import { noteBattle, noteLoss } from './aftermath';
 import { noteCaptive } from './captive';
@@ -166,9 +167,10 @@ export function siegeStep(s: GameState): void {
       if (a.siege !== undefined) delete a.siege;
       continue;
     }
-    a.siege = (a.siege ?? 0) + unit(a).siege * (1 + mods(s, a.owner).siege + genBonus(a, 'siege'));
+    a.siege = (a.siege ?? 0) + unit(a).siege * (1 + mods(s, a.owner).siege + genBonus(a, 'siege') + loreBonus(a, 'breach'));
     if (a.siege >= siegeNeed(s, target)) {
       delete a.siege;
+      noteBreach(s, a);
       captureCell(s, target, a.owner);
     }
   }
@@ -327,7 +329,7 @@ export function battleStep(s: GameState): void {
     const dirs = fromCells.get(a)?.size ?? 1;
     const d = d0 * (1 + Math.min(2, dirs - 1) * FLANK_BONUS) * damageTaken(s, a) * (1 - FORT_COVER * nearFort(s, a));
     const loss = Math.min(a.strength, d);
-    a.morale = Math.max(0, a.morale - (loss / Math.max(1, a.strength)) * MORALE_LOSS_FACTOR * (1 - genBonus(a, 'morale')));
+    a.morale = Math.max(0, a.morale - (loss / Math.max(1, a.strength)) * MORALE_LOSS_FACTOR * (1 - genBonus(a, 'morale')) * (1 - loreBonus(a, 'lion')));
     a.strength -= loss;
     const by = mainFoe.get(a);
     if (by && (a.owner === s.player || by.owner === s.player)) noteLoss(s, a.owner, by.owner, loss);
@@ -347,7 +349,7 @@ export function battleStep(s: GameState): void {
       const w = mainFoe.get(a);
       const fight = w && findWar(s, a.owner, w.owner);
       if (fight) fight.hot = s.day;
-      if (w && w.owner === s.player) bump(s, 'battles');
+      if (w && w.owner === s.player) { bump(s, 'battles'); noteVictory(s, a); }
       if (w && (a.owner === s.player || w.owner === s.player)) { noteLoss(s, a.owner, w.owner, lost); noteBattle(s, w.owner, a.owner); }
       if (w && (a.owner === s.player || w.owner === s.player)) s.events.push({ type: 'battle', winner: w.owner, loser: a.owner, cell: a.cell, lost: Math.round(lost) });
       startRetreat(s, a);
@@ -358,6 +360,7 @@ export function battleStep(s: GameState): void {
   s.armies = s.armies.filter((a) => {
     if (a.strength >= MIN_ARMY) return true;
     noteCaptive(s, a, mainFoe.get(a)?.owner ?? -1);
+    noteFallen(s, a, mainFoe.get(a)?.owner ?? -1);
     s.events.push({ type: 'armyDestroyed', owner: a.owner, armyId: a.id });
     return false;
   });

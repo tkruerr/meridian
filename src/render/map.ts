@@ -733,6 +733,8 @@ export class MapView {
       // Eingekesselt: gelber Rahmen mit offenen Ecken
       if (a.cut) for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) g.moveTo(x + sx * r * 1.75, y + sy * r * 0.5).lineTo(x + sx * r * 1.75, y + sy * r * 1.45).lineTo(x + sx * r * 0.8, y + sy * r * 1.45).stroke({ color: 0xffb02e, width: 2 / scale });
       if (a.gen && scale > (mine ? 0.25 : 2.2)) g.star(x - r * 1.55, y - r * 0.8, 5, r * 0.6).fill({ color: GOLD, alpha }).stroke({ color: INK, width: r * 0.12 });
+      // Tradition: goldener Wimpel mit Kerbe rechts am Schild
+      if (a.lore && scale > (mine ? 0.25 : 2.2)) { const fx = x + r * 1.45, fy = y - r * 1.75; g.moveTo(fx, fy).lineTo(fx, y - r * 0.4).stroke({ color: INK, width: r * 0.16, alpha }); g.poly([fx, fy, fx + r * 1.15, fy, fx + r * 0.82, fy + r * 0.33, fx + r * 1.15, fy + r * 0.66, fx, fy + r * 0.66]).fill({ color: GOLD, alpha }).stroke({ color: INK, width: r * 0.1, alpha }); }
       // Balken unter dem Zeichen: Länge = Stärke (volle Armee = voller Balken), Farbe = Moral
       if (scale > 0.25 && (mine || a.battle || sel.has(a.id))) {
         const bw = r * 2.5, bh = Math.max(1.2 / scale, r * 0.3), by = y + r * 0.98;
