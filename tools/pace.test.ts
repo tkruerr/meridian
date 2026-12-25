@@ -1,0 +1,36 @@
+// Spieltempo: Wie oft hat der Spieler etwas zu entscheiden, und wie lang sind die Pausen dazwischen?
+// npx vitest run --mode balance tools/pace.test.ts (TAGS=POL,BRA YEARS=6), schreibt pace.txt
+import fs from 'node:fs';
+import { it } from 'vitest';
+import { buildScenario } from '../src/data/scenario';
+import { applyCommand, createGame, enemiesOf, TECHS, tick } from '../src/sim';
+const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
+it('Spieltempo', () => {
+  const scn = buildScenario(rd('modern'), rd('modern-extras')), out: string[] = [];
+  for (const tag of (process.env.TAGS ?? 'POL,BRA,EST').split(',')) {
+    const s = createGame(scn, 1), p = (s.player = s.countries.findIndex((c) => c.tag === tag)), k = s.countries[p];
+    let last = 0, had = new Set<string>();
+    const gaps: number[] = [], n: Record<string, number> = {}, perYear: number[] = [];
+    const ask = (what: string) => { n[what] = (n[what] ?? 0) + 1; gaps.push(s.day - last); last = s.day; const y = Math.floor(s.day / 365); perYear[y] = (perYear[y] ?? 0) + 1; };
+    while (s.day < 365 * Number(process.env.YEARS ?? 6) && k.alive) {
+      tick(s);
+      const now = new Set<string>();
+      if (s.dilemma) now.add('Entscheidung');
+      if (s.council && !s.council.vote) now.add('Weltrat');
+      if (s.factions?.demand) now.add('Forderung');
+      if (s.ambitionOffer?.length) now.add('Reichsziel');
+      if (s.crisis) now.add('Weltkrise');
+      for (const d of s.tributeDemands ?? []) if (d.to === p) now.add('Tribut');
+      if (enemiesOf(s, p).length) now.add('Krieg');
+      if (!k.research) now.add('Forschung');
+      for (const w of now) if (!had.has(w)) ask(w);
+      had = now;
+      if (s.dilemma) { applyCommand(s, p, { t: 'dilemma', opt: 1 }); had.delete('Entscheidung'); }
+      if (s.ambitionOffer?.length) applyCommand(s, p, { t: 'ambition', id: s.ambitionOffer[0] });
+      if (!k.research) for (const x of TECHS) if (applyCommand(s, p, { t: 'research', id: x.id })) break;
+    }
+    gaps.sort((a, b) => a - b);
+    out.push(`${tag} bis Tag ${s.day}: je Jahr ${perYear.join('/')}, Pause im Mittel ${Math.round(gaps.reduce((a, b) => a + b, 0) / gaps.length)}, längste ${gaps.slice(-4).join(', ')} | ${Object.entries(n).map((x) => x.join(' ')).join(', ')}`);
+  }
+  fs.writeFileSync('pace.txt', out.join('\n') + '\n');
+}, 1e6);
