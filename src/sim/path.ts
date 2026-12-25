@@ -1,6 +1,7 @@
 import { SEA_PATH_COST } from './balance';
 import { atWar, hasAccess } from './state';
 import { NONE, type GameState } from './types';
+import { wallCosts } from './wall';
 
 export const NAVAL = -2;
 const HURRY = 1.3, PROBE_AFTER = 1500, PROBE_CELLS = 4000;
@@ -73,6 +74,7 @@ export class PathFinder {
     const may = this.may;
     for (let o = 0; o < n; o++) may[o] = o === who || atWar(s, who, o) || hasAccess(s, who, o) ? 1 : 0;
     const open = (i: number) => terrain[i] === 0 || (land && (owner[i] === NONE || may[owner[i]] === 1));
+    const wall = wallCosts(s, who);
     let expanded = 0;
     while (this.heapSize > 0) {
       const cur = this.pop();
@@ -102,6 +104,7 @@ export class PathFinder {
         if (nb < 0 || this.closed[nb] === this.gen || (diag && !open(nb))) continue;
         let cost = diag ? Math.SQRT2 : 1;
         if (terrain[nb] === 0) cost *= SEA_PATH_COST;
+        else if (wall) cost += wall(nb);
         const ng = gc + cost;
         if (this.stamp[nb] !== this.gen || ng < this.g[nb]) {
           this.stamp[nb] = this.gen;

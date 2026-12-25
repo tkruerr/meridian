@@ -96,6 +96,7 @@ export * from './year';
 export * from './waraim';
 export * from './warplan';
 export * from './strait';
+export * from './wall';
 export * from './base';
 export { AREAS, deputyOn, DEPUTY_RESERVE } from './deputy';
 export { BUILD_NORMAL, BUILD_RUSH, FIRST_STAB, HALT_DAYS, HALT_STAB, HUSH_ODDS, HUSH_STAB, JOINT_BOND, JOINT_GAIN, launchRisk, manned, GRIEF_STAB, partner, RUSH_RISK, spaceBlock, spaceCost, spaceOpen, spaceTrack, STAGE_FX, STAGES, STEAL_GAIN, STEAL_ODDS, STEAL_REL, TEST_DAYS, testGain } from './space';

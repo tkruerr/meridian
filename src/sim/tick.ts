@@ -48,6 +48,7 @@ import { firmStep } from './firm';
 import { spaceStep } from './space';
 import { deputyStep } from './deputy';
 import { baseStep, nearBase } from './base';
+import { wallStep } from './wall';
 import { straitStep } from './strait';
 import { schemeStep } from './warplan';
 import { talksStep } from './mediate';
@@ -177,6 +178,7 @@ function worldSteps(s: GameState): void {
   schemeStep(s);
   straitStep(s);
   baseStep(s);
+  wallStep(s);
   chanceStep(s);
 }
 
