@@ -1,6 +1,6 @@
 // Handelskrieg: Abschnitt im Handelsfenster (Ziel wählen oder Stand ansehen), Karte bei Rückschlägen, Zeile in der Lage.
 
-import { propCost, answerBlock, buyLeakCost, joinCost, leakYields, SQ_AIMS, SQ_BITE, SQ_DAYS, SQ_FAIL_STAB, SQ_REL, SQ_STOP_STAB, SQ_TERM, SQ_THREAT, squeezeAnswers, squeezeBite, squeezeBlock, squeezeDays, squeezeFriend, type Command, type SqueezeAim, type SqueezeAnswer } from '../sim';
+import { PINCH_ACTS, PINCH_BACK, PINCH_BACK_REL, PINCH_BACK_STAB, PINCH_DAYS, PINCH_SHORT, PINCH_YIELD_REL, PINCH_YIELD_STAB, pinchBlock, pinchCost, type PinchAct, propCost, answerBlock, buyLeakCost, joinCost, leakYields, SQ_AIMS, SQ_BITE, SQ_DAYS, SQ_FAIL_STAB, SQ_REL, SQ_STOP_STAB, SQ_TERM, SQ_THREAT, squeezeAnswers, squeezeBite, squeezeBlock, squeezeDays, squeezeFriend, type Command, type SqueezeAim, type SqueezeAnswer } from '../sim';
 import { topicHtml } from './art';
 import { t } from './i18n';
 import { flag, signed, type WinCtx } from './windows';
@@ -33,7 +33,8 @@ export function squeezeHtml(c: WinCtx): string {
   return `<section class="cold waraim">${topicHtml('sd_market')}<h3>${esc(t('sq_vs', n))}</h3><p class="hint">${esc(t('sq_t', { ...n, a: pct(b.grip), b: pct(b.cost), r: signed(SQ_REL), m: months(SQ_DAYS), st: signed(SQ_FAIL_STAB) }))}</p><div class="aims">${aims}</div></section>`;
 }
 export function squeezeSituation(c: WinCtx): { cls: string; text: string; w: 'trade' }[] {
-  const q = c.s.squeeze;
+  const q = c.s.squeeze, x = c.s.pinch;
+  if (x) return [{ cls: 'bad', text: t('sit_pi', { c: c.name(x.by), n: pct(x.loss), date: c.fdate(x.until) }), w: 'trade' }];
   return q ? [{ cls: q.p >= 60 ? 'good' : '', text: t('sit_sq', { c: c.name(q.foe), n: Math.round(q.p) }), w: 'trade' }] : [];
 }
 const ANS_ICON: Record<SqueezeAnswer, string> = { bear: 'Shield', aid: 'Coins', let: 'X', buy: 'Coins', warn: 'Swords' };
@@ -41,4 +42,13 @@ export function squeezeCard(c: WinCtx): string {
   const { s, esc } = c, q = s.squeeze!, kind = q.ask!.kind, n = { c: c.name(q.foe), h: q.leak !== undefined && q.leak >= 0 ? c.name(q.leak) : '', x: pct(SQ_BITE), th: signed(SQ_THREAT) };
   const btns = squeezeAnswers(s).map((a) => act(c, { t: 'squeezeAnswer', id: a }, ANS_ICON[a], t('sqa_' + a, n), t(`sqa_${a}_s`, { ...n, v: c.fmt(a === 'buy' ? buyLeakCost(s) : propCost(s)) }) + (a === 'warn' ? ' ' + t(leakYields(s) ? 'sqa_yes' : 'sqa_no', n) : ''), answerBlock(s, a))).join('');
   return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('sd_market')}<b>${esc(t('sqk_' + kind, n))}</b><p>${esc(t(`sqk_${kind}_t`, n))}</p><div class="aims">${btns}</div><small class="hint">${esc(t('until', { date: c.fdate(q.ask!.until) }))}</small></div>`;
+}
+
+const PI_ICON: Record<PinchAct, string> = { yield: 'Handshake', route: 'ArrowLeftRight', back: 'Swords', wait: 'Shield' };
+/** Ein anderes Land sperrt uns seinen Markt. */
+export function pinchCard(c: WinCtx): string {
+  const { s, esc } = c, q = s.pinch!, who = c.name(q.by);
+  const n = { c: who, n: pct(q.loss), m: months(PINCH_DAYS), k: months(PINCH_SHORT), x: pct(PINCH_BACK), yr: signed(PINCH_YIELD_REL), ys: signed(PINCH_YIELD_STAB), br: signed(PINCH_BACK_REL), bs: signed(PINCH_BACK_STAB) };
+  const btns = PINCH_ACTS.map((a) => { const no = pinchBlock(s, a), v = c.fmt(pinchCost(s, a)); return act(c, { t: 'pinch', act: a }, PI_ICON[a], t('pi_' + a, n), t(no ? 'sq_poor' : `pi_${a}_s`, { ...n, v }), no); }).join('');
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('sd_market')}<b>${esc(t('pi', n))}</b><p>${esc(t('pi_t', n))}</p><button class="link" data-a="pick" data-v="${q.by}">${flag(c, q.by)}${esc(who)}</button><div class="aims">${btns}</div></div>`;
 }

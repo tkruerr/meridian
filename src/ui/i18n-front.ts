@@ -324,6 +324,11 @@ export const deFront = {
   sqa_bear: 'Aushalten', sqa_bear_s: 'Kostet nichts, aber bis zum Ende verlierst du weitere {{x}} % Einkommen.', sqa_aid: 'Betriebe stützen', sqa_aid_s: 'Kostet einmal {{v}} Gold, dafür keine weiteren Verluste.',
   sqa_let: 'Laufen lassen', sqa_let_s: 'Der Druck auf {{c}} bleibt schwächer.', sqa_buy: '{{h}} die Waren abkaufen', sqa_buy_s: 'Kostet {{v}} Gold. Die Lieferungen enden.', sqa_warn: '{{h}} drohen', sqa_warn_s: 'Bedrohung {{th}}, die Beziehung leidet.', sqa_yes: '{{h}} wird wohl nachgeben.', sqa_no: '{{h}} ist zu stark und wird sich nicht fügen.',
   ev_sq_start: 'Handelskrieg gegen {{c}} beginnt.', ev_sq_join: '{{h}} schließt sich dem Handelskrieg gegen {{c}} an.', ev_sq_hit: '{{c}} sperrt deine Waren aus.', ev_sq_leak: '{{h}} beliefert {{c}} trotz deiner Sperre.', ev_sq_cowed: '{{h}} stellt die Lieferungen an {{c}} ein.', ev_sq_defied: '{{h}} lässt sich nicht einschüchtern.', ev_sq_won: '{{c}} lenkt im Handelskrieg ein.', ev_sq_stop: 'Du beendest den Handelskrieg gegen {{c}}.', ev_sq_fail: 'Der Handelskrieg gegen {{c}} ist gescheitert.', ev_sq_off: 'Der Handelskrieg gegen {{c}} ist gegenstandslos.',
+  pi: 'Handelssperre durch {{c}}', pi_t: '{{c}} grollt dir und schließt seinen Markt für deine Waren. Das kostet dich {{n}} % deines Einkommens, bis zu {{m}} Monate lang.',
+  pi_yield: 'Einlenken', pi_yield_s: 'Kostet {{v}} Gold, die Sperre endet sofort. Beziehung {{yr}}, Stabilität {{ys}}.', pi_route: 'Neue Märkte suchen', pi_route_s: 'Kostet {{v}} Gold und halbiert die Verluste.',
+  pi_back: 'Zurückschlagen', pi_back_s: '{{c}} verliert auch, du {{x}} % mehr. Nach {{k}} Monaten ist Schluss. Beziehung {{br}}, Stabilität {{bs}}.', pi_wait: 'Aussitzen', pi_wait_s: 'Nichts zahlen und {{m}} Monate durchhalten.',
+  sit_pi: 'Handelssperre durch {{c}} bis {{date}}: {{n}} % weniger Einkommen.',
+  ev_pi_start: '{{c}} schließt seinen Markt für deine Waren.', ev_pi_over: '{{c}} öffnet seinen Markt wieder.', ev_pi_off: 'Die Handelssperre durch {{c}} ist hinfällig.', ev_pi_yield: 'Du lenkst ein, {{c}} hebt die Sperre auf.', ev_pi_route: 'Deine Händler finden neue Märkte.', ev_pi_back: 'Du sperrst jetzt auch Waren aus {{c}} aus.',
 };
 
 export const enFront: typeof deFront = {
@@ -650,4 +655,9 @@ export const enFront: typeof deFront = {
   sqa_bear: 'Endure it', sqa_bear_s: 'Costs nothing now, but you lose another {{x}} % of income until the end.', sqa_aid: 'Support businesses', sqa_aid_s: 'Costs {{v}} gold once, with no further losses.',
   sqa_let: 'Let it go', sqa_let_s: 'The pressure on {{c}} stays weaker.', sqa_buy: 'Buy the goods from {{h}}', sqa_buy_s: 'Costs {{v}} gold. The deliveries stop.', sqa_warn: 'Threaten {{h}}', sqa_warn_s: 'Threat {{th}}, relations suffer.', sqa_yes: '{{h}} will probably give in.', sqa_no: '{{h}} is too strong and will not comply.',
   ev_sq_start: 'The trade war against {{c}} begins.', ev_sq_join: '{{h}} joins the trade war against {{c}}.', ev_sq_hit: '{{c}} shuts out your goods.', ev_sq_leak: '{{h}} supplies {{c}} despite your embargo.', ev_sq_cowed: '{{h}} stops its deliveries to {{c}}.', ev_sq_defied: '{{h}} will not be intimidated.', ev_sq_won: '{{c}} gives in to your trade war.', ev_sq_stop: 'You end the trade war against {{c}}.', ev_sq_fail: 'The trade war against {{c}} has failed.', ev_sq_off: 'The trade war against {{c}} no longer matters.',
+  pi: 'Embargo by {{c}}', pi_t: '{{c}} bears you a grudge and closes its market to your goods. That costs you {{n}} % of your income for up to {{m}} months.',
+  pi_yield: 'Give in', pi_yield_s: 'Costs {{v}} gold, the embargo ends at once. Relations {{yr}}, stability {{ys}}.', pi_route: 'Find new markets', pi_route_s: 'Costs {{v}} gold and halves the losses.',
+  pi_back: 'Strike back', pi_back_s: '{{c}} loses too, you lose {{x}} % more. It ends after {{k}} months. Relations {{br}}, stability {{bs}}.', pi_wait: 'Sit it out', pi_wait_s: 'Pay nothing and hold out for {{m}} months.',
+  sit_pi: 'Embargo by {{c}} until {{date}}: {{n}} % less income.',
+  ev_pi_start: '{{c}} closes its market to your goods.', ev_pi_over: '{{c}} opens its market again.', ev_pi_off: 'The embargo by {{c}} no longer applies.', ev_pi_yield: 'You give in, {{c}} lifts the embargo.', ev_pi_route: 'Your merchants find new markets.', ev_pi_back: 'You now shut out goods from {{c}} too.',
 };

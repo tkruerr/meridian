@@ -13,6 +13,7 @@ function asks(e: GameEvent, p: number): boolean {
     case 'chance': return e.how === 'open';
     case 'massing': return e.on && e.to === p; // Karte zum Aufmarsch (loom.ts)
     case 'squeeze': return e.how === 'hit' || e.how === 'leak';
+    case 'pinch': return e.how === 'start';
     case 'peril': return e.how === 'start';
     case 'cold': return e.how === 'brink';
     case 'cabinet': return e.how === 'affair';

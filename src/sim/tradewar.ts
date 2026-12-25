@@ -48,7 +48,7 @@ export type SqueezeBlock = '' | 'none' | 'busy' | 'wait' | 'small' | 'friend' | 
 export function squeezeBlock(s: GameState, foe: number, aim?: SqueezeAim): SqueezeBlock {
   const p = s.player, k = s.countries[foe];
   if (!s.cities || p < 0 || foe === p || !k?.alive || !s.countries[p].alive || s.exile || atWar(s, p, foe)) return 'none';
-  if (s.squeeze) return 'busy';
+  if (s.squeeze || s.pinch) return 'busy';
   if ((s.squeezeNext ?? 0) > s.day) return 'wait';
   if (s.countries[p].overlord >= 0 || k.overlord >= 0) return 'vassal';
   if (linked(s, p, foe)) return 'friend';

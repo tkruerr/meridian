@@ -19,8 +19,8 @@ export function surplus(s: GameState, c: number, r: number): number {
 }
 const sanctioned = (s: GameState, c: number) => (s.resolutions ?? []).some((r) => r.kind === 'sanction' && r.target === c);
 
-/** Im Handelskrieg des Spielers ist zwischen beiden Märkten Schluss. */
-const cutOff = (s: GameState, a: number, b: number) => !!s.squeeze && ((a === s.player && b === s.squeeze.foe) || (b === s.player && a === s.squeeze.foe));
+/** In Handelskrieg und Handelssperre ist zwischen beiden Märkten Schluss. */
+const cutOff = (s: GameState, a: number, b: number) => [s.squeeze?.foe, s.pinch?.by].some((x) => x !== undefined && ((a === s.player && b === x) || (b === s.player && a === x)));
 
 export type TradeBlock = '' | 'war' | 'sanction' | 'have' | 'slots' | 'slotsOther' | 'relation' | 'supply' | 'demand' | 'imports';
 export function pactBlock(s: GameState, a: number, b: number): TradeBlock {
