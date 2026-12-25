@@ -15,7 +15,7 @@ import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front'
 import { STRIKES, WINDOWS, W_ICON, U_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
   CONTINENTS, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
-  goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
+  goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, buildBlock, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, pactBlock, pactSlots, pactsOf, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
@@ -1827,6 +1827,8 @@ function diploRows(c: number): string {
     if (k.alive) {
       const nature = k.aggression >= 0.75 ? 'warlike' : k.aggression <= 0.4 ? 'peaceful' : 'balanced';
       rows.push(`<dt title="${esc(t('natureHint'))}">${esc(t('nature'))}</dt><dd class="${nature === 'warlike' ? 'bad' : nature === 'peaceful' ? 'good' : ''}" title="${esc(t('natureHint'))}">${esc(t('nature_' + nature))}</dd>`);
+      const style = styleOf(s, c);
+      rows.push(`<dt title="${esc(t('styleHint'))}">${esc(t('style'))}</dt><dd title="${esc(t('styleTip_' + style))}">${esc(t('style_' + style))}</dd>`);
     }
     const st = k.overlord === p ? t('st_vassal') : s.countries[p].overlord === c ? t('st_overlord') : allied(s, p, c) ? t('st_ally')
       : k.overlord >= 0 ? t('st_vassalOf', { o: name(k.overlord) }) : '';

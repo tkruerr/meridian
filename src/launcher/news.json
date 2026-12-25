@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-styles",
+    "date": "2026-12-25",
+    "image": "air",
+    "title": {
+      "de": "Jeder Gegner spielt anders",
+      "en": "Every opponent plays differently"
+    },
+    "text": {
+      "de": "Eroberer, Händler, Festung oder Schattenmacht: Jedes Land hat jetzt einen Spielstil. Du siehst ihn im Länderfenster.",
+      "en": "Conqueror, trader, fortress or shadow power: every country now has a play style. You see it in the country window."
+    }
+  },
+  {
     "id": "2026-12-25-bots",
     "date": "2026-12-25",
     "image": "land",

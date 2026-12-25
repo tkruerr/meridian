@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { duels, scenario } from '../tools/arena';
 import { applyCommand, createGame, loadGame, saveGame, tick } from '../src/sim';
 import { DEFAULT_PARAMS } from '../src/sim/ai-params';
+import { STYLE_IDS, styled, styleOf } from '../src/sim/ai-style';
 import { warPlan } from '../src/sim/ai-war';
 import { atWar } from '../src/sim/state';
 import { blocTags } from '../src/sim/blocs';
@@ -69,5 +70,17 @@ describe('Bots', () => {
     expect(relation(s, id('US1'), id('CAN'))).toBeGreaterThanOrEqual(25);
     expect(relation(s, id('KOR'), id('PRK'))).toBeLessThanOrEqual(-40);
     expect(Math.abs(relation(e, id('KOR'), id('PRK')))).toBeLessThanOrEqual(20);
+  });
+
+  it('haben eigene Spielstile, die die ganze Partie gelten und auch zu ihrem Wesen passen', () => {
+    const s = createGame(scenario(), 5, { mode: 'modern' }), all = s.countries.map((c) => styleOf(s, c.id));
+    for (const x of STYLE_IDS) expect(all.filter((y) => y === x).length).toBeGreaterThan(s.countries.length / 15);
+    const other = createGame(scenario(), 6, { mode: 'modern' });
+    expect(other.countries.some((c) => styleOf(other, c.id) !== all[c.id])).toBe(true); // jede Partie verteilt neu
+    for (let d = 0; d < 30; d++) tick(s);
+    const l = loadGame(saveGame(s));
+    expect(l.countries.map((c) => styleOf(l, c.id))).toEqual(all);
+    s.countries.forEach((c, i) => { if (all[i] === 'conqueror') expect(c.aggression).toBeGreaterThan(0.45); });
+    for (const x of STYLE_IDS) for (const v of Object.values(styled(DEFAULT_PARAMS, x))) expect(Number.isFinite(v)).toBe(true);
   });
 });

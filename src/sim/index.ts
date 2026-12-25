@@ -23,6 +23,7 @@ export { REPLAY_INTERVAL, decodeReplayFrame, recordReplay, replayFrameAt, type R
 export { canSubsidize, subsidize, subsidyCost } from './subsidy';
 export { canChoose, dilemmaCost, dilemmaGain, type Dilemma, type DilemmaKind } from './dilemma';
 export { relBaseline } from './diplomacy';
+export { styleOf } from './ai-style';
 
 // Erweiterung: Städte, Forschung, Staat, Handel, Fernwaffen, Geheimdienst, Weltrat, Weltwunder, Missionen, Erfolge
 export { attachWorld } from './world';

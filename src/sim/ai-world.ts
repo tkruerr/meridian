@@ -1,6 +1,7 @@
 // KI für die erweiterten Systeme: Generäle, Handel, Flotte, Luftwaffe, Geheimdienst (Haushalt siehe ai-economy.ts).
 // Jede Entscheidung hängt an einer kleinen Chance je Nachdenken (alle 5 Tage), damit die KI billig und unberechenbar bleibt.
 
+import { STYLES, styleOf } from './ai-style';
 import { recruit, recruitCost } from './actions';
 import { citiesOf, harborCell, resPrice } from './cities';
 import { canPropose, propose } from './council';
@@ -59,7 +60,7 @@ export function aiExtra(s: GameState, id: number, enemies: number[]): void {
   if (war) aiStrikes(s, id, enemies);
 
   // Geheimdienst und Weltrat
-  if (rand(s) < 0.006 && c.treasury > 4 * spyCost(s, id)) espionage(s, id, enemies);
+  if (rand(s) < 0.004 * STYLES[styleOf(s, id)].spy && c.treasury > 4 * spyCost(s, id)) espionage(s, id, enemies);
   if (rand(s) < 0.0004 && !s.council) {
     const foe = st.neighbors.find((n) => s.countries[n].threat > 30 && relation(s, id, n) < -30);
     if (foe !== undefined && canPropose(s, id, 'sanction', foe)) propose(s, id, 'sanction', foe);

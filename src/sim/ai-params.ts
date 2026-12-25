@@ -1,6 +1,9 @@
 // Stellschrauben der KI. Die Startwerte wurden in vielen simulierten Partien trainiert (npm run ai:train):
 // Länder mit veränderten Werten spielen in derselben Welt gegen Länder mit den bisherigen, bessere Werte bleiben.
 
+import { styled, styleOf } from './ai-style';
+import type { GameState } from './types';
+
 export const AI_RANGES = {
   // Heer: Anteil des Einkommens, der in den Unterhalt von Armeen fließen darf
   armyPeace: [0.08, 0.5, 0.2],
@@ -82,4 +85,4 @@ export const SKILLS: readonly AiParams[] = [EASY, DEFAULT_PARAMS];
 /** Nur für Werkzeuge: andere Werte je Land, oder null für die eingefrorene alte KI. */
 let source: ((c: number) => AiParams | null) | null = null;
 export function setParamSource(f: typeof source): void { source = f; }
-export function paramsOf(s: { settings: { aiSkill?: number } }, c: number): AiParams | null { return source ? source(c) : SKILLS[s.settings.aiSkill ?? 1] ?? DEFAULT_PARAMS; }
+export function paramsOf(s: GameState, c: number): AiParams | null { return source ? source(c) : styled(SKILLS[s.settings.aiSkill ?? 1] ?? DEFAULT_PARAMS, styleOf(s, c)); }

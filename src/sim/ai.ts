@@ -6,6 +6,7 @@ import { annex, annexCost, canAnnex, canVassalize, aiAcceptsPeace, offerPeace, o
 import { aiDiplomacy, offerDue } from './ai-diplomacy';
 import { govern, raiseArmies, spend } from './ai-economy';
 import { DEFAULT_PARAMS, paramsOf, type AiParams } from './ai-params';
+import { STYLES, styleOf } from './ai-style';
 import { commandArmies, dropPlan, warPlan } from './ai-war';
 import { alliesOf, relation, vassalsOf } from './diplomacy';
 import { rand } from './rng';
@@ -72,7 +73,7 @@ function think(s: GameState, id: number, p: AiParams): void {
   if (enemiesOf(s, id).length === 0) {
     const oe = overextension(st.cells, st.occupied);
     const agg = c.aggression * s.settings.aiAggression * Math.max(0, 1 - oe / OVEREXTENSION_LIMIT) * (1 - (c.weary ?? 0));
-    if (!acted && c.overlord < 0 && s.day > WAR_GRACE_DAYS && warPlan(s, id, p, WAR_CHANCE * agg)) return;
+    if (!acted && c.overlord < 0 && s.day > WAR_GRACE_DAYS && warPlan(s, id, p, WAR_CHANCE * agg * STYLES[styleOf(s, id)].war)) return;
     if (s.cities) aiFront(s, id, [], p);
     // Frieden: heimkehren, wenn außerhalb des eigenen Landes
     let paths = 0;
@@ -102,7 +103,7 @@ function schemes(s: GameState, id: number, war: boolean): void {
     }
   }
   // Reiche Länder schüren Aufstände beim Erzfeind
-  if (rand(s) < 0.004 && c.treasury > 3 * inciteCost(s, id)) {
+  if (rand(s) < 0.003 * STYLES[styleOf(s, id)].spy && c.treasury > 3 * inciteCost(s, id)) {
     for (const n of st.neighbors) if (relation(s, id, n) <= -40 && canIncite(s, id, n)) { incite(s, id, n); break; }
   }
   if (war) return;
