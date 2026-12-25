@@ -38,6 +38,7 @@ export const SCN_EMPTY_LAND = 0xfffe;
 
 export interface Country {
   plan?: { target: number; cell: number; until: number; seen?: number }; // KI: vorbereiteter Krieg, Truppen sammeln sich bei cell
+  nextYield?: number; // frühester Spieltag für das nächste Angebot zur Unterwerfung (surrender.ts)
   nextPlea?: number; // frühester Spieltag für die nächste Bitte um Kriegshilfe (plea.ts)
   rival?: number; // KI: Erzrivale (rival.ts)
   id: number;
@@ -302,6 +303,7 @@ export type GameEvent =
   | { type: 'mission'; id: string; reward: string }
   | { type: 'insight'; tech: string }
   | { type: 'op'; by: number; op: OpId; target: number; n: number }
+  | { type: 'yieldAsk'; from: number; to: number } // ein geschlagener Gegner bietet dem Spieler die Unterwerfung an
   | { type: 'pleaAsk'; from: number; to: number; foe: number } // ein Verbündeter bittet den Spieler um Kriegshilfe
   | { type: 'rival'; from: number; to: number; on: boolean } // ein Bot erklärt den Spieler zum Erzrivalen oder legt die Rivalität bei
   | { type: 'massing'; from: number; to: number; on: boolean } // Bot sammelt Truppen an der Grenze oder bläst es ab
@@ -414,6 +416,7 @@ export interface GameState {
   missionSwap?: number; // ab diesem Tag lässt sich wieder eine Mission tauschen
   spaceWinner?: number; // Land, das als erstes die Mondbasis gebaut hat
   counters?: Record<string, number>; // Zähler des Spielers für Missionen und Erfolge
+  yieldAsk?: { from: number; until: number }; // ein geschlagener Gegner bietet die Unterwerfung an (surrender.ts)
   pleaAsk?: { from: number; foe: number; until: number }; // ein Verbündeter bittet den Spieler um Kriegshilfe (plea.ts)
   nextAsk?: number; // frühester Tag für die nächste solche Bitte
   tributeDemands?: { from: number; to: number; until: number }[]; // offene Forderungen an den Spieler

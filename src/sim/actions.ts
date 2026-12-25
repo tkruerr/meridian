@@ -83,6 +83,7 @@ import { lobby, propose, vote } from './council';
 import { setStance, startOp } from './front';
 import { chooseAmbition } from './ambition';
 import { answerPlea, plea } from './plea';
+import { answerYield, surrender } from './surrender';
 import { setOcc } from './occupation';
 import { setAid } from './crisis';
 import { swapMission } from './missions';
@@ -148,6 +149,8 @@ export type Command =
   | { t: 'incite'; target: number }
   | { t: 'subsidize'; target: number }
   | { t: 'answerPlea'; help: boolean }
+  | { t: 'surrender'; target: number }
+  | { t: 'answerYield'; yes: boolean }
   | { t: 'plea'; target: number; foe: number }
   | { t: 'showdown'; act: ShowdownAct }
   | { t: 'borrow' | 'lend'; target: number; size: number }
@@ -319,6 +322,10 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return incite(s, who, cmd.target);
     case 'answerPlea':
       return who === s.player && answerPlea(s, cmd.help);
+    case 'surrender':
+      return surrender(s, who, cmd.target);
+    case 'answerYield':
+      return who === s.player && answerYield(s, cmd.yes);
     case 'plea':
       return plea(s, who, cmd.target, cmd.foe);
     case 'showdown':

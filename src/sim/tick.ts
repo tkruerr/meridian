@@ -37,6 +37,7 @@ import { councilStep } from './council';
 import { inheritWonders, wonderStep } from './wonders';
 import { ambitionStep } from './ambition';
 import { pleaStep } from './plea';
+import { yieldStep } from './surrender';
 import { settleStep } from './occupation';
 import { crisisStep } from './crisis';
 import { exileStep, startExile } from './exile';
@@ -66,6 +67,7 @@ export function tick(s: GameState): void {
   if (s.cities) worldSteps(s);
   tributeStep(s);
   pleaStep(s);
+  yieldStep(s);
   if (s.cities) { treatyStep(s); ultimatumStep(s); }
   worldEventStep(s);
   dilemmaStep(s);

@@ -241,6 +241,8 @@ Verbündete stehen dir bei einem Angriff auf dich von selbst bei. In einen Krieg
 
 Bündnisse mit Bots halten nicht ewig: Nach drei Jahren prüfen sie einmal im Jahr, ob es noch einen gemeinsamen Gegner, eine alte Freundschaft oder eine Gefahr gibt. Wenn nicht, kündigen sie womöglich; danach gilt ein Jahr Waffenstillstand.
 
+Wer einen Krieg klar verliert, kann sich nach 20 Tagen unterwerfen: Er bekommt sein besetztes Kernland zurück und wird Vasall. Bots tun das auch untereinander und bieten es dir an; Erzrivalen und verhasste Eroberer lehnen ab.
+
 Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese Zahlen lassen sich durch Selbstspiel verbessern:
 
 - `npm run ai:arena` misst die Bots gegen die eingefrorene erste KI (`tools/legacy/`): Zweikämpfe ähnlich starker Nachbarn und ganze Welten, jeweils mit vertauschten Seiten als Rückspiel.
