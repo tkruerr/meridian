@@ -120,6 +120,7 @@ export type StrikeKind = 'air' | 'missile' | 'nuke';
 export type GeneralTrait = 'attack' | 'defence' | 'march' | 'siege' | 'morale';
 export type MotionKind = 'sanction' | 'aid' | 'freetrade' | 'science' | 'health' | 'disarm' | 'nonuke';
 
+export type CityRole = 'bulwark' | 'depot' | 'market' | 'campus' | 'meeting';
 export interface City {
   de: string;
   en: string;
@@ -127,6 +128,8 @@ export interface City {
   pop: number; // Tsd. Einwohner
   b: Partial<Record<BuildingId, number>>; // Stufen 1…3
   job?: { b: BuildingId; done: number }; // laufender Ausbau
+  role?: CityRole; // Aufgabe der Stadt, siehe role.ts
+  roleAt?: number; // Tag der Vergabe
 }
 
 export interface Trade {
@@ -271,6 +274,7 @@ export type GameEvent =
   | { type: 'victory'; won: boolean; goal: VictoryGoalType }
   | { type: 'tech'; country: number; tech: string }
   | { type: 'cityBuilt'; country: number; city: number; b: BuildingId; level: number }
+  | { type: 'roleTaken'; city: number; role: CityRole; from: number; by: number; gold: number }
   | { type: 'cityTaken'; city: number; from: number; by: number }
   | { type: 'wonder'; country: number; wonder: string; done: boolean }
   | { type: 'wonderLost'; country: number; wonder: string; by: number }

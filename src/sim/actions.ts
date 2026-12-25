@@ -54,7 +54,7 @@ import {
 import { cellDistance, neighbor } from './grid';
 import { NAVAL, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
-import type { Army, BuildingId, CourseId, GameState, GeneralTrait, LeagueFocus, MotionKind, OccId, OpId, ProjectId, Res, SpyOp, Stance, StrikeKind, UnitKind, War } from './types';
+import type { Army, BuildingId, CityRole, CourseId, GameState, GeneralTrait, LeagueFocus, MotionKind, OccId, OpId, ProjectId, Res, SpyOp, Stance, StrikeKind, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { acceptDeal, disarmed, proposeTreaty, type Clause } from './treaty';
 import { answerUltimatum, sendUltimatum } from './ultimatum';
@@ -62,6 +62,7 @@ import { answerTribute, demandTribute } from './tribute';
 import { incite } from './revolt';
 import { subsidize } from './subsidy';
 import { resolveDilemma } from './dilemma';
+import { dropRole, setRole } from './role';
 import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
 import { bump } from './counters';
 import { mods } from './mods';
@@ -124,6 +125,7 @@ export type Command =
   | { t: 'league' | 'leagueFocus'; focus: LeagueFocus }
   | { t: 'leagueInvite' | 'leagueJoin' | 'unite'; target: number }
   | { t: 'leagueFund' | 'leagueQuit' }
+  | { t: 'role'; city: number; role: CityRole | '' }
   | { t: 'protect' | 'unprotect'; target: number }
   | { t: 'stance'; ids: number[]; stance: Stance | '' }
   | { t: 'op'; op: OpId; ids?: number[]; target?: number }
@@ -166,6 +168,8 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return setCourse(s, who, cmd.id);
     case 'city':
       return !!s.cities?.[cmd.city] && buildInCity(s, who, cmd.city, cmd.b);
+    case 'role':
+      return cmd.role ? setRole(s, who, cmd.city, cmd.role) : dropRole(s, who, cmd.city);
     case 'general': {
       const ok = appoint(s, who, cmd.id, cmd.trait);
       if (ok && who === s.player) bump(s, 'generals');

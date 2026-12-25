@@ -4,6 +4,7 @@ import { ARMY_SIZE } from './balance';
 import { supplyRatio } from './cities';
 import { ART_VS_DIG, digCover, frontAttack, frontSpeed, frontTaken } from './front';
 import { mods } from './mods';
+import { bulwarkCover } from './role';
 import { rand } from './rng';
 import type { Army, Continent, GameState, GeneralTrait, UnitKind } from './types';
 
@@ -79,6 +80,7 @@ export function attackFactor(s: GameState, a: Army): number {
 export function damageTaken(s: GameState, a: Army): number {
   const m = mods(s, a.owner);
   let f = 1 / (unit(a).def * Math.max(0.3, 1 + m.def + genBonus(a, 'defence')));
+  if (a.kind !== 'fleet') f *= bulwarkCover(s, a);
   if (s.relief && a.kind !== 'fleet') f *= 1 - RELIEF_DEF[s.relief[a.cell]] * (a.kind === 'mtn' && s.relief[a.cell] === 1 ? 1.6 : 1);
   return f * frontTaken(a);
 }

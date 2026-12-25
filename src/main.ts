@@ -138,7 +138,7 @@ let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-25h';
+const NEWS_ID = '2026-12-25i';
 const NEWS = ['newsBots', 'newsMap', 'newsArt', 'newsLook', ...Array.from({ length: 9 }, (_, i) => 'news' + i)];
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
@@ -367,6 +367,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'annexed': key = 'ev_annexed'; ids = { v: e.vassal, o: e.overlord }; cls = e.overlord === p ? 'good' : ''; break;
       case 'tech': if (e.country === p) { key = 'ev_tech'; keys = { tech: 'tech_' + e.tech }; cls = 'good'; } break;
       case 'cityBuilt': if (e.country === p) { key = 'ev_cityBuilt'; keys = { b: 'b_' + e.b }; raw = { n: String(e.level), city: `city:${e.city}` }; cls = 'good'; } break;
+      case 'roleTaken': if (e.by === p || e.from === p) { key = e.by === p ? 'ev_roleTaken' : 'ev_roleLost'; keys = { r: 'ro_' + e.role }; ids = { by: e.by }; raw = { city: `city:${e.city}`, v: fmt(e.gold) }; cls = e.by === p ? 'good' : 'bad'; } break;
       case 'cityTaken': if (e.by === p || e.from === p) { key = e.by === p ? 'ev_cityTaken' : 'ev_cityLost'; ids = { by: e.by }; raw = { city: `city:${e.city}` }; cls = e.by === p ? 'good' : 'bad'; } break;
       case 'wonder': key = e.done ? 'ev_wonderDone' : 'ev_wonderStart'; ids = { c: e.country }; keys = { w: 'wo_' + e.wonder }; cls = e.country === p ? 'good' : ''; break;
       case 'wonderLost': if (e.country === p) { key = 'ev_wonderLost'; ids = { by: e.by }; keys = { w: 'wo_' + e.wonder }; cls = 'bad'; } break;
@@ -1316,7 +1317,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'tribute': return (e.from === p || e.to === p) && e.paid;
     case 'project': return e.country === p && e.done;
     case 'wonder': return e.country === p && e.done;
-    case 'cityTaken': return e.by === p || e.from === p;
+    case 'cityTaken': case 'roleTaken': return e.by === p || e.from === p;
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
