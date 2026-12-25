@@ -6,6 +6,7 @@ import '@fontsource/barlow-semi-condensed/latin-ext-400.css';
 import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
+import { stabTarget } from './sim';
 import { cellDistance } from './sim/grid';
 import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
@@ -31,6 +32,7 @@ import { ASK_GAPS } from './sim/pace';
 import { ringSituation } from './ui/ring';
 import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
 import { bestBuild, bestPact, bestTarget, neighborRisk } from './ui/advice';
+import { buyRemedy, calmRemedy, purseRemedy } from './ui/remedy';
 import { lineKey, pickLines, unhushed } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
@@ -903,7 +905,7 @@ function bindInput() {
     if (mark) { audio.play('click'); act('goCell', Number(mark.dataset.v)); return; }
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
-    if (b.dataset.cmd) { runCommand(JSON.parse(b.dataset.cmd) as Command); return; }
+    if (b.dataset.cmd) { const c = JSON.parse(b.dataset.cmd) as Command | Command[]; for (const x of Array.isArray(c) ? c : [c]) runCommand(x); return; }
     const a = b.dataset.a!, v = Number(b.dataset.v);
     if (!OWN_SOUND.has(a)) audio.play('click');
     // Knöpfe mit Seite schlagen das Fenster genau dort auf, statt es beim zweiten Druck zu schließen
@@ -2131,7 +2133,7 @@ function unrestHint(c: number): string {
 let moreSit = false; // ganze Liste der Lage zeigen
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number; raise?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
+  const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number; raise?: number; fix?: Command[] }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   const short = shortArmies(s);
   if (short) items.push({ cls: 'bad', text: t(short === 1 ? 'sit_short1' : 'sit_shortN', { n: short, foe: fmt(foeMen(s)), own: fmt(s.stats[p].armyStrength) }), raise: short });
@@ -2142,21 +2144,29 @@ function situation(): string {
   }
   const we = s.worldEvent;
   if (we) items.push({ cls: we.kind === 'boom' || we.kind === 'breakthrough' ? 'good' : 'bad', text: t('sit_world_' + we.kind, { cont: we.continent ? t('cont_' + we.continent) : '', date: fdate(we.until) }) + (we.answer && we.answer !== 'none' ? ` ${t('awDone', { a: t(`aw_${we.kind}_${we.answer}`) })}` : '') });
-  if (k.treasury < 0) items.push({ cls: 'bad', text: t('sit_broke') });
-  else if (st.upkeep > st.income) items.push({ cls: 'bad', text: t('sit_loss', { v: fmt(st.upkeep - st.income) }) });
+  const purse = k.treasury < 0 || st.upkeep >= 0.85 * st.income ? purseRemedy(s, p) : null;
+  const heal = purse ? ` ${t(purse.id === 'rest' ? (purse.n === 1 ? 'fix_rest1' : 'fix_rest') : 'fix_raise', { n: purse.n, v: purse.v })}` : '', fix = purse?.cmds;
+  if (k.treasury < 0) items.push({ cls: 'bad', text: t('sit_broke') + heal, fix });
+  else if (st.upkeep > st.income) items.push({ cls: 'bad', text: t('sit_loss', { v: fmt(st.upkeep - st.income) }) + heal, fix });
   // Fast das ganze Einkommen geht für den Unterhalt drauf, obwohl Frieden herrscht: auflösen spart Gold.
-  else if (st.income > 0 && st.upkeep >= 0.85 * st.income && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'bad', text: t('sit_upkeep', { pct: Math.round((st.upkeep / st.income) * 100) }) });
+  else if (st.income > 0 && st.upkeep >= 0.85 * st.income && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'bad', text: t(purse?.id === 'rest' ? 'sit_upkeep2' : 'sit_upkeep', { pct: Math.round((st.upkeep / st.income) * 100) }) + heal, fix });
   if (s.cities) {
     if (s.council && !s.council.vote) items.push({ cls: 'good', text: t('sit_council'), w: 'council' });
     if (!k.research && (k.techs?.length ?? 0) < 32) items.push({ cls: 'good', text: t('sit_research'), w: 'research' });
-    if ((k.stab ?? 60) < 40) items.push({ cls: 'bad', text: t('sit_stab', { v: Math.round(k.stab ?? 60) }), w: 'state' });
+    if ((k.stab ?? 60) < 40) {
+      const calm = calmRemedy(s, p), v = Math.round(k.stab ?? 60);
+      items.push({ cls: 'bad', text: calm ? `${t('sit_stab2', { v })} ${t('fix_' + calm.id, { v: calm.v, g: fmt(calm.cost) })}` : t(stabTarget(s, p).value >= 55 ? 'sit_stab3' : 'sit_stab', { v }), w: 'state', fix: calm?.cmds });
+    }
     const short = ([0, 1, 2] as Res[]).filter((r) => surplus(s, p, r) < 0);
-    if (short.length) items.push({ cls: 'bad', text: t('sit_short', { r: short.map((r) => t('res_' + r)).join(', ') }), w: 'trade' });
+    if (short.length) {
+      const buy = buyRemedy(s, p), r = short.map((r) => t('res_' + r)).join(', ');
+      items.push({ cls: 'bad', text: buy ? `${t('sit_short2', { r })} ${t(buy.n === 1 ? 'fix_buy1' : 'fix_buy', { n: buy.n, g: fmt(buy.cost) })}` : t('sit_short', { r }), w: 'trade', fix: buy?.cmds });
+    }
     if (k.prey) items.push({ cls: 'good', text: t('sit_prey', { v: fmt(k.prey) }) });
     if ((k.blockade ?? 0) > 0.02) items.push({ cls: 'bad', text: t('blockaded', { v: Math.round(k.blockade! * 100) }), w: 'military' });
   }
   if (k.threat >= THREAT_COALITION - 10) items.push({ cls: 'bad', text: t('sit_threat', { n: Math.round(k.threat), max: THREAT_COALITION }) });
-  if ((k.weary ?? 0) >= 0.5) items.push({ cls: 'bad', text: t('sit_weary', { n: Math.round((k.weary ?? 0) * 100) }) });
+  if ((k.weary ?? 0) >= 0.5) items.push({ cls: 'bad', text: canRally(s, p) ? `${t('sit_weary2', { n: Math.round((k.weary ?? 0) * 100) })} ${t('fix_weary', { g: fmt(rallyCost(s, p)) })}` : t('sit_weary', { n: Math.round((k.weary ?? 0) * 100) }), fix: canRally(s, p) ? [{ t: 'rally' }] : undefined });
   // Wer hält Kernland, ohne dass Krieg herrscht? Zurückholen geht nur mit einem neuen Krieg.
   const lost = new Map<number, number>();
   for (let j = 0; j < s.landCells.length; j++) { const i = s.landCells[j], o = s.owner[i]; if (s.core[i] === p && o !== p && o < s.countries.length && !atWar(s, p, o)) lost.set(o, (lost.get(o) ?? 0) + 1); }
@@ -2232,9 +2242,9 @@ function situation(): string {
   const { list, rest } = pickLines(open, moreSit);
   const rows = list.map((x) => {
     const sign = x.c !== undefined ? flagHtml(s.countries[x.c]) : icon(x.a !== undefined || x.raise ? 'Shield' : x.w ? (W_ICON[x.w] as keyof typeof ICONS) : 'Lightbulb');
-    const act = x.raise ? ['raise', x.raise] : x.city !== undefined ? ['toCity', x.city] : x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;
+    const act = x.fix ? null : x.raise ? ['raise', x.raise] : x.city !== undefined ? ['toCity', x.city] : x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;
     const body = `${sign}<span>${esc(x.text)}</span>`;
-    return `<li class="${x.cls}">${act ? `<button class="link" data-a="${act[0]}" data-v="${act[1]}"${act[0] === 'win' ? ` data-p="${x.pg ?? ''}"` : ''}>${body}</button>` : body}${x.cls === 'good' ? `<button class="hush" data-cmd="${esc(JSON.stringify({ t: 'hush', key: lineKey(x) }))}" aria-label="${esc(t('sit_hush'))}" title="${esc(t('sit_hush'))}">${icon('X')}</button>` : ''}</li>`;
+    return `<li class="${x.cls}">${x.fix ? `<button class="link" data-cmd="${esc(JSON.stringify(x.fix))}">${body}</button>` : act ? `<button class="link" data-a="${act[0]}" data-v="${act[1]}"${act[0] === 'win' ? ` data-p="${x.pg ?? ''}"` : ''}>${body}</button>` : body}${x.cls === 'good' ? `<button class="hush" data-cmd="${esc(JSON.stringify({ t: 'hush', key: lineKey(x) }))}" aria-label="${esc(t('sit_hush'))}" title="${esc(t('sit_hush'))}">${icon('X')}</button>` : ''}</li>`;
   }).join('');
   return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2><ul class="sit">${rows}</ul>${rest ? `<button class="link more" data-a="moreSit" aria-expanded="${moreSit}">${esc(moreSit ? t('sit_less') : t(rest === 1 ? 'sit_more1' : 'sit_more', { n: rest }))}</button>` : ''}${hidden ? `<button class="link more" data-cmd="${esc(JSON.stringify({ t: 'hush', key: '' }))}">${esc(t(hidden === 1 ? 'sit_back1' : 'sit_back', { n: hidden }))}</button>` : ''}`;
 }
