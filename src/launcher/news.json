@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-fragenabstand",
+    "date": "2026-12-25",
+    "image": "sea",
+    "title": {
+      "de": "Mehr Ruhe zwischen den Entscheidungen",
+      "en": "More calm between decisions"
+    },
+    "text": {
+      "de": "Fragen kommen nicht mehr im Pulk. In den Einstellungen wählst du, ob du selten, normal oder oft gefragt wirst.",
+      "en": "Questions no longer arrive in bunches. In the settings you choose whether to be asked rarely, normally or often."
+    }
+  },
+  {
     "id": "2026-12-25-suedpol",
     "date": "2026-12-25",
     "image": "ice",
