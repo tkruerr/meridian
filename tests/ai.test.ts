@@ -14,7 +14,7 @@ import { blocTags } from '../src/sim/blocs';
 import type { Country } from '../src/sim/types';
 import { updateStats } from '../src/sim/state';
 import { contain, power } from '../src/sim/ai-diplomacy';
-import { guarantees, relBaseline, relation } from '../src/sim';
+import { guarantees, relBaseline, relation, rumpLand } from '../src/sim';
 
 describe('Bots', () => {
   it('gewinnen Zweikämpfe gegen die erste KI deutlich', () => {
@@ -126,21 +126,23 @@ describe('Bots', () => {
     openWar(s, de, p);
     const w = s.wars[0];
     for (const a of s.armies) if (a.owner === p) a.strength = 100;
-    let left = Math.round(s.stats[p].cells * 0.6); // Deutschland hat den Westen schon besetzt
+    let left = s.stats[p].cells - 12, size = s.stats[p].cells; // Deutschland hat fast alles besetzt
     for (const i of [...s.landCells].filter((x) => s.owner[x] === p && x !== s.countries[p].capital).sort((a, b) => (a % s.W) - (b % s.W))) if (left-- > 0) { s.owner[i] = de; w.takenA++; }
     s.ownerVersion++; updateStats(s);
-    s.day += 60; w.lastOffer = s.day - 50; // die Unterwerfung wurde vor 50 Tagen gefordert
+    s.day += 60; w.lastOffer = s.day - 12; // die Unterwerfung wurde vor 12 Tagen gefordert
     let offers = 0;
     for (let d = 0; d < 12 && !offers; d++) { tick(s); offers += s.events.filter((e) => e.type === 'peaceOffer' && e.from === de && e.to === p).length; }
     expect(offers).toBe(1);
     expect(w.terms).toBe(true);
     expect(w.deal!.by).toBe(de);
     expect(w.deal!.list.length).toBeGreaterThan(0);
+    expect(w.deal!.list).not.toContain('border'); // wer Land zurückgibt, verlangt keines
+    expect(rumpLand(s, de).length).toBeGreaterThan(0);
     expect(applyCommand(s, p, { t: 'acceptPeace', target: de })).toBe(true);
     expect(atWar(s, de, p)).toBe(false);
     expect(s.countries[p].alive).toBe(true);
     expect(s.countries[p].overlord).toBe(-1);
-    expect(s.stats[p].cells).toBeGreaterThan(50); // das unbesetzte Land bleibt
+    expect(s.stats[p].cells).toBeGreaterThanOrEqual(Math.floor(size / 3)); // ein Drittel des Landes bleibt
   });
 
   it('ist der Sammelplatz unerreichbar, wird das Ziel vorerst vergessen', () => {

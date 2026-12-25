@@ -270,7 +270,7 @@ export interface War {
   cellsB0: number;
   capA0?: number; // Hauptstadt-Zelle zu Kriegsbeginn (fehlt in alten Spielständen)
   capB0?: number;
-  deal?: { from: number; by: number; list: string[] }; // Friedensvertrag, den `from` dem Spieler anbietet (siehe treaty.ts)
+  deal?: { from: number; by: number; list: string[]; rump?: true }; // Friedensvertrag, den `from` dem Spieler anbietet (siehe treaty.ts)
   lastOffer: number; // Tag des letzten KI-Friedensangebots an den Spieler
   terms?: true; // hat dem Spieler nach abgelehnter Unterwerfung schon harte Bedingungen gestellt (ai.ts)
 }

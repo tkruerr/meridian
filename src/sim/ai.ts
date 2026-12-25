@@ -14,7 +14,7 @@ import { STYLES, styleOf } from './ai-style';
 import { commandArmies, dropPlan, warPlan, calmStep } from './ai-war';
 import { alliesOf, relation, vassalsOf } from './diplomacy';
 import { rand } from './rng';
-import { aiTreaty } from './treaty';
+import { aiTreaty, rumpLand } from './treaty';
 import { canDemandTribute, demandTribute, tributeAnswer } from './tribute';
 import { canIncite, incite, inciteCost } from './revolt';
 import { canSubsidize, subsidize, subsidyCost } from './subsidy';
@@ -42,16 +42,20 @@ export function aiStep(s: GameState): void {
   }
 }
 
-const HARSH_AFTER = 45, HARSH_AGGR = 0.9;
+const HARSH_AFTER = 10, HARSH_AGGR = 0.9;
 /**
  * Letztes Angebot vor dem Untergang: Hat der Spieler die Unterwerfung abgelehnt, verlangt der Sieger einmal harte
- * Bedingungen (Land, Gold, Technik) und lässt ihn dafür am Leben. Die Angriffslustigsten verzichten darauf.
+ * Bedingungen (Gold, Technik, Abrüstung) und lässt ihm dafür ein Drittel des Landes. Die Angriffslustigsten verzichten darauf.
  */
 function harshTerms(s: GameState, w: War, id: number): boolean {
   if (w.terms || w.lastOffer <= w.start || s.day - w.lastOffer < HARSH_AFTER || s.countries[id].aggression >= HARSH_AGGR) return false;
   if (warScore(s, w, id) < VASSAL_DEMAND_SCORE) return false;
   w.terms = true;
-  return aiTreaty(s, id, s.player);
+  if (!aiTreaty(s, id, s.player) || !w.deal) return false;
+  w.deal.rump = true;
+  // Wer Land zurückgibt, verlangt nicht gleichzeitig welches
+  if (rumpLand(s, id).length) w.deal.list = w.deal.list.filter((c) => c !== 'border' && !c.startsWith('city'));
+  return true;
 }
 
 function think(s: GameState, id: number, p: AiParams): void {

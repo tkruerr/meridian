@@ -260,8 +260,30 @@ export function offeredDeal(s: GameState, from: number): { by: number; on: numbe
   return { by: d.by, on, list: d.list.filter((c) => clauseCost(s, d.by, on, c) >= 0) };
 }
 
+export const RUMP_SHARE = 1 / 3;
+/**
+ * Harter Friede: Land, das der Sieger zurückgibt, damit dem Verlierer ein Drittel seines Landes bleibt. Es sind
+ * die besetzten Kerngebiete, die seiner Hauptstadt am nächsten liegen.
+ */
+export function rumpLand(s: GameState, from: number): number[] {
+  const p = s.player, w = findWar(s, p, from);
+  if (!w?.deal?.rump || w.deal.from !== from) return [];
+  const need = Math.ceil((w.a === p ? w.cellsA0 : w.cellsB0) * RUMP_SHARE) - s.stats[p].cells;
+  if (need <= 0) return [];
+  const cap = s.countries[p].capital;
+  return [...s.landCells].filter((i) => s.owner[i] === from && s.core[i] === p)
+    .map((i) => [cellDistance(i, cap, s.W), i]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).slice(0, need).map((x) => x[1]);
+}
+
 export function acceptDeal(s: GameState, from: number): void {
-  const d = offeredDeal(s, from);
+  const d = offeredDeal(s, from), back = rumpLand(s, from);
+  if (back.length) {
+    for (const i of back) s.owner[i] = s.player;
+    noteLand(s, s.player, from, back.length);
+    s.ownerVersion++;
+    updateStats(s);
+    updateGeography(s);
+  }
   signTreaty(s, d.by, d.on, d.list);
 }
 
