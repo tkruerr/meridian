@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { bubbleBlock, bubbleOn, bubbleSigns, captiveBlock, captiveOpen, blowNeed, rumorChance, wedgeBlock, wedgeCost, pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
+import { convoyBlock, convoyFleets, convoyOpen, convoyPay, convoyRisk, laneOdds, bubbleBlock, bubbleOn, bubbleSigns, captiveBlock, captiveOpen, blowNeed, rumorChance, wedgeBlock, wedgeCost, pinchBlock, pinchOpen, perilBlock, perilMen, perilOpen, reliefFor, crisisBlock, crisisOpen, loomBlock, loomFoe, loomHolds, aiAcceptsPeace, findWar, clashOpen, clashSides, flankChance, affairOpen, candidates, openPost, needOpen, homeShare, captureOpen, openingDue, raceRival, plunderGold, afterOpen, afterOutcome, aimAsk, aimOptions, challengeDef, challengeStars, goalProgress, startChallenge, BUILDINGS, PROJECTS, TECHS, ambitionProgress, applyCommand, atWar, buildBlock, canDeclareWar, canInvest, canRally, citiesOf, clauseOptions, createGame, enemiesOf, EXILE_RISE, occupier, occupierTroops, leagueOf, unionBlock, allianceAnswer, relation, isGive, ranking, recruitCost, shieldOffers, tick, treatyRest, treatyBudget, ultimatumAnswer, ultimatumOptions, type Clause } from '../src/sim';
 import { defensePower, power } from '../src/sim/ai-diplomacy';
 
 it('Partie', () => {
@@ -107,6 +107,11 @@ it('Partie', () => {
       const w = s.wedge, act = (process.env.WEDGE as 'buy') ?? (['buy', 'rumor', 'blow'] as const).find((a) => !wedgeBlock(s, a))!;
       out.push(`  Tag ${d}: Mehrfrontenkrieg, ${foes.length} Gegner, ${s.countries[w.foe].tag} an der Seite von ${s.countries[w.lead].tag}, Gold ${wedgeCost(s, 'buy').toFixed(0)} von ${k.treasury.toFixed(0)}, Gerücht ${rumorChance(s)}, Schlachten ${blowNeed(s)} → ${act} ${do_({ t: 'wedge', act })}`);
     }
+    if (convoyOpen(s)) {
+      const x = s.convoy!, best = x.side === 'own' ? (['direct', 'detour', 'escort', 'home'] as const).filter((a) => !convoyBlock(s, a)).sort((a, b) => convoyPay(s, b) * (1 - convoyRisk(s, b)) - convoyPay(s, a) * (1 - convoyRisk(s, a)))[0] : (`lane${laneOdds(s).indexOf(Math.max(...laneOdds(s)))}` as 'lane0');
+      out.push(`  Tag ${d}: Geleitzug ${x.side} ${s.countries[x.foe].tag}, Wert ${x.gold.toFixed(1)}, Flotten ${convoyFleets(s)}, Gefahr ${convoyRisk(s).toFixed(2)} → ${best} ${do_({ t: 'convoy', act: best })}`);
+    }
+    for (const e of s.events) if (e.type === 'convoy' && e.by && e.how !== 'sail') out.push(`  Tag ${s.day}: Geleitzug ${e.by} ${e.how} ${(e.gold ?? 0).toFixed(1)}`);
     if (bubbleOn(s)) {
       const x = s.bubble!;
       if (!x.parts && !x.back && !bubbleBlock(s, 'buy') && process.env.BUBBLE !== 'no' && d % 5 === 0 && s.day - x.from < 60) out.push(`  Tag ${d}: Börse ${x.idea} gekauft bei ${x.price.toFixed(2)} ${do_({ t: 'bubble', act: 'buy' })}`);

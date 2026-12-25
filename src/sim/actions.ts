@@ -79,11 +79,12 @@ import { actCold, meetCrisis } from './cold';
 import { meetLoom } from './loom';
 import { meetPeril } from './peril';
 import { meetPinch } from './pinch';
+import { meetConvoy } from './convoy';
 import { meetBubble } from './bubble';
 import { meetCaptive } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
+import type { AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -184,6 +185,7 @@ export type Command =
   | { t: 'peril'; act: PerilAct }
   | { t: 'pinch'; act: PinchAct }
   | { t: 'bubble'; act: BubbleAct }
+  | { t: 'convoy'; act: ConvoyAct | 'none' }
   | { t: 'captive'; act: CaptiveAct }
   | { t: 'wedge'; act: WedgeAct | 'none' }
   | { t: 'squeeze'; target: number; aim: SqueezeAim }
@@ -297,6 +299,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'squeeze': return who === s.player && startSqueeze(s, cmd.target, cmd.aim);
     case 'squeezeAct': return who === s.player && squeezeAct(s, cmd.act);
     case 'squeezeAnswer': return who === s.player && answerSqueeze(s, cmd.id);
+    case 'convoy': return who === s.player && meetConvoy(s, cmd.act);
     case 'bubble': return who === s.player && meetBubble(s, cmd.act);
     case 'captive': return who === s.player && meetCaptive(s, cmd.act);
     case 'wedge': return who === s.player && meetWedge(s, cmd.act);
