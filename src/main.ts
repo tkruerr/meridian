@@ -9,7 +9,7 @@ import type { AllianceAnswer } from './sim';
 import { cellDistance } from './sim/grid';
 import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
-import { cityThumb, cityView } from './ui/cityview';
+import { cityView } from './ui/cityview';
 import { posts } from './ui/staff';
 import { dusty, snowy } from './ui/season';
 import { plotCardHtml } from './ui/plot';
@@ -67,7 +67,7 @@ import { offerMap, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFir
 import { goalSituation } from './ui/goals';
 import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
-import { A_ICON, STRIKES, fxText, WINDOWS, W_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
+import { A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
   CONTINENTS, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
@@ -1858,7 +1858,7 @@ function titleScreen(): string {
     ${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, date: fdateIso, flag: (tag) => { const k = s.countries.find((x) => x.tag === tag); return k ? flagHtml(k, 'big') : ''; } }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${NEWS.map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul></div>` : ''}`;
 }
 
-const capitalThumb = (c: number): string => { const i = c < 0 ? -1 : s.cities?.findIndex((x) => x.cell === s.countries[c].capital) ?? -1; return i < 0 ? '' : cityThumb(s.cities![i], harborCell(s, i) >= 0, { snow: snowy(s, s.cities![i].cell) }); };
+const capitalThumb = (c: number): string => (c < 0 || !s.cities ? '' : capitalPic(s, c));
 const pickRow = (i: number): string => `<li><button data-a="pick" data-v="${i}">${capitalThumb(i)}${flagHtml(s.countries[i], 'big')}<b>${esc(name(i))}</b><small>${esc(fmt(s.stats[i].pop))}<br>${esc(t('perDay', { v: fmt(s.stats[i].income) }))}</small></button></li>`;
 
 /** Ländersuche der Länderwahl: tauscht nur die Liste aus, damit das Suchfeld den Fokus behält. Akzente und Groß- und Kleinschreibung zählen nicht. */

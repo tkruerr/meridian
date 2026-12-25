@@ -19,6 +19,7 @@ import { rolePick, roleSummary, roleTag } from './role';
 import { artHtml, headArt, missionHtml, planHtml, techHtml } from './art';
 import { plenaryHtml } from './plenary';
 import { cityThumb, cityView } from './cityview';
+import { seatOf } from './seat';
 import { snowy } from './season';
 import { flagHtml } from './flags';
 import {
@@ -280,10 +281,10 @@ function military(c: WinCtx): Paged {
 
 // ---------- Geheimdienst ----------
 
-/** Kleines Bild der Hauptstadt eines Landes. */
+/** Kleines Bild der Hauptstadt eines Landes, ohne Stadt ein Dorf. */
 export function capitalPic(s: GameState, x: number): string {
-  const i = s.cities?.findIndex((q) => q.cell === s.countries[x].capital) ?? -1;
-  return i < 0 ? '' : cityThumb(s.cities![i], harborCell(s, i) >= 0, { snow: snowy(s, s.cities![i].cell) });
+  const i = seatOf(s, x);
+  return i < 0 ? artHtml('farm') : cityThumb(s.cities![i], harborCell(s, i) >= 0, { snow: snowy(s, s.cities![i].cell) });
 }
 
 function spy(c: WinCtx): string {
