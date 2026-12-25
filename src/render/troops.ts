@@ -58,13 +58,30 @@ const transport: Draw = (g, x, y, u, f, color, step) => {
   g.rect(x - (f > 0 ? 8.6 : -4) * u, y - 10 * u, 4.6 * u, 6 * u).fill({ color: IVORY }).stroke({ color: INK, width: 0.8 * u }); g.rect(x - (f > 0 ? 7.8 : -4.8) * u, y - 8.8 * u, 3 * u, 1.2 * u).fill({ color: INK });
   g.poly([x - 10.6 * f * u, y - 4.2 * u, x + 11.4 * f * u, y - 5 * u, x + 9 * f * u, y, x - 9 * f * u, y]).fill({ color: STEEL }).stroke({ color: INK, width: 0.9 * u });
 };
+/** Landungsboot kurz vor dem Strand: flacher Kasten mit Bugklappe, darin die Helme der Truppe. */
+const barge: Draw = (g, x, y, u, f, color, step) => {
+  wake(g, x, y, u, f, 7.5, step);
+  for (const d of [-3, -0.4, 2.2]) g.rect(x + (d - 0.9) * u, y - 5 * u, 1.8 * u, 2 * u).fill({ color }).circle(x + d * u, y - 5.6 * u, 1.35 * u).fill({ color: 0x3f4f45 }).stroke({ color: INK, width: 0.6 * u });
+  g.rect(x - (f > 0 ? 7 : -4.2) * u, y - 7.4 * u, 2.8 * u, 4 * u).fill({ color: IVORY }).stroke({ color: INK, width: 0.7 * u });
+  g.poly([x - 7.4 * f * u, y - 3.8 * u, x + 5 * f * u, y - 3.8 * u, x + 4.4 * f * u, y, x - 6.4 * f * u, y]).fill({ color: STEEL }).stroke({ color: INK, width: 0.9 * u });
+  g.moveTo(x + 4.4 * f * u, y - 0.4 * u).lineTo(x + 7.6 * f * u, y - 5.8 * u).stroke({ color: INK, width: 1.7 * u, cap: 'round' });
+};
 const KIND: Record<string, [Draw, number, number]> = { inf: [soldier, 8.6, 4], mtn: [alpine, 9.6, 4], tank: [tank, 19, 2], art: [gun, 17, 2], fleet: [ship, 27, 2] };
 
-const AFLOAT: [Draw, number, number] = [transport, 24, 2];
+const AFLOAT: [Draw, number, number] = [transport, 24, 2], LANDING: [Draw, number, number] = [barge, 16, 4];
+
+/** Wie eine Armee gerade unterwegs ist: zu Fuß, auf dem Transporter oder im Landungsboot. */
+export type Way = 'land' | 'sea' | 'landing';
+/** Vor dem Strand steigen die Truppen in Boote um, auf dem letzten Stück stehen sie schon am Ufer. */
+export function wayOf(a: Army, wet: (cell: number) => boolean): Way {
+  if (!wet(a.cell)) return 'land';
+  if (a.kind === 'fleet' || a.next < 0 || wet(a.next)) return 'sea';
+  return a.progress > 0.65 ? 'land' : 'landing';
+}
 
 /** Figuren neben dem Schild: volle Armeen zeigen mehr davon, im Gefecht stehen sie hinter dem Schild und blicken zum Gegner. */
-export function drawTroops(g: Graphics, a: Army, x: number, y: number, r: number, u: number, color: number, full: number, face: number, fighting: boolean, sea = false, lead = 1): void {
-  const aboard = sea && a.kind !== 'fleet', [draw, gap, most] = aboard ? AFLOAT : KIND[a.kind ?? 'inf'] ?? KIND.inf;
+export function drawTroops(g: Graphics, a: Army, x: number, y: number, r: number, u: number, color: number, full: number, face: number, fighting: boolean, way: Way = 'land', lead = 1): void {
+  const aboard = way !== 'land' && a.kind !== 'fleet', [draw, gap, most] = aboard ? (way === 'landing' ? LANDING : AFLOAT) : KIND[a.kind ?? 'inf'] ?? KIND.inf;
   const n = Math.max(1, Math.round(Math.min(1, a.strength / full) * most)), start = r * 1.6 + gap * 0.62 * u, marching = a.next >= 0;
   for (let i = 0; i < n; i++) {
     const side = fighting ? -face : i % 2 ? -lead : lead, row = fighting ? i : i >> 1;
