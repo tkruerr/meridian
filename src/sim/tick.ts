@@ -26,6 +26,7 @@ import { frontStep } from './front';
 import { DIRS8, neighbor } from './grid';
 import { cityStep, recordSupply, supplyRatio } from './cities';
 import { mods, refreshMods } from './mods';
+import { depotFactor, roleStep } from './role';
 import { researchStep } from './tech';
 import { STAB_INTERVAL, stabStep } from './realm';
 import { tradeStep } from './trade';
@@ -91,6 +92,7 @@ function worldSteps(s: GameState): void {
   settleStep(s);
   shieldStep(s);
   leagueStep(s);
+  roleStep(s);
 }
 
 export const HISTORY_INTERVAL = 30;
@@ -164,10 +166,11 @@ export function reinforceStep(s: GameState): void {
   const step = ARMY_SIZE * REINFORCE_PER_DAY;
   for (const a of s.armies) {
     if (a.strength >= ARMY_SIZE || a.battle || a.retreating || a.siege || a.cut) continue;
-    if (isFleet(a) ? !nearHome(s, a) : !isCore(s, a.cell, a.owner)) continue;
+    const depot = isFleet(a) ? 1 : depotFactor(s, a);
+    if (isFleet(a) ? !nearHome(s, a) : depot === 1 && !isCore(s, a.cell, a.owner)) continue;
     if (s.treaties && disarmed(s, a.owner)) continue;
     const c = s.countries[a.owner];
-    const men = Math.min(step, ARMY_SIZE - a.strength, c.manpower);
+    const men = Math.min(step * depot, ARMY_SIZE - a.strength, c.manpower);
     if (men < 1) continue;
     const cost = (men / 1000) * RECRUIT_COST_PER_1000 * c.costFactor * unit(a).cost;
     if (c.treasury < cost) continue;

@@ -3,7 +3,7 @@
 
 import { Application, Container, Graphics, Text } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { NONE, ARMY_SIZE, cityAt, type Army, type GameState, type StrikeKind } from '../sim';
+import { NONE, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type GameState, type StrikeKind } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { TerrainLayer } from './terrain';
@@ -275,6 +275,10 @@ export class MapView {
           const q = (c.pop >= 5000 ? 3 : 2.2) * u;
           const mine = o === s.player;
           const own = mine ? GOLD : IVORY;
+          if (mine && c.role && ROLE_RANGE[c.role]) {
+            const r = (ROLE_RANGE[c.role] + 0.5) * CELL, cos = Math.max(0.2, Math.cos((0.5 - (Math.floor(c.cell / W) + 0.5) / s.H) * Math.PI));
+            g.ellipse(x, y, r / cos, r).fill({ color: GOLD, alpha: 0.05 }).stroke({ color: GOLD, width: 1.2 * u, alpha: roleActive(s, c) ? 0.6 : 0.25 });
+          }
           if (vb) {
             if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) drawCityscape(g, c, x, y, u * Math.min(1.9, 0.85 + scale * 0.22), cap, own);
             continue;

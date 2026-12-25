@@ -2,6 +2,7 @@
 // Fortschritt; Ansiedeln kostet Einkommen und macht das Land schneller zum eigenen; Selbstverwaltung hält es ruhig.
 // Im Frieden wächst auch abgetretenes Land lebender Nachbarn langsam ins Reich hinein (settled je Zelle, 0…SETTLED).
 
+import { inRole, MEETING_SPEED } from './role';
 import { NONE, type GameState, type OccId } from './types';
 
 export const SETTLED = 240; // voll eingelebt: bei normaler Politik nach fünf Jahren Frieden
@@ -52,7 +53,7 @@ export function settleStep(s: GameState): void {
     if (o === c || o === NONE || c === NONE || !s.countries[c].alive) continue;
     if (s.warMatrix[o * n + c]) continue; // umkämpftes Land lebt sich nicht ein
     s.settled ??= new Uint8Array(s.W * s.H);
-    s.settled[i] = Math.min(SETTLED, s.settled[i] + step[o]);
+    s.settled[i] = Math.min(SETTLED, s.settled[i] + step[o] + (inRole(s, o, i, 'meeting') ? MEETING_SPEED : 0));
   }
 }
 
