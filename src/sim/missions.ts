@@ -22,6 +22,7 @@ export const MISSIONS: readonly Def[] = [
   { id: 'battles', reward: 'men', goal: (_s, _p, l) => 2 + l, now: (s) => counter(s, 'battles'), delta: true, when: (s) => s.day > 200 },
   { id: 'pocket', reward: 'men', goal: () => 1, now: (s) => counter(s, 'pockets'), delta: true, when: (s, p) => s.wars.some((w) => w.a === p || w.b === p) },
   { id: 'ops', reward: 'men', goal: (_s, _p, l) => 2 + l, now: (s) => counter(s, 'ops'), delta: true, when: (s, p) => s.wars.some((w) => w.a === p || w.b === p) },
+  { id: 'treaty', reward: 'gold', goal: () => 1, now: (s) => counter(s, 'treaties') + counter(s, 'ultimata'), delta: true, when: (s) => s.day > 200 },
   { id: 'cities', reward: 'gold', goal: (_s, _p, l) => 2 + l, now: (s) => counter(s, 'cities'), delta: true, when: (s) => s.day > 200 },
   { id: 'general', reward: 'men', goal: () => 1, now: (s) => counter(s, 'generals'), delta: true, when: (s, p) => s.armies.some((a) => a.owner === p && !a.gen) },
   { id: 'spy', reward: 'research', goal: () => 1, now: (s) => counter(s, 'spy'), delta: true },

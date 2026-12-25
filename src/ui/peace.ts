@@ -1,0 +1,108 @@
+// Oberfläche der Verträge: Friedensverhandlung im Krieg, Ultimatum im Frieden, laufende Vertragspflichten.
+// Die Auswahl der Klauseln lebt nur hier; erst „Vertrag vorlegen“ macht daraus einen Befehl.
+
+import { CLAIM_DAYS, DISARM_SHARE, REPAR_SHARE, TREATY_YEARS, ULT_DAYS, atWar, borderLand, cityLand, clauseCost, clauseGold, clauseOptions, clauseTech, isGive, massed, offeredDeal, treatyBudget, treatyRest, ultimatumAnswer, ultimatumBlock, ultimatumOptions, type Clause, type Command, type GameState } from '../sim';
+import { t } from './i18n';
+import type { WinCtx } from './windows';
+
+let draftFor = -1, draft: Clause[] = [], open = false;
+const pct = (v: number) => Math.round(v * 100);
+const plus = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+const cmd = (c: WinCtx, label: string, x: Command, off: boolean, tip: string, cls = '') => `<button class="${cls}" data-cmd="${c.esc(JSON.stringify(x))}" ${off ? 'disabled' : ''} title="${c.esc(tip)}">${label}</button>`;
+
+/** Klausel als Text. `full` nennt auch Beträge, die sich täglich ändern (nicht im Protokoll). */
+export function clauseText(c: Pick<WinCtx, 's' | 'name' | 'fmt' | 'lang'>, by: number, on: number, x: Clause, full = true): string {
+  const { s } = c, [k, a] = x.split(':'), i = Number(a);
+  if (k === 'city') return t('cl_city', { city: s.cities?.[i]?.[c.lang] ?? '?' });
+  if (k === 'free') return t('cl_free', { c: c.name(i) });
+  if (full && (k === 'gold' || k === 'pay')) return `${t('cl_' + k)} (${c.fmt(clauseGold(s, k === 'gold' ? on : by, on))})`;
+  if (full && k === 'tech') { const id = clauseTech(s, by, on); if (id) return `${t('cl_tech')}: ${t('tech_' + id)}`; }
+  return t('cl_' + k);
+}
+const clauseTip = (c: WinCtx, by: number, on: number, x: Clause) => t('cld_' + x.split(':')[0], { n: x === 'border' ? borderLand(c.s, by, on).length : x.startsWith('city') ? cityLand(c.s, by, on, Number(x.split(':')[1])).length : pct(REPAR_SHARE), y: TREATY_YEARS, m: pct(DISARM_SHARE) });
+
+/** Aufgeklappt steht die Verhandlung vor den übrigen Knöpfen, damit man nicht scrollen muss. */
+export const treatyFirst = (html: string, buttons: string): string[] => (open ? [html, buttons] : [buttons, html]);
+export function toggleTreaty(): void { open = !open; }
+/** Klausel an- oder abwählen; v ist ihr Platz in der Liste der möglichen Klauseln. */
+export function toggleClause(s: GameState, on: number, v: number): void {
+  if (draftFor !== on) { draftFor = on; draft = []; }
+  const x = clauseOptions(s, s.player, on)[v];
+  if (x) draft = draft.includes(x) ? draft.filter((y) => y !== x) : [...draft, x];
+}
+
+function treatyHtml(c: WinCtx, on: number): string {
+  const { s, esc } = c, p = s.player;
+  if (draftFor !== on) { draftFor = on; draft = []; }
+  const opt = clauseOptions(s, p, on);
+  draft = draft.filter((x) => opt.includes(x));
+  const budget = treatyBudget(s, p, on), rest = treatyRest(s, p, on, draft);
+  const chip = (x: Clause) => {
+    const v = clauseCost(s, p, on, x), had = draft.includes(x);
+    return `<button data-a="clause" data-v="${opt.indexOf(x)}" aria-pressed="${had}" title="${esc(clauseTip(c, p, on, x))}">${esc(clauseText(c, p, on, x))} <b class="${isGive(x) ? 'good' : !had && v > rest ? 'bad' : ''}">${isGive(x) ? '+' : '−'}${v}</b></button>`;
+  };
+  const gives = opt.filter(isGive);
+  return `<p class="hint">${esc(t('trBudget', { v: plus(budget) || '0' }))}</p>
+    <p class="hint">${esc(t('trWant'))}</p><div class="row">${opt.filter((x) => !isGive(x)).map(chip).join('')}</div>
+    ${gives.length ? `<p class="hint">${esc(t('trGive'))}</p><div class="row">${gives.map(chip).join('')}</div>` : ''}
+    <div class="row">${cmd(c, `${c.icon('Handshake')}${esc(t('trSend'))}`, { t: 'treaty', target: on, list: draft }, rest < 0, rest < 0 ? t('trNo', { v: -rest }) : t('trYes'))}</div>
+    <p class="hint ${rest < 0 ? 'bad' : 'good'}">${esc(rest < 0 ? t('trNo', { v: -rest }) : t(draft.length ? 'trYes' : 'trPlain'))}</p>`;
+}
+
+function ultimatumHtml(c: WinCtx, to: number): string {
+  const { s, esc } = c, p = s.player;
+  const block = ultimatumBlock(s, p, to), opt = ultimatumOptions(s, p, to);
+  const rows = opt.map((x) => {
+    const a = ultimatumAnswer(s, p, to, x);
+    const say = t(a.ok ? 'ulYes' : a.ratio < a.need * 1.4 ? 'ulMaybe' : 'ulNo', { pct: pct(a.ratio), need: pct(a.need) });
+    return cmd(c, `${esc(clauseText(c, p, to, x))} <b class="${a.ok ? 'good' : 'bad'}">${a.ok ? '✓' : '✗'}</b>`, { t: 'ultimatum', target: to, what: x }, block !== '', `${say} · ${clauseTip(c, p, to, x)}`);
+  }).join('');
+  const why = block === 'wait' ? t('ulWait', { date: c.fdate(s.countries[p].nextUlt) }) : block === 'open' ? t('ulOpen') : '';
+  return `<p class="hint">${esc(t('ulHint', { d: ULT_DAYS, claim: CLAIM_DAYS }))}</p><p class="hint">${esc(t('ulMass', { n: pct(massed(s, p, to)) }))}</p><div class="row">${rows || `<span class="hint">${esc(t('ulNone'))}</span>`}</div>${why ? `<p class="hint warn">${esc(why)}</p>` : ''}`;
+}
+
+/** Aufklappbarer Teil im Länderpanel: Verhandlung im Krieg, Ultimatum im Frieden. */
+export function peacePanel(c: WinCtx, target: number): string {
+  const { s, esc } = c, p = s.player;
+  if (!s.cities || p < 0 || target === p) return '';
+  const war = atWar(s, p, target);
+  if (!war && ultimatumBlock(s, p, target) === 'no') return '';
+  return `<div class="row"><button class="fold" data-a="treatyFold" aria-expanded="${open}">${c.icon(war ? 'Handshake' : 'Flag')}${esc(t(war ? 'trOpen' : 'ulTitle'))}</button></div>${open ? (war ? treatyHtml(c, target) : ultimatumHtml(c, target)) : ''}`;
+}
+
+/** Zeilen für das Länderpanel: laufende Pflichten, offene Ultimaten und Kriegsgründe. */
+export function treatyRows(c: WinCtx, id: number): string {
+  const { s, esc } = c, p = s.player, out: string[] = [];
+  const row = (k: string, v: string, cls = '') => out.push(`<dt>${esc(k)}</dt><dd class="${cls}">${esc(v)}</dd>`);
+  for (const x of s.treaties ?? []) if (x.on === id || (x.by === id && (id === p || x.on === p))) {
+    row(t('ty_' + x.kind), t(x.on === id ? 'tyTo' : 'tyFrom', { c: c.name(x.on === id ? x.by : x.on), date: c.fdate(x.until) }), id === p ? (x.by === p ? 'good' : 'bad') : '');
+  }
+  for (const u of s.ultimata ?? []) if ((u.from === p && u.to === id) || (id === p && u.from === p)) row(t('ulTitle'), `${clauseText(c, u.from, u.to, u.what, false)}, ${t('until', { date: c.fdate(u.until) })}`);
+  for (const x of s.claims ?? []) if (x.a === p && x.b === id) row(t('claim'), t('until', { date: c.fdate(x.until) }), 'good');
+  return out.join('');
+}
+
+/** Was die KI mit ihrem Friedensangebot verlangt oder bietet, als Zusatz zum Angebotstext. */
+export function offerTerms(c: WinCtx, from: number): string {
+  const d = offeredDeal(c.s, from);
+  if (!d.list.length) return ' ' + t('ofPlain');
+  return ' ' + t(d.by === c.s.player ? 'ofGives' : 'ofWants', { list: d.list.map((x) => clauseText(c, d.by, d.on, x)).join(', ') });
+}
+
+/** Offenes Ultimatum an den Spieler. */
+export function ultimatumCard(c: WinCtx): string {
+  const { s, esc } = c, p = s.player, u = (s.ultimata ?? []).find((x) => x.to === p);
+  if (!u) return '';
+  return `<div class="offer" role="dialog">${c.icon('Flag')}${esc(t('ulCard', { c: c.name(u.from), what: clauseText(c, u.from, p, u.what), date: c.fdate(u.until) }))}${cmd(c, esc(t('ulGive')), { t: 'answerUltimatum', target: u.from, yes: true }, false, clauseTip(c, u.from, p, u.what))}${cmd(c, esc(t('ulRefuse')), { t: 'answerUltimatum', target: u.from, yes: false }, false, t('ulRefuseTip'))}</div>`;
+}
+
+/** Liste aus dem Protokoll („treaty:<by>:<on>:klausel|klausel“) in der aktuellen Sprache. */
+export function treatyLog(c: Pick<WinCtx, 's' | 'name' | 'fmt' | 'lang'>, key: string): string {
+  const [, by, on, ...rest] = key.split(':');
+  return rest.join(':').split('|').filter(Boolean).map((x) => clauseText(c, Number(by), Number(on), x, false)).join(', ');
+}
+export function treatySituation(c: WinCtx): { cls: string; text: string; c?: number }[] {
+  const { s } = c, p = s.player, out: { cls: string; text: string; c?: number }[] = [];
+  for (const x of s.claims ?? []) if (x.a === p) out.push({ cls: 'bad', text: t('sit_claim', { c: c.name(x.b), date: c.fdate(x.until) }), c: x.b });
+  return out;
+}

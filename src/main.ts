@@ -2,6 +2,7 @@ import type { AllianceAnswer } from './sim';
 import { createElement, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { MapView, MAP_MODES, armyPos, armyRadius, CELL, DIPLO, HEAT, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
+import { offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
 import { STRIKES, WINDOWS, W_ICON, U_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
@@ -111,7 +112,7 @@ let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-25b';
+const NEWS_ID = '2026-12-25c';
 const NEWS_COUNT = 9;
 let newsOpen = (() => { try { return localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
@@ -228,7 +229,7 @@ function handleEvents(evs: GameEvent[]) {
   const pauseWhy = p < 0 || speed === 0 ? '' :
     pauseOn.war && declaredOnUs ? 'ev_autoPause' :
     pauseOn.capital && evs.some((e) => e.type === 'capital' && e.country === p) ? 'ev_autoPause_capital' :
-    pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer' || e.type === 'tributeDemand') && e.to === p) ? 'ev_autoPause_offer' :
+    pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer' || e.type === 'tributeDemand' || (e.type === 'ultimatum' && e.phase === 'sent')) && e.to === p) ? 'ev_autoPause_offer' :
     pauseOn.army && evs.some((e) => e.type === 'armyDestroyed' && e.owner === p) ? 'ev_autoPause_army' :
     evs.some((e) => e.type === 'dilemma') ? 'ev_autoPause_dilemma' : '';
   const autoPause = !!pauseWhy;
@@ -258,6 +259,13 @@ function handleEvents(evs: GameEvent[]) {
       case 'vassalDemand': if (e.to === p) addOffer(e.from, 'vassal'); break;
       case 'allianceOffer': if (e.to === p) addOffer(e.from, 'alliance'); break;
       case 'tributeDemand': if (e.to === p) addOffer(e.from, 'tribute'); break;
+      case 'treaty': { const give = e.list.every((x) => x === 'pay' || x === 'land'); key = give ? 'ev_treatyGive' : 'ev_treaty'; ids = { by: e.by, on: e.on }; keys = { list: `treaty:${e.by}:${e.on}:${e.list.join('|')}` }; cls = e.by === p ? (give ? '' : 'good') : e.on === p ? (give ? 'good' : 'bad') : ''; break; }
+      case 'treatyEnd': if (e.by === p || e.on === p) { key = 'ev_treatyEnd'; ids = { c: e.by === p ? e.on : e.by }; keys = { k: 'ty_' + e.kind }; cls = e.on === p ? 'good' : 'bad'; } break;
+      case 'freed': key = 'ev_freed'; ids = { c: e.country, by: e.by }; cls = e.by === p ? 'good' : e.from === p ? 'bad' : ''; break;
+      case 'ultimatum': if (e.from === p || e.to === p) {
+        key = e.phase === 'sent' ? (e.to === p ? 'ev_ulUs' : 'ev_ulSent') : e.phase === 'yes' ? 'ev_ulYes' : e.phase === 'no' ? 'ev_ulNo' : e.to === p ? 'ev_ulBluffThem' : 'ev_ulBluff';
+        ids = { from: e.from, to: e.to }; keys = { list: `treaty:${e.from}:${e.to}:${e.what}` }; cls = e.phase === 'sent' ? (e.to === p ? 'bad' : 'good') : (e.phase === 'yes') === (e.from === p) ? 'good' : 'bad';
+      } break;
       case 'worldEvent': key = (e.on ? 'ev_world_' : 'ev_worldEnd_') + e.kind; keys = e.continent ? { cont: 'cont_' + e.continent } : undefined; cls = e.on ? (e.kind === 'boom' || e.kind === 'breakthrough' ? 'good' : 'bad') : 'good'; break;
       case 'subsidy':
         if (e.by === p || e.to === p) { key = e.by === p ? 'ev_subsidy' : 'ev_subsidyUs'; ids = { by: e.by, to: e.to }; gold = e.gold; cls = 'good'; }
@@ -330,7 +338,7 @@ function handleEvents(evs: GameEvent[]) {
         break;
     }
     if (!key) continue;
-    if (p >= 0 && !cls && !['war', 'peace', 'capital', 'eliminated', 'allianceFormed', 'vassalized', 'annexed', 'independence', 'coalition', 'revolt', 'wonder', 'motion', 'resolution', 'strike'].includes(e.type)) continue;
+    if (p >= 0 && !cls && !['war', 'peace', 'capital', 'eliminated', 'treaty', 'freed', 'allianceFormed', 'vassalized', 'annexed', 'independence', 'coalition', 'revolt', 'wonder', 'motion', 'resolution', 'strike'].includes(e.type)) continue;
     if (p >= 0 && !cls && logNear && !['motion', 'resolution', 'wonder'].includes(e.type) && !Object.values(ids).some((x) => (near ??= nearSet(p)).has(x))) continue;
     // Mehrere Länder, die am selben Tag derselben Seite beistehen, in einer Zeile zusammenfassen
     const top = log[0];
@@ -396,6 +404,8 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'strike': return e.by === p ? 'battle' : e.on === p || e.kind === 'nuke' ? 'alarm' : null;
     case 'spy': return e.by === p ? (e.ok ? 'triumph' : 'deny') : e.target === p ? 'alarm' : null;
     case 'op': return e.by === p ? 'battle' : e.target === p ? 'alarm' : null;
+    case 'treaty': return e.by === p ? 'triumph' : null;
+    case 'ultimatum': return e.phase === 'sent' ? (e.to === p ? 'alarm' : null) : e.from !== p ? null : e.phase === 'yes' ? 'triumph' : 'deny';
     case 'pocket': return e.by === p ? 'triumph' : e.owner === p ? 'alarm' : null;
     case 'strikeHome': return e.country === p ? 'alarm' : null;
     case 'motion': return 'notify';
@@ -936,6 +946,8 @@ function act(a: string, v: number) {
     case 'selArmy': { const a = s.armies.find((x) => x.id === v && x.owner === p); if (a) { selected.clear(); selected.add(a.id); view.selectedCountry = -1; audio.play('select'); centerOn(a.cell); } break; }
     case 'goArmy': { const a = s.armies.find((x) => x.id === v); if (a) { if (a.owner === p) { selected.clear(); selected.add(a.id); } view.selectedCountry = a.owner === p ? -1 : a.owner; view.invalidate(); centerOn(a.cell); } break; }
     case 'tribute': applyCommand(s, p, { t: 'demandTribute', target: v }); break;
+    case 'clause': toggleClause(s, view.selectedCountry, v); break;
+    case 'treatyFold': toggleTreaty(); break;
     case 'incite': applyCommand(s, p, { t: 'incite', target: v }); break;
     case 'subsidize': applyCommand(s, p, { t: 'subsidize', target: v }); break;
     case 'payTribute': applyCommand(s, p, { t: 'answerTribute', target: v, pay: true }); dropOffers(v, ['tribute']); break;
@@ -1049,8 +1061,9 @@ function render() {
       const msg = o.kind === 'alliance' ? 'offerAlliance' : o.kind === 'vassal' ? 'offerVassal' : o.kind === 'tribute' ? 'offerTribute' : 'offer';
       const yes = o.kind === 'alliance' ? 'ally' : o.kind === 'vassal' ? 'submit' : o.kind === 'tribute' ? 'payTribute' : 'accept';
       const no = o.kind === 'alliance' ? 'allyNo' : o.kind === 'tribute' ? 'refuseTribute' : 'reject';
-      parts.push(`<div class="offer" role="dialog">${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}<button data-a="${yes}" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button><button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`);
+      parts.push(`<div class="offer" role="dialog">${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}<button data-a="${yes}" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button><button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`);
     }
+    else if (s.ultimata?.some((u) => u.to === s.player) && !gameOver) parts.push(ultimatumCard(winCtx()));
     else if (s.dilemma && !gameOver && s.player >= 0) parts.push(dilemmaCard());
     if (rankOpen) parts.push(rankPanel());
     if (tipOpen && !introOpen && !gameOver) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row"><button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
@@ -1157,6 +1170,9 @@ function involves(e: GameEvent, p: number): boolean {
     case 'revolt': return e.from === p;
     case 'guarantee': return e.by === p || e.of === p;
     case 'reparations': return e.from === p || e.to === p;
+    case 'treaty': return e.by === p || e.on === p;
+    case 'freed': return e.by === p || e.from === p;
+    case 'ultimatum': return e.phase !== 'sent';
     case 'tribute': return (e.from === p || e.to === p) && e.paid;
     case 'project': return e.country === p && e.done;
     case 'wonder': return e.country === p && e.done;
@@ -1190,6 +1206,7 @@ function chronicleList(max: number): string {
 function keyText(k: string, gold?: number): string {
   if (k.startsWith('city:')) return cityName(s, Number(k.slice(5)), lang());
   if (k.startsWith('motion:')) { const [, kind, target] = k.split(':'); return motionName(kind, Number(target), name); }
+  if (k.startsWith('treaty:')) return treatyLog(winCtx(), k);
   if (k.startsWith('day:')) return fdate(Number(k.slice(4)));
   return /^\d+$/.test(k) ? k : t(k, gold === undefined ? {} : { v: fmt(gold) });
 }
@@ -1455,11 +1472,11 @@ function sidePanel(): string {
       <dt>${esc(t('army'))}</dt><dd>${fmt(st.armyStrength)}</dd>
       ${c !== p && p >= 0 ? `<dt title="${esc(t('strengthHint'))}">${esc(t('strength'))}</dt><dd title="${esc(t('strengthHint'))}">${esc(t(strengthWord(c, p)))}</dd>` : ''}
       ${c === p ? '' : p >= 0 && atWar(s, p, c) ? `<dt>${esc(t('atWar'))}</dt><dd>⚔</dd>${warRow(c)}` : p >= 0 && hasTruce(s, p, c) ? `<dt>${esc(t('truce'))}</dt><dd>✓</dd>` : ''}
-      ${diploRows(c)}${countryRows(winCtx(), c)}</dl>` : ''}${c === p ? historyChart(false) : ''}`);
+      ${diploRows(c)}${p >= 0 ? treatyRows(winCtx(), c) : ''}${countryRows(winCtx(), c)}</dl>` : ''}${c === p ? historyChart(false) : ''}`);
     if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>${unrestHint(c)}`);
     else if (started && p >= 0) {
       if (c === p) out.push(`<div class="row">${recruitButton(p)}${kindButtons(p)}${mercButton(p)}<button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div>${projectList(p)}`);
-      else out.push(diploButtons(c), frontAgainst(winCtx(), c), foreignButtons(winCtx(), c));
+      else out.push(...treatyFirst(peacePanel(winCtx(), c), diploButtons(c)), frontAgainst(winCtx(), c), foreignButtons(winCtx(), c));
     }
   } else if (started && p >= 0 && !selected.size) {
     out.push(situation());
@@ -1506,7 +1523,7 @@ function unrestHint(c: number): string {
 
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = frontSituation(s);
+  const items: { cls: string; text: string; c?: number; w?: WindowId; a?: number }[] = [...frontSituation(s), ...treatySituation(winCtx())];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   for (const x of s.countries) {
     if (x.alive || x.unrestFrom !== p || (x.unrestUntil ?? -1) <= s.day) continue;
@@ -1680,7 +1697,7 @@ function diploButtons(c: number): string {
     b.push(`<button data-a="peace" data-v="${c}" title="${esc(t(yes ? 'peaceYes' : 'peaceNo'))}">${icon('Handshake')}${esc(t('peace'))}</button>`);
     // Land gegen Gold: besetztes Kerngebiet zurückgeben, dafür Reparationen und weniger Bedrohung
     const held = heldCoreOf(s, p, c);
-    if (held > 0) b.push(`<button data-a="peaceGold" data-v="${c}" title="${esc(t('peaceGoldHint', { n: held }))}">${icon('Coins')}${esc(t('peaceGold', { gold: fmt(reparations(s, c)) }))}</button>`);
+    if (held > 0 && !s.cities) b.push(`<button data-a="peaceGold" data-v="${c}" title="${esc(t('peaceGoldHint', { n: held }))}">${icon('Coins')}${esc(t('peaceGold', { gold: fmt(reparations(s, c)) }))}</button>`);
     // Die KI nimmt eine Unterwerfung erst ab +50 Kriegsbilanz an; vorher ist der Knopf aus und sagt, warum.
     const w = findWar(s, p, c);
     const score = w ? warScore(s, w, p) : 0;

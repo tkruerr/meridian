@@ -10,6 +10,7 @@ import type { AiParams } from './ai-params';
 import { citiesOf, fortAt } from './cities';
 import { defendersOf, wantsBack, relation, vassalsOf } from './diplomacy';
 import { digCover } from './front';
+import { aiUltimatum } from './ultimatum';
 import { cellDistance, DIRS8, dxWrap, neighbor } from './grid';
 import { rand } from './rng';
 import { atWar, enemiesOf, hasTruce, isCore } from './state';
@@ -287,6 +288,9 @@ export function warPlan(s: GameState, id: number, p: AiParams, chance: number): 
   }
   if (near < all * 0.65) return true;
   const target = plan.target;
+  // Truppen stehen an der Grenze: jetzt wirkt ein Ultimatum am stärksten. Bis zur Antwort bleiben sie dort
+  if ((s.ultimata ?? []).some((u) => u.from === id && u.to === target)) return true;
+  if (aiUltimatum(s, id, target)) { plan.until = Math.max(plan.until, s.day + 60); return true; }
   delete c.plan;
   declareWar(s, id, target);
   return true;

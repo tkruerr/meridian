@@ -10,6 +10,7 @@ import { commandArmies, warPlan } from './ai-war';
 import { alliesOf, relation, vassalsOf } from './diplomacy';
 import { cellDistance } from './grid';
 import { rand } from './rng';
+import { aiTreaty } from './treaty';
 import { canDemandTribute, demandTribute, tributeAnswer } from './tribute';
 import { canIncite, incite, inciteCost } from './revolt';
 import { canSubsidize, subsidize, subsidyCost } from './subsidy';
@@ -65,7 +66,7 @@ function think(s: GameState, id: number, p: AiParams): void {
     const losing = score < p.peaceLosing + front || (age > 360 && score < 0.05) || (age > 120 && (c.weary ?? 0) > 0.5 && score < 0.25);
     if (!enough && !losing && !(age > 400 && aiAcceptsPeace(s, id, e))) continue;
     w.lastOffer = s.day;
-    offerPeace(s, id, e);
+    if (s.cities) aiTreaty(s, id, e); else offerPeace(s, id, e);
   }
 
   // 4. Krieg planen: überdehnte und müde Länder müssen erst verdauen
