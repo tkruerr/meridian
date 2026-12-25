@@ -77,6 +77,7 @@ import { meetSpace } from './space';
 import { setDeputy } from './deputy';
 import { leaveBase, rentBase } from './base';
 import { pickFrost } from './frost';
+import { ringAct, type RingAct } from './ring';
 import { charter, foundCity, moveSeat } from './found';
 import { moveBeach, type BeachMove } from './beach';
 import { moveRoad, planRoad, type RoadMove } from './road';
@@ -242,6 +243,7 @@ export type Command =
   | { t: 'road'; act: 'plan'; to: number }
   | { t: 'road'; act: RoadMove }
   | ({ t: 'beach' } & BeachMove)
+  | { t: 'ring'; act: RingAct; id?: number }
   | { t: 'frost'; id: FrostPick }
   | { t: 'found'; kind: SiteKind }
   | { t: 'charter'; city: number; id: CityCharter }
@@ -351,6 +353,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'wall': return who === s.player && (cmd.id === 'drop' ? dropWall(s, cmd.foe) : buildWall(s, cmd.foe, cmd.id));
     case 'road': return who === s.player && (cmd.act === 'plan' ? planRoad(s, cmd.to) : moveRoad(s, cmd.act));
     case 'beach': return who === s.player && moveBeach(s, cmd);
+    case 'ring': return who === s.player && ringAct(s, cmd.act, cmd.id);
     case 'frost': return who === s.player && pickFrost(s, cmd.id);
     case 'found': return who === s.player && foundCity(s, cmd.kind);
     case 'charter': return who === s.player && charter(s, cmd.city, cmd.id);
