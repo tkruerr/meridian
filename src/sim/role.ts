@@ -2,6 +2,7 @@
 // Ein Bollwerk deckt das Umland, ein Heerlager füllt die Front auf, eine Messestadt lebt von friedlichen Nachbarn,
 // eine Gelehrtenstadt von ihren Universitäten, eine Begegnungsstadt gewinnt erobertes Land. Fällt sie, macht der Feind Beute.
 
+import { nearBase } from './base';
 import type { Fx } from './mods';
 import { NONE as NO_ONE, type Army, type City, type CityRole, type GameState } from './types';
 
@@ -92,7 +93,7 @@ export function inRole(s: GameState, c: number, cell: number, r: CityRole): bool
   return false;
 }
 export const bulwarkCover = (s: GameState, a: Army): number => (inRole(s, a.owner, a.cell, 'bulwark') ? 1 - BULWARK_COVER : 1);
-export const depotFactor = (s: GameState, a: Army): number => (inRole(s, a.owner, a.cell, 'depot') ? DEPOT_FACTOR : 1);
+export const depotFactor = (s: GameState, a: Army): number => (inRole(s, a.owner, a.cell, 'depot') || nearBase(s, a.owner, a.cell) ? DEPOT_FACTOR : 1);
 
 /** Fremde Länder in Reichweite einer Messestadt; mit einem davon im Krieg bleibt sie leer. */
 export function marketReach(s: GameState, c: number, i: number): { lands: number[]; war: boolean } {

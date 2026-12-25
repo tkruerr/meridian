@@ -47,6 +47,7 @@ import { voteStep } from './election';
 import { firmStep } from './firm';
 import { spaceStep } from './space';
 import { deputyStep } from './deputy';
+import { baseStep, nearBase } from './base';
 import { straitStep } from './strait';
 import { schemeStep } from './warplan';
 import { talksStep } from './mediate';
@@ -175,6 +176,7 @@ function worldSteps(s: GameState): void {
   spaceStep(s);
   schemeStep(s);
   straitStep(s);
+  baseStep(s);
   chanceStep(s);
 }
 
@@ -249,8 +251,8 @@ export function reinforceStep(s: GameState): void {
   const step = ARMY_SIZE * REINFORCE_PER_DAY;
   for (const a of s.armies) {
     if (a.strength >= ARMY_SIZE || a.battle || a.retreating || a.siege || a.cut) continue;
-    const depot = isFleet(a) ? 1 : depotFactor(s, a);
-    if (isFleet(a) ? !nearHome(s, a) : depot === 1 && !isCore(s, a.cell, a.owner)) continue;
+    const depot = isFleet(a) ? 1 : depotFactor(s, a), out = nearBase(s, a.owner, a.cell); // am Stützpunkt wie daheim
+    if (isFleet(a) ? !nearHome(s, a) && !out : depot === 1 && !out && !isCore(s, a.cell, a.owner)) continue;
     if (s.treaties && disarmed(s, a.owner)) continue;
     const c = s.countries[a.owner];
     const men = Math.min(step * depot, ARMY_SIZE - a.strength, c.manpower);
