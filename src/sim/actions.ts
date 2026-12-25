@@ -70,7 +70,9 @@ import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
 import { defaultLoan, forgive, lend, loanWar, repay } from './loan';
 import { showdownAct, type ShowdownAct } from './showdown';
 import { setMotto } from './year';
-import type { MottoId } from './types';
+import { setWarAim } from './waraim';
+import { noteEnd, noteLand, setAftermath } from './aftermath';
+import type { AfterId, MottoId, WarAimId } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -158,6 +160,8 @@ export type Command =
   | { t: 'answerYield'; yes: boolean }
   | { t: 'plea'; target: number; foe: number }
   | { t: 'motto'; id: MottoId | 'none' }
+  | { t: 'aftermath'; id: AfterId | 'none' }
+  | { t: 'warAim'; foe: number; id: WarAimId | 'none' }
   | { t: 'showdown'; act: ShowdownAct }
   | { t: 'borrow' | 'lend'; target: number; size: number }
   | { t: 'repay' | 'default' | 'forgive'; target: number }
@@ -338,6 +342,10 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && answerYield(s, cmd.yes);
     case 'plea':
       return plea(s, who, cmd.target, cmd.foe);
+    case 'aftermath':
+      return who === s.player && setAftermath(s, cmd.id);
+    case 'warAim':
+      return who === s.player && setWarAim(s, cmd.foe, cmd.id);
     case 'motto':
       return who === s.player && setMotto(s, cmd.id);
     case 'showdown':
@@ -680,6 +688,7 @@ export function returnLand(s: GameState, payer: number, receiver: number): numbe
     if (s.owner[i] === receiver && s.core[i] === payer) { s.owner[i] = payer; cells++; }
   }
   if (cells) s.ownerVersion++;
+  noteLand(s, payer, receiver, cells);
   addThreat(s, receiver, -(THREAT_GROWTH * cells) / Math.max(50, s.stats[receiver].cells - cells));
   s.countries[receiver].foreignCells = Math.max(0, s.countries[receiver].foreignCells - cells);
   const rc = s.countries[receiver];
@@ -688,6 +697,7 @@ export function returnLand(s: GameState, payer: number, receiver: number): numbe
 }
 
 export function makePeace(s: GameState, a: number, b: number): void {
+  noteEnd(s, a, b);
   s.wars = s.wars.filter((w) => !((w.a === a && w.b === b) || (w.a === b && w.b === a)));
   s.truces.push({ a, b, until: s.day + TRUCE_DAYS });
   rebuildWarMatrix(s);
