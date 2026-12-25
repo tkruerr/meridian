@@ -31,7 +31,7 @@ import { unit } from './units';
 import { attachWorld } from './world';
 import { applyStartMode } from './startmode';
 import {
-  NONE,
+  NONE as NO_ONE,
   SCN_EMPTY_LAND,
   SCN_WATER,
   type Country,
@@ -40,6 +40,8 @@ import {
   type Scenario,
   type Settings,
 } from './types';
+
+const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
 
 export const SAVE_VERSION = 2;
 

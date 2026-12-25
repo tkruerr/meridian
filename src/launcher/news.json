@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-exil",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Exil, Epochen und Kräfte im Land",
+      "en": "Exile, eras and forces at home"
+    },
+    "text": {
+      "de": "Fällt dein Land, kehrst du aus dem Exil zurück. Alle vier Jahre gibt es Titel, und Militär, Volk und Wirtschaft stellen Forderungen.",
+      "en": "If your country falls, return from exile. Every four years titles are awarded, and the military, people and business make demands."
+    }
+  },
+  {
     "id": "2026-12-25-orden",
     "date": "2026-12-25",
     "image": "air",

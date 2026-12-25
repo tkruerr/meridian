@@ -3,7 +3,9 @@
 // eine Gelehrtenstadt von ihren Universitäten, eine Begegnungsstadt gewinnt erobertes Land. Fällt sie, macht der Feind Beute.
 
 import type { Fx } from './mods';
-import { NONE, type Army, type City, type CityRole, type GameState } from './types';
+import { NONE as NO_ONE, type Army, type City, type CityRole, type GameState } from './types';
+
+const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
 
 export const ROLES: readonly CityRole[] = ['bulwark', 'depot', 'market', 'campus', 'meeting'];
 export const ROLE_RANGE: Record<CityRole, number> = { bulwark: 4, depot: 6, market: 6, campus: 0, meeting: 8 }; // Zellen, je etwa 40 km
@@ -35,13 +37,14 @@ export function setRole(s: GameState, c: number, i: number, r: CityRole): boolea
   const x = s.cities![i];
   x.role = r;
   x.roleAt = s.day;
+  if (r === 'market') x.near = scanMarket(s, c, x.cell); else delete x.near;
   return true;
 }
 /** Rolle aufgeben: jederzeit und kostenlos, das Gold der Gründung ist verloren. */
 export function dropRole(s: GameState, c: number, i: number): boolean {
   const x = s.cities?.[i];
   if (!x?.role || s.owner[x.cell] !== c) return false;
-  delete x.role; delete x.roleAt;
+  delete x.role; delete x.roleAt; delete x.near;
   return true;
 }
 /** Eine Stadt mit Rolle fällt: Beute für den Eroberer, Schock für den Verlierer. */
@@ -49,7 +52,7 @@ export function roleTaken(s: GameState, i: number, from: number, by: number): vo
   const x = s.cities![i];
   if (!x.role) return;
   const on = roleActive(s, x), role = x.role;
-  delete x.role; delete x.roleAt;
+  delete x.role; delete x.roleAt; delete x.near;
   if (!on) return;
   const loot = Math.max(0, s.stats[from].income * ROLE_LOOT), k = s.countries[from];
   s.countries[by].treasury += loot;
@@ -92,13 +95,11 @@ export const bulwarkCover = (s: GameState, a: Army): number => (inRole(s, a.owne
 export const depotFactor = (s: GameState, a: Army): number => (inRole(s, a.owner, a.cell, 'depot') ? DEPOT_FACTOR : 1);
 
 /** Fremde Länder in Reichweite einer Messestadt; mit einem davon im Krieg bleibt sie leer. */
-const reach = new WeakMap<City, { key: string; lands: number[] }>();
 export function marketReach(s: GameState, c: number, i: number): { lands: number[]; war: boolean } {
-  const key = `${c}|${s.day}|${s.ownerVersion}`, x = s.cities![i];
-  let hit = reach.get(x);
-  if (hit?.key !== key) reach.set(x, (hit = { key, lands: scanMarket(s, c, x.cell) }));
-  return { lands: hit!.lands, war: hit!.lands.some((o) => s.warMatrix[c * s.countries.length + o] === 1) };
+  const lands = scanMarket(s, c, s.cities![i].cell);
+  return { lands, war: atWarWithAny(s, c, lands) };
 }
+const atWarWithAny = (s: GameState, c: number, lands: number[]): boolean => lands.some((o) => s.warMatrix[c * s.countries.length + o] === 1);
 function scanMarket(s: GameState, c: number, cell: number): number[] {
   const W = s.W, r = ROLE_RANGE.market, x0 = cell % W, y0 = (cell / W) | 0, cos = Math.max(0.2, Math.cos((0.5 - (y0 + 0.5) / s.H) * Math.PI)), wide = Math.ceil(r / cos), lands: number[] = [];
   for (let y = Math.max(0, y0 - r); y <= Math.min(s.H - 1, y0 + r); y++) for (let dx = -wide; dx <= wide; dx++) {
@@ -135,9 +136,9 @@ export function eachRoleFx(s: GameState, add: (c: number, fx: Fx) => void): void
       const on = roleActive(s, x);
       if (x.role !== 'market') { if (on) m!.list.push([o, roleFx(s, o, i, x.role)]); return; }
       // Wie marketGain, aber in einem Durchgang
-      const r = marketReach(s, o, i), seen = taken.get(o) ?? new Set<number>();
-      if (on && !r.war) m!.list.push([o, { income: MARKET_SHARE * Math.min(MARKET_MAX, r.lands.filter((l) => !seen.has(l)).length) }]);
-      for (const l of r.lands) seen.add(l);
+      const lands = x.near ?? [], seen = taken.get(o) ?? new Set<number>();
+      if (on && !atWarWithAny(s, o, lands)) m!.list.push([o, { income: MARKET_SHARE * Math.min(MARKET_MAX, lands.filter((l) => l !== o && !seen.has(l)).length) }]);
+      for (const l of lands) seen.add(l);
       taken.set(o, seen);
     });
     fxCache.set(s.cities!, m);
@@ -147,6 +148,8 @@ export function eachRoleFx(s: GameState, add: (c: number, fx: Fx) => void): void
 
 /** Alle 90 Tage vergibt jedes KI-Land höchstens eine Rolle: im Krieg an der Front, im Frieden dort, wo sie am meisten bringt. */
 export function roleStep(s: GameState): void {
+  // Nachbarschaft der Messestädte alle zehn Tage neu ansehen; sie steht im Spielstand, damit Laden nichts ändert
+  if (s.day % 10 === 0) for (const x of s.cities!) if (x.role === 'market' && s.owner[x.cell] !== NONE) x.near = scanMarket(s, s.owner[x.cell], x.cell);
   for (const k of s.countries) {
     if (!k.alive || k.id === s.player || (s.day + k.id) % 90) continue;
     const c = k.id;

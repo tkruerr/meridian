@@ -7,7 +7,9 @@ import { DIRS8, cellDistance, neighbor } from './grid';
 import { atWar, enemiesOf, hasAccess } from './state';
 import { hasTech } from './tech';
 import { isFleet } from './units';
-import { NONE, type Army, type GameState, type OpId, type Stance } from './types';
+import { NONE as NO_ONE, type Army, type GameState, type OpId, type Stance } from './types';
+
+const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
 
 // ---------- Haltung ----------
 export interface StanceFx { atk: number; taken: number; speed: number; rout: number; dig: number }

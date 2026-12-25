@@ -19,7 +19,7 @@ import { REVOLT_INTERVAL, revoltStep } from './revolt';
 import { dilemmaStep } from './dilemma';
 import { recordReplay } from './replay';
 import { atWar, coreCount, enemiesOf, hasAccess, isCore } from './state';
-import { NONE } from './types';
+import { NONE as NO_ONE } from './types';
 import { rebuildWarMatrix, updateGeography, updateStats } from './state';
 import type { Army, GameState } from './types';
 import { frontStep } from './front';
@@ -36,10 +36,14 @@ import { inheritWonders, wonderStep } from './wonders';
 import { ambitionStep } from './ambition';
 import { settleStep } from './occupation';
 import { crisisStep } from './crisis';
+import { exileStep, startExile } from './exile';
+import { eraStep } from './era';
 import { factionStep } from './faction';
 import { missionStep } from './missions';
 import { BLOCKADE_INTERVAL, blockadeStep, fleetStep } from './navy';
 import { isFleet, unit } from './units';
+
+const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
 
 export function tick(s: GameState): void {
   s.events = [];
@@ -89,6 +93,8 @@ function worldSteps(s: GameState): void {
   wonderStep(s);
   missionStep(s);
   factionStep(s);
+  eraStep(s);
+  exileStep(s);
   ambitionStep(s);
   crisisStep(s);
   settleStep(s);
@@ -203,6 +209,7 @@ export function eliminationStep(s: GameState): boolean {
     s.wars = s.wars.filter((w) => w.a !== c.id && w.b !== c.id);
     rebuildWarMatrix(s);
     onEliminated(s, c.id);
+    if (c.id === s.player) startExile(s);
   }
   return any;
 }
