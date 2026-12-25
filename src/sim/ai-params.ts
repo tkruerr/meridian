@@ -64,7 +64,14 @@ export type AiParams = Record<AiKey, number> & { tempo?: number };
 export const AI_KEYS = Object.keys(AI_RANGES) as AiKey[];
 
 /** Ergebnis des Trainings; fehlende Werte kommen aus AI_RANGES. */
-export const TRAINED: Partial<AiParams> = {};
+export const TRAINED: Partial<AiParams> = {
+  armyWar: 0.742, burn: 50.5, tankShare: 0.356, artShare: 0.0375, mtnShare: 0.582, attRatio: 2.41,
+  defRatio: 0.867, spreadOut: 0.887, landing: 2.1, fleeRatio: 0.607, gather: 4.31, assaultAt: 1.58,
+  holdAt: 0.755, cpKeep: 35.9, restMorale: 0.522, restStrength: 0.195, homeGuard: 4.73, wCapital: 4.03,
+  wCity: 1.7, wHunt: 0.464, wLand: 1.67, wDefend: 4.82, distBase: 5.65, smallFoe: 0.404,
+  relief: 0.0754, persist: 0.482,
+  reserveWar: 101, peaceLosing: -0.0434, peaceGoal: 0.45,
+};
 
 export const DEFAULT_PARAMS: AiParams = Object.fromEntries(AI_KEYS.map((k) => [k, TRAINED[k] ?? AI_RANGES[k][2]])) as AiParams;
 

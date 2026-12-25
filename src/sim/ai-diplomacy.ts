@@ -4,6 +4,8 @@
 import { INDEPENDENCE_RATIO, MAX_ALLIANCES, THREAT_COALITION, THREAT_NOTICE, VASSAL_DEMAND_SCORE } from './balance';
 import { canDeclareWar, combatTech, canVassalize, declareIndependence, declareWar, offerPeace, warScore } from './actions';
 import { aiAcceptsAlliance, alliesOf, breakAlliance, canAlly, canGuarantee, defendersOf, formAlliance, guaranteedBy, guarantee, linked, relation, revokeGuarantee } from './diplomacy';
+import { danger } from './ai-economy';
+import { buyShield, endShield, isNeutral, neutralBlock, setNeutral, shieldOffers, shieldsOf } from './shield';
 import { rand } from './rng';
 import { enemiesOf, findWar } from './state';
 import type { GameState, War } from './types';
@@ -78,6 +80,9 @@ export function aiDiplomacy(s: GameState, id: number): boolean {
   for (const g of guaranteedBy(s, id)) if (relation(s, id, g) < -10 && rand(s) < 0.1) revokeGuarantee(s, id, g);
   if (enemiesOf(s, id).length === 0 && guaranteedBy(s, id).length < AI_GUARANTEES && rand(s) < 0.02) seekGuarantee(s, id);
 
+  // 4c. Schwache in Gefahr kaufen sich Schutz oder erklären sich für neutral; ist die Gefahr vorbei, sparen sie das Geld
+  if (s.cities && rand(s) < 0.01) seekShield(s, id);
+
   // 5. Koalition: einem bedrohlichen Nachbarn gemeinsam den Krieg erklären
   if (enemiesOf(s, id).length === 0 && s.stats[id].armies > 0) {
     for (const x of s.stats[id].neighbors) {
@@ -95,6 +100,17 @@ export function aiDiplomacy(s: GameState, id: number): boolean {
     }
   }
   return false;
+}
+
+function seekShield(s: GameState, id: number): void {
+  const d = danger(s, id), paid = shieldsOf(s, id);
+  if (d < 0.1 && paid.length) { endShield(s, id, paid[0]); return; }
+  if (isNeutral(s, id)) { if (d < 0.1 && s.countries[id].aggression > 0.5) setNeutral(s, id, false); return; }
+  if (d < 0.9 || paid.length || alliesOf(s, id).length || enemiesOf(s, id).length) return;
+  // Der Spieler wird nicht ungefragt zur Schutzmacht
+  const by = shieldOffers(s, id).find((x) => x.why === 'ok' && x.id !== s.player);
+  if (by) buyShield(s, id, by.id);
+  else if (s.countries[id].aggression < 0.45 && neutralBlock(s, id, true) === '') setNeutral(s, id, true);
 }
 
 /** Einen kleineren, befreundeten Nachbarn garantieren, der an ein bedrohliches Land grenzt. */

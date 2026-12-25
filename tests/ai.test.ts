@@ -45,7 +45,7 @@ describe('Bots', () => {
     for (let k = 0; k < 4; k++) applyCommand(s, de, { t: 'recruit' });
     const mine = s.armies.filter((a) => a.owner === de), manual = mine[0], idle = mine[1];
     applyCommand(s, de, { t: 'auto', ids: mine.filter((a) => a !== idle).map((a) => a.id), on: true });
-    applyCommand(s, de, { t: 'stance', ids: [manual.id], stance: 'hold' });
+    applyCommand(s, de, { t: 'stance', ids: [manual.id, idle.id], stance: 'hold' }); // „Halten“ schaltet auch das automatische Verteidigen ab
     applyCommand(s, de, { t: 'declareWar', target: id('CZE') });
     let own = false;
     for (let d = 0; d < 60; d++) {
