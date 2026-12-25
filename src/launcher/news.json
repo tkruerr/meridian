@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-25-gegenbuendnis",
+    "date": "2026-12-25",
+    "image": "land",
+    "title": {
+      "de": "Gemeinsam gegen die Übermacht",
+      "en": "Together against a giant"
+    },
+    "text": {
+      "de": "Sammle heimlich Länder gegen einen zu starken Nachbarn. Die einen wollen Rache, die anderen Gold. Pass auf, dass niemand euch verrät.",
+      "en": "Secretly gather countries against a neighbour that is too strong. Some want revenge, others gold. Beware of being betrayed."
+    }
+  },
+  {
     "id": "2026-12-25-winterkrieg",
     "date": "2026-12-25",
     "image": "winter",
