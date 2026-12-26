@@ -1315,13 +1315,13 @@ export function recruitCell(s: GameState, c: number): number {
   let best = -1, bestD = Infinity;
   for (let k = 0; k < s.landCells.length; k++) {
     const i = s.landCells[k];
-    if (s.owner[i] !== c || !isCore(s, i, c) || danger.has(i)) continue;
+    if (s.owner[i] !== c) continue;
     let dx = Math.abs((i % W) - cx);
     if (dx > W / 2) dx = W - dx;
     const dy = ((i / W) | 0) - cy;
     if (Math.max(dx, Math.abs(dy)) <= GUARD_RADIUS + 1) continue;
     const d = dx * dx + dy * dy;
-    if (d < bestD) { bestD = d; best = i; }
+    if (d < bestD && isCore(s, i, c) && !danger.has(i)) { bestD = d; best = i; } // teure Prüfungen zuletzt
   }
   return best;
 }

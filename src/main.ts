@@ -286,14 +286,21 @@ const icon = (n: keyof typeof ICONS) => {
   return h;
 };
 const esc = (v: unknown) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+/** Zahlen in der eingestellten Sprache. Die Formate bleiben liegen: Jedes Mal ein neues kostete bei hohem Tempo spürbar Zeit. */
+const formats = new Map<string, Intl.NumberFormat>();
+function digits(v: number, max: number): string {
+  const key = lang() + max;
+  let f = formats.get(key);
+  if (!f) formats.set(key, f = new Intl.NumberFormat(lang() === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: max }));
+  return f.format(v);
+}
 const fmt = (v: number): string => {
   if (v < 0) { const x = fmt(-v); return x === '0' ? x : '−' + x; } // richtiges Minuszeichen, so breit wie das Plus
   const a = v;
-  const loc = lang() === 'de' ? 'de-DE' : 'en-US';
-  if (a >= 1e9) return (v / 1e9).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang() === 'de' ? '\u00a0Mrd.' : 'B');
-  if (a >= 1e6) return (v / 1e6).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang() === 'de' ? '\u00a0Mio.' : 'M');
-  if (a >= 1e4) return Math.round(v / 1e3).toLocaleString(loc) + (lang() === 'de' ? '\u00a0Tsd.' : 'k');
-  return v.toLocaleString(loc, { maximumFractionDigits: a < 1 ? 2 : a < 10 ? 1 : 0 });
+  if (a >= 1e9) return digits(v / 1e9, 1) + (lang() === 'de' ? '\u00a0Mrd.' : 'B');
+  if (a >= 1e6) return digits(v / 1e6, 1) + (lang() === 'de' ? '\u00a0Mio.' : 'M');
+  if (a >= 1e4) return digits(Math.round(v / 1e3), 0) + (lang() === 'de' ? '\u00a0Tsd.' : 'k');
+  return digits(v, a < 1 ? 2 : a < 10 ? 1 : 0);
 };
 /** Spieldatum in der Landessprache: 11.03.2026 bzw. Mar 11, 2026. */
 const DATES = { de: new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }), en: new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }) };

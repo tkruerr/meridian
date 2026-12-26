@@ -18,8 +18,17 @@ export const NEED_FX: Record<NeedId, { fx: Fx; days: number }> = {
 };
 export const LEVY_MEN = 0.6, LEVY_STAB = -8, LEVY_GOLD = 30, WORLD_GOLD = 45, WORLD_THREAT = 12, WORLD_REL = 12, WORLD_WEARY = 0.25, GAMBLE_MEN = 0.4, GAMBLE_WEARY = 0.2;
 
+/** Für heute schon gezählt? Im Krieg fragt jedes Abenteuer danach, und jede Zählung läuft über die ganze Welt. */
+const counted = new WeakMap<GameState, { key: string; share: number }>();
 /** Anteil des Kernlands, das der Spieler noch hält. */
 export function homeShare(s: GameState): number {
+  const key = `${s.ownerVersion}.${s.day}.${s.player}`, hit = counted.get(s);
+  if (hit?.key === key) return hit.share;
+  const share = countHome(s);
+  counted.set(s, { key, share });
+  return share;
+}
+function countHome(s: GameState): number {
   const p = s.player;
   let all = 0, mine = 0;
   for (const i of s.landCells) if (s.core[i] === p) { all++; if (s.owner[i] === p) mine++; }

@@ -2,7 +2,7 @@
 
 import { detour, giftPay, nextBlock, planBlock, roadAsk, roadGold, roadOpen, roadPath, roadPay, roadShare, roadWilling, sectionState, relation, ROUTE_CLOSED, ROUTE_DAYS, ROUTE_GOAL, ROUTE_MAX, ROUTE_MIN, ROUTE_REFUSE, ROUTE_SHARE, ROUTE_YIELD, type RoadMove } from '../sim';
 import { topicHtml } from './art';
-import { t } from './i18n';
+import { lang, t } from './i18n';
 import { fitting, targetRow } from './targets';
 import { flag, signed, type WinCtx } from './windows';
 
@@ -10,7 +10,7 @@ const ICON: Record<string, string> = { build: 'Truck', detour: 'Split', share: '
 const move = (c: WinCtx, act: RoadMove, text: string, sub: string, off = false): string =>
   `<button data-cmd="${c.esc(JSON.stringify({ t: 'road', act }))}" ${off ? 'disabled' : ''}>${c.icon(ICON[act])}<span>${c.esc(text)}<small>${c.esc(sub)}</small></span></button>`;
 const link = (c: WinCtx, x: number): string => `<button class="link" data-a="pick" data-v="${x}">${c.esc(c.name(x))}</button>`;
-const pct = (v: number): string => (Math.round(v * 1000) / 10).toLocaleString();
+const pct = (v: number): string => (Math.round(v * 1000) / 10).toLocaleString(lang());
 
 /** Streckenbild: Nachtlandschaft mit Gleis, Bahnhöfe mit Flaggen, der Zug steht am letzten offenen Bahnhof. */
 function trackHtml(c: WinCtx, path: readonly number[], built: number, open: number): string {
