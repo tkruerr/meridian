@@ -20,6 +20,13 @@ function kid(c: Ctx, x: number, y: number, coat: string, m: 1 | -1): void { box(
 function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (let i = 0; i < 3; i++) shape(c, f, x, y - h + i * h * 0.2, x - h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22, x + h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22); box(c, INK, x - 1.2, y - 3, 2.4, 4); }
 
 export const PLAY_ART: Record<string, (c: Ctx) => void> = {
+  lightsout(c) {
+    sky(c, '#0d1433', '#24305e', '#3a4674'); specks(c, 'rgba(255,255,255,.8)', 26, 2, 40, 0.8); moon(c, 112, 20, 8);
+    for (const [x, k, a, b, on] of [[14, 0.8, '#3f4a74', '#262c50', 0], [104, 0.86, '#443f6e', '#2a264c', 0], [42, 1, '#4c4a82', '#2a2f52', 1], [76, 1.06, '#46507a', '#2e2850', 0]] as const) { const w = 15 * k, h = 20 * k; if (on) glow(c, '#ffca60', x, 54, 26, 0.75); box(c, a, x - w, 66 - h, 2 * w, h + 2); shape(c, b, x - w - 3, 67 - h, x - w * 0.55, 54 - h, x + w * 0.55, 54 - h, x + w + 3, 67 - h); for (const d of [-8, 8]) { box(c, on ? '#ffd86a' : '#161c3a', x + d * k - 4 * k, 70 - h, 8 * k, 8 * k, 0.8); line(c, on ? '#b07a2a' : '#5a6490', 0.6, x + d * k, 70 - h, x + d * k, 70 - h + 8 * k); } box(c, '#231f3a', x - 2.6 * k, 66 - 10 * k, 5.2 * k, 11 * k, 0.8); }
+    box(c, '#1b2547', 0, 66, W, 18); for (let i = 0; i < 9; i++) oval(c, '#253158', 8 + i * 15, 73 + (i % 2) * 5, 8, 2);
+    // Nachtwächter mit Laterne, oben das Flugzeug
+    kid(c, 59, 76, '#2f7a8a', -1); glow(c, '#ffd070', 48, 56, 15, 0.8); box(c, INK, 46, 52, 5, 7, 1); box(c, '#ffd86a', 47, 53.4, 3, 4.2, 0.6); oval(c, '#aeb8d8', 30, 26, 9, 2.4); shape(c, '#aeb8d8', 22, 26, 19, 20.6, 23, 21, 26, 25); shape(c, '#8791b8', 33, 26, 26, 31.5, 30, 31.5, 36, 26.4); oval(c, '#ff5a4a', 20, 20.4, 1.1);
+  },
   swapmarket(c) {
     sky(c, '#5aa6d6', '#bfe0ea', '#f2e6c4'); for (const [x, h, a, b] of [[0, 34, '#d99a74', '#8a4a3a'], [28, 28, '#d9bf86', '#a8543a'], [84, 30, '#c48a7a', '#8a4a3a'], [108, 36, '#aebc96', '#a8543a']] as const) { box(c, a, x, 60 - h, 26, h + 8); shape(c, b, x - 2, 61 - h, x + 13, 51 - h, x + 28, 61 - h); for (let i = 0; i < 4; i++) box(c, '#ffeab0', x + 5 + (i % 2) * 10, 65 - h + Math.floor(i / 2) * 11, 5, 7, 0.6); } box(c, '#cdb48a', 0, 64, W, 20); for (let i = 0; i < 12; i++) oval(c, '#bfa478', (i * 23) % W, 69 + (i % 3) * 5, 7, 2.2);
     // Stand mit Händlerin, links der Knopf, rechts das Klavier

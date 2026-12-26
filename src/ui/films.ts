@@ -118,6 +118,8 @@ import { loafSpot, type LoafShot } from './loaf';
 import { CUP_STAB, CUP_WINS, cupScore, type CupId } from '../sim/cup';
 import { BARTER_FAILS, BARTER_ROUNDS, BARTER_STAB, barterHeld, barterMarket, barterOpen, barterScore, barterStuck } from '../sim/barter';
 import { barterSpot, type BarterShot } from './barter';
+import { DARK_FAILS, DARK_ROUNDS, DARK_STAB, darkDone, darkLit, darkOpen, darkScore, darkTown } from '../sim/dark';
+import { darkSpot, type DarkShot } from './dark';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1481,6 +1483,28 @@ export const barterFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   }
   if (s.barter === x || (x.round < BARTER_ROUNDS && x.fails < BARTER_FAILS)) return; const n = barterScore(x.fails);
   yield { shot: shot('end', { n }), chap: place, title: t('tsm_sum' + n), text: t('tsm_r' + n, { a: BARTER_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Licht aus! ----------
+export const darkFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.dark; if (!x || !darkOpen(s)) return;
+  const place = t('drk_place', { date: o.date() }), on = () => s.dark === x && darkOpen(s), shot = (what: DarkShot['what'], more: Partial<DarkShot> = {}): Shot => ({ k: 'dark', what, ...more });
+  if (!x.round && !x.fails && !x.taps.length) {
+    let go = false;
+    yield { shot: shot('start'), chap: place, text: t('drk_in'), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Play', label: t('drk_go'), sub: t('drk_go_s', { a: DARK_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('drk_no'), go: () => o.run({ t: 'dark', house: -1 }) }] };
+    if (!go) return;
+  }
+  let add = false;
+  while (on()) {
+    const town = darkTown(x.seed, x.round), r = x.round, was = [...x.taps], lit = darkLit(town, was), left = town.knocks - was.length, lamps = lit.filter(Boolean).length, chap = `${place}, ${t('drk_part', { n: r + 1, m: DARK_ROUNDS })}`; let pick = -1;
+    yield { shot: shot('town', { town, taps: was, add }), chap, grip: true, sound: add ? 'select' : undefined, text: was.length ? t(left > 1 ? 'drk_next' : 'drk_last', { a: t(lamps > 1 ? 'drk_many' : 'drk_one', { n: lamps }), n: left }) : t(x.fails ? 'drk_again' + x.fails : 'drk_ask' + r, { n: left }), hint: !was.length && !r && !x.fails ? { face: castHtml('emil'), text: t('drk_tip') } : undefined, picks: town.lit.map((_, i): Pick => ({ icon: '', bare: true, spot: darkSpot(town, i), label: t(lit[i] ? 'drk_lit' : 'drk_off', { x: (i % town.w) + 1, y: Math.floor(i / town.w) + 1 }), go: () => { pick = i; } })) };
+    if (pick < 0 || !on()) return;
+    const taps = [...was, pick], done = darkDone(town, taps), late = !done && taps.length >= town.knocks; o.run({ t: 'dark', house: pick }); add = !done && !late;
+    if (late) yield { shot: shot('town', { town, taps, add: true, late: true }), chap, grip: true, text: t(x.fails < DARK_FAILS ? 'drk_late' : 'drk_late3'), sound: 'alarm', ms: 4200 };
+    else if (done) yield { shot: shot('town', { town, taps, add: true, done: true }), chap, grip: true, text: t('drk_up' + r), sound: 'cheer', ms: 4400 };
+  }
+  if (s.dark === x || (x.round < DARK_ROUNDS && x.fails < DARK_FAILS)) return; const n = darkScore(x.fails);
+  yield { shot: shot('end', { n }), chap: place, title: t('drk_sum' + n), text: t('drk_r' + n, { a: DARK_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------
