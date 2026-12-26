@@ -147,7 +147,7 @@ export const de = {
   soundHint: 'Musik und Effekte entstehen live im Browser, ganz ohne Downloads.',
   pauseKey: 'Pause (Leertaste)', speedKey: '{{days}} Tage pro Sekunde (Taste {{n}})',
   overTitle: 'Dein Land ist gefallen', overText: '{{name}} wurde am {{date}} ausgelöscht.',
-  overWatch: 'Weiter zuschauen', overRestart: 'Neues Spiel',
+  overWatch: 'Nur noch zuschauen', overRestart: 'Neues Spiel',
   // Diplomatie
   relBase: 'Grundhaltung', relBase_friend: 'alte Freundschaft', relBase_rival: 'alte Rivalität', relBase_none: 'keine besondere',
   relBaseHint: 'Grundhaltung {{v}} ({{what}}): Ohne Ereignisse kehrt die Beziehung mit der Zeit dorthin zurück.',
@@ -339,7 +339,7 @@ const en: typeof de = {
   soundHint: 'Music and effects are generated live in the browser, no downloads needed.',
   pauseKey: 'Pause (space bar)', speedKey: '{{days}} days per second (key {{n}})',
   overTitle: 'Your country has fallen', overText: '{{name}} was eliminated on {{date}}.',
-  overWatch: 'Keep watching', overRestart: 'New game',
+  overWatch: 'Just watch', overRestart: 'New game',
   // Diplomacy
   relBase: 'Disposition', relBase_friend: 'old friendship', relBase_rival: 'old rivalry', relBase_none: 'nothing special',
   relBaseHint: 'Disposition {{v}} ({{what}}): without events, relations return there over time.',
