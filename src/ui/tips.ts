@@ -1,6 +1,6 @@
 // Tipps zu den Möglichkeiten des Spiels: einer nach dem anderen, im Frieden und nur, wenn er gerade etwas nützt.
 
-import { ROLES, SPY_OPS, WONDERS, enemiesOf, focusBlock, forgeCost, foundBlock, heartsBlock, heartsNear, leagueOf, relation, restBlock, roleBlock, schemeBlock, baseBlock, wallBlock, planBlock, beachBlock, newCityBlock, ringGiant, straitsOf, roleCities, roleSlots, citiesOf, shieldOffers, canSpy, wonderBlock, type GameState } from '../sim';
+import { ROLES, SPY_OPS, WONDERS, enemiesOf, focusBlock, forgeCost, foundBlock, heartsBlock, heartsNear, leagueOf, relation, restBlock, roleBlock, schemeBlock, upsetBlock, baseBlock, wallBlock, planBlock, beachBlock, newCityBlock, ringGiant, straitsOf, roleCities, roleSlots, citiesOf, shieldOffers, canSpy, wonderBlock, type GameState } from '../sim';
 import type { PageId } from './pages';
 import type { WindowId } from './windows';
 
@@ -20,6 +20,7 @@ export const FEATURES: readonly Feature[] = [
   { id: 'spy', w: 'spy', from: 200, when: (s, p) => s.countries.some((c) => c.id !== p && c.alive && canSpy(s, p, c.id)) && SPY_OPS.length > 0 },
   { id: 'deputy', w: 'state', pg: 'rule', from: 300, when: (s) => !s.deputy },
   { id: 'scheme', w: 'military', pg: 'plans', from: 270, when: (s, p) => !s.scheme && s.countries[p].overlord < 0 && s.stats[p].neighbors.some((n) => schemeBlock(s, n) === '' && relation(s, p, n) < -20) },
+  { id: 'upset', w: 'spy', pg: 'upset', from: 330, when: (s, p) => !s.upset && !s.upsetNext && s.countries.some((c) => c.alive && relation(s, p, c.id) < -15 && (c.stab ?? 60) < 56 && (s.stats[p].neighbors.includes(c.id) || c.rival === p) && upsetBlock(s, c.id) === '') },
   { id: 'strait', w: 'trade', pg: 'power', from: 160, when: (s, p) => straitsOf(s, p).length > 0 && !s.straits?.rule },
   { id: 'wall', w: 'military', pg: 'works', from: 220, when: (s, p) => !s.walls && s.stats[p].neighbors.some((n) => wallBlock(s, n) === '' && relation(s, p, n) < -25) },
   { id: 'road', w: 'trade', pg: 'firms', from: 180, when: (s, p) => !s.road && s.countries[p].treasury > 15 * s.stats[p].income && s.countries.some((c) => planBlock(s, c.id) === '') },

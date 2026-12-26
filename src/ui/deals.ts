@@ -3,7 +3,7 @@
 export type DealGroup = 'friend' | 'press' | 'war';
 /** Ab so vielen Knöpfen lohnen sich Überschriften. */
 export const DEAL_MANY = 6;
-const PRESS = /data-a="(tribute|tradeWar|incite|win|annex)"/, WAR = /class="war"|data-a="(war|warPlan|peace|peaceGold|vassal|yieldAsk)"/;
+const PRESS = /data-a="(tribute|tradeWar|incite|upset|win|annex)"/, WAR = /class="war"|data-a="(war|warPlan|peace|peaceGold|vassal|yieldAsk)"/;
 
 /** `data-g` am Knopf geht vor, sonst entscheidet die Aktion. Was kein Knopf ist, bleibt bei der Freundschaft. */
 export function groupDeals(html: string, war: boolean): { id: DealGroup; html: string }[] {

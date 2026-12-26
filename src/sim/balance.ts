@@ -187,3 +187,4 @@ export const SUBSIDY_COOLDOWN_DAYS = 90;
 // Stolz: Erzfeinde (Beziehung bis −60) verweigern Tribut oft trotz Unterlegenheit
 export const TRIBUTE_PRIDE_REL = -60;
 export const TRIBUTE_PRIDE_CHANCE = 0.5;
+export const PAL_REL = 45; // so viel besser bleibt die Grundhaltung einer eingesetzten, befreundeten Regierung (upset.ts)
