@@ -106,7 +106,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId } from './types';
+import type { MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -121,6 +121,7 @@ import { startSpy } from './spy';
 import { lobby, propose, vote } from './council';
 import { setRule } from './vassal';
 import { takeChance } from './chance';
+import { speechSay, speechSkip } from './speech';
 import { summitAsk, summitInvite, summitLeave, summitSay } from './summit';
 import { settleClash } from './clash';
 import { setTurn, settleCaught } from './agent';
@@ -211,6 +212,8 @@ export type Command =
   | { t: 'summit'; act: 'say'; id: SummitTone }
   | { t: 'summit'; act: 'ask'; id: SummitAsk }
   | { t: 'summit'; act: 'leave' }
+  | { t: 'speech'; act: 'say'; id: SpeechTone }
+  | { t: 'speech'; act: 'skip' }
   | { t: 'cold'; act: ColdAct }
   | { t: 'brink'; act: CrisisAct }
   | { t: 'loom'; act: LoomAct }
@@ -356,6 +359,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'fire': return who === s.player && fire(s, cmd.post);
     case 'affair': return who === s.player && settleAffair(s, cmd.act);
     case 'clash': return who === s.player && settleClash(s, cmd.act);
+    case 'speech': return who === s.player && (cmd.act === 'say' ? speechSay(s, cmd.id) : speechSkip(s));
     case 'summit': return who === s.player && (cmd.act === 'invite' ? summitInvite(s, cmd.target) : cmd.act === 'say' ? summitSay(s, cmd.id) : cmd.act === 'ask' ? summitAsk(s, cmd.id) : summitLeave(s));
     case 'brink': return who === s.player && meetCrisis(s, cmd.act);
     case 'cold': return who === s.player && actCold(s, cmd.act);

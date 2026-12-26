@@ -13,19 +13,25 @@ const BACK: Record<string, [string, string]> = { trade: ['#24403c', '#d9b25a'], 
 /** Zivile Sprecher der Kräfte im Land: Anzug, Arbeitsjacke, Kittel. */
 const CIVIL: Record<string, string> = { trade: '#27324a', people: '#4b5d74', science: '#d9dde0' };
 
+/** Lebendiges Gesicht für die Zwischensequenzen: Stimmung −1 bis 1, Mund 0 bis 1, Lid 0 bis 1. */
+export interface Mimic { mood: number; talk: number; blink: number }
+const seed = (name: string): number => { let h = 7; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 99991; return h; };
+/** Brustbild ohne Hintergrund, 84 × 84, Ursprung oben links. */
+export const drawBust = (c: Ctx, name: string, trait: string, level: number, live: Mimic): void => draw(c, seed(name), trait, Math.min(5, level), live);
 export function portraitHtml(name: string, trait: string, level: number): string {
-  let h = 7;
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 99991;
+  const h = seed(name);
   return `<img class="portrait" alt="" src="${make(`general${h}${trait}${Math.min(5, level)}`, S, S, 2.5, (c) => draw(c, h, trait, Math.min(5, level)))}">`;
 }
 
-function draw(c: Ctx, h: number, trait: string, level: number): void {
+function draw(c: Ctx, h: number, trait: string, level: number, live?: Mimic): void {
   const pick = (n: number, k: number) => Math.floor((Math.abs(Math.sin(h * 0.137 + k * 12.9898) * 43758.5453) % 1) * n);
   const [sky, glow] = BACK[trait] ?? BACK.march, [skin, shade] = SKIN[pick(SKIN.length, 1)], hair = HAIR[pick(HAIR.length, 2)], civil = CIVIL[trait], cloth = civil ?? CLOTH[pick(CLOTH.length, 3)];
+  if (!live) {
   const g = c.createLinearGradient(0, 0, 0, S); g.addColorStop(0, sky); g.addColorStop(1, glow);
   c.fillStyle = g; c.fillRect(0, 0, S, S);
   blob(c, '#ffe7b0', 42, 40, 58, 0.45);
   c.strokeStyle = 'rgba(255,240,205,.35)'; c.lineWidth = 0.9; for (const rx of [12, 25, 34]) { c.beginPath(); c.ellipse(42, 38, rx, 34, 0, 0, 7); c.stroke(); }
+  }
   const face = pick(3, 4), w = 13 + face * 1.1, long = pick(3, 5) === 0; // Gesichtsbreite, lange Haare
   if (long) { c.fillStyle = hair; c.beginPath(); c.ellipse(42, 42, w + 5, 21, 0, 0, 7); c.fill(); }
   // Schultern, Hals, Kragen
@@ -38,17 +44,22 @@ function draw(c: Ctx, h: number, trait: string, level: number): void {
   // Kopf
   c.fillStyle = shade; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(42 + s * w, 41, 2.6, 4.2, 0, 0, 7); c.fill(); }
   c.fillStyle = skin; c.beginPath(); c.moveTo(42 - w, 28); c.lineTo(42 - w, 43); c.quadraticCurveTo(42 - w + 1, 57, 42, 59); c.quadraticCurveTo(42 + w - 1, 57, 42 + w, 43); c.lineTo(42 + w, 28); c.fill();
-  c.save(); c.clip(); c.fillStyle = shade; c.globalAlpha = 0.55; c.fillRect(42 + w * 0.42, 24, 20, 40); c.fillRect(20, 29, 44, 3.5); c.restore();
+  c.save(); c.clip(); c.fillStyle = shade; c.globalAlpha = 0.55; c.fillRect(42 + w * 0.42, 24, 20, 40); if (!live || !civil) c.fillRect(20, 29, 44, 3.5); c.restore();
   c.fillStyle = hair; c.fillRect(42 - w - 0.6, 28, 3.2, 10); c.fillRect(42 + w - 2.6, 28, 3.2, 10);
   // Gesichtszüge
-  c.strokeStyle = hair; limb(c, 1.8, 42 - 9, 36, 42 - 3.6, 35.4); limb(c, 1.8, 42 + 3.6, 35.4, 42 + 9, 36);
+  const mood = live?.mood ?? 0, inner = 35.4 - mood * 1.6, outer = 36 + (mood < 0 ? mood * 0.8 : 0); // zornig ziehen sich die Brauen zur Nase
+  if (live) { c.fillStyle = '#f3efe6'; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(42 + s * 6.2, 40, 3.1, 2 * (1 - 0.25 * Math.abs(mood)), 0, 0, 7); c.fill(); } }
+  c.strokeStyle = hair; limb(c, 1.8, 42 - 9, outer, 42 - 3.6, inner); limb(c, 1.8, 42 + 3.6, inner, 42 + 9, outer);
   c.fillStyle = INK; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(42 + s * 6.2, 40, 1.5, 1.7, 0, 0, 7); c.fill(); }
+  if (live && live.blink > 0) { c.fillStyle = skin; for (const s of [-1, 1]) c.fillRect(42 + s * 6.2 - 3.4, 37.6, 6.8, 4.6 * live.blink); }
   c.strokeStyle = shade; limb(c, 1.5, 42.4, 39, 43.6, 46, 41, 46.6);
-  c.strokeStyle = '#7a3f33'; limb(c, 1.4, 38.5, 51.6, 45.5, 51.6);
+  const mouth = (y: number) => { if (!live) { c.strokeStyle = '#7a3f33'; limb(c, 1.4, 38.5, y, 45.5, y); return; } c.strokeStyle = '#7a3f33'; c.lineWidth = 1.3; if (live.talk > 0.12) { c.fillStyle = '#4a1f1c'; c.beginPath(); c.ellipse(42, y + 0.3, 3.2, 0.5 + 1.9 * live.talk, 0, 0, 7); c.fill(); c.stroke(); } else { c.beginPath(); c.moveTo(38, y - mood * 0.9); c.quadraticCurveTo(42, y + mood * 1.9, 46, y - mood * 0.9); c.stroke(); } };
+  mouth(51.6);
   const beard = long ? 0 : pick(4, 6); // 1 Schnurrbart, 2 Vollbart
   if (beard === 1) { c.fillStyle = hair; poly(c, 42, 47.6, 49, 49.4, 50, 51.4, 42, 50.2, 34, 51.4, 35, 49.4); }
-  if (beard === 2) { c.fillStyle = hair; c.beginPath(); c.moveTo(42 - w, 42); c.quadraticCurveTo(42 - w, 61, 42, 62); c.quadraticCurveTo(42 + w, 61, 42 + w, 42); c.quadraticCurveTo(42 + w - 3, 48, 48, 48); c.lineTo(36, 48); c.quadraticCurveTo(42 - w + 3, 48, 42 - w, 42); c.fill(); c.strokeStyle = '#7a3f33'; limb(c, 1.4, 39, 52, 45, 52); }
+  if (beard === 2) { c.fillStyle = hair; c.beginPath(); c.moveTo(42 - w, 42); c.quadraticCurveTo(42 - w, 61, 42, 62); c.quadraticCurveTo(42 + w, 61, 42 + w, 42); c.quadraticCurveTo(42 + w - 3, 48, 48, 48); c.lineTo(36, 48); c.quadraticCurveTo(42 - w + 3, 48, 42 - w, 42); c.fill(); mouth(52); }
   if (civil ? trait === 'science' : pick(4, 7) === 0) { c.strokeStyle = INK; c.lineWidth = 1.1; for (const s of [-1, 1]) { c.beginPath(); c.arc(42 + s * 6.2, 40, 4.1, 0, 7); c.stroke(); } limb(c, 1.1, 40, 40, 44, 40); }
+  if (civil && trait !== 'people') { c.fillStyle = skin; c.fillRect(42 - w + 0.6, 22.5, 2 * w - 1.2, 6.5); } // Stirn bis unter den Haaransatz
   if (civil) return civilian(c, trait, hair, w, h);
   // Schirmmütze, Barett oder Helm
   const hat = pick(3, 8);
