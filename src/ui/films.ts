@@ -363,13 +363,13 @@ export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* 
 
 // ---------- Sprechstunde ----------
 /** Bild und Auftreten je Gast; ohne Auftreten kommt nur Post. */
-export const GUEST_LOOK: Record<GuestId, [string, string]> = { baker: ['bread', 'people'], inventor: ['exo', 'science'], child: ['letters', ''], veteran: ['medal', 'attack'], farmer: ['farm', 'people'], teacher: ['school', 'science'], youth: ['youth', 'people'], doctor: ['health', 'science'], rich: ['bribe', 'trade'], bridge: ['bridge', 'people'], front: ['march', 'people'], mayor: ['crowd', 'trade'], strike: ['picket', 'people'], fisher: ['trawler', 'people'], ruins: ['relic', 'science'], club: ['stadium', 'people'], stars: ['telescope', 'science'], hacker: ['hacker', 'science'] };
-export const guestText = (o: { s: () => GameState; fmt: (v: number) => string }, i: GuestPick): string => { const s = o.s(), p = s.stats[s.player]; return effectText(guestEffect(s, i), p.income, p.manpowerCap, o.fmt) || t('gu_none'); };
+export const GUEST_LOOK: Record<GuestId, [string, string]> = { baker: ['bread', 'people'], inventor: ['exo', 'science'], child: ['letters', ''], veteran: ['medal', 'attack'], farmer: ['farm', 'people'], teacher: ['school', 'science'], youth: ['youth', 'people'], doctor: ['health', 'science'], rich: ['bribe', 'trade'], bridge: ['bridge', 'people'], front: ['march', 'people'], mayor: ['crowd', 'trade'], strike: ['picket', 'people'], fisher: ['trawler', 'people'], ruins: ['relic', 'science'], club: ['stadium', 'people'], stars: ['telescope', 'science'], hacker: ['hacker', 'science'], courier: ['letters', 'people'], radio: ['mast', 'science'], turncoat: ['spy', 'attack'], driver: ['truck', 'trade'], lessons: ['school', 'people'] };
+export const guestText = (o: { s: () => GameState; fmt: (v: number) => string }, i: GuestPick): string => { const s = o.s(), p = s.stats[s.player]; return effectText(guestEffect(s, i), s.exile?.base ?? p.income, p.manpowerCap, o.fmt) || t('gu_none'); };
 export const guestFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), g = s.guest; if (!g || !guestOpen(s)) return;
-  const [kind, trait] = GUEST_LOOK[g.id], back = g.back, chap = t('gu_place', { date: o.date() }), good = back === undefined || guestGood(g.id, back), who: Beat['who'] = { name: g.name, sub: t('gu_w_' + g.id) };
+  const [kind, trait] = GUEST_LOOK[g.id], back = g.back, chap = t(s.exile ? 'gu_place_x' : 'gu_place', { date: o.date() }), good = back === undefined || guestGood(g.id, back), who: Beat['who'] = { name: g.name, sub: t('gu_w_' + g.id) };
   const shot = (mood: number): Shot => (trait ? { k: 'visit', own: land(s, s.player), face: { name: g.name, trait, level: 3 }, kind, mood } : { k: 'topic', kind });
-  if (fresh) yield { shot: trait ? shot(0) : { k: 'topic', kind }, chap, title: trait ? t(back === undefined ? 'gu_t' : 'gu_t2', { n: g.name }) : t('gu_w_' + g.id), text: t(!trait ? 'gu_post' : back === undefined ? 'gu_in' : 'gu_again') };
+  if (fresh) yield { shot: trait ? shot(0) : { k: 'topic', kind }, chap, title: trait ? t(back === undefined ? 'gu_t' : 'gu_t2', { n: g.name }) : t('gu_w_' + g.id), text: t(!trait ? 'gu_post' : back === undefined ? (s.exile ? 'gu_in_x' : 'gu_in') : 'gu_again') };
   if (s.guest !== g) return;
   if (back !== undefined) {
     const text = t(`gu_b${'abc'[back]}_${g.id}`), sub = guestText(o, 0);

@@ -23,6 +23,12 @@ it('Statt der Niederlage beginnt das Exil', () => {
   expect(occupier(s, p).id).toBe(foe);
   expect(loadGame(saveGame(s)).exile).toEqual(s.exile);
 });
+it('Eine offene Entscheidung aus der Heimat bleibt nicht im Exil stehen', () => {
+  const { s, foe } = fallen();
+  s.dilemma = { kind: 'incident', other: foe, until: s.day + 40 };
+  tick(s);
+  expect(s.exile).toBeDefined(); expect(s.dilemma).toBeUndefined();
+});
 it('Rückhalt sammeln, zum Aufstand rufen und zurückkehren', () => {
   const { s, p, foe } = fallen();
   expect(applyCommand(s, p, { t: 'exile', act: 'rise' })).toBe(false);
