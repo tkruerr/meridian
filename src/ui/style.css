@@ -1025,6 +1025,7 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 .film .fpicks button>span{display:grid}.film .fpicks b{font-weight:600;font-size:17px;line-height:1.2}.film .fpicks small{color:var(--dim);font-size:14px;line-height:1.25}
 .film .fpicks svg.i{color:var(--gold)}.film .fpicks .ask,.film .fpicks .third{border-color:var(--gold)}.film .fpicks .war svg.i{color:var(--war)}
 .film .fpicks button:disabled{opacity:.5;cursor:default}
+.film .fpicks:has(.num){grid-template-columns:repeat(6,1fr);max-width:640px}.film .fpicks button.num:not(.ask){grid-column:auto;justify-content:center;min-height:44px;padding:4px}.film .fpicks button.num b{font-size:21px}.film .fpicks button.num:disabled{opacity:.28;text-decoration:line-through}
 @media (hover:hover){.film button:not(:disabled):hover{background:var(--navy-3);border-color:var(--gold)}}
 /* Hochformat: Bild oben, darunter Text und Antworten */
 @media (max-width:640px) and (orientation:portrait){
@@ -1036,6 +1037,7 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
   .film .line{font-size:18.5px}.film .who b{font-size:18px}.film .who small{font-size:14px}.film.asking .fbox{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}.film .fpicks{grid-template-columns:1fr 1fr;gap:6px}.film .fpicks button:not(.ask){grid-column:1/-1}.film .fpicks button{min-height:48px;padding:6px 11px}.film .fpicks b{font-size:16px}
 }
 /* Flache Fenster und Handy quer: alles enger, Antworten in drei Spalten */
+@media (max-width:760px) and (orientation:portrait){.film.asking:has(.num) canvas{height:44dvh}.film.asking:has(.num) .fbox{top:calc((44dvh + 44px)/var(--uiz,1))}}
 @media (max-height:560px){.film .bar,.film .chap,.film .tools{height:36px}.film .bar.low{height:0}.film .tools button{min-height:30px;padding:3px 10px}.film .fbox{padding:34px 16px 10px;gap:5px}.film .line{font-size:17px}.film .who b{font-size:17px}.film .fpicks{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px}.film .fpicks button{padding:4px 9px;min-height:42px}.film .fpicks b{font-size:15px}.film .fpicks small{font-size:12.5px}.film h2{top:14%;font-size:32px}.film .whisper{font-size:14px;padding:3px 10px 3px 6px}.film .whisper img,.film .whisper canvas{width:32px;height:32px}}
 @media (max-width:640px) and (orientation:portrait){.film .chap{display:block;line-height:30px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.film .chap:empty{display:none}}
 @media (prefers-reduced-motion:reduce){.film,.film h2{animation:none}}

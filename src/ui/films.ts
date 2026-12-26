@@ -30,10 +30,15 @@ import { effectText, fxText, motionName, type WinCtx } from './windows';
 import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
 import { OMEN_ICON, omenGoal } from './year';
 import { lineupOf, MOLE_ICON, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
+import { missionOdds, SAFE_NUM, SAFE_TRIES, safeGain, safeOpen, safeState, turnOpen } from '../sim/agent';
+import { spyChance } from '../sim/spy';
+import { turnChance, TURN_ICON } from './agent';
+import { portraitHtml } from './portrait';
 import { MOLE_ASKS, MOLE_CLUES, moleLeft, moleOpen } from '../sim/mole';
 import { canHear, HEAR_SOON, hearSeats, plotDoubter, plotLine } from '../sim/plot';
 import { COUNT_SPEED, COUNT_STEPS, countOpen, countZone, launchRisk, manned, STAGES } from '../sim/space';
 import type { MoleClue, SneakAct, SneakId } from '../sim/types';
+import { BEACH_SUPPLY, STEER_DAYS, STEER_STEPS, steerDays, steerFree, steerOpen } from '../sim/beach';
 import { SNEAK_ACTS, SNEAK_BEST, SNEAK_STEPS, sneakNow, SNEAKS } from '../sim/captive';
 import { ASK_ICON, LOOK, SLIP_ICON, TONE_ICON } from './summit';
 
@@ -505,6 +510,48 @@ export const countFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   yield { shot: pad({ what: 'go' }), chap, text: t('fr_1'), sound: 'jet', ms: 4400 };
   if (x.at > at) { yield { shot: i === 3 ? { k: 'scene', kind: 'moon' } : { k: 'podium', host: land(s, s.player), crowd: 96, war: false }, title: t('bl_rf_' + id), text: t('bl_rf_' + (x.foeAt <= at ? 'first' : 'second')), sound: 'cheer' }; return; }
   yield { shot: pad({ what: 'boom' }), chap, title: t('cdn_bad_t'), text: t(x.phase === 'wreck' ? 'cdn_wreck' : 'cdn_burst'), sound: 'loss' };
+})(), true);
+
+// ---------- Fahrt durchs Minenfeld ----------
+export const laneFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.beach; if (!x || !steerOpen(s)) return;
+  const own = land(s, s.player), chap = t('ln_place', { city: beachName({ s, lang: lang() }, x.spots[x.at].cell), date: o.date() }), days = (d?: number) => { const v = steerDays(s); return { label: t('ln_supply'), v: Math.round((v / (BEACH_SUPPLY + STEER_DAYS * STEER_STEPS)) * 100), text: `${t('ln_days', { d: v })}${d ? ` (+${d})` : ''}`, delta: d }; };
+  if (!x.steer?.length) yield { shot: { k: 'lanes', own, free: -1, step: 0 }, chap, title: t('ln_t'), text: t('ln_in'), meter: days(), sound: fresh ? 'alarm' : undefined };
+  while (s.beach === x && steerOpen(s)) {
+    const step = x.steer?.length ?? 0, free = steerFree(s); let to = -1;
+    yield { shot: { k: 'lanes', own, free, step }, chap: `${chap}, ${t('ln_row', { n: step + 1, m: STEER_STEPS })}`, text: t('ln_' + step), meter: days(), hint: step ? undefined : { face: castHtml('otto'), text: t('ln_tip') }, picks: (['ArrowLeft', 'ArrowUp', 'ArrowRight'] as const).map((icon, i): Pick => ({ icon, label: t('ln_go' + i), go: () => { to = i; o.run({ t: 'steer', lane: i }); } })) };
+    if (to < 0) return;
+    const ok = !!x.steer?.[step];
+    yield { shot: { k: 'lanes', own, free, step, to }, chap, text: t(ok ? 'ln_ok' + step : 'ln_hit'), meter: days(ok ? STEER_DAYS : undefined), sound: ok ? undefined : 'battle', ms: 4600 };
+  }
+  if (s.beach !== x) return;
+  const n = (x.steer ?? []).reduce((a, b) => a + b, 0);
+  yield { shot: { k: 'lanes', own, free: -1, step: 0, clear: true }, chap, title: t('ln_end' + n), text: t('ln_end_s', { d: steerDays(s) }), sound: n > 1 ? 'triumph' : undefined };
+})(), true);
+
+// ---------- Der Tresor ----------
+export const agentFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), a = s.agent, m = s.countries[s.player].spy; if (!a || !m || !turnOpen(s)) return;
+  const chap = t('sf_place', { c: o.name(m.target), date: o.date() }), who: Beat['who'] = { name: a.name, sub: t('ag_line'), face: portraitHtml(a.name, 'science', 1) }, on = () => s.agent === a && turnOpen(s);
+  const odds = (d?: number) => { const v = Math.round(Math.max(0, Math.min(1, spyChance(s, s.player, m.target) + missionOdds(s))) * 100); return { label: t('snk_odds'), v, text: d ? `${v} % (${tail(d)})` : `${v} %`, delta: d }; };
+  const shot = (x: Partial<Extract<Shot, { k: 'safe' }>> = {}): Shot => { const q = safeState(s); return { k: 'safe', lo: q.lo, hi: q.hi, at: q.tries.at(-1), from: q.tries.at(-1), ...x }; };
+  let skip = !safeOpen(s);
+  if (!skip && !a.safe?.length) {
+    let go = false;
+    yield { shot: shot(), chap, text: t('ag_' + m.op, { name: a.name }), meter: odds(), sound: fresh ? 'alarm' : undefined };
+    yield { shot: shot(), chap, who, text: t('sf_in'), meter: odds(), picks: [{ icon: 'Lock', label: t('sf_go'), sub: t('sf_go_s', { n: SAFE_TRIES }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('sf_no'), sub: t('sf_no_s'), go: () => { skip = true; } }] };
+    if (!go && !skip) return;
+  }
+  while (!skip && on() && safeOpen(s)) {
+    const q = safeState(s), left = SAFE_TRIES - q.tries.length, from = q.tries.at(-1) ?? 0; let n = 0;
+    yield { shot: shot({ say: from ? (from < q.lo ? 'up' : 'down') : undefined }), chap, text: from ? t(from < q.lo ? 'sf_up' : 'sf_down', { n: from }) + ' ' + t(left === 1 ? 'sf_last' : 'sf_left', { n: left }) : t('sf_first'), meter: odds(), hint: from ? undefined : { face: castHtml('mara'), text: t('sf_tip') }, picks: Array.from({ length: SAFE_NUM }, (_, i): Pick => ({ icon: '', svg: '', cls: 'num', label: String(i + 1), off: i + 1 < q.lo || i + 1 > q.hi, go: () => { n = i + 1; o.run({ t: 'safe', n }); } })) };
+    if (!n) return;
+    const done = safeState(s).done, d = Math.round(safeGain(s) * 100);
+    if (done) yield { shot: shot({ from, end: done === 'open' ? 'open' : 'alarm' }), chap, title: t('sf_' + done), text: t(done === 'open' ? 'sf_open_' + m.op : 'sf_loud_s'), meter: odds(d), sound: done === 'open' ? 'triumph' : 'alarm' };
+    else yield { shot: shot({ from }), chap, text: t('sf_turn'), ms: 1500 };
+  }
+  if (!on()) return;
+  yield { shot: shot(safeState(s).done === 'open' ? { end: 'opened' } : {}), chap, who, text: t('sf_ask'), picks: (['safe', 'stay', 'deep'] as const).map((x): Pick => ({ icon: TURN_ICON[x], label: t('ag_' + x), sub: t('agd_' + x, { v: turnChance(s, x) }), go: () => { o.run({ t: 'spyTurn', turn: x }); } })) };
 })(), true);
 
 // ---------- Der Maulwurf ----------

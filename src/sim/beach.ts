@@ -13,6 +13,7 @@ import type { Army, GameState } from './types';
 
 export const BEACH_SMALL = 3, BEACH_BIG = 6, BEACH_MIN = 2, BEACH_PAY = 1.5, BEACH_FEINT_PAY = 4, BEACH_SUPPLY = 30, BEACH_GAP = 5, BEACH_NEAR = 3;
 export const BEACH_SURPRISE = 0.15, BEACH_ALARM = 0.1;
+export const STEER_STEPS = 3, STEER_DAYS = 5, STEER_LOSS = 0.04;
 const TRIES = 6, FEINT_RANGE = 25, FEINT_HOLD = 12, LATE = 15, LEAST = 3000, MAX_SEARCH = 60000;
 
 const inc = (s: GameState): number => Math.max(0.05, s.stats[s.player].income);
@@ -120,6 +121,22 @@ function setSail(s: GameState, big: boolean): boolean {
   return true;
 }
 const crew = (s: GameState): Army[] => s.armies.filter((a) => a.owner === s.player && s.beach!.ids!.includes(a.id));
+// ---------- Fahrt durchs Minenfeld: Unterwegs lotst der Spieler die Boote durch drei Reihen, je eine von drei Rinnen ist frei ----------
+export const steerOpen = (s: GameState): boolean => s.player >= 0 && !!s.beach?.ids && !s.beach.hit && (s.beach.steer?.length ?? 0) < STEER_STEPS;
+/** Die freie Rinne der nächsten Reihe; sie steht mit dem Strand und der Abfahrt fest. */
+export function steerFree(s: GameState, step = s.beach?.steer?.length ?? 0): number {
+  const b = s.beach!; let h = Math.imul(b.until! * 37 + b.spots[b.at].cell * 5 + step * 1013, 0x9e3779b1);
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca77); h ^= h >>> 13;
+  return (h >>> 0) % 3;
+}
+export const steerDays = (s: GameState): number => BEACH_SUPPLY + STEER_DAYS * (s.beach?.steer ?? []).reduce((n, x) => n + x, 0);
+export function steer(s: GameState, lane: number): boolean {
+  if (!steerOpen(s) || (lane !== 0 && lane !== 1 && lane !== 2)) return false;
+  const b = s.beach!, ok = lane === steerFree(s);
+  if (!ok) { const a = crew(s).sort((x, y) => y.strength - x.strength || x.id - y.id)[0]; if (a) a.strength *= 1 - STEER_LOSS; }
+  (b.steer ??= []).push(ok ? 1 : 0);
+  return true;
+}
 /** Gelandete Armeen: keine Schwäche vom Meer aus und Nachschub über den Strand. */
 export const landed = (s: GameState, a: Army): boolean => !!s.beach?.hit && a.owner === s.player && !!s.beach.ids?.includes(a.id);
 
@@ -147,7 +164,7 @@ export function beachStep(s: GameState): void {
   for (const c of around(s, cell)) if (s.terrain[c] !== 0 && s.owner[c] === b.foe && s.countries[b.foe].capital !== c && !fortAt(s, c) && !held.has(c)) captureCell(s, c, p);
   if (s.owner[cell] === p) for (const a of here) { a.cell = cell; a.next = -1; a.path = []; a.progress = 0; }
   b.ids = here.map((a) => a.id);
-  b.hit = s.day + BEACH_SUPPLY;
+  b.hit = s.day + steerDays(s);
   s.events.push({ type: 'beach', how: 'hit', foe: b.foe, cell });
 }
 function fail(s: GameState, cell: number): void {

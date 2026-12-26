@@ -1,10 +1,11 @@
 import { declareWar } from '../src/sim/actions';
+import { peek } from '../src/ui/lanes';
 import { beforeAll, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { chanceEnd, countFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { chanceEnd, countFilm, laneFilm, agentFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { sagaLines } from '../src/ui/saga';
@@ -17,6 +18,7 @@ import { DILEMMA_KINDS } from '../src/sim/dilemma';
 import { topicArt } from '../src/ui/art';
 import { initI18n } from '../src/ui/i18n';
 
+vi.mock('../src/ui/portrait', async (o) => ({ ...(await o<object>()), portraitHtml: () => '' }));
 vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
 vi.mock('../src/ui/flags', () => ({ flagHtml: () => '' }));
 const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
@@ -120,6 +122,21 @@ it('Countdown: Die Nadel zählt so, wie sie gemalt wurde, und der Start endet im
     expect(l.filter((b) => b.tap)).toHaveLength(3); expect(s.space!.count).toEqual([2, 2, 2]); expect(last.title).toBeTruthy(); seen.add(last.shot.k);
   }
   expect(seen.has('countdown')).toBe(true); expect(seen.size).toBeGreaterThan(1);
+});
+it('Minenfeld: drei Reihen, jede mit genau einer freien Rinne, die auch zu sehen ist', () => {
+  for (const good of [true, false]) {
+    const { s, o } = set(), foe = 1; s.beach = { foe, spots: [{ cell: s.countries[foe].capital, days: 3 }], at: 0, feint: -1, ids: [], until: s.day + 20 };
+    const l = play(laneFilm(o, true), (b) => (b.shot.k === 'lanes' ? (b.shot.free + (good ? 0 : 1)) % 3 : 0)), asks = l.filter((b) => b.picks);
+    expect(asks).toHaveLength(3); expect(s.beach.steer).toEqual(good ? [1, 1, 1] : [0, 0, 0]); expect(l.at(-1)!.title).toBeTruthy();
+  }
+  for (let step = 0; step < 3; step++) for (let i = 0; i < 3; i++) { let most = 0; for (let t = 0; t < 3.4; t += 0.05) most = Math.max(most, peek(i, step, t)); expect(most).toBe(1); }
+});
+it('Tresor: nur mögliche Zahlen sind wählbar, und am Ende steht immer die Frage, wie weit es geht', () => {
+  for (const deep of [0, 1]) {
+    const { s, p, foe, o } = set(); s.day = 40; s.agent = { name: 'Falk', xp: 1, n: 0, ask: 40 }; s.countries[p].spy = { target: foe, op: 'steal', done: s.day + 25 };
+    const l = play(agentFilm(o, true), (b) => { const n = b.picks!.filter((x) => !x.off).length; return b.picks!.length < 12 ? (b.picks!.length === 3 ? 2 : 0) : deep ? 0 : (n - 1) >> 1; });
+    expect(l.some((b) => b.picks?.length === 12)).toBe(true); expect(l.filter((b) => b.title)).toHaveLength(1); expect(s.agent.turn).toBe('deep'); expect(l.at(-1)!.picks).toHaveLength(3);
+  }
 });
 it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
   const { s, p, foe, o } = set();

@@ -1,8 +1,9 @@
 // Große Landung: Abschnitt im Militärfenster und Zeile in der Lage.
 
-import { atWar, beachBlock, beachForce, beachGuard, beachPay, BEACH_MIN, BEACH_SUPPLY, enemiesOf, feintOdds, type BeachMove, type Command } from '../sim';
+import { atWar, beachBlock, beachForce, beachGuard, beachPay, BEACH_MIN, BEACH_SUPPLY, enemiesOf, feintOdds, steerOpen, type BeachMove, type Command } from '../sim';
 import { cellDistance } from '../sim/grid';
 import { topicHtml } from './art';
+import { LANE_FILM } from './lanes';
 import { beachMap } from './fieldmap';
 import { t } from './i18n';
 import { type WinCtx } from './windows';
@@ -27,7 +28,7 @@ export function beachHtml(c: WinCtx): string {
   }
   const n = { c: c.name(b.foe), city: beachName(c, b.spots[b.at].cell), d: BEACH_SUPPLY }, pic = beachMap(s, (cell) => beachName(c, cell)), head = `<h3>${esc(t('bh_vs', n))}</h3><img class="landmap" src="${pic}" alt="${esc(t('bh_map', n))}">`;
   if (b.hit) return wrap(`${head}<p>${esc(t('bh_hit', { ...n, date: c.fdate(b.hit) }))}</p>`);
-  if (b.ids) return wrap(`${head}<p>${esc(t('bh_sail', { ...n, n: b.ids.length, date: c.fdate(b.until!) }))}${b.fooled === undefined ? '' : ` ${esc(t(b.fooled ? 'bh_fooled' : 'bh_leak', n))}`}</p><button class="link" data-cmd="${esc(JSON.stringify({ t: 'beach', act: 'drop' }))}">${esc(t('bh_stop'))}</button>`);
+  if (b.ids) return wrap(`${head}<p>${esc(t('bh_sail', { ...n, n: b.ids.length, date: c.fdate(b.until!) }))}${b.fooled === undefined ? '' : ` ${esc(t(b.fooled ? 'bh_fooled' : 'bh_leak', n))}`}</p>${steerOpen(s) ? `<div class="aims"><button data-a="film" data-v="${LANE_FILM}">${c.icon('Ship')}<span>${esc(t('ln_card'))}<small>${esc(t('ln_card_s'))}</small></span></button></div>` : ''}<button class="link" data-cmd="${esc(JSON.stringify({ t: 'beach', act: 'drop' }))}">${esc(t('bh_stop'))}</button>`);
   const spots = b.spots.map((x, i) => { const g = beachGuard(s, x.cell); return btn(c, { act: 'aim', at: i }, 'MapPin', t('bh_at', { n: i + 1, city: beachName(c, x.cell) }), `${t('bh_days', { d: x.days })}, ${g ? t('bh_guard', { v: c.fmt(Math.round(g)) }) : t('bh_empty')}`, i === b.at); }).join('');
   const odds = (i: number): string => t('bh_odds', { p: Math.round(feintOdds({ ...s, beach: { ...b, feint: i } }) * 100) });
   const feints = b.spots.length > 1 ? `<p><b>${esc(t('bh_q'))}</b></p><div class="aims">${btn(c, { act: 'feint', at: -1 }, 'X', t('bh_f0'), t('bh_f0_s'), b.feint < 0)}${b.spots.map((x, i) => (i === b.at ? '' : btn(c, { act: 'feint', at: i }, 'Megaphone', t('bh_f', { city: beachName(c, x.cell) }), odds(i), b.feint === i))).join('')}</div>` : '';

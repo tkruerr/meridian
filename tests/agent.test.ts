@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, caughtOpen, createGame, freeChance, ransomCost, spyChance, tick, turnOpen, type GameState } from '../src/sim';
+import { applyCommand, caughtOpen, createGame, freeChance, missionOdds, ransomCost, SAFE_GAIN, SAFE_LOUD, safeCode, safeOpen, safeState, spyChance, tick, turnOpen, type GameState } from '../src/sim';
 import { relation } from '../src/sim/diplomacy';
 
 const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
@@ -54,5 +54,18 @@ describe('Geheimdienst mit Gesicht', () => {
     for (let i = 0; i < 6; i++) tick(s);
     expect(caughtOpen(s)).toBe(false);
     expect(s.agent!.n).toBe(1);
+  });
+  it('Tresor: höher oder tiefer, wer klug halbiert, bekommt ihn immer auf, sonst Alarm', () => {
+    for (const smart of [true, false]) {
+      const { s, foe } = game(); send(s, foe); until(s, () => turnOpen(s));
+      expect(applyCommand(s, s.player, { t: 'safe', n: 13 })).toBe(false);
+      const code = safeCode(s);
+      while (safeOpen(s)) { const { lo, hi } = safeState(s), n = smart ? (lo + hi) >> 1 : lo === code ? hi : lo; expect(code).toBeGreaterThanOrEqual(lo); expect(code).toBeLessThanOrEqual(hi); expect(applyCommand(s, s.player, { t: 'safe', n })).toBe(true); }
+      const x = safeState(s); if (smart) expect(x.done).toBe('open');
+      expect(missionOdds(s)).toBeCloseTo(x.done === 'open' ? SAFE_GAIN[x.tries.length - 1] : SAFE_LOUD);
+      expect(applyCommand(s, s.player, { t: 'safe', n: code })).toBe(false);
+      expect(applyCommand(s, s.player, { t: 'spyTurn', turn: 'deep' })).toBe(true);
+      until(s, () => !s.countries[s.player].spy, 80); expect(s.agent!.safe).toBeUndefined();
+    }
   });
 });
