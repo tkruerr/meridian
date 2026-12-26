@@ -1,3 +1,4 @@
+import type { KeepId } from './vitrine';
 // Kern-Datentypen der Simulation. Die Simulation ist deterministisch (eigener Zufallsgenerator,
 // keine Uhrzeit, kein Math.random) – Voraussetzung für Speichern/Laden und späteren Mehrspieler-Lockstep.
 
@@ -527,6 +528,7 @@ export type GameEvent =
   | { type: 'chance'; how: 'open' | 'a' | 'b'; id: ChanceId; on: number }
   | { type: 'agent'; how: 'ask' | 'caught' | 'ransom' | 'deny' | 'freed' | 'failed'; name: string; by: number }
   | { type: 'cabinet'; how: 'in' | 'fired' | 'retired' | 'veteran' | 'affair' | AffairAct | 'leak'; post: PostId; name: string }
+  | { type: 'keep'; id: KeepId; n: number; mark: boolean; gold: number }
   | { type: 'fame'; id: FameId; lvl: number }
   | { type: 'capture'; how: CaptureId; city: number }
   | { type: 'opening'; wonder: string; id: string }
@@ -792,6 +794,7 @@ export interface GameState {
   salvo?: SalvoJob; salvoNext?: number; // Raketenabwehr (salvo.ts)
   shred?: ShredJob; shredNext?: number; // zerschnittener Bauplan (shred.ts)
   coon?: CoonJob; coonNext?: number; // Dieb am Schreibtisch (coon.ts)
+  keeps?: Partial<Record<KeepId, number>>; // Erinnerungsstücke in der Vitrine und seit wann (vitrine.ts)
   town?: TownJob; // Stadtplanung (town.ts)
   lion?: LionHunt; lionNext?: number; // ausgebüxter Löwe (lion.ts)
   lander?: Lander; // Mondlandung (lander.ts)

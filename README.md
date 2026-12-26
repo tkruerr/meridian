@@ -220,6 +220,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Länderspiel:** Etwa einmal im Jahr lädt im Frieden ein Nachbar zum Freundschaftsspiel ein. Im Elfmeterschießen schießt und hältst du abwechselnd, drei Runden lang und bei Gleichstand bis zu zwei weitere. Wohin Torwart und Schütze schauen, stimmt meistens. Ein Sieg bringt 3 Stabilität und Zuspruch im Volk, und das Verhältnis zum Gegner wird in jedem Fall besser.
 
+**Vitrine:** Jedes in der Partie gut bestandene Abenteuer (zwei Sterne, gewonnenes Elfmeterschießen, gefasster Maulwurf, geknackter Code) bringt einmal ein Erinnerungsstück (`src/sim/vitrine.ts`, 21 Stücke). Mit dem 3., 7., 12., 17. und letzten Stück ist Besuchertag: +3 Stabilität und Gold im Wert von 6 Tagen Einkommen. Übungen im Abenteuerbuch zählen nicht.
+
 **Wer war am Schreibtisch?** Ein friedliches Merkspiel (`src/sim/coon.ts`), frühestens ab Tag 130. Drei Abende lang stehen 6, 7 und 9 Dinge auf zehn Plätzen. Am Morgen fehlt etwas, steht etwas Fremdes da oder haben zwei Dinge getauscht. Je Treffer gibt es 1 Stabilität, bei zweien dazu Gold im Wert von 3 Tagen Einkommen, bei dreien von 8.
 
 **Bauplan im Reißwolf:** Ein friedliches Abenteuer (`src/sim/shred.ts`), frühestens ab Tag 190 und nur, wenn noch mindestens 30 % der laufenden Forschung fehlen. Neun Streifen liegen durcheinander, der Spieler tauscht je zwei. Bis zu einem Tausch über dem Mindestmaß springt die Forschung um 30 % der Gesamtkosten voran, bis zu vier darüber um 20 %, sonst um 10 %.

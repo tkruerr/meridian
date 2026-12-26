@@ -75,6 +75,7 @@ export * from './lander';
 export * from './tvduel';
 export * from './lion';
 export * from './town';
+export * from './vitrine';
 export * from './coon';
 export * from './shred';
 export * from './salvo';
