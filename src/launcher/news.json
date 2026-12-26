@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-packeis",
+    "date": "2026-12-26",
+    "image": "ice",
+    "title": {
+      "de": "Durchs Packeis: Rette ein Forschungsteam",
+      "en": "Through the pack ice: save a research team"
+    },
+    "text": {
+      "de": "Drei Leute sitzen auf treibenden Schollen fest. Dein Eisbrecher rutscht immer weiter, bis ein Eisberg ihn stoppt. Findest du den kurzen Weg zu allen drei Zelten? Jede Karte ist neu, und in der Vitrine wartet ein Pinguin mit rotem Schal.",
+      "en": "Three people are stuck on drifting floes. Your icebreaker slides on until an iceberg stops it. Can you find the short route to all three tents? Every map is new, and a penguin with a red scarf awaits you in the display cabinet."
+    }
+  },
+  {
     "id": "2026-12-26-spieleabend",
     "date": "2026-12-26",
     "image": "dawn",

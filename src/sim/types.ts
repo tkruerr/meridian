@@ -469,6 +469,7 @@ export type GameEvent =
   | { type: 'tvduel'; how: 'start' | 'done'; n?: number }
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
   | { type: 'cogs'; how: 'start' | 'done'; tech: string; n?: number }
+  | { type: 'floe'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'four'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'quiz'; how: 'start' | 'done'; n?: number }
   | { type: 'flee'; n: number }
@@ -650,6 +651,8 @@ export interface Saga {
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
+/** Durchs Packeis: Feld, Gerettete als Bits, Fahrten (floe.ts) */
+export interface FloeJob { until: number; foe: number; seed: number; at: number; got: number; moves: number }
 /** Spieleabend: Gast und Zugfolge, Spalten 0 bis 6, der Spieler fängt an (four.ts) */
 export interface FourJob { until: number; foe: number; seed: number; moves: number[]; deep?: number }
 /** Eine Frage der Schulklasse: Es geht um Land c, picks sind die drei Antworten, ok die Stelle der richtigen (quiz.ts) */
@@ -852,6 +855,7 @@ export interface GameState {
   feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
   boat?: BoatJob; boatNext?: number; // Hochwasser (boat.ts)
   cogs?: CogJob; cogsNext?: number; // Erfinderwerkstatt (cogs.ts)
+  floe?: FloeJob; floeNext?: number; // Durchs Packeis (floe.ts)
   four?: FourJob; fourNext?: number; fourWon?: boolean; // Spieleabend (four.ts)
   quiz?: QuizJob; quizNext?: number; // Die Schulklasse (quiz.ts)
   flee?: FleeJob; // Flucht bei Nacht (flee.ts)
