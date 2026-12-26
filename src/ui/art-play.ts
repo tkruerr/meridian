@@ -20,6 +20,10 @@ function kid(c: Ctx, x: number, y: number, coat: string, m: 1 | -1): void { box(
 function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (let i = 0; i < 3; i++) shape(c, f, x, y - h + i * h * 0.2, x - h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22, x + h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22); box(c, INK, x - 1.2, y - 3, 2.4, 4); }
 
 export const PLAY_ART: Record<string, (c: Ctx) => void> = {
+  disguise(c) {
+    sky(c, '#5a3a5a', '#a8707a', '#c89a8a'); glow(c, '#ffe6b0', 66, 40, 44, 0.5); box(c, '#8a5a3a', 0, 76, W, 8); oval(c, '#e0ac82', 66, 46, 23, 25); for (const d of [-1, 1]) { box(c, INK, 66 + 11 * d - 9, 38, 18, 13, 5); oval(c, 'rgba(255,255,255,.35)', 66 + 11 * d - 3, 42, 3, 3); } box(c, INK, 62, 42, 8, 3); shape(c, '#3a2214', 44, 62, 54, 53, 66, 57, 78, 53, 88, 62, 74, 62, 66, 59, 58, 62); box(c, '#6a5232', 32, 24, 68, 8, 4); box(c, '#6a5232', 46, 6, 40, 22, 8); box(c, '#d8402f', 46, 20, 40, 5); shape(c, '#6a5232', 42, 72, 90, 72, 100, 84, 32, 84);
+    for (const [x, y, z] of [[16, 30, 7], [112, 24, 8], [118, 58, 6], [12, 62, 6]] as const) { oval(c, '#e8506a', x - z * 0.5, y, z * 0.6, z * 0.6); oval(c, '#e8506a', x + z * 0.5, y, z * 0.6, z * 0.6); shape(c, '#e8506a', x - z, y + 1, x + z, y + 1, x, y + z * 1.4); }
+  },
   hotline(c) {
     sky(c, '#2f5a62', '#4a7f80', '#5a8f88'); for (let i = 0; i < 24; i++) oval(c, 'rgba(255,240,200,.09)', 6 + (i % 8) * 18, 10 + Math.floor(i / 8) * 20, 4, 5); box(c, '#8a5a34', 0, 66, W, 18); box(c, '#b8803f', 0, 65, W, 3);
     glow(c, '#ffe6a0', 66, 44, 40, 0.5); shape(c, '#b8241c', 38, 68, 48, 42, 84, 42, 94, 68); shape(c, '#e0483a', 43, 65, 51, 45, 81, 45, 89, 65); oval(c, IVORY, 66, 56, 11, 10); for (let i = 0; i < 8; i++) oval(c, INK, 66 + 7 * Math.cos(i * 0.7 - 1), 56 + 6.4 * Math.sin(i * 0.7 - 1), 1.4, 1.4); oval(c, '#f4c84a', 66, 56, 2.8, 2.8);

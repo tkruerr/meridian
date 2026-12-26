@@ -505,6 +505,7 @@ export type GameEvent =
   | { type: 'dark'; how: 'start' | 'done'; n?: number }
   | { type: 'pet'; how: 'start' | 'home' | 'stroke'; kind?: PetKind; called?: number; tale?: PetTale }
   | { type: 'prank'; how: 'start' | 'done'; n?: number }
+  | { type: 'incog'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -745,6 +746,8 @@ export interface DarkJob { until: number; seed: number; round: number; taps: num
 /** Wer ist da?: ein Anruf, says/truth je Frage eine Landesnummer (Hauptstadt von, Nachbar, Kontinent von), checked: im Lexikon nachgeschlagen (prank.ts) */
 export interface PrankCall { c: number; real: boolean; says: [number, number, number]; truth: [number, number, number]; asked: number[]; checked?: number }
 export interface PrankJob { until: number; calls: PrankCall[]; round: number; good: number; book?: boolean }
+/** Inkognito: Verkleidung (-1 noch keine), Begegnung, Herzen, Verdacht; done nur im Film nach dem Ende (incog.ts) */
+export interface IncogJob { until: number; seed: number; look: number; at: number; hearts: number; sus: number; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -1001,6 +1004,7 @@ export interface GameState {
   dark?: DarkJob; darkNext?: number; // Licht aus! (dark.ts)
   pet?: PetLife; // Palasttier (pet.ts)
   prank?: PrankJob; prankNext?: number; // Wer ist da? (prank.ts)
+  incog?: IncogJob; incogNext?: number; // Inkognito (incog.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)

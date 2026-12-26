@@ -128,6 +128,8 @@ import { PRANK_ASKS, PRANK_CALLS, PRANK_FACTS, PRANK_STAB, prankBook, prankOpen,
 import { type PrankNote, type PrankShot } from './prank';
 import { PREMIERES } from './premiere';
 import type { RibbonShot } from './ribbon';
+import { INCOG_FULL, INCOG_MEETS, INCOG_STAB, INCOG_STOPS, incogDay, incogGain, incogGoal, incogOpen } from '../sim/incog';
+import type { IncogShot } from './incog';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1606,6 +1608,29 @@ export const prankFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   if (s.prank === x || x.round < PRANK_CALLS) return; const n = prankScore(x.good);
   yield { shot: shot('end', { n }), chap: place, title: t('prk_sum' + n), text: t('prk_e' + n, { a: PRANK_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Inkognito ----------
+export const incogFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.incog; if (!x || !incogOpen(s)) return;
+  const place = t('icg_place', { date: o.date() }), day = incogDay(x.seed), goal = incogGoal(day), on = () => s.incog === x && incogOpen(s), shot = (what: IncogShot['what'], more: Partial<IncogShot> = {}): Shot => ({ k: 'incog', what, look: x.look, sus: x.sus, own: land(s, s.player), ...more });
+  const chap = (): string => `${place}, ${t('icg_hearts', { n: x.hearts, m: goal })}`, meter = (): Beat['meter'] => ({ label: t('icg_sus'), v: Math.min(100, Math.round((x.sus / INCOG_FULL) * 100)), text: `${x.sus} / ${INCOG_FULL}` });
+  if (x.look < 0) {
+    let go = false;
+    yield { shot: shot('dress'), chap: place, text: t('icg_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Play', label: t('icg_go'), sub: t('icg_go_s', { a: INCOG_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('icg_no'), go: () => o.run({ t: 'incog', pick: -1 }) }] };
+    if (!go || !on()) return; let look = -1;
+    yield { shot: shot('dress'), chap: place, text: t('icg_ask'), hint: { face: castHtml('mara'), text: t('icg_tip', { n: goal, m: INCOG_STOPS }) }, picks: [0, 1, 2].map((i): Pick => ({ icon: ['Cog', 'PawPrint', 'Megaphone'][i], label: t('icg_l' + i), sub: t('icg_l' + i + '_s'), go: () => { look = i; } })) };
+    if (look < 0 || !on()) return; o.run({ t: 'incog', pick: look });
+  }
+  while (on()) {
+    const at = x.at, meet = day[at], { id, kind, acts } = INCOG_MEETS[meet]; let act = -1;
+    yield { shot: shot('meet', { meet }), chap: chap(), text: t(`icg_${id}`), sound: 'note1', meter: meter(), hint: kind === x.look ? { face: castHtml('mara'), text: t('icg_fit' + kind) } : undefined, picks: acts.map((_, i): Pick => { const [h, v] = incogGain(meet, i, x.look); return { icon: ['Heart', 'Flame', 'Footprints'][i], label: t(`icg_${id}${i}`), sub: [h ? t('icg_h', { n: h }) : '', t(v > 0 ? 'icg_v' : v < 0 ? 'icg_v_less' : 'icg_v0', { n: v })].filter(Boolean).join(' · '), go: () => { act = i; } }; }) };
+    if (act < 0 || !on()) return; o.run({ t: 'incog', pick: act });
+    if (x.sus >= INCOG_FULL) { yield { shot: shot('caught'), chap: place, text: t('icg_caught' + x.look), sound: 'cheer' }; break; }
+    yield { shot: shot('after', { meet, act }), chap: chap(), text: t(`icg_${id}_r${act}`), sound: act === 1 ? 'cheer' : act ? undefined : 'recruit', meter: meter() };
+  }
+  const n = x.done; if (!n) return;
+  yield { shot: shot('end', { n }), chap: chap(), title: t(x.sus >= INCOG_FULL ? 'icg_sum0' : 'icg_sum' + n), text: t(x.sus >= INCOG_FULL ? 'icg_e0' : 'icg_e' + n, { a: INCOG_STAB[n], n: x.hearts }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------
