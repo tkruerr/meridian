@@ -400,6 +400,7 @@ function fitTop() {
   setMapUi(innerWidth > 640 ? uiz : 1);
   const c = document.documentElement.classList, wide = innerWidth > 640 && innerHeight > 500;
   c.toggle('tight', wide && innerWidth / uiz <= 1200);
+  c.toggle('broad', wide && innerWidth / uiz >= 1180);
   c.toggle('mid', wide && innerHeight / uiz <= 900);
   c.toggle('snug', wide && innerHeight / uiz <= 780);
   c.toggle('low', wide && innerHeight / uiz <= 700);

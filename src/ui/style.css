@@ -1169,3 +1169,5 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 @media (pointer:coarse){button.term{position:relative}button.term::after{content:"";position:absolute;inset:-8px -5px}}
 @media (pointer:coarse){.winfo button{position:relative}.winfo button::after{content:"";position:absolute;inset:-8px}}
 .snug .title header img{display:none}
+/* Startbildschirm: Fenster öffnen sich neben dem Menü statt darüber */
+.broad .titled .saves{left:calc(50% + 190px)}
