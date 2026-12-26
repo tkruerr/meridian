@@ -50,3 +50,24 @@ export const TECHS: readonly Tech[] = [
 export const TECH_BY_ID: Record<string, Tech> = Object.fromEntries(TECHS.map((t) => [t.id, t]));
 /** Forschungspunkte je Stufe; ein Land schafft je nach Reichtum etwa 1 bis 3 am Tag. */
 export const TIER_COST = [0, 220, 380, 580, 850, 1200, 1650, 2500];
+
+/** Durchbrüche, wenn der Baum ausgeforscht ist (lab.ts): je Bereich fünf, jeder mit Preis. */
+export type LabField = 'war' | 'wealth' | 'people';
+export const LABS: readonly { id: string; field: LabField; fx: Fx }[] = [
+  { id: 'x_swarm', field: 'war', fx: { dmg: 0.12, threat: 0.1 } },
+  { id: 'x_shield', field: 'war', fx: { def: 0.14, income: -0.02 } },
+  { id: 'x_ghost', field: 'war', fx: { hostile: 0.2, spy: 0.1, stab: -2 } },
+  { id: 'x_robots', field: 'war', fx: { upkeep: -0.15, stab: -4 } },
+  { id: 'x_rail', field: 'war', fx: { siege: 0.3, upkeep: 0.03 } },
+  { id: 'x_market', field: 'wealth', fx: { income: 0.1, stab: -5 } },
+  { id: 'x_deep', field: 'wealth', fx: { trade: 0.4, slots: 1, threat: 0.05 } },
+  { id: 'x_wire', field: 'wealth', fx: { income: 0.05, oil: -0.3 } },
+  { id: 'x_print', field: 'wealth', fx: { build: -0.25, speed: 0.05, manpower: -0.05 } },
+  { id: 'x_gravity', field: 'wealth', fx: { speed: 0.2, income: 0.03, upkeep: 0.03 } },
+  { id: 'x_genes', field: 'people', fx: { manpower: 0.2, regen: 0.3, stab: -2 } },
+  { id: 'x_mind', field: 'people', fx: { research: 0.35, stab: -3 } },
+  { id: 'x_rain', field: 'people', fx: { food: 1, regen: 0.15, stab: 3 } },
+  { id: 'x_tongue', field: 'people', fx: { integrate: 0.5, admin: -0.2, weary: -0.1 } },
+  { id: 'x_calm', field: 'people', fx: { stab: 9, weary: -0.2, dmg: -0.03 } },
+];
+export const LAB_BY_ID: Record<string, (typeof LABS)[number]> = Object.fromEntries(LABS.map((x) => [x.id, x]));

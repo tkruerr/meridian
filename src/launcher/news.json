@@ -130,6 +130,19 @@
     }
   },
   {
+    "id": "2026-12-26-durchbruch",
+    "date": "2026-12-26",
+    "image": "port",
+    "title": {
+      "de": "Durchbrüche: Forschen ohne Ende",
+      "en": "Breakthroughs: research never ends"
+    },
+    "text": {
+      "de": "Ist alles erforscht, geht es jetzt weiter. Deine Labore schlagen dir drei Erfindungen vor: eine fürs Heer, eine für den Wohlstand, eine fürs Volk. Du wählst eine davon, und sie wirkt für immer. Meist hat sie einen kleinen Preis. Tarnkleid, Roboterheer, Schwebebahn, Weltsprache: 15 gibt es, und auch andere Länder erfinden mit.",
+      "en": "When everything is researched, it now goes on. Your labs propose three inventions: one for the army, one for wealth, one for the people. You pick one and it lasts forever, mostly at a small price. Cloaking suit, robot army, hover train, world language: there are 15, and other countries invent too."
+    }
+  },
+  {
     "id": "2026-12-26-stellvertreter",
     "date": "2026-12-26",
     "image": "port",

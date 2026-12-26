@@ -83,6 +83,7 @@ export interface Country {
   invested?: number; // so oft wurde die Wirtschaft ausgebaut (fehlt in alten Spielständen = 0)
   nextInvest?: number; // frühester Spieltag für den nächsten Ausbau
   techs?: string[]; // erforschte Technologien
+  labs?: string[]; // Durchbrüche danach (lab.ts)
   research?: { id: string; left: number; total: number };
   resQueue?: string[]; // vom Spieler vorgemerkte Technologien
   insights?: string[]; // Technologien mit Geistesblitz (insight.ts)
