@@ -60,6 +60,8 @@ import { QUEST_HINTS, QUEST_STAB, QUEST_STOPS, questGold, questOpen, questShape,
 import { questWide, type QuestShot } from './quest';
 import { SWEEP_CELLS, SWEEP_ROUNDS, SWEEP_STAB, SWEEP_TRIES, sweepLeft, sweepOpen, sweepRun, sweepStars } from '../sim/sweep';
 import { sweepSpot, type SweepShot } from './sweep';
+import { COIN_BAGS, COIN_STAB, COIN_WEIGHS, coinFake, coinLeft, coinOpen } from '../sim/coin';
+import { coinSpot, type CoinShot } from './coin';
 import { COG_N, COG_R, COG_STAB, cogOpen, cogOrder, cogPay, cogStars } from '../sim/cogs';
 import { cogSpot, type CogShot } from './cogs';
 import { KEEP_IDS, KEEP_STAB } from '../sim/vitrine';
@@ -1074,6 +1076,44 @@ export const questFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   if (x.at < QUEST_STOPS) return;
   const n = questStars(x.faults);
   yield { shot: { k: 'quest', what: 'end', shape: [], wide: 1, at: QUEST_STOPS, n }, chap: t('qst_beach'), title: t('qst_sum'), text: t('qst_r' + n, { a: QUEST_STAB[n], g: o.fmt(questGold(s, n)) }), sound: 'triumph' };
+})(), true);
+
+// ---------- Falschgeld ----------
+export const coinFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.coin; if (!x || !coinOpen(s)) return;
+  const chap = t('cn_place', { date: o.date() }), on = () => s.coin === x && coinOpen(s), all = (r: number) => Array.from({ length: COIN_BAGS[r] }, (_, i) => i);
+  const ok = () => { const m = coinLeft(x); return all(x.round).filter((i) => !m.includes(i)); }, shot = (y: Partial<CoinShot> = {}): Shot => ({ k: 'coin', what: 'vault', round: x.round, l: [], r: [], ok: x.log.length ? ok() : [], ...y });
+  if (!x.round && !x.log.length) {
+    let go = false;
+    yield { shot: shot(), chap, text: t('cn_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Scale', label: t('cn_go'), sub: t('cn_go_s', { a: COIN_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('cn_no'), go: () => o.run({ t: 'coin', pick: -1 }) }] };
+    if (!go) return;
+  }
+  let first = true;
+  while (on()) {
+    const round = x.round, n = COIN_BAGS[round], bag = `${chap}, ${t('cn_part', { n: round + 1, m: COIN_BAGS.length })}`, left = COIN_WEIGHS[round] - x.log.length;
+    if (left > 0) { // Münzen abwechselnd links und rechts auflegen, dann wiegen
+      const l: number[] = [], r: number[] = []; let weigh = false, undone = false;
+      while (!weigh) {
+        let act = ''; const even = l.length === r.length, some = l.length > 0, full = l.length + r.length >= Math.floor(n / 2) * 2;
+        const coins = full ? [] : all(round).filter((i) => !l.includes(i) && !r.includes(i)).map((i): Pick => ({ icon: '', bare: true, spot: coinSpot(round, i), label: t('cn_coin', { n: i + 1 }), go: () => { act = 'c'; (even ? l : r).push(i); } }));
+        const back: Pick[] = some ? [{ icon: 'X', cls: 'quiet', label: t('cn_back'), go: () => { act = 'b'; undone = true; l.length = r.length = 0; } }] : [];
+        const last: Pick[] = some && even ? [{ icon: 'Scale', label: t('cn_weigh'), sub: t(left > 1 ? 'cn_weighs' : 'cn_weigh1', { n: left }), go: () => { act = 'w'; weigh = true; } }] : [];
+        yield { shot: shot({ l: [...l], r: [...r] }), chap: bag, text: t(!some ? (x.log.length ? 'cn_more' : 'cn_bag' + round) : even ? 'cn_even' : 'cn_odd'), hint: first ? { face: castHtml('otto'), text: t('cn_tip') } : undefined, picks: full && even ? [...last, ...(n > 3 && !undone ? back : [])] : last.length ? [...coins, ...back, ...last] : [...coins.slice(0, -1), ...(coins.length > 1 || !undone ? back : []), ...coins.slice(-1)] };
+        if (!act || !on()) return;
+      }
+      first = false; const known = ok(); o.run({ t: 'coin', l, r }); const tilt = x.log.at(-1)?.tilt ?? 0;
+      yield { shot: shot({ l, r, tilt, ok: known }), chap: bag, text: t(tilt < 0 ? 'cn_left' : tilt > 0 ? 'cn_right' : 'cn_same'), sound: tilt ? 'note2' : 'note1', ms: 3600 };
+      continue;
+    }
+    let pick = -1; const fake = coinFake(x.seed, round), known = ok();
+    yield { shot: shot(), chap: bag, text: t('cn_which'), picks: all(round).map((i): Pick => ({ icon: '', bare: true, spot: coinSpot(round, i), label: t('cn_coin', { n: i + 1 }), go: () => { pick = i; } })) };
+    if (pick < 0 || !on()) return;
+    o.run({ t: 'coin', pick }); const hit = pick === fake;
+    yield { shot: { k: 'coin', what: 'vault', round, l: [], r: [], ok: known, hit: fake, pick }, chap: bag, text: t(hit ? 'cn_hit' + round : 'cn_miss', { n: fake + 1 }), sound: hit ? 'cheer' : 'loss', ms: hit ? 3400 : 4200 };
+  }
+  if (x.round < COIN_BAGS.length) return;
+  const k = x.right;
+  yield { shot: { k: 'coin', what: 'end', round: 2, l: [], r: [], n: COIN_BAGS.length }, chap: t('cn_place', { date: o.date() }), title: t('cn_sum', { n: k, m: COIN_BAGS.length }), text: t('cn_r' + k, { a: COIN_STAB[k] }), sound: k > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Konfetti-Alarm ----------

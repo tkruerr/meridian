@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-falschgeld",
+    "date": "2026-12-26",
+    "image": "vote",
+    "title": {
+      "de": "Entlarve Falschgeld mit der alten Waage",
+      "en": "Unmask counterfeit coins with the old scales"
+    },
+    "text": {
+      "de": "In drei Beuteln der Staatsbank steckt je eine falsche Münze, sie ist etwas leichter. Du darfst nur wenige Male wiegen. Teil die Münzen klug auf, dann findest du jede Fälschung sicher.",
+      "en": "Each of three bags at the state bank holds one counterfeit coin that is slightly lighter. You may only weigh a few times. Divide the coins cleverly and you are sure to find every fake."
+    }
+  },
+  {
     "id": "2026-12-26-konfetti",
     "date": "2026-12-26",
     "image": "city",
@@ -138,8 +151,8 @@
       "en": "Collect keepsakes in your cabinet"
     },
     "text": {
-      "de": "Bestehst du ein Abenteuer mit mindestens zwei Sternen, wandert ein Andenken in die neue Vitrine: der kleine Leo, das Friedensfoto, ein Mondstein. 29 Stücke gibt es, und an Besuchertagen bringt die Sammlung Stabilität und Gold. Du findest sie unter Aufträge, Abenteuer.",
-      "en": "Finish an adventure with at least two stars and a keepsake goes into your new cabinet: little Leo, the peace photo, a moon rock. There are 29 pieces, and on visitors' days the collection brings stability and gold. Find it under Missions, Adventures."
+      "de": "Bestehst du ein Abenteuer mit mindestens zwei Sternen, wandert ein Andenken in die neue Vitrine: der kleine Leo, das Friedensfoto, ein Mondstein. 30 Stücke gibt es, und an Besuchertagen bringt die Sammlung Stabilität und Gold. Du findest sie unter Aufträge, Abenteuer.",
+      "en": "Finish an adventure with at least two stars and a keepsake goes into your new cabinet: little Leo, the peace photo, a moon rock. There are 30 pieces, and on visitors' days the collection brings stability and gold. Find it under Missions, Adventures."
     }
   },
   {

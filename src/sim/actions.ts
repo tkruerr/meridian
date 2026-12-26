@@ -159,6 +159,7 @@ import { sockGo } from './sock';
 import { lampGo } from './lamp';
 import { questGo } from './quest';
 import { sweepGo } from './sweep';
+import { coinGo } from './coin';
 import { cogPut } from './cogs';
 import { kickAt } from './kick';
 import { cipherSkip, cipherTry } from './cipher';
@@ -264,6 +265,7 @@ export type Command =
   | { t: 'tvduel'; pick: number } // Nummer der Antwort, -1 gehen
   | { t: 'lander'; at: number } // Zug 0 bis 8, -1 Bordcomputer
   | { t: 'cogs'; at: number } // Zahnrad 0 bis 5, -1 Werkstatt
+  | { t: 'coin'; l?: number[]; r?: number[]; pick?: number } // wiegen oder eine Münze nennen, -1 der Bank überlassen
   | { t: 'sweep'; dir: number } // 0 oben, 1 rechts, 2 unten, 3 links, -1 Stadtreinigung
   | { t: 'quest'; pick: number } // Land, -1 weglegen, -2 Hinweis
   | { t: 'lamp'; at: number } // Feld eines Spiegels, -1 Küstenwache
@@ -427,6 +429,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'tvduel': return who === s.player && duelSay(s, cmd.pick);
     case 'lander': return who === s.player && landGo(s, cmd.at);
     case 'cogs': return who === s.player && cogPut(s, cmd.at);
+    case 'coin': return who === s.player && coinGo(s, cmd);
     case 'sweep': return who === s.player && sweepGo(s, cmd.dir);
     case 'quest': return who === s.player && questGo(s, cmd.pick);
     case 'lamp': return who === s.player && lampGo(s, cmd.at);

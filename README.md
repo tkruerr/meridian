@@ -198,7 +198,7 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Weltereignisse:** Seuche, Dürre, Ölkrise oder Aufschwung treffen alle, aber du entscheidest, wie dein Land damit umgeht: zum Beispiel Grenzen schließen oder offen lassen, Vorräte teilen oder den eigenen Bauern helfen. Die Wirkung hält, solange das Ereignis läuft.
 
-**Abenteuerbuch:** Im Fenster „Aufträge“ zeigt die Seite „Abenteuer“ siebenunddreißig kleine Spiele, die sonst zu ihrer Zeit in der Partie auftauchen. Hier lassen sie sich jederzeit üben. Gespielt wird auf einer Kopie der Welt, deshalb bleibt alles ohne Folgen. Für gute Ergebnisse gibt es bis zu drei Sterne je Abenteuer, gespeichert auf dem Gerät. In der Partie haben die friedlichen Abenteuer einen eigenen Takt (`adventure` in `src/sim/pace.ts`), je nach Einstellung frühestens alle 40, 60 oder 110 Tage. Nach einer Frage warten sie etwas kürzer als andere Entscheidungen, damit diese sie nicht verdrängen, und was noch nie da war, kommt zuerst dran.
+**Abenteuerbuch:** Im Fenster „Aufträge“ zeigt die Seite „Abenteuer“ achtunddreißig kleine Spiele, die sonst zu ihrer Zeit in der Partie auftauchen. Hier lassen sie sich jederzeit üben. Gespielt wird auf einer Kopie der Welt, deshalb bleibt alles ohne Folgen. Für gute Ergebnisse gibt es bis zu drei Sterne je Abenteuer, gespeichert auf dem Gerät. In der Partie haben die friedlichen Abenteuer einen eigenen Takt (`adventure` in `src/sim/pace.ts`), je nach Einstellung frühestens alle 40, 60 oder 110 Tage. Nach einer Frage warten sie etwas kürzer als andere Entscheidungen, damit diese sie nicht verdrängen, und was noch nie da war, kommt zuerst dran.
 
 **Befreiung bei Nacht:** Wer einen gefangenen General befreien lässt, führt den Trupp selbst an drei von sechs Hindernissen vorbei (Wachhund, schlafende Wache, Suchscheinwerfer, Kartenspieler, Wäschewagen, knarrende Treppe). Schleichen, Ablenken oder Losrennen ändert die Aussicht um +12, +3 oder −8 Prozentpunkte, danach entscheidet die Nacht.
 
@@ -220,6 +220,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Länderspiel:** Etwa einmal im Jahr lädt im Frieden ein Nachbar zum Freundschaftsspiel ein. Im Elfmeterschießen schießt und hältst du abwechselnd, drei Runden lang und bei Gleichstand bis zu zwei weitere. Wohin Torwart und Schütze schauen, stimmt meistens. Ein Sieg bringt 3 Stabilität und Zuspruch im Volk, und das Verhältnis zum Gegner wird in jedem Fall besser.
 
+**Falschgeld:** Ein friedliches Abenteuer (`src/sim/coin.ts`), frühestens ab Tag 420. In Beuteln mit 3, 6 und 9 Münzen steckt je eine leichtere falsche. Mit 1, 2 und 2 Wägungen lässt sie sich sicher finden. Sicher echte Münzen bekommen einen grünen Haken. Drei erkannte Fälschungen geben 3 Stabilität, zwei geben 2, sonst 1.
+
 **Konfetti-Alarm:** Ein friedliches Abenteuer (`src/sim/sweep.ts`), frühestens ab Tag 300. Drei Stadtviertel auf 7 mal 4 Feldern, lösbar in 4, 6 und 8 Fahrten. Die Kehrmaschine fährt geradeaus bis zum nächsten Haus oder geputzten Feld. Wer festsitzt, fängt das Viertel neu an, nach dem dritten Mal helfen die Nachbarn. Bis einmal Festsitzen gibt es 3 Stabilität, bis dreimal 2, sonst 1.
 
 **Die alte Schatzkarte:** Ein friedliches Abenteuer (`src/sim/quest.ts`), frühestens ab Tag 90. Drei Länder nacheinander am Umriss erkennen, je vier Antworten. Gezeichnet ist das heutige Gebiet um die Hauptstadt, das erste Land liegt auf dem eigenen Kontinent. Hinweise und Irrtümer zählen als Fehler: bis einen gibt es 3 Stabilität, bis vier 2, sonst 1, dazu Gold.
@@ -236,7 +238,7 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Jungfernfahrt:** Reicht die große Handelsroute bis zum Ziel, stehen fünf Wagen durcheinander auf zwei Nebengleisen (`src/sim/train.ts`). Bewegen lässt sich nur der äußerste Wagen eines Gleises, nötig sind acht bis zehn Züge. Bis zu einem Zug mehr gibt es drei Sterne, bis zu vier mehr zwei, sonst einen. Je Stern +1 Stabilität und +2 Beziehung zu allen Ländern an der Strecke.
 
-**Vitrine:** Jedes in der Partie gut bestandene Abenteuer (zwei Sterne, gewonnenes Elfmeterschießen, gefasster Maulwurf, geknackter Code) bringt einmal ein Erinnerungsstück (`src/sim/vitrine.ts`, 29 Stücke). Mit dem 3., 7., 12., 17. und letzten Stück ist Besuchertag: +3 Stabilität und Gold im Wert von 6 Tagen Einkommen. Übungen im Abenteuerbuch zählen nicht. Am Ende einer gewonnenen Partie fahren die Stücke auf einem Festumzug vorbei.
+**Vitrine:** Jedes in der Partie gut bestandene Abenteuer (zwei Sterne, gewonnenes Elfmeterschießen, gefasster Maulwurf, geknackter Code) bringt einmal ein Erinnerungsstück (`src/sim/vitrine.ts`, 30 Stücke). Mit dem 3., 7., 12., 17. und letzten Stück ist Besuchertag: +3 Stabilität und Gold im Wert von 6 Tagen Einkommen. Übungen im Abenteuerbuch zählen nicht. Am Ende einer gewonnenen Partie fahren die Stücke auf einem Festumzug vorbei.
 
 **Wer war am Schreibtisch?** Ein friedliches Merkspiel (`src/sim/coon.ts`), frühestens ab Tag 130. Drei Abende lang stehen 6, 7 und 9 Dinge auf zehn Plätzen. Am Morgen fehlt etwas, steht etwas Fremdes da oder haben zwei Dinge getauscht. Je Treffer gibt es 1 Stabilität, bei zweien dazu Gold im Wert von 3 Tagen Einkommen, bei dreien von 8.
 
