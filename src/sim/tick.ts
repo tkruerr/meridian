@@ -2,6 +2,7 @@
 
 import { leagueStep } from './league';
 import { nationStep } from './nation';
+import { sagaStep } from './saga';
 import { wooStep } from './woo';
 import { shieldStep } from './shield';
 import { insightStep } from './insight';
@@ -199,6 +200,7 @@ function worldSteps(s: GameState): void {
   beachStep(s);
   roadStep(s);
   wallStep(s);
+  sagaStep(s);
   chanceStep(s);
 }
 

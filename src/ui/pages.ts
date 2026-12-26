@@ -4,13 +4,13 @@ import type { WindowId } from './windows';
 
 export const PAGE_WIN = {
   tree: 'research', feats: 'research', towns: 'cities', found: 'cities', goods: 'trade', firms: 'trade', power: 'trade', money: 'trade',
-  rule: 'state', laws: 'state', name: 'state', forces: 'military', plans: 'military', works: 'military', arms: 'military', hall: 'council', powers: 'council', union: 'council', aims: 'missions', path: 'missions', medals: 'missions',
+  rule: 'state', laws: 'state', name: 'state', forces: 'military', plans: 'military', works: 'military', arms: 'military', hall: 'council', powers: 'council', union: 'council', saga: 'missions', aims: 'missions', path: 'missions', medals: 'missions',
 } as const satisfies Record<string, WindowId>;
 export type PageId = keyof typeof PAGE_WIN;
 /** Symbol je Seite, Namen aus ICONS in main.ts. */
 export const PAGE_ICON: Record<PageId, string> = {
   tree: 'FlaskConical', feats: 'Rocket', towns: 'Building2', found: 'Tent', goods: 'ArrowLeftRight', firms: 'Factory', power: 'Hand', money: 'Coins',
-  rule: 'Landmark', laws: 'Scale', name: 'Crown', forces: 'Users', plans: 'Target', works: 'Castle', arms: 'Rocket', hall: 'Vote', powers: 'Landmark', union: 'HeartHandshake', aims: 'ListChecks', path: 'Flag', medals: 'Medal',
+  rule: 'Landmark', laws: 'Scale', name: 'Crown', forces: 'Users', plans: 'Target', works: 'Castle', arms: 'Rocket', hall: 'Vote', powers: 'Landmark', union: 'HeartHandshake', saga: 'BookOpen', aims: 'ListChecks', path: 'Flag', medals: 'Medal',
 };
 export interface Paged { top: string; pages: Partial<Record<PageId, string>> } // top steht über jeder Seite; leere Seiten fallen weg
 

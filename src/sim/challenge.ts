@@ -1,7 +1,7 @@
 // Herausforderungen: vorbereitete Partien mit festem Land, Ziel und Frist. Je früher geschafft, desto mehr Sterne.
 // Sie laufen als eigenes Siegziel ('challenge'), alles Übrige ist eine gewöhnliche Partie.
 
-import { recruit, vassalize } from './actions';
+import { recruit, recruitFree, vassalize } from './actions';
 import { citiesOf } from './cities';
 import { counter } from './counters';
 import { dayDef, isDay } from './daily';
@@ -26,13 +26,6 @@ export interface Challenge {
   hold?: number; // so viele Tage muss das Ziel gehalten werden
   /** Fortschritt; `fail` beendet die Partie sofort. */
   state: (s: GameState, p: number, o: number[]) => { have: number; goal: number; fail?: boolean };
-}
-/** Zusätzliche Armeen zum Start, ohne Gold zu kosten. */
-function recruitFree(s: GameState, c: number, n: number): void {
-  const k = s.countries[c], gold = k.treasury;
-  k.manpower += 10000 * n;
-  for (let i = 0; i < n; i++) { k.treasury = 1e6; recruit(s, c); }
-  k.treasury = gold;
 }
 const years = (s: GameState) => s.day / 365;
 /** Anteil der Länder in `o`, deren Kernland mindestens zu 70 % `p` oder einem seiner Vasallen gehört. */

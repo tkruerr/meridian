@@ -471,6 +471,7 @@ export type GameEvent =
   | { type: 'pocket'; owner: number; cell: number; men: number; by: number } // by -1: eingeschlossen, sonst ergeben
   | { type: 'treaty'; by: number; on: number; list: string[] }
   | { type: 'nation'; id: string; crown: boolean }
+  | { type: 'saga'; how: 'chapter' | 'scene' | 'pick' | 'task' | 'won' | 'lost' | 'clue' | 'end'; id: string; opt?: number }
   | { type: 'ambition'; id: string; phase: 'offer' | 'start' | 'won' | 'lost' }
   | { type: 'crisis'; kind: CrisisKind; phase: 'start' | 'won' | 'lost'; arg: number }
   | { type: 'treatyEnd'; kind: string; by: number; on: number }
@@ -495,13 +496,13 @@ export type ProjectId = 'trade' | 'fortress' | 'academy' | 'reform' | 'levy';
 
 /** Wählbare Siegziele; „endless“ ist die Sandbox ohne Ende. */
 export type NationBranch = 'might' | 'wealth' | 'voice';
-export type VictoryGoalType = 'endless' | 'domination' | 'continent' | 'prosperity' | 'survival' | 'timeLimit' | 'space' | 'wonders' | 'challenge';
+export type VictoryGoalType = 'endless' | 'domination' | 'continent' | 'prosperity' | 'survival' | 'timeLimit' | 'space' | 'wonders' | 'challenge' | 'campaign';
 
 export interface VictoryGoal {
   type: VictoryGoalType;
   continent?: Continent; // nur für 'continent'
   years?: number; // für 'survival' und 'timeLimit'
-  id?: string; // für 'challenge', siehe challenge.ts
+  id?: string; // für 'challenge', siehe challenge.ts; bei 'campaign' das Land (saga.ts)
 }
 
 export interface GameResult {
@@ -526,6 +527,16 @@ export type StartMode = 'modern' | 'equal' | 'powder' | 'future' | 'cold';
 export interface Road { path: number[]; built: number; since: number; doing?: number; was?: number; share: number[]; calm: Record<number, number>; asked?: number; ask?: { c: number; until: number }; shut?: { c: number; until: number } }
 export type WallWork = 'bunker' | 'mines' | 'guns';
 export interface Wall { foe: number; cells: number[]; full: number; works: WallWork[]; doing?: { id: WallWork; until: number }; hurt: number }
+export type Suspect = 'mara' | 'emil' | 'otto';
+export type SagaTone = 'might' | 'voice' | 'shade';
+export type SagaEnd = 'peace' | 'iron' | 'master' | 'ash' | 'truth' | 'zero';
+/** Kampagne: `at` ist die laufende oder nächste Szene oder Aufgabe, `open` heißt, sie wartet auf eine Wahl; `clear`: entlastete Verdächtige; `land`: Felder zu Kriegsbeginn. */
+export interface Saga {
+  ch: number; at: string; due?: number; open?: true; foe: number; marshal: string; mole: Suspect; clear: Suspect[]; tone: Record<SagaTone, number>;
+  log: { id: string; opt: number; day: number }[]; task?: { id: string; until: number; goal: number; base: number; held?: number };
+  trusted?: Suspect; leak?: true; blamed?: Suspect; found?: true; turned?: boolean; land?: number;
+  fate?: 'peace' | 'tried' | 'talked' | 'serves' | 'fled'; voss?: 'joined' | 'named' | 'seized'; end?: SagaEnd;
+}
 export interface GameState {
   version: number;
   scenarioId: string;
@@ -680,6 +691,7 @@ export interface GameState {
   ambition?: { id: string; from: number; goal: number; until: number; arg?: number }; // laufendes Reichsziel des Spielers
   ambitionOffer?: string[];
   nation?: { done: string[]; cur?: string; part?: Record<string, number> }; // Nationaler Weg des Spielers (nation.ts)
+  saga?: Saga; // Kampagne (saga.ts)
   nextAmbition?: number;
   lastAmbition?: string;
   crisis?: { kind: CrisisKind; since: number; until: number; arg?: number; fund?: number; goal?: number }; // laufende Krise

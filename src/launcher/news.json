@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-26-kampagne",
+    "date": "2026-12-26",
+    "image": "deep",
+    "title": {
+      "de": "Die Kampagne: Der Nullmeridian",
+      "en": "The campaign: The Prime Meridian"
+    },
+    "text": {
+      "de": "Dein Vorgänger ist tot, und in seinem Tresor liegt eine Karte mit einem Datum. Ermittle in fünf Kapiteln gegen einen Marschall, eine Waffenhändlerin und einen Verräter in den eigenen Reihen. Deine Entscheidungen führen zu einem von sechs Enden, und der Verräter wechselt von Partie zu Partie. Du startest sie im Startmenü mit jedem Land, das du magst. Das freie Spiel bleibt, wie es ist.",
+      "en": "Your predecessor is dead, and in the safe lies a map with a date on it. Over five chapters you investigate a marshal, an arms dealer and a traitor in your own ranks. Your decisions lead to one of six endings, and the traitor changes from game to game. Start it from the main menu with any country you like. Free play stays as it is."
+    }
+  },
+  {
     "id": "2026-12-26-naechster-schritt",
     "date": "2026-12-26",
     "image": "sea",

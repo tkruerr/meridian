@@ -37,7 +37,7 @@ export function exileHost(s: GameState): number {
 /** Beginnt das Exil, wenn es noch eins gibt; gibt false zurück, wenn das Spiel wirklich vorbei ist. */
 export function startExile(s: GameState): boolean {
   const p = s.player;
-  if (p < 0 || !s.cities || s.settings.victory.type === 'survival' || (s.settings.victory.type === 'challenge' && s.settings.victory.id !== 'exile') || (s.exiles ?? 0) >= EXILE_MAX || occupier(s, p).id < 0) return false;
+  if (p < 0 || !s.cities || s.settings.victory.type === 'survival' || s.settings.victory.type === 'campaign' || (s.settings.victory.type === 'challenge' && s.settings.victory.id !== 'exile') || (s.exiles ?? 0) >= EXILE_MAX || occupier(s, p).id < 0) return false;
   // Einkommen der besten letzten zwei Jahre aus dem Verlauf (Tag, Felder, Einkommen × 100, Heer)
   let base = 0.2;
   const h = s.history ?? [];

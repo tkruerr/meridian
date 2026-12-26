@@ -127,6 +127,7 @@ import { fire, hire, settleAffair } from './cabinet';
 import { setStance, startOp } from './front';
 import { chooseAmbition } from './ambition';
 import { startNation } from './nation';
+import { answerSaga } from './saga';
 import { answerPlea, plea } from './plea';
 import { askCover } from './cover';
 import { answerYield, surrender } from './surrender';
@@ -187,6 +188,7 @@ export type Command =
   | { t: 'swapMission'; i: number }
   | { t: 'ambition'; id: string }
   | { t: 'nation'; id: string }
+  | { t: 'saga'; opt: number }
   | { t: 'aid'; level: number }
   | { t: 'occ'; id: OccId }
   | { t: 'neutral'; on: boolean }
@@ -416,6 +418,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return startOp(s, who, cmd.op, cmd.ids, cmd.target);
     case 'swapMission':
       return who === s.player && swapMission(s, cmd.i);
+    case 'saga': return who === s.player && answerSaga(s, cmd.opt);
     case 'nation':
       return who === s.player && startNation(s, cmd.id);
     case 'ambition':
@@ -1225,3 +1228,11 @@ export function isArmyAlive(a: Army): boolean {
 }
 
 export { enemiesOf };
+
+/** Zusätzliche Armeen, ohne Gold zu kosten (Herausforderungen und Kampagne). */
+export function recruitFree(s: GameState, c: number, n: number): void {
+  const k = s.countries[c], gold = k.treasury;
+  k.manpower += 10000 * n;
+  for (let i = 0; i < n; i++) { k.treasury = 1e6; recruit(s, c); }
+  k.treasury = gold;
+}
