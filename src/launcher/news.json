@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-feldkueche",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Briefe von der Front: Post aus der Feldküche",
+      "en": "Letters from the front: post from the field kitchen"
+    },
+    "text": {
+      "de": "Im Krieg schreibt dir jemand, der jeden Tag für achtzig Leute kocht. Die Briefe erzählen, was gerade passiert: eine verlorene Stadt, der erste Schnee, ein hungriger Hund. Jede Antwort hat Folgen, von denen du im nächsten Brief liest. Und im Frieden wartet ein Wiedersehen am Bahnhof.",
+      "en": "In wartime someone who cooks for eighty people every day writes to you. The letters tell you what is happening: a lost town, the first snow, a hungry dog. Every reply has consequences that you read about in the next letter. And when peace comes, you meet at the station."
+    }
+  },
+  {
     "id": "2026-12-26-kronendieb",
     "date": "2026-12-26",
     "image": "city",

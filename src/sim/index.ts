@@ -110,6 +110,7 @@ export * from './fair';
 export * from './junction';
 export * from './pancake';
 export * from './heist';
+export * from './penpal';
 export * from './album';
 export * from './flee';
 export * from './cogs';
