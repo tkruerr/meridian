@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-umbrueche",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Dreiundzwanzig neue Wendepunkte",
+      "en": "Twenty-three new turning points"
+    },
+    "text": {
+      "de": "Ein Verbündeter kündigt das Bündnis, dein Geleitzug wird versenkt, ein Kessel gibt auf oder die Rakete platzt: Solche Augenblicke laufen jetzt als kurze Szene. Unter „Staat“ kannst du sie noch einmal ansehen.",
+      "en": "An ally ends the alliance, your convoy is sunk, a surrounded army surrenders or the rocket blows up: moments like these now play as a short scene. You can watch them again under “State”."
+    }
+  },
+  {
     "id": "2026-12-26-kirschbaum",
     "date": "2026-12-26",
     "image": "land",
