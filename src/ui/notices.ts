@@ -1,7 +1,7 @@
 // Meldungen: Was dich betrifft, steht getrennt vom Weltgeschehen, und Wichtiges bleibt oben, bis du es abhakst.
 // Eine neue Nachricht zur selben Sache (Aufmarsch, Krieg, Frieden mit einem Land) löst die alte ab, statt sich dazuzustellen.
 
-import type { GameEvent } from '../sim';
+import type { GameEvent, GameState } from '../sim';
 
 export interface Note {
   day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; list?: number[]; gold?: number; cls: string;
@@ -73,6 +73,14 @@ export function addNote(log: Note[], note: Note, now = 0): void {
 export function putAway(log: Note[], over: (x: Note) => boolean): void {
   for (const x of log) if (x.pin && over(x)) x.pin = false;
 }
+
+// Meldungen vom Beginn einer Sache, und wo der Spielstand sie führt, solange sie läuft
+const RUNS: Record<string, keyof GameState> = {
+  ev_pe_start: 'peril', ev_cl_start: 'clash', ev_blz_start: 'blaze', ev_otg_start: 'outage', ev_need_start: 'need', ev_pi_start: 'pinch',
+  ev_fe_start: 'feud', ev_sq_start: 'squeeze', ev_fr_start: 'frost', ev_cw_start: 'stray', ev_cw_again: 'stray', ev_plot_start: 'plot', ev_plot_join: 'plot',
+};
+/** Ist längst vorbei, wovor die Meldung warnt? */
+export const settled = (x: Note, s: GameState): boolean => x.key in RUNS && !s[RUNS[x.key]];
 
 export const pinned = (log: Note[]): Note[] => log.filter((x) => x.pin);
 
