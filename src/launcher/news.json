@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-zwischenrufe",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Zwischenfall auf dem Platz",
+      "en": "Trouble on the square"
+    },
+    "text": {
+      "de": "Mitten in deiner Rede fliegt eine Tomate, eine Taube landet auf dem Pult oder ein Kind fragt, wann es vorbei ist. Du entscheidest in einem Satz, ob der Platz lacht oder murrt.",
+      "en": "In the middle of your speech a tomato flies, a pigeon lands on the lectern or a child asks when it is over. One sentence from you decides whether the square laughs or grumbles."
+    }
+  },
+  {
     "id": "2026-12-26-gipfelpannen",
     "date": "2026-12-26",
     "image": "vote",

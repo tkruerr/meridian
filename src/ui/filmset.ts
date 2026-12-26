@@ -6,7 +6,8 @@ import { at, blob, hash, limb, parliament, person, poly, Scene, soldier, tank, t
 import { FLAG_H, FLAG_SHEET, FLAG_W, flagPlace } from './flags';
 import { topicArt } from './art';
 import { drawGifts, showGift } from './gifts';
-import type { GuestId, SlipId } from '../sim';
+import type { GuestId, HeckleId, SlipId } from '../sim';
+import { drawHeckle } from './heckles';
 import { drawSlip } from './slips';
 import { drawBust } from './portrait';
 
@@ -25,7 +26,7 @@ export type Shot =
   | { k: 'deal'; host: Land; guest: Land }
   | { k: 'leave'; guest: Land }
   | { k: 'phone'; foe: Land; face: Face; heat: number; calm?: boolean }
-  | { k: 'podium'; host: Land; crowd: number; war: boolean }
+  | { k: 'podium'; host: Land; crowd: number; war: boolean; heckle?: HeckleId }
   | { k: 'battle'; own: Land; foe: Land; share: number; act?: 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go' }
   | { k: 'plot'; own: Land; foes: readonly Land[]; gone?: Land }
   | { k: 'paper'; a: Land; b: Land }
@@ -347,6 +348,7 @@ export class FilmSet {
     }
     if (s.crowd >= 78) for (let i = 0; i < 80; i++) { const x = (hash(i * 1.3) * FW + Math.sin(t + i) * 20) % FW, y = ((hash(i * 2.9) + t * (0.1 + 0.08 * hash(i))) % 1) * 520; c.fillStyle = [GOLD, IVORY, rgb(s.host), '#7fb2c9'][i % 4]; c.save(); c.translate(x, y); c.rotate(t * 2 + i); c.fillRect(-4, -2, 8, 4 * Math.abs(Math.cos(t * 3 + i))); c.restore(); }
     flashes(c, t, [[180, 470], [420, 478], [610, 468], [840, 474]], 0.6);
+    if (s.heckle) drawHeckle(c, s.heckle, t);
   }
 
   /** Blick vom Feldherrnhügel: links das eigene Heer, rechts der Feind; act zeigt, was dein Befehl bewirkt. */

@@ -5,13 +5,20 @@
 import { idle, quiet } from './pace';
 import { addThreat } from './diplomacy';
 import { addStab } from './realm';
-import type { GameState, SpeechTone, SpeechWhy } from './types';
+import { SLIP_ACTS } from './summit';
+import type { GameState, HeckleId, SlipAct, SpeechTone, SpeechWhy } from './types';
 
 export const SPEECH_PARTS = 3, SPEECH_DAYS = 20, SPEECH_GAP = 300, SPEECH_WAR_GAP = 120, SPEECH_FIRST = 150, SPEECH_HOLIDAY = 540, SPEECH_RIOT = 35, SPEECH_OATH = 8;
 export const SPEECH_TONES: readonly SpeechTone[] = ['fire', 'truth', 'hope', 'unity'];
 export const FIRE_MEN = 0.04, FIRE_THREAT = 2, TRUTH_CALM = 0.06, TRUTH_STAB = 1, HOPE_STAB = 2, UNITY_DAYS = 3, UNITY_MOOD = 5;
 export const CROWD_START = 40, CROWD_HIT = 20, CROWD_OK = 5, CROWD_MISS = -14, CROWD_GREAT = 80, CROWD_GOOD = 55;
 export const GREAT_STAB = 6, GOOD_STAB = 3, FLAT_STAB = 3;
+/** Zwischenfälle auf dem Platz nach dem ersten Teil: was Lachen, Höflichkeit und Trotz beim Publikum bewirken. */
+export const HECKLES: Record<HeckleId, Record<SlipAct, number>> = {
+  tomato: { laugh: 10, polite: 4, bold: -6 }, sign: { laugh: -5, polite: 9, bold: 4 }, pigeon: { laugh: 10, polite: 3, bold: -5 }, baby: { laugh: 4, polite: 10, bold: -8 },
+  band: { laugh: 4, polite: -4, bold: 10 }, liar: { laugh: -6, polite: 4, bold: 10 }, kid: { laugh: 10, polite: 5, bold: -6 }, rain: { laugh: -4, polite: 9, bold: 6 },
+};
+export const HECKLE_IDS = Object.keys(HECKLES) as HeckleId[], HECKLE_BEST = 9;
 /** Was die Menge zu welchem Anlass hören will, und was dort nie gut ankommt. */
 const WANT: Record<SpeechWhy, SpeechTone[]> = { first: ['hope', 'truth', 'unity'], war: ['fire', 'unity', 'truth'], defend: ['unity', 'fire', 'hope'], unrest: ['truth', 'hope', 'unity'], holiday: ['hope', 'unity', 'truth'] };
 const HATE: Record<SpeechWhy, SpeechTone> = { first: 'fire', war: 'hope', defend: 'truth', unrest: 'fire', holiday: 'fire' };
@@ -54,11 +61,20 @@ export function speechSay(s: GameState, x: SpeechTone): boolean {
   else { k.treasury -= unityCost(s); const f = s.factions?.mood; if (f) for (const id of ['people', 'trade'] as const) f[id] = clamp(f[id] + UNITY_MOOD, 0, 100); }
   m.crowd = clamp(m.crowd + m.last, 0, 100);
   m.said.push(x);
+  if (m.said.length === 1) m.heckle = HECKLE_IDS[hash(m.until + 7, s.relSeed ?? 0) % HECKLE_IDS.length];
   if (m.said.length < SPEECH_PARTS) return true;
   const how = m.crowd >= CROWD_GREAT ? 'great' : m.crowd >= CROWD_GOOD ? 'good' : 'flat';
   addStab(s, p, how === 'great' ? GREAT_STAB : how === 'good' ? GOOD_STAB : -FLAT_STAB);
   s.events.push({ type: 'speech', how, why: m.why, foe: m.foe });
   delete s.speech;
+  return true;
+}
+export const heckleOpen = (s: GameState): boolean => !!s.speech?.heckle && s.speech.calm === undefined && s.speech.said.length === 1;
+export function speechCalm(s: GameState, x: SlipAct): boolean {
+  if (!speechOpen(s) || !heckleOpen(s) || !SLIP_ACTS.includes(x)) return false;
+  const m = s.speech!;
+  m.crowd = clamp(m.crowd + HECKLES[m.heckle!][x], 0, 100);
+  m.calm = x;
   return true;
 }
 export function speechSkip(s: GameState): boolean {

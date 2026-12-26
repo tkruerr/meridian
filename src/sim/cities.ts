@@ -179,6 +179,11 @@ export function recordSupply(s: GameState): void {
   }
 }
 
+/** Was eine weitere Stufe eines Gebäudes im ganzen Land bringt, als Anteil (0: wirkt nur vor Ort). */
+export function stepGain(s: GameState, c: number, b: BuildingId): number {
+  const full = b === 'university' ? 0.6 : b === 'factory' || b === 'port' || b === 'barracks' ? FULL[b] : 0;
+  return full / Math.max(1, (s.stats[c].cityCount ?? 0) * MAX_LEVEL);
+}
 const CITY_FIELDS = 6;
 /**
  * Teil von updateStats: Städte, Rohstoffe, Handel, Stabilität, Sanktionen und Blockaden auf Einkommen, Unterhalt

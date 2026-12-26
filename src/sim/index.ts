@@ -36,7 +36,7 @@ export { START_MODES } from './startmode';
 export { mods, COURSES, COURSE_IDS, TAX, DRAFT, WONDERS, MOD_KEYS, stability, type Fx, type ModKey } from './mods';
 export { TECHS, TECH_BY_ID, type Tech, type Branch } from './techtree';
 export { RES_BUDGET, canResearch, hasTech, researchRate, techCost, techPath } from './tech';
-export { BUILDINGS, MAX_LEVEL, BUILD_DAYS, BUILD_SLOTS, FULL, buildBlock, buildCost, buildJobs, citiesOf, cityAt, cityOwner, harborCell, resPrice, supplyRatio } from './cities';
+export { BUILDINGS, MAX_LEVEL, BUILD_DAYS, BUILD_SLOTS, FULL, buildBlock, buildCost, stepGain, buildJobs, citiesOf, cityAt, cityOwner, harborCell, resPrice, supplyRatio } from './cities';
 export { canRecruitKind, homePort } from './actions';
 export { UNITS, UNIT_KINDS, TRAITS, appoint, canAppoint, generalCost, generalCount, generalLevel, generalSlots, isFleet } from './units';
 export { COURSE_DAYS, POLICY_DAYS, canCourse, courseCost, stabTarget } from './realm';
