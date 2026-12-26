@@ -109,6 +109,8 @@ import { MORSE_STAB, MORSE_TABLE, MORSE_WORDS, morseOpen, morseScore, morseSheet
 import { morseSpot, type MorseShot } from './morse';
 import { BIKE_LEN, BIKE_MAX, BIKE_RULES, BIKE_STAB, bikeOpen, bikeRival, bikeRoute, bikeRun, bikeScore, bikeLeg } from '../sim/bike';
 import type { BikeShot } from './bike';
+import { SHEEP_ROUNDS, SHEEP_STAB, sheepAt, sheepField, sheepIn, sheepLeft, sheepOpen, sheepRun, sheepScore } from '../sim/sheep';
+import { sheepSpot, type SheepShot } from './sheep';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1375,6 +1377,27 @@ export const bikeFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   if (s.bike === x || x.paces.length < BIKE_LEN) return; const n = bikeScore(lead);
   yield { shot: shot('end', { n }), chap: t('rdr_goal', { date: o.date() }), title: t('rdr_sum' + n), text: t('rdr_r' + n, { a: BIKE_STAB[n], c }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Schafe auf der Landebahn ----------
+export const sheepFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.sheep; if (!x || !sheepOpen(s)) return;
+  const place = t('shp_place', { date: o.date() }), on = () => s.sheep === x && sheepOpen(s), shot = (what: SheepShot['what'], more: Partial<SheepShot> = {}): Shot => ({ k: 'sheep', what, ...more });
+  if (!x.round && !x.barks.length) {
+    let go = false;
+    yield { shot: shot('start'), chap: place, text: t('shp_in'), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('shp_go'), sub: t('shp_go_s', { a: SHEEP_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('shp_no'), go: () => o.run({ t: 'sheep', dir: -1 }) }] };
+    if (!go) return;
+  }
+  let from: number[] | undefined, last: number | undefined, n = 1;
+  while (on()) {
+    const r = x.round, f = sheepField(x.seed, r), at = sheepAt(f, x.barks), left = sheepLeft(f, x.barks), chap = `${place}, ${t('shp_part', { n: r + 1, m: SHEEP_ROUNDS })}`, next = [0, 1, 2, 3].map((d) => sheepRun(f, at, d)), can = next.map((q) => q.join() !== at.join()); let dir = -1;
+    yield { shot: shot('field', { field: f, at, from, dir: last, can }), chap, sound: last === undefined ? undefined : from!.some((v, i) => v >= 0 && at[i] < 0) ? 'ring' : 'move', text: `${t(last === undefined ? 'shp_ask' + r : 'shp_say' + (x.barks.length % 4))} ${t(left === 1 ? 'shp_last' : 'shp_left', { n: left })}`, hint: last === undefined && !r ? { face: castHtml('emil'), text: t('shp_tip') } : undefined, picks: can.map((ok, d): Pick => ({ icon: '', bare: true, off: !ok, spot: sheepSpot(d), label: t('shp_d' + d), go: () => { dir = d; } })) };
+    if (dir < 0 || !on()) return;
+    const to = next[dir], home = sheepIn(to), over = home || left < 2, extra = x.extra + (home ? x.barks.length + 1 - f.par : 0); n = sheepScore(x.home + (home ? 1 : 0), extra); o.run({ t: 'sheep', dir }); from = at; last = dir;
+    if (over) { yield { shot: shot('field', { field: f, at: to, from: at, dir }), chap, text: t(home ? 'shp_home' : 'shp_tired'), sound: home ? 'cheer' : 'deny', ms: 3200 }; from = last = undefined; }
+  }
+  if (s.sheep === x || x.round < SHEEP_ROUNDS) return;
+  yield { shot: shot('end', { n }), chap: place, title: t('shp_sum' + n), text: t('shp_r' + n, { a: SHEEP_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------
