@@ -123,7 +123,7 @@ function loop(now: number): void {
   const cv = el.querySelector('canvas')!, w = cv.clientWidth, h = cv.clientHeight, k = Math.min(1.5, window.devicePixelRatio || 1); if (!w || !h) return;
   if (size !== `${w}x${h}`) { size = `${w}x${h}`; cv.width = Math.round(w * k); cv.height = Math.round(h * k); set.clear(); }
   if (shown < beat.text.length && now - beatAt > 250) { const was = shown | 0; shown = Math.min(beat.text.length, shown + dt * CPS); if ((shown | 0) !== was) { shown |= 0; if (shown <= was) shown = was + 1; type(); if (beat.talk && shown % 3 === 0) audio.play('voice'); } }
-  const c = cv.getContext('2d')!; set.paint(c, beat.shot, { t: (now - shotAt) / 1000, b: (now - beatAt) / 1000, talk: !!beat.talk && shown < beat.text.length, w, h, k, still: still.matches });
+  const c = cv.getContext('2d')!; set.paint(c, beat.shot, { t: Math.max(0, now - shotAt) / 1000, b: Math.max(0, now - beatAt) / 1000, talk: !!beat.talk && shown < beat.text.length, w, h, k, still: still.matches });
   const dark = 1 - (now - cut) / CUT_MS; if (dark > 0 && !still.matches) { c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = `rgba(5,9,18,${dark})`; c.fillRect(0, 0, w, h); }
   if (beat.ms && now - beatAt > beat.ms) show(film!.next());
 }
