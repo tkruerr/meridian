@@ -42,6 +42,6 @@ export function firmCard(c: WinCtx): string {
 /** Abschnitt im Handelsfenster. */
 export function firmHtml(c: WinCtx): string {
   const { s, esc } = c, l = s.firms ?? [];
-  if (!l.length) return '';
+  if (!l.length) return `<h3>${esc(t('fi_head', { n: 0, max: FIRMS_MAX }))}</h3><p class="hint">${esc(t('fi_empty'))}</p>`;
   return `<h3>${esc(t('fi_head', { n: l.length, max: FIRMS_MAX }))}</h3>${l.map((f) => line(c, f)).join('')}<p class="hint">${esc(t('fi_hint'))}</p>`;
 }

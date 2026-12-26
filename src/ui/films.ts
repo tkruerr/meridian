@@ -29,11 +29,18 @@ import { needText } from './third';
 import { effectText, fxText, motionName, type WinCtx } from './windows';
 import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
 import { OMEN_ICON, omenGoal } from './year';
-import { lineupOf, MOLE_ICON, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
+import { lineupOf, MOLE_ICON, personSpot, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
 import { BRIDGE_BEST, BRIDGE_ROWS, bridgeOpen, bridgePath } from '../sim/polar';
 import { badGap, gain } from './polar';
 import { FEAST_GUESTS, FEAST_STAB, FEAST_THREAT, feastCost, feastHits, feastOpen, wishOk } from '../sim/feast';
 import { wishText, type FeastShot } from './feast';
+import { GRID_H, OUT_STAB, gridLit, outageCost, outageMax, outageOpen } from '../sim/outage';
+import { gridSpot, type OutageShot } from './outage';
+import { cellSpot } from './hunt';
+import { plateSpot } from './bridge';
+import { laneSpot } from './lanes';
+import { dialSpot } from './safe';
+import { goalSpot } from './kick';
 import { KICK_MOOD, KICK_STAB, kickMine, kickOpen, kickOver, kickPlan, kickScore } from '../sim/kick';
 import type { KickShot } from './kick';
 import { CIPHER_FIGHT, CIPHER_FX, CIPHER_LEN, CIPHER_TRIES, cipherMarks, cipherOpen } from '../sim/cipher';
@@ -530,7 +537,7 @@ export const laneFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (!x.steer?.length) yield { shot: { k: 'lanes', own, free: -1, step: 0 }, chap, title: t('ln_t'), text: t('ln_in'), meter: days(), sound: fresh ? 'alarm' : undefined };
   while (s.beach === x && steerOpen(s)) {
     const step = x.steer?.length ?? 0, free = steerFree(s); let to = -1;
-    yield { shot: { k: 'lanes', own, free, step }, chap: `${chap}, ${t('ln_row', { n: step + 1, m: STEER_STEPS })}`, text: t('ln_' + step), meter: days(), hint: step ? undefined : { face: castHtml('otto'), text: t('ln_tip') }, picks: (['ArrowLeft', 'ArrowUp', 'ArrowRight'] as const).map((icon, i): Pick => ({ icon, label: t('ln_go' + i), go: () => { to = i; o.run({ t: 'steer', lane: i }); } })) };
+    yield { shot: { k: 'lanes', own, free, step }, chap: `${chap}, ${t('ln_row', { n: step + 1, m: STEER_STEPS })}`, text: t('ln_' + step), meter: days(), hint: step ? undefined : { face: castHtml('otto'), text: t('ln_tip') }, picks: (['ArrowLeft', 'ArrowUp', 'ArrowRight'] as const).map((icon, i): Pick => ({ icon, label: t('ln_go' + i), spot: laneSpot(i), go: () => { to = i; o.run({ t: 'steer', lane: i }); } })) };
     if (to < 0) return;
     const ok = !!x.steer?.[step];
     yield { shot: { k: 'lanes', own, free, step, to }, chap, text: t(ok ? 'ln_ok' + step : 'ln_hit'), meter: days(ok ? STEER_DAYS : undefined), sound: ok ? undefined : 'battle', ms: 4600 };
@@ -555,7 +562,7 @@ export const agentFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   while (!skip && on() && safeOpen(s)) {
     const q = safeState(s), left = SAFE_TRIES - q.tries.length, from = q.tries.at(-1) ?? 0; let n = 0;
-    yield { shot: shot({ say: from ? (from < q.lo ? 'up' : 'down') : undefined }), chap, text: from ? t(from < q.lo ? 'sf_up' : 'sf_down', { n: from }) + ' ' + t(left === 1 ? 'sf_last' : 'sf_left', { n: left }) : t('sf_first'), meter: odds(), hint: from ? undefined : { face: castHtml('mara'), text: t('sf_tip') }, picks: Array.from({ length: SAFE_NUM }, (_, i): Pick => ({ icon: '', svg: '', cls: 'num', label: String(i + 1), off: i + 1 < q.lo || i + 1 > q.hi, go: () => { n = i + 1; o.run({ t: 'safe', n }); } })) };
+    yield { shot: shot({ say: from ? (from < q.lo ? 'up' : 'down') : undefined }), chap, text: from ? t(from < q.lo ? 'sf_up' : 'sf_down', { n: from }) + ' ' + t(left === 1 ? 'sf_last' : 'sf_left', { n: left }) : t('sf_first'), meter: odds(), hint: from ? undefined : { face: castHtml('mara'), text: t('sf_tip') }, picks: Array.from({ length: SAFE_NUM }, (_, i): Pick => ({ icon: '', svg: '', cls: 'num', label: String(i + 1), spot: dialSpot(i + 1, from), off: i + 1 < q.lo || i + 1 > q.hi, go: () => { n = i + 1; o.run({ t: 'safe', n }); } })) };
     if (!n) return;
     const done = safeState(s).done, d = Math.round(safeGain(s) * 100);
     if (done) yield { shot: shot({ from, end: done === 'open' ? 'open' : 'alarm' }), chap, title: t('sf_' + done), text: t(done === 'open' ? 'sf_open_' + m.op : 'sf_loud_s'), meter: odds(d), sound: done === 'open' ? 'triumph' : 'alarm' };
@@ -600,7 +607,7 @@ export const bridgeFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   yield { shot: shot('look'), chap, text: t('brg_look'), ms: 5000 };
   while (on() && steps.length < BRIDGE_ROWS) {
     const n = steps.length; let to = -1;
-    yield { shot: shot('ask'), chap: `${chap}, ${t('brg_row', { n: n + 1, m: BRIDGE_ROWS })}`, text: t(miss() ? 'brg_ask_bad' : 'brg_ask' + n), picks: (['ArrowLeft', 'ArrowUp', 'ArrowRight'] as const).map((icon, i): Pick => ({ icon, label: t('brg_to' + i), go: () => { to = i; steps.push(i); o.run({ t: 'bridge', lane: i }); } })) };
+    yield { shot: shot('ask'), chap: `${chap}, ${t('brg_row', { n: n + 1, m: BRIDGE_ROWS })}`, text: t(miss() ? 'brg_ask_bad' : 'brg_ask' + n), picks: (['ArrowLeft', 'ArrowUp', 'ArrowRight'] as const).map((icon, i): Pick => ({ icon, label: t('brg_to' + i), spot: plateSpot(n, i), go: () => { to = i; steps.push(i); o.run({ t: 'bridge', lane: i }); } })) };
     if (to < 0) return;
     const ok = to === path[n], fall = miss() > 1;
     if (fall) { yield { shot: shot('fall'), chap, title: t('brg_fall_t'), text: t('brg_fall', { fx: badGap() }), sound: 'loss' }; return; }
@@ -626,7 +633,7 @@ export const huntFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   while (on() && shots.length < HUNT_SHOTS) {
     const left = HUNT_SHOTS - shots.length, n = hits(); let at = -1;
-    yield { shot: shot('aim'), chap: `${chap}, ${t(left === 1 ? 'hnt_left1' : 'hnt_left', { n: left })}`, text: shots.length ? t(n ? 'hnt_near' : 'hnt_cold') : t('hnt_first'), meter: loot(), hint: shots.length ? undefined : { face: castHtml('otto'), text: t('hnt_tip', { a: 'ABC'[x.radio!], b: 'ABC'[x.boat!] }) }, picks: sea.map((ship, i): Pick => { const was = shots.includes(i); return { icon: was ? (ship ? 'Flame' : 'X') : '', svg: was ? undefined : '', cls: `num${was ? (ship ? ' hit' : ' miss') : ''}`, label: was ? '' : 'ABC'[Math.floor(i / HUNT_COLS)] + ((i % HUNT_COLS) + 1), off: was || Math.floor(i / HUNT_COLS) === x.storm, go: () => { at = i; shots.push(i); o.run({ t: 'hunt', at: i }); } }; }) };
+    yield { shot: shot('aim'), chap: `${chap}, ${t(left === 1 ? 'hnt_left1' : 'hnt_left', { n: left })}`, text: shots.length ? t(n ? 'hnt_near' : 'hnt_cold') : t('hnt_first'), meter: loot(), hint: shots.length ? undefined : { face: castHtml('otto'), text: t('hnt_tip', { a: 'ABC'[x.radio!], b: 'ABC'[x.boat!] }) }, picks: sea.map((ship, i): Pick => { const was = shots.includes(i); return { icon: was ? (ship ? 'Flame' : 'X') : '', svg: was ? undefined : '', spot: cellSpot(i), cls: `num${was ? (ship ? ' hit' : ' miss') : ''}`, label: was ? '' : 'ABC'[Math.floor(i / HUNT_COLS)] + ((i % HUNT_COLS) + 1), off: was || Math.floor(i / HUNT_COLS) === x.storm, go: () => { at = i; shots.push(i); o.run({ t: 'hunt', at: i }); } }; }) };
     if (at < 0) return;
     const ok = sea[at];
     yield { shot: shot('fire'), chap, text: t(ok ? 'hnt_hit' + hits() : 'hnt_miss' + (shots.length % 3)), meter: loot(), sound: ok ? 'battle' : undefined, ms: ok ? 3000 : 2500 };
@@ -634,6 +641,28 @@ export const huntFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (s.convoy === x) return;
   const n = hits();
   yield { shot: shot('end'), chap, title: t('hnt_end' + n), text: t(n ? 'hnt_won' : 'hnt_lost', { c, v: o.fmt((gold * n) / HUNT_SHIPS) }), sound: n === HUNT_SHIPS ? 'triumph' : n ? 'cheer' : 'loss' };
+})(), true);
+
+// ---------- Stromausfall ----------
+export const outageFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.outage; if (!x || !outageOpen(s)) return;
+  const chap = t('otg_place', { city: capital(o, s.player), date: o.date() }), on = () => s.outage === x && outageOpen(s), shot = (what: OutageShot['what'], turn?: number): Shot => ({ k: 'outage', grid: [...x.grid], what, turn }), max = outageMax(x);
+  if (!x.n) {
+    let go = false; const pay = outageCost(s);
+    yield { shot: shot('dark'), chap, text: t('otg_in'), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Lightbulb', label: t('otg_go'), sub: t('otg_go_s', { a: OUT_STAB[GRID_H] }), go: () => { go = true; } }, { icon: 'Coins', cls: 'quiet', label: t('otg_pay'), sub: t('otg_pay_s', { v: o.fmt(pay) }), off: s.countries[s.player].treasury < pay, go: () => o.run({ t: 'outage', at: -2 }) }] };
+    if (!go) return;
+  }
+  let turn: number | undefined, was = gridLit(x.grid);
+  while (on()) {
+    const left = max - x.n, lit = gridLit(x.grid), up = lit > was; was = lit; let act = false;
+    yield { shot: shot('plan', turn), chap, text: t(!x.n ? 'otg_first' : up ? 'otg_up' + lit : left <= 5 ? 'otg_soon' : 'otg_lit' + lit), sound: up ? 'cheer' : undefined, meter: { label: t('otg_turns'), v: Math.round((left / max) * 100), text: String(left) }, hint: x.n < 3 ? { face: castHtml('emil'), text: t('otg_tip') } : undefined,
+      picks: [...x.grid.map((_, i): Pick => ({ icon: '', bare: true, spot: gridSpot(i), label: t('otg_cell', { a: 'ABC'[Math.floor(i / 4)], b: (i % 4) + 1 }), go: () => { act = true; turn = i; o.run({ t: 'outage', at: i }); } })), { icon: 'Check', cls: 'quiet', label: t('otg_stop'), sub: t('otg_stop_s', { n: lit }), off: !x.n, go: () => { act = true; o.run({ t: 'outage', at: -1 }); } }] };
+    if (!act) return;
+  }
+  if (s.outage === x) return;
+  const n = gridLit(x.grid), v = OUT_STAB[n];
+  if (n === GRID_H) yield { shot: shot('plan', turn), chap, text: t('otg_up3'), sound: 'cheer', ms: 1900 };
+  yield { shot: shot('end'), chap, title: t('otg_e' + n), text: t('otg_t' + n, { a: Math.abs(v) }), sound: n === GRID_H ? 'triumph' : n ? 'cheer' : 'loss' };
 })(), true);
 
 // ---------- Staatsbankett ----------
@@ -676,7 +705,7 @@ export const kickFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   while (s.kick === m && kickOpen(s)) {
     const me = kickMine(m), { go, lean } = kickPlan(m), n = m.mine.length + m.theirs.length, late = n >= 6; let at = -1;
-    yield { shot: shot('aim'), chap, text: t((me ? 'kck_a' : 'kck_b') + lean), hint: n < 2 || late ? { face: otto, text: t(late ? 'kck_tip3' : me ? 'kck_tip1' : 'kck_tip2') } : undefined, picks: [0, 1, 2].map((i): Pick => ({ icon: ['ArrowLeft', 'ArrowUp', 'ArrowRight'][i], label: t((me ? 'kck_s' : 'kck_k') + i), go: () => { at = i; o.run({ t: 'kick', at: i }); } })) };
+    yield { shot: shot('aim'), chap, text: t((me ? 'kck_a' : 'kck_b') + lean), hint: n < 2 || late ? { face: otto, text: t(late ? 'kck_tip3' : me ? 'kck_tip1' : 'kck_tip2') } : undefined, picks: [0, 1, 2].map((i): Pick => ({ icon: ['ArrowLeft', 'ArrowUp', 'ArrowRight'][i], label: t((me ? 'kck_s' : 'kck_k') + i), spot: goalSpot(i), go: () => { at = i; o.run({ t: 'kick', at: i }); } })) };
     if (at < 0) return;
     const goal = at !== go;
     yield { shot: shot('kick', { me, lean, at: me ? at : go, go: me ? go : at }), chap, text: t((me ? (goal ? 'kck_in_' : 'kck_out_') : goal ? 'kck_got_' : 'kck_save_') + (n % 3)), sound: goal === me ? 'cheer' : 'boo', ms: 3100 };
@@ -730,7 +759,7 @@ export const moleFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   if (s.mole !== m) return;
   const left = moleLeft(s), names = m.roles.map((_, i) => suspectName(s, i)), last = shot(); let hit = -1;
-  yield { shot: last, chap, text: t('mol_who'), hint: { face: mara, text: left.length > 1 ? t('mol_tip_open') : moleStakes(o) }, picks: names.map((x, i): Pick => ({ icon: 'Search', off: !left.includes(i), label: x, sub: suspectText(s, i), go: () => { hit = i; o.run({ t: 'mole', act: 'blame', i }); } })) };
+  yield { shot: last, chap, text: t('mol_who'), hint: { face: mara, text: left.length > 1 ? t('mol_tip_open') : moleStakes(o) }, picks: names.map((x, i): Pick => ({ icon: 'Search', spot: personSpot(i), off: !left.includes(i), label: x, sub: suspectText(s, i), go: () => { hit = i; o.run({ t: 'mole', act: 'blame', i }); } })) };
   if (hit < 0) return;
   const good = hit === who;
   yield { shot: { ...last, pick: hit, good } as Shot, chap, who: { name: names[hit] }, talk: true, text: t(good ? 'mol_yes' : 'mol_wrong'), sound: good ? 'flash' : 'boo' };

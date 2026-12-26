@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-26-tippen",
+    "date": "2026-12-26",
+    "image": "ice",
+    "title": {
+      "de": "Tipp direkt ins Bild",
+      "en": "Tap right into the picture"
+    },
+    "text": {
+      "de": "In den Abenteuern kannst du jetzt direkt auf das tippen, was du meinst: Eisplatten, Ziffern am Tresor, Fahrrinnen und Verdächtige. Kurz leuchtende Rahmen zeigen dir, wo. Die Knöpfe darunter gibt es weiterhin.",
+      "en": "In the adventures you can now tap directly on what you mean: ice plates, numbers on the safe, lanes and suspects. Frames light up briefly to show you where. The buttons below are still there."
+    }
+  },
+  {
+    "id": "2026-12-26-strom",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Stromausfall: Dreh die Kabel, bis alles leuchtet",
+      "en": "Blackout: turn the cables until everything glows"
+    },
+    "text": {
+      "de": "Ein Eichhörnchen hat am Kabel geknabbert, und die Hauptstadt ist dunkel. Tipp direkt im Bild auf die Kabelstücke und bring den Strom zu Krankenhaus, Schule und Bahnhof. Auch beim Elfmeterschießen und bei der Jagd im Nebel kannst du jetzt direkt ins Bild tippen.",
+      "en": "A squirrel has nibbled at the cable and the capital is dark. Tap the cable pieces right in the picture and bring power to the hospital, the school and the station. You can now also tap right into the picture in the penalty shoot-out and the hunt in the fog."
+    }
+  },
+  {
     "id": "2026-12-26-bankett",
     "date": "2026-12-26",
     "image": "vote",
