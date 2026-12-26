@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-kabinett",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Deine Entscheidungen werden zu Szenen",
+      "en": "Your decisions become scenes"
+    },
+    "text": {
+      "de": "Streik, Erdbeben, ein Angebot aus dem Nachbarland: Mara, Emil und Otto berichten dir jetzt im Vollbild, du entscheidest, und sie sagen dir, was daraus wird. Das gilt auch für Gelegenheiten, Agenten, Geleitzüge, Handelssperren, den Börsenrausch und den Winterkrieg. Höchstens eine solche Szene pro Minute, sonst erscheint wie bisher die Karte.",
+      "en": "A strike, an earthquake, an offer from next door: Mara, Emil and Otto now report to you in full screen, you decide, and they tell you what happens next. The same goes for opportunities, agents, convoys, trade embargoes, market fever and winter war. You get at most one such scene a minute; otherwise the card appears as before."
+    }
+  },
+  {
     "id": "2026-12-26-zwischensequenzen",
     "date": "2026-12-26",
     "image": "parade",
