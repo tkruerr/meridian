@@ -66,6 +66,8 @@ import { VEIL_ROUNDS, VEIL_STAB, veilLand, veilNets, veilOpen } from '../sim/vei
 import { veilSpot } from './veil';
 import { GLYPH_ROUNDS, GLYPH_STAB, glyphOpen, glyphRound } from '../sim/glyph';
 import { glyphSpot } from './glyph';
+import { RAFT_STAB, raftEat, raftHome, raftMove, raftOpen, raftPicks, raftScore } from '../sim/raft';
+import { raftSpot } from './raft';
 import { coupChance, coupDeal, coupGuard, coupNight, DEAL_STAB, JUNTA_FX } from '../sim/coup';
 import type { PalaceShot } from './palace';
 import type { CoupNight } from '../sim/types';
@@ -1102,6 +1104,27 @@ export const coupFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   const was = s.junta; o.run({ t: 'coup', act: how }); const lost = s.junta !== undefined && s.junta !== was;
   if (how !== 'deal') { const text = t('pun_' + how); yield { shot: pic(how), chap, text, ms: long(text) + 900, sound: how === 'radio' ? 'flash' : 'jet' }; const turn = t(`pun_${how}_${lost ? 'bad' : 'ok'}`); yield { shot: how === 'guard' ? { k: 'palace', what: 'guard', color, turn: lost ? 'bad' : 'ok' } : pic(lost ? 'radio' : 'crowd'), chap, text: turn, ms: long(turn), sound: lost ? 'alarm' : 'cheer' }; }
   yield* coupEnd(o, how === 'deal' ? 'deal' : lost ? 'lost' : 'won');
+})(), true);
+
+// ---------- Der Zoo zieht um ----------
+export const raftFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.raft; if (!x || !raftOpen(s)) return;
+  const cast = x.cast, place = t('zb_place', { date: o.date() }), on = () => s.raft === x && raftOpen(s);
+  if (!x.trips) {
+    let go = false;
+    yield { shot: { k: 'raft', what: 'start', cast }, chap: place, text: t('zb_in' + cast), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Ship', label: t('zb_go'), sub: t('zb_go_s', { a: RAFT_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('zb_no'), go: () => o.run({ t: 'raft', pick: -1 }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    const side = [...x.side], first = x.trips === 0, chap = `${place}, ${t('zb_trip', { n: x.trips + 1 })}`; let pick = -1;
+    yield { shot: { k: 'raft', what: 'river', cast, side }, chap, text: t(first ? 'zb_ask' : 'zb_next'), hint: first ? { face: castHtml('emil'), text: t('zb_tip') } : undefined, picks: raftPicks(side).map((i): Pick => ({ icon: '', bare: true, spot: raftSpot(i, side[3]), label: i > 2 ? t('zb_alone') : t(`zb_who${cast}_${i}`), go: () => { pick = i; } })) };
+    if (pick < 0 || !on()) return;
+    const next = raftMove(side, pick), eat = raftEat(next); o.run({ t: 'raft', pick });
+    yield { shot: { k: 'raft', what: 'river', cast, side, go: pick }, chap, text: t(pick > 2 ? 'zb_row' : `zb_go${cast}_${pick}`), sound: 'note0', ms: 2300 };
+    if (eat >= 0) yield { shot: { k: 'raft', what: 'river', cast, side: next, eat }, chap, text: t(`zb_eat${cast}_${eat}`), sound: 'note1', ms: 5200 };
+  }
+  const home = raftHome(x.side), n = raftScore(home, x.trips, x.oops); if (s.raft === x || (!home && x.trips === 0)) return;
+  yield { shot: { k: 'raft', what: 'end', cast, n: Math.max(1, n) }, chap: t('zb_zoo'), title: t('zb_sum', { n: x.trips }), text: t('zb_r' + n, { a: RAFT_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Die alte Inschrift ----------

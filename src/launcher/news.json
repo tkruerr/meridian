@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-zooumzug",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Der Zoo zieht um: Wolf, Ziege und Heu in einem kleinen Boot",
+      "en": "The zoo is moving: wolf, goat and hay in one small boat"
+    },
+    "text": {
+      "de": "Alle müssen über den Fluss, aber es passt immer nur einer ins Boot. Lässt du die Falschen allein, wird genascht. Beim nächsten Mal warten Fuchs, Gans und Körnersack.",
+      "en": "Everyone has to cross the river, but the boat only holds one passenger. Leave the wrong ones alone and somebody starts nibbling. Next time the fox, the goose and a sack of corn are waiting."
+    }
+  },
+  {
     "id": "2026-12-26-inschrift",
     "date": "2026-12-26",
     "image": "dawn",
