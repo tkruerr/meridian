@@ -103,6 +103,8 @@ import { SNOWBALL_CLUES, SNOWBALL_STAB, snowballOpen, snowballScore, snowballSpo
 import { snowballAim, type SnowballShot } from './snowball';
 import { DUD_PLAN, DUD_STAB, dudFuse, dudOpen, dudScore } from '../sim/dud';
 import { dudSpot, type DudShot } from './dud';
+import { SEEK_PLAN, SEEK_STAB, SEEK_TRAITS, seekAsks, seekCrowd, seekHas, seekLeft, seekOpen, seekScore } from '../sim/seek';
+import { seekSpot, seekTrait, type SeekShot } from './seek';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1302,6 +1304,32 @@ export const dudFilm = (o: Studio, fresh: boolean): Film => reel((function* (): 
   }
   if (s.dud === x) return; const n = dudScore(x.ok);
   yield { shot: shot('end'), chap, title: t('bdg_sum', { n: x.ok, m: DUD_PLAN.length }), text: t('bdg_r' + n, { a: DUD_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Wo ist Oma? ----------
+export const seekFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.seek; if (!x || !seekOpen(s)) return;
+  const place = t('sdk_place', { date: o.date() }), on = () => s.seek === x && seekOpen(s), shot = (what: SeekShot['what'], more: Partial<SeekShot> = {}): Shot => ({ k: 'seek', what, ...more });
+  if (!x.round && !x.asked.length) {
+    let go = false;
+    yield { shot: shot('hall'), chap: place, text: t('sdk_in'), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Search', label: t('sdk_go'), sub: t('sdk_go_s', { a: SEEK_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('sdk_no'), go: () => o.run({ t: 'seek', at: -1 }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    const round = x.round, q = seekCrowd(x.seed, round), n = q.people.length, chap = `${place}, ${t('sdk_part', { n: round + 1, m: SEEK_PLAN.length })}`;
+    while (on() && seekAsks(s)) {
+      const asked = [...x.asked], left = seekLeft(q, asked), more = SEEK_PLAN[round][1] - asked.length; let ask = -1;
+      yield { shot: shot('crowd', { crowd: q, round, left, asked, menu: true }), chap, text: asked.length ? t(more > 1 ? 'sdk_more' : 'sdk_last', { n: more }) : `${t('sdk_say' + round)} ${t('sdk_ask', { n: more })}`, sound: asked.length ? undefined : 'note1', hint: round || asked.length ? undefined : { face: castHtml('mara'), text: t('sdk_tip') }, picks: Array.from({ length: SEEK_TRAITS }, (_, i) => i).filter((i) => !asked.includes(i)).map((i): Pick => ({ icon: '', bare: true, spot: seekTrait(i), label: t('sdk_q' + i), go: () => { ask = i; } })) };
+      if (ask < 0 || !on()) return; o.run({ t: 'seek', at: ask }); const now = seekLeft(q, x.asked);
+      yield { shot: shot('crowd', { crowd: q, round, prev: left, left: now, asked: [...x.asked], ask }), chap, text: `${t((seekHas(q.people[q.who], ask) ? 'sdk_y' : 'sdk_n') + ask)} ${now.length > 1 ? t('sdk_left', { n: now.length }) : t('sdk_one')}`, sound: 'note2', ms: 3600 };
+    }
+    if (!on()) return; const left = seekLeft(q, x.asked), base = { crowd: q, round, left }; let pick = -1;
+    yield { shot: shot('crowd', base), chap, text: t('sdk_who' + round), picks: left.map((i): Pick => ({ icon: '', bare: true, spot: seekSpot(n, i), label: t('sdk_man', { n: i + 1 }), go: () => { pick = i; } })) };
+    if (pick < 0 || !on()) return; const good = pick === q.who; o.run({ t: 'seek', at: pick });
+    yield { shot: shot('crowd', { ...base, pick }), chap, text: t((good ? 'sdk_ok' : 'sdk_bad') + round), sound: good ? 'cheer' : 'deny', ms: 5000 };
+  }
+  if (s.seek === x) return; const n = seekScore(x.ok);
+  yield { shot: shot('end'), chap: place, title: t('sdk_sum', { n: x.ok, m: SEEK_PLAN.length }), text: t('sdk_r' + n, { a: SEEK_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------

@@ -182,6 +182,7 @@ import { cargoGo } from './cargo';
 import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
+import { seekGo } from './seek';
 import { dudGo } from './dud';
 import { snowballGo } from './snowball';
 import { pralineGo } from './praline';
@@ -301,6 +302,7 @@ export type Command =
   | { t: 'praline'; take: number } // eins bis drei Pralinen, -1 abgelehnt
   | { t: 'snowball'; at: number } // Wurf auf Mauer 0 bis 3, -1 abgelehnt
   | { t: 'dud'; at: number } // Draht von links, -1 abgelehnt
+  | { t: 'seek'; at: number } // Frage, danach Person, -1 abgelehnt
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
   | { t: 'cave'; act: number } // 1 tiefer, 0 umkehren, -1 abgesagt
@@ -494,6 +496,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'praline': return who === s.player && pralineGo(s, cmd.take);
     case 'snowball': return who === s.player && snowballGo(s, cmd.at);
     case 'dud': return who === s.player && dudGo(s, cmd.at);
+    case 'seek': return who === s.player && seekGo(s, cmd.at);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
     case 'cave': return who === s.player && caveGo(s, cmd.act);
