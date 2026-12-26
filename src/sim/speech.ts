@@ -72,6 +72,8 @@ const freshWar = (s: GameState) => s.wars.find((w) => (w.a === s.player || w.b =
 export function speechStep(s: GameState): void {
   const p = s.player;
   if (s.speech && !speechOpen(s)) delete s.speech;
+  // Ist der Krieg vorbei, braucht es auch keine Rede zu seinem Beginn mehr
+  else if (s.speech && s.speech.foe >= 0 && (s.speech.why === 'war' || s.speech.why === 'defend') && !s.wars.some((w) => (w.a === p && w.b === s.speech!.foe) || (w.b === p && w.a === s.speech!.foe))) delete s.speech;
   else if (s.speech && s.day > s.speech.until) speechSkip(s);
   if (p < 0 || s.speech || !s.countries[p]?.alive || s.exile || s.day < 5) return;
   // Zum Krieg spricht man sofort, auch wenn gerade anderes ansteht; alles andere wartet auf einen ruhigen Augenblick

@@ -25,6 +25,7 @@ import { captureCard } from './ui/capture';
 import { thirdButton } from './ui/third';
 import { standingHtml } from './ui/standing';
 import { waysHtml } from './ui/ways';
+import { markSure, SURE_MS, sureKey, sureTap } from './ui/sure';
 import { openingCard, raceCard } from './ui/race';
 import { coldSituation, crisisCard } from './ui/cold';
 import { pinchCard, squeezeCard, squeezeSituation } from './ui/tradewar';
@@ -485,7 +486,7 @@ function bulletin(e: GameEvent, p: number): boolean {
   if (p < 0) return false;
   if (filmMode === 2 && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= filmGap(e)) { const f = shortFilm(studio, e); if (f) { if (e.type === 'exile') clearBulletins(); playFilm(keepReel(s, e, f)); return true; } }
   let shown = false;
-  const show = (scene: SceneKind, title: string, text: string, ids: number[], bad: boolean) => { shown = true; showBulletin({ scene, title, text, flags: ids.map((c) => flagHtml(s.countries[c], 'big')).join(''), bad }); };
+  const show = (scene: SceneKind, title: string, text: string, ids: number[], bad: boolean) => { shown = true; showBulletin({ scene, title, text, flags: ids.map((c) => flagHtml(s.countries[c], 'big')).join(''), bad, sub: subject(e, p) }); };
   if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? warScene(e.a, e.b) : borderLand(s, e.a, e.b).length ? 'air' : 'deep', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true); }
   else if (e.type === 'capital' && e.by === p) show('parade', t('bl_capital', { city: capitalName(e.country) }), t('bl_capitalText', { c: name(e.country) }), [p, e.country], false);
   else if (e.type === 'capital' && e.country === p) show('defeat', t('bl_capital', { city: capitalName(p) }), t('bl_lostText', { c: name(e.by) }), [e.by, p], true);
@@ -1114,6 +1115,12 @@ function bindInput() {
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
     if (e.isTrusted && deck.fresh(performance.now()) && b.closest('.right') && !b.closest('.side,.pile,.coach')) return; // die Karte hat unter dem Finger gewechselt
+    const ask = e.isTrusted ? sureKey(b.dataset, [...selected].join()) : '';
+    if (ask && !sureTap(ask, performance.now())) { // erst nachfragen
+      const again = () => { sitSeen = null; render(); };
+      audio.play('click'); again(); window.setTimeout(again, SURE_MS + 50);
+      return;
+    }
     if (b.dataset.cmd) { const c = JSON.parse(b.dataset.cmd) as Command | Command[]; for (const x of Array.isArray(c) ? c : [c]) runCommand(x); if (b.dataset.look) centerOn(Number(b.dataset.look)); return; }
     const a = b.dataset.a!, v = Number(b.dataset.v);
     if (!OWN_SOUND.has(a)) audio.play('click');
@@ -1962,6 +1969,8 @@ function render() {
   for (const [q, y] of scroll) if (y) { const el = ui.querySelector(q); if (el) el.scrollTop = y; }
   if (win) { const j = ui.querySelector('.jump'); if (j) { j.scrollLeft = jumpAt; markJump(false); } }
   followFocus();
+  const asked = markSure(ui, [...selected].join(), t('sure'), performance.now());
+  if (asked) touched(ui, asked);
   // Offene Karte: Rollstand nur behalten, wenn es noch dieselbe ist
   if (cardAt) { const el = ui.querySelector('.offer:not(.fold)'); if (el) el.scrollTop = el.querySelector('b')?.textContent === cardName ? cardAt : 0; }
   syncTopHeight();

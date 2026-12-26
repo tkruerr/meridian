@@ -117,3 +117,11 @@ test('Nach einer Entscheidung wartet eine neue Frage kurz, Dringendes und schon 
   d = start(); d.show('b', 1200); expect(d.deal([C('b')], 1200, 2).open?.id).toBe('b'); // selbst angetippt
   d = new Deck(); d.deal([C('a'), C('b')], 0, 0); expect(d.deal([C('b')], 1000, 2).open?.id).toBe('b'); // wartete schon
 });
+
+test('Der Frieden löst die wartende Kriegsmeldung mit demselben Land ab', () => {
+  const q = [{ bad: true, sub: 'war:5' }, { bad: true, sub: 'war:7' }, { bad: false, sub: '' }];
+  enqueue(q, { bad: false, sub: sub({ type: 'peace', a: 0, b: 5 }) });
+  expect(q.map((x) => x.sub)).toEqual(['war:7', '', 'war:5']);
+  enqueue(q, { bad: false, sub: '' }, 9);
+  expect(q).toHaveLength(4); // ohne Thema verdrängt nichts
+});

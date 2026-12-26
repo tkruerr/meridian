@@ -4,12 +4,12 @@
 import { Scene, type SceneKind } from '../render/scenes';
 import { enqueue, readMs } from './notices';
 
-export interface Bulletin { scene: SceneKind; title: string; text: string; flags: string; bad: boolean }
+export interface Bulletin { scene: SceneKind; title: string; text: string; flags: string; bad: boolean; /** Thema: eine neue Meldung dazu löst die alte ab */ sub?: string }
 
 const el = Object.assign(document.createElement('div'), { className: 'bulletin', hidden: true });
 el.setAttribute('role', 'status');
 const queue: Bulletin[] = [];
-let raf = 0, left = 0, over = false, scene: Scene | null = null;
+let raf = 0, left = 0, over = false, scene: Scene | null = null, now: Bulletin | undefined;
 
 export function mountBulletin(closeLabel: () => string, closeIcon: string, nextLabel: (n: number) => string): void {
   document.body.append(el);
@@ -32,6 +32,7 @@ let hold = () => false;
 export const bulletinHold = (f: () => boolean) => { hold = f; };
 
 export function showBulletin(b: Bulletin): void {
+  if (!el.hidden && b.sub && b.sub === now?.sub) { queue.unshift(b); next(); return; } // die offene Meldung ist überholt
   enqueue(queue, b);
   if (el.hidden) next(); else syncMore();
 }
@@ -45,7 +46,7 @@ function syncMore(): void {
 
 function next(): void {
   cancelAnimationFrame(raf);
-  const b = queue.shift();
+  const b = now = queue.shift();
   el.hidden = !b;
   scene = null;
   if (!b) return;
@@ -61,20 +62,20 @@ function next(): void {
   const t0 = performance.now(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   left = total;
   let last = 0, before = t0;
-  const loop = (now: number) => {
-    const w = cv.clientWidth, h = cv.clientHeight, dt = Math.min(250, Math.max(0, now - before));
-    before = now;
+  const loop = (at: number) => {
+    const w = cv.clientWidth, h = cv.clientHeight, dt = Math.min(250, Math.max(0, at - before));
+    before = at;
     // Die Uhr steht, solange das Spiel angehalten ist, jemand darauf zeigt oder ein Fenster die Meldung verdeckt
     if (!hold() && !over && w && h && getComputedStyle(el).visibility !== 'hidden') left -= dt;
     if (left <= 0) { next(); return; }
     raf = requestAnimationFrame(loop);
     if (!w || !h) return;
-    if (now - last < 30 || (still && last)) return;
-    last = now;
+    if (at - last < 30 || (still && last)) return;
+    last = at;
     bar.style.transform = `scaleX(${left / total})`;
     if (!scene) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); scene = new Scene(b.scene, w, h, k, 0.8, 0.72); }
     c.setTransform(k, 0, 0, k, 0, 0);
-    scene.draw(c, 5 + (now - t0) / 1000);
+    scene.draw(c, 5 + (at - t0) / 1000);
   };
   raf = requestAnimationFrame(loop);
 }
