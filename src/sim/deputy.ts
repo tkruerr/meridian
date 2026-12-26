@@ -16,6 +16,7 @@ import { canChoose, dilemmaCost } from './dilemma';
 import { lobbyCounsel, techCounsel, voteCounsel } from './counsel';
 import { campaignCost, campaignOn, lostOpen } from './election';
 import { firmCost, firmOpen, markets } from './firm';
+import { armCounsel } from './arm';
 import { friendSteps, peaceSteps } from './friends';
 import { fallenBlock, fallenOpen, loreChoices, loreDue, raiseCost } from './legend';
 import { nationCounsel } from './nation';
@@ -101,8 +102,9 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     for (const x of peaceSteps(s)) yield [x.act, x.cmds, 0, undefined, x.c];
     if (!loss) for (const x of friendSteps(s, p)) yield [x.act, x.cmds, x.cost, undefined, x.c];
   } else {
-    const n = shortArmies(s) || (neighborRisk(s, p)?.armies ?? 0), purse = loss ? purseRemedy(s, p) : null;
+    const n = shortArmies(s) || (neighborRisk(s, p)?.armies ?? 0), purse = loss ? purseRemedy(s, p) : null, arm = armCounsel(s);
     if (n) yield ['raise', Array.from({ length: n }, (): Command => ({ t: 'recruit' })), 0];
+    else if (arm) yield ['raise', arm.cmds, arm.cost];
     else if (purse?.id === 'rest') yield ['rest', purse.cmds, 0];
   }
   // Ist der Alltag erledigt, arbeitet jeder Bereich am Reichsziel mit
