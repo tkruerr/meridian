@@ -90,7 +90,7 @@ function settle(s: GameState, u: NonNullable<GameState['ultimata']>[number], yes
     return;
   }
   addRelation(s, from, to, REL_TRIBUTE_REFUSED);
-  (s.claims ??= []).push({ a: from, b: to, until: s.day + CLAIM_DAYS });
+  (s.claims ??= []).push({ a: from, b: to, until: s.day + CLAIM_DAYS, vow: true });
   if (from !== s.player && canDeclareWar(s, from, to) && defensePower(s, to) < 0.85 * demandPower(s, from)) declareWar(s, from, to);
 }
 
@@ -106,6 +106,7 @@ export function ultimatumStep(s: GameState): void {
   s.claims = s.claims.filter((x) => {
     if (!s.countries[x.a].alive || !s.countries[x.b].alive || atWar(s, x.a, x.b)) return false;
     if (x.until > s.day) return true;
+    if (!x.vow) return false; // gewonnen, gekauft oder geerbt: Wer friedlich bleibt, hat nichts versprochen
     // Gedroht und nicht gehandelt: Die nächsten Drohungen nimmt niemand mehr so ernst
     s.countries[x.a].bluff = s.day + BLUFF_DAYS;
     addStab(s, x.a, -5);

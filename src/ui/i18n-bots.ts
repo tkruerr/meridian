@@ -40,7 +40,7 @@ export const deBots = {
   coverActive: 'Schützt dein Land bis {{date}}.', coverNo: 'Lehnt ab: Eure Beziehung ist dafür nicht gut genug.',
   wooText: 'Stell dich auf unsere Seite gegen {{foe}}. Du bekommst {{gold}} Gold, und wir garantieren ein Jahr lang deine Unabhängigkeit. Beziehung zu uns +{{rel}}, zu {{foe}} −{{rel}}. Antwort bis {{date}}.',
   wooSwitch: 'Dein Wort an {{old}} brichst du damit: Beziehung −{{n}}.', wooYes: 'Zusagen', wooMore: 'Mehr verlangen',
-  wooMoreHint: '{{c}} legt vielleicht nach, oder {{foe}} überbietet das Angebot. Vielleicht ist {{c}} aber auch gekränkt und geht.',
+  wooMoreHint: 'Vielleicht legt man in {{c}} nach, oder das Angebot wird von {{foe}} überboten. Vielleicht ist man dort aber auch gekränkt und geht.',
   ev_contain: '{{c}} will uns aufhalten und stellt {{x}} unter seinen Schutz',
   ev_woo_ask: '{{c}} wirbt um uns und will uns gegen {{foe}} auf seine Seite ziehen', ev_woo_more: '{{c}} bietet uns mehr, damit wir uns von {{foe}} abwenden', ev_woo_gone: '{{c}} ist gekränkt und zieht sein Angebot zurück',
   leagueAskText: 'Tritt unserem Staatenbund bei! Mitglieder: {{list}}. Schwerpunkt: {{f}}. Wir stehen einander im Krieg bei. Antwort bis {{date}}.', ev_leagueAsk: '{{c}} lädt uns in seinen Staatenbund ein',

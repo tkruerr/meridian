@@ -1560,6 +1560,19 @@
     }
   },
   {
+    "id": "2026-12-27-kriegsgrund",
+    "date": "2026-12-27",
+    "image": "shield",
+    "title": {
+      "de": "Friedlich bleiben kostet nichts mehr",
+      "en": "Staying peaceful no longer costs you"
+    },
+    "text": {
+      "de": "Wer in einer Machtprobe oder einem Streit einen Kriegsgrund gewann und ihn nicht nutzte, verlor ein Jahr später Stabilität und Ansehen. Das ist vorbei: Nur wer mit einem Ultimatum droht, muss auch handeln. Die Lage zeigt jetzt auch, wer einen Kriegsgrund gegen dich hat.",
+      "en": "If you won a reason for war in a standoff or quarrel and did not use it, you lost stability and standing a year later. That is over: only those who threaten with an ultimatum have to act. The overview now also shows who has a reason for war against you."
+    }
+  },
+  {
     "id": "2026-12-26-frechheiten",
     "date": "2026-12-26",
     "image": "parade",

@@ -101,7 +101,7 @@ export const de = {
   sit_tribute: '{{c}} fordert Tribut, Antwort bis {{date}}.', sit_vassal: '{{c}} kann unterworfen werden.', sit_annex: '{{c}} kann eingegliedert werden.',
   sit_target: 'Vorschlag: {{c}} grenzt an dich und ist samt Verbündeten klar schwächer als du. Ein guter Gegner.', sit_partner: 'Vorschlag: {{c}} würde ein Bündnis mit dir eingehen.',
   sit_invest: 'Wirtschaft ausbauen ist möglich.', sit_project: 'Ein Großprojekt ist bezahlbar.',
-  sit_prosperity: 'Das höchste Einkommen hat {{c}} ({{v}} Gold am Tag, du {{mine}}).',
+  sit_prosperity: 'Das höchste Einkommen gehört {{c}} ({{v}} Gold am Tag, du {{mine}}).',
   sit_continent: 'Zum Kontinent fehlen noch {{n}} Felder, vor allem bei: {{who}}.',
   demandTribute: 'Tribut fordern ({{gold}} Gold)', tributeHint: 'Ein schwacher Nachbar zahlt, um Krieg zu vermeiden. Kostet Beziehung (−30) und etwas Bedrohung; einmal im Jahr.',
   tributeYes: 'Würde zahlen: Er ist dir klar unterlegen.', tributeNo: 'Würde ablehnen: Seine Verteidigung hat {{pct}} % deiner Stärke (zahlen erst unter 40 %).', tributeWait: 'Nächste Forderung ab {{date}}.',

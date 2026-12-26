@@ -10,7 +10,7 @@ import type { GameState, JabId, JabTone } from './types';
 
 export const JAB_IDS: readonly JabId[] = ['cow', 'team', 'map', 'song', 'fish', 'balloon', 'statue', 'cake'];
 export const JAB_TONES: readonly JabTone[] = ['joke', 'firm', 'cool'];
-export const JAB_AT = [50, 150, 250] as const, JAB_OPEN = 25, JAB_HIT = 2, JAB_MISS = -1, JAB_FIRM_REL = -8, JAB_HIT_REL = 6;
+export const JAB_AT = [50, 150, 250] as const, JAB_OPEN = 25, JAB_PATIENCE = 25, JAB_HIT = 2, JAB_MISS = -1, JAB_FIRM_REL = -8, JAB_HIT_REL = 6;
 export const JAB_BOND = 2, BOND_REL = 40, BOND_TRUCE = 720, BRAG_STAB = -4, JAB_AWE = 0.1, RUMOUR_TRUE = 0.75;
 const LIKES: Record<StyleId, JabTone> = { balanced: 'joke', shadow: 'joke', conqueror: 'firm', trader: 'cool', fortress: 'cool' };
 
@@ -54,7 +54,9 @@ export function jabStep(s: GameState): void {
   if (!f || s.exile) return;
   if (x?.card) { if (s.day >= x.until) meetJab(s, 'cool'); return; } // keine Antwort ist auch eine: die gelassene
   const n = x?.n ?? 0;
-  if (n >= JAB_AT.length || s.day - f.since < JAB_AT[n] || f.until - s.day < JAB_OPEN || s.countries[f.foe].plan?.seen !== undefined || !quiet(s)) return;
+  if (n >= JAB_AT.length || s.day - f.since < JAB_AT[n] || f.until - s.day < JAB_OPEN || s.countries[f.foe].plan?.seen !== undefined) return;
+  // Er wartet eine ruhige Zeit ab, aber nicht ewig: Sonst käme er im bunten Alltag kaum zu Wort
+  if (!quiet(s) && s.day - f.since < JAB_AT[n] + JAB_PATIENCE) return;
   // Zwischen zwei Frechheiten liegt immer eine Weile, auch wenn die vorige warten musste
   if (x && s.day - x.until < JAB_AT[1] - JAB_AT[0] - 2 * JAB_OPEN) return;
   const id = JAB_IDS[(Math.floor(odd(s, 1) * JAB_IDS.length) + n * 3) % JAB_IDS.length];
