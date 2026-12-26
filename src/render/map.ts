@@ -281,7 +281,12 @@ export class MapView {
     this.viewport.drag({ mouseButtons: 'left-middle' }).pinch().wheel().decelerate()
       .clampZoom({ minScale: Math.min(host.clientWidth / worldW, 0.12), maxScale: 6 })
       .clamp(CLAMP);
-    this.app.renderer.on('resize', (w: number, h: number) => this.viewport.resize(w, h, worldW, worldH));
+    this.app.renderer.on('resize', (w: number, h: number) => {
+      // Handy gedreht oder Fenster breiter: Die Mitte bleibt die Mitte. Fährt nur die Adressleiste weg, bleibt die Karte liegen
+      const { center, screenWidth } = this.viewport, { x, y } = center;
+      this.viewport.resize(w, h, worldW, worldH);
+      if (w !== screenWidth) this.viewport.moveCenter(x, y);
+    });
 
     this.land = new TerrainLayer(s, CELL, this.app.renderer.name === 'canvas');
     this.clouds = new CloudLayer(this.land.noise, CELL);
@@ -311,9 +316,12 @@ export class MapView {
     const key = `${v.x}|${v.y}|${v.scale.x}|${w}|${h}|${res}|${this.land.version}`;
     if (key === this.landKey && (this.calm.matches || now - this.landAt < (level === 2 ? 50 : 66))) return;
     this.landKey = key; this.landAt = now;
-    if (!this.landTex) this.landTex = RenderTexture.create({ width: w, height: h, resolution: res, scaleMode: 'linear' });
-    else if (this.landTex.width !== w || this.landTex.height !== h || this.landTex.source.resolution !== res) this.landTex.resize(w, h, res);
-    this.landView.texture = this.landTex;
+    // Bei neuer Fenstergröße ein neues Bild: Nach `resize` behielte das Sprite die alte Größe, und das Gelände läge gestaucht unter Namen und Truppen
+    if (!this.landTex || this.landTex.width !== w || this.landTex.height !== h || this.landTex.source.resolution !== res) {
+      const old = this.landTex;
+      this.landView.texture = this.landTex = RenderTexture.create({ width: w, height: h, resolution: res, scaleMode: 'linear' });
+      old?.destroy(true);
+    }
     this.land.mesh.position.set(v.x, v.y); this.land.mesh.scale.set(v.scale.x, v.scale.y);
     renderer.render({ container: this.landRoot, target: this.landTex, clear: true, clearColor: [0, 0, 0, 0] });
   }

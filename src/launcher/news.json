@@ -1,5 +1,57 @@
 [
   {
+    "id": "2026-12-26-feldkueche",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Briefe von der Front: Post aus der Feldküche",
+      "en": "Letters from the front: post from the field kitchen"
+    },
+    "text": {
+      "de": "Im Krieg schreibt dir jemand, der jeden Tag für achtzig Leute kocht. Die Briefe erzählen, was gerade passiert: eine verlorene Stadt, der erste Schnee, ein hungriger Hund. Jede Antwort hat Folgen, von denen du im nächsten Brief liest. Und im Frieden wartet ein Wiedersehen am Bahnhof.",
+      "en": "In wartime someone who cooks for eighty people every day writes to you. The letters tell you what is happening: a lost town, the first snow, a hungry dog. Every reply has consequences that you read about in the next letter. And when peace comes, you meet at the station."
+    }
+  },
+  {
+    "id": "2026-12-26-kronendieb",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Die gestohlene Krone: ein Fall in vier Kapiteln",
+      "en": "The stolen crown: a case in four chapters"
+    },
+    "text": {
+      "de": "Die alte Landeskrone ist weg! Über mehrere Wochen suchst du Spuren im Museum, im Schlossgarten und am Bahnhof. Heiß und kalt verraten dir, ob du nah dran bist. Am Ende warten zwölf Leute mit Hut am Bahnsteig, und nur zu einem passen alle Spuren.",
+      "en": "The old crown is gone! Over several weeks you look for clues in the museum, the palace garden and the station. Hot and cold tell you whether you are close. In the end twelve people with hats are waiting on the platform, and all the clues fit only one of them."
+    }
+  },
+  {
+    "id": "2026-12-26-pfannkuchen",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Pfannkuchen-Frühstück: Rette den wackligen Turm",
+      "en": "Pancake breakfast: save the wobbly tower"
+    },
+    "text": {
+      "de": "Eine Schulklasse frühstückt bei dir, und der Koch hat alle Pfannkuchen durcheinander gestapelt. Fahr mit dem Wender darunter und dreh alles darüber auf einmal um, bis der größte unten und der kleinste oben liegt. Dann gibt es Butter, Beeren und Sirup.",
+      "en": "A school class is having breakfast at your place, and the cook has stacked all the pancakes in a jumble. Slide the spatula in and flip everything above it in one go until the biggest is at the bottom and the smallest on top. Then come butter, berries and syrup."
+    }
+  },
+  {
+    "id": "2026-12-26-lazarettzuege",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Lazarettzüge: Stell die Weichen richtig",
+      "en": "Hospital trains: set the switches right"
+    },
+    "text": {
+      "de": "Im Krieg bringen Lazarettzüge die Verletzten nach Hause, und du sitzt im Stellwerk. Jeder Zug muss an seinen Bahnhof. Der Haken: Jede Weiche springt um, sobald ein Zug drüberfährt. Denk also voraus und gib dann das Signal.",
+      "en": "In wartime hospital trains bring the wounded home, and you are in the signal box. Every train has to reach its own station. The catch: every switch jumps as soon as a train passes. So think ahead, then give the signal."
+    }
+  },
+  {
     "id": "2026-12-26-jahrmarkt",
     "date": "2026-12-26",
     "image": "parade",

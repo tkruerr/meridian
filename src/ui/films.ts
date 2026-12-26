@@ -91,6 +91,14 @@ import { CAVE_ALL, CAVE_ROUNDS, CAVE_STAB, CAVE_TOP, caveOpen, caveScore, caveSt
 import type { CaveShot } from './cave';
 import { FAIR_ROUNDS, FAIR_STAB, fairOpen, fairScore, fairSum } from '../sim/fair';
 import type { FairShot } from './fair';
+import { PANCAKE_BEST, PANCAKE_ROUNDS, PANCAKE_STAB, pancakeDone, pancakeFlip, pancakeOpen, pancakeScore } from '../sim/pancake';
+import { pancakeSpot, type PancakeShot } from './pancake';
+import { HEIST_CROWD, HEIST_LOOKS, HEIST_PLACES, HEIST_SPOTS, HEIST_STAB, HEIST_TRIES, heistCrowd, heistFits, heistHeat, heistOpen, heistSpot, heistThief } from '../sim/heist';
+import { heistCell, heistMan, type HeistShot } from './heist';
+import { PENPAL_STAB, penpalCost, penpalOpen, penpalScore } from '../sim/penpal';
+import type { PenpalShot } from './penpal';
+import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
+import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
 import { CURL_SLIDE, curlSpot, type CurlShot } from './curl';
 import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, type FleeAct } from '../sim/flee';
@@ -1151,6 +1159,105 @@ function* albumBeat(o: Studio, id: AlbumId): Script {
   const s = o.s(), full = albumFull(s), have = full ? [...ALBUM_IDS] : albumHave(s); if (!o.win || !have.includes(id)) return;
   yield { shot: { k: 'album', have, fresh: id, full, own: land(s, s.player), foe: land(s, s.stats[s.player].neighbors[0] ?? s.player) }, chap: t('ja_place', { date: o.date() }), text: full ? t('ja_full', { a: ALBUM_STAB }) : t(have.length === 1 ? 'ja_first' : have.length === 3 ? 'ja_three' : 'ja_two', { d: Math.round(ALBUM_DAYS / 30) }), sound: full ? 'triumph' : 'flash' };
 }
+// ---------- Briefe von der Front ----------
+export const penpalFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.penpal; if (!x || !penpalOpen(s)) return;
+  const own = `rgb(${land(s, s.player).color.join()})`, who: Beat['who'] = { name: x.name, sub: t('fpo_who') };
+  while (s.penpal === x && x.open) {
+    const kind = x.open, last = x.gave.at(-1), chap = t(kind === 'home' ? 'fpo_station' : 'fpo_place', { date: o.date() }), shot = (what: PenpalShot['what'], pick?: number): Shot => ({ k: 'penpal', what, kind, own, pick, gave: [...x.gave], n: what === 'home' ? pick : undefined }), say = t('fpo_q_' + kind);
+    if (!last) yield { shot: shot('camp'), chap, title: t('fpo_t', { n: x.name }), text: t('fpo_in', { n: x.name }), sound: fresh ? 'notify' : undefined };
+    else if (kind !== 'home') yield { shot: shot('camp'), chap, who, talk: true, text: t(`fpo_re_${last.kind}${last.pick}`), sound: 'notify' };
+    if (s.penpal !== x) return;
+    if (kind === 'home') {
+      const n = penpalScore(x.gave); let ok = false;
+      yield { shot: shot('home'), chap, title: t('fpo_t_home', { n: x.name }), text: t('fpo_home', { n: x.name }), sound: 'cheer', ms: 6500 };
+      yield { shot: shot('home', 1), chap, who, talk: true, text: say };
+      if (s.penpal !== x) return;
+      yield { shot: shot('home', 1), chap, text: t('fpo_r' + n, { n: x.name, a: PENPAL_STAB[n] }), sound: n > 1 ? 'triumph' : undefined, picks: [{ icon: 'Heart', label: t('fpo_eat'), sub: t('fpo_eat_s', { a: PENPAL_STAB[n] }), go: () => { ok = true; o.run({ t: 'penpal', pick: 0 }); } }] };
+      if (!ok) return; continue;
+    }
+    const cost = penpalCost(s); let pick = -1;
+    yield { shot: shot('camp'), chap, who, talk: true, text: say };
+    if (s.penpal !== x) return;
+    yield { shot: shot('camp'), chap, text: say, picks: [{ icon: 'Gift', label: t(`fpo_a_${kind}`), sub: t('fpo_a_s', { v: o.fmt(cost) }), off: s.countries[s.player].treasury < cost, go: () => { pick = 0; } }, { icon: 'Heart', label: t(`fpo_b_${kind}`), sub: t('fpo_b_s'), go: () => { pick = 1; } }, { icon: 'X', cls: 'quiet', label: t('fpo_c'), sub: t('fpo_c_s'), go: () => { pick = 2; } }] };
+    if (pick < 0 || s.penpal !== x) return; const gift = shot('gift', pick); o.run({ t: 'penpal', pick });
+    yield { shot: gift, chap: t('fpo_desk', { date: o.date() }), text: t(pick < 2 ? `fpo_ok_${kind}${pick}` : 'fpo_ok_c'), sound: pick < 2 ? 'cheer' : 'note0' };
+  }
+})(), true);
+
+// ---------- Die gestohlene Krone ----------
+export const heistFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.heist; if (!x || !heistOpen(s)) return;
+  const seed = x.seed, on = () => s.heist === x && heistOpen(s), shot = (what: HeistShot['what'], more: Partial<HeistShot> = {}): Shot => ({ k: 'heist', what, seed, ...more }), look = heistCrowd(seed)[heistThief(seed)], what = (i: number) => t(`kd_c${i}${look[i]}`), chapOf = (n: number) => t('kd_place' + n, { date: o.date() });
+  if (!x.step && !x.tried.length) {
+    let go = false;
+    yield { shot: shot('gone'), chap: chapOf(0), text: t('kd_in0'), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Search', label: t('kd_go0'), sub: t('kd_go_s', { a: HEIST_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('kd_no'), go: () => o.run({ t: 'heist', at: -1 }) }] };
+    if (!go) return;
+  }
+  let last: number | undefined;
+  while (on() && x.step < HEIST_PLACES) {
+    const step = x.step, goal = heistSpot(seed, step), chap = chapOf(step), tried = [...x.tried], left = HEIST_LOOKS - tried.length, heat = last === undefined ? 0 : heistHeat(last, goal); let at = -1;
+    yield { shot: shot('place', { place: step, tried, last }), chap: `${chap}, ${t(left > 1 ? 'kd_left' : 'kd_left1', { n: left })}`, text: last !== undefined ? t(heat < 2 ? 'kd_hot' : heat < 3 ? 'kd_warm' : 'kd_cold') : step ? t('kd_in' + step) : t('kd_look'), sound: last !== undefined ? 'click' : step ? 'curtain' : undefined, hint: last === undefined && (!step || x.quick !== true) ? { face: castHtml('mara'), text: t(step ? 'kd_tip2' : 'kd_tip') } : undefined, picks: Array.from({ length: HEIST_SPOTS }, (_, i) => i).filter((i) => !tried.includes(i)).map((i): Pick => ({ icon: '', bare: true, spot: heistCell(i), label: t(`kd_o${step}${i}`), go: () => { at = i; } })) };
+    if (at < 0 || !on()) return; o.run({ t: 'heist', at }); if (x.step === step) { last = at; continue; }
+    last = undefined; const all = [...tried, at];
+    if (at === goal) yield { shot: shot('clue', { place: step, tried: all, last: at }), chap, text: t('kd_found', { x: what(step) }), sound: 'triumph', ms: 5200 };
+    else yield { shot: shot('place', { place: step, tried: all, last: at }), chap, text: t('kd_lost'), sound: 'note0', ms: 4200 };
+    if (!x.quick) yield { shot: shot('place', { place: step, tried: all }), chap, text: t('kd_next' + step), ms: 4200 };
+  }
+  if (!on()) return;
+  const chap = chapOf(3); last = undefined;
+  while (on()) {
+    const tried = [...x.tried], clue = [...x.clue], known = clue.flatMap((v, i) => (v ? [what(i)] : [])), left = heistFits(seed, clue).filter((i) => !tried.includes(i)).length; let at = -1;
+    yield { shot: shot('line', { tried, clue }), chap, text: t(tried.length ? 'kd_wrong' : 'kd_in3'), sound: tried.length ? 'boo' : undefined, hint: { face: castHtml('mara'), text: known.length ? t(left > 1 ? 'kd_know' : 'kd_know1', { x: known.join('. '), n: left }) : t('kd_know0') }, picks: Array.from({ length: HEIST_CROWD }, (_, i) => i).filter((i) => !tried.includes(i)).map((i): Pick => ({ icon: '', bare: true, spot: heistMan(i), label: t('kd_man', { n: i + 1 }), go: () => { at = i; } })) };
+    if (at < 0 || !on()) return; o.run({ t: 'heist', at });
+  }
+  if (s.heist === x) return; const won = x.tried.at(-1) === heistThief(seed), n = won ? (x.tried.length > 1 ? HEIST_TRIES : 3) : 1;
+  if (won) yield { shot: shot('got'), chap, text: t('kd_got'), sound: 'triumph', ms: 5200 };
+  yield { shot: shot('end', { n }), chap: chapOf(4), title: t('kd_sum' + n), text: t('kd_r' + n, { a: HEIST_STAB[n] }), sound: 'cheer' };
+})(), true);
+
+// ---------- Pfannkuchen-Frühstück ----------
+export const pancakeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.pancake; if (!x || !pancakeOpen(s)) return;
+  const chap = t('pfk_place', { date: o.date() }), on = () => s.pancake === x && pancakeOpen(s), shot = (what: PancakeShot['what'], more: Partial<PancakeShot> = {}): Shot => ({ k: 'pancake', what, ...more });
+  if (!x.n) {
+    let go = false;
+    yield { shot: shot('cook'), chap, text: t('pfk_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Check', label: t('pfk_go'), sub: t('pfk_go_s', { a: PANCAKE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('pfk_no'), go: () => o.run({ t: 'pancake', at: -1 }) }] };
+    if (!go) return;
+  }
+  let flip: number | undefined;
+  while (on()) {
+    const round = x.round, l = [...x.l]; let at = -1;
+    yield { shot: shot('pile', { l, flip }), chap: `${chap}, ${t('pfk_part', { n: round + 1, m: PANCAKE_ROUNDS, k: x.n, b: PANCAKE_BEST })}`, text: t(flip === undefined ? 'pfk_ask' + round : 'pfk_next'), sound: flip === undefined ? undefined : 'move', hint: x.n ? undefined : { face: castHtml('mara'), text: t('pfk_tip') }, picks: l.flatMap((_, i): Pick[] => (i ? [{ icon: '', bare: true, spot: pancakeSpot(l, i), label: t('pfk_f', { n: i + 1 }), go: () => { at = i; } }] : [])) };
+    if (at < 0 || !on()) return; o.run({ t: 'pancake', at }); flip = at; const now = pancakeFlip(l, at);
+    if (pancakeDone(now)) { yield { shot: shot('pile', { l: now, flip, off: true }), chap, text: t('pfk_ok' + round), sound: 'cheer', ms: 4200 }; flip = undefined; }
+  }
+  if (s.pancake === x) return; const n = pancakeScore(x.round >= PANCAKE_ROUNDS, x.n);
+  yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t(n ? 'pfk_sum' : 'pfk_sum0', { n: x.n }), text: t('pfk_r' + n, { a: PANCAKE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Stellwerk ----------
+export const junctionFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.junction; if (!x || !junctionOpen(s)) return;
+  const chap = t('wx_place', { date: o.date() }), on = () => s.junction === x && junctionOpen(s), shot = (what: JunctionShot['what'], more: Partial<JunctionShot> = {}): Shot => ({ k: 'junction', what, ...more });
+  if (!x.round && !x.miss) {
+    let go = false;
+    yield { shot: shot('tower'), chap, text: t('wx_in', { c: o.name(x.foe) }), sound: fresh ? 'recruit' : undefined, picks: [{ icon: 'TrainFront', label: t('wx_go'), sub: t('wx_go_s', { a: JUNCTION_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('wx_no'), go: () => o.run({ t: 'junction', at: 'no' }) }] };
+    if (!go) return;
+  }
+  let last: number | undefined, again = false, tip = !x.round && !x.miss;
+  while (on()) {
+    const round = x.round, rows = JUNCTION_PLAN[round][0], sw = [...x.sw], to = [...x.to], part = `${chap}, ${t('wx_part', { n: round + 1, m: JUNCTION_ROUNDS })}`; let at: number | 'go' | undefined;
+    yield { shot: shot('plan', { rows, sw, to, last }), chap: part, text: t(again ? 'wx_again' : last === undefined ? 'wx_ask' + round : 'wx_next', { n: JUNCTION_MISS - x.miss }), sound: last === undefined ? undefined : 'click', hint: tip ? { face: castHtml('otto'), text: t('wx_tip') } : undefined, picks: [{ icon: 'Play', cls: 'say', label: t('wx_start'), sub: t('wx_start_s'), go: () => { at = 'go'; } }, ...sw.map((v, i): Pick => ({ icon: 'RefreshCw', bare: true, spot: junctionSpot(rows, i), label: t(v ? 'wx_right' : 'wx_left', { n: i + 1 }), go: () => { at = i; } }))] };
+    if (at === undefined || !on()) return; tip = again = false; o.run({ t: 'junction', at }); if (at !== 'go') { last = at; continue; }
+    last = undefined; const hit = junctionHits(rows, sw, to), all = hit === to.length; again = !all;
+    yield { shot: shot('run', { rows, sw, to }), chap: part, text: t('wx_run'), sound: 'move', ms: junctionMs(rows, to.length) };
+    yield { shot: shot('run', { rows, sw, to, n: 1 }), chap: part, text: t(all ? 'wx_ok' + round : hit ? 'wx_some' : 'wx_none', { n: hit, m: to.length }), sound: all ? 'cheer' : 'note0', ms: 3600 };
+  }
+  if (s.junction === x) return; const n = junctionScore(x.round >= JUNCTION_ROUNDS, x.miss);
+  yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t('wx_sum' + n), text: t('wx_r' + n, { a: JUNCTION_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
 // ---------- Jahrmarkt ----------
 export const fairFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.fair; if (!x || !fairOpen(s)) return;

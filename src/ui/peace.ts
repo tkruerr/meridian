@@ -73,13 +73,21 @@ function ultimatumHtml(c: WinCtx, to: number): string {
     <p>${esc(t('ulHint', { d: ULT_DAYS, claim: CLAIM_DAYS }))}</p><p>${esc(t('ulMass', { n: pct(massed(s, p, to)) }))}</p><div class="clauses">${rows || `<p>${esc(t('ulNone'))}</p>`}</div><span class="seal">${c.icon('Swords')}</span></div>${why ? `<p class="hint warn">${esc(why)}</p>` : ''}`;
 }
 
+/** Knopf für Vertrag oder Ultimatum in der passenden Gruppe, solange das Schriftstück zugeklappt ist. */
+export function treatyButton(c: WinCtx, target: number): string {
+  const { s, esc } = c, p = s.player;
+  if (open || !s.cities || p < 0 || target === p) return '';
+  if (atWar(s, p, target)) return `<button data-g="war" data-a="treatyFold" aria-expanded="false">${c.icon('Feather')}${esc(t('trOpen'))}</button>`;
+  if (ultimatumBlock(s, p, target) === 'no') return '';
+  return `<button data-g="press" data-a="treatyFold" aria-expanded="false" title="${esc(t('ulHint', { d: ULT_DAYS, claim: CLAIM_DAYS }))}">${c.icon('Flag')}${esc(t('ulTitle'))}</button>`;
+}
 /** Aufklappbarer Teil im Länderpanel: Verhandlung im Krieg, Ultimatum im Frieden. */
 export function peacePanel(c: WinCtx, target: number): string {
   const { s, esc } = c, p = s.player;
   if (!s.cities || p < 0 || target === p) return '';
   const war = atWar(s, p, target);
-  if (!war && ultimatumBlock(s, p, target) === 'no') return '';
-  return `<div class="row"><button class="fold" data-a="treatyFold" aria-expanded="${open}">${c.icon(war ? 'Handshake' : 'Flag')}${esc(t(war ? 'trOpen' : 'ulTitle'))}</button></div>${open ? (war ? treatyHtml(c, target) : ultimatumHtml(c, target)) : ''}`;
+  if (!open || (!war && ultimatumBlock(s, p, target) === 'no')) return ''; // zugeklappt steht nur der Knopf bei den anderen: treatyButton
+  return `<div class="row"><button class="fold" data-a="treatyFold" aria-expanded="true">${c.icon(war ? 'Handshake' : 'Flag')}${esc(t(war ? 'trOpen' : 'ulTitle'))}</button></div>${war ? treatyHtml(c, target) : ultimatumHtml(c, target)}`;
 }
 
 /** Zeilen für das Länderpanel: laufende Pflichten, offene Ultimaten und Kriegsgründe. */
