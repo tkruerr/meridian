@@ -31,6 +31,8 @@ it('In ruhiger Zeit kommt Besuch, und Monate später meldet er sich wieder', () 
   expect(new Set(seen).size).toBe(seen.length);
   expect(run({ t: 'guest', pick: 1 })).toBe(false);
   expect(run({ t: 'guest', pick: 0 })).toBe(true);
+  expect(s.guests!.met![0]).toEqual({ id: g.id, name: g.name, pick: 0, done: true });
+  expect(s.guests!.met!.length).toBe(seen.length);
 });
 it('Ohne Gold keine teure Zusage; wer zu lange wartet, geht', () => {
   const { s, k, run } = game();

@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-gaeste",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Mehr Gäste, die du wiedersiehst",
+      "en": "More visitors you will meet again"
+    },
+    "text": {
+      "de": "Acht weitere Menschen kommen in die Sprechstunde, manche nur, wenn es zur Lage passt: im Krieg die Familie eines Soldaten, bei Unruhe Leute vom Werkstor, nach Eroberungen das Rathaus der Stadt. Unter Staat, Ansehen siehst du, wen du empfangen hast, was du geantwortet hast und was daraus geworden ist.",
+      "en": "Eight more people come to see you, some only when it fits the situation: a soldier's family in wartime, workers from the factory gate in times of unrest, the town hall of a city you conquered. Under State, Reputation you can see whom you received, what you answered and what became of it."
+    }
+  },
+  {
     "id": "2026-12-26-sprechstunde",
     "date": "2026-12-26",
     "image": "dawn",

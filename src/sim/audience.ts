@@ -3,14 +3,16 @@
 // alles andere so oft kommt wie bisher, und braucht keinen Zufallsstrom.
 
 import { applyEffect, type Effect } from './dilemma-more';
+import { foreignShare } from './occupation';
 import { quiet } from './pace';
+import { enemiesOf } from './state';
 import type { GameState, GuestId } from './types';
 import { namesOf } from './units';
 
-export const GUEST_IDS: readonly GuestId[] = ['baker', 'inventor', 'child', 'veteran', 'farmer', 'teacher', 'youth', 'doctor', 'rich', 'bridge'];
+export const GUEST_IDS: readonly GuestId[] = ['baker', 'inventor', 'child', 'veteran', 'farmer', 'teacher', 'youth', 'doctor', 'rich', 'bridge', 'front', 'mayor', 'strike', 'fisher', 'ruins', 'club', 'stars', 'hacker'];
 export type GuestPick = 0 | 1 | 2;
-/** ask: Folge der drei Antworten sofort, back: Folge beim Wiedersehen. Gold in Tageseinkommen, Rekruten als Anteil der Obergrenze. */
-export const GUESTS: Record<GuestId, { ask: readonly [Effect, Effect, Effect]; back: readonly [Effect, Effect, Effect] }> = {
+/** when: Nur wenn es zur Lage passt, dann aber bevorzugt. ask: Folge der drei Antworten sofort, back: Folge beim Wiedersehen. Gold in Tageseinkommen, Rekruten als Anteil der Obergrenze. */
+export const GUESTS: Record<GuestId, { when?: (s: GameState, p: number) => boolean; ask: readonly [Effect, Effect, Effect]; back: readonly [Effect, Effect, Effect] }> = {
   baker: { ask: [{ gold: -5, stab: 2 }, { men: -0.02, stab: 1 }, { stab: -1 }], back: [{ gold: 8, stab: 1 }, { men: 0.04 }, { stab: -1 }] },
   inventor: { ask: [{ gold: -8 }, { gold: -3, threat: 2 }, {}], back: [{ research: 0.3 }, { morale: 1 }, { stab: -2 }] },
   child: { ask: [{ stab: 2 }, { threat: -2 }, {}], back: [{ stab: 2 }, { threat: -3, stab: 1 }, { stab: -1 }] },
@@ -21,8 +23,16 @@ export const GUESTS: Record<GuestId, { ask: readonly [Effect, Effect, Effect]; b
   doctor: { ask: [{ gold: -6, stab: 2 }, { men: -0.02, stab: 1 }, { stab: -2 }], back: [{ stab: 2, men: 0.03 }, { stab: 3 }, { men: -0.03 }] },
   rich: { ask: [{ gold: 10 }, { stab: 3 }, { gold: 4 }], back: [{ stab: -5 }, { stab: 1 }, { gold: 5 }] },
   bridge: { ask: [{ gold: -7 }, { gold: -2, stab: -1 }, {}], back: [{ gold: 12 }, { stab: 2 }, { gold: -5, stab: -3 }] },
+  front: { when: (s, p) => enemiesOf(s, p).length > 0, ask: [{ men: -0.03, stab: 3 }, { gold: -2, morale: 1 }, { stab: -2 }], back: [{ stab: 2 }, { stab: 1, weary: -0.06 }, { weary: 0.04 }] },
+  mayor: { when: (s, p) => foreignShare(s, p) > 0.05, ask: [{ stab: 2, threat: -2 }, { gold: -4, stab: 1 }, { stab: -2 }], back: [{ stab: 2, gold: 4 }, { stab: 3 }, { stab: -3 }] },
+  strike: { when: (s, p) => (s.countries[p].stab ?? 60) < 50, ask: [{ gold: -8, stab: 4 }, { stab: 2 }, { stab: -3, threat: 1 }], back: [{ gold: 6 }, { stab: 2 }, { stab: -2 }] },
+  fisher: { when: (s, p) => s.cities!.some((c) => s.owner[c.cell] === p && !!c.b.port), ask: [{ gold: -5 }, { stab: 1 }, {}], back: [{ gold: 10 }, { gold: 3 }, { gold: -3, stab: -1 }] },
+  ruins: { ask: [{ gold: -5 }, { gold: -3, stab: 1 }, { gold: 3 }], back: [{ stab: 3, research: 0.1 }, { gold: 7 }, { stab: -3 }] },
+  club: { ask: [{ gold: -5, stab: 2 }, { stab: 1 }, {}], back: [{ stab: 4 }, { stab: 2 }, { stab: -1 }] },
+  stars: { ask: [{ stab: 2 }, { gold: -5 }, {}], back: [{ research: 0.15 }, { research: 0.3 }, { stab: -1 }] },
+  hacker: { ask: [{ gold: -3 }, { stab: 1 }, { stab: -1, threat: 1 }], back: [{ research: 0.25 }, { stab: 2 }, { stab: -2 }] },
 };
-export const GUEST_FIRST = 70, GUEST_GAP = 60, GUEST_SPREAD = 40, GUEST_DAYS = 40, GUEST_BACK = 130, GUEST_LATER = 90;
+export const GUEST_FIRST = 70, GUEST_GAP = 60, GUEST_SPREAD = 40, GUEST_DAYS = 40, GUEST_BACK = 130, GUEST_LATER = 90, GUEST_ALBUM = 12;
 
 function hash(a: number, b: number): number {
   let h = Math.imul(a + 0x3c6f, 0x9e3779b1) ^ Math.imul(b + 0x1b87, 0xc2b2ae35);
@@ -31,6 +41,8 @@ function hash(a: number, b: number): number {
 }
 export const guestOpen = (s: GameState): boolean => !!s.guest && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export const guestEffect = (s: GameState, i: GuestPick): Effect => { const g = s.guest!, d = GUESTS[g.id]; return g.back === undefined ? d.ask[i] : d.back[g.back]; };
+/** Ging es gut aus? Bestechungsgeld etwa rächt sich, obwohl du Ja gesagt hast. */
+export const guestGood = (id: GuestId, i: GuestPick): boolean => i < 2 && (GUESTS[id].back[i].stab ?? 0) >= 0;
 export function guestBlock(s: GameState, i: GuestPick): '' | 'gold' {
   const v = s.guest!.back === undefined ? guestEffect(s, i).gold ?? 0 : 0;
   return v < 0 && s.countries[s.player].treasury < -v * Math.max(0.5, s.stats[s.player].income) ? 'gold' : '';
@@ -41,6 +53,9 @@ export function guestSay(s: GameState, i: GuestPick): boolean {
   if (!g || !guestOpen(s) || (i !== 0 && i !== 1 && i !== 2) || (g.back !== undefined && i !== 0) || guestBlock(s, i)) return false;
   applyEffect(s, guestEffect(s, i), -1);
   const q = (s.guests ??= { next: 0, seen: [], due: [] });
+  // Album der Begegnungen, die jüngsten zuletzt
+  if (g.back === undefined) q.met = [...(q.met ?? []), { id: g.id, name: g.name, pick: i }].slice(-GUEST_ALBUM);
+  else { const m = q.met?.find((x) => x.id === g.id && x.name === g.name && !x.done); if (m) m.done = true; }
   if (g.back === undefined) q.due.push({ id: g.id, name: g.name, pick: i, at: s.day + GUEST_BACK + (hash(s.day, i + 5) % GUEST_LATER) });
   s.events.push({ type: 'guest', how: g.back === undefined ? 'said' : 'done', id: g.id, name: g.name });
   delete s.guest;
@@ -58,9 +73,9 @@ export function guestStep(s: GameState): void {
   const i = q.due.findIndex((x) => x.at <= s.day);
   if (i >= 0) { const [x] = q.due.splice(i, 1); s.guest = { id: x.id, name: x.name, back: x.pick, until: s.day + GUEST_DAYS }; }
   else {
-    if (q.seen.length >= GUEST_IDS.length) q.seen = q.seen.slice(-3);
-    const list = GUEST_IDS.filter((x) => !q.seen.includes(x) && !q.due.some((d) => d.id === x)), names = namesOf(s.countries[p]);
-    if (!list.length) return;
+    const open = GUEST_IDS.filter((x) => !q.seen.includes(x) && !q.due.some((d) => d.id === x) && (GUESTS[x].when?.(s, p) ?? true)), apt = open.filter((x) => GUESTS[x].when), names = namesOf(s.countries[p]);
+    const list = apt.length ? apt : open;
+    if (!list.length) { q.seen = q.seen.slice(-3); return; } // alle waren schon da, beim nächsten Mal geht es von vorn los
     const id = list[hash(s.day, p + 3) % list.length];
     q.seen.push(id);
     s.guest = { id, name: names[hash(s.day, p + 9) % names.length], until: s.day + GUEST_DAYS };
