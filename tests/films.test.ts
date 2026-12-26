@@ -1,10 +1,11 @@
 import { declareWar } from '../src/sim/actions';
+import { peek } from '../src/ui/lanes';
 import { beforeAll, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { chanceEnd, countFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { chanceEnd, countFilm, laneFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { sagaLines } from '../src/ui/saga';
@@ -120,6 +121,14 @@ it('Countdown: Die Nadel zählt so, wie sie gemalt wurde, und der Start endet im
     expect(l.filter((b) => b.tap)).toHaveLength(3); expect(s.space!.count).toEqual([2, 2, 2]); expect(last.title).toBeTruthy(); seen.add(last.shot.k);
   }
   expect(seen.has('countdown')).toBe(true); expect(seen.size).toBeGreaterThan(1);
+});
+it('Minenfeld: drei Reihen, jede mit genau einer freien Rinne, die auch zu sehen ist', () => {
+  for (const good of [true, false]) {
+    const { s, o } = set(), foe = 1; s.beach = { foe, spots: [{ cell: s.countries[foe].capital, days: 3 }], at: 0, feint: -1, ids: [], until: s.day + 20 };
+    const l = play(laneFilm(o, true), (b) => (b.shot.k === 'lanes' ? (b.shot.free + (good ? 0 : 1)) % 3 : 0)), asks = l.filter((b) => b.picks);
+    expect(asks).toHaveLength(3); expect(s.beach.steer).toEqual(good ? [1, 1, 1] : [0, 0, 0]); expect(l.at(-1)!.title).toBeTruthy();
+  }
+  for (let step = 0; step < 3; step++) for (let i = 0; i < 3; i++) { let most = 0; for (let t = 0; t < 3.4; t += 0.05) most = Math.max(most, peek(i, step, t)); expect(most).toBe(1); }
 });
 it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
   const { s, p, foe, o } = set();

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, loadGame, saveGame, type GameState } from '../src/sim';
-import { BEACH_GAP, BEACH_SUPPLY, beachBlock, beachPay, beachStep, feintOdds, landed } from '../src/sim/beach';
+import { BEACH_GAP, BEACH_SUPPLY, beachBlock, beachPay, beachStep, feintOdds, landed, STEER_DAYS, steerFree } from '../src/sim/beach';
 import { openWar } from '../src/sim/diplomacy';
 import { cellDistance } from '../src/sim/grid';
 import { moveStep } from '../src/sim/war';
@@ -69,4 +69,19 @@ it('Der Scheinangriff zieht Verteidiger an einen der Strände', () => {
   const b = s.beach!, to = b.spots[b.fooled ? 1 : 0].cell;
   expect(typeof b.fooled).toBe('boolean');
   expect(s.armies.some((a) => a.owner === foe && (a.path.at(-1) ?? a.next) === to)).toBe(true);
+});
+
+it('Minenfeld: freie Fahrt verlängert den Nachschub, ein Treffer kostet Stärke', () => {
+  const { s, p, foe } = start(); s.armies = s.armies.filter((a) => a.owner !== foe);
+  expect(applyCommand(s, p, { t: 'steer', lane: 0 })).toBe(false); // noch im Hafen
+  applyCommand(s, p, { t: 'beach', act: 'go', big: false });
+  const sum = () => s.armies.filter((a) => s.beach!.ids!.includes(a.id)).reduce((n, a) => n + a.strength, 0), before = sum();
+  expect(applyCommand(s, p, { t: 'steer', lane: 7 })).toBe(false);
+  for (let i = 0; i < 2; i++) expect(applyCommand(s, p, { t: 'steer', lane: steerFree(s) })).toBe(true);
+  expect(sum()).toBe(before);
+  expect(applyCommand(s, p, { t: 'steer', lane: (steerFree(s) + 1) % 3 })).toBe(true);
+  expect(sum()).toBeLessThan(before); expect(s.beach!.steer).toEqual([1, 1, 0]);
+  expect(applyCommand(s, p, { t: 'steer', lane: 0 })).toBe(false);
+  run(s, 200, () => !!s.beach?.hit);
+  expect(s.beach!.hit).toBe(s.day + BEACH_SUPPLY + 2 * STEER_DAYS);
 });
