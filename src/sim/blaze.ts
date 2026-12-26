@@ -1,12 +1,12 @@
 // Waldbrand (nur Spieler): Zwei Hubschrauber, sechs Runden bis zum Regen, drei Häuser am Waldrand. Das Feuer folgt festen Regeln und zeigt
 // durch Rauch, wo es als Nächstes brennt, deshalb lässt es sich planen. Jede Lage ist zu schaffen. Ohne Zufallsstrom.
 
-import { idle, jitter, quiet } from './pace';
+import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { Blaze, GameState } from './types';
 
 export const BLAZE_W = 6, BLAZE_H = 4, BLAZE_N = BLAZE_W * BLAZE_H, BLAZE_ROUNDS = 6, BLAZE_DROPS = 2, BLAZE_HOMES = 3;
-export const BLAZE_FIRST = 280, BLAZE_GAP = 460, BLAZE_SPREAD = 180, BLAZE_DAYS = 12, BLAZE_STAB = [-3, -1, 1, 3] as const, BLAZE_MOOD = 4, BLAZE_PAY = 5;
+export const BLAZE_FIRST = 220, BLAZE_GAP = 460, BLAZE_SPREAD = 180, BLAZE_DAYS = 12, BLAZE_STAB = [-3, -1, 1, 3] as const, BLAZE_MOOD = 4, BLAZE_PAY = 5;
 const frac = (a: number, b: number): number => { let h = Math.imul(a + 0x5e7, 0x9e3779b1) ^ Math.imul(b + 0x8b9, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); h = Math.imul(h ^ (h >>> 13), 0x27d4eb2f); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /** kind je Feld: 0 Wald, 1 Teich, 2 Haus. st: 0 heil, 1 frisch entzündet, 2 brennt lange, 3 Asche, 4 nass. Wind: 0 nach oben, 1 rechts, 2 unten. */
 type Field = Pick<Blaze, 'kind' | 'st' | 'wind' | 'round'>;
@@ -59,6 +59,7 @@ export const blazeCost = (s: GameState): number => BLAZE_PAY * Math.max(0.05, s.
 export function openBlaze(s: GameState, seed = s.day * 17 + (s.relSeed ?? 0)): void {
   s.blaze = { until: s.day + BLAZE_DAYS, ...blazeMake(seed) };
   s.blazeNext = s.day + BLAZE_GAP + jitter(s, 113, BLAZE_SPREAD);
+  began(s);
   s.events.push({ type: 'blaze', how: 'start' });
 }
 function finish(s: GameState, n: number): void {
@@ -79,6 +80,6 @@ export function blazeDrop(s: GameState, at: readonly number[]): boolean {
 export function blazeStep(s: GameState): void {
   const p = s.player;
   if (s.blaze) { if (!blazeOpen(s)) delete s.blaze; else if (s.day > s.blaze.until) { let x: Field = s.blaze; while (!blazeOver(x)) x = blazeRound(x, []); finish(s, blazeHomes(x)); } return; }
-  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.blazeNext ?? BLAZE_FIRST) || s.day % 5 !== 2 || !quiet(s) || !idle(s) || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage) return;
+  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.blazeNext ?? BLAZE_FIRST) || s.day % 5 !== 2 || !adventure(s) || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage) return;
   openBlaze(s);
 }

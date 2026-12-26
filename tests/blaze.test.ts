@@ -23,5 +23,5 @@ it('Gerettet macht beliebt, abgebrannt kostet Rückhalt', () => {
   openBlaze(s, 11); k.treasury = 0; expect(drop([-1])).toBe(false); k.treasury = 1e4; const v = blazeCost(s); expect(drop([-1])).toBe(true); expect(k.treasury).toBeCloseTo(1e4 - v);
 });
 it('Kommt von allein, und nach der Frist brennt es ohne dich weiter', () => {
-  s.day = BLAZE_FIRST + 2; delete s.blazeNext; delete s.asked; blazeStep(s); expect(s.blaze).toBeDefined(); s.day += BLAZE_DAYS + 1; blazeStep(s); expect(s.blaze).toBeUndefined(); expect(s.events.at(-1)).toMatchObject({ how: 'done' });
+  s.day = BLAZE_FIRST + 2; delete s.blazeNext; delete s.asked; delete s.adventure; blazeStep(s); expect(s.blaze).toBeDefined(); s.day += BLAZE_DAYS + 1; blazeStep(s); expect(s.blaze).toBeUndefined(); expect(s.events.at(-1)).toMatchObject({ how: 'done' });
 });

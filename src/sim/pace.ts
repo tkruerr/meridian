@@ -63,3 +63,12 @@ export function forgetAsk(s: GameState, done: readonly GameEvent['type'][]): voi
 /** Ist seit der letzten Frage genug Zeit vergangen? */
 export const quiet = (s: GameState): boolean => s.asked === undefined || s.day - s.asked >= ASK_GAPS[rate(s)];
 export const idle = (s: GameState): boolean => s.day - (s.asked ?? 0) >= ASK_IDLES[rate(s)];
+/** Kleine Abenteuer (Elfmeterschießen, Waldbrand, Maulwurf …) haben ihren eigenen Takt: Sonst kämen ihnen Entscheidungen immer zuvor. */
+export const ADV_GAPS = [130, 75, 50] as const;
+export const adventure = (s: GameState): boolean => quiet(s) && s.day - (s.adventure ?? 0) >= ADV_GAPS[rate(s)];
+/** Ein Abenteuer beginnt: Danach halten alle anderen Fragen Abstand. */
+export function began(s: GameState): void {
+  s.adventure = s.day; if (s.asked === s.day) return;
+  if (s.asked === undefined) delete s.askedWas; else s.askedWas = s.asked;
+  s.asked = s.day;
+}
