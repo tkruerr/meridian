@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-heimkehr",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Nach dem Krieg: vier Szenen zum Mitfühlen",
+      "en": "After the war: four moving scenes"
+    },
+    "text": {
+      "de": "Parade mit Trommeln und Konfetti, Kerzen am Denkmal, ein Wiedersehen am Gartentor oder Ottos Lehrstunde an der Tafel: Was dein Land aus dem Krieg macht, siehst du jetzt mit eigenen Augen.",
+      "en": "A parade with drums and confetti, candles at the memorial, a reunion at the garden gate or Otto’s lesson at the blackboard: what your country makes of the war you now see with your own eyes."
+    }
+  },
+  {
     "id": "2026-12-27-staatsbesuch",
     "date": "2026-12-27",
     "image": "parade",

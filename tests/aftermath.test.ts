@@ -2,11 +2,12 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { afterBlock, afterOpen, afterOutcome, applyCommand, createGame, loadGame, saveGame, tick, type GameState } from '../src/sim';
+import { AFTER_IDS, afterBlock, afterOpen, afterOutcome, applyCommand, createGame, loadGame, saveGame, tick, type GameState } from '../src/sim';
 import { declareWar, makePeace } from '../src/sim/actions';
 import { dozeStep, noteBattle, noteEnd, noteLand, noteLoss } from '../src/sim/aftermath';
 import { captureCell } from '../src/sim/war';
 import { deFront, enFront } from '../src/ui/i18n-front';
+import { deFilm, enFilm } from '../src/ui/i18n-film';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(read('modern'), read('modern-extras'));
@@ -26,6 +27,7 @@ function ended(n: number): { s: GameState; p: number; e: number } {
   return { s, p, e };
 }
 describe('Nach dem Krieg', () => {
+  it('Zu jeder Entscheidung gibt es eine Szene mit Text', () => { for (const id of AFTER_IDS) for (const l of [deFilm, enFilm] as Record<string, string>[]) { expect(l['hmw_' + id]).toBeTruthy(); expect(l['hmw_p_' + id]).toBeTruthy(); } });
   it('Sieg: Bericht stimmt, Parade bringt Stabilität und Bedrohung', () => {
     const { s, p, e } = ended(40), x = s.aftermath!;
     expect(afterOpen(s)).toBe(true);
