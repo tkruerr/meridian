@@ -19,7 +19,7 @@ import { needText } from './third';
 import { effectText } from './windows';
 import { ASK_ICON, LOOK, TONE_ICON } from './summit';
 
-export interface Studio { s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
+export interface Studio { heard?: (c: Command) => string; /* führt den Befehl aus und nennt die Meldung, die daraus wurde */ s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
 type Script = Generator<Beat, void>;
 const reel = (g: Script, playable = false): Film => ({ next: () => g.next().value ?? null, playable });
 export const SP_ICON: Record<SpeechTone, string> = { fire: 'Flame', truth: 'Scale', hope: 'Star', unity: 'Users' };
@@ -266,7 +266,7 @@ export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara
     yield { shot, chap, text, picks: list.map((b) => {
       const sub = b.querySelector('small')?.textContent?.trim() ?? '', span = b.querySelector('span') ?? b, quiet = b.classList.contains('link');
       const label = [...span.childNodes].filter((n) => n.nodeName !== 'SMALL' && n.nodeName !== 'EM').map((n) => n.textContent).join('').trim() || (b.textContent ?? '').trim();
-      return { icon: '', svg: b.querySelector('svg')?.outerHTML, cls: quiet ? 'quiet' : '', label, sub, off: b.disabled, go: () => { said = { label, sub, quiet }; o.run(JSON.parse(b.dataset.cmd!) as Command); } };
+      return { icon: '', svg: b.querySelector('svg')?.outerHTML, cls: quiet ? 'quiet' : '', label, sub, off: b.disabled, go: () => { const cmd = JSON.parse(b.dataset.cmd!) as Command, news = o.heard ? o.heard(cmd) : (o.run(cmd), ''); said = { label, sub: news || (sub.includes('%') ? '' : sub), quiet }; } };
     }) };
     const x = said as { label: string; sub: string; quiet: boolean } | null;
     if (x && !x.quiet) yield { shot, chap, who, talk: true, title: x.label, text: t(`fq_ok${1 + (hashName(title + x.label) % 5)}`), hint: x.sub ? { face: '', text: x.sub } : undefined };
