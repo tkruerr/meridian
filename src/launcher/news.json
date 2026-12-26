@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-schafe",
+    "date": "2026-12-26",
+    "image": "air",
+    "title": {
+      "de": "Schafe auf der Landebahn!",
+      "en": "Sheep on the runway!"
+    },
+    "text": {
+      "de": "Der Regierungsflieger kann nicht starten, weil eine Herde im Weg steht. Du sagst Hund Bello, wohin er sie treibt. Alle Schafe rennen gleichzeitig, bis sie etwas aufhält. Bekommst du sie in den Anhänger?",
+      "en": "The government plane cannot take off because a flock is in the way. You tell Bello the dog where to drive it. All the sheep run at once until something stops them. Can you get them into the trailer?"
+    }
+  },
+  {
     "id": "2026-12-26-jede-partie-anders",
     "date": "2026-12-26",
     "image": "dawn",
