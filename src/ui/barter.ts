@@ -64,5 +64,5 @@ export function drawBarter(c: Ctx, s: BarterShot, t: number, b: number): void {
 }
 export function barterCard(c: WinCtx): string {
   const { s, esc } = c, x = s.barter!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('market')}<b>${esc(say('tsm_t'))}</b><p>${esc(say('tsm_in'))}</p><div class="aims"><button data-a="film" data-v="${BARTER_FILM}">${c.icon('Play')}<span>${esc(say(x.round || x.fails || x.way.length ? 'tsm_on' : 'tsm_go'))}<small>${esc(say('tsm_go_s', { a: BARTER_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'barter', stall: -1 }))}">${esc(say('tsm_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('swapmarket')}<b>${esc(say('tsm_t'))}</b><p>${esc(say('tsm_in'))}</p><div class="aims"><button data-a="film" data-v="${BARTER_FILM}">${c.icon('Play')}<span>${esc(say(x.round || x.fails || x.way.length ? 'tsm_on' : 'tsm_go'))}<small>${esc(say('tsm_go_s', { a: BARTER_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'barter', stall: -1 }))}">${esc(say('tsm_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }
