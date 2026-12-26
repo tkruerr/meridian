@@ -1056,3 +1056,6 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 /* Friedensvertrag: Knopf und Antwort des Gegners bleiben beim Ankreuzen im Blick, am Handy bekommt der Vertrag die ganze Höhe. */
 .side .sign{position:sticky;bottom:-14px;z-index:2;margin:0 -14px;padding:8px 14px 10px;background:var(--navy-1);border-top:1px solid var(--line)}.side .sign .row{margin:0 0 4px}.side .sign .hint{margin:0}
 @media (max-width:640px){.right:not(:has(.offer)):has(.side .paper){max-height:calc(100% - var(--topH,64px) - var(--foot,60px) - 20px)}.side .sign{bottom:-10px;margin:0 -12px;padding:8px 12px 8px}}
+/* Handy: Kopf des Länderfensters knapper, damit Bündnis, Handel und Krieg gleich zu sehen sind. */
+@media (max-width:640px){.capital{height:56px}.side .facts svg.i{display:none}.side .facts>span{padding-top:5px;padding-bottom:5px}.side .rel{margin:6px 0}.side .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px 0}.side .chips>span{flex:none}}
+@media (max-width:640px) and (min-height:700px){.right:not(:has(.offer)):has(.side>.capital){max-height:47%}}
