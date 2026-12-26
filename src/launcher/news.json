@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-eisen",
+    "date": "2026-12-26",
+    "image": "port",
+    "title": {
+      "de": "Schluss mit dem ständigen Eisenmangel",
+      "en": "No more constant iron shortage"
+    },
+    "text": {
+      "de": "Fabriken brauchen jetzt viel weniger Eisen, vor allem in großen Reichen. Fehlt dir trotzdem ein Rohstoff und niemand verkauft ihn, baust du mit einem Klick ein eigenes Vorkommen aus. Die Warnung sagt dir, was der Mangel bewirkt und wie du ihn loswirst.",
+      "en": "Factories now need far less iron, above all in large empires. If you still lack a resource and nobody sells it, one click expands a deposit of your own. The warning tells you what the shortage does and how to get rid of it."
+    }
+  },
+  {
     "id": "2026-12-26-fluessiger",
     "date": "2026-12-26",
     "image": "land",
