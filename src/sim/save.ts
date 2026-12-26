@@ -10,9 +10,12 @@ const DERIVED = ['stats', 'warMatrix', 'accessMatrix', 'events', 'ownerVersion',
 // In Node (Tests, Werkzeuge) ist Buffer um ein Vielfaches schneller als btoa/atob
 const NodeBuffer = (globalThis as { Buffer?: { from(a: ArrayBuffer | string, off?: number | string, len?: number): { toString(enc: string): string; buffer: ArrayBuffer; byteOffset: number; byteLength: number } } }).Buffer;
 
+// Neue Browser wandeln selbst um, das geht rund dreißigmal so schnell wie der Umweg über btoa
+type Native = Uint8Array & { toBase64?: () => string };
 function toB64(a: ArrayBufferView): string {
   if (NodeBuffer) return NodeBuffer.from(a.buffer as ArrayBuffer, a.byteOffset, a.byteLength).toString('base64');
   const bytes = new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
+  if ((bytes as Native).toBase64) return (bytes as Native).toBase64!();
   let bin = '';
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(bin);
@@ -33,6 +36,30 @@ export function saveGame(s: GameState): string {
     o[k] = (TYPED as readonly string[]).includes(k) || (OPTIONAL_TYPED.includes(k) && v) ? toB64(v as ArrayBufferView) : v;
   }
   return JSON.stringify(o);
+}
+
+const PIECE = 3 * 0x10000; // durch 3 teilbar, damit sich die Stücke ohne Lücke aneinanderreihen
+/**
+ * Wie saveGame, aber in Stücken: Der Stand wird sofort festgehalten, die großen Kartenfelder werden danach umgewandelt.
+ * Zwischen den Stücken wird `rest` abgewartet, so hält das Speichern das laufende Spiel nicht an.
+ */
+export async function saveGameParts(s: GameState, rest: () => Promise<void> | void): Promise<string[]> {
+  const held: [string, string | Uint8Array][] = []; // gleiche Reihenfolge wie bei saveGame
+  for (const [k, v] of Object.entries(s)) {
+    if ((DERIVED as readonly string[]).includes(k)) continue;
+    if ((TYPED as readonly string[]).includes(k) || (OPTIONAL_TYPED.includes(k) && v)) { const a = v as ArrayBufferView; held.push([k, new Uint8Array(a.buffer as ArrayBuffer, a.byteOffset, a.byteLength).slice()]); }
+    else { const x = JSON.stringify(v) as string | undefined; if (x !== undefined) held.push([k, x]); }
+  }
+  const out: string[] = [];
+  for (const [k, v] of held) {
+    out.push(`${out.length ? ',' : '{'}${JSON.stringify(k)}:`);
+    if (typeof v === 'string') { out.push(v); continue; }
+    out.push('"');
+    for (let i = 0; i < v.length; i += PIECE) { await rest(); out.push(toB64(v.subarray(i, i + PIECE))); }
+    out.push('"');
+  }
+  out.push('}');
+  return out;
 }
 
 export function loadGame(json: string): GameState {

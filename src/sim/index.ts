@@ -11,7 +11,7 @@ export { goalProgress, goalContinent, goalYears, ranking, resign, type GoalProgr
 export { tick, tickParts, dateOf } from './tick';
 export { siegeDays } from './war';
 export { THREAT_COALITION, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, INTEGRATE_DAYS, UNREST_GARRISON } from './balance';
-export { saveGame, loadGame } from './save';
+export { saveGame, saveGameParts, loadGame } from './save';
 export { PROJECTS, canBuild, hasProject, projectCost } from './projects';
 export { canDemandTribute, tributeAmount, tributeAnswer } from './tribute';
 export { revoltChance } from './revolt';
