@@ -67,6 +67,11 @@ export function addNote(log: Note[], note: Note, now = 0): void {
   if (keep.length < log.length) log.splice(0, log.length, ...keep);
 }
 
+/** Überholtes muss niemand mehr abhaken: Ist die Gefahr vorbei, rutscht die Meldung in den Verlauf. */
+export function putAway(log: Note[], over: (x: Note) => boolean): void {
+  for (const x of log) if (x.pin && over(x)) x.pin = false;
+}
+
 export const pinned = (log: Note[]): Note[] => log.filter((x) => x.pin);
 
 /** Abhaken: eine Meldung oder, ohne Nummer, alle. Sie bleiben im Verlauf stehen. */

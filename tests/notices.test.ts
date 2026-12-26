@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { GameEvent } from '../src/sim';
 import { cardTitle, Deck, REST_DAYS, REST_MS, SLOW_MS, TURN_MS, type Card } from '../src/ui/deck';
-import { addNote, enqueue, OWN_MAX, PIN_MAX, pinned, readMs, subject, tickOff, ownDoing, weighty, type Note } from '../src/ui/notices';
+import { addNote, enqueue, OWN_MAX, PIN_MAX, pinned, readMs, subject, tickOff, ownDoing, putAway, weighty, type Note } from '../src/ui/notices';
 
 const N = (o: Partial<Note> = {}): Note => ({ day: 1, key: 'k', ids: {}, cls: '', ...o });
 const sub = (e: GameEvent) => subject(e, 0);
@@ -126,4 +126,13 @@ test('Der Frieden löst die wartende Kriegsmeldung mit demselben Land ab', () =>
   expect(q.map((x) => x.sub)).toEqual(['war:7', '', 'war:5']);
   enqueue(q, { bad: false, sub: '' }, 9);
   expect(q).toHaveLength(4); // ohne Thema verdrängt nichts
+});
+
+test('Überholte Warnungen müssen nicht mehr abgehakt werden, bleiben aber im Verlauf', () => {
+  const log: Note[] = [];
+  addNote(log, { day: 1, key: 'ev_pe_start', ids: {}, cls: 'bad', pin: true });
+  addNote(log, { day: 2, key: 'ev_cityLost', ids: {}, cls: 'bad', pin: true });
+  putAway(log, (x) => x.key === 'ev_pe_start');
+  expect(pinned(log).map((x) => x.key)).toEqual(['ev_cityLost']);
+  expect(log).toHaveLength(2);
 });
