@@ -75,8 +75,10 @@ import { warAimCard, warAimPanel, warAimSituation } from './ui/waraim';
 import { showdownCard } from './ui/showdown';
 import { FEATURES, FEATURE_GAP, featureTip } from './ui/tips';
 import { isPage, PAGE_WIN, type PageId } from './ui/pages';
+import { coachHtml, coachNext, COACH_STEPS } from './ui/coach';
+import { HELP, helpHtml, helpIndex, helpList, hideWinInfo, linkTerms, WIN_TOPIC, type HelpCtx } from './ui/help';
 import { bestStars, challengeList, challengeName, challengeText, daySub, keepStars, starsHtml } from './ui/challenge';
-import { Gift, MapPin, Hourglass, Flame, createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather } from 'lucide';
+import { Gift, MapPin, Hourglass, Flame, createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, CircleQuestionMark } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { mapThumb } from './ui/mapthumb';
 import { BURN_DAYS } from './render/ruins';
@@ -118,7 +120,7 @@ import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
 const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
-const ICONS = { Gift, MapPin, Hourglass, Flame, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather };
+const ICONS = { Gift, MapPin, Hourglass, Flame, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, CircleQuestionMark };
 const iconCache = new Map<string, string>(); // die Fenster zeigen viele Symbole, jedes nur einmal bauen
 const GOALS: VictoryGoalType[] = ['endless', 'domination', 'continent', 'prosperity', 'survival', 'timeLimit', 'space', 'wonders'];
 const GOAL_YEARS = [10, 25, 50, 100];
@@ -243,11 +245,43 @@ function fitTop() {
   c.toggle('low', wide && innerHeight / uiScale <= 700);
 }
 addEventListener('resize', fitTop);
-let introOpen = false;
+let introOpen = false; // die Einführung zum Mitmachen läuft (ui/coach.ts)
+let coachAt = 0, coachSeen = -1; // laufender Schritt und der zuletzt gezeichnete
+const coachDid = new Set<string>(); // Befehle, die seit dem letzten Schritt gelungen sind
+function startCoach() {
+  introOpen = true; coachAt = 0; coachDid.clear(); speed = 0;
+  selected.clear(); win = ''; savesOpen = rankOpen = sideMin = false; tipOpen = null; view.selectedCountry = -1; view.invalidate();
+}
+/** Hat der Spieler den Handgriff ausgeführt? Dann der nächste, mit freier Karte. */
+function stepCoach() {
+  const c = view.selectedCountry, at = coachNext(coachAt, { armies: s.armies.filter((a) => a.owner === s.player && selected.has(a.id)).length, speed, foreign: c >= 0 && c !== s.player, did: coachDid });
+  if (at !== coachAt) goCoach(at);
+}
+function goCoach(at: number) {
+  coachAt = at; coachDid.clear();
+  const id = COACH_STEPS[at];
+  if (id === 'play' || id === 'research') selected.clear();
+  if (id === 'land' || id === 'end') win = '';
+  if (id === 'research' || id === 'city' || id === 'land') { speed = 0; view.selectedCountry = -1; view.invalidate(); }
+  audio.play(id === 'end' ? 'triumph' : 'notify');
+}
+// Spielhilfe (ui/help.ts): Solange sie offen ist, steht die Zeit
+let helpOpen = false, helpTopic = -1, helpQuery = '', helpHeld = false;
+const helpCtx = (): HelpCtx => ({ esc, icon: (n) => icon(n as keyof typeof ICONS), touch: touchUI(), playing: started && s.player >= 0 && !gameOver && !s.exile, paused: helpHeld, topic: helpTopic, q: helpQuery });
+function openHelp(i: number) {
+  if (!helpOpen) { helpQuery = ''; helpHeld = started && speed > 0; if (helpHeld) speed = 0; }
+  helpOpen = true; helpTopic = HELP[i] ? i : -1; newsOpen = savesOpen = rankOpen = false;
+}
+function closeHelp() {
+  if (!helpOpen) return;
+  helpOpen = false;
+  if (helpHeld && speed === 0 && !gameOver) speed = lastSpeed;
+  helpHeld = false;
+}
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-26a';
+const NEWS_ID = '2026-12-26b';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -809,6 +843,7 @@ function runCommand(cmd: Command) {
   hoverKey = '';
   if (s.player < 0 || gameOver) return;
   const ok = applyCommand(s, s.player, cmd);
+  if (ok) coachDid.add(cmd.t);
   audio.play(ok ? 'click' : 'deny');
   handleEvents(s.events.splice(0));
   // Auf dem Handy verdeckt das Länderblatt sonst den Gipfel
@@ -921,11 +956,12 @@ function bindInput() {
     const k = code.startsWith('Key') ? code.slice(3).toLowerCase() : e.key.toLowerCase();
     const playing = started && s.player >= 0 && !gameOver;
     if (e.repeat && code !== 'KeyR') return;
-    if (code === 'Space' || e.key === ' ') { e.preventDefault(); if (!gameOver && started) setSpeed(speed ? 0 : lastSpeed); }
+    if (code === 'Space' || e.key === ' ') { e.preventDefault(); if (helpOpen) { act('helpOff', 0); return; } if (!gameOver && started) setSpeed(speed ? 0 : lastSpeed); }
     else if (digit) { e.preventDefault(); if (!gameOver && started) setSpeed(Number(digit)); }
     else if (e.key === 'Escape') {
       // Erst Fenster und Armeen abwählen, beim nächsten Esc auch das Land (zurück zur Übersicht)
       if (aim) { setAim(''); render(); return; }
+      if (helpOpen) { closeHelp(); render(); return; }
       if (!started) { if (soundOpen || savesOpen || newsOpen || chalOpen || sagaPickOpen) { soundOpen = savesOpen = newsOpen = chalOpen = sagaPickOpen = false; renderSound(); } else if (view.selectedCountry >= 0) { view.selectedCountry = -1; view.invalidate(); } else if (!titleOpen) titleOpen = true; render(); return; }
       if (win || modeMenu) { win = ''; modeMenu = false; render(); return; }
       if (!selected.size && !soundOpen && !savesOpen && !rankOpen && started && view.selectedCountry >= 0) { view.selectedCountry = -1; view.invalidate(); }
@@ -940,6 +976,7 @@ function bindInput() {
     else if (k === 'd' && started && s.player >= 0) act('diplo', 0);
     else if (k === 'l' && started) { view.mode = nextMode(); render(); }
     else if (/^F[1-9]$/.test(e.key) && playing && s.cities) { e.preventDefault(); audio.play('click'); act('win', Number(e.key.slice(1)) - 1); }
+    else if (e.key === '?') { act(helpOpen ? 'helpOff' : 'help', win ? helpIndex(WIN_TOPIC[win]) : -1); }
     else if (k === 'f') void toggleFullscreen();
   });
   ui.addEventListener('pointerdown', (e) => { if ((e.target as HTMLElement).closest('button')) uiHeld = true; });
@@ -955,10 +992,11 @@ function bindInput() {
   };
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
-  ui.addEventListener('input', (e) => { const el = e.target as HTMLInputElement; if (el.matches('[data-find]')) findLand(el); });
+  ui.addEventListener('input', (e) => { const el = e.target as HTMLInputElement; if (el.matches('[data-find]')) findLand(el); else if (el.matches('[data-help]')) { helpQuery = el.value; const box = ui.querySelector('.helplist')!; box.innerHTML = helpList(helpCtx()); touched(ui, box); } });
   ui.addEventListener('keydown', (e) => {
     const el = e.target as HTMLInputElement;
     if ((e.key === 'Enter' || e.key === ' ') && el.matches('.seachart .mark')) { e.preventDefault(); el.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
+    if (e.key === 'Enter' && el.matches('[data-help]') && el.value.trim()) ui.querySelector<HTMLButtonElement>('.helplist button')?.click();
     if (e.key === 'Enter' && el.matches('[data-find]') && el.value.trim()) ui.querySelector<HTMLButtonElement>('.picks button')?.click();
   });
   ui.addEventListener('click', (e) => {
@@ -1001,6 +1039,7 @@ function bindInput() {
   });
   soundPanel.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).closest('button[data-a=sound]')) { soundOpen = false; renderSound(); render(); }
+    if ((e.target as HTMLElement).closest('button[data-a=lang]')) { act('lang', 0); return; }
     const ar = (e.target as HTMLElement).closest('button[data-a=asks]') as HTMLElement | null;
     if (ar) { askRate = Number(ar.dataset.v) as 0 | 1 | 2; try { localStorage.setItem('meridian.asks', String(askRate)); } catch { /* egal */ } renderSound(); return; }
     const sc = (e.target as HTMLElement).closest('button[data-a=uiScale]') as HTMLElement | null;
@@ -1160,6 +1199,11 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
   }
   if (cell < 0) return;
   const o = s.owner[cell];
+  // Einführung: Wer knapp daneben klickt, bekommt trotzdem die nächste Armee
+  if (introOpen && COACH_STEPS[coachAt] === 'army' && o === s.player) {
+    const near = s.armies.filter((a) => a.owner === o).sort((a, b) => cellDistance(a.cell, cell, s.W) - cellDistance(b.cell, cell, s.W))[0];
+    if (near) { for (const a of s.armies) if (a.owner === o && a.cell === near.cell) selected.add(a.id); audio.play('select'); render(); return; }
+  }
   const neutral = o !== 0xffff && o !== s.player && !atWar(s, s.player, o) && !hasAccess(s, s.player, o);
   if (mode === 'tap' && canMove && !neutral) { moveSelected(cell); return; }
   // Klick auf eine eigene Stadt öffnet sie im Städtefenster (nur, wenn sie auf der Karte zu sehen ist)
@@ -1174,7 +1218,7 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
 
 function moveSelected(cell: number) {
   applyCommand(s, s.player, { t: 'move', ids: [...selected], cell });
-  if (!s.events.some((e) => e.type === 'noPath')) { audio.play('move'); view.markTarget(cell); }
+  if (!s.events.some((e) => e.type === 'noPath')) { coachDid.add('move'); audio.play('move'); view.markTarget(cell); }
   handleEvents(s.events.splice(0));
   render();
 }
@@ -1205,7 +1249,7 @@ function focusCountry(c: number) {
   const tall = vp.screenHeight > vp.screenWidth ? (1.4 * vp.screenHeight) / vp.worldHeight : 0;
   const scale = Math.min(1.6, Math.max(vp.scale.x, (vp.screenWidth * 0.25) / w, tall));
   const cap = s.countries[c].capital;
-  const dy = tall ? (vp.screenHeight * 0.18) / scale : 0; // Handy: unten liegt der Steckbrief
+  const dy = tall ? (vp.screenHeight * (introOpen ? -0.06 : 0.18)) / scale : 0; // Handy: unten liegt der Steckbrief, in der Einführung oben der Berater
   view.viewport.animate({ position: { x: (cap % s.W + 0.5) * CELL, y: (Math.floor(cap / s.W) + 0.5) * CELL + dy }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
@@ -1322,6 +1366,7 @@ function setSpeed(v: number) { speed = v; if (v) lastSpeed = v; render(); }
 
 function act(a: string, v: number) {
   const p = s.player;
+  if (helpOpen && ['win', 'saves', 'rank', 'title', 'budget', 'speed', 'pick', 'chal', 'saga', 'news'].includes(a)) closeHelp();
   hoverKey = ''; // Tooltip nach einer Aktion beim nächsten Mausschritt neu aufbauen
   switch (a) {
     case 'speed': if (gameOver) return; setSpeed(v); return;
@@ -1386,7 +1431,7 @@ function act(a: string, v: number) {
       break;
     case 'play':
       if (startMode !== 'modern') { s = createGame(scn, (Date.now() % 1e9) | 0, { mode: startMode }); day.drop(); view.invalidate(); }
-      introOpen = !introSeen(); s.player = v; s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.aiSkill = skill; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; view.invalidate(); focusCountry(v); break;
+      s.player = v; s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.aiSkill = skill; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; if (!introSeen()) startCoach(); view.invalidate(); focusCountry(v); break;
     case 'watch': s.player = -1; started = true; speed = 1; render(); view.showWorld(); break;
     case 'harvest': // Verhandlungstisch mit dem besten Paket; das Angebot des Gegners macht dafür Platz
       fillBest(s, v); dropOffers(v, ['peace']); win = ''; savesOpen = false; rankOpen = false; view.selectedCountry = v; view.invalidate(); showPick(v); render(); ui.querySelector('.paper')?.scrollIntoView({ block: 'nearest' }); return;
@@ -1410,7 +1455,34 @@ function act(a: string, v: number) {
     case 'tipOk': tipOpen = null; break;
     case 'tipGo': if (tipWin) { win = tipWin; pageOf[win] = tipPage; savesOpen = rankOpen = false; } tipOpen = null; break;
     case 'newsOk': newsOpen = false; try { localStorage.setItem('meridian.news', NEWS_ID); } catch { /* egal */ } break;
-    case 'intro': introOpen = false; try { localStorage.setItem('meridian.intro', '1'); } catch { /* egal */ } break;
+    case 'coachEnd': {
+      const end = COACH_STEPS[coachAt] === 'end';
+      introOpen = false; try { localStorage.setItem('meridian.intro', '1'); } catch { /* egal */ }
+      if (end) { view.selectedCountry = -1; view.invalidate(); setSpeed(1); focusCountry(p); return; }
+      break;
+    }
+    case 'coachSkip': goCoach(coachAt + (COACH_STEPS[coachAt] === 'play' ? 2 : 1)); break; // ohne Start gibt es nichts anzuhalten
+    case 'coachShow': {
+      const cap = s.countries[p].capital;
+      if (COACH_STEPS[coachAt] === 'land') { focusCountry(p); for (const n of s.stats[p].neighbors) if (s.countries[n].alive) centerHint(n); break; }
+      const mine = s.armies.filter((a) => a.owner === p), a = COACH_STEPS[coachAt] === 'army' ? mine.find((x) => x.cell === cap) ?? mine.find((x) => x.kind !== 'fleet') ?? mine[0] : undefined;
+      centerOn(a?.cell ?? cap);
+      if (a) view.markTarget(a.cell); else for (const c of citiesOf(s, p).slice(0, 4)) view.markTarget(s.cities![c].cell);
+      break;
+    }
+    case 'help': openHelp(v); break;
+    case 'helpOff': closeHelp(); break;
+    case 'helpCoach': closeHelp(); startCoach(); focusCountry(p); break;
+    case 'winfo': hideWinInfo(win); break;
+    case 'helpGo': {
+      const go = HELP[v]?.go;
+      closeHelp();
+      if (!go) break;
+      if (typeof go === 'object') { win = go.w; pageOf[win] = go.pg; break; }
+      selected.clear(); win = ''; sideMin = false;
+      if (go === 'own') { view.selectedCountry = p; view.invalidate(); } else { view.mode = 'diplomacy'; focusCountry(p); }
+      break;
+    }
     case 'diplo': view.mode = view.mode === 'diplomacy' ? 'political' : 'diplomacy'; break;
     case 'keep': resultOpen = false; break;
     case 'replay': toggleReplay(); break;
@@ -1548,6 +1620,8 @@ function render() {
   const scroll = ['.winbody', '.side', '.log'].map((q) => [q, ui.querySelector(q)?.scrollTop ?? 0] as const), jumpAt = ui.querySelector('.jump')?.scrollLeft ?? 0;
   const card = ui.querySelector('.offer:not(.fold)'), cardAt = card?.scrollTop ?? 0, cardName = card?.querySelector('b')?.textContent;
   const parts: string[] = [];
+  if (introOpen && (gameOver || s.exile)) introOpen = false;
+  if (introOpen) { stepCoach(); document.body.dataset.coach = COACH_STEPS[coachAt]; } else delete document.body.dataset.coach;
   syncTitle();
   view.hideArmies = !started;
   if (!started && titleOpen) parts.push(titleScreen());
@@ -1638,10 +1712,14 @@ function render() {
     else if (!gameOver && !selected.size && view.selectedCountry < 0 && loreDue(s)) card = loreCard(winCtx());
     else if (!gameOver && campaignOn(s) && !s.vote!.shut && !selected.size && view.selectedCountry < 0) card = campaignCard(winCtx());
     else if (s.plot && s.player >= 0 && !gameOver) card = plotCardHtml(winCtx(), true);
+    // Während der Einführung wartet alles andere
+    const coach = introOpen ? coachHtml({ at: coachAt, fresh: coachAt !== coachSeen, name: name(s.player), touch: touchUI(), esc, icon: (n) => icon(n as keyof typeof ICONS), topic: helpIndex }) : '';
+    coachSeen = introOpen ? coachAt : -1;
+    if (coach) card = '';
+    if (coach && matchMedia('(max-width:640px)').matches) parts.push(coach); else card = coach + card;
     if (side || card) parts.push(`<div class="right">${card}${side ? `<div class="side">${side}</div>` : ''}</div>`);
     if (rankOpen) parts.push(rankPanel());
     if (tipOpen && !introOpen && !gameOver) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row">${tipWin ? `<button data-a="tipGo">${icon(W_ICON[tipWin] as keyof typeof ICONS)}${esc(t('tipShow'))}</button>` : ''}<button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
-    if (introOpen && !gameOver) parts.push(`<div class="intro" role="note"><h2>${esc(t('introTitle'))}</h2><ol>${[1, 2, 3, 4, 5].map((i) => `<li>${planHtml('in_' + i)}<span>${esc(t((touchUI() && i !== 2 && i !== 4 ? 'introT' : 'intro') + i))}</span></li>`).join('')}</ol><div class="row"><button data-a="intro" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
     if (view.mode === 'diplomacy' && s.player >= 0) parts.push(diploLegend());
     else if (view.mode !== 'political' && view.mode !== 'diplomacy') parts.push(mapLegend());
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
@@ -1650,6 +1728,7 @@ function render() {
       <div class="row">${s.settings.victory.type === 'challenge' || s.saga ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t(s.saga ? 'sg_retry' : 'chRetry'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button></div></div>`);
   }
   if (savesOpen) parts.push(savesPanel());
+  if (helpOpen) parts.push(helpHtml(helpCtx()));
   mount(ui, parts);
   for (const [q, y] of scroll) if (y) { const el = ui.querySelector(q); if (el) el.scrollTop = y; }
   if (win) { const j = ui.querySelector('.jump'); if (j) { j.scrollLeft = jumpAt; markJump(false); } }
@@ -1704,6 +1783,7 @@ function renderSound() {
     ${slider('master')}${slider('music')}${slider('sfx')}${slider('ambient')}
     <label class="check"><input type="checkbox" name="muted" ${st.muted ? 'checked' : ''}><span>${esc(t('mute'))}</span></label>
     <p class="hint">${esc(t('soundHint'))}</p>
+    <div class="row"><button data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button></div>
     <h3>${esc(t('uiScale'))}</h3>
     <div class="row">${UI_SCALES.map((v) => `<button data-a="uiScale" data-v="${v}" aria-pressed="${v === uiScale}">${Math.round(v * 100)} %</button>`).join('')}</div>
     <h3>${esc(t('gfx'))}</h3>
@@ -1850,7 +1930,7 @@ function renderDynamic() {
 
 const hasDock = () => started && s.player >= 0 && !gameOver && !!s.cities && s.countries[s.player].alive;
 function dock(): string {
-  return WINDOWS.map((w, i) => { const tip = esc(`${t('w_' + w)} (F${i + 1})`); return `<button data-a="win" data-v="${i}" aria-pressed="${win === w}" title="${tip}" aria-label="${tip}">${icon(W_ICON[w] as keyof typeof ICONS)}<span>${esc(t('w_' + w))}</span>${windowAlert(w, s) ? '<i class="dot"></i>' : ''}</button>`; }).join('');
+  return WINDOWS.map((w, i) => { const tip = esc(`${t('w_' + w)} (F${i + 1})`); return `<button data-a="win" data-v="${i}" aria-pressed="${win === w}" title="${tip}" aria-label="${tip}">${icon(W_ICON[w] as keyof typeof ICONS)}<span>${esc(t('dk_' + w))}</span>${windowAlert(w, s) ? '<i class="dot"></i>' : ''}</button>`; }).join('');
 }
 function modeMenuHtml(): string {
   return `<div class="modes" role="menu"><b>${esc(t('mapMode'))} (L)</b>${MAP_MODES.map((m, i) => ((m === 'diplomacy' && s.player < 0) || (!s.cities && m !== 'political' && m !== 'diplomacy') ? '' : `<button data-a="mapMode" data-v="${i}" aria-pressed="${view.mode === m}"><img alt="" src="${mapThumb(s, m, { look: modeLook, relief: RELIEF_COLORS, res: RES_COLORS })}">${esc(t('mm_' + m))}</button>`)).join('')}</div>`;
@@ -1882,18 +1962,18 @@ function topBar(): string {
     const c = s.countries[p];
     who = `${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b>${s.exile ? ` <small class="hint">${esc(t('exile'))}</small>` : ' ✝'}`;
   } else if (p >= 0) {
-    const c = s.countries[p], st = s.stats[p], net = st.income - st.upkeep;
+    const c = s.countries[p], st = s.stats[p], net = st.income - st.upkeep, cap = (k: string) => `<small>${esc(t('sl_' + k))}</small>`;
     const armyBtn = c.alive && st.armies > 0
-      ? `<button class="stat" data-a="all" title="${esc(t('selectAll'))}" aria-label="${esc(t('selectAll'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b></button>`
-      : `<span class="stat" title="${esc(t('army'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b></span>`;
+      ? `<button class="stat" data-a="all" title="${esc(t('selectAll'))}" aria-label="${esc(t('selectAll'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b>${cap('army')}</button>`
+      : `<span class="stat" title="${esc(t('army'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b>${cap('army')}</span>`;
     who = `<button class="link" data-a="pick" data-v="${p}" title="${esc(t('you'))}">${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b></button>`;
-    stats = `${s.cities && c.alive ? `<button class="stat" data-a="budget" title="${esc(t('gold'))}. ${esc(t('lg_open'))}" aria-label="${esc(t('lg_open'))}">` : `<span class="stat" title="${esc(t('gold'))}">`}${icon('Coins')}<b>${fmt(c.treasury)}</b><i class="${net >= 0 ? 'good' : 'bad'}">${net >= 0 ? '+' : ''}${fmt(net)}</i></${s.cities && c.alive ? 'button' : 'span'}>
-      <span class="stat" title="${esc(t('manpower'))}">${icon('Users')}<b>${fmt(c.manpower)}</b></span>
-      ${armyBtn}${s.cities ? `<button class="stat${(c.stab ?? 60) < 40 ? ' low' : ''}" data-a="win" data-v="3" title="${esc(t('stab'))}" aria-label="${esc(t('stab'))}">${icon('Heart')}<b>${Math.round(c.stab ?? 60)}</b></button>` : ''}${goalChip()}`;
+    stats = `${s.cities && c.alive ? `<button class="stat" data-a="budget" title="${esc(t('gold'))}. ${esc(t('lg_open'))}" aria-label="${esc(t('lg_open'))}">` : `<span class="stat" title="${esc(t('gold'))}">`}${icon('Coins')}<b>${fmt(c.treasury)}</b><i class="${net >= 0 ? 'good' : 'bad'}">${net >= 0 ? '+' : ''}${fmt(net)}</i>${cap('gold')}</${s.cities && c.alive ? 'button' : 'span'}>
+      <button class="stat" data-a="help" data-v="${helpIndex('men')}" title="${esc(t('manpower'))}" aria-label="${esc(t('manpower'))}">${icon('Users')}<b>${fmt(c.manpower)}</b>${cap('men')}</button>
+      ${armyBtn}${s.cities ? `<button class="stat${(c.stab ?? 60) < 40 ? ' low' : ''}" data-a="win" data-v="3" title="${esc(t('stab'))}" aria-label="${esc(t('stab'))}">${icon('Heart')}<b>${Math.round(c.stab ?? 60)}</b>${cap('stab')}</button>` : ''}${goalChip()}`;
   } else who = `<img src="./logo/meridian-icon-hell.svg" alt="" class="mark"><b>Meridian</b>`;
   const clock = started ? `<span class="date">${esc(fdate())}</span><span class="speed">${sp}</span>` : '';
   return `<div class="who">${started ? '' : `<button data-a="title" aria-label="${esc(t('back'))}" title="${esc(t('back'))}">${icon('ArrowLeft')}</button>`}${who}</div><div class="stats">${stats}</div><div class="clock">${clock}</div>
-    <div class="tools">${updateButton()}${started ? `<button data-a="modeMenu" aria-pressed="${modeMenu || view.mode !== 'political'}" title="${esc(t('mapMode'))} (L)" aria-label="${esc(t('mapMode'))}">${icon('Layers')}</button><button data-a="rank" aria-pressed="${rankOpen}" title="${esc(t('ranking'))}" aria-label="${esc(t('ranking'))}">${icon('Trophy')}</button>` : ''}<button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="sound" aria-pressed="${soundOpen}" title="${esc(t('sound'))} (M)" aria-label="${esc(t('sound'))}">${icon(audio.settings.muted ? 'VolumeX' : 'Settings')}</button><button data-a="lang" title="${esc(t('langHint'))}">${esc(t('lang'))}</button></div>`;
+    <div class="tools">${updateButton()}${started ? `<button data-a="modeMenu" aria-pressed="${modeMenu || view.mode !== 'political'}" title="${esc(t('mapMode'))} (L)" aria-label="${esc(t('mapMode'))}">${icon('Layers')}</button><button data-a="rank" aria-pressed="${rankOpen}" title="${esc(t('ranking'))}" aria-label="${esc(t('ranking'))}">${icon('Trophy')}</button>` : ''}<button class="ask" data-a="${helpOpen ? 'helpOff' : 'help'}" data-v="${win ? helpIndex(WIN_TOPIC[win]) : -1}" aria-pressed="${helpOpen}" title="${esc(t('he_title'))} (?)" aria-label="${esc(t('he_title'))}">${icon('CircleQuestionMark')}</button><button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="sound" aria-pressed="${soundOpen}" title="${esc(t('sound'))} (M)" aria-label="${esc(t('sound'))}">${icon(audio.settings.muted ? 'VolumeX' : 'Settings')}</button><button class="lng" data-a="lang" title="${esc(t('langHint'))}">${esc(t('lang'))}</button></div>`;
 }
 
 function updateButton(): string {
@@ -1926,7 +2006,7 @@ function beginSaga(tag: string): void {
   n.history = [n.day, n.stats[n.player].cells, Math.round(n.stats[n.player].income * 100), Math.round(n.stats[n.player].armyStrength / 1000)];
   s = n; day.drop(); n.settings.aiSkill = skill;
   sagaPickOpen = titleOpen = newsOpen = resultOpen = gameOver = newBest = false;
-  introOpen = !introSeen(); started = true; speed = 0;
+  started = true; speed = 0; if (!introSeen()) startCoach();
   view.invalidate(); focusCountry(n.player);
 }
 /** Startet eine vorbereitete Partie. */
@@ -1936,7 +2016,7 @@ function beginChallenge(id: string | undefined): void {
   if (!startChallenge(n, id)) return;
   s = n; day.drop(); n.settings.aiSkill = skill;
   chalOpen = titleOpen = newsOpen = resultOpen = gameOver = newBest = false;
-  introOpen = !introSeen(); started = true; speed = 0;
+  started = true; speed = 0; if (!introSeen()) startCoach();
   view.invalidate(); focusCountry(n.player);
 }
 
@@ -1950,7 +2030,7 @@ function titleScreen(): string {
   const item = (a: string, label: string, sub = '', attr = '') => `<li><button data-a="${a}" ${attr}><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button></li>`;
   return `<div class="title">${wordmark()}
     <ul>${last ? item('load', t('continue'), `${last.player ? tagName(last.player) + ', ' : ''}${fdateIso(last.gameDate)}`, `data-id="${esc(last.id)}"`) : ''}
-    ${item('saga', t('sg_menu'), sagaSub())}${item('titleNew', t('newGame'), t('newGameSub'))}${last ? item('saves', t('loadGame')) : item('saves', t('importTitle'))}${item('chal', t('ch_day'), daySub(tagName))}${item('chal', t('chTitle'), t('chSub'))}${item('watch', t('watch'), t('watchSub'))}${item('sound', t('sound'))}${item('news', t('newsTitle'))}</ul>
+    ${item('saga', t('sg_menu'), sagaSub())}${item('titleNew', t('newGame'), t('newGameSub'))}${last ? item('saves', t('loadGame')) : item('saves', t('importTitle'))}${item('chal', t('ch_day'), daySub(tagName))}${item('chal', t('chTitle'), t('chSub'))}${item('watch', t('watch'), t('watchSub'))}${item('help', t('he_title'), t('he_sub'), 'data-v="-1"')}${item('sound', t('sound'))}${item('news', t('newsTitle'))}</ul>
     <footer><button class="link" data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button><span>${esc(t('versionShort', { version: GAME_VERSION }))}</span>${updateButton()}</footer></div>
     ${sagaPickOpen ? sagaStart({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: tagFlag, tags: s.countries.filter((k) => k.alive).map((k) => k.tag), tag: sagaTag, skill }) : ''}${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, date: fdateIso, flag: tagFlag }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${newsList(esc)}</ul></div>` : ''}`;
 }
@@ -2183,9 +2263,9 @@ function sidePanel(): string {
     out.push(situation());
     out.push(waysHtml(winCtx()), warList());
     out.push(armyList());
-    out.push(`${raiseBlock(p)}<div class="row"><button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div><details class="help"><summary>${esc(t('controls'))}</summary><p class="hint">${esc(t('help'))}</p><p class="hint">${esc(t('keys'))}</p>${s.cities ? `<p class="hint">${esc(t('keys2'))}</p>` : ''}</details>`);
+    out.push(`${raiseBlock(p)}<div class="row"><button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div><button data-a="help" data-v="${helpIndex('controls')}">${icon('CircleQuestionMark')}${esc(t('controls'))}</button>`);
   }
-  return out.join('');
+  return linkTerms(out.join(''), esc);
 }
 
 // ---------- Diplomatie und Siegziele ----------
