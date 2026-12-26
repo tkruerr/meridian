@@ -887,3 +887,5 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 /* Schmales Ereignisbild: Der Text läuft über die ganze Breite, also Verlauf von unten wie auf dem Handy im Hochformat */
 @media (max-height:560px) and (min-width:641px){.bulletin>div{background:linear-gradient(transparent 8%,rgba(6,13,25,.6) 46%,rgba(6,13,25,.93) 78%)}}
 @media (max-height:500px) and (min-width:641px){.right .offer.dilemma{gap:5px;padding-bottom:7px}}
+/* Niedrige Fenster auf dem Desktop: Meldungen neben die Leiste statt darunter, und offene Entscheidungen bekommen Vorrang vor dem Panel „Lage“ */
+@media (max-height:760px) and (min-width:641px){.log{left:calc(var(--dock) + 20px);width:min(390px,calc(100% - var(--dock) - var(--side) - 40px))}.right:has(.offer:not(.fold)) .side{min-height:50px}}
