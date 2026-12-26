@@ -46,6 +46,8 @@ import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/r
 import { ratSpot, type RatShot } from './rat';
 import { LION_CELLS, LION_STAB, lionBest, lionEdge, lionOpen, lionStars } from '../sim/lion';
 import { lionSpot, type LionShot } from './lion';
+import { CRANE_ROWS, CRANE_STAB, CRANE_WIDE, craneOpen, craneStars, craneTop } from '../sim/crane';
+import { type CraneShot } from './crane';
 import { LAND_STAB, landMoves, landOpen } from '../sim/lander';
 import { landSpot, type LandShot } from './lander';
 import { DUEL_GAIN, DUEL_ROUNDS, duelOpen, duelPicks } from '../sim/tvduel';
@@ -704,6 +706,29 @@ export const landFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   yield { shot: shot('end', { n }), chap, title: t('lnd_e' + n), text: t('lnd_r' + n, { a: LAND_STAB[n] }), sound: n === 3 ? 'triumph' : 'cheer' };
 })(), true);
 
+// ---------- Schlussstein ----------
+export const craneFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.crane; if (!x || !craneOpen(s)) return;
+  const w = { w: t('wo_' + x.id) }, chap = t('crn_place', { date: o.date() }), color = land(s, s.player).color, on = () => s.crane === x && craneOpen(s);
+  const shot = (what: CraneShot['what'], y: Partial<CraneShot> = {}): Shot => ({ k: 'crane', what, color, rows: [...x.rows], miss: x.miss, w: craneTop(x)[1], ...y });
+  const meter = () => { const v = Math.round((100 * craneTop(x)[1]) / CRANE_WIDE); return { label: t('crn_wide'), v, text: `${v} %` }; };
+  if (!x.rows.length && !x.miss) {
+    let go = false;
+    yield { shot: shot('drop', { hit: undefined }), chap, text: t('crn_in', w), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Building2', label: t('crn_go'), sub: t('crn_go_s', { a: CRANE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('crn_no'), go: () => o.run({ t: 'crane', at: null }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    const n = x.rows.length, was = x.miss, [cx, wide] = craneTop(x), clock = { v: cx }; let at: number | null = null;
+    yield { shot: shot('swing', { clock }), chap, tap: true, text: t(n === CRANE_ROWS - 1 ? 'crn_last' : 'crn_drop'), meter: meter(), hint: n || was ? undefined : { face: castHtml('otto'), text: t('crn_rule') }, picks: [{ icon: 'Hand', cls: 'say', label: t('crn_now'), sub: t('cdn_now_s'), go: () => { at = clock.v; o.run({ t: 'crane', at }); } }] };
+    if (at === null) return;
+    const hit = x.miss > was ? 'miss' : craneTop(x)[1] === wide ? 'perfect' : 'ok';
+    yield { shot: shot('drop', { at, w: wide, hit }), chap, text: t(`crn_${hit}${(n + was) % 2}`), meter: meter(), sound: hit === 'perfect' ? 'flash' : hit === 'miss' ? 'boo' : 'click', ms: 1700 };
+  }
+  if (x.rows.length < CRANE_ROWS && !x.miss) return;
+  const n = craneStars(x);
+  yield { shot: shot('end', { n }), chap: `${t('wo_' + x.id)}, ${o.date()}`, text: t('crn_r' + n, { a: CRANE_STAB[n], ...w }), sound: n ? 'triumph' : 'cheer' };
+})(), true);
+
 // ---------- Löwe Leo ----------
 export const lionFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.lion; if (!x || !lionOpen(s)) return;
@@ -1128,6 +1153,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   })());
   if (e.type === 'wonder' && e.done && e.country === p) return reel((function* (): Script {
     yield { shot: { k: 'scene', kind: 'city' }, text: t('fz_wonder'), ms: 3600 };
+    if (o.s().crane) return; // gefeiert wird nach dem Schlussstein (craneFilm)
     yield { shot: { k: 'podium', host: land(s, p), crowd: 92, war: false }, title: t('wo_' + e.wonder), text: t('fz_wonder2', { c: o.name(p) }), ms: 4800, sound: 'triumph' };
   })());
   return null;
