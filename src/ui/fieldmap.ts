@@ -6,6 +6,7 @@ import { type Post } from './staff';
 import { atWar, enemiesOf } from '../sim';
 import { BLUE, cellsFrame, edge, INK, label, PW, RED, sheet, type Ctx } from './planmap';
 
+const WIDE = 340; // breitester Ausschnitt in Zellen: Russland oder die USA mit Alaska
 const PH = 290, INLAND = 34; // so weit darf die feindliche Hauptstadt vom Strand entfernt sein, um noch ins Bild zu kommen
 const cache = new Map<string, string>();
 function keep(key: string, draw: () => HTMLCanvasElement): string {
@@ -72,16 +73,30 @@ const SIGN: Record<SiteKind, (g: Ctx) => void> = {
 export function foundMap(s: GameState, lang: 'de' | 'en'): string {
   const sites = foundSites(s), p = s.player, own = (s.cities ?? []).filter((c) => s.owner[c.cell] === p);
   return keep(['found', s.scenarioId, p, s.ownerVersion, s.countries[p].capital, lang, own.length, own.filter(isYoung).length, sites.map((x) => x.kind + x.cell).join('.')].join('|'), () => {
-    const cells = [...own.map((c) => c.cell), ...sites.map((x) => x.cell)], { g, cv, pos } = sheet(s, cellsFrame(s.W, s.H, cells, PH), -9, PH);
-    const spots = sites.map((x) => pos(x.cell)), cap = s.countries[p].capital, named: [number, number][] = [...spots];
+    // Hauptstadt und Bauplätze zuerst, dann die Städte, solange das Bild nicht zu weit wird: Ferne Inseln dürfen den Rest nicht hinausschieben
+    const cap = s.countries[p].capital, cells = [cap];
+    const wide = (l: number[]): number => cellsFrame(s.W, s.H, l, PH, Infinity).w, far = (c: number): number => cellDistance(c, cap, s.W);
+    for (const { cell } of sites) if (wide([...cells, cell]) <= WIDE) cells.push(cell);
+    for (const { cell } of [...own].sort((a, b) => far(a.cell) - far(b.cell))) { const w = wide([...cells, cell]); if (w <= WIDE && w <= Math.max(60, wide(cells) * 1.7)) cells.push(cell); }
+    const { g, cv, pos } = sheet(s, cellsFrame(s.W, s.H, cells, PH, WIDE), -9, PH);
+    // Zeichen bleiben im Bild und liegen nicht aufeinander; ein Strich zeigt dann auf den wahren Ort
+    const spots: [number, number][] = [];
+    for (const x of sites) {
+      const [X, Y] = pos(x.cell), put = (a: number, b: number): [number, number] => [Math.max(32, Math.min(PW - 32, X + a)), Math.max(32, Math.min(PH - 32, Y + b))];
+      spots.push([[0, 0], [-56, 0], [56, 0], [0, 56], [0, -56], [-56, 56], [56, 56]].map(([a, b]) => put(a, b)).find(([u, v]) => spots.every(([m, n]) => Math.hypot(m - u, n - v) > 54)) ?? put(0, 0));
+    }
+    const named = spots.map(([x, y]) => [x, y, 26]);
     for (const c of [...own].sort((a, b) => Number(b.cell === cap) - Number(a.cell === cap) || b.pop - a.pop)) {
       const [x, y] = pos(c.cell);
+      if (x < 0 || x > PW || y < 0 || y > PH) continue;
       if (c.cell === cap) star(g, x, y, 12); else { g.fillStyle = isYoung(c) ? '#efe4c6' : INK; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); g.stroke(); }
-      const dy = [30, -16].find((d) => y + d < PH - 10 && y + d > 24 && named.every(([X, Y]) => Math.abs(X - x) > 78 || Math.abs(Y - y - d + 4) > 34));
-      if (dy !== undefined) { label(g, c[lang], x, y + dy, 25); named.push([x, y + dy - 4]); }
+      g.font = '25px Marcellus, Georgia, serif'; // label() rückt Namen am Rand ins Bild, deshalb zählt hier dieselbe Mitte
+      const half = g.measureText(c[lang]).width / 2 + 8, mid = Math.max(half, Math.min(PW - half, x)), dy = [30, -16].find((d) => y + d < PH - 10 && y + d > 24 && named.every(([X, Y, w]) => Math.abs(X - mid) > w + half || Math.abs(Y - y - d + 8) > 34));
+      if (dy !== undefined) { label(g, c[lang], x, y + dy, 25); named.push([mid, y + dy - 8, half]); }
     }
     sites.forEach((x, i) => {
-      const [X, y] = spots[i]; g.save(); g.translate(X, y); g.fillStyle = '#e8ba48'; g.strokeStyle = INK; g.lineWidth = 2.6; g.beginPath(); g.arc(0, 0, 20, 0, 7); g.fill(); g.stroke(); g.setLineDash([5, 5]); g.beginPath(); g.arc(0, 0, 27, 0, 7); g.stroke(); g.setLineDash([]); g.lineWidth = 2.8; SIGN[x.kind](g); g.restore();
+      const [X, y] = spots[i], [u, v] = pos(x.cell); if (Math.hypot(u - X, v - y) > 6) pen(g, [X, y], [u, v], 3, INK, false);
+      g.save(); g.translate(X, y); g.fillStyle = '#e8ba48'; g.strokeStyle = INK; g.lineWidth = 2.6; g.beginPath(); g.arc(0, 0, 20, 0, 7); g.fill(); g.stroke(); g.setLineDash([5, 5]); g.beginPath(); g.arc(0, 0, 27, 0, 7); g.stroke(); g.setLineDash([]); g.lineWidth = 2.8; SIGN[x.kind](g); g.restore();
     });
     edge(g, PH);
     return cv;

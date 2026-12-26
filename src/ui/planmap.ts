@@ -25,10 +25,10 @@ export function planStarts(s: GameState, target: number): number[] {
 }
 
 /** Ausschnitt um eine Menge von Zellen herum, auch über den Kartenrand hinweg. */
-export function cellsFrame(W: number, H: number, cells: number[], ph = PH): Frame {
+export function cellsFrame(W: number, H: number, cells: number[], ph = PH, most = 120): Frame {
   const x0 = (cells[0] ?? 0) % W; let l = 0, r = 0, u = H, d = 0;
   for (const c of cells) { let dx = (c % W) - x0; if (dx > W / 2) dx -= W; else if (dx < -W / 2) dx += W; const y = Math.floor(c / W); l = Math.min(l, dx); r = Math.max(r, dx); u = Math.min(u, y); d = Math.max(d, y); }
-  const w = Math.round(Math.max(26, Math.min(120, Math.max((r - l) * 1.25, ((d - u) * 1.35 * PW) / ph) + 7))), h = Math.round((w * ph) / PW);
+  const w = Math.round(Math.max(26, Math.min(most, Math.max((r - l) * 1.25, ((d - u) * 1.35 * PW) / ph) + 7))), h = Math.round((w * ph) / PW);
   return { x: Math.round(x0 + (l + r) / 2 - w / 2), y: Math.max(0, Math.min(H - h, Math.round((u + d) / 2 - h / 2))), w, h };
 }
 export interface Frame { x: number; y: number; w: number; h: number }
