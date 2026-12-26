@@ -21,13 +21,14 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'saga': return e.how === 'scene';
     case 'finale': return e.how === 'open' || e.how === 'twist';
     case 'demand': return e.how === 'new';
-    case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'egg': case 'gourd': case 'soda': case 'cargo': case 'cave': case 'fair': case 'junction': case 'pancake': case 'heist': case 'penpal': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': return e.how === 'start';
+    case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'egg': case 'gourd': case 'soda': case 'cargo': case 'cave': case 'fair': case 'junction': case 'praline': case 'pancake': case 'heist': case 'penpal': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': return e.how === 'start';
     case 'speech': case 'showdown': case 'need': case 'plot': case 'clash': return ('how' in e ? e.how : e.what) === 'start';
     case 'chance': return e.how === 'open';
     case 'proxy': return e.how === 'foe' || e.how === 'us';
     case 'stray': return e.how === 'start' || e.how === 'again';
     case 'hearts': return e.how === 'protest' || e.how === 'vote';
     case 'feud': return e.how === 'start';
+    case 'giant': return e.how === 'start' || e.how === 'round' || e.how === 'last';
     case 'golden': return e.how === 'ask';
     case 'coup': return e.how === 'start' || e.how === 'night';
     case 'upset': return e.how === 'out' || e.how === 'won';

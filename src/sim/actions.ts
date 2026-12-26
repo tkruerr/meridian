@@ -111,6 +111,7 @@ import { answerCourt } from './courted';
 import { meetPeril } from './peril';
 import { meetDry } from './dry';
 import { meetGavel } from './gavel';
+import { meetGiant } from './giant';
 import { meetPinch } from './pinch';
 import { forgeFx, meetForge, startForge } from './forge';
 import { rouse, setRest } from './rest';
@@ -119,7 +120,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { DryAct, GavelAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -180,6 +181,7 @@ import { cargoGo } from './cargo';
 import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
+import { pralineGo } from './praline';
 import { pancakeGo } from './pancake';
 import { heistGo } from './heist';
 import { penpalGo } from './penpal';
@@ -293,6 +295,7 @@ export type Command =
   | { t: 'penpal'; pick: number } // Antwort auf den Brief von der Front
   | { t: 'heist'; at: number } // Versteck oder Person, -1 abgesagt
   | { t: 'pancake'; at: number } // unter diesem Platz wenden, -1 abgesagt
+  | { t: 'praline'; take: number } // eins bis drei Pralinen, -1 abgelehnt
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
   | { t: 'cave'; act: number } // 1 tiefer, 0 umkehren, -1 abgesagt
@@ -355,6 +358,7 @@ export type Command =
   | { t: 'peril'; act: PerilAct }
   | { t: 'dry'; act: DryAct }
   | { t: 'gavel'; act: GavelAct }
+  | { t: 'giant'; act: GiantAct }
   | { t: 'call'; act: CallAct }
   | { t: 'pinch'; act: PinchAct }
   | { t: 'bubble'; act: BubbleAct }
@@ -481,6 +485,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'penpal': return who === s.player && penpalGo(s, cmd.pick);
     case 'heist': return who === s.player && heistGo(s, cmd.at);
     case 'pancake': return who === s.player && pancakeGo(s, cmd.at);
+    case 'praline': return who === s.player && pralineGo(s, cmd.take);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
     case 'cave': return who === s.player && caveGo(s, cmd.act);
@@ -604,6 +609,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'wedge': return who === s.player && meetWedge(s, cmd.act);
     case 'pinch': return who === s.player && meetPinch(s, cmd.act);
     case 'sue': return who === s.player && sue(s, cmd.target, cmd.kind);
+    case 'giant': return who === s.player && meetGiant(s, cmd.act);
     case 'gavel': return who === s.player && meetGavel(s, cmd.act);
     case 'dry': return who === s.player && meetDry(s, cmd.act);
     case 'call': return who === s.player && meetCall(s, cmd.act);

@@ -19,7 +19,7 @@ export type PlotAct = 'calm' | 'buy' | 'fort' | 'wait';
 const inc = (s: GameState, c: number) => Math.max(0.05, s.stats[c].income);
 /** Ein Bot möchte sich gegen den Spieler zusammentun. `chance`: Wurf aus ai-diplomacy.ts (0…1, kleiner = eher). */
 export function plotJoin(s: GameState, id: number, roll: number, chance: number): void {
-  if (s.finale?.path || (s.pax ?? 0) > s.day || s.coal?.foes) return; // jetzt geht es um die Weltordnung, oder die letzte Koalition kämpft noch
+  if (s.giant || s.finale?.path || (s.pax ?? 0) > s.day || s.coal?.foes) return; // jetzt geht es um die Weltordnung, oder die letzte Koalition kämpft noch
   if (s.plot) {
     if (s.plot.members.length < PLOT_MAX[s.settings.aiSkill ?? 1] && !s.plot.out?.includes(id) && !s.plot.members.includes(id) && roll < chance * JOIN) { s.plot.members.push(id); delete s.plot.quiet; s.events.push({ type: 'plot', what: 'join', country: id }); }
   } else if ((s.plotNext ?? 0) <= s.day && roll < chance) {

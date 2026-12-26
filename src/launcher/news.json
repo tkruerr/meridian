@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-praline",
+    "date": "2026-12-26",
+    "image": "moon",
+    "title": {
+      "de": "Das letzte Praliné: Wer erwischt das Chili?",
+      "en": "The last praline: who gets the chilli?"
+    },
+    "text": {
+      "de": "Nach den Gesprächen stellt dein Gast Pralinen auf den Tisch. Ihr nehmt abwechselnd eine, zwei oder drei, und in der letzten steckt eine Chilischote. Wer sie essen muss, spuckt Feuer. Es gibt einen Trick, mit dem du jede Runde gewinnst. Findest du ihn heraus?",
+      "en": "After the talks your guest puts pralines on the table. You take turns and each take one, two or three, and the last one hides a chilli. Whoever has to eat it breathes fire. There is a trick that wins every round. Can you work it out?"
+    }
+  },
+  {
     "id": "2026-12-26-abenteuer-regale",
     "date": "2026-12-26",
     "image": "parade",
@@ -1245,6 +1258,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-26-bund",
+    "date": "2026-12-26",
+    "image": "fort",
+    "title": {
+      "de": "Alle gegen einen: Deine Nachbarn schließen einen Bund",
+      "en": "All against one: your neighbours form a league"
+    },
+    "text": {
+      "de": "Bist du der Riese in deiner Gegend, war es lange zu ruhig. Jetzt tun sich die Kleinen zusammen und rüsten drei Runden lang gegen dich. Hol sie einzeln auf deine Seite, streue Gerüchte oder zeig ein Manöver. Sind sie am Ende stark genug, kommt das Ultimatum.",
+      "en": "If you were the giant in your region, things used to stay quiet for too long. Now the small ones join forces and arm against you for three rounds. Win them over one by one, spread rumours or hold a manoeuvre. If they are strong enough in the end, an ultimatum arrives."
     }
   },
   {

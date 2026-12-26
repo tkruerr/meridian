@@ -5,12 +5,13 @@
 import { DEMANDS, demandDef, FACTION_FX, FACTIONS } from './faction';
 import { addStab } from './realm';
 import { bump } from './counters';
+import { grim } from './pace';
 import type { Fx } from './mods';
 import { ranking } from './victory';
 import type { CampaignAct, FactionId, GameState, LostAct } from './types';
 import { namesOf } from './units';
 
-export const VOTE_FIRST = 365 * 3, VOTE_EVERY = 365 * 4, CAMPAIGN_DAYS = 75, CAMPAIGN_MOVES = 3;
+export const VOTE_FIRST = 365 * 3, VOTE_EVERY = 365 * 4, CAMPAIGN_DAYS = 75, HOLD_DAYS = 30, CAMPAIGN_MOVES = 3;
 export const WEIGHT: Record<FactionId, number> = { people: 0.4, trade: 0.2, army: 0.2, science: 0.2 };
 export const FOE_PULL = 12, PROMISE_GAIN = 16, TOUR_GAIN = 3, GIFT_GAIN = 10, FLAG_GAIN = 12, FLAG_THREAT = 5, SMEAR_GAIN = 5, SMEAR_ODDS = 0.6;
 export const TOUR_DAYS = 12, GIFT_DAYS_COST = 30, NOISE = 4, STRONG = 57;
@@ -130,6 +131,11 @@ export function voteStep(s: GameState): void {
   if (x?.lost) { if (s.day > x.lost.until) answerLost(s, 'coal'); return; }
   if (x) { if (s.day >= x.on) decide(s); return; }
   if (s.day < s.voteNext! - CAMPAIGN_DAYS || !s.factions) return;
+  if (grim(s)) { // Steht der Feind im Land, wählt niemand: Monat für Monat verschoben, ohne dass es etwas kostet
+    s.voteNext = s.day + CAMPAIGN_DAYS + HOLD_DAYS;
+    if (!s.delayed) { s.delayed = true; s.events.push({ type: 'vote', how: 'hold', v: 0 }); }
+    return;
+  }
   const m = s.factions.mood, f = [...FACTIONS].sort((a, b) => m[a] - m[b] || FACTIONS.indexOf(a) - FACTIONS.indexOf(b))[0], l = namesOf(s.countries[p]);
   s.vote = { on: Math.max(s.voteNext!, s.day + 30), foe: { name: '', f }, plus: {}, all: 0, used: [] };
   s.vote.foe.name = l[Math.floor(roll(s, 0) * l.length)];

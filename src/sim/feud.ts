@@ -6,6 +6,7 @@ import { power } from './ai-diplomacy';
 import { warAppeal, warMotive, seaTargets } from './ai-war';
 import { DEFAULT_PARAMS, paramsOf } from './ai-params';
 import { bump } from './counters';
+import { GIANT_PAUSE, startGiant } from './giant';
 import { addRelation, defendersOf, linked, relation } from './diplomacy';
 import type { Fx } from './mods';
 import { quiet } from './pace';
@@ -38,7 +39,7 @@ function end(s: GameState, how: 'calm' | 'war' | 'stood' | 'off'): void {
   const { foe } = s.feud!;
   delete s.feud;
   s.feudNext = s.day + lull(s);
-  if (how === 'stood') { addStab(s, s.player, FEUD_STOOD); bump(s, 'feuds'); }
+  if (how === 'stood') { s.giantDue = true; addStab(s, s.player, FEUD_STOOD); bump(s, 'feuds'); }
   if (how !== 'off') s.events.push({ type: 'feud', how, foe });
 }
 /** Wer passt? Ein Land in Reichweite, das den Spieler mit etwas mehr Wagemut angreifen würde. */
@@ -79,8 +80,11 @@ export function feudStep(s: GameState): void {
   }
   // Nur echte Ruhe zählt: Nach jedem Krieg beginnt die Frist von vorn
   if (foes.length) { s.feudNext = Math.max(s.feudNext, s.day + Math.round(lull(s) * 0.7)); return; }
-  if (s.day < s.feudNext || s.exile || s.countries[p].overlord >= 0 || s.plot || s.finale?.path || !quiet(s)) return;
+  if (s.day < s.feudNext || s.exile || s.giant || s.countries[p].overlord >= 0 || s.plot || s.finale?.path || !quiet(s)) return;
+  // Erst ein Widersacher, dann der Bund, dann wieder einer: So fordert nicht jahrzehntelang derselbe Nachbar heraus
+  if (s.giantDue && startGiant(s)) { delete s.giantDue; s.feudNext = s.day + GIANT_PAUSE * lull(s); return; }
   const foe = pick(s);
+  if (foe < 0 && startGiant(s)) { s.feudNext = s.day + GIANT_PAUSE * lull(s); return; }
   if (foe < 0) { s.feudNext = s.day + FEUD_RETRY; return; }
   s.feud = { foe, since: s.day, until: s.day + FEUD_DAYS, why: warMotive(s, foe, p) };
   s.events.push({ type: 'feud', how: 'start', foe });
