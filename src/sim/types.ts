@@ -501,6 +501,7 @@ export type GameEvent =
   | { type: 'opening'; wonder: string; id: string }
   | { type: 'wonderLost'; country: number; wonder: string; by: number }
   | { type: 'mine'; r: Res }
+  | { type: 'pactSwap'; by: number; out: number }
   | { type: 'trade'; a: number; b: number; r: number; on: boolean }
   | { type: 'tradeRejected'; from: number; to: number }
   | { type: 'strike'; kind: StrikeKind; by: number; on: number; cell: number; lost: number; shot: boolean }

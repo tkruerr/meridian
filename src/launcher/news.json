@@ -481,6 +481,19 @@
     }
   },
   {
+    "id": "2026-12-26-tausch",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Nimm mich statt ihn!",
+      "en": "Take me instead!"
+    },
+    "text": {
+      "de": "Bisher waren nach dem ersten Jahr fast alle Handelspartner vergeben. Jetzt kündigt ein volles Land für dich seinem schwächsten Partner: ab +25 Beziehung, wenn du reicher bist als der andere, und ab +50 immer. Der Verdrängte nimmt es euch beiden übel.",
+      "en": "Until now almost every trade partner was taken after the first year. Now a country with no room left drops its weakest partner for you: from relations of +25 if you are richer than the other one, and from +50 always. The one pushed out holds it against both of you."
+    }
+  },
+  {
     "id": "2026-12-26-startkasse",
     "date": "2026-12-26",
     "image": "port",
