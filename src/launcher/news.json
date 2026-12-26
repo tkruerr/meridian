@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-26-weltordnung",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Weltordnung: Das große Finale",
+      "en": "World order: the grand finale"
+    },
+    "text": {
+      "de": "Wer ein Großreich erobert hat, entscheidet jetzt, wie die Welt danach aussieht: der letzte große Krieg gegen ein Weltbündnis, ein Weltfrieden mit zwölf Unterschriften oder die Wirtschaft, an der niemand vorbeikommt. Jeder Weg hat eine Wendung, einen eigenen Schluss und einen Vorteil für immer. Das geht auch in deinem laufenden Spiel. Und Koalitionen kommen nicht mehr in Dauerschleife: Wer eine abwehrt, hat drei Jahre Ruhe, danach versuchen es die anderen mit einer Handelssperre oder bezahlten Aufständen.",
+      "en": "Once you have conquered a great empire, you now decide what the world looks like afterwards: the last great war against a world alliance, a world peace with twelve signatures, or an economy nobody can avoid. Each path has a twist, its own ending and a lasting advantage. It also works in your current game. And coalitions no longer come in an endless loop: beat one and you get three years of calm, after which the others try a trade embargo or paid revolts."
+    }
+  },
+  {
     "id": "2026-12-26-fluessiger",
     "date": "2026-12-26",
     "image": "land",

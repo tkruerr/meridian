@@ -54,7 +54,7 @@ import {
 import { cellDistance, neighbor } from './grid';
 import { NAVAL, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, coldWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
-import type { AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
+import type { FinalePath, AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { sue, type SueKind } from './ways';
 import { setMuster } from './muster';
@@ -136,6 +136,7 @@ import { setOcc } from './occupation';
 import { setAid } from './crisis';
 import { swapMission } from './missions';
 import { deedOf, noteDeed } from './fame';
+import { answerTwist, laterFinale, pushFinale, startFinale } from './finale';
 import { plotAct, type PlotAct } from './plot';
 import { setNeed } from './need';
 import { setCapture } from './capture';
@@ -183,6 +184,7 @@ export type Command =
   | { t: 'wonder'; id: string }
   | { t: 'capture'; id: CaptureId | 'none' }
   | { t: 'plot'; act: PlotAct }
+  | { t: 'finale'; act: FinalePath | 'later' | 'push' | 'pay' | 'refuse' }
   | { t: 'need'; id: NeedId }
   | { t: 'race'; act: RaceAct }
   | { t: 'opening'; id: OpeningId }
@@ -445,6 +447,9 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return setAid(s, who, cmd.level);
     case 'capture':
       return who === s.player && setCapture(s, cmd.id);
+    case 'finale':
+      if (who !== s.player) return false;
+      return cmd.act === 'later' ? laterFinale(s) : cmd.act === 'push' ? pushFinale(s) : cmd.act === 'pay' || cmd.act === 'refuse' ? answerTwist(s, cmd.act === 'pay') : startFinale(s, cmd.act);
     case 'plot':
       return who === s.player && plotAct(s, cmd.act);
     case 'need':
