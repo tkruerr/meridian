@@ -3,11 +3,11 @@
 import type { SlipId } from '../sim';
 
 type Ctx = CanvasRenderingContext2D;
-const oval = (c: Ctx, f: string, x: number, y: number, a: number, b = a, r = 0): void => { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, a, b, r, 0, 7); c.fill(); };
-const box = (c: Ctx, f: string, x: number, y: number, w: number, h: number, r = 3): void => { c.fillStyle = f; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
-const line = (c: Ctx, f: string, w: number, ...p: number[]): void => { c.strokeStyle = f; c.lineWidth = w; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); };
-const glow = (c: Ctx, f: string, x: number, y: number, r: number): void => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, f); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); };
-const ease = (t: number, a: number, b: number): number => { const q = Math.max(0, Math.min(1, (t - a) / (b - a))); return q * q * (3 - 2 * q); };
+export const oval = (c: Ctx, f: string, x: number, y: number, a: number, b = a, r = 0): void => { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, a, b, r, 0, 7); c.fill(); };
+export const box = (c: Ctx, f: string, x: number, y: number, w: number, h: number, r = 3): void => { c.fillStyle = f; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
+export const line = (c: Ctx, f: string, w: number, ...p: number[]): void => { c.strokeStyle = f; c.lineWidth = w; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); };
+export const glow = (c: Ctx, f: string, x: number, y: number, r: number): void => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, f); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); };
+export const ease = (t: number, a: number, b: number): number => { const q = Math.max(0, Math.min(1, (t - a) / (b - a))); return q * q * (3 - 2 * q); };
 const IVORY = '#f4ead2', INK = '#101a2e', GOLD = '#e6b93f', RED = '#e8583f';
 
 const ART: Record<SlipId, (c: Ctx, t: number, mood: number) => void> = {
