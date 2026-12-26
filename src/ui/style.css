@@ -1171,3 +1171,4 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 .snug .title header img{display:none}
 /* Startbildschirm: Fenster öffnen sich neben dem Menü statt darüber */
 .broad .titled .saves{left:calc(50% + 190px)}
+.rank li.gap{margin-top:9px}.saves.rank .climb{display:flex;gap:10px;align-items:flex-start;margin:12px 16px;padding:10px 12px;background:rgba(230,185,63,.1);border-left:3px solid var(--gold);line-height:1.4}.saves.rank .climb svg.i{color:var(--gold);width:18px;height:18px;margin-top:2px}
