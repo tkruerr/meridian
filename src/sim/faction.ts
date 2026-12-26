@@ -3,6 +3,7 @@
 // von ihnen eine Forderung: zusagen und liefern, zusagen und brechen oder gleich ablehnen.
 // Auswahl ohne Zufallsstrom der Simulation, damit KI und Kriege unverändert bleiben.
 
+import { labOffer, treeDone } from './lab';
 import { counter } from './counters';
 import type { Fx } from './mods';
 import { quiet } from './pace';
@@ -56,7 +57,7 @@ export function factionTarget(s: GameState, f: FactionId): { value: number; part
     add('courseScience', course === 'science' ? 15 : 0);
     add('research', [-6, 8, 18][k.resBudget ?? 0]);
     add('universities', (22 * levels(s, p, 'university')) / n);
-    add('idle', k.research ? 0 : -10);
+    add('idle', k.research || (treeDone(s, p) && !labOffer(s, p).length) ? 0 : -10);
     add('courseMilitary', course === 'military' ? -8 : 0);
   }
   return { value: Math.max(0, Math.min(100, 50 + parts.reduce((a, x) => a + x.v, 0))), parts };

@@ -1,0 +1,17 @@
+// Durchbrüche: Karte mit drei Ideen der Labore, dieselbe Auswahl steht im Forschungsfenster.
+
+import { LAB_BY_ID, labCost, labOffer, researchRate } from '../sim';
+import { techHtml, topicHtml } from './art';
+import { t } from './i18n';
+import { fxHtml, fxText, hint, type WinCtx } from './windows';
+
+const days = (c: WinCtx) => Math.max(1, Math.ceil(labCost(c.s, c.s.player) / Math.max(0.01, researchRate(c.s, c.s.player))));
+const btn = (c: WinCtx, id: string) => `<button data-cmd="${c.esc(JSON.stringify({ t: 'research', id }))}">${techHtml(id)}<span>${c.esc(t('tech_' + id))}<small>${c.esc(t('xt_' + id))}</small><small>${fxHtml(LAB_BY_ID[id].fx, c)}</small></span></button>`;
+export function labCard(c: WinCtx): string {
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('lab')}<b>${c.esc(t('lab_t'))}</b><p>${c.esc(t('lab_p', { n: days(c) }))}</p><div class="aims">${labOffer(c.s, c.s.player).map((id) => btn(c, id)).join('')}</div></div>`;
+}
+/** Im Forschungsfenster: die Auswahl, solange nichts läuft, und alle bisherigen Durchbrüche. */
+export function labHtml(c: WinCtx): string {
+  const k = c.s.countries[c.s.player], had = k.labs ?? [], list = k.research ? [] : labOffer(c.s, c.s.player);
+  return `${list.length ? `<h3>${c.esc(t('lab_t'))}</h3>${hint(c, t('lab_p', { n: days(c) }))}<div class="aims labs">${list.map((id) => btn(c, id)).join('')}</div>` : ''}${had.length ? `<h3>${c.esc(t('lab_had'))}</h3>${had.map((id) => hint(c, `${t('tech_' + id)}: ${fxText(LAB_BY_ID[id].fx)}`)).join('')}` : ''}`;
+}

@@ -9,6 +9,7 @@ import {
   speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
   type GuestId, type GuestPick, type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
+import { WEST } from '../sim/cold';
 import type { SceneKind } from '../render/scenes';
 import type { Beat, Film, Pick } from './cinema';
 import { castHtml } from './cast';
@@ -507,6 +508,10 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'coal' && e.how === 'broken') return pair(globe(s, p, p, true), t('fv_coal'), pic('parade'), t('bl_coal'), t('bl_coal_s'), 'triumph');
   if (e.type === 'frost' && (e.how === 'start' || e.how === 'won')) return pair(pic('winter'), t('fv_frost_' + e.how), e.how === 'won' ? pic('dawn') : { k: 'topic', kind: 'frost' }, t('bl_fr_' + e.how), t(`bl_fr_${e.how}_s`, { own: o.fmt(e.own ?? 0), foe: o.fmt(e.foe ?? 0) }), e.how === 'won' ? 'cheer' : 'alarm');
   if (e.type === 'cold' && e.how === 'hot' && s.cold) { const [a, b] = s.cold.lead; return pair(globe(s, a, b), t('fv_cold_hot', { a: o.name(a), b: o.name(b) }), pic('air'), t('co_100'), t('ev_co_hot'), 'war', 'alarm'); }
+  if (e.type === 'cold' && e.how === 'brink') return pair({ k: 'topic', kind: 'headline' }, t('fv_cold_brink'), pic('winter'), t('fv_cold_brink_t'), t('ev_co_brink'), 'alarm', 'flash');
+  if (e.type === 'cold' && e.how === 'fall' && e.on >= 0) return pair({ k: 'leave', guest: land(s, e.on) }, t('fv_cold_fall', { c: o.name(e.on) }), pic('dawn'), t('fv_cold_fall_t'), t('ev_co_fall', { b: t(s.countries[e.on].tag === WEST[0] ? 'co_west' : 'co_east') }), e.on === p ? 'loss' : 'triumph');
+  if (e.type === 'strike' && e.kind === 'nuke' && e.shot && (e.by === p || e.on === p)) return pair(globe(s, e.by, e.on), t(e.on === p ? 'fk_in' : 'fk_out', { c: o.name(e.on === p ? e.by : e.on) }), pic('shield'), t('bl_nukeShot', { c: o.name(e.on) }), t(e.on === p ? 'bl_nukeShotUs' : 'bl_nukeShotThem', { c: o.name(e.by) }), e.on === p ? 'cheer' : 'loss', 'alarm');
+  if (e.type === 'ring' && e.how === 'out') return pair({ k: 'topic', kind: 'headline' }, t('fv_ring_out', { c: o.name(e.foe) }), globe(s, e.foe, p), t('bl_rg_out'), t('bl_rg_out_s', { c: o.name(e.foe), m: e.by === undefined ? '' : o.name(e.by) }), 'alarm', 'flash');
   if (e.type === 'cold' && e.how === 'thaw') return pair({ k: 'topic', kind: 'shake' }, t('fv_cold_thaw'), pic('dawn'), t('co_0'), t('ev_co_thaw'), 'cheer'); // s.cold ist hier schon gelöscht
   if (e.type === 'ring' && (e.how === 'strike' || e.how === 'won')) { const n = { c: o.name(e.foe), m: e.by === undefined ? '' : o.name(e.by) }; return pair(e.how === 'strike' ? globe(s, p, e.foe) : { k: 'leave', guest: land(s, e.foe) }, t('fv_ring_' + e.how, n), pic(e.how === 'strike' ? 'air' : 'parade'), t('bl_rg_' + e.how, n), t(`bl_rg_${e.how}_s`, n), e.how === 'strike' ? 'war' : 'triumph'); }
   if (e.type === 'finale' && e.how === 'lost') return pair(stand(true), t('fv_lost'), pic('defeat'), t('bl_fz_lost'), t('bl_fz_lost_s'), 'loss');
@@ -514,6 +519,10 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'polar' && (e.how === 'lost' || e.how === 'fail')) return pair(pic('ice'), t('fv_polar_' + e.how, { c: o.name(e.foe) }), e.how === 'lost' ? globe(s, e.foe, e.foe, true) : { k: 'topic', kind: 'polar' }, t('bl_pl_' + e.how, { c: o.name(e.foe) }), t(`bl_pl_${e.how}_s`, { c: o.name(e.foe) }), 'loss');
   if (e.type === 'league' && e.phase === 'union' && e.by === p) return pair({ k: 'deal', host: land(s, p), guest: land(s, e.country) }, t('fv_union', { c: o.name(e.country) }), pic('parade'), t('bl_union', { c: o.name(e.country) }), t('bl_unionText'), 'triumph');
   if (e.type === 'league' && e.phase === 'found' && leagueOf(s, p) && leagueOf(s, p) === leagueOf(s, e.by)) return pair({ k: 'topic', kind: 'roundtable' }, t('fv_league'), pic('dawn'), t('lgName', { c: o.name(e.by) }), t('bl_league'), 'cheer');
+  if (e.type === 'feud' && (e.how === 'calm' || e.how === 'stood' || (e.how === 'lure' && e.by !== undefined))) {
+    const n = { c: o.name(e.foe), h: e.by === undefined ? '' : o.name(e.by) }, good = e.how !== 'lure';
+    return pair(e.how === 'calm' ? { k: 'topic', kind: 'shake' } : e.how === 'stood' ? { k: 'leave', guest: land(s, e.foe) } : { k: 'deal', host: land(s, e.foe), guest: land(s, e.by!) }, t('fv_feud_' + e.how, n), e.how === 'calm' ? pic('dawn') : e.how === 'stood' ? stand() : globe(s, e.foe, p), t(`fv_feud_${e.how}_t`, n), t('ev_fe_' + e.how, n), good ? 'cheer' : 'alarm');
+  }
   if (e.type === 'fame') return pair({ k: 'topic', kind: 'headline' }, t('fv_fame' + e.lvl), stand(), t('fa_' + e.id), t('ev_fame' + e.lvl, { n: t('fa_' + e.id) }), 'cheer');
   if (e.type === 'nation' && e.crown) return pair({ k: 'topic', kind: 'crown' }, t('fv_crown'), stand(), t('nw_' + e.id), t('fv_crown_s'), 'triumph');
   if (e.type === 'firm' && (e.how === 'top' || e.how === 'bust') && e.kind && e.name) { const n = firmName({ kind: e.kind, name: e.name }); return pair({ k: 'topic', kind: e.how === 'top' ? 'bourse' : 'crash' }, t('fv_firm_' + e.how), { k: 'topic', kind: e.how === 'top' ? 'skycity' : 'broke' }, n, t('ev_fi_' + e.how, { f: n }) + '.', e.how === 'top' ? 'triumph' : 'loss'); }

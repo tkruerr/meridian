@@ -28,7 +28,7 @@ export function eraScores(s: GameState, id: TitleId): Float64Array {
     if (!c.alive) { out[c.id] = -1; continue; }
     if (id === 'power') out[c.id] = st.armyStrength;
     else if (id === 'growth') { const b = s.era?.base[c.id] ?? 0; out[c.id] = st.cells >= MIN_CELLS && b > 0 ? Math.max(0, st.income / b) : -1; }
-    else if (id === 'lore') out[c.id] = (c.techs?.length ?? 0) + (c.research ? 0.99 * (1 - c.research.left / Math.max(1, c.research.total)) : 0);
+    else if (id === 'lore') out[c.id] = (c.techs?.length ?? 0) + (c.labs?.length ?? 0) + (c.research ? 0.99 * (1 - c.research.left / Math.max(1, c.research.total)) : 0);
     else if (id === 'fame') {
       let sum = 0;
       for (const o of s.countries) if (o.alive && o.id !== c.id) sum += Math.max(0, s.relations[c.id * n + o.id]);

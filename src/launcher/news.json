@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-wendepunkte",
+    "date": "2026-12-26",
+    "image": "winter",
+    "title": {
+      "de": "Mehr Wendepunkte als Szene",
+      "en": "More turning points as scenes"
+    },
+    "text": {
+      "de": "Versöhnung mit einem Widersacher, ein abgeworbener Helfer, die Welt am Abgrund, das Ende eines Blocks, ein verratener Plan und eine abgefangene Atomrakete haben jetzt eigene kurze Szenen.",
+      "en": "Making peace with an adversary, a friend bought off, the world on the brink, the end of a bloc, a leaked plan and an intercepted nuclear missile now have short scenes of their own."
+    }
+  },
+  {
     "id": "2026-12-26-tempo",
     "date": "2026-12-26",
     "image": "dawn",
@@ -88,6 +101,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-26-durchbruch",
+    "date": "2026-12-26",
+    "image": "port",
+    "title": {
+      "de": "Durchbrüche: Forschen ohne Ende",
+      "en": "Breakthroughs: research never ends"
+    },
+    "text": {
+      "de": "Ist alles erforscht, geht es jetzt weiter. Deine Labore schlagen dir drei Erfindungen vor: eine fürs Heer, eine für den Wohlstand, eine fürs Volk. Du wählst eine davon, und sie wirkt für immer. Meist hat sie einen kleinen Preis. Tarnkleid, Roboterheer, Schwebebahn, Weltsprache: 15 gibt es, und auch andere Länder erfinden mit.",
+      "en": "When everything is researched, it now goes on. Your labs propose three inventions: one for the army, one for wealth, one for the people. You pick one and it lasts forever, mostly at a small price. Cloaking suit, robot army, hover train, world language: there are 15, and other countries invent too."
     }
   },
   {

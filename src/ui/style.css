@@ -1083,3 +1083,8 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 /* Hilfe: Bildtafel der Kartenzeichen */
 .mapkey{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0 4px}.mapkey li{display:flex;align-items:center;gap:12px;padding:0 10px 0 0;background:var(--navy-2);border:1px solid var(--line);border-radius:3px;overflow:hidden}
 .mapkey img{flex:none;width:80px;height:60px;background:linear-gradient(160deg,#8fa86c,#6f8d5b)}.mapkey b{display:block;font-weight:500}.mapkey small{display:block;line-height:1.3;color:var(--dim)}
+
+/* Durchbrüche im Forschungsfenster nebeneinander */
+.labs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; margin: 8px 0; }
+.labs button { justify-content: flex-start; text-align: left; white-space: normal; }
+.labs .fx { white-space: normal; }
