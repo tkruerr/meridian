@@ -14,7 +14,7 @@ const LOOK: Record<CastId, Look> = {
   voss: { sky: ['#1a1230', '#8a7fb0'], skin: ['#f2d8c4', '#d3b09a'], hair: '#e9e6df', cloth: '#f0ece2', brow: '#9c958a', lips: '#a3202c', w: 12.6 },
   unknown: { sky: ['#0f1a2b', '#26384f'], skin: ['#0b1220', '#0b1220'], hair: '#0b1220', cloth: '#0b1220', brow: '#0b1220', lips: '#0b1220', w: 14 },
 };
-export const castHtml = (id: CastId, cls = ''): string => `<img class="portrait cast ${cls}" alt="" src="${make('cast-' + id, S, S, 2.5, (c) => draw(c, id))}">`;
+export const castHtml = (id: CastId, cls = ''): string => `<img class="portrait cast ${cls}" alt="" src="${make('cast-' + id, S, S, 2.5, (c) => draw(c, id), true)}">`;
 
 const ell = (c: Ctx, x: number, y: number, rx: number, ry: number): void => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); };
 function draw(c: Ctx, id: CastId): void {

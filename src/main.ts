@@ -922,6 +922,7 @@ const OWN_SOUND = new Set(['war', 'recruit', 'recruitKind', 'accept']);
 function runCommand(cmd: Command) {
   hoverKey = '';
   if (s.player < 0 || gameOver) return;
+  sitSeen = null;
   const ok = applyCommand(s, s.player, cmd);
   if (ok) coachDid.add(cmd.t);
   audio.play(ok ? 'click' : 'deny');
@@ -1323,6 +1324,7 @@ function keepInSight(sy: number) {
 }
 
 function moveSelected(cell: number) {
+  sitSeen = null;
   applyCommand(s, s.player, { t: 'move', ids: [...selected], cell });
   if (!s.events.some((e) => e.type === 'noPath')) { coachDid.add('move'); audio.play('move'); view.markTarget(cell); }
   handleEvents(s.events.splice(0));
@@ -1479,6 +1481,7 @@ function setSpeed(v: number) { speed = v; if (v) { lastSpeed = v; pauseNote = ''
 
 function act(a: string, v: number) {
   const p = s.player;
+  sitSeen = null;
   if (helpOpen && ['win', 'saves', 'rank', 'title', 'budget', 'speed', 'pick', 'chal', 'saga', 'news'].includes(a)) closeHelp();
   hoverKey = ''; // Tooltip nach einer Aktion beim nächsten Mausschritt neu aufbauen
   switch (a) {
@@ -2522,7 +2525,17 @@ function warMoves(): { guard: Move | null; strike: Move | null } {
   return moves;
 }
 
+// Die Lage prüft das ganze Land auf Vorschläge. Läuft die Zeit, reicht das einmal je Sekunde; nach jeder Handlung und in der Pause gilt sofort der neue Stand.
+const SIT_MS = 1000;
+let sitSeen: { s: GameState; at: number; key: string; html: string } | null = null;
 function situation(): string {
+  const key = `${s.player}|${lang()}|${s.wars.length}|${log.length}`, now = performance.now();
+  if (speed > 0 && sitSeen && sitSeen.s === s && sitSeen.key === key && now - sitSeen.at < SIT_MS) return sitSeen.html;
+  const html = situationNow();
+  sitSeen = { s, at: now, key, html };
+  return html;
+}
+function situationNow(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
   const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number; raise?: number; fix?: Command[]; deal?: number; look?: number }[] = [...sagaSituation(winCtx()), ...finaleSituation(winCtx()), ...goalSituation(winCtx()), ...warAimSituation(winCtx()), ...feudSituation(winCtx()), ...proxySituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });

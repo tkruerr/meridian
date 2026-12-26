@@ -32,12 +32,15 @@ export interface SaveHeader {
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
-async function pipe(data: Uint8Array | string[], stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
-  const out = new Blob(Array.isArray(data) ? data : [data as BlobPart]).stream().pipeThrough(stream);
+async function pipe(data: Uint8Array | string[], stream: CompressionStream | DecompressionStream, rest?: () => Promise<void> | void): Promise<Uint8Array> {
+  // Stücke wandern einzeln in den Packer, statt vorher zu einem einzigen großen Text zu werden
+  let i = 0;
+  const from = Array.isArray(data) ? new ReadableStream<BufferSource>({ async pull(c) { await rest?.(); if (i < data.length) c.enqueue(enc.encode(data[i++])); else c.close(); } }, { highWaterMark: 0 }) : new Blob([data as BlobPart]).stream();
+  const out = from.pipeThrough(stream);
   return new Uint8Array(await new Response(out).arrayBuffer());
 }
 
-export const gzip = (data: Uint8Array | string[]) => pipe(data, new CompressionStream('gzip'));
+export const gzip = (data: Uint8Array | string[], rest?: () => Promise<void> | void) => pipe(data, new CompressionStream('gzip'), rest);
 export const gunzip = (data: Uint8Array) => pipe(data, new DecompressionStream('gzip'));
 
 async function sha256(data: Uint8Array): Promise<string> {
@@ -56,13 +59,13 @@ function breather(): () => Promise<void> | void {
 
 export async function encodeSave(s: GameState, name: string): Promise<{ header: SaveHeader; bytes: Uint8Array }> {
   // Alles Zustandsabhängige synchron erfassen, bevor gewartet wird: das Spiel läuft beim Autosave weiter.
-  const packing = saveGameParts(s, breather()), saveVersion = s.version;
+  const rest = breather(), packing = saveGameParts(s, rest), saveVersion = s.version;
   const meta = {
     gameDate: dateOf(s),
     scenarioId: s.scenarioId,
     player: s.player >= 0 ? (s.countries[s.player]?.tag ?? null) : null,
   };
-  const payload = await gzip(await packing);
+  const payload = await gzip(await packing, rest);
   const header: SaveHeader = {
     format: FILE_FORMAT,
     saveVersion,
