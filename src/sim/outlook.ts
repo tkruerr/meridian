@@ -6,13 +6,14 @@ import { THREAT_WAR } from './balance';
 import { bestTarget } from './advice';
 import { isReconquest, linked, relation, warJoiners } from './diplomacy';
 import { mods } from './mods';
+import { calmCells, takeable, threatAfter } from './restraint';
 import { hasTruce } from './state';
 import type { GameState } from './types';
 
 /** Ab dieser Übermacht: So viele von zehn Angreifern gewannen Land, so viele verloren mindestens ein Zehntel ihres Landes. */
 export const OUTLOOK: readonly { from: number; win: number; lose: number }[] = [{ from: 2, win: 9, lose: 0 }, { from: 1.3, win: 7, lose: 3 }, { from: 0.9, win: 5, lose: 4 }, { from: 0.6, win: 3, lose: 7 }, { from: 0, win: 1, lose: 9 }];
 export const REAR_ODDS = 1.5; // so viel stärker macht einen Nachbarn im Rücken zur Gefahr
-export interface Outlook { odds: number; level: number; win: number; lose: number; mine: number; theirs: number; helpers: number[]; mate: number; rear: number; days: number; anger: number; easier: number }
+export interface Outlook { odds: number; level: number; win: number; lose: number; mine: number; theirs: number; helpers: number[]; mate: number; rear: number; days: number; anger: number; easier: number; calm: number; land: number; threat: number }
 export function warOutlook(s: GameState, foe: number): Outlook {
   const p = s.player, st = s.stats[p], k = s.countries[p], mate = s.mate && s.mate.on === undefined && s.mate.foe === foe ? s.mate.c : -1;
   const mine = power(s, p) + (mate >= 0 ? power(s, mate) : 0), theirs = Math.max(1, defensePower(s, foe)), odds = mine / theirs;
@@ -20,6 +21,7 @@ export function warOutlook(s: GameState, foe: number): Outlook {
   let rear = -1;
   for (const n of st.neighbors) if (n !== foe && n !== mate && s.countries[n].alive && !helpers.includes(n) && !linked(s, p, n) && !hasTruce(s, p, n) && relation(s, p, n) < 0 && power(s, n) >= REAR_ODDS * power(s, p) && (rear < 0 || power(s, n) > power(s, rear))) rear = n;
   const loss = st.upkeep - st.income, just = isReconquest(s, p, foe) || (s.claims ?? []).some((x) => x.a === p && x.b === foe) || (s.scheme?.foe === foe && s.scheme.done.includes('cause'));
+  const war = just ? 0 : THREAT_WAR, land = Math.max(0, takeable(s, p, foe));
   const easier = level >= 2 ? bestTarget(s, p)?.c ?? -1 : -1;
-  return { odds, level, win: OUTLOOK[level].win, lose: OUTLOOK[level].lose, mine, theirs, helpers, mate, rear, days: loss > 0 ? Math.max(0, Math.floor(k.treasury / loss)) : -1, anger: just ? 0 : Math.round(THREAT_WAR * Math.max(0.2, 1 + mods(s, p).threat)), easier: easier === foe ? -1 : easier };
+  return { odds, level, win: OUTLOOK[level].win, lose: OUTLOOK[level].lose, mine, theirs, helpers, mate, rear, days: loss > 0 ? Math.max(0, Math.floor(k.treasury / loss)) : -1, anger: just ? 0 : Math.round(THREAT_WAR * Math.max(0.2, 1 + mods(s, p).threat)), easier: easier === foe ? -1 : easier, calm: calmCells(s, p, war), land, threat: Math.round(threatAfter(s, p, land, war)) };
 }

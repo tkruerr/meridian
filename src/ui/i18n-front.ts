@@ -599,6 +599,9 @@ export const deFront = {
   // Das Heer wächst mit dem Reich
   hm_war: 'Dein Land kann sich im Krieg mehr Truppen leisten. Hier klicken und {{n}} Armeen aufstellen ({{what}}, {{g}} Gold, danach {{u}} Gold am Tag).', hm_war1: 'Dein Land kann sich im Krieg mehr Truppen leisten. Hier klicken und eine Armee aufstellen ({{what}}, {{g}} Gold, danach {{u}} Gold am Tag).',
   hm_peace: 'Dein Reich ist gewachsen, dein Heer nicht. Hier klicken und {{n}} Armeen aufstellen ({{what}}, {{g}} Gold, danach {{u}} Gold am Tag).',
+  // Maß halten: Wie viel Eroberung verträgt die Welt?
+  mh_part: 'Nimm höchstens etwa {{n}} von {{all}} Feldern, sonst greift dich eine Koalition an (Bedrohung bis {{v}}).', mh_none: 'Die Welt fürchtet dich schon jetzt. Jedes weitere Land bringt eine Koalition gegen dich auf (Bedrohung bis {{v}}).',
+  mh_sit: 'Nach etwa {{n}} weiteren Feldern bildet sich eine Koalition gegen dich (Bedrohung {{v}} von {{max}}). Schließ rechtzeitig Frieden mit {{c}}.', ripe_threat: 'Noch mehr Eroberungen bringen eine Koalition gegen dich auf.',
 };
 
 export const enFront: typeof deFront = {
@@ -1196,4 +1199,6 @@ export const enFront: typeof deFront = {
   dp_work_goal: 'Worked on the ambition “{{what}}”',
   hm_war: 'Your country can afford more troops for this war. Click here to raise {{n}} armies ({{what}}, {{g}} gold, then {{u}} gold a day).', hm_war1: 'Your country can afford more troops for this war. Click here to raise one army ({{what}}, {{g}} gold, then {{u}} gold a day).',
   hm_peace: 'Your country has grown, your army has not. Click here to raise {{n}} armies ({{what}}, {{g}} gold, then {{u}} gold a day).',
+  mh_part: 'Take no more than about {{n}} of {{all}} tiles, or a coalition will attack you (threat up to {{v}}).', mh_none: 'The world already fears you. Any more land will bring a coalition against you (threat up to {{v}}).',
+  mh_sit: 'After about {{n}} more tiles a coalition will form against you (threat {{v}} of {{max}}). Make peace with {{c}} in time.', ripe_threat: 'More conquests would bring a coalition against you.',
 };
