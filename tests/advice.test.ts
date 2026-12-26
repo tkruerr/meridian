@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, enemiesOf, tick } from '../src/sim';
-import { RISK_ODDS, bestBuild, bestPact, neighborRisk } from '../src/sim';
+import { RISK_ODDS, bestBuild, bestGrowth, bestPact, investCost, neighborRisk } from '../src/sim';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 it('Ausbau und Abkommen lassen sich so ausführen, wie sie vorgeschlagen werden', () => {
@@ -39,4 +39,19 @@ it('Gefahr aus der Nachbarschaft: nur im Frieden, und der Rat lässt sich ausfü
   }
   expect(armies).toBeGreaterThan(0);
   expect(allies).toBeGreaterThan(0);
+});
+it('Der Wirtschaftstipp nennt, was je Gold am meisten bringt, und sagt, wie lange man dafür spart', () => {
+  const s = createGame(buildScenario(read('modern'), read('modern-extras')), 3), p = (s.player = s.countries.findIndex((c) => c.tag === 'POL')), k = s.countries[p];
+  tick(s);
+  k.treasury = 1e6;
+  const a = bestGrowth(s, p)!;
+  expect(a.id).toBe('invest');
+  expect(a.days).toBe(0);
+  expect(a.cmds.every((c) => applyCommand(s, p, c))).toBe(true);
+  expect(bestGrowth(s, p)!.id).not.toBe('invest'); // der nächste Ausbau ist noch gesperrt
+  delete k.nextInvest; k.invested = 0;
+  k.treasury = investCost(s, p) * 0.9;
+  const b = bestGrowth(s, p)!;
+  expect(b.cost > k.treasury ? b.days > 0 : b.days === 0).toBe(true);
+  expect(bestGrowth(s, p, 1e9)).toBe(null); // unerreichbar: kein Tipp
 });

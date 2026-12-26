@@ -1,15 +1,16 @@
 // Konkrete Vorschläge für „Lage“: welcher Ausbau in welcher Stadt, welches Abkommen mit wem.
 
 import { farArmies } from './garrison';
-import { canDeclareWar } from './actions';
+import { canDeclareWar, investCost, type Command } from './actions';
 import { defensePower, power, resistance } from './ai-diplomacy';
-import { ARMY_SIZE, THREAT_WAR } from './balance';
-import { MAX_LEVEL, buildBlock, buildCost, citiesOf } from './cities';
+import { ARMY_SIZE, INVEST_GAIN, PROJECT_REFORM_ADMIN, PROJECT_TRADE_GAIN, THREAT_WAR } from './balance';
+import { FULL, MAX_LEVEL, buildBlock, buildCost, citiesOf } from './cities';
 import { allianceAnswer, allied, canAlly, linked, warJoiners } from './diplomacy';
 import { cellDistance } from './grid';
 import { musterRoom } from './muster';
 import { calmCells, takeable } from './restraint';
-import { enemiesOf, hasTruce } from './state';
+import { projectCost } from './projects';
+import { adminShare, enemiesOf, hasTruce } from './state';
 import { pactBlock, pactSwap, pactSlots, pactsOf } from './trade';
 import type { BuildingId, GameState } from './types';
 
@@ -20,6 +21,29 @@ export function bestBuild(s: GameState, p: number): { city: number; b: BuildingI
     if (buildBlock(s, p, i, b) !== '') continue;
     const v = Math.sqrt(s.cities![i].pop) * (MAX_LEVEL + 1 - (s.cities![i].b[b] ?? 0)) * (b === 'factory' ? 1.2 : 1);
     if (v > top) { top = v; best = { city: i, b, cost: buildCost(s, p, i, b) }; }
+  }
+  return best;
+}
+export const GROW_SAVE = 200, GROW_WAIT = 400, GROW_STUDY = 0.2; // so viele Tage lohnt es sich höchstens zu sparen; nach GROW_WAIT Tagen zählt ein Vorhaben nur noch halb; Wert einer Universität gegenüber einer Fabrik mit gleichem Ausbau
+export interface Growth { id: 'invest' | 'project' | 'build'; what: string; cost: number; gain: number; days: number; cmds: Command[] }
+/** Was bringt der Wirtschaft je Goldstück am meisten? Vergleicht „Wirtschaft ausbauen“, Großprojekte und Bauten in den Städten. days: so lange muss
+ *  das Land noch sparen (0: sofort bezahlbar). keep: Reserve, die liegen bleibt. Was zu lange dauert, bleibt weg. */
+export function bestGrowth(s: GameState, p: number, keep = 0): Growth | null {
+  const k = s.countries[p], st = s.stats[p], inc = Math.max(0.05, st.income), core = 1 - st.occupied / Math.max(1, st.cells), net = st.income - st.upkeep;
+  if (!s.cities || !k?.alive) return null;
+  let best: Growth | null = null, top = 0;
+  const offer = (id: Growth['id'], what: string, gain: number, cost: number, cmds: Command[]) => {
+    const miss = cost + keep - k.treasury, days = miss <= 0 ? 0 : net > 0 ? Math.ceil(miss / net) : Infinity;
+    const v = gain / cost / (1 + days / GROW_WAIT);
+    if (gain > 0 && days <= GROW_SAVE && v > top) { top = v; best = { id, what, cost, gain: gain * inc, days, cmds }; }
+  };
+  if ((k.nextInvest ?? 0) <= s.day + 30) offer('invest', '', INVEST_GAIN * core, investCost(s, p), [{ t: 'invest' }]);
+  if (!k.building) for (const x of ['trade', 'reform'] as const) if (!k.projects?.includes(x)) offer('project', x, x === 'trade' ? PROJECT_TRADE_GAIN * core : (1 - PROJECT_REFORM_ADMIN) * adminShare(s, p), projectCost(s, p), [{ t: 'build', project: x }]);
+  const list = citiesOf(s, p), n = Math.max(1, list.length) * MAX_LEVEL;
+  for (const b of ['factory', 'university', 'port'] as const) {
+    let pick = -1, v = Infinity; // niedrigste Stufe zuerst, dann die größte Stadt
+    for (const i of list) { const lvl = s.cities[i].b[b] ?? 0, w = lvl * 1e6 - s.cities[i].pop; if (w < v && ['', 'gold'].includes(buildBlock(s, p, i, b))) { v = w; pick = i; } }
+    if (pick >= 0) offer('build', b, (b === 'university' ? GROW_STUDY : FULL[b]) / n, buildCost(s, p, pick, b), [{ t: 'city', city: pick, b }]);
   }
   return best;
 }

@@ -26,6 +26,7 @@ it('setzt Artikel nach Fall und Geschlecht', () => {
     ['USA erklärt dir den Krieg: Es hält dich für leichte Beute', 'Die USA erklären dir den Krieg: Sie halten dich für leichte Beute'],
     ['<b>Niederlande</b> ist gekränkt und zieht sein Angebot zurück. Iran ist dabei', '<b>Die Niederlande</b> sind gekränkt und ziehen ihr Angebot zurück. Der Iran ist dabei'],
     ['Philippinen liefert Öl und will Gold', 'Die Philippinen liefern Öl und wollen Gold'],
+    ['Niederlande wollte die Spiele ausrichten und kann nicht mehr', 'Die Niederlande wollten die Spiele ausrichten und können nicht mehr'],
     ['Partner: USA und Iran', 'Partner: USA und Iran'],
     ['<b>Niederlande</b> ist fast pleite und bietet dir Land an. Polen bietet mit', '<b>Die Niederlande</b> sind fast pleite und bieten dir Land an. Polen bietet mit'],
     ['Ringen mit Niederlande um Einfluss', 'Ringen mit den Niederlanden um Einfluss'],
@@ -40,7 +41,7 @@ it('kennt die Mehrzahl aller Verben hinter Ländernamen', () => {
   const missing = new Set<string>();
   for (const f of fs.readdirSync('src/ui').filter((x) => /^i18n.*\.ts$/.test(x))) {
     const de = fs.readFileSync(`src/ui/${f}`, 'utf8');
-    for (const m of de.matchAll(/(?:'|[.!?:] )\{\{(?:c|a|by|from|foe|country|ally)\}\}(?:<[^>]+>)* (\p{Ll}+(?:t|ß|will|kann|muss|mag))(?!\p{L})/gu)) if (!pluralVerb(m[1]) && !NO_VERB.has(m[1])) missing.add(m[1]);
+    for (const m of de.matchAll(/(?:'|[.!?:] )\{\{(?:c|a|by|from|foe|country|ally)\}\}(?:<[^>]+>)* (\p{Ll}+(?:t|ß|te|war|will|kann|muss|mag))(?!\p{L})/gu)) if (!pluralVerb(m[1]) && !NO_VERB.has(m[1])) missing.add(m[1]);
   }
   expect([...missing]).toEqual([]);
 });

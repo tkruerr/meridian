@@ -6,8 +6,8 @@
 import { courtCost, courtOpen } from './courted';
 import { bestLab, labOpen } from './lab';
 import { DEFAULT_PARAMS } from './ai-params';
-import { applyCommand, canInvest, canRally, investCost, rallyCost, type Command } from './actions';
-import { bestBuild, bestPact, neighborRisk } from './advice';
+import { applyCommand, canRally, rallyCost, type Command } from './actions';
+import { bestGrowth, bestPact, neighborRisk, type Growth } from './advice';
 import { afterBlock, afterCost, afterOpen } from './aftermath';
 import { answerGold, answerOpen, answersFor } from './answer';
 import { ferryOpen } from './ferry';
@@ -92,21 +92,23 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (captureOpen(s)) yield ['capture', [...when(has(s, mercyCost(s)), 'mercy', { t: 'capture', id: 'mercy' }), ['none', { t: 'capture', id: 'none' }]]];
   }
 }
+/** Worauf der Wirtschaftsminister hinarbeitet; im Krieg geht alles Gold ans Heer. */
+const growPlan = (s: GameState): Growth | null => enemiesOf(s, s.player).length ? null : bestGrowth(s, s.player, DEPUTY_RESERVE * Math.max(0.05, s.stats[s.player].income));
 type Job = [act: string, cmds: Command[], cost: number, what?: string, c?: number];
 /** Der Alltag eines Bereichs: Was ein Minister von sich aus anpackt, das Dringende zuerst. */
 function* chores(s: GameState, area: DeputyArea): Generator<Job> {
   const p = s.player, k = s.countries[p], st = s.stats[p], loss = k.treasury < 0 || st.upkeep >= 0.85 * st.income, peace = !enemiesOf(s, p).length;
   if (area === 'eco') {
-    const buy = buyRemedy(s, p), purse = loss ? purseRemedy(s, p) : null, pact = bestPact(s, p), build = bestBuild(s, p), loan = bestSpend(s, p, ['loan']);
+    const buy = buyRemedy(s, p), purse = loss ? purseRemedy(s, p) : null, pact = bestPact(s, p), grow = growPlan(s), loan = grow ? null : bestSpend(s, p, ['loan']);
     if (buy) yield ['buy', buy.cmds, 0];
     else { const mine = mineRemedy(s, p); if (mine) yield ['mine', mine.cmds, mine.cost]; }
     if (purse?.id === 'raise') yield ['tax', purse.cmds, 0];
     if (pact >= 0) yield ['pact', [{ t: 'pact', target: pact }], 0];
-    if (build) yield ['build', [{ t: 'city', city: build.city, b: build.b }], build.cost, 'b_' + build.b];
-    if (peace && canInvest(s, p)) yield ['invest', [{ t: 'invest' }], investCost(s, p)];
+    // Das Lohnendste zuerst: Reicht das Gold noch nicht, wird darauf gespart statt es für Kleines auszugeben
+    if (grow && !grow.days) yield [grow.id, grow.cmds, grow.cost, grow.id === 'build' ? 'b_' + grow.what : grow.id === 'project' ? 'proj_' + grow.what : undefined];
     if (loan) yield ['loan', loan.cmds, loan.cost];
   } else if (area === 'science') {
-    const id = techCounsel(s)?.id, x = bestSpend(s, p, ['research', 'project', 'wonder']);
+    const id = techCounsel(s)?.id, x = bestSpend(s, p, deputyOn(s, 'eco') && growPlan(s) ? ['research'] : ['research', 'project', 'wonder']);
     const lab = labOpen(s) ? bestLab(s, p, DEFAULT_PARAMS, 0.4) : undefined;
     if (lab) yield ['study', [{ t: 'research', id: lab }], 0, 'tech_' + lab];
     if (id) yield ['study', [{ t: 'research', id, after: true }], 0, 'tech_' + id];
