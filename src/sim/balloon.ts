@@ -8,7 +8,7 @@ import { addStab } from './realm';
 import { atWar } from './state';
 import type { BalloonRace, GameState } from './types';
 
-export const AIR_COLS = 14, AIR_ROWS = 3, AIR_FIRST = 560, AIR_GAP = 580, AIR_SPREAD = 200, AIR_DAYS = 20, AIR_STAB = [0, 1, 2, 3] as const, AIR_REL = 8;
+export const AIR_COLS = 14, AIR_ROWS = 3, AIR_FIRST = 500, AIR_GAP = 580, AIR_SPREAD = 200, AIR_DAYS = 20, AIR_STAB = [0, 1, 2, 3] as const, AIR_REL = 8;
 type At = readonly [number, number];
 const frac = (a: number, b: number): number => { let h = Math.imul(a + 0x5e3, 0x9e3779b1) ^ Math.imul(b + 0xb29, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); h = Math.imul(h ^ (h >>> 13), 0x27d4eb2f); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /** Wohin man in einer Runde kommt: Spalte und Höhe (0 oben) nach dem Treiben. */
@@ -37,7 +37,7 @@ export const airDone = (x: Pick<BalloonRace, 'me' | 'them'>): boolean => x.me[0]
 /** 3: schnellster Weg, 2: gewonnen, 1: gleichauf im Ziel, 0: der Gegner war schneller */
 export const airStars = (x: BalloonRace): number => (x.me[0] < AIR_COLS - 1 ? 0 : x.them[0] >= AIR_COLS - 1 ? 1 : x.n <= x.par ? 3 : 2);
 export function openBalloon(s: GameState, foe: number, seed = s.day * 43 + (s.relSeed ?? 0)): void {
-  began(s);
+  began(s, 'balloon');
   const q = airField(seed); s.balloon = { foe, until: s.day + AIR_DAYS, wind: q.wind, par: q.par, me: [0, 1], them: [0, 1], n: 0 }; s.balloonNext = s.day + AIR_GAP + jitter(s, 191, AIR_SPREAD);
   s.events.push({ type: 'balloon', how: 'start', foe });
 }
@@ -56,6 +56,6 @@ export function airGo(s: GameState, row: number): boolean {
 export function airStep(s: GameState): void {
   const p = s.player;
   if (s.balloon) { if (!airOpen(s) || s.day > s.balloon.until) delete s.balloon; return; }
-  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.balloonNext ?? AIR_FIRST) || s.day % 5 !== 3 || !adventure(s) || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage || s.blaze || s.band || s.fake || s.rat || s.lion) return;
+  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.balloonNext ?? AIR_FIRST) || s.day % 5 !== 3 || !adventure(s, 'balloon') || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage || s.blaze || s.band || s.fake || s.rat || s.lion) return;
   const foe = kickFoe(s); if (foe >= 0) openBalloon(s, foe);
 }

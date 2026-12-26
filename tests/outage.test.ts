@@ -23,5 +23,5 @@ it('Gelöst macht beliebt, verdreht murrt die Stadt', () => {
 });
 it('Eine Firma kostet Gold, und nach der Frist ist es vorbei', () => {
   openOutage(s, 9); k.treasury = 0; expect(turn(-2)).toBe(false); k.treasury = 1e4; const v = outageCost(s); expect(turn(-2)).toBe(true); expect(k.treasury).toBeCloseTo(1e4 - v); expect(s.outage).toBeUndefined();
-  s.day = OUT_FIRST + 3; delete s.outageNext; delete s.asked; delete s.adventure; outageStep(s); expect(s.outage).toBeDefined(); s.day += OUT_DAYS + 1; outageStep(s); expect(s.outage).toBeUndefined();
+  s.day = OUT_FIRST + 3; delete s.outageNext; delete s.asked; delete s.adventure; delete s.tales; outageStep(s); expect(s.outage).toBeDefined(); s.day += OUT_DAYS + 1; outageStep(s); expect(s.outage).toBeUndefined();
 });

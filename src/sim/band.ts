@@ -5,7 +5,7 @@ import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { Band, GameState } from './types';
 
-export const BAND_LENS = [3, 4, 6] as const, BAND_ROUNDS = 3, BAND_MISS = 3, BAND_FIRST = 360, BAND_GAP = 480, BAND_SPREAD = 170, BAND_DAYS = 20;
+export const BAND_LENS = [3, 4, 6] as const, BAND_ROUNDS = 3, BAND_MISS = 3, BAND_FIRST = 340, BAND_GAP = 480, BAND_SPREAD = 170, BAND_DAYS = 20;
 export const BAND_STAB = [0, 0, 1, 3] as const, BAND_MOOD = 6;
 const frac = (a: number, b: number): number => { let h = Math.imul(a + 0x6d3, 0x9e3779b1) ^ Math.imul(b + 0x9f1, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); h = Math.imul(h ^ (h >>> 13), 0x27d4eb2f); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /** Melodie aus vier Instrumenten; nie dreimal dasselbe hintereinander, und in der ersten Runde nie zweimal. */
@@ -17,7 +17,7 @@ export function bandTune(seed: number): number[] {
 export const bandOpen = (s: GameState): boolean => !!s.band && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export const bandPart = (x: Band): number[] => x.tune.slice(0, BAND_LENS[Math.min(x.round, BAND_ROUNDS - 1)]);
 export function openBand(s: GameState, seed = s.day * 19 + (s.relSeed ?? 0)): void {
-  began(s);
+  began(s, 'band');
   s.band = { until: s.day + BAND_DAYS, tune: bandTune(seed), round: 0, pos: 0, miss: 0 };
   s.bandNext = s.day + BAND_GAP + jitter(s, 127, BAND_SPREAD);
   s.events.push({ type: 'band', how: 'start' });
@@ -41,6 +41,6 @@ function finish(s: GameState, n: number): void {
 export function bandStep(s: GameState): void {
   const p = s.player;
   if (s.band) { if (!bandOpen(s) || s.day > s.band.until) delete s.band; return; }
-  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.bandNext ?? BAND_FIRST) || s.day % 5 || !adventure(s) || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage || s.blaze) return;
+  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.bandNext ?? BAND_FIRST) || s.day % 5 || !adventure(s, 'band') || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage || s.blaze) return;
   openBand(s);
 }

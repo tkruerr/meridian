@@ -741,7 +741,7 @@ export interface GameState {
   clash?: { cell: number; foe: number; until: number; field?: FieldId }; // große Schlacht, die auf einen Befehl wartet (clash.ts)
   clashNext?: number;
   askedWas?: number; // die Frage davor, falls ein Minister die heutige beantwortet
-  adventure?: number; // Tag des letzten kleinen Abenteuers (pace.ts)
+  adventure?: number; tales?: string[]; // Tag des letzten kleinen Abenteuers, schon erlebte (pace.ts)
   asked?: number; // Tag der letzten Frage an den Spieler (pace.ts)
   summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number; slip?: SlipId; calm?: SlipAct }; // Gipfeltreffen (summit.ts)
   summitNext?: number;

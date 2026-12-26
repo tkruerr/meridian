@@ -65,10 +65,12 @@ export function forgetAsk(s: GameState, done: readonly GameEvent['type'][]): voi
 export const quiet = (s: GameState): boolean => s.asked === undefined || s.day - s.asked >= ASK_GAPS[rate(s)];
 export const idle = (s: GameState): boolean => s.day - (s.asked ?? 0) >= ASK_IDLES[rate(s)];
 /** Kleine Abenteuer (Elfmeterschießen, Waldbrand, Maulwurf …) haben ihren eigenen Takt: Sonst kämen ihnen Entscheidungen immer zuvor. */
-export const ADV_GAPS = [130, 75, 50] as const;
-export const adventure = (s: GameState): boolean => quiet(s) && !s.events.some((e) => e.type === 'guest' && e.how === 'start') && s.day - (s.adventure ?? 0) >= ADV_GAPS[rate(s)];
+export const ADV_GAPS = [110, 60, 40] as const, ADV_AGAIN = 45;
+/** Darf Abenteuer id jetzt beginnen? Sie warten nach einer Frage etwas kürzer als alles andere, sonst sind Karten jedes Mal schneller. Was der
+ *  Spieler schon kennt, wartet länger: So kommt zuerst, was er noch nie gesehen hat. */
+export const adventure = (s: GameState, id: string): boolean => (s.asked === undefined || s.day - s.asked >= ASK_GAPS[rate(s)] * 0.7) && !s.events.some((e) => e.type === 'guest' && e.how === 'start') && s.day - (s.adventure ?? -15) >= ADV_GAPS[rate(s)] + (s.tales?.includes(id) ? ADV_AGAIN : 0);
 /** Ein Abenteuer beginnt: Danach halten alle anderen Fragen Abstand. */
-export function began(s: GameState): void { s.adventure = s.day; asking(s); }
+export function began(s: GameState, id: string): void { s.adventure = s.day; if (!s.tales?.includes(id)) (s.tales ??= []).push(id); asking(s); }
 /** Sofort vermerken, dass heute gefragt wird: paceStep läuft erst später, und bis dahin käme womöglich eine zweite Frage dazu. */
 export function asking(s: GameState): void {
   if (s.asked === s.day) return;

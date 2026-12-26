@@ -30,7 +30,7 @@ it('Jedes gefälschte Motiv hat seinen Satz auf Deutsch und Englisch', () => {
   const txt = fs.readFileSync('src/ui/i18n-film.ts', 'utf8'); for (let a = 0; a < 3; a++) for (let i = 0; i < FAKE_CELLS; i++) expect(txt.split(`fak_p${a}_${i}:`)).toHaveLength(3);
 });
 it('Kommt von allein, geht nach der Frist und nie am selben Tag wie ein Funkspruch oder Gast', () => {
-  s.day = Math.ceil(FAKE_FIRST / 5) * 5; delete s.fakeNext; delete s.asked; delete s.adventure; s.events.length = 0; expect(adventure(s)).toBe(true);
+  s.day = Math.ceil(FAKE_FIRST / 5) * 5; delete s.fakeNext; delete s.asked; delete s.adventure; s.events.length = 0; expect(adventure(s, 'fake')).toBe(true);
   s.events.push({ type: 'guest', how: 'start', id: 'baker', name: 'Test' }); fakeStep(s); expect(s.fake).toBeUndefined(); s.events.length = 0;
   openCipher(s, (p + 1) % s.countries.length); fakeStep(s); expect(s.fake).toBeUndefined(); delete s.cipher; delete s.asked; s.events.length = 0;
   fakeStep(s); expect(s.fake).toBeDefined(); s.day += FAKE_DAYS + 1; fakeStep(s); expect(s.fake).toBeUndefined();

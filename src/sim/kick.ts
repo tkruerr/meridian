@@ -31,7 +31,7 @@ export function kickOver(m: KickMatch): boolean {
 export function openKick(s: GameState, foe: number): void {
   s.kick = { foe, until: s.day + KICK_DAYS, seed: s.day * 31 + foe + (s.relSeed ?? 0), mine: [], theirs: [] };
   s.kickNext = s.day + KICK_GAP + jitter(s, 97, KICK_SPREAD);
-  began(s);
+  began(s, 'kick');
   s.events.push({ type: 'kick', how: 'start', foe });
 }
 export function kickAt(s: GameState, at: number): boolean {
@@ -58,7 +58,7 @@ export function kickFoe(s: GameState): number {
 export function kickStep(s: GameState): void {
   const p = s.player;
   if (s.kick) { if (!kickOpen(s) || s.day > s.kick.until) delete s.kick; return; }
-  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.kickNext ?? KICK_FIRST) || s.day % 5 !== 1 || !adventure(s) || s.dilemma || s.summit || s.showdown || s.speech || s.mole || enemiesOf(s, p).length) return;
+  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.kickNext ?? KICK_FIRST) || s.day % 5 !== 1 || !adventure(s, 'kick') || s.dilemma || s.summit || s.showdown || s.speech || s.mole || enemiesOf(s, p).length) return;
   const foe = kickFoe(s);
   if (foe >= 0) openKick(s, foe);
 }
