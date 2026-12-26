@@ -410,7 +410,7 @@ const finger = typeof matchMedia === 'function' && touchUI();
 /** Prozentzeichen bleiben per geschütztem Leerzeichen bei ihrer Zahl. */
 export const t = (k: string, o?: Record<string, unknown>): string => {
   let x = (i18next.t(k, o ?? {}) as string).replace(/(\d|\}) %/g, `$1${percent()}`);
-  if (o) x = x.replace(/\b(Tsd|Mio|Mrd)\.\.(?!\.)/g, '$1.'); // Abkürzung am Satzende: ein Punkt genügt
+  if (o) x = x.replace(/\b(Tsd|Mio|Mrd)\.\.(?!\.)/g, '$1.').replace(/(\d) (?=(?:Tsd|Mio|Mrd)\.)/g, '$1\u00a0'); // Abkürzung am Satzende: ein Punkt genügt; „36 Tsd.“ bleibt in einer Zeile
   if (finger) x = tapWords(x);
   if (LONG.test(x)) x = longDays(x);
   return o && i18next.language !== 'en' ? withArticles(x) : x;

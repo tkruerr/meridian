@@ -229,9 +229,9 @@ const esc = (v: unknown) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCode
 const fmt = (v: number) => {
   const a = Math.abs(v);
   const loc = lang() === 'de' ? 'de-DE' : 'en-US';
-  if (a >= 1e9) return (v / 1e9).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang() === 'de' ? ' Mrd.' : 'B');
-  if (a >= 1e6) return (v / 1e6).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang() === 'de' ? ' Mio.' : 'M');
-  if (a >= 1e4) return Math.round(v / 1e3).toLocaleString(loc) + (lang() === 'de' ? ' Tsd.' : 'k');
+  if (a >= 1e9) return (v / 1e9).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang() === 'de' ? '\u00a0Mrd.' : 'B');
+  if (a >= 1e6) return (v / 1e6).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang() === 'de' ? '\u00a0Mio.' : 'M');
+  if (a >= 1e4) return Math.round(v / 1e3).toLocaleString(loc) + (lang() === 'de' ? '\u00a0Tsd.' : 'k');
   return v.toLocaleString(loc, { maximumFractionDigits: a < 1 ? 2 : a < 10 ? 1 : 0 });
 };
 /** Spieldatum in der Landessprache: 11.03.2026 bzw. Mar 11, 2026. */
