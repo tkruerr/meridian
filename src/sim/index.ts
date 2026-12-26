@@ -136,3 +136,4 @@ export * from './advice';
 export * from './remedy';
 export * from './friends';
 export * from './mate';
+export * from './outlook';

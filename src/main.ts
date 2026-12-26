@@ -38,6 +38,7 @@ import { bestSpend, buyRemedy, calmRemedy, purseRemedy } from './sim';
 import { lineKey, pickLines, unhushed } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
+import { councilCard } from './ui/outlook';
 import { mateCard } from './ui/mate';
 import { schemeSituation } from './ui/warplan';
 import { deputyText } from './ui/deputy';
@@ -167,6 +168,7 @@ let newBest = false;
 // sonst verschwindet der Knopf zwischen Drücken und Loslassen und der Klick geht verloren.
 let uiHeld = false;
 let pending: '' | 'dynamic' | 'full' = '';
+let warAsk = -1; // Land, über dessen Angriff der Kriegsrat gerade berät
 let pendingYield = -1; // Land, dem wir uns nach dem zweiten Klick unterwerfen
 type OfferKind = 'peace' | 'vassal' | 'alliance' | 'tribute';
 let offers: { from: number; kind: OfferKind }[] = [];
@@ -1302,7 +1304,7 @@ function act(a: string, v: number) {
     case 'save': void saveNow(); return;
     case 'import': fileInput.click(); return;
     case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); view.invalidate(); renderSound(); break;
-    case 'warPlan': win = 'military'; savesOpen = false; rankOpen = false; break;
+    case 'warPlan': if (warAsk >= 0) { view.selectedCountry = warAsk; warAsk = -1; } win = 'military'; savesOpen = false; rankOpen = false; break;
     case 'tradeWar': win = 'trade'; savesOpen = false; rankOpen = false; break;
     case 'jump': { const b = ui.querySelector('.winbody'), h = b?.querySelectorAll('h3')[v]; if (b && h) b.scrollTop += h.getBoundingClientRect().top - b.getBoundingClientRect().top - 10; markJump(); return; }
     case 'page': { render(); const b = ui.querySelector('.winbody'); if (b) b.scrollTop = 0; return; }
@@ -1383,7 +1385,13 @@ function act(a: string, v: number) {
     case 'yieldAsk': pendingYield = v; break;
     case 'submit': applyCommand(s, p, { t: 'acceptPeace', target: v, terms: 'vassal' }); dropOffers(v); view.invalidate(); break;
     case 'independence': applyCommand(s, p, { t: 'independence' }); view.invalidate(); break;
-    case 'war': applyCommand(s, p, { t: 'declareWar', target: v }); view.invalidate(); break;
+    case 'war': // erst berät der Kriegsrat
+      if (s.cities) { warAsk = v; if (matchMedia('(max-width:640px)').matches) { win = ''; view.selectedCountry = -1; } }
+      else { applyCommand(s, p, { t: 'declareWar', target: v }); view.invalidate(); }
+      break;
+    case 'warGo': warAsk = -1; applyCommand(s, p, { t: 'declareWar', target: v }); view.invalidate(); break;
+    case 'warNo': warAsk = -1; break;
+    case 'warEasier': warAsk = -1; view.selectedCountry = v; view.invalidate(); showPick(v); break;
     case 'peace': applyCommand(s, p, { t: 'offerPeace', target: v }); break;
     case 'guarantee': applyCommand(s, p, { t: 'guarantee', target: v }); break;
     case 'unguarantee': applyCommand(s, p, { t: 'revokeGuarantee', target: v }); break;
@@ -1497,7 +1505,9 @@ function render() {
     for (const d of s.tributeDemands ?? []) if (d.to === s.player) addOffer(d.from, 'tribute');
     if (s.player >= 0) offers = offers.filter((x) => (x.kind === 'alliance' ? canAlly(s, s.player, x.from) && allianceAnswer(s, x.from, s.player).ok : false) || (x.kind === 'tribute' ? (s.tributeDemands ?? []).some((d) => d.from === x.from && d.to === s.player) : atWar(s, s.player, x.from) && (x.kind !== 'vassal' || canVassalize(s, x.from, s.player))));
     const o = offers[0];
-    if (o && !gameOver) {
+    if (warAsk >= 0 && (gameOver || s.player < 0 || !canDeclareWar(s, s.player, warAsk))) warAsk = -1;
+    if (warAsk >= 0) card = councilCard(winCtx(), warAsk);
+    else if (o && !gameOver) {
       const msg = o.kind === 'alliance' ? 'offerAlliance' : o.kind === 'vassal' ? 'offerVassal' : o.kind === 'tribute' ? 'offerTribute' : 'offer';
       const yes = o.kind === 'alliance' ? 'ally' : o.kind === 'vassal' ? 'submit' : o.kind === 'tribute' ? 'payTribute' : 'accept';
       const deal = o.kind === 'peace' && s.cities ? offeredDeal(s, o.from) : null, more = !!deal && deal.by === s.player && canAskMore(s, o.from, deal.list);

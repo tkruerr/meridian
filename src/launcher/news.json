@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-kriegsrat",
+    "date": "2026-12-26",
+    "image": "fort",
+    "title": {
+      "de": "Der Kriegsrat warnt dich",
+      "en": "The war council warns you"
+    },
+    "text": {
+      "de": "Vor jeder Kriegserklärung siehst du jetzt, wie deine Chancen stehen, wer dem Gegner hilft, wer dir in den Rücken fallen könnte und ob dein Gold reicht. Die Aussichten stammen aus vielen Probekriegen. Ist der Angriff zu gefährlich, nennt der Rat ein leichteres Ziel.",
+      "en": "Before every declaration of war you now see your chances, who will help the enemy, who might attack you from behind and whether your gold will last. The prospects come from many test wars. If the attack is too risky, the council names an easier target."
+    }
+  },
+  {
     "id": "2026-12-25-mitstreiter",
     "date": "2026-12-25",
     "image": "land",
