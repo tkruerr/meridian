@@ -21,14 +21,14 @@ export interface CityLook { snow?: boolean; fire?: boolean; siege?: boolean }
 export function cityView(c: City, coastal: boolean, name: string, look: CityLook = {}): string {
   const lv = (b: BuildingId) => c.b[b] ?? 0;
   const key = `stadt${c.cell}:${Math.round(Math.sqrt(c.pop) / 6)}:${coastal}:${(['factory', 'barracks', 'fort', 'university', 'port', 'airbase'] as const).map(lv).join('')}${c.job ? 'b' : ''}${look.snow ? 's' : ''}${look.fire ? 'f' : ''}${look.siege ? 'b!' : ''}`;
-  return `<img class="cityview" alt="${name}" src="${make(key, W, H, 2, (g) => draw(g, c, coastal, lv, look))}">`;
+  return `<img class="cityview" alt="${name}" src="${make(key, W, H, 2, (g) => draw(g, c, coastal, lv, look), true)}">`;
 }
 
 /** Kleines Bild der Innenstadt für die Städteliste. */
 export function cityThumb(c: City, coastal: boolean, look: CityLook = {}): string {
   const lv = (b: BuildingId) => c.b[b] ?? 0;
   const key = `klein${c.cell}:${Math.round(Math.sqrt(c.pop) / 6)}:${coastal}:${lv('factory')}${lv('university')}${lv('fort')}${look.snow ? 's' : ''}`;
-  return `<img class="art" alt="" src="${make(key, 190, 110, 1.4, (g) => { g.translate(-235, -10); draw(g, c, coastal, lv, look); })}">`;
+  return `<img class="art" alt="" src="${make(key, 190, 110, 1.4, (g) => { g.translate(-235, -10); draw(g, c, coastal, lv, look); }, true)}">`;
 }
 
 function draw(g: Ctx, city: City, coastal: boolean, lv: (b: BuildingId) => number, { snow, fire, siege }: CityLook): void {
@@ -57,13 +57,14 @@ function draw(g: Ctx, city: City, coastal: boolean, lv: (b: BuildingId) => numbe
   // Boden, bei Hafenstädten rechts Wasser
   const shore = coastal ? 520 : W + 40;
   g.fillStyle = INK; g.fillRect(0, G, shore, H);
-  if (snow) { const ice = g.createLinearGradient(0, G, 0, H); ice.addColorStop(0, SNOW); ice.addColorStop(1, '#7f8fae'); g.fillStyle = ice; g.fillRect(0, G, coastal ? shore - 30 : shore, H); }
   if (coastal) {
     const sea = g.createLinearGradient(0, G - 2, 0, H); sea.addColorStop(0, '#3a7083'); sea.addColorStop(1, '#0a1f2e');
     g.fillStyle = sea; g.fillRect(shore - 14, G - 2, W, H);
     g.strokeStyle = 'rgba(244,239,227,.35)'; for (let i = 0; i < 14; i++) limb(g, 1, shore + r(i + 90) * 160, G + 3 + (i % 5) * 3.4, shore + r(i + 90) * 160 + 14, G + 3 + (i % 5) * 3.4);
     g.fillStyle = INK; poly(g, shore - 30, H, shore - 30, G, shore - 6, G, shore + 4, H);
   }
+  // Schnee bis an die Kante, an der Küste bleibt die Kaimauer als dunkler Streifen frei
+  if (snow) { const ice = g.createLinearGradient(0, G, 0, H); ice.addColorStop(0, SNOW); ice.addColorStop(1, '#7f8fae'); g.fillStyle = ice; poly(g, 0, H, 0, G, coastal ? shore - 9 : shore, G, coastal ? shore - 3 : shore, H); }
   const hill = city.de === 'Kapstadt'; // der Tafelberg steht hinter der Stadt
   if (hill) { g.fillStyle = '#5d6f6a'; poly(g, 150, G, 214, G - 44, 238, G - 82, 424, G - 82, 448, G - 44, 514, G); g.fillStyle = 'rgba(255,240,205,.14)'; poly(g, 238, G - 82, 424, G - 82, 430, G - 73, 232, G - 73); }
   // Innenstadt mit erleuchteten Fenstern
