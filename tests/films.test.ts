@@ -1,11 +1,12 @@
-import { declareWar } from '../src/sim/actions';
+import { declareWar, makePeace } from '../src/sim/actions';
+import { feastGuests, openFeast } from '../src/sim/feast';
 import { peek } from '../src/ui/lanes';
 import { beforeAll, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { sagaLines } from '../src/ui/saga';
@@ -171,6 +172,11 @@ it('Länderspiel: läuft bis zum Ende, egal wie gut man schießt', () => {
     const l = play(kickFilm(o, true), (b) => (b.picks!.length === 2 ? 0 : k)), n = l.filter((b) => b.picks?.length === 3).length;
     expect(n).toBeGreaterThanOrEqual(3); expect(n).toBeLessThanOrEqual(10); expect(l.at(-1)!.shot).toMatchObject({ what: 'end' }); expect(s.kick).toBeUndefined();
   }
+});
+it('Staatsbankett: umsetzen geht, und am Ende gibt es ein Fest oder Erbsen', () => {
+  const { s, p, o } = set(); s.day = 40; for (const w of [...s.wars]) if (w.a === p || w.b === p) makePeace(s, w.a, w.b); openFeast(s, feastGuests(s)); let redo = 0;
+  const l = play(feastFilm(o, true), (b) => (b.picks!.length === 6 ? (redo ? 0 : b.picks!.filter((x) => !x.off).length - 1) : b.picks!.length === 2 && redo++ < 2 ? 0 : 0));
+  expect(l.at(-1)!.shot).toMatchObject({ what: 'end' }); expect(l.at(-1)!.title).toBeTruthy(); expect(s.feast).toBeUndefined();
 });
 it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
   const { s, p, foe, o } = set();

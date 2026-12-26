@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-bankett",
+    "date": "2026-12-26",
+    "image": "vote",
+    "title": {
+      "de": "Staatsbankett: Wer sitzt neben wem?",
+      "en": "State banquet: who sits next to whom?"
+    },
+    "text": {
+      "de": "Fünf Staatsgäste kommen zum Essen, und jeder hat einen Wunsch. Trenn die Zerstrittenen, setz Freunde zusammen, und niemand wirft mit Erbsen. Üben kannst du es auch im Abenteuerbuch.",
+      "en": "Five state guests come to dinner, and everyone has a wish. Separate those who quarrel, seat friends together, and nobody will throw peas. You can also practise it in the adventure book."
+    }
+  },
+  {
     "id": "2026-12-26-abenteuerbuch",
     "date": "2026-12-26",
     "image": "dawn",

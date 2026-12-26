@@ -32,6 +32,8 @@ import { OMEN_ICON, omenGoal } from './year';
 import { lineupOf, MOLE_ICON, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
 import { BRIDGE_BEST, BRIDGE_ROWS, bridgeOpen, bridgePath } from '../sim/polar';
 import { badGap, gain } from './polar';
+import { FEAST_GUESTS, FEAST_STAB, FEAST_THREAT, feastCost, feastHits, feastOpen, wishOk } from '../sim/feast';
+import { wishText, type FeastShot } from './feast';
 import { KICK_MOOD, KICK_STAB, kickMine, kickOpen, kickOver, kickPlan, kickScore } from '../sim/kick';
 import type { KickShot } from './kick';
 import { CIPHER_FIGHT, CIPHER_FX, CIPHER_LEN, CIPHER_TRIES, cipherMarks, cipherOpen } from '../sim/cipher';
@@ -632,6 +634,34 @@ export const huntFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (s.convoy === x) return;
   const n = hits();
   yield { shot: shot('end'), chap, title: t('hnt_end' + n), text: t(n ? 'hnt_won' : 'hnt_lost', { c, v: o.fmt((gold * n) / HUNT_SHIPS) }), sound: n === HUNT_SHIPS ? 'triumph' : n ? 'cheer' : 'loss' };
+})(), true);
+
+// ---------- Staatsbankett ----------
+export const feastFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.feast; if (!x || !feastOpen(s)) return;
+  const chap = t('fst_place', { city: capital(o, s.player), date: o.date() }), own = land(s, s.player), lands = Object.fromEntries(x.guests.map((g) => [g, land(s, g)])), wishes = x.wishes, list = wishes.map((w) => wishText(w, o.name)).join(' ');
+  let seats: number[] = []; const on = () => s.feast === x && feastOpen(s), shot = (what: FeastShot['what'], y: Partial<FeastShot> = {}): Shot => ({ k: 'feast', own, land: lands, wishes, seats: [...seats], next: what === 'plan' ? seats.length : -1, what, ...y });
+  let go = false;
+  yield { shot: shot('plan', { next: -1 }), chap, text: t('fst_in'), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Users', label: t('fst_go'), sub: t('fst_go_s', { v: o.fmt(feastCost(s)), a: FEAST_STAB, b: FEAST_THREAT }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('fst_no'), go: () => o.run({ t: 'feast', seats: [] }) }] };
+  if (!go) return;
+  while (on()) {
+    while (seats.length < FEAST_GUESTS - 1) {
+      const n = seats.length;
+      yield { shot: shot('plan'), chap, text: t('fst_q' + n), hint: { face: castHtml('emil'), text: list }, picks: [...x.guests.map((g): Pick => ({ icon: '', svg: flagHtml(s.countries[g], 'big'), cls: 'num sign chair', label: o.name(g), off: seats.includes(g), go: () => { seats.push(g); } })), { icon: 'RefreshCw', cls: 'num sign chair', label: t('fst_redo'), off: !n, go: () => { seats = [-1]; } }] };
+      if (seats[0] === -1) { seats = []; continue; }
+      if (seats.length === n) return;
+    }
+    seats.push(x.guests.find((g) => !seats.includes(g))!);
+    const n = feastHits(x, seats); let keep = false;
+    yield { shot: shot('plan'), chap, text: t(n === wishes.length ? 'fst_all' : 'fst_some', { n, m: wishes.length }), picks: [{ icon: 'Check', label: t('fst_keep'), go: () => { keep = true; } }, { icon: 'RefreshCw', cls: 'quiet', label: t('fst_redo'), go: () => {} }] };
+    if (keep) break;
+    seats = [];
+  }
+  if (!on() || seats.length < FEAST_GUESTS) return;
+  const hits = feastHits(x, seats); o.run({ t: 'feast', seats });
+  for (let i = 0; i < wishes.length; i++) { const w = wishes[i], ok = !!wishOk(w, seats); yield { shot: shot('dine', { wish: i }), chap, text: t(`fst_${w.k}_${ok ? 1 : 0}`, { a: o.name(w.a), b: w.b === undefined ? '' : o.name(w.b) }), sound: ok ? undefined : 'boo', ms: 3600 }; }
+  const best = hits === wishes.length;
+  yield { shot: shot('end', { hits }), chap, title: t(best ? 'fst_e2' : hits > 1 ? 'fst_e1' : 'fst_e0'), text: t(best ? 'fst_t2' : hits > 1 ? 'fst_t1' : 'fst_t0', { n: hits, m: wishes.length, a: FEAST_STAB, b: FEAST_THREAT }), sound: best ? 'triumph' : hits > 1 ? 'cheer' : 'loss' };
 })(), true);
 
 // ---------- Länderspiel ----------
