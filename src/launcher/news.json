@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-spielhilfe",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Leichter verstehen, schneller spielen",
+      "en": "Easier to understand, quicker to play"
+    },
+    "text": {
+      "de": "Beim ersten Spiel zeigen dir deine Berater Schritt für Schritt, wie alles geht, und du machst direkt mit. Das Fragezeichen oben öffnet die neue Spielhilfe: kurze Erklärungen mit Bildern, eine Suche und ein Knopf, der dich an die richtige Stelle bringt. Außerdem haben alle Symbole jetzt Namen.",
+      "en": "In your first game, your advisers show you how everything works step by step, and you join in right away. The question mark at the top opens the new game guide: short explanations with pictures, a search, and a button that takes you to the right place. All icons now have names, too."
+    }
+  },
+  {
     "id": "2026-12-26-mass-halten",
     "date": "2026-12-26",
     "image": "shield",

@@ -1,0 +1,50 @@
+// Spielhilfe und Einführung: vollständig in beiden Sprachen, findbar, jeder Schritt lässt sich schaffen.
+import { beforeAll, describe, expect, it } from 'vitest';
+import { COACH_STEPS, COACH_WAYS, coachNext, type CoachView } from '../src/ui/coach';
+import { HELP, findHelp, helpIndex, linkTerms, TERMS, WIN_TOPIC } from '../src/ui/help';
+import { initI18n, setLang, t } from '../src/ui/i18n';
+import { deHelp, enHelp } from '../src/ui/i18n-help';
+import { PAGE_WIN } from '../src/ui/pages';
+
+beforeAll(() => initI18n());
+const ids = (q: string, l: 'de' | 'en' = 'de') => findHelp(q, l).map((i) => HELP[i].id);
+
+describe('Spielhilfe', () => {
+  it('verweist nur auf Themen und Seiten, die es gibt', () => {
+    expect(new Set(HELP.map((x) => x.id)).size).toBe(HELP.length);
+    for (const x of HELP) {
+      for (const y of x.see) expect(helpIndex(y), `${x.id} > ${y}`).toBeGreaterThanOrEqual(0);
+      if (typeof x.go === 'object' && x.go.pg) expect(PAGE_WIN[x.go.pg], x.id).toBe(x.go.w);
+      for (const l of [x.de, x.en]) { expect(l[1].length, x.id).toBeLessThan(190); expect(l[2].length, x.id).toBeGreaterThan(1); }
+      expect(x.de[2].length, x.id).toBe(x.en[2].length);
+    }
+    for (const id of [...Object.values(WIN_TOPIC), ...Object.values(TERMS), ...COACH_WAYS.map((x) => x[1]), 'men', 'controls']) expect(helpIndex(id), id).toBeGreaterThanOrEqual(0);
+    for (const l of ['de', 'en'] as const) { setLang(l); for (const k of Object.keys(TERMS)) expect(t(k), k).not.toBe(k); }
+    setLang('de');
+    expect(Object.keys(deHelp).sort()).toEqual(Object.keys(enHelp).sort());
+  });
+  it('findet Themen mit Alltagswörtern', () => {
+    expect(ids('Geld')[0]).toBe('gold');
+    expect(ids('geld')).toContain('broke');
+    expect(ids('PLEITE')).toEqual(['broke']);
+    expect(ids('ol')).toContain('trade'); // ohne Umlaut getippt
+    expect(ids('Tasten')[0]).toBe('controls');
+    expect(ids('aufstand')).toContain('land');
+    expect(ids('alliance', 'en')[0]).toBe('friends');
+    expect(ids('qqq')).toEqual([]);
+  });
+  it('macht Begriffe in Listen antippbar, sonst nichts', () => {
+    const html = linkTerms(`<dt title="x">${t('threat')}</dt><dt>Fremdes</dt><p>${t('threat')}</p>`, String);
+    expect(html).toContain(`<button class="term" data-a="help" data-v="${helpIndex('threat')}">`);
+    expect(html.match(/<button/g)).toHaveLength(1);
+  });
+});
+
+it('Die Einführung geht nach jedem Handgriff genau einen Schritt weiter', () => {
+  const idle: CoachView = { armies: 0, speed: 0, foreign: false, did: new Set() };
+  const doing: Record<string, Partial<CoachView>> = { army: { armies: 2 }, move: { did: new Set(['move']) }, play: { speed: 1 }, pause: { speed: 0 }, research: { did: new Set(['research']) }, city: { did: new Set(['city']) }, land: { foreign: true } };
+  COACH_STEPS.forEach((id, i) => {
+    expect(coachNext(i, id === 'pause' ? { ...idle, speed: 1 } : idle), id).toBe(i);
+    if (doing[id]) expect(coachNext(i, { ...idle, ...doing[id] }), id).toBe(i + 1);
+  });
+});
