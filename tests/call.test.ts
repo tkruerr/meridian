@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, callCount, callOpen, createGame, recruitCost, tick } from '../src/sim';
+import { applyCommand, callCount, callOpen, createGame, hireCount, mercCost, recruitCost, tick } from '../src/sim';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(rd('modern'), rd('modern-extras'));
 function war() {
@@ -37,4 +37,17 @@ it('Im Frieden oder mit Armeeminister bleibt die Karte weg', () => {
   const s = createGame(scn, 3); s.player = s.countries.findIndex((c) => c.tag === 'MEX');
   for (let i = 0; i < 30; i++) tick(s);
   expect(callOpen(s)).toBe(false);
+});
+it('Ohne Rekruten, aber mit vollen Kassen lassen sich Söldner anheuern', () => {
+  const s = createGame(scn, 3), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('MEX')), k = s.countries[p];
+  k.treasury = 5000; k.manpower = 0;
+  applyCommand(s, p, { t: 'declareWar', target: id('US1') });
+  for (let i = 0; i < 12 && !callOpen(s); i++) { delete s.speech; delete s.clash; k.manpower = 0; tick(s); }
+  k.manpower = 0;
+  expect(callOpen(s)).toBe(true);
+  const n = hireCount(s), gold = k.treasury, own = s.armies.filter((a) => a.owner === p).length, price = mercCost(s, p) * n;
+  expect(n).toBeGreaterThan(0);
+  expect(applyCommand(s, p, { t: 'call', act: 'hire' })).toBe(true);
+  expect(s.armies.filter((a) => a.owner === p).length).toBe(own + n);
+  expect(gold - k.treasury).toBeCloseTo(price, 0);
 });

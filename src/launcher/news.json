@@ -1014,6 +1014,19 @@
     }
   },
   {
+    "id": "2026-12-26-soeldner",
+    "date": "2026-12-26",
+    "image": "strait",
+    "title": {
+      "de": "Söldner in der Not",
+      "en": "Mercenaries in your darkest hour"
+    },
+    "text": {
+      "de": "Keine Rekruten mehr, aber volle Kassen? General Otto bietet dir jetzt Söldner an, die sofort kämpfen. Steht der Feind im Land, will niemand mehr Handelsverträge von dir. Und wartende Fragen gehen auf, auch wenn du ein Land angetippt gelassen hast.",
+      "en": "Out of manpower but rich in gold? General Otto now offers mercenaries who fight at once. With the enemy in your country, nobody asks for trade deals any more. And waiting questions open up even if you left a country selected."
+    }
+  },
+  {
     "id": "2026-12-26-putsch",
     "date": "2026-12-26",
     "image": "shield",
