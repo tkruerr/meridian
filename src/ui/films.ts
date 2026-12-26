@@ -2,6 +2,7 @@
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
 import {
+  canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, RESERVE_MORALE, reserveCost, reserveMen, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdBlock, sdFights, sdSeen, SECRET_REL,
   speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
@@ -14,6 +15,8 @@ import type { Face, Home, Shot } from './filmset';
 import { flagHtml } from './flags';
 import { battlePlace } from './clash';
 import { lang, t } from './i18n';
+import { needText } from './third';
+import { effectText } from './windows';
 import { ASK_ICON, LOOK, TONE_ICON } from './summit';
 
 export interface Studio { s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
@@ -250,7 +253,47 @@ export const captiveFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   if (how === 'quiz') yield { shot: room(), chap, who, talk: true, text: t('fc_quiz', n), ms: 3600 };
   yield { shot: how === 'dead' ? { k: 'scene', kind: 'defeat' } : how === 'hero' ? { k: 'podium', host: own, crowd: 80, war: true } : how === 'quiz' ? room() : { k: 'leave', guest: foe }, chap, title: t('fc_t_' + how), text: t('fc_end_' + how, n), sound: how === 'dead' ? 'loss' : how === 'hero' ? 'cheer' : undefined };
 })(), true);
+// ---------- Jede andere Karte mit Bild ----------
+/** Liest eine Entscheidungskarte und spielt sie als Szene: Bild, Bericht, dieselben Knöpfe, dann die Antwort. Ohne Bild oder Knöpfe null. */
+export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara'): Film | null {
+  const box = new DOMParser().parseFromString(html, 'text/html'), art = box.querySelector<HTMLElement>('img.topic')?.dataset.art, title = box.querySelector('.offer b')?.textContent ?? '', text = box.querySelector('.offer p')?.textContent?.trim() ?? '';
+  const list = [...box.querySelectorAll<HTMLButtonElement>('button[data-cmd]')].slice(0, 5);
+  if (!art || !text || list.length < 2) return null;
+  const shot: Shot = { k: 'topic', kind: art }, chap = t('fq_place', { date: o.date() }), who: Beat['who'] = { name: voice[0].toUpperCase() + voice.slice(1), sub: t('fq_' + voice), face: castHtml(voice, 'big') };
+  return reel((function* (): Script {
+    yield { shot, chap, who, talk: true, title, text };
+    let said: { label: string; sub: string; quiet: boolean } | null = null;
+    yield { shot, chap, text, picks: list.map((b) => {
+      const sub = b.querySelector('small')?.textContent?.trim() ?? '', span = b.querySelector('span') ?? b, quiet = b.classList.contains('link');
+      const label = [...span.childNodes].filter((n) => n.nodeName !== 'SMALL' && n.nodeName !== 'EM').map((n) => n.textContent).join('').trim() || (b.textContent ?? '').trim();
+      return { icon: '', svg: b.querySelector('svg')?.outerHTML, cls: quiet ? 'quiet' : '', label, sub, off: b.disabled, go: () => { said = { label, sub, quiet }; o.run(JSON.parse(b.dataset.cmd!) as Command); } };
+    }) };
+    const x = said as { label: string; sub: string; quiet: boolean } | null;
+    if (x && !x.quiet) yield { shot, chap, who, talk: true, title: x.label, text: t(`fq_ok${1 + (hashName(title + x.label) % 5)}`), hint: x.sub ? { face: '', text: x.sub } : undefined };
+  })(), true);
+}
 const hashName = (v: string): number => { let h = 7; for (const x of v) h = (h * 31 + x.charCodeAt(0)) >>> 0; return h; };
+
+// ---------- Entscheidung im Kabinett ----------
+/** Wer berichtet: Emil von anderen Ländern, Otto von Heer und Krieg, sonst Mara. */
+export function dilemmaVoice(d: Dilemma): 'emil' | 'otto' | 'mara' {
+  const e = [0, 1].map((i) => dilemmaEffects(d, i)), has = (k: 'men' | 'morale' | 'weary' | 'rel') => e.some((x) => x?.[k]);
+  return d.other >= 0 || has('rel') ? 'emil' : has('morale') || has('weary') || has('men') ? 'otto' : 'mara';
+}
+export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), d = s.dilemma; if (!d) return;
+  const g = dilemmaGain(s, d), v = { c: d.other >= 0 ? o.name(d.other) : '', gold: o.fmt(g.gold), men: o.fmt(g.men), cost: o.fmt(dilemmaCost(s, d)) }, voice = dilemmaVoice(d), story = storyDef(d.kind);
+  const shot: Shot = { k: 'topic', kind: d.kind }, chap = story ? `${t(story.start ? 'storyNew' : 'storyGoesOn')}, ${o.date()}` : t('fq_place', { date: o.date() }), who: Beat['who'] = { name: voice[0].toUpperCase() + voice.slice(1), sub: t('fq_' + voice), face: castHtml(voice, 'big') };
+  const fx = (i: number, more = true) => { const e = dilemmaEffects(d, i); return e ? [effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, o.fmt), more && hasSequel(d.kind, i) ? t('storyMore') : ''].filter(Boolean).join(', ') : ''; };
+  if (fresh) yield { shot, chap, who, talk: true, title: t('dl_' + d.kind, v), text: t('dlt_' + d.kind, v) };
+  if (s.dilemma !== d) return;
+  let done = -1; const third = thirdOf(d.kind), effect = [0, 1, 2].map((i) => fx(i, false));
+  const pick = (i: number, icon: string, sub: string, cls = ''): Pick => ({ icon, cls, label: t(`dl${i}_${d.kind}`, v), sub, off: !canChoose(s, i), go: () => { done = i; o.run({ t: 'dilemma', opt: i }); } });
+  yield { shot, chap, text: t('dlt_' + d.kind, v), picks: [pick(0, 'Check', fx(0)), pick(1, 'ArrowRight', fx(1)), ...(third && s.cities ? [pick(2, 'Star', [needText(third.need, thirdOpen(s, d.kind)), fx(2)].filter(Boolean).join(', '), 'third')] : [])] };
+  if (done < 0) return;
+  const how = done as 0 | 1 | 2; // die Wahl gilt schon, hier folgt nur die Antwort
+  yield { shot, chap, who, talk: true, title: t(`dl${how}_${d.kind}`, v), text: [t(how === 2 ? 'fq_third' : `fq_ok${1 + (hashName(d.kind + how) % 5)}`), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
+})(), true);
 
 // ---------- Kurze Filme zu großen Augenblicken ----------
 /** Kurzfilm zu einem Ereignis des Spielers, sonst null. */

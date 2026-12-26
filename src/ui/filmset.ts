@@ -4,6 +4,7 @@
 
 import { at, blob, hash, limb, parliament, person, poly, Scene, soldier, tank, type Ctx, type SceneKind } from '../render/scenes';
 import { FLAG_H, FLAG_SHEET, FLAG_W, flagPlace } from './flags';
+import { topicArt } from './art';
 import { drawBust } from './portrait';
 
 export const FW = 1000, FH = 560;
@@ -28,7 +29,8 @@ export type Shot =
   | { k: 'crisis'; own: Land; foe: Land; map: Home }
   | { k: 'cell'; own: Land; foe: Land; face: Face; side: 'own' | 'foe'; open?: boolean }
   | { k: 'ballot'; own: Land; share: number; you: string; rest: string }
-  | { k: 'ramp'; own: Land; foe: Land };
+  | { k: 'ramp'; own: Land; foe: Land }
+  | { k: 'topic'; kind: string };
 /** t: Sekunden seit dem Schnitt, b: seit dem letzten Text in derselben Kulisse. */
 export interface Take { t: number; b: number; talk: boolean; w: number; h: number; k: number; still: boolean }
 
@@ -161,6 +163,7 @@ export class FilmSet {
       case 'paper': this.paper(c, s, t, res); break;
       case 'ballot': this.ballot(c, s, t, res); break;
       case 'ramp': this.ramp(c, s, t, res); break;
+      case 'topic': this.topic(c, s, t, res); break;
       case 'crisis': this.crisis(c, s, t, res); break;
       case 'cell': this.cell(c, s, t, f.still ? 3 : f.b, res, f.talk); break;
     }
@@ -523,5 +526,15 @@ export class FilmSet {
     for (let i = 0; i < 9; i++) { const row = (i / 3) | 0, col = i % 3, go = Math.max(0, run - (0.3 * row + 0.12 * col)), k = Math.max(0.5, (1.18 + row * 0.42) * (1 - 0.16 * go)), x = 500 + (col - 1) * (92 + row * 40) * Math.max(0.6, 1 - 0.1 * go), y = Math.max(322, 470 + row * 62 - 58 * go); if (go > 4.6) continue; at(c, x + Math.sin(t * 1.3 + i) * 2, y + (go ? Math.abs(Math.sin(t * 9 + i)) * -5 : 0), k, () => { aide(c, '#070b0d', 'rgba(230,214,170,.4)'); c.fillStyle = '#070b0d'; c.beginPath(); c.ellipse(0, -160, 9, 12, 0, 0, 7); c.fill(); c.fillStyle = '#26322b'; c.beginPath(); c.moveTo(-13.6, -158); c.quadraticCurveTo(-15, -184, 0, -184); c.quadraticCurveTo(15, -184, 13.6, -158); c.quadraticCurveTo(0, -152, -13.6, -158); c.fill(); c.strokeStyle = 'rgba(230,214,170,.45)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(4, -183.6); c.quadraticCurveTo(14, -180, 13.6, -159); c.stroke(); c.strokeStyle = 'rgba(0,0,0,.45)'; limb(c, 1.6, -13, -166, 13, -166); c.fillStyle = '#070b0d'; c.strokeStyle = '#070b0d'; limb(c, 6, 20, -96, 34, -176); c.beginPath(); c.roundRect(-17, -136, 34, 44, 7); c.fill(); }); }
     c.restore();
     for (let i = 0; i < 46; i++) { const q = (t * (0.7 + 0.5 * hash(i)) + hash(i * 2.3)) % 1, a = (1 - open * 0.5) * 0.5 * (1 - q); c.fillStyle = `rgba(230,242,245,${a})`; c.beginPath(); c.arc((hash(i * 4.4) < 0.5 ? 60 : 720) + 220 * hash(i * 9.1) + 40 * q, 150 - 150 * Math.sin(q * Math.PI) + 260 * q, 1.6 + 2.6 * hash(i), 0, 7); c.fill(); }
+  }
+
+  /** Das Bild zu einer Entscheidung füllt die Bühne; Staub im Licht und eine langsame Fahrt machen es lebendig. */
+  private topic(c: Ctx, s: Extract<Shot, { k: 'topic' }>, t: number, res: number): void {
+    const a = topicArt(s.kind), z = 1.02 + 0.05 * (1 - Math.exp(-t / 7));
+    c.save(); c.translate(500 + 9 * Math.sin(t * 0.17), 262); c.scale(z, z); c.translate(-500, -262);
+    this.layer(c, 'topic' + s.kind, res, (q) => { q.fillStyle = grad(q, 0, FH, '#1a2744', '#070c18'); q.fillRect(0, 0, FW, FH); if (a) { const k = FW / a.w; q.translate(0, (520 - a.h * k) / 2); q.scale(k, k); a.draw(q); } });
+    c.restore();
+    const v = c.createRadialGradient(500, 240, 250, 500, 260, 660); v.addColorStop(0, 'rgba(5,9,18,0)'); v.addColorStop(1, 'rgba(5,9,18,.72)'); c.fillStyle = v; c.fillRect(0, 0, FW, FH);
+    for (let i = 0; i < 26; i++) { const q = (t * (0.03 + 0.03 * hash(i)) + hash(i * 2.7)) % 1; blob(c, '#ffe7b0', 1000 * hash(i * 5.3) + 30 * Math.sin(t * 0.3 + i), 560 * (1 - q), 3 + 4 * hash(i * 1.9), 0.34 * Math.sin(q * Math.PI)); }
   }
 }

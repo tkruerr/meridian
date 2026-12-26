@@ -4,7 +4,11 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { battleFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { LAGE } from '../src/sim/dilemma-lage';
+import { MORE_DILEMMAS } from '../src/sim/dilemma-more';
+import { DILEMMA_KINDS } from '../src/sim/dilemma';
+import { topicArt } from '../src/ui/art';
 import { initI18n } from '../src/ui/i18n';
 
 vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
@@ -122,6 +126,15 @@ it('Gefangener General: jede Antwort zeigt, was aus ihm wird', () => {
     s.captives = { [side]: { gen: { name: 'Greta Lindner', trait: 'attack', xp: 3 }, land: foe, ask: s.day + 40 } };
     const l = play(captiveFilm(o, true), () => k);
     expect(l.length).toBeGreaterThan(3); expect(l.at(-1)!.title).toBeTruthy(); expect(l.every((b) => !/\bf[cn]_/.test(b.text + (b.title ?? '')))).toBe(true); expect(s.captives?.[side]).toBeUndefined();
+  }
+});
+it('Entscheidungen im Kabinett: jede Art, jede Antwort, mit Bild und Schluss', () => {
+  const kinds = [...DILEMMA_KINDS, ...MORE_DILEMMAS.map((d) => d.kind), ...LAGE.map((d) => d.kind)];
+  for (const kind of kinds) for (const k of [0, 1, 2]) {
+    const { s, foe, o } = set();
+    s.dilemma = { kind, other: foe, until: s.day + 40 };
+    const l = play(cabinetFilm(o, true), () => k);
+    expect(l).toHaveLength(3); expect(l[0].shot.k === 'topic' && topicArt(kind), kind).toBeTruthy(); expect(l[2].title).toBeTruthy(); expect(s.dilemma).toBeUndefined();
   }
 });
 it('Ein Film ohne offenen Anlass endet sofort', () => {

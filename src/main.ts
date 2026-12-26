@@ -120,7 +120,7 @@ import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } f
 import { cardTitle, Deck, SLOW_PACE, type Card } from './ui/deck';
 import { addNote, pinned, subject, tickOff, weighty, type Note } from './ui/notices';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
-import { battleFilm, captiveFilm, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
+import { battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
 import { speechCard } from './ui/speech';
 import { bulletinHold, clearBulletins, mountBulletin, showBulletin } from './ui/bulletin';
 import { isDesktopApp, toggleFullscreen } from './ui/platform';
@@ -187,8 +187,21 @@ const selected = new Set<number>();
 let filmMode: 0 | 1 | 2 = (() => { try { const v = localStorage.getItem('meridian.films'); return v === '0' ? 0 : v === '1' ? 1 : 2; } catch { return 2; } })();
 const FILM_GAP_MS = 60_000;
 const studio: Studio = { s: () => s, name: (c) => name(c), run: (c) => runCommand(c), fmt: (v) => fmt(v), date: () => fdate(), warScene: (by, on) => warScene(by, on) };
-const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm];
-const filmFor = (e: GameEvent): number => (e.type === 'plot' ? (e.what === 'start' ? 4 : -1) : e.type === 'captive' ? (e.how === 'lost' || (e.how === 'caught' && sinceFilm() >= FILM_GAP_MS) ? 6 : -1) : 'how' in e && e.how === 'start' ? ['summit', 'showdown', 'speech', 'clash', '', 'need'].indexOf(e.type) : -1);
+const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm];
+const filmFor = (e: GameEvent): number => (e.type === 'plot' ? (e.what === 'start' ? 4 : -1) : e.type === 'dilemma' ? (sinceFilm() >= FILM_GAP_MS ? 7 : -1) : e.type === 'captive' ? (e.how === 'lost' || (e.how === 'caught' && sinceFilm() >= FILM_GAP_MS) ? 6 : -1) : 'how' in e && e.how === 'start' ? ['summit', 'showdown', 'speech', 'clash', '', 'need'].indexOf(e.type) : -1);
+/** Karten, die als Szene erzählt werden: Kennung der Karte und wer berichtet. */
+function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
+  switch (e.type) {
+    case 'chance': return e.how === 'open' ? ['chance', 'emil'] : null;
+    case 'agent': return e.how === 'ask' || e.how === 'caught' ? [e.how === 'ask' ? 'agent' : 'caught', 'mara'] : null;
+    case 'bubble': return e.how === 'start' || e.how === 'sign' ? ['bubble', 'mara'] : null;
+    case 'wedge': return e.how === 'start' ? ['wedge', 'emil'] : null;
+    case 'convoy': return e.how === 'start' || e.how === 'spotted' ? ['convoy', 'otto'] : null;
+    case 'pinch': return e.how === 'start' ? ['pinch', 'emil'] : null;
+    case 'frost': return e.how === 'ask' ? ['frost', 'otto'] : null;
+    default: return null;
+  }
+}
 /** Läuft vor dem ersten Tag: wer du bist und wer dir im Nacken sitzt. */
 function playOpening(): void { if (filmMode === 2) playFilm(openingFilm(studio)); }
 // ids: Länder-IDs, deren Namen eingesetzt werden; keys: Textschlüssel, die übersetzt eingesetzt werden
@@ -553,6 +566,8 @@ function handleEvents(evs: GameEvent[]) {
     noteOutcome(e);
     const big = bulletin(e, p);
     if (filmMode && !introOpen && !gameOver && filmFor(e) >= 0) playFilm(FILMS[filmFor(e)](studio, true));
+    const cs = filmMode && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= FILM_GAP_MS ? cardScene(e) : null, cc = cs && openCards().find((x) => x.id.split(':')[0] === cs[0]), cf = cc && cardFilm(studio, cc.html(), cs[1]);
+    if (cf) playFilm(cf);
     let key = '', cls = '';
     let ids: Record<string, number> = {};
     let keys: Record<string, string> | undefined;
@@ -899,7 +914,7 @@ function runCommand(cmd: Command) {
   if (ok && cmd.t === 'summit' && cmd.act === 'invite' && matchMedia('(max-width:640px)').matches) view.selectedCountry = -1;
   // Nach der Machtprobe geht es wie nach jeder Entscheidung im alten Tempo weiter
   // Stunde der Not und große Schlacht: Nach der Wahl geht es im alten Tempo weiter
-  if (((cmd.t === 'need' && !s.need) || (cmd.t === 'clash' && !s.clash) || (cmd.t === 'speech' && !s.speech)) && dilemmaPaused) { if (speed === 0) setSpeed(lastSpeed); dilemmaPaused = false; }
+  if (((cmd.t === 'need' && !s.need) || (cmd.t === 'clash' && !s.clash) || (cmd.t === 'speech' && !s.speech) || (cmd.t === 'dilemma' && !s.dilemma)) && dilemmaPaused) { if (speed === 0) setSpeed(lastSpeed); dilemmaPaused = false; }
   if (cmd.t === 'showdown' && !s.showdown && dilemmaPaused) { if (speed === 0 && !enemiesOf(s, s.player).length) setSpeed(lastSpeed); dilemmaPaused = false; }
   render();
 }
@@ -1665,7 +1680,7 @@ function dilemmaCard(): string {
   // Die neuen Entscheidungen nennen ihre Wirkungen direkt auf dem Knopf
   const fx = (opt: number) => { const e = dilemmaEffects(d, opt); return e ? `<small>${esc([effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, fmt), hasSequel(d.kind, opt) ? t('storyMore') : ''].filter(Boolean).join(', '))}</small>` : ''; };
   return `<div class="offer dilemma" role="dialog">${topicHtml(d.kind)}${storyDef(d.kind) ? `<span class="hint">${esc(t(storyDef(d.kind)!.start ? 'storyNew' : 'storyGoesOn'))}</span>` : ''}<b>${esc(t('dl_' + d.kind, v))}</b><span class="hint">${esc(t('dlt_' + d.kind, v))} ${esc(t('dl_until', { date: fdate(d.until) }))}</span>
-    <button data-a="dilemma" data-v="0" ${canChoose(s, 0) ? '' : 'disabled'}><span>${esc(t('dl0_' + d.kind, v))}${fx(0)}</span></button><button data-a="dilemma" data-v="1"><span>${esc(t('dl1_' + d.kind, v))}${fx(1)}</span></button>${thirdButton(winCtx(), d.kind, fx(2))}</div>`;
+    <button data-a="dilemma" data-v="0" ${canChoose(s, 0) ? '' : 'disabled'}><span>${esc(t('dl0_' + d.kind, v))}${fx(0)}</span></button><button data-a="dilemma" data-v="1"><span>${esc(t('dl1_' + d.kind, v))}${fx(1)}</span></button>${thirdButton(winCtx(), d.kind, fx(2))}<button class="link" data-a="film" data-v="7">${esc(t('fm_watch'))}</button></div>`;
 }
 
 /** Bei der Länderwahl steht die Karte neben dem Fenster, hochkant liegt sie dahinter. Gemessen, weil Handy und Bediengröße die Maße ändern. */
