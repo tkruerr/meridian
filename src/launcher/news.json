@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-fremdes-gold",
+    "date": "2026-12-26",
+    "image": "port",
+    "title": {
+      "de": "Fremdes Gold als Szene",
+      "en": "Foreign gold as a scene"
+    },
+    "text": {
+      "de": "Bezahlt eine Großmacht deinen Gegner oder bietet sie dir Hilfe an, entscheidest du das jetzt in einer Szene. Auch gehaltene und gebrochene Versprechen und abgefangenes Gold siehst du in kurzen Szenen.",
+      "en": "When a great power pays your enemy or offers you help, you now decide in a scene. Promises kept or broken and intercepted gold have short scenes too."
+    }
+  },
+  {
     "id": "2026-12-26-exil",
     "date": "2026-12-26",
     "image": "dawn",
