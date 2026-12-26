@@ -175,6 +175,7 @@ import { curlGo } from './curl';
 import { eggGo } from './egg';
 import { gourdGo } from './gourd';
 import { sodaGo } from './soda';
+import { cargoGo } from './cargo';
 import { fleeGo, type FleeAct } from './flee';
 import { cogPut } from './cogs';
 import { kickAt } from './kick';
@@ -282,6 +283,7 @@ export type Command =
   | { t: 'lander'; at: number } // Zug 0 bis 8, -1 Bordcomputer
   | { t: 'cogs'; at: number } // Zahnrad 0 bis 5, -1 Werkstatt
   | { t: 'flee'; act: FleeAct | -1 } // Schritt auf der Flucht, -1 gleich in den Heuwagen
+  | { t: 'cargo'; a: number; b?: number } // Kisten a und b tauschen, -1 der Ladetrupp allein
   | { t: 'soda'; a: number; b?: number } // von Glas a nach b, -1 abgesagt, -2 von vorn, -3 die Kinder machen den Rest
   | { t: 'gourd'; act: 'weigh' | 'prize' | 'no'; a?: number; b?: number } // Kürbisse 0 bis 5
   | { t: 'egg'; cell: number } // Versteck 0 bis 29, -1 abgesagt
@@ -462,6 +464,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'lander': return who === s.player && landGo(s, cmd.at);
     case 'cogs': return who === s.player && cogPut(s, cmd.at);
     case 'flee': return who === s.player && fleeGo(s, cmd.act);
+    case 'cargo': return who === s.player && cargoGo(s, cmd.a, cmd.b);
     case 'soda': return who === s.player && sodaGo(s, cmd.a, cmd.b);
     case 'gourd': return who === s.player && gourdGo(s, cmd.act, cmd.a, cmd.b);
     case 'egg': return who === s.player && eggGo(s, cmd.cell);

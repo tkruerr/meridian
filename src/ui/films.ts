@@ -85,6 +85,8 @@ import { GOURD_N, GOURD_STAB, GOURD_TRIES, gourdGrade, gourdHeavy, gourdOpen, go
 import { gourdSpot, type GourdShot } from './gourd';
 import { SODA_FILL, SODA_GLASS, SODA_STAB, sodaDone, sodaFlow, sodaGrade, sodaNow, sodaOpen, sodaStart } from '../sim/soda';
 import { sodaSpot, type SodaShot } from './soda';
+import { CARGO_BEST, CARGO_ROUNDS, CARGO_STAB, cargoOpen, cargoScore, cargoSwap, cargoTilt } from '../sim/cargo';
+import { cargoSpot, type CargoShot } from './cargo';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
 import { CURL_SLIDE, curlSpot, type CurlShot } from './curl';
 import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, type FleeAct } from '../sim/flee';
@@ -1145,6 +1147,29 @@ function* albumBeat(o: Studio, id: AlbumId): Script {
   const s = o.s(), full = albumFull(s), have = full ? [...ALBUM_IDS] : albumHave(s); if (!o.win || !have.includes(id)) return;
   yield { shot: { k: 'album', have, fresh: id, full, own: land(s, s.player), foe: land(s, s.stats[s.player].neighbors[0] ?? s.player) }, chap: t('ja_place', { date: o.date() }), text: full ? t('ja_full', { a: ALBUM_STAB }) : t(have.length === 1 ? 'ja_first' : have.length === 3 ? 'ja_three' : 'ja_two', { d: Math.round(ALBUM_DAYS / 30) }), sound: full ? 'triumph' : 'flash' };
 }
+// ---------- Frachtflug ----------
+export const cargoFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.cargo; if (!x || !cargoOpen(s)) return;
+  const c = o.name(x.foe), chap = t('hx_place', { date: o.date() }), on = () => s.cargo === x && cargoOpen(s), shot = (what: CargoShot['what'], more: Partial<CargoShot> = {}): Shot => ({ k: 'cargo', what, own: land(s, s.player), ...more });
+  if (!x.n) {
+    let go = false;
+    yield { shot: shot('camp'), chap, text: t('hx_in', { c }), sound: fresh ? 'recruit' : undefined, picks: [{ icon: 'Truck', label: t('hx_go'), sub: t('hx_go_s', { a: CARGO_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('hx_no'), go: () => o.run({ t: 'cargo', a: -1 }) }] };
+    if (!go) return;
+  }
+  let swap: [number, number] | undefined;
+  while (on()) {
+    const round = x.round, l = [...x.l], v = cargoTilt(l), part = `${chap}, ${t('hx_part', { n: round + 1, m: CARGO_ROUNDS, k: x.n, b: CARGO_BEST * CARGO_ROUNDS })}`; let a = -1, b = -1;
+    yield { shot: shot('hold', { l, swap }), chap: part, text: t(v > 0 ? 'hx_ask1' : 'hx_ask0', { n: Math.abs(v) }), sound: swap ? 'move' : undefined, hint: x.n ? undefined : { face: castHtml('otto'), text: t('hx_tip') }, picks: l.map((w, i): Pick => ({ icon: '', bare: true, spot: cargoSpot(l, i), label: t('hx_box', { n: w }), go: () => { a = i; } })) };
+    if (a < 0 || !on()) return;
+    yield { shot: shot('hold', { l, pick: a }), chap: part, text: t('hx_to', { n: l[a] }), sound: 'select', picks: l.map((w, i): Pick => ({ icon: '', bare: true, spot: cargoSpot(l, i), label: t(i === a ? 'hx_put' : 'hx_box', { n: w }), go: () => { b = i; } })) };
+    if (b < 0 || !on()) return; swap = undefined; if (a === b) continue;
+    o.run({ t: 'cargo', a, b }); swap = [a, b]; const now = cargoSwap(l, a, b);
+    if (!cargoTilt(now)) { yield { shot: shot('hold', { l: now, swap, off: true }), chap: part, text: t('hx_ok' + round), sound: 'jet', ms: 4600 }; swap = undefined; }
+  }
+  const n = cargoScore(x.round >= CARGO_ROUNDS, x.n); if (s.cargo === x) return;
+  yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t(n ? 'hx_sum' : 'hx_sum0', { n: x.n }), text: t('hx_r' + n, { a: CARGO_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
 // ---------- Limonadenstand ----------
 export const sodaFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.soda; if (!x || !sodaOpen(s)) return;
