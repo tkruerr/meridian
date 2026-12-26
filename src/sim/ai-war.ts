@@ -123,16 +123,19 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
   const own: { a: Army; cell: number; pow: number }[] = [];
   const friends: { cell: number; pow: number }[] = []; // Mitstreiter gegen dieselben Gegner
   const clusters: Cluster[] = [];
+  // Freund oder unbeteiligt? Je Land einmal gefragt; Kampfkraft nur für Armeen, die hier mitspielen
+  const ally = new Map<number, boolean>();
+  const helps = (o: number): boolean => { let v = ally.get(o); if (v === undefined) ally.set(o, (v = enemies.some((e) => atWar(s, o, e)) && !atWar(s, id, o))); return v; };
   for (const a of s.armies) {
     if (isFleet(a)) continue;
-    const pow = armyPower(s, a);
-    if (a.owner === id) own.push({ a, cell: a.cell, pow });
+    if (a.owner === id) own.push({ a, cell: a.cell, pow: armyPower(s, a) });
     else if (isEnemy.has(a.owner)) {
+      const pow = armyPower(s, a);
       const inside = s.owner[a.cell] === id || s.core[a.cell] === id;
       const near = clusters.find((k) => cellDistance(k.cell, a.cell, W) <= 2.5);
       if (near) { near.pow += pow; near.n++; near.siege ||= !!a.siege; near.inside ||= inside; }
       else clusters.push({ cell: a.cell, pow, n: 1, siege: !!a.siege, inside });
-    } else if (!a.retreating && enemies.some((e) => atWar(s, a.owner, e)) && !atWar(s, id, a.owner)) friends.push({ cell: a.cell, pow });
+    } else if (!a.retreating && helps(a.owner)) friends.push({ cell: a.cell, pow: armyPower(s, a) });
   }
   if (!own.length) return;
 

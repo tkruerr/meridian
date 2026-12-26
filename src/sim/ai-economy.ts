@@ -183,6 +183,7 @@ export function spend(s: GameState, id: number, war: boolean, p: AiParams): void
       }
     }
     if (!c.wonder) for (const w of WONDERS) {
+      if (!hasTech(s, id, w.tech)) continue;
       const b = wonderBlock(s, id, w.id);
       // Aussichtslose Wettläufe lässt die KI bleiben, knappe Rückstände nimmt sie an
       if ((b === '' || b === 'gold') && rivalDone(s, id, w.id) > s.day + WONDER_DAYS - 100) offer(0.8 * fxValue(w.fx, p, mind), wonderCost(s, id), () => startWonder(s, id, w.id));
