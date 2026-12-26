@@ -23,7 +23,7 @@ export function nationHtml(c: WinCtx): string {
   const cols = NATION_BRANCHES.map((b) => `<section><h3>${esc(t('nw_b_' + b))}</h3>${[1, 2, 3, 4, 5].map((tier) => {
     const cards = NATION.filter((y) => y.branch === b && y.tier === tier).map((y) => {
       const why = nationBlock(s, y.id), state = why === 'done' ? 'done' : why === 'now' ? 'cur' : why === '' ? 'open' : why === 'locked' ? 'locked' : 'locked gone';
-      return `<button class="tech ${state}" ${why ? 'disabled' : ''} data-cmd="${esc(JSON.stringify({ t: 'nation', id: y.id }))}" title="${esc(t('nw_why_' + (why || 'go')))}">${artHtml(y.art)}<b>${why === 'done' ? '✓ ' : ''}${esc(t('nw_' + y.id))}</b><span>${esc(nationGain(c, y))}</span><em>${esc(why === 'done' || why === 'other' || why === 'crown' ? t('nw_s_' + why) : t('nw_days', { n: nationDays(s, y.id) }))}</em>${tip === y.id ? `<em class="advised">${esc(t('gv_best'))}</em>` : ''}</button>`;
+      return `<button class="tech ${state}" ${why ? 'disabled' : ''} data-cmd="${esc(JSON.stringify({ t: 'nation', id: y.id }))}" title="${esc(t('nw_why_' + (why || 'go')))}">${artHtml(y.art)}${why === 'done' ? '<i class="ok">✓</i>' : ''}<b>${esc(t('nw_' + y.id))}</b><span>${esc(nationGain(c, y))}</span><em>${esc(why === 'done' || why === 'other' || why === 'crown' ? t('nw_s_' + why) : t('nw_days', { n: nationDays(s, y.id) }))}</em>${tip === y.id ? `<em class="advised">${esc(t('gv_best'))}</em>` : ''}</button>`;
     });
     return cards.length > 1 ? `<div class="either">${cards.join(`<i>${esc(t('nw_or'))}</i>`)}</div>` : cards.join('');
   }).join('')}</section>`).join('');

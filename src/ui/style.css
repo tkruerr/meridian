@@ -397,6 +397,8 @@ button.tech{overflow:hidden}
 button.tech .art{float:right;width:54px;height:42px;object-fit:cover;margin:-8px -11px 4px 8px;border-radius:0 2px 0 3px}
 button.tech.locked .art{filter:saturate(.3) brightness(.6)}
 button.tech.done .art{opacity:.75}
+/* Erforscht: das Häkchen sitzt auf dem Bild, damit lange Namen neben dem Bild Platz haben */
+button.tech .ok{position:absolute;top:25px;right:4px;width:16px;height:16px;border-radius:50%;background:var(--good);color:var(--navy-0,#0b1624);font:700 11px/16px var(--ui,inherit);text-align:center;z-index:1}
 .win .now.pic{position:relative;padding-left:118px;min-height:66px;justify-content:center}
 .win .now.pic .art{position:absolute;left:0;top:0;width:104px;height:100%;object-fit:cover;border-radius:0}
 
