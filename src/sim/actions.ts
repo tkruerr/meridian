@@ -101,6 +101,7 @@ import { meetLoom } from './loom';
 import { meetProxy } from './proxy';
 import { meetFeud } from './feud';
 import { doHearts } from './hearts';
+import { answerMail } from './post';
 import { answerCourt } from './courted';
 import { meetPeril } from './peril';
 import { meetPinch } from './pinch';
@@ -111,7 +112,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, MailAnswer, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -228,6 +229,7 @@ export type Command =
   | { t: 'proxy'; act: ProxyAct | 'none' }
   | { t: 'feud'; act: FeudAct | 'none' }
   | { t: 'stray'; act: CourtAct | 'none' }
+  | { t: 'mail'; id: number; ans: MailAnswer }
   | { t: 'hearts'; act: HeartsAct; foe?: number; city?: number }
   | { t: 'peril'; act: PerilAct }
   | { t: 'pinch'; act: PinchAct }
@@ -417,6 +419,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'peril': return who === s.player && meetPeril(s, cmd.act);
     case 'proxy': return who === s.player && meetProxy(s, cmd.act);
     case 'stray': return who === s.player && answerCourt(s, cmd.act);
+    case 'mail': return who === s.player && answerMail(s, cmd.id, cmd.ans);
     case 'hearts': return who === s.player && doHearts(s, cmd.act, cmd.foe, cmd.city);
     case 'feud': return who === s.player && meetFeud(s, cmd.act);
     case 'loom': return who === s.player && meetLoom(s, cmd.act);

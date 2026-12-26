@@ -247,6 +247,19 @@
     }
   },
   {
+    "id": "2026-12-26-post",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Du hast Post",
+      "en": "You have mail"
+    },
+    "text": {
+      "de": "Andere Staatschefs schreiben dir jetzt Briefe: Freunde gratulieren, Rivalen sticheln, und manchmal will jemand nur plaudern. Antworte herzlich, sachlich oder frech. Ein Händler mag nette Worte, ein Eroberer lieber eine freche Antwort. Du findest die Briefe im Weltrat unter „Post“.",
+      "en": "Other leaders now write to you: friends congratulate you, rivals tease you, and sometimes someone just wants a chat. Answer warmly, matter-of-factly or cheekily. A trader likes kind words, a conqueror prefers cheek. You find the letters in the world council under “Mail”."
+    }
+  },
+  {
     "id": "2026-12-26-antritt",
     "date": "2026-12-26",
     "image": "dawn",

@@ -1105,3 +1105,7 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 
 /* Handy im Querformat: Meldung als eine Zeile, die Warteliste ohne Überschrift, damit die Karte zu sehen bleibt */
 @media (max-height:500px) and (min-width:641px){.bulletin{height:54px}.bulletin>button{top:8px}.bulletin>.more:not([hidden]){right:48px;padding:4px 8px}.bulletin>div{flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;padding:0 56px 0 12px;background:linear-gradient(90deg,rgba(6,13,25,.94),rgba(6,13,25,.6))}.bulletin:has(>.more:not([hidden]))>div{padding-right:138px}.bulletin p{display:none}.bulletin h2{font-size:18px;line-height:1.15;max-width:none}.bulletin .flags{flex:none}.pile:not(.offer+.pile):has(>button)>div{display:none}.pile:not(.offer+.pile):has(>button){padding:4px 8px 6px}.pile:not(.offer+.pile)>button{margin-top:2px}}
+.letters{list-style:none;margin:0;padding:0;display:grid;gap:14px}.letter{padding:12px 14px;border:1px solid var(--line);border-radius:3px}.letter.open{border-color:var(--gold)}
+.letter blockquote{margin:8px 0;padding-left:12px;border-left:2px solid var(--line);font:400 17px/1.4 var(--display)}.letter.open blockquote{border-color:var(--gold)}.letter blockquote.good{border-color:var(--good)}.letter blockquote.bad{border-color:var(--bad)}
+.letter .aims{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.letter .flag{margin-right:7px}
+.letter .aims button{text-align:left;justify-content:flex-start}.letter .aims button span{flex:1;text-align:left}
