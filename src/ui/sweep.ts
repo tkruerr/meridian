@@ -50,5 +50,5 @@ function market(c: Ctx, s: SweepShot, t: number): void {
 }
 export function sweepCard(c: WinCtx): string {
   const { s, esc } = c, x = s.sweep!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('festival')}<b>${esc(t('swp_t'))}</b><p>${esc(t('swp_in'))}</p><div class="aims"><button data-a="film" data-v="${SWEEP_FILM}">${c.icon('Truck')}<span>${esc(t(x.round || x.resets || x.done.length > 1 ? 'swp_on' : 'swp_go'))}<small>${esc(t('swp_go_s', { a: SWEEP_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'sweep', dir: -1 }))}">${esc(t('swp_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('confetti')}<b>${esc(t('swp_t'))}</b><p>${esc(t('swp_in'))}</p><div class="aims"><button data-a="film" data-v="${SWEEP_FILM}">${c.icon('Truck')}<span>${esc(t(x.round || x.resets || x.done.length > 1 ? 'swp_on' : 'swp_go'))}<small>${esc(t('swp_go_s', { a: SWEEP_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'sweep', dir: -1 }))}">${esc(t('swp_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

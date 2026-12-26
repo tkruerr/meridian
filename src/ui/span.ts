@@ -46,5 +46,5 @@ export function drawSpan(c: Ctx, s: SpanShot, t: number, b: number, flag: Flag):
 }
 export function spanCard(c: WinCtx): string {
   const { s, esc } = c, x = s.span!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('road')}<b>${esc(t('yb_t'))}</b><p>${esc(t('yb_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${SPAN_FILM}">${c.icon('Truck')}<span>${esc(t(x.round || x.laid.length || x.oops ? 'yb_on' : 'yb_go'))}<small>${esc(t('yb_go_s', { a: SPAN_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'span', pick: -1 }))}">${esc(t('yb_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('bridge')}<b>${esc(t('yb_t'))}</b><p>${esc(t('yb_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${SPAN_FILM}">${c.icon('Truck')}<span>${esc(t(x.round || x.laid.length || x.oops ? 'yb_on' : 'yb_go'))}<small>${esc(t('yb_go_s', { a: SPAN_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'span', pick: -1 }))}">${esc(t('yb_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

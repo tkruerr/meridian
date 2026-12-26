@@ -69,5 +69,5 @@ export function drawBlaze(c: Ctx, s: BlazeShot, t: number, b: number): void {
 }
 export function blazeCard(c: WinCtx): string {
   const { s, esc } = c, x = s.blaze!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('farm')}<b>${esc(t('blz_t'))}</b><p>${esc(t('blz_in'))}</p><div class="aims"><button data-a="film" data-v="${BLAZE_FILM}">${c.icon('Flame')}<span>${esc(t(x.round ? 'blz_on' : 'blz_go'))}<small>${esc(t('blz_go_s', { a: BLAZE_STAB[BLAZE_HOMES] }))}</small></span></button></div><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('wildfire')}<b>${esc(t('blz_t'))}</b><p>${esc(t('blz_in'))}</p><div class="aims"><button data-a="film" data-v="${BLAZE_FILM}">${c.icon('Flame')}<span>${esc(t(x.round ? 'blz_on' : 'blz_go'))}<small>${esc(t('blz_go_s', { a: BLAZE_STAB[BLAZE_HOMES] }))}</small></span></button></div><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

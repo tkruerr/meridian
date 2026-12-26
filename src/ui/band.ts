@@ -49,5 +49,5 @@ export function drawBand(c: Ctx, s: BandShot, t: number, b: number): void {
 }
 export function bandCard(c: WinCtx): string {
   const { s, esc } = c, x = s.band!, run = x.round + x.pos + x.miss > 0;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('festival')}<b>${esc(t('bnd_t'))}</b><p>${esc(t('bnd_in'))}</p><div class="aims"><button data-a="film" data-v="${BAND_FILM}">${c.icon('Megaphone')}<span>${esc(t(run ? 'bnd_on' : 'bnd_go'))}<small>${esc(t('bnd_go_s', { a: BAND_STAB[BAND_ROUNDS], n: BAND_LENS[2] }))}</small></span></button></div>${run ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'band', at: -1 }))}">${esc(t('bnd_no'))}</button>`}<small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('concert')}<b>${esc(t('bnd_t'))}</b><p>${esc(t('bnd_in'))}</p><div class="aims"><button data-a="film" data-v="${BAND_FILM}">${c.icon('Megaphone')}<span>${esc(t(run ? 'bnd_on' : 'bnd_go'))}<small>${esc(t('bnd_go_s', { a: BAND_STAB[BAND_ROUNDS], n: BAND_LENS[2] }))}</small></span></button></div>${run ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'band', at: -1 }))}">${esc(t('bnd_no'))}</button>`}<small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

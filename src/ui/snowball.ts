@@ -66,5 +66,5 @@ export function drawSnowball(c: Ctx, s: SnowballShot, t: number, b: number, k: T
 }
 export function snowballCard(c: WinCtx): string {
   const { s, esc } = c, x = s.snowball!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('frost')}<b>${esc(say('snb_t'))}</b><p>${esc(say('snb_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${SNOWBALL_FILM}">${c.icon('Play')}<span>${esc(say(x.round ? 'snb_on' : 'snb_go'))}<small>${esc(say('snb_go_s', { a: SNOWBALL_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'snowball', at: -1 }))}">${esc(say('snb_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('snowfight')}<b>${esc(say('snb_t'))}</b><p>${esc(say('snb_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${SNOWBALL_FILM}">${c.icon('Play')}<span>${esc(say(x.round ? 'snb_on' : 'snb_go'))}<small>${esc(say('snb_go_s', { a: SNOWBALL_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'snowball', at: -1 }))}">${esc(say('snb_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }
