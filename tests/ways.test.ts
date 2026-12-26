@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, atWar, cheapPeace, createGame, inTrouble, loadGame, lostShare, saveGame, sueBlock, sueList, suePrice, tick } from '../src/sim';
-import { SURE_MS, sureAsked, sureTap } from '../src/ui/sure';
+import { SURE_MS, sureAsked, sureKey, sureTap } from '../src/ui/sure';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(read('modern'), read('modern-extras'));
@@ -51,4 +51,11 @@ it('ein Zugeständnis gilt erst beim zweiten, bewussten Tipp', () => {
   expect(sureTap('b', 2600)).toBe(true);
   expect(sureTap('b', 2700)).toBe(false);
   expect(sureTap('b', 2700 + SURE_MS)).toBe(false);
+});
+it('nur Schritte ohne Zurück fragen nach', () => {
+  expect(sureKey({ a: 'disband' }, '3,4')).toBe('disband:3,4');
+  expect(sureKey({ a: 'disband' }, '5')).not.toBe(sureKey({ a: 'disband' }, '3,4'));
+  expect(sureKey({ a: 'merge' }, '3')).toBe('');
+  expect(sureKey({ cmd: JSON.stringify({ t: 'fire', post: 'army' }) })).not.toBe('');
+  expect(sureKey({ cmd: JSON.stringify({ t: 'invest' }) })).toBe('');
 });

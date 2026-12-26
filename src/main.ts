@@ -25,7 +25,7 @@ import { captureCard } from './ui/capture';
 import { thirdButton } from './ui/third';
 import { standingHtml } from './ui/standing';
 import { waysHtml } from './ui/ways';
-import { SURE_MS, sureTap } from './ui/sure';
+import { markSure, SURE_MS, sureKey, sureTap } from './ui/sure';
 import { openingCard, raceCard } from './ui/race';
 import { coldSituation, crisisCard } from './ui/cold';
 import { pinchCard, squeezeCard, squeezeSituation } from './ui/tradewar';
@@ -1112,7 +1112,8 @@ function bindInput() {
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
     if (e.isTrusted && deck.fresh(performance.now()) && b.closest('.right') && !b.closest('.side,.pile,.coach')) return; // die Karte hat unter dem Finger gewechselt
-    if (b.dataset.sure && !sureTap(b.dataset.sure, performance.now())) { // erst nachfragen
+    const ask = e.isTrusted ? sureKey(b.dataset, [...selected].join()) : '';
+    if (ask && !sureTap(ask, performance.now())) { // erst nachfragen
       const again = () => { sitSeen = null; render(); };
       audio.play('click'); again(); window.setTimeout(again, SURE_MS + 50);
       return;
@@ -1965,6 +1966,8 @@ function render() {
   for (const [q, y] of scroll) if (y) { const el = ui.querySelector(q); if (el) el.scrollTop = y; }
   if (win) { const j = ui.querySelector('.jump'); if (j) { j.scrollLeft = jumpAt; markJump(false); } }
   followFocus();
+  const asked = markSure(ui, [...selected].join(), t('sure'), performance.now());
+  if (asked) touched(ui, asked);
   // Offene Karte: Rollstand nur behalten, wenn es noch dieselbe ist
   if (cardAt) { const el = ui.querySelector('.offer:not(.fold)'); if (el) el.scrollTop = el.querySelector('b')?.textContent === cardName ? cardAt : 0; }
   syncTopHeight();
