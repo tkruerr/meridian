@@ -299,21 +299,22 @@ export const sagaFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 
 // ---------- Jede andere Karte mit Bild ----------
 /** Liest eine Entscheidungskarte und spielt sie als Szene: Bild, Bericht, dieselben Knöpfe, dann die Antwort. Ohne Bild oder Knöpfe null. */
-export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara'): Film | null {
+export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara', pic?: Shot): Film | null {
   const box = new DOMParser().parseFromString(html, 'text/html'), art = box.querySelector<HTMLElement>('img.topic')?.dataset.art, title = box.querySelector('.offer b')?.textContent ?? '', text = box.querySelector('.offer p')?.textContent?.trim() ?? '';
   const list = [...box.querySelectorAll<HTMLButtonElement>('button[data-cmd]')].slice(0, 5);
-  if (!art || !text || list.length < 2) return null;
-  const shot: Shot = { k: 'topic', kind: art }, chap = t('fq_place', { date: o.date() }), who: Beat['who'] = { name: voice[0].toUpperCase() + voice.slice(1), sub: t('fq_' + voice), face: castHtml(voice, 'big') };
+  if ((!art && !pic) || !text || list.length < 2) return null;
+  const shot: Shot = pic ?? { k: 'topic', kind: art! }, chap = t('fq_place', { date: o.date() }), who: Beat['who'] = { name: voice[0].toUpperCase() + voice.slice(1), sub: t('fq_' + voice), face: castHtml(voice, 'big') };
   return reel((function* (): Script {
     yield { shot, chap, who, talk: true, title, text };
-    let said: { label: string; sub: string; quiet: boolean } | null = null;
+    let said: { label: string; sub: string; quiet: boolean; face?: string } | null = null;
     yield { shot, chap, text, picks: list.map((b) => {
-      const sub = b.querySelector('small')?.textContent?.trim() ?? '', span = b.querySelector('span') ?? b, quiet = b.classList.contains('link');
+      const small = b.querySelector('small'), fx = [...(small?.querySelectorAll('.fx') ?? [])], sub = (fx.length ? fx.map((n) => n.textContent).join(', ') : small?.textContent ?? '').trim(), span = b.querySelector('span') ?? b, quiet = b.classList.contains('link');
       const label = [...span.childNodes].filter((n) => n.nodeName !== 'SMALL' && n.nodeName !== 'EM').map((n) => n.textContent).join('').trim() || (b.textContent ?? '').trim();
-      return { icon: '', svg: b.querySelector('svg')?.outerHTML, cls: quiet ? 'quiet' : '', label, sub, off: b.disabled, go: () => { const cmd = JSON.parse(b.dataset.cmd!) as Command, news = o.heard ? o.heard(cmd) : (o.run(cmd), ''); said = { label, sub: news || (sub.includes('%') ? '' : sub), quiet }; } };
+      return { icon: '', svg: b.querySelector('img, svg')?.outerHTML, cls: quiet ? 'quiet' : '', label, sub, off: b.disabled, go: () => { const cmd = JSON.parse(b.dataset.cmd!) as Command, news = o.heard ? o.heard(cmd) : (o.run(cmd), ''); said = { label, sub: news || (sub.includes('%') ? '' : sub), quiet, face: b.querySelector('img.portrait')?.outerHTML }; } };
     }) };
-    const x = said as { label: string; sub: string; quiet: boolean } | null;
-    if (x && !x.quiet) yield { shot, chap, who, talk: true, title: x.label, text: t(`fq_ok${1 + (hashName(title + x.label) % 5)}`), hint: x.sub ? { face: '', text: x.sub } : undefined };
+    const x = said as { label: string; sub: string; quiet: boolean; face?: string } | null;
+    if (x?.face && !x.quiet) { const [n, job] = x.label.split(', '); yield { shot, chap, who: { name: n, sub: job, face: x.face }, talk: true, title: x.label, text: t(`fe_hired${1 + (hashName(n) % 3)}`), hint: x.sub ? { face: '', text: x.sub } : undefined, sound: 'cheer' }; } // die gewählte Person meldet sich selbst
+    else if (x && !x.quiet) yield { shot, chap, who, talk: true, title: x.label, text: t(`fq_ok${1 + (hashName(title + x.label) % 5)}`), hint: x.sub ? { face: '', text: x.sub } : undefined };
   })(), true);
 }
 const hashName = (v: string): number => { let h = 7; for (const x of v) h = (h * 31 + x.charCodeAt(0)) >>> 0; return h; };
@@ -380,7 +381,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   })());
   if (e.type === 'allianceFormed' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; return reel((function* (): Script {
     yield { shot: { k: 'paper', a: land(s, p), b: land(s, c) }, text: t('fa_1', { c: o.name(c) }), ms: 5000 };
-    yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fa_title', { c: o.name(c) }), text: t('fa_2'), ms: 4600, sound: 'flash' };
+    yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fa_pact', { c: o.name(c) }), text: t('fa_2'), ms: 4600, sound: 'flash' };
   })()); }
   if (e.type === 'vassalized' && (e.overlord === p || e.vassal === p)) { const c = e.vassal === p ? e.overlord : e.vassal, up = e.overlord === p; return reel((function* (): Script {
     yield { shot: { k: 'paper', a: land(s, e.overlord), b: land(s, e.vassal) }, title: t(up ? 'fu_title' : 'fu_title_us', { c: o.name(c) }), text: t(up ? 'fu_1' : 'fu_1_us', { c: o.name(c) }), ms: 5400, sound: up ? 'triumph' : 'loss' };
