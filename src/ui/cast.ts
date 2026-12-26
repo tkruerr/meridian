@@ -17,14 +17,18 @@ const LOOK: Record<CastId, Look> = {
 export const castHtml = (id: CastId, cls = ''): string => `<img class="portrait cast ${cls}" alt="" src="${make('cast-' + id, S, S, 2.5, (c) => draw(c, id), true)}">`;
 
 const ell = (c: Ctx, x: number, y: number, rx: number, ry: number): void => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); };
-function draw(c: Ctx, id: CastId): void {
+/** Brustbild ohne Hintergrund für Filme, 96 breit und hoch */
+export const castBust = (c: Ctx, id: CastId): void => draw(c, id, true);
+function draw(c: Ctx, id: CastId, plain = false): void {
   const l = LOOK[id], w = l.w, X = 48, hidden = id === 'unknown';
+  if (!plain) {
   const g = c.createLinearGradient(0, 0, 0, S); g.addColorStop(0, l.sky[0]); g.addColorStop(1, l.sky[1]);
   c.fillStyle = g; c.fillRect(0, 0, S, S);
   if (!hidden) blob(c, id === 'marshal' ? '#ffb46a' : '#ffeec4', X + 14, 40, 52, 0.4);
   // Der Nullmeridian steht hinter allen
   c.strokeStyle = 'rgba(255,240,205,.3)'; c.lineWidth = 0.9; for (const rx of [14, 29, 41]) { c.beginPath(); c.ellipse(X, 44, rx, 41, 0, 0, 7); c.stroke(); }
   c.strokeStyle = 'rgba(230,185,63,.7)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(X, 0); c.lineTo(X, 30); c.stroke();
+  }
   c.lineCap = 'round';
   // Haar hinter dem Kopf
   c.fillStyle = l.hair;

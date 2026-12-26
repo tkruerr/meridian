@@ -594,6 +594,11 @@ export function chanceEnd(o: Studio, cmd: Command): Beat | null {
   const w = cmd.opt ? 'b' : 'a', n = { c: o.name(c.on) };
   return { shot: { k: 'topic', kind: CHANCE_PIC[c.id][cmd.opt] }, chap: t('fl_place', { c: n.c, date: o.date() }), who: guest(o, c.on), talk: true, title: t(`ev_ch_${c.id}_${w}`, n), text: t(`ch_f_${c.id}_${w}`, n), sound: c.id === 'weak' && w === 'a' ? 'alarm' : 'cheer' };
 }
+/** Was das Land aus dem Krieg macht, spielt als eigene Szene. Auch vor der Antwort gerufen. */
+export function afterEnd(o: Studio, cmd: Command): Beat | null {
+  const s = o.s(), x = s.aftermath; if (cmd.t !== 'aftermath' || cmd.id === 'none' || !x) return null;
+  return { shot: { k: 'homeward', id: cmd.id, own: land(s, s.player) }, chap: t('hmw_p_' + cmd.id, { city: capital(o, s.player), date: o.date() }), title: t('af_' + cmd.id), text: t('hmw_' + cmd.id, { n: x.days, c: o.name(x.foe) }), sound: cmd.id === 'parade' || cmd.id === 'home' ? 'cheer' : cmd.id === 'memorial' ? 'peace' : 'select' };
+}
 // ---------- Anruf aus dem Ausland ----------
 export type CallTone = 'peace' | 'ally' | 'threat' | 'help' | 'deal' | 'yield';
 /** Angebote, Bitten und Drohungen anderer Länder: Der Staatschef ruft selbst an. Erste Antwort heißt Ja, letzte Nein, dazwischen wird gefeilscht. */
