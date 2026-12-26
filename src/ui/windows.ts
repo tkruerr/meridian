@@ -54,6 +54,7 @@ import { shieldHtml } from './shield';
 import { occupationHtml } from './occupation';
 import { ambitionHtml } from './goals';
 import { nationHtml } from './nation';
+import { sagaHtml } from './saga';
 import { strideHtml } from './stride';
 import { eraHtml } from './era';
 import { loanHtml } from './loan';
@@ -376,7 +377,7 @@ function missions(c: WinCtx): Paged {
   }).join('');
   const aims = `${ambitionHtml(c)}${eraHtml(c, fxText)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3><ul class="rows">${list}</ul>`;
   const medals = `<h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3>${ach}${hint(c, t('achHint'))}`;
-  return { top: '', pages: { aims, path: nationHtml(c), medals } };
+  return { top: '', pages: { saga: sagaHtml(c, (id) => WINDOWS.indexOf(id as WindowId)), aims, path: nationHtml(c), medals } };
 }
 
 const BODY: Record<WindowId, (c: WinCtx) => string | Paged> = { research, cities, trade, state, military, spy, council, wonders, missions };

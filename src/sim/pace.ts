@@ -11,6 +11,7 @@ const rate = (s: GameState): 0 | 1 | 2 => s.settings.asks ?? 1;
 export function asks(e: GameEvent, p: number, s?: GameState): boolean {
   switch (e.type) {
     case 'dilemma': case 'motion': return true;
+    case 'saga': return e.how === 'scene';
     case 'demand': return e.how === 'new';
     case 'showdown': case 'need': case 'plot': case 'clash': return ('how' in e ? e.how : e.what) === 'start';
     case 'chance': return e.how === 'open';
