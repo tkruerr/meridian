@@ -89,6 +89,8 @@ import { CARGO_BEST, CARGO_ROUNDS, CARGO_STAB, cargoOpen, cargoScore, cargoSwap,
 import { cargoSpot, type CargoShot } from './cargo';
 import { CAVE_ALL, CAVE_ROUNDS, CAVE_STAB, CAVE_TOP, caveOpen, caveScore, caveState, caveSum, caveWay } from '../sim/cave';
 import type { CaveShot } from './cave';
+import { FAIR_ROUNDS, FAIR_STAB, fairOpen, fairScore, fairSum } from '../sim/fair';
+import type { FairShot } from './fair';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
 import { CURL_SLIDE, curlSpot, type CurlShot } from './curl';
 import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, type FleeAct } from '../sim/flee';
@@ -1149,6 +1151,25 @@ function* albumBeat(o: Studio, id: AlbumId): Script {
   const s = o.s(), full = albumFull(s), have = full ? [...ALBUM_IDS] : albumHave(s); if (!o.win || !have.includes(id)) return;
   yield { shot: { k: 'album', have, fresh: id, full, own: land(s, s.player), foe: land(s, s.stats[s.player].neighbors[0] ?? s.player) }, chap: t('ja_place', { date: o.date() }), text: full ? t('ja_full', { a: ALBUM_STAB }) : t(have.length === 1 ? 'ja_first' : have.length === 3 ? 'ja_three' : 'ja_two', { d: Math.round(ALBUM_DAYS / 30) }), sound: full ? 'triumph' : 'flash' };
 }
+// ---------- Jahrmarkt ----------
+export const fairFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.fair; if (!x || !fairOpen(s)) return;
+  const chap = t('jm_place', { date: o.date() }), on = () => s.fair === x && fairOpen(s), shot = (what: FairShot['what'], more: Partial<FairShot> = {}): Shot => ({ k: 'fair', what, ...more });
+  if (!x.got.length) {
+    let go = false;
+    yield { shot: shot('gate'), chap, text: t('jm_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Check', label: t('jm_go'), sub: t('jm_go_s', { a: FAIR_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('jm_no'), go: () => o.run({ t: 'fair', off: null }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    const booth = x.got.length, clock = { v: 0 }, part = `${chap}, ${t('jm_part', { n: booth + 1, m: FAIR_ROUNDS })}`; let off: number | null = null;
+    yield { shot: shot('play', { booth, clock }), chap: part, tap: true, text: t('jm_ask' + booth), hint: booth ? undefined : { face: castHtml('otto'), text: t('jm_tip') }, picks: [{ icon: 'Hand', cls: 'say', label: t('jm_now' + booth), sub: t('cdn_now_s'), go: () => { off = clock.v; o.run({ t: 'fair', off }); } }] };
+    if (off === null) return; const hit = x.got[booth];
+    yield { shot: shot('hit', { booth, off, hit }), chap: part, text: t(`jm_h${booth}${hit}`), sound: hit === 3 ? (booth ? 'triumph' : 'ring') : hit ? 'cheer' : 'note0', ms: 4200 };
+  }
+  if (s.fair === x || x.got.length < FAIR_ROUNDS) return; const n = fairScore(fairSum(x.got));
+  yield { shot: shot('end', { n }), chap, title: t('jm_sum', { n: fairSum(x.got), m: FAIR_ROUNDS * 3 }), text: t('jm_r' + n, { a: FAIR_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
 // ---------- Kristallhöhle ----------
 export const caveFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.cave; if (!x || !caveOpen(s)) return;

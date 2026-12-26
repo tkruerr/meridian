@@ -19,5 +19,5 @@ it('Lohn nach Missgeschicken, der große Kahn hilft am Ende', () => {
   const e = s.events.length + 1; openRaft(s, 9); go(-1); expect(s.raft).toBeUndefined(); expect(s.events).toHaveLength(e);
 });
 it('Kommt von allein und geht nach der Frist', () => {
-  s.day = RAFT_FIRST + 3; delete s.raftNext; delete s.asked; delete s.adventure; delete s.tales; s.events.length = 0; raftStep(s); expect(s.raft).toBeDefined(); s.day += RAFT_DAYS + 1; raftStep(s); expect(s.raft).toBeUndefined();
+  s.day = RAFT_FIRST + 33; delete s.raftNext; delete s.asked; delete s.adventure; delete s.tales; s.events.length = 0; raftStep(s); expect(s.raft).toBeDefined(); s.day += RAFT_DAYS + 1; raftStep(s); expect(s.raft).toBeUndefined();
 });

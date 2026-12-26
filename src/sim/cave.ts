@@ -6,7 +6,7 @@ import { addStab } from './realm';
 import { enemiesOf } from './state';
 import type { GameState } from './types';
 
-export const CAVE_ROUNDS = 3, CAVE_FIRST = 95, CAVE_GAP = 440, CAVE_SPREAD = 160, CAVE_DAYS = 14, CAVE_GOOD = 12, CAVE_TOP = 20, CAVE_ALL = 21, CAVE_STAB = [1, 1, 2, 3] as const;
+export const CAVE_ROUNDS = 3, CAVE_FIRST = 45, CAVE_GAP = 440, CAVE_SPREAD = 160, CAVE_DAYS = 14, CAVE_GOOD = 12, CAVE_TOP = 20, CAVE_ALL = 21, CAVE_STAB = [1, 1, 2, 3] as const;
 /** 1 bis 6: so viele Edelsteine, -1 Fledermäuse, -2 Wasser, -3 Steine */
 const DECK = [1, 2, 3, 4, 5, 6, -1, -1, -2, -2, -3, -3] as const;
 /** Reihenfolge der Gänge */

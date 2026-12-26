@@ -20,5 +20,5 @@ it('Lohn je nach Treffern', () => {
   const e = s.events.length; openCoon(s, 9); go(-1); expect(s.coon).toBeUndefined(); expect(s.events).toHaveLength(e + 1);
 });
 it('Kommt von allein und geht nach der Frist', () => {
-  s.day = Math.ceil(COON_FIRST / 5) * 5; delete s.coonNext; delete s.asked; delete s.adventure; delete s.tales; s.events.length = 0; coonStep(s); expect(s.coon).toBeDefined(); s.day += COON_DAYS + 1; coonStep(s); expect(s.coon).toBeUndefined();
+  s.day = Math.ceil(COON_FIRST / 5) * 5 + 30; delete s.coonNext; delete s.asked; delete s.adventure; delete s.tales; s.events.length = 0; coonStep(s); expect(s.coon).toBeDefined(); s.day += COON_DAYS + 1; coonStep(s); expect(s.coon).toBeUndefined();
 });
