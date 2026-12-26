@@ -590,6 +590,12 @@ export const deFront = {
   nw_sitSwap: 'Der Krieg bremst „{{old}}“. Hier klicken und solange „{{x}}“ angehen ({{fx}}). Der Fortschritt bleibt erhalten.',
   dp_work_path: 'Nächster Schritt auf dem nationalen Weg: {{what}}',
   ev_nation: 'Nationaler Weg: „{{x}}“ geschafft ({{fx}})', ev_nationCrown: 'Ziel des nationalen Wegs erreicht: „{{x}}“ ({{fx}})',
+  // Der nächste Schritt zu einem Ziel
+  zs_sit: 'Reichsziel „{{a}}“, bisher {{have}} von {{goal}}. Nächster Schritt: {{step}}.', zs_gold: '{{g}} Gold', zs_wait: 'Das Gold reicht in etwa {{n}} Tagen', zs_wait1: 'Das Gold reicht morgen',
+  zs_build: '{{what}} in {{city}} bauen', zs_ally: 'Bündnis schließen mit {{c}}', zs_woo: 'Beziehungen verbessern zu {{c}}', zs_pact: 'Handelsabkommen schließen mit {{c}}', zs_fleet: 'Eine Flotte aufstellen', zs_army: 'Eine Armee aufstellen',
+  zs_general: 'Einen General für deine stärkste Armee ernennen', zs_wonder: 'Mit dem Weltwunder „{{what}}“ beginnen', zs_calm: 'Das Land beruhigen, +{{n}} Stabilität', zs_study: 'Forschungsziel setzen: {{what}}', zs_budget: 'Mehr Geld in die Forschung geben',
+  zs_vote: 'Im Weltrat abstimmen, wie dein Berater rät', zs_lobby: 'Im Weltrat um Stimmen werben', zs_target: 'Ein schwächerer Gegner wäre {{c}}. Sieh dir das Land an', zs_rival: 'Dein Rivale ist {{c}}. Sieh dir das Land an',
+  dp_work_goal: 'Am Reichsziel „{{what}}“ gearbeitet',
 };
 
 export const enFront: typeof deFront = {
@@ -1180,4 +1186,9 @@ export const enFront: typeof deFront = {
   nw_sitSwap: 'The war slows down “{{old}}”. Click here to work on “{{x}}” in the meantime ({{fx}}). Your progress is kept.',
   dp_work_path: 'Next step on the national path: {{what}}',
   ev_nation: 'National path: “{{x}}” completed ({{fx}})', ev_nationCrown: 'Goal of your national path reached: “{{x}}” ({{fx}})',
+  zs_sit: 'Ambition “{{a}}”, {{have}} of {{goal}} so far. Next step: {{step}}.', zs_gold: '{{g}} gold', zs_wait: 'You can afford it in about {{n}} days', zs_wait1: 'You can afford it tomorrow',
+  zs_build: 'Build a {{what}} in {{city}}', zs_ally: 'Form an alliance with {{c}}', zs_woo: 'Improve relations with {{c}}', zs_pact: 'Sign a trade agreement with {{c}}', zs_fleet: 'Raise a fleet', zs_army: 'Raise an army',
+  zs_general: 'Appoint a general for your strongest army', zs_wonder: 'Begin the wonder “{{what}}”', zs_calm: 'Calm the country, +{{n}} stability', zs_study: 'Set a research goal: {{what}}', zs_budget: 'Put more money into research',
+  zs_vote: 'Vote in the world council as your adviser suggests', zs_lobby: 'Lobby for votes in the world council', zs_target: '{{c}} would be a weaker opponent. Take a look', zs_rival: 'Your rival is {{c}}. Take a look',
+  dp_work_goal: 'Worked on the ambition “{{what}}”',
 };

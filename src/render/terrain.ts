@@ -24,6 +24,9 @@ export interface Look {
   player: number;
 }
 
+/** Alte, abgetragene Gebirge als Ellipsen in Grad: aus der Nähe runde Höhen statt schroffer Schneegipfel (Appalachen, kalifornische Küste, Ostaustralien, Ural, Südostbrasilien, Guayana, Indien, Drakensberge, Kongobecken, Südchina, Sambia, Mandschurei, Stanowoi, Sichote-Alin, Indochina). */
+const WORN = [[-76.5, 41, 15, 11], [-86, 35, 8, 6], [-123, 37.5, 3, 6], [148, -26, 9, 16], [61, 60, 8, 11], [-48, -25.5, 10, 8], [-63, 5.5, 7, 5], [78, 16.5, 9, 11], [28, -27.5, 6, 8], [12.5, -3.5, 5, 7], [113, 27, 7, 7], [29.5, -14, 5, 5], [124, 49, 9, 8], [126, 56, 13, 4], [136, 47, 7, 7], [105, 16, 7, 8]];
+
 export const vertex = `#version 300 es
 in vec2 aPosition; in vec2 aUV; out vec2 vUV;
 uniform mat3 uProjectionMatrix; uniform mat3 uWorldTransformMatrix; uniform mat3 uTransformMatrix;
@@ -31,6 +34,7 @@ void main(){ gl_Position = vec4((uProjectionMatrix * uWorldTransformMatrix * uTr
 
 const fragment = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
+const vec4 OLD[${WORN.length}] = vec4[${WORN.length}](${WORN.map((e) => `vec4(${e.map((v) => v.toFixed(1)).join(', ')})`).join(', ')});
 in vec2 vUV; out vec4 outColor;
 uniform sampler2D uCells, uPalette, uWar, uLand, uCover, uNoise;
 uniform vec2 uSize; uniform float uTime, uTerrain, uFronts, uPlayer, uSelected, uSimple, uSeason, uSpring, uNight;
@@ -161,13 +165,18 @@ void main(){
     vec2 slope = (n1.rg - 0.5) * 1.5 + (n2.rg - 0.5) * (0.55 + 0.5 * zoomIn);
     float relief = dot(slope, vec2(-0.72, -0.72));
     float hill = relief * (0.10 + 1.25 * mount) + (texture(uLand, vUV + vec2(1.2) / uSize).r - mount) * 0.35;
+    float worn = 0.0; // 1 in alten, abgetragenen Gebirgen
+    if (mount > 0.05 && (uTerrain > 0.5 || (uFronts > 0.5 && uSimple < 0.5))) {
+      for (int i = 0; i < ${WORN.length}; i++) worn = max(worn, 1.0 - length((vec2(vUV.x * 360.0 - 180.0, lat) - OLD[i].xy) / OLD[i].zw));
+      worn = smoothstep(0.0, 0.25, worn);
+    }
     if (uTerrain > 0.5) {
       vec3 plain = mix(vec3(0.43, 0.55, 0.35), vec3(0.53, 0.60, 0.40), n3.b);
       col = mix(plain, vec3(0.82, 0.71, 0.49), dry);
       col = mix(col, vec3(0.20, 0.41, 0.27), wood);
       col = mix(col, vec3(0.72, 0.78, 0.79), cold);
-      float peak = smoothstep(0.35, 0.8, mount) ;
-      col = mix(col, vec3(0.49, 0.44, 0.40), mount * 0.85);
+      float peak = smoothstep(0.35, 0.8, mount) * (1.0 - worn);
+      col = mix(col, mix(vec3(0.49, 0.44, 0.40), vec3(0.47, 0.47, 0.36), worn), mount * 0.85); // niedrige Höhen grünlicher
       col = mix(col, vec3(0.90, 0.91, 0.92), peak * smoothstep(0.72, 0.95, n1.b) * 0.8);
       if (a == 254) col = mix(col, vec3(0.88, 0.91, 0.93), 0.8);
     } else {
@@ -193,7 +202,7 @@ void main(){
     }
     // Im Winter der jeweiligen Halbkugel wandert die Schneegrenze zum Äquator, in den Bergen zuerst
     float snowline = mix(82.0, 47.0, smoothstep(-0.35, 1.0, winter));
-    float snow = smoothstep(-5.0, 9.0, abs(lat) + mount * 17.0 + (n2.a - 0.5) * 9.0 * zoomIn + (n3.b - 0.5) * 8.0 - dry * 6.0 - snowline) * (1.0 - cold * 0.6) * (a == 254 ? 0.0 : 1.0);
+    float snow = smoothstep(-5.0, 9.0, abs(lat) + mount * (17.0 - 11.0 * worn) + (n2.a - 0.5) * 9.0 * zoomIn + (n3.b - 0.5) * 8.0 - dry * 6.0 - snowline) * (1.0 - cold * 0.6) * (a == 254 ? 0.0 : 1.0);
     // Aus der Nähe liegt er in Flecken: Wehen fast weiß, dazwischen scheint die Landesfarbe durch. Am Grenzsaum bleibt mehr Farbe stehen
     float closeUp = smoothstep(11.0, 26.0, px) * (1.0 - uSimple), drift = smoothstep(0.36, 0.62, n1.a * 0.45 + n2.b * 0.35 + n3.b * 0.20);
     float lies = mix(0.25 + 0.22 * mix(0.35, smoothstep(0.55, 0.8, n1.b), zoomIn), 0.34 + 0.40 * drift, closeUp) * (1.0 - 0.35 * closeUp * exp(-max(dist, 0.0) * 0.9) * seam);
@@ -211,6 +220,7 @@ void main(){
     // Gebirge aus der Nähe: einzelne Gipfel mit heller und dunkler Flanke, der Grat dazwischen gezackt. Aus der Ferne trägt das weiche Relief allein
     float alps = (uFronts > 0.5 || uTerrain > 0.5 ? 1.0 : 0.0) * smoothstep(17.0, 34.0, px) * (1.0 - uSimple) * (a == 254 ? 0.0 : 1.0) * smoothstep(0.34, 0.62, mount + (n1.a - 0.5) * 0.25);
     if (alps > 0.0) {
+      alps *= 1.0 - 0.8 * worn;
       vec2 m0 = p / 1.55 + (n2.ab - 0.5) * 0.55 + (n1.ab - 0.5) * 0.8, mi = floor(m0);
       float top = -9.0, face = 0.0, cap = 0.0;
       for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
@@ -227,9 +237,9 @@ void main(){
       }
       float flank = smoothstep(-0.30, 0.30, face), rise = smoothstep(-0.05, 0.35, top);
       col *= mix(1.0, mix(0.70, 1.13, flank) * mix(0.90, 1.0, rise), alps * (0.45 + 0.55 * rise));
-      float white = alps * (1.0 - smoothstep(0.2, 0.6, arid)) * smoothstep(0.71, 0.77, cap + 0.12 * snow + 0.22 * (mount - 0.75));
+      float white = alps * (1.0 - worn) * (1.0 - smoothstep(0.2, 0.6, arid)) * smoothstep(0.71, 0.77, cap + 0.12 * snow + 0.22 * (mount - 0.75));
       col = mix(col, mix(vec3(0.66, 0.73, 0.83), vec3(0.96, 0.97, 0.98), flank), white * 0.85);
-      hill *= 1.0 - 0.75 * alps;
+      hill *= 1.0 - 0.75 * alps - 0.35 * worn;
     }
     // In den Ansichten für Beziehungen, Stabilität und so weiter zählt die Farbe, dort bleibt das Land glatt
     float near = (uFronts > 0.5 || uTerrain > 0.5 ? 1.0 : 0.0) * smoothstep(13.0, 30.0, px) * (1.0 - uSimple) * (1.0 - cold) * (1.0 - 0.6 * snow) * (a == 254 ? 0.0 : 1.0);
@@ -263,13 +273,13 @@ void main(){
         col *= 1.0 + sand * (0.15 + 0.75 * smoothstep(0.3, 0.62, n3.b)) * (0.11 * smoothstep(0.0, 0.72, ridge) - 0.17 * smoothstep(0.72, 0.8, ridge) * (1.0 - smoothstep(0.86, 1.0, ridge)) - 0.03);
       }
       // Hochgebirge: Firn auf den höchsten Kämmen
-      float firn = near * smoothstep(0.7, 0.95, mount) * smoothstep(0.56, 0.68, n1.b * 0.45 + n2.a * 0.4 + n2.b * 0.15);
+      float firn = (1.0 - worn) * near * smoothstep(0.7, 0.95, mount) * smoothstep(0.56, 0.68, n1.b * 0.45 + n2.a * 0.4 + n2.b * 0.15);
       col = mix(col, vec3(0.93, 0.95, 0.97), firn * 0.5 * (1.0 - smoothstep(0.2, 0.6, arid))); // Berge in der Wüste bleiben kahl
       vec4 n4 = texture(uNoise, p / 2.6 + 0.21);
       // Laub: Herbst färbt die gemäßigten Breiten, Frühling macht sie heller; Tropen und hoher Norden bleiben gleich
       float leafy = smoothstep(31.0, 39.0, abs(lat)) * (1.0 - 0.75 * smoothstep(58.0, 66.0, abs(lat))) * (1.0 - snow), turn = lat > 0.0 ? uSpring : -uSpring;
       float autumn = leafy * smoothstep(0.35, 0.9, -turn), spring = leafy * smoothstep(0.35, 0.9, turn);
-      float trees = (1.0 - plateau) * (1.0 - bare) * smoothstep(0.62 - 0.30 * wood, 0.78 - 0.30 * wood, n1.a * 0.35 + n2.a * 0.45 + n4.a * 0.32) * (1.0 - max(dry, arid * 0.96)) * near * (1.0 - 0.8 * smoothstep(0.45, 0.85, mount));
+      float trees = (1.0 - plateau) * (1.0 - bare) * smoothstep(0.62 - 0.30 * wood - 0.12 * worn, 0.78 - 0.30 * wood - 0.12 * worn, n1.a * 0.35 + n2.a * 0.45 + n4.a * 0.32) * (1.0 - max(dry, arid * 0.96)) * near * (1.0 - 0.8 * (1.0 - 0.8 * worn) * smoothstep(0.45, 0.85, mount));
       col = mix(col, mix(col * vec3(0.72, 0.82, 0.70), mix(vec3(0.20, 0.33, 0.22), vec3(0.62, 0.36, 0.14), autumn), 0.28 + 0.30 * autumn) * (1.0 - (n4.r + n4.g - 1.0) * 0.8), trees * 0.45);
       // Einzelne Baumkronen: zwei versetzte Raster, Licht von links oben, Schatten nach rechts unten
       float crowns = smoothstep(18.0, 34.0, px) * (1.0 - 0.3 * snow);

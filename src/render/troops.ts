@@ -79,12 +79,28 @@ export function wayOf(a: Army, wet: (cell: number) => boolean): Way {
   return a.progress > 0.65 ? 'land' : 'landing';
 }
 
+/** Merkt sich Schilder und Figuren im Bild. Eine Figur bekommt nur Platz, wo sie kein fremdes Schild und keine andere Figur verdeckt. */
+export class Crowd {
+  private readonly plates: (readonly [number, number, number])[] = [];
+  private readonly figures: (readonly [number, number, number])[] = [];
+  plate(x: number, y: number, r: number): void { this.plates.push([x, y, r]); }
+  /** Platz für eine Figur mit Fußpunkt (x, y) und halber Breite `half`, die zum Schild bei (ox, oy) gehört. */
+  take(x: number, y: number, half: number, ox: number, oy: number): boolean {
+    for (const [px, py, r] of this.plates) if ((px !== ox || py !== oy) && Math.abs(px - x) < r * 1.5 + half * 0.8 && y > py - r * 0.9 && y - half * 2 < py + r * 0.9) return false;
+    for (const [fx, fy, h] of this.figures) if (Math.abs(fx - x) < (h + half) * 0.8 && Math.abs(fy - y) < (h + half) * 0.8) return false;
+    this.figures.push([x, y, half]);
+    return true;
+  }
+}
+
 /** Figuren neben dem Schild: volle Armeen zeigen mehr davon, im Gefecht stehen sie hinter dem Schild und blicken zum Gegner. */
-export function drawTroops(g: Graphics, a: Army, x: number, y: number, r: number, u: number, color: number, full: number, face: number, fighting: boolean, way: Way = 'land', lead = 1): void {
+export function drawTroops(g: Graphics, a: Army, x: number, y: number, r: number, u: number, color: number, full: number, face: number, fighting: boolean, way: Way = 'land', lead = 1, room: (x: number, y: number, half: number) => boolean = () => true): void {
   const aboard = way !== 'land' && a.kind !== 'fleet', [draw, gap, most] = aboard ? (way === 'landing' ? LANDING : AFLOAT) : KIND[a.kind ?? 'inf'] ?? KIND.inf;
   const n = Math.max(1, Math.round(Math.min(1, a.strength / full) * most)), start = r * 1.6 + gap * 0.62 * u, marching = a.next >= 0;
   for (let i = 0; i < n; i++) {
     const side = fighting ? -face : i % 2 ? -lead : lead, row = fighting ? i : i >> 1;
-    (draw === ship && i === 0 && n > 1 ? carrier : draw)(g, x + side * (start + row * gap * u), y + (row % 2 ? 1.6 : 0) * u, u, face, color, marching ? (i % 3) / 2 : 0.1);
+    const fx = x + side * (start + row * gap * u);
+    if (!room(fx, y, gap * 0.5 * u)) continue;
+    (draw === ship && i === 0 && n > 1 ? carrier : draw)(g, fx, y + (row % 2 ? 1.6 : 0) * u, u, face, color, marching ? (i % 3) / 2 : 0.1);
   }
 }
