@@ -88,6 +88,7 @@ import { cipherStep } from './cipher';
 import { kickStep } from './kick';
 import { feastStep } from './feast';
 import { outageStep } from './outage';
+import { blazeStep } from './blaze';
 import { speechStep } from './speech';
 import { summitStep } from './summit';
 import { coldStep } from './cold';
@@ -218,7 +219,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   ferryStep(s); yield;
   musterStep(s); yield;
   wedgeStep(s); yield;
-  convoyStep(s); cipherStep(s); kickStep(s); feastStep(s); outageStep(s); yield;
+  convoyStep(s); cipherStep(s); kickStep(s); feastStep(s); outageStep(s); blazeStep(s); yield;
   captiveStep(s); yield;
   legendStep(s); yield;
   talksStep(s); yield;
