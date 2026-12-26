@@ -143,6 +143,19 @@
     }
   },
   {
+    "id": "2026-12-26-herzen",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Herzen gewinnen: Wachsen ohne Krieg",
+      "en": "Winning hearts: growing without war"
+    },
+    "text": {
+      "de": "Auch ein kleines Land kann jetzt wachsen, ohne einen Schuss. Wirb im Städtefenster um eine Region im Nachbarland. Je zufriedener und reicher dein Volk ist, desto schneller steigt die Zustimmung, und ein großes Fest hilft nach. Der Nachbar protestiert irgendwann, und am Ende stimmt die Region ab: Willst du sie aufnehmen, den Nachbarn entschädigen oder großzügig verzichten? Auch anderswo auf der Welt wechseln Regionen jetzt ab und zu friedlich das Land.",
+      "en": "Even a small country can now grow without firing a shot. Court a region in a neighbouring country in the cities window. The happier and richer your people are, the faster support grows, and a big festival helps. At some point the neighbour protests, and in the end the region votes: do you welcome it, compensate the neighbour or generously give it up? Elsewhere in the world, regions now peacefully change countries from time to time, too."
+    }
+  },
+  {
     "id": "2026-12-26-nachschub",
     "date": "2026-12-26",
     "image": "winter",
