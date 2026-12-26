@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-testgelaende",
+    "date": "2026-12-26",
+    "image": "deep",
+    "title": {
+      "de": "Noch eine Runde, oder fliegt gleich das Rad ab?",
+      "en": "One more lap, or will the wheel come off?"
+    },
+    "text": {
+      "de": "Dein Entwurf aus dem Konstruktionsbüro fährt jetzt vor deinen Augen über das Testgelände. Jede Extrarunde macht ihn besser, aber auch die Gefahr einer Panne steigt. Du entscheidest, wann Schluss ist.",
+      "en": "Your design from the drawing office now drives across the proving ground before your eyes. Every extra lap makes it better, but the risk of a breakdown grows too. You decide when to stop."
+    }
+  },
+  {
     "id": "2026-12-26-tresor",
     "date": "2026-12-26",
     "image": "vote",
@@ -387,6 +400,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-26-durchfahrt",
+    "date": "2026-12-26",
+    "image": "sea",
+    "title": {
+      "de": "Dürfen wir mal durch?",
+      "en": "May we pass?"
+    },
+    "text": {
+      "de": "Gehört dir eine Meerenge, bitten dich fremde Heere um Durchfahrt. Kassiere eine Gebühr, winke sie durch oder zieh die Kette hoch. Und wenn dich selbst jemand aussperrt, kaufst du dir im Handelsfenster ein Jahr freie Fahrt.",
+      "en": "If you own a strait, foreign armies ask you for passage. Take a fee, wave them through or raise the chain. And if someone shuts you out, you can buy a year of free passage in the trade window."
     }
   },
   {

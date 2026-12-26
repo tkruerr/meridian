@@ -20,6 +20,7 @@ import { proxyStep } from './proxy';
 import { feudStep } from './feud';
 import { heartsStep } from './hearts';
 import { postStep } from './post';
+import { ferryStep } from './ferry';
 import { courtStep } from './courted';
 import { loanStep } from './loan';
 import { tributeStep } from './tribute';
@@ -210,6 +211,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   squeezeStep(s); yield;
   pinchStep(s); yield;
   perilStep(s); yield;
+  ferryStep(s); yield;
   musterStep(s); yield;
   wedgeStep(s); yield;
   convoyStep(s); yield;

@@ -1054,6 +1054,7 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 /* Kopf der Gesandtenkarten: Nur die Flagge ragt ins Bild, die Überschrift steht immer darunter, auch zweizeilig. */
 .offer .from{margin-top:2px;align-items:flex-start}.offer .from .flag{margin-top:-30px;flex:none}
 /* Unter der Karte sitzt die Leiste: Statt durchsichtig auszublenden, läuft längerer Inhalt weich unter sie. */
+.right{isolation:isolate} /* sonst schwebt die Wartezeile auf schmalen Bildschirmen über offenen Fenstern */
 @media (min-width:641px){.right .offer:not(.fold):has(+.pile){mask-image:none}.offer+.pile{position:relative;z-index:5;box-shadow:0 -12px 14px -4px rgba(10,20,38,.9),var(--shadow);clip-path:inset(-22px 0 -40px 0)}}
 /* Geleitzug: Die Seekarte ist hier das Bild. Ohne das zweite Bild passen alle Antworten ohne Scrollen. */
 @media (max-height:900px){.offer:has(.seaway) .topic{display:none}}

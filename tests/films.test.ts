@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { chanceEnd, countFilm, laneFilm, agentFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { sagaLines } from '../src/ui/saga';
@@ -136,6 +136,12 @@ it('Tresor: nur mögliche Zahlen sind wählbar, und am Ende steht immer die Frag
     const { s, p, foe, o } = set(); s.day = 40; s.agent = { name: 'Falk', xp: 1, n: 0, ask: 40 }; s.countries[p].spy = { target: foe, op: 'steal', done: s.day + 25 };
     const l = play(agentFilm(o, true), (b) => { const n = b.picks!.filter((x) => !x.off).length; return b.picks!.length < 12 ? (b.picks!.length === 3 ? 2 : 0) : deep ? 0 : (n - 1) >> 1; });
     expect(l.some((b) => b.picks?.length === 12)).toBe(true); expect(l.filter((b) => b.title)).toHaveLength(1); expect(s.agent.turn).toBe('deep'); expect(l.at(-1)!.picks).toHaveLength(3);
+  }
+});
+it('Testgelände: Wer immer weiterfährt, endet mit Panne oder fünf Runden, und danach fällt die Entscheidung', () => {
+  for (const kind of ['inf', 'art', 'tank', 'fleet'] as const) for (const name of [0, 1, 2, 3]) {
+    const { s, o } = set(); s.day = 40; s.forge = { kind, pts: [2, 1, 1, 1], name, until: 90 + name, test: name % 2 ? { at: 1, v: -1.5 } : {} };
+    const l = play(forgeFilm(o, true)); expect(l.at(-1)!.picks!.length).toBe(name % 2 ? 3 : 2); expect(s.forge).toBeUndefined(); expect(s.designs![kind]).toBeTruthy();
   }
 });
 it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
