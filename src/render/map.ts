@@ -1,6 +1,7 @@
 // Kartendarstellung mit PixiJS: Landfläche als Shader (siehe terrain.ts), darüber Städte, Namen,
 // Truppen als taktische Zeichen wie auf einer Lagekarte und die Gefechte.
 
+import { cityMark } from './citymark';
 import { LANDS, SEAS } from './placenames';
 import { conquests } from './conquests';
 import { CLOTH } from './cloth';
@@ -825,14 +826,22 @@ export class MapView {
     }
   }
 
+  private markAt = ''; private mark = 0;
+  /** Kennzahl der Städte, höchstens alle 5 Tage oder nach einer Eroberung neu gerechnet. */
+  private townMark(s: GameState, view = '', seen?: (cell: number) => boolean): number {
+    const at = `${this.at.owner}|${Math.floor(this.at.day / 5)}|${s.scenarioId}|${view}`;
+    if (at !== this.markAt || this.cityKey.length < 2) { this.markAt = at; this.mark = cityMark(s, seen); }
+    return this.mark;
+  }
   private drawCities(s: GameState): void {
     const scale = this.viewport.scale.x, W = s.W;
     const show = !!s.cities && scale >= CITY_ZOOM, dep = !!s.deposits && (this.mode === 'resources' || scale >= 1.1);
     const lang = document.documentElement.lang === 'en' ? 'en' : 'de';
-    // Bauten und Besitz ändern sich selten: alle 5 Tage oder beim Zoomen neu
+    // Neu nur, wenn sich an den Städten etwas geändert hat, oder beim Zoomen
     const skyline = show && scale >= SKYLINE_ZOOM && !this.low;
     const vb = skyline ? this.viewport.getVisibleBounds() : null, pad = vb ? Math.max(vb.width, vb.height) * 0.3 : 0, pan = this.steady(pad) * 0.6;
-    const key = show || dep || s.road || s.beach || s.polar ? `${s.polar ? `${s.polar.phase}${s.polar.pick ?? ''}${s.polar.at}.${s.polar.foeAt}` : ''}|${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${this.zoom}|${this.at.owner}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${Math.floor(this.at.day / 5)}|${this.mode}|${s.player}|${skyline ? this.hurtKey(s) : ''}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
+    const seen = vb ? (cell: number) => { const x = ((cell % W) + 0.5) * CELL, y = (Math.floor(cell / W) + 0.5) * CELL; return x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad; } : undefined;
+    const key = show || dep || s.road || s.beach || s.polar ? `${s.polar ? `${s.polar.phase}${s.polar.pick ?? ''}${s.polar.at}.${s.polar.foeAt}` : ''}|${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${this.zoom}|${this.townMark(s, vb ? `${Math.round(vb.x / pan)}.${Math.round(vb.y / pan)}` : '', seen)}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${this.mode}|${s.player}|${skyline ? this.hurtKey(s) : ''}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
     if (key !== this.cityKey && this.slot(this.cityAt, 400, !key || this.cityKey.length < 2)) {
       this.cityKey = key; this.cityAt = performance.now();
       const g = this.cityG, u = 1 / scale;
