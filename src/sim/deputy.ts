@@ -24,6 +24,7 @@ import { campaignCost, campaignOn, lostOpen } from './election';
 import { firmCost, firmOpen, markets } from './firm';
 import { armCounsel } from './arm';
 import { friendSteps, peaceSteps } from './friends';
+import { lostShare } from './ways';
 import { fallenBlock, fallenOpen, loreChoices, loreDue, raiseCost } from './legend';
 import { nationCounsel } from './nation';
 import { openingDue, pushCost, raceRival } from './race';
@@ -44,6 +45,7 @@ import { forgetAsk } from './pace';
 import type { FallAct, CabalAct, DeputyArea, GameEvent, GameState, GiantAct } from './types';
 import { mottoOpen } from './year';
 
+export const LAST_STAND = 0.25; // so viel eigenes Land verloren, bevor der General selbst Frieden sucht
 export const AREAS: readonly DeputyArea[] = ['eco', 'science', 'home', 'army', 'abroad'];
 export const DEPUTY_LOG = 8, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2, MAIL_WAIT = 20, LOOM_WAIT = 8;
 type Pick = [act: string, cmd: Command | null];
@@ -136,6 +138,8 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     for (const x of peaceSteps(s)) yield [x.act, x.cmds, 0, undefined, x.c];
     if (!loss) for (const x of friendSteps(s, p)) yield [x.act, x.cmds, x.cost, undefined, x.c];
   } else {
+    // Höchste Not und niemand im Außenamt: Dann handelt der General den Frieden aus, statt das Land untergehen zu lassen
+    if (!deputyOn(s, 'abroad') && lostShare(s) >= LAST_STAND) for (const x of peaceSteps(s)) if (x.act !== 'plea') yield [x.act, x.cmds, 0, undefined, x.c];
     const n = shortArmies(s) || (neighborRisk(s, p)?.armies ?? 0), purse = loss ? purseRemedy(s, p) : null, arm = armCounsel(s);
     if (n) yield ['raise', Array.from({ length: n }, (): Command => ({ t: 'recruit' })), 0];
     else if (arm) yield ['raise', arm.cmds, arm.cost];
