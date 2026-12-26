@@ -140,6 +140,7 @@ import { ratStepOn } from './rat';
 import { landGo } from './lander';
 import { duelSay } from './tvduel';
 import { lionBar } from './lion';
+import { photoCall, photoSnap } from './photo';
 import { airGo } from './balloon';
 import { craneDrop } from './crane';
 import { kickAt } from './kick';
@@ -247,6 +248,7 @@ export type Command =
   | { t: 'lander'; at: number } // Zug 0 bis 8, -1 Bordcomputer
   | { t: 'crane'; at: number | null } // Lage beim Loslassen, null: Kranführer
   | { t: 'balloon'; row: number } // Höhe 0 bis 2, -1 absagen
+  | { t: 'photo'; at: number } // Zeitpunkt des Auslösens, -1 ohne Foto
   | { t: 'lion'; at: number } // Feld für das Gitter, -1 aufhören, -2 Tipp
   | { t: 'rat'; at: number } // Feld 0 bis 23, -1 gehen, -2 Tipp
   | { t: 'fake'; at: number } // Feld 0 bis 11, -1 gehen, -2 Hilfe holen
@@ -392,6 +394,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'lander': return who === s.player && landGo(s, cmd.at);
     case 'crane': return who === s.player && craneDrop(s, cmd.at);
     case 'balloon': return who === s.player && airGo(s, cmd.row);
+    case 'photo': return who === s.player && photoSnap(s, cmd.at);
     case 'lion': return who === s.player && lionBar(s, cmd.at);
     case 'rat': return who === s.player && ratStepOn(s, cmd.at);
     case 'fake': return who === s.player && fakeLook(s, cmd.at);
@@ -570,7 +573,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
         return true;
       }
       if (who === s.player) acceptDeal(s, cmd.target);
-      else makePeace(s, who, cmd.target);
+      else { makePeace(s, who, cmd.target); photoCall(s, who, cmd.target); }
       return true;
     case 'treaty':
       return proposeTreaty(s, who, cmd.target, cmd.list);
@@ -1012,6 +1015,7 @@ export function offerPeace(s: GameState, from: number, to: number, terms: PeaceT
     // Erst Land zurückgeben, dann Frieden: so kehren Armeen, die jetzt in fremdem Land stehen, heim
     if (terms === 'gold') payReparations(s, to, from);
     makePeace(s, from, to);
+    photoCall(s, from, to);
     return true;
   }
   s.events.push({ type: 'peaceRejected', from, to });
