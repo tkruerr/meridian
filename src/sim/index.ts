@@ -72,7 +72,7 @@ export * from './pinch';
 export { bubbleBlock, bubbleOn, bubbleOpen, bubbleSigns, bubbleWorth, CRASH_LEFT, guardCost, SLUMP, SLUMP_DAYS, slumpLoss, stakeCost, STAKES } from './bubble';
 export { canSwap, captiveBlock, captiveOpen, FOE_ACTS, FREE_REL, FREE_THREAT, HERO_FAIL, HERO_STAB, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold, SNEAK_ACTS, SNEAK_BEST, SNEAK_IDS, SNEAK_STEPS, SNEAKS, sneakNow } from './captive';
 export { FIX_DAYS, FORGE_DAYS, FORGE_FIELDS, FORGE_FX, FORGE_KINDS, FORGE_MAX, FORGE_NAMES, FORGE_POINTS, forgeBlock, forgeCost, forgeOdds, forgeOpen, forgeValid } from './forge';
-export { drowsy, REST_FIGHT, REST_UPKEEP, restBlock, resting, restLure, rouseCost, WAKE_DAYS } from './rest';
+export { campAtStart, drowsy, REST_FIGHT, REST_UPKEEP, restBlock, resting, restLure, rouseCost, WAKE_DAYS } from './rest';
 export { CONVOY_FOE, CONVOY_OWN, convoyBlock, convoyFleets, convoyOpen, convoyPay, convoyRisk, DECOY_HIT, laneOdds, LOST_STAB } from './convoy';
 export { BLOW_DAYS, BLOW_FAIL, BLOW_STAB, blowNeed, RUMOR_DAYS, RUMOR_REL, rumorChance, WEDGE_ACTS, wedgeBlock, wedgeCost, wedgeOpen, wedgeWins } from './wedge';
 export { EAGER_DAYS, stillConfident, stillEager } from './actions';
