@@ -1127,7 +1127,11 @@ export class MapView {
         const to = a.next >= 0 ? a.next : a.cell, foe = a.battle ? s.armies.find((b) => b.battle && b.owner !== a.owner && Math.abs((b.cell % W) - (a.cell % W)) < 2 && Math.abs(Math.floor(b.cell / W) - Math.floor(a.cell / W)) < 2) : undefined;
         const face = ((foe ? foe.cell : to) % W) < a.cell % W ? -1 : 1;
         if (a.rest && a.kind !== 'fleet') camp(g, x, y + r * 1.5, r, tint(s.countries[a.owner].color, 0.78));
-        else drawTroops(g, a, x, y + r * 0.95, r, (0.7 + scale * 0.22 + Math.max(0, scale - 3) * 0.1) / scale, tint(s.countries[a.owner].color, 0.78), ARMY_SIZE, face, !!foe, wayOf(a, (c) => !s.terrain[c] || this.onLake(s, (c % W) + 0.5, Math.floor(c / W) + 0.5)), a.kind === 'fleet' && a.next < 0 ? seaSide(s.terrain, a.cell, W) : 1, (fx, fy, half) => crowd.take(fx, fy, half, x, y));
+        else {
+          const wet = (c: number) => !s.terrain[c] || this.onLake(s, (c % W) + 0.5, Math.floor(c / W) + 0.5);
+          const way = wayOf(a, wet), afloat = way !== 'land' || a.kind === 'fleet';
+          drawTroops(g, a, x, y + r * 0.95, r, (0.7 + scale * 0.22 + Math.max(0, scale - 3) * 0.1) / scale, tint(s.countries[a.owner].color, 0.78), ARMY_SIZE, face, !!foe, way, a.kind === 'fleet' && a.next < 0 ? seaSide(s.terrain, a.cell, W) : 1, (fx, fy, half) => wet(Math.floor(fy / CELL) * W + ((Math.floor(fx / CELL) % W) + W) % W) === afloat && crowd.take(fx, fy, half, x, y)); // Schiffe bleiben im Wasser, Soldaten an Land
+        }
       }
       unitCounter(g, a, x, y, r, s.countries[a.owner].color, mine, alpha, r * scale);
       // Kaserne: ein Zelt sitzt auf dem Schild
