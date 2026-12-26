@@ -28,6 +28,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'hearts': return e.how === 'protest' || e.how === 'vote';
     case 'feud': return e.how === 'start';
     case 'golden': return e.how === 'ask';
+    case 'coup': return e.how === 'start' || e.how === 'night';
     case 'upset': return e.how === 'out' || e.how === 'won';
     case 'massing': return e.on && e.to === p; // Karte zum Aufmarsch (loom.ts)
     case 'squeeze': return e.how === 'hit' || e.how === 'leak';

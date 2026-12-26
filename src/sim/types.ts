@@ -328,6 +328,8 @@ export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | '
 export type AfterId = 'parade' | 'memorial' | 'home' | 'lessons';
 export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number }
 
+export type CoupAct = 'pay' | 'medal' | 'shuffle' | 'watch';
+export type CoupNight = 'radio' | 'guard' | 'deal';
 export type UpsetStep = 'fund' | 'radio' | 'guard' | 'hide';
 export type UpsetAct = UpsetStep | 'start' | 'go' | 'drop' | 'rush' | 'pull' | 'dare' | 'friend' | 'lord' | 'free';
 export type GoldenId = 'trade' | 'mind' | 'build' | 'pride';
@@ -417,6 +419,7 @@ export type GameEvent =
   | { type: 'noPath'; owner: number; gate?: StraitId; by?: number; long?: true } // gate: Diese gesperrte Meerenge versperrt den Weg; long: sie gehen außen herum
   | { type: 'regroup'; owner: number }
   | { type: 'stray'; how: 'start' | 'again' | 'feast' | 'ban' | 'pay' | 'stay' | 'gone'; by: number; city: number }
+  | { type: 'coup'; how: 'start' | 'night' | 'calm' | 'won' | 'deal' | 'lost' | 'free' }
   | { type: 'upset'; how: 'start' | 'step' | 'ready' | 'out' | 'won' | 'lost' | 'drop' | 'pull' | 'off' | 'stale' | 'friend' | 'lord' | 'free'; foe: number; id?: UpsetStep }
   | { type: 'golden'; how: 'ask' | 'start' | 'won' | 'lost'; id?: GoldenId }
   | { type: 'joint'; how: 'start' | 'won' | 'late'; city: number; foe: number; by: number[] }
@@ -751,6 +754,10 @@ export interface GameState {
   schemeNext?: number;
   upset?: { foe: number; since: number; v: number; sus: number; guards: number; doing?: { id: UpsetStep; until: number; v: number; sus: number }; ask?: number; out?: number; won?: number }; // Umsturz (upset.ts)
   upsetNext?: number;
+  coup?: { until: number; v: number; done: CoupAct[]; seen?: boolean; night?: boolean }; // Putsch (coup.ts)
+  coupNext?: number;
+  grudge?: number; // Tage, die das Militär schon murrt
+  junta?: number; // bis zu diesem Tag regiert ein Militärrat mit
   pals?: number[]; // Länder, in denen der Spieler eine befreundete Regierung eingesetzt hat
   mate?: { c: number; foe: number; deal: MateDeal; gold: number; on?: number; size?: number; left?: number; due?: { gold: number; until: number } }; // Mitstreiter im Kriegsplan (mate.ts)
   mateLied?: number; // Tag, an dem der Spieler einen Mitstreiter um seinen Anteil gebracht hat
