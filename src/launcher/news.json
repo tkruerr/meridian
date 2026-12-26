@@ -91,6 +91,19 @@
     }
   },
   {
+    "id": "2026-12-26-stellvertreter",
+    "date": "2026-12-26",
+    "image": "port",
+    "title": {
+      "de": "Fremdes Gold: Großmächte mischen in Kriegen mit",
+      "en": "Foreign gold: great powers meddle in wars"
+    },
+    "text": {
+      "de": "Reiche Länder sitzen nicht mehr auf ihrem Schatz. Sie bezahlen in fremden Kriegen die Seite, die ihnen lieber ist. Bekommt dein Gegner Gold, fängst du die Lieferungen ab, holst dir Gegengold bei einer anderen Macht oder versprichst baldigen Frieden. Bist du der Schwächere und beliebt, bietet man dir selbst Gold oder Waffen an.",
+      "en": "Rich countries no longer sit on their treasure. In foreign wars they pay the side they like better. If your enemy gets gold, you can intercept the deliveries, take gold from another power or promise an early peace. If you are the weaker side and well liked, you are offered gold or weapons yourself."
+    }
+  },
+  {
     "id": "2026-12-26-widersacher",
     "date": "2026-12-26",
     "image": "fort",
