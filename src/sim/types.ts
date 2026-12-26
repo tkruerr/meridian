@@ -641,7 +641,7 @@ export interface GameState {
   speech?: { why: SpeechWhy; foe: number; crowd: number; said: SpeechTone[]; wishes: SpeechTone[]; until: number; last?: number }; // Rede an die Nation (speech.ts)
   speechNext?: number;
   guest?: { id: GuestId; name: string; back?: 0 | 1 | 2; until: number }; // Besuch in der Sprechstunde, back: Wiedersehen nach dieser Antwort (audience.ts)
-  guests?: { next: number; seen: GuestId[]; due: { id: GuestId; name: string; pick: 0 | 1 | 2; at: number }[] };
+  guests?: { next: number; seen: GuestId[]; due: { id: GuestId; name: string; pick: 0 | 1 | 2; at: number }[]; met?: { id: GuestId; name: string; pick: 0 | 1 | 2; done?: boolean }[] };
   speechLast?: number;
   drill?: { id: DrillKind; until: number }; // Manöver des Spielers (drill.ts)
   cold?: { heat: number; lead: [number, number]; seen: number; next: number; wait?: number; talks?: number; hot?: boolean; crisis?: number; calm?: number }; // crisis: bis zu diesem Tag kann der Spieler in der Krise handeln; Weltspannung (cold.ts)

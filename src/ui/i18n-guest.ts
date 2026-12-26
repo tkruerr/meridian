@@ -3,6 +3,7 @@
 
 export const deGuest = {
   gu: 'Sprechstunde', gu_place: 'Sprechstunde, {{date}}', gu_in: 'Es klopft. Jemand aus deinem Land möchte dich sprechen.', gu_post: 'Zwischen den Akten liegt ein bunter Umschlag.', gu_again: 'Dieses Gesicht kennst du. Es ist Monate her.', gu_t: 'Besuch: {{n}}', gu_t2: 'Wiedersehen: {{n}}', gu_ok: 'Danke für den Besuch', gu_none: 'Ohne Folgen', gu_later: 'Kommt später wieder und erzählt', gu_until: 'Wartet bis {{date}}.',
+  gu_met: 'Menschen, die du empfangen hast', gu_met_0: 'Noch war niemand hier. In ruhigen Zeiten klopft es an deiner Tür.', gu_you: 'Deine Antwort: {{a}}', gu_wait: 'Meldet sich in ein paar Monaten wieder',
   ev_gu_start: '{{n}} wartet in deiner Sprechstunde', ev_gu_said: '{{n}} geht mit deiner Antwort nach Hause', ev_gu_done: '{{n}} hat dir erzählt, was daraus geworden ist', ev_gu_left: '{{n}} hat zu lange gewartet und ist gegangen',
   gu_w_baker: 'Bäckerei am Markt', gu_q_baker: '„Unser Ofen ist hundert Jahre alt, und jetzt ist er geplatzt. Ohne ihn hat das halbe Viertel kein Brot.“',
   gu_a_baker: 'Den neuen Ofen bezahlen', gu_b_baker: 'Soldaten zum Mauern schicken', gu_c_baker: 'Da kann ich nicht helfen',
@@ -79,6 +80,7 @@ export const deGuest = {
 };
 export const enGuest: Record<keyof typeof deGuest, string> = {
   gu: 'Open door', gu_place: 'Open door, {{date}}', gu_in: 'There is a knock. Someone from your country would like to see you.', gu_post: 'A colourful envelope lies between the files.', gu_again: 'You know this face. It has been months.', gu_t: 'Visitor: {{n}}', gu_t2: 'Back again: {{n}}', gu_ok: 'Thank you for coming', gu_none: 'No effect', gu_later: 'Will come back and tell you more', gu_until: 'Waits until {{date}}.',
+  gu_met: 'People you have received', gu_met_0: 'Nobody has been here yet. In quiet times there will be a knock at your door.', gu_you: 'Your answer: {{a}}', gu_wait: 'Will be back in a few months',
   ev_gu_start: '{{n}} is waiting to see you', ev_gu_said: '{{n}} goes home with your answer', ev_gu_done: '{{n}} told you how things turned out', ev_gu_left: '{{n}} waited too long and left',
   gu_w_baker: 'Bakery on the market', gu_q_baker: '“Our oven is a hundred years old and now it has burst. Without it half the quarter has no bread.”',
   gu_a_baker: 'Pay for a new oven', gu_b_baker: 'Send soldiers to build one', gu_c_baker: 'I cannot help with that',

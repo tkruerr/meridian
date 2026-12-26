@@ -1067,3 +1067,4 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 .bchip small,.bchip em{display:none}
 @media (max-width:640px){.chips:has(>.bchip),.row:has(>.bchip){display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.win .bchip{display:grid;grid-template-columns:auto 1fr;gap:2px 7px;align-items:center;justify-items:start;padding:7px 9px;text-align:left}.win .bchip .dots{justify-self:end}.bchip small,.bchip em{display:inline-flex;align-items:center;gap:4px;font-style:normal}.bchip small{grid-column:1/-1;font-size:13px;color:var(--ivory)}.bchip em{grid-column:1/-1;font-size:12.5px;color:var(--gold-2)}.bchip em svg.i{width:12px;height:12px}}
 @media (max-width:640px){.win ul.gallery>li b{font-size:clamp(14px,4.3vw,18px);overflow-wrap:anywhere;hyphens:auto}}
+.genline.guest{align-items:flex-start}.genline.guest .topic{flex:0 0 54px;width:54px;height:54px;object-fit:cover;border-radius:3px;margin:0}

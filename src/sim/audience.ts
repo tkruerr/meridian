@@ -32,7 +32,7 @@ export const GUESTS: Record<GuestId, { when?: (s: GameState, p: number) => boole
   stars: { ask: [{ stab: 2 }, { gold: -5 }, {}], back: [{ research: 0.15 }, { research: 0.3 }, { stab: -1 }] },
   hacker: { ask: [{ gold: -3 }, { stab: 1 }, { stab: -1, threat: 1 }], back: [{ research: 0.25 }, { stab: 2 }, { stab: -2 }] },
 };
-export const GUEST_FIRST = 70, GUEST_GAP = 60, GUEST_SPREAD = 40, GUEST_DAYS = 40, GUEST_BACK = 130, GUEST_LATER = 90;
+export const GUEST_FIRST = 70, GUEST_GAP = 60, GUEST_SPREAD = 40, GUEST_DAYS = 40, GUEST_BACK = 130, GUEST_LATER = 90, GUEST_ALBUM = 12;
 
 function hash(a: number, b: number): number {
   let h = Math.imul(a + 0x3c6f, 0x9e3779b1) ^ Math.imul(b + 0x1b87, 0xc2b2ae35);
@@ -41,6 +41,8 @@ function hash(a: number, b: number): number {
 }
 export const guestOpen = (s: GameState): boolean => !!s.guest && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export const guestEffect = (s: GameState, i: GuestPick): Effect => { const g = s.guest!, d = GUESTS[g.id]; return g.back === undefined ? d.ask[i] : d.back[g.back]; };
+/** Ging es gut aus? Bestechungsgeld etwa rächt sich, obwohl du Ja gesagt hast. */
+export const guestGood = (id: GuestId, i: GuestPick): boolean => i < 2 && (GUESTS[id].back[i].stab ?? 0) >= 0;
 export function guestBlock(s: GameState, i: GuestPick): '' | 'gold' {
   const v = s.guest!.back === undefined ? guestEffect(s, i).gold ?? 0 : 0;
   return v < 0 && s.countries[s.player].treasury < -v * Math.max(0.5, s.stats[s.player].income) ? 'gold' : '';
@@ -51,6 +53,9 @@ export function guestSay(s: GameState, i: GuestPick): boolean {
   if (!g || !guestOpen(s) || (i !== 0 && i !== 1 && i !== 2) || (g.back !== undefined && i !== 0) || guestBlock(s, i)) return false;
   applyEffect(s, guestEffect(s, i), -1);
   const q = (s.guests ??= { next: 0, seen: [], due: [] });
+  // Album der Begegnungen, die jüngsten zuletzt
+  if (g.back === undefined) q.met = [...(q.met ?? []), { id: g.id, name: g.name, pick: i }].slice(-GUEST_ALBUM);
+  else { const m = q.met?.find((x) => x.id === g.id && x.name === g.name && !x.done); if (m) m.done = true; }
   if (g.back === undefined) q.due.push({ id: g.id, name: g.name, pick: i, at: s.day + GUEST_BACK + (hash(s.day, i + 5) % GUEST_LATER) });
   s.events.push({ type: 'guest', how: g.back === undefined ? 'said' : 'done', id: g.id, name: g.name });
   delete s.guest;
