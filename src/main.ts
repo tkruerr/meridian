@@ -257,7 +257,7 @@ function fitTop() {
 }
 addEventListener('resize', fitTop);
 let introOpen = false; // die Einführung zum Mitmachen läuft (ui/coach.ts)
-let coachAt = 0, coachSeen = -1; // laufender Schritt und der zuletzt gezeichnete
+let coachAt = 0, coachSeen = -1, coachWon = false; // laufender Schritt und der zuletzt gezeichnete
 const coachDid = new Set<string>(); // Befehle, die seit dem letzten Schritt gelungen sind
 function startCoach() {
   introOpen = true; coachAt = 0; coachDid.clear(); speed = 0;
@@ -266,10 +266,10 @@ function startCoach() {
 /** Hat der Spieler den Handgriff ausgeführt? Dann der nächste, mit freier Karte. */
 function stepCoach() {
   const c = view.selectedCountry, at = coachNext(coachAt, { armies: s.armies.filter((a) => a.owner === s.player && selected.has(a.id)).length, speed, foreign: c >= 0 && c !== s.player, did: coachDid });
-  if (at !== coachAt) goCoach(at);
+  if (at !== coachAt) { goCoach(at); coachWon = true; }
 }
 function goCoach(at: number) {
-  coachAt = at; coachDid.clear();
+  coachAt = at; coachWon = false; coachDid.clear();
   const id = COACH_STEPS[at];
   if (id === 'play' || id === 'research') selected.clear();
   if (id === 'land' || id === 'end') win = '';
@@ -1770,9 +1770,9 @@ function render() {
     if (win && hasDock()) parts.push(`<div class="win" role="dialog" data-w="${win}" aria-label="${esc(t('w_' + win))}">${windowHtml(win, winCtx(), pageOf[win])}</div>`);
     if (modeMenu) parts.push(modeMenuHtml());
     if (aim) parts.push(`<div class="offer aim" role="status">${icon('Crosshair')}${esc(t('aim', { w: t('k_' + aim) }))}<button data-a="aimOff">${esc(t('aimCancel'))}</button></div>`);
-    const side = sidePanel();
-    // Während der Einführung wartet alles andere
-    const coach = introOpen ? coachHtml({ at: coachAt, fresh: coachAt !== coachSeen, name: name(s.player), touch: touchUI(), esc, icon: (n) => icon(n as keyof typeof ICONS), topic: helpIndex }) : '';
+    // Während der Einführung wartet alles andere, auch die Lage mit ihren Vorschlägen
+    const side = introOpen && COACH_STEPS[coachAt] !== 'end' && !selected.size && view.selectedCountry < 0 ? '' : sidePanel();
+    const coach = introOpen ? coachHtml({ at: coachAt, fresh: coachAt !== coachSeen, done: coachWon, name: name(s.player), touch: touchUI(), esc, icon: (n) => icon(n as keyof typeof ICONS), topic: helpIndex }) : '';
     coachSeen = introOpen ? coachAt : -1;
     if (coach) deck.clear();
     const pile = coach ? { card: '', strip: '' } : cardPile(), strip = pile.strip; // Angebot oder Entscheidung, steht über dem Seitenpanel
