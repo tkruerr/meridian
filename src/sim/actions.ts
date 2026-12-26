@@ -72,7 +72,7 @@ import { dropRole, setRole } from './role';
 import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
 import { defaultLoan, forgive, lend, loanWar, repay } from './loan';
 import { showdownAct, type ShowdownAct } from './showdown';
-import { setMotto } from './year';
+import { setOmen, setMotto } from './year';
 import { promote } from './career';
 import { answerLost, campaign } from './election';
 import { meetFirm } from './firm';
@@ -111,7 +111,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { OmenId, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -268,6 +268,7 @@ export type Command =
   | { t: 'answerYield'; yes: boolean }
   | { t: 'plea'; target: number; foe: number }
   | { t: 'motto'; id: MottoId | 'none' }
+  | { t: 'omen'; id: OmenId }
   | { t: 'campaign'; act: CampaignAct | 'promise' | 'shut' | 'open' | 'delay'; f?: FactionId }
   | { t: 'lostVote'; act: LostAct }
   | { t: 'wall'; foe: number; id: WallWork | 'drop' }
@@ -595,6 +596,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && setWarAim(s, cmd.foe, cmd.id);
     case 'motto':
       return who === s.player && setMotto(s, cmd.id);
+    case 'omen':
+      return who === s.player && setOmen(s, cmd.id);
     case 'showdown':
       return who === s.player && showdownAct(s, cmd.act);
     case 'borrow':

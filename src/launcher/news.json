@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-bleigiessen",
+    "date": "2026-12-26",
+    "image": "moon",
+    "title": {
+      "de": "Bleigießen an Silvester",
+      "en": "Molten lead on New Year's Eve"
+    },
+    "text": {
+      "de": "Eine Krone, ein Brot oder doch ein Schwert? Du deutest den Klumpen im Wasser und hast damit ein kleines Ziel fürs neue Jahr. Behält das Blei recht, gibt es Gold und Stabilität.",
+      "en": "A crown, a loaf of bread or a sword after all? You read the lump in the water and get a small goal for the new year. If the lead was right, you earn gold and stability."
+    }
+  },
+  {
     "id": "2026-12-26-schlachtfeld",
     "date": "2026-12-26",
     "image": "duel",
