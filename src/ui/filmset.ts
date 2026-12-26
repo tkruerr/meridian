@@ -465,7 +465,7 @@ export class FilmSet {
     if (own) {
       const glow = grad(c, 0, FH, 'rgba(10,18,40,.42)', 'rgba(10,18,40,.12)', 'rgba(6,10,22,.7)'); if (free < 1) { c.globalAlpha = 1 - free; c.fillStyle = glow; c.fillRect(0, 0, FW, FH); c.globalAlpha = 1; }
       if (free) { c.globalCompositeOperation = 'lighter'; blob(c, '#ffd58c', 860, 220, 560, 0.55 * free); c.globalCompositeOperation = 'source-over'; }
-      for (let i = 0; i < 17; i++) { const x = 34 + i * 58 - free * 760; c.fillStyle = '#080b12'; c.fillRect(x - 6, 0, 12, FH); c.fillStyle = 'rgba(160,184,216,.34)'; c.fillRect(x - 5, 0, 2.4, FH); } c.fillStyle = '#080b12'; for (const y of [54, 432]) c.fillRect(-free * 760, y, FW, 15);
+      for (let i = 0; i < 12; i++) { const x = 38 + i * 84 - free * 760; c.fillStyle = '#080b12'; c.fillRect(x - 6, 0, 12, FH); c.fillStyle = 'rgba(160,184,216,.34)'; c.fillRect(x - 5, 0, 2.4, FH); } c.fillStyle = '#080b12'; for (const y of [54, 432]) c.fillRect(-free * 760, y, FW, 15);
       flag(c, s.foe, 60 - free * 760, 84, 84, 58, t * 0.3, 0.2);
     } else {
       this.layer(c, 'celltable', res, (q) => { q.fillStyle = grad(q, 412, 560, '#5a4a3e', '#2a211d'); poly(q, 90, 416, 910, 416, 1080, 562, -80, 562); q.fillStyle = 'rgba(255,226,170,.4)'; q.fillRect(90, 415, 820, 2.4); q.fillStyle = IVORY; poly(q, 420, 430, 530, 430, 542, 466, 402, 466); q.fillStyle = 'rgba(20,30,50,.35)'; for (let i = 0; i < 4; i++) q.fillRect(424, 437 + i * 7, 92 + i * 3, 1.6); });

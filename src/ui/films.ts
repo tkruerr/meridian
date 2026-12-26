@@ -147,6 +147,7 @@ export const battleFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   const p = s.player, { cell, foe } = s.clash!, x = clashSides(s, cell, foe), own = land(s, p), en = land(s, foe), share = x.own / Math.max(1, x.own + x.their), chap = t('fb_place', { city: battlePlace({ s, lang: lang() }, cell), date: o.date() });
   const field = (act?: Extract<Shot, { k: 'battle' }>['act']): Shot => ({ k: 'battle', own, foe: en, share, act }), otto = castHtml('otto');
   if (fresh) yield { shot: field(), chap, title: t('fb_title'), text: t('fb_open', { c: o.name(foe) }), sound: 'battle' };
+  if (!clashOpen(s)) return;
   const men = reserveMen(s), cost = reserveCost(s), odds = Math.round(flankChance(s) * 100); let act: ClashAct | '' = '';
   const pick = (a: ClashAct, icon: string, sub = '', off = false, cls = ''): Pick => ({ icon, cls, off, label: t('cl_' + a), sub, go: () => { act = a; outcome = ''; o.run({ t: 'clash', act: a }); } });
   yield {
@@ -208,6 +209,7 @@ export const needFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
     yield { shot: room, chap, title: t('neTitle'), text: t('fn_open', v), ms: 5200, sound: 'alarm' };
     yield { shot: room, chap, text: t('fn_open2', v), hint: { face: castHtml('otto'), text: t('fn_otto') } };
   }
+  if (!needOpen(s)) return; // der Krieg kann während des Films enden
   let id: NeedId | '' = '';
   const pick = (n: NeedId, icon: string, sub: string, cls = ''): Pick => ({ icon, cls, label: t('ne_' + n), sub, go: () => { id = n; o.run({ t: 'need', id: n }); } });
   yield {
@@ -234,6 +236,7 @@ export const captiveFilm = (o: Studio, fresh: boolean): Film => reel((function* 
     yield { shot: room(), chap, title: t('gf_' + side, n), text: t('fc_open_' + side, n), ms: 5200, sound: mine ? 'loss' : 'war' };
     yield { shot: room(), chap, who, talk: true, text: t(`fc_hi_${side}${1 + (hashName(g.name) % 3)}`, n) };
   }
+  if (captiveOpen(s) !== side) return;
   let act: CaptiveAct | '' = ''; outcome = '';
   const icon: Record<string, string> = { pay: 'Coins', raid: 'Eye', hero: 'Medal', sell: 'Coins', quiz: 'Target', free: 'HeartHandshake', swap: 'ArrowLeftRight', wait: 'Eye' };
   yield {
