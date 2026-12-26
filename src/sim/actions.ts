@@ -714,9 +714,10 @@ export function invest(s: GameState, c: number): boolean {
   k.treasury -= investCost(s, c);
   k.invested = (k.invested ?? 0) + 1;
   k.nextInvest = s.day + INVEST_COOLDOWN_DAYS;
-  for (let i = 0; i < s.landCells.length; i++) {
-    const cell = s.landCells[i];
-    if (isCore(s, cell, c)) s.cellIncome[cell] *= 1 + INVEST_GAIN;
+  const cells = s.landCells, core = s.core, owner = s.owner, gain = 1 + INVEST_GAIN;
+  for (let i = 0; i < cells.length; i++) {
+    const cell = cells[i];
+    if (core[cell] === c || (owner[cell] === c && isCore(s, cell, c))) s.cellIncome[cell] *= gain;
   }
   s.events.push({ type: 'invested', country: c });
   return true;

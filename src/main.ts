@@ -37,7 +37,7 @@ import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
 import { ringSituation } from './ui/ring';
 import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
-import { bestBuild, bestPact, bestTarget, shielded, friendSteps, mateDue, neighborRisk } from './sim';
+import { bestBuild, bestPact, bestTarget, goAhead, shielded, friendSteps, mateDue, neighborRisk } from './sim';
 import { canAskMore, ripePeace } from './ui/harvest';
 import { bestGuard, bestStrike, type Move } from './ui/tactics';
 import { bestSpend, buyRemedy, calmRemedy, mineBlock, mineCost, mineRemedy, purseRemedy, shortages, supplyRatio } from './sim';
@@ -298,6 +298,7 @@ function fitTop() {
 addEventListener('resize', fitTop);
 let introOpen = false; // die Einführung zum Mitmachen läuft (ui/coach.ts)
 let coachAt = 0, coachSeen = -1, coachWon = false; // laufender Schritt und der zuletzt gezeichnete
+let coachLost = false; // der letzte Marschbefehl führte nirgendwohin
 const coachDid = new Set<string>(); // Befehle, die seit dem letzten Schritt gelungen sind
 function startCoach() {
   introOpen = true; coachAt = 0; coachDid.clear(); speed = 0;
@@ -309,7 +310,7 @@ function stepCoach() {
   if (at !== coachAt) { const on = at > coachAt && (coachAt > 0 || selected.size > 0); goCoach(at); coachWon = on; }
 }
 function goCoach(at: number) {
-  coachAt = at; coachWon = false; coachDid.clear();
+  coachAt = at; coachWon = coachLost = false; coachDid.clear();
   const id = COACH_STEPS[at];
   if (id === 'play' || id === 'research') selected.clear();
   if (id === 'land' || id === 'end') win = '';
@@ -1320,6 +1321,7 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
   }
   const neutral = o !== 0xffff && o !== s.player && !atWar(s, s.player, o) && !hasAccess(s, s.player, o);
   if (mode === 'tap' && canMove && !neutral) { moveSelected(cell); return; }
+  if (canMove && introOpen && COACH_STEPS[coachAt] === 'move') { coachLost = true; render(); return; } // fremdes Land angetippt: Otto erklärt es, die Armee bleibt gewählt
   // Klick auf eine eigene Stadt öffnet sie im Städtefenster (nur, wenn sie auf der Karte zu sehen ist)
   if (started && o === s.player && s.cities && view.citiesVisible()) {
     const i = view.cityNear(s, cell);
@@ -1344,7 +1346,8 @@ function keepInSight(sy: number) {
 function moveSelected(cell: number) {
   sitSeen = null;
   applyCommand(s, s.player, { t: 'move', ids: [...selected], cell });
-  if (!s.events.some((e) => e.type === 'noPath')) { coachDid.add('move'); audio.play('move'); view.markTarget(cell); }
+  coachLost = s.events.some((e) => e.type === 'noPath');
+  if (!coachLost) { coachDid.add('move'); audio.play('move'); view.markTarget(cell); }
   handleEvents(s.events.splice(0));
   render();
 }
@@ -1378,9 +1381,13 @@ function focusCountry(c: number) {
   // Hochkant (Handy): Karte höher als der Bildschirm zoomen, sonst klemmt sie mittig und lässt sich nicht nach oben/unten schieben
   const tall = vp.screenHeight > vp.screenWidth ? (1.4 * vp.screenHeight) / vp.worldHeight : 0;
   const cap = s.countries[c].capital;
-  const scale = Math.max(coachZoom(cap), Math.min(1.6, Math.max(vp.scale.x, (vp.screenWidth * 0.25) / w, tall)));
+  const scale = Math.max(coachZoom(cap), Math.min(1.6, Math.max(vp.scale.x, (vp.screenWidth * 0.25) / w, tall, 0.75))); // mindestens so nah, dass Armeen und Städte eines Riesenlands zu erkennen sind
   const dy = tall ? (vp.screenHeight * (introOpen ? -0.06 : 0.18)) / scale : 0; // Handy: unten liegt der Steckbrief, in der Einführung oben der Berater
-  view.viewport.animate({ position: { x: (cap % s.W + 0.5) * CELL, y: (Math.floor(cap / s.W) + 0.5) * CELL + dy }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
+  // Rechner: Bei großen Ländern rückt die Mitte ein Stück zum Land hin, die Hauptstadt bleibt dabei gut im Bild
+  let off = st.labelX - (cap % s.W + 0.5);
+  if (off > s.W / 2) off -= s.W; else if (off < -s.W / 2) off += s.W;
+  const reach = (vp.screenWidth * 0.16) / scale / CELL, dx = tall ? 0 : Math.max(-reach, Math.min(reach, off * 0.5));
+  view.viewport.animate({ position: { x: (cap % s.W + 0.5 + dx) * CELL, y: (Math.floor(cap / s.W) + 0.5) * CELL + dy }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
 /** Länderwahl: auf das Land fliegen und es neben (Handy: über) den Steckbrief rücken. */
@@ -1931,7 +1938,7 @@ function render() {
     if (aim) parts.push(`<div class="offer aim" role="status">${icon('Crosshair')}${esc(t('aim', { w: t('k_' + aim) }))}<button data-a="aimOff">${esc(t('aimCancel'))}</button></div>`);
     // Während der Einführung wartet alles andere, auch die Lage mit ihren Vorschlägen
     const side = introOpen && COACH_STEPS[coachAt] !== 'end' && !selected.size && view.selectedCountry < 0 ? '' : sidePanel();
-    const coach = introOpen ? coachHtml({ at: coachAt, fresh: coachAt !== coachSeen, done: coachWon, name: name(s.player), touch: touchUI(), esc, icon: (n) => icon(n as keyof typeof ICONS), topic: helpIndex }) : '';
+    const coach = introOpen ? coachHtml({ at: coachAt, fresh: coachAt !== coachSeen, done: coachWon && !coachLost, lost: coachLost, name: name(s.player), touch: touchUI(), esc, icon: (n) => icon(n as keyof typeof ICONS), topic: helpIndex }) : '';
     coachSeen = introOpen ? coachAt : -1;
     if (coach) deck.clear();
     const pile = coach ? { card: '', strip: '' } : cardPile(), strip = pile.strip; // Angebot oder Entscheidung, steht über dem Seitenpanel
@@ -2687,6 +2694,8 @@ function situationNow(): string {
   const { guard, strike } = warMoves();
   if (guard) items.push({ cls: 'bad', text: t(guard.ids.length === 1 ? 'mv_guard1' : 'mv_guard', { city: s.cities![guard.city][lang()], n: guard.ids.length, foe: fmt(guard.theirs), own: fmt(guard.mine) }), c: guard.foe, fix: [{ t: 'move', ids: guard.ids, cell: guard.cell }], look: guard.cell });
   if (strike) items.unshift({ cls: 'good', text: `${t(strike.theirs ? 'mv_weak' : 'mv_open', { city: s.cities![strike.city][lang()], c: name(strike.foe), foe: fmt(strike.theirs), own: fmt(strike.mine) })} ${t(strike.ids.length === 1 ? 'mv_go1' : 'mv_go', { n: strike.ids.length })}`, c: strike.foe, fix: [{ t: 'move', ids: strike.ids, cell: strike.cell }], look: strike.cell, k: 'strike' });
+  const go = strike || guard ? null : goAhead(s);
+  if (go) items.unshift({ cls: 'good', text: t('mv_attack', { c: name(go.c), city: capitalName(go.c), v: (Math.round(Math.min(go.odds, 10) * 10) / 10).toLocaleString(lang()) }), c: go.c, fix: [{ t: 'standing', mode: 'attack' }], k: 'attack' });
   const ripe = ripePeace(s);
   if (ripe) {
     const list = ripe.list.map((x) => clauseText(winCtx(), p, ripe.foe, x)).join(', ');

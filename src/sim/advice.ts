@@ -86,3 +86,14 @@ export function neighborRisk(s: GameState, p: number): Risk | null {
   const x = s.stats[p], upkeep = (x.upkeep / Math.max(1, x.armyStrength)) * ARMY_SIZE, spare = upkeep > 0 ? Math.max(0, Math.floor((x.income * (1 - RISK_KEEP) - x.upkeep) / upkeep)) : 5;
   return { c, odds, ally, armies: odds >= RISK_HOPELESS ? 0 : Math.min(musterRoom(s), spare, 5, Math.ceil((top / RISK_ODDS - mine) / Math.max(1, each * 0.7))) };
 }
+
+const GO_ODDS = 1.3; // ab dieser Übermacht gegen alle Gegner zusammen lohnt der Angriff
+/** Krieg, das Heer ist klar stärker, verteidigt aber nur: gegen wen es vorrücken könnte. c: der schwächste Gegner, odds: Übermacht gegen alle.
+ *  Wer selbst „nur in der Nähe“ gewählt hat, führt lieber von Hand und wird nicht gedrängt. */
+export function goAhead(s: GameState): { c: number; odds: number } | null {
+  const p = s.player;
+  if (p < 0 || !s.cities || s.standing !== undefined || !s.armies.some((a) => a.owner === p && a.kind !== 'fleet')) return null;
+  const men = (c: number) => s.stats[c].armyStrength, foes = enemiesOf(s, p).filter((e) => s.countries[e].alive);
+  const odds = men(p) / Math.max(1, foes.reduce((n, e) => n + men(e), 0));
+  return foes.length && odds >= GO_ODDS ? { c: foes.sort((a, b) => men(a) - men(b) || a - b)[0], odds } : null;
+}

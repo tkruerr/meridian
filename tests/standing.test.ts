@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, loadGame, saveGame, tick, type StandingId } from '../src/sim';
+import { applyCommand, createGame, goAhead, loadGame, saveGame, tick, type StandingId } from '../src/sim';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(read('modern'), read('modern-extras'));
@@ -42,4 +42,16 @@ it('der Auftrag gilt nur für gültige Werte und übersteht das Speichern', () =
   expect(applyCommand(s, s.player, { t: 'standing', mode: 'x' as StandingId })).toBe(false);
   expect(applyCommand(s, s.player, { t: 'standing', mode: 'guard' })).toBe(true);
   expect(s.standing).toBeUndefined();
+});
+it('ein überlegenes Heer, das nur verteidigt, bekommt den Angriff vorgeschlagen', () => {
+  const s = createGame(scn, 2), id = (t: string) => s.countries.findIndex((c) => c.tag === t);
+  s.player = id('TUR');
+  for (let d = 0; d < 10; d++) tick(s);
+  expect(goAhead(s)).toBeNull(); // Frieden
+  applyCommand(s, s.player, { t: 'declareWar', target: id('LBN') });
+  s.stats[id('LBN')].armyStrength = s.stats[s.player].armyStrength / 2;
+  expect(goAhead(s)).toMatchObject({ c: id('LBN') });
+  s.standing = 'near'; expect(goAhead(s)).toBeNull(); // führt von Hand
+  delete s.standing; s.stats[id('LBN')].armyStrength = s.stats[s.player].armyStrength;
+  expect(goAhead(s)).toBeNull(); // zu knapp
 });
