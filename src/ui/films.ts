@@ -46,6 +46,8 @@ import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/r
 import { ratSpot, type RatShot } from './rat';
 import { LION_CELLS, LION_STAB, lionBest, lionEdge, lionOpen, lionStars } from '../sim/lion';
 import { lionSpot, type LionShot } from './lion';
+import { AIR_STAB, airDone, airMoves, airOpen, airStars } from '../sim/balloon';
+import { airSpot, type BalloonShot } from './balloon';
 import { CRANE_ROWS, CRANE_STAB, CRANE_WIDE, craneOpen, craneStars, craneTop } from '../sim/crane';
 import { type CraneShot } from './crane';
 import { LAND_STAB, landMoves, landOpen } from '../sim/lander';
@@ -727,6 +729,29 @@ export const craneFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   if (x.rows.length < CRANE_ROWS && !x.miss) return;
   const n = craneStars(x);
   yield { shot: shot('end', { n }), chap: `${t('wo_' + x.id)}, ${o.date()}`, text: t('crn_r' + n, { a: CRANE_STAB[n], ...w }), sound: n ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Ballonrennen ----------
+export const balloonFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.balloon; if (!x || !airOpen(s)) return;
+  const c = o.name(x.foe), chap = t('air_place', { date: o.date() }), own = land(s, s.player).color, foe = land(s, x.foe).color, on = () => s.balloon === x && airOpen(s);
+  const gap = Math.max(...own.map((v, i) => Math.abs(v - foe[i]))) < 60, shot = (what: BalloonShot['what'], y: Partial<BalloonShot> = {}): Shot => ({ k: 'balloon', what, own, foe: gap ? [90, 96, 120] : foe, x: { wind: x.wind, me: x.me, them: x.them }, ...y });
+  if (!x.n) {
+    let go = false;
+    yield { shot: shot('look'), chap, text: t('air_in', { c }), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Trophy', label: t('air_go'), sub: t('air_go_s', { a: AIR_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('air_no'), go: () => o.run({ t: 'balloon', row: -1 }) }] };
+    if (!go) return;
+  }
+  let quit = false, say = t('air_look');
+  while (on()) {
+    const moves = airMoves(x.wind, x.me), from = [x.me, x.them] as const; let row = -9;
+    yield { shot: shot('look', { moves }), chap, text: say, hint: x.n ? undefined : { face: castHtml('otto'), text: t('air_rule', { c }) }, picks: [...moves.map((m): Pick => ({ icon: '', bare: true, spot: airSpot(m), label: t('air_m' + (m[1] - x.me[1] + 1), { n: m[0] - x.me[0] }), go: () => { row = m[1]; o.run({ t: 'balloon', row }); } })), { icon: 'X', cls: 'quiet', label: t('air_stop'), go: () => { quit = true; o.run({ t: 'balloon', row: -1 }); } }] };
+    if (quit || row === -9) break;
+    const d = x.me[0] - x.them[0], w = x.me[0] - from[0][0]; say = t(airDone(x) ? 'air_last' : !w ? 'air_calm' : d > 0 ? 'air_lead' : d < 0 ? 'air_back' : 'air_even', { c });
+    yield { shot: shot('fly', { from }), chap, text: say, sound: 'jet', ms: 1300, hold: true };
+  }
+  if (on() || (quit && !x.n)) return;
+  const n = quit ? 0 : airStars(x);
+  yield { shot: shot('end', { n }), chap, title: t('air_e' + n), text: t('air_r' + n, { a: AIR_STAB[n], c }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Löwe Leo ----------

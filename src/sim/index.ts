@@ -74,6 +74,7 @@ export * from './rat';
 export * from './lander';
 export * from './tvduel';
 export * from './lion';
+export * from './balloon';
 export * from './crane';
 export * from './summit';
 export * from './vassal';
