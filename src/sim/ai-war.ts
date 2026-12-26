@@ -13,6 +13,7 @@ import { citiesOf, fortAt } from './cities';
 import { wallAwe } from './wall';
 import { deterred } from './cold';
 import { drillAwe } from './drill';
+import { feudBold } from './feud';
 import { defendersOf, wantsBack, relation, vassalsOf } from './diplomacy';
 import { digCover } from './front';
 import { aiUltimatum } from './ultimatum';
@@ -350,14 +351,14 @@ export function warMotive(s: GameState, id: number, n: number): WarMotive {
 
 const SEA_RANGE = 55, SEA_CELLS = 6, SEA_RATIO = 0.6; // Reichweite einer Landung (Zellen zwischen den Hauptstädten); Zwerginseln lohnen nicht; nötige Übermacht, kleiner ist strenger
 /** Ziele übers Meer: nahe Länder auf einer anderen Landmasse (Inseln und ihre Gegenküsten). */
-function seaTargets(s: GameState, id: number): number[] {
+export function seaTargets(s: GameState, id: number): number[] {
   if (!s.cities || !shores(s).has(id)) return [];
   const cap = s.countries[id].capital, home = landmass(s, cap);
   return s.countries.filter((x) => x.alive && x.id !== id && s.stats[x.id].cells >= SEA_CELLS && !s.stats[id].neighbors.includes(x.id) && cellDistance(cap, x.capital, s.W) <= SEA_RANGE && landmass(s, x.capital) !== home && shores(s).has(x.id)).map((x) => x.id);
 }
 /** Wie `warAppeal`, übers Meer aber nur mit klarer Übermacht: Landungen sind schwer. */
 const appeal = (s: GameState, id: number, n: number, p: AiParams): number =>
-  warAppeal(s, id, n, s.stats[id].neighbors.includes(n) ? p : { ...p, warRatio: p.warRatio * SEA_RATIO });
+  warAppeal(s, id, n, s.stats[id].neighbors.includes(n) && s.feud?.foe !== id ? p : { ...p, warRatio: p.warRatio * (s.stats[id].neighbors.includes(n) ? 1 : SEA_RATIO) * feudBold(s, id, n) });
 
 /** Lockt der geplante Krieg noch, wenn wir das Ziel um `awe` stärker einschätzen? */
 export function wouldAttack(s: GameState, id: number, awe = 1): boolean {
@@ -378,7 +379,7 @@ export function warPlan(s: GameState, id: number, p: AiParams, chance: number): 
     let best = -1, bv = 0.04;
     for (const n of [...s.stats[id].neighbors, ...seaTargets(s, id)]) {
       if (c.shun && c.shun.who === n && c.shun.until > s.day) continue;
-      const v = appeal(s, id, n, p); if (v > bv) { bv = v; best = n; } }
+      const v = appeal(s, id, n, p) * (n === s.player && s.feud?.foe === id ? 5 : 1); if (v > bv) { bv = v; best = n; } }
     if (best < 0) return false;
     const cell = stagingCell(s, id, best);
     if (cell < 0) return false;

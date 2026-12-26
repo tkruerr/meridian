@@ -39,6 +39,19 @@
     }
   },
   {
+    "id": "2026-12-26-widersacher",
+    "date": "2026-12-26",
+    "image": "fort",
+    "title": {
+      "de": "Ruhe währt nicht ewig: Ein Nachbar sucht Streit",
+      "en": "Peace never lasts: a neighbour looks for a fight"
+    },
+    "text": {
+      "de": "War es lange still um dein Land, wird ein ebenbürtiger Nachbar zum Widersacher. Ein Jahr lang rüstet er gegen dich und kauft dir sogar Helfer weg, die dir nicht eng verbunden sind. Versöhne dich, befestige die Grenze, komm ihm zuvor oder halte stand. Wer standhält, geht gestärkt daraus hervor. Wie schnell und wie stark er kommt, hängt von der Schwierigkeit ab.",
+      "en": "If your country has been left alone for long, a neighbour of similar strength becomes your adversary. For a year they arm against you and even buy off helpers who are not close to you. Make up, fortify the border, strike first or stand firm. Standing firm makes your country prouder. How soon and how strong they come depends on the difficulty."
+    }
+  },
+  {
     "id": "2026-12-26-kabinett",
     "date": "2026-12-26",
     "image": "city",

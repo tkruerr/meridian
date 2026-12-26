@@ -13,6 +13,7 @@ import { RIVAL_PLANS, rivalStep } from './rival';
 import { askPlayer, plea } from './plea';
 import { STYLES, styleOf } from './ai-style';
 import { HOME, commandArmies, dropPlan, warPlan, calmStep } from './ai-war';
+import { FEUD_CHANCE } from './feud';
 import { alliesOf, relation, vassalsOf } from './diplomacy';
 import { rand } from './rng';
 import { aiTreaty, rumpLand } from './treaty';
@@ -123,7 +124,7 @@ function think(s: GameState, id: number, p: AiParams): void {
     if (s.cities) aiRest(s, id, danger(s, id), foe >= 0 || !!c.plan);
     const oe = overextension(st.cells, st.occupied);
     const agg = c.aggression * s.settings.aiAggression * Math.max(0, 1 - oe / OVEREXTENSION_LIMIT) * (1 - (c.weary ?? 0));
-    if (!acted && c.overlord < 0 && s.day > WAR_GRACE_DAYS && warPlan(s, id, p, WAR_CHANCE * agg * STYLES[styleOf(s, id)].war * (c.rival !== undefined ? RIVAL_PLANS : 1))) return;
+    if (!acted && c.overlord < 0 && s.day > WAR_GRACE_DAYS && warPlan(s, id, p, WAR_CHANCE * agg * STYLES[styleOf(s, id)].war * (c.rival !== undefined ? RIVAL_PLANS : 1) * (s.feud?.foe === id ? FEUD_CHANCE : 1))) return;
     if (s.cities) aiFront(s, id, [], p);
     if (foe >= 0) { manBorder(s, id, foe); return; }
     // Frieden: heimkehren, wenn außerhalb des eigenen Landes
