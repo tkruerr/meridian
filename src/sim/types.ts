@@ -489,6 +489,7 @@ export type GameEvent =
   | { type: 'morse'; how: 'start' | 'done'; n?: number }
   | { type: 'bike'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'sheep'; how: 'start' | 'done'; n?: number }
+  | { type: 'circus'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -709,6 +710,8 @@ export interface MorseJob { until: number; seed: number; round: number; pos: num
 export interface BikeJob { until: number; foe: number; seed: number; paces: number[] }
 /** Schafe auf der Landebahn: Wiese, Beller darauf, geschaffte Wiesen und Umwege (sheep.ts) */
 export interface SheepJob { until: number; seed: number; round: number; barks: number[]; home: number; extra: number }
+/** Der Tierturm: welcher Turm, Tiere darin von unten nach oben, Stürze (circus.ts) */
+export interface CircusJob { until: number; seed: number; round: number; order: number[]; falls: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -955,6 +958,7 @@ export interface GameState {
   morse?: MorseJob; morseNext?: number; // Blinkzeichen (morse.ts)
   bike?: BikeJob; bikeNext?: number; // Das große Radrennen (bike.ts)
   sheep?: SheepJob; sheepNext?: number; // Schafe auf der Landebahn (sheep.ts)
+  circus?: CircusJob; circusNext?: number; // Der Tierturm (circus.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
