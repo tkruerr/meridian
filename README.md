@@ -198,6 +198,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Weltereignisse:** Seuche, Dürre, Ölkrise oder Aufschwung treffen alle, aber du entscheidest, wie dein Land damit umgeht: zum Beispiel Grenzen schließen oder offen lassen, Vorräte teilen oder den eigenen Bauern helfen. Die Wirkung hält, solange das Ereignis läuft.
 
+**Abenteuerbuch:** Im Fenster „Aufträge“ zeigt die Seite „Abenteuer“ zwölf kleine Spiele, die sonst zu ihrer Zeit in der Partie auftauchen. Hier lassen sie sich jederzeit üben. Gespielt wird auf einer Kopie der Welt, deshalb bleibt alles ohne Folgen. Für gute Ergebnisse gibt es bis zu drei Sterne je Abenteuer, gespeichert auf dem Gerät.
+
 **Befreiung bei Nacht:** Wer einen gefangenen General befreien lässt, führt den Trupp selbst an drei von sechs Hindernissen vorbei (Wachhund, schlafende Wache, Suchscheinwerfer, Kartenspieler, Wäschewagen, knarrende Treppe). Schleichen, Ablenken oder Losrennen ändert die Aussicht um +12, +3 oder −8 Prozentpunkte, danach entscheidet die Nacht.
 
 **An der Tür lauschen:** Berät sich eine Koalition gegen dich, kannst du sie einmal belauschen. Jede Macht am Tisch murmelt einen Satz, und eine zweifelt. Wer sie heraushört, löst sie ohne Gold heraus; beim falschen Empfänger fliegt der Zettel auf, und die Runde schlägt 12 Tage früher los.
@@ -217,6 +219,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 **Geheimcode:** Im Krieg fängt der Funk ab und zu eine verschlüsselte Nachricht ab. Du stellst drei verschiedene Zeichen aus sechs ein und hast vier Versuche. Grün sitzt richtig, Gelb kommt an anderer Stelle vor, Grau gar nicht. Ein geknackter Code macht dein Heer 60 Tage lang 8 % stärker in Angriff und Verteidigung, solange der Krieg gegen dieses Land dauert.
 
 **Länderspiel:** Etwa einmal im Jahr lädt im Frieden ein Nachbar zum Freundschaftsspiel ein. Im Elfmeterschießen schießt und hältst du abwechselnd, drei Runden lang und bei Gleichstand bis zu zwei weitere. Wohin Torwart und Schütze schauen, stimmt meistens. Ein Sieg bringt 3 Stabilität und Zuspruch im Volk, und das Verhältnis zum Gegner wird in jedem Fall besser.
+
+**Staatsbankett:** Im Frieden kommen etwa alle anderthalb Jahre fünf Staatsgäste zum Essen, und du machst die Sitzordnung am runden Tisch. Vier Wünsche folgen den echten Beziehungen: Zerstrittene wollen getrennt sitzen, Freunde nebeneinander und ein Gast neben dir. Eine Lösung für alle vier gibt es immer. Sie bringt 3 Stabilität und senkt die Bedrohung, sonst schmollen die Übergangenen.
 
 **Der Maulwurf:** Gibt es ein Land, das dir grollt, tauchen dort irgendwann geheime Akten aus deinem Palast auf. Vier Verdächtige stehen zur Gegenüberstellung, drei Zeugen haben etwas gesehen, und für zwei bleibt Zeit. Wer nach Merkmalen fragt, die genau zwei der vier haben, weiß danach sicher, wer es war. Richtig bringt Stabilität und Gold, falsch kostet beides.
 

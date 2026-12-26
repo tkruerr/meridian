@@ -66,6 +66,7 @@ import { sagaHtml } from './saga';
 import { finaleHtml } from './finale';
 import { strideHtml } from './stride';
 import { findBook } from './finds';
+import { practiceHtml } from './practice';
 import { eraHtml } from './era';
 import { loanHtml } from './loan';
 
@@ -406,7 +407,7 @@ function missions(c: WinCtx): Paged {
   }).join('');
   const aims = `${finaleHtml(c)}${ambitionHtml(c)}${eraHtml(c, fxText)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3>${list ? `<ul class="rows">${list}</ul>` : `<div class="now pic">${artHtml('warplan')}<b>${esc(t('miSoon'))}</b><span class="hint">${esc(t('miSoonText'))}</span></div>`}`;
   const medals = `${findBook(c)}<h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3>${ach}${hint(c, t('achHint'))}`;
-  return { top: '', pages: { saga: sagaHtml(c, (id) => WINDOWS.indexOf(id as WindowId)), aims, path: nationHtml(c), medals } };
+  return { top: '', pages: { saga: sagaHtml(c, (id) => WINDOWS.indexOf(id as WindowId)), aims, path: nationHtml(c), play: practiceHtml(c), medals } };
 }
 
 const BODY: Record<WindowId, (c: WinCtx) => string | Paged> = { research, cities, trade, state, military, spy, council, wonders, missions };
