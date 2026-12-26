@@ -1155,4 +1155,4 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 .side .calm{margin:10px 0 14px}
 .opts>.goalhead:first-child{margin-top:2px}.start .facts dd{font-family:inherit}
 .start>.opts{padding-bottom:18px;mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
-@media (max-width:640px){.start .home .cityview{height:48px;object-position:46% 88%}.start .facts{margin-top:8px}}
+@media (max-width:640px){.start .home .cityview{height:42px;object-position:46% 88%}.start .home{margin-bottom:6px}.start .facts{margin-top:6px}.start .facts div{padding:5px 0}.start>.opts{margin-top:10px;mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}.start>.opts>.goalhead{margin-top:10px}.start>.opts>.goalhead:first-child{margin-top:0}}
