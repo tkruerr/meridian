@@ -100,7 +100,7 @@ import { PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Hou
 import { loadScenario } from './data/scenario';
 import { mapThumb } from './ui/mapthumb';
 import { BURN_DAYS } from './render/ruins';
-import { MapView, MAP_MODES, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, heatOf, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
+import { MapView, MAP_MODES, setMapUi, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, heatOf, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { DEAL_MANY, groupDeals } from './ui/deals';
 import { clauseText, fillBest, offerMap, offerStand, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
@@ -399,6 +399,7 @@ function applyUiScale() {
 function fitTop() {
   uiz = Math.min(uiScale || uiAuto(), uiCap());
   document.documentElement.style.setProperty('--uiz', String(uiz));
+  setMapUi(innerWidth > 640 ? uiz : 1);
   const c = document.documentElement.classList, wide = innerWidth > 640 && innerHeight > 500;
   c.toggle('tight', wide && innerWidth / uiz <= 1200);
   c.toggle('mid', wide && innerHeight / uiz <= 900);

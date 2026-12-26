@@ -61,7 +61,10 @@ const ZOOM_STEP = Math.log(1.12); // so weit darf der Zoom laufen, bevor Zeichen
 /** Kleinste gezeigte Stadt (Tsd. Einwohner) je nach Zoom. */
 const minCityPop = (scale: number) => (scale < 0.7 ? 4000 : scale < 1.1 ? 1500 : 0);
 /** Radius des Armeezeichens in Weltkoordinaten: fast gleich groß auf dem Bildschirm, unabhängig vom Zoom. */
-export const armyRadius = (men: number, scale: number) => ((2.4 + 7 * Math.min(1.25, Math.sqrt(scale))) / scale) * (0.75 + 0.35 * Math.min(1.6, Math.sqrt(men / 20000)));
+/** Auf großen Bildschirmen wachsen Truppenschilder und Städtenamen mit der Bedienung mit. */
+let mapUi = 1;
+export const setMapUi = (k: number): void => { mapUi = Math.max(1, Math.min(1.5, k)); };
+export const armyRadius = (men: number, scale: number) => mapUi * ((2.4 + 7 * Math.min(1.25, Math.sqrt(scale))) / scale) * (0.75 + 0.35 * Math.min(1.6, Math.sqrt(men / 20000)));
 const FONT = 'Barlow Semi Condensed, sans-serif';
 const MAP_FONT = 'Marcellus, "Barlow Semi Condensed", Georgia, serif'; // Namen auf der Karte
 const INK = 0x0b1624, IVORY = 0xf4efe3, GOLD = 0xe6b93f, FIRE = 0xee4a2c;
@@ -904,7 +907,7 @@ export class MapView {
     const names = show && scale >= CITY_NAME_ZOOM;
     const b = names ? this.viewport.getVisibleBounds() : null;
     const step = 120 / this.zoom;
-    const nameKey = b ? `${lang}|${s.scenarioId}|${s.cities?.length ?? 0}|${this.zoom}|${Math.round(b.x / step)}|${Math.round(b.y / step)}` : '';
+    const nameKey = b ? `${lang}|${mapUi}|${s.scenarioId}|${s.cities?.length ?? 0}|${this.zoom}|${Math.round(b.x / step)}|${Math.round(b.y / step)}` : '';
     if (nameKey === this.cityNameKey) return;
     this.cityNameKey = nameKey;
     let k = 0;
@@ -914,9 +917,9 @@ export class MapView {
         .sort((p, q) => q.pop - p.pop).slice(0, MAX_CITY_NAMES);
       const boxes: [number, number, number][] = [], wanted = new Set(vis.map((c) => c[lang]));
       for (const c of vis) {
-        const x = ((c.cell % W) + 0.5) * CELL, y = (Math.floor(c.cell / W) + 0.5) * CELL + (13 + nameDrop(scale)) / scale;
-        const w = (c[lang].length * 6) / scale;
-        if (boxes.some((q) => Math.abs(q[0] - x) < (q[2] + w) / 2 + 4 / scale && Math.abs(q[1] - y) < 13 / scale)) continue;
+        const x = ((c.cell % W) + 0.5) * CELL, y = (Math.floor(c.cell / W) + 0.5) * CELL + (7 + 6 * mapUi + nameDrop(scale)) / scale;
+        const w = (c[lang].length * 6 * mapUi) / scale;
+        if (boxes.some((q) => Math.abs(q[0] - x) < (q[2] + w) / 2 + 4 / scale && Math.abs(q[1] - y) < (13 * mapUi) / scale)) continue;
         boxes.push([x, y, w]);
         // Schon beschriftete Texte behalten ihre Stadt, sonst müsste beim Schieben jeder Name neu gezeichnet werden
         let at = this.cityPool.findIndex((q, i) => i >= k && q.text === c[lang]);
@@ -925,14 +928,14 @@ export class MapView {
         if (tx) { this.cityPool[at] = this.cityPool[k]; this.cityPool[k] = tx; }
         else {
           tx = new Text({ text: '', style: { fontFamily: FONT, fontWeight: '600', fontSize: 12, fill: IVORY, stroke: { color: INK, width: 3, join: 'round' } } });
-          tx.anchor.set(0.5);
+          tx.anchor.set(0.5); if (mapUi > 1) tx.resolution = 2; // sonst unscharf
           this.cityPool.push(tx);
           [this.cityPool[k], this.cityPool[this.cityPool.length - 1]] = [tx, this.cityPool[k]];
           this.cityLabels.addChild(tx);
         }
         tx.visible = true;
         if (tx.text !== c[lang]) tx.text = c[lang];
-        tx.scale.set((1 + Math.max(0, scale - 3) * 0.08) / scale);
+        tx.scale.set((mapUi * (1 + Math.max(0, scale - 3) * 0.08)) / scale);
         tx.position.set(x, y);
         this.cityY[k] = y;
         k++;
@@ -943,8 +946,8 @@ export class MapView {
 
   /** Städtenamen weichen Truppenschildern aus: erst über die Stadt, und wenn es auch dort eng ist, ganz weg. */
   private dodgeNames(spots: number[], scale: number): void {
-    const lift = (30 + nameDrop(scale) * 2 + (scale > SKYLINE_ZOOM ? 16 : 0)) / scale;
-    const names = this.cityPool.filter((tx) => tx.visible), W = names.map((tx) => tx.width / 2), h = 6 / scale, placed: number[] = [];
+    const lift = (18 + 12 * mapUi + nameDrop(scale) * 2 + (scale > SKYLINE_ZOOM ? 16 : 0)) / scale;
+    const names = this.cityPool.filter((tx) => tx.visible), W = names.map((tx) => tx.width / 2), h = (6 * mapUi) / scale, placed: number[] = [];
     const army = (x: number, y: number, w: number) => { for (let k = 0; k < spots.length; k += 3) if (Math.abs(spots[k] - x) < w + spots[k + 2] * 1.1 && Math.abs(spots[k + 1] - y) < h + spots[k + 2] * 0.75) return true; return false; };
     const move = names.map((tx, i) => army(tx.x, this.cityY[i], W[i]));
     const put = (i: number, y: number) => { names[i].y = y; names[i].renderable = true; placed.push(names[i].x, y, W[i]); };
@@ -1334,7 +1337,7 @@ export class MapView {
         }
         tx.visible = true;
         if (tx.text !== String(n)) tx.text = String(n);
-        tx.scale.set((close ? 1 : Math.max(0.78, Math.min(1, scale))) / scale);
+        tx.scale.set((mapUi * (close ? 1 : Math.max(0.78, Math.min(1, scale)))) / scale);
         tx.position.set(x + r * 1.3, y - r * 0.9);
         badge++;
       }
@@ -1618,7 +1621,7 @@ const nameDrop = (scale: number) => Math.max(0, scale - 3) * 2.2;
 export function armySpot(s: GameState, a: Army, scale: number): [number, number] {
   const p = armyPos(s, a.cell, a.next, a.progress, s.W), k = Math.min(1, (scale - 0.85) / 0.15);
   if (k <= 0 || !s.cities) return p;
-  if (isCity(s, a.cell)) p[1] += k * (a.next >= 0 ? 1 - a.progress : 1) * ((21 + nameDrop(scale) * 1.25) / scale + armyRadius(a.strength, scale) * 1.25);
+  if (isCity(s, a.cell)) p[1] += k * (a.next >= 0 ? 1 - a.progress : 1) * ((11 + 10 * mapUi + nameDrop(scale) * 1.25) / scale + armyRadius(a.strength, scale) * 1.25);
   return p;
 }
 
