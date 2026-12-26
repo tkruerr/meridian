@@ -25,6 +25,7 @@ import { launchRisk, spaceCost, spaceOpen } from './space';
 import { mateDue } from './mate';
 import { shortArmies } from './muster';
 import { enemiesOf } from './state';
+import { ambitionStride, STRIDE_AREA } from './stride';
 import type { DeputyArea, GameState } from './types';
 import { mottoOpen } from './year';
 
@@ -104,6 +105,9 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     if (n) yield ['raise', Array.from({ length: n }, (): Command => ({ t: 'recruit' })), 0];
     else if (purse?.id === 'rest') yield ['rest', purse.cmds, 0];
   }
+  // Ist der Alltag erledigt, arbeitet jeder Bereich am Reichsziel mit
+  const goal = peace && !loss ? ambitionStride(s) : null;
+  if (goal?.cmds.length && !goal.days && STRIDE_AREA[goal.act] === area) yield ['goal', goal.cmds, goal.cost, 'an_' + goal.id];
 }
 function work(s: GameState, area: DeputyArea): void {
   const d = s.deputy!;
