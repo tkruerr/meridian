@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-gipfelabend",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Gipfel zum Mitspielen: Händedruck und Abendprogramm",
+      "en": "Summits to play: handshake and evening out"
+    },
+    "text": {
+      "de": "Vor den Kameras drückst du deinem Gast die Hand, sanft wie eine Feder oder fest wie ein Schraubstock. Und wenn alles besprochen ist, verbringt ihr den Abend zusammen: beim Angeln, Kochen, Kegeln, in der Oper, unter den Sternen oder an der Modelleisenbahn. Wer gut zuhört, weiß, wovon der Gast träumt.",
+      "en": "In front of the cameras you shake your guest’s hand, soft as a feather or firm as a vice. And when the talking is done you spend the evening together: fishing, cooking, bowling, at the opera, under the stars or at the model railway. Listen closely and you will know what your guest dreams of."
+    }
+  },
+  {
     "id": "2026-12-27-pannen",
     "date": "2026-12-27",
     "image": "moon",

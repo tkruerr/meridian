@@ -6,7 +6,7 @@ import { bump } from './counters';
 import { addRelation, allied, canAlly, formAlliance, relation } from './diplomacy';
 import { addStab } from './realm';
 import { atWar, enemiesOf, hasTruce, lacks } from './state';
-import type { GameState, SlipAct, SlipId, SummitAsk, SummitTone } from './types';
+import type { GameState, SlipAct, SlipId, SummitAsk, SummitTone, TripId } from './types';
 import { namesOf } from './units';
 
 export const SUMMIT_TALKS = 3, SUMMIT_DAYS = 30, SUMMIT_GAP = 300, SUMMIT_COST = 8, SUMMIT_MIN_REL = -60, INVITE_MOOD = 12;
@@ -130,6 +130,30 @@ export function summitSlip(s: GameState, x: SlipAct): boolean {
   const m = s.summit!, gain = NERVES[styleOf(s, m.with)][x];
   m.calm = x; m.mood += gain; m.last = gain;
   return true;
+}
+// ---------- Händedruck vor den Kameras ----------
+export const GRIP_GAIN = [-4, 3, 8] as const;
+/** Wie fest mag es der Gast? 0 sanft bis 1 fest */
+export const gripAim = (style: string): number => (style === 'conqueror' ? 5 / 6 : style === 'fortress' || style === 'shadow' ? 1 / 6 : 0.5);
+export const gripHit = (style: string, v: number): 0 | 1 | 2 => { const d = Math.abs(v - gripAim(style)); return d <= 0.17 ? 2 : d <= 0.3 ? 1 : 0; };
+export const gripOpen = (s: GameState): boolean => !!s.summit && s.summit.grip === undefined && !s.summit.said.length;
+export function summitGrip(s: GameState, v: number): boolean {
+  if (!summitOpen(s) || !gripOpen(s) || !(v === -1 || (v >= 0 && v <= 1))) return false;
+  const m = s.summit!; m.grip = v; if (v >= 0) { m.last = GRIP_GAIN[gripHit(styleOf(s, m.with), v)]; m.mood += m.last; } return true;
+}
+// ---------- Der gemeinsame Abend, nach der letzten Runde ----------
+export const TRIPS: readonly TripId[] = ['lake', 'cook', 'bowl', 'opera', 'stars', 'train'], TRIP_GOOD = 12, TRIP_BAD = 3;
+/** Drei Vorschläge; einen davon wünscht sich der Gast insgeheim (want). */
+export function tripPlan(s: GameState): { want: TripId; ids: TripId[] } {
+  const m = s.summit!, open = TRIPS.filter((q) => !s.trips?.includes(q)), pool = open.length ? open : TRIPS, want = pool[hash(m.with + 77, m.until) % pool.length], rest = TRIPS.filter((q) => q !== want), a = hash(m.until, m.with + 5), i = a % rest.length, j = (i + 1 + ((a >>> 8) % (rest.length - 1))) % rest.length, ids = [rest[i], rest[j]];
+  ids.splice((a >>> 16) % 3, 0, want); return { want, ids };
+}
+export const tripOpen = (s: GameState): boolean => !!s.summit && s.summit.said.length >= SUMMIT_TALKS && !slipOpen(s) && s.summit.trip === undefined;
+export function summitTrip(s: GameState, id: TripId | 'home'): boolean {
+  if (!summitOpen(s) || !tripOpen(s)) return false;
+  const m = s.summit!; if (id === 'home') { m.trip = id; return true; }
+  const { want, ids } = tripPlan(s); if (!ids.includes(id)) return false;
+  m.last = id === want ? TRIP_GOOD : TRIP_BAD; m.mood += m.last; m.trip = id; const was = s.trips ?? []; s.trips = [...(was.length >= TRIPS.length ? [] : was), want]; return true;
 }
 export const askFund = (s: GameState): number => Math.min(Math.max(0, s.countries[s.summit!.with].treasury) * FUND_SHARE, inc(s, s.player) * FUND_DAYS);
 export function askOk(s: GameState, a: SummitAsk): boolean {
