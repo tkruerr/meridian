@@ -113,6 +113,13 @@ export const deGuest = {
   dq_k_army: '„Sie haben geliefert. So redet man hier über wenige.“', dq_k_trade: '„Pünktlich wie eine Rechnung, nur schöner. Danke!“', dq_k_people: '„Der Zettel hängt noch im Rathaus. Jemand hat ein Herz darauf gemalt.“', dq_k_science: '„Versuch gelungen! Das feiern wir mit Kuchen aus dem Labor.“',
   dq_b_army: '„Ich habe es der Truppe versprochen. Jetzt stehe ich da.“', dq_b_trade: '„Auf Ihr Wort haben wir gebaut. Das war wohl zu viel Kredit.“', dq_b_people: '„Der Zettel hängt noch im Rathaus. Jemand hat ihn durchgestrichen.“', dq_b_science: '„Wir haben es nachgerechnet. Null bleibt leider null.“',
   dq_sit: 'Dein Versprechen ({{f}}): {{d}} Stand {{a}} von {{b}}, noch {{n}} Tage.', dq_sit_end: 'Dein Versprechen ({{f}}): {{d}} Noch {{n}} Tage.',
+  // Was aus einer Gelegenheit wird
+  ch_f_land_a: '„Mein Großvater hat dort Kirschen gepflanzt. Passen Sie gut auf die Bäume auf.“', ch_f_land_b: '„Einfach so? Meine Finanzministerin hat gerade geweint. Vor Freude.“',
+  ch_f_weak_a: '„Jetzt kommen Sie mit alten Landkarten? Ausgerechnet jetzt?“', ch_f_weak_b: '„Ihr Zug ist angekommen. Alle haben gewinkt, sogar die Zöllner.“',
+  ch_f_brain_a: '„Sie haben unsere besten Köpfe und unsere Kaffeemaschine mitgenommen.“', ch_f_brain_b: '„Sie sind wieder da. Morgen früh um acht ist Vorlesung.“',
+  ch_f_arms_a: '„Gute Leute. Geben Sie ihnen warme Socken, dann folgen sie Ihnen überallhin.“', ch_f_arms_b: '„Am Bahnhof standen die Familien schon seit Mitternacht. Danke.“',
+  ch_f_vassal_a: '„Über die neue Brücke sind zuerst die Schulkinder gelaufen.“', ch_f_vassal_b: '„Die Kisten sind da. Heute Nacht schlafen wir ruhiger.“',
+  ch_f_invite_b: '„Schade um das Essen. Ihr Gesandter hat immerhin zweimal nachgenommen.“',
 };
 export const enGuest: Record<keyof typeof deGuest, string> = {
   gu: 'Open door', gu_place: 'Open door, {{date}}', gu_in: 'There is a knock. Someone from your country would like to see you.', gu_post: 'A colourful envelope lies between the files.', gu_again: 'You know this face. It has been months.', gu_t: 'Visitor: {{n}}', gu_t2: 'Back again: {{n}}', gu_ok: 'Thank you for coming', gu_none: 'No effect', gu_later: 'Will come back and tell you more', gu_until: 'Waits until {{date}}.',
@@ -225,4 +232,10 @@ export const enGuest: Record<keyof typeof deGuest, string> = {
   dq_k_army: '“You delivered. Few people get to hear that here.”', dq_k_trade: '“As punctual as an invoice, only nicer. Thank you!”', dq_k_people: '“The note is still up in the town hall. Someone has drawn a heart on it.”', dq_k_science: '“Experiment successful! We are celebrating with cake from the lab.”',
   dq_b_army: '“I promised it to the troops. Now look at me.”', dq_b_trade: '“We built on your word. That was too much credit, it seems.”', dq_b_people: '“The note is still up in the town hall. Someone has crossed it out.”', dq_b_science: '“We checked the figures. Zero is still zero, I am afraid.”',
   dq_sit: 'Your promise ({{f}}): {{d}} Progress {{a}} of {{b}}, {{n}} days left.', dq_sit_end: 'Your promise ({{f}}): {{d}} {{n}} days left.',
+  ch_f_land_a: '“My grandfather planted cherry trees there. Take good care of them.”', ch_f_land_b: '“Just like that? My finance minister has just cried. For joy.”',
+  ch_f_weak_a: '“You come to us with old maps now? Now of all times?”', ch_f_weak_b: '“Your train has arrived. Everyone waved, even the customs officers.”',
+  ch_f_brain_a: '“You took our brightest minds and our coffee machine.”', ch_f_brain_b: '“They are back. Lectures start at eight tomorrow morning.”',
+  ch_f_arms_a: '“Good people. Give them warm socks and they will follow you anywhere.”', ch_f_arms_b: '“The families had been waiting at the station since midnight. Thank you.”',
+  ch_f_vassal_a: '“The first to cross the new bridge were the schoolchildren.”', ch_f_vassal_b: '“The crates are here. Tonight we will sleep more soundly.”',
+  ch_f_invite_b: '“A shame about the dinner. At least your envoy had two helpings.”',
 };

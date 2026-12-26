@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-kirschbaum",
+    "date": "2026-12-26",
+    "image": "land",
+    "title": {
+      "de": "Was aus Gelegenheiten wird",
+      "en": "What becomes of opportunities"
+    },
+    "text": {
+      "de": "Kaufst du Grenzland, nimmst Forscher auf oder baust deinem Vasallen eine Brücke, siehst du jetzt sofort, was daraus wird. Der andere Staatschef hat dazu immer etwas zu sagen.",
+      "en": "Buy border land, take in researchers or build a bridge for your vassal, and you now see at once what becomes of it. The other leader always has something to say about it."
+    }
+  },
+  {
     "id": "2026-12-26-versprochen",
     "date": "2026-12-26",
     "image": "city",
