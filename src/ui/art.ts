@@ -726,16 +726,24 @@ const TOPIC: Record<string, string> = {
 };
 
 const cache = new Map<string, string>();
+function paint(w: number, h: number, k: number, draw: (c: Ctx) => void): HTMLCanvasElement {
+  const cv = Object.assign(document.createElement('canvas'), { width: w * k, height: h * k }), c = cv.getContext('2d')!;
+  c.scale(k, k); c.lineCap = 'round'; draw(c);
+  return cv;
+}
 export function make(key: string, w: number, h: number, k: number, draw: (c: Ctx) => void): string {
   let url = cache.get(key);
   if (!url) {
-    const cv = Object.assign(document.createElement('canvas'), { width: w * k, height: h * k }), c = cv.getContext('2d')!;
-    c.scale(k, k); c.lineCap = 'round'; draw(c);
     // kurze Blob-Adresse statt langer Daten-URL: Fenster bauen ihr HTML oft neu auf
-    const [head, data] = cv.toDataURL('image/webp', 0.86).split(','), raw = atob(data);
+    const [head, data] = paint(w, h, k, draw).toDataURL('image/webp', 0.86).split(','), raw = atob(data);
     cache.set(key, (url = URL.createObjectURL(new Blob([Uint8Array.from(raw, (x) => x.charCodeAt(0))], { type: head.slice(5, head.indexOf(';')) }))));
   }
   return url;
+}
+/** Dasselbe auf Vorrat: Das Packen (rund drei Viertel der Zeit) läuft im Browser neben dem Spiel her. */
+function bake(key: string, w: number, h: number, k: number, draw: (c: Ctx) => void, done: () => void): void {
+  if (cache.has(key)) return done();
+  paint(w, h, k, draw).toBlob((b) => { if (b && !cache.has(key)) cache.set(key, URL.createObjectURL(b)); done(); }, 'image/webp', 0.86);
 }
 /** Bild zu einer Gattung, Waffe oder einem Weltwunder; leer, wenn es keines gibt. */
 /** Ausschnitt, wenn das Bild als Streifen erscheint: hält Köpfe und Hauptsache im Bild. */
@@ -752,9 +760,10 @@ export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" al
 export const headArt = (id: string): string => (ART[id] ? `<i class="headart" style="background-image:url(${make(id + '+', W, H, 5, ART[id])})"></i>` : '');
 /** Standbild einer großen Szene für Dialoge (Ergebnis, Niederlage). */
 export const sceneHtml = (kind: SceneKind, t = 6.3): string => `<img class="scene" alt="" src="${make(`${kind}${t}`, 600, 230, 1.5, (c) => new Scene(kind, 600, 230, 1.5, 0.62, 0.74).draw(c, t))}">`;
-/** Zeichnet die Bilder in ruhigen Momenten vor, damit kein Fenster beim ersten Öffnen stockt. */
+/** Zeichnet die Bilder in ruhigen Momenten vor, erst die kleinen, dann die breiten: Kein Fenster und kein Ereignis hält das Spiel dafür an. */
 export function warmArt(): void {
-  const ids = Object.keys(ART), idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 120));
-  const step = () => { const id = ids.shift(); if (!id) return; artHtml(id); idle(step); };
+  const jobs = [['', 2], ['+', 5]].flatMap(([tail, k]) => Object.keys(ART).map((id) => [id, id + tail, k as number] as const));
+  const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 120));
+  const step = () => { const j = jobs.shift(); if (j) bake(j[1], W, H, j[2], ART[j[0]], () => idle(step)); };
   idle(step);
 }
