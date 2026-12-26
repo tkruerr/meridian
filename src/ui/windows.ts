@@ -35,6 +35,7 @@ import {
   lobbyCost, mineBlock, mineCost, mods, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, pactBlock, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type UnitKind, lobbyCounsel, strideFor, voteCounsel,
   techCounsel } from '../sim';
+import { PACT_REL } from '../sim/trade';
 import { forgeHtml } from './forge';
 import { standingHtml } from './standing';
 import { PAGE_ICON, pickPage, type Paged, type PageId } from './pages';
@@ -490,9 +491,11 @@ export function foreignButtons(c: WinCtx, id: number): string {
   const { s, esc, fmt } = c, p = s.player;
   if (!s.cities || p < 0) return '';
   const b = pactBlock(s, p, id);
+  // In Klammern: was es bringt oder woran es hängt. Auch ohne Maus zu sehen
+  const gain = b ? 0 : pactGain(s, p, id), short = b ? ` (${t('pw_' + b, { n: PACT_REL })})` : gain < 0.005 ? '' : ` (${t('pw_gain', { v: fmt(gain) })})`;
   const out: string[] = [];
   if (b === 'have') out.push(cmdBtn(c, `${c.icon('ArrowLeftRight')}${esc(t('ev_pact'))}: ${esc(t('pactEnd'))}`, { t: 'cancelTrade', target: id, r: -1 }));
-  else if (!atWar(s, p, id)) out.push(cmdBtn(c, `${c.icon('ArrowLeftRight')}${esc(t('openTrade'))}`, { t: 'pact', target: id }, b === 'slotsOther' ? t('pactFull', { c: c.name(id), n: pactSlots(s, id) }) : b ? t('tb_' + b) : '', t('pactHint')));
+  else if (!atWar(s, p, id)) out.push(cmdBtn(c, `${c.icon('ArrowLeftRight')}${esc(`${t('openTrade')}${short}`)}`, { t: 'pact', target: id }, b === 'slotsOther' ? t('pactFull', { c: c.name(id), n: pactSlots(s, id) }) : b ? t('tb_' + b) : '', t('pactHint')));
   out.push(`<button data-a="win" data-v="${WINDOWS.indexOf('spy')}" title="${esc(t('spyIntro', { v: fmt(spyCost(s, p)) }))}">${c.icon('Eye')}${esc(t('openSpy'))}</button>`);
   return out.join('');
 }
