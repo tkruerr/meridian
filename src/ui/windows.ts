@@ -30,7 +30,7 @@ import { snowy } from './season';
 import { flagHtml } from './flags';
 import {
   ACHIEVEMENTS, BUILDINGS, BUILD_SLOTS, COURSE_IDS, COURSES, DRAFT, MAX_LEVEL, MISSILE_MAX, MOTIONS, NUKE_MAX, RES_BUDGET, SPY_OPS, TAX, TECHS, TECH_BY_ID, TRAITS, UNITS, UNIT_KINDS, WONDERS, ARMY_SIZE, NONE,
-  airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
+  airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, stepGain, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
   lobbyCost, mineBlock, mineCost, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, pactBlock, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type UnitKind, lobbyCounsel, strideFor, voteCounsel,
   techCounsel } from '../sim';
@@ -176,7 +176,7 @@ function cities(c: WinCtx): Paged {
     const i = own.find((x) => buildBlock(s, p, x, b) === '');
     const any = i ?? own.find((x) => !['max', 'coast', 'busy', 'young'].includes(buildBlock(s, p, x, b))) ?? own[0];
     const why = i === undefined ? t('bb_' + (buildBlock(s, p, any, b) || 'gold')) : '';
-    return cmdBtn(c, `${artHtml(b)}<b>${esc(t('b_' + b))}</b><small>${any < 0 ? '' : `${c.icon('Coins')}${esc(fmt(buildCost(s, p, any, b)))}`}</small>`, { t: 'city', city: any, b }, why, `${t('cityAutoB', { b: t('b_' + b) })}: ${cityName(s, any, c.lang)} · ${t('cost', { v: fmt(buildCost(s, p, any, b)) })}`);
+    return cmdBtn(c, `${artHtml(b)}<b>${esc(t('b_' + b))}</b><i class="gain">${esc(t('bg_' + b, { v: (stepGain(s, p, b) * 100).toLocaleString(c.lang, { maximumFractionDigits: 1 }) }))}</i><small>${any < 0 ? '' : `${c.icon('Coins')}${esc(fmt(buildCost(s, p, any, b)))}<span>${esc(cityName(s, any, c.lang))}</span>`}</small>`, { t: 'city', city: any, b }, why, `${t('cityAutoB', { b: t('b_' + b) })}: ${cityName(s, any, c.lang)} · ${t('cost', { v: fmt(buildCost(s, p, any, b)) })}`);
   }).join('');
   // Oben die Ansicht der gewählten Stadt, sonst der Hauptstadt
   const at = own.includes(c.city) ? c.city : own.find((i) => s.cities![i].cell === s.countries[p].capital) ?? own[0], v = s.cities![at];

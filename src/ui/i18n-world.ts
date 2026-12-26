@@ -31,6 +31,7 @@ export const deWorld = {
   resDone: 'erforscht', resDays: '≈ {{n}} Tage', resKnown: '{{n}} Länder können das schon',
   // Städte
   b_factory: 'Fabrik', b_barracks: 'Kaserne', b_fort: 'Festung', b_university: 'Universität', b_port: 'Hafen', b_airbase: 'Flugplatz',
+  bg_factory: '+{{v}} % Einkommen', bg_barracks: '+{{v}} % Rekruten', bg_university: '+{{v}} % Forschung', bg_port: '+{{v}} % Einkommen', bg_fort: 'hält länger stand', bg_airbase: 'Platz für Flugzeuge',
   bd_factory: 'Voll ausgebaut in allen Städten: +30 % Einkommen', bd_barracks: 'Voll ausgebaut in allen Städten: +40 % Rekruten', bd_university: 'Voll ausgebaut in allen Städten: +60 % Forschung', bd_port: 'Voll ausgebaut in allen Städten: +15 % Einkommen. Flotten laufen bevorzugt Hafenstädte an',
   bd_fort: 'Die Stadt fällt erst nach 12 Tagen Belagerung je Stufe; Verteidiger daneben nehmen 12 % weniger Schaden je Stufe', bd_airbase: 'Platz für ein weiteres Geschwader je Stufe und Luftschläge im Umkreis von rund 1400 km',
   bb_max: 'voll ausgebaut', bb_busy: 'hier wird gebaut', bb_slots: 'höchstens drei Baustellen gleichzeitig', bb_gold: 'zu wenig Gold', bb_coast: 'liegt nicht am Meer', bb_needs: 'erst Luftwaffe', bb_tech: 'braucht die Technologie Luftwaffe', bb_war: 'gehört dir nicht',
@@ -153,6 +154,7 @@ export const enWorld: typeof deWorld = {
   resRate: '{{v}} research points per day', resBudget: 'Research budget', rb_0: 'Normal', rb_1: 'Raised (8% of income)', rb_2: 'Maximum (20% of income)', resHint: 'Clicking a distant technology queues every step on the way. Without a choice your country continues with the cheapest one. Universities and rare earths speed things up.',
   resDone: 'researched', resDays: '≈ {{n}} days', resKnown: '{{n}} countries already know this',
   b_factory: 'Factory', b_barracks: 'Barracks', b_fort: 'Fortress', b_university: 'University', b_port: 'Port', b_airbase: 'Airbase',
+  bg_factory: '+{{v}}% income', bg_barracks: '+{{v}}% manpower', bg_university: '+{{v}}% research', bg_port: '+{{v}}% income', bg_fort: 'holds out longer', bg_airbase: 'room for aircraft',
   bd_factory: 'Fully built in every city: +30% income', bd_barracks: 'Fully built in every city: +40% manpower', bd_university: 'Fully built in every city: +60% research', bd_port: 'Fully built in every city: +15% income. Fleets prefer port cities',
   bd_fort: 'The city only falls after 12 days of siege per level; defenders next to it take 12% less damage per level', bd_airbase: 'Room for one more air wing per level and air strikes within roughly 1,400 km',
   bb_max: 'fully built', bb_busy: 'already building here', bb_slots: 'at most three building sites at once', bb_gold: 'not enough gold', bb_coast: 'not on the coast', bb_needs: 'Air force first', bb_tech: 'needs the Air force technology', bb_war: 'not yours',
