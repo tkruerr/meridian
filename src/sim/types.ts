@@ -436,6 +436,7 @@ export type GameEvent =
   | { type: 'victory'; won: boolean; goal: VictoryGoalType }
   | { type: 'tech'; country: number; tech: string }
   | { type: 'cityBuilt'; country: number; city: number; b: BuildingId; level: number }
+  | { type: 'cipher'; how: 'start' | 'cracked' | 'lost'; foe: number }
   | { type: 'mole'; how: 'start' | 'caught' | 'wrong' | 'skip'; by: number }
   | { type: 'demand'; f: FactionId; id: string; how: 'new' | 'kept' | 'broken' | 'refused'; gold: number }
   | { type: 'era'; what: 'title' | 'legacy' | 'even' | 'miss'; id: TitleId; country: number; place: number }
@@ -718,6 +719,7 @@ export interface GameState {
   /** Geleitzug (convoy.ts): lane ist der verborgene Seeweg, storm, radio und boat sind die Meldungen dazu. */
   convoy?: { side: 'own' | 'foe'; foe: number; gold: number; until: number; act?: ConvoyAct; risk?: number; lane?: number; storm?: number; radio?: number; boat?: number; shots?: number[] }; // shots: Felder, auf die der Spieler selbst geschossen hat
   convoyNext?: number;
+  cipher?: { foe: number; until: number; code: number[]; tries: number[][] }; cipherNext?: number; cipherFx?: { foe: number; until: number }; // Geheimcode (cipher.ts)
   /** Konstruktionsbüro (forge.ts): laufender Entwurf; test ist das Ergebnis des Probelaufs ({} heißt: alles in Ordnung). */
   forge?: { kind: ForgeKind; pts: number[]; name: number; until: number; test?: { at: number; v: number } | Record<string, never>; fixed?: true; laps?: number; broke?: true }; // laps: gelungene Extrarunden, broke: dabei liegen geblieben
   designs?: Partial<Record<ForgeKind, { name: number; pts: number[]; since: number }>>;

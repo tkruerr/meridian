@@ -214,6 +214,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Jagd auf den Geleitzug:** Wird im Krieg ein feindlicher Geleitzug gesichtet, kannst du ihn selbst suchen. Drei Frachter fahren hintereinander auf einem von drei Wegen zu je sechs Feldern, du hast fünf Salven, und jeder Treffer bringt ein Drittel der Ladung. Auflauern und Aufteilen gibt es weiterhin auf der Karte.
 
+**Geheimcode:** Im Krieg fängt der Funk ab und zu eine verschlüsselte Nachricht ab. Du stellst drei verschiedene Zeichen aus sechs ein und hast vier Versuche. Grün sitzt richtig, Gelb kommt an anderer Stelle vor, Grau gar nicht. Ein geknackter Code macht dein Heer 60 Tage lang 8 % stärker in Angriff und Verteidigung, solange der Krieg gegen dieses Land dauert.
+
 **Der Maulwurf:** Gibt es ein Land, das dir grollt, tauchen dort irgendwann geheime Akten aus deinem Palast auf. Vier Verdächtige stehen zur Gegenüberstellung, drei Zeugen haben etwas gesehen, und für zwei bleibt Zeit. Wer nach Merkmalen fragt, die genau zwei der vier haben, weiß danach sicher, wer es war. Richtig bringt Stabilität und Gold, falsch kostet beides.
 
 **Fundstücke:** Alle paar Monate taucht in deinem Land oder vor deiner Küste etwas Ungewöhnliches auf: ein Heißluftballon, eine Schatztruhe, ein Wal, eine riesige Badeente. Wer es auf der Karte antippt, bekommt Gold, Stabilität oder gute Laune und einen Eintrag im Fundbuch (Aufträge, Erfolge). Alle zehn zusammen bringen 40 Tageseinnahmen.

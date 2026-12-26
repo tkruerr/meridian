@@ -130,6 +130,7 @@ import { setRule } from './vassal';
 import { takeChance } from './chance';
 import { guestSay } from './audience';
 import { takeFind } from './finds';
+import { cipherSkip, cipherTry } from './cipher';
 import { moleAsk, moleBlame, moleSkip } from './mole';
 import { speechCalm, speechSay, speechSkip } from './speech';
 import { summitAsk, summitInvite, summitLeave, summitSay, summitSlip } from './summit';
@@ -229,6 +230,7 @@ export type Command =
   | { t: 'speech'; act: 'skip' }
   | { t: 'guest'; pick: 0 | 1 | 2 }
   | { t: 'find' }
+  | { t: 'cipher'; g: number[] } // leer: liegen lassen
   | { t: 'mole'; act: 'ask'; id: MoleClue }
   | { t: 'mole'; act: 'blame'; i: number }
   | { t: 'mole'; act: 'skip' }
@@ -360,6 +362,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return setEraFocus(s, who, cmd.id);
     case 'find':
       return who === s.player && takeFind(s);
+    case 'cipher': return who === s.player && (cmd.g.length ? cipherTry(s, cmd.g) : cipherSkip(s));
     case 'mole':
       return who === s.player && (cmd.act === 'ask' ? moleAsk(s, cmd.id) : cmd.act === 'blame' ? moleBlame(s, cmd.i) : moleSkip(s));
     case 'exile':
