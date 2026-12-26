@@ -1183,6 +1183,19 @@
     }
   },
   {
+    "id": "2026-12-26-bund",
+    "date": "2026-12-26",
+    "image": "fort",
+    "title": {
+      "de": "Alle gegen einen: Deine Nachbarn schließen einen Bund",
+      "en": "All against one: your neighbours form a league"
+    },
+    "text": {
+      "de": "Bist du der Riese in deiner Gegend, war es lange zu ruhig. Jetzt tun sich die Kleinen zusammen und rüsten drei Runden lang gegen dich. Hol sie einzeln auf deine Seite, streue Gerüchte oder zeig ein Manöver. Sind sie am Ende stark genug, kommt das Ultimatum.",
+      "en": "If you were the giant in your region, things used to stay quiet for too long. Now the small ones join forces and arm against you for three rounds. Win them over one by one, spread rumours or hold a manoeuvre. If they are strong enough in the end, an ultimatum arrives."
+    }
+  },
+  {
     "id": "2026-12-26-versteigerung",
     "date": "2026-12-26",
     "image": "city",

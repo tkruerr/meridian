@@ -29,6 +29,7 @@ import { nationCounsel } from './nation';
 import { openingDue, pushCost, raceRival } from './race';
 import { bestSpend, buyRemedy, calmRemedy, mineRemedy, purseRemedy } from './remedy';
 import { launchRisk, spaceCost, spaceOpen } from './space';
+import { giantBlock, giantCost, giantOpen, giantRatio } from './giant';
 import { gavelCost, gavelOpen } from './gavel';
 import { DRY_ACTS, dryBlock, dryOpen } from './dry';
 import { mateDue } from './mate';
@@ -38,7 +39,7 @@ import { callCost, loomBlock, loomFoe, loomHolds } from './loom';
 import { enemiesOf } from './state';
 import { ambitionStride, STRIDE_AREA } from './stride';
 import { forgetAsk } from './pace';
-import type { DeputyArea, GameEvent, GameState } from './types';
+import type { DeputyArea, GameEvent, GameState, GiantAct } from './types';
 import { mottoOpen } from './year';
 
 export const AREAS: readonly DeputyArea[] = ['eco', 'science', 'home', 'army', 'abroad'];
@@ -76,6 +77,7 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (mottoOpen(s)) { const low = (s.countries[s.player].stab ?? 60) < 55; yield ['motto', (low ? (['unity', 'work'] as const) : (['work', 'mind'] as const)).map((id): Pick => [id, { t: 'motto', id }])]; }
     if (afterOpen(s)) yield ['after', [...when(!afterBlock(s, 'memorial') && has(s, afterCost(s, 'memorial')), 'memorial', { t: 'aftermath', id: 'memorial' }), ['home', { t: 'aftermath', id: 'home' }]]];
   } else if (area === 'abroad') {
+    if (giantOpen(s)) yield ['giant', ((s.giant!.last ? (giantRatio(s) > 1.1 ? ['yield', 'stand'] : ['stand']) : ['woo', 'awe', 'wait']) as GiantAct[]).filter((act) => !giantBlock(s, act) && has(s, giantCost(s, act))).map((act): Pick => [act, { t: 'giant', act }])];
     const v = s.council && !s.council.vote ? voteCounsel(s) : null;
     if (v) yield ['council', [[v.yes ? 'yes' : 'no', { t: 'vote', yes: v.yes }]], 'm_' + s.council!.kind, s.council!.target];
     if (courtOpen(s)) yield ['stray', [...when(has(s, courtCost(s, 'feast')), 'feast', { t: 'stray', act: 'feast' }), ['ban', { t: 'stray', act: 'ban' }]]];
