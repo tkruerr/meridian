@@ -30,7 +30,8 @@ export type Shot =
   | { k: 'cell'; own: Land; foe: Land; face: Face; side: 'own' | 'foe'; open?: boolean }
   | { k: 'ballot'; own: Land; share: number; you: string; rest: string }
   | { k: 'ramp'; own: Land; foe: Land }
-  | { k: 'topic'; kind: string };
+  | { k: 'topic'; kind: string }
+  | { k: 'newyear'; own: Land };
 /** t: Sekunden seit dem Schnitt, b: seit dem letzten Text in derselben Kulisse. */
 export interface Take { t: number; b: number; talk: boolean; w: number; h: number; k: number; still: boolean }
 
@@ -164,6 +165,7 @@ export class FilmSet {
       case 'ballot': this.ballot(c, s, t, res); break;
       case 'ramp': this.ramp(c, s, t, res); break;
       case 'topic': this.topic(c, s, t, res); break;
+      case 'newyear': this.newyear(c, s, t, res); break;
       case 'crisis': this.crisis(c, s, t, res); break;
       case 'cell': this.cell(c, s, t, f.still ? 3 : f.b, res, f.talk); break;
     }
@@ -536,5 +538,28 @@ export class FilmSet {
     c.restore();
     const v = c.createRadialGradient(500, 240, 250, 500, 260, 660); v.addColorStop(0, 'rgba(5,9,18,0)'); v.addColorStop(1, 'rgba(5,9,18,.72)'); c.fillStyle = v; c.fillRect(0, 0, FW, FH);
     for (let i = 0; i < 26; i++) { const q = (t * (0.03 + 0.03 * hash(i)) + hash(i * 2.7)) % 1; blob(c, '#ffe7b0', 1000 * hash(i * 5.3) + 30 * Math.sin(t * 0.3 + i), 560 * (1 - q), 3 + 4 * hash(i * 1.9), 0.34 * Math.sin(q * Math.PI)); }
+  }
+
+  /** Silvester über der Hauptstadt: Die Turmuhr rückt auf zwölf, dann steigen die Raketen. */
+  private newyear(c: Ctx, s: Extract<Shot, { k: 'newyear' }>, t: number, res: number): void {
+    this.layer(c, 'silvester', res, (q) => {
+      q.fillStyle = grad(q, 0, 430, '#060a1c', '#141d42', '#3c3462'); q.fillRect(0, 0, FW, FH);
+      for (let i = 0; i < 90; i++) { q.fillStyle = `rgba(244,239,227,${0.2 + 0.6 * hash(i)})`; q.fillRect(1000 * hash(i * 3.3), 300 * hash(i * 5.7), 1.6, 1.6); }
+      skyline(q, 408, 30, 120, '#10162f', '#ffd88a', 5); at(q, 270, 412, 0.92, () => parliament(q, '#0c1128', 'rgba(255,214,150,.6)'));
+      // Uhrturm
+      q.fillStyle = grad(q, 60, 412, '#34406f', '#1a2147'); q.fillRect(560, 150, 92, 262); poly(q, 548, 152, 664, 152, 606, 62); q.fillStyle = 'rgba(255,214,150,.3)'; for (let i = 0; i < 4; i++) q.fillRect(600, 272 + i * 32, 12, 18); q.fillStyle = GOLD; q.fillRect(604, 40, 4, 26);
+      blob(q, '#ffe7b0', 606, 206, 110, 0.6); q.fillStyle = '#fbf3df'; q.beginPath(); q.arc(606, 206, 38, 0, 7); q.fill(); q.strokeStyle = GOLD; q.lineWidth = 4; q.stroke(); q.strokeStyle = INK; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; limb(q, i % 3 ? 1.6 : 3.4, 606 + Math.cos(a) * 30, 206 + Math.sin(a) * 30, 606 + Math.cos(a) * 34, 206 + Math.sin(a) * 34); }
+      q.fillStyle = grad(q, 408, 560, '#0b1230', '#050814'); q.fillRect(0, 408, FW, 160);
+    });
+    const m = -Math.PI / 2 - 0.42 * (1 - Math.min(1, t / 2.6)); c.strokeStyle = INK; limb(c, 4.4, 606, 206, 606 + Math.cos(-Math.PI / 2 - 0.035) * 19, 206 + Math.sin(-Math.PI / 2 - 0.035) * 19); limb(c, 3, 606, 206, 606 + Math.cos(m) * 28, 206 + Math.sin(m) * 28);
+    // Feuerwerk, auch als Schimmer auf dem Wasser
+    if (t > 2.6) { c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 9; i++) {
+      const p = 2.3 + hash(i * 1.7), u = t - 2.6 - i * 0.28; if (u < 0) continue; const n = Math.floor(u / p), q = (u % p) / p, id = i * 13 + n * 7, x = 110 + 780 * hash(id), y = 70 + 150 * hash(id * 1.9), col = ['#ffd86b', '#ff7a55', '#8fd3ff', '#c7a2ff', '#a8f0b4'][Math.floor(hash(id * 2.3) * 5)];
+      if (q < 0.3) { const r = q / 0.3; c.strokeStyle = 'rgba(255,226,160,.7)'; limb(c, 2, x, 420 - (420 - y) * r, x, 420 - (420 - y) * Math.max(0, r - 0.12)); continue; }
+      const r = (q - 0.3) / 0.7, a = 1 - r, R = 96 * (1 - (1 - r) ** 3); blob(c, col, x, y, R * 1.5, a * 0.5); blob(c, col, x, 500, 130, a * 0.2); c.fillStyle = col; c.globalAlpha = a;
+      for (let j = 0; j < 30; j++) { const g = j * 0.2094, v = R * (0.62 + 0.38 * hash(j + id)); c.beginPath(); c.arc(x + Math.cos(g) * v, y + Math.sin(g) * v + 26 * r * r, 2.6 * a + 0.6, 0, 7); c.fill(); } c.globalAlpha = 1;
+    } c.globalCompositeOperation = 'source-over'; }
+    c.fillStyle = '#c9b68a'; c.fillRect(398, 262, 3, 60); flag(c, s.own, 401, 264, 62, 42, t, 1);
+    for (let i = 0; i < 22; i++) { const up = t > 2.6 && hash(i * 3.1) > 0.35, x = i * 48 + 14 * hash(i), y = 572 + 14 * hash(i * 2) - (up ? Math.abs(Math.sin(t * 4 + i)) * 9 : 0); at(c, x, y, 1.75, () => (up ? person(c, '#04060f', Math.sin(t * 4 + i)) : gent(c, '#04060f', 0, 0)), hash(i * 7) > 0.5); if (up && hash(i * 9.1) > 0.6) blob(c, '#ffe9b8', x + 14, y - 104, 26, 0.7 + 0.3 * Math.sin(t * 20 + i)); }
   }
 }

@@ -2,6 +2,7 @@
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
 import {
+  mottoOpen, MOTTOS, MOTTO_FX, type MottoId,
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, RESERVE_MORALE, reserveCost, reserveMen, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdBlock, sdFights, sdSeen, SECRET_REL,
@@ -16,10 +17,10 @@ import { flagHtml } from './flags';
 import { battlePlace } from './clash';
 import { lang, t } from './i18n';
 import { needText } from './third';
-import { effectText } from './windows';
+import { effectText, fxText } from './windows';
 import { ASK_ICON, LOOK, TONE_ICON } from './summit';
 
-export interface Studio { heard?: (c: Command) => string; /* führt den Befehl aus und nennt die Meldung, die daraus wurde */ s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
+export interface Studio { past?: (from: number) => string[]; /* wichtigste eigene Ereignisse seit diesem Tag */ heard?: (c: Command) => string; /* führt den Befehl aus und nennt die Meldung, die daraus wurde */ s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
 type Script = Generator<Beat, void>;
 const reel = (g: Script, playable = false): Film => ({ next: () => g.next().value ?? null, playable });
 export const SP_ICON: Record<SpeechTone, string> = { fire: 'Flame', truth: 'Scale', hope: 'Star', unity: 'Users' };
@@ -253,6 +254,24 @@ export const captiveFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   if (how === 'quiz') yield { shot: room(), chap, who, talk: true, text: t('fc_quiz', n), ms: 3600 };
   yield { shot: how === 'dead' ? { k: 'scene', kind: 'defeat' } : how === 'hero' ? { k: 'podium', host: own, crowd: 80, war: true } : how === 'quiz' ? room() : { k: 'leave', guest: foe }, chap, title: t('fc_t_' + how), text: t('fc_end_' + how, n), sound: how === 'dead' ? 'loss' : how === 'hero' ? 'cheer' : undefined };
 })(), true);
+// ---------- Jahreswechsel ----------
+export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), y = s.year; if (!mottoOpen(s) || !y?.prev) return;
+  const p = s.player, own = land(s, p), night: Shot = { k: 'newyear', own }, chap = t('fj_place', { date: o.date() }), a = y.prev, b = y.now, up = a.rank - b.rank;
+  const pct = (x: number, z: number) => { const v = z > 0 ? Math.round((x / z - 1) * 100) : 0; return `${tail(v)} %`; };
+  if (fresh) {
+    yield { shot: night, chap, title: t('fj_title', { n: Math.round(y.start / 365) + 1 }), text: t('fj_open'), sound: 'cheer', ms: 5600 };
+    yield { shot: globe(s, p, p, true), chap, title: `${t('yr_rank')} ${b.rank}`, text: t(up > 0 ? 'fj_up' : up < 0 ? 'fj_down' : 'fj_same', { n: Math.abs(up), c: o.name(p) }), hint: { face: '', text: `${t('yr_income')} ${pct(b.income, a.income)}, ${t('yr_land')} ${pct(b.cells, a.cells)}, ${t('yr_army')} ${pct(b.army, a.army)}` } };
+    const told = o.past?.(y.start - 365) ?? [];
+    if (told.length) yield { shot: { k: 'topic', kind: 'yearend' }, chap, text: `${t('fj_past')} ${told.join('. ')}.` };
+  }
+  if (!mottoOpen(s)) return;
+  let id: MottoId | '' = '';
+  const icon: Record<MottoId, string> = { work: 'Coins', unity: 'Heart', guard: 'Shield', mind: 'FlaskConical' };
+  yield { shot: night, chap, text: t('yrPick'), picks: MOTTOS.map((m): Pick => ({ icon: icon[m], label: t('yrm_' + m), sub: m === y.last ? t('yrLast') : fxText(MOTTO_FX[m]), off: m === y.last, go: () => { id = m; o.run({ t: 'motto', id: m }); } })) };
+  if (id) yield { shot: { k: 'podium', host: own, crowd: 88, war: false }, chap, who: you(o), title: t('yrm_' + id), text: t('fj_say_' + id), sound: 'cheer' };
+})(), true);
+
 // ---------- Jede andere Karte mit Bild ----------
 /** Liest eine Entscheidungskarte und spielt sie als Szene: Bild, Bericht, dieselben Knöpfe, dann die Antwort. Ohne Bild oder Knöpfe null. */
 export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara'): Film | null {

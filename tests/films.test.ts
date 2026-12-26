@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { LAGE } from '../src/sim/dilemma-lage';
 import { MORE_DILEMMAS } from '../src/sim/dilemma-more';
 import { DILEMMA_KINDS } from '../src/sim/dilemma';
@@ -135,6 +135,14 @@ it('Entscheidungen im Kabinett: jede Art, jede Antwort, mit Bild und Schluss', (
     s.dilemma = { kind, other: foe, until: s.day + 40 };
     const l = play(cabinetFilm(o, true), () => k);
     expect(l).toHaveLength(3); expect(l[0].shot.k === 'topic' && topicArt(kind), kind).toBeTruthy(); expect(l[2].title).toBeTruthy(); expect(s.dilemma).toBeUndefined();
+  }
+});
+it('Jahreswechsel: Rückblick und Losung', () => {
+  for (const k of [0, 1, 2, 3]) {
+    const { s, o } = set(), m = { rank: 20, cells: 100, income: 5, army: 1000, techs: 1 };
+    s.day = 365; s.year = { prev: { ...m, rank: 20 + k - 1 }, now: m, start: 365 };
+    const l = play(yearFilm({ ...o, past: () => ['A', 'B'] }, true), () => k);
+    expect(l).toHaveLength(5); expect(s.year.motto).toBeTruthy(); expect(l[4].title).toBeTruthy();
   }
 });
 it('Ein Film ohne offenen Anlass endet sofort', () => {
