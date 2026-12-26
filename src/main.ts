@@ -94,7 +94,7 @@ import { warAimCard, warAimPanel, warAimSituation } from './ui/waraim';
 import { showdownCard } from './ui/showdown';
 import { FEATURES, FEATURE_GAP, featureTip } from './ui/tips';
 import { isPage, PAGE_WIN, type PageId } from './ui/pages';
-import { coachHtml, coachNext, coachSkip, COACH_ROOM, COACH_STEPS } from './ui/coach';
+import { coachDrift, coachHtml, coachNext, coachSkip, COACH_ROOM, COACH_STEPS } from './ui/coach';
 import { HELP, helpHtml, helpIndex, helpList, hideWinInfo, linkTerms, WIN_TOPIC, type HelpCtx, cardTopic } from './ui/help';
 import { bestStars, challengeList, challengeName, challengeText, daySub, keepStars, starsHtml } from './ui/challenge';
 import { PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Hourglass, Snowflake, Flame, createElement, ArrowLeft, ArrowUp, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark } from 'lucide';
@@ -420,20 +420,29 @@ function fitTop() {
 }
 addEventListener('resize', fitTop);
 let introOpen = false; // die Einführung zum Mitmachen läuft (ui/coach.ts)
+let coachFrom = 0; // Spieltag, an dem der laufende Schritt begann
 let coachAt = 0, coachSeen = -1, coachWon = false; // laufender Schritt und der zuletzt gezeichnete
 let coachLost = false; // der letzte Marschbefehl führte nirgendwohin
 const coachDid = new Set<string>(); // Befehle, die seit dem letzten Schritt gelungen sind
 function startCoach() {
-  introOpen = true; coachAt = 0; coachDid.clear(); speed = 0;
+  introOpen = true; coachAt = 0; coachFrom = s.day; coachDid.clear(); speed = 0;
   selected.clear(); win = ''; savesOpen = rankOpen = sideMin.sit = sideMin.army = false; tipOpen = null; view.selectedCountry = -1; view.invalidate();
+}
+/** Der Berater tritt zurück, damit Karten und Lage wieder zu sehen sind. Er bleibt in der Spielhilfe. */
+function leaveCoach() {
+  introOpen = false; try { localStorage.setItem('meridian.intro', '1'); } catch { /* egal */ }
+  note({ day: s.day, key: 'ev_coachLeft', ids: {}, cls: 'good' });
+  if (view.viewport.screenHeight > view.viewport.screenWidth) focusCountry(s.player);
 }
 /** Hat der Spieler den Handgriff ausgeführt? Dann der nächste, mit freier Karte. */
 function stepCoach() {
   const c = view.selectedCountry, at = coachNext(coachAt, { armies: s.armies.filter((a) => a.owner === s.player && selected.has(a.id)).length, speed, foreign: c >= 0 && c !== s.player, did: coachDid, tiny: s.stats[s.player].cells < COACH_ROOM, bare: !s.armies.some((a) => a.owner === s.player) });
   if (at !== coachAt) { const on = at > coachAt && (coachAt > 0 || selected.size > 0); goCoach(at); coachWon = on; }
+  const on = coachDrift(coachAt, s.day - coachFrom);
+  if (on < 0) leaveCoach(); else if (on !== coachAt) goCoach(on);
 }
 function goCoach(at: number) {
-  coachAt = at; coachWon = coachLost = false; coachDid.clear();
+  coachAt = at; coachFrom = s.day; coachWon = coachLost = false; coachDid.clear();
   const id = COACH_STEPS[at];
   if (id === 'play' || id === 'research') selected.clear();
   if (id === 'land' || id === 'end') win = '';
@@ -706,6 +715,8 @@ function handleEvents(evs: GameEvent[]) {
   const autoPause = !!pauseWhy;
   let tipLater: TipKey | null = null;
   if (autoPause) speed = 0;
+  // In der Einführung sind die Karten verdeckt: Wer vorher schon die Zeit laufen ließ, macht bei der Forschung weiter. Später tritt der Berater zurück, sonst stünde das Spiel ohne sichtbaren Grund.
+  if (autoPause && introOpen) { if (coachAt < COACH_STEPS.indexOf('research')) goCoach(COACH_STEPS.indexOf('research')); else leaveCoach(); }
   if (pauseWhy === 'ev_autoPause_dilemma') dilemmaPaused = true;
   // Hält das Spiel wegen einer Karte an, liegt sie oben; die bisherige wartet darunter
   if (autoPause) for (const e of evs) {
@@ -2277,7 +2288,8 @@ function render() {
   const card = ui.querySelector('.offer:not(.fold)'), cardAt = card?.scrollTop ?? 0, cardName = card?.querySelector('b')?.textContent;
   const parts: string[] = [];
   if (introOpen && (gameOver || s.exile)) introOpen = false;
-  if (introOpen) { stepCoach(); document.body.dataset.coach = COACH_STEPS[coachAt]; } else delete document.body.dataset.coach;
+  if (introOpen) stepCoach();
+  if (introOpen) { document.body.dataset.coach = COACH_STEPS[coachAt]; } else delete document.body.dataset.coach;
   syncTitle();
   view.hideArmies = !started;
   if (!started && titleOpen) parts.push(titleScreen());

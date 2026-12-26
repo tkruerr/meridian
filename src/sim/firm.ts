@@ -10,7 +10,7 @@ import { quiet } from './pace';
 import { addStab } from './realm';
 import { atWar, enemiesOf, updateStats } from './state';
 import type { Firm, FirmAct, FirmKind, GameState } from './types';
-import { namesOf } from './units';
+import { namesOf, voicesOf } from './units';
 
 export const FIRMS_MAX = 3, FIRM_TOP = 5, FIRM_OUT = 2, FIRM_FIRST = 180, FIRM_GAP = 90, FIRM_SPREAD = 40, FIRM_DAYS = 45, EDGE_MAX = 3;
 /** Anteil am Einkommen des Landes je Größe der Firma. */
@@ -110,7 +110,7 @@ function shrink(s: GameState, f: Firm): void {
 }
 /** Drei Gründer mit verschiedenen Branchen in verschiedenen Städten; Werften nur am Meer, Energie nur mit eigenem Öl. */
 function founders(s: GameState): NonNullable<GameState['firmAsk']>['opts'] {
-  const p = s.player, towns = citiesOf(s, p).sort((a, b) => s.cities![b].pop - s.cities![a].pop || a - b).slice(0, 6), names = namesOf(s.countries[p]);
+  const p = s.player, towns = citiesOf(s, p).sort((a, b) => s.cities![b].pop - s.cities![a].pop || a - b).slice(0, 6), known = [...voicesOf(s.countries[p]), s.guest?.name, s.agent?.name], names = namesOf(s.countries[p]).filter((x) => !known.includes(x));
   if (!towns.length) return [];
   const sea = towns.find((i) => harborCell(s, i) >= 0), oil = (s.deposits ?? []).some(([r, cell]) => r === 1 && s.owner[cell] === p);
   const pool = FIRM_KINDS.filter((k) => !(s.firms ?? []).some((f) => f.kind === k) && (k !== 'ship' || sea !== undefined) && (k !== 'energy' || oil))
