@@ -126,6 +126,7 @@ import { spanStep } from './span';
 import { curlStep } from './curl';
 import { eggStep } from './egg';
 import { gourdStep } from './gourd';
+import { sodaStep } from './soda';
 import { fleeStep } from './flee';
 import { cogStep } from './cogs';
 import { landStep } from './lander';
@@ -261,7 +262,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   jointStep(s); goldenStep(s); upsetTick(s); coupStep(s); yield;
   musterStep(s); callStep(s); dryStep(s); yield;
   wedgeStep(s); yield;
-  cogStep(s); convoyStep(s); cipherStep(s); kickStep(s); feastStep(s); outageStep(s); blazeStep(s); bandStep(s); fakeStep(s); ratStep(s); lionStep(s); shredStep(s); coonStep(s); boatStep(s); dogStep(s); sockStep(s); lampStep(s); questStep(s); sweepStep(s); coinStep(s); veilStep(s); glyphStep(s); raftStep(s); quizStep(s); fourStep(s); floeStep(s); stillStep(s); spanStep(s); eggStep(s); gourdStep(s); curlStep(s); airStep(s); craneStep(s); trainStep(s); photoStep(s); crestStep(s); museumStep(s); townStep(s); salvoStep(s); landStep(s); yield;
+  cogStep(s); convoyStep(s); cipherStep(s); kickStep(s); feastStep(s); outageStep(s); blazeStep(s); bandStep(s); fakeStep(s); ratStep(s); lionStep(s); shredStep(s); coonStep(s); boatStep(s); dogStep(s); sockStep(s); lampStep(s); questStep(s); sweepStep(s); coinStep(s); veilStep(s); glyphStep(s); raftStep(s); quizStep(s); fourStep(s); floeStep(s); stillStep(s); spanStep(s); eggStep(s); gourdStep(s); sodaStep(s); curlStep(s); airStep(s); craneStep(s); trainStep(s); photoStep(s); crestStep(s); museumStep(s); townStep(s); salvoStep(s); landStep(s); yield;
   captiveStep(s); yield;
   legendStep(s); yield;
   talksStep(s); yield;

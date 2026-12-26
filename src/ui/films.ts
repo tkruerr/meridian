@@ -83,6 +83,8 @@ import { EGG_H, EGG_MISS, EGG_N, EGG_STAB, EGG_W, eggGrade, eggLeft, eggMiss, eg
 import { eggSpot, type EggShot } from './egg';
 import { GOURD_N, GOURD_STAB, GOURD_TRIES, gourdGrade, gourdHeavy, gourdOpen, gourdTop } from '../sim/gourd';
 import { gourdSpot, type GourdShot } from './gourd';
+import { SODA_FILL, SODA_GLASS, SODA_STAB, sodaDone, sodaFlow, sodaGrade, sodaNow, sodaOpen, sodaStart } from '../sim/soda';
+import { sodaSpot, type SodaShot } from './soda';
 import { CURL_SLIDE, curlSpot, type CurlShot } from './curl';
 import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, type FleeAct } from '../sim/flee';
 import { fleeSpot } from './flee';
@@ -1134,6 +1136,29 @@ export const coupFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   const was = s.junta; o.run({ t: 'coup', act: how }); const lost = s.junta !== undefined && s.junta !== was;
   if (how !== 'deal') { const text = t('pun_' + how); yield { shot: pic(how), chap, text, ms: long(text) + 900, sound: how === 'radio' ? 'flash' : 'jet' }; const turn = t(`pun_${how}_${lost ? 'bad' : 'ok'}`); yield { shot: how === 'guard' ? { k: 'palace', what: 'guard', color, turn: lost ? 'bad' : 'ok' } : pic(lost ? 'radio' : 'crowd'), chap, text: turn, ms: long(turn), sound: lost ? 'alarm' : 'cheer' }; }
   yield* coupEnd(o, how === 'deal' ? 'deal' : lost ? 'lost' : 'won');
+})(), true);
+
+// ---------- Limonadenstand ----------
+export const sodaFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.soda; if (!x || !sodaOpen(s)) return;
+  const chap = t('ls_place', { date: o.date() }), on = () => s.soda === x && sodaOpen(s), best = sodaStart(x.seed).best, shot = (what: SodaShot['what'], more: Partial<SodaShot> = {}): Shot => ({ k: 'soda', what, seed: x.seed, log: [...x.log], ...more }), all = Array.from({ length: SODA_GLASS }, (_, i) => i);
+  if (!x.log.length && !x.again) {
+    let go = false;
+    yield { shot: shot('beach'), chap, text: t('ls_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Check', label: t('ls_go'), sub: t('ls_go_s', { a: SODA_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('ls_no'), go: () => o.run({ t: 'soda', a: -1 }) }] };
+    if (!go) return;
+  }
+  let pour = false, text = t('ls_ask');
+  while (on()) {
+    const l = sodaNow(x.seed, x.log), can = (i: number) => !(l[i].length === SODA_FILL && l[i].every((q) => q === l[i][0])) && all.some((j) => sodaFlow(l, i, j)), stuck = !all.some(can), part = `${chap}, ${t(x.log.length === 1 ? 'ls_move1' : 'ls_move', { n: x.log.length, b: best })}`, back: Pick[] = x.log.length ? [{ icon: 'RefreshCw', cls: 'quiet', label: t('ls_new'), sub: t('ls_new_s'), go: () => { o.run({ t: 'soda', a: -2 }); pour = false; text = t('ls_ask'); } }] : []; let a = -1, b = -1;
+    yield { shot: shot('bar', { ask: true, pour }), chap: part, text: stuck ? t('ls_stuck') : text, sound: pour ? 'move' : undefined, hint: x.log.length ? undefined : { face: castHtml('emil'), text: t('ls_tip') }, picks: [...all.filter(can).map((i): Pick => ({ icon: '', bare: true, spot: sodaSpot(i), label: t('ls_glass', { n: i + 1 }), go: () => { a = i; } })), ...(stuck ? [{ icon: 'Users', label: t('ls_help'), go: () => o.run({ t: 'soda', a: -3 }) }] : []), ...back] };
+    if (!on()) break; if (a < 0) continue;
+    yield { shot: shot('bar', { ask: true, pick: a }), chap: part, text: t('ls_to'), sound: 'select', picks: [...all.filter((i) => sodaFlow(l, a, i)), a].map((i): Pick => ({ icon: '', bare: true, spot: sodaSpot(i), label: t(i === a ? 'ls_put' : 'ls_glass', { n: i + 1 }), go: () => { b = i; } })) };
+    if (b < 0 || !on()) return; pour = false; if (b === a) { text = t('ls_ask'); continue; }
+    o.run({ t: 'soda', a, b }); pour = true; const g = sodaNow(x.seed, x.log)[b]; text = t(g.length === SODA_FILL && g.every((q) => q === g[0]) ? 'ls_full' : 'ls_ok' + (x.log.length % 3));
+  }
+  if (s.soda === x || !x.log.length) return; const ok = sodaDone(sodaNow(x.seed, x.log)), n = ok ? sodaGrade(x.log.length, best, !!x.again) : 1;
+  yield { shot: shot('bar', { pour: true, sure: ok }), chap, text: t(ok ? 'ls_all' : 'ls_kids'), sound: 'cheer', ms: 3800 };
+  yield { shot: shot('end', { n }), chap, title: t(ok ? 'ls_sum' : 'ls_t', { n: x.log.length }), text: t('ls_r' + n, { a: SODA_STAB[n] }), hint: { face: '', text: t('ls_best', { b: best }) }, sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Kürbisfest ----------

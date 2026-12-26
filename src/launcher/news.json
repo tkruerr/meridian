@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-limonade",
+    "date": "2026-12-26",
+    "image": "beach",
+    "title": {
+      "de": "Limonade am Strand: Jede Jahreszeit hat jetzt ihr Spiel",
+      "en": "Lemonade on the beach: every season now has its game"
+    },
+    "text": {
+      "de": "Im Sommer hilfst du Kindern am Strand, vier durcheinandergeratene Sorten Limonade umzugießen, bis jedes Glas nur eine Sorte hat. Damit gibt es im Winter Eisstockschießen, zu Ostern die Eiersuche, im Sommer den Limonadenstand und im Herbst das Kürbisfest.",
+      "en": "In summer you help children on the beach pour four mixed-up flavours of lemonade until every glass holds just one. So now there is ice stock sport in winter, the egg hunt at Easter, the lemonade stand in summer and the pumpkin fair in autumn."
+    }
+  },
+  {
     "id": "2026-12-26-kuerbisfest",
     "date": "2026-12-26",
     "image": "land",
