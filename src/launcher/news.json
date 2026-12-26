@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-filmabend",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Große Augenblicke noch einmal ansehen",
+      "en": "Watch great moments again"
+    },
+    "text": {
+      "de": "Im Fenster „Staat“ unter „Ansehen“ findest du die letzten zwanzig kurzen Szenen deiner Partie, mit Datum. Ein Klick, und sie laufen noch einmal.",
+      "en": "The State window now keeps the last twenty short scenes of your game with their dates, on the reputation page. One click plays them again."
+    }
+  },
+  {
     "id": "2026-12-26-fremdes-gold",
     "date": "2026-12-26",
     "image": "port",
