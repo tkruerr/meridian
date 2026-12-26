@@ -16,6 +16,8 @@ export const SPACE_FIRST = 730, SPACE_PLAN = [10, 13, 16, 20], BUILD_NORMAL = 15
 export const TEST_DAYS = 30, TEST_COST = 4, TEST_GAIN = [0.12, 0.08, 0.05], STEAL_COST = 5, STEAL_ODDS = 0.6, STEAL_GAIN = 0.15, STEAL_REL = -15, JOINT_REL = 25, JOINT_GAIN = 0.18, JOINT_BOND = 15;
 export const FIRST_STAB = 8, SECOND_STAB = 3, WRECK_DAYS = 40, GRIEF_STAB = -6, HUSH_ODDS = 0.55, HUSH_STAB = -15, HALT_STAB = -2, HALT_DAYS = 365;
 const BASE_RISK = [0.35, 0.4, 0.44, 0.52], FOE_GAP = [205, 240, 270, 330], MIN_RISK = 0.03, LEARN = 0.08, TECH_GAIN = 0.05;
+/** Countdown: drei Anzeigen, bei denen es auf den richtigen Augenblick ankommt. Grün, gelb oder rot ändert das Risiko. */
+export const COUNT_STEPS = 3, COUNT_GAIN = [-0.03, 0.01, 0.05], COUNT_WIDE = [28, 24, 20], COUNT_SOFT = 12, COUNT_SPEED = [1.3, 1.7, 2.1];
 const HELP = ['missiles', 'digital', 'satellite', 'automation', 'ai', 'station'];
 /** Dauerhafter Nutzen je Etappe, für den Ersten der Welt ganz, für den Zweiten oder mit Partner halb. */
 export const STAGE_FX: readonly Fx[] = [{ research: 0.03, spy: 0.04 }, { stab: 3 }, { research: 0.06 }, { income: 0.04, stab: 4 }];
@@ -32,7 +34,7 @@ export const spaceOpen = (s: GameState): boolean => active(s) && !!s.space && ['
 export const manned = (i: number): boolean => i === 1 || i === 3;
 export function launchRisk(s: GameState): number {
   const x = s.space!, tech = HELP.filter((id) => hasTech(s, s.player, id)).length;
-  return Math.max(MIN_RISK, Math.min(0.9, BASE_RISK[Math.min(3, x.at)] + (x.rush ? RUSH_RISK : 0) - TECH_GAIN * tech - x.gain - LEARN * x.fails));
+  return Math.max(MIN_RISK, Math.min(0.9, BASE_RISK[Math.min(3, x.at)] + (x.rush ? RUSH_RISK : 0) - TECH_GAIN * tech - x.gain - LEARN * x.fails - (x.count ?? []).reduce((n, v) => n + COUNT_GAIN[v], 0)));
 }
 export const testGain = (s: GameState): number => TEST_GAIN[s.space!.tests] ?? 0.03;
 /** Freundliches Land mit der größten Wirtschaft, das mitfliegen würde, oder -1. */
@@ -53,6 +55,19 @@ export function spaceBlock(s: GameState, a: SpaceAct): '' | 'gold' | 'used' | 'n
   const c = spaceCost(s, a);
   return c && s.countries[s.player].treasury < c ? 'gold' : '';
 }
+export const countOpen = (s: GameState): boolean => spaceOpen(s) && s.space!.phase === 'pad';
+/** Grüner Bereich der nächsten Anzeige und der gelbe Saum darum, auf einer Skala bis 100. */
+export function countZone(s: GameState): [number, number, number] {
+  const i = Math.min(COUNT_STEPS - 1, s.space!.count?.length ?? 0), w = COUNT_WIDE[i], lo = Math.round(22 + roll(s, 40 + i) * (56 - w));
+  return [lo, lo + w, COUNT_SOFT];
+}
+export const countScore = (z: readonly number[], v: number): 0 | 1 | 2 => (v >= z[0] && v <= z[1] ? 2 : v >= z[0] - z[2] && v <= z[1] + z[2] ? 1 : 0);
+export function countHit(s: GameState, v: number): boolean {
+  if (!countOpen(s) || !Number.isFinite(v) || (s.space!.count?.length ?? 0) >= COUNT_STEPS) return false;
+  const n = countScore(countZone(s), v);
+  (s.space!.count ??= []).push(n);
+  return true;
+}
 const tell = (s: GameState, how: Extract<GameState['events'][number], { type: 'space' }>['how'], stage: number, by?: number) => s.events.push({ type: 'space', how, stage, by });
 
 export function meetSpace(s: GameState, a: SpaceAct): boolean {
@@ -64,8 +79,8 @@ export function meetSpace(s: GameState, a: SpaceAct): boolean {
   if (a === 'go' || a === 'rush') {
     if (x.phase === 'offer') { x.foeNext = s.day + foeGap(s, 0); tell(s, 'start', x.at, x.foe); }
     x.rush = a === 'rush'; x.phase = 'build'; x.from = s.day; x.until = s.day + (x.rush ? BUILD_RUSH : BUILD_NORMAL);
-    x.gain = 0; x.tests = 0; delete x.stolen; delete x.joint;
-  } else if (a === 'test') { x.gain += testGain(s); x.tests++; x.phase = 'build'; x.from = s.day; x.until = s.day + TEST_DAYS; }
+    x.gain = 0; x.tests = 0; delete x.count; delete x.stolen; delete x.joint;
+  } else if (a === 'test') { x.gain += testGain(s); x.tests++; delete x.count; x.phase = 'build'; x.from = s.day; x.until = s.day + TEST_DAYS; }
   else if (a === 'steal') {
     x.stolen = roll(s, 2) < STEAL_ODDS ? 'yes' : 'caught';
     if (x.stolen === 'yes') x.gain += STEAL_GAIN; else addRelation(s, p, x.foe, STEAL_REL);

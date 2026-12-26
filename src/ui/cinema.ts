@@ -8,6 +8,7 @@ import { t } from './i18n';
 
 export interface Pick { icon: string; svg?: string; label: string; sub?: string; cls?: string; off?: boolean; go: () => void }
 export interface Beat {
+  tap?: boolean; // Auf den Augenblick kommt es an: Tippen irgendwo oder Leertaste wählt die erste Antwort
   shot: Shot; // gleiche Einstellung (dasselbe Objekt oder dieselbe Kulisse) läuft ohne Schnitt weiter
   chap?: string; // Ort und Datum oben links
   who?: { name: string; sub?: string; flag?: string; face?: string };
@@ -92,6 +93,7 @@ function type(): void {
 /** Weiter: erst den Text zu Ende zeigen, dann die nächste Einstellung. */
 function advance(): void {
   if (!film || !beat) return;
+  if (beat.tap && beat.picks) { if (performance.now() - beatAt > 350) choose(0); return; }
   if (shown < beat.text.length) { shown = beat.text.length; type(); return; }
   if (!beat.picks) show(film.next());
 }

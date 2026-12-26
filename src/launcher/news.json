@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-countdown",
+    "date": "2026-12-26",
+    "image": "moon",
+    "title": {
+      "de": "Neun, sechs, drei, jetzt!",
+      "en": "Nine, six, three, now!"
+    },
+    "text": {
+      "de": "Steht deine Rakete auf der Rampe, leitest du den Countdown jetzt selbst. Drei Anzeigen schwanken, und du drückst, wenn die Nadel im grünen Bereich steht. Triffst du gut, sinkt das Risiko.",
+      "en": "When your rocket is on the pad, you now run the countdown yourself. Three gauges swing, and you press when the needle is in the green. Good hits lower the risk."
+    }
+  },
+  {
     "id": "2026-12-26-belauschen",
     "date": "2026-12-26",
     "image": "duel",

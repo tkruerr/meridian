@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, launchRisk, loadGame, partner, saveGame, spaceBlock, spaceOpen, STAGES, type GameState } from '../src/sim';
 import { addRelation } from '../src/sim/diplomacy';
-import { spaceFx, spaceStep, STAGE_FX } from '../src/sim/space';
+import { COUNT_GAIN, COUNT_STEPS, countScore, countZone, spaceFx, spaceStep, STAGE_FX } from '../src/sim/space';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(read('modern'), read('modern-extras'));
@@ -80,4 +80,13 @@ it('Der Gegner kommt von allein voran, und wer ablehnt, wird nicht wieder gefrag
   expect(applyCommand(b.s, b.p, { t: 'space', act: 'no' })).toBe(true);
   b.s.day += 500; spaceStep(b.s);
   expect(b.s.space).toBeUndefined();
+});
+it('Countdown: Grün senkt das Risiko, Rot erhöht es, drei Griffe je Start, ein Test setzt sie zurück', () => {
+  for (const good of [true, false]) {
+    const { s, p } = start(); applyCommand(s, p, { t: 'space', act: 'go' }); expect(applyCommand(s, p, { t: 'count', v: 50 })).toBe(false); wait(s); const r = launchRisk(s);
+    expect(applyCommand(s, p, { t: 'count', v: NaN })).toBe(false);
+    for (let i = 0; i < COUNT_STEPS; i++) { const [lo, hi, soft] = countZone(s); expect(lo - soft).toBeGreaterThan(0); expect(hi + soft).toBeLessThan(100); expect(countScore([lo, hi, soft], lo - 1)).toBe(1); expect(applyCommand(s, p, { t: 'count', v: good ? (lo + hi) / 2 : 0 })).toBe(true); }
+    expect(applyCommand(s, p, { t: 'count', v: 50 })).toBe(false); expect(launchRisk(s)).toBeCloseTo(r - COUNT_STEPS * COUNT_GAIN[good ? 2 : 0]); expect(loadGame(saveGame(s)).space).toEqual(s.space);
+    applyCommand(s, p, { t: 'space', act: 'test' }); expect(s.space!.count).toBeUndefined();
+  }
 });
