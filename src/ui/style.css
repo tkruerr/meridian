@@ -904,6 +904,9 @@ body:has(.sound:not([hidden])) .bulletin{visibility:hidden}
 .tight .top .who{flex:1}.tight .top{flex-wrap:wrap;padding-top:6px;padding-bottom:4px}.tight .top .stats{order:5;flex:1 1 100%;margin-left:-6px}
 /* Wenig Höhe, auch durch vergrößerte Bedienelemente: Startbildschirm flacher, „Erste Schritte“ rollt und der Startknopf bleibt sichtbar */
 .title{justify-content:safe center;overflow-y:auto;scrollbar-width:none}
+/* Hochkant steht das Menü unten auf dem dunklen Verlauf, das Bild bleibt oben frei */
+@media (max-width:640px),(min-width:641px) and (min-height:900px) and (orientation:portrait){.title:not(.wait){justify-content:safe flex-end}}
+@media (max-width:640px){.title:not(.wait){background:linear-gradient(0deg,rgba(6,13,25,.96) 0,rgba(6,13,25,.88) 400px,rgba(6,13,25,.72) 500px,rgba(6,13,25,0) 640px)}.title header{text-shadow:0 1px 10px rgba(6,13,25,.7)}}
 .low .title{gap:12px;padding-top:16px;padding-bottom:16px}.low .title header img{display:none}.low .title h1{font-size:48px}.low .title header p{margin-top:2px;font-size:16px}.low .title ul button{min-height:44px;padding-top:3px;padding-bottom:3px}.low .title ul button b{font-size:21px}.low .title ul button small{font-size:13px}
 @media (min-width:641px){.intro:not(.tipbox){max-height:calc(100% - var(--topH,64px) - 10px);overflow-y:auto;padding-bottom:0}.intro:not(.tipbox)>:last-child{position:sticky;bottom:0;margin:0 -16px;padding:8px 16px 12px;background:#0e192b}}
 @media (min-width:641px) and (max-width:1560px) and (min-height:561px){body:has(.bulletin:not([hidden])) .intro:not(.tipbox){max-height:calc(100% - var(--topH,64px) - 216px)}}
