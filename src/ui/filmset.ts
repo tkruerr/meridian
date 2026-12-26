@@ -26,7 +26,9 @@ export type Shot =
   | { k: 'plot'; own: Land; foes: readonly Land[]; gone?: Land }
   | { k: 'paper'; a: Land; b: Land }
   | { k: 'crisis'; own: Land; foe: Land; map: Home }
-  | { k: 'cell'; own: Land; foe: Land; face: Face; side: 'own' | 'foe'; open?: boolean };
+  | { k: 'cell'; own: Land; foe: Land; face: Face; side: 'own' | 'foe'; open?: boolean }
+  | { k: 'ballot'; own: Land; share: number; you: string; rest: string }
+  | { k: 'ramp'; own: Land; foe: Land };
 /** t: Sekunden seit dem Schnitt, b: seit dem letzten Text in derselben Kulisse. */
 export interface Take { t: number; b: number; talk: boolean; w: number; h: number; k: number; still: boolean }
 
@@ -157,6 +159,8 @@ export class FilmSet {
       case 'battle': this.battle(c, s, t, f.still ? 3 : f.b, res); break;
       case 'plot': this.plot(c, s, t, f.still ? 3 : f.b, res); break;
       case 'paper': this.paper(c, s, t, res); break;
+      case 'ballot': this.ballot(c, s, t, res); break;
+      case 'ramp': this.ramp(c, s, t, res); break;
       case 'crisis': this.crisis(c, s, t, res); break;
       case 'cell': this.cell(c, s, t, f.still ? 3 : f.b, res, f.talk); break;
     }
@@ -473,5 +477,51 @@ export class FilmSet {
       c.save(); c.translate(500, -10); c.rotate(Math.sin(t * 1.1) * 0.07); c.strokeStyle = '#0a0b0d'; limb(c, 3, 0, 0, 0, 44); c.fillStyle = '#20262b'; poly(c, -10, 42, 10, 42, 36, 64, -36, 64); c.fillStyle = '#fff1c4'; c.beginPath(); c.ellipse(0, 65, 20, 6, 0, 0, 7); c.fill(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,214,140,.12)'; poly(c, -36, 64, 36, 64, 300, 580, -300, 580); blob(c, '#ffd58c', 0, 72, 190, 0.4); c.globalCompositeOperation = 'source-over'; c.restore();
       at(c, 150, 566, 1.9, () => aide(c, '#08090c', 'rgba(255,214,150,.35)'));
     }
+  }
+
+  /** Wahlabend im Fernsehstudio: Die Balken zittern, bis nach gut fünf Sekunden das Ergebnis steht. */
+  private ballot(c: Ctx, s: Extract<Shot, { k: 'ballot' }>, t: number, res: number): void {
+    this.layer(c, 'studio', res, (q) => {
+      q.fillStyle = grad(q, 0, FH, '#0a1230', '#1c2c5c', '#0a0f22'); q.fillRect(0, 0, FW, FH);
+      for (let i = 0; i < 12; i++) { q.fillStyle = `rgba(120,160,240,${0.03 + 0.05 * hash(i)})`; poly(q, i * 96 - 30, 0, i * 96 + 26, 0, i * 96 + 90, 440, i * 96 - 6, 440); }
+      q.fillStyle = '#060a18'; q.beginPath(); q.roundRect(276, 34, 448, 346, 14); q.fill(); q.fillStyle = grad(q, 44, 370, '#16305e', '#0d1d3e'); q.beginPath(); q.roundRect(286, 44, 428, 326, 9); q.fill();
+      q.fillStyle = grad(q, 420, 560, '#22376b', '#070b18'); q.beginPath(); q.ellipse(500, 520, 620, 104, 0, 0, 7); q.fill(); q.strokeStyle = 'rgba(230,185,63,.5)'; q.lineWidth = 2; q.beginPath(); q.ellipse(500, 520, 560, 90, 0, 0, 7); q.stroke();
+    });
+    const near = span(t, 0.6, 5.2), wob = (1 - near) * 13 * Math.sin(t * 2.3) + (near < 1 ? 1.4 * Math.sin(t * 11) * (1 - near) : 0), v = Math.max(2, Math.min(98, 50 + (s.share - 50) * near + wob)), up = span(t, 0.2, 1.3), done = near >= 1, won = s.share >= 50;
+    const base = 332, full = 226, bar = (x: number, p: number, a: string, b: string, name: string, lead: boolean) => {
+      const h = (full * p * up) / 100; c.fillStyle = grad(c, base - full, base, a, b); c.fillRect(x - 58, base - h, 116, h); c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(x - 58, base - h, 116, 3);
+      c.textAlign = 'center'; c.fillStyle = '#0b1530'; c.font = '700 36px "Barlow Semi Condensed", sans-serif'; if (h > 46) c.fillText(`${Math.round(p)} %`, x, base - 14); c.fillStyle = done && !lead ? 'rgba(244,239,227,.6)' : IVORY; c.font = '600 19px "Barlow Semi Condensed", sans-serif'; c.fillText(name, x, base + 25);
+    };
+    bar(410, v, '#f3d37b', '#b9862a', s.you, won); bar(590, 100 - v, '#8fa4cc', '#46587f', s.rest, !won);
+    c.setLineDash([7, 6]); c.strokeStyle = 'rgba(255,255,255,.55)'; limb(c, 2, 308, base - full / 2, 692, base - full / 2); c.setLineDash([]); c.lineCap = 'round';
+    if (done) { const g = 0.6 + 0.4 * Math.sin(t * 5); c.strokeStyle = won ? `rgba(243,211,123,${g})` : `rgba(160,180,220,${g})`; c.lineWidth = 5; c.beginPath(); c.roundRect((won ? 410 : 590) - 70, 62, 140, 300, 10); c.stroke(); }
+    flag(c, s.own, 128, 96, 116, 80, t * 0.6, 0.6); flag(c, s.own, 756, 96, 116, 80, t * 0.6 + 2, 0.6);
+    // Zuschauer im Dunkeln; bei einem Sieg springen sie auf
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 16; i++) { const id = r * 40 + i, joy = done && won && hash(id * 2.1) > 0.3, x = (i + 0.4 * hash(id)) * 66, y = 566 + r * 34 - (joy ? Math.abs(Math.sin(t * 5 + id)) * 16 : 0); at(c, x, y, 1.9 + r * 0.3, () => (joy ? person(c, r ? '#04060e' : '#0a1024', Math.sin(t * 5 + id)) : gent(c, r ? '#04060e' : '#0a1024', 0, 0)), hash(id * 5) > 0.5); }
+    if (done && won) for (let i = 0; i < 90; i++) { const q = (t - 5.2) * (0.16 + 0.12 * hash(i)) - hash(i * 3.1) * 0.5; if (q > 0 && q < 1) at(c, 1000 * hash(i * 7.7) + 14 * Math.sin(t * 2 + i), 580 * q - 10, 1, () => { c.fillStyle = [GOLD, IVORY, '#d8573c', '#7fb2c9'][i % 4]; c.fillRect(-3, -5, 6, 10 * Math.abs(Math.cos(t * 4 + i))); }, false, t + i); }
+  }
+
+  /** Im Landungsboot: Wellen, Gischt, dann fällt die Rampe, und dahinter liegt der Strand. */
+  private ramp(c: Ctx, s: Extract<Shot, { k: 'ramp' }>, t: number, res: number): void {
+    const open = span(t, 3, 4.2), bob = Math.sin(t * 1.7) * 9 * (1 - 0.6 * open), roll = Math.sin(t * 1.2) * 0.018;
+    c.save(); c.translate(500, 280 + bob); c.rotate(roll); c.scale(1.05, 1.05); c.translate(-500, -280);
+    this.layer(c, 'shore', res, (q) => {
+      q.fillStyle = grad(q, 0, 300, '#26444c', '#7d8a72', '#e6c37c'); q.fillRect(0, 0, FW, 320); disc(q, 560, 176, 78, '#fbedbd', '#e2b566', 'rgba(84,76,36,.3)');
+      q.fillStyle = '#4f6660'; q.beginPath(); q.moveTo(200, 270); for (let i = 0; i <= 30; i++) q.lineTo(200 + i * 20, 232 - 34 * hash(i * 1.9) - 26 * Math.sin(i * 0.3)); q.lineTo(800, 320); q.lineTo(200, 320); q.fill();
+      q.fillStyle = grad(q, 262, 340, '#c9a869', '#94794a'); q.fillRect(200, 268, 600, 80); q.fillStyle = grad(q, 316, 470, '#3d5c61', '#1b3138'); q.fillRect(200, 318, 600, 170); q.strokeStyle = 'rgba(240,245,240,.6)'; q.lineWidth = 3; for (let i = 0; i < 3; i++) { q.beginPath(); q.moveTo(200, 320 + i * 22); for (let x = 200; x <= 800; x += 30) q.lineTo(x, 320 + i * 22 + 4 * Math.sin(x * 0.05 + i * 2)); q.stroke(); }
+      q.fillStyle = '#1b2422'; for (let i = 0; i < 7; i++) { const x = 330 + i * 56; q.strokeStyle = '#1b2422'; limb(q, 4, x - 11, 318, x + 11, 296); limb(q, 4, x + 11, 318, x - 11, 296); }
+    });
+    for (let i = 0; i < 6; i++) { const q = (t * 0.7 + hash(i * 3)) % 1, x = 330 + 350 * hash(i * 5 + Math.floor(t * 0.7 + hash(i * 3))); if (q < 0.4) { blob(c, '#ffb45c', x, 256, 34 * (1 - q), 1 - q * 2.4); blob(c, '#2a2a26', x, 240 - 60 * q, 30 + 60 * q, 0.5 * (1 - q * 2)); } }
+    c.fillStyle = '#c9b68a'; c.fillRect(618, 196, 3, 74); flag(c, s.foe, 621, 198, 44, 30, t, 1);
+    // Rampe klappt nach vorn
+    const top = 130 + 262 * open; c.fillStyle = grad(c, top, 430, '#39444a', '#20282d'); poly(c, 290 - 26 * open, top, 710 + 26 * open, top, 742, 440, 258, 440); c.strokeStyle = 'rgba(0,0,0,.4)'; for (let i = 1; i < 7; i++) limb(c, 3, 290 + i * 60, top, 258 + i * 69, 440); c.fillStyle = 'rgba(200,220,225,.35)'; c.fillRect(290 - 26 * open, top, 420 + 52 * open, 3);
+    // Bordwände
+    for (const d of [-1, 1]) { c.fillStyle = grad(c, 60, 560, '#2d373c', '#10161a'); poly(c, 500 + d * 212, 118, 500 + d * 620, -60, 500 + d * 620, 620, 500 + d * 240, 450); c.strokeStyle = 'rgba(0,0,0,.35)'; for (let i = 1; i < 5; i++) limb(c, 5, 500 + d * (212 + i * 74), 118 - i * 32, 500 + d * (236 + i * 70), 452 + i * 30); c.strokeStyle = 'rgba(200,220,225,.35)'; limb(c, 3, 500 + d * 212, 118, 500 + d * 620, -60); }
+    c.fillStyle = '#0e1417'; poly(c, 258, 440, 742, 440, 900, 640, 100, 640); flag(c, s.own, 214, 176, 60, 42, t * 0.8, 0.6);
+    // Soldaten von hinten, nach dem Aufklappen laufen sie los
+    const run = Math.max(0, t - 4.4);
+    for (let i = 0; i < 9; i++) { const row = (i / 3) | 0, col = i % 3, go = Math.max(0, run - (0.3 * row + 0.12 * col)), k = Math.max(0.5, (1.18 + row * 0.42) * (1 - 0.16 * go)), x = 500 + (col - 1) * (92 + row * 40) * Math.max(0.6, 1 - 0.1 * go), y = Math.max(322, 470 + row * 62 - 58 * go); if (go > 4.6) continue; at(c, x + Math.sin(t * 1.3 + i) * 2, y + (go ? Math.abs(Math.sin(t * 9 + i)) * -5 : 0), k, () => { aide(c, '#070b0d', 'rgba(230,214,170,.4)'); c.fillStyle = '#070b0d'; c.beginPath(); c.ellipse(0, -160, 9, 12, 0, 0, 7); c.fill(); c.fillStyle = '#26322b'; c.beginPath(); c.moveTo(-13.6, -158); c.quadraticCurveTo(-15, -184, 0, -184); c.quadraticCurveTo(15, -184, 13.6, -158); c.quadraticCurveTo(0, -152, -13.6, -158); c.fill(); c.strokeStyle = 'rgba(230,214,170,.45)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(4, -183.6); c.quadraticCurveTo(14, -180, 13.6, -159); c.stroke(); c.strokeStyle = 'rgba(0,0,0,.45)'; limb(c, 1.6, -13, -166, 13, -166); c.fillStyle = '#070b0d'; c.strokeStyle = '#070b0d'; limb(c, 6, 20, -96, 34, -176); c.beginPath(); c.roundRect(-17, -136, 34, 44, 7); c.fill(); }); }
+    c.restore();
+    for (let i = 0; i < 46; i++) { const q = (t * (0.7 + 0.5 * hash(i)) + hash(i * 2.3)) % 1, a = (1 - open * 0.5) * 0.5 * (1 - q); c.fillStyle = `rgba(230,242,245,${a})`; c.beginPath(); c.arc((hash(i * 4.4) < 0.5 ? 60 : 720) + 220 * hash(i * 9.1) + 40 * q, 150 - 150 * Math.sin(q * Math.PI) + 260 * q, 1.6 + 2.6 * hash(i), 0, 7); c.fill(); }
   }
 }

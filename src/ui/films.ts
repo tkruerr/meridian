@@ -307,5 +307,33 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     if (i !== 3) yield { shot: { k: 'scene', kind: 'launch' }, text: t('fr_2'), ms: 3000 };
     yield { shot: i === 3 ? { k: 'scene', kind: 'moon' } : { k: 'podium', host: land(s, p), crowd: 95, war: false }, title: t('bl_rf_' + id), text: t('bl_rf_' + e.how), ms: 5000, sound: 'cheer' };
   })()); }
+  if (e.type === 'vote' && (e.how === 'strong' || e.how === 'narrow' || e.how === 'lost')) { const how = e.how, own = land(s, p), v = o.fmt(e.v); return reel((function* (): Script {
+    const shot: Shot = { k: 'ballot', own, share: e.v, you: t('fm_you'), rest: t('fw_rest') };
+    yield { shot, chap: t('fw_studio', { date: o.date() }), text: t('fw_count'), ms: 5300, sound: 'flash' };
+    yield { shot, chap: t('fw_studio', { date: o.date() }), title: t(how === 'lost' ? 'fw_lost_t' : 'bl_vote', { v }), text: t('fw_' + how, { v }), ms: 5000, sound: how === 'lost' ? 'loss' : 'cheer' };
+    if (how !== 'lost') yield { shot: { k: 'podium', host: own, crowd: how === 'strong' ? 100 : 62, war: false }, text: t('fw_after'), ms: 3800 };
+  })()); }
+  if (e.type === 'beach' && e.how === 'hit') return reel((function* (): Script {
+    const boat: Shot = { k: 'ramp', own: land(s, p), foe: land(s, e.foe) };
+    yield { shot: boat, text: t('fb_boat'), ms: 3200, sound: 'jet' };
+    yield { shot: boat, text: t('fb_ramp', { c: o.name(e.foe) }), ms: 4600, sound: 'battle' };
+    yield { shot: { k: 'scene', kind: 'beach' }, title: t('fb_beach'), text: t('fb_beach_s'), ms: 4400, sound: 'war' };
+  })());
+  if (e.type === 'polar' && (e.how === 'pole' || e.how === 'second')) { const how = e.how; return reel((function* (): Script {
+    yield { shot: { k: 'scene', kind: 'ice' }, text: t('fi_1'), ms: 4200 };
+    yield { shot: { k: 'scene', kind: 'ice' }, title: t('bl_pl_' + how), text: t(`bl_pl_${how}_s`, { c: o.name(e.foe) }), ms: 4800, sound: how === 'pole' ? 'triumph' : 'loss' };
+  })()); }
+  if (e.type === 'strike' && e.kind === 'nuke' && !e.shot && (e.by === p || e.on === p)) return reel((function* (): Script {
+    yield { shot: globe(s, e.by, e.on), text: t(e.on === p ? 'fk_in' : 'fk_out', { c: o.name(e.on === p ? e.by : e.on) }), ms: 4600, sound: 'alarm' };
+    yield { shot: { k: 'scene', kind: 'nuke' }, title: t('bl_nuke', { c: o.name(e.on) }), text: t('fk_after'), ms: 5600, sound: 'battle' };
+  })());
+  if (e.type === 'exile' && e.what === 'back') return reel((function* (): Script {
+    yield { shot: { k: 'scene', kind: 'dawn' }, text: t('fx_back', { c: o.name(p) }), ms: 4200 };
+    yield { shot: { k: 'podium', host: land(s, p), crowd: 100, war: false }, title: t('bl_back'), text: t('fx_back2'), ms: 5200, sound: 'cheer' };
+  })());
+  if (e.type === 'wonder' && e.done && e.country === p) return reel((function* (): Script {
+    yield { shot: { k: 'scene', kind: 'city' }, text: t('fz_wonder'), ms: 3600 };
+    yield { shot: { k: 'podium', host: land(s, p), crowd: 92, war: false }, title: t('wo_' + e.wonder), text: t('fz_wonder2', { c: o.name(p) }), ms: 4800, sound: 'triumph' };
+  })());
   return null;
 }
