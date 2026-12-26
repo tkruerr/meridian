@@ -510,7 +510,7 @@ export type GameEvent =
   | { type: 'lore'; how: 'named' | 'cadre' | 'great' | 'lost' | 'kept' | 'broken' | FallenAct; id: LoreId; city: number }
   | { type: 'captive'; how: 'lost' | 'caught' | 'home' | 'left' | 'dead' | Exclude<CaptiveAct, 'wait' | 'ask' | 'sneak'>; name: string; c: number }
   | { type: 'forge'; how: 'start' | 'test' | 'serial'; kind: ForgeKind; name: number }
-  | { type: 'rest'; how: 'alarm' | 'ready' | 'rouse'; n: number }
+  | { type: 'rest'; how: 'alarm' | 'ready' | 'rouse' | 'warn'; n: number }
   | { type: 'convoy'; how: 'start' | 'spotted' | 'sail' | 'home' | 'lost' | 'fought' | 'trap' | 'calm' | 'caught' | 'missed'; by?: ConvoyAct; foe: number; gold?: number }
   | { type: 'wedge'; how: 'start' | 'rumor' | 'blow' | 'out' | 'fail'; by?: WedgeAct; foe: number; lead: number }
   | { type: 'pinch'; how: 'start' | 'over' | 'off' | 'yield' | 'route' | 'back'; by: number }

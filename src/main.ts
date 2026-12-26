@@ -718,7 +718,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'lore': key = 'ev_lo_' + e.how; raw = { x: loreName(s, e) }; cls = e.how === 'lost' || e.how === 'broken' ? 'bad' : e.how === 'oath' || e.how === 'mourn' ? '' : 'good'; break;
       case 'captive': key = 'ev_gf_' + e.how; raw = { name: e.name }; ids = { c: e.c }; cls = e.how === 'lost' || e.how === 'dead' ? 'bad' : e.how === 'left' ? '' : 'good'; break;
       case 'forge': key = 'ev_fg_' + e.how; raw = { x: forgeName(e.kind, e.name) }; cls = e.how === 'serial' ? 'good' : ''; break;
-      case 'rest': key = 'ev_rs_' + e.how + (e.n === 1 ? '1' : ''); raw = { n: String(e.n) }; cls = e.how === 'alarm' ? 'bad' : 'good'; break;
+      case 'rest': key = 'ev_rs_' + e.how + (e.n === 1 ? '1' : ''); raw = { n: String(e.n) }; cls = e.how === 'alarm' || e.how === 'warn' ? 'bad' : 'good'; break;
       case 'convoy': key = 'ev_cv_' + e.how + (e.how === 'sail' ? (e.by === 'decoy' ? '_decoy' : e.by === 'split' || e.by!.startsWith('lane') ? '_hunt' : '') : ''); ids = { c: e.foe }; raw = { gold: fmt(e.gold ?? 0) }; cls = e.how === 'lost' ? 'bad' : ['fought', 'trap', 'caught'].includes(e.how) || (e.how === 'home' && e.by) ? 'good' : ''; break;
       case 'wedge': key = 'ev_wd_' + e.how + (e.how === 'out' || e.how === 'fail' ? '_' + e.by : ''); ids = { c: e.foe, h: e.lead }; cls = e.how === 'out' ? 'good' : e.how === 'fail' ? 'bad' : ''; break;
       case 'pinch': key = 'ev_pi_' + e.how; ids = { c: e.by }; cls = e.how === 'start' ? 'bad' : e.how === 'over' || e.how === 'off' ? 'good' : ''; break;
