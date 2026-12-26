@@ -1088,3 +1088,9 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 .labs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; margin: 8px 0; }
 .labs button { justify-content: flex-start; text-align: left; white-space: normal; }
 .labs .fx { white-space: normal; }
+
+/* Sprechblase am grauen Knopf: warum geht das nicht? */
+.why{position:fixed;z-index:90;max-width:min(300px,calc(100vw - 16px));padding:9px 13px;background:var(--ivory,#f4efe3);color:#0c1423;border-radius:3px;font-size:15px;line-height:1.35;box-shadow:0 6px 22px rgba(0,0,0,.45);pointer-events:none;animation:why .16s ease-out}.why[hidden]{display:none}
+.why::after{content:"";position:absolute;left:var(--tip,50%);bottom:-6px;width:12px;height:12px;margin-left:-6px;background:inherit;transform:rotate(45deg)}.why.below::after{bottom:auto;top:-6px}
+@keyframes why{from{opacity:0;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.why{animation:none}}
