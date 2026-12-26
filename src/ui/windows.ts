@@ -41,6 +41,7 @@ import { standingHtml } from './standing';
 import { PAGE_ICON, pickPage, type Paged, type PageId } from './pages';
 import { restHtml } from './rest';
 import { bubbleHtml } from './bubble';
+import { goldenHtml } from './golden';
 import { captiveRows } from './captive';
 import { t, percent, span } from './i18n';
 import { fitting, targetRow } from './targets';
@@ -253,7 +254,7 @@ function state(c: WinCtx): Paged {
   const top = `<div class="now"><b>${c.icon('Heart')}${esc(t(now === Math.round(tg.value) ? 'stabHold' : 'stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>`;
   const laws = `${budgetHtml(c)}${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}
     <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}${occupationHtml(c)}`;
-  return { top, pages: { rule: hint(c, t('stabHint')) + electionHtml(c) + factionHtml(c, fxText) + cabinetHtml(c) + deputyHtml(c), laws, name: fameHtml(c) + shieldHtml(c) + reelsHtml(c) + guestsHtml(c) } };
+  return { top, pages: { rule: hint(c, t('stabHint')) + goldenHtml(c) + electionHtml(c) + factionHtml(c, fxText) + cabinetHtml(c) + deputyHtml(c), laws, name: fameHtml(c) + shieldHtml(c) + reelsHtml(c) + guestsHtml(c) } };
 }
 
 // ---------- Militär ----------

@@ -715,6 +715,32 @@
     }
   },
   {
+    "id": "2026-12-26-wachsam",
+    "date": "2026-12-26",
+    "image": "fort",
+    "title": {
+      "de": "Dein Heer wacht rechtzeitig auf",
+      "en": "Your army wakes up in time"
+    },
+    "text": {
+      "de": "Marschiert ein Nachbar an deiner Grenze auf, treten deine ruhenden Armeen jetzt sofort an. „Lage“ sagt dir schon vor dem Krieg, wie viele Truppen dir fehlen. Rüstest du rechtzeitig auf, überlegt es sich mancher Angreifer anders. Antwortest du acht Tage lang nicht, kümmert sich dein Außenminister darum, sofern du ihm das Amt überlassen hast.",
+      "en": "When a neighbour masses troops at your border, your resting armies now form up at once. The situation panel tells you before the war how many troops you are missing. Arm in time and some attackers think again. If you do not answer for eight days, your foreign minister takes care of it, provided you have handed over the office."
+    }
+  },
+  {
+    "id": "2026-12-26-goldzeit",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Rufe ein Goldenes Zeitalter aus",
+      "en": "Proclaim a golden age"
+    },
+    "text": {
+      "de": "Ist dein Volk zwei Monate lang rundum zufrieden, darfst du ein Goldenes Zeitalter ausrufen: Zeit der Händler, der Erfinder, der Baumeister oder der Helden. Achtzehn Monate lang blüht dein Land auf. Kippt die Stimmung, ist alles vorbei. Hältst du durch, bleibt dir ein Vorteil für immer.",
+      "en": "If your people are perfectly content for two months, you may proclaim a golden age: of merchants, inventors, builders or heroes. Your country flourishes for eighteen months. If the mood turns, it is all over. If you hold on, an advantage stays with you forever."
+    }
+  },
+  {
     "id": "2026-12-26-gemeinsam",
     "date": "2026-12-26",
     "image": "land",

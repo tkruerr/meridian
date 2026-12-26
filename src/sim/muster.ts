@@ -9,7 +9,9 @@ import type { GameState } from './types';
 
 export const MUSTER_EVERY = 5, MUSTER_LEAD = 1.5, MUSTER_SHORT = 1.2, MUSTER_RESERVE = 10, MUSTER_LAST = 120;
 
-export const foeMen = (s: GameState): number => enemiesOf(s, s.player).reduce((n, e) => n + s.stats[e].armyStrength, 0);
+/** Gegner im Krieg oder, solange Frieden ist, wer sichtbar an der Grenze aufmarschiert. */
+const foesOf = (s: GameState): number[] => { const l = enemiesOf(s, s.player); return l.length ? l : s.countries.filter((x) => x.alive && x.plan?.target === s.player && x.plan.seen !== undefined).map((x) => x.id); };
+export const foeMen = (s: GameState): number => foesOf(s).reduce((n, e) => n + s.stats[e].armyStrength, 0);
 /** Wie viele Armeen lassen sich jetzt aufstellen und danach noch MUSTER_LAST Tage bezahlen? */
 export function musterRoom(s: GameState): number {
   const p = s.player, k = s.countries[p], x = s.stats[p];
@@ -23,7 +25,7 @@ export function musterRoom(s: GameState): number {
 /** Zahl der Armeen, die der Spieler dringend aufstellen sollte: 0, wenn er stark genug ist oder nicht kann. */
 export function shortArmies(s: GameState): number {
   const p = s.player;
-  if (!s.cities || p < 0 || !enemiesOf(s, p).length) return 0;
+  if (!s.cities || p < 0 || !foesOf(s).length) return 0;
   const foe = foeMen(s), own = s.stats[p].armyStrength;
   return foe > MUSTER_SHORT * own ? Math.min(musterRoom(s), Math.ceil((MUSTER_LEAD * foe - own) / ARMY_SIZE)) : 0;
 }

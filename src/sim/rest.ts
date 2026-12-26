@@ -47,8 +47,15 @@ export function rouse(s: GameState): boolean {
   updateStats(s);
   return true;
 }
+/** Steht ein Gegner sichtbar an der Grenze des Spielers bereit? */
+export const massed = (s: GameState): boolean => s.countries.some((x) => x.alive && x.plan?.target === s.player && x.plan.seen !== undefined);
 export function restStep(s: GameState): void {
   const p = s.player;
+  // Sobald ein Aufmarsch entdeckt wird, tritt das eigene Heer an: Beginnt der Krieg, ist es bereit
+  if (p >= 0 && s.cities && s.countries[p].alive && s.countries.some((x) => x.alive && x.plan?.target === p && x.plan.seen !== undefined && s.day - x.plan.seen <= 1)) {
+    const n = s.armies.filter((a) => a.owner === p && resting(a)).length;
+    if (n && setRest(s, p, false)) s.events.push({ type: 'rest', how: 'warn', n });
+  }
   let alarm = 0, ready = 0;
   for (const a of s.armies) {
     if (!a.rest) continue;
