@@ -20,7 +20,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'saga': return e.how === 'scene';
     case 'finale': return e.how === 'open' || e.how === 'twist';
     case 'demand': return e.how === 'new';
-    case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': return e.how === 'start';
+    case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': return e.how === 'start';
     case 'speech': case 'showdown': case 'need': case 'plot': case 'clash': return ('how' in e ? e.how : e.what) === 'start';
     case 'chance': return e.how === 'open';
     case 'proxy': return e.how === 'foe' || e.how === 'us';
@@ -65,10 +65,12 @@ export const quiet = (s: GameState): boolean => s.asked === undefined || s.day -
 export const idle = (s: GameState): boolean => s.day - (s.asked ?? 0) >= ASK_IDLES[rate(s)];
 /** Kleine Abenteuer (Elfmeterschießen, Waldbrand, Maulwurf …) haben ihren eigenen Takt: Sonst kämen ihnen Entscheidungen immer zuvor. */
 export const ADV_GAPS = [130, 75, 50] as const;
-export const adventure = (s: GameState): boolean => quiet(s) && s.day - (s.adventure ?? 0) >= ADV_GAPS[rate(s)];
+export const adventure = (s: GameState): boolean => quiet(s) && !s.events.some((e) => e.type === 'guest' && e.how === 'start') && s.day - (s.adventure ?? 0) >= ADV_GAPS[rate(s)];
 /** Ein Abenteuer beginnt: Danach halten alle anderen Fragen Abstand. */
-export function began(s: GameState): void {
-  s.adventure = s.day; if (s.asked === s.day) return;
+export function began(s: GameState): void { s.adventure = s.day; asking(s); }
+/** Sofort vermerken, dass heute gefragt wird: paceStep läuft erst später, und bis dahin käme womöglich eine zweite Frage dazu. */
+export function asking(s: GameState): void {
+  if (s.asked === s.day) return;
   if (s.asked === undefined) delete s.askedWas; else s.askedWas = s.asked;
   s.asked = s.day;
 }

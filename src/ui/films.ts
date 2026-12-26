@@ -40,6 +40,8 @@ import { BLAZE_DROPS, BLAZE_HOMES, BLAZE_ROUNDS, BLAZE_STAB, BLAZE_W, blazeCost,
 import { woodSpot, type BlazeShot } from './blaze';
 import { BAND_LENS, BAND_MISS, BAND_ROUNDS, BAND_STAB, bandOpen, bandPart } from '../sim/band';
 import { bandSpot, type BandShot } from './band';
+import { FAKE_CELLS, FAKE_MISS, FAKE_N, FAKE_STAB, FAKE_W, fakeOpen } from '../sim/fake';
+import { fakeSpot, type FakeShot } from './fake';
 import { cellSpot } from './hunt';
 import { plateSpot } from './bridge';
 import { laneSpot } from './lanes';
@@ -645,6 +647,31 @@ export const huntFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (s.convoy === x) return;
   const n = hits();
   yield { shot: shot('end'), chap, title: t('hnt_end' + n), text: t(n ? 'hnt_won' : 'hnt_lost', { c, v: o.fmt((gold * n) / HUNT_SHIPS) }), sound: n === HUNT_SHIPS ? 'triumph' : n ? 'cheer' : 'loss' };
+})(), true);
+
+// ---------- Falsches Bild im Museum ----------
+export const fakeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.fake; if (!x || !fakeOpen(s)) return;
+  const chap = t('fak_place', { city: capital(o, s.player), date: o.date() }), on = () => s.fake === x && fakeOpen(s);
+  const shot = (what: FakeShot['what'], at?: number): Shot => ({ k: 'fake', what, at, x: { pic: x.pic, cells: x.cells, found: [...x.found], tried: [...x.tried], miss: x.miss } });
+  if (!x.found.length && !x.miss) {
+    let go = false;
+    yield { shot: shot('look'), chap, text: t('fak_in'), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Eye', label: t('fak_go'), sub: t('fak_go_s', { a: FAKE_STAB[FAKE_N], n: FAKE_N }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('fak_no'), go: () => o.run({ t: 'fake', at: -1 }) }] };
+    if (!go) return;
+  }
+  let quit = false, say = t('fak_look' + x.pic);
+  while (on()) {
+    let at = -9; const n = x.found.length, miss = x.miss, left = FAKE_N - n;
+    const cell = (i: number, d: number): Pick => ({ icon: '', bare: true, spot: fakeSpot(i, d), off: x.found.includes(i) || x.tried.includes(i), label: t(d ? 'fak_cell' : 'fak_cell0', { r: Math.floor(i / FAKE_W) + 1, c: (i % FAKE_W) + 1 }), go: () => { at = i; o.run({ t: 'fake', at: i }); } });
+    yield { shot: shot('look'), chap: `${chap}, ${t(left === 1 ? 'fak_left1' : 'fak_left', { n: left })}`, text: say, picks: [...Array.from({ length: 2 * FAKE_CELLS }, (_, i) => cell(i % FAKE_CELLS, i < FAKE_CELLS ? 1 : 0)),
+      { icon: 'Lightbulb', label: t('fak_help'), sub: t('fak_help_s'), off: x.miss >= FAKE_MISS - 1, go: () => { at = -2; o.run({ t: 'fake', at: -2 }); } }, { icon: 'X', cls: 'quiet', label: t('fak_stop'), go: () => { quit = true; o.run({ t: 'fake', at: -1 }); } }] };
+    if (quit || at === -9) break;
+    if (x.found.length > n) { const c = x.found[x.found.length - 1]; say = t(at === -2 ? 'fak_helped' : `fak_p${x.pic}_${c}`); yield { shot: shot('hit', c), chap, text: say, sound: 'notify', ms: 1500 }; }
+    else if (x.miss > miss) { say = t('fak_oops' + (x.miss % 3)); yield { shot: shot('oops', at), chap, text: say, sound: 'deny', ms: 1500 }; }
+  }
+  if (on() || (quit && !x.found.length && !x.miss)) return;
+  const n = x.found.length, g = n === FAKE_N ? 3 : n > 2 ? 2 : 1;
+  yield { shot: shot('end'), chap, title: g === 3 ? t('fak_e3') : undefined, text: (g === 3 ? '' : t('fak_e' + g) + '. ') + t('fak_r' + g, { a: FAKE_STAB[n], n }), sound: g === 3 ? 'triumph' : g === 2 ? 'cheer' : undefined };
 })(), true);
 
 // ---------- Staatsorchester ----------
