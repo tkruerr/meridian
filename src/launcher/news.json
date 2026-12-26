@@ -8,8 +8,21 @@
       "en": "Summits, crises and speeches as cutscenes"
     },
     "text": {
-      "de": "Bei einem Gipfel landet jetzt die Maschine deines Gastes, ihr gebt euch die Hand und sitzt euch am Tisch gegenüber. Machtproben führst du am roten Telefon. Neu sind Reden an die Nation: Zu Kriegsbeginn, bei Unruhe oder am Nationalfeiertag wählst du auf der Bühne den richtigen Ton, und die Menge jubelt oder pfeift. Auch Spielstart, Kriege, Frieden, gefallene Hauptstädte und Raketenstarts haben eigene kurze Filme. Alles lässt sich überspringen und in den Einstellungen abschalten.",
-      "en": "At a summit, your guest's plane now lands, you shake hands and sit down across the table. You settle showdowns on the red telephone. Speeches to the nation are new: when war breaks out, in times of unrest or on the national holiday, you choose the right tone on stage, and the crowd cheers or whistles. The start of the game, wars, peace, fallen capitals and rocket launches have short films of their own, too. You can skip everything and switch it off in the settings."
+      "de": "Große Augenblicke spielst du jetzt im Vollbild. Beim Gipfel landet dein Gast und sitzt dir am Tisch gegenüber, Machtproben führst du am roten Telefon, große Schlachten lenkst du vom Hügel aus, und Verschwörer belauschst du durch den Türspalt. Neu sind Reden an die Nation, bei denen die Menge jubelt oder pfeift. Auch Spielstart, Kriege, Verträge, gefallene Hauptstädte, Raketenstarts und das große Finale haben eigene kurze Filme. Alles lässt sich überspringen und in den Einstellungen abschalten.",
+      "en": "You now play big moments in full screen. At a summit your guest lands and sits down across the table, you settle showdowns on the red telephone, command great battles from the hill and listen in on conspirators through a crack in the door. Speeches to the nation are new, and the crowd cheers or whistles. The start of the game, wars, treaties, fallen capitals, rocket launches and the grand finale have short films of their own, too. You can skip everything and switch it off in the settings."
+    }
+  },
+  {
+    "id": "2026-12-26-weltordnung",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Weltordnung: Das große Finale",
+      "en": "World order: the grand finale"
+    },
+    "text": {
+      "de": "Wer ein Großreich erobert hat, entscheidet jetzt, wie die Welt danach aussieht: der letzte große Krieg gegen ein Weltbündnis, ein Weltfrieden mit zwölf Unterschriften oder die Wirtschaft, an der niemand vorbeikommt. Jeder Weg hat eine Wendung, einen eigenen Schluss und einen Vorteil für immer. Das geht auch in deinem laufenden Spiel. Und Koalitionen kommen nicht mehr in Dauerschleife: Wer eine abwehrt, hat drei Jahre Ruhe, danach versuchen es die anderen mit einer Handelssperre oder bezahlten Aufständen.",
+      "en": "Once you have conquered a great empire, you now decide what the world looks like afterwards: the last great war against a world alliance, a world peace with twelve signatures, or an economy nobody can avoid. Each path has a twist, its own ending and a lasting advantage. It also works in your current game. And coalitions no longer come in an endless loop: beat one and you get three years of calm, after which the others try a trade embargo or paid revolts."
     }
   },
   {

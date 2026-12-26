@@ -164,18 +164,19 @@ export const battleFilm = (o: Studio, fresh: boolean): Film => reel((function* (
 // ---------- Verschwörung im Keller ----------
 export const plotFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(); if (!plotCard(s)) return;
+  const kind = s.plot!.kind && s.plot!.kind !== 'war' ? '_' + s.plot!.kind : ''; // Handelssperre oder bezahlte Aufstände statt Krieg
   const p = s.player, own = land(s, p), chap = t('fv_place', { date: o.date() }), mara = castHtml('mara');
   const room = (gone?: number): Shot => ({ k: 'plot', own, foes: (s.plot?.members ?? []).slice(0, 6).map((m) => land(s, m)), gone: gone === undefined ? undefined : land(s, gone) });
   if (fresh) {
     yield { shot: room(), chap, text: t('fv_open'), sound: 'alarm', ms: 4600 };
-    const head = plotHead(s); yield { shot: room(), chap, who: guest(o, head), text: t('fv_say', { c: o.name(p) }) };
+    const head = plotHead(s); yield { shot: room(), chap, who: guest(o, head), text: t('fv_say' + kind, { c: o.name(p) }) };
   }
   while (plotCard(s)) {
     const x = s.plot!, head = plotHead(s), army = x.members.reduce((n, m) => n + s.stats[m].armyStrength, 0); let act: PlotAct | '' = '';
     const pick = (a: PlotAct, icon: string, sub: string, cls = ''): Pick => { const b = plotBlock(s, a); return { icon, cls, off: !!b, label: t(a === 'wait' ? 'plWait' : 'pl_' + a), sub: b === 'used' ? t('plUsed') : a === 'wait' ? sub : `${sub} · ${t('awCost', { v: o.fmt(plotCost(s, a)) })}`, go: () => { act = a; o.run({ t: 'plot', act: a }); } }; };
     yield {
-      shot: room(), chap: `${chap} · ${t('plTitle', { n: x.day - s.day })}`, text: t('fv_ask', { n: Math.round(s.countries[p].threat), max: THREAT_COALITION }), hint: { face: mara, text: t('fv_tip', { a: o.fmt(army), b: o.fmt(s.stats[p].armyStrength) }) },
-      picks: [pick('calm', 'Handshake', `−${PLOT_CALM_THREAT} ${t('awThreat')}, −${PLOT_CALM_STAB} ${t('awStab')}`), pick('buy', 'Coins', head >= 0 ? t('plBuySub', { c: o.name(head), n: Math.round(PLOT_BUY_TRUCE / 365) }) : ''), pick('fort', 'Shield', t('fv_fort_s', { n: Math.round((PLOT_FORT_FX.def ?? 0) * 100) })), pick('wait', 'Eye', t('fv_wait_s'), 'quiet')],
+      shot: room(), chap: `${chap} · ${t('plTitle' + kind, { n: x.day - s.day })}`, text: t('fv_ask', { n: Math.round(s.countries[p].threat), max: THREAT_COALITION }), hint: { face: mara, text: t('fv_tip', { a: o.fmt(army), b: o.fmt(s.stats[p].armyStrength) }) },
+      picks: [pick('calm', 'Handshake', `−${PLOT_CALM_THREAT} ${t('awThreat')}, −${PLOT_CALM_STAB} ${t('awStab')}`), pick('buy', 'Coins', head >= 0 ? t('plBuySub', { c: o.name(head), n: Math.round(PLOT_BUY_TRUCE / 365) }) : ''), ...(kind ? [] : [pick('fort', 'Shield', t('fv_fort_s', { n: Math.round((PLOT_FORT_FX.def ?? 0) * 100) }))]), pick('wait', 'Eye', t('fv_wait_s'), 'quiet')],
     };
     if (!act || act === 'wait') return;
     if (act === 'buy') { yield { shot: room(head), chap, text: t('fv_do_buy', { c: o.name(head) }), ms: 4400 }; if (!s.plot?.members.length) { yield { shot: room(), chap, title: t('fv_t_over'), text: t('fv_over') }; return; } } else yield { shot: act === 'calm' ? { k: 'podium', host: own, crowd: 30, war: false } : { k: 'scene', kind: 'fort' }, text: t('fv_do_' + act), ms: 4200 };
@@ -196,6 +197,27 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: { k: 'paper', a: land(s, p), b: land(s, c) }, text: t('fp_sign'), ms: 5000 };
     yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fp_title', { c: o.name(c) }), text: days !== undefined && s.day - days > 1 ? t('fp_2', { n: s.day - days }) : t('fp_3'), ms: 5000, sound: 'flash' };
   })()); }
+  if (e.type === 'finale' && e.how === 'open') return reel((function* (): Script {
+    yield { shot: globe(s, p, p, true), title: t('fz'), text: t('ff_open', { c: o.name(p) }), ms: 5200, sound: 'triumph' };
+    yield { shot: { k: 'podium', host: land(s, p), crowd: 74, war: false }, text: t('ff_open2'), ms: 4200 };
+  })());
+  if (e.type === 'finale' && e.how === 'strike') { const foe = s.finale?.foes?.[0] ?? -1; return foe < 0 ? null : reel((function* (): Script {
+    yield { shot: globe(s, foe, p), title: t('bl_fz_strike'), text: t('ff_strike'), ms: 5200, sound: 'alarm' };
+    yield { shot: { k: 'scene', kind: 'air' }, text: t('ff_strike2'), ms: 4000, sound: 'battle' };
+  })()); }
+  if (e.type === 'finale' && e.how === 'won' && e.path) { const path = e.path, top = ranking(s).find((x) => x.id !== p)?.id ?? p; return reel((function* (): Script {
+    yield { shot: path === 'pact' ? { k: 'paper', a: land(s, p), b: land(s, top) } : path === 'war' ? { k: 'scene', kind: 'parade' } : { k: 'scene', kind: 'city' }, text: t('ff_' + path), ms: 5400, sound: 'cheer' };
+    yield { shot: { k: 'podium', host: land(s, p), crowd: 100, war: false }, text: t('ff_won'), ms: 4200, sound: 'cheer' };
+    yield { shot: globe(s, p, p, true), title: t(`fz_${path}_age`), text: t('ff_last'), ms: 5400, sound: 'triumph' };
+  })()); }
+  if (e.type === 'victory' && e.won && s.countries[p].alive) return reel((function* (): Script {
+    yield { shot: { k: 'podium', host: land(s, p), crowd: 100, war: false }, text: t('fg_1', { date: o.date() }), ms: 4600, sound: 'cheer' };
+    yield { shot: globe(s, p, p, true), title: t('fg_title'), text: t('fg_2', { c: o.name(p) }), ms: 5200, sound: 'triumph' };
+  })());
+  if (e.type === 'exile' && e.what === 'start') return reel((function* (): Script {
+    yield { shot: { k: 'scene', kind: 'defeat' }, text: t('fx_1', { c: o.name(p) }), ms: 4600, sound: 'loss' };
+    yield { shot: { k: 'leave', guest: land(s, p) }, title: t('fx_title'), text: t('fx_2'), ms: 5600 };
+  })());
   if (e.type === 'allianceFormed' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; return reel((function* (): Script {
     yield { shot: { k: 'paper', a: land(s, p), b: land(s, c) }, text: t('fa_1', { c: o.name(c) }), ms: 5000 };
     yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fa_title', { c: o.name(c) }), text: t('fa_2'), ms: 4600, sound: 'flash' };

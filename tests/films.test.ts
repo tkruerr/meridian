@@ -87,10 +87,10 @@ it('Große Schlacht: jeder Befehl zeigt seinen Ausgang', () => {
   }
 });
 it('Verschwörung: herauskaufen, bis der Tisch leer ist, oder beobachten', () => {
-  for (const k of [0, 1, 2, 3]) {
+  for (const kind of ['war', 'ban', 'stir'] as const) for (const k of [0, 1, 3]) {
     const { s, p, foe, o } = set(), other = s.countries.findIndex((c) => c.tag === 'FR1' || c.tag === 'FRA');
-    s.countries[p].threat = 95; s.plot = { members: [foe, other], day: s.day + 60 };
-    const l = play(plotFilm(o, true), (b, n) => (n > 5 ? b.picks!.filter((q) => !q.off).length - 1 : k));
+    s.countries[p].threat = 95; s.plot = { members: [foe, other], day: s.day + 60, kind };
+    const l = play(plotFilm(o, true), (b, n) => (n > 5 || k === 3 ? b.picks!.filter((q) => !q.off).length - 1 : k));
     if (k === 1) { expect(s.plot?.members).toEqual([]); expect(l.at(-1)!.title).toBeTruthy(); }
     if (k === 3) expect(s.plot?.quiet).toBe(true);
   }
@@ -99,6 +99,9 @@ it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
   const { s, p, foe, o } = set();
   const own: GameEvent[] = [{ type: 'war', a: p, b: foe }, { type: 'war', a: foe, b: p }, { type: 'peace', a: foe, b: p }, { type: 'allianceFormed', a: p, b: foe }, { type: 'vassalized', vassal: foe, overlord: p }, { type: 'vassalized', vassal: p, overlord: foe }, { type: 'capital', country: foe, by: p }, { type: 'capital', country: p, by: foe }] as GameEvent[];
   for (const e of own) for (const b of play(shortFilm(o, e)!)) { expect(b.ms).toBeGreaterThan(0); expect(b.ms! - 250).toBeGreaterThan((b.text.length / 52) * 1000); }
+  s.finale = { path: 'war', since: s.day, foes: [foe] };
+  const big = [{ type: 'finale', how: 'open' }, { type: 'finale', how: 'strike' }, ...(['war', 'pact', 'gold'] as const).map((path) => ({ type: 'finale', how: 'won', path })), { type: 'victory', won: true, goal: 'rank' }, { type: 'exile', what: 'start', by: foe }] as GameEvent[];
+  for (const e of big) for (const b of play(shortFilm(o, e)!)) expect(b.ms! - 250).toBeGreaterThan((b.text.length / 52) * 1000);
   for (let stage = 0; stage < 4; stage++) play(shortFilm(o, { type: 'space', how: 'first', stage } as GameEvent)!);
   expect(shortFilm(o, { type: 'war', a: foe, b: s.stats[foe].neighbors.find((n) => n !== p)! })).toBeNull();
   expect(play(openingFilm(o))).toHaveLength(4);

@@ -12,6 +12,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
   switch (e.type) {
     case 'dilemma': case 'motion': return true;
     case 'saga': return e.how === 'scene';
+    case 'finale': return e.how === 'open' || e.how === 'twist';
     case 'demand': return e.how === 'new';
     case 'speech': case 'showdown': case 'need': case 'plot': case 'clash': return ('how' in e ? e.how : e.what) === 'start';
     case 'chance': return e.how === 'open';
