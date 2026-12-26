@@ -7,7 +7,7 @@ import { addStab } from './realm';
 import type { Blaze, GameState } from './types';
 
 export const BLAZE_W = 6, BLAZE_H = 4, BLAZE_N = BLAZE_W * BLAZE_H, BLAZE_ROUNDS = 6, BLAZE_DROPS = 2, BLAZE_HOMES = 3;
-export const BLAZE_FIRST = 220, BLAZE_GAP = 460, BLAZE_SPREAD = 180, BLAZE_DAYS = 12, BLAZE_STAB = [-3, -1, 1, 3] as const, BLAZE_MOOD = 4, BLAZE_PAY = 5;
+export const BLAZE_FIRST = 100, BLAZE_GAP = 460, BLAZE_SPREAD = 180, BLAZE_DAYS = 12, BLAZE_STAB = [-3, -1, 1, 3] as const, BLAZE_MOOD = 4, BLAZE_PAY = 5;
 const frac = (a: number, b: number): number => { let h = Math.imul(a + 0x5e7, 0x9e3779b1) ^ Math.imul(b + 0x8b9, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); h = Math.imul(h ^ (h >>> 13), 0x27d4eb2f); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /** kind je Feld: 0 Wald, 1 Teich, 2 Haus. st: 0 heil, 1 frisch entzündet, 2 brennt lange, 3 Asche, 4 nass. Wind: 0 nach oben, 1 rechts, 2 unten. */
 type Field = Pick<Blaze, 'kind' | 'st' | 'wind' | 'round'>;

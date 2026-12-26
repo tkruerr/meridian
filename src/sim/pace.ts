@@ -68,13 +68,25 @@ export function forgetAsk(s: GameState, done: readonly GameEvent['type'][]): voi
 export const quiet = (s: GameState): boolean => s.asked === undefined || s.day - s.asked >= ASK_GAPS[rate(s)];
 export const idle = (s: GameState): boolean => s.day - (s.asked ?? 0) >= ASK_IDLES[rate(s)];
 /** Kleine Abenteuer (Elfmeterschießen, Waldbrand, Maulwurf …) haben ihren eigenen Takt: Sonst kämen ihnen Entscheidungen immer zuvor. */
-export const ADV_GAPS = [110, 60, 40] as const, ADV_AGAIN = 45;
+export const ADV_GAPS = [110, 50, 32] as const, ADV_AGAIN = 45;
 /** Steht der Feind im eigenen Land, ist niemandem nach Socken und Seifenkisten: So viel vom Kernland muss im Krieg noch frei sein. */
 export const GRIM_SHARE = 0.93;
 export const grim = (s: GameState): boolean => s.player >= 0 && s.wars.some((w) => w.a === s.player || w.b === s.player) && homeShare(s) < GRIM_SHARE;
+/** Los je Partie, Abenteuer und bisheriger Zahl der Abenteuer, 0 bis 1: Sonst käme in jeder Partie dasselbe zuerst. */
+function lot(s: GameState, id: string): number {
+  let h = Math.imul((s.relSeed ?? 0) + 11, 0x9e3779b1) ^ Math.imul((s.adventure ?? 0) + 7, 0xc2b2ae35);
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 0x01000193);
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
+}
+/** Anteil der Abenteuer, die gleich dürfen, und wie viele je Wartetag dazukommen: Nach gut drei Wochen darf jedes. */
+export const LOT_START = 0.2, LOT_DAY = 0.035;
 /** Darf Abenteuer id jetzt beginnen? Sie warten nach einer Frage etwas kürzer als alles andere, sonst sind Karten jedes Mal schneller. Was der
- *  Spieler schon kennt, wartet länger: So kommt zuerst, was er noch nie gesehen hat. */
-export const adventure = (s: GameState, id: string): boolean => (s.asked === undefined || s.day - s.asked >= ASK_GAPS[rate(s)] * 0.7) && !s.events.some((e) => e.type === 'guest' && e.how === 'start') && s.day - (s.adventure ?? -15) >= ADV_GAPS[rate(s)] + (s.tales?.includes(id) ? ADV_AGAIN : 0) && !grim(s);
+ *  Spieler schon kennt, wartet länger: So kommt zuerst, was er noch nie gesehen hat. Wer von den übrigen zuerst darf, entscheidet das Los. */
+export function adventure(s: GameState, id: string): boolean {
+  if ((s.asked !== undefined && s.day - s.asked < ASK_GAPS[rate(s)] * 0.7) || s.events.some((e) => e.type === 'guest' && e.how === 'start')) return false;
+  const wait = s.day - (s.adventure ?? -15) - ADV_GAPS[rate(s)] - (s.tales?.includes(id) ? ADV_AGAIN : 0);
+  return wait >= 0 && lot(s, id) < LOT_START + LOT_DAY * wait && !grim(s);
+}
 /** Ein Abenteuer beginnt: Danach halten alle anderen Fragen Abstand. */
 export function began(s: GameState, id: string): void { s.adventure = s.day; if (!s.tales?.includes(id)) (s.tales ??= []).push(id); asking(s); }
 /** Sofort vermerken, dass heute gefragt wird: paceStep läuft erst später, und bis dahin käme womöglich eine zweite Frage dazu. */

@@ -5,7 +5,7 @@ import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { CoinJob, GameState } from './types';
 
-export const COIN_BAGS = [3, 6, 9] as const, COIN_WEIGHS = [1, 2, 2] as const, COIN_FIRST = 420, COIN_GAP = 520, COIN_SPREAD = 160, COIN_DAYS = 12, COIN_STAB = [1, 1, 2, 3] as const, COIN_MOOD = 3;
+export const COIN_BAGS = [3, 6, 9] as const, COIN_WEIGHS = [1, 2, 2] as const, COIN_FIRST = 150, COIN_GAP = 520, COIN_SPREAD = 160, COIN_DAYS = 12, COIN_STAB = [1, 1, 2, 3] as const, COIN_MOOD = 3;
 const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x3d7, 0x9e3779b1) ^ Math.imul(b + 0x2ab, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return (h ^ (h >>> 13)) >>> 0; };
 export const coinFake = (seed: number, round: number): number => mix(seed, round * 7 + 1) % COIN_BAGS[round];
 /** -1: linke Schale leichter, 1: rechte leichter, 0: gleich */

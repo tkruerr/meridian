@@ -5,7 +5,7 @@ import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { BoatJob, GameState } from './types';
 
-export const BOAT_N = 5, BOAT_SLOTS = 15, BOAT_FIRST = 290, BOAT_GAP = 500, BOAT_SPREAD = 160, BOAT_DAYS = 14, BOAT_STAB = [0, 1, 2, 3] as const, BOAT_MOOD = 4;
+export const BOAT_N = 5, BOAT_SLOTS = 15, BOAT_FIRST = 125, BOAT_GAP = 500, BOAT_SPREAD = 160, BOAT_DAYS = 14, BOAT_STAB = [0, 1, 2, 3] as const, BOAT_MOOD = 4;
 const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x5a7, 0x9e3779b1) ^ Math.imul(b + 0x1d3, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return (h ^ (h >>> 13)) >>> 0; };
 /** Platz im Bild (1000 breit): fünf Spalten, drei Reihen, etwas versetzt */
 export const boatAt = (k: number): [number, number] => [288 + (k % 5) * 106, 136 + Math.floor(k / 5) * 82 + (k % 2) * 10];

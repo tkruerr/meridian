@@ -5,7 +5,7 @@ import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { GameState } from './types';
 
-export const COG_R = [22, 30, 38, 46, 54, 62] as const, COG_MOTOR = 36, COG_N = 5, COG_FIRST = 160, COG_GAP = 520, COG_SPREAD = 160, COG_DAYS = 16, COG_STAB = [0, 1, 1, 2] as const, COG_PAY = [0, 3, 6, 12] as const;
+export const COG_R = [22, 30, 38, 46, 54, 62] as const, COG_MOTOR = 36, COG_N = 5, COG_FIRST = 80, COG_GAP = 520, COG_SPREAD = 160, COG_DAYS = 16, COG_STAB = [0, 1, 1, 2] as const, COG_PAY = [0, 3, 6, 12] as const;
 const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x2c9, 0x9e3779b1) ^ Math.imul(b + 0x6d1, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return (h ^ (h >>> 13)) >>> 0; };
 /** Reihenfolge der sechs Räder: die ersten fünf gehören in die Maschine, das letzte bleibt übrig. */
 export function cogOrder(seed: number): number[] { const l = COG_R.map((_, i) => i); for (let i = l.length - 1; i > 0; i--) { const j = mix(seed, i) % (i + 1); [l[i], l[j]] = [l[j], l[i]]; } return l; }

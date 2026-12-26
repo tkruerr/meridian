@@ -5,7 +5,7 @@ import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { GameState, LampJob } from './types';
 
-export const LAMP_W = 7, LAMP_H = 4, LAMP_CELLS = LAMP_W * LAMP_H, LAMP_ROUNDS = 3, LAMP_SPARE = 6, LAMP_FIRST = 280, LAMP_GAP = 500, LAMP_SPREAD = 160, LAMP_DAYS = 12, LAMP_STAB = [0, 1, 2, 3] as const, LAMP_MOOD = 3;
+export const LAMP_W = 7, LAMP_H = 4, LAMP_CELLS = LAMP_W * LAMP_H, LAMP_ROUNDS = 3, LAMP_SPARE = 6, LAMP_FIRST = 120, LAMP_GAP = 500, LAMP_SPREAD = 160, LAMP_DAYS = 12, LAMP_STAB = [0, 1, 2, 3] as const, LAMP_MOOD = 3;
 /** Felder: 0 Wasser, 1 Spiegel /, 2 Spiegel \, 3 Fels, 4 Schiff */
 export interface LampSea { sea: readonly number[]; row: number }
 const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x4c7, 0x9e3779b1) ^ Math.imul(b + 0x1d9, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return (h ^ (h >>> 13)) >>> 0; };

@@ -6,7 +6,7 @@ import { addStab } from './realm';
 import type { GameState, RatHunt } from './types';
 
 export const RAT_W = 6, RAT_H = 4, RAT_CELLS = RAT_W * RAT_H, RAT_MINES = 5, RAT_HITS = 3;
-export const RAT_FIRST = 460, RAT_GAP = 500, RAT_SPREAD = 180, RAT_DAYS = 20, RAT_STAB = [0, 1, 2, 3] as const, RAT_MOOD = 6;
+export const RAT_FIRST = 165, RAT_GAP = 500, RAT_SPREAD = 180, RAT_DAYS = 20, RAT_STAB = [0, 1, 2, 3] as const, RAT_MOOD = 6;
 const frac = (a: number, b: number): number => { let h = Math.imul(a + 0x35d, 0x9e3779b1) ^ Math.imul(b + 0x771, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); h = Math.imul(h ^ (h >>> 13), 0x27d4eb2f); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /** Nachbarfelder, auch über Eck. */
 export const ratNear: readonly (readonly number[])[] = Array.from({ length: RAT_CELLS }, (_, i) => { const x = i % RAT_W, y = Math.floor(i / RAT_W), l: number[] = []; for (let b = y - 1; b <= y + 1; b++) for (let a = x - 1; a <= x + 1; a++) if ((a !== x || b !== y) && a >= 0 && a < RAT_W && b >= 0 && b < RAT_H) l.push(b * RAT_W + a); return l; });
