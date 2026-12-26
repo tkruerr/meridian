@@ -4,13 +4,13 @@ import fs from 'node:fs';
 import { it } from 'vitest';
 import { ripePeace } from '../src/ui/harvest';
 import { buildScenario } from '../src/data/scenario';
-import { ambitionCounsel, applyCommand, bestTarget, createGame, enemiesOf, eraCounsel, nationCounsel, tick, type DeputyArea } from '../src/sim';
+import { ambitionCounsel, applyCommand, bestTarget, createGame, enemiesOf, saveGame, eraCounsel, finaleBlock, finaleOpen, finaleTwist, nationCounsel, pathsLeft, tick, type DeputyArea } from '../src/sim';
 
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 it('Wachstum', () => {
   const scn = buildScenario(rd('modern'), rd('modern-extras')), out: string[] = [], tags = (process.env.TAGS ?? 'DEU').split(',');
   for (const tag of tags) for (const mode of (process.env.MODES ?? 'nichts,voll').split(',')) {
-    const s = createGame(scn, Number(process.env.SEED ?? 7)), p = (s.player = s.countries.findIndex((c) => c.tag === tag)), row: string[] = [], bill: Record<string, number> = {}, wars: string[] = [], seen = new Map<number, string>(), hist: string[] = []; let own: typeof s.owner | undefined, took: Record<string, number> = {};
+    const s = createGame(scn, Number(process.env.SEED ?? 7), { aiSkill: Number(process.env.SKILL ?? 1) as 0 }), p = (s.player = s.countries.findIndex((c) => c.tag === tag)), row: string[] = [], bill: Record<string, number> = {}, wars: string[] = [], seen = new Map<number, string>(), hist: string[] = []; let own: typeof s.owner | undefined, took: Record<string, number> = {};
     if (mode !== 'nichts') for (const area of ['eco', 'home', 'army', 'abroad', 'science'] as DeputyArea[]) applyCommand(s, p, { t: 'deputy', area, on: true });
     for (let d = 0; d <= 365 * Number(process.env.YEARS ?? 8) && s.countries[p].alive; d++) {
       if (d % 365 === 0) {
@@ -30,7 +30,13 @@ it('Wachstum', () => {
         if (a) applyCommand(s, p, { t: 'ambition', id: a.id });
         if (e) applyCommand(s, p, { t: 'eraFocus', id: e.id });
       }
+      if (finaleOpen(s)) applyCommand(s, p, { t: 'finale', act: pathsLeft(s)[0] });
+      if (finaleTwist(s)) applyCommand(s, p, { t: 'finale', act: 'pay' }) || applyCommand(s, p, { t: 'finale', act: 'refuse' });
+      if (!finaleBlock(s) && s.countries[p].treasury > 45 * s.stats[p].income) applyCommand(s, p, { t: 'finale', act: 'push' });
+      if (d === Number(process.env.SAVE)) fs.writeFileSync('/tmp/pw/stuck.json', saveGame(s));
+      if (process.env.LOOK && d >= Number(process.env.LOOK) && d <= Number(process.env.LOOK) + 160 && d % 20 === 0) hist.push(`@@${d} Feinde ${enemiesOf(s, p).map((e) => s.countries[e].tag)} ` + s.armies.filter((a) => a.owner === p).slice(0, 7).map((a) => `${s.countries[s.owner[a.cell]]?.tag ?? 'See'}${a.cell} ${a.next >= 0 ? 'marsch' + a.path.length : ''} auto${a.auto} led${a.led} w${(a.wait ?? 0) - s.day} m${a.morale.toFixed(2)} ${a.rest ? 'rest' : ''} ${a.cut ? 'cut' : ''} ${a.stance ?? ''} f${a.focus} ${a.siege ? 'siege' : ''} ${a.kind ?? ''}`).join(' | '));
       tick(s);
+      for (const x of s.events) if (x.type === 'finale' || x.type === 'coal' || (x.type === 'plot' && x.what === 'start')) hist.push(`  T${d} ${x.type} ${'how' in x ? x.how : x.what} ${'path' in x ? x.path ?? '' : ''} F${s.stats[p].cells} Bed ${Math.round(s.countries[p].threat)}`);
       // Wer nimmt dem Land Felder ab?
       if (d % 5 === 0) { if (own) for (const i of s.landCells) if (own[i] === p && s.owner[i] !== p) { const t = `${s.countries[s.owner[i]]?.tag ?? 'niemand'}${enemiesOf(s, p).includes(s.owner[i]) ? '' : ' ohne Krieg'}`; took[t] = (took[t] ?? 0) + 1; } own = s.owner.slice(); if (d % 30 === 0 && Object.keys(took).length) { hist.push(`  T${d} verloren an ${JSON.stringify(took)} Müde ${(s.countries[p].weary ?? 0).toFixed(2)} Heer ${s.armies.filter((x) => x.owner === p).map((x) => Math.round(x.strength / 1000)).join(' ')}`); took = {}; } }
       // Jeder Krieg mit Beginn, Ende und Feldern davor und danach
