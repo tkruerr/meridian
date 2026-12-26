@@ -1,6 +1,7 @@
 // Ein Spieltag. Reihenfolge: Bewegung → Kampf → Belagerung → Front → Wirtschaft → Diplomatie → Ausscheiden → Siegziele → KI.
 
 import { leagueStep } from './league';
+import { nationStep } from './nation';
 import { wooStep } from './woo';
 import { shieldStep } from './shield';
 import { insightStep } from './insight';
@@ -160,6 +161,7 @@ function worldSteps(s: GameState): void {
   eraStep(s);
   exileStep(s);
   ambitionStep(s);
+  nationStep(s);
   crisisStep(s);
   settleStep(s);
   shieldStep(s);

@@ -126,6 +126,7 @@ import { setTurn, settleCaught } from './agent';
 import { fire, hire, settleAffair } from './cabinet';
 import { setStance, startOp } from './front';
 import { chooseAmbition } from './ambition';
+import { startNation } from './nation';
 import { answerPlea, plea } from './plea';
 import { askCover } from './cover';
 import { answerYield, surrender } from './surrender';
@@ -185,6 +186,7 @@ export type Command =
   | { t: 'opening'; id: OpeningId }
   | { t: 'swapMission'; i: number }
   | { t: 'ambition'; id: string }
+  | { t: 'nation'; id: string }
   | { t: 'aid'; level: number }
   | { t: 'occ'; id: OccId }
   | { t: 'neutral'; on: boolean }
@@ -414,6 +416,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return startOp(s, who, cmd.op, cmd.ids, cmd.target);
     case 'swapMission':
       return who === s.player && swapMission(s, cmd.i);
+    case 'nation':
+      return who === s.player && startNation(s, cmd.id);
     case 'ambition':
       return who === s.player && chooseAmbition(s, cmd.id);
     case 'league': return foundLeague(s, who, cmd.focus);

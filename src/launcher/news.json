@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-nationaler-weg",
+    "date": "2026-12-26",
+    "image": "land",
+    "title": {
+      "de": "Dein nationaler Weg",
+      "en": "Your national path"
+    },
+    "text": {
+      "de": "Führe dein Land Schritt für Schritt zu Stärke, Wohlstand oder Einfluss. 21 Schritte bringen neue Armeen, Ausbauten, Freunde und bleibende Vorteile. An den Gabelungen musst du dich entscheiden, und am Ende erreichst du nur eines von drei großen Zielen. Im Krieg kommen Schritte im Zweig Stärke schneller voran. Du findest den Weg im Fenster Aufträge.",
+      "en": "Lead your country step by step to strength, prosperity or influence. 21 steps bring new armies, upgrades, friends and lasting advantages. At the forks you have to choose, and in the end you reach only one of three great goals. In war, steps in Strength move faster. You will find the path in the Missions window."
+    }
+  },
+  {
     "id": "2026-12-26-ratgeber",
     "date": "2026-12-26",
     "image": "dawn",
