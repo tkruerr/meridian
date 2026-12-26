@@ -32,6 +32,8 @@ import { OMEN_ICON, omenGoal } from './year';
 import { lineupOf, MOLE_ICON, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
 import { BRIDGE_BEST, BRIDGE_ROWS, bridgeOpen, bridgePath } from '../sim/polar';
 import { badGap, gain } from './polar';
+import { KICK_MOOD, KICK_STAB, kickMine, kickOpen, kickOver, kickPlan, kickScore } from '../sim/kick';
+import type { KickShot } from './kick';
 import { CIPHER_FIGHT, CIPHER_FX, CIPHER_LEN, CIPHER_TRIES, cipherMarks, cipherOpen } from '../sim/cipher';
 import { SIGN_ICON, type CipherShot } from './cipher';
 import { convoyBlock, convoyPay, HUNT_COLS, HUNT_SHIPS, HUNT_SHOTS, huntFrom, huntHit, huntOpen } from '../sim/convoy';
@@ -630,6 +632,28 @@ export const huntFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (s.convoy === x) return;
   const n = hits();
   yield { shot: shot('end'), chap, title: t('hnt_end' + n), text: t(n ? 'hnt_won' : 'hnt_lost', { c, v: o.fmt((gold * n) / HUNT_SHIPS) }), sound: n === HUNT_SHIPS ? 'triumph' : n ? 'cheer' : 'loss' };
+})(), true);
+
+// ---------- Länderspiel ----------
+export const kickFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), m = s.kick; if (!m || !kickOpen(s)) return;
+  const c = o.name(m.foe), chap = t('kck_place', { city: capital(o, s.player), date: o.date() }), own = land(s, s.player), foe = land(s, m.foe), otto = castHtml('otto');
+  const shot = (what: KickShot['what'], x: Partial<KickShot> = {}): Shot => ({ k: 'kick', me: kickMine(m), lean: kickPlan(m).lean, own, foe, mine: [...m.mine], theirs: [...m.theirs], what, ...x });
+  if (!m.mine.length) {
+    let go = false;
+    yield { shot: shot('aim', { lean: 1 }), chap, text: t('kck_in', { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Trophy', label: t('kck_go'), sub: t('kck_go_s', { a: KICK_STAB }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('kck_no'), go: () => o.run({ t: 'kick', at: -1 }) }] };
+    if (!go) return;
+  }
+  while (s.kick === m && kickOpen(s)) {
+    const me = kickMine(m), { go, lean } = kickPlan(m), n = m.mine.length + m.theirs.length, late = n >= 6; let at = -1;
+    yield { shot: shot('aim'), chap, text: t((me ? 'kck_a' : 'kck_b') + lean), hint: n < 2 || late ? { face: otto, text: t(late ? 'kck_tip3' : me ? 'kck_tip1' : 'kck_tip2') } : undefined, picks: [0, 1, 2].map((i): Pick => ({ icon: ['ArrowLeft', 'ArrowUp', 'ArrowRight'][i], label: t((me ? 'kck_s' : 'kck_k') + i), go: () => { at = i; o.run({ t: 'kick', at: i }); } })) };
+    if (at < 0) return;
+    const goal = at !== go;
+    yield { shot: shot('kick', { me, lean, at: me ? at : go, go: me ? go : at }), chap, text: t((me ? (goal ? 'kck_in_' : 'kck_out_') : goal ? 'kck_got_' : 'kck_save_') + (n % 3)), sound: goal === me ? 'cheer' : 'boo', ms: 3100 };
+  }
+  if (!kickOver(m)) return;
+  const [a, b] = kickScore(m), won = Math.sign(a - b), key = won > 0 ? 'won' : won < 0 ? 'lost' : 'draw';
+  yield { shot: shot('end', { won }), chap, title: t('kck_e_' + key, { a, b }), text: t('kck_t_' + key, { c, a: KICK_STAB, m: KICK_MOOD }), sound: won > 0 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Geheimcode knacken ----------
