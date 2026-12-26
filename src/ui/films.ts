@@ -74,6 +74,10 @@ import { FOUR_STAB, fourBoard, fourFree, fourOpen, fourOver, fourWon } from '../
 import { fourSpot, type FourShot } from './four';
 import { FLOE_STAB, floeMap, floeOpen, floePath, floeScore } from '../sim/floe';
 import { floeSpot, type FloeShot } from './floe';
+import { STILL_GIFTS, STILL_ROUNDS, STILL_STAB, stillNeeds, stillOpen } from '../sim/still';
+import { stillSpot, type StillShot } from './still';
+import { SPAN_ROUNDS, SPAN_STAB, spanFill, spanOpen, spanRiver, spanScore } from '../sim/span';
+import { spanSpot, type SpanShot } from './span';
 import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, type FleeAct } from '../sim/flee';
 import { fleeSpot } from './flee';
 import { coupChance, coupDeal, coupGuard, coupNight, DEAL_STAB, JUNTA_FX } from '../sim/coup';
@@ -1112,6 +1116,49 @@ export const coupFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   const was = s.junta; o.run({ t: 'coup', act: how }); const lost = s.junta !== undefined && s.junta !== was;
   if (how !== 'deal') { const text = t('pun_' + how); yield { shot: pic(how), chap, text, ms: long(text) + 900, sound: how === 'radio' ? 'flash' : 'jet' }; const turn = t(`pun_${how}_${lost ? 'bad' : 'ok'}`); yield { shot: how === 'guard' ? { k: 'palace', what: 'guard', color, turn: lost ? 'bad' : 'ok' } : pic(lost ? 'radio' : 'crowd'), chap, text: turn, ms: long(turn), sound: lost ? 'alarm' : 'cheer' }; }
   yield* coupEnd(o, how === 'deal' ? 'deal' : lost ? 'lost' : 'won');
+})(), true);
+
+// ---------- Brückenbau ----------
+export const spanFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.span; if (!x || !spanOpen(s)) return;
+  const c = o.name(x.foe), chap = t('yb_place', { date: o.date() }), on = () => s.span === x && spanOpen(s), shot = (what: SpanShot['what'], more: Partial<SpanShot> = {}): Shot => ({ k: 'span', what, own: land(s, s.player), ...more });
+  if (!x.round && !x.laid.length && !x.oops) {
+    let go = false;
+    yield { shot: shot('camp'), chap, text: t('yb_in', { c }), sound: fresh ? 'recruit' : undefined, picks: [{ icon: 'Truck', label: t('yb_go'), sub: t('yb_go_s', { a: SPAN_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('yb_no'), go: () => o.run({ t: 'span', pick: -1 }) }] };
+    if (!go) return;
+  }
+  let first = !x.round && !x.laid.length && !x.oops, lay = false;
+  while (on()) {
+    const round = x.round, r = spanRiver(x.seed, round), laid = [...x.laid], left = r.wide - spanFill(r, laid), oops = x.oops, part = `${chap}, ${t('yb_part', { n: round + 1, m: SPAN_ROUNDS })}`; let pick = -1;
+    yield { shot: shot('river', { r, laid, fresh: lay }), chap: part, text: laid.length ? t('yb_left', { n: left }) : t('yb_ask', { n: r.wide }), hint: first ? { face: castHtml('otto'), text: t('yb_tip') } : undefined, picks: r.parts.map((_, i) => i).filter((i) => !laid.includes(i)).map((i): Pick => ({ icon: '', bare: true, spot: spanSpot(r, i), label: t('yb_piece', { n: r.parts[i] }), go: () => { pick = i; } })) };
+    if (pick < 0 || !on()) return;
+    first = false; o.run({ t: 'span', pick }); lay = x.oops === oops && x.round === round;
+    if (x.oops > oops) yield { shot: shot('river', { r, laid, slip: pick }), chap: part, text: t('yb_miss', { n: spanFill(r, [...laid, pick]) - r.wide }), sound: 'note1', ms: 4600 };
+    else if (x.round > round) yield { shot: shot('river', { r, laid: [...laid, pick], fresh: true, over: true }), chap: part, text: t('yb_ok' + round), sound: 'cheer', ms: 4000 };
+  }
+  const n = spanScore(x.round >= SPAN_ROUNDS, x.oops); if (s.span === x) return;
+  yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t(n ? 'yb_sum' : 'yb_sum0'), text: t('yb_r' + n, { a: SPAN_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Stille Nacht an der Front ----------
+export const stillFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.still; if (!x || !stillOpen(s)) return;
+  const c = o.name(x.foe), need = stillNeeds(x.seed), chap = t('sx_place', { date: o.date() }), on = () => s.still === x && stillOpen(s), shot = (what: StillShot['what'], more: Partial<StillShot> = {}): Shot => ({ k: 'still', what, own: land(s, s.player), foe: land(s, x.foe), ...more });
+  if (!x.picks.length) {
+    let go = false;
+    yield { shot: shot('song'), chap, text: t('sx_in', { c }), sound: fresh ? 'voice' : undefined, picks: [{ icon: 'Heart', label: t('sx_go'), sub: t('sx_go_s', { a: STILL_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('sx_no'), go: () => o.run({ t: 'still', pick: -1 }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    const i = x.picks.length, used = [...x.picks]; let pick = -1;
+    yield { shot: shot('swap', { i, need: need[i], used }), chap, text: t('sx_need' + need[i]), hint: i ? undefined : { face: castHtml('mara'), text: t('sx_tip') }, picks: Array.from({ length: STILL_GIFTS }, (_, k) => k).filter((k) => !used.includes(k)).map((k): Pick => ({ icon: '', bare: true, spot: stillSpot(k), label: t('sx_g' + k), go: () => { pick = k; } })) };
+    if (pick < 0 || !on()) return;
+    const ok = pick === need[i]; o.run({ t: 'still', pick });
+    yield { shot: shot('swap', { i, need: need[i], used, give: pick }), chap, text: t(ok ? 'sx_ok' + i : 'sx_miss'), sound: ok ? 'cheer' : 'note1', ms: 4400 };
+  }
+  if (x.picks.length < STILL_ROUNDS) return;
+  const n = x.picks.filter((v, i) => v === need[i]).length;
+  yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t('sx_sum'), text: t('sx_r' + n, { c, a: STILL_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Durchs Packeis ----------
