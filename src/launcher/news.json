@@ -1,5 +1,57 @@
 [
   {
+    "id": "2026-12-26-jahrmarkt",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Jahrmarkt: Hau den Lukas, Enten und Dosen",
+      "en": "Funfair: high striker, ducks and cans"
+    },
+    "text": {
+      "de": "Auf dem Jahrmarkt fordern dich die Kinder an drei Buden heraus. Schlag im richtigen Augenblick zu, angel die goldene Ente und wirf alle zehn Dosen auf einmal um. Der Hauptgewinn ist ein Bär, so groß wie ein Minister.",
+      "en": "At the funfair the children challenge you at three stalls. Strike at the right moment, hook the golden duck and knock down all ten cans at once. The top prize is a bear as big as a minister."
+    }
+  },
+  {
+    "id": "2026-12-26-neue-gaeste",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Neue Gäste: Pinguine, ein Elefant und Oma Frieda",
+      "en": "New guests: penguins, an elephant and Grandma Frieda"
+    },
+    "text": {
+      "de": "In deiner Sprechstunde klopfen sechs neue Gäste an, zum Beispiel mit elf Pinguinen in der Badewanne oder einem Elefanten im Apfelbaum. Wer zufrieden wiederkommt, stellt dir ein Andenken auf den Tisch. Und dein Jahreszeiten-Album findest du jetzt auch unter Aufträge, Abenteuer.",
+      "en": "Six new guests knock on your door, for example with eleven penguins in the bathtub or an elephant in the apple tree. Those who come back happy leave a keepsake on your desk. And you can now find your seasons album under Missions, Adventures."
+    }
+  },
+  {
+    "id": "2026-12-26-kristallhoehle",
+    "date": "2026-12-26",
+    "image": "moon",
+    "title": {
+      "de": "Kristallhöhle: Weitergehen oder umkehren?",
+      "en": "Crystal cave: go further or turn back?"
+    },
+    "text": {
+      "de": "Wanderer entdecken drei unbekannte Höhlen, und du leitest die Expedition. In jedem Gang warten Edelsteine oder eine Warnung. Kommt dieselbe Gefahr zum zweiten Mal, müssen alle rennen und die Steine sind weg. Wann kehrst du um?",
+      "en": "Hikers discover three unknown caves, and you lead the expedition. Every tunnel holds gems or a warning. If the same danger comes a second time, everyone has to run and the gems are gone. When do you turn back?"
+    }
+  },
+  {
+    "id": "2026-12-26-frachtflug",
+    "date": "2026-12-26",
+    "image": "drop",
+    "title": {
+      "de": "Frachtflug: Bring Hilfe in die abgeschnittene Stadt",
+      "en": "Relief flight: bring help to the cut-off town"
+    },
+    "text": {
+      "de": "Im Krieg warten Familien auf Decken, Essen und Medizin, doch zwei Flugzeuge sind schief beladen. Tausche Kisten, bis sie waagrecht stehen. Wie auf der Wippe zählt außen jede Kiste mehr. Dann schweben die Fallschirme über die Wiese.",
+      "en": "In wartime families are waiting for blankets, food and medicine, but two planes are loaded lopsided. Swap crates until they are level. Like on a seesaw, every crate counts for more far out. Then the parachutes float down over the meadow."
+    }
+  },
+  {
     "id": "2026-12-26-album",
     "date": "2026-12-26",
     "image": "parade",

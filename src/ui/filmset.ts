@@ -48,6 +48,9 @@ import { drawCurl, type CurlShot } from './curl';
 import { drawEgg, type EggShot } from './egg';
 import { drawGourd, type GourdShot } from './gourd';
 import { drawSoda, type SodaShot } from './soda';
+import { drawCargo, type CargoShot } from './cargo';
+import { drawCave, type CaveShot } from './cave';
+import { drawFair, type FairShot } from './fair';
 import { drawAlbum, type AlbumShot } from './album';
 import { drawFlee, type FleeShot } from './flee';
 import { drawPalace, type PalaceShot } from './palace';
@@ -129,6 +132,9 @@ export type Shot =
   | ({ k: 'egg' } & EggShot)
   | ({ k: 'gourd' } & GourdShot)
   | ({ k: 'soda' } & SodaShot)
+  | ({ k: 'cargo' } & CargoShot)
+  | ({ k: 'cave' } & CaveShot)
+  | ({ k: 'fair' } & FairShot)
   | ({ k: 'album' } & AlbumShot)
   | ({ k: 'flee' } & FleeShot)
   | ({ k: 'palace' } & PalaceShot)
@@ -315,6 +321,9 @@ export class FilmSet {
       case 'palace': drawPalace(c, s, t, f.still ? 4 : f.b); break;
       case 'flee': drawFlee(c, s, t, f.still ? 4 : f.b); break;
       case 'album': drawAlbum(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), bust: (x, y, k, mood) => at(c, x, y, k, () => drawBust(c, 'Greta Lindner', 'attack', 1, { mood, talk: 0, blink: 0 })) }); break;
+      case 'fair': drawFair(c, s, t, f.still && s.what !== 'play' ? 4 : f.b); break;
+      case 'cave': drawCave(c, s, t, f.still ? 4 : f.b); break;
+      case 'cargo': drawCargo(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'soda': drawSoda(c, s, t, f.still ? 4 : f.b); break;
       case 'gourd': drawGourd(c, s, t, f.still ? 4 : f.b); break;
       case 'egg': drawEgg(c, s, t, f.still ? 4 : f.b); break;

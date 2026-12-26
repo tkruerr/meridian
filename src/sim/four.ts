@@ -8,7 +8,7 @@ import { addStab } from './realm';
 import { atWar, enemiesOf } from './state';
 import type { GameState } from './types';
 
-export const FOUR_W = 7, FOUR_H = 6, FOUR_FIRST = 75, FOUR_GAP = 460, FOUR_SPREAD = 160, FOUR_DAYS = 15, FOUR_THINK = 2;
+export const FOUR_W = 7, FOUR_H = 6, FOUR_FIRST = 50, FOUR_GAP = 460, FOUR_SPREAD = 160, FOUR_DAYS = 15, FOUR_THINK = 2;
 /** Lohn: 1 verloren, 2 unentschieden, 3 gewonnen */
 export const FOUR_STAB = [0, 1, 2, 3] as const, FOUR_REL = [0, 12, 10, 6] as const;
 /** Feld aus der Zugfolge: 0 leer, 1 Spieler, 2 Gast; Reihe 0 liegt unten */

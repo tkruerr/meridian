@@ -293,7 +293,7 @@ export type FindId = 'balloon' | 'chest' | 'sheep' | 'ufo' | 'bones' | 'kite' | 
 export type HeckleId = 'tomato' | 'sign' | 'pigeon' | 'baby' | 'band' | 'liar' | 'kid' | 'rain';
 export type SlipAct = 'laugh' | 'polite' | 'bold';
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
-export type GuestId = 'baker' | 'inventor' | 'child' | 'veteran' | 'farmer' | 'teacher' | 'youth' | 'doctor' | 'rich' | 'bridge' | 'front' | 'mayor' | 'strike' | 'fisher' | 'ruins' | 'club' | 'stars' | 'hacker' | 'nurse' | 'cook' | 'reporter' | 'sister' | 'helmets' | 'runaway' | 'courier' | 'radio' | 'turncoat' | 'driver' | 'lessons';
+export type GuestId = 'baker' | 'inventor' | 'child' | 'veteran' | 'farmer' | 'teacher' | 'youth' | 'doctor' | 'rich' | 'bridge' | 'front' | 'mayor' | 'strike' | 'fisher' | 'ruins' | 'club' | 'stars' | 'hacker' | 'granny' | 'zoo' | 'clown' | 'postman' | 'tram' | 'lotto' | 'nurse' | 'cook' | 'reporter' | 'sister' | 'helmets' | 'runaway' | 'courier' | 'radio' | 'turncoat' | 'driver' | 'lessons';
 export type SpeechTone = 'fire' | 'truth' | 'hope' | 'unity';
 /** Wunsch zur Sitzordnung: feud will nicht nebeneinander sitzen, pal unbedingt, host neben dem Spieler. */
 export interface FeastWish { k: 'feud' | 'pal' | 'host'; a: number; b?: number }
@@ -328,7 +328,7 @@ export type Stance = 'assault' | 'hold' | 'mobile';
 export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | 'partisans' | 'feint';
 
 export type AfterId = 'parade' | 'memorial' | 'home' | 'lessons';
-export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number }
+export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number; now?: number }
 
 export type CoupAct = 'pay' | 'medal' | 'shuffle' | 'watch';
 export type CoupNight = 'radio' | 'guard' | 'deal';
@@ -471,6 +471,9 @@ export type GameEvent =
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
   | { type: 'cogs'; how: 'start' | 'done'; tech: string; n?: number }
   | { type: 'album'; gold: number }
+  | { type: 'fair'; how: 'start' | 'done'; n?: number }
+  | { type: 'cave'; how: 'start' | 'done'; n?: number }
+  | { type: 'cargo'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'soda'; how: 'start' | 'done'; n?: number }
   | { type: 'gourd'; how: 'start' | 'done'; n?: number }
   | { type: 'egg'; how: 'start' | 'done'; n?: number }
@@ -524,6 +527,7 @@ export type GameEvent =
   | { type: 'plot'; what: 'start' | 'join' | 'left' | 'end'; country: number }
   | { type: 'clash'; how: 'start' | 'reserve' | 'flankWin' | 'flankLose' | 'pull'; foe: number; cell: number }
   | { type: 'cold'; how: ColdAct | Exclude<CrisisAct, 'none'> | 'case' | 'brink' | 'hot' | 'over' | 'thaw' | 'fall'; on: number; id?: ColdCase }
+  | { type: 'doze'; foe: number }
   | { type: 'dry'; how: 'start' | DryAct; n?: number }
   | { type: 'call'; how: 'start' | CallAct; n?: number }
   | { type: 'peril'; how: 'start' | PerilAct; city: number; foe: number }
@@ -660,6 +664,12 @@ export interface Saga {
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
+/** Jahrmarkt: Punkte je Bude (fair.ts) */
+export interface FairJob { until: number; got: number[] }
+/** Kristallhöhle: Runde, geöffnete Gänge, gesicherte Steine je Höhle (cave.ts) */
+export interface CaveJob { until: number; seed: number; round: number; deep: number; got: number[] }
+/** Frachtflug: Gegner, Runde, Gewichte vom Heck zur Nase, Tausche (cargo.ts) */
+export interface CargoJob { until: number; foe: number; seed: number; round: number; l: number[]; n: number }
 /** Limonadenstand: Umgießen von Glas zu Glas (soda.ts) */
 export interface SodaJob { until: number; seed: number; log: [number, number][]; again?: boolean }
 /** Kürbisfest: gewogene Paare (gourd.ts) */
@@ -877,6 +887,9 @@ export interface GameState {
   boat?: BoatJob; boatNext?: number; // Hochwasser (boat.ts)
   cogs?: CogJob; cogsNext?: number; // Erfinderwerkstatt (cogs.ts)
   album?: { got: Partial<Record<'curl' | 'egg' | 'soda' | 'gourd', number>>; full?: number }; // Jahreszeiten-Album: Tag je Bild, Tag des letzten vollen Albums (album.ts)
+  fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
+  cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
+  cargo?: CargoJob; cargoNext?: number; // Frachtflug im Krieg (cargo.ts)
   soda?: SodaJob; sodaNext?: number; // Limonadenstand (soda.ts)
   gourd?: GourdJob; gourdNext?: number; // Kürbisfest (gourd.ts)
   egg?: EggJob; eggNext?: number; // Ostereier suchen (egg.ts)

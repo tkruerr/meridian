@@ -25,5 +25,5 @@ it('Lohn nach richtigen Antworten', () => {
   const e = s.events.length + 1; openQuiz(s, 9); go(-1); expect(s.quiz).toBeUndefined(); expect(s.events).toHaveLength(e);
 });
 it('Kommt von allein und geht nach der Frist', () => {
-  s.day = Math.ceil(QUIZ_FIRST / 5) * 5 + 4; delete s.quizNext; delete s.asked; delete s.adventure; delete s.tales; s.events.length = 0; quizStep(s); expect(s.quiz).toBeDefined(); s.day += QUIZ_DAYS + 1; quizStep(s); expect(s.quiz).toBeUndefined();
+  s.day = Math.ceil(QUIZ_FIRST / 5) * 5 + 30 + 4; delete s.quizNext; delete s.asked; delete s.adventure; delete s.tales; s.events.length = 0; quizStep(s); expect(s.quiz).toBeDefined(); s.day += QUIZ_DAYS + 1; quizStep(s); expect(s.quiz).toBeUndefined();
 });

@@ -5,7 +5,7 @@ import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { GameState, QuizAsk } from './types';
 
-export const QUIZ_ASKS = 4, QUIZ_PICKS = 3, QUIZ_POOL = 45, QUIZ_FIRST = 60, QUIZ_GAP = 500, QUIZ_SPREAD = 160, QUIZ_DAYS = 12, QUIZ_STAB = [1, 1, 1, 2, 3] as const, QUIZ_MOOD = 3, QUIZ_CLEAR = 1.5, QUIZ_CELLS = 70;
+export const QUIZ_ASKS = 4, QUIZ_PICKS = 3, QUIZ_POOL = 45, QUIZ_FIRST = 45, QUIZ_GAP = 500, QUIZ_SPREAD = 160, QUIZ_DAYS = 12, QUIZ_STAB = [1, 1, 1, 2, 3] as const, QUIZ_MOOD = 3, QUIZ_CLEAR = 1.5, QUIZ_CELLS = 70;
 /** Diese Flaggen sehen fast gleich aus: nie zwei davon in einer Frage */
 const TWINS = [['TCD', 'ROU'], ['IDN', 'MCO', 'POL'], ['NL1', 'LUX'], ['IRL', 'CIV'], ['AU1', 'NZ1'], ['SVN', 'SVK', 'RUS'], ['VEN', 'COL', 'ECU'], ['SEN', 'MLI', 'GIN'], ['IRQ', 'SYR', 'EGY', 'YEM']];
 const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x2f9, 0x9e3779b1) ^ Math.imul(b + 0x6d3, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return (h ^ (h >>> 13)) >>> 0; };

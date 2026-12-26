@@ -85,6 +85,12 @@ import { GOURD_N, GOURD_STAB, GOURD_TRIES, gourdGrade, gourdHeavy, gourdOpen, go
 import { gourdSpot, type GourdShot } from './gourd';
 import { SODA_FILL, SODA_GLASS, SODA_STAB, sodaDone, sodaFlow, sodaGrade, sodaNow, sodaOpen, sodaStart } from '../sim/soda';
 import { sodaSpot, type SodaShot } from './soda';
+import { CARGO_BEST, CARGO_ROUNDS, CARGO_STAB, cargoOpen, cargoScore, cargoSwap, cargoTilt } from '../sim/cargo';
+import { cargoSpot, type CargoShot } from './cargo';
+import { CAVE_ALL, CAVE_ROUNDS, CAVE_STAB, CAVE_TOP, caveOpen, caveScore, caveState, caveSum, caveWay } from '../sim/cave';
+import type { CaveShot } from './cave';
+import { FAIR_ROUNDS, FAIR_STAB, fairOpen, fairScore, fairSum } from '../sim/fair';
+import type { FairShot } from './fair';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
 import { CURL_SLIDE, curlSpot, type CurlShot } from './curl';
 import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, type FleeAct } from '../sim/flee';
@@ -571,7 +577,7 @@ export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* 
 
 // ---------- Sprechstunde ----------
 /** Bild und Auftreten je Gast; ohne Auftreten kommt nur Post. */
-export const GUEST_LOOK: Record<GuestId, [string, string]> = { baker: ['bread', 'people'], inventor: ['exo', 'science'], child: ['letters', ''], veteran: ['medal', 'attack'], farmer: ['farm', 'people'], teacher: ['school', 'science'], youth: ['youth', 'people'], doctor: ['health', 'science'], rich: ['bribe', 'trade'], bridge: ['bridge', 'people'], front: ['march', 'people'], mayor: ['crowd', 'trade'], strike: ['picket', 'people'], fisher: ['trawler', 'people'], ruins: ['relic', 'science'], club: ['stadium', 'people'], stars: ['telescope', 'science'], hacker: ['hacker', 'science'], nurse: ['health', 'science'], cook: ['truck', 'people'], reporter: ['headline', 'trade'], sister: ['letters', 'people'], helmets: ['factory', 'trade'], runaway: ['trek', 'attack'], courier: ['letters', 'people'], radio: ['mast', 'science'], turncoat: ['spy', 'attack'], driver: ['truck', 'trade'], lessons: ['school', 'people'] };
+export const GUEST_LOOK: Record<GuestId, [string, string]> = { baker: ['bread', 'people'], inventor: ['exo', 'science'], child: ['letters', ''], veteran: ['medal', 'attack'], farmer: ['farm', 'people'], teacher: ['school', 'science'], youth: ['youth', 'people'], doctor: ['health', 'science'], rich: ['bribe', 'trade'], bridge: ['bridge', 'people'], front: ['march', 'people'], mayor: ['crowd', 'trade'], strike: ['picket', 'people'], fisher: ['trawler', 'people'], ruins: ['relic', 'science'], club: ['stadium', 'people'], stars: ['telescope', 'science'], hacker: ['hacker', 'science'], granny: ['chess', 'people'], zoo: ['bathtub', 'science'], clown: ['circus', 'people'], postman: ['letters', 'people'], tram: ['tram', 'people'], lotto: ['lotto', 'people'], nurse: ['health', 'science'], cook: ['truck', 'people'], reporter: ['headline', 'trade'], sister: ['letters', 'people'], helmets: ['factory', 'trade'], runaway: ['trek', 'attack'], courier: ['letters', 'people'], radio: ['mast', 'science'], turncoat: ['spy', 'attack'], driver: ['truck', 'trade'], lessons: ['school', 'people'] };
 export const guestText = (o: { s: () => GameState; fmt: (v: number) => string }, i: GuestPick): string => { const s = o.s(), p = s.stats[s.player]; return effectText(guestEffect(s, i), s.exile?.base ?? p.income, p.manpowerCap, o.fmt) || t('gu_none'); };
 export const guestFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), g = s.guest; if (!g || !guestOpen(s)) return;
@@ -1145,6 +1151,68 @@ function* albumBeat(o: Studio, id: AlbumId): Script {
   const s = o.s(), full = albumFull(s), have = full ? [...ALBUM_IDS] : albumHave(s); if (!o.win || !have.includes(id)) return;
   yield { shot: { k: 'album', have, fresh: id, full, own: land(s, s.player), foe: land(s, s.stats[s.player].neighbors[0] ?? s.player) }, chap: t('ja_place', { date: o.date() }), text: full ? t('ja_full', { a: ALBUM_STAB }) : t(have.length === 1 ? 'ja_first' : have.length === 3 ? 'ja_three' : 'ja_two', { d: Math.round(ALBUM_DAYS / 30) }), sound: full ? 'triumph' : 'flash' };
 }
+// ---------- Jahrmarkt ----------
+export const fairFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.fair; if (!x || !fairOpen(s)) return;
+  const chap = t('jm_place', { date: o.date() }), on = () => s.fair === x && fairOpen(s), shot = (what: FairShot['what'], more: Partial<FairShot> = {}): Shot => ({ k: 'fair', what, ...more });
+  if (!x.got.length) {
+    let go = false;
+    yield { shot: shot('gate'), chap, text: t('jm_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Check', label: t('jm_go'), sub: t('jm_go_s', { a: FAIR_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('jm_no'), go: () => o.run({ t: 'fair', off: null }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    const booth = x.got.length, clock = { v: 0 }, part = `${chap}, ${t('jm_part', { n: booth + 1, m: FAIR_ROUNDS })}`; let off: number | null = null;
+    yield { shot: shot('play', { booth, clock }), chap: part, tap: true, text: t('jm_ask' + booth), hint: booth ? undefined : { face: castHtml('otto'), text: t('jm_tip') }, picks: [{ icon: 'Hand', cls: 'say', label: t('jm_now' + booth), sub: t('cdn_now_s'), go: () => { off = clock.v; o.run({ t: 'fair', off }); } }] };
+    if (off === null) return; const hit = x.got[booth];
+    yield { shot: shot('hit', { booth, off, hit }), chap: part, text: t(`jm_h${booth}${hit}`), sound: hit === 3 ? (booth ? 'triumph' : 'ring') : hit ? 'cheer' : 'note0', ms: 4200 };
+  }
+  if (s.fair === x || x.got.length < FAIR_ROUNDS) return; const n = fairScore(fairSum(x.got));
+  yield { shot: shot('end', { n }), chap, title: t('jm_sum', { n: fairSum(x.got), m: FAIR_ROUNDS * 3 }), text: t('jm_r' + n, { a: FAIR_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Kristallhöhle ----------
+export const caveFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.cave; if (!x || !caveOpen(s)) return;
+  const chap = t('hv_place', { date: o.date() }), on = () => s.cave === x && caveOpen(s), shot = (what: CaveShot['what'], more: Partial<CaveShot> = {}): Shot => ({ k: 'cave', what, ...more });
+  if (!x.round && x.deep < 2) {
+    let go = false;
+    yield { shot: shot('mouth'), chap, text: t('hv_in'), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Check', label: t('hv_go'), sub: t('hv_go_s', { a: CAVE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('hv_no'), go: () => o.run({ t: 'cave', act: -1 }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    const round = x.round, way = caveWay(x.seed, round), deep = x.deep, q = caveState(way, deep), now = way[deep - 1], safe = caveSum(x.got), part = `${chap}, ${t('hv_part', { n: round + 1, m: CAVE_ROUNDS, k: safe, z: CAVE_TOP })}`; let act = -1;
+    yield { shot: shot('room', { way: way.slice(0, deep), round }), chap: part, text: t(now > 1 ? 'hv_gems' : now === 1 ? 'hv_gem' : 'hv_warn' + -now, { n: now }) + ' ' + t(q.risk ? (q.risk === 1 ? 'hv_risk1' : 'hv_risk') : 'hv_calm', { n: q.left, k: q.risk }), sound: now > 0 ? 'note3' : now === -1 ? 'curtain' : now === -2 ? 'note0' : 'war', hint: !round && deep < 2 ? { face: castHtml('emil'), text: t('hv_tip') } : undefined, picks: [{ icon: 'Flame', label: t('hv_deep'), sub: t(q.risk ? 'hv_deep_r' : 'hv_deep_s', { n: q.left, k: q.risk }), go: () => { act = 1; } }, { icon: 'ArrowLeft', label: t('hv_back'), sub: t(q.pot === 1 ? 'hv_back_1' : q.pot ? 'hv_back_s' : 'hv_back_0', { n: q.pot }), go: () => { act = 0; } }] };
+    if (act < 0 || !on()) return; o.run({ t: 'cave', act });
+    const z = caveState(way, deep + act); if (z.bust) yield { shot: shot('room', { way: way.slice(0, deep + 1), round, bust: true }), chap: part, text: t('hv_bust' + -way[deep]) + ' ' + t(q.pot ? 'hv_lost' : 'hv_none'), sound: 'alarm', ms: 5200 };
+    else if (!act || z.pot === CAVE_ALL) yield { shot: shot('mouth', { out: true, pot: z.pot }), chap: part, text: t(z.pot === CAVE_ALL ? 'hv_all' : z.pot === 1 ? 'hv_safe1' : z.pot ? 'hv_safe' : 'hv_empty', { n: z.pot }), sound: z.pot ? 'cheer' : undefined, ms: 4200 };
+  }
+  if (s.cave === x || x.round < CAVE_ROUNDS) return; const sum = caveSum(x.got), n = caveScore(sum);
+  yield { shot: shot('end', { n, pot: sum }), chap: t('hv_show', { date: o.date() }), title: t('hv_sum', { n: sum }), text: t('hv_r' + n, { a: CAVE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Frachtflug ----------
+export const cargoFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.cargo; if (!x || !cargoOpen(s)) return;
+  const c = o.name(x.foe), chap = t('hx_place', { date: o.date() }), on = () => s.cargo === x && cargoOpen(s), shot = (what: CargoShot['what'], more: Partial<CargoShot> = {}): Shot => ({ k: 'cargo', what, own: land(s, s.player), ...more });
+  if (!x.n) {
+    let go = false;
+    yield { shot: shot('camp'), chap, text: t('hx_in', { c }), sound: fresh ? 'recruit' : undefined, picks: [{ icon: 'Truck', label: t('hx_go'), sub: t('hx_go_s', { a: CARGO_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('hx_no'), go: () => o.run({ t: 'cargo', a: -1 }) }] };
+    if (!go) return;
+  }
+  let swap: [number, number] | undefined;
+  while (on()) {
+    const round = x.round, l = [...x.l], v = cargoTilt(l), part = `${chap}, ${t('hx_part', { n: round + 1, m: CARGO_ROUNDS, k: x.n, b: CARGO_BEST * CARGO_ROUNDS })}`; let a = -1, b = -1;
+    yield { shot: shot('hold', { l, swap }), chap: part, text: t(v > 0 ? 'hx_ask1' : 'hx_ask0', { n: Math.abs(v) }), sound: swap ? 'move' : undefined, hint: x.n ? undefined : { face: castHtml('otto'), text: t('hx_tip') }, picks: l.map((w, i): Pick => ({ icon: '', bare: true, spot: cargoSpot(l, i), label: t('hx_box', { n: w }), go: () => { a = i; } })) };
+    if (a < 0 || !on()) return;
+    yield { shot: shot('hold', { l, pick: a }), chap: part, text: t('hx_to', { n: l[a] }), sound: 'select', picks: l.map((w, i): Pick => ({ icon: '', bare: true, spot: cargoSpot(l, i), label: t(i === a ? 'hx_put' : 'hx_box', { n: w }), go: () => { b = i; } })) };
+    if (b < 0 || !on()) return; swap = undefined; if (a === b) continue;
+    o.run({ t: 'cargo', a, b }); swap = [a, b]; const now = cargoSwap(l, a, b);
+    if (!cargoTilt(now)) { yield { shot: shot('hold', { l: now, swap, off: true }), chap: part, text: t('hx_ok' + round), sound: 'jet', ms: 4600 }; swap = undefined; }
+  }
+  const n = cargoScore(x.round >= CARGO_ROUNDS, x.n); if (s.cargo === x) return;
+  yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t(n ? 'hx_sum' : 'hx_sum0', { n: x.n }), text: t('hx_r' + n, { a: CARGO_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
 // ---------- Limonadenstand ----------
 export const sodaFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.soda; if (!x || !sodaOpen(s)) return;
