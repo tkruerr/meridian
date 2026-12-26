@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-kriege-lohnen",
+    "date": "2026-12-26",
+    "image": "drop",
+    "title": {
+      "de": "Kriege, die sich lohnen",
+      "en": "Wars worth fighting"
+    },
+    "text": {
+      "de": "Dein Außenminister bricht einen Angriff nicht mehr ab, nur weil am Anfang ein paar Felder verloren gehen. Solange dein Heer klar stärker ist, kämpft das Land weiter, und für den Frieden zahlt er dann auch nichts mehr. Und wer kein Heer und fast kein Land mehr hat, gibt endlich auf: Kein gewonnener Krieg hängt mehr an der letzten Insel.",
+      "en": "Your foreign minister no longer calls off an attack just because a few tiles are lost at the start. As long as your army is clearly stronger, the country fights on, and the minister no longer pays for peace. And a country with no army and almost no land left finally gives up, so a war you have won no longer hangs on the last island."
+    }
+  },
+  {
     "id": "2026-12-26-kampagne",
     "date": "2026-12-26",
     "image": "deep",
