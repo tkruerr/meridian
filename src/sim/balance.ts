@@ -62,6 +62,7 @@ export const ANNEX_DAYS = 1095; // so lange muss ein Land Vasall sein, bevor es 
 export const ANNEX_COST_DAYS = 365; // kostet so viele Tage Einkommen des Vasallen
 export const CAPITAL_WAR_SCORE = 0.4; // Kriegsbilanz für das Halten der gegnerischen Hauptstadt
 export const WAR_GOAL = 0.3; // KI ist zufrieden, wenn sie so viel vom Kleineren erobert hat (Anteil an dessen Startgröße)
+export const COLD_BOTS = 150; // dasselbe zwischen zwei Bots: Sie starren sich nicht ein Jahr lang an
 export const COLD_DAYS = 240; // so lange ohne Kampf und Landgewinn: Der Krieg ist eingeschlafen, beide wollen Frieden
 export const COLD_WEARY = 0.25; // so viel langsamer steigt die Müdigkeit dann noch
 export const WAR_TIRED_DAYS = 540; // danach reicht der KI auch ein kleiner Gewinn
