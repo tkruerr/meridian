@@ -147,7 +147,7 @@ function cityBuildings(c: WinCtx, i: number, wide: boolean): string {
     const cost = fmt(buildCost(s, p, i, b));
     const dots = `<span class="dots">${'●'.repeat(lvl)}${'○'.repeat(MAX_LEVEL - lvl)}</span>`;
     const tip = `${t('b_' + b)}: ${t('bd_' + b)}${why === 'max' ? '' : ' · ' + t('cost', { v: cost })}`;
-    const label = wide ? `${artHtml(b)}<span class="grow"><b>${esc(t('b_' + b))}</b><small>${esc(t('bd_' + b))}</small></span>${dots}<em>${esc(why === 'max' ? '✓' : cost)}</em>` : `${c.icon(B_ICON[b])}${dots}`;
+    const label = wide ? `${artHtml(b)}<span class="grow"><b>${esc(t('b_' + b))}</b><small>${esc(t('bd_' + b))}</small></span>${dots}<em>${esc(why === 'max' ? '✓' : cost)}</em>` : `${c.icon(B_ICON[b])}${dots}<small>${esc(t('b_' + b))}</small><em>${why === 'max' ? '✓' : why === 'tech' ? esc(t('bb_needs')) : `${c.icon('Coins')}${esc(cost)}`}</em>`; // Name und Preis nur am Handy, dort gibt es keinen Hinweis beim Darüberfahren
     return cmdBtn(c, label, { t: 'city', city: i, b }, why ? t('bb_' + why) : '', tip, (wide ? 'bwide' : 'bchip') + (x.job?.b === b ? ' busy' : ''));
   }).join('');
 }
@@ -383,7 +383,7 @@ function missions(c: WinCtx): Paged {
     const cards = [...have, ...all.filter((a) => !c.achieved.has(a.id))].map((a) => { const on = c.achieved.has(a.id); return `<li class="${on ? 'on' : ''}" title="${esc(t('ad_' + a.id))}">${medalHtml(a.id, a.icon, c.icon(A_ICON[a.icon]), on)}<span><b>${esc(t('a_' + a.id))}</b><small>${esc(t('ad_' + a.id))}</small></span></li>`; }).join('');
     return `<h4 class="achhead"><span>${esc(t('ag_' + id))}</span>${bar(have.length / Math.max(1, all.length), 'ok')}<small>${have.length} / ${all.length}</small></h4><ul class="ach">${cards}</ul>`;
   }).join('');
-  const aims = `${finaleHtml(c)}${ambitionHtml(c)}${eraHtml(c, fxText)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3><ul class="rows">${list}</ul>`;
+  const aims = `${finaleHtml(c)}${ambitionHtml(c)}${eraHtml(c, fxText)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3>${list ? `<ul class="rows">${list}</ul>` : `<div class="now pic">${artHtml('warplan')}<b>${esc(t('miSoon'))}</b><span class="hint">${esc(t('miSoonText'))}</span></div>`}`;
   const medals = `<h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3>${ach}${hint(c, t('achHint'))}`;
   return { top: '', pages: { saga: sagaHtml(c, (id) => WINDOWS.indexOf(id as WindowId)), aims, path: nationHtml(c), medals } };
 }
@@ -402,14 +402,15 @@ function jumpBar(body: string): string {
 const urgent = (html: string): boolean => /class="(demand|hint (bad|warn))[ "]/.test(html);
 export function windowHtml(id: WindowId, c: WinCtx, want?: PageId): string {
   const raw = BODY[id](c);
-  let body: string, nav: string;
+  let body: string, nav: string, first = true;
   if (typeof raw === 'string') { body = raw; nav = jumpBar(raw); }
   else {
     const list = (Object.keys(raw.pages) as PageId[]).filter((x) => raw.pages[x]), on = pickPage(list, want);
+    first = on === list[0]; // der Einführungssatz gilt dem ganzen Fenster und steht nur vorn
     body = raw.top + (raw.pages[on] ?? '');
     nav = list.length < 2 ? '' : `<nav class="pages">${list.map((x) => `<button data-a="page" data-p="${x}" aria-current="${x === on}">${c.icon(PAGE_ICON[x])}<span>${c.esc(t('pg_' + x))}${x !== on && urgent(raw.pages[x]!) ? '<i class="dot"></i>' : ''}</span></button>`).join('')}</nav>`;
   }
-  return `<h2>${headArt(W_ART[id])}${c.icon(W_ICON[id])}${c.esc(t('w_' + id))}<span class="grow"></span><button data-a="win" data-v="-1" aria-label="${c.esc(t('close'))}">${c.icon('X')}</button></h2>${nav}<div class="winbody w-${id}">${winInfo(id, c.esc, c.icon)}${body}</div>`;
+  return `<h2>${headArt(W_ART[id])}${c.icon(W_ICON[id])}${c.esc(t('w_' + id))}<span class="grow"></span><button data-a="win" data-v="-1" aria-label="${c.esc(t('close'))}">${c.icon('X')}</button></h2>${nav}<div class="winbody w-${id}">${first ? winInfo(id, c.esc, c.icon) : ''}${body}</div>`;
 }
 
 /** Wo wartet etwas auf den Spieler? (Punkt an der Leiste) */
