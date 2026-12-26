@@ -9,6 +9,7 @@ import { bump } from './counters';
 import { GIANT_PAUSE, startGiant } from './giant';
 import { addRelation, defendersOf, linked, relation } from './diplomacy';
 import type { Fx } from './mods';
+import { BOND_REL, BOND_TRUCE, BRAG_STAB, jabAwe, jabEnd, jabStep } from './jab';
 import { quiet } from './pace';
 import { addStab } from './realm';
 import { enemiesOf, hasTruce } from './state';
@@ -35,13 +36,16 @@ export const feudCost = (s: GameState, act: FeudAct): number => (act === 'calm' 
 export const feudOpen = (s: GameState): boolean => !!s.feud && !s.feud.act && s.day <= s.feud.since + FEUD_ASK && s.player >= 0 && s.countries[s.player].alive && !s.exile;
 export const feudBlock = (s: GameState, act: FeudAct): boolean => s.countries[s.player].treasury < feudCost(s, act);
 /** Wie stark der Widersacher den Spieler einschätzt: Wer sichtbar rüstet, wirkt gefährlicher. */
-export const feudBold = (s: GameState, id: number, n: number): number => (s.feud?.foe === id && n === s.player ? bold(s) / (s.feud.act === 'arm' ? FEUD_AWE : 1) : 1);
+export const feudBold = (s: GameState, id: number, n: number): number => (s.feud?.foe === id && n === s.player ? bold(s) / (s.feud.act === 'arm' ? FEUD_AWE : 1) / jabAwe(s) : 1);
 
-function end(s: GameState, how: 'calm' | 'war' | 'stood' | 'off'): void {
+function end(s: GameState, how: 'calm' | 'war' | 'stood' | 'bond' | 'brag' | 'off'): void {
   const { foe } = s.feud!;
   delete s.feud;
   s.feudNext = s.day + lull(s);
-  if (how === 'stood') { s.giantDue = true; addStab(s, s.player, FEUD_STOOD); bump(s, 'feuds'); }
+  if (how === 'stood' || how === 'bond') { addStab(s, s.player, FEUD_STOOD); bump(s, 'feuds'); }
+  if (how === 'bond') { addRelation(s, s.player, foe, BOND_REL); s.truces.push({ a: s.player, b: foe, until: s.day + BOND_TRUCE }); }
+  if (how === 'brag') addStab(s, s.player, BRAG_STAB);
+  if (how === 'stood' || how === 'bond' || how === 'brag') s.giantDue = true;
   if (how !== 'off') s.events.push({ type: 'feud', how, foe });
 }
 /** Wer passt? Ein Land in Reichweite, das den Spieler mit etwas mehr Wagemut angreifen würde. */
@@ -77,7 +81,8 @@ export function feudStep(s: GameState): void {
     else if ((FEUD_LURES as readonly number[]).includes(s.day - x.since)) {
       const by = lureTarget(s);
       if (by >= 0) { s.truces.push({ a: x.foe, b: by, until: s.day + FEUD_DAYS }); s.events.push({ type: 'feud', how: 'lure', foe: x.foe, by }); }
-    } else if (s.day >= x.until && !s.countries[x.foe].plan) end(s, 'stood');
+    } else if (s.day >= x.until && !s.countries[x.foe].plan) { end(s, jabEnd(s)); return; }
+    if (s.feud) jabStep(s);
     return;
   }
   // Nur echte Ruhe zählt: Nach jedem Krieg beginnt die Frist von vorn

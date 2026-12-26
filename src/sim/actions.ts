@@ -113,6 +113,7 @@ import { meetDry } from './dry';
 import { meetGavel } from './gavel';
 import { meetGiant } from './giant';
 import { meetFall } from './fall';
+import { meetJab } from './jab';
 import { meetYoke } from './yoke';
 import { noteLuck, pickLuck } from './luck';
 import { meetCabal } from './cabal';
@@ -124,7 +125,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -389,6 +390,7 @@ export type Command =
   | { t: 'gavel'; act: GavelAct }
   | { t: 'giant'; act: GiantAct }
   | { t: 'fall'; act: FallAct }
+  | { t: 'jab'; tone: JabTone }
   | { t: 'yoke'; act: YokeAct }
   | { t: 'luck'; id: LuckId }
   | { t: 'cabal'; act: CabalAct }
@@ -656,6 +658,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'cabal': return who === s.player && meetCabal(s, cmd.act);
     case 'luck': return who === s.player && pickLuck(s, cmd.id);
     case 'yoke': return who === s.player && meetYoke(s, cmd.act);
+    case 'jab': return who === s.player && meetJab(s, cmd.tone);
     case 'fall': return who === s.player && meetFall(s, cmd.act);
     case 'giant': return who === s.player && meetGiant(s, cmd.act);
     case 'gavel': return who === s.player && meetGavel(s, cmd.act);

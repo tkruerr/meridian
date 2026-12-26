@@ -2435,9 +2435,9 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'polar' && (e.how === 'lost' || e.how === 'fail')) return pair(pic('ice'), t('fv_polar_' + e.how, { c: o.name(e.foe) }), e.how === 'lost' ? globe(s, e.foe, e.foe, true) : { k: 'topic', kind: 'polar' }, t('bl_pl_' + e.how, { c: o.name(e.foe) }), t(`bl_pl_${e.how}_s`, { c: o.name(e.foe) }), 'loss');
   if (e.type === 'league' && e.phase === 'union' && e.by === p) return pair({ k: 'deal', host: land(s, p), guest: land(s, e.country) }, t('fv_union', { c: o.name(e.country) }), pic('parade'), t('bl_union', { c: o.name(e.country) }), t('bl_unionText'), 'triumph');
   if (e.type === 'league' && e.phase === 'found' && leagueOf(s, p) && leagueOf(s, p) === leagueOf(s, e.by)) return pair({ k: 'topic', kind: 'roundtable' }, t('fv_league'), pic('dawn'), t('lgName', { c: o.name(e.by) }), t('bl_league'), 'cheer');
-  if (e.type === 'feud' && (e.how === 'calm' || e.how === 'stood' || (e.how === 'lure' && e.by !== undefined))) {
+  if (e.type === 'feud' && (e.how === 'calm' || e.how === 'stood' || e.how === 'bond' || (e.how === 'lure' && e.by !== undefined))) {
     const n = { c: o.name(e.foe), h: e.by === undefined ? '' : o.name(e.by) }, good = e.how !== 'lure';
-    return pair(e.how === 'calm' ? { k: 'topic', kind: 'shake' } : e.how === 'stood' ? { k: 'leave', guest: land(s, e.foe) } : { k: 'deal', host: land(s, e.foe), guest: land(s, e.by!) }, t('fv_feud_' + e.how, n), e.how === 'calm' ? pic('dawn') : e.how === 'stood' ? stand() : globe(s, e.foe, p), t(`fv_feud_${e.how}_t`, n), t('ev_fe_' + e.how, n), good ? 'cheer' : 'alarm');
+    return pair(e.how === 'calm' || e.how === 'bond' ? { k: 'topic', kind: 'shake' } : e.how === 'stood' ? { k: 'leave', guest: land(s, e.foe) } : { k: 'deal', host: land(s, e.foe), guest: land(s, e.by!) }, t('fv_feud_' + e.how, n), e.how === 'calm' || e.how === 'bond' ? pic('dawn') : e.how === 'stood' ? stand() : globe(s, e.foe, p), t(`fv_feud_${e.how}_t`, n), t('ev_fe_' + e.how, n), good ? 'cheer' : 'alarm');
   }
   if (e.type === 'proxy' && (e.how === 'kept' || e.how === 'broken' || e.how === 'cut')) {
     const n = { c: o.name(e.foe), b: o.name(e.by) };
