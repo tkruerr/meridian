@@ -1,5 +1,70 @@
 [
   {
+    "id": "2026-12-26-packeis",
+    "date": "2026-12-26",
+    "image": "ice",
+    "title": {
+      "de": "Durchs Packeis: Rette ein Forschungsteam",
+      "en": "Through the pack ice: save a research team"
+    },
+    "text": {
+      "de": "Drei Leute sitzen auf treibenden Schollen fest. Dein Eisbrecher rutscht immer weiter, bis ein Eisberg ihn stoppt. Findest du den kurzen Weg zu allen drei Zelten? Jede Karte ist neu, und in der Vitrine wartet ein Pinguin mit rotem Schal.",
+      "en": "Three people are stuck on drifting floes. Your icebreaker slides on until an iceberg stops it. Can you find the short route to all three tents? Every map is new, and a penguin with a red scarf awaits you in the display cabinet."
+    }
+  },
+  {
+    "id": "2026-12-26-spieleabend",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Spieleabend: Vier gewinnt gegen einen Staatsgast",
+      "en": "Game night: four in a row against a guest of state"
+    },
+    "text": {
+      "de": "Ein Nachbar steht mit einem Spiel vor der Tür. Du spielst eine ganze Partie, und dein Gast denkt mit. Wer gewinnt, freut das Land, und wer verliert, gewinnt einen Freund. In der Vitrine ist dafür ein viertes Brett dazugekommen.",
+      "en": "A neighbour is at the door with a board game. You play a full round, and your guest thinks ahead. Winning pleases the country, and losing wins you a friend. The display cabinet has gained a fourth shelf for it."
+    }
+  },
+  {
+    "id": "2026-12-26-schulklasse",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Eine Schulklasse kommt zu Besuch und stellt Fragen",
+      "en": "A school class comes to visit and asks questions"
+    },
+    "text": {
+      "de": "Erkennst du Flaggen, Umrisse und Hauptstädte? Die Fragen passen immer zu der Welt, wie sie in deinem Spiel gerade aussieht. Wer vier richtige Antworten hat, bekommt ein selbst gemaltes Bild.",
+      "en": "Can you recognise flags, outlines and capitals? The questions always match the world as it looks in your game right now. Get all four right and the children paint you a picture."
+    }
+  },
+  {
+    "id": "2026-12-26-flucht",
+    "date": "2026-12-26",
+    "image": "defeat",
+    "title": {
+      "de": "Flucht bei Nacht: Schleich dich ins Exil",
+      "en": "Escape by night: sneak into exile"
+    },
+    "text": {
+      "de": "Fällt dein Land, ist noch nicht Schluss: Du schleichst durch Stadt und Wald bis zur Grenze. Die Wächter leuchten mit Laternen, im Gebüsch bist du sicher. Wer ungesehen ankommt, hat zu Hause mehr Rückhalt.",
+      "en": "When your country falls, it is not over yet: you sneak through the city and the forest to the border. The guards carry lanterns, but the bushes keep you safe. Arrive unseen and you have more support at home."
+    }
+  },
+  {
+    "id": "2026-12-26-zooumzug",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Der Zoo zieht um: Wolf, Ziege und Heu in einem kleinen Boot",
+      "en": "The zoo is moving: wolf, goat and hay in one small boat"
+    },
+    "text": {
+      "de": "Alle müssen über den Fluss, aber es passt immer nur einer ins Boot. Lässt du die Falschen allein, wird genascht. Beim nächsten Mal warten Fuchs, Gans und Körnersack.",
+      "en": "Everyone has to cross the river, but the boat only holds one passenger. Leave the wrong ones alone and somebody starts nibbling. Next time the fox, the goose and a sack of corn are waiting."
+    }
+  },
+  {
     "id": "2026-12-26-inschrift",
     "date": "2026-12-26",
     "image": "dawn",

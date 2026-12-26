@@ -66,6 +66,16 @@ import { VEIL_ROUNDS, VEIL_STAB, veilLand, veilNets, veilOpen } from '../sim/vei
 import { veilSpot } from './veil';
 import { GLYPH_ROUNDS, GLYPH_STAB, glyphOpen, glyphRound } from '../sim/glyph';
 import { glyphSpot } from './glyph';
+import { RAFT_STAB, raftEat, raftHome, raftMove, raftOpen, raftPicks, raftScore } from '../sim/raft';
+import { raftSpot } from './raft';
+import { QUIZ_ASKS, QUIZ_STAB, quizOpen, quizShape } from '../sim/quiz';
+import { quizSpot, type QuizShot } from './quiz';
+import { FOUR_STAB, fourBoard, fourFree, fourOpen, fourOver, fourWon } from '../sim/four';
+import { fourSpot, type FourShot } from './four';
+import { FLOE_STAB, floeMap, floeOpen, floePath, floeScore } from '../sim/floe';
+import { floeSpot, type FloeShot } from './floe';
+import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, type FleeAct } from '../sim/flee';
+import { fleeSpot } from './flee';
 import { coupChance, coupDeal, coupGuard, coupNight, DEAL_STAB, JUNTA_FX } from '../sim/coup';
 import type { PalaceShot } from './palace';
 import type { CoupNight } from '../sim/types';
@@ -1104,6 +1114,115 @@ export const coupFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   yield* coupEnd(o, how === 'deal' ? 'deal' : lost ? 'lost' : 'won');
 })(), true);
 
+// ---------- Durchs Packeis ----------
+export const floeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.floe; if (!x || !floeOpen(s)) return;
+  const c = o.name(x.foe), m = floeMap(x.seed), chap = t('pk_place', { date: o.date() }), on = () => s.floe === x && floeOpen(s), shot = (what: FloeShot['what'], more: Partial<FloeShot> = {}): Shot => ({ k: 'floe', what, seed: x.seed, at: x.at, got: x.got, own: land(s, s.player), foe: land(s, x.foe), ...more }), bits = (g: number) => (g & 1) + ((g >> 1) & 1) + (g >> 2);
+  if (!x.moves) {
+    let go = false;
+    yield { shot: shot('call'), chap, text: t('pk_in', { c }), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Ship', label: t('pk_go'), sub: t('pk_go_s', { a: FLOE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('pk_no'), go: () => o.run({ t: 'floe', dir: -1 }) }] };
+    if (!go) return;
+  }
+  let last: Partial<FloeShot> = {}, text = t(x.moves ? 'pk_next' : 'pk_ask');
+  while (on()) {
+    let dir = -1; const from = x.at, was0 = x.got;
+    yield { shot: shot('sea', { ask: true, ...last }), chap: `${chap}, ${t('pk_trip', { n: x.moves + 1 })}`, text, hint: x.moves ? undefined : { face: castHtml('emil'), text: t('pk_tip') }, picks: [0, 1, 2, 3].filter((d) => floePath(m.ice, from, d).length).map((d): Pick => ({ icon: '', bare: true, spot: floeSpot(floePath(m.ice, from, d)), label: t('pk_d' + d), go: () => { dir = d; } })) };
+    if (dir < 0 || !on()) return;
+    o.run({ t: 'floe', dir }); last = { from, was0, dir }; const more = bits(x.got) - bits(was0), left = 3 - bits(x.got); text = more ? t('pk_got' + Math.min(more, 2), { n: left }) : t('pk_slide' + (x.moves % 3));
+  }
+  const n = floeScore(x.got, x.moves, m.best);
+  yield { shot: shot('sea', last), chap, text: t(x.got === 7 ? 'pk_all' : 'pk_fuel'), sound: x.got === 7 ? 'cheer' : 'note1', ms: 3800 };
+  yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t('pk_sum', { n: x.moves }), text: t('pk_r' + n, { c, a: FLOE_STAB[n], b: m.best }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Spieleabend ----------
+export const fourFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.four; if (!x || !fourOpen(s)) return;
+  const c = o.name(x.foe), f = face(s, x.foe), chap = t('vg_place', { date: o.date() }), on = () => s.four === x && fourOpen(s), shot = (what: FourShot['what'], more: Partial<FourShot> = {}): Shot => ({ k: 'four', what, moves: [...x.moves], own: land(s, s.player), foe: land(s, x.foe), face: f, ...more });
+  if (!x.moves.length) {
+    let go = false;
+    yield { shot: shot('door'), chap, text: t('vg_in', { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('vg_go'), sub: t('vg_go_s', { a: FOUR_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('vg_no'), go: () => o.run({ t: 'four', x: -1 }) }] };
+    if (!go) return;
+  }
+  let drop = 0;
+  while (on()) {
+    const n = x.moves.length; let col = -1;
+    yield { shot: shot('play', { drop }), chap, text: n ? t('vg_say' + ((n >> 1) % 6), { n: f.name }) : t('vg_ask'), hint: n ? undefined : { face: castHtml('emil'), text: t('vg_tip') }, picks: fourFree(fourBoard(x.moves)).map((k): Pick => ({ icon: '', bare: true, spot: fourSpot(k), label: t('vg_col', { n: k + 1 }), go: () => { col = k; } })) };
+    if (col < 0 || !on()) return;
+    o.run({ t: 'four', x: col }); drop = x.moves.length - n;
+  }
+  const how = fourOver(x.moves); if (!how) return;
+  yield { shot: shot('line', { drop, line: fourWon(fourBoard(x.moves)) ?? undefined }), chap, text: t('vg_l_' + how, { n: f.name }), sound: how === 'won' ? 'cheer' : 'note1', ms: 4600 };
+  const n = how === 'won' ? 3 : how === 'draw' ? 2 : 1;
+  yield { shot: shot('end', { n }), chap, title: t('vg_e' + n), text: t('vg_r' + n, { c, n: f.name, a: FOUR_STAB[n] }), sound: n > 2 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Die Schulklasse ----------
+export const quizFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.quiz; if (!x || !quizOpen(s)) return;
+  const chap = t('qz_place', { date: o.date() }), on = () => s.quiz === x && quizOpen(s);
+  if (!x.picks.length) {
+    let go = false;
+    yield { shot: { k: 'quiz', what: 'door' }, chap, text: t('qz_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'GraduationCap', label: t('qz_go'), sub: t('qz_go_s', { a: QUIZ_STAB[QUIZ_ASKS] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('qz_no'), go: () => o.run({ t: 'quiz', pick: -1 }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    const i = x.picks.length, a = x.asks[i], at = s.cities ? cityAt(s, s.countries[a.c].capital) : -1, city = at >= 0 ? s.cities![at][lang()] : o.name(a.c), c = o.name(a.c), who = o.name(a.picks[a.ok]), names = a.picks.map((q) => o.name(q)), part = `${chap}, ${t('qz_part', { n: i + 1, m: x.asks.length })}`; let pick = -1;
+    const base: { k: 'quiz' } & QuizShot = { k: 'quiz', what: 'ask', kind: a.kind, picks: a.picks.map((q) => land(s, q)), names: a.kind === 'flag' ? undefined : names, head: a.kind === 'city' ? city : c, land: land(s, a.c), shape: a.kind === 'shape' ? quizShape(s, a.c) : undefined, ok: a.ok };
+    yield { shot: base, chap: part, text: t('qz_ask_' + a.kind, { c, city }), picks: a.picks.map((_, k): Pick => ({ icon: '', bare: true, spot: quizSpot(k), label: a.kind === 'flag' ? t('qz_pick', { n: k + 1 }) : names[k], go: () => { pick = k; } })) };
+    if (pick < 0 || !on()) return;
+    const good = pick === a.ok; o.run({ t: 'quiz', pick });
+    yield { shot: { ...base, names, pick }, chap: part, text: t(good ? 'qz_ok' + (i % 3) : 'qz_miss') + ' ' + t('qz_fact_' + a.kind, { c, city, who, v: o.fmt(a.kind === 'size' ? s.stats[a.c].area : s.stats[a.c].income) }), sound: good ? 'cheer' : 'note1', ms: 5600 };
+  }
+  if (x.picks.length < x.asks.length) return;
+  const n = x.picks.filter((v, i) => v === x.asks[i].ok).length;
+  yield { shot: { k: 'quiz', what: 'end', n }, chap: t('qz_bye'), title: t('qz_sum', { n, m: x.asks.length }), text: t('qz_r' + n, { a: QUIZ_STAB[n] }), sound: n > 2 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Flucht bei Nacht ----------
+export const fleeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.flee; if (!x || !fleeOpen(s)) return;
+  const place = t('fle_place', { date: o.date() }), on = () => s.flee === x && fleeOpen(s);
+  if (fresh) yield { shot: { k: 'scene', kind: 'defeat' }, text: t('fx_1', { c: o.name(s.player) }), ms: 5200, sound: 'loss' };
+  if (!x.moves) {
+    let go = false;
+    yield { shot: { k: 'flee', what: 'start' }, chap: place, title: fresh ? t('fx_title') : undefined, text: t('fle_in'), picks: [{ icon: 'Footprints', label: t('fle_go'), sub: t('fle_go_s', { a: FLEE_AID[3] }), go: () => { go = true; } }, { icon: 'Truck', cls: 'quiet', label: t('fle_no'), go: () => o.run({ t: 'flee', act: -1 }) }] };
+    if (!go) return;
+  }
+  let first = true, from: number | undefined, home = false;
+  while (on()) {
+    const stage = x.stage, l = fleeLevel(x.seed, stage), at = x.at, step = x.step, base = { k: 'flee', what: 'map', l, stage } as const, chap = `${t('fle_stage' + stage)}, ${t('fle_seen', { n: x.caught, m: FLEE_CAUGHT })}`; let act: FleeAct | '' = '';
+    yield { shot: { ...base, at, from, step, ask: true }, chap, text: t(first ? 'fle_ask' : l.bush.includes(at) ? 'fle_bush' : fleeSeen(l, at, step + 1) ? 'fle_soon' : 'fle_on2'), hint: first ? { face: castHtml('mara'), text: t('fle_tip') } : undefined, picks: fleeMoves(at).map((a): Pick => ({ icon: '', bare: true, spot: fleeSpot(fleeTo(at, a)), label: t('fle_' + a), go: () => { act = a; } })) };
+    if (!act || !on()) return;
+    first = false; const to = fleeTo(at, act), seen = fleeSeen(l, to, step + 1); o.run({ t: 'flee', act }); from = at;
+    if (seen) { yield { shot: { ...base, at: to, from: at, step: step + 1, seen: true }, chap, text: t('fle_oh' + ((x.caught - 1) % FLEE_CAUGHT)), sound: 'alarm', ms: 4600 }; from = undefined; }
+    else if (to === fleeCell(FLEE_W - 1, l.goal)) { home = x.stage >= FLEE_STAGES; yield { shot: { ...base, at: to, from: at, step: step + 1 }, chap, text: t('fle_ok' + stage), sound: 'cheer', ms: 3000 }; from = undefined; }
+  }
+  if (!home && x.caught < FLEE_CAUGHT && x.moves === 0) return;
+  const n = fleeScore(x); yield { shot: { k: 'flee', what: 'end', n }, chap: t('fle_border'), title: t(n ? 'fle_sum' : 'fle_sum0'), text: t('fle_r' + n, { a: FLEE_AID[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Der Zoo zieht um ----------
+export const raftFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.raft; if (!x || !raftOpen(s)) return;
+  const cast = x.cast, place = t('zb_place', { date: o.date() }), on = () => s.raft === x && raftOpen(s);
+  if (!x.trips) {
+    let go = false;
+    yield { shot: { k: 'raft', what: 'start', cast }, chap: place, text: t('zb_in' + cast), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Ship', label: t('zb_go'), sub: t('zb_go_s', { a: RAFT_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('zb_no'), go: () => o.run({ t: 'raft', pick: -1 }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    const side = [...x.side], first = x.trips === 0, chap = `${place}, ${t('zb_trip', { n: x.trips + 1 })}`; let pick = -1;
+    yield { shot: { k: 'raft', what: 'river', cast, side }, chap, text: t(first ? 'zb_ask' : 'zb_next'), hint: first ? { face: castHtml('emil'), text: t('zb_tip') } : undefined, picks: raftPicks(side).map((i): Pick => ({ icon: '', bare: true, spot: raftSpot(i, side[3]), label: i > 2 ? t('zb_alone') : t(`zb_who${cast}_${i}`), go: () => { pick = i; } })) };
+    if (pick < 0 || !on()) return;
+    const next = raftMove(side, pick), eat = raftEat(next); o.run({ t: 'raft', pick });
+    yield { shot: { k: 'raft', what: 'river', cast, side, go: pick }, chap, text: t(pick > 2 ? 'zb_row' : `zb_go${cast}_${pick}`), sound: 'note0', ms: 2300 };
+    if (eat >= 0) yield { shot: { k: 'raft', what: 'river', cast, side: next, eat }, chap, text: t(`zb_eat${cast}_${eat}`), sound: 'note1', ms: 5200 };
+  }
+  const home = raftHome(x.side), n = raftScore(home, x.trips, x.oops); if (s.raft === x || (!home && x.trips === 0)) return;
+  yield { shot: { k: 'raft', what: 'end', cast, n: Math.max(1, n) }, chap: t('zb_zoo'), title: t('zb_sum', { n: x.trips }), text: t('zb_r' + n, { a: RAFT_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
 // ---------- Die alte Inschrift ----------
 export const glyphFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.glyph; if (!x || !glyphOpen(s)) return;
@@ -1554,6 +1673,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: globe(s, p, p, true), title: t('fg_title'), text: t('fg_2', { c: o.name(p) }), ms: 5200, sound: 'triumph' };
     yield* farewell(o);
   })());
+  if (e.type === 'exile' && e.what === 'start' && s.flee) return fleeFilm(o, true);
   if (e.type === 'exile' && e.what === 'start') return reel((function* (): Script {
     yield { shot: { k: 'scene', kind: 'defeat' }, text: t('fx_1', { c: o.name(p) }), ms: 4600, sound: 'loss' };
     yield { shot: { k: 'leave', guest: land(s, p) }, title: t('fx_title'), text: t('fx_2'), ms: 5600 };

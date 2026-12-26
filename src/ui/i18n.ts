@@ -96,7 +96,7 @@ export const de = {
   unrestCalm: 'Noch unruhig, eingegliedert am {{date}}. Bis dahin kann es sich erheben, der Eroberer wird aber vorher gewarnt.',
   ev_revolt: '{{c}} erhebt sich gegen {{from}} und kämpft um seine Freiheit',
   armyList: 'Deine Armeen ({{n}})', as_battle: 'im Kampf', as_retreat: 'Rückzug', as_siege: 'belagert', as_moving: 'unterwegs', as_idle: 'bereit', sea: 'auf See',
-  situation: 'Lage', sit_besieged: 'Deine Hauptstadt wird belagert.', sit_broke: 'Die Kasse ist leer: Truppen desertieren.', sit_loss: 'Du verlierst {{v}} Gold am Tag.', sit_upkeep: 'Dein Heer frisst {{pct}} % deines Einkommens. Im Frieden spart die Kaserne viel Unterhalt.',
+  situation: 'Lage', sit_besieged: 'Deine Hauptstadt wird belagert. Hilft niemand, fällt sie in etwa {{n}}.', sit_atGates: 'Feinde stehen vor deiner Hauptstadt. Halte Truppen dort, sonst beginnt die Belagerung.', sit_broke: 'Die Kasse ist leer: Truppen desertieren.', sit_loss: 'Du verlierst {{v}} Gold am Tag.', sit_upkeep: 'Dein Heer frisst {{pct}} % deines Einkommens. Im Frieden spart die Kaserne viel Unterhalt.',
   sit_threat: 'Bedrohung {{n}} von {{max}}: Nachbarn denken an eine Koalition.', sit_weary: 'Kriegsmüdigkeit {{n}} %: Frieden oder „Moral stärken“.',
   sit_tribute: '{{c}} fordert Tribut, Antwort bis {{date}}.', sit_vassal: '{{c}} kann unterworfen werden.', sit_annex: '{{c}} kann eingegliedert werden.',
   sit_target: 'Vorschlag: {{c}} grenzt an dich und ist samt Verbündeten klar schwächer als du. Ein guter Gegner.', sit_partner: 'Vorschlag: {{c}} würde ein Bündnis mit dir eingehen.',
@@ -288,7 +288,7 @@ const en: typeof de = {
   unrestCalm: 'Still restless, integrated on {{date}}. Until then it may rise up, but the conqueror gets a warning first.',
   ev_revolt: '{{c}} rises against {{from}} and fights for its freedom',
   armyList: 'Your armies ({{n}})', as_battle: 'in battle', as_retreat: 'retreating', as_siege: 'besieging', as_moving: 'moving', as_idle: 'ready', sea: 'at sea',
-  situation: 'Situation', sit_besieged: 'Your capital is under siege.', sit_broke: 'The treasury is empty: troops are deserting.', sit_loss: 'You lose {{v}} gold a day.', sit_upkeep: 'Your army eats {{pct}}% of your income. In peace, sending armies to barracks saves a lot of upkeep.',
+  situation: 'Situation', sit_besieged: 'Your capital is under siege. Without help it falls in about {{n}}.', sit_atGates: 'Enemies stand before your capital. Keep troops there, or the siege begins.', sit_broke: 'The treasury is empty: troops are deserting.', sit_loss: 'You lose {{v}} gold a day.', sit_upkeep: 'Your army eats {{pct}}% of your income. In peace, sending armies to barracks saves a lot of upkeep.',
   sit_threat: 'Threat {{n}} of {{max}}: neighbours are thinking of a coalition.', sit_weary: 'War weariness {{n}}%: make peace or rally the people.',
   sit_tribute: '{{c}} demands tribute, answer by {{date}}.', sit_vassal: '{{c}} can be made a vassal.', sit_annex: '{{c}} can be annexed.',
   sit_target: 'Suggestion: {{c}} borders you and is clearly weaker than you, even with its allies. A good opponent.', sit_partner: 'Suggestion: {{c}} would agree to an alliance with you.',
@@ -415,11 +415,11 @@ export const t = (k: string, o?: Record<string, unknown>): string => {
   if (LONG.test(x)) x = longDays(x);
   return o && i18next.language !== 'en' ? withArticles(x) : x;
 };
-/** „268 Tage“ kann sich niemand vorstellen: Ab vier Monaten nennt der Text Monate oder Jahre. „50 von 365 Tagen“ bleibt, damit beide Zahlen dieselbe Einheit haben. */
+/** „268 Tage“ kann sich niemand vorstellen: Ab drei Monaten nennt der Text Monate oder Jahre. „50 von 365 Tagen“ bleibt, damit beide Zahlen dieselbe Einheit haben. */
 const LONG = /\d\d[ \u00a0](?:Tage|days)/;
 export const longDays = (x: string): string => x.replace(/(\d[ \u00a0]?(?:von|bis|of|to|\/|–)[ \u00a0])?([−+-]?)(\d[\d.,]*)[ \u00a0](Tagen?|days)(?![\wäöüß])/g, (all, pair: string | undefined, sign: string, num: string, unit: string) => {
   const n = /^\d+$|^\d{1,3}([.,]\d{3})+$/.test(num) ? Number(num.replace(/[.,]/g, '')) : 0;
-  return pair || n < 120 ? all : sign + span(n, unit === 'Tagen');
+  return pair || n < 90 ? all : sign + span(n, unit === 'Tagen');
 });
 /** Prozentzeichen hinter einer Zahl: im Deutschen mit festem Abstand, im Englischen ohne. */
 export const percent = (): string => (i18next.language === 'en' ? '%' : '\u00a0%');

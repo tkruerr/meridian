@@ -2,8 +2,8 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, atWar, createGame, tick } from '../src/sim';
-import { bestGuard, bestStrike } from '../src/ui/tactics';
+import { applyCommand, atWar, createGame, siegeDays, tick } from '../src/sim';
+import { bestGuard, bestStrike, siegeLeft } from '../src/ui/tactics';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 it('Angriffe und Hilfe lassen sich ausführen', () => {
@@ -30,4 +30,15 @@ it('Angriffe und Hilfe lassen sich ausführen', () => {
   expect(guards).toBeGreaterThan(0);
   applyCommand(s, p, { t: 'standing', mode: 'guard' });
   expect(bestGuard(s)).toBeNull(); // sie verteidigen schon von selbst
+});
+
+it('Schätzt, wann die belagerte Hauptstadt fällt', () => {
+  const scn = buildScenario(read('modern'), read('modern-extras')), s = createGame(scn, 3), id = (x: string) => s.countries.findIndex((c) => c.tag === x), p = (s.player = id('DEU')), e = id('POL');
+  s.wars.push({ a: e, b: p, start: 0 } as (typeof s.wars)[number]);
+  const a = s.armies.find((x) => x.owner === e && (x.kind ?? 'inf') === 'inf')!;
+  a.cell = s.countries[p].capital + 1;
+  expect(siegeLeft(s, p)).toBe(-1); // steht davor, belagert noch nicht
+  a.siege = 10; const first = siegeLeft(s, p);
+  expect(first).toBeGreaterThan(0); expect(first).toBeLessThanOrEqual(siegeDays(s, p));
+  a.siege = 20; expect(siegeLeft(s, p)).toBeLessThan(first);
 });
