@@ -37,9 +37,16 @@ npm run data:fetch && npm run data:build   # Weltdaten neu bauen (optional)
 | Pause, Tempo | Leertaste, 1–4 |
 | Abwählen, zurück zur Übersicht | Esc (zweimal) |
 | Stumm | M |
+| Spielhilfe | ? |
 | Vollbild | F (in der Windows-App auch F11) |
 
 ## So funktioniert das Spiel
+
+### Einführung und Spielhilfe
+
+Beim ersten Spiel führen dich Otto, Mara und Emil in sieben Handgriffen durch die Grundlagen: Armee wählen, losschicken, Zeit starten und anhalten, forschen, bauen, ein Nachbarland ansehen. Die passende Stelle leuchtet, und weiter geht es, sobald du es getan hast. Jeder Schritt lässt sich überspringen, die ganze Einführung jederzeit beenden.
+
+Das Fragezeichen oben (Taste ?) öffnet die Spielhilfe mit Suche. Sie erklärt jedes Thema kurz und springt mit „Zeig es mir“ an die richtige Stelle. Solange sie offen ist, steht die Zeit. Ist ein Fenster offen, zeigt sie gleich das passende Thema, und gepunktet unterstrichene Begriffe im Länderblatt führen direkt zur Erklärung. Neue Themen kommen in `src/ui/help.ts`, die Schritte der Einführung stehen in `src/ui/coach.ts`.
 
 ### Bedienung und Übersicht
 
