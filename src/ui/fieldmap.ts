@@ -11,7 +11,7 @@ const cache = new Map<string, string>();
 function keep(key: string, draw: () => HTMLCanvasElement): string {
   const old = cache.get(key);
   if (old) return old;
-  const url = draw().toDataURL('image/webp', 0.92);
+  const url = draw().toDataURL('image/jpeg', 0.94);
   if (cache.size > 7) cache.delete(cache.keys().next().value!);
   cache.set(key, url);
   return url;

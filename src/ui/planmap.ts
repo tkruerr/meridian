@@ -81,7 +81,7 @@ export function landMap(s: GameState, foe: number, gain: number[], loss: number[
     if (hit || big) label(g, c[lang], x, y > ph - 56 ? y - 20 : y + 44, hit ? 38 : 33);
   }
   edge(g, ph);
-  const url = cv.toDataURL('image/webp', 0.92);
+  const url = cv.toDataURL('image/jpeg', 0.94);
   if (landCache.size > 5) landCache.delete(landCache.keys().next().value!);
   landCache.set(key, url);
   return url;
@@ -119,6 +119,6 @@ export function planMap(s: GameState, foe: number, name: string): string {
   // Stempel
   const word = t(x?.out ? 'wp_stamp_out' : 'wp_stamp').toUpperCase(), right = tx < PW / 2; g.save(); g.translate(right ? PW - 110 : 110, 44); g.rotate(-0.1); g.font = '700 30px "Barlow Semi Condensed", sans-serif'; const tw = g.measureText(word).width + 26; g.globalAlpha = 0.8; g.strokeStyle = RED; g.fillStyle = RED; g.lineWidth = 3.5; g.strokeRect(-tw / 2, -21, tw, 42); g.fillText(word, 0, 11); g.restore();
   edge(g, PH);
-  last = { key, url: cv.toDataURL('image/webp', 0.92) };
+  last = { key, url: cv.toDataURL('image/jpeg', 0.94) };
   return last.url;
 }
