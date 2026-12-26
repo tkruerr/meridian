@@ -64,6 +64,8 @@ import { COIN_BAGS, COIN_STAB, COIN_WEIGHS, coinFake, coinLeft, coinOpen } from 
 import { coinSpot, type CoinShot } from './coin';
 import { VEIL_ROUNDS, VEIL_STAB, veilLand, veilNets, veilOpen } from '../sim/veil';
 import { veilSpot } from './veil';
+import { GLYPH_ROUNDS, GLYPH_STAB, glyphOpen, glyphRound } from '../sim/glyph';
+import { glyphSpot } from './glyph';
 import { coupChance, coupDeal, coupGuard, coupNight, DEAL_STAB, JUNTA_FX } from '../sim/coup';
 import type { PalaceShot } from './palace';
 import type { CoupNight } from '../sim/types';
@@ -1100,6 +1102,28 @@ export const coupFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   const was = s.junta; o.run({ t: 'coup', act: how }); const lost = s.junta !== undefined && s.junta !== was;
   if (how !== 'deal') { const text = t('pun_' + how); yield { shot: pic(how), chap, text, ms: long(text) + 900, sound: how === 'radio' ? 'flash' : 'jet' }; const turn = t(`pun_${how}_${lost ? 'bad' : 'ok'}`); yield { shot: how === 'guard' ? { k: 'palace', what: 'guard', color, turn: lost ? 'bad' : 'ok' } : pic(lost ? 'radio' : 'crowd'), chap, text: turn, ms: long(turn), sound: lost ? 'alarm' : 'cheer' }; }
   yield* coupEnd(o, how === 'deal' ? 'deal' : lost ? 'lost' : 'won');
+})(), true);
+
+// ---------- Die alte Inschrift ----------
+export const glyphFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.glyph; if (!x || !glyphOpen(s)) return;
+  const chap = t('gy_place', { date: o.date() }), on = () => s.glyph === x && glyphOpen(s);
+  if (!x.picks.length) {
+    let go = false;
+    yield { shot: { k: 'glyph', what: 'dig' }, chap, text: t('gy_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Search', label: t('gy_go'), sub: t('gy_go_s', { a: GLYPH_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('gy_no'), go: () => o.run({ t: 'glyph', pick: -1 }) }] };
+    if (!go) return;
+  }
+  let first = true;
+  while (on()) {
+    const i = x.picks.length, r = glyphRound(x.seed, i), rev = i === GLYPH_ROUNDS - 1, part = `${chap}, ${t('gy_part', { n: i + 1, m: GLYPH_ROUNDS })}`; let pick = -1;
+    yield { shot: { k: 'glyph', what: 'wall', r, rev }, chap: part, text: t('gy_ask' + i), hint: first ? { face: castHtml('mara'), text: t('gy_tip') } : undefined, picks: r.picks.map((_, k): Pick => ({ icon: '', bare: true, spot: glyphSpot(k), label: t('gy_pick', { n: k + 1 }), go: () => { pick = k; } })) };
+    if (pick < 0 || !on()) return;
+    first = false; const good = pick === r.ok; o.run({ t: 'glyph', pick });
+    yield { shot: { k: 'glyph', what: 'wall', r, rev, pick }, chap: part, text: t(good ? 'gy_ok' + i : 'gy_miss'), sound: good ? 'cheer' : 'note1', ms: good ? 3600 : 5200 };
+  }
+  if (x.picks.length < GLYPH_ROUNDS) return;
+  const n = x.picks.filter((v, i) => v === glyphRound(x.seed, i).ok).length;
+  yield { shot: { k: 'glyph', what: 'gate', n: Math.max(1, n) }, chap, title: t('gy_sum'), text: t('gy_r' + n, { a: GLYPH_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Tarnnetze ----------
