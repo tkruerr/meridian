@@ -1,5 +1,6 @@
 // Weltrat: Alle anderthalb Jahre stimmen alle Länder über einen Antrag ab. Beschlüsse gelten anderthalb Jahre.
 
+import { jitter } from './pace';
 import { THREAT_NOTICE } from './balance';
 import { bump } from './counters';
 import { addRelation, relation } from './diplomacy';
@@ -67,7 +68,7 @@ export function lobby(s: GameState): boolean {
 }
 function open(s: GameState, kind: MotionKind, target: number): void {
   s.council = { kind, target, until: s.day + VOTE_DAYS };
-  s.nextMotion = s.day + COUNCIL_GAP;
+  s.nextMotion = s.day + COUNCIL_GAP - jitter(s, 1, 100);
   s.events.push({ type: 'motion', kind, target });
 }
 export function canPropose(s: GameState, c: number, kind: MotionKind, target: number): boolean {
@@ -115,7 +116,8 @@ export function councilStep(s: GameState): void {
     delete s.council;
     return;
   }
-  if (s.day < (s.nextMotion ?? COUNCIL_FIRST)) return;
+  s.nextMotion ??= COUNCIL_FIRST - jitter(s, 1, 110); // beim ersten Aufruf der Partie
+  if (s.day < s.nextMotion) return;
   const active = new Set((s.resolutions ?? []).map((r) => r.kind));
   const pool = MOTIONS.filter((k) => !active.has(k));
   let kind = pool[Math.floor(rand(s) * pool.length)] ?? 'aid', target = -1;

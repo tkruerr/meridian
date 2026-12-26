@@ -1,6 +1,7 @@
 // Krieg an mehreren Fronten (nur Spieler): Kämpfen mehrere Gegner gemeinsam gegen ihn, lässt sich der unwilligste
 // herausbrechen: mit Gold sofort, mit Gerüchten vielleicht, mit einem schnellen Sieg im Feld aus eigener Kraft.
 
+import { jitter } from './pace';
 import { aiAcceptsPeace, makePeace } from './actions';
 import { bump } from './counters';
 import { addRelation, allied, breakAlliance, relation } from './diplomacy';
@@ -84,6 +85,6 @@ export function wedgeStep(s: GameState): void {
   const x = pick(s);
   if (!x) return;
   s.wedge = { ...x, until: s.day + WEDGE_ASK };
-  s.wedgeNext = s.day + WEDGE_REST;
+  s.wedgeNext = s.day + WEDGE_REST + jitter(s, 4, 80);
   s.events.push({ type: 'wedge', how: 'start', ...x });
 }

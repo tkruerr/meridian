@@ -8,6 +8,12 @@ import type { GameEvent, GameState } from './types';
 export const ASK_GAPS = [40, 20, 12] as const, ASK_IDLES = [110, 60, 50] as const, IDLE_PULL = 60;
 const rate = (s: GameState): 0 | 1 | 2 => s.settings.asks ?? 1;
 
+/** Tage Spiel um einen festen Abstand, je Partie anders und ohne Zufallsstrom: Sonst kommt alles nach dem Kalender. */
+export function jitter(s: GameState, key: number, span: number): number {
+  let h = Math.imul(s.day + key * 7919, 0x9e3779b1) ^ Math.imul((s.relSeed ?? 0) + key, 0xc2b2ae35);
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca77);
+  return ((h ^ (h >>> 13)) >>> 0) % (span + 1);
+}
 export function asks(e: GameEvent, p: number, s?: GameState): boolean {
   switch (e.type) {
     case 'dilemma': case 'motion': return true;

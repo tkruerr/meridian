@@ -1,6 +1,7 @@
 // Stadt in Gefahr (nur Spieler): Steht ein feindliches Heer vor einer eigenen Großstadt, die niemand verteidigt, bleibt
 // kurz Zeit für eine Entscheidung: Entsatz schicken, eine Bürgerwehr aufstellen oder räumen und retten, was zu retten ist.
 
+import { jitter } from './pace';
 import { moveArmies, recruitCost } from './actions';
 import { ARMY_SIZE } from './balance';
 import { citiesOf, damageCity } from './cities';
@@ -39,7 +40,7 @@ export function perilStep(s: GameState): void {
     const cell = s.cities![city].cell, foes = near(s, cell);
     if (!foes.length || held(s, cell)) continue;
     s.peril = { city, foe: foes[0].owner, until: s.day + PERIL_DAYS };
-    s.perilNext = s.day + PERIL_REST;
+    s.perilNext = s.day + PERIL_REST + jitter(s, 3, 60);
     s.events.push({ type: 'peril', how: 'start', city, foe: foes[0].owner });
     return;
   }
