@@ -2,33 +2,46 @@
 // Liegt außerhalb von #ui, damit der Neuaufbau der Oberfläche die Szene nicht unterbricht.
 
 import { Scene, type SceneKind } from '../render/scenes';
+import { enqueue, readMs } from './notices';
 
 export interface Bulletin { scene: SceneKind; title: string; text: string; flags: string; bad: boolean }
-const SHOW_MS = 7500;
 
 const el = Object.assign(document.createElement('div'), { className: 'bulletin', hidden: true });
 el.setAttribute('role', 'status');
 const queue: Bulletin[] = [];
-let raf = 0, until = 0, scene: Scene | null = null;
+let raf = 0, left = 0, over = false, scene: Scene | null = null;
 
-export function mountBulletin(closeLabel: () => string, closeIcon: string): void {
+export function mountBulletin(closeLabel: () => string, closeIcon: string, nextLabel: (n: number) => string): void {
   document.body.append(el);
-  el.addEventListener('click', () => next());
+  // Nur die Knöpfe schließen: Ein Klick, der eigentlich der Karte galt, soll keine Meldung kosten
+  el.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button');
+    if (b?.dataset.b === 'all') clearBulletins(); else if (b) next();
+  });
+  // Wer mit der Maus darauf bleibt, liest noch
+  el.addEventListener('pointerenter', (e) => { over = e.pointerType === 'mouse'; });
+  el.addEventListener('pointerleave', () => { over = false; });
   el.dataset.icon = closeIcon;
   label = closeLabel;
+  more = nextLabel;
 }
-let label = () => '';
+let label = () => '', more = (_n: number) => '';
 
 /** hold: solange true, bleibt die Meldung stehen (das Spiel ist angehalten). */
 let hold = () => false;
 export const bulletinHold = (f: () => boolean) => { hold = f; };
 
 export function showBulletin(b: Bulletin): void {
-  if (queue.length >= 3) return; // in einem Weltkrieg nicht mit Meldungen überhäufen
-  queue.push(b);
-  if (el.hidden) next();
+  enqueue(queue, b);
+  if (el.hidden) next(); else syncMore();
 }
 export function clearBulletins(): void { queue.length = 0; next(); }
+
+/** „Weiter (2)“ zeigt, dass noch etwas kommt. */
+function syncMore(): void {
+  const b = el.querySelector<HTMLButtonElement>('.more');
+  if (b) { b.hidden = !queue.length; b.textContent = more(queue.length); }
+}
 
 function next(): void {
   cancelAnimationFrame(raf);
@@ -37,24 +50,28 @@ function next(): void {
   scene = null;
   if (!b) return;
   el.className = `bulletin${b.bad ? ' badnews' : ''}`;
-  el.innerHTML = `<canvas></canvas><div><span class="flags">${b.flags}</span><h2></h2><p></p></div><button></button>`;
+  el.innerHTML = `<canvas></canvas><div><span class="flags">${b.flags}</span><h2></h2><p></p></div><button data-b="all"></button><button class="more"></button><i class="time"></i>`;
   el.querySelector('h2')!.textContent = b.title;
   el.querySelector('p')!.textContent = b.text;
+  syncMore();
+  const bar = el.querySelector<HTMLElement>('.time')!, total = readMs(b);
   const x = el.querySelector('button')!;
   x.innerHTML = el.dataset.icon ?? ''; x.setAttribute('aria-label', label());
   const cv = el.querySelector('canvas')!, k = Math.min(2, window.devicePixelRatio || 1), c = cv.getContext('2d')!;
   const t0 = performance.now(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  until = t0 + SHOW_MS;
-  let last = 0;
+  left = total;
+  let last = 0, before = t0;
   const loop = (now: number) => {
-    if (hold()) until = Math.max(until, now + 2500);
-    if (now > until) { next(); return; }
+    const w = cv.clientWidth, h = cv.clientHeight, dt = Math.min(250, Math.max(0, now - before));
+    before = now;
+    // Die Uhr steht, solange das Spiel angehalten ist, jemand darauf zeigt oder ein Fenster die Meldung verdeckt
+    if (!hold() && !over && w && h && getComputedStyle(el).visibility !== 'hidden') left -= dt;
+    if (left <= 0) { next(); return; }
     raf = requestAnimationFrame(loop);
-    // Solange ein Fenster die Meldung verdeckt, hat sie keine Größe: Sie wartet und zeichnet erst danach
-    const w = cv.clientWidth, h = cv.clientHeight;
-    if (!w || !h) { until = Math.max(until, now + SHOW_MS); return; }
+    if (!w || !h) return;
     if (now - last < 30 || (still && last)) return;
     last = now;
+    bar.style.transform = `scaleX(${left / total})`;
     if (!scene) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); scene = new Scene(b.scene, w, h, k, 0.8, 0.72); }
     c.setTransform(k, 0, 0, k, 0, 0);
     scene.draw(c, 5 + (now - t0) / 1000);
