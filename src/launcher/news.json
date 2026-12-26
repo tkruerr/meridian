@@ -481,6 +481,19 @@
     }
   },
   {
+    "id": "2026-12-26-startkasse",
+    "date": "2026-12-26",
+    "image": "port",
+    "title": {
+      "de": "Mehr Gold zum Start",
+      "en": "More gold at the start"
+    },
+    "text": {
+      "de": "Bisher war dein ganzes Heer vom ersten Tag an wach und fraß in manchen Ländern das ganze Einkommen auf. Jetzt ruht zum Start ein Teil in der Kaserne, so wie bei den anderen Ländern. Spanien und Saudi-Arabien behalten dadurch rund dreimal so viel. Auf Wunsch kümmert sich dein Außenminister nun auch um Durchfahrten und Briefe. Und vergrößerte Bedienelemente passen wieder auf jeden Bildschirm.",
+      "en": "Until now your whole army was awake from day one and ate up the entire income of some countries. Now part of it starts in barracks, just like in other countries. Spain and Saudi Arabia keep about three times as much. If you like, your foreign minister now also handles passage requests and letters. And enlarged controls fit every screen again."
+    }
+  },
+  {
     "id": "2026-12-26-durchfahrt",
     "date": "2026-12-26",
     "image": "sea",

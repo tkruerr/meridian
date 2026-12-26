@@ -43,6 +43,7 @@ import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
 import { bestBuild, bestPact, bestTarget, goAhead, shielded, friendSteps, mateDue, neighborRisk } from './sim';
 import { canAskMore, ripePeace } from './ui/harvest';
 import { bestGuard, bestStrike, type Move } from './ui/tactics';
+import { campAtStart } from './sim';
 import { bestSpend, buyRemedy, calmRemedy, mineBlock, mineCost, mineRemedy, purseRemedy, shortages, supplyRatio } from './sim';
 import { ERA_TOP, eraCounsel, lobbyCounsel, tally, techCounsel, voteCounsel } from './sim';
 import { ambitionStride, armCounsel, shutOff, calmCells, takeable, threatAfter, nationCounsel, nationStepDef } from './sim';
@@ -302,16 +303,20 @@ const UI_SCALES = [0.9, 1, 1.15, 1.3, 1.5];
 /** Wie oft die Partie etwas fragt: 0 selten, 1 normal, 2 oft. */
 let askRate: 0 | 1 | 2 = (() => { try { const v = Number(localStorage.getItem('meridian.asks') ?? 1); return v === 0 || v === 2 ? v : 1; } catch { return 1; } })();
 let uiScale = (() => { try { const v = Number(localStorage.getItem('meridian.uiScale')); return UI_SCALES.includes(v) ? v : 1; } catch { return 1; } })();
+/** Größer geht es auf diesem Bildschirm nicht: Sonst passen Karten und ihre Antworten nicht mehr aufs Handy. */
+const uiCap = () => Math.max(1, UI_SCALES.filter((v) => v <= Math.min(innerWidth / (innerWidth <= 640 ? 335 : 900), innerHeight / 340)).pop() ?? 1);
+let uiz = uiScale; // die wirklich benutzte Größe
 function applyUiScale() {
-  document.documentElement.style.setProperty('--uiz', String(uiScale));
   fitTop();
   topH = -1; // neu messen
 }
 /** Vergrößerte Bedienelemente brauchen die zweizeilige Kopfleiste und den flachen Startbildschirm früher, als es das Fenster allein verrät. */
 function fitTop() {
+  uiz = Math.min(uiScale, uiCap());
+  document.documentElement.style.setProperty('--uiz', String(uiz));
   const c = document.documentElement.classList, wide = innerWidth > 640 && innerHeight > 500;
-  c.toggle('tight', wide && innerWidth / uiScale <= 1100);
-  c.toggle('low', wide && innerHeight / uiScale <= 700);
+  c.toggle('tight', wide && innerWidth / uiz <= 1200);
+  c.toggle('low', wide && innerHeight / uiz <= 700);
 }
 addEventListener('resize', fitTop);
 let introOpen = false; // die Einführung zum Mitmachen läuft (ui/coach.ts)
@@ -1652,7 +1657,7 @@ function act(a: string, v: number) {
       break;
     case 'play':
       if (startMode !== 'modern') { s = createGame(scn, (Date.now() % 1e9) | 0, { mode: startMode }); day.drop(); view.invalidate(); }
-      s.player = v; s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.aiSkill = skill; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; if (!introSeen()) startCoach(); view.invalidate(); focusCountry(v); playOpening(); break;
+      s.player = v; campAtStart(s); s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.aiSkill = skill; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; if (!introSeen()) startCoach(); view.invalidate(); focusCountry(v); playOpening(); break;
     case 'watch': s.player = -1; started = true; speed = 1; render(); view.showWorld(); break;
     case 'harvest': // Verhandlungstisch mit dem besten Paket; das Angebot des Gegners macht dafür Platz
       if (s.yieldAsk?.from === v) deck.postpone();
@@ -2062,7 +2067,7 @@ addEventListener('resize', () => syncTopHeight());
 function syncTopHeight() {
   const top = ui.querySelector('.top');
   // gemessen in Bildschirmpixeln; die Panels liegen im skalierten #ui, also zurückrechnen
-  const h = top ? Math.round(top.getBoundingClientRect().bottom / uiScale) + 10 : 64;
+  const h = top ? Math.round(top.getBoundingClientRect().bottom / uiz) + 10 : 64;
   if (h !== topH) { topH = h; document.documentElement.style.setProperty('--topH', h + 'px'); }
 }
 
@@ -2102,7 +2107,7 @@ function renderSound() {
     <p class="hint">${esc(t('soundHint'))}</p>
     <div class="row"><button data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button></div>
     <h3>${esc(t('uiScale'))}</h3>
-    <div class="row">${UI_SCALES.map((v) => `<button data-a="uiScale" data-v="${v}" aria-pressed="${v === uiScale}">${Math.round(v * 100)}${percent()}</button>`).join('')}</div>
+    <div class="row">${UI_SCALES.filter((v) => v <= uiCap()).map((v) => `<button data-a="uiScale" data-v="${v}" aria-pressed="${v === uiz}">${Math.round(v * 100)}${percent()}</button>`).join('')}</div>
     <h3>${esc(t('gfx'))}</h3>
     <div class="row">${GFX_MODES.map((m) => `<button data-a="gfx" data-v="${m}" aria-pressed="${m === gfxMode()}">${esc(t('gfx_' + m))}</button>`).join('')}</div>
     ${gfxMode() === 'auto' && gfxLevel() < 2 ? `<p class="hint">${esc(t('gfxReduced'))}</p>` : ''}

@@ -10,6 +10,9 @@ import { applyCommand, canInvest, canRally, investCost, rallyCost, type Command 
 import { bestBuild, bestPact, neighborRisk } from './advice';
 import { afterBlock, afterCost, afterOpen } from './aftermath';
 import { answerGold, answerOpen, answersFor } from './answer';
+import { ferryOpen } from './ferry';
+import { MAIL_TASTE, mailOpen } from './post';
+import { styleOf } from './ai-style';
 import { bubbleOpen, guardCost } from './bubble';
 import { affairOpen } from './cabinet';
 import { captiveBlock, captiveOpen, payCost } from './captive';
@@ -35,7 +38,7 @@ import type { DeputyArea, GameEvent, GameState } from './types';
 import { mottoOpen } from './year';
 
 export const AREAS: readonly DeputyArea[] = ['eco', 'science', 'home', 'army', 'abroad'];
-export const DEPUTY_LOG = 8, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2;
+export const DEPUTY_LOG = 8, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2, MAIL_WAIT = 20;
 type Pick = [act: string, cmd: Command | null];
 
 const has = (s: GameState, cost: number): boolean => cost <= 0 || s.countries[s.player].treasury - cost >= DEPUTY_RESERVE * Math.max(0.05, s.stats[s.player].income);
@@ -68,6 +71,10 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     const v = s.council && !s.council.vote ? voteCounsel(s) : null;
     if (v) yield ['council', [[v.yes ? 'yes' : 'no', { t: 'vote', yes: v.yes }]], 'm_' + s.council!.kind, s.council!.target];
     if (courtOpen(s)) yield ['stray', [...when(has(s, courtCost(s, 'feast')), 'feast', { t: 'stray', act: 'feast' }), ['ban', { t: 'stray', act: 'ban' }]]];
+    if (ferryOpen(s)) yield ['ferry', [['fee', { t: 'ferry', act: 'fee' }]], undefined, s.ferry!.who];
+    // Post beantwortet das Amt erst, wenn sie eine Weile liegt: Die frechen Antworten bleiben dem Spieler
+    const l = mailOpen(s).find((x) => s.day - x.day >= MAIL_WAIT);
+    if (l) yield ['mail', [['done', { t: 'mail', id: l.id, ans: MAIL_TASTE[styleOf(s, l.c)].warm >= MAIL_TASTE[styleOf(s, l.c)].cool ? 'warm' : 'cool' }]], undefined, l.c];
     if (mateDue(s)) yield ['mate', when(has(s, s.mate!.due!.gold), 'pay', { t: 'mate', act: 'pay' })];
   } else if (area === 'army') {
     const a = promotion(s), l = loreDue(s), c = captiveOpen(s);

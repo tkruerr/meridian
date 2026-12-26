@@ -917,7 +917,7 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 .titled .sound{top:20px;max-height:calc(100dvh/var(--uiz,1) - 40px)}
 /* Offene Einstellungen haben Vorrang vor dem Ereignisbild */
 body:has(.sound:not([hidden])) .bulletin{visibility:hidden}
-.tight .top .who{flex:1}.tight .top{flex-wrap:wrap;padding-top:6px;padding-bottom:4px}.tight .top .stats{order:5;flex:1 1 100%;margin-left:-6px}
+.top .who{min-width:0}@media (min-width:641px){.top .stat{flex:none}.top .stats{flex:1 0 auto}.tight .top .stats{flex:1 1 100%}}.tight .top .who{flex:1}.tight .top{flex-wrap:wrap;padding-top:6px;padding-bottom:4px}.tight .top .stats{order:5;flex:1 1 100%;margin-left:-6px}
 /* Wenig Höhe, auch durch vergrößerte Bedienelemente: Startbildschirm flacher, „Erste Schritte“ rollt und der Startknopf bleibt sichtbar */
 .title{justify-content:safe center;overflow-y:auto;scrollbar-width:none}
 /* Hochkant steht das Menü unten auf dem dunklen Verlauf, das Bild bleibt oben frei */
