@@ -18,7 +18,7 @@ export const DILEMMA_KINDS = ['harvest', 'refugees', 'festival', 'reform', 'inci
 export type DilemmaKind = (typeof DILEMMA_KINDS)[number];
 export interface Dilemma { kind: string; other: number; until: number }
 
-export const DILEMMA_FIRST = 45; // erste Entscheidung nach so vielen Tagen
+export const DILEMMA_FIRST = 30; // erste Entscheidung nach so vielen Tagen
 export const DILEMMA_GAP = 110; // dann alle 110 bis 170 Tage
 export const DILEMMA_SPREAD = 60;
 export const OWN_SHARE = 0.7; // so oft wird eine Entscheidung mit offenem drittem Weg vorgezogen
@@ -26,6 +26,8 @@ export const LAGE_SHARE = 0.5; // so oft kommt eine Entscheidung zur Lage des La
 const SEEN_MAX = 20; // so viele andere Entscheidungen liegen mindestens zwischen zwei gleichen (mit kleinem Vorrat weniger)
 export const DILEMMA_DAYS = 45; // so lange bleibt sie offen, dann gilt die zweite Wahl
 
+/** Jede Partie stellt andere Fragen, auch mit demselben Land. */
+const salt = (s: GameState): number => s.player + ((s.relSeed ?? 0) % 9973) * 31;
 function hash(a: number, b: number): number {
   let h = (a * 374761393 + b * 668265263) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -62,30 +64,30 @@ function neighbour(s: GameState, p: number, r: number, peaceful: boolean, who?: 
 const LAND_ONLY = ['town', 'dam', 'border', 'incident']; // davon kann ein Inselland mit seinem Nachbarn jenseits des Meeres nichts erzählen
 /** Meist kommt eine Frage, auf die das Land eine eigene Antwort hat (third.ts), wenn eine zur Auswahl steht. */
 function own<T extends { kind: string }>(s: GameState, list: T[]): T[] {
-  if (hash(s.day + 11, s.player + 29) >= OWN_SHARE) return list;
+  if (hash(s.day + 11, salt(s) + 29) >= OWN_SHARE) return list;
   const mine = list.filter((d) => thirdOpen(s, d.kind));
   return mine.length ? mine : list;
 }
 function pick(s: GameState): Dilemma | null {
   const p = s.player, k = s.countries[p];
-  const r = hash(s.day, p + 7), r2 = hash(s.day + 1, p + 11);
+  const r = hash(s.day, salt(s) + 7), r2 = hash(s.day + 1, salt(s) + 11);
   const ok: DilemmaKind[] = ['harvest', 'refugees'];
   if ((k.weary ?? 0) >= 0.1 || k.threat >= 15) ok.push('festival');
   if (s.armies.some((a) => a.owner === p)) ok.push('reform');
   const other = neighbour(s, p, r2, false);
   const sea = other >= 0 && !!s.cities && !borderLand(s, p, other).length, fits = (x: { kind: string }) => !sea || !LAND_ONLY.includes(x.kind);
   if (other >= 0) ok.push(...(sea ? [] : (['incident'] as const)), 'trade');
-  if (s.cities && hash(s.day + 5, p + 17) < STORY_SHARE) {
+  if (s.cities && hash(s.day + 5, salt(s) + 17) < STORY_SHARE) {
     const st = openStory(s, r, other >= 0, fits);
     if (st) return { kind: st.kind, other: st.other ? other : -1, until: s.day + DILEMMA_DAYS };
   }
-  if (s.cities && hash(s.day + 8, p + 19) < LAGE_SHARE) {
+  if (s.cities && hash(s.day + 8, salt(s) + 19) < LAGE_SHARE) {
     // Passend zur Lage des Landes; jede kommt erst wieder, wenn der Vorrat durch ist
     const list = LAGE.filter((d) => !s.seen?.includes(d.kind) && (!d.when || d.when(s, p))).map((d) => ({ kind: d.kind, other: d.other ? neighbour(s, p, r2, false, d.who) : -2 })).filter((d) => d.other !== -1);
     if (list.length) { const l = own(s, list), x = l[Math.floor(r * l.length)]; return { kind: x.kind, other: Math.max(-1, x.other), until: s.day + DILEMMA_DAYS }; }
   }
   const fresh = ok.filter((x) => !s.seen?.includes(x));
-  if (s.cities && (hash(s.day + 2, p + 13) < 0.8 || !fresh.length)) {
+  if (s.cities && (hash(s.day + 2, salt(s) + 13) < 0.8 || !fresh.length)) {
     const every = MORE_DILEMMAS.filter((d) => (!d.other || other >= 0) && fits(d) && (!d.when || d.when(s, p))), unseen = every.filter((d) => !s.seen?.includes(d.kind)), more = unseen.length ? own(s, unseen) : every.sort((x, y) => s.seen!.lastIndexOf(x.kind) - s.seen!.lastIndexOf(y.kind)).slice(0, 5);
     const m = more[Math.floor(r * more.length)];
     return { kind: m.kind, other: m.other ? other : -1, until: s.day + DILEMMA_DAYS };
@@ -121,7 +123,7 @@ export function dilemmaStep(s: GameState): void {
   }
   // Nach langer Ruhe im Frieden kommt die nächste Entscheidung früher
   if (s.day < s.nextDilemma - (s.cities && idle(s) && !enemiesOf(s, p).length ? IDLE_PULL : 0)) return;
-  s.nextDilemma = s.day + DILEMMA_GAP + Math.floor(hash(s.day, p + 3) * DILEMMA_SPREAD);
+  s.nextDilemma = s.day + DILEMMA_GAP + Math.floor(hash(s.day, salt(s) + 3) * DILEMMA_SPREAD);
   const d = pick(s);
   if (!d) return;
   s.dilemma = d;
@@ -161,7 +163,7 @@ export function resolveDilemma(s: GameState, opt: number): boolean {
   }
   if (opt === 2) bump(s, 'thirds');
   delete s.dilemma;
-  planSequel(s, d.kind, opt, d.other, hash(s.day + 3, p + 23));
+  planSequel(s, d.kind, opt, d.other, hash(s.day + 3, salt(s) + 23));
   s.events.push({ type: 'dilemmaDone', kind: d.kind, opt, other: d.other });
   return true;
 }

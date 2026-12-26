@@ -221,6 +221,19 @@
     }
   },
   {
+    "id": "2026-12-26-antritt",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Dein erster Tag am Pult",
+      "en": "Your first day at the lectern"
+    },
+    "text": {
+      "de": "In der ersten Woche hältst du jetzt deine Antrittsrede. Danach geht es schneller los: Die erste Entscheidung kommt schon nach einem Monat statt nach zwei. Und jede neue Partie stellt dir andere Fragen, auch wenn du dasselbe Land wieder spielst.",
+      "en": "You now give your inaugural speech in the first week. After that, things get going faster: the first decision comes after one month instead of two. And every new game asks you different questions, even if you play the same country again."
+    }
+  },
+  {
     "id": "2026-12-26-wendungen",
     "date": "2026-12-26",
     "image": "parade",
