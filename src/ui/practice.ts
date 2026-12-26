@@ -52,6 +52,7 @@ import { cellDistance } from '../sim/grid';
 import { atWar, enemiesOf } from '../sim/state';
 import type { GameEvent, GameState } from '../sim/types';
 import { make } from './art';
+import { dayId, daySeed } from '../sim/daily';
 import type { Beat, Film } from './cinema';
 import { agentFilm, bandFilm, blazeFilm, fakeFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, questPic, sweepFilm, coinFilm, veilFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, ratFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, feastFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, outageFilm, plotFilm, type Studio } from './films';
 import { FilmSet, type Shot } from './filmset';
@@ -274,33 +275,68 @@ function note(id: DrillId, n: number): boolean {
 }
 const row = (n: number): string => '★'.repeat(Math.max(0, n)) + '☆'.repeat(3 - Math.max(0, n));
 
+/** Eine Runde in einer Kopie der Partie; `mark` sagt, wo man ist */
+function round(o: Studio, id: DrillId, n: number, mark: string): { next: () => Beat | null; last: () => Beat | null; score: () => number } {
+  const events: GameEvent[] = [], c = structuredClone(o.s()), p = c.player; let last: Beat | null = null; c.day = Math.max(1, c.day) + (n % 300); c.countries[p].treasury = Math.max(1e4, c.countries[p].treasury);
+  for (const k of ['kick', 'photo', 'crest', 'museum', 'town', 'salvo', 'shred', 'coon', 'train', 'boat', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'veil', 'glyph', 'raft', 'flee', 'quiz', 'four', 'floe', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'blaze', 'outage', 'feast', 'cipher', 'convoy', 'mole', 'plot', 'captives', 'forge', 'beach', 'space', 'polar', 'exile', 'vote'] as const) delete c[k];
+  const grade: Grade = DRILLS[id].set(c, rival(c), n); c.events.length = 0;
+  const run = (cmd: Command): void => { applyCommand(c, p, cmd); for (const e of c.events.splice(0)) { events.push(e); noteOutcome(e); } };
+  const film = DRILLS[id].film({ ...o, press: undefined, win: undefined, past: undefined, heard: undefined, s: () => c, run }, false);
+  return { next: () => { const b = film.next(); if (!b) return null; last = b; return { ...b, chap: b.chap ? `${mark} · ${b.chap}` : mark }; }, last: () => last, score: () => Math.max(0, Math.min(3, grade(events))) };
+}
 /** Ein Abenteuer zum Üben; am Ende gibt es Sterne und die Frage nach einer weiteren Runde. */
 export function practiceFilm(o: Studio, id: DrillId, seed = () => Math.floor(Math.random() * 1e6), noted: () => void = () => {}): Film {
-  let inner: Film, grade: Grade, last: Beat | null = null, over = false, again = false; const events: GameEvent[] = [];
-  const start = () => {
-    const n = seed(), c = structuredClone(o.s()), p = c.player; events.length = 0; c.day = Math.max(1, c.day) + (n % 300); c.countries[p].treasury = Math.max(1e4, c.countries[p].treasury);
-    for (const k of ['kick', 'photo', 'crest', 'museum', 'town', 'salvo', 'shred', 'coon', 'train', 'boat', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'blaze', 'outage', 'feast', 'cipher', 'convoy', 'mole', 'plot', 'captives', 'forge', 'beach', 'space', 'polar', 'exile', 'vote'] as const) delete c[k];
-    grade = DRILLS[id].set(c, rival(c), n); c.events.length = 0;
-    const run = (cmd: Command): void => { applyCommand(c, p, cmd); for (const e of c.events.splice(0)) { events.push(e); noteOutcome(e); } };
-    inner = DRILLS[id].film({ ...o, press: undefined, win: undefined, past: undefined, heard: undefined, s: () => c, run }, false);
-  };
-  start();
+  let r = round(o, id, seed(), t('prc_tag')), over = false, again = false;
   return {
     playable: true,
     next: () => {
-      if (over) { if (!again) return null; over = again = false; start(); }
-      const b = inner.next();
-      if (b) { last = b; return { ...b, chap: b.chap ? `${t('prc_tag')} · ${b.chap}` : t('prc_tag') }; }
-      over = true; if (!last) return null;
-      const n = Math.max(0, Math.min(3, grade(events))), top = note(id, n); noted();
+      if (over) { if (!again) return null; over = again = false; r = round(o, id, seed(), t('prc_tag')); }
+      const b = r.next(); if (b) return b;
+      over = true; const last = r.last(); if (!last) return null;
+      const n = r.score(), top = note(id, n); noted();
       return { shot: last.shot, chap: t('prc_tag'), title: row(n), text: t('prc_n' + n) + (top && n ? ' ' + t('prc_top') : ''), sound: n === 3 ? 'triumph' : n ? 'cheer' : 'notify', picks: [{ icon: 'RefreshCw', label: t('prc_again'), go: () => { again = true; } }, { icon: 'Check', cls: 'quiet', label: t('prc_done'), go: () => {} }] };
     },
   };
+}
+
+// ---------- Fünf Abenteuer hintereinander ----------
+export const TOUR_LEN = 5;
+const TOUR_KEY = 'meridian.tour';
+/** day: Tag der letzten Tagesrunde und ihr bestes Ergebnis, top: beste Runde überhaupt, runs: beendete Runden */
+interface TourBook { day?: string; score?: number; top?: number; runs?: number }
+let tour: TourBook = (() => { try { return JSON.parse(localStorage.getItem(TOUR_KEY) || '{}'); } catch { return {}; } })();
+export const tourBook = (): Readonly<TourBook> => tour;
+/** Fünf verschiedene Abenteuer aus einem Zufallswert */
+export function tourIds(seed: number): DrillId[] { const l: DrillId[] = [...DRILL_IDS], out: DrillId[] = []; let h = (seed ^ 0x2f6e2b1) >>> 0; while (out.length < TOUR_LEN) { h = (Math.imul(h ^ (h >>> 15), 0x9e3779b1) + 0x6d2b79f5) >>> 0; out.push(...l.splice((h >>> 8) % l.length, 1)); } return out; }
+/** Tagesrunde: für alle am selben Datum dieselben fünf Abenteuer */
+export const tourToday = (now = new Date()): string => dayId(now);
+/** day: Tagesrunde dieses Datums, sonst eine zufällige Runde */
+export function tourFilm(o: Studio, seed: number, day?: string, noted: () => void = () => {}): Film {
+  const ids = tourIds(seed), names = ids.map((id) => t('prc_' + id)), got: number[] = [], sum = () => got.reduce((a, b) => a + b, 0), chap = t(day ? 'tour_day' : 'tour_free'), board = (now = -1): Shot => ({ k: 'tour', names, got: [...got], now });
+  const film = (function* (): Generator<Beat, void, undefined> {
+    let stop = false;
+    for (let i = 0; i < TOUR_LEN; i++) {
+      const mark = t('tour_mark', { n: i + 1, m: TOUR_LEN });
+      yield { shot: board(i), chap, text: `${i ? t('tour_n' + got[i - 1], { n: sum() }) : t('tour_in')} ${t(i === TOUR_LEN - 1 ? 'tour_last' : 'tour_next', { what: names[i] })}`, sound: i ? (got[i - 1] === 3 ? 'triumph' : got[i - 1] ? 'cheer' : 'notify') : 'curtain', picks: [{ icon: 'Play', label: t('tour_go'), sub: t(`prc_${ids[i]}_s`), go: () => {} }, { icon: 'X', cls: 'quiet', label: t('tour_stop'), go: () => { stop = true; } }] };
+      if (stop) return;
+      const r = round(o, ids[i], (seed + i * 7919) % 1e6, mark); for (let b = r.next(); b; b = r.next()) yield b;
+      got.push(r.score()); note(ids[i], got[i]); noted();
+    }
+    const n = sum(), top = n > (tour.top ?? 4), again = day && tour.day === day ? tour.score ?? 0 : 0;
+    tour = { ...tour, runs: (tour.runs ?? 0) + 1, top: Math.max(n, tour.top ?? 0), ...(day ? { day, score: Math.max(n, again) } : {}) }; try { localStorage.setItem(TOUR_KEY, JSON.stringify(tour)); } catch { /* egal */ } noted();
+    yield { shot: board(TOUR_LEN), chap, title: t('tour_sum', { n, m: TOUR_LEN * 3 }), text: t(n >= 13 ? 'tour_r3' : n >= 9 ? 'tour_r2' : n >= 5 ? 'tour_r1' : 'tour_r0') + (top ? ' ' + t('tour_top') : ''), sound: n >= 9 ? 'triumph' : 'cheer' };
+  })();
+  return { playable: true, next: () => film.next().value ?? null };
+}
+/** Knöpfe für Tagesrunde und Zufallsrunde */
+function tourHtml(c: WinCtx): string {
+  const { esc } = c, day = tourToday(), did = tour.day === day, ids = tourIds(daySeed(day));
+  return `<div class="tourbar"><button data-a="tour" data-v="1">${c.icon('Trophy')}<span><b>${esc(t('tour_day'))}</b><small>${esc(did ? t('tour_did', { n: tour.score ?? 0, m: TOUR_LEN * 3 }) : ids.map((id) => t('prc_' + id)).join(', '))}</small></span></button><button data-a="tour" data-v="0">${c.icon('Play')}<span><b>${esc(t('tour_free'))}</b><small>${esc(tour.top !== undefined ? t('tour_best', { n: tour.top, m: TOUR_LEN * 3 }) : t('tour_free_s'))}</small></span></button></div>`;
 }
 let painter: FilmSet | null = null;
 const thumb = (s: GameState, id: DrillId): string => { const p = own(s).tag, w = 264, h = 150, k = 2; return make(`prc-${id}-${p}-${rival(s)}`, w, h, k, (c) => { (painter ??= new FilmSet()).paint(c, DRILLS[id].pic(s), { w, h, k, talk: false, t: 2.4, b: id === 'kick' ? 0.92 : 1, still: false }); painter.clear(); }, true); };
 export function practiceHtml(c: WinCtx): string {
   const { s, esc } = c; if (!s.cities || s.player < 0 || s.exile || !s.countries[s.player]?.alive) return '';
   const sum = DRILL_IDS.reduce((n, id) => n + Math.max(0, stars(id)), 0);
-  return `${vitrineHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p><div class="drills">${DRILL_IDS.map((id, i) => `<button data-a="drill" data-v="${i}"><img alt="" src="${thumb(s, id)}"><b>${esc(t('prc_' + id))}</b><small>${esc(t('prc_' + id + '_s'))}</small><i aria-label="${esc(t('prc_star', { n: Math.max(0, stars(id)) }))}" class="${stars(id) > 0 ? 'on' : ''}">${stars(id) < 0 ? esc(t('prc_new')) : row(stars(id))}</i></button>`).join('')}</div>`;
+  return `${vitrineHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p>${tourHtml(c)}<div class="drills">${DRILL_IDS.map((id, i) => `<button data-a="drill" data-v="${i}"><img alt="" src="${thumb(s, id)}"><b>${esc(t('prc_' + id))}</b><small>${esc(t('prc_' + id + '_s'))}</small><i aria-label="${esc(t('prc_star', { n: Math.max(0, stars(id)) }))}" class="${stars(id) > 0 ? 'on' : ''}">${stars(id) < 0 ? esc(t('prc_new')) : row(stars(id))}</i></button>`).join('')}</div>`;
 }

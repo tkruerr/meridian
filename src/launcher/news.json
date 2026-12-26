@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-tagesrunde",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Tagesrunde: Fünf Abenteuer hintereinander",
+      "en": "Daily round: five adventures in a row"
+    },
+    "text": {
+      "de": "Im Abenteuerbuch wartet jeden Tag eine neue Runde mit fünf Abenteuern, für alle die gleichen. Jedes bringt bis zu drei Sterne. Wer mehr will, startet eine Zufallsrunde und jagt die eigene Bestleistung.",
+      "en": "Every day the adventure book has a new round of five adventures, the same for everyone. Each is worth up to three stars. If you want more, start a random round and chase your own best result."
+    }
+  },
+  {
     "id": "2026-12-26-packeis",
     "date": "2026-12-26",
     "image": "ice",
