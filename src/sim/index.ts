@@ -88,6 +88,8 @@ export * from './train';
 export * from './boat';
 export * from './dog';
 export * from './sock';
+export * from './lamp';
+export * from './quest';
 export * from './cogs';
 export * from './summit';
 export * from './vassal';

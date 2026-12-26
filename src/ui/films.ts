@@ -54,6 +54,10 @@ import { DOG_CELLS, DOG_STAB, DOG_W, dogFar, dogMaybe, dogOpen, dogStars } from 
 import { dogCell, type DogShot } from './dog';
 import { SOCK_DOORS, SOCK_MAX, SOCK_PAIRS, SOCK_STAB, sockOpen, sockStars } from '../sim/sock';
 import { sockDoor, type SockShot } from './sock';
+import { LAMP_ROUNDS, LAMP_SPARE, LAMP_STAB, LAMP_W, lampFix, lampOpen, lampRay, lampStars, lampTurn } from '../sim/lamp';
+import { lampCell, type LampShot } from './lamp';
+import { QUEST_HINTS, QUEST_STAB, QUEST_STOPS, questGold, questOpen, questShape, questStars } from '../sim/quest';
+import { questWide, type QuestShot } from './quest';
 import { COG_N, COG_R, COG_STAB, cogOpen, cogOrder, cogPay, cogStars } from '../sim/cogs';
 import { cogSpot, type CogShot } from './cogs';
 import { KEEP_IDS, KEEP_STAB } from '../sim/vitrine';
@@ -426,7 +430,7 @@ export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 function* farewell(o: Studio): Script {
   const s = o.s(), have = KEEP_IDS.filter((id) => s.keeps?.[id] !== undefined), n = have.length, late = [...have].sort((a, b) => s.keeps![b]! - s.keeps![a]!), chap = t('kp_fest', { date: o.date() });
   const ms = (x: string): number => Math.max(5200, x.length * 62);
-  if (n) { const text = t(n > 2 ? 'kp_fest_3' : 'kp_fest_1', { x: keepName(late[0]), y: n > 2 ? keepName(late[1]) : '', z: n > 2 ? keepName(late[2]) : '' }); yield { shot: { k: 'floats', have, color: land(s, s.player).color }, chap, title: t('kp_fest_t'), text, ms: ms(text), sound: 'triumph' }; }
+  if (n) { const text = t(n > 2 ? 'kp_fest_3' : 'kp_fest_1', { x: keepName(late[0]), y: n > 2 ? keepName(late[1]) : '', z: n > 2 ? keepName(late[2]) : '' }); yield { shot: { k: 'floats', have: late, color: land(s, s.player).color }, chap, title: t('kp_fest_t'), text, ms: ms(text), sound: 'triumph' }; }
   const bye = t('kp_bye', { d: Math.round(s.day), c: s.cities?.filter((x) => s.owner[x.cell] === s.player).length ?? 0, n, m: KEEP_IDS.length });
   yield { shot: { k: 'vitrine', have, color: land(s, s.player).color }, chap, title: t('kp_bye_t'), text: bye, ms: ms(bye), sound: 'cheer' };
 }
@@ -1020,6 +1024,56 @@ export const sockFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   yield { shot: shot({ what: 'end', n }), chap: t('sck_pitch'), title: t('sck_sum'), text: t('sck_r' + n, { a: SOCK_STAB[n], n: x.tries }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
+// ---------- Leuchtturm im Sturm ----------
+export const lampFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.lamp; if (!x || !lampOpen(s)) return;
+  const chap = t('lmp_place', { date: o.date() }), on = () => s.lamp === x && lampOpen(s), shot = (y: Partial<LampShot> = {}): Shot => ({ k: 'lamp', what: 'sea', sea: [...x.sea], row: x.row, saved: Math.min(x.round, LAMP_ROUNDS - 1), color: land(s, s.player).color, ...y });
+  if (!x.turns && !x.round) {
+    let go = false;
+    yield { shot: shot(), chap, text: t('lmp_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Lightbulb', label: t('lmp_go'), sub: t('lmp_go_s', { a: LAMP_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('lmp_no'), go: () => o.run({ t: 'lamp', at: -1 }) }] };
+    if (!go) return;
+  }
+  let first = true, last: number | undefined;
+  while (on()) {
+    let at = -1; const round = x.round, left = x.best + LAMP_SPARE - x.turns;
+    yield { shot: shot({ turn: last }), chap: `${chap}, ${t('lmp_ship', { n: round + 1, m: LAMP_ROUNDS })}`, text: t(last === undefined ? (first ? 'lmp_look' : 'lmp_new' + round) : left < 4 ? 'lmp_late' : 'lmp_next', { n: left }), hint: first ? { face: castHtml('otto'), text: t('lmp_tip') } : undefined, picks: x.sea.flatMap((v, k): Pick[] => (v === 1 || v === 2 ? [{ icon: '', bare: true, spot: lampCell(k), label: t('lmp_f', { r: Math.floor(k / LAMP_W) + 1, n: (k % LAMP_W) + 1 }), go: () => { at = k; } }] : [])) };
+    if (at < 0 || !on()) return;
+    first = false; last = at; const sea = lampTurn(x.sea, [at]), row = x.row; o.run({ t: 'lamp', at }); if (x.round === round) continue;
+    const hit = lampRay({ sea, row }).hit; last = undefined;
+    if (!hit) yield { shot: shot({ sea, row, turn: at, saved: round }), chap, text: t('lmp_help'), sound: 'note1', ms: 2800 };
+    yield { shot: shot({ sea: hit ? sea : lampTurn(sea, lampFix({ sea, row }) ?? []), row, turn: at, saved: round }), chap, text: t('lmp_hit' + round), sound: 'cheer', ms: 3000 };
+  }
+  if (x.round < LAMP_ROUNDS) return;
+  const n = lampStars(x.over);
+  yield { shot: shot({ what: 'end', n }), chap: t('lmp_port'), title: t('lmp_sum'), text: t('lmp_r' + n, { a: LAMP_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Die alte Schatzkarte ----------
+export function questPic(s: GameState, c: number, at: number, y: Partial<QuestShot> = {}): Shot { return { k: 'quest', what: 'map', shape: questShape(s, c), wide: questWide(Math.floor(s.countries[c].capital / s.W), s.H), at, ...y }; }
+export const questFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.quest; if (!x || !questOpen(s)) return;
+  const chap = t('qst_place', { date: o.date() }), on = () => s.quest === x && questOpen(s);
+  if (!x.at && !x.faults) {
+    let go = false;
+    yield { shot: { k: 'quest', what: 'map', shape: [], wide: 1, at: 0 }, chap, text: t('qst_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'MapPin', label: t('qst_go'), sub: t('qst_go_s', { a: QUEST_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('qst_no'), go: () => o.run({ t: 'quest', pick: -1 }) }] };
+    if (!go) return;
+  }
+  let first = true, wrong = -1, from = x.at ? x.stops[x.at - 1].c : s.player;
+  while (on()) {
+    let act = -1; const at = x.at, { c, opts } = x.stops[at], near = s.stats[c].neighbors.filter((k) => s.countries[k].alive).slice(0, 3).map((k) => o.name(k)), city = capital(o, c);
+    const clues = [t('qst_h1', { k: t('cont_' + s.countries[c].continent), l: city.slice(0, 1).toUpperCase(), n: city.length }), t(near.length ? 'qst_h2' : 'qst_h2_sea', { x: near.join(', ') })].slice(0, x.hint).join(' ');
+    yield { shot: questPic(s, c, at), chap: `${chap}, ${t('qst_note', { n: at + 1, m: QUEST_STOPS })}`, text: `${wrong < 0 ? t('qst_ask' + at) : t('qst_bad', { c: o.name(wrong) })}${clues ? ' ' + clues : ''}`, hint: first ? { face: castHtml('emil'), text: t('qst_tip') } : undefined, picks: [...opts.map((k): Pick => ({ icon: '', svg: flagHtml(s.countries[k]), label: o.name(k), off: x.bad.includes(k), go: () => { act = k; } })), { icon: 'Lightbulb', cls: 'quiet', label: t('qst_hint'), sub: t('qst_hint_s', { n: QUEST_HINTS - x.hint }), off: x.hint >= QUEST_HINTS, go: () => { act = -2; } }] };
+    if (act === -1 || !on()) return;
+    first = false; o.run({ t: 'quest', pick: act }); wrong = act >= 0 && act !== c ? act : -1; if (act !== c) continue;
+    yield { shot: questPic(s, c, at, { fill: s.countries[c].color }), chap, text: `${o.name(c)}! ${t('qst_ok' + at)}`, sound: 'cheer', ms: 2800 };
+    yield { shot: globe(s, from, c), chap: t('qst_trip'), text: t('qst_fly' + at, { x: city }), ms: 4600 };
+    from = c;
+  }
+  if (x.at < QUEST_STOPS) return;
+  const n = questStars(x.faults);
+  yield { shot: { k: 'quest', what: 'end', shape: [], wide: 1, at: QUEST_STOPS, n }, chap: t('qst_beach'), title: t('qst_sum'), text: t('qst_r' + n, { a: QUEST_STAB[n], g: o.fmt(questGold(s, n)) }), sound: 'triumph' };
+})(), true);
+
 // ---------- Stadtplanung ----------
 export const townFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.town; if (!x || !townOpen(s)) return;
@@ -1483,6 +1537,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   }
   if (e.type === 'keep' && e.mark) { const shot: Shot = { k: 'vitrine', have: KEEP_IDS.filter((id) => s.keeps?.[id] !== undefined), fresh: e.id, color: land(s, p).color }; return reel((function* (): Script {
     yield { shot, chap: t('kp_hall', { date: o.date() }), title: t('kp_open'), text: t(e.n === KEEP_IDS.length ? 'kp_mfull' : 'kp_mark', { x: keepName(e.id), n: e.n, a: KEEP_STAB, g: o.fmt(e.gold) }), sound: 'cheer' };
+    if (e.n === KEEP_IDS.length) yield { shot: { k: 'floats', have: KEEP_IDS.filter((id) => s.keeps?.[id] !== undefined).sort((x, y) => s.keeps![y]! - s.keeps![x]!), color: land(s, p).color }, chap: t('kp_fest', { date: o.date() }), title: t('kp_fest_t'), text: t('kp_fest_all'), sound: 'triumph' };
   })()); }
   if (e.type === 'fame') return pair({ k: 'topic', kind: 'headline' }, t('fv_fame' + e.lvl), stand(), t('fa_' + e.id), t('ev_fame' + e.lvl, { n: t('fa_' + e.id) }), 'cheer');
   if (e.type === 'nation' && e.crown) return pair({ k: 'topic', kind: 'crown' }, t('fv_crown'), stand(), t('nw_' + e.id), t('fv_crown_s'), 'triumph');
@@ -1490,6 +1545,18 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'road' && e.how === 'goal' && !s.train) return pair({ k: 'topic', kind: 'train' }, t('fv_road'), globe(s, p, e.c), t('fv_road_t'), t('ev_rd_goal', { c: o.name(e.c) }), 'triumph');
   if (e.type === 'lore' && e.how === 'great') return pair({ k: 'topic', kind: 'march' }, t('fv_lore'), pic('parade'), loreName(s, e), t('fv_lore_s'), 'triumph');
   if (e.type === 'freed' && e.by === p && s.countries[e.country].alive) return pair({ k: 'topic', kind: 'homecoming' }, t('fv_freed'), { k: 'podium', host: land(s, e.country), crowd: 98, war: false }, t('fv_freed_t', { c: o.name(e.country) }), t('fv_freed_s'), 'cheer');
+  if (e.type === 'callToArms' && e.helps === p && e.ally !== p) return pair({ k: 'topic', kind: 'order_war' }, t('fmo_help'), globe(s, e.ally, p), t('fmo_help_t', { c: o.name(e.ally) }), t('fmo_help_s'), 'triumph', 'cheer');
+  if (e.type === 'coalition' && e.against === p) return pair({ k: 'topic', kind: 'order_pact' }, t('fmo_coal'), globe(s, e.country, p), t('fmo_coal_t'), t('fmo_coal_s'), 'war', 'alarm');
+  if (e.type === 'wall' && e.how === 'broken') return pair({ k: 'topic', kind: 'wall' }, t('fmo_wall'), pic('defeat'), t('fmo_wall_t'), t('fmo_wall_s'), 'loss', 'battle');
+  if (e.type === 'golden' && (e.how === 'won' || e.how === 'lost')) return e.how === 'won' ? pair({ k: 'topic', kind: 'golden' }, t('fmo_gold'), stand(), t('fmo_gold_t'), t('fmo_gold_s'), 'triumph', 'cheer') : pair({ k: 'topic', kind: 'golden' }, t('fmo_gone'), pic('winter'), t('fmo_gone_t'), t('fmo_gone_s'), undefined, 'loss');
+  // Umsturz: Der Ausgang bekommt eine Szene, die Karten dazwischen erzählt upset.ts
+  if (e.type === 'upset' && (e.how === 'lost' || e.how === 'friend' || e.how === 'free' || e.how === 'lord')) { const how = e.how, color = s.countries[e.foe].color, city = capital(o, e.foe); return reel((function* (): Script {
+    const say = (id: string): { text: string; ms: number } => { const text = t(id, { c: o.name(e.foe), x: city }); return { text, ms: long(text) }; };
+    yield { shot: { k: 'coup', what: how === 'lost' ? 'quiet' : 'march', color }, chap: t('fum_place', { x: city }), ...say(how === 'lost' ? 'fum_lost' : 'fum_night'), sound: how === 'lost' ? 'loss' : 'curtain' };
+    if (how === 'lost') { yield { shot: { k: 'topic', kind: 'headline' }, title: t('fum_lost_t'), ...say('fum_lost2') }; return; }
+    yield { shot: { k: 'leave', guest: land(s, e.foe) }, ...say('fum_flee') };
+    yield { shot: how === 'free' ? { k: 'topic', kind: 'ballot' } : { k: 'podium', host: land(s, e.foe), crowd: how === 'friend' ? 92 : 60, war: false }, title: t(`fum_${how}_t`), ...say('fum_' + how), sound: 'cheer' };
+  })()); }
   if (e.type === 'exile' && e.what === 'back') return reel((function* (): Script {
     yield { shot: { k: 'scene', kind: 'dawn' }, text: t('fx_back', { c: o.name(p) }), ms: 4200 };
     yield { shot: { k: 'podium', host: land(s, p), crowd: 100, war: false }, title: t('bl_back'), text: t('fx_back2'), ms: 5200, sound: 'cheer' };

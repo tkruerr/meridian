@@ -43,7 +43,7 @@ import { restHtml } from './rest';
 import { bubbleHtml } from './bubble';
 import { goldenHtml } from './golden';
 import { upsetHtml } from './upset';
-import { coupHtml } from './coup';
+import { coupHtml } from './putsch';
 import { captiveRows } from './captive';
 import { t, percent, span } from './i18n';
 import { fitting, targetRow } from './targets';

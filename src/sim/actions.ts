@@ -157,6 +157,8 @@ import { trainMove } from './train';
 import { boatGo } from './boat';
 import { dogGo } from './dog';
 import { sockGo } from './sock';
+import { lampGo } from './lamp';
+import { questGo } from './quest';
 import { cogPut } from './cogs';
 import { kickAt } from './kick';
 import { cipherSkip, cipherTry } from './cipher';
@@ -262,6 +264,8 @@ export type Command =
   | { t: 'tvduel'; pick: number } // Nummer der Antwort, -1 gehen
   | { t: 'lander'; at: number } // Zug 0 bis 8, -1 Bordcomputer
   | { t: 'cogs'; at: number } // Zahnrad 0 bis 5, -1 Werkstatt
+  | { t: 'quest'; pick: number } // Land, -1 weglegen, -2 Hinweis
+  | { t: 'lamp'; at: number } // Feld eines Spiegels, -1 Küstenwache
   | { t: 'sock'; at: number } // Tür 0 bis 11, -1 Zeugwart
   | { t: 'dog'; at: number } // Feld 0 bis 31, -1 Bergwacht
   | { t: 'boat'; at: number } // Haus 0 bis 4, -1 Feuerwehr
@@ -423,6 +427,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'tvduel': return who === s.player && duelSay(s, cmd.pick);
     case 'lander': return who === s.player && landGo(s, cmd.at);
     case 'cogs': return who === s.player && cogPut(s, cmd.at);
+    case 'quest': return who === s.player && questGo(s, cmd.pick);
+    case 'lamp': return who === s.player && lampGo(s, cmd.at);
     case 'sock': return who === s.player && sockGo(s, cmd.at);
     case 'dog': return who === s.player && dogGo(s, cmd.at);
     case 'boat': return who === s.player && boatGo(s, cmd.at);
