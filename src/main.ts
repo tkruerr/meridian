@@ -1,4 +1,6 @@
 import { newsList } from './ui/whatsnew';
+import { DayLoop, MAX_BEHIND } from './ui/dayloop';
+import { mount, patch, touched } from './ui/mount';
 import { watchHtml } from './ui/watch';
 import '@fontsource/barlow-semi-condensed/latin-400.css';
 import '@fontsource/barlow-semi-condensed/latin-500.css';
@@ -139,7 +141,8 @@ const fmt = (v: number) => {
   return v.toLocaleString(loc, { maximumFractionDigits: a < 1 ? 2 : a < 10 ? 1 : 0 });
 };
 /** Spieldatum in der Landessprache: 11.03.2026 bzw. Mar 11, 2026. */
-const fdateIso = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString(lang() === 'de' ? 'de-DE' : 'en-US', lang() === 'de' ? { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' } : { dateStyle: 'medium', timeZone: 'UTC' });
+const DATES = { de: new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }), en: new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }) };
+const fdateIso = (iso: string) => DATES[lang()].format(new Date(iso + 'T00:00:00Z'));
 const fdate = (day?: number) => fdateIso(dateOf(s, day));
 const rgb = (c: number[]) => `rgb(${c[0]},${c[1]},${c[2]})`;
 
@@ -158,6 +161,10 @@ const view = new MapView();
 view.onThunder = () => { if (started) audio.thunder(); };
 // Umgebungsklang nach dem, was auf der Karte zu sehen ist; ein Hintergrundtab ist ohnehin still
 window.setInterval(() => { if (!document.hidden) audio.setScene(started ? mix(view.sight(s)) : SILENCE); }, 700);
+const day = new DayLoop(); // rechnet Spieltage in kleinen Teilen
+let inLoop = false, fullDue = false; // Meldungen aus der Spielschleife zeichnen die Oberfläche höchstens einmal je Bild
+let lastFull = 0, lastPanel = 0;
+let hoverDue: [number, number, number, number] | null = null;
 let speed = 0;
 let lastSpeed = 1;
 let started = false;
@@ -345,34 +352,48 @@ async function boot() {
   try { again = sessionStorage.getItem('meridian.challenge'); sessionStorage.removeItem('meridian.challenge'); } catch { /* kein Speicher */ }
   if (again && !resume) { if (again.startsWith('saga:')) beginSaga(again.slice(5)); else beginChallenge(again); render(); }
   warmArt();
-  let acc = 0, last = performance.now(), ticked = false;
+  view.warm(s);
+  let acc = 0, last = performance.now(), busyMs = 0;
   view.app.ticker.add(() => {
-    const now = performance.now();
-    gfxFrame(now, ticked); // Bilder, in denen die Simulation rechnet, sagen nichts über die Grafik
-    ticked = false;
-    const dt = Math.min(0.25, (now - last) / 1000);
+    const now = performance.now(), frame = Math.min(250, now - last);
+    let built = false; // Oberfläche in diesem Bild neu aufgebaut: die Karte wartet mit großen Änderungen bis zum nächsten
+    gfxFrame(now, busyMs > 10); // Bilder, in denen das Spiel selbst lange rechnet, sagen nichts über die Grafik
     last = now;
-    if (started && speed > 0) {
-      acc += dt * pace();
-      let steps = 0;
-      // Bricht ab, sobald ein Ereignis das Spiel anhält (Spielende, Sieg), damit kein Tag nachläuft.
-      while (acc >= 1 && steps < 4 && speed > 0) {
-        if (!isDay(s.settings.victory.id)) s.settings.asks = askRate; // Partie des Tages: für alle gleich
-        tick(s);
-        handleEvents(s.events.splice(0)); // leeren, sonst meldet der nächste Befehl dieselben Ereignisse noch einmal
-        checkTips();
-        if (s.day % 5 === 0) checkAchievements();
-        battleSounds();
-        acc -= 1;
-        steps++;
+    if (started && (speed > 0 || day.busy)) {
+      acc = Math.min(MAX_BEHIND, acc + (frame / 1000) * pace());
+      const until = now + day.budget(pace() || SPEEDS[1], frame);
+      // Höchstens ein Tag wird je Bild fertig; so kommen Oberfläche und Karte zwischen den Tagen immer an die Reihe.
+      if (day.busy || (acc >= 1 && speed > 0)) {
+        if (!day.busy) { acc -= 1; if (!isDay(s.settings.victory.id)) s.settings.asks = askRate; } // Partie des Tages: für alle gleich
+        if (day.run(s, until)) dayDone();
       }
-      if (steps === 4) acc = 0;
-      ticked = steps > 0;
-      if (steps) renderDynamic();
-      if (s.day - lastAutosave >= AUTOSAVE_DAYS && now - lastAutosaveAt >= AUTOSAVE_MIN_MS) void doAutosave();
-    }
-    view.update(s, selected);
+      if (!day.busy) {
+        // Anhalten und Entscheidungen sofort zeigen, sonst reicht es ein paar Mal je Sekunde
+        if (fullDue && (speed === 0 || now - lastFull > 250)) { render(); built = true; } else renderDynamic();
+        if (s.day - lastAutosave >= AUTOSAVE_DAYS && now - lastAutosaveAt >= AUTOSAVE_MIN_MS) void doAutosave();
+      }
+    } else if (fullDue) render();
+    if (hoverDue && !day.busy) hover(...hoverDue);
+    view.update(s, selected, day.busy, built);
+    busyMs = performance.now() - now;
   });
+}
+
+/** Ein Spieltag ist fertig gerechnet: Ereignisse melden, Tipps und Erfolge prüfen. */
+function dayDone(): void {
+  inLoop = true;
+  try {
+    handleEvents(s.events.splice(0)); // leeren, sonst meldet der nächste Befehl dieselben Ereignisse noch einmal
+    checkTips();
+    if (s.day % 5 === 0) checkAchievements();
+    battleSounds();
+  } finally { inLoop = false; }
+}
+/** Bringt einen angefangenen Tag zu Ende. Nötig, bevor jemand den Spielstand ändert, speichert oder einen Befehl gibt. */
+function settle(): void {
+  if (!day.busy) return;
+  day.run(s, Infinity);
+  dayDone();
 }
 
 // Neue Gefechte eigener Armeen hörbar machen und die Musikstimmung an Kriege anpassen.
@@ -895,6 +916,8 @@ function nextMode(): MapMode {
 }
 
 function bindInput() {
+  // Jede Eingabe trifft auf einen fertigen Tag, auch wenn gerade einer gerechnet wird
+  for (const e of ['pointerdown', 'pointerup', 'click', 'keydown', 'input', 'change', 'drop']) window.addEventListener(e, settle, true);
   // Browser erlauben Ton erst nach einer Nutzergeste.
   const unlock = () => audio.unlock();
   window.addEventListener('pointerdown', unlock, true);
@@ -923,9 +946,9 @@ function bindInput() {
       return;
     }
     if (e.pointerType === 'mouse' && !e.buttons) hover(q.x, q.y, e.clientX, e.clientY);
-    else tip.hidden = true;
+    else { tip.hidden = true; hoverDue = null; }
   });
-  el.addEventListener('pointerleave', () => { tip.hidden = true; });
+  el.addEventListener('pointerleave', () => { tip.hidden = true; hoverDue = null; });
   el.addEventListener('pointerup', (e) => {
     const q = local(e);
     if (box) {
@@ -986,7 +1009,7 @@ function bindInput() {
   };
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
-  ui.addEventListener('input', (e) => { const el = e.target as HTMLInputElement; if (el.matches('[data-find]')) findLand(el); else if (el.matches('[data-help]')) { helpQuery = el.value; ui.querySelector('.helplist')!.innerHTML = helpList(helpCtx()); } });
+  ui.addEventListener('input', (e) => { const el = e.target as HTMLInputElement; if (el.matches('[data-find]')) findLand(el); else if (el.matches('[data-help]')) { helpQuery = el.value; const box = ui.querySelector('.helplist')!; box.innerHTML = helpList(helpCtx()); touched(ui, box); } });
   ui.addEventListener('keydown', (e) => {
     const el = e.target as HTMLInputElement;
     if ((e.key === 'Enter' || e.key === ' ') && el.matches('.seachart .mark')) { e.preventDefault(); el.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
@@ -1094,7 +1117,7 @@ async function doAutosave() {
   saving = true;
   lastAutosave = s.day;
   lastAutosaveAt = performance.now();
-  try { await autosave(store, s); await afterSave(); } catch (e) { console.error(e); } finally { saving = false; }
+  try { await autosave(store, s, undefined, settle); await afterSave(); } catch (e) { console.error(e); } finally { saving = false; }
 }
 
 // Laufendes Spiel automatisch sichern, dann die neue Version laden.
@@ -1103,7 +1126,7 @@ async function applyUpdate() {
   updating = true;
   render();
   if (started && !gameOver) {
-    try { await autosave(store, s); } catch (e) {
+    try { await autosave(store, s, undefined, settle); } catch (e) {
       updating = false; savesOpen = true; saveMsg = `${t('updateSaveFailed')} ${saveError(e)}`; render(); return;
     }
   }
@@ -1111,6 +1134,7 @@ async function applyUpdate() {
 }
 
 async function saveNow() {
+  settle();
   const who = s.player >= 0 ? name(s.player) : t('watch');
   try {
     await saveToSlot(store, `slot-${Date.now().toString(36)}`, s, who);
@@ -1130,7 +1154,7 @@ async function actSave(a: string, id: string) {
   try {
     if (a === 'load') {
       const r = await loadFromSlot(store, id);
-      s = r.state;
+      s = r.state; day.drop();
       if (attachWorld(s, scn)) saveMsg = '';
       openCity = -1; setAim('');
       started = true;
@@ -1282,6 +1306,8 @@ function nextIdleArmy() {
 // Kurzinfo unter dem Mauszeiger: Land und Verhältnis zu dir, bei Armeen Stärke und Moral.
 let hoverKey = '';
 function hover(sx: number, sy: number, cx: number, cy: number) {
+  hoverDue = day.busy ? [sx, sy, cx, cy] : null;
+  if (hoverDue) return;
   const cell = view.cellAt(s, sx, sy);
   const army = armyAt(sx, sy, false);
   const o = cell >= 0 ? s.owner[cell] : 0xffff;
@@ -1430,7 +1456,7 @@ function act(a: string, v: number) {
       if (applyCommand(s, p, { t: 'recruit', kind: UNIT_KINDS[v] })) { audio.play('recruit'); selected.clear(); selected.add(s.armies[s.armies.length - 1].id); }
       break;
     case 'play':
-      if (startMode !== 'modern') { s = createGame(scn, (Date.now() % 1e9) | 0, { mode: startMode }); view.invalidate(); }
+      if (startMode !== 'modern') { s = createGame(scn, (Date.now() % 1e9) | 0, { mode: startMode }); day.drop(); view.invalidate(); }
       s.player = v; s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.aiSkill = skill; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; if (!introSeen()) startCoach(); view.invalidate(); focusCountry(v); break;
     case 'watch': s.player = -1; started = true; speed = 1; render(); view.showWorld(); break;
     case 'harvest': // Verhandlungstisch mit dem besten Paket; das Angebot des Gegners macht dafür Platz
@@ -1722,7 +1748,11 @@ function cardPile(): { card: string; strip: string } {
 
 function render() {
   view.invalidateArmies();
+  if (inLoop || day.busy) { fullDue = true; return; }
   if (uiHeld) { pending = 'full'; return; }
+  fullDue = false; lastFull = lastPanel = performance.now();
+  // Mit der Maus gedrückte Knöpfe geben den Fokus ab, sonst löst die Leertaste sie noch einmal aus
+  const held = document.activeElement; if (held instanceof HTMLButtonElement && ui.contains(held) && !held.matches(':focus-visible')) held.blur();
   pruneSel();
   // Rollposition der Fenster über den Neuaufbau retten
   const scroll = ['.winbody', '.side', '.notes'].map((q) => [q, ui.querySelector(q)?.scrollTop ?? 0] as const), jumpAt = ui.querySelector('.jump')?.scrollLeft ?? 0;
@@ -1760,11 +1790,11 @@ function render() {
   }
   if (savesOpen) parts.push(savesPanel());
   if (helpOpen) parts.push(helpHtml(helpCtx()));
-  ui.innerHTML = parts.join('');
+  mount(ui, parts);
   for (const [q, y] of scroll) if (y) { const el = ui.querySelector(q); if (el) el.scrollTop = y; }
   if (win) { const j = ui.querySelector('.jump'); if (j) { j.scrollLeft = jumpAt; markJump(false); } }
   // Offene Karte: Rollstand nur behalten, wenn es noch dieselbe ist
-  if (cardAt) { const el = ui.querySelector('.offer:not(.fold)'); if (el && el.querySelector('b')?.textContent === cardName) el.scrollTop = cardAt; }
+  if (cardAt) { const el = ui.querySelector('.offer:not(.fold)'); if (el) el.scrollTop = el.querySelector('b')?.textContent === cardName ? cardAt : 0; }
   syncTopHeight();
   insetMap();
   drawReplay();
@@ -1970,35 +2000,17 @@ function logText(l: Note): string {
 /** Aktualisiert Leiste und Seitenpanel, aber nur, wenn sich ihr Inhalt wirklich geändert hat. */
 function renderDynamic() {
   if (uiHeld) { if (!pending) pending = 'dynamic'; return; }
+  if (inLoop || day.busy) return; // am Ende des Tages
   pruneSel();
-  const top = ui.querySelector('.top');
-  if (top) { const h = topBar(); if (top.getAttribute('data-h') !== h) { patch(top, h); top.setAttribute('data-h', h); syncTopHeight(); } }
-  const dk = ui.querySelector('.dock');
-  if (dk) { const h = dock(); if (dk.getAttribute('data-h') !== h) { patch(dk, h); dk.setAttribute('data-h', h); } }
-  const w = ui.querySelector('.win');
-  if (w && win) { const h = windowHtml(win, winCtx(), pageOf[win]); if (w.getAttribute('data-h') !== h) { patch(w, h); w.setAttribute('data-h', h); } }
-  const side = ui.querySelector('.side');
-  if (side) { const h = sidePanel(); if (side.getAttribute('data-h') !== h) { patch(side, h); side.setAttribute('data-h', h); } }
-}
-
-/**
- * Ersetzt nur die Kindelemente, die sich geändert haben. So bleiben Knöpfe, deren Inhalt gleich ist,
- * dasselbe Element: Hover, Fokus und Tooltips flackern nicht mehr, wenn sich jeden Spieltag das Datum ändert.
- */
-function patch(el: Element, html: string) {
-  const tpl = document.createElement('template');
-  tpl.innerHTML = html;
-  const next = [...tpl.content.childNodes];
-  const cur = [...el.childNodes];
-  if (next.length !== cur.length) { el.replaceChildren(...next); return; }
-  for (let i = 0; i < next.length; i++) {
-    const a = cur[i], b = next[i];
-    if (a.isEqualNode(b)) continue;
-    // Gleicher Behälter (z. B. Knopfzeile): eine Ebene tiefer weitermachen
-    if (a instanceof Element && b instanceof Element && a.tagName === b.tagName && a.className === b.className && a.childNodes.length === b.childNodes.length && a.attributes.length === b.attributes.length && [...b.attributes].every((x) => a.getAttribute(x.name) === x.value)) {
-      patch(a, b.innerHTML);
-    } else el.replaceChild(b, a);
-  }
+  const set = (q: string, html: () => string) => { const el = ui.querySelector(q); if (!el || !patch(el, html())) return false; touched(ui, el); return true; };
+  // Im laufenden Spiel zählt oben jeder Tag; die Fenster darunter sind teuer und folgen einige Male je Sekunde
+  const now = performance.now(), all = speed === 0 || now - lastPanel > 300;
+  if (set('.top', topBar) && all) syncTopHeight();
+  if (!all) return;
+  lastPanel = now;
+  set('.dock', dock);
+  if (win) set('.win', () => windowHtml(win as WindowId, winCtx(), pageOf[win as WindowId]));
+  set('.side', sidePanel);
 }
 
 const hasDock = () => started && s.player >= 0 && !gameOver && !!s.cities && s.countries[s.player].alive;
@@ -2077,7 +2089,7 @@ function beginSaga(tag: string): void {
   const n = createGame(scn, (Date.now() % 1e9) | 0, { mode: 'modern' });
   if (!startSaga(n, tag)) return;
   n.history = [n.day, n.stats[n.player].cells, Math.round(n.stats[n.player].income * 100), Math.round(n.stats[n.player].armyStrength / 1000)];
-  s = n; n.settings.aiSkill = skill;
+  s = n; day.drop(); n.settings.aiSkill = skill;
   sagaPickOpen = titleOpen = newsOpen = resultOpen = gameOver = newBest = false;
   started = true; speed = 0; if (!introSeen()) startCoach();
   view.invalidate(); focusCountry(n.player);
@@ -2087,7 +2099,7 @@ function beginChallenge(id: string | undefined): void {
   if (!id) return;
   const n = createGame(scn, isDay(id) ? daySeed(id) : (Date.now() % 1e9) | 0, { mode: challengeDef(id)?.mode ?? 'modern' });
   if (!startChallenge(n, id)) return;
-  s = n; n.settings.aiSkill = skill;
+  s = n; day.drop(); n.settings.aiSkill = skill;
   chalOpen = titleOpen = newsOpen = resultOpen = gameOver = newBest = false;
   started = true; speed = 0; if (!introSeen()) startCoach();
   view.invalidate(); focusCountry(n.player);
@@ -2119,6 +2131,7 @@ function findLand(input: HTMLInputElement): void {
     .sort((a, b) => a.at - b.at || s.stats[b.i].pop - s.stats[a.i].pop).slice(0, 6);
   const box = input.closest('.start')!;
   box.querySelector('h3')!.textContent = t(hits.length ? 'findHits' : 'findNone');
+  touched(ui, box);
   box.querySelector('.picks')!.innerHTML = hits.map((x) => pickRow(x.i)).join('');
 }
 
