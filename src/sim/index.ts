@@ -63,6 +63,7 @@ export { GUEST_BACK, GUEST_DAYS, GUEST_FIRST, GUEST_IDS, GUESTS, guestBlock, gue
 export * from './speech';
 export * from './finds';
 export * from './mole';
+export * from './cipher';
 export * from './summit';
 export * from './vassal';
 export * from './drill';
