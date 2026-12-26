@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-belauschen",
+    "date": "2026-12-26",
+    "image": "duel",
+    "title": {
+      "de": "Psst, da drinnen redet jemand",
+      "en": "Shh, someone is talking in there"
+    },
+    "text": {
+      "de": "Verbünden sich mehrere Länder heimlich gegen dich, kannst du jetzt an der Tür lauschen. Eine Stimme am Tisch zweifelt. Erkennst du sie, steigt dieses Land kostenlos aus. Irrst du dich, schlagen sie früher los.",
+      "en": "If several countries secretly team up against you, you can now listen at the door. One voice at the table has doubts. Spot it and that country leaves for free. Get it wrong and they strike sooner."
+    }
+  },
+  {
     "id": "2026-12-26-befreiung",
     "date": "2026-12-26",
     "image": "fort",
@@ -335,6 +348,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-26-meerengen",
+    "date": "2026-12-26",
+    "image": "strait",
+    "title": {
+      "de": "Freie Fahrt durch Suez und Gibraltar",
+      "en": "Through Suez and Gibraltar"
+    },
+    "text": {
+      "de": "Truppen und Schiffe fahren jetzt durch Gibraltar, Bosporus, Suezkanal, Panamakanal und das Tor der Tränen. Vorher war das Mittelmeer für sie eine Sackgasse. Wer eine Meerenge besitzt, sperrt seine Feinde aus. Das macht diese kleinen Stellen auf der Karte richtig wertvoll.",
+      "en": "Troops and ships can now pass through Gibraltar, the Bosporus, Suez, Panama and the Gate of Tears. Before, the Mediterranean was a dead end for them. Whoever owns a strait shuts out their enemies. That makes these small spots on the map really valuable."
     }
   },
   {

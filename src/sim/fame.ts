@@ -86,7 +86,7 @@ export function deedOf(s: GameState, c: Command): Deed | null {
     case 'spy': return ['sly', 2];
     case 'incite': case 'default': case 'breakAlliance': return ['sly', 3];
     case 'race': return c.act === 'push' ? ['builder', 2] : c.act === 'sabotage' ? ['sly', 3] : c.act === 'deal' ? ['friend', 2] : null;
-    case 'plot': return c.act === 'calm' ? ['friend', 2] : c.act === 'buy' ? ['sly', 2] : c.act === 'fort' ? ['iron', 1] : null;
+    case 'plot': return c.act === 'calm' ? ['friend', 2] : c.act === 'buy' ? ['sly', 2] : c.act === 'hear' ? ['sly', 1] : c.act === 'fort' ? ['iron', 1] : null;
     case 'opening': return c.id === 'world' ? ['friend', 3] : c.id === 'people' ? ['kind', 2] : ['sly', 1];
     case 'answer': return ANSWER_DEED[c.id] ?? null;
     case 'city': return ['builder', 0.4];

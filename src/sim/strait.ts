@@ -11,6 +11,20 @@ export const STRAITS: Record<StraitId, { cell: number; share: number }> = {
   suez: { cell: 134631, share: 0.2 }, malacca: { cell: 199609, share: 0.2 }, hormuz: { cell: 141890, share: 0.15 }, panama: { cell: 182050, share: 0.13 },
   bosporus: { cell: 110323, share: 0.1 }, gibraltar: { cell: 121036, share: 0.09 }, bab: { cell: 173359, share: 0.08 }, sund: { cell: 76980, share: 0.05 },
 };
+/**
+ * Auf der groben Karte liegt an fünf Nadelöhren Land im Weg: Ohne diese Zellen wären Mittelmeer, Schwarzes und Rotes Meer
+ * abgeschlossene Becken. Truppen auf See und Flotten fahren hindurch, solange der Besitzer der Meerenge sie lässt.
+ */
+export const GATES: Partial<Record<StraitId, readonly number[]>> = {
+  gibraltar: [121035, 121036], bosporus: [111217], suez: [132831, 133731, 134631, 137331, 139132, 140033], panama: [181151], bab: [173358],
+};
+const GATE = new Map((Object.entries(GATES) as [StraitId, number[]][]).flatMap(([id, l]) => l.map((c) => [c, id] as const)));
+export const gateAt = (s: GameState, cell: number): StraitId | undefined => (hasStraits(s) ? GATE.get(cell) : undefined);
+/** Lässt der Besitzer der Meerenge die Truppen dieses Landes durch? */
+export function gateOpen(s: GameState, id: StraitId, who: number): boolean {
+  const o = straitOwner(s, id);
+  return o < 0 || o === who || linked(s, o, who) || !(atWar(s, o, who) || isShut(s, id, who));
+}
 export const STRAIT_IDS = Object.keys(STRAITS) as StraitId[];
 export const STRAIT_TOLL = 0.007, STRAIT_CAP = 0.4, STRAIT_LOSS = 0.06, STRAIT_LOSS_MAX = 0.15;
 export const STRAIT_MODES: Record<StraitMode, number> = { free: 0, toll: 1, high: 2 };

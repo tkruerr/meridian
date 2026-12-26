@@ -391,7 +391,7 @@ export type GameEvent =
   | { type: 'armyDestroyed'; owner: number; armyId: number }
   | { type: 'battle'; winner: number; loser: number; cell: number; lost: number } // eine Armee flieht geschlagen
   | { type: 'recruitFailed'; country: number; reason: 'money' | 'manpower' | 'besieged' | 'mercs' | 'treaty' }
-  | { type: 'noPath'; owner: number }
+  | { type: 'noPath'; owner: number; gate?: StraitId; by?: number; long?: true } // gate: Diese gesperrte Meerenge versperrt den Weg; long: sie gehen außen herum
   | { type: 'regroup'; owner: number }
   | { type: 'stray'; how: 'start' | 'again' | 'feast' | 'ban' | 'pay' | 'stay' | 'gone'; by: number; city: number }
   | { type: 'mail'; how: 'new' | 'answer'; c: number; id: number; v?: number }
@@ -661,7 +661,7 @@ export interface GameState {
   need?: { foe: number; until: number }; // Stunde der Not (need.ts)
   needNext?: number;
   needFx?: { id: NeedId; until: number };
-  plot?: { members: number[]; day: number; out?: number[]; done?: string[]; quiet?: boolean; kind?: PlotKind }; // Koalition berät sich gegen den Spieler (plot.ts)
+  plot?: { members: number[]; day: number; out?: number[]; done?: string[]; quiet?: boolean; kind?: PlotKind; seed?: number }; // Koalition berät sich gegen den Spieler (plot.ts)
   plotNext?: number;
   coal?: { n: number; beat: number; foes?: number[]; cells?: number }; // bisherige Koalitionen gegen den Spieler (coalition.ts)
   ban?: { until: number; members: number[] }; // gemeinsame Handelssperre gegen den Spieler

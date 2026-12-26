@@ -23,7 +23,7 @@ export function plotJoin(s: GameState, id: number, roll: number, chance: number)
   if (s.plot) {
     if (s.plot.members.length < PLOT_MAX[s.settings.aiSkill ?? 1] && !s.plot.out?.includes(id) && !s.plot.members.includes(id) && roll < chance * JOIN) { s.plot.members.push(id); delete s.plot.quiet; s.events.push({ type: 'plot', what: 'join', country: id }); }
   } else if ((s.plotNext ?? 0) <= s.day && roll < chance) {
-    s.plot = { members: [id], day: s.day + PLOT_DAYS, kind: plotKind(s) };
+    s.plot = { members: [id], day: s.day + PLOT_DAYS, kind: plotKind(s), seed: s.day };
     s.events.push({ type: 'plot', what: 'start', country: id });
   }
 }
@@ -75,6 +75,29 @@ export function plotAct(s: GameState, act: PlotAct): boolean {
     s.events.push({ type: 'plot', what: 'left', country: m });
   }
   if (act !== 'buy') (x.done ??= []).push(act);
+  updateStats(s);
+  return true;
+}
+// Lauschen: Am Tisch sitzt immer jemand, der eigentlich nicht will. Wer das heraushört, löst diese Macht ohne Gold heraus; ein
+// Zettel an die falsche Adresse fliegt auf, und die Runde schlägt früher los. Einmal je Verschwörung.
+export const HEAR_SEATS = 6, HEAR_REL = 10, HEAR_TRUCE = 180, HEAR_SOON = 12, HEAR_ANGER = -5, HEAR_FIRM = 8, HEAR_SOFT = 5;
+const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x5b1, 0x9e3779b1) ^ Math.imul(b + 0x2d7, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return (h ^ (h >>> 13)) >>> 0; };
+const seedOf = (s: GameState): number => s.plot?.seed ?? 0;
+export const hearSeats = (s: GameState): number[] => (s.plot?.members ?? []).slice(0, HEAR_SEATS);
+export const canHear = (s: GameState): boolean => plotCard(s) && !s.plot!.done?.includes('hear') && s.plot!.members.length > 1;
+export const plotDoubter = (s: GameState): number => { const x = hearSeats(s), k = (s.relSeed ?? 0) + seedOf(s); return x.length ? x.reduce((a, b) => (mix(b, k) < mix(a, k) ? b : a)) : -1; };
+/** Was jemand am Tisch murmelt: Art und Nummer des Satzes. */
+export const plotLine = (s: GameState, m: number): string => (m === plotDoubter(s) ? `d${1 + (mix(m, seedOf(s)) % HEAR_SOFT)}` : `f${1 + ((seedOf(s) + hearSeats(s).indexOf(m)) % HEAR_FIRM)}`);
+export function plotHear(s: GameState, m: number): boolean {
+  if (!canHear(s) || !hearSeats(s).includes(m)) return false;
+  const x = s.plot!, p = s.player, right = m === plotDoubter(s);
+  (x.done ??= []).push('hear');
+  if (!right) { x.day = Math.max(s.day + 1, x.day - HEAR_SOON); addRelation(s, p, m, HEAR_ANGER); return true; }
+  x.members = x.members.filter((y) => y !== m);
+  (x.out ??= []).push(m);
+  addRelation(s, p, m, HEAR_REL);
+  s.truces.push({ a: p, b: m, until: s.day + HEAR_TRUCE });
+  s.events.push({ type: 'plot', what: 'left', country: m });
   updateStats(s);
   return true;
 }
