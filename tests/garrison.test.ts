@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { createGame, farArmies, posts } from '../src/sim';
+import { autoStep } from '../src/sim/ai';
+import { openWar } from '../src/sim/diplomacy';
 import { garrison, GARRISON_FAR } from '../src/sim/garrison';
 import { cellDistance } from '../src/sim/grid';
 
@@ -29,4 +31,19 @@ it('Das Heer verteilt sich, aber nur Armeen ohne eigenen Befehl', () => {
   expect(on.length).toBeGreaterThan(3);
   expect(goals.some((c) => cellDistance(c, cap, s.W) < GARRISON_FAR)).toBe(true);
   expect(new Set(goals).size).toBeGreaterThan(1);
+});
+it('Ohne Gold legen geschwächte Armeen zusammen, statt ewig auf Verstärkung zu warten', () => {
+  for (const gold of [0, 1e6]) {
+    const s = createGame(buildScenario(read('modern'), read('modern-extras')), 4), id = (s.player = s.countries.findIndex((c) => c.tag === 'DEU')), cap = s.countries[id].capital;
+    openWar(s, s.countries.findIndex((c) => c.tag === 'CZE'), id);
+    const mine = s.armies.filter((a) => a.owner === id && a.kind !== 'fleet');
+    while (mine.length < 5) { const a = { ...mine[0], id: s.nextArmyId++, path: [] }; s.armies.push(a); mine.push(a); }
+    mine.forEach((a, k) => { a.cell = cap; a.strength = 5000; a.kind = undefined; a.path = []; a.next = -1; delete a.lore; if (k) a.auto = true; else delete a.auto; });
+    s.countries[id].treasury = gold;
+    let n = 0;
+    for (let d = 0; d < 4; d++) { s.events = []; autoStep(s); n += s.events.filter((e) => e.type === 'regroup').length; s.day++; }
+    expect(s.armies).toContain(mine[0]); // vom Spieler geführte Armeen bleiben, wie sie sind
+    expect(mine[0].strength).toBe(5000);
+    if (gold) expect(n).toBe(0); else expect(n).toBeGreaterThan(0);
+  }
 });

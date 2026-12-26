@@ -372,6 +372,7 @@ export type GameEvent =
   | { type: 'battle'; winner: number; loser: number; cell: number; lost: number } // eine Armee flieht geschlagen
   | { type: 'recruitFailed'; country: number; reason: 'money' | 'manpower' | 'besieged' | 'mercs' | 'treaty' }
   | { type: 'noPath'; owner: number }
+  | { type: 'regroup'; owner: number }
   | { type: 'allianceFormed'; a: number; b: number }
   | { type: 'allianceBroken'; a: number; b: number; by: number }
   | { type: 'allianceOffer'; from: number; to: number }

@@ -53,6 +53,7 @@ export const LABEL_INTERVAL = 10; // Tage zwischen Neuberechnung von Beschriftun
 export const TRUCE_DAYS = 730;
 export const WAR_GRACE_DAYS = 90; // KI erklärt in den ersten Tagen keine Kriege
 export const CAPITAL_LOOT = 0.3;
+export const LOOT_DAYS = 250; // höchstens so viele Tage eigenes Einkommen
 export const INVEST_GAIN = 0.1; // „Wirtschaft ausbauen“: +10 % Einkommen der Kerngebiete
 export const INVEST_COST_DAYS = 120; // kostet so viele Tage Einkommen, je früherem Ausbau INVEST_PRICE_STEP mehr
 export const INVEST_PRICE_STEP = 0.35;
