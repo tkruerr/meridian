@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-tauschmarkt",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Der Tauschmarkt: Vom Knopf zum Klavier",
+      "en": "The swap market: from button to piano"
+    },
+    "text": {
+      "de": "Auf dem Tauschmarkt gilt kein Geld. Mit einem Knopf fängst du an, und am Ende soll ein Klavier in der Schule stehen. Jeder Stand will etwas anderes haben, und der Markt schließt bald. Am besten denkst du rückwärts!",
+      "en": "Money is no good at the swap market. You start with a button, and in the end there should be a piano at the school. Every stall wants something different and the market closes soon. It helps to think backwards!"
+    }
+  },
+  {
     "id": "2026-12-27-pokal",
     "date": "2026-12-27",
     "image": "parade",
