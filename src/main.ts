@@ -1364,7 +1364,7 @@ async function importSave(f: Blob) {
   await refreshSaves();
 }
 
-let backOpen = false; // Rückblick nach dem Laden, bis die Partie weitergeht
+let backOpen = false, backFresh = false; // Rückblick nach dem Laden, bis die Partie weitergeht
 async function actSave(a: string, id: string) {
   if (a !== 'del') pendingDelete = '';
   try {
@@ -1390,7 +1390,7 @@ async function actSave(a: string, id: string) {
       saveMsg = r.migrated ? t('migrated') : '';
       // Die Meldungen beginnen nicht leer: die letzten Einträge der Chronik stehen wieder im Verlauf
       for (const x of (s.chronicle ?? []).slice(-12)) addNote(log, { ...x });
-      backOpen = worthBack(s) && !s.result; introOpen = false;
+      backOpen = worthBack(s) && !s.result; backFresh = false; introOpen = false;
       if (s.player >= 0 && s.countries[s.player].alive) focusCountry(s.player);
     } else if (a === 'export') await exportSlot(store, id);
     else if (a === 'del') {
@@ -1737,7 +1737,7 @@ function act(a: string, v: number) {
       s.player = v; campAtStart(s); s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.aiSkill = skill; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; if (!introSeen()) startCoach(); view.invalidate(); focusCountry(v); playOpening(); break;
     case 'takeOver':
       if (!takeOver(s, v)) return;
-      gameOver = resultOpen = rankOpen = false; finaleEnd = ''; log.length = 0; deck.clear(); offers = []; pauseNote = ''; selected.clear(); view.selectedCountry = -1; sitSeen = null;
+      gameOver = resultOpen = rankOpen = false; finaleEnd = ''; log.length = 0; deck.clear(); offers = []; pauseNote = ''; selected.clear(); view.selectedCountry = -1; sitSeen = null; backOpen = backFresh = true;
       view.invalidate(); focusCountry(v); setSpeed(0); audio.play('peace'); return;
     case 'watch': s.player = -1; started = true; speed = 1; render(); view.showWorld(); break;
     case 'harvest': // Verhandlungstisch mit dem besten Paket; das Angebot des Gegners macht dafür Platz
@@ -2131,7 +2131,7 @@ function render() {
     if (coach) deck.clear();
     if (backOpen && (speed > 0 || introOpen || gameOver || s.player < 0)) backOpen = false;
     const pile = coach || backOpen ? { card: '', strip: '' } : cardPile(), strip = pile.strip; // Angebot oder Entscheidung, steht über dem Seitenpanel
-    let card = backOpen ? backCard(winCtx(), rankOf(s.player), (s.chronicle ?? []).slice(-3).reverse().map((x) => ({ day: x.day, cls: x.cls, text: logText(x) }))) : pile.card;
+    let card = backOpen ? backCard(winCtx(), rankOf(s.player), (s.chronicle ?? []).slice(-3).reverse().map((x) => ({ day: x.day, cls: x.cls, text: logText(x) })), backFresh) : pile.card;
     if (coach && matchMedia('(max-width:640px)').matches) parts.push(coach); else card = coach + card;
     if (side || card || strip) parts.push(`<div class="right">${card}${strip}${side ? `<div class="side">${side}</div>` : ''}</div>`);
     if (rankOpen) parts.push(rankPanel());

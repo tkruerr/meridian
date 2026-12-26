@@ -24,12 +24,12 @@ export function backLines(c: WinCtx): { icon: string; cls: string; text: string 
   return out;
 }
 
-/** `last`: jüngste Einträge der Chronik, neueste zuerst. */
-export function backCard(c: WinCtx, rank: number, last: { day: number; cls: string; text: string }[]): string {
+/** `last`: jüngste Einträge der Chronik, neueste zuerst. `fresh`: gerade erst beim Zuschauen übernommen. */
+export function backCard(c: WinCtx, rank: number, last: { day: number; cls: string; text: string }[], fresh = false): string {
   const { s, esc } = c, p = s.player;
   const lines = backLines(c).map((x) => `<li class="${x.cls}">${c.icon(x.icon)}<span>${esc(x.text)}</span></li>`).join('');
   const past = last.map((x) => `<li class="${x.cls}"><span>${esc(x.text)}<small>${esc(c.fdate(x.day))}</small></span></li>`).join('');
-  return `<div class="offer back" role="dialog">${capitalPic(s, p)}<b>${flagHtml(s.countries[p], 'big')}<span>${esc(t('back_t'))}<small>${esc(t('back_s', { c: c.name(p), date: c.fdate(), n: rank }))}</small></span></b>
+  return `<div class="offer back" role="dialog">${capitalPic(s, p)}<b>${flagHtml(s.countries[p], 'big')}<span>${esc(t(fresh ? 'back_new' : 'back_t'))}<small>${esc(t('back_s', { c: c.name(p), date: c.fdate(), n: rank }))}</small></span></b>
     <ul>${lines}</ul>${past ? `<h3>${esc(t('back_last'))}</h3><ul class="past">${past}</ul>` : ''}
-    <button data-a="backGo" aria-pressed="true">${c.icon('Play')}${esc(t('back_go'))}</button><button data-a="backLook">${esc(t('back_look'))}</button></div>`;
+    <button data-a="backGo" aria-pressed="true">${c.icon('Play')}${esc(t(fresh ? 'back_newGo' : 'back_go'))}</button><button data-a="backLook">${esc(t('back_look'))}</button></div>`;
 }
