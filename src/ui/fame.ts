@@ -15,7 +15,8 @@ function star(c: WinCtx): string {
 }
 export function fameHtml(c: WinCtx): string {
   const { s, esc } = c, f = s.fame, fx = fameFx(s), max = FAME_LEVELS[FAME_LEVELS.length - 1];
-  const rows = FAME_IDS.map((id) => `<li class="${f?.id === id ? 'on' : ''}">${c.icon(FAME_ICON[id])}<span><b>${esc(t('fa_' + id))}</b><small>${esc(t('fad_' + id))}</small></span>${bar(famePoints(s, id) / max)}</li>`).join('');
+  const goal = (v: number) => { const next = FAME_LEVELS.findIndex((l) => v < l); return next < 0 ? t('faMax') : t('faGoal', { a: Math.floor(v), b: FAME_LEVELS[next] }); };
+  const rows = FAME_IDS.map((id) => `<li class="${f?.id === id ? 'on' : ''}">${c.icon(FAME_ICON[id])}<span><b>${esc(t('fa_' + id))}</b><small>${esc(t('fad_' + id))}</small></span><span class="fameto">${bar(famePoints(s, id) / max)}<small>${esc(goal(famePoints(s, id)))}</small></span></li>`).join('');
   const now = f?.id ? `<b>${esc(t('fa_' + f.id))}</b><p class="hint">${esc(t('fameNow', { n: t('fa_' + f.id), w: t('faLvl_' + f.lvl) }))}</p>` : `<p class="hint">${esc(t('fameNone'))}</p>`;
   return `<h3>${esc(t('fame'))}</h3><div class="famehead">${star(c)}<div>${now}${fx ? `<span class="good">${esc(fxText(fx))}</span>` : ''}</div></div><ul class="fame">${rows}</ul>`;
 }
