@@ -2,6 +2,7 @@
 // jede Forderung kostet Punkte, jedes Zugeständnis bringt welche. Geht die Rechnung auf, unterschreibt die KI.
 // Dieselben Klauseln benutzt das Ultimatum (ultimatum.ts), nur ohne Krieg.
 
+import { yokeHidden } from './yoke';
 import { photoCall } from './photo';
 import { mateHolds, MATE_LOSS } from './mate';
 import { EAGER_PRICE, SURE_PRICE, stillConfident, stillEager, aiAcceptsPeace, makePeace, returnLand, vassalize, canVassalize, warScore } from './actions';
@@ -313,6 +314,8 @@ export function acceptDeal(s: GameState, from: number): void {
 /** Gilt für das Land eine Obergrenze durch einen Abrüstungsvertrag, und ist sie erreicht? */
 export function disarmed(s: GameState, c: number): boolean {
   const x = s.treaties?.find((y) => y.kind === 'disarm' && y.on === c);
+  // Notwehr: Wer angegriffen wird, darf aufrüsten. Heimlich geht es auch, solange niemand etwas merkt
+  if (x && ((s.cities && s.wars.some((w) => w.b === c)) || yokeHidden(s, c))) return false;
   return !!x && s.stats[c].armyStrength >= (x.cap ?? 0);
 }
 

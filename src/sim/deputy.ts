@@ -33,6 +33,7 @@ import { bestSpend, buyRemedy, calmRemedy, mineRemedy, purseRemedy } from './rem
 import { launchRisk, spaceCost, spaceOpen } from './space';
 import { cabalBlock, cabalCost, cabalOpen } from './cabal';
 import { fallBlock, fallCost, fallOpen } from './fall';
+import { yokeActs, yokeBlock, yokeCost, yokeOpen } from './yoke';
 import { giantBlock, giantCost, giantOpen, giantRatio } from './giant';
 import { gavelCost, gavelOpen } from './gavel';
 import { DRY_ACTS, dryBlock, dryOpen } from './dry';
@@ -43,7 +44,7 @@ import { callCost, loomBlock, loomFoe, loomHolds } from './loom';
 import { enemiesOf } from './state';
 import { ambitionStride, STRIDE_AREA } from './stride';
 import { forgetAsk } from './pace';
-import type { FallAct, CabalAct, DeputyArea, GameEvent, GameState, GiantAct } from './types';
+import type { YokeAct, FallAct, CabalAct, DeputyArea, GameEvent, GameState, GiantAct } from './types';
 import { mottoOpen } from './year';
 
 export const SD_WAIT = 14; // so lange ist in jeder Runde einer Machtprobe erst der Spieler am Zug
@@ -85,6 +86,8 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
   } else if (area === 'abroad') {
     if (cabalOpen(s)) yield ['cabal', (['gold', 'pass'] as CabalAct[]).filter((act) => !cabalBlock(s, act) && has(s, cabalCost(s, act))).map((act): Pick => [act, { t: 'cabal', act }])];
     if (fallOpen(s)) yield ['fall', (['free', 'pass'] as FallAct[]).filter((act) => !fallBlock(s, act) && has(s, fallCost(s, act))).map((act): Pick => [act, { t: 'fall', act }])];
+    // Abrüstungsvertrag: freikaufen, wenn das Geld reicht, sonst Wort halten. Heimlichkeiten überlässt das Amt dem Spieler
+    if (yokeOpen(s)) yield ['yoke', (['buy', 'keep', 'low', 'pay', 'stand'] as YokeAct[]).filter((act) => yokeActs(s).includes(act) && !yokeBlock(s, act) && has(s, yokeCost(s, act))).map((act): Pick => [act, { t: 'yoke', act }]), undefined, s.yoke!.foe];
     if (giantOpen(s)) yield ['giant', ((s.giant!.last ? (giantRatio(s) > 1.1 ? ['yield', 'stand'] : ['stand']) : ['woo', 'awe', 'wait']) as GiantAct[]).filter((act) => !giantBlock(s, act) && has(s, giantCost(s, act))).map((act): Pick => [act, { t: 'giant', act }])];
     const v = s.council && !s.council.vote ? voteCounsel(s) : null;
     if (v) yield ['council', [[v.yes ? 'yes' : 'no', { t: 'vote', yes: v.yes }]], 'm_' + s.council!.kind, s.council!.target];
