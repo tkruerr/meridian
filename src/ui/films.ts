@@ -1,6 +1,7 @@
 // Drehbücher der Zwischensequenzen. Jedes ist ein Generator: Nach einer Frage läuft es mit dem Stand weiter, den die Antwort
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
+import { upshotOf } from './upshot';
 import {
   BREAK_STAB, demandDef, demandGold, FACTIONS, REFUSE, RIVAL, type FactionId, type ChanceId,
   guestBlock, guestEffect, guestGood, guestOpen, leagueOf, sagaOpen, sagaProgress, mottoOpen, OMEN_STAB, omenGold, omenOpen, omenPicks, type OmenId, MOTTOS, MOTTO_FX, type MottoId,
@@ -645,8 +646,8 @@ export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   yield { shot, chap, text: t('dlt_' + d.kind, v), picks: [pick(0, 'Check', fx(0)), pick(1, 'ArrowRight', fx(1)), ...(third && s.cities ? [pick(2, 'Star', [needText(third.need, thirdOpen(s, d.kind)), fx(2)].filter(Boolean).join(', '), 'third')] : [])] };
   if (done < 0) return;
   const how = done as 0 | 1 | 2; // die Wahl gilt schon, hier folgt nur die Antwort
-  const mine = (how < 2 && row?.side[how]) || voice;
-  yield { shot, chap, who: head(mine), talk: true, title: t(`dl${how}_${d.kind}`, v), text: [t(how === 2 ? 'fq_third' : row ? `fq_won_${mine}${1 + (hashName(d.kind + 'w' + how) % 3)}` : `fq_ok_${voice}${1 + (hashName(d.kind + how + s.day) % 6)}`), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
+  const mine = (how < 2 && row?.side[how]) || voice, seen = upshotOf(d.kind, how, dilemmaEffects(d, how), d.other >= 0);
+  yield { shot: seen ? { k: 'upshot', id: seen, own: land(s, s.player), other: d.other >= 0 ? land(s, d.other) : undefined } : shot, chap: seen ? t('ups_at', { date: o.date() }) : chap, who: head(mine), talk: true, title: t(`dl${how}_${d.kind}`, v), text: [seen ? t(`ups_${seen}${1 + (hashName(d.kind + s.day) % 2)}`) : '', t(how === 2 ? 'fq_third' : row ? `fq_won_${mine}${1 + (hashName(d.kind + 'w' + how) % 3)}` : `fq_ok_${voice}${1 + (hashName(d.kind + how + s.day) % 6)}`), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
 })(), true);
 
 // ---------- Sprechstunde ----------
