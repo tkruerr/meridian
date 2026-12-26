@@ -32,6 +32,22 @@ export function fxValue(fx: Fx, p: AiParams, war: number): number {
 
 const UNLOCKS: Record<string, number> = { mech: 1.6, mountain: 1, artillery: 0.7, flight: 0.8, navy: 0.3, missiles: 0.5, nuclear: 0.5 };
 
+/** Lohnendstes Forschungsziel ohne Zufall, für Ratschläge an den Spieler. `skip` läuft schon und zählt nicht mehr. */
+export function bestTech(s: GameState, id: number, p: AiParams, war: number, skip?: string): string | null {
+  // Neue Truppen zählen nur, wo sie etwas nützen: Gebirgsjäger in den Bergen, Schiffe an der Küste
+  let hills = 0, land = 0;
+  if (s.relief) for (const i of s.landCells) if (s.owner[i] === id) { land++; if (s.relief[i] === 1) hills++; }
+  const use: Record<string, number> = { mountain: Math.min(1, (3 * hills) / Math.max(1, land)), navy: citiesOf(s, id).some((i) => harborCell(s, i) >= 0) ? 1 : 0 };
+  let best: string | null = null, bs = 0;
+  for (const t of TECHS) {
+    const path = t.id === skip ? [] : techPath(s, id, t.id).filter((x) => x !== skip);
+    let v = 0, g = 0;
+    for (const x of path) { v += fxValue(TECH_BY_ID[x].fx, p, war) + (UNLOCKS[x] ?? 0) * (use[x] ?? 1) * p.wUnlock * (0.5 + war); g += techCost(s, x); }
+    if (g > 0 && v / g > bs) { bs = v / g; best = t.id; }
+  }
+  return best;
+}
+
 /** Forschungsziel mit dem besten Verhältnis von Nutzen zu Kosten, samt allen Voraussetzungen; liefert den ersten Schritt. */
 export function pickTech(s: GameState, id: number, p: AiParams): string | null {
   const war = s.countries[id].aggression;
