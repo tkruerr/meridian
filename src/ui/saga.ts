@@ -1,0 +1,124 @@
+// Kampagne „Der Nullmeridian“: Auswahl im Startbildschirm, Szenenkarte, Seite im Fenster „Aufträge“ und das Ende.
+
+import { FRIEND, LIGHT_STAB, SAGA_CHAPTERS, SAGA_ENDS, SAGA_TAGS, SAGA_TASKS, SEIZE_STAB, SUSPECTS, WARY, sagaBlock, sagaOpen, sagaProgress, sagaScene, sagaTask, type GameState, type Saga, type SagaEnd, type SagaTone, type Suspect } from '../sim';
+import { localNames } from '../sim/persons';
+import type { SceneKind } from '../render/scenes';
+import { artHtml, sceneHtml } from './art';
+import { castHtml, type CastId } from './cast';
+import { t } from './i18n';
+import { effectText, type WinCtx } from './windows';
+
+const KEY = 'meridian.saga';
+export function seenEnds(): SagaEnd[] {
+  try { const v = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(v) ? SAGA_ENDS.filter((e) => v.includes(e)) : []; } catch { return []; }
+}
+export function keepEnd(id: SagaEnd): void {
+  try { localStorage.setItem(KEY, JSON.stringify([...new Set([...seenEnds(), id])])); } catch { /* ohne Speicher bleibt die Sammlung leer */ }
+}
+export const sagaSub = (): string => { const n = seenEnds().length; return n ? t('sg_menuGot', { n, m: SAGA_ENDS.length }) : t('sg_menuSub'); };
+export const END_SCENE: Record<SagaEnd, SceneKind> = { peace: 'dawn', iron: 'parade', master: 'deep', ash: 'sea', truth: 'vote', zero: 'nuke' };
+export const CHAPTER_SCENE: readonly SceneKind[] = ['city', 'city', 'land', 'sea', 'drop', 'air'];
+const TONE_ICON: Record<SagaTone, string> = { might: 'Swords', voice: 'Megaphone', shade: 'Eye' };
+
+// ---------- Namen ----------
+const FIRST: Record<Suspect, string> = { mara: 'Mara', emil: 'Emil', otto: 'Otto' };
+export const suspectName = (id: string): string => FIRST[id as Suspect] ?? '';
+/** Voller Name; der Nachname passt zum eigenen Land. */
+function fullName(s: GameState, id: Suspect): string {
+  return `${FIRST[id]} ${(localNames(s.countries[s.player].tag) ?? ['Lindqvist', 'Falk', 'Reuter', 'Brenner'])[SUSPECTS.indexOf(id) + 1]}`;
+}
+const vars = (c: WinCtx, x: Saga): Record<string, unknown> => ({ foe: c.name(x.foe), m: x.marshal, who: suspectName(x.blamed ?? x.mole), w: WARY, f: FRIEND });
+/** Überschrift einer Szene oder Aufgabe. */
+export const sagaTitle = (id: string): string => t('sg_' + id);
+/** Was der Spieler in einer Szene gewählt hat. */
+export const sagaPick = (c: WinCtx, id: string, opt: number): string => t(`sg_${id}_${opt}`, vars(c, c.s.saga!));
+
+// ---------- Startbildschirm ----------
+export interface SagaPick { esc: (x: string) => string; icon: (n: string) => string; flag: (tag: string) => string; country: (tag: string) => string; tags: string[]; tag: string; skill: number }
+export function sagaStart(c: SagaPick): string {
+  const got = seenEnds(), { esc } = c, own = !(SAGA_TAGS as readonly string[]).includes(c.tag);
+  const lands = SAGA_TAGS.map((tag, i) => `<button data-a="sagaLand" data-v="${i}" aria-pressed="${c.tag === tag}">${c.flag(tag)}<span>${esc(c.country(tag))}</span></button>`).join('');
+  const more = c.tags.map((tag) => ({ tag, n: c.country(tag) })).sort((a, b) => a.n.localeCompare(b.n)).map((x) => `<option value="${esc(x.tag)}"${own && x.tag === c.tag ? ' selected' : ''}>${esc(x.n)}</option>`).join('');
+  const skills = [0, 1, 2].map((i) => `<button data-a="skill" data-v="${i}" aria-pressed="${c.skill === i}">${esc(t('skill_' + i))}</button>`).join('');
+  const ends = SAGA_ENDS.map((e) => `<li class="${got.includes(e) ? 'got' : ''}">${c.icon(got.includes(e) ? 'BookOpen' : 'Lock')}<span><b>${esc(got.includes(e) ? t('sg_e_' + e) : t('sg_endHidden'))}</b><small>${esc(t(`sg_e_${e}_s`))}</small></span></li>`).join('');
+  return `<div class="saves sagastart" role="dialog"><button class="shut" data-a="sagaOff" aria-label="${esc(t('close'))}">${c.icon('X')}</button><div class="sagahead">${sceneHtml('deep')}<div><span>${esc(t('sg_menu'))}</span><h2>${esc(t('saga'))}</h2></div></div>
+    <p>${esc(t('sg_intro'))}</p><div class="castrow">${(['mara', 'emil', 'otto', 'marshal', 'voss'] as const).map((id) => castHtml(id)).join('')}</div>
+    <h3>${esc(t('sg_pick'))}</h3><div class="lands">${lands}</div><label class="other"><span>${esc(t('sg_other'))}</span><select name="sagaTag"><option value="">…</option>${more}</select></label>
+    <h3>${esc(t('skillPick'))}</h3><div class="row skills">${skills}</div><p class="hint">${esc(t('skillDesc_' + c.skill))}</p>
+    <button class="begin" data-a="sagaGo" aria-pressed="true">${c.icon('Play')}${esc(t('sg_go'))}</button>
+    <p class="hint">${esc(t('sg_how'))}</p><h3>${esc(t('sg_ends'))} <small>${got.length}/${SAGA_ENDS.length}</small></h3><ul class="endings">${ends}</ul></div>`;
+}
+
+// ---------- Szene ----------
+function speaker(x: Saga): Exclude<CastId, 'unknown'> {
+  const who = sagaScene(x.at)!.who;
+  return who === 'mole' ? x.mole : x.at === 'doubt' && x.mole === 'mara' ? 'otto' : who;
+}
+const castName = (c: WinCtx, x: Saga, id: CastId): string => (id === 'voss' ? 'Helena Voss' : id === 'marshal' ? t('sg_marshal', { m: x.marshal }) : id === 'unknown' ? t('sg_unknown') : fullName(c.s, id));
+const castRole = (c: WinCtx, x: Saga, id: CastId): string => t('sg_r_' + id, { foe: c.name(x.foe) });
+/** Text einer Szene samt Zusätzen, die von früheren Entscheidungen abhängen. */
+function sceneText(c: WinCtx, x: Saga): string[] {
+  const v = vars(c, x), id = x.at, key = id === 'judge' ? 'sg_judge_t_' + x.mole : id === 'doubt' && x.mole === 'mara' ? 'sg_doubt_mara' : `sg_${id}_t`;
+  const extra = id === 'coup' && x.leak ? 'sg_coup_leak' : id === 'voss' && x.fate ? 'sg_voss_f_' + x.fate : id === 'clock' && x.voss ? 'sg_clock_v_' + x.voss : '';
+  return [t(key, v), ...(extra ? [t(extra, v)] : [])];
+}
+export const sagaCardOpen = (c: WinCtx): boolean => sagaOpen(c.s);
+export function sagaCard(c: WinCtx): string {
+  const { s, esc } = c, x = s.saga!, q = sagaScene(x.at)!, who = speaker(x), st = s.stats[s.player], v = vars(c, x);
+  const btns = q.opt.map((o, i) => {
+    const no = sagaBlock(s, i), fx = o.fx ? effectText(o.fx, st.income, st.manpowerCap, c.fmt) : '', sub = no ? t('sg_x_' + no) : [o.tone && t('sg_tone_' + o.tone), fx].filter(Boolean).join(' · ');
+    const face = q.id === 'trust' || (q.id === 'blast' && i < 3) ? castHtml(SUSPECTS[i]) : o.tone ? c.icon(TONE_ICON[o.tone]) : '';
+    const mark = q.id === 'blast' && i < 3 && x.clear.includes(SUSPECTS[i]) ? t('sg_free') : '';
+    return `<button data-cmd="${esc(JSON.stringify({ t: 'saga', opt: i }))}" ${no ? 'disabled' : ''}>${face}<span>${esc(t(`sg_${q.id}_${i}`, v))}${sub || mark ? `<small>${esc([mark, sub].filter(Boolean).join(' · '))}</small>` : ''}</span></button>`;
+  }).join('');
+  return `<div class="offer dilemma sagacard" role="dialog"><div class="sagapic">${artHtml(q.art).replace('class="art"', 'class="topic"')}<span class="chap">${esc(`${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}`)}</span></div>
+    <div class="speaker">${castHtml(who)}<span><b>${esc(castName(c, x, who))}</b><small>${esc(castRole(c, x, who))}</small></span></div><b>${esc(t('sg_' + q.id))}</b>${sceneText(c, x).map((p) => `<p>${esc(p)}</p>`).join('')}${btns}</div>`;
+}
+
+// ---------- Fenster „Aufträge“, Seite „Kampagne“ ----------
+/** Auftrag im Klartext, etwa „Schließe 4 Ausbauten ab“. */
+export function taskText(c: WinCtx, id: string, goal: number): string {
+  return t(`sg_${id}_t`, { ...vars(c, c.s.saga!), t: goal, z: id === 'seize' ? SEIZE_STAB : LIGHT_STAB });
+}
+/** Wohin der Auftrag führt: Fenster und Seite. */
+const GO: Record<string, [string, string]> = { order: ['cities', 'towns'], arms: ['military', 'forces'], spies: ['spy', ''], throne: ['spy', ''], seat: ['trade', 'goods'], witness: ['council', 'powers'], pact: ['council', 'powers'], seize: ['state', 'laws'], light: ['state', 'laws'], war: ['military', 'plans'], strike: ['military', 'plans'] };
+export function sagaSituation(c: WinCtx): { cls: string; text: string; w: 'missions'; pg: 'saga' }[] {
+  const q = sagaProgress(c.s);
+  return q ? [{ cls: q.left < 120 && q.have < q.goal ? 'bad' : '', text: q.goal === 1 ? taskText(c, q.id, 1) : `${taskText(c, q.id, q.goal)} ${t('sg_of', { v: q.have, t: q.goal })}, ${t('sg_left', { n: q.left })}.`, w: 'missions', pg: 'saga' }] : [];
+}
+function status(x: Saga, id: Suspect): string {
+  if (x.found && id === x.mole) return 'guilty';
+  if (x.blamed === id && !x.found) return 'jailed';
+  return x.clear.includes(id) || x.found ? 'free' : 'open';
+}
+export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
+  const { s, esc } = c, x = s.saga;
+  if (!x) return '';
+  const q = sagaProgress(s), v = vars(c, x), past = x.log.length || x.open ? x.ch : 1;
+  const steps = Array.from({ length: SAGA_CHAPTERS }, (_, i) => i + 1).map((n) => `<li class="${n < past || x.end ? 'done' : n === past ? 'cur' : ''}"><i>${n}</i><span>${esc(n <= past ? t('sg_ch' + n) : '?')}</span></li>`).join('');
+  const go = q && GO[q.id];
+  const now = x.end
+    ? `<div class="now pic">${artHtml('newyear')}<b>${esc(t('sg_e_' + x.end))}</b><span class="hint">${esc(t(`sg_e_${x.end}_t`))}</span></div>`
+    : q ? `<div class="now pic">${artHtml(sagaTask(q.id)!.art)}<b>${esc(sagaTitle(q.id))}</b><span class="hint">${esc(taskText(c, q.id, q.goal))}</span><span class="bar ok"><i style="width:${Math.round((q.have / q.goal) * 100)}%"></i></span><span class="hint">${esc(`${t('sg_of', { v: q.have, t: q.goal })}, ${t('sg_left', { n: q.left })}`)}</span></div>${go ? `<div class="row"><button data-a="win" data-v="${winIndex(go[0])}" data-p="${go[1]}">${c.icon('ArrowRight')}${esc(t('w_' + go[0]))}</button></div>` : ''}`
+    : `<p class="hint">${esc(t('sg_next'))}</p>`;
+  const met = (id: CastId) => (id === 'marshal' ? x.ch >= 2 : id === 'voss' ? x.ch >= 3 : true);
+  const cast = (['mara', 'emil', 'otto', 'marshal', 'voss'] as const).map((id) => {
+    const seen = met(id), st = id === 'marshal' || id === 'voss' ? '' : status(x, id);
+    return `<li class="${st}">${castHtml(seen ? id : 'unknown')}<span><b>${esc(seen ? castName(c, x, id) : t('sg_unknown'))}</b><small>${esc(seen ? castRole(c, x, id) : t('sg_r_unknown'))}</small>${st && (x.clear.length || x.found || x.blamed) ? `<em>${esc(t('sg_' + st))}</em>` : ''}</span></li>`;
+  }).join('');
+  const log = [...x.log].reverse().map((l) => {
+    const task = SAGA_TASKS.some((k) => k.id === l.id), text = task ? t(`sg_${l.id}_${l.opt ? 'lost' : 'won'}`, v) : t(`sg_${l.id}_${l.opt}`, v);
+    return `<li class="${task ? (l.opt ? 'bad' : 'good') : ''}">${c.icon(task ? (l.opt ? 'X' : 'Check') : 'Feather')}<span><b>${esc(sagaTitle(l.id))}</b> ${esc(text)}<small>${esc(c.fdate(l.day))}</small></span></li>`;
+  }).join('');
+  return `<ol class="chapters">${steps}</ol><h3>${esc(t(x.end ? 'sg_ends' : 'sg_now'))}</h3>${now}<h3>${esc(t('sg_cast'))}</h3><p class="hint">${esc(x.clear.length ? t('sg_trailHint') : t('sg_noTrail'))}</p><ul class="castlist">${cast}</ul>${log ? `<h3>${esc(t('sg_story'))}</h3><ul class="sagalog">${log}</ul>` : ''}`;
+}
+
+// ---------- Ende ----------
+/** Schluss samt dem, was aus den Figuren wurde. */
+export function sagaEpilogue(c: WinCtx): string {
+  const x = c.s.saga!, v = vars(c, x), esc = c.esc;
+  const mole = x.found ? t(x.turned ? 'sg_m_turned' : 'sg_m_tried', { who: suspectName(x.mole) }) : t('sg_m_away', { who: suspectName(x.mole) });
+  const wrong = x.blamed && !x.found ? t('sg_m_wrong', { who: suspectName(x.blamed) }) : '';
+  const lines: [CastId, string][] = [...(x.fate ? [['marshal', t('sg_f_' + x.fate, v)] as [CastId, string]] : []), [x.mole, mole], ...(wrong ? [[x.blamed!, wrong] as [CastId, string]] : [])];
+  return `<div class="epilogue"><p>${esc(t(`sg_e_${x.end}_t`, v))}</p><ul>${lines.map(([id, text]) => `<li>${castHtml(id)}<span>${esc(text)}</span></li>`).join('')}</ul><p class="hint">${esc(t('sg_menuGot', { n: seenEnds().length, m: SAGA_ENDS.length }))}</p></div>`;
+}
