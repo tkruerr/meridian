@@ -50,6 +50,8 @@ import { TRAIN_LIKE, TRAIN_SPARE, TRAIN_STAB, trainOpen, trainStars } from '../s
 import { trainSpot, type TrainShot } from './train';
 import { BOAT_N, BOAT_STAB, boatOpen, boatStars, boatWay } from '../sim/boat';
 import { boatSpot, type BoatShot } from './boat';
+import { COG_N, COG_R, COG_STAB, cogOpen, cogOrder, cogPay, cogStars } from '../sim/cogs';
+import { cogSpot, type CogShot } from './cogs';
 import { KEEP_IDS, KEEP_STAB } from '../sim/vitrine';
 import { keepName } from './vitrine';
 import { COON_N, COON_SPOTS, COON_STAB, coonDesk, coonHits, coonOpen, coonPay } from '../sim/coon';
@@ -934,6 +936,28 @@ export const boatFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (x.got.length + x.gone.length < BOAT_N) return;
   const n = boatStars(x.got.length);
   yield { shot: shot('end', { n }), chap: t('bot_after'), title: t('bot_sum'), text: t('bot_r' + n, { a: BOAT_STAB[n], n: x.got.length }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Erfinderwerkstatt ----------
+export const cogsFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.cogs; if (!x || !cogOpen(s)) return;
+  const l = cogOrder(x.seed), chap = t('cog_place', { date: o.date() }), on = () => s.cogs === x && cogOpen(s), shot = (what: CogShot['what'], y: Partial<CogShot> = {}): Shot => ({ k: 'cogs', what, seed: x.seed, step: x.step, ...y }), pay = [0, 1, 2, 3].map((n) => o.fmt(cogPay(s, n)));
+  if (!x.step && !x.miss) {
+    let go = false;
+    yield { shot: shot('bench'), chap, text: t('cog_in', { x: t('tech_' + x.tech) }), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Cog', label: t('cog_go'), sub: t('cog_go_s', { g: pay[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('cog_no'), go: () => o.run({ t: 'cogs', at: -1 }) }] };
+    if (!go) return;
+  }
+  let first = true;
+  while (on()) {
+    let at = -1; const i = x.step, gone = l.slice(0, i);
+    yield { shot: shot('bench', { bad: [...x.bad] }), chap, text: t(i === COG_N - 1 ? 'cog_last' : first ? 'cog_look' : 'cog_next', { n: COG_N - i }), hint: first ? { face: castHtml('emil'), text: t('cog_tip') } : undefined, picks: COG_R.flatMap((_, k): Pick[] => (gone.includes(k) || x.bad.includes(k) ? [] : [{ icon: '', bare: true, spot: cogSpot(k), label: t('cog_f', { n: k + 1 }), go: () => { at = k; } }])) };
+    if (at < 0 || !on()) return;
+    first = false; o.run({ t: 'cogs', at }); const ok = x.step > i;
+    yield { shot: shot('bench', { put: at, ok }), chap, text: t(ok ? (x.step === COG_N ? 'cog_run' : 'cog_yes' + (i % 3)) : COG_R[at] > COG_R[l[i]] ? 'cog_big' : 'cog_small'), sound: ok ? 'note3' : 'deny', ms: x.step === COG_N ? 3000 : ok ? 1700 : 2600 };
+  }
+  if (x.step < COG_N) return;
+  const n = cogStars(x.miss);
+  yield { shot: shot('end', { n }), chap: t('cog_show'), title: t('cog_sum'), text: t('cog_r' + n, { a: COG_STAB[n], g: pay[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stadtplanung ----------

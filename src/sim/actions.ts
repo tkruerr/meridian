@@ -153,6 +153,7 @@ import { airGo } from './balloon';
 import { craneDrop } from './crane';
 import { trainMove } from './train';
 import { boatGo } from './boat';
+import { cogPut } from './cogs';
 import { kickAt } from './kick';
 import { cipherSkip, cipherTry } from './cipher';
 import { moleAsk, moleBlame, moleSkip } from './mole';
@@ -256,6 +257,7 @@ export type Command =
   | { t: 'find' }
   | { t: 'tvduel'; pick: number } // Nummer der Antwort, -1 gehen
   | { t: 'lander'; at: number } // Zug 0 bis 8, -1 Bordcomputer
+  | { t: 'cogs'; at: number } // Zahnrad 0 bis 5, -1 Werkstatt
   | { t: 'boat'; at: number } // Haus 0 bis 4, -1 Feuerwehr
   | { t: 'train'; from: number; to: number } // Gleise 0 bis 2, from -1: Bahnhofsteam
   | { t: 'crane'; at: number | null } // Lage beim Loslassen, null: Kranführer
@@ -412,6 +414,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && takeFind(s);
     case 'tvduel': return who === s.player && duelSay(s, cmd.pick);
     case 'lander': return who === s.player && landGo(s, cmd.at);
+    case 'cogs': return who === s.player && cogPut(s, cmd.at);
     case 'boat': return who === s.player && boatGo(s, cmd.at);
     case 'train': return who === s.player && trainMove(s, cmd.from, cmd.to);
     case 'crane': return who === s.player && craneDrop(s, cmd.at);
