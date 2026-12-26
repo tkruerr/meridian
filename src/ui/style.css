@@ -1005,3 +1005,5 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
   .pile:not(:has(>button)){display:flex;align-items:center;justify-content:space-between}.pile:not(:has(>button))>div{flex:1}}
 /* Weltordnung im Auftragsfenster: im breiten Fenster höher, sonst fehlen Köpfe und Hafen. */
 @media (min-width:641px){.win .now.order .topic{height:190px}}
+/* Die größte Wahl des Spiels: Auf flachen Bildschirmen macht die „Lage“ Platz, damit alle Wege zugleich zu sehen sind. */
+@media (max-height:900px){.right:has(.grand:not(.fold)) .side{display:none}}

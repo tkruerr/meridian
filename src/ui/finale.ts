@@ -19,7 +19,7 @@ export function finaleCard(c: WinCtx): string {
   if (finaleOpen(s)) {
     const foes = allianceOf(s);
     const btns = pathsLeft(s).map((x) => `<button data-cmd="${cmd(x)}" ${x === 'war' && !foes.length ? 'disabled' : ''}>${c.icon(FINALE_ICON[x])}<span>${esc(t('fz_' + x))}<small>${esc(t(`fz_${x}_o`, { n: x === 'war' ? foes.length : '' }))}</small><small>${esc(t('fz_perk', { fx: fxText(FINALE_FX[x]) }))}</small></span></button>`).join('');
-    return `<div class="offer dilemma waraim" role="dialog">${pic('open')}<b>${esc(t('fz'))}</b><p>${esc(t(s.orders?.length ? 'fz_openMore' : 'fz_openText'))}</p>${btns}<button data-cmd="${cmd('later')}">${c.icon('Hourglass')}<span>${esc(t('fz_later'))}<small>${esc(t('fz_laterSub'))}</small></span></button></div>`;
+    return `<div class="offer dilemma waraim grand" role="dialog">${pic('open')}<b>${esc(t('fz'))}</b><p>${esc(t(s.orders?.length ? 'fz_openMore' : 'fz_openText'))}</p>${btns}<button data-cmd="${cmd('later')}">${c.icon('Hourglass')}<span>${esc(t('fz_later'))}<small>${esc(t('fz_laterSub'))}</small></span></button></div>`;
   }
   const x = s.finale!, path = x.path!, who = twistWho(s), cost = twistCost(s), v = { c: who.length ? c.name(who[0]) : '', n: who.length };
   const sub = path === 'war' ? ['', `${signed(TWIST_STAB)} ${t('awStab')}`] : path === 'pact' ? [t('fz_rel', { v: signed(TWIST_TRUST) }), t('fz_rel', { v: signed(TWIST_COLD) })] : ['', `${fxText(GOLD_BAN)}, ${t('fz_days', { n: GOLD_BAN_DAYS })}`];
