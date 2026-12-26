@@ -7,8 +7,8 @@ import type { Beat } from './cinema';
 import type { Shot } from './filmset';
 import { t } from './i18n';
 
-/** Bausteine aus films.ts: Verhandlungstisch, Abreise, Weltkugel, Rednerpult. */
-export interface Stage { p: number; name: (c: number) => string; city: (i: number) => string; fmt: (v: number) => string; deal: (host: number, guest: number) => Shot; leave: (c: number) => Shot; globe: (from: number, to: number) => Shot; stand: (c: number) => Shot }
+/** Bausteine aus films.ts: `ours` heißt eigene Großstadt; dazu Verhandlungstisch, Abreise, Weltkugel, Rednerpult. */
+export interface Stage { p: number; name: (c: number) => string; city: (i: number) => string; ours: (i: number) => boolean; fmt: (v: number) => string; deal: (host: number, guest: number) => Shot; leave: (c: number) => Shot; globe: (from: number, to: number) => Shot; stand: (c: number) => Shot }
 /** Ab so vielen Soldaten ist ein Kessel einen Film wert. */
 export const POCKET_FILM = 5000;
 
@@ -43,6 +43,11 @@ export function turnOf(o: Stage, e: GameEvent): { key: string; n?: Record<string
     case 'warAim': return e.how === 'won' ? { key: 'aim', n: { c: name(e.foe), w: t('was_' + e.id) }, one: art('warplan'), two: pic('parade'), sound: 'triumph' } : null;
     case 'wonderLost': return e.country === p ? { key: 'wonder', n: { c: name(e.by), w: t('wo_' + e.wonder) }, one: art('headline'), two: o.stand(e.by), sound: 'loss', first: 'flash' } : null;
     case 'hearts': return e.how === 'join' ? { key: 'hearts', n: { c: name(e.foe), city: e.city < 0 ? t('tw_border') : o.city(e.city) }, one: art('ballot'), two: o.stand(p), sound: 'triumph', first: 'flash' } : null;
+    case 'cityTaken': {
+      if (!o.ours(e.city)) return null;
+      const n = { city: o.city(e.city), c: name(e.from === p ? e.by : e.from) };
+      return e.from === p ? { key: 'cityLost', n, one: art('trek'), two: pic('defeat'), sound: 'loss', first: 'battle' } : e.by === p ? { key: 'cityBack', n, one: art('homecoming'), two: pic('dawn'), sound: 'triumph', first: 'cheer' } : null;
+    }
     default: return null;
   }
 }

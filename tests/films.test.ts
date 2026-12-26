@@ -212,8 +212,9 @@ it('Jeder Weg einer Gelegenheit endet mit eigenem Bild und eigenem Wort', () => 
   expect(chanceEnd(o, { t: 'chance', opt: -1 })).toBeNull();
 });
 it('Wendepunkte: jedes Ereignis hat zwei Bilder und eigene Texte, fremde Ereignisse laufen nicht', () => {
-  const { s, p, foe, o } = set(), c = s.countries.findIndex((k) => k.tag === 'ESP'), used = new Set<string>();
+  const { s, p, foe, o } = set(), c = s.countries.findIndex((k) => k.tag === 'ESP'), used = new Set<string>(), big = s.cities!.findIndex((x) => s.core[x.cell] === p && x.pop >= 1000), small = s.cities!.findIndex((x) => s.core[x.cell] === p && x.pop < 1000);
   const l: GameEvent[] = [
+    { type: 'cityTaken', city: big, from: p, by: foe }, { type: 'cityTaken', city: big, from: foe, by: p },
     { type: 'allianceBroken', a: p, b: foe, by: foe }, { type: 'independence', vassal: foe, overlord: p }, { type: 'independence', vassal: p, overlord: foe }, { type: 'annexed', vassal: foe, overlord: p }, { type: 'talks', how: 'done', a: foe, b: c },
     { type: 'wedge', how: 'out', by: 'rumor', foe, lead: c }, { type: 'wedge', how: 'fail', by: 'rumor', foe, lead: c }, ...(['lost', 'fought', 'trap', 'caught'] as const).map((how): GameEvent => ({ type: 'convoy', how, foe, gold: 9 })),
     { type: 'squeeze', how: 'won', foe }, { type: 'squeeze', how: 'fail', foe }, { type: 'agent', how: 'freed', name: 'Falk', by: foe }, { type: 'agent', how: 'failed', name: 'Falk', by: foe }, { type: 'space', how: 'burst', stage: 0 }, { type: 'space', how: 'foeFirst', stage: 0, by: foe },
@@ -221,7 +222,7 @@ it('Wendepunkte: jedes Ereignis hat zwei Bilder und eigene Texte, fremde Ereigni
   ] as GameEvent[];
   for (const e of l) { const b = play(shortFilm(o, e)!); expect(b).toHaveLength(2); for (const x of b) if (x.shot.k === 'topic') expect([e.type, topicArt(x.shot.kind)]).not.toEqual([e.type, null]); used.add(b[0].text!); }
   expect(used.size).toBe(Object.keys(deTurns).filter((k) => k.endsWith('_1')).length);
-  for (const e of [{ type: 'allianceBroken', a: p, b: foe, by: p }, { type: 'independence', vassal: foe, overlord: c }, { type: 'pocket', owner: foe, cell: 0, men: 400, by: p }, { type: 'warAim', how: 'lost', foe, id: 'land' }] as GameEvent[]) expect(shortFilm(o, e)).toBeNull();
+  for (const e of [{ type: 'cityTaken', city: small, from: p, by: foe }, { type: 'cityTaken', city: big, from: foe, by: c }, { type: 'allianceBroken', a: p, b: foe, by: p }, { type: 'independence', vassal: foe, overlord: c }, { type: 'pocket', owner: foe, cell: 0, men: 400, by: p }, { type: 'warAim', how: 'lost', foe, id: 'land' }] as GameEvent[]) expect(shortFilm(o, e)).toBeNull();
   const vars = (x: string) => [...x.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
   for (const k of Object.keys(deTurns) as (keyof typeof deTurns)[]) expect([k, vars(enTurns[k])]).toEqual([k, vars(deTurns[k])]);
 });

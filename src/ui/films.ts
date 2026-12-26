@@ -11,7 +11,8 @@ import {
   type GuestId, type GuestPick, type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
 import { WEST } from '../sim/cold';
-import { namesOf } from '../sim/units';
+import { CAPTURE_POP } from '../sim/capture';
+import { voicesOf } from '../sim/units';
 import type { SceneKind } from '../render/scenes';
 import type { Beat, Film, Pick } from './cinema';
 import { castHtml } from './cast';
@@ -374,7 +375,7 @@ export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* 
 
 // ---------- Sprechstunde ----------
 /** Bild und Auftreten je Gast; ohne Auftreten kommt nur Post. */
-export const GUEST_LOOK: Record<GuestId, [string, string]> = { baker: ['bread', 'people'], inventor: ['exo', 'science'], child: ['letters', ''], veteran: ['medal', 'attack'], farmer: ['farm', 'people'], teacher: ['school', 'science'], youth: ['youth', 'people'], doctor: ['health', 'science'], rich: ['bribe', 'trade'], bridge: ['bridge', 'people'], front: ['march', 'people'], mayor: ['crowd', 'trade'], strike: ['picket', 'people'], fisher: ['trawler', 'people'], ruins: ['relic', 'science'], club: ['stadium', 'people'], stars: ['telescope', 'science'], hacker: ['hacker', 'science'], courier: ['letters', 'people'], radio: ['mast', 'science'], turncoat: ['spy', 'attack'], driver: ['truck', 'trade'], lessons: ['school', 'people'] };
+export const GUEST_LOOK: Record<GuestId, [string, string]> = { baker: ['bread', 'people'], inventor: ['exo', 'science'], child: ['letters', ''], veteran: ['medal', 'attack'], farmer: ['farm', 'people'], teacher: ['school', 'science'], youth: ['youth', 'people'], doctor: ['health', 'science'], rich: ['bribe', 'trade'], bridge: ['bridge', 'people'], front: ['march', 'people'], mayor: ['crowd', 'trade'], strike: ['picket', 'people'], fisher: ['trawler', 'people'], ruins: ['relic', 'science'], club: ['stadium', 'people'], stars: ['telescope', 'science'], hacker: ['hacker', 'science'], nurse: ['health', 'science'], cook: ['truck', 'people'], reporter: ['headline', 'trade'], sister: ['letters', 'people'], helmets: ['factory', 'trade'], runaway: ['trek', 'attack'], courier: ['letters', 'people'], radio: ['mast', 'science'], turncoat: ['spy', 'attack'], driver: ['truck', 'trade'], lessons: ['school', 'people'] };
 export const guestText = (o: { s: () => GameState; fmt: (v: number) => string }, i: GuestPick): string => { const s = o.s(), p = s.stats[s.player]; return effectText(guestEffect(s, i), s.exile?.base ?? p.income, p.manpowerCap, o.fmt) || t('gu_none'); };
 export const guestFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), g = s.guest; if (!g || !guestOpen(s)) return;
@@ -397,7 +398,7 @@ export const GUEST_ICON = ['Check', 'Handshake', 'X'] as const;
 
 // ---------- Forderung einer Kraft im Land ----------
 /** Auftreten und Dienstgrad der vier Sprecher; dasselbe Gesicht wie im Fenster „Staat“. */
-export const speaker = (s: GameState, f: FactionId): { name: string; trait: string; level: number } => { const k = s.countries[s.player], l = namesOf(k); return { name: l[(hashName(k.tag) + FACTIONS.indexOf(f) * 3) % l.length], trait: f === 'army' ? 'attack' : f, level: f === 'army' ? 4 : 0 }; };
+export const speaker = (s: GameState, f: FactionId): { name: string; trait: string; level: number } => { return { name: voicesOf(s.countries[s.player])[FACTIONS.indexOf(f)], trait: f === 'army' ? 'attack' : f, level: f === 'army' ? 4 : 0 }; };
 export const DEMAND_PIC: Record<string, string> = { armies: 'inf', barracks: 'barracks', general: 'marshal', pact: 'shake', factory: 'factory', lowtax: 'tariff', peace: 'homecoming', nowar: 'homecoming', stab: 'crowd', tech: 'telescope', university: 'university', budget: 'lab', fort: 'fort', wins: 'medal', port: 'port', reserve: 'vault', ally: 'allies', wonder: 'skycity' };
 /** Was Ja und Nein bedeuten, für Szene und Karte. */
 export const demandSubs = (s: GameState): [string, string] => { const d = s.factions!.demand!; return [t('dq_yes_s', { days: demandDef(d.id).days, rival: t('fa_' + RIVAL[d.f]) }), t('dq_no_s', { n: `−${-REFUSE}` })]; };
@@ -556,7 +557,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     const n = { c: o.name(e.foe), b: o.name(e.by) };
     return pair(e.how === 'kept' ? { k: 'topic', kind: 'shake' } : e.how === 'cut' ? { k: 'topic', kind: 'spy' } : { k: 'leave', guest: land(s, e.by) }, t('fv_px_' + e.how, n), e.how === 'kept' ? pic('dawn') : e.how === 'cut' ? { k: 'topic', kind: 'order_gold' } : globe(s, e.by, e.foe), t(`fv_px_${e.how}_t`), t('ev_px_' + e.how, n), e.how === 'broken' ? 'alarm' : 'cheer');
   }
-  const turn = turnOf({ p, name: o.name, fmt: o.fmt, city: (i) => s.cities?.[i]?.[lang()] ?? '', deal: (a, b) => ({ k: 'deal', host: land(s, a), guest: land(s, b) }), leave: (c) => ({ k: 'leave', guest: land(s, c) }), globe: (a, b) => globe(s, a, b), stand: (c) => ({ k: 'podium', host: land(s, c), crowd: 94, war: false }) }, e);
+  const turn = turnOf({ p, name: o.name, fmt: o.fmt, city: (i) => s.cities?.[i]?.[lang()] ?? '', ours: (i) => { const x = s.cities?.[i]; return !!x && s.core[x.cell] === p && x.pop >= CAPTURE_POP; }, deal: (a, b) => ({ k: 'deal', host: land(s, a), guest: land(s, b) }), leave: (c) => ({ k: 'leave', guest: land(s, c) }), globe: (a, b) => globe(s, a, b), stand: (c) => ({ k: 'podium', host: land(s, c), crowd: 94, war: false }) }, e);
   if (turn) return pair(turn.one, t(`tw_${turn.key}_1`, turn.n), turn.two, t(`tw_${turn.key}_t`, turn.n), t(`tw_${turn.key}_2`, turn.n), turn.sound, turn.first);
   if (e.type === 'demand' && (e.how === 'kept' || e.how === 'broken')) {
     const kept = e.how === 'kept', f = speaker(s, e.f), n = { v: o.fmt(e.gold), stab: BREAK_STAB, f: t('fa_' + e.f) }, say = t(`dq_${kept ? 'k' : 'b'}_${e.f}`), text = t(`dq_${e.how}_s`, n);

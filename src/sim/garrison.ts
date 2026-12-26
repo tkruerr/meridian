@@ -20,15 +20,20 @@ function borderMap(s: GameState): Map<number, { cell: number; d: number }> {
   const hit = borders.get(s);
   if (hit && s.day >= hit.day && s.day - hit.day < POSTS_AGE) return hit.at;
   const at = new Map<number, { cell: number; d: number }>(), n = s.countries.length;
+  const { landCells, owner, W } = s, N = owner.length;
   const see = (i: number, j: number) => {
-    const a = s.owner[i], b = s.owner[j];
-    if (a === b || a >= n || b >= n) return;
+    const a = owner[i], b = owner[j];
+    if (a >= n || b >= n) return;
     for (const [me, other, cell] of [[a, b, i], [b, a, j]]) {
       const d = cellDistance(cell, s.countries[me].capital, s.W), key = me * n + other, old = at.get(key);
       if (!old || d < old.d) at.set(key, { cell, d });
     }
   };
-  for (const i of s.landCells) { const x = i % s.W; see(i, x === s.W - 1 ? i - x : i + 1); if (i + s.W < s.owner.length) see(i, i + s.W); }
+  for (let k = 0; k < landCells.length; k++) {
+    const i = landCells[k], o = owner[i], x = i % W, e = x === W - 1 ? i - x : i + 1;
+    if (owner[e] !== o) see(i, e);
+    if (i + W < N && owner[i + W] !== o) see(i, i + W);
+  }
   borders.set(s, { day: s.day, at });
   return at;
 }
