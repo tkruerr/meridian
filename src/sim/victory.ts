@@ -2,7 +2,7 @@
 // die übrigen Ziele werden beim Spielstart gewählt und nur für den Spieler ausgewertet.
 // Vasallen zählen zum beherrschten Gebiet ihres Lehnsherrn.
 
-import { CONTINENT_HOLD_DAYS, DOMINATION_HOLD_DAYS, THREAT_COALITION, DOMINATION_SHARE, PROSPERITY_DAYS, SURVIVAL_YEARS, TIME_LIMIT_YEARS } from './balance';
+import { ARMY_SIZE, CONTINENT_HOLD_DAYS, DOMINATION_HOLD_DAYS, THREAT_COALITION, DOMINATION_SHARE, PROSPERITY_DAYS, SURVIVAL_YEARS, TIME_LIMIT_YEARS } from './balance';
 import { challengeState } from './challenge';
 import { sagaFall, sagaProgress } from './saga';
 import { TECH_BY_ID, TIER_COST } from './techtree';
@@ -23,6 +23,17 @@ export function scores(s: GameState): number[] {
     return 25 * (share(st.area, tot.area) + share(st.pop, tot.pop) + share(Math.max(0, st.income), tot.income) +
       share(st.armyStrength, tot.army));
   });
+}
+
+/** Was etwa fehlt, um ein anderes Land in der Rangliste zu überholen: so viele neue Armeen oder so viel mehr Einkommen am Tag. */
+export function rankClimb(s: GameState, c: number, over: number): { armies: number; income: number } {
+  const sc = scores(s), gap = Math.max(0, sc[over] - sc[c]) / 25;
+  let army = 0, income = 0;
+  for (const x of s.countries) if (x.alive) { army += s.stats[x.id].armyStrength; income += Math.max(0, s.stats[x.id].income); }
+  // Wer selbst wächst, vergrößert auch die Summe der Welt: deshalb nicht Anteil × Summe, sondern aufgelöst nach dem Zuwachs
+  const need = (own: number, foe: number, sum: number) => { const rest = 1 - (own - foe) / Math.max(1e-9, sum) - gap; return rest > 0 ? (gap * sum) / rest : Infinity; };
+  const a = s.stats[c], b = s.stats[over];
+  return { armies: Math.max(1, Math.ceil(need(a.armyStrength, b.armyStrength, army) / ARMY_SIZE + 1e-6)), income: need(Math.max(0, a.income), Math.max(0, b.income), income) };
 }
 
 /** Länder-IDs nach Punktzahl, beste zuerst (nur lebende). */
