@@ -455,6 +455,7 @@ export type GameEvent =
   | { type: 'capture'; how: CaptureId; city: number }
   | { type: 'opening'; wonder: string; id: string }
   | { type: 'wonderLost'; country: number; wonder: string; by: number }
+  | { type: 'mine'; r: Res }
   | { type: 'trade'; a: number; b: number; r: number; on: boolean }
   | { type: 'tradeRejected'; from: number; to: number }
   | { type: 'strike'; kind: StrikeKind; by: number; on: number; cell: number; lost: number; shot: boolean }

@@ -8,8 +8,21 @@
       "en": "Enclosed armies can get out again"
     },
     "text": {
-      "de": "Lag deine Hauptstadt nach einem Frieden mitten in fremdem Gebiet, saßen dort alle Armeen fest, auch die neu aufgestellten. Jetzt lassen die Nachbarn eingeschlossene Truppen durchziehen, und du bekommst eine Meldung. Das gilt auch für alle anderen Länder und in deinem laufenden Spiel.",
-      "en": "If a peace left your capital surrounded by foreign land, every army there was stuck, including new ones. Neighbours now let enclosed troops march through, and you get a message. This also applies to all other countries and to your current game."
+      "de": "Lag deine Hauptstadt nach einem Frieden mitten in fremdem Gebiet, saßen dort alle Armeen fest, auch die neu aufgestellten. Jetzt lassen die Nachbarn eingeschlossene Truppen durchziehen, und du bekommst eine Meldung. Armeen auf Automatik kehren nach einem Krieg in der Ferne außerdem von allein heim. Das freie Geleit gilt auch für alle anderen Länder und in deinem laufenden Spiel.",
+      "en": "If a peace left your capital surrounded by foreign land, every army there was stuck, including new ones. Neighbours now let enclosed troops march through, and you get a message. Armies on automatic also return home by themselves after a distant war. Safe passage also applies to all other countries and to your current game."
+    }
+  },
+  {
+    "id": "2026-12-26-eisen",
+    "date": "2026-12-26",
+    "image": "port",
+    "title": {
+      "de": "Schluss mit dem ständigen Eisenmangel",
+      "en": "No more constant iron shortage"
+    },
+    "text": {
+      "de": "Fabriken brauchen jetzt viel weniger Eisen, vor allem in großen Reichen. Wird ein Rohstoff weltweit knapp, fördern andere Länder nach und nach mehr und verkaufen ihn weiter. Fehlt dir trotzdem ein Rohstoff und niemand verkauft ihn, baust du mit einem Klick ein eigenes Vorkommen aus. Die Warnung sagt dir, was der Mangel bewirkt und wie du ihn loswirst.",
+      "en": "Factories now need far less iron, above all in large empires. When a resource runs short worldwide, other countries gradually produce more and keep selling. If you still lack a resource and nobody sells it, one click expands a deposit of your own. The warning tells you what the shortage does and how to get rid of it."
     }
   },
   {
