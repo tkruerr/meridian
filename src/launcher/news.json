@@ -221,6 +221,19 @@
     }
   },
   {
+    "id": "2026-12-26-wendungen",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Das große Finale hat mehr Wendungen",
+      "en": "The grand finale has more twists"
+    },
+    "text": {
+      "de": "Auf dem Weg zur neuen Weltordnung wartet jetzt alle paar Monate eine Entscheidung: ein Koffer voller Pläne, streikende Hafenarbeiter, Schüsse am Rand des Friedens. Wer im letzten großen Krieg fünf Jahre lang kein Land verliert, gewinnt ihn. Und die drei größten Länder der Welt bekommen die große Frage früher gestellt.",
+      "en": "On the way to a new world order, a decision now awaits every few months: a suitcase full of plans, dock workers on strike, shots at the edge of peace. Lose no land for five years in the last great war and you win it. And the three largest countries in the world are asked the big question sooner."
+    }
+  },
+  {
     "id": "2026-12-26-gelegenheiten",
     "date": "2026-12-26",
     "image": "port",

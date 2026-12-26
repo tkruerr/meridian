@@ -4,8 +4,8 @@ import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, enemiesOf, finaleOpen, finaleProgress, finaleTwist, loadGame, saveGame, tick, type GameState } from '../src/sim';
 import { COAL_CALM, coalitionStep, plotKind } from '../src/sim/coalition';
-import { addRelation, relation } from '../src/sim/diplomacy';
-import { finaleReady, finaleStep, FINALE_FX, GOLD_HOLD, PACT_HOLD, PAX_THREAT, signers, WAR_PREP, WAR_WAVE } from '../src/sim/finale';
+import { addRelation, openWar, relation } from '../src/sim/diplomacy';
+import { finaleReady, finaleStep, FINALE_FX, GOLD_HOLD, PACT_HOLD, MEND_TRUST, PAX_THREAT, signers, STRIKE_STAB, TWIST_GAP, WAR_PREP, WAR_WAVE } from '../src/sim/finale';
 import { mods, refreshMods } from '../src/sim/mods';
 import { plotJoin } from '../src/sim/plot';
 import { canDeclareWar, makePeace } from '../src/sim/actions';
@@ -156,4 +156,27 @@ it('Alle Texte gibt es auf Deutsch und Englisch', () => {
     expect(en[k], k).toBeTruthy();
     expect((en[k].match(/{{\w+}}/g) ?? []).sort(), k).toEqual((de[k].match(/{{\w+}}/g) ?? []).sort());
   }
+});
+it('Jeder Weg hat drei Wendungen, die nacheinander kommen und wirken wie beschriftet', () => {
+  const next = (s: GameState) => { for (let i = 0; i < 700 && !finaleTwist(s); i++) { s.day++; s.countries[s.player].threat = 10; finaleStep(s); } return finaleTwist(s) ? s.finale!.act : -1; };
+  const act = (s: GameState, a: 'pay' | 'refuse') => expect(applyCommand(s, s.player, { t: 'finale', act: a })).toBe(true);
+  const rest = (s: GameState) => { s.day = s.finale!.turn!; };
+  const g = open(); applyCommand(g.s, g.p, { t: 'finale', act: 'gold' }); const k = g.s.countries[g.p]; k.treasury = 1e5; k.stab = 60; g.s.finale!.goal = 1;
+  expect(next(g.s)).toBe(0); const at = g.s.day; act(g.s, 'pay');
+  expect(next(g.s)).toBe(1); expect(g.s.day - at).toBe(TWIST_GAP); act(g.s, 'refuse'); expect(k.stab).toBe(60 + STRIKE_STAB);
+  expect(next(g.s)).toBe(2); act(g.s, 'pay'); expect(g.s.finale!.push).toBeGreaterThan(g.s.day);
+  rest(g.s); expect(next(g.s)).toBe(0);
+  const f = open(); applyCommand(f.s, f.p, { t: 'finale', act: 'pact' }); f.s.finale!.goal = 99; f.s.wars = []; f.s.countries[f.p].treasury = 1e5;
+  expect(next(f.s)).toBe(0); act(f.s, 'refuse');
+  const [a, b] = signers(f.s).map((q) => q.id); openWar(f.s, a, b);
+  expect(next(f.s)).toBe(1); const had = f.s.finale!.trust ?? 0; act(f.s, 'pay'); expect(f.s.wars.length).toBe(0); expect(f.s.finale!.trust).toBe(had + MEND_TRUST);
+  expect(next(f.s)).toBe(2); act(f.s, 'pay');
+  // Ohne Streit unter den Mächten fällt die zweite Wendung aus
+  f.s.wars = []; f.s.finale!.until! += 2000; f.s.finale!.trust = -200; rest(f.s); expect(next(f.s)).toBe(0); act(f.s, 'refuse'); expect(next(f.s)).toBe(2);
+  const w = open(); applyCommand(w.s, w.p, { t: 'finale', act: 'war' }); w.s.countries[w.p].treasury = 1e5;
+  expect(next(w.s)).toBe(0); act(w.s, 'refuse');
+  expect(next(w.s)).toBe(1); expect(w.s.finale!.strike).toBeUndefined();
+  const foes = enemiesOf(w.s, w.p), mor = () => w.s.armies.filter((q) => foes.includes(q.owner)).reduce((n, q) => n + q.morale, 0), m = mor(); act(w.s, 'pay'); expect(mor()).toBeLessThan(m);
+  expect(next(w.s)).toBe(2); const n = w.s.armies.filter((q) => q.owner === w.p).length; act(w.s, 'pay'); expect(w.s.armies.filter((q) => q.owner === w.p).length).toBe(n + 3);
+  expect(w.s.finale!.turn).toBeGreaterThan(w.s.finale!.until!); // im Krieg kommt jede nur einmal
 });

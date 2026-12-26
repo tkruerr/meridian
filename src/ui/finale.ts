@@ -1,6 +1,6 @@
 // Weltordnung auf dem Schirm: die große Frage als Karte, die Wendung, der Stand im Missionsfenster und der Schluss.
 
-import { banLoss, FINALE_FX, finaleOpen, finaleProgress, finaleTwist, GOLD_BAN_DAYS, GOLD_BOOST, GOLD_BAN, PACT_THREAT, pathsLeft, PUSH_REST, PUSH_TRUST, finaleBlock, finaleCost, signers, TWIST_COLD, TWIST_STAB, TWIST_TRUST, twistCost, twistWho, WAR_KEEP, WAR_PREP, allianceOf, atWar, COAL_KEEP, type FinalePath, type GameState } from '../sim';
+import { LEAK_MORALE, MEN_ARMIES, MEN_STAB, MEND_TRUST, SHARE_STAB, SHARE_TRUST, STRIKE_STAB, WAGE_STAB, banLoss, FINALE_FX, finaleOpen, finaleProgress, finaleTwist, GOLD_BAN_DAYS, GOLD_BOOST, GOLD_BAN, PACT_THREAT, pathsLeft, PUSH_REST, PUSH_TRUST, finaleBlock, finaleCost, signers, TWIST_COLD, TWIST_STAB, TWIST_TRUST, twistCost, twistWho, WAR_KEEP, WAR_PREP, allianceOf, atWar, COAL_KEEP, type FinalePath, type GameState } from '../sim';
 import type { SceneKind } from '../render/scenes';
 import { t } from './i18n';
 import { sceneHtml, topicHtml } from './art';
@@ -21,10 +21,16 @@ export function finaleCard(c: WinCtx): string {
     const btns = pathsLeft(s).map((x) => `<button data-cmd="${cmd(x)}" ${x === 'war' && !foes.length ? 'disabled' : ''}>${c.icon(FINALE_ICON[x])}<span>${esc(t('fz_' + x))}<small>${esc(t(`fz_${x}_o`, { n: x === 'war' ? foes.length : '' }))}</small><small>${esc(t('fz_perk', { fx: fxText(FINALE_FX[x]) }))}</small></span></button>`).join('');
     return `<div class="offer dilemma waraim grand" role="dialog">${pic('open')}<b>${esc(t('fz'))}</b><p>${esc(t(s.orders?.length ? 'fz_openMore' : 'fz_openText'))}</p>${btns}<button data-cmd="${cmd('later')}">${c.icon('Hourglass')}<span>${esc(t('fz_later'))}<small>${esc(t('fz_laterSub'))}</small></span></button></div>`;
   }
-  const x = s.finale!, path = x.path!, who = twistWho(s), cost = twistCost(s), v = { c: who.length ? c.name(who[0]) : '', n: who.length };
-  const sub = path === 'war' ? ['', `${signed(TWIST_STAB)} ${t('awStab')}`] : path === 'pact' ? [t('fz_rel', { v: signed(TWIST_TRUST) }), t('fz_rel', { v: signed(TWIST_COLD) })] : ['', `${fxText(GOLD_BAN)}, ${t('fz_days', { n: GOLD_BAN_DAYS })}`];
-  const b = (act: 'pay' | 'refuse', i: number) => `<button data-cmd="${cmd(act)}" ${act === 'pay' && s.countries[s.player].treasury < cost ? 'disabled' : ''}>${c.icon(act === 'pay' ? 'Coins' : 'Hand')}<span>${esc(t(`fz_${path}_${act}`))}<small>${esc([sub[i], act === 'pay' ? t('awCost', { v: fmt(cost) }) : ''].filter(Boolean).join(' · '))}</small></span></button>`;
-  return `<div class="offer dilemma waraim" role="dialog">${pic(path)}<b>${esc(t(`fz_${path}_tw`))}</b><p>${esc(t(`fz_${path}_twt`, v))}</p>${who.length ? flags(c, who) : ''}${b('pay', 0)}${b('refuse', 1)}</div>`;
+  const x = s.finale!, path = x.path!, act = x.act ?? 0, who = twistWho(s), cost = twistCost(s), v = { c: who.length ? c.name(who[0]) : '', e: who.length > 1 ? c.name(who[1]) : '', n: who.length }, key = `fz_${path}${act ? act + 1 : ''}_`;
+  const stab = (n: number) => `${signed(n)} ${t('awStab')}`, trust = (n: number) => t('fz_rel', { v: signed(n) }), banned = `${fxText(GOLD_BAN)}, ${t('fz_days', { n: GOLD_BAN_DAYS })}`;
+  const SUBS: Record<FinalePath, readonly [string, string][]> = {
+    war: [['', stab(TWIST_STAB)], [t('fz_morale', { v: signed(Math.round(100 * LEAK_MORALE)) }), stab(TWIST_STAB)], [`${t('fz_men', { n: MEN_ARMIES })}, ${stab(MEN_STAB)}`, stab(TWIST_STAB)]],
+    pact: [[trust(TWIST_TRUST), trust(TWIST_COLD)], [trust(MEND_TRUST), trust(TWIST_COLD)], [`${trust(SHARE_TRUST)}, ${stab(SHARE_STAB)}`, `${trust(TWIST_COLD)}, ${stab(TWIST_STAB)}`]],
+    gold: [['', banned], [stab(WAGE_STAB), stab(STRIKE_STAB)], [`${fxText(GOLD_BOOST)}, ${t('fz_days', { n: PUSH_REST })}`, banned]],
+  };
+  const sub = SUBS[path][act];
+  const b = (a: 'pay' | 'refuse', i: number) => `<button data-cmd="${cmd(a)}" ${a === 'pay' && s.countries[s.player].treasury < cost ? 'disabled' : ''}>${c.icon(a === 'pay' ? (cost ? 'Coins' : 'Check') : 'Hand')}<span>${esc(t(key + a))}<small>${esc([sub[i], a === 'pay' && cost ? t('awCost', { v: fmt(cost) }) : ''].filter(Boolean).join(' · '))}</small></span></button>`;
+  return `<div class="offer dilemma waraim" role="dialog">${pic(path)}<b>${esc(t(key + 'tw'))}</b><p>${esc(t(key + 'twt', v))}</p>${who.length ? flags(c, who.slice(0, 5)) : ''}${b('pay', 0)}${b('refuse', 1)}</div>`;
 }
 const score = (path: FinalePath, v: number): string => (path === 'gold' ? pct(v) + ' %' : String(v));
 /** Abschnitt im Fenster „Missionen“. */
