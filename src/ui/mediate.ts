@@ -35,7 +35,7 @@ export function mediateCard(c: WinCtx): string {
     <button class="link" data-cmd="${cmd({ act: 'leave' })}">${esc(t('vm_leave', { date: c.fdate(x.until) }))}</button></div>`;
 }
 /** Hinweis in der Lage: ein Krieg nebenan, in dem man vermitteln könnte. */
-export function mediateSituation(c: WinCtx): { cls: string; text: string; c: number }[] {
+export function mediateSituation(c: WinCtx): { cls: string; text: string; c: number; k: string }[] {
   const w = talkHint(c.s);
-  return w ? [{ cls: 'good', text: t('vm_hint', { a: c.name(w.a), b: c.name(w.b) }), c: w.a }] : [];
+  return w ? [{ cls: 'good', text: t('vm_hint', { a: c.name(w.a), b: c.name(w.b) }), c: w.a, k: 'mediate' }] : [];
 }
