@@ -34,6 +34,7 @@ import { perilCard } from './ui/peril';
 import { callCard } from './ui/call';
 import { dryCard } from './ui/dry';
 import { gavelCard } from './ui/gavel';
+import { giantCard, giantSituation } from './ui/giant';
 import { ferryCard } from './ui/ferry';
 import { jointHtml, jointSituation } from './ui/joint';
 import { goldenCard, goldenSituation } from './ui/golden';
@@ -116,7 +117,7 @@ import {
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
   type Command, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
-  callOpen, dryOpen, gavelOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
+  callOpen, dryOpen, gavelOpen, giantOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
 } from './sim';
 import { touchUI } from './ui/touchwords';
 import { bindWhy } from './ui/why';
@@ -343,6 +344,7 @@ function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
     case 'pinch': return e.how === 'start' ? ['pinch', 'emil'] : null;
     case 'dry': return e.how === 'start' ? ['dry', 'emil'] : null;
     case 'gavel': return e.how === 'start' ? ['gavel', 'otto'] : null;
+    case 'giant': return e.how === 'start' || e.how === 'last' ? ['giant', 'emil'] : null;
     case 'frost': return e.how === 'ask' ? ['frost', 'otto'] : null;
     default: return null;
   }
@@ -724,6 +726,7 @@ function handleEvents(evs: GameEvent[]) {
     pauseOn.war && evs.some((e) => e.type === 'massing' && e.on && e.to === p) ? 'ev_autoPause_massing' :
     pauseOn.war && evs.some((e) => e.type === 'proxy' && (e.how === 'foe' || e.how === 'us')) ? 'ev_autoPause_proxy' :
     pauseOn.war && evs.some((e) => e.type === 'feud' && e.how === 'start') ? 'ev_autoPause_feud' :
+    pauseOn.war && evs.some((e) => e.type === 'giant' && (e.how === 'start' || e.how === 'last')) ? 'ev_autoPause_giant' :
     pauseOn.war && evs.some((e) => e.type === 'stray' && (e.how === 'start' || e.how === 'again')) ? 'ev_autoPause_court' :
     pauseOn.war && evs.some((e) => e.type === 'hearts' && (e.how === 'protest' || e.how === 'vote')) ? 'ev_autoPause_hearts' :
     pauseOn.war && evs.some((e) => e.type === 'plot' && e.what === 'start') ? 'ev_autoPause_plot' :
@@ -739,7 +742,7 @@ function handleEvents(evs: GameEvent[]) {
   if (pauseWhy === 'ev_autoPause_dilemma') dilemmaPaused = true;
   // Hält das Spiel wegen einer Karte an, liegt sie oben; die bisherige wartet darunter
   if (autoPause) for (const e of evs) {
-    const id = e.type === 'coup' && e.how === 'night' ? 'coupNight' : e.type === 'dilemma' ? `dilemma:${e.kind}` : e.type === 'saga' && e.how === 'scene' ? 'saga' : (e.type === 'showdown' || e.type === 'feud' || e.type === 'need' || e.type === 'clash' || e.type === 'speech') && e.how === 'start' ? e.type : e.type === 'plot' && e.what === 'start' ? 'plot' : e.type === 'finale' && (e.how === 'open' || e.how === 'twist') ? 'finale' : '';
+    const id = e.type === 'coup' && e.how === 'night' ? 'coupNight' : e.type === 'giant' && (e.how === 'start' || e.how === 'last') ? 'giant' : e.type === 'dilemma' ? `dilemma:${e.kind}` : e.type === 'saga' && e.how === 'scene' ? 'saga' : (e.type === 'showdown' || e.type === 'feud' || e.type === 'need' || e.type === 'clash' || e.type === 'speech') && e.how === 'start' ? e.type : e.type === 'plot' && e.what === 'start' ? 'plot' : e.type === 'finale' && (e.how === 'open' || e.how === 'twist') ? 'finale' : '';
     if (id) deck.show(id, performance.now());
   }
   // Angehalten für eine Karte, die nur ohne Auswahl erscheint: Auswahl aufheben, sonst steht das Spiel ohne Grund
@@ -826,6 +829,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'joint': key = 'ev_jt_' + e.how; ids = { c: e.foe }; raw = { city: cityName(s, e.city, lang()), who: e.by.map(name).join(', ') }; cls = e.how === 'late' ? 'bad' : 'good'; break;
       case 'ferry': key = 'ev_fy_' + e.how; ids = { c: e.who, e: e.foe }; keys = { what: 'sz_' + e.id }; break;
       case 'doze': key = 'ev_doze'; ids = { c: e.foe }; cls = 'good'; break;
+      case 'giant': key = 'ev_gi_' + e.how; if (e.foe !== undefined) ids = { c: e.foe }; raw = { n: String(e.n ?? 0) }; cls = e.how === 'broke' || e.how === 'won' || e.how === 'left' ? 'good' : e.how === 'awe' || e.how === 'yield' || e.how === 'off' || e.how === 'over' ? '' : 'bad'; break;
       case 'gavel': key = 'ev_gvl_' + e.how; keys = { lot: 'lot_' + e.lot }; if (e.by !== undefined) ids = { c: e.by }; raw = { gold: fmt(e.gold ?? 0), v: fmt(e.share ?? 0) }; cls = e.how === 'won' ? 'good' : ''; break;
       case 'dry': key = 'ev_dry_' + (e.how === 'home' && e.n === 1 ? 'home1' : e.how === 'rest' && e.n === 1 ? 'rest1' : e.how); raw = { n: String(e.n ?? 0) }; cls = e.how === 'start' ? 'bad' : ''; break;
       case 'call': key = 'ev_call_' + (e.how === 'now' && e.n === 1 ? 'now1' : e.how); raw = { n: String(e.n ?? 0) }; cls = e.how === 'start' ? 'bad' : ''; break;
@@ -1125,6 +1129,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'golden': return e.how === 'start' || e.how === 'won' ? 'triumph' : e.how === 'lost' ? 'loss' : 'notify';
     case 'joint': return e.how === 'won' ? 'cheer' : 'notify';
     case 'ferry': return 'notify';
+    case 'giant': return e.how === 'broke' || e.how === 'won' ? 'triumph' : e.how === 'start' || e.how === 'last' || e.how === 'caught' ? 'alarm' : e.how === 'war' ? null : 'notify';
     case 'gavel': return e.how === 'won' ? 'triumph' : 'notify';
     case 'call': case 'dry': case 'peril': return e.how === 'start' ? 'alarm' : 'notify';
     case 'need': return e.how === 'start' ? 'alarm' : 'notify';
@@ -2118,7 +2123,7 @@ function openCards(): Card[] {
   if (gameOver) return [];
   const tight = matchMedia('(max-width:640px), (max-height:999px)').matches, land = view.selectedCountry >= 0; // sonst läge das eben angetippte Land unter der Karte versteckt
   const idle = !selected.size && !land, roomy = !selected.size && (!land || !tight); // ohne Auswahl; am großen Schirm darf ein Land gewählt sein
-  const out: Card[] = [], add = (on: unknown, id: string, fits: boolean, html: () => string, title?: string) => { if (on) out.push({ id, fits, html, title, urgent: URGENT.test(id) }); };
+  const out: Card[] = [], add = (on: unknown, id: string, fits: boolean, html: () => string, title?: string) => { if (on) out.push({ id, fits, html, title, urgent: URGENT.test(id) || (id === 'giant' && !!s.giant?.last) }); };
   // Veraltete Angebote verwerfen: Frieden und Unterwerfung nur im laufenden Krieg, Unterwerfung nur, solange sie möglich ist,
   // Bündnisse nur, solange das Land noch zustimmen würde
   // Offene Tributforderungen kommen aus dem Spielstand (auch nach dem Laden)
@@ -2161,6 +2166,7 @@ function openCards(): Card[] {
   add(sagaCardOpen(winCtx()), 'saga', roomy, () => sagaCard(winCtx()));
   add(ferryOpen(s), 'ferry', idle, () => ferryCard(winCtx()));
   add(perilOpen(s), 'peril', idle, () => perilCard(winCtx()));
+  add(giantOpen(s), 'giant', s.giant?.last ? roomy : idle, () => giantCard(winCtx()));
   add(gavelOpen(s), 'gavel', idle, () => gavelCard(winCtx()));
   add(dryOpen(s), 'dry', idle, () => dryCard(winCtx()));
   add(callOpen(s), 'call', idle, () => callCard(winCtx()));
@@ -2558,7 +2564,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'subsidy': return e.to === p || e.by === p;
     case 'proxy': case 'corridor': case 'coal': case 'finale': case 'guest': case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'egg': case 'gourd': case 'soda': case 'cargo': case 'cave': case 'fair': case 'junction': case 'pancake': case 'heist': case 'penpal': case 'speech': case 'showdown': case 'cold': case 'loom': case 'feud': case 'ferry': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
-    case 'call': case 'dry': case 'gavel': case 'doze': case 'pactSwap': case 'joint': case 'coup': case 'upset': case 'golden': // eigene Zeile, damit sich gleichzeitige Änderungen nicht in die Quere kommen
+    case 'call': case 'dry': case 'gavel': case 'giant': case 'doze': case 'pactSwap': case 'joint': case 'coup': case 'upset': case 'golden': // eigene Zeile, damit sich gleichzeitige Änderungen nicht in die Quere kommen
     case 'victory': return true;
     case 'worldEvent': return e.on;
     default: return false;
@@ -3029,7 +3035,7 @@ function seldom<T>(key: string, f: () => T): T {
 }
 function situationNow(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number; raise?: number; fix?: Command[]; deal?: number; look?: number; sign?: number }[] = [...sagaSituation(winCtx()), ...finaleSituation(winCtx()), ...goalSituation(winCtx()), ...warAimSituation(winCtx()), ...feudSituation(winCtx()), ...heartsSituation(winCtx()), ...mailSituation(s, name), ...courtSituation(winCtx()), ...proxySituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...cipherSituation(winCtx()), ...restSituation(winCtx()), ...jointSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
+  const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number; raise?: number; fix?: Command[]; deal?: number; look?: number; sign?: number }[] = [...sagaSituation(winCtx()), ...finaleSituation(winCtx()), ...goalSituation(winCtx()), ...warAimSituation(winCtx()), ...feudSituation(winCtx()), ...giantSituation(winCtx()), ...heartsSituation(winCtx()), ...mailSituation(s, name), ...courtSituation(winCtx()), ...proxySituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...cipherSituation(winCtx()), ...restSituation(winCtx()), ...jointSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
   items.push(...coupSituation(winCtx()), ...goldenSituation(winCtx()), ...upsetSituation(winCtx()));
   if (capitalBesieged(s, p)) { const left = siegeLeft(s, p); items.unshift({ cls: 'bad', text: left < 0 ? t('sit_atGates') : t('sit_besieged', { n: span(left, true) }), look: k.capital }); }
   const short = shortArmies(s);
