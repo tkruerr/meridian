@@ -97,7 +97,7 @@ import { mapThumb } from './ui/mapthumb';
 import { BURN_DAYS } from './render/ruins';
 import { MapView, MAP_MODES, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, heatOf, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { DEAL_MANY, groupDeals } from './ui/deals';
-import { clauseText, fillBest, offerMap, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
+import { clauseText, fillBest, offerMap, offerStand, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
 import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
@@ -1393,6 +1393,7 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
     if (i >= 0) { openCity = i; win = 'cities'; audio.play('click'); }
   }
   view.selectedCountry = o === 0xffff ? -1 : o;
+  foldForLand();
   view.invalidate();
   render();
   if (o !== 0xffff) keepInSight(sy);
@@ -1792,7 +1793,7 @@ function act(a: string, v: number) {
     case 'noteOk': tickOff(log, v); break;
     case 'noteAll': tickOff(log); break;
     case 'rankPick': rankOpen = false; act('pick', v); break;
-    case 'pick': view.selectedCountry = v; view.invalidate(); showPick(v); break;
+    case 'pick': view.selectedCountry = v; foldForLand(); view.invalidate(); showPick(v); break;
     case 'auto': {
       const on = !s.armies.filter((a) => selected.has(a.id)).every((a) => a.auto);
       applyCommand(s, p, { t: 'auto', ids: [...selected], on });
@@ -1834,6 +1835,9 @@ function checkTips() {
 const TIP_COUNT = 9;
 const MIN_RECRUIT_UI = 2000;
 
+/** Handy: Unter einer offenen Karte wäre das angetippte Land nicht zu sehen, also wartet die Karte als Zeile. */
+function foldForLand() { if (started && view.selectedCountry >= 0 && matchMedia('(max-width:640px)').matches) deck.postpone(); }
+
 /** Offene Entscheidung des Reichs: zwei Knöpfe, die erste Wahl kann Gold kosten. */
 function dilemmaCard(): string {
   const d = s.dilemma!;
@@ -1871,7 +1875,7 @@ function openCards(): Card[] {
     const yes = o.kind === 'alliance' ? 'ally' : o.kind === 'vassal' ? 'submit' : o.kind === 'tribute' ? 'payTribute' : 'accept';
     const deal = o.kind === 'peace' && s.cities ? offeredDeal(s, o.from) : null, more = !!deal && deal.by === s.player && canAskMore(s, o.from, deal.list);
     const no = o.kind === 'alliance' ? 'allyNo' : o.kind === 'tribute' ? 'refuseTribute' : 'reject';
-    return `<div class="offer envoy ${o.kind === 'vassal' || o.kind === 'tribute' ? 'threat' : ''}" role="dialog">${topicHtml('of_' + o.kind)}<b class="from">${flagHtml(s.countries[o.from], 'huge')}${esc(name(o.from))}</b><p>${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}</p>${o.kind === 'peace' && s.cities ? offerMap(winCtx(), o.from) : ''}<button data-a="${yes}" aria-pressed="true" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button>${more ? `<button data-a="harvest" data-v="${o.from}" title="${esc(t('ofMoreTip'))}">${icon('Star')}${esc(t('ofMore'))}</button>` : ''}<button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`;
+    return `<div class="offer envoy ${o.kind === 'vassal' || o.kind === 'tribute' ? 'threat' : ''}" role="dialog">${topicHtml('of_' + o.kind)}<b class="from">${flagHtml(s.countries[o.from], 'huge')}${esc(name(o.from))}</b><p>${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}</p>${o.kind === 'peace' && s.cities ? offerStand(winCtx(), o.from) + offerMap(winCtx(), o.from) : ''}<button data-a="${yes}" aria-pressed="true" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button>${more ? `<button data-a="harvest" data-v="${o.from}" title="${esc(t('ofMoreTip'))}">${icon('Star')}${esc(t('ofMore'))}</button>` : ''}<button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`;
   }, t(o.kind === 'peace' ? 'cardPeace' : o.kind === 'alliance' ? 'cardAlly' : 'cardThreat', { c: name(o.from) }));
   if (s.yieldAsk && atWar(s, s.player, s.yieldAsk.from)) add(true, 'yieldAsk', true, () => {
     const q = s.yieldAsk!, btn = (yes: boolean) => esc(JSON.stringify({ t: 'answerYield', yes }));
