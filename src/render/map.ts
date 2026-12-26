@@ -1092,13 +1092,14 @@ export class MapView {
       // Aus der Ferne zieht die Nacht über die Karte: Namen hell mit dunklem Schein, das eigene Land klein geschrieben in Gold, damit man es auf der Weltkarte findet.
       // Aus der Nähe stehen sie dunkel mit hellem Schein wie auf gedruckten Karten.
       const bright = onScreen <= 15 && (mineLabel.get(tx) ?? false), pale = !bright && dark && !(this.mode === 'leagues' && inLeague.get(tx));
+      if (bright) raster = 22; // der Rand soll die feinen Striche der kleinen Schrift nicht zudecken
       const look = `${raster}|${bright}|${dark}|${pale}`, old = labelLook.get(tx);
       if (old !== undefined && old !== look && onScreen >= MIN_LABEL_PX && fresh-- <= 0) { raster = Number(tx.style.fontSize); waits = true; }
       else if (old !== look) {
         labelLook.set(tx, look);
         tx.style.fontSize = raster; tx.style.letterSpacing = raster * 0.1;
-        tx.style.fill = bright ? (dark ? GOLD : IVORY) : pale ? IVORY : INK;
-        tx.style.dropShadow = bright ? { color: INK, alpha: 1, blur: 4, distance: 0, angle: 0 } : { color: pale ? INK : IVORY, alpha: pale ? 0.75 : 0.6, blur: raster * 0.16, distance: 0, angle: 0 };
+        tx.style.fill = bright ? (dark ? 0xffe6a3 : IVORY) : pale ? IVORY : INK;
+        tx.style.dropShadow = bright ? { color: INK, alpha: 0.9, blur: 5, distance: 0, angle: 0 } : { color: pale ? INK : IVORY, alpha: pale ? 0.75 : 0.6, blur: raster * 0.16, distance: 0, angle: 0 };
         tx.style.stroke = { color: INK, width: bright ? 3 : 0, join: 'round' };
       }
       tx.scale.set(onScreen / raster / zoom);

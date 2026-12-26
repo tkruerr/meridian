@@ -1058,7 +1058,7 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 .side .sign{position:sticky;bottom:-14px;z-index:2;margin:0 -14px;padding:8px 14px 10px;background:var(--navy-1);border-top:1px solid var(--line)}.side .sign .row{margin:0 0 4px}.side .sign .hint{margin:0}
 @media (max-width:640px){.right:not(:has(.offer:not(.fold))):has(.side .paper){max-height:calc(100% - var(--topH,64px) - var(--foot,60px) - 20px)}.side .sign{bottom:-10px;margin:0 -12px;padding:8px 12px 8px}}
 /* Handy: Kopf des Länderfensters knapper, damit Bündnis, Handel und Krieg gleich zu sehen sind. */
-@media (max-width:640px){.capital{height:56px}.side .facts svg.i{display:none}.side .facts>span{padding-top:5px;padding-bottom:5px}.side .rel{margin:6px 0}.side .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px 0}.side .chips>span{flex:none}}
+@media (max-width:640px){.capital{height:56px}.side .facts svg.i{display:none}.side .facts>span{padding-top:5px;padding-bottom:5px}.side .rel{margin:6px 0}.side .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px 0;padding-right:22px;mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}.side .chips>span{flex:none}}
 @media (max-width:640px) and (min-height:700px){.right:not(:has(.offer)):has(.side>.capital){max-height:47%}}
 .win .now.advice{gap:4px}.win .now.advice small{color:var(--gold-2)}.win .now.advice>b{font:400 19px/1.2 var(--display)}.win .now.advice>button{align-self:flex-start;margin-top:5px;background:var(--gold);color:#101a2a;border-color:var(--gold)}.win .now.pic+.now.advice{margin-top:8px}
 /* Eilmeldung am PC: Der dunkle Grund reicht bis ans Ende der Textzeile. */
