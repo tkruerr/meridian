@@ -182,6 +182,19 @@
     }
   },
   {
+    "id": "2026-12-26-werben",
+    "date": "2026-12-26",
+    "image": "port",
+    "title": {
+      "de": "Nachbarn werben zurück",
+      "en": "Neighbours court back"
+    },
+    "text": {
+      "de": "Ist dein Volk unzufrieden, feiert ein glücklicherer Nachbar Feste in einer deiner Regionen. Feiere selbst, verbiete es, zahl ihn aus oder mach dein Volk wieder zufrieden, sonst verlierst du die Region. Und Inselländer können jetzt auch Herzen gewinnen: Wirb um eine Hafenstadt auf der anderen Seite des Meeres. Außerdem erklärt dich in den ersten Monaten niemand mehr grundlos zum Erzrivalen.",
+      "en": "If your people are unhappy, a happier neighbour throws festivals in one of your regions. Celebrate yourself, ban it, pay it off or make your people happy again, or you lose the region. And island countries can now win hearts, too: court a port city across the sea. Also, nobody declares you their arch-rival without reason in the first months any more."
+    }
+  },
+  {
     "id": "2026-12-26-herzen",
     "date": "2026-12-26",
     "image": "parade",

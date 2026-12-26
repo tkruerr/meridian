@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, HEARTS_ASK, HEARTS_PROTEST, HEARTS_VOTE, heartsBlock, heartsChoices, heartsLand, heartsPace, loadGame, relation, saveGame } from '../src/sim';
+import { applyCommand, createGame, HEARTS_ASK, HEARTS_PROTEST, HEARTS_VOTE, heartsBlock, heartsChoices, heartsLand, heartsNear, heartsPace, loadGame, relation, saveGame } from '../src/sim';
 import { heartsStep } from '../src/sim/hearts';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
@@ -62,4 +62,17 @@ it('Aus zerrütteten Ländern laufen Regionen zum glücklichen Nachbarn über, n
   expect(seen).toBe(true);
   expect(s.stats[foe].cells).toBeLessThan(before);
   expect(s.stats[p].cells).toBe(mine);
+});
+it('Inselländer werben um nahe Hafenstädte', () => {
+  const { s } = start(), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('PHL')), foe = heartsNear(s).find((n) => heartsBlock(s, n) === '')!;
+  s.countries[p].treasury = 1e5;
+  expect(foe).toBeGreaterThanOrEqual(0);
+  const city = heartsChoices(s, foe)[0], land = heartsLand(s, foe, city);
+  expect(land).toContain(s.cities![city].cell);
+  expect(land).not.toContain(s.countries[foe].capital);
+  expect(applyCommand(s, p, { t: 'hearts', act: 'start', foe, city })).toBe(true);
+  s.hearts!.v = 100; s.hearts!.act = 'calm';
+  run(s, () => !!s.hearts?.ask);
+  expect(applyCommand(s, p, { t: 'hearts', act: 'join' })).toBe(true);
+  expect(s.owner[s.cities![city].cell]).toBe(p);
 });

@@ -40,11 +40,13 @@ export function rivalStep(s: GameState, id: number): void {
   const c = s.countries[id], now = c.rival;
   const lost = now !== undefined && (!s.countries[now].alive || linked(s, id, now) || c.overlord >= 0 || relation(s, id, now) > (s.stats[id].neighbors.includes(now) ? RIVAL_END : FAR_END));
   if (!lost && Math.floor((s.day + id * 5) / 5) % (RIVAL_EVERY / 5) !== 0) return;
+  // Den Spieler trifft es erst nach einem halben Jahr und aus der Ferne nur mit Grund: Sonst hat er am dritten Tag einen Erzrivalen und weiß nicht, warum
+  const spare = (x: number, far: boolean): boolean => x === s.player && x !== now && (s.day < RIVAL_EVERY || (far && relation(s, id, x) > RIVAL_REL));
   let best = -1, bv = RIVAL_MIN;
-  if (c.overlord < 0) for (const x of s.stats[id].neighbors) { const v = heat(s, id, x, x === now); if (v > bv) { bv = v; best = x; } }
+  if (c.overlord < 0) for (const x of s.stats[id].neighbors) { if (spare(x, false)) continue; const v = heat(s, id, x, x === now); if (v > bv) { bv = v; best = x; } }
   if (best < 0 && c.overlord < 0) {
     const top = powers(s);
-    if (top.includes(id) || now !== undefined) for (const x of top) if (x !== id && !s.stats[id].neighbors.includes(x)) { const v = farHeat(s, id, x, x === now); if (v > bv) { bv = v; best = x; } }
+    if (top.includes(id) || now !== undefined) for (const x of top) if (x !== id && !s.stats[id].neighbors.includes(x) && !spare(x, true)) { const v = farHeat(s, id, x, x === now); if (v > bv) { bv = v; best = x; } }
   }
   if (best === (now ?? -1)) return;
   if (best >= 0) c.rival = best; else delete c.rival;

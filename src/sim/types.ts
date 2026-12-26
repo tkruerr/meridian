@@ -293,6 +293,7 @@ export type AfterId = 'parade' | 'memorial' | 'home' | 'lessons';
 export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number }
 
 export type NeedId = 'levy' | 'world' | 'gamble';
+export type CourtAct = 'feast' | 'ban' | 'pay';
 export type HeartsAct = 'start' | 'push' | 'drop' | 'calm' | 'pay' | 'defy' | 'join' | 'buy' | 'waive';
 export type FameId = 'iron' | 'kind' | 'sly' | 'builder' | 'friend';
 export type CaptureId = 'plunder' | 'mercy' | 'arms';
@@ -374,6 +375,7 @@ export type GameEvent =
   | { type: 'recruitFailed'; country: number; reason: 'money' | 'manpower' | 'besieged' | 'mercs' | 'treaty' }
   | { type: 'noPath'; owner: number }
   | { type: 'regroup'; owner: number }
+  | { type: 'stray'; how: 'start' | 'again' | 'feast' | 'ban' | 'pay' | 'stay' | 'gone'; by: number; city: number }
   | { type: 'hearts'; how: 'start' | 'protest' | 'vote' | 'calm' | 'pay' | 'defy' | 'join' | 'buy' | 'waive' | 'lost' | 'world'; foe: number; city: number; by?: number }
   | { type: 'allianceFormed'; a: number; b: number }
   | { type: 'allianceBroken'; a: number; b: number; by: number }
@@ -608,6 +610,8 @@ export interface GameState {
   foundNext?: number;
   seatNext?: number; // vorher kein weiterer Umzug der Hauptstadt
   walls?: Wall[]; // Grenzbefestigungen des Spielers (wall.ts)
+  stray?: { by: number; city: number; since: number; v: number; ask?: number; again?: boolean; ban?: boolean }; // ein Nachbar wirbt um eine Region des Spielers (courted.ts)
+  strayNext?: number;
   hearts?: { foe: number; city: number; since: number; v: number; push?: number; rest?: number; act?: 'calm' | 'pay' | 'defy'; ask?: 'protest' | 'vote'; until?: number }; // Werben um eine Region (hearts.ts); city −1: Grenzland
   heartsNext?: number; // frühester Tag fürs nächste Werben
   heartsWorld?: number; // frühester Tag, an dem anderswo eine Region überläuft
