@@ -81,7 +81,7 @@ import { warAimCard, warAimPanel, warAimSituation } from './ui/waraim';
 import { showdownCard } from './ui/showdown';
 import { FEATURES, FEATURE_GAP, featureTip } from './ui/tips';
 import { isPage, PAGE_WIN, type PageId } from './ui/pages';
-import { coachHtml, coachNext, coachSkip, COACH_STEPS } from './ui/coach';
+import { coachHtml, coachNext, coachSkip, COACH_ROOM, COACH_STEPS } from './ui/coach';
 import { HELP, helpHtml, helpIndex, helpList, hideWinInfo, linkTerms, WIN_TOPIC, type HelpCtx } from './ui/help';
 import { bestStars, challengeList, challengeName, challengeText, daySub, keepStars, starsHtml } from './ui/challenge';
 import { Bell, Gift, MapPin, Hourglass, Flame, createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, CircleQuestionMark } from 'lucide';
@@ -299,8 +299,8 @@ function startCoach() {
 }
 /** Hat der Spieler den Handgriff ausgeführt? Dann der nächste, mit freier Karte. */
 function stepCoach() {
-  const c = view.selectedCountry, at = coachNext(coachAt, { armies: s.armies.filter((a) => a.owner === s.player && selected.has(a.id)).length, speed, foreign: c >= 0 && c !== s.player, did: coachDid });
-  if (at !== coachAt) { const on = at > coachAt; goCoach(at); coachWon = on; }
+  const c = view.selectedCountry, at = coachNext(coachAt, { armies: s.armies.filter((a) => a.owner === s.player && selected.has(a.id)).length, speed, foreign: c >= 0 && c !== s.player, did: coachDid, tiny: s.stats[s.player].cells < COACH_ROOM, bare: !s.armies.some((a) => a.owner === s.player) });
+  if (at !== coachAt) { const on = at > coachAt && (coachAt > 0 || selected.size > 0); goCoach(at); coachWon = on; }
 }
 function goCoach(at: number) {
   coachAt = at; coachWon = false; coachDid.clear();

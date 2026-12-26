@@ -57,6 +57,9 @@ it('Die Einführung geht nach jedem Handgriff genau einen Schritt weiter', () =>
 it('Die Einführung verlangt keinen Befehl, solange keine Armee gewählt ist', () => {
   const idle: CoachView = { armies: 0, speed: 0, foreign: false, did: new Set() }, at = (id: string) => COACH_STEPS.indexOf(id as (typeof COACH_STEPS)[number]);
   expect(coachNext(at('move'), idle)).toBe(at('army')); // wieder abgewählt
+  expect(coachNext(at('army'), { ...idle, tiny: true })).toBe(at('army')); // Kleinststaat: erst die Armee kennenlernen
+  expect(coachNext(at('army'), { ...idle, tiny: true, armies: 1 })).toBe(at('play'));
+  expect(coachNext(at('army'), { ...idle, bare: true })).toBe(at('play')); // Vatikan: keine Armee
   expect(coachSkip(at('army'))).toBe(at('play'));
   expect(coachSkip(at('play'))).toBe(at('research'));
   expect(coachSkip(at('move'))).toBe(at('play'));

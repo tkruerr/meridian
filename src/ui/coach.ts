@@ -8,19 +8,22 @@ import { t } from './i18n';
 export const COACH_STEPS = ['army', 'move', 'play', 'pause', 'research', 'city', 'land', 'end'] as const;
 export type CoachStep = (typeof COACH_STEPS)[number];
 /** Was der Spieler gerade tut: gewählte eigene Armeen, Tempo, fremdes Land gewählt, zuletzt gelungene Befehle. */
-export interface CoachView { armies: number; speed: number; foreign: boolean; did: ReadonlySet<string> }
+export interface CoachView { armies: number; speed: number; foreign: boolean; did: ReadonlySet<string>; /** Kleinststaat: kein Platz für einen Marsch */ tiny?: boolean; /** Land ohne Armee */ bare?: boolean }
 
 const DONE: Record<CoachStep, (v: CoachView) => boolean> = {
   army: (v) => v.armies > 0, move: (v) => v.did.has('move'), play: (v) => v.speed > 0, pause: (v) => v.speed === 0,
   research: (v) => v.did.has('research'), city: (v) => v.did.has('city'), land: (v) => v.foreign, end: () => false,
 };
 /** Nächster offener Schritt ab `at`. Höchstens einer auf einmal, damit jeder Erfolg zu sehen ist.
- *  Ohne gewählte Armee lässt sich nichts befehlen: Wer sie wieder abwählt, wählt erst noch einmal. */
-export const coachNext = (at: number, v: CoachView): number => (DONE[COACH_STEPS[at]]?.(v) ? at + 1 : COACH_STEPS[at] === 'move' && !v.armies ? at - 1 : at);
+ *  Ohne gewählte Armee lässt sich nichts befehlen: Wer sie wieder abwählt, wählt erst noch einmal.
+ *  Wo es nichts zu befehlen gibt oder keinen Platz zum Marschieren, geht es gleich mit der Zeit weiter. */
+export const coachNext = (at: number, v: CoachView): number => (COACH_STEPS[at] === 'army' && (v.bare || (v.tiny && v.armies > 0)) ? at + 2 : DONE[COACH_STEPS[at]]?.(v) ? at + 1 : COACH_STEPS[at] === 'move' && !v.armies ? at - 1 : at);
 /** Wohin „Überspringen“ führt: ohne Armee kein Befehl, ohne Start gibt es nichts anzuhalten. */
 export const coachSkip = (at: number): number => at + (COACH_STEPS[at] === 'army' || COACH_STEPS[at] === 'play' ? 2 : 1);
 
 const WHO: Record<CoachStep, CastId> = { army: 'otto', move: 'otto', play: 'otto', pause: 'otto', research: 'mara', city: 'mara', land: 'emil', end: 'emil' };
+/** Unter so vielen Kartenfeldern findet niemand „eine andere Stelle in deinem Land“. */
+export const COACH_ROOM = 6;
 /** Schritte, bei denen ein Knopf die Karte an die richtige Stelle rückt. */
 const SHOW = new Set<CoachStep>(['army', 'move', 'land']);
 /** Wege nach der Einführung: Bild und Thema der Spielhilfe. */
