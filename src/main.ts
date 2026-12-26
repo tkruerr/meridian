@@ -128,7 +128,7 @@ import { landTrend } from './ui/trend';
 import { headArt, artHtml, planHtml, sceneHtml, topicHtml, warmArt } from './ui/art';
 import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } from './render/quality';
 import { cardTitle, Deck, SLOW_PACE, type Card } from './ui/deck';
-import { addNote, pinned, subject, tickOff, weighty, type Note } from './ui/notices';
+import { addNote, pinned, subject, tickOff, ownDoing, weighty, type Note } from './ui/notices';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
 import type { Shot } from './ui/filmset';
 import { chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
@@ -813,7 +813,7 @@ function handleEvents(evs: GameEvent[]) {
       continue;
     }
     if (raw) keys = { ...keys, ...raw };
-    note({ day: s.day, key, ids, keys, gold, cls, world: !cls || p < 0, pin: p >= 0 && (big || weighty(e.type, cls)), sub: subject(e, p) });
+    note({ day: s.day, key, ids, keys, gold, cls, world: !cls || p < 0, pin: p >= 0 && !ownDoing(e, p) && (big || weighty(e.type, cls)), sub: subject(e, p) });
     if (p >= 0 && involves(e, p)) addChronicle({ day: s.day, key, ids, keys, gold, cls });
   }
   if (autoPause) pauseNote = pauseWhy;

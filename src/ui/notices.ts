@@ -22,6 +22,9 @@ const GLAD = new Set<GameEvent['type']>(['peace', 'capital', 'vassalized', 'inde
 /** Muss der Spieler das gesehen haben? Schlechte Nachrichten außer Alltag, dazu die großen guten. */
 export const weighty = (type: GameEvent['type'], cls: string): boolean => (cls === 'bad' && !ROUTINE.has(type)) || (cls === 'good' && GLAD.has(type));
 
+/** Selbst befohlen: Das weiß der Spieler schon und muss es nicht abhaken. */
+export const ownDoing = (e: GameEvent, p: number): boolean => e.type === 'war' && e.a === p;
+
 /** Worum es geht: Nachrichten mit gleichem Schlüssel lösen einander ab. Leer: steht für sich. */
 export function subject(e: GameEvent, p: number): string {
   switch (e.type) {
