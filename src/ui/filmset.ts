@@ -13,6 +13,7 @@ import { drawLead } from './lead';
 import { drawSlip } from './slips';
 import { drawTell } from './tells';
 import { drawLineup, type Lineup } from './mole';
+import { drawSneak, type SneakShot } from './sneak';
 import { drawBust } from './portrait';
 
 export const FW = 1000, FH = 560;
@@ -43,6 +44,7 @@ export type Shot =
   | { k: 'lead'; id?: OmenId }
   | { k: 'visit'; own: Land; face?: Face; kind: string; mood: number; gifts?: readonly GuestId[]; put?: GuestId }
   | ({ k: 'lineup' } & Lineup)
+  | ({ k: 'sneak' } & SneakShot)
   | { k: 'council'; yes: number; labels: readonly [string, string] };
 /** t: Sekunden seit dem Schnitt, b: seit dem letzten Text in derselben Kulisse. */
 export interface Take { t: number; b: number; talk: boolean; w: number; h: number; k: number; still: boolean }
@@ -180,6 +182,7 @@ export class FilmSet {
       case 'visit': this.visit(c, s, t, res, f.talk); break;
       case 'council': this.council(c, s, t, res); break;
       case 'newyear': this.newyear(c, s, t, res); break;
+      case 'sneak': drawSneak(c, s, t, f.still ? 1 : f.b); break;
       case 'lineup': drawLineup(c, s, t, f.still ? 3 : f.b); break;
       case 'lead': drawLead(c, s.id, t); break;
       case 'crisis': this.crisis(c, s, t, res); break;

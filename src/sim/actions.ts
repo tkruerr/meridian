@@ -109,10 +109,10 @@ import { forgeFx, meetForge, startForge } from './forge';
 import { rouse, setRest } from './rest';
 import { meetConvoy } from './convoy';
 import { meetBubble } from './bubble';
-import { meetCaptive } from './captive';
+import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { OmenId, MailAnswer, MoleClue, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { OmenId, MailAnswer, MoleClue, SneakAct, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -247,6 +247,7 @@ export type Command =
   | { t: 'forgeTest'; act: 'take' | 'fix' | 'drop' }
   | { t: 'convoy'; act: ConvoyAct | 'none' }
   | { t: 'captive'; act: CaptiveAct }
+  | { t: 'sneak'; act: SneakAct }
   | { t: 'wedge'; act: WedgeAct | 'none' }
   | { t: 'squeeze'; target: number; aim: SqueezeAim }
   | { t: 'squeezeAct'; act: 'join' | 'stop' }
@@ -425,6 +426,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'lore': return who === s.player && giveLore(s, cmd.id, cmd.pick);
     case 'fallen': return who === s.player && meetFallen(s, cmd.act);
     case 'captive': return who === s.player && meetCaptive(s, cmd.act);
+    case 'sneak': return who === s.player && sneakMove(s, cmd.act);
     case 'wedge': return who === s.player && meetWedge(s, cmd.act);
     case 'pinch': return who === s.player && meetPinch(s, cmd.act);
     case 'sue': return who === s.player && sue(s, cmd.target, cmd.kind);
