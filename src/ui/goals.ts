@@ -1,5 +1,6 @@
 // Oberfläche der Reichsziele und Krisen: Auswahlkarten, Fortschritt, dauerhafte Vorteile, Klimafonds.
 
+import { omenSituation } from './year';
 import { AID_SHARE, PERKS, aidCost, ambitionCounsel, ambitionDef, ambitionProgress, rivalOf, strideFor, type Command } from '../sim';
 import { planHtml } from './art';
 import { t } from './i18n';
@@ -53,5 +54,6 @@ export function goalSituation(c: WinCtx): { cls: string; text: string; w?: 'miss
     const arg = tip.id === 'rival' ? rivalOf(s, s.player) : -1;
     out.push({ cls: 'good', text: t('gv_ambition', { a: t('an_' + tip.id), goal: goalText(c, tip.id, ambitionDef(tip.id)!.goal(s, s.player, arg), arg), fx: fxText(PERKS[tip.id]) }), w: 'missions', k: 'ambition' });
   }
+  out.push(...omenSituation(c));
   return out;
 }

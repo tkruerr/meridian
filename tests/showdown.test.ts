@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, enemiesOf, loadGame, saveGame, sdChance, sdSeen, sdFights, tick, type Showdown } from '../src/sim';
+import { applyCommand, createGame, enemiesOf, loadGame, saveGame, sdChance, sdSeen, sdFights, sdTell, tellCalm, tick, type Showdown } from '../src/sim';
 import { showdownStep } from '../src/sim/showdown';
 import { relation } from '../src/sim/diplomacy';
 import { deFront, enFront } from '../src/ui/i18n-front';
@@ -59,3 +59,11 @@ it('Kompromiss erst ab Runde zwei, die letzte Runde endet immer', () => {
   expect(wars).toBeGreaterThan(0);
 });
 it('Texte in beiden Sprachen', () => { for (const k of Object.keys(deFront).filter((x) => /^(sd|ev_sd)/.test(x))) expect((enFront as Record<string, string>)[k], k).toBeTruthy(); });
+it('Ab Runde zwei verrät sich der Rivale, meistens ehrlich', () => {
+  expect(sdTell(setup().s, setup().s.showdown!)).toBeNull();
+  for (const nerve of [40, -40]) {
+    let right = 0; const seen = new Set<string>(), { s, foe } = setup({ nerve }); s.countries[foe].manpower = 1e6;
+    for (let i = 0; i < 200; i++) { s.showdown = { ...s.showdown!, since: i, round: 1 + (i % 2) }; const x = sdTell(s, s.showdown!)!; seen.add(x); if (tellCalm(x) === sdFights(s, s.showdown!)) right++; }
+    expect(right / 200).toBeGreaterThan(0.7); expect(right / 200).toBeLessThan(0.9); expect(seen.size).toBe(8);
+  }
+});

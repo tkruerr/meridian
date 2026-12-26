@@ -6,10 +6,12 @@ import { at, blob, hash, limb, parliament, person, poly, Scene, soldier, tank, t
 import { FLAG_H, FLAG_SHEET, FLAG_W, flagPlace } from './flags';
 import { topicArt } from './art';
 import { drawGifts, showGift } from './gifts';
-import type { FieldId, GuestId, HeckleId, SlipId } from '../sim';
+import type { FieldId, GuestId, HeckleId, OmenId, SlipId, TellId } from '../sim';
 import { drawField } from './fields';
 import { drawHeckle } from './heckles';
+import { drawLead } from './lead';
 import { drawSlip } from './slips';
+import { drawTell } from './tells';
 import { drawBust } from './portrait';
 
 export const FW = 1000, FH = 560;
@@ -26,7 +28,7 @@ export type Shot =
   | { k: 'table'; host: Land; guest: Land; face: Face; mood: number; slip?: SlipId }
   | { k: 'deal'; host: Land; guest: Land }
   | { k: 'leave'; guest: Land }
-  | { k: 'phone'; foe: Land; face: Face; heat: number; calm?: boolean }
+  | { k: 'phone'; foe: Land; face: Face; heat: number; calm?: boolean; tell?: TellId }
   | { k: 'podium'; host: Land; crowd: number; war: boolean; heckle?: HeckleId }
   | { k: 'battle'; own: Land; foe: Land; share: number; act?: 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go'; field?: FieldId }
   | { k: 'plot'; own: Land; foes: readonly Land[]; gone?: Land }
@@ -37,6 +39,7 @@ export type Shot =
   | { k: 'ramp'; own: Land; foe: Land }
   | { k: 'topic'; kind: string }
   | { k: 'newyear'; own: Land }
+  | { k: 'lead'; id?: OmenId }
   | { k: 'visit'; own: Land; face?: Face; kind: string; mood: number; gifts?: readonly GuestId[]; put?: GuestId }
   | { k: 'council'; yes: number; labels: readonly [string, string] };
 /** t: Sekunden seit dem Schnitt, b: seit dem letzten Text in derselben Kulisse. */
@@ -175,6 +178,7 @@ export class FilmSet {
       case 'visit': this.visit(c, s, t, res, f.talk); break;
       case 'council': this.council(c, s, t, res); break;
       case 'newyear': this.newyear(c, s, t, res); break;
+      case 'lead': drawLead(c, s.id, t); break;
       case 'crisis': this.crisis(c, s, t, res); break;
       case 'cell': this.cell(c, s, t, f.still ? 3 : f.b, res, f.talk); break;
     }
@@ -312,6 +316,7 @@ export class FilmSet {
     c.save(); c.beginPath(); c.rect(302, 48, 396, 310); c.clip(); c.fillStyle = grad(c, 48, 358, s.heat > 1 ? '#4a1518' : '#1d3148', s.heat ? '#a3402c' : '#4f7f96'); c.fillRect(302, 48, 396, 310); flag(c, s.foe, 548, 66, 128, 96, t * 0.6, 0.7);
     const speak = talk ? Math.max(0, Math.sin(t * 15) * 0.5 + Math.sin(t * 9.3) * 0.5 + 0.15) : 0, b = (t + 0.6) % 3.7;
     at(c, 480 - 42 * 3.5, 74 + Math.sin(t * 1.5) * 1.5, 3.5, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood: s.calm ? 0.45 : -0.35 - 0.3 * s.heat, talk: speak, blink: b < 0.16 ? 1 - Math.abs(b / 0.08 - 1) : 0 }));
+    if (s.tell) drawTell(c, s.tell, t);
     c.fillStyle = 'rgba(4,10,20,.2)'; for (let y = 48; y < 358; y += 5) c.fillRect(302, y, 396, 2); const sweep = 48 + ((t * 70) % 360); c.fillStyle = 'rgba(190,225,240,.08)'; c.fillRect(302, sweep, 396, 34); c.restore();
     c.strokeStyle = '#3c6a84'; c.lineWidth = 5; c.strokeRect(300, 46, 400, 314);
     for (let i = 0; i < 11; i++) { const x = i % 2 ? 60 + 176 * hash(i) : 764 + 176 * hash(i), y = i % 3 ? 84 + 96 * hash(i * 2.2) : 232 + 96 * hash(i * 2.2), q = (t * 0.9 + hash(i * 5)) % 1; c.strokeStyle = i % 4 ? '#7fd0e6' : '#ff7a55'; c.globalAlpha = 1 - q; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 2 + 12 * q, 0, 7); c.stroke(); } c.globalAlpha = 1;

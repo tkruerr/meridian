@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-26-bluff",
+    "date": "2026-12-26",
+    "image": "duel",
+    "title": {
+      "de": "Erkennst du den Bluff?",
+      "en": "Can you spot the bluff?"
+    },
+    "text": {
+      "de": "Schweiß auf der Stirn, ein klirrendes Wasserglas oder eine sehr ruhige weiße Katze: Am roten Telefon verrät sich dein Rivale jetzt durch Kleinigkeiten. Meistens ehrlich, manchmal ist es Theater.",
+      "en": "Sweat on the forehead, a rattling glass of water or a very calm white cat: on the red phone small things now give your rival away. Mostly honest, sometimes it is all an act."
+    }
+  },
+  {
+    "id": "2026-12-26-bleigiessen",
+    "date": "2026-12-26",
+    "image": "moon",
+    "title": {
+      "de": "Bleigießen an Silvester",
+      "en": "Molten lead on New Year's Eve"
+    },
+    "text": {
+      "de": "Eine Krone, ein Brot oder doch ein Schwert? Du deutest den Klumpen im Wasser und hast damit ein kleines Ziel fürs neue Jahr. Behält das Blei recht, gibt es Gold und Stabilität.",
+      "en": "A crown, a loaf of bread or a sword after all? You read the lump in the water and get a small goal for the new year. If the lead was right, you earn gold and stability."
+    }
+  },
+  {
     "id": "2026-12-26-schlachtfeld",
     "date": "2026-12-26",
     "image": "duel",
