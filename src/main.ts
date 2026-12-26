@@ -2843,7 +2843,8 @@ function landFacts(c: number): string {
   const nature = k.aggression >= 0.75 ? 'warlike' : k.aggression <= 0.4 ? 'peaceful' : 'balanced';
   const status = k.overlord === p ? t('st_vassal') : s.countries[p].overlord === c ? t('st_overlord') : allied(s, p, c) ? t('st_ally') : k.overlord >= 0 ? t('st_vassalOf', { o: name(k.overlord) }) : '';
   const chip = (text: string, cls = '', tip = '') => `<span class="${cls}" title="${esc(tip)}">${esc(text)}</span>`;
-  out += `<div class="chips">${status ? chip(status, 'gold') : ''}${k.rival === p ? chip(t('rival'), 'bad', t('rivalHint')) : ''}${chip(t(strengthWord(c, p)), '', t('strengthHint'))}${chip(t('nature_' + nature), nature === 'warlike' ? 'bad' : nature === 'peaceful' ? 'good' : '', t('natureHint'))}${chip(t('style_' + styleOf(s, c)), '', t('styleTip_' + styleOf(s, c)))}${c !== p && (st.asleep ?? 0) > 0.3 * st.armyStrength ? chip(t('asleep'), 'good', t('asleepHint')) : ''}${atWar(s, p, c) ? chip(t('atWar'), 'bad') : hasTruce(s, p, c) ? chip(t('truce')) : ''}</div>`;
+  const calm = hasTruce(s, p, c) ? s.truces.find((x) => (x.a === p && x.b === c) || (x.a === c && x.b === p)) : undefined;
+  out += `<div class="chips">${atWar(s, p, c) ? chip(t('atWar'), 'bad') : calm ? chip(`${t('truce')} ${t('until', { date: fdate(calm.until) })}`) : ''}${status ? chip(status, 'gold') : ''}${k.rival === p ? chip(t('rival'), 'bad', t('rivalHint')) : ''}${chip(t(strengthWord(c, p)), '', t('strengthHint'))}${chip(t('nature_' + nature), nature === 'warlike' ? 'bad' : nature === 'peaceful' ? 'good' : '', t('natureHint'))}${chip(t('style_' + styleOf(s, c)), '', t('styleTip_' + styleOf(s, c)))}${c !== p && (st.asleep ?? 0) > 0.3 * st.armyStrength ? chip(t('asleep'), 'good', t('asleepHint')) : ''}</div>`;
   return atWar(s, p, c) ? `${out}${warRow(c)}` : out;
 }
 
