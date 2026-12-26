@@ -63,5 +63,5 @@ export function drawMuseum(c: Ctx, s: MuseumShot, t: number, b: number): void {
 }
 export function museumCard(c: WinCtx): string {
   const { s, esc } = c, x = s.museum!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('festival')}<b>${esc(t('mus_t'))}</b><p>${esc(t('mus_in', { city: cityName(s, x.city, c.lang) }))}</p><div class="aims"><button data-a="film" data-v="${MUSEUM_FILM}">${c.icon('Truck')}<span>${esc(t('mus_go'))}<small>${esc(t('mus_go_s', { a: MUSEUM_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'museum', pack: -1 }))}">${esc(t('mus_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until!) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('relic')}<b>${esc(t('mus_t'))}</b><p>${esc(t('mus_in', { city: cityName(s, x.city, c.lang) }))}</p><div class="aims"><button data-a="film" data-v="${MUSEUM_FILM}">${c.icon('Truck')}<span>${esc(t('mus_go'))}<small>${esc(t('mus_go_s', { a: MUSEUM_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'museum', pack: -1 }))}">${esc(t('mus_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until!) }))}</small></div>`;
 }

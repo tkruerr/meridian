@@ -47,5 +47,5 @@ export function drawPancake(c: Ctx, s: PancakeShot, t: number, b: number): void 
 }
 export function pancakeCard(c: WinCtx): string {
   const { s, esc } = c, x = s.pancake!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('festival')}<b>${esc(say('pfk_t'))}</b><p>${esc(say('pfk_in'))}</p><div class="aims"><button data-a="film" data-v="${PANCAKE_FILM}">${c.icon('Play')}<span>${esc(say(x.n ? 'pfk_on' : 'pfk_go'))}<small>${esc(say('pfk_go_s', { a: PANCAKE_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'pancake', at: -1 }))}">${esc(say('pfk_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('pancakes')}<b>${esc(say('pfk_t'))}</b><p>${esc(say('pfk_in'))}</p><div class="aims"><button data-a="film" data-v="${PANCAKE_FILM}">${c.icon('Play')}<span>${esc(say(x.n ? 'pfk_on' : 'pfk_go'))}<small>${esc(say('pfk_go_s', { a: PANCAKE_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'pancake', at: -1 }))}">${esc(say('pfk_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

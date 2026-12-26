@@ -61,5 +61,5 @@ export function drawSoda(c: Ctx, s: SodaShot, t: number, b: number): void {
 }
 export function sodaCard(c: WinCtx): string {
   const { s, esc } = c, x = s.soda!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('festival')}<b>${esc(t('ls_t'))}</b><p>${esc(t('ls_in'))}</p><div class="aims"><button data-a="film" data-v="${SODA_FILM}">${c.icon('Play')}<span>${esc(t(x.log.length ? 'ls_on' : 'ls_go'))}<small>${esc(t('ls_go_s', { a: SODA_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'soda', a: -1 }))}">${esc(t('ls_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('lemonade')}<b>${esc(t('ls_t'))}</b><p>${esc(t('ls_in'))}</p><div class="aims"><button data-a="film" data-v="${SODA_FILM}">${c.icon('Play')}<span>${esc(t(x.log.length ? 'ls_on' : 'ls_go'))}<small>${esc(t('ls_go_s', { a: SODA_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'soda', a: -1 }))}">${esc(t('ls_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

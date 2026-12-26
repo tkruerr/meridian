@@ -60,5 +60,5 @@ export function drawSheep(c: Ctx, s: SheepShot, t: number, b: number): void {
 }
 export function sheepCard(c: WinCtx): string {
   const { s, esc } = c, x = s.sheep!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('farm')}<b>${esc(say('shp_t'))}</b><p>${esc(say('shp_in'))}</p><div class="aims"><button data-a="film" data-v="${SHEEP_FILM}">${c.icon('Play')}<span>${esc(say(x.round || x.barks.length ? 'shp_on' : 'shp_go'))}<small>${esc(say('shp_go_s', { a: SHEEP_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'sheep', dir: -1 }))}">${esc(say('shp_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('runway')}<b>${esc(say('shp_t'))}</b><p>${esc(say('shp_in'))}</p><div class="aims"><button data-a="film" data-v="${SHEEP_FILM}">${c.icon('Play')}<span>${esc(say(x.round || x.barks.length ? 'shp_on' : 'shp_go'))}<small>${esc(say('shp_go_s', { a: SHEEP_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'sheep', dir: -1 }))}">${esc(say('shp_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

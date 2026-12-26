@@ -76,5 +76,5 @@ function zoo(c: Ctx, s: RaftShot, t: number): void {
 }
 export function raftCard(c: WinCtx): string {
   const { s, esc } = c, x = s.raft!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('farm')}<b>${esc(t('zb_t'))}</b><p>${esc(t('zb_in' + x.cast))}</p><div class="aims"><button data-a="film" data-v="${RAFT_FILM}">${c.icon('Ship')}<span>${esc(t(x.trips ? 'zb_on' : 'zb_go'))}<small>${esc(t('zb_go_s', { a: RAFT_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'raft', pick: -1 }))}">${esc(t('zb_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('ark')}<b>${esc(t('zb_t'))}</b><p>${esc(t('zb_in' + x.cast))}</p><div class="aims"><button data-a="film" data-v="${RAFT_FILM}">${c.icon('Ship')}<span>${esc(t(x.trips ? 'zb_on' : 'zb_go'))}<small>${esc(t('zb_go_s', { a: RAFT_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'raft', pick: -1 }))}">${esc(t('zb_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

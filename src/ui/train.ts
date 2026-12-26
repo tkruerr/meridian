@@ -59,5 +59,5 @@ function depart(c: Ctx, s: TrainShot, t: number, b: number): void {
 }
 export function trainCard(c: WinCtx): string {
   const { s, esc } = c, x = s.train!, w = { c: c.name(x.c) };
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('road')}<b>${esc(t('trn_t'))}</b><p>${esc(t('trn_in', w))}</p><div class="aims"><button data-a="film" data-v="${TRAIN_FILM}">${c.icon('TrainFront')}<span>${esc(t(x.n ? 'trn_on' : 'trn_go'))}<small>${esc(t('trn_go_s', { a: TRAIN_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'train', from: -1, to: 0 }))}">${esc(t('trn_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('train')}<b>${esc(t('trn_t'))}</b><p>${esc(t('trn_in', w))}</p><div class="aims"><button data-a="film" data-v="${TRAIN_FILM}">${c.icon('TrainFront')}<span>${esc(t(x.n ? 'trn_on' : 'trn_go'))}<small>${esc(t('trn_go_s', { a: TRAIN_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'train', from: -1, to: 0 }))}">${esc(t('trn_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

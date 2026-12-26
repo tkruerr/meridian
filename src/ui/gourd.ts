@@ -54,5 +54,5 @@ export function drawGourd(c: Ctx, s: GourdShot, t: number, b: number): void {
 }
 export function gourdCard(c: WinCtx): string {
   const { s, esc } = c, x = s.gourd!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('farm')}<b>${esc(t('ku_t'))}</b><p>${esc(t('ku_in', { n: GOURD_TRIES }))}</p><div class="aims"><button data-a="film" data-v="${GOURD_FILM}">${c.icon('Play')}<span>${esc(t(x.weighed.length ? 'ku_on' : 'ku_go'))}<small>${esc(t('ku_go_s', { a: GOURD_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'gourd', act: 'no' }))}">${esc(t('ku_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('pumpkins')}<b>${esc(t('ku_t'))}</b><p>${esc(t('ku_in', { n: GOURD_TRIES }))}</p><div class="aims"><button data-a="film" data-v="${GOURD_FILM}">${c.icon('Play')}<span>${esc(t(x.weighed.length ? 'ku_on' : 'ku_go'))}<small>${esc(t('ku_go_s', { a: GOURD_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'gourd', act: 'no' }))}">${esc(t('ku_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }
