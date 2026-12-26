@@ -462,6 +462,7 @@ export type GameEvent =
   | { type: 'tvduel'; how: 'start' | 'done'; n?: number }
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
   | { type: 'cogs'; how: 'start' | 'done'; tech: string; n?: number }
+  | { type: 'lamp'; how: 'start' | 'done'; n?: number }
   | { type: 'sock'; how: 'start' | 'done'; n?: number }
   | { type: 'dog'; how: 'start' | 'done'; n?: number }
   | { type: 'boat'; how: 'start' | 'done'; n?: number }
@@ -632,6 +633,8 @@ export interface Saga {
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
+/** Leuchtturm: Meer dieser Runde, Zeile der Lampe, wenigste Drehungen, bisherige und überzählige (lamp.ts) */
+export interface LampJob { until: number; seed: number; round: number; sea: number[]; row: number; best: number; turns: number; over: number }
 /** Sockensalat: Muster hinter den Türen, gefundene Paare, offene Tür (sock.ts) */
 export interface SockJob { until: number; lay: number[]; won: number[]; open: number; tries: number }
 /** Spürhund Bello: Feld der Kinder und abgesuchte Felder (dog.ts) */
@@ -806,6 +809,7 @@ export interface GameState {
   feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
   boat?: BoatJob; boatNext?: number; // Hochwasser (boat.ts)
   cogs?: CogJob; cogsNext?: number; // Erfinderwerkstatt (cogs.ts)
+  lamp?: LampJob; lampNext?: number; // Leuchtturm im Sturm (lamp.ts)
   sock?: SockJob; sockNext?: number; // Sockensalat (sock.ts)
   dog?: DogJob; dogNext?: number; // Spürhund Bello (dog.ts)
   train?: TrainJob; // erster Zug auf der Handelsroute (train.ts)
