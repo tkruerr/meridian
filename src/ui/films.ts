@@ -116,6 +116,8 @@ import { circusSpot, type CircusShot } from './circus';
 import { LOAF_BACKS, LOAF_ROUNDS, LOAF_STAB, loafAll, loafDrive, loafNext, loafOpen, loafScore, loafStuck, loafTown } from '../sim/loaf';
 import { loafSpot, type LoafShot } from './loaf';
 import { CUP_STAB, CUP_WINS, cupScore, type CupId } from '../sim/cup';
+import { BARTER_FAILS, BARTER_ROUNDS, BARTER_STAB, barterHeld, barterMarket, barterOpen, barterScore, barterStuck } from '../sim/barter';
+import { barterSpot, type BarterShot } from './barter';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1457,6 +1459,28 @@ export const loafFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   if (s.loaf === x || (!lost && x.round < LOAF_ROUNDS)) return; const n = loafScore(x.round, x.backs);
   yield { shot: shot('end', { n }), chap: place, title: t('lof_sum' + n), text: t('lof_r' + n, { a: LOAF_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Der Tauschmarkt ----------
+export const barterFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.barter; if (!x || !barterOpen(s)) return;
+  const place = t('tsm_place', { date: o.date() }), on = () => s.barter === x && barterOpen(s), shot = (what: BarterShot['what'], more: Partial<BarterShot> = {}): Shot => ({ k: 'barter', what, ...more }), it = (i: number): string => t('tsm_i' + i);
+  if (!x.round && !x.fails && !x.way.length) {
+    let go = false;
+    yield { shot: shot('start'), chap: place, text: t('tsm_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('tsm_go'), sub: t('tsm_go_s', { a: BARTER_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('tsm_no'), go: () => o.run({ t: 'barter', stall: -1 }) }] };
+    if (!go) return;
+  }
+  let add = false;
+  while (on()) {
+    const market = barterMarket(x.seed, x.round), r = x.round, was = [...x.way], held = barterHeld(market, was), left = market.steps - was.length, chap = `${place}, ${t('tsm_part', { n: r + 1, m: BARTER_ROUNDS })}`; let pick = -1;
+    yield { shot: shot('market', { market, way: was, add }), chap, grip: true, sound: add ? 'recruit' : undefined, text: was.length ? t(left > 1 ? 'tsm_next' : 'tsm_last', { a: it(held), n: left }) : t(x.fails ? 'tsm_again' + x.fails : 'tsm_ask' + r, { n: left }), hint: !was.length && !r && !x.fails ? { face: castHtml('mara'), text: t('tsm_tip') } : undefined, picks: market.stalls.map((q, i): Pick => ({ icon: '', bare: true, off: q.want !== held, spot: barterSpot(i, market.stalls.length), label: t('tsm_pick', { a: it(q.want), b: it(q.give) }), go: () => { pick = i; } })) };
+    if (pick < 0 || !on()) return;
+    const way = [...was, pick], done = barterHeld(market, way) === market.to, sad = barterStuck(market, way); o.run({ t: 'barter', stall: pick }); add = !done && !sad;
+    if (sad) yield { shot: shot('market', { market, way, add: true, sad: true }), chap, grip: true, text: t(way.length >= market.steps ? 'tsm_late' : 'tsm_dead', { a: it(barterHeld(market, way)) }), sound: 'deny', ms: 4200 };
+    else if (done) yield { shot: shot('market', { market, way, add: true, done: true }), chap, grip: true, text: t('tsm_up' + r), sound: 'cheer', ms: 4400 };
+  }
+  if (s.barter === x || (x.round < BARTER_ROUNDS && x.fails < BARTER_FAILS)) return; const n = barterScore(x.fails);
+  yield { shot: shot('end', { n }), chap: place, title: t('tsm_sum' + n), text: t('tsm_r' + n, { a: BARTER_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------
