@@ -1062,3 +1062,6 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 .win .now.advice{gap:4px}.win .now.advice small{color:var(--gold-2)}.win .now.advice>b{font:400 19px/1.2 var(--display)}.win .now.advice>button{align-self:flex-start;margin-top:5px;background:var(--gold);color:#101a2a;border-color:var(--gold)}.win .now.pic+.now.advice{margin-top:8px}
 /* Eilmeldung am PC: Der dunkle Grund reicht bis ans Ende der Textzeile. */
 @media (min-width:641px) and (min-height:561px){.bulletin>div{background:linear-gradient(80deg,rgba(6,13,25,.96) 0,rgba(6,13,25,.86) 42%,rgba(6,13,25,.62) 60%,rgba(6,13,25,0) 82%)}}
+/* Gebäude in der Städteliste: Am Handy fehlt der Hinweis beim Darüberfahren, darum stehen Name und Preis auf dem Knopf. */
+.bchip small,.bchip em{display:none}
+@media (max-width:640px){.chips:has(>.bchip),.row:has(>.bchip){display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.win .bchip{display:grid;grid-template-columns:auto 1fr;gap:2px 7px;align-items:center;justify-items:start;padding:7px 9px;text-align:left}.win .bchip .dots{justify-self:end}.bchip small,.bchip em{display:inline-flex;align-items:center;gap:4px;font-style:normal}.bchip small{grid-column:1/-1;font-size:13px;color:var(--ivory)}.bchip em{grid-column:1/-1;font-size:12.5px;color:var(--gold-2)}.bchip em svg.i{width:12px;height:12px}}
