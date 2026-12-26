@@ -1,8 +1,13 @@
 // Nachbarschaftspokal: Tisch mit Pokal, zwei Fahnen und dem Spielstand (1000 breit, das Handy zeigt etwa 290 bis 710).
 
+import { CUP_WINS, cupGuests, cupScore, cupWhy } from '../sim/cup';
 import type { Land } from './filmset';
+import { flagHtml } from './flags';
+import { t as say } from './i18n';
 import { child } from './quiz';
 import { box, line, oval } from './slips';
+import type { GameState } from '../sim/types';
+import type { WinCtx } from './windows';
 
 type Ctx = CanvasRenderingContext2D;
 export interface CupShot { own: Land; foe: Land; w: number; l: number; how: 'won' | 'lost' | 'draw'; end?: 'won' | 'lost' }
@@ -20,4 +25,10 @@ export function drawCup(c: Ctx, s: CupShot, t: number, flag: (l: Land, x: number
   }
   if (s.end) for (let i = 0; i < 40; i++) { const q = (t * 0.24 + i * 0.137) % 1; box(c, ['#f0c04a', '#e0483a', '#2f9a8a', '#f6ecd0', '#8ac8ff'][i % 5], ((i * 97) % 1000) + 16 * Math.sin(t * 2 + i), -20 + 460 * q, 8, 12, 2); }
   c.restore();
+}
+/** Im Abenteuerbuch: Stand gegen die Nachbarn, und ein Knopf zum Herausfordern */
+export function cupHtml(c: WinCtx): string {
+  const { s, esc } = c, S = s as GameState, list = cupGuests(S), why = cupWhy(S); if (!list.length) return '';
+  const pips = (n: number): string => Array.from({ length: CUP_WINS }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('');
+  return `<h3>${esc(say('cup_t'))}${s.cupsWon ? ` · ${esc(say('cup_have', { n: s.cupsWon }))}` : ''}</h3><p class="hint">${esc(say(why ? 'cup_y_' + why : 'cup_about', { n: CUP_WINS, date: c.fdate(s.cupNext ?? s.day) }))}</p><div class="cups">${list.map((f) => { const { w, l } = cupScore(S, f), n = c.name(f); return `<button data-cmd="${esc(JSON.stringify({ t: 'cup', foe: f }))}" ${why ? 'disabled' : ''} aria-label="${esc(say('cup_dare', { c: n, w, l }))}">${flagHtml(s.countries[f], 'huge')}<b>${esc(n)}</b><span class="own">${pips(w)}</span><em>${w} : ${l}</em><span>${pips(l)}</span></button>`; }).join('')}</div>`;
 }

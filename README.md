@@ -242,7 +242,7 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Jede Partie anders:** Welche Abenteuer wann kommen, entscheidet je Partie das Los (`src/sim/pace.ts`). Ostereier, Limonadenstand und Riesenkürbis finden nur in etwa jedem zweiten Jahr statt. Curling, Schneeballschlacht und Zahnradspiel haben ein besseres Los, weil sie selten möglich sind.
 
-**Nachbarschaftspokal:** Elfmeterschießen, Vier gewinnt, Eisstockschießen, Schollenspringen, Schneeballschlacht und Radrennen zählen gegen dasselbe Land zusammen (`src/sim/cup.ts`). Der Stand steht vor jedem Spiel dabei, wer zuerst zwei Siege hat, bekommt den Pokal. Der eigene Sieg bringt 3 Stabilität, am Ende steigt in jedem Fall die Beziehung um 10. Nachbarn mit offenem Pokal laden öfter wieder ein. Übungsspiele zählen nicht.
+**Nachbarschaftspokal:** Elfmeterschießen, Vier gewinnt, Eisstockschießen, Schollenspringen, Schneeballschlacht und Radrennen zählen gegen dasselbe Land zusammen (`src/sim/cup.ts`). Der Stand steht vor jedem Spiel dabei, wer zuerst zwei Siege hat, bekommt den Pokal. Der eigene Sieg bringt 3 Stabilität, am Ende steigt in jedem Fall die Beziehung um 10. Nachbarn mit offenem Pokal laden öfter wieder ein, und im Abenteuerbuch lädt der Spieler alle 45 Tage selbst jemanden zum Elfmeterschießen, zu Vier gewinnt oder zum Radrennen ein. Übungsspiele zählen nicht.
 
 **Abenteuer im Krieg:** Brückenbau, Lazarettzüge, Frachtflug, Tarnnetze, „Wo ist Oma?“, Blinkzeichen und „Brot für alle“ gibt es nur im Krieg. Deshalb haben sie dort Vorrang (`src/sim/pace.ts`): Sie kommen frühestens zehn Tage nach Kriegsbeginn und halten nur den halben Abstand, alle anderen Abenteuer warten im Krieg länger.
 
