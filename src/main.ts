@@ -1562,7 +1562,7 @@ function act(a: string, v: number) {
     case 'goArmy': { const a = s.armies.find((x) => x.id === v); if (a) { if (a.owner === p) { selected.clear(); selected.add(a.id); } view.selectedCountry = a.owner === p ? -1 : a.owner; view.invalidate(); centerOn(a.cell); } break; }
     case 'tribute': applyCommand(s, p, { t: 'demandTribute', target: v }); break;
     case 'clause': toggleClause(s, view.selectedCountry, v); break;
-    case 'treatyFold': toggleTreaty(); break;
+    case 'treatyFold': toggleTreaty(); requestAnimationFrame(() => document.querySelector('.side [data-a=treatyFold][aria-expanded=true]')?.scrollIntoView({ block: 'start' })); break; // gleich beim Vertrag, nicht darüber
     case 'incite': applyCommand(s, p, { t: 'incite', target: v }); break;
     case 'subsidize': applyCommand(s, p, { t: 'subsidize', target: v }); break;
     case 'payTribute': applyCommand(s, p, { t: 'answerTribute', target: v, pay: true }); dropOffers(v, ['tribute']); break;
@@ -1694,7 +1694,7 @@ function openCards(): Card[] {
     const deal = o.kind === 'peace' && s.cities ? offeredDeal(s, o.from) : null, more = !!deal && deal.by === s.player && canAskMore(s, o.from, deal.list);
     const no = o.kind === 'alliance' ? 'allyNo' : o.kind === 'tribute' ? 'refuseTribute' : 'reject';
     return `<div class="offer envoy ${o.kind === 'vassal' || o.kind === 'tribute' ? 'threat' : ''}" role="dialog">${topicHtml('of_' + o.kind)}<b class="from">${flagHtml(s.countries[o.from], 'huge')}${esc(name(o.from))}</b><p>${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}</p>${o.kind === 'peace' && s.cities ? offerMap(winCtx(), o.from) : ''}<button data-a="${yes}" aria-pressed="true" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button>${more ? `<button data-a="harvest" data-v="${o.from}" title="${esc(t('ofMoreTip'))}">${icon('Star')}${esc(t('ofMore'))}</button>` : ''}<button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`;
-  }, t('cardOffer', { c: name(o.from) }));
+  }, t(o.kind === 'peace' ? 'cardPeace' : o.kind === 'alliance' ? 'cardAlly' : 'cardThreat', { c: name(o.from) }));
   if (s.yieldAsk) add(true, 'yieldAsk', true, () => {
     const q = s.yieldAsk!, btn = (yes: boolean) => esc(JSON.stringify({ t: 'answerYield', yes }));
     return `<div class="offer envoy" role="dialog">${topicHtml('of_peace')}<b class="from">${flagHtml(s.countries[q.from], 'huge')}${esc(name(q.from))}</b><p>${esc(t('yieldText', { date: fdate(q.until) }))}</p><button data-cmd="${btn(true)}" aria-pressed="true">${icon('Crown')}${esc(t('yieldYes'))}</button><button data-cmd="${btn(false)}">${esc(t('yieldNo'))}</button></div>`;
@@ -1777,7 +1777,7 @@ function cardPile(): { card: string; strip: string } {
   let card = open?.html() ?? '';
   // Verschwörung schon gesehen: bleibt als kleine Zeile, solange sie läuft
   if (!card && s.plot && s.player >= 0 && !gameOver && !plotCard(s)) card = plotCardHtml(winCtx(), true);
-  const own = open?.id.startsWith('council:'), max = open ? 2 : 3; // den Kriegsrat hat der Spieler selbst gerufen
+  const own = open?.id.startsWith('council:'), tight = !open && (selected.size > 0 || view.selectedCountry >= 0) && matchMedia('(max-width:640px)').matches, max = open ? 2 : tight ? 1 : 3; // Handy: neben Armee oder Land nur eine Zeile; // den Kriegsrat hat der Spieler selbst gerufen
   const list = waiting.slice(0, max).map((c) => `<button data-card="${esc(c.id)}">${icon('Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
   const slow = open && !own && slowOn && speed > 1 && deck.slow(now) ? `<p>${icon('Hourglass')}${esc(t('cardSlow'))}</p>` : '';
   const head = list ? `<b>${esc(t(open ? 'cardAlso' : 'cardWaits'))}${waiting.length > max ? ` <small>${esc(t('cardMore', { n: waiting.length - max }))}</small>` : ''}</b>` : '';
@@ -1819,8 +1819,8 @@ function render() {
     if (coach && matchMedia('(max-width:640px)').matches) parts.push(coach); else card = coach + card;
     if (side || card || strip) parts.push(`<div class="right">${card}${strip}${side ? `<div class="side">${side}</div>` : ''}</div>`);
     if (rankOpen) parts.push(rankPanel());
-    // Ein Tipp hat Zeit: Er wartet, solange eine Entscheidung offen ist, denn am Handy verdeckte er sie
-    if (tipOpen && !introOpen && !gameOver && !pile.card && !pile.strip) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row">${tipWin ? `<button data-a="tipGo">${icon(W_ICON[tipWin] as keyof typeof ICONS)}${esc(t('tipShow'))}</button>` : ''}<button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
+    // Ein Tipp hat Zeit: Er wartet, solange eine Entscheidung offen ist, denn am Handy verdeckte er sie; ebenso die angetippte Armee oder das Land
+    if (tipOpen && !introOpen && !gameOver && !pile.card && !pile.strip && !((selected.size || view.selectedCountry >= 0) && matchMedia('(max-width:640px)').matches)) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row">${tipWin ? `<button data-a="tipGo">${icon(W_ICON[tipWin] as keyof typeof ICONS)}${esc(t('tipShow'))}</button>` : ''}<button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
     if (view.mode === 'diplomacy' && s.player >= 0) parts.push(diploLegend());
     else if (view.mode !== 'political' && view.mode !== 'diplomacy') parts.push(mapLegend());
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
