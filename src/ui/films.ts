@@ -44,6 +44,8 @@ import { FAKE_CELLS, FAKE_MISS, FAKE_N, FAKE_STAB, FAKE_W, fakeOpen } from '../s
 import { fakeSpot, type FakeShot } from './fake';
 import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/rat';
 import { ratSpot, type RatShot } from './rat';
+import { LION_CELLS, LION_STAB, lionBest, lionEdge, lionOpen, lionStars } from '../sim/lion';
+import { lionSpot, type LionShot } from './lion';
 import { LAND_STAB, landMoves, landOpen } from '../sim/lander';
 import { landSpot, type LandShot } from './lander';
 import { DUEL_GAIN, DUEL_ROUNDS, duelOpen, duelPicks } from '../sim/tvduel';
@@ -700,6 +702,30 @@ export const landFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   if (on() || quit || !n) return;
   yield { shot: shot('end', { n }), chap, title: t('lnd_e' + n), text: t('lnd_r' + n, { a: LAND_STAB[n] }), sound: n === 3 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Löwe Leo ----------
+export const lionFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.lion; if (!x || !lionOpen(s)) return;
+  const chap = t('leo_place', { date: o.date() }), on = () => s.lion === x && lionOpen(s); let tip: number | undefined, quit = false, say = t('leo_look');
+  const shot = (what: LionShot['what'], y: Partial<LionShot> = {}): Shot => ({ k: 'lion', what, x: { at: x.at, trees: x.trees, bars: [...x.bars] }, tip, ...y });
+  if (!x.bars.length) {
+    let go = false;
+    yield { shot: shot('look'), chap, text: t('leo_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Footprints', label: t('leo_go'), sub: t('leo_go_s', { a: LION_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('leo_no'), go: () => o.run({ t: 'lion', at: -1 }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    let at = -9; const from = x.at;
+    yield { shot: shot('look'), chap, text: say, hint: x.bars.length ? undefined : { face: castHtml('otto'), text: t('leo_rule') }, picks: [...Array.from({ length: LION_CELLS }, (_, i): Pick => ({ icon: '', bare: true, spot: lionSpot(i), off: i === x.at || x.trees.includes(i) || x.bars.includes(i), label: t('rat_cell', { r: Math.floor(i / 9) + 1, c: (i % 9) + 1 }), go: () => { at = i; o.run({ t: 'lion', at: i }); } })),
+      { icon: 'Lightbulb', cls: 'quiet', label: t('leo_hint'), sub: t('leo_hint_s'), go: () => { if (!x.tip) o.run({ t: 'lion', at: -2 }); at = -2; } }, { icon: 'X', cls: 'quiet', label: t('leo_stop'), go: () => { quit = true; o.run({ t: 'lion', at: -1 }); } }] };
+    if (quit || at === -9) break;
+    if (at === -2) { tip = lionBest(x); say = t('leo_tip'); continue; }
+    tip = undefined; say = t(x.at === from ? 'leo_shut' : 'leo_s' + (x.bars.length % 4));
+    yield { shot: shot('walk', { from, bar: at }), chap, text: say, sound: 'click', ms: 950, hold: true };
+  }
+  if (on() || (quit && !x.bars.length)) return;
+  const n = quit || lionEdge(x.at) ? 0 : lionStars(x);
+  yield { shot: shot('end', { n }), chap, title: t('leo_e' + n), text: t('leo_r' + n, { a: LION_STAB[n] }), sound: n === 3 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Spürratte ----------

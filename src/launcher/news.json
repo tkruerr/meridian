@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-loewe",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Ein Löwe spaziert durch den Stadtpark",
+      "en": "A lion strolls through the city park"
+    },
+    "text": {
+      "de": "Leo ist aus dem Zoo ausgebüxt. Du stellst ein Gitter nach dem anderen auf, und nach jedem macht er einen Schritt Richtung Ausgang. Fängst du ihn ein, bevor er am Eiswagen steht? Üben kannst du jederzeit im Abenteuerbuch.",
+      "en": "Leo has slipped out of the zoo. You put up one fence after another, and after each one he takes a step towards the exit. Can you catch him before he reaches the ice cream cart? You can practise any time in the adventure book."
+    }
+  },
+  {
     "id": "2026-12-26-tvduell",
     "date": "2026-12-26",
     "image": "duel",
