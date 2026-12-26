@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-abenteuer-los",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Jede Partie beginnt anders",
+      "en": "Every game starts differently"
+    },
+    "text": {
+      "de": "Bisher kamen am Anfang fast immer dieselben Abenteuer in derselben Reihenfolge. Jetzt entscheidet das Los, und die ersten Abenteuer kommen auch etwas dichter hintereinander.",
+      "en": "Until now the same adventures came first in almost every game. Now it is down to the draw, and the first adventures also follow each other a little more closely."
+    }
+  },
+  {
     "id": "2026-12-26-brueckenbau",
     "date": "2026-12-26",
     "image": "land",

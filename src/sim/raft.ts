@@ -5,7 +5,7 @@ import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { GameState } from './types';
 
-export const RAFT_TRIPS = 15, RAFT_OOPS = 3, RAFT_BEST = 7, RAFT_FIRST = 170, RAFT_GAP = 540, RAFT_SPREAD = 160, RAFT_DAYS = 12, RAFT_STAB = [1, 1, 2, 3] as const, RAFT_MOOD = 3;
+export const RAFT_TRIPS = 15, RAFT_OOPS = 3, RAFT_BEST = 7, RAFT_FIRST = 85, RAFT_GAP = 540, RAFT_SPREAD = 160, RAFT_DAYS = 12, RAFT_STAB = [1, 1, 2, 3] as const, RAFT_MOOD = 3;
 /** Ufer (0 alt, 1 neu) von Räuber, Pflanzenfresser, Futter und Boot */
 export type RaftSide = readonly number[];
 export const RAFT_START: RaftSide = [0, 0, 0, 0];

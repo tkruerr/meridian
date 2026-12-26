@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, tick } from '../src/sim';
-import { ADV_GAPS, ASK_GAPS, quiet } from '../src/sim/pace';
+import { ADV_GAPS, ASK_GAPS, adventure, quiet } from '../src/sim/pace';
 
 const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
 it('Forderungen, Machtproben, Affären und Entscheidungen halten Abstand zueinander', () => {
@@ -44,3 +44,16 @@ it('Kleine Abenteuer kommen im Frieden regelmäßig und halten Abstand', () => {
   expect(days[0]).toBeLessThan(60);
   for (let i = 1; i < days.length; i++) expect(days[i] - days[i - 1]).toBeGreaterThanOrEqual(ADV_GAPS[1]);
 }, 60000);
+
+it('In jeder Partie kommen andere Abenteuer zuerst, und spätestens nach vier Wochen darf jedes', () => {
+  const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 1), ids = ['kick', 'quest', 'quiz', 'coon', 'four', 'cogs', 'raft', 'floe'], firsts = new Set<string>();
+  s.player = s.countries.findIndex((c) => c.tag === 'DEU'); s.day = 200; delete s.asked; s.events.length = 0;
+  for (let k = 1; k <= 12; k++) {
+    s.relSeed = k; let first = '';
+    for (let d = 0; d < 28 && !first; d++) { s.adventure = 200 - ADV_GAPS[1] - d; first = ids.find((id) => adventure(s, id)) ?? ''; }
+    expect(first).not.toBe(''); firsts.add(first);
+    s.adventure = 200 - ADV_GAPS[1] - 28; for (const id of ids) expect(adventure(s, id)).toBe(true);
+    s.adventure = 200 - ADV_GAPS[1] + 1; for (const id of ids) expect(adventure(s, id)).toBe(false);
+  }
+  expect(firsts.size).toBeGreaterThan(3);
+});

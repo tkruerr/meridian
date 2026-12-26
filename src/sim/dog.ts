@@ -5,7 +5,7 @@ import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { DogJob, GameState } from './types';
 
-export const DOG_W = 8, DOG_H = 4, DOG_CELLS = DOG_W * DOG_H, DOG_MAX = 9, DOG_FIRST = 240, DOG_GAP = 500, DOG_SPREAD = 160, DOG_DAYS = 12, DOG_STAB = [0, 1, 2, 3] as const, DOG_MOOD = 3;
+export const DOG_W = 8, DOG_H = 4, DOG_CELLS = DOG_W * DOG_H, DOG_MAX = 9, DOG_FIRST = 105, DOG_GAP = 500, DOG_SPREAD = 160, DOG_DAYS = 12, DOG_STAB = [0, 1, 2, 3] as const, DOG_MOOD = 3;
 const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x3b9, 0x9e3779b1) ^ Math.imul(b + 0x557, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return (h ^ (h >>> 13)) >>> 0; };
 /** Schritte von Feld zu Feld, nie schräg */
 export const dogFar = (a: number, b: number): number => Math.abs((a % DOG_W) - (b % DOG_W)) + Math.abs(Math.floor(a / DOG_W) - Math.floor(b / DOG_W));

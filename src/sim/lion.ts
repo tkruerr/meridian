@@ -6,7 +6,7 @@ import { addStab } from './realm';
 import type { GameState, LionHunt } from './types';
 
 export const LION_W = 9, LION_H = 7, LION_CELLS = LION_W * LION_H, LION_HOME = 31, LION_TREES = 12;
-export const LION_FIRST = 380, LION_GAP = 560, LION_SPREAD = 190, LION_DAYS = 20, LION_STAB = [0, 1, 2, 3] as const, LION_MOOD = 6, LION_SPARE = [2, 6] as const;
+export const LION_FIRST = 145, LION_GAP = 560, LION_SPREAD = 190, LION_DAYS = 20, LION_STAB = [0, 1, 2, 3] as const, LION_MOOD = 6, LION_SPARE = [2, 6] as const;
 type Park = Pick<LionHunt, 'at' | 'trees' | 'bars'>;
 const frac = (a: number, b: number): number => { let h = Math.imul(a + 0x4c1, 0x9e3779b1) ^ Math.imul(b + 0x9a7, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); h = Math.imul(h ^ (h >>> 13), 0x27d4eb2f); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /** Sechs Nachbarn; jede zweite Reihe ist um ein halbes Feld versetzt. */

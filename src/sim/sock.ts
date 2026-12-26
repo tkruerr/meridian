@@ -5,7 +5,7 @@ import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { GameState } from './types';
 
-export const SOCK_PAIRS = 6, SOCK_DOORS = SOCK_PAIRS * 2, SOCK_MAX = 14, SOCK_FIRST = 260, SOCK_GAP = 500, SOCK_SPREAD = 160, SOCK_DAYS = 12, SOCK_STAB = [0, 1, 2, 3] as const, SOCK_MOOD = 3;
+export const SOCK_PAIRS = 6, SOCK_DOORS = SOCK_PAIRS * 2, SOCK_MAX = 14, SOCK_FIRST = 115, SOCK_GAP = 500, SOCK_SPREAD = 160, SOCK_DAYS = 12, SOCK_STAB = [0, 1, 2, 3] as const, SOCK_MOOD = 3;
 const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x6d1, 0x9e3779b1) ^ Math.imul(b + 0x2f3, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return (h ^ (h >>> 13)) >>> 0; };
 /** Muster hinter jeder Tür, jedes genau zweimal */
 export function sockLay(seed: number): number[] {

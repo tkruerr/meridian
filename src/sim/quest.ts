@@ -5,7 +5,7 @@ import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { GameState, QuestJob } from './types';
 
-export const QUEST_STOPS = 3, QUEST_OPTS = 4, QUEST_HINTS = 2, QUEST_CELLS = 14, QUEST_FIRST = 90, QUEST_GAP = 420, QUEST_SPREAD = 160, QUEST_DAYS = 14, QUEST_STAB = [0, 1, 2, 3] as const, QUEST_PAY = 4;
+export const QUEST_STOPS = 3, QUEST_OPTS = 4, QUEST_HINTS = 2, QUEST_CELLS = 14, QUEST_FIRST = 50, QUEST_GAP = 420, QUEST_SPREAD = 160, QUEST_DAYS = 14, QUEST_STAB = [0, 1, 2, 3] as const, QUEST_PAY = 4;
 const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x5e3, 0x9e3779b1) ^ Math.imul(b + 0x3a7, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return (h ^ (h >>> 13)) >>> 0; };
 /** Das Stück Land um die Hauptstadt: Spalte und Zeile je Feld, ohne ferne Inseln, über den Kartenrand hinweg zusammenhängend */
 export function questShape(s: Pick<GameState, 'W' | 'H' | 'owner' | 'terrain' | 'countries'>, c: number): [number, number][] {
