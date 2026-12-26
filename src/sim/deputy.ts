@@ -3,6 +3,8 @@
 // Alltag: bauen, handeln, forschen, beruhigen, aufstellen,
 // Freunde suchen. Kriegserklärungen und Forderungen der Kräfte bleiben beim Spieler.
 
+import { bestLab, labOpen } from './lab';
+import { DEFAULT_PARAMS } from './ai-params';
 import { applyCommand, canInvest, canRally, investCost, rallyCost, type Command } from './actions';
 import { bestBuild, bestPact, neighborRisk } from './advice';
 import { afterBlock, afterCost, afterOpen } from './aftermath';
@@ -88,6 +90,8 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     if (loan) yield ['loan', loan.cmds, loan.cost];
   } else if (area === 'science') {
     const id = techCounsel(s)?.id, x = bestSpend(s, p, ['research', 'project', 'wonder']);
+    const lab = labOpen(s) ? bestLab(s, p, DEFAULT_PARAMS, 0.4) : undefined;
+    if (lab) yield ['study', [{ t: 'research', id: lab }], 0, 'tech_' + lab];
     if (id) yield ['study', [{ t: 'research', id, after: true }], 0, 'tech_' + id];
     if (x) yield [x.id, x.cmds, x.id === 'research' ? 0 : x.cost, x.id === 'project' ? 'proj_' + x.what : x.id === 'wonder' ? 'wo_' + x.what : undefined];
   } else if (area === 'home') {

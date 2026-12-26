@@ -685,6 +685,7 @@ const TECH_ART: Record<string, string> = {
   drill: 'barracks', mountain: 'mtn', artillery: 'art', mech: 'tank', logistics: 'truck', combined: 'combo', drones: 'drone', exo: 'exo', agrar: 'farm', industry: 'factory', rail: 'rail', trade: 'port', finance: 'gold',
   energy: 'wind', automation: 'robot', fusion: 'fusion', education: 'university', health: 'health', admin: 'summit', intel: 'spy', welfare: 'crowd', digital: 'chip', media: 'mast', ai: 'brain', navy: 'fleet', flight: 'air',
   missiles: 'missile', submarine: 'sub', satellite: 'telescope', nuclear: 'nuke', station: 'station', moonbase: 'moon',
+  x_swarm: 'drone', x_shield: 'fort', x_ghost: 'spy', x_robots: 'robot', x_rail: 'art', x_market: 'gold', x_deep: 'sub', x_wire: 'fusion', x_print: 'factory', x_gravity: 'rail', x_genes: 'health', x_mind: 'brain', x_rain: 'farm', x_tongue: 'crowd', x_calm: 'mast',
 };
 /** Motive für Großprojekte (proj_), Reichsziele (an_) und Staatskurse (c_). */
 const PLAN_ART: Record<string, string> = {
