@@ -699,7 +699,7 @@ export function puddles(terrain: ArrayLike<number>, W: number, H: number, most =
 /** Trockengebiete als Ellipsen: Länge, Breite, Halbachsen in Grad (Arabien, Iran, Australien, Kalahari, Sonora, Taklamakan, Gobi, Atacama, Horn von Afrika, Karakum). */
 const ARID = [[46, 23.5, 12, 9], [57, 32, 7, 5], [130, -25, 15, 8], [21, -24, 6, 6], [-112, 32.5, 6, 5], [84, 39.5, 9, 4], [106, 43, 11, 4], [-69.5, -23, 2.5, 6], [46, 7, 6, 6], [59, 40, 7, 4]];
 /** Niedrige Bergrücken nur für das Auge, nach den Regeln Flachland: von, bis (Länge, Breite) und halbe Breite in Grad.
- *  Japan, Korea, Taiwan, Philippinen; Britannien, Zentralmassiv, deutsche Mittelgebirge; Griechenland, Korsika, Sardinien, Türkei, Island; Oman, Jemen, Kamerun, Ostafrika, Madagaskar; Sumatra bis Sulawesi, Tasmanien, Sri Lanka, Hispaniola. */
+ *  Japan, Korea, Taiwan, Philippinen; Britannien, Zentralmassiv, deutsche Mittelgebirge; Griechenland, Korsika, Sardinien, Türkei, Island; Oman, Jemen, Kamerun, Ostafrika, Madagaskar; Sumatra bis Sulawesi, Tasmanien, Sri Lanka, Hispaniola; Hochland von Tibet, neuseeländische Nordinsel, Ostbrasilien, Kuba. */
 const RIDGES: readonly (readonly number[])[] = [
   [131, 32.2, 131.4, 33.3, 0.7], [132.2, 34.8, 135.2, 35.1, 0.6], [136, 35.8, 138.4, 36, 1.1], [138.4, 36.2, 140.2, 37.8, 0.9], [140.2, 37.8, 140.9, 40.6, 0.8], [142.6, 42.5, 143, 44.2, 1], [132.8, 33.6, 134.3, 33.9, 0.5],
   [128.9, 38.4, 127.4, 41.2, 1.1], [128.9, 38.2, 127.8, 35.6, 0.8], [120.8, 22.7, 121.4, 24.7, 0.6], [120.9, 15.8, 121, 18.3, 0.8], [124.7, 7.4, 125.3, 8.8, 0.8], [-5.3, 56.4, -4.2, 58, 0.9], [-3.8, 51.9, -3.8, 53.1, 0.5],
@@ -707,6 +707,7 @@ const RIDGES: readonly (readonly number[])[] = [
   [9.3, 40.6, 9, 39.3, 0.5], [30.4, 37.1, 36.2, 37.8, 1], [32, 41, 41.2, 40.8, 0.9], [36.5, 38.5, 42.5, 39, 1.1], [-20.5, 64.7, -15.6, 64.8, 1], [56.4, 24.4, 58.6, 23, 0.6], [44.2, 13.9, 43.3, 17.2, 0.8],
   [43.3, 17.2, 40, 21.3, 0.7], [9.4, 5, 11.3, 7.4, 0.9], [36, -1, 36.4, 1.5, 0.8], [37.4, -3.1, 37.4, -0.2, 0.7], [46.6, -22.6, 48.2, -15.4, 1.2], [97, 4.2, 101, -1, 0.8], [101, -1, 104.3, -5.2, 0.7],
   [107, -7.1, 113.6, -7.9, 0.5], [112.8, 0.6, 115.4, 3.4, 1.2], [115.4, 3.4, 116.6, 6, 0.8], [119.8, -3.4, 120.3, -1.4, 0.8], [145.9, -41.7, 146.8, -42.9, 0.8], [80.7, 6.7, 80.8, 7.3, 0.5], [-72, 18.8, -70.5, 19, 0.5],
+  [80, 34.5, 91, 34.2, 1.4], [84, 32, 97, 32, 1.3], [175.4, -40.8, 177.9, -38.1, 0.6], [-43.8, -20.4, -41.6, -12.6, 0.9], [-49.5, -16.5, -47, -13.5, 0.9], [-77.2, 20, -75.3, 20.2, 0.3],
 ];
 /** Hebt das Relief entlang der Rücken an, höchstens bis unter die Grenze der Schneegipfel. */
 export function addRidges(mount: Float32Array, terrain: ArrayLike<number>, W: number, H: number): void {
