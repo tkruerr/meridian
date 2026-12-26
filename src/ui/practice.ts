@@ -47,6 +47,8 @@ import { openCargo } from '../sim/cargo';
 import { openCave } from '../sim/cave';
 import { openFair } from '../sim/fair';
 import { openJunction } from '../sim/junction';
+import { openDud } from '../sim/dud';
+import { openSnowball, snowballSpot } from '../sim/snowball';
 import { openPraline } from '../sim/praline';
 import { openPancake } from '../sim/pancake';
 import { openHeist } from '../sim/heist';
@@ -69,18 +71,18 @@ import type { GameEvent, GameState } from '../sim/types';
 import { later, ready } from './art';
 import { dayId, daySeed } from '../sim/daily';
 import type { Beat, Film } from './cinema';
-import { agentFilm, bandFilm, blazeFilm, fakeFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, questPic, sweepFilm, coinFilm, veilFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, cargoFilm, caveFilm, fairFilm, junctionFilm, pralineFilm, pancakeFilm, heistFilm, penpalFilm, ratFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, feastFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, outageFilm, plotFilm, type Studio } from './films';
+import { agentFilm, bandFilm, blazeFilm, fakeFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, questPic, sweepFilm, coinFilm, veilFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, cargoFilm, caveFilm, fairFilm, junctionFilm, dudFilm, snowballFilm, pralineFilm, pancakeFilm, heistFilm, penpalFilm, ratFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, feastFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, outageFilm, plotFilm, type Studio } from './films';
 import { FilmSet, type Shot } from './filmset';
 import { t } from './i18n';
 import type { WinCtx } from './windows';
 
-export const DRILL_IDS = ['kick', 'blaze', 'tvduel', 'photo', 'crest', 'museum', 'town', 'salvo', 'shred', 'coon', 'train', 'boat', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'veil', 'glyph', 'raft', 'flee', 'quiz', 'four', 'floe', 'still', 'span', 'curl', 'egg', 'gourd', 'soda', 'cargo', 'cave', 'fair', 'junction', 'pancake', 'heist', 'penpal', 'praline', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'outage', 'feast', 'cipher', 'hunt', 'bridge', 'safe', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid'] as const;
+export const DRILL_IDS = ['kick', 'blaze', 'tvduel', 'photo', 'crest', 'museum', 'town', 'salvo', 'shred', 'coon', 'train', 'boat', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'veil', 'glyph', 'raft', 'flee', 'quiz', 'four', 'floe', 'still', 'span', 'curl', 'egg', 'gourd', 'soda', 'cargo', 'cave', 'fair', 'junction', 'pancake', 'heist', 'penpal', 'praline', 'snowball', 'dud', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'outage', 'feast', 'cipher', 'hunt', 'bridge', 'safe', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid'] as const;
 export type DrillId = (typeof DRILL_IDS)[number];
 /** Regale im Abenteuerbuch: jedes Abenteuer steht in genau einem. */
 export const SHELVES: Record<string, readonly DrillId[]> = {
-  fest: ['kick', 'tvduel', 'photo', 'crest', 'quiz', 'still', 'curl', 'egg', 'soda', 'fair', 'pancake', 'balloon', 'band', 'feast', 'four', 'praline'],
+  fest: ['kick', 'tvduel', 'photo', 'crest', 'quiz', 'still', 'curl', 'egg', 'soda', 'fair', 'pancake', 'balloon', 'band', 'feast', 'four', 'praline', 'snowball'],
   brain: ['museum', 'town', 'shred', 'coon', 'train', 'cogs', 'coin', 'glyph', 'raft', 'span', 'gourd', 'cargo', 'crane', 'lion', 'outage', 'cipher', 'safe', 'quest', 'sock', 'fake'],
-  help: ['blaze', 'boat', 'dog', 'lamp', 'floe', 'junction', 'lander', 'rat', 'sweep', 'cave'],
+  help: ['blaze', 'boat', 'dog', 'lamp', 'floe', 'junction', 'lander', 'rat', 'sweep', 'cave', 'dud'],
   war: ['salvo', 'veil', 'flee', 'hunt', 'bridge', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid', 'penpal', 'heist'],
 };
 const TABS = ['all', 'fresh', ...Object.keys(SHELVES)];
@@ -177,6 +179,14 @@ const DRILLS: Record<DrillId, Drill> = {
   praline: {
     film: pralineFilm, pic: (s) => ({ k: 'praline', what: 'hot', end: 'won', won: 1, own: own(s), foe: other(s), face: { name: '', trait: 'attack', level: 1 } }),
     set: (s, foe, n) => { for (const e of [...enemiesOf(s, s.player)]) makePeace(s, s.player, e); openPraline(s, foe, n); return (e) => { const x = e.find((q) => q.type === 'praline' && q.how === 'done'); return x?.type === 'praline' ? x.n ?? 0 : 0; }; },
+  },
+  snowball: {
+    film: snowballFilm, pic: (s) => ({ k: 'snowball', what: 'hide', clue: 'stick', spot: snowballSpot(3, 0), round: 5, own: own(s), foe: other(s), face: { name: '', trait: 'attack', level: 1 } }),
+    set: (s, foe, n) => { for (const e of [...enemiesOf(s, s.player)]) makePeace(s, s.player, e); openSnowball(s, foe, n); return (e) => { const x = e.find((q) => q.type === 'snowball' && q.how === 'done'); return x?.type === 'snowball' ? x.n ?? 0 : 0; }; },
+  },
+  dud: {
+    film: dudFilm, pic: () => ({ k: 'dud', what: 'park' }),
+    set: (s, _f, n) => { for (const e of [...enemiesOf(s, s.player)]) makePeace(s, s.player, e); openDud(s, n); return (e) => { const x = e.find((q) => q.type === 'dud' && q.how === 'done'); return x?.type === 'dud' ? x.n ?? 0 : 0; }; },
   },
   junction: {
     film: junctionFilm, pic: () => ({ k: 'junction', what: 'tower' }),
@@ -360,7 +370,7 @@ const row = (n: number): string => '★'.repeat(Math.max(0, n)) + '☆'.repeat(3
 /** Eine Runde in einer Kopie der Partie; `mark` sagt, wo man ist */
 function round(o: Studio, id: DrillId, n: number, mark: string): { next: () => Beat | null; last: () => Beat | null; score: () => number } {
   const events: GameEvent[] = [], c = structuredClone(o.s()), p = c.player; let last: Beat | null = null; c.day = Math.max(1, c.day) + (n % 300); c.countries[p].treasury = Math.max(1e4, c.countries[p].treasury);
-  for (const k of ['kick', 'photo', 'crest', 'museum', 'town', 'salvo', 'shred', 'coon', 'train', 'boat', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'veil', 'glyph', 'raft', 'flee', 'quiz', 'four', 'floe', 'still', 'span', 'curl', 'egg', 'gourd', 'soda', 'cargo', 'cave', 'fair', 'junction', 'pancake', 'heist', 'penpal', 'praline', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'blaze', 'outage', 'feast', 'cipher', 'convoy', 'mole', 'plot', 'captives', 'forge', 'beach', 'space', 'polar', 'exile', 'vote'] as const) delete c[k];
+  for (const k of ['kick', 'photo', 'crest', 'museum', 'town', 'salvo', 'shred', 'coon', 'train', 'boat', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'veil', 'glyph', 'raft', 'flee', 'quiz', 'four', 'floe', 'still', 'span', 'curl', 'egg', 'gourd', 'soda', 'cargo', 'cave', 'fair', 'junction', 'pancake', 'heist', 'penpal', 'praline', 'snowball', 'dud', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'blaze', 'outage', 'feast', 'cipher', 'convoy', 'mole', 'plot', 'captives', 'forge', 'beach', 'space', 'polar', 'exile', 'vote'] as const) delete c[k];
   const grade: Grade = DRILLS[id].set(c, rival(c), n); c.events.length = 0;
   const run = (cmd: Command): void => { applyCommand(c, p, cmd); for (const e of c.events.splice(0)) { events.push(e); noteOutcome(e); } };
   const film = DRILLS[id].film({ ...o, press: undefined, win: undefined, past: undefined, heard: undefined, s: () => c, run }, false);

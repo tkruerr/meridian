@@ -52,6 +52,8 @@ import { drawCargo, type CargoShot } from './cargo';
 import { drawCave, type CaveShot } from './cave';
 import { drawFair, type FairShot } from './fair';
 import { drawJunction, type JunctionShot } from './junction';
+import { drawDud, type DudShot } from './dud';
+import { drawSnowball, type SnowballShot } from './snowball';
 import { drawPraline, type PralineShot } from './praline';
 import { drawPancake, type PancakeShot } from './pancake';
 import { drawHeist, type HeistShot } from './heist';
@@ -141,6 +143,8 @@ export type Shot =
   | ({ k: 'cave' } & CaveShot)
   | ({ k: 'fair' } & FairShot)
   | ({ k: 'junction' } & JunctionShot)
+  | ({ k: 'dud' } & DudShot)
+  | ({ k: 'snowball' } & SnowballShot)
   | ({ k: 'praline' } & PralineShot)
   | ({ k: 'pancake' } & PancakeShot)
   | ({ k: 'heist' } & HeistShot)
@@ -334,6 +338,7 @@ export class FilmSet {
       case 'penpal': drawPenpal(c, s, t, f.still ? 4 : f.b); break;
       case 'heist': drawHeist(c, s, t, f.still ? 4 : f.b); break;
       case 'pancake': drawPancake(c, s, t, f.still ? 4 : f.b); break;
+      case 'dud': drawDud(c, s, t, f.still ? 4 : f.b); break;
       case 'junction': drawJunction(c, s, t, f.still && s.what !== 'run' ? 4 : f.b); break;
       case 'fair': drawFair(c, s, t, f.still && s.what !== 'play' ? 4 : f.b); break;
       case 'cave': drawCave(c, s, t, f.still ? 4 : f.b); break;
@@ -347,6 +352,7 @@ export class FilmSet {
       case 'floe': drawFloe(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.8)); break;
       case 'tour': drawTour(c, s, t, f.still ? 4 : f.b); break;
       case 'praline': { const w = (t + 1.4) % 4.1; drawPraline(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4), bust: (x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
+      case 'snowball': { const w = (t + 1.4) % 4.1; drawSnowball(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4), bust: (x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
       case 'four': { const w = (t + 1.4) % 4.1; drawFour(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4), bust: (x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
       case 'quiz': drawQuiz(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0)); break;
       case 'raft': drawRaft(c, s, t, f.still ? 4 : f.b); break;

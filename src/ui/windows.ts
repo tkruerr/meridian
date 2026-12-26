@@ -246,7 +246,7 @@ function state(c: WinCtx): Paged {
   const { s, esc, fmt } = c, p = s.player, k = s.countries[p];
   const now = Math.round(k.stab ?? 60), tg = stabTarget(s, p);
   const wait = (k.nextPolicy ?? 0) > s.day ? t('policyWait', { date: c.fdate(k.nextPolicy) }) : '';
-  const parts = tg.parts.map((x) => `<span class="fx ${x.v > 0 ? 'good' : 'bad'}">${esc(t('sp_' + x.key))} ${signed(x.v)}</span>`).join(' ');
+  const parts = tg.parts.length < 2 ? '' : tg.parts.map((x) => `<span class="fx ${x.v > 0 ? 'good' : 'bad'}">${esc(t('sp_' + x.key))} ${signed(x.v)}</span>`).join(' ');
   const policy = (key: 'tax' | 'draft', table: Record<string, Fx>) => `<h3>${esc(t(key))}</h3><div class="row">${[-1, 0, 1].map((v) => cmdBtn(c, `${planHtml(`${key}_${v}`)}<span><b>${esc(t(`${key}_${v}`))}</b><small>${esc(fxText(table[String(v)]) || t('fxNone'))}</small></span>`, { t: key, v } as Command, (k[key] ?? 0) === v ? '' : wait, '', 'opt', (k[key] ?? 0) === v)).join('')}</div>`;
   const cwait = (k.nextCourse ?? 0) > s.day ? t('policyWait', { date: c.fdate(k.nextCourse) }) : '';
   const cost = courseCost(s, p);
@@ -415,7 +415,7 @@ function missions(c: WinCtx): Paged {
   const way = (a: (typeof ACHIEVEMENTS)[number]): number => (a.goal && a.have && !c.achieved.has(a.id) ? Math.min(1, a.have(s, s.player) / a.goal) : 0);
   const card = (a: (typeof ACHIEVEMENTS)[number]) => {
     const on = c.achieved.has(a.id), w = way(a);
-    return `<li class="${on ? 'on' : ''}" title="${esc(t('ad_' + a.id))}">${medalHtml(a.id, a.icon, c.icon(A_ICON[a.icon]), on)}<span><b>${esc(t('a_' + a.id))}</b><small>${esc(t('ad_' + a.id))}</small>${w ? `<span class="toward">${bar(w)}<small>${esc(fmt(a.have!(s, s.player)))} / ${esc(fmt(a.goal!))}</small></span>` : ''}</span></li>`;
+    return `<li class="${on ? 'on' : ''}" title="${esc(t('ad_' + a.id))}">${medalHtml(a.id, a.icon, c.icon(A_ICON[a.icon]), on)}<span><b>${esc(t('a_' + a.id))}</b><small>${esc(t('ad_' + a.id))}</small>${w ? `<span class="toward">${bar(w)}<small>${esc(fmt(Math.min(a.goal!, a.have!(s, s.player))))} / ${esc(fmt(a.goal!))}</small></span>` : ''}</span></li>`;
   };
   const near = ACHIEVEMENTS.filter((a) => way(a) >= 0.3).sort((a, b) => way(b) - way(a)).slice(0, 3);
   // Nach Themen geordnet, Erreichtes steht vorn

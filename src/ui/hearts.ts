@@ -1,7 +1,7 @@
 // Herzen gewinnen: Seite im Städtefenster, Karten für Protest und Abstimmung und eine Zeile in der Lage.
 
 import { HEARTS_ASK, HEARTS_BUY_REL, HEARTS_CALM, HEARTS_CALM_REL, HEARTS_DEFY, HEARTS_DEFY_REL, HEARTS_JOIN_REL, HEARTS_JOIN_THREAT, HEARTS_PUSH_GAIN, HEARTS_REST, HEARTS_WAIVE_REL, HEARTS_WAIVE_STAB, HEARTS_TRUCE, heartsActBlock, heartsBlock, heartsChoices, heartsCost, heartsLand, heartsNear, heartsPace, heartsWhy, power, type HeartsAct } from '../sim';
-import { topicHtml } from './art';
+import { topicHtml, wideArt } from './art';
 import { t, percent } from './i18n';
 import { landMap } from './planmap';
 import { fitting, targetRow } from './targets';
@@ -29,7 +29,7 @@ export function heartsHtml(c: WinCtx): string {
     return `<section class="cold waraim">${map(c, x.foe, x.city)}<h3>${esc(t('hw_at', n))}</h3><div class="heat squeeze" role="meter" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(t('hw_v'))}"><i style="left:${v}%"></i></div><div class="heatends"><span>${esc(t('hw_v'))} ${v}${percent()}</span><span>${esc(t((x.rest ?? 0) > s.day ? 'hw_resting' : 'hw_left', n))}</span></div>${reasons(c, x.foe, x.city)}<div class="aims">${x.ask ? '' : btn(c, 'push')}${btn(c, 'drop')}</div></section>`;
   }
   const why = heartsBlock(s, c.sel), near = targetRow(c, fitting(c, false, (y) => heartsBlock(s, y) === '', heartsNear(s)));
-  const head = `<h3>${esc(t('hw'))}</h3><p class="hint">${esc(t('hw_t'))}</p>`;
+  const head = `${why ? `<div class="exhead">${wideArt('woo')}</div>` : ''}<h3>${esc(t('hw'))}</h3><p class="hint">${esc(t('hw_t'))}</p>`;
   if (why === 'rest') return `${head}<p class="hint">${esc(t('hw_no_rest', { date: c.fdate(s.heartsNext ?? 0) }))}</p>`;
   if (!near && why) return `${head}<p class="hint">${esc(t('hw_nobody'))}</p>`;
   if (why) return `${head}${near}${why === 'none' ? '' : `<p class="hint">${esc(t('hw_no_' + why, { c: c.name(c.sel) }))}</p>`}`;
