@@ -44,7 +44,14 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
 }
 /** Wurde der Spieler heute etwas gefragt? Läuft mehrmals am Tag, damit auch Fragen vom selben Tag zählen. */
 export function paceStep(s: GameState): void {
-  if (s.player >= 0 && s.events.some((e) => asks(e, s.player, s))) s.asked = s.day;
+  if (s.player < 0 || s.asked === s.day || !s.events.some((e) => asks(e, s.player, s))) return;
+  if (s.asked === undefined) delete s.askedWas; else s.askedWas = s.asked;
+  s.asked = s.day;
+}
+/** Hat ein Minister alles beantwortet, was heute gefragt wurde, war es für den Spieler ein stiller Tag. */
+export function forgetAsk(s: GameState, done: readonly GameEvent['type'][]): void {
+  if (s.asked !== s.day || s.events.some((e) => !done.includes(e.type) && asks(e, s.player, s))) return;
+  if (s.askedWas === undefined) delete s.asked; else s.asked = s.askedWas;
 }
 /** Ist seit der letzten Frage genug Zeit vergangen? */
 export const quiet = (s: GameState): boolean => s.asked === undefined || s.day - s.asked >= ASK_GAPS[rate(s)];

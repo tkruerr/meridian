@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, deputyOn, loadGame, saveGame, tick, type GameState } from '../src/sim';
 import { AREAS, deputyStep } from '../src/sim/deputy';
+import { paceStep } from '../src/sim/pace';
 import { t } from '../src/ui/i18n';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
@@ -69,3 +70,14 @@ it('Minister erledigen den Alltag ihres Bereichs, aber nur ihres, und behalten e
   expect(eco.s.countries[eco.p].treasury).toBeGreaterThan(0);
   expect(eco.s.deputy!.log.length).toBeLessThanOrEqual(8);
 }, 60000);
+it('Eine Frage, die ein Minister beantwortet, gilt für das Spieltempo nicht als gestellt', () => {
+  const { s, p } = start();
+  applyCommand(s, p, { t: 'deputy', area: 'home', on: true });
+  s.day = 200; s.asked = 120;
+  ask(s); s.events = [{ type: 'dilemma', kind: 'festival', other: -1 } as GameState['events'][number]];
+  paceStep(s); expect(s.asked).toBe(200);
+  deputyStep(s); expect(s.asked).toBe(120);
+  // Kam am selben Tag noch eine andere Frage, zählt sie
+  s.day = 201; ask(s); s.events = [{ type: 'dilemma', kind: 'festival', other: -1 } as GameState['events'][number], { type: 'chance', how: 'open', id: 'land', on: 1 }];
+  paceStep(s); deputyStep(s); expect(s.asked).toBe(201);
+});
