@@ -1258,9 +1258,10 @@ export function isArmyAlive(a: Army): boolean {
 export { enemiesOf };
 
 /** Zusätzliche Armeen, ohne Gold zu kosten (Herausforderungen und Kampagne). */
-export function recruitFree(s: GameState, c: number, n: number): void {
+/** men: neue Rekruten je Armee. Die Vorgabe reicht nur für halbe Heere; daran ist die Stärke von Bündnissen und Rivalen bemessen. */
+export function recruitFree(s: GameState, c: number, n: number, men = 10000): void {
   const k = s.countries[c], gold = k.treasury;
-  k.manpower += 10000 * n;
+  k.manpower += men * n;
   for (let i = 0; i < n; i++) { k.treasury = 1e6; recruit(s, c); }
   k.treasury = gold;
 }

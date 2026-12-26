@@ -252,7 +252,7 @@ export type FirmAct = 'found' | 'home' | 'lab' | 'branch' | 'cash' | 'sell' | 'h
 /** Heimische Firma (firm.ts): city ist ihr Sitz, edge ihr Vorsprung, out sind Länder mit Filialen, half der Miteigentümer. */
 export type PlotKind = 'war' | 'ban' | 'stir';
 export type FinalePath = 'war' | 'pact' | 'gold';
-export interface Finale { open?: boolean; path?: FinalePath; since: number; until?: number; cells?: number; goal?: number; foes?: number[]; caps?: number[]; down?: number[]; strike?: number; wave?: number; hold?: number; push?: number; trust?: number; twist?: 1 | 2; ban?: number }
+export interface Finale { open?: boolean; path?: FinalePath; since: number; until?: number; cells?: number; goal?: number; foes?: number[]; caps?: number[]; down?: number[]; strike?: number; wave?: number; hold?: number; push?: number; trust?: number; twist?: 1 | 2; act?: number; turn?: number; ban?: number }
 export interface Firm { kind: FirmKind; name: string; city: number; level: number; edge: number; out: number[]; half?: number; since: number; seen: number }
 export type LostAct = 'coal' | 'renew' | 'defy';
 export type MediateTerms = 'status' | 'split' | 'hold';
@@ -425,7 +425,7 @@ export type GameEvent =
   | { type: 'racePush'; by: number; wonder: string }
   | { type: 'need'; how: 'start' | NeedId; foe: number }
   | { type: 'coal'; how: 'ban' | 'stir' | 'broken' | 'over' | 'free'; n: number }
-  | { type: 'finale'; how: 'open' | 'start' | 'twist' | 'strike' | 'down' | 'won' | 'lost'; path?: FinalePath; c?: number }
+  | { type: 'finale'; how: 'open' | 'start' | 'twist' | 'strike' | 'down' | 'won' | 'lost'; path?: FinalePath; c?: number; n?: number }
   | { type: 'plot'; what: 'start' | 'join' | 'left' | 'end'; country: number }
   | { type: 'clash'; how: 'start' | 'reserve' | 'flankWin' | 'flankLose' | 'pull'; foe: number; cell: number }
   | { type: 'cold'; how: ColdAct | Exclude<CrisisAct, 'none'> | 'case' | 'brink' | 'hot' | 'over' | 'thaw' | 'fall'; on: number; id?: ColdCase }

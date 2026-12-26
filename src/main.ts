@@ -665,7 +665,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'coal': key = 'ev_coal_' + e.how; raw = { n: String(e.n) }; cls = e.how === 'ban' || e.how === 'stir' ? 'bad' : 'good'; break;
       case 'finale':
         key = 'ev_fz_' + e.how; cls = e.how === 'lost' || e.how === 'strike' ? 'bad' : 'good';
-        if (e.c !== undefined) ids = { c: e.c }; else if (e.path) keys = { x: `fz_${e.path}${e.how === 'won' ? '_age' : e.how === 'twist' ? '_tw' : ''}` };
+        if (e.c !== undefined) ids = { c: e.c }; else if (e.path) keys = { x: `fz_${e.path}${e.how === 'won' ? '_age' : e.how === 'twist' ? (e.n ? e.n + 1 : '') + '_tw' : ''}` };
         if (e.how === 'won' && e.path) { finaleEnd = e.path; speed = 0; }
         break;
       case 'plot': key = 'ev_plot_' + e.what; ids = { c: e.country }; cls = e.what === 'start' || e.what === 'join' ? 'bad' : 'good'; break;
