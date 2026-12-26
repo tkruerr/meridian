@@ -4,7 +4,7 @@ import { CAMPAIGN, CAMPAIGN_MOVES, campaignBlock, campaignCost, campaignOn, canD
 import { topicHtml } from './art';
 import { demandText } from './faction';
 import { flagHtml } from './flags';
-import { t } from './i18n';
+import { t, percent } from './i18n';
 import { portraitHtml } from './portrait';
 import { fxText, signed, type WinCtx } from './windows';
 
@@ -16,7 +16,7 @@ const range = (v: number): string => `${Math.round(Math.max(3, v - NOISE))} – 
 function duel(c: WinCtx, v: number, noise: number): string {
   const { s, esc } = c, x = s.vote!, a = noise ? range(v) : c.fmt(v), b = noise ? range(100 - v) : c.fmt(100 - v), lo = Math.max(3, v - noise), hi = Math.min(97, v + noise);
   return `<div class="duel" role="img" aria-label="${esc(t('vo_band', { a, b, name: x.foe.name }))}">
-    <span class="me">${flagHtml(s.countries[s.player])}<b>${a} %</b><small>${esc(t('vo_you'))}</small></span><span class="foe">${portraitHtml('wahl' + x.foe.name, x.foe.f === 'army' ? 'attack' : x.foe.f, 0)}<b>${b} %</b><small>${esc(x.foe.name)}</small></span>
+    <span class="me">${flagHtml(s.countries[s.player])}<b>${a}${percent()}</b><small>${esc(t('vo_you'))}</small></span><span class="foe">${portraitHtml('wahl' + x.foe.name, x.foe.f === 'army' ? 'attack' : x.foe.f, 0)}<b>${b}${percent()}</b><small>${esc(x.foe.name)}</small></span>
     <i style="background:linear-gradient(90deg,var(--gold) ${lo}%,transparent ${lo}% ${hi}%,#5b8fb5 ${hi}%),repeating-linear-gradient(120deg,var(--gold) 0 4px,#5b8fb5 4px 8px)"></i></div>`;
 }
 function head(c: WinCtx): string {
@@ -27,7 +27,7 @@ function head(c: WinCtx): string {
 /** Zustimmung der vier Kräfte als kleine Balken, die versprochene hervorgehoben. */
 function forces(c: WinCtx): string {
   const { s, esc } = c, q = s.vote!.promise;
-  return `<div class="forces">${FACTIONS.map((f) => { const v = Math.round(support(s, f)); return `<span class="${q?.f === f ? 'on' : ''}">${c.icon(F_ICON[f])}<small>${esc(t('fa_' + f))}</small><b class="${v >= 50 ? 'good' : 'bad'}">${v} %</b></span>`; }).join('')}</div>`;
+  return `<div class="forces">${FACTIONS.map((f) => { const v = Math.round(support(s, f)); return `<span class="${q?.f === f ? 'on' : ''}">${c.icon(F_ICON[f])}<small>${esc(t('fa_' + f))}</small><b class="${v >= 50 ? 'good' : 'bad'}">${v}${percent()}</b></span>`; }).join('')}</div>`;
 }
 export function campaignCard(c: WinCtx): string {
   const { s, esc } = c, x = s.vote!, left = CAMPAIGN_MOVES - x.used.length;

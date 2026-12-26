@@ -3,7 +3,7 @@
 import { branchGold, BRANCH_GAIN, CUT_STAB, EDGE_MAX, FIRM_FX, FIRM_OUT, FIRM_SHARE, FIRM_TOP, FIRMS_MAX, firmBlock, firmCost, firmGold, firmPay, firmRisk, LAB_GIFT, markets, REFUSE_REL, SOLD_REL, type Firm, type FirmAct, type FirmKind } from '../sim';
 import { topicHtml } from './art';
 import { brandHtml } from './brand';
-import { t } from './i18n';
+import { t, percent } from './i18n';
 import { portraitHtml } from './portrait';
 import { cityName, flag, fxText, signed, type WinCtx } from './windows';
 
@@ -18,7 +18,7 @@ function line(c: WinCtx, f: Firm): string {
   const out = f.out.map((o) => `<span class="fx good">${flag(c, o)} ${esc(c.name(o))} ${esc('+' + c.fmt(branchGold(s, o, f)))}</span>`).join(' ');
   const pips = (n: number, max: number, label: string) => `<span class="pips" role="img" aria-label="${esc(label)}">${Array.from({ length: max }, (_, k) => `<i class="${k < n ? 'on' : ''}"></i>`).join('')}</span>`;
   return `<div class="firmline">${brandHtml(f)}<span><b>${esc(firmName(f))}</b><small>${esc(cityName(s, f.city, c.lang))}${f.half === undefined ? '' : `. ${esc(t('fi_with', { c: c.name(f.half) }))}`}</small></span><b class="good">${esc(t('fi_gold', { v: c.fmt(firmGold(s, f)) }))}</b></div>
-    <div class="firmfacts"><span>${pips(f.level, FIRM_TOP, `${f.level}/${FIRM_TOP}`)}<small>${esc(t('fi_size'))}</small></span><span>${pips(f.edge, EDGE_MAX, `${f.edge}/${EDGE_MAX}`)}<small>${esc(t('fi_edge'))}</small></span><span class="${risk > 0.25 ? 'bad' : ''}"><b>${esc(pct(risk))} %</b><small>${esc(t('fi_risky'))}</small></span></div>${out ? `<p class="why">${out}</p>` : ''}`;
+    <div class="firmfacts"><span>${pips(f.level, FIRM_TOP, `${f.level}/${FIRM_TOP}`)}<small>${esc(t('fi_size'))}</small></span><span>${pips(f.edge, EDGE_MAX, `${f.edge}/${EDGE_MAX}`)}<small>${esc(t('fi_edge'))}</small></span><span class="${risk > 0.25 ? 'bad' : ''}"><b>${esc(pct(risk))}${percent()}</b><small>${esc(t('fi_risky'))}</small></span></div>${out ? `<p class="why">${out}</p>` : ''}`;
 }
 export function firmCard(c: WinCtx): string {
   const { s, esc, fmt } = c, q = s.firmAsk!, f = s.firms?.[q.i], open = (body: string, topic: string, title: string, text: string) => `<div class="offer dilemma waraim summit talks" role="dialog">${topicHtml(topic)}<b>${esc(title)}</b><p>${esc(text)} ${esc(t('dl_until', { date: c.fdate(q.until) }))}</p>${body}</div>`;

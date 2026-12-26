@@ -409,9 +409,11 @@ export function setLang(l: 'de' | 'en'): void {
 const finger = typeof matchMedia === 'function' && touchUI();
 /** Prozentzeichen bleiben per geschütztem Leerzeichen bei ihrer Zahl. */
 export const t = (k: string, o?: Record<string, unknown>): string => {
-  let x = (i18next.t(k, o ?? {}) as string).replace(/(\d|\}) %/g, '$1\u00a0%');
+  let x = (i18next.t(k, o ?? {}) as string).replace(/(\d|\}) %/g, `$1${percent()}`);
   if (o) x = x.replace(/\b(Tsd|Mio|Mrd)\.\.(?!\.)/g, '$1.'); // Abkürzung am Satzende: ein Punkt genügt
   if (finger) x = tapWords(x);
   return o && i18next.language !== 'en' ? withArticles(x) : x;
 };
+/** Prozentzeichen hinter einer Zahl: im Deutschen mit festem Abstand, im Englischen ohne. */
+export const percent = (): string => (i18next.language === 'en' ? '%' : '\u00a0%');
 export const lang = () => (i18next.language === 'en' ? 'en' : 'de');

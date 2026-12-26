@@ -3,7 +3,7 @@
 import { canDeclareWar, helpersOf, MAX_KEPT, power, prepBlock, hasTruce, prepCost, prepSus, PREP_IDS, PREPS, SCHEME_EDGE, SCHEME_FIGHT, SCHEME_OPEN, schemeBlock, schemeMassed, type PrepId } from '../sim';
 import { resistance } from '../sim/ai-diplomacy';
 import { defendersOf, staysOut } from '../sim/diplomacy';
-import { t } from './i18n';
+import { t, percent } from './i18n';
 import { mateHtml } from './mate';
 import { fitting, targetRow } from './targets';
 import { planMap } from './planmap';
@@ -50,7 +50,7 @@ export function schemeHtml(c: WinCtx): string {
     return `<button data-cmd="${esc(JSON.stringify({ t: 'prep', id }))}" ${no ? 'disabled' : ''}>${c.icon(ICON[id])}<span>${esc(t('wp_' + id))}<small>${esc(sub)}</small></span></button>`;
   }).join('');
   const war = (x.done.length || s.mate) && canDeclareWar(s, s.player, x.foe) ? `<button class="war" data-a="war" data-v="${x.foe}">${c.icon('Swords')}<span>${esc(t('declare'))}<small>${esc(s.mate ? t('mt_war', { c: c.name(s.mate.c), n: x.done.length }) : t('wp_war_s', { n: x.done.length }))}</small></span></button>` : '';
-  const meter = x.out ? `<p class="bad">${esc(t('wp_out', n))}</p>` : `<div class="heat" role="meter" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(t('wp_sus'))}"><i style="left:${v}%"></i></div><div class="heatends"><span>${esc(t('wp_sus'))} ${v} %</span><span>${esc(t('wp_edge', { n: SCHEME_EDGE }))}</span></div>${schemeMassed(s) ? `<p class="bad">${esc(t('wp_mass'))}</p>` : ''}`;
+  const meter = x.out ? `<p class="bad">${esc(t('wp_out', n))}</p>` : `<div class="heat" role="meter" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(t('wp_sus'))}"><i style="left:${v}%"></i></div><div class="heatends"><span>${esc(t('wp_sus'))} ${v}${percent()}</span><span>${esc(t('wp_edge', { n: SCHEME_EDGE }))}</span></div>${schemeMassed(s) ? `<p class="bad">${esc(t('wp_mass'))}</p>` : ''}`;
   const now = x.doing ? t('wp_doing', { what: t('wp_' + x.doing.id), date: c.fdate(x.doing.until) }) : t(x.done.length ? 'wp_ready' : 'wp_pick', { date: c.fdate(x.since + SCHEME_OPEN), d: SCHEME_FIGHT });
   return `<section class="cold waraim">${head}${meter}<p>${esc(now)}</p>${have ? `<ul class="rows">${have}</ul>` : ''}${helpersHtml(c, x.foe)}<div class="aims">${war}${steps}<button data-cmd="${esc(JSON.stringify({ t: 'prep', id: 'drop' }))}">${c.icon('X')}<span>${esc(t('wp_drop'))}<small>${esc(t('wp_drop_s'))}</small></span></button></div>${mateHtml(c)}</section>`;
 }

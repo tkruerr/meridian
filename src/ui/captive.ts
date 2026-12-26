@@ -3,7 +3,7 @@
 import { canSwap, captiveBlock, captiveOpen, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold, SNEAK_ACTS, SNEAK_STEPS, sneakNow, type CaptiveAct } from '../sim';
 import { talents } from './career';
 import { SNEAK_ICON } from './films';
-import { t } from './i18n';
+import { t, percent } from './i18n';
 import { portraitHtml } from './portrait';
 import { flag, signed, type WinCtx } from './windows';
 
@@ -17,7 +17,7 @@ export function captiveCard(c: WinCtx): string {
     return `<button data-cmd="${esc(JSON.stringify({ t: 'captive', act: a === 'raid' ? 'sneak' : a }))}" ${no ? 'disabled' : ''}>${c.icon(ICON[a])}<span>${esc(t('gf_' + a, n))}<small>${esc(t(no === 'gold' ? 'pe_no_gold' : no === 'poor' ? 'gf_poor' : `gf_${a}_s`, n))}</small></span></button>`;
   }).join('');
   const spot = side === 'own' ? sneakNow(s) : null;
-  if (spot) return `<div class="offer waraim career captive" role="dialog"><div class="genline">${portraitHtml(g.name, g.trait, lvl)}<span><b>${esc(t('snk_t', n))}</b><small>${esc(`${t('snk_step', { n: x.sneak!.at + 1, m: SNEAK_STEPS })}, ${t('snk_odds')} ${n.p} %`)}</small></span></div><p>${esc(t('snk_' + spot))}</p>
+  if (spot) return `<div class="offer waraim career captive" role="dialog"><div class="genline">${portraitHtml(g.name, g.trait, lvl)}<span><b>${esc(t('snk_t', n))}</b><small>${esc(`${t('snk_step', { n: x.sneak!.at + 1, m: SNEAK_STEPS })}, ${t('snk_odds')} ${n.p}${percent()}`)}</small></span></div><p>${esc(t('snk_' + spot))}</p>
     <div class="aims">${SNEAK_ACTS.map((a) => `<button data-cmd="${esc(JSON.stringify({ t: 'sneak', act: a }))}">${c.icon(SNEAK_ICON[a])}<span>${esc(t(`snk_${spot}_${a}`))}<small>${esc(t('snk_' + a))}</small></span></button>`).join('')}</div><button class="link" data-a="film" data-v="6">${esc(t('fm_watch'))}</button></div>`;
   return `<div class="offer waraim career captive" role="dialog"><div class="genline">${portraitHtml(g.name, g.trait, lvl)}<span><b>${esc(t('gf_' + side, n))}</b><small>${esc(`${talents(g)}, ${t('genLevel', { n: lvl })}`)}</small></span></div><p>${esc(t(`gf_${side}_t`, n))}</p><button class="link" data-a="pick" data-v="${x.land}">${flag(c, x.land)}${esc(c.name(x.land))}</button><div class="aims">${btns}</div><button class="link" data-a="film" data-v="6">${esc(t('fm_watch'))}</button><button class="link" data-cmd="${esc(JSON.stringify({ t: 'captive', act: 'wait' }))}">${esc(t('gf_wait'))}</button></div>`;
 }
