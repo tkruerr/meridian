@@ -44,6 +44,7 @@ export function startExile(s: GameState): boolean {
   for (let i = Math.max(0, h.length - 24 * 4); i < h.length; i += 4) base = Math.max(base, h[i + 2] / 100);
   s.exile = { from: s.day, base, support: 20, arms: 0, next: s.day };
   s.exiles = (s.exiles ?? 0) + 1;
+  s.guests = { seen: [], due: [], ...s.guests, next: s.day + 25 }; // bald klopft jemand aus der Heimat (audience.ts)
   s.countries[p].treasury = Math.max(base * 10, s.countries[p].treasury);
   s.events.push({ type: 'exile', what: 'start', by: exileHost(s) });
   return true;

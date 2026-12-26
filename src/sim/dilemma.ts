@@ -104,6 +104,7 @@ export function dilemmaEffects(d: Dilemma, opt: number): Effect | null {
 
 export function dilemmaStep(s: GameState): void {
   const p = s.player;
+  if (s.dilemma && !s.countries[p]?.alive) delete s.dilemma; // mit dem Land fällt auch die Frage weg
   if (p < 0 || !s.countries[p]?.alive || s.result) return;
   if (s.dilemma) {
     if (s.day >= s.dilemma.until) resolveDilemma(s, 1);
