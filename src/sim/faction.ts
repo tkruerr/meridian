@@ -23,7 +23,7 @@ export const FACTION_FX: Record<FactionId, { good: Fx; bad: Fx }> = {
 };
 /** Wer sich übergangen fühlt, wenn eine Kraft eine Zusage bekommt. */
 export const RIVAL: Record<FactionId, FactionId> = { army: 'people', people: 'trade', trade: 'science', science: 'army' };
-export const DEMAND_ANSWER = 45, DEMAND_FIRST = 90, DEMAND_PAUSE = 60;
+export const DEMAND_ANSWER = 45, DEMAND_FIRST = 72, DEMAND_PAUSE = 60;
 export const KEEP = 25, BREAK = -25, REFUSE = -10, ENVY = -6, KEEP_GOLD = 12, BREAK_STAB = 3;
 
 const inWar = (s: GameState, p: number) => s.wars.some((w) => w.a === p || w.b === p);
