@@ -99,6 +99,8 @@ import { PENPAL_STAB, penpalCost, penpalOpen, penpalScore } from '../sim/penpal'
 import type { PenpalShot } from './penpal';
 import { PRALINE_PLAN, PRALINE_STAB, pralineOpen, pralineTurn } from '../sim/praline';
 import type { PralineShot } from './praline';
+import { SNOWBALL_CLUES, SNOWBALL_STAB, snowballOpen, snowballScore, snowballSpot } from '../sim/snowball';
+import { snowballAim, type SnowballShot } from './snowball';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1260,6 +1262,25 @@ export const pralineFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   }
   if (s.praline === x) return; const n = x.won;
   yield { shot: shot('end'), chap, title: t('chp_sum', { n, m: PRALINE_PLAN.length }), text: t('chp_r' + n, { c, a: PRALINE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Schneeballschlacht ----------
+export const snowballFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.snowball; if (!x || !snowballOpen(s)) return;
+  const c = o.name(x.foe), f = face(s, x.foe), chap = t('snb_place', { date: o.date() }), on = () => s.snowball === x && snowballOpen(s), shot = (what: SnowballShot['what'], more: Partial<SnowballShot> = {}): Shot => ({ k: 'snowball', what, own: land(s, s.player), foe: land(s, x.foe), face: f, ...more });
+  if (!x.round) {
+    let go = false;
+    yield { shot: shot('door'), chap, text: t('snb_in', { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Snowflake', label: t('snb_go'), sub: t('snb_go_s', { a: SNOWBALL_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('snb_no'), go: () => o.run({ t: 'snowball', at: -1 }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    const round = x.round, clue = SNOWBALL_CLUES[round], spot = snowballSpot(x.seed, round), part = `${chap}, ${t('snb_part', { n: round + 1, m: SNOWBALL_CLUES.length, k: x.hits })}`; let aim = -1;
+    yield { shot: shot('hide', { clue, spot, round }), chap: part, text: t('snb_ask' + round, { n: f.name }), sound: round ? 'move' : undefined, hint: round ? undefined : { face: castHtml('emil'), text: t('snb_tip') }, picks: [0, 1, 2, 3].map((i): Pick => ({ icon: '', bare: true, spot: snowballAim(i), label: t('snb_wall', { n: i + 1 }), go: () => { aim = i; } })) };
+    if (aim < 0 || !on()) return; const hit = aim === spot.at; o.run({ t: 'snowball', at: aim });
+    yield { shot: shot('throw', { clue, spot, round, aim }), chap: part, text: t((hit ? 'snb_y' : 'snb_n') + round, { n: f.name }), sound: hit ? 'cheer' : 'boo', ms: 4600 };
+  }
+  if (s.snowball === x) return; const n = snowballScore(x.hits);
+  yield { shot: shot('end'), chap, title: t('snb_sum', { n: x.hits, m: SNOWBALL_CLUES.length }), text: t('snb_r' + n, { c, a: SNOWBALL_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------

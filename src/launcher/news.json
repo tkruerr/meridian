@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-schneeball",
+    "date": "2026-12-26",
+    "image": "winter",
+    "title": {
+      "de": "Schneeballschlacht im Schlossgarten",
+      "en": "Snowball fight in the palace garden"
+    },
+    "text": {
+      "de": "Dein Gast hat angefangen! Im Winter versteckt er sich hinter vier Schneemauern, und die meisten Mützen stecken nur auf Stöcken. Achte auf Atemwolken, Fußspuren und einen Hund mit Bommelmütze. Fünf Würfe hast du, danach gibt es Kakao.",
+      "en": "Your guest started it! In winter they hide behind four snow walls, and most of the hats are only on sticks. Look out for clouds of breath, footprints and a dog in a bobble hat. You have five throws, and afterwards there is cocoa."
+    }
+  },
+  {
     "id": "2026-12-26-praline",
     "date": "2026-12-26",
     "image": "moon",
