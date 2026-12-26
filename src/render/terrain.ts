@@ -24,8 +24,8 @@ export interface Look {
   player: number;
 }
 
-/** Alte, abgetragene Gebirge als Ellipsen in Grad: aus der Nähe runde Höhen statt schroffer Schneegipfel (Appalachen, Ostaustralien, Ural, Südostbrasilien, Guayana, Indien, Drakensberge, Kongobecken, Südchina, Sambia, Mandschurei, Stanowoi, Sichote-Alin, Indochina). */
-const WORN = [[-76.5, 41, 15, 11], [148, -26, 9, 16], [61, 60, 8, 11], [-48, -25.5, 10, 8], [-63, 5.5, 7, 5], [78, 16.5, 9, 11], [28, -27.5, 6, 8], [12.5, -3.5, 5, 7], [113, 27, 7, 7], [29.5, -14, 5, 5], [124, 49, 9, 8], [126, 56, 13, 4], [136, 47, 7, 7], [105, 16, 7, 8]];
+/** Alte, abgetragene Gebirge als Ellipsen in Grad: aus der Nähe runde Höhen statt schroffer Schneegipfel (Appalachen, kalifornische Küste, Ostaustralien, Ural, Südostbrasilien, Guayana, Indien, Drakensberge, Kongobecken, Südchina, Sambia, Mandschurei, Stanowoi, Sichote-Alin, Indochina). */
+const WORN = [[-76.5, 41, 15, 11], [-86, 35, 8, 6], [-123, 37.5, 3, 6], [148, -26, 9, 16], [61, 60, 8, 11], [-48, -25.5, 10, 8], [-63, 5.5, 7, 5], [78, 16.5, 9, 11], [28, -27.5, 6, 8], [12.5, -3.5, 5, 7], [113, 27, 7, 7], [29.5, -14, 5, 5], [124, 49, 9, 8], [126, 56, 13, 4], [136, 47, 7, 7], [105, 16, 7, 8]];
 
 export const vertex = `#version 300 es
 in vec2 aPosition; in vec2 aUV; out vec2 vUV;
@@ -165,13 +165,18 @@ void main(){
     vec2 slope = (n1.rg - 0.5) * 1.5 + (n2.rg - 0.5) * (0.55 + 0.5 * zoomIn);
     float relief = dot(slope, vec2(-0.72, -0.72));
     float hill = relief * (0.10 + 1.25 * mount) + (texture(uLand, vUV + vec2(1.2) / uSize).r - mount) * 0.35;
+    float worn = 0.0; // 1 in alten, abgetragenen Gebirgen
+    if (mount > 0.05 && (uTerrain > 0.5 || (uFronts > 0.5 && uSimple < 0.5))) {
+      for (int i = 0; i < ${WORN.length}; i++) worn = max(worn, 1.0 - length((vec2(vUV.x * 360.0 - 180.0, lat) - OLD[i].xy) / OLD[i].zw));
+      worn = smoothstep(0.0, 0.25, worn);
+    }
     if (uTerrain > 0.5) {
       vec3 plain = mix(vec3(0.43, 0.55, 0.35), vec3(0.53, 0.60, 0.40), n3.b);
       col = mix(plain, vec3(0.82, 0.71, 0.49), dry);
       col = mix(col, vec3(0.20, 0.41, 0.27), wood);
       col = mix(col, vec3(0.72, 0.78, 0.79), cold);
-      float peak = smoothstep(0.35, 0.8, mount) ;
-      col = mix(col, vec3(0.49, 0.44, 0.40), mount * 0.85);
+      float peak = smoothstep(0.35, 0.8, mount) * (1.0 - worn);
+      col = mix(col, mix(vec3(0.49, 0.44, 0.40), vec3(0.47, 0.47, 0.36), worn), mount * 0.85); // niedrige Höhen grünlicher
       col = mix(col, vec3(0.90, 0.91, 0.92), peak * smoothstep(0.72, 0.95, n1.b) * 0.8);
       if (a == 254) col = mix(col, vec3(0.88, 0.91, 0.93), 0.8);
     } else {
@@ -197,7 +202,7 @@ void main(){
     }
     // Im Winter der jeweiligen Halbkugel wandert die Schneegrenze zum Äquator, in den Bergen zuerst
     float snowline = mix(82.0, 47.0, smoothstep(-0.35, 1.0, winter));
-    float snow = smoothstep(-5.0, 9.0, abs(lat) + mount * 17.0 + (n2.a - 0.5) * 9.0 * zoomIn + (n3.b - 0.5) * 8.0 - dry * 6.0 - snowline) * (1.0 - cold * 0.6) * (a == 254 ? 0.0 : 1.0);
+    float snow = smoothstep(-5.0, 9.0, abs(lat) + mount * (17.0 - 11.0 * worn) + (n2.a - 0.5) * 9.0 * zoomIn + (n3.b - 0.5) * 8.0 - dry * 6.0 - snowline) * (1.0 - cold * 0.6) * (a == 254 ? 0.0 : 1.0);
     // Aus der Nähe liegt er in Flecken: Wehen fast weiß, dazwischen scheint die Landesfarbe durch. Am Grenzsaum bleibt mehr Farbe stehen
     float closeUp = smoothstep(11.0, 26.0, px) * (1.0 - uSimple), drift = smoothstep(0.36, 0.62, n1.a * 0.45 + n2.b * 0.35 + n3.b * 0.20);
     float lies = mix(0.25 + 0.22 * mix(0.35, smoothstep(0.55, 0.8, n1.b), zoomIn), 0.34 + 0.40 * drift, closeUp) * (1.0 - 0.35 * closeUp * exp(-max(dist, 0.0) * 0.9) * seam);
@@ -214,10 +219,7 @@ void main(){
     // Aus der Nähe: Felder und Wäldchen
     // Gebirge aus der Nähe: einzelne Gipfel mit heller und dunkler Flanke, der Grat dazwischen gezackt. Aus der Ferne trägt das weiche Relief allein
     float alps = (uFronts > 0.5 || uTerrain > 0.5 ? 1.0 : 0.0) * smoothstep(17.0, 34.0, px) * (1.0 - uSimple) * (a == 254 ? 0.0 : 1.0) * smoothstep(0.34, 0.62, mount + (n1.a - 0.5) * 0.25);
-    float worn = 0.0;
     if (alps > 0.0) {
-      for (int i = 0; i < ${WORN.length}; i++) worn = max(worn, 1.0 - length((vec2(vUV.x * 360.0 - 180.0, lat) - OLD[i].xy) / OLD[i].zw));
-      worn = smoothstep(0.0, 0.25, worn);
       alps *= 1.0 - 0.8 * worn;
       vec2 m0 = p / 1.55 + (n2.ab - 0.5) * 0.55 + (n1.ab - 0.5) * 0.8, mi = floor(m0);
       float top = -9.0, face = 0.0, cap = 0.0;
