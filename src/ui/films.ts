@@ -314,7 +314,7 @@ export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara
     }) };
     const x = said as { label: string; sub: string; quiet: boolean; face?: string } | null;
     if (x?.face && !x.quiet) { const [n, job] = x.label.split(', '); yield { shot, chap, who: { name: n, sub: job, face: x.face }, talk: true, title: x.label, text: t(`fe_hired${1 + (hashName(n) % 3)}`), hint: x.sub ? { face: '', text: x.sub } : undefined, sound: 'cheer' }; } // die gewählte Person meldet sich selbst
-    else if (x && !x.quiet) yield { shot, chap, who, talk: true, title: x.label, text: t(`fq_ok${1 + (hashName(title + x.label) % 5)}`), hint: x.sub ? { face: '', text: x.sub } : undefined };
+    else if (x && !x.quiet) yield { shot, chap, who, talk: true, title: x.label, text: t(`fq_ok_${voice}${1 + (hashName(title + x.label + o.s().day) % 6)}`), hint: x.sub ? { face: '', text: x.sub } : undefined };
   })(), true);
 }
 const hashName = (v: string): number => { let h = 7; for (const x of v) h = (h * 31 + x.charCodeAt(0)) >>> 0; return h; };
@@ -337,7 +337,7 @@ export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   yield { shot, chap, text: t('dlt_' + d.kind, v), picks: [pick(0, 'Check', fx(0)), pick(1, 'ArrowRight', fx(1)), ...(third && s.cities ? [pick(2, 'Star', [needText(third.need, thirdOpen(s, d.kind)), fx(2)].filter(Boolean).join(', '), 'third')] : [])] };
   if (done < 0) return;
   const how = done as 0 | 1 | 2; // die Wahl gilt schon, hier folgt nur die Antwort
-  yield { shot, chap, who, talk: true, title: t(`dl${how}_${d.kind}`, v), text: [t(how === 2 ? 'fq_third' : `fq_ok${1 + (hashName(d.kind + how) % 5)}`), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
+  yield { shot, chap, who, talk: true, title: t(`dl${how}_${d.kind}`, v), text: [t(how === 2 ? 'fq_third' : `fq_ok_${voice}${1 + (hashName(d.kind + how + s.day) % 6)}`), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
 })(), true);
 
 // ---------- Kurze Filme zu großen Augenblicken ----------
