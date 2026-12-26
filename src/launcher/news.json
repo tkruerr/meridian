@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-augenblicke",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Große Augenblicke als Szene",
+      "en": "Big moments as scenes"
+    },
+    "text": {
+      "de": "Neue Städte, gewonnene und verlorene Meerengen, der Wintereinbruch an der Front, Tauwetter und Weltkrieg, Schlachten um den Brückenkopf, zerbrochene Bündnisse und die Vereinigung mit einem anderen Land erzählt das Spiel jetzt als kurze Szene. In den Einstellungen kannst du Szenen abschalten.",
+      "en": "New cities, straits won and lost, winter reaching the front, thaw and world war, fights for a beachhead, broken alliances and the union with another country are now told as short scenes. You can turn scenes off in the settings."
+    }
+  },
+  {
     "id": "2026-12-26-weltrat",
     "date": "2026-12-26",
     "image": "city",
