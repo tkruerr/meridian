@@ -21,5 +21,5 @@ it('Fehlfahrten kosten Sterne, am Ende übernimmt der Stellwerker', () => {
 });
 it('Kommt nur im Krieg und geht nach der Frist', () => {
   s.day = Math.ceil(JUNCTION_FIRST / 5) * 5 + 33; delete s.junctionNext; const clear = () => { delete s.asked; delete s.adventure; delete s.tales; }; clear(); junctionStep(s); expect(s.junction).toBeUndefined();
-  s.day -= 20; declareWar(s, p, foe); s.day += 20; clear(); junctionStep(s); expect(s.junction?.foe).toBe(foe); s.day += JUNCTION_DAYS + 1; junctionStep(s); expect(s.junction).toBeUndefined();
+  s.day -= 45; declareWar(s, p, foe); s.day += 45; clear(); junctionStep(s); expect(s.junction?.foe).toBe(foe); s.day += JUNCTION_DAYS + 1; junctionStep(s); expect(s.junction).toBeUndefined();
 });

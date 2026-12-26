@@ -29,5 +29,5 @@ it('Lohn nach versteckten Fahrzeugen', () => {
 });
 it('Kommt nur im Krieg gegen einen Nachbarn und geht nach der Frist', () => {
   const ready = () => { s.day = VEIL_FIRST + 2; delete s.veilNext; delete s.asked; delete s.adventure; delete s.tales; s.events.length = 0; };
-  ready(); veilStep(s); expect(s.veil).toBeUndefined(); declareWar(s, p, foe); ready(); veilStep(s); expect(s.veil?.foe).toBe(foe); s.day += VEIL_DAYS + 1; veilStep(s); expect(s.veil).toBeUndefined();
+  ready(); veilStep(s); expect(s.veil).toBeUndefined(); s.day = VEIL_FIRST - 45; declareWar(s, p, foe); ready(); veilStep(s); expect(s.veil?.foe).toBe(foe); s.day += VEIL_DAYS + 1; veilStep(s); expect(s.veil).toBeUndefined();
 });

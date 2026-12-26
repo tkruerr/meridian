@@ -28,5 +28,5 @@ it('Irrtümer kosten nur Sterne', () => {
 });
 it('Kommt nur im Krieg und geht nach der Frist', () => {
   const clear = () => { delete s.asked; delete s.adventure; delete s.tales; delete s.morseNext; }; s.wars.length = 0; s.day = 136; clear(); morseStep(s); expect(s.morse).toBeUndefined();
-  declareWar(s, p, s.countries.findIndex((c) => c.tag === 'POL')); clear(); morseStep(s); expect(s.morse).toBeUndefined(); s.day += Math.ceil(MORSE_WAR / 5) * 5; clear(); morseStep(s); expect(s.morse).toBeDefined(); s.day += MORSE_DAYS + 1; morseStep(s); expect(s.morse).toBeUndefined();
+  declareWar(s, p, s.countries.findIndex((c) => c.tag === 'POL')); clear(); morseStep(s); expect(s.morse).toBeUndefined(); s.day += Math.ceil(MORSE_WAR / 5) * 5 + 30; clear(); morseStep(s); expect(s.morse).toBeDefined(); s.day += MORSE_DAYS + 1; morseStep(s); expect(s.morse).toBeUndefined();
 });

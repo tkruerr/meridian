@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-kriegsabenteuer",
+    "date": "2026-12-26",
+    "image": "fort",
+    "title": {
+      "de": "Mehr Abenteuer mitten im Krieg",
+      "en": "More adventures in the middle of a war"
+    },
+    "text": {
+      "de": "Brückenbau, Lazarettzüge, Frachtflug, Tarnnetze, „Wo ist Oma?“ und Blinkzeichen kamen in echten Partien fast nie dran. Jetzt haben sie im Krieg Vorrang und tauchen regelmäßig auf.",
+      "en": "Bridge building, hospital trains, cargo flight, camouflage nets, “Where is Grandma?” and light signals hardly ever came up in real games. Now they take priority during a war and appear regularly."
+    }
+  },
+  {
     "id": "2026-12-26-radrennen",
     "date": "2026-12-26",
     "image": "parade",
