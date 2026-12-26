@@ -137,6 +137,7 @@ export * from './dry';
 export * from './gavel';
 export * from './giant';
 export * from './fall';
+export * from './jab';
 export * from './yoke';
 export * from './luck';
 export * from './cabal';

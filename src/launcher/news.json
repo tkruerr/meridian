@@ -1560,6 +1560,19 @@
     }
   },
   {
+    "id": "2026-12-26-frechheiten",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Dein Widersacher wird frech",
+      "en": "Your rival gets cheeky"
+    },
+    "text": {
+      "de": "Kühe auf deiner Wiese, ein Spottlied im Radio, ein Ballon mit deiner Nase: Wer Streit mit dir sucht, ärgert dich jetzt das ganze Jahr über. Kontere mit Humor, harter Kante oder ganz gelassen und finde heraus, was ihn beeindruckt. Dann endet der Streit mit einem Handschlag.",
+      "en": "Cows in your meadow, a mocking song on the radio, a balloon with your nose: whoever quarrels with you now teases you all year long. Respond with humour, a firm hand or perfect calm and find out what impresses them. Then the quarrel ends with a handshake."
+    }
+  },
+  {
     "id": "2026-12-26-abruestung",
     "date": "2026-12-26",
     "image": "fort",
