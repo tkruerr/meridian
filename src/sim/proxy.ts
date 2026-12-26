@@ -16,6 +16,7 @@ export const PROXY_RICH = 180; // so viele Tage Einkommen liegen in der Kasse, b
 export const PROXY_SHARE = 0.25; // höchstens dieser Teil des Schatzes je Zahlung
 export const PROXY_ARMIES = 3; // so viele Armeen soll der Empfänger davon aufstellen können
 export const PROXY_TOP = 8, PROXY_GAP = 150; // in den Krieg des Spielers mischen sich nur die reichsten Länder ein; Tage zwischen zwei Zahlungen unter Bots
+export const PROXY_MATCH = 0.12;
 export const PROXY_WILL = 25; // so deutlich muss die Vorliebe sein
 export const PROXY_EVERY = 30, PROXY_PAYS = 5, PROXY_AGE = 40, PROXY_ASK = 30, PROXY_REST = 500;
 export const PROXY_CUT = 45, PROXY_CUT_REL = -12; // Tage Einkommen, Beziehung zum Geldgeber
@@ -30,7 +31,9 @@ function taste(s: GameState, by: number, x: number, y: number): number {
   const k = s.countries[y];
   return relation(s, by, x) - relation(s, by, y) + (s.countries[by].rival === y ? 40 : 0) - (s.countries[by].rival === x ? 40 : 0) + (k.threat > THREAT_NOTICE ? 0.5 * k.threat : 0);
 }
-export const proxyGold = (s: GameState, by: number, to: number): number => Math.min(PROXY_ARMIES * recruitCost(s, to), PROXY_SHARE * s.countries[by].treasury);
+/** Gegen den Spieler richtet sich die Hilfe nach dessen Heer: Ein Zwerg soll nicht über Nacht zur Großmacht werden. */
+const armies = (s: GameState, to: number): number => (s.proxy?.side === 'foe' && s.proxy.foe === to ? Math.max(1, Math.min(PROXY_ARMIES, PROXY_MATCH * s.stats[s.player].armies)) : PROXY_ARMIES);
+export const proxyGold = (s: GameState, by: number, to: number): number => Math.min(armies(s, to) * recruitCost(s, to), PROXY_SHARE * s.countries[by].treasury);
 /** Gegengold kommt auf einmal, dafür doppelt. */
 export const counterGold = (s: GameState, by: number): number => 2 * proxyGold(s, by, s.player);
 function pay(s: GameState, by: number, to: number, gold = proxyGold(s, by, to)): number {

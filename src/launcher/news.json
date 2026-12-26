@@ -104,6 +104,19 @@
     }
   },
   {
+    "id": "2026-12-26-garnison",
+    "date": "2026-12-26",
+    "image": "shield",
+    "title": {
+      "de": "Heere stehen am richtigen Ort",
+      "en": "Armies stand where they are needed"
+    },
+    "text": {
+      "de": "Nach einer fernen Eroberung blieb das Heer dort einfach stehen. Jetzt verteilen sich im Frieden alle Armeen, die selbst vorrücken dürfen, auf die Hauptstadt und die gefährdeten Grenzen. Deine eigenen Befehle bleiben unberührt. Steht dein Heer weit weg vom Ziel, sagt dir der Kriegsrat, wie viele Tage es braucht. Und kleine Gegner bekommen nicht mehr übermäßig viel fremdes Gold.",
+      "en": "After a distant conquest the army used to stay there. Now, in peace, all armies that may advance on their own spread out to the capital and the endangered borders. Your own orders are never touched. If your army is far from the target, the war council tells you how many days it needs. And small enemies no longer get excessive foreign gold."
+    }
+  },
+  {
     "id": "2026-12-26-durchbruch",
     "date": "2026-12-26",
     "image": "port",
