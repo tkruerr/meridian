@@ -162,6 +162,7 @@ export * from './lab';
 export * from './hearts';
 export * from './post';
 export * from './ferry';
+export { JOINT_DAYS, JOINT_FAIL, JOINT_WIN, jointAim, jointBlock, jointCities, jointMates } from './joint';
 export * from './courted';
 export { farArmies, posts } from './garrison';
 export { LAB_BY_ID, LABS } from './techtree';
