@@ -3,7 +3,7 @@
 
 import { FIX_DAYS, FORGE_DAYS, FORGE_FIELDS, FORGE_FX, FORGE_KINDS, FORGE_MAX, FORGE_NAMES, FORGE_POINTS, forgeBlock, forgeCost, forgeOdds, forgeValid, type ForgeKind } from '../sim';
 import { blueprint } from './blueprint';
-import { t } from './i18n';
+import { t, percent } from './i18n';
 import { signed, type WinCtx } from './windows';
 
 const desk = { kind: 0, name: 0, pts: [2, 1, 1, 1] };
@@ -15,7 +15,7 @@ export function forgeAct(a: string, v: number): void {
   else if (desk.pts[v] < FORGE_MAX && desk.pts.reduce((x, y) => x + y, 0) < FORGE_POINTS) desk.pts[v]++;
 }
 export const forgeName = (kind: ForgeKind, n: number): string => t(`fg_n_${kind}${n}`);
-const value = (f: number, v: number): string => `${signed(Math.round(FORGE_FX[f] * v * 1000) / 10 * (f === 3 ? -1 : 1))}\u00a0%`;
+const value = (f: number, v: number): string => `${signed(Math.round(FORGE_FX[f] * v * 1000) / 10 * (f === 3 ? -1 : 1))}${percent()}`;
 const effects = (c: WinCtx, pts: number[]): string => pts.map((v, f) => (v ? `<span class="${v > 0 ? 'good' : 'bad'}">${c.esc(t('fg_' + FORGE_FIELDS[f]))} ${value(f, v)}</span>` : '')).filter(Boolean).join(', ');
 
 export function forgeHtml(c: WinCtx): string {

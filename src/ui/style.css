@@ -111,6 +111,7 @@ button.opt[aria-pressed=true] b,button.opt[aria-pressed=true] em{color:var(--gol
 /* ---------- Leiste links ---------- */
 .dock{position:absolute;left:var(--gap);top:var(--topH,64px);width:var(--dock);display:flex;flex-direction:column;padding:4px 0;z-index:2;overflow:hidden}
 .dock button{position:relative;width:100%;min-height:42px;padding:0;justify-content:center;border:0;border-radius:0;background:none;color:#cfd6dc}
+.dock button:focus-visible{outline-offset:-3px}
 .dock button:hover{background:var(--navy-3);color:var(--ink)}
 .dock button[aria-pressed=true]{background:rgba(230,185,63,.14);color:var(--gold)}
 .dock button[aria-pressed=true]::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold)}

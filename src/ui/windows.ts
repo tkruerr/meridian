@@ -41,7 +41,7 @@ import { PAGE_ICON, pickPage, type Paged, type PageId } from './pages';
 import { restHtml } from './rest';
 import { bubbleHtml } from './bubble';
 import { captiveRows } from './captive';
-import { t } from './i18n';
+import { t, percent } from './i18n';
 import { fitting, targetRow } from './targets';
 import { portraitHtml } from './portrait';
 import { medalHtml } from './medal';
@@ -98,7 +98,7 @@ export const signed = (v: number, digits = 0) => (v > 0 ? '+' : v < 0 ? '−' : 
 
 /** Wirkungen als Text, z. B. „+5 % Kampfkraft, −10 % Unterhalt“. */
 export function fxText(fx: Fx): string {
-  return Object.entries(fx).filter(([, v]) => v).map(([k, v]) => (k === 'slots' || k === 'stab' ? signed(v!) : signed(Math.round(v! * 100)) + '\u00a0%') + ' ' + t('fx_' + k)).join(', ');
+  return Object.entries(fx).filter(([, v]) => v).map(([k, v]) => (k === 'slots' || k === 'stab' ? signed(v!) : signed(Math.round(v! * 100)) + percent()) + ' ' + t('fx_' + k)).join(', ');
 }
 export function fxHtml(fx: Fx, c: WinCtx): string {
   const list = Object.entries(fx).filter(([, v]) => v) as [ModKey, number][];

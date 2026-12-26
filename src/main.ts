@@ -1818,8 +1818,8 @@ const URGENT = /^(offer|council|yieldAsk|leagueAsk|woo|pleaAsk|ultimatum|showdow
 /** Alles, was gerade auf eine Entscheidung wartet, das Dringendste zuerst. */
 function openCards(): Card[] {
   if (gameOver) return [];
-  const phone = matchMedia('(max-width:640px)').matches, land = view.selectedCountry >= 0;
-  const idle = !selected.size && !land, roomy = !selected.size && (!land || !phone); // ohne Auswahl; am großen Schirm darf ein Land gewählt sein
+  const tight = matchMedia('(max-width:640px), (max-height:999px)').matches, land = view.selectedCountry >= 0; // sonst läge das eben angetippte Land unter der Karte versteckt
+  const idle = !selected.size && !land, roomy = !selected.size && (!land || !tight); // ohne Auswahl; am großen Schirm darf ein Land gewählt sein
   const out: Card[] = [], add = (on: unknown, id: string, fits: boolean, html: () => string, title?: string) => { if (on) out.push({ id, fits, html, title, urgent: URGENT.test(id) }); };
   // Veraltete Angebote verwerfen: Frieden und Unterwerfung nur im laufenden Krieg, Unterwerfung nur, solange sie möglich ist,
   // Bündnisse nur, solange das Land noch zustimmen würde
@@ -1870,7 +1870,7 @@ function openCards(): Card[] {
   add(captiveOpen(s), 'captive', idle, () => captiveCard(winCtx()));
   add(plotCard(s), 'plot', idle, () => plotCardHtml(winCtx()));
   add(!finaleEnd && finaleCardOpen(s), 'finale', roomy, () => finaleCard(winCtx()));
-  add(s.dilemma, `dilemma:${s.dilemma?.kind}`, !phone || idle, dilemmaCard); // Handy: Wer eine Armee oder ein Land ansieht, bekommt sie nur als Zeile
+  add(s.dilemma, `dilemma:${s.dilemma?.kind}`, !tight || idle, dilemmaCard); // Handy: Wer eine Armee oder ein Land ansieht, bekommt sie nur als Zeile
   add(mottoOpen(s), 'year', idle, () => yearCard(winCtx(), fxText));
   add(answerOpen(s), 'answer', idle, () => answerCard(winCtx()));
   add(captureOpen(s), 'capture', idle, () => captureCard(winCtx()));
@@ -2596,7 +2596,7 @@ function sidePanel(): string {
 // ---------- Diplomatie und Siegziele ----------
 
 const names = (ids: number[]) => (ids.length ? ids.map(name).join(', ') : t('none'));
-const pct = (v: number) => Math.round(v * 100) + '\u00a0%';
+const pct = (v: number) => Math.round(v * 100) + percent();
 const relCls = (r: number) => (r >= 25 ? 'good' : r <= -25 ? 'bad' : '');
 
 /** Kriegsbilanz gegen ein Land: positiv heißt, du gewinnst. Ab +0,5 nimmt die KI eine Unterwerfung an. */
@@ -3024,7 +3024,7 @@ function goalChip(): string {
   else if (s.result) v = t(s.result.won ? 'won' : 'lost');
   else if ((gp.type === 'domination' || gp.type === 'continent') && gp.hold) v = t('prog_hold', { n: fmt(Math.max(0, (gp.holdTarget ?? 0) - gp.hold)) });
   else if (gp.type === 'domination' || gp.type === 'continent') v = t('prog_share', { v: pct(gp.value), t: pct(gp.target) });
-  else if (gp.type === 'challenge') { const left = Math.max(0, (gp.until ?? 0) - s.day); v = challengeDef(g.id)?.rate ? t('prog_days', { n: fmt(left) }) : gp.hold ? t('prog_hold', { n: fmt(Math.max(0, (gp.holdTarget ?? 0) - gp.hold)) }) : t('prog_challenge', { v: gp.value, t: gp.target + (isDay(g.id) && ['land', 'gold'].includes(dayDef(g.id).day) ? ' %' : ''), n: fmt(left) }); }
+  else if (gp.type === 'challenge') { const left = Math.max(0, (gp.until ?? 0) - s.day); v = challengeDef(g.id)?.rate ? t('prog_days', { n: fmt(left) }) : gp.hold ? t('prog_hold', { n: fmt(Math.max(0, (gp.holdTarget ?? 0) - gp.hold)) }) : t('prog_challenge', { v: gp.value, t: gp.target + (isDay(g.id) && ['land', 'gold'].includes(dayDef(g.id).day) ? percent() : ''), n: fmt(left) }); }
   else if (gp.type === 'space') v = t('prog_space', { v: pct(gp.value) });
   else if (gp.type === 'wonders') v = t('prog_wonders', { v: gp.value, t: gp.target });
   else if (gp.type === 'prosperity') v = t('prog_years', { v: fmt(gp.value / 365), t: (gp.target / 365).toFixed(0) });
