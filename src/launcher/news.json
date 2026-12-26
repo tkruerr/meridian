@@ -767,6 +767,19 @@
     }
   },
   {
+    "id": "2026-12-26-umsturz",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Ein Umsturz im Nachbarland",
+      "en": "An uprising next door"
+    },
+    "text": {
+      "de": "Neu im Geheimdienst: Hilf heimlich der Opposition eines anderen Landes. Schick Geld, betreib einen Radiosender, gewinne Offiziere und schlag im richtigen Moment los. Aber pass auf, dass du nicht auffliegst! Gelingt es, bestimmst du, wer dort regiert.",
+      "en": "New in the secret service: secretly help the opposition of another country. Send money, run a radio station, win over officers and strike at the right moment. But take care not to be exposed! If it works, you decide who governs there."
+    }
+  },
+  {
     "id": "2026-12-26-wachsam",
     "date": "2026-12-26",
     "image": "fort",

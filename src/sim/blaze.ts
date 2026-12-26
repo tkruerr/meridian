@@ -1,6 +1,7 @@
 // Waldbrand (nur Spieler): Zwei Hubschrauber, sechs Runden bis zum Regen, drei Häuser am Waldrand. Das Feuer folgt festen Regeln und zeigt
 // durch Rauch, wo es als Nächstes brennt, deshalb lässt es sich planen. Jede Lage ist zu schaffen. Ohne Zufallsstrom.
 
+import { cellLat } from './grid';
 import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { Blaze, GameState } from './types';
@@ -77,9 +78,14 @@ export function blazeDrop(s: GameState, at: readonly number[]): boolean {
   if (blazeOver(x)) finish(s, blazeHomes(x));
   return true;
 }
+/** Im Winter brennt kein Wald: außerhalb der warmen Gegenden nur in den sieben wärmeren Monaten der eigenen Halbkugel. */
+export function blazeSeason(s: GameState): boolean {
+  const at = cellLat((s.countries[s.player].capital / s.W) | 0, s.H), m = new Date(Date.parse(s.startDate + 'T00:00:00Z') + s.day * 864e5).getUTCMonth();
+  return Math.abs(at) < 30 || (at > 0 ? m >= 3 && m <= 9 : m >= 9 || m <= 3);
+}
 export function blazeStep(s: GameState): void {
   const p = s.player;
   if (s.blaze) { if (!blazeOpen(s)) delete s.blaze; else if (s.day > s.blaze.until) { let x: Field = s.blaze; while (!blazeOver(x)) x = blazeRound(x, []); finish(s, blazeHomes(x)); } return; }
-  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.blazeNext ?? BLAZE_FIRST) || s.day % 5 !== 2 || !adventure(s, 'blaze') || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage) return;
+  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.blazeNext ?? BLAZE_FIRST) || s.day % 5 !== 2 || !blazeSeason(s) || !adventure(s, 'blaze') || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage) return;
   openBlaze(s);
 }

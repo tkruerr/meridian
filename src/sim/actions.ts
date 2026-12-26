@@ -55,7 +55,7 @@ import {
 import { cellDistance, neighbor } from './grid';
 import { navalOf, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, coldWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
-import type { GoldenId, FinalePath, AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
+import type { UpsetAct, GoldenId, FinalePath, AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { sue, type SueKind } from './ways';
 import { setMuster } from './muster';
@@ -104,6 +104,7 @@ import { doHearts } from './hearts';
 import { answerMail } from './post';
 import { buyPass, meetFerry } from './ferry';
 import { setGolden } from './golden';
+import { doUpset } from './upset';
 import { setJoint } from './joint';
 import { answerCourt } from './courted';
 import { meetPeril } from './peril';
@@ -285,6 +286,7 @@ export type Command =
   | { t: 'stray'; act: CourtAct | 'none' }
   | { t: 'ferry'; act: FerryAct }
   | { t: 'golden'; id: GoldenId | 'later' }
+  | { t: 'upset'; act: UpsetAct; foe?: number }
   | { t: 'joint'; city: number }
   | { t: 'pass'; id: StraitId }
   | { t: 'mail'; id: number; ans: MailAnswer }
@@ -513,6 +515,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'peril': return who === s.player && meetPeril(s, cmd.act);
     case 'proxy': return who === s.player && meetProxy(s, cmd.act);
     case 'stray': return who === s.player && answerCourt(s, cmd.act);
+    case 'upset': return who === s.player && doUpset(s, cmd.act, cmd.foe);
     case 'golden': return who === s.player && setGolden(s, cmd.id);
     case 'joint': return who === s.player && setJoint(s, cmd.city);
     case 'ferry': return who === s.player && meetFerry(s, cmd.act);
