@@ -16,7 +16,9 @@ export interface Note {
 export const PIN_MAX = 12, OWN_MAX = 80, WORLD_MAX = 60;
 
 // Alltag: steht im Verlauf, muss aber nicht abgehakt werden
-const ROUTINE = new Set<GameEvent['type']>(['recruitFailed', 'noPath', 'peaceRejected', 'allianceRejected', 'tradeRejected', 'battle', 'spy', 'op', 'trade', 'mine', 'tech', 'cityBuilt', 'envoy', 'relationsImproved', 'invested', 'insight', 'mission', 'answer', 'incited', 'deputy', 'course', 'reparations', 'subsidy', 'guarantee', 'neutral', 'contain', 'court', 'pocket', 'fame', 'year', 'demand', 'mole', 'promoted', 'racePush', 'warAim', 'speech']);
+const ROUTINE = new Set<GameEvent['type']>(['recruitFailed', 'noPath', 'peaceRejected', 'allianceRejected', 'tradeRejected', 'battle', 'spy', 'op', 'trade', 'mine', 'tech', 'cityBuilt', 'envoy', 'relationsImproved', 'invested', 'insight', 'mission', 'answer', 'incited', 'deputy', 'course', 'reparations', 'subsidy', 'guarantee', 'neutral', 'contain', 'court', 'pocket', 'fame', 'year', 'demand', 'mole', 'promoted', 'racePush', 'warAim', 'speech',
+  // Ausgang von etwas, das der Spieler selbst angestoßen oder liegen gelassen hat: gut zu wissen, aber nichts zum Abhaken
+  'guest', 'mail', 'race', 'lore', 'firm', 'drill', 'summit', 'treatyEnd', 'woo', 'ambition', 'road', 'polar', 'stray']);
 const GLAD = new Set<GameEvent['type']>(['peace', 'capital', 'vassalized', 'independence', 'allianceFormed', 'annexed', 'crisis', 'victory', 'freed']);
 
 /** Muss der Spieler das gesehen haben? Schlechte Nachrichten außer Alltag, dazu die großen guten. */

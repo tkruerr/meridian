@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-26-minenfeld",
+    "date": "2026-12-26",
+    "image": "sea",
+    "title": {
+      "de": "Wer lotst die Boote durchs Minenfeld?",
+      "en": "Who pilots the boats through the minefield?"
+    },
+    "text": {
+      "de": "Vor jeder großen Landung liegen jetzt drei Reihen Seeminen. Sie tauchen nur kurz auf, und du suchst die freie Rinne. Kommst du sauber durch, erhalten deine Truppen am Strand länger Nachschub.",
+      "en": "Three rows of sea mines now lie before every great landing. They only surface for a moment, and you look for the clear lane. Get through cleanly and your troops on the beach are supplied for longer."
+    }
+  },
+  {
+    "id": "2026-12-26-countdown",
+    "date": "2026-12-26",
+    "image": "moon",
+    "title": {
+      "de": "Neun, sechs, drei, jetzt!",
+      "en": "Nine, six, three, now!"
+    },
+    "text": {
+      "de": "Steht deine Rakete auf der Rampe, leitest du den Countdown jetzt selbst. Drei Anzeigen schwanken, und du drückst, wenn die Nadel im grünen Bereich steht. Triffst du gut, sinkt das Risiko.",
+      "en": "When your rocket is on the pad, you now run the countdown yourself. Three gauges swing, and you press when the needle is in the green. Good hits lower the risk."
+    }
+  },
+  {
     "id": "2026-12-26-belauschen",
     "date": "2026-12-26",
     "image": "duel",

@@ -32,7 +32,9 @@ import { OMEN_ICON, omenGoal } from './year';
 import { lineupOf, MOLE_ICON, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
 import { MOLE_ASKS, MOLE_CLUES, moleLeft, moleOpen } from '../sim/mole';
 import { canHear, HEAR_SOON, hearSeats, plotDoubter, plotLine } from '../sim/plot';
+import { COUNT_SPEED, COUNT_STEPS, countOpen, countZone, launchRisk, manned, STAGES } from '../sim/space';
 import type { MoleClue, SneakAct, SneakId } from '../sim/types';
+import { BEACH_SUPPLY, STEER_DAYS, STEER_STEPS, steerDays, steerFree, steerOpen } from '../sim/beach';
 import { SNEAK_ACTS, SNEAK_BEST, SNEAK_STEPS, sneakNow, SNEAKS } from '../sim/captive';
 import { ASK_ICON, LOOK, SLIP_ICON, TONE_ICON } from './summit';
 
@@ -482,6 +484,45 @@ export const demandFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   const [yes, no] = demandSubs(s); let done = -1;
   yield { shot: shot(-0.2), chap, text: `${want} ${deal}`, picks: [{ icon: 'Handshake', label: t('dq_yes'), sub: yes, go: () => { done = 0; o.run({ t: 'demand', yes: true }); } }, { icon: 'X', cls: 'quiet', label: t('dq_no'), sub: no, go: () => { done = 1; o.run({ t: 'demand', yes: false }); } }] };
   if (done >= 0) yield { shot: shot(done ? -0.6 : 0.8), chap, who, talk: true, text: t(`dq_${done ? 'n' : 'y'}_${d.f}`), hint: done ? undefined : { face: '', text: want } };
+})(), true);
+
+// ---------- Countdown zum Raketenstart ----------
+export const countFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.space; if (!x || !countOpen(s)) return;
+  const i = Math.min(3, x.at), id = STAGES[i], color = s.countries[s.player].color, chap = t('cdn_place', { date: o.date() }), at = x.at, odds = (d?: number) => { const v = Math.round((1 - launchRisk(s)) * 100); return { label: t('snk_odds'), v, text: d === undefined ? `${v} %` : `${v} % (${tail(d)})`, delta: d }; };
+  const pad = (y: Partial<Extract<Shot, { k: 'countdown' }>> = {}): Shot => ({ k: 'countdown', color, what: 'ready', ...y });
+  if (!x.count?.length) yield { shot: pad(), chap, title: t('rf_s_' + id), text: t(manned(i) ? 'cdn_in_crew' : 'cdn_in'), meter: odds(), sound: fresh ? 'alarm' : undefined };
+  while (s.space === x && countOpen(s) && (x.count?.length ?? 0) < COUNT_STEPS) {
+    const n = x.count?.length ?? 0, zone = countZone(s), clock = { v: 0 }, digit = ['9', '6', '3'][n]; let done = false, was = launchRisk(s);
+    yield { shot: pad({ what: 'dial', zone, clock, digit, speed: COUNT_SPEED[n] }), chap, tap: true, text: t('cdn_' + n), meter: odds(), picks: [{ icon: 'Hand', cls: 'war', label: t('cdn_now'), sub: t('cdn_now_s'), go: () => { done = true; was = launchRisk(s); o.run({ t: 'count', v: clock.v }); } }] };
+    if (!done) return;
+    const hit = (x.count?.[n] ?? 0) as 0 | 1 | 2;
+    yield { shot: pad({ what: 'dial', zone, clock, digit, hit }), chap, text: t('cdn_hit' + hit), meter: odds(Math.round((was - launchRisk(s)) * 100)), sound: hit === 2 ? 'flash' : hit ? undefined : 'alarm', ms: 3200 };
+  }
+  if (s.space !== x || !countOpen(s)) return;
+  let go = false;
+  yield { shot: pad({ digit: '1' }), chap, text: t('cdn_ask'), meter: odds(), picks: [{ icon: 'Rocket', cls: 'war', label: t('cdn_go'), sub: t(manned(i) ? 'rf_crew' : 'rf_empty'), go: () => { go = true; o.run({ t: 'space', act: 'launch' }); } }, { icon: 'Hourglass', cls: 'quiet', label: t('cdn_stop'), sub: t('cdn_stop_s'), go: () => {} }] };
+  if (!go) return;
+  yield { shot: pad({ what: 'go' }), chap, text: t('fr_1'), sound: 'jet', ms: 4400 };
+  if (x.at > at) { yield { shot: i === 3 ? { k: 'scene', kind: 'moon' } : { k: 'podium', host: land(s, s.player), crowd: 96, war: false }, title: t('bl_rf_' + id), text: t('bl_rf_' + (x.foeAt <= at ? 'first' : 'second')), sound: 'cheer' }; return; }
+  yield { shot: pad({ what: 'boom' }), chap, title: t('cdn_bad_t'), text: t(x.phase === 'wreck' ? 'cdn_wreck' : 'cdn_burst'), sound: 'loss' };
+})(), true);
+
+// ---------- Fahrt durchs Minenfeld ----------
+export const laneFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.beach; if (!x || !steerOpen(s)) return;
+  const own = land(s, s.player), chap = t('ln_place', { city: beachName({ s, lang: lang() }, x.spots[x.at].cell), date: o.date() }), days = (d?: number) => { const v = steerDays(s); return { label: t('ln_supply'), v: Math.round((v / (BEACH_SUPPLY + STEER_DAYS * STEER_STEPS)) * 100), text: `${t('ln_days', { d: v })}${d ? ` (+${d})` : ''}`, delta: d }; };
+  if (!x.steer?.length) yield { shot: { k: 'lanes', own, free: -1, step: 0 }, chap, title: t('ln_t'), text: t('ln_in'), meter: days(), sound: fresh ? 'alarm' : undefined };
+  while (s.beach === x && steerOpen(s)) {
+    const step = x.steer?.length ?? 0, free = steerFree(s); let to = -1;
+    yield { shot: { k: 'lanes', own, free, step }, chap: `${chap}, ${t('ln_row', { n: step + 1, m: STEER_STEPS })}`, text: t('ln_' + step), meter: days(), hint: step ? undefined : { face: castHtml('otto'), text: t('ln_tip') }, picks: (['ArrowLeft', 'ArrowUp', 'ArrowRight'] as const).map((icon, i): Pick => ({ icon, label: t('ln_go' + i), go: () => { to = i; o.run({ t: 'steer', lane: i }); } })) };
+    if (to < 0) return;
+    const ok = !!x.steer?.[step];
+    yield { shot: { k: 'lanes', own, free, step, to }, chap, text: t(ok ? 'ln_ok' + step : 'ln_hit'), meter: days(ok ? STEER_DAYS : undefined), sound: ok ? undefined : 'battle', ms: 4600 };
+  }
+  if (s.beach !== x) return;
+  const n = (x.steer ?? []).reduce((a, b) => a + b, 0);
+  yield { shot: { k: 'lanes', own, free: -1, step: 0, clear: true }, chap, title: t('ln_end' + n), text: t('ln_end_s', { d: steerDays(s) }), sound: n > 1 ? 'triumph' : undefined };
 })(), true);
 
 // ---------- Der Maulwurf ----------
