@@ -61,6 +61,7 @@ import { straitStep } from './strait';
 import { mateStep } from './mate';
 import { schemeStep } from './warplan';
 import { remnantStep } from './remnant';
+import { corridorStep } from './corridor';
 import { coalitionStep } from './coalition';
 import { finaleStep } from './finale';
 import { talksStep } from './mediate';
@@ -119,6 +120,7 @@ export function* tickParts(s: GameState): Generator<void, void> {
   if (s.cities) frontStep(s); yield;
   if (s.day % DEFEND_INTERVAL === 0) defendStep(s); yield;
   if (s.day % FLIP_INTERVAL === 0) flipStep(s); yield;
+  if (s.cities) corridorStep(s); yield;
   expelStep(s); yield;
   remnantStep(s); yield;
   updateStats(s); yield;
