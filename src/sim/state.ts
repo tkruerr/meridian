@@ -202,7 +202,16 @@ export function heldCells(s: GameState): Uint32Array {
   if (!h) heldCache.set(s, (h = { v: 0, owner: s.owner, n: new Uint32Array(n * n) }));
   h.v = s.ownerVersion; h.owner = s.owner;
   h.n.fill(0);
-  for (let k = 0; k < s.landCells.length; k++) { const i = s.landCells[k], c = s.core[i], o = s.owner[i]; if (c >= 0 && c < n && o >= 0 && o < n) h.n[c * n + o]++; }
+  // Nebeneinander liegende Zellen haben meist denselben Besitzer und denselben Kern: solche Läufe zählt eine lokale Variable
+  const { landCells, core, owner } = s, m = h.n, end = landCells.length;
+  let c = -1, o = -1, run = 0;
+  for (let k = 0; k < end; k++) {
+    const i = landCells[k], a = core[i], b = owner[i];
+    if (a === c && b === o) { run++; continue; }
+    if (run && c >= 0 && c < n && o >= 0 && o < n) m[c * n + o] += run;
+    c = a; o = b; run = 1;
+  }
+  if (run && c >= 0 && c < n && o >= 0 && o < n) m[c * n + o] += run;
   return h.n;
 }
 
@@ -258,6 +267,45 @@ function landAreas(s: GameState): Float64Array {
 
 let acc = new Float64Array(0), alive = new Uint8Array(0), integ = new Float64Array(0), integSpeed = new Float64Array(0);
 
+/** Die Schleife über alle Landzellen aus updateStats, für sich allein, damit sie sauber übersetzt wird. */
+function countLand(s: GameState, area: Float64Array, cities: boolean, occInc: number[]): void {
+  const owner = s.owner, core = s.core, pop = s.pop, inc = s.cellIncome, cells = s.landCells, settled = s.settled;
+  const sum = acc, on = alive, grade = integ, pace = integSpeed;
+  // Importierte Werte lokal: In der Schleife über alle Landzellen sind sie im Testlauf spürbar langsamer
+  const OCC = OCCUPIED_INCOME, SET = SETTLED_INCOME, FULL = SETTLED, NO = NONE;
+  // Nebeneinander liegende Zellen gehören meist demselben Land: dessen vier Hauptzähler laufen in lokalen Variablen mit
+  let last = -1, nCells = 0, nPop = 0, nArea = 0, nInc = 0;
+  for (let k = 0; k < cells.length; k++) {
+    const i = cells[k];
+    const o = owner[i];
+    if (o === NO) continue;
+    const b = o * 8;
+    if (o !== last) {
+      if (last >= 0) { const q = last * 8; sum[q] = nCells; sum[q + 1] = nPop; sum[q + 2] = nArea; sum[q + 6] = nInc; }
+      last = o; nCells = sum[b]; nPop = sum[b + 1]; nArea = sum[b + 2]; nInc = sum[b + 6];
+    }
+    nCells++;
+    nPop += pop[i];
+    nArea += area[k];
+    const c = core[i];
+    if (c === o) { nInc += inc[i]; continue; } // eigenes Kernland: der Normalfall
+    const set = settled !== undefined ? settled[i] / FULL : 0;
+    const own = c !== NO && on[c] === 0;
+    let f = 1;
+    if (!own) { sum[b + 3] += 1 - 0.8 * set; f = OCC + SET * set; } // Eingelebtes überdehnt kaum noch
+    else {
+      // Gebiet eines eroberten Landes: Einkommen steigt über INTEGRATE_DAYS von „besetzt“ auf voll
+      const g = grade[c] < 0 ? -1 : grade[c] * pace[o];
+      if (g >= 0 && g < 1) { f = Math.max(OCC + (1 - OCC) * g, OCC + SET * set); sum[b + 4]++; sum[b + 5] += g; }
+    }
+    if (f < 1 && cities) f = Math.min(1, f * occInc[o]);
+    const v = inc[i] * f;
+    nInc += v;
+    if (f < 1) sum[b + 7] += v;
+  }
+  if (last >= 0) { const q = last * 8; sum[q] = nCells; sum[q + 1] = nPop; sum[q + 2] = nArea; sum[q + 6] = nInc; }
+}
+
 /** Tägliche Kennzahlen: Fläche, Bevölkerung, Einkommen, Unterhalt. */
 export function updateStats(s: GameState): void {
   refreshMods(s);
@@ -279,42 +327,7 @@ export function updateStats(s: GameState): void {
     const fell = cc.fellOn;
     integ[c] = fell !== undefined && s.day - fell < INTEGRATE_DAYS ? Math.max(0, (s.day - fell) / INTEGRATE_DAYS) : -1;
   }
-  const occInc = s.countries.map((c) => occOf(s, c.id).income), settled = s.settled;
-  const owner = s.owner, core = s.core, pop = s.pop, inc = s.cellIncome, cells = s.landCells;
-  const cities = !!s.cities;
-  // Importierte Werte lokal: In der Schleife über alle Landzellen sind sie im Testlauf spürbar langsamer
-  const OCC = OCCUPIED_INCOME, SET = SETTLED_INCOME, FULL = SETTLED, NO = NONE;
-  // Nebeneinander liegende Zellen gehören meist demselben Land: dessen vier Hauptzähler laufen in lokalen Variablen mit
-  let last = -1, nCells = 0, nPop = 0, nArea = 0, nInc = 0;
-  for (let k = 0; k < cells.length; k++) {
-    const i = cells[k];
-    const o = owner[i];
-    if (o === NO) continue;
-    const b = o * 8;
-    if (o !== last) {
-      if (last >= 0) { const q = last * 8; acc[q] = nCells; acc[q + 1] = nPop; acc[q + 2] = nArea; acc[q + 6] = nInc; }
-      last = o; nCells = acc[b]; nPop = acc[b + 1]; nArea = acc[b + 2]; nInc = acc[b + 6];
-    }
-    nCells++;
-    nPop += pop[i];
-    nArea += area[k];
-    const c = core[i];
-    if (c === o) { nInc += inc[i]; continue; } // eigenes Kernland: der Normalfall
-    const set = settled !== undefined ? settled[i] / FULL : 0;
-    const own = c !== NO && alive[c] === 0;
-    let f = 1;
-    if (!own) { acc[b + 3] += 1 - 0.8 * set; f = OCC + SET * set; } // Eingelebtes überdehnt kaum noch
-    else {
-      // Gebiet eines eroberten Landes: Einkommen steigt über INTEGRATE_DAYS von „besetzt“ auf voll
-      const g = integ[c] < 0 ? -1 : integ[c] * integSpeed[o];
-      if (g >= 0 && g < 1) { f = Math.max(OCC + (1 - OCC) * g, OCC + SET * set); acc[b + 4]++; acc[b + 5] += g; }
-    }
-    if (f < 1 && cities) f = Math.min(1, f * occInc[o]);
-    const v = inc[i] * f;
-    nInc += v;
-    if (f < 1) acc[b + 7] += v;
-  }
-  if (last >= 0) { const q = last * 8; acc[q] = nCells; acc[q + 1] = nPop; acc[q + 2] = nArea; acc[q + 6] = nInc; }
+  countLand(s, area, !!s.cities, s.countries.map((c) => occOf(s, c.id).income));
   for (let c = 0; c < n; c++) {
     const x = st[c], b = c * 8;
     x.cells = acc[b]; x.pop = acc[b + 1]; x.area = acc[b + 2]; x.occupied = Math.round(acc[b + 3]);
