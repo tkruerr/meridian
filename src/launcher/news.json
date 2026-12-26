@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-maulwurf",
+    "date": "2026-12-26",
+    "image": "duel",
+    "title": {
+      "de": "Ein Maulwurf im Palast",
+      "en": "A mole in the palace"
+    },
+    "text": {
+      "de": "Geheime Akten sind verschwunden, und vier Leute hatten einen Schlüssel. Frag zwei von drei Zeugen nach Hut, Sonnenbrille oder Schirm und finde heraus, wer es war. Wer klug fragt, muss nicht raten.",
+      "en": "Secret files are missing, and four people had a key. Ask two of three witnesses about a hat, sunglasses or an umbrella and find out who it was. Ask cleverly and you will not have to guess."
+    }
+  },
+  {
     "id": "2026-12-26-fundstuecke",
     "date": "2026-12-26",
     "image": "land",
@@ -309,6 +322,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-26-botkriege",
+    "date": "2026-12-26",
+    "image": "land",
+    "title": {
+      "de": "Gegner, die es ernst meinen",
+      "en": "Opponents who mean it"
+    },
+    "text": {
+      "de": "Computerländer erklären nur noch Kriege, in denen sie auch etwas erobern können. Kleine Nachbarn starren sich nicht mehr ein Jahr lang an, sondern greifen an oder schließen Frieden.",
+      "en": "Computer countries now only declare wars in which they can actually conquer something. Small neighbours no longer stare at each other for a year: they attack or make peace."
     }
   },
   {

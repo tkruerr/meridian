@@ -62,6 +62,7 @@ export * from './chance';
 export { GUEST_BACK, GUEST_DAYS, GUEST_FIRST, GUEST_IDS, GUESTS, guestBlock, guestEffect, guestGood, guestOpen, guestSay, guestStep, type GuestPick } from './audience';
 export * from './speech';
 export * from './finds';
+export * from './mole';
 export * from './summit';
 export * from './vassal';
 export * from './drill';

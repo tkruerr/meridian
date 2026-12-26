@@ -290,6 +290,8 @@ export type SlipAct = 'laugh' | 'polite' | 'bold';
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
 export type GuestId = 'baker' | 'inventor' | 'child' | 'veteran' | 'farmer' | 'teacher' | 'youth' | 'doctor' | 'rich' | 'bridge' | 'front' | 'mayor' | 'strike' | 'fisher' | 'ruins' | 'club' | 'stars' | 'hacker' | 'nurse' | 'cook' | 'reporter' | 'sister' | 'helmets' | 'runaway' | 'courier' | 'radio' | 'turncoat' | 'driver' | 'lessons';
 export type SpeechTone = 'fire' | 'truth' | 'hope' | 'unity';
+export type MoleClue = 'hat' | 'glass' | 'brolly';
+export type MoleRole = 'car' | 'cook' | 'word' | 'garden' | 'files' | 'coat';
 export type MailWhy = 'war' | 'win' | 'peace' | 'ally' | 'wonder' | 'weak' | 'rich' | 'rise' | 'hit' | 'chat';
 export type MailTone = 'friend' | 'even' | 'foe';
 export type MailAnswer = 'warm' | 'cool' | 'cheeky';
@@ -430,6 +432,7 @@ export type GameEvent =
   | { type: 'victory'; won: boolean; goal: VictoryGoalType }
   | { type: 'tech'; country: number; tech: string }
   | { type: 'cityBuilt'; country: number; city: number; b: BuildingId; level: number }
+  | { type: 'mole'; how: 'start' | 'caught' | 'wrong' | 'skip'; by: number }
   | { type: 'demand'; f: FactionId; id: string; how: 'new' | 'kept' | 'broken' | 'refused'; gold: number }
   | { type: 'era'; what: 'title' | 'legacy' | 'even' | 'miss'; id: TitleId; country: number; place: number }
   | { type: 'exile'; what: 'start' | 'back' | 'end'; by: number }
@@ -675,6 +678,7 @@ export interface GameState {
   speech?: { why: SpeechWhy; foe: number; crowd: number; said: SpeechTone[]; wishes: SpeechTone[]; until: number; last?: number; heckle?: HeckleId; calm?: SlipAct }; // Rede an die Nation (speech.ts)
   speechNext?: number;
   guest?: { id: GuestId; name: string; back?: 0 | 1 | 2; until: number }; // Besuch in der Sprechstunde, back: Wiedersehen nach dieser Antwort (audience.ts)
+  mole?: { by: number; who: number; looks: number[]; roles: MoleRole[]; asked: MoleClue[]; until: number }; moleNext?: number; // Der Maulwurf (mole.ts)
   finds?: { next: number; got: FindId[]; now?: { id: FindId; cell: number; until: number } }; // Fundstücke auf der Karte (finds.ts)
   guests?: { next: number; last?: number; seen: GuestId[]; due: { id: GuestId; name: string; pick: 0 | 1 | 2; at: number }[]; met?: { id: GuestId; name: string; pick: 0 | 1 | 2; done?: boolean }[] };
   reels?: { day: number; e: GameEvent; title?: string }[]; // gesehene kurze Filme zum Wiederansehen, setzt nur die Oberfläche (ui/reels.ts)
