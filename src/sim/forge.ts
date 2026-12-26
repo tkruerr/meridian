@@ -40,6 +40,21 @@ export function forgeBlock(s: GameState, kind: ForgeKind): '' | 'busy' | 'tech' 
 }
 export const forgeOpen = (s: GameState): boolean => !!s.forge?.test && s.player >= 0 && s.countries[s.player].alive && !s.exile;
 
+// ---------- Extrarunden auf dem Testgelände: Jede gelungene macht das stärkste Feld besser, mit jeder steigt die Gefahr einer Panne, und die kostet alles ----------
+export const LAP_MAX = 5, LAP_GAIN = 0.25, LAP_LOSS = -0.5, LAP_RISK = [0.08, 0.18, 0.32, 0.48, 0.65];
+export const lapField = (pts: readonly number[]): number => pts.indexOf(Math.max(...pts));
+export const lapOpen = (s: GameState): boolean => forgeOpen(s) && !s.forge!.broke && (s.forge!.laps ?? 0) < LAP_MAX;
+/** Punkte des Entwurfs nach Probelauf und Extrarunden. */
+export function forgePts(f: NonNullable<GameState['forge']>): number[] {
+  const top = lapField(f.pts), lap = f.broke ? LAP_LOSS : LAP_GAIN * (f.laps ?? 0);
+  return f.pts.map((v, i) => v + (f.test && 'at' in f.test && f.test.at === i ? f.test.v : 0) + (i === top ? lap : 0));
+}
+export function forgeLap(s: GameState): boolean {
+  if (!lapOpen(s)) return false;
+  const f = s.forge!, n = f.laps ?? 0;
+  if (odd(f.until * 7 + n, f.name * 13 + f.pts[0] * 5 + f.pts[1] * 3 + f.kind.length) < LAP_RISK[n]) { f.broke = true; delete f.laps; } else f.laps = n + 1;
+  return true;
+}
 export function startForge(s: GameState, kind: ForgeKind, pts: number[], name: number): boolean {
   const p = s.player;
   if (!s.cities || p < 0 || !s.countries[p].alive || s.exile || !FORGE_KINDS.includes(kind) || !Array.isArray(pts) || !forgeValid(pts) || !Number.isInteger(name) || name < 0 || name >= FORGE_NAMES || forgeBlock(s, kind)) return false;
@@ -50,13 +65,14 @@ export function startForge(s: GameState, kind: ForgeKind, pts: number[], name: n
 }
 function serial(s: GameState): void {
   const f = s.forge!;
-  (s.designs ??= {})[f.kind] = { name: f.name, pts: f.pts.map((v, i) => v + (f.test && 'at' in f.test && f.test.at === i ? f.test.v : 0)), since: s.day };
+  (s.designs ??= {})[f.kind] = { name: f.name, pts: forgePts(f), since: s.day };
   s.events.push({ type: 'forge', how: 'serial', kind: f.kind, name: f.name });
   delete s.forge;
   bump(s, 'designs');
   updateStats(s);
 }
-export function meetForge(s: GameState, act: 'take' | 'fix' | 'drop'): boolean {
+export function meetForge(s: GameState, act: 'take' | 'fix' | 'drop' | 'lap'): boolean {
+  if (act === 'lap') return forgeLap(s);
   if (!forgeOpen(s)) return false;
   const f = s.forge!, t = f.test!;
   if (act === 'take') { serial(s); return true; }

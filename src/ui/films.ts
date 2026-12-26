@@ -32,6 +32,8 @@ import { OMEN_ICON, omenGoal } from './year';
 import { lineupOf, MOLE_ICON, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
 import { missionOdds, SAFE_NUM, SAFE_TRIES, safeGain, safeOpen, safeState, turnOpen } from '../sim/agent';
 import { spyChance } from '../sim/spy';
+import { FIX_DAYS, forgeCost, forgeOpen, forgePts, lapOpen, LAP_MAX, LAP_RISK } from '../sim';
+import { forgeName, lapText, plainFx, testText } from './forge';
 import { turnChance, TURN_ICON } from './agent';
 import { portraitHtml } from './portrait';
 import { MOLE_ASKS, MOLE_CLUES, moleLeft, moleOpen } from '../sim/mole';
@@ -552,6 +554,29 @@ export const agentFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   if (!on()) return;
   yield { shot: shot(safeState(s).done === 'open' ? { end: 'opened' } : {}), chap, who, text: t('sf_ask'), picks: (['safe', 'stay', 'deep'] as const).map((x): Pick => ({ icon: TURN_ICON[x], label: t('ag_' + x), sub: t('agd_' + x, { v: turnChance(s, x) }), go: () => { o.run({ t: 'spyTurn', turn: x }); } })) };
+})(), true);
+
+// ---------- Auf dem Testgelände ----------
+export const forgeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), f = s.forge; if (!f || !forgeOpen(s)) return;
+  const x = forgeName(f.kind, f.name), chap = t('tgl_place', { date: o.date() }), on = () => s.forge === f && forgeOpen(s), shot = (what: 'idle' | 'run' | 'boom' = 'idle', lap = f.laps ?? 0): Shot => ({ k: 'proving', unit: f.kind, what, lap });
+  const risk = () => { const v = Math.round((LAP_RISK[f.laps ?? 0] ?? 1) * 100); return { label: t('tgl_risk'), v, text: `${v} %` }; };
+  if (!f.laps && !f.broke) yield { shot: shot('run', 0), chap, title: t('fg_test', { x }), text: testText(s), sound: fresh ? 'jet' : undefined };
+  while (on() && lapOpen(s)) {
+    const n = f.laps ?? 0; let more = false, stop = false;
+    yield { shot: shot(), chap, text: t(n ? 'tgl_ask' : 'tgl_ask0'), meter: risk(), hint: n ? undefined : { face: castHtml('emil'), text: t('tgl_tip') }, picks: [{ icon: 'RefreshCw', cls: 'war', label: t('tgl_more' + (f.kind === 'art' ? '_art' : '')), sub: t('tgl_more_s', { fx: lapText(s), p: Math.round(LAP_RISK[n] * 100) }), go: () => { more = true; o.run({ t: 'forgeTest', act: 'lap' }); } }, { icon: 'Check', cls: 'quiet', label: t('tgl_stop'), sub: t(n ? 'tgl_stop_s' : 'tgl_stop0_s', { n }), go: () => { stop = true; } }] };
+    if (stop) break;
+    if (!more) return;
+    if (f.broke) yield { shot: shot('boom', n), chap, title: t('tgl_boom_t'), text: t(`tgl_boom_${f.kind}`) + ' ' + t('tgl_boom_s', { fx: lapText(s, true) }), sound: 'loss' };
+    else yield { shot: shot('run', n + 1), chap, text: t('tgl_ok' + n), sound: n + 1 >= LAP_MAX ? 'cheer' : 'jet', ms: 5200 };
+  }
+  if (!on()) return;
+  const bad = f.test && 'v' in f.test && f.test.v < 0, v = o.fmt(forgeCost(s, true)), poor = s.countries[s.player].treasury < forgeCost(s, true);
+  yield { shot: shot(), chap, text: t('tgl_end', { x }), picks: [
+    { icon: 'Factory', label: t('fg_take'), sub: plainFx(forgePts(f)), go: () => o.run({ t: 'forgeTest', act: 'take' }) },
+    ...(bad ? [{ icon: 'RefreshCw', label: t('fg_fix'), sub: poor ? t('pe_no_gold', { v }) : t('fg_fix_s', { d: FIX_DAYS, v }), off: poor, go: () => o.run({ t: 'forgeTest', act: 'fix' }) }] : []),
+    { icon: 'X', cls: 'quiet', label: t('fg_drop'), go: () => o.run({ t: 'forgeTest', act: 'drop' }) },
+  ] };
 })(), true);
 
 // ---------- Der Maulwurf ----------
