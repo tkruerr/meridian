@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-versprochen",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Versprochen ist versprochen",
+      "en": "A promise is a promise"
+    },
+    "text": {
+      "de": "Militär, Wirtschaft, Volk und Wissenschaft schicken jetzt jemanden in dein Büro, wenn sie etwas fordern. Du gibst dein Wort oder lehnst ab. Hältst du es, kommt dieselbe Person zurück und bedankt sich. Brichst du es, kommt sie auch.",
+      "en": "The military, business, the people and science now send someone to your office when they want something. You give your word or refuse. Keep it, and the same person returns to thank you. Break it, and they return as well."
+    }
+  },
+  {
     "id": "2026-12-26-einladung",
     "date": "2026-12-26",
     "image": "parade",
