@@ -492,6 +492,7 @@ export type GameEvent =
   | { type: 'bike'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'sheep'; how: 'start' | 'done'; n?: number }
   | { type: 'circus'; how: 'start' | 'done'; n?: number }
+  | { type: 'loaf'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -716,6 +717,8 @@ export interface BikeJob { until: number; foe: number; seed: number; paces: numb
 export interface SheepJob { until: number; seed: number; round: number; barks: number[]; home: number; extra: number }
 /** Der Tierturm: welcher Turm, Tiere darin von unten nach oben, Stürze (circus.ts) */
 export interface CircusJob { until: number; seed: number; round: number; order: number[]; falls: number }
+/** Brot für alle: welches Dorf, Weg des Lieferwagens, wie oft umgekehrt (loaf.ts) */
+export interface LoafJob { until: number; seed: number; round: number; path: number[]; backs: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -965,6 +968,7 @@ export interface GameState {
   bike?: BikeJob; bikeNext?: number; // Das große Radrennen (bike.ts)
   sheep?: SheepJob; sheepNext?: number; // Schafe auf der Landebahn (sheep.ts)
   circus?: CircusJob; circusNext?: number; // Der Tierturm (circus.ts)
+  loaf?: LoafJob; loafNext?: number; // Brot für alle (loaf.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)

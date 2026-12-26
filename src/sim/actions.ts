@@ -184,6 +184,7 @@ import { cargoGo } from './cargo';
 import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
+import { loafGo } from './loaf';
 import { circusGo } from './circus';
 import { sheepGo } from './sheep';
 import { bikeGo } from './bike';
@@ -313,6 +314,7 @@ export type Command =
   | { t: 'bike'; pace: number } // Tempo im nächsten Abschnitt, -1 abgelehnt
   | { t: 'sheep'; dir: number } // Laufrichtung 0 bis 3, -1 abgelehnt
   | { t: 'circus'; beast: number } // Tier, das als nächstes hinaufspringt, -1 abgelehnt
+  | { t: 'loaf'; cell: number } // Feld, zu dem der Wagen fährt, -1 abgelehnt
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
   | { t: 'cave'; act: number } // 1 tiefer, 0 umkehren, -1 abgesagt
@@ -513,6 +515,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'bike': return who === s.player && bikeGo(s, cmd.pace);
     case 'sheep': return who === s.player && sheepGo(s, cmd.dir);
     case 'circus': return who === s.player && circusGo(s, cmd.beast);
+    case 'loaf': return who === s.player && loafGo(s, cmd.cell);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
     case 'cave': return who === s.player && caveGo(s, cmd.act);

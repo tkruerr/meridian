@@ -113,6 +113,8 @@ import { SHEEP_ROUNDS, SHEEP_STAB, sheepAt, sheepField, sheepIn, sheepLeft, shee
 import { sheepSpot, type SheepShot } from './sheep';
 import { CIRCUS_FALLS, CIRCUS_ROUNDS, CIRCUS_STAB, circusCast, circusHolds, circusOpen, circusScore } from '../sim/circus';
 import { circusSpot, type CircusShot } from './circus';
+import { LOAF_BACKS, LOAF_ROUNDS, LOAF_STAB, loafAll, loafDrive, loafNext, loafOpen, loafScore, loafStuck, loafTown } from '../sim/loaf';
+import { loafSpot, type LoafShot } from './loaf';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1422,6 +1424,28 @@ export const circusFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   }
   if (s.circus === x || (x.round < CIRCUS_ROUNDS && x.falls < CIRCUS_FALLS)) return; const n = circusScore(x.falls);
   yield { shot: shot('end', { n }), chap: place, title: t('twr_sum' + n), text: t('twr_r' + n, { a: CIRCUS_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Brot für alle ----------
+export const loafFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.loaf; if (!x || !loafOpen(s)) return;
+  const place = t('lof_place', { date: o.date() }), on = () => s.loaf === x && loafOpen(s), shot = (what: LoafShot['what'], more: Partial<LoafShot> = {}): Shot => ({ k: 'loaf', what, ...more });
+  if (!x.round && !x.backs && x.path.length < 2) {
+    let go = false;
+    yield { shot: shot('start'), chap: place, text: t('lof_in'), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('lof_go'), sub: t('lof_go_s', { a: LOAF_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('lof_no'), go: () => o.run({ t: 'loaf', cell: -1 }) }] };
+    if (!go) return;
+  }
+  let was: number[] | undefined, lost = false;
+  while (on()) {
+    const r = x.round, g = loafTown(x.seed, r), path = [...x.path], next = loafNext(g, path), back = x.backs < LOAF_BACKS ? path.slice(0, -1) : [], left = g.homes.length + 1 - path.length, chap = `${place}, ${t('lof_part', { n: r + 1, m: LOAF_ROUNDS })}`; let cell = -1;
+    const turned = !!was && was.length > path.length, text = path.length < 2 && !turned ? t('lof_ask' + r) : !next.length ? t('lof_dead', { n: LOAF_BACKS - x.backs }) : turned ? t(back.length || x.backs < LOAF_BACKS ? 'lof_turn' : 'lof_turn0', { n: LOAF_BACKS - x.backs }) : t(left === 1 ? 'lof_one' : 'lof_left', { n: left });
+    yield { shot: shot('town', { town: g, path, was, next }), chap, grip: true, sound: was ? (turned ? 'deny' : 'move') : undefined, text, hint: path.length < 2 && !r && !turned ? { face: castHtml('mara'), text: t('lof_tip') } : undefined, picks: [...next.map((c) => [c, 'lof_to'] as const), ...back.map((c) => [c, 'lof_back'] as const)].map(([c, l]): Pick => ({ icon: '', bare: true, spot: loafSpot(g, c), label: t(l, { x: (c % g.w) + 1, y: Math.floor(c / g.w) + 1 }), go: () => { cell = c; } })) };
+    if (cell < 0 || !on()) return;
+    const to = loafDrive(g, path, cell)!, all = loafAll(g, to), turn = to.length < path.length ? 1 : 0; lost = loafStuck(g, to, x.backs + turn); o.run({ t: 'loaf', cell }); was = path;
+    if (all || lost) { yield { shot: shot('town', { town: g, path: to, was: path }), chap, grip: true, text: t(all ? 'lof_all' + r : 'lof_lost'), sound: all ? 'cheer' : 'deny', ms: 3600 }; was = undefined; }
+  }
+  if (s.loaf === x || (!lost && x.round < LOAF_ROUNDS)) return; const n = loafScore(x.round, x.backs);
+  yield { shot: shot('end', { n }), chap: place, title: t('lof_sum' + n), text: t('lof_r' + n, { a: LOAF_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------

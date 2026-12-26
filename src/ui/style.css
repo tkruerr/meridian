@@ -1224,3 +1224,4 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 .luck{display:block;color:#f2c94c;font-size:26px;line-height:1.2;letter-spacing:4px}.luck i{font-style:normal;opacity:.4}
 .news.saves>ul{margin:0;padding:12px 14px 16px}
 @media (max-width:640px){.raise.builds button{height:114px}.raise.builds b{bottom:58px}.raise.builds .gain{bottom:41px}.raise.builds small{flex-wrap:wrap;gap:0 3px}.raise.builds small span{flex:0 0 100%;margin:0;white-space:nowrap}}
+.drills button>i:not(.on){font-size:13px;color:var(--dim)}
