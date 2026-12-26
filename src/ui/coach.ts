@@ -29,10 +29,10 @@ const SHOW = new Set<CoachStep>(['army', 'move', 'land']);
 /** Wege nach der Einführung: Bild und Thema der Spielhilfe. */
 export const COACH_WAYS = [['factory', 'cities'], ['summit', 'friends'], ['tank', 'war']] as const;
 
-export interface CoachCtx { at: number; fresh: boolean; done: boolean; name: string; touch: boolean; esc(v: unknown): string; icon(n: string): string; topic(id: string): number }
+export interface CoachCtx { at: number; fresh: boolean; done: boolean; lost?: boolean; name: string; touch: boolean; esc(v: unknown): string; icon(n: string): string; topic(id: string): number }
 export function coachHtml(c: CoachCtx): string {
   const { esc } = c, id = COACH_STEPS[c.at], n = COACH_STEPS.length - 1, end = id === 'end';
-  const say = c.touch && ['army', 'move', 'play', 'pause', 'research'].includes(id) ? `co_${id}T` : `co_${id}`;
+  const say = c.lost && id === 'move' ? 'co_lost' : c.touch && ['army', 'move', 'play', 'pause', 'research'].includes(id) ? `co_${id}T` : `co_${id}`;
   const dots = `<span class="dots" role="img" aria-label="${esc(t('co_of', { v: Math.min(c.at + 1, n), t: n }))}">${COACH_STEPS.slice(0, n).map((_, i) => `<i class="${i < c.at ? 'on' : i === c.at ? 'now' : ''}"></i>`).join('')}</span>`;
   const ways = end ? `<div class="ways3">${COACH_WAYS.map(([art, topic], i) => `<button data-a="help" data-v="${c.topic(topic)}">${artHtml(art)}<span>${esc(t('co_way' + i))}</span></button>`).join('')}</div>` : '';
   const row = end ? `<button data-a="coachEnd" aria-pressed="true">${c.icon('Play')}${esc(t('co_go'))}</button>`
