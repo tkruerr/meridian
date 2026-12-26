@@ -78,6 +78,26 @@ function ranks(c: Ctx, s: Sky, rows: [n: number, y: number, k: number, col: stri
 }
 
 const ART: Record<string, (c: Ctx) => void> = {
+  // Pinguine in der Badewanne
+  bathtub(c) {
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#8fc4d4'); g.addColorStop(1, '#d5ebe8'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 9; i++) limb(c, 0.8, i * 16 + 2, 0, i * 16 + 2, 66); for (let i = 0; i < 5; i++) limb(c, 0.8, 0, i * 15 + 4, W, i * 15 + 4); c.fillStyle = '#c98f5e'; c.fillRect(0, 70, W, 14);
+    c.strokeStyle = GOLD; limb(c, 2.4, 116, 62, 116, 14, 102, 14, 102, 19); for (let i = 0; i < 4; i++) limb(c, 0.8, 99 + i * 2, 23, 98 + i * 2.6, 32);
+    const bird = (x: number, y: number, k: number) => at(c, x, y, k, () => { c.fillStyle = INK; c.beginPath(); c.ellipse(0, 0, 9, 14, 0, 0, 7); c.fill(); c.beginPath(); c.arc(0, -15, 7.4, 0, 7); c.fill(); poly(c, -8, -6, -15, -12, -7, 2); poly(c, 8, -6, 15, -12, 7, 2); c.fillStyle = IVORY; c.beginPath(); c.ellipse(0, 3, 6, 11, 0, 0, 7); c.fill(); for (const d of [-1, 1]) { c.beginPath(); c.arc(d * 2.8, -16, 2.6, 0, 7); c.fill(); } c.fillStyle = INK; for (const d of [-1, 1]) { c.beginPath(); c.arc(d * 2.6, -16, 1, 0, 7); c.fill(); } c.fillStyle = '#f29a2c'; poly(c, -2.8, -13, 2.8, -13, 0, -8.6); });
+    bird(34, 46, 0.86); bird(94, 47, 0.8); bird(52, 41, 1.05); bird(76, 42, 1); c.fillStyle = '#ffffff'; for (let i = 0; i < 17; i++) { c.beginPath(); c.arc(21 + i * 5.6, 51 + (i % 3) * 1.6, 4.4 + (i % 2) * 1.4, 0, 7); c.fill(); } c.fillStyle = IVORY; poly(c, 13, 50, 119, 50, 108, 74, 25, 74); c.fillStyle = '#cfd8d6'; poly(c, 17, 58, 115, 58, 108, 74, 25, 74); c.fillStyle = IVORY; c.fillRect(10, 48.5, 112, 4); c.fillStyle = GOLD; for (const x of [32, 94]) c.fillRect(x, 74, 7, 5);
+    c.fillStyle = '#ffd23f'; c.beginPath(); c.ellipse(64, 46, 5, 3, 0, 0, 7); c.fill(); c.beginPath(); c.arc(67, 42, 2.8, 0, 7); c.fill();
+  },
+  // Zirkuszelt und ein Elefant unter dem Apfelbaum
+  circus(c) {
+    sky(c, DAY, false); c.fillStyle = '#7fae58'; c.fillRect(0, 62, W, 24); for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? IVORY : '#d8432f'; poly(c, 38, 12, 8 + i * 7.5, 38, 15.5 + i * 7.5, 38); poly(c, 10 + i * 7, 38, 17 + i * 7, 38, 17 + i * 7, 66, 10 + i * 7, 66); } c.fillStyle = '#3a1c22'; poly(c, 32, 66, 38, 44, 44, 66); c.strokeStyle = INK; limb(c, 1, 38, 12, 38, 4); c.fillStyle = GOLD; poly(c, 38, 4, 48, 6.6, 38, 9.4); for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(8 + i * 7.5, 38.6, 1.7, 0, 7); c.fill(); }
+    c.fillStyle = '#6a4630'; poly(c, 114, 68, 121, 68, 120, 30, 115, 30); for (const [x, y, r] of [[117, 20, 14], [105, 25, 9], [128, 26, 10]] as const) { c.fillStyle = '#4c8a4c'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } c.fillStyle = '#e2453a'; for (const [x, y] of [[110, 17], [121, 13], [124, 25], [103, 27]]) { c.beginPath(); c.arc(x, y, 2.1, 0, 7); c.fill(); }
+    c.fillStyle = '#8b93a5'; c.beginPath(); c.ellipse(78, 54, 14, 11, 0, 0, 7); c.fill(); for (const x of [68, 75, 82, 88]) c.fillRect(x - 2.4, 58, 5.2, 16); c.beginPath(); c.arc(92, 45, 9, 0, 7); c.fill(); c.strokeStyle = '#8b93a5'; limb(c, 4.4, 98, 47, 104, 46, 107, 39, 105, 31); limb(c, 1.4, 65, 50, 61, 58); c.fillStyle = '#727b8e'; c.beginPath(); c.ellipse(87, 46, 5.6, 8, 0.2, 0, 7); c.fill(); c.fillStyle = INK; c.beginPath(); c.arc(95.4, 42.6, 1.2, 0, 7); c.fill(); c.fillStyle = IVORY; poly(c, 98, 50, 104, 53, 99, 53); c.fillStyle = '#d8432f'; poly(c, 71, 44, 84, 43, 85, 53, 72, 54); c.fillStyle = GOLD; c.fillRect(71, 52, 14, 1.6);
+  },
+  // Alte Straßenbahn am Berg, hinten schieben alle
+  tram(c) {
+    sky(c, ['#3f5f86', '#c98a78', '#ffd9a0'], true, 100, 30, 13); c.fillStyle = '#55647f'; for (let i = 0; i < 10; i++) c.fillRect(i * 14 - 2, 36 - ((i * 7) % 5) * 3.4 - i, 12, 60); c.fillStyle = '#2b3547'; poly(c, 0, 80, W, 56, W, 86, 0, 86); c.strokeStyle = '#a9b4c2'; limb(c, 1, 0, 80, W, 56); limb(c, 0.8, 0, 30, W, 8);
+    c.save(); c.translate(76, 65); c.rotate(-0.18); c.fillStyle = '#d8432f'; c.beginPath(); c.roundRect(-34, -30, 68, 26, 4); c.fill(); c.fillStyle = IVORY; c.fillRect(-34, -13, 68, 3); c.fillRect(-32, -33, 64, 4); c.fillStyle = '#ffe2a4'; for (let i = 0; i < 5; i++) c.fillRect(-30 + i * 12.4, -26, 9.6, 10); c.strokeStyle = INK; limb(c, 1.2, 0, -33, 8, -42, -2, -47); c.fillStyle = IVORY; c.beginPath(); c.arc(28, -8, 2.4, 0, 7); c.fill(); for (const x of [-20, 20]) { c.fillStyle = INK; c.beginPath(); c.arc(x, -3, 4.6, 0, 7); c.fill(); c.fillStyle = '#a9b4c2'; c.beginPath(); c.arc(x, -3, 1.8, 0, 7); c.fill(); } c.fillStyle = INK; c.font = '700 8px sans-serif'; c.textAlign = 'center'; c.fillText('7', 0, -5.6); c.restore();
+    for (const [x, y, f] of [[36, 73, '#3f8fc0'], [25, 75, GOLD], [13, 77, '#4f8f6b']] as const) { c.strokeStyle = INK; limb(c, 2, x, y - 8, x - 5, y); limb(c, 2, x, y - 8, x + 1, y); c.strokeStyle = f; limb(c, 4.6, x, y - 9, x + 3, y - 16); limb(c, 1.8, x + 3, y - 15, x + 9, y - 15); c.fillStyle = '#e6b08a'; c.beginPath(); c.arc(x + 5, y - 20.4, 3, 0, 7); c.fill(); }
+  },
   // Geleitzug: Frachter hintereinander, ein Kriegsschiff sichert, vorne ein Sehrohr
   sail(c) {
     sky(c, ['#2a3a5c', '#8a6a78', '#eeb98a'], true, 88, 44, 21); c.fillStyle = '#46506e'; c.fillRect(0, 52, W, 3); water(c, 54, '#47637f', '#12233c');

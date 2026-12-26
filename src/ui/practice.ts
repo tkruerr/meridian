@@ -22,6 +22,7 @@ import { openSalvo } from '../sim/salvo';
 import { openShred } from '../sim/shred';
 import { openCoon } from '../sim/coon';
 import { vitrineHtml } from './vitrine';
+import { ALBUM_IDS, ALBUM_STAB, albumHave } from '../sim/album';
 import { openTrain } from '../sim/train';
 import { openBoat } from '../sim/boat';
 import { openCogs } from '../sim/cogs';
@@ -42,6 +43,8 @@ import { openCurl } from '../sim/curl';
 import { openEgg } from '../sim/egg';
 import { openGourd } from '../sim/gourd';
 import { openSoda } from '../sim/soda';
+import { openCargo } from '../sim/cargo';
+import { openCave } from '../sim/cave';
 import { fleeLevel, openFlee } from '../sim/flee';
 import { lampFix, lampSea, lampTurn, openLamp } from '../sim/lamp';
 import { openLion } from '../sim/lion';
@@ -60,12 +63,12 @@ import type { GameEvent, GameState } from '../sim/types';
 import { later, ready } from './art';
 import { dayId, daySeed } from '../sim/daily';
 import type { Beat, Film } from './cinema';
-import { agentFilm, bandFilm, blazeFilm, fakeFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, questPic, sweepFilm, coinFilm, veilFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, ratFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, feastFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, outageFilm, plotFilm, type Studio } from './films';
+import { agentFilm, bandFilm, blazeFilm, fakeFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, questPic, sweepFilm, coinFilm, veilFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, cargoFilm, caveFilm, ratFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, feastFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, outageFilm, plotFilm, type Studio } from './films';
 import { FilmSet, type Shot } from './filmset';
 import { t } from './i18n';
 import type { WinCtx } from './windows';
 
-export const DRILL_IDS = ['kick', 'blaze', 'tvduel', 'photo', 'crest', 'museum', 'town', 'salvo', 'shred', 'coon', 'train', 'boat', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'veil', 'glyph', 'raft', 'flee', 'quiz', 'four', 'floe', 'still', 'span', 'curl', 'egg', 'gourd', 'soda', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'outage', 'feast', 'cipher', 'hunt', 'bridge', 'safe', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid'] as const;
+export const DRILL_IDS = ['kick', 'blaze', 'tvduel', 'photo', 'crest', 'museum', 'town', 'salvo', 'shred', 'coon', 'train', 'boat', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'veil', 'glyph', 'raft', 'flee', 'quiz', 'four', 'floe', 'still', 'span', 'curl', 'egg', 'gourd', 'soda', 'cargo', 'cave', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'outage', 'feast', 'cipher', 'hunt', 'bridge', 'safe', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid'] as const;
 export type DrillId = (typeof DRILL_IDS)[number];
 type Grade = (events: readonly GameEvent[]) => number;
 interface Drill { film: (o: Studio, fresh: boolean) => Film; /** Stellt die Lage her und liefert, wie danach bewertet wird. */ set: (s: GameState, foe: number, n: number) => Grade; pic: (s: GameState) => Shot }
@@ -141,6 +144,14 @@ const DRILLS: Record<DrillId, Drill> = {
   flee: {
     film: fleeFilm, pic: () => ({ k: 'flee', what: 'map', l: fleeLevel(3, 1), stage: 1, at: 6 * fleeLevel(3, 1).start, step: 2 }),
     set: (s, _f, n) => { openFlee(s, n); return (e) => { const x = e.find((q) => q.type === 'flee'); return x?.type === 'flee' ? x.n : 0; }; },
+  },
+  cave: {
+    film: caveFilm, pic: () => ({ k: 'cave', what: 'end', n: 1 }),
+    set: (s, _foe, n) => { for (const e of [...enemiesOf(s, s.player)]) makePeace(s, s.player, e); openCave(s, n); return (e) => { const x = e.find((q) => q.type === 'cave' && q.how === 'done'); return x?.type === 'cave' ? x.n ?? 0 : 0; }; },
+  },
+  cargo: {
+    film: cargoFilm, pic: (s) => ({ k: 'cargo', what: 'camp', own: own(s) }),
+    set: (s, foe, n) => { war(s, foe); openCargo(s, foe, n); return (e) => { const x = e.find((q) => q.type === 'cargo' && q.how === 'done'); return x?.type === 'cargo' ? x.n ?? 0 : 0; }; },
   },
   soda: {
     film: sodaFilm, pic: () => ({ k: 'soda', what: 'end', n: 1 }),
@@ -308,7 +319,7 @@ const row = (n: number): string => '★'.repeat(Math.max(0, n)) + '☆'.repeat(3
 /** Eine Runde in einer Kopie der Partie; `mark` sagt, wo man ist */
 function round(o: Studio, id: DrillId, n: number, mark: string): { next: () => Beat | null; last: () => Beat | null; score: () => number } {
   const events: GameEvent[] = [], c = structuredClone(o.s()), p = c.player; let last: Beat | null = null; c.day = Math.max(1, c.day) + (n % 300); c.countries[p].treasury = Math.max(1e4, c.countries[p].treasury);
-  for (const k of ['kick', 'photo', 'crest', 'museum', 'town', 'salvo', 'shred', 'coon', 'train', 'boat', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'veil', 'glyph', 'raft', 'flee', 'quiz', 'four', 'floe', 'still', 'span', 'curl', 'egg', 'gourd', 'soda', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'blaze', 'outage', 'feast', 'cipher', 'convoy', 'mole', 'plot', 'captives', 'forge', 'beach', 'space', 'polar', 'exile', 'vote'] as const) delete c[k];
+  for (const k of ['kick', 'photo', 'crest', 'museum', 'town', 'salvo', 'shred', 'coon', 'train', 'boat', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'veil', 'glyph', 'raft', 'flee', 'quiz', 'four', 'floe', 'still', 'span', 'curl', 'egg', 'gourd', 'soda', 'cargo', 'cave', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'blaze', 'outage', 'feast', 'cipher', 'convoy', 'mole', 'plot', 'captives', 'forge', 'beach', 'space', 'polar', 'exile', 'vote'] as const) delete c[k];
   const grade: Grade = DRILLS[id].set(c, rival(c), n); c.events.length = 0;
   const run = (cmd: Command): void => { applyCommand(c, p, cmd); for (const e of c.events.splice(0)) { events.push(e); noteOutcome(e); } };
   const film = DRILLS[id].film({ ...o, press: undefined, win: undefined, past: undefined, heard: undefined, s: () => c, run }, false);
@@ -372,8 +383,13 @@ function thumb(s: GameState, id: DrillId): string {
   later(key, w, h, k, (c) => { (painter ??= new FilmSet()).paint(c, pic, { w, h, k, talk: false, t: 2.4, b: id === 'kick' ? 0.92 : 1, still: false }); painter.clear(); }, (u) => { for (const e of document.querySelectorAll<HTMLImageElement>(`img[data-thumb="${key}"]`)) e.src = u; });
   return `src="${BLANK}" data-thumb="${key}"`;
 }
+/** Jahreszeiten-Album: eingeklebte Bilder mit Datum, sonst ein leerer Platz */
+function albumHtml(c: WinCtx): string {
+  const { s, esc } = c, have = albumHave(s), n = have.length;
+  return `<h3>${esc(t('ja_t'))} · ${n} / ${ALBUM_IDS.length}</h3><div class="album">${ALBUM_IDS.map((id) => `<figure class="${have.includes(id) ? 'on' : ''}">${have.includes(id) ? `<img alt="" ${thumb(s, id)}>` : '<i aria-hidden="true">?</i>'}<figcaption><b>${esc(t('ja_' + id))}</b><small>${esc(have.includes(id) ? c.fdate(s.album!.got[id]!) : t('ja_when_' + id))}</small></figcaption></figure>`).join('')}</div><p class="hint">${esc(t('ja_hint', { a: ALBUM_STAB }))}</p>`;
+}
 export function practiceHtml(c: WinCtx): string {
   const { s, esc } = c; if (!s.cities || s.player < 0 || s.exile || !s.countries[s.player]?.alive) return '';
   const sum = DRILL_IDS.reduce((n, id) => n + Math.max(0, stars(id)), 0);
-  return `${vitrineHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p>${tourHtml(c)}<div class="drills">${DRILL_IDS.map((id, i) => `<button data-a="drill" data-v="${i}"><img alt="" ${thumb(s, id)}><b>${esc(t('prc_' + id))}</b><small>${esc(t('prc_' + id + '_s'))}</small><i aria-label="${esc(t('prc_star', { n: Math.max(0, stars(id)) }))}" class="${stars(id) > 0 ? 'on' : ''}">${stars(id) < 0 ? esc(t('prc_new')) : row(stars(id))}</i></button>`).join('')}</div>`;
+  return `${vitrineHtml(c)}${albumHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p>${tourHtml(c)}<div class="drills">${DRILL_IDS.map((id, i) => `<button data-a="drill" data-v="${i}"><img alt="" ${thumb(s, id)}><b>${esc(t('prc_' + id))}</b><small>${esc(t('prc_' + id + '_s'))}</small><i aria-label="${esc(t('prc_star', { n: Math.max(0, stars(id)) }))}" class="${stars(id) > 0 ? 'on' : ''}">${stars(id) < 0 ? esc(t('prc_new')) : row(stars(id))}</i></button>`).join('')}</div>`;
 }
