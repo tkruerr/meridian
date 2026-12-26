@@ -11,6 +11,7 @@
 <body>
 <div id="map"></div>
 <div id="ui"><p id="loading">Lade Welt …</p></div>
+<script>try { if (!(localStorage.getItem('meridian.lang') || navigator.language).startsWith('de')) { document.documentElement.lang = 'en'; document.getElementById('loading').textContent = 'Loading world …'; } } catch { /* bleibt deutsch */ }</script>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
