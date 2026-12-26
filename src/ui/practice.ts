@@ -1,0 +1,124 @@
+// Abenteuerbuch: Jedes kleine Abenteuer lässt sich jederzeit zum Üben spielen. Gespielt wird auf einer Kopie der Welt, die danach
+// verschwindet; die laufende Partie merkt nichts davon. Die besten Sterne bleiben auf diesem Gerät gespeichert.
+
+import { applyCommand, type Command } from '../sim';
+import { declareWar, makePeace } from '../sim/actions';
+import { SAFE_TRIES } from '../sim/agent';
+import { openCipher } from '../sim/cipher';
+import { huntFrom } from '../sim/convoy';
+import { kickScore, openKick } from '../sim/kick';
+import { openMole } from '../sim/mole';
+import { bridgePath } from '../sim/polar';
+import { atWar, enemiesOf } from '../sim/state';
+import type { GameEvent, GameState } from '../sim/types';
+import { make } from './art';
+import type { Beat, Film } from './cinema';
+import { agentFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, plotFilm, type Studio } from './films';
+import { FilmSet, type Shot } from './filmset';
+import { t } from './i18n';
+import type { WinCtx } from './windows';
+
+export const DRILL_IDS = ['kick', 'cipher', 'hunt', 'bridge', 'safe', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid'] as const;
+export type DrillId = (typeof DRILL_IDS)[number];
+type Grade = (events: readonly GameEvent[]) => number;
+interface Drill { film: (o: Studio, fresh: boolean) => Film; /** Stellt die Lage her und liefert, wie danach bewertet wird. */ set: (s: GameState, foe: number, n: number) => Grade; pic: (s: GameState) => Shot }
+const own = (s: GameState) => ({ tag: s.countries[s.player].tag, color: s.countries[s.player].color });
+const other = (s: GameState) => { const c = s.countries[rival(s)]; return { tag: c.tag, color: c.color }; };
+const war = (s: GameState, foe: number): void => { if (!atWar(s, s.player, foe)) declareWar(s, s.player, foe); };
+/** Gegenüber für die Übung: ein Nachbar, sonst irgendein Land. */
+export function rival(s: GameState): number {
+  const ok = (c: number) => c !== s.player && !!s.countries[c]?.alive;
+  return s.stats[s.player].neighbors.find(ok) ?? s.countries.findIndex((_, i) => ok(i));
+}
+const DRILLS: Record<DrillId, Drill> = {
+  kick: {
+    film: kickFilm, pic: (s) => ({ k: 'kick', me: true, lean: 0, own: own(s), foe: other(s), mine: [true], theirs: [], what: 'kick', at: 2, go: 0 }),
+    set: (s, foe, n) => { for (const e of [...enemiesOf(s, s.player)]) makePeace(s, s.player, e); openKick(s, foe); const m = s.kick!; m.seed = n; return () => { const [a, b] = kickScore(m); return a > b ? 3 : a === b ? 2 : 1; }; },
+  },
+  cipher: {
+    film: cipherFilm, pic: () => ({ k: 'cipher', code: [2, 4, 1], tries: [[0, 1, 2], [2, 1, 4]], cur: [2], what: 'aim' }),
+    set: (s, foe) => { war(s, foe); openCipher(s, foe); const x = s.cipher!; return () => (x.tries.at(-1)?.join() === x.code.join() ? [3, 3, 2, 1][x.tries.length - 1] : 0); },
+  },
+  hunt: {
+    film: huntFilm, pic: (s) => ({ k: 'hunt', lane: 1, from: 2, storm: 2, radio: 1, boat: 0, shots: [1, 8, 9], what: 'end', flagOf: other(s) }),
+    set: (s, foe, n) => {
+      war(s, foe); const p = s.player; if (!s.armies.some((a) => a.owner === p && a.kind === 'fleet')) s.armies.push({ ...s.armies.find((a) => a.owner === p) ?? s.armies[0], id: 1e6 + n, owner: p, kind: 'fleet' });
+      const lane = n % 3, storm = (lane + 1 + ((n >> 3) % 2)) % 3, wrong = 3 - lane - storm, x = (s.convoy = { side: 'foe' as const, foe, gold: 12 * Math.max(0.05, s.stats[p].income), until: s.day + 20, lane, storm, radio: (n >> 5) % 3 ? lane : wrong, boat: (n >> 7) % 2 ? lane : wrong } as NonNullable<GameState['convoy']>), from = huntFrom(s);
+      return () => (x.shots ?? []).filter((v) => Math.floor(v / 6) === lane && v % 6 >= from && v % 6 < from + 3).length;
+    },
+  },
+  bridge: {
+    film: bridgeFilm, pic: () => ({ k: 'bridge', path: [1, 0, 1, 2], steps: [1, 0], what: 'ask' }),
+    set: (s, foe, n) => { const x = (s.polar = { phase: 'way', foe, at: 30, foeAt: 20, food: 90, team: 90, pace: 'steady', next: s.day + 10 + n, seen: ['gap'], card: 'gap' } as NonNullable<GameState['polar']>), path = bridgePath(s); return () => { const l = x.bridge ?? [], miss = l.filter((v, i) => v !== path[i]).length; return miss > 1 || l.length < path.length ? 0 : 3 - miss; }; },
+  },
+  safe: {
+    film: agentFilm, pic: () => ({ k: 'safe', at: 7, from: 7, lo: 4, hi: 11, say: 'up' }),
+    set: (s, foe) => { const a = (s.agent = { name: s.agent?.name ?? 'Falk', xp: 1, n: 0, ask: s.day }) as NonNullable<GameState['agent']>; s.countries[s.player].spy = { target: foe, op: 'steal', done: s.day + 25 }; return () => { const l = a.safe ?? []; return l.length && l.at(-1) === a.code ? Math.min(3, SAFE_TRIES + 1 - l.length) : 0; }; },
+  },
+  proving: {
+    film: forgeFilm, pic: () => ({ k: 'proving', unit: 'tank', what: 'run', lap: 2 }),
+    set: (s, _f, n) => { const f = (s.forge = { kind: (['inf', 'art', 'tank', 'fleet'] as const)[n % 4], pts: [2, 1, 1, 1], name: n % 4, until: s.day + 60 + (n % 97), test: {} }) as NonNullable<GameState['forge']>; return () => (f.broke ? 0 : Math.min(3, f.laps ?? 0)); },
+  },
+  lanes: {
+    film: laneFilm, pic: (s) => ({ k: 'lanes', own: own(s), free: 1, step: 1 }),
+    set: (s, foe, n) => { war(s, foe); const x = (s.beach = { foe, spots: [{ cell: s.countries[foe].capital, days: 3 }], at: 0, feint: -1, ids: [], until: s.day + 20 + (n % 61) }) as NonNullable<GameState['beach']>; return () => (x.steer ?? []).reduce((a, b) => a + b, 0); },
+  },
+  count: {
+    film: countFilm, pic: (s) => ({ k: 'countdown', color: s.countries[s.player].color, what: 'ready' }),
+    set: (s, _f, n) => { const x = (s.space = { at: n % 4, phase: 'pad', until: 0, foe: -1, foeAt: 0, foeNext: 0, won: [], fails: 0, gain: 0, tests: 0 }) as NonNullable<GameState['space']>; return () => Math.floor((x.count ?? []).reduce((a, b) => a + b, 0) / 2); },
+  },
+  plot: {
+    film: plotFilm, pic: (s) => ({ k: 'plot', own: own(s), foes: [other(s), own(s)].slice(0, 1) }),
+    set: (s, foe, n) => {
+      const p = s.player, l = s.countries.map((_, i) => i).filter((c) => c !== p && c !== foe && s.countries[c].alive).sort((a, b) => s.stats[b].armyStrength - s.stats[a].armyStrength || a - b).slice(0, 2);
+      s.countries[p].threat = 95; s.plot = { members: [foe, ...l], day: s.day + 60, seed: n % 997 }; return (e) => (e.some((x) => x.type === 'plot' && x.what === 'left') ? 3 : 0);
+    },
+  },
+  mole: { film: moleFilm, pic: () => ({ k: 'lineup', roles: ['car', 'cook', 'garden', 'coat'], looks: [1, 6, 3, 4], left: [0, 1, 2, 3] }), set: (s, foe) => { openMole(s, foe); return (e) => (e.some((x) => x.type === 'mole' && x.how === 'caught') ? 3 : 0); } },
+  raid: {
+    film: captiveFilm, pic: () => ({ k: 'sneak', id: 'dog' }),
+    set: (s, foe) => { war(s, foe); s.captives = { own: { gen: { name: 'Greta Lindner', trait: 'attack', xp: 3 }, land: foe, ask: s.day + 40 } }; return (e) => (e.some((x) => x.type === 'captive' && x.how === 'raid') ? 3 : e.some((x) => x.type === 'captive' && x.how === 'pay') ? 1 : 0); },
+  },
+};
+
+const KEY = 'meridian.stars';
+let best: Partial<Record<DrillId, number>> = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } })();
+export const stars = (id: DrillId): number => best[id] ?? -1;
+function note(id: DrillId, n: number): boolean {
+  if (n <= stars(id)) return false;
+  best = { ...best, [id]: n };
+  try { localStorage.setItem(KEY, JSON.stringify(best)); } catch { /* egal */ }
+  return true;
+}
+const row = (n: number): string => '★'.repeat(Math.max(0, n)) + '☆'.repeat(3 - Math.max(0, n));
+
+/** Ein Abenteuer zum Üben; am Ende gibt es Sterne und die Frage nach einer weiteren Runde. */
+export function practiceFilm(o: Studio, id: DrillId, seed = () => Math.floor(Math.random() * 1e6), noted: () => void = () => {}): Film {
+  let inner: Film, grade: Grade, last: Beat | null = null, over = false, again = false; const events: GameEvent[] = [];
+  const start = () => {
+    const n = seed(), c = structuredClone(o.s()), p = c.player; events.length = 0; c.day = Math.max(1, c.day) + (n % 300); c.countries[p].treasury = Math.max(1e4, c.countries[p].treasury);
+    for (const k of ['kick', 'cipher', 'convoy', 'mole', 'plot', 'captives', 'forge', 'beach', 'space', 'polar', 'exile'] as const) delete c[k];
+    grade = DRILLS[id].set(c, rival(c), n); c.events.length = 0;
+    const run = (cmd: Command): void => { applyCommand(c, p, cmd); for (const e of c.events.splice(0)) { events.push(e); noteOutcome(e); } };
+    inner = DRILLS[id].film({ ...o, press: undefined, win: undefined, past: undefined, heard: undefined, s: () => c, run }, false);
+  };
+  start();
+  return {
+    playable: true,
+    next: () => {
+      if (over) { if (!again) return null; over = again = false; start(); }
+      const b = inner.next();
+      if (b) { last = b; return { ...b, chap: b.chap ? `${t('prc_tag')} · ${b.chap}` : t('prc_tag') }; }
+      over = true; if (!last) return null;
+      const n = Math.max(0, Math.min(3, grade(events))), top = note(id, n); noted();
+      return { shot: last.shot, chap: t('prc_tag'), title: row(n), text: t('prc_n' + n) + (top && n ? ' ' + t('prc_top') : ''), sound: n === 3 ? 'triumph' : n ? 'cheer' : 'notify', picks: [{ icon: 'RefreshCw', label: t('prc_again'), go: () => { again = true; } }, { icon: 'Check', cls: 'quiet', label: t('prc_done'), go: () => {} }] };
+    },
+  };
+}
+let painter: FilmSet | null = null;
+const thumb = (s: GameState, id: DrillId): string => { const p = own(s).tag, w = 264, h = 150, k = 2; return make(`prc-${id}-${p}-${rival(s)}`, w, h, k, (c) => { (painter ??= new FilmSet()).paint(c, DRILLS[id].pic(s), { w, h, k, talk: false, t: 2.4, b: id === 'kick' ? 0.92 : 1, still: false }); painter.clear(); }, true); };
+export function practiceHtml(c: WinCtx): string {
+  const { s, esc } = c; if (!s.cities || s.player < 0 || s.exile || !s.countries[s.player]?.alive) return '';
+  const sum = DRILL_IDS.reduce((n, id) => n + Math.max(0, stars(id)), 0);
+  return `<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p><div class="drills">${DRILL_IDS.map((id, i) => `<button data-a="drill" data-v="${i}"><img alt="" src="${thumb(s, id)}"><b>${esc(t('prc_' + id))}</b><small>${esc(t('prc_' + id + '_s'))}</small><i aria-label="${esc(t('prc_star', { n: Math.max(0, stars(id)) }))}" class="${stars(id) > 0 ? 'on' : ''}">${stars(id) < 0 ? esc(t('prc_new')) : row(stars(id))}</i></button>`).join('')}</div>`;
+}

@@ -144,6 +144,7 @@ import { POLAR_FILM } from './ui/bridge';
 import { HUNT_FILM } from './ui/hunt';
 import { CIPHER_FILM, cipherCard, cipherSituation } from './ui/cipher';
 import { cipherOpen } from './sim/cipher';
+import { DRILL_IDS, practiceFilm } from './ui/practice';
 import { KICK_FILM, kickCard } from './ui/kick';
 import { kickOpen } from './sim/kick';
 import { MOLE_FILM, moleCard } from './ui/mole';
@@ -347,7 +348,7 @@ function closeHelp() {
 }
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-26zo';
+const NEWS_ID = '2026-12-26zp';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -1670,6 +1671,7 @@ function act(a: string, v: number) {
     case 'skill': skill = v; break;
     case 'rank': rankOpen = !rankOpen; if (rankOpen) { win = ''; savesOpen = false; } break;
     case 'film': playFilm(FILMS[v](studio, false)); return;
+    case 'drill': playFilm(practiceFilm(studio, DRILL_IDS[v] ?? 'kick', undefined, render)); return;
     case 'rerun': { const f = rerun(studio, v, fdate); if (f) { playFilm(f); return; } s.reels = s.reels?.filter((_, i) => i !== v); break; }
     case 'tipOk': tipOpen = null; break;
     case 'tipGo': if (tipWin) { win = tipWin; pageOf[win] = tipPage; savesOpen = rankOpen = false; } tipOpen = null; break;
