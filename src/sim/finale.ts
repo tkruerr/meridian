@@ -185,7 +185,7 @@ export function finaleStep(s: GameState): void {
   const calm = !enemiesOf(s, p).length && s.countries[p].threat <= PACT_THREAT;
   if (x.path === 'pact') {
     if (calm && s.day % TRUST_DAYS === 0) x.trust = (x.trust ?? 0) + 1;
-    if (s.events.some((e) => e.type === 'war' && e.a === p)) x.trust = (x.trust ?? 0) - TRUST_WAR; // selbst angegriffen
+    if (s.wars.some((w) => w.a === p && w.help === undefined && w.start === s.day - 1)) x.trust = (x.trust ?? 0) - TRUST_WAR; // gestern selbst angegriffen
   }
   const q = finaleProgress(s)!, ok = q.have >= q.goal && (x.path === 'gold' || calm);
   x.hold = ok ? (x.hold ?? 0) + 1 : 0;

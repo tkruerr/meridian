@@ -66,12 +66,16 @@ export function sheet(s: GameState, f: Frame, foe: number | Set<number>, ph: num
 export function edge(g: Ctx, ph: number): void { const v = g.createRadialGradient(PW / 2, ph / 2, ph * 0.6, PW / 2, ph / 2, PW * 0.62); v.addColorStop(0, 'rgba(40,26,10,0)'); v.addColorStop(1, 'rgba(40,26,10,.42)'); g.fillStyle = v; g.fillRect(0, 0, PW, ph); }
 export function label(g: Ctx, name: string, x: number, y: number, size = 26): void { g.font = `${size}px Marcellus, Georgia, serif`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = 'rgba(232,218,184,.9)'; const w = g.measureText(name).width / 2 + 8, X = Math.max(w, Math.min(PW - w, x)); g.strokeText(name, X, y); g.fillStyle = INK; g.fillText(name, X, y); }
 
-const landCache = new Map<string, string>();
+const landCache = new Map<string, string>(), REDRAW_MS = 3000;
+let recent = { key: '', at: 0, url: '' };
 /** Karte zu Friedensvertrag und Kriegsbericht: Land, das du bekommst oder abgibst, mit den Städten darin. */
 export function landMap(s: GameState, foe: number, gain: number[], loss: number[], lang: 'de' | 'en'): string {
   const key = [s.scenarioId, s.player, foe, s.ownerVersion, lang, gain.length, loss.length, gain.reduce((a, c) => (a * 31 + c) >>> 0, 7), loss.reduce((a, c) => (a * 31 + c) >>> 0, 7)].join('|');
   const old = landCache.get(key);
   if (old) return old;
+  // Im laufenden Krieg verschiebt sich die Front fast täglich; das Bild neu zu malen dauert spürbar, alle paar Sekunden genügt
+  const rough = [s.scenarioId, s.player, foe, lang, gain.length > 0, loss.length > 0].join('|');
+  if (recent.key === rough && performance.now() - recent.at < REDRAW_MS) return recent.url;
   const cap = s.countries[foe].capital, own = s.countries[s.player].capital, all = [...gain, ...loss], near = all.length ? all : [cap, ...planStarts(s, cap).slice(0, 1)], ph = 250;
   const f = cellsFrame(s.W, s.H, near, ph), plus = new Set(gain), minus = new Set(loss), { g, cv, pos } = sheet(s, f, foe, ph, plus, minus);
   for (const c of s.cities ?? []) {
@@ -84,6 +88,7 @@ export function landMap(s: GameState, foe: number, gain: number[], loss: number[
   const url = cv.toDataURL('image/jpeg', 0.94);
   if (landCache.size > 5) landCache.delete(landCache.keys().next().value!);
   landCache.set(key, url);
+  recent = { key: rough, at: performance.now(), url };
   return url;
 }
 

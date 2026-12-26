@@ -2,13 +2,13 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, enemiesOf, finaleOpen, finaleProgress, finaleTwist, loadGame, saveGame, type GameState } from '../src/sim';
+import { applyCommand, createGame, enemiesOf, finaleOpen, finaleProgress, finaleTwist, loadGame, saveGame, tick, type GameState } from '../src/sim';
 import { COAL_CALM, coalitionStep, plotKind } from '../src/sim/coalition';
 import { addRelation, relation } from '../src/sim/diplomacy';
 import { finaleReady, finaleStep, FINALE_FX, GOLD_HOLD, PACT_HOLD, PAX_THREAT, signers, WAR_PREP, WAR_WAVE } from '../src/sim/finale';
 import { mods, refreshMods } from '../src/sim/mods';
 import { plotJoin } from '../src/sim/plot';
-import { makePeace } from '../src/sim/actions';
+import { canDeclareWar, makePeace } from '../src/sim/actions';
 import { deFront, enFront } from '../src/ui/i18n-front';
 import { giant } from './giant';
 
@@ -128,6 +128,13 @@ it('Weltfrieden: Vertrauen und zwölf Unterschriften, ein halbes Jahr gehalten',
   expect(applyCommand(s, p, { t: 'finale', act: 'push' })).toBe(true);
   expect(applyCommand(s, p, { t: 'finale', act: 'push' })).toBe(false); // Pause
   expect(signers(s).filter((q) => q.yes).length).toBeGreaterThanOrEqual(had);
+  // wer selbst angreift, verspielt Vertrauen
+  s.finale!.trust = 20;
+  const foe = s.stats[p].neighbors.find((c) => canDeclareWar(s, p, c))!;
+  expect(applyCommand(s, p, { t: 'declareWar', target: foe })).toBe(true);
+  tick(s);
+  expect(s.finale!.trust).toBeLessThan(8);
+  for (const e of enemiesOf(s, p)) makePeace(s, e, p);
   s.finale!.trust = 200;
   for (let i = 0; i < PACT_HOLD; i++) { s.day++; s.countries[p].threat = 10; expect(s.orders).toBeUndefined(); finaleStep(s); }
   expect(s.orders).toEqual(['pact']);
