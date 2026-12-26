@@ -1,7 +1,7 @@
 // Limonadenstand (nur Spieler): Einmal im Sommer hilft der Spieler Kindern am Strand. Vier Sorten Limonade liegen in Schichten durcheinander, und durch
 // Umgießen soll am Ende in jedem Glas nur eine Sorte sein. Jede Mischung ist gelöst geprüft. Ohne Zufallsstrom.
 
-import { ASK_GAPS, asking, grim, rate } from './pace';
+import { ASK_GAPS, asking, festive, grim, rate } from './pace';
 import { addStab } from './realm';
 import { enemiesOf } from './state';
 import type { GameState } from './types';
@@ -55,6 +55,6 @@ export function sodaGo(s: GameState, a: number, b = -1): boolean {
 export function sodaStep(s: GameState): void {
   const p = s.player;
   if (s.soda) { if (!sodaOpen(s) || s.day > s.soda.until) delete s.soda; return; }
-  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.sodaNext ?? SODA_FIRST) || !sodaSeason(s) || grim(s) || (s.asked !== undefined && s.day - s.asked < ASK_GAPS[rate(s)] * 0.5) || enemiesOf(s, p).length || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage || s.blaze || s.band || s.fake || s.rat || s.lion || s.shred || s.coon || s.boat || s.cogs || s.dog || s.sock || s.lamp || s.quest || s.sweep || s.coin || s.veil || s.glyph || s.raft || s.quiz || s.four || s.floe || s.still || s.span || s.curl || s.egg || s.gourd || s.coup?.night) return;
+  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.sodaNext ?? SODA_FIRST) || !sodaSeason(s) || !festive(s, 'soda') || grim(s) || (s.asked !== undefined && s.day - s.asked < ASK_GAPS[rate(s)] * 0.5) || enemiesOf(s, p).length || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage || s.blaze || s.band || s.fake || s.rat || s.lion || s.shred || s.coon || s.boat || s.cogs || s.dog || s.sock || s.lamp || s.quest || s.sweep || s.coin || s.veil || s.glyph || s.raft || s.quiz || s.four || s.floe || s.still || s.span || s.curl || s.egg || s.gourd || s.coup?.night) return;
   openSoda(s);
 }

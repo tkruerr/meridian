@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-26-schafe",
+    "date": "2026-12-26",
+    "image": "air",
+    "title": {
+      "de": "Schafe auf der Landebahn!",
+      "en": "Sheep on the runway!"
+    },
+    "text": {
+      "de": "Der Regierungsflieger kann nicht starten, weil eine Herde im Weg steht. Du sagst Hund Bello, wohin er sie treibt. Alle Schafe rennen gleichzeitig, bis sie etwas aufhält. Bekommst du sie in den Anhänger?",
+      "en": "The government plane cannot take off because a flock is in the way. You tell Bello the dog where to drive it. All the sheep run at once until something stops them. Can you get them into the trailer?"
+    }
+  },
+  {
+    "id": "2026-12-26-jede-partie-anders",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Jede Partie erzählt andere Abenteuer",
+      "en": "Every game tells different adventures"
+    },
+    "text": {
+      "de": "Bisher begann fast jede Partie mit dem Quiz, dann kamen Ostereier, Limonade und Kürbis. Jetzt mischt jede Partie neu, und auch seltene Abenteuer wie Curling und die Schneeballschlacht kommen dran.",
+      "en": "Until now almost every game began with the quiz, followed by Easter eggs, lemonade and the pumpkin. Now every game shuffles anew, and rare adventures such as curling and the snowball fight get their turn too."
+    }
+  },
+  {
     "id": "2026-12-26-kriegsabenteuer",
     "date": "2026-12-26",
     "image": "fort",
@@ -1362,6 +1388,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-26-vertrauen",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Dein Volk vergisst nicht so schnell",
+      "en": "Your people do not forget so quickly"
+    },
+    "text": {
+      "de": "Bisher war gewonnene Stabilität nach zwei Wochen wieder weg. Jetzt bleibt von jeder guten und jeder schlechten Entscheidung etwas hängen: Das Vertrauen im Volk hebt oder senkt deine Stabilität über Monate. Den Stand siehst du im Fenster Staat.",
+      "en": "Until now, stability you had gained was gone after two weeks. Now a part of every good or bad decision sticks: public trust raises or lowers your stability for months. You can see it in the State window."
     }
   },
   {

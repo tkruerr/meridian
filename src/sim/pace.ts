@@ -21,7 +21,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'saga': return e.how === 'scene';
     case 'finale': return e.how === 'open' || e.how === 'twist';
     case 'demand': return e.how === 'new';
-    case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'egg': case 'gourd': case 'soda': case 'cargo': case 'cave': case 'fair': case 'junction': case 'bike': case 'morse': case 'seek': case 'dud': case 'snowball': case 'praline': case 'pancake': case 'heist': case 'penpal': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': return e.how === 'start';
+    case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'egg': case 'gourd': case 'soda': case 'cargo': case 'cave': case 'fair': case 'junction': case 'sheep': case 'bike': case 'morse': case 'seek': case 'dud': case 'snowball': case 'praline': case 'pancake': case 'heist': case 'penpal': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': return e.how === 'start';
     case 'speech': case 'showdown': case 'need': case 'plot': case 'clash': return ('how' in e ? e.how : e.what) === 'start';
     case 'chance': return e.how === 'open';
     case 'proxy': return e.how === 'foe' || e.how === 'us';
@@ -76,13 +76,24 @@ export const ADV_GAPS = [110, 50, 32] as const, ADV_AGAIN = 45;
 export const GRIM_SHARE = 0.93;
 export const grim = (s: GameState): boolean => s.player >= 0 && s.wars.some((w) => w.a === s.player || w.b === s.player) && homeShare(s) < GRIM_SHARE;
 /** Los je Partie, Abenteuer und bisheriger Zahl der Abenteuer, 0 bis 1: Sonst käme in jeder Partie dasselbe zuerst. */
-function lot(s: GameState, id: string): number {
-  let h = Math.imul((s.relSeed ?? 0) + 11, 0x9e3779b1) ^ Math.imul((s.adventure ?? 0) + 7, 0xc2b2ae35);
+const lot = (s: GameState, id: string): number => roll((s.relSeed ?? 0) + 11, (s.adventure ?? 0) + 7, id);
+function roll(a: number, b: number, id: string): number {
+  let h = Math.imul(a, 0x9e3779b1) ^ Math.imul(b, 0xc2b2ae35);
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 0x01000193);
   h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
 }
 /** Anteil der Abenteuer, die gleich dürfen, und wie viele je Wartetag dazukommen: Nach gut drei Wochen darf jedes. */
-export const LOT_START = 0.2, LOT_DAY = 0.035;
+export const LOT_START = 0.1, LOT_DAY = 0.035;
+/** Curling und Schneeballschlacht gehen nur im Winter, das Zahnradspiel nur nach einer Erfindung: Ihr Los zählt weniger, sonst kämen sie fast nie dran. */
+export const RARE: readonly string[] = ['curl', 'snowball', 'cogs'], RARE_LOT = 0.2;
+/** Tage, an denen ohnehin eine andere Frage im Weg stand, zählen kaum: Sonst dürften danach alle auf einmal, und der Wochentag entschiede. */
+export const LOT_HELD = 0.2;
+/** Ostereier, Limonadenstand und Riesenkürbis gibt es nur zu ihrer Jahreszeit. Jedes Jahr entscheidet das Los neu, welche davon stattfinden. */
+export const FESTIVE = 0.5;
+export function festive(s: GameState, id: string): boolean {
+  if (s.relSeed === undefined) return true;
+  return roll(s.relSeed + 11, new Date(Date.parse(s.startDate + 'T00:00:00Z') + s.day * 864e5).getUTCFullYear(), id) < FESTIVE;
+}
 /** Diese Abenteuer gibt es nur im Krieg, und Kriege sind kurz: Dann haben sie Vorrang und einen schnelleren Takt, alle anderen warten länger. */
 export const WAR_TALES: readonly string[] = ['span', 'junction', 'cargo', 'veil', 'seek', 'morse'], WAR_PACE = 0.5, WAR_EASE = 10, WAR_BACK = 25;
 /** Darf Abenteuer id jetzt beginnen? Sie warten nach einer Frage etwas kürzer als alles andere, sonst sind Karten jedes Mal schneller. Was der
@@ -90,8 +101,8 @@ export const WAR_TALES: readonly string[] = ['span', 'junction', 'cargo', 'veil'
 export function adventure(s: GameState, id: string): boolean {
   if ((s.asked !== undefined && s.day - s.asked < ASK_GAPS[rate(s)] * 0.7) || s.events.some((e) => e.type === 'guest' && e.how === 'start')) return false;
   const start = s.wars.reduce((d, w) => (w.a === s.player || w.b === s.player ? Math.min(d, w.start) : d), Infinity), war = start < Infinity, own = war && WAR_TALES.includes(id), last = s.adventure ?? -35, gap = ADV_GAPS[rate(s)];
-  const from = (own ? Math.max(last + gap * WAR_PACE, start + WAR_EASE) : war ? Math.max(last + gap, start + WAR_BACK) + WAR_BACK : last + gap) + (s.tales?.includes(id) ? ADV_AGAIN * (own ? WAR_PACE : 1) : 0), wait = s.day - from;
-  return wait >= 0 && lot(s, id) < LOT_START + LOT_DAY * wait && !grim(s);
+  const free = s.asked === undefined ? Infinity : s.day - s.asked - ASK_GAPS[rate(s)] * 0.7, from = (own ? Math.max(last + gap * WAR_PACE, start + WAR_EASE) : war ? Math.max(last + gap, start + WAR_BACK) + WAR_BACK : last + gap) + (s.tales?.includes(id) ? ADV_AGAIN * (own ? WAR_PACE : 1) : 0), wait = s.day - from;
+  return wait >= 0 && lot(s, id) * (RARE.includes(id) ? RARE_LOT : 1) < LOT_START + LOT_DAY * (own ? wait : Math.min(wait, free) + Math.max(0, wait - free) * LOT_HELD) && !grim(s);
 }
 /** Ein Abenteuer beginnt: Danach halten alle anderen Fragen Abstand. */
 export function began(s: GameState, id: string): void { s.adventure = s.day; if (!s.tales?.includes(id)) (s.tales ??= []).push(id); asking(s); }

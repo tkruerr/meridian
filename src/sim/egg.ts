@@ -1,7 +1,7 @@
 // Ostereier suchen (nur Spieler): Rund um Ostern kommen die Kinder der Stadt in den Palastgarten. Vier Eier sind versteckt, und jedes leere Versteck
 // verrät, wie viele Schritte es bis zum nächsten Ei sind. Je weniger Fehlgriffe, desto mehr Lohn. Einmal im Jahr, ohne Zufallsstrom.
 
-import { ASK_GAPS, asking, grim, rate } from './pace';
+import { ASK_GAPS, asking, festive, grim, rate } from './pace';
 import { addStab } from './realm';
 import { enemiesOf } from './state';
 import type { GameState } from './types';
@@ -38,6 +38,6 @@ export function eggGo(s: GameState, cell: number): boolean {
 export function eggStep(s: GameState): void {
   const p = s.player;
   if (s.egg) { if (!eggOpen(s) || s.day > s.egg.until) delete s.egg; return; }
-  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.eggNext ?? EGG_FIRST) || !eggSeason(s) || grim(s) || (s.asked !== undefined && s.day - s.asked < ASK_GAPS[rate(s)] * 0.5) || enemiesOf(s, p).length || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage || s.blaze || s.band || s.fake || s.rat || s.lion || s.shred || s.coon || s.boat || s.cogs || s.dog || s.sock || s.lamp || s.quest || s.sweep || s.coin || s.veil || s.glyph || s.raft || s.quiz || s.four || s.floe || s.still || s.span || s.curl || s.coup?.night) return;
+  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.eggNext ?? EGG_FIRST) || !eggSeason(s) || !festive(s, 'egg') || grim(s) || (s.asked !== undefined && s.day - s.asked < ASK_GAPS[rate(s)] * 0.5) || enemiesOf(s, p).length || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage || s.blaze || s.band || s.fake || s.rat || s.lion || s.shred || s.coon || s.boat || s.cogs || s.dog || s.sock || s.lamp || s.quest || s.sweep || s.coin || s.veil || s.glyph || s.raft || s.quiz || s.four || s.floe || s.still || s.span || s.curl || s.coup?.night) return;
   openEgg(s);
 }

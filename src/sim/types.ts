@@ -488,6 +488,7 @@ export type GameEvent =
   | { type: 'seek'; how: 'start' | 'done'; n?: number }
   | { type: 'morse'; how: 'start' | 'done'; n?: number }
   | { type: 'bike'; how: 'start' | 'done'; foe: number; n?: number }
+  | { type: 'sheep'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -547,6 +548,7 @@ export type GameEvent =
   | { type: 'cold'; how: ColdAct | Exclude<CrisisAct, 'none'> | 'case' | 'brink' | 'hot' | 'over' | 'thaw' | 'fall'; on: number; id?: ColdCase }
   | { type: 'doze'; foe: number }
   | { type: 'cabal'; how: 'start' | 'join' | 'gold' | 'warn' | 'leak' | 'off' | 'strike'; foe: number; n?: number }
+  | { type: 'trust'; how: 'up' | 'down'; v: number }
   | { type: 'fall'; how: 'start' | 'help' | 'free' | 'grab'; foe: number; n: number }
   | { type: 'giant'; how: 'start' | 'round' | 'last' | 'left' | 'join' | 'caught' | 'awe' | 'broke' | 'yield' | 'off' | 'war' | 'won' | 'over'; foe?: number; n?: number }
   | { type: 'gavel'; how: 'start' | 'won' | 'lost' | 'none'; lot: string; by?: number; gold?: number; share?: number }
@@ -705,6 +707,8 @@ export interface SeekJob { until: number; seed: number; round: number; ok: numbe
 export interface MorseJob { until: number; seed: number; round: number; pos: number; miss: number; oops: number }
 /** Das große Radrennen: Nachbar, Tempo je Abschnitt (bike.ts) */
 export interface BikeJob { until: number; foe: number; seed: number; paces: number[] }
+/** Schafe auf der Landebahn: Wiese, Beller darauf, geschaffte Wiesen und Umwege (sheep.ts) */
+export interface SheepJob { until: number; seed: number; round: number; barks: number[]; home: number; extra: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -851,6 +855,8 @@ export interface GameState {
   /** Ein Großreich ist zerbrochen (fall.ts): lands sind die neu erstandenen Länder; wartet bis until auf den Spieler. */
   fall?: { holder: number; lands: number[]; until: number };
   fallNext?: number;
+  /** Vertrauen im Volk (realm.ts): verschiebt, wohin sich die Stabilität bewegt. told = was zuletzt gemeldet wurde. */
+  trust?: { v: number; told: number };
   /** Bund der Nachbarn (giant.ts): men sind die eigens aufgestellten Armeen, next der Tag der nächsten Runde, last das Ultimatum, war der laufende Krieg. */
   giant?: { foes: number[]; round: number; next: number; men: number[]; cells: number; ask?: true; awe?: number; out?: number[]; last?: true; war?: true };
   giantDue?: true; // nach einem überstandenen Widersacher ist der Bund an der Reihe
@@ -948,6 +954,7 @@ export interface GameState {
   seek?: SeekJob; seekNext?: number; // Wo ist Oma? (seek.ts)
   morse?: MorseJob; morseNext?: number; // Blinkzeichen (morse.ts)
   bike?: BikeJob; bikeNext?: number; // Das große Radrennen (bike.ts)
+  sheep?: SheepJob; sheepNext?: number; // Schafe auf der Landebahn (sheep.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
