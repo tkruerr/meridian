@@ -2,6 +2,7 @@
 
 import {
   CAPITAL_LOOT,
+  LOOT_DAYS,
   CAPTURE_RADIUS,
   DEFEND_RADIUS,
   DAMAGE_RATE,
@@ -57,7 +58,8 @@ export function captureCell(s: GameState, cell: number, by: number): void {
   }
   const loser = s.countries[prev];
   if (loser.capital === cell) {
-    const loot = Math.max(0, loser.treasury * CAPITAL_LOOT);
+    // Ein gehorteter Staatsschatz macht den Eroberer reich, aber nicht für zehn Jahre sorgenfrei
+    const loot = Math.max(0, Math.min(loser.treasury * CAPITAL_LOOT, s.cities ? LOOT_DAYS * Math.max(0.05, s.stats[by].income) : Infinity));
     loser.treasury -= loot;
     s.countries[by].treasury += loot;
     if (loser.capitalName !== null) s.events.push({ type: 'capital', country: prev, by }); // nur die ursprüngliche Hauptstadt melden

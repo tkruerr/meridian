@@ -116,6 +116,7 @@ function shelter(s: GameState, id: number, from: number, foes: Cluster[]): numbe
  */
 /** Schwerpunkt „Heimat“: nur Eindringlinge schlagen und eigenes Kernland zurückholen. */
 export const HOME = -2;
+const DRAINED = 3; // so wenige Tage Einkommen in der Kasse: Armeen füllen sich kaum noch auf
 export function commandArmies(s: GameState, id: number, enemies: number[], p: AiParams, only?: (a: Army) => boolean, focus?: number): void {
   const c = s.countries[id], W = s.W;
   const isEnemy = new Set(enemies);
@@ -136,11 +137,15 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
   if (!own.length) return;
 
   // Reste gleicher Gattung am selben Ort zusammenlegen: das spart Führung und hält die Verbände stark
-  for (const x of only ? [] : own) {
-    if (x.a.battle || x.a.retreating || x.a.siege || x.a.strength > ARMY_SIZE * 0.6) continue;
-    const y = own.find((o) => o !== x && !o.a.battle && !o.a.retreating && !o.a.siege && (o.a.kind ?? 'inf') === (x.a.kind ?? 'inf') && !o.a.merc === !x.a.merc &&
-      o.a.strength + x.a.strength <= ARMY_SIZE * 1.1 && cellDistance(o.cell, x.cell, W) <= 2);
-    if (y && mergeArmies(s, id, [x.a.id, y.a.id])) { own.splice(0, own.length, ...own.filter((o) => s.armies.includes(o.a)).map((o) => ({ ...o, pow: armyPower(s, o.a) }))); break; }
+  // Der Spieler behält seine Armeen, solange sie sich auffüllen können: ohne Gold oder Rekruten rücken nur Reste zusammen, die selbst vorrücken
+  const drained = c.treasury < DRAINED * Math.max(0.05, s.stats[id].income) || c.manpower < MIN_RECRUIT, weak = only ? 0.45 : 0.6;
+  for (const x of only && !drained ? [] : own) {
+    if (x.a.battle || x.a.retreating || x.a.siege || x.a.strength > ARMY_SIZE * weak || (only && (!x.a.auto || x.a.lore))) continue;
+    const y = own.find((o) => o !== x && (!only || (o.a.auto && !o.a.lore && o.a.strength <= ARMY_SIZE * weak)) && !o.a.battle && !o.a.retreating && !o.a.siege && (o.a.kind ?? 'inf') === (x.a.kind ?? 'inf') && !o.a.merc === !x.a.merc &&
+      o.a.strength + x.a.strength <= ARMY_SIZE * 1.1 && cellDistance(o.cell, x.cell, W) <= (only ? 2.5 : 2));
+    if (y && mergeArmies(s, id, [x.a.id, y.a.id])) {
+      if (only) s.events.push({ type: 'regroup', owner: id });
+      own.splice(0, own.length, ...own.filter((o) => s.armies.includes(o.a)).map((o) => ({ ...o, pow: armyPower(s, o.a) }))); break; }
   }
 
   let paths = only ? PATHS_PLAYER : PATHS + Math.ceil(Math.max(0, s.stats[id].armies - PATHS_ARMIES) / PATHS_PER), far = 1;
@@ -180,7 +185,7 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
     if (a.cut) { if (a.next < 0 && (a.wait ?? 0) <= s.day && !breakout(s, a)) a.wait = s.day + 10; continue; }
     if ((a.wait ?? 0) > s.day) continue;
     const homeCell = s.owner[x.cell] === id && isCore(s, x.cell, id);
-    if (a.morale < p.restMorale || (a.strength < ARMY_SIZE * p.restStrength && c.manpower > MIN_RECRUIT)) {
+    if (a.morale < p.restMorale || (a.strength < ARMY_SIZE * p.restStrength && !drained)) {
       if (!homeCell) { const t = shelter(s, id, x.cell, clusters); if (t >= 0) send(a, t); }
       continue;
     }

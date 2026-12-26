@@ -37,20 +37,20 @@ export function growMine(s: GameState, p: number, r: Res): boolean {
   return true;
 }
 
-export const MINE_EVERY = 30, MINE_FREE = 4; // alle 30 Tage, solange weltweit weniger Einheiten frei sind
+export const MINE_EVERY = 30, MINE_FREE = 4, MINE_WANT = 5; // alle 30 Tage, solange weltweit weniger Einheiten frei sind; je so viele Länder in Not eines mehr
 /** Weltmarkt: Wird ein Rohstoff überall knapp, erschließen andere Länder nach und nach mehr davon. Sonst verkauft bald niemand mehr. */
 export function mineStep(s: GameState): void {
   if (!s.deposits?.length || s.day % MINE_EVERY !== 20) return;
   let grown = false;
   for (const r of [0, 1, 2] as Res[]) {
-    let free = 0;
-    for (const c of s.countries) if (c.alive && c.id !== s.player) free += Math.max(0, surplus(s, c.id, r));
-    if (free >= MINE_FREE) continue;
+    let free = 0, short = 0;
+    for (const c of s.countries) if (c.alive && c.id !== s.player) { const v = surplus(s, c.id, r); if (v > 0) free += v; else if (v < 0) short++; }
+    if (free >= MINE_FREE && short <= 2 * free) continue;
     const n = new Map<number, number>();
     for (const [x, cell] of s.deposits) if (x === r && s.owner[cell] !== NONE && s.owner[cell] !== s.player) n.set(cell, (n.get(cell) ?? 0) + 1);
     // Zuerst dort, wo am wenigsten ausgebaut ist und am ehesten etwas zum Verkaufen übrig bleibt
-    const best = [...n].filter(([, k]) => k < MINE_MAX).sort((a, b) => a[1] - b[1] || surplus(s, s.owner[b[0]], r) - surplus(s, s.owner[a[0]], r) || a[0] - b[0])[0];
-    if (best) { s.deposits.push([r, best[0]]); grown = true; }
+    const best = [...n].filter(([, k]) => k < MINE_MAX).sort((a, b) => a[1] - b[1] || surplus(s, s.owner[b[0]], r) - surplus(s, s.owner[a[0]], r) || a[0] - b[0]).slice(0, 1 + Math.floor(short / MINE_WANT));
+    for (const [cell] of best) { s.deposits.push([r, cell]); grown = true; }
   }
   if (grown) updateStats(s);
 }

@@ -646,6 +646,7 @@ export const deFront = {
   tech_x_market: 'Kluges Geld', xt_x_market: 'Ein Rechner lenkt den Markt. Nicht jeder profitiert.', tech_x_deep: 'Tiefseebergbau', xt_x_deep: 'Schätze vom Meeresgrund für den Welthandel.', tech_x_wire: 'Strom ohne Verlust', xt_x_wire: 'Leitungen, die keine Energie verschwenden.', tech_x_print: 'Gedruckte Häuser', xt_x_print: 'Ein Haus an einem Tag.', tech_x_gravity: 'Schwebebahn', xt_x_gravity: 'Züge ohne Räder, schneller als der Schall.',
   tech_x_genes: 'Medizin nach Maß', xt_x_genes: 'Kaum jemand wird noch krank. Es gibt Streit über die Grenzen.', tech_x_mind: 'Denkhelfer', xt_x_mind: 'Ein Helfer im Kopf jedes Forschers.', tech_x_rain: 'Regenmacher', xt_x_rain: 'Regen, wann das Feld ihn braucht.', tech_x_tongue: 'Weltsprache', xt_x_tongue: 'Jeder versteht jeden, sofort.', tech_x_calm: 'Vier-Tage-Woche', xt_x_calm: 'Maschinen arbeiten, Menschen leben.',
   kc_far: '{{p}} % deines Heeres stehen weit weg und brauchen etwa {{n}} Tage bis zur Front.',
+  ev_regroup: 'Ohne Nachschub legen zwei geschwächte Armeen zusammen',
 };
 
 export const enFront: typeof deFront = {
@@ -1289,4 +1290,5 @@ export const enFront: typeof deFront = {
   tech_x_market: 'Smart money', xt_x_market: 'A computer steers the market. Not everybody gains.', tech_x_deep: 'Deep sea mining', xt_x_deep: 'Treasures from the sea floor for world trade.', tech_x_wire: 'Lossless power', xt_x_wire: 'Lines that waste no energy.', tech_x_print: 'Printed houses', xt_x_print: 'A house in a day.', tech_x_gravity: 'Hover train', xt_x_gravity: 'Trains without wheels, faster than sound.',
   tech_x_genes: 'Tailored medicine', xt_x_genes: 'Hardly anyone falls ill. People argue about the limits.', tech_x_mind: 'Mind helper', xt_x_mind: 'A helper in the head of every scientist.', tech_x_rain: 'Rainmaker', xt_x_rain: 'Rain whenever the field needs it.', tech_x_tongue: 'World language', xt_x_tongue: 'Everyone understands everyone, at once.', tech_x_calm: 'Four-day week', xt_x_calm: 'Machines work, people live.',
   kc_far: '{{p}}% of your army is far away and needs about {{n}} days to reach the front.',
+  ev_regroup: 'Without supplies, two weakened armies join forces',
 };
