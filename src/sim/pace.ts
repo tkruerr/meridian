@@ -2,6 +2,7 @@
 // Spieler wird vermerkt; alles, was warten kann, hält danach Abstand, und nach langer Stille kommt die nächste früher.
 
 import { CAPTURE_DAYS } from './capture';
+import { homeShare } from './need';
 import type { GameEvent, GameState } from './types';
 
 /** Tage Ruhe nach einer Frage und ab wann es zu still ist, je nach Wunsch des Spielers: selten, normal, oft. */
@@ -68,9 +69,12 @@ export const quiet = (s: GameState): boolean => s.asked === undefined || s.day -
 export const idle = (s: GameState): boolean => s.day - (s.asked ?? 0) >= ASK_IDLES[rate(s)];
 /** Kleine Abenteuer (Elfmeterschießen, Waldbrand, Maulwurf …) haben ihren eigenen Takt: Sonst kämen ihnen Entscheidungen immer zuvor. */
 export const ADV_GAPS = [110, 60, 40] as const, ADV_AGAIN = 45;
+/** Steht der Feind im eigenen Land, ist niemandem nach Socken und Seifenkisten: So viel vom Kernland muss im Krieg noch frei sein. */
+export const GRIM_SHARE = 0.93;
+export const grim = (s: GameState): boolean => s.player >= 0 && s.wars.some((w) => w.a === s.player || w.b === s.player) && homeShare(s) < GRIM_SHARE;
 /** Darf Abenteuer id jetzt beginnen? Sie warten nach einer Frage etwas kürzer als alles andere, sonst sind Karten jedes Mal schneller. Was der
  *  Spieler schon kennt, wartet länger: So kommt zuerst, was er noch nie gesehen hat. */
-export const adventure = (s: GameState, id: string): boolean => (s.asked === undefined || s.day - s.asked >= ASK_GAPS[rate(s)] * 0.7) && !s.events.some((e) => e.type === 'guest' && e.how === 'start') && s.day - (s.adventure ?? -15) >= ADV_GAPS[rate(s)] + (s.tales?.includes(id) ? ADV_AGAIN : 0);
+export const adventure = (s: GameState, id: string): boolean => (s.asked === undefined || s.day - s.asked >= ASK_GAPS[rate(s)] * 0.7) && !s.events.some((e) => e.type === 'guest' && e.how === 'start') && s.day - (s.adventure ?? -15) >= ADV_GAPS[rate(s)] + (s.tales?.includes(id) ? ADV_AGAIN : 0) && !grim(s);
 /** Ein Abenteuer beginnt: Danach halten alle anderen Fragen Abstand. */
 export function began(s: GameState, id: string): void { s.adventure = s.day; if (!s.tales?.includes(id)) (s.tales ??= []).push(id); asking(s); }
 /** Sofort vermerken, dass heute gefragt wird: paceStep läuft erst später, und bis dahin käme womöglich eine zweite Frage dazu. */
