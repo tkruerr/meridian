@@ -151,3 +151,4 @@ export * from './coalition';
 export * from './finale';
 export * from './corridor';
 export * from './feud';
+export * from './proxy';
