@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-wendepunkte",
+    "date": "2026-12-26",
+    "image": "winter",
+    "title": {
+      "de": "Mehr Wendepunkte als Szene",
+      "en": "More turning points as scenes"
+    },
+    "text": {
+      "de": "Versöhnung mit einem Widersacher, ein abgeworbener Helfer, die Welt am Abgrund, das Ende eines Blocks, ein verratener Plan und eine abgefangene Atomrakete haben jetzt eigene kurze Szenen.",
+      "en": "Making peace with an adversary, a friend bought off, the world on the brink, the end of a bloc, a leaked plan and an intercepted nuclear missile now have short scenes of their own."
+    }
+  },
+  {
     "id": "2026-12-26-tempo",
     "date": "2026-12-26",
     "image": "dawn",
