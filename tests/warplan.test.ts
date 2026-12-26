@@ -3,7 +3,10 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, atWar, createGame, loadGame, PREPS, saveGame, type GameState, type PrepId } from '../src/sim';
-import { loosest, schemeFx, schemeStep, SCHEME_EDGE, SCHEME_FIGHT, SCHEME_SPAN } from '../src/sim/warplan';
+import { TARGET_ODDS } from '../src/sim/advice';
+import { power, resistance } from '../src/sim/ai-diplomacy';
+import { FRIEND_OUT, warJoiners } from '../src/sim/diplomacy';
+import { prepCost, shielded, loosest, schemeFx, schemeStep, SCHEME_EDGE, SCHEME_FIGHT, SCHEME_SPAN } from '../src/sim/warplan';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(read('modern'), read('modern-extras'));
@@ -61,4 +64,36 @@ it('Ein gekaufter Helfer bleibt dem Krieg fern', () => {
   expect(applyCommand(s, p, { t: 'declareWar', target: foe })).toBe(true);
   expect(atWar(s, p, foe)).toBe(true);
   expect(atWar(s, p, helper)).toBe(false);
+});
+it('Mehrere Helfer lassen sich einzeln fernhalten, Freunde bleiben von selbst draußen', () => {
+  const { s, p, foe } = start('CZE'), id = (t: string) => s.countries.findIndex((c) => c.tag === t), [a, b, c] = [id('ESP'), id('ITA'), id('PRT')];
+  s.alliances = [a, b, c].map((x) => ({ a: foe, b: x, since: 0 }) as GameState['alliances'][number]);
+  s.guarantees = [];
+  s.relations[c * s.countries.length + p] = s.relations[p * s.countries.length + c] = FRIEND_OUT;
+  expect(warJoiners(s, p, foe).sort()).toEqual([a, b].sort());
+  const before = resistance(s, p, foe);
+  applyCommand(s, p, { t: 'scheme', foe });
+  expect(applyCommand(s, p, { t: 'prep', id: 'isolate', who: c })).toBe(false);
+  for (const who of [b, a]) {
+    const gold = s.countries[p].treasury, cost = prepCost(s, 'isolate', who);
+    s.scheme!.sus = 0;
+    expect(applyCommand(s, p, { t: 'prep', id: 'isolate', who })).toBe(true);
+    expect(s.countries[p].treasury).toBeCloseTo(gold - cost);
+    run(s, PREPS.isolate.days);
+  }
+  expect(s.scheme!.kept).toEqual([b, a]);
+  expect(resistance(s, p, foe)).toBeLessThan(before);
+  expect(applyCommand(s, p, { t: 'declareWar', target: foe })).toBe(true);
+  for (const x of [a, b, c]) expect(atWar(s, p, x)).toBe(false);
+});
+it('Der Berater nennt das Land, das ohne seine Helfer schlagbar wäre', () => {
+  const { s, p, foe } = start('CZE'), helper = s.countries.findIndex((c) => c.tag === 'FR1');
+  s.alliances = s.stats[p].neighbors.map((n) => ({ a: n, b: helper, since: 0 }) as GameState['alliances'][number]).filter((x) => x.a !== helper);
+  s.guarantees = []; s.truces = []; s.leagues = [];
+  const x = shielded(s)!;
+  expect(x.helpers).toEqual([helper]);
+  expect(power(s, p)).toBeGreaterThan(TARGET_ODDS * power(s, x.c));
+  expect(foe).toBeGreaterThan(-1);
+  s.countries[p].treasury = 0;
+  expect(shielded(s)).toBeNull();
 });

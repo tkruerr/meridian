@@ -274,7 +274,7 @@ export type Command =
   | { t: 'scheme'; foe: number }
   | { t: 'mate'; act: 'ask'; target: number; deal: MateDeal }
   | { t: 'mate'; act: MateAct }
-  | { t: 'prep'; id: PrepId | 'drop' }
+  | { t: 'prep'; id: PrepId | 'drop'; who?: number }
   | { t: 'deputy'; area: DeputyArea; on: boolean }
   | { t: 'space'; act: SpaceAct }
   | { t: 'firm'; act: FirmAct; v?: number }
@@ -388,7 +388,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'bar': return who === s.player && barStrait(s, cmd.id, cmd.on, cmd.yes);
     case 'mate': return who === s.player && (cmd.act === 'ask' ? askMate(s, cmd.target, cmd.deal) : settleMate(s, cmd.act));
     case 'scheme': return who === s.player && startScheme(s, cmd.foe);
-    case 'prep': return who === s.player && (cmd.id === 'drop' ? dropScheme(s) : prepGo(s, cmd.id));
+    case 'prep': return who === s.player && (cmd.id === 'drop' ? dropScheme(s) : prepGo(s, cmd.id, cmd.who));
     case 'deputy': return who === s.player && setDeputy(s, cmd.area, cmd.on);
     case 'space': return who === s.player && meetSpace(s, cmd.act);
     case 'firm': return who === s.player && meetFirm(s, cmd.act, cmd.v);

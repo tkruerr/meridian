@@ -52,6 +52,19 @@
     }
   },
   {
+    "id": "2026-12-26-helfer",
+    "date": "2026-12-26",
+    "image": "shield",
+    "title": {
+      "de": "Bündnisse aufbrechen, bevor der Krieg beginnt",
+      "en": "Break up alliances before the war starts"
+    },
+    "text": {
+      "de": "Dein Nachbar ist schwach, aber drei Freunde helfen ihm? Im geheimen Kriegsplan siehst du jetzt jeden Helfer mit seiner Stärke und hältst bis zu vier von ihnen einzeln mit Gold fern. Länder, die dich sehr schätzen, bleiben von selbst draußen. Dein Berater sagt dir, bei wem sich das lohnt. Und dein Außenminister gibt kein Land mehr ab, solange du klar stärker bist.",
+      "en": "Your neighbour is weak, but three friends help them? The secret war plan now shows every helper and their strength, and lets you keep up to four of them out with gold, one by one. Countries that value you highly stay out by themselves. Your adviser tells you where this pays off. And your foreign minister no longer gives up land while you are clearly stronger."
+    }
+  },
+  {
     "id": "2026-12-26-eingeschlossen",
     "date": "2026-12-26",
     "image": "land",

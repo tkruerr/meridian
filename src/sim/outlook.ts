@@ -1,7 +1,7 @@
 // Kriegsrat: Wie steht ein Angriff, bevor er beginnt? Die Aussichten sind an 87 Probekriegen geeicht (tools/council.test.ts):
 // Es zählt die eigene Stärke gegen den Gegner samt allen, die ihm beistehen.
 
-import { defensePower, power } from './ai-diplomacy';
+import { power, resistance } from './ai-diplomacy';
 import { THREAT_WAR } from './balance';
 import { bestTarget } from './advice';
 import { isReconquest, linked, relation, warJoiners } from './diplomacy';
@@ -16,7 +16,7 @@ export const REAR_ODDS = 1.5; // so viel stärker macht einen Nachbarn im Rücke
 export interface Outlook { odds: number; level: number; win: number; lose: number; mine: number; theirs: number; helpers: number[]; mate: number; rear: number; days: number; anger: number; easier: number; calm: number; land: number; threat: number }
 export function warOutlook(s: GameState, foe: number): Outlook {
   const p = s.player, st = s.stats[p], k = s.countries[p], mate = s.mate && s.mate.on === undefined && s.mate.foe === foe ? s.mate.c : -1;
-  const mine = power(s, p) + (mate >= 0 ? power(s, mate) : 0), theirs = Math.max(1, defensePower(s, foe)), odds = mine / theirs;
+  const mine = power(s, p) + (mate >= 0 ? power(s, mate) : 0), theirs = Math.max(1, resistance(s, p, foe)), odds = mine / theirs;
   const level = OUTLOOK.findIndex((x) => odds >= x.from), helpers = warJoiners(s, p, foe);
   let rear = -1;
   for (const n of st.neighbors) if (n !== foe && n !== mate && s.countries[n].alive && !helpers.includes(n) && !linked(s, p, n) && !hasTruce(s, p, n) && relation(s, p, n) < 0 && power(s, n) >= REAR_ODDS * power(s, p) && (rear < 0 || power(s, n) > power(s, rear))) rear = n;

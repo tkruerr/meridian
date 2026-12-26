@@ -1,7 +1,7 @@
 // Konkrete Vorschläge für „Lage“: welcher Ausbau in welcher Stadt, welches Abkommen mit wem.
 
 import { canDeclareWar } from './actions';
-import { defensePower, power } from './ai-diplomacy';
+import { defensePower, power, resistance } from './ai-diplomacy';
 import { ARMY_SIZE, THREAT_WAR } from './balance';
 import { MAX_LEVEL, buildBlock, buildCost, citiesOf } from './cities';
 import { allianceAnswer, allied, canAlly, linked, warJoiners } from './diplomacy';
@@ -40,7 +40,7 @@ export function bestTarget(s: GameState, p: number): { c: number; odds: number; 
   for (const c of s.stats[p].neighbors) {
     const k = s.countries[c];
     if (!k.alive || !canDeclareWar(s, p, c) || allied(s, p, c) || k.overlord === p) continue;
-    const odds = mine / Math.max(1, defensePower(s, c));
+    const odds = mine / Math.max(1, resistance(s, p, c));
     if (odds < TARGET_ODDS) continue;
     // Was die Welt nicht hinnimmt, ist kein Gewinn: Danach greift eine Koalition an
     const fair = s.cities ? Math.min(1, calmCells(s, p, THREAT_WAR) / Math.max(1, takeable(s, p, c))) : 1;
