@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-26-tempo",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Früher mitten im Geschehen",
+      "en": "In the thick of it sooner"
+    },
+    "text": {
+      "de": "Schon in der dritten Woche klopft der erste Gast an deine Tür. Szenen zum Mitspielen kommen jetzt dichter als solche zum Zuschauen, damit deine Entscheidungen seltener nur als Karte erscheinen.",
+      "en": "The first visitor now knocks on your door in week three. Scenes you play come more often than scenes you only watch, so your decisions appear as a plain card less often."
+    }
+  },
+  {
+    "id": "2026-12-26-gaeste",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Mehr Gäste, die du wiedersiehst",
+      "en": "More visitors you will meet again"
+    },
+    "text": {
+      "de": "Acht weitere Menschen kommen in die Sprechstunde, manche nur, wenn es zur Lage passt: im Krieg die Familie eines Soldaten, bei Unruhe Leute vom Werkstor, nach Eroberungen das Rathaus der Stadt. Unter Staat, Ansehen siehst du, wen du empfangen hast, was du geantwortet hast und was daraus geworden ist.",
+      "en": "Eight more people come to see you, some only when it fits the situation: a soldier's family in wartime, workers from the factory gate in times of unrest, the town hall of a city you conquered. Under State, Reputation you can see whom you received, what you answered and what became of it."
+    }
+  },
+  {
+    "id": "2026-12-26-sprechstunde",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Besuch in der Sprechstunde",
+      "en": "Visitors at your door"
+    },
+    "text": {
+      "de": "In ruhigen Zeiten klopft es jetzt an deiner Tür: Menschen aus deinem Land kommen mit einem Anliegen, vom geplatzten Backofen bis zum Brief eines Kindes. Du wählst eine von drei Antworten, und Monate später erfährst du, was daraus geworden ist. Außerdem bekommen dein Beiname, das Ziel des nationalen Wegs, Weltkonzerne, Pleiten, fertige Handelsrouten und befreite Länder eigene kurze Szenen.",
+      "en": "In quiet times there is now a knock at your door: people from your country come with a request, from a burst oven to a child's letter. You pick one of three answers, and months later you find out what became of it. Your nickname, the goal of your national path, global companies, bankruptcies, finished trade routes and freed countries also get short scenes of their own."
+    }
+  },
+  {
     "id": "2026-12-26-augenblicke",
     "date": "2026-12-26",
     "image": "city",

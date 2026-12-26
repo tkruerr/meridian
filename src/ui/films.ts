@@ -2,21 +2,23 @@
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
 import {
-  leagueOf, sagaOpen, sagaProgress, mottoOpen, MOTTOS, MOTTO_FX, type MottoId,
+  guestBlock, guestEffect, guestGood, guestOpen, leagueOf, sagaOpen, sagaProgress, mottoOpen, MOTTOS, MOTTO_FX, type MottoId,
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, RESERVE_MORALE, reserveCost, reserveMen, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdBlock, sdFights, sdSeen, SECRET_REL,
   speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
-  type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
+  type GuestId, type GuestPick, type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
 import type { SceneKind } from '../render/scenes';
 import type { Beat, Film, Pick } from './cinema';
 import { castHtml } from './cast';
 import type { Face, Home, Shot } from './filmset';
+import { firmName } from './firm';
 import { flagHtml } from './flags';
 import { beachName } from './beach';
 import { battlePlace } from './clash';
 import { lang, t } from './i18n';
+import { loreName } from './legend';
 import { needText } from './third';
 import { effectText, fxText, motionName, type WinCtx } from './windows';
 import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
@@ -358,6 +360,29 @@ export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   yield { shot, chap, who, talk: true, title: t(`dl${how}_${d.kind}`, v), text: [t(how === 2 ? 'fq_third' : `fq_ok_${voice}${1 + (hashName(d.kind + how + s.day) % 6)}`), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
 })(), true);
 
+// ---------- Sprechstunde ----------
+/** Bild und Auftreten je Gast; ohne Auftreten kommt nur Post. */
+export const GUEST_LOOK: Record<GuestId, [string, string]> = { baker: ['bread', 'people'], inventor: ['exo', 'science'], child: ['letters', ''], veteran: ['medal', 'attack'], farmer: ['farm', 'people'], teacher: ['school', 'science'], youth: ['youth', 'people'], doctor: ['health', 'science'], rich: ['bribe', 'trade'], bridge: ['bridge', 'people'], front: ['march', 'people'], mayor: ['crowd', 'trade'], strike: ['picket', 'people'], fisher: ['trawler', 'people'], ruins: ['relic', 'science'], club: ['stadium', 'people'], stars: ['telescope', 'science'], hacker: ['hacker', 'science'] };
+export const guestText = (o: { s: () => GameState; fmt: (v: number) => string }, i: GuestPick): string => { const s = o.s(), p = s.stats[s.player]; return effectText(guestEffect(s, i), p.income, p.manpowerCap, o.fmt) || t('gu_none'); };
+export const guestFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), g = s.guest; if (!g || !guestOpen(s)) return;
+  const [kind, trait] = GUEST_LOOK[g.id], back = g.back, chap = t('gu_place', { date: o.date() }), good = back === undefined || guestGood(g.id, back), who: Beat['who'] = { name: g.name, sub: t('gu_w_' + g.id) };
+  const shot = (mood: number): Shot => (trait ? { k: 'visit', own: land(s, s.player), face: { name: g.name, trait, level: 3 }, kind, mood } : { k: 'topic', kind });
+  if (fresh) yield { shot: trait ? shot(0) : { k: 'topic', kind }, chap, title: trait ? t(back === undefined ? 'gu_t' : 'gu_t2', { n: g.name }) : t('gu_w_' + g.id), text: t(!trait ? 'gu_post' : back === undefined ? 'gu_in' : 'gu_again') };
+  if (s.guest !== g) return;
+  if (back !== undefined) {
+    const text = t(`gu_b${'abc'[back]}_${g.id}`), sub = guestText(o, 0);
+    yield { shot: shot(good ? 0.7 : -0.5), chap, who, talk: true, text, sound: good ? 'cheer' : undefined };
+    yield { shot: shot(good ? 0.7 : -0.5), chap, text, picks: [{ icon: 'Check', label: t('gu_ok'), sub, go: () => o.run({ t: 'guest', pick: 0 }) }] };
+    return;
+  }
+  const say = t('gu_q_' + g.id), subs = ([0, 1, 2] as const).map((i) => guestText(o, i)); let done = -1;
+  yield { shot: shot(-0.2), chap, who, talk: true, text: say };
+  yield { shot: shot(-0.2), chap, text: say, picks: ([0, 1, 2] as const).map((i): Pick => ({ icon: GUEST_ICON[i], cls: i === 2 ? 'quiet' : '', label: t(`gu_${'abc'[i]}_${g.id}`), sub: subs[i], off: !!guestBlock(s, i), go: () => { done = i; o.run({ t: 'guest', pick: i }); } })) };
+  if (done >= 0) yield { shot: shot([0.8, 0.4, -0.6][done]), chap, who: trait ? who : undefined, talk: true, text: t(`gu_r${'abc'[done]}_${g.id}`), hint: { face: '', text: `${subs[done]}. ${t('gu_later')}.` } };
+})(), true);
+export const GUEST_ICON = ['Check', 'Handshake', 'X'] as const;
+
 // ---------- Kurze Filme zu großen Augenblicken ----------
 /** Kurzfilm zu einem Ereignis des Spielers, sonst null. */
 /** Bilder zu Weltereignissen. */
@@ -467,7 +492,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: globe(s, p, p, true), text: t('fe_er1'), ms: 4200 };
     yield { shot: { k: 'podium', host: land(s, p), crowd: 96, war: false }, title: e.what === 'legacy' ? t('bl_era', { id: t('er_' + e.id) }) : t('bl_title', { id: t('er_' + e.id) }), text: e.what === 'legacy' ? t('bl_eraText', { n: e.place }) : t('bl_titleText'), ms: 5600, sound: 'triumph' };
   })());
-  if (e.type === 'rival' && e.on && e.to === p) return reel((function* (): Script {
+  if (e.type === 'rival' && e.on && e.to === p && s.day > 30) return reel((function* (): Script {
     yield { shot: { k: 'podium', host: land(s, e.from), crowd: 70, war: true }, text: t('fe_ri1', { c: o.name(e.from) }), ms: 5000, sound: 'alarm' };
     yield { shot: globe(s, e.from, p), title: t('bl_rival', { c: o.name(e.from) }), text: t('bl_rivalText'), ms: 5800 };
   })());
@@ -489,6 +514,12 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'polar' && (e.how === 'lost' || e.how === 'fail')) return pair(pic('ice'), t('fv_polar_' + e.how, { c: o.name(e.foe) }), e.how === 'lost' ? globe(s, e.foe, e.foe, true) : { k: 'topic', kind: 'polar' }, t('bl_pl_' + e.how, { c: o.name(e.foe) }), t(`bl_pl_${e.how}_s`, { c: o.name(e.foe) }), 'loss');
   if (e.type === 'league' && e.phase === 'union' && e.by === p) return pair({ k: 'deal', host: land(s, p), guest: land(s, e.country) }, t('fv_union', { c: o.name(e.country) }), pic('parade'), t('bl_union', { c: o.name(e.country) }), t('bl_unionText'), 'triumph');
   if (e.type === 'league' && e.phase === 'found' && leagueOf(s, p) && leagueOf(s, p) === leagueOf(s, e.by)) return pair({ k: 'topic', kind: 'roundtable' }, t('fv_league'), pic('dawn'), t('lgName', { c: o.name(e.by) }), t('bl_league'), 'cheer');
+  if (e.type === 'fame') return pair({ k: 'topic', kind: 'headline' }, t('fv_fame' + e.lvl), stand(), t('fa_' + e.id), t('ev_fame' + e.lvl, { n: t('fa_' + e.id) }), 'cheer');
+  if (e.type === 'nation' && e.crown) return pair({ k: 'topic', kind: 'crown' }, t('fv_crown'), stand(), t('nw_' + e.id), t('fv_crown_s'), 'triumph');
+  if (e.type === 'firm' && (e.how === 'top' || e.how === 'bust') && e.kind && e.name) { const n = firmName({ kind: e.kind, name: e.name }); return pair({ k: 'topic', kind: e.how === 'top' ? 'bourse' : 'crash' }, t('fv_firm_' + e.how), { k: 'topic', kind: e.how === 'top' ? 'skycity' : 'broke' }, n, t('ev_fi_' + e.how, { f: n }) + '.', e.how === 'top' ? 'triumph' : 'loss'); }
+  if (e.type === 'road' && e.how === 'goal') return pair({ k: 'topic', kind: 'train' }, t('fv_road'), globe(s, p, e.c), t('fv_road_t'), t('ev_rd_goal', { c: o.name(e.c) }), 'triumph');
+  if (e.type === 'lore' && e.how === 'great') return pair({ k: 'topic', kind: 'march' }, t('fv_lore'), pic('parade'), loreName(s, e), t('fv_lore_s'), 'triumph');
+  if (e.type === 'freed' && e.by === p && s.countries[e.country].alive) return pair({ k: 'topic', kind: 'homecoming' }, t('fv_freed'), { k: 'podium', host: land(s, e.country), crowd: 98, war: false }, t('fv_freed_t', { c: o.name(e.country) }), t('fv_freed_s'), 'cheer');
   if (e.type === 'exile' && e.what === 'back') return reel((function* (): Script {
     yield { shot: { k: 'scene', kind: 'dawn' }, text: t('fx_back', { c: o.name(p) }), ms: 4200 };
     yield { shot: { k: 'podium', host: land(s, p), crowd: 100, war: false }, title: t('bl_back'), text: t('fx_back2'), ms: 5200, sound: 'cheer' };

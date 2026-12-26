@@ -122,6 +122,7 @@ import { startSpy } from './spy';
 import { lobby, propose, vote } from './council';
 import { setRule } from './vassal';
 import { takeChance } from './chance';
+import { guestSay } from './audience';
 import { speechSay, speechSkip } from './speech';
 import { summitAsk, summitInvite, summitLeave, summitSay } from './summit';
 import { settleClash } from './clash';
@@ -215,6 +216,7 @@ export type Command =
   | { t: 'summit'; act: 'leave' }
   | { t: 'speech'; act: 'say'; id: SpeechTone }
   | { t: 'speech'; act: 'skip' }
+  | { t: 'guest'; pick: 0 | 1 | 2 }
   | { t: 'cold'; act: ColdAct }
   | { t: 'brink'; act: CrisisAct }
   | { t: 'loom'; act: LoomAct }
@@ -361,6 +363,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'fire': return who === s.player && fire(s, cmd.post);
     case 'affair': return who === s.player && settleAffair(s, cmd.act);
     case 'clash': return who === s.player && settleClash(s, cmd.act);
+    case 'guest': return who === s.player && guestSay(s, cmd.pick);
     case 'speech': return who === s.player && (cmd.act === 'say' ? speechSay(s, cmd.id) : speechSkip(s));
     case 'summit': return who === s.player && (cmd.act === 'invite' ? summitInvite(s, cmd.target) : cmd.act === 'say' ? summitSay(s, cmd.id) : cmd.act === 'ask' ? summitAsk(s, cmd.id) : summitLeave(s));
     case 'brink': return who === s.player && meetCrisis(s, cmd.act);

@@ -1,0 +1,63 @@
+import { expect, it, vi } from 'vitest';
+import fs from 'node:fs';
+import { buildScenario } from '../src/data/scenario';
+import { applyCommand, createGame, GUEST_BACK, GUEST_DAYS, GUEST_FIRST, GUEST_IDS, GUESTS, guestStep, loadGame, saveGame, tick, type Command } from '../src/sim';
+import { topicArt } from '../src/ui/art';
+import { GUEST_LOOK, guestFilm, type Studio } from '../src/ui/films';
+import { initI18n } from '../src/ui/i18n';
+import { deGuest, enGuest } from '../src/ui/i18n-guest';
+
+vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
+vi.mock('../src/ui/flags', () => ({ flagHtml: () => '' }));
+const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
+const sc = buildScenario(rd('modern'), rd('modern-extras'));
+function game() {
+  const s = createGame(sc, 3), p = (s.player = s.countries.findIndex((c) => c.tag === 'DEU')), k = s.countries[p];
+  k.treasury = 5000;
+  return { s, p, k, run: (c: Command) => applyCommand(s, p, c) };
+}
+const next = (s: ReturnType<typeof game>['s']) => { for (let i = 0; i < 400 && !s.guest; i++) { s.day++; guestStep(s); } return s.guest!; };
+it('In ruhiger Zeit kommt Besuch, und Monate später meldet er sich wieder', () => {
+  const { s, k, run } = game();
+  s.day = GUEST_FIRST - 1; guestStep(s); expect(s.guest).toBeUndefined();
+  const g = next(s), day = s.day; expect(g.back).toBeUndefined(); expect(g.id).toBe('baker');
+  const gold = k.treasury; expect(run({ t: 'guest', pick: 0 })).toBe(true);
+  const cost = GUESTS[g.id].ask[0].gold ?? 0; expect(Math.sign(k.treasury - gold)).toBe(Math.sign(cost));
+  expect(s.guests!.due).toHaveLength(1);
+  const seen = [g.id]; let b = next(s);
+  while (b.back === undefined) { seen.push(b.id); run({ t: 'guest', pick: 2 }); b = next(s); }
+  expect([b.id, b.name, b.back]).toEqual([g.id, g.name, 0]);
+  expect(s.day).toBeGreaterThanOrEqual(day + GUEST_BACK);
+  expect(new Set(seen).size).toBe(seen.length);
+  expect(run({ t: 'guest', pick: 1 })).toBe(false);
+  expect(run({ t: 'guest', pick: 0 })).toBe(true);
+  expect(s.guests!.met![0]).toEqual({ id: g.id, name: g.name, pick: 0, done: true });
+  expect(s.guests!.met!.length).toBe(seen.length);
+});
+it('Ohne Gold keine teure Zusage; wer zu lange wartet, geht', () => {
+  const { s, k, run } = game();
+  s.guest = { id: 'baker', name: 'Falk', until: s.day + 3 }; s.guests = { next: 9999, seen: ['baker'], due: [] }; k.treasury = 0;
+  expect(run({ t: 'guest', pick: 0 })).toBe(false); expect(run({ t: 'guest', pick: 7 as 0 })).toBe(false);
+  s.day += GUEST_DAYS; guestStep(s); expect(s.guest).toBeUndefined(); expect(s.guests.due).toHaveLength(0);
+  // Ein Wiedersehen verfällt nicht, die Folge kommt trotzdem
+  s.guest = { id: 'farmer', name: 'Falk', back: 0, until: s.day }; guestStep(s); expect(k.treasury).toBeGreaterThan(0);
+});
+it('Der Besuch übersteht Speichern und Laden; ohne Spieler kommt niemand', () => {
+  const { s } = game(); next(s); expect(loadGame(saveGame(s)).guest).toEqual(s.guest);
+  const w = createGame(sc, 3); w.day = 200; tick(w); expect(w.guest ?? w.guests).toBeUndefined();
+});
+it('Jeder Besuch läuft als Szene, mit Text und Bild in beiden Sprachen', () => {
+  initI18n(); const { s, run } = game(), o: Studio = { s: () => s, name: (c) => s.countries[c].tag, run, fmt: String, date: () => '1.1.', warScene: () => 'land' };
+  const vars = (x: string) => [...x.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
+  for (const k of Object.keys(deGuest) as (keyof typeof deGuest)[]) expect([k, vars(enGuest[k])]).toEqual([k, vars(deGuest[k])]);
+  s.guests = { next: 99999, seen: [], due: [] };
+  for (const id of GUEST_IDS) {
+    expect(topicArt(GUEST_LOOK[id][0])).toBeTruthy();
+    for (const back of [undefined, 0, 1, 2] as const) for (const pick of back === undefined ? [0, 1, 2] : [0]) {
+      s.countries[s.player].treasury = 5000; s.guest = { id, name: 'Falk', back, until: s.day + 9 };
+      const f = guestFilm(o, true); let n = 0;
+      for (let b = f.next(); b; b = f.next()) { n++; for (const x of [b.text, b.title, b.hint?.text, ...(b.picks ?? []).flatMap((q) => [q.label, q.sub])]) if (x) expect(x).not.toMatch(/gu_|\{\{|NaN|undefined/); b.picks?.[pick].go(); }
+      expect(n).toBe(back === undefined ? 4 : 3); expect(s.guest).toBeUndefined();
+    }
+  }
+});
