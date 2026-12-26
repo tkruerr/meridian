@@ -8,8 +8,21 @@
       "en": "Your decisions become scenes"
     },
     "text": {
-      "de": "Streik, Erdbeben, ein Angebot aus dem Nachbarland: Mara, Emil und Otto berichten dir jetzt im Vollbild, du entscheidest, und sie sagen dir, was daraus wird. Das gilt auch für Gelegenheiten, Agenten, Geleitzüge, Handelssperren, den Börsenrausch und den Winterkrieg. Höchstens eine solche Szene pro Minute, sonst erscheint wie bisher die Karte.",
-      "en": "A strike, an earthquake, an offer from next door: Mara, Emil and Otto now report to you in full screen, you decide, and they tell you what happens next. The same goes for opportunities, agents, convoys, trade embargoes, market fever and winter war. You get at most one such scene a minute; otherwise the card appears as before."
+      "de": "Streik, Erdbeben, ein Angebot aus dem Nachbarland: Mara, Emil und Otto berichten dir jetzt im Vollbild, du entscheidest, und sie sagen dir, was daraus wird. Das gilt auch für Gelegenheiten, Agenten, Geleitzüge, Handelssperren, den Börsenrausch und den Winterkrieg. Zum Jahreswechsel gibt es Feuerwerk, einen Rückblick auf dein Jahr und die Wahl der neuen Losung. Höchstens eine solche Szene pro Minute, sonst erscheint wie bisher die Karte.",
+      "en": "A strike, an earthquake, an offer from next door: Mara, Emil and Otto now report to you in full screen, you decide, and they tell you what happens next. The same goes for opportunities, agents, convoys, trade embargoes, market fever and winter war. At New Year there are fireworks, a look back at your year and the choice of a new motto. You get at most one such scene a minute; otherwise the card appears as before."
+    }
+  },
+  {
+    "id": "2026-12-26-eingeschlossen",
+    "date": "2026-12-26",
+    "image": "land",
+    "title": {
+      "de": "Eingeschlossene Armeen kommen wieder frei",
+      "en": "Enclosed armies can get out again"
+    },
+    "text": {
+      "de": "Lag deine Hauptstadt nach einem Frieden mitten in fremdem Gebiet, saßen dort alle Armeen fest, auch die neu aufgestellten. Jetzt lassen die Nachbarn eingeschlossene Truppen durchziehen, und du bekommst eine Meldung. Armeen auf Automatik kehren nach einem Krieg in der Ferne außerdem von allein heim. Das freie Geleit gilt auch für alle anderen Länder und in deinem laufenden Spiel.",
+      "en": "If a peace left your capital surrounded by foreign land, every army there was stuck, including new ones. Neighbours now let enclosed troops march through, and you get a message. Armies on automatic also return home by themselves after a distant war. Safe passage also applies to all other countries and to your current game."
     }
   },
   {

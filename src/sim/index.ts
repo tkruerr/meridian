@@ -148,3 +148,4 @@ export * from './arm';
 export * from './restraint';
 export * from './coalition';
 export * from './finale';
+export * from './corridor';

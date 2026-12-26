@@ -56,8 +56,8 @@ function treatyHtml(c: WinCtx, on: number): string {
     <h4>${esc(t('trWant'))}</h4><div class="clauses">${opt.filter((x) => !isGive(x)).map(chip).join('')}</div>
     ${gives.length ? `<h4>${esc(t('trGive'))}</h4><div class="clauses">${gives.map(chip).join('')}</div>` : ''}<span class="seal">${c.icon('Star')}</span></div>
     ${stillEager(s, findWar(s, p, on)!, on) ? `<p class="hint">${esc(t('trEager', { c: c.name(on), d: EAGER_DAYS }))}</p>` : stillConfident(s, findWar(s, p, on)!, on) ? `<p class="hint">${esc(t('trSure', { c: c.name(on) }))}</p>` : ''}
-    <div class="row">${cmd(c, `${c.icon('Handshake')}${esc(t('trSend'))}`, { t: 'treaty', target: on, list: draft }, rest < 0, rest < 0 ? t('trNo', { v: -rest }) : t('trYes'))}${best && best.length && (best.length !== draft.length || best.some((x) => !draft.includes(x))) ? `<button data-a="harvest" data-v="${on}">${c.icon('Star')}${esc(t('trBest'))}</button>` : ''}</div>
-    <p class="hint ${rest < 0 ? 'bad' : 'good'}">${esc(rest < 0 ? t('trNo', { v: -rest }) : t(draft.length ? 'trYes' : 'trPlain'))}</p>`;
+    <div class="sign"><div class="row">${cmd(c, `${c.icon('Handshake')}${esc(t('trSend'))}`, { t: 'treaty', target: on, list: draft }, rest < 0, rest < 0 ? t('trNo', { v: -rest }) : t('trYes'))}${best && best.length && (best.length !== draft.length || best.some((x) => !draft.includes(x))) ? `<button data-a="harvest" data-v="${on}">${c.icon('Star')}${esc(t('trBest'))}</button>` : ''}</div>
+    <p class="hint ${rest < 0 ? 'bad' : 'good'}">${esc(rest < 0 ? t('trNo', { v: -rest }) : t(draft.length ? 'trYes' : 'trPlain'))}</p></div>`;
 }
 
 function ultimatumHtml(c: WinCtx, to: number): string {
@@ -114,7 +114,7 @@ export function offerMap(c: WinCtx, from: number): string { const d = offeredDea
 export function ultimatumCard(c: WinCtx): string {
   const { s, esc } = c, p = s.player, u = (s.ultimata ?? []).find((x) => x.to === p);
   if (!u) return '';
-  return `<div class="offer envoy threat" role="dialog">${topicHtml('of_ultimatum')}<b class="from">${flagHtml(s.countries[u.from], 'huge')}${esc(c.name(u.from))}</b><p>${esc(t('ulCard', { c: c.name(u.from), what: clauseText(c, u.from, p, u.what), date: c.fdate(u.until) }))}</p>${dealMap(c, u.from, p, [u.what])}${cmd(c, esc(t('ulGive')), { t: 'answerUltimatum', target: u.from, yes: true }, false, clauseTip(c, u.from, p, u.what))}${cmd(c, esc(t('ulRefuse')), { t: 'answerUltimatum', target: u.from, yes: false }, false, t('ulRefuseTip'))}</div>`;
+  return `<div class="offer envoy threat" role="dialog">${topicHtml('of_ultimatum')}<b class="from">${flagHtml(s.countries[u.from], 'huge')}Ultimatum: ${esc(c.name(u.from))}</b><p>${esc(t('ulCard', { c: c.name(u.from), what: clauseText(c, u.from, p, u.what), date: c.fdate(u.until) }))}</p>${dealMap(c, u.from, p, [u.what])}${cmd(c, esc(t('ulGive')), { t: 'answerUltimatum', target: u.from, yes: true }, false, clauseTip(c, u.from, p, u.what))}${cmd(c, esc(t('ulRefuse')), { t: 'answerUltimatum', target: u.from, yes: false }, false, t('ulRefuseTip'))}</div>`;
 }
 
 /** Liste aus dem Protokoll („treaty:<by>:<on>:klausel|klausel“) in der aktuellen Sprache. */

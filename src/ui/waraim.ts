@@ -15,7 +15,7 @@ const none = (c: WinCtx, foe: number, again: boolean) => `<button class="link" d
 
 export function warAimCard(c: WinCtx, foe: number): string {
   const old = aimOf(c.s, foe);
-  return `<div class="offer envoy waraim pics" role="dialog">${topicHtml('of_ultimatum')}<b class="from">${flagHtml(c.s.countries[foe], 'huge')}${c.esc(c.name(foe))}</b><p><strong>${c.esc(t(old ? 'waMore' : 'waTitle'))}</strong> ${c.esc(t(old ? 'waMoreText' : 'waText', { n: old?.credit ?? 0 }))}</p><div class="aims">${choices(c, foe)}</div>${none(c, foe, !!old)}</div>`;
+  return `<div class="offer envoy waraim pics" role="dialog">${topicHtml('of_ultimatum')}<b class="from">${flagHtml(c.s.countries[foe], 'huge')}${c.esc(t('waHead', { c: c.name(foe) }))}</b><p><strong>${c.esc(t(old ? 'waMore' : 'waTitle'))}</strong> ${c.esc(t(old ? 'waMoreText' : 'waText', { n: old?.credit ?? 0 }))}</p><div class="aims">${choices(c, foe)}</div>${none(c, foe, !!old)}</div>`;
 }
 const status = (c: WinCtx, x: WarAim): string => {
   const g = aimProgress(c.s, x);
