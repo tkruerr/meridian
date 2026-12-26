@@ -29,7 +29,7 @@ import { needText } from './third';
 import { effectText, fxText, motionName, type WinCtx } from './windows';
 import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
 import { OMEN_ICON, omenGoal } from './year';
-import { lineupOf, MOLE_ICON, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
+import { lineupOf, MOLE_ICON, personSpot, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
 import { BRIDGE_BEST, BRIDGE_ROWS, bridgeOpen, bridgePath } from '../sim/polar';
 import { badGap, gain } from './polar';
 import { FEAST_GUESTS, FEAST_STAB, FEAST_THREAT, feastCost, feastHits, feastOpen, wishOk } from '../sim/feast';
@@ -37,6 +37,9 @@ import { wishText, type FeastShot } from './feast';
 import { GRID_H, OUT_STAB, gridLit, outageCost, outageMax, outageOpen } from '../sim/outage';
 import { gridSpot, type OutageShot } from './outage';
 import { cellSpot } from './hunt';
+import { plateSpot } from './bridge';
+import { laneSpot } from './lanes';
+import { dialSpot } from './safe';
 import { goalSpot } from './kick';
 import { KICK_MOOD, KICK_STAB, kickMine, kickOpen, kickOver, kickPlan, kickScore } from '../sim/kick';
 import type { KickShot } from './kick';
@@ -534,7 +537,7 @@ export const laneFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (!x.steer?.length) yield { shot: { k: 'lanes', own, free: -1, step: 0 }, chap, title: t('ln_t'), text: t('ln_in'), meter: days(), sound: fresh ? 'alarm' : undefined };
   while (s.beach === x && steerOpen(s)) {
     const step = x.steer?.length ?? 0, free = steerFree(s); let to = -1;
-    yield { shot: { k: 'lanes', own, free, step }, chap: `${chap}, ${t('ln_row', { n: step + 1, m: STEER_STEPS })}`, text: t('ln_' + step), meter: days(), hint: step ? undefined : { face: castHtml('otto'), text: t('ln_tip') }, picks: (['ArrowLeft', 'ArrowUp', 'ArrowRight'] as const).map((icon, i): Pick => ({ icon, label: t('ln_go' + i), go: () => { to = i; o.run({ t: 'steer', lane: i }); } })) };
+    yield { shot: { k: 'lanes', own, free, step }, chap: `${chap}, ${t('ln_row', { n: step + 1, m: STEER_STEPS })}`, text: t('ln_' + step), meter: days(), hint: step ? undefined : { face: castHtml('otto'), text: t('ln_tip') }, picks: (['ArrowLeft', 'ArrowUp', 'ArrowRight'] as const).map((icon, i): Pick => ({ icon, label: t('ln_go' + i), spot: laneSpot(i), go: () => { to = i; o.run({ t: 'steer', lane: i }); } })) };
     if (to < 0) return;
     const ok = !!x.steer?.[step];
     yield { shot: { k: 'lanes', own, free, step, to }, chap, text: t(ok ? 'ln_ok' + step : 'ln_hit'), meter: days(ok ? STEER_DAYS : undefined), sound: ok ? undefined : 'battle', ms: 4600 };
@@ -559,7 +562,7 @@ export const agentFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   while (!skip && on() && safeOpen(s)) {
     const q = safeState(s), left = SAFE_TRIES - q.tries.length, from = q.tries.at(-1) ?? 0; let n = 0;
-    yield { shot: shot({ say: from ? (from < q.lo ? 'up' : 'down') : undefined }), chap, text: from ? t(from < q.lo ? 'sf_up' : 'sf_down', { n: from }) + ' ' + t(left === 1 ? 'sf_last' : 'sf_left', { n: left }) : t('sf_first'), meter: odds(), hint: from ? undefined : { face: castHtml('mara'), text: t('sf_tip') }, picks: Array.from({ length: SAFE_NUM }, (_, i): Pick => ({ icon: '', svg: '', cls: 'num', label: String(i + 1), off: i + 1 < q.lo || i + 1 > q.hi, go: () => { n = i + 1; o.run({ t: 'safe', n }); } })) };
+    yield { shot: shot({ say: from ? (from < q.lo ? 'up' : 'down') : undefined }), chap, text: from ? t(from < q.lo ? 'sf_up' : 'sf_down', { n: from }) + ' ' + t(left === 1 ? 'sf_last' : 'sf_left', { n: left }) : t('sf_first'), meter: odds(), hint: from ? undefined : { face: castHtml('mara'), text: t('sf_tip') }, picks: Array.from({ length: SAFE_NUM }, (_, i): Pick => ({ icon: '', svg: '', cls: 'num', label: String(i + 1), spot: dialSpot(i + 1, from), off: i + 1 < q.lo || i + 1 > q.hi, go: () => { n = i + 1; o.run({ t: 'safe', n }); } })) };
     if (!n) return;
     const done = safeState(s).done, d = Math.round(safeGain(s) * 100);
     if (done) yield { shot: shot({ from, end: done === 'open' ? 'open' : 'alarm' }), chap, title: t('sf_' + done), text: t(done === 'open' ? 'sf_open_' + m.op : 'sf_loud_s'), meter: odds(d), sound: done === 'open' ? 'triumph' : 'alarm' };
@@ -604,7 +607,7 @@ export const bridgeFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   yield { shot: shot('look'), chap, text: t('brg_look'), ms: 5000 };
   while (on() && steps.length < BRIDGE_ROWS) {
     const n = steps.length; let to = -1;
-    yield { shot: shot('ask'), chap: `${chap}, ${t('brg_row', { n: n + 1, m: BRIDGE_ROWS })}`, text: t(miss() ? 'brg_ask_bad' : 'brg_ask' + n), picks: (['ArrowLeft', 'ArrowUp', 'ArrowRight'] as const).map((icon, i): Pick => ({ icon, label: t('brg_to' + i), go: () => { to = i; steps.push(i); o.run({ t: 'bridge', lane: i }); } })) };
+    yield { shot: shot('ask'), chap: `${chap}, ${t('brg_row', { n: n + 1, m: BRIDGE_ROWS })}`, text: t(miss() ? 'brg_ask_bad' : 'brg_ask' + n), picks: (['ArrowLeft', 'ArrowUp', 'ArrowRight'] as const).map((icon, i): Pick => ({ icon, label: t('brg_to' + i), spot: plateSpot(n, i), go: () => { to = i; steps.push(i); o.run({ t: 'bridge', lane: i }); } })) };
     if (to < 0) return;
     const ok = to === path[n], fall = miss() > 1;
     if (fall) { yield { shot: shot('fall'), chap, title: t('brg_fall_t'), text: t('brg_fall', { fx: badGap() }), sound: 'loss' }; return; }
@@ -756,7 +759,7 @@ export const moleFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   if (s.mole !== m) return;
   const left = moleLeft(s), names = m.roles.map((_, i) => suspectName(s, i)), last = shot(); let hit = -1;
-  yield { shot: last, chap, text: t('mol_who'), hint: { face: mara, text: left.length > 1 ? t('mol_tip_open') : moleStakes(o) }, picks: names.map((x, i): Pick => ({ icon: 'Search', off: !left.includes(i), label: x, sub: suspectText(s, i), go: () => { hit = i; o.run({ t: 'mole', act: 'blame', i }); } })) };
+  yield { shot: last, chap, text: t('mol_who'), hint: { face: mara, text: left.length > 1 ? t('mol_tip_open') : moleStakes(o) }, picks: names.map((x, i): Pick => ({ icon: 'Search', spot: personSpot(i), off: !left.includes(i), label: x, sub: suspectText(s, i), go: () => { hit = i; o.run({ t: 'mole', act: 'blame', i }); } })) };
   if (hit < 0) return;
   const good = hit === who;
   yield { shot: { ...last, pick: hit, good } as Shot, chap, who: { name: names[hit] }, talk: true, text: t(good ? 'mol_yes' : 'mol_wrong'), sound: good ? 'flash' : 'boo' };

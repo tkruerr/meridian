@@ -29,7 +29,7 @@ const set = new FilmSet(), still = matchMedia('(prefers-reduced-motion: reduce)'
 const queue: Film[] = [];
 let film: Film | null = null, beat: Beat | null = null, raf = 0, shotAt = 0, beatAt = 0, size = '', shown = 0, last = 0, cut = 0, lastEnd = -Infinity, back: Element | null = null;
 let picked = false; // Die Entscheidung ist gefallen, „Später entscheiden“ entfällt
-let spots = ''; // Lage der Tippflächen über dem Bild
+let spotN = 0, spots = ''; // Lage der Tippflächen über dem Bild
 let hooks = { open: () => {}, close: () => {}, icon: (_: string) => '' };
 const CPS = 52, CUT_MS = 420;
 const esc = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -61,9 +61,9 @@ export const filmOpen = (): boolean => !!film;
 export const sinceFilm = (): number => (film ? 0 : performance.now() - lastEnd);
 export function playFilm(f: Film, first = false): void {
   if (film) { if (first) queue.unshift(f); else if (queue.length < 2) queue.push(f); return; }
-  film = f; picked = false; back = document.activeElement; hooks.open(); document.body.classList.add('filming'); audio.play('curtain');
+  film = f; picked = false; spotN = 0; back = document.activeElement; hooks.open(); document.body.classList.add('filming'); audio.play('curtain');
   el.setAttribute('aria-label', t('fm_label'));
-  el.innerHTML = `<canvas></canvas><i class="bar"></i><i class="bar low"></i><span class="chap"></span><div class="tools"><button data-f="later">${esc(t('fm_later'))}</button><button data-f="skip">${hooks.icon('FastForward')}${esc(t('fm_skip'))}</button></div><h2></h2><div class="fbox"></div><div class="spots"><div></div></div>`;
+  el.innerHTML = `<canvas></canvas><i class="bar"></i><i class="bar low"></i><span class="chap"></span><div class="tools"><button data-f="later">${esc(t('fm_later'))}</button><button data-f="skip">${hooks.icon('FastForward')}${esc(t('fm_skip'))}</button></div><h2></h2><div class="spots"><div></div></div><div class="fbox"></div>`;
   el.hidden = false; size = spots = ''; show(film.next());
   raf ||= requestAnimationFrame(loop);
 }
@@ -86,6 +86,7 @@ function show(b: Beat | null): void {
     ${b.hint ? `<div class="whisper">${b.hint.face}<span>${esc(b.hint.text)}</span></div>` : ''}
     ${b.picks ? `<div class="fpicks">${b.picks.map((p, i) => p.bare ? '' : `<button data-pick="${i}" class="${p.cls ?? ''}" ${p.off ? 'disabled' : ''}>${p.svg ?? hooks.icon(p.icon)}<span><b>${esc(p.label)}</b>${p.sub ? `<small>${esc(p.sub)}</small>` : ''}</span></button>`).join('')}</div>` : b.ms ? '' : `<small class="go">${esc(t(matchMedia('(pointer: coarse)').matches ? 'fm_tap' : 'fm_go'))}</small>`}`;
   q('.spots>div').innerHTML = (b.picks ?? []).map((p, i) => (p.spot && !p.off ? `<button data-pick="${i}" aria-label="${esc(p.label)}" ${p.bare ? '' : 'tabindex="-1"'} style="left:${p.spot[0]}px;top:${p.spot[1]}px;width:${p.spot[2]}px;height:${p.spot[3]}px"></button>` : '')).join('');
+  const n = b.picks?.filter((p) => p.spot).length ?? 0; q('.spots').classList.toggle('new', n > 0 && n !== spotN); spotN = n; // kurz aufleuchten: Hier kannst du tippen
   if (held) el.querySelector<HTMLElement>(`.spots [data-pick="${held}"]`)?.focus({ preventScroll: true });
   type(); if (!el.contains(document.activeElement)) { el.tabIndex = -1; el.focus({ preventScroll: true }); }
 }

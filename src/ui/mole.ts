@@ -11,6 +11,8 @@ export const MOLE_FILM = 12; // Platz in FILMS (main.ts)
 export const MOLE_ICON: Record<MoleClue, string> = { hat: 'Shield', glass: 'Eye', brolly: 'Bell' };
 export interface Lineup { roles: readonly MoleRole[]; looks: readonly number[]; left: readonly number[]; pick?: number; good?: boolean }
 const INK = '#101a2e', IVORY = '#f4ead2', GOLD = '#e6b93f', RED = '#d9483a', FLOOR = 398, XS = [360, 453, 547, 640];
+/** Fläche einer Person im Bild, zum Antippen. */
+export const personSpot = (i: number): [number, number, number, number] => [XS[i] - 45, 130, 90, 300];
 /** Jacke, Hose, Haare, Haut je Dienst. */
 const DRESS: Record<MoleRole, [string, string, string, string]> = {
   car: ['#2f3f63', '#1f2a45', '#3a2a22', '#e8b98c'], cook: ['#eef0ee', '#5c6675', '#b5622c', '#f0c9a4'], word: ['#7c4a78', '#3a2c48', '#1c1a22', '#b97f56'],

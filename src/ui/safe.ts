@@ -8,6 +8,8 @@ export const SAFE_FILM = 15; // Platz in FILMS (main.ts)
 export interface SafeShot { at?: number; from?: number; lo?: number; hi?: number; say?: 'up' | 'down'; end?: 'open' | 'opened' | 'alarm' }
 const X = 535, Y = 214, INK = '#0b1220', GOLD = '#e6b93f', IVORY = '#f4ead2', NUM = 12;
 
+/** Fläche einer Ziffer auf dem Rad, zum Antippen; at: Ziffer, die gerade oben steht. */
+export const dialSpot = (n: number, at = 0): [number, number, number, number] => { const a = ((n - at) * Math.PI * 2) / NUM; return [X + Math.sin(a) * 70 - 20, Y - Math.cos(a) * 70 - 20, 40, 40]; };
 function spy(c: Ctx, t: number, listen: number): void {
   c.save(); c.translate(388 + 6 * listen, 420); oval(c, '#9db4da', -3, -58, 50, 74); oval(c, '#131c2f', 0, -56, 50, 74); line(c, '#131c2f', 24, 22, -92, 56, -118, 78, -158); oval(c, '#1f2a42', 80, -164, 12);
   c.translate(8, -152 + Math.sin(t * 1.4)); c.rotate(0.12 * listen); oval(c, '#9db4da', -3, 0, 37, 40); oval(c, '#131c2f', 0, 1, 36, 39); box(c, '#e8b98c', -2, -13, 38, 19, 9);

@@ -7,6 +7,8 @@ export const LANE_FILM = 14; // Platz in FILMS (main.ts)
 /** free: die Rinne ohne Mine; step: wievielte Reihe; to: gewählte Rinne, danach zeigt die Szene, wie es ausging */
 export interface LaneShot { free: number; step: number; clear?: boolean; to?: number }
 export const LANE_X = [385, 500, 615];
+/** Fläche einer Fahrrinne im Bild, zum Antippen. */
+export const laneSpot = (i: number): [number, number, number, number] => [LANE_X[i] - 55, 200, 110, 130];
 const TURN = 3.3, HOLD = [1.15, 0.85, 0.62], INK = '#0b1220';
 /** Wie weit etwas in Rinne i gerade aus dem Wasser schaut, 0 bis 1. Jede Rinne ist einmal pro Umlauf dran. */
 export const peek = (i: number, step: number, t: number): number => {
