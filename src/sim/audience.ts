@@ -1,0 +1,69 @@
+// Sprechstunde (nur Spieler): In ruhigen Zeiten kommt ein Mensch aus dem Land mit einem Anliegen. Drei Antworten mit kleinen
+// Folgen; Monate später meldet er sich wieder und erzählt, was daraus wurde. Zählt nicht als große Frage (pace.ts), damit
+// alles andere so oft kommt wie bisher, und braucht keinen Zufallsstrom.
+
+import { applyEffect, type Effect } from './dilemma-more';
+import { quiet } from './pace';
+import type { GameState, GuestId } from './types';
+import { namesOf } from './units';
+
+export const GUEST_IDS: readonly GuestId[] = ['baker', 'inventor', 'child', 'veteran', 'farmer', 'teacher', 'youth', 'doctor', 'rich', 'bridge'];
+export type GuestPick = 0 | 1 | 2;
+/** ask: Folge der drei Antworten sofort, back: Folge beim Wiedersehen. Gold in Tageseinkommen, Rekruten als Anteil der Obergrenze. */
+export const GUESTS: Record<GuestId, { ask: readonly [Effect, Effect, Effect]; back: readonly [Effect, Effect, Effect] }> = {
+  baker: { ask: [{ gold: -5, stab: 2 }, { men: -0.02, stab: 1 }, { stab: -1 }], back: [{ gold: 8, stab: 1 }, { men: 0.04 }, { stab: -1 }] },
+  inventor: { ask: [{ gold: -8 }, { gold: -3, threat: 2 }, {}], back: [{ research: 0.3 }, { morale: 1 }, { stab: -2 }] },
+  child: { ask: [{ stab: 2 }, { threat: -2 }, {}], back: [{ stab: 2 }, { threat: -3, stab: 1 }, { stab: -1 }] },
+  veteran: { ask: [{ gold: -6, stab: 2 }, { gold: -2, men: 0.02 }, { stab: -2 }], back: [{ men: 0.05 }, { morale: 1 }, { men: -0.02 }] },
+  farmer: { ask: [{ gold: -7 }, { stab: 1 }, { stab: -1 }], back: [{ gold: 14 }, { stab: 2 }, { gold: -4 }] },
+  teacher: { ask: [{ gold: -6, stab: 2 }, { men: -0.02, stab: 1 }, { stab: -2 }], back: [{ research: 0.25 }, { stab: 2, men: 0.02 }, { stab: -1 }] },
+  youth: { ask: [{ gold: -4, stab: 2 }, { stab: 1 }, { stab: -2 }], back: [{ gold: 7, stab: 1 }, { stab: 3 }, {}] },
+  doctor: { ask: [{ gold: -6, stab: 2 }, { men: -0.02, stab: 1 }, { stab: -2 }], back: [{ stab: 2, men: 0.03 }, { stab: 3 }, { men: -0.03 }] },
+  rich: { ask: [{ gold: 10 }, { stab: 3 }, { gold: 4 }], back: [{ stab: -5 }, { stab: 1 }, { gold: 5 }] },
+  bridge: { ask: [{ gold: -7 }, { gold: -2, stab: -1 }, {}], back: [{ gold: 12 }, { stab: 2 }, { gold: -5, stab: -3 }] },
+};
+export const GUEST_FIRST = 70, GUEST_GAP = 60, GUEST_SPREAD = 40, GUEST_DAYS = 40, GUEST_BACK = 130, GUEST_LATER = 90;
+
+function hash(a: number, b: number): number {
+  let h = Math.imul(a + 0x3c6f, 0x9e3779b1) ^ Math.imul(b + 0x1b87, 0xc2b2ae35);
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca77);
+  return (h ^ (h >>> 13)) >>> 0;
+}
+export const guestOpen = (s: GameState): boolean => !!s.guest && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
+export const guestEffect = (s: GameState, i: GuestPick): Effect => { const g = s.guest!, d = GUESTS[g.id]; return g.back === undefined ? d.ask[i] : d.back[g.back]; };
+export function guestBlock(s: GameState, i: GuestPick): '' | 'gold' {
+  const v = s.guest!.back === undefined ? guestEffect(s, i).gold ?? 0 : 0;
+  return v < 0 && s.countries[s.player].treasury < -v * Math.max(0.5, s.stats[s.player].income) ? 'gold' : '';
+}
+/** Antwort auf das Anliegen; beim Wiedersehen gibt es nur eine, die Folge steht schon fest. */
+export function guestSay(s: GameState, i: GuestPick): boolean {
+  const g = s.guest;
+  if (!g || !guestOpen(s) || (i !== 0 && i !== 1 && i !== 2) || (g.back !== undefined && i !== 0) || guestBlock(s, i)) return false;
+  applyEffect(s, guestEffect(s, i), -1);
+  const q = (s.guests ??= { next: 0, seen: [], due: [] });
+  if (g.back === undefined) q.due.push({ id: g.id, name: g.name, pick: i, at: s.day + GUEST_BACK + (hash(s.day, i + 5) % GUEST_LATER) });
+  s.events.push({ type: 'guest', how: g.back === undefined ? 'said' : 'done', id: g.id, name: g.name });
+  delete s.guest;
+  return true;
+}
+export function guestStep(s: GameState): void {
+  const p = s.player;
+  if (s.guest && !guestOpen(s)) delete s.guest;
+  if (p < 0 || !s.cities || !s.countries[p]?.alive || s.exile || s.result) return;
+  // Wer nicht vorgelassen wird, geht wieder; wer nur berichten wollte, hinterlässt die Nachricht
+  if (s.guest) { if (s.day >= s.guest.until) { if (s.guest.back !== undefined) guestSay(s, 0); else { s.events.push({ type: 'guest', how: 'left', id: s.guest.id, name: s.guest.name }); delete s.guest; } } return; }
+  const q = (s.guests ??= { next: GUEST_FIRST, seen: [], due: [] });
+  if (s.day < q.next || !quiet(s) || s.dilemma || s.speech || s.summit || s.showdown || s.clash || s.need) return;
+  q.next = s.day + GUEST_GAP + (hash(s.day, p) % GUEST_SPREAD);
+  const i = q.due.findIndex((x) => x.at <= s.day);
+  if (i >= 0) { const [x] = q.due.splice(i, 1); s.guest = { id: x.id, name: x.name, back: x.pick, until: s.day + GUEST_DAYS }; }
+  else {
+    if (q.seen.length >= GUEST_IDS.length) q.seen = q.seen.slice(-3);
+    const list = GUEST_IDS.filter((x) => !q.seen.includes(x) && !q.due.some((d) => d.id === x)), names = namesOf(s.countries[p]);
+    if (!list.length) return;
+    const id = list[hash(s.day, p + 3) % list.length];
+    q.seen.push(id);
+    s.guest = { id, name: names[hash(s.day, p + 9) % names.length], until: s.day + GUEST_DAYS };
+  }
+  s.events.push({ type: 'guest', how: 'start', id: s.guest.id, name: s.guest.name });
+}

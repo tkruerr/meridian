@@ -415,6 +415,14 @@ const ART: Record<string, (c: Ctx) => void> = {
     c.strokeStyle = '#ffb45a'; c.lineWidth = 1.2; for (const d of [-1, 1]) for (let i = 0; i < 2; i++) { c.beginPath(); c.arc(40, 34, 32 + i * 5, d < 0 ? Math.PI * 1.1 : Math.PI * 1.78, d < 0 ? Math.PI * 1.22 : Math.PI * 1.9); c.stroke(); }
   },
   // Teeküche der Sternwarte: die Mikrowelle als Quelle des Signals, draußen das Teleskop
+  bread(c) { // Backstube: Steinofen mit Feuer, davor frische Brote
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#4a2a20'); g.addColorStop(1, '#8a4a2a'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(20,10,10,.28)'; for (let y = 0; y < 60; y += 10) for (let x = (y / 10) % 2 ? -9 : 0; x < W; x += 18) c.fillRect(x, y, 16.6, 8.8);
+    c.fillStyle = '#2a1613'; c.beginPath(); c.moveTo(34, 58); c.lineTo(34, 36); c.quadraticCurveTo(66, 2, 98, 36); c.lineTo(98, 58); c.fill();
+    blob(c, '#ff8a3a', 66, 50, 34, 0.95); for (const [x, h] of [[52, 18], [62, 27], [73, 22], [82, 15]]) { c.fillStyle = '#ffb347'; c.beginPath(); c.moveTo(x - 6, 58); c.quadraticCurveTo(x - 5, 58 - h * 0.6, x, 58 - h); c.quadraticCurveTo(x + 6, 58 - h * 0.5, x + 6, 58); c.fill(); }
+    c.fillStyle = '#c9a06a'; c.fillRect(0, 58, W, 5); c.fillStyle = '#5b3622'; c.fillRect(0, 63, W, 21);
+    for (const [x, y, k] of [[32, 57, 1], [68, 59, 1.15], [104, 57, 1]]) { c.fillStyle = '#c47a35'; c.beginPath(); c.ellipse(x, y, 17 * k, 9 * k, 0, 0, 7); c.fill(); c.fillStyle = '#e2a45a'; c.beginPath(); c.ellipse(x - 1, y - 2, 14 * k, 6 * k, 0, 0, 7); c.fill(); c.strokeStyle = '#8a4e20'; for (const d of [-6, 0, 6]) limb(c, 1.4, x + d - 2, y - 6 * k, x + d + 2, y + 1); }
+  },
   oven(c) {
     c.fillStyle = '#26334b'; c.fillRect(0, 0, W, H); c.save(); c.beginPath(); c.rect(8, 12, 44, 38); c.clip(); sky(c, SPACE, false); stars(c); c.fillStyle = '#4c6a86'; c.beginPath(); c.arc(30, 34, 11, 0.5, 3.65); c.fill(); c.strokeStyle = IVORY; limb(c, 1, 29, 35, 36, 25); limb(c, 1.6, 27, 43, 24, 52); c.restore(); c.strokeStyle = IVORY; c.lineWidth = 1.6; c.strokeRect(8, 12, 44, 38); limb(c, 1, 30, 12, 30, 50);
     c.fillStyle = '#5a3a2a'; c.fillRect(0, 63, W, 4); c.fillStyle = '#3a241c'; c.fillRect(0, 67, W, 20);
