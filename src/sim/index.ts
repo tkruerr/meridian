@@ -140,3 +140,4 @@ export * from './outlook';
 export * from './counsel';
 export * from './nation';
 export * from './stride';
+export * from './remnant';

@@ -59,6 +59,7 @@ import { roadStep } from './road';
 import { straitStep } from './strait';
 import { mateStep } from './mate';
 import { schemeStep } from './warplan';
+import { remnantStep } from './remnant';
 import { talksStep } from './mediate';
 import { legendStep } from './legend';
 import { captiveStep } from './captive';
@@ -106,6 +107,7 @@ export function tick(s: GameState): void {
   if (s.day % DEFEND_INTERVAL === 0) defendStep(s);
   if (s.day % FLIP_INTERVAL === 0) flipStep(s);
   expelStep(s);
+  remnantStep(s);
   updateStats(s);
   economyStep(s);
   if (s.day % WEARY_INTERVAL === 0) wearyStep(s);
