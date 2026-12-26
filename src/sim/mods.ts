@@ -22,7 +22,7 @@ import { cabinetFx } from './cabinet';
 import { eachEraFx } from './era';
 import { factionFx } from './faction';
 import { eachRoleFx } from './role';
-import { TECH_BY_ID } from './techtree';
+import { LAB_BY_ID, TECH_BY_ID } from './techtree';
 import type { CourseId, GameState, LeagueFocus } from './types';
 
 export const MOD_KEYS = ['dmg', 'def', 'speed', 'hostile', 'siege', 'income', 'upkeep', 'manpower', 'regen', 'research', 'admin', 'build', 'slots', 'trade', 'oil', 'food', 'stab', 'weary', 'spy', 'spyDef', 'fleet', 'air', 'shield', 'threat', 'integrate'] as const;
@@ -87,7 +87,7 @@ function techSum(techs: string[]): Fx {
   const hit = techSums.get(techs);
   if (hit && hit.n === techs.length) return hit.fx;
   const fx: Fx = {};
-  for (const id of techs) { const t = TECH_BY_ID[id]?.fx; for (const k in t) fx[k as ModKey] = (fx[k as ModKey] ?? 0) + t[k as ModKey]!; }
+  for (const id of techs) { const t = (TECH_BY_ID[id] ?? LAB_BY_ID[id])?.fx; for (const k in t) fx[k as ModKey] = (fx[k as ModKey] ?? 0) + t[k as ModKey]!; }
   techSums.set(techs, { n: techs.length, fx });
   return fx;
 }
@@ -110,6 +110,7 @@ export function refreshMods(s: GameState): void {
     for (const k of MOD_KEYS) m[k] = 0;
     if (!c.alive) continue;
     if (c.techs) add(m, techSum(c.techs));
+    if (c.labs) add(m, techSum(c.labs));
     if (c.course) add(m, COURSES[c.course]);
     if (c.tax) add(m, TAX[c.tax]);
     if (c.draft) add(m, DRAFT[c.draft]);

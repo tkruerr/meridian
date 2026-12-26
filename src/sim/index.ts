@@ -152,3 +152,5 @@ export * from './finale';
 export * from './corridor';
 export * from './feud';
 export * from './proxy';
+export * from './lab';
+export { LAB_BY_ID, LABS } from './techtree';

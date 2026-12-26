@@ -2,10 +2,11 @@
 // und ein höheres Forschungsbudget beschleunigen sie; was schon viele Länder können, ist billiger.
 
 import { mods, stability } from './mods';
-import { TECHS, TECH_BY_ID, TIER_COST } from './techtree';
+import { bestLab, startLab } from './lab';
+import { LAB_BY_ID, TECHS, TECH_BY_ID, TIER_COST } from './techtree';
 import { rand } from './rng';
 import { pickTech } from './ai-economy';
-import { paramsOf } from './ai-params';
+import { DEFAULT_PARAMS, paramsOf } from './ai-params';
 import { bump } from './counters';
 import { INSIGHT_SHARE } from './insight';
 import type { GameState } from './types';
@@ -66,6 +67,7 @@ function begin(s: GameState, c: number, id: string): boolean {
 
 /** Spielerbefehl: Technologie samt Voraussetzungen vormerken; die erste beginnt sofort. */
 export function setResearch(s: GameState, c: number, id: string, after = false): boolean {
+  if (LAB_BY_ID[id]) return startLab(s, c, id);
   let path = techPath(s, c, id);
   if (!path.length) return false;
   const k = s.countries[c], cur = k.research?.id;
@@ -78,8 +80,8 @@ export function setResearch(s: GameState, c: number, id: string, after = false):
 
 export function grantTech(s: GameState, c: number, id: string): void {
   const k = s.countries[c];
-  if (hasTech(s, c, id)) return;
-  (k.techs ??= []).push(id);
+  if (hasTech(s, c, id) || k.labs?.includes(id)) return;
+  if (LAB_BY_ID[id]) (k.labs ??= []).push(id); else (k.techs ??= []).push(id);
   if (k.research?.id === id) delete k.research;
   if (c === s.player) bump(s, 'tech');
   s.events.push({ type: 'tech', country: c, tech: id });
@@ -103,7 +105,8 @@ export function researchStep(s: GameState): void {
 
 function autoPick(s: GameState, c: number): void {
   const open = TECHS.filter((t) => canResearch(s, c, t.id));
-  if (!open.length) return;
+  // Durchbrüche sucht sich nur die KI selbst aus, den Spieler fragt eine Karte
+  if (!open.length) { if (c !== s.player) { const id = bestLab(s, c, paramsOf(s, c) ?? DEFAULT_PARAMS, s.countries[c].aggression); if (id) startLab(s, c, id); } return; }
   const p = c === s.player ? null : paramsOf(s, c);
   if (p) { const id = pickTech(s, c, p); if (id) begin(s, c, id); return; }
   // Der Spieler bekommt vorhersehbar die billigste, die KI nach Wesen gewichtet eine der billigsten

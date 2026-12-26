@@ -2,6 +2,8 @@
 // Reine Darstellung aus dem Spielstand. Knöpfe tragen ihren Befehl als data-cmd (siehe main.ts).
 
 import { guestsHtml } from './guest';
+import { labOffer, treeDone } from '../sim';
+import { labHtml } from './lab';
 import { electionHtml } from './election';
 import { firmHtml } from './firm';
 import { spaceHtml } from './space';
@@ -93,7 +95,7 @@ export const signed = (v: number, digits = 0) => (v > 0 ? '+' : v < 0 ? '−' : 
 export function fxText(fx: Fx): string {
   return Object.entries(fx).filter(([, v]) => v).map(([k, v]) => (k === 'slots' || k === 'stab' ? signed(v!) : signed(Math.round(v! * 100)) + '\u00a0%') + ' ' + t('fx_' + k)).join(', ');
 }
-function fxHtml(fx: Fx, c: WinCtx): string {
+export function fxHtml(fx: Fx, c: WinCtx): string {
   const list = Object.entries(fx).filter(([, v]) => v) as [ModKey, number][];
   if (!list.length) return `<span class="hint">${c.esc(t('fxNone'))}</span>`;
   return list.map(([k, v]) => `<span class="fx ${(v > 0) !== LESS_IS_GOOD.has(k) ? 'good' : 'bad'}">${c.esc(fxText({ [k]: v }))}</span>`).join(' ');
@@ -115,7 +117,7 @@ function research(c: WinCtx): Paged {
   const queue = new Set(k.resQueue ?? []);
   const head = cur
     ? `<div class="now pic">${techHtml(cur.id)}<b>${c.icon('FlaskConical')}${esc(t('resNow', { tech: t('tech_' + cur.id) }))}</b><span class="hint">${esc(t('resLeft', { n: Math.max(1, Math.ceil(cur.left / rate)) }))}</span>${bar(1 - cur.left / cur.total)}</div>`
-    : hint(c, t('resNone'), 'warn');
+    : treeDone(s, p) ? '' : hint(c, t('resNone'), 'warn');
   // Empfehlung mit einem Klick: Wer neu ist, muss nicht erst alle Technologien lesen
   const best = techCounsel(s);
   const advice = best ? `<div class="now pic advice">${techHtml(best.id)}<small>${esc(t(cur ? 'resThen' : 'resBest'))}</small><b>${esc(t('tech_' + best.id))}</b><span class="hint">${esc(`${fxText(best.fx)} · ${t(best.steps > 1 ? 'resPath' : 'resDays', { n: best.days, k: best.steps })}`)}</span>${cmdBtn(c, `${c.icon('FlaskConical')}${esc(t(cur ? 'resAdd' : 'resGo'))}`, { t: 'research', id: best.id, after: true })}</div>` : '';
@@ -132,7 +134,7 @@ function research(c: WinCtx): Paged {
     const tip = [x.need.length && !open ? t('wb_tech', { tech: x.need.filter((n) => !hasTech(s, p, n)).map((n) => t('tech_' + n)).join(', ') }) : '', t('resKnown', { n: known })].filter(Boolean).join(' · ');
     return `<button class="tech ${state}" ${done ? 'disabled' : ''} data-cmd="${esc(JSON.stringify({ t: 'research', id: x.id }))}" title="${esc(tip)}">${techHtml(x.id)}${done ? '<i class="ok">✓</i>' : ''}<b>${esc(t('tech_' + x.id))}</b><span>${esc(what)}</span><em>${esc(done ? t('resDone') : t('resDays', { n: days }))}</em>${done ? '' : `<i class="spark ${lit ? 'lit' : ''}">${c.icon('Lightbulb')}${esc(lit ? t('inLit') : `${t('in_' + x.id, { n: ins[x.id].goal })} (${ins[x.id].have}/${ins[x.id].goal})`)}</i>`}</button>`;
   }).join('')}</section>`).join('');
-  return { top: '', pages: { tree: `${head}${advice}${next.length ? hint(c, t('resQueue', { list: next.map((x) => t('tech_' + x)).join(', ') })) : ''}<p class="hint">${esc(t('resRate', { v: c.fmt(rate) }))}</p>${budget}${hint(c, t('inHint', { n: Math.round(INSIGHT_SHARE * 100) }))}<div class="tree">${cols}</div>${hint(c, t('resHint'))}`, feats: spaceHtml(c) + polarHtml(c) } };
+  return { top: '', pages: { tree: `${head}${labHtml(c)}${advice}${next.length ? hint(c, t('resQueue', { list: next.map((x) => t('tech_' + x)).join(', ') })) : ''}<p class="hint">${esc(t('resRate', { v: c.fmt(rate) }))}</p>${budget}${hint(c, t('inHint', { n: Math.round(INSIGHT_SHARE * 100) }))}<div class="tree">${cols}</div>${hint(c, t('resHint'))}`, feats: spaceHtml(c) + polarHtml(c) } };
 }
 
 // ---------- Städte ----------
@@ -419,7 +421,7 @@ export function windowAlert(id: WindowId, s: GameState): boolean {
   const p = s.player, k = s.countries[p];
   if (!k?.alive) return false;
   switch (id) {
-    case 'research': return !k.research;
+    case 'research': return !k.research && (!treeDone(s, p) || labOffer(s, p).length > 0);
     case 'trade': return shortages(s, p).length > 0;
     case 'state': return (k.stab ?? 60) < 40 || (!!s.factions?.demand && !s.factions.demand.yes);
     case 'council': return !!s.council && !s.council.vote;
