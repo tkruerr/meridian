@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-stadt",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Einzug in die Stadt: Brot, Beute oder Kanonen",
+      "en": "Entering the city: bread, loot or cannons"
+    },
+    "text": {
+      "de": "Nach der Einnahme einer großen Stadt siehst du jetzt, wie deine Truppen auftreten. Und auch alle übrigen Fragen deiner Berater zeigen danach in einer kleinen Szene, was sich im Land verändert hat.",
+      "en": "After taking a big city you now see how your troops behave. All other questions from your advisers also end with a small scene that shows what changed in the country."
+    }
+  },
+  {
     "id": "2026-12-27-folgen",
     "date": "2026-12-27",
     "image": "parade",
