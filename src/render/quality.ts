@@ -21,7 +21,7 @@ export function setGfx(m: GfxMode): void {
   changed();
 }
 
-const SAMPLES = 90, SLOW_MS = 34; // unter rund 30 Bildern je Sekunde gilt das Gerät als überfordert
+const SAMPLES = 90, SLOW_MS = 25; // unter rund 40 Bildern je Sekunde gilt das Gerät als überfordert
 const times: number[] = [];
 let slowRuns = 0, last = 0;
 

@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-26-fluessiger",
+    "date": "2026-12-26",
+    "image": "land",
+    "title": {
+      "de": "Das Spiel läuft flüssiger",
+      "en": "The game runs more smoothly"
+    },
+    "text": {
+      "de": "Die Berechnung eines Tages verteilt sich jetzt auf mehrere Bilder, die Oberfläche baut nur noch um, was sich geändert hat, und die Karte zeichnet beim Zoomen und Schieben deutlich weniger neu. Das hilft vor allem in späten Spielständen mit vielen Kriegen. An den Regeln ändert sich nichts.",
+      "en": "Calculating a day is now spread across several frames, the interface only rebuilds what has changed, and the map redraws far less while you zoom and pan. This helps most in late games with many wars. The rules stay the same."
+    }
+  },
+  {
     "id": "2026-12-26-meldungen",
     "date": "2026-12-26",
     "image": "dawn",

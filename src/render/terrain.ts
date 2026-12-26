@@ -508,6 +508,8 @@ const buffer = (resource: Uint8Array, width: number, height: number, linear: boo
 
 export class TerrainLayer {
   readonly mesh: Container;
+  /** Zählt hoch, sobald sich etwas anderes als die Uhrzeit geändert hat. */
+  version = 0;
   /** Kachelbares Rauschen, auch für die Wolken (clouds.ts). */
   readonly noise = buffer(noiseData(), NOISE, NOISE, true, true, true);
   private flat: FlatLand | null = null; // ohne WebGL
@@ -553,8 +555,9 @@ export class TerrainLayer {
 
   private get look(): Record<string, number> { return (this.shader.resources.look as { uniforms: Record<string, number> }).uniforms; }
 
-  set simple(on: boolean) { this.look.uSimple = on ? 1 : 0; }
-  set night(on: boolean) { this.look.uNight = on ? 1 : 0; }
+  set simple(on: boolean) { this.put('uSimple', on ? 1 : 0); }
+  set night(on: boolean) { this.put('uNight', on ? 1 : 0); }
+  private put(k: string, v: number): void { if (this.look[k] !== v) { this.look[k] = v; this.version++; } }
   set time(t: number) { this.look.uTime = t; }
   /** 1 = tiefster Winter im Norden (Ende Januar), −1 = tiefster Winter im Süden. */
   set day(d: number) {
@@ -574,12 +577,14 @@ export class TerrainLayer {
     const lamps = cityLamps(s);
     for (let i = 0; i < lamps.length; i++) this.cover[i * 4 + 3] = lamps[i] * 255;
     this.coverSrc.update();
+    this.version++;
   }
 
   /** Farben, Auswahl und Kriege; billig, darf bei jeder Änderung laufen. */
   setLook(s: GameState, k: Look): void {
     k.colors.forEach((c, i) => { for (let j = 0; j < 3; j++) this.palette[i * 4 + j] = Math.max(0, Math.min(255, Math.round(c[j]))); this.palette[i * 4 + 3] = 255; });
     this.palSrc.update();
+    this.version++;
     const n = s.countries.length;
     for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) this.war[(b * 256 + a) * 4] = s.warMatrix[a * n + b] ? 255 : 0;
     this.warSrc.update();
@@ -618,8 +623,13 @@ export class TerrainLayer {
     }
     if (!changed.length) return;
     if (changed.length > 4000) this.detail(0, 0, W - 1, H - 1);
-    else for (const i of changed) { const x = i % W, y = (i / W) | 0; this.detail(x - 3, y - 3, x + 3, y + 3); }
+    else { // geänderte Zellen liegen dicht beieinander: jede Zelle der Umgebung nur einmal prüfen
+      const near = new Set<number>();
+      for (const i of changed) for (let dy = -3; dy <= 3; dy++) { const y = ((i / W) | 0) + dy; if (y >= 0 && y < H) for (let dx = -3; dx <= 3; dx++) near.add(y * W + (((i % W) + dx + W) % W)); }
+      for (const i of near) { const x = i % W, y = (i / W) | 0; this.detail(x, y, x, y); }
+    }
     this.cellSrc.update();
+    this.version++;
     if (!this.flat) return;
     if (changed.length > 4000) this.flat.paint(cells, this.flatLook());
     else for (const i of changed) { const x = i % W, y = (i / W) | 0; this.flat.paint(cells, this.flatLook(), x - 2, y - 2, x + 2, y + 2); }

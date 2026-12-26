@@ -33,17 +33,23 @@ let fallback: ((s: GameState, id: number) => void) | null = null;
 export function setFallbackAi(f: typeof fallback): void { fallback = f; }
 
 export function aiStep(s: GameState): void {
+  for (const _ of aiParts(s)) { /* ohne Pause weiter */ }
+}
+
+/** Die Bots denken nacheinander; nach jedem Land ist eine Pause erlaubt. */
+export function* aiParts(s: GameState): Generator<void, void> {
   if (s.cities) calmStep(s);
   for (const c of s.countries) {
     if (!c.alive || c.id === s.player) continue;
     const p = paramsOf(s, c.id);
     if ((c.id + s.day) % AI_PERIOD !== 0) {
       // Meister führen ihre Truppen im Krieg auch zwischen den Beratungen
-      if (p?.tempo === 2 && (c.id + s.day) % AI_PERIOD % 2 === 0) command(s, c.id, p);
+      if (p?.tempo === 2 && (c.id + s.day) % AI_PERIOD % 2 === 0) { command(s, c.id, p); yield; }
       continue;
     }
     if (p) think(s, c.id, p);
     else fallback?.(s, c.id);
+    yield;
   }
 }
 

@@ -8,7 +8,7 @@ import { shieldStep } from './shield';
 import { insightStep } from './insight';
 import { COLD_WEARY, WEARY_DECAY_PER_DAY, WEARY_OCCUPIED_PER_DAY, WEARY_PER_DAY } from './balance';
 import { ARMY_SIZE, DEFEND_INTERVAL, FLIP_INTERVAL, LABEL_INTERVAL, MANPOWER_REGEN_YEARS, RECRUIT_COST_PER_1000, REINFORCE_PER_DAY } from './balance';
-import { aiStep, autoStep } from './ai';
+import { aiParts, autoStep } from './ai';
 import { diplomacyStep, onEliminated } from './diplomacy';
 import { checkVictory } from './victory';
 import { defendStep, flipStep, battleStep, moveStep, siegeStep } from './war';
@@ -96,114 +96,123 @@ import { isFleet, unit } from './units';
 
 const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
 
+/** Ein ganzer Spieltag am Stück. */
 export function tick(s: GameState): void {
+  for (const _ of tickParts(s)) { /* ohne Pause weiter */ }
+}
+
+/**
+ * Derselbe Spieltag in kleinen Teilen: Nach jedem yield darf die Oberfläche ein Bild zeichnen (siehe ui/dayloop.ts).
+ * Dazwischen darf niemand den Spielstand ändern oder speichern; erst am Ende ist der Tag vollständig.
+ */
+export function* tickParts(s: GameState): Generator<void, void> {
   s.events = [];
   s.day++;
-  refreshMods(s);
-  moveStep(s);
-  battleStep(s);
-  frostStep(s);
-  clashStep(s);
-  siegeStep(s);
-  if (s.cities) frontStep(s);
-  if (s.day % DEFEND_INTERVAL === 0) defendStep(s);
-  if (s.day % FLIP_INTERVAL === 0) flipStep(s);
-  expelStep(s);
-  remnantStep(s);
-  updateStats(s);
-  economyStep(s);
-  if (s.day % WEARY_INTERVAL === 0) wearyStep(s);
-  projectStep(s);
-  if (s.cities) worldSteps(s);
-  tributeStep(s);
-  pleaStep(s);
-  yieldStep(s);
+  refreshMods(s); yield;
+  moveStep(s); yield;
+  battleStep(s); yield;
+  frostStep(s); yield;
+  clashStep(s); yield;
+  siegeStep(s); yield;
+  if (s.cities) frontStep(s); yield;
+  if (s.day % DEFEND_INTERVAL === 0) defendStep(s); yield;
+  if (s.day % FLIP_INTERVAL === 0) flipStep(s); yield;
+  expelStep(s); yield;
+  remnantStep(s); yield;
+  updateStats(s); yield;
+  economyStep(s); yield;
+  if (s.day % WEARY_INTERVAL === 0) wearyStep(s); yield;
+  projectStep(s); yield;
+  if (s.cities) yield* worldParts(s);
+  tributeStep(s); yield;
+  pleaStep(s); yield;
+  yieldStep(s); yield;
   if (s.cities) { treatyStep(s); ultimatumStep(s); }
-  worldEventStep(s);
-  if (s.cities) paceStep(s);
-  dilemmaStep(s);
-  if (s.day % REVOLT_INTERVAL === 0) revoltStep(s);
-  reinforceStep(s);
-  diplomacyStep(s);
+  worldEventStep(s); yield;
+  if (s.cities) paceStep(s); yield;
+  dilemmaStep(s); yield;
+  if (s.day % REVOLT_INTERVAL === 0) revoltStep(s); yield;
+  reinforceStep(s); yield;
+  diplomacyStep(s); yield;
   const gone = eliminationStep(s);
   checkVictory(s);
   recordHistory(s);
   recordReplay(s);
   // Nach dem Ausscheiden eines Landes sofort neu: sonst stünde sein Name noch bis zu 10 Tage auf der Karte.
-  if (s.day % LABEL_INTERVAL === 0 || gone) updateGeography(s);
+  if (s.day % LABEL_INTERVAL === 0 || gone) { updateGeography(s); yield; }
   s.truces = s.truces.filter((t) => t.until > s.day);
-  aiStep(s);
-  autoStep(s);
+  yield* aiParts(s);
+  autoStep(s); yield;
   if (s.cities) { fleetStep(s); paceStep(s); deputyStep(s); }
 }
 
 /** Alles, was Städte, Rohstoffe und Forschung braucht (nur in Welten mit Kartenzusätzen). */
-function worldSteps(s: GameState): void {
-  cityStep(s);
-  insightStep(s);
-  researchStep(s);
-  if (s.day % STAB_INTERVAL === 0) stabStep(s);
-  if (s.day % 10 === 5) tradeStep(s);
-  loanStep(s);
-  showdownStep(s);
-  yearStep(s);
-  fameStep(s);
-  cabinetStep(s);
-  agentStep(s);
-  needStep(s);
+function* worldParts(s: GameState): Generator<void, void> {
+  cityStep(s); yield;
+  insightStep(s); yield;
+  researchStep(s); yield;
+  if (s.day % STAB_INTERVAL === 0) stabStep(s); yield;
+  if (s.day % 10 === 5) tradeStep(s); yield;
+  loanStep(s); yield;
+  showdownStep(s); yield;
+  yearStep(s); yield;
+  fameStep(s); yield;
+  cabinetStep(s); yield;
+  agentStep(s); yield;
+  needStep(s); yield;
   for (const id of plotStep(s)) if (canDeclareWar(s, id, s.player)) { s.events.push({ type: 'coalition', country: id, against: s.player }); declareWar(s, id, s.player); }
-  warAimStep(s);
-  afterStep(s);
-  if (s.day % BLOCKADE_INTERVAL === 0) blockadeStep(s);
-  spyStep(s);
-  councilStep(s);
-  wonderStep(s);
-  missionStep(s);
-  paceStep(s);
-  factionStep(s);
-  voteStep(s);
-  eraStep(s);
-  exileStep(s);
-  ambitionStep(s);
-  nationStep(s);
-  crisisStep(s);
-  settleStep(s);
-  shieldStep(s);
-  leagueStep(s);
-  wooStep(s);
-  roleStep(s);
-  paceStep(s);
-  vassalStep(s);
-  summitStep(s);
-  speechStep(s);
-  drillStep(s);
-  restStep(s);
-  forgeStep(s);
-  coldStep(s);
-  squeezeStep(s);
-  pinchStep(s);
-  perilStep(s);
-  musterStep(s);
-  wedgeStep(s);
-  convoyStep(s);
-  captiveStep(s);
-  legendStep(s);
-  talksStep(s);
-  bubbleStep(s);
-  firmStep(s);
-  spaceStep(s);
-  mateStep(s);
-  schemeStep(s);
-  straitStep(s);
-  baseStep(s);
-  foundStep(s);
-  ringStep(s);
-  polarStep(s);
-  beachStep(s);
-  roadStep(s);
-  wallStep(s);
-  sagaStep(s);
-  chanceStep(s);
+  warAimStep(s); yield;
+  afterStep(s); yield;
+  if (s.day % BLOCKADE_INTERVAL === 0) blockadeStep(s); yield;
+  spyStep(s); yield;
+  councilStep(s); yield;
+  wonderStep(s); yield;
+  missionStep(s); yield;
+  paceStep(s); yield;
+  factionStep(s); yield;
+  voteStep(s); yield;
+  eraStep(s); yield;
+  exileStep(s); yield;
+  ambitionStep(s); yield;
+  nationStep(s); yield;
+  crisisStep(s); yield;
+  settleStep(s); yield;
+  shieldStep(s); yield;
+  leagueStep(s); yield;
+  wooStep(s); yield;
+  roleStep(s); yield;
+  paceStep(s); yield;
+  vassalStep(s); yield;
+  summitStep(s); yield;
+  speechStep(s); yield;
+  drillStep(s); yield;
+  restStep(s); yield;
+  forgeStep(s); yield;
+  coldStep(s); yield;
+  squeezeStep(s); yield;
+  pinchStep(s); yield;
+  perilStep(s); yield;
+  musterStep(s); yield;
+  wedgeStep(s); yield;
+  convoyStep(s); yield;
+  captiveStep(s); yield;
+  legendStep(s); yield;
+  talksStep(s); yield;
+  bubbleStep(s); yield;
+  firmStep(s); yield;
+  spaceStep(s); yield;
+  mateStep(s); yield;
+  schemeStep(s); yield;
+  straitStep(s); yield;
+  baseStep(s); yield;
+  foundStep(s); yield;
+  ringStep(s); yield;
+  polarStep(s); yield;
+  beachStep(s); yield;
+  roadStep(s); yield;
+  wallStep(s); yield;
+  sagaStep(s); yield;
+  chanceStep(s); yield;
 }
 
 export const HISTORY_INTERVAL = 30;
