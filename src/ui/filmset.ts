@@ -52,6 +52,7 @@ import { drawCargo, type CargoShot } from './cargo';
 import { drawCave, type CaveShot } from './cave';
 import { drawFair, type FairShot } from './fair';
 import { drawJunction, type JunctionShot } from './junction';
+import { drawCircus, type CircusShot } from './circus';
 import { drawSheep, type SheepShot } from './sheep';
 import { drawBike, type BikeShot } from './bike';
 import { drawMorse, type MorseShot } from './morse';
@@ -147,6 +148,7 @@ export type Shot =
   | ({ k: 'cave' } & CaveShot)
   | ({ k: 'fair' } & FairShot)
   | ({ k: 'junction' } & JunctionShot)
+  | ({ k: 'circus' } & CircusShot)
   | ({ k: 'sheep' } & SheepShot)
   | ({ k: 'bike' } & BikeShot)
   | ({ k: 'morse' } & MorseShot)
@@ -351,6 +353,7 @@ export class FilmSet {
       case 'morse': drawMorse(c, s, t, f.still ? 4 : f.b, f.still); break;
       case 'bike': drawBike(c, s, t, f.still ? 4 : f.b); break;
       case 'sheep': drawSheep(c, s, t, f.still ? 4 : f.b); break;
+      case 'circus': drawCircus(c, s, t, f.still ? 4 : f.b); break;
       case 'junction': drawJunction(c, s, t, f.still && s.what !== 'run' ? 4 : f.b); break;
       case 'fair': drawFair(c, s, t, f.still && s.what !== 'play' ? 4 : f.b); break;
       case 'cave': drawCave(c, s, t, f.still ? 4 : f.b); break;

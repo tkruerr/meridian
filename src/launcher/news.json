@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-tierturm",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Der Zirkus kommt: Bau den Tierturm",
+      "en": "The circus is coming: build the animal tower"
+    },
+    "text": {
+      "de": "Elefant, Bär, Ziege, Hund, Katze und Hahn wollen übereinander stehen. Jedes Tier wiegt etwas und kann nur eine bestimmte Last tragen. Groß heißt dabei nicht immer stark. Wer gehört nach unten?",
+      "en": "Elephant, bear, goat, dog, cat and rooster want to stand on top of each other. Every animal weighs something and can only carry so much. And big does not always mean strong. Who belongs at the bottom?"
+    }
+  },
+  {
     "id": "2026-12-26-schafe",
     "date": "2026-12-26",
     "image": "air",
