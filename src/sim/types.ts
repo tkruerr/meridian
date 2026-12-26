@@ -269,6 +269,7 @@ export type CaughtAct = 'ransom' | 'deny' | 'free';
 /** Bester Kopf im Geheimdienst des Spielers, siehe agent.ts. */
 export interface Agent { name: string; xp: number; n: number; ask?: number; turn?: SpyTurn; caught?: { by: number; until: number } }
 export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
+export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type PerilAct = 'relief' | 'watch' | 'clear' | 'none';
 export type ColdAct = 'talk' | 'arms' | 'smear';
@@ -447,6 +448,7 @@ export type GameEvent =
   | { type: 'convoy'; how: 'start' | 'spotted' | 'sail' | 'home' | 'lost' | 'fought' | 'trap' | 'calm' | 'caught' | 'missed'; by?: ConvoyAct; foe: number; gold?: number }
   | { type: 'wedge'; how: 'start' | 'rumor' | 'blow' | 'out' | 'fail'; by?: WedgeAct; foe: number; lead: number }
   | { type: 'pinch'; how: 'start' | 'over' | 'off' | 'yield' | 'route' | 'back'; by: number }
+  | { type: 'feud'; how: 'start' | 'calm' | 'arm' | 'claim' | 'war' | 'stood' | 'lure'; foe: number; by?: number }
   | { type: 'loom'; act: LoomAct; on: number }
   | { type: 'drill'; how: 'start' | 'done' | 'stop'; id: DrillKind }
   | { type: 'speech'; how: 'start' | 'great' | 'good' | 'flat' | 'skip'; why: SpeechWhy; foe: number }
@@ -598,9 +600,12 @@ export interface GameState {
   foundNext?: number;
   seatNext?: number; // vorher kein weiterer Umzug der Hauptstadt
   walls?: Wall[]; // Grenzbefestigungen des Spielers (wall.ts)
+  feud?: { foe: number; since: number; until: number; why: WarMotive; act?: FeudAct | 'none' }; // Widersacher des Spielers (feud.ts)
+  feudNext?: number;
+  feudGuard?: number; // bis zu diesem Tag hält die befestigte Grenze
   transit?: number[]; // Wegerecht für Eingeschlossene, a * Länder + b (corridor.ts)
   bases?: { city: number; host: number; ready: number }[]; // Stützpunkte im Ausland (base.ts)
-  scheme?: { foe: number; since: number; done: PrepId[]; doing?: { id: PrepId; until: number; sus: number }; sus: number; out?: number; hit?: number; bought?: number }; // geheimer Kriegsplan (warplan.ts)
+  scheme?: { foe: number; since: number; done: PrepId[]; doing?: { id: PrepId; until: number; sus: number; who?: number; gold?: number }; sus: number; out?: number; hit?: number; bought?: number; kept?: number[] }; // geheimer Kriegsplan (warplan.ts)
   schemeNext?: number;
   mate?: { c: number; foe: number; deal: MateDeal; gold: number; on?: number; size?: number; left?: number; due?: { gold: number; until: number } }; // Mitstreiter im Kriegsplan (mate.ts)
   mateLied?: number; // Tag, an dem der Spieler einen Mitstreiter um seinen Anteil gebracht hat

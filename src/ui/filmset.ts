@@ -21,7 +21,7 @@ export type Shot =
   | { k: 'table'; host: Land; guest: Land; face: Face; mood: number }
   | { k: 'deal'; host: Land; guest: Land }
   | { k: 'leave'; guest: Land }
-  | { k: 'phone'; foe: Land; face: Face; heat: number }
+  | { k: 'phone'; foe: Land; face: Face; heat: number; calm?: boolean }
   | { k: 'podium'; host: Land; crowd: number; war: boolean }
   | { k: 'battle'; own: Land; foe: Land; share: number; act?: 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go' }
   | { k: 'plot'; own: Land; foes: readonly Land[]; gone?: Land }
@@ -31,7 +31,8 @@ export type Shot =
   | { k: 'ballot'; own: Land; share: number; you: string; rest: string }
   | { k: 'ramp'; own: Land; foe: Land }
   | { k: 'topic'; kind: string }
-  | { k: 'newyear'; own: Land };
+  | { k: 'newyear'; own: Land }
+  | { k: 'council'; yes: number; labels: readonly [string, string] };
 /** t: Sekunden seit dem Schnitt, b: seit dem letzten Text in derselben Kulisse. */
 export interface Take { t: number; b: number; talk: boolean; w: number; h: number; k: number; still: boolean }
 
@@ -165,6 +166,7 @@ export class FilmSet {
       case 'ballot': this.ballot(c, s, t, res); break;
       case 'ramp': this.ramp(c, s, t, res); break;
       case 'topic': this.topic(c, s, t, res); break;
+      case 'council': this.council(c, s, t, res); break;
       case 'newyear': this.newyear(c, s, t, res); break;
       case 'crisis': this.crisis(c, s, t, res); break;
       case 'cell': this.cell(c, s, t, f.still ? 3 : f.b, res, f.talk); break;
@@ -301,11 +303,11 @@ export class FilmSet {
     const beat = 0.5 + 0.5 * Math.sin(t * (2.4 + s.heat * 1.6));
     c.save(); c.beginPath(); c.rect(302, 48, 396, 310); c.clip(); c.fillStyle = grad(c, 48, 358, s.heat > 1 ? '#4a1518' : '#1d3148', s.heat ? '#a3402c' : '#4f7f96'); c.fillRect(302, 48, 396, 310); flag(c, s.foe, 548, 66, 128, 96, t * 0.6, 0.7);
     const speak = talk ? Math.max(0, Math.sin(t * 15) * 0.5 + Math.sin(t * 9.3) * 0.5 + 0.15) : 0, b = (t + 0.6) % 3.7;
-    at(c, 480 - 42 * 3.5, 74 + Math.sin(t * 1.5) * 1.5, 3.5, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood: -0.35 - 0.3 * s.heat, talk: speak, blink: b < 0.16 ? 1 - Math.abs(b / 0.08 - 1) : 0 }));
+    at(c, 480 - 42 * 3.5, 74 + Math.sin(t * 1.5) * 1.5, 3.5, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood: s.calm ? 0.45 : -0.35 - 0.3 * s.heat, talk: speak, blink: b < 0.16 ? 1 - Math.abs(b / 0.08 - 1) : 0 }));
     c.fillStyle = 'rgba(4,10,20,.2)'; for (let y = 48; y < 358; y += 5) c.fillRect(302, y, 396, 2); const sweep = 48 + ((t * 70) % 360); c.fillStyle = 'rgba(190,225,240,.08)'; c.fillRect(302, sweep, 396, 34); c.restore();
     c.strokeStyle = '#3c6a84'; c.lineWidth = 5; c.strokeRect(300, 46, 400, 314);
     for (let i = 0; i < 11; i++) { const x = i % 2 ? 60 + 176 * hash(i) : 764 + 176 * hash(i), y = i % 3 ? 84 + 96 * hash(i * 2.2) : 232 + 96 * hash(i * 2.2), q = (t * 0.9 + hash(i * 5)) % 1; c.strokeStyle = i % 4 ? '#7fd0e6' : '#ff7a55'; c.globalAlpha = 1 - q; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 2 + 12 * q, 0, 7); c.stroke(); } c.globalAlpha = 1;
-    for (const x of [272, 728]) { c.fillStyle = `rgba(255,70,48,${0.35 + 0.65 * beat})`; c.beginPath(); c.arc(x, 34, 9, 0, 7); c.fill(); blob(c, '#ff4630', x, 34, 170, beat * (0.18 + 0.16 * s.heat)); }
+    for (const x of [272, 728]) { c.fillStyle = `rgba(${s.calm ? '120,214,150' : '255,70,48'},${0.35 + 0.65 * beat})`; c.beginPath(); c.arc(x, 34, 9, 0, 7); c.fill(); blob(c, s.calm ? '#78d696' : '#ff4630', x, 34, 170, beat * (0.18 + 0.16 * s.heat)); }
     for (const [x, k] of [[150, 4.3], [858, 4.6]] as const) at(c, x, 560, k * 0.36, () => aide(c, '#04070e', 'rgba(127,178,201,.55)'), x > 500);
     c.fillStyle = '#0a111d'; poly(c, 120, 398, 880, 398, 1060, 562, -60, 562); c.fillStyle = 'rgba(127,178,201,.4)'; c.fillRect(120, 397, 760, 2);
     // Rotes Telefon: klingelt, bis jemand spricht
@@ -540,6 +542,24 @@ export class FilmSet {
     for (let i = 0; i < 26; i++) { const q = (t * (0.03 + 0.03 * hash(i)) + hash(i * 2.7)) % 1; blob(c, '#ffe7b0', 1000 * hash(i * 5.3) + 30 * Math.sin(t * 0.3 + i), 560 * (1 - q), 3 + 4 * hash(i * 1.9), 0.34 * Math.sin(q * Math.PI)); }
   }
 
+  /** Weltrat: Im Halbrund leuchtet Platz für Platz auf, vorn zählt die Tafel mit. yes: Anteil der Ja-Stimmen, 0..1. */
+  private council(c: Ctx, s: Extract<Shot, { k: 'council' }>, t: number, res: number): void {
+    const seats: [number, number, number][] = []; for (let r = 0; r < 4; r++) { const n = 13 + r * 4; for (let i = 0; i < n; i++) { const a = Math.PI * (0.06 + 0.88 * i / (n - 1)); seats.push([500 - Math.cos(a) * (190 + r * 78), 512 - Math.sin(a) * (98 + r * 44), 0.72 + (3 - r) * 0.1]); } }
+    this.layer(c, 'rat', res, (q) => {
+      q.fillStyle = grad(q, 0, FH, '#0c1734', '#1d2f5a', '#0a1022'); q.fillRect(0, 0, FW, FH);
+      for (let i = 0; i < 15; i++) { q.fillStyle = i % 2 ? 'rgba(12,22,50,.5)' : 'rgba(70,98,160,.16)'; q.fillRect(i * 70 - 20, 0, 44, 300); }
+      blob(q, '#ffe2a0', 500, 120, 330, 0.34);
+      q.strokeStyle = GOLD; q.lineWidth = 4; q.beginPath(); q.arc(500, 112, 72, 0, 7); q.stroke(); q.lineWidth = 2; for (const w of [24, 52]) { q.beginPath(); q.ellipse(500, 112, w, 72, 0, 0, 7); q.stroke(); } for (const y of [-34, 0, 34]) limb(q, 2, 500 - Math.sqrt(5184 - y * y), 112 + y, 500 + Math.sqrt(5184 - y * y), 112 + y);
+      for (let r = 3; r >= 0; r--) { q.fillStyle = ['#2b2344', '#262445', '#202342', '#1a1f3c'][r]; q.beginPath(); q.ellipse(500, 540, 232 + r * 78, 118 + r * 44, 0, Math.PI, 0); q.fill(); q.strokeStyle = 'rgba(230,185,63,.35)'; q.lineWidth = 2; q.beginPath(); q.ellipse(500, 540, 232 + r * 78, 118 + r * 44, 0, Math.PI, 0); q.stroke(); }
+      q.fillStyle = '#0b1230'; q.beginPath(); q.ellipse(500, 548, 150, 70, 0, Math.PI, 0); q.fill();
+    });
+    const half = seats.length / 2, yes = s.yes > 0.5 ? Math.max(half + 1, Math.round(seats.length * s.yes)) : Math.min(half, Math.round(seats.length * s.yes)); let y = 0, n = 0;
+    // Reihenfolge der Stimmen gemischt, damit es spannend bleibt
+    const order = seats.map((_, i) => i).sort((a, b) => hash(a * 3.7) - hash(b * 3.7)), side = seats.map((_, i) => i).sort((a, b) => hash(a * 8.1) - hash(b * 8.1)), votes = new Map(side.map((i, k) => [i, k < yes]));
+    const lit = new Set<number>(); order.forEach((i, k) => { if (t > 0.7 + (k / seats.length) * 3.4) { lit.add(i); if (votes.get(i)) y++; else n++; } });
+    for (let i = seats.length - 1; i >= 0; i--) { const [x, sy, k] = seats[i], on = lit.has(i), col = votes.get(i) ? '#8fe0a0' : '#ff7a5c'; at(c, x, sy + 26, k * 0.62, () => gent(c, '#070c1c', 0, 0)); if (on) { blob(c, col, x, sy + 22, 26, 0.55); c.fillStyle = col; c.beginPath(); c.arc(x, sy + 22, 5, 0, 7); c.fill(); } }
+    c.textAlign = 'center'; for (const [x, v, col, name] of [[390, y, '#8fe0a0', s.labels[0]], [610, n, '#ff7a5c', s.labels[1]]] as const) { c.fillStyle = 'rgba(5,9,20,.82)'; c.beginPath(); c.roundRect(x - 58, 208, 116, 84, 8); c.fill(); c.fillStyle = col; c.font = '700 44px "Barlow Semi Condensed", sans-serif'; c.fillText(String(v), x, 252); c.font = '600 20px "Barlow Semi Condensed", sans-serif'; c.fillText(name, x, 280); }
+  }
   /** Silvester über der Hauptstadt: Die Turmuhr rückt auf zwölf, dann steigen die Raketen. */
   private newyear(c: Ctx, s: Extract<Shot, { k: 'newyear' }>, t: number, res: number): void {
     this.layer(c, 'silvester', res, (q) => {

@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-26-augenblicke",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Große Augenblicke als Szene",
+      "en": "Big moments as scenes"
+    },
+    "text": {
+      "de": "Neue Städte, gewonnene und verlorene Meerengen, der Wintereinbruch an der Front, Tauwetter und Weltkrieg, Schlachten um den Brückenkopf, zerbrochene Bündnisse und die Vereinigung mit einem anderen Land erzählt das Spiel jetzt als kurze Szene. In den Einstellungen kannst du Szenen abschalten.",
+      "en": "New cities, straits won and lost, winter reaching the front, thaw and world war, fights for a beachhead, broken alliances and the union with another country are now told as short scenes. You can turn scenes off in the settings."
+    }
+  },
+  {
+    "id": "2026-12-26-weltrat",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Spannung im Weltrat",
+      "en": "Suspense in the world council"
+    },
+    "text": {
+      "de": "Abstimmungen im Weltrat siehst du jetzt live: Platz für Platz leuchtet auf, bis das Ergebnis feststeht. Auch die Beförderung deiner Generäle, berühmte Armeen, die Einweihung von Weltwundern, die Raumfahrt und der Südpol laufen als Szene. Höchstens eine solche Szene pro Minute, sonst erscheint wie bisher Karte oder Meldung.",
+      "en": "You now watch votes in the world council live: seat after seat lights up until the result is clear. Promoting your generals, famous armies, opening world wonders, space flight and the South Pole also play as scenes. You get at most one such scene a minute; otherwise the card or message appears as before."
+    }
+  },
+  {
+    "id": "2026-12-26-anruf",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Staatschefs rufen dich an",
+      "en": "World leaders give you a call"
+    },
+    "text": {
+      "de": "Frieden, Bündnis, Hilferuf oder Ultimatum: Der andere Staatschef ruft jetzt selbst an, sagt dir, was er will, und reagiert auf deine Antwort. Höchstens ein solcher Anruf pro Minute, sonst erscheint wie bisher die Karte. Außerdem haben Mara, Emil und Otto jetzt jeder ihre eigene Art zu antworten.",
+      "en": "Peace, alliance, a plea for help or an ultimatum: the other leader now calls you in person, says what they want and reacts to your answer. You get at most one such call a minute; otherwise the card appears as before. Mara, Emil and Otto also each answer in their own way now."
+    }
+  },
+  {
     "id": "2026-12-26-vorhang",
     "date": "2026-12-26",
     "image": "city",
@@ -13,6 +52,19 @@
     }
   },
   {
+    "id": "2026-12-26-widersacher",
+    "date": "2026-12-26",
+    "image": "fort",
+    "title": {
+      "de": "Ruhe währt nicht ewig: Ein Nachbar sucht Streit",
+      "en": "Peace never lasts: a neighbour looks for a fight"
+    },
+    "text": {
+      "de": "War es lange still um dein Land, wird ein ebenbürtiger Nachbar zum Widersacher. Ein Jahr lang rüstet er gegen dich und kauft dir sogar Helfer weg, die dir nicht eng verbunden sind. Versöhne dich, befestige die Grenze, komm ihm zuvor oder halte stand. Wer standhält, geht gestärkt daraus hervor. Wie schnell und wie stark er kommt, hängt von der Schwierigkeit ab.",
+      "en": "If your country has been left alone for long, a neighbour of similar strength becomes your adversary. For a year they arm against you and even buy off helpers who are not close to you. Make up, fortify the border, strike first or stand firm. Standing firm makes your country prouder. How soon and how strong they come depends on the difficulty."
+    }
+  },
+  {
     "id": "2026-12-26-kabinett",
     "date": "2026-12-26",
     "image": "city",
@@ -23,6 +75,19 @@
     "text": {
       "de": "Streik, Erdbeben, ein Angebot aus dem Nachbarland: Mara, Emil und Otto berichten dir jetzt im Vollbild, du entscheidest, und sie sagen dir, was daraus wird. Das gilt auch für Gelegenheiten, Agenten, Geleitzüge, Handelssperren, den Börsenrausch und den Winterkrieg. Zum Jahreswechsel gibt es Feuerwerk, einen Rückblick auf dein Jahr und die Wahl der neuen Losung. Die Kampagne „Der Nullmeridian“ läuft jetzt komplett als Film, mit allen Kapiteln und Enden. Auch Aufstände, Weltkrisen, Piraten, neue Erzrivalen und der Untergang eines Landes bekommen ihren Auftritt. Die Szenen der Kampagne kommen immer, von den übrigen neuen höchstens eine pro Minute, sonst erscheint wie bisher die Karte.",
       "en": "A strike, an earthquake, an offer from next door: Mara, Emil and Otto now report to you in full screen, you decide, and they tell you what happens next. The same goes for opportunities, agents, convoys, trade embargoes, market fever and winter war. At New Year there are fireworks, a look back at your year and the choice of a new motto. The campaign “The Prime Meridian” now plays entirely as a film, with every chapter and ending. Uprisings, world crises, pirates, new arch-rivals and the fall of a country get their moment too. Campaign scenes always play; you get at most one of the other new scenes a minute; otherwise the card appears as before."
+    }
+  },
+  {
+    "id": "2026-12-26-helfer",
+    "date": "2026-12-26",
+    "image": "shield",
+    "title": {
+      "de": "Bündnisse aufbrechen, bevor der Krieg beginnt",
+      "en": "Break up alliances before the war starts"
+    },
+    "text": {
+      "de": "Dein Nachbar ist schwach, aber drei Freunde helfen ihm? Im geheimen Kriegsplan siehst du jetzt jeden Helfer mit seiner Stärke und hältst bis zu vier von ihnen einzeln mit Gold fern. Länder, die dich sehr schätzen, bleiben von selbst draußen. Dein Berater sagt dir, bei wem sich das lohnt. Und dein Außenminister gibt kein Land mehr ab, solange du klar stärker bist.",
+      "en": "Your neighbour is weak, but three friends help them? The secret war plan now shows every helper and their strength, and lets you keep up to four of them out with gold, one by one. Countries that value you highly stay out by themselves. Your adviser tells you where this pays off. And your foreign minister no longer gives up land while you are clearly stronger."
     }
   },
   {

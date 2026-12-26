@@ -149,3 +149,4 @@ export * from './restraint';
 export * from './coalition';
 export * from './finale';
 export * from './corridor';
+export * from './feud';

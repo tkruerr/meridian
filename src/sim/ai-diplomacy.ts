@@ -6,7 +6,7 @@ import { powers } from './rival';
 import { plotJoin } from './plot';
 import { INDEPENDENCE_RATIO, MAX_ALLIANCES, THREAT_COALITION, THREAT_NOTICE, VASSAL_DEMAND_SCORE } from './balance';
 import { canDeclareWar, combatTech, canVassalize, declareIndependence, declareWar, offerPeace, warScore } from './actions';
-import { aiAcceptsAlliance, alliesOf, commonThreat, leagueOf, relBaseline, breakAlliance, canAlly, canGuarantee, defendersOf, formAlliance, guaranteedBy, guarantorsOf, guarantee, linked, relation, revokeGuarantee, vassalsOf } from './diplomacy';
+import { aiAcceptsAlliance, alliesOf, commonThreat, leagueOf, relBaseline, breakAlliance, canAlly, canGuarantee, defendersOf, formAlliance, guaranteedBy, guarantorsOf, guarantee, linked, relation, revokeGuarantee, vassalsOf, warJoiners } from './diplomacy';
 import { danger } from './ai-economy';
 import { buyShield, endShield, isNeutral, neutralBlock, setNeutral, shieldOffers, shieldsOf } from './shield';
 import { aiSurrender } from './surrender';
@@ -27,6 +27,13 @@ export function power(s: GameState, c: number): number {
 export function defensePower(s: GameState, c: number): number {
   let p = power(s, c);
   for (const d of defendersOf(s, c)) p += power(s, d);
+  return s.countries[c].neutral !== undefined ? p * NEUTRAL_AWE : p;
+}
+
+/** Stärke, auf die `a` bei einem Angriff auf `c` wirklich trifft: ohne Helfer, die durch Waffenruhe oder Freundschaft gebunden sind. */
+export function resistance(s: GameState, a: number, c: number): number {
+  let p = power(s, c);
+  for (const d of warJoiners(s, a, c)) p += power(s, d);
   return s.countries[c].neutral !== undefined ? p * NEUTRAL_AWE : p;
 }
 
