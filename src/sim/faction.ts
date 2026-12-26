@@ -8,7 +8,7 @@ import { buildBlock, citiesOf } from './cities';
 import { counter } from './counters';
 import { alliesOf } from './diplomacy';
 import type { Fx } from './mods';
-import { quiet } from './pace';
+import { grim, quiet } from './pace';
 import type { BuildingId, FactionId, GameState } from './types';
 import { WONDERS } from './mods';
 import { wonderBlock } from './wonders';
@@ -159,7 +159,8 @@ export function factionStep(s: GameState): void {
   if (s.day < x.next || !quiet(s)) return;
   // Unzufriedene melden sich eher zu Wort
   // Was zuletzt schon dran war, kommt erst wieder, wenn nichts Neues passt
-  const open = DEMANDS.filter((q) => q.id !== x.last && q.when(s, p)), fresh = open.filter((q) => !x.past?.includes(q.id)), pool = fresh.length ? fresh : open, w = pool.map((q) => 110 - x.mood[q.f]);
+  const bad = grim(s); // steht der Feind im Land, geht es nur noch ums Überleben
+  const open = DEMANDS.filter((q) => q.id !== x.last && (!bad || q.f === 'army' || q.id === 'peace') && q.when(s, p)), fresh = open.filter((q) => !x.past?.includes(q.id)), pool = fresh.length ? fresh : open, w = pool.map((q) => 110 - x.mood[q.f]);
   let r = mix(s.day * 17 + 5, p + 91 + (s.relSeed ?? 0)) * w.reduce((a, b) => a + b, 0), i = 0;
   while (i < pool.length - 1 && (r -= w[i]) > 0) i++;
   if (!pool.length) { x.next = s.day + 30; return; }

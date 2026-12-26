@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { GameEvent, GameState } from '../src/sim';
-import { cardTitle, Deck, REST_DAYS, REST_MS, SLOW_MS, TURN_MS, type Card } from '../src/ui/deck';
+import { AWAY_DAYS, AWAY_MS, cardTitle, Deck, lookedAway, REST_DAYS, REST_MS, SLOW_MS, TURN_MS, type Card } from '../src/ui/deck';
 import { addNote, enqueue, OWN_MAX, PIN_MAX, pinned, readMs, subject, tickOff, ownDoing, putAway, settled, weighty, type Note } from '../src/ui/notices';
 
 const N = (o: Partial<Note> = {}): Note => ({ day: 1, key: 'k', ids: {}, cls: '', ...o });
@@ -154,4 +154,8 @@ test('Eine lange ungelesene Karte macht einer dringenden Platz und wartet dann a
   expect(late.open?.id).toBe('peril'); expect(late.waiting.map((c) => c.id)).toEqual(['amt']);
   expect(d.deal([card('amt')], 120_000, 90).open?.id).toBe('amt');
   expect(d.deal([card('peril', true), card('amt')], 200_000, 99, true).open?.id).toBe('amt'); // in der Pause bleibt liegen, was da liegt
+});
+
+test('Erst wenn lange niemand mehr hinschaut, macht eine Auswahl den Karten Platz', () => {
+  expect([lookedAway(AWAY_MS - 1, 500), lookedAway(AWAY_MS * 9, AWAY_DAYS - 1), lookedAway(AWAY_MS, AWAY_DAYS)]).toEqual([false, false, true]);
 });

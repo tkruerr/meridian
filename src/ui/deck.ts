@@ -20,6 +20,11 @@ export const TURN_MS = 450; // so lange nimmt eine neu aufgeschlagene Karte kein
 export const REST_MS = 8000;
 export const REST_DAYS = 14; // bei hohem Tempo zählt dieser Abstand, sonst liefen Fristen ab
 
+// Ein offenes Land oder eine gewählte Armee hält Karten zurück, damit nichts verdeckt wird. Schaut niemand mehr hin
+// (keine Eingabe seit ein paar Sekunden und vielen Spieltagen), macht die Auswahl den wartenden Fragen Platz.
+export const AWAY_MS = 10_000, AWAY_DAYS = 45;
+export const lookedAway = (ms: number, days: number): boolean => ms >= AWAY_MS && days >= AWAY_DAYS;
+
 export class Deck {
   private known = new Set<string>(); // lag beim letzten Austeilen schon da
   private closed = { at: -Infinity, day: -Infinity }; // wann zuletzt eine offene Karte verschwand
