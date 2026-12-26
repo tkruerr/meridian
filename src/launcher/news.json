@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-leuchtturm",
+    "date": "2026-12-26",
+    "image": "sea",
+    "title": {
+      "de": "Lenk das Licht des Leuchtturms",
+      "en": "Guide the lighthouse beam"
+    },
+    "text": {
+      "de": "Im Sturm finden drei Schiffe den Hafen nicht. Dreh die Spiegel auf den Bojen, bis der Lichtstrahl um die Felsen herum zum Schiff läuft. Den Weg des Lichts siehst du dabei die ganze Zeit.",
+      "en": "Three ships cannot find the harbour in a storm. Turn the mirrors on the buoys until the beam bends around the rocks and reaches the ship. You can see the path of the light the whole time."
+    }
+  },
+  {
     "id": "2026-12-26-socken",
     "date": "2026-12-26",
     "image": "city",
@@ -86,8 +99,8 @@
       "en": "Collect keepsakes in your cabinet"
     },
     "text": {
-      "de": "Bestehst du ein Abenteuer mit mindestens zwei Sternen, wandert ein Andenken in die neue Vitrine: der kleine Leo, das Friedensfoto, ein Mondstein. 26 Stücke gibt es, und an Besuchertagen bringt die Sammlung Stabilität und Gold. Du findest sie unter Aufträge, Abenteuer.",
-      "en": "Finish an adventure with at least two stars and a keepsake goes into your new cabinet: little Leo, the peace photo, a moon rock. There are 26 pieces, and on visitors' days the collection brings stability and gold. Find it under Missions, Adventures."
+      "de": "Bestehst du ein Abenteuer mit mindestens zwei Sternen, wandert ein Andenken in die neue Vitrine: der kleine Leo, das Friedensfoto, ein Mondstein. 27 Stücke gibt es, und an Besuchertagen bringt die Sammlung Stabilität und Gold. Du findest sie unter Aufträge, Abenteuer.",
+      "en": "Finish an adventure with at least two stars and a keepsake goes into your new cabinet: little Leo, the peace photo, a moon rock. There are 27 pieces, and on visitors' days the collection brings stability and gold. Find it under Missions, Adventures."
     }
   },
   {
@@ -829,6 +842,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-26-umsturz",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Ein Umsturz im Nachbarland",
+      "en": "An uprising next door"
+    },
+    "text": {
+      "de": "Neu im Geheimdienst: Hilf heimlich der Opposition eines anderen Landes. Schick Geld, betreib einen Radiosender, gewinne Offiziere und schlag im richtigen Moment los. Aber pass auf, dass du nicht auffliegst! Gelingt es, bestimmst du, wer dort regiert.",
+      "en": "New in the secret service: secretly help the opposition of another country. Send money, run a radio station, win over officers and strike at the right moment. But take care not to be exposed! If it works, you decide who governs there."
     }
   },
   {

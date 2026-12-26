@@ -328,6 +328,8 @@ export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | '
 export type AfterId = 'parade' | 'memorial' | 'home' | 'lessons';
 export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number }
 
+export type UpsetStep = 'fund' | 'radio' | 'guard' | 'hide';
+export type UpsetAct = UpsetStep | 'start' | 'go' | 'drop' | 'rush' | 'pull' | 'dare' | 'friend' | 'lord' | 'free';
 export type GoldenId = 'trade' | 'mind' | 'build' | 'pride';
 export type NeedId = 'levy' | 'world' | 'gamble';
 export type CourtAct = 'feast' | 'ban' | 'pay';
@@ -415,6 +417,7 @@ export type GameEvent =
   | { type: 'noPath'; owner: number; gate?: StraitId; by?: number; long?: true } // gate: Diese gesperrte Meerenge versperrt den Weg; long: sie gehen außen herum
   | { type: 'regroup'; owner: number }
   | { type: 'stray'; how: 'start' | 'again' | 'feast' | 'ban' | 'pay' | 'stay' | 'gone'; by: number; city: number }
+  | { type: 'upset'; how: 'start' | 'step' | 'ready' | 'out' | 'won' | 'lost' | 'drop' | 'pull' | 'off' | 'stale' | 'friend' | 'lord' | 'free'; foe: number; id?: UpsetStep }
   | { type: 'golden'; how: 'ask' | 'start' | 'won' | 'lost'; id?: GoldenId }
   | { type: 'joint'; how: 'start' | 'won' | 'late'; city: number; foe: number; by: number[] }
   | { type: 'ferry'; how: 'start' | FerryAct; id: StraitId; who: number; foe: number }
@@ -462,6 +465,7 @@ export type GameEvent =
   | { type: 'tvduel'; how: 'start' | 'done'; n?: number }
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
   | { type: 'cogs'; how: 'start' | 'done'; tech: string; n?: number }
+  | { type: 'lamp'; how: 'start' | 'done'; n?: number }
   | { type: 'sock'; how: 'start' | 'done'; n?: number }
   | { type: 'dog'; how: 'start' | 'done'; n?: number }
   | { type: 'boat'; how: 'start' | 'done'; n?: number }
@@ -632,6 +636,8 @@ export interface Saga {
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
+/** Leuchtturm: Meer dieser Runde, Zeile der Lampe, wenigste Drehungen, bisherige und überzählige (lamp.ts) */
+export interface LampJob { until: number; seed: number; round: number; sea: number[]; row: number; best: number; turns: number; over: number }
 /** Sockensalat: Muster hinter den Türen, gefundene Paare, offene Tür (sock.ts) */
 export interface SockJob { until: number; lay: number[]; won: number[]; open: number; tries: number }
 /** Spürhund Bello: Feld der Kinder und abgesuchte Felder (dog.ts) */
@@ -734,6 +740,9 @@ export interface GameState {
   bases?: { city: number; host: number; ready: number }[]; // Stützpunkte im Ausland (base.ts)
   scheme?: { foe: number; since: number; done: PrepId[]; doing?: { id: PrepId; until: number; sus: number; who?: number; gold?: number }; sus: number; out?: number; hit?: number; bought?: number; kept?: number[] }; // geheimer Kriegsplan (warplan.ts)
   schemeNext?: number;
+  upset?: { foe: number; since: number; v: number; sus: number; guards: number; doing?: { id: UpsetStep; until: number; v: number; sus: number }; ask?: number; out?: number; won?: number }; // Umsturz (upset.ts)
+  upsetNext?: number;
+  pals?: number[]; // Länder, in denen der Spieler eine befreundete Regierung eingesetzt hat
   mate?: { c: number; foe: number; deal: MateDeal; gold: number; on?: number; size?: number; left?: number; due?: { gold: number; until: number } }; // Mitstreiter im Kriegsplan (mate.ts)
   mateLied?: number; // Tag, an dem der Spieler einen Mitstreiter um seinen Anteil gebracht hat
   deputy?: { on: DeputyArea[]; log: { day: number; area: DeputyArea; topic: string; act: string; what?: string; c?: number }[] }; // abgegebene Aufgaben (deputy.ts)
@@ -806,6 +815,7 @@ export interface GameState {
   feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
   boat?: BoatJob; boatNext?: number; // Hochwasser (boat.ts)
   cogs?: CogJob; cogsNext?: number; // Erfinderwerkstatt (cogs.ts)
+  lamp?: LampJob; lampNext?: number; // Leuchtturm im Sturm (lamp.ts)
   sock?: SockJob; sockNext?: number; // Sockensalat (sock.ts)
   dog?: DogJob; dogNext?: number; // Spürhund Bello (dog.ts)
   train?: TrainJob; // erster Zug auf der Handelsroute (train.ts)

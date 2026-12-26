@@ -12,6 +12,7 @@ import {
   DIPLO_INTERVAL,
   MAX_ALLIANCES,
   MAX_GUARANTEES,
+  PAL_REL,
   REL_BREAK_GUARANTEE,
   REL_GUARANTEE,
   REL_ALLY_DRIFT,
@@ -440,7 +441,7 @@ function relationsStep(s: GameState): void {
       if (v0 >= 0) v = ruleDrift(r, ruleOf(s, v0));
       else if (link[a * n + b] === 1) v = r < 50 ? Math.min(50, r + REL_ALLY_DRIFT) : r;
       else {
-        const base = bases[a * n + b];
+        const base = bases[a * n + b] + (s.pals && ((a === p && s.pals.includes(b)) || (b === p && s.pals.includes(a))) ? PAL_REL : 0);
         if (r > base) v = Math.max(base, r - REL_DECAY);
         else if (r < base) v = Math.min(base, r + REL_DECAY);
       }

@@ -51,6 +51,7 @@ export const ACHIEVEMENTS = [
   C('thirdway', 'star', 5, (s) => counter(s, 'thirds')),
   C('outposts', 'flag', 3, (s) => (s.bases?.filter((b) => b.ready <= s.day).length ?? 0)),
   C('gatekeeper', 'globe', 3, (s, p) => straitsOf(s, p).length),
+  T('kingmaker', 'inf', (s) => counter(s, 'upsets') >= 1),
   T('schemer', 'inf', (s) => counter(s, 'schemes') >= 1),
   T('pioneer', 'rocket', (s) => counter(s, 'firsts') >= 1),
   T('lander', 'rocket', (s) => s.space?.won[3] === 1),
