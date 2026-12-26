@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { sagaLines } from '../src/ui/saga';
@@ -149,6 +149,13 @@ it('Schneebrücke: erst wird der Weg gezeigt, dann geht es aus dem Gedächtnis h
     const { s, foe, o } = set(); s.day = 700; s.polar = { phase: 'way', foe, at: 30, foeAt: 20, food: 90, team: 90, pace: 'steady', next: 710, seen: ['gap'], card: 'gap' };
     const l = play(bridgeFilm(o, true), (b) => (b.shot.k === 'bridge' && b.picks!.length === 3 ? (b.shot.path[b.shot.steps.length] + off) % 3 : 0));
     expect(l[1].shot).toMatchObject({ what: 'look' }); expect(l.at(-1)!.shot).toMatchObject({ what: off ? 'fall' : 'over' }); expect(s.polar.card).toBeUndefined();
+  }
+});
+it('Geleitzug: bis zu fünf Salven, und am Ende sieht man, wo die Schiffe waren', () => {
+  for (const good of [true, false]) {
+    const { s, p, foe, o } = set(); s.day = 40; s.armies.push({ ...s.armies.find((a) => a.owner === p)!, id: 9999, kind: 'fleet', strength: 10000 }); s.convoy = { side: 'foe', foe, gold: 90, until: 60, lane: 1, storm: 0, radio: 1, boat: 2 };
+    const l = play(huntFilm(o, true), (b) => { const h = b.shot as { from: number }; if (b.picks!.length < 18) return 0; const free = b.picks!.map((x, i) => (x.off ? -1 : i)).filter((i) => i >= 0), k = free.findIndex((i) => i >= 6 + h.from && i < 9 + h.from); return good ? k : free.length - 1; });
+    expect(l.filter((b) => b.picks?.length === 18)).toHaveLength(good ? 3 : 5); expect(l.at(-1)!.shot).toMatchObject({ what: 'end' }); expect(s.convoy).toBeUndefined();
   }
 });
 it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {

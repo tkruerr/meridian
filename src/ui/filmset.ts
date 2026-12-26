@@ -16,6 +16,7 @@ import { drawLineup, type Lineup } from './mole';
 import { drawSafe, type SafeShot } from './safe';
 import { drawProving, type ProvingShot } from './proving';
 import { drawBridge, type BridgeShot } from './bridge';
+import { drawHunt, type HuntShot } from './hunt';
 import { drawLanes, type LaneShot } from './lanes';
 import { drawCount, type CountShot } from './countdown';
 import { drawSneak, type SneakShot } from './sneak';
@@ -50,6 +51,7 @@ export type Shot =
   | { k: 'visit'; own: Land; face?: Face; kind: string; mood: number; gifts?: readonly GuestId[]; put?: GuestId }
   | ({ k: 'lineup' } & Lineup)
   | ({ k: 'countdown' } & CountShot)
+  | ({ k: 'hunt' } & HuntShot)
   | ({ k: 'bridge' } & BridgeShot)
   | ({ k: 'proving' } & ProvingShot)
   | ({ k: 'safe' } & SafeShot)
@@ -196,6 +198,7 @@ export class FilmSet {
       case 'safe': drawSafe(c, s, t, f.still ? 4 : f.b); break;
       case 'proving': drawProving(c, s, t, f.still ? 5 : f.b); break;
       case 'bridge': drawBridge(c, s, t, f.still ? 4 : f.b, f.still); break;
+      case 'hunt': drawHunt(c, s, t, f.still ? 4 : f.b, (x, y, w, h) => flag(c, s.flagOf, x, y, w, h, t)); break;
       case 'countdown': drawCount(c, s, t, f.still ? 2 : f.b, f.b); break;
       case 'sneak': drawSneak(c, s, t, f.still ? 1 : f.b); break;
       case 'lineup': drawLineup(c, s, t, f.still ? 3 : f.b); break;
