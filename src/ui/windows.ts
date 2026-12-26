@@ -276,7 +276,7 @@ function teach(c: WinCtx, tech: string | undefined, i: number): string | null {
   const { s, esc } = c, k = s.countries[s.player];
   if (!tech || hasTech(s, s.player, tech)) return null;
   const on = k.research?.id === tech || k.resQueue?.includes(tech);
-  return on ? `<button disabled data-v="${i}">${esc(t('uResOn'))}</button>` : cmdBtn(c, `${c.icon('FlaskConical')}<span>${esc(t('resGo'))}<small>${esc(t('tech_' + tech))}</small></span>`, { t: 'research', id: tech, after: true }, '', t('uNeedTech', { tech: t('tech_' + tech) }), 'teach');
+  return on ? `<button disabled data-v="${i}">${esc(t(k.research?.id === tech ? 'uResOn' : 'uResNext'))}</button>` : cmdBtn(c, `${c.icon('FlaskConical')}<span>${esc(t('resGo'))}<small>${esc(t('tech_' + tech))}</small></span>`, { t: 'research', id: tech, after: true }, '', t('uNeedTech', { tech: t('tech_' + tech) }), 'teach');
 }
 function military(c: WinCtx): Paged {
   const { s, esc, fmt } = c, p = s.player, k = s.countries[p];
@@ -295,7 +295,7 @@ function military(c: WinCtx): Paged {
     const n = w === 'air' ? k.air ?? 0 : w === 'missile' ? k.missiles ?? 0 : k.nukes ?? 0;
     const ready = w === 'air' ? k.airReady ?? 0 : k.msReady ?? 0;
     const no = !n ? t('sb_none') : !war ? t('sb_peace') : ready > s.day ? t('sb_wait', { date: c.fdate(ready) }) : '';
-    return `<li>${artHtml(w)}<span class="grow"><b>${esc(t('k_' + w))}</b> <span class="hint">${count[w]}</span><small>${esc(t('kd_' + w))}</small></span>${cmdBtn(c, esc(b === 'tech' ? why : t('buyW', { v: fmt(weaponCost(s, p, w)) })), { t: 'weapon', kind: w }, why)}${n ? `<button class="war" data-a="aim" data-v="${i}" ${no ? 'disabled' : ''} title="${esc(no)}">${c.icon('Crosshair')}${esc(t(w === 'air' ? 'aimAir' : w === 'missile' ? 'aimMissile' : 'aimNuke'))}</button>` : ''}</li>`;
+    return `<li>${artHtml(w)}<span class="grow"><b>${esc(t('k_' + w))}</b> <span class="hint">${count[w]}</span><small>${esc(t('kd_' + w))}</small></span>${(b === 'tech' ? teach(c, need[w], i) : null) ?? cmdBtn(c, esc(t('buyW', { v: fmt(weaponCost(s, p, w)) })), { t: 'weapon', kind: w }, why)}${n ? `<button class="war" data-a="aim" data-v="${i}" ${no ? 'disabled' : ''} title="${esc(no)}">${c.icon('Crosshair')}${esc(t(w === 'air' ? 'aimAir' : w === 'missile' ? 'aimMissile' : 'aimNuke'))}</button>` : ''}</li>`;
   }).join('');
   const top = (k.blockade ?? 0) > 0.005 ? hint(c, t('blockaded', { v: Math.round(k.blockade! * 100) }), 'bad') : '';
   const forces = `${staffHtml(c)}${standingHtml(c)}<h3>${esc(t('st_raise'))}</h3><ul class="rows">${units}</ul>${hint(c, t('combined'))}
