@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-brot",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Brot für alle: Fahr den Lieferwagen",
+      "en": "Bread for everyone: drive the delivery van"
+    },
+    "text": {
+      "de": "Ein neues Abenteuer im Krieg: Das Dorf liegt voller Schutt, und alle warten auf Brot. Finde einen Weg, der an jedem Haus genau einmal vorbeiführt. Verfahren? Ein paar Mal darfst du umkehren.",
+      "en": "A new adventure during war: the village is full of rubble and everyone is waiting for bread. Find a route that passes every house exactly once. Lost your way? You may turn back a few times."
+    }
+  },
+  {
     "id": "2026-12-26-tierturm",
     "date": "2026-12-26",
     "image": "parade",
