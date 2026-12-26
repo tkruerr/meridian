@@ -202,6 +202,29 @@ void main(){
       else col *= mix(vec3(1.0), mix(vec3(1.05, 1.0, 0.86), vec3(0.95, 0.93, 0.84), smoothstep(0.4, 0.6, n2.b)), 0.8 * bareness);
     }
     // Aus der Nähe: Felder und Wäldchen
+    // Gebirge aus der Nähe: einzelne Gipfel mit heller und dunkler Flanke, der Grat dazwischen gezackt. Aus der Ferne trägt das weiche Relief allein
+    float alps = (uFronts > 0.5 || uTerrain > 0.5 ? 1.0 : 0.0) * smoothstep(12.0, 26.0, px) * (1.0 - uSimple) * (a == 254 ? 0.0 : 1.0) * smoothstep(0.34, 0.62, mount + (n1.a - 0.5) * 0.25);
+    if (alps > 0.0) {
+      vec2 m0 = p / 1.35 + (n2.ab - 0.5) * 0.55 + (n1.ab - 0.5) * 0.8, mi = floor(m0);
+      float top = -9.0, face = 0.0, cap = 0.0;
+      for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+        vec2 g = mi + vec2(i, j);
+        vec3 r = fract(sin(vec3(dot(g, vec2(12.99, 78.23)), dot(g, vec2(39.35, 11.14)), dot(g, vec2(73.16, 52.24)))) * 43758.55);
+        vec2 v = m0 - g - 0.5 - (r.xy - 0.5) * 0.7; float len = length(v), size = 0.62 + 0.38 * r.z;
+        float ang = atan(v.y, v.x) + r.x * 6.28, fold = sin(ang * 3.0) + 0.6 * sin(ang * 7.0 + r.y * 6.28); // Rippen laufen vom Gipfel talwärts
+        float high = size - len * (0.95 + 0.10 * fold);
+        if (high > top) {
+          float bend = (cos(ang * 3.0) * 3.0 + 4.2 * cos(ang * 7.0 + r.y * 6.28)) * 0.10; // Steigung der Rippen dreht das Licht
+          vec2 dir = v / max(len, 1e-4), out0 = normalize(dir + vec2(-dir.y, dir.x) * bend);
+          top = high; face = dot(out0, vec2(-0.707, -0.707)); cap = high / size - 0.05 * fold;
+        }
+      }
+      float flank = smoothstep(-0.30, 0.30, face), rise = smoothstep(-0.05, 0.35, top);
+      col *= mix(1.0, mix(0.70, 1.13, flank) * mix(0.90, 1.0, rise), alps * (0.45 + 0.55 * rise));
+      float white = alps * (1.0 - smoothstep(0.2, 0.6, arid)) * smoothstep(0.71, 0.77, cap + 0.12 * snow + 0.22 * (mount - 0.75));
+      col = mix(col, mix(vec3(0.66, 0.73, 0.83), vec3(0.96, 0.97, 0.98), flank), white * 0.85);
+      hill *= 1.0 - 0.75 * alps;
+    }
     // In den Ansichten für Beziehungen, Stabilität und so weiter zählt die Farbe, dort bleibt das Land glatt
     float near = (uFronts > 0.5 || uTerrain > 0.5 ? 1.0 : 0.0) * smoothstep(13.0, 30.0, px) * (1.0 - uSimple) * (1.0 - cold) * (1.0 - 0.6 * snow) * (a == 254 ? 0.0 : 1.0);
     if (near > 0.0) {
