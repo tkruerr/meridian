@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-fremdes-gold",
+    "date": "2026-12-26",
+    "image": "port",
+    "title": {
+      "de": "Fremdes Gold als Szene",
+      "en": "Foreign gold as a scene"
+    },
+    "text": {
+      "de": "Bezahlt eine Großmacht deinen Gegner oder bietet sie dir Hilfe an, entscheidest du das jetzt in einer Szene. Auch gehaltene und gebrochene Versprechen und abgefangenes Gold siehst du in kurzen Szenen.",
+      "en": "When a great power pays your enemy or offers you help, you now decide in a scene. Promises kept or broken and intercepted gold have short scenes too."
+    }
+  },
+  {
     "id": "2026-12-26-exil",
     "date": "2026-12-26",
     "image": "dawn",
@@ -114,6 +127,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-26-garnison",
+    "date": "2026-12-26",
+    "image": "shield",
+    "title": {
+      "de": "Heere stehen am richtigen Ort",
+      "en": "Armies stand where they are needed"
+    },
+    "text": {
+      "de": "Nach einer fernen Eroberung blieb das Heer dort einfach stehen. Jetzt verteilen sich im Frieden alle Armeen, die selbst vorrücken dürfen, auf die Hauptstadt und die gefährdeten Grenzen. Deine eigenen Befehle bleiben unberührt. Steht dein Heer weit weg vom Ziel, sagt dir der Kriegsrat, wie viele Tage es braucht. Und kleine Gegner bekommen nicht mehr übermäßig viel fremdes Gold.",
+      "en": "After a distant conquest the army used to stay there. Now, in peace, all armies that may advance on their own spread out to the capital and the endangered borders. Your own orders are never touched. If your army is far from the target, the war council tells you how many days it needs. And small enemies no longer get excessive foreign gold."
     }
   },
   {

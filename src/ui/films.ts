@@ -523,6 +523,10 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     const n = { c: o.name(e.foe), h: e.by === undefined ? '' : o.name(e.by) }, good = e.how !== 'lure';
     return pair(e.how === 'calm' ? { k: 'topic', kind: 'shake' } : e.how === 'stood' ? { k: 'leave', guest: land(s, e.foe) } : { k: 'deal', host: land(s, e.foe), guest: land(s, e.by!) }, t('fv_feud_' + e.how, n), e.how === 'calm' ? pic('dawn') : e.how === 'stood' ? stand() : globe(s, e.foe, p), t(`fv_feud_${e.how}_t`, n), t('ev_fe_' + e.how, n), good ? 'cheer' : 'alarm');
   }
+  if (e.type === 'proxy' && (e.how === 'kept' || e.how === 'broken' || e.how === 'cut')) {
+    const n = { c: o.name(e.foe), b: o.name(e.by) };
+    return pair(e.how === 'kept' ? { k: 'topic', kind: 'shake' } : e.how === 'cut' ? { k: 'topic', kind: 'spy' } : { k: 'leave', guest: land(s, e.by) }, t('fv_px_' + e.how, n), e.how === 'kept' ? pic('dawn') : e.how === 'cut' ? { k: 'topic', kind: 'order_gold' } : globe(s, e.by, e.foe), t(`fv_px_${e.how}_t`), t('ev_px_' + e.how, n), e.how === 'broken' ? 'alarm' : 'cheer');
+  }
   if (e.type === 'fame') return pair({ k: 'topic', kind: 'headline' }, t('fv_fame' + e.lvl), stand(), t('fa_' + e.id), t('ev_fame' + e.lvl, { n: t('fa_' + e.id) }), 'cheer');
   if (e.type === 'nation' && e.crown) return pair({ k: 'topic', kind: 'crown' }, t('fv_crown'), stand(), t('nw_' + e.id), t('fv_crown_s'), 'triumph');
   if (e.type === 'firm' && (e.how === 'top' || e.how === 'bust') && e.kind && e.name) { const n = firmName({ kind: e.kind, name: e.name }); return pair({ k: 'topic', kind: e.how === 'top' ? 'bourse' : 'crash' }, t('fv_firm_' + e.how), { k: 'topic', kind: e.how === 'top' ? 'skycity' : 'broke' }, n, t('ev_fi_' + e.how, { f: n }) + '.', e.how === 'top' ? 'triumph' : 'loss'); }
