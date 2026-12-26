@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-26-ballonrennen",
+    "date": "2026-12-26",
+    "image": "air",
+    "title": {
+      "de": "Ballonrennen gegen das Nachbarland",
+      "en": "A balloon race against your neighbour"
+    },
+    "text": {
+      "de": "Ein Nachbar fordert dich zum Wettflug heraus. In drei Höhen weht der Wind verschieden stark, und du suchst dir den schnellsten Weg zur Ziellinie. Egal wer gewinnt, danach seid ihr Freunde. Üben kannst du jederzeit im Abenteuerbuch.",
+      "en": "A neighbour challenges you to a race in the sky. The wind blows differently at three heights, and you look for the fastest way to the finish line. Whoever wins, you are friends afterwards. You can practise any time in the adventure book."
+    }
+  },
+  {
+    "id": "2026-12-26-schlussstein",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Setz den Schlussstein selbst",
+      "en": "Place the final stone yourself"
+    },
+    "text": {
+      "de": "Ist ein Weltwunder fertig, steigst du jetzt in den Kran. Fünf goldene Steine schwingen über der Baustelle, und du lässt jeden im richtigen Moment los. Was übersteht, bricht ab. Üben kannst du jederzeit im Abenteuerbuch.",
+      "en": "When a world wonder is finished, you now climb into the crane. Five golden stones swing above the building site, and you let go of each at the right moment. Whatever sticks out breaks off. You can practise any time in the adventure book."
+    }
+  },
+  {
     "id": "2026-12-26-loewe",
     "date": "2026-12-26",
     "image": "city",
