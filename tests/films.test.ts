@@ -187,7 +187,8 @@ it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
   for (const e of big) for (const b of play(shortFilm(o, e)!)) expect(b.ms! - 250).toBeGreaterThan((b.text.length / 52) * 1000);
   const world = [
     { type: 'revolt', country: foe, from: p }, { type: 'resolution', kind: 'sanction', target: p, passed: true, yes: 0.7 }, { type: 'resolution', kind: 'sanction', target: foe, passed: false, yes: 0.3 }, { type: 'eliminated', country: foe, by: p }, { type: 'ambition', id: 'realm', phase: 'won' }, { type: 'rival', from: foe, to: p, on: true },
-    ...['lost', 'friend', 'free', 'lord'].map((how) => ({ type: 'upset', how, foe })),
+    ...['lost', 'friend', 'free', 'lord'].map((how) => ({ type: 'upset', how, foe })), ...['won', 'lost'].map((how) => ({ type: 'golden', how, id: 'trade' })), { type: 'wall', how: 'broken', foe },
+    { type: 'callToArms', ally: foe, helps: p, against: 3 }, { type: 'coalition', country: foe, against: p },
     { type: 'era', what: 'legacy', id: 'power', country: p, place: 2 }, { type: 'era', what: 'title', id: 'lore', country: p, place: 1 },
     ...['climate', 'uprising', 'hegemon'].flatMap((kind) => ['start', 'won', 'lost'].flatMap((phase) => [foe, p].map((arg) => ({ type: 'crisis', kind, phase, arg })))),
     ...['crisis', 'plague', 'boom', 'oilshock', 'drought', 'breakthrough', 'pirates'].map((kind) => ({ type: 'worldEvent', kind, continent: kind === 'boom' ? 'europe' : '', on: true })),
