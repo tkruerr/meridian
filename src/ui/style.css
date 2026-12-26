@@ -1027,10 +1027,11 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 @media (hover:hover){.film button:not(:disabled):hover{background:var(--navy-3);border-color:var(--gold)}}
 /* Hochformat: Bild oben, darunter Text und Antworten */
 @media (max-width:640px) and (orientation:portrait){
-  .film canvas{height:46dvh;top:44px}.film .bar{height:44px}.film .bar.low{display:none}.film .chap{left:12px;top:44px;height:30px;font-size:13.5px;padding:0 8px;margin-left:-12px;background:rgba(5,9,18,.66);right:auto}.film .tools{height:44px;right:8px}
+  .film canvas{height:60dvh;top:44px}.film .bar{height:44px}.film .bar.low{display:none}.film .chap{left:12px;top:44px;height:30px;font-size:13.5px;padding:0 8px;margin-left:-12px;background:rgba(5,9,18,.66);right:auto}.film .tools{height:44px;right:8px}
   .film h2{top:86px;font-size:32px}
-  .film .fbox{top:calc((46dvh + 44px)/var(--uiz,1));padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#050912;align-content:start;overflow-y:auto;overscroll-behavior:contain;gap:8px}
+  .film .fbox{top:calc((60dvh + 44px)/var(--uiz,1));padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#050912;align-content:start;overflow-y:auto;overscroll-behavior:contain;gap:8px}
   .film.asking canvas{height:32dvh}.film.asking .fbox{top:calc((32dvh + 44px)/var(--uiz,1))}
+  .film.asking:not(:has(.fpicks button:nth-child(4))) canvas{height:44dvh}.film.asking:not(:has(.fpicks button:nth-child(4))) .fbox{top:calc((44dvh + 44px)/var(--uiz,1))}
   .film .line{font-size:18.5px}.film .who b{font-size:18px}.film .who small{font-size:14px}.film.asking .fbox{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}.film .fpicks{grid-template-columns:1fr 1fr;gap:6px}.film .fpicks button:not(.ask){grid-column:1/-1}.film .fpicks button{min-height:48px;padding:6px 11px}.film .fpicks b{font-size:16px}
 }
 /* Flache Fenster und Handy quer: alles enger, Antworten in drei Spalten */

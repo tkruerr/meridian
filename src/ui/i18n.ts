@@ -7,13 +7,13 @@ import { deSaga, enSaga } from './i18n-saga';
 import { deFilm, enFilm } from './i18n-film';
 import i18next from 'i18next';
 
-const de = {
+export const de = {
   trMen: '{{n}} Soldaten', trMorale: 'Moral {{n}} %', trClash: 'Gefecht mit {{c}}',
   savedAt: 'Gesichert {{x}}, v{{v}}', worldLoad: 'Die Welt wird geladen …', worldFail: 'Die Welt lädt nicht', worldFailText: 'Prüfe deine Internetverbindung und versuche es noch einmal. Deine Spielstände sind sicher.', worldFailGfx: 'Die Karte lässt sich auf diesem Gerät nicht zeichnen. Schalte im Browser die Hardwarebeschleunigung ein oder nimm einen aktuellen Browser.', worldAgain: 'Noch einmal versuchen',
   bl_crisis: 'Sie betrifft alle Länder. Mehr dazu steht unter „Aufträge“.', bl_crisisWon: 'Die Welt kann aufatmen.', bl_crisisLost: 'Die Welt muss mit den Folgen leben.', bl_ambition: 'Reichsziel erreicht. Der Vorteil bleibt für immer.', bl_war: 'Krieg mit {{c}}', bl_warByUs: 'Du hast {{c}} den Krieg erklärt.', bl_warOnUs: '{{c}} hat dir den Krieg erklärt.', bl_capital: '{{city}} ist gefallen', bl_capitalText: 'Deine Truppen halten die Hauptstadt von {{c}}.', bl_lostText: 'Truppen aus {{c}} stehen in deiner Hauptstadt.',
   bl_peace: 'Frieden mit {{c}}', bl_peaceText: 'Die Waffen schweigen.', bl_nuke: 'Atomschlag gegen {{c}}', bl_nukeText: '{{c}} hat eine Atomwaffe eingesetzt.', bl_nukeShot: 'Atomrakete auf {{c}} abgefangen', bl_nukeShotUs: 'Unsere Raketenabwehr hat die Rakete aus {{c}} zerstört. Niemand kam zu Schaden.', bl_nukeShotThem: 'Der Atomschlag aus {{c}} ist gescheitert. Alle Welt weiß, wer gefeuert hat.',
   tagline: 'Echtzeit-Weltstrategie', continue: 'Fortsetzen', newGameSub: '199 Länder, fünf Startszenarien', importTitle: 'Spielstand importieren', watchSub: 'Die Computergegner unter sich',
-  rankOf: 'Platz {{n}} der Welt', langHint: 'Switch to English', versionShort: 'Version {{version}}', pickTitle: 'Wähle dein Land', back: 'Zum Startbildschirm', perDay: '{{v}} Gold am Tag', randomPick: 'Zufälliges Land', neighbors: 'Nachbarn',
+  rankOf: 'Platz {{n}} der Welt', langHint: 'Switch to English', versionShort: 'Version {{version}}', pickTitle: 'Wähle dein Land', back: 'Zum Startbildschirm', randomPick: 'Zufälliges Land', neighbors: 'Nachbarn',
   title: 'meridian',
   easyPick: 'Gut für den Einstieg', diff_easy: 'Leicht', diff_medium: 'Mittel', diff_hard: 'Schwer: starke Nachbarn',
   pick: 'Wähle ein Land auf der Karte, das du führen willst.', picked: '{{name}}: {{pop}} Einwohner, {{income}} Gold pro Tag. Ein Klick auf ein anderes Land wählt neu.',
@@ -203,7 +203,7 @@ const en: typeof de = {
   bl_crisis: 'It concerns every country. Details are under “Missions”.', bl_crisisWon: 'The world can breathe again.', bl_crisisLost: 'The world has to live with the consequences.', bl_ambition: 'Ambition achieved. The benefit is permanent.', bl_war: 'War with {{c}}', bl_warByUs: 'You declared war on {{c}}.', bl_warOnUs: '{{c}} declared war on you.', bl_capital: '{{city}} has fallen', bl_capitalText: 'Your troops hold the capital of {{c}}.', bl_lostText: 'Troops from {{c}} are in your capital.',
   bl_peace: 'Peace with {{c}}', bl_peaceText: 'The guns fall silent.', bl_nuke: 'Nuclear strike on {{c}}', bl_nukeText: '{{c}} has used a nuclear weapon.', bl_nukeShot: 'Nuclear missile aimed at {{c}} intercepted', bl_nukeShotUs: 'Our missile defence destroyed the missile from {{c}}. Nobody was harmed.', bl_nukeShotThem: 'The nuclear strike from {{c}} has failed. The whole world knows who fired.',
   tagline: 'Real-time world strategy', continue: 'Continue', newGameSub: '199 countries, five starting scenarios', importTitle: 'Import a saved game', watchSub: 'The computer players among themselves',
-  rankOf: 'No. {{n}} in the world', langHint: 'Auf Deutsch wechseln', versionShort: 'Version {{version}}', pickTitle: 'Choose your country', back: 'To the title screen', perDay: '{{v}} gold per day', randomPick: 'Random country', neighbors: 'Neighbours',
+  rankOf: 'No. {{n}} in the world', langHint: 'Auf Deutsch wechseln', versionShort: 'Version {{version}}', pickTitle: 'Choose your country', back: 'To the title screen', randomPick: 'Random country', neighbors: 'Neighbours',
   title: 'meridian',
   easyPick: 'Good for a first game', diff_easy: 'Easy', diff_medium: 'Medium', diff_hard: 'Hard: strong neighbours',
   pick: 'Pick a country on the map to lead.', picked: '{{name}}: population {{pop}}, {{income}} gold per day. Click another country to change.',
