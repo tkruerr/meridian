@@ -32,10 +32,17 @@ const kind = (c: Clause) => c.split(':')[0];
 /** Kernland von `of` in der Hand von `holder`. */
 const held = (s: GameState, holder: number, of: number): number => heldCells(s)[of * s.countries.length + holder];
 
+/** Liegt im Umkreis von `r` Feldern (als Quadrat) Land von `who`? */
+function closeTo(s: GameState, cell: number, who: number, r: number): boolean {
+  const { W, H, owner } = s, y0 = (cell / W) | 0, x0 = cell - y0 * W;
+  for (let y = Math.max(0, y0 - r); y <= Math.min(H - 1, y0 + r); y++) for (let dx = -r; dx <= r; dx++) if (owner[y * W + (x0 + dx + W) % W] === who) return true;
+  return false;
+}
 /** Gebiet, das mit einer Stadt abgetreten würde: die Stadt und ihr Umland. Leer, wenn es nicht an `by` grenzt. */
 export function cityLand(s: GameState, by: number, on: number, city: number): number[] {
   const x = s.cities?.[city];
   if (!x || s.owner[x.cell] !== on || s.countries[on].capital === x.cell) return [];
+  if (!closeTo(s, x.cell, by, CITY_REACH + 1)) return []; // die meisten Städte liegen fern der Grenze
   const max = Math.max(4, Math.min(CITY_CELLS, Math.floor(s.stats[on].cells * 0.12)));
   // Breitensuche von der Stadt aus: Das Gebiet braucht einen kurzen Landweg zur Grenze (Korridor) und das nächste Umland
   const list = [x.cell], prev = new Map([[x.cell, -1]]), dist = new Map([[x.cell, 0]]);
@@ -152,8 +159,8 @@ export function validTreaty(s: GameState, by: number, on: number, list: Clause[]
   return Array.isArray(list) && new Set(list).size === list.length && list.every((c) => typeof c === 'string' && c !== 'vassal' && clauseCost(s, by, on, c) >= 0);
 }
 
-/** Setzt eine Klausel durch. Land wechselt sofort den Besitzer; `updateStats` macht der Aufrufer. */
-export function applyClause(s: GameState, by: number, on: number, c: Clause): void {
+/** Setzt eine Klausel durch. Land wechselt sofort den Besitzer; ohne `count` zählt der Aufrufer neu. */
+export function applyClause(s: GameState, by: number, on: number, c: Clause, count = true): void {
   if (clauseCost(s, by, on, c) < 0) return; // eine frühere Klausel kann diese überholt haben
   const a = s.countries[by], b = s.countries[on], until = s.day + 365 * TREATY_YEARS;
   switch (kind(c)) {
@@ -191,13 +198,13 @@ export function applyClause(s: GameState, by: number, on: number, c: Clause): vo
       break;
     }
   }
-  updateStats(s);
+  if (count) updateStats(s);
 }
 
 /** Vertrag schließen: erst die Klauseln, dann der Friede (Armeen auf fremdem Boden kehren so gleich heim). */
 export function signTreaty(s: GameState, by: number, on: number, list: Clause[]): void {
   const done = list.filter((c) => clauseCost(s, by, on, c) >= 0);
-  for (const c of done) applyClause(s, by, on, c);
+  done.forEach((c, i) => applyClause(s, by, on, c, i < done.length - 1)); // nach der letzten zählt erst der Friede neu
   makePeace(s, by, on);
   if (!done.length) return;
   updateStats(s);

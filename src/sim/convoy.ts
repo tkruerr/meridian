@@ -1,6 +1,7 @@
 // Geleitzüge im Seekrieg (nur Spieler): Mal soll eigene Fracht an feindlichen Schiffen vorbei, mal verrät ein Funkspruch
 // einen feindlichen Geleitzug. Dann heißt es aus widersprüchlichen Meldungen schließen, welchen Seeweg er nimmt.
 
+import { jitter } from './pace';
 import { harborCell } from './cities';
 import { bump } from './counters';
 import { addStab } from './realm';
@@ -120,7 +121,7 @@ export function convoyStep(s: GameState): void {
   const side = hunter !== undefined && (prey === undefined || s.convoySide !== 'own') ? 'own' : 'foe', foe = side === 'own' ? hunter : prey;
   if (foe === undefined) return;
   s.convoySide = side;
-  s.convoyNext = s.day + (s.settings.victory.id === 'lifeline' ? CONVOY_BUSY : CONVOY_REST);
+  s.convoyNext = s.day + (s.settings.victory.id === 'lifeline' ? CONVOY_BUSY : CONVOY_REST + jitter(s, 2, 90));
   if (side === 'own') s.convoy = { side, foe, gold: CARGO_DAYS * inc(s, p), until: s.day + CONVOY_ASK };
   else {
     const q = foe * 17 + p, lane = Math.floor(odd(s.day, q) * 3), other = (n: number) => (lane + 1 + Math.floor(odd(s.day + n, q) * 2)) % 3;
