@@ -153,10 +153,12 @@ export function siegeNeed(s: GameState, cell: number): number {
  */
 export function siegeStep(s: GameState): void {
   const { W, H } = s;
+  const fighting = new Uint8Array(s.countries.length);
+  for (const w of s.wars) { fighting[w.a] = 1; fighting[w.b] = 1; }
   for (const a of s.armies) {
     let target = -1;
     // Eine laufende Belagerung geht auch während Kämpfen weiter, solange der Belagerer standhält.
-    if (!a.retreating && (!a.battle || a.siege) && a.next < 0 && s.terrain[a.cell] !== 0) {
+    if (fighting[a.owner] && !a.retreating && (!a.battle || a.siege) && a.next < 0 && s.terrain[a.cell] !== 0) {
       for (let dy = -1; dy <= 1; dy++) {
         for (let dx = -1; dx <= 1; dx++) {
           const c = neighbor(a.cell, dx, dy, W, H);

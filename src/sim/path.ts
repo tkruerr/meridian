@@ -1,9 +1,10 @@
 import { SEA_PATH_COST } from './balance';
 import { atWar, hasAccess } from './state';
-import { NONE, type GameState } from './types';
+import { NONE as NO_ONE, type GameState } from './types';
 import { wallCosts } from './wall';
 
 export const NAVAL = -2;
+const NONE = NO_ONE, SEA = SEA_PATH_COST; // lokal: In der Suche ist ein importierter Wert im Testlauf spürbar langsamer
 const HURRY = 1.3, PROBE_AFTER = 1500, PROBE_CELLS = 4000;
 
 /**
@@ -72,8 +73,9 @@ export class PathFinder {
     const n = s.countries.length, terrain = s.terrain, owner = s.owner, land = who !== NAVAL;
     if (this.may.length !== n) this.may = new Uint8Array(n);
     const may = this.may;
-    for (let o = 0; o < n; o++) may[o] = o === who || atWar(s, who, o) || hasAccess(s, who, o) ? 1 : 0;
-    const open = (i: number) => terrain[i] === 0 || (land && (owner[i] === NONE || may[owner[i]] === 1));
+    may.fill(0); // 0: noch nicht nachgeschlagen, 1: ja, 2: nein
+    const ask = (o: number) => (may[o] = o === who || atWar(s, who, o) || hasAccess(s, who, o) ? 1 : 2);
+    const open = (i: number) => terrain[i] === 0 || (land && (owner[i] === NONE || (may[owner[i]] || ask(owner[i])) === 1));
     const wall = wallCosts(s, who);
     let expanded = 0;
     while (this.heapSize > 0) {
@@ -103,7 +105,7 @@ export class PathFinder {
         }
         if (nb < 0 || this.closed[nb] === this.gen || (diag && !open(nb))) continue;
         let cost = diag ? Math.SQRT2 : 1;
-        if (terrain[nb] === 0) cost *= SEA_PATH_COST;
+        if (terrain[nb] === 0) cost *= SEA;
         else if (wall) cost += wall(nb);
         const ng = gc + cost;
         if (this.stamp[nb] !== this.gen || ng < this.g[nb]) {
