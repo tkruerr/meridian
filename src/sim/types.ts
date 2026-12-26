@@ -277,6 +277,9 @@ export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type DryAct = 'rest' | 'home' | 'loan' | 'tax' | 'wait';
+export type GavelAct = 'bid' | 'jump' | 'pass';
+/** Mitbieter einer Versteigerung: max ist die verborgene Schmerzgrenze. */
+export interface GavelBid { c: number; max: number; stone?: true; out?: true }
 export type CallAct = 'now' | 'flow' | 'hire' | 'stay';
 export type PerilAct = 'relief' | 'watch' | 'clear' | 'none';
 export type ColdAct = 'talk' | 'arms' | 'smear';
@@ -525,6 +528,7 @@ export type GameEvent =
   | { type: 'clash'; how: 'start' | 'reserve' | 'flankWin' | 'flankLose' | 'pull'; foe: number; cell: number }
   | { type: 'cold'; how: ColdAct | Exclude<CrisisAct, 'none'> | 'case' | 'brink' | 'hot' | 'over' | 'thaw' | 'fall'; on: number; id?: ColdCase }
   | { type: 'doze'; foe: number }
+  | { type: 'gavel'; how: 'start' | 'won' | 'lost' | 'none'; lot: string; by?: number; gold?: number; share?: number }
   | { type: 'dry'; how: 'start' | DryAct; n?: number }
   | { type: 'call'; how: 'start' | CallAct; n?: number }
   | { type: 'peril'; how: 'start' | PerilAct; city: number; foe: number }
@@ -973,6 +977,8 @@ export interface GameState {
   nextCrisis?: number;
   lastCrisis?: CrisisKind;
   hush?: Record<string, number>; // Vorschläge unter „Lage“, die der Spieler bis zu diesem Tag nicht sehen will
+  /** Versteigerung (gavel.ts): price ist das höchste Gebot, lead wer es hält (−1: noch niemand); lots gehören dem Spieler, lotsGone anderen. */
+  gavel?: { lot: string; price: number; lead: number; bids: GavelBid[]; turn: number; until: number }; gavelNext?: number; lots?: string[]; lotsGone?: string[];
   dry?: number; dryNext?: number; // Karte „Die Kasse ist leer“: offen bis, nächste frühestens (dry.ts)
   call?: number; callNext?: number; // Karte „Zu wenige Soldaten“: offen bis, nächste frühestens (muster.ts)
   muster?: boolean; // im Krieg laufend neue Armeen aufstellen (muster.ts)
