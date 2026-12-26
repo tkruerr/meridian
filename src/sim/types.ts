@@ -276,6 +276,7 @@ export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
 export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
+export type DryAct = 'rest' | 'home' | 'loan' | 'tax' | 'wait';
 export type CallAct = 'now' | 'flow' | 'hire' | 'stay';
 export type PerilAct = 'relief' | 'watch' | 'clear' | 'none';
 export type ColdAct = 'talk' | 'arms' | 'smear';
@@ -520,6 +521,7 @@ export type GameEvent =
   | { type: 'plot'; what: 'start' | 'join' | 'left' | 'end'; country: number }
   | { type: 'clash'; how: 'start' | 'reserve' | 'flankWin' | 'flankLose' | 'pull'; foe: number; cell: number }
   | { type: 'cold'; how: ColdAct | Exclude<CrisisAct, 'none'> | 'case' | 'brink' | 'hot' | 'over' | 'thaw' | 'fall'; on: number; id?: ColdCase }
+  | { type: 'dry'; how: 'start' | DryAct; n?: number }
   | { type: 'call'; how: 'start' | CallAct; n?: number }
   | { type: 'peril'; how: 'start' | PerilAct; city: number; foe: number }
   | { type: 'squeeze'; how: 'start' | 'join' | 'hit' | 'leak' | 'cowed' | 'defied' | 'won' | 'stop' | 'fail' | 'off'; foe: number; by?: number }
@@ -960,6 +962,7 @@ export interface GameState {
   nextCrisis?: number;
   lastCrisis?: CrisisKind;
   hush?: Record<string, number>; // Vorschläge unter „Lage“, die der Spieler bis zu diesem Tag nicht sehen will
+  dry?: number; dryNext?: number; // Karte „Die Kasse ist leer“: offen bis, nächste frühestens (dry.ts)
   call?: number; callNext?: number; // Karte „Zu wenige Soldaten“: offen bis, nächste frühestens (muster.ts)
   muster?: boolean; // im Krieg laufend neue Armeen aufstellen (muster.ts)
   standing?: StandingId; // was Armeen des Spielers ohne Befehl im Krieg tun; fehlt = guard (ai.ts)

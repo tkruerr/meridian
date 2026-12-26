@@ -82,6 +82,7 @@ import { restStep } from './rest';
 import { convoyStep } from './convoy';
 import { wedgeStep } from './wedge';
 import { perilStep } from './peril';
+import { dryStep } from './dry';
 import { callStep, musterStep } from './muster';
 import { chanceStep } from './chance';
 import { vassalStep } from './vassal';
@@ -257,7 +258,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   perilStep(s); yield;
   ferryStep(s); yield;
   jointStep(s); goldenStep(s); upsetTick(s); coupStep(s); yield;
-  musterStep(s); callStep(s); yield;
+  musterStep(s); callStep(s); dryStep(s); yield;
   wedgeStep(s); yield;
   cogStep(s); convoyStep(s); cipherStep(s); kickStep(s); feastStep(s); outageStep(s); blazeStep(s); bandStep(s); fakeStep(s); ratStep(s); lionStep(s); shredStep(s); coonStep(s); boatStep(s); dogStep(s); sockStep(s); lampStep(s); questStep(s); sweepStep(s); coinStep(s); veilStep(s); glyphStep(s); raftStep(s); quizStep(s); fourStep(s); floeStep(s); stillStep(s); spanStep(s); eggStep(s); curlStep(s); airStep(s); craneStep(s); trainStep(s); photoStep(s); crestStep(s); museumStep(s); townStep(s); salvoStep(s); landStep(s); yield;
   captiveStep(s); yield;

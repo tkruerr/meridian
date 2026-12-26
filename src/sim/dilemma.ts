@@ -6,7 +6,7 @@ import { bump } from './counters';
 import { thirdOf, thirdOpen } from './third';
 import { ARMY_SIZE } from './balance';
 import { addRelation, allied } from './diplomacy';
-import { IDLE_PULL, idle, quiet } from './pace';
+import { grim, IDLE_PULL, idle, quiet } from './pace';
 import { atWar, enemiesOf } from './state';
 import { applyEffect, moreDilemma, MORE_DILEMMAS, type Effect } from './dilemma-more';
 import { LAGE } from './dilemma-lage';
@@ -68,8 +68,14 @@ function own<T extends { kind: string }>(s: GameState, list: T[]): T[] {
   const mine = list.filter((d) => thirdOpen(s, d.kind));
   return mine.length ? mine : list;
 }
+/** Steht der Feind im Land, geht es nur noch darum. */
+const GRIM_KINDS: readonly Dilemma['kind'][] = ['refugees', 'nightRiots', 'emptyVault', 'fieldPost'];
 function pick(s: GameState): Dilemma | null {
   const p = s.player, k = s.countries[p];
+  if (grim(s)) {
+    const l = GRIM_KINDS.filter((x) => { const m = LAGE.find((d) => d.kind === x); return s.seen?.at(-1) !== x && (!m?.when || m.when(s, p)); });
+    return l.length ? { kind: l[Math.floor(hash(s.day, salt(s) + 7) * l.length)], other: -1, until: s.day + DILEMMA_DAYS } : null;
+  }
   // Wer auf einem Berg Gold sitzt, wird darauf angesprochen, bevor er ihn vergisst
   if (s.cities && !s.seen?.includes('fullVault') && k.treasury > VAULT_DAYS * Math.max(0.05, s.stats[p].income)) return { kind: 'fullVault', other: -1, until: s.day + DILEMMA_DAYS };
   const r = hash(s.day, salt(s) + 7), r2 = hash(s.day + 1, salt(s) + 11);
@@ -116,7 +122,7 @@ export function dilemmaStep(s: GameState): void {
   }
   s.nextDilemma ??= DILEMMA_FIRST;
   if (s.cities && !quiet(s)) return; // andere Fragen gehen vor
-  const seq = dueSequel(s);
+  const seq = grim(s) ? null : dueSequel(s); // Fortsetzungen warten, bis der Feind aus dem Land ist
   if (seq) {
     s.dilemma = { ...seq, until: s.day + DILEMMA_DAYS };
     s.nextDilemma = Math.max(s.nextDilemma, s.day + 40); // nicht zwei Entscheidungen direkt hintereinander
