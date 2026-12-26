@@ -1,6 +1,7 @@
 // Karte zum Kriegsplan: das echte Grenzland auf Papier, mit Rotstift gezeichneten Angriffspfeilen und einem Zeichen je Vorbereitung.
 
 import { NONE, type GameState } from '../sim';
+import { cellDistance } from '../sim/grid';
 import { t } from './i18n';
 
 export const PW = 720;
@@ -25,11 +26,19 @@ export function planStarts(s: GameState, target: number): number[] {
 }
 
 /** Ausschnitt um eine Menge von Zellen herum, auch über den Kartenrand hinweg. */
-export function cellsFrame(W: number, H: number, cells: number[], ph = PH): Frame {
+export function cellsFrame(W: number, H: number, cells: number[], ph = PH, most = 120): Frame {
   const x0 = (cells[0] ?? 0) % W; let l = 0, r = 0, u = H, d = 0;
   for (const c of cells) { let dx = (c % W) - x0; if (dx > W / 2) dx -= W; else if (dx < -W / 2) dx += W; const y = Math.floor(c / W); l = Math.min(l, dx); r = Math.max(r, dx); u = Math.min(u, y); d = Math.max(d, y); }
-  const w = Math.round(Math.max(26, Math.min(120, Math.max((r - l) * 1.25, ((d - u) * 1.35 * PW) / ph) + 7))), h = Math.round((w * ph) / PW);
+  const w = Math.round(Math.max(26, Math.min(most, Math.max((r - l) * 1.25, ((d - u) * 1.35 * PW) / ph) + 7))), h = Math.round((w * ph) / PW);
   return { x: Math.round(x0 + (l + r) / 2 - w / 2), y: Math.max(0, Math.min(H - h, Math.round((u + d) / 2 - h / 2))), w, h };
+}
+/** Breitester Ausschnitt in Zellen: Russland oder die USA mit Alaska passen hinein. */
+export const WIDE = 340;
+const GAP = 25; // so viele Zellen Leere trennen ferne Inseln vom Hauptland
+/** Nur das zusammenhängende Gebiet rund um `from`: Sonst läge bei Frankreich mit Übersee der Atlantik in der Bildmitte. */
+export function mainland(W: number, cells: number[], from: number): number[] {
+  const l = cells.map((c) => [c, cellDistance(c, from, W)]).sort((a, b) => a[1] - b[1]), end = l.findIndex(([, d], i) => i > 0 && d - l[i - 1][1] > GAP);
+  return (end < 0 ? l : l.slice(0, end)).map(([c]) => c);
 }
 export interface Frame { x: number; y: number; w: number; h: number }
 export type Ctx = CanvasRenderingContext2D;
@@ -64,7 +73,9 @@ export function sheet(s: GameState, f: Frame, foe: number | Set<number>, ph: num
 }
 /** Dunkler Rand wie bei altem Papier. */
 export function edge(g: Ctx, ph: number): void { const v = g.createRadialGradient(PW / 2, ph / 2, ph * 0.6, PW / 2, ph / 2, PW * 0.62); v.addColorStop(0, 'rgba(40,26,10,0)'); v.addColorStop(1, 'rgba(40,26,10,.42)'); g.fillStyle = v; g.fillRect(0, 0, PW, ph); }
-export function label(g: Ctx, name: string, x: number, y: number, size = 26): void { g.font = `${size}px Marcellus, Georgia, serif`; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = 'rgba(232,218,184,.9)'; const w = g.measureText(name).width / 2 + 8, X = Math.max(w, Math.min(PW - w, x)); g.strokeText(name, X, y); g.fillStyle = INK; g.fillText(name, X, y); }
+/** Halbe Breite eines Namens. `label` rückt Namen am Rand so weit herein, dass sie ganz im Bild stehen. */
+export function labelHalf(g: Ctx, name: string, size: number): number { g.font = `${size}px Marcellus, Georgia, serif`; return g.measureText(name).width / 2 + 8; }
+export function label(g: Ctx, name: string, x: number, y: number, size = 26): void { const w = labelHalf(g, name, size), X = Math.max(w, Math.min(PW - w, x)); g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = 'rgba(232,218,184,.9)'; g.strokeText(name, X, y); g.fillStyle = INK; g.fillText(name, X, y); }
 
 const landCache = new Map<string, string>(), REDRAW_MS = 3000;
 let recent = { key: '', at: 0, url: '' };
@@ -77,17 +88,18 @@ export function landMap(s: GameState, foe: number, gain: number[], loss: number[
   const war = s.wars.some((w) => (w.a === s.player && w.b === foe) || (w.b === s.player && w.a === foe)), rough = war ? [s.scenarioId, s.player, foe, lang, gain.length > 0, loss.length > 0].join('|') : key;
   if (recent.key === rough && performance.now() - recent.at < REDRAW_MS) return recent.url;
   const cap = s.countries[foe].capital, own = s.countries[s.player].capital, all = [...gain, ...loss], near = all.length ? all : [cap, ...planStarts(s, cap).slice(0, 1)], ph = 250;
-  const f = cellsFrame(s.W, s.H, near, ph), plus = new Set(gain), minus = new Set(loss), { g, cv, pos } = sheet(s, f, foe, ph, plus, minus);
+  const f = cellsFrame(s.W, s.H, mainland(s.W, near, cap), ph, WIDE), plus = new Set(gain), minus = new Set(loss), { g, cv, pos } = sheet(s, f, foe, ph, plus, minus);
+  const k = f.w > 160 ? 0.6 : 1; // riesige Länder: kleinere Zeichen, sonst liegt Stadt auf Stadt
   const taken: [number, number, number][] = []; // schon beschriftet: Mitte und halbe Breite. Die größte Stadt zuerst, was nicht mehr passt, bleibt ein Punkt
   for (const c of [...(s.cities ?? [])].sort((a, b) => b.pop - a.pop)) {
     const o = s.owner[c.cell], hit = plus.has(c.cell) || minus.has(c.cell), big = c.cell === cap || c.cell === own; if (o !== foe && o !== s.player) continue;
     const [x, y] = pos(c.cell); if (x < 0 || y < 0 || x > PW || y > ph) continue;
-    g.fillStyle = INK; g.beginPath(); g.arc(x, y, hit || big ? 7 : 4, 0, 7); g.fill(); if (hit) { g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 12.5, 0, 7); g.stroke(); }
+    g.fillStyle = INK; g.beginPath(); g.arc(x, y, (hit || big ? 7 : 4) * k, 0, 7); g.fill(); if (hit) { g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 12.5 * k, 0, 7); g.stroke(); }
     if (!hit && !big) continue;
-    const size = hit ? 38 : 33, half = c[lang].length * size * 0.26;
-    const Y = (y > ph - 56 ? [y - 20] : [y + 44, y - 20]).find((v) => v > size * 0.8 && taken.every(([a, b, w]) => Math.abs(a - x) > w + half || Math.abs(b - v) > size * 0.9));
+    const size = (hit ? 38 : 33) * (k < 1 ? 0.76 : 1), half = labelHalf(g, c[lang], size), mid = Math.max(half, Math.min(PW - half, x));
+    const Y = (y > ph - 56 ? [y - 20 * k] : [y + 8 + size * 0.95, y - 20 * k]).find((v) => v > size * 0.8 && taken.every(([a, b, w]) => Math.abs(a - mid) > w + half || Math.abs(b - v) > size * 0.9));
     if (Y === undefined) continue;
-    taken.push([x, Y, half]);
+    taken.push([mid, Y, half]);
     label(g, c[lang], x, Y, size);
   }
   edge(g, ph);
