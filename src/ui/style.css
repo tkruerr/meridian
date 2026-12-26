@@ -1195,3 +1195,5 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 .fame .bar{position:relative;background:var(--navy-3);height:7px}.fame .bar::after{content:"";position:absolute;left:37.5%;top:0;bottom:0;width:2px;background:rgba(244,239,227,.55)}.fameto small{margin-top:3px;text-align:right;white-space:nowrap}.fame li{grid-template-columns:20px 1fr minmax(104px,26%)}
 /* Bis das Bild einer Karte fertig ist, steht dort Abendhimmel statt einer leeren Fläche. */
 .offer .topic{background:linear-gradient(#17304a,#0c1830)}
+/* Handy: Steht oben eine Eilmeldung, wird das Bild der Karte flacher, damit alle Knöpfe passen. */
+@media (max-width:640px){body:has(.bulletin:not([hidden])) .offer:not(.fold) .topic{height:60px}}
