@@ -197,9 +197,12 @@ function syncTitle() {
 const selected = new Set<number>();
 /** Zwischensequenzen: 0 aus, 1 nur zum Mitspielen, 2 alle. Kurze Filme halten Abstand, sonst kommt die Eilmeldung. */
 let filmMode: 0 | 1 | 2 = (() => { try { const v = localStorage.getItem('meridian.films'); return v === '0' ? 0 : v === '1' ? 1 : 2; } catch { return 2; } })();
-const FILM_GAP_MS = 60_000, ASK_GAP_MS = 30_000; // Szenen zum Mitspielen dürfen dichter kommen als solche zum Zuschauen
+const FILM_GAP_MS = 60_000, ASK_GAP_MS = 30_000, BIG_GAP_MS = 15_000; // Szenen zum Mitspielen dürfen dichter kommen als solche zum Zuschauen
 const studio: Studio = { press: (a, v) => act(a, v), win: () => winCtx(), past: (from) => (s.chronicle ?? []).filter((x) => x.day > from && x.cls).slice(-3).map((x) => logText(x)), heard: (c) => { const was = log.slice(); runCommand(c); const n = log.find((x) => !was.includes(x) && !x.world); return n ? logText(n) : ''; }, s: () => s, name: (c) => name(c), run: (c) => runCommand(c), fmt: (v) => fmt(v), date: () => fdate(), warScene: (by, on) => warScene(by, on) };
 const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm, guestFilm, demandFilm];
+/** Wie lange der letzte Film her sein muss: Anfang und Ende eines Krieges sollen nicht ausfallen, nur weil gerade etwas Kleines lief. */
+const BIG: readonly GameEvent['type'][] = ['war', 'peace', 'capital', 'eliminated', 'vassalized', 'annexed'];
+const filmGap = (e: GameEvent): number => (e.type === 'finale' || e.type === 'victory' || e.type === 'exile' || (e.type === 'saga' && e.how === 'end') ? 0 : BIG.includes(e.type) || (e.type === 'strike' && e.kind === 'nuke') ? BIG_GAP_MS : FILM_GAP_MS);
 const filmFor = (e: GameEvent): number => (e.type === 'saga' ? (e.how === 'scene' ? 9 : -1) : e.type === 'plot' ? (e.what === 'start' ? 4 : -1) : e.type === 'guest' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? GUEST_FILM : -1) : e.type === 'demand' ? (e.how === 'new' && sinceFilm() >= ASK_GAP_MS ? DEMAND_FILM : -1) : e.type === 'dilemma' || e.type === 'year' ? (sinceFilm() >= (e.type === 'year' ? FILM_GAP_MS : ASK_GAP_MS) ? (e.type === 'year' ? 8 : 7) : -1) : e.type === 'captive' ? (e.how === 'lost' || (e.how === 'caught' && sinceFilm() >= ASK_GAP_MS) ? 6 : -1) : 'how' in e && e.how === 'start' ? ['summit', 'showdown', 'speech', 'clash', '', 'need'].indexOf(e.type) : -1);
 /** Karten, die als Szene erzählt werden: Kennung der Karte und wer berichtet. */
 function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
@@ -330,7 +333,7 @@ function closeHelp() {
 }
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-26u';
+const NEWS_ID = '2026-12-26w';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -481,7 +484,7 @@ function warScene(by: number, on: number): SceneKind {
 /** Eilmeldungen: nur Ereignisse, die dich betreffen, und Atomschläge irgendwo auf der Welt. Meldet, ob es eine gab. */
 function bulletin(e: GameEvent, p: number): boolean {
   if (p < 0) return false;
-  if (filmMode === 2 && !introOpen && !gameOver && !filmOpen() && (sinceFilm() >= FILM_GAP_MS || e.type === 'finale' || e.type === 'victory' || e.type === 'exile' || (e.type === 'saga' && e.how === 'end'))) { const f = shortFilm(studio, e); if (f) { if (e.type === 'exile') clearBulletins(); playFilm(keepReel(s, e, f)); return true; } }
+  if (filmMode === 2 && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= filmGap(e)) { const f = shortFilm(studio, e); if (f) { if (e.type === 'exile') clearBulletins(); playFilm(keepReel(s, e, f)); return true; } }
   let shown = false;
   const show = (scene: SceneKind, title: string, text: string, ids: number[], bad: boolean) => { shown = true; showBulletin({ scene, title, text, flags: ids.map((c) => flagHtml(s.countries[c], 'big')).join(''), bad, sub: subject(e, p) }); };
   if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? warScene(e.a, e.b) : borderLand(s, e.a, e.b).length ? 'air' : 'deep', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true); }
@@ -581,7 +584,7 @@ function handleEvents(evs: GameEvent[]) {
     const snd = eventSound(e, p);
     if (snd) audio.play(snd);
     noteOutcome(e);
-    const big = bulletin(e, p);
+    const big = !(e.type === 'cityTaken' && evs.some((c) => c.type === 'capital' && c.country === e.from && c.by === e.by)) && bulletin(e, p); // die Hauptstadt hat ihre eigene Szene
     if (filmMode && !introOpen && !gameOver && filmFor(e) >= 0) playFilm(FILMS[filmFor(e)](studio, true));
     const cs = filmMode && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= ASK_GAP_MS ? cardScene(e) : null, cc = cs && openCards().find((x) => x.id.split(':')[0] === cs[0]), cf = cc && cardFilm(studio, cc.html(), cs[1], undefined, (c) => chanceEnd(studio, c));
     if (cf) playFilm(cf);

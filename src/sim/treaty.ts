@@ -71,9 +71,11 @@ function findBorder(s: GameState, by: number, on: number): number[] {
   const cap = s.countries[on].capital, max = Math.max(3, Math.min(CITY_CELLS, Math.floor(s.stats[on].cells * 0.1)));
   const mine = (i: number) => i >= 0 && s.owner[i] === on && i !== cap && s.terrain[i] === 1;
   let start = -1, far = -1;
-  for (let k = 0; k < s.landCells.length; k++) {
-    const i = s.landCells[k];
-    if (!mine(i) || !DIRS8.some(([dx, dy]) => { const n = neighbor(i, dx, dy, s.W, s.H); return n >= 0 && s.terrain[n] === 1 && s.owner[n] === by; })) continue;
+  const { landCells, owner, terrain, W, H } = s;
+  const near = (i: number): boolean => { for (const d of DIRS8) { const n = neighbor(i, d[0], d[1], W, H); if (n >= 0 && owner[n] === by && terrain[n] === 1) return true; } return false; };
+  for (let k = 0; k < landCells.length; k++) {
+    const i = landCells[k];
+    if (owner[i] !== on || !mine(i) || !near(i)) continue;
     const d = cellDistance(i, cap, s.W);
     if (d > far) { far = d; start = i; }
   }

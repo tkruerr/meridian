@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-26-feldpost",
+    "date": "2026-12-26",
+    "image": "winter",
+    "title": {
+      "de": "Der Krieg klopft an deine Tür",
+      "en": "The war knocks on your door"
+    },
+    "text": {
+      "de": "Im Krieg kommen jetzt andere Menschen in deine Sprechstunde, und sie kommen öfter: aus dem Lazarett, der Feldküche, der Fahrradfabrik oder aus einem Dorf, durch dessen Garten die Front verläuft. Monate später erzählen sie dir, was aus deiner Antwort wurde. Geht eine deiner Großstädte verloren oder holst du sie zurück, siehst du auch das als kurze Szene.",
+      "en": "In wartime different people now come to see you, and they come more often: from the field hospital, the field kitchen, the bicycle factory or a village whose garden the front runs through. Months later they tell you what became of your answer. When one of your big cities is lost or won back, you now see a short scene as well."
+    }
+  },
+  {
+    "id": "2026-12-26-kriegsende",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Kein großer Augenblick fällt mehr aus",
+      "en": "No big moment is skipped any more"
+    },
+    "text": {
+      "de": "Kriegserklärung, gefallene Hauptstadt und Frieden bekommen ihre Szene jetzt auch dann, wenn kurz vorher schon etwas anderes lief. Und wer dich besucht, heißt nicht mehr zufällig wie die Sprecher der Kräfte im Land.",
+      "en": "A declaration of war, a fallen capital and peace now get their scene even if something else was shown shortly before. And your visitors no longer happen to share a name with those who speak for the forces in your country."
+    }
+  },
+  {
     "id": "2026-12-26-umbrueche",
     "date": "2026-12-26",
     "image": "dawn",

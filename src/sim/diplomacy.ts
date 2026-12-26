@@ -283,7 +283,8 @@ export function wantsBack(s: GameState, a: number, b: number): boolean {
   if (!h || h.key !== key) {
     h = { key, n: h?.n ?? new Uint16Array(n * n) };
     h.n.fill(0);
-    for (let k = 0; k < s.landCells.length; k++) { const i = s.landCells[k], c = s.core[i], o = s.owner[i]; if (c !== o && c !== NONE && o !== NONE) h.n[c * n + o]++; }
+    const { landCells, core, owner } = s, m = h.n;
+    for (let k = 0; k < landCells.length; k++) { const i = landCells[k], c = core[i], o = owner[i]; if (c !== o && c !== NONE && o !== NONE) m[c * n + o]++; }
     heldCache.set(s, h);
   }
   return h.n[a * n + b] >= RECONQUEST_MIN_CELLS;

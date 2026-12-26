@@ -49,6 +49,12 @@ export function genBonus(a: Army, t: GeneralTrait): number {
 
 /** Zwölf Nachnamen, die zum Land passen. */
 export const namesOf = (k: { tag: string; continent: Continent }): readonly string[] => localNames(k.tag) ?? NAMES[k.continent];
+/** Vier davon sprechen für die Kräfte im Land (faction.ts), in deren Reihenfolge. Gäste heißen anders, damit niemand zweimal mit anderer Rolle auftritt. */
+export function voicesOf(k: { tag: string; continent: Continent }): string[] {
+  const l = namesOf(k); let h = 7;
+  for (const x of k.tag) h = (h * 31 + x.charCodeAt(0)) >>> 0;
+  return [0, 3, 6, 9].map((i) => l[(h + i) % l.length]);
+}
 const NAMES: Record<Continent, string[]> = {
   EU: ['Falk', 'Moreau', 'Lindqvist', 'Rossi', 'Novak', 'Varga', 'Petrescu', 'Janssen', 'Almeida', 'Hartmann', 'Kowal', 'Sorensen'],
   AS: ['Tanaka', 'Rahman', 'Li', 'Kapoor', 'Nguyen', 'Haddad', 'Yilmaz', 'Park', 'Suleiman', 'Bayar', 'Santos', 'Karimi'],
