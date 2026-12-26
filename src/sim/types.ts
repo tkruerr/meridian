@@ -454,6 +454,7 @@ export type GameEvent =
   | { type: 'tech'; country: number; tech: string }
   | { type: 'cityBuilt'; country: number; city: number; b: BuildingId; level: number }
   | { type: 'feast'; how: 'start' | 'done'; n?: number }
+  | { type: 'tvduel'; how: 'start' | 'done'; n?: number }
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
   | { type: 'rat'; how: 'start' | 'done'; n?: number }
   | { type: 'fake'; how: 'start' | 'done'; n?: number }
@@ -607,6 +608,8 @@ export interface Saga {
   trusted?: Suspect; leak?: true; blamed?: Suspect; found?: true; turned?: boolean; land?: number;
   fate?: 'peace' | 'tried' | 'talked' | 'serves' | 'fled'; voss?: 'joined' | 'named' | 'seized'; end?: SagaEnd;
 }
+/** TV-Duell: Nummern der Sticheleien, laufende Runde, was saß (tvduel.ts) */
+export interface TvDuel { seed: number; jabs: number[]; at: number; good: boolean[] }
 export interface GameState {
   version: number;
   scenarioId: string;
@@ -638,7 +641,7 @@ export interface GameState {
   prosperityDays: number; // Tage in Folge mit dem höchsten Einkommen der Welt (Ziel Wohlstand)
   /** Chronik des Spielerlandes für den Endbildschirm (von der Oberfläche geführt, gespeichert mit dem Spielstand). */
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
-  vote?: { on: number; foe: { name: string; f: FactionId }; plus: Partial<Record<FactionId, number>>; all: number; used: string[]; promise?: { f: FactionId; id: string; goal: number }; smear?: 'hit' | 'back'; shut?: boolean; lost?: { v: number; until: number } }; // Wahlkampf (election.ts)
+  vote?: { on: number; foe: { name: string; f: FactionId }; plus: Partial<Record<FactionId, number>>; all: number; used: string[]; promise?: { f: FactionId; id: string; goal: number }; smear?: 'hit' | 'back'; shut?: boolean; lost?: { v: number; until: number }; tv?: TvDuel; aired?: boolean }; // Wahlkampf (election.ts)
   voteNext?: number;
   /** Wettlauf ins All (space.ts): at und foeAt zählen geschaffte Etappen, won merkt sich Platz 1 oder 2, gain senkt das Risiko. */
   space?: { at: number; phase: 'offer' | 'plan' | 'build' | 'pad' | 'wreck' | 'rest' | 'done'; from?: number; until: number; rush?: boolean; foe: number; foeAt: number; foeNext: number; won: number[]; fails: number; gain: number; tests: number; stolen?: 'yes' | 'caught'; joint?: number; shut?: boolean; count?: number[] }; // count: Handgriffe im Countdown, 0 daneben bis 2 genau getroffen

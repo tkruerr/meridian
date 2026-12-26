@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-tvduell",
+    "date": "2026-12-26",
+    "image": "duel",
+    "title": {
+      "de": "Das TV-Duell vor der Wahl",
+      "en": "The TV debate before the election"
+    },
+    "text": {
+      "de": "Kurz vor jeder Wahl geht es jetzt ins Fernsehstudio. Dein Gegenkandidat stichelt mit fünf frechen Sprüchen, und du suchst jedes Mal die Antwort, die genau passt. Wer den Saal zum Lachen bringt, gewinnt Stimmen. Üben kannst du jederzeit im Abenteuerbuch.",
+      "en": "Shortly before every election you now go to the television studio. Your rival teases you with five cheeky lines, and each time you look for the answer that fits exactly. Make the hall laugh and you win votes. You can practise any time in the adventure book."
+    }
+  },
+  {
     "id": "2026-12-26-mondlandung",
     "date": "2026-12-26",
     "image": "moon",

@@ -80,7 +80,7 @@ function show(b: Beat | null): void {
   const q = (s: string) => el.querySelector<HTMLElement>(s)!, m = b.meter, held = document.activeElement?.closest('.spots') ? document.activeElement.getAttribute('data-pick') : null;
   q('.chap').textContent = b.chap ?? ''; q('h2').textContent = b.title ?? '';
   q('[data-f="later"]').hidden = !film!.playable || (picked && !b.picks); q('[data-f="skip"]').hidden = !!b.picks;
-  if (b.picks) grip = b.picks.some((p) => p.bare || (p.spot && p.cls?.startsWith('num'))); // beim Tippen ins Bild springt der Ausschnitt am Handy nicht zwischen Zug und Antwort
+  if (b.picks) grip = b.picks.some((p) => p.bare || p.cls === 'say' || (p.spot && p.cls?.startsWith('num'))); // beim Tippen ins Bild springt der Ausschnitt am Handy nicht zwischen Zug und Antwort
   el.classList.toggle('steady', grip && !b.picks); el.classList.toggle('asking', !!b.picks); el.classList.toggle('silent', !b.text && !b.picks);
   q('.fbox').innerHTML = `${b.who ? `<div class="who">${b.who.face ?? ''}${b.who.flag ?? ''}<b>${esc(b.who.name)}</b>${b.who.sub ? `<small>${esc(b.who.sub)}</small>` : ''}</div>` : ''}
     <p class="line" aria-live="polite" aria-label="${esc(b.text)}"><span aria-hidden="true"></span><span class="rest" aria-hidden="true"></span></p>

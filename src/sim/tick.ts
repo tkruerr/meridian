@@ -93,6 +93,7 @@ import { bandStep } from './band';
 import { fakeStep } from './fake';
 import { ratStep } from './rat';
 import { landStep } from './lander';
+import { duelStep } from './tvduel';
 import { speechStep } from './speech';
 import { summitStep } from './summit';
 import { coldStep } from './cold';
@@ -197,7 +198,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   missionStep(s); yield;
   paceStep(s); yield;
   factionStep(s); yield;
-  voteStep(s); yield;
+  voteStep(s); duelStep(s); yield;
   eraStep(s); yield;
   exileStep(s); yield;
   ambitionStep(s); yield;
