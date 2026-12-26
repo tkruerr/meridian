@@ -11,7 +11,7 @@ import { pleaBlock } from './plea';
 import { shieldCost, shieldOffers, shieldsOf } from './shield';
 import { enemiesOf, findWar } from './state';
 import type { GameState } from './types';
-import { cheapPeace, foeRatio, inTrouble, lostShare, sueList, sueBlock, worstFoe } from './ways';
+import { cheapPeace, foeRatio, inTrouble, lostShare, STRONG, STRONG_LOST, sueList, sueBlock, worstFoe } from './ways';
 
 export const WOO_VISITS = 4; // mehr Besuche dauern zu lange, um noch zu schützen
 export const FRIEND_NEAR = 90; // Felder zwischen den Hauptstädten: Wer weiter weg ist, kommt zu spät zu Hilfe
@@ -54,7 +54,7 @@ export function* peaceSteps(s: GameState): Generator<PeaceStep> {
   if (!foes.length || (!bad && foeRatio(s) < 1.5)) return;
   // Wer noch stärker ist und kaum Land verloren hat, hat den Krieg nicht verloren: Er bezahlt nicht für den Frieden, und einen
   // eigenen Angriff bricht er nach ein paar verlorenen Feldern nicht ab
-  const firm = foeRatio(s) < FIRM && lostShare(s) < SUE_LOST && !capitalBesieged(s, p);
+  const firm = foeRatio(s) < FIRM && lostShare(s) < (foeRatio(s) < STRONG ? STRONG_LOST : SUE_LOST) && !capitalBesieged(s, p);
   for (const e of [...foes].sort((a, b) => power(s, b) - power(s, a) || a - b)) {
     const list = cheapPeace(s, e);
     const w = findWar(s, p, e)!;

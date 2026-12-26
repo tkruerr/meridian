@@ -22,11 +22,14 @@ export function foeRatio(s: GameState): number {
   const p = s.player, v = (c: number) => s.stats[c].armyStrength * combatTech(s, c);
   return enemiesOf(s, p).reduce((n, e) => n + v(e), 0) / Math.max(1, v(p));
 }
+export const STRONG = 0.5, STRONG_LOST = 0.35;
 /** Läuft es schlecht? Dann zeigt die Oberfläche die Auswege statt der Vorschläge für den Frieden. */
 export function inTrouble(s: GameState): boolean {
   const p = s.player;
   if (!s.cities || p < 0 || !s.countries[p].alive || s.exile) return false;
   const foes = enemiesOf(s, p);
+  // Wer doppelt so stark ist, holt verlorene Grenzfelder zurück: Das ist noch keine Notlage
+  if (foes.length && foeRatio(s) < STRONG && lostShare(s) < STRONG_LOST && !capitalBesieged(s, p)) return false;
   return foes.length > 0 && (capitalBesieged(s, p) || lostShare(s) >= LOST_BAD || foes.some((e) => warScore(s, findWar(s, p, e)!, p) < -0.15));
 }
 /** Der billigste Frieden, den `foe` jetzt unterschriebe: ohne Klauseln, gegen Geld oder gegen besetztes Land. null: keiner. */
