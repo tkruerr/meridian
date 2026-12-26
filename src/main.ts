@@ -38,7 +38,7 @@ import { canAskMore, ripePeace } from './ui/harvest';
 import { bestGuard, bestStrike, type Move } from './ui/tactics';
 import { bestSpend, buyRemedy, calmRemedy, purseRemedy } from './sim';
 import { ERA_TOP, eraCounsel, lobbyCounsel, tally, techCounsel, voteCounsel } from './sim';
-import { ambitionStride, nationCounsel, nationStepDef } from './sim';
+import { ambitionStride, armCounsel, nationCounsel, nationStepDef } from './sim';
 import { strideText } from './ui/stride';
 import { nationGain } from './ui/nation';
 import { SAGA_TAGS, sagaCountry, startSaga, type SagaEnd } from './sim';
@@ -2327,6 +2327,9 @@ function situation(): string {
   }
   const calm = !inTrouble(s); // im verlorenen Krieg stehen die Auswege im Vordergrund, nicht der Ausbau
   if (!calm) { const peace = ['ambition', 'council', 'lobby', 'study', 'drill']; for (let i = items.length - 1; i >= 0; i--) if (peace.includes(items[i].k ?? '')) items.splice(i, 1); }
+  // Das Heer wächst mit dem Reich: im Krieg ab einer Armee, im Frieden erst, wenn der Schatz wirklich mehr hergibt
+  const arm = short ? null : armCounsel(s), atPeace = !enemiesOf(s, p).length;
+  if (arm && (!atPeace || arm.n > 1)) items.push({ cls: 'good', text: t(`hm_${atPeace ? 'peace' : 'war'}${arm.n === 1 ? '1' : ''}`, { n: arm.n, what: t('u_' + arm.kind), g: fmt(arm.cost), u: fmt(arm.upkeep) }), fix: arm.cmds, k: 'arm' });
   if (s.cities && calm) {
     const goal = ambitionStride(s), build = goal?.act === 'build' ? null : bestBuild(s, p), pact = goal?.act === 'pact' ? -1 : bestPact(s, p);
     if (goal && !goal.days && goal.act !== 'target') items.push({ cls: 'good', text: t('zs_sit', { a: t('an_' + goal.id), have: fmt(goal.have), goal: fmt(goal.goal), step: strideText(winCtx(), goal) }), ...(goal.cmds.length ? { fix: goal.cmds, w: 'missions' } : {}), c: goal.c, k: 'goal' });
