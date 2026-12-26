@@ -7,7 +7,7 @@ import { declareWar } from '../src/sim/actions';
 import type { Beat } from '../src/ui/cinema';
 import type { Studio } from '../src/ui/films';
 import { initI18n } from '../src/ui/i18n';
-import { DRILL_IDS, practiceFilm, stars } from '../src/ui/practice';
+import { DRILL_IDS, practiceFilm, stars, TOUR_LEN, tourBook, tourFilm, tourIds } from '../src/ui/practice';
 
 vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
 vi.mock('../src/ui/flags', () => ({ flagHtml: () => '' }));
@@ -32,4 +32,11 @@ it('Jedes Abenteuer läuft bis zu den Sternen, im Frieden wie im Krieg, und änd
     }
     expect(saveGame(s)).toBe(was);
   }
+});
+it('Runde: fünf verschiedene Abenteuer, Ergebnis und Bestleistung, Aufhören zählt nicht', () => {
+  const all = new Set<string>(); for (let i = 0; i < 200; i++) { const l = tourIds(i * 977); expect(new Set(l).size).toBe(TOUR_LEN); expect(tourIds(i * 977)).toEqual(l); l.forEach((x) => all.add(x)); } expect(all.size).toBe(DRILL_IDS.length);
+  const was = saveGame(s), play = (seed: number, day?: string, stop = -1) => { const f = tourFilm(o, seed, day), sum: Beat[] = []; let n = 0, boards = 0, k = 0; for (let b = f.next(); b && n++ < 900; b = f.next()) { if (b.shot.k === 'tour') { sum.push(b); if (b.picks) b.picks[boards++ === stop ? 1 : 0].go(); } else if (b.picks) { const free = b.picks.filter((x) => !x.off && x.icon !== 'RefreshCw'); free[k++ % 3 === 2 ? free.length - 1 : 0].go(); } } expect(n).toBeLessThan(900); return sum; };
+  expect(play(5, '2026-12-26', 1)).toHaveLength(2); expect(tourBook().runs).toBeUndefined();
+  const a = play(5, '2026-12-26'); expect(a).toHaveLength(TOUR_LEN + 1); const end = a[TOUR_LEN].shot; if (end.k !== 'tour') throw new Error(); const n = end.got.reduce((x, y) => x + y, 0); expect(end.got).toHaveLength(TOUR_LEN); expect(tourBook()).toMatchObject({ day: '2026-12-26', score: n, top: n, runs: 1 });
+  play(99); expect(tourBook().runs).toBe(2); expect(tourBook().day).toBe('2026-12-26'); expect(tourBook().score).toBe(n); expect(saveGame(s)).toBe(was);
 });
