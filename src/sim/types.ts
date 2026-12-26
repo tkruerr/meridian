@@ -277,6 +277,7 @@ export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type DryAct = 'rest' | 'home' | 'loan' | 'tax' | 'wait';
+export type GiantAct = 'woo' | 'rumor' | 'awe' | 'wait' | 'stand' | 'yield';
 export type GavelAct = 'bid' | 'jump' | 'pass';
 /** Mitbieter einer Versteigerung: max ist die verborgene Schmerzgrenze. */
 export interface GavelBid { c: number; max: number; stone?: true; out?: true }
@@ -539,6 +540,7 @@ export type GameEvent =
   | { type: 'clash'; how: 'start' | 'reserve' | 'flankWin' | 'flankLose' | 'pull'; foe: number; cell: number }
   | { type: 'cold'; how: ColdAct | Exclude<CrisisAct, 'none'> | 'case' | 'brink' | 'hot' | 'over' | 'thaw' | 'fall'; on: number; id?: ColdCase }
   | { type: 'doze'; foe: number }
+  | { type: 'giant'; how: 'start' | 'round' | 'last' | 'left' | 'join' | 'caught' | 'awe' | 'broke' | 'yield' | 'off' | 'war' | 'won' | 'over'; foe?: number; n?: number }
   | { type: 'gavel'; how: 'start' | 'won' | 'lost' | 'none'; lot: string; by?: number; gold?: number; share?: number }
   | { type: 'dry'; how: 'start' | DryAct; n?: number }
   | { type: 'call'; how: 'start' | CallAct; n?: number }
@@ -560,7 +562,7 @@ export type GameEvent =
   | { type: 'deputy'; area: DeputyArea; topic: string; act: string; what?: string; c?: number }
   | { type: 'space'; how: 'offer' | 'start' | 'pad' | 'first' | 'second' | 'burst' | 'wreck' | 'hushed' | 'leak' | 'foeFirst' | 'foeSecond' | 'foeFail'; stage: number; by?: number }
   | { type: 'firm'; how: 'open' | 'found' | 'ask' | 'home' | 'top' | 'branch' | 'bid' | 'sold' | 'half' | 'slump' | 'cut' | 'bust' | 'seized' | 'fled' | 'lost'; kind?: FirmKind; name?: string; by?: number; gold?: number }
-  | { type: 'vote'; how: 'start' | 'strong' | 'narrow' | 'lost' | 'delay' | LostAct; v: number }
+  | { type: 'vote'; how: 'start' | 'strong' | 'narrow' | 'lost' | 'delay' | 'hold' | LostAct; v: number }
   | { type: 'talks'; how: 'done' | 'fail'; a: number; b: number }
   | { type: 'lore'; how: 'named' | 'cadre' | 'great' | 'lost' | 'kept' | 'broken' | FallenAct; id: LoreId; city: number }
   | { type: 'captive'; how: 'lost' | 'caught' | 'home' | 'left' | 'dead' | Exclude<CaptiveAct, 'wait' | 'ask' | 'sneak'>; name: string; c: number }
@@ -827,6 +829,9 @@ export interface GameState {
   proxyNext?: number;
   proxyArms?: number; // bis zu diesem Tag helfen fremde Waffen
   feudNext?: number;
+  /** Bund der Nachbarn (giant.ts): men sind die eigens aufgestellten Armeen, next der Tag der nächsten Runde, last das Ultimatum, war der laufende Krieg. */
+  giant?: { foes: number[]; round: number; next: number; men: number[]; cells: number; ask?: true; awe?: number; out?: number[]; last?: true; war?: true };
+  giantDue?: true; // nach einem überstandenen Widersacher ist der Bund an der Reihe
   feudGuard?: number; // bis zu diesem Tag hält die befestigte Grenze
   transit?: number[]; // Wegerecht für Eingeschlossene, a * Länder + b (corridor.ts)
   bases?: { city: number; host: number; ready: number }[]; // Stützpunkte im Ausland (base.ts)

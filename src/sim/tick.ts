@@ -18,6 +18,7 @@ import { yearStep } from './year';
 import { showdownStep } from './showdown';
 import { proxyStep } from './proxy';
 import { feudStep } from './feud';
+import { giantStep } from './giant';
 import { heartsStep } from './hearts';
 import { postStep } from './post';
 import { ferryStep } from './ferry';
@@ -225,7 +226,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   if (s.day % 10 === 5) tradeStep(s); yield;
   loanStep(s); yield;
   showdownStep(s); yield;
-  feudStep(s); yield;
+  feudStep(s); giantStep(s); yield;
   proxyStep(s); yield;
   heartsStep(s); yield;
   courtStep(s); yield;

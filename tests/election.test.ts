@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, CAMPAIGN_MOVES, campaignOn, createGame, loadGame, lostOpen, poll, saveGame, type GameState } from '../src/sim';
+import { applyCommand, CAMPAIGN_MOVES, campaignOn, createGame, loadGame, lostOpen, poll, saveGame, tick, type GameState } from '../src/sim';
 import { mandateFx, voteStep } from '../src/sim/election';
 import { factionStep } from '../src/sim/faction';
 
@@ -57,4 +57,18 @@ it('Nur im Krieg und nur einmal lässt sich die Wahl verschieben', () => {
   expect(s.voteNext).toBe(on + 365);
   s.day = s.voteNext! - 75; voteStep(s);
   expect(applyCommand(s, p, { t: 'campaign', act: 'delay' })).toBe(false);
+});
+it('Steht der Feind im Land, wird die Wahl von selbst verschoben, bis es vorbei ist', () => {
+  const s = createGame(scn, 4), p = (s.player = s.countries.findIndex((c) => c.tag === 'DEU')), foe = s.countries.findIndex((c) => c.tag === 'POL');
+  factionStep(s); voteStep(s);
+  for (let i = 0; i < 40; i++) tick(s);
+  const mine = [...s.owner.keys()].filter((i) => s.owner[i] === p);
+  s.wars.push({ a: foe, b: p, start: s.day } as (typeof s.wars)[number]);
+  for (const i of mine.slice(0, Math.ceil(mine.length / 3))) s.owner[i] = foe;
+  s.day = s.voteNext! - 75; s.events.length = 0;
+  voteStep(s);
+  expect(campaignOn(s)).toBe(false); expect(s.voteNext).toBeGreaterThan(s.day + 75);
+  expect(s.events.some((e) => e.type === 'vote' && e.how === 'hold')).toBe(true);
+  s.wars.length = 0; s.day = s.voteNext! - 75; voteStep(s);
+  expect(campaignOn(s)).toBe(true);
 });
