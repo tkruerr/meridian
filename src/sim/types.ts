@@ -293,6 +293,8 @@ export type GuestId = 'baker' | 'inventor' | 'child' | 'veteran' | 'farmer' | 't
 export type SpeechTone = 'fire' | 'truth' | 'hope' | 'unity';
 /** Wunsch zur Sitzordnung: feud will nicht nebeneinander sitzen, pal unbedingt, host neben dem Spieler. */
 export interface FeastWish { k: 'feud' | 'pal' | 'host'; a: number; b?: number }
+/** Spürratte: Minen, aufgedeckte Felder, ausgelöste Minen, Züge, Tipp genommen. */
+export interface RatHunt { until: number; mines: number[]; open: number[]; hit: number[]; n: number; tip?: boolean }
 /** Falsches Bild: Gemälde, gefälschte Felder, gefundene und vergeblich getippte, Irrtümer. */
 export interface Fake { until: number; pic: number; cells: number[]; found: number[]; tried: number[]; miss: number }
 /** Staatsorchester: Melodie, geschaffte Runden, Töne in dieser Runde, Patzer. */
@@ -450,6 +452,7 @@ export type GameEvent =
   | { type: 'tech'; country: number; tech: string }
   | { type: 'cityBuilt'; country: number; city: number; b: BuildingId; level: number }
   | { type: 'feast'; how: 'start' | 'done'; n?: number }
+  | { type: 'rat'; how: 'start' | 'done'; n?: number }
   | { type: 'fake'; how: 'start' | 'done'; n?: number }
   | { type: 'band'; how: 'start' | 'done'; n?: number }
   | { type: 'blaze'; how: 'start' | 'done' | 'paid'; n?: number }
@@ -740,6 +743,7 @@ export interface GameState {
   convoy?: { side: 'own' | 'foe'; foe: number; gold: number; until: number; act?: ConvoyAct; risk?: number; lane?: number; storm?: number; radio?: number; boat?: number; shots?: number[] }; // shots: Felder, auf die der Spieler selbst geschossen hat
   convoyNext?: number;
   feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
+  rat?: RatHunt; ratNext?: number; // Spürratte (rat.ts)
   fake?: Fake; fakeNext?: number; // Falsches Bild im Museum (fake.ts)
   band?: Band; bandNext?: number; // Staatsorchester (band.ts)
   blaze?: Blaze; blazeNext?: number; // Waldbrand (blaze.ts)

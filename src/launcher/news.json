@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-ratte",
+    "date": "2026-12-26",
+    "image": "land",
+    "title": {
+      "de": "Rosalie, die Spürratte",
+      "en": "Rosalie the sniffer rat"
+    },
+    "text": {
+      "de": "Auf der Wiese für den neuen Spielplatz liegen alte Minen. Schick Rosalie los: Ihre Zahlen verraten, wie viele Minen nebenan liegen. Jede Wiese lässt sich ohne Raten lösen, und Rosalie passiert nie etwas.",
+      "en": "Old mines lie in the meadow for the new playground. Send Rosalie out: her numbers tell you how many mines are next door. Every meadow can be solved without guessing, and Rosalie never gets hurt."
+    }
+  },
+  {
     "id": "2026-12-26-museum",
     "date": "2026-12-26",
     "image": "city",

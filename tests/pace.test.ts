@@ -33,7 +33,7 @@ it('Der Spieler stellt ein, wie oft er gefragt wird', () => {
 });
 
 it('Kleine Abenteuer kommen im Frieden regelmäßig und halten Abstand', () => {
-  const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 8), p = (s.player = s.countries.findIndex((c) => c.tag === 'CAN')), KINDS = ['kick', 'feast', 'outage', 'blaze', 'band', 'fake', 'mole'], days: number[] = [], seen = new Set<string>();
+  const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 8), p = (s.player = s.countries.findIndex((c) => c.tag === 'CAN')), KINDS = ['kick', 'feast', 'outage', 'blaze', 'band', 'fake', 'rat', 'mole'], days: number[] = [], seen = new Set<string>();
   while (s.day < 560) {
     tick(s);
     for (const e of s.events) if (KINDS.includes(e.type) && 'how' in e && e.how === 'start') { days.push(s.day); seen.add(e.type); }

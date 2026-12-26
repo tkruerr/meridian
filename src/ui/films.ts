@@ -42,6 +42,8 @@ import { BAND_LENS, BAND_MISS, BAND_ROUNDS, BAND_STAB, bandOpen, bandPart } from
 import { bandSpot, type BandShot } from './band';
 import { FAKE_CELLS, FAKE_MISS, FAKE_N, FAKE_STAB, FAKE_W, fakeOpen } from '../sim/fake';
 import { fakeSpot, type FakeShot } from './fake';
+import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/rat';
+import { ratSpot, type RatShot } from './rat';
 import { cellSpot } from './hunt';
 import { plateSpot } from './bridge';
 import { laneSpot } from './lanes';
@@ -647,6 +649,34 @@ export const huntFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (s.convoy === x) return;
   const n = hits();
   yield { shot: shot('end'), chap, title: t('hnt_end' + n), text: t(n ? 'hnt_won' : 'hnt_lost', { c, v: o.fmt((gold * n) / HUNT_SHIPS) }), sound: n === HUNT_SHIPS ? 'triumph' : n ? 'cheer' : 'loss' };
+})(), true);
+
+// ---------- Spürratte ----------
+export const ratFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.rat; if (!x || !ratOpen(s)) return;
+  const chap = t('rat_place', { date: o.date() }), on = () => s.rat === x && ratOpen(s), flags: number[] = []; let from: number | undefined, tip: number | undefined, mark = false, quit = false;
+  const shot = (what: RatShot['what'], y: Partial<RatShot> = {}): Shot => ({ k: 'rat', what, x: { mines: x.mines, open: x.open, hit: [...x.hit] }, from, flags: [...flags], tip, ...y });
+  if (!x.n) {
+    let go = false;
+    yield { shot: shot('look'), chap, text: t('rat_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Footprints', label: t('rat_go'), sub: t('rat_go_s', { a: RAT_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('rat_no'), go: () => o.run({ t: 'rat', at: -1 }) }] };
+    if (!go) return;
+  }
+  let say = t('rat_look');
+  while (on()) {
+    let at = -9; const was = x.open, hits = x.hit.length;
+    yield { shot: shot('look'), chap, text: say, hint: x.n || mark ? undefined : { face: castHtml('otto'), text: t('rat_rule') }, picks: [...Array.from({ length: RAT_CELLS }, (_, i): Pick => ({ icon: '', bare: true, spot: ratSpot(i), off: x.open.includes(i) || x.hit.includes(i) || (!mark && flags.includes(i)), label: t('rat_cell', { r: Math.floor(i / 6) + 1, c: (i % 6) + 1 }), go: () => { at = i; if (mark) { const k = flags.indexOf(i); if (k < 0) flags.push(i); else flags.splice(k, 1); } else o.run({ t: 'rat', at: i }); } })),
+      { icon: mark ? 'Footprints' : 'Flag', label: t(mark ? 'rat_walk' : 'rat_mark'), sub: t(mark ? 'rat_walk_s' : 'rat_mark_s'), go: () => { mark = !mark; at = -3; } }, { icon: 'Lightbulb', cls: 'quiet', label: t('rat_hint'), sub: t('rat_hint_s'), go: () => { if (!x.tip) o.run({ t: 'rat', at: -2 }); mark = false; at = -2; } }, { icon: 'X', cls: 'quiet', label: t('rat_stop'), go: () => { quit = true; o.run({ t: 'rat', at: -1 }); } }] };
+    if (quit || at === -9) break;
+    if (at === -3) { say = t(mark ? 'rat_flags' : 'rat_look'); continue; }
+    if (at === -2) { tip = ratTip(x); const k = flags.indexOf(tip); if (k >= 0) flags.splice(k, 1); say = t('rat_tip'); continue; }
+    if (mark) { say = t('rat_flags'); continue; }
+    tip = undefined;
+    if (x.hit.length > hits) { say = t(x.hit.length === 1 ? 'rat_boom1' : x.hit.length === 2 ? 'rat_boom2' : 'rat_boom3'); yield { shot: shot('puff', { at }), chap, text: say, sound: 'battle', ms: 2300 }; if (from === at) from = undefined; }
+    else { const v = ratNum(x.mines, at); for (const i of x.open) { const k = flags.indexOf(i); if (k >= 0) flags.splice(k, 1); } say = v ? t(v === 1 ? 'rat_one' : 'rat_num', { n: v }) : t('rat_none'); yield { shot: shot('dig', { at, was }), chap, text: say, sound: 'click', ms: 850 }; from = at; }
+  }
+  if (on() || (quit && !x.n)) return;
+  const n = quit || x.hit.length >= RAT_HITS ? 0 : Math.min(x.tip ? 2 : 3, RAT_HITS - x.hit.length);
+  yield { shot: shot('end', { n }), chap, title: n ? t('rat_e' + n) : undefined, text: n ? t('rat_r' + n, { a: RAT_STAB[n] }) : t('rat_e0') + '. ' + t('rat_r0'), sound: n === 3 ? 'triumph' : n ? 'cheer' : undefined };
 })(), true);
 
 // ---------- Falsches Bild im Museum ----------
