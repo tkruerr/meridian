@@ -9,7 +9,7 @@ import { addStab } from './realm';
 import { atWar, enemiesOf } from './state';
 import type { GameState } from './types';
 
-export const CURL_N = 5, CURL_ROUNDS = 3, CURL_STONES = 3, CURL_MID = 12, CURL_FIRST = 25, CURL_GAP = 270, CURL_SPREAD = 60, CURL_DAYS = 12, CURL_SLIP = 0.4;
+export const CURL_N = 5, CURL_ROUNDS = 3, CURL_STONES = 3, CURL_MID = 12, CURL_FIRST = 20, CURL_GAP = 270, CURL_SPREAD = 60, CURL_DAYS = 12, CURL_SLIP = 0.4;
 /** Lohn: 1 verloren, 2 unentschieden, 3 gewonnen */
 export const CURL_STAB = [0, 1, 2, 3] as const, CURL_REL = [0, 12, 10, 6] as const;
 const hash = (...v: number[]): number => { let h = 0x3c6ef372; for (const x of v) { h = Math.imul(h ^ (x + 0x9e37), 0x9e3779b1); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); } return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };

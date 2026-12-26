@@ -85,7 +85,7 @@ export const LOT_START = 0.2, LOT_DAY = 0.035;
  *  Spieler schon kennt, wartet länger: So kommt zuerst, was er noch nie gesehen hat. Wer von den übrigen zuerst darf, entscheidet das Los. */
 export function adventure(s: GameState, id: string): boolean {
   if ((s.asked !== undefined && s.day - s.asked < ASK_GAPS[rate(s)] * 0.7) || s.events.some((e) => e.type === 'guest' && e.how === 'start')) return false;
-  const wait = s.day - (s.adventure ?? -15) - ADV_GAPS[rate(s)] - (s.tales?.includes(id) ? ADV_AGAIN : 0);
+  const wait = s.day - (s.adventure ?? -35) - ADV_GAPS[rate(s)] - (s.tales?.includes(id) ? ADV_AGAIN : 0);
   return wait >= 0 && lot(s, id) < LOT_START + LOT_DAY * wait && !grim(s);
 }
 /** Ein Abenteuer beginnt: Danach halten alle anderen Fragen Abstand. */
