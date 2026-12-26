@@ -72,7 +72,7 @@ export function frontSituation(s: GameState): { cls: string; text: string; a?: n
   const p = s.player, out: { cls: string; text: string; a?: number }[] = [];
   if (!s.cities || p < 0) return out;
   const mine = s.armies.filter((a) => a.owner === p && a.cut), foe = s.armies.filter((a) => a.cut && atWar(s, p, a.owner));
-  if (mine.length) out.push({ cls: 'bad', text: t('sit_cut', { n: mine.length }), a: mine[0].id });
-  if (foe.length) out.push({ cls: 'good', text: t('sit_foeCut', { n: foe.length }), a: foe[0].id });
+  if (mine.length) out.push({ cls: 'bad', text: t(mine.length === 1 ? 'sit_cut1' : 'sit_cut', { n: mine.length }), a: mine[0].id });
+  if (foe.length) out.push({ cls: 'good', text: t(foe.length === 1 ? 'sit_foeCut1' : 'sit_foeCut', { n: foe.length }), a: foe[0].id });
   return out;
 }

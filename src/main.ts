@@ -37,7 +37,7 @@ import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
 import { ringSituation } from './ui/ring';
 import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
-import { bestBuild, bestPact, bestTarget, shielded, friendSteps, mateDue, neighborRisk } from './sim';
+import { bestBuild, bestPact, bestTarget, goAhead, shielded, friendSteps, mateDue, neighborRisk } from './sim';
 import { canAskMore, ripePeace } from './ui/harvest';
 import { bestGuard, bestStrike, type Move } from './ui/tactics';
 import { bestSpend, buyRemedy, calmRemedy, mineBlock, mineCost, mineRemedy, purseRemedy, shortages, supplyRatio } from './sim';
@@ -2683,6 +2683,8 @@ function situationNow(): string {
   const { guard, strike } = warMoves();
   if (guard) items.push({ cls: 'bad', text: t(guard.ids.length === 1 ? 'mv_guard1' : 'mv_guard', { city: s.cities![guard.city][lang()], n: guard.ids.length, foe: fmt(guard.theirs), own: fmt(guard.mine) }), c: guard.foe, fix: [{ t: 'move', ids: guard.ids, cell: guard.cell }], look: guard.cell });
   if (strike) items.unshift({ cls: 'good', text: `${t(strike.theirs ? 'mv_weak' : 'mv_open', { city: s.cities![strike.city][lang()], c: name(strike.foe), foe: fmt(strike.theirs), own: fmt(strike.mine) })} ${t(strike.ids.length === 1 ? 'mv_go1' : 'mv_go', { n: strike.ids.length })}`, c: strike.foe, fix: [{ t: 'move', ids: strike.ids, cell: strike.cell }], look: strike.cell, k: 'strike' });
+  const go = strike || guard ? null : goAhead(s);
+  if (go) items.unshift({ cls: 'good', text: t('mv_attack', { c: name(go.c), city: capitalName(go.c), v: (Math.round(Math.min(go.odds, 10) * 10) / 10).toLocaleString(lang()) }), c: go.c, fix: [{ t: 'standing', mode: 'attack' }], k: 'attack' });
   const ripe = ripePeace(s);
   if (ripe) {
     const list = ripe.list.map((x) => clauseText(winCtx(), p, ripe.foe, x)).join(', ');
