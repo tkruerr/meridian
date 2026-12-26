@@ -1073,7 +1073,8 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 /* Handy: Steht unten eine Tafel, bleibt von der Karte nur ein Streifen. Die Eilmeldung nimmt davon möglichst wenig weg, behält aber ihren Satz. */
 @media (max-width:640px){body:has(.right>.side):not(:has(.offer:not(.fold):not(.aim),.pile)) .bulletin{height:94px}
   body:has(.right>.side):not(:has(.offer:not(.fold):not(.aim),.pile)) .bulletin>div{display:grid;grid-template-columns:auto 1fr;align-content:start;grid-auto-rows:min-content;align-items:center;column-gap:10px;padding:6px 12px;background:linear-gradient(90deg,rgba(6,13,25,.94),rgba(6,13,25,.66))}
-  body:has(.right>.side):not(:has(.offer:not(.fold):not(.aim),.pile)) .bulletin h2{font-size:18px;line-height:1.15;max-width:none;min-height:38px;align-content:center;padding-right:134px;grid-column:2}
+  body:has(.right>.side):not(:has(.offer:not(.fold):not(.aim),.pile)) .bulletin h2{font-size:18px;line-height:1.15;max-width:none;min-height:38px;align-content:center;padding-right:44px;grid-column:2}
+  body:has(.right>.side):not(:has(.offer:not(.fold):not(.aim),.pile)) .bulletin:has(>.more:not([hidden])) h2{padding-right:134px}
   body:has(.right>.side):not(:has(.offer:not(.fold):not(.aim),.pile)) .bulletin p{grid-column:1/-1;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
 @media (max-width:640px){body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin>.more:not([hidden]){right:48px;padding:4px 8px}
   body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin:has(>.more:not([hidden]))>div{padding-right:138px}
