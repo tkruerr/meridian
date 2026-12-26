@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-26-limonade",
+    "date": "2026-12-26",
+    "image": "beach",
+    "title": {
+      "de": "Limonade am Strand: Jede Jahreszeit hat jetzt ihr Spiel",
+      "en": "Lemonade on the beach: every season now has its game"
+    },
+    "text": {
+      "de": "Im Sommer hilfst du Kindern am Strand, vier durcheinandergeratene Sorten Limonade umzugießen, bis jedes Glas nur eine Sorte hat. Damit gibt es im Winter Eisstockschießen, zu Ostern die Eiersuche, im Sommer den Limonadenstand und im Herbst das Kürbisfest.",
+      "en": "In summer you help children on the beach pour four mixed-up flavours of lemonade until every glass holds just one. So now there is ice stock sport in winter, the egg hunt at Easter, the lemonade stand in summer and the pumpkin fair in autumn."
+    }
+  },
+  {
+    "id": "2026-12-26-kuerbisfest",
+    "date": "2026-12-26",
+    "image": "land",
+    "title": {
+      "de": "Kürbisfest auf dem Erntemarkt",
+      "en": "Pumpkin fair at the harvest market"
+    },
+    "text": {
+      "de": "Jeden Herbst sollst du jetzt den schwersten und den zweitschwersten Kürbis finden. Die Größe täuscht, nur die alte Waage sagt die Wahrheit, und sie hält noch siebenmal. Wer klug vergleicht, schafft es immer.",
+      "en": "Every autumn you are now asked to find the heaviest and the second heaviest pumpkin. Size is deceptive, only the old scale tells the truth, and it will last seven more times. Compare cleverly and you will always manage."
+    }
+  },
+  {
+    "id": "2026-12-26-ostereier",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Ostereier im Palastgarten",
+      "en": "Easter eggs in the palace garden"
+    },
+    "text": {
+      "de": "Jedes Jahr zu Ostern stehen jetzt die Kinder deiner Hauptstadt im Garten und suchen vier versteckte Eier. Ist ein Versteck leer, verrät dir eine Zahl, wie viele Schritte es bis zum nächsten Ei sind. Außerdem öffnet sich das Fenster „Handel“ schneller.",
+      "en": "Every year at Easter the children of your capital now hunt for four hidden eggs in the garden. If a hiding place is empty, a number tells you how many steps it is to the nearest egg. The trade window also opens faster now."
+    }
+  },
+  {
     "id": "2026-12-26-eisstock",
     "date": "2026-12-26",
     "image": "winter",
