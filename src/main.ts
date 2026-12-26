@@ -2969,9 +2969,9 @@ function warRow(c: number): string {
   const w = findWar(s, s.player, c);
   if (!w) return '';
   const v = warScore(s, w, s.player);
-  const sign = v > 0 ? '+' : '';
-  const n = Math.max(-100, Math.min(100, Math.round(v * 100))), cls = v >= VASSAL_DEMAND_SCORE ? 'good' : v < 0 ? 'bad' : '';
-  return `<div class="rel tug" title="${esc(t('warScoreHint'))}"><span>${esc(t('warScore'))}</span><b class="${cls}">${sign}${Math.round(v * 100)}</b><i class="${v < 0 ? 'bad' : 'good'}"><u style="left:${n < 0 ? 50 + n / 2 : 50}%;width:${Math.abs(n) / 2}%"></u></i><small>${esc(t('warScoreMark'))}</small></div>`;
+  const full = Math.round(v * 100), sign = full > 0 ? '+' : full < 0 ? '−' : '';
+  const n = Math.max(-100, Math.min(100, full)), cls = v >= VASSAL_DEMAND_SCORE ? 'good' : v < 0 ? 'bad' : '';
+  return `<div class="rel tug" title="${esc(t('warScoreHint'))}"><span>${esc(t('warScore'))}</span><b class="${cls}">${sign}${Math.abs(full)}</b><i class="${v < 0 ? 'bad' : 'good'}"><u style="left:${n < 0 ? 50 + n / 2 : 50}%;width:${Math.abs(n) / 2}%"></u></i><small>${esc(t('warScoreMark'))}</small></div>`;
 }
 
 /** Übersicht der eigenen Kriege mit Bilanz; ein Klick auf den Namen wählt das Land. */
@@ -3039,7 +3039,10 @@ function situationNow(): string {
   const purse = k.treasury < 0 || st.upkeep >= 0.85 * st.income ? purseRemedy(s, p) : null;
   const heal = purse ? ` ${t(purse.id === 'rest' ? (purse.n === 1 ? 'fix_rest1' : 'fix_rest') : 'fix_raise', { n: purse.n, v: purse.v })}` : '', fix = purse?.cmds;
   if (k.treasury < 0) items.push({ cls: 'bad', text: t('sit_broke') + heal, fix });
-  else if (st.upkeep > st.income) items.push({ cls: 'bad', text: t('sit_loss', { v: fmt(st.upkeep - st.income) }) + heal, fix });
+  else if (st.upkeep > st.income) { // mit voller Kasse ist ein kleines Minus kein Notfall
+    const left = k.treasury / (st.upkeep - st.income);
+    if (left < 730) items.push({ cls: 'bad', text: `${t('sit_loss', { v: fmt(st.upkeep - st.income) })} ${t('sit_lossLeft', { n: span(left) })}${heal}`, fix });
+  }
   // Fast das ganze Einkommen geht für den Unterhalt drauf, obwohl Frieden herrscht: auflösen spart Gold.
   else if (st.income > 0 && st.upkeep >= 0.85 * st.income && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'bad', text: t(purse?.id === 'rest' ? 'sit_upkeep2' : 'sit_upkeep', { pct: Math.round((st.upkeep / st.income) * 100) }) + heal, fix });
   if (s.cities) {
