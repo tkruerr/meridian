@@ -682,7 +682,7 @@ const TECH_ART: Record<string, string> = {
 const PLAN_ART: Record<string, string> = {
   tax_1: 'taxhigh', tax_0: 'taxmid', 'tax_-1': 'taxlow', draft_1: 'draftall', draft_0: 'draftreg', 'draft_-1': 'draftpro',
   proj_trade: 'port', proj_fortress: 'fort', proj_academy: 'barracks', proj_reform: 'summit', proj_levy: 'inf',
-  an_realm: 'combo', an_rival: 'tank', an_sword: 'art', an_dictate: 'summit', an_lords: 'crown', an_league: 'expo', an_traders: 'canal', an_savants: 'university', an_works: 'factory', an_bastion: 'fort', an_haven: 'memorial', an_waves: 'fleet',
+  an_realm: 'combo', an_rival: 'tank', an_sword: 'art', an_dictate: 'summit', an_lords: 'crown', an_league: 'expo', an_traders: 'canal', an_savants: 'university', an_works: 'factory', an_bastion: 'fort', an_haven: 'memorial', an_waves: 'fleet', an_marvel: 'skycity',
   m_modern: 'expo', m_equal: 'court', m_powder: 'art', m_future: 'station', m_cold: 'cold1',
   g_endless: 'memorial', g_domination: 'tank', g_continent: 'combo', g_prosperity: 'port', g_survival: 'fort', g_timeLimit: 'newyear', g_space: 'moon', g_wonders: 'skycity',
   ag_0: 'summit', ag_1: 'standoff', ag_2: 'art', sk_0: 'school', sk_1: 'chess', sk_2: 'crown',
