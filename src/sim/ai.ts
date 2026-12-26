@@ -8,6 +8,7 @@ import { danger, govern, raiseArmies, spend } from './ai-economy';
 import { aiRest } from './rest';
 import { MASTER, paramsOf, type AiParams } from './ai-params';
 import { alertBy, manBorder } from './ai-alert';
+import { garrison } from './garrison';
 import { court } from './court';
 import { RIVAL_PLANS, rivalStep } from './rival';
 import { askPlayer, plea } from './plea';
@@ -137,6 +138,7 @@ function think(s: GameState, id: number, p: AiParams): void {
         paths++;
       }
     }
+    if (s.cities && !c.plan && Math.floor((s.day + id) / AI_PERIOD) % 6 === 0) garrison(s, id);
     return;
   }
   if (p.tempo === 0 && Math.floor((s.day + id) / AI_PERIOD) % 4 !== 0) return; // Einsteiger: nur jedes vierte Mal
@@ -204,6 +206,7 @@ function homeStep(s: GameState, p: number): void {
     if (!orderMove(s, a, cap, 20000)) teleportHome(s, a);
     if (++paths >= MAX_PATHS_PER_COUNTRY) return;
   }
+  if (s.day % 20 < 2) garrison(s, p, (a) => !!a.auto);
 }
 /** Wie viele Armeen gerade ohne Befehl des Spielers handeln. */
 export const ledArmies = (s: GameState): number => s.armies.reduce((n, a) => n + (a.owner === s.player && a.led ? 1 : 0), 0);

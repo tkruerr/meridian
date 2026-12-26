@@ -1,5 +1,6 @@
 // Konkrete Vorschläge für „Lage“: welcher Ausbau in welcher Stadt, welches Abkommen mit wem.
 
+import { farArmies } from './garrison';
 import { canDeclareWar } from './actions';
 import { defensePower, power, resistance } from './ai-diplomacy';
 import { ARMY_SIZE, THREAT_WAR } from './balance';
@@ -31,6 +32,7 @@ export function bestPact(s: GameState, p: number): number {
 }
 
 export const TARGET_FAIR = 0.5; // mindestens so viel vom Ziel muss man nehmen können, ohne eine Koalition zu wecken
+export const TARGET_FAR = 0.5; // steht mehr vom Heer weit weg, ist jetzt nicht der Moment
 export const TARGET_ODDS = 2.2; // so viel stärker als das Ziel samt Beistand muss man mindestens sein
 /** Der lohnendste Nachbar für einen Krieg: Seine Bevölkerung zählt, aber nur, wenn man auch gegen seine Freunde klar überlegen ist. -1: keiner. */
 export function bestTarget(s: GameState, p: number): { c: number; odds: number; friends: number } | null {
@@ -43,6 +45,7 @@ export function bestTarget(s: GameState, p: number): { c: number; odds: number; 
     const odds = mine / Math.max(1, resistance(s, p, c));
     if (odds < TARGET_ODDS) continue;
     // Was die Welt nicht hinnimmt, ist kein Gewinn: Danach greift eine Koalition an
+    if (farArmies(s, p, c).share > TARGET_FAR) continue;
     const fair = s.cities ? Math.min(1, calmCells(s, p, THREAT_WAR) / Math.max(1, takeable(s, p, c))) : 1;
     if (fair < TARGET_FAIR) continue;
     // Ferne Kriege gehen schlecht aus: Die Truppen kommen spät und fehlen zu Hause
