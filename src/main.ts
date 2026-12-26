@@ -2657,6 +2657,8 @@ function involves(e: GameEvent, p: number): boolean {
 }
 const CHRONICLE_MAX = 300;
 function addChronicle(l: NonNullable<GameState['chronicle']>[number]) {
+  // Verpasste Kleinigkeiten gehören in die Meldungen, nicht in die Geschichte des Landes
+  if (l.key === 'ev_gu_left' || l.key === 'ev_sp_skip') return;
   const c = (s.chronicle ??= []);
   // Koalitionen kommen oft in Wellen: nur die erste Meldung innerhalb von 60 Tagen festhalten
   if (l.key === 'ev_coalition' && c.some((x) => x.key === l.key && l.day - x.day < 60)) return;
@@ -2664,12 +2666,13 @@ function addChronicle(l: NonNullable<GameState['chronicle']>[number]) {
   if (c.length > CHRONICLE_MAX) c.splice(0, c.length - CHRONICLE_MAX);
 }
 
-/** Chronik als Liste (neueste unten), für Endbildschirm und Ranglistenfenster. */
-function chronicleList(max: number): string {
+/** Chronik als Liste: am Ende der Partie von Anfang an erzählt, in der Rangliste das Neueste zuerst. */
+function chronicleList(max: number, newest = false): string {
   const c = s.chronicle ?? [];
   if (!c.length) return '';
-  const rows = c.slice(-max).map((l) => `<li class="${l.cls}"><span>${esc(fdate(l.day))}</span>${logFlag(l)}<em>${esc(logText(l))}</em></li>`).join('');
-  return `<div class="chron"><h3>${esc(t('chronicle'))}</h3><ol>${rows}</ol></div>`;
+  const part = c.slice(-max); if (newest) part.reverse();
+  const rows = part.map((l) => `<li class="${l.cls}"><span>${esc(fdate(l.day))}</span>${logFlag(l)}<em>${esc(logText(l))}</em></li>`).join('');
+  return `<div class="chron${newest ? ' newest' : ''}"><h3>${esc(t('chronicle'))}</h3><ol>${rows}</ol></div>`;
 }
 
 /** Textbaustein im Protokoll: Schlüssel, „city:<Nr>“, „motion:<Art>:<Land>“ oder eine Zahl. Bleibt so in beiden Sprachen lesbar. */
@@ -3547,7 +3550,7 @@ function rankPanel(): string {
   return `<div class="saves rank" role="dialog" aria-label="${esc(t('ranking'))}">
     <h2>${headArt('skycity')}${icon('Trophy')}${esc(t('ranking'))}<span class="grow"></span><button data-a="rank" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
     <div class="podiumbox">${podium}</div><ol>${rows.map(row).join('')}</ol>${next}
-    <p class="hint">${esc(t('scoreHint'))}${land.size ? ' ' + esc(t('rankLand')) : ''}</p>${replayBox()}${chronicleList(40)}</div>`;
+    <p class="hint">${esc(t('scoreHint'))}${land.size ? ' ' + esc(t('rankLand')) : ''}</p>${replayBox()}${chronicleList(40, true)}</div>`;
 }
 
 /**
