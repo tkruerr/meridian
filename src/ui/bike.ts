@@ -52,5 +52,5 @@ export function drawBike(c: Ctx, s: BikeShot, t: number, b: number): void {
 }
 export function bikeCard(c: WinCtx): string {
   const { s, esc } = c, x = s.bike!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('stadium')}<b>${esc(say('rdr_t'))}</b><p>${esc(say('rdr_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${BIKE_FILM}">${c.icon('Play')}<span>${esc(say(x.paces.length ? 'rdr_on' : 'rdr_go'))}<small>${esc(say('rdr_go_s', { a: BIKE_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'bike', pace: -1 }))}">${esc(say('rdr_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('bikes')}<b>${esc(say('rdr_t'))}</b><p>${esc(say('rdr_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${BIKE_FILM}">${c.icon('Play')}<span>${esc(say(x.paces.length ? 'rdr_on' : 'rdr_go'))}<small>${esc(say('rdr_go_s', { a: BIKE_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'bike', pace: -1 }))}">${esc(say('rdr_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }
