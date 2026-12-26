@@ -99,6 +99,7 @@ export * from './quiz';
 export * from './four';
 export * from './floe';
 export * from './still';
+export * from './span';
 export * from './flee';
 export * from './cogs';
 export * from './summit';

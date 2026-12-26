@@ -43,6 +43,7 @@ import { drawFour, type FourShot } from './four';
 import { drawTour, type TourShot } from './tour';
 import { drawFloe, type FloeShot } from './floe';
 import { drawStill, type StillShot } from './still';
+import { drawSpan, type SpanShot } from './span';
 import { drawFlee, type FleeShot } from './flee';
 import { drawPalace, type PalaceShot } from './palace';
 import { drawCogs, type CogShot } from './cogs';
@@ -118,6 +119,7 @@ export type Shot =
   | ({ k: 'tour' } & TourShot)
   | ({ k: 'floe' } & FloeShot)
   | ({ k: 'still' } & StillShot)
+  | ({ k: 'span' } & SpanShot)
   | ({ k: 'flee' } & FleeShot)
   | ({ k: 'palace' } & PalaceShot)
   | ({ k: 'coup' } & CoupShot)
@@ -302,6 +304,7 @@ export class FilmSet {
       case 'coup': drawCoup(c, s, t); break;
       case 'palace': drawPalace(c, s, t, f.still ? 4 : f.b); break;
       case 'flee': drawFlee(c, s, t, f.still ? 4 : f.b); break;
+      case 'span': drawSpan(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'still': drawStill(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
       case 'floe': drawFloe(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.8)); break;
       case 'tour': drawTour(c, s, t, f.still ? 4 : f.b); break;
