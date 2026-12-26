@@ -3,7 +3,7 @@
 
 import { guestsHtml } from './guest';
 import { reelsHtml } from './reels';
-import { labOffer, treeDone } from '../sim';
+import { mailOpen, labOffer, treeDone } from '../sim';
 import { labHtml } from './lab';
 import { electionHtml } from './election';
 import { firmHtml } from './firm';
@@ -17,6 +17,7 @@ import { ringHtml } from './ring';
 import { polarHtml } from './polar';
 import { cityExtra, foundHtml } from './found';
 import { heartsHtml } from './hearts';
+import { mailHtml } from './post';
 import { beachHtml } from './beach';
 import { roadHtml } from './road';
 import { loreHtml } from './legend';
@@ -354,7 +355,7 @@ function council(c: WinCtx): Paged {
   const v = tally(s), all = s.countries.reduce((n, x) => n + (x.alive ? votesOf(s, x.id) : 0), 0);
   const hall = `${plenaryHtml(all, votesOf(s, p), m ? { yes: v.yes, no: v.no, mine: m.vote ?? 0 } : undefined)}${coldHtml(c)}${now}<h3>${esc(t('councilActive'))}</h3>${act ? `<ul class="rows">${act}</ul>` : hint(c, t('councilNone'))}
     <h3>${esc(t('propose', { v: fmt(motionCost(s, p)) }))}</h3>${!m && s.day < from ? hint(c, t('proposeWait', { date: c.fdate(from) })) : near ? hint(c, t('proposePick')) + near : hint(c, t('proposeHint'))}<ul class="rows">${list}</ul>`;
-  return { top: '', pages: { hall, powers: concertHtml(c), union: leagueHtml(c, fxText) } };
+  return { top: '', pages: { hall, mail: mailHtml(c), powers: concertHtml(c), union: leagueHtml(c, fxText) } };
 }
 
 // ---------- Weltwunder ----------
@@ -440,7 +441,7 @@ export function windowAlert(id: WindowId, s: GameState): boolean {
     case 'research': return !k.research && (!treeDone(s, p) || labOffer(s, p).length > 0);
     case 'trade': return shortages(s, p).length > 0;
     case 'state': return (k.stab ?? 60) < 40 || (!!s.factions?.demand && !s.factions.demand.yes);
-    case 'council': return !!s.council && !s.council.vote;
+    case 'council': return (!!s.council && !s.council.vote) || mailOpen(s).length > 0;
     case 'missions': return !s.ambition && !!s.ambitionOffer?.length;
     default: return false;
   }
