@@ -3,6 +3,7 @@
 // Alles wird bei jedem Nachdenken neu berechnet; gespeichert werden nur die Marschbefehle.
 
 import { COVER_WEIGHT, coverOf } from './cover';
+import { JOINT_NEED, JOINT_WEIGHT, jointAim } from './joint';
 import { RIVAL_WAR } from './rival';
 import { ARMY_SIZE, DEFENDER_BONUS, LANDING_PENALTY, MIN_RECRUIT } from './balance';
 import { canDeclareWar, declareWar, getPathFinder, nearSea, mergeArmies, orderMove } from './actions';
@@ -239,6 +240,10 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
     }
     for (const cell of s.stats[e].samples) if (s.owner[cell] === e) tasks.push({ cell, need: guard(cell) * p.attRatio * dare * DEFENDER_BONUS, value: p.wLand * (s.core[cell] === id ? 2.5 : 1), kind: 'land' });
   }
+
+  // Gemeinsames Ziel mit dem Spieler: Dorthin zieht alles, was daheim nicht gebraucht wird
+  const aim = jointAim(s, id);
+  if (aim >= 0) { const top = Math.max(0, ...tasks.filter((t) => t.kind !== 'defend').map((t) => t.value)); for (const t of tasks) if (t.cell === aim && t.kind !== 'defend') { t.value = top * JOINT_WEIGHT; t.need *= JOINT_NEED; } }
 
   // 3. Wache: steht ein Feind nahe der Hauptstadt, bleiben genug Truppen dort
   if (capitalFoe > 0 && free.length) {

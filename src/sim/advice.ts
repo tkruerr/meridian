@@ -10,7 +10,7 @@ import { cellDistance } from './grid';
 import { musterRoom } from './muster';
 import { calmCells, takeable } from './restraint';
 import { enemiesOf, hasTruce } from './state';
-import { pactBlock, pactSlots, pactsOf } from './trade';
+import { pactBlock, pactSwap, pactSlots, pactsOf } from './trade';
 import type { BuildingId, GameState } from './types';
 
 /** Der beste bezahlbare Ausbau: in der größten Stadt mit der niedrigsten Stufe, Fabrik vor Universität. */
@@ -23,11 +23,11 @@ export function bestBuild(s: GameState, p: number): { city: number; b: BuildingI
   }
   return best;
 }
-/** Das reichste Land, das jetzt ein Handelsabkommen unterschreibt; -1: keins. */
+/** Das reichste Land, das jetzt ein Handelsabkommen unterschreibt, ohne dafür ein anderes zu verdrängen; -1: keins. */
 export function bestPact(s: GameState, p: number): number {
   if (pactsOf(s, p).length >= pactSlots(s, p)) return -1;
   let best = -1;
-  for (const x of s.countries) if (x.alive && pactBlock(s, p, x.id) === '' && (best < 0 || s.stats[x.id].income > s.stats[best].income)) best = x.id;
+  for (const x of s.countries) if (x.alive && pactBlock(s, p, x.id) === '' && pactSwap(s, x.id) < 0 && (best < 0 || s.stats[x.id].income > s.stats[best].income)) best = x.id;
   return best;
 }
 

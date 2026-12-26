@@ -40,7 +40,7 @@ export { BUILDINGS, MAX_LEVEL, BUILD_DAYS, BUILD_SLOTS, FULL, buildBlock, buildC
 export { canRecruitKind, homePort } from './actions';
 export { UNITS, UNIT_KINDS, TRAITS, appoint, canAppoint, generalCost, generalCount, generalLevel, generalSlots, isFleet } from './units';
 export { COURSE_DAYS, POLICY_DAYS, canCourse, courseCost, stabTarget } from './realm';
-export { goodsBlock, pactBlock, pactSlots, pactsOf, surplus } from './trade';
+export { goodsBlock, pactBlock, pactSwap, SWAP_FRIEND, SWAP_HATE, SWAP_REL, pactSlots, pactsOf, surplus } from './trade';
 export { AIR_RANGE, AIR_RANGE_CAPITAL, MISSILE_RANGE, MISSILE_MAX, NUKE_MAX, airCap, strikeBlock, weaponBlock, weaponCost } from './strikes';
 export { SPY_OPS, canSpy, spyChance, spyCost } from './spy';
 export { MOTIONS, canPropose, lobbyCost, motionCost, needsTarget, tally, votesOf } from './council';
@@ -168,6 +168,7 @@ export * from './lab';
 export * from './hearts';
 export * from './post';
 export * from './ferry';
+export { JOINT_DAYS, JOINT_FAIL, JOINT_WIN, jointAim, jointBlock, jointCities, jointMates } from './joint';
 export * from './courted';
 export { farArmies, posts } from './garrison';
 export { LAB_BY_ID, LABS } from './techtree';

@@ -598,6 +598,32 @@
     }
   },
   {
+    "id": "2026-12-26-gemeinsam",
+    "date": "2026-12-26",
+    "image": "land",
+    "title": {
+      "de": "Alle auf Minsk!",
+      "en": "Everyone to Minsk!"
+    },
+    "text": {
+      "de": "Kämpft ein Verbündeter oder Vasall mit dir gegen denselben Gegner, kannst du jetzt eine Stadt als gemeinsames Ziel ausgeben. Alle marschieren dorthin. Fällt sie in 150 Tagen, schweißt das zusammen. Hält sie, sind deine Freunde enttäuscht. Den Knopf findest du im Länderblatt des Gegners.",
+      "en": "If an ally or vassal fights the same enemy as you, you can now name a city as a shared target. Everyone marches there. If it falls within 150 days, that brings you closer. If it holds, your friends are disappointed. The button is in the enemy country panel."
+    }
+  },
+  {
+    "id": "2026-12-26-tausch",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Nimm mich statt ihn!",
+      "en": "Take me instead!"
+    },
+    "text": {
+      "de": "Bisher waren nach dem ersten Jahr fast alle Handelspartner vergeben. Jetzt kündigt ein volles Land für dich seinem schwächsten Partner: ab +25 Beziehung, wenn du reicher bist als der andere, und ab +50 immer. Der Verdrängte nimmt es euch beiden übel.",
+      "en": "Until now almost every trade partner was taken after the first year. Now a country with no room left drops its weakest partner for you: from relations of +25 if you are richer than the other one, and from +50 always. The one pushed out holds it against both of you."
+    }
+  },
+  {
     "id": "2026-12-26-startkasse",
     "date": "2026-12-26",
     "image": "port",

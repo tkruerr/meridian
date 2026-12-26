@@ -412,6 +412,7 @@ export type GameEvent =
   | { type: 'noPath'; owner: number; gate?: StraitId; by?: number; long?: true } // gate: Diese gesperrte Meerenge versperrt den Weg; long: sie gehen außen herum
   | { type: 'regroup'; owner: number }
   | { type: 'stray'; how: 'start' | 'again' | 'feast' | 'ban' | 'pay' | 'stay' | 'gone'; by: number; city: number }
+  | { type: 'joint'; how: 'start' | 'won' | 'late'; city: number; foe: number; by: number[] }
   | { type: 'ferry'; how: 'start' | FerryAct; id: StraitId; who: number; foe: number }
   | { type: 'mail'; how: 'new' | 'answer'; c: number; id: number; v?: number }
   | { type: 'hearts'; how: 'start' | 'protest' | 'vote' | 'calm' | 'pay' | 'defy' | 'join' | 'buy' | 'waive' | 'lost' | 'world'; foe: number; city: number; by?: number }
@@ -520,6 +521,7 @@ export type GameEvent =
   | { type: 'opening'; wonder: string; id: string }
   | { type: 'wonderLost'; country: number; wonder: string; by: number }
   | { type: 'mine'; r: Res }
+  | { type: 'pactSwap'; by: number; out: number }
   | { type: 'trade'; a: number; b: number; r: number; on: boolean }
   | { type: 'tradeRejected'; from: number; to: number }
   | { type: 'strike'; kind: StrikeKind; by: number; on: number; cell: number; lost: number; shot: boolean }
@@ -650,6 +652,8 @@ export interface GameState {
   straits?: { own: Partial<Record<StraitId, number>>; shut: Partial<Record<StraitId, number[]>>; flow: Partial<Record<StraitId, number>>; loss?: Record<number, number>; rule?: Partial<Record<StraitId, { mode: StraitMode; at?: number; bar?: number[] }>>; stop?: Partial<Record<StraitId, Record<number, number>>>; pass?: Partial<Record<StraitId, { by: number; until: number }>> }; // stop: vom Spieler bis zu diesem Tag abgewiesen; pass: gekaufte Durchfahrt (ferry.ts)
   ferry?: { id: StraitId; who: number; foe: number; until: number }; // Bitte um Durchfahrt an den Spieler
   ferryNext?: number;
+  joint?: { city: number; foe: number; by: number[]; until: number }; // gemeinsames Ziel mit Verbündeten im Krieg
+  jointNext?: number;
   road?: Road; // große Handelsroute des Spielers (road.ts)
   // Große Landung (beach.ts): Strände, gewählter und Scheinstrand; ids und until ab der Abfahrt, hit nach der Landung
   beach?: { foe: number; spots: { cell: number; days: number }[]; at: number; feint: number; ids?: number[]; until?: number; fooled?: boolean; hit?: number; steer?: number[] }; // steer: je Minenreihe 1 frei durchgekommen, 0 getroffen
