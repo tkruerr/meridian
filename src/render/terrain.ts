@@ -203,9 +203,9 @@ void main(){
     }
     // Aus der Nähe: Felder und Wäldchen
     // Gebirge aus der Nähe: einzelne Gipfel mit heller und dunkler Flanke, der Grat dazwischen gezackt. Aus der Ferne trägt das weiche Relief allein
-    float alps = (uFronts > 0.5 || uTerrain > 0.5 ? 1.0 : 0.0) * smoothstep(12.0, 26.0, px) * (1.0 - uSimple) * (a == 254 ? 0.0 : 1.0) * smoothstep(0.34, 0.62, mount + (n1.a - 0.5) * 0.25);
+    float alps = (uFronts > 0.5 || uTerrain > 0.5 ? 1.0 : 0.0) * smoothstep(17.0, 34.0, px) * (1.0 - uSimple) * (a == 254 ? 0.0 : 1.0) * smoothstep(0.34, 0.62, mount + (n1.a - 0.5) * 0.25);
     if (alps > 0.0) {
-      vec2 m0 = p / 1.35 + (n2.ab - 0.5) * 0.55 + (n1.ab - 0.5) * 0.8, mi = floor(m0);
+      vec2 m0 = p / 1.55 + (n2.ab - 0.5) * 0.55 + (n1.ab - 0.5) * 0.8, mi = floor(m0);
       float top = -9.0, face = 0.0, cap = 0.0;
       for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
         vec2 g = mi + vec2(i, j);
