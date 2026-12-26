@@ -4,10 +4,14 @@
 // Auswahl ohne Zufallsstrom der Simulation, damit KI und Kriege unverändert bleiben.
 
 import { labOffer, treeDone } from './lab';
+import { buildBlock, citiesOf } from './cities';
 import { counter } from './counters';
+import { alliesOf } from './diplomacy';
 import type { Fx } from './mods';
 import { quiet } from './pace';
-import type { FactionId, GameState } from './types';
+import type { BuildingId, FactionId, GameState } from './types';
+import { WONDERS } from './mods';
+import { wonderBlock } from './wonders';
 
 export const FACTIONS: readonly FactionId[] = ['army', 'trade', 'people', 'science'];
 export const HAPPY = 70, ANGRY = 30, FACTION_STEP = 10;
@@ -23,8 +27,16 @@ export const DEMAND_ANSWER = 45, DEMAND_FIRST = 90, DEMAND_PAUSE = 60;
 export const KEEP = 25, BREAK = -25, REFUSE = -10, ENVY = -6, KEEP_GOLD = 12, BREAK_STAB = 3;
 
 const inWar = (s: GameState, p: number) => s.wars.some((w) => w.a === p || w.b === p);
-const levels = (s: GameState, p: number, b: 'factory' | 'barracks' | 'university') => (s.cities ?? []).reduce((n, x) => n + (s.owner[x.cell] === p ? x.b[b] ?? 0 : 0), 0);
+const levels = (s: GameState, p: number, b: BuildingId) => (s.cities ?? []).reduce((n, x) => n + (s.owner[x.cell] === p ? x.b[b] ?? 0 : 0), 0);
 const pacts = (s: GameState, p: number) => (s.trades ?? []).filter((t) => t.r < 0 && (t.a === p || t.b === p)).length;
+
+/** Steht irgendwo ein Ausbau offen, auch wenn gerade Gold oder ein freier Bauplatz fehlt? */
+const room = (s: GameState, p: number, b: BuildingId): boolean => citiesOf(s, p).some((i) => ['', 'gold', 'slots', 'busy'].includes(buildBlock(s, p, i, b)));
+/** So viele Tageseinnahmen liegen in der Kasse. */
+const reserve = (s: GameState, p: number): number => Math.max(0, Math.floor(s.countries[p].treasury / Math.max(0.05, s.stats[p].income)));
+/** Fertige Weltwunder und die laufende Baustelle. */
+const works = (s: GameState, p: number): number => (s.countries[p].wonders?.length ?? 0) + (s.countries[p].wonder ? 1 : 0);
+export const RESERVE = 60, WINS = 3, PAST = 5;
 
 /** Zielwert der Stimmung mit Begründungen; die Stimmung wandert langsam dorthin. */
 export function factionTarget(s: GameState, f: FactionId): { value: number; parts: { key: string; v: number }[] } {
@@ -68,12 +80,18 @@ export const DEMANDS: readonly Def[] = [
   { f: 'army', id: 'armies', days: 240, when: () => true, goal: (s, p) => s.stats[p].armies + Math.max(1, Math.round(s.stats[p].armies * 0.2)), now: (s, p) => s.stats[p].armies },
   { f: 'army', id: 'barracks', days: 300, when: (s, p) => levels(s, p, 'barracks') < 3 * (s.stats[p].cityCount ?? 0), goal: (s, p) => levels(s, p, 'barracks') + 1, now: (s, p) => levels(s, p, 'barracks') },
   { f: 'army', id: 'general', days: 200, when: (s, p) => s.armies.some((a) => a.owner === p && !a.gen), goal: (s) => counter(s, 'generals') + 1, now: (s) => counter(s, 'generals') },
+  { f: 'army', id: 'fort', days: 300, when: (s, p) => room(s, p, 'fort'), goal: (s, p) => levels(s, p, 'fort') + 1, now: (s, p) => levels(s, p, 'fort') },
+  { f: 'army', id: 'wins', days: 200, when: inWar, goal: (s) => counter(s, 'battles') + WINS, now: (s, p) => (inWar(s, p) ? counter(s, 'battles') : Infinity) },
   { f: 'trade', id: 'pact', days: 240, when: (s, p) => pacts(s, p) < 4, goal: (s, p) => pacts(s, p) + 1, now: pacts },
   { f: 'trade', id: 'factory', days: 300, when: (s, p) => levels(s, p, 'factory') < 3 * (s.stats[p].cityCount ?? 0), goal: (s, p) => levels(s, p, 'factory') + 1, now: (s, p) => levels(s, p, 'factory') },
   { f: 'trade', id: 'lowtax', days: 240, end: true, when: (s, p) => (s.countries[p].tax ?? 0) >= 0, goal: (s, p) => 1 - (s.countries[p].tax ?? 0), now: (s, p) => -(s.countries[p].tax ?? 0) },
+  { f: 'trade', id: 'port', days: 300, when: (s, p) => room(s, p, 'port'), goal: (s, p) => levels(s, p, 'port') + 1, now: (s, p) => levels(s, p, 'port') },
+  { f: 'trade', id: 'reserve', days: 240, end: true, when: (s, p) => !inWar(s, p) && reserve(s, p) < RESERVE, goal: () => RESERVE, now: reserve },
   { f: 'people', id: 'peace', days: 300, end: true, when: inWar, goal: () => 1, now: (s, p) => (inWar(s, p) ? 0 : 1) },
   { f: 'people', id: 'nowar', days: 365, when: (s, p) => !inWar(s, p) && s.day > 300, goal: () => 1, now: () => 0, end: true },
   { f: 'people', id: 'stab', days: 300, when: (s, p) => (s.countries[p].stab ?? 60) < 75, goal: (s, p) => Math.round(Math.min(80, (s.countries[p].stab ?? 60) + 8)), now: (s, p) => s.countries[p].stab ?? 60 },
+  { f: 'people', id: 'ally', days: 300, when: (s, p) => alliesOf(s, p).length < 2, goal: (s, p) => alliesOf(s, p).length + 1, now: (s, p) => alliesOf(s, p).length },
+  { f: 'science', id: 'wonder', days: 360, when: (s, p) => !s.countries[p].wonder && WONDERS.some((w) => ['', 'gold'].includes(wonderBlock(s, p, w.id))), goal: (s, p) => works(s, p) + 1, now: works },
   { f: 'science', id: 'tech', days: 480, when: (s, p) => (s.countries[p].techs?.length ?? 0) < 28, goal: (s, p) => (s.countries[p].techs?.length ?? 0) + 2, now: (s, p) => s.countries[p].techs?.length ?? 0 },
   { f: 'science', id: 'university', days: 300, when: (s, p) => levels(s, p, 'university') < 3 * (s.stats[p].cityCount ?? 0), goal: (s, p) => levels(s, p, 'university') + 1, now: (s, p) => levels(s, p, 'university') },
   { f: 'science', id: 'budget', days: 240, end: true, when: (s, p) => (s.countries[p].resBudget ?? 0) < 2, goal: (s, p) => (s.countries[p].resBudget ?? 0) + 1, now: (s, p) => s.countries[p].resBudget ?? 0 },
@@ -102,6 +120,7 @@ function close(s: GameState, how: 'kept' | 'broken' | 'refused'): void {
   if (how === 'broken') k.stab = Math.max(0, (k.stab ?? 60) - BREAK_STAB);
   s.events.push({ type: 'demand', f: d.f, id: d.id, how, gold });
   x.last = d.id;
+  x.past = [...(x.past ?? []), d.id].slice(-PAST);
   delete x.demand;
   x.next = s.day + DEMAND_PAUSE;
 }
@@ -139,7 +158,8 @@ export function factionStep(s: GameState): void {
   }
   if (s.day < x.next || !quiet(s)) return;
   // Unzufriedene melden sich eher zu Wort
-  const pool = DEMANDS.filter((q) => q.id !== x.last && q.when(s, p)), w = pool.map((q) => 110 - x.mood[q.f]);
+  // Was zuletzt schon dran war, kommt erst wieder, wenn nichts Neues passt
+  const open = DEMANDS.filter((q) => q.id !== x.last && q.when(s, p)), fresh = open.filter((q) => !x.past?.includes(q.id)), pool = fresh.length ? fresh : open, w = pool.map((q) => 110 - x.mood[q.f]);
   let r = mix(s.day * 17 + 5, p + 91 + (s.relSeed ?? 0)) * w.reduce((a, b) => a + b, 0), i = 0;
   while (i < pool.length - 1 && (r -= w[i]) > 0) i++;
   if (!pool.length) { x.next = s.day + 30; return; }

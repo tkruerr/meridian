@@ -30,7 +30,8 @@ import { mateDue } from './mate';
 import { shortArmies } from './muster';
 import { enemiesOf } from './state';
 import { ambitionStride, STRIDE_AREA } from './stride';
-import type { DeputyArea, GameState } from './types';
+import { forgetAsk } from './pace';
+import type { DeputyArea, GameEvent, GameState } from './types';
 import { mottoOpen } from './year';
 
 export const AREAS: readonly DeputyArea[] = ['eco', 'science', 'home', 'army', 'abroad'];
@@ -135,15 +136,20 @@ export function setDeputy(s: GameState, area: DeputyArea, on: boolean): boolean 
   d.on = on ? [...d.on, area] : d.on.filter((x) => x !== area);
   return true;
 }
+/** Wo die Frage im Spiel anders heißt als beim Minister. */
+const ASKED_BY: Record<string, GameEvent['type']> = { council: 'motion', affair: 'cabinet' };
 export function deputyStep(s: GameState): void {
   const p = s.player, d = s.deputy;
   if (!d?.on.length || p < 0 || !s.countries[p]?.alive || s.exile) return;
   if (s.cities && s.day % DEPUTY_EVERY === 0) for (const area of d.on) work(s, area);
+  const done: GameEvent['type'][] = [];
   for (const area of d.on) for (const [topic, picks, what, c] of asked(s, area)) {
     const hit = picks.find(([, cmd]) => cmd && applyCommand(s, p, cmd));
     if (!hit?.[0]) continue;
     d.log = [{ day: s.day, area, topic, act: hit[0], ...(what ? { what } : {}), ...(c !== undefined && c >= 0 ? { c } : {}) }, ...d.log].slice(0, DEPUTY_LOG);
+    done.push(ASKED_BY[topic] ?? (topic as GameEvent['type']));
     if (topic === 'dilemma') s.events = s.events.filter((e) => e.type !== 'dilemma'); // sonst hielte das Spiel für eine erledigte Frage an
     s.events.push({ type: 'deputy', area, topic, act: hit[0], what, ...(c !== undefined && c >= 0 ? { c } : {}) });
   }
+  if (done.length) forgetAsk(s, done);
 }

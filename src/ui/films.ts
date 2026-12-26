@@ -329,7 +329,7 @@ export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara
   })(), true);
 }
 /** Was aus einer Gelegenheit wird: je Weg ein eigenes Bild und ein Wort des Staatschefs. Vor der Antwort gerufen, danach ist sie weg. */
-const CHANCE_PIC: Record<ChanceId, [string, string]> = { land: ['farm', 'gold'], weak: ['headline', 'train'], brain: ['lab', 'homecoming'], arms: ['barracks', 'homecoming'], vassal: ['bridge', 'tank'], invite: ['', 'letters'] };
+const CHANCE_PIC: Record<ChanceId, [string, string]> = { land: ['farm', 'gold'], weak: ['headline', 'train'], brain: ['lab', 'homecoming'], arms: ['barracks', 'homecoming'], vassal: ['bridge', 'tank'], invite: ['', 'letters'], asylum: ['trek', 'jail'], flood: ['truck', 'trek'], sale: ['gold', 'memorial'], games: ['torch', 'medal'] };
 export function chanceEnd(o: Studio, cmd: Command): Beat | null {
   const c = o.s().chance; if (cmd.t !== 'chance' || cmd.opt === -1 || !c || (c.id === 'invite' && !cmd.opt)) return null; // zugesagt: Der Gipfel spielt selbst
   const w = cmd.opt ? 'b' : 'a', n = { c: o.name(c.on) };
@@ -399,7 +399,7 @@ export const GUEST_ICON = ['Check', 'Handshake', 'X'] as const;
 // ---------- Forderung einer Kraft im Land ----------
 /** Auftreten und Dienstgrad der vier Sprecher; dasselbe Gesicht wie im Fenster „Staat“. */
 export const speaker = (s: GameState, f: FactionId): { name: string; trait: string; level: number } => { return { name: voicesOf(s.countries[s.player])[FACTIONS.indexOf(f)], trait: f === 'army' ? 'attack' : f, level: f === 'army' ? 4 : 0 }; };
-export const DEMAND_PIC: Record<string, string> = { armies: 'inf', barracks: 'barracks', general: 'marshal', pact: 'shake', factory: 'factory', lowtax: 'tariff', peace: 'homecoming', nowar: 'homecoming', stab: 'crowd', tech: 'telescope', university: 'university', budget: 'lab' };
+export const DEMAND_PIC: Record<string, string> = { armies: 'inf', barracks: 'barracks', general: 'marshal', pact: 'shake', factory: 'factory', lowtax: 'tariff', peace: 'homecoming', nowar: 'homecoming', stab: 'crowd', tech: 'telescope', university: 'university', budget: 'lab', fort: 'fort', wins: 'medal', port: 'port', reserve: 'vault', ally: 'allies', wonder: 'skycity' };
 /** Was Ja und Nein bedeuten, für Szene und Karte. */
 export const demandSubs = (s: GameState): [string, string] => { const d = s.factions!.demand!; return [t('dq_yes_s', { days: demandDef(d.id).days, rival: t('fa_' + RIVAL[d.f]) }), t('dq_no_s', { n: `−${-REFUSE}` })]; };
 export const demandFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {

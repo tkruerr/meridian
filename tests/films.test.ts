@@ -200,7 +200,7 @@ it('Gesehene Filme lassen sich später mit dem Datum von damals noch einmal anse
 });
 it('Jeder Weg einer Gelegenheit endet mit eigenem Bild und eigenem Wort', () => {
   const { s, foe, o } = set(), said = new Set<string>();
-  for (const id of ['land', 'weak', 'brain', 'arms', 'vassal', 'invite'] as const) for (const opt of [0, 1] as const) {
+  for (const id of ['land', 'weak', 'brain', 'arms', 'vassal', 'invite', 'asylum', 'flood', 'sale', 'games'] as const) for (const opt of [0, 1] as const) {
     s.chance = { id, on: foe, until: s.day + 9 };
     const b = chanceEnd(o, { t: 'chance', opt });
     if (id === 'invite' && !opt) { expect(b).toBeNull(); continue; }
@@ -208,7 +208,7 @@ it('Jeder Weg einer Gelegenheit endet mit eigenem Bild und eigenem Wort', () => 
     for (const x of [b!.title, b!.text]) expect(x).not.toMatch(/ch_|\{\{|undefined/);
     said.add(b!.text!);
   }
-  expect(said.size).toBe(11);
+  expect(said.size).toBe(19);
   expect(chanceEnd(o, { t: 'chance', opt: -1 })).toBeNull();
 });
 it('Wendepunkte: jedes Ereignis hat zwei Bilder und eigene Texte, fremde Ereignisse laufen nicht', () => {

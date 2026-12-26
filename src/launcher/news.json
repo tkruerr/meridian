@@ -221,6 +221,19 @@
     }
   },
   {
+    "id": "2026-12-26-gelegenheiten",
+    "date": "2026-12-26",
+    "image": "port",
+    "title": {
+      "de": "Mehr Besuch, weniger Wiederholung",
+      "en": "More visitors, fewer repeats"
+    },
+    "text": {
+      "de": "Vier neue Gelegenheiten: eine Oppositionelle bittet um Asyl, beim Nachbarn brechen die Deiche, jemand will Waffen kaufen, und die großen Spiele suchen einen Gastgeber. Dazu kommen sechs neue Forderungen aus dem Land. Was gerade erst dran war, kommt nicht gleich wieder.",
+      "en": "Four new opportunities: an opposition leader asks for asylum, the dykes burst next door, someone wants to buy weapons, and the great games need a host. There are also six new demands from within your country. Whatever came up recently will not come up again right away."
+    }
+  },
+  {
     "id": "2026-12-26-werben",
     "date": "2026-12-26",
     "image": "port",

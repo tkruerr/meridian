@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, chanceCost, chanceOpen, chanceStep, createGame, tick, type ChanceId, type GameState } from '../src/sim';
+import { applyCommand, chanceCost, chanceOpen, chanceStep, createGame, familyMen, saleFoe, saleGold, tick, type ChanceId, type GameState } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
 import { relation } from '../src/sim/diplomacy';
 import { borderLand } from '../src/sim/treaty';
@@ -88,5 +88,21 @@ describe('Gelegenheiten', () => {
     }
     const calls = got.filter(([id]) => id === 'invite').map(([, d]) => d); expect(got[0][0]).toBe('invite'); expect(calls[0]).toBeLessThan(90);
     expect(calls.length).toBeGreaterThanOrEqual(3); for (let i = 1; i < calls.length; i++) expect(calls[i] - calls[i - 1]).toBeGreaterThanOrEqual(330);
+  });
+  it('Asyl, Hochwasser, Waffen und Spiele: jeder Weg wirkt wie angekündigt', () => {
+    const a = game('asylum'), m = (a.s.factions ??= { mood: { army: 50, trade: 50, people: 50, science: 50 }, next: 99 }).mood, r = relation(a.s, a.p, a.on);
+    expect(take(a.s, 0)).toBe(true); expect(m.people).toBe(62); expect(relation(a.s, a.p, a.on)).toBe(r - 20);
+    a.s.chance = { id: 'asylum', on: a.on, until: 99 }; expect(take(a.s, 1)).toBe(true); expect(m.people).toBe(54);
+    const f = game('flood'), cost = chanceCost(f.s, 0), gold = f.k.treasury; f.k.manpower = 0;
+    expect(take(f.s, 0)).toBe(true); expect(f.k.treasury).toBeCloseTo(gold - cost);
+    f.s.chance = { id: 'flood', on: f.on, until: 99 }; const men = familyMen(f.s); expect(men).toBeGreaterThan(0);
+    expect(take(f.s, 1)).toBe(true); expect(f.k.manpower).toBe(men);
+    const w = game('sale'), foe = w.s.countries.findIndex((c) => c.tag === 'BLR');
+    declareWar(w.s, w.on, foe); w.s.countries[w.on].treasury = 1000;
+    expect(saleFoe(w.s, w.on)).toBeGreaterThanOrEqual(0);
+    const e = saleFoe(w.s, w.on), re = relation(w.s, w.p, e), v = saleGold(w.s, w.on), g = w.k.treasury;
+    expect(take(w.s, 0)).toBe(true); expect(w.k.treasury).toBeCloseTo(g + v); expect(relation(w.s, w.p, e)).toBe(Math.max(-100, re - 20));
+    const x = game('games'), stab = (x.k.stab = 50);
+    expect(take(x.s, 0)).toBe(true); expect(x.k.stab).toBe(stab + 6);
   });
 });
