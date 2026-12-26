@@ -1177,7 +1177,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: { k: 'podium', host: land(s, p), crowd: 100, war: false }, title: t('bl_back'), text: t('fx_back2'), ms: 5200, sound: 'cheer' };
   })());
   if (e.type === 'wonder' && e.done && e.country === p) return reel((function* (): Script {
-    yield { shot: { k: 'scene', kind: 'city' }, text: t('fz_wonder'), ms: 3600 };
+    yield { shot: { k: 'scene', kind: 'city' }, text: t(o.s().crane ? 'fz_nearly' : 'fz_wonder'), ms: 3600 };
     if (o.s().crane) return; // gefeiert wird nach dem Schlussstein (craneFilm)
     yield { shot: { k: 'podium', host: land(s, p), crowd: 92, war: false }, title: t('wo_' + e.wonder), text: t('fz_wonder2', { c: o.name(p) }), ms: 4800, sound: 'triumph' };
   })());
