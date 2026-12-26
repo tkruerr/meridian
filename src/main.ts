@@ -130,7 +130,7 @@ import { landTrend } from './ui/trend';
 import { headArt, artHtml, planHtml, sceneHtml, topicHtml, warmArt } from './ui/art';
 import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } from './render/quality';
 import { cardTitle, Deck, SLOW_PACE, type Card } from './ui/deck';
-import { addNote, pinned, subject, tickOff, ownDoing, weighty, type Note } from './ui/notices';
+import { addNote, pinned, putAway, subject, tickOff, ownDoing, weighty, type Note } from './ui/notices';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
 import type { Shot } from './ui/filmset';
 import { chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, moleFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
@@ -138,7 +138,7 @@ import { speechCard } from './ui/speech';
 import { GUEST_FILM, guestCard } from './ui/guest';
 import { MOLE_FILM, moleCard } from './ui/mole';
 import { moleOpen } from './sim/mole';
-import { bulletinHold, clearBulletins, mountBulletin, showBulletin } from './ui/bulletin';
+import { bulletinHold, clearBulletins, dropBulletin, mountBulletin, showBulletin } from './ui/bulletin';
 import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
@@ -499,7 +499,7 @@ function warScene(by: number, on: number): SceneKind {
 /** Eilmeldungen: nur Ereignisse, die dich betreffen, und Atomschläge irgendwo auf der Welt. Meldet, ob es eine gab. */
 function bulletin(e: GameEvent, p: number): boolean {
   if (p < 0) return false;
-  if (filmMode === 2 && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= filmGap(e)) { const f = shortFilm(studio, e); if (f) { if (e.type === 'exile') clearBulletins(); playFilm(keepReel(s, e, f)); return true; } }
+  if (filmMode === 2 && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= filmGap(e)) { const f = shortFilm(studio, e); if (f) { if (e.type === 'exile') clearBulletins(); else dropBulletin(subject(e, p)); playFilm(keepReel(s, e, f)); return true; } }
   let shown = false;
   const show = (scene: SceneKind, title: string, text: string, ids: number[], bad: boolean) => { shown = true; showBulletin({ scene, title, text, flags: ids.map((c) => flagHtml(s.countries[c], 'big')).join(''), bad, sub: subject(e, p) }); };
   if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? warScene(e.a, e.b) : borderLand(s, e.a, e.b).length ? 'air' : 'deep', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true); }
@@ -832,6 +832,7 @@ function handleEvents(evs: GameEvent[]) {
     note({ day: s.day, key, ids, keys, gold, cls, world: !cls || p < 0, pin: p >= 0 && !ownDoing(e, p) && (big || weighty(e.type, cls)), sub: subject(e, p) });
     if (p >= 0 && involves(e, p)) addChronicle({ day: s.day, key, ids, keys, gold, cls });
   }
+  if (evs.length) putAway(log, (x) => (x.key === 'ev_pe_start' && !s.peril) || (x.key === 'ev_cl_start' && !s.clash));
   if (autoPause) pauseNote = pauseWhy;
   if (tipLater) showTip(tipLater);
   if (evs.length) render();
@@ -1632,6 +1633,7 @@ function act(a: string, v: number) {
       s.player = v; s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.aiSkill = skill; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; if (!introSeen()) startCoach(); view.invalidate(); focusCountry(v); playOpening(); break;
     case 'watch': s.player = -1; started = true; speed = 1; render(); view.showWorld(); break;
     case 'harvest': // Verhandlungstisch mit dem besten Paket; das Angebot des Gegners macht dafür Platz
+      if (s.yieldAsk?.from === v) deck.postpone();
       fillBest(s, v); dropOffers(v, ['peace']); win = ''; savesOpen = false; rankOpen = false; view.selectedCountry = v; view.invalidate(); showPick(v); render(); ui.querySelector('.paper')?.scrollIntoView({ block: 'nearest' }); return;
     case 'raise': { let n = 0; while (n < v && applyCommand(s, p, { t: 'recruit' })) n++; if (n) audio.play('recruit'); break; }
     case 'recruit': {
@@ -1834,9 +1836,9 @@ function openCards(): Card[] {
     const no = o.kind === 'alliance' ? 'allyNo' : o.kind === 'tribute' ? 'refuseTribute' : 'reject';
     return `<div class="offer envoy ${o.kind === 'vassal' || o.kind === 'tribute' ? 'threat' : ''}" role="dialog">${topicHtml('of_' + o.kind)}<b class="from">${flagHtml(s.countries[o.from], 'huge')}${esc(name(o.from))}</b><p>${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}</p>${o.kind === 'peace' && s.cities ? offerMap(winCtx(), o.from) : ''}<button data-a="${yes}" aria-pressed="true" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button>${more ? `<button data-a="harvest" data-v="${o.from}" title="${esc(t('ofMoreTip'))}">${icon('Star')}${esc(t('ofMore'))}</button>` : ''}<button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`;
   }, t(o.kind === 'peace' ? 'cardPeace' : o.kind === 'alliance' ? 'cardAlly' : 'cardThreat', { c: name(o.from) }));
-  if (s.yieldAsk) add(true, 'yieldAsk', true, () => {
+  if (s.yieldAsk && atWar(s, s.player, s.yieldAsk.from)) add(true, 'yieldAsk', true, () => {
     const q = s.yieldAsk!, btn = (yes: boolean) => esc(JSON.stringify({ t: 'answerYield', yes }));
-    return `<div class="offer envoy" role="dialog">${topicHtml('of_peace')}<b class="from">${flagHtml(s.countries[q.from], 'huge')}${esc(name(q.from))}</b><p>${esc(t('yieldText', { date: fdate(q.until) }))}</p><button data-cmd="${btn(true)}" aria-pressed="true">${icon('Crown')}${esc(t('yieldYes'))}</button><button data-cmd="${btn(false)}">${esc(t('yieldNo'))}</button></div>`;
+    return `<div class="offer envoy" role="dialog">${topicHtml('of_peace')}<b class="from">${flagHtml(s.countries[q.from], 'huge')}${esc(name(q.from))}</b><p>${esc(t('yieldText', { date: fdate(q.until) }))}</p><button data-cmd="${btn(true)}" aria-pressed="true">${icon('Crown')}${esc(t('yieldYes'))}</button>${s.cities ? `<button data-a="harvest" data-v="${q.from}" title="${esc(t('yieldLandTip'))}">${icon('Handshake')}${esc(t('yieldLand'))}</button>` : ''}<button data-cmd="${btn(false)}">${esc(t('yieldNo'))}</button></div>`;
   }, t('cardYield', { c: name(s.yieldAsk.from) }));
   if (s.leagueAsk && leagueOf(s, s.leagueAsk.from)) add(true, 'leagueAsk', true, () => {
     const q = s.leagueAsk!, l = leagueOf(s, q.from)!, btn = (yes: boolean) => esc(JSON.stringify({ t: 'answerLeague', yes }));
@@ -2012,8 +2014,8 @@ function render() {
   if (savesOpen) parts.push(savesPanel());
   if (helpOpen) parts.push(helpHtml(helpCtx()));
   mount(ui, parts);
-  // Ein anderes Fenster, Land oder eine andere Auswahl beginnt oben; sonst bleibt die Stelle erhalten
-  const at: Record<string, string> = { '.winbody': `${win}:${pageOf[win as keyof typeof pageOf] ?? ''}`, '.side': `${view.selectedCountry}:${selected.size > 0}` };
+  // Ein anderes Fenster, Land eine andere Auswahl oder ein Land nach Kriegserklärung und Frieden beginnt oben; sonst bleibt die Stelle erhalten
+  const at: Record<string, string> = { '.winbody': `${win}:${pageOf[win as keyof typeof pageOf] ?? ''}`, '.side': `${view.selectedCountry}:${selected.size > 0}:${s.player >= 0 && view.selectedCountry >= 0 && atWar(s, s.player, view.selectedCountry)}` };
   for (const [q, y] of scroll) { const el = ui.querySelector(q), same = !at[q] || at[q] === scrollOf[q]; if (el && (y || !same)) el.scrollTop = same ? y : 0; }
   Object.assign(scrollOf, at);
   if (win) { const j = ui.querySelector('.jump'); if (j) { j.scrollLeft = jumpAt; markJump(false); } }
