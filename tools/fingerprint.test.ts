@@ -7,10 +7,10 @@ import { buildScenario } from '../src/data/scenario';
 import { createGame, tick } from '../src/sim';
 
 it('Fingerabdruck', () => {
-  const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')));
+  const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')), JSON.parse(fs.readFileSync('public/data/modern-extras.json', 'utf8')));
   const lines: string[] = [];
   for (const seed of [5, 11]) {
-    const s = createGame(scn, seed);
+    const s = createGame(scn, seed, { aiSkill: seed === 5 ? 1 : 2 }); s.player = 61;
     for (let d = 1; d <= 900; d++) {
       tick(s);
       if (d % 300 === 0) {

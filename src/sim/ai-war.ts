@@ -127,6 +127,10 @@ function daring(s: GameState, id: number, e: number): number {
 export const HOME = -2;
 const DRAINED = 3; // so wenige Tage Einkommen in der Kasse: Armeen füllen sich kaum noch auf
 export function commandArmies(s: GameState, id: number, enemies: number[], p: AiParams, only?: (a: Army) => boolean, focus?: number): void {
+  for (const _ of commandParts(s, id, enemies, p, only, focus)) { /* ohne Pause weiter */ }
+}
+/** Dasselbe in kleinen Stücken: Wegsuchen sind teuer, nach jeder darf die Oberfläche ein Bild zeichnen. */
+export function* commandParts(s: GameState, id: number, enemies: number[], p: AiParams, only?: (a: Army) => boolean, focus?: number): Generator<void, void> {
   const c = s.countries[id], W = s.W;
   const isEnemy = new Set(enemies);
   const own: { a: Army; cell: number; pow: number }[] = [];
@@ -189,7 +193,7 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
       const home = isCore(s, x.cell, id) ? DEFENDER_BONUS : 1;
       if (mine * home < foe * p.fleeRatio && cellDistance(x.cell, c.capital, W) > 2) {
         const t = shelter(s, id, x.cell, clusters);
-        if (t >= 0) { send(a, t); continue; }
+        if (t >= 0) { send(a, t); yield; continue; }
       }
     }
     if (a.siege) continue;
@@ -198,12 +202,13 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
     if ((a.wait ?? 0) > s.day) continue;
     const homeCell = s.owner[x.cell] === id && isCore(s, x.cell, id);
     if (a.morale < p.restMorale || (a.strength < ARMY_SIZE * p.restStrength && !drained)) {
-      if (!homeCell) { const t = shelter(s, id, x.cell, clusters); if (t >= 0) send(a, t); }
+      if (!homeCell) { const t = shelter(s, id, x.cell, clusters); if (t >= 0) send(a, t); yield; }
       continue;
     }
     free.push(x);
   }
 
+  yield;
   // 2. Aufgaben sammeln. Kleine Trupps im Land sind lästig, aber kein Grund, das ganze Heer hinterherzuschicken.
   const total = own.reduce((v, x) => v + x.pow, 0), foeTotal = clusters.reduce((v, k) => v + k.pow, 0);
   const unitPow = total / own.length, edge = Math.max(0.5, Math.min(2.2, total / Math.max(1, foeTotal)));
@@ -245,6 +250,7 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
   const aim = jointAim(s, id);
   if (aim >= 0) { const top = Math.max(0, ...tasks.filter((t) => t.kind !== 'defend').map((t) => t.value)); for (const t of tasks) if (t.cell === aim && t.kind !== 'defend') { t.value = top * JOINT_WEIGHT; t.need *= JOINT_NEED; } }
 
+  yield;
   // 3. Wache: steht ein Feind nahe der Hauptstadt, bleiben genug Truppen dort
   if (capitalFoe > 0 && free.length) {
     let have = around(s, own.filter((x) => !free.includes(x)), c.capital, 2.5);
@@ -257,7 +263,7 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
       while (free.length && have < capitalFoe * p.defRatio) {
         const x = free.shift()!;
         have += x.pow;
-        if (cellDistance(x.cell, c.capital, W) > 1.5) send(x.a, c.capital);
+        if (cellDistance(x.cell, c.capital, W) > 1.5) { send(x.a, c.capital); yield; }
       }
     }
   }
@@ -294,12 +300,13 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
     if (!alone && spread > p.gather && leadD < 14) {
       for (const x of team) {
         if (x === lead) { if (x.a.next >= 0) { x.a.path = []; } }
-        else if (cellDistance(x.cell, lead.cell, W) > 1.5) send(x.a, lead.cell);
+        else if (cellDistance(x.cell, lead.cell, W) > 1.5) { send(x.a, lead.cell); yield; }
       }
-    } else team.forEach((x, i) => {
+    } else for (const [i, x] of team.entries()) {
       const side = team.length === 1 || p.spreadOut < 0.5 ? t.cell : flank(s, id, lead.cell, t.cell, i), o = s.owner[side];
       send(x.a, focus === undefined || o === focus || o === id || o === NONE ? side : t.cell); // nicht ins Land eines anderen Gegners ausweichen
-    });
+      yield;
+    }
     // benachbarte Ziele nicht doppelt anlaufen
     for (let i = tasks.length - 1; i >= 0; i--) if (tasks[i].kind === 'land' && cellDistance(tasks[i].cell, t.cell, W) < 4) tasks.splice(i, 1);
   }
