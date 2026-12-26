@@ -849,10 +849,10 @@ export class MapView {
     const skyline = show && scale >= SKYLINE_ZOOM && !this.low;
     const vb = skyline ? this.viewport.getVisibleBounds() : null, pad = vb ? Math.max(vb.width, vb.height) * 0.3 : 0, pan = this.steady(pad) * 0.6;
     const seen = vb ? (cell: number) => { const x = ((cell % W) + 0.5) * CELL, y = (Math.floor(cell / W) + 0.5) * CELL; return x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad; } : undefined;
-    const key = show || dep || s.road || s.beach || s.polar ? `${s.polar ? `${s.polar.phase}${s.polar.pick ?? ''}${s.polar.at}.${s.polar.foeAt}` : ''}|${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${this.zoom}|${this.townMark(s, vb ? `${Math.round(vb.x / pan)}.${Math.round(vb.y / pan)}` : '', seen)}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${this.mode}|${s.player}|${skyline ? this.hurtKey(s) : ''}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
+    const key = show || dep || s.road || s.beach || s.polar ? `${s.polar ? `${s.polar.phase}${s.polar.pick ?? ''}${s.polar.at}.${s.polar.foeAt}` : ''}|${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${this.zoom}|${mapUi}|${this.townMark(s, vb ? `${Math.round(vb.x / pan)}.${Math.round(vb.y / pan)}` : '', seen)}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${this.mode}|${s.player}|${skyline ? this.hurtKey(s) : ''}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
     if (key !== this.cityKey && this.slot(this.cityAt, 400, !key || this.cityKey.length < 2)) {
       this.cityKey = key; this.cityAt = performance.now();
-      const g = this.cityG, u = 1 / scale;
+      const g = this.cityG, u = mapUi / scale;
       g.clear();
       if (dep) for (const [r, cell] of s.deposits!) {
         const x = ((cell % W) + 0.5) * CELL, y = (Math.floor(cell / W) + 0.5) * CELL, q = (this.mode === 'resources' ? 6 : 4) * u, c = RES_COLORS[r];
@@ -917,7 +917,7 @@ export class MapView {
         .sort((p, q) => q.pop - p.pop).slice(0, MAX_CITY_NAMES);
       const boxes: [number, number, number][] = [], wanted = new Set(vis.map((c) => c[lang]));
       for (const c of vis) {
-        const x = ((c.cell % W) + 0.5) * CELL, y = (Math.floor(c.cell / W) + 0.5) * CELL + (7 + 6 * mapUi + nameDrop(scale)) / scale;
+        const x = ((c.cell % W) + 0.5) * CELL, y = (Math.floor(c.cell / W) + 0.5) * CELL + (13 * mapUi + nameDrop(scale)) / scale;
         const w = (c[lang].length * 6 * mapUi) / scale;
         if (boxes.some((q) => Math.abs(q[0] - x) < (q[2] + w) / 2 + 4 / scale && Math.abs(q[1] - y) < (13 * mapUi) / scale)) continue;
         boxes.push([x, y, w]);
@@ -946,7 +946,7 @@ export class MapView {
 
   /** Städtenamen weichen Truppenschildern aus: erst über die Stadt, und wenn es auch dort eng ist, ganz weg. */
   private dodgeNames(spots: number[], scale: number): void {
-    const lift = (18 + 12 * mapUi + nameDrop(scale) * 2 + (scale > SKYLINE_ZOOM ? 16 : 0)) / scale;
+    const lift = (30 * mapUi + nameDrop(scale) * 2 + (scale > SKYLINE_ZOOM ? 16 : 0)) / scale;
     const names = this.cityPool.filter((tx) => tx.visible), W = names.map((tx) => tx.width / 2), h = (6 * mapUi) / scale, placed: number[] = [];
     const army = (x: number, y: number, w: number) => { for (let k = 0; k < spots.length; k += 3) if (Math.abs(spots[k] - x) < w + spots[k + 2] * 1.1 && Math.abs(spots[k + 1] - y) < h + spots[k + 2] * 0.75) return true; return false; };
     const move = names.map((tx, i) => army(tx.x, this.cityY[i], W[i]));
@@ -1616,12 +1616,12 @@ function wonderSites(s: GameState): Map<City, string[]> {
 }
 
 /** Aus der Nähe wachsen die Stadtbilder, Name und Truppen rücken entsprechend nach unten (Bildpunkte). */
-const nameDrop = (scale: number) => Math.max(0, scale - 3) * 2.2;
+const nameDrop = (scale: number) => Math.max(0, scale - 3) * 2.2 * mapUi;
 
 export function armySpot(s: GameState, a: Army, scale: number): [number, number] {
   const p = armyPos(s, a.cell, a.next, a.progress, s.W), k = Math.min(1, (scale - 0.85) / 0.15);
   if (k <= 0 || !s.cities) return p;
-  if (isCity(s, a.cell)) p[1] += k * (a.next >= 0 ? 1 - a.progress : 1) * ((11 + 10 * mapUi + nameDrop(scale) * 1.25) / scale + armyRadius(a.strength, scale) * 1.25);
+  if (isCity(s, a.cell)) p[1] += k * (a.next >= 0 ? 1 - a.progress : 1) * ((21 * mapUi + nameDrop(scale) * 1.25) / scale + armyRadius(a.strength, scale) * 1.25);
   return p;
 }
 
