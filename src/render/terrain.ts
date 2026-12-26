@@ -707,7 +707,7 @@ export function puddles(terrain: ArrayLike<number>, W: number, H: number, most =
 }
 
 /** Trockengebiete als Ellipsen: Länge, Breite, Halbachsen in Grad (Arabien, Iran, Australien, Kalahari, Sonora, Taklamakan, Gobi, Atacama, Horn von Afrika, Karakum). */
-const ARID = [[46, 23.5, 12, 9], [57, 32, 7, 5], [130, -25, 15, 8], [21, -24, 6, 6], [-112, 32.5, 6, 5], [84, 39.5, 9, 4], [106, 43, 11, 4], [-69.5, -23, 2.5, 6], [46, 7, 6, 6], [59, 40, 7, 4]];
+export const ARID = [[46, 23.5, 12, 9], [57, 32, 7, 5], [130, -25, 15, 8], [21, -24, 6, 6], [-112, 32.5, 6, 5], [84, 39.5, 9, 4], [106, 43, 11, 4], [-69.5, -23, 2.5, 6], [46, 7, 6, 6], [59, 40, 7, 4]];
 /** Niedrige Bergrücken nur für das Auge, nach den Regeln Flachland: von, bis (Länge, Breite) und halbe Breite in Grad.
  *  Japan, Korea, Taiwan, Philippinen; Britannien, Zentralmassiv, deutsche Mittelgebirge; Griechenland, Korsika, Sardinien, Türkei, Island; Oman, Jemen, Kamerun, Ostafrika, Madagaskar; Sumatra bis Sulawesi, Tasmanien, Sri Lanka, Hispaniola; Hochland von Tibet, neuseeländische Nordinsel, Ostbrasilien, Kuba. */
 const RIDGES: readonly (readonly number[])[] = [
