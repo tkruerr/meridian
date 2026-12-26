@@ -2571,6 +2571,7 @@ function goalChip(): string {
   let label = t('goal_' + gp.type);
   if (gp.type === 'continent') label += ' ' + t('cont_' + goalContinent(s, g));
   let v = '';
+  const chip = gp.type === 'campaign' && !s.saga?.end ? t('sg_chip', { n: gp.chapter }) : ''; // am Handy steht nur die Nummer
   if (gp.type === 'challenge') label = challengeName(g.id);
   if (s.saga?.end) v = t('sg_e_' + s.saga.end);
   else if (gp.type === 'campaign') v = t('sg_chip', { n: gp.chapter }) + (gp.target > 1 ? ` · ${gp.value}/${gp.target}` : '');
@@ -2582,7 +2583,7 @@ function goalChip(): string {
   else if (gp.type === 'wonders') v = t('prog_wonders', { v: gp.value, t: gp.target });
   else if (gp.type === 'prosperity') v = t('prog_years', { v: fmt(gp.value / 365), t: (gp.target / 365).toFixed(0) });
   else v = t('prog_days', { n: fmt(Math.max(0, gp.target - gp.value)) }) + (gp.rank ? ' · ' + t('prog_rank', { r: gp.rank }) : '');
-  return `<span class="stat" title="${esc(t('goal') + ': ' + (gp.type === 'challenge' ? challengeText(g.id) : t('goalDesc_' + gp.type)))}">${icon('Target')}<span class="gl">${esc(label)}:</span><b>${esc(v)}</b></span>`;
+  return `<span class="stat" title="${esc(t('goal') + ': ' + (gp.type === 'challenge' ? challengeText(g.id) : t('goalDesc_' + gp.type)))}">${icon('Target')}<span class="gl">${esc(label)}:</span><b>${v.startsWith(chip) && chip ? `<span class="gl">${esc(v)}</span><span class="gs">${gp.chapter}${gp.target > 1 ? ` · ${gp.value}/${gp.target}` : ''}</span>` : esc(v)}</b></span>`;
 }
 
 let rankCache: { day: number; seed: GameState | null; pos: number[] } = { day: -1, seed: null, pos: [] };
