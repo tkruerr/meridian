@@ -1,6 +1,7 @@
 // Texte der Einführung (co_…) und der Bedienung der Spielhilfe (he_…). Die Themen selbst stehen in help.ts.
 
 export const deHelp = {
+  mvx_shut: 'Hier dürfen deine Armeen nicht hinein', mvx_shut_s: '{{c}} ist neutral. Hinein kommst du als Verbündeter oder im Krieg.', mvx_truce: 'Mit {{c}} hast du Waffenruhe. Solange sie gilt, bleibt die Grenze zu.', mvx_way: 'Kein Weg dorthin', mvx_way_s: 'Neutrale Länder oder das Meer versperren den Weg. Versuch ein näheres Ziel.', mvx_hit: 'Rechtsklick: angreifen', mvx_go: 'Rechtsklick: hierher marschieren', mvx_no: 'Neutral: Armeen dürfen nicht hinein',
   co_title: 'Einführung', co_ok: 'Geschafft!', co_of: 'Schritt {{v}} von {{t}}', co_show: 'Zeig es mir', co_skip: 'Überspringen', co_quit: 'Beenden', co_go: 'Losspielen',
   co_army_h: 'Das ist dein Land: {{name}}', co_army: 'Ich bin Otto und führe deine Truppen. Klick auf der Karte auf eine deiner Armeen. Das sind die Kästchen mit dem hellen Rand.', co_armyT: 'Ich bin Otto und führe deine Truppen. Tipp auf der Karte auf eine deiner Armeen. Das sind die Kästchen mit dem hellen Rand.',
   co_move_h: 'Gib deinen ersten Befehl', co_move: 'Die Armee hört auf dich. Klick mit der rechten Maustaste auf eine andere Stelle in deinem Land.', co_moveT: 'Die Armee hört auf dich. Tipp auf eine andere Stelle in deinem Land.',
@@ -25,6 +26,7 @@ export const deHelp = {
 };
 
 export const enHelp: Record<keyof typeof deHelp, string> = {
+  mvx_shut: 'Your armies cannot enter here', mvx_shut_s: '{{c}} is neutral. You can enter as an ally or at war.', mvx_truce: 'You have a truce with {{c}}. The border stays closed while it lasts.', mvx_way: 'No route there', mvx_way_s: 'Neutral countries or the sea block the way. Try a closer target.', mvx_hit: 'Right-click: attack', mvx_go: 'Right-click: march here', mvx_no: 'Neutral: armies cannot enter',
   co_title: 'Introduction', co_ok: 'Well done!', co_of: 'Step {{v}} of {{t}}', co_show: 'Show me', co_skip: 'Skip', co_quit: 'End', co_go: 'Start playing',
   co_army_h: 'This is your country: {{name}}', co_army: 'I am Otto and I lead your troops. Click one of your armies on the map. They are the boxes with the bright border.', co_armyT: 'I am Otto and I lead your troops. Tap one of your armies on the map. They are the boxes with the bright border.',
   co_move_h: 'Give your first order', co_move: 'The army listens to you. Right-click another spot inside your country.', co_moveT: 'The army listens to you. Tap another spot inside your country.',

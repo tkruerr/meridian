@@ -44,7 +44,7 @@ import { canAskMore, ripePeace } from './ui/harvest';
 import { bestGuard, bestStrike, type Move } from './ui/tactics';
 import { bestSpend, buyRemedy, calmRemedy, mineBlock, mineCost, mineRemedy, purseRemedy, shortages, supplyRatio } from './sim';
 import { ERA_TOP, eraCounsel, lobbyCounsel, tally, techCounsel, voteCounsel } from './sim';
-import { ambitionStride, armCounsel, calmCells, takeable, threatAfter, nationCounsel, nationStepDef } from './sim';
+import { ambitionStride, armCounsel, shutOff, calmCells, takeable, threatAfter, nationCounsel, nationStepDef } from './sim';
 import { strideText } from './ui/stride';
 import { nationGain } from './ui/nation';
 import { SAGA_TAGS, sagaCountry, startSaga, type SagaEnd } from './sim';
@@ -130,7 +130,7 @@ import { landTrend } from './ui/trend';
 import { headArt, artHtml, planHtml, sceneHtml, topicHtml, warmArt } from './ui/art';
 import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } from './render/quality';
 import { cardTitle, Deck, SLOW_PACE, type Card } from './ui/deck';
-import { addNote, pinned, subject, tickOff, weighty, type Note } from './ui/notices';
+import { addNote, pinned, subject, tickOff, ownDoing, weighty, type Note } from './ui/notices';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
 import type { Shot } from './ui/filmset';
 import { chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
@@ -826,7 +826,7 @@ function handleEvents(evs: GameEvent[]) {
       continue;
     }
     if (raw) keys = { ...keys, ...raw };
-    note({ day: s.day, key, ids, keys, gold, cls, world: !cls || p < 0, pin: p >= 0 && (big || weighty(e.type, cls)), sub: subject(e, p) });
+    note({ day: s.day, key, ids, keys, gold, cls, world: !cls || p < 0, pin: p >= 0 && !ownDoing(e, p) && (big || weighty(e.type, cls)), sub: subject(e, p) });
     if (p >= 0 && involves(e, p)) addChronicle({ day: s.day, key, ids, keys, gold, cls });
   }
   if (autoPause) pauseNote = pauseWhy;
@@ -1320,7 +1320,7 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
   }
   const canMove = selected.size > 0 && started && s.player >= 0 && !gameOver;
   if (mode === 'move') {
-    if (canMove && cell >= 0) moveSelected(cell);
+    if (canMove && cell >= 0) moveSelected(cell, sx, sy);
     return;
   }
   // Großzügige Fingerfläche nur, solange nichts gewählt ist: sonst würde ein Tipp neben die Armee als Marschziel sie neu wählen
@@ -1344,7 +1344,7 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
     if (near) { for (const a of s.armies) if (a.owner === o && a.cell === near.cell) selected.add(a.id); audio.play('select'); render(); return; }
   }
   const neutral = o !== 0xffff && o !== s.player && !atWar(s, s.player, o) && !hasAccess(s, s.player, o);
-  if (mode === 'tap' && canMove && !neutral) { moveSelected(cell); return; }
+  if (mode === 'tap' && canMove && !neutral) { moveSelected(cell, sx, sy); return; }
   if (canMove && introOpen && COACH_STEPS[coachAt] === 'move') { coachLost = true; render(); return; } // fremdes Land angetippt: Otto erklärt es, die Armee bleibt gewählt
   // Klick auf eine eigene Stadt öffnet sie im Städtefenster (nur, wenn sie auf der Karte zu sehen ist)
   if (started && o === s.player && s.cities && view.citiesVisible()) {
@@ -1355,6 +1355,7 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
   view.invalidate();
   render();
   if (o !== 0xffff) keepInSight(sy);
+  if (mode === 'tap' && canMove && neutral) noWay(cell, sx, sy);
   // Finger haben keinen Mauszeiger: Angetippte Tiere und Rohstoffe stellen sich kurz vor
   if (mode === 'tap' && (view.herdAt(cell) || (view.viewport.scale.x > 2 && depositAt(cell)))) { hover(sx, sy, sx, Math.max(sy - 90, (ui.querySelector('.top')?.getBoundingClientRect().bottom ?? 0) - 8)); clearTimeout(tipOff); tipOff = window.setTimeout(() => { tip.hidden = true; }, 4000); }
 }
@@ -1367,13 +1368,14 @@ function keepInSight(sy: number) {
   vp.animate({ position: { x: vp.center.x, y: vp.center.y + (sy - to) / vp.scale.x }, time: 350, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
-function moveSelected(cell: number) {
+function moveSelected(cell: number, sx: number, sy: number) {
   sitSeen = null;
   applyCommand(s, s.player, { t: 'move', ids: [...selected], cell });
   coachLost = s.events.some((e) => e.type === 'noPath');
   if (!coachLost) { coachDid.add('move'); audio.play('move'); view.markTarget(cell); }
   handleEvents(s.events.splice(0));
   render();
+  if (coachLost && !introOpen) noWay(cell, sx, sy);
 }
 
 function boxSelect(x0: number, y0: number, x1: number, y1: number) {
@@ -1439,6 +1441,25 @@ function nextIdleArmy() {
   render();
 }
 
+/** Der Marschbefehl geht nicht: Der Grund steht dort, wo geklickt wurde, und bleibt kurz stehen. */
+function noWay(cell: number, sx: number, sy: number) {
+  const o = s.owner[cell], shut = o !== 0xffff && o !== s.player && !atWar(s, s.player, o) && !hasAccess(s, s.player, o), far = !shut && o !== 0xffff && o !== s.player ? shutOff(s, o) : null;
+  tip.innerHTML = `<div><b>${esc(t(shut ? 'mvx_shut' : 'mvx_way'))}</b></div><div>${esc(shut ? t(hasTruce(s, s.player, o) ? 'mvx_truce' : 'mvx_shut_s', { c: name(o) }) : far ? shutText(far) : t('mvx_way_s'))}</div>`;
+  hoverKey = '';
+  noWayAt = [sx, sy];
+  placeTip(sx, matchMedia('(pointer:coarse)').matches ? Math.max(sy - 110, 60) : sy);
+  clearTimeout(tipOff);
+  tipOff = window.setTimeout(() => { noWayAt = null; tip.hidden = true; }, 4500);
+}
+const shutText = (by: number[]): string => `${t('kc_shut')} ${t(by.length ? 'kc_shut_s' : 'kc_shut_0', { list: by.slice(0, 4).map(name).join(', ') })}`;
+let noWayAt: [number, number] | null = null;
+function placeTip(cx: number, cy: number) {
+  tip.hidden = false;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(cx + 14, innerWidth - w - 6) + 'px';
+  tip.style.top = Math.min(cy + 16, innerHeight - h - 6) + 'px';
+}
+
 /** Rohstoff an dieser Stelle. Aus der Nähe ist die Anlage größer als ihre Zelle, dann zählt auch der Rand. */
 function depositAt(cell: number) {
   const near = view.viewport.scale.x > 2 ? 1 : 0;
@@ -1450,13 +1471,14 @@ let hoverKey = '';
 function hover(sx: number, sy: number, cx: number, cy: number) {
   hoverDue = day.busy ? [sx, sy, cx, cy] : null;
   if (hoverDue) return;
+  if (noWayAt) { if (Math.hypot(sx - noWayAt[0], sy - noWayAt[1]) < 70) return; noWayAt = null; clearTimeout(tipOff); }
   const cell = view.cellAt(s, sx, sy);
   const army = armyAt(sx, sy, false);
   const o = cell >= 0 ? s.owner[cell] : 0xffff;
   if (o === 0xffff && army < 0) { tip.hidden = true; hoverKey = ''; return; }
   const near = s.cities && view.citiesVisible() ? view.cityNear(s, cell) : -1;
   const herd = army < 0 && near < 0 ? view.herdAt(cell) : null, dep = army < 0 ? depositAt(cell) : undefined;
-  const key = `${army}|${o}|${near}|${herd}|${dep?.[1]}|${s.relief ? s.relief[cell] : 0}|${view.mode}|${s.day}|${lang()}`;
+  const key = `${army}|${o}|${near}|${herd}|${dep?.[1]}|${s.relief ? s.relief[cell] : 0}|${view.mode}|${s.day}|${selected.size}|${s.wars.length}|${lang()}`;
   if (key !== hoverKey) {
     hoverKey = key;
     const lines: string[] = [];
@@ -1501,15 +1523,17 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
       if (s.relief[cell] || view.mode === 'terrain') lines.push(`<span class="hint">${esc(t('relief_' + s.relief[cell]))}</span>`);
       if (dep) lines.push(esc(t('tipDeposit', { r: t('res_' + dep[0]) })));
     }
+    // Mit gewählten Armeen: Was macht ein Rechtsklick hier?
+    if (selected.size && started && p >= 0 && o !== 0xffff && !touchUI()) {
+      const foe = atWar(s, p, o), shut = o !== p && !foe && !hasAccess(s, p, o);
+      lines.push(`<span class="${foe ? 'bad' : shut ? 'dim' : 'good'}">${esc(t(foe ? 'mvx_hit' : shut ? 'mvx_no' : 'mvx_go'))}</span>`);
+    }
     if (herd) lines.push(`<b>${esc(t('zoo_' + herd))}</b>`, `<span class="hint">${esc(t(`zoo_${herd}_s`))}</span>`);
     if (army < 0 && o !== 0xffff && view.mode === 'stability') lines.push(`${esc(t('stab'))}: ${Math.round(s.countries[o].stab ?? 60)}`);
     if (army < 0 && o !== 0xffff && view.mode === 'tech') lines.push(`${esc(t('techCount'))}: ${s.countries[o].techs?.length ?? 0}`);
     tip.innerHTML = lines.map((l) => `<div>${l}</div>`).join('');
   }
-  tip.hidden = false;
-  const w = tip.offsetWidth, h = tip.offsetHeight;
-  tip.style.left = Math.min(cx + 14, innerWidth - w - 6) + 'px';
-  tip.style.top = Math.min(cy + 16, innerHeight - h - 6) + 'px';
+  placeTip(cx, cy);
 }
 
 /** Welche Stadt oder Hauptstadt eine Armee gerade belagert und wie lange es noch dauert. */
@@ -2857,6 +2881,8 @@ function diploButtons(c: number): string {
   } else if (atWar(s, p, c)) {
     const yes = aiAcceptsPeace(s, c, p);
     if (s.armies.some((a) => a.owner === p)) b.push(`<button class="war" data-a="focusAll" data-v="${c}" title="${esc(t('focusAllHint'))}">${icon('Swords')}${esc(t('focusAll', { c: name(c) }))}</button>`);
+    const shut = shutOff(s, c);
+    if (shut) warHint = shutText(shut);
     b.push(`<button data-a="peace" data-v="${c}" title="${esc(t(yes ? 'peaceYes' : 'peaceNo'))}">${icon('Handshake')}${esc(t('peace'))}</button>`);
     // Land gegen Gold: besetztes Kerngebiet zurückgeben, dafür Reparationen und weniger Bedrohung
     const held = heldCoreOf(s, p, c);

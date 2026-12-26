@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { GameEvent } from '../src/sim';
 import { cardTitle, Deck, REST_DAYS, REST_MS, SLOW_MS, TURN_MS, type Card } from '../src/ui/deck';
-import { addNote, enqueue, OWN_MAX, PIN_MAX, pinned, readMs, subject, tickOff, weighty, type Note } from '../src/ui/notices';
+import { addNote, enqueue, OWN_MAX, PIN_MAX, pinned, readMs, subject, tickOff, ownDoing, weighty, type Note } from '../src/ui/notices';
 
 const N = (o: Partial<Note> = {}): Note => ({ day: 1, key: 'k', ids: {}, cls: '', ...o });
 const sub = (e: GameEvent) => subject(e, 0);
@@ -45,6 +45,8 @@ test('Alltag muss niemand abhaken', () => {
   expect(weighty('tech', 'good')).toBe(false);
   expect(weighty('spy', 'bad')).toBe(false);
   expect(weighty('war', 'bad')).toBe(true);
+  expect(ownDoing({ type: 'war', a: 1, b: 2 } as never, 1)).toBe(true); // selbst erklärt: kein Abhaken
+  expect(ownDoing({ type: 'war', a: 1, b: 2 } as never, 2)).toBe(false);
   expect(weighty('peace', 'good')).toBe(true);
   expect(weighty('peace', '')).toBe(false); // Frieden zwischen anderen
 });
