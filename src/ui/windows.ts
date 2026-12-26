@@ -495,7 +495,7 @@ export function foreignButtons(c: WinCtx, id: number): string {
   if (!s.cities || p < 0) return '';
   const b = pactBlock(s, p, id);
   // In Klammern: was es bringt oder woran es hängt. Auch ohne Maus zu sehen
-  const gain = b ? 0 : pactGain(s, p, id), short = b ? ` (${t('pw_' + b, { n: b === 'slotsOther' ? SWAP_REL : PACT_REL })})` : gain < 0.005 ? '' : ` (${t('pw_gain', { v: fmt(gain) })})`;
+  const gain = b ? 0 : pactGain(s, p, id), short = b ? ` (${t('pw_' + b, { n: b !== 'slotsOther' ? PACT_REL : relation(s, p, id) < SWAP_REL ? SWAP_REL : SWAP_FRIEND })})` : gain < 0.005 ? '' : ` (${t('pw_gain', { v: fmt(gain) })})`;
   const out: string[] = [];
   if (b === 'have') out.push(cmdBtn(c, `${c.icon('ArrowLeftRight')}${esc(t('ev_pact'))}: ${esc(t('pactEnd'))}`, { t: 'cancelTrade', target: id, r: -1 }));
   else if (!atWar(s, p, id)) out.push(cmdBtn(c, `${c.icon('ArrowLeftRight')}${esc(`${t('openTrade')}${short}`)}`, { t: 'pact', target: id }, b === 'slotsOther' ? t('pactFull', { c: c.name(id), n: pactSlots(s, id) }) : b ? t('tb_' + b) : '', pactSwap(s, id) < 0 ? t('pactHint') : t('pactOutTip', { c: c.name(id), h: c.name(pactSwap(s, id)), v: -SWAP_HATE })));
