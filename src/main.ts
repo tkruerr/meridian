@@ -433,6 +433,7 @@ function fitTop() {
   c.toggle('mid', wide && innerHeight / uiz <= 900);
   c.toggle('snug', wide && innerHeight / uiz <= 780);
   c.toggle('low', wide && innerHeight / uiz <= 700);
+  c.toggle('thin', innerWidth <= 640 && innerWidth / uiz <= 350); // schmales Handy oder große Schrift am Handy
 }
 addEventListener('resize', fitTop);
 let introOpen = false; // die Einführung zum Mitmachen läuft (ui/coach.ts)
@@ -2384,7 +2385,14 @@ function render() {
 
 /** Die Kopfzeile bricht in schmalen Fenstern um; Panels darunter richten sich nach ihrer echten Höhe (--topH). */
 let topH = 0;
-addEventListener('resize', () => syncTopHeight());
+let pickW = innerWidth;
+addEventListener('resize', () => {
+  syncTopHeight();
+  if (innerWidth === pickW) return;
+  pickW = innerWidth;
+  // Länderwahl nach dem Drehen: Weltkarte neu einpassen. Die Zeichenfläche folgt erst im nächsten Bild
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (!view?.viewport || started || titleOpen) return; insetMap(); view.showWorld(); }));
+});
 function syncTopHeight() {
   const top = ui.querySelector('.top');
   // gemessen in Bildschirmpixeln; die Panels liegen im skalierten #ui, also zurückrechnen
