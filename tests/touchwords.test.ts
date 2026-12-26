@@ -14,5 +14,5 @@ it('Am Handy wird getippt statt geklickt, Sätze über Maustasten bleiben', () =
 
 it('Eine Abkürzung am Satzende bekommt keinen zweiten Punkt', () => {
   initI18n(); setLang('de');
-  expect(t('mv_weak', { city: 'Beirut', c: 'Libanon', own: '20 Tsd.', foe: '12 Tsd.' })).toMatch(/12 Tsd\.$/);
+  expect(t('mv_weak', { city: 'Beirut', c: 'Libanon', own: '20 Tsd.', foe: '12 Tsd.' })).toMatch(/12\sTsd\.$/);
 });
