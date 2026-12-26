@@ -107,7 +107,9 @@ export function offerStand(c: WinCtx, from: number): string {
   const { s, esc, fmt } = c, w = findWar(s, s.player, from);
   if (!w) return '';
   const d = s.stats[s.player].cells - (w.a === s.player ? w.cellsA0 : w.cellsB0);
-  return `<p class="hint">${esc(`${d ? t((d > 0 ? 'ofUp' : 'ofDown') + (Math.abs(d) === 1 ? '1' : ''), { n: fmt(Math.abs(d)) }) : t('ofEven')} ${t('ofNo')}`)}</p>`;
+  // Bei mehreren Kriegen zugleich zählt für dieses Angebot, was gegen dieses Land gewonnen oder verloren ist
+  const one = (w.a === s.player ? 1 : -1) * (w.takenA - w.takenB), here = enemiesOf(s, s.player).length > 1 && one !== d ? t(one ? (one > 0 ? 'ofHereUp' : 'ofHereDown') : 'ofHere0', { c: c.name(from), n: fmt(Math.abs(one)) }) + ' ' : '';
+  return `<p class="hint">${esc(here)}${esc(`${d ? t((d > 0 ? 'ofUp' : 'ofDown') + (Math.abs(d) === 1 ? '1' : ''), { n: fmt(Math.abs(d)) }) : t('ofEven')} ${t('ofNo')}`)}</p>`;
 }
 /** Karte zu einem Angebot oder Ultimatum, wenn Land den Besitzer wechselt. */
 function dealMap(c: WinCtx, by: number, on: number, list: readonly Clause[], back: number[] = []): string {

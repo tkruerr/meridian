@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { afterBlock, afterOpen, afterOutcome, applyCommand, createGame, loadGame, saveGame, tick, type GameState } from '../src/sim';
 import { declareWar, makePeace } from '../src/sim/actions';
-import { noteBattle, noteEnd, noteLand, noteLoss } from '../src/sim/aftermath';
+import { dozeStep, noteBattle, noteEnd, noteLand, noteLoss } from '../src/sim/aftermath';
 import { captureCell } from '../src/sim/war';
 import { deFront, enFront } from '../src/ui/i18n-front';
 
@@ -36,6 +36,22 @@ describe('Nach dem Krieg', () => {
     expect(y.countries[p].stab).toBe(stab + 8);
     expect(y.countries[p].threat).toBeGreaterThan(threat);
     expect(applyCommand(y, p, { t: 'aftermath', id: 'memorial' })).toBe(false);
+  });
+  it('Wer in anderen Kriegen das halbe Land verliert, feiert keinen Sieg; wer insgesamt wächst, keine Niederlage', () => {
+    const { s } = ended(40), x = s.aftermath!;
+    expect(x.now).toBeGreaterThan(0);
+    expect(afterOutcome({ ...x, now: x.size * 0.3 })).toBe('draw');
+    expect(afterOutcome({ ...x, cells: -40, now: x.size + 10, won: 7, lost: 0 })).toBe('draw');
+    expect(afterOutcome({ ...x, cells: -40, now: x.size - 40, won: 7, lost: 0 })).toBe('lost');
+    expect(afterOutcome({ ...x, fate: 1, now: 1 })).toBe('won');
+  });
+  it('Ein Krieg ohne einen einzigen Schuss schläft nach anderthalb Jahren ein', () => {
+    const s = createGame(scn, 3), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('IRN')), e = id('ITA');
+    s.day = 1000; declareWar(s, p, e);
+    const w = s.wars.find((y) => y.a === p || y.b === p)!, on = () => s.wars.some((y) => (y.a === p && y.b === e) || (y.a === e && y.b === p));
+    s.day = 1477; dozeStep(s); expect(on()).toBe(true);
+    s.day = 1567; w.hot = 1300; dozeStep(s); expect(on()).toBe(true); // gerade erst gekämpft
+    delete w.hot; dozeStep(s); expect(on()).toBe(false);
   });
   it('Ohne Sieg keine Parade; Heimkehrer werden Rekruten', () => {
     const { s, p } = ended(0);
