@@ -37,7 +37,7 @@ button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:
 button[aria-pressed=true]:hover{background:var(--gold-2)}
 button.war{border-color:var(--war);color:var(--war-ink);background:rgba(238,90,60,.12)}
 button.war:hover{background:var(--war);color:#1d0803}
-button:disabled{opacity:.42;cursor:default;transform:none}
+button:disabled{opacity:.55;cursor:default;transform:none}
 button.link{background:none;border:0;padding:2px 0;min-height:30px}
 button.link:hover{text-decoration:underline;text-underline-offset:3px;background:none}
 /* Auswahlkarten: Gewähltes mit goldenem Meridian an der Kante statt voller Fläche, damit der Text lesbar bleibt */
@@ -1165,3 +1165,6 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 /* Kleine Handys: „Lage“ bleibt niedriger, damit die Karte sichtbar ist. Der Rest lässt sich rollen. */
 @media (max-width:640px) and (min-height:500px) and (max-height:740px){.right:not(:has(.offer)):not(:has(.side>.capital)):has(ul.sit){max-height:41%}}
 @media (max-width:640px) and (max-height:740px){body:has(.right>.side>.capital) .bulletin{display:none}}
+/* Kleine Knöpfe im Text: mit dem Finger leichter zu treffen, ohne größer auszusehen */
+@media (pointer:coarse){button.term{position:relative}button.term::after{content:"";position:absolute;inset:-8px -5px}}
+@media (pointer:coarse){.winfo button{position:relative}.winfo button::after{content:"";position:absolute;inset:-8px}}
