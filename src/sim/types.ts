@@ -500,6 +500,7 @@ export type GameEvent =
   | { type: 'loaf'; how: 'start' | 'done'; n?: number }
   | { type: 'barter'; how: 'start' | 'done'; n?: number }
   | { type: 'dark'; how: 'start' | 'done'; n?: number }
+  | { type: 'pet'; how: 'start' | 'home' | 'stroke'; kind?: PetKind; called?: number; tale?: PetTale }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -728,6 +729,10 @@ export interface SheepJob { until: number; seed: number; round: number; barks: n
 export interface CircusJob { until: number; seed: number; round: number; order: number[]; falls: number }
 /** Brot für alle: welches Dorf, Weg des Lieferwagens, wie oft umgekehrt (loaf.ts) */
 export interface LoafJob { until: number; seed: number; round: number; path: number[]; backs: number }
+/** Das Palasttier: Art, Name (Nummer), Zuneigung, offenes Erlebnis und was schon war (pet.ts) */
+export type PetKind = 'cat' | 'dog' | 'goose';
+export type PetTale = 'nap' | 'sausage' | 'paws' | 'anthem' | 'vase' | 'car' | 'lost' | 'photo' | 'sneeze' | 'mud' | 'spy' | 'smoke' | 'dig';
+export interface PetLife { kind?: PetKind; called?: number; love: number; next: number; since?: number; until?: number; tale?: PetTale; seen?: PetTale[]; count?: number; last?: 'hero' | 'day'; stroke?: number }
 /** Der Tauschmarkt: welcher Markt, besuchte Stände, Fehlversuche (barter.ts) */
 export interface BarterJob { until: number; seed: number; round: number; way: number[]; fails: number }
 /** Licht aus!: welches Dorf, Klopfer bisher, wie oft das Flugzeug schneller war (dark.ts) */
@@ -986,6 +991,7 @@ export interface GameState {
   loaf?: LoafJob; loafNext?: number; // Brot für alle (loaf.ts)
   barter?: BarterJob; barterNext?: number; // Der Tauschmarkt (barter.ts)
   dark?: DarkJob; darkNext?: number; // Licht aus! (dark.ts)
+  pet?: PetLife; // Palasttier (pet.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
