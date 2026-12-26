@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-lazarettzuege",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Lazarettzüge: Stell die Weichen richtig",
+      "en": "Hospital trains: set the switches right"
+    },
+    "text": {
+      "de": "Im Krieg bringen Lazarettzüge die Verletzten nach Hause, und du sitzt im Stellwerk. Jeder Zug muss an seinen Bahnhof. Der Haken: Jede Weiche springt um, sobald ein Zug drüberfährt. Denk also voraus und gib dann das Signal.",
+      "en": "In wartime hospital trains bring the wounded home, and you are in the signal box. Every train has to reach its own station. The catch: every switch jumps as soon as a train passes. So think ahead, then give the signal."
+    }
+  },
+  {
     "id": "2026-12-26-jahrmarkt",
     "date": "2026-12-26",
     "image": "parade",
