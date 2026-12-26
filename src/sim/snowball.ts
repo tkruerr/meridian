@@ -14,7 +14,7 @@ export const SNOWBALL_WALLS = 4;
 /** Was den Gast verrät: der Stock der anderen, Atem, Fußspuren, ein Sprint, ein Hund mit Mütze */
 export const SNOWBALL_CLUES = ['stick', 'breath', 'tracks', 'run', 'dog'] as const;
 export type SnowballClue = (typeof SNOWBALL_CLUES)[number];
-export const SNOWBALL_FIRST = 25, SNOWBALL_GAP = 420, SNOWBALL_SPREAD = 160, SNOWBALL_DAYS = 14;
+export const SNOWBALL_FIRST = 20, SNOWBALL_GAP = 420, SNOWBALL_SPREAD = 160, SNOWBALL_DAYS = 14;
 export const SNOWBALL_STAB = [1, 1, 2, 3] as const, SNOWBALL_REL = 8;
 /** at: Versteck, from: wo der Sprint beginnt, via: Zwischenhalt, dog: Mauer mit dem Hund; at, from und dog sind verschieden */
 export interface SnowballSpot { at: number; from: number; via: number; dog: number }
