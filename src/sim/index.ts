@@ -108,6 +108,7 @@ export * from './cargo';
 export * from './cave';
 export * from './fair';
 export * from './junction';
+export * from './morse';
 export * from './seek';
 export * from './dud';
 export * from './snowball';

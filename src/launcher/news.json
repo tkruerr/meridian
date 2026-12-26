@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-blinkzeichen",
+    "date": "2026-12-26",
+    "image": "winter",
+    "title": {
+      "de": "Blinkzeichen vom Berg: Lies den Morsecode",
+      "en": "Signals from the mountain: read the Morse code"
+    },
+    "text": {
+      "de": "Im Krieg sitzt ein Trupp im Schnee fest und morst nachts mit der Lampe. Kurz ist ein Punkt, lang ist ein Strich: Such das Muster in der Tabelle und lies drei Wörter. Das letzte ist manchmal eine Überraschung.",
+      "en": "During the war a squad is stuck in the snow and sends Morse code with a lamp at night. Short is a dot, long is a dash: find the pattern in the chart and read three words. The last one is sometimes a surprise."
+    }
+  },
+  {
     "id": "2026-12-26-wo-ist-oma",
     "date": "2026-12-26",
     "image": "city",
