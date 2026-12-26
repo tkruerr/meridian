@@ -243,7 +243,7 @@ export const winInfo = (id: WindowId, esc: (v: unknown) => string, icon: (n: str
 /** Karten, zu denen es ein Hilfethema gibt. Der Teil hinter dem Doppelpunkt fehlt hier, außer bei Angeboten. */
 const CARD_TOPIC: Record<string, string> = {
   'offer:peace': 'peace', 'offer:alliance': 'friends', council: 'war', pleaAsk: 'friends', woo: 'friends', ultimatum: 'defend', warAim: 'war', need: 'losing', finale: 'finale', speech: 'speech', opening: 'wonders', race: 'wonders',
-  caught: 'spy', agent: 'spy', firm: 'firms', frost: 'winter', coup: 'coup', coupNight: 'coup', upset: 'upset', cabinet: 'state', pinch: 'trade', dry: 'broke', gavel: 'gold', giant: 'feud', cabal: 'friends', squeeze: 'trade', lab: 'labs', proxy: 'proxy', hearts: 'hearts', feud: 'feud', summit: 'friends', salvo: 'nukes',
+  caught: 'spy', agent: 'spy', firm: 'firms', frost: 'winter', coup: 'coup', coupNight: 'coup', upset: 'upset', cabinet: 'state', pinch: 'trade', dry: 'broke', gavel: 'gold', giant: 'feud', cabal: 'friends', fall: 'land', squeeze: 'trade', lab: 'labs', proxy: 'proxy', hearts: 'hearts', feud: 'feud', summit: 'friends', salvo: 'nukes',
   captive: 'captive', space: 'space', polar: 'polar', bubble: 'bubble', road: 'road', golden: 'golden', peril: 'defend', loom: 'defend', demand: 'threat', plot: 'threat', wedge: 'peace', mediate: 'peace', aftermath: 'land', capture: 'land', lost: 'losing', clash: 'war', showdown: 'friends', call: 'men', mole: 'spy', year: 'state', career: 'army',
   ...Object.fromEntries('tvduel lander cogs glyph veil coin sweep quest lamp sock dog boat train crane balloon photo crest museum shred coon town lion rat fake band blaze outage feast kick cipher convoy'.split(' ').map((x) => [x, 'play'])),
 };
