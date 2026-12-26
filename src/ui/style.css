@@ -1027,10 +1027,11 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 @media (hover:hover){.film button:not(:disabled):hover{background:var(--navy-3);border-color:var(--gold)}}
 /* Hochformat: Bild oben, darunter Text und Antworten */
 @media (max-width:640px) and (orientation:portrait){
-  .film canvas{height:46dvh;top:44px}.film .bar{height:44px}.film .bar.low{display:none}.film .chap{left:12px;top:44px;height:30px;font-size:13.5px;padding:0 8px;margin-left:-12px;background:rgba(5,9,18,.66);right:auto}.film .tools{height:44px;right:8px}
+  .film canvas{height:60dvh;top:44px}.film .bar{height:44px}.film .bar.low{display:none}.film .chap{left:12px;top:44px;height:30px;font-size:13.5px;padding:0 8px;margin-left:-12px;background:rgba(5,9,18,.66);right:auto}.film .tools{height:44px;right:8px}
   .film h2{top:86px;font-size:32px}
-  .film .fbox{top:calc((46dvh + 44px)/var(--uiz,1));padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#050912;align-content:start;overflow-y:auto;overscroll-behavior:contain;gap:8px}
+  .film .fbox{top:calc((60dvh + 44px)/var(--uiz,1));padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#050912;align-content:start;overflow-y:auto;overscroll-behavior:contain;gap:8px}
   .film.asking canvas{height:32dvh}.film.asking .fbox{top:calc((32dvh + 44px)/var(--uiz,1))}
+  .film.asking:not(:has(.fpicks button:nth-child(4))) canvas{height:44dvh}.film.asking:not(:has(.fpicks button:nth-child(4))) .fbox{top:calc((44dvh + 44px)/var(--uiz,1))}
   .film .line{font-size:18.5px}.film .who b{font-size:18px}.film .who small{font-size:14px}.film.asking .fbox{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}.film .fpicks{grid-template-columns:1fr 1fr;gap:6px}.film .fpicks button:not(.ask){grid-column:1/-1}.film .fpicks button{min-height:48px;padding:6px 11px}.film .fpicks b{font-size:16px}
 }
 /* Flache Fenster und Handy quer: alles enger, Antworten in drei Spalten */
@@ -1060,3 +1061,8 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 @media (max-width:640px){.capital{height:56px}.side .facts svg.i{display:none}.side .facts>span{padding-top:5px;padding-bottom:5px}.side .rel{margin:6px 0}.side .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px 0}.side .chips>span{flex:none}}
 @media (max-width:640px) and (min-height:700px){.right:not(:has(.offer)):has(.side>.capital){max-height:47%}}
 .win .now.advice{gap:4px}.win .now.advice small{color:var(--gold-2)}.win .now.advice>b{font:400 19px/1.2 var(--display)}.win .now.advice>button{align-self:flex-start;margin-top:5px;background:var(--gold);color:#101a2a;border-color:var(--gold)}.win .now.pic+.now.advice{margin-top:8px}
+/* Eilmeldung am PC: Der dunkle Grund reicht bis ans Ende der Textzeile. */
+@media (min-width:641px) and (min-height:561px){.bulletin>div{background:linear-gradient(80deg,rgba(6,13,25,.96) 0,rgba(6,13,25,.86) 42%,rgba(6,13,25,.62) 60%,rgba(6,13,25,0) 82%)}}
+/* Gebäude in der Städteliste: Am Handy fehlt der Hinweis beim Darüberfahren, darum stehen Name und Preis auf dem Knopf. */
+.bchip small,.bchip em{display:none}
+@media (max-width:640px){.chips:has(>.bchip),.row:has(>.bchip){display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.win .bchip{display:grid;grid-template-columns:auto 1fr;gap:2px 7px;align-items:center;justify-items:start;padding:7px 9px;text-align:left}.win .bchip .dots{justify-self:end}.bchip small,.bchip em{display:inline-flex;align-items:center;gap:4px;font-style:normal}.bchip small{grid-column:1/-1;font-size:13px;color:var(--ivory)}.bchip em{grid-column:1/-1;font-size:12.5px;color:var(--gold-2)}.bchip em svg.i{width:12px;height:12px}}

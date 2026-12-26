@@ -120,6 +120,7 @@ import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } f
 import { cardTitle, Deck, SLOW_PACE, type Card } from './ui/deck';
 import { addNote, pinned, subject, tickOff, weighty, type Note } from './ui/notices';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
+import type { Shot } from './ui/filmset';
 import { sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
 import { speechCard } from './ui/speech';
 import { bulletinHold, clearBulletins, mountBulletin, showBulletin } from './ui/bulletin';
@@ -318,7 +319,7 @@ function closeHelp() {
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-26f';
+const NEWS_ID = '2026-12-26g';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -1797,11 +1798,26 @@ function waitTitle(c: Card, now: number): string {
   return text;
 }
 
+/** Karten ohne eigenes Ereignis, die beim ersten Erscheinen als Szene laufen: wer berichtet und, wo die Karte kein breites Bild hat, die Kulisse. */
+const CARD_FILM: Record<string, ['emil' | 'otto' | 'mara', Shot?]> = {
+  cabinet: ['mara'], affair: ['mara'], firm: ['emil'], squeeze: ['emil'], answer: ['mara'], aftermath: ['otto'], race: ['mara'], road: ['mara'], mate: ['emil'], fallen: ['otto'],
+  peril: ['otto', { k: 'scene', kind: 'fort' }], capture: ['otto', { k: 'scene', kind: 'land' }],
+};
+let lastCard = '';
+function cardAsFilm(c: Card | null | undefined): void {
+  const id = c?.id ?? ''; if (id === lastCard) return;
+  lastCard = id;
+  const f = CARD_FILM[id]; if (!c || !f || !filmMode || introOpen || gameOver || filmOpen() || sinceFilm() < FILM_GAP_MS) return;
+  const film = cardFilm(studio, c.html(), ...f);
+  if (film) queueMicrotask(() => { if (!filmOpen()) playFilm(film); });
+}
+
 /** Die offene Karte und darunter die Zeile mit allem, was noch wartet. */
 function cardPile(): { card: string; strip: string } {
   const now = performance.now();
   if (warAsk >= 0) deck.show(`council:${warAsk}`, now); // selbst gerufen, also gleich zu sehen
   const { open, waiting } = deck.deal(openCards(), now);
+  cardAsFilm(open);
   let card = open?.html() ?? '';
   // Verschwörung schon gesehen: bleibt als kleine Zeile, solange sie läuft
   if (!card && s.plot && s.player >= 0 && !gameOver && !plotCard(s)) card = plotCardHtml(winCtx(), true);
