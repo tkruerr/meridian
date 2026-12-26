@@ -13,7 +13,7 @@ import { borderLand } from './treaty';
 import { canMeet, INVITE_MOOD, openSummit } from './summit';
 import type { ChanceId, GameState } from './types';
 
-export const CHANCE_FIRST = 75, CHANCE_GAP = 170, CHANCE_SPREAD = 80, CHANCE_DAYS = 30;
+export const CHANCE_FIRST = 50, CHANCE_GAP = 170, CHANCE_SPREAD = 80, CHANCE_DAYS = 30;
 export const LAND_PAYBACK = 900, LAND_REL = 15, LAND_GIFT_REL = 35, LAND_TRUCE = 365 * 3, CLAIM_DAYS = 120, HELP_DAYS = 12, HELP_REL = 30, BRAIN_DAYS = 12, BRAIN_GAIN = 0.4, SEND_REL = 12, ARMS_PRICE = 1.1, ARMS_XP = 0.4, HOME_REL = 10, LEND_DAYS = 12;
 export const ROAD_DAYS = 15, ROAD_REL = 30, ROAD_BIND = 180, GUNS_DAYS = 8, GUNS_REL = 15, INVITE_REL = 8, INVITE_EVERY = 330, INVITE_REST = 70;
 export const ASYLUM_REL = -20, ASYLUM_STAB = -8, ASYLUM_MOOD = 12, HAND_REL = 30, HAND_MOOD = -8;
@@ -22,6 +22,7 @@ export const SALE_DAYS = 20, SALE_MIN = 4, SALE_REL = 12, SALE_HATE = -20, CALM_
 export const GAMES_DAYS = 18, GAMES_STAB = 6, GAMES_REL = 8, TEAM_DAYS = 3, TEAM_STAB = 1, TEAM_REL = 5, CHANCE_PAST = 4, CHANCE_PULL = 130; // nach langer Stille kommt die nächste Gelegenheit früher
 
 const inc = (s: GameState, c: number) => Math.max(0.05, s.stats[c].income);
+const salt = (s: GameState): number => s.player + ((s.relSeed ?? 0) % 9973) * 31; // jede Partie bringt andere Gelegenheiten
 function hash(a: number, b: number): number {
   let h = Math.imul(a + 0x3c6f, 0x9e3779b1) ^ Math.imul(b + 0x1f83, 0xc2b2ae35);
   h = Math.imul(h ^ (h >>> 15), 0x85ebca77);
@@ -83,11 +84,11 @@ export function chanceStep(s: GameState): void {
   const call = all.filter((x) => x.id === 'invite'), pool = due && call.length ? call : all.length > 1 ? all.filter((x) => x.id !== 'invite') : all;
   if (!pool.length) { s.chanceNext = s.day + 30; return; }
   const fresh = pool.filter((x) => !s.chancePast?.includes(x.id)), from = fresh.length ? fresh : pool;
-  const { id, l } = from[hash(s.day, p) % from.length], on = closeOne(s, l, hash(s.day, p + 7) / 4294967296);
+  const { id, l } = from[hash(s.day, salt(s)) % from.length], on = closeOne(s, l, hash(s.day, salt(s) + 7) / 4294967296);
   s.chance = { id, on, until: s.day + CHANCE_DAYS };
   s.chanceLast = id;
   if (id !== 'invite') s.chancePast = [...(s.chancePast ?? []), id].slice(-CHANCE_PAST);
-  s.chanceNext = s.day + (id === 'invite' ? INVITE_REST : CHANCE_GAP + (hash(s.day, p + 3) % CHANCE_SPREAD)); // nach einer Einladung bleibt Platz für die anderen
+  s.chanceNext = s.day + (id === 'invite' ? INVITE_REST : CHANCE_GAP + (hash(s.day, salt(s) + 3) % CHANCE_SPREAD)); // nach einer Einladung bleibt Platz für die anderen
   if (id === 'invite') s.summitSeen = s.day;
   s.events.push({ type: 'chance', how: 'open', id, on });
 }

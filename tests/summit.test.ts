@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, askChance, ASKS, createGame, FRIEND_REL, summitBlock, summitThird, summitTones, summitWish, tick, toneTaste, type Command } from '../src/sim';
+import { applyCommand, askChance, ASKS, createGame, FRIEND_REL, SLIP_ACTS, slipOpen, summitBlock, summitThird, summitTones, summitWish, tick, toneTaste, type Command } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
 import { styleOf } from '../src/sim/ai-style';
 import { allied, relation } from '../src/sim/diplomacy';
@@ -68,5 +68,16 @@ describe('Gipfeltreffen', () => {
     run({ t: 'summit', act: 'invite', target: on });
     for (let i = 0; i < 35; i++) tick(s);
     expect(s.summit).toBeUndefined();
+  });
+  it('Nach der zweiten Runde passiert genau eine Panne, und das Wesen des Gastes entscheidet', () => {
+    for (const x of SLIP_ACTS) {
+      const { s, on, run } = game(); run({ t: 'summit', act: 'invite', target: on });
+      expect(run({ t: 'summit', act: 'slip', id: x })).toBe(false);
+      run({ t: 'summit', act: 'say', id: 'honour' }); expect(slipOpen(s)).toBe(false);
+      run({ t: 'summit', act: 'say', id: 'honour' }); expect(slipOpen(s)).toBe(true);
+      const mood = s.summit!.mood; expect(run({ t: 'summit', act: 'slip', id: x })).toBe(true); expect(s.summit!.mood).not.toBe(mood);
+      expect(run({ t: 'summit', act: 'slip', id: x })).toBe(false);
+      run({ t: 'summit', act: 'say', id: 'honour' }); expect(slipOpen(s)).toBe(false);
+    }
   });
 });

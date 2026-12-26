@@ -7,7 +7,7 @@ import {
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, RESERVE_MORALE, reserveCost, reserveMen, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdBlock, sdFights, sdSeen, SECRET_REL,
-  speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
+  speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
   type GuestId, type GuestPick, type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
 import { WEST } from '../sim/cold';
@@ -18,6 +18,7 @@ import type { Beat, Film, Pick } from './cinema';
 import { castHtml } from './cast';
 import type { Face, Home, Shot } from './filmset';
 import { firmName } from './firm';
+import { giftsOf } from './gifts';
 import { flagHtml } from './flags';
 import { beachName } from './beach';
 import { battlePlace } from './clash';
@@ -27,7 +28,7 @@ import { turnOf } from './turns';
 import { needText } from './third';
 import { effectText, fxText, motionName, type WinCtx } from './windows';
 import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
-import { ASK_ICON, LOOK, TONE_ICON } from './summit';
+import { ASK_ICON, LOOK, SLIP_ICON, TONE_ICON } from './summit';
 
 export interface Studio { press?: (a: string, v: number) => void; /* Knopf einer Karte, der kein Befehl ist */ win?: () => WinCtx; past?: (from: number) => string[]; /* wichtigste eigene Ereignisse seit diesem Tag */ heard?: (c: Command) => string; /* führt den Befehl aus und nennt die Meldung, die daraus wurde */ s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
 type Script = Generator<Beat, void>;
@@ -69,6 +70,17 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
     yield { shot: table(mood), chap, who, talk: true, text: t('fs_hi_' + style), hint: { face: castHtml('emil'), text: t('fs_tip_' + style) } };
   }
   while (s.summit) {
+    // Die Panne des Treffens: Sie platzt mitten hinein, und es zählt, wie du reagierst
+    if (slipOpen(s)) {
+      const id = s.summit.slip!, oops = (v: number): Shot => ({ k: 'table', host, guest: gu, face: f, mood: v, slip: id }), what = t(`sl_${id}_1`, { who: f.name }); let act = '';
+      yield { shot: oops(-0.2), chap, title: t(`sl_${id}_t`), text: what, sound: 'alarm' };
+      if (!slipOpen(s)) continue;
+      yield { shot: oops(-0.2), chap, text: what, hint: { face: castHtml('emil'), text: t('sl_tip') }, picks: SLIP_ACTS.map((x): Pick => ({ icon: SLIP_ICON[x], label: t(`sl_${id}_${x}`), go: () => { act = x; o.run({ t: 'summit', act: 'slip', id: x }); } })) };
+      if (!act || !s.summit) return;
+      const got = s.summit.last ?? 0; mood = s.summit.mood;
+      yield { shot: oops(got > 3 ? 0.8 : -0.5), chap, who: got > 3 && act === 'laugh' ? undefined : who, talk: act !== 'laugh', text: t(`sl_${act}_${got > 3 ? 'good' : 'bad'}`), meter: meter(mood, got), sound: got > 3 ? 'cheer' : 'loss' };
+      continue;
+    }
     const m = s.summit, talk = m.said.length < SUMMIT_TALKS, third = summitThird(s, c), d = third >= 0 ? o.name(third) : '';
     let said: SummitTone | '' = '', asked = '', left = false;
     const tones: Pick[] = !talk ? [] : summitTones(s).map((x) => {
@@ -134,7 +146,7 @@ export const phoneFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 export const speechFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   if (!o.s().speech) return;
   const s = o.s(), p = s.player, q = s.speech!, why = q.why, host = land(s, p), chap = t('sp_place', { city: capital(o, p), date: o.date() }), foe = q.foe >= 0 ? o.name(q.foe) : '';
-  const square = (crowd: number): Shot => ({ k: 'podium', host, crowd, war: why !== 'holiday' }), meter = (v: number, d?: number) => ({ label: t('sp_crowd'), v, text: d === undefined ? String(v) : `${v} (${tail(d)})`, delta: d });
+  const square = (crowd: number): Shot => ({ k: 'podium', host, crowd, war: why !== 'holiday' && why !== 'first' }), meter = (v: number, d?: number) => ({ label: t('sp_crowd'), v, text: d === undefined ? String(v) : `${v} (${tail(d)})`, delta: d });
   if (fresh) yield { shot: square(q.crowd), chap, title: t('sp_t_' + why), text: t('sp_i_' + why, { c: foe }) };
   while (s.speech) {
     const m = s.speech, was = m.crowd; let said: SpeechTone | '' = '';
@@ -380,13 +392,15 @@ export const guestText = (o: { s: () => GameState; fmt: (v: number) => string },
 export const guestFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), g = s.guest; if (!g || !guestOpen(s)) return;
   const [kind, trait] = GUEST_LOOK[g.id], back = g.back, chap = t(s.exile ? 'gu_place_x' : 'gu_place', { date: o.date() }), good = back === undefined || guestGood(g.id, back), who: Beat['who'] = { name: g.name, sub: t('gu_w_' + g.id) };
-  const shot = (mood: number): Shot => (trait ? { k: 'visit', own: land(s, s.player), face: { name: g.name, trait, level: 3 }, kind, mood } : { k: 'topic', kind });
+  const shot = (mood: number): Shot => (trait ? { k: 'visit', own: land(s, s.player), face: { name: g.name, trait, level: 3 }, kind, mood, gifts: giftsOf(s) } : { k: 'topic', kind });
   if (fresh) yield { shot: trait ? shot(0) : { k: 'topic', kind }, chap, title: trait ? t(back === undefined ? 'gu_t' : 'gu_t2', { n: g.name }) : t('gu_w_' + g.id), text: t(!trait ? 'gu_post' : back === undefined ? (s.exile ? 'gu_in_x' : 'gu_in') : 'gu_again') };
   if (s.guest !== g) return;
   if (back !== undefined) {
     const text = t(`gu_b${'abc'[back]}_${g.id}`), sub = guestText(o, 0);
     yield { shot: shot(good ? 0.7 : -0.5), chap, who, talk: true, text, sound: good ? 'cheer' : undefined };
     yield { shot: shot(good ? 0.7 : -0.5), chap, text, picks: [{ icon: 'Check', label: t('gu_ok'), sub, go: () => o.run({ t: 'guest', pick: 0 }) }] };
+    // Zum Dank bleibt etwas auf dem Schreibtisch stehen
+    if (good && s.guest !== g) yield { shot: { k: 'visit', own: land(s, s.player), face: trait ? { name: g.name, trait, level: 3 } : undefined, kind, mood: 0.9, gifts: giftsOf(s).slice(1), put: g.id }, chap, title: t('gu_gift'), text: t('gu_g_' + g.id), sound: 'flash' };
     return;
   }
   const say = t('gu_q_' + g.id), subs = ([0, 1, 2] as const).map((i) => guestText(o, i)); let done = -1;
@@ -405,7 +419,7 @@ export const demandSubs = (s: GameState): [string, string] => { const d = s.fact
 export const demandFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), d = s.factions?.demand; if (!d || d.yes) return;
   const face = speaker(s, d.f), chap = t('dq_place', { date: o.date() }), who: Beat['who'] = { name: face.name, sub: t('dq_w_' + d.f) }, say = t('dq_q_' + d.id), want = t('fd_' + d.id, { n: d.goal }), deal = t('dq_deal', { v: o.fmt(demandGold(s)), stab: BREAK_STAB });
-  const shot = (mood: number): Shot => ({ k: 'visit', own: land(s, s.player), face, kind: DEMAND_PIC[d.id], mood });
+  const shot = (mood: number): Shot => ({ k: 'visit', own: land(s, s.player), face, kind: DEMAND_PIC[d.id], mood, gifts: giftsOf(s) });
   if (fresh) yield { shot: shot(0), chap, title: t('dq_t', { n: face.name }), text: t('dq_in') };
   if (s.factions?.demand !== d) return;
   yield { shot: shot(-0.2), chap, who, talk: true, text: say };
@@ -562,7 +576,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'demand' && (e.how === 'kept' || e.how === 'broken')) {
     const kept = e.how === 'kept', f = speaker(s, e.f), n = { v: o.fmt(e.gold), stab: BREAK_STAB, f: t('fa_' + e.f) }, say = t(`dq_${kept ? 'k' : 'b'}_${e.f}`), text = t(`dq_${e.how}_s`, n);
     return reel((function* (): Script {
-      yield { shot: { k: 'visit', own: land(s, p), face: f, kind: DEMAND_PIC[e.id], mood: kept ? 0.9 : -0.8 }, chap: t('dq_place', { date: o.date() }), who: { name: f.name, sub: t('dq_w_' + e.f) }, talk: true, text: say, ms: long(say) + 1200, sound: kept ? 'flash' : 'alarm' };
+      yield { shot: { k: 'visit', own: land(s, p), face: f, kind: DEMAND_PIC[e.id], mood: kept ? 0.9 : -0.8, gifts: giftsOf(s) }, chap: t('dq_place', { date: o.date() }), who: { name: f.name, sub: t('dq_w_' + e.f) }, talk: true, text: say, ms: long(say) + 1200, sound: kept ? 'flash' : 'alarm' };
       yield { shot: kept ? stand() : { k: 'topic', kind: 'headline' }, title: t(`dq_${e.how}_t`), text, ms: long(text), sound: kept ? 'cheer' : 'loss' };
     })());
   }

@@ -279,10 +279,13 @@ export type CrisisAct = 'mediate' | 'loyal' | 'out' | 'none';
 export type ColdCase = 'plane' | 'missile' | 'shots' | 'defector' | 'games' | 'orbit' | 'wheat';
 export type DrillKind = 'quiet' | 'show' | 'joint';
 export type VassalRule = 'normal' | 'tax' | 'levy' | 'free' | 'bind';
+/** Kleine Panne mitten im Gipfel und wie du reagierst: lachen, höflich bleiben, auftrumpfen. */
+export type SlipId = 'coffee' | 'mic' | 'dark' | 'dog' | 'words' | 'phone' | 'wasp' | 'cake';
+export type SlipAct = 'laugh' | 'polite' | 'bold';
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
 export type GuestId = 'baker' | 'inventor' | 'child' | 'veteran' | 'farmer' | 'teacher' | 'youth' | 'doctor' | 'rich' | 'bridge' | 'front' | 'mayor' | 'strike' | 'fisher' | 'ruins' | 'club' | 'stars' | 'hacker' | 'nurse' | 'cook' | 'reporter' | 'sister' | 'helmets' | 'runaway' | 'courier' | 'radio' | 'turncoat' | 'driver' | 'lessons';
 export type SpeechTone = 'fire' | 'truth' | 'hope' | 'unity';
-export type SpeechWhy = 'war' | 'defend' | 'unrest' | 'holiday';
+export type SpeechWhy = 'first' | 'war' | 'defend' | 'unrest' | 'holiday';
 export type SummitAsk = 'friend' | 'peace' | 'fund' | 'ally';
 export type ChanceId = 'land' | 'weak' | 'brain' | 'arms' | 'vassal' | 'invite' | 'asylum' | 'flood' | 'sale' | 'games';
 export type FleetJob = 'raid' | 'guard';
@@ -653,13 +656,13 @@ export interface GameState {
   clashNext?: number;
   askedWas?: number; // die Frage davor, falls ein Minister die heutige beantwortet
   asked?: number; // Tag der letzten Frage an den Spieler (pace.ts)
-  summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number }; // Gipfeltreffen (summit.ts)
+  summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number; slip?: SlipId; calm?: SlipAct }; // Gipfeltreffen (summit.ts)
   summitNext?: number;
   summitSeen?: number; // Tag des letzten Gipfels oder der letzten Einladung dazu (chance.ts)
   speech?: { why: SpeechWhy; foe: number; crowd: number; said: SpeechTone[]; wishes: SpeechTone[]; until: number; last?: number }; // Rede an die Nation (speech.ts)
   speechNext?: number;
   guest?: { id: GuestId; name: string; back?: 0 | 1 | 2; until: number }; // Besuch in der Sprechstunde, back: Wiedersehen nach dieser Antwort (audience.ts)
-  guests?: { next: number; seen: GuestId[]; due: { id: GuestId; name: string; pick: 0 | 1 | 2; at: number }[]; met?: { id: GuestId; name: string; pick: 0 | 1 | 2; done?: boolean }[] };
+  guests?: { next: number; last?: number; seen: GuestId[]; due: { id: GuestId; name: string; pick: 0 | 1 | 2; at: number }[]; met?: { id: GuestId; name: string; pick: 0 | 1 | 2; done?: boolean }[] };
   reels?: { day: number; e: GameEvent; title?: string }[]; // gesehene kurze Filme zum Wiederansehen, setzt nur die Oberfläche (ui/reels.ts)
   speechLast?: number;
   drill?: { id: DrillKind; until: number }; // Manöver des Spielers (drill.ts)

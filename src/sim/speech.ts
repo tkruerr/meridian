@@ -1,4 +1,4 @@
-// Reden an die Nation (nur Spieler): Zu Kriegsbeginn, bei Unruhe und nach langer Stille am Nationalfeiertag tritt der
+// Reden an die Nation (nur Spieler): In der ersten Woche im Amt, zu Kriegsbeginn, bei Unruhe und nach langer Stille am Nationalfeiertag tritt der
 // Staatschef vor die Menge. In drei Teilen wählt er den Ton; was ankommt, verrät die Stimmung auf dem Platz. Jeder Ton
 // wirkt für sich, am Ende zählt der Beifall. Auswahl ohne Zufallsstrom, damit die übrige Welt unverändert bleibt.
 
@@ -7,14 +7,14 @@ import { addThreat } from './diplomacy';
 import { addStab } from './realm';
 import type { GameState, SpeechTone, SpeechWhy } from './types';
 
-export const SPEECH_PARTS = 3, SPEECH_DAYS = 20, SPEECH_GAP = 300, SPEECH_WAR_GAP = 120, SPEECH_FIRST = 150, SPEECH_HOLIDAY = 540, SPEECH_RIOT = 35;
+export const SPEECH_PARTS = 3, SPEECH_DAYS = 20, SPEECH_GAP = 300, SPEECH_WAR_GAP = 120, SPEECH_FIRST = 150, SPEECH_HOLIDAY = 540, SPEECH_RIOT = 35, SPEECH_OATH = 8;
 export const SPEECH_TONES: readonly SpeechTone[] = ['fire', 'truth', 'hope', 'unity'];
 export const FIRE_MEN = 0.04, FIRE_THREAT = 2, TRUTH_CALM = 0.06, TRUTH_STAB = 1, HOPE_STAB = 2, UNITY_DAYS = 3, UNITY_MOOD = 5;
 export const CROWD_START = 40, CROWD_HIT = 20, CROWD_OK = 5, CROWD_MISS = -14, CROWD_GREAT = 80, CROWD_GOOD = 55;
 export const GREAT_STAB = 6, GOOD_STAB = 3, FLAT_STAB = 3;
 /** Was die Menge zu welchem Anlass hören will, und was dort nie gut ankommt. */
-const WANT: Record<SpeechWhy, SpeechTone[]> = { war: ['fire', 'unity', 'truth'], defend: ['unity', 'fire', 'hope'], unrest: ['truth', 'hope', 'unity'], holiday: ['hope', 'unity', 'truth'] };
-const HATE: Record<SpeechWhy, SpeechTone> = { war: 'hope', defend: 'truth', unrest: 'fire', holiday: 'fire' };
+const WANT: Record<SpeechWhy, SpeechTone[]> = { first: ['hope', 'truth', 'unity'], war: ['fire', 'unity', 'truth'], defend: ['unity', 'fire', 'hope'], unrest: ['truth', 'hope', 'unity'], holiday: ['hope', 'unity', 'truth'] };
+const HATE: Record<SpeechWhy, SpeechTone> = { first: 'fire', war: 'hope', defend: 'truth', unrest: 'fire', holiday: 'fire' };
 
 function hash(a: number, b: number): number {
   let h = Math.imul(a + 0x51ed, 0x9e3779b1) ^ Math.imul(b + 0x2f6b, 0xc2b2ae35);
@@ -79,6 +79,8 @@ export function speechStep(s: GameState): void {
   // Zum Krieg spricht man sofort, auch wenn gerade anderes ansteht; alles andere wartet auf einen ruhigen Augenblick
   const w = freshWar(s);
   if (w) { if (s.speechLast === undefined || s.day - s.speechLast >= SPEECH_WAR_GAP) openSpeech(s, w.a === p ? 'war' : 'defend', w.a === p ? w.b : w.a); return; }
+  // Antrittsrede in der ersten Woche; sie verschiebt keine spätere Rede
+  if (s.cities && s.day === SPEECH_OATH && s.speechLast === undefined && !s.dilemma && !s.summit && !s.showdown) { openSpeech(s, 'first'); delete s.speechNext; delete s.speechLast; return; }
   if (s.day < (s.speechNext ?? SPEECH_FIRST) || !quiet(s) || s.dilemma || s.summit || s.showdown) return;
   if ((s.countries[p].stab ?? 60) < SPEECH_RIOT) openSpeech(s, 'unrest');
   else if (idle(s) && s.day - (s.speechLast ?? SPEECH_FIRST - SPEECH_HOLIDAY) >= SPEECH_HOLIDAY && !s.wars.some((x) => x.a === p || x.b === p)) openSpeech(s, 'holiday');

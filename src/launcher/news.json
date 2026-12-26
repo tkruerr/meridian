@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-26-gipfelpannen",
+    "date": "2026-12-26",
+    "image": "vote",
+    "title": {
+      "de": "Beim Gipfel geht etwas schief",
+      "en": "Something goes wrong at the summit"
+    },
+    "text": {
+      "de": "Kaffee auf dem Vertrag, Stromausfall, ein Hund, der Seite drei frisst: Bei jedem Gipfel passiert jetzt eine Panne. Lachst du, bleibst du höflich oder trumpfst du auf? Ein Händler findet etwas anderes lustig als ein Eroberer.",
+      "en": "Coffee on the treaty, a power cut, a dog eating page three: every summit now has a mishap. Do you laugh, stay polite or show some swagger? A trader finds different things funny than a conqueror."
+    }
+  },
+  {
+    "id": "2026-12-26-andenken",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Andenken auf deinem Schreibtisch",
+      "en": "Keepsakes on your desk"
+    },
+    "text": {
+      "de": "Wem du geholfen hast, der bringt beim Wiedersehen etwas mit: einen Brotkorb, eine Fahrradklingel, eine Quietscheente. 29 Andenken gibt es, die neuesten stehen in jeder Sprechstunde auf deinem Schreibtisch. Und wenn wochenlang nichts passiert, klopft früher jemand an.",
+      "en": "People you have helped bring something when they come back: a bread basket, a bicycle bell, a rubber duck. There are 29 keepsakes, and the newest ones stand on your desk whenever someone visits. And when nothing happens for weeks, someone knocks sooner."
+    }
+  },
+  {
     "id": "2026-12-26-feldpost",
     "date": "2026-12-26",
     "image": "winter",
@@ -218,6 +244,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-26-antritt",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Dein erster Tag am Pult",
+      "en": "Your first day at the lectern"
+    },
+    "text": {
+      "de": "In der ersten Woche hältst du jetzt deine Antrittsrede. Danach geht es schneller los: Die erste Entscheidung kommt schon nach einem Monat statt nach zwei. Und jede neue Partie stellt dir andere Fragen, auch wenn du dasselbe Land wieder spielst.",
+      "en": "You now give your inaugural speech in the first week. After that, things get going faster: the first decision comes after one month instead of two. And every new game asks you different questions, even if you play the same country again."
     }
   },
   {

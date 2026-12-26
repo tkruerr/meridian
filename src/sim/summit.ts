@@ -6,7 +6,7 @@ import { bump } from './counters';
 import { addRelation, allied, canAlly, formAlliance, relation } from './diplomacy';
 import { addStab } from './realm';
 import { atWar, enemiesOf, hasTruce, lacks } from './state';
-import type { GameState, SummitAsk, SummitTone } from './types';
+import type { GameState, SlipAct, SlipId, SummitAsk, SummitTone } from './types';
 import { namesOf } from './units';
 
 export const SUMMIT_TALKS = 3, SUMMIT_DAYS = 30, SUMMIT_GAP = 300, SUMMIT_COST = 8, SUMMIT_MIN_REL = -60, INVITE_MOOD = 12;
@@ -21,6 +21,15 @@ const TASTE: Record<string, Record<SummitTone, number>> = {
   trader: { firm: -1, gift: 3, yield: 1, secret: 0, honour: 1 },
   fortress: { firm: 0, gift: 1, yield: 3, secret: 0, honour: 1 },
   shadow: { firm: 0, gift: 1, yield: 0, secret: 3, honour: 0.5 },
+};
+/** Pannen am Gipfeltisch: genau eine je Treffen, nach der zweiten Runde. Wie die Reaktion ankommt, hängt am Wesen des Gastes. */
+export const SLIPS: readonly SlipId[] = ['coffee', 'mic', 'dark', 'dog', 'words', 'phone', 'wasp', 'cake'], SLIP_ACTS: readonly SlipAct[] = ['laugh', 'polite', 'bold'], SLIP_ROUND = 2;
+const NERVES: Record<string, Record<SlipAct, number>> = {
+  balanced: { laugh: 6, polite: 4, bold: -4 },
+  conqueror: { laugh: 2, polite: -3, bold: 8 },
+  trader: { laugh: 8, polite: 3, bold: -3 },
+  fortress: { laugh: -3, polite: 8, bold: 1 },
+  shadow: { laugh: 2, polite: 1, bold: 7 },
 };
 const inc = (s: GameState, c: number) => Math.max(0.05, s.stats[c].income);
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -106,6 +115,15 @@ export function summitSay(s: GameState, x: SummitTone): boolean {
   m.said.push(x);
   m.mood += gain;
   m.last = gain;
+  if (m.said.length === SLIP_ROUND && !m.slip) m.slip = SLIPS[hash(m.with + 31, m.until) % SLIPS.length];
+  return true;
+}
+/** Wartet gerade eine Panne auf deine Reaktion? */
+export const slipOpen = (s: GameState): boolean => !!s.summit?.slip && s.summit.calm === undefined;
+export function summitSlip(s: GameState, x: SlipAct): boolean {
+  if (!summitOpen(s) || !slipOpen(s) || !SLIP_ACTS.includes(x)) return false;
+  const m = s.summit!, gain = NERVES[styleOf(s, m.with)][x];
+  m.calm = x; m.mood += gain; m.last = gain;
   return true;
 }
 export const askFund = (s: GameState): number => Math.min(Math.max(0, s.countries[s.summit!.with].treasury) * FUND_SHARE, inc(s, s.player) * FUND_DAYS);
