@@ -5,7 +5,7 @@ import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, drowsy, resting, rouseCost, tick, WAKE_DAYS, type GameState } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
 import { power } from '../src/sim/ai-diplomacy';
-import { aiRest, restStep } from '../src/sim/rest';
+import { aiRest, campAtStart, restStep } from '../src/sim/rest';
 import { updateStats } from '../src/sim/state';
 import { attackFactor, damageTaken } from '../src/sim/units';
 import { deFront, enFront } from '../src/ui/i18n-front';
@@ -79,4 +79,15 @@ it('Alle Texte gibt es in beiden Sprachen', () => {
   const keys = Object.keys(deFront).filter((k) => /^(rs$|rs_|ev_rs_|tip_f_rest)/.test(k));
   expect(keys.length).toBeGreaterThan(20);
   for (const k of keys) expect((enFront as Record<string, string>)[k], k).toBeTruthy();
+});
+it('Zum Spielstart ruht genug vom Heer, damit Gold übrig bleibt, und eine Armee bleibt wach', () => {
+  for (const tag of ['FR1', 'SAU', 'NL1', 'DEU', 'JPN']) {
+    const s = createGame(scn, 4), p = (s.player = s.countries.findIndex((c) => c.tag === tag)), before = s.stats[p].upkeep;
+    campAtStart(s);
+    const own = s.armies.filter((a) => a.owner === p);
+    expect(s.stats[p].upkeep).toBeLessThan(before);
+    expect(s.stats[p].upkeep).toBeLessThan(0.75 * s.stats[p].income);
+    expect(own.filter((a) => a.kind !== 'fleet' && !a.rest).length).toBeGreaterThanOrEqual(1);
+    expect(own.filter((a) => a.kind === 'fleet').every((a) => a.rest)).toBe(true);
+  }
 });

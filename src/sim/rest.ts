@@ -64,6 +64,15 @@ export function restStep(s: GameState): void {
   if (ready) s.events.push({ type: 'rest', how: 'ready', n: ready });
   if (alarm || ready) updateStats(s);
 }
+export const CAMP_SHARE = 0.4, CAMP_AWAKE = 1;
+/** Spielstart im Frieden: Schiffe und hintere Verbände ruhen schon, wie bei den Bots. Sonst fräße das Heer manchem Land das ganze Einkommen weg. */
+export function campAtStart(s: GameState): void {
+  const p = s.player, st = s.stats[p];
+  if (!s.cities || p < 0 || enemiesOf(s, p).length) return;
+  setRest(s, p, true, s.armies.filter((a) => a.owner === p && a.kind === 'fleet').map((a) => a.id));
+  const land = s.armies.filter((a) => a.owner === p && a.kind !== 'fleet').sort((a, b) => cellDistance(a.cell, s.countries[p].capital, s.W) - cellDistance(b.cell, s.countries[p].capital, s.W) || a.id - b.id);
+  for (const a of land.slice(0, Math.max(0, land.length - CAMP_AWAKE))) if (s.stats[p].upkeep > CAMP_SHARE * st.income) setRest(s, p, true, [a.id]);
+}
 /** Der Nachbar, den unsere schwache Grenze am ehesten reizt: unfreundlich und stärker als das, was man von uns sieht. -1: keiner. */
 export function restLure(s: GameState): number {
   const p = s.player;

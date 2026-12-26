@@ -481,7 +481,7 @@ export function foreignButtons(c: WinCtx, id: number): string {
   const b = pactBlock(s, p, id);
   const out: string[] = [];
   if (b === 'have') out.push(cmdBtn(c, `${c.icon('ArrowLeftRight')}${esc(t('ev_pact'))}: ${esc(t('pactEnd'))}`, { t: 'cancelTrade', target: id, r: -1 }));
-  else if (!atWar(s, p, id)) out.push(cmdBtn(c, `${c.icon('ArrowLeftRight')}${esc(t('openTrade'))}`, { t: 'pact', target: id }, b ? t('tb_' + b) : '', t('pactHint')));
+  else if (!atWar(s, p, id)) out.push(cmdBtn(c, `${c.icon('ArrowLeftRight')}${esc(t('openTrade'))}`, { t: 'pact', target: id }, b === 'slotsOther' ? t('pactFull', { c: c.name(id), n: pactSlots(s, id) }) : b ? t('tb_' + b) : '', t('pactHint')));
   out.push(`<button data-a="win" data-v="${WINDOWS.indexOf('spy')}" title="${esc(t('spyIntro', { v: fmt(spyCost(s, p)) }))}">${c.icon('Eye')}${esc(t('openSpy'))}</button>`);
   return out.join('');
 }
