@@ -1080,6 +1080,9 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 @media (max-width:640px){body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin>.more:not([hidden]){right:48px;padding:4px 8px}
   body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin:has(>.more:not([hidden]))>div{padding-right:138px}
   body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin:has(>.more:not([hidden])) h2{font-size:16px;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+/* Hilfe: Bildtafel der Kartenzeichen */
+.mapkey{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:14px 0 4px}.mapkey li{display:flex;align-items:center;gap:12px;padding:0 10px 0 0;background:var(--navy-2);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.mapkey img{flex:none;width:80px;height:60px;background:linear-gradient(160deg,#8fa86c,#6f8d5b)}.mapkey b{display:block;font-weight:500}.mapkey small{display:block;line-height:1.3;color:var(--dim)}
 
 /* Durchbrüche im Forschungsfenster nebeneinander */
 .labs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; margin: 8px 0; }

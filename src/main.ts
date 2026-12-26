@@ -323,7 +323,7 @@ function closeHelp() {
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-26n';
+const NEWS_ID = '2026-12-26o';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -1011,7 +1011,7 @@ function bindInput() {
     if (e.pointerType === 'mouse' && !e.buttons) hover(q.x, q.y, e.clientX, e.clientY);
     else { tip.hidden = true; hoverDue = null; }
   });
-  el.addEventListener('pointerleave', () => { tip.hidden = true; hoverDue = null; });
+  el.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'mouse') return; tip.hidden = true; hoverDue = null; });
   el.addEventListener('pointerup', (e) => {
     const q = local(e);
     if (box) {
@@ -1310,6 +1310,8 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
   view.invalidate();
   render();
   if (o !== 0xffff) keepInSight(sy);
+  // Finger haben keinen Mauszeiger: Angetippte Tiere und Rohstoffe stellen sich kurz vor
+  if (mode === 'tap' && (view.herdAt(cell) || (view.viewport.scale.x > 2 && depositAt(cell)))) { hover(sx, sy, sx, Math.max(sy - 90, (ui.querySelector('.top')?.getBoundingClientRect().bottom ?? 0) - 8)); clearTimeout(tipOff); tipOff = window.setTimeout(() => { tip.hidden = true; }, 4000); }
 }
 
 /** Handy: Das Fenster unten würde das eben Angetippte verdecken, dann rückt die Karte es darüber. */
@@ -1382,6 +1384,12 @@ function nextIdleArmy() {
   render();
 }
 
+/** Rohstoff an dieser Stelle. Aus der Nähe ist die Anlage größer als ihre Zelle, dann zählt auch der Rand. */
+function depositAt(cell: number) {
+  const near = view.viewport.scale.x > 2 ? 1 : 0;
+  return s.deposits?.find((d) => Math.abs((d[1] % s.W) - (cell % s.W)) <= near && Math.abs(Math.floor(d[1] / s.W) - Math.floor(cell / s.W)) <= near);
+}
+let tipOff = 0;
 // Kurzinfo unter dem Mauszeiger: Land und Verhältnis zu dir, bei Armeen Stärke und Moral.
 let hoverKey = '';
 function hover(sx: number, sy: number, cx: number, cy: number) {
@@ -1392,7 +1400,8 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
   const o = cell >= 0 ? s.owner[cell] : 0xffff;
   if (o === 0xffff && army < 0) { tip.hidden = true; hoverKey = ''; return; }
   const near = s.cities && view.citiesVisible() ? view.cityNear(s, cell) : -1;
-  const key = `${army}|${o}|${near}|${s.relief ? s.relief[cell] : 0}|${view.mode}|${s.day}|${lang()}`;
+  const herd = army < 0 && near < 0 ? view.herdAt(cell) : null, dep = army < 0 ? depositAt(cell) : undefined;
+  const key = `${army}|${o}|${near}|${herd}|${dep?.[1]}|${s.relief ? s.relief[cell] : 0}|${view.mode}|${s.day}|${lang()}`;
   if (key !== hoverKey) {
     hoverKey = key;
     const lines: string[] = [];
@@ -1434,10 +1443,10 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
     }
     if (army < 0) { const sz = straitTip(winCtx(), cell); if (sz) lines.push(sz); }
     if (army < 0 && s.relief && o !== 0xffff) {
-      const dep = s.deposits?.find((d) => d[1] === cell);
       if (s.relief[cell] || view.mode === 'terrain') lines.push(`<span class="hint">${esc(t('relief_' + s.relief[cell]))}</span>`);
       if (dep) lines.push(esc(t('tipDeposit', { r: t('res_' + dep[0]) })));
     }
+    if (herd) lines.push(`<b>${esc(t('zoo_' + herd))}</b>`, `<span class="hint">${esc(t(`zoo_${herd}_s`))}</span>`);
     if (army < 0 && o !== 0xffff && view.mode === 'stability') lines.push(`${esc(t('stab'))}: ${Math.round(s.countries[o].stab ?? 60)}`);
     if (army < 0 && o !== 0xffff && view.mode === 'tech') lines.push(`${esc(t('techCount'))}: ${s.countries[o].techs?.length ?? 0}`);
     tip.innerHTML = lines.map((l) => `<div>${l}</div>`).join('');

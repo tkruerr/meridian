@@ -10,7 +10,7 @@ import { hasTech } from './tech';
 import { isCore } from './state';
 import type { GameState } from './types';
 
-export type Effect = Partial<Record<'gold' | 'men' | 'stab' | 'rel' | 'weary' | 'threat' | 'research' | 'dev' | 'morale', number>>;
+export type Effect = Partial<Record<'gold' | 'men' | 'stab' | 'rel' | 'weary' | 'threat' | 'research' | 'dev' | 'morale' | 'support', number>>; // support: Rückhalt der Exilregierung
 export interface MoreDilemma { kind: string; other?: boolean; when?: (s: GameState, p: number) => boolean; who?: (s: GameState, p: number, n: number) => boolean; a: Effect; b: Effect }
 const war = (s: GameState, p: number) => s.wars.some((w) => w.a === p || w.b === p);
 
@@ -44,9 +44,12 @@ export const MORE_DILEMMAS: readonly MoreDilemma[] = [
 ];
 export const moreDilemma = (kind: string): MoreDilemma | undefined => MORE_DILEMMAS.find((d) => d.kind === kind) ?? LAGE.find((d) => d.kind === kind) ?? storyDef(kind);
 
+/** Ein Tageseinkommen, in dem die Folgen rechnen; im Exil zählt das von früher. */
+export const dayPay = (s: GameState): number => Math.max(0.5, s.exile?.base ?? s.stats[s.player].income);
 export function applyEffect(s: GameState, e: Effect, other: number): void {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  if (e.gold) k.treasury += Math.max(0.5, st.income) * e.gold;
+  if (e.gold) k.treasury += dayPay(s) * e.gold;
+  if (e.support && s.exile) s.exile.support = Math.max(0, Math.min(100, s.exile.support + e.support));
   if (e.men) k.manpower = Math.max(0, e.men > 0 ? Math.max(k.manpower, Math.min(st.manpowerCap, k.manpower + st.manpowerCap * e.men)) : k.manpower + st.manpowerCap * e.men);
   if (e.stab) addStab(s, p, e.stab);
   if (e.rel && other >= 0 && s.countries[other]?.alive) addRelation(s, p, other, e.rel);

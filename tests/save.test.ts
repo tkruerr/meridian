@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { createGame, saveGame, tick } from '../src/sim';
+import { createGame, saveGame, saveGameParts, tick } from '../src/sim';
 import { SAVE_VERSION } from '../src/sim/state';
 import {
   IdbSaveStore,
@@ -42,6 +42,15 @@ describe('Dateiformat', () => {
     expect(saveGame(back.state)).toBe(saveGame(s));
     for (let d = 0; d < 50; d++) (tick(s), tick(back.state));
     expect(saveGame(back.state)).toBe(saveGame(s));
+  });
+
+  it('speichert in Stücken genau den Stand vom Anfang, auch wenn das Spiel dabei weiterläuft', async () => {
+    const s = game(), before = saveGame(s);
+    let pauses = 0;
+    const parts = await saveGameParts(s, async () => { if (pauses++ < 3) tick(s); });
+    expect(pauses).toBeGreaterThan(10);
+    expect(parts.join('') === before).toBe(true);
+    expect(saveGame(s) === before).toBe(false);
   });
 
   it('komprimiert deutlich', async () => {

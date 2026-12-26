@@ -54,10 +54,17 @@ it('Jeder Besuch läuft als Szene, mit Text und Bild in beiden Sprachen', () => 
   for (const id of GUEST_IDS) {
     expect(topicArt(GUEST_LOOK[id][0])).toBeTruthy();
     for (const back of [undefined, 0, 1, 2] as const) for (const pick of back === undefined ? [0, 1, 2] : [0]) {
-      s.countries[s.player].treasury = 5000; s.guest = { id, name: 'Falk', back, until: s.day + 9 };
+      s.exile = GUESTS[id].exile ? { from: 0, base: 5, support: 50, arms: 0, next: 0 } : undefined; s.countries[s.player].treasury = 5000; s.guest = { id, name: 'Falk', back, until: s.day + 9 };
       const f = guestFilm(o, true); let n = 0;
       for (let b = f.next(); b; b = f.next()) { n++; for (const x of [b.text, b.title, b.hint?.text, ...(b.picks ?? []).flatMap((q) => [q.label, q.sub])]) if (x) expect(x).not.toMatch(/gu_|\{\{|NaN|undefined/); b.picks?.[pick].go(); }
       expect(n).toBe(back === undefined ? 4 : 3); expect(s.guest).toBeUndefined();
     }
   }
+});
+it('Im Exil kommt Besuch aus der Heimat und bringt Rückhalt; nach der Rückkehr stärkt er das Land', () => {
+  const { s, p, k, run } = game(); s.day = 100; k.alive = false; k.treasury = 500; s.exile = { from: 100, base: 5, support: 50, arms: 0, next: 0 }; s.guests = { next: 0, seen: ['baker'], due: [{ id: 'baker', name: 'Falk', pick: 0, at: 0 }] };
+  const g = next(s); expect(GUESTS[g.id].exile).toBe(true); expect(run({ t: 'guest', pick: 0 })).toBe(true);
+  expect(s.exile.support).toBe(50 + GUESTS[g.id].ask[0].support!); expect(k.treasury).toBe(500 + 5 * GUESTS[g.id].ask[0].gold!);
+  delete s.exile; s.countries[p].alive = true; k.stab = 50; s.guest = { id: 'courier', name: 'Falk', back: 0, until: s.day + 9 };
+  expect(run({ t: 'guest', pick: 0 })).toBe(true); expect(k.stab).toBe(52);
 });

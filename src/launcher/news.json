@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-exil",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Besuch im Exil",
+      "en": "Visitors in exile"
+    },
+    "text": {
+      "de": "Ist dein Land besetzt, klopfen jetzt heimliche Gäste aus der Heimat an: mit Briefen, einem Radio im Kinderwagen oder Platz unter den Kartoffeln. Deine Antworten bringen Rückhalt für die Rückkehr. Außerdem bleibt eine alte Entscheidung aus der Heimat dort nicht mehr stehen.",
+      "en": "When your country is occupied, secret visitors from home now knock on your door: with letters, a radio in a pram or room under the potatoes. Your answers build support for your return. An old decision from home also no longer gets stuck there."
+    }
+  },
+  {
     "id": "2026-12-26-wendepunkte",
     "date": "2026-12-26",
     "image": "winter",
