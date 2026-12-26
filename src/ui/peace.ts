@@ -73,12 +73,18 @@ function ultimatumHtml(c: WinCtx, to: number): string {
     <p>${esc(t('ulHint', { d: ULT_DAYS, claim: CLAIM_DAYS }))}</p><p>${esc(t('ulMass', { n: pct(massed(s, p, to)) }))}</p><div class="clauses">${rows || `<p>${esc(t('ulNone'))}</p>`}</div><span class="seal">${c.icon('Swords')}</span></div>${why ? `<p class="hint warn">${esc(why)}</p>` : ''}`;
 }
 
+/** Knopf für das Ultimatum unter „Druck ausüben“, solange es zugeklappt ist. */
+export function ultimatumButton(c: WinCtx, target: number): string {
+  const { s, esc } = c, p = s.player;
+  if (open || !s.cities || p < 0 || target === p || atWar(s, p, target) || ultimatumBlock(s, p, target) === 'no') return '';
+  return `<button data-g="press" data-a="treatyFold" aria-expanded="false" title="${esc(t('ulHint', { d: ULT_DAYS, claim: CLAIM_DAYS }))}">${c.icon('Flag')}${esc(t('ulTitle'))}</button>`;
+}
 /** Aufklappbarer Teil im Länderpanel: Verhandlung im Krieg, Ultimatum im Frieden. */
 export function peacePanel(c: WinCtx, target: number): string {
   const { s, esc } = c, p = s.player;
   if (!s.cities || p < 0 || target === p) return '';
   const war = atWar(s, p, target);
-  if (!war && ultimatumBlock(s, p, target) === 'no') return '';
+  if (!war && (!open || ultimatumBlock(s, p, target) === 'no')) return ''; // zugeklappt steht das Ultimatum bei den Druckmitteln
   return `<div class="row"><button class="fold" data-a="treatyFold" aria-expanded="${open}">${c.icon(war ? 'Handshake' : 'Flag')}${esc(t(war ? 'trOpen' : 'ulTitle'))}</button></div>${open ? (war ? treatyHtml(c, target) : ultimatumHtml(c, target)) : ''}`;
 }
 

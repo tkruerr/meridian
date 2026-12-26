@@ -499,7 +499,7 @@ body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
 .rel>i{position:relative;flex:1 0 100%;height:6px;margin:6px 0 4px;border-radius:3px;background:linear-gradient(90deg,var(--war),var(--navy-3) 42%,var(--navy-3) 58%,var(--good))}
 .rel>i::after{content:"";position:absolute;left:clamp(5px,var(--x),calc(100% - 5px));top:-4px;width:10px;height:14px;margin-left:-5px;background:var(--ink);border:2px solid var(--navy-1);border-radius:3px}
 .chips{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 10px}.chips>span{padding:2px 8px;border:1px solid var(--line);border-radius:3px;font-size:13px;color:var(--dim)}.chips>span.bad{color:var(--war-ink)}.chips>span.good{color:var(--good)}.chips>span.gold{color:var(--gold-2);border-color:var(--gold)}
-.side h3.more{margin:16px 0 2px}
+.side h3.more{margin:16px 0 2px;min-height:0}
 .side .row+h3,.side .hint+h3{margin-top:12px}.side .row.seg+.hint,.side .row.deal+.hint{margin-top:8px}.side .row.deal>button{hyphens:auto;hyphenate-limit-chars:12 5 4;overflow-wrap:break-word}
 /* Stadtrollen: Bild links, Text rechts */
 .rolepick .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
