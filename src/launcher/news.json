@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-kabinettsstreit",
+    "date": "2026-12-26",
+    "image": "vote",
+    "title": {
+      "de": "Streit im Kabinett: Auf wen hörst du?",
+      "en": "Row in the cabinet: who do you listen to?"
+    },
+    "text": {
+      "de": "Bei vielen Entscheidungen sind sich deine Berater jetzt nicht mehr einig. Einer schlägt etwas vor, ein anderer widerspricht, und an jeder Antwort siehst du, wer dazu rät. Wer sich durchsetzt, freut sich entsprechend.",
+      "en": "In many decisions your advisers no longer agree. One makes a suggestion, another objects, and each answer shows who is in favour. Whoever gets their way is suitably pleased."
+    }
+  },
+  {
     "id": "2026-12-26-abenteuer-los",
     "date": "2026-12-26",
     "image": "dawn",

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, cabinetRow, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { sagaLines } from '../src/ui/saga';
@@ -230,12 +230,15 @@ it('Gefangener General: jede Antwort zeigt, was aus ihm wird', () => {
 it('Entscheidungen im Kabinett: jede Art, jede Antwort, mit Bild und Schluss', () => {
   const kinds = [...DILEMMA_KINDS, ...MORE_DILEMMAS.map((d) => d.kind), ...LAGE.map((d) => d.kind)];
   const { s, p, foe, o } = set(); // ein Spiel für alle Fälle: Das Anlegen dauert länger als die Szenen selbst
+  let rows = 0;
   for (const kind of kinds) for (const k of [0, 1, 2]) {
     s.countries[p].treasury = 5000; s.countries[p].manpower = 1e5; s.countries[p].stab = 60;
     s.dilemma = { kind, other: foe, until: s.day + 40 };
-    const l = play(cabinetFilm(o, true), () => k);
-    expect(l).toHaveLength(3); expect(l[0].shot.k === 'topic' && topicArt(kind), kind).toBeTruthy(); expect(l[2].title).toBeTruthy(); expect(s.dilemma).toBeUndefined();
+    const row = cabinetRow(s.dilemma, false), l = play(cabinetFilm(o, true), () => k); if (row) rows++;
+    expect(l).toHaveLength(row ? 4 : 3); expect(l.every((b) => !/\bfq_/.test(b.text + (b.title ?? '') + b.chap))).toBe(true); expect(l[0].shot.k === 'topic' && topicArt(kind), kind).toBeTruthy(); expect(l.at(-1)!.title).toBeTruthy(); expect(s.dilemma).toBeUndefined();
+    if (row) { expect(l[1].who!.name.toLowerCase()).toBe(row.rival); expect(l[1].who!.name).not.toBe(l[0].who!.name); if (k < 2) expect(l[3].who!.name.toLowerCase()).toBe(row.side[k]); }
   }
+  expect(rows).toBeGreaterThan(kinds.length * 0.9); expect(rows).toBeLessThan(kinds.length * 2.1);
 });
 it('Jahreswechsel: Rückblick und Losung', () => {
   for (const k of [0, 1, 2, 3]) {
