@@ -456,6 +456,11 @@ export function seaPairs(s: GameState): Int32Array {
  * Stichprobe eigener Zellen und Landnachbarn je Land.
  */
 export function updateGeography(s: GameState): void {
+  for (const _ of geographyParts(s)) { /* ohne Pause weiter */ }
+}
+const GEO_PART = 45000; // so viele Landzellen je Teil
+/** Dasselbe in Teilen: Nach jedem yield darf ein Bild gezeichnet werden. Die Ergebnisse erscheinen erst am Ende. */
+export function* geographyParts(s: GameState): Generator<void, void> {
   const { W, H, owner } = s;
   const N = W * H;
   const n = s.countries.length;
@@ -470,7 +475,8 @@ export function updateGeography(s: GameState): void {
   const sampleStep = new Uint32Array(n);
   for (const c of s.countries) sampleStep[c.id] = Math.max(1, Math.floor(s.stats[c.id].cells / 24));
   const sampleCount = new Uint32Array(n);
-  for (const x of s.stats) x.samples = [];
+  const picked: number[][] = s.stats.map(() => []);
+  let todo = GEO_PART;
 
   for (let k = 0; k < s.landCells.length; k++) {
     const start = s.landCells[k];
@@ -481,7 +487,8 @@ export function updateGeography(s: GameState): void {
     seen[start] = 1;
     ux[start] = start % W;
     let cells = 0, sx = 0, sy = 0, minX = Infinity, maxX = -Infinity;
-    const samples = s.stats[o].samples;
+    if (todo <= 0) { todo = GEO_PART; yield; }
+    const samples = picked[o];
     const step = sampleStep[o];
     const row = o * n;
     while (head < tail) {
@@ -520,6 +527,7 @@ export function updateGeography(s: GameState): void {
         }
       }
     }
+    todo -= cells;
     if (cells > bCells[o]) { bCells[o] = cells; bSx[o] = sx; bSy[o] = sy; bMinX[o] = minX; bMaxX[o] = maxX; }
   }
   // Nachbarn über schmale Meerengen: sonst führten Inselstaaten nie einen Krieg und fänden keine Partner
@@ -531,6 +539,7 @@ export function updateGeography(s: GameState): void {
   for (const c of s.countries) {
     const st = s.stats[c.id];
     const id = c.id;
+    st.samples = picked[id];
     st.labelCells = bCells[id];
     if (bCells[id] > 0) {
       st.labelX = wrapX(bSx[id] / bCells[id] + 0.5, W);
