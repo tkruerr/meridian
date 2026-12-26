@@ -4,12 +4,13 @@ import { KEEP_IDS, KEEP_STAB, keepCount, keepNext, type KeepId } from '../sim/vi
 import type { GameState } from '../sim/types';
 import { make } from './art';
 import { bello } from './dog';
+import { sock } from './sock';
 import { t } from './i18n';
 import { box, ease, glow, line, oval } from './slips';
 import type { WinCtx } from './windows';
 
 type Ctx = CanvasRenderingContext2D;
-export interface VitrineShot { have: readonly KeepId[]; fresh: KeepId; color: readonly number[] }
+export interface VitrineShot { have: readonly KeepId[]; fresh?: KeepId; color: readonly number[] }
 const INK = '#0b1220', GOLD = '#f0c04a', IVORY = '#fdf8ea', RED = '#e2604a', TEAL = '#2f8f8a', WOOD = '#8a5632', STEEL = '#c3ccd6', FUR = '#8d8f98', DARK = '#33353f';
 const poly = (c: Ctx, f: string, ...p: number[]): void => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.fill(); };
 const eyes = (c: Ctx, x: number, y: number, d: number, r = 2): void => { for (const k of [-d, d]) oval(c, INK, x + k, y, r); };
@@ -21,6 +22,7 @@ const ART: Record<KeepId, (c: Ctx) => void> = {
   boat: (c) => { c.fillStyle = '#5a98a8'; c.beginPath(); c.ellipse(0, -5, 29, 6, 0, 0, 7); c.fill(); c.fillStyle = '#f0702a'; c.beginPath(); c.moveTo(-27, -24); c.lineTo(29, -26); c.quadraticCurveTo(26, -6, 16, -5); c.lineTo(-20, -5); c.quadraticCurveTo(-27, -10, -27, -24); c.fill(); box(c, IVORY, -27, -26, 55, 4, 2); c.strokeStyle = RED; c.lineWidth = 7; c.beginPath(); c.arc(-1, -40, 11, 0, 7); c.stroke(); c.strokeStyle = '#fff'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(-1, -40, 11, i * 1.571, i * 1.571 + 0.6); c.stroke(); } },
   shred: (c) => { box(c, WOOD, -15, -6, 30, 6, 2); line(c, STEEL, 3, 0, -6, 0, -24); c.save(); c.translate(0, -32); c.rotate(-0.18); oval(c, IVORY, 0, 0, 27, 8); poly(c, RED, -24, 0, -31, -18, -20, -17, -14, -4); poly(c, RED, -6, 2, 10, 2, 2, 17, -11, 17); poly(c, '#9fd4ee', 13, -7, 23, -4, 14, -2); c.restore(); },
   cogs: (c) => { box(c, WOOD, -18, -7, 36, 7, 2); box(c, STEEL, -2.5, -14, 5, 9, 0); c.fillStyle = GOLD; c.beginPath(); for (let i = 0; i < 40; i++) { const a = i * 0.157, r = i % 4 < 2 ? 25 : 19; c.lineTo(r * Math.cos(a), -34 + r * Math.sin(a)); } c.fill(); oval(c, '#c98f24', 0, -34, 13); oval(c, GOLD, 0, -34, 10); oval(c, INK, 0, -34, 4); },
+  sock: (c) => { box(c, WOOD, -20, -7, 40, 7, 2); sock(c, -4, -50, 0.66, 2); oval(c, IVORY, 12, -48, 3); },
   dog: (c) => { box(c, WOOD, -22, -7, 44, 7, 2); bello(c, -4, -7, 1.12, 0.1, false); },
   blaze: (c) => { c.fillStyle = '#d93f33'; c.beginPath(); c.ellipse(0, -16, 21, 28, 0, Math.PI, 0); c.fill(); box(c, '#b5302a', -28, -18, 56, 9, 5); box(c, '#d93f33', -4, -48, 8, 32, 3); poly(c, GOLD, -9, -36, 9, -36, 9, -26, 0, -18, -9, -26); },
   mole: (c) => { c.save(); c.translate(-4, -34); c.rotate(0.75); box(c, WOOD, 17, -5, 26, 10, 4); c.restore(); oval(c, GOLD, -6, -36, 20); oval(c, '#bfe3f2', -6, -36, 15); oval(c, '#5a4a48', -6, -31, 9, 8); oval(c, '#f0a8a0', -6, -28, 3.4, 2.6); eyes(c, -6, -34, 3.6, 1.3); },
@@ -58,8 +60,22 @@ function cabinet(c: Ctx, have: readonly KeepId[], fresh: KeepId | null, t: numbe
 export function drawVitrine(c: Ctx, s: VitrineShot, t: number, b: number): void {
   c.save(); c.lineCap = c.lineJoin = 'round'; const g = c.createLinearGradient(0, 0, 0, 400); g.addColorStop(0, '#7c3f46'); g.addColorStop(1, '#a45a54'); c.fillStyle = g; c.fillRect(-60, -60, 1120, 470); for (let i = 0; i < 12; i++) box(c, 'rgba(255,255,255,.05)', -40 + i * 94, -60, 46, 460, 0);
   for (const x of [84, 916]) { box(c, `rgb(${s.color.join()})`, x - 34, 0, 68, 220, 2); poly(c, `rgb(${s.color.join()})`, x - 34, 219, x + 34, 219, x, 250); oval(c, GOLD, x, 90, 18); } box(c, '#6b4630', -60, 380, 1120, 400, 0); for (let i = 0; i < 8; i++) line(c, 'rgba(30,16,8,.25)', 3, -60, 408 + i * 40, 1060, 408 + i * 40); oval(c, 'rgba(0,0,0,.3)', 500, 392, 320, 14);
-  const w = c.canvas.width < c.canvas.height * 1.2 ? 415 : 590; c.save(); c.translate(500 - w / 2, 375 - w * 3 / 7); c.scale(w / 700, w / 700); cabinet(c, s.have, s.fresh, t, b); c.restore();
+  const w = c.canvas.width < c.canvas.height * 1.2 ? 415 : 590; c.save(); c.translate(500 - w / 2, 375 - w * 3 / 7); c.scale(w / 700, w / 700); cabinet(c, s.have, s.fresh ?? null, t, b); c.restore();
   for (let i = 0; i < 13; i++) { const x = 60 + i * 74, y = 446 + (i % 3) * 26 - 6 * Math.abs(Math.sin(t * 3 + i)), S = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'][i % 4]; box(c, ['#5aa7e0', '#e0a03a', '#8d5aa8', '#4fa078', '#d9604a'][i % 5], x - 20, y + 20, 40, 150, 11); oval(c, S, x, y, 17, 19); c.fillStyle = ['#3a2a22', '#15161c', '#b5622c', '#d9d5cc'][(i * 3) % 4]; c.beginPath(); c.ellipse(x, y - 1, 18.5, 20, 0, 0, 7); c.fill(); if (i % 4 === 1) { line(c, S, 8, x + 17, y + 38, x + 34, y - 8); oval(c, S, x + 34, y - 10, 6); } }
+  c.restore();
+}
+export interface FloatShot { have: readonly KeepId[]; color: readonly number[] }
+/** Festumzug zum Ende der Partie: Jedes Erinnerungsstück fährt groß auf einem Wagen vorbei. */
+export function drawFloats(c: Ctx, s: FloatShot, t: number): void {
+  c.save(); c.lineCap = c.lineJoin = 'round'; const f = `rgb(${s.color.join()})`, g = c.createLinearGradient(0, 0, 0, 340); g.addColorStop(0, '#1d2452'); g.addColorStop(1, '#8a4f7a'); c.fillStyle = g; c.fillRect(-60, -60, 1120, 420);
+  for (let i = 0; i < 8; i++) { const q = (t * 0.38 + i * 0.29) % 1, x = 150 + ((i * 211) % 720), y = 70 + ((i * 67) % 80); if (q < 0.2) line(c, 'rgba(255,230,160,.6)', 3, x, 300 - (300 - y) * q * 5, x, 320 - (320 - y) * q * 5); else for (let k = 0; k < 12; k++) { const r = 64 * ease(q, 0.2, 0.75), a = k * 0.524; c.globalAlpha = 1 - ease(q, 0.55, 1); oval(c, [GOLD, '#7fe08a', '#ff8a7a', '#8ac8ff'][i % 4], x + r * Math.cos(a), y + r * Math.sin(a) + 14 * q, 3.6); } c.globalAlpha = 1; }
+  for (let i = 0; i < 12; i++) { const h = 110 + ((i * 53) % 90), x = -50 + i * 94; box(c, ['#4a3a68', '#573f6c', '#3f3a66'][i % 3], x, 332 - h, 88, h, 3); for (let k = 0; k < 6; k++) box(c, (i + k) % 4 ? '#ffd98a' : '#6a5580', x + 13 + (k % 3) * 23, 346 - h + Math.floor(k / 3) * 32, 14, 18, 2); }
+  for (let i = -1; i < 11; i++) { const x = i * 100; c.strokeStyle = '#2a2140'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, 150); c.quadraticCurveTo(x + 50, 182, x + 100, 150); c.stroke(); for (let k = 0; k < 4; k++) { const u = (k + 0.5) / 4, y = 150 + 64 * u * (1 - u); poly(c, [f, GOLD, IVORY, TEAL][(k + i + 1) % 4], x + u * 100 - 9, y, x + u * 100 + 9, y, x + u * 100, y + 19); } }
+  c.fillStyle = '#4b4a5c'; c.fillRect(-60, 328, 1120, 440); box(c, '#6a687c', -60, 322, 1120, 9, 0); const D = 190, n = Math.max(s.have.length, 7), span = n * D;
+  for (let i = 0; i < n; i++) { const id = s.have[i % s.have.length], x = (((i * D - t * 62) % span) + span) % span - 150; if (x > 1100) continue; const y = 412 - 2 * Math.abs(Math.sin(t * 5 + i)); oval(c, 'rgba(0,0,0,.35)', x, 428, 88, 9); box(c, [f, '#d9604a', '#2f8f8a', '#e0a03a'][i % 4], x - 78, y - 44, 156, 38, 9); for (let k = 0; k < 7; k++) oval(c, k % 2 ? GOLD : IVORY, x - 66 + k * 22, y - 42 + 7 * Math.abs(Math.sin(k + 0.5)), 6); for (const d of [-46, 46]) { oval(c, INK, x + d, y + 2, 15); oval(c, STEEL, x + d, y + 2, 7); } line(c, INK, 5, x + 78, y - 16, x + 112, y - 16);
+    c.save(); c.translate(x, y - 46); c.rotate(0.07 * Math.sin(t * 3.4 + i)); c.scale(2.05, 2.05 + 0.1 * Math.sin(t * 6.8 + i)); ART[id](c); c.restore(); }
+  for (let i = 0; i < 14; i++) { const x = 24 + i * 74, y = 512 + (i % 3) * 26 - 9 * Math.abs(Math.sin(t * 5 + i)), S = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'][i % 4]; box(c, ['#5aa7e0', '#e0a03a', '#8d5aa8', '#4fa078', '#d9604a'][i % 5], x - 20, y + 20, 40, 150, 11); for (const d of [-1, 1]) line(c, S, 7, x + 17 * d, y + 36, x + 30 * d, y - 4 - 12 * Math.sin(t * 5 + i)); oval(c, S, x, y, 17, 19); c.fillStyle = ['#3a2a22', '#15161c', '#b5622c', '#d9d5cc'][(i * 3) % 4]; c.beginPath(); c.ellipse(x, y - 1, 18.5, 20, 0, 0, 7); c.fill(); }
+  for (let i = 0; i < 40; i++) { const q = (t * 0.2 + i * 0.137) % 1; box(c, [GOLD, RED, TEAL, IVORY, '#8ac8ff'][i % 5], ((i * 97) % 1000) + 16 * Math.sin(t * 2 + i), -20 + 560 * q, 8, 12, 2); }
   c.restore();
 }
 export const keepName = (id: KeepId): string => t('kp_' + id);
