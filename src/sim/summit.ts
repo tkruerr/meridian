@@ -23,7 +23,7 @@ const TASTE: Record<string, Record<SummitTone, number>> = {
   shadow: { firm: 0, gift: 1, yield: 0, secret: 3, honour: 0.5 },
 };
 /** Pannen am Gipfeltisch: genau eine je Treffen, nach der zweiten Runde. Wie die Reaktion ankommt, hängt am Wesen des Gastes. */
-export const SLIPS: readonly SlipId[] = ['coffee', 'mic', 'dark', 'dog', 'words', 'phone', 'wasp', 'cake'], SLIP_ACTS: readonly SlipAct[] = ['laugh', 'polite', 'bold'], SLIP_ROUND = 2;
+export const SLIPS: readonly SlipId[] = ['coffee', 'mic', 'dark', 'dog', 'words', 'phone', 'wasp', 'cake', 'bird', 'wind', 'button', 'band'], SLIP_ACTS: readonly SlipAct[] = ['laugh', 'polite', 'bold'], SLIP_ROUND = 2;
 const NERVES: Record<string, Record<SlipAct, number>> = {
   balanced: { laugh: 6, polite: 4, bold: -4 },
   conqueror: { laugh: 2, polite: -3, bold: 8 },
@@ -117,7 +117,10 @@ export function summitSay(s: GameState, x: SummitTone): boolean {
   m.said.push(x);
   m.mood += gain;
   m.last = gain;
-  if (m.said.length === SLIP_ROUND && !m.slip) m.slip = SLIPS[hash(m.with + 31, m.until) % SLIPS.length];
+  if (m.said.length === SLIP_ROUND && !m.slip) { // erst alle Pannen einmal, dann von vorn
+    let open = SLIPS.filter((q) => !s.slips?.includes(q)); if (!open.length) { s.slips = s.slips!.slice(-2); open = SLIPS.filter((q) => !s.slips!.includes(q)); }
+    m.slip = open[hash(m.with + 31, m.until) % open.length]; (s.slips ??= []).push(m.slip);
+  }
   return true;
 }
 /** Wartet gerade eine Panne auf deine Reaktion? */
