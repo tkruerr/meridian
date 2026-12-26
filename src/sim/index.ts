@@ -107,6 +107,7 @@ export * from './soda';
 export * from './cargo';
 export * from './cave';
 export * from './fair';
+export * from './junction';
 export * from './album';
 export * from './flee';
 export * from './cogs';
