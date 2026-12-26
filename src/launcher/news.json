@@ -598,6 +598,19 @@
     }
   },
   {
+    "id": "2026-12-26-goldzeit",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Rufe ein Goldenes Zeitalter aus",
+      "en": "Proclaim a golden age"
+    },
+    "text": {
+      "de": "Ist dein Volk zwei Monate lang rundum zufrieden, darfst du ein Goldenes Zeitalter ausrufen: Zeit der Händler, der Erfinder, der Baumeister oder der Helden. Achtzehn Monate lang blüht dein Land auf. Kippt die Stimmung, ist alles vorbei. Hältst du durch, bleibt dir ein Vorteil für immer.",
+      "en": "If your people are perfectly content for two months, you may proclaim a golden age: of merchants, inventors, builders or heroes. Your country flourishes for eighteen months. If the mood turns, it is all over. If you hold on, an advantage stays with you forever."
+    }
+  },
+  {
     "id": "2026-12-26-gemeinsam",
     "date": "2026-12-26",
     "image": "land",
