@@ -180,6 +180,7 @@ import { cargoGo } from './cargo';
 import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
+import { pralineGo } from './praline';
 import { pancakeGo } from './pancake';
 import { heistGo } from './heist';
 import { penpalGo } from './penpal';
@@ -293,6 +294,7 @@ export type Command =
   | { t: 'penpal'; pick: number } // Antwort auf den Brief von der Front
   | { t: 'heist'; at: number } // Versteck oder Person, -1 abgesagt
   | { t: 'pancake'; at: number } // unter diesem Platz wenden, -1 abgesagt
+  | { t: 'praline'; take: number } // eins bis drei Pralinen, -1 abgelehnt
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
   | { t: 'cave'; act: number } // 1 tiefer, 0 umkehren, -1 abgesagt
@@ -481,6 +483,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'penpal': return who === s.player && penpalGo(s, cmd.pick);
     case 'heist': return who === s.player && heistGo(s, cmd.at);
     case 'pancake': return who === s.player && pancakeGo(s, cmd.at);
+    case 'praline': return who === s.player && pralineGo(s, cmd.take);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
     case 'cave': return who === s.player && caveGo(s, cmd.act);

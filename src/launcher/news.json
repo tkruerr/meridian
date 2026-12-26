@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-praline",
+    "date": "2026-12-26",
+    "image": "moon",
+    "title": {
+      "de": "Das letzte Praliné: Wer erwischt das Chili?",
+      "en": "The last praline: who gets the chilli?"
+    },
+    "text": {
+      "de": "Nach den Gesprächen stellt dein Gast Pralinen auf den Tisch. Ihr nehmt abwechselnd eine, zwei oder drei, und in der letzten steckt eine Chilischote. Wer sie essen muss, spuckt Feuer. Es gibt einen Trick, mit dem du jede Runde gewinnst. Findest du ihn heraus?",
+      "en": "After the talks your guest puts pralines on the table. You take turns and each take one, two or three, and the last one hides a chilli. Whoever has to eat it breathes fire. There is a trick that wins every round. Can you work it out?"
+    }
+  },
+  {
     "id": "2026-12-26-abenteuer-regale",
     "date": "2026-12-26",
     "image": "parade",
