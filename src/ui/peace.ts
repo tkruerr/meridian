@@ -102,6 +102,13 @@ export function offerTerms(c: WinCtx, from: number): string {
   return ' ' + t(d.by === c.s.player ? 'ofGives' : 'ofWants', { list: d.list.map((x) => clauseText(c, d.by, d.on, x)).join(', ') }) + back;
 }
 
+/** Wie der Krieg steht und was eine Absage bedeutet. */
+export function offerStand(c: WinCtx, from: number): string {
+  const { s, esc, fmt } = c, w = findWar(s, s.player, from);
+  if (!w) return '';
+  const d = s.stats[s.player].cells - (w.a === s.player ? w.cellsA0 : w.cellsB0);
+  return `<p class="hint">${esc(`${d ? t((d > 0 ? 'ofUp' : 'ofDown') + (Math.abs(d) === 1 ? '1' : ''), { n: fmt(Math.abs(d)) }) : t('ofEven')} ${t('ofNo')}`)}</p>`;
+}
 /** Karte zu einem Angebot oder Ultimatum, wenn Land den Besitzer wechselt. */
 function dealMap(c: WinCtx, by: number, on: number, list: readonly Clause[], back: number[] = []): string {
   const { s } = c, p = s.player, land = list.flatMap((x) => landOf(s, by, on, x));

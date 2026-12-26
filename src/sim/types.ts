@@ -293,6 +293,12 @@ export type GuestId = 'baker' | 'inventor' | 'child' | 'veteran' | 'farmer' | 't
 export type SpeechTone = 'fire' | 'truth' | 'hope' | 'unity';
 /** Wunsch zur Sitzordnung: feud will nicht nebeneinander sitzen, pal unbedingt, host neben dem Spieler. */
 export interface FeastWish { k: 'feud' | 'pal' | 'host'; a: number; b?: number }
+/** Spürratte: Minen, aufgedeckte Felder, ausgelöste Minen, Züge, Tipp genommen. */
+export interface RatHunt { until: number; mines: number[]; open: number[]; hit: number[]; n: number; tip?: boolean }
+/** Falsches Bild: Gemälde, gefälschte Felder, gefundene und vergeblich getippte, Irrtümer. */
+export interface Fake { until: number; pic: number; cells: number[]; found: number[]; tried: number[]; miss: number }
+/** Staatsorchester: Melodie, geschaffte Runden, Töne in dieser Runde, Patzer. */
+export interface Band { until: number; tune: number[]; round: number; pos: number; miss: number }
 /** Waldbrand: Art und Zustand je Feld, Windrichtung je Runde, gespielte Runden. */
 export interface Blaze { until: number; kind: number[]; st: number[]; wind: number[]; round: number }
 /** Verteilerkasten: grid Anschlüsse je Kabelstück als Bits, par Drehungen reichen, n sind verbraucht. */
@@ -447,6 +453,9 @@ export type GameEvent =
   | { type: 'tech'; country: number; tech: string }
   | { type: 'cityBuilt'; country: number; city: number; b: BuildingId; level: number }
   | { type: 'feast'; how: 'start' | 'done'; n?: number }
+  | { type: 'rat'; how: 'start' | 'done'; n?: number }
+  | { type: 'fake'; how: 'start' | 'done'; n?: number }
+  | { type: 'band'; how: 'start' | 'done'; n?: number }
   | { type: 'blaze'; how: 'start' | 'done' | 'paid'; n?: number }
   | { type: 'outage'; how: 'start' | 'done' | 'paid'; n?: number }
   | { type: 'kick'; how: 'start' | 'won' | 'lost' | 'draw'; foe: number; a?: number; b?: number }
@@ -695,6 +704,7 @@ export interface GameState {
   clash?: { cell: number; foe: number; until: number; field?: FieldId }; // große Schlacht, die auf einen Befehl wartet (clash.ts)
   clashNext?: number;
   askedWas?: number; // die Frage davor, falls ein Minister die heutige beantwortet
+  adventure?: number; // Tag des letzten kleinen Abenteuers (pace.ts)
   asked?: number; // Tag der letzten Frage an den Spieler (pace.ts)
   summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number; slip?: SlipId; calm?: SlipAct }; // Gipfeltreffen (summit.ts)
   summitNext?: number;
@@ -737,6 +747,9 @@ export interface GameState {
   convoy?: { side: 'own' | 'foe'; foe: number; gold: number; until: number; act?: ConvoyAct; risk?: number; lane?: number; storm?: number; radio?: number; boat?: number; shots?: number[] }; // shots: Felder, auf die der Spieler selbst geschossen hat
   convoyNext?: number;
   feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
+  rat?: RatHunt; ratNext?: number; // Spürratte (rat.ts)
+  fake?: Fake; fakeNext?: number; // Falsches Bild im Museum (fake.ts)
+  band?: Band; bandNext?: number; // Staatsorchester (band.ts)
   blaze?: Blaze; blazeNext?: number; // Waldbrand (blaze.ts)
   outage?: Outage; outageNext?: number; // Stromausfall (outage.ts)
   kick?: KickMatch; kickNext?: number; // Länderspiel (kick.ts)

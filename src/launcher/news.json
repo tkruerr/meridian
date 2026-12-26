@@ -1,5 +1,57 @@
 [
   {
+    "id": "2026-12-26-ratte",
+    "date": "2026-12-26",
+    "image": "land",
+    "title": {
+      "de": "Rosalie, die Spürratte",
+      "en": "Rosalie the sniffer rat"
+    },
+    "text": {
+      "de": "Auf der Wiese für den neuen Spielplatz liegen alte Minen. Schick Rosalie los: Ihre Zahlen verraten, wie viele Minen nebenan liegen. Jede Wiese lässt sich ohne Raten lösen, und Rosalie passiert nie etwas.",
+      "en": "Old mines lie in the meadow for the new playground. Send Rosalie out: her numbers tell you how many mines are next door. Every meadow can be solved without guessing, and Rosalie never gets hurt."
+    }
+  },
+  {
+    "id": "2026-12-26-museum",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Falsches Bild im Museum",
+      "en": "A fake in the museum"
+    },
+    "text": {
+      "de": "Über Nacht hat jemand das berühmteste Gemälde des Landes vertauscht. Vergleiche es mit dem alten Foto und tipp die fünf Unterschiede direkt im Bild an. Es gibt drei Gemälde, und jedes Mal ist etwas anderes gefälscht.",
+      "en": "Overnight someone swapped the country's most famous painting. Compare it with the old photo and tap the five differences right in the picture. There are three paintings, and something different is faked every time."
+    }
+  },
+  {
+    "id": "2026-12-26-orchester",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Das Orchester braucht dich",
+      "en": "The orchestra needs you"
+    },
+    "text": {
+      "de": "Die Dirigentin ist heiser, also nimmst du den Taktstock. Hör dir die Melodie an und tipp Pauke, Tuba, Geige und Trompete in derselben Reihenfolge an. Mit Ton macht es am meisten Spaß.",
+      "en": "The conductor has lost her voice, so you take the baton. Listen to the melody and tap timpani, tuba, violin and trumpet in the same order. It is most fun with sound on."
+    }
+  },
+  {
+    "id": "2026-12-26-takt",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Abenteuer kommen jetzt viel öfter",
+      "en": "Adventures now come much more often"
+    },
+    "text": {
+      "de": "Elfmeterschießen, Waldbrand, Stromausfall, Staatsbankett und Maulwurf haben einen eigenen Takt: Das erste Abenteuer kommt nach etwa vier Monaten, danach alle paar Monate das nächste. Wie oft, bestimmst du in den Einstellungen.",
+      "en": "The penalty shoot-out, forest fire, blackout, state banquet and mole now have their own rhythm: the first adventure comes after about four months, then another every few months. You decide how often in the settings."
+    }
+  },
+  {
     "id": "2026-12-26-waldbrand",
     "date": "2026-12-26",
     "image": "dawn",

@@ -98,7 +98,7 @@ import { mapThumb } from './ui/mapthumb';
 import { BURN_DAYS } from './render/ruins';
 import { MapView, MAP_MODES, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, heatOf, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { DEAL_MANY, groupDeals } from './ui/deals';
-import { clauseText, fillBest, offerMap, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
+import { clauseText, fillBest, offerMap, offerStand, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
 import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
@@ -136,7 +136,7 @@ import { cardTitle, Deck, SLOW_PACE, type Card } from './ui/deck';
 import { addNote, pinned, putAway, subject, tickOff, ownDoing, weighty, type Note } from './ui/notices';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
 import type { Shot } from './ui/filmset';
-import { chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
+import { chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
 import { speechCard } from './ui/speech';
 import { GUEST_FILM, guestCard } from './ui/guest';
 import { LANE_FILM } from './ui/lanes';
@@ -155,6 +155,12 @@ import { OUT_FILM, outageCard } from './ui/outage';
 import { outageOpen } from './sim/outage';
 import { BLAZE_FILM, blazeCard } from './ui/blaze';
 import { blazeOpen } from './sim/blaze';
+import { BAND_FILM, bandCard } from './ui/band';
+import { bandOpen } from './sim/band';
+import { FAKE_FILM, fakeCard } from './ui/fake';
+import { fakeOpen } from './sim/fake';
+import { RAT_FILM, ratCard } from './ui/rat';
+import { ratOpen } from './sim/rat';
 import { MOLE_FILM, moleCard } from './ui/mole';
 import { moleOpen } from './sim/mole';
 import { bulletinHold, clearBulletins, dropBulletin, mountBulletin, showBulletin } from './ui/bulletin';
@@ -222,11 +228,11 @@ const selected = new Set<number>();
 let filmMode: 0 | 1 | 2 = (() => { try { const v = localStorage.getItem('meridian.films'); return v === '0' ? 0 : v === '1' ? 1 : 2; } catch { return 2; } })();
 const FILM_GAP_MS = 60_000, ASK_GAP_MS = 30_000, BIG_GAP_MS = 15_000; // Szenen zum Mitspielen dürfen dichter kommen als solche zum Zuschauen
 const studio: Studio = { press: (a, v) => act(a, v), win: () => winCtx(), past: (from) => (s.chronicle ?? []).filter((x) => x.day > from && x.cls).slice(-3).map((x) => logText(x)), heard: (c) => { const was = log.slice(); runCommand(c); const n = log.find((x) => !was.includes(x) && !x.world); return n ? logText(n) : ''; }, s: () => s, name: (c) => name(c), run: (c) => runCommand(c), fmt: (v) => fmt(v), date: () => fdate(), warScene: (by, on) => warScene(by, on) };
-const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm, guestFilm, demandFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm];
+const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm, guestFilm, demandFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm];
 /** Wie lange der letzte Film her sein muss: Anfang und Ende eines Krieges sollen nicht ausfallen, nur weil gerade etwas Kleines lief. */
 const BIG: readonly GameEvent['type'][] = ['war', 'peace', 'capital', 'eliminated', 'vassalized', 'annexed'];
 const filmGap = (e: GameEvent): number => (e.type === 'finale' || e.type === 'victory' || e.type === 'exile' || (e.type === 'saga' && e.how === 'end') ? 0 : BIG.includes(e.type) || (e.type === 'strike' && e.kind === 'nuke') ? BIG_GAP_MS : FILM_GAP_MS);
-const filmFor = (e: GameEvent): number => (e.type === 'saga' ? (e.how === 'scene' ? 9 : -1) : e.type === 'plot' ? (e.what === 'start' ? 4 : -1) : e.type === 'guest' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? GUEST_FILM : -1) : e.type === 'demand' ? (e.how === 'new' && sinceFilm() >= ASK_GAP_MS ? DEMAND_FILM : -1) : e.type === 'blaze' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? BLAZE_FILM : -1) : e.type === 'outage' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? OUT_FILM : -1) : e.type === 'feast' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? FEAST_FILM : -1) : e.type === 'kick' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? KICK_FILM : -1) : e.type === 'cipher' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? CIPHER_FILM : -1) : e.type === 'mole' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? MOLE_FILM : -1) : e.type === 'beach' ? (e.how === 'sail' || e.how === 'fooled' || e.how === 'leak' ? LANE_FILM : -1) : e.type === 'agent' ? (e.how === 'ask' && sinceFilm() >= ASK_GAP_MS ? SAFE_FILM : -1) : e.type === 'forge' ? (e.how === 'test' && sinceFilm() >= ASK_GAP_MS ? FORGE_FILM : -1) : e.type === 'polar' ? (e.how === 'card' && s.polar?.card === 'gap' && sinceFilm() >= ASK_GAP_MS ? POLAR_FILM : -1) : e.type === 'convoy' ? (e.how === 'spotted' && sinceFilm() >= ASK_GAP_MS ? HUNT_FILM : -1) : e.type === 'dilemma' || e.type === 'year' ? (sinceFilm() >= (e.type === 'year' ? FILM_GAP_MS : ASK_GAP_MS) ? (e.type === 'year' ? 8 : 7) : -1) : e.type === 'captive' ? (e.how === 'lost' || (e.how === 'caught' && sinceFilm() >= ASK_GAP_MS) ? 6 : -1) : 'how' in e && e.how === 'start' ? ['summit', 'showdown', 'speech', 'clash', '', 'need'].indexOf(e.type) : -1);
+const filmFor = (e: GameEvent): number => (e.type === 'saga' ? (e.how === 'scene' ? 9 : -1) : e.type === 'plot' ? (e.what === 'start' ? 4 : -1) : e.type === 'guest' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? GUEST_FILM : -1) : e.type === 'demand' ? (e.how === 'new' && sinceFilm() >= ASK_GAP_MS ? DEMAND_FILM : -1) : e.type === 'rat' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? RAT_FILM : -1) : e.type === 'fake' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? FAKE_FILM : -1) : e.type === 'band' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? BAND_FILM : -1) : e.type === 'blaze' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? BLAZE_FILM : -1) : e.type === 'outage' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? OUT_FILM : -1) : e.type === 'feast' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? FEAST_FILM : -1) : e.type === 'kick' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? KICK_FILM : -1) : e.type === 'cipher' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? CIPHER_FILM : -1) : e.type === 'mole' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? MOLE_FILM : -1) : e.type === 'beach' ? (e.how === 'sail' || e.how === 'fooled' || e.how === 'leak' ? LANE_FILM : -1) : e.type === 'agent' ? (e.how === 'ask' && sinceFilm() >= ASK_GAP_MS ? SAFE_FILM : -1) : e.type === 'forge' ? (e.how === 'test' && sinceFilm() >= ASK_GAP_MS ? FORGE_FILM : -1) : e.type === 'polar' ? (e.how === 'card' && s.polar?.card === 'gap' && sinceFilm() >= ASK_GAP_MS ? POLAR_FILM : -1) : e.type === 'convoy' ? (e.how === 'spotted' && sinceFilm() >= ASK_GAP_MS ? HUNT_FILM : -1) : e.type === 'dilemma' || e.type === 'year' ? (sinceFilm() >= (e.type === 'year' ? FILM_GAP_MS : ASK_GAP_MS) ? (e.type === 'year' ? 8 : 7) : -1) : e.type === 'captive' ? (e.how === 'lost' || (e.how === 'caught' && sinceFilm() >= ASK_GAP_MS) ? 6 : -1) : 'how' in e && e.how === 'start' ? ['summit', 'showdown', 'speech', 'clash', '', 'need'].indexOf(e.type) : -1);
 /** Karten, die als Szene erzählt werden: Kennung der Karte und wer berichtet. */
 function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
   switch (e.type) {
@@ -360,7 +366,7 @@ function closeHelp() {
 }
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-26zt';
+const NEWS_ID = '2026-12-26zx';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -725,6 +731,9 @@ function handleEvents(evs: GameEvent[]) {
       case 'aftermath': key = `ev_af_${e.how}`; ids = { c: e.foe }; cls = 'good'; break;
       case 'warAim': key = `ev_wa_${e.how}`; ids = { c: e.foe }; keys = { w: 'was_' + e.id }; cls = e.how === 'won' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
       case 'guest': key = 'ev_gu_' + e.how; raw = { n: e.name }; cls = e.how === 'left' ? 'bad' : ''; break;
+      case 'rat': key = 'ev_rat_' + (e.how === 'start' ? 'start' : e.n ? 'best' : 'done'); cls = e.n ? 'good' : ''; break;
+      case 'fake': key = 'ev_fak_' + (e.how === 'start' ? 'start' : e.n === 5 ? 'best' : 'done'); raw = { n: String(e.n ?? 0) }; cls = e.n === 5 ? 'good' : ''; break;
+      case 'band': key = 'ev_bnd_' + (e.how === 'start' ? 'start' : e.n === 3 ? 'best' : 'done'); raw = { n: String(e.n ?? 0) }; cls = e.n === 3 ? 'good' : ''; break;
       case 'blaze': key = 'ev_blz_' + (e.how === 'done' ? (e.n === 3 ? 'best' : 'done') : e.how); raw = { n: String(e.n ?? 0) }; cls = e.how === 'start' ? 'bad' : e.n === 3 ? 'good' : ''; break;
       case 'outage': key = 'ev_otg_' + (e.how === 'done' ? (e.n === 3 ? 'best' : 'done') : e.how); raw = { n: String(e.n ?? 0) }; cls = e.how === 'start' ? 'bad' : e.n === 3 ? 'good' : ''; break;
       case 'feast': key = 'ev_fst_' + (e.how === 'start' ? 'start' : e.n === 4 ? 'best' : 'done'); raw = { n: String(e.n ?? 0) }; cls = e.n === 4 ? 'good' : ''; break;
@@ -951,6 +960,9 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'aftermath': return e.how === 'parade' ? 'triumph' : 'notify';
     case 'warAim': return e.how === 'won' ? 'triumph' : e.how === 'set' ? 'notify' : null;
     case 'guest': return e.how === 'start' ? 'notify' : null;
+    case 'rat': return e.how === 'start' ? 'notify' : e.n === 3 ? 'triumph' : null;
+    case 'fake': return e.how === 'start' ? 'notify' : e.n === 5 ? 'triumph' : null;
+    case 'band': return e.how === 'start' ? 'notify' : e.n === 3 ? 'triumph' : null;
     case 'blaze': return e.how === 'start' ? 'alarm' : e.n === 3 ? 'triumph' : null;
     case 'outage': return e.how === 'start' ? 'alarm' : e.n === 3 ? 'triumph' : null;
     case 'feast': return e.how === 'start' ? 'notify' : e.n === 4 ? 'triumph' : null;
@@ -1397,6 +1409,7 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
     if (i >= 0) { openCity = i; win = 'cities'; audio.play('click'); }
   }
   view.selectedCountry = o === 0xffff ? -1 : o;
+  foldForLand();
   view.invalidate();
   render();
   if (o !== 0xffff) keepInSight(sy);
@@ -1796,7 +1809,7 @@ function act(a: string, v: number) {
     case 'noteOk': tickOff(log, v); break;
     case 'noteAll': tickOff(log); break;
     case 'rankPick': rankOpen = false; act('pick', v); break;
-    case 'pick': view.selectedCountry = v; view.invalidate(); showPick(v); break;
+    case 'pick': view.selectedCountry = v; foldForLand(); view.invalidate(); showPick(v); break;
     case 'auto': {
       const on = !s.armies.filter((a) => selected.has(a.id)).every((a) => a.auto);
       applyCommand(s, p, { t: 'auto', ids: [...selected], on });
@@ -1838,6 +1851,9 @@ function checkTips() {
 const TIP_COUNT = 9;
 const MIN_RECRUIT_UI = 2000;
 
+/** Handy: Unter einer offenen Karte wäre das angetippte Land nicht zu sehen, also wartet die Karte als Zeile. */
+function foldForLand() { if (started && view.selectedCountry >= 0 && matchMedia('(max-width:640px)').matches) deck.postpone(); }
+
 /** Offene Entscheidung des Reichs: zwei Knöpfe, die erste Wahl kann Gold kosten. */
 function dilemmaCard(): string {
   const d = s.dilemma!;
@@ -1875,7 +1891,7 @@ function openCards(): Card[] {
     const yes = o.kind === 'alliance' ? 'ally' : o.kind === 'vassal' ? 'submit' : o.kind === 'tribute' ? 'payTribute' : 'accept';
     const deal = o.kind === 'peace' && s.cities ? offeredDeal(s, o.from) : null, more = !!deal && deal.by === s.player && canAskMore(s, o.from, deal.list);
     const no = o.kind === 'alliance' ? 'allyNo' : o.kind === 'tribute' ? 'refuseTribute' : 'reject';
-    return `<div class="offer envoy ${o.kind === 'vassal' || o.kind === 'tribute' ? 'threat' : ''}" role="dialog">${topicHtml('of_' + o.kind)}<b class="from">${flagHtml(s.countries[o.from], 'huge')}${esc(name(o.from))}</b><p>${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}</p>${o.kind === 'peace' && s.cities ? offerMap(winCtx(), o.from) : ''}<button data-a="${yes}" aria-pressed="true" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button>${more ? `<button data-a="harvest" data-v="${o.from}" title="${esc(t('ofMoreTip'))}">${icon('Star')}${esc(t('ofMore'))}</button>` : ''}<button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`;
+    return `<div class="offer envoy ${o.kind === 'vassal' || o.kind === 'tribute' ? 'threat' : ''}" role="dialog">${topicHtml('of_' + o.kind)}<b class="from">${flagHtml(s.countries[o.from], 'huge')}${esc(name(o.from))}</b><p>${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}</p>${o.kind === 'peace' && s.cities ? offerStand(winCtx(), o.from) + offerMap(winCtx(), o.from) : ''}<button data-a="${yes}" aria-pressed="true" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button>${more ? `<button data-a="harvest" data-v="${o.from}" title="${esc(t('ofMoreTip'))}">${icon('Star')}${esc(t('ofMore'))}</button>` : ''}<button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`;
   }, t(o.kind === 'peace' ? 'cardPeace' : o.kind === 'alliance' ? 'cardAlly' : 'cardThreat', { c: name(o.from) }));
   if (s.yieldAsk && atWar(s, s.player, s.yieldAsk.from)) add(true, 'yieldAsk', true, () => {
     const q = s.yieldAsk!, btn = (yes: boolean) => esc(JSON.stringify({ t: 'answerYield', yes }));
@@ -1905,6 +1921,9 @@ function openCards(): Card[] {
   add(ferryOpen(s), 'ferry', idle, () => ferryCard(winCtx()));
   add(perilOpen(s), 'peril', idle, () => perilCard(winCtx()));
   add(wedgeOpen(s), 'wedge', roomy, () => wedgeCard(winCtx()));
+  add(ratOpen(s), 'rat', idle, () => ratCard(winCtx()));
+  add(fakeOpen(s), 'fake', idle, () => fakeCard(winCtx()));
+  add(bandOpen(s), 'band', idle, () => bandCard(winCtx()));
   add(blazeOpen(s), 'blaze', idle, () => blazeCard(winCtx()));
   add(outageOpen(s), 'outage', idle, () => outageCard(winCtx()));
   add(feastOpen(s), 'feast', idle, () => feastCard(winCtx()));
@@ -2049,7 +2068,7 @@ function render() {
     if (side || card || strip) parts.push(`<div class="right">${card}${strip}${side ? `<div class="side">${side}</div>` : ''}</div>`);
     if (rankOpen) parts.push(rankPanel());
     // Ein Tipp hat Zeit: Er wartet, solange eine Entscheidung offen ist, denn am Handy verdeckte er sie; ebenso die angetippte Armee oder das Land
-    if (tipOpen && !introOpen && !gameOver && !pile.card && !pile.strip && !((selected.size || view.selectedCountry >= 0) && matchMedia('(max-width:640px)').matches)) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row">${tipWin ? `<button data-a="tipGo">${icon(W_ICON[tipWin] as keyof typeof ICONS)}${esc(t('tipShow'))}</button>` : ''}<button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
+    if (tipOpen && !introOpen && !gameOver && !s.exile && !pile.card && !pile.strip && !((selected.size || view.selectedCountry >= 0) && matchMedia('(max-width:640px)').matches)) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row">${tipWin ? `<button data-a="tipGo">${icon(W_ICON[tipWin] as keyof typeof ICONS)}${esc(t('tipShow'))}</button>` : ''}<button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
     if (view.mode === 'diplomacy' && s.player >= 0) parts.push(diploLegend());
     else if (view.mode !== 'political' && view.mode !== 'diplomacy') parts.push(mapLegend());
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
@@ -2236,9 +2255,9 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'pactSwap': case 'joint': // eigene Zeile, damit sich gleichzeitige Änderungen nicht in die Quere kommen
-    case 'proxy': case 'corridor': case 'coal': case 'finale': case 'guest': case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'speech': case 'showdown': case 'cold': case 'loom': case 'feud': case 'ferry': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
+    case 'proxy': case 'corridor': case 'coal': case 'finale': case 'guest': case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'speech': case 'showdown': case 'cold': case 'loom': case 'feud': case 'ferry': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
+    case 'pactSwap': case 'joint': // eigene Zeile, damit sich gleichzeitige Änderungen nicht in die Quere kommen
     case 'victory': return true;
     case 'worldEvent': return e.on;
     default: return false;

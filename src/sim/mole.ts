@@ -3,7 +3,7 @@
 // die vier genau in Hälften, das dritte trennt nur eine Person ab. Auswahl ohne Zufallsstrom, damit die übrige Welt unverändert bleibt.
 
 import { addRelation, allied, relation } from './diplomacy';
-import { idle, jitter, quiet } from './pace';
+import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { GameState, MoleClue, MoleRole } from './types';
 
@@ -31,6 +31,7 @@ export function openMole(s: GameState, by: number): void {
   const [a, b] = [0, 1, 2].filter((x) => x !== odd);
   const looks = [0, 1, 2, 3].map((i) => { const j = i ^ ((seed >>> 16) & 3); return ((j & 1) << a) | ((j >> 1) << b) | (((i === lone ? 1 : 0) ^ flip) << odd); });
   s.mole = { by, who: (seed >>> 20) % 4, looks, roles: looks.map((_, i) => MOLE_ROLES[(from + i * step) % MOLE_ROLES.length]), asked: [], until: s.day + MOLE_DAYS };
+  began(s);
   s.events.push({ type: 'mole', how: 'start', by });
 }
 export function moleAsk(s: GameState, x: MoleClue): boolean {
@@ -68,7 +69,7 @@ export function moleStep(s: GameState): void {
   const p = s.player;
   if (s.mole && (!moleOpen(s) || !s.countries[s.mole.by]?.alive)) { delete s.mole; return; }
   if (s.mole) { if (s.day > s.mole.until) moleSkip(s); return; }
-  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.moleNext ?? MOLE_FIRST) || !quiet(s) || !idle(s) || s.dilemma || s.summit || s.showdown || s.speech) return;
+  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.moleNext ?? MOLE_FIRST) || !adventure(s) || s.dilemma || s.summit || s.showdown || s.speech) return;
   const by = moleFoe(s);
   if (by >= 0) openMole(s, by);
 }

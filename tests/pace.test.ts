@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, tick } from '../src/sim';
-import { ASK_GAPS, quiet } from '../src/sim/pace';
+import { ADV_GAPS, ASK_GAPS, quiet } from '../src/sim/pace';
 
 const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
 it('Forderungen, Machtproben, Affären und Entscheidungen halten Abstand zueinander', () => {
@@ -31,3 +31,15 @@ it('Der Spieler stellt ein, wie oft er gefragt wird', () => {
   delete s.settings.asks;
   expect(quiet(s)).toBe(true);
 });
+
+it('Kleine Abenteuer kommen im Frieden regelmäßig und halten Abstand', () => {
+  const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 8), p = (s.player = s.countries.findIndex((c) => c.tag === 'CAN')), KINDS = ['kick', 'feast', 'outage', 'blaze', 'band', 'fake', 'rat', 'mole'], days: number[] = [], seen = new Set<string>();
+  while (s.day < 560) {
+    tick(s);
+    for (const e of s.events) if (KINDS.includes(e.type) && 'how' in e && e.how === 'start') { days.push(s.day); seen.add(e.type); }
+    if (s.dilemma) applyCommand(s, p, { t: 'dilemma', opt: 1 });
+    if (s.showdown) applyCommand(s, p, { t: 'showdown', act: 'yield' });
+  }
+  expect(days.length).toBeGreaterThanOrEqual(4); expect(seen.size).toBeGreaterThanOrEqual(4); expect(days[0]).toBeLessThan(160);
+  for (let i = 1; i < days.length; i++) expect(days[i] - days[i - 1]).toBeGreaterThanOrEqual(ADV_GAPS[1]);
+}, 60000);
