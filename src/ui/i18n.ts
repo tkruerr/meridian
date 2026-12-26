@@ -415,11 +415,11 @@ export const t = (k: string, o?: Record<string, unknown>): string => {
   if (LONG.test(x)) x = longDays(x);
   return o && i18next.language !== 'en' ? withArticles(x) : x;
 };
-/** „268 Tage“ kann sich niemand vorstellen: Ab vier Monaten nennt der Text Monate oder Jahre. „50 von 365 Tagen“ bleibt, damit beide Zahlen dieselbe Einheit haben. */
+/** „268 Tage“ kann sich niemand vorstellen: Ab drei Monaten nennt der Text Monate oder Jahre. „50 von 365 Tagen“ bleibt, damit beide Zahlen dieselbe Einheit haben. */
 const LONG = /\d\d[ \u00a0](?:Tage|days)/;
 export const longDays = (x: string): string => x.replace(/(\d[ \u00a0]?(?:von|bis|of|to|\/|–)[ \u00a0])?([−+-]?)(\d[\d.,]*)[ \u00a0](Tagen?|days)(?![\wäöüß])/g, (all, pair: string | undefined, sign: string, num: string, unit: string) => {
   const n = /^\d+$|^\d{1,3}([.,]\d{3})+$/.test(num) ? Number(num.replace(/[.,]/g, '')) : 0;
-  return pair || n < 120 ? all : sign + span(n, unit === 'Tagen');
+  return pair || n < 90 ? all : sign + span(n, unit === 'Tagen');
 });
 /** Prozentzeichen hinter einer Zahl: im Deutschen mit festem Abstand, im Englischen ohne. */
 export const percent = (): string => (i18next.language === 'en' ? '%' : '\u00a0%');
