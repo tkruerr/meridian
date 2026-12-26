@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-kronendieb",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Die gestohlene Krone: ein Fall in vier Kapiteln",
+      "en": "The stolen crown: a case in four chapters"
+    },
+    "text": {
+      "de": "Die alte Landeskrone ist weg! Über mehrere Wochen suchst du Spuren im Museum, im Schlossgarten und am Bahnhof. Heiß und kalt verraten dir, ob du nah dran bist. Am Ende warten zwölf Leute mit Hut am Bahnsteig, und nur zu einem passen alle Spuren.",
+      "en": "The old crown is gone! Over several weeks you look for clues in the museum, the palace garden and the station. Hot and cold tell you whether you are close. In the end twelve people with hats are waiting on the platform, and all the clues fit only one of them."
+    }
+  },
+  {
     "id": "2026-12-26-pfannkuchen",
     "date": "2026-12-26",
     "image": "dawn",
