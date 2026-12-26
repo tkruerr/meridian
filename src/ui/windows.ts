@@ -28,7 +28,7 @@ import {
   airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
   lobbyCost, mineBlock, mineCost, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, pactBlock, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type UnitKind, lobbyCounsel, strideFor, voteCounsel,
-} from '../sim';
+  techCounsel } from '../sim';
 import { forgeHtml } from './forge';
 import { standingHtml } from './standing';
 import { PAGE_ICON, pickPage, type Paged, type PageId } from './pages';
@@ -115,6 +115,9 @@ function research(c: WinCtx): Paged {
   const head = cur
     ? `<div class="now pic">${techHtml(cur.id)}<b>${c.icon('FlaskConical')}${esc(t('resNow', { tech: t('tech_' + cur.id) }))}</b><span class="hint">${esc(t('resLeft', { n: Math.max(1, Math.ceil(cur.left / rate)) }))}</span>${bar(1 - cur.left / cur.total)}</div>`
     : hint(c, t('resNone'), 'warn');
+  // Empfehlung mit einem Klick: Wer neu ist, muss nicht erst alle Technologien lesen
+  const best = techCounsel(s);
+  const advice = best ? `<div class="now pic advice">${techHtml(best.id)}<small>${esc(t(cur ? 'resThen' : 'resBest'))}</small><b>${esc(t('tech_' + best.id))}</b><span class="hint">${esc(`${fxText(best.fx)} · ${t(best.steps > 1 ? 'resPath' : 'resDays', { n: best.days, k: best.steps })}`)}</span>${cmdBtn(c, `${c.icon('FlaskConical')}${esc(t(cur ? 'resAdd' : 'resGo'))}`, { t: 'research', id: best.id, after: true })}</div>` : '';
   const next = (k.resQueue ?? []).filter((x) => x !== cur?.id);
   const budget = `<div class="row budget"><span class="lbl">${esc(t('resBudget'))}</span>${RES_BUDGET.map((_, i) => cmdBtn(c, esc(t('rb_' + i)).replace(/ \((.*)\)$/, ' <small>$1</small>'), { t: 'resBudget', level: i }, '', '', '', (k.resBudget ?? 0) === i)).join('')}</div>`;
   const ins = insightProgress(s, p);
@@ -128,7 +131,7 @@ function research(c: WinCtx): Paged {
     const tip = [x.need.length && !open ? t('wb_tech', { tech: x.need.filter((n) => !hasTech(s, p, n)).map((n) => t('tech_' + n)).join(', ') }) : '', t('resKnown', { n: known })].filter(Boolean).join(' · ');
     return `<button class="tech ${state}" ${done ? 'disabled' : ''} data-cmd="${esc(JSON.stringify({ t: 'research', id: x.id }))}" title="${esc(tip)}">${techHtml(x.id)}${done ? '<i class="ok">✓</i>' : ''}<b>${esc(t('tech_' + x.id))}</b><span>${esc(what)}</span><em>${esc(done ? t('resDone') : t('resDays', { n: days }))}</em>${done ? '' : `<i class="spark ${lit ? 'lit' : ''}">${c.icon('Lightbulb')}${esc(lit ? t('inLit') : `${t('in_' + x.id, { n: ins[x.id].goal })} (${ins[x.id].have}/${ins[x.id].goal})`)}</i>`}</button>`;
   }).join('')}</section>`).join('');
-  return { top: '', pages: { tree: `${head}${next.length ? hint(c, t('resQueue', { list: next.map((x) => t('tech_' + x)).join(', ') })) : ''}<p class="hint">${esc(t('resRate', { v: c.fmt(rate) }))}</p>${budget}${hint(c, t('inHint', { n: Math.round(INSIGHT_SHARE * 100) }))}<div class="tree">${cols}</div>${hint(c, t('resHint'))}`, feats: spaceHtml(c) + polarHtml(c) } };
+  return { top: '', pages: { tree: `${head}${advice}${next.length ? hint(c, t('resQueue', { list: next.map((x) => t('tech_' + x)).join(', ') })) : ''}<p class="hint">${esc(t('resRate', { v: c.fmt(rate) }))}</p>${budget}${hint(c, t('inHint', { n: Math.round(INSIGHT_SHARE * 100) }))}<div class="tree">${cols}</div>${hint(c, t('resHint'))}`, feats: spaceHtml(c) + polarHtml(c) } };
 }
 
 // ---------- Städte ----------
