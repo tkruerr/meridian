@@ -64,6 +64,7 @@ import { restButton, restSituation } from './ui/rest';
 import { convoyCard, convoySituation } from './ui/convoy';
 import { wedgeCard, wedgeSituation } from './ui/wedge';
 import { loomCard } from './ui/loom';
+import { feudCard, feudSituation } from './ui/feud';
 import { chanceCard } from './ui/chance';
 import { vassalPanel } from './ui/vassal';
 import { summitButton, summitCard } from './ui/summit';
@@ -98,7 +99,7 @@ import {
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
   type Command, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
-  dayDef, dayId, daySeed, isDay, chanceOpen, guestOpen, CASES, WEST, crisisOpen, loomFoe, speechOpen, frostOpen, perilOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge,
+  dayDef, dayId, daySeed, isDay, chanceOpen, guestOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, speechOpen, frostOpen, perilOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge,
 } from './sim';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
@@ -544,6 +545,7 @@ function handleEvents(evs: GameEvent[]) {
   const pauseWhy = p < 0 || speed === 0 ? '' :
     pauseOn.war && declaredOnUs ? 'ev_autoPause' :
     pauseOn.war && evs.some((e) => e.type === 'massing' && e.on && e.to === p) ? 'ev_autoPause_massing' :
+    pauseOn.war && evs.some((e) => e.type === 'feud' && e.how === 'start') ? 'ev_autoPause_feud' :
     pauseOn.war && evs.some((e) => e.type === 'plot' && e.what === 'start') ? 'ev_autoPause_plot' :
     pauseOn.capital && evs.some((e) => e.type === 'capital' && e.country === p) ? 'ev_autoPause_capital' :
     pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer' || e.type === 'tributeDemand' || e.type === 'pleaAsk' || e.type === 'yieldAsk' || e.type === 'leagueAsk' || (e.type === 'woo' && e.phase !== 'gone') || (e.type === 'ultimatum' && e.phase === 'sent')) && e.to === p) ? 'ev_autoPause_offer' :
@@ -555,7 +557,7 @@ function handleEvents(evs: GameEvent[]) {
   if (pauseWhy === 'ev_autoPause_dilemma') dilemmaPaused = true;
   // Hält das Spiel wegen einer Karte an, liegt sie oben; die bisherige wartet darunter
   if (autoPause) for (const e of evs) {
-    const id = e.type === 'dilemma' ? `dilemma:${e.kind}` : e.type === 'saga' && e.how === 'scene' ? 'saga' : (e.type === 'showdown' || e.type === 'need' || e.type === 'clash' || e.type === 'speech') && e.how === 'start' ? e.type : e.type === 'plot' && e.what === 'start' ? 'plot' : e.type === 'finale' && (e.how === 'open' || e.how === 'twist') ? 'finale' : '';
+    const id = e.type === 'dilemma' ? `dilemma:${e.kind}` : e.type === 'saga' && e.how === 'scene' ? 'saga' : (e.type === 'showdown' || e.type === 'feud' || e.type === 'need' || e.type === 'clash' || e.type === 'speech') && e.how === 'start' ? e.type : e.type === 'plot' && e.what === 'start' ? 'plot' : e.type === 'finale' && (e.how === 'open' || e.how === 'twist') ? 'finale' : '';
     if (id) deck.show(id, performance.now());
   }
   // Angehalten für eine Karte, die nur ohne Auswahl erscheint: Auswahl aufheben, sonst steht das Spiel ohne Grund
@@ -637,6 +639,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'wedge': key = 'ev_wd_' + e.how + (e.how === 'out' || e.how === 'fail' ? '_' + e.by : ''); ids = { c: e.foe, h: e.lead }; cls = e.how === 'out' ? 'good' : e.how === 'fail' ? 'bad' : ''; break;
       case 'pinch': key = 'ev_pi_' + e.how; ids = { c: e.by }; cls = e.how === 'start' ? 'bad' : e.how === 'over' || e.how === 'off' ? 'good' : ''; break;
       case 'peril': key = 'ev_pe_' + e.how; ids = { c: e.foe }; raw = { city: `city:${e.city}` }; cls = e.how === 'start' ? 'bad' : ''; break;
+      case 'feud': key = 'ev_fe_' + e.how; ids = { c: e.foe, ...(e.by === undefined ? {} : { h: e.by }) }; cls = e.how === 'start' || e.how === 'war' || e.how === 'lure' ? 'bad' : 'good'; break;
       case 'loom': key = 'ev_lo_' + e.act; ids = { c: e.on }; cls = 'good'; break;
       case 'drill': key = `ev_dr_${e.how}`; keys = { what: 'dr_' + e.id }; cls = e.how === 'done' ? 'good' : e.how === 'stop' ? 'bad' : ''; break;
       case 'summit': key = 'ev_su_' + e.how; ids = { c: e.on }; cls = e.how === 'fail' ? 'bad' : e.how === 'start' || e.how === 'leave' ? '' : 'good'; break;
@@ -817,6 +820,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'allianceFormed': return e.a === p || e.b === p ? 'peace' : null;
     case 'callToArms': return e.against === p ? 'war' : null;
     case 'coalition': return e.against === p ? 'alarm' : null;
+    case 'feud': return e.how === 'start' || e.how === 'lure' ? 'alarm' : e.how === 'war' ? null : e.how === 'stood' ? 'triumph' : 'notify';
     case 'massing': return e.to === p ? (e.on ? 'alarm' : 'notify') : null;
     case 'vassalized': return e.overlord === p ? 'triumph' : e.vassal === p ? 'alarm' : null;
     case 'annexed': return e.overlord === p ? 'triumph' : null;
@@ -1782,6 +1786,7 @@ function openCards(): Card[] {
   add(pinchOpen(s), 'pinch', idle, () => pinchCard(winCtx()));
   add(squeezeAsk(s), 'squeeze', idle, () => squeezeCard(winCtx()));
   add(crisisOpen(s), 'crisis', idle, () => crisisCard(winCtx()));
+  add(feudOpen(s), 'feud', roomy, () => feudCard(winCtx()));
   add(loomFoe(s) >= 0, 'loom', roomy, () => loomCard(winCtx()));
   add(summitOpen(s), 'summit', roomy, () => summitCard(winCtx()));
   add(chanceOpen(s), 'chance', roomy, () => chanceCard(winCtx()));
@@ -1805,7 +1810,7 @@ function waitTitle(c: Card, now: number): string {
 /** Karten ohne eigenes Ereignis, die beim ersten Erscheinen als Szene laufen: wer berichtet und, wo die Karte kein breites Bild hat, die Kulisse. */
 const CARD_FILM: Record<string, ['emil' | 'otto' | 'mara', Shot?]> = {
   cabinet: ['mara'], affair: ['mara'], firm: ['emil'], squeeze: ['emil'], answer: ['mara'], aftermath: ['otto'], race: ['mara'], road: ['mara'], mate: ['emil'], fallen: ['otto'],
-  career: ['otto', { k: 'topic', kind: 'medal' }], lore: ['otto'], opening: ['mara'], crisis: ['emil'], loom: ['emil'], lost: ['mara'], space: ['mara'], polar: ['mara'],
+  career: ['otto', { k: 'topic', kind: 'medal' }], lore: ['otto'], opening: ['mara'], crisis: ['emil'], loom: ['emil'], feud: ['emil'], lost: ['mara'], space: ['mara'], polar: ['mara'],
   peril: ['otto', { k: 'scene', kind: 'fort' }], capture: ['otto', { k: 'scene', kind: 'land' }],
 };
 /** Karten, bei denen ein fremder Staatschef anruft. */
@@ -2055,7 +2060,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'corridor': case 'coal': case 'finale': case 'guest': case 'speech': case 'showdown': case 'cold': case 'loom': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
+    case 'corridor': case 'coal': case 'finale': case 'guest': case 'speech': case 'showdown': case 'cold': case 'loom': case 'feud': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;
@@ -2500,7 +2505,7 @@ function warMoves(): { guard: Move | null; strike: Move | null } {
 
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number; raise?: number; fix?: Command[]; deal?: number; look?: number }[] = [...sagaSituation(winCtx()), ...finaleSituation(winCtx()), ...goalSituation(winCtx()), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
+  const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number; raise?: number; fix?: Command[]; deal?: number; look?: number }[] = [...sagaSituation(winCtx()), ...finaleSituation(winCtx()), ...goalSituation(winCtx()), ...warAimSituation(winCtx()), ...feudSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   const short = shortArmies(s);
   if (short) items.push({ cls: 'bad', text: t(short === 1 ? 'sit_short1' : 'sit_shortN', { n: short, foe: fmt(foeMen(s)), own: fmt(s.stats[p].armyStrength) }), raise: short });

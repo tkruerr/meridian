@@ -62,6 +62,7 @@ export function deedOf(s: GameState, c: Command): Deed | null {
     case 'wedge': return c.act === 'rumor' ? ['sly', 3] : c.act === 'blow' ? ['iron', 2] : c.act === 'buy' ? ['friend', 1] : null;
     case 'pinch': return c.act === 'back' ? ['iron', 2] : c.act === 'yield' ? ['kind', 1] : null;
     case 'peril': return c.act === 'clear' ? ['kind', 1] : c.act === 'watch' ? ['iron', 1] : null;
+    case 'feud': return c.act === 'calm' ? ['kind', 1] : c.act === 'none' ? null : ['iron', 1];
     case 'loom': return c.act === 'show' ? ['iron', 1.5] : c.act === 'buy' ? ['kind', 1] : null;
     case 'ring': return c.act === 'strike' ? ['sly', 2] : null;
     case 'polar': return c.act === 'treaty' ? ['friend', 3] : c.act === 'station' ? ['builder', 2] : c.act === 'mine' ? ['iron', 1] : null;

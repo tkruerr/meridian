@@ -16,6 +16,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'demand': return e.how === 'new';
     case 'speech': case 'showdown': case 'need': case 'plot': case 'clash': return ('how' in e ? e.how : e.what) === 'start';
     case 'chance': return e.how === 'open';
+    case 'feud': return e.how === 'start';
     case 'massing': return e.on && e.to === p; // Karte zum Aufmarsch (loom.ts)
     case 'squeeze': return e.how === 'hit' || e.how === 'leak';
     case 'bubble': return e.how === 'start' || e.how === 'sign';
