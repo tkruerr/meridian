@@ -12,7 +12,8 @@ import { SILENCE, type Scene } from './ambience';
 
 export type Sfx =
   | 'click' | 'select' | 'move' | 'recruit' | 'war' | 'battle' | 'peace'
-  | 'triumph' | 'alarm' | 'notify' | 'loss' | 'deny';
+  | 'triumph' | 'alarm' | 'notify' | 'loss' | 'deny'
+  | 'jet' | 'flash' | 'ring' | 'cheer' | 'boo' | 'curtain' | 'voice'; // Zwischensequenzen (cinema.ts)
 export type Mood = 'peace' | 'war';
 
 export interface AudioSettings {
@@ -46,6 +47,7 @@ export function parseSettings(raw: string | null): AudioSettings {
 export const SFX_GAP: Record<Sfx, number> = {
   click: 40, select: 60, move: 120, recruit: 200, war: 600, battle: 700, peace: 600,
   triumph: 800, alarm: 800, notify: 500, loss: 500, deny: 300,
+  jet: 2000, flash: 150, ring: 700, cheer: 600, boo: 600, curtain: 400, voice: 60,
 };
 
 /** Akkordfolgen als MIDI-Noten. */
@@ -221,6 +223,13 @@ class AudioEngine {
       case 'notify': this.tone(n(81), t, 0.5, 0.07, 'sine', this.sfx, 0, 0.005, 0.5); this.tone(n(88), t + 0.12, 0.7, 0.06, 'sine', this.sfx, 0, 0.005, 0.5); break;
       case 'loss': this.tone(n(57), t, 0.6, 0.09, 'triangle', this.sfx, n(52), 0.01, 0.4); break;
       case 'deny': this.tone(180, t, 0.12, 0.08, 'square', this.lowpass(900, t, 0.15)); this.tone(150, t + 0.1, 0.15, 0.08, 'square', this.lowpass(900, t + 0.1, 0.2)); break;
+      case 'jet': this.hiss(t, 3.2, 0.34, 'lowpass', 520, 0.5, this.sfx, 0.4); this.hiss(t, 2.4, 0.08, 'bandpass', 2600, 2, this.sfx, 0.3); break;
+      case 'flash': this.hiss(t, 0.05, 0.12, 'highpass', 4200, 0.7); this.hiss(t + 0.07, 0.07, 0.09, 'highpass', 3000, 0.7); break;
+      case 'ring': for (let i = 0; i < 9; i++) this.tone(i % 2 ? 1180 : 960, t + i * 0.055, 0.07, 0.06, 'triangle', this.sfx, 0, 0.004, 0.2); break;
+      case 'cheer': this.hiss(t, 2.6, 0.3, 'bandpass', 1500, 0.5, this.sfx, 0.5); this.hiss(t + 0.15, 2.2, 0.2, 'bandpass', 900, 0.8, this.sfx, 0.5); for (let i = 0; i < 26; i++) this.hiss(t + Math.random() * 1.8, 0.04, 0.09, 'bandpass', 1500 + Math.random() * 1600, 1.6, this.sfx, 0.25); break;
+      case 'boo': for (const m of [45, 46.4, 48]) this.tone(n(m), t, 1.5, 0.05, 'sawtooth', this.lowpass(420, t, 1.6), n(m - 3), 0.25, 0.5); this.hiss(t, 1.4, 0.1, 'bandpass', 420, 1, this.sfx, 0.4); break;
+      case 'curtain': this.drum(t, 0.5, 62); for (const m of [50, 57, 62]) this.tone(n(m), t + 0.03, 2.4, 0.05, 'triangle', this.sfx, 0, 0.3, 0.6); break;
+      case 'voice': this.tone(150 + Math.random() * 40, t, 0.05, 0.022, 'triangle', this.sfx, 120, 0.005); break;
     }
   }
 

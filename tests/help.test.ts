@@ -1,7 +1,7 @@
 // Spielhilfe und Einführung: vollständig in beiden Sprachen, findbar, jeder Schritt lässt sich schaffen.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { COACH_STEPS, COACH_WAYS, coachNext, type CoachView } from '../src/ui/coach';
-import { HELP, findHelp, helpIndex, linkTerms, TERMS, WIN_TOPIC } from '../src/ui/help';
+import { HELP, findHelp, forTouch, helpIndex, linkTerms, TERMS, WIN_TOPIC } from '../src/ui/help';
 import { initI18n, setLang, t } from '../src/ui/i18n';
 import { deHelp, enHelp } from '../src/ui/i18n-help';
 import { PAGE_WIN } from '../src/ui/pages';
@@ -22,6 +22,11 @@ describe('Spielhilfe', () => {
     for (const l of ['de', 'en'] as const) { setLang(l); for (const k of Object.keys(TERMS)) expect(t(k), k).not.toBe(k); }
     setLang('de');
     expect(Object.keys(deHelp).sort()).toEqual(Object.keys(enHelp).sort());
+  });
+  it('spricht am Handy vom Tippen', () => {
+    expect(forTouch('Klick ruhig auf etwas')).toBe('Tipp ruhig auf etwas');
+    expect(forTouch('erledigst du mit einem Klick.')).toBe('erledigst du mit einem Klick.');
+    for (const x of HELP) for (const y of [...x.en.slice(1, 3), ...x.de.slice(1, 3)].flat()) expect(forTouch(y as string), x.id).not.toMatch(/\bClick\b|\bKlick (auf|oben|ruhig)/);
   });
   it('findet Themen mit Alltagswörtern', () => {
     expect(ids('Geld')[0]).toBe('gold');

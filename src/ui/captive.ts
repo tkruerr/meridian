@@ -15,7 +15,7 @@ export function captiveCard(c: WinCtx): string {
     const no = captiveBlock(s, a);
     return `<button data-cmd="${esc(JSON.stringify({ t: 'captive', act: a }))}" ${no ? 'disabled' : ''}>${c.icon(ICON[a])}<span>${esc(t('gf_' + a, n))}<small>${esc(t(no === 'gold' ? 'pe_no_gold' : no === 'poor' ? 'gf_poor' : `gf_${a}_s`, n))}</small></span></button>`;
   }).join('');
-  return `<div class="offer waraim career captive" role="dialog"><div class="genline">${portraitHtml(g.name, g.trait, lvl)}<span><b>${esc(t('gf_' + side, n))}</b><small>${esc(`${talents(g)}, ${t('genLevel', { n: lvl })}`)}</small></span></div><p>${esc(t(`gf_${side}_t`, n))}</p><button class="link" data-a="pick" data-v="${x.land}">${flag(c, x.land)}${esc(c.name(x.land))}</button><div class="aims">${btns}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'captive', act: 'wait' }))}">${esc(t('gf_wait'))}</button></div>`;
+  return `<div class="offer waraim career captive" role="dialog"><div class="genline">${portraitHtml(g.name, g.trait, lvl)}<span><b>${esc(t('gf_' + side, n))}</b><small>${esc(`${talents(g)}, ${t('genLevel', { n: lvl })}`)}</small></span></div><p>${esc(t(`gf_${side}_t`, n))}</p><button class="link" data-a="pick" data-v="${x.land}">${flag(c, x.land)}${esc(c.name(x.land))}</button><div class="aims">${btns}</div><button class="link" data-a="film" data-v="6">${esc(t('fm_watch'))}</button><button class="link" data-cmd="${esc(JSON.stringify({ t: 'captive', act: 'wait' }))}">${esc(t('gf_wait'))}</button></div>`;
 }
 /** Gefangene in der Liste der Generäle; eine vertagte Entscheidung lässt sich dort wieder aufnehmen. */
 export function captiveRows(c: WinCtx): string {
