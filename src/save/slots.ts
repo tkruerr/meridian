@@ -16,10 +16,11 @@ export async function saveToSlot(store: SaveStore, id: string, s: GameState, nam
 }
 
 /** Schreibt in den ältesten der Autosave-Slots auto-1 … auto-N. */
-export async function autosave(store: SaveStore, s: GameState, slots = AUTOSAVE_SLOTS) {
+export async function autosave(store: SaveStore, s: GameState, slots = AUTOSAVE_SLOTS, before?: () => void) {
   const ids = Array.from({ length: slots }, (_, i) => `auto-${i + 1}`);
   const existing = new Map((await store.list()).filter((e) => e.kind === 'auto').map((e) => [e.id, e.savedAt]));
   const target = ids.find((id) => !existing.has(id)) ?? ids.reduce((a, b) => (existing.get(a)! <= existing.get(b)! ? a : b));
+  before?.(); // das Spiel läuft weiter, während die Liste geladen wird: erst jetzt den laufenden Tag abschließen
   return saveToSlot(store, target, s, `Autosave ${target.slice(5)}`, 'auto');
 }
 
