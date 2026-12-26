@@ -1,7 +1,7 @@
 // Texte der Zwischensequenzen (films.ts) und der Reden an die Nation (sim/speech.ts).
 
 export const deFilm = {
-  fm_label: 'Zwischensequenz', fm_skip: 'Überspringen', fm_later: 'Später entscheiden', fm_go: 'Weiter mit Klick oder Leertaste', fm_tap: 'Tippen für weiter', fm_watch: 'Als Szene ansehen', fm_you: 'Du',
+  fm_label: 'Zwischensequenz', fm_skip: 'Überspringen', fm_later: 'Später entscheiden', fm_go: 'Weiter mit Klick oder Leertaste', fm_tap: 'Weiter mit Tippen', fm_watch: 'Als Szene ansehen', fm_you: 'Du',
   films: 'Zwischensequenzen', films_0: 'Aus', films_1: 'Nur zum Mitspielen', films_2: 'Alle', films_t: 'Gipfel, Krisentelefonate, Reden und große Augenblicke als kleine Filme. Sie lassen sich jederzeit überspringen.',
   // Spielstart
   fo_1: 'Die Welt, {{date}}.', fo_2: '{{c}}: {{pop}} Millionen Menschen, Platz {{r}} unter {{n}} Ländern.', fo_3: '{{foe}} beobachtet jeden deiner Schritte.', fo_3n: 'Noch herrscht Ruhe an deinen Grenzen. Das muss nicht so bleiben.', fo_4: 'Ab heute entscheidest du, wie die Geschichte weitergeht.',
