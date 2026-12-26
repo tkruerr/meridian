@@ -17,7 +17,7 @@ import { ASK_ICON, LOOK, TONE_ICON } from './summit';
 export interface Studio { s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
 type Script = Generator<Beat, void>;
 const reel = (g: Script, playable = false): Film => ({ next: () => g.next().value ?? null, playable });
-const SP_ICON: Record<SpeechTone, string> = { fire: 'Flame', truth: 'Scale', hope: 'Star', unity: 'Users' };
+export const SP_ICON: Record<SpeechTone, string> = { fire: 'Flame', truth: 'Scale', hope: 'Star', unity: 'Users' };
 const tail = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '±0');
 
 const land = (s: GameState, c: number) => ({ tag: s.countries[c].tag, color: s.countries[c].color });
@@ -40,6 +40,7 @@ export const openingFilm = (o: Studio): Film => reel((function* (): Script {
 
 // ---------- Gipfel ----------
 export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  if (!o.s().summit) return;
   const s = o.s(), p = s.player, c = s.summit!.with, host = land(s, p), gu = land(s, c), f = face(s, c), who = guest(o, c), style = styleOf(s, c), chap = t('fs_hall', { date: o.date() });
   const table = (mood: number): Shot => ({ k: 'table', host, guest: gu, face: f, mood: Math.max(-1, Math.min(1, (mood - 5) / 45)) });
   const meter = (m: number, d?: number) => ({ label: t('su_mood'), v: m + 15, text: d === undefined ? tail(m) : `${tail(m)} (${tail(d)})`, delta: d });
@@ -83,6 +84,7 @@ export function noteOutcome(e: GameEvent): void { if (e.type === 'summit' || e.t
 
 // ---------- Machtprobe am roten Telefon ----------
 export const phoneFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  if (!o.s().showdown) return;
   const s = o.s(), p = s.player, d0 = s.showdown!, c = d0.foe, foe = land(s, c), f = face(s, c), who = guest(o, c), chap = t('ft_place', { date: o.date() }), inc = s.stats[p].income, third = d0.third >= 0 ? o.name(d0.third) : '';
   const room = (heat: number): Shot => ({ k: 'phone', foe, face: f, heat });
   if (fresh) { yield { shot: room(0), chap, text: t('ft_ring'), sound: 'ring', ms: 2600 }; yield { shot: room(0), chap, who, talk: true, text: t('ft_' + d0.stake, { d: third }) }; }
@@ -113,6 +115,7 @@ export const phoneFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 
 // ---------- Rede an die Nation ----------
 export const speechFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  if (!o.s().speech) return;
   const s = o.s(), p = s.player, q = s.speech!, why = q.why, host = land(s, p), chap = t('sp_place', { city: capital(o, p), date: o.date() }), foe = q.foe >= 0 ? o.name(q.foe) : '';
   const square = (crowd: number): Shot => ({ k: 'podium', host, crowd, war: why !== 'holiday' }), meter = (v: number, d?: number) => ({ label: t('sp_crowd'), v, text: d === undefined ? String(v) : `${v} (${tail(d)})`, delta: d });
   if (fresh) yield { shot: square(q.crowd), chap, title: t('sp_t_' + why), text: t('sp_i_' + why, { c: foe }) };
@@ -130,12 +133,11 @@ export const speechFilm = (o: Studio, fresh: boolean): Film => reel((function* (
     if (outcome === 'great' || outcome === 'good' || outcome === 'flat') yield { shot: square(outcome === 'great' ? 100 : now), chap, title: t('sp_e_' + outcome), text: t(`sp_e_${outcome}_s`, { n: outcome === 'great' ? GREAT_STAB : outcome === 'good' ? GOOD_STAB : FLAT_STAB }), sound: outcome === 'great' ? 'cheer' : undefined };
   }
 })(), true);
-export function toneText(o: Pick2, x: SpeechTone): string {
+export function toneText(o: { s: () => GameState; fmt: (v: number) => string }, x: SpeechTone): string {
   const s = o.s();
   if (speechBlock(s, x)) return t('sp_gold', { v: o.fmt(unityCost(s)) });
   return t(`sp_${x}_s`, x === 'fire' ? { n: o.fmt(fireMen(s)), v: FIRE_THREAT } : x === 'truth' ? { v: TRUTH_STAB } : x === 'hope' ? { v: HOPE_STAB } : { n: UNITY_MOOD, v: o.fmt(unityCost(s)) });
 }
-type Pick2 = { s: () => GameState; fmt: (v: number) => string };
 
 // ---------- Kurze Filme zu großen Augenblicken ----------
 /** Kurzfilm zu einem Ereignis des Spielers, sonst null. */

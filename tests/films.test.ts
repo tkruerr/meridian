@@ -1,0 +1,87 @@
+import { beforeAll, expect, it, vi } from 'vitest';
+import fs from 'node:fs';
+import { buildScenario } from '../src/data/scenario';
+import { applyCommand, createGame, openSpeech, type Command, type GameEvent } from '../src/sim';
+import type { Beat, Film } from '../src/ui/cinema';
+import { noteOutcome, openingFilm, phoneFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { initI18n } from '../src/ui/i18n';
+
+vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
+vi.mock('../src/ui/flags', () => ({ flagHtml: () => '' }));
+const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
+const sc = buildScenario(rd('modern'), rd('modern-extras'));
+beforeAll(() => { initI18n(); });
+
+function set() {
+  const s = createGame(sc, 3), tag = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = tag('DEU'));
+  s.countries[p].treasury = 5000;
+  const run = (c: Command) => { applyCommand(s, p, c); for (const e of s.events.splice(0)) noteOutcome(e); };
+  const o: Studio = { s: () => s, name: (c) => s.countries[c].tag, run, fmt: (v) => String(Math.round(v)), date: () => '1.1.', warScene: () => 'land' };
+  return { s, p, foe: tag('POL'), o, run };
+}
+/** Spielt einen Film durch; wählt bei jeder Frage die Antwort, die pick bestimmt. */
+function play(f: Film, pick: (b: Beat, n: number) => number = () => 0): Beat[] {
+  const out: Beat[] = []; let asks = 0;
+  for (let b = f.next(); b; b = f.next()) {
+    out.push(b);
+    expect(out.length).toBeLessThan(60);
+    for (const x of [b.text, b.title, b.chap, b.hint?.text, ...(b.picks ?? []).flatMap((q) => [q.label, q.sub])]) if (x) { expect(x).not.toMatch(/^[a-z]+_\w+$|\{\{|NaN|undefined/); }
+    if (b.picks) { const l = b.picks.filter((q) => !q.off); l[pick(b, asks++) % l.length].go(); }
+  }
+  return out;
+}
+
+it('Gipfel: drei Runden, dann eine Bitte mit klarem Ausgang', () => {
+  for (const k of [0, 1, 2]) {
+    const { s, foe, o, run } = set();
+    run({ t: 'summit', act: 'invite', target: foe });
+    const l = play(summitFilm(o, true), (_, n) => (n < 3 ? k : 0));
+    expect(l[0].shot.k).toBe('arrival');
+    expect(['deal', 'leave']).toContain(l.at(-1)!.shot.k);
+    expect(s.summit).toBeUndefined();
+  }
+});
+it('Gipfel: Abreisen und Weiterspielen einer begonnenen Runde', () => {
+  const { s, foe, o, run } = set();
+  run({ t: 'summit', act: 'invite', target: foe });
+  const f = summitFilm(o, true); let b = f.next(); while (b && !b.picks) b = f.next();
+  b!.picks![0].go(); // danach auf später gelegt
+  const l = play(summitFilm(o, false), (x) => x.picks!.length - 1);
+  expect(l[0].picks).toBeTruthy();
+  expect(l.at(-1)!.shot.k).toBe('leave');
+  expect(s.summit).toBeUndefined();
+});
+it('Machtprobe: jede Antwort führt zu einem Ende', () => {
+  for (const nerve of [-40, 0, 40]) for (const k of [0, 1, 3]) {
+    const { s, foe, o } = set();
+    s.showdown = { foe, stake: 'border', third: -1, round: 0, nerve, since: s.day, until: s.day + 20 };
+    play(phoneFilm(o, true), () => k);
+    expect(s.showdown).toBeUndefined();
+  }
+});
+it('Rede: drei Teile und ein Ausgang, Schweigen beendet sie', () => {
+  for (const why of ['war', 'defend', 'unrest', 'holiday'] as const) {
+    const { s, foe, o } = set();
+    openSpeech(s, why, foe);
+    const l = play(speechFilm(o, true));
+    expect(l.filter((b) => b.picks !== undefined || b.meter?.delta === undefined).length).toBeGreaterThan(3);
+    expect(l.at(-1)!.title).toBeTruthy();
+    expect(s.speech).toBeUndefined();
+  }
+  const { s, o } = set();
+  openSpeech(s, 'holiday');
+  play(speechFilm(o, false), (b) => b.picks!.length - 1);
+  expect(s.speech).toBeUndefined();
+});
+it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
+  const { s, p, foe, o } = set();
+  const own: GameEvent[] = [{ type: 'war', a: p, b: foe }, { type: 'war', a: foe, b: p }, { type: 'peace', a: foe, b: p }, { type: 'capital', country: foe, by: p }, { type: 'capital', country: p, by: foe }] as GameEvent[];
+  for (const e of own) for (const b of play(shortFilm(o, e)!)) { expect(b.ms).toBeGreaterThan(0); expect(b.ms! - 250).toBeGreaterThan((b.text.length / 52) * 1000); }
+  for (let stage = 0; stage < 4; stage++) play(shortFilm(o, { type: 'space', how: 'first', stage } as GameEvent)!);
+  expect(shortFilm(o, { type: 'war', a: foe, b: s.stats[foe].neighbors.find((n) => n !== p)! })).toBeNull();
+  expect(play(openingFilm(o))).toHaveLength(4);
+});
+it('Ein Film ohne offenen Anlass endet sofort', () => {
+  const { o } = set();
+  expect([summitFilm(o, true).next(), phoneFilm(o, true).next(), speechFilm(o, true).next()]).toEqual([null, null, null]);
+});

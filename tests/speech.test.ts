@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import { buildScenario } from '../src/data/scenario';
+import { applyCommand, createGame, FLAT_STAB, GREAT_STAB, openSpeech, SPEECH_DAYS, SPEECH_PARTS, speechOpen, speechStep, speechTones, speechWish, tick, type Command, type SpeechTone } from '../src/sim';
+import { declareWar } from '../src/sim/actions';
+import { deFilm, enFilm } from '../src/ui/i18n-film';
+
+const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
+const sc = buildScenario(rd('modern'), rd('modern-extras'));
+function game() {
+  const s = createGame(sc, 3), tag = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = tag('DEU'));
+  s.countries[p].treasury = 5000;
+  return { s, p, foe: tag('POL'), k: s.countries[p], run: (c: Command) => applyCommand(s, p, c) };
+}
+describe('Reden an die Nation', () => {
+  it('Wer hört, was die Menge will, reißt das Land mit', () => {
+    for (const why of ['war', 'defend', 'unrest', 'holiday'] as const) {
+      const { s, k, run } = game();
+      openSpeech(s, why); s.events.length = 0; k.stab = 50;
+      for (let i = 0; i < SPEECH_PARTS; i++) {
+        expect(speechTones(s)).toHaveLength(3);
+        expect(speechTones(s)).toContain(speechWish(s));
+        expect(run({ t: 'speech', act: 'say', id: speechWish(s) })).toBe(true);
+      }
+      expect(s.events.some((e) => e.type === 'speech' && e.how === 'great')).toBe(true);
+      expect(k.stab).toBeGreaterThanOrEqual(50 + GREAT_STAB - 3);
+      expect(s.speech).toBeUndefined();
+    }
+  });
+  it('Am Publikum vorbei kostet Stabilität, Wiederholen auch', () => {
+    const { s, k, run } = game();
+    openSpeech(s, 'holiday'); k.stab = 50;
+    let hope = 0;
+    while (s.speech) { const w = speechWish(s), x = speechTones(s).find((q: SpeechTone) => q !== w)!; if (x === 'hope') hope += 2; if (x === 'truth') hope -= 1; run({ t: 'speech', act: 'say', id: x }); }
+    expect(s.events.some((e) => e.type === 'speech' && e.how === 'flat')).toBe(true);
+    expect(k.stab).toBe(50 - FLAT_STAB + hope);
+  });
+  it('Ohne Gold kein Versprechen an alle, und fremde Töne zählen nicht', () => {
+    const { s, k, run } = game();
+    openSpeech(s, 'war');
+    while (!speechTones(s).includes('unity')) s.speech!.until++;
+    k.treasury = 0;
+    expect(run({ t: 'speech', act: 'say', id: 'unity' })).toBe(false);
+    const no = (['fire', 'truth', 'hope', 'unity'] as const).find((x) => !speechTones(s).includes(x))!;
+    expect(run({ t: 'speech', act: 'say', id: no })).toBe(false);
+  });
+  it('Zum Krieg spricht man bald, sonst verfällt die Rede folgenlos', () => {
+    const { s, p, foe, k } = game();
+    s.day = 10;
+    declareWar(s, p, foe);
+    s.day += 3; speechStep(s);
+    expect(s.speech?.why).toBe('war');
+    const was = k.stab;
+    s.day += SPEECH_DAYS + 1; speechStep(s);
+    expect(speechOpen(s)).toBe(false);
+    expect(k.stab).toBe(was);
+    s.day += 1; speechStep(s);
+    expect(s.speech).toBeUndefined(); // nicht gleich noch einmal
+  });
+  it('Ohne Spieler gibt es keine Reden', () => {
+    const s = createGame(sc, 3);
+    for (let i = 0; i < 30; i++) tick(s);
+    expect(s.speech).toBeUndefined();
+  });
+  it('Alle Texte gibt es in beiden Sprachen, mit denselben Platzhaltern', () => {
+    const vars = (x: string) => [...x.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
+    expect(Object.keys(deFilm).sort()).toEqual(Object.keys(enFilm).sort());
+    for (const k of Object.keys(deFilm) as (keyof typeof deFilm)[]) expect([k, vars(enFilm[k])]).toEqual([k, vars(deFilm[k])]);
+  });
+});

@@ -60,7 +60,7 @@ export function playFilm(f: Film, first = false): void {
   if (film) { if (first) queue.unshift(f); else if (queue.length < 2) queue.push(f); return; }
   film = f; back = document.activeElement; hooks.open(); document.body.classList.add('filming'); audio.play('curtain');
   el.setAttribute('aria-label', t('fm_label'));
-  el.innerHTML = `<canvas></canvas><i class="bar"></i><i class="bar low"></i><span class="chap"></span><div class="tools"><button data-f="later">${esc(t('fm_later'))}</button><button data-f="skip">${hooks.icon('FastForward')}${esc(t('fm_skip'))}</button></div><h2></h2><div class="box"></div>`;
+  el.innerHTML = `<canvas></canvas><i class="bar"></i><i class="bar low"></i><span class="chap"></span><div class="tools"><button data-f="later">${esc(t('fm_later'))}</button><button data-f="skip">${hooks.icon('FastForward')}${esc(t('fm_skip'))}</button></div><h2></h2><div class="fbox"></div>`;
   el.hidden = false; size = ''; show(film.next());
   raf ||= requestAnimationFrame(loop);
 }
@@ -77,11 +77,11 @@ function show(b: Beat | null): void {
   q('.chap').textContent = b.chap ?? ''; q('h2').textContent = b.title ?? '';
   q('[data-f="later"]').hidden = !film!.playable; q('[data-f="skip"]').hidden = !!b.picks;
   el.classList.toggle('asking', !!b.picks); el.classList.toggle('silent', !b.text && !b.picks);
-  q('.box').innerHTML = `${b.who ? `<div class="who">${b.who.face ?? ''}${b.who.flag ?? ''}<b>${esc(b.who.name)}</b>${b.who.sub ? `<small>${esc(b.who.sub)}</small>` : ''}</div>` : ''}
+  q('.fbox').innerHTML = `${b.who ? `<div class="who">${b.who.face ?? ''}${b.who.flag ?? ''}<b>${esc(b.who.name)}</b>${b.who.sub ? `<small>${esc(b.who.sub)}</small>` : ''}</div>` : ''}
     <p class="line" aria-live="polite" aria-label="${esc(b.text)}"><span aria-hidden="true"></span><span class="rest" aria-hidden="true"></span></p>
     ${m ? `<div class="mood film-mood"><span>${esc(m.label)}</span><i style="--x:${Math.max(0, Math.min(100, m.v))}%"></i><b class="${m.delta ? (m.delta > 0 ? 'good' : 'bad') : ''}">${esc(m.text)}</b></div>` : ''}
     ${b.hint ? `<div class="whisper">${b.hint.face}<span>${esc(b.hint.text)}</span></div>` : ''}
-    ${b.picks ? `<div class="picks">${b.picks.map((p, i) => `<button data-pick="${i}" class="${p.cls ?? ''}" ${p.off ? 'disabled' : ''}>${hooks.icon(p.icon)}<span><b>${esc(p.label)}</b>${p.sub ? `<small>${esc(p.sub)}</small>` : ''}</span></button>`).join('')}</div>` : b.ms ? '' : `<small class="go">${esc(t(matchMedia('(pointer: coarse)').matches ? 'fm_tap' : 'fm_go'))}</small>`}`;
+    ${b.picks ? `<div class="fpicks">${b.picks.map((p, i) => `<button data-pick="${i}" class="${p.cls ?? ''}" ${p.off ? 'disabled' : ''}>${hooks.icon(p.icon)}<span><b>${esc(p.label)}</b>${p.sub ? `<small>${esc(p.sub)}</small>` : ''}</span></button>`).join('')}</div>` : b.ms ? '' : `<small class="go">${esc(t(matchMedia('(pointer: coarse)').matches ? 'fm_tap' : 'fm_go'))}</small>`}`;
   type(); if (!el.contains(document.activeElement)) { el.tabIndex = -1; el.focus({ preventScroll: true }); }
 }
 function type(): void {

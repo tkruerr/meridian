@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-zwischensequenzen",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Gipfel, Krisen und Reden als Zwischensequenz",
+      "en": "Summits, crises and speeches as cutscenes"
+    },
+    "text": {
+      "de": "Bei einem Gipfel landet jetzt die Maschine deines Gastes, ihr gebt euch die Hand und sitzt euch am Tisch gegenüber. Machtproben führst du am roten Telefon. Neu sind Reden an die Nation: Zu Kriegsbeginn, bei Unruhe oder am Nationalfeiertag wählst du auf der Bühne den richtigen Ton, und die Menge jubelt oder pfeift. Auch Spielstart, Kriege, Frieden, gefallene Hauptstädte und Raketenstarts haben eigene kurze Filme. Alles lässt sich überspringen und in den Einstellungen abschalten.",
+      "en": "At a summit, your guest's plane now lands, you shake hands and sit down across the table. You settle showdowns on the red telephone. Speeches to the nation are new: when war breaks out, in times of unrest or on the national holiday, you choose the right tone on stage, and the crowd cheers or whistles. The start of the game, wars, peace, fallen capitals and rocket launches have short films of their own, too. You can skip everything and switch it off in the settings."
+    }
+  },
+  {
     "id": "2026-12-26-meldungen",
     "date": "2026-12-26",
     "image": "dawn",

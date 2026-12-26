@@ -39,7 +39,7 @@ export const deFilm = {
   sp_r_good: 'Jubel brandet auf und will nicht enden.', sp_r_ok: 'Höflicher Beifall.', sp_r_bad: 'Ein Raunen geht durch die Menge, einige pfeifen.',
   sp_crowd: 'Stimmung auf dem Platz', sp_part: 'Teil {{n}} von {{m}}: Welchen Ton triffst du?',
   sp_e_great: 'Eine Rede für die Geschichtsbücher', sp_e_great_s: 'Noch Wochen später zitieren die Leute deine Sätze. Stabilität +{{n}}.', sp_e_good: 'Eine gute Rede', sp_e_good_s: 'Die Menschen gehen ruhiger nach Hause. Stabilität +{{n}}.', sp_e_flat: 'Die Rede verpufft', sp_e_flat_s: 'Am nächsten Tag spotten die Zeitungen. Stabilität −{{n}}.',
-  sp_go: 'Ans Pult treten', sp_no: 'Nicht reden', sp_until: 'Die Menschen warten bis {{date}}.', sp_no_s: 'Hat keine Folgen',
+  sp_no: 'Nicht reden', sp_until: 'Die Menschen warten bis {{date}}.', sp_no_s: 'Hat keine Folgen',
   ev_sp_start: 'Das Land wartet auf deine Rede', ev_sp_great: 'Deine Rede reißt das ganze Land mit', ev_sp_good: 'Deine Rede kommt gut an', ev_sp_flat: 'Deine Rede kommt nicht an', ev_sp_skip: 'Du verzichtest auf eine Rede',
 };
 
@@ -77,6 +77,6 @@ export const enFilm: typeof deFilm = {
   sp_r_good: 'Cheers break out and will not stop.', sp_r_ok: 'Polite applause.', sp_r_bad: 'A murmur goes through the crowd, and some people whistle.',
   sp_crowd: 'Mood on the square', sp_part: 'Part {{n}} of {{m}}: which tone do you strike?',
   sp_e_great: 'A speech for the history books', sp_e_great_s: 'People are still quoting you weeks later. Stability +{{n}}.', sp_e_good: 'A good speech', sp_e_good_s: 'People go home calmer. Stability +{{n}}.', sp_e_flat: 'The speech falls flat', sp_e_flat_s: 'The papers mock you the next day. Stability −{{n}}.',
-  sp_go: 'Step up to the lectern', sp_no: 'Do not speak', sp_until: 'People will wait until {{date}}.', sp_no_s: 'Has no consequences',
+  sp_no: 'Do not speak', sp_until: 'People will wait until {{date}}.', sp_no_s: 'Has no consequences',
   ev_sp_start: 'The country is waiting for your speech', ev_sp_great: 'Your speech inspires the whole country', ev_sp_good: 'Your speech goes down well', ev_sp_flat: 'Your speech misses the mark', ev_sp_skip: 'You choose not to give a speech',
 };

@@ -68,7 +68,7 @@ export function speechSkip(s: GameState): boolean {
   return true;
 }
 /** Der jüngste Krieg des Spielers, wenn er erst wenige Tage alt ist. */
-const freshWar = (s: GameState) => s.wars.find((w) => (w.a === s.player || w.b === s.player) && s.day - w.start <= 6 && s.day - w.start >= 1);
+const freshWar = (s: GameState) => s.wars.find((w) => (w.a === s.player || w.b === s.player) && s.day - w.start <= 9 && s.day - w.start >= 3);
 export function speechStep(s: GameState): void {
   const p = s.player;
   if (s.speech && !speechOpen(s)) delete s.speech;
