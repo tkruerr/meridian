@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-brueckenbau",
+    "date": "2026-12-26",
+    "image": "land",
+    "title": {
+      "de": "Brückenbau: Bring den Nachschub über den Fluss",
+      "en": "Bridge building: get your supplies across the river"
+    },
+    "text": {
+      "de": "Im Krieg gegen einen Nachbarn sind die Brücken zerstört. Deine Pioniere haben fertige Teile, und du suchst die aus, die den Fluss genau füllen. Ein zu langes Teil landet mit einem Platsch im Wasser.",
+      "en": "In a war against a neighbour the bridges are destroyed. Your engineers have ready-made sections, and you choose the ones that fill the river exactly. A section that is too long lands in the water with a splash."
+    }
+  },
+  {
     "id": "2026-12-26-stille-nacht",
     "date": "2026-12-26",
     "image": "winter",
