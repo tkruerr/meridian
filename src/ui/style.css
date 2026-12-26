@@ -1186,3 +1186,6 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 
 /* Große Schrift am Laptop: alle neun Knöpfe der Leiste passen untereinander, statt dass „Aufträge“ unten herausfällt */
 .low .dock button{min-height:0;height:min(50px,calc((100vh / var(--uiz,1) - var(--topH,64px) - 22px) / 9))}
+.snug .log,.mid.tight .log{left:calc(var(--dock) + 20px);width:min(390px,calc(100% - var(--dock) - var(--side) - 40px))} /* sonst läge das Protokoll unter der Leiste */
+@media (min-width:641px){.raise.builds{grid-template-columns:repeat(auto-fill,minmax(116px,1fr))}}
+@media (max-width:389px){.raise.builds .gain{left:6px;right:2px;font-size:12px;letter-spacing:-.01em}}
