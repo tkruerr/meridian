@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-ballonrennen",
+    "date": "2026-12-26",
+    "image": "air",
+    "title": {
+      "de": "Ballonrennen gegen das Nachbarland",
+      "en": "A balloon race against your neighbour"
+    },
+    "text": {
+      "de": "Ein Nachbar fordert dich zum Wettflug heraus. In drei Höhen weht der Wind verschieden stark, und du suchst dir den schnellsten Weg zur Ziellinie. Egal wer gewinnt, danach seid ihr Freunde. Üben kannst du jederzeit im Abenteuerbuch.",
+      "en": "A neighbour challenges you to a race in the sky. The wind blows differently at three heights, and you look for the fastest way to the finish line. Whoever wins, you are friends afterwards. You can practise any time in the adventure book."
+    }
+  },
+  {
     "id": "2026-12-26-schlussstein",
     "date": "2026-12-26",
     "image": "city",
