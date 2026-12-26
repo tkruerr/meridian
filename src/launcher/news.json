@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-jungfernfahrt",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Bring den ersten Zug auf die Strecke",
+      "en": "Send off the first train"
+    },
+    "text": {
+      "de": "Ist deine Handelsroute fertig, wartet am Bahnhof der erste Zug. Rangiere die fünf Wagen in die richtige Reihe, samt Giraffe. Je weniger Fahrten du brauchst, desto größer ist das Fest, und die Länder an der Strecke freuen sich mit.",
+      "en": "Once your trade route is finished, the first train is waiting at the station. Shunt the five wagons into the right order, giraffe included. The fewer moves you need, the bigger the party, and the countries along the line celebrate too."
+    }
+  },
+  {
     "id": "2026-12-26-vitrine",
     "date": "2026-12-26",
     "image": "vote",
@@ -8,8 +21,8 @@
       "en": "Collect keepsakes in your cabinet"
     },
     "text": {
-      "de": "Bestehst du ein Abenteuer mit mindestens zwei Sternen, wandert ein Andenken in die neue Vitrine: der kleine Leo, das Friedensfoto, ein Mondstein. 21 Stücke gibt es, und an Besuchertagen bringt die Sammlung Stabilität und Gold. Du findest sie unter Aufträge, Abenteuer.",
-      "en": "Finish an adventure with at least two stars and a keepsake goes into your new cabinet: little Leo, the peace photo, a moon rock. There are 21 pieces, and on visitors' days the collection brings stability and gold. Find it under Missions, Adventures."
+      "de": "Bestehst du ein Abenteuer mit mindestens zwei Sternen, wandert ein Andenken in die neue Vitrine: der kleine Leo, das Friedensfoto, ein Mondstein. 22 Stücke gibt es, und an Besuchertagen bringt die Sammlung Stabilität und Gold. Du findest sie unter Aufträge, Abenteuer.",
+      "en": "Finish an adventure with at least two stars and a keepsake goes into your new cabinet: little Leo, the peace photo, a moon rock. There are 22 pieces, and on visitors' days the collection brings stability and gold. Find it under Missions, Adventures."
     }
   },
   {
