@@ -474,6 +474,8 @@ export type GameEvent =
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
   | { type: 'cogs'; how: 'start' | 'done'; tech: string; n?: number }
   | { type: 'album'; gold: number }
+  | { type: 'heist'; how: 'start'; step: number }
+  | { type: 'heist'; how: 'done'; n: number }
   | { type: 'pancake'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
@@ -670,6 +672,8 @@ export interface Saga {
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
+/** Die gestohlene Krone: Kapitel, Tag des nächsten (0: wartet auf den Spieler), Durchsuchtes, Spuren (heist.ts) */
+export interface HeistJob { until: number; seed: number; step: number; next: number; tried: number[]; clue: boolean[]; quick?: boolean }
 /** Pfannkuchen-Frühstück: Runde, Wendungen, Stapel von oben nach unten (pancake.ts) */
 export interface PancakeJob { until: number; seed: number; round: number; n: number; l: number[] }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
@@ -897,6 +901,7 @@ export interface GameState {
   boat?: BoatJob; boatNext?: number; // Hochwasser (boat.ts)
   cogs?: CogJob; cogsNext?: number; // Erfinderwerkstatt (cogs.ts)
   album?: { got: Partial<Record<'curl' | 'egg' | 'soda' | 'gourd', number>>; full?: number }; // Jahreszeiten-Album: Tag je Bild, Tag des letzten vollen Albums (album.ts)
+  heist?: HeistJob; heistNext?: number; // Die gestohlene Krone (heist.ts)
   pancake?: PancakeJob; pancakeNext?: number; // Pfannkuchen-Frühstück (pancake.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
