@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { chanceEnd, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { sagaLines } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_SCENES, SUSPECTS, startSaga } from '../src/sim/saga';
@@ -196,4 +196,17 @@ it('Gesehene Filme lassen sich später mit dem Datum von damals noch einmal anse
   s.day = 200; const seen: (number | undefined)[] = []; const f = rerun(o, 0, (d) => { seen.push(d); return String(d); })!; expect(play(f).length).toBeGreaterThan(0); expect(seen.every((d) => d === 77)).toBe(true);
   expect(loadGame(saveGame(s)).reels).toEqual(s.reels);
   for (let i = 0; i < 40; i++) keepReel(s, e, shortFilm(o, e)!); expect(s.reels).toHaveLength(REELS_MAX); expect(rerun(o, 99, String)).toBeNull();
+});
+it('Jeder Weg einer Gelegenheit endet mit eigenem Bild und eigenem Wort', () => {
+  const { s, foe, o } = set(), said = new Set<string>();
+  for (const id of ['land', 'weak', 'brain', 'arms', 'vassal', 'invite'] as const) for (const opt of [0, 1] as const) {
+    s.chance = { id, on: foe, until: s.day + 9 };
+    const b = chanceEnd(o, { t: 'chance', opt });
+    if (id === 'invite' && !opt) { expect(b).toBeNull(); continue; }
+    expect(topicArt((b!.shot as { kind: string }).kind)).toBeTruthy();
+    for (const x of [b!.title, b!.text]) expect(x).not.toMatch(/ch_|\{\{|undefined/);
+    said.add(b!.text!);
+  }
+  expect(said.size).toBe(11);
+  expect(chanceEnd(o, { t: 'chance', opt: -1 })).toBeNull();
 });
