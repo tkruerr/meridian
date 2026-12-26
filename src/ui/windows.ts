@@ -415,7 +415,7 @@ function missions(c: WinCtx): Paged {
   const way = (a: (typeof ACHIEVEMENTS)[number]): number => (a.goal && a.have && !c.achieved.has(a.id) ? Math.min(1, a.have(s, s.player) / a.goal) : 0);
   const card = (a: (typeof ACHIEVEMENTS)[number]) => {
     const on = c.achieved.has(a.id), w = way(a);
-    return `<li class="${on ? 'on' : ''}" title="${esc(t('ad_' + a.id))}">${medalHtml(a.id, a.icon, c.icon(A_ICON[a.icon]), on)}<span><b>${esc(t('a_' + a.id))}</b><small>${esc(t('ad_' + a.id))}</small>${w ? `<span class="toward">${bar(w)}<small>${esc(fmt(a.have!(s, s.player)))} / ${esc(fmt(a.goal!))}</small></span>` : ''}</span></li>`;
+    return `<li class="${on ? 'on' : ''}" title="${esc(t('ad_' + a.id))}">${medalHtml(a.id, a.icon, c.icon(A_ICON[a.icon]), on)}<span><b>${esc(t('a_' + a.id))}</b><small>${esc(t('ad_' + a.id))}</small>${w ? `<span class="toward">${bar(w)}<small>${esc(fmt(Math.min(a.goal!, a.have!(s, s.player))))} / ${esc(fmt(a.goal!))}</small></span>` : ''}</span></li>`;
   };
   const near = ACHIEVEMENTS.filter((a) => way(a) >= 0.3).sort((a, b) => way(b) - way(a)).slice(0, 3);
   // Nach Themen geordnet, Erreichtes steht vorn
