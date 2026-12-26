@@ -21,8 +21,8 @@ const SABOTAGE_STAB = 6;
 
 /** Wer hält das meiste Kernland? */
 export function occupier(s: GameState, c: number): { id: number; cells: number } {
-  const n = new Map<number, number>();
-  for (let k = 0; k < s.landCells.length; k++) { const i = s.landCells[k], o = s.owner[i]; if (s.core[i] === c && o !== NONE && o !== c && s.countries[o]?.alive) n.set(o, (n.get(o) ?? 0) + 1); }
+  const n = new Map<number, number>(), { landCells, owner, core } = s;
+  for (let k = 0; k < landCells.length; k++) { const i = landCells[k]; if (core[i] !== c) continue; const o = owner[i]; if (o !== NONE && o !== c && s.countries[o]?.alive) n.set(o, (n.get(o) ?? 0) + 1); }
   let id = -1, cells = 0;
   for (const [o, v] of n) if (v > cells) { id = o; cells = v; }
   return { id, cells };

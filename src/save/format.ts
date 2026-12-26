@@ -8,7 +8,7 @@
 // Der Kopf ist unkomprimiert, damit Ladeliste und Import ihn lesen können, ohne den
 // ganzen Stand zu entpacken. Die Prüfsumme (SHA-256) gilt für den komprimierten Inhalt.
 
-import { dateOf, loadGame, saveGame, type GameState } from '../sim';
+import { dateOf, loadGame, saveGameParts, type GameState } from '../sim';
 import { SaveError } from './errors';
 import { migrate, type RawSave } from './migrations';
 import { GAME_VERSION } from './version';
@@ -32,12 +32,12 @@ export interface SaveHeader {
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
-async function pipe(data: Uint8Array, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
-  const out = new Blob([data as BlobPart]).stream().pipeThrough(stream);
+async function pipe(data: Uint8Array | string[], stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
+  const out = new Blob(Array.isArray(data) ? data : [data as BlobPart]).stream().pipeThrough(stream);
   return new Uint8Array(await new Response(out).arrayBuffer());
 }
 
-export const gzip = (data: Uint8Array) => pipe(data, new CompressionStream('gzip'));
+export const gzip = (data: Uint8Array | string[]) => pipe(data, new CompressionStream('gzip'));
 export const gunzip = (data: Uint8Array) => pipe(data, new DecompressionStream('gzip'));
 
 async function sha256(data: Uint8Array): Promise<string> {
@@ -45,18 +45,27 @@ async function sha256(data: Uint8Array): Promise<string> {
   return Array.from(h, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/** Gibt dem Spiel zwischendurch ein Bild frei, wenn gerade zu viel Zeit am Stück verbraucht wurde. Im Hintergrund wird ohne Pause gespeichert, denn der Browser kann die Seite dort jederzeit anhalten. */
+function breather(): () => Promise<void> | void {
+  let since = performance.now();
+  return () => {
+    if (performance.now() - since < 5 || typeof document === 'undefined' || document.visibilityState === 'hidden') return;
+    return new Promise((ok) => setTimeout(() => { since = performance.now(); ok(); }));
+  };
+}
+
 export async function encodeSave(s: GameState, name: string): Promise<{ header: SaveHeader; bytes: Uint8Array }> {
   // Alles Zustandsabhängige synchron erfassen, bevor gewartet wird: das Spiel läuft beim Autosave weiter.
-  const json = saveGame(s);
+  const packing = saveGameParts(s, breather()), saveVersion = s.version;
   const meta = {
     gameDate: dateOf(s),
     scenarioId: s.scenarioId,
     player: s.player >= 0 ? (s.countries[s.player]?.tag ?? null) : null,
   };
-  const payload = await gzip(enc.encode(json));
+  const payload = await gzip(await packing);
   const header: SaveHeader = {
     format: FILE_FORMAT,
-    saveVersion: s.version,
+    saveVersion,
     gameVersion: GAME_VERSION,
     name,
     savedAt: new Date().toISOString(),
