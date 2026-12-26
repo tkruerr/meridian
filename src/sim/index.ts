@@ -167,7 +167,7 @@ export type { StandingId } from './types';
 export { cheapPeace, foeRatio, greedy as greedyFoe, inTrouble, lostShare, SUE_KINDS, SUE_STAB, sueBlock, sueList, suePrice, worstFoe, type SueKind } from './ways';
 export { HUSH_DAYS } from './actions';
 export { defensePower, power } from './ai-diplomacy';
-export { CALL_STAB, callCount, callOpen, foeMen, musterRoom, shortArmies } from './muster';
+export { CALL_STAB, callCount, callOpen, foeMen, hireCount, musterRoom, shortArmies } from './muster';
 export { cellDistance } from './grid';
 export { linked } from './diplomacy';
 export { MAX_IMPORTS } from './trade';

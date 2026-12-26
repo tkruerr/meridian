@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { createGame, tick } from '../src/sim';
+import { DEMANDS, factionStep } from '../src/sim/faction';
 import { kickFoe } from '../src/sim/kick';
 import { adventure, grim } from '../src/sim/pace';
 import { wonderSize } from '../src/sim/wonders';
@@ -33,4 +34,18 @@ it('Nur Länder mit genug Wirtschaft bauen als Bot ein Weltwunder', () => {
   tick(s);
   for (const t of ['US1', 'CH1', 'DEU', 'JPN']) expect(wonderSize(s, id(s, t)), t).toBe(true);
   for (const t of ['TUV', 'PLW', 'SMR', 'DJI', 'SLB']) if (id(s, t) >= 0) expect(wonderSize(s, id(s, t)), t).toBe(false);
+});
+it('Steht der Feind im Land, verlangt niemand mehr Handelsverträge oder Universitäten', () => {
+  const s = createGame(scn, 3), p = (s.player = id(s, 'POL')), foe = id(s, 'CZE');
+  s.wars.push({ a: foe, b: p, start: 0 } as (typeof s.wars)[number]);
+  const home = Array.from(s.landCells).filter((i) => s.core[i] === p);
+  for (const i of home.slice(0, Math.ceil(home.length * 0.2))) s.owner[i] = foe;
+  let n = 0;
+  for (let d = 100; d < 160; d++) {
+    s.day = d; s.factions = { mood: { army: 90, trade: 10, people: 10, science: 10 }, next: 0 };
+    factionStep(s);
+    const q = s.factions?.demand;
+    if (q) { n++; expect(DEMANDS.find((x) => x.id === q.id)!.f === 'army' || q.id === 'peace', q.id).toBe(true); }
+  }
+  expect(n).toBeGreaterThan(0);
 });

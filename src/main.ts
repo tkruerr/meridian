@@ -136,7 +136,7 @@ import { leagueName } from './ui/league';
 import { landTrend } from './ui/trend';
 import { headArt, artHtml, planHtml, sceneHtml, topicHtml, warmArt } from './ui/art';
 import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } from './render/quality';
-import { cardTitle, Deck, SLOW_PACE, type Card } from './ui/deck';
+import { cardTitle, Deck, lookedAway, SLOW_PACE, type Card } from './ui/deck';
 import { takeOver, watchOnly } from './ui/watching';
 import { backCard, worthBack } from './ui/comeback';
 import { addNote, pinned, putAway, settled, subject, tickOff, ownDoing, weighty, type Note } from './ui/notices';
@@ -260,6 +260,7 @@ const fdate = (day?: number) => fdateIso(dateOf(s, day));
 const rgb = (c: number[]) => `rgb(${c[0]},${c[1]},${c[2]})`;
 
 let s: GameState;
+let lastInput = { at: 0, day: 0 }; // wann der Spieler zuletzt etwas getan hat
 let scn: Scenario;
 // Fenster der Erweiterung (Leiste links), siehe ui/windows.ts
 let win: WindowId | '' = '';
@@ -1220,6 +1221,7 @@ function nextMode(): MapMode {
 function bindInput() {
   window.addEventListener('keydown', () => { byKey = true; }, true);
   window.addEventListener('pointerdown', () => { byKey = false; }, true);
+  for (const e of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchmove']) window.addEventListener(e, () => { lastInput = { at: performance.now(), day: s?.day ?? 0 }; }, { capture: true, passive: true });
   bindWhy(ui, () => audio.play('deny'));
   // Jede Eingabe trifft auf einen fertigen Tag, auch wenn gerade einer gerechnet wird
   for (const e of ['pointerdown', 'pointerup', 'click', 'keydown', 'input', 'change', 'drop']) window.addEventListener(e, settle, true);
@@ -1621,12 +1623,13 @@ function focusCountry(c: number) {
   const tall = vp.screenHeight > vp.screenWidth ? (1.4 * vp.screenHeight) / vp.worldHeight : 0;
   const cap = s.countries[c].capital;
   const scale = Math.max(coachZoom(cap), Math.min(1.6, Math.max(vp.scale.x, (vp.screenWidth * 0.25) / w, tall, 0.75))); // mindestens so nah, dass Armeen und Städte eines Riesenlands zu erkennen sind
-  const dy = tall ? (vp.screenHeight * (introOpen ? -0.06 : 0.18)) / scale : 0; // Handy: unten liegt der Steckbrief, in der Einführung oben der Berater
+  const phone = innerWidth <= 640, dy = tall && phone ? (vp.screenHeight * (introOpen ? -0.06 : 0.18)) / scale : 0; // Handy: unten liegt der Steckbrief, in der Einführung oben der Berater
   // Rechner: Bei großen Ländern rückt die Mitte ein Stück zum Land hin, die Hauptstadt bleibt dabei gut im Bild
   let off = st.labelX - (cap % s.W + 0.5);
   if (off > s.W / 2) off -= s.W; else if (off < -s.W / 2) off += s.W;
   const reach = (vp.screenWidth * 0.16) / scale / CELL, dx = tall ? 0 : Math.max(-reach, Math.min(reach, off * 0.5));
-  view.viewport.animate({ position: { x: (cap % s.W + 0.5 + dx) * CELL, y: (Math.floor(cap / s.W) + 0.5) * CELL + dy }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
+  const side = phone || innerHeight <= 500 ? 0 : (120 * uiz) / scale; // rechts liegt die breite Seitenleiste, links nur die schmale Leiste: Mitte des freien Teils
+  view.viewport.animate({ position: { x: (cap % s.W + 0.5 + dx) * CELL + side, y: (Math.floor(cap / s.W) + 0.5) * CELL + dy }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
 /** Länderwahl: auf das Land fliegen und es neben (Handy: über) den Steckbrief rücken. */
@@ -2211,6 +2214,8 @@ function cardAsFilm(c: Card | null | undefined): void {
 /** Die offene Karte und darunter die Zeile mit allem, was noch wartet. */
 function cardPile(): { card: string; strip: string } {
   const now = performance.now();
+  if (lastInput.day > s.day) lastInput.day = s.day; // neue oder ältere Partie geladen
+  if (speed && !win && warAsk < 0 && (selected.size || view.selectedCountry >= 0) && lookedAway(now - lastInput.at, s.day - lastInput.day) && openCards().some((c) => !c.fits)) { selected.clear(); view.selectedCountry = -1; view.invalidate(); }
   if (warAsk >= 0) deck.show(`council:${warAsk}`, now); // selbst gerufen, also gleich zu sehen
   const { open, waiting } = deck.deal(openCards(), now, s.day, !speed);
   cardAsFilm(open);

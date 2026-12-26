@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { GameEvent, GameState } from '../src/sim';
-import { cardTitle, Deck, REST_DAYS, REST_MS, SLOW_MS, TURN_MS, type Card } from '../src/ui/deck';
+import { AWAY_DAYS, AWAY_MS, cardTitle, Deck, lookedAway, REST_DAYS, REST_MS, SLOW_MS, TURN_MS, type Card } from '../src/ui/deck';
 import { addNote, enqueue, OWN_MAX, PIN_MAX, pinned, readMs, subject, tickOff, ownDoing, putAway, settled, weighty, type Note } from '../src/ui/notices';
 
 const N = (o: Partial<Note> = {}): Note => ({ day: 1, key: 'k', ids: {}, cls: '', ...o });
@@ -144,4 +144,8 @@ test('Eine Warnung ist erledigt, sobald die Sache im Spielstand vorbei ist', () 
   expect(settled(N({ key: 'ev_blz_start' }), at({ blaze: {} }))).toBe(false);
   expect(settled(N({ key: 'ev_blz_start' }), at({}))).toBe(true);
   expect(settled(N({ key: 'ev_cityLost' }), at({}))).toBe(false);
+});
+
+test('Erst wenn lange niemand mehr hinschaut, macht eine Auswahl den Karten Platz', () => {
+  expect([lookedAway(AWAY_MS - 1, 500), lookedAway(AWAY_MS * 9, AWAY_DAYS - 1), lookedAway(AWAY_MS, AWAY_DAYS)]).toEqual([false, false, true]);
 });

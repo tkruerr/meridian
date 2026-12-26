@@ -6,7 +6,7 @@ import { canDeclareWar, recruitCell, recruitCost } from './actions';
 import { ARMY_SIZE } from './balance';
 import { addRelation, allied, linked, relation } from './diplomacy';
 import { cedeLand } from './hearts';
-import { idle, quiet } from './pace';
+import { grim, idle, quiet } from './pace';
 import { addStab } from './realm';
 import { atWar, enemiesOf, updateStats, lacks, nearness } from './state';
 import { borderLand } from './treaty';
@@ -41,7 +41,7 @@ function hosts(s: GameState, id: ChanceId): number[] {
     case 'weak': return calm ? near(s).filter((n) => !allied(s, n, p) && !linked(s, n, p) && canDeclareWar(s, p, n) && enemiesOf(s, n).length > 0 && s.stats[n].armyStrength < s.stats[p].armyStrength * 0.8) : [];
     case 'brain': return k.research && k.research.left > k.research.total * 0.4 ? s.countries.filter((c) => c.alive && c.id !== p && !atWar(s, c.id, p) && c.continent === k.continent && ((c.stab ?? 60) < 42 || enemiesOf(s, c.id).length > 0)).map((c) => c.id) : [];
     // Es lädt ein, wer dich mag oder wer dich fürchtet
-    case 'invite': return !s.summit ? s.countries.filter((c) => canMeet(s, c.id) && (s.stats[c.id].pop >= 0.05 * s.stats[p].pop || s.stats[p].neighbors.includes(c.id)) && !allied(s, c.id, p) && !linked(s, c.id, p) && (relation(s, c.id, p) >= 15 || (k.threat >= 25 && s.stats[p].neighbors.includes(c.id) && s.stats[c.id].armyStrength < s.stats[p].armyStrength))).map((c) => c.id) : [];
+    case 'invite': return !s.summit && !grim(s) ? s.countries.filter((c) => canMeet(s, c.id) && (s.stats[c.id].pop >= 0.05 * s.stats[p].pop || s.stats[p].neighbors.includes(c.id)) && !allied(s, c.id, p) && !linked(s, c.id, p) && (relation(s, c.id, p) >= 15 || (k.threat >= 25 && s.stats[p].neighbors.includes(c.id) && s.stats[c.id].armyStrength < s.stats[p].armyStrength))).map((c) => c.id) : [];
     case 'vassal': return s.countries.filter((c) => c.alive && c.overlord === p && !atWar(s, c.id, p) && recruitCell(s, c.id) >= 0).map((c) => c.id);
     case 'asylum': return near(s).filter((n) => (s.countries[n].stab ?? 60) < 55 && relation(s, n, p) < 40 && !allied(s, n, p) && !linked(s, n, p));
     case 'flood': return near(s).filter((n) => relation(s, n, p) >= -40 && s.stats[n].cells >= 8 && !linked(s, n, p));
