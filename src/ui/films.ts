@@ -56,6 +56,8 @@ import { SOCK_DOORS, SOCK_MAX, SOCK_PAIRS, SOCK_STAB, sockOpen, sockStars } from
 import { sockDoor, type SockShot } from './sock';
 import { LAMP_ROUNDS, LAMP_SPARE, LAMP_STAB, LAMP_W, lampFix, lampOpen, lampRay, lampStars, lampTurn } from '../sim/lamp';
 import { lampCell, type LampShot } from './lamp';
+import { QUEST_HINTS, QUEST_STAB, QUEST_STOPS, questGold, questOpen, questShape, questStars } from '../sim/quest';
+import { questWide, type QuestShot } from './quest';
 import { COG_N, COG_R, COG_STAB, cogOpen, cogOrder, cogPay, cogStars } from '../sim/cogs';
 import { cogSpot, type CogShot } from './cogs';
 import { KEEP_IDS, KEEP_STAB } from '../sim/vitrine';
@@ -1044,6 +1046,32 @@ export const lampFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (x.round < LAMP_ROUNDS) return;
   const n = lampStars(x.over);
   yield { shot: shot({ what: 'end', n }), chap: t('lmp_port'), title: t('lmp_sum'), text: t('lmp_r' + n, { a: LAMP_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Die alte Schatzkarte ----------
+export function questPic(s: GameState, c: number, at: number, y: Partial<QuestShot> = {}): Shot { return { k: 'quest', what: 'map', shape: questShape(s, c), wide: questWide(Math.floor(s.countries[c].capital / s.W), s.H), at, ...y }; }
+export const questFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.quest; if (!x || !questOpen(s)) return;
+  const chap = t('qst_place', { date: o.date() }), on = () => s.quest === x && questOpen(s);
+  if (!x.at && !x.faults) {
+    let go = false;
+    yield { shot: { k: 'quest', what: 'map', shape: [], wide: 1, at: 0 }, chap, text: t('qst_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'MapPin', label: t('qst_go'), sub: t('qst_go_s', { a: QUEST_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('qst_no'), go: () => o.run({ t: 'quest', pick: -1 }) }] };
+    if (!go) return;
+  }
+  let first = true, wrong = -1, from = x.at ? x.stops[x.at - 1].c : s.player;
+  while (on()) {
+    let act = -1; const at = x.at, { c, opts } = x.stops[at], near = s.stats[c].neighbors.filter((k) => s.countries[k].alive).slice(0, 3).map((k) => o.name(k)), city = capital(o, c);
+    const clues = [t('qst_h1', { k: t('cont_' + s.countries[c].continent), l: city.slice(0, 1).toUpperCase(), n: city.length }), t(near.length ? 'qst_h2' : 'qst_h2_sea', { x: near.join(', ') })].slice(0, x.hint).join(' ');
+    yield { shot: questPic(s, c, at), chap: `${chap}, ${t('qst_note', { n: at + 1, m: QUEST_STOPS })}`, text: `${wrong < 0 ? t('qst_ask' + at) : t('qst_bad', { c: o.name(wrong) })}${clues ? ' ' + clues : ''}`, hint: first ? { face: castHtml('emil'), text: t('qst_tip') } : undefined, picks: [...opts.map((k): Pick => ({ icon: '', svg: flagHtml(s.countries[k]), label: o.name(k), off: x.bad.includes(k), go: () => { act = k; } })), { icon: 'Lightbulb', cls: 'quiet', label: t('qst_hint'), sub: t('qst_hint_s', { n: QUEST_HINTS - x.hint }), off: x.hint >= QUEST_HINTS, go: () => { act = -2; } }] };
+    if (act === -1 || !on()) return;
+    first = false; o.run({ t: 'quest', pick: act }); wrong = act >= 0 && act !== c ? act : -1; if (act !== c) continue;
+    yield { shot: questPic(s, c, at, { fill: s.countries[c].color }), chap, text: `${o.name(c)}! ${t('qst_ok' + at)}`, sound: 'cheer', ms: 2800 };
+    yield { shot: globe(s, from, c), chap: t('qst_trip'), text: t('qst_fly' + at, { x: city }), ms: 4600 };
+    from = c;
+  }
+  if (x.at < QUEST_STOPS) return;
+  const n = questStars(x.faults);
+  yield { shot: { k: 'quest', what: 'end', shape: [], wide: 1, at: QUEST_STOPS, n }, chap: t('qst_beach'), title: t('qst_sum'), text: t('qst_r' + n, { a: QUEST_STAB[n], g: o.fmt(questGold(s, n)) }), sound: 'triumph' };
 })(), true);
 
 // ---------- Stadtplanung ----------
