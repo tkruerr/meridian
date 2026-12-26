@@ -4,15 +4,15 @@
 import { addStab } from './realm';
 import type { GameEvent, GameState } from './types';
 
-export const KEEP_IDS = ['kick', 'outage', 'coon', 'boat', 'shred', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'blaze', 'mole', 'feast', 'band', 'lion', 'fake', 'rat', 'balloon', 'photo', 'crest', 'town', 'crane', 'train', 'museum', 'salvo', 'cipher', 'tvduel', 'lander'] as const;
+export const KEEP_IDS = ['kick', 'outage', 'coon', 'boat', 'shred', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'veil', 'glyph', 'raft', 'quiz', 'blaze', 'mole', 'feast', 'band', 'lion', 'fake', 'rat', 'balloon', 'photo', 'crest', 'town', 'crane', 'train', 'museum', 'salvo', 'cipher', 'tvduel', 'lander'] as const;
 export type KeepId = (typeof KEEP_IDS)[number];
 /** Ab so vielen Stücken kommen Besucher; mit dem letzten ist die Vitrine voll. */
-export const KEEP_MARKS = [3, 7, 12, 17, KEEP_IDS.length] as const, KEEP_STAB = 3, KEEP_PAY = 6;
+export const KEEP_MARKS = [3, 7, 12, 17, 24, KEEP_IDS.length] as const, KEEP_STAB = 3, KEEP_PAY = 6;
 const GOOD: Partial<Record<KeepId, string>> = { kick: 'won', mole: 'caught', cipher: 'cracked' };
-/** Welches Stück bringt dieses Ereignis? Zwei von drei Sternen reichen, beim Bankett drei von vier Wünschen, im TV-Duell drei von fünf Antworten. */
+/** Welches Stück bringt dieses Ereignis? Zwei von drei Sternen reichen, beim Bankett drei von vier Wünschen, im TV-Duell drei von fünf und bei der Schulklasse drei von vier Antworten. */
 export function keepOf(e: GameEvent): KeepId | null {
   const id = KEEP_IDS.find((k) => k === e.type); if (!id || !('how' in e)) return null;
-  return (GOOD[id] ? e.how === GOOD[id] : e.how === 'done' && 'n' in e && typeof e.n === 'number' && e.n >= (id === 'tvduel' || id === 'feast' ? 3 : 2)) ? id : null;
+  return (GOOD[id] ? e.how === GOOD[id] : e.how === 'done' && 'n' in e && typeof e.n === 'number' && e.n >= (id === 'tvduel' || id === 'feast' || id === 'quiz' ? 3 : 2)) ? id : null;
 }
 export const keepCount = (s: GameState): number => Object.keys(s.keeps ?? {}).length;
 /** Nächste Marke, 0: alles voll. */
