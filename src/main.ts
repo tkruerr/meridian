@@ -2929,9 +2929,19 @@ let sitSeen: { s: GameState; at: number; key: string; html: string } | null = nu
 function situation(): string {
   const key = `${s.player}|${lang()}|${s.wars.length}|${log.length}`, now = performance.now();
   if (speed > 0 && sitSeen && sitSeen.s === s && sitSeen.key === key && now - sitSeen.at < SIT_MS) return sitSeen.html;
+  if (speed <= 0 || !sitSeen || sitSeen.s !== s) advice.clear();
   const html = situationNow();
   sitSeen = { s, at: now, key, html };
   return html;
+}
+/** Teure Ratschläge, die sich nur langsam ändern, gelten bei laufender Zeit ein paar Sekunden. Nach jedem Befehl wird neu gerechnet. */
+const advice = new Map<string, { until: number; v: unknown }>();
+function seldom<T>(key: string, f: () => T): T {
+  const now = performance.now(), old = advice.get(key);
+  if (old && now < old.until) return old.v as T;
+  const v = f();
+  advice.set(key, { until: now + 3000 + advice.size * 450, v }); // versetzt, damit nicht alles im selben Bild fällig wird
+  return v;
 }
 function situationNow(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
@@ -2954,7 +2964,7 @@ function situationNow(): string {
   // Fast das ganze Einkommen geht für den Unterhalt drauf, obwohl Frieden herrscht: auflösen spart Gold.
   else if (st.income > 0 && st.upkeep >= 0.85 * st.income && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'bad', text: t(purse?.id === 'rest' ? 'sit_upkeep2' : 'sit_upkeep', { pct: Math.round((st.upkeep / st.income) * 100) }) + heal, fix });
   if (s.cities) {
-    const vote = voteCounsel(s), push = lobbyCounsel(s), study = techCounsel(s);
+    const vote = voteCounsel(s), push = lobbyCounsel(s), study = seldom('study', () => techCounsel(s));
     if (vote && !s.council!.vote) { const v = tally(s); items.push({ cls: 'good', text: `${t('gv_vote', { m: motionName(s.council!.kind, s.council!.target, name), yes: v.yes, no: v.no })} ${t(vote.yes ? 'gv_yes' : 'gv_no')} ${t(`gv_${s.council!.kind}_${vote.why}`)}`, w: 'council', fix: [{ t: 'vote', yes: vote.yes }], k: 'council' }); }
     if (push) items.push({ cls: 'good', text: t('gv_lobby', { m: motionName(s.council!.kind, s.council!.target, name), yes: push.yes, no: push.no, n: push.n, g: fmt(push.cost) }), w: 'council', fix: Array.from({ length: push.n }, (): Command => ({ t: 'lobby' })), k: 'lobby' });
     if (study) items.push({ cls: 'good', text: t(study.steps === 1 ? 'gv_tech1' : 'gv_tech', { tech: t('tech_' + study.id), fx: fxText(study.fx), n: study.steps, d: span(study.days, true) }), w: 'research', fix: [{ t: 'research', id: study.id, after: true }], k: 'study' });
@@ -2977,9 +2987,11 @@ function situationNow(): string {
   else if (k.threat >= THREAT_COALITION - 10) items.push({ cls: 'bad', text: t('sit_threat', { n: Math.round(k.threat), max: THREAT_COALITION }) });
   if ((k.weary ?? 0) >= 0.5) items.push({ cls: 'bad', text: canRally(s, p) ? `${t('sit_weary2', { n: Math.round((k.weary ?? 0) * 100) })} ${t('fix_weary', { g: fmt(rallyCost(s, p)) })}` : t('sit_weary', { n: Math.round((k.weary ?? 0) * 100) }), fix: canRally(s, p) ? [{ t: 'rally' }] : undefined });
   // Wer hält Kernland, ohne dass Krieg herrscht? Zurückholen geht nur mit einem neuen Krieg.
-  const lost = new Map<number, number>();
-  for (let j = 0; j < s.landCells.length; j++) { const i = s.landCells[j], o = s.owner[i]; if (s.core[i] === p && o !== p && o < s.countries.length && !atWar(s, p, o)) lost.set(o, (lost.get(o) ?? 0) + 1); }
-  const top = [...lost].sort((a, b) => b[1] - a[1])[0];
+  const top = seldom('lost', () => {
+    const lost = new Map<number, number>();
+    for (let j = 0; j < s.landCells.length; j++) { const i = s.landCells[j], o = s.owner[i]; if (s.core[i] === p && o !== p && o < s.countries.length && !atWar(s, p, o)) lost.set(o, (lost.get(o) ?? 0) + 1); }
+    return [...lost].sort((a, b) => b[1] - a[1])[0];
+  });
   if (top && top[1] >= 5) items.push({ cls: 'bad', text: t('sit_lost', { c: name(top[0]), n: top[1] }), c: top[0] });
   for (const x of s.countries) if (x.alive && x.plan?.seen !== undefined && x.plan.target === p) items.push({ cls: 'bad', text: t(s.stats[p].neighbors.includes(x.id) ? 'sit_massing' : 'sit_massingSea', { c: name(x.id) }) + '. ' + t('mw_' + warMotive(s, x.id, p)), c: x.id });
   if (s.cities && loomFoe(s) < 0 && s.countries.some((x) => x.alive && x.plan?.seen !== undefined && x.plan.target === p) && !drillBlock(s, 'show')) items.push({ cls: 'good', text: t('sit_drill'), w: 'military', pg: 'plans', k: 'drill' });
@@ -3055,7 +3067,7 @@ function situationNow(): string {
   const arm = short ? null : armCounsel(s), atPeace = !enemiesOf(s, p).length;
   if (arm && (!atPeace || arm.n > 1)) items.push({ cls: 'good', text: t(`hm_${atPeace ? 'peace' : 'war'}${arm.n === 1 ? '1' : ''}`, { n: arm.n, what: t('u_' + arm.kind), g: fmt(arm.cost), u: fmt(arm.upkeep) }), fix: arm.cmds, k: 'arm' });
   if (s.cities && calm) {
-    const goal = ambitionStride(s), grow = goal?.act === 'build' ? null : bestGrowth(s, p), pact = goal?.act === 'pact' ? -1 : bestPact(s, p);
+    const goal = ambitionStride(s), grow = goal?.act === 'build' ? null : bestGrowth(s, p), pact = goal?.act === 'pact' ? -1 : seldom('pact', () => bestPact(s, p));
     if (goal && !goal.days && goal.act !== 'target') items.push({ cls: 'good', text: t('zs_sit', { a: t('an_' + goal.id), have: fmt(goal.have), goal: fmt(goal.goal), step: strideText(winCtx(), goal) }), ...(goal.cmds.length ? { fix: goal.cmds, w: 'missions' } : {}), c: goal.c, k: 'goal' });
     const job = grow?.cmds[0], site = job?.t === 'city' ? job.city : -1, what = !grow ? '' : site >= 0 ? t('b_' + grow.what) : t(grow.id === 'project' ? 'proj_' + grow.what : 'invest');
     if (grow && site >= 0 && !grow.days) items.push({ cls: 'good', text: t('sit_city', { b: what, city: s.cities[site][lang()], v: fmt(grow.cost) }), w: 'cities', city: site, k: 'city' });
@@ -3064,7 +3076,7 @@ function situationNow(): string {
   }
   const path = calm && s.day >= 10 ? nationCounsel(s) : null;
   if (path) items.push({ cls: 'good', text: t(s.nation?.cur ? 'nw_sitSwap' : s.nation?.done.length ? 'nw_sitNext' : 'nw_sitFirst', { x: t('nw_' + path), fx: nationGain(winCtx(), nationStepDef(path)!), old: s.nation?.cur ? t('nw_' + s.nation.cur) : '' }), w: 'missions', pg: 'path', ...(s.nation?.done.length || s.nation?.cur ? { fix: [{ t: 'nation', id: path }] } : {}), k: 'path' });
-  const era = calm && s.era && s.day - s.era.from > 20 ? eraCounsel(s) : null;
+  const era = calm && s.era && s.day - s.era.from > 20 ? seldom('era', () => eraCounsel(s)) : null;
   if (era) items.push({ cls: 'good', text: t(era.top ? 'gv_eraTop' : 'gv_era', { id: t('er_' + era.id), n: era.place, top: ERA_TOP }), w: 'missions', k: 'era' });
   if (s.factions?.demand && !s.factions.demand.yes) items.unshift({ cls: 'good', text: t('sit_demand', { f: t('fa_' + s.factions.demand.f) }), w: 'state' });
   if (s.factions?.demand?.yes) { const d = s.factions.demand, st = demandState(s)!, end = !!demandDef(d.id).end; items.unshift({ cls: !end && st.have < st.goal && d.until - s.day < 60 ? 'bad' : 'good', text: t(end ? 'dq_sit_end' : 'dq_sit', { f: t('fa_' + d.f), d: demandText(d.id, d.goal), a: Math.floor(st.have), b: st.goal, n: Math.max(0, d.until - s.day) }), w: 'state', k: 'promise' }); }
