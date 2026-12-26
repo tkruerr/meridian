@@ -37,8 +37,10 @@ function curve(pts: readonly P[]): string {
 }
 
 const cache = new Map<string, { key: unknown; url: string }>();
-/** Zellen als weich vergrößertes Bild mit scharfem Rand. */
-function layer(name: string, key: unknown, s: GameState, test: (cell: number) => boolean, paint: (inside: boolean, rim: boolean, x: number, y: number) => readonly [number, number, number, number], Q = 1.6): string {
+/** Farbe als eine Zahl für Uint32Array: spart je Bildpunkt ein Feld. */
+const ink = (r: number, g: number, b: number, a = 255): number => ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
+/** Zellen als weich vergrößertes Bild mit scharfem Rand. Besitz ändert sich im Krieg ständig, deshalb PNG: Das packt flache Farben zehnmal so schnell wie WebP. */
+function layer(name: string, key: unknown, s: GameState, test: (cell: number) => boolean, paint: (inside: boolean, rim: boolean, x: number, y: number) => number, Q = 1.6): string {
   const old = cache.get(name);
   if (old && old.key === key) return old.url;
   const w = Math.round(W * Q), h = Math.round(TALL * Q), thick = Q > 2 ? 2 : 1, small = Object.assign(document.createElement('canvas'), { width: W, height: TALL }), k = small.getContext('2d')!, raw = k.createImageData(W, TALL);
@@ -46,23 +48,26 @@ function layer(name: string, key: unknown, s: GameState, test: (cell: number) =>
   k.putImageData(raw, 0, 0);
   const cv = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = cv.getContext('2d', { willReadFrequently: true })!;
   g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.filter = `blur(${(Q * 0.55).toFixed(2)}px)`; g.drawImage(small, 0, 0, w, h);
-  const img = g.getImageData(0, 0, w, h), d = img.data, m = new Uint8Array(w * h);
+  const img = g.getImageData(0, 0, w, h), d = img.data, px = new Uint32Array(d.buffer), m = new Uint8Array(w * h);
   for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 110 ? 1 : 0;
-  for (let i = 0; i < m.length; i++) { const rim = i % w >= thick && i >= w * thick && (m[i] !== m[i - thick] || m[i] !== m[i - w * thick]), c = paint(!!m[i], rim, i % w, Math.floor(i / w)); for (let j = 0; j < 4; j++) d[i * 4 + j] = c[j]; }
+  for (let i = 0; i < m.length; i++) { const rim = i % w >= thick && i >= w * thick && (m[i] !== m[i - thick] || m[i] !== m[i - w * thick]); px[i] = paint(!!m[i], rim, i % w, (i / w) | 0); }
   g.putImageData(img, 0, 0);
-  const url = cv.toDataURL('image/webp', 0.9);
+  const url = cv.toDataURL('image/png');
   cache.set(name, { key, url });
   return url;
 }
+
+const GOLD = ink(214, 176, 92, 150), FOE = ink(210, 88, 70, 140), RIM = ink(116, 146, 176), LAND = ink(38, 57, 82), LINE = ink(24, 44, 70), SEA = ink(14, 29, 49);
+const land = (s: GameState): string => layer('land', s.terrain, s, (c) => !!s.terrain[c], (on, rim, x, y) => (rim ? RIM : on ? LAND : (y + 49) % 90 < 2 || x % 112.5 < 2 ? LINE : SEA), 3);
 
 /** Weltkarte als Bild mit dem eigenen Land in Gold und auf Wunsch einem zweiten in Rot, auch für das Handelsnetz. Leer, wenn die Karte ein anderes Raster hat. */
 export function worldPics(s: GameState, foe = -1): string {
   if (s.W !== W || s.H !== H) return '';
   const p = s.player;
-  const base = layer('land', s.terrain, s, (c) => !!s.terrain[c], (land, rim, x, y) => (rim ? [116, 146, 176, 255] : land ? [38, 57, 82, 255] : (y + 49) % 90 < 2 || x % 112.5 < 2 ? [24, 44, 70, 255] : [14, 29, 49, 255]), 3);
-  const own = layer('own', `${p}|${s.scenarioId}|${s.ownerVersion}`, s, (c) => s.owner[c] === p, (on) => [214, 176, 92, on ? 150 : 0]);
+  const base = land(s);
+  const own = layer('own', `${p}|${s.scenarioId}|${s.ownerVersion}`, s, (c) => s.owner[c] === p, (on) => (on ? GOLD : 0));
   const pic = (url: string) => `<image href="${url}" x="0" y="${TOP}" width="${W}" height="${TALL}" preserveAspectRatio="none"/>`;
-  const other = foe < 0 ? '' : pic(layer('foe', `${foe}|${s.scenarioId}|${s.ownerVersion}`, s, (c) => s.owner[c] === foe, (on) => [210, 88, 70, on ? 140 : 0]));
+  const other = foe < 0 ? '' : pic(layer('foe', `${foe}|${s.scenarioId}|${s.ownerVersion}`, s, (c) => s.owner[c] === foe, (on) => (on ? FOE : 0)));
   return pic(base) + pic(own) + other;
 }
 
