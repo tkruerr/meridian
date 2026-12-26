@@ -513,7 +513,7 @@ function closeHelp() {
 }
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-27z';
+const NEWS_ID = '2026-12-27zz';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -904,6 +904,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'salvo': key = 'ev_slv_' + (e.how === 'start' ? 'start' : e.n); raw = { city: `city:${e.city}` }; ids = { c: e.by }; cls = e.how === 'start' || !e.n ? 'bad' : 'good'; break;
       case 'shred': key = 'ev_shr_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'coon': key = 'ev_coo_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' && e.n ? 'good' : ''; break;
+      case 'cup': key = 'ev_cup_' + e.how; keys = { c: name(e.foe) }; cls = 'good'; break;
       case 'keep': key = e.mark ? 'ev_keep_mark' : 'ev_keep'; keys = { x: 'kp_' + e.id }; raw = { n: String(e.n), a: String(KEEP_STAB) }; gold = e.gold; cls = 'good'; break;
       case 'train': key = 'ev_trn_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); ids = { c: e.c }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'boat': key = 'ev_bot_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' && e.n ? 'good' : ''; break;
@@ -1181,6 +1182,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'plot': return e.what === 'start' ? 'alarm' : 'notify';
     case 'racePush': return 'alarm';
     case 'answer': case 'promoted': case 'opening': case 'capture': case 'fame': return 'notify';
+    case 'cup': return e.how === 'won' ? 'triumph' : 'cheer';
     case 'keep': return e.mark ? 'triumph' : 'notify';
     case 'aftermath': return e.how === 'parade' ? 'triumph' : 'notify';
     case 'warAim': return e.how === 'won' ? 'triumph' : e.how === 'set' ? 'notify' : null;
@@ -2036,7 +2038,7 @@ function act(a: string, v: number) {
       break;
     }
     case 'diplo': view.mode = view.mode === 'diplomacy' ? 'political' : 'diplomacy'; break;
-    case 'keep': resultOpen = false; finaleEnd = ''; break;
+    case 'cup': case 'keep': resultOpen = false; finaleEnd = ''; break;
     case 'replay': toggleReplay(); break;
     case 'ally': applyCommand(s, p, { t: 'proposeAlliance', target: v }); dropOffers(v, ['alliance']); view.invalidate(); break;
     case 'allyNo': dropOffers(v, ['alliance']); break;

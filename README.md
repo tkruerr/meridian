@@ -242,6 +242,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Jede Partie anders:** Welche Abenteuer wann kommen, entscheidet je Partie das Los (`src/sim/pace.ts`). Ostereier, Limonadenstand und Riesenkürbis finden nur in etwa jedem zweiten Jahr statt. Curling, Schneeballschlacht und Zahnradspiel haben ein besseres Los, weil sie selten möglich sind.
 
+**Nachbarschaftspokal:** Elfmeterschießen, Vier gewinnt, Eisstockschießen, Schollenspringen, Schneeballschlacht und Radrennen zählen gegen dasselbe Land zusammen (`src/sim/cup.ts`). Der Stand steht vor jedem Spiel dabei, wer zuerst zwei Siege hat, bekommt den Pokal. Der eigene Sieg bringt 3 Stabilität, am Ende steigt in jedem Fall die Beziehung um 10. Nachbarn mit offenem Pokal laden öfter wieder ein. Übungsspiele zählen nicht.
+
 **Abenteuer im Krieg:** Brückenbau, Lazarettzüge, Frachtflug, Tarnnetze, „Wo ist Oma?“, Blinkzeichen und „Brot für alle“ gibt es nur im Krieg. Deshalb haben sie dort Vorrang (`src/sim/pace.ts`): Sie kommen frühestens zehn Tage nach Kriegsbeginn und halten nur den halben Abstand, alle anderen Abenteuer warten im Krieg länger.
 
 **Schafe auf der Landebahn:** Ein Schiebe-Rätsel im Frieden (`src/sim/sheep.ts`), frühestens ab Tag 45. Zwei Wiesen mit sechs mal vier Feldern. Der Spieler wählt eine Richtung, und alle Schafe laufen, bis Zaun, Hindernis oder ein anderes Schaf sie aufhält. Wer über den Anhänger läuft, ist drin. Jede Wiese ist lösbar, die kürzeste Lösung plus vier Beller sind erlaubt. Höchstens zwei Umwege bringen 4 Stabilität, mehr Umwege 2, sonst 1.
