@@ -2,6 +2,7 @@
 // jede Forderung kostet Punkte, jedes Zugeständnis bringt welche. Geht die Rechnung auf, unterschreibt die KI.
 // Dieselben Klauseln benutzt das Ultimatum (ultimatum.ts), nur ohne Krieg.
 
+import { photoCall } from './photo';
 import { mateHolds, MATE_LOSS } from './mate';
 import { EAGER_PRICE, SURE_PRICE, stillConfident, stillEager, aiAcceptsPeace, makePeace, returnLand, vassalize, canVassalize, warScore } from './actions';
 import { cityAt } from './cities';
@@ -206,6 +207,7 @@ export function signTreaty(s: GameState, by: number, on: number, list: Clause[])
   const done = list.filter((c) => clauseCost(s, by, on, c) >= 0);
   done.forEach((c, i) => applyClause(s, by, on, c, i < done.length - 1)); // nach der letzten zählt erst der Friede neu
   makePeace(s, by, on);
+  photoCall(s, by, on);
   if (!done.length) return;
   updateStats(s);
   updateGeography(s);
