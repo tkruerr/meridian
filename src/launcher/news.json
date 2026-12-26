@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-radrennen",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Das große Radrennen: Teil dir die Kraft ein",
+      "en": "The big bike race: manage your strength"
+    },
+    "text": {
+      "de": "Zwei Berge, zwei Abfahrten und ein Team aus dem Nachbarland. In jedem Abschnitt wählst du: ausruhen, treten oder Vollgas. Wer bergab Kraft sammelt und am Berg angreift, holt das Gelbe Trikot.",
+      "en": "Two climbs, two descents and a team from the neighbouring country. In every section you choose: rest, pedal or full power. Recover downhill, attack on the climbs and the yellow jersey is yours."
+    }
+  },
+  {
     "id": "2026-12-26-blinkzeichen",
     "date": "2026-12-26",
     "image": "winter",

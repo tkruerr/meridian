@@ -182,6 +182,7 @@ import { cargoGo } from './cargo';
 import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
+import { bikeGo } from './bike';
 import { morseGo } from './morse';
 import { seekGo } from './seek';
 import { dudGo } from './dud';
@@ -305,6 +306,7 @@ export type Command =
   | { t: 'dud'; at: number } // Draht von links, -1 abgelehnt
   | { t: 'seek'; at: number } // Frage, danach Person, -1 abgelehnt
   | { t: 'morse'; at: number } // Zeichen der Tabelle, -1 abgelehnt
+  | { t: 'bike'; pace: number } // Tempo im nächsten Abschnitt, -1 abgelehnt
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
   | { t: 'cave'; act: number } // 1 tiefer, 0 umkehren, -1 abgesagt
@@ -500,6 +502,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'dud': return who === s.player && dudGo(s, cmd.at);
     case 'seek': return who === s.player && seekGo(s, cmd.at);
     case 'morse': return who === s.player && morseGo(s, cmd.at);
+    case 'bike': return who === s.player && bikeGo(s, cmd.pace);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
     case 'cave': return who === s.player && caveGo(s, cmd.act);
