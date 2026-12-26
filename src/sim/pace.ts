@@ -20,7 +20,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'saga': return e.how === 'scene';
     case 'finale': return e.how === 'open' || e.how === 'twist';
     case 'demand': return e.how === 'new';
-    case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': return e.how === 'start';
+    case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': return e.how === 'start';
     case 'speech': case 'showdown': case 'need': case 'plot': case 'clash': return ('how' in e ? e.how : e.what) === 'start';
     case 'chance': return e.how === 'open';
     case 'proxy': return e.how === 'foe' || e.how === 'us';

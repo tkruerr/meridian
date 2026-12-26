@@ -22,6 +22,7 @@ import { drawOutage, type OutageShot } from './outage';
 import { drawBlaze, type BlazeShot } from './blaze';
 import { drawBand, type BandShot } from './band';
 import { drawFake, type FakeShot } from './fake';
+import { drawRat, type RatShot } from './rat';
 import { drawKick, type KickShot } from './kick';
 import { drawHunt, type HuntShot } from './hunt';
 import { drawLanes, type LaneShot } from './lanes';
@@ -64,6 +65,7 @@ export type Shot =
   | ({ k: 'blaze' } & BlazeShot)
   | ({ k: 'band' } & BandShot)
   | ({ k: 'fake' } & FakeShot)
+  | ({ k: 'rat' } & RatShot)
   | ({ k: 'kick' } & KickShot)
   | ({ k: 'cipher' } & CipherShot)
   | ({ k: 'bridge' } & BridgeShot)
@@ -214,6 +216,7 @@ export class FilmSet {
       case 'safe': drawSafe(c, s, t, f.still ? 4 : f.b); break;
       case 'proving': drawProving(c, s, t, f.still ? 5 : f.b); break;
       case 'bridge': drawBridge(c, s, t, f.still ? 4 : f.b, f.still); break;
+      case 'rat': drawRat(c, s, t, f.still ? 4 : f.b); break;
       case 'fake': drawFake(c, s, t, f.still ? 4 : f.b); break;
       case 'band': drawBand(c, s, t, f.b); break;
       case 'blaze': drawBlaze(c, s, t, f.still ? 4 : f.b); break;
