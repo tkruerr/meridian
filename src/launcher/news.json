@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-inschrift",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Entziffere die Inschrift im Tempel unter der Stadt",
+      "en": "Decipher the inscription in the temple beneath the city"
+    },
+    "text": {
+      "de": "Beim Bau der U-Bahn taucht ein uralter Tempel auf. Drei Tafeln zeigen Zeichen und Bild, daraus findest du heraus, was jedes Zeichen bedeutet. Wer alle drei Zeilen liest, öffnet das Tor.",
+      "en": "While the underground is being built, an ancient temple appears. Three tablets show signs and pictures, and from them you work out what each sign means. Read all three lines and the gate opens."
+    }
+  },
+  {
     "id": "2026-12-26-putschnacht",
     "date": "2026-12-26",
     "image": "revolt",
