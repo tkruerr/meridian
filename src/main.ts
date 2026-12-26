@@ -1733,7 +1733,9 @@ function act(a: string, v: number) {
     case 'spyPick': view.selectedCountry = v; view.invalidate(); break;
     case 'modeMenu': modeMenu = !modeMenu; break;
     case 'mapMode': view.mode = MAP_MODES[v]; modeMenu = false; break;
-    case 'mode': startMode = START_MODES[v]; break;
+    case 'mode': // die Welt gleich so zeigen, wie sie starten wird: Einwohner, Einkommen und Schwierigkeit stimmen dann
+      if (startMode === START_MODES[v]) break;
+      startMode = START_MODES[v]; s = createGame(scn, (Date.now() % 1e9) | 0, { mode: startMode }); day.drop(); view.invalidate(); break;
     case 'aim': setAim(aim === STRIKES[v] ? '' : STRIKES[v]); win = ''; break;
     case 'aimOff': setAim(''); break;
     case 'forgeKind': case 'forgeName': case 'forgePt': forgeAct(a, v); break;
@@ -1742,7 +1744,7 @@ function act(a: string, v: number) {
       break;
     case 'play':
       if (startMode !== 'modern') { s = createGame(scn, (Date.now() % 1e9) | 0, { mode: startMode }); day.drop(); view.invalidate(); }
-      s.player = v; campAtStart(s); s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.aiSkill = skill; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; if (!introSeen()) startCoach(); view.invalidate(); focusCountry(v); playOpening(); break;
+      s.player = v; campAtStart(s); s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.aiSkill = skill; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; if (!introSeen()) startCoach(); view.selectedCountry = -1; view.invalidate(); focusCountry(v); playOpening(); break;
     case 'takeOver':
       if (!takeOver(s, v)) return;
       gameOver = resultOpen = rankOpen = false; finaleEnd = ''; log.length = 0; deck.clear(); offers = []; pauseNote = ''; selected.clear(); view.selectedCountry = -1; sitSeen = null; backOpen = backFresh = true;
@@ -2434,7 +2436,7 @@ function topBar(): string {
       ? `<button class="stat" data-a="all" title="${esc(t('selectAll'))}" aria-label="${esc(t('selectAll'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b>${cap('army')}</button>`
       : `<span class="stat" title="${esc(t('army'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b>${cap('army')}</span>`;
     who = `<button class="link" data-a="pick" data-v="${p}" title="${esc(t('you'))}">${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b></button>`;
-    stats = `${s.cities && c.alive ? `<button class="stat" data-a="budget" title="${esc(t('gold'))}. ${esc(t('lg_open'))}" aria-label="${esc(t('lg_open'))}">` : `<span class="stat" title="${esc(t('gold'))}">`}${icon('Coins')}<b>${fmt(c.treasury)}</b><i class="${net >= 0 ? 'good' : 'bad'}">${net >= 0 ? '+' : ''}${fmt(net)}</i>${cap('gold')}</${s.cities && c.alive ? 'button' : 'span'}>
+    stats = `${s.cities && c.alive ? `<button class="stat" data-a="budget" title="${esc(t('gold'))}. ${esc(t('lg_open'))}" aria-label="${esc(t('lg_open'))}">` : `<span class="stat" title="${esc(t('gold'))}">`}${icon('Coins')}<b>${fmt(c.treasury >= 10 ? Math.floor(c.treasury) : c.treasury)}</b><i class="${net >= 0 ? 'good' : 'bad'}">${net >= 0 ? '+' : ''}${fmt(net)}</i>${cap('gold')}</${s.cities && c.alive ? 'button' : 'span'}>
       <button class="stat" data-a="help" data-v="${helpIndex('men')}" title="${esc(t('manpower'))}" aria-label="${esc(t('manpower'))}">${icon('Users')}<b>${fmt(c.manpower)}</b>${cap('men')}</button>
       ${armyBtn}${s.cities ? `<button class="stat${(c.stab ?? 60) < 40 ? ' low' : ''}" data-a="win" data-v="3" title="${esc(t('stab'))}" aria-label="${esc(t('stab'))}">${icon('Heart')}<b>${Math.round(c.stab ?? 60)}</b>${cap('stab')}</button>` : ''}${goalChip()}`;
   } else who = `<img src="./logo/meridian-icon-hell.svg" alt="" class="mark"><b>Meridian</b>`;
@@ -2535,7 +2537,7 @@ function startPanel(): string {
 
 /** Bildkachel zum Aufstellen einer Gattung: Bild, Name und Preis. */
 /** Grund am grauen Knopf, wenn nur das Gold fehlt (siehe ui/why.ts). */
-const lack = (cost: number): string => { const have = s.countries[s.player].treasury; return have < cost ? ` data-why="${esc(t('why_gold', { v: fmt(cost), have: fmt(Math.max(0, have)) }))}"` : ''; };
+const lack = (cost: number): string => { const have = s.countries[s.player].treasury; return have < cost ? ` data-why="${esc(t('why_gold', { v: fmt(cost >= 10 ? Math.ceil(cost) : cost), have: fmt(have >= 10 ? Math.floor(have) : Math.max(0, have)) }))}"` : ''; };
 function warWhy(p: number, c: number): string {
   return t('why_' + (s.countries[p].overlord >= 0 ? 'vassal' : isNeutral(s, p) ? 'neutral' : hasTruce(s, p, c) ? 'truce' : linked(s, p, c) ? 'linked' : 'war'), { c: name(c) });
 }
@@ -2639,7 +2641,7 @@ function allyWhy(a: AllianceAnswer): string {
 function investButton(p: number): string {
   const k = s.countries[p];
   const wait = (k.nextInvest ?? 0) > s.day;
-  const label = wait ? esc(t('investWait', { date: fdate(k.nextInvest) })) : `<span>${esc(t('invest'))}<small>${esc(t('investGain', { cost: fmt(investCost(s, p)) }))}</small></span>`;
+  const label = wait ? esc(t('investWait', { date: fdate(k.nextInvest) })) : `<span>${esc(t('invest'))}<small>${esc(t('investGain', { cost: fmt(Math.ceil(investCost(s, p))) }))}</small></span>`;
   return `<button data-a="invest" ${canInvest(s, p) ? '' : 'disabled'}${wait ? '' : lack(investCost(s, p))} title="${esc(t('investHint', { n: k.invested ?? 0 }))}">${icon('Coins')}${label}</button>`;
 }
 
