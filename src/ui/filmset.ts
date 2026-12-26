@@ -42,6 +42,7 @@ import { drawQuiz, type QuizShot } from './quiz';
 import { drawFour, type FourShot } from './four';
 import { drawTour, type TourShot } from './tour';
 import { drawFloe, type FloeShot } from './floe';
+import { drawStill, type StillShot } from './still';
 import { drawFlee, type FleeShot } from './flee';
 import { drawPalace, type PalaceShot } from './palace';
 import { drawCogs, type CogShot } from './cogs';
@@ -116,6 +117,7 @@ export type Shot =
   | ({ k: 'four' } & FourShot)
   | ({ k: 'tour' } & TourShot)
   | ({ k: 'floe' } & FloeShot)
+  | ({ k: 'still' } & StillShot)
   | ({ k: 'flee' } & FleeShot)
   | ({ k: 'palace' } & PalaceShot)
   | ({ k: 'coup' } & CoupShot)
@@ -300,6 +302,7 @@ export class FilmSet {
       case 'coup': drawCoup(c, s, t); break;
       case 'palace': drawPalace(c, s, t, f.still ? 4 : f.b); break;
       case 'flee': drawFlee(c, s, t, f.still ? 4 : f.b); break;
+      case 'still': drawStill(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
       case 'floe': drawFloe(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.8)); break;
       case 'tour': drawTour(c, s, t, f.still ? 4 : f.b); break;
       case 'four': { const w = (t + 1.4) % 4.1; drawFour(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4), bust: (x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
