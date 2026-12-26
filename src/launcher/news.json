@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-putschnacht",
+    "date": "2026-12-26",
+    "image": "revolt",
+    "title": {
+      "de": "Übersteh die Putschnacht im Palast",
+      "en": "Survive the night of the coup in the palace"
+    },
+    "text": {
+      "de": "Stehen nachts Panzer vor deinem Palast, erlebst du das jetzt als Zwischensequenz. Du sprichst im Radio, rufst treue Truppen oder verhandelst mit dem Oberst. Danach siehst du, wie die Nacht ausgeht, von Blumen in Kanonenrohren bis zum Militärrat an deinem Tisch.",
+      "en": "When tanks stand outside your palace at night, you now live through it as a cutscene. You speak on the radio, call loyal troops or negotiate with the colonel. Then you see how the night ends, from flowers in gun barrels to a military council at your table."
+    }
+  },
+  {
     "id": "2026-12-26-tarnnetze",
     "date": "2026-12-26",
     "image": "air",

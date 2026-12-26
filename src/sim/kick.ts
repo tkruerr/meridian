@@ -4,7 +4,7 @@
 import { addRelation, relation } from './diplomacy';
 import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
-import { atWar, enemiesOf } from './state';
+import { atWar, enemiesOf, hasTruce } from './state';
 import type { GameState, KickMatch } from './types';
 
 export const KICK_FIRST = 80, KICK_GAP = 380, KICK_SPREAD = 160, KICK_DAYS = 20, KICK_ROUNDS = 3, KICK_MAX = 5;
@@ -49,9 +49,9 @@ export function kickAt(s: GameState, at: number): boolean {
   s.events.push({ type: 'kick', how, foe: m.foe, a, b });
   return true;
 }
-/** Wer einlädt: ein Nachbar, mit dem Frieden herrscht, sonst das Land, das uns am liebsten mag. */
+/** Wer einlädt: ein Nachbar, mit dem schon länger Frieden herrscht (kurz nach einem Krieg spielt niemand Fußball), sonst das Land, das uns am liebsten mag. */
 export function kickFoe(s: GameState): number {
-  const p = s.player, ok = (c: number) => c !== p && !!s.countries[c]?.alive && !atWar(s, p, c) && relation(s, p, c) >= KICK_MIN, near = s.stats[p].neighbors.filter(ok);
+  const p = s.player, ok = (c: number) => c !== p && !!s.countries[c]?.alive && !atWar(s, p, c) && !hasTruce(s, p, c) && relation(s, p, c) >= KICK_MIN, near = s.stats[p].neighbors.filter(ok);
   if (near.length) return near[Math.floor(frac(s.day, p) * near.length)];
   return s.countries.map((_, i) => i).filter(ok).sort((a, b) => relation(s, p, b) - relation(s, p, a) || a - b)[0] ?? -1;
 }

@@ -8,9 +8,15 @@ import { openWonder, raceStep } from './race';
 import { openCrane } from './crane';
 import type { GameState } from './types';
 
-export const WONDER_DAYS = 420;
+export const WONDER_DAYS = 420, WONDER_SIZE = 1; // so viel vom Durchschnittseinkommen der Welt braucht ein Bot für ein Wunder
 export const wonderOwner = (s: GameState, id: string): number => s.countries.find((c) => c.wonders?.includes(id))?.id ?? -1;
 export const wonderCost = (s: GameState, c: number): number => Math.max(0.05, s.stats[c].income) * 150 * (1 + 0.3 * (s.countries[c].wonders?.length ?? 0));
+/** Groß genug für ein Weltwunder? Der Preis folgt dem Einkommen, sonst bauten Inselstaaten die meisten. Gilt nur für Bots: Der Spieler darf groß träumen. */
+export const wonderSize = (s: GameState, c: number): boolean => {
+  let sum = 0, n = 0;
+  for (const k of s.countries) if (k.alive) { sum += s.stats[k.id].income; n++; }
+  return s.stats[c].income * n >= WONDER_SIZE * sum;
+};
 export type WonderBlock = '' | 'tech' | 'taken' | 'busy' | 'gold';
 export function wonderBlock(s: GameState, c: number, id: string): WonderBlock {
   const w = WONDERS.find((x) => x.id === id), k = s.countries[c];
