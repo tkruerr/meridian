@@ -533,19 +533,31 @@ export function dilemmaVoice(d: Dilemma): 'emil' | 'otto' | 'mara' {
   const e = [0, 1].map((i) => dilemmaEffects(d, i)), has = (k: 'men' | 'morale' | 'weary' | 'rel') => e.some((x) => x?.[k]);
   return d.other >= 0 || has('rel') ? 'emil' : has('morale') || has('weary') || has('men') ? 'otto' : 'mara';
 }
+const big = (id: string): string => id[0].toUpperCase() + id.slice(1);
+type Voice = 'emil' | 'otto' | 'mara';
+const VOICES: readonly Voice[] = ['mara', 'emil', 'otto'];
+/** Bei etwa jeder zweiten Entscheidung sind sich zwei Berater uneinig: Wer widerspricht, und wer für welchen der ersten beiden Wege ist. */
+export function cabinetRow(d: Dilemma, story: boolean): { rival: Voice; side: Voice[] } | null {
+  const h = hashName(d.kind + d.until); if (story || h % 2) return null;
+  const voice = dilemmaVoice(d), rival = VOICES.filter((x) => x !== voice)[(h >>> 3) % 2]; return { rival, side: (h >>> 5) % 2 ? [voice, rival] : [rival, voice] };
+}
 export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), d = s.dilemma; if (!d) return;
   const g = dilemmaGain(s, d), v = { c: d.other >= 0 ? o.name(d.other) : '', gold: o.fmt(g.gold), men: o.fmt(g.men), cost: o.fmt(dilemmaCost(s, d)) }, voice = dilemmaVoice(d), story = storyDef(d.kind);
-  const shot: Shot = { k: 'topic', kind: d.kind }, chap = story ? `${t(story.start ? 'storyNew' : 'storyGoesOn')}, ${o.date()}` : t('fq_place', { date: o.date() }), who: Beat['who'] = { name: voice[0].toUpperCase() + voice.slice(1), sub: t('fq_' + voice), face: castHtml(voice, 'big') };
+  const shot: Shot = { k: 'topic', kind: d.kind }, chap = story ? `${t(story.start ? 'storyNew' : 'storyGoesOn')}, ${o.date()}` : t(`fq_at_${voice}${1 + (hashName(d.kind) % 3)}`, { date: o.date() });
+  const head = (id: Voice): NonNullable<Beat['who']> => ({ name: big(id), sub: t('fq_' + id), face: castHtml(id, 'big') }), who = head(voice), row = cabinetRow(d, !!story);
+  const advice = (i: number): string => t(`dl${i}_${d.kind}`, v).split(': ')[0];
   const fx = (i: number, more = true) => { const e = dilemmaEffects(d, i); return e ? [effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, o.fmt), more && hasSequel(d.kind, i) ? t('storyMore') : ''].filter(Boolean).join(', ') : ''; };
-  if (fresh) yield { shot, chap, who, talk: true, title: t('dl_' + d.kind, v), text: t('dlt_' + d.kind, v) };
+  if (fresh) yield { shot, chap, who, talk: true, title: t('dl_' + d.kind, v), text: [t('dlt_' + d.kind, v), row ? t('fq_me', { x: advice(row.side.indexOf(voice)) }) : ''].filter(Boolean).join(' ') };
+  if (fresh && row) yield { shot, chap, who: head(row.rival), talk: true, title: t('fq_row', { x: big(row.rival) }), text: t(`fq_vs_${row.rival}${1 + (hashName(d.kind + 'r') % 3)}`, { x: advice(row.side.indexOf(row.rival)) }), sound: 'move' };
   if (s.dilemma !== d) return;
   let done = -1; const third = thirdOf(d.kind), effect = [0, 1, 2].map((i) => fx(i, false));
-  const pick = (i: number, icon: string, sub: string, cls = ''): Pick => ({ icon, cls, label: t(`dl${i}_${d.kind}`, v), sub, off: !canChoose(s, i), go: () => { done = i; o.run({ t: 'dilemma', opt: i }); } });
+  const pick = (i: number, icon: string, sub: string, cls = ''): Pick => ({ icon, svg: row && i < 2 ? castHtml(row.side[i]) : undefined, cls, label: t(`dl${i}_${d.kind}`, v), sub: row && i < 2 ? [t('fq_for', { x: big(row.side[i]) }), sub].filter(Boolean).join(' ') : sub, off: !canChoose(s, i), go: () => { done = i; o.run({ t: 'dilemma', opt: i }); } });
   yield { shot, chap, text: t('dlt_' + d.kind, v), picks: [pick(0, 'Check', fx(0)), pick(1, 'ArrowRight', fx(1)), ...(third && s.cities ? [pick(2, 'Star', [needText(third.need, thirdOpen(s, d.kind)), fx(2)].filter(Boolean).join(', '), 'third')] : [])] };
   if (done < 0) return;
   const how = done as 0 | 1 | 2; // die Wahl gilt schon, hier folgt nur die Antwort
-  yield { shot, chap, who, talk: true, title: t(`dl${how}_${d.kind}`, v), text: [t(how === 2 ? 'fq_third' : `fq_ok_${voice}${1 + (hashName(d.kind + how + s.day) % 6)}`), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
+  const mine = (how < 2 && row?.side[how]) || voice;
+  yield { shot, chap, who: head(mine), talk: true, title: t(`dl${how}_${d.kind}`, v), text: [t(how === 2 ? 'fq_third' : row ? `fq_won_${mine}${1 + (hashName(d.kind + 'w' + how) % 3)}` : `fq_ok_${voice}${1 + (hashName(d.kind + how + s.day) % 6)}`), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
 })(), true);
 
 // ---------- Sprechstunde ----------
