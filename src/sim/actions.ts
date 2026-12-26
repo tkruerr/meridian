@@ -151,6 +151,7 @@ import { crestPick } from './crest';
 import { photoCall, photoSnap } from './photo';
 import { airGo } from './balloon';
 import { craneDrop } from './crane';
+import { trainMove } from './train';
 import { kickAt } from './kick';
 import { cipherSkip, cipherTry } from './cipher';
 import { moleAsk, moleBlame, moleSkip } from './mole';
@@ -254,6 +255,7 @@ export type Command =
   | { t: 'find' }
   | { t: 'tvduel'; pick: number } // Nummer der Antwort, -1 gehen
   | { t: 'lander'; at: number } // Zug 0 bis 8, -1 Bordcomputer
+  | { t: 'train'; from: number; to: number } // Gleise 0 bis 2, from -1: Bahnhofsteam
   | { t: 'crane'; at: number | null } // Lage beim Loslassen, null: Kranführer
   | { t: 'balloon'; row: number } // Höhe 0 bis 2, -1 absagen
   | { t: 'photo'; at: number } // Zeitpunkt des Auslösens, -1 ohne Foto
@@ -408,6 +410,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && takeFind(s);
     case 'tvduel': return who === s.player && duelSay(s, cmd.pick);
     case 'lander': return who === s.player && landGo(s, cmd.at);
+    case 'train': return who === s.player && trainMove(s, cmd.from, cmd.to);
     case 'crane': return who === s.player && craneDrop(s, cmd.at);
     case 'balloon': return who === s.player && airGo(s, cmd.row);
     case 'photo': return who === s.player && photoSnap(s, cmd.at);

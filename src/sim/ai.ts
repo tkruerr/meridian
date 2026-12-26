@@ -13,11 +13,11 @@ import { court } from './court';
 import { RIVAL_PLANS, rivalStep } from './rival';
 import { askPlayer, plea } from './plea';
 import { STYLES, styleOf } from './ai-style';
-import { HOME, commandArmies, dropPlan, warPlan, calmStep } from './ai-war';
+import { HOME, commandArmies, commandParts, dropPlan, warPlan, calmStep } from './ai-war';
 import { FEUD_CHANCE } from './feud';
 import { alliesOf, relation, vassalsOf } from './diplomacy';
 import { rand } from './rng';
-import { aiTreaty, rumpLand } from './treaty';
+import { aiTreaty, aiTreatyParts, rumpLand } from './treaty';
 import { canDemandTribute, demandTribute, tributeAnswer } from './tribute';
 import { canIncite, incite, inciteCost } from './revolt';
 import { canSubsidize, subsidize, subsidyCost } from './subsidy';
@@ -46,19 +46,19 @@ export function* aiParts(s: GameState): Generator<void, void> {
     const p = paramsOf(s, c.id);
     if ((c.id + s.day) % AI_PERIOD !== 0) {
       // Meister führen ihre Truppen im Krieg auch zwischen den Beratungen
-      if (p?.tempo === 2 && (c.id + s.day) % AI_PERIOD % 2 === 0) { command(s, c.id, p); yield; }
+      if (p?.tempo === 2 && (c.id + s.day) % AI_PERIOD % 2 === 0) { yield* command(s, c.id, p); yield; }
       continue;
     }
-    if (p) think(s, c.id, p);
+    if (p) yield* think(s, c.id, p);
     else fallback?.(s, c.id);
     yield;
   }
 }
 
-function command(s: GameState, id: number, p: AiParams): void {
+function* command(s: GameState, id: number, p: AiParams): Generator<void, void> {
   const enemies = enemiesOf(s, id);
   if (!enemies.length) return;
-  commandArmies(s, id, enemies, p);
+  yield* commandParts(s, id, enemies, p); yield;
   if (s.cities) aiFront(s, id, enemies, p);
 }
 
@@ -78,21 +78,21 @@ function harshTerms(s: GameState, w: War, id: number): boolean {
   return true;
 }
 
-function think(s: GameState, id: number, p: AiParams): void {
+function* think(s: GameState, id: number, p: AiParams): Generator<void, void> {
   const c = s.countries[id];
   const st = s.stats[id];
   if (s.cities) rivalStep(s, id);
-  const acted = aiDiplomacy(s, id);
+  const acted = aiDiplomacy(s, id); yield;
   const enemies = enemiesOf(s, id), war = enemies.length > 0;
   if (war && c.plan) { if (enemies.includes(c.plan.target)) delete c.plan; else dropPlan(s, id); }
 
   // 1. Heer und Haushalt
   govern(s, id, enemies, p);
   const foe = s.cities && !war ? alertBy(s, id) : -1;
-  raiseArmies(s, id, enemies, !!c.plan || foe >= 0, p);
+  raiseArmies(s, id, enemies, !!c.plan || foe >= 0, p); yield;
   if (foe >= 0 && c.overlord < 0 && alliesOf(s, id).length < MAX_ALLIANCES && rand(s) < 0.4) seekAlliance(s, id, foe);
   if (s.cities) aiExtra(s, id, enemies);
-  spend(s, id, war, p);
+  spend(s, id, war, p); yield;
 
   // Wer nicht klar gewinnt, bittet Verbündete um Hilfe (den Spieler höchstens einmal im Jahr)
   if (war && rand(s) < 0.015) {
@@ -101,7 +101,7 @@ function think(s: GameState, id: number, p: AiParams): void {
   }
 
   // 2. Kleine Machtspiele: Tribut, Aufstände, Kriegshilfe, Eingliederung
-  schemes(s, id, war);
+  schemes(s, id, war); yield;
 
   // 3. Frieden: wer verliert oder an mehreren Fronten kämpft, sucht ihn früh; wer genug hat, auch
   for (const e of enemies) {
@@ -116,9 +116,10 @@ function think(s: GameState, id: number, p: AiParams): void {
     const losing = !stillConfident(s, w, id) && (score < p.peaceLosing + front || (age > 360 && score < 0.05) || (age > 120 && (c.weary ?? 0) > 0.5 && score < 0.25));
     if (!enough && !losing && !(age > 400 && aiAcceptsPeace(s, id, e))) continue;
     w.lastOffer = s.day;
-    if (s.cities) aiTreaty(s, id, e); else offerPeace(s, id, e);
+    if (s.cities) yield* aiTreatyParts(s, id, e); else offerPeace(s, id, e);
   }
 
+  yield;
   // 4. Krieg planen: überdehnte und müde Länder müssen erst verdauen
   const own = () => s.armies.filter((a) => a.owner === id && !isFleet(a));
   if (enemiesOf(s, id).length === 0) {
@@ -126,6 +127,7 @@ function think(s: GameState, id: number, p: AiParams): void {
     const oe = overextension(st.cells, st.occupied);
     const agg = c.aggression * s.settings.aiAggression * Math.max(0, 1 - oe / OVEREXTENSION_LIMIT) * (1 - (c.weary ?? 0));
     if (!acted && c.overlord < 0 && s.day > WAR_GRACE_DAYS && warPlan(s, id, p, WAR_CHANCE * agg * STYLES[styleOf(s, id)].war * (c.rival !== undefined ? RIVAL_PLANS : 1) * (s.feud?.foe === id ? FEUD_CHANCE : 1))) return;
+    yield;
     if (s.cities) aiFront(s, id, [], p);
     if (foe >= 0) { manBorder(s, id, foe); return; }
     // Frieden: heimkehren, wenn außerhalb des eigenen Landes
@@ -135,6 +137,7 @@ function think(s: GameState, id: number, p: AiParams): void {
       if (s.owner[a.cell] !== id && a.next < 0 && (a.wait ?? 0) <= s.day) {
         // Kein Weg nach Hause (Insel, Enklave): die Truppen werden heimgeholt statt alle 60 Tage teuer neu zu suchen
         if (!orderMove(s, a, c.capital, 20000)) teleportHome(s, a);
+        yield;
         paths++;
       }
     }
@@ -142,7 +145,7 @@ function think(s: GameState, id: number, p: AiParams): void {
     return;
   }
   if (p.tempo === 0 && Math.floor((s.day + id) / AI_PERIOD) % 4 !== 0) return; // Einsteiger: nur jedes vierte Mal
-  commandArmies(s, id, enemiesOf(s, id), p);
+  yield* commandParts(s, id, enemiesOf(s, id), p); yield;
   if (s.cities) aiFront(s, id, enemiesOf(s, id), p);
 }
 
