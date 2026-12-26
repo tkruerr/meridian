@@ -1,6 +1,7 @@
 // Nach dem Krieg (nur Spieler): Jeder Friede bringt einen Kriegsbericht, und der Spieler entscheidet, was das Land aus
 // diesem Krieg macht. Die Zahlen dafür laufen am Krieg selbst mit (War.log) und stehen so im Spielstand.
 
+import { makePeace } from './actions';
 import { ARMY_SIZE } from './balance';
 import { addRelation, addThreat } from './diplomacy';
 import { addStab } from './realm';
@@ -11,7 +12,7 @@ export const AFTER_IDS: readonly AfterId[] = ['parade', 'memorial', 'home', 'les
 export const AFTER_DAYS = 90; // so lange lässt sich wählen
 export const AFTER_COST: Record<AfterId, number> = { parade: 12, memorial: 15, home: 0, lessons: 10 }; // Tage Einkommen
 export const PARADE_STAB = 8, PARADE_THREAT = 6, MEMORIAL_WEARY = 0.4, MEMORIAL_REL = 12, HOME_SHARE = 0.2, HOME_STAB = 3, LESSON_XP = 0.2;
-const CLEAR = 0.02, MIN_DAYS = 10;
+const CLEAR = 0.02, MIN_DAYS = 10, SHRUNK = 0.9;
 
 const party = (s: GameState, a: number, b: number): War | undefined => (s.cities && s.player >= 0 && (a === s.player || b === s.player) ? findWar(s, a, b) : undefined);
 const logOf = (w: War) => (w.log ??= { won: 0, lost: 0, mine: 0, theirs: 0, land: 0 });
@@ -38,18 +39,32 @@ export function noteEnd(s: GameState, a: number, b: number): void {
   if (!log.won && !log.lost && !w.takenA && !w.takenB) return; // ein Krieg nur auf dem Papier
   s.aftermath = { foe, day: s.day, days: s.day - w.start, size: w.a === p ? w.cellsA0 : w.cellsB0, cells, won: log.won, lost: log.lost, mine: log.mine, theirs: log.theirs, aims: x?.done?.length ?? 0 };
 }
+export const DOZE_DAYS = 540;
+/** Fällt anderthalb Jahre lang kein Schuss, schläft der Krieg des Spielers von selbst ein: Jeder behält, was er hält. */
+export function dozeStep(s: GameState): void {
+  if (!s.cities || s.player < 0 || s.day % 30 !== 7 || !s.countries[s.player]?.alive) return;
+  for (const w of s.wars.filter((x) => (x.a === s.player || x.b === s.player) && s.day - (x.hot ?? x.start) > DOZE_DAYS)) {
+    makePeace(s, w.a, w.b);
+    s.events.push({ type: 'doze', foe: w.a === s.player ? w.b : w.a });
+  }
+}
 export function afterStep(s: GameState): void {
   const x = s.aftermath;
   if (!x) return;
   if (s.player < 0 || !s.countries[s.player].alive || s.day > x.day + AFTER_DAYS) { delete s.aftermath; return; }
   if (s.day > x.day + 1) return; // Unterwerfung folgt erst nach dem Frieden
+  x.now = s.stats[s.player].cells;
   if (s.countries[x.foe].overlord === s.player || !s.countries[x.foe].alive) x.fate = 1;
   else if (s.countries[s.player].overlord === x.foe) x.fate = -1;
 }
+/** Ist das ganze Land seit Kriegsbeginn deutlich kleiner geworden? */
+export const afterShrunk = (x: Aftermath): boolean => x.now !== undefined && x.now < SHRUNK * x.size;
 export function afterOutcome(x: Aftermath): 'won' | 'draw' | 'lost' {
   if (x.fate) return x.fate > 0 ? 'won' : 'lost'; // Unterwerfung oder Untergang entscheidet
   const v = x.cells / Math.max(50, x.size);
-  return v < -CLEAR ? 'lost' : v > CLEAR || x.aims > 0 ? 'won' : 'draw';
+  // Wer nebenbei in anderen Kriegen das halbe Land verloren hat, feiert nicht; wer trotz ein paar Feldern weniger größer dasteht, trauert nicht
+  if (v < -CLEAR) return x.now !== undefined && x.now >= x.size && x.won > x.lost ? 'draw' : 'lost';
+  return v > CLEAR || x.aims > 0 ? (afterShrunk(x) ? 'draw' : 'won') : 'draw';
 }
 /** Bericht erst am Tag nach dem Frieden, wenn auch eine Unterwerfung feststeht. */
 export const afterOpen = (s: GameState): boolean => !!s.aftermath && s.day > s.aftermath.day && !s.exile;

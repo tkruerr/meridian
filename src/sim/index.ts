@@ -164,7 +164,7 @@ export { DONE_STAB, DONE_THREAT, FRIEND_BIG, FRIEND_EVEN, FRIEND_SMALL, moveBloc
 export { CADRE_XP, FALLEN_ACTS, FALLEN_STAB, fallenBlock, fallenOpen, legends, LORE_FX, LORE_GREAT, LORE_GROW, LORE_MAX, LORE_WINS, loreChoices, loreCity, loreDue, LORES, MOURN_STAB, OATH_BROKEN, OATH_DAYS, OATH_FX, OATH_KEPT, OATH_WINS, raiseCost } from './legend';
 export { HONOUR_STAB, promotion, talentChoices } from './career';
 export { ANSWERS, answerGold, answerOpen, answersFor, type Answer } from './answer';
-export { AFTER_COST, AFTER_IDS, HOME_SHARE, HOME_STAB, LESSON_XP, MEMORIAL_REL, MEMORIAL_WEARY, PARADE_STAB, PARADE_THREAT, afterBlock, afterCost, afterOpen, afterOutcome } from './aftermath';
+export { AFTER_COST, AFTER_IDS, DOZE_DAYS, HOME_SHARE, HOME_STAB, LESSON_XP, MEMORIAL_REL, MEMORIAL_WEARY, PARADE_STAB, PARADE_THREAT, afterBlock, afterCost, afterOpen, afterOutcome, afterShrunk } from './aftermath';
 export * from './showdown';
 export { ANGRY, BREAK, BREAK_STAB, DEMANDS, ENVY, FACTIONS, FACTION_FX, HAPPY, KEEP, REFUSE, RIVAL, answerDemand, demandDef, demandGold, demandState, factionTarget } from './faction';
 export { BULWARK_COVER, CAMPUS_LEVEL, DEPOT_FACTOR, MARKET_MAX, MARKET_SHARE, MEETING_STAB, ROLES, ROLE_COST, ROLE_DAYS, ROLE_LOOT, ROLE_RANGE, marketGain, marketReach, roleActive, roleBlock, roleCities, roleCost, roleFx, roleSlots } from './role';

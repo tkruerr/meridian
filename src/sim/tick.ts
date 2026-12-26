@@ -142,7 +142,7 @@ import { cabinetStep } from './cabinet';
 import { fameStep } from './fame';
 import { inheritWonders, wonderStep } from './wonders';
 import { ambitionStep } from './ambition';
-import { afterStep, noteEnd } from './aftermath';
+import { afterStep, dozeStep, noteEnd } from './aftermath';
 import { warAimStep } from './waraim';
 import { pleaStep } from './plea';
 import { yieldStep } from './surrender';
@@ -229,7 +229,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   coalitionStep(s); yield;
   finaleStep(s); yield;
   warAimStep(s); yield;
-  afterStep(s); yield;
+  dozeStep(s); afterStep(s); yield;
   if (s.day % BLOCKADE_INTERVAL === 0) blockadeStep(s); yield;
   spyStep(s); yield;
   councilStep(s); yield;

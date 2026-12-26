@@ -1,6 +1,6 @@
 // Kriegsbericht nach dem Frieden: Zahlen zum Krieg und die Wahl, was das Land daraus macht.
 
-import { AFTER_COST, AFTER_IDS, HOME_SHARE, HOME_STAB, LESSON_XP, MEMORIAL_REL, MEMORIAL_WEARY, PARADE_STAB, PARADE_THREAT, afterBlock, afterCost, afterOutcome } from '../sim';
+import { AFTER_COST, AFTER_IDS, HOME_SHARE, HOME_STAB, LESSON_XP, MEMORIAL_REL, MEMORIAL_WEARY, PARADE_STAB, PARADE_THREAT, afterBlock, afterCost, afterOutcome, afterShrunk } from '../sim';
 import { topicHtml } from './art';
 import { flagHtml } from './flags';
 import { t } from './i18n';
@@ -23,5 +23,7 @@ export function aftermathCard(c: WinCtx): string {
   const gain: number[] = [], loss: number[] = [];
   for (const i of s.landCells) { if (s.owner[i] === s.player && s.core[i] === x.foe) gain.push(i); else if (s.owner[i] === x.foe && s.core[i] === s.player) loss.push(i); }
   const map = gain.length + loss.length ? `<img class="landmap" alt="" src="${landMap(s, x.foe, gain, loss, c.lang)}">` : '';
-  return `<div class="offer envoy waraim after" role="dialog">${topicHtml('af_' + how)}<b class="from">${flagHtml(s.countries[x.foe], 'huge')}${esc(t('af_' + how))}</b><p>${esc(t('afText', { c: c.name(x.foe), n: x.days }))}</p><dl class="facts">${facts}</dl>${map}<p><strong>${esc(t('afPick'))}</strong></p><div class="aims">${btns}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'aftermath', id: 'none' }))}">${esc(t('afNone'))}</button></div>`;
+  const all = (x.now ?? x.size) - x.size, vassal = s.countries[x.foe].alive && s.countries[x.foe].overlord === s.player;
+  const note = vassal ? t('afVassal', { c: c.name(x.foe) }) : afterShrunk(x) && x.cells >= 0 ? t('afShrunk', { n: fmt(-all) }) : x.cells < 0 && all > 0 ? t(all === 1 ? 'afGrown1' : 'afGrown', { n: fmt(all) }) : '';
+  return `<div class="offer envoy waraim after" role="dialog">${topicHtml('af_' + how)}<b class="from">${flagHtml(s.countries[x.foe], 'huge')}${esc(t('af_' + how))}</b><p>${esc(t('afText', { c: c.name(x.foe), n: x.days }))}${note ? ` ${esc(note)}` : ''}</p><dl class="facts">${facts}</dl>${map}<p><strong>${esc(t('afPick'))}</strong></p><div class="aims">${btns}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'aftermath', id: 'none' }))}">${esc(t('afNone'))}</button></div>`;
 }

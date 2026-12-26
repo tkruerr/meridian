@@ -2,6 +2,7 @@
 // ein Feld, aber das Eis zieht in jeder Runde anders: Wer den ersten Wurf beobachtet, trifft danach. Der nächste Stock am Kreuz zählt. Ohne Zufallsstrom.
 
 import { addRelation } from './diplomacy';
+import { cellLat } from './grid';
 import { kickFoe } from './kick';
 import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
@@ -47,6 +48,7 @@ export function curlBest(seed: number, round: number, aims: readonly number[], w
 const guests = (seed: number, round: number, aims: number[]): void => { while (aims.length < CURL_STONES * 2 && curlTurn(round, aims.length)) aims.push(curlBest(seed, round, aims, 1)); };
 /** Punktestand der fertigen Runden */
 export function curlSum(seed: number, rounds: readonly (readonly number[])[]): [number, number] { const out: [number, number] = [0, 0]; rounds.forEach((a, i) => { if (a.length < CURL_STONES * 2) return; const r = curlScore(curlRound(seed, i, a).at(-1)!); out[r.who] += r.n; }); return out; }
+const CURL_LAT = 43;
 /** Zugefrorene Seen gibt es von Ende November bis Ende Februar */
 export function curlSeason(s: GameState): boolean { const d = new Date(s.startDate + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + s.day); const m = d.getUTCMonth(); return m < 2 || m === 11 || (m === 10 && d.getUTCDate() >= 20); }
 export const curlOpen = (s: GameState): boolean => !!s.curl && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile && !!s.countries[s.curl.foe]?.alive && !atWar(s, s.player, s.curl.foe);
@@ -68,5 +70,6 @@ export function curlStep(s: GameState): void {
   const p = s.player;
   if (s.curl) { if (!curlOpen(s) || s.day > s.curl.until) delete s.curl; return; }
   if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.curlNext ?? CURL_FIRST) || s.day % 5 !== 3 || !curlSeason(s) || !adventure(s, 'curl') || enemiesOf(s, p).length || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage || s.blaze || s.band || s.fake || s.rat || s.lion || s.shred || s.coon || s.boat || s.cogs || s.dog || s.sock || s.lamp || s.quest || s.sweep || s.coin || s.veil || s.glyph || s.raft || s.quiz || s.four || s.floe || s.still || s.span || s.coup?.night) return;
+  if (cellLat((s.countries[p].capital / s.W) | 0, s.H) < CURL_LAT) return; // in Hanoi friert kein See zu
   const foe = kickFoe(s); if (foe >= 0) openCurl(s, foe);
 }
