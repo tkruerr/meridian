@@ -1404,6 +1404,19 @@
     }
   },
   {
+    "id": "2026-12-26-gluecksterne",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Glückssterne für gute Spieler",
+      "en": "Lucky stars for skilled players"
+    },
+    "text": {
+      "de": "Schaffst du ein kleines Abenteuer mit Bestnote, bekommst du einen Glücksstern. Ist die Reihe voll, suchst du dir einen von drei Vorteilen für dein Land aus: Gold, Rekruten, schnellere Forschung, stärkere Truppen und mehr.",
+      "en": "Finish a small adventure with top marks and you earn a lucky star. Once the row is full, you choose one of three advantages for your country: gold, recruits, faster research, stronger troops and more."
+    }
+  },
+  {
     "id": "2026-12-26-notfrieden",
     "date": "2026-12-26",
     "image": "shield",

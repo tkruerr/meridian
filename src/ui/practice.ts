@@ -23,6 +23,7 @@ import { openShred } from '../sim/shred';
 import { openCoon } from '../sim/coon';
 import { vitrineHtml } from './vitrine';
 import { ALBUM_IDS, ALBUM_STAB, albumHave } from '../sim/album';
+import { luckHtml } from './luck';
 import { openTrain } from '../sim/train';
 import { openBoat } from '../sim/boat';
 import { openCogs } from '../sim/cogs';
@@ -477,5 +478,5 @@ function albumHtml(c: WinCtx): string {
 export function practiceHtml(c: WinCtx): string {
   const { s, esc } = c; if (!s.cities || s.player < 0 || s.exile || !s.countries[s.player]?.alive) return '';
   const sum = DRILL_IDS.reduce((n, id) => n + Math.max(0, stars(id)), 0);
-  return `${vitrineHtml(c)}${albumHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p>${tourHtml(c)}<div class="shelves">${TABS.map((k, i) => `<button data-a="shelf" data-v="${i}" aria-pressed="${k === shelf}" class="${k === shelf ? 'on' : ''}">${esc(t('prc_sh_' + k))}<small>${onShelf(k).length}</small></button>`).join('')}</div>${onShelf(shelf).length ? '' : `<p class="hint">${esc(t('prc_sh_none'))}</p>`}<div class="drills">${onShelf(shelf).map((id) => `<button data-a="drill" data-v="${DRILL_IDS.indexOf(id)}"><img alt="" ${thumb(s, id)}><b>${esc(t('prc_' + id))}</b><small>${esc(t('prc_' + id + '_s'))}</small><i aria-label="${esc(t('prc_star', { n: Math.max(0, stars(id)) }))}" class="${stars(id) > 0 ? 'on' : ''}">${stars(id) < 0 ? esc(t('prc_new')) : row(stars(id))}</i></button>`).join('')}</div>`;
+  return `${luckHtml(c)}${vitrineHtml(c)}${albumHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p>${tourHtml(c)}<div class="shelves">${TABS.map((k, i) => `<button data-a="shelf" data-v="${i}" aria-pressed="${k === shelf}" class="${k === shelf ? 'on' : ''}">${esc(t('prc_sh_' + k))}<small>${onShelf(k).length}</small></button>`).join('')}</div>${onShelf(shelf).length ? '' : `<p class="hint">${esc(t('prc_sh_none'))}</p>`}<div class="drills">${onShelf(shelf).map((id) => `<button data-a="drill" data-v="${DRILL_IDS.indexOf(id)}"><img alt="" ${thumb(s, id)}><b>${esc(t('prc_' + id))}</b><small>${esc(t('prc_' + id + '_s'))}</small><i aria-label="${esc(t('prc_star', { n: Math.max(0, stars(id)) }))}" class="${stars(id) > 0 ? 'on' : ''}">${stars(id) < 0 ? esc(t('prc_new')) : row(stars(id))}</i></button>`).join('')}</div>`;
 }
