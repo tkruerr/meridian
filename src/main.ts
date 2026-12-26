@@ -1080,6 +1080,7 @@ function bindInput() {
     if (mark) { audio.play('click'); act('goCell', Number(mark.dataset.v)); return; }
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
+    if (e.isTrusted && deck.fresh(performance.now()) && b.closest('.right') && !b.closest('.side,.pile,.coach')) return; // die Karte hat unter dem Finger gewechselt
     if (b.dataset.cmd) { const c = JSON.parse(b.dataset.cmd) as Command | Command[]; for (const x of Array.isArray(c) ? c : [c]) runCommand(x); if (b.dataset.look) centerOn(Number(b.dataset.look)); return; }
     const a = b.dataset.a!, v = Number(b.dataset.v);
     if (!OWN_SOUND.has(a)) audio.play('click');
@@ -1821,7 +1822,7 @@ function cardPile(): { card: string; strip: string } {
   let card = open?.html() ?? '';
   // Verschwörung schon gesehen: bleibt als kleine Zeile, solange sie läuft
   if (!card && s.plot && s.player >= 0 && !gameOver && !plotCard(s)) card = plotCardHtml(winCtx(), true);
-  const own = open?.id.startsWith('council:'), tight = !open && (selected.size > 0 || view.selectedCountry >= 0) && matchMedia('(max-width:640px)').matches, max = open ? 2 : tight ? 1 : 3; // Handy: neben Armee oder Land nur eine Zeile; // den Kriegsrat hat der Spieler selbst gerufen
+  const own = open?.id.startsWith('council:'), phone = matchMedia('(max-width:640px)').matches, max = phone && (open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land nur eine Zeile; // den Kriegsrat hat der Spieler selbst gerufen
   const list = waiting.slice(0, max).map((c) => `<button data-card="${esc(c.id)}">${icon('Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
   const slow = open && !own && slowOn && speed > 1 && deck.slow(now) ? `<p>${icon('Hourglass')}${esc(t('cardSlow'))}</p>` : '';
   const head = list ? `<b>${esc(t(open ? 'cardAlso' : 'cardWaits'))}${waiting.length > max ? ` <small>${esc(t('cardMore', { n: waiting.length - max }))}</small>` : ''}</b>` : '';
