@@ -466,6 +466,26 @@ const ART: Record<string, (c: Ctx) => void> = {
   inf(c) { sky(c, DUSK); ground(c, 74); for (const [x, p, s] of [[34, 0, 0.9], [66, 0, 2.3], [98, 1, 0]]) at(c, x, 76, 0.86, () => soldier(c, INK, s, p)); },
   mtn(c) { sky(c, DAY, true, 98, 30, 17); c.fillStyle = '#5f7f8d'; poly(c, 0, 84, 0, 52, 26, 22, 48, 48, 74, 10, 108, 52, 132, 36, 132, 84); c.fillStyle = IVORY; poly(c, 74, 10, 63, 26, 71, 24, 76, 30, 82, 23, 87, 26); poly(c, 26, 22, 18, 32, 25, 31, 30, 34, 34, 31); c.fillStyle = INK; poly(c, 0, 84, 0, 80, 60, 70, 100, 56, 132, 48, 132, 84); at(c, 62, 71, 0.72, () => soldier(c, INK, 1.2, 0)); at(c, 100, 58, 0.72, () => soldier(c, INK, 2.2, 2, 1)); },
   art(c) { sky(c, DUSK, true, 60, 56, 27); ground(c, 74); at(c, 50, 76, 1.02, () => howitzer(c, INK, RIM, 0)); c.globalCompositeOperation = 'lighter'; blob(c, '#ff7a35', 122, 5, 24, 0.8); blob(c, '#ffe7b0', 122, 5, 11, 1); c.globalCompositeOperation = 'source-over'; at(c, 22, 76, 0.62, () => soldier(c, INK, 0.5, 1)); },
+  // Putsch: Panzer vor dem Parlament bei Nacht, Scheinwerfer auf der Kuppel
+  putsch(c) {
+    sky(c, NIGHT, true, 84, 40, 21);
+    c.fillStyle = 'rgba(255,226,170,.16)'; poly(c, 28, 66, 58, 0, 76, 0); poly(c, 130, 66, 86, 0, 104, 0);
+    const wall = '#3a2436', lit = '#6d4148', win = '#ffd48a';
+    c.fillStyle = wall; c.fillRect(40, 45, 88, 24); c.fillStyle = lit; c.fillRect(40, 44, 88, 1.6); c.fillStyle = win; for (const x of [44, 51, 113, 120]) for (const y of [49, 56.5]) c.fillRect(x, y, 3.4, 4.6);
+    c.fillStyle = wall; c.fillRect(72, 32, 24, 7); c.beginPath(); c.ellipse(84, 33, 11, 9.5, 0, Math.PI, 0); c.fill(); c.fillRect(83, 20, 2, 5); c.strokeStyle = lit; c.lineWidth = 0.7; for (const r of [3.6, 7.6]) { c.beginPath(); c.ellipse(84, 33, r, 9.5, 0, Math.PI, 0); c.stroke(); }
+    c.fillStyle = '#4a2d3c'; poly(c, 61, 45, 84, 37, 107, 45); c.fillRect(63, 45, 42, 24); c.fillStyle = '#1d1220'; c.fillRect(65, 48, 38, 20); c.fillStyle = '#a56a55'; for (let x = 65; x < 104; x += 6.2) c.fillRect(x, 47.5, 2.4, 20);
+    ground(c, 67, '#1c1420'); at(c, 119, 70, 0.34, () => tank(c, '#241828', RIM), true);
+    ground(c, 73); at(c, 63, 74, 0.6, () => tank(c, INK, RIM)); for (const [x, y] of [[91, 74], [98, 75], [105, 74.4]]) at(c, x, y, 0.24, () => soldier(c, INK, 0, 0));
+  },
+  // Helena Voss' Yacht: Sie liegt genau auf der goldenen Linie
+  yacht(c) {
+    sky(c, ['#131a3a', '#5b4a76', '#e0a58c'], true, 70, 42, 22); c.strokeStyle = GOLD; c.lineWidth = 1.1; c.beginPath(); c.moveTo(70, 0); c.lineTo(70, 56); c.stroke();
+    water(c, 55, '#4b4a72', '#0f1a33'); c.strokeStyle = 'rgba(230,185,63,.55)'; c.lineWidth = 1; for (let i = 0; i < 9; i++) { c.beginPath(); c.moveTo(70 - 2 - (i % 3), 63 + i * 2.4); c.lineTo(70 + 2 + ((i * 2) % 3), 63 + i * 2.4); c.stroke(); }
+    c.fillStyle = 'rgba(255,220,160,.35)'; for (let i = 0; i < 12; i++) c.fillRect(44 + ((i * 17) % 62), 62 + (i % 5) * 2.6, 5, 0.7);
+    c.fillStyle = IVORY; poly(c, 36, 50, 112, 48, 101, 61, 42, 61); c.fillStyle = '#b9b4c4'; poly(c, 41, 57.5, 104, 57.5, 101, 61, 42, 61);
+    c.fillStyle = '#e4dfd6'; poly(c, 44, 50, 46, 43, 88, 43, 95, 49); c.fillStyle = IVORY; poly(c, 51, 43, 53, 37, 78, 37, 84, 43); c.fillStyle = '#22294a'; poly(c, 47.6, 48, 48.6, 45, 87, 45, 91, 48); poly(c, 54.4, 41.6, 55.4, 38.8, 77, 38.8, 80, 41.6);
+    c.fillStyle = '#ffd48a'; for (let i = 0; i < 6; i++) c.fillRect(50 + i * 6, 45.6, 3.4, 1.8); c.strokeStyle = IVORY; limb(c, 1, 62, 37, 60, 29); limb(c, 0.7, 58, 31, 64, 31); c.fillStyle = GOLD; c.fillRect(36, 50.6, 75, 0.8);
+  },
   tank(c) { sky(c, DUSK, true, 48, 50, 28); ground(c, 74); at(c, 116, 74, 0.42, () => hedgehog(c, INK)); at(c, 54, 77, 0.94, () => tank(c, INK, RIM)); },
   fleet(c) { sky(c, SEA, true, 94, 44, 24); water(c, 62, '#2a5a6b', '#06131d'); at(c, 64, 66, 0.42, () => warship(c, INK, RIM)); water(c, 68, '#0f3040', '#04101a'); },
   air(c) { sky(c, NIGHT, true, 34, 56, 22); for (const [x, y, s] of [[78, 32, 0.85], [44, 18, 0.5], [40, 48, 0.5]]) { c.globalCompositeOperation = 'lighter'; blob(c, '#ff8a45', x - 48 * s, y, 11 * s, 1); c.globalCompositeOperation = 'source-over'; at(c, x, y, s, () => jet(c, INK), false, -0.08); } ground(c, 78); },
