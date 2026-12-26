@@ -70,7 +70,7 @@ it('Machtprobe: jede Antwort führt zu einem Ende', () => {
   }
 });
 it('Rede: drei Teile und ein Ausgang, Schweigen beendet sie', () => {
-  for (const why of ['war', 'defend', 'unrest', 'holiday'] as const) {
+  for (const why of ['first', 'war', 'defend', 'unrest', 'holiday'] as const) {
     const { s, foe, o } = set();
     openSpeech(s, why, foe);
     const l = play(speechFilm(o, true));

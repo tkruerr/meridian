@@ -14,7 +14,7 @@ function game() {
 }
 describe('Reden an die Nation', () => {
   it('Wer hört, was die Menge will, reißt das Land mit', () => {
-    for (const why of ['war', 'defend', 'unrest', 'holiday'] as const) {
+    for (const why of ['first', 'war', 'defend', 'unrest', 'holiday'] as const) {
       const { s, k, run } = game();
       openSpeech(s, why); s.events.length = 0; k.stab = 50;
       for (let i = 0; i < SPEECH_PARTS; i++) {
@@ -57,6 +57,13 @@ describe('Reden an die Nation', () => {
     s.day += 1; speechStep(s);
     expect(s.speech).toBeUndefined(); // nicht gleich noch einmal
   });
+  it('Nach dem Frieden wartet keine Rede zum Kriegsbeginn mehr', () => {
+    const { s, p, foe } = game();
+    s.day = 10; declareWar(s, p, foe); s.day += 3; speechStep(s);
+    expect(s.speech?.foe).toBe(foe);
+    s.wars = []; speechStep(s);
+    expect(s.speech).toBeUndefined();
+  });
   it('Ohne Spieler gibt es keine Reden', () => {
     const s = createGame(sc, 3);
     for (let i = 0; i < 30; i++) tick(s);
@@ -67,4 +74,14 @@ describe('Reden an die Nation', () => {
     expect(Object.keys(deFilm).sort()).toEqual(Object.keys(enFilm).sort());
     for (const k of Object.keys(deFilm) as (keyof typeof deFilm)[]) expect([k, vars(enFilm[k])]).toEqual([k, vars(deFilm[k])]);
   });
+});
+it('In der ersten Woche hält jeder seine Antrittsrede, und eine Kriegsrede bleibt danach möglich', () => {
+  const { s, p, foe, run } = game(), why = () => s.speech?.why;
+  while (s.day < 8) tick(s);
+  speechStep(s);
+  expect(why()).toBe('first');
+  while (s.speech) expect(run({ t: 'speech', act: 'say', id: speechWish(s) })).toBe(true);
+  declareWar(s, p, foe);
+  for (let i = 0; i < 6 && !s.speech; i++) tick(s);
+  expect(why()).toBe('war');
 });

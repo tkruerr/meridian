@@ -13,7 +13,9 @@ export function aftermathCard(c: WinCtx): string {
   const { s, esc, fmt } = c, x = s.aftermath!, how = afterOutcome(x), v = { stab: PARADE_STAB, threat: PARADE_THREAT, weary: pct(MEMORIAL_WEARY), rel: MEMORIAL_REL, men: pct(HOME_SHARE), hs: HOME_STAB, xp: pct(LESSON_XP) };
   const cell = (k: string, val: string, cls = '') => `<div><dt>${esc(t('af_' + k))}</dt><dd class="${cls}">${esc(val)}</dd></div>`;
   const facts = cell('battles', `${x.won} : ${x.lost}`, x.won > x.lost ? 'good' : x.won < x.lost ? 'bad' : '') + cell('land', `${x.cells > 0 ? '+' : x.cells < 0 ? '−' : ''}${fmt(Math.abs(x.cells))}`, x.cells > 0 ? 'good' : x.cells < 0 ? 'bad' : '') + cell('mine', fmt(x.mine)) + cell('theirs', fmt(x.theirs));
-  const btns = AFTER_IDS.map((id) => {
+  // Was gerade nicht geht, steht unten
+  const ids = [...AFTER_IDS].sort((a, b) => Number(!!afterBlock(s, a)) - Number(!!afterBlock(s, b)));
+  const btns = ids.map((id) => {
     const b = afterBlock(s, id), cost = AFTER_COST[id] ? ` · ${t('afCost', { v: fmt(afterCost(s, id)) })}` : '';
     return `<button data-cmd="${esc(JSON.stringify({ t: 'aftermath', id }))}" ${b ? 'disabled' : ''}>${c.icon(ICON[id])}<span>${esc(t('af_' + id))}<small>${esc(b === 'won' ? t('afOnlyWon') : b === 'gold' ? t('bb_gold') + cost : t('afd_' + id, v) + cost)}</small></span></button>`;
   }).join('');
