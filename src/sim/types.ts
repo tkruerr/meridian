@@ -469,6 +469,7 @@ export type GameEvent =
   | { type: 'tvduel'; how: 'start' | 'done'; n?: number }
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
   | { type: 'cogs'; how: 'start' | 'done'; tech: string; n?: number }
+  | { type: 'raft'; how: 'start' | 'done'; n?: number }
   | { type: 'glyph'; how: 'start' | 'done'; n?: number }
   | { type: 'veil'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'coin'; how: 'start' | 'done'; n?: number }
@@ -646,6 +647,8 @@ export interface Saga {
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
+/** Der Zoo zieht um: Besetzung, Ufer von Räuber, Pflanzenfresser, Futter und Boot, Fahrten, Missgeschicke (raft.ts) */
+export interface RaftJob { until: number; cast: number; side: number[]; trips: number; oops: number }
 /** Die alte Inschrift: Antworten der Reihe nach (glyph.ts) */
 export interface GlyphJob { until: number; seed: number; picks: number[] }
 /** Tarnnetze: gewählte Netze der Reihe nach (veil.ts) */
@@ -839,6 +842,7 @@ export interface GameState {
   feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
   boat?: BoatJob; boatNext?: number; // Hochwasser (boat.ts)
   cogs?: CogJob; cogsNext?: number; // Erfinderwerkstatt (cogs.ts)
+  raft?: RaftJob; raftNext?: number; // Der Zoo zieht um (raft.ts)
   glyph?: GlyphJob; glyphNext?: number; // Die alte Inschrift (glyph.ts)
   veil?: VeilJob; veilNext?: number; // Tarnnetze (veil.ts)
   coin?: CoinJob; coinNext?: number; // Falschgeld (coin.ts)
