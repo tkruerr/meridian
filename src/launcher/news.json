@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-frachtflug",
+    "date": "2026-12-26",
+    "image": "drop",
+    "title": {
+      "de": "Frachtflug: Bring Hilfe in die abgeschnittene Stadt",
+      "en": "Relief flight: bring help to the cut-off town"
+    },
+    "text": {
+      "de": "Im Krieg warten Familien auf Decken, Essen und Medizin, doch zwei Flugzeuge sind schief beladen. Tausche Kisten, bis sie waagrecht stehen. Wie auf der Wippe zählt außen jede Kiste mehr. Dann schweben die Fallschirme über die Wiese.",
+      "en": "In wartime families are waiting for blankets, food and medicine, but two planes are loaded lopsided. Swap crates until they are level. Like on a seesaw, every crate counts for more far out. Then the parachutes float down over the meadow."
+    }
+  },
+  {
     "id": "2026-12-26-album",
     "date": "2026-12-26",
     "image": "parade",

@@ -471,6 +471,7 @@ export type GameEvent =
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
   | { type: 'cogs'; how: 'start' | 'done'; tech: string; n?: number }
   | { type: 'album'; gold: number }
+  | { type: 'cargo'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'soda'; how: 'start' | 'done'; n?: number }
   | { type: 'gourd'; how: 'start' | 'done'; n?: number }
   | { type: 'egg'; how: 'start' | 'done'; n?: number }
@@ -660,6 +661,8 @@ export interface Saga {
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
+/** Frachtflug: Gegner, Runde, Gewichte vom Heck zur Nase, Tausche (cargo.ts) */
+export interface CargoJob { until: number; foe: number; seed: number; round: number; l: number[]; n: number }
 /** Limonadenstand: Umgießen von Glas zu Glas (soda.ts) */
 export interface SodaJob { until: number; seed: number; log: [number, number][]; again?: boolean }
 /** Kürbisfest: gewogene Paare (gourd.ts) */
@@ -877,6 +880,7 @@ export interface GameState {
   boat?: BoatJob; boatNext?: number; // Hochwasser (boat.ts)
   cogs?: CogJob; cogsNext?: number; // Erfinderwerkstatt (cogs.ts)
   album?: { got: Partial<Record<'curl' | 'egg' | 'soda' | 'gourd', number>>; full?: number }; // Jahreszeiten-Album: Tag je Bild, Tag des letzten vollen Albums (album.ts)
+  cargo?: CargoJob; cargoNext?: number; // Frachtflug im Krieg (cargo.ts)
   soda?: SodaJob; sodaNext?: number; // Limonadenstand (soda.ts)
   gourd?: GourdJob; gourdNext?: number; // Kürbisfest (gourd.ts)
   egg?: EggJob; eggNext?: number; // Ostereier suchen (egg.ts)
