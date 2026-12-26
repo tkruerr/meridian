@@ -164,8 +164,8 @@ it('Jahreswechsel: Rückblick und Losung', () => {
   for (const k of [0, 1, 2, 3]) {
     const { s, o } = set(), m = { rank: 20, cells: 100, income: 5, army: 1000, techs: 1 };
     s.day = 365; s.year = { prev: { ...m, rank: 20 + k - 1 }, now: m, start: 365 };
-    const l = play(yearFilm({ ...o, past: () => ['A', 'B'] }, true), () => k);
-    expect(l).toHaveLength(5); expect(s.year.motto).toBeTruthy(); expect(l[4].title).toBeTruthy();
+    const l = play(yearFilm({ ...o, past: () => ['A', 'B'] }, true), (b) => Math.min(k, b.picks!.length - 1));
+    expect(l).toHaveLength(8); expect(s.year.omen).toBeTruthy(); expect(s.year.motto).toBeTruthy(); expect(l[7].title).toBeTruthy();
   }
 });
 it('Kampagne: jede Szene mit jeder Antwort und jedes Ende', () => {
