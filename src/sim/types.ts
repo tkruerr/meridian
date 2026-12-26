@@ -294,7 +294,7 @@ export type ColdCase = 'plane' | 'missile' | 'shots' | 'defector' | 'games' | 'o
 export type DrillKind = 'quiet' | 'show' | 'joint';
 export type VassalRule = 'normal' | 'tax' | 'levy' | 'free' | 'bind';
 /** Kleine Panne mitten im Gipfel und wie du reagierst: lachen, höflich bleiben, auftrumpfen. */
-export type SlipId = 'coffee' | 'mic' | 'dark' | 'dog' | 'words' | 'phone' | 'wasp' | 'cake';
+export type SlipId = 'coffee' | 'mic' | 'dark' | 'dog' | 'words' | 'phone' | 'wasp' | 'cake' | 'bird' | 'wind' | 'button' | 'band';
 export type FieldId = 'fog' | 'mud' | 'snow' | 'cows' | 'map' | 'song' | 'bridge' | 'sun';
 export type OmenId = 'crown' | 'bread' | 'sword' | 'star' | 'heart' | 'house' | 'dove' | 'clover';
 export type TellId = 'sweat' | 'gas' | 'glass' | 'notes' | 'tea' | 'nod' | 'watch' | 'cat';
@@ -1011,6 +1011,7 @@ export interface GameState {
   salvo?: SalvoJob; salvoNext?: number; // Raketenabwehr (salvo.ts)
   shred?: ShredJob; shredNext?: number; // zerschnittener Bauplan (shred.ts)
   coon?: CoonJob; coonNext?: number; // Dieb am Schreibtisch (coon.ts)
+  slips?: SlipId[]; // Pannen beim Gipfel, die schon dran waren (summit.ts)
   cups?: Record<number, { w: number; l: number }>; cupsWon?: number; cupNext?: number; cupOff?: boolean; cupLast?: { id: CupId; foe: number; w: number; l: number; how: 'won' | 'lost' | 'draw'; end?: 'won' | 'lost' }; // Nachbarschaftspokal: Stand je Land, zuletzt gespielt, aus beim Üben (cup.ts)
   keeps?: Partial<Record<KeepId, number>>; // Erinnerungsstücke in der Vitrine und seit wann (vitrine.ts)
   town?: TownJob; // Stadtplanung (town.ts)

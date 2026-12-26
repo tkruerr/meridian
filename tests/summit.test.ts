@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, askChance, ASKS, createGame, FRIEND_REL, SLIP_ACTS, slipOpen, summitBlock, summitName, summitThird, summitTones, summitWish, tick, toneTaste, type Command } from '../src/sim';
+import { applyCommand, askChance, ASKS, createGame, FRIEND_REL, SLIP_ACTS, SLIPS, slipOpen, summitBlock, summitName, summitThird, summitTones, summitWish, tick, toneTaste, type Command } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
 import { styleOf } from '../src/sim/ai-style';
 import { allied, relation } from '../src/sim/diplomacy';
@@ -82,6 +82,11 @@ describe('Gipfeltreffen', () => {
   });
 });
 
+it('Jede Panne kommt einmal, bevor sich eine wiederholt', () => {
+  const s = createGame(sc, 3), p = (s.player = s.countries.findIndex((c) => c.tag === 'DEU')), on = s.stats[p].neighbors[0], seen: string[] = [];
+  for (let i = 0; i < SLIPS.length + 3; i++) { s.summit = { with: on, until: s.day + 30 + i, mood: 20, said: ['honour'], wishes: ['honour', 'gift', 'firm'] }; expect(applyCommand(s, p, { t: 'summit', act: 'say', id: 'honour' })).toBe(true); seen.push(s.summit!.slip!); expect(seen.at(-1)).not.toBe(seen.at(-2)); }
+  expect(new Set(seen.slice(0, SLIPS.length)).size).toBe(SLIPS.length); delete s.summit;
+});
 it('Nachbarn mit derselben Namensliste haben verschieden heißende Staatschefs', () => {
   const s = createGame(sc, 3), names = ['COL', 'VEN', 'ECU', 'PER', 'BOL', 'CHL', 'PRY', 'URY', 'ARG'].map((t) => summitName(s, s.countries.findIndex((c) => c.tag === t)));
   expect(new Set(names).size).toBe(9);
