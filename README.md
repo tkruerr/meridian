@@ -198,7 +198,7 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Weltereignisse:** Seuche, Dürre, Ölkrise oder Aufschwung treffen alle, aber du entscheidest, wie dein Land damit umgeht: zum Beispiel Grenzen schließen oder offen lassen, Vorräte teilen oder den eigenen Bauern helfen. Die Wirkung hält, solange das Ereignis läuft.
 
-**Abenteuerbuch:** Im Fenster „Aufträge“ zeigt die Seite „Abenteuer“ fünfzehn kleine Spiele, die sonst zu ihrer Zeit in der Partie auftauchen. Hier lassen sie sich jederzeit üben. Gespielt wird auf einer Kopie der Welt, deshalb bleibt alles ohne Folgen. Für gute Ergebnisse gibt es bis zu drei Sterne je Abenteuer, gespeichert auf dem Gerät. In der Partie haben die friedlichen Abenteuer einen eigenen Takt (`adventure` in `src/sim/pace.ts`), je nach Einstellung frühestens alle 50, 75 oder 130 Tage, damit andere Entscheidungen sie nicht verdrängen.
+**Abenteuerbuch:** Im Fenster „Aufträge“ zeigt die Seite „Abenteuer“ zwanzig kleine Spiele, die sonst zu ihrer Zeit in der Partie auftauchen. Hier lassen sie sich jederzeit üben. Gespielt wird auf einer Kopie der Welt, deshalb bleibt alles ohne Folgen. Für gute Ergebnisse gibt es bis zu drei Sterne je Abenteuer, gespeichert auf dem Gerät. In der Partie haben die friedlichen Abenteuer einen eigenen Takt (`adventure` in `src/sim/pace.ts`), je nach Einstellung frühestens alle 50, 75 oder 130 Tage, damit andere Entscheidungen sie nicht verdrängen.
 
 **Befreiung bei Nacht:** Wer einen gefangenen General befreien lässt, führt den Trupp selbst an drei von sechs Hindernissen vorbei (Wachhund, schlafende Wache, Suchscheinwerfer, Kartenspieler, Wäschewagen, knarrende Treppe). Schleichen, Ablenken oder Losrennen ändert die Aussicht um +12, +3 oder −8 Prozentpunkte, danach entscheidet die Nacht.
 
@@ -219,6 +219,16 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 **Geheimcode:** Im Krieg fängt der Funk ab und zu eine verschlüsselte Nachricht ab. Du stellst drei verschiedene Zeichen aus sechs ein und hast vier Versuche. Grün sitzt richtig, Gelb kommt an anderer Stelle vor, Grau gar nicht. Ein geknackter Code macht dein Heer 60 Tage lang 8 % stärker in Angriff und Verteidigung, solange der Krieg gegen dieses Land dauert.
 
 **Länderspiel:** Etwa einmal im Jahr lädt im Frieden ein Nachbar zum Freundschaftsspiel ein. Im Elfmeterschießen schießt und hältst du abwechselnd, drei Runden lang und bei Gleichstand bis zu zwei weitere. Wohin Torwart und Schütze schauen, stimmt meistens. Ein Sieg bringt 3 Stabilität und Zuspruch im Volk, und das Verhältnis zum Gegner wird in jedem Fall besser.
+
+**Löwe Leo:** Alle anderthalb bis zwei Jahre büxt ein Löwe in den Stadtpark aus. Der Spieler stellt je Zug ein Gitter auf, danach geht Leo einen Schritt auf dem kürzesten Weg zum Rand (`src/sim/lion.ts`). Jeder Park ist zu schaffen, das prüft ein Musterspieler beim Erzeugen. Wenige Gitter bringen 3 Stabilität, viele 1. Entwischt er, passiert nichts Schlimmes.
+
+**TV-Duell:** In den zwei Wochen vor jeder Wahl stichelt der Gegenkandidat fünfmal, und der Spieler wählt unter drei Antworten die eine, die zum Spruch passt (`src/sim/tvduel.ts`). Das Ergebnis verschiebt die Umfrage um 3 Punkte nach unten bis 6 nach oben. Absagen kostet nichts.
+
+**Mondlandung:** Gelingt im Wettlauf ins All der Start zur vierten Etappe, landet der Spieler die Fähre selbst, Zug um Zug auf einem Raster. Sie behält ihren Schwung, der Mond zieht sie jede Runde stärker nach unten, und Düsen kosten Treibstoff. Jedes Gelände ist sanft zu schaffen, mit 2 Einheiten Reserve (`landNeed` in `src/sim/lander.ts`). Sanft am Ziel bringt 3 Stabilität extra, holprig 1, hart nichts. Der Erfolg der Etappe steht in jedem Fall fest.
+
+**Spürratte:** Auf der Wiese für einen Spielplatz liegen fünf alte Minen. Du schickst Ratte Rosalie über 24 Felder, und jede Zahl verrät, wie viele Minen direkt daneben liegen. Fähnchen helfen beim Merken. Jede Wiese geht ohne Raten auf, das prüft der Bauplan selbst (`ratSolve` in `src/sim/rat.ts`). Drei Fehler beenden die Suche, ohne Schaden. Ohne Fehler gibt es 3 Stabilität, je Fehler 1 weniger, mit Tipp höchstens 2.
+
+**Falsches Bild:** Über Nacht hängt im Nationalmuseum eine Fälschung. Du vergleichst sie mit einem alten Foto und tippst fünf Unterschiede direkt im Bild an. Drei Gemälde mit je zwölf Motiven sorgen dafür, dass jedes Mal etwas anderes nicht stimmt. Nach drei Irrtümern schließt das Museum. Wer nicht weiterkommt, fragt die Direktorin: Sie zeigt eine Stelle, das kostet ein Herz. Alle fünf bringen 3 Stabilität, drei oder vier noch 1, Verlieren kostet nichts.
 
 **Staatsorchester:** Die Dirigentin ist heiser, und du übernimmst. Pauke, Tuba, Geige und Trompete spielen eine Melodie vor, du tippst sie in derselben Reihenfolge an, erst 3, dann 4, dann 6 Töne. Nach drei Patzern ist Schluss. Alle Runden bringen 3 Stabilität, Verlieren kostet nichts.
 

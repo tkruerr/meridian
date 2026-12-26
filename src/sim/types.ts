@@ -293,6 +293,12 @@ export type GuestId = 'baker' | 'inventor' | 'child' | 'veteran' | 'farmer' | 't
 export type SpeechTone = 'fire' | 'truth' | 'hope' | 'unity';
 /** Wunsch zur Sitzordnung: feud will nicht nebeneinander sitzen, pal unbedingt, host neben dem Spieler. */
 export interface FeastWish { k: 'feud' | 'pal' | 'host'; a: number; b?: number }
+/** Landefähre: Höhe der Felsen je Spalte, Landeplatz, Ort und Schwung, Treibstoff, geflogener Weg. */
+export interface Lander { until: number; rock: number[]; pad: number; x: number; y: number; vx: number; vy: number; fuel: number; way: [number, number][] }
+/** Spürratte: Minen, aufgedeckte Felder, ausgelöste Minen, Züge, Tipp genommen. */
+export interface RatHunt { until: number; mines: number[]; open: number[]; hit: number[]; n: number; tip?: boolean }
+/** Falsches Bild: Gemälde, gefälschte Felder, gefundene und vergeblich getippte, Irrtümer. */
+export interface Fake { until: number; pic: number; cells: number[]; found: number[]; tried: number[]; miss: number }
 /** Staatsorchester: Melodie, geschaffte Runden, Töne in dieser Runde, Patzer. */
 export interface Band { until: number; tune: number[]; round: number; pos: number; miss: number }
 /** Waldbrand: Art und Zustand je Feld, Windrichtung je Runde, gespielte Runden. */
@@ -406,6 +412,7 @@ export type GameEvent =
   | { type: 'noPath'; owner: number; gate?: StraitId; by?: number; long?: true } // gate: Diese gesperrte Meerenge versperrt den Weg; long: sie gehen außen herum
   | { type: 'regroup'; owner: number }
   | { type: 'stray'; how: 'start' | 'again' | 'feast' | 'ban' | 'pay' | 'stay' | 'gone'; by: number; city: number }
+  | { type: 'joint'; how: 'start' | 'won' | 'late'; city: number; foe: number; by: number[] }
   | { type: 'ferry'; how: 'start' | FerryAct; id: StraitId; who: number; foe: number }
   | { type: 'mail'; how: 'new' | 'answer'; c: number; id: number; v?: number }
   | { type: 'hearts'; how: 'start' | 'protest' | 'vote' | 'calm' | 'pay' | 'defy' | 'join' | 'buy' | 'waive' | 'lost' | 'world'; foe: number; city: number; by?: number }
@@ -448,6 +455,11 @@ export type GameEvent =
   | { type: 'tech'; country: number; tech: string }
   | { type: 'cityBuilt'; country: number; city: number; b: BuildingId; level: number }
   | { type: 'feast'; how: 'start' | 'done'; n?: number }
+  | { type: 'tvduel'; how: 'start' | 'done'; n?: number }
+  | { type: 'lander'; how: 'start' | 'done'; n?: number }
+  | { type: 'lion'; how: 'start' | 'done'; n?: number }
+  | { type: 'rat'; how: 'start' | 'done'; n?: number }
+  | { type: 'fake'; how: 'start' | 'done'; n?: number }
   | { type: 'band'; how: 'start' | 'done'; n?: number }
   | { type: 'blaze'; how: 'start' | 'done' | 'paid'; n?: number }
   | { type: 'outage'; how: 'start' | 'done' | 'paid'; n?: number }
@@ -510,6 +522,7 @@ export type GameEvent =
   | { type: 'opening'; wonder: string; id: string }
   | { type: 'wonderLost'; country: number; wonder: string; by: number }
   | { type: 'mine'; r: Res }
+  | { type: 'pactSwap'; by: number; out: number }
   | { type: 'trade'; a: number; b: number; r: number; on: boolean }
   | { type: 'tradeRejected'; from: number; to: number }
   | { type: 'strike'; kind: StrikeKind; by: number; on: number; cell: number; lost: number; shot: boolean }
@@ -598,6 +611,10 @@ export interface Saga {
   trusted?: Suspect; leak?: true; blamed?: Suspect; found?: true; turned?: boolean; land?: number;
   fate?: 'peace' | 'tried' | 'talked' | 'serves' | 'fled'; voss?: 'joined' | 'named' | 'seized'; end?: SagaEnd;
 }
+/** Löwe Leo im Stadtpark: Feld, Bäume, Gitter, Gitterzahl des Musterspielers (lion.ts) */
+export interface LionHunt { until: number; at: number; trees: number[]; bars: number[]; par: number; tip?: boolean }
+/** TV-Duell: Nummern der Sticheleien, laufende Runde, was saß (tvduel.ts) */
+export interface TvDuel { seed: number; jabs: number[]; at: number; good: boolean[] }
 export interface GameState {
   version: number;
   scenarioId: string;
@@ -629,7 +646,7 @@ export interface GameState {
   prosperityDays: number; // Tage in Folge mit dem höchsten Einkommen der Welt (Ziel Wohlstand)
   /** Chronik des Spielerlandes für den Endbildschirm (von der Oberfläche geführt, gespeichert mit dem Spielstand). */
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
-  vote?: { on: number; foe: { name: string; f: FactionId }; plus: Partial<Record<FactionId, number>>; all: number; used: string[]; promise?: { f: FactionId; id: string; goal: number }; smear?: 'hit' | 'back'; shut?: boolean; lost?: { v: number; until: number } }; // Wahlkampf (election.ts)
+  vote?: { on: number; foe: { name: string; f: FactionId }; plus: Partial<Record<FactionId, number>>; all: number; used: string[]; promise?: { f: FactionId; id: string; goal: number }; smear?: 'hit' | 'back'; shut?: boolean; lost?: { v: number; until: number }; tv?: TvDuel; aired?: boolean }; // Wahlkampf (election.ts)
   voteNext?: number;
   /** Wettlauf ins All (space.ts): at und foeAt zählen geschaffte Etappen, won merkt sich Platz 1 oder 2, gain senkt das Risiko. */
   space?: { at: number; phase: 'offer' | 'plan' | 'build' | 'pad' | 'wreck' | 'rest' | 'done'; from?: number; until: number; rush?: boolean; foe: number; foeAt: number; foeNext: number; won: number[]; fails: number; gain: number; tests: number; stolen?: 'yes' | 'caught'; joint?: number; shut?: boolean; count?: number[] }; // count: Handgriffe im Countdown, 0 daneben bis 2 genau getroffen
@@ -638,6 +655,8 @@ export interface GameState {
   straits?: { own: Partial<Record<StraitId, number>>; shut: Partial<Record<StraitId, number[]>>; flow: Partial<Record<StraitId, number>>; loss?: Record<number, number>; rule?: Partial<Record<StraitId, { mode: StraitMode; at?: number; bar?: number[] }>>; stop?: Partial<Record<StraitId, Record<number, number>>>; pass?: Partial<Record<StraitId, { by: number; until: number }>> }; // stop: vom Spieler bis zu diesem Tag abgewiesen; pass: gekaufte Durchfahrt (ferry.ts)
   ferry?: { id: StraitId; who: number; foe: number; until: number }; // Bitte um Durchfahrt an den Spieler
   ferryNext?: number;
+  joint?: { city: number; foe: number; by: number[]; until: number }; // gemeinsames Ziel mit Verbündeten im Krieg
+  jointNext?: number;
   road?: Road; // große Handelsroute des Spielers (road.ts)
   // Große Landung (beach.ts): Strände, gewählter und Scheinstrand; ids und until ab der Abfahrt, hit nach der Landung
   beach?: { foe: number; spots: { cell: number; days: number }[]; at: number; feint: number; ids?: number[]; until?: number; fooled?: boolean; hit?: number; steer?: number[] }; // steer: je Minenreihe 1 frei durchgekommen, 0 getroffen
@@ -737,6 +756,10 @@ export interface GameState {
   convoy?: { side: 'own' | 'foe'; foe: number; gold: number; until: number; act?: ConvoyAct; risk?: number; lane?: number; storm?: number; radio?: number; boat?: number; shots?: number[] }; // shots: Felder, auf die der Spieler selbst geschossen hat
   convoyNext?: number;
   feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
+  lion?: LionHunt; lionNext?: number; // ausgebüxter Löwe (lion.ts)
+  lander?: Lander; // Mondlandung (lander.ts)
+  rat?: RatHunt; ratNext?: number; // Spürratte (rat.ts)
+  fake?: Fake; fakeNext?: number; // Falsches Bild im Museum (fake.ts)
   band?: Band; bandNext?: number; // Staatsorchester (band.ts)
   blaze?: Blaze; blazeNext?: number; // Waldbrand (blaze.ts)
   outage?: Outage; outageNext?: number; // Stromausfall (outage.ts)

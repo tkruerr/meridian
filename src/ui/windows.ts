@@ -32,7 +32,7 @@ import { flagHtml } from './flags';
 import {
   ACHIEVEMENTS, BUILDINGS, BUILD_SLOTS, COURSE_IDS, COURSES, DRAFT, MAX_LEVEL, MISSILE_MAX, MOTIONS, NUKE_MAX, RES_BUDGET, SPY_OPS, TAX, TECHS, TECH_BY_ID, TRAITS, UNITS, UNIT_KINDS, WONDERS, ARMY_SIZE, NONE,
   airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, stepGain, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
-  lobbyCost, mineBlock, mineCost, mods, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, pactBlock, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
+  lobbyCost, mineBlock, mineCost, mods, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, pactBlock, pactSwap, SWAP_FRIEND, SWAP_HATE, SWAP_REL, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type UnitKind, lobbyCounsel, strideFor, voteCounsel,
   techCounsel } from '../sim';
 import { PACT_REL } from '../sim/trade';
@@ -215,7 +215,10 @@ function trade(c: WinCtx): Paged {
   }).join('');
   const pacts = pactsOf(s, p), max = pactSlots(s, p);
   const mine = pacts.map((x) => { const o = x.a === p ? x.b : x.a; return `<li>${capitalPic(s, o)}<span class="grow with">${flag(c, o)}<button class="link" data-a="pick" data-v="${o}">${esc(c.name(o))}</button></span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: o, r: -1 })}</li>`; }).join('');
-  const offers = pacts.length >= max ? [] : others.filter((o) => pactBlock(s, p, o) === '').sort((a, b) => s.stats[b].income - s.stats[a].income).slice(0, 5);
+  const open = pacts.length >= max ? [] : others.filter((o) => pactBlock(s, p, o) === '').sort((a, b) => s.stats[b].income - s.stats[a].income);
+  // Freie Partner zuerst, dazu die besten, die für uns einem anderen kündigen würden
+  const free = open.filter((o) => pactSwap(s, o) < 0), taken = open.filter((o) => pactSwap(s, o) >= 0), offers = [...free.slice(0, taken.length ? Math.max(3, 6 - taken.length) : 6), ...taken].slice(0, 6);
+  const swap = (o: number) => { const x = pactSwap(s, o); return x < 0 ? '' : `<small class="out">${esc(t('pactOut', { c: c.name(x) }))}</small>`; };
   // gleiche Verträge zusammenfassen
   const deals = new Map<string, { o: number; r: Res; sell: boolean; n: number }>();
   for (const x of s.trades ?? []) {
@@ -228,7 +231,7 @@ function trade(c: WinCtx): Paged {
   const contracts = [...deals.values()].map((d) => `<li>${planHtml('r_' + d.r)}<span class="grow with">${flag(c, d.o)}<span>${esc(t(d.sell ? 'contractSell' : 'contractBuy', { n: d.n, r: t('res_' + d.r), c: c.name(d.o) }))}</span></span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: d.o, r: d.r })}</li>`).join('');
   const goods = `${tradeNetHtml(c, offers)}<h3>${esc(t('tradeRes'))}</h3><ul class="rows">${rows}</ul>
     <h3>${esc(t('pacts', { n: pacts.length, max }))}</h3>${mine ? `<ul class="rows">${mine}</ul>` : ''}
-    ${offers.length ? `<p class="hint">${esc(t('pactNew'))}</p><div class="raise pick lands">${offers.map((o) => cmdBtn(c, `${capitalPic(s, o)}${flag(c, o)}<b>${esc(c.name(o))}</b>${pactGain(s, p, o) < 0.005 ? '' : `<small class="gain">+${fmt(pactGain(s, p, o))}</small>`}`, { t: 'pact', target: o }, '', t('pactOffer', { c: c.name(o), v: fmt(pactGain(s, p, o)) }))).join('')}</div>` : pacts.length < max ? hint(c, t('pactNone')) : ''}${hint(c, t('pactHint'))}
+    ${offers.length ? `<p class="hint">${esc(t('pactNew'))}</p><div class="raise pick lands">${offers.map((o) => cmdBtn(c, `${capitalPic(s, o)}${flag(c, o)}<b>${esc(c.name(o))}</b>${pactGain(s, p, o) < 0.005 ? '' : `<small class="gain">+${fmt(pactGain(s, p, o))}</small>`}${swap(o)}`, { t: 'pact', target: o }, '', pactSwap(s, o) < 0 ? t('pactOffer', { c: c.name(o), v: fmt(pactGain(s, p, o)) }) : t('pactOutTip', { c: c.name(o), h: c.name(pactSwap(s, o)), v: -SWAP_HATE }))).join('')}</div>` : pacts.length < max ? hint(c, t('pactNone')) : ''}${!taken.length && pacts.length < max ? hint(c, t('pactSwapHint', { a: SWAP_REL, b: SWAP_FRIEND })) : ''}${hint(c, t('pactHint'))}
     ${contracts ? `<h3>${esc(t('contracts'))}</h3><ul class="rows">${contracts}</ul>` : ''}${hint(c, t('tradeSum', { a: fmt(st.tradeIncome ?? 0), b: fmt(st.tradeCost ?? 0) }))}`;
   return { top: '', pages: { goods, firms: firmHtml(c) + roadHtml(c), power: squeezeHtml(c) + straitHtml(c), money: bubbleHtml(c) + loanHtml(c) } };
 }
@@ -492,10 +495,10 @@ export function foreignButtons(c: WinCtx, id: number): string {
   if (!s.cities || p < 0) return '';
   const b = pactBlock(s, p, id);
   // In Klammern: was es bringt oder woran es hängt. Auch ohne Maus zu sehen
-  const gain = b ? 0 : pactGain(s, p, id), short = b ? ` (${t('pw_' + b, { n: PACT_REL })})` : gain < 0.005 ? '' : ` (${t('pw_gain', { v: fmt(gain) })})`;
+  const gain = b ? 0 : pactGain(s, p, id), short = b ? ` (${t('pw_' + b, { n: b === 'slotsOther' ? SWAP_REL : PACT_REL })})` : gain < 0.005 ? '' : ` (${t('pw_gain', { v: fmt(gain) })})`;
   const out: string[] = [];
   if (b === 'have') out.push(cmdBtn(c, `${c.icon('ArrowLeftRight')}${esc(t('ev_pact'))}: ${esc(t('pactEnd'))}`, { t: 'cancelTrade', target: id, r: -1 }));
-  else if (!atWar(s, p, id)) out.push(cmdBtn(c, `${c.icon('ArrowLeftRight')}${esc(`${t('openTrade')}${short}`)}`, { t: 'pact', target: id }, b === 'slotsOther' ? t('pactFull', { c: c.name(id), n: pactSlots(s, id) }) : b ? t('tb_' + b) : '', t('pactHint')));
+  else if (!atWar(s, p, id)) out.push(cmdBtn(c, `${c.icon('ArrowLeftRight')}${esc(`${t('openTrade')}${short}`)}`, { t: 'pact', target: id }, b === 'slotsOther' ? t('pactFull', { c: c.name(id), n: pactSlots(s, id) }) : b ? t('tb_' + b) : '', pactSwap(s, id) < 0 ? t('pactHint') : t('pactOutTip', { c: c.name(id), h: c.name(pactSwap(s, id)), v: -SWAP_HATE })));
   out.push(`<button data-a="win" data-v="${WINDOWS.indexOf('spy')}" title="${esc(t('spyIntro', { v: fmt(spyCost(s, p)) }))}">${c.icon('Eye')}${esc(t('openSpy'))}</button>`);
   return out.join('');
 }

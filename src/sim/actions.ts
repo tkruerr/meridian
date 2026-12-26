@@ -103,6 +103,7 @@ import { meetFeud } from './feud';
 import { doHearts } from './hearts';
 import { answerMail } from './post';
 import { buyPass, meetFerry } from './ferry';
+import { setJoint } from './joint';
 import { answerCourt } from './courted';
 import { meetPeril } from './peril';
 import { meetPinch } from './pinch';
@@ -134,6 +135,11 @@ import { feastSeat } from './feast';
 import { outageTurn } from './outage';
 import { blazeDrop } from './blaze';
 import { bandPlay } from './band';
+import { fakeLook } from './fake';
+import { ratStepOn } from './rat';
+import { landGo } from './lander';
+import { duelSay } from './tvduel';
+import { lionBar } from './lion';
 import { kickAt } from './kick';
 import { cipherSkip, cipherTry } from './cipher';
 import { moleAsk, moleBlame, moleSkip } from './mole';
@@ -235,6 +241,11 @@ export type Command =
   | { t: 'speech'; act: 'skip' }
   | { t: 'guest'; pick: 0 | 1 | 2 }
   | { t: 'find' }
+  | { t: 'tvduel'; pick: number } // Nummer der Antwort, -1 gehen
+  | { t: 'lander'; at: number } // Zug 0 bis 8, -1 Bordcomputer
+  | { t: 'lion'; at: number } // Feld für das Gitter, -1 aufhören, -2 Tipp
+  | { t: 'rat'; at: number } // Feld 0 bis 23, -1 gehen, -2 Tipp
+  | { t: 'fake'; at: number } // Feld 0 bis 11, -1 gehen, -2 Hilfe holen
   | { t: 'band'; at: number } // Instrument 0 bis 3, -1 aufhören
   | { t: 'blaze'; at: number[] } // Felder mit Wasser, [-1] der Feuerwehr überlassen
   | { t: 'outage'; at: number } // Kabelstück drehen, -1 so lassen, -2 Firma bezahlen
@@ -251,6 +262,7 @@ export type Command =
   | { t: 'feud'; act: FeudAct | 'none' }
   | { t: 'stray'; act: CourtAct | 'none' }
   | { t: 'ferry'; act: FerryAct }
+  | { t: 'joint'; city: number }
   | { t: 'pass'; id: StraitId }
   | { t: 'mail'; id: number; ans: MailAnswer }
   | { t: 'hearts'; act: HeartsAct; foe?: number; city?: number }
@@ -372,6 +384,11 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return setEraFocus(s, who, cmd.id);
     case 'find':
       return who === s.player && takeFind(s);
+    case 'tvduel': return who === s.player && duelSay(s, cmd.pick);
+    case 'lander': return who === s.player && landGo(s, cmd.at);
+    case 'lion': return who === s.player && lionBar(s, cmd.at);
+    case 'rat': return who === s.player && ratStepOn(s, cmd.at);
+    case 'fake': return who === s.player && fakeLook(s, cmd.at);
     case 'band': return who === s.player && bandPlay(s, cmd.at);
     case 'blaze': return who === s.player && blazeDrop(s, cmd.at);
     case 'outage': return who === s.player && outageTurn(s, cmd.at);
@@ -462,6 +479,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'peril': return who === s.player && meetPeril(s, cmd.act);
     case 'proxy': return who === s.player && meetProxy(s, cmd.act);
     case 'stray': return who === s.player && answerCourt(s, cmd.act);
+    case 'joint': return who === s.player && setJoint(s, cmd.city);
     case 'ferry': return who === s.player && meetFerry(s, cmd.act);
     case 'pass': return who === s.player && buyPass(s, cmd.id);
     case 'mail': return who === s.player && answerMail(s, cmd.id, cmd.ans);

@@ -23,12 +23,24 @@ const sanctioned = (s: GameState, c: number) => (s.resolutions ?? []).some((r) =
 const cutOff = (s: GameState, a: number, b: number) => [s.squeeze?.foe, s.pinch?.by].some((x) => x !== undefined && ((a === s.player && b === x) || (b === s.player && a === x)));
 
 export type TradeBlock = '' | 'war' | 'sanction' | 'have' | 'slots' | 'slotsOther' | 'relation' | 'supply' | 'demand' | 'imports';
+export const SWAP_REL = 25, SWAP_FRIEND = 50, SWAP_HATE = -12;
+/**
+ * Ein Land ohne freien Platz kündigt für den Spieler sein schwächstes Abkommen: wenn es ihn gern hat und an ihm mehr verdient,
+ * oder aus echter Freundschaft. Sonst wäre nach dem ersten Jahr niemand mehr zu haben, weil die Bots alle Plätze untereinander füllen.
+ * Liefert, wer weichen muss, sonst -1.
+ */
+export function pactSwap(s: GameState, b: number): number {
+  const p = s.player, list = pactsOf(s, b);
+  if (p < 0 || b === p || !s.countries[b]?.alive || list.length < pactSlots(s, b) || relation(s, p, b) < SWAP_REL) return -1;
+  const weak = list.map((t) => (t.a === b ? t.b : t.a)).filter((c) => c !== p).sort((x, y) => s.stats[x].income - s.stats[y].income || x - y)[0];
+  return weak === undefined || (s.stats[p].income <= s.stats[weak].income && relation(s, p, b) < SWAP_FRIEND) ? -1 : weak;
+}
 export function pactBlock(s: GameState, a: number, b: number): TradeBlock {
   if (a === b || !s.countries[a]?.alive || !s.countries[b]?.alive || atWar(s, a, b)) return 'war';
   if (sanctioned(s, a) || sanctioned(s, b) || cutOff(s, a, b)) return 'sanction';
   if (pactsOf(s, a).some((t) => t.a === b || t.b === b)) return 'have';
   if (pactsOf(s, a).length >= pactSlots(s, a)) return 'slots';
-  if (pactsOf(s, b).length >= pactSlots(s, b)) return 'slotsOther';
+  if (pactsOf(s, b).length >= pactSlots(s, b) && (a !== s.player || pactSwap(s, b) < 0)) return 'slotsOther';
   return relation(s, a, b) < PACT_REL ? 'relation' : '';
 }
 /** Verkauft `a` eine Einheit von r an `b`? `need`: der Käufer muss sie wirklich brauchen (KI als Käufer). */
@@ -51,6 +63,13 @@ function sign(s: GameState, a: number, b: number, r: Res | -1): void {
 
 export function makePact(s: GameState, a: number, b: number): boolean {
   if (pactBlock(s, a, b) !== '') { s.events.push({ type: 'tradeRejected', from: a, to: b }); return false; }
+  const out = a === s.player ? pactSwap(s, b) : -1;
+  if (out >= 0) {
+    s.trades = s.trades!.filter((t) => !(t.r < 0 && ((t.a === b && t.b === out) || (t.a === out && t.b === b))));
+    addRelation(s, a, out, SWAP_HATE);
+    addRelation(s, b, out, SWAP_HATE);
+    s.events.push({ type: 'pactSwap', by: b, out });
+  }
   sign(s, a, b, -1);
   if (a === s.player) updateStats(s);
   return true;
