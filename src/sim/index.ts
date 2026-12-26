@@ -105,6 +105,7 @@ export * from './egg';
 export * from './gourd';
 export * from './soda';
 export * from './cargo';
+export * from './cave';
 export * from './album';
 export * from './flee';
 export * from './cogs';

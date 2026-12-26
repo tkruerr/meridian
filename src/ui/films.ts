@@ -87,6 +87,8 @@ import { SODA_FILL, SODA_GLASS, SODA_STAB, sodaDone, sodaFlow, sodaGrade, sodaNo
 import { sodaSpot, type SodaShot } from './soda';
 import { CARGO_BEST, CARGO_ROUNDS, CARGO_STAB, cargoOpen, cargoScore, cargoSwap, cargoTilt } from '../sim/cargo';
 import { cargoSpot, type CargoShot } from './cargo';
+import { CAVE_ALL, CAVE_ROUNDS, CAVE_STAB, CAVE_TOP, caveOpen, caveScore, caveState, caveSum, caveWay } from '../sim/cave';
+import type { CaveShot } from './cave';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
 import { CURL_SLIDE, curlSpot, type CurlShot } from './curl';
 import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, type FleeAct } from '../sim/flee';
@@ -1147,6 +1149,26 @@ function* albumBeat(o: Studio, id: AlbumId): Script {
   const s = o.s(), full = albumFull(s), have = full ? [...ALBUM_IDS] : albumHave(s); if (!o.win || !have.includes(id)) return;
   yield { shot: { k: 'album', have, fresh: id, full, own: land(s, s.player), foe: land(s, s.stats[s.player].neighbors[0] ?? s.player) }, chap: t('ja_place', { date: o.date() }), text: full ? t('ja_full', { a: ALBUM_STAB }) : t(have.length === 1 ? 'ja_first' : have.length === 3 ? 'ja_three' : 'ja_two', { d: Math.round(ALBUM_DAYS / 30) }), sound: full ? 'triumph' : 'flash' };
 }
+// ---------- Kristallhöhle ----------
+export const caveFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.cave; if (!x || !caveOpen(s)) return;
+  const chap = t('hv_place', { date: o.date() }), on = () => s.cave === x && caveOpen(s), shot = (what: CaveShot['what'], more: Partial<CaveShot> = {}): Shot => ({ k: 'cave', what, ...more });
+  if (!x.round && x.deep < 2) {
+    let go = false;
+    yield { shot: shot('mouth'), chap, text: t('hv_in'), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Check', label: t('hv_go'), sub: t('hv_go_s', { a: CAVE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('hv_no'), go: () => o.run({ t: 'cave', act: -1 }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    const round = x.round, way = caveWay(x.seed, round), deep = x.deep, q = caveState(way, deep), now = way[deep - 1], safe = caveSum(x.got), part = `${chap}, ${t('hv_part', { n: round + 1, m: CAVE_ROUNDS, k: safe, z: CAVE_TOP })}`; let act = -1;
+    yield { shot: shot('room', { way: way.slice(0, deep), round }), chap: part, text: t(now > 1 ? 'hv_gems' : now === 1 ? 'hv_gem' : 'hv_warn' + -now, { n: now }) + ' ' + t(q.risk ? (q.risk === 1 ? 'hv_risk1' : 'hv_risk') : 'hv_calm', { n: q.left, k: q.risk }), sound: now > 0 ? 'note3' : now === -1 ? 'curtain' : now === -2 ? 'note0' : 'war', hint: !round && deep < 2 ? { face: castHtml('emil'), text: t('hv_tip') } : undefined, picks: [{ icon: 'Flame', label: t('hv_deep'), sub: t(q.risk ? 'hv_deep_r' : 'hv_deep_s', { n: q.left, k: q.risk }), go: () => { act = 1; } }, { icon: 'ArrowLeft', label: t('hv_back'), sub: t(q.pot === 1 ? 'hv_back_1' : q.pot ? 'hv_back_s' : 'hv_back_0', { n: q.pot }), go: () => { act = 0; } }] };
+    if (act < 0 || !on()) return; o.run({ t: 'cave', act });
+    const z = caveState(way, deep + act); if (z.bust) yield { shot: shot('room', { way: way.slice(0, deep + 1), round, bust: true }), chap: part, text: t('hv_bust' + -way[deep]) + ' ' + t(q.pot ? 'hv_lost' : 'hv_none'), sound: 'alarm', ms: 5200 };
+    else if (!act || z.pot === CAVE_ALL) yield { shot: shot('mouth', { out: true, pot: z.pot }), chap: part, text: t(z.pot === CAVE_ALL ? 'hv_all' : z.pot === 1 ? 'hv_safe1' : z.pot ? 'hv_safe' : 'hv_empty', { n: z.pot }), sound: z.pot ? 'cheer' : undefined, ms: 4200 };
+  }
+  if (s.cave === x || x.round < CAVE_ROUNDS) return; const sum = caveSum(x.got), n = caveScore(sum);
+  yield { shot: shot('end', { n, pot: sum }), chap: t('hv_show', { date: o.date() }), title: t('hv_sum', { n: sum }), text: t('hv_r' + n, { a: CAVE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
 // ---------- Frachtflug ----------
 export const cargoFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.cargo; if (!x || !cargoOpen(s)) return;
