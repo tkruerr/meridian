@@ -17,6 +17,6 @@ it('Umkehren sichert die Steine, zu viel Mut kostet sie', () => {
   expect([0, CAVE_GOOD, CAVE_TOP].map(caveScore)).toEqual([1, 2, 3]); openCave(s, 4); go(-1); expect(s.cave).toBeUndefined();
 });
 it('Kommt nur im Frieden und geht nach der Frist', () => {
-  s.day = Math.ceil(CAVE_FIRST / 5) * 5 + 3; delete s.caveNext; s.wars.length = 0; const clear = () => { delete s.asked; delete s.adventure; delete s.tales; }; clear(); caveStep(s); expect(s.cave).toBeDefined(); s.day += CAVE_DAYS + 1; caveStep(s); expect(s.cave).toBeUndefined();
-  s.day = Math.ceil(CAVE_FIRST / 5) * 5 + 3; delete s.caveNext; declareWar(s, p, s.countries.findIndex((c) => c.tag === 'POL')); clear(); caveStep(s); expect(s.cave).toBeUndefined();
+  s.day = Math.ceil(CAVE_FIRST / 5) * 5 + 30 + 3; delete s.caveNext; s.wars.length = 0; const clear = () => { delete s.asked; delete s.adventure; delete s.tales; }; clear(); caveStep(s); expect(s.cave).toBeDefined(); s.day += CAVE_DAYS + 1; caveStep(s); expect(s.cave).toBeUndefined();
+  s.day = Math.ceil(CAVE_FIRST / 5) * 5 + 30 + 3; delete s.caveNext; declareWar(s, p, s.countries.findIndex((c) => c.tag === 'POL')); clear(); caveStep(s); expect(s.cave).toBeUndefined();
 });

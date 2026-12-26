@@ -17,6 +17,6 @@ it('Lohn nach Fehlgriffen', () => {
   const e = s.events.length; openCogs(s, 'x', 9); go(-1); expect(s.cogs).toBeUndefined(); expect(s.events).toHaveLength(e + 1);
 });
 it('Beginnt nur mit einer eigenen fertigen Forschung und geht nach der Frist', () => {
-  s.day = COG_FIRST; delete s.cogsNext; delete s.asked; delete s.adventure; delete s.tales; s.events.length = 0; cogStep(s); expect(s.cogs).toBeUndefined(); s.events.push({ type: 'tech', country: p + 1, tech: 'x' }); cogStep(s); expect(s.cogs).toBeUndefined();
+  s.day = COG_FIRST + 30; delete s.cogsNext; delete s.asked; delete s.adventure; delete s.tales; s.events.length = 0; cogStep(s); expect(s.cogs).toBeUndefined(); s.events.push({ type: 'tech', country: p + 1, tech: 'x' }); cogStep(s); expect(s.cogs).toBeUndefined();
   s.events.push({ type: 'tech', country: p, tech: 'x' }); cogStep(s); expect(s.cogs?.tech).toBe('x'); s.day += COG_DAYS + 1; cogStep(s); expect(s.cogs).toBeUndefined();
 });

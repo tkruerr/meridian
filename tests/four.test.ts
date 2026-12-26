@@ -25,5 +25,5 @@ it('Lohn: Auch wer verliert, gewinnt einen Freund', () => {
   const l = s.events.length + 1; openFour(s, foe, 9); go(-1); expect(s.four).toBeUndefined(); expect(s.events).toHaveLength(l);
 });
 it('Kommt von allein und geht nach der Frist', () => {
-  s.day = Math.ceil(FOUR_FIRST / 5) * 5 + 2; delete s.fourNext; delete s.asked; delete s.adventure; delete s.tales; s.events.length = 0; fourStep(s); expect(s.four).toBeDefined(); s.day += FOUR_DAYS + 1; fourStep(s); expect(s.four).toBeUndefined();
+  s.day = Math.ceil(FOUR_FIRST / 5) * 5 + 30 + 2; delete s.fourNext; delete s.asked; delete s.adventure; delete s.tales; s.events.length = 0; fourStep(s); expect(s.four).toBeDefined(); s.day += FOUR_DAYS + 1; fourStep(s); expect(s.four).toBeUndefined();
 });

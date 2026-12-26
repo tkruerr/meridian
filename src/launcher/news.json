@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-jahrmarkt",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Jahrmarkt: Hau den Lukas, Enten und Dosen",
+      "en": "Funfair: high striker, ducks and cans"
+    },
+    "text": {
+      "de": "Auf dem Jahrmarkt fordern dich die Kinder an drei Buden heraus. Schlag im richtigen Augenblick zu, angel die goldene Ente und wirf alle zehn Dosen auf einmal um. Der Hauptgewinn ist ein Bär, so groß wie ein Minister.",
+      "en": "At the funfair the children challenge you at three stalls. Strike at the right moment, hook the golden duck and knock down all ten cans at once. The top prize is a bear as big as a minister."
+    }
+  },
+  {
     "id": "2026-12-26-neue-gaeste",
     "date": "2026-12-26",
     "image": "city",

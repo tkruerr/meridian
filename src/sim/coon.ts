@@ -5,7 +5,7 @@ import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { CoonJob, GameState } from './types';
 
-export const COON_THINGS = 13, COON_SPOTS = 10, COON_N = 3, COON_FIRST = 70, COON_GAP = 500, COON_SPREAD = 160, COON_DAYS = 20, COON_STAB = [0, 1, 2, 3] as const, COON_PAY = [0, 0, 3, 8] as const;
+export const COON_THINGS = 13, COON_SPOTS = 10, COON_N = 3, COON_FIRST = 45, COON_GAP = 500, COON_SPREAD = 160, COON_DAYS = 20, COON_STAB = [0, 1, 2, 3] as const, COON_PAY = [0, 0, 3, 8] as const;
 const COUNT = [6, 7, 9] as const; // so viele Dinge stehen in Nacht 1, 2 und 3 auf den zehn Plätzen
 const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x71f, 0x9e3779b1) ^ Math.imul(b + 0x3c5, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return (h ^ (h >>> 13)) >>> 0; };
 const shuffled = (n: number, seed: number): number[] => { const l = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = mix(seed, i) % (i + 1); [l[i], l[j]] = [l[j], l[i]]; } return l; };
