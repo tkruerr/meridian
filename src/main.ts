@@ -2987,7 +2987,7 @@ function situationNow(): string {
     items.unshift({ cls: 'good', text: `${t('ripe_' + ripe.why)} ${t(list ? 'ripe_deal' : 'ripe_plain', { c: name(ripe.foe), list })}`, c: ripe.foe, deal: ripe.foe, k: 'ripe' });
   }
   const calm = !inTrouble(s); // im verlorenen Krieg stehen die Auswege im Vordergrund, nicht der Ausbau
-  if (!calm) { const peace = ['ambition', 'council', 'lobby', 'study', 'drill']; for (let i = items.length - 1; i >= 0; i--) if (peace.includes(items[i].k ?? '')) items.splice(i, 1); }
+  if (!calm) { const peace = ['ambition', 'council', 'lobby', 'study', 'drill', 'mediate']; for (let i = items.length - 1; i >= 0; i--) if (peace.includes(items[i].k ?? '') || items[i].k?.startsWith('mail')) items.splice(i, 1); }
   // Das Heer wächst mit dem Reich: im Krieg ab einer Armee, im Frieden erst, wenn der Schatz wirklich mehr hergibt
   const arm = short ? null : armCounsel(s), atPeace = !enemiesOf(s, p).length;
   if (arm && (!atPeace || arm.n > 1)) items.push({ cls: 'good', text: t(`hm_${atPeace ? 'peace' : 'war'}${arm.n === 1 ? '1' : ''}`, { n: arm.n, what: t('u_' + arm.kind), g: fmt(arm.cost), u: fmt(arm.upkeep) }), fix: arm.cmds, k: 'arm' });
@@ -2997,7 +2997,7 @@ function situationNow(): string {
     if (build) items.push({ cls: 'good', text: t('sit_city', { b: t('b_' + build.b), city: s.cities[build.city][lang()], v: fmt(build.cost) }), w: 'cities', city: build.city, k: 'city' });
     if (pact >= 0) items.push({ cls: 'good', text: t('sit_pact', { c: name(pact) }), c: pact, k: 'pact' });
   }
-  const path = s.day >= 10 ? nationCounsel(s) : null;
+  const path = calm && s.day >= 10 ? nationCounsel(s) : null;
   if (path) items.push({ cls: 'good', text: t(s.nation?.cur ? 'nw_sitSwap' : s.nation?.done.length ? 'nw_sitNext' : 'nw_sitFirst', { x: t('nw_' + path), fx: nationGain(winCtx(), nationStepDef(path)!), old: s.nation?.cur ? t('nw_' + s.nation.cur) : '' }), w: 'missions', pg: 'path', ...(s.nation?.done.length || s.nation?.cur ? { fix: [{ t: 'nation', id: path }] } : {}), k: 'path' });
   const era = calm && s.era && s.day - s.era.from > 20 ? eraCounsel(s) : null;
   if (era) items.push({ cls: 'good', text: t(era.top ? 'gv_eraTop' : 'gv_era', { id: t('er_' + era.id), n: era.place, top: ERA_TOP }), w: 'missions', k: 'era' });
