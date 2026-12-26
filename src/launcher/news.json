@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-licht-aus",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Licht aus! Hilf dem Nachtwächter",
+      "en": "Lights out! Help the night watchman"
+    },
+    "text": {
+      "de": "Fliegeralarm im Dorf, und überall brennt noch Licht. Klopfst du an eine Tür, schaltet sich dort das Licht um, aber auch bei den Nachbarn. Schaffst du es, dass alles dunkel ist, bevor das Flugzeug kommt? Das neue Abenteuer kommt im Krieg oder jederzeit im Abenteuerbuch.",
+      "en": "Air-raid alarm in the village, and lights are still on everywhere. Knock on a door and the light flips there, but at the neighbours’ too. Can you make everything dark before the plane arrives? The new adventure appears in wartime, or any time in the adventure book."
+    }
+  },
+  {
     "id": "2026-12-27-tauschmarkt",
     "date": "2026-12-27",
     "image": "city",
@@ -1440,6 +1453,45 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-26-preise",
+    "date": "2026-12-26",
+    "image": "port",
+    "title": {
+      "de": "Faire Preise für kleine Länder",
+      "en": "Fair prices for small countries"
+    },
+    "text": {
+      "de": "In Togo kostete die Hilfe nach einem Erdbeben so viel, wie das Land in einem Dreivierteljahr einnimmt. Jetzt richten sich die Preise bei Ereignissen, Besuchen und Geschichten nach deinem Einkommen. Geschenke bleiben so groß wie bisher.",
+      "en": "In Togo, help after an earthquake cost as much as the country earns in nine months. Prices for events, visits and stories now follow your income. Gifts stay as big as before."
+    }
+  },
+  {
+    "id": "2026-12-26-machtprobe",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Dein Außenminister hält dagegen",
+      "en": "Your foreign minister stands firm"
+    },
+    "text": {
+      "de": "Wer das Äußere einem Minister überließ, verlor bisher jede Machtprobe, weil niemand antwortete. Jetzt hält das Amt dagegen und sucht dann einen Kompromiss. Zwei Wochen lang bist in jeder Runde erst du am Zug.",
+      "en": "If you left foreign affairs to a minister, you lost every showdown because nobody answered. Now the ministry stands firm and then looks for a compromise. In each round the first two weeks are yours."
+    }
+  },
+  {
+    "id": "2026-12-26-gluecksterne",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Glückssterne für gute Spieler",
+      "en": "Lucky stars for skilled players"
+    },
+    "text": {
+      "de": "Schaffst du ein kleines Abenteuer mit Bestnote, bekommst du einen Glücksstern. Ist die Reihe voll, suchst du dir einen von drei Vorteilen für dein Land aus: Gold, Rekruten, schnellere Forschung, stärkere Truppen und mehr.",
+      "en": "Finish a small adventure with top marks and you earn a lucky star. Once the row is full, you choose one of three advantages for your country: gold, recruits, faster research, stronger troops and more."
     }
   },
   {

@@ -6,7 +6,7 @@ import { makePeace, recruitFree, warScore } from './actions';
 import { power } from './ai-diplomacy';
 import { bump, counter } from './counters';
 import { addRelation, allied, breakAlliance, linked, onWarDeclared, openWar, relation } from './diplomacy';
-import { applyEffect, type Effect } from './dilemma-more';
+import { applyEffect, costPay, type Effect } from './dilemma-more';
 import { quiet } from './pace';
 import { localNames } from './persons';
 import { addStab } from './realm';
@@ -116,7 +116,7 @@ export function sagaBlock(s: GameState, opt: number): '' | 'gold' | 'proof' {
   const x = s.saga, o = sagaScene(x?.at)?.opt[opt];
   if (!x || !o) return 'proof';
   if (o.next === 'light' && !x.found) return 'proof';
-  const cost = -(o.fx?.gold ?? 0) * Math.max(0.5, s.stats[s.player].income);
+  const cost = -(o.fx?.gold ?? 0) * costPay(s);
   // Eine Szene darf nie ganz versperrt sein: Ohne Ausweg geht es auf Pump
   return cost > 0 && s.countries[s.player].treasury < cost && sagaScene(x.at)!.opt.some((q) => (q.fx?.gold ?? 0) >= 0 && q.next !== 'light') ? 'gold' : '';
 }

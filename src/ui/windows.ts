@@ -1,6 +1,7 @@
 // Fenster der Erweiterung: Forschung, Städte, Handel, Staat, Militär, Geheimdienst, Weltrat, Weltwunder, Aufträge.
 // Reine Darstellung aus dem Spielstand. Knöpfe tragen ihren Befehl als data-cmd (siehe main.ts).
 
+import { COST_FLOOR, GAIN_FLOOR } from '../sim/dilemma-more';
 import { guestsHtml } from './guest';
 import { reelsHtml } from './reels';
 import { mailOpen, labOffer, treeDone } from '../sim';
@@ -473,7 +474,7 @@ export function effectText(e: Partial<Record<string, number>>, income: number, c
   const num = (v: number, show: string) => (v > 0 ? '+' : '−') + show;
   return Object.entries(e).filter(([, v]) => v).map(([k, v0]) => {
     const v = v0!, a = Math.abs(v);
-    const show = k === 'gold' ? fmt(a * Math.max(0.5, income)) : k === 'men' ? fmt(a * cap) : k === 'weary' || k === 'research' || k === 'dev' ? String(Math.round(a * 100)) : String(a);
+    const show = k === 'gold' ? fmt(a * Math.max(v < 0 ? COST_FLOOR : GAIN_FLOOR, income)) : k === 'men' ? fmt(a * cap) : k === 'weary' || k === 'research' || k === 'dev' ? String(Math.round(a * 100)) : String(a);
     return t('ex_' + k, { v: num(v, show) });
   }).join(', ');
 }

@@ -2,7 +2,7 @@
 // was gerade geschieht, und jeder Brief erzählt, was aus der letzten Antwort wurde. Im Frieden gibt es ein Wiedersehen. Ohne Zufallsstrom.
 
 import { CURL_LAT, curlSeason } from './curl';
-import { dayPay } from './dilemma-more';
+import { costPay } from './dilemma-more';
 import { cellLat } from './grid';
 import { asking, jitter } from './pace';
 import { addStab } from './realm';
@@ -16,7 +16,7 @@ export const PENPAL_TOUR: readonly PenpalKind[] = ['first', 'calm', 'lost', 'won
 export const penpalAlive = (s: GameState): boolean => !!s.penpal && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 /** Liegt ein Brief auf dem Tisch? */
 export const penpalOpen = (s: GameState): boolean => penpalAlive(s) && !!s.penpal!.open;
-export const penpalCost = (s: GameState): number => Math.ceil(PENPAL_PAY * dayPay(s));
+export const penpalCost = (s: GameState): number => Math.ceil(PENPAL_PAY * costPay(s));
 export const penpalScore = (gave: readonly { pick: number }[]): number => { const warm = gave.filter((g) => g.pick < 2).length; return !warm ? 1 : warm === gave.length ? 3 : 2; };
 function letter(s: GameState, kind: PenpalKind): void { const x = s.penpal!; x.open = kind; x.until = s.day + PENPAL_DAYS; delete x.mood; if (!x.quick) asking(s); s.events.push({ type: 'penpal', how: 'start', kind }); }
 export function openPenpal(s: GameState, seed = s.day * 97 + (s.relSeed ?? 0), quick = false): void {

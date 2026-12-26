@@ -25,6 +25,7 @@ import { firmCost, firmOpen, markets } from './firm';
 import { armCounsel } from './arm';
 import { friendSteps, peaceSteps } from './friends';
 import { lostShare } from './ways';
+import { SD_COST, SD_DAYS, SD_ROUNDS, sdSeen } from './showdown';
 import { fallenBlock, fallenOpen, loreChoices, loreDue, raiseCost } from './legend';
 import { nationCounsel } from './nation';
 import { openingDue, pushCost, raceRival } from './race';
@@ -45,6 +46,7 @@ import { forgetAsk } from './pace';
 import type { FallAct, CabalAct, DeputyArea, GameEvent, GameState, GiantAct } from './types';
 import { mottoOpen } from './year';
 
+export const SD_WAIT = 14; // so lange ist in jeder Runde einer Machtprobe erst der Spieler am Zug
 export const LAST_STAND = 0.25; // so viel eigenes Land verloren, bevor der General selbst Frieden sucht
 export const AREAS: readonly DeputyArea[] = ['eco', 'science', 'home', 'army', 'abroad'];
 export const DEPUTY_LOG = 8, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2, MAIL_WAIT = 20, LOOM_WAIT = 8;
@@ -90,6 +92,12 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     // Aufmarsch: Erst ist der Spieler am Zug. Schweigt er, versucht das Amt, was den Angreifer nach Schätzung der Generäle abhält. Schutzgeld zahlt es nie
     const foe = loomFoe(s);
     if (foe >= 0 && s.day - s.countries[foe].plan!.seen! >= LOOM_WAIT) yield ['loom', (['show', 'call'] as const).filter((act) => loomBlock(s, act) === '' && (act === 'show' || has(s, callCost(s))) && loomHolds(s, act)).map((act): Pick => [act, { t: 'loom', act }]), undefined, foe];
+    // Machtprobe: Das Amt hält einmal dagegen und sucht dann den Kompromiss. Bis zum Äußersten treibt es den Streit nie
+    const d = s.showdown;
+    if (d && s.day >= d.until - SD_DAYS + SD_WAIT) {
+      const [lo, hi] = sdSeen(s, d), odds = (lo + hi) / 2, raise = d.round < SD_ROUNDS - 1 && (d.round === 0 || odds > 0.45) && has(s, SD_COST[d.round] * Math.max(0.05, s.stats[s.player].income));
+      yield ['showdown', [...when(d.round > 0 && !d.noDeal, 'deal', { t: 'showdown', act: 'deal' }), ...when(raise, 'raise', { t: 'showdown', act: 'raise' }), ['yield', { t: 'showdown', act: 'yield' }]], undefined, d.foe];
+    }
     if (ferryOpen(s)) yield ['ferry', [['fee', { t: 'ferry', act: 'fee' }]], undefined, s.ferry!.who];
     // Post beantwortet das Amt erst, wenn sie eine Weile liegt: Die frechen Antworten bleiben dem Spieler
     const l = mailOpen(s).find((x) => s.day - x.day >= MAIL_WAIT);
