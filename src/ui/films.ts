@@ -31,6 +31,7 @@ import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle,
 import { OMEN_ICON, omenGoal } from './year';
 import { lineupOf, MOLE_ICON, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
 import { MOLE_ASKS, MOLE_CLUES, moleLeft, moleOpen } from '../sim/mole';
+import { canHear, HEAR_SOON, hearSeats, plotDoubter, plotLine } from '../sim/plot';
 import type { MoleClue, SneakAct, SneakId } from '../sim/types';
 import { SNEAK_ACTS, SNEAK_BEST, SNEAK_STEPS, sneakNow, SNEAKS } from '../sim/captive';
 import { ASK_ICON, LOOK, SLIP_ICON, TONE_ICON } from './summit';
@@ -218,13 +219,23 @@ export const plotFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
     yield { shot: room(), chap, text: t('fv_open'), sound: 'alarm', ms: 4600 };
     const head = plotHead(s); yield { shot: room(), chap, who: guest(o, head), text: t('fv_say' + kind, { c: o.name(p) }) };
   }
+  let ear = false;
   while (plotCard(s)) {
     const x = s.plot!, head = plotHead(s), army = x.members.reduce((n, m) => n + s.stats[m].armyStrength, 0); let act: PlotAct | '' = '';
     const pick = (a: PlotAct, icon: string, sub: string, cls = ''): Pick => { const b = plotBlock(s, a); return { icon, cls, off: !!b, label: t(a === 'wait' ? 'plWait' : 'pl_' + a), sub: b === 'used' ? t('plUsed') : a === 'wait' ? sub : `${sub} · ${t('awCost', { v: o.fmt(plotCost(s, a)) })}`, go: () => { act = a; o.run({ t: 'plot', act: a }); } }; };
     yield {
       shot: room(), chap: `${chap} · ${t('plTitle' + kind, { n: x.day - s.day })}`, text: t('fv_ask', { n: Math.round(s.countries[p].threat), max: THREAT_COALITION }), hint: { face: mara, text: t('fv_tip', { a: o.fmt(army), b: o.fmt(s.stats[p].armyStrength) }) },
-      picks: [pick('calm', 'Handshake', `−${PLOT_CALM_THREAT} ${t('awThreat')}, −${PLOT_CALM_STAB} ${t('awStab')}`), pick('buy', 'Coins', head >= 0 ? t('plBuySub', { c: o.name(head), n: Math.round(PLOT_BUY_TRUCE / 365) }) : ''), ...(kind ? [] : [pick('fort', 'Shield', t('fv_fort_s', { n: Math.round((PLOT_FORT_FX.def ?? 0) * 100) }))]), pick('wait', 'Eye', t('fv_wait_s'), 'quiet')],
+      picks: [pick('calm', 'Handshake', `−${PLOT_CALM_THREAT} ${t('awThreat')}, −${PLOT_CALM_STAB} ${t('awStab')}`), pick('buy', 'Coins', head >= 0 ? t('plBuySub', { c: o.name(head), n: Math.round(PLOT_BUY_TRUCE / 365) }) : ''), ...(kind ? [] : [pick('fort', 'Shield', t('fv_fort_s', { n: Math.round((PLOT_FORT_FX.def ?? 0) * 100) }))]), ...(canHear(s) ? [{ icon: 'Search', label: t('pz_go'), sub: t('pz_go_s'), go: () => { ear = true; } }] : []), pick('wait', 'Hourglass', t('fv_wait_s'), 'quiet')],
     };
+    if (ear) { // Lauschen: Jeder am Tisch murmelt etwas, und einer Stimme fehlt die Überzeugung
+      ear = false; let to = -1; const seats = hearSeats(s), odd = plotDoubter(s);
+      yield { shot: room(), chap, text: t('pz_in'), ms: 4600 };
+      yield { shot: room(), chap, text: t('pz_ask'), hint: { face: mara, text: t('pz_tip', { d: HEAR_SOON }) }, picks: [...seats.map((m): Pick => ({ icon: '', svg: flagHtml(s.countries[m], 'big'), label: o.name(m), sub: t('pz_' + plotLine(s, m)), go: () => { to = m; o.run({ t: 'plot', act: 'hear', c: m }); } })), { icon: 'ArrowLeft', cls: 'quiet', label: t('pz_back'), go: () => {} }] };
+      if (to < 0) continue;
+      if (to === odd) { yield { shot: room(to), chap, who: guest(o, to), talk: true, title: t('pz_yes_t'), text: t('pz_yes'), sound: 'peace' }; if (!s.plot?.members.length) { yield { shot: room(), chap, title: t('fv_t_over'), text: t('fv_over') }; return; } }
+      else yield { shot: room(), chap, who: guest(o, to), talk: true, title: t('pz_no_t'), text: t('pz_no', { d: HEAR_SOON }), sound: 'alarm' };
+      continue;
+    }
     if (!act || act === 'wait') return;
     if (act === 'buy') { yield { shot: room(head), chap, text: t('fv_do_buy', { c: o.name(head) }), ms: 4400 }; if (!s.plot?.members.length) { yield { shot: room(), chap, title: t('fv_t_over'), text: t('fv_over') }; return; } } else yield { shot: act === 'calm' ? { k: 'podium', host: own, crowd: 30, war: false } : { k: 'scene', kind: 'fort' }, text: t('fv_do_' + act), ms: 4200 };
   }

@@ -661,7 +661,7 @@ export interface GameState {
   need?: { foe: number; until: number }; // Stunde der Not (need.ts)
   needNext?: number;
   needFx?: { id: NeedId; until: number };
-  plot?: { members: number[]; day: number; out?: number[]; done?: string[]; quiet?: boolean; kind?: PlotKind }; // Koalition berät sich gegen den Spieler (plot.ts)
+  plot?: { members: number[]; day: number; out?: number[]; done?: string[]; quiet?: boolean; kind?: PlotKind; seed?: number }; // Koalition berät sich gegen den Spieler (plot.ts)
   plotNext?: number;
   coal?: { n: number; beat: number; foes?: number[]; cells?: number }; // bisherige Koalitionen gegen den Spieler (coalition.ts)
   ban?: { until: number; members: number[] }; // gemeinsame Handelssperre gegen den Spieler

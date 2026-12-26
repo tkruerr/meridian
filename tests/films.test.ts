@@ -12,6 +12,7 @@ import { SAGA_ENDS, SAGA_SCENES, SUSPECTS, startSaga } from '../src/sim/saga';
 import type { WinCtx } from '../src/ui/windows';
 import { LAGE } from '../src/sim/dilemma-lage';
 import { MORE_DILEMMAS } from '../src/sim/dilemma-more';
+import { plotDoubter } from '../src/sim/plot';
 import { DILEMMA_KINDS } from '../src/sim/dilemma';
 import { topicArt } from '../src/ui/art';
 import { initI18n } from '../src/ui/i18n';
@@ -102,6 +103,13 @@ it('Verschwörung: herauskaufen, bis der Tisch leer ist, oder beobachten', () =>
     const l = play(plotFilm(o, true), (b, n) => (n > 5 || k === 3 ? b.picks!.filter((q) => !q.off).length - 1 : k));
     if (k === 1) { expect(s.plot?.members).toEqual([]); expect(l.at(-1)!.title).toBeTruthy(); }
     if (k === 3) expect(s.plot?.quiet).toBe(true);
+  }
+});
+it('Verschwörung: Wer richtig hinhört, holt sich die zweifelnde Stimme', () => {
+  for (const right of [true, false]) {
+    const { s, foe, o, p } = set(), other = s.countries.findIndex((c) => c.tag === 'FR1' || c.tag === 'FRA'); s.countries[p].threat = 95; s.plot = { members: [foe, other], day: s.day + 60, seed: 5 };
+    const l = play(plotFilm(o, true), (b, n) => (n === 0 ? 3 : n === 1 ? (s.plot!.members.indexOf(plotDoubter(s)) + (right ? 0 : 1)) % 2 : b.picks!.filter((q) => !q.off).length - 1));
+    expect(s.plot!.members).toHaveLength(right ? 1 : 2); expect(l.filter((b) => b.title)).toHaveLength(1);
   }
 });
 it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
