@@ -31,6 +31,7 @@ import { bestSpend, buyRemedy, calmRemedy, mineRemedy, purseRemedy } from './rem
 import { launchRisk, spaceCost, spaceOpen } from './space';
 import { mateDue } from './mate';
 import { shortArmies } from './muster';
+import { coupBlock, coupChance, coupCost, coupNight } from './coup';
 import { callCost, loomBlock, loomFoe, loomHolds } from './loom';
 import { enemiesOf } from './state';
 import { ambitionStride, STRIDE_AREA } from './stride';
@@ -62,6 +63,8 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (raceRival(s) >= 0) yield ['race', [...when(has(s, pushCost(s, s.player)), 'push', { t: 'race', act: 'push' }), ['none', { t: 'race', act: 'none' }]]];
     if (openingDue(s)) yield ['opening', [['people', { t: 'opening', id: 'people' }]]];
   } else if (area === 'home') {
+    if (s.coup) yield ['coup', coupNight(s) ? [[coupChance(s, 'radio') >= coupChance(s, 'guard') ? 'radio' : 'guard', { t: 'coup', act: coupChance(s, 'radio') >= coupChance(s, 'guard') ? 'radio' : 'guard' }]]
+      : (['pay', 'medal', 'watch'] as const).filter((act) => coupBlock(s, act) === '' && has(s, coupCost(s, act))).map((act): Pick => [act, { t: 'coup', act }])];
     if (s.dilemma) yield ['dilemma', [...when(s.dilemma.kind !== 'incident' && canChoose(s, 0) && has(s, Math.max(0, dilemmaCost(s, s.dilemma))), 'done', { t: 'dilemma', opt: 0 }), ['done', { t: 'dilemma', opt: 1 }]], 'dl_' + s.dilemma.kind, s.dilemma.other];
     if (campaignOn(s) && !s.vote!.shut) yield ['vote', [...(['tour', 'gifts'] as const).flatMap((act) => when(!s.vote!.used.includes(act) && has(s, campaignCost(s, act)), act, { t: 'campaign', act })), ['', { t: 'campaign', act: 'shut' }]]];
     if (lostOpen(s)) yield ['vote', [['coal', { t: 'lostVote', act: 'coal' }]]];

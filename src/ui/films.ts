@@ -58,6 +58,8 @@ import { LAMP_ROUNDS, LAMP_SPARE, LAMP_STAB, LAMP_W, lampFix, lampOpen, lampRay,
 import { lampCell, type LampShot } from './lamp';
 import { QUEST_HINTS, QUEST_STAB, QUEST_STOPS, questGold, questOpen, questShape, questStars } from '../sim/quest';
 import { questWide, type QuestShot } from './quest';
+import { SWEEP_CELLS, SWEEP_ROUNDS, SWEEP_STAB, SWEEP_TRIES, sweepLeft, sweepOpen, sweepRun, sweepStars } from '../sim/sweep';
+import { sweepSpot, type SweepShot } from './sweep';
 import { COG_N, COG_R, COG_STAB, cogOpen, cogOrder, cogPay, cogStars } from '../sim/cogs';
 import { cogSpot, type CogShot } from './cogs';
 import { KEEP_IDS, KEEP_STAB } from '../sim/vitrine';
@@ -1074,6 +1076,31 @@ export const questFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   yield { shot: { k: 'quest', what: 'end', shape: [], wide: 1, at: QUEST_STOPS, n }, chap: t('qst_beach'), title: t('qst_sum'), text: t('qst_r' + n, { a: QUEST_STAB[n], g: o.fmt(questGold(s, n)) }), sound: 'triumph' };
 })(), true);
 
+// ---------- Konfetti-Alarm ----------
+export const sweepFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.sweep; if (!x || !sweepOpen(s)) return;
+  const chap = t('swp_place', { date: o.date() }), on = () => s.sweep === x && sweepOpen(s), shot = (y: Partial<SweepShot> = {}): Shot => ({ k: 'sweep', what: 'town', house: [...x.house], done: [...x.done], ...y });
+  if (!x.round && !x.resets && x.done.length < 2) {
+    let go = false;
+    yield { shot: shot(), chap, text: t('swp_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Truck', label: t('swp_go'), sub: t('swp_go_s', { a: SWEEP_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('swp_no'), go: () => o.run({ t: 'sweep', dir: -1 }) }] };
+    if (!go) return;
+  }
+  let first = true, ran = 0;
+  while (on()) {
+    let dir = -1; const round = x.round, tries = x.tries, dirs = [0, 1, 2, 3].filter((d) => sweepRun(x, d).length);
+    yield { shot: shot({ run: ran, dirs }), chap: `${chap}, ${t('swp_part', { n: round + 1, m: SWEEP_ROUNDS })}`, text: t(x.done.length > 1 ? 'swp_next' : tries ? 'swp_again' : 'swp_look' + round, { n: sweepLeft(x) }), hint: first ? { face: castHtml('otto'), text: t('swp_tip') } : undefined, picks: dirs.map((d): Pick => ({ icon: '', bare: true, spot: sweepSpot(sweepRun(x, d)), label: t('swp_d' + d), go: () => { dir = d; } })) };
+    if (dir < 0 || !on()) return;
+    first = false; const run = sweepRun(x, dir), house = [...x.house], done = [...x.done, ...run]; o.run({ t: 'sweep', dir }); ran = run.length;
+    if (x.round === round && x.tries === tries) continue;
+    ran = 0; const clean = done.length + house.length === SWEEP_CELLS, last = !clean && x.round > round;
+    yield { shot: shot({ house, done, run: run.length, stuck: !clean }), chap, text: clean ? t('swp_ok' + round) : t(last ? 'swp_stuck3' : 'swp_stuck', { n: SWEEP_CELLS - house.length - done.length }), sound: clean ? 'cheer' : 'note1', ms: 3200 };
+    if (last) yield { shot: shot({ house, done: [...Array.from({ length: SWEEP_CELLS }, (_, k) => k).filter((k) => !house.includes(k) && !done.includes(k)), ...done] }), chap, text: t('swp_help'), sound: 'cheer', ms: 3000 };
+  }
+  if (x.round < SWEEP_ROUNDS || x.tries > SWEEP_TRIES) return;
+  const n = sweepStars(x.resets);
+  yield { shot: shot({ what: 'end', n }), chap: t('swp_market'), title: t('swp_sum'), text: t('swp_r' + n, { a: SWEEP_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
 // ---------- Stadtplanung ----------
 export const townFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.town; if (!x || !townOpen(s)) return;
@@ -1545,6 +1572,10 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'road' && e.how === 'goal' && !s.train) return pair({ k: 'topic', kind: 'train' }, t('fv_road'), globe(s, p, e.c), t('fv_road_t'), t('ev_rd_goal', { c: o.name(e.c) }), 'triumph');
   if (e.type === 'lore' && e.how === 'great') return pair({ k: 'topic', kind: 'march' }, t('fv_lore'), pic('parade'), loreName(s, e), t('fv_lore_s'), 'triumph');
   if (e.type === 'freed' && e.by === p && s.countries[e.country].alive) return pair({ k: 'topic', kind: 'homecoming' }, t('fv_freed'), { k: 'podium', host: land(s, e.country), crowd: 98, war: false }, t('fv_freed_t', { c: o.name(e.country) }), t('fv_freed_s'), 'cheer');
+  if (e.type === 'bubble' && (e.how === 'crash' || e.how === 'crashSafe' || (e.how === 'sell' && (e.gold ?? 0) > (e.paid ?? 0)))) {
+    const how = e.how === 'sell' ? 'sell' : e.how === 'crashSafe' ? 'hold' : 'crash', hit = how === 'crash' && !!e.gold, n = { idea: t('bi_' + e.idea), gold: o.fmt(how === 'sell' ? (e.gold ?? 0) - (e.paid ?? 0) : e.gold ?? 0) }, hall: Shot = { k: 'hall', what: how, line: s.bubble?.line.slice() ?? [] };
+    return pair(hall, t('fbo_' + how, n), how === 'sell' ? stand() : how === 'hold' ? { k: 'topic', kind: 'skycity' } : { k: 'topic', kind: hit ? 'broke' : 'headline' }, t(`fbo_${how}_t`), t(`fbo_${how}${hit ? '_in' : '_2'}`, n), how === 'crash' ? 'loss' : 'cheer', how === 'sell' ? 'triumph' : 'alarm');
+  }
   if (e.type === 'callToArms' && e.helps === p && e.ally !== p) return pair({ k: 'topic', kind: 'order_war' }, t('fmo_help'), globe(s, e.ally, p), t('fmo_help_t', { c: o.name(e.ally) }), t('fmo_help_s'), 'triumph', 'cheer');
   if (e.type === 'coalition' && e.against === p) return pair({ k: 'topic', kind: 'order_pact' }, t('fmo_coal'), globe(s, e.country, p), t('fmo_coal_t'), t('fmo_coal_s'), 'war', 'alarm');
   if (e.type === 'wall' && e.how === 'broken') return pair({ k: 'topic', kind: 'wall' }, t('fmo_wall'), pic('defeat'), t('fmo_wall_t'), t('fmo_wall_s'), 'loss', 'battle');

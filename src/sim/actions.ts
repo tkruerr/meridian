@@ -55,7 +55,7 @@ import {
 import { cellDistance, neighbor } from './grid';
 import { navalOf, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, coldWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
-import type { UpsetAct, GoldenId, FinalePath, AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
+import type { CoupAct, CoupNight, UpsetAct, GoldenId, FinalePath, AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { sue, type SueKind } from './ways';
 import { setMuster } from './muster';
@@ -105,6 +105,7 @@ import { answerMail } from './post';
 import { buyPass, meetFerry } from './ferry';
 import { setGolden } from './golden';
 import { doUpset } from './upset';
+import { meetCoup } from './coup';
 import { setJoint } from './joint';
 import { answerCourt } from './courted';
 import { meetPeril } from './peril';
@@ -158,6 +159,7 @@ import { dogGo } from './dog';
 import { sockGo } from './sock';
 import { lampGo } from './lamp';
 import { questGo } from './quest';
+import { sweepGo } from './sweep';
 import { cogPut } from './cogs';
 import { kickAt } from './kick';
 import { cipherSkip, cipherTry } from './cipher';
@@ -263,6 +265,7 @@ export type Command =
   | { t: 'tvduel'; pick: number } // Nummer der Antwort, -1 gehen
   | { t: 'lander'; at: number } // Zug 0 bis 8, -1 Bordcomputer
   | { t: 'cogs'; at: number } // Zahnrad 0 bis 5, -1 Werkstatt
+  | { t: 'sweep'; dir: number } // 0 oben, 1 rechts, 2 unten, 3 links, -1 Stadtreinigung
   | { t: 'quest'; pick: number } // Land, -1 weglegen, -2 Hinweis
   | { t: 'lamp'; at: number } // Feld eines Spiegels, -1 Küstenwache
   | { t: 'sock'; at: number } // Tür 0 bis 11, -1 Zeugwart
@@ -298,6 +301,7 @@ export type Command =
   | { t: 'stray'; act: CourtAct | 'none' }
   | { t: 'ferry'; act: FerryAct }
   | { t: 'golden'; id: GoldenId | 'later' }
+  | { t: 'coup'; act: CoupAct | CoupNight | 'later' }
   | { t: 'upset'; act: UpsetAct; foe?: number }
   | { t: 'joint'; city: number }
   | { t: 'pass'; id: StraitId }
@@ -425,6 +429,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'tvduel': return who === s.player && duelSay(s, cmd.pick);
     case 'lander': return who === s.player && landGo(s, cmd.at);
     case 'cogs': return who === s.player && cogPut(s, cmd.at);
+    case 'sweep': return who === s.player && sweepGo(s, cmd.dir);
     case 'quest': return who === s.player && questGo(s, cmd.pick);
     case 'lamp': return who === s.player && lampGo(s, cmd.at);
     case 'sock': return who === s.player && sockGo(s, cmd.at);
@@ -533,6 +538,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'peril': return who === s.player && meetPeril(s, cmd.act);
     case 'proxy': return who === s.player && meetProxy(s, cmd.act);
     case 'stray': return who === s.player && answerCourt(s, cmd.act);
+    case 'coup': return who === s.player && meetCoup(s, cmd.act);
     case 'upset': return who === s.player && doUpset(s, cmd.act, cmd.foe);
     case 'golden': return who === s.player && setGolden(s, cmd.id);
     case 'joint': return who === s.player && setJoint(s, cmd.city);

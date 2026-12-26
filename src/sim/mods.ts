@@ -19,6 +19,7 @@ import { finaleFx } from './finale';
 import { guardFx } from './plot';
 import { fameFx } from './fame';
 import { aimFx } from './waraim';
+import { juntaFx } from './coup';
 import { schemeFx, SCHEME_GUARD } from './warplan';
 import { cabinetFx } from './cabinet';
 import { eachEraFx } from './era';
@@ -137,6 +138,7 @@ export function refreshMods(s: GameState): void {
   if (s.polar?.pick && s.countries[s.player]?.alive) add(list[s.player], polarFx(s));
   if (s.legend?.oath && s.countries[s.player]?.alive) add(list[s.player], oathFx(s));
   if (s.cipherFx && s.countries[s.player]?.alive) add(list[s.player], cipherFx(s));
+  if (s.junta !== undefined && s.countries[s.player]?.alive) add(list[s.player], juntaFx(s));
   if (s.golden && s.countries[s.player]?.alive) for (const fx of goldenFx(s)) add(list[s.player], fx);
   if (s.needFx && s.countries[s.player]?.alive) add(list[s.player], needFx(s));
   if (s.ban && s.countries[s.player]?.alive) add(list[s.player], banFx(s));

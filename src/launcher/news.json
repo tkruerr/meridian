@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-konfetti",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Fahr die Kehrmaschine beim Konfetti-Alarm",
+      "en": "Drive the street sweeper in a confetti alert"
+    },
+    "text": {
+      "de": "Nach dem großen Fest liegt die Altstadt voller Konfetti. Die Kehrmaschine fährt immer geradeaus und darf nicht über blanke Gassen zurück. Finde den Weg, der alle drei Viertel in einem Zug sauber macht.",
+      "en": "After the big party the old town is covered in confetti. The sweeper always drives straight on and must not go back over clean alleys. Find the route that cleans all three quarters in one go."
+    }
+  },
+  {
     "id": "2026-12-26-umsturz-szene",
     "date": "2026-12-26",
     "image": "revolt",
@@ -125,8 +138,8 @@
       "en": "Collect keepsakes in your cabinet"
     },
     "text": {
-      "de": "Bestehst du ein Abenteuer mit mindestens zwei Sternen, wandert ein Andenken in die neue Vitrine: der kleine Leo, das Friedensfoto, ein Mondstein. 28 Stücke gibt es, und an Besuchertagen bringt die Sammlung Stabilität und Gold. Du findest sie unter Aufträge, Abenteuer.",
-      "en": "Finish an adventure with at least two stars and a keepsake goes into your new cabinet: little Leo, the peace photo, a moon rock. There are 28 pieces, and on visitors' days the collection brings stability and gold. Find it under Missions, Adventures."
+      "de": "Bestehst du ein Abenteuer mit mindestens zwei Sternen, wandert ein Andenken in die neue Vitrine: der kleine Leo, das Friedensfoto, ein Mondstein. 29 Stücke gibt es, und an Besuchertagen bringt die Sammlung Stabilität und Gold. Du findest sie unter Aufträge, Abenteuer.",
+      "en": "Finish an adventure with at least two stars and a keepsake goes into your new cabinet: little Leo, the peace photo, a moon rock. There are 29 pieces, and on visitors' days the collection brings stability and gold. Find it under Missions, Adventures."
     }
   },
   {
@@ -868,6 +881,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-26-putsch",
+    "date": "2026-12-26",
+    "image": "shield",
+    "title": {
+      "de": "Panzer vor dem Palast",
+      "en": "Tanks outside the palace"
+    },
+    "text": {
+      "de": "Fühlt sich dein Militär lange übergangen, planen Offiziere einen Putsch. Gewinne sie mit Sold, Orden oder Versetzungen zurück. Sonst kommt die Nacht der Entscheidung: Sprichst du im Radio, rufst du treue Truppen oder verhandelst du?",
+      "en": "If your military feels ignored for too long, officers will plan a coup. Win them back with pay, medals or transfers. Otherwise the night of decision comes: will you speak on the radio, call loyal troops or negotiate?"
     }
   },
   {
