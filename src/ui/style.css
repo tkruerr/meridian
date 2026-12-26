@@ -1046,7 +1046,7 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 /* Weltordnung im Auftragsfenster: im breiten Fenster höher, sonst fehlen Köpfe und Hafen. */
 @media (min-width:641px){.win .now.order .topic{height:190px}}
 /* Flache Bildschirme: Neben einer offenen Karte bliebe von der „Lage“ nur eine Zeile, und der Karte fehlten Antworten. Die Lage kommt danach wieder. */
-@media (max-height:800px){.right:has(.offer:not(.fold)) .side:has(ul.sit){display:none}}
+@media (max-height:900px){.right:has(.offer:not(.fold)) .side:has(ul.sit){display:none}}
 @media (max-height:900px){.right:has(.grand:not(.fold)) .side{display:none}}
 /* Kopf der Gesandtenkarten: Nur die Flagge ragt ins Bild, die Überschrift steht immer darunter, auch zweizeilig. */
 .offer .from{margin-top:2px;align-items:flex-start}.offer .from .flag{margin-top:-30px;flex:none}

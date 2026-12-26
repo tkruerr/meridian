@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, mateList, OUTLOOK, warOutlook } from '../src/sim';
+import { applyCommand, createGame, mateList, OUTLOOK, shutOff, warOutlook } from '../src/sim';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(read('modern'), read('modern-extras'));
@@ -34,4 +34,15 @@ it('Helfer des Gegners verschlechtern die Aussichten, ein Mitstreiter und ein Kr
   expect(base.anger).toBeGreaterThan(0);
   s.scheme!.done.push('cause');
   expect(warOutlook(s, foe).anger).toBe(0);
+});
+it('Der Kriegsrat merkt, wenn neutrale Länder den Weg versperren', () => {
+  const { s, p, id } = start('CZE');
+  s.alliances = []; s.leagues = []; s.guarantees = [];
+  expect(shutOff(s, id('POL'))).toBeNull(); // direkt nebenan
+  const by = shutOff(s, id('HUN'));
+  expect(by).toContain(id('SVK'));
+  expect(by).not.toContain(p);
+  s.wars.push({ a: p, b: id('SVK'), since: 0 } as never);
+  s.ownerVersion++;
+  expect(shutOff(s, id('CHE'))?.length ?? 0).toBeGreaterThan(0);
 });

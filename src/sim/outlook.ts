@@ -8,8 +8,34 @@ import { isReconquest, linked, relation, warJoiners } from './diplomacy';
 import { farArmies } from './garrison';
 import { mods } from './mods';
 import { calmCells, takeable, threatAfter } from './restraint';
-import { hasTruce } from './state';
-import type { GameState } from './types';
+import { atWar, hasAccess, hasTruce } from './state';
+import { isFleet } from './units';
+import { NONE, type GameState } from './types';
+
+const shutCache = new WeakMap<GameState, { key: string; by: number[] | null }>();
+/** Käme im Krieg gegen `foe` überhaupt eine eigene Armee hin? Null heißt ja, sonst die neutralen Länder, die den Weg versperren. */
+export function shutOff(s: GameState, foe: number): number[] | null {
+  const p = s.player, key = `${p}|${foe}|${Math.floor(s.day / 5)}|${s.wars.length}|${s.alliances.length}`, had = shutCache.get(s);
+  if (had?.key === key) return had.by;
+  const { W, terrain, owner } = s, N = terrain.length, help = new Set(warJoiners(s, p, foe)), goal = new Set<number>(), block = new Set<number>();
+  for (const a of s.armies) if (a.owner === p && !isFleet(a)) goal.add(a.cell);
+  const may = s.countries.map((_, c) => c === p || c === foe || help.has(c) || atWar(s, p, c) || hasAccess(s, p, c));
+  const seen = new Uint8Array(N), queue: number[] = [];
+  for (const i of s.landCells) if (owner[i] === foe) { seen[i] = 1; queue.push(i); }
+  let free = !goal.size; // ohne Heer sagt die Karte nichts aus
+  for (let k = 0; k < queue.length && !free; k++) {
+    const i = queue[k], x = i % W;
+    if (goal.has(i)) free = true;
+    for (const j of [x ? i - 1 : i + W - 1, x === W - 1 ? i - x : i + 1, i - W, i + W]) {
+      if (j < 0 || j >= N || seen[j]) continue;
+      seen[j] = 1;
+      if (terrain[j] === 0 || owner[j] === NONE || may[owner[j]]) queue.push(j); else block.add(owner[j]);
+    }
+  }
+  const by = free ? null : [...block].sort((a, b) => Number(s.stats[foe].neighbors.includes(b)) - Number(s.stats[foe].neighbors.includes(a)) || relation(s, p, b) - relation(s, p, a));
+  shutCache.set(s, { key, by });
+  return by;
+}
 
 /** Ab dieser Übermacht: So viele von zehn Angreifern gewannen Land, so viele verloren mindestens ein Zehntel ihres Landes. */
 export const OUTLOOK: readonly { from: number; win: number; lose: number }[] = [{ from: 2, win: 9, lose: 0 }, { from: 1.3, win: 7, lose: 3 }, { from: 0.9, win: 5, lose: 4 }, { from: 0.6, win: 3, lose: 7 }, { from: 0, win: 1, lose: 9 }];
