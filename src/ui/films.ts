@@ -97,6 +97,8 @@ import { HEIST_CROWD, HEIST_LOOKS, HEIST_PLACES, HEIST_SPOTS, HEIST_STAB, HEIST_
 import { heistCell, heistMan, type HeistShot } from './heist';
 import { PENPAL_STAB, penpalCost, penpalOpen, penpalScore } from '../sim/penpal';
 import type { PenpalShot } from './penpal';
+import { PRALINE_PLAN, PRALINE_STAB, pralineOpen, pralineTurn } from '../sim/praline';
+import type { PralineShot } from './praline';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1234,6 +1236,30 @@ export const pancakeFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   }
   if (s.pancake === x) return; const n = pancakeScore(x.round >= PANCAKE_ROUNDS, x.n);
   yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t(n ? 'pfk_sum' : 'pfk_sum0', { n: x.n }), text: t('pfk_r' + n, { a: PANCAKE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Das letzte Praliné ----------
+export const pralineFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.praline; if (!x || !pralineOpen(s)) return;
+  const c = o.name(x.foe), f = face(s, x.foe), chap = t('chp_place', { date: o.date() }), on = () => s.praline === x && pralineOpen(s), shot = (what: PralineShot['what'], more: Partial<PralineShot> = {}): Shot => ({ k: 'praline', what, own: land(s, s.player), foe: land(s, x.foe), face: f, won: x.won, ...more });
+  if (!x.round && x.left === PRALINE_PLAN[0]) {
+    let go = false;
+    yield { shot: shot('door'), chap, text: t('chp_in', { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('chp_go'), sub: t('chp_go_s', { a: PRALINE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('chp_no'), go: () => o.run({ t: 'praline', take: -1 }) }] };
+    if (!go) return;
+  }
+  let lost = false;
+  while (on()) {
+    const { round, left, seed, won } = x, of = PRALINE_PLAN[round], first = left === of, part = `${chap}, ${t('chp_part', { n: round + 1, m: PRALINE_PLAN.length })}`; let take = 0;
+    const hint = first && !round ? { face: castHtml('mara'), text: t('chp_tip') } : first && lost ? { face: castHtml('otto'), text: t('chp_tip2') } : undefined;
+    yield { shot: shot('play', { of, left }), chap: part, text: left === 1 ? t('chp_last') : first ? t('chp_ask' + round, { n: f.name }) : t('chp_left', { n: left }), hint, picks: [1, 2, 3].filter((n) => n <= left).map((n): Pick => ({ icon: left === 1 ? 'Flame' : 'Hand', label: t(left === 1 ? 'chp_hot' : 'chp_k' + n), go: () => { take = n; } })) };
+    if (!take || !on()) return;
+    const q = pralineTurn(left, take, seed, round); o.run({ t: 'praline', take });
+    const me = q.end === 'lost' ? take - 1 : take, you = q.end === 'won' ? q.you - 1 : q.you;
+    if (me || you) yield { shot: shot('play', { of, left, me, you, won }), chap: part, text: q.end ? t(q.end === 'won' ? 'chp_his' : 'chp_mine', { n: f.name }) : t('chp_took' + q.you, { n: f.name }), sound: 'move', ms: q.end ? 2300 : 2700 };
+    if (q.end) { lost = q.end === 'lost'; yield { shot: shot('hot', { end: q.end, won: won + (lost ? 0 : 1) }), chap: part, text: t(lost ? 'chp_l' + round : 'chp_w' + round, { n: f.name }), sound: lost ? 'flash' : 'cheer', ms: 5200 }; }
+  }
+  if (s.praline === x) return; const n = x.won;
+  yield { shot: shot('end'), chap, title: t('chp_sum', { n, m: PRALINE_PLAN.length }), text: t('chp_r' + n, { c, a: PRALINE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------
