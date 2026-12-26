@@ -10,7 +10,7 @@ import { WONDERS, stability, COURSES, TAX } from './mods';
 import { OCC, foreignShare, occOf } from './occupation';
 import { PROJECTS, canBuild, projectCost } from './projects';
 import { canCourse, courseCost, stabTarget } from './realm';
-import { restBlock } from './rest';
+import { massed, restBlock } from './rest';
 import { enemiesOf } from './state';
 import { RES_BUDGET } from './tech';
 import { MINE_MAX, mineBlock, mineCost } from './mine';
@@ -69,7 +69,7 @@ export function calmRemedy(s: GameState, p: number): Remedy | null {
 /** Zu viel Ausgaben: im Frieden das Heer in die Kaserne, sonst höhere Steuern, wenn das Land ruhig genug ist. */
 export function purseRemedy(s: GameState, p: number): Remedy | null {
   const k = s.countries[p], tax = k.tax ?? 0;
-  const n = enemiesOf(s, p).length ? 0 : s.armies.filter((a) => a.owner === p && restBlock(s, a) === '').length;
+  const n = enemiesOf(s, p).length || (p === s.player && massed(s)) ? 0 : s.armies.filter((a) => a.owner === p && restBlock(s, a) === '').length;
   const rest: Remedy | null = n ? { id: 'rest', cmds: [{ t: 'rest', on: true }], v: 0, cost: 0, n } : null;
   const up = tax < 1 && (k.nextPolicy ?? 0) <= s.day && (k.stab ?? 60) >= 50 && stabTarget(s, p).value >= 50;
   // Neben einem viel stärkeren Nachbarn bleibt das Heer lieber wach, solange Steuern reichen

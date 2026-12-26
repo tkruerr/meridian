@@ -31,6 +31,7 @@ import { bestSpend, buyRemedy, calmRemedy, mineRemedy, purseRemedy } from './rem
 import { launchRisk, spaceCost, spaceOpen } from './space';
 import { mateDue } from './mate';
 import { shortArmies } from './muster';
+import { callCost, loomBlock, loomFoe, loomHolds } from './loom';
 import { enemiesOf } from './state';
 import { ambitionStride, STRIDE_AREA } from './stride';
 import { forgetAsk } from './pace';
@@ -38,7 +39,7 @@ import type { DeputyArea, GameEvent, GameState } from './types';
 import { mottoOpen } from './year';
 
 export const AREAS: readonly DeputyArea[] = ['eco', 'science', 'home', 'army', 'abroad'];
-export const DEPUTY_LOG = 8, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2, MAIL_WAIT = 20;
+export const DEPUTY_LOG = 8, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2, MAIL_WAIT = 20, LOOM_WAIT = 8;
 type Pick = [act: string, cmd: Command | null];
 
 const has = (s: GameState, cost: number): boolean => cost <= 0 || s.countries[s.player].treasury - cost >= DEPUTY_RESERVE * Math.max(0.05, s.stats[s.player].income);
@@ -71,6 +72,9 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     const v = s.council && !s.council.vote ? voteCounsel(s) : null;
     if (v) yield ['council', [[v.yes ? 'yes' : 'no', { t: 'vote', yes: v.yes }]], 'm_' + s.council!.kind, s.council!.target];
     if (courtOpen(s)) yield ['stray', [...when(has(s, courtCost(s, 'feast')), 'feast', { t: 'stray', act: 'feast' }), ['ban', { t: 'stray', act: 'ban' }]]];
+    // Aufmarsch: Erst ist der Spieler am Zug. Schweigt er, versucht das Amt, was den Angreifer nach Schätzung der Generäle abhält. Schutzgeld zahlt es nie
+    const foe = loomFoe(s);
+    if (foe >= 0 && s.day - s.countries[foe].plan!.seen! >= LOOM_WAIT) yield ['loom', (['show', 'call'] as const).filter((act) => loomBlock(s, act) === '' && (act === 'show' || has(s, callCost(s))) && loomHolds(s, act)).map((act): Pick => [act, { t: 'loom', act }]), undefined, foe];
     if (ferryOpen(s)) yield ['ferry', [['fee', { t: 'ferry', act: 'fee' }]], undefined, s.ferry!.who];
     // Post beantwortet das Amt erst, wenn sie eine Weile liegt: Die frechen Antworten bleiben dem Spieler
     const l = mailOpen(s).find((x) => s.day - x.day >= MAIL_WAIT);
@@ -144,7 +148,7 @@ export function setDeputy(s: GameState, area: DeputyArea, on: boolean): boolean 
   return true;
 }
 /** Wo die Frage im Spiel anders heißt als beim Minister. */
-const ASKED_BY: Record<string, GameEvent['type']> = { council: 'motion', affair: 'cabinet' };
+const ASKED_BY: Record<string, GameEvent['type']> = { council: 'motion', affair: 'cabinet', loom: 'massing' };
 export function deputyStep(s: GameState): void {
   const p = s.player, d = s.deputy;
   if (!d?.on.length || p < 0 || !s.countries[p]?.alive || s.exile) return;

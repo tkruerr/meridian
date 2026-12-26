@@ -328,6 +328,7 @@ export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | '
 export type AfterId = 'parade' | 'memorial' | 'home' | 'lessons';
 export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number }
 
+export type GoldenId = 'trade' | 'mind' | 'build' | 'pride';
 export type NeedId = 'levy' | 'world' | 'gamble';
 export type CourtAct = 'feast' | 'ban' | 'pay';
 export type HeartsAct = 'start' | 'push' | 'drop' | 'calm' | 'pay' | 'defy' | 'join' | 'buy' | 'waive';
@@ -414,6 +415,7 @@ export type GameEvent =
   | { type: 'noPath'; owner: number; gate?: StraitId; by?: number; long?: true } // gate: Diese gesperrte Meerenge versperrt den Weg; long: sie gehen außen herum
   | { type: 'regroup'; owner: number }
   | { type: 'stray'; how: 'start' | 'again' | 'feast' | 'ban' | 'pay' | 'stay' | 'gone'; by: number; city: number }
+  | { type: 'golden'; how: 'ask' | 'start' | 'won' | 'lost'; id?: GoldenId }
   | { type: 'joint'; how: 'start' | 'won' | 'late'; city: number; foe: number; by: number[] }
   | { type: 'ferry'; how: 'start' | FerryAct; id: StraitId; who: number; foe: number }
   | { type: 'mail'; how: 'new' | 'answer'; c: number; id: number; v?: number }
@@ -514,7 +516,7 @@ export type GameEvent =
   | { type: 'lore'; how: 'named' | 'cadre' | 'great' | 'lost' | 'kept' | 'broken' | FallenAct; id: LoreId; city: number }
   | { type: 'captive'; how: 'lost' | 'caught' | 'home' | 'left' | 'dead' | Exclude<CaptiveAct, 'wait' | 'ask' | 'sneak'>; name: string; c: number }
   | { type: 'forge'; how: 'start' | 'test' | 'serial'; kind: ForgeKind; name: number }
-  | { type: 'rest'; how: 'alarm' | 'ready' | 'rouse'; n: number }
+  | { type: 'rest'; how: 'alarm' | 'ready' | 'rouse' | 'warn'; n: number }
   | { type: 'convoy'; how: 'start' | 'spotted' | 'sail' | 'home' | 'lost' | 'fought' | 'trap' | 'calm' | 'caught' | 'missed'; by?: ConvoyAct; foe: number; gold?: number }
   | { type: 'wedge'; how: 'start' | 'rumor' | 'blow' | 'out' | 'fail'; by?: WedgeAct; foe: number; lead: number }
   | { type: 'pinch'; how: 'start' | 'over' | 'off' | 'yield' | 'route' | 'back'; by: number }
@@ -687,6 +689,7 @@ export interface GameState {
   ferryNext?: number;
   joint?: { city: number; foe: number; by: number[]; until: number }; // gemeinsames Ziel mit Verbündeten im Krieg
   jointNext?: number;
+  golden?: { since?: number; ask?: number; mute?: number; cur?: GoldenId; until?: number; next?: number; done?: GoldenId[] }; // Goldenes Zeitalter (golden.ts)
   road?: Road; // große Handelsroute des Spielers (road.ts)
   // Große Landung (beach.ts): Strände, gewählter und Scheinstrand; ids und until ab der Abfahrt, hit nach der Landung
   beach?: { foe: number; spots: { cell: number; days: number }[]; at: number; feint: number; ids?: number[]; until?: number; fooled?: boolean; hit?: number; steer?: number[] }; // steer: je Minenreihe 1 frei durchgekommen, 0 getroffen

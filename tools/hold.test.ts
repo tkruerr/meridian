@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, tick } from '../src/sim';
-const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')));
+const read = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8')), scn = buildScenario(read('modern'), read('modern-extras'));
 const byTag = (s: ReturnType<typeof createGame>, tag: string) => s.countries.find((c) => c.tag === tag)!.id;
 const PAIRS = [['DEU', 'CZE'], ['DEU', 'AUT'], ['FR1', 'BEL'], ['POL', 'CZE'], ['ESP', 'PRT'], ['ITA', 'AUT']];
 it('Halten', () => {

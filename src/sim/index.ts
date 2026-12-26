@@ -179,6 +179,7 @@ export * from './lab';
 export * from './hearts';
 export * from './post';
 export * from './ferry';
+export { GOLDEN_AT, GOLDEN_BREAK, GOLDEN_COST, GOLDEN_DAYS, GOLDEN_FX, GOLDEN_HOLD, GOLDEN_IDS, GOLDEN_REST, goldenBlock, goldenDrain, goldenOpen, HEIR_FX } from './golden';
 export { JOINT_DAYS, JOINT_FAIL, JOINT_WIN, jointAim, jointBlock, jointCities, jointMates } from './joint';
 export * from './courted';
 export { farArmies, posts } from './garrison';
