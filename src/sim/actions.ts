@@ -81,7 +81,7 @@ import { askMate, mateHolds, MATE_LOSS, settleMate } from './mate';
 import { setDeputy } from './deputy';
 import { leaveBase, rentBase } from './base';
 import { pickFrost } from './frost';
-import { polarAct } from './polar';
+import { bridgeStep, polarAct } from './polar';
 import { ringAct, type RingAct } from './ring';
 import { charter, foundCity, moveSeat } from './found';
 import { growMine } from './mine';
@@ -108,7 +108,7 @@ import { meetPeril } from './peril';
 import { meetPinch } from './pinch';
 import { forgeFx, meetForge, startForge } from './forge';
 import { rouse, setRest } from './rest';
-import { meetConvoy } from './convoy';
+import { huntShoot, meetConvoy } from './convoy';
 import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
@@ -130,6 +130,8 @@ import { setRule } from './vassal';
 import { takeChance } from './chance';
 import { guestSay } from './audience';
 import { takeFind } from './finds';
+import { kickAt } from './kick';
+import { cipherSkip, cipherTry } from './cipher';
 import { moleAsk, moleBlame, moleSkip } from './mole';
 import { speechCalm, speechSay, speechSkip } from './speech';
 import { summitAsk, summitInvite, summitLeave, summitSay, summitSlip } from './summit';
@@ -229,6 +231,8 @@ export type Command =
   | { t: 'speech'; act: 'skip' }
   | { t: 'guest'; pick: 0 | 1 | 2 }
   | { t: 'find' }
+  | { t: 'kick'; at: number } // 0 links, 1 Mitte, 2 rechts, -1 absagen
+  | { t: 'cipher'; g: number[] } // leer: liegen lassen
   | { t: 'mole'; act: 'ask'; id: MoleClue }
   | { t: 'mole'; act: 'blame'; i: number }
   | { t: 'mole'; act: 'skip' }
@@ -248,7 +252,7 @@ export type Command =
   | { t: 'rest'; on: boolean; ids?: number[] }
   | { t: 'rouse' }
   | { t: 'forge'; kind: ForgeKind; pts: number[]; name: number }
-  | { t: 'forgeTest'; act: 'take' | 'fix' | 'drop' }
+  | { t: 'forgeTest'; act: 'take' | 'fix' | 'drop' | 'lap' }
   | { t: 'convoy'; act: ConvoyAct | 'none' }
   | { t: 'captive'; act: CaptiveAct }
   | { t: 'sneak'; act: SneakAct }
@@ -261,6 +265,8 @@ export type Command =
   | { t: 'chance'; opt: 0 | 1 | -1 }
   | { t: 'spyTurn'; turn: SpyTurn }
   | { t: 'safe'; n: number }
+  | { t: 'hunt'; at: number }
+  | { t: 'bridge'; lane: number }
   | { t: 'caught'; act: CaughtAct }
   | { t: 'fleetJob'; ids: number[]; job: FleetJob | '' }
   | { t: 'stance'; ids: number[]; stance: Stance | '' }
@@ -358,6 +364,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return setEraFocus(s, who, cmd.id);
     case 'find':
       return who === s.player && takeFind(s);
+    case 'kick': return who === s.player && kickAt(s, cmd.at);
+    case 'cipher': return who === s.player && (cmd.g.length ? cipherTry(s, cmd.g) : cipherSkip(s));
     case 'mole':
       return who === s.player && (cmd.act === 'ask' ? moleAsk(s, cmd.id) : cmd.act === 'blame' ? moleBlame(s, cmd.i) : moleSkip(s));
     case 'exile':
@@ -451,6 +459,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'drill': return who === s.player && startDrill(s, cmd.id);
     case 'rule': return who === s.player && setRule(s, cmd.target, cmd.id);
     case 'chance': return who === s.player && takeChance(s, cmd.opt);
+    case 'bridge': return who === s.player && bridgeStep(s, cmd.lane);
+    case 'hunt': return who === s.player && huntShoot(s, cmd.at);
     case 'safe': return who === s.player && turnSafe(s, cmd.n);
     case 'spyTurn': return who === s.player && setTurn(s, cmd.turn);
     case 'caught': return who === s.player && settleCaught(s, cmd.act);

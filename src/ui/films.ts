@@ -30,8 +30,17 @@ import { effectText, fxText, motionName, type WinCtx } from './windows';
 import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
 import { OMEN_ICON, omenGoal } from './year';
 import { lineupOf, MOLE_ICON, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
+import { BRIDGE_BEST, BRIDGE_ROWS, bridgeOpen, bridgePath } from '../sim/polar';
+import { badGap, gain } from './polar';
+import { KICK_MOOD, KICK_STAB, kickMine, kickOpen, kickOver, kickPlan, kickScore } from '../sim/kick';
+import type { KickShot } from './kick';
+import { CIPHER_FIGHT, CIPHER_FX, CIPHER_LEN, CIPHER_TRIES, cipherMarks, cipherOpen } from '../sim/cipher';
+import { SIGN_ICON, type CipherShot } from './cipher';
+import { convoyBlock, convoyPay, HUNT_COLS, HUNT_SHIPS, HUNT_SHOTS, huntFrom, huntHit, huntOpen } from '../sim/convoy';
 import { missionOdds, SAFE_NUM, SAFE_TRIES, safeGain, safeOpen, safeState, turnOpen } from '../sim/agent';
 import { spyChance } from '../sim/spy';
+import { FIX_DAYS, forgeCost, forgeOpen, forgePts, lapOpen, LAP_MAX, LAP_RISK } from '../sim';
+import { forgeName, lapText, plainFx, testText } from './forge';
 import { turnChance, TURN_ICON } from './agent';
 import { portraitHtml } from './portrait';
 import { MOLE_ASKS, MOLE_CLUES, moleLeft, moleOpen } from '../sim/mole';
@@ -552,6 +561,127 @@ export const agentFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   if (!on()) return;
   yield { shot: shot(safeState(s).done === 'open' ? { end: 'opened' } : {}), chap, who, text: t('sf_ask'), picks: (['safe', 'stay', 'deep'] as const).map((x): Pick => ({ icon: TURN_ICON[x], label: t('ag_' + x), sub: t('agd_' + x, { v: turnChance(s, x) }), go: () => { o.run({ t: 'spyTurn', turn: x }); } })) };
+})(), true);
+
+// ---------- Auf dem Testgelände ----------
+export const forgeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), f = s.forge; if (!f || !forgeOpen(s)) return;
+  const x = forgeName(f.kind, f.name), chap = t('tgl_place', { date: o.date() }), on = () => s.forge === f && forgeOpen(s), shot = (what: 'idle' | 'run' | 'boom' = 'idle', lap = f.laps ?? 0): Shot => ({ k: 'proving', unit: f.kind, what, lap });
+  const risk = () => { const v = Math.round((LAP_RISK[f.laps ?? 0] ?? 1) * 100); return { label: t('tgl_risk'), v, text: `${v} %` }; };
+  if (!f.laps && !f.broke) yield { shot: shot('run', 0), chap, title: t('fg_test', { x }), text: testText(s), sound: fresh ? 'jet' : undefined };
+  while (on() && lapOpen(s)) {
+    const n = f.laps ?? 0; let more = false, stop = false;
+    yield { shot: shot(), chap, text: t(n ? 'tgl_ask' : 'tgl_ask0'), meter: risk(), hint: n ? undefined : { face: castHtml('emil'), text: t('tgl_tip') }, picks: [{ icon: 'RefreshCw', cls: 'war', label: t('tgl_more' + (f.kind === 'art' ? '_art' : '')), sub: t('tgl_more_s', { fx: lapText(s), p: Math.round(LAP_RISK[n] * 100) }), go: () => { more = true; o.run({ t: 'forgeTest', act: 'lap' }); } }, { icon: 'Check', cls: 'quiet', label: t('tgl_stop'), sub: t(n ? 'tgl_stop_s' : 'tgl_stop0_s', { n }), go: () => { stop = true; } }] };
+    if (stop) break;
+    if (!more) return;
+    if (f.broke) yield { shot: shot('boom', n), chap, title: t('tgl_boom_t'), text: t(`tgl_boom_${f.kind}`) + ' ' + t('tgl_boom_s', { fx: lapText(s, true) }), sound: 'loss' };
+    else yield { shot: shot('run', n + 1), chap, text: t('tgl_ok' + n), sound: n + 1 >= LAP_MAX ? 'cheer' : 'jet', ms: 5200 };
+  }
+  if (!on()) return;
+  const bad = f.test && 'v' in f.test && f.test.v < 0, v = o.fmt(forgeCost(s, true)), poor = s.countries[s.player].treasury < forgeCost(s, true);
+  yield { shot: shot(), chap, text: t('tgl_end', { x }), picks: [
+    { icon: 'Factory', label: t('fg_take'), sub: plainFx(forgePts(f)), go: () => o.run({ t: 'forgeTest', act: 'take' }) },
+    ...(bad ? [{ icon: 'RefreshCw', label: t('fg_fix'), sub: poor ? t('pe_no_gold', { v }) : t('fg_fix_s', { d: FIX_DAYS, v }), off: poor, go: () => o.run({ t: 'forgeTest', act: 'fix' }) }] : []),
+    { icon: 'X', cls: 'quiet', label: t('fg_drop'), go: () => o.run({ t: 'forgeTest', act: 'drop' }) },
+  ] };
+})(), true);
+
+// ---------- Die Schneebrücke ----------
+export const bridgeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.polar; if (!x || !bridgeOpen(s)) return;
+  const path = bridgePath(s), steps = [...(x.bridge ?? [])], chap = t('brg_place', { date: o.date() }), on = () => s.polar === x && bridgeOpen(s), shot = (what: Extract<Shot, { k: 'bridge' }>['what']): Shot => ({ k: 'bridge', path, steps: [...steps], what }), miss = () => steps.filter((l, i) => l !== path[i]).length;
+  if (!steps.length) {
+    let go = false;
+    yield { shot: shot('ask'), chap, title: t('pl_c_gap'), text: t('brg_in'), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Footprints', cls: 'war', label: t('pl_c_gap_1'), sub: t('brg_go_s', { fx: gain('gap', 1).split(' · ')[0] }), go: () => { go = true; } }, { icon: 'Split', cls: 'quiet', label: t('pl_c_gap_0'), sub: gain('gap', 0), go: () => o.run({ t: 'polar', act: 0 }) }] };
+    if (!go) return;
+  }
+  yield { shot: shot('look'), chap, text: t('brg_look'), ms: 5000 };
+  while (on() && steps.length < BRIDGE_ROWS) {
+    const n = steps.length; let to = -1;
+    yield { shot: shot('ask'), chap: `${chap}, ${t('brg_row', { n: n + 1, m: BRIDGE_ROWS })}`, text: t(miss() ? 'brg_ask_bad' : 'brg_ask' + n), picks: (['ArrowLeft', 'ArrowUp', 'ArrowRight'] as const).map((icon, i): Pick => ({ icon, label: t('brg_to' + i), go: () => { to = i; steps.push(i); o.run({ t: 'bridge', lane: i }); } })) };
+    if (to < 0) return;
+    const ok = to === path[n], fall = miss() > 1;
+    if (fall) { yield { shot: shot('fall'), chap, title: t('brg_fall_t'), text: t('brg_fall', { fx: badGap() }), sound: 'loss' }; return; }
+    yield { shot: shot('step'), chap, text: t(ok ? 'brg_ok' : 'brg_crack'), sound: ok ? undefined : 'alarm', ms: ok ? 1700 : 2900 };
+  }
+  if (steps.length < BRIDGE_ROWS) return;
+  yield { shot: shot('over'), chap, title: t(miss() ? 'brg_over_t' : 'brg_best_t'), text: t(miss() ? 'brg_over' : 'brg_best', { v: BRIDGE_BEST }), sound: 'cheer' };
+})(), true);
+
+// ---------- Jagd auf den Geleitzug ----------
+export const huntFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.convoy; if (!x || !huntOpen(s)) return;
+  const c = o.name(x.foe), chap = t('hnt_place', { date: o.date() }), from = huntFrom(s), gold = x.gold, shots = [...(x.shots ?? [])], sea = Array.from({ length: 3 * HUNT_COLS }, (_, i) => huntHit(s, i)), hits = () => shots.filter((i) => sea[i]).length, on = () => s.convoy === x && huntOpen(s);
+  const shot = (what: 'aim' | 'fire' | 'end'): Shot => ({ k: 'hunt', lane: x.lane!, from, storm: x.storm!, radio: x.radio!, boat: x.boat!, shots: [...shots], what, flagOf: land(s, x.foe) }), loot = (d?: number) => { const v = (gold * hits()) / HUNT_SHIPS; return { label: t('hnt_loot'), v: Math.round((hits() / HUNT_SHIPS) * 100), text: t('hnt_gold', { v: o.fmt(v) }), delta: d }; };
+  if (!shots.length) {
+    let go = false;
+    yield { shot: shot('aim'), chap, text: t('hnt_in', { c, g: o.fmt(gold) }), sound: fresh ? 'alarm' : undefined, picks: [
+      { icon: 'Crosshair', cls: 'war', label: t('hnt_go'), sub: t('hnt_go_s', { n: HUNT_SHOTS, v: o.fmt(gold / HUNT_SHIPS) }), go: () => { go = true; } },
+      ...(convoyBlock(s, 'split') ? [] : [{ icon: 'Split', label: t('cv_split'), sub: t('cv_split_s', { v: o.fmt(convoyPay(s, 'split')) }), go: () => o.run({ t: 'convoy', act: 'split' }) }]),
+      { icon: 'X', cls: 'quiet', label: t('cv_none'), go: () => o.run({ t: 'convoy', act: 'none' }) },
+    ] };
+    if (!go) return;
+  }
+  while (on() && shots.length < HUNT_SHOTS) {
+    const left = HUNT_SHOTS - shots.length, n = hits(); let at = -1;
+    yield { shot: shot('aim'), chap: `${chap}, ${t(left === 1 ? 'hnt_left1' : 'hnt_left', { n: left })}`, text: shots.length ? t(n ? 'hnt_near' : 'hnt_cold') : t('hnt_first'), meter: loot(), hint: shots.length ? undefined : { face: castHtml('otto'), text: t('hnt_tip', { a: 'ABC'[x.radio!], b: 'ABC'[x.boat!] }) }, picks: sea.map((ship, i): Pick => { const was = shots.includes(i); return { icon: was ? (ship ? 'Flame' : 'X') : '', svg: was ? undefined : '', cls: `num${was ? (ship ? ' hit' : ' miss') : ''}`, label: was ? '' : 'ABC'[Math.floor(i / HUNT_COLS)] + ((i % HUNT_COLS) + 1), off: was || Math.floor(i / HUNT_COLS) === x.storm, go: () => { at = i; shots.push(i); o.run({ t: 'hunt', at: i }); } }; }) };
+    if (at < 0) return;
+    const ok = sea[at];
+    yield { shot: shot('fire'), chap, text: t(ok ? 'hnt_hit' + hits() : 'hnt_miss' + (shots.length % 3)), meter: loot(), sound: ok ? 'battle' : undefined, ms: ok ? 3000 : 2500 };
+  }
+  if (s.convoy === x) return;
+  const n = hits();
+  yield { shot: shot('end'), chap, title: t('hnt_end' + n), text: t(n ? 'hnt_won' : 'hnt_lost', { c, v: o.fmt((gold * n) / HUNT_SHIPS) }), sound: n === HUNT_SHIPS ? 'triumph' : n ? 'cheer' : 'loss' };
+})(), true);
+
+// ---------- Länderspiel ----------
+export const kickFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), m = s.kick; if (!m || !kickOpen(s)) return;
+  const c = o.name(m.foe), chap = t('kck_place', { city: capital(o, s.player), date: o.date() }), own = land(s, s.player), foe = land(s, m.foe), otto = castHtml('otto');
+  const shot = (what: KickShot['what'], x: Partial<KickShot> = {}): Shot => ({ k: 'kick', me: kickMine(m), lean: kickPlan(m).lean, own, foe, mine: [...m.mine], theirs: [...m.theirs], what, ...x });
+  if (!m.mine.length) {
+    let go = false;
+    yield { shot: shot('aim', { lean: 1 }), chap, text: t('kck_in', { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Trophy', label: t('kck_go'), sub: t('kck_go_s', { a: KICK_STAB }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('kck_no'), go: () => o.run({ t: 'kick', at: -1 }) }] };
+    if (!go) return;
+  }
+  while (s.kick === m && kickOpen(s)) {
+    const me = kickMine(m), { go, lean } = kickPlan(m), n = m.mine.length + m.theirs.length, late = n >= 6; let at = -1;
+    yield { shot: shot('aim'), chap, text: t((me ? 'kck_a' : 'kck_b') + lean), hint: n < 2 || late ? { face: otto, text: t(late ? 'kck_tip3' : me ? 'kck_tip1' : 'kck_tip2') } : undefined, picks: [0, 1, 2].map((i): Pick => ({ icon: ['ArrowLeft', 'ArrowUp', 'ArrowRight'][i], label: t((me ? 'kck_s' : 'kck_k') + i), go: () => { at = i; o.run({ t: 'kick', at: i }); } })) };
+    if (at < 0) return;
+    const goal = at !== go;
+    yield { shot: shot('kick', { me, lean, at: me ? at : go, go: me ? go : at }), chap, text: t((me ? (goal ? 'kck_in_' : 'kck_out_') : goal ? 'kck_got_' : 'kck_save_') + (n % 3)), sound: goal === me ? 'cheer' : 'boo', ms: 3100 };
+  }
+  if (!kickOver(m)) return;
+  const [a, b] = kickScore(m), won = Math.sign(a - b), key = won > 0 ? 'won' : won < 0 ? 'lost' : 'draw';
+  yield { shot: shot('end', { won }), chap, title: t('kck_e_' + key, { a, b }), text: t('kck_t_' + key, { c, a: KICK_STAB, m: KICK_MOOD }), sound: won > 0 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Geheimcode knacken ----------
+export const cipherFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.cipher; if (!x || !cipherOpen(s)) return;
+  const c = o.name(x.foe), chap = t('cph_place', { date: o.date() }), mara = castHtml('mara'), code = [...x.code], tries = x.tries.map((g) => [...g]), pct = Math.round(CIPHER_FX.dmg! * 100);
+  let cur: number[] = []; const shot = (what: CipherShot['what']): Shot => ({ k: 'cipher', code, tries: tries.map((g) => [...g]), cur: [...cur], what });
+  if (!tries.length) {
+    let go = false;
+    yield { shot: shot('aim'), chap, text: t('cph_in', { c }), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Lock', label: t('cph_go'), sub: t('cph_go_s', { n: CIPHER_TRIES, p: pct, d: CIPHER_FIGHT }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('cph_no'), go: () => o.run({ t: 'cipher', g: [] }) }] };
+    if (!go) return;
+  }
+  while (s.cipher === x && cipherOpen(s)) {
+    cur = [];
+    while (cur.length < CIPHER_LEN) {
+      const n = cur.length, left = CIPHER_TRIES - tries.length;
+      yield { shot: shot('aim'), chap: `${chap}, ${t(left === 1 ? 'cph_left1' : 'cph_left', { n: left })}`, text: t('cph_pick' + n), hint: { face: mara, text: t(tries.length ? 'cph_rule' : 'cph_tip') }, picks: SIGN_ICON.map((icon, i): Pick => ({ icon, cls: 'num sign', label: t('cph_s' + i), off: cur.includes(i), go: () => { cur.push(i); } })) };
+      if (cur.length === n) return;
+    }
+    if (s.cipher !== x) return;
+    const g = cur, m = cipherMarks(code, g), hit = m.filter((v) => v === 2).length, near = m.filter((v) => v === 1).length;
+    tries.push(g); cur = []; o.run({ t: 'cipher', g });
+    yield { shot: shot('check'), chap, text: hit === CIPHER_LEN ? t('cph_click') : t(hit + near === CIPHER_LEN ? 'cph_mix' : hit + near ? 'cph_part' : 'cph_zero', { n: hit + near }), sound: 'click', ms: 3400 };
+  }
+  if (cipherMarks(code, tries.at(-1) ?? []).filter((v) => v === 2).length === CIPHER_LEN) {
+    yield { shot: shot('open'), chap, title: t('cph_won'), text: t('cph_msg' + ((code[0] + code[1]) % 4)), sound: 'triumph' };
+    yield { shot: shot('open'), chap, text: t('cph_gain', { c, p: pct, d: CIPHER_FIGHT }), sound: 'cheer' };
+  } else if (tries.length >= CIPHER_TRIES) yield { shot: shot('lost'), chap, title: t('cph_lost'), text: t('cph_lost_t', { s: code.map((i) => t('cph_s' + i)).join(', ') }), sound: 'loss' };
 })(), true);
 
 // ---------- Der Maulwurf ----------

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { chanceEnd, countFilm, laneFilm, agentFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { sagaLines } from '../src/ui/saga';
@@ -136,6 +136,40 @@ it('Tresor: nur mögliche Zahlen sind wählbar, und am Ende steht immer die Frag
     const { s, p, foe, o } = set(); s.day = 40; s.agent = { name: 'Falk', xp: 1, n: 0, ask: 40 }; s.countries[p].spy = { target: foe, op: 'steal', done: s.day + 25 };
     const l = play(agentFilm(o, true), (b) => { const n = b.picks!.filter((x) => !x.off).length; return b.picks!.length < 12 ? (b.picks!.length === 3 ? 2 : 0) : deep ? 0 : (n - 1) >> 1; });
     expect(l.some((b) => b.picks?.length === 12)).toBe(true); expect(l.filter((b) => b.title)).toHaveLength(1); expect(s.agent.turn).toBe('deep'); expect(l.at(-1)!.picks).toHaveLength(3);
+  }
+});
+it('Testgelände: Wer immer weiterfährt, endet mit Panne oder fünf Runden, und danach fällt die Entscheidung', () => {
+  for (const kind of ['inf', 'art', 'tank', 'fleet'] as const) for (const name of [0, 1, 2, 3]) {
+    const { s, o } = set(); s.day = 40; s.forge = { kind, pts: [2, 1, 1, 1], name, until: 90 + name, test: name % 2 ? { at: 1, v: -1.5 } : {} };
+    const l = play(forgeFilm(o, true)); expect(l.at(-1)!.picks!.length).toBe(name % 2 ? 3 : 2); expect(s.forge).toBeUndefined(); expect(s.designs![kind]).toBeTruthy();
+  }
+});
+it('Schneebrücke: erst wird der Weg gezeigt, dann geht es aus dem Gedächtnis hinüber oder ins Eiswasser', () => {
+  for (const off of [0, 1]) {
+    const { s, foe, o } = set(); s.day = 700; s.polar = { phase: 'way', foe, at: 30, foeAt: 20, food: 90, team: 90, pace: 'steady', next: 710, seen: ['gap'], card: 'gap' };
+    const l = play(bridgeFilm(o, true), (b) => (b.shot.k === 'bridge' && b.picks!.length === 3 ? (b.shot.path[b.shot.steps.length] + off) % 3 : 0));
+    expect(l[1].shot).toMatchObject({ what: 'look' }); expect(l.at(-1)!.shot).toMatchObject({ what: off ? 'fall' : 'over' }); expect(s.polar.card).toBeUndefined();
+  }
+});
+it('Geleitzug: bis zu fünf Salven, und am Ende sieht man, wo die Schiffe waren', () => {
+  for (const good of [true, false]) {
+    const { s, p, foe, o } = set(); s.day = 40; s.armies.push({ ...s.armies.find((a) => a.owner === p)!, id: 9999, kind: 'fleet', strength: 10000 }); s.convoy = { side: 'foe', foe, gold: 90, until: 60, lane: 1, storm: 0, radio: 1, boat: 2 };
+    const l = play(huntFilm(o, true), (b) => { const h = b.shot as { from: number }; if (b.picks!.length < 18) return 0; const free = b.picks!.map((x, i) => (x.off ? -1 : i)).filter((i) => i >= 0), k = free.findIndex((i) => i >= 6 + h.from && i < 9 + h.from); return good ? k : free.length - 1; });
+    expect(l.filter((b) => b.picks?.length === 18)).toHaveLength(good ? 3 : 5); expect(l.at(-1)!.shot).toMatchObject({ what: 'end' }); expect(s.convoy).toBeUndefined();
+  }
+});
+it('Geheimcode: der richtige Code öffnet, vier falsche Versuche verraten ihn', () => {
+  for (const good of [true, false]) {
+    const { s, foe, o } = set(); s.day = 40; if (!s.wars.some((w) => [w.a, w.b].includes(foe) && [w.a, w.b].includes(s.player))) declareWar(s, s.player, foe); s.cipher = { foe, until: 60, code: [2, 4, 1], tries: [] };
+    const l = play(cipherFilm(o, true), (b) => { const h = b.shot as unknown as { cur: number[]; code: number[] }; if (b.picks!.length < 6) return 0; const want = good ? h.code[h.cur.length] : [0, 3, 5][h.cur.length]; return b.picks!.filter((x, i) => !x.off && i < want).length; });
+    expect(l.filter((b) => b.picks?.length === 6)).toHaveLength(good ? 3 : 12); expect(l.at(-1)!.shot).toMatchObject({ what: good ? 'open' : 'lost' }); expect(s.cipher).toBeUndefined(); expect(!!s.cipherFx).toBe(good);
+  }
+});
+it('Länderspiel: läuft bis zum Ende, egal wie gut man schießt', () => {
+  for (const k of [0, 1, 2]) {
+    const { s, foe, o } = set(); s.day = 40; s.wars = []; s.warMatrix.fill(0); s.kick = { foe, until: 60, seed: 11 + k, mine: [], theirs: [] };
+    const l = play(kickFilm(o, true), (b) => (b.picks!.length === 2 ? 0 : k)), n = l.filter((b) => b.picks?.length === 3).length;
+    expect(n).toBeGreaterThanOrEqual(3); expect(n).toBeLessThanOrEqual(10); expect(l.at(-1)!.shot).toMatchObject({ what: 'end' }); expect(s.kick).toBeUndefined();
   }
 });
 it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {

@@ -41,7 +41,7 @@ import { PAGE_ICON, pickPage, type Paged, type PageId } from './pages';
 import { restHtml } from './rest';
 import { bubbleHtml } from './bubble';
 import { captiveRows } from './captive';
-import { t } from './i18n';
+import { t, percent } from './i18n';
 import { fitting, targetRow } from './targets';
 import { portraitHtml } from './portrait';
 import { medalHtml } from './medal';
@@ -66,6 +66,7 @@ import { sagaHtml } from './saga';
 import { finaleHtml } from './finale';
 import { strideHtml } from './stride';
 import { findBook } from './finds';
+import { practiceHtml } from './practice';
 import { eraHtml } from './era';
 import { loanHtml } from './loan';
 
@@ -98,7 +99,7 @@ export const signed = (v: number, digits = 0) => (v > 0 ? '+' : v < 0 ? '−' : 
 
 /** Wirkungen als Text, z. B. „+5 % Kampfkraft, −10 % Unterhalt“. */
 export function fxText(fx: Fx): string {
-  return Object.entries(fx).filter(([, v]) => v).map(([k, v]) => (k === 'slots' || k === 'stab' ? signed(v!) : signed(Math.round(v! * 100)) + '\u00a0%') + ' ' + t('fx_' + k)).join(', ');
+  return Object.entries(fx).filter(([, v]) => v).map(([k, v]) => (k === 'slots' || k === 'stab' ? signed(v!) : signed(Math.round(v! * 100)) + percent()) + ' ' + t('fx_' + k)).join(', ');
 }
 export function fxHtml(fx: Fx, c: WinCtx): string {
   const list = Object.entries(fx).filter(([, v]) => v) as [ModKey, number][];
@@ -406,7 +407,7 @@ function missions(c: WinCtx): Paged {
   }).join('');
   const aims = `${finaleHtml(c)}${ambitionHtml(c)}${eraHtml(c, fxText)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3>${list ? `<ul class="rows">${list}</ul>` : `<div class="now pic">${artHtml('warplan')}<b>${esc(t('miSoon'))}</b><span class="hint">${esc(t('miSoonText'))}</span></div>`}`;
   const medals = `${findBook(c)}<h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3>${ach}${hint(c, t('achHint'))}`;
-  return { top: '', pages: { saga: sagaHtml(c, (id) => WINDOWS.indexOf(id as WindowId)), aims, path: nationHtml(c), medals } };
+  return { top: '', pages: { saga: sagaHtml(c, (id) => WINDOWS.indexOf(id as WindowId)), aims, path: nationHtml(c), play: practiceHtml(c), medals } };
 }
 
 const BODY: Record<WindowId, (c: WinCtx) => string | Paged> = { research, cities, trade, state, military, spy, council, wonders, missions };

@@ -137,7 +137,7 @@ export type PolarCard = 'storm' | 'gap' | 'camp' | 'depot' | 'sick' | 'radio';
 export type PolarPick = 'station' | 'mine' | 'treaty';
 export type PolarAct = 'big' | 'small' | 'no' | 'steady' | 'fast' | 0 | 1 | PolarPick;
 /** Expedition zum Südpol: at und foeAt = Weg in Prozent, food = Vorräte, team = Kräfte, next = Tag der nächsten Etappe. */
-export interface Polar { phase: 'offer' | 'way' | 'pole' | 'done'; foe: number; at: number; foeAt: number; food: number; team: number; pace: 'steady' | 'fast'; next: number; seen: PolarCard[]; card?: PolarCard; legs?: number; first?: boolean; pick?: PolarPick }
+export interface Polar { phase: 'offer' | 'way' | 'pole' | 'done'; foe: number; at: number; foeAt: number; food: number; team: number; pace: 'steady' | 'fast'; next: number; seen: PolarCard[]; card?: PolarCard; legs?: number; first?: boolean; pick?: PolarPick; bridge?: number[] /* Schneebrücke: gewählte Platten */ }
 export type RingWant = 'grudge' | 'gold' | 'sure';
 /** Gegenbündnis: due = aufgeflogen, bis dahin losschlagen; hit = Tag des Angriffs; cells = Größe des Ziels an diesem Tag. */
 export interface Ring { foe: number; since: number; members: number[]; no?: number[]; talk?: { with: number; until: number; pay: number }; due?: number; hit?: number; cells?: number }
@@ -291,6 +291,8 @@ export type SlipAct = 'laugh' | 'polite' | 'bold';
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
 export type GuestId = 'baker' | 'inventor' | 'child' | 'veteran' | 'farmer' | 'teacher' | 'youth' | 'doctor' | 'rich' | 'bridge' | 'front' | 'mayor' | 'strike' | 'fisher' | 'ruins' | 'club' | 'stars' | 'hacker' | 'nurse' | 'cook' | 'reporter' | 'sister' | 'helmets' | 'runaway' | 'courier' | 'radio' | 'turncoat' | 'driver' | 'lessons';
 export type SpeechTone = 'fire' | 'truth' | 'hope' | 'unity';
+/** Elfmeterschießen: mine und theirs sagen je Schuss, ob er drin war. */
+export interface KickMatch { foe: number; until: number; seed: number; mine: boolean[]; theirs: boolean[] }
 export type MoleClue = 'hat' | 'glass' | 'brolly';
 export type MoleRole = 'car' | 'cook' | 'word' | 'garden' | 'files' | 'coat';
 export type MailWhy = 'war' | 'win' | 'peace' | 'ally' | 'wonder' | 'weak' | 'rich' | 'rise' | 'hit' | 'chat';
@@ -436,6 +438,8 @@ export type GameEvent =
   | { type: 'victory'; won: boolean; goal: VictoryGoalType }
   | { type: 'tech'; country: number; tech: string }
   | { type: 'cityBuilt'; country: number; city: number; b: BuildingId; level: number }
+  | { type: 'kick'; how: 'start' | 'won' | 'lost' | 'draw'; foe: number; a?: number; b?: number }
+  | { type: 'cipher'; how: 'start' | 'cracked' | 'lost'; foe: number }
   | { type: 'mole'; how: 'start' | 'caught' | 'wrong' | 'skip'; by: number }
   | { type: 'demand'; f: FactionId; id: string; how: 'new' | 'kept' | 'broken' | 'refused'; gold: number }
   | { type: 'era'; what: 'title' | 'legacy' | 'even' | 'miss'; id: TitleId; country: number; place: number }
@@ -716,10 +720,12 @@ export interface GameState {
   wedge?: { foe: number; lead: number; until: number; act?: 'rumor' | 'blow'; odds?: number; need?: number; won?: number }; // einen Gegner aus dem Bündnis brechen (wedge.ts)
   wedgeNext?: number;
   /** Geleitzug (convoy.ts): lane ist der verborgene Seeweg, storm, radio und boat sind die Meldungen dazu. */
-  convoy?: { side: 'own' | 'foe'; foe: number; gold: number; until: number; act?: ConvoyAct; risk?: number; lane?: number; storm?: number; radio?: number; boat?: number };
+  convoy?: { side: 'own' | 'foe'; foe: number; gold: number; until: number; act?: ConvoyAct; risk?: number; lane?: number; storm?: number; radio?: number; boat?: number; shots?: number[] }; // shots: Felder, auf die der Spieler selbst geschossen hat
   convoyNext?: number;
+  kick?: KickMatch; kickNext?: number; // Länderspiel (kick.ts)
+  cipher?: { foe: number; until: number; code: number[]; tries: number[][] }; cipherNext?: number; cipherFx?: { foe: number; until: number }; // Geheimcode (cipher.ts)
   /** Konstruktionsbüro (forge.ts): laufender Entwurf; test ist das Ergebnis des Probelaufs ({} heißt: alles in Ordnung). */
-  forge?: { kind: ForgeKind; pts: number[]; name: number; until: number; test?: { at: number; v: number } | Record<string, never>; fixed?: true };
+  forge?: { kind: ForgeKind; pts: number[]; name: number; until: number; test?: { at: number; v: number } | Record<string, never>; fixed?: true; laps?: number; broke?: true }; // laps: gelungene Extrarunden, broke: dabei liegen geblieben
   designs?: Partial<Record<ForgeKind, { name: number; pts: number[]; since: number }>>;
   convoySide?: 'own' | 'foe';
   pinch?: { by: number; loss: number; until: number; ask?: number; back?: number }; // Handelssperre gegen den Spieler (pinch.ts); ask: Frist der Karte, back: Einbuße des anderen

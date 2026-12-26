@@ -27,7 +27,7 @@ export const de = {
   gold: 'Gold', manpower: 'Rekruten', income: 'Einkommen/Tag', army: 'Truppen', cells: 'Fläche', pop: 'Einwohner',
   tech: 'Kampfkraft', area: 'km²', controls: 'Steuerung und Tasten', panelHide: 'Panel einklappen', panelClose: 'Land schließen', panelShow: 'Panel ausklappen',
   strength: 'Militär', strengthHint: 'Truppen, Rekruten und Kampfkraft im Vergleich zu deinem Land', str_muchWeaker: 'viel schwächer als du', str_weaker: 'schwächer als du', str_equal: 'etwa gleich stark', str_stronger: 'stärker als du', str_muchStronger: 'viel stärker als du',
-  mercHint: '10.000 Söldner ohne Rekruten: kosten das Achtfache an Gold und dreifachen Unterhalt. Für Notfälle, wenn die Rekruten aufgebraucht sind.', declare: 'Krieg erklären', warJoin: 'Bei einer Kriegserklärung kämpfen auch {{list}} gegen dich.', warAlone: 'Kein anderes Land würde ihm beistehen.', peace: 'Frieden anbieten', peaceYes: 'Würde jetzt annehmen', peaceNo: 'Lehnt im Moment ab: die Kriegsbilanz ist für ihn noch zu gut',
+  mercHint: '10.000 Söldner ohne Rekruten: kosten das Achtfache an Gold und dreifachen Unterhalt. Für Notfälle, wenn die Rekruten aufgebraucht sind.', declare: 'Krieg erklären', warJoin: 'Greifst du an, hast du außerdem gegen dich: {{list}}.', warAlone: 'Kein anderes Land würde ihm beistehen.', peace: 'Frieden anbieten', peaceYes: 'Würde jetzt annehmen', peaceNo: 'Lehnt im Moment ab: die Kriegsbilanz ist für ihn noch zu gut',
   atWar: 'Im Krieg mit dir', truce: 'Waffenstillstand', you: 'Dein Land', enemies: 'Kriege',
   armies: '{{n}} Armeen ausgewählt, {{men}} Soldaten', army1: '1 Armee ausgewählt, {{men}} Soldaten', armyHint: 'Rechtsklick auf die Karte schickt sie dorthin.', armyHintT: 'Tippe auf die Karte, um sie dorthin zu schicken.',
   merge: 'Vereinen', split: 'Teilen', disband: 'Auflösen', sure: 'Wirklich?', deselect: 'Abwählen',
@@ -147,7 +147,7 @@ export const de = {
   soundHint: 'Musik und Effekte entstehen live im Browser, ganz ohne Downloads.',
   pauseKey: 'Pause (Leertaste)', speedKey: '{{days}} Tage pro Sekunde (Taste {{n}})',
   overTitle: 'Dein Land ist gefallen', overText: '{{name}} wurde am {{date}} ausgelöscht.',
-  overWatch: 'Weiter zuschauen', overRestart: 'Neues Spiel',
+  overWatch: 'Nur noch zuschauen', overRestart: 'Neues Spiel',
   // Diplomatie
   relBase: 'Grundhaltung', relBase_friend: 'alte Freundschaft', relBase_rival: 'alte Rivalität', relBase_none: 'keine besondere',
   relBaseHint: 'Grundhaltung {{v}} ({{what}}): Ohne Ereignisse kehrt die Beziehung mit der Zeit dorthin zurück.',
@@ -339,7 +339,7 @@ const en: typeof de = {
   soundHint: 'Music and effects are generated live in the browser, no downloads needed.',
   pauseKey: 'Pause (space bar)', speedKey: '{{days}} days per second (key {{n}})',
   overTitle: 'Your country has fallen', overText: '{{name}} was eliminated on {{date}}.',
-  overWatch: 'Keep watching', overRestart: 'New game',
+  overWatch: 'Just watch', overRestart: 'New game',
   // Diplomacy
   relBase: 'Disposition', relBase_friend: 'old friendship', relBase_rival: 'old rivalry', relBase_none: 'nothing special',
   relBaseHint: 'Disposition {{v}} ({{what}}): without events, relations return there over time.',
@@ -409,9 +409,11 @@ export function setLang(l: 'de' | 'en'): void {
 const finger = typeof matchMedia === 'function' && touchUI();
 /** Prozentzeichen bleiben per geschütztem Leerzeichen bei ihrer Zahl. */
 export const t = (k: string, o?: Record<string, unknown>): string => {
-  let x = (i18next.t(k, o ?? {}) as string).replace(/(\d|\}) %/g, '$1\u00a0%');
+  let x = (i18next.t(k, o ?? {}) as string).replace(/(\d|\}) %/g, `$1${percent()}`);
   if (o) x = x.replace(/\b(Tsd|Mio|Mrd)\.\.(?!\.)/g, '$1.'); // Abkürzung am Satzende: ein Punkt genügt
   if (finger) x = tapWords(x);
   return o && i18next.language !== 'en' ? withArticles(x) : x;
 };
+/** Prozentzeichen hinter einer Zahl: im Deutschen mit festem Abstand, im Englischen ohne. */
+export const percent = (): string => (i18next.language === 'en' ? '%' : '\u00a0%');
 export const lang = () => (i18next.language === 'en' ? 'en' : 'de');

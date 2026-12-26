@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { beforeEach, expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, FIX_DAYS, FORGE_DAYS, forgeCost, forgeOdds, forgeOpen, recruitCost, type GameState } from '../src/sim';
+import { applyCommand, createGame, FIX_DAYS, FORGE_DAYS, forgeCost, forgeOdds, forgeOpen, forgePts, LAP_GAIN, LAP_LOSS, LAP_MAX, lapOpen, recruitCost, type GameState } from '../src/sim';
 import { forgeStep } from '../src/sim/forge';
 import { updateStats } from '../src/sim/state';
 import { attackFactor, damageTaken, speedFactor } from '../src/sim/units';
@@ -63,4 +63,16 @@ it('Alle Texte gibt es in beiden Sprachen', () => {
   const keys = Object.keys(deFront).filter((k) => /^(fg$|fg_|ev_fg_|mi_forge|a_engineer|ad_engineer|tip_f_forge)/.test(k));
   expect(keys.length).toBeGreaterThan(55);
   for (const k of keys) expect((enFront as Record<string, string>)[k], k).toBeTruthy();
+});
+
+it('Extrarunden: Jede hebt das stärkste Feld, eine Panne kostet alles, danach ist Schluss', () => {
+  const ends = new Set<string>();
+  for (let day = 0; day < 40; day++) {
+    s.forge = { kind: 'inf', pts: [2, 1, 1, 1], name: day % 6, until: 100 + day, test: {} };
+    let n = 0; while (lapOpen(s)) { expect(applyCommand(s, p, { t: 'forgeTest', act: 'lap' })).toBe(true); if (!s.forge.broke) expect(forgePts(s.forge)[0]).toBeCloseTo(2 + LAP_GAIN * ++n); }
+    if (s.forge.broke) expect(forgePts(s.forge)).toEqual([2 + LAP_LOSS, 1, 1, 1]); else expect(n).toBe(LAP_MAX);
+    ends.add(s.forge.broke ? 'broke' + n : 'all'); expect(applyCommand(s, p, { t: 'forgeTest', act: 'lap' })).toBe(false);
+    const pts = forgePts(s.forge); expect(applyCommand(s, p, { t: 'forgeTest', act: 'take' })).toBe(true); expect(s.designs!.inf!.pts).toEqual(pts);
+  }
+  expect(ends.size).toBeGreaterThan(3);
 });

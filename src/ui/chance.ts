@@ -14,7 +14,7 @@ export function chanceCard(c: WinCtx): string {
   const n = { ...who, n: id === 'land' ? borderLand(s, s.player, on).length : id === 'weak' ? Math.round(CLAIM_DAYS / 30) : id === 'brain' ? Math.round(BRAIN_GAIN * 100) : id === 'vassal' ? Math.round(ROAD_BIND / 30) : id === 'invite' ? INVITE_MOOD : Math.round(ARMS_XP * 100), y: Math.round(LAND_TRUCE / 365) };
   const btn = (opt: 0 | 1) => {
     const why = chanceBlock(s, opt), cost = chanceCost(s, opt), rel = REL[id][opt];
-    const sub = why ? t(why === 'gold' ? 'ch_gold' : 'ch_no_' + why, { v: c.fmt(cost) }) : [t(`ch_${id}_${opt}s`, n), rel ? t('ch_rel', { v: signed(rel) }) : '', cost ? t('awCost', { v: c.fmt(cost) }) : ''].filter(Boolean).join(' · ');
+    const sub = why ? t(why === 'gold' ? 'ch_gold' : 'ch_no_' + why, { v: c.fmt(cost) }) : [t(`ch_${id}_${opt}s`, n), rel ? t('ch_relto', { ...n, v: signed(rel) }) : '', cost ? t('awCost', { v: c.fmt(cost) }) : ''].filter(Boolean).join(' · ');
     return `<button data-cmd="${esc(JSON.stringify({ t: 'chance', opt }))}" ${why ? 'disabled' : ''}>${c.icon(ICON[id][opt])}<span>${esc(t(`ch_${id}_${opt}`, n))}<small>${esc(sub)}</small></span></button>`;
   };
   return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml(PIC[id])}<b>${esc(t('ch_' + id))}</b><p>${esc(t(`ch_${id}_t`, n))}</p><button class="link" data-a="pick" data-v="${on}">${flag(c, on)}${esc(c.name(on))}</button><div class="aims">${btn(0)}${btn(1)}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'chance', opt: -1 }))}">${esc(t('ch_no'))}</button><small class="hint">${esc(t('ch_until', { date: c.fdate(until) }))}</small></div>`;

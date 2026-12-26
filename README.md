@@ -198,6 +198,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Weltereignisse:** Seuche, Dürre, Ölkrise oder Aufschwung treffen alle, aber du entscheidest, wie dein Land damit umgeht: zum Beispiel Grenzen schließen oder offen lassen, Vorräte teilen oder den eigenen Bauern helfen. Die Wirkung hält, solange das Ereignis läuft.
 
+**Abenteuerbuch:** Im Fenster „Aufträge“ zeigt die Seite „Abenteuer“ elf kleine Spiele, die sonst zu ihrer Zeit in der Partie auftauchen. Hier lassen sie sich jederzeit üben. Gespielt wird auf einer Kopie der Welt, deshalb bleibt alles ohne Folgen. Für gute Ergebnisse gibt es bis zu drei Sterne je Abenteuer, gespeichert auf dem Gerät.
+
 **Befreiung bei Nacht:** Wer einen gefangenen General befreien lässt, führt den Trupp selbst an drei von sechs Hindernissen vorbei (Wachhund, schlafende Wache, Suchscheinwerfer, Kartenspieler, Wäschewagen, knarrende Treppe). Schleichen, Ablenken oder Losrennen ändert die Aussicht um +12, +3 oder −8 Prozentpunkte, danach entscheidet die Nacht.
 
 **An der Tür lauschen:** Berät sich eine Koalition gegen dich, kannst du sie einmal belauschen. Jede Macht am Tisch murmelt einen Satz, und eine zweifelt. Wer sie heraushört, löst sie ohne Gold heraus; beim falschen Empfänger fliegt der Zettel auf, und die Runde schlägt 12 Tage früher los.
@@ -207,6 +209,16 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 **Fahrt durchs Minenfeld:** Läuft die Flotte zu einer großen Landung aus, lotst du sie durch drei Reihen Seeminen. Die Minen tauchen nur kurz auf, in der freien Rinne spielt ein Seehund. Jede freie Fahrt verlängert den Nachschub am Strand um 5 Tage, ein Treffer kostet die größte Armee 4 % Stärke. Wer nicht selbst steuert, landet wie bisher.
 
 **Der Tresor:** Meldet sich der beste Kopf im Geheimdienst aus einem Auftrag, kannst du mit ihm einen Tresor knacken: eine Zahl von 1 bis 12, vier Versuche, nach jedem Dreh heißt es höher oder tiefer. Je schneller er offen ist, desto höher die Erfolgschance (+25 bis +10 Prozentpunkte), beim Alarm sinkt sie um 8.
+
+**Testgelände:** Nach dem Probelauf eines eigenen Entwurfs darfst du bis zu fünf Extrarunden wagen. Jede bringt ein Viertel Punkt im stärksten Feld, die Gefahr einer Panne steigt dabei von 8 auf 65 %. Bleibt der Entwurf liegen, ist der Gewinn weg, und es fehlt ein halber Punkt.
+
+**Die Schneebrücke:** Bei der Südpol-Expedition geht es über eine Eisspalte aus dem Gedächtnis: Vier sichere Platten leuchten nacheinander auf, dann wählst du sie selbst. Ein Fehltritt ist erlaubt, der zweite kostet Vorräte und Kräfte. Ohne Fehler kommt das Team 3 % weiter.
+
+**Jagd auf den Geleitzug:** Wird im Krieg ein feindlicher Geleitzug gesichtet, kannst du ihn selbst suchen. Drei Frachter fahren hintereinander auf einem von drei Wegen zu je sechs Feldern, du hast fünf Salven, und jeder Treffer bringt ein Drittel der Ladung. Auflauern und Aufteilen gibt es weiterhin auf der Karte.
+
+**Geheimcode:** Im Krieg fängt der Funk ab und zu eine verschlüsselte Nachricht ab. Du stellst drei verschiedene Zeichen aus sechs ein und hast vier Versuche. Grün sitzt richtig, Gelb kommt an anderer Stelle vor, Grau gar nicht. Ein geknackter Code macht dein Heer 60 Tage lang 8 % stärker in Angriff und Verteidigung, solange der Krieg gegen dieses Land dauert.
+
+**Länderspiel:** Etwa einmal im Jahr lädt im Frieden ein Nachbar zum Freundschaftsspiel ein. Im Elfmeterschießen schießt und hältst du abwechselnd, drei Runden lang und bei Gleichstand bis zu zwei weitere. Wohin Torwart und Schütze schauen, stimmt meistens. Ein Sieg bringt 3 Stabilität und Zuspruch im Volk, und das Verhältnis zum Gegner wird in jedem Fall besser.
 
 **Der Maulwurf:** Gibt es ein Land, das dir grollt, tauchen dort irgendwann geheime Akten aus deinem Palast auf. Vier Verdächtige stehen zur Gegenüberstellung, drei Zeugen haben etwas gesehen, und für zwei bleibt Zeit. Wer nach Merkmalen fragt, die genau zwei der vier haben, weiß danach sicher, wer es war. Richtig bringt Stabilität und Gold, falsch kostet beides.
 

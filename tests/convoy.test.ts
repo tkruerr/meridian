@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, convoyOpen, convoyPay, convoyRisk, createGame, laneOdds, loadGame, saveGame, type ConvoyAct, type GameState } from '../src/sim';
+import { applyCommand, convoyOpen, convoyPay, convoyRisk, createGame, HUNT_SHOTS, huntHit, huntOpen, laneOdds, loadGame, saveGame, type ConvoyAct, type GameState } from '../src/sim';
 import { convoyStep } from '../src/sim/convoy';
 import { counter } from '../src/sim/counters';
 import { makePeace } from '../src/sim/actions';
@@ -130,4 +130,15 @@ it('Ohne feindliche Schiffe fährt die Fracht ungefragt und ohne Ruhm', () => {
   expect(g.s.convoy).toBeUndefined();
   expect(g.s.countries[g.p].treasury).toBeCloseTo(before + gold);
   expect(counter(g.s, 'convoys')).toBe(won);
+});
+
+it('Selbst jagen: jeder Treffer bringt ein Drittel, Sturm und doppelte Schüsse zählen nicht', () => {
+  for (const want of [0, 1, 3]) {
+    const g = setup(1, 0), { s, p } = g, x = s.convoy!; expect(x.side).toBe('foe'); expect(huntOpen(s)).toBe(true);
+    const all = Array.from({ length: 18 }, (_, i) => i), ship = all.filter((i) => huntHit(s, i)), water = all.filter((i) => !huntHit(s, i) && Math.floor(i / 6) !== x.storm), gold = s.countries[p].treasury;
+    expect(ship).toHaveLength(3); expect(applyCommand(s, p, { t: 'hunt', at: x.storm! * 6 })).toBe(false); expect(applyCommand(s, p, { t: 'hunt', at: 18 })).toBe(false);
+    const plan = [...ship.slice(0, want), ...(want === 3 ? [] : water.slice(0, HUNT_SHOTS - want))];
+    plan.forEach((at, i) => { expect(applyCommand(s, p, { t: 'hunt', at })).toBe(true); if (i < plan.length - 1) { expect(applyCommand(s, p, { t: 'hunt', at })).toBe(false); expect(act(g, 'none')).toBe(false); } });
+    expect(s.convoy).toBeUndefined(); expect(s.countries[p].treasury).toBeCloseTo(gold + (x.gold * want) / 3);
+  }
 });
