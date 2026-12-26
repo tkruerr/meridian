@@ -277,6 +277,7 @@ export type ColdCase = 'plane' | 'missile' | 'shots' | 'defector' | 'games' | 'o
 export type DrillKind = 'quiet' | 'show' | 'joint';
 export type VassalRule = 'normal' | 'tax' | 'levy' | 'free' | 'bind';
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
+export type GuestId = 'baker' | 'inventor' | 'child' | 'veteran' | 'farmer' | 'teacher' | 'youth' | 'doctor' | 'rich' | 'bridge';
 export type SpeechTone = 'fire' | 'truth' | 'hope' | 'unity';
 export type SpeechWhy = 'war' | 'defend' | 'unrest' | 'holiday';
 export type SummitAsk = 'friend' | 'peace' | 'fund' | 'ally';
@@ -449,6 +450,7 @@ export type GameEvent =
   | { type: 'pinch'; how: 'start' | 'over' | 'off' | 'yield' | 'route' | 'back'; by: number }
   | { type: 'loom'; act: LoomAct; on: number }
   | { type: 'drill'; how: 'start' | 'done' | 'stop'; id: DrillKind }
+  | { type: 'guest'; how: 'start' | 'said' | 'done' | 'left'; id: GuestId; name: string }
   | { type: 'speech'; how: 'start' | 'great' | 'good' | 'flat' | 'skip'; why: SpeechWhy; foe: number }
   | { type: 'summit'; how: 'start' | 'leave' | 'fail' | SummitAsk; on: number }
   | { type: 'chance'; how: 'open' | 'a' | 'b'; id: ChanceId; on: number }
@@ -633,6 +635,8 @@ export interface GameState {
   summitNext?: number;
   speech?: { why: SpeechWhy; foe: number; crowd: number; said: SpeechTone[]; wishes: SpeechTone[]; until: number; last?: number }; // Rede an die Nation (speech.ts)
   speechNext?: number;
+  guest?: { id: GuestId; name: string; back?: 0 | 1 | 2; until: number }; // Besuch in der Sprechstunde, back: Wiedersehen nach dieser Antwort (audience.ts)
+  guests?: { next: number; seen: GuestId[]; due: { id: GuestId; name: string; pick: 0 | 1 | 2; at: number }[] };
   speechLast?: number;
   drill?: { id: DrillKind; until: number }; // Manöver des Spielers (drill.ts)
   cold?: { heat: number; lead: [number, number]; seen: number; next: number; wait?: number; talks?: number; hot?: boolean; crisis?: number; calm?: number }; // crisis: bis zu diesem Tag kann der Spieler in der Krise handeln; Weltspannung (cold.ts)

@@ -2,12 +2,12 @@
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
 import {
-  leagueOf, sagaOpen, sagaProgress, mottoOpen, MOTTOS, MOTTO_FX, type MottoId,
+  guestBlock, guestEffect, guestOpen, leagueOf, sagaOpen, sagaProgress, mottoOpen, MOTTOS, MOTTO_FX, type MottoId,
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, RESERVE_MORALE, reserveCost, reserveMen, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdBlock, sdFights, sdSeen, SECRET_REL,
   speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
-  type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
+  type GuestId, type GuestPick, type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
 import type { SceneKind } from '../render/scenes';
 import type { Beat, Film, Pick } from './cinema';
@@ -359,6 +359,29 @@ export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   const how = done as 0 | 1 | 2; // die Wahl gilt schon, hier folgt nur die Antwort
   yield { shot, chap, who, talk: true, title: t(`dl${how}_${d.kind}`, v), text: [t(how === 2 ? 'fq_third' : `fq_ok_${voice}${1 + (hashName(d.kind + how + s.day) % 6)}`), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
 })(), true);
+
+// ---------- Sprechstunde ----------
+/** Bild und Auftreten je Gast; ohne Auftreten kommt nur Post. */
+export const GUEST_LOOK: Record<GuestId, [string, string]> = { baker: ['bread', 'people'], inventor: ['exo', 'science'], child: ['letters', ''], veteran: ['medal', 'attack'], farmer: ['farm', 'people'], teacher: ['school', 'science'], youth: ['youth', 'people'], doctor: ['health', 'science'], rich: ['bribe', 'trade'], bridge: ['bridge', 'people'] };
+export const guestText = (o: { s: () => GameState; fmt: (v: number) => string }, i: GuestPick): string => { const s = o.s(), p = s.stats[s.player]; return effectText(guestEffect(s, i), p.income, p.manpowerCap, o.fmt) || t('gu_none'); };
+export const guestFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), g = s.guest; if (!g || !guestOpen(s)) return;
+  const [kind, trait] = GUEST_LOOK[g.id], back = g.back, chap = t('gu_place', { date: o.date() }), good = back === undefined || back < 2, who: Beat['who'] = { name: g.name, sub: t('gu_w_' + g.id) };
+  const shot = (mood: number): Shot => (trait ? { k: 'visit', own: land(s, s.player), face: { name: g.name, trait, level: 3 }, kind, mood } : { k: 'topic', kind });
+  if (fresh) yield { shot: trait ? shot(0) : { k: 'topic', kind }, chap, title: trait ? t(back === undefined ? 'gu_t' : 'gu_t2', { n: g.name }) : t('gu_w_' + g.id), text: t(!trait ? 'gu_post' : back === undefined ? 'gu_in' : 'gu_again') };
+  if (s.guest !== g) return;
+  if (back !== undefined) {
+    const text = t(`gu_b${'abc'[back]}_${g.id}`), sub = guestText(o, 0);
+    yield { shot: shot(good ? 0.7 : -0.5), chap, who, talk: true, text, sound: good ? 'cheer' : undefined };
+    yield { shot: shot(good ? 0.7 : -0.5), chap, text, picks: [{ icon: 'Check', label: t('gu_ok'), sub, go: () => o.run({ t: 'guest', pick: 0 }) }] };
+    return;
+  }
+  const say = t('gu_q_' + g.id), subs = ([0, 1, 2] as const).map((i) => guestText(o, i)); let done = -1;
+  yield { shot: shot(-0.2), chap, who, talk: true, text: say };
+  yield { shot: shot(-0.2), chap, text: say, picks: ([0, 1, 2] as const).map((i): Pick => ({ icon: GUEST_ICON[i], cls: i === 2 ? 'quiet' : '', label: t(`gu_${'abc'[i]}_${g.id}`), sub: subs[i], off: !!guestBlock(s, i), go: () => { done = i; o.run({ t: 'guest', pick: i }); } })) };
+  if (done >= 0) yield { shot: shot([0.8, 0.4, -0.6][done]), chap, who: trait ? who : undefined, talk: true, text: t(`gu_r${'abc'[done]}_${g.id}`), hint: { face: '', text: `${subs[done]}. ${t('gu_later')}.` } };
+})(), true);
+export const GUEST_ICON = ['Check', 'Handshake', 'X'] as const;
 
 // ---------- Kurze Filme zu großen Augenblicken ----------
 /** Kurzfilm zu einem Ereignis des Spielers, sonst null. */

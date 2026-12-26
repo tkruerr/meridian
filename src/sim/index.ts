@@ -59,6 +59,7 @@ export { THIRDS, THIRD_FAME, THIRD_GEN, THIRD_LEVELS, THIRD_STAB, thirdOf, third
 export * from './agent';
 export * from './cabinet';
 export * from './chance';
+export { GUEST_BACK, GUEST_DAYS, GUEST_FIRST, GUEST_IDS, GUESTS, guestBlock, guestEffect, guestOpen, guestSay, guestStep, type GuestPick } from './audience';
 export * from './speech';
 export * from './summit';
 export * from './vassal';
