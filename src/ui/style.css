@@ -1216,3 +1216,7 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 @media (min-width:641px) and (max-width:1000px){body:not([data-coach]):has(.win,.saves) .right{visibility:hidden}} /* Fenster und Tafeln reichen hier über die rechte Leiste */
 @media (min-width:1001px) and (max-width:1240px){body:not([data-coach]):has(.saves) .right{visibility:hidden}}
 @media (max-height:500px){.helpbox article .topic{height:84px;object-fit:cover}}
+/* Handy quer: Reiter stehen in der Kopfzeile, das lässt mehr Platz für den Inhalt */
+@media (max-height:500px) and (min-width:641px){.win>.pages{margin:-46px 54px 0 168px;height:46px;border-bottom:0;z-index:1;padding:0}.win>.pages button{padding:4px 7px 2px;font-size:14.5px;gap:6px}.win:has(>.pages)>h2 .headart{opacity:.25}.win .cold .topic,.win .exhead .topic{height:88px!important}}
+@media (max-height:500px) and (min-width:641px) and (max-width:780px){.win>.pages{margin-left:178px}.win>.pages button{padding:4px 5px 2px;font-size:14px}.win>.pages svg.i{display:none}.win>h2{font-size:19px}}
+@media (max-height:500px) and (min-width:641px){.right .offer .genline{margin:0 0 4px;padding:5px 8px}.right .offer .genline .portrait{width:44px;height:44px}}
