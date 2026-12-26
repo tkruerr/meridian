@@ -2,7 +2,7 @@
 // sich zu werben? Im Krieg: welcher Ausweg jetzt offensteht. Für „Lage“ und den Außenminister. Ohne Zufallsstrom.
 
 import { canImproveRelations, capitalBesieged, improveCost, type Command } from './actions';
-import { neighborRisk, type Risk } from './advice';
+import { FRIEND_NEAR, neighborRisk, type Risk } from './advice';
 import { power } from './ai-diplomacy';
 import { ALLIANCE_MIN_REL, DIPLO_INTERVAL, IMPROVE_COOLDOWN_DAYS, REL_DECAY, REL_IMPROVE, THREAT_COALITION } from './balance';
 import { alliesOf, canAlly, linked, relation } from './diplomacy';
@@ -14,7 +14,6 @@ import type { GameState } from './types';
 import { cheapPeace, foeRatio, inTrouble, lostShare, STRONG, STRONG_LOST, sueList, sueBlock, worstFoe } from './ways';
 
 export const WOO_VISITS = 4; // mehr Besuche dauern zu lange, um noch zu schützen
-export const FRIEND_NEAR = 90; // Felder zwischen den Hauptstädten: Wer weiter weg ist, kommt zu spät zu Hilfe
 export const SUE_LOST = 0.1; // ab so viel verlorenem Kernland bittet der Außenminister um Frieden
 
 /** Um wen lohnt es sich zu werben? Stark, nah und mit wenigen Besuchen zu gewinnen. */

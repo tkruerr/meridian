@@ -1,3 +1,4 @@
+import { tapWords, touchUI } from './touchwords';
 import { deHelp, enHelp } from './i18n-help';
 import { withArticles } from './german';
 import { deWorld, enWorld } from './i18n-world';
@@ -400,9 +401,11 @@ export function setLang(l: 'de' | 'en'): void {
   try { localStorage.setItem('meridian.lang', l); } catch { /* egal */ }
 }
 
+const finger = typeof matchMedia === 'function' && touchUI();
 /** Prozentzeichen bleiben per geschütztem Leerzeichen bei ihrer Zahl. */
 export const t = (k: string, o?: Record<string, unknown>): string => {
-  const x = (i18next.t(k, o ?? {}) as string).replace(/(\d|\}) %/g, '$1\u00a0%');
+  let x = (i18next.t(k, o ?? {}) as string).replace(/(\d|\}) %/g, '$1\u00a0%');
+  if (finger) x = tapWords(x);
   return o && i18next.language !== 'en' ? withArticles(x) : x;
 };
 export const lang = () => (i18next.language === 'en' ? 'en' : 'de');

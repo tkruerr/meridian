@@ -2,7 +2,9 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { alliesOf, applyCommand, createGame, defensePower, friendSteps, neighborRisk, peaceSteps, relation, shieldsOf, tick, wooTarget } from '../src/sim';
+import { FRIEND_NEAR } from '../src/sim/advice';
+import { power } from '../src/sim/ai-diplomacy';
+import { allianceAnswer, alliesOf, applyCommand, canAlly, cellDistance, createGame, defensePower, friendSteps, neighborRisk, peaceSteps, relation, shieldsOf, tick, wooTarget } from '../src/sim';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(read('modern'), read('modern-extras'));
@@ -46,3 +48,23 @@ it('Der Außenminister sucht von selbst Schutz, erklärt aber keinen Krieg', () 
   expect(s.deputy!.log.every((x) => x.area === 'abroad' && (x.topic === 'council' || (x.topic === 'work' && (x.act === 'lobby' || x.c !== undefined))))).toBe(true);
   expect(s.wars.some((w) => w.a === p)).toBe(false);
 }, 60000);
+
+it('empfiehlt als Schutz zuerst ein nahes Land, nicht eines am anderen Ende der Welt', () => {
+  let far = 0, seen = 0;
+  const s = createGame(scn, 5);
+  s.relations.fill(60); // alle mögen sich: Es gibt überall Bündnispartner
+  for (const c of s.countries) {
+    s.player = c.id;
+    const r = neighborRisk(s, c.id);
+    if (!r || r.ally < 0) continue;
+    seen++;
+    const dist = (x: number) => cellDistance(s.countries[x].capital, s.countries[c.id].capital, s.W);
+    const near = (x: number) => s.stats[c.id].neighbors.includes(x) || dist(x) <= FRIEND_NEAR;
+    if (near(r.ally)) continue;
+    far++;
+    // Ist der Vorschlag weit weg, dann gab es kein starkes, nahes Land, das zustimmt
+    for (const x of s.countries) if (x.id !== r.c && near(x.id) && power(s, x.id) >= 0.25 * defensePower(s, c.id) && canAlly(s, c.id, x.id)) expect(allianceAnswer(s, x.id, c.id).ok).toBe(false);
+  }
+  expect(seen).toBeGreaterThan(3);
+  expect(far).toBeLessThan(seen / 4);
+});
