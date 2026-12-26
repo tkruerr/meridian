@@ -2,27 +2,32 @@
 
 import type { GameState } from '../sim';
 
-const OWN = ['road', 'beach', 'polar', 'frost', 'stray', 'hearts', 'feud', 'proxy', 'scheme', 'mate', 'deputy', 'firms', 'firmAsk', 'vote', 'talks', 'legend', 'need', 'plot',
-  'finale', 'clash', 'summit', 'speech', 'guest', 'mole', 'finds', 'drill', 'chance', 'capture', 'peril', 'squeeze', 'bubble', 'captives', 'wedge', 'convoy', 'feast', 'band',
-  'blaze', 'outage', 'kick', 'cipher', 'forge', 'pinch', 'opening', 'dilemma', 'exile', 'missions', 'woo', 'side', 'leagueAsk', 'yieldAsk', 'pleaAsk', 'ambition', 'ambitionOffer',
-  'aftermath', 'waraims', 'showdown', 'space', 'ferry', 'ring', 'agent', 'bases', 'walls',
-  'crane', 'train', 'balloon', 'photo', 'crest', 'lion', 'lander', 'rat', 'fake', 'museum', 'town', 'salvo', 'shred', 'coon', 'boat', 'cogs', 'dog', 'sock', 'lamp', 'quest'] as const satisfies readonly (keyof GameState)[];
-
-// Was ein neuer Spieler nicht vom alten übernimmt: Regierung, Ruf, Kampagne, Zähler und Chronik
-const PAST = ['keeps', 'tales', 'crests', 'cabinet', 'factions', 'nation', 'fame', 'year', 'designs', 'saga', 'counters', 'history', 'chronicle', 'holdDays', 'voteMark', 'mandate', 'delayed', 'coal', 'ban', 'loans', 'loanBan',
-  'muster', 'standing', 'hush', 'missionsDone', 'lastMission', 'missionSwap', 'mail', 'guests', 'reels', 'needFx', 'proxyArms', 'feudGuard', 'drillAwe', 'cipherFx', 'saved', 'cleared', 'slump', 'pax',
-  'guardUntil', 'squeezed', 'convoySide', 'exiles', 'transit', 'orders'] as const satisfies readonly (keyof GameState)[];
+type Must = { [K in keyof GameState]-?: Record<never, never> extends Pick<GameState, K> ? never : K }[keyof GameState];
+// Pflichtfelder hat jede Partie. Fehlt hier ein neues, meldet es die Typprüfung.
+const MUST: Record<Must, 1> = {
+  version: 1, scenarioId: 1, startDate: 1, W: 1, H: 1, day: 1, rng: 1, terrain: 1, landCells: 1, owner: 1, core: 1, pop: 1, cellIncome: 1, countries: 1, stats: 1, armies:
+  1, nextArmyId: 1, wars: 1, truces: 1, alliances: 1, relations: 1, warMatrix: 1, accessMatrix: 1, result: 1, prosperityDays: 1, player: 1, settings: 1, events: 1,
+  ownerVersion: 1, warVersion: 1,
+};
+// Dazu gehört zur Welt, was alle Länder betrifft. Alles Übrige ist Sache des Spielers (Regierung, Vorhaben, Fragen, Chronik) und geht mit ihm.
+const WORLD = ['leagues', 'guarantees', 'straits', 'spaceWinner', 'relSeed', 'relief', 'settled', 'cities', 'deposits', 'trades', 'council', 'resolutions', 'era', 'calm', 'tributeDemands', 'crisis',
+  'lastCrisis', 'worldEvent', 'treaties', 'ultimata', 'claims', 'replay', 'heartsWorld', 'cold'] as const satisfies readonly (keyof GameState)[];
+/** Termine (…Next, next…) bleiben, sonst stünde alles auf einmal an. */
+const stays = (k: string): boolean => k in MUST || (WORLD as readonly string[]).includes(k) || /Next$|^next/.test(k);
+function dropOwn(s: GameState): void {
+  for (const k of Object.keys(s) as (keyof GameState)[]) if (!stays(k)) delete (s as Partial<GameState>)[k];
+}
 
 /** Macht aus der Partie eine Welt ohne Spieler. */
 export function watchOnly(s: GameState): void {
   s.player = -1;
-  for (const k of OWN) delete s[k];
+  dropOwn(s);
 }
 
 /** Aus dem Zuschauen heraus ein Land übernehmen, wie es gerade dasteht. */
 export function takeOver(s: GameState, c: number): boolean {
   if (s.player >= 0 || !s.countries[c]?.alive) return false;
-  for (const k of [...OWN, ...PAST]) delete s[k];
+  dropOwn(s);
   if (s.settings.victory.type === 'campaign') delete s.settings.asks; // die Kampagne hatte die Fragen abgestellt
   s.settings.victory = { type: 'endless' };
   s.result = null; s.prosperityDays = 0;

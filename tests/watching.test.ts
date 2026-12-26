@@ -25,7 +25,7 @@ it('Beim Zuschauen lässt sich ein Land übernehmen, ohne Altlasten des ersten',
   s.player = id('DEU');
   for (let i = 0; i < 700; i++) { tick(s); s.events = []; }
   expect(takeOver(s, next)).toBe(false); // nur als Zuschauer
-  s.loans = [{ a: s.player, b: next, sum: 5, rate: 0.1, pay: 1, left: 5 }]; s.counters = { x: 3 };
+  s.loans = [{ a: s.player, b: next, sum: 5, rate: 0.1, pay: 1, left: 5 }]; s.counters = { x: 3 }; s.boat = {} as never;
   s.settings.victory = { type: 'campaign', id: 'DEU' }; s.settings.asks = 0;
   s.result = { won: false, goal: 'campaign', day: s.day, resigned: true };
   watchOnly(s);
@@ -35,6 +35,8 @@ it('Beim Zuschauen lässt sich ein Land übernehmen, ohne Altlasten des ersten',
   expect(s.stats[next].cells).toBe(cells);
   expect(s.result).toBeNull();
   expect(s.loans).toBeUndefined();
+  expect(s.boat).toBeUndefined();
+  expect(s.cities?.length).toBeGreaterThan(100);
   expect(s.counters?.x).toBeUndefined();
   expect(s.settings.victory.type).toBe('endless');
   expect(s.settings.asks).toBeUndefined();

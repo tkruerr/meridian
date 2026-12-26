@@ -1578,7 +1578,9 @@ function showPick(c: number) {
   const st = s.stats[c], vp = view.viewport, sw = vp.screenWidth, sh = vp.screenHeight;
   const phone = sh > sw, w = Math.max(24, st.labelW) * CELL;
   const world = Math.max(sw / vp.worldWidth, phone ? sh / vp.worldHeight : 0);
-  const scale = Math.min(0.9, Math.max(world * 1.25, (sw * (phone ? 0.4 : 0.2)) / w));
+  const fit = Math.min(0.9, Math.max(world * 1.25, (sw * (phone ? 0.4 : 0.2)) / w));
+  // Im Spiel nicht unnötig herauszoomen: Passt das Land beim jetzigen Abstand ins Bild, bleibt er
+  const scale = started && vp.scale.x > fit && w * vp.scale.x <= sw * 0.6 ? vp.scale.x : fit;
   // Beim Start liegt der Steckbrief links, im Spiel rechts, nur am Handy unten
   const [dx, dy] = phone && sw <= 640 ? [0, sh * 0.22] : [started ? -Math.min(160, sw * 0.14) : Math.min(200, sw * 0.24), 0];
   vp.animate({ position: { x: st.labelX * CELL - dx / scale, y: st.labelY * CELL + dy / scale }, scale, time: 800, ease: 'easeInOutSine', removeOnInterrupt: true });
