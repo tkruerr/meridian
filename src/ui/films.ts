@@ -30,6 +30,8 @@ import { effectText, fxText, motionName, type WinCtx } from './windows';
 import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
 import { OMEN_ICON, omenGoal } from './year';
 import { lineupOf, MOLE_ICON, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
+import { BRIDGE_BEST, BRIDGE_ROWS, bridgeOpen, bridgePath } from '../sim/polar';
+import { badGap, gain } from './polar';
 import { missionOdds, SAFE_NUM, SAFE_TRIES, safeGain, safeOpen, safeState, turnOpen } from '../sim/agent';
 import { spyChance } from '../sim/spy';
 import { FIX_DAYS, forgeCost, forgeOpen, forgePts, lapOpen, LAP_MAX, LAP_RISK } from '../sim';
@@ -577,6 +579,28 @@ export const forgeFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
     ...(bad ? [{ icon: 'RefreshCw', label: t('fg_fix'), sub: poor ? t('pe_no_gold', { v }) : t('fg_fix_s', { d: FIX_DAYS, v }), off: poor, go: () => o.run({ t: 'forgeTest', act: 'fix' }) }] : []),
     { icon: 'X', cls: 'quiet', label: t('fg_drop'), go: () => o.run({ t: 'forgeTest', act: 'drop' }) },
   ] };
+})(), true);
+
+// ---------- Die Schneebrücke ----------
+export const bridgeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.polar; if (!x || !bridgeOpen(s)) return;
+  const path = bridgePath(s), steps = [...(x.bridge ?? [])], chap = t('brg_place', { date: o.date() }), on = () => s.polar === x && bridgeOpen(s), shot = (what: Extract<Shot, { k: 'bridge' }>['what']): Shot => ({ k: 'bridge', path, steps: [...steps], what }), miss = () => steps.filter((l, i) => l !== path[i]).length;
+  if (!steps.length) {
+    let go = false;
+    yield { shot: shot('ask'), chap, title: t('pl_c_gap'), text: t('brg_in'), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Footprints', cls: 'war', label: t('pl_c_gap_1'), sub: t('brg_go_s', { fx: gain('gap', 1).split(' · ')[0] }), go: () => { go = true; } }, { icon: 'Split', cls: 'quiet', label: t('pl_c_gap_0'), sub: gain('gap', 0), go: () => o.run({ t: 'polar', act: 0 }) }] };
+    if (!go) return;
+  }
+  yield { shot: shot('look'), chap, text: t('brg_look'), ms: 5000 };
+  while (on() && steps.length < BRIDGE_ROWS) {
+    const n = steps.length; let to = -1;
+    yield { shot: shot('ask'), chap: `${chap}, ${t('brg_row', { n: n + 1, m: BRIDGE_ROWS })}`, text: t(miss() ? 'brg_ask_bad' : 'brg_ask' + n), picks: (['ArrowLeft', 'ArrowUp', 'ArrowRight'] as const).map((icon, i): Pick => ({ icon, label: t('brg_to' + i), go: () => { to = i; steps.push(i); o.run({ t: 'bridge', lane: i }); } })) };
+    if (to < 0) return;
+    const ok = to === path[n], fall = miss() > 1;
+    if (fall) { yield { shot: shot('fall'), chap, title: t('brg_fall_t'), text: t('brg_fall', { fx: badGap() }), sound: 'loss' }; return; }
+    yield { shot: shot('step'), chap, text: t(ok ? 'brg_ok' : 'brg_crack'), sound: ok ? undefined : 'alarm', ms: ok ? 1700 : 2900 };
+  }
+  if (steps.length < BRIDGE_ROWS) return;
+  yield { shot: shot('over'), chap, title: t(miss() ? 'brg_over_t' : 'brg_best_t'), text: t(miss() ? 'brg_over' : 'brg_best', { v: BRIDGE_BEST }), sound: 'cheer' };
 })(), true);
 
 // ---------- Der Maulwurf ----------

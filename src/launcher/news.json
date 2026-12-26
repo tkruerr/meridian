@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-schneebruecke",
+    "date": "2026-12-26",
+    "image": "ice",
+    "title": {
+      "de": "Merk dir den Weg über das Eis!",
+      "en": "Remember the way across the ice!"
+    },
+    "text": {
+      "de": "Auf dem Weg zum Südpol versperrt eine tiefe Spalte den Weg. Der Kundschafter leuchtet die sicheren Eisplatten kurz an, dann führst du das Team aus dem Gedächtnis hinüber. Ein Fehltritt ist erlaubt, beim zweiten kracht es.",
+      "en": "On the way to the South Pole a deep crack blocks the path. The scout briefly lights up the safe slabs of ice, then you lead the team across from memory. One misstep is allowed, the second one breaks the bridge."
+    }
+  },
+  {
     "id": "2026-12-26-testgelaende",
     "date": "2026-12-26",
     "image": "deep",

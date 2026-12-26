@@ -2,6 +2,7 @@
 
 import { BRIDGE_ODDS, DEPOT_ODDS, PACE, POLAR_ANGER, POLAR_BIG, POLAR_CARDS, POLAR_FX, POLAR_HALF, POLAR_LEG, POLAR_NEWS, POLAR_PICKS, POLAR_SAVED, POLAR_SMALL, POLAR_STAB, POLAR_WORLD, polarBlock, polarCoast, polarFx, polarOpen, polarPay, type PolarAct, type PolarCard } from '../sim';
 import { topicHtml } from './art';
+import { POLAR_FILM } from './bridge';
 import { t, percent } from './i18n';
 import { iceMap, PMH, PMW, POLE_AT, trail, trailAt } from './polarmap';
 import { flag, fxText, signed, type WinCtx } from './windows';
@@ -18,11 +19,13 @@ function track(c: WinCtx): string {
   const meter = (k: 'food' | 'team', v: number, max: number) => `<div class="mood ${v < 25 ? 'low' : ''}"><span>${esc(t('pl_' + k))}</span><i><u style="width:${Math.min(100, (v / max) * 100)}%"></u></i><b>${pct(v)}</b></div>`;
   return `<div class="polarmap"><img src="${iceMap(s)}" alt=""><svg viewBox="0 0 ${PMW} ${PMH}" aria-hidden="true"><g class="foe">${line(false, x.foeAt)}</g><g class="me">${line(true, x.at)}</g></svg><small style="left:${(POLE_AT[0] / PMW) * 100}%;top:${((POLE_AT[1] + 14) / PMH) * 100}%">${esc(t('pl_pole'))}</small>${team(x.foe, x.foeAt, 'foe')}${team(s.player, x.at, 'me')}</div>${x.phase === 'way' ? `<div class="polarm">${meter('food', x.food, POLAR_BIG.food)}${meter('team', x.team, 100)}</div>` : ''}`;
 }
-function gain(id: PolarCard, i: 0 | 1): string {
+export function gain(id: PolarCard, i: 0 | 1): string {
   const g = POLAR_CARDS[id].opt[i], out = (['at', 'food', 'team'] as const).filter((k) => g[k]).map((k) => t('pl_g_' + k, { v: signed(g[k]!) }));
   const extra = id === 'camp' && !i ? t('pl_x_camp', { v: signed(POLAR_SAVED) }) : id === 'radio' && !i ? t('pl_x_radio', { d: POLAR_NEWS }) : POLAR_CARDS[id].odds && i ? t('pl_x_risk', { v: pct((id === 'gap' ? 1 - BRIDGE_ODDS : 1 - DEPOT_ODDS) * 100) }) : '';
   return [...out, ...(extra ? [extra] : [])].join(' · ');
 }
+/** Folgen, wenn die Schneebrücke bricht. */
+export const badGap = (): string => (['food', 'team'] as const).map((k) => t('pl_g_' + k, { v: signed(POLAR_CARDS.gap.bad![k]!) })).join(', ');
 const paces = (c: WinCtx): string => (['steady', 'fast'] as const).map((a) => `<button data-cmd="${c.esc(JSON.stringify({ t: 'polar', act: a }))}" aria-pressed="${c.s.polar!.pace === a}">${c.icon(ICON[a])}<span>${c.esc(t('pl_' + a))}<small>${c.esc((['at', 'food', 'team'] as const).filter((k) => PACE[a][k]).map((k) => t('pl_g_' + k, { v: signed(PACE[a][k]) })).join(' · '))}</small></span></button>`).join('');
 export function polarCard(c: WinCtx): string {
   const { s, esc } = c, x = s.polar!, foe = { foe: c.name(x.foe) };
@@ -37,7 +40,7 @@ export function polarCard(c: WinCtx): string {
   } else {
     const id = x.card!;
     title = t('pl_c_' + id); text = t(`pl_c_${id}_t`, foe);
-    btns = ([0, 1] as const).map((i) => btn(c, i, CARD_ICON[id][i], t(`pl_c_${id}_${i}`), gain(id, i))).join('');
+    btns = ([0, 1] as const).map((i) => id === 'gap' && i ? `<button data-a="film" data-v="${POLAR_FILM}">${c.icon('Footprints')}<span>${esc(t('pl_c_gap_1'))}<small>${esc(t('brg_go_s', { fx: gain(id, 1).split(' · ')[0] }))}</small></span></button>` : btn(c, i, CARD_ICON[id][i], t(`pl_c_${id}_${i}`), gain(id, i))).join('');
   }
   return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml(art)}<b>${esc(title)}</b><p>${esc(text)}</p>${x.phase === 'offer' ? '' : track(c)}<div class="aims">${btns}</div>${foot}</div>`;
 }
