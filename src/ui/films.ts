@@ -122,6 +122,8 @@ import { BARTER_FAILS, BARTER_ROUNDS, BARTER_STAB, barterHeld, barterMarket, bar
 import { barterSpot, type BarterShot } from './barter';
 import { DARK_FAILS, DARK_ROUNDS, DARK_STAB, darkDone, darkLit, darkOpen, darkScore, darkTown } from '../sim/dark';
 import { darkSpot, type DarkShot } from './dark';
+import { PET_KINDS, PET_TALES, petBlock, petOpen, type PetPick } from '../sim/pet';
+import { petCalled, petSub } from './pet';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -660,7 +662,7 @@ export const guestText = (o: { s: () => GameState; fmt: (v: number) => string },
 export const guestFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), g = s.guest; if (!g || !guestOpen(s)) return;
   const [kind, trait] = GUEST_LOOK[g.id], back = g.back, chap = t(s.exile ? 'gu_place_x' : 'gu_place', { date: o.date() }), good = back === undefined || guestGood(g.id, back), who: Beat['who'] = { name: g.name, sub: t('gu_w_' + g.id) };
-  const shot = (mood: number): Shot => (trait ? { k: 'visit', own: land(s, s.player), face: { name: g.name, trait, level: 3 }, kind, mood, gifts: giftsOf(s) } : { k: 'topic', kind });
+  const shot = (mood: number): Shot => (trait ? { k: 'visit', own: land(s, s.player), face: { name: g.name, trait, level: 3 }, kind, mood, gifts: giftsOf(s), pet: petCalled(s) ? s.pet!.kind : undefined } : { k: 'topic', kind });
   if (fresh) yield { shot: trait ? shot(0) : { k: 'topic', kind }, chap, title: trait ? t(back === undefined ? 'gu_t' : 'gu_t2', { n: g.name }) : t('gu_w_' + g.id), text: t(!trait ? 'gu_post' : back === undefined ? (s.exile ? 'gu_in_x' : 'gu_in') : 'gu_again') };
   if (s.guest !== g) return;
   if (back !== undefined) {
@@ -668,7 +670,7 @@ export const guestFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
     yield { shot: shot(good ? 0.7 : -0.5), chap, who, talk: true, text, sound: good ? 'cheer' : undefined };
     yield { shot: shot(good ? 0.7 : -0.5), chap, text, picks: [{ icon: 'Check', label: t('gu_ok'), sub, go: () => o.run({ t: 'guest', pick: 0 }) }] };
     // Zum Dank bleibt etwas auf dem Schreibtisch stehen
-    if (good && s.guest !== g) yield { shot: { k: 'visit', own: land(s, s.player), face: trait ? { name: g.name, trait, level: 3 } : undefined, kind, mood: 0.9, gifts: giftsOf(s).slice(1), put: g.id }, chap, title: t('gu_gift'), text: t('gu_g_' + g.id), sound: 'flash' };
+    if (good && s.guest !== g) yield { shot: { k: 'visit', own: land(s, s.player), face: trait ? { name: g.name, trait, level: 3 } : undefined, kind, mood: 0.9, gifts: giftsOf(s).slice(1), put: g.id, pet: petCalled(s) ? s.pet!.kind : undefined }, chap, title: t('gu_gift'), text: t('gu_g_' + g.id), sound: 'flash' };
     return;
   }
   const say = t('gu_q_' + g.id), subs = ([0, 1, 2] as const).map((i) => guestText(o, i)); let done = -1;
@@ -687,7 +689,7 @@ export const demandSubs = (s: GameState): [string, string] => { const d = s.fact
 export const demandFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), d = s.factions?.demand; if (!d || d.yes) return;
   const face = speaker(s, d.f), chap = t('dq_place', { date: o.date() }), who: Beat['who'] = { name: face.name, sub: t('dq_w_' + d.f) }, say = t('dq_q_' + d.id), want = t('fd_' + d.id, { n: d.goal }), deal = t('dq_deal', { v: o.fmt(demandGold(s)), stab: BREAK_STAB });
-  const shot = (mood: number): Shot => ({ k: 'visit', own: land(s, s.player), face, kind: DEMAND_PIC[d.id], mood, gifts: giftsOf(s) });
+  const shot = (mood: number): Shot => ({ k: 'visit', own: land(s, s.player), face, kind: DEMAND_PIC[d.id], mood, gifts: giftsOf(s), pet: petCalled(s) ? s.pet!.kind : undefined });
   if (fresh) yield { shot: shot(0), chap, title: t('dq_t', { n: face.name }), text: t('dq_in') };
   if (s.factions?.demand !== d) return;
   yield { shot: shot(-0.2), chap, who, talk: true, text: say };
@@ -1542,6 +1544,32 @@ export const darkFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   if (s.dark === x || (x.round < DARK_ROUNDS && x.fails < DARK_FAILS)) return; const n = darkScore(x.fails);
   yield { shot: shot('end', { n }), chap: place, title: t('drk_sum' + n), text: t('drk_r' + n, { a: DARK_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Das Palasttier ----------
+export const petFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.pet; if (!x || !petOpen(s)) return;
+  const own = land(s, s.player), chap = t('pt_place', { date: o.date() });
+  if (x.kind === undefined) {
+    const shot: Shot = { k: 'pet', what: 'box', own }; let got = -1;
+    yield { shot, chap, title: t('pt_box_t'), text: t('pt_box'), sound: fresh ? 'cheer' : undefined };
+    if (s.pet !== x) return;
+    yield { shot, chap, text: t('pt_box_q'), picks: [...PET_KINDS.map((k, i): Pick => ({ icon: '', bare: true, spot: [264 + i * 160, 160, 152, 226], label: t('ptk_' + k), go: () => { got = i; o.run({ t: 'pet', act: 'take', i }); } })), { icon: 'X', cls: 'quiet', label: t('pt_no'), go: () => o.run({ t: 'pet', act: 'take', i: -1 }) }] };
+    if (got < 0) return;
+  }
+  const kind = s.pet?.kind; if (!kind) return;
+  if (s.pet!.called === undefined) {
+    const shot: Shot = { k: 'pet', what: 'name', kind, own };
+    yield { shot, chap, text: t('pt_name'), picks: [0, 1, 2, 3].map((i): Pick => ({ icon: 'Heart', label: t(`ptn_${kind}${i}`), go: () => o.run({ t: 'pet', act: 'name', i }) })) };
+    if (petCalled(s)) yield { shot: { ...shot, mood: 1 }, chap, title: petCalled(s), text: t('pt_home_' + kind, { n: petCalled(s) }), sound: 'triumph' };
+    return;
+  }
+  const tale = x.tale; if (!tale) return;
+  const n = petCalled(s), v = { n, does: t('ptd_' + kind), who: t('pta_' + kind) }, shot: Shot = { k: 'pet', what: tale, kind, own }, subs = ([0, 1, 2] as const).map((i) => petSub(s, i, o.fmt)); let done = -1;
+  yield { shot, chap, title: t('pt_t_' + tale, v), text: t('pt_q_' + tale, v), sound: PET_TALES[tale].hero ? 'alarm' : fresh ? 'flash' : undefined };
+  if (s.pet !== x || x.tale !== tale) return;
+  yield { shot, chap, text: t('pt_ask', v), picks: ([0, 1, 2] as const).map((i): Pick => ({ icon: ['Heart', 'Check', 'X'][i], cls: i === 2 ? 'quiet' : '', label: t(`pt_${'abc'[i]}_${tale}`, v), sub: subs[i], off: petBlock(s, i), go: () => { done = i; o.run({ t: 'pet', act: 'do', i }); } })) };
+  if (done >= 0) { const up = PET_TALES[tale].love[done as PetPick]; yield { shot: { k: 'pet', what: tale, kind, own, mood: up > 0 ? 1 : up < 0 ? -1 : undefined }, chap, text: t(`pt_r${'abc'[done]}_${tale}`, v), hint: { face: '', text: subs[done] }, sound: up > 0 ? 'cheer' : up < 0 ? 'deny' : undefined }; }
 })(), true);
 
 // ---------- Stellwerk ----------
@@ -2448,7 +2476,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'demand' && (e.how === 'kept' || e.how === 'broken')) {
     const kept = e.how === 'kept', f = speaker(s, e.f), n = { v: o.fmt(e.gold), stab: BREAK_STAB, f: t('fa_' + e.f) }, say = t(`dq_${kept ? 'k' : 'b'}_${e.f}`), text = t(`dq_${e.how}_s`, n);
     return reel((function* (): Script {
-      yield { shot: { k: 'visit', own: land(s, p), face: f, kind: DEMAND_PIC[e.id], mood: kept ? 0.9 : -0.8, gifts: giftsOf(s) }, chap: t('dq_place', { date: o.date() }), who: { name: f.name, sub: t('dq_w_' + e.f) }, talk: true, text: say, ms: long(say) + 1200, sound: kept ? 'flash' : 'alarm' };
+      yield { shot: { k: 'visit', own: land(s, p), face: f, kind: DEMAND_PIC[e.id], mood: kept ? 0.9 : -0.8, gifts: giftsOf(s), pet: petCalled(s) ? s.pet!.kind : undefined }, chap: t('dq_place', { date: o.date() }), who: { name: f.name, sub: t('dq_w_' + e.f) }, talk: true, text: say, ms: long(say) + 1200, sound: kept ? 'flash' : 'alarm' };
       yield { shot: kept ? stand() : { k: 'topic', kind: 'headline' }, title: t(`dq_${e.how}_t`), text, ms: long(text), sound: kept ? 'cheer' : 'loss' };
     })());
   }
