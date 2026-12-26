@@ -998,3 +998,12 @@ kbd{display:inline-block;min-width:28px;padding:2px 8px;text-align:center;font:6
 /* Begriffe mit Erklärung */
 button.term{display:inline;min-height:0;padding:0;background:none;border:0;border-radius:0;color:inherit;font:inherit;text-align:left;text-decoration:underline dotted rgba(230,185,63,.75);text-underline-offset:4px}button.term:hover{background:none;color:var(--gold-2)}
 .winfo{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;padding:9px 6px 9px 12px;background:rgba(230,185,63,.1);border-left:3px solid var(--gold)}.winfo>svg.i{color:var(--gold);margin-top:3px}.winfo p{flex:1;line-height:1.4}.winfo p .link{display:inline;min-height:0;padding:0;color:var(--gold-2);text-decoration:underline;text-underline-offset:3px}.winfo>button{background:none;border:0;min-height:26px;padding:2px 7px}
+/* „Später“ gehört zur Karte darüber: ohne Lücke angesetzt. */
+.offer+.pile{margin-top:-9px;border-top-color:transparent;border-radius:0 0 4px 4px}.offer:has(+.pile){border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent;box-shadow:none}
+/* Handy: Liegt eine Entscheidung offen, bleibt die Eilmeldung eine schmale Zeile, statt deren Überschrift zu verdecken. */
+@media (max-width:640px){body:has(.offer:not(.fold):not(.aim)) .bulletin{height:58px}body:has(.offer:not(.fold):not(.aim)) .bulletin>button{top:10px}body:has(.offer:not(.fold):not(.aim)) .bulletin>div{flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;padding:0 104px 0 12px;background:linear-gradient(90deg,rgba(6,13,25,.94),rgba(6,13,25,.6))}body:has(.offer:not(.fold):not(.aim)) .bulletin p{display:none}body:has(.offer:not(.fold):not(.aim)) .bulletin h2{font-size:18px;line-height:1.15;max-width:none}.bulletin .flags{flex:none}
+  .pile:not(:has(>button)){display:flex;align-items:center;justify-content:space-between}.pile:not(:has(>button))>div{flex:1}}
+/* Weltordnung im Auftragsfenster: im breiten Fenster höher, sonst fehlen Köpfe und Hafen. */
+@media (min-width:641px){.win .now.order .topic{height:190px}}
+/* Die größte Wahl des Spiels: Auf flachen Bildschirmen macht die „Lage“ Platz, damit alle Wege zugleich zu sehen sind. */
+@media (max-height:900px){.right:has(.grand:not(.fold)) .side{display:none}}
