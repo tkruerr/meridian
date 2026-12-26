@@ -71,6 +71,17 @@ function settle(s: GameState): void {
     s.polarNext = s.day + POLAR_AGAIN;
   }
 }
+// ---------- Die Schneebrücke: vier Reihen mit je drei Platten; der Kundschafter zeigt den Weg, der Spieler geht ihn aus dem Gedächtnis ----------
+export const BRIDGE_ROWS = 4, BRIDGE_MISS = 2, BRIDGE_BEST = 3;
+export const bridgeOpen = (s: GameState): boolean => alive(s) && s.polar?.phase === 'way' && s.polar.card === 'gap';
+export const bridgePath = (s: GameState): number[] => { const x = s.polar!; return Array.from({ length: BRIDGE_ROWS }, (_, i) => { let h = Math.imul(x.next * 29 + x.foe * 7 + i * 911, 0x9e3779b1); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return ((h ^ (h >>> 13)) >>> 0) % 3; }); };
+export const bridgeMiss = (s: GameState): number => { const p = bridgePath(s); return (s.polar!.bridge ?? []).filter((l, i) => l !== p[i]).length; };
+/** Ein Schritt auf die Platte lane der nächsten Reihe; beim zweiten Fehltritt bricht die Brücke, am Ende ist das Team drüben. */
+export function bridgeStep(s: GameState, lane: number): boolean {
+  if (!bridgeOpen(s) || (lane !== 0 && lane !== 1 && lane !== 2)) return false;
+  const l = (s.polar!.bridge ??= []); l.push(lane);
+  return bridgeMiss(s) < BRIDGE_MISS && l.length < BRIDGE_ROWS ? true : polarAct(s, 1);
+}
 export function polarAct(s: GameState, a: PolarAct): boolean {
   if (polarBlock(s, a)) return false;
   const x = s.polar!, p = s.player, k = s.countries[p];
@@ -85,8 +96,9 @@ export function polarAct(s: GameState, a: PolarAct): boolean {
     return true;
   }
   if (a === 0 || a === 1) {
-    const id = x.card!, c = POLAR_CARDS[id], lucky = !c.odds || roll(s, x.seen.length) < c.odds[a];
-    delete x.card;
+    const id = x.card!, c = POLAR_CARDS[id], walked = id === 'gap' && a === 1 && x.bridge ? bridgeMiss(s) < BRIDGE_MISS : undefined, lucky = walked ?? (!c.odds || roll(s, x.seen.length) < c.odds[a]);
+    if (walked && !bridgeMiss(s)) x.at += BRIDGE_BEST;
+    delete x.card; delete x.bridge;
     apply(s, lucky ? c.opt[a] : c.bad!);
     if (id === 'camp' && a === 0) addRelation(s, p, x.foe, POLAR_SAVED);
     if (id === 'radio' && a === 0) k.treasury += POLAR_NEWS * inc(s);

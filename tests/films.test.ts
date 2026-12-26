@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { sagaLines } from '../src/ui/saga';
@@ -142,6 +142,13 @@ it('Testgelände: Wer immer weiterfährt, endet mit Panne oder fünf Runden, und
   for (const kind of ['inf', 'art', 'tank', 'fleet'] as const) for (const name of [0, 1, 2, 3]) {
     const { s, o } = set(); s.day = 40; s.forge = { kind, pts: [2, 1, 1, 1], name, until: 90 + name, test: name % 2 ? { at: 1, v: -1.5 } : {} };
     const l = play(forgeFilm(o, true)); expect(l.at(-1)!.picks!.length).toBe(name % 2 ? 3 : 2); expect(s.forge).toBeUndefined(); expect(s.designs![kind]).toBeTruthy();
+  }
+});
+it('Schneebrücke: erst wird der Weg gezeigt, dann geht es aus dem Gedächtnis hinüber oder ins Eiswasser', () => {
+  for (const off of [0, 1]) {
+    const { s, foe, o } = set(); s.day = 700; s.polar = { phase: 'way', foe, at: 30, foeAt: 20, food: 90, team: 90, pace: 'steady', next: 710, seen: ['gap'], card: 'gap' };
+    const l = play(bridgeFilm(o, true), (b) => (b.shot.k === 'bridge' && b.picks!.length === 3 ? (b.shot.path[b.shot.steps.length] + off) % 3 : 0));
+    expect(l[1].shot).toMatchObject({ what: 'look' }); expect(l.at(-1)!.shot).toMatchObject({ what: off ? 'fall' : 'over' }); expect(s.polar.card).toBeUndefined();
   }
 });
 it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {

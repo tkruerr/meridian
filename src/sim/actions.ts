@@ -81,7 +81,7 @@ import { askMate, mateHolds, MATE_LOSS, settleMate } from './mate';
 import { setDeputy } from './deputy';
 import { leaveBase, rentBase } from './base';
 import { pickFrost } from './frost';
-import { polarAct } from './polar';
+import { bridgeStep, polarAct } from './polar';
 import { ringAct, type RingAct } from './ring';
 import { charter, foundCity, moveSeat } from './found';
 import { growMine } from './mine';
@@ -258,6 +258,7 @@ export type Command =
   | { t: 'chance'; opt: 0 | 1 | -1 }
   | { t: 'spyTurn'; turn: SpyTurn }
   | { t: 'safe'; n: number }
+  | { t: 'bridge'; lane: number }
   | { t: 'caught'; act: CaughtAct }
   | { t: 'fleetJob'; ids: number[]; job: FleetJob | '' }
   | { t: 'stance'; ids: number[]; stance: Stance | '' }
@@ -446,6 +447,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'drill': return who === s.player && startDrill(s, cmd.id);
     case 'rule': return who === s.player && setRule(s, cmd.target, cmd.id);
     case 'chance': return who === s.player && takeChance(s, cmd.opt);
+    case 'bridge': return who === s.player && bridgeStep(s, cmd.lane);
     case 'safe': return who === s.player && turnSafe(s, cmd.n);
     case 'spyTurn': return who === s.player && setTurn(s, cmd.turn);
     case 'caught': return who === s.player && settleCaught(s, cmd.act);
