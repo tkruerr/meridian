@@ -8,6 +8,7 @@ const q = (v: number[], p: number) => [...v].sort((a, b) => a - b)[Math.floor(p 
 it('Welt', () => {
   const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), Number(process.env.SEED ?? 7)), out: string[] = [];
   s.settings.aiSkill = Number(process.env.SKILL ?? 1) as 0;
+  const falls: string[] = [];
   let ev: Record<string, number> = {}, warDays = 0;
   for (let d = 0; d <= 365 * Number(process.env.YEARS ?? 12); d++) {
     if (d % 365 === 0) {
@@ -20,7 +21,8 @@ it('Welt', () => {
     }
     tick(s);
     warDays += s.wars.length;
+    for (const e of s.events) if (e.type === 'fall' && e.how === 'start') falls.push(`T${s.day} ${s.countries[e.foe].tag} ${e.n}`);
     for (const e of s.events) ev[e.type] = (ev[e.type] ?? 0) + 1;
   }
-  fs.writeFileSync(`play-world-${process.env.SEED ?? 7}.txt`, out.join('\n') + '\n');
+  fs.writeFileSync(`play-world-${process.env.SEED ?? 7}.txt`, out.join('\n') + '\nZerfall: ' + falls.join(', ') + '\n');
 }, 3_600_000);
