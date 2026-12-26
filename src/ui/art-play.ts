@@ -20,6 +20,11 @@ function kid(c: Ctx, x: number, y: number, coat: string, m: 1 | -1): void { box(
 function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (let i = 0; i < 3; i++) shape(c, f, x, y - h + i * h * 0.2, x - h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22, x + h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22); box(c, INK, x - 1.2, y - 3, 2.4, 4); }
 
 export const PLAY_ART: Record<string, (c: Ctx) => void> = {
+  hotline(c) {
+    sky(c, '#2f5a62', '#4a7f80', '#5a8f88'); for (let i = 0; i < 24; i++) oval(c, 'rgba(255,240,200,.09)', 6 + (i % 8) * 18, 10 + Math.floor(i / 8) * 20, 4, 5); box(c, '#8a5a34', 0, 66, W, 18); box(c, '#b8803f', 0, 65, W, 3);
+    glow(c, '#ffe6a0', 66, 44, 40, 0.5); shape(c, '#b8241c', 38, 68, 48, 42, 84, 42, 94, 68); shape(c, '#e0483a', 43, 65, 51, 45, 81, 45, 89, 65); oval(c, IVORY, 66, 56, 11, 10); for (let i = 0; i < 8; i++) oval(c, INK, 66 + 7 * Math.cos(i * 0.7 - 1), 56 + 6.4 * Math.sin(i * 0.7 - 1), 1.4, 1.4); oval(c, '#f4c84a', 66, 56, 2.8, 2.8);
+    box(c, '#8a1814', 44, 28, 44, 8, 4); oval(c, '#b8241c', 42, 34, 9, 7); oval(c, '#b8241c', 90, 34, 9, 7); for (const d of [-1, 1]) for (let i = 0; i < 3; i++) { c.strokeStyle = '#ffe27a'; c.lineWidth = 2.4; c.beginPath(); c.arc(66, 36, 38 + i * 9, d > 0 ? -0.45 : Math.PI - 0.45, d > 0 ? 0.45 : Math.PI + 0.45); c.stroke(); }
+  },
   beehive(c) {
     sky(c, '#7ec4e6', '#d8ecd8', '#f6e6a8'); hill(c, '#8cbf68', 30, 78, 70, 22); hill(c, '#74ab58', 104, 82, 60, 24); box(c, '#74ab58', 0, 77, W, 7); for (let i = 0; i < 18; i++) { const x = (i * 37) % W, y = 64 + ((i * 13) % 17); for (const a of [0, 2.1, 4.2]) oval(c, i % 3 ? '#fff' : '#e07aa8', x + 1.6 * Math.cos(a), y + 1.6 * Math.sin(a), 1.4); oval(c, GOLD, x, y, 0.9); }
     for (const [x, f] of [[34, '#d8745a'], [66, '#e6b93f'], [98, '#5b9ab8']] as const) { shape(c, IVORY, x - 14, 26, x + 14, 26, x + 11, 21, x - 11, 21); for (let r = 0; r < 3; r++) { box(c, f, x - 11, 27 + r * 12, 22, 11, 1); box(c, 'rgba(12,20,35,.16)', x - 11, 36 + r * 12, 22, 2); } box(c, INK, x - 4, 57, 8, 2, 1); box(c, '#6a4228', x - 9, 63, 3, 7); box(c, '#6a4228', x + 6, 63, 3, 7); }

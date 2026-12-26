@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-premiere",
+    "date": "2026-12-27",
+    "image": "moon",
+    "title": {
+      "de": "Vorhang auf: Jede Erfindung hat ihre Premiere",
+      "en": "Curtain up: every invention gets its premiere"
+    },
+    "text": {
+      "de": "Ist eine Forschung fertig, zieht Professorin Quirl im Labor das Tuch weg. 32 Technologien, 32 Vorführungen: vom Klavier im Kraftanzug bis zur kleinen Sonne im Glas. Und du erfährst in einem Satz, was sie deinem Land bringt.",
+      "en": "When a piece of research is finished, Professor Quirl pulls the sheet away at the lab. 32 technologies, 32 shows: from a piano lifted in a power suit to a little sun in a jar. And you learn in one sentence what it does for your country."
+    }
+  },
+  {
+    "id": "2026-12-27-wer-ist-da",
+    "date": "2026-12-27",
+    "image": "vote",
+    "title": {
+      "de": "Wer ist da? Streiche am roten Telefon",
+      "en": "Who is calling? Pranks on the red telephone"
+    },
+    "text": {
+      "de": "Drei Staatsoberhäupter rufen an, aber nicht alle sind echt. Stell zwei Fragen und hör genau hin: Stimmt die Hauptstadt, stimmt der Nachbar, stimmt der Kontinent? Hinter einem Streich stecken mal zwei Kinder unter der Bettdecke und mal eine sehr begabte Gans.",
+      "en": "Three heads of state are calling, but not all of them are real. Ask two questions and listen closely: is the capital right, is the neighbour right, is the continent right? Behind a prank there may be two children under a blanket or a very gifted goose."
+    }
+  },
+  {
     "id": "2026-12-27-palasttier",
     "date": "2026-12-27",
     "image": "parade",
@@ -1557,6 +1583,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-26-frechheiten",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Dein Widersacher wird frech",
+      "en": "Your rival gets cheeky"
+    },
+    "text": {
+      "de": "Kühe auf deiner Wiese, ein Spottlied im Radio, ein Ballon mit deiner Nase: Wer Streit mit dir sucht, ärgert dich jetzt das ganze Jahr über. Kontere mit Humor, harter Kante oder ganz gelassen und finde heraus, was ihn beeindruckt. Dann endet der Streit mit einem Handschlag.",
+      "en": "Cows in your meadow, a mocking song on the radio, a balloon with your nose: whoever quarrels with you now teases you all year long. Respond with humour, a firm hand or perfect calm and find out what impresses them. Then the quarrel ends with a handshake."
     }
   },
   {

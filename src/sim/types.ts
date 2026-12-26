@@ -283,6 +283,9 @@ export type CabalAct = 'join' | 'gold' | 'warn' | 'pass';
 export type LuckId = 'purse' | 'men' | 'trust' | 'peers' | 'mind' | 'build' | 'sword' | 'wall';
 /** Antworten auf einen Abrüstungsvertrag (yoke.ts) */
 export type YokeAct = 'keep' | 'buy' | 'hide' | 'tear' | 'lull' | 'low' | 'dare' | 'pay' | 'stand';
+/** Sticheleien des Widersachers (jab.ts) */
+export type JabId = 'cow' | 'team' | 'map' | 'song' | 'fish' | 'balloon' | 'statue' | 'cake';
+export type JabTone = 'joke' | 'firm' | 'cool';
 export type FallAct = 'help' | 'free' | 'grab' | 'pass';
 export type GiantAct = 'woo' | 'rumor' | 'awe' | 'wait' | 'stand' | 'yield';
 export type GavelAct = 'bid' | 'jump' | 'pass';
@@ -501,6 +504,7 @@ export type GameEvent =
   | { type: 'barter'; how: 'start' | 'done'; n?: number }
   | { type: 'dark'; how: 'start' | 'done'; n?: number }
   | { type: 'pet'; how: 'start' | 'home' | 'stroke'; kind?: PetKind; called?: number; tale?: PetTale }
+  | { type: 'prank'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -564,6 +568,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
   | { type: 'yoke'; how: 'ask' | 'doubt' | 'found' | YokeAct; foe: number }
+  | { type: 'jab'; how: 'start' | 'hit' | 'miss'; foe: number; id: JabId; tone?: JabTone }
   | { type: 'fall'; how: 'start' | 'help' | 'free' | 'grab'; foe: number; n: number }
   | { type: 'giant'; how: 'start' | 'round' | 'last' | 'left' | 'join' | 'caught' | 'awe' | 'broke' | 'yield' | 'off' | 'war' | 'won' | 'over'; foe?: number; n?: number }
   | { type: 'gavel'; how: 'start' | 'won' | 'lost' | 'none'; lot: string; by?: number; gold?: number; share?: number }
@@ -597,7 +602,7 @@ export type GameEvent =
   | { type: 'wedge'; how: 'start' | 'rumor' | 'blow' | 'out' | 'fail'; by?: WedgeAct; foe: number; lead: number }
   | { type: 'pinch'; how: 'start' | 'over' | 'off' | 'yield' | 'route' | 'back'; by: number }
   | { type: 'proxy'; how: 'foe' | 'us' | 'pay' | 'kept' | 'broken' | ProxyAct; foe: number; by: number; gold?: number; us?: boolean }
-  | { type: 'feud'; how: 'start' | 'calm' | 'arm' | 'claim' | 'war' | 'stood' | 'lure'; foe: number; by?: number }
+  | { type: 'feud'; how: 'start' | 'calm' | 'arm' | 'claim' | 'war' | 'stood' | 'bond' | 'brag' | 'lure'; foe: number; by?: number }
   | { type: 'loom'; act: LoomAct; on: number }
   | { type: 'drill'; how: 'start' | 'done' | 'stop'; id: DrillKind }
   | { type: 'guest'; how: 'start' | 'said' | 'done' | 'left'; id: GuestId; name: string }
@@ -737,6 +742,9 @@ export interface PetLife { kind?: PetKind; called?: number; love: number; next: 
 export interface BarterJob { until: number; seed: number; round: number; way: number[]; fails: number }
 /** Licht aus!: welches Dorf, Klopfer bisher, wie oft das Flugzeug schneller war (dark.ts) */
 export interface DarkJob { until: number; seed: number; round: number; taps: number[]; fails: number }
+/** Wer ist da?: ein Anruf, says/truth je Frage eine Landesnummer (Hauptstadt von, Nachbar, Kontinent von), checked: im Lexikon nachgeschlagen (prank.ts) */
+export interface PrankCall { c: number; real: boolean; says: [number, number, number]; truth: [number, number, number]; asked: number[]; checked?: number }
+export interface PrankJob { until: number; calls: PrankCall[]; round: number; good: number; book?: boolean }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -872,7 +880,7 @@ export interface GameState {
   mail?: Mail;
   heartsNext?: number; // frühester Tag fürs nächste Werben
   heartsWorld?: number; // frühester Tag, an dem anderswo eine Region überläuft
-  feud?: { foe: number; since: number; until: number; why: WarMotive; act?: FeudAct | 'none' }; // Widersacher des Spielers (feud.ts)
+  feud?: { foe: number; since: number; until: number; why: WarMotive; act?: FeudAct | 'none'; jab?: { n: number; hits: number; until: number; card?: JabId; ok?: JabTone; bad?: JabTone[] } }; // Widersacher des Spielers (feud.ts)
   proxy?: { foe: number; by: number; side: 'foe' | 'us'; since: number; left: number; next?: number; vow?: number; act?: ProxyAct | 'none' }; // fremdes Gold im Krieg des Spielers (proxy.ts)
   proxyNext?: number;
   proxyArms?: number; // bis zu diesem Tag helfen fremde Waffen
@@ -992,6 +1000,7 @@ export interface GameState {
   barter?: BarterJob; barterNext?: number; // Der Tauschmarkt (barter.ts)
   dark?: DarkJob; darkNext?: number; // Licht aus! (dark.ts)
   pet?: PetLife; // Palasttier (pet.ts)
+  prank?: PrankJob; prankNext?: number; // Wer ist da? (prank.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
