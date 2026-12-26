@@ -29,6 +29,6 @@ it('Lohn, Speichern und Absage', () => {
 });
 it('Kommt einmal im Jahr zu Ostern, nur im Frieden', () => {
   const day = (d: string) => Math.round((Date.parse(d) - Date.parse(s.startDate)) / 864e5), at = (d: string): boolean => { s.day = day(d); delete s.egg; delete s.asked; s.events.length = 0; eggStep(s); return !!s.egg; };
-  delete s.eggNext; expect(at('2026-07-05')).toBe(false); expect(at('2026-04-01')).toBe(true); s.day += EGG_DAYS + 1; eggStep(s); expect(s.egg).toBeUndefined(); expect(at('2026-04-16')).toBe(false); expect(at('2027-03-25')).toBe(true);
+  delete s.eggNext; delete s.relSeed; expect(at('2026-07-05')).toBe(false); expect(at('2026-04-01')).toBe(true); s.day += EGG_DAYS + 1; eggStep(s); expect(s.egg).toBeUndefined(); expect(at('2026-04-16')).toBe(false); expect(at('2027-03-25')).toBe(true);
   delete s.eggNext; declareWar(s, p, s.countries.findIndex((c) => c.tag === 'POL')); expect(at('2027-03-25')).toBe(false);
 });

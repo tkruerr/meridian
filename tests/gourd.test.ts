@@ -23,6 +23,6 @@ it('Lohn, Grenzen, Speichern und Absage', () => {
 });
 it('Kommt einmal im Herbst, nur im Frieden', () => {
   const at = (d: string): boolean => { s.day = Math.round((Date.parse(d) - Date.parse(s.startDate)) / 864e5); delete s.gourd; delete s.asked; s.events.length = 0; gourdStep(s); return !!s.gourd; };
-  delete s.gourdNext; expect(at('2026-07-05')).toBe(false); expect(at('2026-09-25')).toBe(true); s.day += GOURD_DAYS + 1; gourdStep(s); expect(s.gourd).toBeUndefined(); expect(at('2026-10-30')).toBe(false); expect(at('2027-10-01')).toBe(true);
+  delete s.gourdNext; delete s.relSeed; expect(at('2026-07-05')).toBe(false); expect(at('2026-09-25')).toBe(true); s.day += GOURD_DAYS + 1; gourdStep(s); expect(s.gourd).toBeUndefined(); expect(at('2026-10-30')).toBe(false); expect(at('2027-10-01')).toBe(true);
   delete s.gourdNext; declareWar(s, p, s.countries.findIndex((c) => c.tag === 'POL')); expect(at('2027-10-01')).toBe(false);
 });

@@ -24,6 +24,6 @@ it('Lohn, Neustart, Speichern und Absage', () => {
 });
 it('Kommt einmal im Sommer, nur im Frieden', () => {
   const at = (d: string): boolean => { s.day = Math.round((Date.parse(d) - Date.parse(s.startDate)) / 864e5); delete s.soda; delete s.asked; s.events.length = 0; sodaStep(s); return !!s.soda; };
-  delete s.sodaNext; expect(at('2026-04-05')).toBe(false); expect(at('2026-06-20')).toBe(true); s.day += SODA_DAYS + 1; sodaStep(s); expect(s.soda).toBeUndefined(); expect(at('2026-08-20')).toBe(false); expect(at('2027-07-01')).toBe(true);
+  delete s.sodaNext; delete s.relSeed; expect(at('2026-04-05')).toBe(false); expect(at('2026-06-20')).toBe(true); s.day += SODA_DAYS + 1; sodaStep(s); expect(s.soda).toBeUndefined(); expect(at('2026-08-20')).toBe(false); expect(at('2027-07-01')).toBe(true);
   delete s.sodaNext; declareWar(s, p, s.countries.findIndex((c) => c.tag === 'POL')); expect(at('2027-07-01')).toBe(false);
 });

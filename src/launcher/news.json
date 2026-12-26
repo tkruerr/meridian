@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-jede-partie-anders",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Jede Partie erzählt andere Abenteuer",
+      "en": "Every game tells different adventures"
+    },
+    "text": {
+      "de": "Bisher begann fast jede Partie mit dem Quiz, dann kamen Ostereier, Limonade und Kürbis. Jetzt mischt jede Partie neu, und auch seltene Abenteuer wie Curling und die Schneeballschlacht kommen dran.",
+      "en": "Until now almost every game began with the quiz, followed by Easter eggs, lemonade and the pumpkin. Now every game shuffles anew, and rare adventures such as curling and the snowball fight get their turn too."
+    }
+  },
+  {
     "id": "2026-12-26-kriegsabenteuer",
     "date": "2026-12-26",
     "image": "fort",
