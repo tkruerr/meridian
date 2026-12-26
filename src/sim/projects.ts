@@ -33,6 +33,7 @@ export function startProject(s: GameState, c: number, p: ProjectId): boolean {
 
 /** Fertige Bauvorhaben abschließen und ihre einmalige Wirkung anwenden. */
 export function projectStep(s: GameState): void {
+  let done = false;
   for (const k of s.countries) {
     const b = k.building;
     if (!b || b.done > s.day) continue;
@@ -46,6 +47,7 @@ export function projectStep(s: GameState): void {
       }
     } else if (b.id === 'academy') k.tech *= 1 + PROJECT_ACADEMY_TECH;
     s.events.push({ type: 'project', country: k.id, project: b.id, done: true });
-    updateStats(s);
+    done = true;
   }
+  if (done) updateStats(s);
 }
