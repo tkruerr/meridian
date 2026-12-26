@@ -41,7 +41,7 @@ import { PAGE_ICON, pickPage, type Paged, type PageId } from './pages';
 import { restHtml } from './rest';
 import { bubbleHtml } from './bubble';
 import { captiveRows } from './captive';
-import { t, percent } from './i18n';
+import { t, percent, span } from './i18n';
 import { fitting, targetRow } from './targets';
 import { portraitHtml } from './portrait';
 import { medalHtml } from './medal';
@@ -122,11 +122,11 @@ function research(c: WinCtx): Paged {
   const cur = k.research;
   const queue = new Set(k.resQueue ?? []);
   const head = cur
-    ? `<div class="now pic">${techHtml(cur.id)}<b>${c.icon('FlaskConical')}${esc(t('resNow', { tech: t('tech_' + cur.id) }))}</b><span class="hint">${esc(t('resLeft', { n: Math.max(1, Math.ceil(cur.left / rate)) }))}</span>${bar(1 - cur.left / cur.total)}</div>`
+    ? `<div class="now pic">${techHtml(cur.id)}<b>${c.icon('FlaskConical')}${esc(t('resNow', { tech: t('tech_' + cur.id) }))}</b><span class="hint">${esc(t('resLeft', { n: span(cur.left / rate, true) }))}</span>${bar(1 - cur.left / cur.total)}</div>`
     : treeDone(s, p) ? '' : hint(c, t('resNone'), 'warn');
   // Empfehlung mit einem Klick: Wer neu ist, muss nicht erst alle Technologien lesen
   const best = techCounsel(s);
-  const advice = best ? `<div class="now pic advice">${techHtml(best.id)}<small>${esc(t(cur ? 'resThen' : 'resBest'))}</small><b>${esc(t('tech_' + best.id))}</b><span class="hint">${esc(`${fxText(best.fx)} · ${t(best.steps > 1 ? 'resPath' : 'resDays', { n: best.days, k: best.steps })}`)}</span>${cmdBtn(c, `${c.icon('FlaskConical')}${esc(t(cur ? 'resAdd' : 'resGo'))}`, { t: 'research', id: best.id, after: true })}</div>` : '';
+  const advice = best ? `<div class="now pic advice">${techHtml(best.id)}<small>${esc(t(cur ? 'resThen' : 'resBest'))}</small><b>${esc(t('tech_' + best.id))}</b><span class="hint">${esc(`${fxText(best.fx)} · ${t(best.steps > 1 ? 'resPath' : 'resLeft', { n: span(best.days, true), k: best.steps })}`)}</span>${cmdBtn(c, `${c.icon('FlaskConical')}${esc(t(cur ? 'resAdd' : 'resGo'))}`, { t: 'research', id: best.id, after: true })}</div>` : '';
   const next = (k.resQueue ?? []).filter((x) => x !== cur?.id);
   const budget = `<div class="row budget"><span class="lbl">${esc(t('resBudget'))}</span>${RES_BUDGET.map((_, i) => cmdBtn(c, esc(t('rb_' + i)).replace(/ \((.*)\)$/, ' <small>$1</small>'), { t: 'resBudget', level: i }, '', '', '', (k.resBudget ?? 0) === i)).join('')}</div>`;
   const ins = insightProgress(s, p);
@@ -138,7 +138,7 @@ function research(c: WinCtx): Paged {
     const what = [unlock, fxText(x.fx)].filter(Boolean).join('. ');
     const known = s.countries.reduce((n, q) => n + (q.alive && q.techs?.includes(x.id) ? 1 : 0), 0);
     const tip = [x.need.length && !open ? t('wb_tech', { tech: x.need.filter((n) => !hasTech(s, p, n)).map((n) => t('tech_' + n)).join(', ') }) : '', t('resKnown', { n: known })].filter(Boolean).join(' · ');
-    return `<button class="tech ${state}" ${done ? 'disabled' : ''} data-cmd="${esc(JSON.stringify({ t: 'research', id: x.id }))}" title="${esc(tip)}">${techHtml(x.id)}${done ? '<i class="ok">✓</i>' : ''}<b>${esc(t('tech_' + x.id))}</b><span>${esc(what)}</span><em>${esc(done ? t('resDone') : t('resDays', { n: days }))}</em>${done ? '' : `<i class="spark ${lit ? 'lit' : ''}">${c.icon('Lightbulb')}${esc(lit ? t('inLit') : `${t('in_' + x.id, { n: ins[x.id].goal })} (${ins[x.id].have}/${ins[x.id].goal})`)}</i>`}</button>`;
+    return `<button class="tech ${state}" ${done ? 'disabled' : ''} data-cmd="${esc(JSON.stringify({ t: 'research', id: x.id }))}" title="${esc(tip)}">${techHtml(x.id)}${done ? '<i class="ok">✓</i>' : ''}<b>${esc(t('tech_' + x.id))}</b><span>${esc(what)}</span><em>${esc(done ? t('resDone') : t('resDays', { n: span(days) }))}</em>${done ? '' : `<i class="spark ${lit ? 'lit' : ''}">${c.icon('Lightbulb')}${esc(lit ? t('inLit') : `${t('in_' + x.id, { n: ins[x.id].goal })} (${ins[x.id].have}/${ins[x.id].goal})`)}</i>`}</button>`;
   }).join('')}</section>`).join('');
   return { top: '', pages: { tree: `${head}${labHtml(c)}${advice}${next.length ? hint(c, t('resQueue', { list: next.map((x) => t('tech_' + x)).join(', ') })) : ''}<p class="hint">${esc(t('resRate', { v: c.fmt(rate) }))}</p>${budget}${hint(c, t('inHint', { n: Math.round(INSIGHT_SHARE * 100) }))}<div class="tree">${cols}</div>${hint(c, t('resHint'))}`, feats: spaceHtml(c) + polarHtml(c) } };
 }
@@ -378,7 +378,7 @@ function wonders(c: WinCtx): string {
   // Warum sind alle Knöpfe grau? Der Sparstand steht oben, mit der Zeit, die es beim jetzigen Überschuss noch dauert
   const goal = wonderCost(s, p), left = s.stats[p].income - s.stats[p].upkeep, days = left > 0 ? Math.ceil((goal - k.treasury) / left) : 0;
   const save = !k.wonder && k.treasury < goal && WONDERS.some((w) => wonderOwner(s, w.id) < 0)
-    ? `<div class="now pic">${artHtml('goldport')}<b>${esc(t('wonderSave', { v: cost, have: fmt(Math.max(0, k.treasury)) }))}</b>${bar(Math.max(0, k.treasury) / goal)}<span class="hint">${esc(days > 0 ? t(days > 3650 ? 'wonderSaveLong' : 'wonderSaveDays', { n: fmt(days) }) : t('wonderSaveNo'))}</span></div>` : '';
+    ? `<div class="now pic">${artHtml('goldport')}<b>${esc(t('wonderSave', { v: cost, have: fmt(Math.max(0, k.treasury)) }))}</b>${bar(Math.max(0, k.treasury) / goal)}<span class="hint">${esc(days > 0 ? t(days > 3650 ? 'wonderSaveLong' : 'wonderSaveDays', { n: span(days, true) }) : t('wonderSaveNo'))}</span></div>` : '';
   return `${save}${hint(c, t('wonderHint'))}<ul class="rows gallery">${rows}</ul>`;
 }
 
