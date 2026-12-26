@@ -1350,8 +1350,12 @@ function boxSelect(x0: number, y0: number, x1: number, y1: number) {
   render();
 }
 
+/** Handy, Einführung: Am oberen Kartenrand lässt sich nichts nach unten rücken, der Norden bliebe hinter dem Berater. So nah heran liegt die Zelle darunter frei. */
+const coachZoom = (cell: number) => (introOpen && view.viewport.screenHeight > view.viewport.screenWidth ? Math.min(3, (0.46 * view.viewport.screenHeight) / ((Math.floor(cell / s.W) + 0.5) * CELL)) : 0);
+
 function centerOn(cell: number) {
-  view.viewport.animate({ position: { x: (cell % s.W + 0.5) * CELL, y: (Math.floor(cell / s.W) + 0.5) * CELL }, time: 450, ease: 'easeInOutSine', removeOnInterrupt: true });
+  const vp = view.viewport, near = coachZoom(cell);
+  vp.animate({ position: { x: (cell % s.W + 0.5) * CELL, y: (Math.floor(cell / s.W) + 0.5) * CELL }, ...(near > vp.scale.x ? { scale: near } : {}), time: 450, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
 /** Zum Spielstart auf das eigene Land zoomen, damit es nicht winzig in der Weltkarte liegt. */
@@ -1361,8 +1365,8 @@ function focusCountry(c: number) {
   const vp = view.viewport;
   // Hochkant (Handy): Karte höher als der Bildschirm zoomen, sonst klemmt sie mittig und lässt sich nicht nach oben/unten schieben
   const tall = vp.screenHeight > vp.screenWidth ? (1.4 * vp.screenHeight) / vp.worldHeight : 0;
-  const scale = Math.min(1.6, Math.max(vp.scale.x, (vp.screenWidth * 0.25) / w, tall));
   const cap = s.countries[c].capital;
+  const scale = Math.max(coachZoom(cap), Math.min(1.6, Math.max(vp.scale.x, (vp.screenWidth * 0.25) / w, tall)));
   const dy = tall ? (vp.screenHeight * (introOpen ? -0.06 : 0.18)) / scale : 0; // Handy: unten liegt der Steckbrief, in der Einführung oben der Berater
   view.viewport.animate({ position: { x: (cap % s.W + 0.5) * CELL, y: (Math.floor(cap / s.W) + 0.5) * CELL + dy }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
