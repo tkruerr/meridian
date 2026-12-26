@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-folgen",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Jede Entscheidung zeigt, was daraus wird",
+      "en": "Every decision shows what comes of it"
+    },
+    "text": {
+      "de": "Straßenfest oder Protest im Regen, volle Schatzkammer oder Motte in der Truhe: Nach jeder Entscheidung im Kabinett siehst du jetzt in einer von 13 kleinen Szenen, was sie im Land auslöst.",
+      "en": "A street party or a protest in the rain, a full treasury or a moth in the chest: after every cabinet decision you now see in one of 13 small scenes what it sets off in the country."
+    }
+  },
+  {
     "id": "2026-12-27-heimkehr",
     "date": "2026-12-27",
     "image": "dawn",

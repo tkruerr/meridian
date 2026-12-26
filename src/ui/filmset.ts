@@ -82,6 +82,7 @@ import { drawBalloon, type BalloonShot } from './balloon';
 import { drawCrane, type CraneShot } from './crane';
 import { drawLander, type LandShot } from './lander';
 import { castBust } from './cast';
+import { drawUpshot, type UpshotShot } from './upshot';
 import { drawHomeward, type HomewardShot } from './homeward';
 import { drawEvening, type EveningShot } from './evening';
 import { drawDuel, type DuelShot } from './tvduel';
@@ -159,6 +160,7 @@ export type Shot =
   | ({ k: 'barter' } & BarterShot)
   | ({ k: 'evening' } & EveningShot)
   | ({ k: 'homeward' } & HomewardShot)
+  | ({ k: 'upshot' } & UpshotShot)
   | ({ k: 'cup' } & CupShot)
   | ({ k: 'loaf' } & LoafShot)
   | ({ k: 'circus' } & CircusShot)
@@ -369,6 +371,7 @@ export class FilmSet {
       case 'circus': drawCircus(c, s, t, f.still ? 4 : f.b); break;
       case 'loaf': drawLoaf(c, s, t, f.still ? 4 : f.b); break;
       case 'cup': drawCup(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0)); break;
+      case 'upshot': drawUpshot(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'homeward': drawHomeward(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), (x, y, k) => at(c, x - 48 * k, y + 2 * Math.sin(t * 2.4), k, () => castBust(c, 'otto'))); break;
       case 'evening': { const w = (t + 1.4) % 4.1; drawEvening(c, s, t, f.b, (q, x, y, k, mood, shut) => at(c, x - 42 * k, y + Math.sin(t * 1.5 + x) * 1.5, k, () => drawBust(c, q.name, q.trait, q.level, { mood, talk: 0, blink: shut ? 1 : w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 }))); break; }
       case 'barter': drawBarter(c, s, t, f.still ? 4 : f.b); break;
