@@ -121,7 +121,7 @@ import { cardTitle, Deck, SLOW_PACE, type Card } from './ui/deck';
 import { addNote, pinned, subject, tickOff, weighty, type Note } from './ui/notices';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
 import type { Shot } from './ui/filmset';
-import { sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
+import { callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
 import { speechCard } from './ui/speech';
 import { bulletinHold, clearBulletins, mountBulletin, showBulletin } from './ui/bulletin';
 import { isDesktopApp, toggleFullscreen } from './ui/platform';
@@ -187,7 +187,7 @@ const selected = new Set<number>();
 /** Zwischensequenzen: 0 aus, 1 nur zum Mitspielen, 2 alle. Kurze Filme halten Abstand, sonst kommt die Eilmeldung. */
 let filmMode: 0 | 1 | 2 = (() => { try { const v = localStorage.getItem('meridian.films'); return v === '0' ? 0 : v === '1' ? 1 : 2; } catch { return 2; } })();
 const FILM_GAP_MS = 60_000;
-const studio: Studio = { win: () => winCtx(), past: (from) => (s.chronicle ?? []).filter((x) => x.day > from && x.cls).slice(-3).map((x) => logText(x)), heard: (c) => { const was = log.slice(); runCommand(c); const n = log.find((x) => !was.includes(x) && !x.world); return n ? logText(n) : ''; }, s: () => s, name: (c) => name(c), run: (c) => runCommand(c), fmt: (v) => fmt(v), date: () => fdate(), warScene: (by, on) => warScene(by, on) };
+const studio: Studio = { press: (a, v) => act(a, v), win: () => winCtx(), past: (from) => (s.chronicle ?? []).filter((x) => x.day > from && x.cls).slice(-3).map((x) => logText(x)), heard: (c) => { const was = log.slice(); runCommand(c); const n = log.find((x) => !was.includes(x) && !x.world); return n ? logText(n) : ''; }, s: () => s, name: (c) => name(c), run: (c) => runCommand(c), fmt: (v) => fmt(v), date: () => fdate(), warScene: (by, on) => warScene(by, on) };
 const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm];
 const filmFor = (e: GameEvent): number => (e.type === 'saga' ? (e.how === 'scene' ? 9 : -1) : e.type === 'plot' ? (e.what === 'start' ? 4 : -1) : e.type === 'dilemma' || e.type === 'year' ? (sinceFilm() >= FILM_GAP_MS ? (e.type === 'year' ? 8 : 7) : -1) : e.type === 'captive' ? (e.how === 'lost' || (e.how === 'caught' && sinceFilm() >= FILM_GAP_MS) ? 6 : -1) : 'how' in e && e.how === 'start' ? ['summit', 'showdown', 'speech', 'clash', '', 'need'].indexOf(e.type) : -1);
 /** Karten, die als Szene erzählt werden: Kennung der Karte und wer berichtet. */
@@ -319,7 +319,7 @@ function closeHelp() {
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-26g';
+const NEWS_ID = '2026-12-26h';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -1802,12 +1802,20 @@ const CARD_FILM: Record<string, ['emil' | 'otto' | 'mara', Shot?]> = {
   cabinet: ['mara'], affair: ['mara'], firm: ['emil'], squeeze: ['emil'], answer: ['mara'], aftermath: ['otto'], race: ['mara'], road: ['mara'], mate: ['emil'], fallen: ['otto'],
   peril: ['otto', { k: 'scene', kind: 'fort' }], capture: ['otto', { k: 'scene', kind: 'land' }],
 };
+/** Karten, bei denen ein fremder Staatschef anruft. */
+function callOf(id: string): [number, CallTone] | null {
+  const [kind, what, from] = id.split(':');
+  if (kind === 'offer') return [Number(from), what === 'peace' ? 'peace' : what === 'alliance' ? 'ally' : 'threat'];
+  if (kind === 'ultimatum') return [s.ultimata?.find((u) => u.to === s.player)?.from ?? -1, 'threat'];
+  const q = kind === 'yieldAsk' ? s.yieldAsk : kind === 'leagueAsk' ? s.leagueAsk : kind === 'woo' ? s.woo : kind === 'pleaAsk' ? s.pleaAsk : null;
+  return q ? [q.from, kind === 'yieldAsk' ? 'yield' : kind === 'pleaAsk' ? 'help' : 'deal'] : null;
+}
 let lastCard = '';
 function cardAsFilm(c: Card | null | undefined): void {
   const id = c?.id ?? ''; if (id === lastCard) return;
   lastCard = id;
-  const f = CARD_FILM[id]; if (!c || !f || !filmMode || introOpen || gameOver || filmOpen() || sinceFilm() < FILM_GAP_MS) return;
-  const film = cardFilm(studio, c.html(), ...f);
+  const f = CARD_FILM[id], call = f ? null : callOf(id); if (!c || (!f && !call) || !filmMode || introOpen || gameOver || filmOpen() || sinceFilm() < FILM_GAP_MS) return;
+  const film = call ? callFilm(studio, c.html(), ...call) : cardFilm(studio, c.html(), ...f);
   if (film) queueMicrotask(() => { if (!filmOpen()) playFilm(film); });
 }
 

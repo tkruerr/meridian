@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-anruf",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Staatschefs rufen dich an",
+      "en": "World leaders give you a call"
+    },
+    "text": {
+      "de": "Frieden, Bündnis, Hilferuf oder Ultimatum: Der andere Staatschef ruft jetzt selbst an, sagt dir, was er will, und reagiert auf deine Antwort. Höchstens ein solcher Anruf pro Minute, sonst erscheint wie bisher die Karte. Außerdem haben Mara, Emil und Otto jetzt jeder ihre eigene Art zu antworten.",
+      "en": "Peace, alliance, a plea for help or an ultimatum: the other leader now calls you in person, says what they want and reacts to your answer. You get at most one such call a minute; otherwise the card appears as before. Mara, Emil and Otto also each answer in their own way now."
+    }
+  },
+  {
     "id": "2026-12-26-vorhang",
     "date": "2026-12-26",
     "image": "city",

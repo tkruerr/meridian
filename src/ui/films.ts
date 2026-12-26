@@ -21,7 +21,7 @@ import { effectText, fxText, type WinCtx } from './windows';
 import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
 import { ASK_ICON, LOOK, TONE_ICON } from './summit';
 
-export interface Studio { win?: () => WinCtx; past?: (from: number) => string[]; /* wichtigste eigene Ereignisse seit diesem Tag */ heard?: (c: Command) => string; /* führt den Befehl aus und nennt die Meldung, die daraus wurde */ s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
+export interface Studio { press?: (a: string, v: number) => void; /* Knopf einer Karte, der kein Befehl ist */ win?: () => WinCtx; past?: (from: number) => string[]; /* wichtigste eigene Ereignisse seit diesem Tag */ heard?: (c: Command) => string; /* führt den Befehl aus und nennt die Meldung, die daraus wurde */ s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
 type Script = Generator<Beat, void>;
 const reel = (g: Script, playable = false): Film => ({ next: () => g.next().value ?? null, playable });
 export const SP_ICON: Record<SpeechTone, string> = { fire: 'Flame', truth: 'Scale', hope: 'Star', unity: 'Users' };
@@ -310,11 +310,26 @@ export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara
     yield { shot, chap, text, picks: list.map((b) => {
       const small = b.querySelector('small'), fx = [...(small?.querySelectorAll('.fx') ?? [])], sub = (fx.length ? fx.map((n) => n.textContent).join(', ') : small?.textContent ?? '').trim(), span = b.querySelector('span') ?? b, quiet = b.classList.contains('link');
       const label = [...span.childNodes].filter((n) => n.nodeName !== 'SMALL' && n.nodeName !== 'EM').map((n) => n.textContent).join('').trim() || (b.textContent ?? '').trim();
-      return { icon: '', svg: b.querySelector('img, svg')?.outerHTML, cls: quiet ? 'quiet' : '', label, sub, off: b.disabled, go: () => { const cmd = JSON.parse(b.dataset.cmd!) as Command, news = o.heard ? o.heard(cmd) : (o.run(cmd), ''); said = { label, sub: news || (sub.includes('%') ? '' : sub), quiet, face: b.querySelector('img.portrait')?.outerHTML }; } };
+      return { icon: quiet ? 'Hourglass' : 'ArrowRight', svg: b.querySelector('img, svg')?.outerHTML, cls: quiet ? 'quiet' : '', label, sub, off: b.disabled, go: () => { const cmd = JSON.parse(b.dataset.cmd!) as Command, news = o.heard ? o.heard(cmd) : (o.run(cmd), ''); said = { label, sub: news || (sub.includes('%') ? '' : sub), quiet, face: b.querySelector('img.portrait')?.outerHTML }; } };
     }) };
     const x = said as { label: string; sub: string; quiet: boolean; face?: string } | null;
     if (x?.face && !x.quiet) { const [n, job] = x.label.split(', '); yield { shot, chap, who: { name: n, sub: job, face: x.face }, talk: true, title: x.label, text: t(`fe_hired${1 + (hashName(n) % 3)}`), hint: x.sub ? { face: '', text: x.sub } : undefined, sound: 'cheer' }; } // die gewählte Person meldet sich selbst
     else if (x && !x.quiet) yield { shot, chap, who, talk: true, title: x.label, text: t(`fq_ok_${voice}${1 + (hashName(title + x.label + o.s().day) % 6)}`), hint: x.sub ? { face: '', text: x.sub } : undefined };
+  })(), true);
+}
+// ---------- Anruf aus dem Ausland ----------
+export type CallTone = 'peace' | 'ally' | 'threat' | 'help' | 'deal' | 'yield';
+/** Angebote, Bitten und Drohungen anderer Länder: Der Staatschef ruft selbst an. Erste Antwort heißt Ja, letzte Nein, dazwischen wird gefeilscht. */
+export function callFilm(o: Studio, html: string, from: number, tone: CallTone): Film | null {
+  const box = new DOMParser().parseFromString(html, 'text/html'), text = box.querySelector('.offer p')?.textContent?.trim() ?? '', s = o.s();
+  const list = [...box.querySelectorAll<HTMLButtonElement>('.offer button')].filter((b) => b.dataset.cmd || (b.dataset.a && b.dataset.a !== 'harvest'));
+  if (!text || list.length < 2 || !s.countries[from]?.alive) return null;
+  const shot: Shot = { k: 'phone', foe: land(s, from), face: face(s, from), heat: tone === 'threat' ? 0.8 : tone === 'help' || tone === 'yield' ? 0.45 : 0, calm: tone === 'ally' || tone === 'deal' || tone === 'peace' }, who = guest(o, from), chap = t('fl_place', { c: o.name(from), date: o.date() });
+  return reel((function* (): Script {
+    yield { shot, chap, who, talk: true, title: t('fl_title', { c: o.name(from) }), text: t('fl_hi_' + tone), sound: 'alarm' };
+    let done = -1;
+    yield { shot, chap, text, picks: list.map((b, i) => ({ icon: !i ? 'Check' : i === list.length - 1 ? 'X' : 'Scale', svg: b.querySelector('svg')?.outerHTML, label: b.textContent!.trim(), sub: b.title, off: b.disabled, cls: tone === 'help' && !i ? 'war' : '', go: () => { done = i; if (b.dataset.cmd) o.run(JSON.parse(b.dataset.cmd) as Command); else o.press?.(b.dataset.a!, Number(b.dataset.v)); } })) };
+    if (done >= 0) yield { shot, chap, who, talk: true, text: t(done === 0 ? 'fl_yes_' + tone : done === list.length - 1 ? 'fl_no_' + tone : 'fl_more') };
   })(), true);
 }
 const hashName = (v: string): number => { let h = 7; for (const x of v) h = (h * 31 + x.charCodeAt(0)) >>> 0; return h; };
