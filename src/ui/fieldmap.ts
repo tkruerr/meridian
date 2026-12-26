@@ -4,9 +4,8 @@ import { beachArmies, beachGuard, foundSites, isYoung, type GameState, type Site
 import { cellDistance } from '../sim/grid';
 import { type Post } from './staff';
 import { atWar, enemiesOf } from '../sim';
-import { BLUE, cellsFrame, edge, INK, label, PW, RED, sheet, type Ctx } from './planmap';
+import { BLUE, cellsFrame, edge, INK, label, labelHalf, PW, RED, sheet, WIDE, type Ctx } from './planmap';
 
-const WIDE = 340; // breitester Ausschnitt in Zellen: Russland oder die USA mit Alaska
 const PH = 290, INLAND = 34; // so weit darf die feindliche Hauptstadt vom Strand entfernt sein, um noch ins Bild zu kommen
 const cache = new Map<string, string>();
 function keep(key: string, draw: () => HTMLCanvasElement): string {
@@ -32,7 +31,7 @@ export function beachMap(s: GameState, name: (cell: number) => string): string {
   const near = beachArmies(s, cells[b.at])[0]?.cell ?? s.countries[s.player].capital;
   const key = ['beach', s.scenarioId, s.player, b.foe, s.ownerVersion, cells.join('.'), b.at, b.feint, !!b.ids, !!b.hit, guards.map((x) => Math.round(x / 1000)).join('.'), near, name(cells[b.at])].join('|');
   return keep(key, () => {
-    const f = cellsFrame(W, s.H, cells.some((c) => cellDistance(c, cap, W) < INLAND) ? [...cells, cap] : cells, PH), { g, cv, pos } = sheet(s, f, b.foe, PH), at = cells.map(pos);
+    const f = cellsFrame(W, s.H, cells.some((c) => cellDistance(c, cap, W) < INLAND) ? [...cells, cap] : cells, PH, WIDE), { g, cv, pos } = sheet(s, f, b.foe, PH), at = cells.map(pos);
     for (const c of s.cities ?? []) { if (s.owner[c.cell] !== b.foe && s.owner[c.cell] !== s.player) continue; const [x, y] = pos(c.cell); if (c.cell === cap) star(g, x, y, 11); else { g.fillStyle = INK; g.beginPath(); g.arc(x, y, 3.6, 0, 7); g.fill(); } }
     // Die Pfeile kommen aus der Richtung der eigenen Armee, aber immer übers Wasser: der freieste Winkel um diese Richtung herum
     const [nx, ny] = pos(near), sea = ([x, y]: [number, number]): [number, number] => {
@@ -90,8 +89,7 @@ export function foundMap(s: GameState, lang: 'de' | 'en'): string {
       const [x, y] = pos(c.cell);
       if (x < 0 || x > PW || y < 0 || y > PH) continue;
       if (c.cell === cap) star(g, x, y, 12); else { g.fillStyle = isYoung(c) ? '#efe4c6' : INK; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); g.stroke(); }
-      g.font = '25px Marcellus, Georgia, serif'; // label() rückt Namen am Rand ins Bild, deshalb zählt hier dieselbe Mitte
-      const half = g.measureText(c[lang]).width / 2 + 8, mid = Math.max(half, Math.min(PW - half, x)), dy = [30, -16].find((d) => y + d < PH - 10 && y + d > 24 && named.every(([X, Y, w]) => Math.abs(X - mid) > w + half || Math.abs(Y - y - d + 8) > 34));
+      const half = labelHalf(g, c[lang], 25), mid = Math.max(half, Math.min(PW - half, x)), dy = [30, -16].find((d) => y + d < PH - 10 && y + d > 24 && named.every(([X, Y, w]) => Math.abs(X - mid) > w + half || Math.abs(Y - y - d + 8) > 34));
       if (dy !== undefined) { label(g, c[lang], x, y + dy, 25); named.push([mid, y + dy - 8, half]); }
     }
     sites.forEach((x, i) => {
@@ -121,7 +119,7 @@ function unitSign(g: Ctx, x: number, y: number, kind: string, fill: string, w = 
 export function staffMap(s: GameState, list: Post[], lang: 'de' | 'en'): { url: string; spots: [number, number][] } {
   const p = s.player, foes = s.armies.filter((a) => atWar(s, p, a.owner)), cap = s.countries[p].capital, first = list[0];
   const near = foes.filter((a) => cellDistance(a.cell, first.cell, s.W) < 26), foe = new Set(enemiesOf(s, p));
-  const f = cellsFrame(s.W, s.H, [...list.map((x) => x.cell), ...list.filter((x) => x.to >= 0 && cellDistance(x.to, x.cell, s.W) < 30).map((x) => x.to), ...near.map((a) => a.cell), ...(cellDistance(cap, first.cell, s.W) < 42 ? [cap] : [])], PH), q = PW / f.w;
+  const f = cellsFrame(s.W, s.H, [...list.map((x) => x.cell), ...list.filter((x) => x.to >= 0 && cellDistance(x.to, x.cell, s.W) < 30).map((x) => x.to), ...near.map((a) => a.cell), ...(cellDistance(cap, first.cell, s.W) < 42 ? [cap] : [])], PH, WIDE), q = PW / f.w;
   // Standorte, die im Bild übereinander lägen, rücken auseinander
   const at: [number, number][] = [];
   const raw = (cell: number): [number, number] => { let dx = (cell % s.W) - f.x; if (dx < -s.W / 2) dx += s.W; else if (dx > s.W * 0.75) dx -= s.W; return [(dx + 0.5) * q, (Math.floor(cell / s.W) - f.y + 0.5) * q]; };
@@ -139,8 +137,8 @@ export function staffMap(s: GameState, list: Post[], lang: 'de' | 'en'): { url: 
     for (const c of show) {
       const [x, y] = pos(c.cell); if (x < 8 || y < 8 || x > PW - 8 || y > PH - 8) continue;
       if (c.cell === cap) star(g, x, y, 11); else { g.fillStyle = INK; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); }
-      const half = c[lang].length * 6.2 + 5, dy = [30, -16, 44, -30].find((d) => y + d < PH - 10 && y + d > 24 && taken.every(([X, Y, w]) => Math.abs(X - x) > w + half || Math.abs(Y - y - d + 6) > 30));
-      if (dy !== undefined) { label(g, c[lang], x, y + dy, 23); taken.push([x, y + dy - 6, half]); }
+      const half = labelHalf(g, c[lang], 23), mid = Math.max(half, Math.min(PW - half, x)), dy = [30, -16, 44, -30].find((d) => y + d < PH - 10 && y + d > 24 && taken.every(([X, Y, w]) => Math.abs(X - mid) > w + half || Math.abs(Y - y - d + 6) > 30));
+      if (dy !== undefined) { label(g, c[lang], x, y + dy, 23); taken.push([mid, y + dy - 6, half]); }
     }
     list.forEach((x, i) => { if (x.to >= 0) { const b = pos(x.to), L = Math.hypot(b[0] - at[i][0], b[1] - at[i][1]); if (L > 34) pen(g, at[i], b, 5, BLUE, false); } });
     for (const r of reds) unitSign(g, r.at[0], r.at[1], r.kind, REDFILL, 34);
