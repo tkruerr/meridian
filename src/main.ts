@@ -36,6 +36,8 @@ import { canAskMore, ripePeace } from './ui/harvest';
 import { bestGuard, bestStrike, type Move } from './ui/tactics';
 import { bestSpend, buyRemedy, calmRemedy, purseRemedy } from './sim';
 import { ERA_TOP, eraCounsel, lobbyCounsel, tally, techCounsel, voteCounsel } from './sim';
+import { nationCounsel, nationStepDef } from './sim';
+import { nationGain } from './ui/nation';
 import { lineKey, pickLines, unhushed } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
@@ -471,6 +473,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'allianceOffer': if (e.to === p) addOffer(e.from, 'alliance'); break;
       case 'tributeDemand': if (e.to === p) addOffer(e.from, 'tribute'); break;
       case 'treaty': { const give = e.list.every((x) => x === 'pay' || x === 'land'); key = give ? 'ev_treatyGive' : 'ev_treaty'; ids = { by: e.by, on: e.on }; keys = { list: `treaty:${e.by}:${e.on}:${e.list.join('|')}` }; cls = e.by === p ? (give ? '' : 'good') : e.on === p ? (give ? 'good' : 'bad') : ''; break; }
+      case 'nation': key = e.crown ? 'ev_nationCrown' : 'ev_nation'; raw = { x: t('nw_' + e.id), fx: nationGain(winCtx(), nationStepDef(e.id)!) }; cls = 'good'; break;
       case 'ambition': key = 'ev_ambition_' + e.phase; if (e.id) keys = { a: 'an_' + e.id }; cls = e.phase === 'lost' ? 'bad' : 'good'; break;
       case 'crisis': key = `ev_crisis_${e.kind}_${e.phase}`; if (e.arg >= 0) ids = { c: e.arg }; cls = e.phase === 'won' ? 'good' : 'bad'; break;
       case 'treatyEnd': if (e.by === p || e.on === p) { key = 'ev_treatyEnd'; ids = { c: e.by === p ? e.on : e.by }; keys = { k: 'ty_' + e.kind }; cls = e.on === p ? 'good' : 'bad'; } break;
@@ -749,6 +752,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'spy': return e.by === p ? (e.ok ? 'triumph' : 'deny') : e.target === p ? 'alarm' : null;
     case 'op': return e.by === p ? 'battle' : e.target === p ? 'alarm' : null;
     case 'treaty': return e.by === p ? 'triumph' : null;
+    case 'nation': return e.crown ? 'triumph' : 'notify';
     case 'ambition': return e.phase === 'won' ? 'triumph' : e.phase === 'lost' ? 'loss' : 'notify';
     case 'crisis': return e.phase === 'start' ? 'alarm' : 'notify';
     case 'ultimatum': return e.phase === 'sent' ? (e.to === p ? 'alarm' : null) : e.from !== p ? null : e.phase === 'yes' ? 'triumph' : 'deny';
@@ -1724,6 +1728,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'reparations': return e.from === p || e.to === p;
     case 'treaty': return e.by === p || e.on === p;
     case 'ambition': return e.phase !== 'offer';
+    case 'nation': return e.crown;
     case 'crisis': return true;
     case 'freed': return e.by === p || e.from === p;
     case 'ultimatum': return e.phase !== 'sent';
@@ -2294,6 +2299,8 @@ function situation(): string {
     if (build) items.push({ cls: 'good', text: t('sit_city', { b: t('b_' + build.b), city: s.cities[build.city][lang()], v: fmt(build.cost) }), w: 'cities', city: build.city, k: 'city' });
     if (pact >= 0) items.push({ cls: 'good', text: t('sit_pact', { c: name(pact) }), c: pact, k: 'pact' });
   }
+  const path = s.day >= 10 ? nationCounsel(s) : null;
+  if (path) items.push({ cls: 'good', text: t(s.nation?.cur ? 'nw_sitSwap' : s.nation?.done.length ? 'nw_sitNext' : 'nw_sitFirst', { x: t('nw_' + path), fx: nationGain(winCtx(), nationStepDef(path)!), old: s.nation?.cur ? t('nw_' + s.nation.cur) : '' }), w: 'missions', pg: 'path', ...(s.nation?.done.length || s.nation?.cur ? { fix: [{ t: 'nation', id: path }] } : {}), k: 'path' });
   const era = calm && s.era && s.day - s.era.from > 20 ? eraCounsel(s) : null;
   if (era) items.push({ cls: 'good', text: t(era.top ? 'gv_eraTop' : 'gv_era', { id: t('er_' + era.id), n: era.place, top: ERA_TOP }), w: 'missions', k: 'era' });
   if (s.factions?.demand && !s.factions.demand.yes) items.unshift({ cls: 'good', text: t('sit_demand', { f: t('fa_' + s.factions.demand.f) }), w: 'state' });

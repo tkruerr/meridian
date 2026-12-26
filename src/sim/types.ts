@@ -470,6 +470,7 @@ export type GameEvent =
   | { type: 'massing'; from: number; to: number; on: boolean; why?: WarMotive } // Bot sammelt Truppen an der Grenze oder bläst es ab
   | { type: 'pocket'; owner: number; cell: number; men: number; by: number } // by -1: eingeschlossen, sonst ergeben
   | { type: 'treaty'; by: number; on: number; list: string[] }
+  | { type: 'nation'; id: string; crown: boolean }
   | { type: 'ambition'; id: string; phase: 'offer' | 'start' | 'won' | 'lost' }
   | { type: 'crisis'; kind: CrisisKind; phase: 'start' | 'won' | 'lost'; arg: number }
   | { type: 'treatyEnd'; kind: string; by: number; on: number }
@@ -493,6 +494,7 @@ export type WorldEventKind = 'crisis' | 'plague' | 'boom' | 'oilshock' | 'drough
 export type ProjectId = 'trade' | 'fortress' | 'academy' | 'reform' | 'levy';
 
 /** Wählbare Siegziele; „endless“ ist die Sandbox ohne Ende. */
+export type NationBranch = 'might' | 'wealth' | 'voice';
 export type VictoryGoalType = 'endless' | 'domination' | 'continent' | 'prosperity' | 'survival' | 'timeLimit' | 'space' | 'wonders' | 'challenge';
 
 export interface VictoryGoal {
@@ -677,6 +679,7 @@ export interface GameState {
   tributeDemands?: { from: number; to: number; until: number }[]; // offene Forderungen an den Spieler
   ambition?: { id: string; from: number; goal: number; until: number; arg?: number }; // laufendes Reichsziel des Spielers
   ambitionOffer?: string[];
+  nation?: { done: string[]; cur?: string; part?: Record<string, number> }; // Nationaler Weg des Spielers (nation.ts)
   nextAmbition?: number;
   lastAmbition?: string;
   crisis?: { kind: CrisisKind; since: number; until: number; arg?: number; fund?: number; goal?: number }; // laufende Krise

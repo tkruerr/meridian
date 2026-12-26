@@ -18,6 +18,7 @@ import { campaignCost, campaignOn, lostOpen } from './election';
 import { firmCost, firmOpen, markets } from './firm';
 import { friendSteps, peaceSteps } from './friends';
 import { fallenBlock, fallenOpen, loreChoices, loreDue, raiseCost } from './legend';
+import { nationCounsel } from './nation';
 import { openingDue, pushCost, raceRival } from './race';
 import { bestSpend, buyRemedy, calmRemedy, purseRemedy } from './remedy';
 import { launchRisk, spaceCost, spaceOpen } from './space';
@@ -89,6 +90,9 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
   } else if (area === 'home') {
     const calm = (k.stab ?? 60) < 45 ? calmRemedy(s, p) : null;
     if (calm) yield ['calm', calm.cmds, calm.cost];
+    // Die Richtung gibt der Spieler vor; erst danach führt der Minister den nationalen Weg weiter
+    const next = s.nation?.done.length && !s.nation.cur ? nationCounsel(s) : null;
+    if (next) yield ['path', [{ t: 'nation', id: next }], 0, 'nw_' + next];
     if ((k.weary ?? 0) >= 0.4 && canRally(s, p)) yield ['calm', [{ t: 'rally' }], rallyCost(s, p)];
   } else if (area === 'abroad') {
     const win = lobbyCounsel(s);
