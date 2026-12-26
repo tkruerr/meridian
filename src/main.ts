@@ -1,3 +1,5 @@
+import { newsList } from './ui/whatsnew';
+import { watchHtml } from './ui/watch';
 import '@fontsource/barlow-semi-condensed/latin-400.css';
 import '@fontsource/barlow-semi-condensed/latin-500.css';
 import '@fontsource/barlow-semi-condensed/latin-600.css';
@@ -238,8 +240,7 @@ let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-25u';
-const NEWS = ['newsBots', 'newsMap', 'newsArt', 'newsLook', ...Array.from({ length: 9 }, (_, i) => 'news' + i)];
+const NEWS_ID = '2026-12-26a';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -1360,7 +1361,7 @@ function act(a: string, v: number) {
     case 'play':
       if (startMode !== 'modern') { s = createGame(scn, (Date.now() % 1e9) | 0, { mode: startMode }); view.invalidate(); }
       introOpen = !introSeen(); s.player = v; s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.aiSkill = skill; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; view.invalidate(); focusCountry(v); break;
-    case 'watch': s.player = -1; started = true; speed = 1; break;
+    case 'watch': s.player = -1; started = true; speed = 1; render(); view.showWorld(); break;
     case 'harvest': // Verhandlungstisch mit dem besten Paket; das Angebot des Gegners macht dafür Platz
       fillBest(s, v); dropOffers(v, ['peace']); win = ''; savesOpen = false; rankOpen = false; view.selectedCountry = v; view.invalidate(); showPick(v); render(); ui.querySelector('.paper')?.scrollIntoView({ block: 'nearest' }); return;
     case 'raise': { let n = 0; while (n < v && applyCommand(s, p, { t: 'recruit' })) n++; if (n) audio.play('recruit'); break; }
@@ -1939,7 +1940,7 @@ function titleScreen(): string {
     <ul>${last ? item('load', t('continue'), `${last.player ? tagName(last.player) + ', ' : ''}${fdateIso(last.gameDate)}`, `data-id="${esc(last.id)}"`) : ''}
     ${item('saga', t('sg_menu'), sagaSub())}${item('titleNew', t('newGame'), t('newGameSub'))}${last ? item('saves', t('loadGame')) : item('saves', t('importTitle'))}${item('chal', t('ch_day'), daySub(tagName))}${item('chal', t('chTitle'), t('chSub'))}${item('watch', t('watch'), t('watchSub'))}${item('sound', t('sound'))}${item('news', t('newsTitle'))}</ul>
     <footer><button class="link" data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button><span>${esc(t('versionShort', { version: GAME_VERSION }))}</span>${updateButton()}</footer></div>
-    ${sagaPickOpen ? sagaStart({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: tagFlag, tags: s.countries.filter((k) => k.alive).map((k) => k.tag), tag: sagaTag, skill }) : ''}${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, date: fdateIso, flag: tagFlag }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${NEWS.map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul></div>` : ''}`;
+    ${sagaPickOpen ? sagaStart({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: tagFlag, tags: s.countries.filter((k) => k.alive).map((k) => k.tag), tag: sagaTag, skill }) : ''}${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, date: fdateIso, flag: tagFlag }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${newsList(esc)}</ul></div>` : ''}`;
 }
 
 const capitalThumb = (c: number): string => (c < 0 || !s.cities ? '' : capitalPic(s, c));
@@ -2164,7 +2165,8 @@ function sidePanel(): string {
       ${c === p ? `<dt title="${esc(upkeepTip(c))}">${esc(t('upkeep'))}</dt><dd class="${st.upkeep > st.income ? 'bad' : ''}" title="${esc(upkeepTip(c))}">${fmt(st.upkeep)}</dd>` : ''}
       ${(k.weary ?? 0) >= 0.01 ? `<dt title="${esc(t('wearyHint'))}">${esc(t('weary'))}</dt><dd class="${(k.weary ?? 0) > 0.5 ? 'bad' : ''}" title="${esc(t('wearyHint'))}">${Math.round((k.weary ?? 0) * 100)} %</dd>` : ''}
       ${diploRows(c)}${p >= 0 ? treatyRows(winCtx(), c) : ''}${countryRows(winCtx(), c)}</dl>${c === p ? historyChart() : ''}`);
-  } else if (started && p >= 0 && !selected.size) {
+  } else if (started && p < 0) out.push(watchHtml(winCtx()));
+  else if (started && !selected.size) {
     out.push(situation());
     out.push(waysHtml(winCtx()), warList());
     out.push(armyList());
