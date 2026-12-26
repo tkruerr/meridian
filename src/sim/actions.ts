@@ -146,6 +146,7 @@ import { duelSay } from './tvduel';
 import { lionBar } from './lion';
 import { townPut } from './town';
 import { noteKeeps } from './vitrine';
+import { noteAlbum } from './album';
 import { coonPick } from './coon';
 import { shredSwap } from './shred';
 import { salvoShot } from './salvo';
@@ -433,7 +434,7 @@ export function getPathFinder(s: GameState): PathFinder {
 export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
   const deed = who >= 0 && who === s.player ? deedOf(s, cmd) : null, from = s.events.length, ok = run(s, who, cmd);
   if (ok && deed) noteDeed(s, deed);
-  if (ok && who >= 0 && who === s.player) noteKeeps(s, from);
+  if (ok && who >= 0 && who === s.player) { noteKeeps(s, from); noteAlbum(s, from); }
   return ok;
 }
 function run(s: GameState, who: number, cmd: Command): boolean {

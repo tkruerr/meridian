@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-album",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Jahreszeiten-Album: Sammle vier Feste",
+      "en": "Seasons album: collect four festivals"
+    },
+    "text": {
+      "de": "Nach dem Eisstockschießen, der Ostereiersuche, dem Limonadenstand und dem Kürbisfest klebst du jetzt ein Bild ins Album. Sind alle vier in gut einem Jahr zusammen, feiert das ganze Land mit dir.",
+      "en": "After the ice stock game, the egg hunt, the lemonade stand and the pumpkin fair you now stick a picture into your album. Collect all four in a little over a year and the whole country celebrates with you."
+    }
+  },
+  {
     "id": "2026-12-26-limonade",
     "date": "2026-12-26",
     "image": "beach",
