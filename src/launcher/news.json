@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-schreibtisch",
+    "date": "2026-12-26",
+    "image": "winter",
+    "title": {
+      "de": "Wer war an deinem Schreibtisch?",
+      "en": "Who was at your desk?"
+    },
+    "text": {
+      "de": "Drei Nächte lang räumt jemand heimlich dein Büro um. Präg dir ein, was wo steht, und zeig am Morgen, was sich geändert hat. Wer dahintersteckt, verraten wir nicht.",
+      "en": "For three nights someone secretly rearranges your office. Memorise what stands where and point out in the morning what has changed. We will not tell who is behind it."
+    }
+  },
+  {
     "id": "2026-12-26-abwechslung",
     "date": "2026-12-26",
     "image": "land",

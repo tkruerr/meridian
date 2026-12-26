@@ -141,6 +141,7 @@ import { landGo } from './lander';
 import { duelSay } from './tvduel';
 import { lionBar } from './lion';
 import { townPut } from './town';
+import { coonPick } from './coon';
 import { shredSwap } from './shred';
 import { salvoShot } from './salvo';
 import { museumPack } from './museum';
@@ -259,6 +260,7 @@ export type Command =
   | { t: 'town'; at: number } // Feld 0 bis 8, -1 überlassen, -2 von vorn
   | { t: 'salvo'; at: number } // Viertel 0 bis 5, -1 der Automatik überlassen
   | { t: 'shred'; a: number; b: number } // Plätze tauschen, a = -1: liegen lassen
+  | { t: 'coon'; at: number } // Platz 0 bis 9, -1 nicht so wichtig
   | { t: 'lion'; at: number } // Feld für das Gitter, -1 aufhören, -2 Tipp
   | { t: 'rat'; at: number } // Feld 0 bis 23, -1 gehen, -2 Tipp
   | { t: 'fake'; at: number } // Feld 0 bis 11, -1 gehen, -2 Hilfe holen
@@ -410,6 +412,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'town': return who === s.player && townPut(s, cmd.at);
     case 'salvo': return who === s.player && salvoShot(s, cmd.at);
     case 'shred': return who === s.player && shredSwap(s, cmd.a, cmd.b);
+    case 'coon': return who === s.player && coonPick(s, cmd.at);
     case 'lion': return who === s.player && lionBar(s, cmd.at);
     case 'rat': return who === s.player && ratStepOn(s, cmd.at);
     case 'fake': return who === s.player && fakeLook(s, cmd.at);

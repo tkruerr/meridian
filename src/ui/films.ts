@@ -46,6 +46,8 @@ import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/r
 import { ratSpot, type RatShot } from './rat';
 import { LION_CELLS, LION_STAB, lionBest, lionEdge, lionOpen, lionStars } from '../sim/lion';
 import { lionSpot, type LionShot } from './lion';
+import { COON_N, COON_SPOTS, COON_STAB, coonDesk, coonHits, coonOpen, coonPay } from '../sim/coon';
+import { coonSpot, type CoonShot } from './coon';
 import { SHRED_JUMP, SHRED_N, SHRED_SPARE, shredOpen, shredStars } from '../sim/shred';
 import { shredSpot, type ShredShot } from './shred';
 import { SALVO_LANES, SALVO_N, SALVO_STAB, salvoHits, salvoOpen, salvoPath } from '../sim/salvo';
@@ -856,6 +858,27 @@ export const shredFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   const k = shredStars(x), n = { x: t('shr_p' + x.plan), a: SHRED_JUMP[k] * 100, n: x.n, p: x.par };
   yield { shot: shot('desk', { was }), chap, text: t('shr_done'), sound: 'note3', ms: 2200 };
   yield { shot: shot('end', { n: k }), chap: t('shr_day'), text: t('shr_r' + k, n), sound: k > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Wer war am Schreibtisch? ----------
+export const coonFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.coon; if (!x || !coonOpen(s)) return;
+  const chap = (k: string) => t('coo_' + k, { n: Math.min(COON_N, x.picks.length + 1) }), on = () => s.coon === x && coonOpen(s), shot = (what: CoonShot['what'], desk: readonly number[], y: Partial<CoonShot> = {}): Shot => ({ k: 'coon', what, desk, ...y });
+  if (!x.picks.length) {
+    let go = false;
+    yield { shot: shot('eve', coonDesk(x.seed, 0).was), chap: t('coo_place', { date: o.date() }), text: t('coo_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Eye', label: t('coo_go'), sub: t('coo_go_s', { a: COON_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('coo_no'), go: () => o.run({ t: 'coon', at: -1 }) }] };
+    if (!go) return;
+  }
+  while (on() && x.picks.length < COON_N) {
+    const i = x.picks.length, d = coonDesk(x.seed, i); let at = -1;
+    yield { shot: shot('eve', d.was), chap: chap('eve'), text: t('coo_look' + i), ms: 8000 };
+    yield { shot: shot('night', d.was), chap: chap('night'), text: t('coo_dark' + i), ms: 3200, sound: 'move' };
+    yield { shot: shot('morning', d.now), chap: chap('day'), text: t('coo_q' + i), hint: i ? undefined : { face: castHtml('emil'), text: t('coo_tip') }, picks: Array.from({ length: COON_SPOTS }, (_, l): Pick => ({ icon: '', bare: true, spot: coonSpot(l), label: t('coo_f', { r: Math.floor(l / 5) + 1, n: (l % 5) + 1 }), go: () => { at = l; } })) };
+    if (at < 0 || !on()) return;
+    const last = i === COON_N - 1; o.run({ t: 'coon', at }); const good = d.ok.includes(at), what = { x: t('coo_x' + d.was[d.ok[0]]), y: t('coo_x' + d.now[d.ok[0]]) };
+    yield { shot: shot('show', i ? d.now : d.was, { ok: d.ok, at }), chap: t('coo_day', { n: i + 1 }), text: `${t(good ? 'coo_yes' : 'coo_nope')} ${t('coo_a' + i, what)}`, sound: good ? 'note3' : 'deny', ms: 4600 };
+    if (last) { const n = coonHits(x); yield { shot: shot('end', [], { n }), chap: t('coo_roof'), title: t('coo_sum'), text: t('coo_r' + n, { a: COON_STAB[n], g: o.fmt(coonPay(s, n)) }), sound: n > 1 ? 'triumph' : 'cheer' }; }
+  }
 })(), true);
 
 // ---------- Stadtplanung ----------
