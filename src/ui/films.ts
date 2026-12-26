@@ -78,6 +78,8 @@ import { STILL_GIFTS, STILL_ROUNDS, STILL_STAB, stillNeeds, stillOpen } from '..
 import { stillSpot, type StillShot } from './still';
 import { SPAN_ROUNDS, SPAN_STAB, spanFill, spanOpen, spanRiver, spanScore } from '../sim/span';
 import { spanSpot, type SpanShot } from './span';
+import { CURL_N, CURL_ROUNDS, CURL_STAB, CURL_STONES, curlOpen, curlPull, curlRound, curlScore, curlSum, curlTurn } from '../sim/curl';
+import { CURL_SLIDE, curlSpot, type CurlShot } from './curl';
 import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, type FleeAct } from '../sim/flee';
 import { fleeSpot } from './flee';
 import { coupChance, coupDeal, coupGuard, coupNight, DEAL_STAB, JUNTA_FX } from '../sim/coup';
@@ -1128,6 +1130,33 @@ export const coupFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   const was = s.junta; o.run({ t: 'coup', act: how }); const lost = s.junta !== undefined && s.junta !== was;
   if (how !== 'deal') { const text = t('pun_' + how); yield { shot: pic(how), chap, text, ms: long(text) + 900, sound: how === 'radio' ? 'flash' : 'jet' }; const turn = t(`pun_${how}_${lost ? 'bad' : 'ok'}`); yield { shot: how === 'guard' ? { k: 'palace', what: 'guard', color, turn: lost ? 'bad' : 'ok' } : pic(lost ? 'radio' : 'crowd'), chap, text: turn, ms: long(turn), sound: lost ? 'alarm' : 'cheer' }; }
   yield* coupEnd(o, how === 'deal' ? 'deal' : lost ? 'lost' : 'won');
+})(), true);
+
+// ---------- Eisstockschießen ----------
+export const curlFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.curl; if (!x || !curlOpen(s)) return;
+  const c = o.name(x.foe), f = face(s, x.foe), chap = t('ei_place', { date: o.date() }), on = () => s.curl === x && curlOpen(s), shot = (what: CurlShot['what'], more: Partial<CurlShot> = {}): Shot => ({ k: 'curl', what, own: land(s, s.player), foe: land(s, x.foe), face: f, ...more });
+  if (x.rounds.length < 2 && x.rounds[0].length < 2) {
+    let go = false;
+    yield { shot: shot('lake'), chap, text: t('ei_in', { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Snowflake', label: t('ei_go'), sub: t('ei_go_s', { a: CURL_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('ei_no'), go: () => o.run({ t: 'curl', aim: -1 }) }] };
+    if (!go) return;
+  }
+  let drop = x.rounds.at(-1)!.length % 2, aim: CurlShot['aim'];
+  while (on()) {
+    const r = x.rounds.length - 1, a = x.rounds[r], n = a.length, part = `${chap}, ${t('ei_part', { n: r + 1, m: CURL_ROUNDS })}`, frames = curlRound(x.seed, r, a), now = curlScore(frames[n]), mine = a.filter((_, i) => !curlTurn(r, i)).length, pull = curlPull(x.seed, r), sum = curlSum(x.seed, x.rounds); let cell = -1;
+    const drift = [pull[0] ? t(pull[0] < 0 ? 'ei_left' : 'ei_right') : '', pull[1] ? t(pull[1] < 0 ? 'ei_long' : 'ei_short') : ''].filter(Boolean).join(t('ei_and'));
+    yield { shot: shot('rink', { frames, drop, aim, sum, ask: true }), chap: part, text: `${mine || !r ? t(!n ? 'ei_ask' : now.n ? (now.who ? 'ei_he' : 'ei_me') : 'ei_even') : t('ei_new')} ${t(CURL_STONES - mine === 1 ? 'ei_last' : 'ei_left_n', { n: CURL_STONES - mine })}`, sound: drop ? 'move' : undefined, hint: mine ? { face: castHtml('emil'), text: t('ei_pull', { x: drift }) } : r ? undefined : { face: castHtml('emil'), text: t('ei_tip') },
+      picks: Array.from({ length: CURL_N * CURL_N }, (_, i): Pick => ({ icon: '', bare: true, spot: curlSpot(i), label: t('ei_cell', { x: (i % CURL_N) + 1, y: CURL_N - Math.floor(i / CURL_N) }), go: () => { cell = i; } })) };
+    if (cell < 0 || !on()) return;
+    o.run({ t: 'curl', aim: cell }); drop = a.length - n; aim = { cell, at: n };
+    if (a.length < CURL_STONES * 2) continue;
+    const all = curlRound(x.seed, r, a), end = curlScore(all.at(-1)!);
+    yield { shot: shot('rink', { frames: all, drop, aim, sum: curlSum(x.seed, x.rounds.slice(0, r + 1)), count: end.which }), chap: part, text: t(end.n ? (end.who ? 'ei_p_he' : 'ei_p_me') + (end.n > 1 ? 's' : '') : 'ei_p_no', { n: end.n, x: f.name }), sound: 'move', ms: Math.round(drop * CURL_SLIDE * 1000) + 3400 };
+    drop = x.rounds.length > r + 1 ? x.rounds[r + 1].length : 0; aim = undefined;
+  }
+  if (s.curl === x || x.rounds.length < CURL_ROUNDS || x.rounds[CURL_ROUNDS - 1].length < CURL_STONES * 2) return;
+  const [me, he] = curlSum(x.seed, x.rounds), n = me > he ? 3 : me === he ? 2 : 1;
+  yield { shot: shot('end', { n }), chap, title: t('ei_sum', { a: me, b: he }), text: t('ei_r' + n, { c, n: f.name, a: CURL_STAB[n] }), sound: n > 2 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Brückenbau ----------

@@ -469,6 +469,7 @@ export type GameEvent =
   | { type: 'tvduel'; how: 'start' | 'done'; n?: number }
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
   | { type: 'cogs'; how: 'start' | 'done'; tech: string; n?: number }
+  | { type: 'curl'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'span'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'still'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'floe'; how: 'start' | 'done'; foe: number; n?: number }
@@ -653,6 +654,8 @@ export interface Saga {
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
+/** Eisstockschießen: Ziele aller Würfe je Runde (curl.ts) */
+export interface CurlJob { until: number; foe: number; seed: number; rounds: number[][] }
 /** Brückenbau: Fluss, gelegte Teile, Missgeschicke (span.ts) */
 export interface SpanJob { until: number; foe: number; seed: number; round: number; laid: number[]; oops: number }
 /** Stille Nacht: Gegner im Krieg und verschenkte Dinge (still.ts) */
@@ -861,6 +864,7 @@ export interface GameState {
   feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
   boat?: BoatJob; boatNext?: number; // Hochwasser (boat.ts)
   cogs?: CogJob; cogsNext?: number; // Erfinderwerkstatt (cogs.ts)
+  curl?: CurlJob; curlNext?: number; // Eisstockschießen im Winter (curl.ts)
   span?: SpanJob; spanNext?: number; // Brückenbau im Krieg (span.ts)
   still?: StillJob; stillNext?: number; // Stille Nacht an der Front (still.ts)
   floe?: FloeJob; floeNext?: number; // Durchs Packeis (floe.ts)

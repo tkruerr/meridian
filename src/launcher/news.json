@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-eisstock",
+    "date": "2026-12-26",
+    "image": "winter",
+    "title": {
+      "de": "Eisstockschießen auf dem zugefrorenen See",
+      "en": "Ice stock sport on the frozen lake"
+    },
+    "text": {
+      "de": "Im Winter lädt dich ein Nachbar aufs Eis ein. Drei Runden lang zielt ihr abwechselnd aufs Kreuz und schiebt euch gegenseitig die Stöcke weg. Aber Vorsicht: Das Eis zieht in jeder Runde anders. Wer beim ersten Wurf gut hinschaut, trifft beim zweiten.",
+      "en": "In winter a neighbour invites you onto the ice. For three rounds you take turns aiming at the cross and knocking each other's stocks away. But careful: the ice pulls differently every round. Watch your first throw closely and you will hit with the second."
+    }
+  },
+  {
     "id": "2026-12-26-kabinettsstreit",
     "date": "2026-12-26",
     "image": "vote",
