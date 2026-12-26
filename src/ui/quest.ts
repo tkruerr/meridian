@@ -51,5 +51,5 @@ function beach(c: Ctx, s: QuestShot, t: number, b: number): void {
 }
 export function questCard(c: WinCtx): string {
   const { s, esc } = c, x = s.quest!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('order_open')}<b>${esc(t('qst_t'))}</b><p>${esc(t('qst_in'))}</p><div class="aims"><button data-a="film" data-v="${QUEST_FILM}">${c.icon('MapPin')}<span>${esc(t(x.at || x.faults ? 'qst_on' : 'qst_go'))}<small>${esc(t('qst_go_s', { a: QUEST_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'quest', pick: -1 }))}">${esc(t('qst_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('treasure')}<b>${esc(t('qst_t'))}</b><p>${esc(t('qst_in'))}</p><div class="aims"><button data-a="film" data-v="${QUEST_FILM}">${c.icon('MapPin')}<span>${esc(t(x.at || x.faults ? 'qst_on' : 'qst_go'))}<small>${esc(t('qst_go_s', { a: QUEST_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'quest', pick: -1 }))}">${esc(t('qst_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }
