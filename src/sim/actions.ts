@@ -110,6 +110,7 @@ import { setJoint } from './joint';
 import { answerCourt } from './courted';
 import { meetPeril } from './peril';
 import { meetDry } from './dry';
+import { meetGavel } from './gavel';
 import { meetPinch } from './pinch';
 import { forgeFx, meetForge, startForge } from './forge';
 import { rouse, setRest } from './rest';
@@ -118,7 +119,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { DryAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { DryAct, GavelAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -178,6 +179,7 @@ import { sodaGo } from './soda';
 import { cargoGo } from './cargo';
 import { caveGo } from './cave';
 import { fairGo } from './fair';
+import { junctionGo } from './junction';
 import { fleeGo, type FleeAct } from './flee';
 import { cogPut } from './cogs';
 import { kickAt } from './kick';
@@ -285,6 +287,7 @@ export type Command =
   | { t: 'lander'; at: number } // Zug 0 bis 8, -1 Bordcomputer
   | { t: 'cogs'; at: number } // Zahnrad 0 bis 5, -1 Werkstatt
   | { t: 'flee'; act: FleeAct | -1 } // Schritt auf der Flucht, -1 gleich in den Heuwagen
+  | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
   | { t: 'cave'; act: number } // 1 tiefer, 0 umkehren, -1 abgesagt
   | { t: 'cargo'; a: number; b?: number } // Kisten a und b tauschen, -1 der Ladetrupp allein
@@ -345,6 +348,7 @@ export type Command =
   | { t: 'hearts'; act: HeartsAct; foe?: number; city?: number }
   | { t: 'peril'; act: PerilAct }
   | { t: 'dry'; act: DryAct }
+  | { t: 'gavel'; act: GavelAct }
   | { t: 'call'; act: CallAct }
   | { t: 'pinch'; act: PinchAct }
   | { t: 'bubble'; act: BubbleAct }
@@ -468,6 +472,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'lander': return who === s.player && landGo(s, cmd.at);
     case 'cogs': return who === s.player && cogPut(s, cmd.at);
     case 'flee': return who === s.player && fleeGo(s, cmd.act);
+    case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
     case 'cave': return who === s.player && caveGo(s, cmd.act);
     case 'cargo': return who === s.player && cargoGo(s, cmd.a, cmd.b);
@@ -590,6 +595,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'wedge': return who === s.player && meetWedge(s, cmd.act);
     case 'pinch': return who === s.player && meetPinch(s, cmd.act);
     case 'sue': return who === s.player && sue(s, cmd.target, cmd.kind);
+    case 'gavel': return who === s.player && meetGavel(s, cmd.act);
     case 'dry': return who === s.player && meetDry(s, cmd.act);
     case 'call': return who === s.player && meetCall(s, cmd.act);
     case 'peril': return who === s.player && meetPeril(s, cmd.act);

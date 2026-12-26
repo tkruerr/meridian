@@ -91,6 +91,8 @@ import { CAVE_ALL, CAVE_ROUNDS, CAVE_STAB, CAVE_TOP, caveOpen, caveScore, caveSt
 import type { CaveShot } from './cave';
 import { FAIR_ROUNDS, FAIR_STAB, fairOpen, fairScore, fairSum } from '../sim/fair';
 import type { FairShot } from './fair';
+import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
+import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
 import { CURL_SLIDE, curlSpot, type CurlShot } from './curl';
 import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, type FleeAct } from '../sim/flee';
@@ -1151,6 +1153,28 @@ function* albumBeat(o: Studio, id: AlbumId): Script {
   const s = o.s(), full = albumFull(s), have = full ? [...ALBUM_IDS] : albumHave(s); if (!o.win || !have.includes(id)) return;
   yield { shot: { k: 'album', have, fresh: id, full, own: land(s, s.player), foe: land(s, s.stats[s.player].neighbors[0] ?? s.player) }, chap: t('ja_place', { date: o.date() }), text: full ? t('ja_full', { a: ALBUM_STAB }) : t(have.length === 1 ? 'ja_first' : have.length === 3 ? 'ja_three' : 'ja_two', { d: Math.round(ALBUM_DAYS / 30) }), sound: full ? 'triumph' : 'flash' };
 }
+// ---------- Stellwerk ----------
+export const junctionFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.junction; if (!x || !junctionOpen(s)) return;
+  const chap = t('wx_place', { date: o.date() }), on = () => s.junction === x && junctionOpen(s), shot = (what: JunctionShot['what'], more: Partial<JunctionShot> = {}): Shot => ({ k: 'junction', what, ...more });
+  if (!x.round && !x.miss) {
+    let go = false;
+    yield { shot: shot('tower'), chap, text: t('wx_in', { c: o.name(x.foe) }), sound: fresh ? 'recruit' : undefined, picks: [{ icon: 'TrainFront', label: t('wx_go'), sub: t('wx_go_s', { a: JUNCTION_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('wx_no'), go: () => o.run({ t: 'junction', at: 'no' }) }] };
+    if (!go) return;
+  }
+  let last: number | undefined, again = false, tip = !x.round && !x.miss;
+  while (on()) {
+    const round = x.round, rows = JUNCTION_PLAN[round][0], sw = [...x.sw], to = [...x.to], part = `${chap}, ${t('wx_part', { n: round + 1, m: JUNCTION_ROUNDS })}`; let at: number | 'go' | undefined;
+    yield { shot: shot('plan', { rows, sw, to, last }), chap: part, text: t(again ? 'wx_again' : last === undefined ? 'wx_ask' + round : 'wx_next', { n: JUNCTION_MISS - x.miss }), sound: last === undefined ? undefined : 'click', hint: tip ? { face: castHtml('otto'), text: t('wx_tip') } : undefined, picks: [{ icon: 'Play', cls: 'say', label: t('wx_start'), sub: t('wx_start_s'), go: () => { at = 'go'; } }, ...sw.map((v, i): Pick => ({ icon: 'RefreshCw', bare: true, spot: junctionSpot(rows, i), label: t(v ? 'wx_right' : 'wx_left', { n: i + 1 }), go: () => { at = i; } }))] };
+    if (at === undefined || !on()) return; tip = again = false; o.run({ t: 'junction', at }); if (at !== 'go') { last = at; continue; }
+    last = undefined; const hit = junctionHits(rows, sw, to), all = hit === to.length; again = !all;
+    yield { shot: shot('run', { rows, sw, to }), chap: part, text: t('wx_run'), sound: 'move', ms: junctionMs(rows, to.length) };
+    yield { shot: shot('run', { rows, sw, to, n: 1 }), chap: part, text: t(all ? 'wx_ok' + round : hit ? 'wx_some' : 'wx_none', { n: hit, m: to.length }), sound: all ? 'cheer' : 'note0', ms: 3600 };
+  }
+  if (s.junction === x) return; const n = junctionScore(x.round >= JUNCTION_ROUNDS, x.miss);
+  yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t('wx_sum' + n), text: t('wx_r' + n, { a: JUNCTION_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
 // ---------- Jahrmarkt ----------
 export const fairFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.fair; if (!x || !fairOpen(s)) return;

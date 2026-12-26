@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-lazarettzuege",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Lazarettzüge: Stell die Weichen richtig",
+      "en": "Hospital trains: set the switches right"
+    },
+    "text": {
+      "de": "Im Krieg bringen Lazarettzüge die Verletzten nach Hause, und du sitzt im Stellwerk. Jeder Zug muss an seinen Bahnhof. Der Haken: Jede Weiche springt um, sobald ein Zug drüberfährt. Denk also voraus und gib dann das Signal.",
+      "en": "In wartime hospital trains bring the wounded home, and you are in the signal box. Every train has to reach its own station. The catch: every switch jumps as soon as a train passes. So think ahead, then give the signal."
+    }
+  },
+  {
     "id": "2026-12-26-jahrmarkt",
     "date": "2026-12-26",
     "image": "parade",
@@ -1180,6 +1193,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-26-versteigerung",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Versteigerung: Lies die Gesichter und biete mit",
+      "en": "Auction: read the faces and place your bid"
+    },
+    "text": {
+      "de": "In deiner Hauptstadt kommen jetzt Einzelstücke unter den Hammer, von der Königskrone bis zum Dinosaurier. Drei Länder bieten mit, und man sieht ihnen an, wann das Geld knapp wird. Du kannst gewinnen, mit einem großen Sprung alle erschrecken oder nur den Preis hochtreiben und einen Anteil kassieren.",
+      "en": "One-of-a-kind treasures now come under the hammer in your capital, from a royal crown to a dinosaur. Three countries bid too, and you can see on their faces when money runs short. Win it, scare everyone with a big jump, or just drive up the price and take a share."
     }
   },
   {
