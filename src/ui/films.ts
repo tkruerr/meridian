@@ -72,6 +72,8 @@ import { QUIZ_ASKS, QUIZ_STAB, quizOpen, quizShape } from '../sim/quiz';
 import { quizSpot, type QuizShot } from './quiz';
 import { FOUR_STAB, fourBoard, fourFree, fourOpen, fourOver, fourWon } from '../sim/four';
 import { fourSpot, type FourShot } from './four';
+import { FLOE_STAB, floeMap, floeOpen, floePath, floeScore } from '../sim/floe';
+import { floeSpot, type FloeShot } from './floe';
 import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, type FleeAct } from '../sim/flee';
 import { fleeSpot } from './flee';
 import { coupChance, coupDeal, coupGuard, coupNight, DEAL_STAB, JUNTA_FX } from '../sim/coup';
@@ -1110,6 +1112,27 @@ export const coupFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   const was = s.junta; o.run({ t: 'coup', act: how }); const lost = s.junta !== undefined && s.junta !== was;
   if (how !== 'deal') { const text = t('pun_' + how); yield { shot: pic(how), chap, text, ms: long(text) + 900, sound: how === 'radio' ? 'flash' : 'jet' }; const turn = t(`pun_${how}_${lost ? 'bad' : 'ok'}`); yield { shot: how === 'guard' ? { k: 'palace', what: 'guard', color, turn: lost ? 'bad' : 'ok' } : pic(lost ? 'radio' : 'crowd'), chap, text: turn, ms: long(turn), sound: lost ? 'alarm' : 'cheer' }; }
   yield* coupEnd(o, how === 'deal' ? 'deal' : lost ? 'lost' : 'won');
+})(), true);
+
+// ---------- Durchs Packeis ----------
+export const floeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.floe; if (!x || !floeOpen(s)) return;
+  const c = o.name(x.foe), m = floeMap(x.seed), chap = t('pk_place', { date: o.date() }), on = () => s.floe === x && floeOpen(s), shot = (what: FloeShot['what'], more: Partial<FloeShot> = {}): Shot => ({ k: 'floe', what, seed: x.seed, at: x.at, got: x.got, own: land(s, s.player), foe: land(s, x.foe), ...more }), bits = (g: number) => (g & 1) + ((g >> 1) & 1) + (g >> 2);
+  if (!x.moves) {
+    let go = false;
+    yield { shot: shot('call'), chap, text: t('pk_in', { c }), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Ship', label: t('pk_go'), sub: t('pk_go_s', { a: FLOE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('pk_no'), go: () => o.run({ t: 'floe', dir: -1 }) }] };
+    if (!go) return;
+  }
+  let last: Partial<FloeShot> = {}, text = t(x.moves ? 'pk_next' : 'pk_ask');
+  while (on()) {
+    let dir = -1; const from = x.at, was0 = x.got;
+    yield { shot: shot('sea', { ask: true, ...last }), chap: `${chap}, ${t('pk_trip', { n: x.moves + 1 })}`, text, hint: x.moves ? undefined : { face: castHtml('emil'), text: t('pk_tip') }, picks: [0, 1, 2, 3].filter((d) => floePath(m.ice, from, d).length).map((d): Pick => ({ icon: '', bare: true, spot: floeSpot(floePath(m.ice, from, d)), label: t('pk_d' + d), go: () => { dir = d; } })) };
+    if (dir < 0 || !on()) return;
+    o.run({ t: 'floe', dir }); last = { from, was0, dir }; const more = bits(x.got) - bits(was0), left = 3 - bits(x.got); text = more ? t('pk_got' + Math.min(more, 2), { n: left }) : t('pk_slide' + (x.moves % 3));
+  }
+  const n = floeScore(x.got, x.moves, m.best);
+  yield { shot: shot('sea', last), chap, text: t(x.got === 7 ? 'pk_all' : 'pk_fuel'), sound: x.got === 7 ? 'cheer' : 'note1', ms: 3800 };
+  yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t('pk_sum', { n: x.moves }), text: t('pk_r' + n, { c, a: FLOE_STAB[n], b: m.best }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Spieleabend ----------
