@@ -274,7 +274,7 @@ let coachAt = 0, coachSeen = -1, coachWon = false; // laufender Schritt und der 
 const coachDid = new Set<string>(); // Befehle, die seit dem letzten Schritt gelungen sind
 function startCoach() {
   introOpen = true; coachAt = 0; coachDid.clear(); speed = 0;
-  selected.clear(); win = ''; savesOpen = rankOpen = sideMin = false; tipOpen = null; view.selectedCountry = -1; view.invalidate();
+  selected.clear(); win = ''; savesOpen = rankOpen = sideMin.sit = sideMin.army = false; tipOpen = null; view.selectedCountry = -1; view.invalidate();
 }
 /** Hat der Spieler den Handgriff ausgeführt? Dann der nächste, mit freier Karte. */
 function stepCoach() {
@@ -323,7 +323,7 @@ let saveMsg = '';
 let pendingDelete = '';
 let pendingNew = false; // „Neues Spiel“ wartet auf Bestätigung
 let pendingResign = false; // „Aufgeben“ wartet auf Bestätigung
-let sideMin = false; // Seitenpanel eingeklappt, damit mehr Karte frei ist
+const sideMin = { sit: false, army: false }; // eingeklappt, damit mehr Karte frei ist: Lage und Armee je für sich, ein Land öffnet sich beim Antippen immer
 let lastAutosave = 0;
 let saving = false;
 let persistAsked = false;
@@ -1256,6 +1256,7 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
     if (stack.every((id) => selected.has(id))) for (const id of stack) selected.delete(id);
     else { for (const id of stack) selected.add(id); audio.play('select'); }
     render();
+    if (selected.size) keepInSight(sy);
     return;
   }
   if (cell < 0) return;
@@ -1275,6 +1276,15 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
   view.selectedCountry = o === 0xffff ? -1 : o;
   view.invalidate();
   render();
+  if (o !== 0xffff) keepInSight(sy);
+}
+
+/** Handy: Das Fenster unten würde das eben Angetippte verdecken, dann rückt die Karte es darüber. */
+function keepInSight(sy: number) {
+  const box = matchMedia('(max-width:640px)').matches && document.querySelector('.right .side')?.parentElement?.getBoundingClientRect();
+  if (!box || sy < box.top - 30) return;
+  const vp = view.viewport, top = document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0, to = top + (box.top - top) * 0.55;
+  vp.animate({ position: { x: vp.center.x, y: vp.center.y + (sy - to) / vp.scale.x }, time: 350, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
 function moveSelected(cell: number) {
@@ -1459,7 +1469,7 @@ function act(a: string, v: number) {
       if (!pendingNew) { pendingNew = true; break; }
       void doAutosave().finally(() => { try { sessionStorage.setItem('meridian.pick', '1'); } catch { /* egal */ } location.reload(); });
       return;
-    case 'sideMin': sideMin = !sideMin; break;
+    case 'sideMin': if (view.selectedCountry >= 0) { view.selectedCountry = -1; view.invalidate(); } else { const k = selected.size ? 'army' : 'sit'; sideMin[k] = !sideMin[k]; } break;
     case 'resign':
       if (!pendingResign) { pendingResign = true; break; }
       pendingResign = false; savesOpen = false;
@@ -1542,7 +1552,7 @@ function act(a: string, v: number) {
       closeHelp();
       if (!go) break;
       if (typeof go === 'object') { win = go.w; pageOf[win] = go.pg; break; }
-      selected.clear(); win = ''; sideMin = false;
+      selected.clear(); win = ''; sideMin.sit = sideMin.army = false;
       if (go === 'own') { view.selectedCountry = p; view.invalidate(); } else { view.mode = 'diplomacy'; focusCountry(p); }
       break;
     }
@@ -2362,8 +2372,8 @@ function sidePanel(): string {
   const p = s.player;
   const out: string[] = [];
   if (gameOver) return '';
-  if (sideMin) return `<button class="sidemin" data-a="sideMin" aria-pressed="true" title="${esc(t('panelShow'))}">${icon('Plus')}</button><h2>${esc(view.selectedCountry >= 0 ? name(view.selectedCountry) : t('situation'))}</h2>`;
-  out.push(`<button class="sidemin" data-a="sideMin" aria-pressed="false" title="${esc(t('panelHide'))}">${icon('X')}</button>`);
+  if (view.selectedCountry < 0 && sideMin[selected.size ? 'army' : 'sit']) return `<button class="sidemin" data-a="sideMin" aria-pressed="true" title="${esc(t('panelShow'))}">${icon('Plus')}</button><h2>${esc(selected.size ? t(selected.size === 1 ? 'selArmy1' : 'selArmies', { n: selected.size }) : t('situation'))}</h2>`;
+  out.push(`<button class="sidemin" data-a="sideMin" aria-pressed="false" title="${esc(t(view.selectedCountry >= 0 ? 'panelClose' : 'panelHide'))}">${icon('X')}</button>`);
   const list = s.armies.filter((a) => selected.has(a.id));
   if (list.length && p >= 0) {
     const men = list.reduce((x, a) => x + a.strength, 0), extra = s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : '';
