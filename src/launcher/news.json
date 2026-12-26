@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-tarnnetze",
+    "date": "2026-12-26",
+    "image": "air",
+    "title": {
+      "de": "Versteck deine Fahrzeuge unter Tarnnetzen",
+      "en": "Hide your vehicles under camouflage nets"
+    },
+    "text": {
+      "de": "Im Krieg kreist ein Aufklärungsflugzeug über deinem Feldlager. Such für Panzer, Lastwagen und Funkwagen das Netz, das in Muster und Farben genau zum Boden passt. Dann fliegt der Pilot ahnungslos vorbei.",
+      "en": "In wartime a scout plane circles above your field camp. For the tank, the truck and the radio truck, find the net that matches the ground in pattern and colours. Then the pilot flies past without noticing."
+    }
+  },
+  {
     "id": "2026-12-26-falschgeld",
     "date": "2026-12-26",
     "image": "vote",
