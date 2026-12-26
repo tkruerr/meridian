@@ -32,6 +32,7 @@ import { openSweep, sweepMap } from '../sim/sweep';
 import { openCoin } from '../sim/coin';
 import { openVeil, veilNets } from '../sim/veil';
 import { glyphRound, openGlyph } from '../sim/glyph';
+import { openRaft } from '../sim/raft';
 import { lampFix, lampSea, lampTurn, openLamp } from '../sim/lamp';
 import { openLion } from '../sim/lion';
 import { openDuel } from '../sim/tvduel';
@@ -48,12 +49,12 @@ import { atWar, enemiesOf } from '../sim/state';
 import type { GameEvent, GameState } from '../sim/types';
 import { make } from './art';
 import type { Beat, Film } from './cinema';
-import { agentFilm, bandFilm, blazeFilm, fakeFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, questPic, sweepFilm, coinFilm, veilFilm, glyphFilm, ratFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, feastFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, outageFilm, plotFilm, type Studio } from './films';
+import { agentFilm, bandFilm, blazeFilm, fakeFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, questPic, sweepFilm, coinFilm, veilFilm, glyphFilm, raftFilm, ratFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, feastFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, outageFilm, plotFilm, type Studio } from './films';
 import { FilmSet, type Shot } from './filmset';
 import { t } from './i18n';
 import type { WinCtx } from './windows';
 
-export const DRILL_IDS = ['kick', 'blaze', 'tvduel', 'photo', 'crest', 'museum', 'town', 'salvo', 'shred', 'coon', 'train', 'boat', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'veil', 'glyph', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'outage', 'feast', 'cipher', 'hunt', 'bridge', 'safe', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid'] as const;
+export const DRILL_IDS = ['kick', 'blaze', 'tvduel', 'photo', 'crest', 'museum', 'town', 'salvo', 'shred', 'coon', 'train', 'boat', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'veil', 'glyph', 'raft', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'outage', 'feast', 'cipher', 'hunt', 'bridge', 'safe', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid'] as const;
 export type DrillId = (typeof DRILL_IDS)[number];
 type Grade = (events: readonly GameEvent[]) => number;
 interface Drill { film: (o: Studio, fresh: boolean) => Film; /** Stellt die Lage her und liefert, wie danach bewertet wird. */ set: (s: GameState, foe: number, n: number) => Grade; pic: (s: GameState) => Shot }
@@ -125,6 +126,10 @@ const DRILLS: Record<DrillId, Drill> = {
   cogs: {
     film: cogsFilm, pic: () => ({ k: 'cogs', what: 'bench', seed: 4, step: 3 }),
     set: (s, _f, n) => { openCogs(s, 'automation', n); return (e) => { const x = e.find((q) => q.type === 'cogs' && q.how === 'done'); return x?.type === 'cogs' ? x.n ?? 0 : 0; }; },
+  },
+  raft: {
+    film: raftFilm, pic: () => ({ k: 'raft', what: 'river', cast: 0, side: [0, 0, 0, 0] }),
+    set: (s, _f, n) => { openRaft(s, n); return (e) => { const x = e.find((q) => q.type === 'raft' && q.how === 'done'); return x?.type === 'raft' ? x.n ?? 0 : 0; }; },
   },
   glyph: {
     film: glyphFilm, pic: () => ({ k: 'glyph', what: 'wall', r: glyphRound(5, 1) }),
