@@ -53,7 +53,7 @@ import {
   relation,
 } from './diplomacy';
 import { cellDistance, neighbor } from './grid';
-import { NAVAL, PathFinder } from './path';
+import { navalOf, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, coldWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
 import type { FinalePath, AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
 import { startProject } from './projects';
@@ -88,7 +88,7 @@ import { growMine } from './mine';
 import { moveBeach, type BeachMove } from './beach';
 import { moveRoad, planRoad, type RoadMove } from './road';
 import { buildWall, dropWall } from './wall';
-import { barStrait, setStrait } from './strait';
+import { barStrait, gateAt, gateOpen, setStrait, straitOwner } from './strait';
 import { dropScheme, prepGo, startScheme } from './warplan';
 import { meetTalks, startTalks } from './mediate';
 import { giveLore, meetFallen } from './legend';
@@ -1201,7 +1201,7 @@ export function orderMove(s: GameState, army: Army, cell: number, maxExpand?: nu
     army.path = [];
     return true;
   }
-  const path = getPathFinder(s).find(s, from, cell, naval ? NAVAL : army.owner, maxExpand);
+  const path = getPathFinder(s).find(s, from, cell, naval ? navalOf(army.owner) : army.owner, maxExpand);
   if (!path) return false;
   army.path = path;
   if (army.next < 0) {
@@ -1211,6 +1211,15 @@ export function orderMove(s: GameState, army: Army, cell: number, maxExpand?: nu
   return true;
 }
 
+/** Käme die Armee ans Ziel, wenn alle Meerengen offen wären? Dann die erste gesperrte auf dem Weg. */
+const DETOUR = 100; // ab so vielen Zellen lohnt die Frage, ob eine gesperrte Meerenge den Weg verlängert
+function shutGate(s: GameState, who: number, ids: number[], cell: number, most = Infinity): StraitId | undefined {
+  const a = s.armies.find((x) => x.owner === who && ids.includes(x.id)), naval = !!a && isFleet(a), to = naval && s.terrain[cell] !== 0 ? nearSea(s, cell) : cell;
+  if (!a || to < 0) return undefined;
+  const way = getPathFinder(s).find(s, a.next >= 0 ? a.next : a.cell, to, naval ? navalOf(who) : who, undefined, true);
+  if (way && way.length <= most) for (const c of way) { const g = gateAt(s, c); if (g && !gateOpen(s, g, who)) return g; }
+  return undefined;
+}
 export function moveArmies(s: GameState, who: number, ids: number[], cell: number): boolean {
   let ok = false;
   for (const army of s.armies) {
@@ -1223,7 +1232,12 @@ export function moveArmies(s: GameState, who: number, ids: number[], cell: numbe
       army.retreating = false;
     }
   }
-  if (!ok) s.events.push({ type: 'noPath', owner: who });
+  const far = ok && who === s.player ? s.armies.find((a) => a.owner === who && ids.includes(a.id) && a.path.length > DETOUR) : undefined;
+  if (far) {
+    const g = shutGate(s, who, [far.id], cell, far.path.length / 2);
+    if (g) s.events.push({ type: 'noPath', owner: who, gate: g, by: straitOwner(s, g), long: true });
+  }
+  if (!ok) { const gate = shutGate(s, who, ids, cell); s.events.push({ type: 'noPath', owner: who, ...(gate ? { gate, by: straitOwner(s, gate) } : {}) }); }
   return ok;
 }
 

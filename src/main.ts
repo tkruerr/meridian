@@ -740,7 +740,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'armyDestroyed': if (e.owner === p) { key = 'ev_armyDestroyed'; cls = 'bad'; selected.delete(e.armyId); tipLater = 'armyLost'; } break;
       case 'recruitFailed': key = 'ev_recruitFailed_' + e.reason; cls = 'bad'; break;
       case 'regroup': if (e.owner === p) key = 'ev_regroup'; break;
-      case 'noPath': if (e.owner === p) { key = 'ev_noPath'; cls = 'bad'; } break;
+      case 'noPath': if (e.owner === p) { key = e.long ? 'ev_longWay' : e.gate ? 'ev_noGate' : 'ev_noPath'; cls = 'bad'; if (e.gate) { ids = { c: e.by! }; keys = { what: 'sz_' + e.gate }; } } break;
       case 'allianceFormed': key = 'ev_allianceFormed'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'good' : ''; break;
       case 'allianceBroken': key = 'ev_allianceBroken'; ids = { a: e.a, b: e.b }; cls = (e.a === p || e.b === p) && e.by !== p ? 'bad' : ''; break;
       case 'allianceRejected': if (e.from === p) { key = s.countries[p].threat >= THREAT_COALITION ? 'ev_allianceRejected_threat' : 'ev_allianceRejected'; ids = { from: e.from, to: e.to }; cls = 'bad'; } break;
@@ -925,7 +925,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'armyDestroyed': return e.owner === p ? 'loss' : null;
     case 'battle': return e.winner === p ? 'battle' : e.loser === p ? 'loss' : null;
     case 'recruitFailed': return e.country === p ? 'deny' : null;
-    case 'noPath': return e.owner === p ? 'deny' : null;
+    case 'noPath': return e.owner === p && !e.long ? 'deny' : null;
     case 'tech': case 'cityBuilt': return e.country === p ? 'notify' : null;
     case 'cityTaken': return e.by === p ? 'triumph' : e.from === p ? 'alarm' : null;
     case 'wonder': return e.country === p && e.done ? 'triumph' : null;
@@ -1375,7 +1375,7 @@ function keepInSight(sy: number) {
 function moveSelected(cell: number, sx: number, sy: number) {
   sitSeen = null;
   applyCommand(s, s.player, { t: 'move', ids: [...selected], cell });
-  coachLost = s.events.some((e) => e.type === 'noPath');
+  coachLost = s.events.some((e) => e.type === 'noPath' && !e.long);
   if (!coachLost) { coachDid.add('move'); audio.play('move'); view.markTarget(cell); }
   handleEvents(s.events.splice(0));
   render();
