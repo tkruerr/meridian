@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-tresor",
+    "date": "2026-12-26",
+    "image": "vote",
+    "title": {
+      "de": "Klick, klick, klick: Knack den Tresor!",
+      "en": "Click, click, click: crack the safe!"
+    },
+    "text": {
+      "de": "Dein bester Kopf im Geheimdienst steht nachts vor einem Tresor und braucht dich über Funk. Nach jedem Dreh weißt du, ob die Zahl höher oder tiefer liegt. Vier Versuche hast du, dann schrillt der Alarm.",
+      "en": "Your best secret agent stands before a safe at night and needs you over the radio. After every turn you know whether the number is higher or lower. You have four attempts before the alarm goes off."
+    }
+  },
+  {
     "id": "2026-12-26-minenfeld",
     "date": "2026-12-26",
     "image": "sea",

@@ -13,6 +13,7 @@ import { drawLead } from './lead';
 import { drawSlip } from './slips';
 import { drawTell } from './tells';
 import { drawLineup, type Lineup } from './mole';
+import { drawSafe, type SafeShot } from './safe';
 import { drawLanes, type LaneShot } from './lanes';
 import { drawCount, type CountShot } from './countdown';
 import { drawSneak, type SneakShot } from './sneak';
@@ -47,6 +48,7 @@ export type Shot =
   | { k: 'visit'; own: Land; face?: Face; kind: string; mood: number; gifts?: readonly GuestId[]; put?: GuestId }
   | ({ k: 'lineup' } & Lineup)
   | ({ k: 'countdown' } & CountShot)
+  | ({ k: 'safe' } & SafeShot)
   | ({ k: 'lanes'; own: Land } & LaneShot)
   | ({ k: 'sneak' } & SneakShot)
   | { k: 'council'; yes: number; labels: readonly [string, string] };
@@ -187,6 +189,7 @@ export class FilmSet {
       case 'council': this.council(c, s, t, res); break;
       case 'newyear': this.newyear(c, s, t, res); break;
       case 'lanes': drawLanes(c, s, t, f.still ? 4 : f.b, f.still, (x, y, w, h) => flag(c, s.own, x, y, w, h, t)); break;
+      case 'safe': drawSafe(c, s, t, f.still ? 4 : f.b); break;
       case 'countdown': drawCount(c, s, t, f.still ? 2 : f.b, f.b); break;
       case 'sneak': drawSneak(c, s, t, f.still ? 1 : f.b); break;
       case 'lineup': drawLineup(c, s, t, f.still ? 3 : f.b); break;

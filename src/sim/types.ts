@@ -268,7 +268,7 @@ export interface Cabinet { in: Partial<Record<PostId, { id: MinisterId; name: st
 export type SpyTurn = 'safe' | 'stay' | 'deep';
 export type CaughtAct = 'ransom' | 'deny' | 'free';
 /** Bester Kopf im Geheimdienst des Spielers, siehe agent.ts. */
-export interface Agent { name: string; xp: number; n: number; ask?: number; turn?: SpyTurn; caught?: { by: number; until: number } }
+export interface Agent { name: string; xp: number; n: number; ask?: number; turn?: SpyTurn; safe?: number[]; code?: number; /* Tresor: gedrehte Zahlen und die richtige */ caught?: { by: number; until: number } }
 export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
 export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
