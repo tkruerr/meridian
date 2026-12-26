@@ -1365,6 +1365,19 @@
     }
   },
   {
+    "id": "2026-12-26-vertrauen",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Dein Volk vergisst nicht so schnell",
+      "en": "Your people do not forget so quickly"
+    },
+    "text": {
+      "de": "Bisher war gewonnene Stabilität nach zwei Wochen wieder weg. Jetzt bleibt von jeder guten und jeder schlechten Entscheidung etwas hängen: Das Vertrauen im Volk hebt oder senkt deine Stabilität über Monate. Den Stand siehst du im Fenster Staat.",
+      "en": "Until now, stability you had gained was gone after two weeks. Now a part of every good or bad decision sticks: public trust raises or lowers your stability for months. You can see it in the State window."
+    }
+  },
+  {
     "id": "2026-12-26-zerfall",
     "date": "2026-12-26",
     "image": "parade",

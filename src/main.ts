@@ -845,6 +845,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'joint': key = 'ev_jt_' + e.how; ids = { c: e.foe }; raw = { city: cityName(s, e.city, lang()), who: e.by.map(name).join(', ') }; cls = e.how === 'late' ? 'bad' : 'good'; break;
       case 'ferry': key = 'ev_fy_' + e.how; ids = { c: e.who, e: e.foe }; keys = { what: 'sz_' + e.id }; break;
       case 'doze': key = 'ev_doze'; ids = { c: e.foe }; cls = 'good'; break;
+      case 'trust': key = 'ev_tr_' + e.how; raw = { v: String(Math.abs(e.v)) }; cls = e.how === 'up' ? 'good' : 'bad'; break;
       case 'fall': key = 'ev_zf_' + e.how; ids = { c: e.foe }; raw = { n: String(e.n) }; break;
       case 'cabal': key = 'ev_cb_' + e.how; ids = { c: e.foe }; raw = { n: String(e.n ?? 0) }; cls = e.how === 'leak' ? 'bad' : e.how === 'warn' || e.how === 'gold' ? 'good' : ''; break;
       case 'giant': key = 'ev_gi_' + e.how; if (e.foe !== undefined) ids = { c: e.foe }; raw = { n: String(e.n ?? 0) }; cls = e.how === 'broke' || e.how === 'won' || e.how === 'left' ? 'good' : e.how === 'awe' || e.how === 'yield' || e.how === 'off' || e.how === 'over' ? '' : 'bad'; break;
@@ -1152,6 +1153,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'golden': return e.how === 'start' || e.how === 'won' ? 'triumph' : e.how === 'lost' ? 'loss' : 'notify';
     case 'joint': return e.how === 'won' ? 'cheer' : 'notify';
     case 'ferry': return 'notify';
+    case 'trust': return e.how === 'up' ? 'cheer' : 'alarm';
     case 'fall': return 'notify';
     case 'cabal': return e.how === 'leak' || e.how === 'strike' ? 'alarm' : 'notify';
     case 'giant': return e.how === 'broke' || e.how === 'won' ? 'triumph' : e.how === 'start' || e.how === 'last' || e.how === 'caught' ? 'alarm' : e.how === 'war' ? null : 'notify';
