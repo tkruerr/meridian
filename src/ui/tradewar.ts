@@ -2,7 +2,7 @@
 
 import { PINCH_ACTS, PINCH_BACK, PINCH_BACK_REL, PINCH_BACK_STAB, PINCH_DAYS, PINCH_SHORT, PINCH_YIELD_REL, PINCH_YIELD_STAB, pinchBlock, pinchCost, type PinchAct, propCost, answerBlock, buyLeakCost, joinCost, leakYields, SQ_AIMS, SQ_BITE, SQ_DAYS, SQ_FAIL_STAB, SQ_REL, SQ_STOP_STAB, SQ_TERM, SQ_THREAT, squeezeAnswers, squeezeBite, squeezeBlock, squeezeDays, squeezeFriend, type Command, type SqueezeAim, type SqueezeAnswer } from '../sim';
 import { topicHtml } from './art';
-import { t } from './i18n';
+import { t, percent } from './i18n';
 import { fitting, targetRow } from './targets';
 import { flag, signed, type WinCtx } from './windows';
 
@@ -18,7 +18,7 @@ export function squeezeHtml(c: WinCtx): string {
   if (q) {
     const by = squeezeFriend(s), poor = s.countries[p].treasury < joinCost(s), v = Math.round(q.p), left = squeezeDays(s, q.foe, q.aim), late = left > q.since + SQ_DAYS - s.day;
     const partners = q.helpers.map((h) => `<span class="fx good">${flag(c, h)}${esc(c.name(h))}</span>`).join(' ') + (q.leak !== undefined && q.leak >= 0 ? ` <span class="fx bad">${flag(c, q.leak)}${esc(t('sq_leaks', { c: c.name(q.leak) }))}</span>` : '');
-    return `<section class="cold waraim">${topicHtml('tariff')}<h3>${esc(t('sq_on', { c: c.name(q.foe) }))} <b>${v} %</b></h3><div class="heat squeeze" role="meter" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(t('sq_p'))}"><i style="left:${v}%"></i></div><div class="heatends"><span>${esc(t('sq_p'))}</span><span>${esc(t('sq_end'))}</span></div>
+    return `<section class="cold waraim">${topicHtml('tariff')}<h3>${esc(t('sq_on', { c: c.name(q.foe) }))} <b>${v}${percent()}</b></h3><div class="heat squeeze" role="meter" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(t('sq_p'))}"><i style="left:${v}%"></i></div><div class="heatends"><span>${esc(t('sq_p'))}</span><span>${esc(t('sq_end'))}</span></div>
       <p class="hint">${esc(t('sq_aim', { aim: t('sq_' + q.aim, { m: months(SQ_TERM) }) }))} ${esc(t('sq_bite', { c: c.name(q.foe), a: pct(q.grip), b: pct(q.cost) }))} <span class="${late ? 'bad' : ''}">${esc(t(late ? 'sq_late' : 'sq_left', { m: months(left), date: c.fdate(q.since + SQ_DAYS) }))}</span></p>${partners ? `<p>${partners}</p>` : ''}
       <div class="aims">${act(c, { t: 'squeezeAct', act: 'join' }, 'Handshake', by < 0 ? t('sq_join0') : t('sq_join', { c: c.name(by) }), by < 0 ? t('sq_join0_s') : t(poor ? 'sq_poor' : 'sq_join_s', { v: c.fmt(joinCost(s)) }), by < 0 || poor)}${act(c, { t: 'squeezeAct', act: 'stop' }, 'X', t('sq_stop'), t('sq_stop_s', { st: signed(SQ_STOP_STAB) }))}</div></section>`;
   }

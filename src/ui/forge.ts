@@ -3,7 +3,7 @@
 
 import { FIX_DAYS, FORGE_DAYS, FORGE_FIELDS, FORGE_FX, FORGE_KINDS, FORGE_MAX, FORGE_NAMES, FORGE_POINTS, forgeBlock, forgeCost, forgeOdds, forgePts, forgeValid, lapField, lapOpen, LAP_GAIN, LAP_LOSS, LAP_RISK, type GameState, type ForgeKind } from '../sim';
 import { blueprint } from './blueprint';
-import { t } from './i18n';
+import { t, percent } from './i18n';
 import { FORGE_FILM } from './proving';
 import { signed, type WinCtx } from './windows';
 
@@ -16,7 +16,7 @@ export function forgeAct(a: string, v: number): void {
   else if (desk.pts[v] < FORGE_MAX && desk.pts.reduce((x, y) => x + y, 0) < FORGE_POINTS) desk.pts[v]++;
 }
 export const forgeName = (kind: ForgeKind, n: number): string => t(`fg_n_${kind}${n}`);
-const value = (f: number, v: number): string => `${signed(Math.round(FORGE_FX[f] * v * 1000) / 10 * (f === 3 ? -1 : 1))}\u00a0%`;
+const value = (f: number, v: number): string => `${signed(Math.round(FORGE_FX[f] * v * 1000) / 10 * (f === 3 ? -1 : 1))}${percent()}`;
 /** Wirkung einer Extrarunde oder einer Panne, etwa „Feuerkraft +0,8 %“. */
 export const lapText = (s: GameState, broke = false): string => { const f = lapField(s.forge!.pts); return `${t('fg_' + FORGE_FIELDS[f])} ${value(f, broke ? LAP_LOSS : LAP_GAIN)}`; };
 export const plainFx = (pts: number[]): string => pts.map((v, f) => (v ? `${t('fg_' + FORGE_FIELDS[f])} ${value(f, v)}` : '')).filter(Boolean).join(', ');

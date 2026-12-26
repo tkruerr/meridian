@@ -7,7 +7,8 @@ import { sureAsked } from './sure';
 import { signed, type WinCtx } from './windows';
 
 const PEACES = 2; // so viele Friedensschlüsse stehen höchstens zur Wahl
-export function waysHtml(c: WinCtx): string {
+/** offers: Länder, deren Friedensangebot gerade auf dem Tisch liegt. */
+export function waysHtml(c: WinCtx, offers: readonly number[] = []): string {
   const { s, esc } = c, p = s.player;
   if (!inTrouble(s)) return '';
   const out: string[] = [], foes = enemiesOf(s, p);
@@ -18,6 +19,7 @@ export function waysHtml(c: WinCtx): string {
     way(asked ? 'Check' : icon, asked ? t('wy_sure') : title, sub, `${cmd(x)} data-sure="${esc(k)}"${asked ? ' class="asked"' : ''}`);
   };
   const cmd = (x: Command) => `data-cmd="${esc(JSON.stringify(x))}"`;
+  for (const e of offers) if (foes.includes(e)) way('Handshake', t('wy_offer', { c: c.name(e) }), t('wy_offer_s'), `data-card="offer:peace:${e}"`);
   let n = 0;
   for (const e of foes) {
     const list = n < PEACES ? cheapPeace(s, e) : null;

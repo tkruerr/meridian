@@ -1,9 +1,13 @@
 // Auswege aus einem Krieg, der schlecht läuft.
 import fs from 'node:fs';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, atWar, cheapPeace, createGame, inTrouble, loadGame, lostShare, saveGame, sueBlock, sueList, suePrice, tick } from '../src/sim';
+import { waysHtml } from '../src/ui/ways';
+import type { WinCtx } from '../src/ui/windows';
 import { SURE_MS, sureAsked, sureKey, sureTap } from '../src/ui/sure';
+
+vi.mock('../src/ui/flags', () => ({ flagHtml: () => '' })); // Flaggen brauchen einen Browser
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(read('modern'), read('modern-extras'));
@@ -58,4 +62,13 @@ it('nur Schritte ohne Zurück fragen nach', () => {
   expect(sureKey({ a: 'merge' }, '3')).toBe('');
   expect(sureKey({ cmd: JSON.stringify({ t: 'fire', post: 'army' }) })).not.toBe('');
   expect(sureKey({ cmd: JSON.stringify({ t: 'invest' }) })).toBe('');
+});
+it('ein vorliegendes Friedensangebot steht als erster Ausweg da', () => {
+  const s = createGame(scn, 2), id = (x: string) => s.countries.findIndex((c) => c.tag === x), p = (s.player = id('ROU')), foe = id('UKR');
+  applyCommand(s, foe, { t: 'declareWar', target: p });
+  for (let d = 0; d < 80 && !inTrouble(s); d++) tick(s);
+  expect(inTrouble(s)).toBe(true);
+  const c = { s, esc: String, icon: () => '', fmt: String, name: (x: number) => s.countries[x].name, lang: 'de' } as unknown as WinCtx, first = (x: string) => /<button [^>]*>/.exec(x)?.[0] ?? '';
+  expect(first(waysHtml(c, [foe]))).toContain(`data-card="offer:peace:${foe}"`);
+  expect(waysHtml(c, [])).not.toContain('data-card');
 });

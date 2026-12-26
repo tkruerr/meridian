@@ -63,6 +63,13 @@ const cells = new Uint32Array(countries.length);
 for (const v of grid) if (v < countries.length) cells[v]++;
 const dist = (a, b) => { let dx = Math.abs((a % W) - (b % W)); dx = Math.min(dx, W - dx); return Math.max(dx, Math.abs(Math.floor(a / W) - Math.floor(b / W))); };
 const cities = [];
+// Kürzel aus der Länderkarte: Mutterland unter seinem Kürzel (USA) wie unter dem des ganzen Staates (US1), damit beide Schreibweisen passen
+const tags = new Map(countries.map((c, i) => [c.tag, i]));
+for (const { properties: q } of read('tools/cache/ne_50m_admin_0_countries.geojson').features) if (!tags.has(q.ADM0_A3) && tags.has(q.SOV_A3)) tags.set(q.ADM0_A3, tags.get(q.SOV_A3));
+const HOME = { Kaédi: 'MRT' }; // hier irrt die Quelle
+/** Das Land, zu dem die Stadt laut Quelle gehört, oder -1, wenn es im Spiel kein eigenes ist. */
+const homeOf = (p) => tags.get(HOME[p.NAME]) ?? tags.get(p.ADM0_A3) ?? tags.get(p.SOV_A3) ?? -1;
+const SPOTS = [-2, -1, 0, 1, 2].flatMap((dy) => [-2, -1, 0, 1, 2].map((dx) => [dx, dy])).sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
 countries.forEach((c, id) => {
   const near = (cell) => cities.some((x) => dist(x.cell, cell) < 3);
   const cap = places.filter((p) => p.ADM0CAP === 1).map((p) => ({ p, d: dist(cellOf(p.LONGITUDE, p.LATITUDE), c.capital) })).filter((x) => x.d <= 3 && (x.p.NAME === c.capitalName || x.p.NAMEASCII === c.capitalName)).sort((a, b) => a.d - b.d)[0]?.p;
@@ -71,11 +78,13 @@ countries.forEach((c, id) => {
   let n = 0;
   for (const p of places) {
     if (n >= max) break;
+    const home = homeOf(p);
+    if (home >= 0 && home !== id) continue; // gehört einem anderen Land, auch wenn das grobe Raster sie über die Grenze schiebt
     let cell = cellOf(p.LONGITUDE, p.LATITUDE);
     if (grid[cell] !== id) {
-      // Küstenstädte liegen im Raster oft im Wasser: Nachbarzelle des Landes nehmen
-      const hit = [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => cell + dy * W + dx)).find((j) => grid[j] === id);
-      if (hit === undefined || grid[cell] !== WATER) continue;
+      // Küsten- und Grenzstädte liegen im Raster oft daneben: die nächste Zelle des eigenen Landes nehmen
+      const hit = SPOTS.map(([dx, dy]) => cell + dy * W + dx).find((j) => grid[j] === id);
+      if (hit === undefined || (home < 0 && grid[cell] !== WATER)) continue;
       cell = hit;
     }
     if (near(cell)) continue;
