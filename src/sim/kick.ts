@@ -2,6 +2,7 @@
 // abwechselnd. Torwart und Schütze verraten sich oft, aber nicht immer. Verlieren kostet nichts, Freunde werden beide. Ohne Zufallsstrom.
 
 import { addRelation, relation } from './diplomacy';
+import { cupRivals } from './cup';
 import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import { atWar, enemiesOf, hasTruce } from './state';
@@ -52,7 +53,8 @@ export function kickAt(s: GameState, at: number): boolean {
 /** Wer einlädt: ein Nachbar, mit dem schon länger Frieden herrscht (kurz nach einem Krieg spielt niemand Fußball), sonst das Land, das uns am liebsten mag. */
 export function kickFoe(s: GameState): number {
   const p = s.player, ok = (c: number) => c !== p && !!s.countries[c]?.alive && !atWar(s, p, c) && !hasTruce(s, p, c) && relation(s, p, c) >= KICK_MIN, near = s.stats[p].neighbors.filter(ok);
-  if (near.length) return near[Math.floor(frac(s.day, p) * near.length)];
+  const open = frac(s.day, p + 91) < 0.7 ? cupRivals(s, near) : [], from = open.length ? open : near; // wer noch um den Pokal spielt, will eher die Revanche
+  if (near.length) return from[Math.floor(frac(s.day, p) * from.length)];
   return s.countries.map((_, i) => i).filter(ok).sort((a, b) => relation(s, p, b) - relation(s, p, a) || a - b)[0] ?? -1;
 }
 export function kickStep(s: GameState): void {

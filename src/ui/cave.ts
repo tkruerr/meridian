@@ -63,5 +63,5 @@ export function drawCave(c: Ctx, s: CaveShot, t: number, b: number): void {
 }
 export function caveCard(c: WinCtx): string {
   const { s, esc } = c, x = s.cave!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('polar')}<b>${esc(say('hv_t'))}</b><p>${esc(say('hv_in'))}</p><div class="aims"><button data-a="film" data-v="${CAVE_FILM}">${c.icon('Play')}<span>${esc(say(x.round || x.deep > 1 ? 'hv_on' : 'hv_go'))}<small>${esc(say('hv_go_s', { a: CAVE_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'cave', act: -1 }))}">${esc(say('hv_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('cavern')}<b>${esc(say('hv_t'))}</b><p>${esc(say('hv_in'))}</p><div class="aims"><button data-a="film" data-v="${CAVE_FILM}">${c.icon('Play')}<span>${esc(say(x.round || x.deep > 1 ? 'hv_on' : 'hv_go'))}<small>${esc(say('hv_go_s', { a: CAVE_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'cave', act: -1 }))}">${esc(say('hv_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

@@ -1,6 +1,7 @@
 // Kleine Bilder für die Fenster: Truppen, Fernwaffen und Weltwunder, gezeichnet aus denselben Silhouetten wie der Startbildschirm.
 // Jedes Bild entsteht beim ersten Zeigen und bleibt dann im Speicher.
 
+import { PLAY_ART } from './art-play';
 import { at, blob, hedgehog, howitzer, jet, limb, poly, Scene, soldier, tank, warship, type Ctx, type SceneKind } from '../render/scenes';
 
 const W = 132, H = 84, INK = '#0c1423', RIM = 'rgba(255,214,150,.6)', GOLD = '#e6b93f', IVORY = '#f4efe3';
@@ -78,6 +79,7 @@ function ranks(c: Ctx, s: Sky, rows: [n: number, y: number, k: number, col: stri
 }
 
 const ART: Record<string, (c: Ctx) => void> = {
+  ...PLAY_ART,
   // Pinguine in der Badewanne
   bathtub(c) {
     const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#8fc4d4'); g.addColorStop(1, '#d5ebe8'); c.fillStyle = g; c.fillRect(0, 0, W, H); c.strokeStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 9; i++) limb(c, 0.8, i * 16 + 2, 0, i * 16 + 2, 66); for (let i = 0; i < 5; i++) limb(c, 0.8, 0, i * 15 + 4, W, i * 15 + 4); c.fillStyle = '#c98f5e'; c.fillRect(0, 70, W, 14);
@@ -937,7 +939,7 @@ export const topicHtml = (kind: string): string => wideArt(TOPIC[kind] ?? kind);
 export const topicArt = (kind: string): { w: number; h: number; draw: (c: Ctx) => void } | null => { const id = (TOPIC[kind] ?? '') in ART ? TOPIC[kind] : kind; return id in ART ? { w: W, h: H, draw: ART[id] } : null; };
 /** Blickhöhe im flachen Streifen (0 oben, 100 unten) für Bilder, deren Hauptsache nicht in der Mitte liegt. */
 const FOCUS: Record<string, number> = { garage: 66, market: 72, cracks: 62, labspill: 50, claim: 52, officeEco: 42, officeWar: 42, officeDip: 42, palace: 34, worldmap: 40, allies: 42, roundtable: 62, goldport: 60, sail: 80, bourse: 72, crash: 40, split: 48, march: 36, torch: 16, trophy: 30, marshal: 27, medal: 78, laurel: 34, shake: 80, homecoming: 49, speaker: 36, riot: 66, picket: 50, vault: 74, bribe: 40, lotto: 58, boxes: 34, relic: 44, youth: 62, taxlow: 92, taxmid: 92, taxhigh: 88, draftpro: 62, draftreg: 54, draftall: 62, kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 14, mtn: 24, triumph: 32, headline: 22, crowd: 38, need: 40, agent: 43, plot: 50, fort: 42, barracks: 60, inf: 48, lab: 40,
-  canal: 82, polar: 74, polarFlag: 70, frost: 68, farewell: 92, launchpad: 42, orbit: 45, firm: 62, ballot: 46, telescope: 40, stadium: 54, elephant: 42, bikes: 46, praline: 56, fourrow: 50, memorial: 24, spy: 34, oil: 44, chess: 38, university: 58, factory: 50, port: 62, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, loom: 62, tariff: 62, stamp: 88, smuggle: 88, blockade: 78, cold0: 26, cold1: 48, cold2: 34, trawler: 54, merc: 34, nuke: 26, exo: 12, brain: 34, wind: 38, putsch: 52, crown: 26, health: 44, drone: 36, quake: 74, safe: 42, skycity: 50, seedvault: 40, summit: 52, air: 48, fusion: 50, airbase: 34, fallen: 38, clash: 68, rail: 74, truck: 60, moon: 66, trek: 57, tank: 70, mine: 24, dome: 75, joint: 42, plague: 60, camp: 54, mast: 58, fleet: 68 };
+  canal: 82, polar: 74, polarFlag: 70, frost: 68, farewell: 92, launchpad: 42, orbit: 45, firm: 62, ballot: 46, telescope: 40, stadium: 54, balloons: 34, concert: 40, gallery: 44, funfair: 48, parklion: 44, lemonade: 50, easter: 60, sniffer: 54, confetti: 56, runway: 66, tracker: 54, pumpkins: 46, ark: 42, wildfire: 58, snowfight: 40, cavern: 58, pancakes: 54, curling: 74, beacon: 58, truce: 52, freight: 46, elephant: 42, bikes: 46, praline: 56, fourrow: 50, memorial: 24, spy: 34, oil: 44, chess: 38, university: 58, factory: 50, port: 62, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, loom: 62, tariff: 62, stamp: 88, smuggle: 88, blockade: 78, cold0: 26, cold1: 48, cold2: 34, trawler: 54, merc: 34, nuke: 26, exo: 12, brain: 34, wind: 38, putsch: 52, crown: 26, health: 44, drone: 36, quake: 74, safe: 42, skycity: 50, seedvault: 40, summit: 52, air: 48, fusion: 50, airbase: 34, fallen: 38, clash: 68, rail: 74, truck: 60, moon: 66, trek: 57, tank: 70, mine: 24, dome: 75, joint: 42, plague: 60, camp: 54, mast: 58, fleet: 68 };
 /** Dasselbe breite Bild nach Bildnamen, etwa für Weltwunder. */
 export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt="" decoding="sync" data-art="${id}"${focus(id)} src="${make(id + '+', W, H, 5, ART[id], true)}">` : '');
 /** Zartes Bild am rechten Rand einer Fensterleiste. */
@@ -946,7 +948,7 @@ export const headArt = (id: string): string => (ART[id] ? `<i class="headart" st
 export const sceneHtml = (kind: SceneKind, t = 6.3): string => `<img class="scene" alt="" src="${make(`${kind}${t}`, 600, 230, 1.5, (c) => new Scene(kind, 600, 230, 1.5, 0.62, 0.74).draw(c, t), true)}">`;
 /** Zeichnet die Bilder in ruhigen Momenten vor, erst die kleinen, dann die breiten: Kein Fenster und kein Ereignis hält das Spiel dafür an. */
 export function warmArt(): void {
-  const jobs = [['', 2], ['+', 5]].flatMap(([tail, k]) => Object.keys(ART).map((id) => [id, id + tail, k as number] as const));
+  const jobs = [['', 2], ['+', 5]].flatMap(([tail, k]) => Object.keys(ART).filter((id) => tail || !(id in PLAY_ART)).map((id) => [id, id + tail, k as number] as const)); // Abenteuerbilder gibt es nur breit
   const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 120));
   const step = () => { const j = jobs.shift(); if (j) bake(j[1], W, H, j[2], ART[j[0]], () => idle(step)); };
   idle(step);

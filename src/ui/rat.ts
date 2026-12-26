@@ -78,5 +78,5 @@ function playground(c: Ctx, s: RatShot, t: number, b: number): void { // Aus der
 }
 export function ratCard(c: WinCtx): string {
   const { s, esc } = c, x = s.rat!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('festival')}<b>${esc(t('rat_t'))}</b><p>${esc(t('rat_in'))}</p><div class="aims"><button data-a="film" data-v="${RAT_FILM}">${c.icon('Footprints')}<span>${esc(t(x.n ? 'rat_on' : 'rat_go'))}<small>${esc(t('rat_go_s', { a: RAT_STAB[3] }))}</small></span></button></div>${x.n ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'rat', at: -1 }))}">${esc(t('rat_no'))}</button>`}<small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('sniffer')}<b>${esc(t('rat_t'))}</b><p>${esc(t('rat_in'))}</p><div class="aims"><button data-a="film" data-v="${RAT_FILM}">${c.icon('Footprints')}<span>${esc(t(x.n ? 'rat_on' : 'rat_go'))}<small>${esc(t('rat_go_s', { a: RAT_STAB[3] }))}</small></span></button></div>${x.n ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'rat', at: -1 }))}">${esc(t('rat_no'))}</button>`}<small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

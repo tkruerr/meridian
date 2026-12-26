@@ -62,5 +62,5 @@ export function drawCargo(c: Ctx, s: CargoShot, t: number, b: number, flag: Flag
 }
 export function cargoCard(c: WinCtx): string {
   const { s, esc } = c, x = s.cargo!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('road')}<b>${esc(say('hx_t'))}</b><p>${esc(say('hx_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${CARGO_FILM}">${c.icon('Truck')}<span>${esc(say(x.n ? 'hx_on' : 'hx_go'))}<small>${esc(say('hx_go_s', { a: CARGO_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'cargo', a: -1 }))}">${esc(say('hx_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('freight')}<b>${esc(say('hx_t'))}</b><p>${esc(say('hx_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${CARGO_FILM}">${c.icon('Truck')}<span>${esc(say(x.n ? 'hx_on' : 'hx_go'))}<small>${esc(say('hx_go_s', { a: CARGO_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'cargo', a: -1 }))}">${esc(say('hx_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

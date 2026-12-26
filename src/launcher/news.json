@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-tauschmarkt",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Der Tauschmarkt: Vom Knopf zum Klavier",
+      "en": "The swap market: from button to piano"
+    },
+    "text": {
+      "de": "Auf dem Tauschmarkt gilt kein Geld. Mit einem Knopf fängst du an, und am Ende soll ein Klavier in der Schule stehen. Jeder Stand will etwas anderes haben, und der Markt schließt bald. Am besten denkst du rückwärts!",
+      "en": "Money is no good at the swap market. You start with a button, and in the end there should be a piano at the school. Every stall wants something different and the market closes soon. It helps to think backwards!"
+    }
+  },
+  {
+    "id": "2026-12-27-pokal",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Der Nachbarschaftspokal: Zeit für eine Revanche",
+      "en": "The Neighbours’ Cup: time for payback"
+    },
+    "text": {
+      "de": "Elfmeterschießen, Radrennen, Schneeballschlacht und andere Freundschaftsspiele zählen jetzt zusammen. Wer gegen denselben Nachbarn zuerst zwei Siege hat, bekommt den Pokal. Und an Silvester siehst du deine Abenteuer des Jahres noch einmal in der Vitrine.",
+      "en": "Penalty shoot-outs, bike races, snowball fights and other friendly games now count together. The first to two wins against the same neighbour gets the cup. And on New Year’s Eve you see your adventures of the year once more in the display cabinet."
+    }
+  },
+  {
     "id": "2026-12-26-brot",
     "date": "2026-12-26",
     "image": "city",

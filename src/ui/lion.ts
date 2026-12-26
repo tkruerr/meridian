@@ -66,5 +66,5 @@ function finale(c: Ctx, n: number, t: number, b: number): void {
 }
 export function lionCard(c: WinCtx): string {
   const { s, esc } = c, x = s.lion!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('festival')}<b>${esc(t('leo_t'))}</b><p>${esc(t('leo_in'))}</p><div class="aims"><button data-a="film" data-v="${LION_FILM}">${c.icon('Footprints')}<span>${esc(t(x.bars.length ? 'leo_on' : 'leo_go'))}<small>${esc(t('leo_go_s', { a: LION_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'lion', at: -1 }))}">${esc(t('leo_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('parklion')}<b>${esc(t('leo_t'))}</b><p>${esc(t('leo_in'))}</p><div class="aims"><button data-a="film" data-v="${LION_FILM}">${c.icon('Footprints')}<span>${esc(t(x.bars.length ? 'leo_on' : 'leo_go'))}<small>${esc(t('leo_go_s', { a: LION_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'lion', at: -1 }))}">${esc(t('leo_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }
