@@ -1,11 +1,21 @@
 import { SEA_PATH_COST } from './balance';
 import { atWar, hasAccess } from './state';
 import { NONE as NO_ONE, type GameState } from './types';
+import { GATES, gateAt, gateOpen, hasStraits } from './strait';
 import { wallCosts } from './wall';
 
 export const NAVAL = -2;
+/** Kennung einer Flotte dieses Landes in der Wegsuche: Meerengen sind nicht für jeden offen. */
+export const navalOf = (owner: number): number => NAVAL - owner;
 const NONE = NO_ONE, SEA = SEA_PATH_COST; // lokal: In der Suche ist ein importierter Wert im Testlauf spürbar langsamer
 const HURRY = 1.3, PROBE_AFTER = 1500, PROBE_CELLS = 4000;
+
+/** Zellen der Meerengen, durch die dieses Land gerade fahren darf. */
+function gatesFor(s: GameState, who: number, all: boolean): Set<number> {
+  const out = new Set<number>();
+  if (hasStraits(s)) for (const id of Object.keys(GATES) as (keyof typeof GATES)[]) if (all || gateOpen(s, id, who)) for (const c of GATES[id]!) out.add(c);
+  return out;
+}
 
 /**
  * A*-Wegsuche auf dem Raster. Armeen dürfen eigenes Gebiet, Gebiet von Kriegsgegnern und
@@ -34,18 +44,24 @@ export class PathFinder {
     this.heapPrio = new Float32Array(N * 2);
   }
 
-  /** `who` = NAVAL: Kriegsschiffe, die nur auf dem Meer fahren. */
+  /** `who` = navalOf(Land): Kriegsschiffe, die nur auf dem Meer und durch Meerengen fahren. */
   static passable(s: GameState, cell: number, who: number): boolean {
+    if (PathFinder.enters(s, cell, who)) return true;
+    const gate = gateAt(s, cell);
+    return !!gate && gateOpen(s, gate, who <= NAVAL ? NAVAL - who : who);
+  }
+  /** Darf dort jemand bleiben? In fremden Meerengen nicht: Sie sind nur Durchfahrt. */
+  private static enters(s: GameState, cell: number, who: number): boolean {
     if (s.terrain[cell] === 0) return true;
-    if (who === NAVAL) return false;
+    if (who <= NAVAL) return false;
     const o = s.owner[cell];
     return o === NONE || o === who || atWar(s, who, o) || hasAccess(s, who, o);
   }
 
-  /** Liefert die Zellfolge ohne die Startzelle, oder null. */
-  find(s: GameState, start: number, goal: number, who: number, maxExpand = 120000): number[] | null {
+  /** Liefert die Zellfolge ohne die Startzelle, oder null. `forced`: als stünden alle Meerengen offen. */
+  find(s: GameState, start: number, goal: number, who: number, maxExpand = 120000, forced = false): number[] | null {
     if (start === goal) return [];
-    if (!PathFinder.passable(s, goal, who)) return null;
+    if (!PathFinder.enters(s, goal, who)) return null;
     const { W, H } = s;
     const gen = ++this.gen;
     if (gen === 0xffffffff) {
@@ -70,12 +86,12 @@ export class PathFinder {
     this.from[start] = -1;
     this.push(start, h(start));
     // Durchgangsrecht je Besitzer nur einmal nachschlagen: Die Suche fragt es zigtausendfach ab
-    const n = s.countries.length, terrain = s.terrain, owner = s.owner, land = who !== NAVAL;
+    const n = s.countries.length, terrain = s.terrain, owner = s.owner, land = who > NAVAL, gates = gatesFor(s, land ? who : NAVAL - who, forced);
     if (this.may.length !== n) this.may = new Uint8Array(n);
     const may = this.may;
     may.fill(0); // 0: noch nicht nachgeschlagen, 1: ja, 2: nein
     const ask = (o: number) => (may[o] = o === who || atWar(s, who, o) || hasAccess(s, who, o) ? 1 : 2);
-    const open = (i: number) => terrain[i] === 0 || (land && (owner[i] === NONE || (may[owner[i]] || ask(owner[i])) === 1));
+    const open = (i: number) => terrain[i] === 0 || (land && (owner[i] === NONE || (may[owner[i]] || ask(owner[i])) === 1)) || gates.has(i);
     const wall = wallCosts(s, who);
     let expanded = 0;
     while (this.heapSize > 0) {

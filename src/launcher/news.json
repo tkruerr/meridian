@@ -351,6 +351,19 @@
     }
   },
   {
+    "id": "2026-12-26-meerengen",
+    "date": "2026-12-26",
+    "image": "strait",
+    "title": {
+      "de": "Freie Fahrt durch Suez und Gibraltar",
+      "en": "Through Suez and Gibraltar"
+    },
+    "text": {
+      "de": "Truppen und Schiffe fahren jetzt durch Gibraltar, Bosporus, Suezkanal, Panamakanal und das Tor der Tränen. Vorher war das Mittelmeer für sie eine Sackgasse. Wer eine Meerenge besitzt, sperrt seine Feinde aus. Das macht diese kleinen Stellen auf der Karte richtig wertvoll.",
+      "en": "Troops and ships can now pass through Gibraltar, the Bosporus, Suez, Panama and the Gate of Tears. Before, the Mediterranean was a dead end for them. Whoever owns a strait shuts out their enemies. That makes these small spots on the map really valuable."
+    }
+  },
+  {
     "id": "2026-12-26-botkriege",
     "date": "2026-12-26",
     "image": "land",

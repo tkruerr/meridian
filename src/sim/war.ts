@@ -21,7 +21,8 @@ import {
   SPEED_SEA, ROUT_LOSS, RETREAT_DAMAGE, RETREAT_SEARCH, FLANK_BONUS, LANDING_PENALTY } from './balance';
 import { homePort, orderMove, teleportHome } from './actions';
 import { DIRS8, cellDistance, neighbor } from './grid';
-import { NAVAL, PathFinder } from './path';
+import { navalOf, PathFinder } from './path';
+import { gateAt } from './strait';
 import { paramsOf } from './ai-params';
 import { landed } from './beach';
 import { frostCover, frostHit, frostSpeed } from './frost';
@@ -189,7 +190,7 @@ export function moveStep(s: GameState): void {
   for (const a of s.armies) {
     if (a.next < 0) continue;
     if ((a.battle || a.rest) && !a.retreating) continue;
-    if (!PathFinder.passable(s, a.next, isFleet(a) ? NAVAL : a.owner)) {
+    if (!PathFinder.passable(s, a.next, isFleet(a) ? navalOf(a.owner) : a.owner)) {
       a.next = -1; a.path = []; a.progress = 0;
       continue;
     }
@@ -200,7 +201,7 @@ export function moveStep(s: GameState): void {
       if (!a.retreating) { wallEnter(s, a); occupyAround(s, a); }
       const nx = a.path.shift();
       a.next = nx === undefined ? -1 : nx;
-      if (a.next >= 0 && !PathFinder.passable(s, a.next, isFleet(a) ? NAVAL : a.owner)) {
+      if (a.next >= 0 && !PathFinder.passable(s, a.next, isFleet(a) ? navalOf(a.owner) : a.owner)) {
         a.next = -1; a.path = [];
       }
     }
@@ -267,8 +268,9 @@ export function defendStep(s: GameState): void {
  * (die werden belagert) und Zellen, die eine gegnerische Armee schützt.
  */
 export function occupyAround(s: GameState, a: Army): void {
-  if (s.terrain[a.cell] === 0) return;
-  const { W, H } = s;
+  if (s.terrain[a.cell] === 0 || isFleet(a)) return;
+  const { W, H } = s, here = s.owner[a.cell];
+  if (gateAt(s, a.cell) && here !== NONE && here !== a.owner && !atWar(s, a.owner, here)) return; // nur auf der Durchfahrt
   for (let dy = -CAPTURE_RADIUS; dy <= CAPTURE_RADIUS; dy++) {
     for (let dx = -CAPTURE_RADIUS; dx <= CAPTURE_RADIUS; dx++) {
       const c = neighbor(a.cell, dx, dy, W, H);
