@@ -1,6 +1,8 @@
 // Was aus einer Entscheidung wird, als kleine Szene (1000 breit, das Handy zeigt etwa 290 bis 710; oben liegt der Titel bis y 162, unten ab y 440 der Text).
 
+import { relation } from '../sim/diplomacy';
 import type { Effect } from '../sim/dilemma-more';
+import type { GameState } from '../sim/types';
 import type { Land } from './filmset';
 import { soldier } from './homeward';
 import { child } from './quiz';
@@ -8,7 +10,7 @@ import { box, ease, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
 type FlagFn = (l: Land, x: number, y: number, w: number, h: number) => void;
-export const UPSHOTS = ['joy', 'anger', 'rich', 'spent', 'recruits', 'leave', 'lab', 'build', 'friends', 'cold', 'worry', 'calm', 'spirit'] as const;
+export const UPSHOTS = ['joy', 'anger', 'rich', 'spent', 'recruits', 'leave', 'lab', 'build', 'friends', 'cold', 'worry', 'calm', 'spirit', 'bread', 'loot', 'guns'] as const;
 export type UpshotId = (typeof UPSHOTS)[number];
 export interface UpshotShot { id: UpshotId; own: Land; other?: Land }
 
@@ -26,6 +28,22 @@ export function upshotOf(kind: string, opt: number, fx: Effect | null, other: bo
     if (id && q > top && (k !== 'rel' || other)) { top = q; best = id; }
   }
   return best;
+}
+
+/** Stand des Landes vor einer Wahl, um danach zu sehen, was sich bewegt hat */
+export interface Pulse { gold: number; men: number; stab: number; weary: number; threat: number; morale: number; rel: number[] }
+export function pulse(s: GameState): Pulse {
+  const p = s.player, k = s.countries[p], own = s.armies.filter((a) => a.owner === p);
+  return { gold: k.treasury, men: k.manpower, stab: k.stab ?? 60, weary: k.weary ?? 0, threat: k.threat, morale: own.length ? own.reduce((n, a) => n + a.morale, 0) / own.length : 0, rel: s.countries.map((c) => (c.alive && c.id !== p ? relation(s, p, c.id) : 0)) };
+}
+const LEAST = { gold: 6, men: 0.04, stab: 2, weary: 0.04, threat: 2, morale: 0.08, rel: 5 }; // darunter sieht man im Land nichts davon
+/** Dieselben Szenen für alle übrigen Karten: was die Wahl spürbar verändert hat, sonst nichts. Bloßes Bezahlen ist keine Szene wert. */
+export function shiftOf(s: GameState, was: Pulse): { id: UpshotId; other: number } | null {
+  const now = pulse(s), st = s.stats[s.player], fx: Effect = {}, pay = Math.max(0.5, st.income); let other = -1, most = 0;
+  now.rel.forEach((v, i) => { const d = v - (was.rel[i] ?? v); if (s.countries[i].alive && Math.abs(d) > Math.abs(most)) { most = d; other = i; } });
+  const set = (k: keyof typeof LEAST, v: number): void => { if (Math.abs(v) >= LEAST[k]) fx[k] = v; };
+  set('gold', Math.min(40, Math.max(0, now.gold - was.gold) / pay)); set('men', (now.men - was.men) / Math.max(1, st.manpowerCap)); set('stab', now.stab - was.stab); set('weary', now.weary - was.weary); set('threat', now.threat - was.threat); set('morale', now.morale - was.morale); set('rel', most);
+  const id = upshotOf('', 0, fx, other >= 0); return id ? { id, other: id === 'friends' || id === 'cold' ? other : -1 } : null;
 }
 
 const INK = '#17202e';
@@ -56,7 +74,7 @@ const SCENES: Record<UpshotId, (c: Ctx, s: UpshotShot, t: number, flag: FlagFn) 
   anger(c, _s, t) {
     square(c, ['#5a6274', '#a8a4ac'], true); for (let i = 0; i < 6; i++) cloud(c, ((i * 210 + t * 14) % 1240) - 110, 40 + ((i * 37) % 50), 1.7, '#6c7282');
     for (let i = 0; i < 13; i++) child(c, 10 + i * 82, 356, 1, i, t, 'oh');
-    for (const [i, x] of [180, 336, 440, 566, 672, 820].entries()) { const h = 6 * Math.sin(t * 5 + i * 2); child(c, x, 416, 1.4, i * 2 + 4, t + i, 'ask'); line(c, '#8a6234', 6, x + 30, 392, x + 30, 262 + h); box(c, '#fff6e2', x - 14, 204 + h, 88, 62, 5); const q = x + 30, y = 235 + h; if (i % 3 === 0) { line(c, '#c8301f', 9, q, y - 20, q, y + 5); oval(c, '#c8301f', q, y + 18, 5.5); } else if (i % 3 === 1) { oval(c, '#f0c04a', q, y, 23, 23); line(c, INK, 4, q - 13, y - 11, q - 4, y - 7); line(c, INK, 4, q + 13, y - 11, q + 4, y - 7); c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); c.arc(q, y + 15, 9, 3.5, 5.9); c.stroke(); } else { oval(c, '#c8301f', q, y, 23, 23); oval(c, '#fff6e2', q, y, 16, 16); line(c, '#c8301f', 7, q - 14, y - 14, q + 14, y + 14); } }
+    for (const [i, x] of [180, 336, 440, 566, 672, 820].entries()) { const h = 6 * Math.sin(t * 5 + i * 2); child(c, x, 416, 1.4, i * 2 + 4, t + i, 'mad'); line(c, '#8a6234', 6, x + 30, 392, x + 30, 262 + h); box(c, '#fff6e2', x - 14, 204 + h, 88, 62, 5); const q = x + 30, y = 235 + h; if (i % 3 === 0) { line(c, '#c8301f', 9, q, y - 20, q, y + 5); oval(c, '#c8301f', q, y + 18, 5.5); } else if (i % 3 === 1) { oval(c, '#f0c04a', q, y, 23, 23); line(c, INK, 4, q - 13, y - 11, q - 4, y - 7); line(c, INK, 4, q + 13, y - 11, q + 4, y - 7); c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); c.arc(q, y + 15, 9, 3.5, 5.9); c.stroke(); } else { oval(c, '#c8301f', q, y, 23, 23); oval(c, '#fff6e2', q, y, 16, 16); line(c, '#c8301f', 7, q - 14, y - 14, q + 14, y + 14); } }
     c.globalAlpha = 0.4; for (let i = 0; i < 60; i++) { const x = (i * 97 + t * 60) % 1060, y = ((i * 71 + t * 560) % 620) - 40; line(c, '#d8e4f4', 2, x, y, x - 5, y + 20); } c.globalAlpha = 1;
   },
   // Schatzkammer: Es regnet Münzen, jemand schaufelt
@@ -127,6 +145,28 @@ const SCENES: Record<UpshotId, (c: Ctx, s: UpshotShot, t: number, flag: FlagFn) 
     const b = 672 + 30 * Math.sin(t * 0.2); shape(c, '#8a5230', [b - 44, 330, b + 44, 330, b + 30, 348, b - 30, 348]); line(c, '#5e3c20', 4, b, 330, b, 262); shape(c, '#fff6e2', [b + 3, 264, b + 42, 322, b + 3, 322]); fill(c, ['#7ab45a', '#4a8238'], 374, 700); for (let i = 0; i < 30; i++) oval(c, ['#fff', '#f0c04a', '#e87a9a'][i % 3], (i * 173) % 1000, 384 + ((i * 41) % 60), 4);
     box(c, '#8a5c34', 392, 392, 216, 10, 3); for (const x of [404, 584]) box(c, '#6a4424', x, 400, 11, 34, 0); child(c, 440, 398, 1.4, 1, t, 'calm'); child(c, 556, 398, 1.4, 2, t, 'calm'); box(c, '#9a6a3e', 392, 372, 216, 9, 3);
     const u = ease(t, 0.3, 2.6), x = 760 - 262 * u, y = 170 + 178 * u - 60 * Math.sin(u * 3.14), f = u < 1 ? Math.sin(t * 14) : 0.1; oval(c, '#fff', x, y, 21, 12); oval(c, '#fff', x - 17, y - 11, 9); shape(c, '#e8a020', [x - 25, y - 12, x - 34, y - 8, x - 24, y - 7]); oval(c, INK, x - 20, y - 13, 1.8); shape(c, '#eef2f8', [x + 14, y - 5, x + 40, y - 3, x + 38, y + 9, x + 12, y + 6]); shape(c, '#dfe6f0', [x - 6, y - 4, x + 14, y - 4, x + 16, y - 4 - 32 * f]); line(c, '#4a8a3c', 2.5, x - 32, y - 7, x - 46, y - 2); oval(c, '#5aa84a', x - 42, y - 7, 5, 3); oval(c, '#5aa84a', x - 47, y, 5, 3);
+  },
+  // Eroberte Stadt, freundlich: Suppe und Brot vom Wagen
+  bread(c, s, t, flag) {
+    square(c, ['#8ac0e0', '#f6ead0'], false); box(c, '#55683f', 560, 226, 250, 130, 8); shape(c, '#6e8450', [552, 232, 580, 178, 790, 178, 818, 232]); box(c, '#3b4a2c', 582, 246, 206, 74, 4); for (const x of [604, 766]) { oval(c, '#23201c', x, 366, 30, 30); oval(c, '#8a8f9c', x, 366, 12, 12); } flag(s.own, 652, 184, 66, 42); soldier(c, 660, 352, 1.05, 0, 0); soldier(c, 734, 352, 1.05, 2, 0); box(c, '#8a5c34', 566, 316, 238, 15, 3); for (let i = 0; i < 6; i++) { oval(c, '#c8843c', 586 + i * 24, 308, 15, 9); line(c, '#f0c080', 2.5, 578 + i * 24, 304, 586 + i * 24, 309); }
+    box(c, '#5a6070', 744, 288, 48, 30, 5); for (let i = 0; i < 3; i++) { const u = (t * 0.4 + i / 3) % 1; c.globalAlpha = 0.6 * (1 - u); oval(c, '#fff', 768 + 9 * Math.sin(u * 7 + i), 282 - 50 * u, 7 + 10 * u, 6 + 8 * u); c.globalAlpha = 1; }
+    const u = (t * 0.3) % 1; for (let i = 0; i < 7; i++) { const x = 548 - (i + u) * 72 + 40; child(c, x, 404, 1.3, 7 - i, t + i, i < 1 ? 'glad' : 'calm'); } for (const [i, x] of [350, 660, 756, 212].entries()) { child(c, x, 436, 1.4, i + 1, t + i, 'calm'); oval(c, '#c8843c', x, 418, 19, 11); line(c, '#f0c080', 3, x - 9, 413, x + 4, 420); }
+  },
+  // Eroberte Stadt, geplündert: Bilder, Kisten und eine Standuhr wandern auf den Laster
+  loot(c, _s, t) {
+    square(c, ['#4a4a6a', '#c88a6a'], true); for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) { const u = (t * 0.12 + j / 4 + i * 0.1) % 1; c.globalAlpha = 0.5 * (1 - u); oval(c, '#3a3640', 170 + i * 330 + 40 * u, 210 - 190 * u, 20 + 44 * u, 16 + 34 * u); c.globalAlpha = 1; }
+    box(c, '#3b4a2c', 560, 300, 290, 66, 5); box(c, '#55683f', 838, 234, 116, 132, 9); box(c, '#a8c4d0', 872, 250, 66, 46, 4); for (const x of [610, 690, 890]) { oval(c, '#1c1a18', x, 372, 32, 32); oval(c, '#8a8f9c', x, 372, 12, 12); }
+    box(c, '#8a5c34', 580, 246, 66, 54, 3); line(c, '#5e3c20', 4, 582, 248, 644, 298); box(c, '#c8a040', 654, 210, 74, 90, 3); box(c, '#5a8ab0', 662, 218, 58, 74, 0); oval(c, '#f0c8a4', 691, 246, 13, 16); box(c, '#8a3a4a', 675, 262, 32, 30, 8); box(c, '#6a4024', 744, 178, 44, 122, 5); oval(c, '#fff6e2', 766, 204, 15, 15); line(c, INK, 2.5, 766, 204, 766 + 1.5 * Math.sin(t * 3), 193); for (let i = 0; i < 4; i++) coin(c, 598 + i * 11, 240 - (i % 2) * 7, 9);
+    for (let i = 0; i < 3; i++) { const x = 60 + ((i * 180 + t * 62) % 520), g = x > 520 ? 1 - (x - 520) / 60 : 1; c.globalAlpha = Math.max(0, g); soldier(c, x, 426, 1.5, i, t * 7 + i, { arms: 'up' }); if (i === 0) { box(c, '#c8a040', x - 46, 226, 92, 54, 3); box(c, '#7ab46a', x - 39, 233, 78, 40, 0); shape(c, '#e8f0f6', [x - 30, 273, x - 6, 243, x + 16, 273]); } else if (i === 1) { box(c, '#8a5c34', x - 38, 226, 76, 52, 3); for (let j = 0; j < 4; j++) coin(c, x - 24 + j * 16, 223, 10); } else { oval(c, '#e6c46a', x, 256, 24, 24); box(c, '#e6c46a', x - 8, 226, 16, 18, 3); } c.globalAlpha = 1; }
+    child(c, 352, 356, 1, 1, t, 'oh'); child(c, 436, 356, 1, 4, t, 'oh');
+  },
+  // Eroberte Stadt, Arsenal: Tore auf, Geschütze heraus
+  guns(c, s, t, flag) {
+    fill(c, ['#7a8290', '#a4a8ae'], -60, 350); for (let i = 0; i < 6; i++) { box(c, '#5e6674', -40 + i * 190, -60, 14, 410, 0); box(c, '#d8e4ec', 4 + i * 190, 40, 100, 34, 3); } fill(c, ['#6a6e76', '#44484e'], 346, 700); flag(s.own, 452, 150, 96, 60); line(c, '#4a5262', 5, 440, 148, 560, 148);
+    for (let r = 0; r < 3; r++) for (let i = 0; i < 4 - r; i++) { box(c, '#6e7a4a', 70 + i * 74 + r * 37, 306 - r * 44, 70, 41, 3); line(c, '#4a5430', 4, 74 + i * 74 + r * 37, 326 - r * 44, 136 + i * 74 + r * 37, 326 - r * 44); oval(c, '#f0c04a', 105 + i * 74 + r * 37, 326 - r * 44, 6); }
+    for (let i = 0; i < 9; i++) { const x = 700 + i * 28; box(c, '#b8923c', x, 292, 18, 56, 3); shape(c, '#8a909c', [x, 293, x + 9, 262, x + 18, 293]); }
+    const x = 590 - 130 * ease(t, 0, 3) , b = 1.4 * Math.sin(t * 14); c.save(); c.translate(x, b); line(c, '#3b4a2c', 24, 40, 352, 200, 284); line(c, '#55683f', 15, 60, 344, 196, 286); box(c, '#55683f', -10, 322, 116, 46, 8); line(c, '#3b4a2c', 11, 0, 356, -104, 402); c.restore(); oval(c, '#1c1a18', x + 48, 384, 42, 42); oval(c, '#8a8f9c', x + 48, 384, 31, 31); for (let i = 0; i < 6; i++) { const a = i * 1.047 - ease(t, 0, 3) * 4; line(c, '#5a4a30', 6, x + 48, 384, x + 48 + 31 * Math.cos(a), 384 + 31 * Math.sin(a)); }
+    soldier(c, x - 112, 432, 1.45, 0, t < 3 ? t * 6 : 0); soldier(c, x + 150, 436, 1.45, 3, t < 3 ? t * 6 : 0); soldier(c, 246, 436, 1.4, 1, 0, { arms: 'up' }); soldier(c, 800, 436, 1.4, 2, 0, { arms: 'up' });
   },
   // Lagerfeuer: Gulaschkanone, Gesang, Mützen in der Luft
   spirit(c, s, t, flag) {
