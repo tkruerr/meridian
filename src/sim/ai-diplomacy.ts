@@ -149,7 +149,7 @@ export function coalitionOf(s: GameState, x: number): number[] {
   const ids = s.stats[x].neighbors.filter((n) => n !== s.player && s.countries[n].alive && s.countries[n].overlord < 0 && s.stats[n].armies > 0 && relation(s, n, x) <= -30
     && !enemiesOf(s, n).length && canDeclareWar(s, n, x) && power(s, n) >= COAL_PART * might);
   const sum = [...ids, ...enemiesOf(s, x)].reduce((v, n) => v + power(s, n), 0);
-  return sum >= COAL_ODDS * might ? ids : [];
+  return ids.length && sum >= COAL_ODDS * resistance(s, ids[0], x) ? ids : []; // samt den Freunden, die ihm beistehen
 }
 
 const ALLIANCE_YEARS = 3, PARTING_TRUCE = 365, PARTING_REL = -25;

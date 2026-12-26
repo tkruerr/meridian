@@ -43,3 +43,8 @@ it('Ultimatum: Zahlen bringt Waffenruhe, Ablehnen Krieg gegen alle', () => {
     else { expect(enemiesOf(s, p)).toEqual(expect.arrayContaining(foes)); s.day = g.next; giantStep(s); expect(enemiesOf(s, p).filter((c) => foes.includes(c))).toEqual([]); expect(s.giant).toBeUndefined(); expect(s.events.some((e) => e.type === 'giant' && e.how === 'won')).toBe(true); }
   }
 });
+it('Vasallen der Mitglieder zählen mit, denn sie ziehen mit in den Krieg', () => {
+  const { s, p, g } = start(), v = giantRatio(s), x = s.countries.find((c) => c.alive && c.id !== p && !g.foes.includes(c.id) && c.overlord < 0 && s.stats[c.id].armies > 0)!;
+  x.overlord = g.foes[0]; s.warVersion++;
+  expect(giantRatio(s)).toBeGreaterThan(v);
+});

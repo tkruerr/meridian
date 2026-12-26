@@ -3,7 +3,7 @@
 // Verschwörer dann nicht mehr, blasen sie den Angriff ab. Ohne Zufallsstrom.
 
 import { canDeclareWar, declareWar, recruitFree } from './actions';
-import { COAL_ODDS, power } from './ai-diplomacy';
+import { COAL_ODDS, power, resistance } from './ai-diplomacy';
 import { ARMY_SIZE } from './balance';
 import { addRelation, linked, openWar } from './diplomacy';
 import { cellDistance } from './grid';
@@ -26,7 +26,7 @@ export const cabalOpen = (s: GameState): boolean => !!s.cabal?.ask && here(s);
 export const cabalIds = (s: GameState): number[] => s.cabal!.ids.filter((c) => s.countries[c].alive && !enemiesOf(s, c).length && canDeclareWar(s, c, s.cabal!.foe));
 /** Stärke der Verschwörer und der jetzigen Gegner im Verhältnis zum Opfer, auf Wunsch mit dem Spieler. */
 export const cabalRatio = (s: GameState, me = !!s.cabal!.join): number =>
-  [...new Set([...cabalIds(s), ...enemiesOf(s, s.cabal!.foe), ...(me ? [s.player] : [])])].reduce((n, c) => n + power(s, c), 0) / Math.max(1, power(s, s.cabal!.foe));
+  [...new Set([...cabalIds(s), ...enemiesOf(s, s.cabal!.foe), ...(me ? [s.player] : [])])].reduce((n, c) => n + power(s, c), 0) / Math.max(1, resistance(s, s.cabal!.ids[0], s.cabal!.foe));
 
 /** Weiht den Spieler ein, statt sofort loszuschlagen. Falsch: Er ist zu weit weg, selbst beschäftigt oder hat gerade erst entschieden. */
 export function startCabal(s: GameState, foe: number, ids: number[]): boolean {
@@ -34,7 +34,7 @@ export function startCabal(s: GameState, foe: number, ids: number[]): boolean {
   if (!s.cities || s.cabal || !here(s) || foe === p || !ids.length || s.day < (s.cabalNext ?? 0) || enemiesOf(s, p).length || !quiet(s)) return false;
   if (!s.stats[p].neighbors.includes(foe) && cellDistance(s.countries[p].capital, s.countries[foe].capital, s.W) > CABAL_RANGE) return false;
   // Über ein Land, das ohnehin schon am Boden liegt, muss niemand flüstern
-  if ([...new Set([...ids, ...enemiesOf(s, foe)])].reduce((n, c) => n + power(s, c), 0) > CABAL_EASY * power(s, foe)) return false;
+  if ([...new Set([...ids, ...enemiesOf(s, foe)])].reduce((n, c) => n + power(s, c), 0) > CABAL_EASY * resistance(s, ids[0], foe)) return false;
   s.cabal = { foe, ids: [...ids], until: s.day + CABAL_DAYS, ask: true };
   s.cabalNext = s.day + CABAL_PAUSE;
   s.events.push({ type: 'cabal', how: 'start', foe, n: ids.length });
