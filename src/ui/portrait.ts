@@ -20,7 +20,7 @@ const seed = (name: string): number => { let h = 7; for (const ch of name) h = (
 export const drawBust = (c: Ctx, name: string, trait: string, level: number, live: Mimic): void => draw(c, seed(name), trait, Math.min(5, level), live);
 export function portraitHtml(name: string, trait: string, level: number): string {
   const h = seed(name);
-  return `<img class="portrait" alt="" src="${make(`general${h}${trait}${Math.min(5, level)}`, S, S, 2.5, (c) => draw(c, h, trait, Math.min(5, level)))}">`;
+  return `<img class="portrait" alt="" src="${make(`general${h}${trait}${Math.min(5, level)}`, S, S, 2.5, (c) => draw(c, h, trait, Math.min(5, level)), true)}">`;
 }
 
 function draw(c: Ctx, h: number, trait: string, level: number, live?: Mimic): void {
