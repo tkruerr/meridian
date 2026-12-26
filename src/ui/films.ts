@@ -124,6 +124,10 @@ import { DARK_FAILS, DARK_ROUNDS, DARK_STAB, darkDone, darkLit, darkOpen, darkSc
 import { darkSpot, type DarkShot } from './dark';
 import { PET_KINDS, PET_TALES, petBlock, petOpen, type PetPick } from '../sim/pet';
 import { petCalled, petSub } from './pet';
+import { PRANK_ASKS, PRANK_CALLS, PRANK_FACTS, PRANK_STAB, prankBook, prankOpen, prankScore } from '../sim/prank';
+import { type PrankNote, type PrankShot } from './prank';
+import { PREMIERES } from './premiere';
+import type { RibbonShot } from './ribbon';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1572,6 +1576,38 @@ export const petFilm = (o: Studio, fresh: boolean): Film => reel((function* (): 
   if (done >= 0) { const up = PET_TALES[tale].love[done as PetPick]; yield { shot: { k: 'pet', what: tale, kind, own, mood: up > 0 ? 1 : up < 0 ? -1 : undefined }, chap, text: t(`pt_r${'abc'[done]}_${tale}`, v), hint: { face: '', text: subs[done] }, sound: up > 0 ? 'cheer' : up < 0 ? 'deny' : undefined }; }
 })(), true);
 
+// ---------- Wer ist da? ----------
+export const prankFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.prank; if (!x || !prankOpen(s)) return;
+  const place = t('prk_place', { date: o.date() }), on = () => s.prank === x && prankOpen(s), shot = (what: PrankShot['what'], more: Partial<PrankShot> = {}): Shot => ({ k: 'prank', what, ...more });
+  const fact = (i: number, c: number): string => (i === 0 ? capital(o, c) : i === 1 ? o.name(c) : t('cont_' + s.countries[c].continent));
+  if (!x.round && !x.calls[0].asked.length) {
+    let go = false;
+    yield { shot: shot('start', { own: land(s, s.player) }), chap: place, text: t('prk_in'), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('prk_go'), sub: t('prk_go_s', { a: PRANK_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('prk_no'), go: () => o.run({ t: 'prank', act: 'no' }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    const r = x.round, q = x.calls[r], n = o.name(q.c), f = face(s, q.c), l = land(s, q.c), chap = `${place}, ${t('prk_part', { n: r + 1, m: PRANK_CALLS })}`, who: Beat['who'] = { name: `${f.name}?`, sub: n, flag: flagHtml(s.countries[q.c], 'big') };
+    const notes = (): PrankNote[] => q.asked.map((i) => ({ i, text: fact(i, q.says[i]), ok: q.checked === i ? q.says[i] === q.truth[i] : undefined })); let text = t('prk_hi' + r, { n: f.name, c: n }), fresher = -1, sound: Beat['sound'] = 'notify', real: boolean | undefined;
+    while (on() && x.round === r) {
+      let act: 'ask' | 'book' | undefined, i = -1; const picks: Pick[] = [];
+      if (q.asked.length < PRANK_ASKS) for (let j = 0; j < PRANK_FACTS; j++) if (!q.asked.includes(j)) picks.push({ icon: ['Landmark', 'MapPin', 'Earth'][j], label: t('prk_q' + j), go: () => { act = 'ask'; i = j; } });
+      if (q.asked.length === PRANK_ASKS) picks.push({ icon: 'Check', label: t('prk_real'), sub: t('prk_real_s'), go: () => { real = true; } }, { icon: 'X', label: t('prk_fake'), sub: t('prk_fake_s'), go: () => { real = false; } });
+      if (prankBook(s) >= 0 && q.asked.length) picks.push({ icon: 'BookOpen', cls: 'quiet', label: t('prk_book'), sub: t('prk_book_s'), go: () => { act = 'book'; } });
+      yield { shot: shot('call', { land: l, notes: notes(), fresh: fresher }), chap, who, talk: true, text, sound, hint: !r && !q.asked.length ? { face: castHtml('mara'), text: t('prk_tip') } : undefined, picks };
+      if (!on() || (act === undefined && real === undefined)) return;
+      if (act === 'ask') { o.run({ t: 'prank', act, i }); fresher = q.asked.length - 1; text = t(`prk_a${i}_${r}`, { x: fact(i, q.says[i]) }); sound = 'recruit'; }
+      else if (act === 'book') { o.run({ t: 'prank', act }); fresher = -1; const k = q.checked!, ok = q.says[k] === q.truth[k]; text = t(ok ? 'prk_b_ok' : 'prk_b_bad', { x: fact(k, q.says[k]) }); sound = ok ? 'recruit' : 'deny'; }
+      else o.run({ t: 'prank', act: real ? 'real' : 'fake' });
+    }
+    if (real === undefined) return;
+    const right = real === q.real, lie = q.asked.find((i) => q.says[i] !== q.truth[i]) ?? 0, seen = q.asked.map((i): PrankNote => ({ i, text: fact(i, q.says[i]), ok: q.says[i] === q.truth[i] }));
+    yield { shot: q.real ? shot('real', { land: l, face: f, notes: seen, n: right ? 1 : 0 }) : shot('fake', { land: l, notes: seen, who: r + q.c }), chap, text: q.real ? t(right ? 'prk_r_ok' : 'prk_r_bad', { n: f.name, c: n }) : `${t((right ? 'prk_f_ok' : 'prk_f_bad') + ((r + q.c) % 3))} ${t('prk_lie' + lie, { c: n, x: fact(lie, q.truth[lie]) })}`, sound: right ? 'cheer' : 'deny' };
+  }
+  if (s.prank === x || x.round < PRANK_CALLS) return; const n = prankScore(x.good);
+  yield { shot: shot('end', { n }), chap: place, title: t('prk_sum' + n), text: t('prk_e' + n, { a: PRANK_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
 // ---------- Stellwerk ----------
 export const junctionFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.junction; if (!x || !junctionOpen(s)) return;
@@ -2449,6 +2485,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   const pic = (kind: SceneKind): Shot => ({ k: 'scene', kind }), stand = (war = false): Shot => ({ k: 'podium', host: land(s, p), crowd: 94, war });
   if (e.type === 'found' && (e.how === 'new' || e.how === 'done' || e.how === 'seat')) return pair(e.how === 'seat' ? stand() : { k: 'topic', kind: e.how === 'new' ? 'camp' : 'train' }, t('fv_found_' + e.how), e.how === 'done' ? { k: 'topic', kind: 'skycity' } : pic(e.how === 'seat' ? 'parade' : 'city'), t('bl_nc_' + e.how, { city: s.cities![e.city][lang()] }), t(`bl_nc_${e.how}_s`), 'triumph');
   if (e.type === 'strait' && (e.how === 'got' || e.how === 'lost' || e.how === 'shut')) return pair(pic('strait'), t('fv_strait_' + e.how), e.how === 'got' || e.by < 0 ? { k: 'topic', kind: 'canal' } : globe(s, e.by, p), t('sz_' + e.id), t('bl_sz_' + e.how, { c: e.by >= 0 ? o.name(e.by) : '' }), e.how === 'got' ? 'cheer' : 'loss');
+  if (e.type === 'tech' && e.country === p && !s.cogs && PREMIERES[e.tech]) { const n = s.countries[p].techs?.length ?? 0, shot = (what: 'veil' | 'show'): Shot => ({ k: 'premiere', what, id: e.tech, own: land(s, p) }); return pair(shot('veil'), t(e.tech === 'nuclear' ? 'prm_in_x' : 'prm_in' + (n % 4)), shot('show'), t('tech_' + e.tech), t('prm_' + e.tech), e.tech === 'nuclear' ? 'war' : 'cheer', 'curtain'); }
   if (e.type === 'coal' && e.how === 'broken') return pair(globe(s, p, p, true), t('fv_coal'), pic('parade'), t('bl_coal'), t('bl_coal_s'), 'triumph');
   if (e.type === 'frost' && (e.how === 'start' || e.how === 'won')) return pair(pic('winter'), t('fv_frost_' + e.how), e.how === 'won' ? pic('dawn') : { k: 'topic', kind: 'frost' }, t('bl_fr_' + e.how), t(`bl_fr_${e.how}_s`, { own: o.fmt(e.own ?? 0), foe: o.fmt(e.foe ?? 0) }), e.how === 'won' ? 'cheer' : 'alarm');
   if (e.type === 'cold' && e.how === 'hot' && s.cold) { const [a, b] = s.cold.lead; return pair(globe(s, a, b), t('fv_cold_hot', { a: o.name(a), b: o.name(b) }), pic('air'), t('co_100'), t('ev_co_hot'), 'war', 'alarm'); }
@@ -2472,6 +2509,12 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     return pair(e.how === 'kept' ? { k: 'topic', kind: 'shake' } : e.how === 'cut' ? { k: 'topic', kind: 'spy' } : { k: 'leave', guest: land(s, e.by) }, t('fv_px_' + e.how, n), e.how === 'kept' ? pic('dawn') : e.how === 'cut' ? { k: 'topic', kind: 'order_gold' } : globe(s, e.by, e.foe), t(`fv_px_${e.how}_t`), t('ev_px_' + e.how, n), e.how === 'broken' ? 'alarm' : 'cheer');
   }
   const turn = turnOf({ p, name: o.name, fmt: o.fmt, city: (i) => s.cities?.[i]?.[lang()] ?? '', ours: (i) => { const x = s.cities?.[i]; return !!x && s.core[x.cell] === p && x.pop >= CAPTURE_POP; }, deal: (a, b) => ({ k: 'deal', host: land(s, a), guest: land(s, b) }), leave: (c) => ({ k: 'leave', guest: land(s, c) }), globe: (a, b) => globe(s, a, b), stand: (c) => ({ k: 'podium', host: land(s, c), crowd: 94, war: false }) }, e);
+  const ribbon = (what: RibbonShot['what'], id: string, other?: number): Shot => ({ k: 'ribbon', what, id, own: land(s, p), other: other === undefined ? undefined : land(s, other) });
+  if (turn?.key === 'ally' && e.type === 'allianceBroken') turn.one = ribbon('show', 'broken', e.a === p ? e.b : e.a); else if (turn?.key === 'annex') turn.two = ribbon('show', 'annexed'); else if (turn?.key === 'pocket') turn.two = ribbon('show', 'pocket');
+  if (e.type === 'cityBuilt' && e.country === p && s.cities?.[e.city]) { const n = Math.min(3, e.level), city = s.cities[e.city][lang()]; return pair(ribbon('cut', e.b), t('rbn_cut' + ((e.city + e.level) % 4)), ribbon('show', e.b), t('rbn_t', { b: t('b_' + e.b), city }), t(`rbn_${e.b}`) + (n > 1 ? ' ' + t('rbn_lv' + n) : ''), 'cheer', 'curtain'); }
+  if (e.type === 'project' && e.country === p && e.done) return pair(ribbon('cut', 'p_' + e.project), t('rbn_big'), ribbon('show', 'p_' + e.project), t('proj_' + e.project), t('rbn_p_' + e.project), 'triumph', 'curtain');
+  if (e.type === 'trade' && e.on && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a, text = t(e.r < 0 ? 'rbn_pact' : 'rbn_r' + e.r), get = e.b === p; return reel((function* (): Script { yield { shot: ribbon('show', 'r' + e.r, c), title: t('rbn_deal', { c: o.name(c) }), text: e.r < 0 ? text : `${t(get ? 'rbn_in' : 'rbn_out', { x: t('res_' + e.r) })} ${text}`, sound: 'cheer', ms: long(text) + 1200 }; })()); }
+  if (e.type === 'promoted' && e.by === undefined) { const text = t('rbn_medal'); return reel((function* (): Script { yield { shot: ribbon('show', 'promoted'), title: e.name, text, sound: 'triumph', ms: long(text) }; })()); }
   if (turn) return pair(turn.one, t(`tw_${turn.key}_1`, turn.n), turn.two, t(`tw_${turn.key}_t`, turn.n), t(`tw_${turn.key}_2`, turn.n), turn.sound, turn.first);
   if (e.type === 'demand' && (e.how === 'kept' || e.how === 'broken')) {
     const kept = e.how === 'kept', f = speaker(s, e.f), n = { v: o.fmt(e.gold), stab: BREAK_STAB, f: t('fa_' + e.f) }, say = t(`dq_${kept ? 'k' : 'b'}_${e.f}`), text = t(`dq_${e.how}_s`, n);

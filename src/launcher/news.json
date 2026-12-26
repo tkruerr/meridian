@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-27-schere-und-band",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Schnipp! Dein Land feiert, was du baust",
+      "en": "Snip! Your country celebrates what you build"
+    },
+    "text": {
+      "de": "Eine neue Fabrik, eine Universität, ein Hafen: Jetzt wird das Band durchgeschnitten, und danach siehst du, was entstanden ist. Auch Großprojekte, Handelsabkommen und Beförderungen haben eigene Bilder. Achtung, die Möwen stehlen Eis.",
+      "en": "A new factory, a university, a port: now the ribbon is cut and you see what has been built. Great projects, trade deals and promotions have pictures of their own too. Careful, the gulls steal ice cream."
+    }
+  },
+  {
+    "id": "2026-12-27-premiere",
+    "date": "2026-12-27",
+    "image": "moon",
+    "title": {
+      "de": "Vorhang auf: Jede Erfindung hat ihre Premiere",
+      "en": "Curtain up: every invention gets its premiere"
+    },
+    "text": {
+      "de": "Ist eine Forschung fertig, zieht Professorin Quirl im Labor das Tuch weg. 32 Technologien, 32 Vorführungen: vom Klavier im Kraftanzug bis zur kleinen Sonne im Glas. Und du erfährst in einem Satz, was sie deinem Land bringt.",
+      "en": "When a piece of research is finished, Professor Quirl pulls the sheet away at the lab. 32 technologies, 32 shows: from a piano lifted in a power suit to a little sun in a jar. And you learn in one sentence what it does for your country."
+    }
+  },
+  {
+    "id": "2026-12-27-wer-ist-da",
+    "date": "2026-12-27",
+    "image": "vote",
+    "title": {
+      "de": "Wer ist da? Streiche am roten Telefon",
+      "en": "Who is calling? Pranks on the red telephone"
+    },
+    "text": {
+      "de": "Drei Staatsoberhäupter rufen an, aber nicht alle sind echt. Stell zwei Fragen und hör genau hin: Stimmt die Hauptstadt, stimmt der Nachbar, stimmt der Kontinent? Hinter einem Streich stecken mal zwei Kinder unter der Bettdecke und mal eine sehr begabte Gans.",
+      "en": "Three heads of state are calling, but not all of them are real. Ask two questions and listen closely: is the capital right, is the neighbour right, is the continent right? Behind a prank there may be two children under a blanket or a very gifted goose."
+    }
+  },
+  {
     "id": "2026-12-27-palasttier",
     "date": "2026-12-27",
     "image": "parade",

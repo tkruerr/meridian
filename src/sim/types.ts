@@ -504,6 +504,7 @@ export type GameEvent =
   | { type: 'barter'; how: 'start' | 'done'; n?: number }
   | { type: 'dark'; how: 'start' | 'done'; n?: number }
   | { type: 'pet'; how: 'start' | 'home' | 'stroke'; kind?: PetKind; called?: number; tale?: PetTale }
+  | { type: 'prank'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -741,6 +742,9 @@ export interface PetLife { kind?: PetKind; called?: number; love: number; next: 
 export interface BarterJob { until: number; seed: number; round: number; way: number[]; fails: number }
 /** Licht aus!: welches Dorf, Klopfer bisher, wie oft das Flugzeug schneller war (dark.ts) */
 export interface DarkJob { until: number; seed: number; round: number; taps: number[]; fails: number }
+/** Wer ist da?: ein Anruf, says/truth je Frage eine Landesnummer (Hauptstadt von, Nachbar, Kontinent von), checked: im Lexikon nachgeschlagen (prank.ts) */
+export interface PrankCall { c: number; real: boolean; says: [number, number, number]; truth: [number, number, number]; asked: number[]; checked?: number }
+export interface PrankJob { until: number; calls: PrankCall[]; round: number; good: number; book?: boolean }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -996,6 +1000,7 @@ export interface GameState {
   barter?: BarterJob; barterNext?: number; // Der Tauschmarkt (barter.ts)
   dark?: DarkJob; darkNext?: number; // Licht aus! (dark.ts)
   pet?: PetLife; // Palasttier (pet.ts)
+  prank?: PrankJob; prankNext?: number; // Wer ist da? (prank.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
