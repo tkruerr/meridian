@@ -153,5 +153,6 @@ export * from './corridor';
 export * from './feud';
 export * from './proxy';
 export * from './lab';
+export * from './hearts';
 export { farArmies, posts } from './garrison';
 export { LAB_BY_ID, LABS } from './techtree';
