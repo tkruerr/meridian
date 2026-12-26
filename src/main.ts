@@ -36,7 +36,8 @@ import { canAskMore, ripePeace } from './ui/harvest';
 import { bestGuard, bestStrike, type Move } from './ui/tactics';
 import { bestSpend, buyRemedy, calmRemedy, purseRemedy } from './sim';
 import { ERA_TOP, eraCounsel, lobbyCounsel, tally, techCounsel, voteCounsel } from './sim';
-import { nationCounsel, nationStepDef } from './sim';
+import { ambitionStride, nationCounsel, nationStepDef } from './sim';
+import { strideText } from './ui/stride';
 import { nationGain } from './ui/nation';
 import { lineKey, pickLines, unhushed } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
@@ -2295,7 +2296,8 @@ function situation(): string {
   const calm = !inTrouble(s); // im verlorenen Krieg stehen die Auswege im Vordergrund, nicht der Ausbau
   if (!calm) { const peace = ['ambition', 'council', 'lobby', 'study', 'drill']; for (let i = items.length - 1; i >= 0; i--) if (peace.includes(items[i].k ?? '')) items.splice(i, 1); }
   if (s.cities && calm) {
-    const build = bestBuild(s, p), pact = bestPact(s, p);
+    const goal = ambitionStride(s), build = goal?.act === 'build' ? null : bestBuild(s, p), pact = goal?.act === 'pact' ? -1 : bestPact(s, p);
+    if (goal && !goal.days && goal.act !== 'target') items.push({ cls: 'good', text: t('zs_sit', { a: t('an_' + goal.id), have: fmt(goal.have), goal: fmt(goal.goal), step: strideText(winCtx(), goal) }), ...(goal.cmds.length ? { fix: goal.cmds, w: 'missions' } : {}), c: goal.c, k: 'goal' });
     if (build) items.push({ cls: 'good', text: t('sit_city', { b: t('b_' + build.b), city: s.cities[build.city][lang()], v: fmt(build.cost) }), w: 'cities', city: build.city, k: 'city' });
     if (pact >= 0) items.push({ cls: 'good', text: t('sit_pact', { c: name(pact) }), c: pact, k: 'pact' });
   }
