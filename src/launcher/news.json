@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-heer-waechst",
+    "date": "2026-12-26",
+    "image": "fort",
+    "title": {
+      "de": "Dein Heer wächst mit deinem Reich",
+      "en": "Your army grows with your country"
+    },
+    "text": {
+      "de": "Volle Kassen, aber noch das kleine Heer vom Anfang? In der Lage steht jetzt, wie viele Armeen du dir zusätzlich leisten kannst, was sie kosten und welche Truppen dir fehlen. Ein Klick stellt sie auf. Überlässt du das Heer deinem General, macht er das von selbst und stellt neben Infanterie auch Panzer, Artillerie und Gebirgsjäger auf.",
+      "en": "Full coffers, but still the small army you started with? The situation panel now shows how many more armies you can afford, what they cost and which troops you lack. One click raises them. If you leave the army to your general, it happens by itself, with tanks, artillery and mountain troops alongside infantry."
+    }
+  },
+  {
     "id": "2026-12-26-kriege-lohnen",
     "date": "2026-12-26",
     "image": "drop",

@@ -65,7 +65,7 @@ export function pickTech(s: GameState, id: number, p: AiParams): string | null {
 }
 
 /** Unterhalt einer Infanteriearmee am Tag. */
-const armyUpkeep = (s: GameState, id: number): number =>
+export const armyUpkeep = (s: GameState, id: number): number =>
   (ARMY_SIZE / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[id].costFactor * Math.max(0.3, 1 + mods(s, id).upkeep);
 
 /** Gefahr 0…1 durch den stärksten unfreundlichen Nachbarn. */
@@ -81,7 +81,7 @@ export function danger(s: GameState, id: number): number {
   return Math.max(0, Math.min(1, worst));
 }
 
-function pickKind(s: GameState, id: number, p: AiParams): UnitKind {
+export function pickKind(s: GameState, id: number, p: AiParams): UnitKind {
   if (!s.cities) return 'inf';
   const st = s.stats[id], k = st.kinds ?? {}, land = Math.max(1, st.armies - (k.fleet ?? 0)), gold = s.countries[id].treasury;
   const ok = (x: UnitKind, share: number) => (k[x] ?? 0) < share * land && canRecruitKind(s, id, x) && gold > recruitCost(s, id, ARMY_SIZE, x) * 1.3;

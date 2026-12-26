@@ -596,6 +596,9 @@ export const deFront = {
   zs_general: 'Einen General für deine stärkste Armee ernennen', zs_wonder: 'Mit dem Weltwunder „{{what}}“ beginnen', zs_calm: 'Das Land beruhigen, +{{n}} Stabilität', zs_study: 'Forschungsziel setzen: {{what}}', zs_budget: 'Mehr Geld in die Forschung geben',
   zs_vote: 'Im Weltrat abstimmen, wie dein Berater rät', zs_lobby: 'Im Weltrat um Stimmen werben', zs_target: 'Ein schwächerer Gegner wäre {{c}}. Sieh dir das Land an', zs_rival: 'Dein Rivale ist {{c}}. Sieh dir das Land an',
   dp_work_goal: 'Am Reichsziel „{{what}}“ gearbeitet',
+  // Das Heer wächst mit dem Reich
+  hm_war: 'Dein Land kann sich im Krieg mehr Truppen leisten. Hier klicken und {{n}} Armeen aufstellen ({{what}}, {{g}} Gold, danach {{u}} Gold am Tag).', hm_war1: 'Dein Land kann sich im Krieg mehr Truppen leisten. Hier klicken und eine Armee aufstellen ({{what}}, {{g}} Gold, danach {{u}} Gold am Tag).',
+  hm_peace: 'Dein Reich ist gewachsen, dein Heer nicht. Hier klicken und {{n}} Armeen aufstellen ({{what}}, {{g}} Gold, danach {{u}} Gold am Tag).',
 };
 
 export const enFront: typeof deFront = {
@@ -1191,4 +1194,6 @@ export const enFront: typeof deFront = {
   zs_general: 'Appoint a general for your strongest army', zs_wonder: 'Begin the wonder “{{what}}”', zs_calm: 'Calm the country, +{{n}} stability', zs_study: 'Set a research goal: {{what}}', zs_budget: 'Put more money into research',
   zs_vote: 'Vote in the world council as your adviser suggests', zs_lobby: 'Lobby for votes in the world council', zs_target: '{{c}} would be a weaker opponent. Take a look', zs_rival: 'Your rival is {{c}}. Take a look',
   dp_work_goal: 'Worked on the ambition “{{what}}”',
+  hm_war: 'Your country can afford more troops for this war. Click here to raise {{n}} armies ({{what}}, {{g}} gold, then {{u}} gold a day).', hm_war1: 'Your country can afford more troops for this war. Click here to raise one army ({{what}}, {{g}} gold, then {{u}} gold a day).',
+  hm_peace: 'Your country has grown, your army has not. Click here to raise {{n}} armies ({{what}}, {{g}} gold, then {{u}} gold a day).',
 };
