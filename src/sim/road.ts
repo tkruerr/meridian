@@ -7,6 +7,7 @@ import { addRelation, linked, relation } from './diplomacy';
 import { cellDistance } from './grid';
 import { quiet } from './pace';
 import { atWar } from './state';
+import { openTrain } from './train';
 import type { GameState } from './types';
 
 export const ROUTE_MIN = 2, ROUTE_MAX = 7, ROUTE_PAY = 9, ROUTE_DAYS = 45, ROUTE_YIELD = 0.022, ROUTE_GOAL = 0.03;
@@ -173,7 +174,7 @@ export function roadStep(s: GameState): void {
       addRelation(s, p, x, ROUTE_WARM);
       const end = r.built === r.path.length;
       if (end) { bump(s, 'roads'); s.counters!.roadLen = Math.max(s.counters!.roadLen ?? 0, r.path.length); }
-      s.events.push({ type: 'road', how: end ? 'goal' : 'section', c: x });
+      s.events.push({ type: 'road', how: end ? 'goal' : 'section', c: x }); if (end) openTrain(s, x);
     }
   }
   if (s.day % STEP) return;

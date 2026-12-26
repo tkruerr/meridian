@@ -46,6 +46,8 @@ import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/r
 import { ratSpot, type RatShot } from './rat';
 import { LION_CELLS, LION_STAB, lionBest, lionEdge, lionOpen, lionStars } from '../sim/lion';
 import { lionSpot, type LionShot } from './lion';
+import { TRAIN_LIKE, TRAIN_SPARE, TRAIN_STAB, trainOpen, trainStars } from '../sim/train';
+import { trainSpot, type TrainShot } from './train';
 import { KEEP_IDS, KEEP_STAB } from '../sim/vitrine';
 import { keepName } from './vitrine';
 import { COON_N, COON_SPOTS, COON_STAB, coonDesk, coonHits, coonOpen, coonPay } from '../sim/coon';
@@ -883,6 +885,32 @@ export const coonFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
 })(), true);
 
+// ---------- Jungfernfahrt ----------
+export const trainFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.train; if (!x || !trainOpen(s)) return;
+  const w = { c: o.name(x.c) }, chap = t('trn_place', { date: o.date() }), on = () => s.train === x && trainOpen(s), color = land(s, s.player).color, goal = land(s, x.c).color;
+  const shot = (what: TrainShot['what'], y: Partial<TrainShot> = {}): Shot => ({ k: 'train', what, yard: x.yard, color, goal, ...y });
+  if (!x.n) {
+    let go = false;
+    yield { shot: shot('yard'), chap, title: t('trn_t'), text: t('trn_in', w), sound: fresh ? 'triumph' : undefined, picks: [{ icon: 'TrainFront', label: t('trn_go'), sub: t('trn_go_s', { a: TRAIN_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('trn_no'), go: () => o.run({ t: 'train', from: -1, to: 0 }) }] };
+    if (!go) return;
+  }
+  let held = -1, moved: [number, number] | undefined, say = t('trn_look'), first = true, team = false; const fit = () => { const l = x.yard[0], i = l.findIndex((v, k) => v !== k); return i < 0 ? l.length : i; };
+  while (on()) {
+    let at = -1; const now = held;
+    yield { shot: shot('yard', { held, moved }), chap, text: now < 0 ? `${say} ${t('trn_n', { n: x.n })}` : t('trn_held', { v: x.yard[now].at(-1)! + 1 }), hint: first ? { face: castHtml('otto'), text: t('trn_tip') } : undefined, sound: moved ? 'move' : undefined, picks: [...[0, 1, 2].map((i): Pick => ({ icon: '', bare: true, spot: trainSpot(i), label: t('trn_f' + i), go: () => { at = i; } })), ...(x.n > x.par + TRAIN_SPARE[1] ? [{ icon: 'Hand', label: t('trn_help'), go: () => { at = 3; } }] : [])] };
+    if (at < 0 || !on()) return;
+    first = false; moved = undefined;
+    if (at === 3) { team = true; o.run({ t: 'train', from: -1, to: 0 }); break; }
+    if (now < 0) { if (x.yard[at].length) held = at; else say = t('trn_empty'); }
+    else if (now === at) { held = -1; say = t('trn_back'); }
+    else { const old = fit(); moved = [now, at]; o.run({ t: 'train', from: now, to: at }); held = -1; say = t(fit() > old ? 'trn_yes' : fit() < old ? 'trn_off' : at ? 'trn_park' : 'trn_bad'); }
+  }
+  const n = team ? 1 : trainStars(x); if (!team && x.yard[0].length < 5) return;
+  yield { shot: shot('yard', { yard: [[0, 1, 2, 3, 4], [], []], moved, done: true }), chap, text: t('trn_done'), sound: 'note3', ms: 2600 };
+  yield { shot: shot('end', { n }), chap: t('trn_off_t', w), title: t('trn_bye'), text: t('trn_r' + n, { ...w, a: TRAIN_STAB[n], b: n * TRAIN_LIKE, n: x.n }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
 // ---------- Stadtplanung ----------
 export const townFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.town; if (!x || !townOpen(s)) return;
@@ -1349,7 +1377,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'fame') return pair({ k: 'topic', kind: 'headline' }, t('fv_fame' + e.lvl), stand(), t('fa_' + e.id), t('ev_fame' + e.lvl, { n: t('fa_' + e.id) }), 'cheer');
   if (e.type === 'nation' && e.crown) return pair({ k: 'topic', kind: 'crown' }, t('fv_crown'), stand(), t('nw_' + e.id), t('fv_crown_s'), 'triumph');
   if (e.type === 'firm' && (e.how === 'top' || e.how === 'bust') && e.kind && e.name) { const n = firmName({ kind: e.kind, name: e.name }); return pair({ k: 'topic', kind: e.how === 'top' ? 'bourse' : 'crash' }, t('fv_firm_' + e.how), { k: 'topic', kind: e.how === 'top' ? 'skycity' : 'broke' }, n, t('ev_fi_' + e.how, { f: n }) + '.', e.how === 'top' ? 'triumph' : 'loss'); }
-  if (e.type === 'road' && e.how === 'goal') return pair({ k: 'topic', kind: 'train' }, t('fv_road'), globe(s, p, e.c), t('fv_road_t'), t('ev_rd_goal', { c: o.name(e.c) }), 'triumph');
+  if (e.type === 'road' && e.how === 'goal' && !s.train) return pair({ k: 'topic', kind: 'train' }, t('fv_road'), globe(s, p, e.c), t('fv_road_t'), t('ev_rd_goal', { c: o.name(e.c) }), 'triumph');
   if (e.type === 'lore' && e.how === 'great') return pair({ k: 'topic', kind: 'march' }, t('fv_lore'), pic('parade'), loreName(s, e), t('fv_lore_s'), 'triumph');
   if (e.type === 'freed' && e.by === p && s.countries[e.country].alive) return pair({ k: 'topic', kind: 'homecoming' }, t('fv_freed'), { k: 'podium', host: land(s, e.country), crowd: 98, war: false }, t('fv_freed_t', { c: o.name(e.country) }), t('fv_freed_s'), 'cheer');
   if (e.type === 'exile' && e.what === 'back') return reel((function* (): Script {
