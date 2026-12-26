@@ -41,6 +41,7 @@ import { restHtml } from './rest';
 import { bubbleHtml } from './bubble';
 import { captiveRows } from './captive';
 import { t } from './i18n';
+import { fitting, targetRow } from './targets';
 import { portraitHtml } from './portrait';
 import { medalHtml } from './medal';
 import { leagueHtml } from './league';
@@ -348,9 +349,11 @@ function council(c: WinCtx): Paged {
     const why = ok ? '' : m ? t('councilNow', { date: c.fdate(m.until) }) : s.day < from ? t('proposeWait', { date: c.fdate(from) }) : needsTarget(kind) && tg < 0 ? t('proposeHint') : (s.resolutions ?? []).some((r) => r.kind === kind && r.target === tg) ? t('tb_have') : t('bb_gold');
     return `<li>${planHtml('mo_' + kind)}<span class="grow"><b>${esc(motionName(kind, tg, c.name))}</b><small>${esc(t('md_' + kind))}</small></span>${cmdBtn(c, esc(t('mo_go')), { t: 'motion', kind, target: tg }, why)}</li>`;
   }).join('');
+  // Ziel gleich hier wählen: Am Handy verdeckt das Fenster die Karte
+  const near = m ? '' : targetRow(c, fitting(c, true, (x) => canPropose(s, p, 'sanction', x)));
   const v = tally(s), all = s.countries.reduce((n, x) => n + (x.alive ? votesOf(s, x.id) : 0), 0);
   const hall = `${plenaryHtml(all, votesOf(s, p), m ? { yes: v.yes, no: v.no, mine: m.vote ?? 0 } : undefined)}${coldHtml(c)}${now}<h3>${esc(t('councilActive'))}</h3>${act ? `<ul class="rows">${act}</ul>` : hint(c, t('councilNone'))}
-    <h3>${esc(t('propose', { v: fmt(motionCost(s, p)) }))}</h3>${hint(c, t('proposeHint') + (!m && s.day < from ? ' ' + t('proposeWait', { date: c.fdate(from) }) : ''))}<ul class="rows">${list}</ul>`;
+    <h3>${esc(t('propose', { v: fmt(motionCost(s, p)) }))}</h3>${!m && s.day < from ? hint(c, t('proposeWait', { date: c.fdate(from) })) : near ? hint(c, t('proposePick')) + near : hint(c, t('proposeHint'))}<ul class="rows">${list}</ul>`;
   return { top: '', pages: { hall, powers: concertHtml(c), union: leagueHtml(c, fxText) } };
 }
 
@@ -364,7 +367,7 @@ function wonders(c: WinCtx): string {
     const rival = s.countries.filter((x) => x.id !== p && x.alive && x.wonder?.id === w.id).sort((x, y) => x.wonder!.done - y.wonder!.done)[0];
     const right = o >= 0 ? `<b class="${o === p ? 'good' : ''}">${esc(o === p ? t('wonderYou') : t('wonderBy', { c: c.name(o) }))}</b>`
       : mine ? `<b>${esc(t('wonderUntil', { date: c.fdate(k.wonder!.done) }))}</b>`
-      : cmdBtn(c, esc(t('wonderBuild', { v: cost })), { t: 'wonder', id: w.id }, b ? t('wob_' + b, { tech: t('tech_' + w.tech), v: cost }) : '');
+      : b === 'tech' ? teach(c, w.tech, 0) ?? '' : cmdBtn(c, esc(t('wonderBuild', { v: cost })), { t: 'wonder', id: w.id }, b ? t('wob_' + b, { tech: t('tech_' + w.tech), v: cost }) : '');
     const note = o < 0 ? [b === 'tech' && !mine ? t('wob_tech', { tech: t('tech_' + w.tech) }) : '', rival ? t('wonderRivalAt', { c: c.name(rival.id), date: c.fdate(rival.wonder!.done) }) : ''].filter(Boolean).join(' · ') : '';
     const left = mine ? Math.max(0, Math.min(1, 1 - (k.wonder!.done - s.day) / WONDER_DAYS)) : 0;
     return `<li class="${o === p ? 'mine' : mine ? 'now' : ''}">${artHtml(w.id)}${o >= 0 ? flagHtml(s.countries[o]) : ''}<span class="grow"><b>${esc(t('wo_' + w.id))}</b><small>${fxHtml(w.fx, c)}</small>${note ? `<small>${esc(note)}</small>` : ''}</span>${mine ? bar(left) : ''}${right}</li>`;
