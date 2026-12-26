@@ -25,6 +25,8 @@ export const deTurns = {
   tw_aim_1: 'Auf der Karte setzt jemand die letzte Nadel.', tw_aim_t: 'Kriegsziel erreicht', tw_aim_2: 'Du hast geschafft, was du dir gegen {{c}} vorgenommen hast: {{w}}.',
   tw_wonder_1: 'Die Schlagzeile hängt an jedem Kiosk. Deine Baustelle ist noch halb fertig.', tw_wonder_t: 'Zu spät: {{w}}', tw_wonder_2: '{{c}} war schneller. Die Hälfte deiner Kosten kommt zurück.',
   tw_hearts_1: 'Die ganze Nacht wird gezählt. Vor dem Rathaus warten sie mit Kerzen.', tw_hearts_t: '{{city}} kommt zu dir', tw_hearts_2: 'Die Menschen haben selbst entschieden. Kein Schuss ist gefallen.',
+  tw_cityLost_1: 'Die letzten Familien ziehen aus der Stadt. Eine Frau hat ihre Blumen mitgenommen.', tw_cityLost_t: '{{city}} ist verloren', tw_cityLost_2: 'Dort weht jetzt eine fremde Fahne: {{c}}. Die Menschen warten darauf, dass du zurückkommst.',
+  tw_cityBack_1: 'Erst ist es still. Dann gehen überall die Fenster auf.', tw_cityBack_t: '{{city}} ist wieder frei', tw_cityBack_2: 'Eure Truppen haben die Stadt zurückgeholt. Diese Fahne wird eingerollt: {{c}}.',
 };
 export const enTurns: Record<keyof typeof deTurns, string> = {
   tw_border: 'The border land',
@@ -51,4 +53,6 @@ export const enTurns: Record<keyof typeof deTurns, string> = {
   tw_aim_1: 'Someone puts the last pin in the map.', tw_aim_t: 'War aim achieved', tw_aim_2: 'You did what you set out to do against {{c}}: {{w}}.',
   tw_wonder_1: 'The headline is on every newsstand. Your building site is only half finished.', tw_wonder_t: 'Too late: {{w}}', tw_wonder_2: '{{c}} was faster. Half your costs are refunded.',
   tw_hearts_1: 'They count all night long. People wait outside the town hall with candles.', tw_hearts_t: '{{city}} joins you', tw_hearts_2: 'The people decided for themselves. Not a shot was fired.',
+  tw_cityLost_1: 'The last families leave the city. One woman has taken her flowers with her.', tw_cityLost_t: '{{city}} is lost', tw_cityLost_2: 'A foreign flag flies there now: {{c}}. The people are waiting for you to come back.',
+  tw_cityBack_1: 'At first it is quiet. Then windows open everywhere.', tw_cityBack_t: '{{city}} is free again', tw_cityBack_2: 'Your troops have taken the city back. This flag gets rolled up: {{c}}.',
 };
