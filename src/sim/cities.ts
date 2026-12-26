@@ -28,6 +28,7 @@ export const FULL: Record<'factory' | 'port' | 'barracks', number> = { factory: 
 
 export const RES_PRICE = 0.12; // Gold je Einheit und Tag
 export const FOOD_DIV = 6;
+export const IRON_DIV = 3; // Fabriken: ein Drittel der Wurzel aller Stufen, sonst bräuchte die Welt ein Vielfaches ihrer Förderung
 
 const cellMaps = new WeakMap<City[], Map<number, number>>();
 /** Index der Stadt auf dieser Zelle oder -1. */
@@ -215,7 +216,7 @@ export function applyWorldStats(s: GameState): void {
     const kinds = x.kinds ?? {};
     const motor = (kinds.tank ?? 0) + (kinds.fleet ?? 0) + (c.air ?? 0);
     const oil = Math.floor((motor * Math.max(0.1, 1 + m.oil)) / 2);
-    x.dem = [s.deposits ? foodNeed(x.pop) : 0, oil, Math.floor(((kinds.tank ?? 0) + (kinds.art ?? 0) + (kinds.fleet ?? 0)) / 2 + acc[k + 1] / 6), 0];
+    x.dem = [s.deposits ? foodNeed(x.pop) : 0, oil, Math.floor(((kinds.tank ?? 0) + (kinds.art ?? 0) + (kinds.fleet ?? 0)) / 3 + Math.sqrt(acc[k + 1]) / IRON_DIV), 0];
     x.sup = [0, 0, 0, 0];
   }
   setUniShare(s, uni);

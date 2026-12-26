@@ -14,5 +14,5 @@ export function needCard(c: WinCtx): string {
     gamble: t('neGambleSub', { v: Math.round(GAMBLE_MEN * 100) }),
   };
   const btns = NEED_IDS.map((id) => `<button data-cmd="${esc(JSON.stringify({ t: 'need', id }))}">${c.icon(ICON[id])}<span>${esc(t('ne_' + id))}<small>${esc(`${extra[id]} · ${t('neFor', { n: NEED_FX[id].days })} ${fxText(NEED_FX[id].fx)}`)}</small></span></button>`).join('');
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('need')}<b>${esc(t('neTitle'))}</b><p>${esc(t('neText', { c: c.name(x.foe), n: Math.round(homeShare(s) * 100) }))} ${esc(t('dl_until', { date: c.fdate(x.until) }))}</p><div class="aims">${btns}</div></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('need')}<b>${esc(t('neTitle'))}</b><p>${esc(t('neText', { c: c.name(x.foe), n: Math.round(homeShare(s) * 100) }))} ${esc(t('dl_until', { date: c.fdate(x.until) }))}</p><div class="aims">${btns}</div><button class="link" data-a="film" data-v="5">${esc(t('fm_watch'))}</button></div>`;
 }

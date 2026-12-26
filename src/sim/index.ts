@@ -59,6 +59,7 @@ export { THIRDS, THIRD_FAME, THIRD_GEN, THIRD_LEVELS, THIRD_STAB, thirdOf, third
 export * from './agent';
 export * from './cabinet';
 export * from './chance';
+export * from './speech';
 export * from './summit';
 export * from './vassal';
 export * from './drill';
@@ -134,6 +135,7 @@ export { getPathFinder } from './actions';
 export { armyPower, landmass } from './ai-war';
 export * from './advice';
 export * from './remedy';
+export * from './mine';
 export * from './friends';
 export * from './mate';
 export * from './outlook';

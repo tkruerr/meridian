@@ -21,5 +21,5 @@ export function showdownCard(c: WinCtx): string {
     ${btn('raise', t(last ? 'sdLast' : 'sdRaise', { v: fmt(SD_COST[d.round] * day) }), t(last ? 'sdLastSub' : 'sdRaiseSub'))}
     ${btn('deal', t('sdDeal'), t(d.stake === 'market' ? 'sdDealGold' : 'sdDealSub', { v: fmt(0.3 * SD_GOLD * day) }))}
     ${btn('yield', t('sdYield'), t('sdYieldSub', { stab: 4 + 2 * d.round }))}
-    ${d.scouted ? '' : btn('scout', t('sdScout', { v: fmt(SD_SCOUT * day) }), t('sdScoutSub'))}</div>`;
+    ${d.scouted ? '' : btn('scout', t('sdScout', { v: fmt(SD_SCOUT * day) }), t('sdScoutSub'))}<button class="link" data-a="film" data-v="1">${esc(t('fm_watch'))}</button></div>`;
 }

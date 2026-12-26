@@ -277,6 +277,8 @@ export type ColdCase = 'plane' | 'missile' | 'shots' | 'defector' | 'games' | 'o
 export type DrillKind = 'quiet' | 'show' | 'joint';
 export type VassalRule = 'normal' | 'tax' | 'levy' | 'free' | 'bind';
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
+export type SpeechTone = 'fire' | 'truth' | 'hope' | 'unity';
+export type SpeechWhy = 'war' | 'defend' | 'unrest' | 'holiday';
 export type SummitAsk = 'friend' | 'peace' | 'fund' | 'ally';
 export type ChanceId = 'land' | 'weak' | 'brain' | 'arms' | 'vassal' | 'invite';
 export type FleetJob = 'raid' | 'guard';
@@ -446,6 +448,7 @@ export type GameEvent =
   | { type: 'pinch'; how: 'start' | 'over' | 'off' | 'yield' | 'route' | 'back'; by: number }
   | { type: 'loom'; act: LoomAct; on: number }
   | { type: 'drill'; how: 'start' | 'done' | 'stop'; id: DrillKind }
+  | { type: 'speech'; how: 'start' | 'great' | 'good' | 'flat' | 'skip'; why: SpeechWhy; foe: number }
   | { type: 'summit'; how: 'start' | 'leave' | 'fail' | SummitAsk; on: number }
   | { type: 'chance'; how: 'open' | 'a' | 'b'; id: ChanceId; on: number }
   | { type: 'agent'; how: 'ask' | 'caught' | 'ransom' | 'deny' | 'freed' | 'failed'; name: string; by: number }
@@ -454,6 +457,7 @@ export type GameEvent =
   | { type: 'capture'; how: CaptureId; city: number }
   | { type: 'opening'; wonder: string; id: string }
   | { type: 'wonderLost'; country: number; wonder: string; by: number }
+  | { type: 'mine'; r: Res }
   | { type: 'trade'; a: number; b: number; r: number; on: boolean }
   | { type: 'tradeRejected'; from: number; to: number }
   | { type: 'strike'; kind: StrikeKind; by: number; on: number; cell: number; lost: number; shot: boolean }
@@ -625,6 +629,9 @@ export interface GameState {
   asked?: number; // Tag der letzten Frage an den Spieler (pace.ts)
   summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number }; // Gipfeltreffen (summit.ts)
   summitNext?: number;
+  speech?: { why: SpeechWhy; foe: number; crowd: number; said: SpeechTone[]; wishes: SpeechTone[]; until: number; last?: number }; // Rede an die Nation (speech.ts)
+  speechNext?: number;
+  speechLast?: number;
   drill?: { id: DrillKind; until: number }; // Manöver des Spielers (drill.ts)
   cold?: { heat: number; lead: [number, number]; seen: number; next: number; wait?: number; talks?: number; hot?: boolean; crisis?: number; calm?: number }; // crisis: bis zu diesem Tag kann der Spieler in der Krise handeln; Weltspannung (cold.ts)
   drillNext?: number;

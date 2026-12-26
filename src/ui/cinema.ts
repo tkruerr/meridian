@@ -1,0 +1,128 @@
+// Filmbühne: Zwischensequenzen im Vollbild mit bewegtem Bild, Sprecher, Untertitel und Antworten. Die Karte steht so lange
+// still und wird nicht gezeichnet. Ein Film liefert Einstellung für Einstellung (next), damit Antworten den Verlauf ändern.
+// Liegt außerhalb von #ui, damit der Neuaufbau der Oberfläche die Szene nicht unterbricht.
+
+import { audio, type Sfx } from './audio';
+import { FilmSet, type Shot } from './filmset';
+import { t } from './i18n';
+
+export interface Pick { icon: string; label: string; sub?: string; cls?: string; off?: boolean; go: () => void }
+export interface Beat {
+  shot: Shot; // gleiche Einstellung (dasselbe Objekt oder dieselbe Kulisse) läuft ohne Schnitt weiter
+  chap?: string; // Ort und Datum oben links
+  who?: { name: string; sub?: string; flag?: string; face?: string };
+  text: string;
+  talk?: boolean; // Figur im Bild spricht: Mund bewegt sich, solange der Text erscheint
+  hint?: { face: string; text: string }; // Berater flüstert
+  meter?: { label: string; v: number; text: string; delta?: number };
+  title?: string; // große Überschrift
+  picks?: Pick[];
+  ms?: number; // läuft von selbst weiter
+  sound?: Sfx;
+}
+export interface Film { next: () => Beat | null; playable?: boolean }
+
+const el = Object.assign(document.createElement('div'), { className: 'film', hidden: true });
+el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+const set = new FilmSet(), still = matchMedia('(prefers-reduced-motion: reduce)');
+const queue: Film[] = [];
+let film: Film | null = null, beat: Beat | null = null, raf = 0, shotAt = 0, beatAt = 0, size = '', shown = 0, last = 0, cut = 0, lastEnd = -Infinity, back: Element | null = null;
+let hooks = { open: () => {}, close: () => {}, icon: (_: string) => '' };
+const CPS = 52, CUT_MS = 420;
+const esc = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+export function mountCinema(h: typeof hooks): void {
+  hooks = h; document.body.append(el);
+  el.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button');
+    if (b?.disabled) return;
+    if (b?.dataset.pick) return choose(Number(b.dataset.pick));
+    if (b?.dataset.f === 'skip') return skip();
+    if (b?.dataset.f === 'later') return close();
+    advance();
+  });
+  addEventListener('keydown', (e) => {
+    if (!film || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.stopImmediatePropagation();
+    if (e.key === 'Tab') return trap(e);
+    if ((e.key === 'Enter' || e.key === ' ') && document.activeElement instanceof HTMLButtonElement && el.contains(document.activeElement)) return; // der Knopf selbst löst aus
+    if (/^F\d+$/.test(e.key)) { e.preventDefault(); return; }
+    if (e.repeat) return;
+    if (e.key === 'Escape') { e.preventDefault(); if (film.playable) close(); else skip(); }
+    else if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); advance(); }
+    else if (e.key >= '1' && e.key <= '9') choose(Number(e.key) - 1);
+  }, true);
+}
+export const filmOpen = (): boolean => !!film;
+/** Millisekunden seit dem letzten Film; hält kurze Filme auf Abstand. */
+export const sinceFilm = (): number => (film ? 0 : performance.now() - lastEnd);
+export function playFilm(f: Film, first = false): void {
+  if (film) { if (first) queue.unshift(f); else if (queue.length < 2) queue.push(f); return; }
+  film = f; back = document.activeElement; hooks.open(); document.body.classList.add('filming'); audio.play('curtain');
+  el.setAttribute('aria-label', t('fm_label'));
+  el.innerHTML = `<canvas></canvas><i class="bar"></i><i class="bar low"></i><span class="chap"></span><div class="tools"><button data-f="later">${esc(t('fm_later'))}</button><button data-f="skip">${hooks.icon('FastForward')}${esc(t('fm_skip'))}</button></div><h2></h2><div class="fbox"></div>`;
+  el.hidden = false; size = ''; show(film.next());
+  raf ||= requestAnimationFrame(loop);
+}
+export function stopFilms(): void { queue.length = 0; if (film) close(); }
+
+const same = (a: Shot, b: Shot) => a === b || (a.k === b.k && a.k !== 'scene' && a.k !== 'globe') || (a.k === 'scene' && b.k === 'scene' && a.kind === b.kind);
+function show(b: Beat | null): void {
+  if (!b) return close();
+  const now = performance.now();
+  if (!beat || !same(beat.shot, b.shot)) { shotAt = now; cut = now; if (beat) set.clear(); }
+  beat = b; beatAt = now; shown = still.matches ? b.text.length : 0;
+  if (b.sound) audio.play(b.sound);
+  const q = (s: string) => el.querySelector<HTMLElement>(s)!, m = b.meter;
+  q('.chap').textContent = b.chap ?? ''; q('h2').textContent = b.title ?? '';
+  q('[data-f="later"]').hidden = !film!.playable; q('[data-f="skip"]').hidden = !!b.picks;
+  el.classList.toggle('asking', !!b.picks); el.classList.toggle('silent', !b.text && !b.picks);
+  q('.fbox').innerHTML = `${b.who ? `<div class="who">${b.who.face ?? ''}${b.who.flag ?? ''}<b>${esc(b.who.name)}</b>${b.who.sub ? `<small>${esc(b.who.sub)}</small>` : ''}</div>` : ''}
+    <p class="line" aria-live="polite" aria-label="${esc(b.text)}"><span aria-hidden="true"></span><span class="rest" aria-hidden="true"></span></p>
+    ${m ? `<div class="mood film-mood"><span>${esc(m.label)}</span><i style="--x:${Math.max(0, Math.min(100, m.v))}%"></i><b class="${m.delta ? (m.delta > 0 ? 'good' : 'bad') : ''}">${esc(m.text)}</b></div>` : ''}
+    ${b.hint ? `<div class="whisper">${b.hint.face}<span>${esc(b.hint.text)}</span></div>` : ''}
+    ${b.picks ? `<div class="fpicks">${b.picks.map((p, i) => `<button data-pick="${i}" class="${p.cls ?? ''}" ${p.off ? 'disabled' : ''}>${hooks.icon(p.icon)}<span><b>${esc(p.label)}</b>${p.sub ? `<small>${esc(p.sub)}</small>` : ''}</span></button>`).join('')}</div>` : b.ms ? '' : `<small class="go">${esc(t(matchMedia('(pointer: coarse)').matches ? 'fm_tap' : 'fm_go'))}</small>`}`;
+  type(); if (!el.contains(document.activeElement)) { el.tabIndex = -1; el.focus({ preventScroll: true }); }
+}
+function type(): void {
+  const [a, b] = el.querySelectorAll<HTMLElement>('.line span'); if (!beat || !a) return;
+  a.textContent = beat.text.slice(0, shown); b.textContent = beat.text.slice(shown); el.classList.toggle('typed', shown >= beat.text.length);
+}
+/** Weiter: erst den Text zu Ende zeigen, dann die nächste Einstellung. */
+function advance(): void {
+  if (!film || !beat) return;
+  if (shown < beat.text.length) { shown = beat.text.length; type(); return; }
+  if (!beat.picks) show(film.next());
+}
+function choose(i: number): void {
+  const p = beat?.picks?.[i]; if (!film || !p || p.off) return;
+  const f = film; beat!.picks = undefined; p.go(); if (film === f) show(f.next());
+}
+/** Bis zur nächsten Frage oder zum Schluss springen. */
+function skip(): void {
+  if (!film || beat?.picks) return;
+  for (let i = 0; i < 40; i++) { const b = film.next(); if (!b) return close(); if (b.picks) { show(b); shown = b.text.length; type(); return; } }
+  close();
+}
+function close(): void {
+  film = beat = null; set.clear(); lastEnd = performance.now(); const n = queue.shift();
+  if (n) { playFilm(n); return; }
+  cancelAnimationFrame(raf); raf = 0; el.hidden = true; el.innerHTML = ''; document.body.classList.remove('filming');
+  if (back instanceof HTMLElement && back.isConnected) back.focus({ preventScroll: true });
+  hooks.close();
+}
+function trap(e: KeyboardEvent): void {
+  const l = [...el.querySelectorAll<HTMLButtonElement>('button:not([hidden]):not(:disabled)')]; if (!l.length) return;
+  const i = l.indexOf(document.activeElement as HTMLButtonElement); e.preventDefault(); l[(i + (e.shiftKey ? -1 : 1) + l.length) % l.length].focus();
+}
+function loop(now: number): void {
+  raf = requestAnimationFrame(loop);
+  if (!beat || now - last < 30) return;
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const cv = el.querySelector('canvas')!, w = cv.clientWidth, h = cv.clientHeight, k = Math.min(1.5, window.devicePixelRatio || 1); if (!w || !h) return;
+  if (size !== `${w}x${h}`) { size = `${w}x${h}`; cv.width = Math.round(w * k); cv.height = Math.round(h * k); set.clear(); }
+  if (shown < beat.text.length && now - beatAt > 250) { const was = shown | 0; shown = Math.min(beat.text.length, shown + dt * CPS); if ((shown | 0) !== was) { shown |= 0; if (shown <= was) shown = was + 1; type(); if (beat.talk && shown % 3 === 0) audio.play('voice'); } }
+  const c = cv.getContext('2d')!; set.paint(c, beat.shot, { t: (now - shotAt) / 1000, b: (now - beatAt) / 1000, talk: !!beat.talk && shown < beat.text.length, w, h, k, still: still.matches });
+  const dark = 1 - (now - cut) / CUT_MS; if (dark > 0 && !still.matches) { c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = `rgba(5,9,18,${dark})`; c.fillRect(0, 0, w, h); }
+  if (beat.ms && now - beatAt > beat.ms) show(film!.next());
+}
