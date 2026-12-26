@@ -277,8 +277,9 @@ const icon = (n: keyof typeof ICONS) => {
   return h;
 };
 const esc = (v: unknown) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const fmt = (v: number) => {
-  const a = Math.abs(v);
+const fmt = (v: number): string => {
+  if (v < 0) { const x = fmt(-v); return x === '0' ? x : '−' + x; } // richtiges Minuszeichen, so breit wie das Plus
+  const a = v;
   const loc = lang() === 'de' ? 'de-DE' : 'en-US';
   if (a >= 1e9) return (v / 1e9).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang() === 'de' ? '\u00a0Mrd.' : 'B');
   if (a >= 1e6) return (v / 1e6).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang() === 'de' ? '\u00a0Mio.' : 'M');
@@ -626,8 +627,9 @@ function checkAchievements() {
     achieved.add(id);
     const a = ACHIEVEMENTS.find((x) => x.id === id)!;
     showBulletin({ scene: 'dawn', title: t('a_' + id), text: t('bl_ach', { x: t('ad_' + id) }), flags: medalHtml(id, a.icon, icon(A_ICON[a.icon] as keyof typeof ICONS), true), bad: false });
-    note({ day: s.day, key: 'ev_ach', ids: {}, keys: { a: 'a_' + id }, cls: 'good', pin: true });
   }
+  const some = fresh.length > 1; // mehrere auf einmal: eine Zeile, ein Haken
+  note({ day: s.day, key: some ? 'ev_achs' : 'ev_ach', ids: {}, keys: { a: some ? 'ach:' + fresh.join('|') : 'a_' + fresh[0] }, cls: 'good', pin: true });
   try { localStorage.setItem('meridian.ach', JSON.stringify([...achieved])); } catch { /* egal */ }
   audio.play('triumph');
   render();
@@ -2607,6 +2609,7 @@ function keyText(k: string, gold?: number): string {
   if (k.startsWith('city:')) return cityName(s, Number(k.slice(5)), lang());
   if (k.startsWith('motion:')) { const [, kind, target] = k.split(':'); return motionName(kind, Number(target), name); }
   if (k.startsWith('treaty:')) return treatyLog(winCtx(), k);
+  if (k.startsWith('ach:')) return k.slice(4).split('|').map((x) => t('a_' + x)).join(', ');
   if (k.startsWith('saga:')) { const [, id, opt] = k.split(':'); return s.saga ? sagaPick(winCtx(), id, Number(opt)) : ''; }
   if (k.startsWith('day:')) return fdate(Number(k.slice(4)));
   return /^\d+$/.test(k) ? k : t(k, gold === undefined ? {} : { v: fmt(gold) });
