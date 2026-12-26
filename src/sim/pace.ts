@@ -99,7 +99,7 @@ export const WAR_TALES: readonly string[] = ['span', 'junction', 'cargo', 'veil'
 /** Darf Abenteuer id jetzt beginnen? Sie warten nach einer Frage etwas kürzer als alles andere, sonst sind Karten jedes Mal schneller. Was der
  *  Spieler schon kennt, wartet länger: So kommt zuerst, was er noch nie gesehen hat. Wer von den übrigen zuerst darf, entscheidet das Los. */
 export function adventure(s: GameState, id: string): boolean {
-  if ((s.asked !== undefined && s.day - s.asked < ASK_GAPS[rate(s)] * 0.7) || s.events.some((e) => e.type === 'guest' && e.how === 'start')) return false;
+  if ((s.asked !== undefined && s.day - s.asked < ASK_GAPS[rate(s)] * 0.7) || s.events.some((e) => (e.type === 'guest' || e.type === 'pet') && e.how === 'start')) return false;
   const start = s.wars.reduce((d, w) => (w.a === s.player || w.b === s.player ? Math.min(d, w.start) : d), Infinity), war = start < Infinity, own = war && WAR_TALES.includes(id), last = s.adventure ?? -35, gap = ADV_GAPS[rate(s)];
   const free = s.asked === undefined ? Infinity : s.day - s.asked - ASK_GAPS[rate(s)] * 0.7, from = (own ? Math.max(last + gap * WAR_PACE, start + WAR_EASE) : war ? Math.max(last + gap, start + WAR_BACK) + WAR_BACK : last + gap) + (s.tales?.includes(id) ? ADV_AGAIN * (own ? WAR_PACE : 1) : 0), wait = s.day - from;
   return wait >= 0 && lot(s, id) * (RARE.includes(id) ? RARE_LOT : 1) < LOT_START + LOT_DAY * (own ? wait : Math.min(wait, free) + Math.max(0, wait - free) * LOT_HELD) && !grim(s);

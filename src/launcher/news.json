@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-palasttier",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Dein Palasttier: Katze, Hund oder Gans",
+      "en": "Your palace pet: cat, dog or goose"
+    },
+    "text": {
+      "de": "Vor deiner Tür steht ein Karton, und er wackelt! Nimm eine Katze, einen Hund oder eine Gans auf und gib dem Tier einen Namen. Es klaut die Wurst des Botschafters, schläft auf Verträgen und sitzt bei jeder Sprechstunde mit am Tisch. Wer gut zu ihm ist, wird später sogar gerettet.",
+      "en": "There is a box at your door, and it wobbles! Take in a cat, a dog or a goose and give it a name. It steals the ambassador’s sausages, sleeps on treaties and joins every audience at your desk. Treat it well and it may even save you one day."
+    }
+  },
+  {
     "id": "2026-12-27-stadt",
     "date": "2026-12-27",
     "image": "city",

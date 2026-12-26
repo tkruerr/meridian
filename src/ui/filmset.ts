@@ -52,6 +52,8 @@ import { drawCargo, type CargoShot } from './cargo';
 import { drawCave, type CaveShot } from './cave';
 import { drawFair, type FairShot } from './fair';
 import { drawJunction, type JunctionShot } from './junction';
+import { drawPet, drawPetShot, type PetShot } from './pet';
+import type { PetKind } from '../sim/types';
 import { drawDark, type DarkShot } from './dark';
 import { drawBarter, type BarterShot } from './barter';
 import { drawCup, type CupShot } from './cup';
@@ -119,7 +121,7 @@ export type Shot =
   | { k: 'topic'; kind: string }
   | { k: 'newyear'; own: Land }
   | { k: 'lead'; id?: OmenId }
-  | { k: 'visit'; own: Land; face?: Face; kind: string; mood: number; gifts?: readonly GuestId[]; put?: GuestId }
+  | { k: 'visit'; own: Land; face?: Face; kind: string; mood: number; gifts?: readonly GuestId[]; put?: GuestId; pet?: PetKind }
   | ({ k: 'lineup' } & Lineup)
   | ({ k: 'countdown' } & CountShot)
   | ({ k: 'hunt' } & HuntShot)
@@ -156,6 +158,7 @@ export type Shot =
   | ({ k: 'cave' } & CaveShot)
   | ({ k: 'fair' } & FairShot)
   | ({ k: 'junction' } & JunctionShot)
+  | ({ k: 'pet' } & PetShot)
   | ({ k: 'dark' } & DarkShot)
   | ({ k: 'barter' } & BarterShot)
   | ({ k: 'evening' } & EveningShot)
@@ -376,6 +379,7 @@ export class FilmSet {
       case 'evening': { const w = (t + 1.4) % 4.1; drawEvening(c, s, t, f.b, (q, x, y, k, mood, shut) => at(c, x - 42 * k, y + Math.sin(t * 1.5 + x) * 1.5, k, () => drawBust(c, q.name, q.trait, q.level, { mood, talk: 0, blink: shut ? 1 : w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 }))); break; }
       case 'barter': drawBarter(c, s, t, f.still ? 4 : f.b); break;
       case 'dark': drawDark(c, s, t, f.still ? 4 : f.b); break;
+      case 'pet': drawPetShot(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'junction': drawJunction(c, s, t, f.still && s.what !== 'run' ? 4 : f.b); break;
       case 'fair': drawFair(c, s, t, f.still && s.what !== 'play' ? 4 : f.b); break;
       case 'cave': drawCave(c, s, t, f.still ? 4 : f.b); break;
@@ -817,6 +821,7 @@ export class FilmSet {
     c.fillStyle = grad(c, 408, 560, '#5b3622', '#24140f'); c.fillRect(0, 416, FW, 150); c.fillStyle = '#8a5a35'; c.fillRect(0, 408, FW, 10);
     c.fillStyle = IVORY; poly(c, 430, 440, 548, 440, 566, 476, 420, 476); c.strokeStyle = 'rgba(12,20,35,.35)'; for (let i = 0; i < 3; i++) limb(c, 2, 442, 450 + i * 8, 540 + i * 4, 450 + i * 8);
     blob(c, '#ffe0a0', 316, 386, 120, 0.4); c.strokeStyle = GOLD; limb(c, 5, 316, 440, 316, 392); c.fillStyle = GOLD; c.beginPath(); c.ellipse(316, 442, 26, 6, 0, 0, 7); c.fill(); c.fillStyle = '#2f6b57'; poly(c, 288, 392, 344, 392, 332, 364, 300, 364);
+    if (s.pet) drawPet(c, s.pet, 694, 424, 1.15, t, talk ? 'sit' : t % 9 > 5 ? 'sleep' : 'sit', true); // das Palasttier hört zu
     if (s.gifts) drawGifts(c, s.gifts);
     if (s.put) showGift(c, s.put, span(t, 0.5, 1.1));
   }
