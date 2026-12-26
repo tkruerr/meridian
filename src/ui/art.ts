@@ -37,6 +37,30 @@ function salon(c: Ctx, mood: 0 | 1 | 2): void {
   c.fillStyle = IVORY; poly(c, 42, 62, 44, 60.6, 53, 60.6, 51, 62); poly(c, 81, 62, 79, 60.6, 88, 60.6, 90, 62);
 }
 
+/** Freies Ministeramt: ein leerer Sessel hinter dem Schreibtisch. Wand und Tisch zeigen, worum es geht. */
+function office(c: Ctx, post: 'eco' | 'war' | 'dip'): void {
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, { eco: '#1d3340', war: '#2c2f33', dip: '#26304f' }[post]); g.addColorStop(1, { eco: '#2f4a4a', war: '#4a3f38', dip: '#4a4560' }[post]);
+  c.fillStyle = g; c.fillRect(0, 0, W, H); blob(c, '#ffe2a4', 66, 34, 58, 0.5);
+  c.strokeStyle = GOLD; c.lineWidth = 1.2;
+  if (post === 'eco') { // Kurve nach oben
+    c.fillStyle = IVORY; c.fillRect(6, 12, 36, 28); c.strokeRect(6, 12, 36, 28); c.fillStyle = '#3a7083'; for (let i = 0; i < 5; i++) c.fillRect(10 + i * 6, 36 - 4 - i * 3, 4, 4 + i * 3); c.strokeStyle = '#d9603c'; limb(c, 1.6, 10, 29, 17, 26, 23, 27, 30, 19, 37, 16);
+  } else if (post === 'war') { // Lagekarte mit Pfeil
+    c.fillStyle = '#d8c79c'; c.fillRect(6, 12, 36, 28); c.strokeRect(6, 12, 36, 28); c.fillStyle = '#8f9f6c'; poly(c, 8, 38, 8, 24, 16, 20, 22, 27, 20, 38); c.fillStyle = '#7a8fa0'; poly(c, 40, 14, 40, 32, 32, 30, 28, 20, 32, 14); c.strokeStyle = '#a63a34'; limb(c, 2, 14, 31, 22, 25, 30, 24); c.fillStyle = '#a63a34'; poly(c, 29, 20, 36, 23, 30, 28);
+  } else for (const [x, a, b] of [[14, '#3a628c', IVORY], [30, '#7a2f2a', GOLD]] as const) { // zwei Fahnen
+    c.strokeStyle = GOLD; limb(c, 1.4, x, 8, x, 62); c.fillStyle = a; poly(c, x, 10, x + 13, 13, x + 11, 38, x, 42); c.fillStyle = b; poly(c, x, 19, x + 12.4, 21, x + 11.8, 28, x, 30);
+  }
+  // Fenster mit Mond über der Stadt
+  c.save(); c.beginPath(); c.rect(94, 10, 30, 36); c.clip(); sky(c, DUSK, true, 113, 24, 9); c.fillStyle = INK; for (let i = 0; i < 7; i++) c.fillRect(93 + i * 5, 42 - ((i * 7) % 5) * 2, 4.4, 12); c.restore(); c.strokeStyle = GOLD; c.lineWidth = 1.2; c.strokeRect(94, 10, 30, 36); limb(c, 0.8, 109, 10, 109, 46);
+  // der leere Sessel
+  c.fillStyle = '#4a1f22'; c.beginPath(); c.moveTo(48, 66); c.lineTo(48, 24); c.quadraticCurveTo(66, 8, 84, 24); c.lineTo(84, 66); c.fill(); c.fillStyle = '#8a3a38'; c.beginPath(); c.moveTo(52, 66); c.lineTo(52, 27); c.quadraticCurveTo(66, 14, 80, 27); c.lineTo(80, 66); c.fill();
+  c.fillStyle = '#5f2629'; for (const [x, y] of [[59, 32], [73, 32], [66, 40], [59, 48], [73, 48]]) { c.beginPath(); c.arc(x, y, 1.3, 0, 7); c.fill(); } c.fillStyle = GOLD; c.beginPath(); c.arc(66, 14.6, 2.4, 0, 7); c.fill();
+  c.fillStyle = '#5a3a2a'; c.fillRect(8, 60, 116, 5); c.fillStyle = '#3a241c'; c.fillRect(12, 65, 108, 20); c.fillStyle = GOLD; c.fillRect(8, 64.2, 116, 0.8);
+  c.fillStyle = IVORY; poly(c, 57, 60, 59, 57.4, 75, 57.4, 77, 60); // die Ernennung liegt bereit
+  if (post === 'eco') for (const [x, n] of [[88, 3], [97, 6], [106, 4]] as const) for (let k = 0; k < n; k++) { c.fillStyle = k % 2 ? '#b9862a' : GOLD; c.fillRect(x, 58 - k * 2.2, 8, 2.2); }
+  else if (post === 'war') { c.fillStyle = '#46583e'; c.beginPath(); c.ellipse(100, 56, 11, 9, 0, Math.PI, 0); c.fill(); c.fillStyle = '#36452f'; c.fillRect(87, 55.4, 26, 2.6); c.fillStyle = GOLD; c.beginPath(); c.arc(100, 51.6, 1.8, 0, 7); c.fill(); }
+  else { c.strokeStyle = GOLD; c.lineWidth = 1.4; c.beginPath(); c.arc(100, 47, 10.4, -0.9, 2.2); c.stroke(); limb(c, 1.6, 100, 57, 100, 60); limb(c, 2, 94, 60, 106, 60); c.fillStyle = '#3a7083'; c.beginPath(); c.arc(100, 47, 8.6, 0, 7); c.fill(); c.fillStyle = '#8fae7a'; poly(c, 95, 42, 101, 40, 103, 45, 98, 49); poly(c, 101, 50, 106, 48, 104, 53); }
+}
+
 /** Münzstapel vor dem Schatzamt: je höher die Steuern, desto höher die Stapel. */
 function coins(c: Ctx, s: Sky, heights: number[]): void {
   sky(c, s, true, 66, 60, 24);
@@ -114,6 +138,47 @@ const ART: Record<string, (c: Ctx) => void> = {
     sky(c, DUSK, true, 92, 40, 24); ground(c, 74); at(c, 92, 80, 0.8, () => soldier(c, INK, 0, 0)); c.fillStyle = '#c0392b'; poly(c, 26, 0, 38, 0, 48, 36, 40, 38); c.fillStyle = '#8f2a22'; poly(c, 58, 0, 46, 0, 36, 36, 44, 38); c.fillStyle = IVORY; poly(c, 30.6, 0, 33.4, 0, 43.6, 37, 41.6, 37.5); poly(c, 53.4, 0, 50.6, 0, 40.4, 37, 42.4, 37.5);
     blob(c, '#ffe7b0', 42, 56, 30, 0.8); c.fillStyle = '#c99a2c'; const st: number[] = []; for (let i = 0; i < 16; i++) { const w = i * Math.PI / 8 - Math.PI / 2, r = i % 2 ? 13.6 : 20; st.push(42 + Math.cos(w) * r, 56 + Math.sin(w) * r); } poly(c, ...st); c.fillStyle = GOLD; c.beginPath(); c.arc(42, 56, 12, 0, 7); c.fill(); c.fillStyle = '#fff1c4'; const s5: number[] = []; for (let i = 0; i < 10; i++) { const w = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 3.6 : 8.8; s5.push(42 + Math.cos(w) * r, 56 + Math.sin(w) * r); } poly(c, ...s5);
   },
+  // Junge Gründer: Licht in der Garage, zwei Tüftler vor ihrer Maschine
+  garage(c) {
+    sky(c, ['#0f1a33', '#2b3560', '#6a5a7c'], false); stars(c); c.fillStyle = '#cfd8e6'; c.beginPath(); c.arc(16, 15, 6, 0, 7); c.fill(); ground(c, 74, '#151d2e');
+    c.fillStyle = '#54362f'; c.fillRect(24, 26, 92, 50); c.fillStyle = '#3a2420'; poly(c, 18, 28, 70, 4, 122, 28); c.fillStyle = '#ffdf9a'; c.fillRect(34, 32, 72, 44); c.fillStyle = '#f3c877'; c.fillRect(34, 60, 72, 16); c.fillStyle = '#8b97aa'; for (let i = 0; i < 3; i++) c.fillRect(34, 30 + i * 2.4, 72, 1.6);
+    c.fillStyle = 'rgba(255,223,154,.22)'; poly(c, 34, 76, 106, 76, 124, 88, 16, 88);
+    c.fillStyle = '#7a4a2c'; c.fillRect(52, 62, 40, 3); c.fillRect(55, 65, 2.4, 11); c.fillRect(87, 65, 2.4, 11);
+    c.fillStyle = '#3a628c'; c.fillRect(60, 50, 18, 12); c.fillStyle = '#cfe3ee'; c.beginPath(); c.arc(69, 44, 7, 0, 7); c.fill(); c.fillStyle = '#5cc6b0'; c.beginPath(); c.arc(69, 45.5, 4.6, 0, 7); c.fill(); c.strokeStyle = GOLD; limb(c, 1.4, 78, 54, 84, 54, 84, 42); c.fillStyle = '#ee5a3c'; c.beginPath(); c.arc(84, 40.6, 2.2, 0, 7); c.fill(); c.fillStyle = GOLD; for (const x of [63, 67, 71]) c.fillRect(x, 55, 2.4, 2.4);
+    for (const [dx, dy] of [[-9, -6], [0, -11], [9, -6]]) { c.strokeStyle = '#fff6d8'; limb(c, 1.2, 69 + dx, 44 + dy, 69 + dx * 1.5, 44 + dy * 1.5); }
+    for (const [x, d] of [[45, 1], [98, -1]] as const) { c.fillStyle = c.strokeStyle = INK; c.beginPath(); c.arc(x, 43, 4.6, 0, 7); c.fill(); poly(c, x - 5, 78, x - 5, 50, x, 47.6, x + 5, 50, x + 5, 78); limb(c, 2.8, x + d * 3, 52, x + d * 9, 57, x + d * 13, 53); }
+    c.fillStyle = INK; poly(c, 96, 40, 104, 36, 103, 45, 100, 46);
+  },
+  // Die geteilte Stadt blüht auf: Marktstände beiderseits der alten Grenze, dazwischen Wimpel
+  market(c) {
+    sky(c, ['#3a6a8c', '#9cc0bd', '#f6e4b4'], true, 66, 34, 18); c.fillStyle = '#6f6a72'; for (const [x, w, h] of [[2, 18, 30], [20, 14, 22], [98, 16, 24], [114, 18, 34]] as const) { c.fillRect(x, 62 - h, w, h); poly(c, x - 1, 62 - h, x + w / 2, 54 - h, x + w + 1, 62 - h); } c.fillStyle = '#ffdf9a'; for (const [x, y] of [[7, 40], [13, 40], [25, 46], [104, 44], [119, 36], [125, 36], [119, 46]]) c.fillRect(x, y, 3, 5);
+    ground(c, 66, '#6a4c3a'); c.strokeStyle = INK; c.lineWidth = 0.8; c.beginPath(); c.moveTo(14, 28); c.quadraticCurveTo(66, 48, 118, 24); c.stroke(); for (let i = 0; i < 11; i++) { const f = (i + 0.5) / 11, x = 14 + 104 * f, y = 28 * (1 - f) * (1 - f) + 96 * f * (1 - f) + 24 * f * f; c.fillStyle = [GOLD, '#ee5a3c', '#3a7083', IVORY][i % 4]; poly(c, x - 3, y, x + 3, y, x, y + 6.5); }
+    for (const [x, col] of [[12, '#3a7083'], [84, '#a63a34']] as const) { c.fillStyle = '#4a2f22'; c.fillRect(x + 2, 50, 2, 26); c.fillRect(x + 32, 50, 2, 26); c.fillRect(x, 65, 36, 11); for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? IVORY : col; poly(c, x + 3 + i * 5, 44, x + 8 + i * 5, 44, x + 6 + i * 6, 53, x + i * 6, 53); } for (let i = 0; i < 6; i++) { c.fillStyle = ['#ee5a3c', GOLD, '#6f9a6c'][i % 3]; c.beginPath(); c.arc(x + 5 + i * 5.2, 63.4, 2.7, 0, 7); c.fill(); } }
+    c.fillStyle = c.strokeStyle = INK; for (const [x, d] of [[59, 1], [73, -1]] as const) { c.beginPath(); c.arc(x, 51, 4.4, 0, 7); c.fill(); poly(c, x - 5, 82, x - 4.6, 58, x, 55.4, x + 4.6, 58, x + 5, 82); limb(c, 2.8, x + d * 3, 59, x + d * 7, 65); } c.fillStyle = IVORY; c.beginPath(); c.arc(66, 65, 2.2, 0, 7); c.fill();
+  },
+  // Risse im Brückenpfeiler, ein Prüfer leuchtet sie an
+  cracks(c) {
+    sky(c, ['#2a3c55', '#7c7f8c', '#e6c79a'], true, 22, 36, 15); water(c, 66, '#5a7f8e', '#1b3449'); c.fillStyle = '#4d5666'; c.fillRect(0, 10, W, 9); c.fillStyle = '#6b7484'; c.fillRect(0, 8, W, 3); c.fillStyle = '#39414f'; c.fillRect(8, 19, 12, 52); c.fillStyle = '#a3a8ae'; poly(c, 60, 19, 104, 19, 100, 78, 64, 78); c.fillStyle = '#848a93'; poly(c, 90, 19, 104, 19, 100, 78, 88, 78);
+    blob(c, '#fff0b8', 76, 44, 20, 0.75); c.strokeStyle = '#1a202b'; limb(c, 2, 74, 19, 78, 30, 72, 40, 80, 50, 75, 61, 79, 78); limb(c, 1.3, 78, 30, 87, 35, 92, 33); limb(c, 1.3, 72, 40, 66, 45); limb(c, 1.3, 80, 50, 89, 56, 90, 64); limb(c, 1, 75, 61, 68, 67); c.fillStyle = '#a3a8ae'; for (const [x, y] of [[70, 80], [84, 82], [77, 79]]) poly(c, x, y, x + 5, y - 2, x + 6, y + 2, x + 1, y + 3);
+    c.fillStyle = '#5a3a2a'; poly(c, 18, 72, 60, 72, 54, 82, 24, 82); c.fillStyle = c.strokeStyle = INK; poly(c, 32, 74, 32, 54, 36, 51, 42, 51, 45, 55, 45, 74); c.beginPath(); c.arc(39, 46.4, 4.6, 0, 7); c.fill(); limb(c, 3, 43, 55, 50, 53, 55, 50); c.fillStyle = GOLD; c.beginPath(); c.arc(39, 45, 5.4, Math.PI, 0); c.fill(); c.fillRect(33, 44.6, 13, 1.6); c.fillStyle = 'rgba(255,240,184,.4)'; poly(c, 56, 49, 72, 34, 80, 56);
+  },
+  // Unfall im Labor: zerbrochener Kolben, grüner Dunst kriecht zur Tür
+  labspill(c) {
+    sky(c, ['#0c1626', '#16283a', '#1f3b42'], false); c.fillStyle = '#22384c'; c.fillRect(92, 14, 28, 58); c.fillStyle = '#ffdf9a'; c.fillRect(98, 20, 16, 12); c.fillStyle = '#ee5a3c'; c.beginPath(); c.arc(106, 8, 3.4, 0, 7); c.fill(); blob(c, '#ff5a3c', 106, 8, 18, 0.5); c.fillStyle = '#0a121e'; c.fillRect(0, 72, W, 14);
+    c.fillStyle = '#31495e'; c.fillRect(8, 16, 60, 2.4); for (const [x, col] of [[14, '#3a628c'], [28, GOLD], [42, '#a63a34'], [56, '#3a628c']] as const) { c.fillStyle = 'rgba(207,227,238,.5)'; c.fillRect(x - 1.4, 4, 2.8, 5); c.beginPath(); c.arc(x, 11.5, 4.6, 0, 7); c.fill(); c.fillStyle = col; c.beginPath(); c.arc(x, 11.5, 3.6, 0, Math.PI); c.fill(); }
+    c.fillStyle = '#4b6076'; c.fillRect(6, 46, 62, 4); c.fillRect(10, 50, 3, 22); c.fillRect(61, 50, 3, 22); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 11; i++) blob(c, '#58d06a', 46 + i * 6.6, 70 - ((i * 5) % 4) * 3, 13 + (i % 3) * 3, 0.32); blob(c, '#8df08a', 56, 48, 22, 0.55); c.globalCompositeOperation = 'source-over';
+    c.fillStyle = '#7fe07a'; c.beginPath(); c.ellipse(56, 47, 12, 2.4, 0, 0, 7); c.fill(); c.fillRect(64, 47, 2.6, 16); c.beginPath(); c.ellipse(66, 74, 17, 3.2, 0, 0, 7); c.fill();
+    c.fillStyle = 'rgba(225,240,248,.85)'; c.beginPath(); c.moveTo(38, 46); c.lineTo(36, 36); c.lineTo(41, 40); c.lineTo(44, 33); c.lineTo(48, 41); c.lineTo(53, 37); c.lineTo(52, 46); c.fill(); poly(c, 60, 72, 66, 68, 68, 73); poly(c, 74, 74, 77, 69, 81, 74); c.fillStyle = '#58d06a'; poly(c, 38, 46, 37.4, 42.6, 52, 42.6, 52, 46);
+    c.strokeStyle = INK; c.lineWidth = 2; c.fillStyle = GOLD; c.beginPath(); c.moveTo(22, 24); c.lineTo(33, 43); c.lineTo(11, 43); c.closePath(); c.fill(); c.fillStyle = INK; c.fillRect(20.9, 30, 2.4, 7); c.fillRect(20.9, 38.6, 2.4, 2.4);
+  },
+  // Wem gehört das Gold? Geborgene Truhe an Deck, zwei greifen danach, einer hält die Urkunde hoch
+  claim(c) {
+    sky(c, SEA, true, 66, 30, 20); water(c, 50, '#5f8f9f', '#16324a'); c.fillStyle = '#6a452e'; c.fillRect(0, 68, W, 18); c.fillStyle = '#4a2f20'; for (let i = 0; i < 4; i++) c.fillRect(0, 71 + i * 4, W, 0.8);
+    blob(c, '#ffe08a', 66, 50, 26, 0.75); c.fillStyle = '#4a2c1c'; poly(c, 48, 48, 50, 34, 82, 34, 84, 48); c.fillStyle = GOLD; for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(51 + i * 3.8, 51 - ((i * 5) % 3) * 1.6, 3.2, 0, 7); c.fill(); } c.fillStyle = '#7a4a2c'; c.fillRect(46, 53, 40, 19); c.fillStyle = '#c99a2c'; c.fillRect(46, 53, 40, 2.2); c.fillRect(50, 53, 3, 19); c.fillRect(79, 53, 3, 19); c.fillRect(63, 56, 6, 6); c.fillStyle = '#7fae8a'; poly(c, 46, 72, 48, 64, 51, 72);
+    for (const [x, d, col] of [[26, 1, '#3a628c'], [106, -1, '#7a2f2a']] as const) { c.fillStyle = c.strokeStyle = INK; c.beginPath(); c.arc(x, 34, 5.2, 0, 7); c.fill(); poly(c, x - 7, 84, x - 6, 44, x, 40, x + 6, 44, x + 7, 84); limb(c, 3.4, x + d * 4, 46, x + d * 13, 53, x + d * 20, 51); c.fillStyle = col; c.fillRect(x - 6, 29, 12, 3.4); poly(c, x - 6, 44, x + 6, 44, x + d * -5, 62); }
+    c.strokeStyle = INK; limb(c, 3.2, 110, 46, 117, 38, 116, 28); c.fillStyle = IVORY; c.fillRect(107, 12, 18, 16); c.fillStyle = '#9a8a6a'; for (let i = 0; i < 3; i++) c.fillRect(110, 15.4 + i * 3, 12, 1); c.fillStyle = '#a63a34'; c.beginPath(); c.arc(120, 25, 2.2, 0, 7); c.fill();
+  },
+  officeEco: (c) => office(c, 'eco'), officeWar: (c) => office(c, 'war'), officeDip: (c) => office(c, 'dip'),
   // Preisverleihung: Urkunde, Lorbeer und Pult im Licht
   laurel(c) {
     sky(c, ['#141a33', '#3a2f55', '#7a4f5c'], false); c.fillStyle = 'rgba(255,231,176,.16)'; poly(c, 40, 0, 56, 0, 96, 86, 20, 86); poly(c, 92, 0, 78, 0, 40, 86, 112, 86); blob(c, '#ffe7b0', 66, 40, 42, 0.75); c.strokeStyle = '#4d7f62'; for (const f of [-1, 1]) { c.lineWidth = 2; c.beginPath(); c.arc(66, 36, 27, f > 0 ? -1.1 : Math.PI + 1.1, f > 0 ? 1.45 : Math.PI - 1.45, f < 0); c.stroke(); for (let i = 0; i < 9; i++) { const w = -1.05 + i * 0.29, x = 66 + f * Math.cos(w) * 27, y = 36 + Math.sin(w) * 27; c.fillStyle = i % 2 ? '#79a86f' : '#5c9163'; at(c, x, y, 1, () => { c.rotate(f * (w + 0.5)); c.beginPath(); c.ellipse(f * 3, -2.4, 6, 2.3, f * -0.6, 0, 7); c.fill(); c.beginPath(); c.ellipse(f * -3, -2.4, 6, 2.3, f * 0.6, 0, 7); c.fill(); }); } }
@@ -768,16 +833,16 @@ const TOPIC: Record<string, string> = {
   order_open: 'worldmap', order_war: 'allies', order_pact: 'roundtable', order_gold: 'goldport',
   space0: 'telescope', space1: 'orbit', space2: 'station', space3: 'moon', spacePad: 'launchpad', spaceWreck: 'farewell', firm: 'firm', firmBid: 'shake', firmSlump: 'crash', vote: 'ballot', convoy: 'sail', bubble: 'bourse', slump: 'crash', wedge: 'split',
   call: 'barracks', dry: 'broke', coup: 'barracks', coupNight: 'putsch', upset: 'riot', upsetWon: 'palace', golden: 'golden', polar: 'polar', polarFlag: 'polarFlag', ring: 'salon1', frost: 'frost', found: 'skycity', beach: 'fleet', road: 'train', wall: 'fort', base: 'barracks', strait: 'canal', tariff: 'tariff', stamp: 'stamp', smuggle: 'smuggle', blockade: 'blockade',
-  cold0: 'cold0', cold1: 'cold1', cold2: 'cold2', summit0: 'salon0', summit1: 'salon1', summit2: 'salon2', patron: 'patron', woo: 'woo', invite: 'invite', agent: 'agent', clash: 'clash', plot: 'plot', need: 'need', cab_eco: 'gold', cab_war: 'barracks', cab_dip: 'summit', cab_affair: 'headline',
+  cold0: 'cold0', cold1: 'cold1', cold2: 'cold2', summit0: 'salon0', summit1: 'salon1', summit2: 'salon2', patron: 'patron', woo: 'woo', invite: 'invite', agent: 'agent', clash: 'clash', plot: 'plot', need: 'need', cab_eco: 'officeEco', cab_war: 'officeWar', cab_dip: 'officeDip', cab_affair: 'headline',
   of_alliance: 'summit', of_peace: 'memorial', of_vassal: 'tank', of_tribute: 'gold', of_ultimatum: 'warplan', government: 'trek', sd_border: 'standoff', loom: 'loom', sd_market: 'port', sd_sphere: 'chess', yearend: 'newyear', we_pirates: 'pirate', we_plague: 'plague', af_won: 'triumph', af_lost: 'fallen', af_draw: 'memorial',
   fg_inf: 'inf', fg_art: 'art', fg_tank: 'tank', fg_fleet: 'fleet',
-  harvest: 'farm', refugees: 'trek', festival: 'stadium', reform: 'draftreg', incident: 'inf', trade: 'shake', strike: 'picket', scandal: 'bribe', quake: 'quake', startup: 'lab', brain: 'university', oilfind: 'oil',
+  harvest: 'farm', refugees: 'trek', festival: 'stadium', reform: 'draftreg', incident: 'inf', trade: 'shake', strike: 'picket', scandal: 'bribe', quake: 'quake', startup: 'garage', brain: 'university', oilfind: 'oil',
   olympics: 'torch', press: 'paper', veterans: 'homecoming', arms: 'missile', border: 'mtn', spyCaught: 'jail', fishing: 'trawler', dam: 'dam', student: 'university', hacker: 'hacker', robots: 'robot', reactor: 'reactor',
   satcrash: 'telescope', hero: 'medal', deserters: 'trek', peaceMarch: 'march', farm: 'farm', museum: 'relic', volunteers: 'barracks', lottery: 'lotto',
   signal: 'telescope', signalReal: 'telescope', signalOven: 'oven', signalLeak: 'headline', kingpin: 'kingpin', kingpinTrial: 'court', kingpinBook: 'headline', pill: 'pill', pillGood: 'university', pillSick: 'plague', pillProof: 'lab', cup: 'trophy', cupFinal: 'penalty', cupEmpty: 'stadium',
   orator: 'speaker', oratorCrowd: 'speaker', oratorMinister: 'summit', oratorMartyr: 'memorial', mine: 'shaft', mineRich: 'shaft', mineCollapse: 'quake', mineFirm: 'factory', exile: 'trek', exilePlan: 'spy', exileCrown: 'crown', exileFail: 'spy', exileThanks: 'gold',
-  lab: 'lab', labBreak: 'lab', labLeak: 'lab', labTruth: 'headline', marshal: 'marshal', marshalCoup: 'tank', marshalMemoir: 'barracks', town: 'wall', townTunnel: 'wall', townUnion: 'port',
-  emptyVault: 'vault', fullVault: 'gold', nightRiots: 'riot', goldenYears: 'stadium', schoolbook: 'school', governor: 'chess', hotline: 'standoff', railLink: 'train', poorNeighbour: 'farm', portSale: 'port', smugglers: 'smuggle', laureate: 'laurel', smog: 'factory', manoeuvre: 'tank', falseAlarm: 'missile', fieldPost: 'letters', oldBarracks: 'barracks', hostSummit: 'summit', taxHaven: 'boxes', bridge: 'bridge', bridgeOpen: 'bridge', bridgeCracks: 'quake', wreck: 'wreck', wreckGold: 'wreck', wreckClaim: 'standoff', youth: 'youth', youthVote: 'youth', youthStrike: 'picket',
+  lab: 'lab', labBreak: 'lab', labLeak: 'labspill', labTruth: 'headline', marshal: 'marshal', marshalCoup: 'tank', marshalMemoir: 'barracks', town: 'wall', townTunnel: 'wall', townUnion: 'market',
+  emptyVault: 'vault', fullVault: 'gold', nightRiots: 'riot', goldenYears: 'stadium', schoolbook: 'school', governor: 'chess', hotline: 'standoff', railLink: 'train', poorNeighbour: 'farm', portSale: 'port', smugglers: 'smuggle', laureate: 'laurel', smog: 'factory', manoeuvre: 'tank', falseAlarm: 'missile', fieldPost: 'letters', oldBarracks: 'barracks', hostSummit: 'summit', taxHaven: 'boxes', bridge: 'bridge', bridgeOpen: 'bridge', bridgeCracks: 'cracks', wreck: 'wreck', wreckGold: 'wreck', wreckClaim: 'claim', youth: 'youth', youthVote: 'youth', youthStrike: 'picket',
 };
 
 const cache = new Map<string, string>();
@@ -820,7 +885,7 @@ export const topicHtml = (kind: string): string => (TOPIC[kind] ? wideArt(TOPIC[
 /** Zeichner und Maße des Bildes zu einer Entscheidung, für die Zwischensequenz. */
 export const topicArt = (kind: string): { w: number; h: number; draw: (c: Ctx) => void } | null => { const id = (TOPIC[kind] ?? '') in ART ? TOPIC[kind] : kind; return id in ART ? { w: W, h: H, draw: ART[id] } : null; };
 /** Blickhöhe im flachen Streifen (0 oben, 100 unten) für Bilder, deren Hauptsache nicht in der Mitte liegt. */
-const FOCUS: Record<string, number> = { palace: 34, worldmap: 40, allies: 42, roundtable: 62, goldport: 60, sail: 80, bourse: 72, crash: 40, split: 48, march: 36, torch: 0, trophy: 30, marshal: 40, medal: 78, laurel: 34, shake: 80, homecoming: 58, speaker: 36, riot: 66, picket: 50, vault: 74, bribe: 40, lotto: 58, boxes: 34, relic: 44, youth: 62, taxlow: 92, taxmid: 92, taxhigh: 88, draftpro: 62, draftreg: 66, draftall: 62, kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 14, mtn: 24, triumph: 32, headline: 22, crowd: 38, need: 40, agent: 44, plot: 50, fort: 42, barracks: 36, inf: 48, lab: 40,
+const FOCUS: Record<string, number> = { garage: 66, market: 72, cracks: 62, labspill: 50, claim: 40, officeEco: 42, officeWar: 42, officeDip: 42, palace: 34, worldmap: 40, allies: 42, roundtable: 62, goldport: 60, sail: 80, bourse: 72, crash: 40, split: 48, march: 36, torch: 0, trophy: 30, marshal: 40, medal: 78, laurel: 34, shake: 80, homecoming: 58, speaker: 36, riot: 66, picket: 50, vault: 74, bribe: 40, lotto: 58, boxes: 34, relic: 44, youth: 62, taxlow: 92, taxmid: 92, taxhigh: 88, draftpro: 62, draftreg: 66, draftall: 62, kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 14, mtn: 24, triumph: 32, headline: 22, crowd: 38, need: 40, agent: 44, plot: 50, fort: 42, barracks: 36, inf: 48, lab: 40,
   canal: 82, polar: 74, polarFlag: 70, frost: 68, farewell: 92, launchpad: 42, orbit: 45, firm: 62, ballot: 46, telescope: 40, stadium: 54, memorial: 24, spy: 34, oil: 44, chess: 38, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, loom: 62, tariff: 62, stamp: 88, smuggle: 88, blockade: 78, cold0: 26, cold1: 48, cold2: 34, trawler: 54, merc: 34, nuke: 26, exo: 12, brain: 34, wind: 38, putsch: 52, crown: 26, health: 44, drone: 36, quake: 74, safe: 42, skycity: 50, seedvault: 40, summit: 52, air: 48, fusion: 50, airbase: 46, fallen: 48 };
 /** Dasselbe breite Bild nach Bildnamen, etwa für Weltwunder. */
 export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt="" data-art="${id}"${focus(id)} src="${make(id + '+', W, H, 5, ART[id], true)}">` : '');
