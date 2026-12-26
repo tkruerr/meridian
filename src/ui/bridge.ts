@@ -8,6 +8,8 @@ export const POLAR_FILM = 17; // Platz in FILMS (main.ts)
 export interface BridgeShot { path: readonly number[]; steps: readonly number[]; what: 'look' | 'ask' | 'step' | 'fall' | 'over' }
 const INK = '#0b1220', ROW = [{ y: 346, k: 1 }, { y: 291, k: 0.8 }, { y: 246, k: 0.64 }, { y: 210, k: 0.51 }];
 const spot = (row: number, lane: number): [number, number, number] => { const r = ROW[row]; return [500 + (lane - 1) * 122 * r.k, r.y, r.k]; };
+/** Fläche einer Eisplatte im Bild, zum Antippen. */
+export const plateSpot = (row: number, lane: number): [number, number, number, number] => { const [x, y, k] = spot(row, lane); return [x - 58 * k, y - 26 * k, 116 * k, 66 * k]; };
 export const LOOK_S = 0.75; // so lange leuchtet jede Platte, bevor die nächste dran ist
 
 function hiker(c: Ctx, x: number, t: number, i: number, walk: number, coat: string): void {

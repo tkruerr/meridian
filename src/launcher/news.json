@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-tippen",
+    "date": "2026-12-26",
+    "image": "ice",
+    "title": {
+      "de": "Tipp direkt ins Bild",
+      "en": "Tap right into the picture"
+    },
+    "text": {
+      "de": "In den Abenteuern kannst du jetzt direkt auf das tippen, was du meinst: Eisplatten, Ziffern am Tresor, Fahrrinnen und Verdächtige. Kurz leuchtende Rahmen zeigen dir, wo. Die Knöpfe darunter gibt es weiterhin.",
+      "en": "In the adventures you can now tap directly on what you mean: ice plates, numbers on the safe, lanes and suspects. Frames light up briefly to show you where. The buttons below are still there."
+    }
+  },
+  {
     "id": "2026-12-26-strom",
     "date": "2026-12-26",
     "image": "city",
