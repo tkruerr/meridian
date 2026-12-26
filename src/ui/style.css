@@ -1213,3 +1213,6 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 .winbody p+.cold{margin-top:12px}
 .raise.lands b{white-space:normal;line-height:1.12;text-wrap:balance;max-height:2.3em}
 .raise.lands .flag{top:5px}
+@media (min-width:641px) and (max-width:1000px){body:not([data-coach]):has(.win,.saves) .right{visibility:hidden}} /* Fenster und Tafeln reichen hier über die rechte Leiste */
+@media (min-width:1001px) and (max-width:1240px){body:not([data-coach]):has(.saves) .right{visibility:hidden}}
+@media (max-height:500px){.helpbox article .topic{height:84px;object-fit:cover}}
