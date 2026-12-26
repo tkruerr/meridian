@@ -430,6 +430,7 @@ export type GameEvent =
   | { type: 'frost'; how: 'ask' | 'pick' | 'start' | 'won' | 'over'; id?: FrostPick; own?: number; foe?: number }
   | { type: 'found'; how: 'new' | 'grown' | 'done' | 'charter' | 'seat'; city: number }
   | { type: 'wall'; how: 'start' | 'done' | 'drop' | 'broken'; foe: number; id?: WallWork }
+  | { type: 'corridor'; host: number } // eingeschlossene Truppen des Spielers dürfen durchziehen (corridor.ts)
   | { type: 'base'; how: 'rent' | 'ready' | 'left' | 'out' | 'lost'; city: number; host: number }
   | { type: 'strait'; how: 'got' | 'lost' | 'taken' | 'shut' | 'open'; id: StraitId; by: number }
   | { type: 'mate'; how: 'ask' | 'join' | 'off' | 'none' | 'due' | 'paid' | 'lied'; c: number; foe: number }
@@ -597,6 +598,7 @@ export interface GameState {
   foundNext?: number;
   seatNext?: number; // vorher kein weiterer Umzug der Hauptstadt
   walls?: Wall[]; // Grenzbefestigungen des Spielers (wall.ts)
+  transit?: number[]; // Wegerecht für Eingeschlossene, a * Länder + b (corridor.ts)
   bases?: { city: number; host: number; ready: number }[]; // Stützpunkte im Ausland (base.ts)
   scheme?: { foe: number; since: number; done: PrepId[]; doing?: { id: PrepId; until: number; sus: number }; sus: number; out?: number; hit?: number; bought?: number }; // geheimer Kriegsplan (warplan.ts)
   schemeNext?: number;

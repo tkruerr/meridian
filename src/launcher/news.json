@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-eingeschlossen",
+    "date": "2026-12-26",
+    "image": "land",
+    "title": {
+      "de": "Eingeschlossene Armeen kommen wieder frei",
+      "en": "Enclosed armies can get out again"
+    },
+    "text": {
+      "de": "Lag deine Hauptstadt nach einem Frieden mitten in fremdem Gebiet, saßen dort alle Armeen fest, auch die neu aufgestellten. Jetzt lassen die Nachbarn eingeschlossene Truppen durchziehen, und du bekommst eine Meldung. Armeen auf Automatik kehren nach einem Krieg in der Ferne außerdem von allein heim. Das freie Geleit gilt auch für alle anderen Länder und in deinem laufenden Spiel.",
+      "en": "If a peace left your capital surrounded by foreign land, every army there was stuck, including new ones. Neighbours now let enclosed troops march through, and you get a message. Armies on automatic also return home by themselves after a distant war. Safe passage also applies to all other countries and to your current game."
+    }
+  },
+  {
     "id": "2026-12-26-zwischensequenzen",
     "date": "2026-12-26",
     "image": "parade",

@@ -189,6 +189,21 @@ function standingStep(s: GameState, p: number, enemies: number[]): void {
   commandArmies(s, p, enemies, MASTER, (a) => list.has(a), mode === 'attack' ? undefined : HOME);
   for (const a of list) if (a.next >= 0 || a.path.length) a.led = true; else delete a.led;
 }
+/**
+ * Frieden: Armeen des Spielers, die selbst gehandelt haben, kommen aus fremdem Land und vom Meer zurück, wie bei den Bots.
+ * Sonst stünden sie beim nächsten Krieg noch auf der anderen Seite der Welt. Wer im Gastland eines Stützpunkts steht, bleibt.
+ */
+function homeStep(s: GameState, p: number): void {
+  const cap = s.countries[p].capital;
+  if (s.owner[cap] !== p) return;
+  let paths = 0;
+  for (const a of s.armies) {
+    const o = s.owner[a.cell];
+    if (a.owner !== p || !(a.auto || a.led) || isFleet(a) || o === p || a.next >= 0 || a.path.length || s.bases?.some((b) => b.host === o)) continue;
+    if (!orderMove(s, a, cap, 20000)) teleportHome(s, a);
+    if (++paths >= MAX_PATHS_PER_COUNTRY) return;
+  }
+}
 /** Wie viele Armeen gerade ohne Befehl des Spielers handeln. */
 export const ledArmies = (s: GameState): number => s.armies.reduce((n, a) => n + (a.owner === s.player && a.led ? 1 : 0), 0);
 
@@ -200,6 +215,7 @@ export function autoStep(s: GameState): void {
   const p = s.player;
   if (p < 0 || !s.countries[p].alive || (s.day + p) % AI_PERIOD % 2) return;
   const enemies = enemiesOf(s, p);
+  if (s.cities && !enemies.length) homeStep(s, p);
   standingStep(s, p, enemies);
   for (const a of s.armies) if (a.ownStance && a.owner === p && (!a.auto || !enemies.length)) { delete a.stance; delete a.ownStance; }
   if (enemies.length === 0) return;
