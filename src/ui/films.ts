@@ -95,6 +95,8 @@ import { PANCAKE_BEST, PANCAKE_ROUNDS, PANCAKE_STAB, pancakeDone, pancakeFlip, p
 import { pancakeSpot, type PancakeShot } from './pancake';
 import { HEIST_CROWD, HEIST_LOOKS, HEIST_PLACES, HEIST_SPOTS, HEIST_STAB, HEIST_TRIES, heistCrowd, heistFits, heistHeat, heistOpen, heistSpot, heistThief } from '../sim/heist';
 import { heistCell, heistMan, type HeistShot } from './heist';
+import { PENPAL_STAB, penpalCost, penpalOpen, penpalScore } from '../sim/penpal';
+import type { PenpalShot } from './penpal';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1157,6 +1159,32 @@ function* albumBeat(o: Studio, id: AlbumId): Script {
   const s = o.s(), full = albumFull(s), have = full ? [...ALBUM_IDS] : albumHave(s); if (!o.win || !have.includes(id)) return;
   yield { shot: { k: 'album', have, fresh: id, full, own: land(s, s.player), foe: land(s, s.stats[s.player].neighbors[0] ?? s.player) }, chap: t('ja_place', { date: o.date() }), text: full ? t('ja_full', { a: ALBUM_STAB }) : t(have.length === 1 ? 'ja_first' : have.length === 3 ? 'ja_three' : 'ja_two', { d: Math.round(ALBUM_DAYS / 30) }), sound: full ? 'triumph' : 'flash' };
 }
+// ---------- Briefe von der Front ----------
+export const penpalFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.penpal; if (!x || !penpalOpen(s)) return;
+  const own = `rgb(${land(s, s.player).color.join()})`, who: Beat['who'] = { name: x.name, sub: t('fpo_who') };
+  while (s.penpal === x && x.open) {
+    const kind = x.open, last = x.gave.at(-1), chap = t(kind === 'home' ? 'fpo_station' : 'fpo_place', { date: o.date() }), shot = (what: PenpalShot['what'], pick?: number): Shot => ({ k: 'penpal', what, kind, own, pick, gave: [...x.gave], n: what === 'home' ? pick : undefined }), say = t('fpo_q_' + kind);
+    if (!last) yield { shot: shot('camp'), chap, title: t('fpo_t', { n: x.name }), text: t('fpo_in', { n: x.name }), sound: fresh ? 'notify' : undefined };
+    else if (kind !== 'home') yield { shot: shot('camp'), chap, who, talk: true, text: t(`fpo_re_${last.kind}${last.pick}`), sound: 'notify' };
+    if (s.penpal !== x) return;
+    if (kind === 'home') {
+      const n = penpalScore(x.gave); let ok = false;
+      yield { shot: shot('home'), chap, title: t('fpo_t_home', { n: x.name }), text: t('fpo_home', { n: x.name }), sound: 'cheer', ms: 6500 };
+      yield { shot: shot('home', 1), chap, who, talk: true, text: say };
+      if (s.penpal !== x) return;
+      yield { shot: shot('home', 1), chap, text: t('fpo_r' + n, { n: x.name, a: PENPAL_STAB[n] }), sound: n > 1 ? 'triumph' : undefined, picks: [{ icon: 'Heart', label: t('fpo_eat'), sub: t('fpo_eat_s', { a: PENPAL_STAB[n] }), go: () => { ok = true; o.run({ t: 'penpal', pick: 0 }); } }] };
+      if (!ok) return; continue;
+    }
+    const cost = penpalCost(s); let pick = -1;
+    yield { shot: shot('camp'), chap, who, talk: true, text: say };
+    if (s.penpal !== x) return;
+    yield { shot: shot('camp'), chap, text: say, picks: [{ icon: 'Gift', label: t(`fpo_a_${kind}`), sub: t('fpo_a_s', { v: o.fmt(cost) }), off: s.countries[s.player].treasury < cost, go: () => { pick = 0; } }, { icon: 'Heart', label: t(`fpo_b_${kind}`), sub: t('fpo_b_s'), go: () => { pick = 1; } }, { icon: 'X', cls: 'quiet', label: t('fpo_c'), sub: t('fpo_c_s'), go: () => { pick = 2; } }] };
+    if (pick < 0 || s.penpal !== x) return; const gift = shot('gift', pick); o.run({ t: 'penpal', pick });
+    yield { shot: gift, chap: t('fpo_desk', { date: o.date() }), text: t(pick < 2 ? `fpo_ok_${kind}${pick}` : 'fpo_ok_c'), sound: pick < 2 ? 'cheer' : 'note0' };
+  }
+})(), true);
+
 // ---------- Die gestohlene Krone ----------
 export const heistFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.heist; if (!x || !heistOpen(s)) return;
