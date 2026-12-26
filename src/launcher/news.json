@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-weltrat",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Spannung im Weltrat",
+      "en": "Suspense in the world council"
+    },
+    "text": {
+      "de": "Abstimmungen im Weltrat siehst du jetzt live: Platz für Platz leuchtet auf, bis das Ergebnis feststeht. Auch die Beförderung deiner Generäle, berühmte Armeen, die Einweihung von Weltwundern, die Raumfahrt und der Südpol laufen als Szene. Höchstens eine solche Szene pro Minute, sonst erscheint wie bisher Karte oder Meldung.",
+      "en": "You now watch votes in the world council live: seat after seat lights up until the result is clear. Promoting your generals, famous armies, opening world wonders, space flight and the South Pole also play as scenes. You get at most one such scene a minute; otherwise the card or message appears as before."
+    }
+  },
+  {
     "id": "2026-12-26-anruf",
     "date": "2026-12-26",
     "image": "city",
