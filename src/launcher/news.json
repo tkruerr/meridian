@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-abenteuer-regale",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Das Abenteuerbuch hat jetzt Regale",
+      "en": "The adventure book now has shelves"
+    },
+    "text": {
+      "de": "58 Abenteuer in einer Liste waren zu viel zum Blättern. Jetzt wählst du oben, worauf du Lust hast: Feste und Spiele, Knobeln, Retten und Entdecken oder Krieg und Agenten. Unter Noch neu steht alles, was du noch nie gespielt hast. Außerdem öffnet sich die Seite flüssiger.",
+      "en": "58 adventures in one list were too many to leaf through. Now you choose at the top what you feel like: feasts and games, puzzles, rescue and explore, or war and agents. Still new lists everything you have never played. The page also opens more smoothly."
+    }
+  },
+  {
     "id": "2026-12-26-feldkueche",
     "date": "2026-12-26",
     "image": "dawn",
