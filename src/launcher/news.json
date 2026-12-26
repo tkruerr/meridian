@@ -1560,6 +1560,19 @@
     }
   },
   {
+    "id": "2026-12-26-abruestung",
+    "date": "2026-12-26",
+    "image": "fort",
+    "title": {
+      "de": "Abrüstungsvertrag: Du entscheidest",
+      "en": "Disarmament treaty: your call"
+    },
+    "text": {
+      "de": "Nach einem verlorenen Krieg musst du dein Heer nicht mehr einfach fünf Jahre lang klein halten. Halte dein Wort, kauf dich frei, rüste heimlich auf oder zerreiß den Vertrag. Und wer angegriffen wird, darf sich immer verteidigen.",
+      "en": "After a lost war you no longer simply have to keep your army small for five years. Keep your word, buy your way out, rearm in secret or tear up the treaty. And whoever is attacked may always defend themselves."
+    }
+  },
+  {
     "id": "2026-12-26-preise",
     "date": "2026-12-26",
     "image": "port",
