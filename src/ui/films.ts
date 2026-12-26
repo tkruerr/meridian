@@ -68,6 +68,8 @@ import { GLYPH_ROUNDS, GLYPH_STAB, glyphOpen, glyphRound } from '../sim/glyph';
 import { glyphSpot } from './glyph';
 import { RAFT_STAB, raftEat, raftHome, raftMove, raftOpen, raftPicks, raftScore } from '../sim/raft';
 import { raftSpot } from './raft';
+import { QUIZ_ASKS, QUIZ_STAB, quizOpen, quizShape } from '../sim/quiz';
+import { quizSpot, type QuizShot } from './quiz';
 import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, type FleeAct } from '../sim/flee';
 import { fleeSpot } from './flee';
 import { coupChance, coupDeal, coupGuard, coupNight, DEAL_STAB, JUNTA_FX } from '../sim/coup';
@@ -1106,6 +1108,28 @@ export const coupFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   const was = s.junta; o.run({ t: 'coup', act: how }); const lost = s.junta !== undefined && s.junta !== was;
   if (how !== 'deal') { const text = t('pun_' + how); yield { shot: pic(how), chap, text, ms: long(text) + 900, sound: how === 'radio' ? 'flash' : 'jet' }; const turn = t(`pun_${how}_${lost ? 'bad' : 'ok'}`); yield { shot: how === 'guard' ? { k: 'palace', what: 'guard', color, turn: lost ? 'bad' : 'ok' } : pic(lost ? 'radio' : 'crowd'), chap, text: turn, ms: long(turn), sound: lost ? 'alarm' : 'cheer' }; }
   yield* coupEnd(o, how === 'deal' ? 'deal' : lost ? 'lost' : 'won');
+})(), true);
+
+// ---------- Die Schulklasse ----------
+export const quizFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.quiz; if (!x || !quizOpen(s)) return;
+  const chap = t('qz_place', { date: o.date() }), on = () => s.quiz === x && quizOpen(s);
+  if (!x.picks.length) {
+    let go = false;
+    yield { shot: { k: 'quiz', what: 'door' }, chap, text: t('qz_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'GraduationCap', label: t('qz_go'), sub: t('qz_go_s', { a: QUIZ_STAB[QUIZ_ASKS] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('qz_no'), go: () => o.run({ t: 'quiz', pick: -1 }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    const i = x.picks.length, a = x.asks[i], at = s.cities ? cityAt(s, s.countries[a.c].capital) : -1, city = at >= 0 ? s.cities![at][lang()] : o.name(a.c), c = o.name(a.c), who = o.name(a.picks[a.ok]), names = a.picks.map((q) => o.name(q)), part = `${chap}, ${t('qz_part', { n: i + 1, m: x.asks.length })}`; let pick = -1;
+    const base: { k: 'quiz' } & QuizShot = { k: 'quiz', what: 'ask', kind: a.kind, picks: a.picks.map((q) => land(s, q)), names: a.kind === 'flag' ? undefined : names, head: a.kind === 'city' ? city : c, land: land(s, a.c), shape: a.kind === 'shape' ? quizShape(s, a.c) : undefined, ok: a.ok };
+    yield { shot: base, chap: part, text: t('qz_ask_' + a.kind, { c, city }), picks: a.picks.map((_, k): Pick => ({ icon: '', bare: true, spot: quizSpot(k), label: a.kind === 'flag' ? t('qz_pick', { n: k + 1 }) : names[k], go: () => { pick = k; } })) };
+    if (pick < 0 || !on()) return;
+    const good = pick === a.ok; o.run({ t: 'quiz', pick });
+    yield { shot: { ...base, names, pick }, chap: part, text: t(good ? 'qz_ok' + (i % 3) : 'qz_miss') + ' ' + t('qz_fact_' + a.kind, { c, city, who, v: o.fmt(a.kind === 'size' ? s.stats[a.c].area : s.stats[a.c].income) }), sound: good ? 'cheer' : 'note1', ms: 5600 };
+  }
+  if (x.picks.length < x.asks.length) return;
+  const n = x.picks.filter((v, i) => v === x.asks[i].ok).length;
+  yield { shot: { k: 'quiz', what: 'end', n }, chap: t('qz_bye'), title: t('qz_sum', { n, m: x.asks.length }), text: t('qz_r' + n, { a: QUIZ_STAB[n] }), sound: n > 2 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Flucht bei Nacht ----------
