@@ -119,6 +119,8 @@ it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
     ...['start', 'won'].map((how) => ({ type: 'frost', how, own: 10, foe: 20 })), ...['strike', 'won'].map((how) => ({ type: 'ring', how, foe })), { type: 'finale', how: 'lost' },
     ...['held', 'lost', 'fail'].map((how) => ({ type: 'beach', how, foe, cell: s.countries[foe].capital })), ...['lost', 'fail'].map((how) => ({ type: 'polar', how, foe })), { type: 'league', phase: 'union', by: p, country: foe },
   ] as GameEvent[];
+  expect(shortFilm(o, { type: 'rival', from: foe, to: p, on: true })).toBeNull(); // in den ersten Wochen reicht die Meldung
+  s.day = 60;
   for (const e of world) for (const b of play(shortFilm(o, e)!)) { expect(b.ms! - 250).toBeGreaterThan((b.text.length / 52) * 1000); if (b.shot.k === 'topic') expect(topicArt(b.shot.kind)).toBeTruthy(); }
   expect(shortFilm(o, { type: 'revolt', country: p, from: foe })).toBeNull();
   for (let stage = 0; stage < 4; stage++) play(shortFilm(o, { type: 'space', how: 'first', stage } as GameEvent)!);

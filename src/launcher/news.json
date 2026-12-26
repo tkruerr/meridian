@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-tempo",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Früher mitten im Geschehen",
+      "en": "In the thick of it sooner"
+    },
+    "text": {
+      "de": "Schon in der dritten Woche klopft der erste Gast an deine Tür. Szenen zum Mitspielen kommen jetzt dichter als solche zum Zuschauen, damit deine Entscheidungen seltener nur als Karte erscheinen.",
+      "en": "The first visitor now knocks on your door in week three. Scenes you play come more often than scenes you only watch, so your decisions appear as a plain card less often."
+    }
+  },
+  {
     "id": "2026-12-26-gaeste",
     "date": "2026-12-26",
     "image": "city",

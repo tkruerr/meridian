@@ -492,7 +492,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: globe(s, p, p, true), text: t('fe_er1'), ms: 4200 };
     yield { shot: { k: 'podium', host: land(s, p), crowd: 96, war: false }, title: e.what === 'legacy' ? t('bl_era', { id: t('er_' + e.id) }) : t('bl_title', { id: t('er_' + e.id) }), text: e.what === 'legacy' ? t('bl_eraText', { n: e.place }) : t('bl_titleText'), ms: 5600, sound: 'triumph' };
   })());
-  if (e.type === 'rival' && e.on && e.to === p) return reel((function* (): Script {
+  if (e.type === 'rival' && e.on && e.to === p && s.day > 30) return reel((function* (): Script {
     yield { shot: { k: 'podium', host: land(s, e.from), crowd: 70, war: true }, text: t('fe_ri1', { c: o.name(e.from) }), ms: 5000, sound: 'alarm' };
     yield { shot: globe(s, e.from, p), title: t('bl_rival', { c: o.name(e.from) }), text: t('bl_rivalText'), ms: 5800 };
   })());

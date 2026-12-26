@@ -32,7 +32,7 @@ export const GUESTS: Record<GuestId, { when?: (s: GameState, p: number) => boole
   stars: { ask: [{ stab: 2 }, { gold: -5 }, {}], back: [{ research: 0.15 }, { research: 0.3 }, { stab: -1 }] },
   hacker: { ask: [{ gold: -3 }, { stab: 1 }, { stab: -1, threat: 1 }], back: [{ research: 0.25 }, { stab: 2 }, { stab: -2 }] },
 };
-export const GUEST_FIRST = 70, GUEST_GAP = 60, GUEST_SPREAD = 40, GUEST_DAYS = 40, GUEST_BACK = 130, GUEST_LATER = 90, GUEST_ALBUM = 12;
+export const GUEST_FIRST = 18, GUEST_GAP = 60, GUEST_SPREAD = 40, GUEST_DAYS = 40, GUEST_BACK = 130, GUEST_LATER = 90, GUEST_ALBUM = 12;
 
 function hash(a: number, b: number): number {
   let h = Math.imul(a + 0x3c6f, 0x9e3779b1) ^ Math.imul(b + 0x1b87, 0xc2b2ae35);
@@ -76,7 +76,7 @@ export function guestStep(s: GameState): void {
     const open = GUEST_IDS.filter((x) => !q.seen.includes(x) && !q.due.some((d) => d.id === x) && (GUESTS[x].when?.(s, p) ?? true)), apt = open.filter((x) => GUESTS[x].when), names = namesOf(s.countries[p]);
     const list = apt.length ? apt : open;
     if (!list.length) { q.seen = q.seen.slice(-3); return; } // alle waren schon da, beim nächsten Mal geht es von vorn los
-    const id = list[hash(s.day, p + 3) % list.length];
+    const id = q.met || q.seen.length ? list[hash(s.day, p + 3) % list.length] : 'baker'; // zum Einstieg ein einfaches Anliegen
     q.seen.push(id);
     s.guest = { id, name: names[hash(s.day, p + 9) % names.length], until: s.day + GUEST_DAYS };
   }
