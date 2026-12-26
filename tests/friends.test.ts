@@ -39,7 +39,7 @@ it('Die Zahl der Besuche stimmt: Nach dem letzten steht das Bündnis offen', () 
   expect(applyCommand(s, p, { t: 'proposeAlliance', target: w.c })).toBe(true);
 });
 it('Der Außenminister sucht von selbst Schutz, erklärt aber keinen Krieg', () => {
-  const { s, p } = start('ITA');
+  const { s, p } = start('POL'); // Italien findet nur bei jedem fünften Startwert Schutz, Polen immer
   applyCommand(s, p, { t: 'deputy', area: 'abroad', on: true });
   for (let d = 0; d < 400; d++) tick(s);
   expect(alliesOf(s, p).length + shieldsOf(s, p).length).toBeGreaterThan(0);

@@ -13,6 +13,7 @@ import { canCourse, courseCost, stabTarget } from './realm';
 import { restBlock } from './rest';
 import { enemiesOf } from './state';
 import { RES_BUDGET } from './tech';
+import { MINE_MAX, mineBlock, mineCost } from './mine';
 import { MAX_IMPORTS, goodsBlock, surplus } from './trade';
 import type { ProjectId, GameState, Res } from './types';
 import { WONDER_DAYS, rivalDone, wonderBlock, wonderCost } from './wonders';
@@ -37,6 +38,18 @@ export function buyRemedy(s: GameState, p: number): Remedy | null {
     }
   }
   return cmds.length ? { id: 'buy', cmds, v: 0, cost, n: cmds.length } : null;
+}
+
+/** Verkauft niemand, hilft das eigene Land: So viele Vorkommen ausbauen, wie fehlen und wie die Kasse hergibt. */
+export function mineRemedy(s: GameState, p: number): Remedy | null {
+  const cmds: Command[] = [], price = mineCost(s, p);
+  let gold = s.countries[p].treasury;
+  for (const r of [0, 1, 2] as Res[]) {
+    if (mineBlock(s, p, r) !== '') continue;
+    let room = MINE_MAX * new Set(s.deposits!.filter(([x, c]) => x === r && s.owner[c] === p).map(([, c]) => c)).size - s.deposits!.filter(([x, c]) => x === r && s.owner[c] === p).length;
+    for (let need = -surplus(s, p, r); need > 0 && room > 0 && gold >= price; need--, room--) { cmds.push({ t: 'mine', r }); gold -= price; }
+  }
+  return cmds.length ? { id: 'mine', cmds, v: 0, cost: price * cmds.length, n: cmds.length } : null;
 }
 
 /** Was hebt die Stabilität am meisten? v: so viele Punkte steigt der Zielwert. */

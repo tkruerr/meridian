@@ -21,7 +21,7 @@ import { friendSteps, peaceSteps } from './friends';
 import { fallenBlock, fallenOpen, loreChoices, loreDue, raiseCost } from './legend';
 import { nationCounsel } from './nation';
 import { openingDue, pushCost, raceRival } from './race';
-import { bestSpend, buyRemedy, calmRemedy, purseRemedy } from './remedy';
+import { bestSpend, buyRemedy, calmRemedy, mineRemedy, purseRemedy } from './remedy';
 import { launchRisk, spaceCost, spaceOpen } from './space';
 import { mateDue } from './mate';
 import { shortArmies } from './muster';
@@ -80,6 +80,7 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
   if (area === 'eco') {
     const buy = buyRemedy(s, p), purse = loss ? purseRemedy(s, p) : null, pact = bestPact(s, p), build = bestBuild(s, p), loan = bestSpend(s, p, ['loan']);
     if (buy) yield ['buy', buy.cmds, 0];
+    else { const mine = mineRemedy(s, p); if (mine) yield ['mine', mine.cmds, mine.cost]; }
     if (purse?.id === 'raise') yield ['tax', purse.cmds, 0];
     if (pact >= 0) yield ['pact', [{ t: 'pact', target: pact }], 0];
     if (build) yield ['build', [{ t: 'city', city: build.city, b: build.b }], build.cost, 'b_' + build.b];

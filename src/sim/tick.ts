@@ -51,6 +51,7 @@ import { deputyStep } from './deputy';
 import { baseStep, nearBase } from './base';
 import { wallStep } from './wall';
 import { foundStep } from './found';
+import { mineStep } from './mine';
 import { frostStep } from './frost';
 import { ringStep } from './ring';
 import { polarStep } from './polar';
@@ -208,6 +209,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   straitStep(s); yield;
   baseStep(s); yield;
   foundStep(s); yield;
+  mineStep(s); yield;
   ringStep(s); yield;
   polarStep(s); yield;
   beachStep(s); yield;

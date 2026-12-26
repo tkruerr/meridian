@@ -83,6 +83,7 @@ import { pickFrost } from './frost';
 import { polarAct } from './polar';
 import { ringAct, type RingAct } from './ring';
 import { charter, foundCity, moveSeat } from './found';
+import { growMine } from './mine';
 import { moveBeach, type BeachMove } from './beach';
 import { moveRoad, planRoad, type RoadMove } from './road';
 import { buildWall, dropWall } from './wall';
@@ -264,6 +265,7 @@ export type Command =
   | { t: 'polar'; act: PolarAct }
   | { t: 'frost'; id: FrostPick }
   | { t: 'found'; kind: SiteKind }
+  | { t: 'mine'; r: Res }
   | { t: 'charter'; city: number; id: CityCharter }
   | { t: 'seat'; city: number }
   | { t: 'base'; city: number; on: boolean }
@@ -377,6 +379,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'ring': return who === s.player && ringAct(s, cmd.act, cmd.id);
     case 'polar': return who === s.player && polarAct(s, cmd.act);
     case 'frost': return who === s.player && pickFrost(s, cmd.id);
+    case 'mine': return who === s.player && growMine(s, who, cmd.r);
     case 'found': return who === s.player && foundCity(s, cmd.kind);
     case 'charter': return who === s.player && charter(s, cmd.city, cmd.id);
     case 'seat': return who === s.player && moveSeat(s, cmd.city);

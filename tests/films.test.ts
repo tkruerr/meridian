@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { battleFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { battleFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { initI18n } from '../src/ui/i18n';
 
 vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
@@ -105,6 +105,24 @@ it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
   for (let stage = 0; stage < 4; stage++) play(shortFilm(o, { type: 'space', how: 'first', stage } as GameEvent)!);
   expect(shortFilm(o, { type: 'war', a: foe, b: s.stats[foe].neighbors.find((n) => n !== p)! })).toBeNull();
   expect(play(openingFilm(o))).toHaveLength(4);
+});
+it('Stunde der Not: die Wandkarte zeigt die verlorene Heimat, jeder Weg hat einen Schluss', () => {
+  for (const k of [0, 1, 2]) {
+    const { s, p, foe, o } = set();
+    const home = s.landCells.filter((i) => s.core[i] === p); home.slice(0, home.length / 2).forEach((i) => { s.owner[i] = foe; });
+    const m = homeMap(s); expect(m.px).toHaveLength(m.w * m.h); for (const v of [2, 3]) expect(m.px.includes(v)).toBe(true);
+    declareWar(s, p, foe); s.need = { foe, until: s.day + 30 };
+    expect(play(needFilm(o, true), () => k).at(-1)!.title).toBeTruthy(); expect(s.need).toBeUndefined(); expect(s.needFx?.id).toBe(['levy', 'world', 'gamble'][k]);
+  }
+});
+it('Gefangener General: jede Antwort zeigt, was aus ihm wird', () => {
+  for (const side of ['own', 'foe'] as const) for (const k of [0, 1, 2]) {
+    const { s, p, foe, o } = set();
+    declareWar(s, p, foe); s.countries[p].treasury = s.countries[foe].treasury = 1e4;
+    s.captives = { [side]: { gen: { name: 'Greta Lindner', trait: 'attack', xp: 3 }, land: foe, ask: s.day + 40 } };
+    const l = play(captiveFilm(o, true), () => k);
+    expect(l.length).toBeGreaterThan(3); expect(l.at(-1)!.title).toBeTruthy(); expect(l.every((b) => !/\bf[cn]_/.test(b.text + (b.title ?? '')))).toBe(true); expect(s.captives?.[side]).toBeUndefined();
+  }
 });
 it('Ein Film ohne offenen Anlass endet sofort', () => {
   const { o } = set();

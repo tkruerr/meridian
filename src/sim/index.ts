@@ -135,6 +135,7 @@ export { getPathFinder } from './actions';
 export { armyPower, landmass } from './ai-war';
 export * from './advice';
 export * from './remedy';
+export * from './mine';
 export * from './friends';
 export * from './mate';
 export * from './outlook';
