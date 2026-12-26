@@ -70,6 +70,8 @@ import { RAFT_STAB, raftEat, raftHome, raftMove, raftOpen, raftPicks, raftScore 
 import { raftSpot } from './raft';
 import { QUIZ_ASKS, QUIZ_STAB, quizOpen, quizShape } from '../sim/quiz';
 import { quizSpot, type QuizShot } from './quiz';
+import { FOUR_STAB, fourBoard, fourFree, fourOpen, fourOver, fourWon } from '../sim/four';
+import { fourSpot, type FourShot } from './four';
 import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, type FleeAct } from '../sim/flee';
 import { fleeSpot } from './flee';
 import { coupChance, coupDeal, coupGuard, coupNight, DEAL_STAB, JUNTA_FX } from '../sim/coup';
@@ -1108,6 +1110,28 @@ export const coupFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   const was = s.junta; o.run({ t: 'coup', act: how }); const lost = s.junta !== undefined && s.junta !== was;
   if (how !== 'deal') { const text = t('pun_' + how); yield { shot: pic(how), chap, text, ms: long(text) + 900, sound: how === 'radio' ? 'flash' : 'jet' }; const turn = t(`pun_${how}_${lost ? 'bad' : 'ok'}`); yield { shot: how === 'guard' ? { k: 'palace', what: 'guard', color, turn: lost ? 'bad' : 'ok' } : pic(lost ? 'radio' : 'crowd'), chap, text: turn, ms: long(turn), sound: lost ? 'alarm' : 'cheer' }; }
   yield* coupEnd(o, how === 'deal' ? 'deal' : lost ? 'lost' : 'won');
+})(), true);
+
+// ---------- Spieleabend ----------
+export const fourFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.four; if (!x || !fourOpen(s)) return;
+  const c = o.name(x.foe), f = face(s, x.foe), chap = t('vg_place', { date: o.date() }), on = () => s.four === x && fourOpen(s), shot = (what: FourShot['what'], more: Partial<FourShot> = {}): Shot => ({ k: 'four', what, moves: [...x.moves], own: land(s, s.player), foe: land(s, x.foe), face: f, ...more });
+  if (!x.moves.length) {
+    let go = false;
+    yield { shot: shot('door'), chap, text: t('vg_in', { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('vg_go'), sub: t('vg_go_s', { a: FOUR_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('vg_no'), go: () => o.run({ t: 'four', x: -1 }) }] };
+    if (!go) return;
+  }
+  let drop = 0;
+  while (on()) {
+    const n = x.moves.length; let col = -1;
+    yield { shot: shot('play', { drop }), chap, text: n ? t('vg_say' + ((n >> 1) % 6), { n: f.name }) : t('vg_ask'), hint: n ? undefined : { face: castHtml('emil'), text: t('vg_tip') }, picks: fourFree(fourBoard(x.moves)).map((k): Pick => ({ icon: '', bare: true, spot: fourSpot(k), label: t('vg_col', { n: k + 1 }), go: () => { col = k; } })) };
+    if (col < 0 || !on()) return;
+    o.run({ t: 'four', x: col }); drop = x.moves.length - n;
+  }
+  const how = fourOver(x.moves); if (!how) return;
+  yield { shot: shot('line', { drop, line: fourWon(fourBoard(x.moves)) ?? undefined }), chap, text: t('vg_l_' + how, { n: f.name }), sound: how === 'won' ? 'cheer' : 'note1', ms: 4600 };
+  const n = how === 'won' ? 3 : how === 'draw' ? 2 : 1;
+  yield { shot: shot('end', { n }), chap, title: t('vg_e' + n), text: t('vg_r' + n, { c, n: f.name, a: FOUR_STAB[n] }), sound: n > 2 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Die Schulklasse ----------
