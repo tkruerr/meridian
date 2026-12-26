@@ -204,6 +204,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Countdown:** Steht eine Rakete startbereit, kannst du den Countdown selbst leiten. Dreimal schwankt eine Nadel, jedes Mal schneller: Grün senkt das Risiko um 5 Prozentpunkte, Gelb um 1, Rot erhöht es um 3. Danach gibst du den Start frei oder hältst an und testest noch einmal.
 
+**Fahrt durchs Minenfeld:** Läuft die Flotte zu einer großen Landung aus, lotst du sie durch drei Reihen Seeminen. Die Minen tauchen nur kurz auf, in der freien Rinne spielt ein Seehund. Jede freie Fahrt verlängert den Nachschub am Strand um 5 Tage, ein Treffer kostet die größte Armee 4 % Stärke. Wer nicht selbst steuert, landet wie bisher.
+
 **Der Maulwurf:** Gibt es ein Land, das dir grollt, tauchen dort irgendwann geheime Akten aus deinem Palast auf. Vier Verdächtige stehen zur Gegenüberstellung, drei Zeugen haben etwas gesehen, und für zwei bleibt Zeit. Wer nach Merkmalen fragt, die genau zwei der vier haben, weiß danach sicher, wer es war. Richtig bringt Stabilität und Gold, falsch kostet beides.
 
 **Fundstücke:** Alle paar Monate taucht in deinem Land oder vor deiner Küste etwas Ungewöhnliches auf: ein Heißluftballon, eine Schatztruhe, ein Wal, eine riesige Badeente. Wer es auf der Karte antippt, bekommt Gold, Stabilität oder gute Laune und einen Eintrag im Fundbuch (Aufträge, Erfolge). Alle zehn zusammen bringen 40 Tageseinnahmen.
