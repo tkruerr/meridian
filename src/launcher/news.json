@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-kriegsende",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Kein großer Augenblick fällt mehr aus",
+      "en": "No big moment is skipped any more"
+    },
+    "text": {
+      "de": "Kriegserklärung, gefallene Hauptstadt und Frieden bekommen ihre Szene jetzt auch dann, wenn kurz vorher schon etwas anderes lief. Und wer dich besucht, heißt nicht mehr zufällig wie die Sprecher der Kräfte im Land.",
+      "en": "A declaration of war, a fallen capital and peace now get their scene even if something else was shown shortly before. And your visitors no longer happen to share a name with those who speak for the forces in your country."
+    }
+  },
+  {
     "id": "2026-12-26-umbrueche",
     "date": "2026-12-26",
     "image": "dawn",

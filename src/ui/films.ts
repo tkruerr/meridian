@@ -11,7 +11,7 @@ import {
   type GuestId, type GuestPick, type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
 import { WEST } from '../sim/cold';
-import { namesOf } from '../sim/units';
+import { voicesOf } from '../sim/units';
 import type { SceneKind } from '../render/scenes';
 import type { Beat, Film, Pick } from './cinema';
 import { castHtml } from './cast';
@@ -397,7 +397,7 @@ export const GUEST_ICON = ['Check', 'Handshake', 'X'] as const;
 
 // ---------- Forderung einer Kraft im Land ----------
 /** Auftreten und Dienstgrad der vier Sprecher; dasselbe Gesicht wie im Fenster „Staat“. */
-export const speaker = (s: GameState, f: FactionId): { name: string; trait: string; level: number } => { const k = s.countries[s.player], l = namesOf(k); return { name: l[(hashName(k.tag) + FACTIONS.indexOf(f) * 3) % l.length], trait: f === 'army' ? 'attack' : f, level: f === 'army' ? 4 : 0 }; };
+export const speaker = (s: GameState, f: FactionId): { name: string; trait: string; level: number } => { return { name: voicesOf(s.countries[s.player])[FACTIONS.indexOf(f)], trait: f === 'army' ? 'attack' : f, level: f === 'army' ? 4 : 0 }; };
 export const DEMAND_PIC: Record<string, string> = { armies: 'inf', barracks: 'barracks', general: 'marshal', pact: 'shake', factory: 'factory', lowtax: 'tariff', peace: 'homecoming', nowar: 'homecoming', stab: 'crowd', tech: 'telescope', university: 'university', budget: 'lab' };
 /** Was Ja und Nein bedeuten, für Szene und Karte. */
 export const demandSubs = (s: GameState): [string, string] => { const d = s.factions!.demand!; return [t('dq_yes_s', { days: demandDef(d.id).days, rival: t('fa_' + RIVAL[d.f]) }), t('dq_no_s', { n: `−${-REFUSE}` })]; };

@@ -4,6 +4,7 @@ import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, GUEST_BACK, GUEST_DAYS, GUEST_FIRST, GUEST_IDS, GUESTS, guestStep, loadGame, saveGame, tick, type Command } from '../src/sim';
 import { topicArt } from '../src/ui/art';
 import { GUEST_LOOK, guestFilm, type Studio } from '../src/ui/films';
+import { voicesOf } from '../src/sim/units';
 import { initI18n } from '../src/ui/i18n';
 import { deGuest, enGuest } from '../src/ui/i18n-guest';
 
@@ -67,4 +68,11 @@ it('Im Exil kommt Besuch aus der Heimat und bringt Rückhalt; nach der Rückkehr
   expect(s.exile.support).toBe(50 + GUESTS[g.id].ask[0].support!); expect(k.treasury).toBe(500 + 5 * GUESTS[g.id].ask[0].gold!);
   delete s.exile; s.countries[p].alive = true; k.stab = 50; s.guest = { id: 'courier', name: 'Falk', back: 0, until: s.day + 9 };
   expect(run({ t: 'guest', pick: 0 })).toBe(true); expect(k.stab).toBe(52);
+});
+it('Gäste heißen nie wie die Sprecher der vier Kräfte', () => {
+  for (const tag of ['DEU', 'BRA', 'IND', 'EGY']) {
+    const { s } = game(); s.player = s.countries.findIndex((c) => c.tag === tag); const v = voicesOf(s.countries[s.player]);
+    expect(new Set(v).size).toBe(4);
+    for (let i = 0; i < 12; i++) { delete s.guest; delete s.asked; s.guests = { next: 0, seen: [], due: [] }; s.day = 40 + i * 7; guestStep(s); expect(v).not.toContain(s.guest!.name); }
+  }
 });

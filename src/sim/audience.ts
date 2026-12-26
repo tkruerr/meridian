@@ -7,7 +7,7 @@ import { foreignShare } from './occupation';
 import { quiet } from './pace';
 import { enemiesOf } from './state';
 import type { GameState, GuestId } from './types';
-import { namesOf } from './units';
+import { namesOf, voicesOf } from './units';
 
 export const GUEST_IDS: readonly GuestId[] = ['baker', 'inventor', 'child', 'veteran', 'farmer', 'teacher', 'youth', 'doctor', 'rich', 'bridge', 'front', 'mayor', 'strike', 'fisher', 'ruins', 'club', 'stars', 'hacker', 'courier', 'radio', 'turncoat', 'driver', 'lessons'];
 export type GuestPick = 0 | 1 | 2;
@@ -82,7 +82,7 @@ export function guestStep(s: GameState): void {
   const i = q.due.findIndex((x) => x.at <= s.day && (!s.exile || !!GUESTS[x.id].exile));
   if (i >= 0) { const [x] = q.due.splice(i, 1); s.guest = { id: x.id, name: x.name, back: x.pick, until: s.day + GUEST_DAYS }; }
   else {
-    const open = GUEST_IDS.filter((x) => !GUESTS[x].exile === !s.exile && !q.seen.includes(x) && !q.due.some((d) => d.id === x) && (GUESTS[x].when?.(s, p) ?? true)), apt = open.filter((x) => GUESTS[x].when), names = namesOf(s.countries[p]);
+    const open = GUEST_IDS.filter((x) => !GUESTS[x].exile === !s.exile && !q.seen.includes(x) && !q.due.some((d) => d.id === x) && (GUESTS[x].when?.(s, p) ?? true)), apt = open.filter((x) => GUESTS[x].when), taken = voicesOf(s.countries[p]), names = namesOf(s.countries[p]).filter((x) => !taken.includes(x));
     const list = apt.length ? apt : open;
     if (!list.length) { q.seen = q.seen.slice(-3); return; } // alle waren schon da, beim nächsten Mal geht es von vorn los
     const id = q.met || q.seen.length || s.exile ? list[hash(s.day, p + 3) % list.length] : 'baker'; // zum Einstieg ein einfaches Anliegen
