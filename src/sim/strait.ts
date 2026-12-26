@@ -45,6 +45,9 @@ export const straitLoss = (s: GameState, id: StraitId, c: number): number => STR
 export const isShut = (s: GameState, id: StraitId, c: number): boolean => !!s.straits?.shut[id]?.includes(c);
 function barred(s: GameState, id: StraitId, by: number, c: number): boolean {
   if (atWar(s, by, c)) return true;
+  const pass = c === s.player ? s.straits!.pass?.[id] : undefined;
+  if (pass && pass.by === by && pass.until > s.day) return false;
+  if (by === s.player && (s.straits!.stop?.[id]?.[c] ?? 0) > s.day) return !linked(s, by, c);
   if (by === s.player) return !!s.straits!.rule?.[id]?.bar?.includes(c) && !linked(s, by, c);
   // Die meisten Paare scheiden schon an der Beziehung aus; Bündnisse nachzuschlagen ist teuer
   const r = relation(s, by, c);

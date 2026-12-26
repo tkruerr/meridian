@@ -390,6 +390,19 @@
     }
   },
   {
+    "id": "2026-12-26-durchfahrt",
+    "date": "2026-12-26",
+    "image": "sea",
+    "title": {
+      "de": "Dürfen wir mal durch?",
+      "en": "May we pass?"
+    },
+    "text": {
+      "de": "Gehört dir eine Meerenge, bitten dich fremde Heere um Durchfahrt. Kassiere eine Gebühr, winke sie durch oder zieh die Kette hoch. Und wenn dich selbst jemand aussperrt, kaufst du dir im Handelsfenster ein Jahr freie Fahrt.",
+      "en": "If you own a strait, foreign armies ask you for passage. Take a fee, wave them through or raise the chain. And if someone shuts you out, you can buy a year of free passage in the trade window."
+    }
+  },
+  {
     "id": "2026-12-26-meerengen",
     "date": "2026-12-26",
     "image": "strait",

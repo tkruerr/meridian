@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
+import { updateGeography, updateStats } from '../src/sim/state';
 import { ringOpen, candidates, enemiesOf, openPost, OCC_IDS, LEAGUE_FOCUS, OP_IDS, STANCE_IDS, applyCommand, citiesOf, clauseOptions, ultimatumOptions, createGame, loadGame, saveGame, tick, BUILDINGS, COURSE_IDS, MOTIONS, PROJECTS, SPY_OPS, TECHS, UNIT_KINDS, WONDERS, type Command, type StrikeKind } from '../src/sim';
 
 it('Zufallsbefehle', () => {
@@ -37,7 +38,16 @@ it('Zufallsbefehle', () => {
           { t: 'promote', id: gen?.id ?? -1, pick: one('honour', 'attack', 'siege') }, { t: 'race', act: one('push', 'deal', 'sabotage', 'none') }, { t: 'role', city: mine[0] ?? 0, role: one('bulwark', 'market', 'depot', '') }, { t: 'showdown', act: one('raise', 'scout', 'deal', 'yield') },
           { t: 'spyTurn', turn: one('safe', 'stay', 'deep') }, { t: 'stop', ids: own.map((a) => a.id) }, { t: 'subsidize', target }, { t: 'surrender', target }, { t: 'warAim', foe: target, id: one('land', 'capital', 'army', 'hold', 'none') }, { t: 'exile', act: one('appeal', 'cells', 'arms', 'sabotage', 'rise') }, { t: 'cover', target }, { t: 'eraFocus', id: one('power', 'lore', 'works') }, { t: 'plea', target, foe: enemiesOf(s, p)[0] ?? 0 },
         ] as unknown as Command[];
-        const cmds: Command[] = rnd(2) ? late : [
+        // Karten und Gespräche der letzten Runden
+        const fresh = [
+          { t: 'answerWoo', answer: one('yes', 'more', 'no') }, { t: 'feud', act: one('calm', 'arm', 'claim', 'none') }, { t: 'finale', act: one('war', 'pact', 'gold', 'later', 'push', 'pay', 'refuse') },
+          { t: 'find' }, { t: 'guest', pick: rnd(3) }, { t: 'hearts', act: one('start', 'push', 'drop', 'calm', 'pay', 'defy', 'join', 'buy', 'waive'), foe: target, city: citiesOf(s, target)[0] ?? 0 },
+          { t: 'mail', id: s.mail?.list[0]?.id ?? 0, ans: one('warm', 'cool', 'cheeky') }, { t: 'mate', act: 'ask', target, deal: one('gold', 'promise') }, { t: 'mate', act: one('pay', 'lie') }, { t: 'mine', r: res },
+          { t: 'mole', act: 'ask', id: one('hat', 'glass', 'brolly') }, { t: 'mole', act: 'blame', i: rnd(4) }, { t: 'mole', act: 'skip' }, { t: 'nation', id: s.nationOffer?.[rnd(3)] ?? '' }, { t: 'omen', id: one('crown', 'bread', 'sword', 'star', 'clover') },
+          { t: 'proxy', act: one('counter', 'cut', 'vow', 'take', 'arms', 'proud', 'none') }, { t: 'saga', opt: rnd(3) }, { t: 'sneak', act: one('soft', 'lure', 'dash') }, { t: 'stray', act: one('feast', 'ban', 'pay', 'none') },
+          { t: 'speech', act: 'say', id: one('fire', 'truth', 'hope', 'unity') }, { t: 'speech', act: 'calm', id: one('laugh', 'polite', 'bold') }, { t: 'speech', act: 'skip' }, { t: 'dilemma', opt: rnd(3) },
+        ] as unknown as Command[];
+        const cmds: Command[] = !rnd(3) ? fresh : rnd(2) ? late : [
           { t: 'research', id: TECHS[rnd(TECHS.length)].id }, { t: 'resBudget', level: rnd(4) }, { t: 'tax', v: rnd(4) - 1 }, { t: 'draft', v: rnd(4) - 1 }, { t: 'course', id: COURSE_IDS[rnd(COURSE_IDS.length)] },
           { t: 'city', city: mine.length && rnd(4) ? mine[rnd(mine.length)] : rnd(900), b: BUILDINGS[rnd(BUILDINGS.length)] }, { t: 'general', id: army?.id ?? -1 }, { t: 'pact', target }, { t: 'deal', target, r: res, sell: rnd(2) === 0 },
           { t: 'cancelTrade', target, r: rnd(5) - 1 }, { t: 'weapon', kind }, { t: 'strike', kind, cell: s.armies.length ? s.armies[rnd(s.armies.length)].cell : 0 }, { t: 'spy', target, op: SPY_OPS[rnd(SPY_OPS.length)] },
@@ -65,6 +75,12 @@ it('Zufallsbefehle', () => {
         const back = saveGame(loadGame(saveGame(s))), now = saveGame(s);
         if (back !== now) out.push(`${tag} Tag ${s.day}: Spielstand ändert sich beim Laden`);
         for (const a of s.armies) if (!(a.strength > 0) || !s.countries[a.owner].alive) out.push(`${tag} Tag ${s.day}: Armee ${a.id} kaputt`);
+      }
+      // Ein geladenes Spiel muss genauso weiterlaufen wie das nicht gespeicherte
+      if (d % 45 === 20) {
+        const x = loadGame(saveGame(s)), y = structuredClone(s);
+        updateStats(y); updateGeography(y); // Beim Laden werden abgeleitete Zahlen frisch berechnet
+        try { for (let k = 0; k < 12; k++) { tick(x); tick(y); } if (saveGame(x) !== saveGame(y)) { const X = JSON.parse(saveGame(x)), Y = JSON.parse(saveGame(y)); out.push(`${tag} Tag ${s.day}: Geladenes Spiel läuft anders: ${Object.keys(Y).filter((k) => JSON.stringify(X[k]) !== JSON.stringify(Y[k])).join(',')}`); } } catch (e) { out.push(`${tag} Tag ${s.day}: Vergleich wirft ${(e as Error).message}`); }
       }
       if (d % 365 === 364) s = loadGame(saveGame(s));
       if (!s.countries[p].alive) break;

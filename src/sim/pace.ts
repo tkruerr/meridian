@@ -36,7 +36,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'convoy': return e.how === 'start' || e.how === 'spotted';
     case 'wedge': return e.how === 'start';
     case 'pinch': return e.how === 'start';
-    case 'peril': return e.how === 'start';
+    case 'peril': case 'ferry': return e.how === 'start';
     case 'ring': return e.how === 'out';
     case 'polar': return e.how === 'offer' || e.how === 'card' || e.how === 'pole' || e.how === 'second';
     case 'frost': return e.how === 'ask';
