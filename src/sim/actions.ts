@@ -34,6 +34,7 @@ import {
   MERC_UPKEEP_FACTOR,
   ANNEX_DAYS,
   ANNEX_COST_DAYS,
+  LOOT_DAYS,
 } from './balance';
 import {
   addRelation,
@@ -785,7 +786,7 @@ export function annex(s: GameState, o: number, v: number): boolean {
 /** Land, Armeen, Kasse und Wunder von v gehen an o; v scheidet aus. */
 export function absorb(s: GameState, o: number, v: number): void {
   const k = s.countries[o], c = s.countries[v];
-  k.treasury += Math.max(0, c.treasury);
+  k.treasury += Math.max(0, Math.min(c.treasury, s.cities ? LOOT_DAYS * Math.max(0.05, s.stats[o].income) : Infinity)); // wie bei der Hauptstadt: ein Zwerg erbt keinen Staatsschatz
   for (let i = 0; i < s.landCells.length; i++) {
     const cell = s.landCells[i];
     if (s.owner[cell] === v) s.owner[cell] = o;

@@ -86,3 +86,32 @@ it('Jede Forderung läuft als Szene; dieselbe Person kommt nach Wort oder Wortbr
     expect(shortFilm(o, { type: 'demand', f: d.f, id: d.id, how: 'refused', gold: 0 })).toBeNull();
   }
 });
+it('Neue Forderungen: Festung, Siege, Reserve, Bündnis; dieselbe Bitte kommt nicht gleich wieder', () => {
+  const { s, p } = setup(), x = s.factions!, k = s.countries[p];
+  const by = (id: string) => DEMANDS.find((d) => d.id === id)!;
+  expect(by('fort').when(s, p)).toBe(true);
+  expect(by('port').when(s, p)).toBe(true);
+  expect(by('wins').when(s, p)).toBe(false);
+  // Reserve zählt erst am Ende der Frist
+  k.treasury = 0; demand(s, 'reserve'); applyCommand(s, p, { t: 'demand', yes: true });
+  k.treasury = s.stats[p].income * 200; factionStep(s);
+  expect(x.demand).toBeDefined();
+  s.day = x.demand!.until; factionStep(s);
+  expect(x.demand).toBeUndefined();
+  expect(s.events.some((e) => e.type === 'demand' && e.id === 'reserve' && e.how === 'kept')).toBe(true);
+  // Drei Siege im Krieg, oder der Krieg ist vorbei
+  const foe = s.countries.findIndex((c) => c.tag === 'POL');
+  s.wars.push({ a: p, b: foe, start: s.day } as GameState['wars'][number]);
+  expect(by('wins').when(s, p)).toBe(true);
+  demand(s, 'wins'); applyCommand(s, p, { t: 'demand', yes: true }); factionStep(s);
+  expect(x.demand).toBeDefined();
+  (s.counters ??= {}).battles = 3; factionStep(s);
+  expect(x.demand).toBeUndefined();
+  s.wars = [];
+  expect(x.past!.slice(-2)).toEqual(['reserve', 'wins']);
+  // Fünfzehn Forderungen: nie steht eine zweimal unter fünf aufeinander folgenden
+  const seen: string[] = [];
+  for (let n = 0; n < 4000 && seen.length < 15; n++) { s.day++; delete s.asked; x.next = s.day; factionStep(s); if (x.demand) { seen.push(x.demand.id); applyCommand(s, p, { t: 'demand', yes: false }); } }
+  expect(seen.length).toBe(15);
+  for (let i = 0; i + 5 <= 15; i++) expect(new Set(seen.slice(i, i + 5)).size).toBe(5);
+});
