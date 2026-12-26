@@ -832,6 +832,19 @@
     }
   },
   {
+    "id": "2026-12-26-putsch",
+    "date": "2026-12-26",
+    "image": "shield",
+    "title": {
+      "de": "Panzer vor dem Palast",
+      "en": "Tanks outside the palace"
+    },
+    "text": {
+      "de": "Fühlt sich dein Militär lange übergangen, planen Offiziere einen Putsch. Gewinne sie mit Sold, Orden oder Versetzungen zurück. Sonst kommt die Nacht der Entscheidung: Sprichst du im Radio, rufst du treue Truppen oder verhandelst du?",
+      "en": "If your military feels ignored for too long, officers will plan a coup. Win them back with pay, medals or transfers. Otherwise the night of decision comes: will you speak on the radio, call loyal troops or negotiate?"
+    }
+  },
+  {
     "id": "2026-12-26-umsturz",
     "date": "2026-12-26",
     "image": "dawn",
