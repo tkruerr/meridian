@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-26-wo-ist-oma",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Wo ist Oma? Drei Kinder suchen ihre Familie",
+      "en": "Where is Grandma? Three children look for their family"
+    },
+    "text": {
+      "de": "Im Krieg kommen volle Züge am Hauptbahnhof an, und drei Kinder haben ihre Familie verloren. Frag nach Hut, Brille, Schal, Koffer oder Blumen, bis nur noch eine Person übrig ist. Wer klug fragt, findet Opa, Oma und Papa jedes Mal.",
+      "en": "During the war crowded trains arrive at the central station, and three children have lost their family. Ask about hat, glasses, scarf, suitcase or flowers until only one person is left. Ask cleverly and you will find Grandpa, Grandma and Dad every time."
+    }
+  },
+  {
+    "id": "2026-12-26-zweiter-schrank",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Die Vitrine bekommt einen zweiten Schrank",
+      "en": "The showcase gets a second cabinet"
+    },
+    "text": {
+      "de": "Sechzehn neue Erinnerungsstücke warten auf dich: das Chili-Praliné, die gerettete Krone, der Pfannkuchenturm, die Bommelmütze und viele mehr. Jetzt haben 52 Stücke Platz, und es gibt drei zusätzliche Besuchertage.",
+      "en": "Sixteen new keepsakes are waiting for you: the chilli praline, the rescued crown, the pancake tower, the bobble hat and many more. There is now room for 52 pieces, and there are three extra visitor days."
+    }
+  },
+  {
     "id": "2026-12-26-blindgaenger",
     "date": "2026-12-26",
     "image": "city",

@@ -484,6 +484,7 @@ export type GameEvent =
   | { type: 'praline'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'snowball'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'dud'; how: 'start' | 'done'; n?: number }
+  | { type: 'seek'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -694,6 +695,8 @@ export interface PralineJob { until: number; foe: number; seed: number; round: n
 export interface SnowballJob { until: number; foe: number; seed: number; round: number; hits: number }
 /** Blindgänger: Zünder, richtige Schnitte (dud.ts) */
 export interface DudJob { until: number; seed: number; round: number; ok: number }
+/** Wo ist Oma?: Kind, gefundene Leute, gestellte Fragen (seek.ts) */
+export interface SeekJob { until: number; seed: number; round: number; ok: number; asked: number[] }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -931,6 +934,7 @@ export interface GameState {
   praline?: PralineJob; pralineNext?: number; // Das letzte Praliné (praline.ts)
   snowball?: SnowballJob; snowballNext?: number; // Schneeballschlacht (snowball.ts)
   dud?: DudJob; dudNext?: number; // Der Blindgänger (dud.ts)
+  seek?: SeekJob; seekNext?: number; // Wo ist Oma? (seek.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
