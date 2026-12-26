@@ -56,6 +56,8 @@ import { SOCK_DOORS, SOCK_MAX, SOCK_PAIRS, SOCK_STAB, sockOpen, sockStars } from
 import { sockDoor, type SockShot } from './sock';
 import { LAMP_ROUNDS, LAMP_SPARE, LAMP_STAB, LAMP_W, lampFix, lampOpen, lampRay, lampStars, lampTurn } from '../sim/lamp';
 import { lampCell, type LampShot } from './lamp';
+import { QUEST_HINTS, QUEST_STAB, QUEST_STOPS, questGold, questOpen, questShape, questStars } from '../sim/quest';
+import { questWide, type QuestShot } from './quest';
 import { COG_N, COG_R, COG_STAB, cogOpen, cogOrder, cogPay, cogStars } from '../sim/cogs';
 import { cogSpot, type CogShot } from './cogs';
 import { KEEP_IDS, KEEP_STAB } from '../sim/vitrine';
@@ -428,7 +430,7 @@ export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 function* farewell(o: Studio): Script {
   const s = o.s(), have = KEEP_IDS.filter((id) => s.keeps?.[id] !== undefined), n = have.length, late = [...have].sort((a, b) => s.keeps![b]! - s.keeps![a]!), chap = t('kp_fest', { date: o.date() });
   const ms = (x: string): number => Math.max(5200, x.length * 62);
-  if (n) { const text = t(n > 2 ? 'kp_fest_3' : 'kp_fest_1', { x: keepName(late[0]), y: n > 2 ? keepName(late[1]) : '', z: n > 2 ? keepName(late[2]) : '' }); yield { shot: { k: 'floats', have, color: land(s, s.player).color }, chap, title: t('kp_fest_t'), text, ms: ms(text), sound: 'triumph' }; }
+  if (n) { const text = t(n > 2 ? 'kp_fest_3' : 'kp_fest_1', { x: keepName(late[0]), y: n > 2 ? keepName(late[1]) : '', z: n > 2 ? keepName(late[2]) : '' }); yield { shot: { k: 'floats', have: late, color: land(s, s.player).color }, chap, title: t('kp_fest_t'), text, ms: ms(text), sound: 'triumph' }; }
   const bye = t('kp_bye', { d: Math.round(s.day), c: s.cities?.filter((x) => s.owner[x.cell] === s.player).length ?? 0, n, m: KEEP_IDS.length });
   yield { shot: { k: 'vitrine', have, color: land(s, s.player).color }, chap, title: t('kp_bye_t'), text: bye, ms: ms(bye), sound: 'cheer' };
 }
@@ -1046,6 +1048,32 @@ export const lampFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   yield { shot: shot({ what: 'end', n }), chap: t('lmp_port'), title: t('lmp_sum'), text: t('lmp_r' + n, { a: LAMP_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
+// ---------- Die alte Schatzkarte ----------
+export function questPic(s: GameState, c: number, at: number, y: Partial<QuestShot> = {}): Shot { return { k: 'quest', what: 'map', shape: questShape(s, c), wide: questWide(Math.floor(s.countries[c].capital / s.W), s.H), at, ...y }; }
+export const questFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.quest; if (!x || !questOpen(s)) return;
+  const chap = t('qst_place', { date: o.date() }), on = () => s.quest === x && questOpen(s);
+  if (!x.at && !x.faults) {
+    let go = false;
+    yield { shot: { k: 'quest', what: 'map', shape: [], wide: 1, at: 0 }, chap, text: t('qst_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'MapPin', label: t('qst_go'), sub: t('qst_go_s', { a: QUEST_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('qst_no'), go: () => o.run({ t: 'quest', pick: -1 }) }] };
+    if (!go) return;
+  }
+  let first = true, wrong = -1, from = x.at ? x.stops[x.at - 1].c : s.player;
+  while (on()) {
+    let act = -1; const at = x.at, { c, opts } = x.stops[at], near = s.stats[c].neighbors.filter((k) => s.countries[k].alive).slice(0, 3).map((k) => o.name(k)), city = capital(o, c);
+    const clues = [t('qst_h1', { k: t('cont_' + s.countries[c].continent), l: city.slice(0, 1).toUpperCase(), n: city.length }), t(near.length ? 'qst_h2' : 'qst_h2_sea', { x: near.join(', ') })].slice(0, x.hint).join(' ');
+    yield { shot: questPic(s, c, at), chap: `${chap}, ${t('qst_note', { n: at + 1, m: QUEST_STOPS })}`, text: `${wrong < 0 ? t('qst_ask' + at) : t('qst_bad', { c: o.name(wrong) })}${clues ? ' ' + clues : ''}`, hint: first ? { face: castHtml('emil'), text: t('qst_tip') } : undefined, picks: [...opts.map((k): Pick => ({ icon: '', svg: flagHtml(s.countries[k]), label: o.name(k), off: x.bad.includes(k), go: () => { act = k; } })), { icon: 'Lightbulb', cls: 'quiet', label: t('qst_hint'), sub: t('qst_hint_s', { n: QUEST_HINTS - x.hint }), off: x.hint >= QUEST_HINTS, go: () => { act = -2; } }] };
+    if (act === -1 || !on()) return;
+    first = false; o.run({ t: 'quest', pick: act }); wrong = act >= 0 && act !== c ? act : -1; if (act !== c) continue;
+    yield { shot: questPic(s, c, at, { fill: s.countries[c].color }), chap, text: `${o.name(c)}! ${t('qst_ok' + at)}`, sound: 'cheer', ms: 2800 };
+    yield { shot: globe(s, from, c), chap: t('qst_trip'), text: t('qst_fly' + at, { x: city }), ms: 4600 };
+    from = c;
+  }
+  if (x.at < QUEST_STOPS) return;
+  const n = questStars(x.faults);
+  yield { shot: { k: 'quest', what: 'end', shape: [], wide: 1, at: QUEST_STOPS, n }, chap: t('qst_beach'), title: t('qst_sum'), text: t('qst_r' + n, { a: QUEST_STAB[n], g: o.fmt(questGold(s, n)) }), sound: 'triumph' };
+})(), true);
+
 // ---------- Stadtplanung ----------
 export const townFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.town; if (!x || !townOpen(s)) return;
@@ -1509,6 +1537,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   }
   if (e.type === 'keep' && e.mark) { const shot: Shot = { k: 'vitrine', have: KEEP_IDS.filter((id) => s.keeps?.[id] !== undefined), fresh: e.id, color: land(s, p).color }; return reel((function* (): Script {
     yield { shot, chap: t('kp_hall', { date: o.date() }), title: t('kp_open'), text: t(e.n === KEEP_IDS.length ? 'kp_mfull' : 'kp_mark', { x: keepName(e.id), n: e.n, a: KEEP_STAB, g: o.fmt(e.gold) }), sound: 'cheer' };
+    if (e.n === KEEP_IDS.length) yield { shot: { k: 'floats', have: KEEP_IDS.filter((id) => s.keeps?.[id] !== undefined).sort((x, y) => s.keeps![y]! - s.keeps![x]!), color: land(s, p).color }, chap: t('kp_fest', { date: o.date() }), title: t('kp_fest_t'), text: t('kp_fest_all'), sound: 'triumph' };
   })()); }
   if (e.type === 'fame') return pair({ k: 'topic', kind: 'headline' }, t('fv_fame' + e.lvl), stand(), t('fa_' + e.id), t('ev_fame' + e.lvl, { n: t('fa_' + e.id) }), 'cheer');
   if (e.type === 'nation' && e.crown) return pair({ k: 'topic', kind: 'crown' }, t('fv_crown'), stand(), t('nw_' + e.id), t('fv_crown_s'), 'triumph');
