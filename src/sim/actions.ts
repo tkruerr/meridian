@@ -127,6 +127,7 @@ import { lobby, propose, vote } from './council';
 import { setRule } from './vassal';
 import { takeChance } from './chance';
 import { guestSay } from './audience';
+import { takeFind } from './finds';
 import { speechCalm, speechSay, speechSkip } from './speech';
 import { summitAsk, summitInvite, summitLeave, summitSay, summitSlip } from './summit';
 import { settleClash } from './clash';
@@ -223,6 +224,7 @@ export type Command =
   | { t: 'speech'; act: 'calm'; id: SlipAct }
   | { t: 'speech'; act: 'skip' }
   | { t: 'guest'; pick: 0 | 1 | 2 }
+  | { t: 'find' }
   | { t: 'cold'; act: ColdAct }
   | { t: 'brink'; act: CrisisAct }
   | { t: 'loom'; act: LoomAct }
@@ -340,6 +342,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return !!s.cities?.[cmd.city] && buildInCity(s, who, cmd.city, cmd.b);
     case 'eraFocus':
       return setEraFocus(s, who, cmd.id);
+    case 'find':
+      return who === s.player && takeFind(s);
     case 'exile':
       return exileAct(s, who, cmd.act);
     case 'demand':

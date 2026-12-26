@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-fundstuecke",
+    "date": "2026-12-26",
+    "image": "land",
+    "title": {
+      "de": "Da ist doch was auf der Karte!",
+      "en": "There is something on the map!"
+    },
+    "text": {
+      "de": "Ein Heißluftballon, eine Schatztruhe, ein Wal vor der Küste: Alle paar Monate taucht in deinem Land etwas Ungewöhnliches auf. Tippe es an und fülle dein Fundbuch. Du findest es unter Aufträge, Erfolge.",
+      "en": "A hot-air balloon, a treasure chest, a whale off the coast: every few months something unusual turns up in your country. Tap it and fill your book of finds, under Missions, Achievements."
+    }
+  },
+  {
     "id": "2026-12-26-bluff",
     "date": "2026-12-26",
     "image": "duel",
