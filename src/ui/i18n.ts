@@ -413,8 +413,13 @@ export const t = (k: string, o?: Record<string, unknown>): string => {
   if (o) x = x.replace(/\b(Tsd|Mio|Mrd)\.\.(?!\.)/g, '$1.').replace(/(\d) (?=(?:Tsd|Mio|Mrd)\.)/g, '$1\u00a0'); // Abkürzung am Satzende: ein Punkt genügt; „36 Tsd.“ bleibt in einer Zeile
   if (finger) x = tapWords(x);
   if (LONG.test(x)) x = longDays(x);
+  if (o && ONE.test(x)) x = single(x);
   return o && i18next.language !== 'en' ? withArticles(x) : x;
 };
+/** „1 Tagen“ wird „1 Tag“, „1 days“ wird „1 day“ */
+const SOLO: Record<string, string> = { Tag: 'Tag', Woche: 'Woche', Monat: 'Monat', Jahr: 'Jahr', Feld: 'Feld', Städte: 'Stadt', Punkt: 'Punkt', Stern: 'Stern', day: 'day', week: 'week', month: 'month', year: 'year', tile: 'tile', citie: 'city', point: 'point', star: 'star' };
+const ONE = /(?:^|[^\d.,:/])1[ \u00a0](?:Tage|Woche|Monate|Jahre|Felder|Städte|Punkte|Sterne|days|weeks|months|years|tiles|cities|points|stars)/;
+export const single = (x: string): string => x.replace(/(^|[^\d.,:/])1([ \u00a0])(?:(Tag|Monat|Jahr|Punkt|Stern)en?|(Woche)n|(Feld)ern?|(Städte)n?|(day|week|month|year|tile|citie|point|star)s)(?![\wäöüß])/g, (_, a: string, gap: string, ...w: (string | undefined)[]) => `${a}1${gap}${SOLO[w.slice(0, 5).find(Boolean)!]}`);
 /** „268 Tage“ kann sich niemand vorstellen: Ab drei Monaten nennt der Text Monate oder Jahre. „50 von 365 Tagen“ bleibt, damit beide Zahlen dieselbe Einheit haben. */
 const LONG = /\d\d[ \u00a0](?:Tage|days)/;
 export const longDays = (x: string): string => x.replace(/(\d[ \u00a0]?(?:von|bis|of|to|\/|–)[ \u00a0])?([−+-]?)(\d[\d.,]*)[ \u00a0](Tagen?|days)(?![\wäöüß])/g, (all, pair: string | undefined, sign: string, num: string, unit: string) => {
