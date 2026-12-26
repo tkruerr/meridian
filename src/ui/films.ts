@@ -46,6 +46,9 @@ import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/r
 import { ratSpot, type RatShot } from './rat';
 import { LION_CELLS, LION_STAB, lionBest, lionEdge, lionOpen, lionStars } from '../sim/lion';
 import { lionSpot, type LionShot } from './lion';
+import { SALVO_LANES, SALVO_N, SALVO_STAB, salvoHits, salvoOpen, salvoPath } from '../sim/salvo';
+import { mods } from '../sim/mods';
+import { salvoSpot, type SalvoShot } from './salvo';
 import { TOWN_GROW, TOWN_POND, TOWN_STAB, TOWN_EDGES, townFeel, townLeft, townOpen, townStars } from '../sim/town';
 import { townSpot, type TownShot } from './town';
 import { MUSEUM_N, MUSEUM_REL, MUSEUM_ROOM, MUSEUM_SIZE, MUSEUM_STAB, museumBest, museumHearts, museumOpen, museumRoom, museumStars, museumWorth } from '../sim/museum';
@@ -803,6 +806,29 @@ export const museumFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   o.run({ t: 'museum', pack }); const n = museumStars(hearts, pack);
   yield { shot: shot('drive'), chap, text: t('mus_way'), sound: 'jet', ms: 2600 };
   yield { shot: shot('end', { n }), chap: t('mus_day', { city }), title: t('mus_sum', { h: museumWorth(hearts, pack), m: museumBest(hearts) }), text: t('mus_r' + n, { a: MUSEUM_STAB[n], b: MUSEUM_REL[n], c, city }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Raketenabwehr ----------
+export const salvoFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.salvo; if (!x || !salvoOpen(s)) return;
+  const n = { city: s.cities![x.city][lang()], c: o.name(x.by) }, chap = t('slv_place', { ...n, date: o.date() }), on = () => s.salvo === x && salvoOpen(s), more = mods(s, s.player).shield > 0 ? 0.1 : 0;
+  const state = (): number[] => Array.from({ length: SALVO_LANES }, (_, l) => +x.shots.some((v, i) => v !== l && salvoPath(x.seed, i).lane === l));
+  const shot = (what: SalvoShot['what'], i: number, y: Partial<SalvoShot> = {}): Shot => ({ k: 'salvo', what, seed: x.seed, i, more, state: state(), ...y });
+  if (!x.shots.length) {
+    let go = false;
+    yield { shot: shot('look', 0), chap, text: t('slv_in', n), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Crosshair', label: t('slv_go'), sub: t('slv_go_s', { a: SALVO_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('slv_no'), go: () => o.run({ t: 'salvo', at: -1 }) }] };
+    if (!go) return;
+  }
+  while (on() && x.shots.length < SALVO_N) {
+    const i = x.shots.length, p = salvoPath(x.seed, i); let at = -1;
+    yield { shot: shot('look', i), chap, text: t('slv_q' + i), hint: { face: castHtml('otto'), text: t('slv_h' + i) }, picks: Array.from({ length: SALVO_LANES }, (_, l): Pick => ({ icon: '', bare: true, spot: salvoSpot(l), label: t('slv_f', { x: t('slv_b' + l) }), go: () => { at = l; } })) };
+    if (at < 0 || !on()) return;
+    const before = state(); o.run({ t: 'salvo', at });
+    yield { shot: shot('fire', i, { at, state: before }), chap, text: at === p.lane ? t('slv_hit' + i) : t(Math.abs(at - p.lane) === 1 ? 'slv_near' : 'slv_miss', { x: t('slv_b' + p.lane) }), sound: 'jet', ms: 3400 };
+  }
+  if (x.shots.length < SALVO_N) return;
+  const k = salvoHits(x);
+  yield { shot: shot('end', 2, { n: k }), chap: t('slv_day', n), text: t('slv_r' + k, { a: SALVO_STAB[k], ...n }), sound: k > 1 ? 'triumph' : 'peace' };
 })(), true);
 
 // ---------- Stadtplanung ----------
