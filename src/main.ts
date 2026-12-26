@@ -2827,7 +2827,7 @@ function diploRows(c: number): string {
 function diploButtons(c: number): string {
   const p = s.player;
   const b: string[] = [];
-  let hint = '', warHint = '';
+  let hint = '', warHint = '', bye = '';
   let pleaHint: { ok: boolean; text: string } | null = null;
   let allyHint: { ok: boolean; text: string } | null = null;
   if (s.countries[p].overlord === c) {
@@ -2869,11 +2869,12 @@ function diploButtons(c: number): string {
       if (join.length) warHint = t('warJoin', { list: names(join) });
       if (can && back >= 5) hint = t('warReconquest', { n: back });
     }
-    if (allied(s, p, c)) { b.push(`<button data-a="unally" data-v="${c}">${esc(t('breakAlliance'))}</button>`); hint = t('allianceHint'); }
+    if (allied(s, p, c)) { bye = `<button data-a="unally" data-v="${c}">${icon('X')}${esc(t('breakAlliance'))}</button>`; hint = t('allianceHint'); }
     else if (s.countries[c].overlord !== p) {
       const ans = allianceAnswer(s, c, p);
       const why = allyWhy(ans);
-      b.push(`<button data-a="ally" data-v="${c}" ${canAlly(s, p, c) ? '' : 'disabled'} title="${esc(why)}">${icon('HeartHandshake')}${esc(t('proposeAlliance'))}</button>`);
+      const say = ans.why === 'impossible' || ans.why === 'vassal' || ans.why === 'fullSelf' ? '' : ans.ok ? 'yes' : 'no'; // die Antwort steht schon vor dem Fragen da
+      b.push(`<button data-a="ally" data-v="${c}" ${say ? `data-say="${say}"` : ''} ${canAlly(s, p, c) ? '' : 'disabled'} title="${esc(why)}">${icon('HeartHandshake')}${esc(t('proposeAlliance') + (say ? ` (${t('say_' + say)})` : ''))}</button>`);
       if (ans.why !== 'impossible' && ans.why !== 'vassal') allyHint = { ok: ans.ok, text: why };
     }
     if (guarantees(s, p, c)) b.push(`<button data-a="unguarantee" data-v="${c}" title="${esc(t('guaranteeHint'))}">${icon('Shield')}${esc(t('revokeGuarantee'))}</button>`);
@@ -2881,7 +2882,8 @@ function diploButtons(c: number): string {
     if (s.countries[c].overlord !== p && !allied(s, p, c) && s.stats[p].neighbors.includes(c)) {
       const ans = tributeAnswer(s, p, c), next = s.countries[p].nextDemand ?? 0;
       const why = next > s.day ? t('tributeWait', { date: fdate(next) }) : ans.ok ? t('tributeYes') : t('tributeNo', { pct: Math.round(ans.ratio * 100) });
-      b.push(`<button data-a="tribute" data-v="${c}" ${canDemandTribute(s, p, c) ? '' : 'disabled'} title="${esc(why + ' ' + t('tributeHint'))}">${icon('Coins')}${esc(t('demandTribute', { gold: fmt(tributeAmount(s, c)) }))}</button>`);
+      const say = next > s.day ? '' : ans.ok ? 'yes' : 'no';
+      b.push(`<button data-a="tribute" data-v="${c}" ${say ? `data-say="${say}"` : ''} ${canDemandTribute(s, p, c) ? '' : 'disabled'} title="${esc(why + ' ' + t('tributeHint'))}">${icon('Coins')}${esc(t('demandTribute', { gold: fmt(tributeAmount(s, c)) }).replace(/\)$/, say ? `, ${t('say_' + say)})` : ')'))}</button>`);
     }
     const wait = s.countries[p].nextImprove > s.day;
     b.push(`<button data-a="improve" data-v="${c}" ${canImproveRelations(s, p, c) ? '' : 'disabled'}${wait ? '' : lack(improveCost(s, p))}>${icon('Heart')}${esc(wait ? t('improveWait', { date: fdate(s.countries[p].nextImprove) }) : t('improve', { cost: fmt(improveCost(s, p)) }))}</button>`);
@@ -2926,7 +2928,7 @@ function diploButtons(c: number): string {
     b.push(`<button data-a="incite" data-v="${c}" ${canIncite(s, p, c) ? '' : 'disabled'} title="${esc(t('inciteHint', { list: names(restless) }))}">${icon('Flag')}${esc(label)}</button>`);
   }
   if (s.countries[p].overlord >= 0 && s.countries[p].overlord !== c) hint = t('vassalHint', { o: name(s.countries[p].overlord) });
-  b.push(foreignButtons(winCtx(), c));
+  b.push(foreignButtons(winCtx(), c), bye); // ein Bündnis zu lösen steht zuletzt
   // Preis oder Datum in Klammern steht klein unter der Beschriftung
   const deal = b.join('').replace(/>([^<>()]+) \(([^<>()]+)\)<\/button>/g, '><span>$1<small>$2</small></span></button>');
   const many = (deal.match(/<button/g)?.length ?? 0) >= DEAL_MANY;
