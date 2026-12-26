@@ -4,6 +4,7 @@
 
 import { CONTINENT_HOLD_DAYS, DOMINATION_HOLD_DAYS, THREAT_COALITION, DOMINATION_SHARE, PROSPERITY_DAYS, SURVIVAL_YEARS, TIME_LIMIT_YEARS } from './balance';
 import { challengeState } from './challenge';
+import { sagaFall, sagaProgress } from './saga';
 import { TECH_BY_ID, TIER_COST } from './techtree';
 import { NONE, type Continent, type GameState, type VictoryGoal, type VictoryGoalType } from './types';
 
@@ -83,6 +84,7 @@ export interface GoalProgress {
   rank?: number; // Platz in der Rangliste (Zeitlimit)
   until?: number; // letzter Tag (Herausforderung)
   hold?: number; // Tage, die das Ziel schon gehalten wird
+  chapter?: number; // Kapitel der Kampagne
   holdTarget?: number; // so lange muss es gehalten werden
 }
 
@@ -98,6 +100,7 @@ export function goalProgress(s: GameState): GoalProgress | null {
     case 'space': return { type: g.type, value: spaceProgress(s, p), target: 1 };
     case 'wonders': return { type: g.type, value: s.countries[p].wonders?.length ?? 0, target: WONDER_GOAL };
     case 'challenge': { const c = challengeState(s); return c && { type: g.type, value: c.have, target: c.goal, until: c.until, hold: s.holdDays ?? 0, holdTarget: c.hold }; }
+    case 'campaign': { const q = sagaProgress(s); return { type: g.type, value: q?.have ?? 0, target: q?.goal ?? 0, until: q ? s.day + q.left : undefined, chapter: s.saga?.ch ?? 1 }; }
     case 'survival': return { type: g.type, value: s.day, target: goalYears(g) * 365 };
     case 'timeLimit': {
       const rank = ranking(s).findIndex((r) => r.id === p) + 1;
@@ -125,7 +128,7 @@ export function checkVictory(s: GameState): void {
   const p = s.player;
   if (p < 0 || s.result) return;
   if (s.exile) return;
-  if (!s.countries[p].alive) return finish(s, false);
+  if (!s.countries[p].alive) { sagaFall(s); return finish(s, false); }
   const g = s.settings.victory;
   switch (g.type) {
     case 'endless': return;
@@ -166,6 +169,9 @@ export function checkVictory(s: GameState): void {
       else if (s.day > c.until + 10) finish(s, false);
       return;
     }
+    case 'campaign':
+      if (s.saga?.end) finish(s, s.saga.end !== 'zero');
+      return;
     case 'survival':
       if (s.day >= goalYears(g) * 365) finish(s, true);
       return;

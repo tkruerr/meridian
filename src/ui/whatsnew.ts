@@ -5,6 +5,7 @@ import { lang } from './i18n';
 
 type Entry = { art: string; de: [string, string]; en: [string, string] };
 export const NEWS: Entry[] = [
+  { art: 'safe', de: ['Die Kampagne', 'Im Tresor deines Vorgängers liegt eine Karte mit einem Datum. Finde in fünf Kapiteln den Verräter in den eigenen Reihen. Sechs Enden warten.'], en: ['The campaign', 'Your predecessor’s safe holds a map with a date on it. Over five chapters, find the traitor in your own ranks. Six endings await.'] },
   { art: 'chess', de: ['Klügere Gegner', 'Sie sammeln Truppen, greifen gemeinsam an, schützen ihre Hauptstadt und halten zu ihren Freunden. Deine Aufklärung warnt dich vor einem Aufmarsch.'], en: ['Smarter opponents', 'They mass troops, attack together, guard their capital and stand by their friends. Your reconnaissance warns you of a build-up.'] },
   { art: 'clash', de: ['Ein neues Gesicht', 'Der Startbildschirm zeigt Kriegsszenen. Die Karte hat Gebirge, Wälder und Meerestiefen, und Gefechte siehst du aus der Nähe.'], en: ['A new look', 'The title screen shows war scenes. The map has mountains, forests and ocean depths, and you can watch battles up close.'] },
   { art: 'skycity', de: ['Die Karte lebt', 'Stadtbilder zeigen deine Gebäude, Frachter fahren auf den Handelswegen, Raketen ziehen ihre Bahn. Auf langsamen Geräten stellst du die Grafik auf „Einfach“.'], en: ['The map is alive', 'Cityscapes show your buildings, freighters sail the trade routes and missiles arc across the sky. On slow devices, set graphics to “Simple”.'] },

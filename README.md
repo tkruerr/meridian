@@ -187,6 +187,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Kredite:** Im Fenster „Handel“ leihst du dir Gold bei reichen Ländern und zahlst es zwei Jahre lang mit Zinsen zurück. Gute Beziehungen senken den Zins. Wer die Zahlung einstellt oder seinen Geldgeber angreift, verliert Ansehen und Stabilität und bekommt drei Jahre lang nichts mehr. Du kannst auch selbst verleihen: Das bringt Zinsen und Freunde, ist aber verloren, wenn der Schuldner pleitegeht oder fällt.
 
+**Kampagne „Der Nullmeridian“:** Im Startmenü beginnt eine Geschichte in fünf Kapiteln, mit jedem Land deiner Wahl. Szenen mit festen Figuren stellen dich vor Entscheidungen, dazwischen löst du Aufgaben in der laufenden Partie. Auch eine verfehlte Aufgabe oder ein verlorener Krieg führt die Geschichte weiter, nur anders. Einer deiner drei Vertrauten ist der Verräter, und zwar in jeder Partie neu ausgelost: Entlastungen im Fenster „Aufträge“, Seite „Kampagne“, engen den Kreis ein. Es gibt sechs Enden, das Startmenü merkt sich die gefundenen. In den ersten zwei Jahren greift dich niemand von sich aus an. Geht dein Land unter, endet die Geschichte ohne Exil.
+
 **Herausforderungen:** Im Startmenü gibt es neun vorbereitete Partien mit festem Land, Ziel und Frist, etwa die Schweiz unter Angriff oder Portugal im Exil. Für jede bekommst du bis zu drei Sterne. Die besten Ergebnisse bleiben auf dem Gerät.
 
 **Exilregierung:** Fällt dein Land, ist noch nicht Schluss. Vier Jahre lang sammelst du aus dem Ausland Rückhalt, baust den Widerstand auf, schmuggelst Waffen und schwächst den Besatzer. Ab 60 Rückhalt rufst du zum Aufstand und bekommst das Kernland zurück, das der Besatzer hält. Nach zwei Jahren lässt der Rückhalt nach. Das geht höchstens zweimal je Partie und nicht beim Ziel „Überleben“.
@@ -265,6 +267,7 @@ Selbst bauen (unter Windows, mit [Rust](https://rustup.rs)): `npm install && npx
   - `continents.ts` Kontinent je Land (für das Ziel Kontinent)
   - `path.ts` A*-Wegsuche, `save.ts` Speichern/Laden
   - `projects.ts` Großprojekte, `tribute.ts` Tributforderungen, `subsidy.ts` Kriegshilfe, `revolt.ts` Aufstände und Aufwiegeln
+  - `saga.ts` Kampagne (Szenen, Aufgaben, Enden); Texte in `src/ui/i18n-saga.ts`, Anzeige in `src/ui/saga.ts`, Figuren in `src/ui/cast.ts`
   - `worldevents.ts` Weltereignisse, `replay.ts` Kartenwiedergabe (Zeitraffer)
 - `src/launcher/` – Startfenster der Windows-App mit Neuigkeiten und Updates.
 - `src/ui/audio.ts` – Klang: Effekte und generative Ambient-Musik (Frieden/Krieg) live per Web Audio API, ohne Audiodateien. Lautstärke für Gesamt/Musik/Effekte und Stumm (Taste M) im Klangmenü.

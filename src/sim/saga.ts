@@ -1,0 +1,256 @@
+// Kampagne „Der Nullmeridian“: eine Geschichte in fünf Kapiteln mit festen Figuren, einem Verräter und sechs Enden.
+// Szenen stellen eine Wahl, Aufgaben laufen in der gewöhnlichen Partie. Auch eine verfehlte Aufgabe führt die Geschichte weiter.
+// Wer der Verräter ist, steht zu Beginn fest und wechselt von Partie zu Partie. Texte: ui/i18n-saga.ts, Anzeige: ui/saga.ts.
+
+import { makePeace, recruitFree, warScore } from './actions';
+import { power } from './ai-diplomacy';
+import { bump, counter } from './counters';
+import { addRelation, allied, breakAlliance, linked, onWarDeclared, openWar, relation } from './diplomacy';
+import { applyEffect, type Effect } from './dilemma-more';
+import { quiet } from './pace';
+import { localNames } from './persons';
+import { addStab } from './realm';
+import { atWar, findWar } from './state';
+import { borderLand } from './treaty';
+import type { GameState, Saga, SagaEnd, SagaTone, Suspect } from './types';
+
+export const SUSPECTS: readonly Suspect[] = ['mara', 'emil', 'otto'];
+export const SAGA_ENDS: readonly SagaEnd[] = ['peace', 'iron', 'master', 'ash', 'truth', 'zero'];
+export const SAGA_TONES: readonly SagaTone[] = ['might', 'voice', 'shade'];
+export const SAGA_TAGS = ['DEU', 'POL', 'TUR', 'BRA', 'EGY', 'THA'] as const; // Vorschläge für die Länderwahl
+export const SAGA_CHAPTERS = 5;
+export const SAGA_TRUCE = 730; // so lange greift niemand das Land an, damit die Geschichte in Ruhe beginnt
+const PAUSE = 25, PATIENCE = 30; // Tage bis zur nächsten Szene; so lange wartet sie höchstens auf eine ruhige Stunde
+export const WARY = 25, FRIEND = 40; // Beziehung, ab der ein Land als Zeuge und als Partner zählt
+
+export interface SagaOption { tone?: SagaTone; fx?: Effect; next: string }
+export interface SagaScene { id: string; ch: number; who: 'mara' | 'emil' | 'otto' | 'marshal' | 'voss' | 'mole'; art: string; opt: readonly SagaOption[] }
+export interface SagaTask { id: string; ch: number; art: string; days: number; goal: number; won: string; lost: string; have: (s: GameState, x: Saga) => number; size?: (s: GameState, x: Saga) => number }
+
+export const SAGA_SCENES: readonly SagaScene[] = [
+  // Kapitel 1: Das Erbe
+  { id: 'start', ch: 1, who: 'mara', art: 'letters', opt: [{ tone: 'shade', fx: { gold: -5 }, next: 'order' }, { tone: 'voice', fx: { stab: 4, threat: -3 }, next: 'order' }, { tone: 'might', fx: { men: 0.1 }, next: 'order' }] },
+  { id: 'heir', ch: 1, who: 'otto', art: 'speaker', opt: [{ fx: { stab: 6 }, next: 'trust' }, { fx: { gold: 25 }, next: 'trust' }] },
+  { id: 'heirLate', ch: 1, who: 'emil', art: 'headline', opt: [{ fx: { gold: -15, stab: 4 }, next: 'trust' }, { fx: { stab: -6 }, next: 'trust' }] },
+  { id: 'trust', ch: 1, who: 'mara', art: 'vault', opt: [{ next: 'coup' }, { next: 'coup' }, { next: 'coup' }] },
+  // Kapitel 2: Der Marschall
+  { id: 'coup', ch: 2, who: 'marshal', art: 'marshal', opt: [{ tone: 'might', fx: { men: 0.2 }, next: 'arms' }, { tone: 'voice', fx: { gold: -10, rel: 10 }, next: 'calm' }, { tone: 'shade', fx: { gold: -10 }, next: 'spies' }] },
+  { id: 'bluff', ch: 2, who: 'marshal', art: 'bridge', opt: [{ tone: 'voice', fx: { rel: 30, threat: -5 }, next: 'voss' }, { tone: 'might', fx: { morale: 1, stab: -4 }, next: 'war' }] },
+  { id: 'raid', ch: 2, who: 'otto', art: 'need', opt: [{ fx: { men: 0.25, stab: 5 }, next: 'war' }, { tone: 'might', fx: { morale: 1, men: 0.1 }, next: 'war' }] },
+  { id: 'caught', ch: 2, who: 'marshal', art: 'triumph', opt: [{ tone: 'voice', fx: { stab: 8, threat: -6 }, next: 'voss' }, { tone: 'shade', fx: { stab: -3 }, next: 'voss' }, { tone: 'might', fx: { men: 0.15, stab: -5 }, next: 'voss' }] },
+  { id: 'silence', ch: 2, who: 'mara', art: 'fallen', opt: [{ tone: 'shade', fx: { gold: 20 }, next: 'voss' }, { tone: 'voice', fx: { stab: 5, weary: -0.15 }, next: 'voss' }] },
+  // Kapitel 3: Die Frau ohne Land
+  { id: 'voss', ch: 3, who: 'voss', art: 'port', opt: [{ tone: 'shade', fx: { gold: 40 }, next: 'seat' }, { tone: 'voice', fx: { stab: 3 }, next: 'witness' }, { tone: 'might', fx: { gold: 60, stab: -12, threat: 8 }, next: 'seize' }] },
+  { id: 'archive', ch: 3, who: 'emil', art: 'boxes', opt: [{ tone: 'voice', fx: { stab: 6, threat: -5 }, next: 'blast' }, { tone: 'shade', fx: { gold: 25 }, next: 'blast' }] },
+  { id: 'burnt', ch: 3, who: 'voss', art: 'quake', opt: [{ fx: { stab: -5, men: 0.1 }, next: 'blast' }, { fx: { gold: -15, stab: 2 }, next: 'blast' }] },
+  // Kapitel 4: Verrat
+  { id: 'blast', ch: 4, who: 'otto', art: 'riot', opt: [{ next: 'judge' }, { next: 'judge' }, { next: 'judge' }, { fx: { stab: -4 }, next: 'doubt' }] },
+  { id: 'judge', ch: 4, who: 'mole', art: 'jail', opt: [{ tone: 'shade', fx: { gold: 15 }, next: 'clock' }, { tone: 'voice', fx: { stab: 8 }, next: 'clock' }] },
+  { id: 'wrong', ch: 4, who: 'voss', art: 'court', opt: [{ tone: 'voice', fx: { stab: -4, threat: -4 }, next: 'clock' }, { tone: 'shade', fx: { stab: -10, gold: 10 }, next: 'clock' }] },
+  { id: 'doubt', ch: 4, who: 'mara', art: 'agent', opt: [{ fx: { gold: -15 }, next: 'clock' }, { fx: { stab: -6, men: 0.1 }, next: 'clock' }] },
+  // Kapitel 5: Die Nullstunde
+  { id: 'clock', ch: 5, who: 'voss', art: 'missile', opt: [{ tone: 'might', fx: { men: 0.2, morale: 1 }, next: 'strike' }, { tone: 'voice', fx: { threat: -10 }, next: 'pact' }, { tone: 'shade', fx: { gold: 20 }, next: 'throne' }, { fx: { stab: -10 }, next: 'light' }] },
+  { id: 'chair', ch: 5, who: 'voss', art: 'salon0', opt: [{ next: 'end:master' }, { next: 'end:ash' }] },
+];
+export const sagaScene = (id: string | undefined): SagaScene | undefined => SAGA_SCENES.find((x) => x.id === id);
+
+const friends = (s: GameState, min: number): number => s.countries.filter((c) => c.alive && c.id !== s.player && !atWar(s, s.player, c.id) && (relation(s, s.player, c.id) >= min || allied(s, s.player, c.id) || c.overlord === s.player)).length;
+const gone = (s: GameState, c: number): boolean => c < 0 || !s.countries[c].alive || s.countries[c].overlord === s.player;
+/** Tage in Folge, an denen die Stabilität hoch genug ist. */
+const steady = (min: number) => (s: GameState, x: Saga): number => { const q = x.task!; q.held = (s.countries[s.player].stab ?? 60) >= min ? (q.held ?? 0) + 1 : 0; return q.held; };
+const plus = (key: string) => (s: GameState, x: Saga): number => counter(s, key) - (x.task!.base ?? 0);
+export const SEIZE_STAB = 55, LIGHT_STAB = 62;
+
+export const SAGA_TASKS: readonly SagaTask[] = [
+  { id: 'order', ch: 1, art: 'skycity', days: 540, goal: 4, won: 'heir', lost: 'heirLate', have: (s, x) => counter(s, 'built') + counter(s, 'tech') - (x.task!.base ?? 0) },
+  { id: 'arms', ch: 2, art: 'draftall', days: 365, goal: 4, won: 'bluff', lost: 'raid', have: plus('recruits'), size: (s) => Math.max(1, Math.min(4, Math.floor(s.stats[s.player].manpowerCap / 15000))) },
+  { id: 'calm', ch: 2, art: 'summit', days: 420, goal: 40, won: 'bluff', lost: 'raid', have: (s, x) => (gone(s, x.foe) ? 40 : relation(s, s.player, x.foe) - (x.task!.base ?? 0)) },
+  { id: 'spies', ch: 2, art: 'spy', days: 420, goal: 2, won: 'bluff', lost: 'raid', have: plus('spy') },
+  { id: 'war', ch: 2, art: 'clash', days: 1000, goal: 1, won: 'caught', lost: 'silence', have: (s, x) => (gone(s, x.foe) || !atWar(s, s.player, x.foe) ? 1 : 0) },
+  { id: 'seat', ch: 3, art: 'shake', days: 600, goal: 2, won: 'archive', lost: 'burnt', have: plus('trades') },
+  { id: 'witness', ch: 3, art: 'crowd', days: 720, goal: 2, won: 'archive', lost: 'burnt', have: (s, x) => friends(s, WARY) - (x.task!.base ?? 0) },
+  { id: 'seize', ch: 3, art: 'factory', days: 600, goal: 200, won: 'archive', lost: 'burnt', have: steady(SEIZE_STAB) },
+  { id: 'strike', ch: 5, art: 'tank', days: 1100, goal: 45, won: 'end:iron', lost: 'end:zero', have: (s, x) => { const w = gone(s, x.foe) ? undefined : findWar(s, s.player, x.foe); return gone(s, x.foe) ? 45 : w ? Math.round(warScore(s, w, s.player) * 100) : 0; } },
+  { id: 'pact', ch: 5, art: 'woo', days: 900, goal: 4, won: 'end:peace', lost: 'end:zero', have: (s, x) => friends(s, FRIEND) - (x.task!.base ?? 0), size: (_s, x) => 4 - (x.voss === 'named' ? 1 : 0) },
+  { id: 'throne', ch: 5, art: 'hacker', days: 900, goal: 4, won: 'chair', lost: 'end:zero', have: plus('spy'), size: (_s, x) => 4 - (x.voss === 'joined' ? 1 : 0) - (x.turned ? 1 : 0) },
+  { id: 'light', ch: 5, art: 'paper', days: 730, goal: 240, won: 'end:truth', lost: 'end:zero', have: steady(LIGHT_STAB) },
+];
+export const sagaTask = (id: string | undefined): SagaTask | undefined => SAGA_TASKS.find((x) => x.id === id);
+const COUNT: Record<string, (s: GameState, x: Saga) => number> = {
+  order: (s) => counter(s, 'built') + counter(s, 'tech'), arms: (s) => counter(s, 'recruits'), spies: (s) => counter(s, 'spy'), throne: (s) => counter(s, 'spy'), seat: (s) => counter(s, 'trades'),
+  witness: (s) => friends(s, WARY), pact: (s) => friends(s, FRIEND), calm: (s, x) => (gone(s, x.foe) ? 0 : relation(s, s.player, x.foe)),
+};
+
+// ---------- Beginn ----------
+
+/** Der Gegenspieler sitzt in einem Nachbarland, das dem Spieler möglichst ebenbürtig ist, notfalls in der Ferne. */
+export function sagaFoe(s: GameState): number {
+  const p = s.player, own = Math.max(1, power(s, p));
+  const fit = (c: number) => Math.abs(Math.log(Math.max(1, power(s, c)) / own / 0.85));
+  const ok = (c: number) => c !== p && s.countries[c].alive && s.countries[c].overlord < 0 && !linked(s, p, c);
+  const best = (list: number[]) => list.filter(ok).sort((a, b) => fit(a) - fit(b) || a - b)[0] ?? -1;
+  const near = s.stats[p].neighbors, land = best(near.filter((c) => borderLand(s, p, c).length > 0));
+  return land >= 0 ? land : best(near) >= 0 ? best(near) : best(s.countries.map((c) => c.id));
+}
+export const sagaCountry = (s: GameState, tag: string): number => s.countries.findIndex((c) => c.tag === tag && c.alive);
+/** Bereitet eine frische Partie vor. Der Aufrufer hat sie mit createGame angelegt. */
+export function startSaga(s: GameState, tag: string): boolean {
+  const p = sagaCountry(s, tag);
+  if (p < 0) return false;
+  s.player = p;
+  s.settings.victory = { type: 'campaign', id: tag };
+  s.settings.asks = 0; // die Geschichte stellt eigene Fragen
+  for (const c of s.countries) if (c.id !== p && c.alive) s.truces.push({ a: p, b: c.id, until: s.day + SAGA_TRUCE });
+  const foe = sagaFoe(s), seed = Math.abs(Math.imul(s.rng ^ 0x5bd1e995, 0x27d4eb2d) >>> 3);
+  if (foe < 0) return false;
+  s.saga = { ch: 1, foe, marshal: localNames(s.countries[foe].tag)?.[seed % 12] ?? 'Dragan', mole: SUSPECTS[seed % 3], due: s.day + 3, at: 'start', log: [], clear: [], tone: { might: 0, voice: 0, shade: 0 } };
+  s.events.length = 0;
+  return true;
+}
+
+// ---------- Ablauf ----------
+
+export const sagaOpen = (s: GameState): boolean => !!s.saga?.open && !s.result && !s.exile && s.player >= 0 && s.countries[s.player].alive;
+/** Warum eine Wahl nicht geht: Die ganze Wahrheit braucht einen überführten Verräter. */
+export function sagaBlock(s: GameState, opt: number): '' | 'gold' | 'proof' {
+  const x = s.saga, o = sagaScene(x?.at)?.opt[opt];
+  if (!x || !o) return 'proof';
+  if (o.next === 'light' && !x.found) return 'proof';
+  const cost = -(o.fx?.gold ?? 0) * Math.max(0.5, s.stats[s.player].income);
+  // Eine Szene darf nie ganz versperrt sein: Ohne Ausweg geht es auf Pump
+  return cost > 0 && s.countries[s.player].treasury < cost && sagaScene(x.at)!.opt.some((q) => (q.fx?.gold ?? 0) >= 0 && q.next !== 'light') ? 'gold' : '';
+}
+/** Ein Unschuldiger ist entlastet. */
+function clue(s: GameState, x: Saga, who?: Suspect): void {
+  const id = who ?? SUSPECTS.find((c) => c !== x.mole && !x.clear.includes(c));
+  if (!id || id === x.mole || x.clear.includes(id)) return;
+  x.clear.push(id);
+  s.events.push({ type: 'saga', how: 'clue', id });
+}
+function endTruce(s: GameState, a: number, b: number): void {
+  s.truces = s.truces.filter((t) => !((t.a === a && t.b === b) || (t.a === b && t.b === a)));
+}
+function sagaWar(s: GameState, x: Saga, by: 'me' | 'foe'): void {
+  const p = s.player;
+  if (gone(s, x.foe) || atWar(s, p, x.foe)) return;
+  if (allied(s, p, x.foe)) breakAlliance(s, p, x.foe, x.foe, 0);
+  endTruce(s, p, x.foe);
+  if (by === 'foe') { openWar(s, x.foe, p); onWarDeclared(s, x.foe, p); } // wer dem Spieler beisteht, kommt ihm zu Hilfe
+  else { openWar(s, p, x.foe); addRelation(s, p, x.foe, -60); } // ein Zweikampf: Die Welt weiß, worum es geht
+}
+/** Der Marschall rüstet, bis er dem Spieler fast ebenbürtig ist. */
+function armFoe(s: GameState, foe: number, share: number): void {
+  const own = s.stats[s.player].armyStrength * [0.65, 0.9, 1][s.settings.aiSkill ?? 1], now = s.armies.reduce((n, a) => n + (a.owner === foe ? a.strength : 0), 0);
+  const n = Math.min(12, Math.ceil((own * share - now) / 10000));
+  if (n > 0) recruitFree(s, foe, n);
+}
+/** Der Krieg der Geschichte ist verloren, bevor das Land untergeht: Die Hauptstadt oder ein Drittel des Landes ist weg. */
+function beaten(s: GameState, x: Saga): boolean {
+  const p = s.player, cap = s.countries[p].capital;
+  return (cap >= 0 && s.owner[cap] !== p) || s.stats[p].cells < 0.67 * (x.land ?? 0);
+}
+/** Ist der Gegenspieler untergegangen oder Freund geworden, zieht die Geschichte in ein anderes Land um. */
+function settleFoe(s: GameState, x: Saga): void {
+  if (!gone(s, x.foe) && !allied(s, s.player, x.foe)) return;
+  const next = sagaFoe(s);
+  if (next >= 0) x.foe = next;
+}
+/** Was beim Öffnen einer Szene in der Welt geschieht. */
+function enter(s: GameState, x: Saga, id: string): void {
+  const p = s.player;
+  if (id === 'coup') { settleFoe(s, x); addRelation(s, p, x.foe, Math.min(0, -45 - relation(s, p, x.foe))); s.countries[x.foe].rival = p; armFoe(s, x.foe, x.leak ? 0.9 : 0.75); }
+  else if (id === 'bluff') clue(s, x);
+  else if (id === 'raid') sagaWar(s, x, 'foe');
+  else if (id === 'burnt') addStab(s, p, -4);
+  else if (id === 'archive') clue(s, x);
+  else if (id === 'blast') addStab(s, p, -6);
+  else if (id === 'clock') settleFoe(s, x);
+}
+function begin(s: GameState, x: Saga, id: string): void {
+  const q = sagaTask(id)!;
+  x.at = id; delete x.due;
+  x.task = { id, until: s.day + q.days, goal: q.size?.(s, x) ?? q.goal, base: COUNT[id]?.(s, x) ?? 0 };
+  x.land = s.stats[s.player].cells;
+  if (id === 'war') { sagaWar(s, x, 'me'); }
+  if (id === 'strike') { armFoe(s, x.foe, 0.85 - (x.voss === 'seized' ? 0.15 : 0) - (x.fate === 'serves' ? 0.15 : 0)); sagaWar(s, x, 'me'); }
+  s.events.push({ type: 'saga', how: 'task', id });
+}
+function go(s: GameState, x: Saga, next: string, wait = PAUSE): void {
+  if (next.startsWith('end:')) { finishSaga(s, x, next.slice(4) as SagaEnd); return; }
+  if (sagaTask(next)) { begin(s, x, next); return; }
+  x.at = next; x.due = s.day + wait;
+}
+function finishSaga(s: GameState, x: Saga, end: SagaEnd): void {
+  x.end = end; delete x.task; delete x.due; delete x.open;
+  if (end !== 'zero') { addStab(s, s.player, 15); bump(s, 'sagas'); }
+  if (end === 'peace') for (const c of s.countries) if (c.alive && c.id !== s.player && !atWar(s, s.player, c.id)) addRelation(s, s.player, c.id, 15);
+  s.events.push({ type: 'saga', how: 'end', id: end });
+}
+/** Ist das eigene Land untergegangen, hält niemand die Nullstunde auf: Auch das ist ein Ende der Geschichte. */
+export function sagaFall(s: GameState): void {
+  if (s.saga && !s.saga.end) finishSaga(s, s.saga, 'zero');
+}
+/** Der Spieler wählt in der offenen Szene. */
+export function answerSaga(s: GameState, opt: number): boolean {
+  const x = s.saga;
+  if (!x || !sagaOpen(s) || sagaBlock(s, opt)) return false;
+  const q = sagaScene(x.at)!, o = q.opt[opt];
+  if (o.fx) applyEffect(s, o.fx, x.foe);
+  if (o.tone) x.tone[o.tone]++;
+  x.log.push({ id: q.id, opt, day: s.day });
+  delete x.open;
+  let next = o.next;
+  if (q.id === 'trust') { const who = SUSPECTS[opt]; x.trusted = who; if (who === x.mole) x.leak = true; else clue(s, x, who); }
+  else if (q.id === 'bluff' && opt === 0) { x.fate = 'peace'; endTruce(s, s.player, x.foe); s.truces.push({ a: s.player, b: x.foe, until: s.day + 1095 }); }
+  else if (q.id === 'caught') { x.fate = (['tried', 'talked', 'serves'] as const)[opt]; if (opt === 1) clue(s, x); }
+  else if (q.id === 'silence') x.fate = 'fled';
+  else if (q.id === 'voss') x.voss = (['joined', 'named', 'seized'] as const)[opt];
+  else if (q.id === 'blast' && opt < 3) { x.blamed = SUSPECTS[opt]; if (x.blamed === x.mole) x.found = true; else next = 'wrong'; }
+  else if (q.id === 'judge') x.turned = opt === 0;
+  s.events.push({ type: 'saga', how: 'pick', id: q.id, opt });
+  go(s, x, next);
+  return true;
+}
+
+/** Stand der laufenden Aufgabe für die Anzeige; verändert nichts. */
+export function sagaProgress(s: GameState): { id: string; have: number; goal: number; left: number } | null {
+  const x = s.saga, q = sagaTask(x?.task?.id);
+  if (!x || !q) return null;
+  const have = x.task!.held ?? (q.id === 'seize' || q.id === 'light' ? 0 : q.have(s, x));
+  return { id: q.id, have: Math.max(0, Math.min(x.task!.goal, have)), goal: x.task!.goal, left: Math.max(0, x.task!.until - s.day) };
+}
+/** Täglich: Szenen öffnen, Aufgaben prüfen. */
+export function sagaStep(s: GameState): void {
+  const x = s.saga, p = s.player;
+  if (!x || x.end || p < 0 || s.result) return;
+  if (s.exile || !s.countries[p].alive) return;
+  if (x.open) return;
+  if (x.due !== undefined) {
+    if (s.day < x.due || (!quiet(s) && s.day < x.due + PATIENCE)) return;
+    const q = sagaScene(x.at)!;
+    delete x.due;
+    if (q.ch !== x.ch) { x.ch = q.ch; s.events.push({ type: 'saga', how: 'chapter', id: String(q.ch) }); }
+    enter(s, x, q.id);
+    x.open = true;
+    s.events.push({ type: 'saga', how: 'scene', id: q.id });
+    return;
+  }
+  const q = sagaTask(x.task?.id);
+  if (!q) return;
+  const have = q.have(s, x), won = have >= x.task!.goal, late = s.day >= x.task!.until;
+  if (q.id === 'war') {
+    const lost = !won && beaten(s, x);
+    if (!won && !late && !lost) return;
+    // Ein Frieden zählt nur als Sieg, wenn das eigene Land gehalten hat; dauert der Krieg zu lang oder geht er verloren, beendet ihn der Zirkel
+    if (!won) for (const w of [...s.wars]) if ((w.a === p || w.b === p) && (w.a === x.foe || w.b === x.foe || lost)) makePeace(s, w.a, w.b);
+    settle(s, x, q, won && (gone(s, x.foe) || s.stats[p].cells >= 0.97 * (x.land ?? 0)));
+  } else if (q.id === 'strike' && !won && !gone(s, x.foe) && !atWar(s, p, x.foe)) settle(s, x, q, false); // Frieden ohne Sieg: Der Zirkel ist entkommen
+  else if (q.id === 'strike' && !won && beaten(s, x)) settle(s, x, q, false);
+  else if (won || late) settle(s, x, q, won);
+}
+function settle(s: GameState, x: Saga, q: SagaTask, won: boolean): void {
+  x.log.push({ id: q.id, opt: won ? 0 : 1, day: s.day });
+  delete x.task;
+  s.events.push({ type: 'saga', how: won ? 'won' : 'lost', id: q.id });
+  go(s, x, won ? q.won : q.lost, 12);
+}
