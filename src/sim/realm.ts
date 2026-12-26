@@ -14,6 +14,13 @@ export const COURSE_DAYS = 365;
 export const COURSE_COST_DAYS = 15;
 export const STRIKE_BELOW = 15; // darunter droht ein Generalstreik
 export const UNREST_BELOW = 40; // darunter steigt die Aufstandsgefahr
+// Vertrauen im Volk: Was der Spieler tut, wirkt nach, statt nach zwei Wochen vergessen zu sein.
+export const TRUST_SHARE = 0.4; // so viel jeder Änderung bleibt hängen
+export const TRUST_BITE = 6; // größere Sprünge zählen nur bis hierhin
+export const TRUST_MAX = 15;
+export const TRUST_MIN = -12;
+export const TRUST_FADE = 0.97; // je STAB_INTERVAL, nach gut sieben Monaten ist die Hälfte vergessen
+export const TRUST_NEWS = 5; // ab hier spricht man darüber
 
 /** Zielwert der Stabilität mit seinen Bestandteilen (für die Anzeige). */
 export function stabTarget(s: GameState, c: number): { value: number; parts: { key: string; v: number }[] } {
@@ -27,6 +34,7 @@ export function stabTarget(s: GameState, c: number): { value: number; parts: { k
     { key: 'food', v: -20 * (1 - supplyRatio(s, c, 0)) },
     { key: 'debt', v: k.treasury < 0 ? -15 : 0 },
     { key: 'blockade', v: -40 * (k.blockade ?? 0) },
+    { key: 'trust', v: c === s.player ? s.trust?.v ?? 0 : 0 },
   ].map((p) => ({ key: p.key, v: Math.round(p.v) })).filter((p) => p.v !== 0);
   return { value: Math.max(0, Math.min(100, parts.reduce((a, p) => a + p.v, 0))), parts };
 }
@@ -34,9 +42,27 @@ export function stabTarget(s: GameState, c: number): { value: number; parts: { k
 export function addStab(s: GameState, c: number, d: number): void {
   const k = s.countries[c];
   k.stab = Math.max(0, Math.min(100, (k.stab ?? 60) + d));
+  if (c === s.player && s.cities && d) remember(s, d);
+}
+
+/** Ein Teil bleibt im Gedächtnis. Je näher am Rand, desto weniger kommt dazu; der Weg zurück geht immer voll. */
+function remember(s: GameState, d: number): void {
+  const x = (s.trust ??= { v: 0, told: 0 }), bite = Math.max(-TRUST_BITE, Math.min(TRUST_BITE, d)) * TRUST_SHARE;
+  const room = d > 0 ? 1 - Math.max(0, x.v) / TRUST_MAX : 1 - Math.min(0, x.v) / TRUST_MIN;
+  x.v = Math.round((x.v + bite * room) * 100) / 100;
+}
+/** Vertrauen verblasst; kippt es deutlich, gibt es eine Meldung. */
+function trustStep(s: GameState): void {
+  const x = s.trust;
+  if (!x) return;
+  x.v = Math.round(x.v * TRUST_FADE * 100) / 100;
+  const now = x.v >= TRUST_NEWS ? 1 : x.v <= -TRUST_NEWS ? -1 : Math.abs(x.v) < TRUST_NEWS / 2 ? 0 : x.told;
+  if (now && now !== x.told) s.events.push({ type: 'trust', how: now > 0 ? 'up' : 'down', v: Math.round(x.v) });
+  x.told = now;
 }
 
 export function stabStep(s: GameState): void {
+  trustStep(s);
   for (const k of s.countries) {
     if (!k.alive) continue;
     const t = stabTarget(s, k.id).value, now = k.stab ?? 60;
