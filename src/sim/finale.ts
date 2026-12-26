@@ -16,7 +16,8 @@ import { ranking } from './victory';
 
 export const FINALE_PATHS: readonly FinalePath[] = ['war', 'pact', 'gold'];
 export const FINALE_FX: Record<FinalePath, Fx> = { war: { threat: -0.4, stab: 5, dmg: 0.05 }, pact: { trade: 0.15, stab: 8, threat: -0.3 }, gold: { income: 0.08, build: -0.1 } };
-export const FINALE_RANK = 10, FINALE_FROM = 1095, FINALE_GROWN = 1.6, FINALE_OLD = 3650; // Tage; Wachstum gegenüber dem Kernland; für friedliche Erste
+export const FINALE_RANK = 10, FINALE_FROM = 1095, FINALE_GROWN = 1.6, FINALE_OLD = 2555; // Tage; Wachstum gegenüber dem Kernland; für friedliche Erste
+export const FINALE_TOP = 3, FINALE_GROWN_TOP = 1.25; // wer ohnehin zu den drei Größten zählt, muss weniger dazugewinnen
 export const FINALE_LATER = 365, FINALE_RETRY = 1095, FINALE_NEXT = 1825, PAX_DAYS = 3650, PAX_THREAT = 40;
 export const FOES = [6, 8, 10] as const, FOE_FORCE = [0.8, 1.1, 1.4] as const; // je Schwierigkeit
 export const WAR_PREP = 150, WAR_DAYS = 1825, WAR_WAVE = 90, WAR_DOWN = 3, WAR_KEEP = 0.6;
@@ -24,6 +25,10 @@ export const PACT_POOL = 25, PACT_GOAL = 12, PACT_REL = 20, PACT_THREAT = 40, PA
 export const GOLD_GROW = 1.2, GOLD_MIN = 0.05, GOLD_HOLD = 60, GOLD_DAYS = 2190, GOLD_BOOST: Fx = { income: 0.12, build: -0.15 }, GOLD_BAN: Fx = { income: -0.1 }, GOLD_BAN_DAYS = 240;
 export const PUSH_REST = 180, PUSH_PAY = { pact: 20, gold: 25 } as const, PUSH_TRUST = 6, LOST_STAB = -12, WON_STAB = 15;
 export const TWIST_PAY = 35, TWIST_TRUST = 6, TWIST_COLD = -4, TWIST_STAB = 6;
+export const TWIST_FIRST = 250, TWIST_GAP = 300, TWIST_WAR = 200, TWIST_REST = 540; // nach jeder Antwort kommt die nächste Wendung
+/** Preis des ersten Weges in Tageseinnahmen: drei Wendungen je Pfad, danach beginnt die Reihe von vorn. */
+export const TWIST_DAYS: Record<FinalePath, readonly [number, number, number]> = { war: [TWIST_PAY, 20, 0], pact: [TWIST_PAY, 25, 0], gold: [TWIST_PAY, 20, 30] };
+export const MEND_TRUST = 5, SHARE_TRUST = 8, SHARE_STAB = -6, WAGE_STAB = 5, STRIKE_STAB = -8, LEAK_MORALE = -0.35, MEN_ARMIES = 3, MEN_STAB = -5;
 
 const inc = (s: GameState): number => Math.max(0.05, s.stats[s.player].income);
 const world = (s: GameState): number => s.stats.reduce((n, x, i) => n + (s.countries[i].alive ? Math.max(0, x.income) : 0), 0);
@@ -37,6 +42,7 @@ export function finaleReady(s: GameState): boolean {
   if (!s.cities || p < 0 || s.exile || s.saga || s.finale || s.crisis || s.plot || s.coal?.foes || !s.countries[p]?.alive || s.countries[p].overlord >= 0) return false;
   if (s.day < FINALE_FROM || (s.finaleNext ?? 0) > s.day || !pathsLeft(s).length) return false;
   const st = s.stats[p], core = st.cells - (s.countries[p].heldForeign ?? 0), rank = ranking(s).findIndex((x) => x.id === p) + 1;
+  if (rank <= FINALE_TOP && st.cells >= FINALE_GROWN_TOP * Math.max(1, core)) return true;
   return (st.cells >= FINALE_GROWN * Math.max(1, core) && (rank <= FINALE_RANK || (s.coal?.beat ?? 0) >= 2)) || (rank === 1 && s.day >= FINALE_OLD);
 }
 /** Das Weltbündnis: die stärksten freien Mächte, Nachbarn zuerst. */
@@ -98,23 +104,64 @@ export function pushFinale(s: GameState): boolean {
 }
 /** Wer schwankt im Weltbündnis, oder wer sperrt sich gegen den Frieden? */
 export function twistWho(s: GameState): number[] {
-  const x = s.finale!;
+  const x = s.finale!, act = x.act ?? 0, p = s.player;
+  if (act === 2) return [];
+  if (act === 1) {
+    if (x.path === 'war') return x.foes!.filter((c) => s.countries[c].alive && atWar(s, c, p));
+    const all = signers(s).map((q) => q.id), w = x.path === 'pact' ? s.wars.find((q) => all.includes(q.a) && all.includes(q.b)) : undefined;
+    return w ? [w.a, w.b] : [];
+  }
   if (x.path === 'war') return [...x.foes!].sort((a, b) => relation(s, b, s.player) - relation(s, a, s.player) || a - b).slice(0, 1);
   return x.path === 'pact' ? signers(s).filter((q) => !q.yes).sort((a, b) => relation(s, b.id, s.player) - relation(s, a.id, s.player) || a.id - b.id).slice(0, 4).map((q) => q.id) : [];
 }
-export const twistCost = (s: GameState): number => inc(s) * TWIST_PAY;
+export const twistCost = (s: GameState): number => inc(s) * TWIST_DAYS[s.finale!.path!][s.finale!.act ?? 0];
 export function answerTwist(s: GameState, pay: boolean): boolean {
   const x = s.finale, p = s.player;
   if (!finaleTwist(s) || !x || (pay && s.countries[p].treasury < twistCost(s))) return false;
-  const who = twistWho(s);
+  const who = twistWho(s), act = x.act ?? 0;
   x.twist = 2;
+  // Im Krieg kommt jede Wendung nur einmal, sonst beginnt die Reihe nach einer längeren Pause neu
+  x.turn = act < 2 ? s.day + (x.path === 'war' ? TWIST_WAR : TWIST_GAP) : x.path === 'war' ? x.until! + 1 : s.day + TWIST_REST;
   if (pay) s.countries[p].treasury -= twistCost(s);
+  if (act) { laterTwist(s, x, act, pay, who); return true; }
   if (x.path === 'war') {
     if (pay && who.length) { const i = x.foes!.indexOf(who[0]); x.foes!.splice(i, 1); x.caps!.splice(i, 1); x.goal = Math.min(x.goal!, x.foes!.length); s.countries[who[0]].treasury += twistCost(s); s.truces.push({ a: p, b: who[0], until: x.until! }); }
     else addStab(s, p, TWIST_STAB);
   } else if (x.path === 'pact') x.trust = (x.trust ?? 0) + (pay ? TWIST_TRUST : TWIST_COLD);
   else if (!pay) x.ban = s.day + GOLD_BAN_DAYS;
   return true;
+}
+/** Die zweite und dritte Wendung eines Weges. */
+function laterTwist(s: GameState, x: Finale, act: number, pay: boolean, who: number[]): void {
+  const p = s.player;
+  if (x.path === 'pact') {
+    x.trust = (x.trust ?? 0) + (pay ? (act === 1 ? MEND_TRUST : SHARE_TRUST) : TWIST_COLD);
+    if (act === 1) { if (pay && who.length === 2) makePeace(s, who[0], who[1]); } else addStab(s, p, pay ? SHARE_STAB : TWIST_STAB);
+  } else if (x.path === 'gold') {
+    if (act === 1) addStab(s, p, pay ? WAGE_STAB : STRIKE_STAB);
+    else if (pay) x.push = s.day + PUSH_REST; else x.ban = s.day + GOLD_BAN_DAYS;
+  } else if (act === 1) {
+    if (pay) { for (const a of s.armies) if (who.includes(a.owner)) a.morale = Math.max(0.1, a.morale + LEAK_MORALE); } else addStab(s, p, TWIST_STAB);
+  } else { if (pay) recruitFree(s, p, MEN_ARMIES, ARMY_SIZE); addStab(s, p, pay ? MEN_STAB : TWIST_STAB); }
+}
+/** Welche Wendung passt als nächste? Sie kommen der Reihe nach; was gerade nicht passt, wird übersprungen. */
+function nextTwist(s: GameState): void {
+  const x = s.finale!, first = x.twist === undefined, was = x.act;
+  if (x.twist === 1) {
+    // Haben die Streithähne von selbst Frieden geschlossen, ist die Frage erledigt
+    if (x.act === 1 && x.path !== 'gold' && !twistWho(s).length) { x.twist = 2; x.turn = s.day + TWIST_FIRST / 2; }
+    return;
+  }
+  if (!first && x.turn === undefined) x.turn = s.day + TWIST_GAP; // Spielstand von früher
+  if (s.day < (x.turn ?? x.since + (x.path === 'war' ? WAR_PREP / 2 : TWIST_FIRST))) return;
+  const from = first ? 0 : (was ?? 0) + 1;
+  for (let i = 0; i < 3; i++) {
+    const act = (from + i) % 3;
+    if (x.path === 'war' && (act === 0) !== (x.strike !== undefined)) continue; // Briefe vor dem Krieg, Überläufer und Freiwillige mittendrin
+    x.act = act;
+    if (act === 2 || (act === 1 && x.path === 'gold') || (act === 0 && x.path === 'gold') || twistWho(s).length) { x.twist = 1; s.events.push({ type: 'finale', how: 'twist', path: x.path, n: act }); return; }
+  }
+  if (was === undefined) delete x.act; else x.act = was;
 }
 function strike(s: GameState): void {
   const p = s.player, x = s.finale!, skill = s.settings.aiSkill ?? 1;
@@ -163,8 +210,7 @@ export function finaleStep(s: GameState): void {
   if (!x) { if (s.day % 10 === 3 && finaleReady(s)) { s.finale = { open: true, since: s.day }; s.events.push({ type: 'finale', how: 'open' }); } return; }
   if (x.open) return;
   if (!s.countries[p].alive || s.exile || s.countries[p].overlord >= 0) return end(s, false);
-  const age = s.day - x.since;
-  if (x.twist === undefined && age >= (x.path === 'war' ? WAR_PREP / 2 : 400) && (x.path === 'gold' || twistWho(s).length)) { x.twist = 1; s.events.push({ type: 'finale', how: 'twist', path: x.path }); }
+  nextTwist(s);
   if (x.path === 'war') {
     if (x.strike !== undefined) { if (s.day >= x.strike) strike(s); if (!x.foes!.length) end(s, true); return; }
     x.foes!.forEach((c, i) => {
@@ -178,7 +224,8 @@ export function finaleStep(s: GameState): void {
       if (late.length && x.down!.length < x.goal!) join(s, late);
     }
     if (x.down!.length >= x.goal!) end(s, true);
-    else if (s.stats[p].cells < WAR_KEEP * x.cells! || s.day >= x.until!) end(s, false);
+    else if (s.stats[p].cells < WAR_KEEP * x.cells!) end(s, false);
+    else if (s.day >= x.until!) end(s, s.stats[p].cells >= x.cells!); // wer nach fünf Jahren nichts verloren hat, hat standgehalten
     else if (x.wave === undefined && !x.foes!.some((c) => s.countries[c].alive && atWar(s, c, p))) end(s, true); // standgehalten
     return;
   }
