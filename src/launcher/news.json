@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-schatzkarte",
+    "date": "2026-12-26",
+    "image": "land",
+    "title": {
+      "de": "Folge der alten Schatzkarte",
+      "en": "Follow the old treasure map"
+    },
+    "text": {
+      "de": "Auf dem Dachboden liegt eine Karte mit drei gezeichneten Ländern. Erkenne sie am Umriss, reise hin und finde den Schatz. Jedes Land sieht so aus wie heute in deiner Partie, auch wenn sich die Grenzen verschoben haben.",
+      "en": "There is a map in the attic with drawings of three countries. Recognise them by their shape, travel there and find the treasure. Every country looks just as it does in your game today, even if its borders have moved."
+    }
+  },
+  {
     "id": "2026-12-26-leuchtturm",
     "date": "2026-12-26",
     "image": "sea",
@@ -99,8 +112,8 @@
       "en": "Collect keepsakes in your cabinet"
     },
     "text": {
-      "de": "Bestehst du ein Abenteuer mit mindestens zwei Sternen, wandert ein Andenken in die neue Vitrine: der kleine Leo, das Friedensfoto, ein Mondstein. 27 Stücke gibt es, und an Besuchertagen bringt die Sammlung Stabilität und Gold. Du findest sie unter Aufträge, Abenteuer.",
-      "en": "Finish an adventure with at least two stars and a keepsake goes into your new cabinet: little Leo, the peace photo, a moon rock. There are 27 pieces, and on visitors' days the collection brings stability and gold. Find it under Missions, Adventures."
+      "de": "Bestehst du ein Abenteuer mit mindestens zwei Sternen, wandert ein Andenken in die neue Vitrine: der kleine Leo, das Friedensfoto, ein Mondstein. 28 Stücke gibt es, und an Besuchertagen bringt die Sammlung Stabilität und Gold. Du findest sie unter Aufträge, Abenteuer.",
+      "en": "Finish an adventure with at least two stars and a keepsake goes into your new cabinet: little Leo, the peace photo, a moon rock. There are 28 pieces, and on visitors' days the collection brings stability and gold. Find it under Missions, Adventures."
     }
   },
   {
