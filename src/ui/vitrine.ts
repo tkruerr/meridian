@@ -3,6 +3,7 @@
 import { KEEP_IDS, KEEP_STAB, keepCount, keepNext, type KeepId } from '../sim/vitrine';
 import type { GameState } from '../sim/types';
 import { make } from './art';
+import { bello } from './dog';
 import { t } from './i18n';
 import { box, ease, glow, line, oval } from './slips';
 import type { WinCtx } from './windows';
@@ -17,7 +18,10 @@ const ART: Record<KeepId, (c: Ctx) => void> = {
   kick: (c) => { box(c, WOOD, -16, -9, 32, 9, 2); poly(c, GOLD, -7, -9, 7, -9, 3, -24, -3, -24); oval(c, '#fff', 0, -40, 18); oval(c, INK, 0, -40, 6); for (let i = 0; i < 5; i++) { const a = i * 1.257 - 1.57; line(c, INK, 2, 6 * Math.cos(a), -40 + 6 * Math.sin(a), 13 * Math.cos(a), -40 + 13 * Math.sin(a)); oval(c, INK, 15 * Math.cos(a), -40 + 15 * Math.sin(a), 3.4); } },
   outage: (c) => { c.strokeStyle = '#b5622c'; c.lineWidth = 13; c.beginPath(); c.moveTo(14, -6); c.quadraticCurveTo(36, -24, 20, -50); c.stroke(); oval(c, '#c9743a', 0, -17, 15, 17); oval(c, '#f3d9b8', -4, -14, 8, 11); oval(c, '#c9743a', -5, -40, 13, 11); poly(c, '#c9743a', -14, -46, -12, -58, -5, -49); poly(c, '#c9743a', 0, -50, 5, -58, 7, -46); eyes(c, -8, -42, 4); oval(c, WOOD, -14, -22, 6, 7); box(c, '#6b3f22', -20, -31, 12, 5, 3); },
   coon: (c) => { for (let i = 0; i < 4; i++) oval(c, i % 2 ? DARK : FUR, 17 + i * 6, -9 - i * 3, 7, 8); oval(c, FUR, 0, -17, 16, 17); oval(c, '#c9cbd2', 0, -14, 10, 12); oval(c, FUR, 0, -41, 19, 15); for (const d of [-1, 1]) { oval(c, FUR, 14 * d, -54, 6, 7); oval(c, DARK, 8 * d, -42, 8, 5.5); oval(c, '#fff', 8 * d, -42, 3.4); oval(c, INK, 8 * d, -42, 1.8); } oval(c, IVORY, 0, -34, 7, 5); oval(c, INK, 0, -37, 2.6, 2); },
+  boat: (c) => { c.fillStyle = '#5a98a8'; c.beginPath(); c.ellipse(0, -5, 29, 6, 0, 0, 7); c.fill(); c.fillStyle = '#f0702a'; c.beginPath(); c.moveTo(-27, -24); c.lineTo(29, -26); c.quadraticCurveTo(26, -6, 16, -5); c.lineTo(-20, -5); c.quadraticCurveTo(-27, -10, -27, -24); c.fill(); box(c, IVORY, -27, -26, 55, 4, 2); c.strokeStyle = RED; c.lineWidth = 7; c.beginPath(); c.arc(-1, -40, 11, 0, 7); c.stroke(); c.strokeStyle = '#fff'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(-1, -40, 11, i * 1.571, i * 1.571 + 0.6); c.stroke(); } },
   shred: (c) => { box(c, WOOD, -15, -6, 30, 6, 2); line(c, STEEL, 3, 0, -6, 0, -24); c.save(); c.translate(0, -32); c.rotate(-0.18); oval(c, IVORY, 0, 0, 27, 8); poly(c, RED, -24, 0, -31, -18, -20, -17, -14, -4); poly(c, RED, -6, 2, 10, 2, 2, 17, -11, 17); poly(c, '#9fd4ee', 13, -7, 23, -4, 14, -2); c.restore(); },
+  cogs: (c) => { box(c, WOOD, -18, -7, 36, 7, 2); box(c, STEEL, -2.5, -14, 5, 9, 0); c.fillStyle = GOLD; c.beginPath(); for (let i = 0; i < 40; i++) { const a = i * 0.157, r = i % 4 < 2 ? 25 : 19; c.lineTo(r * Math.cos(a), -34 + r * Math.sin(a)); } c.fill(); oval(c, '#c98f24', 0, -34, 13); oval(c, GOLD, 0, -34, 10); oval(c, INK, 0, -34, 4); },
+  dog: (c) => { box(c, WOOD, -22, -7, 44, 7, 2); bello(c, -4, -7, 1.12, 0.1, false); },
   blaze: (c) => { c.fillStyle = '#d93f33'; c.beginPath(); c.ellipse(0, -16, 21, 28, 0, Math.PI, 0); c.fill(); box(c, '#b5302a', -28, -18, 56, 9, 5); box(c, '#d93f33', -4, -48, 8, 32, 3); poly(c, GOLD, -9, -36, 9, -36, 9, -26, 0, -18, -9, -26); },
   mole: (c) => { c.save(); c.translate(-4, -34); c.rotate(0.75); box(c, WOOD, 17, -5, 26, 10, 4); c.restore(); oval(c, GOLD, -6, -36, 20); oval(c, '#bfe3f2', -6, -36, 15); oval(c, '#5a4a48', -6, -31, 9, 8); oval(c, '#f0a8a0', -6, -28, 3.4, 2.6); eyes(c, -6, -34, 3.6, 1.3); },
   feast: (c) => { oval(c, STEEL, 0, -4, 28, 5); c.fillStyle = GOLD; c.beginPath(); c.arc(0, -7, 24, Math.PI, 0); c.fill(); oval(c, '#c98f24', 0, -34, 5); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 4; c.beginPath(); c.arc(0, -7, 17, 3.5, 4.3); c.stroke(); box(c, '#c98f24', -26, -9, 52, 4, 2); },
@@ -38,7 +42,7 @@ const ART: Record<KeepId, (c: Ctx) => void> = {
   lander: (c) => { box(c, '#2a2f3c', -20, -7, 40, 7, 2); poly(c, '#b9bcc6', -16, -8, -21, -24, -8, -41, 12, -38, 21, -21, 15, -8); poly(c, '#8f939f', -16, -8, -21, -24, -6, -18, 2, -8); for (const [x, y, r] of [[3, -28, 4], [11, -19, 3], [-7, -30, 2.6]] as const) oval(c, '#8f939f', x, y, r, r * 0.7); c.strokeStyle = 'rgba(190,230,250,.7)'; c.lineWidth = 2.4; c.beginPath(); c.arc(0, -25, 29, Math.PI * 0.86, Math.PI * 2.14); c.stroke(); },
 };
 /** Schrank mit drei Brettern, 700 breit, 300 hoch; die Stücke verteilen sich gleichmäßig */
-const place = (i: number): [number, number, number] => { let r = 0; for (let row = 0; ; row++) { const l = Math.ceil((KEEP_IDS.length - r) / (3 - row)); if (i < r + l) return [350 + (i - r - (l - 1) / 2) * 84, row, i - r]; r += l; } };
+const place = (i: number): [number, number, number] => { let r = 0; for (let row = 0; ; row++) { const l = Math.ceil((KEEP_IDS.length - r) / (3 - row)); if (i < r + l) return [350 + (i - r - (l - 1) / 2) * Math.min(84, 656 / Math.ceil(KEEP_IDS.length / 3)), row, i - r]; r += l; } };
 function cabinet(c: Ctx, have: readonly KeepId[], fresh: KeepId | null, t: number, b: number): void {
   box(c, '#5d3820', 0, 0, 700, 300, 10); box(c, '#2b3a52', 14, 14, 672, 272, 4); glow(c, 'rgba(255,226,150,.38)', 350, 60, 420); c.fillStyle = '#2b3a52';
   KEEP_IDS.forEach((id, i) => {

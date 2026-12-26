@@ -94,7 +94,7 @@ import { isPage, PAGE_WIN, type PageId } from './ui/pages';
 import { coachHtml, coachNext, coachSkip, COACH_ROOM, COACH_STEPS } from './ui/coach';
 import { HELP, helpHtml, helpIndex, helpList, hideWinInfo, linkTerms, WIN_TOPIC, type HelpCtx } from './ui/help';
 import { bestStars, challengeList, challengeName, challengeText, daySub, keepStars, starsHtml } from './ui/challenge';
-import { TrainFront, Bell, Gift, PiggyBank, MapPin, Hourglass, Flame, createElement, ArrowLeft, ArrowUp, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark } from 'lucide';
+import { PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Hourglass, Flame, createElement, ArrowLeft, ArrowUp, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { mapThumb } from './ui/mapthumb';
 import { BURN_DAYS } from './render/ruins';
@@ -140,7 +140,7 @@ import { backCard, worthBack } from './ui/comeback';
 import { addNote, pinned, putAway, settled, subject, tickOff, ownDoing, weighty, type Note } from './ui/notices';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
 import type { Shot } from './ui/filmset';
-import { chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
+import { chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
 import { speechCard } from './ui/speech';
 import { GUEST_FILM, guestCard } from './ui/guest';
 import { LANE_FILM } from './ui/lanes';
@@ -171,6 +171,12 @@ import { TOWN_FILM, townCard } from './ui/town';
 import { townOpen } from './sim/town';
 import { TRAIN_FILM, trainCard } from './ui/train';
 import { trainOpen } from './sim/train';
+import { BOAT_FILM, boatCard } from './ui/boat';
+import { boatOpen } from './sim/boat';
+import { COG_FILM, cogCard } from './ui/cogs';
+import { cogOpen } from './sim/cogs';
+import { DOG_FILM, dogCard } from './ui/dog';
+import { dogOpen } from './sim/dog';
 import { KEEP_STAB } from './sim/vitrine';
 import { COON_FILM, coonCard } from './ui/coon';
 import { coonOpen } from './sim/coon';
@@ -199,7 +205,7 @@ import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
 const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
-const ICONS = { TrainFront, Bell, Gift, PiggyBank, MapPin, Hourglass, Flame, ArrowLeft, ArrowUp, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark };
+const ICONS = { PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Hourglass, Flame, ArrowLeft, ArrowUp, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark };
 const iconCache = new Map<string, string>(); // die Fenster zeigen viele Symbole, jedes nur einmal bauen
 const GOALS: VictoryGoalType[] = ['endless', 'domination', 'continent', 'prosperity', 'survival', 'timeLimit', 'space', 'wonders'];
 const GOAL_YEARS = [10, 25, 50, 100];
@@ -259,12 +265,12 @@ const selected = new Set<number>();
 let filmMode: 0 | 1 | 2 = (() => { try { const v = localStorage.getItem('meridian.films'); return v === '0' ? 0 : v === '1' ? 1 : 2; } catch { return 2; } })();
 const FILM_GAP_MS = 60_000, ASK_GAP_MS = 30_000, BIG_GAP_MS = 15_000; // Szenen zum Mitspielen dürfen dichter kommen als solche zum Zuschauen
 const studio: Studio = { press: (a, v) => act(a, v), win: () => winCtx(), past: (from) => (s.chronicle ?? []).filter((x) => x.day > from && x.cls).slice(-3).map((x) => logText(x)), heard: (c) => { const was = log.slice(); runCommand(c); const n = log.find((x) => !was.includes(x) && !x.world); return n ? logText(n) : ''; }, s: () => s, name: (c) => name(c), run: (c) => runCommand(c), fmt: (v) => fmt(v), date: () => fdate(), warScene: (by, on) => warScene(by, on) };
-const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm, guestFilm, demandFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm];
+const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm, guestFilm, demandFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm];
 /** Wie lange der letzte Film her sein muss: Anfang und Ende eines Krieges sollen nicht ausfallen, nur weil gerade etwas Kleines lief. */
 const BIG: readonly GameEvent['type'][] = ['war', 'peace', 'capital', 'eliminated', 'vassalized', 'annexed'];
 const filmGap = (e: GameEvent): number => (e.type === 'keep' || e.type === 'finale' || e.type === 'victory' || e.type === 'exile' || (e.type === 'saga' && e.how === 'end') ? 0 : BIG.includes(e.type) || (e.type === 'strike' && e.kind === 'nuke') ? BIG_GAP_MS : FILM_GAP_MS);
 /** Kleine Abenteuer, die mit einem spielbaren Film beginnen, wenn nicht gerade einer lief. */
-const PLAY: Partial<Record<GameEvent['type'], number>> = { coon: COON_FILM, shred: SHRED_FILM, museum: MUSEUM_FILM, balloon: AIR_FILM, lion: LION_FILM, tvduel: DUEL_FILM, guest: GUEST_FILM, rat: RAT_FILM, fake: FAKE_FILM, band: BAND_FILM, blaze: BLAZE_FILM, outage: OUT_FILM, feast: FEAST_FILM, kick: KICK_FILM, cipher: CIPHER_FILM, mole: MOLE_FILM };
+const PLAY: Partial<Record<GameEvent['type'], number>> = { dog: DOG_FILM, cogs: COG_FILM, boat: BOAT_FILM, coon: COON_FILM, shred: SHRED_FILM, museum: MUSEUM_FILM, balloon: AIR_FILM, lion: LION_FILM, tvduel: DUEL_FILM, guest: GUEST_FILM, rat: RAT_FILM, fake: FAKE_FILM, band: BAND_FILM, blaze: BLAZE_FILM, outage: OUT_FILM, feast: FEAST_FILM, kick: KICK_FILM, cipher: CIPHER_FILM, mole: MOLE_FILM };
 const filmFor = (e: GameEvent): number => (e.type === 'saga' ? (e.how === 'scene' ? 9 : -1) : e.type === 'lander' ? (e.how === 'start' ? LAND_FILM : -1) : e.type === 'train' ? (e.how === 'start' ? TRAIN_FILM : -1) : e.type === 'crane' ? (e.how === 'start' ? CRANE_FILM : -1) : e.type === 'photo' ? (e.how === 'start' ? PHOTO_FILM : -1) : e.type === 'town' ? (e.how === 'start' ? TOWN_FILM : -1) : e.type === 'salvo' ? (e.how === 'start' ? SALVO_FILM : -1) : e.type === 'crest' ? (e.how === 'start' ? CREST_FILM : -1) : e.type in PLAY && 'how' in e ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? PLAY[e.type]! : -1) : e.type === 'plot' ? (e.what === 'start' ? 4 : -1) : e.type === 'demand' ? (e.how === 'new' && sinceFilm() >= ASK_GAP_MS ? DEMAND_FILM : -1) : e.type === 'beach' ? (e.how === 'sail' || e.how === 'fooled' || e.how === 'leak' ? LANE_FILM : -1) : e.type === 'agent' ? (e.how === 'ask' && sinceFilm() >= ASK_GAP_MS ? SAFE_FILM : -1) : e.type === 'forge' ? (e.how === 'test' && sinceFilm() >= ASK_GAP_MS ? FORGE_FILM : -1) : e.type === 'polar' ? (e.how === 'card' && s.polar?.card === 'gap' && sinceFilm() >= ASK_GAP_MS ? POLAR_FILM : -1) : e.type === 'convoy' ? (e.how === 'spotted' && sinceFilm() >= ASK_GAP_MS ? HUNT_FILM : -1) : e.type === 'dilemma' || e.type === 'year' ? (sinceFilm() >= (e.type === 'year' ? FILM_GAP_MS : ASK_GAP_MS) ? (e.type === 'year' ? 8 : 7) : -1) : e.type === 'captive' ? (e.how === 'lost' || (e.how === 'caught' && sinceFilm() >= ASK_GAP_MS) ? 6 : -1) : 'how' in e && e.how === 'start' ? ['summit', 'showdown', 'speech', 'clash', '', 'need'].indexOf(e.type) : -1);
 /** Karten, die als Szene erzählt werden: Kennung der Karte und wer berichtet. */
 function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
@@ -401,7 +407,7 @@ function closeHelp() {
 }
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-26zzm';
+const NEWS_ID = '2026-12-26zzp';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -781,6 +787,9 @@ function handleEvents(evs: GameEvent[]) {
       case 'coon': key = 'ev_coo_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' && e.n ? 'good' : ''; break;
       case 'keep': key = e.mark ? 'ev_keep_mark' : 'ev_keep'; keys = { x: 'kp_' + e.id }; raw = { n: String(e.n), a: String(KEEP_STAB) }; gold = e.gold; cls = 'good'; break;
       case 'train': key = 'ev_trn_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); ids = { c: e.c }; cls = e.how === 'done' ? 'good' : ''; break;
+      case 'boat': key = 'ev_bot_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' && e.n ? 'good' : ''; break;
+      case 'cogs': key = 'ev_cog_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); keys = { x: 'tech_' + e.tech }; cls = e.how === 'done' ? 'good' : ''; break;
+      case 'dog': key = 'ev_dog_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'town': key = 'ev_twn_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); raw = { city: `city:${e.city}` }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'lion': key = 'ev_leo_' + (e.how === 'start' ? 'start' : e.n ? 'best' : 'done'); cls = e.n ? 'good' : ''; break;
       case 'rat': key = 'ev_rat_' + (e.how === 'start' ? 'start' : e.n ? 'best' : 'done'); cls = e.n ? 'good' : ''; break;
@@ -1027,6 +1036,9 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'shred': return e.how === 'start' ? 'notify' : 'triumph';
     case 'coon': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'train': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
+    case 'boat': return e.how === 'start' ? 'alarm' : (e.n ?? 0) > 1 ? 'triumph' : null;
+    case 'cogs': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
+    case 'dog': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'town': return e.how === 'start' ? 'notify' : 'triumph';
     case 'lion': return e.how === 'start' ? 'notify' : e.n === 3 ? 'triumph' : null;
     case 'rat': return e.how === 'start' ? 'notify' : e.n === 3 ? 'triumph' : null;
@@ -1555,8 +1567,8 @@ function showPick(c: number) {
   const phone = sh > sw, w = Math.max(24, st.labelW) * CELL;
   const world = Math.max(sw / vp.worldWidth, phone ? sh / vp.worldHeight : 0);
   const scale = Math.min(0.9, Math.max(world * 1.25, (sw * (phone ? 0.4 : 0.2)) / w));
-  // Beim Start liegt der Steckbrief links, im Spiel rechts
-  const [dx, dy] = phone ? [0, sh * 0.22] : [started ? -Math.min(160, sw * 0.14) : Math.min(200, sw * 0.24), 0];
+  // Beim Start liegt der Steckbrief links, im Spiel rechts, nur am Handy unten
+  const [dx, dy] = phone && sw <= 640 ? [0, sh * 0.22] : [started ? -Math.min(160, sw * 0.14) : Math.min(200, sw * 0.24), 0];
   vp.animate({ position: { x: st.labelX * CELL - dx / scale, y: st.labelY * CELL + dy / scale }, scale, time: 800, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
@@ -2007,6 +2019,9 @@ function openCards(): Card[] {
   add(wedgeOpen(s), 'wedge', roomy, () => wedgeCard(winCtx()));
   add(duelOpen(s), 'tvduel', idle, () => duelCard(winCtx()));
   add(landOpen(s), 'lander', idle, () => landCard(winCtx()));
+  add(cogOpen(s), 'cogs', idle, () => cogCard(winCtx()));
+  add(dogOpen(s), 'dog', idle, () => dogCard(winCtx()));
+  add(boatOpen(s), 'boat', idle, () => boatCard(winCtx()));
   add(trainOpen(s), 'train', idle, () => trainCard(winCtx()));
   add(craneOpen(s), 'crane', idle, () => craneCard(winCtx()));
   add(airOpen(s), 'balloon', idle, () => balloonCard(winCtx()));
@@ -2355,7 +2370,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'proxy': case 'corridor': case 'coal': case 'finale': case 'guest': case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': case 'train': case 'speech': case 'showdown': case 'cold': case 'loom': case 'feud': case 'ferry': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
+    case 'proxy': case 'corridor': case 'coal': case 'finale': case 'guest': case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': case 'train': case 'boat': case 'cogs': case 'dog': case 'speech': case 'showdown': case 'cold': case 'loom': case 'feud': case 'ferry': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
     case 'pactSwap': case 'joint': case 'upset': case 'golden': // eigene Zeile, damit sich gleichzeitige Änderungen nicht in die Quere kommen
     case 'victory': return true;
@@ -3178,8 +3193,8 @@ function goalPicker(c: number): string {
   }
   const aggr = AGGRESSION.map((_, i) => `<button data-a="aggr" data-v="${i}" aria-pressed="${aggression === i}">${planHtml('ag_' + i)}<b>${esc(t('aggr_' + i))}</b></button>`).join('');
   const skills = [0, 1, 2].map((i) => `<button data-a="skill" data-v="${i}" aria-pressed="${skill === i}">${planHtml('sk_' + i)}<b>${esc(t('skill_' + i))}</b></button>`).join('');
-  const modes = START_MODES.map((m, i) => `<button data-a="mode" data-v="${i}" class="opt" aria-pressed="${startMode === m}">${planHtml('m_' + m)}<span><b>${esc(t('mode_' + m))}</b></span></button>`).join('');
-  return `<p class="goalhead">${icon('Earth')}${esc(t('modePick'))}</p><div class="row modes4">${modes}</div><p class="hint">${esc(t('modeDesc_' + startMode))}</p><p class="goalhead">${icon('Target')}${esc(t('goalPick'))}</p><div class="raise pick">${goals}</div>${extra ? `<div class="row goals">${extra}</div>` : ''}<p class="hint">${esc(t('goalDesc_' + g))}</p>
+  const modes = START_MODES.map((m, i) => `<button data-a="mode" data-v="${i}" aria-pressed="${startMode === m}">${planHtml('m_' + m)}<b>${esc(t('mode_' + m))}</b></button>`).join('');
+  return `<p class="goalhead">${icon('Earth')}${esc(t('modePick'))}</p><div class="raise pick">${modes}</div><p class="hint">${esc(t('modeDesc_' + startMode))}</p><p class="goalhead">${icon('Target')}${esc(t('goalPick'))}</p><div class="raise pick">${goals}</div>${extra ? `<div class="row goals">${extra}</div>` : ''}<p class="hint">${esc(t('goalDesc_' + g))}</p>
     <p class="goalhead">${icon('Swords')}${esc(t('aggrPick'))}</p><div class="raise pick">${aggr}</div><p class="hint">${esc(t('aggrDesc_' + aggression))}</p><p class="goalhead">${icon('Target')}${esc(t('skillPick'))}</p><div class="raise pick">${skills}</div><p class="hint">${esc(t('skillDesc_' + skill))}</p>`;
 }
 
