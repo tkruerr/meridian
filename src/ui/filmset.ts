@@ -17,6 +17,7 @@ import { drawSafe, type SafeShot } from './safe';
 import { drawProving, type ProvingShot } from './proving';
 import { drawBridge, type BridgeShot } from './bridge';
 import { drawCipher, type CipherShot } from './cipher';
+import { drawKick, type KickShot } from './kick';
 import { drawHunt, type HuntShot } from './hunt';
 import { drawLanes, type LaneShot } from './lanes';
 import { drawCount, type CountShot } from './countdown';
@@ -53,6 +54,7 @@ export type Shot =
   | ({ k: 'lineup' } & Lineup)
   | ({ k: 'countdown' } & CountShot)
   | ({ k: 'hunt' } & HuntShot)
+  | ({ k: 'kick' } & KickShot)
   | ({ k: 'cipher' } & CipherShot)
   | ({ k: 'bridge' } & BridgeShot)
   | ({ k: 'proving' } & ProvingShot)
@@ -200,6 +202,7 @@ export class FilmSet {
       case 'safe': drawSafe(c, s, t, f.still ? 4 : f.b); break;
       case 'proving': drawProving(c, s, t, f.still ? 5 : f.b); break;
       case 'bridge': drawBridge(c, s, t, f.still ? 4 : f.b, f.still); break;
+      case 'kick': drawKick(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0)); break;
       case 'cipher': drawCipher(c, s, t, f.still ? 4 : f.b); break;
       case 'hunt': drawHunt(c, s, t, f.still ? 4 : f.b, (x, y, w, h) => flag(c, s.flagOf, x, y, w, h, t)); break;
       case 'countdown': drawCount(c, s, t, f.still ? 2 : f.b, f.b); break;

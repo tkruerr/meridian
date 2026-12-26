@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { sagaLines } from '../src/ui/saga';
@@ -163,6 +163,13 @@ it('Geheimcode: der richtige Code öffnet, vier falsche Versuche verraten ihn', 
     const { s, foe, o } = set(); s.day = 40; if (!s.wars.some((w) => [w.a, w.b].includes(foe) && [w.a, w.b].includes(s.player))) declareWar(s, s.player, foe); s.cipher = { foe, until: 60, code: [2, 4, 1], tries: [] };
     const l = play(cipherFilm(o, true), (b) => { const h = b.shot as unknown as { cur: number[]; code: number[] }; if (b.picks!.length < 6) return 0; const want = good ? h.code[h.cur.length] : [0, 3, 5][h.cur.length]; return b.picks!.filter((x, i) => !x.off && i < want).length; });
     expect(l.filter((b) => b.picks?.length === 6)).toHaveLength(good ? 3 : 12); expect(l.at(-1)!.shot).toMatchObject({ what: good ? 'open' : 'lost' }); expect(s.cipher).toBeUndefined(); expect(!!s.cipherFx).toBe(good);
+  }
+});
+it('Länderspiel: läuft bis zum Ende, egal wie gut man schießt', () => {
+  for (const k of [0, 1, 2]) {
+    const { s, foe, o } = set(); s.day = 40; s.wars = []; s.warMatrix.fill(0); s.kick = { foe, until: 60, seed: 11 + k, mine: [], theirs: [] };
+    const l = play(kickFilm(o, true), (b) => (b.picks!.length === 2 ? 0 : k)), n = l.filter((b) => b.picks?.length === 3).length;
+    expect(n).toBeGreaterThanOrEqual(3); expect(n).toBeLessThanOrEqual(10); expect(l.at(-1)!.shot).toMatchObject({ what: 'end' }); expect(s.kick).toBeUndefined();
   }
 });
 it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {

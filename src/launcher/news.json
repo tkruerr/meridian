@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-laenderspiel",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Länderspiel: Du schießt die Elfmeter",
+      "en": "International match: you take the penalties"
+    },
+    "text": {
+      "de": "In friedlichen Zeiten lädt ein Nachbar zum Freundschaftsspiel ein, und du entscheidest das Elfmeterschießen: schießen, halten, schießen. Achte darauf, wohin Torwart und Schütze schauen. Ein Sieg macht das ganze Land glücklich, und Freunde werdet ihr in jedem Fall.",
+      "en": "In peaceful times a neighbour invites you to a friendly match, and you decide the penalty shoot-out: shoot, save, shoot. Watch where the keeper and the shooter look. A win makes the whole country happy, and you become friends either way."
+    }
+  },
+  {
     "id": "2026-12-26-geheimcode",
     "date": "2026-12-26",
     "image": "duel",
