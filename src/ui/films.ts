@@ -381,7 +381,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   })());
   if (e.type === 'allianceFormed' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; return reel((function* (): Script {
     yield { shot: { k: 'paper', a: land(s, p), b: land(s, c) }, text: t('fa_1', { c: o.name(c) }), ms: 5000 };
-    yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fa_title', { c: o.name(c) }), text: t('fa_2'), ms: 4600, sound: 'flash' };
+    yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fa_pact', { c: o.name(c) }), text: t('fa_2'), ms: 4600, sound: 'flash' };
   })()); }
   if (e.type === 'vassalized' && (e.overlord === p || e.vassal === p)) { const c = e.vassal === p ? e.overlord : e.vassal, up = e.overlord === p; return reel((function* (): Script {
     yield { shot: { k: 'paper', a: land(s, e.overlord), b: land(s, e.vassal) }, title: t(up ? 'fu_title' : 'fu_title_us', { c: o.name(c) }), text: t(up ? 'fu_1' : 'fu_1_us', { c: o.name(c) }), ms: 5400, sound: up ? 'triumph' : 'loss' };
