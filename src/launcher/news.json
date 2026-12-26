@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-befreiung",
+    "date": "2026-12-26",
+    "image": "fort",
+    "title": {
+      "de": "Befreiung bei Nacht",
+      "en": "Rescue at night"
+    },
+    "text": {
+      "de": "Dein General sitzt in Feindeshand? Schick den Trupp los! Er muss an drei Hindernissen vorbei, vom Wachhund bis zur knarrenden Treppe. Du entscheidest: schleichen, ablenken oder losrennen. Jede kluge Wahl hebt die Aussicht.",
+      "en": "Your general is in enemy hands? Send in the team! It has to get past three obstacles, from the guard dog to the creaking stairs. You decide: sneak, distract or run. Every clever choice raises the chance."
+    }
+  },
+  {
     "id": "2026-12-26-maulwurf",
     "date": "2026-12-26",
     "image": "duel",

@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, captiveOpen, createGame, loadGame, payCost, relation, saveGame, sellGold, type CaptiveAct, type GameState } from '../src/sim';
+import { applyCommand, captiveOpen, createGame, loadGame, payCost, relation, saveGame, raidOdds, sellGold, SNEAK_ACTS, SNEAK_IDS, SNEAK_STEPS, sneakNow, SNEAKS, type CaptiveAct, type GameState } from '../src/sim';
 import { declareWar, makePeace } from '../src/sim/actions';
 import { captiveStep, noteCaptive } from '../src/sim/captive';
 import { deFront, enFront } from '../src/ui/i18n-front';
@@ -92,4 +92,20 @@ it('Alle Texte gibt es in beiden Sprachen', () => {
   const keys = Object.keys(deFront).filter((k) => /^(gf_|ev_gf_)/.test(k));
   expect(keys.length).toBeGreaterThan(30);
   for (const k of keys) expect((enFront as Record<string, string>)[k], k).toBeTruthy();
+});
+it('Drei Hindernisse: Wer klug wählt, hebt die Aussicht, und unterwegs ist nichts anderes möglich', () => {
+  for (const best of [true, false]) {
+    const { s, p } = setup('own'), odds = raidOdds(s); expect(applyCommand(s, p, { t: 'sneak', act: 'soft' })).toBe(false); expect(applyCommand(s, p, { t: 'captive', act: 'sneak' })).toBe(true);
+    for (const act of ['sneak', 'pay', 'hero', 'wait'] as const) expect(applyCommand(s, p, { t: 'captive', act })).toBe(false);
+    const x = s.captives!.own!; expect(new Set(x.sneak!.ids).size).toBe(SNEAK_STEPS); expect(loadGame(saveGame(s)).captives).toEqual(s.captives); let now = odds;
+    for (let i = 0; i < SNEAK_STEPS; i++) {
+      const id = sneakNow(s)!, act = [...SNEAK_ACTS].sort((a, b) => (SNEAKS[id][b] - SNEAKS[id][a]) * (best ? 1 : -1))[0]; expect(s.captives!.own).toBeTruthy(); now += SNEAKS[id][act] / 100;
+      expect(applyCommand(s, p, { t: 'sneak', act })).toBe(true); if (i < SNEAK_STEPS - 1) expect(raidOdds(s)).toBeCloseTo(Math.max(0.05, Math.min(0.97, now)));
+    }
+    expect(s.captives?.own).toBeUndefined(); expect(sneakNow(s)).toBeNull(); expect(s.events.at(-1)).toMatchObject({ type: 'captive', how: led(s, p, 'Falk') ? 'raid' : 'dead' });
+  }
+  for (const id of SNEAK_IDS) { const v = SNEAK_ACTS.map((a) => SNEAKS[id][a]); expect(v.filter((n) => n >= 12)).toHaveLength(1); expect(v.filter((n) => n < 0)).toHaveLength(1); }
+});
+it('Ohne weitere Befehle schlägt der Trupp zum Ablauf der Frist allein zu', () => {
+  const { s, p } = setup('own'); applyCommand(s, p, { t: 'captive', act: 'sneak' }); s.day = s.captives!.own!.ask!; captiveStep(s); expect(s.captives?.own).toBeUndefined();
 });

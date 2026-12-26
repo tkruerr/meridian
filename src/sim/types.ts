@@ -359,9 +359,11 @@ export interface YearMark { rank: number; cells: number; income: number; army: n
 export type ForgeKind = 'inf' | 'art' | 'tank' | 'fleet';
 export type ConvoyAct = 'direct' | 'detour' | 'escort' | 'decoy' | 'home' | 'lane0' | 'lane1' | 'lane2' | 'split';
 export type BubbleAct = 'buy' | 'guard' | 'sell' | 'half' | 'wait';
-export type CaptiveAct = 'pay' | 'raid' | 'hero' | 'sell' | 'quiz' | 'free' | 'swap' | 'wait' | 'ask';
+export type SneakId = 'dog' | 'snore' | 'lamp' | 'cards' | 'truck' | 'creak';
+export type SneakAct = 'soft' | 'lure' | 'dash';
+export type CaptiveAct = 'pay' | 'raid' | 'sneak' | 'hero' | 'sell' | 'quiz' | 'free' | 'swap' | 'wait' | 'ask';
 /** Gefangener General: `land` hält ihn (eigener) oder ist seine Heimat (fremder); ask: Frist der offenen Karte. */
-export interface Captive { gen: General; land: number; ask?: number }
+export interface Captive { gen: General; land: number; ask?: number; sneak?: { ids: SneakId[]; at: number; sum: number; last?: number } } // sneak: der Trupp ist unterwegs
 export type WedgeAct = 'buy' | 'rumor' | 'blow';
 export type PinchAct = 'yield' | 'route' | 'back' | 'wait';
 export type SqueezeAim = 'repar' | 'allies' | 'disarm';
@@ -468,7 +470,7 @@ export type GameEvent =
   | { type: 'vote'; how: 'start' | 'strong' | 'narrow' | 'lost' | 'delay' | LostAct; v: number }
   | { type: 'talks'; how: 'done' | 'fail'; a: number; b: number }
   | { type: 'lore'; how: 'named' | 'cadre' | 'great' | 'lost' | 'kept' | 'broken' | FallenAct; id: LoreId; city: number }
-  | { type: 'captive'; how: 'lost' | 'caught' | 'home' | 'left' | 'dead' | Exclude<CaptiveAct, 'wait' | 'ask'>; name: string; c: number }
+  | { type: 'captive'; how: 'lost' | 'caught' | 'home' | 'left' | 'dead' | Exclude<CaptiveAct, 'wait' | 'ask' | 'sneak'>; name: string; c: number }
   | { type: 'forge'; how: 'start' | 'test' | 'serial'; kind: ForgeKind; name: number }
   | { type: 'rest'; how: 'alarm' | 'ready' | 'rouse'; n: number }
   | { type: 'convoy'; how: 'start' | 'spotted' | 'sail' | 'home' | 'lost' | 'fought' | 'trap' | 'calm' | 'caught' | 'missed'; by?: ConvoyAct; foe: number; gold?: number }
