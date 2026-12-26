@@ -477,6 +477,57 @@ const ART: Record<string, (c: Ctx) => void> = {
     ground(c, 67, '#1c1420'); at(c, 119, 70, 0.34, () => tank(c, '#241828', RIM), true);
     ground(c, 73); at(c, 63, 74, 0.6, () => tank(c, INK, RIM)); for (const [x, y] of [[91, 74], [98, 75], [105, 74.4]]) at(c, x, y, 0.24, () => soldier(c, INK, 0, 0));
   },
+  // Neue Weltordnung: der Herrscher allein nachts vor der leuchtenden Weltkarte
+  worldmap(c) {
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#070d1b'); g.addColorStop(1, '#182440'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    blob(c, '#8fb7d6', 66, 36, 74, 0.34); c.fillStyle = '#10223c'; c.fillRect(11, 8, 110, 54);
+    c.save(); c.beginPath(); c.rect(11, 8, 110, 54); c.clip();
+    c.strokeStyle = 'rgba(143,183,214,.22)'; for (let x = 21; x < 121; x += 11) limb(c, 0.35, x, 8, x, 62); for (let y = 17; y < 62; y += 9) limb(c, 0.35, 11, y, 121, y);
+    c.fillStyle = '#6f97b5'; poly(c, 15, 17, 26, 14, 39, 14, 45, 20, 39, 26, 35, 31, 31, 33, 34, 38, 30, 37, 25, 31, 22, 24, 16, 21); poly(c, 44, 11, 53, 10, 51, 16, 47, 18);
+    poly(c, 35, 38, 42, 38, 48, 43, 45, 50, 40, 55, 38, 61, 35, 54, 33, 44); poly(c, 88, 36, 92, 38, 97, 42, 92, 41); poly(c, 97, 46, 105, 44, 110, 51, 105, 56, 97, 54);
+    c.fillStyle = GOLD; poly(c, 58, 24, 60, 18, 66, 13, 78, 14, 92, 11, 110, 14, 116, 17, 107, 21, 104, 28, 98, 31, 94, 37, 91, 32, 86, 38, 82, 31, 77, 30, 74, 34, 70, 28, 64, 27);
+    poly(c, 58, 29, 70, 30, 73, 36, 78, 37, 72, 45, 70, 53, 66, 55, 64, 44, 57, 39, 55, 34);
+    c.strokeStyle = 'rgba(16,34,60,.7)'; limb(c, 0.6, 72, 14, 74, 21, 71, 28); limb(c, 0.6, 74, 21, 86, 22, 91, 32); limb(c, 0.6, 86, 22, 92, 12); limb(c, 0.6, 60, 36, 72, 37); limb(c, 0.6, 65, 47, 71, 46);
+    blob(c, '#fff0c0', 74, 24, 15, 0.55); c.restore();
+    c.strokeStyle = GOLD; c.lineWidth = 0.9; c.strokeRect(11, 8, 110, 54); c.fillStyle = '#0a101e'; c.fillRect(0, 69, W, 16); blob(c, '#e6b93f', 66, 71, 44, 0.2);
+    c.fillStyle = INK; poly(c, 53, 84, 54, 61, 58, 56, 64, 54, 68, 54, 74, 56, 78, 61, 79, 84); c.beginPath(); c.arc(66, 47.5, 6, 0, 7); c.fill(); c.fillRect(63.6, 51, 4.8, 5);
+    c.strokeStyle = RIM; limb(c, 0.7, 53.6, 74, 54.2, 61, 58, 56.4, 63, 54.4); limb(c, 0.7, 78.4, 74, 77.8, 61, 74, 56.4, 69, 54.4); c.lineWidth = 0.7; c.beginPath(); c.arc(66, 47.5, 6, Math.PI * 1.02, Math.PI * 1.98); c.stroke();
+  },
+  // Das Weltbündnis marschiert auf: viele Flaggen, Panzer und Flugzeuge vor rotem Himmel
+  allies(c) {
+    sky(c, ['#2a0f1c', '#9a2f2a', '#f0934e'], true, 66, 50, 24);
+    for (const [x, y, k] of [[24, 14, 0.2], [38, 9, 0.24], [54, 15, 0.2], [96, 11, 0.22], [112, 17, 0.18]]) at(c, x, y, k, () => jet(c, '#1c0d18'));
+    ground(c, 62, '#4a1b22'); for (let i = 0; i < 16; i++) at(c, 5 + i * 8.2, 64, 0.22, () => soldier(c, '#331320', 0, 0));
+    const flags = [['#3f6fa8', IVORY, '#c65a3c'], ['#2f7a55', IVORY, GOLD], ['#c65a3c', GOLD, '#c65a3c'], ['#8fb7d6', IVORY, '#8fb7d6'], [GOLD, '#2c4a7a', GOLD], ['#2c4a7a', '#c65a3c', IVORY], ['#7ec89a', IVORY, '#2c4a7a']];
+    flags.forEach((f, i) => { const x = 9 + i * 18, y = 25 + Math.abs(i - 3) * 2.2; c.fillStyle = '#1a0d16'; c.fillRect(x, y - 2, 1.1, 46); f.forEach((col, k) => { c.fillStyle = col; const h = 3.2, t = y + k * h; c.beginPath(); c.moveTo(x + 1.1, t); c.quadraticCurveTo(x + 5, t - 2, x + 8, t); c.quadraticCurveTo(x + 11, t + 2, x + 14.5, t); c.lineTo(x + 14.5, t + h); c.quadraticCurveTo(x + 11, t + h + 2, x + 8, t + h); c.quadraticCurveTo(x + 5, t + h - 2, x + 1.1, t + h); c.fill(); }); });
+    ground(c, 71, '#1d0f1a'); for (const x of [24, 66, 108]) at(c, x, 74, 0.44, () => tank(c, INK, RIM));
+    c.fillStyle = INK; c.fillRect(0, 77, W, 8);
+  },
+  // Weltfrieden: runder Tisch im Morgenlicht, in der Mitte der Vertrag
+  roundtable(c) {
+    sky(c, ['#4a6d8c', '#d9a877', '#ffe9b8'], true, 66, 34, 17); c.fillStyle = 'rgba(70,62,84,.55)'; for (let i = 0; i < 18; i++) c.fillRect(i * 7.5, 40 - ((i * 7) % 5) * 2, 6.4, 14);
+    c.fillStyle = '#3b3046'; c.fillRect(0, 0, W, 5); for (const x of [0, 30, 61, 96, 126]) c.fillRect(x + (x === 61 ? 3 : 0), 0, x === 61 ? 2 : 6, 52); c.fillStyle = '#58455a'; c.fillRect(0, 50, W, 34); c.fillStyle = 'rgba(255,226,170,.2)'; poly(c, 38, 50, 94, 50, 118, 84, 14, 84);
+    const sit = (x: number, y: number, k: number, tie: string, back: boolean) => at(c, x, y, k, () => { c.fillStyle = INK; poly(c, -8, 10, -7.4, -4, -3, -7, 3, -7, 7.4, -4, 8, 10); c.beginPath(); c.arc(0, -12, 4.4, 0, 7); c.fill(); if (!back) { c.fillStyle = IVORY; poly(c, -2.4, -7, 2.4, -7, 0, -1); c.fillStyle = tie; poly(c, -0.9, -6.6, 0.9, -6.6, 0, -0.6); } });
+    const ties = ['#c65a3c', '#3f7a86', GOLD, '#7ec89a', '#8fb7d6', '#c65a3c', GOLD];
+    ties.forEach((t, i) => { const a = (i - 3) / 3; sit(66 + a * 46, 50 + a * a * 6, 0.8, t, false); });
+    c.fillStyle = '#4a2c20'; c.beginPath(); c.ellipse(66, 66, 59, 13, 0, 0, 7); c.fill(); c.fillStyle = '#8a5736'; c.beginPath(); c.ellipse(66, 63.6, 59, 12.4, 0, 0, 7); c.fill(); c.strokeStyle = GOLD; c.lineWidth = 0.7; c.beginPath(); c.ellipse(66, 63.6, 54, 10.4, 0, 0, 7); c.stroke();
+    for (let i = 0; i < 7; i++) { const a = (i - 3) / 3, x = 66 + a * 40, y = 56.6 + a * a * 3.6; c.fillStyle = '#2a1a16'; c.fillRect(x, y - 5, 0.6, 5); c.fillStyle = ties[i]; c.fillRect(x + 0.6, y - 5, 4, 2.6); }
+    blob(c, '#fff3cf', 66, 64, 20, 0.65); c.fillStyle = IVORY; poly(c, 57, 60, 75, 60, 78, 69, 54, 69); c.strokeStyle = '#8a7a5c'; for (const y of [62, 63.8, 65.6]) limb(c, 0.45, 60, y, 72, y); c.fillStyle = '#c65a3c'; c.beginPath(); c.ellipse(72, 67, 1.7, 1.2, 0, 0, 7); c.fill();
+    for (const x of [20, 112]) sit(x, 80, 1.15, IVORY, true);
+  },
+  // Welthandel: goldene Hafenstadt mit Hochhäusern, Kränen und Frachtern
+  goldport(c) {
+    sky(c, ['#3a2c4c', '#d08a45', '#ffe08a'], true, 60, 40, 21);
+    const tower = (x: number, w: number, h: number, col: string) => { c.fillStyle = col; c.fillRect(x, 56 - h, w, h); c.fillStyle = '#ffe9a8'; for (let r = 0; r * 4 < h - 5; r++) for (let q = 0; q * 3 < w - 2; q++) if ((r * 3 + q * 5 + (x | 0)) % 4) c.fillRect(x + 1.2 + q * 3, 59 - h + r * 4, 1.4, 2); };
+    for (let i = 0; i < 14; i++) tower(i * 9.6, 8, 14 + ((i * 11) % 7) * 2.4, '#a8713c');
+    for (const [x, w, h] of [[8, 9, 30], [22, 8, 38], [35, 11, 28], [51, 8, 44], [63, 10, 34], [76, 7, 26]]) tower(x, w, h, '#5a3626');
+    c.fillStyle = '#5a3626'; poly(c, 51, 12, 55, 4, 59, 12); poly(c, 22, 18, 30, 18, 30, 14);
+    water(c, 56, '#d79a4c', '#3a2230'); c.fillStyle = 'rgba(255,233,168,.55)'; for (let i = 0; i < 15; i++) c.fillRect(48 + ((i * 7.7) % 24), 58 + i * 1.7, 5 + (i % 4) * 2, 0.7);
+    for (const x of [92, 111]) { c.strokeStyle = INK; limb(c, 1.6, x, 57, x, 24); limb(c, 1.6, x + 9, 57, x + 9, 24); limb(c, 0.8, x, 45, x + 9, 34, x, 34, x + 9, 45); limb(c, 1.8, x - 15, 24, x + 13, 24); limb(c, 0.7, x - 14, 24, x + 4, 14, x + 12, 24); limb(c, 1.2, x + 4, 24, x + 4, 14); limb(c, 0.5, x - 9, 24, x - 9, 33); c.fillStyle = GOLD; c.fillRect(x - 12, 33, 6, 3.4); }
+    c.fillStyle = INK; c.fillRect(86, 55.5, 46, 3);
+    const ship = (x: number, y: number, k: number, flip = false) => at(c, x, y, k, () => { c.fillStyle = INK; poly(c, -30, -5, 32, -6, 26, 7, -26, 7); c.fillRect(-26, -20, 9, 15); c.fillRect(-23, -26, 3, 6); c.fillStyle = '#ffe9a8'; c.fillRect(-24.5, -17, 6, 1.6); for (let i = 0; i < 6; i++) for (let r = 0; r < 2 + (i % 2); r++) { c.fillStyle = ['#c65a3c', GOLD, '#3f7a86', IVORY][(i + r * 3) % 4]; c.fillRect(-14 + i * 6.6, -9.6 - r * 4.2, 6, 3.7); } c.fillStyle = 'rgba(255,240,205,.6)'; c.fillRect(-32, 7, 62, 0.8); }, flip);
+    ship(94, 66, 0.52, true); ship(38, 74, 0.92);
+  },
   // Helena Voss' Yacht: Sie liegt genau auf der goldenen Linie
   yacht(c) {
     sky(c, ['#131a3a', '#5b4a76', '#e0a58c'], true, 70, 42, 22); c.strokeStyle = GOLD; c.lineWidth = 1.1; c.beginPath(); c.moveTo(70, 0); c.lineTo(70, 56); c.stroke();
@@ -631,7 +682,7 @@ const TECH_ART: Record<string, string> = {
 const PLAN_ART: Record<string, string> = {
   tax_1: 'taxhigh', tax_0: 'taxmid', 'tax_-1': 'taxlow', draft_1: 'draftall', draft_0: 'draftreg', 'draft_-1': 'draftpro',
   proj_trade: 'port', proj_fortress: 'fort', proj_academy: 'barracks', proj_reform: 'summit', proj_levy: 'inf',
-  an_realm: 'combo', an_rival: 'tank', an_sword: 'art', an_dictate: 'summit', an_lords: 'crown', an_league: 'expo', an_traders: 'canal', an_savants: 'university', an_works: 'factory', an_bastion: 'fort', an_haven: 'memorial', an_waves: 'fleet',
+  an_realm: 'combo', an_rival: 'tank', an_sword: 'art', an_dictate: 'summit', an_lords: 'crown', an_league: 'expo', an_traders: 'canal', an_savants: 'university', an_works: 'factory', an_bastion: 'fort', an_haven: 'memorial', an_waves: 'fleet', an_marvel: 'skycity',
   m_modern: 'expo', m_equal: 'court', m_powder: 'art', m_future: 'station', m_cold: 'cold1',
   g_endless: 'memorial', g_domination: 'tank', g_continent: 'combo', g_prosperity: 'port', g_survival: 'fort', g_timeLimit: 'newyear', g_space: 'moon', g_wonders: 'skycity',
   ag_0: 'summit', ag_1: 'standoff', ag_2: 'art', sk_0: 'school', sk_1: 'chess', sk_2: 'crown',
@@ -639,7 +690,6 @@ const PLAN_ART: Record<string, string> = {
   op_steal: 'safe', op_sabotage: 'boom', op_unrest: 'crowd', op_smear: 'paper',
   ro_bulwark: 'fort', ro_depot: 'barracks', ro_market: 'port', ro_campus: 'lab', ro_meeting: 'summit',
   lf_trade: 'port', lf_defence: 'fort', lf_science: 'lab',
-  in_1: 'barracks', in_2: 'summit', in_3: 'combo', in_4: 'fort', in_5: 'station',
   er_power: 'combo', er_growth: 'gold', er_lore: 'lab', er_fame: 'summit', er_works: 'skycity',
   xa_appeal: 'mast', xa_cells: 'crowd', xa_arms: 'truck', xa_sabotage: 'boom',
   dg_land: 'combo', dg_gold: 'gold', dg_tech: 'lab', dg_battles: 'tank', dg_built: 'factory', dg_summits: 'summit',
@@ -659,6 +709,7 @@ export const planHtml = (id: string): string => artHtml(PLAN_ART[id] ?? '');
 export const techHtml = (id: string): string => artHtml(TECH_ART[id] ?? '');
 /** Bild zum Thema einer Entscheidung oder Krise. */
 const TOPIC: Record<string, string> = {
+  order_open: 'worldmap', order_war: 'allies', order_pact: 'roundtable', order_gold: 'goldport',
   space0: 'telescope', space1: 'orbit', space2: 'station', space3: 'moon', spacePad: 'launchpad', spaceWreck: 'farewell', firm: 'firm', firmBid: 'shake', firmSlump: 'crash', vote: 'ballot', convoy: 'sail', bubble: 'bourse', slump: 'crash', wedge: 'split',
   polar: 'polar', polarFlag: 'polarFlag', ring: 'salon1', frost: 'frost', found: 'skycity', beach: 'fleet', road: 'train', wall: 'fort', base: 'barracks', strait: 'canal', tariff: 'tariff', stamp: 'stamp', smuggle: 'smuggle', blockade: 'blockade',
   cold0: 'cold0', cold1: 'cold1', cold2: 'cold2', summit0: 'salon0', summit1: 'salon1', summit2: 'salon2', patron: 'patron', woo: 'woo', invite: 'invite', agent: 'agent', clash: 'clash', plot: 'plot', need: 'need', cab_eco: 'gold', cab_war: 'barracks', cab_dip: 'summit', cab_affair: 'headline',
@@ -692,7 +743,7 @@ export const artHtml = (id: string): string => (ART[id] ? `<img class="art" alt=
 /** Breites Bild über einer Entscheidung. */
 export const topicHtml = (kind: string): string => (TOPIC[kind] ? wideArt(TOPIC[kind]) : '');
 /** Blickhöhe im flachen Streifen (0 oben, 100 unten) für Bilder, deren Hauptsache nicht in der Mitte liegt. */
-const FOCUS: Record<string, number> = { sail: 80, bourse: 72, crash: 40, split: 48, march: 36, torch: 0, trophy: 30, marshal: 40, medal: 78, laurel: 34, shake: 80, homecoming: 58, speaker: 36, riot: 66, picket: 50, vault: 74, bribe: 40, lotto: 58, boxes: 34, relic: 44, youth: 62, taxlow: 92, taxmid: 92, taxhigh: 88, draftpro: 62, draftreg: 66, draftall: 62, kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 4, mtn: 24, triumph: 32, headline: 22, crowd: 38, need: 40, agent: 44, plot: 50, fort: 42, barracks: 36, inf: 48, lab: 40,
+const FOCUS: Record<string, number> = { worldmap: 40, allies: 42, roundtable: 62, goldport: 60, sail: 80, bourse: 72, crash: 40, split: 48, march: 36, torch: 0, trophy: 30, marshal: 40, medal: 78, laurel: 34, shake: 80, homecoming: 58, speaker: 36, riot: 66, picket: 50, vault: 74, bribe: 40, lotto: 58, boxes: 34, relic: 44, youth: 62, taxlow: 92, taxmid: 92, taxhigh: 88, draftpro: 62, draftreg: 66, draftall: 62, kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 4, mtn: 24, triumph: 32, headline: 22, crowd: 38, need: 40, agent: 44, plot: 50, fort: 42, barracks: 36, inf: 48, lab: 40,
   canal: 82, polar: 74, polarFlag: 70, frost: 68, farewell: 92, launchpad: 42, orbit: 45, firm: 62, ballot: 46, telescope: 40, stadium: 54, memorial: 24, spy: 42, oil: 44, chess: 38, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, loom: 62, tariff: 62, stamp: 88, smuggle: 88, blockade: 78, cold0: 26, cold1: 48, cold2: 34, trawler: 54, merc: 34, nuke: 26, exo: 46, brain: 34, wind: 38, putsch: 52, crown: 26, health: 44, drone: 44, safe: 42, skycity: 50, seedvault: 40, summit: 52, air: 48, fusion: 50, airbase: 46, fallen: 48 };
 /** Dasselbe breite Bild nach Bildnamen, etwa für Weltwunder. */
 export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt=""${focus(id)} src="${make(id + '+', W, H, 5, ART[id])}">` : '');

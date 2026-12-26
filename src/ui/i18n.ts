@@ -1,3 +1,4 @@
+import { deHelp, enHelp } from './i18n-help';
 import { withArticles } from './german';
 import { deWorld, enWorld } from './i18n-world';
 import { deFront, enFront } from './i18n-front';
@@ -26,8 +27,6 @@ const de = {
   armies: '{{n}} Armeen ausgewählt, {{men}} Soldaten', army1: '1 Armee ausgewählt, {{men}} Soldaten', armyHint: 'Rechtsklick auf die Karte schickt sie dorthin (auf dem Handy: antippen).', armyHintT: 'Tippe auf die Karte, um sie dorthin zu schicken.',
   merge: 'Vereinen', split: 'Teilen', disband: 'Auflösen', deselect: 'Abwählen',
   selectAll: 'Alle Armeen wählen', raiseArmy: 'Armee aufstellen', u_merc: 'Söldner', raiseFrom: 'ab {{date}}',
-  help: 'Linksklick wählt Armeen und Länder, Rechtsklick schickt Armeen los. Umschalt + Klick oder Umschalt + Ziehen wählt mehrere. Karte ziehen und scrollen zum Bewegen und Zoomen.',
-  keys: 'Tasten: Leertaste Pause, 1–4 Tempo, R Armee aufstellen (Umschalt+R: 5), A alle Armeen, N nächste untätige Armee, V selbstständig vorrücken, H zur Hauptstadt, D diplomatische Karte, Esc abwählen bzw. zur Übersicht, M stumm, F Vollbild.',
   startHelp: 'Ziehen und scrollen bewegt und zoomt die Karte. Im Spiel: Linksklick wählt, Rechtsklick schickt Armeen los.',
   startHelpT: 'Wischen bewegt die Karte, zwei Finger zoomen. Tippe ein Land an, um es zu wählen.',
   focus: 'Gegen {{c}}', focusHint: 'Die gewählten Armeen rücken selbstständig nur gegen dieses Land vor: Hauptstadt, Gebiet und Feinde im eigenen Land. Ein eigener Marschbefehl beendet das.',
@@ -45,15 +44,7 @@ const de = {
   tip_manpower: 'Deine Rekruten sind aufgebraucht. Sie wachsen langsam nach. Für Notfälle gibt es Söldner, die nur Gold kosten.',
   tip_threat: 'Deine Bedrohung steigt. Ab 50 schließen sich deine Nachbarn gegen dich zusammen. Frieden senkt sie, und „Land gegen Gold“ macht Eroberungen ungeschehen.',
   tip_vassal: 'Deine Kriegsbilanz ist gut genug: Du kannst jetzt die Unterwerfung fordern. Ein Vasall zahlt Tribut und lässt sich nach drei Jahren eingliedern.',
-  introTitle: 'Erste Schritte', introOk: 'Verstanden',
-  introT1: 'Deine ersten Armeen stehen an der Hauptstadt. „Armee aufstellen“ im Panel stellt weitere auf. Das kostet Gold und Rekruten, Armeen kosten dann täglich Unterhalt.',
-  introT3: '„Alle Armeen wählen“, dann das Ziel antippen. „Selbstständig vorrücken“ lässt sie allein kämpfen.',
-  introT5: 'Die Knöpfe oben pausieren und ändern das Tempo, der Stapel wechselt die Kartenansicht. Die Leiste darunter öffnet Forschung, Städte, Handel und mehr. Mit zwei Fingern zoomst du.',
-  intro1: 'Deine ersten Armeen stehen an der Hauptstadt. R stellt weitere auf. Das kostet Gold und Rekruten, Armeen kosten dann täglich Unterhalt.',
-  intro2: 'Wähle ein Nachbarland aus und erkläre ihm den Krieg.',
-  intro3: 'A wählt alle Armeen. Rechtsklick schickt sie los, V lässt sie selbstständig vorrücken.',
-  intro4: 'Erobere Land und die Hauptstadt. Ab Kriegsbilanz +50 kannst du die Unterwerfung fordern.',
-  intro5: 'Leertaste pausiert, 1–4 ändert das Tempo, D zeigt die diplomatische Karte. Links öffnest du Forschung, Städte, Handel und mehr (F1 bis F9). Alle Tasten stehen im Panel rechts.',
+  introOk: 'Verstanden',
   yourWars: 'Deine Kriege ({{n}})', logJump: 'Klicken springt zum Land',
   invest: 'Wirtschaft ausbauen ({{cost}} Gold)', investWait: 'Wirtschaft ausbauen (ab {{date}})', ev_invested: 'Wirtschaft ausgebaut: +10 % Einkommen',
   investHint: 'Dauerhaft +10 % Einkommen aus deinem Kerngebiet. Kostet 120 Tage Einkommen, jeder weitere Ausbau 35 % mehr. Bisher {{n}}× ausgebaut.',
@@ -226,8 +217,6 @@ const en: typeof de = {
   armies: '{{n}} armies selected, {{men}} soldiers', army1: '1 army selected, {{men}} soldiers', armyHint: 'Right-click the map to send them there (on touch screens: tap).', armyHintT: 'Tap the map to send them there.',
   merge: 'Merge', split: 'Split', disband: 'Disband', deselect: 'Deselect',
   selectAll: 'Select all armies', raiseArmy: 'Raise army', u_merc: 'Mercenaries', raiseFrom: 'from {{date}}',
-  help: 'Left-click selects armies and countries, right-click sends armies. Shift-click or shift-drag selects several. Drag and scroll the map to pan and zoom.',
-  keys: 'Keys: space pause, 1–4 speed, R raise army (shift+R: 5), A all armies, N next idle army, V advance on their own, H go to capital, D diplomacy map, Esc deselect or back to overview, M mute, F fullscreen.',
   startHelp: 'Drag and scroll to pan and zoom the map. In game: left-click selects, right-click sends armies.',
   startHelpT: 'Swipe to move the map, pinch to zoom. Tap a country to pick it.',
   focus: 'Against {{c}}', focusHint: 'The selected armies advance on their own against this country only: capital, land and enemies in your own land. Your own move order ends this.',
@@ -245,15 +234,7 @@ const en: typeof de = {
   tip_manpower: 'Your manpower is spent. It grows back slowly. In an emergency you can hire mercenaries, which cost only gold.',
   tip_threat: 'Your threat is rising. From 50 your neighbours band together against you. Peace lowers it, and “Land for gold” undoes conquests.',
   tip_vassal: 'Your war score is good enough: you can now demand submission. A vassal pays tribute and can be annexed after three years.',
-  introTitle: 'First steps', introOk: 'Got it',
-  introT1: 'Your first armies stand at your capital. “Raise army” in the panel raises more. It costs gold and manpower, then daily upkeep.',
-  introT3: '“Select all armies”, then tap the target. “Advance on their own” lets them fight by themselves.',
-  introT5: 'The buttons at the top pause and set the speed, the stack icon switches the map view. The bar below opens research, cities, trade and more. Pinch with two fingers to zoom.',
-  intro1: 'Your first armies stand at your capital. R raises more. It costs gold and manpower, then daily upkeep.',
-  intro2: 'Select a neighbouring country and declare war on it.',
-  intro3: 'A selects all armies. Right-click sends them, V lets them advance on their own.',
-  intro4: 'Take land and the capital. From a war score of +50 you can demand submission.',
-  intro5: 'Space pauses, 1–4 sets the speed, D shows the diplomacy map. On the left you open research, cities, trade and more (F1 to F9). All keys are listed in the panel on the right.',
+  introOk: 'Got it',
   yourWars: 'Your wars ({{n}})', logJump: 'Click to jump to the country',
   invest: 'Grow economy ({{cost}} gold)', investWait: 'Grow economy (from {{date}})', ev_invested: 'Economy grown: +10% income',
   investHint: 'Permanently +10% income from your core land. Costs 120 days of income, each further step 35% more. Grown {{n}}× so far.',
@@ -409,7 +390,7 @@ const en: typeof de = {
 export function initI18n(): void {
   let lng = 'de';
   try { lng = localStorage.getItem('meridian.lang') || (navigator.language.startsWith('de') ? 'de' : 'en'); } catch { /* egal */ }
-  void i18next.init({ lng, resources: { de: { translation: { ...de, ...deWorld, ...deFront, ...deBots, ...deSaga } }, en: { translation: { ...en, ...enWorld, ...enFront, ...enBots, ...enSaga } } }, interpolation: { escapeValue: false } });
+  void i18next.init({ lng, resources: { de: { translation: { ...de, ...deWorld, ...deFront, ...deBots, ...deSaga, ...deHelp } }, en: { translation: { ...en, ...enWorld, ...enFront, ...enBots, ...enSaga, ...enHelp } } }, interpolation: { escapeValue: false } });
 }
 
 export function setLang(l: 'de' | 'en'): void {
