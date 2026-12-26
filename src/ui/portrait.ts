@@ -22,12 +22,12 @@ export const drawBust = (c: Ctx, name: string, trait: string, level: number, liv
 export const looksOf = (name: string): [string, string] => { const h = seed(name), pick = (n: number, k: number) => Math.floor((Math.abs(Math.sin(h * 0.137 + k * 12.9898) * 43758.5453) % 1) * n); return [SKIN[pick(SKIN.length, 1)][0], HAIR[pick(HAIR.length, 2)]]; };
 export function portraitHtml(name: string, trait: string, level: number): string {
   const h = seed(name);
-  return `<img class="portrait" alt="" src="${make(`general${h}${trait}${Math.min(5, level)}`, S, S, 2.5, (c) => draw(c, h, trait, Math.min(5, level)), true)}">`;
+  return `<img class="portrait" alt="" decoding="sync" src="${make(`general${h}${trait}${Math.min(5, level)}`, S, S, 2.5, (c) => draw(c, h, trait, Math.min(5, level)), true)}">`;
 }
 /** Bildnis mit sichtbarer Stimmung, zum Beispiel am Auktionstisch: −1 bis 1, auf Wunsch mit Schweißperlen. */
 export function moodPortrait(name: string, trait: string, mood: number, sweat = false): string {
   const h = seed(name);
-  return `<img class="portrait" alt="" src="${make(`mood${h}${trait}${mood}${sweat ? 's' : ''}`, S, S, 2.5, (c) => {
+  return `<img class="portrait" alt="" decoding="sync" src="${make(`mood${h}${trait}${mood}${sweat ? 's' : ''}`, S, S, 2.5, (c) => {
     draw(c, h, trait, 0); draw(c, h, trait, 0, { mood, talk: 0, blink: mood < 0 ? 0.15 : 0 });
     if (sweat) for (const [x, y] of [[29, 33], [55.5, 36], [28.5, 43]]) { c.fillStyle = '#9fd6ee'; c.beginPath(); c.moveTo(x, y - 4); c.quadraticCurveTo(x + 3, y + 1, x, y + 2); c.quadraticCurveTo(x - 3, y + 1, x, y - 4); c.fill(); }
   }, true)}">`;

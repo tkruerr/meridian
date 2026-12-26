@@ -1190,3 +1190,7 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 @media (min-width:641px){.raise.builds{grid-template-columns:repeat(auto-fill,minmax(116px,1fr))}}
 @media (max-width:389px){.raise.builds .gain{left:6px;right:2px;font-size:12px;letter-spacing:-.01em}}
 .snug .log{max-height:min(34%,218px)} /* flache Laptops: zwei Meldungen, der Rest beim Rollen; so bleibt mehr Karte frei */
+/* Ruf: Die Leiste bleibt auch leer als Leiste erkennbar, der Strich zeigt die erste Stufe. */
+.fame .bar{position:relative;background:var(--navy-3);height:7px}.fame .bar::after{content:"";position:absolute;left:37.5%;top:0;bottom:0;width:2px;background:rgba(244,239,227,.55)}.fameto small{margin-top:3px;text-align:right;white-space:nowrap}.fame li{grid-template-columns:20px 1fr minmax(104px,26%)}
+/* Bis das Bild einer Karte fertig ist, steht dort Abendhimmel statt einer leeren Fläche. */
+.offer .topic{background:linear-gradient(#17304a,#0c1830)}
