@@ -1060,3 +1060,4 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 /* Handy: Kopf des Länderfensters knapper, damit Bündnis, Handel und Krieg gleich zu sehen sind. */
 @media (max-width:640px){.capital{height:56px}.side .facts svg.i{display:none}.side .facts>span{padding-top:5px;padding-bottom:5px}.side .rel{margin:6px 0}.side .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px 0}.side .chips>span{flex:none}}
 @media (max-width:640px) and (min-height:700px){.right:not(:has(.offer)):has(.side>.capital){max-height:47%}}
+.win .now.advice{gap:4px}.win .now.advice small{color:var(--gold-2)}.win .now.advice>b{font:400 19px/1.2 var(--display)}.win .now.advice>button{align-self:flex-start;margin-top:5px;background:var(--gold);color:#101a2a;border-color:var(--gold)}.win .now.pic+.now.advice{margin-top:8px}
