@@ -2,14 +2,15 @@
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
 import {
+  captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, RESERVE_MORALE, reserveCost, reserveMen, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdBlock, sdFights, sdSeen, SECRET_REL,
   speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
-  type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
+  type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
 import type { SceneKind } from '../render/scenes';
 import type { Beat, Film, Pick } from './cinema';
 import { castHtml } from './cast';
-import type { Face, Shot } from './filmset';
+import type { Face, Home, Shot } from './filmset';
 import { flagHtml } from './flags';
 import { battlePlace } from './clash';
 import { lang, t } from './i18n';
@@ -81,7 +82,7 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
 })(), true);
 let outcome = '';
 /** Vor dem Drehbuch gemeldet: wie Gipfel, Machtprobe oder Rede ausgegangen ist. */
-export function noteOutcome(e: GameEvent): void { if (e.type === 'summit' || e.type === 'showdown' || e.type === 'speech' || e.type === 'clash') outcome = e.how; }
+export function noteOutcome(e: GameEvent): void { if (e.type === 'summit' || e.type === 'showdown' || e.type === 'speech' || e.type === 'clash' || e.type === 'captive') outcome = e.how; }
 
 // ---------- Machtprobe am roten Telefon ----------
 export const phoneFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
@@ -182,6 +183,71 @@ export const plotFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
     if (act === 'buy') { yield { shot: room(head), chap, text: t('fv_do_buy', { c: o.name(head) }), ms: 4400 }; if (!s.plot?.members.length) { yield { shot: room(), chap, title: t('fv_t_over'), text: t('fv_over') }; return; } } else yield { shot: act === 'calm' ? { k: 'podium', host: own, crowd: 30, war: false } : { k: 'scene', kind: 'fort' }, text: t('fv_do_' + act), ms: 4200 };
   }
 })(), true);
+
+// ---------- Stunde der Not ----------
+/** Karte der Heimat mit Rand, verkleinert; Randlagen über See bleiben außen vor, wenn sie den Ausschnitt sprengen. */
+export function homeMap(s: GameState): Home {
+  const p = s.player, cx = s.countries[p].capital % s.W, xs: number[] = [], ys: number[] = [];
+  for (const i of s.landCells) if (s.core[i] === p) { xs.push(((i % s.W) - cx + s.W * 1.5) % s.W); ys.push((i / s.W) | 0); }
+  xs.sort((a, b) => a - b); ys.sort((a, b) => a - b);
+  const q = (l: number[], v: number) => l[Math.min(l.length - 1, Math.floor(l.length * v))] ?? 0;
+  let x0 = q(xs, 0.03) - 4, x1 = q(xs, 0.97) + 4, y0 = Math.max(0, q(ys, 0.03) - 4), y1 = Math.min(s.H - 1, q(ys, 0.97) + 4);
+  const lat = Math.max(0.35, Math.cos((0.5 - (y0 + y1) / 2 / s.H) * Math.PI)), want = 1.5, r = ((x1 - x0) * lat) / Math.max(1, y1 - y0);
+  if (r < want) { const add = ((y1 - y0) * want / lat - (x1 - x0)) / 2; x0 -= add; x1 += add; } else { const add = ((x1 - x0) * lat / want - (y1 - y0)) / 2; y0 = Math.max(0, y0 - add); y1 = Math.min(s.H - 1, y1 + add); }
+  const step = Math.max(0.34, (x1 - x0) / 150), w = Math.max(2, Math.round((x1 - x0) / step)), h = Math.max(2, Math.round((y1 - y0) / step)), px = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const gx = (((Math.floor(x0 + x * step) + cx - s.W / 2) % s.W) + s.W) % s.W, i = Math.min(s.H - 1, Math.floor(y0 + y * step)) * s.W + Math.floor(gx), o = s.owner[i];
+    px[y * w + x] = !s.countries[o] ? 0 : s.core[i] === p ? (o === p ? 2 : 3) : o === p ? 4 : 1;
+  }
+  return { w, h, ratio: ((x1 - x0) * lat) / Math.max(1, y1 - y0), px };
+}
+export const needFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(); if (!needOpen(s)) return;
+  const p = s.player, foe = s.need!.foe, own = land(s, p), en = land(s, foe), chap = t('fn_place', { date: o.date() }), room: Shot = { k: 'crisis', own, foe: en, map: homeMap(s) }, v = { c: o.name(foe), n: Math.round(homeShare(s) * 100) };
+  if (fresh) {
+    yield { shot: room, chap, title: t('neTitle'), text: t('fn_open', v), ms: 5200, sound: 'alarm' };
+    yield { shot: room, chap, text: t('fn_open2', v), hint: { face: castHtml('otto'), text: t('fn_otto') } };
+  }
+  let id: NeedId | '' = '';
+  const pick = (n: NeedId, icon: string, sub: string, cls = ''): Pick => ({ icon, cls, label: t('ne_' + n), sub, go: () => { id = n; o.run({ t: 'need', id: n }); } });
+  yield {
+    shot: room, chap, text: t('fn_ask'), meter: { label: t('fn_left'), v: v.n, text: `${v.n} %` },
+    picks: [
+      pick('levy', 'Shield', t('fn_levy_s', { v: o.fmt(needGold(s, 'levy')), m: o.fmt(s.stats[p].manpowerCap * LEVY_MEN), d: Math.round((NEED_FX.levy.fx.def ?? 0) * 100) })),
+      pick('world', 'Megaphone', t('fn_world_s', { v: o.fmt(needGold(s, 'world')), c: v.c })),
+      pick('gamble', 'Swords', t('fn_gamble_s', { d: Math.round((NEED_FX.gamble.fx.dmg ?? 0) * 100), n: NEED_FX.gamble.days }), 'war'),
+    ],
+  };
+  if (!id) return;
+  const way = id as NeedId, shot: Shot = way === 'levy' ? { k: 'podium', host: own, crowd: 100, war: true } : way === 'world' ? globe(s, p, foe) : { k: 'battle', own, foe: en, share: 0.4, act: 'reserve' };
+  yield { shot: way === 'gamble' ? room : shot, chap, who: you(o), text: t('fn_say_' + way, { c: o.name(p) }), sound: way === 'levy' ? 'cheer' : way === 'world' ? 'flash' : 'war' };
+  yield { shot, chap, title: t('fn_t_' + way), text: t('fn_end_' + way, v), sound: way === 'gamble' ? 'battle' : undefined };
+})(), true);
+
+// ---------- General in Gefangenschaft ----------
+export const captiveFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), side = captiveOpen(s); if (!side) return;
+  const p = s.player, x = s.captives![side]!, g = x.gen, own = land(s, p), foe = land(s, x.land), mine = side === 'own', chap = t(mine ? 'fc_place_own' : 'fc_place_foe', { c: o.name(x.land), date: o.date() });
+  const n = { name: g.name, c: o.name(x.land), v: o.fmt(mine ? payCost(s) : sellGold(s)), p: mine ? Math.round(raidOdds(s) * 100) : 0, h: tail(HERO_STAB), f: tail(HERO_FAIL), cp: tail(QUIZ_CP), x: Math.round(QUIZ_XP * 100), qr: tail(QUIZ_REL), r: tail(FREE_REL), th: tail(FREE_THREAT), other: s.captives?.[mine ? 'foe' : 'own']?.gen.name ?? '' };
+  const room = (open = false): Shot => ({ k: 'cell', own, foe, side, open, face: { name: g.name, trait: g.trait, level: generalLevel(g.xp) } }), who: Beat['who'] = { name: g.name, sub: o.name(mine ? p : x.land), flag: flagHtml(s.countries[mine ? p : x.land], 'big') };
+  if (fresh) {
+    yield { shot: room(), chap, title: t('gf_' + side, n), text: t('fc_open_' + side, n), ms: 5200, sound: mine ? 'loss' : 'war' };
+    yield { shot: room(), chap, who, talk: true, text: t(`fc_hi_${side}${1 + (hashName(g.name) % 3)}`, n) };
+  }
+  let act: CaptiveAct | '' = ''; outcome = '';
+  const icon: Record<string, string> = { pay: 'Coins', raid: 'Eye', hero: 'Medal', sell: 'Coins', quiz: 'Target', free: 'HeartHandshake', swap: 'ArrowLeftRight', wait: 'Eye' };
+  yield {
+    shot: room(), chap, text: t('fc_ask_' + side, n), hint: { face: castHtml(mine ? 'mara' : 'otto'), text: t('fc_tip_' + side) },
+    picks: [...(canSwap(s) ? ['swap' as const] : []), ...(mine ? OWN_ACTS : FOE_ACTS)].map((a) => { const no = captiveBlock(s, a); return { icon: icon[a], label: t('gf_' + a, n), sub: t(no === 'gold' ? 'pe_no_gold' : no === 'poor' ? 'gf_poor' : `gf_${a}_s`, n), off: !!no, cls: a === 'raid' ? 'war' : '', go: () => { act = a; outcome = ''; o.run({ t: 'captive', act: a }); } }; }),
+  };
+  if (!act) return;
+  const how = outcome || act;
+  if (act === 'raid') yield { shot: { k: 'scene', kind: 'air' }, chap, text: t('fc_raid', n), ms: 3600, sound: 'war' };
+  if (['pay', 'raid', 'swap'].includes(how)) { yield { shot: room(true), chap, title: t('fc_t_home'), text: t('fc_end_home', n), sound: 'cheer' }; return; }
+  if (how === 'quiz') yield { shot: room(), chap, who, talk: true, text: t('fc_quiz', n), ms: 3600 };
+  yield { shot: how === 'dead' ? { k: 'scene', kind: 'defeat' } : how === 'hero' ? { k: 'podium', host: own, crowd: 80, war: true } : how === 'quiz' ? room() : { k: 'leave', guest: foe }, chap, title: t('fc_t_' + how), text: t('fc_end_' + how, n), sound: how === 'dead' ? 'loss' : how === 'hero' ? 'cheer' : undefined };
+})(), true);
+const hashName = (v: string): number => { let h = 7; for (const x of v) h = (h * 31 + x.charCodeAt(0)) >>> 0; return h; };
 
 // ---------- Kurze Filme zu großen Augenblicken ----------
 /** Kurzfilm zu einem Ereignis des Spielers, sonst null. */

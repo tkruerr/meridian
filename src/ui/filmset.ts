@@ -11,6 +11,8 @@ const INK = '#0b1220', GOLD = '#e6b93f', IVORY = '#f4efe3';
 export interface Land { tag: string; color: readonly number[] }
 export interface Face { name: string; trait: string; level: number }
 export interface Globe { W: number; H: number; owner: Uint16Array; colors: readonly (readonly number[])[] }
+/** Ausschnitt der Heimat: 0 Meer, 1 fremdes Land, 2 gehaltene, 3 verlorene Heimat, 4 übriges eigenes Land. */
+export interface Home { w: number; h: number; ratio: number; px: Uint8Array }
 export type Shot =
   | { k: 'scene'; kind: SceneKind }
   | { k: 'globe'; map: Globe; hi: readonly number[]; from: number; to: number; spin?: boolean }
@@ -22,7 +24,9 @@ export type Shot =
   | { k: 'podium'; host: Land; crowd: number; war: boolean }
   | { k: 'battle'; own: Land; foe: Land; share: number; act?: 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go' }
   | { k: 'plot'; own: Land; foes: readonly Land[]; gone?: Land }
-  | { k: 'paper'; a: Land; b: Land };
+  | { k: 'paper'; a: Land; b: Land }
+  | { k: 'crisis'; own: Land; foe: Land; map: Home }
+  | { k: 'cell'; own: Land; foe: Land; face: Face; side: 'own' | 'foe'; open?: boolean };
 /** t: Sekunden seit dem Schnitt, b: seit dem letzten Text in derselben Kulisse. */
 export interface Take { t: number; b: number; talk: boolean; w: number; h: number; k: number; still: boolean }
 
@@ -123,7 +127,7 @@ export class FilmSet {
   private layers = new Map<string, HTMLCanvasElement>();
   private scenes = new Map<string, Scene>();
   private ball: { key: Shot; b: Ball; at: number } | null = null;
-  clear(): void { this.layers.clear(); this.scenes.clear(); this.ball = null; }
+  clear(): void { this.layers.clear(); this.scenes.clear(); this.ball = null; this.home = null; }
 
   private layer(c: Ctx, key: string, res: number, draw: (c: Ctx) => void): void {
     let l = this.layers.get(key);
@@ -153,6 +157,8 @@ export class FilmSet {
       case 'battle': this.battle(c, s, t, f.still ? 3 : f.b, res); break;
       case 'plot': this.plot(c, s, t, f.still ? 3 : f.b, res); break;
       case 'paper': this.paper(c, s, t, res); break;
+      case 'crisis': this.crisis(c, s, t, res); break;
+      case 'cell': this.cell(c, s, t, f.still ? 3 : f.b, res, f.talk); break;
     }
     c.restore();
   }
@@ -412,5 +418,60 @@ export class FilmSet {
     sign(308, 0.6, hash(s.a.color[0]) * 6); if (t > 2.2) sign(552, 2.2, 1 + hash(s.b.color[1]) * 6);
     if (t < 3.6) { if (!px) { px = 308 - 60 * (1 - span(t, 0, 0.6)); py = 370; } c.save(); c.translate(px, py); c.rotate(-0.9); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(6, 8, 150, 9); c.fillStyle = GOLD; poly(c, 0, 0, 18, -5, 18, 5); c.fillStyle = '#10182a'; c.beginPath(); c.roundRect(18, -7, 140, 14, 7); c.fill(); c.fillStyle = GOLD; c.fillRect(62, -7, 6, 14); c.restore(); }
     const q = span(t, 3.7, 4.05); if (q > 0) at(c, 500, 392, 1 + 1.6 * (1 - q), () => { c.globalAlpha = q; c.fillStyle = '#7d1720'; c.beginPath(); for (let i = 0; i < 26; i++) { const g = (i / 26) * Math.PI * 2, v = 38 + 4 * hash(i * 2.3); c.lineTo(Math.cos(g) * v, Math.sin(g) * v); } c.fill(); c.fillStyle = '#a3262b'; c.beginPath(); c.arc(0, 0, 29, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,214,190,.55)'; c.lineWidth = 1.8; for (const v of [0.4, 0.8]) { c.beginPath(); c.ellipse(0, 0, 20 * v, 20, 0, 0, 7); c.stroke(); } limb(c, 1.8, -20, 0, 20, 0); limb(c, 1.8, 0, -25, 0, 25); c.globalAlpha = 1; });
+  }
+
+  private home: { map: Home; a: HTMLCanvasElement; b: HTMLCanvasElement } | null = null;
+  /** Bunker: Auf der Wandkarte glüht, was von der Heimat verloren ist. Draußen schlagen Granaten ein. */
+  private crisis(c: Ctx, s: Extract<Shot, { k: 'crisis' }>, t: number, res: number): void {
+    const hit = t % 3.7, shake = hit < 0.5 ? Math.sin(hit * 70) * 5 * (1 - hit / 0.5) : 0, lamp = Math.sin(t * 1.7) * 0.09 + shake * 0.02;
+    c.save(); c.translate(shake * 0.5, shake);
+    this.layer(c, 'bunker', res, (q) => {
+      q.fillStyle = grad(q, 0, FH, '#1b1f22', '#33352f', '#121416'); q.fillRect(-20, -20, FW + 40, FH + 40);
+      for (let y = 0; y < 6; y++) for (let x = 0; x < 9; x++) { q.fillStyle = `rgba(0,0,0,${0.06 + 0.12 * hash(x * 2.3 + y * 5.1)})`; q.fillRect(x * 126 - (y % 2) * 63, y * 76, 124, 74); }
+      q.fillStyle = '#14171a'; for (const x of [150, 826]) { q.fillRect(x, 0, 24, 430); q.fillStyle = 'rgba(255,220,160,.12)'; q.fillRect(x, 0, 3, 430); q.fillStyle = '#14171a'; } q.fillRect(0, 18, FW, 20);
+      q.fillStyle = '#4a3322'; q.fillRect(262, 52, 476, 324); q.fillStyle = '#24465e'; q.fillRect(272, 62, 456, 304);
+    });
+    if (this.home?.map !== s.map) {
+      const mk = (pick: (v: number, x: number, y: number) => readonly number[] | null) => { const cv = Object.assign(document.createElement('canvas'), { width: s.map.w, height: s.map.h }), q = cv.getContext('2d')!, d = q.createImageData(s.map.w, s.map.h); s.map.px.forEach((v, i) => { const p = pick(v, i % s.map.w, (i / s.map.w) | 0); if (p) d.data.set([p[0], p[1], p[2], 255], i * 4); }); q.putImageData(d, 0, 0); return cv; };
+      this.home = { map: s.map, a: mk((v) => (v === 0 ? null : v === 1 ? [126, 122, 104] : v === 3 ? [122, 40, 34] : v === 2 ? [232, 196, 96] : [170, 156, 104])), b: mk((v) => (v === 3 ? [255, 84, 48] : null)) };
+    }
+    const r = s.map.ratio, mw = Math.min(456, 304 * r), mh = mw / r, mx = 500 - mw / 2, my = 214 - mh / 2;
+    c.save(); c.beginPath(); c.rect(272, 62, 456, 304); c.clip(); c.imageSmoothingEnabled = true; c.drawImage(this.home.a, mx, my, mw, mh); c.globalAlpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 3)); c.drawImage(this.home.b, mx, my, mw, mh); c.globalAlpha = 1;
+    c.strokeStyle = 'rgba(20,30,40,.28)'; for (let i = 1; i < 8; i++) limb(c, 1, 272 + i * 57, 62, 272 + i * 57, 366); for (let i = 1; i < 5; i++) limb(c, 1, 272, 62 + i * 61, 728, 62 + i * 61); c.restore();
+    flag(c, s.own, 40, 96, 92, 64, t * 0.4, 0.4); flag(c, s.foe, 868, 96, 92, 64, t * 0.4 + 1, 0.4); c.strokeStyle = '#d8573c'; limb(c, 6, 872, 92, 956, 164); limb(c, 6, 956, 92, 872, 164);
+    // Pendelnde Lampe
+    c.save(); c.translate(500, 0); c.rotate(lamp); c.strokeStyle = '#0a0b0d'; limb(c, 3, 0, 0, 0, 40); c.fillStyle = '#20262b'; poly(c, -12, 38, 12, 38, 40, 62, -40, 62); c.fillStyle = '#fff1c4'; c.beginPath(); c.ellipse(0, 63, 22, 7, 0, 0, 7); c.fill(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,214,140,.1)'; poly(c, -40, 62, 40, 62, 330, 560, -330, 560); blob(c, '#ffd58c', 0, 70, 210, 0.45); c.globalCompositeOperation = 'source-over'; c.restore();
+    c.fillStyle = 'rgba(214,202,176,.55)'; for (let i = 0; i < 40; i++) { const q = hit / 1.9 - hash(i) * 0.3; if (q > 0 && q < 1) c.fillRect(1000 * hash(i * 3.7), 30 + 420 * q * q, 2, 3 + 5 * q); }
+    for (const [x, k, f] of [[232, 1.62, 0], [330, 1.5, 0], [764, 1.66, 1]] as const) at(c, x + Math.sin(t * 0.8 + x) * 2, 524, k, () => aide(c, '#07090d', 'rgba(255,214,150,.42)'), !!f);
+    // Kartentisch mit Fähnchen
+    c.fillStyle = '#0b0d10'; poly(c, 90, 432, 910, 432, 1080, 562, -80, 562); c.fillStyle = 'rgba(255,214,150,.34)'; c.fillRect(90, 431, 820, 2.4); c.fillStyle = '#b9a678'; poly(c, 392, 438, 612, 438, 640, 474, 362, 474);
+    for (let i = 0; i < 9; i++) { const x = 392 + i * 27, y = 446 + 20 * hash(i * 4.1), mine = i < 4; c.strokeStyle = '#1a1a1a'; limb(c, 1.6, x, y, x, y - 18); c.fillStyle = mine ? GOLD : '#d8573c'; poly(c, x, y - 18, x + 11, y - 14, x, y - 10); }
+    c.restore();
+    if (hit < 0.35) { c.fillStyle = `rgba(255,190,120,${0.16 * (1 - hit / 0.35)})`; c.fillRect(0, 0, FW, FH); }
+  }
+
+  /** Gefangener General: der eigene hinter Gittern, der fremde bei uns am Verhörtisch. open schiebt das Gitter auf. */
+  private cell(c: Ctx, s: Extract<Shot, { k: 'cell' }>, t: number, b: number, res: number, talk: boolean): void {
+    const own = s.side === 'own', free = s.open ? span(b, 0.3, 2.4) : 0;
+    this.layer(c, 'cell' + s.side, res, (q) => {
+      q.fillStyle = own ? '#141a26' : '#1f1d20'; q.fillRect(0, 0, FW, FH);
+      for (let y = 0; y < 12; y++) for (let x = 0; x < 11; x++) { const v = hash(x * 2.9 + y * 6.3), l = Math.max(0.24, 1 - Math.hypot((x * 104 - 470) / 560, (y * 44 - 200) / 360) * 0.75); q.fillStyle = own ? `rgb(${(52 + 18 * v) * l},${(64 + 20 * v) * l},${(86 + 22 * v) * l})` : `rgb(${(92 + 16 * v) * l},${(84 + 14 * v) * l},${(74 + 12 * v) * l})`; q.beginPath(); q.roundRect(x * 104 - (y % 2) * 52, y * 44, 100, 40, 5); q.fill(); }
+      if (own) { q.fillStyle = grad(q, 50, 170, '#8fb0d8', '#d5e2ee'); q.fillRect(640, 46, 118, 116); blob(q, '#ffffff', 706, 94, 60, 0.7); q.strokeStyle = '#0a0e16'; for (let i = 0; i < 4; i++) limb(q, 7, 658 + i * 28, 46, 658 + i * 28, 162); q.lineWidth = 9; q.strokeRect(640, 46, 118, 116); q.fillStyle = 'rgba(190,212,240,.11)'; poly(q, 640, 162, 758, 162, 560, 560, 250, 560); q.strokeStyle = 'rgba(226,232,240,.5)'; for (let i = 0; i < 13; i++) { const x = 846 + (i % 7) * 11 + (i > 6 ? 20 : 0), y = i > 6 ? 250 : 204; if (i % 7 === 4) limb(q, 2.4, x - 44, y + 24, x - 4, y + 4); else limb(q, 2.4, x, y, x - 2, y + 27); } }
+      q.fillStyle = own ? '#0b0f18' : '#141215'; q.fillRect(0, 470, FW, 90);
+    });
+    const speak = talk ? Math.max(0, Math.sin(t * 15) * 0.5 + Math.sin(t * 9.3) * 0.5 + 0.15) : 0, w = (t + 0.9) % 4.3;
+    blob(c, own ? '#0a0e18' : '#120f10', 500, 300, 240, 0.6);
+    at(c, 500 - 42 * 3.8 + Math.sin(t * 0.6) * 3, 96 + Math.sin(t * 1.4) * 1.6, 3.8, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood: s.open ? 0.5 : -0.5, talk: speak, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 }));
+    if (own) {
+      const glow = grad(c, 0, FH, 'rgba(10,18,40,.42)', 'rgba(10,18,40,.12)', 'rgba(6,10,22,.7)'); if (free < 1) { c.globalAlpha = 1 - free; c.fillStyle = glow; c.fillRect(0, 0, FW, FH); c.globalAlpha = 1; }
+      if (free) { c.globalCompositeOperation = 'lighter'; blob(c, '#ffd58c', 860, 220, 560, 0.55 * free); c.globalCompositeOperation = 'source-over'; }
+      for (let i = 0; i < 17; i++) { const x = 34 + i * 58 - free * 760; c.fillStyle = '#080b12'; c.fillRect(x - 6, 0, 12, FH); c.fillStyle = 'rgba(160,184,216,.34)'; c.fillRect(x - 5, 0, 2.4, FH); } c.fillStyle = '#080b12'; for (const y of [54, 432]) c.fillRect(-free * 760, y, FW, 15);
+      flag(c, s.foe, 60 - free * 760, 84, 84, 58, t * 0.3, 0.2);
+    } else {
+      this.layer(c, 'celltable', res, (q) => { q.fillStyle = grad(q, 412, 560, '#5a4a3e', '#2a211d'); poly(q, 90, 416, 910, 416, 1080, 562, -80, 562); q.fillStyle = 'rgba(255,226,170,.4)'; q.fillRect(90, 415, 820, 2.4); q.fillStyle = IVORY; poly(q, 420, 430, 530, 430, 542, 466, 402, 466); q.fillStyle = 'rgba(20,30,50,.35)'; for (let i = 0; i < 4; i++) q.fillRect(424, 437 + i * 7, 92 + i * 3, 1.6); });
+      c.fillStyle = '#c9a35a'; c.fillRect(662, 372, 3, 66); flag(c, s.foe, 665, 374, 62, 44, t * 0.5, 0.5); c.fillStyle = '#d9dee2'; c.beginPath(); c.roundRect(332, 412, 26, 26, 4); c.fill(); for (let i = 0; i < 3; i++) { const q = (t * 0.35 + i / 3) % 1; blob(c, '#e8ecef', 345 + Math.sin(q * 6 + i) * 8, 406 - 60 * q, 10 + 18 * q, 0.22 * (1 - q)); }
+      c.save(); c.translate(500, -10); c.rotate(Math.sin(t * 1.1) * 0.07); c.strokeStyle = '#0a0b0d'; limb(c, 3, 0, 0, 0, 44); c.fillStyle = '#20262b'; poly(c, -10, 42, 10, 42, 36, 64, -36, 64); c.fillStyle = '#fff1c4'; c.beginPath(); c.ellipse(0, 65, 20, 6, 0, 0, 7); c.fill(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,214,140,.12)'; poly(c, -36, 64, 36, 64, 300, 580, -300, 580); blob(c, '#ffd58c', 0, 72, 190, 0.4); c.globalCompositeOperation = 'source-over'; c.restore();
+      at(c, 150, 566, 1.9, () => aide(c, '#08090c', 'rgba(255,214,150,.35)'));
+    }
   }
 }
