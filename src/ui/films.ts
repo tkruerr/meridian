@@ -362,7 +362,7 @@ export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* 
 
 // ---------- Sprechstunde ----------
 /** Bild und Auftreten je Gast; ohne Auftreten kommt nur Post. */
-export const GUEST_LOOK: Record<GuestId, [string, string]> = { baker: ['bread', 'people'], inventor: ['exo', 'science'], child: ['letters', ''], veteran: ['medal', 'attack'], farmer: ['farm', 'people'], teacher: ['school', 'science'], youth: ['youth', 'people'], doctor: ['health', 'science'], rich: ['bribe', 'trade'], bridge: ['bridge', 'people'] };
+export const GUEST_LOOK: Record<GuestId, [string, string]> = { baker: ['bread', 'people'], inventor: ['exo', 'science'], child: ['letters', ''], veteran: ['medal', 'attack'], farmer: ['farm', 'people'], teacher: ['school', 'science'], youth: ['youth', 'people'], doctor: ['health', 'science'], rich: ['bribe', 'trade'], bridge: ['bridge', 'people'], front: ['march', 'people'], mayor: ['crowd', 'trade'], strike: ['picket', 'people'], fisher: ['trawler', 'people'], ruins: ['relic', 'science'], club: ['stadium', 'people'], stars: ['telescope', 'science'], hacker: ['hacker', 'science'] };
 export const guestText = (o: { s: () => GameState; fmt: (v: number) => string }, i: GuestPick): string => { const s = o.s(), p = s.stats[s.player]; return effectText(guestEffect(s, i), p.income, p.manpowerCap, o.fmt) || t('gu_none'); };
 export const guestFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), g = s.guest; if (!g || !guestOpen(s)) return;
