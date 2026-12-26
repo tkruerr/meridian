@@ -70,7 +70,9 @@ export function setResearch(s: GameState, c: number, id: string, after = false):
   if (LAB_BY_ID[id]) return startLab(s, c, id);
   let path = techPath(s, c, id);
   if (!path.length) return false;
-  const k = s.countries[c], cur = k.research?.id;
+  const k = s.countries[c], cur = k.research?.id, queue = k.resQueue ?? [];
+  // Vormerken hängt an, was schon in der Liste steht, bleibt davor stehen
+  if (after && cur) path = [...queue, ...path.filter((x) => !queue.includes(x))];
   // Was schon läuft, wird zu Ende gebracht, wenn es zum Ziel gehört oder das Ziel nur vorgemerkt werden soll
   if (cur && (after || path.includes(cur))) path = [cur, ...path.filter((x) => x !== cur)];
   if (k.research && path[0] === k.research.id) { k.resQueue = path.slice(1); return true; }

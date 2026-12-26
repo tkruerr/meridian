@@ -82,3 +82,11 @@ it('Der Außenminister stimmt ab, und kein Eintrag im Protokoll enthält einen P
   for (const x of s.deputy!.log.filter((x) => x.topic !== 'work')) expect(deputyText(x, name)).toContain(name(s.stats[p].neighbors[0]));
   for (const x of s.deputy!.log) expect(deputyText(x, name)).not.toContain('{{');
 });
+it('Vormerken verlängert die Liste, statt sie zu ersetzen', () => {
+  const { s, p } = start('DEU');
+  for (const id of ['mech', 'nuclear', 'mech']) applyCommand(s, p, { t: 'research', id, after: true });
+  const k = s.countries[p], all = [k.research!.id, ...(k.resQueue ?? [])];
+  expect(all).toContain('mech');
+  expect(all.at(-1)).toBe('nuclear');
+  expect(new Set(all).size).toBe(all.length);
+});
