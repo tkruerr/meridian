@@ -48,6 +48,8 @@ import { LION_CELLS, LION_STAB, lionBest, lionEdge, lionOpen, lionStars } from '
 import { lionSpot, type LionShot } from './lion';
 import { TRAIN_LIKE, TRAIN_SPARE, TRAIN_STAB, trainOpen, trainStars } from '../sim/train';
 import { trainSpot, type TrainShot } from './train';
+import { BOAT_N, BOAT_STAB, boatOpen, boatStars, boatWay } from '../sim/boat';
+import { boatSpot, type BoatShot } from './boat';
 import { KEEP_IDS, KEEP_STAB } from '../sim/vitrine';
 import { keepName } from './vitrine';
 import { COON_N, COON_SPOTS, COON_STAB, coonDesk, coonHits, coonOpen, coonPay } from '../sim/coon';
@@ -909,6 +911,29 @@ export const trainFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   const n = team ? 1 : trainStars(x); if (!team && x.yard[0].length < 5) return;
   yield { shot: shot('yard', { yard: [[0, 1, 2, 3, 4], [], []], moved, done: true }), chap, text: t('trn_done'), sound: 'note3', ms: 2600 };
   yield { shot: shot('end', { n }), chap: t('trn_off_t', w), title: t('trn_bye'), text: t('trn_r' + n, { ...w, a: TRAIN_STAB[n], b: n * TRAIN_LIKE, n: x.n }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Hochwasser ----------
+export const boatFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.boat; if (!x || !boatOpen(s)) return;
+  const chap = t('bot_place', { date: o.date() }), on = () => s.boat === x && boatOpen(s), shot = (what: BoatShot['what'], y: Partial<BoatShot> = {}): Shot => ({ k: 'boat', what, x: { ...x, got: [...x.got], gone: [...x.gone] }, ...y });
+  if (!x.clock) {
+    let go = false;
+    yield { shot: shot('town'), chap, text: t('bot_in'), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'LifeBuoy', label: t('bot_go'), sub: t('bot_go_s', { a: BOAT_STAB[3], n: BOAT_N }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('bot_no'), go: () => o.run({ t: 'boat', at: -1 }) }] };
+    if (!go) return;
+  }
+  let first = true, say = t('bot_look');
+  while (on()) {
+    let at = -1;
+    yield { shot: shot('town', { ask: true }), chap, text: say, hint: first ? { face: castHtml('mara'), text: t('bot_tip') } : undefined, picks: x.at.flatMap((k, i): Pick[] => (x.got.includes(i) || x.gone.includes(i) ? [] : [{ icon: '', bare: true, spot: boatSpot(k), label: t('bot_f', { n: x.left[i] - x.clock, m: boatWay(x.pos, k) }), go: () => { at = i; } }])) };
+    if (at < 0 || !on()) return;
+    first = false; const from = x.pos, lost = x.gone.length; o.run({ t: 'boat', at }); const ok = x.got.includes(at), late = x.gone.length - lost - (ok ? 0 : 1);
+    yield { shot: shot('town', { from, ok }), chap, text: `${t(ok ? 'bot_yes' + (at % 3) : 'bot_late')}${late ? ' ' + t('bot_fish') : ''}`, sound: ok ? 'note3' : 'deny', ms: ok && !late ? 2600 : 3800 };
+    say = t(ok ? 'bot_next' : 'bot_hurry');
+  }
+  if (x.got.length + x.gone.length < BOAT_N) return;
+  const n = boatStars(x.got.length);
+  yield { shot: shot('end', { n }), chap: t('bot_after'), title: t('bot_sum'), text: t('bot_r' + n, { a: BOAT_STAB[n], n: x.got.length }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stadtplanung ----------
