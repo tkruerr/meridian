@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-spieleabend",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Spieleabend: Vier gewinnt gegen einen Staatsgast",
+      "en": "Game night: four in a row against a guest of state"
+    },
+    "text": {
+      "de": "Ein Nachbar steht mit einem Spiel vor der Tür. Du spielst eine ganze Partie, und dein Gast denkt mit. Wer gewinnt, freut das Land, und wer verliert, gewinnt einen Freund. In der Vitrine ist dafür ein viertes Brett dazugekommen.",
+      "en": "A neighbour is at the door with a board game. You play a full round, and your guest thinks ahead. Winning pleases the country, and losing wins you a friend. The display cabinet has gained a fourth shelf for it."
+    }
+  },
+  {
     "id": "2026-12-26-schulklasse",
     "date": "2026-12-26",
     "image": "city",
