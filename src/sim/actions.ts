@@ -167,6 +167,7 @@ import { raftGo } from './raft';
 import { quizGo } from './quiz';
 import { fourGo } from './four';
 import { floeGo } from './floe';
+import { stillGo } from './still';
 import { fleeGo, type FleeAct } from './flee';
 import { cogPut } from './cogs';
 import { kickAt } from './kick';
@@ -274,6 +275,7 @@ export type Command =
   | { t: 'lander'; at: number } // Zug 0 bis 8, -1 Bordcomputer
   | { t: 'cogs'; at: number } // Zahnrad 0 bis 5, -1 Werkstatt
   | { t: 'flee'; act: FleeAct | -1 } // Schritt auf der Flucht, -1 gleich in den Heuwagen
+  | { t: 'still'; pick: number } // Geschenk 0 bis 3, -1 in den Gräben bleiben
   | { t: 'floe'; dir: number } // 0 rechts, 1 runter, 2 links, 3 hoch, -1 abgesagt
   | { t: 'four'; x: number } // Spalte 0 bis 6, -1 abgesagt
   | { t: 'quiz'; pick: number } // Nummer der Antwort, -1 nur eine Führung
@@ -447,6 +449,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'lander': return who === s.player && landGo(s, cmd.at);
     case 'cogs': return who === s.player && cogPut(s, cmd.at);
     case 'flee': return who === s.player && fleeGo(s, cmd.act);
+    case 'still': return who === s.player && stillGo(s, cmd.pick);
     case 'floe': return who === s.player && floeGo(s, cmd.dir);
     case 'four': return who === s.player && fourGo(s, cmd.x);
     case 'quiz': return who === s.player && quizGo(s, cmd.pick);
