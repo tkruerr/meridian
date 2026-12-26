@@ -19,6 +19,7 @@ import { showdownStep } from './showdown';
 import { proxyStep } from './proxy';
 import { feudStep } from './feud';
 import { heartsStep } from './hearts';
+import { postStep } from './post';
 import { courtStep } from './courted';
 import { loanStep } from './loan';
 import { tributeStep } from './tribute';
@@ -80,6 +81,7 @@ import { musterStep } from './muster';
 import { chanceStep } from './chance';
 import { vassalStep } from './vassal';
 import { guestStep } from './audience';
+import { findStep } from './finds';
 import { speechStep } from './speech';
 import { summitStep } from './summit';
 import { coldStep } from './cold';
@@ -152,7 +154,7 @@ export function* tickParts(s: GameState): Generator<void, void> {
   s.truces = s.truces.filter((t) => t.until > s.day);
   yield* aiParts(s);
   autoStep(s); yield;
-  if (s.cities) { fleetStep(s); paceStep(s); deputyStep(s); }
+  if (s.cities) { fleetStep(s); paceStep(s); deputyStep(s); postStep(s); }
 }
 
 /** Alles, was Städte, Rohstoffe und Forschung braucht (nur in Welten mit Kartenzusätzen). */
@@ -199,7 +201,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   vassalStep(s); yield;
   summitStep(s); yield;
   speechStep(s); yield;
-  guestStep(s); yield;
+  guestStep(s); findStep(s); yield;
   drillStep(s); yield;
   restStep(s); yield;
   forgeStep(s); yield;

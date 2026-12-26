@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-fundstuecke",
+    "date": "2026-12-26",
+    "image": "land",
+    "title": {
+      "de": "Da ist doch was auf der Karte!",
+      "en": "There is something on the map!"
+    },
+    "text": {
+      "de": "Ein Heißluftballon, eine Schatztruhe, ein Wal vor der Küste: Alle paar Monate taucht in deinem Land etwas Ungewöhnliches auf. Tippe es an und fülle dein Fundbuch. Du findest es unter Aufträge, Erfolge.",
+      "en": "A hot-air balloon, a treasure chest, a whale off the coast: every few months something unusual turns up in your country. Tap it and fill your book of finds, under Missions, Achievements."
+    }
+  },
+  {
     "id": "2026-12-26-bluff",
     "date": "2026-12-26",
     "image": "duel",
@@ -296,6 +309,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-26-post",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Du hast Post",
+      "en": "You have mail"
+    },
+    "text": {
+      "de": "Andere Staatschefs schreiben dir jetzt Briefe: Freunde gratulieren, Rivalen sticheln, und manchmal will jemand nur plaudern. Antworte herzlich, sachlich oder frech. Ein Händler mag nette Worte, ein Eroberer lieber eine freche Antwort. Du findest die Briefe im Weltrat unter „Post“.",
+      "en": "Other leaders now write to you: friends congratulate you, rivals tease you, and sometimes someone just wants a chat. Answer warmly, matter-of-factly or cheekily. A trader likes kind words, a conqueror prefers cheek. You find the letters in the world council under “Mail”."
     }
   },
   {

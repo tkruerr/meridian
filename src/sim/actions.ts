@@ -101,6 +101,7 @@ import { meetLoom } from './loom';
 import { meetProxy } from './proxy';
 import { meetFeud } from './feud';
 import { doHearts } from './hearts';
+import { answerMail } from './post';
 import { answerCourt } from './courted';
 import { meetPeril } from './peril';
 import { meetPinch } from './pinch';
@@ -111,7 +112,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { OmenId, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { OmenId, MailAnswer, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -127,6 +128,7 @@ import { lobby, propose, vote } from './council';
 import { setRule } from './vassal';
 import { takeChance } from './chance';
 import { guestSay } from './audience';
+import { takeFind } from './finds';
 import { speechCalm, speechSay, speechSkip } from './speech';
 import { summitAsk, summitInvite, summitLeave, summitSay, summitSlip } from './summit';
 import { settleClash } from './clash';
@@ -223,12 +225,14 @@ export type Command =
   | { t: 'speech'; act: 'calm'; id: SlipAct }
   | { t: 'speech'; act: 'skip' }
   | { t: 'guest'; pick: 0 | 1 | 2 }
+  | { t: 'find' }
   | { t: 'cold'; act: ColdAct }
   | { t: 'brink'; act: CrisisAct }
   | { t: 'loom'; act: LoomAct }
   | { t: 'proxy'; act: ProxyAct | 'none' }
   | { t: 'feud'; act: FeudAct | 'none' }
   | { t: 'stray'; act: CourtAct | 'none' }
+  | { t: 'mail'; id: number; ans: MailAnswer }
   | { t: 'hearts'; act: HeartsAct; foe?: number; city?: number }
   | { t: 'peril'; act: PerilAct }
   | { t: 'pinch'; act: PinchAct }
@@ -340,6 +344,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return !!s.cities?.[cmd.city] && buildInCity(s, who, cmd.city, cmd.b);
     case 'eraFocus':
       return setEraFocus(s, who, cmd.id);
+    case 'find':
+      return who === s.player && takeFind(s);
     case 'exile':
       return exileAct(s, who, cmd.act);
     case 'demand':
@@ -419,6 +425,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'peril': return who === s.player && meetPeril(s, cmd.act);
     case 'proxy': return who === s.player && meetProxy(s, cmd.act);
     case 'stray': return who === s.player && answerCourt(s, cmd.act);
+    case 'mail': return who === s.player && answerMail(s, cmd.id, cmd.ans);
     case 'hearts': return who === s.player && doHearts(s, cmd.act, cmd.foe, cmd.city);
     case 'feud': return who === s.player && meetFeud(s, cmd.act);
     case 'loom': return who === s.player && meetLoom(s, cmd.act);

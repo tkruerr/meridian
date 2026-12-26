@@ -14,6 +14,7 @@ import { offeredDeal, stabTarget } from './sim';
 import { cellDistance } from './sim/grid';
 import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
+import { mountFinds } from './ui/finds';
 import { cityView } from './ui/cityview';
 import { posts } from './ui/staff';
 import { dusty, snowy } from './ui/season';
@@ -70,6 +71,7 @@ import { proxyCard, proxySituation } from './ui/proxy';
 import { keepReel, rerun } from './ui/reels';
 import { feudCard, feudSituation } from './ui/feud';
 import { heartsCard, heartsSituation } from './ui/hearts';
+import { mailSituation } from './ui/post';
 import { courtCard, courtSituation } from './ui/courted';
 import { chanceCard } from './ui/chance';
 import { vassalPanel } from './ui/vassal';
@@ -333,7 +335,7 @@ function closeHelp() {
 }
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-26zc';
+const NEWS_ID = '2026-12-26zd';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -397,6 +399,15 @@ async function boot() {
   warmArt();
   view.warm(s);
   let acc = 0, last = performance.now(), busyMs = 0;
+  const drawFinds = mountFinds({
+    s: () => s, fmt,
+    at: (cell) => {
+      if (!started || titleOpen || introOpen) return null;
+      const q = view.viewport.toScreen((cell % s.W + 0.5) * CELL, (Math.floor(cell / s.W) + 0.5) * CELL);
+      return q.x < -40 || q.y < -40 || q.x > innerWidth + 40 || q.y > innerHeight + 40 ? null : { x: q.x, y: q.y, k: Math.max(0.78, Math.min(1.15, 0.35 + view.viewport.scale.x * 0.55)) };
+    },
+    take: () => { settle(); const ok = applyCommand(s, s.player, { t: 'find' }); if (ok) { audio.play('cheer'); render(); } return ok; },
+  }, ui);
   view.app.ticker.add(() => {
     const now = performance.now(), frame = Math.min(250, now - last);
     let built = false; // Oberfläche in diesem Bild neu aufgebaut: die Karte wartet mit großen Änderungen bis zum nächsten
@@ -418,6 +429,7 @@ async function boot() {
     } else if (fullDue) render();
     if (hoverDue && !day.busy) hover(...hoverDue);
     view.update(s, selected, day.busy, built);
+    drawFinds();
     busyMs = performance.now() - now;
   });
 }
@@ -660,6 +672,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'peril': key = 'ev_pe_' + e.how; ids = { c: e.foe }; raw = { city: `city:${e.city}` }; cls = e.how === 'start' ? 'bad' : ''; break;
       case 'proxy': key = 'ev_px_' + e.how + (e.how === 'pay' && e.us ? '_us' : ''); ids = { c: e.foe, b: e.by }; if (e.gold !== undefined) gold = e.gold; cls = e.how === 'foe' || e.how === 'broken' || (e.how === 'pay' && !e.us) ? 'bad' : 'good'; break;
       case 'stray': key = 'ev_cw_' + e.how; ids = { c: e.by }; raw = { city: `city:${e.city}` }; cls = e.how === 'start' || e.how === 'again' || e.how === 'gone' ? 'bad' : 'good'; break;
+      case 'mail': key = 'ev_ml_' + e.how; ids = { c: e.c }; cls = e.how === 'new' ? '' : e.v! > 0 ? 'good' : 'bad'; if (e.how === 'answer') key += e.v! > 0 ? 'Good' : 'Bad'; break;
       case 'hearts': key = 'ev_hw_' + e.how; ids = { c: e.foe, ...(e.by === undefined ? {} : { b: e.by }) }; if (e.city >= 0) raw = { city: `city:${e.city}` }; else keys = { city: 'hw_border' }; cls = e.how === 'world' || e.how === 'calm' || e.how === 'pay' ? '' : e.how === 'protest' || e.how === 'lost' || e.how === 'defy' ? 'bad' : 'good'; break;
       case 'feud': key = 'ev_fe_' + e.how; ids = { c: e.foe, ...(e.by === undefined ? {} : { h: e.by }) }; cls = e.how === 'start' || e.how === 'war' || e.how === 'lure' ? 'bad' : 'good'; break;
       case 'loom': key = 'ev_lo_' + e.act; ids = { c: e.on }; cls = 'good'; break;
@@ -845,6 +858,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'coalition': return e.against === p ? 'alarm' : null;
     case 'proxy': return e.how === 'foe' || e.how === 'broken' ? 'alarm' : 'notify';
     case 'stray': return e.how === 'start' || e.how === 'again' || e.how === 'gone' ? 'alarm' : 'notify';
+    case 'mail': return e.how === 'new' ? 'notify' : null;
     case 'hearts': return e.how === 'join' || e.how === 'buy' ? 'triumph' : e.how === 'protest' ? 'alarm' : e.how === 'world' ? null : 'notify';
     case 'feud': return e.how === 'start' || e.how === 'lure' ? 'alarm' : e.how === 'war' ? null : e.how === 'stood' ? 'triumph' : 'notify';
     case 'massing': return e.to === p ? (e.on ? 'alarm' : 'notify') : null;
@@ -2144,6 +2158,7 @@ function nearSet(p: number): Set<number> {
 /** Große Wendepunkte, die das Spielerland selbst betreffen, für die Chronik. */
 function involves(e: GameEvent, p: number): boolean {
   if (e.type === 'stray') return true;
+  if (e.type === 'mail') return true;
   if (e.type === 'hearts') return e.how !== 'world';
   switch (e.type) {
     case 'war': case 'peace': case 'allianceFormed': case 'allianceBroken': return e.a === p || e.b === p;
@@ -2627,7 +2642,7 @@ function situation(): string {
 }
 function situationNow(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number; raise?: number; fix?: Command[]; deal?: number; look?: number }[] = [...sagaSituation(winCtx()), ...finaleSituation(winCtx()), ...goalSituation(winCtx()), ...warAimSituation(winCtx()), ...feudSituation(winCtx()), ...heartsSituation(winCtx()), ...courtSituation(winCtx()), ...proxySituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
+  const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number; raise?: number; fix?: Command[]; deal?: number; look?: number }[] = [...sagaSituation(winCtx()), ...finaleSituation(winCtx()), ...goalSituation(winCtx()), ...warAimSituation(winCtx()), ...feudSituation(winCtx()), ...heartsSituation(winCtx()), ...mailSituation(s, name), ...courtSituation(winCtx()), ...proxySituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   const short = shortArmies(s);
   if (short) items.push({ cls: 'bad', text: t(short === 1 ? 'sit_short1' : 'sit_shortN', { n: short, foe: fmt(foeMen(s)), own: fmt(s.stats[p].armyStrength) }), raise: short });
