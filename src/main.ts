@@ -1550,6 +1550,7 @@ function act(a: string, v: number) {
       const end = COACH_STEPS[coachAt] === 'end';
       introOpen = false; try { localStorage.setItem('meridian.intro', '1'); } catch { /* egal */ }
       if (end) { view.selectedCountry = -1; view.invalidate(); setSpeed(1); focusCountry(p); return; }
+      if (view.viewport.screenHeight > view.viewport.screenWidth) focusCountry(p); // Handy: das Land lag für den Berater weiter unten und verschwände jetzt hinter der Lage
       break;
     }
     case 'coachSkip': goCoach(coachAt + (COACH_STEPS[coachAt] === 'play' ? 2 : 1)); break; // ohne Start gibt es nichts anzuhalten
