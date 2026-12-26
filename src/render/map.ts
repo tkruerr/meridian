@@ -4,6 +4,7 @@
 import { LANDS, SEAS } from './placenames';
 import { conquests } from './conquests';
 import { CLOTH } from './cloth';
+import { FLORA_ZOOM, floraLayer } from './flora';
 import { Application, Container, Graphics, RenderTexture, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
 import { NONE, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind } from '../sim';
@@ -218,6 +219,7 @@ export class MapView {
   private airG = new Graphics();
   private air: Airway[] = [];
   private airKey = '';
+  private flora: Container | null = null;
   private peakG = new Graphics();
   private peakNames = new Container();
   private cityLabels = new Container();
@@ -380,6 +382,7 @@ export class MapView {
     this.drawFrame(s);
     this.drawSeaNames();
     this.scaleLabels();
+    this.drawFlora(s);
     this.drawRivers();
     this.drawScars(s);
     this.drawRiverNames();
@@ -624,6 +627,18 @@ export class MapView {
   }
 
   /** Berühmte Berge und rauchende Vulkane, nur aus der Nähe. */
+  private plant(s: GameState): void {
+    if (!this.flora) { this.flora = floraLayer(s, CELL); this.flora.visible = false; this.viewport.addChildAt(this.flora, this.viewport.getChildIndex(this.riverG)); }
+  }
+  /** Bewuchs: steht fest auf der Karte, hier ändert sich nur, wie kräftig er zu sehen ist. */
+  private drawFlora(s: GameState): void {
+    const scale = this.viewport.scale.x, on = !this.low && scale > FLORA_ZOOM && this.mode === 'political' && this.app.renderer.name !== 'canvas';
+    if (on) this.plant(s);
+    if (!this.flora) return;
+    this.flora.visible = on;
+    this.flora.alpha = Math.min(1, (scale - FLORA_ZOOM) / 0.5) * 0.92;
+  }
+
   private drawPeaks(): void {
     const g = this.peakG, names = this.peakNames, scale = this.viewport.scale.x, on = !this.low && scale >= PEAK_ZOOM && (this.mode === 'political' || this.mode === 'terrain');
     g.clear();
@@ -668,7 +683,7 @@ export class MapView {
 
   /** Flüsse, Seen, Straßen und Brücken in ruhigen Momenten vorbereiten, damit das erste Hineinzoomen nicht hängt. */
   warm(s: GameState): void {
-    const jobs = [() => { this.rivers ??= riverLines(CELL); }, () => { this.lakes ??= lakeShapes(CELL); }, () => { if (s.cities) this.roads ??= roadNet(s, CELL); }, () => { if (this.roads) this.crossed(); }, () => { if (this.roads) this.spans(); }];
+    const jobs = [() => { if (!this.low && this.app.renderer.name !== 'canvas') this.plant(s); }, () => { this.rivers ??= riverLines(CELL); }, () => { this.lakes ??= lakeShapes(CELL); }, () => { if (s.cities) this.roads ??= roadNet(s, CELL); }, () => { if (this.roads) this.crossed(); }, () => { if (this.roads) this.spans(); }];
     const later = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 200));
     const next = () => { jobs.shift()?.(); if (jobs.length) later(next); };
     later(next);
