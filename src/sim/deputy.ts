@@ -3,6 +3,7 @@
 // Alltag: bauen, handeln, forschen, beruhigen, aufstellen,
 // Freunde suchen. Kriegserklärungen und Forderungen der Kräfte bleiben beim Spieler.
 
+import { courtCost, courtOpen } from './courted';
 import { bestLab, labOpen } from './lab';
 import { DEFAULT_PARAMS } from './ai-params';
 import { applyCommand, canInvest, canRally, investCost, rallyCost, type Command } from './actions';
@@ -65,6 +66,7 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
   } else if (area === 'abroad') {
     const v = s.council && !s.council.vote ? voteCounsel(s) : null;
     if (v) yield ['council', [[v.yes ? 'yes' : 'no', { t: 'vote', yes: v.yes }]], 'm_' + s.council!.kind, s.council!.target];
+    if (courtOpen(s)) yield ['stray', [...when(has(s, courtCost(s, 'feast')), 'feast', { t: 'stray', act: 'feast' }), ['ban', { t: 'stray', act: 'ban' }]]];
     if (mateDue(s)) yield ['mate', when(has(s, s.mate!.due!.gold), 'pay', { t: 'mate', act: 'pay' })];
   } else if (area === 'army') {
     const a = promotion(s), l = loreDue(s), c = captiveOpen(s);
