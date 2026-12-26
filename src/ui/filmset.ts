@@ -38,6 +38,7 @@ import { drawCoin, type CoinShot } from './coin';
 import { drawVeil, type VeilShot } from './veil';
 import { drawGlyph, type GlyphShot } from './glyph';
 import { drawRaft, type RaftShot } from './raft';
+import { drawFlee, type FleeShot } from './flee';
 import { drawPalace, type PalaceShot } from './palace';
 import { drawCogs, type CogShot } from './cogs';
 import { drawFloats, drawVitrine, type FloatShot, type VitrineShot } from './vitrine';
@@ -107,6 +108,7 @@ export type Shot =
   | ({ k: 'veil' } & VeilShot)
   | ({ k: 'glyph' } & GlyphShot)
   | ({ k: 'raft' } & RaftShot)
+  | ({ k: 'flee' } & FleeShot)
   | ({ k: 'palace' } & PalaceShot)
   | ({ k: 'coup' } & CoupShot)
   | ({ k: 'hall' } & HallShot)
@@ -289,6 +291,7 @@ export class FilmSet {
       case 'hall': drawHall(c, s, t, f.still ? 4 : f.b); break;
       case 'coup': drawCoup(c, s, t); break;
       case 'palace': drawPalace(c, s, t, f.still ? 4 : f.b); break;
+      case 'flee': drawFlee(c, s, t, f.still ? 4 : f.b); break;
       case 'raft': drawRaft(c, s, t, f.still ? 4 : f.b); break;
       case 'glyph': drawGlyph(c, s, t, f.still ? 4 : f.b); break;
       case 'veil': drawVeil(c, s, t, f.still ? 4 : f.b); break;
