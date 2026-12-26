@@ -109,6 +109,7 @@ import { meetCoup } from './coup';
 import { setJoint } from './joint';
 import { answerCourt } from './courted';
 import { meetPeril } from './peril';
+import { meetDry } from './dry';
 import { meetPinch } from './pinch';
 import { forgeFx, meetForge, startForge } from './forge';
 import { rouse, setRest } from './rest';
@@ -117,7 +118,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { DryAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -169,6 +170,7 @@ import { fourGo } from './four';
 import { floeGo } from './floe';
 import { stillGo } from './still';
 import { spanGo } from './span';
+import { curlGo } from './curl';
 import { fleeGo, type FleeAct } from './flee';
 import { cogPut } from './cogs';
 import { kickAt } from './kick';
@@ -276,6 +278,7 @@ export type Command =
   | { t: 'lander'; at: number } // Zug 0 bis 8, -1 Bordcomputer
   | { t: 'cogs'; at: number } // Zahnrad 0 bis 5, -1 Werkstatt
   | { t: 'flee'; act: FleeAct | -1 } // Schritt auf der Flucht, -1 gleich in den Heuwagen
+  | { t: 'curl'; aim: number } // Feld 0 bis 24, -1 abgesagt
   | { t: 'span'; pick: number } // Brückenteil 0 bis 4, -1 die Pioniere allein
   | { t: 'still'; pick: number } // Geschenk 0 bis 3, -1 in den Gräben bleiben
   | { t: 'floe'; dir: number } // 0 rechts, 1 runter, 2 links, 3 hoch, -1 abgesagt
@@ -328,6 +331,7 @@ export type Command =
   | { t: 'mail'; id: number; ans: MailAnswer }
   | { t: 'hearts'; act: HeartsAct; foe?: number; city?: number }
   | { t: 'peril'; act: PerilAct }
+  | { t: 'dry'; act: DryAct }
   | { t: 'call'; act: CallAct }
   | { t: 'pinch'; act: PinchAct }
   | { t: 'bubble'; act: BubbleAct }
@@ -451,6 +455,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'lander': return who === s.player && landGo(s, cmd.at);
     case 'cogs': return who === s.player && cogPut(s, cmd.at);
     case 'flee': return who === s.player && fleeGo(s, cmd.act);
+    case 'curl': return who === s.player && curlGo(s, cmd.aim);
     case 'span': return who === s.player && spanGo(s, cmd.pick);
     case 'still': return who === s.player && stillGo(s, cmd.pick);
     case 'floe': return who === s.player && floeGo(s, cmd.dir);
@@ -566,6 +571,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'wedge': return who === s.player && meetWedge(s, cmd.act);
     case 'pinch': return who === s.player && meetPinch(s, cmd.act);
     case 'sue': return who === s.player && sue(s, cmd.target, cmd.kind);
+    case 'dry': return who === s.player && meetDry(s, cmd.act);
     case 'call': return who === s.player && meetCall(s, cmd.act);
     case 'peril': return who === s.player && meetPeril(s, cmd.act);
     case 'proxy': return who === s.player && meetProxy(s, cmd.act);

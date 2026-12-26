@@ -32,6 +32,7 @@ import { coldSituation, crisisCard } from './ui/cold';
 import { pinchCard, squeezeCard, squeezeSituation } from './ui/tradewar';
 import { perilCard } from './ui/peril';
 import { callCard } from './ui/call';
+import { dryCard } from './ui/dry';
 import { ferryCard } from './ui/ferry';
 import { jointHtml, jointSituation } from './ui/joint';
 import { goldenCard, goldenSituation } from './ui/golden';
@@ -96,7 +97,7 @@ import { isPage, PAGE_WIN, type PageId } from './ui/pages';
 import { coachDrift, coachHtml, coachNext, coachSkip, COACH_ROOM, COACH_STEPS } from './ui/coach';
 import { HELP, helpHtml, helpIndex, helpList, hideWinInfo, linkTerms, WIN_TOPIC, type HelpCtx, cardTopic } from './ui/help';
 import { bestStars, challengeList, challengeName, challengeText, daySub, keepStars, starsHtml } from './ui/challenge';
-import { PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Hourglass, Flame, createElement, ArrowLeft, ArrowUp, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark } from 'lucide';
+import { PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Hourglass, Snowflake, Flame, createElement, ArrowLeft, ArrowUp, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { mapThumb } from './ui/mapthumb';
 import { BURN_DAYS } from './render/ruins';
@@ -114,7 +115,7 @@ import {
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
   type Command, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
-  callOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
+  callOpen, dryOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
 } from './sim';
 import { touchUI } from './ui/touchwords';
 import { bindWhy } from './ui/why';
@@ -142,7 +143,7 @@ import { backCard, worthBack } from './ui/comeback';
 import { addNote, pinned, putAway, settled, subject, tickOff, ownDoing, weighty, type Note } from './ui/notices';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
 import type { Shot } from './ui/filmset';
-import { chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, sweepFilm, coinFilm, veilFilm, coupFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
+import { chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, sweepFilm, coinFilm, veilFilm, coupFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
 import { speechCard } from './ui/speech';
 import { GUEST_FILM, guestCard } from './ui/guest';
 import { LANE_FILM } from './ui/lanes';
@@ -205,6 +206,8 @@ import { STILL_FILM, stillCard } from './ui/still';
 import { stillOpen } from './sim/still';
 import { SPAN_FILM, spanCard } from './ui/span';
 import { spanOpen } from './sim/span';
+import { CURL_FILM, curlCard } from './ui/curl';
+import { curlOpen } from './sim/curl';
 import { FLEE_FILM } from './ui/flee';
 import { PALACE_FILM } from './ui/palace';
 import { KEEP_STAB } from './sim/vitrine';
@@ -235,7 +238,7 @@ import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
 const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
-const ICONS = { PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Hourglass, Flame, ArrowLeft, ArrowUp, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark };
+const ICONS = { PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Snowflake, Hourglass, Flame, ArrowLeft, ArrowUp, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark };
 const iconCache = new Map<string, string>(); // die Fenster zeigen viele Symbole, jedes nur einmal bauen
 const GOALS: VictoryGoalType[] = ['endless', 'domination', 'continent', 'prosperity', 'survival', 'timeLimit', 'space', 'wonders'];
 const GOAL_YEARS = [10, 25, 50, 100];
@@ -296,12 +299,12 @@ const selected = new Set<number>();
 let filmMode: 0 | 1 | 2 = (() => { try { const v = localStorage.getItem('meridian.films'); return v === '0' ? 0 : v === '1' ? 1 : 2; } catch { return 2; } })();
 const FILM_GAP_MS = 60_000, ASK_GAP_MS = 30_000, BIG_GAP_MS = 15_000; // Szenen zum Mitspielen dürfen dichter kommen als solche zum Zuschauen
 const studio: Studio = { press: (a, v) => act(a, v), win: () => winCtx(), past: (from) => (s.chronicle ?? []).filter((x) => x.day > from && x.cls).slice(-3).map((x) => logText(x)), heard: (c) => { const was = log.slice(); runCommand(c); const n = log.find((x) => !was.includes(x) && !x.world); return n ? logText(n) : ''; }, s: () => s, name: (c) => name(c), run: (c) => runCommand(c), fmt: (v) => fmt(v), date: () => fdate(), warScene: (by, on) => warScene(by, on) };
-const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm, guestFilm, demandFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, sweepFilm, coinFilm, veilFilm, coupFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm];
+const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm, guestFilm, demandFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, sweepFilm, coinFilm, veilFilm, coupFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm];
 /** Wie lange der letzte Film her sein muss: Anfang und Ende eines Krieges sollen nicht ausfallen, nur weil gerade etwas Kleines lief. */
 const BIG: readonly GameEvent['type'][] = ['war', 'peace', 'capital', 'eliminated', 'vassalized', 'annexed'];
 const filmGap = (e: GameEvent): number => (e.type === 'keep' || e.type === 'finale' || e.type === 'victory' || e.type === 'exile' || (e.type === 'saga' && e.how === 'end') ? 0 : BIG.includes(e.type) || (e.type === 'strike' && e.kind === 'nuke') ? BIG_GAP_MS : FILM_GAP_MS);
 /** Kleine Abenteuer, die mit einem spielbaren Film beginnen, wenn nicht gerade einer lief. */
-const PLAY: Partial<Record<GameEvent['type'], number>> = { span: SPAN_FILM, still: STILL_FILM, floe: FLOE_FILM, four: FOUR_FILM, quiz: QUIZ_FILM, raft: RAFT_FILM, glyph: GLYPH_FILM, veil: VEIL_FILM, coin: COIN_FILM, sweep: SWEEP_FILM, quest: QUEST_FILM, lamp: LAMP_FILM, sock: SOCK_FILM, dog: DOG_FILM, cogs: COG_FILM, boat: BOAT_FILM, coon: COON_FILM, shred: SHRED_FILM, museum: MUSEUM_FILM, balloon: AIR_FILM, lion: LION_FILM, tvduel: DUEL_FILM, guest: GUEST_FILM, rat: RAT_FILM, fake: FAKE_FILM, band: BAND_FILM, blaze: BLAZE_FILM, outage: OUT_FILM, feast: FEAST_FILM, kick: KICK_FILM, cipher: CIPHER_FILM, mole: MOLE_FILM };
+const PLAY: Partial<Record<GameEvent['type'], number>> = { curl: CURL_FILM, span: SPAN_FILM, still: STILL_FILM, floe: FLOE_FILM, four: FOUR_FILM, quiz: QUIZ_FILM, raft: RAFT_FILM, glyph: GLYPH_FILM, veil: VEIL_FILM, coin: COIN_FILM, sweep: SWEEP_FILM, quest: QUEST_FILM, lamp: LAMP_FILM, sock: SOCK_FILM, dog: DOG_FILM, cogs: COG_FILM, boat: BOAT_FILM, coon: COON_FILM, shred: SHRED_FILM, museum: MUSEUM_FILM, balloon: AIR_FILM, lion: LION_FILM, tvduel: DUEL_FILM, guest: GUEST_FILM, rat: RAT_FILM, fake: FAKE_FILM, band: BAND_FILM, blaze: BLAZE_FILM, outage: OUT_FILM, feast: FEAST_FILM, kick: KICK_FILM, cipher: CIPHER_FILM, mole: MOLE_FILM };
 const filmFor = (e: GameEvent): number => (e.type === 'saga' ? (e.how === 'scene' ? 9 : -1) : e.type === 'exile' ? (e.what === 'start' && s.flee && !filmOpen() ? FLEE_FILM : -1) : e.type === 'coup' ? (e.how === 'night' ? PALACE_FILM : -1) : e.type === 'lander' ? (e.how === 'start' ? LAND_FILM : -1) : e.type === 'train' ? (e.how === 'start' ? TRAIN_FILM : -1) : e.type === 'crane' ? (e.how === 'start' ? CRANE_FILM : -1) : e.type === 'photo' ? (e.how === 'start' ? PHOTO_FILM : -1) : e.type === 'town' ? (e.how === 'start' ? TOWN_FILM : -1) : e.type === 'salvo' ? (e.how === 'start' ? SALVO_FILM : -1) : e.type === 'crest' ? (e.how === 'start' ? CREST_FILM : -1) : e.type in PLAY && 'how' in e ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? PLAY[e.type]! : -1) : e.type === 'plot' ? (e.what === 'start' ? 4 : -1) : e.type === 'demand' ? (e.how === 'new' && sinceFilm() >= ASK_GAP_MS ? DEMAND_FILM : -1) : e.type === 'beach' ? (e.how === 'sail' || e.how === 'fooled' || e.how === 'leak' ? LANE_FILM : -1) : e.type === 'agent' ? (e.how === 'ask' && sinceFilm() >= ASK_GAP_MS ? SAFE_FILM : -1) : e.type === 'forge' ? (e.how === 'test' && sinceFilm() >= ASK_GAP_MS ? FORGE_FILM : -1) : e.type === 'polar' ? (e.how === 'card' && s.polar?.card === 'gap' && sinceFilm() >= ASK_GAP_MS ? POLAR_FILM : -1) : e.type === 'convoy' ? (e.how === 'spotted' && sinceFilm() >= ASK_GAP_MS ? HUNT_FILM : -1) : e.type === 'dilemma' || e.type === 'year' ? (sinceFilm() >= (e.type === 'year' ? FILM_GAP_MS : ASK_GAP_MS) ? (e.type === 'year' ? 8 : 7) : -1) : e.type === 'captive' ? (e.how === 'lost' || (e.how === 'caught' && sinceFilm() >= ASK_GAP_MS) ? 6 : -1) : 'how' in e && e.how === 'start' ? ['summit', 'showdown', 'speech', 'clash', '', 'need'].indexOf(e.type) : -1);
 /** Karten, die als Szene erzählt werden: Kennung der Karte und wer berichtet. */
 function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
@@ -315,6 +318,7 @@ function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
     case 'wedge': return e.how === 'start' ? ['wedge', 'emil'] : null;
     case 'convoy': return e.how === 'start' || e.how === 'spotted' ? ['convoy', 'otto'] : null;
     case 'pinch': return e.how === 'start' ? ['pinch', 'emil'] : null;
+    case 'dry': return e.how === 'start' ? ['dry', 'emil'] : null;
     case 'frost': return e.how === 'ask' ? ['frost', 'otto'] : null;
     default: return null;
   }
@@ -454,7 +458,7 @@ function closeHelp() {
 }
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-26zzzj';
+const NEWS_ID = '2026-12-26zzzk';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -796,6 +800,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'golden': if (e.how === 'ask') continue; key = 'ev_gz_' + e.how; keys = { id: 'gz_' + e.id }; cls = e.how === 'lost' ? 'bad' : 'good'; break;
       case 'joint': key = 'ev_jt_' + e.how; ids = { c: e.foe }; raw = { city: cityName(s, e.city, lang()), who: e.by.map(name).join(', ') }; cls = e.how === 'late' ? 'bad' : 'good'; break;
       case 'ferry': key = 'ev_fy_' + e.how; ids = { c: e.who, e: e.foe }; keys = { what: 'sz_' + e.id }; break;
+      case 'dry': key = 'ev_dry_' + (e.how === 'home' && e.n === 1 ? 'home1' : e.how === 'rest' && e.n === 1 ? 'rest1' : e.how); raw = { n: String(e.n ?? 0) }; cls = e.how === 'start' ? 'bad' : ''; break;
       case 'call': key = 'ev_call_' + (e.how === 'now' && e.n === 1 ? 'now1' : e.how); raw = { n: String(e.n ?? 0) }; cls = e.how === 'start' ? 'bad' : ''; break;
       case 'peril': key = 'ev_pe_' + e.how; ids = { c: e.foe }; raw = { city: `city:${e.city}` }; cls = e.how === 'start' ? 'bad' : ''; break;
       case 'proxy': key = 'ev_px_' + e.how + (e.how === 'pay' && e.us ? '_us' : ''); ids = { c: e.foe, b: e.by }; if (e.gold !== undefined) gold = e.gold; cls = e.how === 'foe' || e.how === 'broken' || (e.how === 'pay' && !e.us) ? 'bad' : 'good'; break;
@@ -841,6 +846,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'boat': key = 'ev_bot_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' && e.n ? 'good' : ''; break;
       case 'cogs': key = 'ev_cog_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); keys = { x: 'tech_' + e.tech }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'flee': key = 'ev_flee_' + (e.n ? 'ok' : 'cart'); cls = 'good'; break;
+      case 'curl': key = 'ev_curl_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); ids = { c: e.foe }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'span': key = 'ev_span_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'still': key = 'ev_still_' + e.how; ids = { c: e.foe }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'floe': key = 'ev_floe_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); ids = { c: e.foe }; cls = e.how === 'done' ? 'good' : ''; break;
@@ -1080,7 +1086,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'golden': return e.how === 'start' || e.how === 'won' ? 'triumph' : e.how === 'lost' ? 'loss' : 'notify';
     case 'joint': return e.how === 'won' ? 'cheer' : 'notify';
     case 'ferry': return 'notify';
-    case 'call': case 'peril': return e.how === 'start' ? 'alarm' : 'notify';
+    case 'call': case 'dry': case 'peril': return e.how === 'start' ? 'alarm' : 'notify';
     case 'need': return e.how === 'start' ? 'alarm' : 'notify';
     case 'coal': return e.how === 'broken' ? 'triumph' : e.how === 'ban' || e.how === 'stir' ? 'alarm' : 'notify';
     case 'finale': return e.how === 'won' ? 'triumph' : e.how === 'lost' ? 'loss' : e.how === 'strike' ? 'alarm' : 'notify';
@@ -1105,6 +1111,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'boat': return e.how === 'start' ? 'alarm' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'cogs': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'flee': return e.n > 1 ? 'triumph' : null;
+    case 'curl': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 2 ? 'triumph' : null;
     case 'span': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'still': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'floe': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
@@ -2101,11 +2108,13 @@ function openCards(): Card[] {
   add(sagaCardOpen(winCtx()), 'saga', roomy, () => sagaCard(winCtx()));
   add(ferryOpen(s), 'ferry', idle, () => ferryCard(winCtx()));
   add(perilOpen(s), 'peril', idle, () => perilCard(winCtx()));
+  add(dryOpen(s), 'dry', idle, () => dryCard(winCtx()));
   add(callOpen(s), 'call', idle, () => callCard(winCtx()));
   add(wedgeOpen(s), 'wedge', roomy, () => wedgeCard(winCtx()));
   add(duelOpen(s), 'tvduel', idle, () => duelCard(winCtx()));
   add(landOpen(s), 'lander', idle, () => landCard(winCtx()));
   add(cogOpen(s), 'cogs', idle, () => cogCard(winCtx()));
+  add(curlOpen(s), 'curl', idle, () => curlCard(winCtx()));
   add(spanOpen(s), 'span', idle, () => spanCard(winCtx()));
   add(stillOpen(s), 'still', idle, () => stillCard(winCtx()));
   add(floeOpen(s), 'floe', idle, () => floeCard(winCtx()));
@@ -2475,9 +2484,9 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'proxy': case 'corridor': case 'coal': case 'finale': case 'guest': case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'speech': case 'showdown': case 'cold': case 'loom': case 'feud': case 'ferry': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
+    case 'proxy': case 'corridor': case 'coal': case 'finale': case 'guest': case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'speech': case 'showdown': case 'cold': case 'loom': case 'feud': case 'ferry': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
-    case 'call': case 'pactSwap': case 'joint': case 'coup': case 'upset': case 'golden': // eigene Zeile, damit sich gleichzeitige Änderungen nicht in die Quere kommen
+    case 'call': case 'dry': case 'pactSwap': case 'joint': case 'coup': case 'upset': case 'golden': // eigene Zeile, damit sich gleichzeitige Änderungen nicht in die Quere kommen
     case 'victory': return true;
     case 'worldEvent': return e.on;
     default: return false;

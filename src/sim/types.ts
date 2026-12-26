@@ -276,6 +276,7 @@ export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
 export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
+export type DryAct = 'rest' | 'home' | 'loan' | 'tax' | 'wait';
 export type CallAct = 'now' | 'flow' | 'hire' | 'stay';
 export type PerilAct = 'relief' | 'watch' | 'clear' | 'none';
 export type ColdAct = 'talk' | 'arms' | 'smear';
@@ -469,6 +470,7 @@ export type GameEvent =
   | { type: 'tvduel'; how: 'start' | 'done'; n?: number }
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
   | { type: 'cogs'; how: 'start' | 'done'; tech: string; n?: number }
+  | { type: 'curl'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'span'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'still'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'floe'; how: 'start' | 'done'; foe: number; n?: number }
@@ -518,6 +520,7 @@ export type GameEvent =
   | { type: 'plot'; what: 'start' | 'join' | 'left' | 'end'; country: number }
   | { type: 'clash'; how: 'start' | 'reserve' | 'flankWin' | 'flankLose' | 'pull'; foe: number; cell: number }
   | { type: 'cold'; how: ColdAct | Exclude<CrisisAct, 'none'> | 'case' | 'brink' | 'hot' | 'over' | 'thaw' | 'fall'; on: number; id?: ColdCase }
+  | { type: 'dry'; how: 'start' | DryAct; n?: number }
   | { type: 'call'; how: 'start' | CallAct; n?: number }
   | { type: 'peril'; how: 'start' | PerilAct; city: number; foe: number }
   | { type: 'squeeze'; how: 'start' | 'join' | 'hit' | 'leak' | 'cowed' | 'defied' | 'won' | 'stop' | 'fail' | 'off'; foe: number; by?: number }
@@ -653,6 +656,8 @@ export interface Saga {
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
+/** Eisstockschießen: Ziele aller Würfe je Runde (curl.ts) */
+export interface CurlJob { until: number; foe: number; seed: number; rounds: number[][] }
 /** Brückenbau: Fluss, gelegte Teile, Missgeschicke (span.ts) */
 export interface SpanJob { until: number; foe: number; seed: number; round: number; laid: number[]; oops: number }
 /** Stille Nacht: Gegner im Krieg und verschenkte Dinge (still.ts) */
@@ -861,6 +866,7 @@ export interface GameState {
   feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
   boat?: BoatJob; boatNext?: number; // Hochwasser (boat.ts)
   cogs?: CogJob; cogsNext?: number; // Erfinderwerkstatt (cogs.ts)
+  curl?: CurlJob; curlNext?: number; // Eisstockschießen im Winter (curl.ts)
   span?: SpanJob; spanNext?: number; // Brückenbau im Krieg (span.ts)
   still?: StillJob; stillNext?: number; // Stille Nacht an der Front (still.ts)
   floe?: FloeJob; floeNext?: number; // Durchs Packeis (floe.ts)
@@ -952,6 +958,7 @@ export interface GameState {
   nextCrisis?: number;
   lastCrisis?: CrisisKind;
   hush?: Record<string, number>; // Vorschläge unter „Lage“, die der Spieler bis zu diesem Tag nicht sehen will
+  dry?: number; dryNext?: number; // Karte „Die Kasse ist leer“: offen bis, nächste frühestens (dry.ts)
   call?: number; callNext?: number; // Karte „Zu wenige Soldaten“: offen bis, nächste frühestens (muster.ts)
   muster?: boolean; // im Krieg laufend neue Armeen aufstellen (muster.ts)
   standing?: StandingId; // was Armeen des Spielers ohne Befehl im Krieg tun; fehlt = guard (ai.ts)

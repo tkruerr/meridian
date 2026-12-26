@@ -1,0 +1,80 @@
+// „Die Kasse ist leer“ (nur Spieler): Gibt das Land mehr aus, als es einnimmt, und reicht das Gold nur noch ein paar
+// Wochen, fragt Emil, woran gespart wird: Heer in die Kaserne, Soldaten nach Hause, ein Kredit oder eine Sonderabgabe. Ohne Zufallsstrom.
+
+import { disbandArmy } from './actions';
+import { MERC_UPKEEP_FACTOR } from './balance';
+import { debtsOf, lend, loanBlock, loanRate, loanSum } from './loan';
+import { addStab } from './realm';
+import { REST_UPKEEP, resting, restBlock, setRest } from './rest';
+import { enemiesOf, updateStats } from './state';
+import type { Army, DryAct, GameState } from './types';
+import { UNITS } from './units';
+
+export const DRY_START = 60, DRY_LEFT = 20, DRY_DAYS = 30, DRY_REST = 200, DRY_SHARE = 0.8;
+export const DRY_HOME_STAB = 3, DRY_TAX = 40, DRY_TAX_STAB = -8;
+export const DRY_ACTS: readonly DryAct[] = ['rest', 'home', 'loan', 'tax', 'wait'];
+
+/** So viele Tage reicht das Gold noch; unendlich, wenn mehr hereinkommt als hinausgeht. */
+export function dryLeft(s: GameState): number {
+  const k = s.countries[s.player], x = s.stats[s.player], net = x.income - x.upkeep;
+  if (k.treasury < 0) return k.treasury + 30 * net < 0 ? 0 : Infinity; // im Minus, aber bald wieder heraus: kein Alarm
+  return net < 0 ? k.treasury / -net : Infinity;
+}
+const raw = (a: Army): number => a.strength * (resting(a) ? REST_UPKEEP : 1) * (a.merc ? MERC_UPKEEP_FACTOR : 1) * (UNITS[a.kind ?? 'inf']?.upkeep ?? 1);
+/** Unterhalt des Heeres allein, ohne Verwaltung, Kriegsmüdigkeit und Raten. */
+const armyPay = (s: GameState): number => { const x = s.stats[s.player]; return Math.max(0, x.upkeep - (x.admin ?? 0) - (x.weary ?? 0) - debtsOf(s, s.player).reduce((n, l) => n + l.pay, 0)); };
+/** Reicht es, wenn das Heer in die Kaserne geht? So viele Armeen, sonst 0. */
+export function dryRest(s: GameState): number {
+  const p = s.player, x = s.stats[p], mine = s.armies.filter((a) => a.owner === p), all = mine.reduce((n, a) => n + raw(a), 0), can = mine.filter((a) => restBlock(s, a) === '');
+  if (!can.length || all <= 0) return 0;
+  const save = (can.reduce((n, a) => n + raw(a), 0) / all) * armyPay(s) * (1 - REST_UPKEEP);
+  return x.upkeep - save < x.income ? can.length : 0;
+}
+/** Armeen, die nach Hause gehen müssten, bis der Rest bezahlbar ist: erst Söldner, dann die schwächsten. */
+export function dryHome(s: GameState): Army[] {
+  const p = s.player, x = s.stats[p];
+  if (enemiesOf(s, p).length) return [];
+  const mine = s.armies.filter((a) => a.owner === p), all = mine.reduce((n, a) => n + raw(a), 0);
+  const land = mine.filter((a) => a.kind !== 'fleet' && !a.battle).sort((a, b) => Number(!!b.merc) - Number(!!a.merc) || a.strength - b.strength || a.id - b.id);
+  const army = armyPay(s), out: Army[] = [];
+  let up = x.upkeep;
+  for (const a of land) {
+    if (up <= DRY_SHARE * x.income || out.length >= land.length - 1) break;
+    out.push(a); up -= all > 0 ? (raw(a) / all) * army : 0;
+  }
+  return out;
+}
+/** Wer leiht am günstigsten? Die mittlere Summe, sonst die kleine. */
+export function dryLender(s: GameState): { from: number; size: number; gold: number; rate: number } | null {
+  for (const size of [1, 0]) {
+    const l = s.countries.filter((c) => c.id !== s.player && c.alive && loanBlock(s, c.id, s.player, size) === '').map((c) => ({ from: c.id, size, gold: loanSum(s, s.player, size), rate: loanRate(s, c.id, s.player, size) }));
+    if (l.length) return l.sort((a, b) => a.rate - b.rate || a.from - b.from)[0];
+  }
+  return null;
+}
+export const dryTax = (s: GameState): number => Math.max(0.05, s.stats[s.player].income) * DRY_TAX;
+export const dryOpen = (s: GameState): boolean => !!s.dry && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
+export const dryBlock = (s: GameState, act: DryAct): '' | 'war' | 'few' | 'nobody' =>
+  act === 'rest' ? (dryRest(s) ? '' : 'few') : act === 'home' ? (enemiesOf(s, s.player).length ? 'war' : dryHome(s).length ? '' : 'few') : act === 'loan' && !dryLender(s) ? 'nobody' : '';
+
+export function meetDry(s: GameState, act: DryAct): boolean {
+  if (!dryOpen(s) || !DRY_ACTS.includes(act) || dryBlock(s, act)) return false;
+  const p = s.player;
+  let n = 0;
+  if (act === 'rest') { n = dryRest(s); setRest(s, p, true); }
+  else if (act === 'home') { for (const a of dryHome(s)) if (disbandArmy(s, p, a.id)) n++; addStab(s, p, DRY_HOME_STAB); }
+  else if (act === 'loan') { const l = dryLender(s)!; if (!lend(s, l.from, p, l.size)) return false; }
+  else if (act === 'tax') { s.countries[p].treasury += dryTax(s); addStab(s, p, DRY_TAX_STAB); }
+  delete s.dry;
+  if (act !== 'loan') s.events.push({ type: 'dry', how: act, n }); // den Kredit meldet loan.ts
+  updateStats(s);
+  return true;
+}
+export function dryStep(s: GameState): void {
+  const p = s.player;
+  if (s.dry && (!dryOpen(s) || s.day > s.dry || dryLeft(s) > 3 * DRY_LEFT)) delete s.dry;
+  if (!s.cities || p < 0 || s.dry || s.exile || s.day % 3 || s.day < Math.max(DRY_START, s.dryNext ?? 0) || !s.countries[p].alive || s.speech || s.clash || s.need || dryLeft(s) > DRY_LEFT) return;
+  s.dry = s.day + DRY_DAYS;
+  s.dryNext = s.day + DRY_REST;
+  s.events.push({ type: 'dry', how: 'start' });
+}

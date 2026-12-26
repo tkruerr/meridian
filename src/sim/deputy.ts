@@ -29,6 +29,7 @@ import { nationCounsel } from './nation';
 import { openingDue, pushCost, raceRival } from './race';
 import { bestSpend, buyRemedy, calmRemedy, mineRemedy, purseRemedy } from './remedy';
 import { launchRisk, spaceCost, spaceOpen } from './space';
+import { DRY_ACTS, dryBlock, dryOpen } from './dry';
 import { mateDue } from './mate';
 import { shortArmies } from './muster';
 import { coupBlock, coupChance, coupCost, coupNight } from './coup';
@@ -54,6 +55,7 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
         : [...(f!.edge < 2 ? go('lab') : []), ...(m.length ? go('branch', m[0]) : []), ...go('home'), ...go('cash')]];
     }
     if (bubbleOpen(s)) yield ['bubble', s.bubble!.parts > 0 ? [['sell', { t: 'bubble', act: 'sell' }]] : [...when(!s.bubble!.guard && has(s, guardCost(s)), 'guard', { t: 'bubble', act: 'guard' }), ['wait', { t: 'bubble', act: 'wait' }]]];
+    if (dryOpen(s)) yield ['dry', DRY_ACTS.filter((act) => act !== 'wait' && !dryBlock(s, act)).map((act): Pick => [act, { t: 'dry', act }])];
     if (answerOpen(s)) yield ['answer', answersFor(s).filter((a) => has(s, answerGold(s, a))).map((a): Pick => ['done', { t: 'answer', id: a.id }])];
   } else if (area === 'science') {
     if (spaceOpen(s)) {

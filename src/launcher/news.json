@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-eisstock",
+    "date": "2026-12-26",
+    "image": "winter",
+    "title": {
+      "de": "Eisstockschießen auf dem zugefrorenen See",
+      "en": "Ice stock sport on the frozen lake"
+    },
+    "text": {
+      "de": "Im Winter lädt dich ein Nachbar aufs Eis ein. Drei Runden lang zielt ihr abwechselnd aufs Kreuz und schiebt euch gegenseitig die Stöcke weg. Aber Vorsicht: Das Eis zieht in jeder Runde anders. Wer beim ersten Wurf gut hinschaut, trifft beim zweiten.",
+      "en": "In winter a neighbour invites you onto the ice. For three rounds you take turns aiming at the cross and knocking each other's stocks away. But careful: the ice pulls differently every round. Watch your first throw closely and you will hit with the second."
+    }
+  },
+  {
     "id": "2026-12-26-kabinettsstreit",
     "date": "2026-12-26",
     "image": "vote",
@@ -1063,6 +1076,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-26-kasse",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Die Kasse ist leer",
+      "en": "The treasury is empty"
+    },
+    "text": {
+      "de": "Gibst du mehr aus, als du einnimmst, meldet sich Emil jetzt, bevor die Soldaten davonlaufen: Kaserne, Armeen nach Hause schicken, Kredit oder Sonderabgabe. Und steht der Feind im Land, geht es nur noch darum und nicht mehr um Fußballturniere.",
+      "en": "If you spend more than you earn, Emil now speaks up before your soldiers walk away: barracks, sending armies home, a loan or a special levy. And with the enemy in your country, that is all anyone talks about, not football tournaments."
     }
   },
   {
