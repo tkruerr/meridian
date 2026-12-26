@@ -1109,3 +1109,5 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 .raise.builds button{height:96px}.raise.builds b{bottom:41px}.raise.builds .gain{position:absolute;z-index:1;left:7px;right:4px;bottom:24px;font-style:normal;font-size:13px;line-height:1.2;color:var(--good);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.raise.builds small{right:4px;overflow:hidden}.raise.builds small span{margin-left:6px;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
 .raise.builds button::after{background:linear-gradient(180deg,rgba(9,17,29,0) 12%,rgba(9,17,29,.82) 52%,rgba(9,17,29,.95) 80%)}
 button.teach{display:flex;align-items:center;gap:7px;text-align:left}button.teach small,.side button[data-a=invest] small{display:block;font-size:13px;color:var(--dim)}.side button[data-a=invest]{text-align:left;line-height:1.25}
+/* Handy: Eine hohe Entscheidungskarte lässt oben Platz für die Eilmeldung, statt ihr Bild darunter zu verstecken */
+@media (max-width:640px) and (min-height:700px){body:has(.bulletin:not([hidden])) .right:has(.offer:not(.fold):not(.aim)){max-height:calc(100% - var(--topH,64px) - var(--foot,60px) - 84px)}}
