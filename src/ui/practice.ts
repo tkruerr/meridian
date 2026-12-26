@@ -11,6 +11,8 @@ import { kickScore, openKick } from '../sim/kick';
 import { gridLit, openOutage } from '../sim/outage';
 import { openMole } from '../sim/mole';
 import { bridgePath } from '../sim/polar';
+import { harborCell } from '../sim/cities';
+import { cellDistance } from '../sim/grid';
 import { atWar, enemiesOf } from '../sim/state';
 import type { GameEvent, GameState } from '../sim/types';
 import { make } from './art';
@@ -74,7 +76,10 @@ const DRILLS: Record<DrillId, Drill> = {
   },
   lanes: {
     film: laneFilm, pic: (s) => ({ k: 'lanes', own: own(s), free: 1, step: 1 }),
-    set: (s, foe, n) => { war(s, foe); const x = (s.beach = { foe, spots: [{ cell: s.countries[foe].capital, days: 3 }], at: 0, feint: -1, ids: [], until: s.day + 20 + (n % 61) }) as NonNullable<GameState['beach']>; return () => (x.steer ?? []).reduce((a, b) => a + b, 0); },
+    set: (s, land, n) => {
+      const home = s.countries[s.player].capital, port = s.cities!.filter((c, i) => { const w = s.owner[c.cell]; return w !== s.player && !!s.countries[w]?.alive && harborCell(s, i) >= 0; }).sort((a, b) => cellDistance(a.cell, home, s.W) - cellDistance(b.cell, home, s.W))[0], foe = port ? s.owner[port.cell] : land; // die nächste fremde Hafenstadt
+      war(s, foe); const x = (s.beach = { foe, spots: [{ cell: port?.cell ?? s.countries[foe].capital, days: 3 }], at: 0, feint: -1, ids: [], until: s.day + 20 + (n % 61) }) as NonNullable<GameState['beach']>; return () => (x.steer ?? []).reduce((a, b) => a + b, 0);
+    },
   },
   count: {
     film: countFilm, pic: (s) => ({ k: 'countdown', color: s.countries[s.player].color, what: 'ready' }),
