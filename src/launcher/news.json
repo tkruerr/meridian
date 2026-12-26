@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-mass-halten",
+    "date": "2026-12-26",
+    "image": "shield",
+    "title": {
+      "de": "Wie viel Land verträgt die Welt?",
+      "en": "How much land will the world accept?"
+    },
+    "text": {
+      "de": "Wer zu schnell zu viel erobert, hat bald alle gegen sich. Der Kriegsrat sagt dir jetzt vor dem Angriff, wie viele Felder du nehmen kannst, bevor sich eine Koalition bildet. Im Krieg warnt dich die Lage rechtzeitig und zeigt, wann es Zeit für einen guten Frieden ist. Als Gegner schlägt sie nur noch Länder vor, die du auch behalten kannst.",
+      "en": "Conquer too much too fast and everyone turns against you. Before you attack, the war council now tells you how many tiles you can take before a coalition forms. During the war the situation panel warns you in time and shows when a good peace is due. It only suggests opponents whose land you can also keep."
+    }
+  },
+  {
     "id": "2026-12-26-heer-waechst",
     "date": "2026-12-26",
     "image": "fort",

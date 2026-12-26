@@ -2,11 +2,12 @@
 
 import { canDeclareWar } from './actions';
 import { defensePower, power } from './ai-diplomacy';
-import { ARMY_SIZE } from './balance';
+import { ARMY_SIZE, THREAT_WAR } from './balance';
 import { MAX_LEVEL, buildBlock, buildCost, citiesOf } from './cities';
 import { allianceAnswer, allied, canAlly, linked, warJoiners } from './diplomacy';
 import { cellDistance } from './grid';
 import { musterRoom } from './muster';
+import { calmCells, takeable } from './restraint';
 import { enemiesOf, hasTruce } from './state';
 import { pactBlock, pactSlots, pactsOf } from './trade';
 import type { BuildingId, GameState } from './types';
@@ -29,6 +30,7 @@ export function bestPact(s: GameState, p: number): number {
   return best;
 }
 
+export const TARGET_FAIR = 0.5; // mindestens so viel vom Ziel muss man nehmen können, ohne eine Koalition zu wecken
 export const TARGET_ODDS = 2.2; // so viel stärker als das Ziel samt Beistand muss man mindestens sein
 /** Der lohnendste Nachbar für einen Krieg: Seine Bevölkerung zählt, aber nur, wenn man auch gegen seine Freunde klar überlegen ist. -1: keiner. */
 export function bestTarget(s: GameState, p: number): { c: number; odds: number; friends: number } | null {
@@ -40,8 +42,11 @@ export function bestTarget(s: GameState, p: number): { c: number; odds: number; 
     if (!k.alive || !canDeclareWar(s, p, c) || allied(s, p, c) || k.overlord === p) continue;
     const odds = mine / Math.max(1, defensePower(s, c));
     if (odds < TARGET_ODDS) continue;
+    // Was die Welt nicht hinnimmt, ist kein Gewinn: Danach greift eine Koalition an
+    const fair = s.cities ? Math.min(1, calmCells(s, p, THREAT_WAR) / Math.max(1, takeable(s, p, c))) : 1;
+    if (fair < TARGET_FAIR) continue;
     // Ferne Kriege gehen schlecht aus: Die Truppen kommen spät und fehlen zu Hause
-    const v = (Math.max(1, s.stats[c].pop) * Math.min(3, odds)) / (1 + cellDistance(k.capital, s.countries[p].capital, s.W) / 30);
+    const v = (fair * Math.max(1, s.stats[c].pop) * Math.min(3, odds)) / (1 + cellDistance(k.capital, s.countries[p].capital, s.W) / 30);
     if (v > top) { top = v; best = { c, odds, friends: warJoiners(s, p, c).length }; }
   }
   return best;

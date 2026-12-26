@@ -1,6 +1,6 @@
 // Karte „Kriegsrat“: vor jeder Kriegserklärung die Aussichten, die Risiken und bessere Wege.
 
-import { schemeBlock, warOutlook } from '../sim';
+import { schemeBlock, THREAT_COALITION, warOutlook } from '../sim';
 import { topicHtml } from './art';
 import { flagHtml } from './flags';
 import { t } from './i18n';
@@ -16,6 +16,8 @@ export function councilCard(c: WinCtx, foe: number): string {
   if (o.rear >= 0) facts.push(['bad', 'Eye', t('kc_rear', { a: c.name(o.rear) })]);
   if (o.days >= 0 && o.days < 365) facts.push(['bad', 'Coins', t('kc_gold', { n: o.days })]);
   facts.push(o.anger ? ['', 'Earth', t('kc_anger', { n: o.anger })] : ['good', 'Scale', t('kc_just')]);
+  // Wie viel Land nimmt die Welt hin?
+  if (o.threat >= THREAT_COALITION) facts.push(['bad', 'Earth', t(o.calm < 5 ? 'mh_none' : 'mh_part', { n: o.calm, all: o.land, v: o.threat })]);
   const plan = s.scheme ? s.scheme.foe === foe && !s.scheme.hit : schemeBlock(s, foe) === '';
   const btn = (a: string, icon: string, head: string, sub: string, x = '') => `<button ${x} data-a="${a}" data-v="${foe}">${icon}<span>${esc(head)}<small>${esc(sub)}</small></span></button>`;
   return `<div class="offer envoy waraim council" role="dialog">${topicHtml('of_ultimatum')}<b class="from">${flagHtml(s.countries[foe], 'huge')}${esc(t('kc', n))}</b>

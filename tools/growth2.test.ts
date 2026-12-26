@@ -18,7 +18,7 @@ it('Wachstum', () => {
         row.push(`${inc[p].toFixed(2)}/${s.stats[p].upkeep.toFixed(2)} P${inc.filter((x) => x > inc[p]).length + 1} W${world.toFixed(0)} F${s.stats[p].cells} G${Math.round(s.countries[p].treasury)} T${s.countries[p].techs?.length ?? 0}`);
       }
       if (mode === 'krieg' && d > 90 && d % 5 === 0) {
-        const k = s.countries[p], war = enemiesOf(s, p).length, x = war || (k.stab ?? 60) < 45 || (k.weary ?? 0) > 0.3 || k.threat > 45 || k.treasury < 20 * s.stats[p].income ? null : bestTarget(s, p), ripe = ripePeace(s);
+        const k = s.countries[p], war = enemiesOf(s, p).length, x = war || (k.stab ?? 60) < 45 || (k.weary ?? 0) > 0.3 || k.treasury < 20 * s.stats[p].income ? null : bestTarget(s, p), ripe = ripePeace(s);
         const free = s.armies.filter((a) => a.owner === p && !a.auto).map((a) => a.id);
         if (free.length && war) applyCommand(s, p, { t: 'auto', ids: free, on: true });
         if (x && applyCommand(s, p, { t: 'declareWar', target: x.c })) wars.push(`${s.countries[x.c].tag}@${d}`);

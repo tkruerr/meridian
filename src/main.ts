@@ -38,7 +38,7 @@ import { canAskMore, ripePeace } from './ui/harvest';
 import { bestGuard, bestStrike, type Move } from './ui/tactics';
 import { bestSpend, buyRemedy, calmRemedy, purseRemedy } from './sim';
 import { ERA_TOP, eraCounsel, lobbyCounsel, tally, techCounsel, voteCounsel } from './sim';
-import { ambitionStride, armCounsel, nationCounsel, nationStepDef } from './sim';
+import { ambitionStride, armCounsel, calmCells, takeable, threatAfter, nationCounsel, nationStepDef } from './sim';
 import { strideText } from './ui/stride';
 import { nationGain } from './ui/nation';
 import { SAGA_TAGS, sagaCountry, startSaga, type SagaEnd } from './sim';
@@ -2255,7 +2255,10 @@ function situation(): string {
     if (k.prey) items.push({ cls: 'good', text: t('sit_prey', { v: fmt(k.prey) }) });
     if ((k.blockade ?? 0) > 0.02) items.push({ cls: 'bad', text: t('blockaded', { v: Math.round(k.blockade! * 100) }), w: 'military' });
   }
-  if (k.threat >= THREAT_COALITION - 10) items.push({ cls: 'bad', text: t('sit_threat', { n: Math.round(k.threat), max: THREAT_COALITION }) });
+  // Mitten im Eroberungskrieg: Wie viel Land geht noch, bevor sich alle zusammentun?
+  const grab = k.threat >= THREAT_COALITION ? undefined : enemiesOf(s, p).find((e) => threatAfter(s, p, takeable(s, p, e)) >= THREAT_COALITION && k.threat >= THREAT_COALITION / 2);
+  if (grab !== undefined) items.push({ cls: 'bad', text: t('mh_sit', { n: calmCells(s, p), c: name(grab), v: Math.round(k.threat), max: THREAT_COALITION }), c: grab });
+  else if (k.threat >= THREAT_COALITION - 10) items.push({ cls: 'bad', text: t('sit_threat', { n: Math.round(k.threat), max: THREAT_COALITION }) });
   if ((k.weary ?? 0) >= 0.5) items.push({ cls: 'bad', text: canRally(s, p) ? `${t('sit_weary2', { n: Math.round((k.weary ?? 0) * 100) })} ${t('fix_weary', { g: fmt(rallyCost(s, p)) })}` : t('sit_weary', { n: Math.round((k.weary ?? 0) * 100) }), fix: canRally(s, p) ? [{ t: 'rally' }] : undefined });
   // Wer hält Kernland, ohne dass Krieg herrscht? Zurückholen geht nur mit einem neuen Krieg.
   const lost = new Map<number, number>();

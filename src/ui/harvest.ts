@@ -1,6 +1,6 @@
 // Den Sieg einfahren: Welcher Feind würde jetzt unterschreiben, was gibt er höchstens her, und warum lohnt es sich gerade?
 
-import { REPAR_SHARE, TREATY_YEARS, borderLand, cityLand, clauseCost, clauseGold, clauseOptions, enemiesOf, findWar, inTrouble, isGive, treatyBudget, type Clause, type GameState } from '../sim';
+import { REPAR_SHARE, RESTRAINT_GAP, THREAT_COALITION, TREATY_YEARS, borderLand, cityLand, clauseCost, clauseGold, clauseOptions, enemiesOf, findWar, inTrouble, isGive, treatyBudget, type Clause, type GameState } from '../sim';
 
 export const RIPE_DAYS = 60, RIPE_LONG = 365, RIPE_WEARY = 0.35, RIPE_STAB = 45, RIPE_RICH = 45;
 export const RIPE_CRUSH = 2.5; // wer so weit überlegen ist, kann auch das ganze Land holen
@@ -45,7 +45,7 @@ export function canAskMore(s: GameState, on: number, offered: readonly Clause[])
   return !!best && v(best) > 1.2 * v(offered);
 }
 
-export type RipeWhy = 'weary' | 'stab' | 'money' | 'many' | 'long' | 'rich';
+export type RipeWhy = 'weary' | 'stab' | 'money' | 'many' | 'long' | 'rich' | 'threat';
 /** Ein Krieg, der jetzt am besten endet: Der Gegner unterschreibt, und weiterzukämpfen kostet mehr, als es bringt. */
 export function ripePeace(s: GameState): { foe: number; list: Clause[]; why: RipeWhy } | null {
   const p = s.player;
@@ -57,7 +57,7 @@ export function ripePeace(s: GameState): { foe: number; list: Clause[]; why: Rip
     if (days < RIPE_DAYS) continue;
     const budget = treatyBudget(s, p, e);
     if (budget < 0 || budget <= top) continue;
-    const why: RipeWhy | '' = (k.weary ?? 0) >= RIPE_WEARY ? 'weary' : (k.stab ?? 60) < RIPE_STAB ? 'stab' : k.treasury < 0 || st.upkeep > st.income ? 'money' : foes.length > 1 ? 'many' : days >= RIPE_LONG ? 'long' : budget >= RIPE_RICH && st.armyStrength < RIPE_CRUSH * s.stats[e].armyStrength ? 'rich' : '';
+    const why: RipeWhy | '' = (k.weary ?? 0) >= RIPE_WEARY ? 'weary' : (k.stab ?? 60) < RIPE_STAB ? 'stab' : k.treasury < 0 || st.upkeep > st.income ? 'money' : k.threat >= THREAT_COALITION - RESTRAINT_GAP ? 'threat' : foes.length > 1 ? 'many' : days >= RIPE_LONG ? 'long' : budget >= RIPE_RICH && st.armyStrength < RIPE_CRUSH * s.stats[e].armyStrength ? 'rich' : '';
     const list = why ? bestTerms(s, e) : null;
     if (!why || !list) continue;
     top = budget; out = { foe: e, list, why };
