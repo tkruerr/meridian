@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-blindgaenger",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Der Blindgänger: Welcher Draht ist der richtige?",
+      "en": "The old bomb: which wire is the right one?"
+    },
+    "text": {
+      "de": "Im Stadtpark hat ein Bagger eine uralte Bombe gefunden. Drei Zünder, viele bunte Drähte und ein Handbuch voller Rätsel: nicht der rote, links vom blauen, ganz außen. Wer alle Hinweise zusammenzählt, findet genau einen Draht. Ein falscher Schnitt macht nur Rauch.",
+      "en": "An excavator has found a very old bomb in the city park. Three fuses, many colourful wires and a manual full of riddles: never the red one, left of the blue one, on the very outside. Put all the clues together and exactly one wire is left. A wrong cut only makes smoke."
+    }
+  },
+  {
     "id": "2026-12-26-fruehstart",
     "date": "2026-12-26",
     "image": "dawn",
