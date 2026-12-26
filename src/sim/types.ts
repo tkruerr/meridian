@@ -291,6 +291,9 @@ export type SlipAct = 'laugh' | 'polite' | 'bold';
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
 export type GuestId = 'baker' | 'inventor' | 'child' | 'veteran' | 'farmer' | 'teacher' | 'youth' | 'doctor' | 'rich' | 'bridge' | 'front' | 'mayor' | 'strike' | 'fisher' | 'ruins' | 'club' | 'stars' | 'hacker' | 'nurse' | 'cook' | 'reporter' | 'sister' | 'helmets' | 'runaway' | 'courier' | 'radio' | 'turncoat' | 'driver' | 'lessons';
 export type SpeechTone = 'fire' | 'truth' | 'hope' | 'unity';
+/** Wunsch zur Sitzordnung: feud will nicht nebeneinander sitzen, pal unbedingt, host neben dem Spieler. */
+export interface FeastWish { k: 'feud' | 'pal' | 'host'; a: number; b?: number }
+export interface Feast { until: number; guests: number[]; wishes: FeastWish[] }
 /** Elfmeterschießen: mine und theirs sagen je Schuss, ob er drin war. */
 export interface KickMatch { foe: number; until: number; seed: number; mine: boolean[]; theirs: boolean[] }
 export type MoleClue = 'hat' | 'glass' | 'brolly';
@@ -438,6 +441,7 @@ export type GameEvent =
   | { type: 'victory'; won: boolean; goal: VictoryGoalType }
   | { type: 'tech'; country: number; tech: string }
   | { type: 'cityBuilt'; country: number; city: number; b: BuildingId; level: number }
+  | { type: 'feast'; how: 'start' | 'done'; n?: number }
   | { type: 'kick'; how: 'start' | 'won' | 'lost' | 'draw'; foe: number; a?: number; b?: number }
   | { type: 'cipher'; how: 'start' | 'cracked' | 'lost'; foe: number }
   | { type: 'mole'; how: 'start' | 'caught' | 'wrong' | 'skip'; by: number }
@@ -722,6 +726,7 @@ export interface GameState {
   /** Geleitzug (convoy.ts): lane ist der verborgene Seeweg, storm, radio und boat sind die Meldungen dazu. */
   convoy?: { side: 'own' | 'foe'; foe: number; gold: number; until: number; act?: ConvoyAct; risk?: number; lane?: number; storm?: number; radio?: number; boat?: number; shots?: number[] }; // shots: Felder, auf die der Spieler selbst geschossen hat
   convoyNext?: number;
+  feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
   kick?: KickMatch; kickNext?: number; // Länderspiel (kick.ts)
   cipher?: { foe: number; until: number; code: number[]; tries: number[][] }; cipherNext?: number; cipherFx?: { foe: number; until: number }; // Geheimcode (cipher.ts)
   /** Konstruktionsbüro (forge.ts): laufender Entwurf; test ist das Ergebnis des Probelaufs ({} heißt: alles in Ordnung). */

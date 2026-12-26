@@ -25,7 +25,7 @@ it('Jedes Abenteuer läuft bis zu den Sternen, im Frieden wie im Krieg, und änd
       const f = practiceFilm(o, id, () => seed); let b = f.next(), n = 0, asked = 0, rounds = 0;
       while (b && n++ < 160) {
         if (end(b)) { rounds++; b.picks![rounds > 1 ? 1 : 0].go(); }
-        else if (b.picks) { asked++; const free = b.picks.filter((x) => !x.off); free[(seed + asked) % 3 === 0 && asked > 1 ? free.length - 1 : 0].go(); }
+        else if (b.picks) { asked++; const free = b.picks.filter((x) => !x.off && x.icon !== 'RefreshCw'); free[(seed + asked) % 3 === 0 && asked > 1 ? free.length - 1 : 0].go(); }
         b = f.next();
       }
       expect(b, id).toBeNull(); expect(asked, id).toBeGreaterThan(0); expect(rounds, `${id} ${seed}`).toBe(2); expect(stars(id)).toBeGreaterThanOrEqual(0);
