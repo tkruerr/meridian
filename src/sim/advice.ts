@@ -58,6 +58,7 @@ export function bestTarget(s: GameState, p: number): { c: number; odds: number; 
 export const RISK_ODDS = 1.3; // ab dieser Übermacht ist ein Nachbar eine Gefahr, auch wenn gerade Frieden herrscht
 export const RISK_HOPELESS = 4; // ab hier helfen ein paar Armeen mehr nicht, sie kosten nur Geld
 export const RISK_KEEP = 0.4; // so viel vom Einkommen bleibt neben dem Heer frei
+export const FRIEND_NEAR = 90; // Felder zwischen den Hauptstädten: Wer weiter weg ist, kommt zu spät zu Hilfe
 export interface Risk { c: number; odds: number; ally: number; armies: number }
 /** Der gefährlichste Nachbar und was gegen ihn hilft: ein Bündnis (ally) oder mehr Truppen (armies). null: keine Gefahr. */
 export function neighborRisk(s: GameState, p: number): Risk | null {
@@ -71,9 +72,15 @@ export function neighborRisk(s: GameState, p: number): Risk | null {
   }
   const odds = top / mine;
   if (c < 0 || odds < RISK_ODDS) return null;
-  let ally = -1;
-  for (const x of s.countries) if (x.id !== c && canAlly(s, p, x.id) && allianceAnswer(s, x.id, p).ok && (ally < 0 || power(s, x.id) > power(s, ally))) ally = x.id;
-  if (ally >= 0 && power(s, ally) < 0.25 * mine) ally = -1; // ein Zwerg als Freund schreckt niemanden ab
+  // Erst wer nah genug ist, um wirklich zu kommen, dann der stärkste; ein Zwerg als Freund schreckt niemanden ab
+  let ally = -1, best = 0;
+  for (const x of s.countries) {
+    if (x.id === c || !canAlly(s, p, x.id) || !allianceAnswer(s, x.id, p).ok) continue;
+    const v = power(s, x.id), near = s.stats[p].neighbors.includes(x.id) || cellDistance(x.capital, s.countries[p].capital, s.W) <= FRIEND_NEAR;
+    if (v < 0.25 * mine) continue;
+    const w = near ? v + 1e9 : v;
+    if (w > best) { best = w; ally = x.id; }
+  }
   const each = (power(s, p) / Math.max(1, s.stats[p].armyStrength)) * ARMY_SIZE;
   // Im Frieden muss das Heer dauerhaft bezahlbar bleiben, sonst fehlt das Geld für den Aufbau
   const x = s.stats[p], upkeep = (x.upkeep / Math.max(1, x.armyStrength)) * ARMY_SIZE, spare = upkeep > 0 ? Math.max(0, Math.floor((x.income * (1 - RISK_KEEP) - x.upkeep) / upkeep)) : 5;

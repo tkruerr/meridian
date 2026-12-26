@@ -9,7 +9,7 @@ import { ARMY_SIZE } from './balance';
 import { buildBlock, buildCost, citiesOf } from './cities';
 import { lobbyCounsel, techCounsel, voteCounsel } from './counsel';
 import { allianceAnswer, alliesOf, canAlly, relation } from './diplomacy';
-import { FRIEND_NEAR } from './friends';
+import { FRIEND_NEAR } from './advice';
 import { cellDistance } from './grid';
 import { WONDERS } from './mods';
 import { calmRemedy } from './remedy';
