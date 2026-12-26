@@ -114,6 +114,9 @@ it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
     { type: 'era', what: 'legacy', id: 'power', country: p, place: 2 }, { type: 'era', what: 'title', id: 'lore', country: p, place: 1 },
     ...['climate', 'uprising', 'hegemon'].flatMap((kind) => ['start', 'won', 'lost'].flatMap((phase) => [foe, p].map((arg) => ({ type: 'crisis', kind, phase, arg })))),
     ...['crisis', 'plague', 'boom', 'oilshock', 'drought', 'breakthrough', 'pirates'].map((kind) => ({ type: 'worldEvent', kind, continent: kind === 'boom' ? 'europe' : '', on: true })),
+    ...['new', 'done', 'seat'].map((how) => ({ type: 'found', how, city: 0 })), ...['got', 'lost', 'shut'].map((how) => ({ type: 'strait', how, id: 'suez', by: foe })), { type: 'coal', how: 'broken', n: 3 }, { type: 'cold', how: 'thaw', on: -1 },
+    ...['start', 'won'].map((how) => ({ type: 'frost', how, own: 10, foe: 20 })), ...['strike', 'won'].map((how) => ({ type: 'ring', how, foe })), { type: 'finale', how: 'lost' },
+    ...['held', 'lost', 'fail'].map((how) => ({ type: 'beach', how, foe, cell: s.countries[foe].capital })), ...['lost', 'fail'].map((how) => ({ type: 'polar', how, foe })), { type: 'league', phase: 'union', by: p, country: foe },
   ] as GameEvent[];
   for (const e of world) for (const b of play(shortFilm(o, e)!)) { expect(b.ms! - 250).toBeGreaterThan((b.text.length / 52) * 1000); if (b.shot.k === 'topic') expect(topicArt(b.shot.kind)).toBeTruthy(); }
   expect(shortFilm(o, { type: 'revolt', country: p, from: foe })).toBeNull();
