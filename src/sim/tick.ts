@@ -16,6 +16,7 @@ import { teleportHome } from './actions';
 import { projectStep } from './projects';
 import { yearStep } from './year';
 import { showdownStep } from './showdown';
+import { feudStep } from './feud';
 import { loanStep } from './loan';
 import { tributeStep } from './tribute';
 import { disarmed, treatyStep } from './treaty';
@@ -159,6 +160,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   if (s.day % 10 === 5) tradeStep(s); yield;
   loanStep(s); yield;
   showdownStep(s); yield;
+  feudStep(s); yield;
   yearStep(s); yield;
   fameStep(s); yield;
   cabinetStep(s); yield;

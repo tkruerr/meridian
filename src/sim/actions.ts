@@ -97,6 +97,7 @@ import { noteEnd, noteLand, setAftermath } from './aftermath';
 import { startDrill } from './drill';
 import { actCold, meetCrisis } from './cold';
 import { meetLoom } from './loom';
+import { meetFeud } from './feud';
 import { meetPeril } from './peril';
 import { meetPinch } from './pinch';
 import { forgeFx, meetForge, startForge } from './forge';
@@ -106,7 +107,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -217,6 +218,7 @@ export type Command =
   | { t: 'cold'; act: ColdAct }
   | { t: 'brink'; act: CrisisAct }
   | { t: 'loom'; act: LoomAct }
+  | { t: 'feud'; act: FeudAct | 'none' }
   | { t: 'peril'; act: PerilAct }
   | { t: 'pinch'; act: PinchAct }
   | { t: 'bubble'; act: BubbleAct }
@@ -402,6 +404,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'pinch': return who === s.player && meetPinch(s, cmd.act);
     case 'sue': return who === s.player && sue(s, cmd.target, cmd.kind);
     case 'peril': return who === s.player && meetPeril(s, cmd.act);
+    case 'feud': return who === s.player && meetFeud(s, cmd.act);
     case 'loom': return who === s.player && meetLoom(s, cmd.act);
     case 'drill': return who === s.player && startDrill(s, cmd.id);
     case 'rule': return who === s.player && setRule(s, cmd.target, cmd.id);

@@ -4,6 +4,7 @@
 import { nationFx } from './nation';
 import { mottoFx } from './year';
 import { answerFx } from './answer';
+import { feudFx } from './feud';
 import { mandateFx } from './election';
 import { firmFx } from './firm';
 import { spaceFx } from './space';
@@ -122,6 +123,8 @@ export function refreshMods(s: GameState): void {
   const motto = mottoFx(s);
   if (motto && s.countries[s.player]?.alive) add(list[s.player], motto);
   if (s.worldEvent?.answer && s.countries[s.player]?.alive) add(list[s.player], answerFx(s));
+  const guard = feudFx(s);
+  if (guard && s.countries[s.player]?.alive) add(list[s.player], guard);
   if (s.mandate && s.countries[s.player]?.alive) for (const fx of mandateFx(s)) add(list[s.player], fx);
   if (s.firms?.length && s.countries[s.player]?.alive) for (const fx of firmFx(s)) add(list[s.player], fx);
   if (s.space?.won.length && s.countries[s.player]?.alive) for (const fx of spaceFx(s)) add(list[s.player], fx);

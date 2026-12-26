@@ -52,6 +52,6 @@ it('Stille', () => {
       for (const e of s.events) if (asks(e, p, s)) { n[e.type] = (n[e.type] ?? 0) + 1; any = true; }
       if (any) last = d; else gap = Math.max(gap, d - last);
     }
-    fs.writeFileSync(`play-quiet-${tag}${seed}${process.env.PLAN ? 'plan' : ''}.txt`, out.join('\n') + '\n');
+    fs.writeFileSync(`play-quiet-${tag}${seed}${process.env.PLAN ? 'plan' : ''}S${process.env.SKILL ?? 1}.txt`, out.join('\n') + '\n');
   }
 }, 3_600_000);

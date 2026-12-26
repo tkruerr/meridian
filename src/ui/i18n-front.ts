@@ -624,6 +624,12 @@ export const deFront = {
   wh: 'Wer ihm hilft', wh_t: 'Bezahlte Helfer halten sich ein Jahr heraus, höchstens {{n}} je Plan. Wer dich mag, nimmt weniger Gold. Ab einer Beziehung von 50 zieht niemand für andere gegen dich in den Krieg.', wh_full: 'Mehr als {{n}} Länder kannst du nicht heimlich bezahlen.',
   wh_odds: 'Deine Übermacht: {{a}}-fach. Ohne jeden Helfer wäre sie gegen {{c}} {{b}}-fach.', wh_help: 'Stärke: {{v}}-mal deine.', wh_buy: 'Fernhalten', wh_doing: 'Läuft', wh_friend: 'Hält sich heraus, weil es dich schätzt.', wh_out: 'Hält sich wegen einer Waffenruhe heraus.',
   sit_shielded: '{{c}} allein wäre schwach, aber {{h}} hilft. Mit einem geheimen Plan hältst du Helfer fern, zusammen für etwa {{v}} Gold.', wp_no_done: 'Schon erledigt.', wp_no_help: 'Hilft dem Gegner nicht.',
+  fe: '{{c}} sucht Streit', fe_t: 'Lange war es ruhig um dein Land. Jetzt rüstet {{c}} gegen dich und wartet bis {{date}} auf eine Gelegenheit zum Angriff.', fe_str: 'Stärke: {{v}}-mal deine.',
+  fe_w_land: 'Es will verlorenes Land zurück.', fe_w_rival: 'Ihr seid alte Rivalen.', fe_w_busy: 'Du hast anderswo genug zu tun.', fe_w_hate: 'Eure Beziehungen sind sehr schlecht.', fe_w_weak: 'Dein Heer wirkt schwach.', fe_w_gain: 'Dein Wohlstand lockt.',
+  fe_calm: 'Versöhnen für {{v}} Gold', fe_calm_s: '{{d}} Tage Waffenruhe, Beziehung {{r}}, Stabilität {{st}}.', fe_arm: 'Grenze befestigen für {{v}} Gold', fe_arm_s: 'Ein Jahr lang Verteidigung +{{p}} %. Das kann {{c}} abschrecken.',
+  fe_claim: 'Zuvorkommen', fe_claim_s: '{{d}} Tage lang empört dein Angriff niemanden. Beziehung {{r}}.', fe_gold: 'Dafür fehlt dir Gold ({{v}}).', fe_none: 'Abwarten',
+  sit_feud: '{{c}} rüstet gegen dich. Bis {{date}} droht ein Angriff.', sit_feud_h: '{{c}} rüstet gegen dich und will {{h}} von deiner Seite kaufen. Ab einer Beziehung von {{n}} bleibt {{h}} treu.', ev_fe_lure: '{{h}} lässt sich von {{c}} kaufen und hilft dir ein Jahr lang nicht gegen {{c}}.', ev_fe_start: '{{c}} sucht Streit mit dir und rüstet.', ev_fe_calm: 'Du versöhnst dich mit {{c}}.', ev_fe_arm: 'Du befestigst die Grenze gegen {{c}}.', ev_fe_claim: 'Dein Land steht hinter einem Schlag gegen {{c}}.',
+  ev_fe_war: 'Der Streit mit {{c}} wird zum Krieg.', ev_fe_stood: '{{c}} gibt den Streit auf. Dein Land ist stolz, dass du standgehalten hast.', ev_autoPause_feud: 'Pause: Ein Nachbar sucht Streit',
 };
 
 export const enFront: typeof deFront = {
@@ -1245,4 +1251,10 @@ export const enFront: typeof deFront = {
   wh: 'Who helps them', wh_t: 'Paid helpers stay out for a year, at most {{n}} per plan. Those who like you take less gold. From relations of 50, nobody goes to war against you for others.', wh_full: 'You cannot secretly pay more than {{n}} countries.',
   wh_odds: 'Your strength: {{a}} times theirs. Without any helpers it would be {{b}} times that of {{c}}.', wh_help: 'Strength: {{v}} times yours.', wh_buy: 'Keep out', wh_doing: 'In progress', wh_friend: 'Stays out because it values you.', wh_out: 'Stays out because of a truce.',
   sit_shielded: '{{c}} alone would be weak, but {{h}} helps. A secret plan keeps helpers out, for about {{v}} gold in total.', wp_no_done: 'Already done.', wp_no_help: 'Does not help your target.',
+  fe: '{{c}} is looking for a fight', fe_t: 'Your country has been left alone for a long time. Now {{c}} is arming against you and waits until {{date}} for a chance to attack.', fe_str: 'Strength: {{v}} times yours.',
+  fe_w_land: 'It wants lost land back.', fe_w_rival: 'You are old rivals.', fe_w_busy: 'You are busy elsewhere.', fe_w_hate: 'Your relations are very bad.', fe_w_weak: 'Your army looks weak.', fe_w_gain: 'Your wealth is tempting.',
+  fe_calm: 'Make up for {{v}} gold', fe_calm_s: '{{d}} days of truce, relations {{r}}, stability {{st}}.', fe_arm: 'Fortify the border for {{v}} gold', fe_arm_s: 'Defence +{{p}}% for a year. This may deter {{c}}.',
+  fe_claim: 'Strike first', fe_claim_s: 'For {{d}} days your attack outrages nobody. Relations {{r}}.', fe_gold: 'You lack the gold ({{v}}).', fe_none: 'Wait and see',
+  sit_feud: '{{c}} is arming against you. An attack is possible until {{date}}.', sit_feud_h: '{{c}} is arming against you and wants to buy {{h}} off your side. From relations of {{n}}, {{h}} stays loyal.', ev_fe_lure: '{{h}} is bought off by {{c}} and will not help you against {{c}} for a year.', ev_fe_start: '{{c}} is looking for a fight and arming.', ev_fe_calm: 'You make up with {{c}}.', ev_fe_arm: 'You fortify the border against {{c}}.', ev_fe_claim: 'Your country supports a strike against {{c}}.',
+  ev_fe_war: 'The quarrel with {{c}} turns into war.', ev_fe_stood: '{{c}} drops the quarrel. Your country is proud that you stood firm.', ev_autoPause_feud: 'Paused: a neighbour is looking for a fight',
 };
