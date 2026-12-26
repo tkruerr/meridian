@@ -1205,3 +1205,6 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 @media (max-width:640px){#ui:has(.dock) .saves{max-height:calc(100% - var(--topH,64px) - var(--foot,60px) - 12px)}}
 @media (max-width:640px){.sound,.titled .sound{left:10px;right:10px;width:auto}}
 .chlist>*{scroll-margin-top:62px}
+/* Lange Namen brechen um, statt mit Punkten zu enden. */
+.pile>button span{white-space:normal;line-height:1.25;hyphens:auto}.podiumbox .step b,.racer b,.gavel .bidders b span{white-space:normal;hyphens:auto;overflow-wrap:anywhere}
+@media (max-width:640px){#ui:has(.saves) .right{visibility:hidden}} /* sonst schaut die Lage unter der Tafel hervor */
