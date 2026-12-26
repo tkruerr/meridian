@@ -217,8 +217,12 @@ let askRate: 0 | 1 | 2 = (() => { try { const v = Number(localStorage.getItem('m
 let uiScale = (() => { try { const v = Number(localStorage.getItem('meridian.uiScale')); return UI_SCALES.includes(v) ? v : 1; } catch { return 1; } })();
 function applyUiScale() {
   document.documentElement.style.setProperty('--uiz', String(uiScale));
+  fitTop();
   topH = -1; // neu messen
 }
+/** Vergrößerte Bedienelemente brauchen die zweizeilige Kopfleiste früher, als es die Fensterbreite allein verrät. */
+function fitTop() { document.documentElement.classList.toggle('tight', innerWidth > 640 && innerHeight > 500 && innerWidth / uiScale <= 1100); }
+addEventListener('resize', fitTop);
 let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };

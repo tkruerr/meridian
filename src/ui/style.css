@@ -696,7 +696,6 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 @media (min-width:641px) and (min-height:900px) and (orientation:portrait){.title{justify-content:flex-end;gap:22px;padding-bottom:clamp(24px,5vh,72px);background:linear-gradient(0deg,rgba(6,13,25,.96) 0,rgba(6,13,25,.88) 44%,rgba(6,13,25,0) 64%)}.title header img{display:none}}
 .find{flex:none}
 /* Schmale Bildschirme quer und Tablets: Eilmeldung und Meldungen zwischen Leiste und Landpanel */
-@media (min-width:641px) and (max-width:1120px){body:has(.right) .bulletin{left:calc((var(--dock) + 20px)*var(--uiz,1));transform:none;width:min(560px,calc(100vw - (var(--dock) + var(--side) + 40px)*var(--uiz,1)));animation:none}}
 @media (max-height:560px) and (min-width:641px){.bulletin{height:132px}.bulletin h2{font-size:23px}.bulletin p{font-size:14px;max-width:none}.log{left:calc(var(--dock) + 20px);width:min(390px,calc(100% - var(--dock) - var(--side) - 40px))}body:has(.bulletin:not([hidden])) .intro{margin-top:142px;max-height:calc(100% - var(--topH,64px) - 160px)}}
 @media (min-width:641px){.win .row.eras{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.win .row.eras>button.opt{min-width:0}}
 /* Einstellungen: Auswahlknöpfe als eine Leiste gleich breiter Felder */
@@ -889,3 +888,12 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 @media (max-height:500px) and (min-width:641px){.right .offer.dilemma{gap:5px;padding-bottom:7px}}
 /* Niedrige Fenster auf dem Desktop: Meldungen neben die Leiste statt darunter, und offene Entscheidungen bekommen Vorrang vor dem Panel „Lage“ */
 @media (max-height:760px) and (min-width:641px){.log{left:calc(var(--dock) + 20px);width:min(390px,calc(100% - var(--dock) - var(--side) - 40px))}.right:has(.offer:not(.fold)) .side{min-height:50px}}
+/* Ereignisbild: wächst mit der eingestellten Größe und steht mittig zwischen Leiste und Panel, nie darüber */
+@keyframes dropin{from{opacity:0;transform:translateY(-14px)}}
+.bulletin{zoom:var(--uiz,1);top:var(--topH,64px);width:min(560px,calc(100vw/var(--uiz,1) - 16px))}
+@media (min-width:641px){.bulletin{left:calc(var(--dock) + 20px);right:calc(var(--side) + 20px);width:auto;max-width:560px;margin:0 auto;transform:none;animation-name:dropin}}
+.sound{zoom:var(--uiz,1);top:var(--topH,64px);width:min(330px,calc(100vw/var(--uiz,1) - 20px));max-height:calc(100dvh/var(--uiz,1) - var(--topH,64px) - 10px)}
+.titled .sound{top:20px;max-height:calc(100dvh/var(--uiz,1) - 40px)}
+/* Offene Einstellungen haben Vorrang vor dem Ereignisbild */
+body:has(.sound:not([hidden])) .bulletin{visibility:hidden}
+.tight .top .who{flex:1}.tight .top{flex-wrap:wrap;padding-top:6px;padding-bottom:4px}.tight .top .stats{order:5;flex:1 1 100%;margin-left:-6px}
