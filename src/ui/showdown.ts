@@ -1,6 +1,6 @@
 // Karte der Machtprobe über dem Seitenpanel: Worum es geht, wie die Chancen stehen und was jeder Schritt kostet.
 
-import { SD_CLAIM, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdBlock, sdFights, sdSeen, styleOf, type ShowdownAct } from '../sim';
+import { SD_CLAIM, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdBlock, sdTell, sdFights, sdSeen, styleOf, summitName, type ShowdownAct } from '../sim';
 import { topicHtml } from './art';
 import { t } from './i18n';
 import { flag, type WinCtx } from './windows';
@@ -14,10 +14,10 @@ export function showdownCard(c: WinCtx): string {
     const b = sdBlock(s, act);
     return `<button data-cmd="${esc(JSON.stringify({ t: 'showdown', act }))}" ${b ? 'disabled' : ''}><span>${esc(label)}<small>${esc(b === 'gold' ? t('bb_gold') : b === 'early' ? t('sdEarly') : sub)}</small></span></button>`;
   };
-  const last = d.round === SD_ROUNDS - 1;
+  const last = d.round === SD_ROUNDS - 1, tell = sdTell(s, d);
   return `<div class="offer dilemma showdown" role="dialog">${topicHtml('sd_' + d.stake)}<span class="hint">${esc(t('sdRound', { n: d.round + 1, max: SD_ROUNDS }))}</span><b>${flag(c, d.foe)} ${esc(t('sd_' + d.stake, v))}</b>
     <span class="hint">${esc(t('sdt_' + d.stake, v))} ${esc(t('sdStyle', { c: foe, s: t('style_' + styleOf(s, d.foe)) }))} ${esc(t('dl_until', { date: c.fdate(d.until) }))}</span>
-    <div class="odds"><b>${esc(odds)}</b><span class="range"><i style="left:${lo}%;width:${Math.max(2, hi - lo)}%"></i></span>${d.scouted ? ` ${esc(t(sdFights(s, d) ? 'sdFight' : 'sdBluff', v))}` : ''}${d.noDeal ? ` <span class="bad">${esc(t('sdNoDeal', v))}</span>` : ''}</div>
+    ${tell && !d.scouted ? `<span class="hint"><b>${esc(t('tl_title'))}</b> ${esc(t('tl_' + tell, { who: summitName(s, d.foe) }))}</span>` : ''}<div class="odds"><b>${esc(odds)}</b><span class="range"><i style="left:${lo}%;width:${Math.max(2, hi - lo)}%"></i></span>${d.scouted ? ` ${esc(t(sdFights(s, d) ? 'sdFight' : 'sdBluff', v))}` : ''}${d.noDeal ? ` <span class="bad">${esc(t('sdNoDeal', v))}</span>` : ''}</div>
     ${btn('raise', t(last ? 'sdLast' : 'sdRaise', { v: fmt(SD_COST[d.round] * day) }), t(last ? 'sdLastSub' : 'sdRaiseSub'))}
     ${btn('deal', t('sdDeal'), t(d.stake === 'market' ? 'sdDealGold' : 'sdDealSub', { v: fmt(0.3 * SD_GOLD * day) }))}
     ${btn('yield', t('sdYield'), t('sdYieldSub', { stab: 4 + 2 * d.round }))}

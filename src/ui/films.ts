@@ -6,7 +6,7 @@ import {
   guestBlock, guestEffect, guestGood, guestOpen, leagueOf, sagaOpen, sagaProgress, mottoOpen, OMEN_STAB, omenGold, omenOpen, omenPicks, type OmenId, MOTTOS, MOTTO_FX, type MottoId,
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
-  ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, reserveCost, reserveMen, reserveMorale, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdBlock, sdFights, sdSeen, SECRET_REL,
+  ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, reserveCost, reserveMen, reserveMorale, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdTell, tellCalm, type TellId, sdBlock, sdFights, sdSeen, SECRET_REL,
   type SlipAct, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
   type GuestId, type GuestPick, type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
@@ -116,15 +116,15 @@ export function noteOutcome(e: GameEvent): void { if (e.type === 'summit' || e.t
 export const phoneFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   if (!o.s().showdown) return;
   const s = o.s(), p = s.player, d0 = s.showdown!, c = d0.foe, foe = land(s, c), f = face(s, c), who = guest(o, c), chap = t('ft_place', { date: o.date() }), inc = s.stats[p].income, third = d0.third >= 0 ? o.name(d0.third) : '';
-  const room = (heat: number): Shot => ({ k: 'phone', foe, face: f, heat });
+  const room = (heat: number, tell?: TellId | null): Shot => ({ k: 'phone', foe, face: f, heat, tell: tell ?? undefined });
   if (fresh) { yield { shot: room(0), chap, text: t('ft_ring'), sound: 'ring', ms: 2600 }; yield { shot: room(0), chap, who, talk: true, text: t('ft_' + d0.stake, { d: third }) }; }
   while (s.showdown) {
-    const d = s.showdown, round = d.round, last = round === SD_ROUNDS - 1, [lo, hi] = sdSeen(s, d).map((x) => Math.round(x * 100)); let act: ShowdownAct | '' = '';
+    const d = s.showdown, round = d.round, last = round === SD_ROUNDS - 1, [lo, hi] = sdSeen(s, d).map((x) => Math.round(x * 100)), tell = sdTell(s, d); let act: ShowdownAct | '' = '';
     const pick = (a: ShowdownAct, icon: string, label: string, sub: string, cls = ''): Pick => { const b = sdBlock(s, a); return { icon, label, cls, off: !!b, sub: b === 'gold' ? t('bb_gold') : b === 'early' ? t('sdEarly') : sub, go: () => { act = a; outcome = ''; o.run({ t: 'showdown', act: a }); } }; };
     const odds = lo === hi ? t('sdOdds', { v: lo }) : t('sdGuess', { lo, hi });
     yield {
-      shot: room(round), chap: `${chap} · ${t('sdRound', { n: round + 1, max: SD_ROUNDS })}`, who, text: `${t('sd_' + d.stake, { c: o.name(c), d: third })}. ${t('sdt_' + d.stake, { gold: o.fmt(SD_GOLD * inc), d: third })}`,
-      hint: { face: castHtml('mara'), text: t('ft_mara', { x: d.scouted ? `${odds}. ${t(sdFights(s, d) ? 'sdFight' : 'sdBluff', { c: o.name(c) })}` : `${odds}.` }) },
+      shot: room(round, tell), chap: `${chap} · ${t('sdRound', { n: round + 1, max: SD_ROUNDS })}`, who, text: `${t('sd_' + d.stake, { c: o.name(c), d: third })}. ${t('sdt_' + d.stake, { gold: o.fmt(SD_GOLD * inc), d: third })}`,
+      hint: { face: castHtml('mara'), text: t('ft_mara', { x: d.scouted ? `${odds}. ${t(sdFights(s, d) ? 'sdFight' : 'sdBluff', { c: o.name(c) })}` : `${odds}.${tell ? ` ${t(tellCalm(tell) ? 'tl_calm' : 'tl_shaky')}` : ''}` }) },
       picks: [
         pick('raise', 'Swords', t(last ? 'sdLast' : 'sdRaise', { v: o.fmt(SD_COST[round] * inc) }), t(last ? 'sdLastSub' : 'sdRaiseSub'), 'war'),
         pick('deal', 'Handshake', t('sdDeal'), t(d.stake === 'market' ? 'sdDealGold' : 'sdDealSub', { v: o.fmt(0.3 * SD_GOLD * inc) })),
@@ -140,6 +140,8 @@ export const phoneFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
     if (outcome === 'war') { yield { shot: room(3), chap, who, talk: true, title: t('ft_war_t'), text: t('ft_war'), sound: 'alarm', ms: 4200 }; return; }
     if (outcome === 'noDeal') yield { shot: room(round), chap, who, talk: true, text: t('ft_re_no') };
     else if (act === 'raise') yield { shot: room(round + 1), chap, who, talk: true, text: t('ft_re_' + Math.min(2, round + 1)), sound: 'alarm' };
+    const next = act === 'raise' && s.showdown ? sdTell(s, s.showdown) : null;
+    if (next) yield { shot: room(round + 1, next), chap, title: t('tl_title'), text: t('tl_' + next, { who: f.name }), ms: 5600 };
   }
 })(), true);
 
