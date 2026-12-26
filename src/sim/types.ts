@@ -468,6 +468,7 @@ export type GameEvent =
   | { type: 'tvduel'; how: 'start' | 'done'; n?: number }
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
   | { type: 'cogs'; how: 'start' | 'done'; tech: string; n?: number }
+  | { type: 'sweep'; how: 'start' | 'done'; n?: number }
   | { type: 'quest'; how: 'start' | 'done'; n?: number; gold?: number }
   | { type: 'lamp'; how: 'start' | 'done'; n?: number }
   | { type: 'sock'; how: 'start' | 'done'; n?: number }
@@ -640,6 +641,8 @@ export interface Saga {
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
+/** Konfetti-Alarm: Häuser, geputzte Felder der Reihe nach (letztes: Kehrmaschine), Versuche dieser Runde, Neustarts (sweep.ts) */
+export interface SweepJob { until: number; seed: number; round: number; house: number[]; done: number[]; tries: number; resets: number }
 /** Alte Schatzkarte: gesuchte Länder mit Antworten, Zettel, Hinweise, Fehler und falsche Antworten dieses Zettels (quest.ts) */
 export interface QuestJob { until: number; stops: { c: number; opts: number[] }[]; at: number; hint: number; faults: number; bad: number[] }
 /** Leuchtturm: Meer dieser Runde, Zeile der Lampe, wenigste Drehungen, bisherige und überzählige (lamp.ts) */
@@ -825,6 +828,7 @@ export interface GameState {
   feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
   boat?: BoatJob; boatNext?: number; // Hochwasser (boat.ts)
   cogs?: CogJob; cogsNext?: number; // Erfinderwerkstatt (cogs.ts)
+  sweep?: SweepJob; sweepNext?: number; // Konfetti-Alarm (sweep.ts)
   quest?: QuestJob; questNext?: number; // Alte Schatzkarte (quest.ts)
   lamp?: LampJob; lampNext?: number; // Leuchtturm im Sturm (lamp.ts)
   sock?: SockJob; sockNext?: number; // Sockensalat (sock.ts)
