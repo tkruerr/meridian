@@ -41,7 +41,7 @@ import { PAGE_ICON, pickPage, type Paged, type PageId } from './pages';
 import { restHtml } from './rest';
 import { bubbleHtml } from './bubble';
 import { captiveRows } from './captive';
-import { t, percent } from './i18n';
+import { t, percent, span } from './i18n';
 import { fitting, targetRow } from './targets';
 import { portraitHtml } from './portrait';
 import { medalHtml } from './medal';
@@ -122,11 +122,11 @@ function research(c: WinCtx): Paged {
   const cur = k.research;
   const queue = new Set(k.resQueue ?? []);
   const head = cur
-    ? `<div class="now pic">${techHtml(cur.id)}<b>${c.icon('FlaskConical')}${esc(t('resNow', { tech: t('tech_' + cur.id) }))}</b><span class="hint">${esc(t('resLeft', { n: Math.max(1, Math.ceil(cur.left / rate)) }))}</span>${bar(1 - cur.left / cur.total)}</div>`
+    ? `<div class="now pic">${techHtml(cur.id)}<b>${c.icon('FlaskConical')}${esc(t('resNow', { tech: t('tech_' + cur.id) }))}</b><span class="hint">${esc(t('resLeft', { n: span(cur.left / rate, true) }))}</span>${bar(1 - cur.left / cur.total)}</div>`
     : treeDone(s, p) ? '' : hint(c, t('resNone'), 'warn');
   // Empfehlung mit einem Klick: Wer neu ist, muss nicht erst alle Technologien lesen
   const best = techCounsel(s);
-  const advice = best ? `<div class="now pic advice">${techHtml(best.id)}<small>${esc(t(cur ? 'resThen' : 'resBest'))}</small><b>${esc(t('tech_' + best.id))}</b><span class="hint">${esc(`${fxText(best.fx)} · ${t(best.steps > 1 ? 'resPath' : 'resDays', { n: best.days, k: best.steps })}`)}</span>${cmdBtn(c, `${c.icon('FlaskConical')}${esc(t(cur ? 'resAdd' : 'resGo'))}`, { t: 'research', id: best.id, after: true })}</div>` : '';
+  const advice = best ? `<div class="now pic advice">${techHtml(best.id)}<small>${esc(t(cur ? 'resThen' : 'resBest'))}</small><b>${esc(t('tech_' + best.id))}</b><span class="hint">${esc(`${fxText(best.fx)} · ${t(best.steps > 1 ? 'resPath' : 'resLeft', { n: span(best.days, true), k: best.steps })}`)}</span>${cmdBtn(c, `${c.icon('FlaskConical')}${esc(t(cur ? 'resAdd' : 'resGo'))}`, { t: 'research', id: best.id, after: true })}</div>` : '';
   const next = (k.resQueue ?? []).filter((x) => x !== cur?.id);
   const budget = `<div class="row budget"><span class="lbl">${esc(t('resBudget'))}</span>${RES_BUDGET.map((_, i) => cmdBtn(c, esc(t('rb_' + i)).replace(/ \((.*)\)$/, ' <small>$1</small>'), { t: 'resBudget', level: i }, '', '', '', (k.resBudget ?? 0) === i)).join('')}</div>`;
   const ins = insightProgress(s, p);
@@ -138,7 +138,7 @@ function research(c: WinCtx): Paged {
     const what = [unlock, fxText(x.fx)].filter(Boolean).join('. ');
     const known = s.countries.reduce((n, q) => n + (q.alive && q.techs?.includes(x.id) ? 1 : 0), 0);
     const tip = [x.need.length && !open ? t('wb_tech', { tech: x.need.filter((n) => !hasTech(s, p, n)).map((n) => t('tech_' + n)).join(', ') }) : '', t('resKnown', { n: known })].filter(Boolean).join(' · ');
-    return `<button class="tech ${state}" ${done ? 'disabled' : ''} data-cmd="${esc(JSON.stringify({ t: 'research', id: x.id }))}" title="${esc(tip)}">${techHtml(x.id)}${done ? '<i class="ok">✓</i>' : ''}<b>${esc(t('tech_' + x.id))}</b><span>${esc(what)}</span><em>${esc(done ? t('resDone') : t('resDays', { n: days }))}</em>${done ? '' : `<i class="spark ${lit ? 'lit' : ''}">${c.icon('Lightbulb')}${esc(lit ? t('inLit') : `${t('in_' + x.id, { n: ins[x.id].goal })} (${ins[x.id].have}/${ins[x.id].goal})`)}</i>`}</button>`;
+    return `<button class="tech ${state}" ${done ? 'disabled' : ''} data-cmd="${esc(JSON.stringify({ t: 'research', id: x.id }))}" title="${esc(tip)}">${techHtml(x.id)}${done ? '<i class="ok">✓</i>' : ''}<b>${esc(t('tech_' + x.id))}</b><span>${esc(what)}</span><em>${esc(done ? t('resDone') : t('resDays', { n: span(days) }))}</em>${done ? '' : `<i class="spark ${lit ? 'lit' : ''}">${c.icon('Lightbulb')}${esc(lit ? t('inLit') : `${t('in_' + x.id, { n: ins[x.id].goal })} (${ins[x.id].have}/${ins[x.id].goal})`)}</i>`}</button>`;
   }).join('')}</section>`).join('');
   return { top: '', pages: { tree: `${head}${labHtml(c)}${advice}${next.length ? hint(c, t('resQueue', { list: next.map((x) => t('tech_' + x)).join(', ') })) : ''}<p class="hint">${esc(t('resRate', { v: c.fmt(rate) }))}</p>${budget}${hint(c, t('inHint', { n: Math.round(INSIGHT_SHARE * 100) }))}<div class="tree">${cols}</div>${hint(c, t('resHint'))}`, feats: spaceHtml(c) + polarHtml(c) } };
 }
@@ -381,7 +381,7 @@ function wonders(c: WinCtx): string {
   // Warum sind alle Knöpfe grau? Der Sparstand steht oben, mit der Zeit, die es beim jetzigen Überschuss noch dauert
   const goal = wonderCost(s, p), left = s.stats[p].income - s.stats[p].upkeep, days = left > 0 ? Math.ceil((goal - k.treasury) / left) : 0;
   const save = !k.wonder && k.treasury < goal && WONDERS.some((w) => wonderOwner(s, w.id) < 0)
-    ? `<div class="now pic">${artHtml('goldport')}<b>${esc(t('wonderSave', { v: cost, have: fmt(Math.max(0, k.treasury)) }))}</b>${bar(Math.max(0, k.treasury) / goal)}<span class="hint">${esc(days > 0 ? t(days > 3650 ? 'wonderSaveLong' : 'wonderSaveDays', { n: fmt(days) }) : t('wonderSaveNo'))}</span></div>` : '';
+    ? `<div class="now pic">${artHtml('goldport')}<b>${esc(t('wonderSave', { v: cost, have: fmt(Math.max(0, k.treasury)) }))}</b>${bar(Math.max(0, k.treasury) / goal)}<span class="hint">${esc(days > 0 ? t(days > 3650 ? 'wonderSaveLong' : 'wonderSaveDays', { n: span(days, true) }) : t('wonderSaveNo'))}</span></div>` : '';
   return `${save}${hint(c, t('wonderHint'))}<ul class="rows gallery">${rows}</ul>`;
 }
 
@@ -402,14 +402,20 @@ function missions(c: WinCtx): Paged {
     return `<li>${missionHtml(m.id) || c.icon('Target')}<span class="grow"><b>${esc(missionName(m.id, fmt(goal)))}</b><small>${esc(fmt(have))} / ${esc(fmt(goal))} · ${esc(t('rw_' + r, { v: fmt(missionGold(s)) }))}</small>${bar(have / Math.max(1e-9, goal), 'ok')}${strideHtml(c, strideFor(s, m.id))}</span>${cmdBtn(c, esc(t('swap')), { t: 'swapMission', i }, wait)}</li>`;
   }).join('');
   const got = ACHIEVEMENTS.filter((a) => c.achieved.has(a.id)).length;
+  const way = (a: (typeof ACHIEVEMENTS)[number]): number => (a.goal && a.have && !c.achieved.has(a.id) ? Math.min(1, a.have(s, s.player) / a.goal) : 0);
+  const card = (a: (typeof ACHIEVEMENTS)[number]) => {
+    const on = c.achieved.has(a.id), w = way(a);
+    return `<li class="${on ? 'on' : ''}" title="${esc(t('ad_' + a.id))}">${medalHtml(a.id, a.icon, c.icon(A_ICON[a.icon]), on)}<span><b>${esc(t('a_' + a.id))}</b><small>${esc(t('ad_' + a.id))}</small>${w ? `<span class="toward">${bar(w)}<small>${esc(fmt(a.have!(s, s.player)))} / ${esc(fmt(a.goal!))}</small></span>` : ''}</span></li>`;
+  };
+  const near = ACHIEVEMENTS.filter((a) => way(a) >= 0.3).sort((a, b) => way(b) - way(a)).slice(0, 3);
   // Nach Themen geordnet, Erreichtes steht vorn
   const ach = ACH_GROUPS.map(([id, icons]) => {
     const all = ACHIEVEMENTS.filter((a) => icons.includes(ACH_OTHER[a.id] ?? a.icon)), have = all.filter((a) => c.achieved.has(a.id));
-    const cards = [...have, ...all.filter((a) => !c.achieved.has(a.id))].map((a) => { const on = c.achieved.has(a.id); return `<li class="${on ? 'on' : ''}" title="${esc(t('ad_' + a.id))}">${medalHtml(a.id, a.icon, c.icon(A_ICON[a.icon]), on)}<span><b>${esc(t('a_' + a.id))}</b><small>${esc(t('ad_' + a.id))}</small></span></li>`; }).join('');
+    const cards = [...have, ...all.filter((a) => !c.achieved.has(a.id))].map(card).join('');
     return `<h4 class="achhead"><span>${esc(t('ag_' + id))}</span>${bar(have.length / Math.max(1, all.length), 'ok')}<small>${have.length} / ${all.length}</small></h4><ul class="ach">${cards}</ul>`;
   }).join('');
   const aims = `${finaleHtml(c)}${ambitionHtml(c)}${eraHtml(c, fxText)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3>${list ? `<ul class="rows">${list}</ul>` : `<div class="now pic">${artHtml('warplan')}<b>${esc(t('miSoon'))}</b><span class="hint">${esc(t('miSoonText'))}</span></div>`}`;
-  const medals = `${findBook(c)}<h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3>${ach}${hint(c, t('achHint'))}`;
+  const medals = `${findBook(c)}<h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3>${near.length ? `<h4 class="achhead"><span>${esc(t('achNear'))}</span></h4><ul class="ach">${near.map(card).join('')}</ul>` : ''}${ach}${hint(c, t('achHint'))}`;
   return { top: '', pages: { saga: sagaHtml(c, (id) => WINDOWS.indexOf(id as WindowId)), aims, path: nationHtml(c), play: practiceHtml(c), medals } };
 }
 

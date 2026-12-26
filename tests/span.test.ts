@@ -1,12 +1,11 @@
+// Zeitspannen in verständlichen Einheiten.
 import { expect, it } from 'vitest';
-import { holdSpan } from '../src/render/span';
+import { initI18n, setLang, span } from '../src/ui/i18n';
 
-it('stellt eine kleine Karte mittig in den freien Bereich', () => {
-  expect(holdSpan(-500, 600, 400, 1400)).toBe(600);
-});
-
-it('lässt eine große Karte bis an beide Ränder schieben, aber nicht weiter', () => {
-  expect(holdSpan(900, 3000, 400, 1400)).toBe(400);
-  expect(holdSpan(-9000, 3000, 400, 1400)).toBe(-1600);
-  expect(holdSpan(-700, 3000, 400, 1400)).toBe(-700);
+it('nennt Tage, Monate oder Jahre, je nach Länge', () => {
+  initI18n(); setLang('de');
+  expect([1, 45, 174, 1507, 1460].map((n) => span(n).replace(/\u00a0/g, ' '))).toEqual(['1 Tag', '45 Tage', '6 Monate', '4,1 Jahre', '4 Jahre']);
+  expect([1, 45, 174, 1507].map((n) => span(n, true).replace(/\u00a0/g, ' '))).toEqual(['1 Tag', '45 Tagen', '6 Monaten', '4,1 Jahren']);
+  setLang('en');
+  expect([1, 174, 1507].map((n) => span(n, true).replace(/\u00a0/g, ' '))).toEqual(['1 day', '6 months', '4.1 years']);
 });

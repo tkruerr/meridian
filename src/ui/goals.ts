@@ -26,7 +26,7 @@ export function ambitionHtml(c: WinCtx): string {
     const tip = ambitionCounsel(s);
     const rows = s.ambitionOffer.map((id) => {
       const d = ambitionDef(id)!, arg = id === 'rival' ? rivalOf(s, p) : -1;
-      return `<li>${planHtml('an_' + id)}<span class="grow"><b>${esc(t('an_' + id))}</b><small>${esc(goalText(c, id, d.goal(s, p, arg), arg))} · ${esc(t('years', { n: d.years }))}</small><small class="good">${esc(t('amPerk', { fx: fxText(PERKS[id]) }))}</small>${tip ? `<small class="${tip.grades[id] === 'hard' ? 'bad' : ''}">${esc(t('gv_' + tip.grades[id]))}</small>` : ''}${tip?.id === id ? `<em class="advised">${esc(t('gv_best'))}</em>` : ''}</span>${btn(c, esc(t('amPick')), { t: 'ambition', id })}</li>`;
+      return `<li>${planHtml('an_' + id)}<span class="grow"><b>${esc(t('an_' + id))}</b><small>${esc(goalText(c, id, d.goal(s, p, arg), arg))}, ${esc(t('amTime', { n: d.years }))}</small><small class="good">${esc(t('amPerk', { fx: fxText(PERKS[id]) }))}</small>${tip ? `<small class="${tip.grades[id] === 'hard' ? 'bad' : ''}">${esc(t('gv_' + tip.grades[id]))}</small>` : ''}${tip?.id === id ? `<em class="advised">${esc(t('gv_best'))}</em>` : ''}</span>${btn(c, esc(t('amPick')), { t: 'ambition', id })}</li>`;
     }).join('');
     out.push(`<h3>${esc(t('amChoose'))}</h3><p class="hint">${esc(t('amHint'))}</p><ul class="rows gallery three">${rows}</ul>`);
   } else if ((s.nextAmbition ?? 0) > s.day) out.push(`<h3>${esc(t('ambition'))}</h3><p class="hint">${esc(t('amNext', { date: c.fdate(s.nextAmbition) }))}</p>`);

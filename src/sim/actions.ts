@@ -133,6 +133,7 @@ import { guestSay } from './audience';
 import { takeFind } from './finds';
 import { feastSeat } from './feast';
 import { outageTurn } from './outage';
+import { blazeDrop } from './blaze';
 import { kickAt } from './kick';
 import { cipherSkip, cipherTry } from './cipher';
 import { moleAsk, moleBlame, moleSkip } from './mole';
@@ -234,6 +235,7 @@ export type Command =
   | { t: 'speech'; act: 'skip' }
   | { t: 'guest'; pick: 0 | 1 | 2 }
   | { t: 'find' }
+  | { t: 'blaze'; at: number[] } // Felder mit Wasser, [-1] der Feuerwehr überlassen
   | { t: 'outage'; at: number } // Kabelstück drehen, -1 so lassen, -2 Firma bezahlen
   | { t: 'feast'; seats: number[] } // Gäste reihum, leer: absagen
   | { t: 'kick'; at: number } // 0 links, 1 Mitte, 2 rechts, -1 absagen
@@ -370,6 +372,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return setEraFocus(s, who, cmd.id);
     case 'find':
       return who === s.player && takeFind(s);
+    case 'blaze': return who === s.player && blazeDrop(s, cmd.at);
     case 'outage': return who === s.player && outageTurn(s, cmd.at);
     case 'feast': return who === s.player && feastSeat(s, cmd.seats);
     case 'kick': return who === s.player && kickAt(s, cmd.at);

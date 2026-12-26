@@ -36,6 +36,8 @@ import { FEAST_GUESTS, FEAST_STAB, FEAST_THREAT, feastCost, feastHits, feastOpen
 import { wishText, type FeastShot } from './feast';
 import { GRID_H, OUT_STAB, gridLit, outageCost, outageMax, outageOpen } from '../sim/outage';
 import { gridSpot, type OutageShot } from './outage';
+import { BLAZE_DROPS, BLAZE_HOMES, BLAZE_ROUNDS, BLAZE_STAB, BLAZE_W, blazeCost, blazeHomes, blazeNext, blazeOpen, blazeWind } from '../sim/blaze';
+import { woodSpot, type BlazeShot } from './blaze';
 import { cellSpot } from './hunt';
 import { plateSpot } from './bridge';
 import { laneSpot } from './lanes';
@@ -641,6 +643,33 @@ export const huntFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (s.convoy === x) return;
   const n = hits();
   yield { shot: shot('end'), chap, title: t('hnt_end' + n), text: t(n ? 'hnt_won' : 'hnt_lost', { c, v: o.fmt((gold * n) / HUNT_SHIPS) }), sound: n === HUNT_SHIPS ? 'triumph' : n ? 'cheer' : 'loss' };
+})(), true);
+
+// ---------- Waldbrand ----------
+export const blazeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.blaze; if (!x || !blazeOpen(s)) return;
+  const chap = t('blz_place', { date: o.date() }), on = () => s.blaze === x && blazeOpen(s), copy = (): BlazeShot['x'] => ({ kind: x.kind, st: [...x.st], wind: x.wind, round: x.round }), shot = (what: BlazeShot['what'], y: Partial<BlazeShot> = {}): Shot => ({ k: 'blaze', x: copy(), what, drop: [], ...y });
+  if (!x.round) {
+    let go = false; const pay = blazeCost(s);
+    yield { shot: shot('aim', { fresh: true }), chap, text: t('blz_in'), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Flame', cls: 'war', label: t('blz_go'), sub: t('blz_go_s', { a: BLAZE_STAB[BLAZE_HOMES] }), go: () => { go = true; } }, { icon: 'Coins', cls: 'quiet', label: t('blz_pay'), sub: t('otg_pay_s', { v: o.fmt(pay) }), off: s.countries[s.player].treasury < pay, go: () => o.run({ t: 'blaze', at: [-1] }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    let at: number[] = [], done = false; const left = BLAZE_ROUNDS - x.round, w = blazeWind(x), then = left > 1 ? blazeWind(x, 1) : w, homes = blazeHomes(x);
+    while (!done) {
+      let act = false; const burn = blazeNext(x, at);
+      yield { shot: shot('aim', { drop: [...at], fresh: !at.length }), chap, text: at.length ? t('blz_second') : `${t(x.round ? (homes === BLAZE_HOMES ? 'blz_ask' : 'blz_lost' + homes) : 'blz_first')} ${then === w ? '' : t('blz_turn' + then)}`.trim(), meter: { label: t('blz_rain'), v: Math.round(((BLAZE_ROUNDS - left + 1) / BLAZE_ROUNDS) * 100), text: t(left === 1 ? 'blz_round1' : 'blz_rounds', { n: left }) }, hint: x.round ? undefined : { face: castHtml('otto'), text: t(at.length ? 'blz_tip2' : 'blz_tip1') },
+        picks: [...x.kind.map((k, i): Pick => ({ icon: '', bare: true, spot: woodSpot(i), off: k === 1 || x.st[i] > 2, label: t('blz_cell', { a: 'ABCD'[Math.floor(i / BLAZE_W)], b: (i % BLAZE_W) + 1, x: t(x.st[i] ? 'blz_c_fire' : burn.includes(i) ? 'blz_c_smoke' : k === 2 ? 'blz_c_home' : 'blz_c_wood') }), go: () => { act = true; at = at.includes(i) ? at.filter((v) => v !== i) : [...at, i]; done = at.length >= BLAZE_DROPS; } })), { icon: 'Check', cls: 'quiet', label: t('blz_one'), off: !at.length, go: () => { act = done = true; } }] };
+      if (!act) return;
+    }
+    if (!on()) return;
+    const drop = shot('drop', { drop: at }), was = homes; o.run({ t: 'blaze', at });
+    yield { shot: drop, chap, text: t('blz_drop' + (x.round % 3)), ms: 1900 };
+    if (on() && blazeHomes(x) < was) yield { shot: shot('aim', { fresh: true }), chap, text: t('blz_oh'), sound: 'boo', ms: 2000 };
+  }
+  if (s.blaze === x) return;
+  const n = blazeHomes(x), rain = x.st.some((v) => v === 1 || v === 2);
+  yield { shot: shot('end'), chap, title: t('blz_e' + n), text: `${t(rain ? 'blz_end_rain' : 'blz_end_out')} ${t('blz_t' + n, { a: Math.abs(BLAZE_STAB[n]) })}`, sound: n === BLAZE_HOMES ? 'triumph' : n > 1 ? 'cheer' : 'loss' };
 })(), true);
 
 // ---------- Stromausfall ----------
