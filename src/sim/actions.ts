@@ -172,6 +172,7 @@ import { stillGo } from './still';
 import { spanGo } from './span';
 import { curlGo } from './curl';
 import { eggGo } from './egg';
+import { gourdGo } from './gourd';
 import { fleeGo, type FleeAct } from './flee';
 import { cogPut } from './cogs';
 import { kickAt } from './kick';
@@ -279,6 +280,7 @@ export type Command =
   | { t: 'lander'; at: number } // Zug 0 bis 8, -1 Bordcomputer
   | { t: 'cogs'; at: number } // Zahnrad 0 bis 5, -1 Werkstatt
   | { t: 'flee'; act: FleeAct | -1 } // Schritt auf der Flucht, -1 gleich in den Heuwagen
+  | { t: 'gourd'; act: 'weigh' | 'prize' | 'no'; a?: number; b?: number } // Kürbisse 0 bis 5
   | { t: 'egg'; cell: number } // Versteck 0 bis 29, -1 abgesagt
   | { t: 'curl'; aim: number } // Feld 0 bis 24, -1 abgesagt
   | { t: 'span'; pick: number } // Brückenteil 0 bis 4, -1 die Pioniere allein
@@ -457,6 +459,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'lander': return who === s.player && landGo(s, cmd.at);
     case 'cogs': return who === s.player && cogPut(s, cmd.at);
     case 'flee': return who === s.player && fleeGo(s, cmd.act);
+    case 'gourd': return who === s.player && gourdGo(s, cmd.act, cmd.a, cmd.b);
     case 'egg': return who === s.player && eggGo(s, cmd.cell);
     case 'curl': return who === s.player && curlGo(s, cmd.aim);
     case 'span': return who === s.player && spanGo(s, cmd.pick);

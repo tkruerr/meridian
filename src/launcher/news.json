@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-kuerbisfest",
+    "date": "2026-12-26",
+    "image": "land",
+    "title": {
+      "de": "Kürbisfest auf dem Erntemarkt",
+      "en": "Pumpkin fair at the harvest market"
+    },
+    "text": {
+      "de": "Jeden Herbst sollst du jetzt den schwersten und den zweitschwersten Kürbis finden. Die Größe täuscht, nur die alte Waage sagt die Wahrheit, und sie hält noch siebenmal. Wer klug vergleicht, schafft es immer.",
+      "en": "Every autumn you are now asked to find the heaviest and the second heaviest pumpkin. Size is deceptive, only the old scale tells the truth, and it will last seven more times. Compare cleverly and you will always manage."
+    }
+  },
+  {
     "id": "2026-12-26-ostereier",
     "date": "2026-12-26",
     "image": "dawn",

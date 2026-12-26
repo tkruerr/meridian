@@ -102,6 +102,7 @@ export * from './still';
 export * from './span';
 export * from './curl';
 export * from './egg';
+export * from './gourd';
 export * from './flee';
 export * from './cogs';
 export * from './summit';

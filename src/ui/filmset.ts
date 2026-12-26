@@ -46,6 +46,7 @@ import { drawStill, type StillShot } from './still';
 import { drawSpan, type SpanShot } from './span';
 import { drawCurl, type CurlShot } from './curl';
 import { drawEgg, type EggShot } from './egg';
+import { drawGourd, type GourdShot } from './gourd';
 import { drawFlee, type FleeShot } from './flee';
 import { drawPalace, type PalaceShot } from './palace';
 import { drawCogs, type CogShot } from './cogs';
@@ -124,6 +125,7 @@ export type Shot =
   | ({ k: 'span' } & SpanShot)
   | ({ k: 'curl' } & CurlShot)
   | ({ k: 'egg' } & EggShot)
+  | ({ k: 'gourd' } & GourdShot)
   | ({ k: 'flee' } & FleeShot)
   | ({ k: 'palace' } & PalaceShot)
   | ({ k: 'coup' } & CoupShot)
@@ -308,6 +310,7 @@ export class FilmSet {
       case 'coup': drawCoup(c, s, t); break;
       case 'palace': drawPalace(c, s, t, f.still ? 4 : f.b); break;
       case 'flee': drawFlee(c, s, t, f.still ? 4 : f.b); break;
+      case 'gourd': drawGourd(c, s, t, f.still ? 4 : f.b); break;
       case 'egg': drawEgg(c, s, t, f.still ? 4 : f.b); break;
       case 'curl': { const w = (t + 1.4) % 4.1; drawCurl(c, s, t, f.still ? 60 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), bust: (x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
       case 'span': drawSpan(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;

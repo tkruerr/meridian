@@ -81,6 +81,8 @@ import { spanSpot, type SpanShot } from './span';
 import { CURL_N, CURL_ROUNDS, CURL_STAB, CURL_STONES, curlOpen, curlPull, curlRound, curlScore, curlSum, curlTurn } from '../sim/curl';
 import { EGG_H, EGG_MISS, EGG_N, EGG_STAB, EGG_W, eggGrade, eggLeft, eggMiss, eggNear, eggOpen } from '../sim/egg';
 import { eggSpot, type EggShot } from './egg';
+import { GOURD_N, GOURD_STAB, GOURD_TRIES, gourdGrade, gourdHeavy, gourdOpen, gourdTop } from '../sim/gourd';
+import { gourdSpot, type GourdShot } from './gourd';
 import { CURL_SLIDE, curlSpot, type CurlShot } from './curl';
 import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, type FleeAct } from '../sim/flee';
 import { fleeSpot } from './flee';
@@ -1132,6 +1134,33 @@ export const coupFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   const was = s.junta; o.run({ t: 'coup', act: how }); const lost = s.junta !== undefined && s.junta !== was;
   if (how !== 'deal') { const text = t('pun_' + how); yield { shot: pic(how), chap, text, ms: long(text) + 900, sound: how === 'radio' ? 'flash' : 'jet' }; const turn = t(`pun_${how}_${lost ? 'bad' : 'ok'}`); yield { shot: how === 'guard' ? { k: 'palace', what: 'guard', color, turn: lost ? 'bad' : 'ok' } : pic(lost ? 'radio' : 'crowd'), chap, text: turn, ms: long(turn), sound: lost ? 'alarm' : 'cheer' }; }
   yield* coupEnd(o, how === 'deal' ? 'deal' : lost ? 'lost' : 'won');
+})(), true);
+
+// ---------- Kürbisfest ----------
+export const gourdFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.gourd; if (!x || !gourdOpen(s)) return;
+  const chap = t('ku_place', { date: o.date() }), on = () => s.gourd === x && gourdOpen(s), heavy = gourdHeavy(x.seed), shot = (what: GourdShot['what'], more: Partial<GourdShot> = {}): Shot => ({ k: 'gourd', what, seed: x.seed, weighed: x.weighed.map((w) => [...w] as [number, number]), ...more });
+  if (!x.weighed.length) {
+    let go = false;
+    yield { shot: shot('fair'), chap, text: t('ku_in', { n: GOURD_TRIES }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Scale', label: t('ku_go'), sub: t('ku_go_s', { a: GOURD_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('ku_no'), go: () => o.run({ t: 'gourd', act: 'no' }) }] };
+    if (!go) return;
+  }
+  const spots = (not: number, take: (i: number) => void): Pick[] => Array.from({ length: GOURD_N }, (_, i) => i).filter((i) => i !== not).map((i): Pick => ({ icon: '', bare: true, spot: gourdSpot(i), label: t('ku_nr', { n: i + 1 }), go: () => take(i) }));
+  let now = false, text = t('ku_ask');
+  while (on() && x.weighed.length < GOURD_TRIES) {
+    const left = GOURD_TRIES - x.weighed.length, part = `${chap}, ${t(left === 1 ? 'ku_left1' : 'ku_left', { n: left })}`; let a = -1, b = -1, prize = false;
+    yield { shot: shot('scale', { ask: true, now }), chap: part, text, sound: now ? 'move' : undefined, hint: x.weighed.length ? undefined : { face: castHtml('mara'), text: t('ku_tip') }, picks: [...spots(-1, (i) => { a = i; }), ...(x.weighed.length ? [{ icon: 'Trophy', label: t('ku_prize'), sub: t('ku_prize_s'), go: () => { prize = true; } }] : [])] };
+    if (prize) break; if (a < 0 || !on()) return;
+    yield { shot: shot('scale', { ask: true, pick: a }), chap: part, text: t('ku_with', { n: a + 1 }), sound: 'select', picks: spots(a, (i) => { b = i; }) };
+    if (b < 0 || !on()) return;
+    o.run({ t: 'gourd', act: 'weigh', a, b }); now = true; const [w, l] = heavy[a] > heavy[b] ? [a, b] : [b, a]; text = t('ku_res', { a: w + 1, b: l + 1 });
+  }
+  if (!on()) return; let gold = -1, silver = -1;
+  yield { shot: shot('scale', { ask: true, now }), chap, text: `${x.weighed.length >= GOURD_TRIES ? text + ' ' : ''}${t('ku_gold')}`, picks: spots(-1, (i) => { gold = i; }) }; if (gold < 0 || !on()) return;
+  yield { shot: shot('scale', { ask: true, gold }), chap, text: t('ku_silver'), sound: 'select', picks: spots(gold, (i) => { silver = i; }) }; if (silver < 0 || !on()) return;
+  const n = gourdGrade(x.seed, gold, silver), [g1, g2] = gourdTop(x.seed); o.run({ t: 'gourd', act: 'prize', a: gold, b: silver });
+  yield { shot: shot('scale', { show: true, gold, silver }), chap, text: t('ku_show', { a: g1 + 1, b: g2 + 1 }), sound: n > 1 ? 'cheer' : 'note1', ms: 5200 };
+  yield { shot: shot('end', { n }), chap, title: t('ku_sum' + n), text: t('ku_r' + n, { a: GOURD_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Ostereier suchen ----------
