@@ -9,6 +9,8 @@ import { huntFrom } from '../sim/convoy';
 import { feastGuests, openFeast } from '../sim/feast';
 import { kickScore, openKick } from '../sim/kick';
 import { openLander } from '../sim/lander';
+import { namesOf } from '../sim/units';
+import { openDuel } from '../sim/tvduel';
 import { openRat } from '../sim/rat';
 import { openFake } from '../sim/fake';
 import { openBand } from '../sim/band';
@@ -22,12 +24,12 @@ import { atWar, enemiesOf } from '../sim/state';
 import type { GameEvent, GameState } from '../sim/types';
 import { make } from './art';
 import type { Beat, Film } from './cinema';
-import { agentFilm, bandFilm, blazeFilm, fakeFilm, landFilm, ratFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, feastFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, outageFilm, plotFilm, type Studio } from './films';
+import { agentFilm, bandFilm, blazeFilm, fakeFilm, landFilm, duelFilm, ratFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, feastFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, outageFilm, plotFilm, type Studio } from './films';
 import { FilmSet, type Shot } from './filmset';
 import { t } from './i18n';
 import type { WinCtx } from './windows';
 
-export const DRILL_IDS = ['kick', 'blaze', 'lander', 'rat', 'fake', 'band', 'outage', 'feast', 'cipher', 'hunt', 'bridge', 'safe', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid'] as const;
+export const DRILL_IDS = ['kick', 'blaze', 'tvduel', 'lander', 'rat', 'fake', 'band', 'outage', 'feast', 'cipher', 'hunt', 'bridge', 'safe', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid'] as const;
 export type DrillId = (typeof DRILL_IDS)[number];
 type Grade = (events: readonly GameEvent[]) => number;
 interface Drill { film: (o: Studio, fresh: boolean) => Film; /** Stellt die Lage her und liefert, wie danach bewertet wird. */ set: (s: GameState, foe: number, n: number) => Grade; pic: (s: GameState) => Shot }
@@ -51,6 +53,10 @@ const DRILLS: Record<DrillId, Drill> = {
   band: {
     film: bandFilm, pic: (s) => ({ k: 'band', what: 'end', n: 3, pos: 0, len: 3, round: 0, miss: 0, color: own(s).color }),
     set: (s, _f, n) => { openBand(s, n); const x = s.band!; return () => x.round; },
+  },
+  tvduel: {
+    film: duelFilm, pic: (s) => ({ k: 'tvduel', what: 'jab', color: own(s).color, good: [true, false, true] }),
+    set: (s, _f, n) => { s.vote = { on: s.day + 9, foe: { name: namesOf(s.countries[s.player])[n % namesOf(s.countries[s.player]).length], f: 'people' }, plus: {}, all: 0, used: [] }; openDuel(s, n); return (e) => { const x = e.find((q) => q.type === 'tvduel' && q.how === 'done'), k = x?.type === 'tvduel' ? x.n ?? 0 : 0; return k === 5 ? 3 : k >= 3 ? 2 : k === 2 ? 1 : 0; }; },
   },
   lander: {
     film: landFilm, pic: (s) => ({ k: 'lander', what: 'fly', color: own(s).color, from: [3, 1], at: 0, x: { rock: [1, 0, 0, 2, 1, 3, 1, 0, 1], pad: 7, x: 4, y: 1, vx: 1, vy: 0, way: [[0, 0], [1, 0], [3, 1]] } }),
@@ -140,7 +146,7 @@ export function practiceFilm(o: Studio, id: DrillId, seed = () => Math.floor(Mat
   let inner: Film, grade: Grade, last: Beat | null = null, over = false, again = false; const events: GameEvent[] = [];
   const start = () => {
     const n = seed(), c = structuredClone(o.s()), p = c.player; events.length = 0; c.day = Math.max(1, c.day) + (n % 300); c.countries[p].treasury = Math.max(1e4, c.countries[p].treasury);
-    for (const k of ['kick', 'lander', 'rat', 'fake', 'band', 'blaze', 'outage', 'feast', 'cipher', 'convoy', 'mole', 'plot', 'captives', 'forge', 'beach', 'space', 'polar', 'exile'] as const) delete c[k];
+    for (const k of ['kick', 'lander', 'rat', 'fake', 'band', 'blaze', 'outage', 'feast', 'cipher', 'convoy', 'mole', 'plot', 'captives', 'forge', 'beach', 'space', 'polar', 'exile', 'vote'] as const) delete c[k];
     grade = DRILLS[id].set(c, rival(c), n); c.events.length = 0;
     const run = (cmd: Command): void => { applyCommand(c, p, cmd); for (const e of c.events.splice(0)) { events.push(e); noteOutcome(e); } };
     inner = DRILLS[id].film({ ...o, press: undefined, win: undefined, past: undefined, heard: undefined, s: () => c, run }, false);

@@ -26,7 +26,7 @@ import { lang, t } from './i18n';
 import { loreName } from './legend';
 import { turnOf } from './turns';
 import { needText } from './third';
-import { effectText, fxText, motionName, type WinCtx } from './windows';
+import { effectText, fxText, motionName, signed, type WinCtx } from './windows';
 import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
 import { OMEN_ICON, omenGoal } from './year';
 import { lineupOf, MOLE_ICON, personSpot, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
@@ -46,6 +46,8 @@ import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/r
 import { ratSpot, type RatShot } from './rat';
 import { LAND_STAB, landMoves, landOpen } from '../sim/lander';
 import { landSpot, type LandShot } from './lander';
+import { DUEL_GAIN, DUEL_ROUNDS, duelOpen, duelPicks } from '../sim/tvduel';
+import { type DuelShot } from './tvduel';
 import { cellSpot } from './hunt';
 import { plateSpot } from './bridge';
 import { laneSpot } from './lanes';
@@ -651,6 +653,31 @@ export const huntFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (s.convoy === x) return;
   const n = hits();
   yield { shot: shot('end'), chap, title: t('hnt_end' + n), text: t(n ? 'hnt_won' : 'hnt_lost', { c, v: o.fmt((gold * n) / HUNT_SHIPS) }), sound: n === HUNT_SHIPS ? 'triumph' : n ? 'cheer' : 'loss' };
+})(), true);
+
+// ---------- TV-Duell ----------
+export const duelFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.vote?.tv; if (!x || !duelOpen(s)) return;
+  const foe = s.vote!.foe.name, chap = t('tvd_place', { date: o.date() }), color = land(s, s.player).color, on = () => s.vote?.tv === x && duelOpen(s);
+  const shot = (what: DuelShot['what']): Shot => ({ k: 'tvduel', what, color, good: [...x.good] }), host = { name: t('tvd_host') }, them = { name: foe, sub: t('tvd_foe') }, me = { name: t('tvd_you') };
+  if (!x.at) {
+    let go = false;
+    yield { shot: shot('open'), chap, who: host, text: t('tvd_in', { name: foe }), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Megaphone', label: t('tvd_go'), sub: t('tvd_go_s', { a: signed(DUEL_GAIN[DUEL_ROUNDS]) }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('tvd_no'), sub: t('tvd_no_s'), go: () => o.run({ t: 'tvduel', pick: -1 }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    const jab = x.jabs[x.at], n = x.at; let said = -1;
+    yield { shot: shot('jab'), chap, who: them, talk: true, text: t('tvd_j' + jab), sound: 'voice', hint: n ? undefined : { face: castHtml('otto'), text: t('tvd_tip') }, picks: duelPicks(x).map((i): Pick => ({ icon: 'Laugh', cls: 'say', label: t('tvd_a' + i), go: () => { said = i; } })) };
+    if (said < 0) return;
+    yield { shot: shot('say'), chap, who: me, talk: true, text: t('tvd_a' + said), sound: 'voice', ms: 2600 };
+    if (!on()) return;
+    o.run({ t: 'tvduel', pick: said });
+    const good = said === jab;
+    yield { shot: shot(good ? 'hit' : 'miss'), chap, who: good ? host : them, text: t((good ? 'tvd_hit' : 'tvd_miss') + (n % 3)), sound: good ? 'cheer' : 'boo', ms: 2400 };
+  }
+  if (x.at < DUEL_ROUNDS) return;
+  const n = x.good.filter(Boolean).length, r = n === 5 ? 3 : n >= 3 ? 2 : n === 2 ? 1 : 0;
+  yield { shot: shot('end'), chap, title: t('tvd_e' + r), text: t('tvd_r' + r, { n, a: signed(DUEL_GAIN[n]) }), sound: r > 1 ? 'triumph' : 'notify' };
 })(), true);
 
 // ---------- Mondlandung ----------
