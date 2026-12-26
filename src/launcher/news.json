@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-26-orchester",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Das Orchester braucht dich",
+      "en": "The orchestra needs you"
+    },
+    "text": {
+      "de": "Die Dirigentin ist heiser, also nimmst du den Taktstock. Hör dir die Melodie an und tipp Pauke, Tuba, Geige und Trompete in derselben Reihenfolge an. Mit Ton macht es am meisten Spaß.",
+      "en": "The conductor has lost her voice, so you take the baton. Listen to the melody and tap timpani, tuba, violin and trumpet in the same order. It is most fun with sound on."
+    }
+  },
+  {
+    "id": "2026-12-26-takt",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Abenteuer kommen jetzt viel öfter",
+      "en": "Adventures now come much more often"
+    },
+    "text": {
+      "de": "Elfmeterschießen, Waldbrand, Stromausfall, Staatsbankett und Maulwurf haben einen eigenen Takt: Das erste Abenteuer kommt nach etwa vier Monaten, danach alle paar Monate das nächste. Wie oft, bestimmst du in den Einstellungen.",
+      "en": "The penalty shoot-out, forest fire, blackout, state banquet and mole now have their own rhythm: the first adventure comes after about four months, then another every few months. You decide how often in the settings."
+    }
+  },
+  {
     "id": "2026-12-26-waldbrand",
     "date": "2026-12-26",
     "image": "dawn",

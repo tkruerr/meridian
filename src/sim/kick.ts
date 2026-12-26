@@ -2,12 +2,12 @@
 // abwechselnd. Torwart und Schütze verraten sich oft, aber nicht immer. Verlieren kostet nichts, Freunde werden beide. Ohne Zufallsstrom.
 
 import { addRelation, relation } from './diplomacy';
-import { idle, jitter, quiet } from './pace';
+import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import { atWar, enemiesOf } from './state';
 import type { GameState, KickMatch } from './types';
 
-export const KICK_FIRST = 150, KICK_GAP = 380, KICK_SPREAD = 160, KICK_DAYS = 20, KICK_ROUNDS = 3, KICK_MAX = 5;
+export const KICK_FIRST = 80, KICK_GAP = 380, KICK_SPREAD = 160, KICK_DAYS = 20, KICK_ROUNDS = 3, KICK_MAX = 5;
 export const KICK_STAB = 3, KICK_MOOD = 5, KICK_REL = 6, KICK_REL_LOST = 10, KICK_MIN = -60;
 /** Wie oft stimmt, was man sieht: beim fremden Torwart, beim fremden Schützen. */
 export const KICK_TELL = [0.65, 0.6] as const;
@@ -31,6 +31,7 @@ export function kickOver(m: KickMatch): boolean {
 export function openKick(s: GameState, foe: number): void {
   s.kick = { foe, until: s.day + KICK_DAYS, seed: s.day * 31 + foe + (s.relSeed ?? 0), mine: [], theirs: [] };
   s.kickNext = s.day + KICK_GAP + jitter(s, 97, KICK_SPREAD);
+  began(s);
   s.events.push({ type: 'kick', how: 'start', foe });
 }
 export function kickAt(s: GameState, at: number): boolean {
@@ -57,7 +58,7 @@ export function kickFoe(s: GameState): number {
 export function kickStep(s: GameState): void {
   const p = s.player;
   if (s.kick) { if (!kickOpen(s) || s.day > s.kick.until) delete s.kick; return; }
-  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.kickNext ?? KICK_FIRST) || s.day % 5 !== 1 || !quiet(s) || !idle(s) || s.dilemma || s.summit || s.showdown || s.speech || s.mole || enemiesOf(s, p).length) return;
+  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.kickNext ?? KICK_FIRST) || s.day % 5 !== 1 || !adventure(s) || s.dilemma || s.summit || s.showdown || s.speech || s.mole || enemiesOf(s, p).length) return;
   const foe = kickFoe(s);
   if (foe >= 0) openKick(s, foe);
 }

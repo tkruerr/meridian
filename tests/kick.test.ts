@@ -26,6 +26,6 @@ it('Sieg macht das Land froh, Niederlage kostet nichts, Freunde macht man immer'
   openKick(s, foe); expect(kick(-1)).toBe(true); expect(s.kick).toBeUndefined();
 });
 it('Kommt im Frieden von allein, im Krieg nicht', () => {
-  s.day = KICK_FIRST + 1; delete s.kickNext; delete s.asked; declareWar(s, p, foe); kickStep(s); expect(s.kick).toBeUndefined();
+  s.day = KICK_FIRST + 1; delete s.kickNext; delete s.asked; delete s.adventure; declareWar(s, p, foe); kickStep(s); expect(s.kick).toBeUndefined();
   for (const w of [...s.wars]) if (w.a === p || w.b === p) makePeace(s, w.a, w.b); kickStep(s); expect(s.kick).toBeDefined(); s.day = s.kick!.until + 1; kickStep(s); expect(s.kick).toBeUndefined();
 });

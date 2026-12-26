@@ -25,6 +25,6 @@ it('Volle Zufriedenheit macht beliebt, Übergangene schmollen', () => {
   openFeast(s, feastGuests(s)); expect(seat([])).toBe(true); expect(s.feast).toBeUndefined();
 });
 it('Kommt im Frieden von allein, im Krieg nicht', () => {
-  s.day = FEAST_FIRST + 4; delete s.feastNext; delete s.asked; const foe = s.stats[p].neighbors[0]; declareWar(s, p, foe); feastStep(s); expect(s.feast).toBeUndefined();
+  s.day = FEAST_FIRST + 4; delete s.feastNext; delete s.asked; delete s.adventure; const foe = s.stats[p].neighbors[0]; declareWar(s, p, foe); feastStep(s); expect(s.feast).toBeUndefined();
   for (const w of [...s.wars]) if (w.a === p || w.b === p) makePeace(s, w.a, w.b); feastStep(s); expect(s.feast).toBeDefined(); s.day = s.feast!.until + 1; feastStep(s); expect(s.feast).toBeUndefined();
 });
