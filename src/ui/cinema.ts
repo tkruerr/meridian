@@ -3,6 +3,7 @@
 // Liegt außerhalb von #ui, damit der Neuaufbau der Oberfläche die Szene nicht unterbricht.
 
 import { audio, type Sfx } from './audio';
+import { chapShort } from './chap';
 import { FilmSet, view, type Shot } from './filmset';
 import { t } from './i18n';
 
@@ -78,7 +79,8 @@ function show(b: Beat | null): void {
   shown = still.matches || beat?.text === b.text ? b.text.length : 0; beat = b; beatAt = now;
   if (b.sound) audio.play(b.sound);
   const q = (s: string) => el.querySelector<HTMLElement>(s)!, m = b.meter, held = document.activeElement?.closest('.spots') ? document.activeElement.getAttribute('data-pick') : null;
-  q('.chap').textContent = b.chap ?? ''; q('h2').textContent = b.title ?? '';
+  const chap = q('.chap'); chap.textContent = b.chap ?? ''; if (chap.scrollWidth > chap.clientWidth) chap.textContent = chapShort(b.chap ?? ''); // am Handy zählt der Spielstand mehr als das Datum
+  q('h2').textContent = b.title ?? '';
   q('[data-f="later"]').hidden = !film!.playable || (picked && !b.picks); q('[data-f="skip"]').hidden = !!b.picks;
   if (b.picks) grip = b.picks.some((p) => p.bare || p.cls === 'say' || (p.spot && p.cls?.startsWith('num'))); // beim Tippen ins Bild springt der Ausschnitt am Handy nicht zwischen Zug und Antwort
   el.classList.toggle('steady', grip && !b.picks); el.classList.toggle('asking', !!b.picks); el.classList.toggle('silent', !b.text && !b.picks);
