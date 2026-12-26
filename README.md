@@ -262,6 +262,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Premieren im Labor:** Ist eine eigene Forschung fertig, zeigt ein Kurzfilm in zwei Bildern die Vorführung (`src/ui/premiere.ts`, je Technologie ein Eintrag in `PREMIERES` und ein Text `prm_…`). Beginnt am selben Tag die Erfinderwerkstatt, entfällt er. Durchbrüche nach dem Baum haben keine Premiere.
 
+**Einweihungen:** Fertige Gebäude, Großprojekte, neue Handelsabkommen und Beförderungen bekommen einen Kurzfilm (`src/ui/ribbon.ts`, `RIBBONS`), ebenso ein geplatztes Bündnis, ein angeschlossener Vasall und ein aufgelöster Kessel. Solange dasselbe Gebäude oder dieselbe Ware noch unter den letzten zwanzig Filmen steht, bleibt es bei der Nachricht (`stale` in `src/ui/reels.ts`).
+
 **Lazarettzüge:** Ein Abenteuer für Kriegszeiten (`src/sim/junction.ts`), frühestens ab Tag 60 und nach zehn Tagen Krieg. Zwei, drei und vier Züge fahren nacheinander über ein Gleisfeld mit drei oder sechs Weichen, und jede Weiche springt um, sobald ein Zug über sie gefahren ist. Vor der Abfahrt stellt der Spieler die Weichen so, dass jeder Zug an seinem Bahnhof ankommt. Jede Runde ist lösbar. Ohne Fehlfahrt gibt es 3 Stabilität, bei höchstens zwei 2, sonst 1. Nach der fünften übernimmt der Stellwerker.
 
 **Jahrmarkt:** Ein Abenteuer im Frieden (`src/sim/fair.ts`), frühestens ab Tag 45. An drei Buden zählt der richtige Augenblick: Hau den Lukas, Entenangeln, Dosenwerfen. Je nach Abstand gibt es bis zu drei Sterne pro Bude, ab 7 Sternen 3 Stabilität, ab 4 gibt es 2, sonst 1.

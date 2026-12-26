@@ -127,6 +127,7 @@ import { petCalled, petSub } from './pet';
 import { PRANK_ASKS, PRANK_CALLS, PRANK_FACTS, PRANK_STAB, prankBook, prankOpen, prankScore } from '../sim/prank';
 import { type PrankNote, type PrankShot } from './prank';
 import { PREMIERES } from './premiere';
+import type { RibbonShot } from './ribbon';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -2508,6 +2509,12 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     return pair(e.how === 'kept' ? { k: 'topic', kind: 'shake' } : e.how === 'cut' ? { k: 'topic', kind: 'spy' } : { k: 'leave', guest: land(s, e.by) }, t('fv_px_' + e.how, n), e.how === 'kept' ? pic('dawn') : e.how === 'cut' ? { k: 'topic', kind: 'order_gold' } : globe(s, e.by, e.foe), t(`fv_px_${e.how}_t`), t('ev_px_' + e.how, n), e.how === 'broken' ? 'alarm' : 'cheer');
   }
   const turn = turnOf({ p, name: o.name, fmt: o.fmt, city: (i) => s.cities?.[i]?.[lang()] ?? '', ours: (i) => { const x = s.cities?.[i]; return !!x && s.core[x.cell] === p && x.pop >= CAPTURE_POP; }, deal: (a, b) => ({ k: 'deal', host: land(s, a), guest: land(s, b) }), leave: (c) => ({ k: 'leave', guest: land(s, c) }), globe: (a, b) => globe(s, a, b), stand: (c) => ({ k: 'podium', host: land(s, c), crowd: 94, war: false }) }, e);
+  const ribbon = (what: RibbonShot['what'], id: string, other?: number): Shot => ({ k: 'ribbon', what, id, own: land(s, p), other: other === undefined ? undefined : land(s, other) });
+  if (turn?.key === 'ally' && e.type === 'allianceBroken') turn.one = ribbon('show', 'broken', e.a === p ? e.b : e.a); else if (turn?.key === 'annex') turn.two = ribbon('show', 'annexed'); else if (turn?.key === 'pocket') turn.two = ribbon('show', 'pocket');
+  if (e.type === 'cityBuilt' && e.country === p && s.cities?.[e.city]) { const n = Math.min(3, e.level), city = s.cities[e.city][lang()]; return pair(ribbon('cut', e.b), t('rbn_cut' + ((e.city + e.level) % 4)), ribbon('show', e.b), t('rbn_t', { b: t('b_' + e.b), city }), t(`rbn_${e.b}`) + (n > 1 ? ' ' + t('rbn_lv' + n) : ''), 'cheer', 'curtain'); }
+  if (e.type === 'project' && e.country === p && e.done) return pair(ribbon('cut', 'p_' + e.project), t('rbn_big'), ribbon('show', 'p_' + e.project), t('proj_' + e.project), t('rbn_p_' + e.project), 'triumph', 'curtain');
+  if (e.type === 'trade' && e.on && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a, text = t(e.r < 0 ? 'rbn_pact' : 'rbn_r' + e.r), get = e.b === p; return reel((function* (): Script { yield { shot: ribbon('show', 'r' + e.r, c), title: t('rbn_deal', { c: o.name(c) }), text: e.r < 0 ? text : `${t(get ? 'rbn_in' : 'rbn_out', { x: t('res_' + e.r) })} ${text}`, sound: 'cheer', ms: long(text) + 1200 }; })()); }
+  if (e.type === 'promoted' && e.by === undefined) { const text = t('rbn_medal'); return reel((function* (): Script { yield { shot: ribbon('show', 'promoted'), title: e.name, text, sound: 'triumph', ms: long(text) }; })()); }
   if (turn) return pair(turn.one, t(`tw_${turn.key}_1`, turn.n), turn.two, t(`tw_${turn.key}_t`, turn.n), t(`tw_${turn.key}_2`, turn.n), turn.sound, turn.first);
   if (e.type === 'demand' && (e.how === 'kept' || e.how === 'broken')) {
     const kept = e.how === 'kept', f = speaker(s, e.f), n = { v: o.fmt(e.gold), stab: BREAK_STAB, f: t('fa_' + e.f) }, say = t(`dq_${kept ? 'k' : 'b'}_${e.f}`), text = t(`dq_${e.how}_s`, n);
