@@ -30,10 +30,15 @@ export interface FindHost { s: () => GameState; fmt: (v: number) => string; at: 
 export function mountFinds(host: FindHost, before: HTMLElement): () => void {
   const el = Object.assign(document.createElement('button'), { className: 'find', hidden: true, type: 'button' }), say = Object.assign(document.createElement('div'), { className: 'findsay', hidden: true });
   say.setAttribute('role', 'status'); before.before(el); before.after(say);
-  // Das Fundstück liegt über der Karte: Das Mausrad gehört trotzdem der Karte, sonst klemmt dort das Zoomen
-  el.addEventListener('wheel', (e) => { e.preventDefault(); document.querySelector('#map canvas')?.dispatchEvent(new WheelEvent('wheel', e)); }, { passive: false });
+  // Das Fundstück liegt über der Karte: Mausrad, Ziehen und Aufziehen gehören trotzdem der Karte, sonst klemmt sie dort
+  const map = () => document.querySelector('#map canvas');
+  let from: { x: number; y: number } | null = null;
+  el.addEventListener('wheel', (e) => { e.preventDefault(); map()?.dispatchEvent(new WheelEvent('wheel', e)); }, { passive: false });
+  el.addEventListener('pointerdown', (e) => { from = { x: e.clientX, y: e.clientY }; if (!e.shiftKey) map()?.dispatchEvent(new PointerEvent('pointerdown', e)); });
   let high = 200, roof = 60, shown = '', cell = -1, sayCell = -1, until = 0, last = '', lastSay = '';
-  el.addEventListener('click', () => {
+  el.addEventListener('click', (e) => {
+    const pulled = e.detail > 0 && from && Math.hypot(e.clientX - from.x, e.clientY - from.y) > 8; from = null;
+    if (pulled) return; // die Karte wurde gezogen, nicht das Fundstück angetippt
     const s = host.s(), now = s.finds?.now; if (!now) return;
     const text = findText(s, now.id, host.fmt), all = s.finds!.got.length === FIND_IDS.length - 1 && !s.finds!.got.includes(now.id), bonus = FIND_ALL_DAYS * Math.max(0.05, s.stats[s.player].income);
     if (!host.take()) return;
