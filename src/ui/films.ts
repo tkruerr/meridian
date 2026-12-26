@@ -17,7 +17,7 @@ import { flagHtml } from './flags';
 import { battlePlace } from './clash';
 import { lang, t } from './i18n';
 import { needText } from './third';
-import { effectText, fxText, type WinCtx } from './windows';
+import { effectText, fxText, motionName, type WinCtx } from './windows';
 import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
 import { ASK_ICON, LOOK, TONE_ICON } from './summit';
 
@@ -434,6 +434,10 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: globe(s, e.by, e.on), text: t(e.on === p ? 'fk_in' : 'fk_out', { c: o.name(e.on === p ? e.by : e.on) }), ms: 4600, sound: 'alarm' };
     yield { shot: { k: 'scene', kind: 'nuke' }, title: t('bl_nuke', { c: o.name(e.on) }), text: t('fk_after'), ms: 5600, sound: 'battle' };
   })());
+  if (e.type === 'resolution' && (e.target < 0 || s.countries[e.target].alive)) { const m = motionName(e.kind, e.target, o.name), us = e.target === p && e.kind === 'sanction', chap = t('fe_council', { date: o.date() }), shot: Shot = { k: 'council', yes: e.yes, labels: [t('fe_yes'), t('fe_no')] }; return reel((function* (): Script {
+    yield { shot, chap, text: `${t(us ? 'fe_vote_us' : 'fe_vote')} ${m}.`, ms: 5600, sound: 'flash' };
+    yield { shot, chap, title: t(e.passed ? 'fe_passed' : 'fe_failed'), text: t(us ? (e.passed ? 'fe_us_bad' : 'fe_us_ok') : e.passed ? 'fe_passed_s' : 'fe_failed_s'), ms: 4800, sound: us && e.passed ? 'loss' : 'cheer' };
+  })()); }
   if (e.type === 'revolt' && e.from === p) return reel((function* (): Script {
     yield { shot: { k: 'scene', kind: 'revolt' }, text: t('fe_rv1'), ms: 4000, sound: 'alarm' };
     yield { shot: globe(s, e.country, p), title: t('fe_rv_t', { c: o.name(e.country) }), text: t('fe_rv2', { c: o.name(e.country) }), ms: 5400, sound: 'war' };
