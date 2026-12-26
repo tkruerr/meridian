@@ -192,6 +192,7 @@ export class MapView {
   private roads: Road[] | null = null;
   private riverG = new Graphics();
   private lakeG = new Graphics();
+  private lakeDue = false;
   private scarG = new Graphics();
   private scars: Scar[] = [];
   private scarKey = '';
@@ -219,6 +220,11 @@ export class MapView {
   private calm = matchMedia('(prefers-reduced-motion: reduce)');
   private low = false;
   private cityG = new Graphics();
+  /** Nahe Stadtbilder: je Stadt eine fertige Form, die beim Schieben und Zoomen nur verschoben und vergrößert wird. */
+  private townRoot = new Container({ sortableChildren: true });
+  private towns = new Map<number, { g: Graphics; key: string }>();
+  /** Neue Stadtbilder entstehen nach und nach, je Bild nur ein paar, damit das Hineinzoomen nicht stockt. */
+  private townTodo = new Map<number, () => void>();
   private lifeG = new Graphics();
   private skyG = new Graphics();
   private clouds!: CloudLayer;
@@ -283,7 +289,7 @@ export class MapView {
     this.seaLabels.alpha = 0.5;
     if (this.app.renderer.name === 'canvas') this.viewport.addChild(this.land.mesh);
     else { this.landRoot.addChild(this.land.mesh); this.app.stage.addChildAt(this.landView, 0); }
-    this.viewport.addChild(this.riverG, this.lakeG, this.scarG, this.frameG, this.seaLabels, this.lifeG, this.laneG, this.roadG, this.trafficG, this.clouds.view, this.riverNames, this.frontG, this.peakG, this.peakNames, this.cityG, this.caravanG, this.ringG, this.skyG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.airG, this.markG, this.orbitG);
+    this.viewport.addChild(this.riverG, this.lakeG, this.scarG, this.frameG, this.seaLabels, this.lifeG, this.laneG, this.roadG, this.trafficG, this.clouds.view, this.riverNames, this.frontG, this.peakG, this.peakNames, this.townRoot, this.cityG, this.caravanG, this.ringG, this.skyG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.airG, this.markG, this.orbitG);
     this.viewport.addChildAt(this.landLabels, this.viewport.getChildIndex(this.frontG));
     this.viewport.addChildAt(this.brandBox, this.viewport.getChildIndex(this.armyG));
     this.applyQuality();
@@ -400,6 +406,7 @@ export class MapView {
     this.drawRoads(s);
     this.drawFront(s);
     this.drawCities(s);
+    if (this.townTodo.size) this.buildTowns(full);
     this.drawBrands(s);
     this.drawRings();
     this.drawArmies(s, selectedArmies);
@@ -526,8 +533,8 @@ export class MapView {
     if (inside && Math.abs(Math.log(scale / (this.riverScale || 1e-9))) < 0.12) {
       // Eine neue Jahreszeit ändert nur die Seen, und auch die nur, wenn dort Eis kommt oder geht
       const ice = season === this.lakeSeason ? this.lakeIce : iceKey((this.lakes ??= lakeShapes(CELL)), box, CELL, season);
-      this.lakeSeason = season;
-      if (ice !== this.lakeIce || night !== this.lakeNight || (night > 0 && Math.abs(time - this.lakeTime) > 1.5)) { this.lakeNight = night; this.lakeIce = ice; lakes(); }
+      this.lakeSeason = season; // die Dämmerung hängt am Zoom: höchstens alle 0,4 Sekunden nachziehen, nicht in jedem Bild
+      if (this.lakeDue || ice !== this.lakeIce || Math.abs(time - this.lakeTime) > (night === this.lakeNight ? (night > 0 ? 1.5 : Infinity) : 0.4)) { this.lakeNight = night; this.lakeIce = ice; this.lakeDue = false; lakes(); }
       return;
     }
     this.lakeNight = night;
@@ -535,7 +542,8 @@ export class MapView {
     this.riverScale = scale; this.riverDraw++;
     this.riverBox = { x: vb.x - vb.width * 0.3, y: vb.y - vb.height * 0.3, width: vb.width * 1.6, height: vb.height * 1.6 };
     this.lakeIce = iceKey((this.lakes ??= lakeShapes(CELL)), this.riverBox, CELL, season);
-    lakes();
+    // Beim Zoomen kommen Seen und Straßen je ein Bild nach den Flüssen dran, damit nicht alles auf einmal anfällt
+    if (inside) this.redrawn = this.lakeDue = true; else lakes();
     if (!this.low) drawRivers(this.riverG, (this.rivers ??= riverLines(CELL)), scale, this.riverBox);
   }
 
@@ -736,7 +744,8 @@ export class MapView {
     const scale = this.viewport.scale.x, on = !!s.cities && scale >= ROAD_ZOOM && !this.low && this.mode !== 'resources';
     // Straßen folgen dem Ausschnitt und der Zoomstufe der Flüsse
     const key = on ? String(this.riverDraw) : '';
-    if (key === this.roadKey) return;
+    if (key === this.roadKey || (key && this.roadKey && this.redrawn)) return;
+    if (key) this.redrawn = true;
     this.roadKey = key;
     const g = this.roadG;
     g.clear();
@@ -842,6 +851,29 @@ export class MapView {
     if (at !== this.markAt || this.cityKey.length < 2) { this.markAt = at; this.mark = cityMark(s, seen); }
     return this.mark;
   }
+  private showTown(s: GameState, c: City, x: number, y: number, u: number, cap: boolean, own: number, wonders: readonly string[] | undefined, site: boolean): void {
+    const young = isYoung(c), hurt = this.hurtOf(s, c.cell), works = this.rebuilding(s, c.cell);
+    const key = young ? `neu${foundStage(c)}|${own}` : `${c.de}|${Math.round(Math.sqrt(c.pop) / 2)}|${cap}|${own}|${wonders?.join() ?? ''}|${site}|${hurt.toFixed(2)}|${works}|${!!c.job}|${c.b.factory ?? 0}.${c.b.university ?? 0}.${c.b.airbase ?? 0}.${c.b.port ?? 0}.${c.b.fort ?? 0}`;
+    let t = this.towns.get(c.cell);
+    if (!t) {
+      if (this.towns.size >= 220) for (const [k, old] of this.towns) if (!old.g.visible) { old.g.destroy(); this.towns.delete(k); this.townTodo.delete(k); }
+      this.towns.set(c.cell, (t = { g: new Graphics(), key: '' })); this.townRoot.addChild(t.g); t.g.zIndex = y; // südliche Städte stehen vorn
+    }
+    if (t.key !== key) {
+      t.key = key; const { g } = t;
+      this.townTodo.set(c.cell, () => {
+        g.clear();
+        if (young) drawBuildSite(g, 0, 0, TOWN_U, foundStage(c), own); else drawCityscape(g, c, 0, 0, TOWN_U, cap, own, wonders, site, hurt, works);
+      });
+    }
+    t.g.visible = true; t.g.position.set(x, y); t.g.scale.set(u / TOWN_U);
+  }
+
+  private buildTowns(all: boolean): void {
+    const until = performance.now() + (all ? 1e9 : 3);
+    for (const [cell, draw] of this.townTodo) { this.townTodo.delete(cell); draw(); if (performance.now() > until) break; }
+  }
+
   private drawCities(s: GameState): void {
     const scale = this.viewport.scale.x, W = s.W;
     const show = !!s.cities && scale >= CITY_ZOOM, dep = !!s.deposits && (this.mode === 'resources' || scale >= 1.1);
@@ -855,6 +887,7 @@ export class MapView {
       this.cityKey = key; this.cityAt = performance.now();
       const g = this.cityG, u = mapUi / scale;
       g.clear();
+      for (const x of this.towns.values()) x.g.visible = false;
       if (dep) for (const [r, cell] of s.deposits!) {
         const x = ((cell % W) + 0.5) * CELL, y = (Math.floor(cell / W) + 0.5) * CELL, q = (this.mode === 'resources' ? 6 : 4) * u, c = RES_COLORS[r];
         if (vb && !isCity(s, cell) && scale > 2) { if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) drawDeposit(g, r, x, y, u * (0.75 + scale * 0.26)); continue; }
@@ -882,7 +915,7 @@ export class MapView {
             g.ellipse(x, y, r / cos, r).fill({ color: GOLD, alpha: 0.05 }).stroke({ color: GOLD, width: 1.2 * u, alpha: roleActive(s, c) ? 0.6 : 0.25 });
           }
           if (vb) {
-            if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) { if (isYoung(c)) drawBuildSite(g, x, y, u * (0.85 + scale * 0.22 + Math.max(0, scale - 3) * 0.24), foundStage(c), own); else drawCityscape(g, c, x, y, u * (0.85 + scale * 0.22 + Math.max(0, scale - 3) * 0.24), cap, own, wonders.get(c), cap && !!s.countries[o].wonder, this.hurtOf(s, c.cell), this.rebuilding(s, c.cell)); }
+            if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) this.showTown(s, c, x, y, u * (0.85 + scale * 0.22 + Math.max(0, scale - 3) * 0.24), cap, own, wonders.get(c), cap && !!s.countries[o].wonder);
             continue;
           }
           if (c.b.fort) { // Sternschanze um den Ort, je Ausbaustufe kräftiger
@@ -1617,6 +1650,8 @@ function wonderSites(s: GameState): Map<City, string[]> {
 }
 
 /** Aus der Nähe wachsen die Stadtbilder, Name und Truppen rücken entsprechend nach unten (Bildpunkte). */
+/** Maßstab, in dem die Stadtbilder gezeichnet werden: groß genug, dass Kuppeln rund sind. */
+const TOWN_U = 4;
 const nameDrop = (scale: number) => Math.max(0, scale - 3) * 2.2 * mapUi;
 
 export function armySpot(s: GameState, a: Army, scale: number): [number, number] {
