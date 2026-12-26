@@ -64,6 +64,9 @@ import { COIN_BAGS, COIN_STAB, COIN_WEIGHS, coinFake, coinLeft, coinOpen } from 
 import { coinSpot, type CoinShot } from './coin';
 import { VEIL_ROUNDS, VEIL_STAB, veilLand, veilNets, veilOpen } from '../sim/veil';
 import { veilSpot } from './veil';
+import { coupChance, coupDeal, coupGuard, coupNight, DEAL_STAB, JUNTA_FX } from '../sim/coup';
+import type { PalaceShot } from './palace';
+import type { CoupNight } from '../sim/types';
 import { COG_N, COG_R, COG_STAB, cogOpen, cogOrder, cogPay, cogStars } from '../sim/cogs';
 import { cogSpot, type CogShot } from './cogs';
 import { KEEP_IDS, KEEP_STAB } from '../sim/vitrine';
@@ -1080,6 +1083,25 @@ export const questFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   yield { shot: { k: 'quest', what: 'end', shape: [], wide: 1, at: QUEST_STOPS, n }, chap: t('qst_beach'), title: t('qst_sum'), text: t('qst_r' + n, { a: QUEST_STAB[n], g: o.fmt(questGold(s, n)) }), sound: 'triumph' };
 })(), true);
 
+// ---------- Putschnacht ----------
+/** Ausgang der Nacht, auch für alle, die über die Karte entschieden haben */
+function* coupEnd(o: Studio, how: 'won' | 'lost' | 'deal'): Script {
+  const color = land(o.s(), o.s().player).color, what: PalaceShot['what'] = how === 'won' ? 'flowers' : how === 'lost' ? 'junta' : 'leave', text = t('pun_' + how);
+  yield { shot: { k: 'palace', what, color }, chap: t('pun_dawn', { date: o.date() }), title: t(`pun_${how}_t`), text, ms: long(text) + 600, sound: how === 'won' ? 'triumph' : how === 'lost' ? 'loss' : 'note1' };
+}
+export const coupFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), p = s.player; if (!coupNight(s)) return;
+  const x = s.coup, chap = t('pun_place', { date: o.date() }), color = land(s, p).color, pic = (what: PalaceShot['what']): Shot => ({ k: 'palace', what, color }), pct = (v: number) => Math.round(v * 100);
+  if (fresh) yield { shot: pic('tanks'), chap, title: t('pu_night'), text: t('pun_1'), ms: long(t('pun_1')), sound: 'alarm' };
+  let act: CoupNight | '' = ''; const pick = (id: CoupNight, icon: string, sub: string): Pick => ({ icon, label: t('pu_' + id), sub, go: () => { act = id; } });
+  yield { shot: pic('tanks'), chap, text: t('pun_2'), hint: { face: castHtml('otto'), text: t('pu_lose', { fx: fxText(JUNTA_FX) }) }, picks: [
+    pick('radio', 'Megaphone', t('pu_s_radio', { n: pct(coupChance(s, 'radio')) })), pick('guard', 'Shield', t('pu_s_guard', { n: pct(coupChance(s, 'guard')), v: pct(coupGuard(s)) })), pick('deal', 'Handshake', t('pu_s_deal', { v: o.fmt(coupDeal(s)), n: -DEAL_STAB }))] };
+  const how = act as CoupNight | ''; if (!how || s.coup !== x || !coupNight(s)) return;
+  const was = s.junta; o.run({ t: 'coup', act: how }); const lost = s.junta !== undefined && s.junta !== was;
+  if (how !== 'deal') { const text = t('pun_' + how); yield { shot: pic(how), chap, text, ms: long(text) + 900, sound: how === 'radio' ? 'flash' : 'jet' }; const turn = t(`pun_${how}_${lost ? 'bad' : 'ok'}`); yield { shot: how === 'guard' ? { k: 'palace', what: 'guard', color, turn: lost ? 'bad' : 'ok' } : pic(lost ? 'radio' : 'crowd'), chap, text: turn, ms: long(turn), sound: lost ? 'alarm' : 'cheer' }; }
+  yield* coupEnd(o, how === 'deal' ? 'deal' : lost ? 'lost' : 'won');
+})(), true);
+
 // ---------- Tarnnetze ----------
 export const veilFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.veil; if (!x || !veilOpen(s)) return;
@@ -1640,6 +1662,8 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     const how = e.how === 'sell' ? 'sell' : e.how === 'crashSafe' ? 'hold' : 'crash', hit = how === 'crash' && !!e.gold, n = { idea: t('bi_' + e.idea), gold: o.fmt(how === 'sell' ? (e.gold ?? 0) - (e.paid ?? 0) : e.gold ?? 0) }, hall: Shot = { k: 'hall', what: how, line: s.bubble?.line.slice() ?? [] };
     return pair(hall, t('fbo_' + how, n), how === 'sell' ? stand() : how === 'hold' ? { k: 'topic', kind: 'skycity' } : { k: 'topic', kind: hit ? 'broke' : 'headline' }, t(`fbo_${how}_t`), t(`fbo_${how}${hit ? '_in' : '_2'}`, n), how === 'crash' ? 'loss' : 'cheer', how === 'sell' ? 'triumph' : 'alarm');
   }
+  if (e.type === 'coup' && (e.how === 'won' || e.how === 'lost' || e.how === 'deal')) return reel(coupEnd(o, e.how));
+  if (e.type === 'coup' && e.how === 'free') return pair(pic('dawn'), t('pun_free'), stand(), t('pun_free_t'), t('pun_free_2'), 'triumph');
   if (e.type === 'callToArms' && e.helps === p && e.ally !== p) return pair({ k: 'topic', kind: 'order_war' }, t('fmo_help'), globe(s, e.ally, p), t('fmo_help_t', { c: o.name(e.ally) }), t('fmo_help_s'), 'triumph', 'cheer');
   if (e.type === 'coalition' && e.against === p) return pair({ k: 'topic', kind: 'order_pact' }, t('fmo_coal'), globe(s, e.country, p), t('fmo_coal_t'), t('fmo_coal_s'), 'war', 'alarm');
   if (e.type === 'wall' && e.how === 'broken') return pair({ k: 'topic', kind: 'wall' }, t('fmo_wall'), pic('defeat'), t('fmo_wall_t'), t('fmo_wall_s'), 'loss', 'battle');

@@ -188,7 +188,7 @@ it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
   const world = [
     { type: 'revolt', country: foe, from: p }, { type: 'resolution', kind: 'sanction', target: p, passed: true, yes: 0.7 }, { type: 'resolution', kind: 'sanction', target: foe, passed: false, yes: 0.3 }, { type: 'eliminated', country: foe, by: p }, { type: 'ambition', id: 'realm', phase: 'won' }, { type: 'rival', from: foe, to: p, on: true },
     ...['lost', 'friend', 'free', 'lord'].map((how) => ({ type: 'upset', how, foe })), ...['won', 'lost'].map((how) => ({ type: 'golden', how, id: 'trade' })), { type: 'wall', how: 'broken', foe },
-    { type: 'bubble', how: 'crash', idea: 'chips', gold: 0 }, { type: 'bubble', how: 'crash', idea: 'chips', gold: 90 }, { type: 'bubble', how: 'crashSafe', idea: 'chips', gold: 0 }, { type: 'bubble', how: 'sell', idea: 'chips', gold: 90, paid: 40 },
+    ...['won', 'lost', 'deal', 'free'].map((how) => ({ type: 'coup', how })), { type: 'bubble', how: 'crash', idea: 'chips', gold: 0 }, { type: 'bubble', how: 'crash', idea: 'chips', gold: 90 }, { type: 'bubble', how: 'crashSafe', idea: 'chips', gold: 0 }, { type: 'bubble', how: 'sell', idea: 'chips', gold: 90, paid: 40 },
     { type: 'callToArms', ally: foe, helps: p, against: 3 }, { type: 'coalition', country: foe, against: p },
     { type: 'era', what: 'legacy', id: 'power', country: p, place: 2 }, { type: 'era', what: 'title', id: 'lore', country: p, place: 1 },
     ...['climate', 'uprising', 'hegemon'].flatMap((kind) => ['start', 'won', 'lost'].flatMap((phase) => [foe, p].map((arg) => ({ type: 'crisis', kind, phase, arg })))),

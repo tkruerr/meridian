@@ -36,6 +36,7 @@ import { drawQuest, type QuestShot } from './quest';
 import { drawSweep, type SweepShot } from './sweep';
 import { drawCoin, type CoinShot } from './coin';
 import { drawVeil, type VeilShot } from './veil';
+import { drawPalace, type PalaceShot } from './palace';
 import { drawCogs, type CogShot } from './cogs';
 import { drawFloats, drawVitrine, type FloatShot, type VitrineShot } from './vitrine';
 import { drawCoon, type CoonShot } from './coon';
@@ -102,6 +103,7 @@ export type Shot =
   | ({ k: 'sweep' } & SweepShot)
   | ({ k: 'coin' } & CoinShot)
   | ({ k: 'veil' } & VeilShot)
+  | ({ k: 'palace' } & PalaceShot)
   | ({ k: 'coup' } & CoupShot)
   | ({ k: 'hall' } & HallShot)
   | ({ k: 'cogs' } & CogShot)
@@ -282,6 +284,7 @@ export class FilmSet {
       case 'cogs': drawCogs(c, s, t, f.still ? 4 : f.b); break;
       case 'hall': drawHall(c, s, t, f.still ? 4 : f.b); break;
       case 'coup': drawCoup(c, s, t); break;
+      case 'palace': drawPalace(c, s, t, f.still ? 4 : f.b); break;
       case 'veil': drawVeil(c, s, t, f.still ? 4 : f.b); break;
       case 'coin': drawCoin(c, s, t, f.still ? 4 : f.b); break;
       case 'sweep': drawSweep(c, s, t, f.still ? 4 : f.b); break;
