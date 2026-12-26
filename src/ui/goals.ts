@@ -52,7 +52,7 @@ export function goalSituation(c: WinCtx): { cls: string; text: string; w?: 'miss
   const tip = ambitionCounsel(s);
   if (tip) {
     const arg = tip.id === 'rival' ? rivalOf(s, s.player) : -1;
-    out.push({ cls: 'good', text: t('gv_ambition', { a: t('an_' + tip.id), goal: goalText(c, tip.id, ambitionDef(tip.id)!.goal(s, s.player, arg), arg), fx: fxText(PERKS[tip.id]) }), w: 'missions', k: 'ambition' });
+    out.push({ cls: 'good', text: t('gv_ambition', { a: t('an_' + tip.id), goal: goalText(c, tip.id, ambitionDef(tip.id)!.goal(s, s.player, arg), arg) }), w: 'missions', k: 'ambition' });
   }
   out.push(...omenSituation(c));
   return out;

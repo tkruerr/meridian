@@ -372,7 +372,9 @@ function council(c: WinCtx): Paged {
 function wonders(c: WinCtx): string {
   const { s, esc, fmt } = c, p = s.player, k = s.countries[p];
   const cost = fmt(wonderCost(s, p));
-  const rows = WONDERS.map((w) => {
+  // Oben steht, was gebaut wird oder zu haben ist, unten, was schon vergeben ist
+  const place = (id: (typeof WONDERS)[number]['id']): number => { const o = wonderOwner(s, id); return k.wonder?.id === id ? 0 : o === p ? 3 : o >= 0 ? 4 : wonderBlock(s, p, id) === 'tech' ? 2 : 1; };
+  const rows = [...WONDERS].sort((a, b) => place(a.id) - place(b.id)).map((w) => {
     const o = wonderOwner(s, w.id), mine = k.wonder?.id === w.id, b = wonderBlock(s, p, w.id);
     const rival = s.countries.filter((x) => x.id !== p && x.alive && x.wonder?.id === w.id).sort((x, y) => x.wonder!.done - y.wonder!.done)[0];
     const right = o >= 0 ? `<b class="${o === p ? 'good' : ''}">${esc(o === p ? t('wonderYou') : t('wonderBy', { c: c.name(o) }))}</b>`
