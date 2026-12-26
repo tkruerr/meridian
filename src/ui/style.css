@@ -363,7 +363,7 @@ button.busy{border-color:var(--gold)}
   .top:has(.speed) .stats{order:0;flex:1 1 0;margin:0;overflow-x:auto;scrollbar-width:none}.top .stat{padding:4px 5px;font-size:15px}.top .date{font-size:16px}.top .tools button{padding:4px 6px}
   .dock{max-height:calc(100% - var(--topH,64px) - 10px);overflow-y:auto}.dock button{min-height:34px}
   .title{gap:10px;padding-top:12px;padding-bottom:12px;background:linear-gradient(90deg,rgba(6,13,25,.86) 0,rgba(6,13,25,.74) 60%,rgba(6,13,25,0) 88%)}.title header img{display:none}.title h1{font-size:44px}.title header p{margin-top:2px;font-size:15px}
-  .title ul{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.title>*{width:min(560px,100%)}.title ul button{min-height:42px;padding-top:3px;padding-bottom:3px}.title ul button b{font-size:19px}.title ul button small{font-size:12.5px}
+  .title ul{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.title li{display:flex}.title>*{width:min(560px,100%)}.title ul button{min-height:42px;padding-top:3px;padding-bottom:3px}.title ul button b{font-size:19px}.title ul button small{font-size:12.5px}
   .start:not(.over){width:min(340px,48%);padding:12px 14px}.start .home{display:none}.start h2{font-size:22px}
   .log{max-height:46%}.intro{max-height:calc(100% - var(--topH,64px) - 20px);overflow:auto;font-size:13.5px}
 }
@@ -1175,3 +1175,5 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 @media (min-width:641px) and (max-width:1000px){.raise.builds{grid-template-columns:repeat(3,1fr)}}
 /* Niedrige Bildschirme: Unter einer offenen Karte bleibt von der „Lage“ die wichtigste Warnung stehen */
 @media (min-width:641px) and (min-height:780px) and (max-height:900px){.right:has(.offer:not(.fold)):not(:has(.grand:not(.fold))) .side:has(ul.sit>li.bad){display:block;flex:none;padding:8px 12px;overflow:hidden}.right:has(.offer:not(.fold)) .side:has(ul.sit>li.bad)>:not(ul.sit),.right:has(.offer:not(.fold)) .side:has(ul.sit>li.bad)>ul.sit>li:not(:first-child){display:none}}
+/* Kleines Handy quer: Die nächste wartende Karte steht neben „Hilfe“ und „Später“, damit die offene mehr Platz hat */
+@media (max-height:430px) and (min-width:641px){.offer+.pile:has(>button){display:flex;flex-direction:row-reverse;flex-wrap:wrap;align-items:center;gap:0 10px;padding:4px 10px}.offer+.pile:has(>button)>p{flex:1 0 100%;order:1}.offer+.pile:has(>button)>div{flex:none}.offer+.pile:has(>button)>div>:is(b,.grow){display:none}.offer+.pile>button{flex:1;width:auto;min-width:0;margin:0;min-height:40px}.offer+.pile>button~button{display:none}}
