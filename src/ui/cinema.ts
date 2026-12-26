@@ -19,6 +19,7 @@ export interface Beat {
   title?: string; // große Überschrift
   picks?: Pick[];
   ms?: number; // läuft von selbst weiter
+  hold?: boolean; // mit ms: Tippen überspringt nichts, hier heißt es zuschauen
   sound?: Sfx;
 }
 export interface Film { next: () => Beat | null; playable?: boolean }
@@ -74,7 +75,7 @@ function show(b: Beat | null): void {
   if (!b) return close();
   const now = performance.now();
   if (!beat || !same(beat.shot, b.shot)) { shotAt = now; cut = now; if (beat) set.clear(); }
-  shown = still.matches || (beat?.text === b.text && b.picks) ? b.text.length : 0; beat = b; beatAt = now;
+  shown = still.matches || beat?.text === b.text ? b.text.length : 0; beat = b; beatAt = now;
   if (b.sound) audio.play(b.sound);
   const q = (s: string) => el.querySelector<HTMLElement>(s)!, m = b.meter, held = document.activeElement?.closest('.spots') ? document.activeElement.getAttribute('data-pick') : null;
   q('.chap').textContent = b.chap ?? ''; q('h2').textContent = b.title ?? '';
@@ -98,6 +99,7 @@ function type(): void {
 function advance(): void {
   if (!film || !beat) return;
   if (beat.tap && beat.picks) { if (performance.now() - beatAt > 350) choose(0); return; }
+  if (beat.hold && beat.ms) return;
   if (shown < beat.text.length) { shown = beat.text.length; type(); return; }
   if (!beat.picks) show(film.next());
 }
