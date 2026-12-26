@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-flucht",
+    "date": "2026-12-26",
+    "image": "defeat",
+    "title": {
+      "de": "Flucht bei Nacht: Schleich dich ins Exil",
+      "en": "Escape by night: sneak into exile"
+    },
+    "text": {
+      "de": "Fällt dein Land, ist noch nicht Schluss: Du schleichst durch Stadt und Wald bis zur Grenze. Die Wächter leuchten mit Laternen, im Gebüsch bist du sicher. Wer ungesehen ankommt, hat zu Hause mehr Rückhalt.",
+      "en": "When your country falls, it is not over yet: you sneak through the city and the forest to the border. The guards carry lanterns, but the bushes keep you safe. Arrive unseen and you have more support at home."
+    }
+  },
+  {
     "id": "2026-12-26-zooumzug",
     "date": "2026-12-26",
     "image": "dawn",
