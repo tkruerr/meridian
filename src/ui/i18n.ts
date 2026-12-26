@@ -417,3 +417,11 @@ export const t = (k: string, o?: Record<string, unknown>): string => {
 /** Prozentzeichen hinter einer Zahl: im Deutschen mit festem Abstand, im Englischen ohne. */
 export const percent = (): string => (i18next.language === 'en' ? '%' : '\u00a0%');
 export const lang = () => (i18next.language === 'en' ? 'en' : 'de');
+/** Spanne in der Einheit, in der man sie sich vorstellen kann: Tage, ab drei Monaten Monate, ab zwei Jahren Jahre. `dat`: nach „in etwa“. */
+export function span(days: number, dat = false): string {
+  const n = Math.max(1, Math.round(days)), de = lang() === 'de', d = de && dat ? 'n' : '';
+  const say = (v: number, one: string, many: string) => `${v.toLocaleString(de ? 'de-DE' : 'en-US', { maximumFractionDigits: 1 })}\u00a0${v === 1 ? one : many}`;
+  if (n < 90) return say(n, de ? 'Tag' : 'day', de ? `Tage${d}` : 'days');
+  if (n < 730) return say(Math.round(n / 30.4), '', de ? `Monate${d}` : 'months');
+  return say(Math.round(n / 36.5) / 10, '', de ? `Jahre${d}` : 'years');
+}
