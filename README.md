@@ -198,6 +198,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Weltereignisse:** Seuche, Dürre, Ölkrise oder Aufschwung treffen alle, aber du entscheidest, wie dein Land damit umgeht: zum Beispiel Grenzen schließen oder offen lassen, Vorräte teilen oder den eigenen Bauern helfen. Die Wirkung hält, solange das Ereignis läuft.
 
+**Abenteuerbuch:** Im Fenster „Aufträge“ zeigt die Seite „Abenteuer“ elf kleine Spiele, die sonst zu ihrer Zeit in der Partie auftauchen. Hier lassen sie sich jederzeit üben. Gespielt wird auf einer Kopie der Welt, deshalb bleibt alles ohne Folgen. Für gute Ergebnisse gibt es bis zu drei Sterne je Abenteuer, gespeichert auf dem Gerät.
+
 **Befreiung bei Nacht:** Wer einen gefangenen General befreien lässt, führt den Trupp selbst an drei von sechs Hindernissen vorbei (Wachhund, schlafende Wache, Suchscheinwerfer, Kartenspieler, Wäschewagen, knarrende Treppe). Schleichen, Ablenken oder Losrennen ändert die Aussicht um +12, +3 oder −8 Prozentpunkte, danach entscheidet die Nacht.
 
 **An der Tür lauschen:** Berät sich eine Koalition gegen dich, kannst du sie einmal belauschen. Jede Macht am Tisch murmelt einen Satz, und eine zweifelt. Wer sie heraushört, löst sie ohne Gold heraus; beim falschen Empfänger fliegt der Zettel auf, und die Runde schlägt 12 Tage früher los.
