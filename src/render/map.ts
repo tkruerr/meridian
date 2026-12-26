@@ -219,7 +219,7 @@ export class MapView {
   private airG = new Graphics();
   private air: Airway[] = [];
   private airKey = '';
-  private flora: Container | null = null;
+  private flora: ReturnType<typeof floraLayer> | null = null;
   private peakG = new Graphics();
   private peakNames = new Container();
   private cityLabels = new Container();
@@ -628,15 +628,16 @@ export class MapView {
 
   /** Berühmte Berge und rauchende Vulkane, nur aus der Nähe. */
   private plant(s: GameState): void {
-    if (!this.flora) { this.flora = floraLayer(s, CELL); this.flora.visible = false; this.viewport.addChildAt(this.flora, this.viewport.getChildIndex(this.riverG)); }
+    if (!this.flora) { this.flora = floraLayer(s, CELL); this.flora.view.visible = false; this.viewport.addChildAt(this.flora.view, this.viewport.getChildIndex(this.riverG)); }
   }
   /** Bewuchs: steht fest auf der Karte, hier ändert sich nur, wie kräftig er zu sehen ist. */
   private drawFlora(s: GameState): void {
     const scale = this.viewport.scale.x, on = !this.low && scale > FLORA_ZOOM && this.mode === 'political' && this.app.renderer.name !== 'canvas';
     if (on) this.plant(s);
     if (!this.flora) return;
-    this.flora.visible = on;
-    this.flora.alpha = Math.min(1, (scale - FLORA_ZOOM) / 0.5) * 0.92;
+    this.flora.view.visible = on;
+    if (on) this.flora.winter(this.land.season);
+    this.flora.view.alpha = Math.min(1, (scale - FLORA_ZOOM) / 0.5) * 0.92;
   }
 
   private drawPeaks(): void {

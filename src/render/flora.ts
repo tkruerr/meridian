@@ -3,6 +3,7 @@
 
 import { Particle, ParticleContainer, Rectangle, Texture } from 'pixi.js';
 import type { GameState } from '../sim';
+import { frozen } from './lakes';
 import { ARID } from './terrain';
 
 export const FLORA_ZOOM = 1.5; // ab hier blendet der Bewuchs ein
@@ -54,12 +55,24 @@ function tree(c: Ctx, x: number, y: number, r: number, body: string, light: stri
   c.fillStyle = body; c.fill('nonzero');
   c.fillStyle = light; c.beginPath(); c.arc(x - r * 0.22, y - r * 0.55, r * 0.36, 0, 7); c.arc(x - r * 0.62, y - r * 0.12, r * 0.26, 0, 7); c.fill();
 }
-function fir(c: Ctx, x: number, y: number, h: number): void {
+function fir(c: Ctx, x: number, y: number, h: number, snow: boolean): void {
   c.fillStyle = 'rgba(9,18,30,.28)'; c.beginPath(); c.ellipse(x + h * 0.14, y, h * 0.36, h * 0.09, 0, 0, 7); c.fill();
   for (let k = 0; k < 3; k++) {
     const w = h * (0.32 - k * 0.075), b = y - h * (0.06 + k * 0.25), t = b - h * 0.42;
     c.fillStyle = '#1d4438'; c.beginPath(); c.moveTo(x - w, b); c.lineTo(x, t); c.lineTo(x + w, b); c.fill();
     c.fillStyle = '#3c6e57'; c.beginPath(); c.moveTo(x - w, b); c.lineTo(x, t); c.lineTo(x - w * 0.1, b); c.fill();
+    if (snow) { c.fillStyle = '#eef3f4'; c.beginPath(); c.moveTo(x - w * 0.72, b - h * 0.12); c.lineTo(x, t); c.lineTo(x + w * 0.62, b - h * 0.16); c.lineTo(x + w * 0.2, b - h * 0.19); c.lineTo(x - w * 0.1, b - h * 0.1); c.lineTo(x - w * 0.35, b - h * 0.17); c.fill(); }
+  }
+}
+/** Kahler Laubbaum im Winter, Schnee auf den Ästen. */
+function bare(c: Ctx, x: number, y: number, h: number): void {
+  c.fillStyle = 'rgba(9,18,30,.24)'; c.beginPath(); c.ellipse(x + h * 0.12, y, h * 0.34, h * 0.09, 0, 0, 7); c.fill();
+  c.lineCap = 'round';
+  for (const [col, w, up] of [['#4b3d33', h * 0.1, 0], ['#eef3f4', h * 0.045, -h * 0.045]] as const) {
+    c.strokeStyle = col; c.lineWidth = w; c.beginPath();
+    if (!up) { c.moveTo(x, y); c.lineTo(x, y - h * 0.9); }
+    for (const [at, dx, dy] of [[0.35, -0.32, 0.3], [0.45, 0.34, 0.28], [0.62, -0.2, 0.26], [0.68, 0.2, 0.22]]) { c.moveTo(x, y - h * at + up); c.lineTo(x + h * dx, y - h * (at + dy) + up); }
+    c.stroke();
   }
 }
 function fronds(c: Ctx, x: number, y: number, r: number): void {
@@ -67,11 +80,12 @@ function fronds(c: Ctx, x: number, y: number, r: number): void {
   for (let k = 0; k < 6; k++) { const a = Math.PI * (1.05 + k * 0.18), q = x + Math.cos(a) * r, z = y + Math.sin(a) * r * 0.55; c.strokeStyle = k < 3 ? '#4d8a4c' : '#2c5f3b'; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(q, z - r * 0.35, x + Math.cos(a) * r * 1.15, z + r * 0.45); c.stroke(); }
 }
 /** Zeichnet ein Zeichen in ein Feld von 64 Bildpunkten, Fuß unten in der Mitte. */
-export function drawPlant(c: Ctx, kind: FloraKind, v: number): void {
+export function drawPlant(c: Ctx, kind: FloraKind, v: number, snow = false): void {
   if (kind === 'jungle') {
     tree(c, 22, 32, 13, '#1f5236', '#3f7d4a'); tree(c, 43, 34, 12, '#1b4a33', '#38734a'); tree(c, 32, 46, 14, '#23593a', '#478852');
     if (v) { c.strokeStyle = '#4a3a28'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(47, 40); c.quadraticCurveTo(50, 26, 48, 17); c.stroke(); fronds(c, 48, 17, 10); }
-  } else if (kind === 'fir') { fir(c, 20, 50, 32); fir(c, 45, 52, 28); if (v) fir(c, 32, 58, 36); else fir(c, 33, 42, 24); }
+  } else if (kind === 'fir') { fir(c, 20, 50, 32, snow); fir(c, 45, 52, 28, snow); if (v) fir(c, 32, 58, 36, snow); else fir(c, 33, 42, 24, snow); }
+  else if (kind === 'leaf' && snow) { bare(c, 24, 50, 26); bare(c, v ? 43 : 42, v ? 57 : 44, v ? 24 : 18); }
   else if (kind === 'leaf') { tree(c, 24, 38, 12, '#3b5f36', '#6b8f4e'); if (v) tree(c, 42, 46, 11, '#34573a', '#5f8650'); else tree(c, 41, 34, 8, '#34573a', '#5f8650'); }
   else if (kind === 'acacia') {
     c.fillStyle = 'rgba(9,18,30,.26)'; c.beginPath(); c.ellipse(36, 54, 18, 4, 0, 0, 7); c.fill();
@@ -92,15 +106,29 @@ export function drawPlant(c: Ctx, kind: FloraKind, v: number): void {
   }
 }
 
-/** Alle Pflanzen als eine Ebene. `cell` ist die Größe einer Zelle in Weltkoordinaten. */
-export function floraLayer(s: GameState, cell: number): ParticleContainer {
-  const cv = document.createElement('canvas'); cv.width = PX * FLORA.length; cv.height = PX * 2;
+/** Alle Pflanzen als eine Ebene. `cell` ist die Größe einer Zelle in Weltkoordinaten. `winter` tauscht die Bilder nach der Jahreszeit (1 Nordwinter, -1 Nordsommer). */
+export function floraLayer(s: GameState, cell: number): { view: ParticleContainer; winter: (season: number) => void } {
+  const cv = document.createElement('canvas'); cv.width = PX * FLORA.length; cv.height = PX * 4;
   const c = cv.getContext('2d')!;
-  FLORA.forEach((k, i) => { for (const v of [0, 1]) { c.save(); c.translate(i * PX, v * PX); c.beginPath(); c.rect(0, 0, PX, PX); c.clip(); drawPlant(c, k, v); c.restore(); } });
+  // Reihen 0 und 1 sind grün, 2 und 3 verschneit
+  FLORA.forEach((k, i) => { for (const v of [0, 1, 2, 3]) { c.save(); c.translate(i * PX, v * PX); c.beginPath(); c.rect(0, 0, PX, PX); c.clip(); drawPlant(c, k, v % 2, v > 1); c.restore(); } });
   const base = Texture.from(cv); base.source.autoGenerateMipmaps = true; base.source.scaleMode = 'linear';
-  const tex = FLORA.map((_, i) => [0, 1].map((v) => new Texture({ source: base.source, frame: new Rectangle(i * PX, v * PX, PX, PX) })));
-  const box = new ParticleContainer({ texture: base, dynamicProperties: { position: false, vertex: false, rotation: false, color: false, uvs: false }, boundsArea: new Rectangle(0, 0, s.W * cell, s.H * cell) });
-  for (const p of plants(s)) { const k = (p.size * cell * 2) / PX; box.addParticle(new Particle({ texture: tex[FLORA.indexOf(p.kind)][p.v], x: p.x * cell, y: p.y * cell, scaleX: k, scaleY: k, anchorX: 0.5, anchorY: 0.85 })); }
-  box.eventMode = 'none';
-  return box;
+  const tex = FLORA.map((_, i) => [0, 1, 2, 3].map((v) => new Texture({ source: base.source, frame: new Rectangle(i * PX, v * PX, PX, PX) })));
+  const view = new ParticleContainer({ texture: base, dynamicProperties: { position: false, vertex: false, rotation: false, color: false, uvs: false }, boundsArea: new Rectangle(0, 0, s.W * cell, s.H * cell) });
+  const cold: { p: Particle; lat: number; at: number; t: Texture[]; v: number }[] = [];
+  for (const p of plants(s)) {
+    const k = (p.size * cell * 2) / PX, set = tex[FLORA.indexOf(p.kind)], q = new Particle({ texture: set[p.v], x: p.x * cell, y: p.y * cell, scaleX: k, scaleY: k, anchorX: 0.5, anchorY: 0.85 });
+    view.addParticle(q);
+    if (p.kind === 'fir' || p.kind === 'leaf') cold.push({ p: q, lat: 90 - (p.y * 360) / s.W, at: 0.25 + 0.5 * rnd(p.x + p.y * 3.1), t: set, v: p.v });
+  }
+  view.eventMode = 'none';
+  let last = NaN;
+  return { view, winter(season) {
+    const now = Math.round(season * 12) / 12;
+    if (now === last) return;
+    last = now;
+    let any = false;
+    for (const x of cold) { const want = x.t[x.v + (frozen(x.lat, now) > x.at ? 2 : 0)]; if (x.p.texture !== want) { x.p.texture = want; any = true; } }
+    if (any) view.update();
+  } };
 }
