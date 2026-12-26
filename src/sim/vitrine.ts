@@ -4,10 +4,12 @@
 import { addStab } from './realm';
 import type { GameEvent, GameState } from './types';
 
-export const KEEP_IDS = ['kick', 'outage', 'coon', 'boat', 'shred', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'veil', 'glyph', 'raft', 'quiz', 'four', 'floe', 'blaze', 'mole', 'feast', 'band', 'lion', 'fake', 'rat', 'balloon', 'photo', 'crest', 'town', 'crane', 'train', 'museum', 'salvo', 'cipher', 'tvduel', 'lander'] as const;
+export const KEEP_IDS = ['kick', 'outage', 'coon', 'boat', 'shred', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'veil', 'glyph', 'raft', 'quiz', 'four', 'floe', 'blaze', 'mole', 'feast', 'band', 'lion', 'fake', 'rat', 'balloon', 'photo', 'crest', 'town', 'crane', 'train', 'museum', 'salvo', 'cipher', 'tvduel', 'lander',
+  // zweiter Schrank
+  'still', 'span', 'curl', 'egg', 'gourd', 'soda', 'cargo', 'cave', 'fair', 'junction', 'pancake', 'heist', 'penpal', 'praline', 'snowball', 'dud'] as const;
 export type KeepId = (typeof KEEP_IDS)[number];
 /** Ab so vielen Stücken kommen Besucher; mit dem letzten ist die Vitrine voll. */
-export const KEEP_MARKS = [3, 7, 12, 17, 24, KEEP_IDS.length] as const, KEEP_STAB = 3, KEEP_PAY = 6;
+export const KEEP_MARKS = [3, 7, 12, 17, 24, 31, 38, 45, KEEP_IDS.length] as const, KEEP_STAB = 3, KEEP_PAY = 6;
 const GOOD: Partial<Record<KeepId, string>> = { kick: 'won', mole: 'caught', cipher: 'cracked' };
 /** Welches Stück bringt dieses Ereignis? Zwei von drei Sternen reichen, beim Bankett drei von vier Wünschen, im TV-Duell drei von fünf und bei der Schulklasse drei von vier Antworten. */
 export function keepOf(e: GameEvent): KeepId | null {
