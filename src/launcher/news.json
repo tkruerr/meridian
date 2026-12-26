@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-feldpost",
+    "date": "2026-12-26",
+    "image": "winter",
+    "title": {
+      "de": "Der Krieg klopft an deine Tür",
+      "en": "The war knocks on your door"
+    },
+    "text": {
+      "de": "Im Krieg kommen jetzt andere Menschen in deine Sprechstunde, und sie kommen öfter: aus dem Lazarett, der Feldküche, der Fahrradfabrik oder aus einem Dorf, durch dessen Garten die Front verläuft. Monate später erzählen sie dir, was aus deiner Antwort wurde.",
+      "en": "In wartime different people now come to see you, and they come more often: from the field hospital, the field kitchen, the bicycle factory or a village whose garden the front runs through. Months later they tell you what became of your answer."
+    }
+  },
+  {
     "id": "2026-12-26-kriegsende",
     "date": "2026-12-26",
     "image": "parade",
