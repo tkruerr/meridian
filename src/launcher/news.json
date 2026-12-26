@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-schlussstein",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Setz den Schlussstein selbst",
+      "en": "Place the final stone yourself"
+    },
+    "text": {
+      "de": "Ist ein Weltwunder fertig, steigst du jetzt in den Kran. Fünf goldene Steine schwingen über der Baustelle, und du lässt jeden im richtigen Moment los. Was übersteht, bricht ab. Üben kannst du jederzeit im Abenteuerbuch.",
+      "en": "When a world wonder is finished, you now climb into the crane. Five golden stones swing above the building site, and you let go of each at the right moment. Whatever sticks out breaks off. You can practise any time in the adventure book."
+    }
+  },
+  {
     "id": "2026-12-26-loewe",
     "date": "2026-12-26",
     "image": "city",

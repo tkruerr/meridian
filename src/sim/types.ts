@@ -457,6 +457,7 @@ export type GameEvent =
   | { type: 'feast'; how: 'start' | 'done'; n?: number }
   | { type: 'tvduel'; how: 'start' | 'done'; n?: number }
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
+  | { type: 'crane'; how: 'start' | 'done'; wonder: string; n?: number }
   | { type: 'lion'; how: 'start' | 'done'; n?: number }
   | { type: 'rat'; how: 'start' | 'done'; n?: number }
   | { type: 'fake'; how: 'start' | 'done'; n?: number }
@@ -611,6 +612,8 @@ export interface Saga {
   trusted?: Suspect; leak?: true; blamed?: Suspect; found?: true; turned?: boolean; land?: number;
   fate?: 'peace' | 'tried' | 'talked' | 'serves' | 'fled'; voss?: 'joined' | 'named' | 'seized'; end?: SagaEnd;
 }
+/** Schlussstein am Weltwunder: Steine mit Lage und Breite, danebengegangene (crane.ts) */
+export interface CraneJob { until: number; id: string; rows: [number, number][]; miss: number }
 /** Löwe Leo im Stadtpark: Feld, Bäume, Gitter, Gitterzahl des Musterspielers (lion.ts) */
 export interface LionHunt { until: number; at: number; trees: number[]; bars: number[]; par: number; tip?: boolean }
 /** TV-Duell: Nummern der Sticheleien, laufende Runde, was saß (tvduel.ts) */
@@ -756,6 +759,7 @@ export interface GameState {
   convoy?: { side: 'own' | 'foe'; foe: number; gold: number; until: number; act?: ConvoyAct; risk?: number; lane?: number; storm?: number; radio?: number; boat?: number; shots?: number[] }; // shots: Felder, auf die der Spieler selbst geschossen hat
   convoyNext?: number;
   feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
+  crane?: CraneJob; // Schlussstein am Weltwunder (crane.ts)
   lion?: LionHunt; lionNext?: number; // ausgebüxter Löwe (lion.ts)
   lander?: Lander; // Mondlandung (lander.ts)
   rat?: RatHunt; ratNext?: number; // Spürratte (rat.ts)

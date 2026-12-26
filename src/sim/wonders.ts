@@ -5,6 +5,7 @@ import { WONDERS } from './mods';
 import { hasTech } from './tech';
 import { updateStats } from './state';
 import { openWonder, raceStep } from './race';
+import { openCrane } from './crane';
 import type { GameState } from './types';
 
 export const WONDER_DAYS = 420;
@@ -48,6 +49,7 @@ export function wonderStep(s: GameState): void {
     changed = true;
     if (k.id === s.player) openWonder(s, w.id);
     s.events.push({ type: 'wonder', country: k.id, wonder: w.id, done: true });
+    if (k.id === s.player) openCrane(s, w.id);
   }
   if (changed) updateStats(s);
 }
