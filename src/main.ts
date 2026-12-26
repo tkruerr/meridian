@@ -119,7 +119,8 @@ import { flagHtml } from './ui/flags';
 import { Stage, type SceneKind } from './render/scenes';
 import { portraitHtml } from './ui/portrait';
 import { exileHtml } from './ui/exile';
-import { demandText } from './ui/faction';
+import { demandDef, demandState } from './sim/faction';
+import { DEMAND_FILM, demandCard, demandOpen, demandText } from './ui/faction';
 import { medalHtml } from './ui/medal';
 import { leagueName } from './ui/league';
 import { landTrend } from './ui/trend';
@@ -129,7 +130,7 @@ import { cardTitle, Deck, SLOW_PACE, type Card } from './ui/deck';
 import { addNote, pinned, subject, tickOff, weighty, type Note } from './ui/notices';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
 import type { Shot } from './ui/filmset';
-import { guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
+import { demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
 import { speechCard } from './ui/speech';
 import { GUEST_FILM, guestCard } from './ui/guest';
 import { bulletinHold, clearBulletins, mountBulletin, showBulletin } from './ui/bulletin';
@@ -197,8 +198,8 @@ const selected = new Set<number>();
 let filmMode: 0 | 1 | 2 = (() => { try { const v = localStorage.getItem('meridian.films'); return v === '0' ? 0 : v === '1' ? 1 : 2; } catch { return 2; } })();
 const FILM_GAP_MS = 60_000, ASK_GAP_MS = 30_000; // Szenen zum Mitspielen dürfen dichter kommen als solche zum Zuschauen
 const studio: Studio = { press: (a, v) => act(a, v), win: () => winCtx(), past: (from) => (s.chronicle ?? []).filter((x) => x.day > from && x.cls).slice(-3).map((x) => logText(x)), heard: (c) => { const was = log.slice(); runCommand(c); const n = log.find((x) => !was.includes(x) && !x.world); return n ? logText(n) : ''; }, s: () => s, name: (c) => name(c), run: (c) => runCommand(c), fmt: (v) => fmt(v), date: () => fdate(), warScene: (by, on) => warScene(by, on) };
-const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm, guestFilm];
-const filmFor = (e: GameEvent): number => (e.type === 'saga' ? (e.how === 'scene' ? 9 : -1) : e.type === 'plot' ? (e.what === 'start' ? 4 : -1) : e.type === 'guest' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? GUEST_FILM : -1) : e.type === 'dilemma' || e.type === 'year' ? (sinceFilm() >= (e.type === 'year' ? FILM_GAP_MS : ASK_GAP_MS) ? (e.type === 'year' ? 8 : 7) : -1) : e.type === 'captive' ? (e.how === 'lost' || (e.how === 'caught' && sinceFilm() >= ASK_GAP_MS) ? 6 : -1) : 'how' in e && e.how === 'start' ? ['summit', 'showdown', 'speech', 'clash', '', 'need'].indexOf(e.type) : -1);
+const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm, guestFilm, demandFilm];
+const filmFor = (e: GameEvent): number => (e.type === 'saga' ? (e.how === 'scene' ? 9 : -1) : e.type === 'plot' ? (e.what === 'start' ? 4 : -1) : e.type === 'guest' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? GUEST_FILM : -1) : e.type === 'demand' ? (e.how === 'new' && sinceFilm() >= ASK_GAP_MS ? DEMAND_FILM : -1) : e.type === 'dilemma' || e.type === 'year' ? (sinceFilm() >= (e.type === 'year' ? FILM_GAP_MS : ASK_GAP_MS) ? (e.type === 'year' ? 8 : 7) : -1) : e.type === 'captive' ? (e.how === 'lost' || (e.how === 'caught' && sinceFilm() >= ASK_GAP_MS) ? 6 : -1) : 'how' in e && e.how === 'start' ? ['summit', 'showdown', 'speech', 'clash', '', 'need'].indexOf(e.type) : -1);
 /** Karten, die als Szene erzählt werden: Kennung der Karte und wer berichtet. */
 function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
   switch (e.type) {
@@ -327,7 +328,7 @@ function closeHelp() {
 }
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-26r';
+const NEWS_ID = '2026-12-26s';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -1791,6 +1792,7 @@ function openCards(): Card[] {
   add(s.showdown, 'showdown', true, () => showdownCard(winCtx()));
   add(speechOpen(s), 'speech', true, () => speechCard(winCtx()));
   add(guestOpen(s), 'guest', idle, () => guestCard(winCtx()));
+  add(demandOpen(s), 'demand', idle, () => demandCard(winCtx()));
   add(clashOpen(s), 'clash', true, () => clashCard(winCtx()));
   add(needOpen(s), 'need', idle, () => needCard(winCtx()));
   add(sagaCardOpen(winCtx()), 'saga', roomy, () => sagaCard(winCtx()));
@@ -2703,6 +2705,7 @@ function situationNow(): string {
   const era = calm && s.era && s.day - s.era.from > 20 ? eraCounsel(s) : null;
   if (era) items.push({ cls: 'good', text: t(era.top ? 'gv_eraTop' : 'gv_era', { id: t('er_' + era.id), n: era.place, top: ERA_TOP }), w: 'missions', k: 'era' });
   if (s.factions?.demand && !s.factions.demand.yes) items.unshift({ cls: 'good', text: t('sit_demand', { f: t('fa_' + s.factions.demand.f) }), w: 'state' });
+  if (s.factions?.demand?.yes) { const d = s.factions.demand, st = demandState(s)!, end = !!demandDef(d.id).end; items.unshift({ cls: !end && st.have < st.goal && d.until - s.day < 60 ? 'bad' : 'good', text: t(end ? 'dq_sit_end' : 'dq_sit', { f: t('fa_' + d.f), d: demandText(d.id, d.goal), a: Math.floor(st.have), b: st.goal, n: Math.max(0, d.until - s.day) }), w: 'state', k: 'promise' }); }
   if (canInvest(s, p) && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
   const spend = calm ? bestSpend(s, p) : null;
   if (spend) {

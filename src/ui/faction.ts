@@ -1,15 +1,27 @@
 // Kräfte im Land im Fenster „Staat“: Stimmung, Gründe und die laufende Forderung.
 
-import { ANGRY, BREAK_STAB, ENVY, FACTIONS, FACTION_FX, HAPPY, KEEP, REFUSE, RIVAL, demandDef, demandGold, demandState, factionTarget, type FactionId, type Fx } from '../sim';
+import { ANGRY, BREAK_STAB, ENVY, FACTIONS, FACTION_FX, HAPPY, KEEP, REFUSE, RIVAL, demandDef, demandGold, demandState, factionTarget, type FactionId, type Fx, type GameState } from '../sim';
 import { t } from './i18n';
+import { demandSubs, DEMAND_PIC, speaker } from './films';
 import { portraitHtml } from './portrait';
+import { wideArt } from './art';
 import type { WinCtx } from './windows';
 
 const ICON: Record<FactionId, string> = { army: 'Swords', trade: 'Coins', people: 'Users', science: 'FlaskConical' };
 const signed = (v: number) => (v > 0 ? '+' : '−') + Math.abs(v);
 
 /** Sprecher einer Kraft; jedes Land hat eigene Gesichter. */
-const face = (c: WinCtx, f: FactionId) => portraitHtml(`${f}${c.s.countries[c.s.player].tag}`, f === 'army' ? 'attack' : f, f === 'army' ? 4 : 0);
+const face = (c: WinCtx, f: FactionId) => { const x = speaker(c.s, f); return portraitHtml(x.name, x.trait, x.level); };
+export const DEMAND_FILM = 11; // Platz in FILMS (main.ts)
+export const demandOpen = (s: GameState): boolean => !!s.factions?.demand && !s.factions.demand.yes && !!s.countries[s.player]?.alive;
+/** Die Forderung als Karte, falls die Szene nicht lief oder auf später gelegt wurde. */
+export function demandCard(c: WinCtx): string {
+  const { s, esc } = c, d = s.factions!.demand!, x = speaker(s, d.f), subs = demandSubs(s);
+  const btn = (yes: boolean) => `<button data-cmd="${esc(JSON.stringify({ t: 'demand', yes }))}">${c.icon(yes ? 'Handshake' : 'X')}<span>${esc(t(yes ? 'dq_yes' : 'dq_no'))}<small>${esc(subs[yes ? 0 : 1])}</small></span></button>`;
+  return `<div class="offer dilemma waraim" role="dialog">${wideArt(DEMAND_PIC[d.id])}<div class="genline">${portraitHtml(x.name, x.trait, x.level)}<span><b>${esc(t('dq_t', { n: x.name }))}</b><small>${esc(t('dq_w_' + d.f))}</small></span></div>
+    <p>${esc(demandText(d.id, d.goal))}</p><p class="hint">${esc(t('dq_deal', { v: c.fmt(demandGold(s)), stab: BREAK_STAB }))}</p><div class="aims">${btn(true)}${btn(false)}</div>
+    <button class="link" data-a="film" data-v="${DEMAND_FILM}">${esc(t('fm_watch'))}</button><small class="hint">${esc(t('dq_until', { date: c.fdate(d.until) }))}</small></div>`;
+}
 
 export function factionHtml(c: WinCtx, fxText: (fx: Fx) => string): string {
   const { s, esc } = c, x = s.factions;
