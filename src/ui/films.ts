@@ -1,13 +1,14 @@
 // Drehbücher der Zwischensequenzen. Jedes ist ein Generator: Nach einer Frage läuft es mit dem Stand weiter, den die Antwort
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
+import { upshotOf } from './upshot';
 import {
   BREAK_STAB, demandDef, demandGold, FACTIONS, REFUSE, RIVAL, type FactionId, type ChanceId,
   guestBlock, guestEffect, guestGood, guestOpen, leagueOf, sagaOpen, sagaProgress, mottoOpen, OMEN_STAB, omenGold, omenOpen, omenPicks, type OmenId, MOTTOS, MOTTO_FX, type MottoId,
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, reserveCost, reserveMen, reserveMorale, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdTell, tellCalm, type TellId, sdBlock, sdFights, sdSeen, SECRET_REL,
-  type SlipAct, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
+  type SlipAct, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, gripAim, gripHit, GRIP_GAIN, gripOpen, helloOpen, tripOpen, tripPlan, TRIP_GOOD, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
   type GuestId, type GuestPick, type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
 import { WEST } from '../sim/cold';
@@ -16,7 +17,8 @@ import { voicesOf } from '../sim/units';
 import type { SceneKind } from '../render/scenes';
 import type { Beat, Film, Pick } from './cinema';
 import { castHtml } from './cast';
-import type { Face, Home, Shot } from './filmset';
+import type { Face, Home, Land, Shot } from './filmset';
+import type { TripId } from '../sim/types';
 import { firmName } from './firm';
 import { giftsOf } from './gifts';
 import { flagHtml } from './flags';
@@ -178,6 +180,7 @@ import { COUNT_SPEED, COUNT_STEPS, countOpen, countZone, launchRisk, manned, STA
 import type { MoleClue, SneakAct, SneakId } from '../sim/types';
 import { BEACH_SUPPLY, STEER_DAYS, STEER_STEPS, steerDays, steerFree, steerOpen } from '../sim/beach';
 import { SNEAK_ACTS, SNEAK_BEST, SNEAK_STEPS, sneakNow, SNEAKS } from '../sim/captive';
+import { tripSpot, type EveningShot } from './evening';
 import { ASK_ICON, LOOK, SLIP_ICON, TONE_ICON } from './summit';
 
 export interface Studio { press?: (a: string, v: number) => void; /* Knopf einer Karte, der kein Befehl ist */ win?: () => WinCtx; past?: (from: number) => string[]; /* wichtigste eigene Ereignisse seit diesem Tag */ heard?: (c: Command) => string; /* führt den Befehl aus und nennt die Meldung, die daraus wurde */ s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
@@ -215,17 +218,35 @@ export const openingFilm = (o: Studio): Film => reel((function* (): Script {
 })());
 
 // ---------- Gipfel ----------
+const TRIP_ICON: Record<TripId, string> = { lake: 'Fish', cook: 'CookingPot', bowl: 'Target', opera: 'Drama', stars: 'Star', train: 'TrainFront' };
 export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   if (!o.s().summit) return;
   const s = o.s(), p = s.player, c = s.summit!.with, host = land(s, p), gu = land(s, c), f = face(s, c), who = guest(o, c), style = styleOf(s, c), chap = t('fs_hall', { date: o.date() });
   const table = (mood: number): Shot => ({ k: 'table', host, guest: gu, face: f, mood: Math.max(-1, Math.min(1, (mood - 5) / 45)) });
   const meter = (m: number, d?: number) => ({ label: t('su_mood'), v: m + 15, text: d === undefined ? tail(m) : `${tail(m)} (${tail(d)})`, delta: d });
+  const me: Face = { name: summitName(s, p), trait: 'trade', level: 3 }, tint = (l: Land): string => `rgb(${l.color.map((q) => Math.round(q * 0.62)).join()})`, tints = [tint(host), tint(gu)] as const;
   let mood = s.summit!.mood;
   if (fresh) {
-    const field: Shot = { k: 'arrival', host, guest: gu }, place = t('fs_place', { city: capital(o, p), date: o.date() });
-    yield { shot: field, chap: place, text: t('fs_land', { c: o.name(c), who: f.name }), sound: 'jet', ms: 5600 };
+    const away = !!s.summit!.away, field: Shot = away ? { k: 'arrival', host: gu, guest: host } : { k: 'arrival', host, guest: gu }, place = t('fs_place', { city: capital(o, away ? c : p), date: o.date() });
+    yield { shot: field, chap: place, text: t(away ? 'hlo_land' : 'fs_land', { c: o.name(c), city: capital(o, c), who: f.name }), sound: 'jet', ms: 5600 };
     yield { shot: field, chap: place, text: t('fs_walk'), sound: 'flash', ms: 5400 };
-    yield { shot: table(mood), chap, who, talk: true, text: t('fs_hi_' + style), hint: { face: castHtml('emil'), text: t('fs_tip_' + style) } };
+    if (gripOpen(s)) { // Der Händedruck vor den Kameras
+      const clock = { v: 0 }, hand = (what: EveningShot['what'], hit?: number): Shot => ({ k: 'evening', what, own: me, guest: f, tints, style, clock, hit }); let v = -2;
+      yield { shot: hand('grip'), chap: place, tap: true, grip: true, text: t('grp_ask', { who: f.name }), hint: { face: castHtml('emil'), text: t('grp_tip_' + style) }, picks: [{ icon: 'Hand', label: t('grp_now'), sub: t('grp_now_s', { n: GRIP_GAIN[2] }), go: () => { v = clock.v; o.run({ t: 'summit', act: 'grip', v }); } }, { icon: 'X', cls: 'quiet', label: t('grp_no'), go: () => { v = -1; o.run({ t: 'summit', act: 'grip', v }); } }] };
+      if (v === -2 || !s.summit) return;
+      if (v >= 0) { const hit = gripHit(style, v); mood = s.summit.mood; yield { shot: hand('shake', hit), chap: place, grip: true, title: t('grp_t' + hit), text: t(hit ? 'grp_r' + hit : v > gripAim(style) ? 'grp_hard' : 'grp_soft', { who: f.name }), meter: meter(mood, GRIP_GAIN[hit]), sound: hit > 1 ? 'cheer' : hit ? 'flash' : 'loss' }; }
+    }
+    if (helloOpen(s)) { // Staatsbesuch: Der Gastgeber hat sich etwas ausgedacht
+      const id = s.summit!.hello!, yard = (good?: boolean): Shot => ({ k: 'evening', what: 'hello', hello: id, own: me, guest: f, tints, good }), where = t('hlo_place', { city: capital(o, c) }); let act = '';
+      yield { shot: yard(), chap: where, title: t(`hlo_${id}_t`), text: t(`hlo_${id}_1`, { who: f.name }), sound: 'cheer' };
+      if (helloOpen(s)) {
+        yield { shot: yard(), chap: where, text: t(`hlo_${id}_1`, { who: f.name }), hint: { face: castHtml('emil'), text: t('hlo_tip') }, picks: SLIP_ACTS.map((x): Pick => ({ icon: SLIP_ICON[x], label: t(`hlo_${id}_${x}`), go: () => { act = x; o.run({ t: 'summit', act: 'hello', id: x }); } })) };
+        if (!act || !s.summit) return;
+        const got = s.summit.last ?? 0; mood = s.summit.mood;
+        yield { shot: yard(got > 3), chap: where, text: t(`hlo_${act}_${got > 3 ? 'good' : 'bad'}`, { who: f.name }), meter: meter(mood, got), sound: got > 3 ? 'triumph' : 'loss' };
+      }
+    }
+    yield { shot: table(mood), chap, who, talk: true, text: t((s.summit?.away ? 'hlo_hi_' : 'fs_hi_') + style), hint: { face: castHtml('emil'), text: t('fs_tip_' + style) } };
   }
   while (s.summit) {
     // Die Panne des Treffens: Sie platzt mitten hinein, und es zählt, wie du reagierst
@@ -237,6 +258,14 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       if (!act || !s.summit) return;
       const got = s.summit.last ?? 0; mood = s.summit.mood;
       yield { shot: oops(got > 3 ? 0.8 : -0.5), chap, who: got > 3 && act === 'laugh' ? undefined : who, talk: act !== 'laugh', text: t(`sl_${act}_${got > 3 ? 'good' : 'bad'}`), meter: meter(mood, got), sound: got > 3 ? 'cheer' : 'loss' };
+      continue;
+    }
+    if (tripOpen(s)) { // Der gemeinsame Abend: Der Gast verrät, wovon er träumt
+      const { want, ids } = tripPlan(s), place = t('trp_place', { city: capital(o, s.summit!.away ? c : p) }), eve = (what: EveningShot['what'], more: Partial<EveningShot> = {}): Shot => ({ k: 'evening', what, own: me, guest: f, tints, ...more }); let to = '';
+      yield { shot: eve('cards', { ids }), chap: place, who, text: t('trp_' + want + '_c'), hint: { face: castHtml('mara'), text: t('trp_tip') }, picks: [...ids.map((id, i): Pick => ({ icon: TRIP_ICON[id], spot: tripSpot(i), label: t(`trp_${id}`), go: () => { to = id; o.run({ t: 'summit', act: 'trip', id }); } })), { icon: 'X', cls: 'quiet', label: t('trp_no'), go: () => { to = 'home'; o.run({ t: 'summit', act: 'trip', id: 'home' }); } }] };
+      if (!to || !s.summit) return; if (to === 'home') continue;
+      const got = s.summit.last ?? 0, good = got >= TRIP_GOOD; mood = s.summit.mood;
+      yield { shot: eve('trip', { id: to as TripId, good }), chap: place, title: t(good ? 'trp_t_good' : 'trp_t_bad'), text: t(`trp_${to}_${good ? 'good' : 'bad'}`, { who: f.name }), meter: meter(mood, got), sound: good ? 'triumph' : 'select' };
       continue;
     }
     const m = s.summit, talk = m.said.length < SUMMIT_TALKS, third = summitThird(s, c), d = third >= 0 ? o.name(third) : '';
@@ -566,6 +595,11 @@ export function chanceEnd(o: Studio, cmd: Command): Beat | null {
   const w = cmd.opt ? 'b' : 'a', n = { c: o.name(c.on) };
   return { shot: { k: 'topic', kind: CHANCE_PIC[c.id][cmd.opt] }, chap: t('fl_place', { c: n.c, date: o.date() }), who: guest(o, c.on), talk: true, title: t(`ev_ch_${c.id}_${w}`, n), text: t(`ch_f_${c.id}_${w}`, n), sound: c.id === 'weak' && w === 'a' ? 'alarm' : 'cheer' };
 }
+/** Was das Land aus dem Krieg macht, spielt als eigene Szene. Auch vor der Antwort gerufen. */
+export function afterEnd(o: Studio, cmd: Command): Beat | null {
+  const s = o.s(), x = s.aftermath; if (cmd.t !== 'aftermath' || cmd.id === 'none' || !x) return null;
+  return { shot: { k: 'homeward', id: cmd.id, own: land(s, s.player) }, chap: t('hmw_p_' + cmd.id, { city: capital(o, s.player), date: o.date() }), title: t('af_' + cmd.id), text: t('hmw_' + cmd.id, { n: x.days, c: o.name(x.foe) }), sound: cmd.id === 'parade' || cmd.id === 'home' ? 'cheer' : cmd.id === 'memorial' ? 'peace' : 'select' };
+}
 // ---------- Anruf aus dem Ausland ----------
 export type CallTone = 'peace' | 'ally' | 'threat' | 'help' | 'deal' | 'yield';
 /** Angebote, Bitten und Drohungen anderer Länder: Der Staatschef ruft selbst an. Erste Antwort heißt Ja, letzte Nein, dazwischen wird gefeilscht. */
@@ -612,8 +646,8 @@ export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   yield { shot, chap, text: t('dlt_' + d.kind, v), picks: [pick(0, 'Check', fx(0)), pick(1, 'ArrowRight', fx(1)), ...(third && s.cities ? [pick(2, 'Star', [needText(third.need, thirdOpen(s, d.kind)), fx(2)].filter(Boolean).join(', '), 'third')] : [])] };
   if (done < 0) return;
   const how = done as 0 | 1 | 2; // die Wahl gilt schon, hier folgt nur die Antwort
-  const mine = (how < 2 && row?.side[how]) || voice;
-  yield { shot, chap, who: head(mine), talk: true, title: t(`dl${how}_${d.kind}`, v), text: [t(how === 2 ? 'fq_third' : row ? `fq_won_${mine}${1 + (hashName(d.kind + 'w' + how) % 3)}` : `fq_ok_${voice}${1 + (hashName(d.kind + how + s.day) % 6)}`), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
+  const mine = (how < 2 && row?.side[how]) || voice, seen = upshotOf(d.kind, how, dilemmaEffects(d, how), d.other >= 0);
+  yield { shot: seen ? { k: 'upshot', id: seen, own: land(s, s.player), other: d.other >= 0 ? land(s, d.other) : undefined } : shot, chap: seen ? t('ups_at', { date: o.date() }) : chap, who: head(mine), talk: true, title: t(`dl${how}_${d.kind}`, v), text: [seen ? t(`ups_${seen}${1 + (hashName(d.kind + s.day) % 2)}`) : '', t(how === 2 ? 'fq_third' : row ? `fq_won_${mine}${1 + (hashName(d.kind + 'w' + how) % 3)}` : `fq_ok_${voice}${1 + (hashName(d.kind + how + s.day) % 6)}`), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
 })(), true);
 
 // ---------- Sprechstunde ----------
