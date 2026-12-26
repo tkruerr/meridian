@@ -103,6 +103,7 @@ import { meetFeud } from './feud';
 import { doHearts } from './hearts';
 import { answerMail } from './post';
 import { buyPass, meetFerry } from './ferry';
+import { setJoint } from './joint';
 import { answerCourt } from './courted';
 import { meetPeril } from './peril';
 import { meetPinch } from './pinch';
@@ -261,6 +262,7 @@ export type Command =
   | { t: 'feud'; act: FeudAct | 'none' }
   | { t: 'stray'; act: CourtAct | 'none' }
   | { t: 'ferry'; act: FerryAct }
+  | { t: 'joint'; city: number }
   | { t: 'pass'; id: StraitId }
   | { t: 'mail'; id: number; ans: MailAnswer }
   | { t: 'hearts'; act: HeartsAct; foe?: number; city?: number }
@@ -477,6 +479,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'peril': return who === s.player && meetPeril(s, cmd.act);
     case 'proxy': return who === s.player && meetProxy(s, cmd.act);
     case 'stray': return who === s.player && answerCourt(s, cmd.act);
+    case 'joint': return who === s.player && setJoint(s, cmd.city);
     case 'ferry': return who === s.player && meetFerry(s, cmd.act);
     case 'pass': return who === s.player && buyPass(s, cmd.id);
     case 'mail': return who === s.player && answerMail(s, cmd.id, cmd.ans);
