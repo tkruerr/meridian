@@ -4,6 +4,7 @@
 import { CP_MAX, OPS, OP_IDS, POCKET_DAYS, STANCE_IDS, atWar, cpOf, cpRate, digCover, enemiesOf, escort, isFleet, opArmies, opBlock, type Army, type Command, type FleetJob, type GameState, type OpId } from '../sim';
 import { artHtml } from './art';
 import { t } from './i18n';
+import { touchUI } from './touchwords';
 import type { WinCtx } from './windows';
 
 const OP_ART: Record<OpId, string> = { blitz: 'tank', barrage: 'art', laststand: 'fort', regroup: 'camp', airlift: 'air', partisans: 'trek', feint: 'spy' };
@@ -18,7 +19,7 @@ function opButton(c: WinCtx, op: OpId, ids: number[], target = -1): string {
   const n = opArmies(c.s, c.s.player, op, ids, target).length;
   return btn(c, `${artHtml(OP_ART[op])}<b>${c.esc(t('o_' + op))}</b><small>${c.icon('Star')}${OPS[op].cost}</small>`, { t: 'op', op, ids, target }, why ? t(why === 'none' ? 'on_' + op : 'ob_' + why, { n: OPS[op].cost }) : '', t('od_' + op) + (n ? ' · ' + t('oCount', { n }) : ''));
 }
-const cpLine = (c: WinCtx) => `<p class="hint" title="${c.esc(t('cpHint'))}">${c.icon('Star')} ${c.esc(t('cp', { n: Math.floor(cpOf(c.s, c.s.player)), max: CP_MAX, v: cpRate(c.s, c.s.player).toFixed(1).replace('.', c.lang === 'de' ? ',' : '.') }))}</p>`;
+const cpLine = (c: WinCtx) => `<p class="hint" title="${c.esc(t('cpHint'))}">${c.icon('Star')} ${c.esc(t('cp', { n: Math.floor(cpOf(c.s, c.s.player)), max: CP_MAX, v: cpRate(c.s, c.s.player).toFixed(1).replace('.', c.lang === 'de' ? ',' : '.') }))}${touchUI() ? `<br>${c.esc(t('holdHint'))}` : ''}</p>`;
 
 /** Haltung, Zustand und Operationen der gewählten Armeen. */
 export function frontPanel(c: WinCtx, list: Army[]): string {
