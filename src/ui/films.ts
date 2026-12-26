@@ -111,6 +111,8 @@ import { BIKE_LEN, BIKE_MAX, BIKE_RULES, BIKE_STAB, bikeOpen, bikeRival, bikeRou
 import type { BikeShot } from './bike';
 import { SHEEP_ROUNDS, SHEEP_STAB, sheepAt, sheepField, sheepIn, sheepLeft, sheepOpen, sheepRun, sheepScore } from '../sim/sheep';
 import { sheepSpot, type SheepShot } from './sheep';
+import { CIRCUS_FALLS, CIRCUS_ROUNDS, CIRCUS_STAB, circusCast, circusHolds, circusOpen, circusScore } from '../sim/circus';
+import { circusSpot, type CircusShot } from './circus';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1398,6 +1400,28 @@ export const sheepFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   if (s.sheep === x || x.round < SHEEP_ROUNDS) return;
   yield { shot: shot('end', { n }), chap: place, title: t('shp_sum' + n), text: t('shp_r' + n, { a: SHEEP_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Der Tierturm ----------
+export const circusFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.circus; if (!x || !circusOpen(s)) return;
+  const place = t('twr_place', { date: o.date() }), on = () => s.circus === x && circusOpen(s), shot = (what: CircusShot['what'], more: Partial<CircusShot> = {}): Shot => ({ k: 'circus', what, ...more });
+  if (!x.round && !x.falls && !x.order.length) {
+    let go = false;
+    yield { shot: shot('start'), chap: place, text: t('twr_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('twr_go'), sub: t('twr_go_s', { a: CIRCUS_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('twr_no'), go: () => o.run({ t: 'circus', beast: -1 }) }] };
+    if (!go) return;
+  }
+  let add = false;
+  while (on()) {
+    const cast = circusCast(x.seed, x.round), r = x.round, was = [...x.order], chap = `${place}, ${t('twr_part', { n: r + 1, m: CIRCUS_ROUNDS })}`, name = (i: number): string => t('twr_b' + cast[i].kind); let pick = -1;
+    yield { shot: shot('tower', { cast, order: was, add }), chap, grip: true, sound: add ? 'move' : undefined, text: was.length ? t('twr_next', { b: name(was[was.length - 1]) }) : t(x.falls ? 'twr_again' + x.falls : 'twr_ask' + r), hint: !was.length && !r && !x.falls ? { face: castHtml('emil'), text: t('twr_tip') } : undefined, picks: cast.map((q, i): Pick => ({ icon: '', bare: true, off: was.includes(i), spot: circusSpot(i, cast.length), label: t('twr_pick', { b: name(i), w: q.weight, p: q.power }), go: () => { pick = i; } })) };
+    if (pick < 0 || !on()) return;
+    const order = [...was, pick], ok = circusHolds(cast, order); o.run({ t: 'circus', beast: pick }); add = ok && order.length < cast.length;
+    if (!ok) yield { shot: shot('tower', { cast, order, add: true, fall: true }), chap, grip: true, text: t('twr_fall' + (x.falls % 3)), sound: 'boo', ms: 3800 };
+    else if (order.length === cast.length) yield { shot: shot('tower', { cast, order, add: true, done: true }), chap, grip: true, text: t('twr_up' + r), sound: 'cheer', ms: 4200 };
+  }
+  if (s.circus === x || (x.round < CIRCUS_ROUNDS && x.falls < CIRCUS_FALLS)) return; const n = circusScore(x.falls);
+  yield { shot: shot('end', { n }), chap: place, title: t('twr_sum' + n), text: t('twr_r' + n, { a: CIRCUS_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------
