@@ -1,6 +1,7 @@
 // Spielhilfe und Einführung: vollständig in beiden Sprachen, findbar, jeder Schritt lässt sich schaffen.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { COACH_STEPS, COACH_WAYS, coachNext, coachSkip, type CoachView } from '../src/ui/coach';
+import { topicArt } from '../src/ui/art';
 import { HELP, findHelp, forTouch, helpIndex, linkTerms, TERMS, WIN_TOPIC } from '../src/ui/help';
 import { initI18n, setLang, t } from '../src/ui/i18n';
 import { deHelp, enHelp } from '../src/ui/i18n-help';
@@ -10,6 +11,9 @@ beforeAll(() => initI18n());
 const ids = (q: string, l: 'de' | 'en' = 'de') => findHelp(q, l).map((i) => HELP[i].id);
 
 describe('Spielhilfe', () => {
+  it('hat zu jedem Thema ein Bild', () => {
+    expect(HELP.filter((x) => !topicArt(x.art)).map((x) => x.id)).toEqual([]);
+  });
   it('verweist nur auf Themen und Seiten, die es gibt', () => {
     expect(new Set(HELP.map((x) => x.id)).size).toBe(HELP.length);
     for (const x of HELP) {
