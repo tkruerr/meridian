@@ -141,6 +141,7 @@ import { landGo } from './lander';
 import { duelSay } from './tvduel';
 import { lionBar } from './lion';
 import { townPut } from './town';
+import { salvoShot } from './salvo';
 import { museumPack } from './museum';
 import { crestPick } from './crest';
 import { photoCall, photoSnap } from './photo';
@@ -255,6 +256,7 @@ export type Command =
   | { t: 'crest'; v: number } // gewählter Entwurf, -1 ohne Flagge
   | { t: 'museum'; pack: number } // ein Bit je Stück, -1 anderen überlassen
   | { t: 'town'; at: number } // Feld 0 bis 8, -1 überlassen, -2 von vorn
+  | { t: 'salvo'; at: number } // Viertel 0 bis 5, -1 der Automatik überlassen
   | { t: 'lion'; at: number } // Feld für das Gitter, -1 aufhören, -2 Tipp
   | { t: 'rat'; at: number } // Feld 0 bis 23, -1 gehen, -2 Tipp
   | { t: 'fake'; at: number } // Feld 0 bis 11, -1 gehen, -2 Hilfe holen
@@ -404,6 +406,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'crest': return who === s.player && crestPick(s, cmd.v);
     case 'museum': return who === s.player && museumPack(s, cmd.pack);
     case 'town': return who === s.player && townPut(s, cmd.at);
+    case 'salvo': return who === s.player && salvoShot(s, cmd.at);
     case 'lion': return who === s.player && lionBar(s, cmd.at);
     case 'rat': return who === s.player && ratStepOn(s, cmd.at);
     case 'fake': return who === s.player && fakeLook(s, cmd.at);

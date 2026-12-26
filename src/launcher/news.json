@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-raketenabwehr",
+    "date": "2026-12-26",
+    "image": "air",
+    "title": {
+      "de": "Raketenalarm: Schütze deine Stadt",
+      "en": "Missile alert: protect your city"
+    },
+    "text": {
+      "de": "Feuert ein Gegner eine Rakete auf dein Land, übernimmst du den Leitstand. Du siehst nur den Anfang jeder Flugbahn und tippst auf das Viertel, über dem du sie abfangen willst. Triffst du alle drei, bleibt deine Stadt heil.",
+      "en": "When an enemy fires a missile at your country, you take over the control room. You only see the start of each flight path and tap the district above which you want to intercept it. Catch all three and your city stays unharmed."
+    }
+  },
+  {
     "id": "2026-12-26-stadtplan",
     "date": "2026-12-26",
     "image": "city",
