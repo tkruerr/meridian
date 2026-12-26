@@ -102,7 +102,13 @@ void main(){
   float meridian = abs(p.x - uSize.x * 0.5) * px;
   if (!isLand) {
     // Meer: Tiefenstufen wie auf einer Seekarte
-    float depth = land.g * 48.0 + (n1.b - 0.5) * 2.2; // Abstand zur Küste in Zellen
+    float depth = land.g * 48.0; // Abstand zur Küste in Zellen
+    if (uSimple < 0.5) { // weiter draußen über mehr Zellen gemittelt und verzogen, sonst zeigen die Stufen das Raster und gerade Strecken
+      vec2 far = vec2(0.8, 0.45) * clamp(depth * 0.32, 0.0, 2.6) / uSize, bent = vUV + (vec2(n1.a, n2.a) - 0.5) * clamp(depth * 0.45, 0.0, 3.0) / uSize;
+      depth = (texture(uLand, bent + far).g + texture(uLand, bent - far).g + texture(uLand, bent + vec2(-far.y, far.x) * vec2(1.0, uSize.x / uSize.y)).g + texture(uLand, bent + vec2(far.y, -far.x) * vec2(1.0, uSize.x / uSize.y)).g) * 12.0;
+      depth += (n2.a - 0.5) * clamp(depth * 0.22, 0.0, 1.6) + (n2.b - 0.5) * 0.5 * zoomIn;
+    }
+    depth += (n1.b - 0.5) * 2.2;
     float step1 = smoothstep(1.7, 2.3, depth), step2 = smoothstep(4.8, 5.6, depth), step3 = smoothstep(11.0, 12.4, depth);
     vec3 shelf = vec3(0.176, 0.361, 0.443), shallow = vec3(0.125, 0.278, 0.365), mid = vec3(0.094, 0.216, 0.302), deep = vec3(0.071, 0.169, 0.251);
     // Warme Meere schimmern im Flachen türkis, kalte bleiben graublau
