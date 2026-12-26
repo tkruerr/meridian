@@ -9,7 +9,7 @@ import { allied } from '../src/sim/diplomacy';
 import { canDeclareWar } from '../src/sim/actions';
 import { asks } from '../src/sim/pace';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, prepBlock, shielded, bestTarget, createGame, enemiesOf, nationCounsel, ambitionCounsel, tick, type DeputyArea, type GameState } from '../src/sim';
+import { doHearts, heartsActBlock, heartsBlock, heartsChoices, heartsPace,  applyCommand, prepBlock, shielded, bestTarget, createGame, enemiesOf, nationCounsel, ambitionCounsel, tick, type DeputyArea, type GameState } from '../src/sim';
 
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 /** Woran scheitert jeder Nachbar als Ziel? Die häufigste Ursache zählt: erst Verbot, dann Stärke, dann die Welt. */
@@ -43,6 +43,12 @@ it('Stille', () => {
           }
         }
         const g = nationCounsel(s), a = ambitionCounsel(s);
+        if (process.env.HEARTS) { // um Regionen werben
+          const x = s.hearts, was = s.stats[p].cells;
+          if (!x) { const y = s.stats[p].neighbors.filter((n) => heartsBlock(s, n) === '').flatMap((n) => heartsChoices(s, n).map((i) => ({ n, i, v: heartsPace(s, n, i) }))).sort((a, b) => b.v - a.v)[0]; if (y && doHearts(s, 'start', y.n, y.i)) out.push(`  T${d} wirbt in ${s.countries[y.n].tag} ${y.v.toFixed(2)} am Tag`); }
+          else if (x.ask) { const list = x.ask === 'protest' ? ['pay', 'calm'] as const : ['buy', 'join'] as const; for (const a of list) if (doHearts(s, a)) { out.push(`  T${d} ${a} F${was}>${s.stats[p].cells}`); break; } }
+          else if (!heartsActBlock(s, 'push') && s.countries[p].treasury > 25 * s.stats[p].income) doHearts(s, 'push');
+        }
         if (g) applyCommand(s, p, { t: 'nation', id: g });
         if (a) applyCommand(s, p, { t: 'ambition', id: a.id });
       }

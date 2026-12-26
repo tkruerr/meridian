@@ -5,16 +5,16 @@
 import { canDeclareWar, recruitCell, recruitCost } from './actions';
 import { ARMY_SIZE } from './balance';
 import { addRelation, allied, linked, relation } from './diplomacy';
-import { SETTLED } from './occupation';
+import { cedeLand } from './hearts';
 import { quiet } from './pace';
-import { atWar, enemiesOf, updateGeography, updateStats, lacks, nearness } from './state';
+import { atWar, enemiesOf, updateStats, lacks, nearness } from './state';
 import { borderLand } from './treaty';
 import { canMeet, INVITE_MOOD, openSummit } from './summit';
 import type { ChanceId, GameState } from './types';
 
-export const CHANCE_FIRST = 120, CHANCE_GAP = 170, CHANCE_SPREAD = 80, CHANCE_DAYS = 30;
+export const CHANCE_FIRST = 75, CHANCE_GAP = 170, CHANCE_SPREAD = 80, CHANCE_DAYS = 30;
 export const LAND_PAYBACK = 900, LAND_REL = 15, LAND_GIFT_REL = 35, LAND_TRUCE = 365 * 3, CLAIM_DAYS = 120, HELP_DAYS = 12, HELP_REL = 30, BRAIN_DAYS = 12, BRAIN_GAIN = 0.4, SEND_REL = 12, ARMS_PRICE = 1.1, ARMS_XP = 0.4, HOME_REL = 10, LEND_DAYS = 12;
-export const ROAD_DAYS = 15, ROAD_REL = 30, ROAD_BIND = 180, GUNS_DAYS = 8, GUNS_REL = 15, INVITE_REL = 8;
+export const ROAD_DAYS = 15, ROAD_REL = 30, ROAD_BIND = 180, GUNS_DAYS = 8, GUNS_REL = 15, INVITE_REL = 8, INVITE_EVERY = 330, INVITE_REST = 70;
 
 const inc = (s: GameState, c: number) => Math.max(0.05, s.stats[c].income);
 function hash(a: number, b: number): number {
@@ -62,14 +62,16 @@ export function chanceStep(s: GameState): void {
     return;
   }
   if (s.day < (s.chanceNext ?? CHANCE_FIRST) || s.day % 5 || !quiet(s)) return;
-  const all = (['land', 'weak', 'brain', 'arms', 'vassal', 'invite'] as ChanceId[]).filter((x) => x !== s.chanceLast).flatMap((id) => { const l = hosts(s, id); return l.length ? [{ id, l }] : []; });
-  // Einladungen sind fast immer möglich und kommen nur, wenn sonst nichts ansteht
-  const pool = all.length > 1 ? all.filter((x) => x.id !== 'invite') : all;
+  const due = s.day - (s.summitSeen ?? -INVITE_EVERY) >= INVITE_EVERY;
+  const all = (['land', 'weak', 'brain', 'arms', 'vassal', 'invite'] as ChanceId[]).filter((x) => x !== s.chanceLast || (x === 'invite' && due)).flatMap((id) => { const l = hosts(s, id); return l.length ? [{ id, l }] : []; });
+  // Einladungen sind fast immer möglich: etwa einmal im Jahr gehen sie vor, sonst kommen sie nur, wenn nichts anderes ansteht
+  const call = all.filter((x) => x.id === 'invite'), pool = due && call.length ? call : all.length > 1 ? all.filter((x) => x.id !== 'invite') : all;
   if (!pool.length) { s.chanceNext = s.day + 30; return; }
   const { id, l } = pool[hash(s.day, p) % pool.length], on = closeOne(s, l, hash(s.day, p + 7) / 4294967296);
   s.chance = { id, on, until: s.day + CHANCE_DAYS };
   s.chanceLast = id;
-  s.chanceNext = s.day + CHANCE_GAP + (hash(s.day, p + 3) % CHANCE_SPREAD);
+  s.chanceNext = s.day + (id === 'invite' ? INVITE_REST : CHANCE_GAP + (hash(s.day, p + 3) % CHANCE_SPREAD)); // nach einer Einladung bleibt Platz für die anderen
+  if (id === 'invite') s.summitSeen = s.day;
   s.events.push({ type: 'chance', how: 'open', id, on });
 }
 export function chanceBlock(s: GameState, opt: 0 | 1): '' | 'gold' | 'land' | 'camp' {
@@ -89,14 +91,8 @@ export function takeChance(s: GameState, opt: 0 | 1 | -1): boolean {
     addRelation(s, p, on, opt ? LAND_GIFT_REL : LAND_REL);
     if (!opt) {
       const land = borderLand(s, p, on);
-      s.settled ??= new Uint8Array(s.W * s.H);
-      // Gekauftes Land gehört dazu: keine Unruhe, keine Bedrohung
-      for (const i of land) { s.owner[i] = p; if (s.core[i] !== p) { s.settled[i] = SETTLED; if (k.foreignCells >= 0) k.foreignCells++; } }
-      for (const x of s.cities ?? []) if (land.includes(x.cell)) delete x.job;
-      s.ownerVersion++;
+      cedeLand(s, p, land); // gekauftes Land gehört dazu: keine Unruhe, keine Bedrohung
       s.truces.push({ a: p, b: on, until: s.day + LAND_TRUCE });
-      updateStats(s);
-      updateGeography(s);
     }
   } else if (id === 'weak') {
     if (opt) { y.treasury += cost; addRelation(s, p, on, HELP_REL); } else (s.claims ??= []).push({ a: p, b: on, until: s.day + CLAIM_DAYS });

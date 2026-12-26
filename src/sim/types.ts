@@ -293,6 +293,7 @@ export type AfterId = 'parade' | 'memorial' | 'home' | 'lessons';
 export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number }
 
 export type NeedId = 'levy' | 'world' | 'gamble';
+export type HeartsAct = 'start' | 'push' | 'drop' | 'calm' | 'pay' | 'defy' | 'join' | 'buy' | 'waive';
 export type FameId = 'iron' | 'kind' | 'sly' | 'builder' | 'friend';
 export type CaptureId = 'plunder' | 'mercy' | 'arms';
 export type WarAimId = 'land' | 'capital' | 'army' | 'hold';
@@ -373,6 +374,7 @@ export type GameEvent =
   | { type: 'recruitFailed'; country: number; reason: 'money' | 'manpower' | 'besieged' | 'mercs' | 'treaty' }
   | { type: 'noPath'; owner: number }
   | { type: 'regroup'; owner: number }
+  | { type: 'hearts'; how: 'start' | 'protest' | 'vote' | 'calm' | 'pay' | 'defy' | 'join' | 'buy' | 'waive' | 'lost' | 'world'; foe: number; city: number; by?: number }
   | { type: 'allianceFormed'; a: number; b: number }
   | { type: 'allianceBroken'; a: number; b: number; by: number }
   | { type: 'allianceOffer'; from: number; to: number }
@@ -606,6 +608,9 @@ export interface GameState {
   foundNext?: number;
   seatNext?: number; // vorher kein weiterer Umzug der Hauptstadt
   walls?: Wall[]; // Grenzbefestigungen des Spielers (wall.ts)
+  hearts?: { foe: number; city: number; since: number; v: number; push?: number; rest?: number; act?: 'calm' | 'pay' | 'defy'; ask?: 'protest' | 'vote'; until?: number }; // Werben um eine Region (hearts.ts); city −1: Grenzland
+  heartsNext?: number; // frühester Tag fürs nächste Werben
+  heartsWorld?: number; // frühester Tag, an dem anderswo eine Region überläuft
   feud?: { foe: number; since: number; until: number; why: WarMotive; act?: FeudAct | 'none' }; // Widersacher des Spielers (feud.ts)
   proxy?: { foe: number; by: number; side: 'foe' | 'us'; since: number; left: number; next?: number; vow?: number; act?: ProxyAct | 'none' }; // fremdes Gold im Krieg des Spielers (proxy.ts)
   proxyNext?: number;
@@ -645,6 +650,7 @@ export interface GameState {
   asked?: number; // Tag der letzten Frage an den Spieler (pace.ts)
   summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number }; // Gipfeltreffen (summit.ts)
   summitNext?: number;
+  summitSeen?: number; // Tag des letzten Gipfels oder der letzten Einladung dazu (chance.ts)
   speech?: { why: SpeechWhy; foe: number; crowd: number; said: SpeechTone[]; wishes: SpeechTone[]; until: number; last?: number }; // Rede an die Nation (speech.ts)
   speechNext?: number;
   guest?: { id: GuestId; name: string; back?: 0 | 1 | 2; until: number }; // Besuch in der Sprechstunde, back: Wiedersehen nach dieser Antwort (audience.ts)
