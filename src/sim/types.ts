@@ -292,6 +292,12 @@ export type GuestId = 'baker' | 'inventor' | 'child' | 'veteran' | 'farmer' | 't
 export type SpeechTone = 'fire' | 'truth' | 'hope' | 'unity';
 export type MoleClue = 'hat' | 'glass' | 'brolly';
 export type MoleRole = 'car' | 'cook' | 'word' | 'garden' | 'files' | 'coat';
+export type MailWhy = 'war' | 'win' | 'peace' | 'ally' | 'wonder' | 'weak' | 'rich' | 'rise' | 'hit' | 'chat';
+export type MailTone = 'friend' | 'even' | 'foe';
+export type MailAnswer = 'warm' | 'cool' | 'cheeky';
+export interface Letter { id: number; day: number; c: number; why: MailWhy; tone: MailTone; about?: number; ans?: MailAnswer; v?: number }
+/** Post der Mächte (post.ts); foes bis rank halten fest, wie es am Vortag stand. */
+export interface Mail { list: Letter[]; n: number; next: number; said: Partial<Record<MailWhy, number>>; foes: number[]; own: number[]; allies: number[]; works: number; rank: number }
 export type SpeechWhy = 'first' | 'war' | 'defend' | 'unrest' | 'holiday';
 export type SummitAsk = 'friend' | 'peace' | 'fund' | 'ally';
 export type ChanceId = 'land' | 'weak' | 'brain' | 'arms' | 'vassal' | 'invite' | 'asylum' | 'flood' | 'sale' | 'games';
@@ -386,6 +392,7 @@ export type GameEvent =
   | { type: 'noPath'; owner: number }
   | { type: 'regroup'; owner: number }
   | { type: 'stray'; how: 'start' | 'again' | 'feast' | 'ban' | 'pay' | 'stay' | 'gone'; by: number; city: number }
+  | { type: 'mail'; how: 'new' | 'answer'; c: number; id: number; v?: number }
   | { type: 'hearts'; how: 'start' | 'protest' | 'vote' | 'calm' | 'pay' | 'defy' | 'join' | 'buy' | 'waive' | 'lost' | 'world'; foe: number; city: number; by?: number }
   | { type: 'allianceFormed'; a: number; b: number }
   | { type: 'allianceBroken'; a: number; b: number; by: number }
@@ -624,6 +631,7 @@ export interface GameState {
   stray?: { by: number; city: number; since: number; v: number; ask?: number; again?: boolean; ban?: boolean }; // ein Nachbar wirbt um eine Region des Spielers (courted.ts)
   strayNext?: number;
   hearts?: { foe: number; city: number; since: number; v: number; push?: number; rest?: number; act?: 'calm' | 'pay' | 'defy'; ask?: 'protest' | 'vote'; until?: number }; // Werben um eine Region (hearts.ts); city −1: Grenzland
+  mail?: Mail;
   heartsNext?: number; // frühester Tag fürs nächste Werben
   heartsWorld?: number; // frühester Tag, an dem anderswo eine Region überläuft
   feud?: { foe: number; since: number; until: number; why: WarMotive; act?: FeudAct | 'none' }; // Widersacher des Spielers (feud.ts)
