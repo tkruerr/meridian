@@ -1134,6 +1134,7 @@ function bindInput() {
       audio.play('click');
       deck.show(wait.dataset.card!, performance.now());
       selected.clear(); view.selectedCountry = -1; warAsk = -1; view.invalidate(); render();
+      if (wait.closest('.ways') && !matchMedia('(prefers-reduced-motion: reduce)').matches) ui.querySelector('.right .offer')?.animate([{ filter: 'brightness(1.45)' }, { filter: 'none' }], 700); // lag sie schon offen, zeigt das Aufleuchten, wo sie ist
       return;
     }
     const line = (e.target as HTMLElement).closest('.log p[data-c]') as HTMLElement | null;
@@ -2593,7 +2594,7 @@ function sidePanel(): string {
   } else if (started && p < 0) out.push(watchHtml(winCtx()));
   else if (started && !selected.size) {
     out.push(situation());
-    out.push(waysHtml(winCtx()), warList());
+    out.push(waysHtml(winCtx(), offers.filter((x) => x.kind === 'peace').map((x) => x.from)), warList());
     out.push(armyList());
     out.push(`${raiseBlock(p)}<div class="row"><button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}<button data-a="help" data-v="${helpIndex('controls')}">${icon('CircleQuestionMark')}${esc(t('controls'))}</button></div>`);
   }
