@@ -101,6 +101,8 @@ import { PRALINE_PLAN, PRALINE_STAB, pralineOpen, pralineTurn } from '../sim/pra
 import type { PralineShot } from './praline';
 import { SNOWBALL_CLUES, SNOWBALL_STAB, snowballOpen, snowballScore, snowballSpot } from '../sim/snowball';
 import { snowballAim, type SnowballShot } from './snowball';
+import { DUD_PLAN, DUD_STAB, dudFuse, dudOpen, dudScore } from '../sim/dud';
+import { dudSpot, type DudShot } from './dud';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1281,6 +1283,25 @@ export const snowballFilm = (o: Studio, fresh: boolean): Film => reel((function*
   }
   if (s.snowball === x) return; const n = snowballScore(x.hits);
   yield { shot: shot('end'), chap, title: t('snb_sum', { n: x.hits, m: SNOWBALL_CLUES.length }), text: t('snb_r' + n, { c, a: SNOWBALL_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Der Blindgänger ----------
+export const dudFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.dud; if (!x || !dudOpen(s)) return;
+  const chap = t('bdg_place', { date: o.date() }), on = () => s.dud === x && dudOpen(s), names = [0, 1, 2, 3, 4, 5].map((i) => t('bdg_c' + i)), shot = (what: DudShot['what'], more: Partial<DudShot> = {}): Shot => ({ k: 'dud', what, names, ...more });
+  if (!x.round) {
+    let go = false;
+    yield { shot: shot('park'), chap, text: t('bdg_in'), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Search', label: t('bdg_go'), sub: t('bdg_go_s', { a: DUD_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('bdg_no'), go: () => o.run({ t: 'dud', at: -1 }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    const round = x.round, fuse = dudFuse(x.seed, round), part = `${chap}, ${t('bdg_part', { n: round + 1, m: DUD_PLAN.length })}`; let cut = -1;
+    yield { shot: shot('wires', { fuse, round }), chap: part, text: `${t('bdg_ask')} ${fuse.clues.map((q) => t('bdg_k_' + q.k, { d: t('bdg_d' + q.c) })).join(' ')}`, sound: round ? 'note1' : undefined, hint: round ? undefined : { face: castHtml('otto'), text: t('bdg_tip') }, picks: fuse.wires.map((c, i): Pick => ({ icon: '', bare: true, spot: dudSpot(fuse.wires.length, i), label: t('bdg_wire', { n: i + 1, c: names[c] }), go: () => { cut = i; } })) };
+    if (cut < 0 || !on()) return; const good = cut === fuse.at; o.run({ t: 'dud', at: cut });
+    yield { shot: shot('wires', { fuse, round, cut }), chap: part, text: good ? t('bdg_y' + round) : t('bdg_n' + round, { c: names[fuse.wires[fuse.at]] }), sound: good ? 'cheer' : 'alarm', ms: 5000 };
+  }
+  if (s.dud === x) return; const n = dudScore(x.ok);
+  yield { shot: shot('end'), chap, title: t('bdg_sum', { n: x.ok, m: DUD_PLAN.length }), text: t('bdg_r' + n, { a: DUD_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------
