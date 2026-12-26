@@ -2190,7 +2190,7 @@ function cardPile(): { card: string; strip: string } {
   let card = open?.html() ?? '';
   // Verschwörung schon gesehen: bleibt als kleine Zeile, solange sie läuft
   if (!card && s.plot && s.player >= 0 && !gameOver && !plotCard(s)) card = plotCardHtml(winCtx(), true);
-  const own = open?.id.startsWith('council:'), phone = matchMedia('(max-width:640px)').matches, flat = matchMedia('(max-height:500px)').matches, max = flat || phone && (open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land nur eine Zeile; // den Kriegsrat hat der Spieler selbst gerufen
+  const own = open?.id.startsWith('council:'), phone = matchMedia('(max-width:640px)').matches, flat = matchMedia('(max-height:500px)').matches, max = flat || phone && (innerHeight <= 740 || open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land und auf kleinen Geräten nur eine Zeile, damit die Karte sichtbar bleibt; // den Kriegsrat hat der Spieler selbst gerufen
   const list = waiting.slice(0, max).map((c) => `<button data-card="${esc(c.id)}">${icon('Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
   const slow = open && !own && slowOn && speed > 1 && deck.slow(now) ? `<p>${icon('Hourglass')}${esc(t('cardSlow'))}</p>` : '';
   const head = list ? `<b>${esc(t(open ? 'cardAlso' : 'cardWaits'))}${waiting.length > max ? ` <small>${esc(t('cardMore', { n: waiting.length - max }))}</small>` : ''}</b>` : '';
