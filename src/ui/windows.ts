@@ -147,7 +147,7 @@ function cityBuildings(c: WinCtx, i: number, wide: boolean): string {
     const cost = fmt(buildCost(s, p, i, b));
     const dots = `<span class="dots">${'●'.repeat(lvl)}${'○'.repeat(MAX_LEVEL - lvl)}</span>`;
     const tip = `${t('b_' + b)}: ${t('bd_' + b)}${why === 'max' ? '' : ' · ' + t('cost', { v: cost })}`;
-    const label = wide ? `${artHtml(b)}<span class="grow"><b>${esc(t('b_' + b))}</b><small>${esc(t('bd_' + b))}</small></span>${dots}<em>${esc(why === 'max' ? '✓' : cost)}</em>` : `${c.icon(B_ICON[b])}${dots}`;
+    const label = wide ? `${artHtml(b)}<span class="grow"><b>${esc(t('b_' + b))}</b><small>${esc(t('bd_' + b))}</small></span>${dots}<em>${esc(why === 'max' ? '✓' : cost)}</em>` : `${c.icon(B_ICON[b])}${dots}<small>${esc(t('b_' + b))}</small><em>${why === 'max' ? '✓' : why === 'tech' ? esc(t('bb_needs')) : `${c.icon('Coins')}${esc(cost)}`}</em>`; // Name und Preis nur am Handy, dort gibt es keinen Hinweis beim Darüberfahren
     return cmdBtn(c, label, { t: 'city', city: i, b }, why ? t('bb_' + why) : '', tip, (wide ? 'bwide' : 'bchip') + (x.job?.b === b ? ' busy' : ''));
   }).join('');
 }
