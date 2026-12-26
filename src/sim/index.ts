@@ -95,6 +95,7 @@ export * from './coin';
 export * from './veil';
 export * from './glyph';
 export * from './raft';
+export * from './quiz';
 export * from './flee';
 export * from './cogs';
 export * from './summit';

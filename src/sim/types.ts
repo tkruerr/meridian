@@ -469,6 +469,7 @@ export type GameEvent =
   | { type: 'tvduel'; how: 'start' | 'done'; n?: number }
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
   | { type: 'cogs'; how: 'start' | 'done'; tech: string; n?: number }
+  | { type: 'quiz'; how: 'start' | 'done'; n?: number }
   | { type: 'flee'; n: number }
   | { type: 'raft'; how: 'start' | 'done'; n?: number }
   | { type: 'glyph'; how: 'start' | 'done'; n?: number }
@@ -648,6 +649,9 @@ export interface Saga {
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
+/** Eine Frage der Schulklasse: Es geht um Land c, picks sind die drei Antworten, ok die Stelle der richtigen (quiz.ts) */
+export interface QuizAsk { kind: 'flag' | 'shape' | 'city' | 'near' | 'size' | 'rich'; c: number; picks: number[]; ok: number }
+export interface QuizJob { until: number; asks: QuizAsk[]; picks: number[] }
 /** Flucht bei Nacht: Etappe, Feld, Züge in der Etappe und insgesamt, wie oft erwischt (flee.ts) */
 export interface FleeJob { until: number; seed: number; stage: number; at: number; step: number; moves: number; caught: number }
 /** Der Zoo zieht um: Besetzung, Ufer von Räuber, Pflanzenfresser, Futter und Boot, Fahrten, Missgeschicke (raft.ts) */
@@ -845,6 +849,7 @@ export interface GameState {
   feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
   boat?: BoatJob; boatNext?: number; // Hochwasser (boat.ts)
   cogs?: CogJob; cogsNext?: number; // Erfinderwerkstatt (cogs.ts)
+  quiz?: QuizJob; quizNext?: number; // Die Schulklasse (quiz.ts)
   flee?: FleeJob; // Flucht bei Nacht (flee.ts)
   raft?: RaftJob; raftNext?: number; // Der Zoo zieht um (raft.ts)
   glyph?: GlyphJob; glyphNext?: number; // Die alte Inschrift (glyph.ts)
