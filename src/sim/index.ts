@@ -86,6 +86,7 @@ export * from './balloon';
 export * from './crane';
 export * from './train';
 export * from './boat';
+export * from './dog';
 export * from './cogs';
 export * from './summit';
 export * from './vassal';
