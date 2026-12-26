@@ -958,6 +958,9 @@ body:has(.sound:not([hidden])) .bulletin{visibility:hidden}
 .top .stat>small{grid-column:2/-1;grid-row:2;font-size:11.5px;line-height:1.1;color:var(--dim)}.top .stat:has(>small)>svg.i{grid-row:1/span 2;align-self:center;width:18px;height:18px}
 .top .tools .ask,.top .tools .ask[aria-pressed=true]{color:var(--gold-2)}
 @media (max-width:640px){.dock button{gap:1px;min-width:41px}.dock button span{font-size:10.5px}.dock .dot{right:7px;top:4px}.top .stat>small{font-size:11px}}
+/* Handy: Jeder Knopf so breit wie sein Wort, damit alle neun auch auf schmalen Geräten ganz zu sehen sind. */
+@media (max-width:640px){.dock button{flex:1 1 auto;width:auto;min-width:0;padding-left:2px;padding-right:2px}}
+@media (max-width:350px){.dock button span{font-size:10px}.dock button{padding-left:1px;padding-right:1px}.top .stats{gap:0}.top .stat{padding:2px 4px;gap:0 4px;font-size:14px}.top .stat i{font-size:12px}}
 /* Niedrige Fenster: Für Beschriftungen ist kein Platz */
 @media (max-height:600px) and (min-width:641px){:root{--dock:52px}.dock button{min-height:34px}.dock button span,.top .stat>small{display:none}.dock .dot{right:9px}}
 .coach{flex:none;padding:14px;background:linear-gradient(160deg,#1d3049,var(--navy-1) 60%);border:1px solid var(--gold);border-radius:4px;box-shadow:var(--shadow)}.coach.new{animation:coachin .3s cubic-bezier(.2,.8,.3,1)}@keyframes coachin{from{transform:translateY(-10px)}}
