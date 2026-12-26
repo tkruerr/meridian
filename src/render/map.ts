@@ -18,7 +18,7 @@ import { CloudLayer } from './clouds';
 import { drawShower, flashes, showers, SKIES } from './weather';
 import { drawScar, scarAlpha, type Scar } from './scars';
 import { FROM, bridges, drawRivers, riverLines, type River } from './rivers';
-import { drawTroops, wayOf } from './troops';
+import { Crowd, drawTroops, wayOf } from './troops';
 import { RIVER_NAMES } from '../data/rivers';
 import { LAKE_NAMES } from '../data/lakes';
 import { crossings, drawLakes, frozen, inLake, lakeShapes, nightAt, type Lake } from './lakes';
@@ -1107,6 +1107,11 @@ export class MapView {
     let badge = 0;
     const spots: number[] = [];
     const marches = new Set<string>(); // gleicher Weg: nur ein Pfeil
+    const crowd = new Crowd();
+    if (scale > 2.4 && !this.low) for (const a of s.armies) {
+      const [x, y] = armySpot(s, a, scale);
+      if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) crowd.plate(x, y, armyRadius(a.strength, scale));
+    }
     for (const a of s.armies) {
       const [x, y] = armySpot(s, a, scale);
       const close = a.owner === s.player || a.battle || (s.player >= 0 && !!s.warMatrix[s.player * s.countries.length + a.owner]);
@@ -1122,7 +1127,7 @@ export class MapView {
         const to = a.next >= 0 ? a.next : a.cell, foe = a.battle ? s.armies.find((b) => b.battle && b.owner !== a.owner && Math.abs((b.cell % W) - (a.cell % W)) < 2 && Math.abs(Math.floor(b.cell / W) - Math.floor(a.cell / W)) < 2) : undefined;
         const face = ((foe ? foe.cell : to) % W) < a.cell % W ? -1 : 1;
         if (a.rest && a.kind !== 'fleet') camp(g, x, y + r * 1.5, r, tint(s.countries[a.owner].color, 0.78));
-        else drawTroops(g, a, x, y + r * 0.95, r, (0.7 + scale * 0.22 + Math.max(0, scale - 3) * 0.1) / scale, tint(s.countries[a.owner].color, 0.78), ARMY_SIZE, face, !!foe, wayOf(a, (c) => !s.terrain[c] || this.onLake(s, (c % W) + 0.5, Math.floor(c / W) + 0.5)), a.kind === 'fleet' && a.next < 0 ? seaSide(s.terrain, a.cell, W) : 1);
+        else drawTroops(g, a, x, y + r * 0.95, r, (0.7 + scale * 0.22 + Math.max(0, scale - 3) * 0.1) / scale, tint(s.countries[a.owner].color, 0.78), ARMY_SIZE, face, !!foe, wayOf(a, (c) => !s.terrain[c] || this.onLake(s, (c % W) + 0.5, Math.floor(c / W) + 0.5)), a.kind === 'fleet' && a.next < 0 ? seaSide(s.terrain, a.cell, W) : 1, (fx, fy, half) => crowd.take(fx, fy, half, x, y));
       }
       unitCounter(g, a, x, y, r, s.countries[a.owner].color, mine, alpha, r * scale);
       // Kaserne: ein Zelt sitzt auf dem Schild
