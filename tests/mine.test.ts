@@ -69,7 +69,7 @@ it('Wird Eisen weltweit knapp, erschließen andere Länder mehr, aber nie beim S
   const { s, p } = start(0), count = () => s.deposits!.filter(([r]) => r === 2).length, mine = s.deposits!.filter(([, c]) => s.owner[c] === p).length, before = count();
   const drain = () => { for (const c of s.countries) if (c.id !== p) s.stats[c.id].dem![2] = 99; };
   s.day = MINE_EVERY + 20; drain(); mineStep(s);
-  expect(count()).toBe(before + 1);
+  expect(count()).toBeGreaterThan(before); // je mehr Länder Mangel leiden, desto mehr Vorkommen auf einmal
   for (let i = 0; i < 200; i++) { drain(); mineStep(s); }
   const per = new Map<number, number>();
   for (const [r, c] of s.deposits!) if (r === 2) per.set(c, (per.get(c) ?? 0) + 1);

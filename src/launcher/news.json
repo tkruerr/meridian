@@ -130,6 +130,19 @@
     }
   },
   {
+    "id": "2026-12-26-nachschub",
+    "date": "2026-12-26",
+    "image": "winter",
+    "title": {
+      "de": "Auch ohne Gold wird gekämpft",
+      "en": "The fight goes on without gold"
+    },
+    "text": {
+      "de": "War die Kasse leer, warteten geschwächte Armeen ewig auf Verstärkung, während der Gegner das Land besetzte. Jetzt legen Armeen, die selbst vorrücken dürfen, in der Not zusammen und kämpfen weiter. Wer lange auf Eisen wartet, findet leichter einen Verkäufer. Und die Spielhilfe erklärt sechs neue Themen: Kriegsplan, Heer ohne Nachschub, Widersacher, fremdes Gold, Durchbrüche und Weltordnung.",
+      "en": "With an empty treasury, weakened armies waited forever for reinforcements while the enemy occupied the land. Now armies that may advance on their own join forces in need and keep fighting. If you have long waited for iron, sellers are easier to find. And the help explains six new topics: war plan, army without supplies, rivals, foreign gold, breakthroughs and world order."
+    }
+  },
+  {
     "id": "2026-12-26-garnison",
     "date": "2026-12-26",
     "image": "shield",
