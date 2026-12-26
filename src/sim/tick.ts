@@ -117,6 +117,7 @@ import { coinStep } from './coin';
 import { veilStep } from './veil';
 import { glyphStep } from './glyph';
 import { raftStep } from './raft';
+import { fleeStep } from './flee';
 import { cogStep } from './cogs';
 import { landStep } from './lander';
 import { duelStep } from './tvduel';
@@ -226,7 +227,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   factionStep(s); yield;
   voteStep(s); duelStep(s); yield;
   eraStep(s); yield;
-  exileStep(s); yield;
+  exileStep(s); fleeStep(s); yield;
   ambitionStep(s); yield;
   nationStep(s); yield;
   crisisStep(s); yield;

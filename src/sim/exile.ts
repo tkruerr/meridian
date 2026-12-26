@@ -6,6 +6,7 @@ import { ARMY_SIZE } from './balance';
 import { relation } from './diplomacy';
 import { stability } from './mods';
 import { garrison, revolt } from './revolt';
+import { openFlee } from './flee';
 import { enemiesOf, lacks } from './state';
 import { NONE as NO_ONE, type ExileAct, type GameState } from './types';
 
@@ -46,6 +47,7 @@ export function startExile(s: GameState): boolean {
   s.exiles = (s.exiles ?? 0) + 1;
   s.guests = { seen: [], due: [], ...s.guests, next: s.day + 25 }; // bald klopft jemand aus der Heimat (audience.ts)
   s.countries[p].treasury = Math.max(base * 10, s.countries[p].treasury);
+  openFlee(s);
   s.events.push({ type: 'exile', what: 'start', by: exileHost(s) });
   return true;
 }

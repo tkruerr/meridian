@@ -3,6 +3,7 @@
 import { EXILE_ACTS, EXILE_ARMS, EXILE_DAYS, EXILE_RISE, enemiesOf, exileBlock, exileCost, exileHost, occupier, occupierTroops, risingArmies, supportTrend, type Command, type ExileAct } from '../sim';
 import { planHtml, topicHtml } from './art';
 import { flagHtml } from './flags';
+import { fleeButton } from './flee';
 import { t } from './i18n';
 import type { WinCtx } from './windows';
 
@@ -21,7 +22,7 @@ export function exileHtml(c: WinCtx): string {
   return `<div class="exhead">${topicHtml('government')}<h2>${flagHtml(s.countries[s.player], 'big')}${esc(t('exile'))}</h2></div><p>${esc(t('xIntro', { host: host >= 0 ? c.name(host) : '?', date: c.fdate(e.from + EXILE_DAYS) }))}</p>
     <b>${esc(t('xSupport', { n: Math.round(e.support), v: signed(trend.value) }))}</b><span class="bar goalbar ${e.support >= EXILE_RISE ? 'ok' : ''}" style="--at:${EXILE_RISE}%"><i style="width:${Math.round(e.support)}%"></i></span>
     <p>${trend.parts.map((p) => `<span class="fx ${p.v > 0 ? 'good' : 'bad'}">${esc(t('xp_' + p.key))} ${signed(p.v)}</span>`).join(' ')}</p>
-    <div class="row exacts">${acts}</div>${wait}
+    ${fleeButton(c)}<div class="row exacts">${acts}</div>${wait}
     <button class="war" data-cmd="${cmd({ t: 'exile', act: 'rise' })}" ${why ? 'disabled' : ''}>${c.icon('Swords')}${esc(t('xRise', { n: risingArmies(s) }))}</button><p class="hint">${esc(why ? t('xb_' + why, { n: EXILE_RISE, date: '' }) : t('xRiseHint'))}</p>
     <dl><dt>${esc(t('xFoe'))}</dt><dd>${foe.id >= 0 ? flagHtml(s.countries[foe.id]) + ' ' + esc(c.name(foe.id)) : '?'}</dd><dt>${esc(t('xTroops'))}</dt><dd>${fmt(occupierTroops(s))}</dd><dt>${esc(t('xWars'))}</dt><dd>${wars}</dd><dt>${esc(t('xGold'))}</dt><dd>${fmt(s.countries[s.player].treasury)}</dd></dl>
     <button data-cmd="${cmd({ t: 'exile', act: 'quit' })}">${esc(t('xQuit'))}</button>`;
