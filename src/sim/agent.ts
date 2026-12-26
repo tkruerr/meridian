@@ -13,6 +13,8 @@ export const TURN_POWER: Record<SpyTurn, number> = { safe: 0.5, stay: 1, deep: 1
 export const TURN_ODDS: Record<SpyTurn, number> = { safe: 0.35, stay: 0, deep: -0.18 };
 export const CAUGHT_DAYS = 40, RANSOM_DAYS = 18, RANSOM_REL = 12, FREE_REL = -15, FREE_WIN = 6, FREE_LOSE = -6;
 
+export const SAFE_NUM = 12, SAFE_TRIES = 4, SAFE_GAIN = [0.25, 0.2, 0.15, 0.1], SAFE_LOUD = -0.08;
+
 function hash(a: number, b: number): number {
   let h = Math.imul(a + 0x51ed, 0x9e3779b1) ^ Math.imul(b + 0x2f6b, 0x85ebca77);
   h = Math.imul(h ^ (h >>> 15), 0xc2b2ae3d);
@@ -24,16 +26,31 @@ function recruit(s: GameState, n: number): void {
   s.agent = { name: names[hash(s.player * 31 + n, 9) % names.length], xp: 0, n };
 }
 export const agentBonus = (s: GameState, c: number): number => (c === s.player && s.agent && !s.agent.caught ? AGENT_XP * Math.min(AGENT_MAX, s.agent.xp) : 0);
-export const missionOdds = (s: GameState): number => TURN_ODDS[s.agent?.turn ?? 'stay'];
+// ---------- Der Tresor: Vor der Antwort darf der Spieler eine Zahl von 1 bis 12 suchen; das Schloss verrät nach jedem Dreh, ob sie höher oder tiefer liegt ----------
+export const safeCode = (s: GameState): number => 1 + (hash(s.agent!.ask! + s.agent!.n * 17, s.player + 5) % SAFE_NUM);
+export function safeState(s: GameState): { tries: readonly number[]; done: '' | 'open' | 'loud'; lo: number; hi: number } {
+  const a = s.agent, tries = a?.safe ?? [], code = a?.code ?? 0, lo = Math.max(1, ...tries.filter((n) => n < code).map((n) => n + 1)), hi = Math.min(SAFE_NUM, ...tries.filter((n) => n > code).map((n) => n - 1));
+  return { tries, lo, hi, done: tries.length && tries.at(-1) === code ? 'open' : tries.length >= SAFE_TRIES ? 'loud' : '' };
+}
+export const safeGain = (s: GameState): number => { const x = safeState(s); return x.done === 'open' ? SAFE_GAIN[x.tries.length - 1] : x.done ? SAFE_LOUD : 0; };
+export const safeOpen = (s: GameState): boolean => turnOpen(s) && !safeState(s).done;
+export function turnSafe(s: GameState, n: number): boolean {
+  const x = safeState(s);
+  if (!safeOpen(s) || !Number.isInteger(n) || n < x.lo || n > x.hi) return false;
+  const a = s.agent!; a.code ??= safeCode(s);
+  (a.safe ??= []).push(n);
+  return true;
+}
+export const missionOdds = (s: GameState): number => TURN_ODDS[s.agent?.turn ?? 'stay'] + safeGain(s);
 export const missionPower = (s: GameState): number => TURN_POWER[s.agent?.turn ?? 'stay'];
 export function missionStart(s: GameState): void {
   if (!s.agent) recruit(s, 0);
-  delete s.agent!.turn; delete s.agent!.ask;
+  delete s.agent!.turn; delete s.agent!.ask; delete s.agent!.safe; delete s.agent!.code;
 }
 export function missionEnd(s: GameState, ok: boolean, by: number): void {
   const a = s.agent;
   if (!a) return;
-  delete a.ask; delete a.turn;
+  delete a.ask; delete a.turn; delete a.safe; delete a.code;
   if (a.caught) return; // der Auftrag lief über Ersatz, während er in Haft sitzt
   if (ok) { a.xp++; return; }
   a.caught = { by, until: s.day + CAUGHT_DAYS };

@@ -133,7 +133,7 @@ import { moleAsk, moleBlame, moleSkip } from './mole';
 import { speechCalm, speechSay, speechSkip } from './speech';
 import { summitAsk, summitInvite, summitLeave, summitSay, summitSlip } from './summit';
 import { settleClash } from './clash';
-import { setTurn, settleCaught } from './agent';
+import { setTurn, settleCaught, turnSafe } from './agent';
 import { fire, hire, settleAffair } from './cabinet';
 import { setStance, startOp } from './front';
 import { chooseAmbition } from './ambition';
@@ -257,6 +257,7 @@ export type Command =
   | { t: 'rule'; target: number; id: VassalRule }
   | { t: 'chance'; opt: 0 | 1 | -1 }
   | { t: 'spyTurn'; turn: SpyTurn }
+  | { t: 'safe'; n: number }
   | { t: 'caught'; act: CaughtAct }
   | { t: 'fleetJob'; ids: number[]; job: FleetJob | '' }
   | { t: 'stance'; ids: number[]; stance: Stance | '' }
@@ -445,6 +446,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'drill': return who === s.player && startDrill(s, cmd.id);
     case 'rule': return who === s.player && setRule(s, cmd.target, cmd.id);
     case 'chance': return who === s.player && takeChance(s, cmd.opt);
+    case 'safe': return who === s.player && turnSafe(s, cmd.n);
     case 'spyTurn': return who === s.player && setTurn(s, cmd.turn);
     case 'caught': return who === s.player && settleCaught(s, cmd.act);
     case 'fleetJob': {
