@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-ostereier",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Ostereier im Palastgarten",
+      "en": "Easter eggs in the palace garden"
+    },
+    "text": {
+      "de": "Jedes Jahr zu Ostern stehen jetzt die Kinder deiner Hauptstadt im Garten und suchen vier versteckte Eier. Ist ein Versteck leer, verrät dir eine Zahl, wie viele Schritte es bis zum nächsten Ei sind. Außerdem öffnet sich das Fenster „Handel“ schneller.",
+      "en": "Every year at Easter the children of your capital now hunt for four hidden eggs in the garden. If a hiding place is empty, a number tells you how many steps it is to the nearest egg. The trade window also opens faster now."
+    }
+  },
+  {
     "id": "2026-12-26-eisstock",
     "date": "2026-12-26",
     "image": "winter",

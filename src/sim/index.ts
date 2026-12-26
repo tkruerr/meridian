@@ -101,6 +101,7 @@ export * from './floe';
 export * from './still';
 export * from './span';
 export * from './curl';
+export * from './egg';
 export * from './flee';
 export * from './cogs';
 export * from './summit';

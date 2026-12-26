@@ -79,6 +79,8 @@ import { stillSpot, type StillShot } from './still';
 import { SPAN_ROUNDS, SPAN_STAB, spanFill, spanOpen, spanRiver, spanScore } from '../sim/span';
 import { spanSpot, type SpanShot } from './span';
 import { CURL_N, CURL_ROUNDS, CURL_STAB, CURL_STONES, curlOpen, curlPull, curlRound, curlScore, curlSum, curlTurn } from '../sim/curl';
+import { EGG_H, EGG_MISS, EGG_N, EGG_STAB, EGG_W, eggGrade, eggLeft, eggMiss, eggNear, eggOpen } from '../sim/egg';
+import { eggSpot, type EggShot } from './egg';
 import { CURL_SLIDE, curlSpot, type CurlShot } from './curl';
 import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, type FleeAct } from '../sim/flee';
 import { fleeSpot } from './flee';
@@ -1130,6 +1132,28 @@ export const coupFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   const was = s.junta; o.run({ t: 'coup', act: how }); const lost = s.junta !== undefined && s.junta !== was;
   if (how !== 'deal') { const text = t('pun_' + how); yield { shot: pic(how), chap, text, ms: long(text) + 900, sound: how === 'radio' ? 'flash' : 'jet' }; const turn = t(`pun_${how}_${lost ? 'bad' : 'ok'}`); yield { shot: how === 'guard' ? { k: 'palace', what: 'guard', color, turn: lost ? 'bad' : 'ok' } : pic(lost ? 'radio' : 'crowd'), chap, text: turn, ms: long(turn), sound: lost ? 'alarm' : 'cheer' }; }
   yield* coupEnd(o, how === 'deal' ? 'deal' : lost ? 'lost' : 'won');
+})(), true);
+
+// ---------- Ostereier suchen ----------
+export const eggFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.egg; if (!x || !eggOpen(s)) return;
+  const chap = t('os_place', { date: o.date() }), on = () => s.egg === x && eggOpen(s), shot = (what: EggShot['what'], more: Partial<EggShot> = {}): Shot => ({ k: 'egg', what, seed: x.seed, tried: [...x.tried], ...more });
+  if (!x.tried.length) {
+    let go = false;
+    yield { shot: shot('gate'), chap, text: t('os_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Search', label: t('os_go'), sub: t('os_go_s', { a: EGG_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('os_no'), go: () => o.run({ t: 'egg', cell: -1 }) }] };
+    if (!go) return;
+  }
+  let text = t('os_ask'), sound: Beat['sound'], dug = false;
+  while (on()) {
+    let cell = -1; const left = eggLeft(x.seed, x.tried).length;
+    yield { shot: shot('hunt', { ask: true, fresh: dug }), chap: `${chap}, ${t('os_part', { n: EGG_N - left, m: EGG_N })}`, text, sound, hint: x.tried.length < 2 ? { face: castHtml('emil'), text: t('os_tip') } : undefined, picks: Array.from({ length: EGG_W * EGG_H }, (_, i) => i).filter((i) => !x.tried.includes(i)).map((i): Pick => ({ icon: '', bare: true, spot: eggSpot(i), label: t('os_cell', { x: (i % EGG_W) + 1, y: Math.floor(i / EGG_W) + 1 }), go: () => { cell = i; } })) };
+    if (cell < 0 || !on()) return;
+    o.run({ t: 'egg', cell }); dug = true; const rest = eggLeft(x.seed, x.tried).length; if (!rest) break;
+    if (rest < left) { text = t(rest === 1 ? 'os_got1' : 'os_got', { n: rest }); sound = 'cheer'; } else { const n = eggNear(x.seed, x.tried, cell); text = t(n > 3 ? 'os_cold' : 'os_h' + n, { n }); sound = n < 2 ? 'note3' : n < 4 ? 'note2' : 'note0'; }
+  }
+  if (s.egg === x) return; const miss = eggMiss(x.seed, x.tried), n = eggGrade(miss), all = !eggLeft(x.seed, x.tried).length; if (!all && miss < EGG_MISS) return;
+  yield { shot: shot('hunt', { fresh: true }), chap, text: t(all ? 'os_all' : 'os_kids'), sound: 'cheer', ms: 3600 };
+  yield { shot: shot('end', { n }), chap, title: t('os_sum'), text: t('os_r' + n, { a: EGG_STAB[n] }), hint: { face: '', text: t(miss === 1 ? 'os_miss1' : 'os_miss', { n: miss }) }, sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Eisstockschießen ----------
