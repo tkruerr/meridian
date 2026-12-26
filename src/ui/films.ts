@@ -62,6 +62,8 @@ import { SWEEP_CELLS, SWEEP_ROUNDS, SWEEP_STAB, SWEEP_TRIES, sweepLeft, sweepOpe
 import { sweepSpot, type SweepShot } from './sweep';
 import { COIN_BAGS, COIN_STAB, COIN_WEIGHS, coinFake, coinLeft, coinOpen } from '../sim/coin';
 import { coinSpot, type CoinShot } from './coin';
+import { VEIL_ROUNDS, VEIL_STAB, veilLand, veilNets, veilOpen } from '../sim/veil';
+import { veilSpot } from './veil';
 import { COG_N, COG_R, COG_STAB, cogOpen, cogOrder, cogPay, cogStars } from '../sim/cogs';
 import { cogSpot, type CogShot } from './cogs';
 import { KEEP_IDS, KEEP_STAB } from '../sim/vitrine';
@@ -1076,6 +1078,28 @@ export const questFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   if (x.at < QUEST_STOPS) return;
   const n = questStars(x.faults);
   yield { shot: { k: 'quest', what: 'end', shape: [], wide: 1, at: QUEST_STOPS, n }, chap: t('qst_beach'), title: t('qst_sum'), text: t('qst_r' + n, { a: QUEST_STAB[n], g: o.fmt(questGold(s, n)) }), sound: 'triumph' };
+})(), true);
+
+// ---------- Tarnnetze ----------
+export const veilFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.veil; if (!x || !veilOpen(s)) return;
+  const chap = t('vl_place', { date: o.date() }), on = () => s.veil === x && veilOpen(s);
+  if (!x.picks.length) {
+    let go = false;
+    yield { shot: { k: 'veil', what: 'field', land: veilLand(x.seed, 0), car: 0 }, chap, text: t('vl_in', { c: o.name(x.foe) }), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Eye', label: t('vl_go'), sub: t('vl_go_s', { a: VEIL_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('vl_no'), go: () => o.run({ t: 'veil', pick: -1 }) }] };
+    if (!go) return;
+  }
+  let first = true;
+  while (on()) {
+    const i = x.picks.length, land = veilLand(x.seed, i), { nets, ok } = veilNets(x.seed, i), part = `${chap}, ${t('vl_part', { n: i + 1, m: VEIL_ROUNDS })}`; let pick = -1;
+    yield { shot: { k: 'veil', what: 'field', land, car: i, nets }, chap: part, text: t('vl_car' + i), hint: first ? { face: castHtml('otto'), text: t('vl_tip') } : undefined, picks: nets.map((_, k): Pick => ({ icon: '', bare: true, spot: veilSpot(k), label: t('vl_net', { n: k + 1 }), go: () => { pick = k; } })) };
+    if (pick < 0 || !on()) return;
+    first = false; const good = pick === ok; o.run({ t: 'veil', pick });
+    yield { shot: { k: 'veil', what: 'field', land, car: i, on: nets[pick], ok: good }, chap: part, text: t(good ? 'vl_ok' + i : nets[pick].shape === nets[ok].shape ? 'vl_col' : 'vl_shape'), sound: 'jet', ms: good ? 4800 : 5400 };
+  }
+  if (x.picks.length < VEIL_ROUNDS) return;
+  const n = x.picks.filter((v, i) => v === veilNets(x.seed, i).ok).length;
+  yield { shot: { k: 'veil', what: 'end', land: 0, car: 0, n }, chap: t('vl_camp'), title: t('vl_sum', { n, m: VEIL_ROUNDS }), text: t('vl_r' + n, { a: VEIL_STAB[n] }), sound: n > 1 ? 'triumph' : n ? 'cheer' : 'loss' };
 })(), true);
 
 // ---------- Falschgeld ----------
