@@ -9,6 +9,7 @@ import { addRelation, addThreat } from './diplomacy';
 import { cellDistance, neighbor } from './grid';
 import { mods } from './mods';
 import { addStab } from './realm';
+import { salvoHold } from './salvo';
 import { rand } from './rng';
 import { atWar } from './state';
 import { hasTech } from './tech';
@@ -71,6 +72,37 @@ export function strikeVictim(s: GameState, c: number, cell: number): number {
   return -1;
 }
 
+export const MISSILE_FORCE = 0.2;
+/** Einschlag mit Wirkung `force`: Truppen, Städte und Kasse. Liefert die Verluste. raze: beschädigt auch Städte. */
+export function strikeHit(s: GameState, c: number, v: number, k: StrikeKind, cell: number, force: number, raze = true): number {
+  const y = s.countries[v], r = k === 'nuke' ? NUKE_RADIUS : 1;
+  let lost = 0;
+  for (const a of s.armies) {
+    if (!atWar(s, c, a.owner) || cellDistance(a.cell, cell, s.W) >= r + 1) continue;
+    const d = a.strength * force;
+    a.strength -= d; lost += d;
+    a.morale = Math.max(0, a.morale - (k === 'nuke' ? 0.8 : 0.15));
+  }
+  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    const i = neighbor(cell, dx, dy, s.W, s.H);
+    if (i < 0 || s.terrain[i] === 0) continue;
+    const city = cityAt(s, i), o = s.owner[i];
+    const hit = o === v || (o !== NONE && atWar(s, c, o));
+    if (!hit && k !== 'nuke') continue;
+    if (city >= 0 && raze) {
+      if (k === 'nuke') { s.cities![city].b = {}; delete s.cities![city].job; }
+      else if (k === 'missile' || rand(s) < force * 2) damageCity(s.cities![city]);
+    }
+    if (k === 'nuke') { s.pop[i] *= 0.4; s.cellIncome[i] *= 0.3; }
+  }
+  if (k !== 'nuke' && s.owner[cell] === v) y.treasury -= Math.max(0, Math.min(y.treasury * 0.1, s.stats[v].income * 4));
+  s.armies = s.armies.filter((a) => {
+    if (a.strength >= MIN_ARMY) return true;
+    s.events.push({ type: 'armyDestroyed', owner: a.owner, armyId: a.id });
+    return false;
+  });
+  return lost;
+}
 export function strike(s: GameState, c: number, k: StrikeKind, cell: number): boolean {
   if (strikeBlock(s, c, k, cell) !== '') return false;
   const x = s.countries[c], v = strikeVictim(s, c, cell), y = s.countries[v];
@@ -86,37 +118,11 @@ export function strike(s: GameState, c: number, k: StrikeKind, cell: number): bo
   } else {
     if (k === 'missile') x.missiles = x.missiles! - 1; else x.nukes = x.nukes! - 1;
     x.msReady = s.day + (k === 'missile' ? MISSILE_COOLDOWN : 30);
+    if (k === 'missile' && salvoHold(s, c, v, cell)) { heatUp(s, 8); return true; } // der Spieler wehrt selbst ab (salvo.ts)
     shot = rand(s) < Math.min(0.8, mods(s, v).shield);
-    force = shot ? 0 : k === 'missile' ? 0.2 : 0.85;
+    force = shot ? 0 : k === 'missile' ? MISSILE_FORCE : 0.85;
   }
-  const r = k === 'nuke' ? NUKE_RADIUS : 1;
-  let lost = 0;
-  if (force > 0) {
-    for (const a of s.armies) {
-      if (!atWar(s, c, a.owner) || cellDistance(a.cell, cell, s.W) >= r + 1) continue;
-      const d = a.strength * force;
-      a.strength -= d; lost += d;
-      a.morale = Math.max(0, a.morale - (k === 'nuke' ? 0.8 : 0.15));
-    }
-    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
-      const i = neighbor(cell, dx, dy, s.W, s.H);
-      if (i < 0 || s.terrain[i] === 0) continue;
-      const city = cityAt(s, i), o = s.owner[i];
-      const hit = o === v || (o !== NONE && atWar(s, c, o));
-      if (!hit && k !== 'nuke') continue;
-      if (city >= 0) {
-        if (k === 'nuke') { s.cities![city].b = {}; delete s.cities![city].job; }
-        else if (k === 'missile' || rand(s) < force * 2) damageCity(s.cities![city]);
-      }
-      if (k === 'nuke') { s.pop[i] *= 0.4; s.cellIncome[i] *= 0.3; }
-    }
-    if (k !== 'nuke' && s.owner[cell] === v) y.treasury -= Math.max(0, Math.min(y.treasury * 0.1, s.stats[v].income * 4));
-    s.armies = s.armies.filter((a) => {
-      if (a.strength >= MIN_ARMY) return true;
-      s.events.push({ type: 'armyDestroyed', owner: a.owner, armyId: a.id });
-      return false;
-    });
-  }
+  const lost = force > 0 ? strikeHit(s, c, v, k, cell, force) : 0;
   if (c === s.player) bump(s, k);
   heatUp(s, k === 'nuke' ? 40 : k === 'missile' ? 8 : 2);
   s.events.push({ type: 'strike', kind: k, by: c, on: v, cell, lost: Math.round(lost), shot });

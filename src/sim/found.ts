@@ -5,6 +5,7 @@ import { cityAt, MAX_LEVEL } from './cities';
 import { bump } from './counters';
 import { cellDistance, neighbor } from './grid';
 import { addStab } from './realm';
+import { openTown } from './town';
 import { enemiesOf } from './state';
 import type { BuildingId, City, CityCharter, GameState, SiteKind } from './types';
 
@@ -71,6 +72,7 @@ export function foundCity(s: GameState, kind: SiteKind): boolean {
   s.founded = (s.founded ?? 0) + 1;
   s.foundNext = s.day + FOUND_GAP;
   s.events.push({ type: 'found', how: 'new', city: s.cities.length - 1 });
+  openTown(s, s.cities.length - 1);
   return true;
 }
 export function charter(s: GameState, i: number, id: CityCharter): boolean {

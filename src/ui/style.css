@@ -458,7 +458,7 @@ body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
 @media (max-width:640px){.cityview{height:104px;aspect-ratio:auto}}
 
 /* Bildnisse der Generäle */
-.crestrow{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}.crestrow b{display:block}.crest{flex:none;width:66px;height:44px;border-radius:2px;box-shadow:0 0 0 1px var(--gold)}
+.crestrow{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}.crestrow b{display:block}.townmap{flex:none;width:132px;border-radius:3px;box-shadow:0 0 0 1px var(--gold)}.crest{flex:none;width:66px;height:44px;border-radius:2px;box-shadow:0 0 0 1px var(--gold)}
 .portrait{flex:none;width:56px;height:56px;border-radius:2px;display:block;box-shadow:0 0 0 1px var(--gold)}.seat{flex:none;width:56px;height:56px;box-sizing:border-box;border:1px dashed rgba(230,185,63,.55);border-radius:2px;display:grid;place-items:center;color:var(--gold);background:radial-gradient(circle at 50% 35%,rgba(230,185,63,.14),transparent 70%)}.seat svg.i{width:24px;height:24px;margin:0}
 .bar.quarters{position:relative}.bar.quarters::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 3px),var(--navy-1) calc(25% - 3px) 25%)}
 .why .flag{vertical-align:middle}

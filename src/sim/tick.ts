@@ -95,6 +95,8 @@ import { bandStep } from './band';
 import { fakeStep } from './fake';
 import { ratStep } from './rat';
 import { lionStep } from './lion';
+import { townStep } from './town';
+import { salvoStep } from './salvo';
 import { museumStep } from './museum';
 import { crestStep } from './crest';
 import { photoStep } from './photo';
@@ -233,7 +235,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   jointStep(s); goldenStep(s); yield;
   musterStep(s); yield;
   wedgeStep(s); yield;
-  convoyStep(s); cipherStep(s); kickStep(s); feastStep(s); outageStep(s); blazeStep(s); bandStep(s); fakeStep(s); ratStep(s); lionStep(s); airStep(s); craneStep(s); photoStep(s); crestStep(s); museumStep(s); landStep(s); yield;
+  convoyStep(s); cipherStep(s); kickStep(s); feastStep(s); outageStep(s); blazeStep(s); bandStep(s); fakeStep(s); ratStep(s); lionStep(s); airStep(s); craneStep(s); photoStep(s); crestStep(s); museumStep(s); townStep(s); salvoStep(s); landStep(s); yield;
   captiveStep(s); yield;
   legendStep(s); yield;
   talksStep(s); yield;

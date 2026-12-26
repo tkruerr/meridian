@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-26-raketenabwehr",
+    "date": "2026-12-26",
+    "image": "air",
+    "title": {
+      "de": "Raketenalarm: Schütze deine Stadt",
+      "en": "Missile alert: protect your city"
+    },
+    "text": {
+      "de": "Feuert ein Gegner eine Rakete auf dein Land, übernimmst du den Leitstand. Du siehst nur den Anfang jeder Flugbahn und tippst auf das Viertel, über dem du sie abfangen willst. Triffst du alle drei, bleibt deine Stadt heil.",
+      "en": "When an enemy fires a missile at your country, you take over the control room. You only see the start of each flight path and tap the district above which you want to intercept it. Catch all three and your city stays unharmed."
+    }
+  },
+  {
+    "id": "2026-12-26-stadtplan",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Plane deine neue Stadt selbst",
+      "en": "Plan your new city yourself"
+    },
+    "text": {
+      "de": "Gründest du eine Stadt, zeichnest du jetzt auch ihren Kern: Wohnhäuser an den Park, der Markt zum Bahnhof, die Fabrik bitte nicht neben die Schule. Ein guter Plan lässt die Stadt schneller wachsen, und er bleibt im Städtefenster zu sehen.",
+      "en": "When you found a city, you now draw its centre, too: homes by the park, the market near the station, and please no factory next to the school. A good plan makes the city grow faster, and you can always see it in the cities window."
+    }
+  },
+  {
     "id": "2026-12-26-kunstschaetze",
     "date": "2026-12-26",
     "image": "winter",

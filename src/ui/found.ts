@@ -5,6 +5,7 @@ import { cellDistance } from '../sim/grid';
 import { topicHtml } from './art';
 import { foundMap } from './fieldmap';
 import { t } from './i18n';
+import { townHtml } from './town';
 import { signed, type WinCtx } from './windows';
 
 const KM = 40, ICON: Record<SiteKind | CityCharter, string> = { mine: 'Factory', port: 'Anchor', heart: 'Landmark', trade: 'Coins', science: 'GraduationCap', fortress: 'Castle' };
@@ -22,7 +23,7 @@ export function foundHtml(c: WinCtx): string {
 /** In der aufgeklappten Stadt: Wachstum, Schwerpunkt und Umzug der Hauptstadt. */
 export function cityExtra(c: WinCtx, i: number): string {
   const { s, esc } = c, x = s.cities![i], p = s.player;
-  let out = '';
+  let out = x.plan ? `<div class="crestrow">${townHtml(x.plan)}<span>${esc(t('twn_ours'))}</span></div>` : '';
   if (isYoung(x)) out += `<p class="hint">${esc(t((s.countries[p].stab ?? 60) < FOUND_STAB ? 'nc_stall' : 'nc_grow', { n: foundStage(x) + 1, m: FOUND_DAYS.length, d: FOUND_DAYS[foundStage(x)] - x.grow!, s: FOUND_STAB }))}</p>`;
   else if (x.grow !== undefined && !x.charter) out += `<p><b>${esc(t('nc_pick'))}</b></p><div class="aims">${CHARTER_IDS.map((id) => `<button data-cmd="${esc(JSON.stringify({ t: 'charter', city: i, id }))}">${c.icon(ICON[id])}<span>${esc(t('nc_c_' + id))}<small>${esc(t(`nc_c_${id}_s`))}</small></span></button>`).join('')}</div>`;
   const why = seatBlock(s, i);

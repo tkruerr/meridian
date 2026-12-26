@@ -157,6 +157,7 @@ export interface City {
   grow?: number; // vom Spieler gegründet: Tage gewachsen (found.ts)
   site?: SiteKind;
   charter?: CityCharter;
+  plan?: number[]; // vom Spieler gezeichneter Stadtkern (town.ts)
 }
 
 export interface Trade {
@@ -464,6 +465,8 @@ export type GameEvent =
   | { type: 'photo'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'crest'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'museum'; how: 'start' | 'done'; foe: number; city: number; n?: number }
+  | { type: 'town'; how: 'start' | 'done'; city: number; n?: number }
+  | { type: 'salvo'; how: 'start' | 'done'; by: number; city: number; n?: number }
   | { type: 'lion'; how: 'start' | 'done'; n?: number }
   | { type: 'rat'; how: 'start' | 'done'; n?: number }
   | { type: 'fake'; how: 'start' | 'done'; n?: number }
@@ -628,6 +631,10 @@ export interface PhotoJob { foe: number; until: number; seed: number; at: number
 export interface CrestJob { foe: number; until: number; seed: number; pick: number[] }
 /** Kunstschätze in einer eroberten Hauptstadt; until erst, wenn gefragt wurde (museum.ts) */
 export interface MuseumJob { city: number; foe: number; from: number; until?: number; seed: number }
+/** Stadtplanung nach der Gründung: Felder mit Bauten, 8 Teich, -1 frei (town.ts) */
+export interface TownJob { city: number; until: number; seed: number; cells: number[] }
+/** Raketenabwehr: Rakete von `by` auf cell, shots: gewählte Viertel (salvo.ts) */
+export interface SalvoJob { by: number; city: number; cell: number; until: number; seed: number; shots: number[] }
 /** Löwe Leo im Stadtpark: Feld, Bäume, Gitter, Gitterzahl des Musterspielers (lion.ts) */
 export interface LionHunt { until: number; at: number; trees: number[]; bars: number[]; par: number; tip?: boolean }
 /** TV-Duell: Nummern der Sticheleien, laufende Runde, was saß (tvduel.ts) */
@@ -779,6 +786,8 @@ export interface GameState {
   photo?: PhotoJob; photoNext?: number; // Friedensfoto nach einem Friedensschluss (photo.ts)
   crest?: CrestJob; crestNext?: number; crests?: Record<number, number[]>; // Bündnisflaggen je Land (crest.ts)
   museum?: MuseumJob; museumNext?: number; // Kunstschätze retten (museum.ts)
+  salvo?: SalvoJob; salvoNext?: number; // Raketenabwehr (salvo.ts)
+  town?: TownJob; // Stadtplanung (town.ts)
   lion?: LionHunt; lionNext?: number; // ausgebüxter Löwe (lion.ts)
   lander?: Lander; // Mondlandung (lander.ts)
   rat?: RatHunt; ratNext?: number; // Spürratte (rat.ts)

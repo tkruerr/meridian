@@ -17,6 +17,8 @@ import { openPhoto } from '../sim/photo';
 import { summitName } from '../sim/summit';
 import { openCrest } from '../sim/crest';
 import { museumOpen, noteMuseum, openMuseum } from '../sim/museum';
+import { openTown, townOpen } from '../sim/town';
+import { openSalvo } from '../sim/salvo';
 import { openLion } from '../sim/lion';
 import { openDuel } from '../sim/tvduel';
 import { openRat } from '../sim/rat';
@@ -32,12 +34,12 @@ import { atWar, enemiesOf } from '../sim/state';
 import type { GameEvent, GameState } from '../sim/types';
 import { make } from './art';
 import type { Beat, Film } from './cinema';
-import { agentFilm, bandFilm, blazeFilm, fakeFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, ratFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, feastFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, outageFilm, plotFilm, type Studio } from './films';
+import { agentFilm, bandFilm, blazeFilm, fakeFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, ratFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, feastFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, outageFilm, plotFilm, type Studio } from './films';
 import { FilmSet, type Shot } from './filmset';
 import { t } from './i18n';
 import type { WinCtx } from './windows';
 
-export const DRILL_IDS = ['kick', 'blaze', 'tvduel', 'photo', 'crest', 'museum', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'outage', 'feast', 'cipher', 'hunt', 'bridge', 'safe', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid'] as const;
+export const DRILL_IDS = ['kick', 'blaze', 'tvduel', 'photo', 'crest', 'museum', 'town', 'salvo', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'outage', 'feast', 'cipher', 'hunt', 'bridge', 'safe', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid'] as const;
 export type DrillId = (typeof DRILL_IDS)[number];
 type Grade = (events: readonly GameEvent[]) => number;
 interface Drill { film: (o: Studio, fresh: boolean) => Film; /** Stellt die Lage her und liefert, wie danach bewertet wird. */ set: (s: GameState, foe: number, n: number) => Grade; pic: (s: GameState) => Shot }
@@ -85,6 +87,14 @@ const DRILLS: Record<DrillId, Drill> = {
   museum: {
     film: museumFilm, pic: (s) => ({ k: 'museum', what: 'look', hearts: [6, 2, 5, 9, 8, 5, 6, 3], pack: 0b1000100, foe: other(s) }),
     set: (s, foe, n) => { const i = Math.max(0, s.cities!.findIndex((c) => s.owner[c.cell] === s.player)); delete s.museumNext; noteMuseum(s, i, foe); s.museum!.seed = n; openMuseum(s); if (!museumOpen(s)) delete s.museum; return (e) => { const x = e.find((q) => q.type === 'museum' && q.how === 'done'); return x?.type === 'museum' ? x.n ?? 0 : 0; }; },
+  },
+  salvo: {
+    film: salvoFilm, pic: () => ({ k: 'salvo', what: 'look', seed: 4, i: 0, state: [0, 0, 0, 0, 0, 0] }),
+    set: (s, foe, n) => { war(s, foe); const i = Math.max(0, s.cities!.findIndex((c) => s.owner[c.cell] === s.player)); openSalvo(s, foe, i, s.cities![i].cell, n); return (e) => { const x = e.find((q) => q.type === 'salvo' && q.how === 'done'); return x?.type === 'salvo' ? x.n ?? 0 : 0; }; },
+  },
+  town: {
+    film: townFilm, pic: () => ({ k: 'town', what: 'built', cells: [0, 1, 0, 8, 0, 2, 3, 4, 5], left: [], last: -1 }),
+    set: (s, _f, n) => { openTown(s, Math.max(0, s.cities!.findIndex((c) => s.owner[c.cell] === s.player)), n); if (!townOpen(s)) delete s.town; return (e) => { const x = e.find((q) => q.type === 'town' && q.how === 'done'); return x?.type === 'town' ? x.n ?? 0 : 0; }; },
   },
   lion: {
     film: lionFilm, pic: () => ({ k: 'lion', what: 'look', x: { at: 31, trees: [2, 11, 15, 25, 38, 43, 48, 56], bars: [22, 33, 41] } }),
@@ -178,7 +188,7 @@ export function practiceFilm(o: Studio, id: DrillId, seed = () => Math.floor(Mat
   let inner: Film, grade: Grade, last: Beat | null = null, over = false, again = false; const events: GameEvent[] = [];
   const start = () => {
     const n = seed(), c = structuredClone(o.s()), p = c.player; events.length = 0; c.day = Math.max(1, c.day) + (n % 300); c.countries[p].treasury = Math.max(1e4, c.countries[p].treasury);
-    for (const k of ['kick', 'photo', 'crest', 'museum', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'blaze', 'outage', 'feast', 'cipher', 'convoy', 'mole', 'plot', 'captives', 'forge', 'beach', 'space', 'polar', 'exile', 'vote'] as const) delete c[k];
+    for (const k of ['kick', 'photo', 'crest', 'museum', 'town', 'salvo', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'blaze', 'outage', 'feast', 'cipher', 'convoy', 'mole', 'plot', 'captives', 'forge', 'beach', 'space', 'polar', 'exile', 'vote'] as const) delete c[k];
     grade = DRILLS[id].set(c, rival(c), n); c.events.length = 0;
     const run = (cmd: Command): void => { applyCommand(c, p, cmd); for (const e of c.events.splice(0)) { events.push(e); noteOutcome(e); } };
     inner = DRILLS[id].film({ ...o, press: undefined, win: undefined, past: undefined, heard: undefined, s: () => c, run }, false);
