@@ -380,23 +380,27 @@ function showTip(k: TipKey, w: WindowId | null = null, pg?: PageId) {
 let logNear = (() => { try { return localStorage.getItem('meridian.near') !== '0'; } catch { return true; } })();
 let nightOn = (() => { try { return localStorage.getItem('meridian.night') !== '0'; } catch { return true; } })(); // Nacht zieht über die Karte
 let colorblind = (() => { try { return localStorage.getItem('meridian.cb') === '1'; } catch { return false; } })();
-const UI_SCALES = [0.9, 1, 1.15, 1.3, 1.5];
+const UI_SCALES = [0.9, 1, 1.15, 1.3, 1.5, 1.75];
 /** Wie oft die Partie etwas fragt: 0 selten, 1 normal, 2 oft. */
 let askRate: 0 | 1 | 2 = (() => { try { const v = Number(localStorage.getItem('meridian.asks') ?? 1); return v === 0 || v === 2 ? v : 1; } catch { return 1; } })();
-let uiScale = (() => { try { const v = Number(localStorage.getItem('meridian.uiScale')); return UI_SCALES.includes(v) ? v : 1; } catch { return 1; } })();
+let uiScale = (() => { try { const v = Number(localStorage.getItem('meridian.uiScale')); return UI_SCALES.includes(v) ? v : 0; } catch { return 0; } })(); // 0: noch nichts gewählt
 /** Größer geht es auf diesem Bildschirm nicht: Sonst passen Karten und ihre Antworten nicht mehr aufs Handy. */
 const uiCap = () => Math.max(1, UI_SCALES.filter((v) => v <= Math.min(innerWidth / (innerWidth <= 640 ? 335 : 900), innerHeight / 340)).pop() ?? 1);
-let uiz = uiScale; // die wirklich benutzte Größe
+/** Ohne eigene Wahl wächst die Bedienung auf großen Bildschirmen mit, sonst wären Schrift und Knöpfe dort winzig. */
+const uiAuto = () => (innerWidth >= 3300 && innerHeight >= 1700 ? 1.75 : innerWidth >= 2400 && innerHeight >= 1200 ? 1.3 : innerWidth >= 1800 && innerHeight >= 1040 ? 1.15 : 1);
+let uiz = uiScale || 1; // die wirklich benutzte Größe
 function applyUiScale() {
   fitTop();
   topH = -1; // neu messen
 }
 /** Vergrößerte Bedienelemente brauchen die zweizeilige Kopfleiste und den flachen Startbildschirm früher, als es das Fenster allein verrät. */
 function fitTop() {
-  uiz = Math.min(uiScale, uiCap());
+  uiz = Math.min(uiScale || uiAuto(), uiCap());
   document.documentElement.style.setProperty('--uiz', String(uiz));
   const c = document.documentElement.classList, wide = innerWidth > 640 && innerHeight > 500;
   c.toggle('tight', wide && innerWidth / uiz <= 1200);
+  c.toggle('mid', wide && innerHeight / uiz <= 900);
+  c.toggle('snug', wide && innerHeight / uiz <= 780);
   c.toggle('low', wide && innerHeight / uiz <= 700);
 }
 addEventListener('resize', fitTop);
