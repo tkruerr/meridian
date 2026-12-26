@@ -1067,6 +1067,7 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 .bchip small,.bchip em{display:none}
 @media (max-width:640px){.chips:has(>.bchip),.row:has(>.bchip){display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.win .bchip{display:grid;grid-template-columns:auto 1fr;gap:2px 7px;align-items:center;justify-items:start;padding:7px 9px;text-align:left}.win .bchip .dots{justify-self:end}.bchip small,.bchip em{display:inline-flex;align-items:center;gap:4px;font-style:normal}.bchip small{grid-column:1/-1;font-size:13px;color:var(--ivory)}.bchip em{grid-column:1/-1;font-size:12.5px;color:var(--gold-2)}.bchip em svg.i{width:12px;height:12px}}
 @media (max-width:640px){.win ul.gallery>li b{font-size:clamp(14px,4.3vw,18px);overflow-wrap:anywhere;hyphens:auto}}
+.reels{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin-bottom:10px}.reels button{display:flex;align-items:center;gap:10px;text-align:left}.reels small{display:block;opacity:.7}
 .genline.guest{align-items:flex-start}.genline.guest .topic{flex:0 0 54px;width:54px;height:54px;object-fit:cover;border-radius:3px;margin:0}
 /* Szenenbild einer Karte: randlos wie die übrigen Kopfbilder */
 .offer>.scene{display:block;flex:none;width:calc(100% + 28px);max-width:none;margin:-12px -14px 4px;height:150px;object-fit:cover;object-position:50% 80%;border:0;border-radius:0}
@@ -1088,3 +1089,13 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 .labs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; margin: 8px 0; }
 .labs button { justify-content: flex-start; text-align: left; white-space: normal; }
 .labs .fx { white-space: normal; }
+
+/* Sprechblase am grauen Knopf: warum geht das nicht? */
+.why{position:fixed;z-index:90;max-width:min(calc(300px*var(--uiz,1)),calc(100vw - 16px));padding:9px 13px;background:var(--ivory,#f4efe3);color:#0c1423;border-radius:3px;font-size:calc(15px*var(--uiz,1));line-height:1.35;box-shadow:0 6px 22px rgba(0,0,0,.45);pointer-events:none;animation:why .16s ease-out}.why[hidden]{display:none}
+.why::after{content:"";position:absolute;left:var(--tip,50%);bottom:-6px;width:12px;height:12px;margin-left:-6px;background:inherit;transform:rotate(45deg)}.why.below::after{bottom:auto;top:-6px}
+@keyframes why{from{opacity:0;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.why{animation:none}}
+
+/* Handy: Meldung macht dem Ansichten-Menü Platz (ihre Uhr steht dabei), die Legende rutscht unter sie */
+@media (max-width:640px){body:has(.modes) .bulletin{visibility:hidden}body:has(.bulletin:not([hidden])) .legend{top:calc(var(--topH,110px) + 64px)}body:has(.bulletin:not([hidden])):not(:has(:is(.offer:not(.fold):not(.aim),.pile,.right>.side))) .legend{top:calc(var(--topH,110px) + 180px)}body:has(.right>.side):has(.bulletin:not([hidden])):not(:has(.offer:not(.fold):not(.aim),.pile)) .legend{top:calc(var(--topH,110px) + 100px)}}
+.sound .row.films{flex-wrap:nowrap}.sound .row.films>button{flex:1 1 auto;padding-left:8px;padding-right:8px;line-height:1.2;white-space:normal}

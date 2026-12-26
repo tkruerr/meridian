@@ -2,6 +2,7 @@
 // Reine Darstellung aus dem Spielstand. Knöpfe tragen ihren Befehl als data-cmd (siehe main.ts).
 
 import { guestsHtml } from './guest';
+import { reelsHtml } from './reels';
 import { labOffer, treeDone } from '../sim';
 import { labHtml } from './lab';
 import { electionHtml } from './election';
@@ -101,7 +102,7 @@ export function fxHtml(fx: Fx, c: WinCtx): string {
   return list.map(([k, v]) => `<span class="fx ${(v > 0) !== LESS_IS_GOOD.has(k) ? 'good' : 'bad'}">${c.esc(fxText({ [k]: v }))}</span>`).join(' ');
 }
 export const cmdBtn = (c: WinCtx, label: string, cmd: Command, why = '', title = '', cls = '', pressed?: boolean): string =>
-  `<button data-cmd="${c.esc(JSON.stringify(cmd))}" ${why ? 'disabled' : ''} class="${cls}" ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} title="${c.esc([why, title].filter(Boolean).join(' · '))}">${label}</button>`;
+  `<button data-cmd="${c.esc(JSON.stringify(cmd))}" ${why ? `disabled data-why="${c.esc(why)}"` : ''} class="${cls}" ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} title="${c.esc([why, title].filter(Boolean).join(' · '))}">${label}</button>`;
 export const bar = (v: number, cls = '') => `<span class="bar ${cls}"><i style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>`;
 export const hint = (c: WinCtx, text: string, cls = '') => `<p class="hint ${cls}">${c.esc(text)}</p>`;
 export const flag = (c: WinCtx, id: number) => flagHtml(c.s.countries[id]);
@@ -243,7 +244,7 @@ function state(c: WinCtx): Paged {
   const top = `<div class="now"><b>${c.icon('Heart')}${esc(t('stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>`;
   const laws = `${budgetHtml(c)}${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}
     <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}${occupationHtml(c)}`;
-  return { top, pages: { rule: hint(c, t('stabHint')) + electionHtml(c) + factionHtml(c, fxText) + cabinetHtml(c) + deputyHtml(c), laws, name: fameHtml(c) + shieldHtml(c) + guestsHtml(c) } };
+  return { top, pages: { rule: hint(c, t('stabHint')) + electionHtml(c) + factionHtml(c, fxText) + cabinetHtml(c) + deputyHtml(c), laws, name: fameHtml(c) + shieldHtml(c) + reelsHtml(c) + guestsHtml(c) } };
 }
 
 // ---------- Militär ----------
@@ -360,7 +361,11 @@ function wonders(c: WinCtx): string {
     const left = mine ? Math.max(0, Math.min(1, 1 - (k.wonder!.done - s.day) / WONDER_DAYS)) : 0;
     return `<li class="${o === p ? 'mine' : mine ? 'now' : ''}">${artHtml(w.id)}${o >= 0 ? flagHtml(s.countries[o]) : ''}<span class="grow"><b>${esc(t('wo_' + w.id))}</b><small>${fxHtml(w.fx, c)}</small>${note ? `<small>${esc(note)}</small>` : ''}</span>${mine ? bar(left) : ''}${right}</li>`;
   }).join('');
-  return `${hint(c, t('wonderHint'))}<ul class="rows gallery">${rows}</ul>`;
+  // Warum sind alle Knöpfe grau? Der Sparstand steht oben, mit der Zeit, die es beim jetzigen Überschuss noch dauert
+  const goal = wonderCost(s, p), left = s.stats[p].income - s.stats[p].upkeep, days = left > 0 ? Math.ceil((goal - k.treasury) / left) : 0;
+  const save = !k.wonder && k.treasury < goal && WONDERS.some((w) => wonderOwner(s, w.id) < 0)
+    ? `<div class="now pic">${artHtml('goldport')}<b>${esc(t('wonderSave', { v: cost, have: fmt(Math.max(0, k.treasury)) }))}</b>${bar(Math.max(0, k.treasury) / goal)}<span class="hint">${esc(days > 0 ? t(days > 3650 ? 'wonderSaveLong' : 'wonderSaveDays', { n: fmt(days) }) : t('wonderSaveNo'))}</span></div>` : '';
+  return `${save}${hint(c, t('wonderHint'))}<ul class="rows gallery">${rows}</ul>`;
 }
 
 // ---------- Aufträge und Erfolge ----------

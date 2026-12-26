@@ -66,6 +66,7 @@ import { wedgeCard, wedgeSituation } from './ui/wedge';
 import { loomCard } from './ui/loom';
 import { labCard } from './ui/lab';
 import { proxyCard, proxySituation } from './ui/proxy';
+import { keepReel, rerun } from './ui/reels';
 import { feudCard, feudSituation } from './ui/feud';
 import { chanceCard } from './ui/chance';
 import { vassalPanel } from './ui/vassal';
@@ -96,13 +97,14 @@ import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front'
 import { A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
   CONTINENTS, foeMen, inTrouble, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
-  goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
+  goalContinent, goalProgress, goalYears, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
   type Command, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
   dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
 } from './sim';
+import { bindWhy } from './ui/why';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
 import { registerOffline } from './ui/offline';
@@ -323,7 +325,7 @@ function closeHelp() {
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-26p';
+const NEWS_ID = '2026-12-26q';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -474,7 +476,7 @@ function warScene(by: number, on: number): SceneKind {
 /** Eilmeldungen: nur Ereignisse, die dich betreffen, und Atomschläge irgendwo auf der Welt. Meldet, ob es eine gab. */
 function bulletin(e: GameEvent, p: number): boolean {
   if (p < 0) return false;
-  if (filmMode === 2 && !introOpen && !gameOver && !filmOpen() && (sinceFilm() >= FILM_GAP_MS || e.type === 'finale' || e.type === 'victory' || e.type === 'exile' || (e.type === 'saga' && e.how === 'end'))) { const f = shortFilm(studio, e); if (f) { if (e.type === 'exile') clearBulletins(); playFilm(f); return true; } }
+  if (filmMode === 2 && !introOpen && !gameOver && !filmOpen() && (sinceFilm() >= FILM_GAP_MS || e.type === 'finale' || e.type === 'victory' || e.type === 'exile' || (e.type === 'saga' && e.how === 'end'))) { const f = shortFilm(studio, e); if (f) { if (e.type === 'exile') clearBulletins(); playFilm(keepReel(s, e, f)); return true; } }
   let shown = false;
   const show = (scene: SceneKind, title: string, text: string, ids: number[], bad: boolean) => { shown = true; showBulletin({ scene, title, text, flags: ids.map((c) => flagHtml(s.countries[c], 'big')).join(''), bad }); };
   if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? warScene(e.a, e.b) : borderLand(s, e.a, e.b).length ? 'air' : 'deep', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true); }
@@ -981,6 +983,9 @@ function nextMode(): MapMode {
 }
 
 function bindInput() {
+  window.addEventListener('keydown', () => { byKey = true; }, true);
+  window.addEventListener('pointerdown', () => { byKey = false; }, true);
+  bindWhy(ui, () => audio.play('deny'));
   // Jede Eingabe trifft auf einen fertigen Tag, auch wenn gerade einer gerechnet wird
   for (const e of ['pointerdown', 'pointerup', 'click', 'keydown', 'input', 'change', 'drop']) window.addEventListener(e, settle, true);
   // Browser erlauben Ton erst nach einer Nutzergeste.
@@ -1571,6 +1576,7 @@ function act(a: string, v: number) {
     case 'skill': skill = v; break;
     case 'rank': rankOpen = !rankOpen; if (rankOpen) { win = ''; savesOpen = false; } break;
     case 'film': playFilm(FILMS[v](studio, false)); return;
+    case 'rerun': { const f = rerun(studio, v, fdate); if (f) { playFilm(f); return; } s.reels = s.reels?.filter((_, i) => i !== v); break; }
     case 'tipOk': tipOpen = null; break;
     case 'tipGo': if (tipWin) { win = tipWin; pageOf[win] = tipPage; savesOpen = rankOpen = false; } tipOpen = null; break;
     case 'newsOk': newsOpen = false; try { localStorage.setItem('meridian.news', NEWS_ID); } catch { /* egal */ } break;
@@ -1722,7 +1728,7 @@ function dilemmaCard(): string {
   // Die neuen Entscheidungen nennen ihre Wirkungen direkt auf dem Knopf
   const fx = (opt: number) => { const e = dilemmaEffects(d, opt); return e ? `<small>${esc([effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, fmt), hasSequel(d.kind, opt) ? t('storyMore') : ''].filter(Boolean).join(', '))}</small>` : ''; };
   return `<div class="offer dilemma" role="dialog">${topicHtml(d.kind)}${storyDef(d.kind) ? `<span class="hint">${esc(t(storyDef(d.kind)!.start ? 'storyNew' : 'storyGoesOn'))}</span>` : ''}<b>${esc(t('dl_' + d.kind, v))}</b><span class="hint">${esc(t('dlt_' + d.kind, v))} ${esc(t('dl_until', { date: fdate(d.until) }))}</span>
-    <button data-a="dilemma" data-v="0" ${canChoose(s, 0) ? '' : 'disabled'}><span>${esc(t('dl0_' + d.kind, v))}${fx(0)}</span></button><button data-a="dilemma" data-v="1"><span>${esc(t('dl1_' + d.kind, v))}${fx(1)}</span></button>${thirdButton(winCtx(), d.kind, fx(2))}<button class="link" data-a="film" data-v="7">${esc(t('fm_watch'))}</button></div>`;
+    <button data-a="dilemma" data-v="0" ${canChoose(s, 0) ? '' : 'disabled'}${lack(dilemmaCost(s, d, 0))}><span>${esc(t('dl0_' + d.kind, v))}${fx(0)}</span></button><button data-a="dilemma" data-v="1"><span>${esc(t('dl1_' + d.kind, v))}${fx(1)}</span></button>${thirdButton(winCtx(), d.kind, fx(2))}<button class="link" data-a="film" data-v="7">${esc(t('fm_watch'))}</button></div>`;
 }
 
 /** Bei der Länderwahl steht die Karte neben dem Fenster, hochkant liegt sie dahinter. Gemessen, weil Handy und Bediengröße die Maße ändern. */
@@ -1870,6 +1876,15 @@ function cardPile(): { card: string; strip: string } {
   return { card, strip: head || slow || later ? `<div class="pile">${slow}<div>${head}<span class="grow"></span>${later}</div>${list}</div>` : '' };
 }
 
+// Wer mit der Tastatur spielt, landet nach dem Öffnen im Fenster und nach dem Schließen wieder auf dessen Knopf
+let byKey = false, focusWin: WindowId | '' = '', focusLand = -1;
+function followFocus(): void {
+  const from = focusWin, land = focusLand;
+  focusWin = started ? win : ''; focusLand = started ? -1 : view.selectedCountry;
+  if (!byKey) return;
+  const go = focusWin !== from ? (focusWin ? '.win .jump button[aria-selected="true"], .win .jump button, .win button' : `.dock button[data-v="${WINDOWS.indexOf(from as WindowId)}"]`) : focusLand !== land && focusLand >= 0 ? 'button[data-a="play"]' : '';
+  if (go) ui.querySelector<HTMLElement>(go)?.focus({ preventScroll: true });
+}
 function render() {
   view.invalidateArmies();
   if (inLoop || day.busy) { fullDue = true; return; }
@@ -1919,6 +1934,7 @@ function render() {
   mount(ui, parts);
   for (const [q, y] of scroll) if (y) { const el = ui.querySelector(q); if (el) el.scrollTop = y; }
   if (win) { const j = ui.querySelector('.jump'); if (j) { j.scrollLeft = jumpAt; markJump(false); } }
+  followFocus();
   // Offene Karte: Rollstand nur behalten, wenn es noch dieselbe ist
   if (cardAt) { const el = ui.querySelector('.offer:not(.fold)'); if (el) el.scrollTop = el.querySelector('b')?.textContent === cardName ? cardAt : 0; }
   syncTopHeight();
@@ -1980,7 +1996,7 @@ function renderSound() {
     <label class="check"><input type="checkbox" name="colorblind" ${colorblind ? 'checked' : ''}><span>${esc(t('colorblind'))}</span></label>
     <label class="check"><input type="checkbox" name="near" ${logNear ? 'checked' : ''}><span>${esc(t('logNear'))}</span></label>
     <h3>${esc(t('films'))}</h3>
-    <div class="row">${([0, 1, 2] as const).map((v) => `<button data-a="films" data-v="${v}" aria-pressed="${v === filmMode}">${esc(t('films_' + v))}</button>`).join('')}</div>
+    <div class="row films">${([0, 1, 2] as const).map((v) => `<button data-a="films" data-v="${v}" aria-pressed="${v === filmMode}">${esc(t('films_' + v))}</button>`).join('')}</div>
     <p class="hint">${esc(t('films_t'))}</p>
     <h3>${esc(t('asks'))}</h3>
     <div class="row">${([0, 1, 2] as const).map((v) => `<button data-a="asks" data-v="${v}" aria-pressed="${v === askRate}">${esc(t('asks_' + v))}</button>`).join('')}</div>
@@ -2281,6 +2297,11 @@ function startPanel(): string {
 }
 
 /** Bildkachel zum Aufstellen einer Gattung: Bild, Name und Preis. */
+/** Grund am grauen Knopf, wenn nur das Gold fehlt (siehe ui/why.ts). */
+const lack = (cost: number): string => { const have = s.countries[s.player].treasury; return have < cost ? ` data-why="${esc(t('why_gold', { v: fmt(cost), have: fmt(Math.max(0, have)) }))}"` : ''; };
+function warWhy(p: number, c: number): string {
+  return t('why_' + (s.countries[p].overlord >= 0 ? 'vassal' : isNeutral(s, p) ? 'neutral' : hasTruce(s, p, c) ? 'truce' : linked(s, p, c) ? 'linked' : 'war'), { c: name(c) });
+}
 const raiseTile = (art: string, attr: string, label: string, cost: string, note = '') => `<button ${attr}>${artHtml(art)}<b>${esc(label)}</b><small>${cost ? `${icon('Coins')}${esc(cost)}` : esc(note)}</small></button>`;
 const raiseBlock = (p: number) => `<h3>${esc(t('raiseArmy'))}</h3><div class="raise">${recruitButton(p)}${kindButtons(p)}${mercButton(p)}</div>`;
 
@@ -2300,7 +2321,7 @@ function kindButtons(p: number): string {
   return UNIT_KINDS.map((u: UnitKind, i) => {
     if (u === 'inf' || unitWhy(s, u)) return '';
     const cost = recruitCost(s, p, size, u);
-    return raiseTile(u, `data-a="recruitKind" data-v="${i}" ${s.countries[p].treasury < cost ? 'disabled' : ''} title="${esc(t('ud_' + u))}"`, t('u_' + u), fmt(cost));
+    return raiseTile(u, `data-a="recruitKind" data-v="${i}" ${s.countries[p].treasury < cost ? 'disabled' : ''}${lack(cost)} title="${esc(t('ud_' + u))}"`, t('u_' + u), fmt(cost));
   }).join('');
 }
 
@@ -2334,7 +2355,7 @@ function armyExtra(a: GameState['armies'][number]): string {
 function mercButton(p: number): string {
   const cost = mercCost(s, p), n = mercsAvailable(s, p);
   const tip = `${t('mercHint')} ${t('mercsLeft', { n, max: MERC_POOL })}${n < MERC_POOL ? ' ' + t('mercsNext', { date: fdate(nextMercDay(s, p)) }) : ''}`;
-  return raiseTile('merc', `data-a="mercs" ${n >= 1 && s.countries[p].treasury >= cost ? '' : 'disabled'} title="${esc(tip)}"`, t('u_merc'), n < 1 ? '' : fmt(cost), n < 1 ? t('raiseFrom', { date: fdate(nextMercDay(s, p)) }) : '');
+  return raiseTile('merc', `data-a="mercs" ${n >= 1 && s.countries[p].treasury >= cost ? '' : 'disabled'}${n >= 1 ? lack(cost) : ''} title="${esc(tip)}"`, t('u_merc'), n < 1 ? '' : fmt(cost), n < 1 ? t('raiseFrom', { date: fdate(nextMercDay(s, p)) }) : '');
 }
 
 /** Aufschlüsselung des Einkommens für den Tooltip. */
@@ -2382,7 +2403,7 @@ function investButton(p: number): string {
   const k = s.countries[p];
   const wait = (k.nextInvest ?? 0) > s.day;
   const label = wait ? t('investWait', { date: fdate(k.nextInvest) }) : t('invest', { cost: fmt(investCost(s, p)) });
-  return `<button data-a="invest" ${canInvest(s, p) ? '' : 'disabled'} title="${esc(t('investHint', { n: k.invested ?? 0 }))}">${icon('Coins')}${esc(label)}</button>`;
+  return `<button data-a="invest" ${canInvest(s, p) ? '' : 'disabled'}${wait ? '' : lack(investCost(s, p))} title="${esc(t('investHint', { n: k.invested ?? 0 }))}">${icon('Coins')}${esc(label)}</button>`;
 }
 
 /** „Moral stärken“: nur sichtbar, solange es Kriegsmüdigkeit gibt. */
@@ -2391,7 +2412,7 @@ function rallyButton(p: number): string {
   if ((k.weary ?? 0) < 0.05) return '';
   const wait = (k.nextRally ?? 0) > s.day;
   const label = wait ? t('rallyWait', { date: fdate(k.nextRally!) }) : t('rally', { cost: fmt(rallyCost(s, p)) });
-  return `<button data-a="rally" ${canRally(s, p) ? '' : 'disabled'} title="${esc(t('rallyHint'))}">${icon('Flag')}${esc(label)}</button>`;
+  return `<button data-a="rally" ${canRally(s, p) ? '' : 'disabled'}${wait ? '' : lack(rallyCost(s, p))} title="${esc(t('rallyHint'))}">${icon('Flag')}${esc(label)}</button>`;
 }
 
 /** Großprojekte: aufklappbare Liste im eigenen Panel. */
@@ -2403,7 +2424,7 @@ function projectList(p: number): string {
   const tiles = PROJECTS.map((id, i) => {
     const done = hasProject(s, p, id), now = k.building?.id === id;
     const text = now ? t('projUntil', { date: fdate(k.building!.done) }) : t('projd_' + id);
-    return `<button data-a="build" data-v="${i}" class="${done ? 'done' : now ? 'now' : ''}" ${canBuild(s, p, id) ? '' : 'disabled'} title="${esc(done ? t('projDone') : t('projd_' + id))}">${planHtml('proj_' + id)}<b>${done ? '✓ ' : ''}${esc(t('proj_' + id))}</b><small>${esc(text)}</small></button>`;
+    return `<button data-a="build" data-v="${i}" class="${done ? 'done' : now ? 'now' : ''}" ${canBuild(s, p, id) ? '' : 'disabled'}${done || now ? '' : k.building ? ` data-why="${esc(t('projBusy'))}"` : lack(projectCost(s, p))} title="${esc(done ? t('projDone') : t('projd_' + id))}">${planHtml('proj_' + id)}<b>${done ? '✓ ' : ''}${esc(t('proj_' + id))}</b><small>${esc(text)}</small></button>`;
   }).join('');
   return `<div class="row">${head}</div>${all ? '' : `<p class="hint">${esc(k.building ? t('projBusy') : t('projCost', { cost: fmt(projectCost(s, p)) }))}</p>`}<div class="raise gens works">${tiles}</div>`;
 }
@@ -2454,7 +2475,7 @@ function sidePanel(): string {
     const men = list.reduce((x, a) => x + a.strength, 0), extra = s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : '';
     out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t('trMen', { n: fmt(men) }))}<small>${esc(t(list.length === 1 ? 'selArmy1' : 'selArmies', { n: list.length }))}</small></span></h2><p class="hint">${esc(t(touchUI() ? 'armyHintT' : 'armyHint'))}</p>${troopStrip(list)}${oddsHtml(list)}
       <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t('autoHint'))}">${icon('Swords')}${esc(t('auto'))}</button>${restButton(winCtx(), list)}</div>
-      <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? 'disabled' : ''}>${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${focusRow(list)}${list.every((a) => a.kind === 'fleet') || enemiesOf(s, p).length ? frontPanel(winCtx(), list) + extra : extra + frontPanel(winCtx(), list)}`);
+      <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? `disabled data-why="${esc(t('why_merge'))}"` : ''}>${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${focusRow(list)}${list.every((a) => a.kind === 'fleet') || enemiesOf(s, p).length ? frontPanel(winCtx(), list) + extra : extra + frontPanel(winCtx(), list)}`);
   }
   const c = view.selectedCountry;
   if (c < 0 && s.exile) return out.join('') + exileHtml(winCtx());
@@ -2803,7 +2824,7 @@ function diploButtons(c: number): string {
       const join = can ? warJoiners(s, p, c) : [];
       const back = heldCoreCells(s, p, c);
       const tip = (join.length ? t('warJoin', { list: names(join) }) : can ? t('warAlone') : '') + (back >= 5 ? ' ' + t('warReconquest', { n: back }) : '');
-      b.push(`<button class="war" data-a="war" data-v="${c}" ${can ? '' : 'disabled'} title="${esc(tip)}">${icon('Swords')}${esc(t('declare'))}</button>`);
+      b.push(`<button class="war" data-a="war" data-v="${c}" ${can ? '' : `disabled data-why="${esc(warWhy(p, c))}"`} title="${esc(tip)}">${icon('Swords')}${esc(t('declare'))}</button>`);
       if (join.length) warHint = t('warJoin', { list: names(join) });
       if (can && back >= 5) hint = t('warReconquest', { n: back });
     }
@@ -2822,7 +2843,7 @@ function diploButtons(c: number): string {
       b.push(`<button data-a="tribute" data-v="${c}" ${canDemandTribute(s, p, c) ? '' : 'disabled'} title="${esc(why + ' ' + t('tributeHint'))}">${icon('Coins')}${esc(t('demandTribute', { gold: fmt(tributeAmount(s, c)) }))}</button>`);
     }
     const wait = s.countries[p].nextImprove > s.day;
-    b.push(`<button data-a="improve" data-v="${c}" ${canImproveRelations(s, p, c) ? '' : 'disabled'}>${icon('Heart')}${esc(wait ? t('improveWait', { date: fdate(s.countries[p].nextImprove) }) : t('improve', { cost: fmt(improveCost(s, p)) }))}</button>`);
+    b.push(`<button data-a="improve" data-v="${c}" ${canImproveRelations(s, p, c) ? '' : 'disabled'}${wait ? '' : lack(improveCost(s, p))}>${icon('Heart')}${esc(wait ? t('improveWait', { date: fdate(s.countries[p].nextImprove) }) : t('improve', { cost: fmt(improveCost(s, p)) }))}</button>`);
   }
   // Handelskrieg: Einzelheiten und Ziele stehen im Handelsfenster
   const sq = squeezeBlock(s, c);
@@ -2855,7 +2876,7 @@ function diploButtons(c: number): string {
   if (c !== p && !atWar(s, p, c) && enemiesOf(s, c).length > 0) {
     const next = s.countries[p].nextSubsidy ?? 0;
     const label = next > s.day ? t('subsidyWait', { date: fdate(next) }) : t('subsidy', { cost: fmt(subsidyCost(s, p)) });
-    b.push(`<button data-a="subsidize" data-v="${c}" ${canSubsidize(s, p, c) ? '' : 'disabled'} title="${esc(t('subsidyHint', { list: names(enemiesOf(s, c)) }))}">${icon('Coins')}${esc(label)}</button>`);
+    b.push(`<button data-a="subsidize" data-v="${c}" ${canSubsidize(s, p, c) ? '' : 'disabled'}${next > s.day ? '' : lack(subsidyCost(s, p))} title="${esc(t('subsidyHint', { list: names(enemiesOf(s, c)) }))}">${icon('Coins')}${esc(label)}</button>`);
   }
   const restless = restlessLands(s, c);
   if (restless.length && s.countries[c].overlord !== p && !allied(s, p, c)) {

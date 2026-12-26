@@ -2,9 +2,10 @@ import { declareWar } from '../src/sim/actions';
 import { beforeAll, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, openSpeech, type Command, type GameEvent } from '../src/sim';
+import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
 import { sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { sagaLines } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_SCENES, SUSPECTS, startSaga } from '../src/sim/saga';
 import type { WinCtx } from '../src/ui/windows';
@@ -188,4 +189,11 @@ it('Untertitel der Kampagne reißen keine wörtliche Rede auseinander', () => {
 it('Ein Film ohne offenen Anlass endet sofort', () => {
   const { o } = set();
   expect([summitFilm(o, true).next(), phoneFilm(o, true).next(), speechFilm(o, true).next()]).toEqual([null, null, null]);
+});
+it('Gesehene Filme lassen sich später mit dem Datum von damals noch einmal ansehen', () => {
+  const { s, p, foe, o } = set(), e = { type: 'war', a: p, b: foe } as GameEvent; s.day = 77;
+  play(keepReel(s, e, shortFilm(o, e)!)); expect(s.reels).toMatchObject([{ day: 77, e }]); expect(s.reels![0].title).toBeTruthy();
+  s.day = 200; const seen: (number | undefined)[] = []; const f = rerun(o, 0, (d) => { seen.push(d); return String(d); })!; expect(play(f).length).toBeGreaterThan(0); expect(seen.every((d) => d === 77)).toBe(true);
+  expect(loadGame(saveGame(s)).reels).toEqual(s.reels);
+  for (let i = 0; i < 40; i++) keepReel(s, e, shortFilm(o, e)!); expect(s.reels).toHaveLength(REELS_MAX); expect(rerun(o, 99, String)).toBeNull();
 });
