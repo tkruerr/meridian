@@ -31,6 +31,7 @@ import { openingCard, raceCard } from './ui/race';
 import { coldSituation, crisisCard } from './ui/cold';
 import { pinchCard, squeezeCard, squeezeSituation } from './ui/tradewar';
 import { perilCard } from './ui/peril';
+import { callCard } from './ui/call';
 import { ferryCard } from './ui/ferry';
 import { jointHtml, jointSituation } from './ui/joint';
 import { goldenCard, goldenSituation } from './ui/golden';
@@ -113,12 +114,12 @@ import {
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
   type Command, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
-  goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
+  callOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
 } from './sim';
 import { touchUI } from './ui/touchwords';
 import { bindWhy } from './ui/why';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
-import { initI18n, lang, setLang, t, percent } from './ui/i18n';
+import { initI18n, lang, setLang, t, percent, span } from './ui/i18n';
 import { registerOffline } from './ui/offline';
 import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
 import { audio, type Sfx } from './ui/audio';
@@ -236,9 +237,9 @@ const esc = (v: unknown) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCode
 const fmt = (v: number) => {
   const a = Math.abs(v);
   const loc = lang() === 'de' ? 'de-DE' : 'en-US';
-  if (a >= 1e9) return (v / 1e9).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang() === 'de' ? ' Mrd.' : 'B');
-  if (a >= 1e6) return (v / 1e6).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang() === 'de' ? ' Mio.' : 'M');
-  if (a >= 1e4) return Math.round(v / 1e3).toLocaleString(loc) + (lang() === 'de' ? ' Tsd.' : 'k');
+  if (a >= 1e9) return (v / 1e9).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang() === 'de' ? '\u00a0Mrd.' : 'B');
+  if (a >= 1e6) return (v / 1e6).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang() === 'de' ? '\u00a0Mio.' : 'M');
+  if (a >= 1e4) return Math.round(v / 1e3).toLocaleString(loc) + (lang() === 'de' ? '\u00a0Tsd.' : 'k');
   return v.toLocaleString(loc, { maximumFractionDigits: a < 1 ? 2 : a < 10 ? 1 : 0 });
 };
 /** Spieldatum in der Landessprache: 11.03.2026 bzw. Mar 11, 2026. */
@@ -766,6 +767,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'golden': if (e.how === 'ask') continue; key = 'ev_gz_' + e.how; keys = { id: 'gz_' + e.id }; cls = e.how === 'lost' ? 'bad' : 'good'; break;
       case 'joint': key = 'ev_jt_' + e.how; ids = { c: e.foe }; raw = { city: cityName(s, e.city, lang()), who: e.by.map(name).join(', ') }; cls = e.how === 'late' ? 'bad' : 'good'; break;
       case 'ferry': key = 'ev_fy_' + e.how; ids = { c: e.who, e: e.foe }; keys = { what: 'sz_' + e.id }; break;
+      case 'call': key = 'ev_call_' + (e.how === 'now' && e.n === 1 ? 'now1' : e.how); raw = { n: String(e.n ?? 0) }; cls = e.how === 'start' ? 'bad' : ''; break;
       case 'peril': key = 'ev_pe_' + e.how; ids = { c: e.foe }; raw = { city: `city:${e.city}` }; cls = e.how === 'start' ? 'bad' : ''; break;
       case 'proxy': key = 'ev_px_' + e.how + (e.how === 'pay' && e.us ? '_us' : ''); ids = { c: e.foe, b: e.by }; if (e.gold !== undefined) gold = e.gold; cls = e.how === 'foe' || e.how === 'broken' || (e.how === 'pay' && !e.us) ? 'bad' : 'good'; break;
       case 'stray': key = 'ev_cw_' + e.how; ids = { c: e.by }; raw = { city: `city:${e.city}` }; cls = e.how === 'start' || e.how === 'again' || e.how === 'gone' ? 'bad' : 'good'; break;
@@ -1043,7 +1045,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'golden': return e.how === 'start' || e.how === 'won' ? 'triumph' : e.how === 'lost' ? 'loss' : 'notify';
     case 'joint': return e.how === 'won' ? 'cheer' : 'notify';
     case 'ferry': return 'notify';
-    case 'peril': return e.how === 'start' ? 'alarm' : 'notify';
+    case 'call': case 'peril': return e.how === 'start' ? 'alarm' : 'notify';
     case 'need': return e.how === 'start' ? 'alarm' : 'notify';
     case 'coal': return e.how === 'broken' ? 'triumph' : e.how === 'ban' || e.how === 'stir' ? 'alarm' : 'notify';
     case 'finale': return e.how === 'won' ? 'triumph' : e.how === 'lost' ? 'loss' : e.how === 'strike' ? 'alarm' : 'notify';
@@ -2055,6 +2057,7 @@ function openCards(): Card[] {
   add(sagaCardOpen(winCtx()), 'saga', roomy, () => sagaCard(winCtx()));
   add(ferryOpen(s), 'ferry', idle, () => ferryCard(winCtx()));
   add(perilOpen(s), 'peril', idle, () => perilCard(winCtx()));
+  add(callOpen(s), 'call', idle, () => callCard(winCtx()));
   add(wedgeOpen(s), 'wedge', roomy, () => wedgeCard(winCtx()));
   add(duelOpen(s), 'tvduel', idle, () => duelCard(winCtx()));
   add(landOpen(s), 'lander', idle, () => landCard(winCtx()));
@@ -2151,7 +2154,7 @@ function waitTitle(c: Card, now: number): string {
 const CARD_FILM: Record<string, ['emil' | 'otto' | 'mara', Shot?]> = {
   cabinet: ['mara'], affair: ['mara'], firm: ['emil'], squeeze: ['emil'], answer: ['mara'], aftermath: ['otto'], race: ['mara'], road: ['mara'], mate: ['emil'], fallen: ['otto'],
   career: ['otto', { k: 'topic', kind: 'medal' }], lore: ['otto'], opening: ['mara'], crisis: ['emil'], loom: ['emil'], feud: ['emil'], hearts: ['mara'], stray: ['mara'], proxy: ['emil'], lost: ['mara'], space: ['mara'], polar: ['mara'],
-  ferry: ['otto', { k: 'scene', kind: 'strait' }], peril: ['otto', { k: 'scene', kind: 'fort' }], capture: ['otto', { k: 'scene', kind: 'land' }],
+  call: ['otto', { k: 'scene', kind: 'land' }], ferry: ['otto', { k: 'scene', kind: 'strait' }], peril: ['otto', { k: 'scene', kind: 'fort' }], capture: ['otto', { k: 'scene', kind: 'land' }],
 };
 /** Karten, bei denen ein fremder Staatschef anruft. */
 function callOf(id: string): [number, CallTone] | null {
@@ -2421,7 +2424,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'subsidy': return e.to === p || e.by === p;
     case 'proxy': case 'corridor': case 'coal': case 'finale': case 'guest': case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'speech': case 'showdown': case 'cold': case 'loom': case 'feud': case 'ferry': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
-    case 'pactSwap': case 'joint': case 'coup': case 'upset': case 'golden': // eigene Zeile, damit sich gleichzeitige Änderungen nicht in die Quere kommen
+    case 'call': case 'pactSwap': case 'joint': case 'coup': case 'upset': case 'golden': // eigene Zeile, damit sich gleichzeitige Änderungen nicht in die Quere kommen
     case 'victory': return true;
     case 'worldEvent': return e.on;
     default: return false;
@@ -2904,7 +2907,7 @@ function situationNow(): string {
     const vote = voteCounsel(s), push = lobbyCounsel(s), study = techCounsel(s);
     if (vote && !s.council!.vote) { const v = tally(s); items.push({ cls: 'good', text: `${t('gv_vote', { m: motionName(s.council!.kind, s.council!.target, name), yes: v.yes, no: v.no })} ${t(vote.yes ? 'gv_yes' : 'gv_no')} ${t(`gv_${s.council!.kind}_${vote.why}`)}`, w: 'council', fix: [{ t: 'vote', yes: vote.yes }], k: 'council' }); }
     if (push) items.push({ cls: 'good', text: t('gv_lobby', { m: motionName(s.council!.kind, s.council!.target, name), yes: push.yes, no: push.no, n: push.n, g: fmt(push.cost) }), w: 'council', fix: Array.from({ length: push.n }, (): Command => ({ t: 'lobby' })), k: 'lobby' });
-    if (study) items.push({ cls: 'good', text: t(study.steps === 1 ? 'gv_tech1' : 'gv_tech', { tech: t('tech_' + study.id), fx: fxText(study.fx), n: study.steps, d: fmt(study.days) }), w: 'research', fix: [{ t: 'research', id: study.id, after: true }], k: 'study' });
+    if (study) items.push({ cls: 'good', text: t(study.steps === 1 ? 'gv_tech1' : 'gv_tech', { tech: t('tech_' + study.id), fx: fxText(study.fx), n: study.steps, d: span(study.days, true) }), w: 'research', fix: [{ t: 'research', id: study.id, after: true }], k: 'study' });
     if ((k.stab ?? 60) < 40) {
       const calm = calmRemedy(s, p), v = Math.round(k.stab ?? 60);
       items.push({ cls: 'bad', text: calm ? `${t('sit_stab2', { v })} ${t('fix_' + calm.id, { v: calm.v, g: fmt(calm.cost) })}` : t(stabTarget(s, p).value >= 55 ? 'sit_stab3' : 'sit_stab', { v }), w: 'state', fix: calm?.cmds });
