@@ -18,6 +18,7 @@ import { drawProving, type ProvingShot } from './proving';
 import { drawBridge, type BridgeShot } from './bridge';
 import { drawCipher, type CipherShot } from './cipher';
 import { drawFeast, type FeastShot } from './feast';
+import { drawOutage, type OutageShot } from './outage';
 import { drawKick, type KickShot } from './kick';
 import { drawHunt, type HuntShot } from './hunt';
 import { drawLanes, type LaneShot } from './lanes';
@@ -56,6 +57,7 @@ export type Shot =
   | ({ k: 'countdown' } & CountShot)
   | ({ k: 'hunt' } & HuntShot)
   | ({ k: 'feast' } & FeastShot)
+  | ({ k: 'outage' } & OutageShot)
   | ({ k: 'kick' } & KickShot)
   | ({ k: 'cipher' } & CipherShot)
   | ({ k: 'bridge' } & BridgeShot)
@@ -160,6 +162,8 @@ class Ball {
   }
 }
 
+/** Vergrößerung und Verschiebung der 1000 breiten Kulisse; damit liegen auch Tippflächen genau auf dem Bild. */
+export const view = (w: number, h: number, t: number): [number, number, number] => { const z = Math.max(w / FW, h / FH) * (1.02 + 0.05 * (1 - Math.exp(-t / 9))); return [z, w / 2 - (FW * z) / 2, h / 2 + (FH * z - h) * 0.06 - (FH * z) / 2]; };
 export class FilmSet {
   private layers = new Map<string, HTMLCanvasElement>();
   private scenes = new Map<string, Scene>();
@@ -181,7 +185,7 @@ export class FilmSet {
       q.draw(c, 5 + t); return;
     }
     // Bild füllen und ganz langsam heranfahren
-    const z = Math.max(w / FW, h / FH) * (1.02 + 0.05 * (1 - Math.exp(-t / 9))), res = Math.min(2, Math.max(w / FW, h / FH) * k * 1.05);
+    const [z] = view(w, h, t), res = Math.min(2, Math.max(w / FW, h / FH) * k * 1.05);
     c.save(); c.translate(w / 2, h / 2 - (FH * z - h) * -0.06); c.scale(z, z); c.translate(-FW / 2, -FH / 2); c.lineCap = 'round';
     switch (s.k) {
       case 'globe': this.globe(c, s, t, res); break;
@@ -204,6 +208,7 @@ export class FilmSet {
       case 'safe': drawSafe(c, s, t, f.still ? 4 : f.b); break;
       case 'proving': drawProving(c, s, t, f.still ? 5 : f.b); break;
       case 'bridge': drawBridge(c, s, t, f.still ? 4 : f.b, f.still); break;
+      case 'outage': drawOutage(c, s, t, f.still ? 4 : f.b); break;
       case 'feast': drawFeast(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0)); break;
       case 'kick': drawKick(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0)); break;
       case 'cipher': drawCipher(c, s, t, f.still ? 4 : f.b); break;
