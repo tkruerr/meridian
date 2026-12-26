@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-26-fruehstart",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Neue Partien legen schneller los",
+      "en": "New games get going sooner"
+    },
+    "text": {
+      "de": "Bisher kam das erste Abenteuer meist Mitte Februar. Jetzt passiert schon nach etwa drei Wochen etwas: eine Schneeballschlacht, ein Spieleabend, ein Elfmeterschießen oder Pralinen mit Chili. Womit es losgeht, ist in jeder Partie anders.",
+      "en": "Until now the first adventure mostly came in mid-February. Now something happens after about three weeks: a snowball fight, a game night, a penalty shoot-out or pralines with chilli. Which one comes first differs from game to game."
+    }
+  },
+  {
+    "id": "2026-12-26-schneeball",
+    "date": "2026-12-26",
+    "image": "winter",
+    "title": {
+      "de": "Schneeballschlacht im Schlossgarten",
+      "en": "Snowball fight in the palace garden"
+    },
+    "text": {
+      "de": "Dein Gast hat angefangen! Im Winter versteckt er sich hinter vier Schneemauern, und die meisten Mützen stecken nur auf Stöcken. Achte auf Atemwolken, Fußspuren und einen Hund mit Bommelmütze. Fünf Würfe hast du, danach gibt es Kakao.",
+      "en": "Your guest started it! In winter they hide behind four snow walls, and most of the hats are only on sticks. Look out for clouds of breath, footprints and a dog in a bobble hat. You have five throws, and afterwards there is cocoa."
+    }
+  },
+  {
     "id": "2026-12-26-praline",
     "date": "2026-12-26",
     "image": "moon",

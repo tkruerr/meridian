@@ -481,6 +481,7 @@ export type GameEvent =
   | { type: 'heist'; how: 'done'; n: number }
   | { type: 'pancake'; how: 'start' | 'done'; n?: number }
   | { type: 'praline'; how: 'start' | 'done'; foe: number; n?: number }
+  | { type: 'snowball'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -686,6 +687,8 @@ export interface HeistJob { until: number; seed: number; step: number; next: num
 export interface PancakeJob { until: number; seed: number; round: number; n: number; l: number[] }
 /** Das letzte Praliné: Gast, Runde, gewonnene Runden, übrige Pralinen (praline.ts) */
 export interface PralineJob { until: number; foe: number; seed: number; round: number; won: number; left: number }
+/** Schneeballschlacht: Gast, Wurf, Treffer (snowball.ts) */
+export interface SnowballJob { until: number; foe: number; seed: number; round: number; hits: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -918,6 +921,7 @@ export interface GameState {
   heist?: HeistJob; heistNext?: number; // Die gestohlene Krone (heist.ts)
   pancake?: PancakeJob; pancakeNext?: number; // Pfannkuchen-Frühstück (pancake.ts)
   praline?: PralineJob; pralineNext?: number; // Das letzte Praliné (praline.ts)
+  snowball?: SnowballJob; snowballNext?: number; // Schneeballschlacht (snowball.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)

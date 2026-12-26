@@ -21,7 +21,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'saga': return e.how === 'scene';
     case 'finale': return e.how === 'open' || e.how === 'twist';
     case 'demand': return e.how === 'new';
-    case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'egg': case 'gourd': case 'soda': case 'cargo': case 'cave': case 'fair': case 'junction': case 'praline': case 'pancake': case 'heist': case 'penpal': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': return e.how === 'start';
+    case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'egg': case 'gourd': case 'soda': case 'cargo': case 'cave': case 'fair': case 'junction': case 'snowball': case 'praline': case 'pancake': case 'heist': case 'penpal': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': return e.how === 'start';
     case 'speech': case 'showdown': case 'need': case 'plot': case 'clash': return ('how' in e ? e.how : e.what) === 'start';
     case 'chance': return e.how === 'open';
     case 'proxy': return e.how === 'foe' || e.how === 'us';
@@ -85,7 +85,7 @@ export const LOT_START = 0.2, LOT_DAY = 0.035;
  *  Spieler schon kennt, wartet länger: So kommt zuerst, was er noch nie gesehen hat. Wer von den übrigen zuerst darf, entscheidet das Los. */
 export function adventure(s: GameState, id: string): boolean {
   if ((s.asked !== undefined && s.day - s.asked < ASK_GAPS[rate(s)] * 0.7) || s.events.some((e) => e.type === 'guest' && e.how === 'start')) return false;
-  const wait = s.day - (s.adventure ?? -15) - ADV_GAPS[rate(s)] - (s.tales?.includes(id) ? ADV_AGAIN : 0);
+  const wait = s.day - (s.adventure ?? -35) - ADV_GAPS[rate(s)] - (s.tales?.includes(id) ? ADV_AGAIN : 0);
   return wait >= 0 && lot(s, id) < LOT_START + LOT_DAY * wait && !grim(s);
 }
 /** Ein Abenteuer beginnt: Danach halten alle anderen Fragen Abstand. */

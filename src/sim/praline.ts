@@ -10,7 +10,7 @@ import type { GameState } from './types';
 
 /** Pralinen zu Beginn jeder Runde: Der Spieler fängt an und kann jede gewinnen */
 export const PRALINE_PLAN = [7, 10, 12] as const, PRALINE_MAX = 3;
-export const PRALINE_FIRST = 45, PRALINE_GAP = 430, PRALINE_SPREAD = 160, PRALINE_DAYS = 14;
+export const PRALINE_FIRST = 20, PRALINE_GAP = 430, PRALINE_SPREAD = 160, PRALINE_DAYS = 14;
 /** Lohn nach gewonnenen Runden; wer verliert, bringt den Gast zum Lachen */
 export const PRALINE_STAB = [1, 1, 2, 3] as const, PRALINE_REL = [10, 8, 7, 7] as const;
 /** Was der Gast nimmt. In Runde eins greift er fast blind zu, in Runde zwei rechnet er erst am Schluss, in Runde drei immer. */
