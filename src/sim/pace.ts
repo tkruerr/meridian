@@ -7,7 +7,7 @@ import type { GameEvent, GameState } from './types';
 
 /** Tage Ruhe nach einer Frage und ab wann es zu still ist, je nach Wunsch des Spielers: selten, normal, oft. */
 export const ASK_GAPS = [40, 20, 12] as const, ASK_IDLES = [110, 60, 50] as const, IDLE_PULL = 60;
-const rate = (s: GameState): 0 | 1 | 2 => s.settings.asks ?? 1;
+export const rate = (s: GameState): 0 | 1 | 2 => s.settings.asks ?? 1;
 
 /** Tage Spiel um einen festen Abstand, je Partie anders und ohne Zufallsstrom: Sonst kommt alles nach dem Kalender. */
 export function jitter(s: GameState, key: number, span: number): number {
@@ -21,7 +21,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'saga': return e.how === 'scene';
     case 'finale': return e.how === 'open' || e.how === 'twist';
     case 'demand': return e.how === 'new';
-    case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': return e.how === 'start';
+    case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'egg': case 'gourd': case 'soda': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': return e.how === 'start';
     case 'speech': case 'showdown': case 'need': case 'plot': case 'clash': return ('how' in e ? e.how : e.what) === 'start';
     case 'chance': return e.how === 'open';
     case 'proxy': return e.how === 'foe' || e.how === 'us';
