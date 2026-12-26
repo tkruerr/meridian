@@ -210,6 +210,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Testgelände:** Nach dem Probelauf eines eigenen Entwurfs darfst du bis zu fünf Extrarunden wagen. Jede bringt ein Viertel Punkt im stärksten Feld, die Gefahr einer Panne steigt dabei von 8 auf 65 %. Bleibt der Entwurf liegen, ist der Gewinn weg, und es fehlt ein halber Punkt.
 
+**Die Schneebrücke:** Bei der Südpol-Expedition geht es über eine Eisspalte aus dem Gedächtnis: Vier sichere Platten leuchten nacheinander auf, dann wählst du sie selbst. Ein Fehltritt ist erlaubt, der zweite kostet Vorräte und Kräfte. Ohne Fehler kommt das Team 3 % weiter.
+
 **Der Maulwurf:** Gibt es ein Land, das dir grollt, tauchen dort irgendwann geheime Akten aus deinem Palast auf. Vier Verdächtige stehen zur Gegenüberstellung, drei Zeugen haben etwas gesehen, und für zwei bleibt Zeit. Wer nach Merkmalen fragt, die genau zwei der vier haben, weiß danach sicher, wer es war. Richtig bringt Stabilität und Gold, falsch kostet beides.
 
 **Fundstücke:** Alle paar Monate taucht in deinem Land oder vor deiner Küste etwas Ungewöhnliches auf: ein Heißluftballon, eine Schatztruhe, ein Wal, eine riesige Badeente. Wer es auf der Karte antippt, bekommt Gold, Stabilität oder gute Laune und einen Eintrag im Fundbuch (Aufträge, Erfolge). Alle zehn zusammen bringen 40 Tageseinnahmen.

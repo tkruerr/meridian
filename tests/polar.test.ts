@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, loadGame, relation, saveGame, tick } from '../src/sim';
-import { CARD_IDS, POLAR_FROM, polarAct, polarCoast, polarFx, polarOpen, polarStep } from '../src/sim/polar';
+import { BRIDGE_BEST, bridgeOpen, bridgePath, CARD_IDS, POLAR_FROM, polarAct, polarCoast, polarFx, polarOpen, polarStep } from '../src/sim/polar';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(read('modern'), read('modern-extras'));
@@ -51,4 +51,15 @@ it('Die Spur beginnt an der Küste der Antarktis', () => {
   expect(row).toBeGreaterThan(s.H * 0.8);
   expect(row).toBeLessThan(s.H - 4);
   expect(s.terrain[row * s.W + col]).not.toBe(0);
+});
+
+it('Schneebrücke: wer sich den Weg merkt, kommt weiter, der zweite Fehltritt bricht sie', () => {
+  for (const bad of [0, 1, 2]) {
+    const { s, p } = start(); polarAct(s, 'big'); const x = s.polar!; x.card = 'gap'; x.at = 20; x.next = s.day + 10; const path = bridgePath(s), food = x.food;
+    expect(applyCommand(s, p, { t: 'bridge', lane: 5 })).toBe(false);
+    for (let i = 0; i < 4 && bridgeOpen(s); i++) expect(applyCommand(s, p, { t: 'bridge', lane: i < bad ? (path[i] + 1) % 3 : path[i] })).toBe(true);
+    expect(bridgeOpen(s)).toBe(false); expect(x.bridge).toBeUndefined();
+    expect(x.at).toBe(bad > 1 ? 20 : bad ? 25 : 25 + BRIDGE_BEST); expect(x.food < food).toBe(bad > 1);
+    expect(applyCommand(s, p, { t: 'bridge', lane: 0 })).toBe(false);
+  }
 });
