@@ -112,7 +112,7 @@ import {
 import { touchUI } from './ui/touchwords';
 import { bindWhy } from './ui/why';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
-import { initI18n, lang, setLang, t } from './ui/i18n';
+import { initI18n, lang, setLang, t, percent } from './ui/i18n';
 import { registerOffline } from './ui/offline';
 import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
 import { audio, type Sfx } from './ui/audio';
@@ -1503,7 +1503,7 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
       if (s.cities) {
         const kinds = UNIT_KINDS.map((u) => [u, stack.filter((x) => (x.kind ?? 'inf') === u).length] as const).filter((x) => x[1]);
         const xp = stack.reduce((v, x) => v + (x.xp ?? 0), 0) / stack.length;
-        lines.push(esc(kinds.map(([u, n]) => (n > 1 ? `${n} × ` : '') + t('u_' + u)).join(', ') + (xp >= 0.05 ? ` · ${t('xp')} ${Math.round(xp * 100)} %` : '')));
+        lines.push(esc(kinds.map(([u, n]) => (n > 1 ? `${n} × ` : '') + t('u_' + u)).join(', ') + (xp >= 0.05 ? ` · ${t('xp')} ${Math.round(xp * 100)}${percent()}` : '')));
         for (const x of stack) if (x.lore) lines.push(`<b>${esc(loreName(s, x.lore))}</b>`);
         for (const x of stack) if (x.gen) lines.push(`★ ${esc(x.gen.name)}, ${esc([x.gen.trait, ...(x.gen.extra ?? [])].map((g) => t('gt_' + g)).join(', '))} (${esc(t('genLevel', { n: generalLevel(x.gen.xp) }))})`);
       }
@@ -2075,7 +2075,7 @@ function renderSound() {
     <p class="hint">${esc(t('soundHint'))}</p>
     <div class="row"><button data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button></div>
     <h3>${esc(t('uiScale'))}</h3>
-    <div class="row">${UI_SCALES.map((v) => `<button data-a="uiScale" data-v="${v}" aria-pressed="${v === uiScale}">${Math.round(v * 100)} %</button>`).join('')}</div>
+    <div class="row">${UI_SCALES.map((v) => `<button data-a="uiScale" data-v="${v}" aria-pressed="${v === uiScale}">${Math.round(v * 100)}${percent()}</button>`).join('')}</div>
     <h3>${esc(t('gfx'))}</h3>
     <div class="row">${GFX_MODES.map((m) => `<button data-a="gfx" data-v="${m}" aria-pressed="${m === gfxMode()}">${esc(t('gfx_' + m))}</button>`).join('')}</div>
     ${gfxMode() === 'auto' && gfxLevel() < 2 ? `<p class="hint">${esc(t('gfxReduced'))}</p>` : ''}
@@ -2438,7 +2438,7 @@ function troopStrip(list: GameState['armies']): string {
 /** Gattung, Erfahrung und General einer einzelnen gewählten Armee. */
 function armyExtra(a: GameState['armies'][number]): string {
   const g = a.gen;
-  return `<dl class="xp"><dt>${esc(t('xp'))}</dt><dd>${Math.round((a.xp ?? 0) * 100)} %</dd><span class="bar"><i style="width:${Math.round((a.xp ?? 0) * 100)}%"></i></span></dl>${loreLine(winCtx(), a)}${g ? `<div class="genline">${portraitHtml(g.name, g.trait, generalLevel(g.xp))}<span><b>${esc(g.name)}</b><small>${esc(talents(g))}, ${esc(t('genLevel', { n: generalLevel(g.xp) }))}</small><small class="good">${esc([g.trait, ...(g.extra ?? [])].map((x) => t('gtd_' + x)).join(', '))}</small></span></div>` : generalPicker(winCtx(), a.id)}`;
+  return `<dl class="xp"><dt>${esc(t('xp'))}</dt><dd>${Math.round((a.xp ?? 0) * 100)}${percent()}</dd><span class="bar"><i style="width:${Math.round((a.xp ?? 0) * 100)}%"></i></span></dl>${loreLine(winCtx(), a)}${g ? `<div class="genline">${portraitHtml(g.name, g.trait, generalLevel(g.xp))}<span><b>${esc(g.name)}</b><small>${esc(talents(g))}, ${esc(t('genLevel', { n: generalLevel(g.xp) }))}</small><small class="good">${esc([g.trait, ...(g.extra ?? [])].map((x) => t('gtd_' + x)).join(', '))}</small></span></div>` : generalPicker(winCtx(), a.id)}`;
 }
 
 /** Söldner: ohne Rekruten, teuer in Anwerbung und Unterhalt. */
@@ -2579,9 +2579,9 @@ function sidePanel(): string {
       else out.push(warAimPanel(winCtx(), c), ...treatyFirst(peacePanel(winCtx(), c), vassalPanel(winCtx(), c) + diploButtons(c)), frontAgainst(winCtx(), c));
     }
     if (k.alive) out.push(`<h3 class="more">${esc(t('details'))}</h3><dl>
-      ${c === p && (st.integrating ?? 0) > 0 ? `<dt title="${esc(t('integrHint'))}">${esc(t('integr'))}</dt><dd title="${esc(t('integrHint'))}">${Math.round((st.integration ?? 0) * 100)} %</dd>` : ''}
+      ${c === p && (st.integrating ?? 0) > 0 ? `<dt title="${esc(t('integrHint'))}">${esc(t('integr'))}</dt><dd title="${esc(t('integrHint'))}">${Math.round((st.integration ?? 0) * 100)}${percent()}</dd>` : ''}
       ${c === p ? `<dt title="${esc(upkeepTip(c))}">${esc(t('upkeep'))}</dt><dd class="${st.upkeep > st.income ? 'bad' : ''}" title="${esc(upkeepTip(c))}">${fmt(st.upkeep)}</dd>` : ''}
-      ${(k.weary ?? 0) >= 0.01 ? `<dt title="${esc(t('wearyHint'))}">${esc(t('weary'))}</dt><dd class="${(k.weary ?? 0) > 0.5 ? 'bad' : ''}" title="${esc(t('wearyHint'))}">${Math.round((k.weary ?? 0) * 100)} %</dd>` : ''}
+      ${(k.weary ?? 0) >= 0.01 ? `<dt title="${esc(t('wearyHint'))}">${esc(t('weary'))}</dt><dd class="${(k.weary ?? 0) > 0.5 ? 'bad' : ''}" title="${esc(t('wearyHint'))}">${Math.round((k.weary ?? 0) * 100)}${percent()}</dd>` : ''}
       ${diploRows(c)}${p >= 0 ? treatyRows(winCtx(), c) : ''}${countryRows(winCtx(), c)}</dl>${c === p ? historyChart() : ''}`);
   } else if (started && p < 0) out.push(watchHtml(winCtx()));
   else if (started && !selected.size) {
@@ -3046,7 +3046,7 @@ function rankPanel(): string {
   const list = ranking(s);
   const p = s.player;
   const land = landTrend(s);
-  const mark = (c: number) => { const v = land.get(c); return v === undefined ? '' : `<em class="${v > 0 ? 'up' : 'down'}" title="${esc(t('rankLand'))}">${v > 0 ? '▲' : '▼'} ${Math.min(999, Math.abs(v))} %</em>`; };
+  const mark = (c: number) => { const v = land.get(c); return v === undefined ? '' : `<em class="${v > 0 ? 'up' : 'down'}" title="${esc(t('rankLand'))}">${v > 0 ? '▲' : '▼'} ${Math.min(999, Math.abs(v))}${percent()}</em>`; };
   const mine = list.findIndex((r) => r.id === p);
   const points = (v: number) => v.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const share = (v: number) => `--p:${((v / Math.max(0.1, list[0].score)) * 100).toFixed(1)}%`;
@@ -3082,7 +3082,7 @@ function historyChart(): string {
     let i0 = 0;
     while (i0 < n - 1 && h[i0 * 4 + k] <= 0) i0++;
     const a = h[i0 * 4 + k], b = h[(n - 1) * 4 + k], pc = a > 0 ? Math.round((b / a - 1) * 100) : 0;
-    const change = a > 0 ? `<em class="${pc > 0 ? 'good' : pc < 0 ? 'bad' : ''}">${pc > 0 ? '+' : pc < 0 ? '−' : '±'}${Math.abs(pc)} %</em>` : '<em></em>';
+    const change = a > 0 ? `<em class="${pc > 0 ? 'good' : pc < 0 ? 'bad' : ''}">${pc > 0 ? '+' : pc < 0 ? '−' : '±'}${Math.abs(pc)}${percent()}</em>` : '<em></em>';
     return `<div class="${cls}"><span>${esc(label)}</span><span class="plot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${H} ${pts} ${W},${H}"/><polyline points="${pts}" vector-effect="non-scaling-stroke"/></svg><i style="top:${((y(n - 1) / H) * 100).toFixed(1)}%"></i></span><b>${show(b)}</b>${change}</div>`;
   }).join('');
   return `<div class="hist"><h3>${esc(t('history', { from: fdate(h[0]) }))}</h3>${rows}</div>`;
@@ -3100,7 +3100,7 @@ function resultStats(): string {
   const years = (s.day / 365).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 1 });
   return `<dl class="stats">
     <div><dt>${esc(t('resRank'))}</dt><dd>${rank}.</dd></div>
-    <div><dt>${esc(t('resLand'))}</dt><dd>${pct >= 0 ? '+' : ''}${pct} %</dd></div>
+    <div><dt>${esc(t('resLand'))}</dt><dd>${pct >= 0 ? '+' : ''}${pct}${percent()}</dd></div>
     <div><dt>${esc(t('vassals'))}</dt><dd>${vassals}</dd></div>
     <div><dt>${esc(t('resYears'))}</dt><dd>${years}</dd></div></dl>`;
 }

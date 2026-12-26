@@ -2,7 +2,7 @@
 
 import { LEAK_MORALE, MEN_ARMIES, MEN_STAB, MEND_TRUST, SHARE_STAB, SHARE_TRUST, STRIKE_STAB, WAGE_STAB, banLoss, FINALE_FX, finaleOpen, finaleProgress, finaleTwist, GOLD_BAN_DAYS, GOLD_BOOST, GOLD_BAN, PACT_THREAT, pathsLeft, PUSH_REST, PUSH_TRUST, finaleBlock, finaleCost, signers, TWIST_COLD, TWIST_STAB, TWIST_TRUST, twistCost, twistWho, WAR_KEEP, WAR_PREP, allianceOf, atWar, COAL_KEEP, type FinalePath, type GameState } from '../sim';
 import type { SceneKind } from '../render/scenes';
-import { t } from './i18n';
+import { t, percent } from './i18n';
 import { sceneHtml, topicHtml } from './art';
 import { flag, fxText, signed, type WinCtx } from './windows';
 
@@ -32,7 +32,7 @@ export function finaleCard(c: WinCtx): string {
   const b = (a: 'pay' | 'refuse', i: number) => `<button data-cmd="${cmd(a)}" ${a === 'pay' && s.countries[s.player].treasury < cost ? 'disabled' : ''}>${c.icon(a === 'pay' ? (cost ? 'Coins' : 'Check') : 'Hand')}<span>${esc(t(key + a))}<small>${esc([sub[i], a === 'pay' && cost ? t('awCost', { v: fmt(cost) }) : ''].filter(Boolean).join(' · '))}</small></span></button>`;
   return `<div class="offer dilemma waraim" role="dialog">${pic(path)}<b>${esc(t(key + 'tw'))}</b><p>${esc(t(key + 'twt', v))}</p>${who.length ? flags(c, who.slice(0, 5)) : ''}${b('pay', 0)}${b('refuse', 1)}</div>`;
 }
-const score = (path: FinalePath, v: number): string => (path === 'gold' ? pct(v) + ' %' : String(v));
+const score = (path: FinalePath, v: number): string => (path === 'gold' ? pct(v) + percent() : String(v));
 /** Abschnitt im Fenster „Missionen“. */
 export function finaleHtml(c: WinCtx): string {
   const { s, esc, fmt } = c, q = finaleProgress(s), done = s.orders ?? [];

@@ -2,7 +2,7 @@
 
 import { bubbleBlock, bubbleOn, bubbleSigns, bubbleWorth, guardCost, SLUMP, SLUMP_DAYS, slumpLoss, stakeCost, STAKES, type BubbleAct } from '../sim';
 import { topicHtml } from './art';
-import { t } from './i18n';
+import { t, percent } from './i18n';
 import { signed, type WinCtx } from './windows';
 
 const ICON: Record<BubbleAct, string> = { buy: 'Coins', guard: 'Shield', sell: 'Download', half: 'Scale', wait: 'Eye' };
@@ -19,7 +19,7 @@ function body(c: WinCtx, acts: BubbleAct[]): string {
     const no = bubbleBlock(s, a);
     return `<button data-cmd="${esc(JSON.stringify({ t: 'bubble', act: a }))}" ${no ? 'disabled' : ''}>${c.icon(ICON[a])}<span>${esc(t(a === 'buy' && x.buys ? 'bu_more' : 'bu_' + a))}<small>${esc(no === 'gold' ? t('pe_no_gold', { v: a === 'buy' ? n.v : n.g }) : no === 'full' ? t('bu_full_' + a) : t(`bu_${a}_s`, n))}</small></span></button>`;
   }).join('');
-  const have = x.parts > 0 ? `<p>${esc(t('bu_have', { w: fmt(worth), p: fmt(x.paid) }))} <b class="${worth >= own ? 'good' : 'bad'}">${signed(Math.round(((worth + (x.back ?? 0)) / x.paid - 1) * 100))} %</b></p>` : '';
+  const have = x.parts > 0 ? `<p>${esc(t('bu_have', { w: fmt(worth), p: fmt(x.paid) }))} <b class="${worth >= own ? 'good' : 'bad'}">${signed(Math.round(((worth + (x.back ?? 0)) / x.paid - 1) * 100))}${percent()}</b></p>` : '';
   return `${x.line.length < 3 ? '' : chart(x.line, esc(t('bu_chart', { n: signed(up) })))}<p class="hint">${esc(t('bu_chart', { n: signed(up) }))} <span class="${signs ? 'bad' : ''}">${esc(t(signs === 1 ? 'bu_sign1' : signs ? 'bu_signs' : 'bu_sign0', { n: signs }))}</span></p>${have}<div class="aims">${btns}</div>`;
 }
 export function bubbleCard(c: WinCtx): string {
