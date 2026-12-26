@@ -1417,6 +1417,19 @@
     }
   },
   {
+    "id": "2026-12-26-notfrieden",
+    "date": "2026-12-26",
+    "image": "shield",
+    "title": {
+      "de": "Der General rettet, was zu retten ist",
+      "en": "The general saves what can be saved"
+    },
+    "text": {
+      "de": "Wer das Heer einem Minister überließ, aber keinen fürs Äußere hatte, verlor manchmal das ganze Land, weil niemand Frieden schloss. Ist ein Viertel deines Landes verloren, verhandelt jetzt der Heeresminister selbst. Das kostet Land oder Gold, aber dein Reich bleibt bestehen.",
+      "en": "If you left the army to a minister but had none for foreign affairs, you could lose the whole country because nobody made peace. Once a quarter of your land is lost, your army minister now steps in and negotiates. It costs land or gold, but your country survives."
+    }
+  },
+  {
     "id": "2026-12-26-vertrauen",
     "date": "2026-12-26",
     "image": "city",
