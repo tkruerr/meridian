@@ -20,7 +20,7 @@ export interface Dilemma { kind: string; other: number; until: number }
 
 export const DILEMMA_FIRST = 30; // erste Entscheidung nach so vielen Tagen
 export const DILEMMA_GAP = 110; // dann alle 110 bis 170 Tage
-export const DILEMMA_SPREAD = 60;
+export const DILEMMA_SPREAD = 60, VAULT_DAYS = 200;
 export const OWN_SHARE = 0.7; // so oft wird eine Entscheidung mit offenem drittem Weg vorgezogen
 export const LAGE_SHARE = 0.5; // so oft kommt eine Entscheidung zur Lage des Landes, wenn eine passt
 const SEEN_MAX = 20; // so viele andere Entscheidungen liegen mindestens zwischen zwei gleichen (mit kleinem Vorrat weniger)
@@ -70,6 +70,8 @@ function own<T extends { kind: string }>(s: GameState, list: T[]): T[] {
 }
 function pick(s: GameState): Dilemma | null {
   const p = s.player, k = s.countries[p];
+  // Wer auf einem Berg Gold sitzt, wird darauf angesprochen, bevor er ihn vergisst
+  if (s.cities && !s.seen?.includes('fullVault') && k.treasury > VAULT_DAYS * Math.max(0.05, s.stats[p].income)) return { kind: 'fullVault', other: -1, until: s.day + DILEMMA_DAYS };
   const r = hash(s.day, salt(s) + 7), r2 = hash(s.day + 1, salt(s) + 11);
   const ok: DilemmaKind[] = ['harvest', 'refugees'];
   if ((k.weary ?? 0) >= 0.1 || k.threat >= 15) ok.push('festival');
