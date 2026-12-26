@@ -2,7 +2,7 @@
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
 import {
-  mottoOpen, MOTTOS, MOTTO_FX, type MottoId,
+  sagaOpen, sagaProgress, mottoOpen, MOTTOS, MOTTO_FX, type MottoId,
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, RESERVE_MORALE, reserveCost, reserveMen, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdBlock, sdFights, sdSeen, SECRET_REL,
@@ -17,10 +17,11 @@ import { flagHtml } from './flags';
 import { battlePlace } from './clash';
 import { lang, t } from './i18n';
 import { needText } from './third';
-import { effectText, fxText } from './windows';
+import { effectText, fxText, type WinCtx } from './windows';
+import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
 import { ASK_ICON, LOOK, TONE_ICON } from './summit';
 
-export interface Studio { past?: (from: number) => string[]; /* wichtigste eigene Ereignisse seit diesem Tag */ heard?: (c: Command) => string; /* führt den Befehl aus und nennt die Meldung, die daraus wurde */ s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
+export interface Studio { win?: () => WinCtx; past?: (from: number) => string[]; /* wichtigste eigene Ereignisse seit diesem Tag */ heard?: (c: Command) => string; /* führt den Befehl aus und nennt die Meldung, die daraus wurde */ s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
 type Script = Generator<Beat, void>;
 const reel = (g: Script, playable = false): Film => ({ next: () => g.next().value ?? null, playable });
 export const SP_ICON: Record<SpeechTone, string> = { fire: 'Flame', truth: 'Scale', hope: 'Star', unity: 'Users' };
@@ -272,6 +273,30 @@ export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (id) yield { shot: { k: 'podium', host: own, crowd: 88, war: false }, chap, who: you(o), title: t('yrm_' + id), text: t('fj_say_' + id), sound: 'cheer' };
 })(), true);
 
+// ---------- Kampagne „Der Nullmeridian“ ----------
+/** Schluss der Geschichte: das Ende, dann was aus den Figuren wurde. */
+function* sagaEnding(o: Studio): Script {
+  const s = o.s(), c = o.win?.(), x = s.saga; if (!c || !x?.end) return;
+  const end = x.end, shot: Shot = { k: 'scene', kind: END_SCENE[end] }, chap = t('fe_end', { date: o.date() }), bad = end === 'zero';
+  const lines = sagaLines(t(`sg_e_${end}_t`));
+  for (let i = 0; i < lines.length; i++) yield { shot, chap, title: i ? undefined : t('sg_e_' + end), text: lines[i], ms: Math.max(4200, lines[i].length * 48), sound: i ? undefined : bad ? 'loss' : 'triumph' };
+  const later: Shot = { k: 'topic', kind: 'newyear' };
+  for (const [id, text] of sagaFates(c)) yield { shot: later, chap: t('fe_later'), who: sagaWho(c, id), text, ms: Math.max(4200, text.length * 48) };
+}
+export const sagaFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), c = o.win?.(); if (!c || !sagaOpen(s)) return;
+  const x = s.saga!, q = sagaTold(c), shot: Shot = { k: 'topic', kind: q.art }, chap = `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}, ${o.date()}`, who: Beat['who'] = { name: q.name, sub: q.role, face: q.face };
+  if (fresh && q.first) yield { shot: q.ch === 2 ? globe(s, q.foe, s.player) : q.ch === 1 ? { k: 'topic', kind: 'vault' } : { k: 'scene', kind: CHAPTER_SCENE[q.ch] }, chap: t('sg_menu'), title: `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}`, text: t(`sg_ch${q.ch}_t`, { foe: o.name(q.foe) }), ms: 5200, sound: 'alarm' };
+  if (fresh) for (let i = 0; i < q.lines.length; i++) yield { shot, chap, who, talk: true, title: i ? undefined : t('sg_' + q.id), text: q.lines[i] };
+  if (!sagaOpen(s) || x.at !== q.id) return;
+  let done = -1; const list = sagaChoices(c);
+  yield { shot, chap, text: fresh ? q.lines.at(-1)! : q.lines.join(' '), picks: list.map((b, i) => ({ icon: '', svg: b.svg, label: b.label, sub: b.sub, off: b.off, go: () => { done = i; o.run({ t: 'saga', opt: i }); } })) };
+  if (done < 0) return;
+  if (x.end) { yield* sagaEnding(o); return; }
+  const next = sagaProgress(s);
+  yield { shot, chap, title: list[done].label, text: next ? taskText(c, next.id, next.goal) : t(`fe_on${1 + (hashName(q.id + done) % 3)}`), hint: next ? { face: '', text: `${t('fe_task')}: ${sagaTitle(next.id)}, ${t('sg_left', { n: next.left })}` } : undefined, sound: next ? 'war' : undefined };
+})(), true);
+
 // ---------- Jede andere Karte mit Bild ----------
 /** Liest eine Entscheidungskarte und spielt sie als Szene: Bild, Bericht, dieselben Knöpfe, dann die Antwort. Ohne Bild oder Knöpfe null. */
 export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara'): Film | null {
@@ -318,6 +343,8 @@ export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* 
 /** Kurzfilm zu einem Ereignis des Spielers, sonst null. */
 export function shortFilm(o: Studio, e: GameEvent): Film | null {
   const s = o.s(), p = s.player;
+  if (e.type === 'saga') return e.how === 'end' && o.win ? reel(sagaEnding(o)) : null;
+  if (e.type === 'victory' && s.saga?.end) return null; // das Ende der Geschichte lief schon
   if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; return reel((function* (): Script {
     const g = globe(s, e.a, e.b);
     yield { shot: g, title: t('fw_title', { c: o.name(c) }), text: t(e.a === p ? 'fw_us' : 'fw_them', { c: o.name(c) }), ms: 5200, sound: 'war' };

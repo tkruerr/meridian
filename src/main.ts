@@ -120,7 +120,7 @@ import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } f
 import { cardTitle, Deck, SLOW_PACE, type Card } from './ui/deck';
 import { addNote, pinned, subject, tickOff, weighty, type Note } from './ui/notices';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
-import { yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
+import { sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
 import { speechCard } from './ui/speech';
 import { bulletinHold, clearBulletins, mountBulletin, showBulletin } from './ui/bulletin';
 import { isDesktopApp, toggleFullscreen } from './ui/platform';
@@ -186,9 +186,9 @@ const selected = new Set<number>();
 /** Zwischensequenzen: 0 aus, 1 nur zum Mitspielen, 2 alle. Kurze Filme halten Abstand, sonst kommt die Eilmeldung. */
 let filmMode: 0 | 1 | 2 = (() => { try { const v = localStorage.getItem('meridian.films'); return v === '0' ? 0 : v === '1' ? 1 : 2; } catch { return 2; } })();
 const FILM_GAP_MS = 60_000;
-const studio: Studio = { past: (from) => (s.chronicle ?? []).filter((x) => x.day > from && x.cls).slice(-3).map((x) => logText(x)), heard: (c) => { const was = log.slice(); runCommand(c); const n = log.find((x) => !was.includes(x) && !x.world); return n ? logText(n) : ''; }, s: () => s, name: (c) => name(c), run: (c) => runCommand(c), fmt: (v) => fmt(v), date: () => fdate(), warScene: (by, on) => warScene(by, on) };
-const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm];
-const filmFor = (e: GameEvent): number => (e.type === 'plot' ? (e.what === 'start' ? 4 : -1) : e.type === 'dilemma' || e.type === 'year' ? (sinceFilm() >= FILM_GAP_MS ? (e.type === 'year' ? 8 : 7) : -1) : e.type === 'captive' ? (e.how === 'lost' || (e.how === 'caught' && sinceFilm() >= FILM_GAP_MS) ? 6 : -1) : 'how' in e && e.how === 'start' ? ['summit', 'showdown', 'speech', 'clash', '', 'need'].indexOf(e.type) : -1);
+const studio: Studio = { win: () => winCtx(), past: (from) => (s.chronicle ?? []).filter((x) => x.day > from && x.cls).slice(-3).map((x) => logText(x)), heard: (c) => { const was = log.slice(); runCommand(c); const n = log.find((x) => !was.includes(x) && !x.world); return n ? logText(n) : ''; }, s: () => s, name: (c) => name(c), run: (c) => runCommand(c), fmt: (v) => fmt(v), date: () => fdate(), warScene: (by, on) => warScene(by, on) };
+const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm];
+const filmFor = (e: GameEvent): number => (e.type === 'saga' ? (e.how === 'scene' ? 9 : -1) : e.type === 'plot' ? (e.what === 'start' ? 4 : -1) : e.type === 'dilemma' || e.type === 'year' ? (sinceFilm() >= FILM_GAP_MS ? (e.type === 'year' ? 8 : 7) : -1) : e.type === 'captive' ? (e.how === 'lost' || (e.how === 'caught' && sinceFilm() >= FILM_GAP_MS) ? 6 : -1) : 'how' in e && e.how === 'start' ? ['summit', 'showdown', 'speech', 'clash', '', 'need'].indexOf(e.type) : -1);
 /** Karten, die als Szene erzählt werden: Kennung der Karte und wer berichtet. */
 function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
   switch (e.type) {
@@ -469,7 +469,7 @@ function warScene(by: number, on: number): SceneKind {
 /** Eilmeldungen: nur Ereignisse, die dich betreffen, und Atomschläge irgendwo auf der Welt. Meldet, ob es eine gab. */
 function bulletin(e: GameEvent, p: number): boolean {
   if (p < 0) return false;
-  if (filmMode === 2 && !introOpen && !gameOver && !filmOpen() && (sinceFilm() >= FILM_GAP_MS || e.type === 'finale' || e.type === 'victory' || e.type === 'exile')) { const f = shortFilm(studio, e); if (f) { if (e.type === 'exile') clearBulletins(); playFilm(f); return true; } }
+  if (filmMode === 2 && !introOpen && !gameOver && !filmOpen() && (sinceFilm() >= FILM_GAP_MS || e.type === 'finale' || e.type === 'victory' || e.type === 'exile' || (e.type === 'saga' && e.how === 'end'))) { const f = shortFilm(studio, e); if (f) { if (e.type === 'exile') clearBulletins(); playFilm(f); return true; } }
   let shown = false;
   const show = (scene: SceneKind, title: string, text: string, ids: number[], bad: boolean) => { shown = true; showBulletin({ scene, title, text, flags: ids.map((c) => flagHtml(s.countries[c], 'big')).join(''), bad }); };
   if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? warScene(e.a, e.b) : borderLand(s, e.a, e.b).length ? 'air' : 'deep', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true); }
@@ -477,7 +477,7 @@ function bulletin(e: GameEvent, p: number): boolean {
   else if (e.type === 'capital' && e.country === p) show('defeat', t('bl_capital', { city: capitalName(p) }), t('bl_lostText', { c: name(e.by) }), [e.by, p], true);
   else if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('dawn', t('bl_peace', { c: name(c) }), t('bl_peaceText'), [p, c], false); }
   else if (e.type === 'crisis') show(e.phase === 'won' ? 'dawn' : e.kind === 'climate' ? 'flood' : e.kind === 'hegemon' ? 'air' : 'revolt', `${t('crisis')}: ${t('cr_' + e.kind)}`, t(e.phase === 'start' ? 'bl_crisis' : e.phase === 'won' ? 'bl_crisisWon' : 'bl_crisisLost'), e.arg >= 0 ? [e.arg] : [], e.phase !== 'won');
-  else if (e.type === 'saga' && e.how === 'chapter') show(CHAPTER_SCENE[Number(e.id)], `${t('sg_chapter', { n: e.id })}: ${t('sg_ch' + e.id)}`, t(`sg_ch${e.id}_t`, { foe: name(s.saga!.foe) }), [], false);
+  else if (e.type === 'saga' && e.how === 'chapter' && !filmMode) show(CHAPTER_SCENE[Number(e.id)], `${t('sg_chapter', { n: e.id })}: ${t('sg_ch' + e.id)}`, t(`sg_ch${e.id}_t`, { foe: name(s.saga!.foe) }), [], false);
   else if (e.type === 'finale' && e.how === 'strike') show('air', t('bl_fz_strike'), t('bl_fz_strike_s'), (s.finale?.foes ?? []).filter((c) => atWar(s, c, p)).slice(0, 5), true);
   else if (e.type === 'finale' && e.how === 'lost') show('defeat', t('bl_fz_lost'), t('bl_fz_lost_s'), [p], true);
   else if (e.type === 'coal' && e.how === 'broken') show('parade', t('bl_coal'), t('bl_coal_s'), [p], false);

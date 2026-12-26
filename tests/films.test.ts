@@ -4,7 +4,10 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { sagaLines } from '../src/ui/saga';
+import { SAGA_ENDS, SAGA_SCENES, SUSPECTS, startSaga } from '../src/sim/saga';
+import type { WinCtx } from '../src/ui/windows';
 import { LAGE } from '../src/sim/dilemma-lage';
 import { MORE_DILEMMAS } from '../src/sim/dilemma-more';
 import { DILEMMA_KINDS } from '../src/sim/dilemma';
@@ -144,6 +147,24 @@ it('Jahreswechsel: Rückblick und Losung', () => {
     const l = play(yearFilm({ ...o, past: () => ['A', 'B'] }, true), () => k);
     expect(l).toHaveLength(5); expect(s.year.motto).toBeTruthy(); expect(l[4].title).toBeTruthy();
   }
+});
+it('Kampagne: jede Szene mit jeder Antwort und jedes Ende', () => {
+  const start = () => {
+    const x = set(); x.s.saga = undefined; expect(startSaga(x.s, 'DEU')).toBe(true); x.s.countries[x.p].treasury = 1e5;
+    const win = () => ({ s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String } as unknown as WinCtx);
+    return { ...x, o: { ...x.o, win }, g: x.s.saga! };
+  };
+  for (const q of SAGA_SCENES) for (let k = 0; k < q.opt.length; k++) {
+    const { o, g } = start(); g.at = q.id; g.ch = q.ch; g.open = true; delete g.due; g.found = true;
+    const l = play(sagaFilm(o, true), () => k), ask = l.findIndex((b) => b.picks);
+    expect(l[ask].picks).toHaveLength(q.opt.length); expect(l.length).toBeGreaterThan(ask + 1); expect(g.open).toBeUndefined();
+  }
+  for (const end of SAGA_ENDS) for (const who of SUSPECTS) { const { o, g } = start(); g.end = end; g.fate = 'tried'; g.blamed = who; expect(play(shortFilm(o, { type: 'saga', how: 'end', id: end })!).length).toBeGreaterThan(2); }
+});
+it('Untertitel der Kampagne reißen keine wörtliche Rede auseinander', () => {
+  const x = '„Es war so. Ganz sicher.“ Mara legt eine Karte hin. „Er hatte sie bei sich. Eine Linie, ein Wort: Null.“ Dann geht sie.';
+  expect(sagaLines(x, 60)).toEqual(['„Es war so. Ganz sicher.“ Mara legt eine Karte hin.', '„Er hatte sie bei sich. Eine Linie, ein Wort: Null.“', 'Dann geht sie.']);
+  expect(sagaLines('“It was so. Sure.” Mara nods. “He had it. One word.” She goes.', 30)).toEqual(['“It was so. Sure.” Mara nods.', '“He had it. One word.”', 'She goes.']);
 });
 it('Ein Film ohne offenen Anlass endet sofort', () => {
   const { o } = set();

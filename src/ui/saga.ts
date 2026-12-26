@@ -63,16 +63,38 @@ function sceneText(c: WinCtx, x: Saga): string[] {
   return [t(key, v), ...(extra ? [t(extra, v)] : [])];
 }
 export const sagaCardOpen = (c: WinCtx): boolean => sagaOpen(c.s);
-export function sagaCard(c: WinCtx): string {
-  const { s, esc } = c, x = s.saga!, q = sagaScene(x.at)!, who = speaker(x), st = s.stats[s.player], v = vars(c, x);
-  const btns = q.opt.map((o, i) => {
+/** Die Antworten der offenen Szene mit Zeichen und Folgen, für Karte und Film. */
+export function sagaChoices(c: WinCtx): { label: string; sub: string; svg: string; off: boolean }[] {
+  const { s } = c, x = s.saga!, q = sagaScene(x.at)!, st = s.stats[s.player], v = vars(c, x);
+  return q.opt.map((o, i) => {
     const no = sagaBlock(s, i), fx = o.fx ? effectText(o.fx, st.income, st.manpowerCap, c.fmt) : '', sub = no ? t('sg_x_' + no) : [o.tone && t('sg_tone_' + o.tone), fx].filter(Boolean).join(' · ');
-    const face = q.id === 'trust' || (q.id === 'blast' && i < 3) ? castHtml(SUSPECTS[i]) : o.tone ? c.icon(TONE_ICON[o.tone]) : '';
     const mark = q.id === 'blast' && i < 3 && x.clear.includes(SUSPECTS[i]) ? t('sg_free') : '';
-    return `<button data-cmd="${esc(JSON.stringify({ t: 'saga', opt: i }))}" ${no ? 'disabled' : ''}>${face}<span>${esc(t(`sg_${q.id}_${i}`, v))}${sub || mark ? `<small>${esc([mark, sub].filter(Boolean).join(' · '))}</small>` : ''}</span></button>`;
-  }).join('');
+    return { label: t(`sg_${q.id}_${i}`, v), sub: [mark, sub].filter(Boolean).join(' · '), svg: q.id === 'trust' || (q.id === 'blast' && i < 3) ? castHtml(SUSPECTS[i]) : o.tone ? c.icon(TONE_ICON[o.tone]) : '', off: !!no };
+  });
+}
+export function sagaCard(c: WinCtx): string {
+  const { s, esc } = c, x = s.saga!, q = sagaScene(x.at)!, who = speaker(x);
+  const btns = sagaChoices(c).map((o, i) => `<button data-cmd="${esc(JSON.stringify({ t: 'saga', opt: i }))}" ${o.off ? 'disabled' : ''}>${o.svg}<span>${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span></button>`).join('');
   return `<div class="offer dilemma sagacard" role="dialog"><div class="sagapic">${artHtml(q.art).replace('class="art"', 'class="topic"')}<span class="chap">${esc(`${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}`)}</span></div>
-    <div class="speaker">${castHtml(who)}<span><b>${esc(castName(c, x, who))}</b><small>${esc(castRole(c, x, who))}</small></span></div><b>${esc(t('sg_' + q.id))}</b>${sceneText(c, x).map((p) => `<p>${esc(p)}</p>`).join('')}${btns}</div>`;
+    <div class="speaker">${castHtml(who)}<span><b>${esc(castName(c, x, who))}</b><small>${esc(castRole(c, x, who))}</small></span></div><b>${esc(t('sg_' + q.id))}</b>${sceneText(c, x).map((p) => `<p>${esc(p)}</p>`).join('')}${btns}<button class="link" data-a="film" data-v="9">${esc(t('fm_watch'))}</button></div>`;
+}
+/** Teilt einen Szenentext in Untertitel: nur an Satzenden außerhalb wörtlicher Rede, je Stück bis etwa 150 Zeichen. */
+export function sagaLines(text: string, max = 150): string[] {
+  const out: string[] = []; let from = 0, end = 0, open = 0;
+  for (let i = 0; i <= text.length; i++) {
+    const c = text[i]; if (c === '„' || (c === '“' && !open && /^$|\s/.test(text[i - 1] ?? ''))) open = 1; else if (open && (c === '“' || c === '”')) open = 0;
+    if (i < text.length && !(c === ' ' && !open && /[.!?:…][“”]?$/.test(text.slice(Math.max(0, i - 2), i)) && text[i - 1] !== ':')) continue;
+    if (end > from && i - from > max) { out.push(text.slice(from, end).trim()); from = end; }
+    end = i;
+  }
+  if (text.slice(from).trim()) out.push(text.slice(from).trim());
+  return out;
+}
+export interface SagaTold { id: string; ch: number; first: boolean; art: string; foe: number; name: string; role: string; face: string; lines: string[] }
+/** Die offene Szene für den Film; first: Sie eröffnet ein Kapitel. */
+export function sagaTold(c: WinCtx): SagaTold {
+  const x = c.s.saga!, q = sagaScene(x.at)!, who = speaker(x);
+  return { id: q.id, ch: q.ch, first: !x.log.some((l) => sagaScene(l.id)?.ch === q.ch), art: q.art, foe: x.foe, name: castName(c, x, who), role: who === 'marshal' ? c.name(x.foe) : castRole(c, x, who), face: castHtml(who, 'big'), lines: sceneText(c, x).flatMap((p) => sagaLines(p)) };
 }
 
 // ---------- Fenster „Aufträge“, Seite „Kampagne“ ----------
@@ -114,11 +136,15 @@ export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
 }
 
 // ---------- Ende ----------
-/** Schluss samt dem, was aus den Figuren wurde. */
-export function sagaEpilogue(c: WinCtx): string {
-  const x = c.s.saga!, v = vars(c, x), esc = c.esc;
+/** Was aus den Figuren wurde. */
+export function sagaFates(c: WinCtx): [CastId, string][] {
+  const x = c.s.saga!, v = vars(c, x);
   const mole = x.found ? t(x.turned ? 'sg_m_turned' : 'sg_m_tried', { who: suspectName(x.mole) }) : t('sg_m_away', { who: suspectName(x.mole) });
   const wrong = x.blamed && !x.found ? t('sg_m_wrong', { who: suspectName(x.blamed) }) : '';
-  const lines: [CastId, string][] = [...(x.fate ? [['marshal', t('sg_f_' + x.fate, v)] as [CastId, string]] : []), [x.mole, mole], ...(wrong ? [[x.blamed!, wrong] as [CastId, string]] : [])];
-  return `<div class="epilogue"><p>${esc(t(`sg_e_${x.end}_t`, v))}</p><ul>${lines.map(([id, text]) => `<li>${castHtml(id)}<span>${esc(text)}</span></li>`).join('')}</ul><p class="hint">${esc(t('sg_menuGot', { n: seenEnds().length, m: SAGA_ENDS.length }))}</p></div>`;
+  return [...(x.fate ? [['marshal', t('sg_f_' + x.fate, v)] as [CastId, string]] : []), [x.mole, mole], ...(wrong ? [[x.blamed!, wrong] as [CastId, string]] : [])];
+}
+export const sagaWho = (c: WinCtx, id: CastId): { name: string; sub: string; face: string } => ({ name: castName(c, c.s.saga!, id), sub: castRole(c, c.s.saga!, id), face: castHtml(id, 'big') });
+export function sagaEpilogue(c: WinCtx): string {
+  const x = c.s.saga!, esc = c.esc;
+  return `<div class="epilogue"><p>${esc(t(`sg_e_${x.end}_t`, vars(c, x)))}</p><ul>${sagaFates(c).map(([id, text]) => `<li>${castHtml(id)}<span>${esc(text)}</span></li>`).join('')}</ul><p class="hint">${esc(t('sg_menuGot', { n: seenEnds().length, m: SAGA_ENDS.length }))}</p></div>`;
 }
