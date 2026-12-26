@@ -109,6 +109,14 @@ it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
   s.finale = { path: 'war', since: s.day, foes: [foe] };
   const big = [{ type: 'finale', how: 'open' }, { type: 'finale', how: 'strike' }, ...(['war', 'pact', 'gold'] as const).map((path) => ({ type: 'finale', how: 'won', path })), { type: 'victory', won: true, goal: 'rank' }, { type: 'exile', what: 'start', by: foe }, { type: 'exile', what: 'back', by: foe }, ...(['strong', 'narrow', 'lost'] as const).map((how) => ({ type: 'vote', how, v: how === 'lost' ? 44.2 : 61 })), { type: 'beach', how: 'hit', foe, cell: 1 }, { type: 'polar', how: 'pole', foe }, { type: 'polar', how: 'second', foe }, { type: 'strike', kind: 'nuke', by: foe, on: p, cell: 1, lost: 9, shot: false }, { type: 'strike', kind: 'nuke', by: p, on: foe, cell: 1, lost: 9, shot: false }, { type: 'wonder', country: p, wonder: 'expo', done: true }] as GameEvent[];
   for (const e of big) for (const b of play(shortFilm(o, e)!)) expect(b.ms! - 250).toBeGreaterThan((b.text.length / 52) * 1000);
+  const world = [
+    { type: 'revolt', country: foe, from: p }, { type: 'eliminated', country: foe, by: p }, { type: 'ambition', id: 'realm', phase: 'won' }, { type: 'rival', from: foe, to: p, on: true },
+    { type: 'era', what: 'legacy', id: 'power', country: p, place: 2 }, { type: 'era', what: 'title', id: 'lore', country: p, place: 1 },
+    ...['climate', 'uprising', 'hegemon'].flatMap((kind) => ['start', 'won', 'lost'].flatMap((phase) => [foe, p].map((arg) => ({ type: 'crisis', kind, phase, arg })))),
+    ...['crisis', 'plague', 'boom', 'oilshock', 'drought', 'breakthrough', 'pirates'].map((kind) => ({ type: 'worldEvent', kind, continent: kind === 'boom' ? 'europe' : '', on: true })),
+  ] as GameEvent[];
+  for (const e of world) for (const b of play(shortFilm(o, e)!)) { expect(b.ms! - 250).toBeGreaterThan((b.text.length / 52) * 1000); if (b.shot.k === 'topic') expect(topicArt(b.shot.kind)).toBeTruthy(); }
+  expect(shortFilm(o, { type: 'revolt', country: p, from: foe })).toBeNull();
   for (let stage = 0; stage < 4; stage++) play(shortFilm(o, { type: 'space', how: 'first', stage } as GameEvent)!);
   expect(shortFilm(o, { type: 'war', a: foe, b: s.stats[foe].neighbors.find((n) => n !== p)! })).toBeNull();
   expect(play(openingFilm(o))).toHaveLength(4);
@@ -133,8 +141,9 @@ it('Gefangener General: jede Antwort zeigt, was aus ihm wird', () => {
 });
 it('Entscheidungen im Kabinett: jede Art, jede Antwort, mit Bild und Schluss', () => {
   const kinds = [...DILEMMA_KINDS, ...MORE_DILEMMAS.map((d) => d.kind), ...LAGE.map((d) => d.kind)];
+  const { s, p, foe, o } = set(); // ein Spiel für alle Fälle: Das Anlegen dauert länger als die Szenen selbst
   for (const kind of kinds) for (const k of [0, 1, 2]) {
-    const { s, foe, o } = set();
+    s.countries[p].treasury = 5000; s.countries[p].manpower = 1e5; s.countries[p].stab = 60;
     s.dilemma = { kind, other: foe, until: s.day + 40 };
     const l = play(cabinetFilm(o, true), () => k);
     expect(l).toHaveLength(3); expect(l[0].shot.k === 'topic' && topicArt(kind), kind).toBeTruthy(); expect(l[2].title).toBeTruthy(); expect(s.dilemma).toBeUndefined();
@@ -154,12 +163,13 @@ it('Kampagne: jede Szene mit jeder Antwort und jedes Ende', () => {
     const win = () => ({ s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String } as unknown as WinCtx);
     return { ...x, o: { ...x.o, win }, g: x.s.saga! };
   };
-  for (const q of SAGA_SCENES) for (let k = 0; k < q.opt.length; k++) {
-    const { o, g } = start(); g.at = q.id; g.ch = q.ch; g.open = true; delete g.due; g.found = true;
+  for (const q of SAGA_SCENES) { const { s, o, g: first } = start(), blank = structuredClone(first); for (let k = 0; k < q.opt.length; k++) {
+    const g = (s.saga = structuredClone(blank)); g.at = q.id; g.ch = q.ch; g.open = true; delete g.due; g.found = true;
     const l = play(sagaFilm(o, true), () => k), ask = l.findIndex((b) => b.picks);
     expect(l[ask].picks).toHaveLength(q.opt.length); expect(l.length).toBeGreaterThan(ask + 1); expect(g.open).toBeUndefined();
-  }
-  for (const end of SAGA_ENDS) for (const who of SUSPECTS) { const { o, g } = start(); g.end = end; g.fate = 'tried'; g.blamed = who; expect(play(shortFilm(o, { type: 'saga', how: 'end', id: end })!).length).toBeGreaterThan(2); }
+  } }
+  const { o, g } = start();
+  for (const end of SAGA_ENDS) for (const who of SUSPECTS) { g.end = end; g.fate = 'tried'; g.blamed = who; expect(play(shortFilm(o, { type: 'saga', how: 'end', id: end })!).length).toBeGreaterThan(2); }
 });
 it('Untertitel der Kampagne reißen keine wörtliche Rede auseinander', () => {
   const x = '„Es war so. Ganz sicher.“ Mara legt eine Karte hin. „Er hatte sie bei sich. Eine Linie, ein Wort: Null.“ Dann geht sie.';
