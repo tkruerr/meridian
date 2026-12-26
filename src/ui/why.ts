@@ -19,7 +19,7 @@ let box: HTMLElement | null = null, timer = 0;
 const hide = (): void => { if (box) box.hidden = true; clearTimeout(timer); };
 
 function show(b: HTMLButtonElement, text: string): void {
-  if (!box) { box = document.createElement('div'); box.className = 'why'; box.setAttribute('role', 'status'); document.body.append(box); }
+  if (!box) { box = document.createElement('div'); box.className = 'whytip'; box.setAttribute('role', 'status'); document.body.append(box); }
   box.hidden = false;
   box.textContent = text;
   const q = whySpot(b.getBoundingClientRect(), box.offsetWidth, box.offsetHeight, innerWidth, innerHeight);

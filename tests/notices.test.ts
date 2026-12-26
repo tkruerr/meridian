@@ -44,6 +44,8 @@ test('Dieselbe Nachricht noch einmal zählt hoch, und es gibt eine Obergrenze', 
 test('Alltag muss niemand abhaken', () => {
   expect(weighty('tech', 'good')).toBe(false);
   expect(weighty('spy', 'bad')).toBe(false);
+  expect(weighty('guest', 'bad')).toBe(false); // ein Besucher ist gegangen
+  expect(weighty('unrest', 'bad')).toBe(true);
   expect(weighty('war', 'bad')).toBe(true);
   expect(ownDoing({ type: 'war', a: 1, b: 2 } as never, 1)).toBe(true); // selbst erklärt: kein Abhaken
   expect(ownDoing({ type: 'war', a: 1, b: 2 } as never, 2)).toBe(false);
