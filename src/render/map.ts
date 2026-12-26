@@ -8,7 +8,7 @@ import { FAUNA_ZOOM, faunaLayer, type FaunaKind } from './fauna';
 import { FLORA_ZOOM, floraLayer } from './flora';
 import { Application, Container, Graphics, RenderTexture, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { NONE, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind } from '../sim';
+import { NONE, alliesOf, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { brandHtml } from '../ui/brand';
@@ -1242,7 +1242,7 @@ export class MapView {
     this.armyG.visible = this.badges.visible = !this.hideArmies;
     const vb = this.viewport.getVisibleBounds(), pad = Math.max(vb.width, vb.height) * 0.35, step = this.steady(pad) * 0.7;
     // Im schnellen Lauf und beim Zoomen reichen neun neue Stände je Sekunde; Auswahl und Schwenk wirken sofort
-    const look = `${Math.round(vb.x / step)}|${Math.round(vb.y / step)}|${[...sel].join(',')}`, key = `${this.at.day}|${this.zoom}|${this.at.armies}|${look}`;
+    const look = `${Math.round(vb.x / step)}|${Math.round(vb.y / step)}|${this.selectedCountry}|${[...sel].join(',')}`, key = `${this.at.day}|${this.zoom}|${this.at.armies}|${look}`;
     if (key === this.armyKey || !this.slot(this.armyAt, 110, !this.armyKey || look !== this.armyLook)) return;
     this.armyKey = key; this.armyLook = look; this.armyAt = performance.now();
     const g = this.armyG;
@@ -1257,6 +1257,8 @@ export class MapView {
     const spots: number[] = [];
     const marches = new Set<string>(); // gleicher Weg: nur ein Pfeil
     const crowd = new Crowd();
+    // Wer zählt für den Spieler? Nachbarn, Verbündete, das angetippte Land. Alle anderen stehen klein und blass, damit Ländernamen lesbar bleiben.
+    const p = s.player, near = p < 0 ? null : new Set([p, this.selectedCountry, ...s.stats[p].neighbors, ...alliesOf(s, p)]);
     if (scale > 2.4 && !this.low) for (const a of s.armies) {
       const [x, y] = armySpot(s, a, scale);
       if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) crowd.plate(x, y, armyRadius(a.strength, scale));
@@ -1264,12 +1266,13 @@ export class MapView {
     for (const a of s.armies) {
       const [x, y] = armySpot(s, a, scale);
       const close = a.owner === s.player || a.battle || (s.player >= 0 && !!s.warMatrix[s.player * s.countries.length + a.owner]);
-      const r = armyRadius(a.strength, scale) * (close ? 1 : Math.max(0.7, Math.min(1, 0.7 + (scale - 0.4) * 0.5))); // aus der Ferne treten unbeteiligte Truppen zurück, eigene und feindliche bleiben groß
+      const aside = !close && !!near && scale < 2.4 && !near.has(a.owner);
+      const r = armyRadius(a.strength, scale) * (aside ? 0.72 : 1) * (close ? 1 : Math.max(0.7, Math.min(1, 0.7 + (scale - 0.4) * 0.5))); // aus der Ferne treten unbeteiligte Truppen zurück, eigene und feindliche bleiben groß
       if (!sel.has(a.id) && (x < vb.x - pad || x > vb.x + vb.width + pad || y < vb.y - pad || y > vb.y + vb.height + pad)) continue;
       const mine = a.owner === s.player;
       // Weltübersicht: nur eigene Truppen, Kriegsgegner und laufende Gefechte
       if (scale < 0.3 && !mine && !a.battle && !(s.player >= 0 && s.warMatrix[s.player * s.countries.length + a.owner])) continue;
-      const alpha = a.retreating ? 0.55 : a.rest ? 0.7 : 1; // blass: auf dem Rückzug oder in der Kaserne
+      const alpha = (a.retreating ? 0.55 : a.rest ? 0.7 : 1) * (aside ? 0.6 : 1); // blass: auf dem Rückzug oder in der Kaserne
       spots.push(x, y, r);
       // Aus der Nähe stehen Figuren neben dem Schild, im Gefecht zum Gegner gewandt; ein Stapel zeigt sie einmal
       if (scale > 2.4 && !this.low && (stacks.get(`${a.owner}|${a.cell}|${a.next}`) ?? 1) > 0) {
@@ -1305,7 +1308,7 @@ export class MapView {
       }
       const k = `${a.owner}|${a.cell}|${a.next}`;
       const n = stacks.get(k) ?? 1;
-      if (n > 1 && scale > 0.3) {
+      if (n > 1 && scale > 0.3 && !aside) {
         stacks.set(k, 0); // Zahl nur einmal je Stapel
         let tx = this.badgePool[badge];
         if (!tx) {
