@@ -132,9 +132,11 @@ import { cardTitle, Deck, SLOW_PACE, type Card } from './ui/deck';
 import { addNote, pinned, subject, tickOff, weighty, type Note } from './ui/notices';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
 import type { Shot } from './ui/filmset';
-import { chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
+import { chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, moleFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
 import { speechCard } from './ui/speech';
 import { GUEST_FILM, guestCard } from './ui/guest';
+import { MOLE_FILM, moleCard } from './ui/mole';
+import { moleOpen } from './sim/mole';
 import { bulletinHold, clearBulletins, mountBulletin, showBulletin } from './ui/bulletin';
 import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
@@ -200,11 +202,11 @@ const selected = new Set<number>();
 let filmMode: 0 | 1 | 2 = (() => { try { const v = localStorage.getItem('meridian.films'); return v === '0' ? 0 : v === '1' ? 1 : 2; } catch { return 2; } })();
 const FILM_GAP_MS = 60_000, ASK_GAP_MS = 30_000, BIG_GAP_MS = 15_000; // Szenen zum Mitspielen dürfen dichter kommen als solche zum Zuschauen
 const studio: Studio = { press: (a, v) => act(a, v), win: () => winCtx(), past: (from) => (s.chronicle ?? []).filter((x) => x.day > from && x.cls).slice(-3).map((x) => logText(x)), heard: (c) => { const was = log.slice(); runCommand(c); const n = log.find((x) => !was.includes(x) && !x.world); return n ? logText(n) : ''; }, s: () => s, name: (c) => name(c), run: (c) => runCommand(c), fmt: (v) => fmt(v), date: () => fdate(), warScene: (by, on) => warScene(by, on) };
-const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm, guestFilm, demandFilm];
+const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm, guestFilm, demandFilm, moleFilm];
 /** Wie lange der letzte Film her sein muss: Anfang und Ende eines Krieges sollen nicht ausfallen, nur weil gerade etwas Kleines lief. */
 const BIG: readonly GameEvent['type'][] = ['war', 'peace', 'capital', 'eliminated', 'vassalized', 'annexed'];
 const filmGap = (e: GameEvent): number => (e.type === 'finale' || e.type === 'victory' || e.type === 'exile' || (e.type === 'saga' && e.how === 'end') ? 0 : BIG.includes(e.type) || (e.type === 'strike' && e.kind === 'nuke') ? BIG_GAP_MS : FILM_GAP_MS);
-const filmFor = (e: GameEvent): number => (e.type === 'saga' ? (e.how === 'scene' ? 9 : -1) : e.type === 'plot' ? (e.what === 'start' ? 4 : -1) : e.type === 'guest' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? GUEST_FILM : -1) : e.type === 'demand' ? (e.how === 'new' && sinceFilm() >= ASK_GAP_MS ? DEMAND_FILM : -1) : e.type === 'dilemma' || e.type === 'year' ? (sinceFilm() >= (e.type === 'year' ? FILM_GAP_MS : ASK_GAP_MS) ? (e.type === 'year' ? 8 : 7) : -1) : e.type === 'captive' ? (e.how === 'lost' || (e.how === 'caught' && sinceFilm() >= ASK_GAP_MS) ? 6 : -1) : 'how' in e && e.how === 'start' ? ['summit', 'showdown', 'speech', 'clash', '', 'need'].indexOf(e.type) : -1);
+const filmFor = (e: GameEvent): number => (e.type === 'saga' ? (e.how === 'scene' ? 9 : -1) : e.type === 'plot' ? (e.what === 'start' ? 4 : -1) : e.type === 'guest' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? GUEST_FILM : -1) : e.type === 'demand' ? (e.how === 'new' && sinceFilm() >= ASK_GAP_MS ? DEMAND_FILM : -1) : e.type === 'mole' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? MOLE_FILM : -1) : e.type === 'dilemma' || e.type === 'year' ? (sinceFilm() >= (e.type === 'year' ? FILM_GAP_MS : ASK_GAP_MS) ? (e.type === 'year' ? 8 : 7) : -1) : e.type === 'captive' ? (e.how === 'lost' || (e.how === 'caught' && sinceFilm() >= ASK_GAP_MS) ? 6 : -1) : 'how' in e && e.how === 'start' ? ['summit', 'showdown', 'speech', 'clash', '', 'need'].indexOf(e.type) : -1);
 /** Karten, die als Szene erzählt werden: Kennung der Karte und wer berichtet. */
 function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
   switch (e.type) {
@@ -334,7 +336,7 @@ function closeHelp() {
 }
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-26zd';
+const NEWS_ID = '2026-12-26ze';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -696,6 +698,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'aftermath': key = `ev_af_${e.how}`; ids = { c: e.foe }; cls = 'good'; break;
       case 'warAim': key = `ev_wa_${e.how}`; ids = { c: e.foe }; keys = { w: 'was_' + e.id }; cls = e.how === 'won' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
       case 'guest': key = 'ev_gu_' + e.how; raw = { n: e.name }; cls = e.how === 'left' ? 'bad' : ''; break;
+      case 'mole': key = 'ev_mol_' + e.how; ids = { c: e.by }; cls = e.how === 'caught' ? 'good' : e.how === 'start' ? '' : 'bad'; break;
       case 'speech': key = 'ev_sp_' + e.how; cls = e.how === 'great' || e.how === 'good' ? 'good' : e.how === 'flat' ? 'bad' : ''; break;
       case 'showdown': key = 'ev_sd_' + e.how; ids = { c: e.foe }; cls = e.how === 'won' || e.how === 'deal' ? 'good' : e.how === 'lost' || e.how === 'war' ? 'bad' : ''; break;
       case 'loan': {
@@ -911,6 +914,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'aftermath': return e.how === 'parade' ? 'triumph' : 'notify';
     case 'warAim': return e.how === 'won' ? 'triumph' : e.how === 'set' ? 'notify' : null;
     case 'guest': return e.how === 'start' ? 'notify' : null;
+    case 'mole': return e.how === 'start' ? 'notify' : e.how === 'caught' ? 'triumph' : null;
     case 'speech': return e.how === 'start' ? 'notify' : e.how === 'great' ? 'triumph' : null;
     case 'showdown': return e.how === 'won' ? 'triumph' : e.how === 'deal' ? 'peace' : e.how === 'start' || e.how === 'raised' ? 'notify' : null;
     case 'loan': return e.b === p && e.how === 'new' ? 'peace' : null;
@@ -1823,6 +1827,7 @@ function openCards(): Card[] {
   add(s.showdown, 'showdown', true, () => showdownCard(winCtx()));
   add(speechOpen(s), 'speech', true, () => speechCard(winCtx()));
   add(guestOpen(s), 'guest', idle, () => guestCard(winCtx()));
+  add(moleOpen(s), 'mole', idle, () => moleCard(winCtx()));
   add(demandOpen(s), 'demand', idle, () => demandCard(winCtx()));
   add(clashOpen(s), 'clash', true, () => clashCard(winCtx()));
   add(needOpen(s), 'need', idle, () => needCard(winCtx()));
@@ -2154,7 +2159,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'proxy': case 'corridor': case 'coal': case 'finale': case 'guest': case 'speech': case 'showdown': case 'cold': case 'loom': case 'feud': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
+    case 'proxy': case 'corridor': case 'coal': case 'finale': case 'guest': case 'mole': case 'speech': case 'showdown': case 'cold': case 'loom': case 'feud': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;

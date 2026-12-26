@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-maulwurf",
+    "date": "2026-12-26",
+    "image": "duel",
+    "title": {
+      "de": "Ein Maulwurf im Palast",
+      "en": "A mole in the palace"
+    },
+    "text": {
+      "de": "Geheime Akten sind verschwunden, und vier Leute hatten einen Schlüssel. Frag zwei von drei Zeugen nach Hut, Sonnenbrille oder Schirm und finde heraus, wer es war. Wer klug fragt, muss nicht raten.",
+      "en": "Secret files are missing, and four people had a key. Ask two of three witnesses about a hat, sunglasses or an umbrella and find out who it was. Ask cleverly and you will not have to guess."
+    }
+  },
+  {
     "id": "2026-12-26-fundstuecke",
     "date": "2026-12-26",
     "image": "land",

@@ -16,7 +16,7 @@ export interface Note {
 export const PIN_MAX = 12, OWN_MAX = 80, WORLD_MAX = 60;
 
 // Alltag: steht im Verlauf, muss aber nicht abgehakt werden
-const ROUTINE = new Set<GameEvent['type']>(['recruitFailed', 'noPath', 'peaceRejected', 'allianceRejected', 'tradeRejected', 'battle', 'spy', 'op', 'trade', 'mine', 'tech', 'cityBuilt', 'envoy', 'relationsImproved', 'invested', 'insight', 'mission', 'answer', 'incited', 'deputy', 'course', 'reparations', 'subsidy', 'guarantee', 'neutral', 'contain', 'court', 'pocket', 'fame', 'year', 'demand', 'promoted', 'racePush', 'warAim', 'speech']);
+const ROUTINE = new Set<GameEvent['type']>(['recruitFailed', 'noPath', 'peaceRejected', 'allianceRejected', 'tradeRejected', 'battle', 'spy', 'op', 'trade', 'mine', 'tech', 'cityBuilt', 'envoy', 'relationsImproved', 'invested', 'insight', 'mission', 'answer', 'incited', 'deputy', 'course', 'reparations', 'subsidy', 'guarantee', 'neutral', 'contain', 'court', 'pocket', 'fame', 'year', 'demand', 'mole', 'promoted', 'racePush', 'warAim', 'speech']);
 const GLAD = new Set<GameEvent['type']>(['peace', 'capital', 'vassalized', 'independence', 'allianceFormed', 'annexed', 'crisis', 'victory', 'freed']);
 
 /** Muss der Spieler das gesehen haben? Schlechte Nachrichten außer Alltag, dazu die großen guten. */
