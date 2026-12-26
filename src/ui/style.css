@@ -1139,3 +1139,4 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 .findbook{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.findbook li{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;background:var(--navy-2);text-align:center}
 .findbook svg{width:44px;height:44px}.findbook small{font-size:12.5px;line-height:1.2;color:var(--dim)}.findbook li:not(.on) svg{filter:brightness(0) opacity(.45)}
 .offer .topic.mole{height:auto;aspect-ratio:460/306;object-fit:cover}
+@media (max-width:640px){.legend:not(.range){grid-template-columns:repeat(2,minmax(0,auto))}.legend>span{white-space:normal;line-height:1.2;min-width:0}}
