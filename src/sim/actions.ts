@@ -161,7 +161,7 @@ export type Command =
   | { t: 'guarantee'; target: number }
   | { t: 'revokeGuarantee'; target: number }
   | { t: 'recruit'; mercs?: boolean; kind?: UnitKind }
-  | { t: 'research'; id: string }
+  | { t: 'research'; id: string; after?: boolean }
   | { t: 'resBudget'; level: number }
   | { t: 'tax'; v: number }
   | { t: 'draft'; v: number }
@@ -299,7 +299,7 @@ export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
 function run(s: GameState, who: number, cmd: Command): boolean {
   switch (cmd.t) {
     case 'research':
-      return setResearch(s, who, cmd.id);
+      return setResearch(s, who, cmd.id, cmd.after);
     case 'resBudget':
       if (![0, 1, 2].includes(cmd.level)) return false;
       s.countries[who].resBudget = cmd.level;

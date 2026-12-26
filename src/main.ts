@@ -35,6 +35,7 @@ import { bestBuild, bestPact, bestTarget, friendSteps, mateDue, neighborRisk } f
 import { canAskMore, ripePeace } from './ui/harvest';
 import { bestGuard, bestStrike, type Move } from './ui/tactics';
 import { bestSpend, buyRemedy, calmRemedy, purseRemedy } from './sim';
+import { ERA_TOP, eraCounsel, lobbyCounsel, tally, techCounsel, voteCounsel } from './sim';
 import { lineKey, pickLines, unhushed } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
@@ -81,7 +82,7 @@ import {
   CONTINENTS, foeMen, inTrouble, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, resign, hasTruce, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
-  ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, focusBlock, earned, generalLevel, missionGold, siegeNeed, strikeBlock, surplus,
+  ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock, surplus,
   type Command, type Res, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
   dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, frostOpen, perilOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge,
@@ -2178,7 +2179,7 @@ function warMoves(): { guard: Move | null; strike: Move | null } {
 
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number; raise?: number; fix?: Command[]; deal?: number; look?: number }[] = [...goalSituation(s), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
+  const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number; raise?: number; fix?: Command[]; deal?: number; look?: number }[] = [...goalSituation(winCtx()), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   const short = shortArmies(s);
   if (short) items.push({ cls: 'bad', text: t(short === 1 ? 'sit_short1' : 'sit_shortN', { n: short, foe: fmt(foeMen(s)), own: fmt(s.stats[p].armyStrength) }), raise: short });
@@ -2196,8 +2197,10 @@ function situation(): string {
   // Fast das ganze Einkommen geht für den Unterhalt drauf, obwohl Frieden herrscht: auflösen spart Gold.
   else if (st.income > 0 && st.upkeep >= 0.85 * st.income && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'bad', text: t(purse?.id === 'rest' ? 'sit_upkeep2' : 'sit_upkeep', { pct: Math.round((st.upkeep / st.income) * 100) }) + heal, fix });
   if (s.cities) {
-    if (s.council && !s.council.vote) items.push({ cls: 'good', text: t('sit_council'), w: 'council' });
-    if (!k.research && (k.techs?.length ?? 0) < 32) items.push({ cls: 'good', text: t('sit_research'), w: 'research' });
+    const vote = voteCounsel(s), push = lobbyCounsel(s), study = techCounsel(s);
+    if (vote && !s.council!.vote) { const v = tally(s); items.push({ cls: 'good', text: `${t('gv_vote', { m: motionName(s.council!.kind, s.council!.target, name), yes: v.yes, no: v.no })} ${t(vote.yes ? 'gv_yes' : 'gv_no')} ${t(`gv_${s.council!.kind}_${vote.why}`)}`, w: 'council', fix: [{ t: 'vote', yes: vote.yes }], k: 'council' }); }
+    if (push) items.push({ cls: 'good', text: t('gv_lobby', { m: motionName(s.council!.kind, s.council!.target, name), yes: push.yes, no: push.no, n: push.n, g: fmt(push.cost) }), w: 'council', fix: Array.from({ length: push.n }, (): Command => ({ t: 'lobby' })), k: 'lobby' });
+    if (study) items.push({ cls: 'good', text: t(study.steps === 1 ? 'gv_tech1' : 'gv_tech', { tech: t('tech_' + study.id), fx: fxText(study.fx), n: study.steps, d: fmt(study.days) }), w: 'research', fix: [{ t: 'research', id: study.id, after: true }], k: 'study' });
     if ((k.stab ?? 60) < 40) {
       const calm = calmRemedy(s, p), v = Math.round(k.stab ?? 60);
       items.push({ cls: 'bad', text: calm ? `${t('sit_stab2', { v })} ${t('fix_' + calm.id, { v: calm.v, g: fmt(calm.cost) })}` : t(stabTarget(s, p).value >= 55 ? 'sit_stab3' : 'sit_stab', { v }), w: 'state', fix: calm?.cmds });
@@ -2218,7 +2221,7 @@ function situation(): string {
   const top = [...lost].sort((a, b) => b[1] - a[1])[0];
   if (top && top[1] >= 5) items.push({ cls: 'bad', text: t('sit_lost', { c: name(top[0]), n: top[1] }), c: top[0] });
   for (const x of s.countries) if (x.alive && x.plan?.seen !== undefined && x.plan.target === p) items.push({ cls: 'bad', text: t(s.stats[p].neighbors.includes(x.id) ? 'sit_massing' : 'sit_massingSea', { c: name(x.id) }) + '. ' + t('mw_' + warMotive(s, x.id, p)), c: x.id });
-  if (s.cities && loomFoe(s) < 0 && s.countries.some((x) => x.alive && x.plan?.seen !== undefined && x.plan.target === p) && !drillBlock(s, 'show')) items.push({ cls: 'good', text: t('sit_drill'), w: 'military', pg: 'plans' });
+  if (s.cities && loomFoe(s) < 0 && s.countries.some((x) => x.alive && x.plan?.seen !== undefined && x.plan.target === p) && !drillBlock(s, 'show')) items.push({ cls: 'good', text: t('sit_drill'), w: 'military', pg: 'plans', k: 'drill' });
   for (const d of s.tributeDemands ?? []) if (d.to === p) items.push({ cls: 'bad', text: t('sit_tribute', { c: name(d.from), date: fdate(d.until) }), c: d.from });
   for (const w of s.wars) {
     if (w.a !== p && w.b !== p) continue;
@@ -2281,13 +2284,14 @@ function situation(): string {
     items.unshift({ cls: 'good', text: `${t('ripe_' + ripe.why)} ${t(list ? 'ripe_deal' : 'ripe_plain', { c: name(ripe.foe), list })}`, c: ripe.foe, deal: ripe.foe, k: 'ripe' });
   }
   const calm = !inTrouble(s); // im verlorenen Krieg stehen die Auswege im Vordergrund, nicht der Ausbau
-  if (!calm) { const peace = new Set([t('sit_ambition'), t('sit_council'), t('sit_drill')]); for (let i = items.length - 1; i >= 0; i--) if (peace.has(items[i].text)) items.splice(i, 1); }
+  if (!calm) { const peace = ['ambition', 'council', 'lobby', 'study', 'drill']; for (let i = items.length - 1; i >= 0; i--) if (peace.includes(items[i].k ?? '')) items.splice(i, 1); }
   if (s.cities && calm) {
     const build = bestBuild(s, p), pact = bestPact(s, p);
     if (build) items.push({ cls: 'good', text: t('sit_city', { b: t('b_' + build.b), city: s.cities[build.city][lang()], v: fmt(build.cost) }), w: 'cities', city: build.city, k: 'city' });
     if (pact >= 0) items.push({ cls: 'good', text: t('sit_pact', { c: name(pact) }), c: pact, k: 'pact' });
   }
-  if (calm && focusBlock(s, p) === '' && s.day - s.era!.from > 20) items.push({ cls: 'good', text: t('sit_era'), w: 'missions' });
+  const era = calm && s.era && s.day - s.era.from > 20 ? eraCounsel(s) : null;
+  if (era) items.push({ cls: 'good', text: t(era.top ? 'gv_eraTop' : 'gv_era', { id: t('er_' + era.id), n: era.place, top: ERA_TOP }), w: 'missions', k: 'era' });
   if (s.factions?.demand && !s.factions.demand.yes) items.unshift({ cls: 'good', text: t('sit_demand', { f: t('fa_' + s.factions.demand.f) }), w: 'state' });
   if (canInvest(s, p) && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
   const spend = calm ? bestSpend(s, p) : null;

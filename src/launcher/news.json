@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-ratgeber",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Berater mit klaren Vorschlägen",
+      "en": "Advisers with clear suggestions"
+    },
+    "text": {
+      "de": "Unter „Lage“ steht nicht mehr nur, dass du etwas wählen sollst. Deine Berater nennen jetzt das Reichsziel, das zu dir passt, die Disziplin, in der du in dieser Epoche vorn liegst, und das Forschungsziel, das sich am meisten lohnt. Im Weltrat raten sie zu Ja oder Nein, mit Begründung. Verlierst du eine wichtige Abstimmung, sagen sie dir, was es kostet, sie zu drehen. Abstimmen kann auch deine Außenministerin.",
+      "en": "“Situation” no longer just tells you to choose something. Your advisers now name the ambition that suits you, the discipline where you lead in this era and the research goal that pays off most. In the world council they suggest yes or no and say why. If you are losing an important vote, they tell you what it costs to turn it around. Your foreign minister can vote for you too."
+    }
+  },
+  {
     "id": "2026-12-26-kriegsrat",
     "date": "2026-12-26",
     "image": "fort",

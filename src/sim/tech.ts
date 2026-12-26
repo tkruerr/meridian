@@ -65,10 +65,12 @@ function begin(s: GameState, c: number, id: string): boolean {
 }
 
 /** Spielerbefehl: Technologie samt Voraussetzungen vormerken; die erste beginnt sofort. */
-export function setResearch(s: GameState, c: number, id: string): boolean {
-  const path = techPath(s, c, id);
+export function setResearch(s: GameState, c: number, id: string, after = false): boolean {
+  let path = techPath(s, c, id);
   if (!path.length) return false;
-  const k = s.countries[c];
+  const k = s.countries[c], cur = k.research?.id;
+  // Was schon läuft, wird zu Ende gebracht, wenn es zum Ziel gehört oder das Ziel nur vorgemerkt werden soll
+  if (cur && (after || path.includes(cur))) path = [cur, ...path.filter((x) => x !== cur)];
   if (k.research && path[0] === k.research.id) { k.resQueue = path.slice(1); return true; }
   k.resQueue = path.slice(1);
   return begin(s, c, path[0]);
