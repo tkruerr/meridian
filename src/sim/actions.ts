@@ -102,6 +102,7 @@ import { meetProxy } from './proxy';
 import { meetFeud } from './feud';
 import { doHearts } from './hearts';
 import { answerMail } from './post';
+import { buyPass, meetFerry } from './ferry';
 import { answerCourt } from './courted';
 import { meetPeril } from './peril';
 import { meetPinch } from './pinch';
@@ -112,7 +113,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { OmenId, MailAnswer, MoleClue, SneakAct, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -237,6 +238,8 @@ export type Command =
   | { t: 'proxy'; act: ProxyAct | 'none' }
   | { t: 'feud'; act: FeudAct | 'none' }
   | { t: 'stray'; act: CourtAct | 'none' }
+  | { t: 'ferry'; act: FerryAct }
+  | { t: 'pass'; id: StraitId }
   | { t: 'mail'; id: number; ans: MailAnswer }
   | { t: 'hearts'; act: HeartsAct; foe?: number; city?: number }
   | { t: 'peril'; act: PerilAct }
@@ -440,6 +443,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'peril': return who === s.player && meetPeril(s, cmd.act);
     case 'proxy': return who === s.player && meetProxy(s, cmd.act);
     case 'stray': return who === s.player && answerCourt(s, cmd.act);
+    case 'ferry': return who === s.player && meetFerry(s, cmd.act);
+    case 'pass': return who === s.player && buyPass(s, cmd.id);
     case 'mail': return who === s.player && answerMail(s, cmd.id, cmd.ans);
     case 'hearts': return who === s.player && doHearts(s, cmd.act, cmd.foe, cmd.city);
     case 'feud': return who === s.player && meetFeud(s, cmd.act);

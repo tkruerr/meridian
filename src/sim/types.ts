@@ -241,6 +241,7 @@ export interface Army {
 export type StandingId = 'near' | 'guard' | 'attack';
 export type CampaignAct = 'tour' | 'gifts' | 'flag' | 'smear';
 export type StraitId = 'suez' | 'malacca' | 'hormuz' | 'panama' | 'bosporus' | 'gibraltar' | 'bab' | 'sund';
+export type FerryAct = 'fee' | 'wave' | 'block';
 export type StraitMode = 'free' | 'toll' | 'high';
 export type PrepId = 'scout' | 'stock' | 'ruse' | 'cause' | 'isolate' | 'hide';
 export type MateDeal = 'gold' | 'promise';
@@ -394,6 +395,7 @@ export type GameEvent =
   | { type: 'noPath'; owner: number; gate?: StraitId; by?: number; long?: true } // gate: Diese gesperrte Meerenge versperrt den Weg; long: sie gehen außen herum
   | { type: 'regroup'; owner: number }
   | { type: 'stray'; how: 'start' | 'again' | 'feast' | 'ban' | 'pay' | 'stay' | 'gone'; by: number; city: number }
+  | { type: 'ferry'; how: 'start' | FerryAct; id: StraitId; who: number; foe: number }
   | { type: 'mail'; how: 'new' | 'answer'; c: number; id: number; v?: number }
   | { type: 'hearts'; how: 'start' | 'protest' | 'vote' | 'calm' | 'pay' | 'defy' | 'join' | 'buy' | 'waive' | 'lost' | 'world'; foe: number; city: number; by?: number }
   | { type: 'allianceFormed'; a: number; b: number }
@@ -616,7 +618,9 @@ export interface GameState {
   space?: { at: number; phase: 'offer' | 'plan' | 'build' | 'pad' | 'wreck' | 'rest' | 'done'; from?: number; until: number; rush?: boolean; foe: number; foeAt: number; foeNext: number; won: number[]; fails: number; gain: number; tests: number; stolen?: 'yes' | 'caught'; joint?: number; shut?: boolean; count?: number[] }; // count: Handgriffe im Countdown, 0 daneben bis 2 genau getroffen
   spaceOff?: boolean;
   // Meerengen (strait.ts): Besitzer, ausgesperrte Länder, Handelsstrom, Einbußen je Land und die Regeln des Spielers
-  straits?: { own: Partial<Record<StraitId, number>>; shut: Partial<Record<StraitId, number[]>>; flow: Partial<Record<StraitId, number>>; loss?: Record<number, number>; rule?: Partial<Record<StraitId, { mode: StraitMode; at?: number; bar?: number[] }>> };
+  straits?: { own: Partial<Record<StraitId, number>>; shut: Partial<Record<StraitId, number[]>>; flow: Partial<Record<StraitId, number>>; loss?: Record<number, number>; rule?: Partial<Record<StraitId, { mode: StraitMode; at?: number; bar?: number[] }>>; stop?: Partial<Record<StraitId, Record<number, number>>>; pass?: Partial<Record<StraitId, { by: number; until: number }>> }; // stop: vom Spieler bis zu diesem Tag abgewiesen; pass: gekaufte Durchfahrt (ferry.ts)
+  ferry?: { id: StraitId; who: number; foe: number; until: number }; // Bitte um Durchfahrt an den Spieler
+  ferryNext?: number;
   road?: Road; // große Handelsroute des Spielers (road.ts)
   // Große Landung (beach.ts): Strände, gewählter und Scheinstrand; ids und until ab der Abfahrt, hit nach der Landung
   beach?: { foe: number; spots: { cell: number; days: number }[]; at: number; feint: number; ids?: number[]; until?: number; fooled?: boolean; hit?: number; steer?: number[] }; // steer: je Minenreihe 1 frei durchgekommen, 0 getroffen
