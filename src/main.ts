@@ -104,7 +104,7 @@ import { mapThumb } from './ui/mapthumb';
 import { BURN_DAYS } from './render/ruins';
 import { MapView, MAP_MODES, setMapUi, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, heatOf, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { DEAL_MANY, groupDeals } from './ui/deals';
-import { clauseText, fillBest, offerMap, offerStand, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumButton, ultimatumCard } from './ui/peace';
+import { clauseText, fillBest, offerMap, offerStand, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, treatyButton, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
 import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
@@ -3258,7 +3258,7 @@ function diploButtons(c: number): string {
     if (s.armies.some((a) => a.owner === p)) b.push(`<button class="war" data-a="focusAll" data-v="${c}" title="${esc(t('focusAllHint'))}">${icon('Swords')}${esc(t('focusAll', { c: name(c) }))}</button>`);
     const shut = shutOff(s, c);
     if (shut) warHint = shutText(shut);
-    b.push(`<button data-a="peace" data-v="${c}" title="${esc(t(yes ? 'peaceYes' : 'peaceNo'))}">${icon('Handshake')}${esc(t('peace'))}</button>`);
+    b.push(`<button data-a="peace" data-v="${c}" title="${esc(t(yes ? 'peaceYes' : 'peaceNo'))}">${icon('Handshake')}${esc(t('peace'))}</button>`, treatyButton(winCtx(), c));
     // Land gegen Gold: besetztes Kerngebiet zurückgeben, dafür Reparationen und weniger Bedrohung
     const held = heldCoreOf(s, p, c);
     if (held > 0 && !s.cities) b.push(`<button data-a="peaceGold" data-v="${c}" title="${esc(t('peaceGoldHint', { n: held }))}">${icon('Coins')}${esc(t('peaceGold', { gold: fmt(reparations(s, c)) }))}</button>`);
@@ -3317,7 +3317,7 @@ function diploButtons(c: number): string {
   if (sch === '' || (sch === 'busy' && s.scheme?.foe === c && !s.scheme.hit)) b.push(`<button data-a="warPlan" data-p="plans" data-v="${c}" title="${esc(t('wp_tip'))}">${icon('Eye')}${esc(t('wp'))}</button>`);
   const um = upsetBlock(s, c);
   if ((um === '' && relation(s, s.player, c) < 15) || (um === 'busy' && s.upset?.foe === c)) b.push(`<button data-a="upset" data-p="upset" data-v="${c}" title="${esc(upsetTip(winCtx(), c))}">${icon('Megaphone')}${esc(t('um'))}</button>`);
-  b.push(ultimatumButton(winCtx(), c));
+  if (!atWar(s, p, c)) b.push(treatyButton(winCtx(), c));
   const wl = wallBlock(s, c);
   if (((wl === '' || wl === 'gold') && relation(s, s.player, c) < 0) || wl === 'slots' || wl === 'busy') b.push(`<button data-a="warPlan" data-p="works" data-v="${c}" title="${esc(t('wl_tip'))}">${icon('Castle')}${esc(t('wl_one'))}</button>`);
   if (planBlock(s, c) === '') b.push(`<button data-g="friend" data-a="tradeWar" data-p="firms" data-v="${c}" title="${esc(t('rd_tip'))}">${icon('Truck')}${esc(t('rd_one'))}</button>`);
