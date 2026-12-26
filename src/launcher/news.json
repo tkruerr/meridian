@@ -1378,6 +1378,19 @@
     }
   },
   {
+    "id": "2026-12-26-zerfall",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Großreiche können zerbrechen",
+      "en": "Empires can break apart"
+    },
+    "text": {
+      "de": "Nach zehn Jahren schlief die Welt oft ein. Jetzt zerbricht alle paar Jahre das Reich, das sich die meisten Völker einverleibt hat, und verschwundene Länder kehren auf die Karte zurück. Stütze die alte Macht, erkenne die Neuen an oder hol dir selbst ein Stück.",
+      "en": "After ten years the world often dozed off. Now, every few years, the empire that swallowed the most peoples breaks apart and vanished countries return to the map. Support the old power, recognise the newcomers or take a piece for yourself."
+    }
+  },
+  {
     "id": "2026-12-26-grossmaul",
     "date": "2026-12-26",
     "image": "dawn",
