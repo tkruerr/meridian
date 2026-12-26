@@ -37,7 +37,7 @@ import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
 import { ringSituation } from './ui/ring';
 import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
-import { bestBuild, bestPact, bestTarget, friendSteps, mateDue, neighborRisk } from './sim';
+import { bestBuild, bestPact, bestTarget, shielded, friendSteps, mateDue, neighborRisk } from './sim';
 import { canAskMore, ripePeace } from './ui/harvest';
 import { bestGuard, bestStrike, type Move } from './ui/tactics';
 import { bestSpend, buyRemedy, calmRemedy, mineBlock, mineCost, mineRemedy, purseRemedy, shortages, supplyRatio } from './sim';
@@ -1070,6 +1070,7 @@ function bindInput() {
     // Knöpfe mit Seite schlagen das Fenster genau dort auf, statt es beim zweiten Druck zu schließen
     const pg = b.dataset.p;
     if (pg !== undefined) { if (isPage(pg)) pageOf[PAGE_WIN[pg]] = pg; else delete pageOf[WINDOWS[v]]; if (a === 'win') win = ''; }
+    if (b.dataset.sel) { view.selectedCountry = Number(b.dataset.sel); view.invalidate(); } // das Fenster zeigt gleich das genannte Land
     if (b.dataset.id !== undefined) void actSave(a, b.dataset.id);
     else act(a, a === 'recruit' ? (e.shiftKey ? 5 : 1) : v);
   });
@@ -2531,6 +2532,9 @@ function situation(): string {
     const fit = k.treasury >= 0 && (k.stab ?? 60) >= 40 && (k.weary ?? 0) < 0.5; // ein wankendes Land soll keinen Krieg vorgeschlagen bekommen
     const target = fit ? bestTarget(s, p)?.c ?? -1 : -1;
     if (target >= 0) items.unshift({ cls: 'good', text: t('sit_target', { c: name(target) }), c: target, k: 'target' });
+    // Alle Nachbarn sind durch Bündnisse geschützt: Der geheime Plan löst die Helfer einzeln vom Ziel
+    const shield = fit && target < 0 && !s.scheme && (s.schemeNext ?? 0) <= s.day && s.day >= 90 ? shielded(s) : null;
+    if (shield) items.push({ cls: 'good', text: t('sit_shielded', { c: name(shield.c), h: name(shield.helpers[0]), v: fmt(shield.cost) }), c: shield.c, w: 'military', pg: 'plans', k: 'shielded' });
     // Frieden ist keine Sicherheit: Vor einem viel stärkeren Nachbarn schützen Freunde oder Truppen
     const risk = neighborRisk(s, p);
     if (risk) {
@@ -2583,7 +2587,7 @@ function situation(): string {
     const sign = x.c !== undefined ? flagHtml(s.countries[x.c]) : icon(x.a !== undefined || x.raise ? 'Shield' : x.w ? (W_ICON[x.w] as keyof typeof ICONS) : 'Lightbulb');
     const act = x.fix ? null : x.deal !== undefined ? ['harvest', x.deal] : x.raise ? ['raise', x.raise] : x.city !== undefined ? ['toCity', x.city] : x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;
     const body = `${sign}<span>${esc(x.text)}</span>`;
-    return `<li class="${x.cls}">${x.fix ? `<button class="link" data-cmd="${esc(JSON.stringify(x.fix))}"${x.look !== undefined ? ` data-look="${x.look}"` : ''}>${body}</button>` : act ? `<button class="link" data-a="${act[0]}" data-v="${act[1]}"${act[0] === 'win' ? ` data-p="${x.pg ?? ''}"` : ''}>${body}</button>` : body}${x.cls === 'good' ? `<button class="hush" data-cmd="${esc(JSON.stringify({ t: 'hush', key: lineKey(x) }))}" aria-label="${esc(t('sit_hush'))}" title="${esc(t('sit_hush'))}">${icon('X')}</button>` : ''}</li>`;
+    return `<li class="${x.cls}">${x.fix ? `<button class="link" data-cmd="${esc(JSON.stringify(x.fix))}"${x.look !== undefined ? ` data-look="${x.look}"` : ''}>${body}</button>` : act ? `<button class="link" data-a="${act[0]}" data-v="${act[1]}"${act[0] === 'win' ? ` data-p="${x.pg ?? ''}"${x.k === 'shielded' ? ` data-sel="${x.c}"` : ''}` : ''}>${body}</button>` : body}${x.cls === 'good' ? `<button class="hush" data-cmd="${esc(JSON.stringify({ t: 'hush', key: lineKey(x) }))}" aria-label="${esc(t('sit_hush'))}" title="${esc(t('sit_hush'))}">${icon('X')}</button>` : ''}</li>`;
   }).join('');
   return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2><ul class="sit">${rows}</ul>${rest ? `<button class="link more" data-a="moreSit" aria-expanded="${moreSit}">${esc(moreSit ? t('sit_less') : t(rest === 1 ? 'sit_more1' : 'sit_more', { n: rest }))}</button>` : ''}${hidden ? `<button class="link more" data-cmd="${esc(JSON.stringify({ t: 'hush', key: '' }))}">${esc(t(hidden === 1 ? 'sit_back1' : 'sit_back', { n: hidden }))}</button>` : ''}`;
 }

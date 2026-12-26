@@ -600,7 +600,7 @@ export interface GameState {
   walls?: Wall[]; // Grenzbefestigungen des Spielers (wall.ts)
   transit?: number[]; // Wegerecht für Eingeschlossene, a * Länder + b (corridor.ts)
   bases?: { city: number; host: number; ready: number }[]; // Stützpunkte im Ausland (base.ts)
-  scheme?: { foe: number; since: number; done: PrepId[]; doing?: { id: PrepId; until: number; sus: number }; sus: number; out?: number; hit?: number; bought?: number }; // geheimer Kriegsplan (warplan.ts)
+  scheme?: { foe: number; since: number; done: PrepId[]; doing?: { id: PrepId; until: number; sus: number; who?: number; gold?: number }; sus: number; out?: number; hit?: number; bought?: number; kept?: number[] }; // geheimer Kriegsplan (warplan.ts)
   schemeNext?: number;
   mate?: { c: number; foe: number; deal: MateDeal; gold: number; on?: number; size?: number; left?: number; due?: { gold: number; until: number } }; // Mitstreiter im Kriegsplan (mate.ts)
   mateLied?: number; // Tag, an dem der Spieler einen Mitstreiter um seinen Anteil gebracht hat

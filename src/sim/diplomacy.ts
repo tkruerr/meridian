@@ -254,8 +254,11 @@ function mayJoin(s: GameState, j: number, enemy: number): boolean {
 
 /** Wer würde b beistehen, wenn a ihm jetzt den Krieg erklärt? (Vorschau für die Oberfläche) */
 export function warJoiners(s: GameState, a: number, b: number): number[] {
-  return defendersOf(s, b).filter((j) => j !== a && mayJoin(s, j, a));
+  return defendersOf(s, b).filter((j) => j !== a && mayJoin(s, j, a) && !staysOut(s, j, a, b));
 }
+export const FRIEND_OUT = 50; // ab dieser Beziehung zieht niemand für einen Dritten gegen den Spieler in den Krieg
+/** Ein Land, das den Spieler schätzt, hält sich heraus, wenn er dessen Verbündeten angreift. Vasallen und Lehnsherren stehen in der Pflicht. */
+export const staysOut = (s: GameState, j: number, a: number, b: number): boolean => a === s.player && !!s.cities && s.countries[j].overlord !== b && s.countries[b].overlord !== j && relation(s, j, a) >= FRIEND_OUT;
 
 /**
  * Folgen einer Kriegserklärung von a an b: Beziehungen, Bedrohung und Beistand.
@@ -287,6 +290,7 @@ export function wantsBack(s: GameState, a: number, b: number): boolean {
 }
 
 export function onWarDeclared(s: GameState, a: number, b: number, independence = false): void {
+  const helpers = warJoiners(s, a, b);
   addRelation(s, a, b, REL_WAR_TARGET);
   // Wer ein Land angreift, das er selbst garantiert, bricht sein Wort
   if (guarantees(s, a, b)) revokeGuarantee(s, a, b, REL_BREAK_GUARANTEE);
@@ -297,8 +301,8 @@ export function onWarDeclared(s: GameState, a: number, b: number, independence =
     // Ein Angriff auf Neutrale empört die Welt
     if (s.countries[b].neutral !== undefined) addThreat(s, a, NEUTRAL_OUTRAGE);
   }
-  for (const j of defendersOf(s, b)) {
-    if (j === a || !mayJoin(s, j, a)) continue;
+  // Vor dem Beziehungsschaden bestimmt: Es zählt, wer den Angreifer am Tag davor geschätzt hat
+  for (const j of helpers) {
     openWar(s, j, a).help = b;
     s.events.push({ type: 'callToArms', ally: j, helps: b, against: a });
   }
