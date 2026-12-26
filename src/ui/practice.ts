@@ -75,6 +75,17 @@ import type { WinCtx } from './windows';
 
 export const DRILL_IDS = ['kick', 'blaze', 'tvduel', 'photo', 'crest', 'museum', 'town', 'salvo', 'shred', 'coon', 'train', 'boat', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'veil', 'glyph', 'raft', 'flee', 'quiz', 'four', 'floe', 'still', 'span', 'curl', 'egg', 'gourd', 'soda', 'cargo', 'cave', 'fair', 'junction', 'pancake', 'heist', 'penpal', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'outage', 'feast', 'cipher', 'hunt', 'bridge', 'safe', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid'] as const;
 export type DrillId = (typeof DRILL_IDS)[number];
+/** Regale im Abenteuerbuch: jedes Abenteuer steht in genau einem. */
+export const SHELVES: Record<string, readonly DrillId[]> = {
+  fest: ['kick', 'tvduel', 'photo', 'crest', 'quiz', 'still', 'curl', 'egg', 'soda', 'fair', 'pancake', 'balloon', 'band', 'feast', 'four'],
+  brain: ['museum', 'town', 'shred', 'coon', 'train', 'cogs', 'coin', 'glyph', 'raft', 'span', 'gourd', 'cargo', 'crane', 'lion', 'outage', 'cipher', 'safe', 'quest', 'sock', 'fake'],
+  help: ['blaze', 'boat', 'dog', 'lamp', 'floe', 'junction', 'lander', 'rat', 'sweep', 'cave'],
+  war: ['salvo', 'veil', 'flee', 'hunt', 'bridge', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid', 'penpal', 'heist'],
+};
+const TABS = ['all', 'fresh', ...Object.keys(SHELVES)];
+let shelf = 'all';
+export const pickShelf = (i: number): void => { shelf = TABS[i] ?? 'all'; };
+const onShelf = (k: string): readonly DrillId[] => (k === 'all' ? DRILL_IDS : k === 'fresh' ? DRILL_IDS.filter((id) => stars(id) < 0) : SHELVES[k]);
 type Grade = (events: readonly GameEvent[]) => number;
 interface Drill { film: (o: Studio, fresh: boolean) => Film; /** Stellt die Lage her und liefert, wie danach bewertet wird. */ set: (s: GameState, foe: number, n: number) => Grade; pic: (s: GameState) => Shot }
 const own = (s: GameState) => ({ tag: s.countries[s.player].tag, color: s.countries[s.player].color });
@@ -399,13 +410,23 @@ function tourHtml(c: WinCtx): string {
   const { esc } = c, day = tourToday(), did = tour.day === day, ids = tourIds(daySeed(day));
   return `<div class="tourbar"><button data-a="tour" data-v="1">${c.icon('Trophy')}<span><b>${esc(t('tour_day'))}</b><small>${esc(did ? t('tour_did', { n: tour.score ?? 0, m: TOUR_LEN * 3 }) : ids.map((id) => t('prc_' + id)).join(', '))}</small></span></button><button data-a="tour" data-v="0">${c.icon('Play')}<span><b>${esc(t('tour_free'))}</b><small>${esc(tour.top !== undefined ? t('tour_best', { n: tour.top, m: TOUR_LEN * 3 }) : t('tour_free_s'))}</small></span></button></div>`;
 }
-let painter: FilmSet | null = null;
+let painter: FilmSet | null = null, eye: IntersectionObserver | null = null;
+/** Bilder, die noch gemalt werden müssen; gemalt wird erst, was gleich zu sehen ist. */
+const todo = new Map<string, () => void>();
+function watch(): void {
+  if (typeof IntersectionObserver === 'undefined') return;
+  eye?.disconnect();
+  eye = new IntersectionObserver((list) => { for (const x of list) if (x.isIntersecting) { eye!.unobserve(x.target); todo.get((x.target as HTMLElement).dataset.thumb ?? '')?.(); } }, { rootMargin: '300px' });
+  for (const e of document.querySelectorAll('img[data-thumb]')) eye.observe(e);
+}
+let due = false;
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 /** Vorschaubild; was noch fehlt, wird nebenbei gemalt und dann eingesetzt, damit das Fenster sofort aufgeht */
 function thumb(s: GameState, id: DrillId): string {
   const p = own(s).tag, w = 264, h = 150, k = 2, key = `prc-${id}-${p}-${rival(s)}`, url = ready(key); if (url) return `src="${url}"`;
   const pic = DRILLS[id].pic(s);
-  later(key, w, h, k, (c) => { (painter ??= new FilmSet()).paint(c, pic, { w, h, k, talk: false, t: 2.4, b: id === 'kick' ? 0.92 : 1, still: false }); painter.clear(); }, (u) => { for (const e of document.querySelectorAll<HTMLImageElement>(`img[data-thumb="${key}"]`)) e.src = u; });
+  if (!due) { due = true; setTimeout(() => { due = false; watch(); }); }
+  todo.set(key, () => later(key, w, h, k, (c) => { (painter ??= new FilmSet()).paint(c, pic, { w, h, k, talk: false, t: 2.4, b: id === 'kick' ? 0.92 : 1, still: false }); painter.clear(); }, (u) => { for (const e of document.querySelectorAll<HTMLImageElement>(`img[data-thumb="${key}"]`)) { e.src = u; e.removeAttribute('data-thumb'); } todo.delete(key); }));
   return `src="${BLANK}" data-thumb="${key}"`;
 }
 /** Jahreszeiten-Album: eingeklebte Bilder mit Datum, sonst ein leerer Platz */
@@ -416,5 +437,5 @@ function albumHtml(c: WinCtx): string {
 export function practiceHtml(c: WinCtx): string {
   const { s, esc } = c; if (!s.cities || s.player < 0 || s.exile || !s.countries[s.player]?.alive) return '';
   const sum = DRILL_IDS.reduce((n, id) => n + Math.max(0, stars(id)), 0);
-  return `${vitrineHtml(c)}${albumHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p>${tourHtml(c)}<div class="drills">${DRILL_IDS.map((id, i) => `<button data-a="drill" data-v="${i}"><img alt="" ${thumb(s, id)}><b>${esc(t('prc_' + id))}</b><small>${esc(t('prc_' + id + '_s'))}</small><i aria-label="${esc(t('prc_star', { n: Math.max(0, stars(id)) }))}" class="${stars(id) > 0 ? 'on' : ''}">${stars(id) < 0 ? esc(t('prc_new')) : row(stars(id))}</i></button>`).join('')}</div>`;
+  return `${vitrineHtml(c)}${albumHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p>${tourHtml(c)}<div class="shelves">${TABS.map((k, i) => `<button data-a="shelf" data-v="${i}" aria-pressed="${k === shelf}" class="${k === shelf ? 'on' : ''}">${esc(t('prc_sh_' + k))}<small>${onShelf(k).length}</small></button>`).join('')}</div>${onShelf(shelf).length ? '' : `<p class="hint">${esc(t('prc_sh_none'))}</p>`}<div class="drills">${onShelf(shelf).map((id) => `<button data-a="drill" data-v="${DRILL_IDS.indexOf(id)}"><img alt="" ${thumb(s, id)}><b>${esc(t('prc_' + id))}</b><small>${esc(t('prc_' + id + '_s'))}</small><i aria-label="${esc(t('prc_star', { n: Math.max(0, stars(id)) }))}" class="${stars(id) > 0 ? 'on' : ''}">${stars(id) < 0 ? esc(t('prc_new')) : row(stars(id))}</i></button>`).join('')}</div>`;
 }
