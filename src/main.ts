@@ -276,8 +276,9 @@ const icon = (n: keyof typeof ICONS) => {
   return h;
 };
 const esc = (v: unknown) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const fmt = (v: number) => {
-  const a = Math.abs(v);
+const fmt = (v: number): string => {
+  if (v < 0) { const x = fmt(-v); return x === '0' ? x : '−' + x; } // richtiges Minuszeichen, so breit wie das Plus
+  const a = v;
   const loc = lang() === 'de' ? 'de-DE' : 'en-US';
   if (a >= 1e9) return (v / 1e9).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang() === 'de' ? '\u00a0Mrd.' : 'B');
   if (a >= 1e6) return (v / 1e6).toLocaleString(loc, { maximumFractionDigits: 1 }) + (lang() === 'de' ? '\u00a0Mio.' : 'M');
