@@ -25,6 +25,7 @@ import { captureCard } from './ui/capture';
 import { thirdButton } from './ui/third';
 import { standingHtml } from './ui/standing';
 import { waysHtml } from './ui/ways';
+import { SURE_MS, sureTap } from './ui/sure';
 import { openingCard, raceCard } from './ui/race';
 import { coldSituation, crisisCard } from './ui/cold';
 import { pinchCard, squeezeCard, squeezeSituation } from './ui/tradewar';
@@ -1111,6 +1112,11 @@ function bindInput() {
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
     if (e.isTrusted && deck.fresh(performance.now()) && b.closest('.right') && !b.closest('.side,.pile,.coach')) return; // die Karte hat unter dem Finger gewechselt
+    if (b.dataset.sure && !sureTap(b.dataset.sure, performance.now())) { // erst nachfragen
+      const again = () => { sitSeen = null; render(); };
+      audio.play('click'); again(); window.setTimeout(again, SURE_MS + 50);
+      return;
+    }
     if (b.dataset.cmd) { const c = JSON.parse(b.dataset.cmd) as Command | Command[]; for (const x of Array.isArray(c) ? c : [c]) runCommand(x); if (b.dataset.look) centerOn(Number(b.dataset.look)); return; }
     const a = b.dataset.a!, v = Number(b.dataset.v);
     if (!OWN_SOUND.has(a)) audio.play('click');
