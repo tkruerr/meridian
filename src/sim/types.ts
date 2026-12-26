@@ -276,6 +276,7 @@ export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
 export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
+export type CallAct = 'now' | 'flow' | 'stay';
 export type PerilAct = 'relief' | 'watch' | 'clear' | 'none';
 export type ColdAct = 'talk' | 'arms' | 'smear';
 export type CrisisAct = 'mediate' | 'loyal' | 'out' | 'none';
@@ -468,6 +469,7 @@ export type GameEvent =
   | { type: 'tvduel'; how: 'start' | 'done'; n?: number }
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
   | { type: 'cogs'; how: 'start' | 'done'; tech: string; n?: number }
+  | { type: 'glyph'; how: 'start' | 'done'; n?: number }
   | { type: 'veil'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'coin'; how: 'start' | 'done'; n?: number }
   | { type: 'sweep'; how: 'start' | 'done'; n?: number }
@@ -509,6 +511,7 @@ export type GameEvent =
   | { type: 'plot'; what: 'start' | 'join' | 'left' | 'end'; country: number }
   | { type: 'clash'; how: 'start' | 'reserve' | 'flankWin' | 'flankLose' | 'pull'; foe: number; cell: number }
   | { type: 'cold'; how: ColdAct | Exclude<CrisisAct, 'none'> | 'case' | 'brink' | 'hot' | 'over' | 'thaw' | 'fall'; on: number; id?: ColdCase }
+  | { type: 'call'; how: 'start' | CallAct; n?: number }
   | { type: 'peril'; how: 'start' | PerilAct; city: number; foe: number }
   | { type: 'squeeze'; how: 'start' | 'join' | 'hit' | 'leak' | 'cowed' | 'defied' | 'won' | 'stop' | 'fail' | 'off'; foe: number; by?: number }
   | { type: 'bubble'; how: 'start' | 'sign' | 'crash' | 'crashSafe' | Exclude<BubbleAct, 'wait'>; idea: string; gold?: number; paid?: number }
@@ -643,6 +646,8 @@ export interface Saga {
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
+/** Die alte Inschrift: Antworten der Reihe nach (glyph.ts) */
+export interface GlyphJob { until: number; seed: number; picks: number[] }
 /** Tarnnetze: gewählte Netze der Reihe nach (veil.ts) */
 export interface VeilJob { until: number; seed: number; foe: number; picks: number[] }
 /** Falschgeld: Beutel, richtig erkannte, Wägungen dieses Beutels (coin.ts) */
@@ -834,6 +839,7 @@ export interface GameState {
   feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
   boat?: BoatJob; boatNext?: number; // Hochwasser (boat.ts)
   cogs?: CogJob; cogsNext?: number; // Erfinderwerkstatt (cogs.ts)
+  glyph?: GlyphJob; glyphNext?: number; // Die alte Inschrift (glyph.ts)
   veil?: VeilJob; veilNext?: number; // Tarnnetze (veil.ts)
   coin?: CoinJob; coinNext?: number; // Falschgeld (coin.ts)
   sweep?: SweepJob; sweepNext?: number; // Konfetti-Alarm (sweep.ts)
@@ -917,6 +923,7 @@ export interface GameState {
   nextCrisis?: number;
   lastCrisis?: CrisisKind;
   hush?: Record<string, number>; // Vorschläge unter „Lage“, die der Spieler bis zu diesem Tag nicht sehen will
+  call?: number; callNext?: number; // Karte „Zu wenige Soldaten“: offen bis, nächste frühestens (muster.ts)
   muster?: boolean; // im Krieg laufend neue Armeen aufstellen (muster.ts)
   standing?: StandingId; // was Armeen des Spielers ohne Befehl im Krieg tun; fehlt = guard (ai.ts)
   treaties?: { kind: 'repar' | 'disarm'; by: number; on: number; until: number; cap?: number }[]; // laufende Vertragspflichten

@@ -21,7 +21,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'saga': return e.how === 'scene';
     case 'finale': return e.how === 'open' || e.how === 'twist';
     case 'demand': return e.how === 'new';
-    case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': return e.how === 'start';
+    case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': return e.how === 'start';
     case 'speech': case 'showdown': case 'need': case 'plot': case 'clash': return ('how' in e ? e.how : e.what) === 'start';
     case 'chance': return e.how === 'open';
     case 'proxy': return e.how === 'foe' || e.how === 'us';
@@ -40,7 +40,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'convoy': return e.how === 'start' || e.how === 'spotted';
     case 'wedge': return e.how === 'start';
     case 'pinch': return e.how === 'start';
-    case 'peril': case 'ferry': return e.how === 'start';
+    case 'peril': case 'ferry': case 'call': return e.how === 'start';
     case 'ring': return e.how === 'out';
     case 'polar': return e.how === 'offer' || e.how === 'card' || e.how === 'pole' || e.how === 'second';
     case 'frost': return e.how === 'ask';

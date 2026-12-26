@@ -58,7 +58,7 @@ import { atWar, enemiesOf, findWar, coldWar, hasTruce, isCore, rebuildAccessMatr
 import type { CoupAct, CoupNight, UpsetAct, GoldenId, FinalePath, AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { sue, type SueKind } from './ways';
-import { setMuster } from './muster';
+import { meetCall, setMuster } from './muster';
 import { acceptDeal, disarmed, proposeTreaty, type Clause } from './treaty';
 import { answerUltimatum, sendUltimatum } from './ultimatum';
 import { answerTribute, demandTribute } from './tribute';
@@ -117,7 +117,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -162,6 +162,7 @@ import { questGo } from './quest';
 import { sweepGo } from './sweep';
 import { coinGo } from './coin';
 import { veilGo } from './veil';
+import { glyphGo } from './glyph';
 import { cogPut } from './cogs';
 import { kickAt } from './kick';
 import { cipherSkip, cipherTry } from './cipher';
@@ -267,6 +268,7 @@ export type Command =
   | { t: 'tvduel'; pick: number } // Nummer der Antwort, -1 gehen
   | { t: 'lander'; at: number } // Zug 0 bis 8, -1 Bordcomputer
   | { t: 'cogs'; at: number } // Zahnrad 0 bis 5, -1 Werkstatt
+  | { t: 'glyph'; pick: number } // Nummer der Antwort, -1 den Fachleuten überlassen
   | { t: 'veil'; pick: number } // Nummer des Netzes, -1 den Trupp allein machen lassen
   | { t: 'coin'; l?: number[]; r?: number[]; pick?: number } // wiegen oder eine Münze nennen, -1 der Bank überlassen
   | { t: 'sweep'; dir: number } // 0 oben, 1 rechts, 2 unten, 3 links, -1 Stadtreinigung
@@ -312,6 +314,7 @@ export type Command =
   | { t: 'mail'; id: number; ans: MailAnswer }
   | { t: 'hearts'; act: HeartsAct; foe?: number; city?: number }
   | { t: 'peril'; act: PerilAct }
+  | { t: 'call'; act: CallAct }
   | { t: 'pinch'; act: PinchAct }
   | { t: 'bubble'; act: BubbleAct }
   | { t: 'rest'; on: boolean; ids?: number[] }
@@ -433,6 +436,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'tvduel': return who === s.player && duelSay(s, cmd.pick);
     case 'lander': return who === s.player && landGo(s, cmd.at);
     case 'cogs': return who === s.player && cogPut(s, cmd.at);
+    case 'glyph': return who === s.player && glyphGo(s, cmd.pick);
     case 'veil': return who === s.player && veilGo(s, cmd.pick);
     case 'coin': return who === s.player && coinGo(s, cmd);
     case 'sweep': return who === s.player && sweepGo(s, cmd.dir);
@@ -541,6 +545,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'wedge': return who === s.player && meetWedge(s, cmd.act);
     case 'pinch': return who === s.player && meetPinch(s, cmd.act);
     case 'sue': return who === s.player && sue(s, cmd.target, cmd.kind);
+    case 'call': return who === s.player && meetCall(s, cmd.act);
     case 'peril': return who === s.player && meetPeril(s, cmd.act);
     case 'proxy': return who === s.player && meetProxy(s, cmd.act);
     case 'stray': return who === s.player && answerCourt(s, cmd.act);

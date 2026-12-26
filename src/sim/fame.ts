@@ -66,6 +66,7 @@ export function deedOf(s: GameState, c: Command): Deed | null {
     case 'upset': return c.act === 'go' || c.act === 'rush' ? ['sly', 3] : c.act === 'free' ? ['kind', 3] : c.act === 'lord' ? ['iron', 3] : c.act === 'friend' ? ['friend', 1] : null;
     case 'golden': return c.id === 'later' ? null : c.id === 'pride' ? ['iron', 2] : c.id === 'trade' ? ['friend', 2] : ['builder', 2];
     case 'ferry': return c.act === 'wave' ? ['friend', 2] : c.act === 'fee' ? ['sly', 1] : ['iron', 1];
+    case 'call': return c.act === 'stay' ? ['kind', 1] : ['iron', 1];
     case 'peril': return c.act === 'clear' ? ['kind', 1] : c.act === 'watch' ? ['iron', 1] : null;
     case 'proxy': return c.act === 'vow' ? ['kind', 1] : c.act === 'cut' ? ['iron', 1] : null;
     case 'stray': return c.act === 'ban' ? ['iron', 1] : c.act === 'feast' ? ['kind', 1] : null;
