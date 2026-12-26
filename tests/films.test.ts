@@ -115,6 +115,7 @@ it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
     ...['climate', 'uprising', 'hegemon'].flatMap((kind) => ['start', 'won', 'lost'].flatMap((phase) => [foe, p].map((arg) => ({ type: 'crisis', kind, phase, arg })))),
     ...['crisis', 'plague', 'boom', 'oilshock', 'drought', 'breakthrough', 'pirates'].map((kind) => ({ type: 'worldEvent', kind, continent: kind === 'boom' ? 'europe' : '', on: true })),
     ...['new', 'done', 'seat'].map((how) => ({ type: 'found', how, city: 0 })), ...['got', 'lost', 'shut'].map((how) => ({ type: 'strait', how, id: 'suez', by: foe })), { type: 'coal', how: 'broken', n: 3 }, { type: 'cold', how: 'thaw', on: -1 }, { type: 'fame', id: 'iron', lvl: 1 }, { type: 'fame', id: 'sly', lvl: 2 }, { type: 'road', how: 'goal', c: foe }, { type: 'freed', country: foe, by: p, from: 3 },
+    { type: 'cold', how: 'brink', on: -1 }, { type: 'cold', how: 'fall', on: foe }, { type: 'ring', how: 'out', foe, by: foe }, ...[p, foe].map((by) => ({ type: 'strike', kind: 'nuke', shot: true, by, on: by === p ? foe : p, cell: 0 })),
     ...['calm', 'stood', 'lure'].map((how) => ({ type: 'feud', how, foe, by: p })),
     ...['top', 'bust'].map((how) => ({ type: 'firm', how, kind: 'motor', name: 'Adler' })), { type: 'lore', how: 'great', id: 'storm', city: 0 },
     ...['start', 'won'].map((how) => ({ type: 'frost', how, own: 10, foe: 20 })), ...['strike', 'won'].map((how) => ({ type: 'ring', how, foe })), { type: 'finale', how: 'lost' },
