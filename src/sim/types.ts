@@ -284,7 +284,7 @@ export type GuestId = 'baker' | 'inventor' | 'child' | 'veteran' | 'farmer' | 't
 export type SpeechTone = 'fire' | 'truth' | 'hope' | 'unity';
 export type SpeechWhy = 'war' | 'defend' | 'unrest' | 'holiday';
 export type SummitAsk = 'friend' | 'peace' | 'fund' | 'ally';
-export type ChanceId = 'land' | 'weak' | 'brain' | 'arms' | 'vassal' | 'invite';
+export type ChanceId = 'land' | 'weak' | 'brain' | 'arms' | 'vassal' | 'invite' | 'asylum' | 'flood' | 'sale' | 'games';
 export type FleetJob = 'raid' | 'guard';
 export type Stance = 'assault' | 'hold' | 'mobile';
 export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | 'partisans' | 'feint';
@@ -293,6 +293,7 @@ export type AfterId = 'parade' | 'memorial' | 'home' | 'lessons';
 export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number }
 
 export type NeedId = 'levy' | 'world' | 'gamble';
+export type CourtAct = 'feast' | 'ban' | 'pay';
 export type HeartsAct = 'start' | 'push' | 'drop' | 'calm' | 'pay' | 'defy' | 'join' | 'buy' | 'waive';
 export type FameId = 'iron' | 'kind' | 'sly' | 'builder' | 'friend';
 export type CaptureId = 'plunder' | 'mercy' | 'arms';
@@ -374,6 +375,7 @@ export type GameEvent =
   | { type: 'recruitFailed'; country: number; reason: 'money' | 'manpower' | 'besieged' | 'mercs' | 'treaty' }
   | { type: 'noPath'; owner: number }
   | { type: 'regroup'; owner: number }
+  | { type: 'stray'; how: 'start' | 'again' | 'feast' | 'ban' | 'pay' | 'stay' | 'gone'; by: number; city: number }
   | { type: 'hearts'; how: 'start' | 'protest' | 'vote' | 'calm' | 'pay' | 'defy' | 'join' | 'buy' | 'waive' | 'lost' | 'world'; foe: number; city: number; by?: number }
   | { type: 'allianceFormed'; a: number; b: number }
   | { type: 'allianceBroken'; a: number; b: number; by: number }
@@ -500,7 +502,7 @@ export type GameEvent =
   | { type: 'course'; country: number; course: CourseId };
 
 export type FactionId = 'army' | 'trade' | 'people' | 'science';
-export interface Factions { mood: Record<FactionId, number>; next: number; last?: string; demand?: { f: FactionId; id: string; goal: number; until: number; yes?: boolean } }
+export interface Factions { mood: Record<FactionId, number>; next: number; last?: string; past?: string[]; demand?: { f: FactionId; id: string; goal: number; until: number; yes?: boolean } }
 export type TitleId = 'power' | 'growth' | 'lore' | 'fame' | 'works';
 export interface Era { n: number; from: number; base: number[]; focus?: TitleId; titles?: Partial<Record<TitleId, number>>; legacy?: TitleId[] }
 export type ExileAct = 'appeal' | 'cells' | 'arms' | 'sabotage';
@@ -608,6 +610,8 @@ export interface GameState {
   foundNext?: number;
   seatNext?: number; // vorher kein weiterer Umzug der Hauptstadt
   walls?: Wall[]; // Grenzbefestigungen des Spielers (wall.ts)
+  stray?: { by: number; city: number; since: number; v: number; ask?: number; again?: boolean; ban?: boolean }; // ein Nachbar wirbt um eine Region des Spielers (courted.ts)
+  strayNext?: number;
   hearts?: { foe: number; city: number; since: number; v: number; push?: number; rest?: number; act?: 'calm' | 'pay' | 'defy'; ask?: 'protest' | 'vote'; until?: number }; // Werben um eine Region (hearts.ts); city −1: Grenzland
   heartsNext?: number; // frühester Tag fürs nächste Werben
   heartsWorld?: number; // frühester Tag, an dem anderswo eine Region überläuft
@@ -647,6 +651,7 @@ export interface GameState {
   guardUntil?: number; // Befestigungen gegen die Koalition halten bis dahin
   clash?: { cell: number; foe: number; until: number }; // große Schlacht, die auf einen Befehl wartet (clash.ts)
   clashNext?: number;
+  askedWas?: number; // die Frage davor, falls ein Minister die heutige beantwortet
   asked?: number; // Tag der letzten Frage an den Spieler (pace.ts)
   summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number }; // Gipfeltreffen (summit.ts)
   summitNext?: number;
@@ -664,6 +669,7 @@ export interface GameState {
   chance?: { id: ChanceId; on: number; until: number }; // Gelegenheit (chance.ts)
   chanceNext?: number;
   chanceLast?: ChanceId;
+  chancePast?: ChanceId[]; // die letzten, damit sich nichts zu schnell wiederholt
   agent?: Agent;
   cabinet?: Cabinet; // Minister des Spielers (cabinet.ts)
   fame?: { p: Partial<Record<FameId, number>>; id?: FameId; lvl?: number }; // Ruf des Herrschers (fame.ts)

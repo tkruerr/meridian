@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-26-umbrueche",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Dreiundzwanzig neue Wendepunkte",
+      "en": "Twenty-three new turning points"
+    },
+    "text": {
+      "de": "Ein Verbündeter kündigt das Bündnis, dein Geleitzug wird versenkt, ein Kessel gibt auf oder die Rakete platzt: Solche Augenblicke laufen jetzt als kurze Szene. Unter „Staat“ kannst du sie noch einmal ansehen.",
+      "en": "An ally ends the alliance, your convoy is sunk, a surrounded army surrenders or the rocket blows up: moments like these now play as a short scene. You can watch them again under “State”."
+    }
+  },
+  {
+    "id": "2026-12-26-kirschbaum",
+    "date": "2026-12-26",
+    "image": "land",
+    "title": {
+      "de": "Was aus Gelegenheiten wird",
+      "en": "What becomes of opportunities"
+    },
+    "text": {
+      "de": "Kaufst du Grenzland, nimmst Forscher auf oder baust deinem Vasallen eine Brücke, siehst du jetzt sofort, was daraus wird. Der andere Staatschef hat dazu immer etwas zu sagen.",
+      "en": "Buy border land, take in researchers or build a bridge for your vassal, and you now see at once what becomes of it. The other leader always has something to say about it."
+    }
+  },
+  {
+    "id": "2026-12-26-versprochen",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Versprochen ist versprochen",
+      "en": "A promise is a promise"
+    },
+    "text": {
+      "de": "Militär, Wirtschaft, Volk und Wissenschaft schicken jetzt jemanden in dein Büro, wenn sie etwas fordern. Du gibst dein Wort oder lehnst ab. Hältst du es, kommt dieselbe Person zurück und bedankt sich. Brichst du es, kommt sie auch.",
+      "en": "The military, business, the people and science now send someone to your office when they want something. You give your word or refuse. Keep it, and the same person returns to thank you. Break it, and they return as well."
+    }
+  },
+  {
     "id": "2026-12-26-einladung",
     "date": "2026-12-26",
     "image": "parade",
@@ -153,6 +192,32 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-26-gelegenheiten",
+    "date": "2026-12-26",
+    "image": "port",
+    "title": {
+      "de": "Mehr Besuch, weniger Wiederholung",
+      "en": "More visitors, fewer repeats"
+    },
+    "text": {
+      "de": "Vier neue Gelegenheiten: eine Oppositionelle bittet um Asyl, beim Nachbarn brechen die Deiche, jemand will Waffen kaufen, und die großen Spiele suchen einen Gastgeber. Dazu kommen sechs neue Forderungen aus dem Land. Was gerade erst dran war, kommt nicht gleich wieder.",
+      "en": "Four new opportunities: an opposition leader asks for asylum, the dykes burst next door, someone wants to buy weapons, and the great games need a host. There are also six new demands from within your country. Whatever came up recently will not come up again right away."
+    }
+  },
+  {
+    "id": "2026-12-26-werben",
+    "date": "2026-12-26",
+    "image": "port",
+    "title": {
+      "de": "Nachbarn werben zurück",
+      "en": "Neighbours court back"
+    },
+    "text": {
+      "de": "Ist dein Volk unzufrieden, feiert ein glücklicherer Nachbar Feste in einer deiner Regionen. Feiere selbst, verbiete es, zahl ihn aus oder mach dein Volk wieder zufrieden, sonst verlierst du die Region. Und Inselländer können jetzt auch Herzen gewinnen: Wirb um eine Hafenstadt auf der anderen Seite des Meeres. Außerdem erklärt dich in den ersten Monaten niemand mehr grundlos zum Erzrivalen.",
+      "en": "If your people are unhappy, a happier neighbour throws festivals in one of your regions. Celebrate yourself, ban it, pay it off or make your people happy again, or you lose the region. And island countries can now win hearts, too: court a port city across the sea. Also, nobody declares you their arch-rival without reason in the first months any more."
     }
   },
   {

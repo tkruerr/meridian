@@ -19,6 +19,7 @@ import { showdownStep } from './showdown';
 import { proxyStep } from './proxy';
 import { feudStep } from './feud';
 import { heartsStep } from './hearts';
+import { courtStep } from './courted';
 import { loanStep } from './loan';
 import { tributeStep } from './tribute';
 import { disarmed, treatyStep } from './treaty';
@@ -166,6 +167,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   feudStep(s); yield;
   proxyStep(s); yield;
   heartsStep(s); yield;
+  courtStep(s); yield;
   yearStep(s); yield;
   fameStep(s); yield;
   cabinetStep(s); yield;

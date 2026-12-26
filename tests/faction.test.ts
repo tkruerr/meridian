@@ -1,12 +1,18 @@
 // Kräfte im Land: Stimmung folgt der Politik, Forderungen halten, brechen, ablehnen.
 import fs from 'node:fs';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, DEMANDS, FACTIONS, factionTarget, KEEP, loadGame, mods, saveGame, tick, type GameState } from '../src/sim';
 import { DEMAND_FIRST, factionStep } from '../src/sim/faction';
 import { ASK_GAPS } from '../src/sim/pace';
 import { refreshMods } from '../src/sim/mods';
 import { deFront, enFront } from '../src/ui/i18n-front';
+import { DEMAND_PIC, demandFilm, shortFilm, speaker, type Studio } from '../src/ui/films';
+import { topicArt } from '../src/ui/art';
+import { initI18n } from '../src/ui/i18n';
+
+vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
+vi.mock('../src/ui/flags', () => ({ flagHtml: () => '' }));
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(read('modern'), read('modern-extras'));
@@ -65,4 +71,47 @@ it('Forderungen kommen von selbst, alle Texte vorhanden', () => {
   for (const d of DEMANDS) expect(deFront).toHaveProperty('fd_' + d.id);
   const src = fs.readFileSync('src/sim/faction.ts', 'utf8');
   for (const m of src.matchAll(/add\('(\w+)'/g)) expect(deFront).toHaveProperty('fp_' + m[1]);
+});
+it('Jede Forderung läuft als Szene; dieselbe Person kommt nach Wort oder Wortbruch zurück', () => {
+  initI18n();
+  const { s, p } = setup(), o: Studio = { s: () => s, name: (c) => s.countries[c].tag, run: (c) => void applyCommand(s, p, c), fmt: String, date: () => '1.1.', warScene: () => 'land' };
+  expect(new Set(FACTIONS.map((f) => speaker(s, f).name)).size).toBe(4);
+  const play = (f: ReturnType<typeof demandFilm>, pick: number) => { let n = 0; for (let b = f.next(); b; b = f.next()) { n++; for (const x of [b.text, b.title, b.who?.name, b.who?.sub, b.hint?.text, ...(b.picks ?? []).flatMap((q) => [q.label, q.sub])]) if (x) expect(x).not.toMatch(/d[qdm]_|\{\{|NaN|undefined/); b.picks?.[pick].go(); } return n; };
+  for (const d of DEMANDS) {
+    expect(topicArt(DEMAND_PIC[d.id])).toBeTruthy();
+    demand(s, d.id); expect(play(demandFilm(o, true), 0)).toBe(4); expect(s.factions!.demand!.yes).toBe(true);
+    expect(demandFilm(o, true).next()).toBeNull(); // schon zugesagt
+    demand(s, d.id); expect(play(demandFilm(o, true), 1)).toBe(4); expect(s.factions!.demand).toBeUndefined();
+    for (const how of ['kept', 'broken'] as const) expect(play(shortFilm(o, { type: 'demand', f: d.f, id: d.id, how, gold: 9 })!, 0)).toBe(2);
+    expect(shortFilm(o, { type: 'demand', f: d.f, id: d.id, how: 'refused', gold: 0 })).toBeNull();
+  }
+});
+it('Neue Forderungen: Festung, Siege, Reserve, Bündnis; dieselbe Bitte kommt nicht gleich wieder', () => {
+  const { s, p } = setup(), x = s.factions!, k = s.countries[p];
+  const by = (id: string) => DEMANDS.find((d) => d.id === id)!;
+  expect(by('fort').when(s, p)).toBe(true);
+  expect(by('port').when(s, p)).toBe(true);
+  expect(by('wins').when(s, p)).toBe(false);
+  // Reserve zählt erst am Ende der Frist
+  k.treasury = 0; demand(s, 'reserve'); applyCommand(s, p, { t: 'demand', yes: true });
+  k.treasury = s.stats[p].income * 200; factionStep(s);
+  expect(x.demand).toBeDefined();
+  s.day = x.demand!.until; factionStep(s);
+  expect(x.demand).toBeUndefined();
+  expect(s.events.some((e) => e.type === 'demand' && e.id === 'reserve' && e.how === 'kept')).toBe(true);
+  // Drei Siege im Krieg, oder der Krieg ist vorbei
+  const foe = s.countries.findIndex((c) => c.tag === 'POL');
+  s.wars.push({ a: p, b: foe, start: s.day } as GameState['wars'][number]);
+  expect(by('wins').when(s, p)).toBe(true);
+  demand(s, 'wins'); applyCommand(s, p, { t: 'demand', yes: true }); factionStep(s);
+  expect(x.demand).toBeDefined();
+  (s.counters ??= {}).battles = 3; factionStep(s);
+  expect(x.demand).toBeUndefined();
+  s.wars = [];
+  expect(x.past!.slice(-2)).toEqual(['reserve', 'wins']);
+  // Fünfzehn Forderungen: nie steht eine zweimal unter fünf aufeinander folgenden
+  const seen: string[] = [];
+  for (let n = 0; n < 4000 && seen.length < 15; n++) { s.day++; delete s.asked; x.next = s.day; factionStep(s); if (x.demand) { seen.push(x.demand.id); applyCommand(s, p, { t: 'demand', yes: false }); } }
+  expect(seen.length).toBe(15);
+  for (let i = 0; i + 5 <= 15; i++) expect(new Set(seen.slice(i, i + 5)).size).toBe(5);
 });

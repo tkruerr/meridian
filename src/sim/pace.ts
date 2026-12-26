@@ -17,6 +17,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'speech': case 'showdown': case 'need': case 'plot': case 'clash': return ('how' in e ? e.how : e.what) === 'start';
     case 'chance': return e.how === 'open';
     case 'proxy': return e.how === 'foe' || e.how === 'us';
+    case 'stray': return e.how === 'start' || e.how === 'again';
     case 'hearts': return e.how === 'protest' || e.how === 'vote';
     case 'feud': return e.how === 'start';
     case 'massing': return e.on && e.to === p; // Karte zum Aufmarsch (loom.ts)
@@ -43,7 +44,14 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
 }
 /** Wurde der Spieler heute etwas gefragt? Läuft mehrmals am Tag, damit auch Fragen vom selben Tag zählen. */
 export function paceStep(s: GameState): void {
-  if (s.player >= 0 && s.events.some((e) => asks(e, s.player, s))) s.asked = s.day;
+  if (s.player < 0 || s.asked === s.day || !s.events.some((e) => asks(e, s.player, s))) return;
+  if (s.asked === undefined) delete s.askedWas; else s.askedWas = s.asked;
+  s.asked = s.day;
+}
+/** Hat ein Minister alles beantwortet, was heute gefragt wurde, war es für den Spieler ein stiller Tag. */
+export function forgetAsk(s: GameState, done: readonly GameEvent['type'][]): void {
+  if (s.asked !== s.day || s.events.some((e) => !done.includes(e.type) && asks(e, s.player, s))) return;
+  if (s.askedWas === undefined) delete s.asked; else s.asked = s.askedWas;
 }
 /** Ist seit der letzten Frage genug Zeit vergangen? */
 export const quiet = (s: GameState): boolean => s.asked === undefined || s.day - s.asked >= ASK_GAPS[rate(s)];

@@ -11,12 +11,14 @@ import { addStab } from './realm';
 import { atWar, enemiesOf, lacks, updateGeography, updateStats } from './state';
 import { borderLand, cityLand } from './treaty';
 import type { GameState, HeartsAct } from './types';
-import { citiesOf } from './cities';
+import { citiesOf, harborCell } from './cities';
+import { cellDistance, DIRS8, neighbor } from './grid';
 
 export const HEARTS_FROM = 90, HEARTS_CELLS = 10, HEARTS_START = 12, HEARTS_PUSH = 8, HEARTS_PUSH_GAIN = 8, HEARTS_PUSH_REST = 90; // Kosten in Tagen Einkommen
 export const HEARTS_PROTEST = 45, HEARTS_ASK = 30, HEARTS_VOTE = 60, HEARTS_REST = 540, HEARTS_LOST_REST = 180;
 export const HEARTS_CALM = 120, HEARTS_CALM_REL = 10, HEARTS_PAY = 20, HEARTS_DEFY = 1.5, HEARTS_DEFY_REL = -30;
 export const HEARTS_JOIN_REL = -45, HEARTS_JOIN_THREAT = 4, HEARTS_BUY_REL = -8, HEARTS_TRUCE = 365 * 3, HEARTS_WAIVE_REL = 35, HEARTS_WAIVE_STAB = 4;
+const SEA_FAR = 35, SEA_CELLS = 20; // Felder bis zur nächsten eigenen Hafenstadt; so groß ist das Gebiet höchstens
 const PRICE = 600; // so viele Tage Ertrag der Region kostet die Entschädigung
 const WORLD_EVERY = 60, WORLD_REST = 300, WORLD_CALM = 60, WORLD_SAD = 30;
 
@@ -29,7 +31,34 @@ function buyPrice(s: GameState): number {
   return Math.max(10 * inc(s, s.player), (n / Math.max(1, s.stats[x.foe].cells)) * inc(s, x.foe) * PRICE);
 }
 /** Das Gebiet, das mitkommt: Umland der Stadt mit Weg zur Grenze, sonst (city −1) Grenzland. */
-export const heartsLand = (s: GameState, foe: number, city: number): number[] => (city >= 0 ? cityLand(s, s.player, foe, city) : borderLand(s, s.player, foe));
+export function heartsLand(s: GameState, foe: number, city: number): number[] {
+  if (city < 0) return borderLand(s, s.player, foe);
+  const land = cityLand(s, s.player, foe, city);
+  return land.length || s.stats[s.player].neighbors.includes(foe) && borderLand(s, s.player, foe).length ? land : seaLand(s, foe, city);
+}
+/** Übers Meer: eine Hafenstadt mit Umland, wenn eigene Städte nah genug liegen. So können auch Inselländer werben. */
+function seaLand(s: GameState, foe: number, city: number): number[] {
+  const at = s.cities![city].cell;
+  if (s.owner[at] !== foe || s.countries[foe].capital === at || !overSea(s, city)) return [];
+  const max = Math.max(4, Math.min(SEA_CELLS, Math.floor(s.stats[foe].cells * 0.12))), out = [at], seen = new Set(out);
+  for (let q = 0; q < out.length && out.length < max; q++) for (const [dx, dy] of DIRS8) {
+    const n = neighbor(out[q], dx, dy, s.W, s.H);
+    if (n < 0 || out.length >= max || seen.has(n) || s.terrain[n] === 0 || s.owner[n] !== foe || n === s.countries[foe].capital) continue;
+    seen.add(n); out.push(n);
+  }
+  return out;
+}
+const overSea = (s: GameState, city: number): boolean => harborCell(s, city) >= 0 && citiesOf(s, s.player).some((i) => harborCell(s, i) >= 0 && cellDistance(s.cities![i].cell, s.cities![city].cell, s.W) <= SEA_FAR);
+const seaCache = new WeakMap<GameState, { v: number; p: number; list: number[] }>();
+/** Länder, in denen der Spieler werben könnte: Nachbarn zuerst, dann nahe Küsten. */
+export function heartsNear(s: GameState): number[] {
+  const p = s.player, old = seaCache.get(s);
+  if (old && old.v === s.ownerVersion && old.p === p) return old.list;
+  const list = [...s.stats[p].neighbors], n = s.countries.length;
+  (s.cities ?? []).forEach((c, i) => { const o = s.owner[c.cell]; if (o !== p && o < n && !list.includes(o) && overSea(s, i)) list.push(o); });
+  seaCache.set(s, { v: s.ownerVersion, p, list });
+  return list;
+}
 /** Welche Regionen kommen infrage? Höchstens drei Städte, die größten zuerst, sonst das Grenzland. */
 export function heartsChoices(s: GameState, foe: number): number[] {
   const list = citiesOf(s, foe).filter((i) => heartsLand(s, foe, i).length > 0).sort((a, b) => s.cities![b].pop - s.cities![a].pop || a - b).slice(0, 3);
@@ -38,7 +67,7 @@ export function heartsChoices(s: GameState, foe: number): number[] {
 /** Warum geht es mit diesem Land nicht? '' heißt: Es geht. */
 export function heartsBlock(s: GameState, foe: number): '' | 'none' | 'war' | 'friend' | 'rest' | 'small' | 'busy' {
   const p = s.player;
-  if (!s.cities || p < 0 || s.exile || foe < 0 || foe === p || !s.countries[foe]?.alive || !s.countries[p].alive || !s.stats[p].neighbors.includes(foe)) return 'none';
+  if (!s.cities || p < 0 || s.exile || foe < 0 || foe === p || !s.countries[foe]?.alive || !s.countries[p].alive || !heartsNear(s).includes(foe)) return 'none';
   if (s.hearts) return 'busy';
   if (atWar(s, p, foe)) return 'war';
   if (linked(s, p, foe) || allied(s, p, foe)) return 'friend';

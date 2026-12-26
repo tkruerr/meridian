@@ -34,6 +34,7 @@ import {
   MERC_UPKEEP_FACTOR,
   ANNEX_DAYS,
   ANNEX_COST_DAYS,
+  LOOT_DAYS,
 } from './balance';
 import {
   addRelation,
@@ -100,6 +101,7 @@ import { meetLoom } from './loom';
 import { meetProxy } from './proxy';
 import { meetFeud } from './feud';
 import { doHearts } from './hearts';
+import { answerCourt } from './courted';
 import { meetPeril } from './peril';
 import { meetPinch } from './pinch';
 import { forgeFx, meetForge, startForge } from './forge';
@@ -109,7 +111,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -224,6 +226,7 @@ export type Command =
   | { t: 'loom'; act: LoomAct }
   | { t: 'proxy'; act: ProxyAct | 'none' }
   | { t: 'feud'; act: FeudAct | 'none' }
+  | { t: 'stray'; act: CourtAct | 'none' }
   | { t: 'hearts'; act: HeartsAct; foe?: number; city?: number }
   | { t: 'peril'; act: PerilAct }
   | { t: 'pinch'; act: PinchAct }
@@ -412,6 +415,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'sue': return who === s.player && sue(s, cmd.target, cmd.kind);
     case 'peril': return who === s.player && meetPeril(s, cmd.act);
     case 'proxy': return who === s.player && meetProxy(s, cmd.act);
+    case 'stray': return who === s.player && answerCourt(s, cmd.act);
     case 'hearts': return who === s.player && doHearts(s, cmd.act, cmd.foe, cmd.city);
     case 'feud': return who === s.player && meetFeud(s, cmd.act);
     case 'loom': return who === s.player && meetLoom(s, cmd.act);
@@ -783,7 +787,7 @@ export function annex(s: GameState, o: number, v: number): boolean {
 /** Land, Armeen, Kasse und Wunder von v gehen an o; v scheidet aus. */
 export function absorb(s: GameState, o: number, v: number): void {
   const k = s.countries[o], c = s.countries[v];
-  k.treasury += Math.max(0, c.treasury);
+  k.treasury += Math.max(0, Math.min(c.treasury, s.cities ? LOOT_DAYS * Math.max(0.05, s.stats[o].income) : Infinity)); // wie bei der Hauptstadt: ein Zwerg erbt keinen Staatsschatz
   for (let i = 0; i < s.landCells.length; i++) {
     const cell = s.landCells[i];
     if (s.owner[cell] === v) s.owner[cell] = o;
