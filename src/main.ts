@@ -1167,6 +1167,7 @@ function bindInput() {
     const pg = b.dataset.p;
     if (pg !== undefined) { if (isPage(pg)) pageOf[PAGE_WIN[pg]] = pg; else delete pageOf[WINDOWS[v]]; if (a === 'win') win = ''; }
     if (b.dataset.sel) { view.selectedCountry = Number(b.dataset.sel); view.invalidate(); } // das Fenster zeigt gleich das genannte Land
+    if (a === 'pick' && innerWidth <= 1000 && b.closest('.win')) win = ''; // auf kleinen Schirmen läge das Land sonst hinter dem Fenster
     if (b.dataset.id !== undefined) void actSave(a, b.dataset.id);
     else act(a, a === 'recruit' ? (e.shiftKey ? 5 : 1) : v);
   });
@@ -2290,8 +2291,10 @@ function mapLegend(): string {
   const mine = (i: number) => (s.player < 0 ? '' : ` <em>${(s.deposits ?? []).filter(([r, cell]) => r === i && s.owner[cell] === s.player).length}</em>`);
   const body = view.mode === 'terrain' ? RELIEF_COLORS.map((c, i) => chip(c, t('relief_' + i))).join('')
     : view.mode === 'resources' ? RES_COLORS.map((c, i) => `<span><i class="gem" style="background:${rgb([...c])}"></i>${esc(t('res_' + i))}${mine(i)}</span>`).join('') + (s.player < 0 ? '' : `<small>${esc(t('mm_mine'))}</small>`)
-    : leagueColors(s).map((c, i) => chip(c, t('lgName', { c: name(s.leagues![i].members[0]) }))).join('') || esc(t('lgNone'));
-  return `<div class="legend" role="note"><b>${esc(t('mm_' + view.mode))}</b>${body}</div>`;
+    : leagueColors(s).map((c, i) => chip(c, t('lgName', { c: name(s.leagues![i].members[0]) }))).join('') || `<small>${esc(t('lgNone'))}</small>`;
+  // Wer noch in keinem Bund ist, kommt von hier direkt zum Gründen
+  const go = view.mode === 'leagues' && hasDock() && !leagueOf(s, s.player) ? `<button data-a="win" data-v="${WINDOWS.indexOf('council')}" data-p="union">${esc(t('lgStart'))}</button>` : '';
+  return `<div class="legend" role="note"><b>${esc(t('mm_' + view.mode))}</b>${body}${go}</div>`;
 }
 
 function topBar(): string {
