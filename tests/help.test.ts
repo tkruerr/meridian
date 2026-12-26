@@ -1,6 +1,6 @@
 // Spielhilfe und Einführung: vollständig in beiden Sprachen, findbar, jeder Schritt lässt sich schaffen.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { COACH_STEPS, COACH_WAYS, coachNext, coachSkip, type CoachView } from '../src/ui/coach';
+import { COACH_STEPS, COACH_WAYS, coachDrift, coachNext, coachSkip, type CoachView } from '../src/ui/coach';
 import { topicArt } from '../src/ui/art';
 import { HELP, CARD_TOPICS, findHelp, forTouch, helpIndex, linkTerms, TERMS, WIN_TOPIC } from '../src/ui/help';
 import { initI18n, setLang, t } from '../src/ui/i18n';
@@ -70,4 +70,14 @@ it('Die Einführung verlangt keinen Befehl, solange keine Armee gewählt ist', (
   expect(coachSkip(at('army'))).toBe(at('play'));
   expect(coachSkip(at('play'))).toBe(at('research'));
   expect(coachSkip(at('move'))).toBe(at('play'));
+});
+
+it('Wer die Zeit laufen lässt, hängt nicht am ersten Schritt fest', () => {
+  const at = (id: (typeof COACH_STEPS)[number]) => COACH_STEPS.indexOf(id);
+  expect(coachDrift(at('army'), 5)).toBe(at('army'));
+  expect(coachDrift(at('army'), 12)).toBe(at('pause'));
+  expect(coachDrift(at('move'), 12)).toBe(at('pause'));
+  expect(coachDrift(at('pause'), 20)).toBe(at('pause'));
+  expect(coachDrift(at('pause'), 45)).toBe(-1);
+  expect(coachDrift(at('end'), 400)).toBe(at('end'));
 });

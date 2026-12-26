@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { CAB_FIRST, CAB_TERM, CAB_VETERAN, MINISTERS, MINISTER_IDS, POSTS, applyCommand, cabinetStep, candidates, createGame, hushCost, ministerFx, openPost, tick, veteran, type GameState } from '../src/sim';
+import { voicesOf } from '../src/sim/units';
 import { MOD_KEYS, mods, refreshMods } from '../src/sim/mods';
 import { deFront, enFront } from '../src/ui/i18n-front';
 
@@ -20,6 +21,7 @@ describe('Kabinett', () => {
     expect(openPost(s)).toBeUndefined();
     s.day = CAB_FIRST;
     const list = candidates(s, 'eco');
+    for (const x of list) expect(voicesOf(s.countries[s.player])).not.toContain(x.name); // wer für Volk oder Armee spricht, bewirbt sich nicht
     expect(new Set(list.map((x) => x.id)).size).toBe(3);
     expect(candidates(s, 'eco')).toEqual(list);
     expect(applyCommand(s, s.player, { t: 'hire', id: 'hawk' })).toBe(false);

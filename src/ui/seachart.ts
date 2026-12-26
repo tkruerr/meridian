@@ -47,7 +47,9 @@ function layer(name: string, key: unknown, s: GameState, test: (cell: number) =>
   for (let y = 0; y < TALL; y++) for (let x = 0; x < W; x++) if (test((y + TOP) * s.W + x)) raw.data[(y * W + x) * 4 + 3] = 255;
   k.putImageData(raw, 0, 0);
   const cv = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = cv.getContext('2d', { willReadFrequently: true })!;
-  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.filter = `blur(${(Q * 0.55).toFixed(2)}px)`; g.drawImage(small, 0, 0, w, h);
+  // Erst klein weichzeichnen, dann vergrößern: In voller Größe kostete das beim ersten Öffnen des Fensters doppelt so viel Zeit
+  const soft = Object.assign(document.createElement('canvas'), { width: W, height: TALL }), f = soft.getContext('2d')!; f.filter = 'blur(0.55px)'; f.drawImage(small, 0, 0);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(soft, 0, 0, w, h);
   const img = g.getImageData(0, 0, w, h), d = img.data, px = new Uint32Array(d.buffer), m = new Uint8Array(w * h);
   for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 110 ? 1 : 0;
   for (let i = 0; i < m.length; i++) { const rim = i % w >= thick && i >= w * thick && (m[i] !== m[i - thick] || m[i] !== m[i - w * thick]); px[i] = paint(!!m[i], rim, i % w, (i / w) | 0); }
@@ -58,7 +60,7 @@ function layer(name: string, key: unknown, s: GameState, test: (cell: number) =>
 }
 
 const GOLD = ink(214, 176, 92, 150), FOE = ink(210, 88, 70, 140), RIM = ink(116, 146, 176), LAND = ink(38, 57, 82), LINE = ink(24, 44, 70), SEA = ink(14, 29, 49);
-const land = (s: GameState): string => layer('land', s.terrain, s, (c) => !!s.terrain[c], (on, rim, x, y) => (rim ? RIM : on ? LAND : (y + 49) % 90 < 2 || x % 112.5 < 2 ? LINE : SEA), 3);
+const land = (s: GameState): string => layer('land', s.terrain, s, (c) => !!s.terrain[c], (on, rim, x, y) => (rim ? RIM : on ? LAND : (y + 49) % 90 < 2 || x % 112.5 < 2 ? LINE : SEA), 2);
 
 /** Weltkarte als Bild mit dem eigenen Land in Gold und auf Wunsch einem zweiten in Rot, auch für das Handelsnetz. Leer, wenn die Karte ein anderes Raster hat. */
 export function worldPics(s: GameState, foe = -1): string {

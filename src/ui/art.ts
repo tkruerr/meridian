@@ -786,12 +786,12 @@ function paint(w: number, h: number, k: number, draw: (c: Ctx) => void): HTMLCan
   c.scale(k, k); c.lineCap = 'round'; draw(c);
   return cv;
 }
-/** solid: Bild ohne durchsichtige Stellen. Es wird als JPEG gepackt, das geht fünfmal so schnell wie WebP. */
+/** solid: Bild ohne durchsichtige Stellen. Es wird als JPEG gepackt, der Rest als PNG; beides geht vier- bis fünfmal so schnell wie WebP. */
 export function make(key: string, w: number, h: number, k: number, draw: (c: Ctx) => void, solid = false): string {
   let url = cache.get(key);
   if (!url) {
     // kurze Blob-Adresse statt langer Daten-URL: Fenster bauen ihr HTML oft neu auf
-    const [head, data] = paint(w, h, k, draw).toDataURL(solid ? 'image/jpeg' : 'image/webp', solid ? 0.92 : 0.86).split(','), raw = atob(data);
+    const [head, data] = paint(w, h, k, draw).toDataURL(solid ? 'image/jpeg' : 'image/png', 0.92).split(','), raw = atob(data);
     cache.set(key, (url = URL.createObjectURL(new Blob([Uint8Array.from(raw, (x) => x.charCodeAt(0))], { type: head.slice(5, head.indexOf(';')) }))));
   }
   return url;
