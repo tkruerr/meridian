@@ -9,7 +9,7 @@ import { enemiesOf } from './state';
 import type { GameState, GuestId } from './types';
 import { namesOf, voicesOf } from './units';
 
-export const GUEST_IDS: readonly GuestId[] = ['baker', 'inventor', 'child', 'veteran', 'farmer', 'teacher', 'youth', 'doctor', 'rich', 'bridge', 'front', 'mayor', 'strike', 'fisher', 'ruins', 'club', 'stars', 'hacker', 'nurse', 'cook', 'reporter', 'sister', 'helmets', 'runaway', 'courier', 'radio', 'turncoat', 'driver', 'lessons'];
+export const GUEST_IDS: readonly GuestId[] = ['baker', 'inventor', 'child', 'veteran', 'farmer', 'teacher', 'youth', 'doctor', 'rich', 'bridge', 'front', 'mayor', 'strike', 'fisher', 'ruins', 'club', 'stars', 'hacker', 'granny', 'zoo', 'clown', 'postman', 'tram', 'lotto', 'nurse', 'cook', 'reporter', 'sister', 'helmets', 'runaway', 'courier', 'radio', 'turncoat', 'driver', 'lessons'];
 export type GuestPick = 0 | 1 | 2;
 const war = (s: GameState, p: number): boolean => enemiesOf(s, p).length > 0;
 /** when: Nur wenn es zur Lage passt, dann aber bevorzugt. ask: Folge der drei Antworten sofort, back: Folge beim Wiedersehen. Gold in Tageseinkommen, Rekruten als Anteil der Obergrenze. */
@@ -32,6 +32,12 @@ export const GUESTS: Record<GuestId, { exile?: true; when?: (s: GameState, p: nu
   club: { ask: [{ gold: -5, stab: 2 }, { stab: 1 }, {}], back: [{ stab: 4 }, { stab: 2 }, { stab: -1 }] },
   stars: { ask: [{ stab: 2 }, { gold: -5 }, {}], back: [{ research: 0.15 }, { research: 0.3 }, { stab: -1 }] },
   hacker: { ask: [{ gold: -3 }, { stab: 1 }, { stab: -1, threat: 1 }], back: [{ research: 0.25 }, { stab: 2 }, { stab: -2 }] },
+  granny: { ask: [{ gold: -4, stab: 2 }, { stab: 1 }, { stab: -1 }], back: [{ research: 0.2, stab: 1 }, { stab: 3 }, { stab: -1 }] },
+  zoo: { ask: [{ gold: -6, stab: 1 }, { gold: -2, stab: 2 }, { stab: -1 }], back: [{ gold: 13 }, { stab: 3 }, { stab: -2 }] },
+  clown: { ask: [{ men: -0.01, stab: 1 }, { gold: -4, stab: 2 }, {}], back: [{ stab: 3 }, { gold: 8, stab: 1 }, { stab: -1 }] },
+  postman: { ask: [{ gold: -4 }, { stab: 1 }, {}], back: [{ stab: 3 }, { stab: 2, threat: -2 }, { stab: -2 }] },
+  tram: { ask: [{ gold: -7, stab: 1 }, { stab: 2 }, { stab: -1 }], back: [{ gold: 13, stab: 1 }, { stab: 2 }, { gold: -4 }] },
+  lotto: { ask: [{ stab: 2 }, { gold: 7 }, {}], back: [{ stab: 3 }, { research: 0.2 }, { stab: -1 }] },
   // Nur im Krieg
   nurse: { when: war, ask: [{ gold: -6, stab: 2 }, { men: -0.01, stab: 1 }, { stab: -2 }], back: [{ men: 0.04 }, { morale: 1 }, { men: -0.03 }] },
   cook: { when: war, ask: [{ gold: -4, morale: 1 }, { stab: 1 }, {}], back: [{ morale: 1, stab: 1 }, { stab: 2 }, { weary: 0.03 }] },
