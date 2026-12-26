@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, clashOpen, clashSides, clashStep, createGame, flankChance, reserveMen, type Army } from '../src/sim';
+import { applyCommand, clashOpen, clashSides, clashStep, createGame, FIELD_IDS, FIELDS, flankChance, reserveMen, reserveMorale, snowTime, type Army } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
 import { neighbor } from '../src/sim/grid';
 
@@ -58,5 +58,18 @@ describe('Große Schlacht', () => {
     applyCommand(b.s, b.p, { t: 'clash', act: 'pull' });
     expect(clashSides(b.s, b.s.countries[b.p].capital, b.foe).mine).toHaveLength(0);
     expect(b.s.armies[0].strength).toBe(60000);
+  });
+  it('Jeder Tag auf dem Feld ist anders und verschiebt Flanke und Moral', () => {
+    const seen = new Set<string>();
+    for (let d = 0; d < 400; d += 9) {
+      const { s } = game(); s.day += d; clashStep(s); const f = s.clash!.field!; seen.add(f);
+      if (f === 'snow') expect(snowTime(s, s.clash!.cell)).toBe(true);
+    }
+    expect([...seen].sort()).toEqual([...FIELD_IDS].sort());
+    for (const id of FIELD_IDS) {
+      const { s, p } = game(); clashStep(s); delete s.clash!.field; const v = flankChance(s), m = reserveMorale(s);
+      s.clash!.field = id; expect(flankChance(s) - v).toBeCloseTo(FIELDS[id].flank); expect(reserveMorale(s) - m).toBeCloseTo(FIELDS[id].morale);
+      s.armies[0].morale = 0.5; const w = reserveMorale(s); applyCommand(s, p, { t: 'clash', act: 'reserve' }); expect(s.armies[0].morale).toBeCloseTo(0.5 + w);
+    }
   });
 });

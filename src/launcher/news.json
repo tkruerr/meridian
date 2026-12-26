@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-schlachtfeld",
+    "date": "2026-12-26",
+    "image": "duel",
+    "title": {
+      "de": "Keine Schlacht wie die andere",
+      "en": "No two battles alike"
+    },
+    "text": {
+      "de": "Nebel, Schlamm, ein Überläufer mit Karte oder eine Herde Kühe zwischen den Linien: Jede große Schlacht hat jetzt ihre eigene Lage. Otto sagt dir, welcher Befehl heute passt.",
+      "en": "Fog, mud, a deserter with a map or a herd of cows between the lines: every great battle now has its own situation. Otto tells you which order fits today."
+    }
+  },
+  {
     "id": "2026-12-26-zwischenrufe",
     "date": "2026-12-26",
     "image": "parade",

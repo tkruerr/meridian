@@ -6,7 +6,8 @@ import { at, blob, hash, limb, parliament, person, poly, Scene, soldier, tank, t
 import { FLAG_H, FLAG_SHEET, FLAG_W, flagPlace } from './flags';
 import { topicArt } from './art';
 import { drawGifts, showGift } from './gifts';
-import type { GuestId, HeckleId, SlipId } from '../sim';
+import type { FieldId, GuestId, HeckleId, SlipId } from '../sim';
+import { drawField } from './fields';
 import { drawHeckle } from './heckles';
 import { drawSlip } from './slips';
 import { drawBust } from './portrait';
@@ -27,7 +28,7 @@ export type Shot =
   | { k: 'leave'; guest: Land }
   | { k: 'phone'; foe: Land; face: Face; heat: number; calm?: boolean }
   | { k: 'podium'; host: Land; crowd: number; war: boolean; heckle?: HeckleId }
-  | { k: 'battle'; own: Land; foe: Land; share: number; act?: 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go' }
+  | { k: 'battle'; own: Land; foe: Land; share: number; act?: 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go'; field?: FieldId }
   | { k: 'plot'; own: Land; foes: readonly Land[]; gone?: Land }
   | { k: 'paper'; a: Land; b: Land }
   | { k: 'crisis'; own: Land; foe: Land; map: Home }
@@ -387,6 +388,7 @@ export class FilmSet {
       if (a === 'reserve') for (let i = 0; i < 9; i++) { const x = -40 - i * 44 + (560 - r * 20) * span(b, 0, 4.2); at(c, x, y + 4, k, () => (i === 3 ? tank(c, col, light) : soldier(c, col, t * 8 + i, i === 5 ? 2 : 0, t * 5))); }
     }
     c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const v = t / (1.5 + hash(i)) + hash(i * 3), q = (v % 1) / 0.3, x = 380 + 260 * hash(Math.floor(v) * 1.37 + i * 5), y = 296 + 110 * hash(Math.floor(v) + i); if (q < 1) { blob(c, '#ff7a35', x, y, 50 * (0.6 + q), 0.8 * (1 - q)); blob(c, '#ffe7b0', x, y, 22 * (0.5 + q), 1 - q); } } c.globalCompositeOperation = 'source-over';
+    if (s.field) drawField(c, s.field, t);
     // Der Hügel mit dir und deinem Stab im Vordergrund
     c.fillStyle = '#05070f'; c.beginPath(); c.moveTo(-10, FH); c.lineTo(-10, 452); c.quadraticCurveTo(190, 424, 380, 482); c.quadraticCurveTo(470, 516, 590, FH); c.fill();
     at(c, 336, 474, 2.3, () => { gent(c, '#05070f', 0, a && b < 2 ? 1 : 0.25); c.fillStyle = '#05070f'; c.fillRect(-6, -61, 13, 3.4); c.fillRect(-4, -64, 9, 4); }); at(c, 246, 456, 2, () => { gent(c, '#05070f', 0, 0); c.fillRect(-6, -61, 13, 3); }); at(c, 402, 500, 1.9, () => soldier(c, '#05070f', 0, 1));
