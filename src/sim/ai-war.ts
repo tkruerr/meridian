@@ -71,7 +71,8 @@ function shores(s: GameState): Set<number> {
   let sc = shoreCache.get(s);
   if (!sc || sc.day !== s.day) {
     shoreCache.set(s, (sc = { day: s.day, set: new Set() }));
-    for (let k = 0; k < coast.length; k++) { const o = s.owner[coast[k]]; if (o !== NONE) sc.set.add(o); }
+    const { owner } = s;
+    for (let k = 0, last: number = NONE; k < coast.length; k++) { const o = owner[coast[k]]; if (o !== last && o !== NONE) sc.set.add(o); last = o; }
   }
   return sc.set;
 }

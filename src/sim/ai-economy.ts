@@ -5,7 +5,7 @@ import { AI_MAX_ARMIES, ARMY_SIZE, INVEST_GAIN, MIN_RECRUIT, PROJECT_ACADEMY_TEC
 import { canInvest, canRally, canRecruitKind, capitalBesieged, disbandArmy, invest, investCost, mercCost, mercsAvailable, rally, rallyCost, recruit, recruitCost } from './actions';
 import { power } from './ai-diplomacy';
 import type { AiParams } from './ai-params';
-import { BUILD_SLOTS, buildCost, buildInCity, buildJobs, citiesOf, FULL, harborCell, MAX_LEVEL } from './cities';
+import { BUILD_SLOTS, buildCost, buildInCity, citiesOf, FULL, harborCell, MAX_LEVEL } from './cities';
 import { linked, relation } from './diplomacy';
 import { COURSE_IDS, COURSES, mods, WONDERS, type Fx } from './mods';
 import { PROJECTS, projectCost, startProject } from './projects';
@@ -160,7 +160,9 @@ export function spend(s: GameState, id: number, war: boolean, p: AiParams): void
   }
   if (s.cities) {
     const list = citiesOf(s, id), n = Math.max(1, list.length) * MAX_LEVEL;
-    if (buildJobs(s, id) < BUILD_SLOTS) {
+    let jobs = 0;
+    for (const i of list) if (s.cities[i].job) jobs++;
+    if (jobs < BUILD_SLOTS) {
       const gains: [BuildingId, number][] = [
         ['factory', FULL.factory / n], ['port', FULL.port / n], ['university', (0.6 * p.wRes) / n], ['barracks', (FULL.barracks * p.wMan) / n],
       ];
