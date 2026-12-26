@@ -1037,3 +1037,12 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 @media (max-height:560px){.film .bar,.film .chap,.film .tools{height:36px}.film .bar.low{height:0}.film .tools button{min-height:30px;padding:3px 10px}.film .fbox{padding:34px 16px 10px;gap:5px}.film .line{font-size:17px}.film .who b{font-size:17px}.film .fpicks{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px}.film .fpicks button{padding:4px 9px;min-height:42px}.film .fpicks b{font-size:15px}.film .fpicks small{font-size:12.5px}.film h2{top:14%;font-size:32px}.film .whisper{font-size:14px;padding:3px 10px 3px 6px}.film .whisper img,.film .whisper canvas{width:32px;height:32px}}
 @media (max-width:640px) and (orientation:portrait){.film .chap{display:block;line-height:30px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.film .chap:empty{display:none}}
 @media (prefers-reduced-motion:reduce){.film,.film h2{animation:none}}
+/* „Später“ gehört zur Karte darüber: ohne Lücke angesetzt. */
+.offer+.pile{margin-top:-9px;border-top-color:transparent;border-radius:0 0 4px 4px}.offer:has(+.pile){border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent;box-shadow:none}
+/* Handy: Liegt eine Entscheidung offen, bleibt die Eilmeldung eine schmale Zeile, statt deren Überschrift zu verdecken. */
+@media (max-width:640px){body:has(.offer:not(.fold):not(.aim)) .bulletin{height:58px}body:has(.offer:not(.fold):not(.aim)) .bulletin>button{top:10px}body:has(.offer:not(.fold):not(.aim)) .bulletin>div{flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;padding:0 104px 0 12px;background:linear-gradient(90deg,rgba(6,13,25,.94),rgba(6,13,25,.6))}body:has(.offer:not(.fold):not(.aim)) .bulletin p{display:none}body:has(.offer:not(.fold):not(.aim)) .bulletin h2{font-size:18px;line-height:1.15;max-width:none}.bulletin .flags{flex:none}
+  .pile:not(:has(>button)){display:flex;align-items:center;justify-content:space-between}.pile:not(:has(>button))>div{flex:1}}
+/* Weltordnung im Auftragsfenster: im breiten Fenster höher, sonst fehlen Köpfe und Hafen. */
+@media (min-width:641px){.win .now.order .topic{height:190px}}
+/* Die größte Wahl des Spiels: Auf flachen Bildschirmen macht die „Lage“ Platz, damit alle Wege zugleich zu sehen sind. */
+@media (max-height:900px){.right:has(.grand:not(.fold)) .side{display:none}}
