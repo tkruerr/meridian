@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-testgelaende",
+    "date": "2026-12-26",
+    "image": "deep",
+    "title": {
+      "de": "Noch eine Runde, oder fliegt gleich das Rad ab?",
+      "en": "One more lap, or will the wheel come off?"
+    },
+    "text": {
+      "de": "Dein Entwurf aus dem Konstruktionsbüro fährt jetzt vor deinen Augen über das Testgelände. Jede Extrarunde macht ihn besser, aber auch die Gefahr einer Panne steigt. Du entscheidest, wann Schluss ist.",
+      "en": "Your design from the drawing office now drives across the proving ground before your eyes. Every extra lap makes it better, but the risk of a breakdown grows too. You decide when to stop."
+    }
+  },
+  {
     "id": "2026-12-26-tresor",
     "date": "2026-12-26",
     "image": "vote",

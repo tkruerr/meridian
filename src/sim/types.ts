@@ -719,7 +719,7 @@ export interface GameState {
   convoy?: { side: 'own' | 'foe'; foe: number; gold: number; until: number; act?: ConvoyAct; risk?: number; lane?: number; storm?: number; radio?: number; boat?: number };
   convoyNext?: number;
   /** Konstruktionsbüro (forge.ts): laufender Entwurf; test ist das Ergebnis des Probelaufs ({} heißt: alles in Ordnung). */
-  forge?: { kind: ForgeKind; pts: number[]; name: number; until: number; test?: { at: number; v: number } | Record<string, never>; fixed?: true };
+  forge?: { kind: ForgeKind; pts: number[]; name: number; until: number; test?: { at: number; v: number } | Record<string, never>; fixed?: true; laps?: number; broke?: true }; // laps: gelungene Extrarunden, broke: dabei liegen geblieben
   designs?: Partial<Record<ForgeKind, { name: number; pts: number[]; since: number }>>;
   convoySide?: 'own' | 'foe';
   pinch?: { by: number; loss: number; until: number; ask?: number; back?: number }; // Handelssperre gegen den Spieler (pinch.ts); ask: Frist der Karte, back: Einbuße des anderen

@@ -248,7 +248,7 @@ export type Command =
   | { t: 'rest'; on: boolean; ids?: number[] }
   | { t: 'rouse' }
   | { t: 'forge'; kind: ForgeKind; pts: number[]; name: number }
-  | { t: 'forgeTest'; act: 'take' | 'fix' | 'drop' }
+  | { t: 'forgeTest'; act: 'take' | 'fix' | 'drop' | 'lap' }
   | { t: 'convoy'; act: ConvoyAct | 'none' }
   | { t: 'captive'; act: CaptiveAct }
   | { t: 'sneak'; act: SneakAct }
