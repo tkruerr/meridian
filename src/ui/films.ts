@@ -46,6 +46,8 @@ import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/r
 import { ratSpot, type RatShot } from './rat';
 import { LION_CELLS, LION_STAB, lionBest, lionEdge, lionOpen, lionStars } from '../sim/lion';
 import { lionSpot, type LionShot } from './lion';
+import { PHOTO_REL, PHOTO_SHOTS, PHOTO_STAB, photoBest, photoFaces, photoOpen, photoStars } from '../sim/photo';
+import { type PhotoShot } from './photo';
 import { AIR_STAB, airDone, airMoves, airOpen, airStars } from '../sim/balloon';
 import { airSpot, type BalloonShot } from './balloon';
 import { CRANE_ROWS, CRANE_STAB, CRANE_WIDE, craneOpen, craneStars, craneTop } from '../sim/crane';
@@ -729,6 +731,28 @@ export const craneFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   if (x.rows.length < CRANE_ROWS && !x.miss) return;
   const n = craneStars(x);
   yield { shot: shot('end', { n }), chap: `${t('wo_' + x.id)}, ${o.date()}`, text: t('crn_r' + n, { a: CRANE_STAB[n], ...w }), sound: n ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Friedensfoto ----------
+export const photoFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.photo; if (!x || !photoOpen(s)) return;
+  const c = o.name(x.foe), chap = t('pho_place', { date: o.date() }), on = () => s.photo === x && photoOpen(s), faces = (i: number) => photoFaces(x.seed, i, x.at[i]);
+  const shot = (what: PhotoShot['what'], pic: number, y: Partial<PhotoShot> = {}): Shot => ({ k: 'photo', what, own: land(s, s.player), foe: land(s, x.foe), seed: x.seed, pic, at: x.at[pic], names: [summitName(s, s.player), summitName(s, x.foe)], stars: x.at.map((_, i) => photoStars(faces(i))), ...y });
+  if (!x.at.length) {
+    let go = false;
+    yield { shot: shot('pose', 0), chap, text: t('pho_in', { c }), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Eye', label: t('pho_go'), sub: t('pho_go_s', { a: PHOTO_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('pho_no'), go: () => o.run({ t: 'photo', at: -1 }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    const i = x.at.length, clock = { v: 0 }; let done = false;
+    yield { shot: shot('aim', i, { clock }), chap, tap: true, text: t(i === PHOTO_SHOTS - 1 ? 'pho_last' : i ? 'pho_more' : 'pho_wait'), hint: i ? undefined : { face: castHtml('emil'), text: t('pho_rule') }, picks: [{ icon: 'Eye', cls: 'say', label: t('pho_now'), sub: t('cdn_now_s'), go: () => { done = true; o.run({ t: 'photo', at: clock.v }); } }] };
+    if (!done) return;
+    const f = faces(i), off = f.flatMap((k, who) => (k ? [t(`pho_f${who}${k}`)] : []));
+    yield { shot: shot('print', i), chap, text: off.length ? `${t('pho_n', { n: faces(i).filter((k) => !k).length })} ${off.join(' ')}` : t('pho_all'), sound: off.length ? 'flash' : 'cheer', ms: 4200 };
+  }
+  if (!x.at.length) return;
+  const i = photoBest(x), n = photoStars(faces(i));
+  yield { shot: shot('end', i, { head: t('pho_h' + n) }), chap: t('pho_paper'), text: t('pho_r' + n, { a: PHOTO_STAB[n], b: PHOTO_REL[n], c }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Ballonrennen ----------
