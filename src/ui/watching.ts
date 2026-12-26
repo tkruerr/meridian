@@ -6,7 +6,7 @@ const OWN = ['road', 'beach', 'polar', 'frost', 'stray', 'hearts', 'feud', 'prox
   'finale', 'clash', 'summit', 'speech', 'guest', 'mole', 'finds', 'drill', 'chance', 'capture', 'peril', 'squeeze', 'bubble', 'captives', 'wedge', 'convoy', 'feast', 'band',
   'blaze', 'outage', 'kick', 'cipher', 'forge', 'pinch', 'opening', 'dilemma', 'exile', 'missions', 'woo', 'side', 'leagueAsk', 'yieldAsk', 'pleaAsk', 'ambition', 'ambitionOffer',
   'aftermath', 'waraims', 'showdown', 'space', 'ferry', 'ring', 'agent', 'bases', 'walls',
-  'crane', 'train', 'balloon', 'photo', 'crest', 'lion', 'lander', 'rat', 'fake', 'museum', 'town', 'salvo', 'shred', 'coon', 'boat', 'cogs', 'dog'] as const satisfies readonly (keyof GameState)[];
+  'crane', 'train', 'balloon', 'photo', 'crest', 'lion', 'lander', 'rat', 'fake', 'museum', 'town', 'salvo', 'shred', 'coon', 'boat', 'cogs', 'dog', 'sock'] as const satisfies readonly (keyof GameState)[];
 
 // Was ein neuer Spieler nicht vom alten übernimmt: Regierung, Ruf, Kampagne, Zähler und Chronik
 const PAST = ['keeps', 'tales', 'crests', 'cabinet', 'factions', 'nation', 'fame', 'year', 'designs', 'saga', 'counters', 'history', 'chronicle', 'holdDays', 'voteMark', 'mandate', 'delayed', 'coal', 'ban', 'loans', 'loanBan',
