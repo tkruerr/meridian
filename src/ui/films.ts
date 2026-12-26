@@ -3,10 +3,10 @@
 
 import {
   BREAK_STAB, demandDef, demandGold, FACTIONS, REFUSE, RIVAL, type FactionId, type ChanceId,
-  guestBlock, guestEffect, guestGood, guestOpen, leagueOf, sagaOpen, sagaProgress, mottoOpen, MOTTOS, MOTTO_FX, type MottoId,
+  guestBlock, guestEffect, guestGood, guestOpen, leagueOf, sagaOpen, sagaProgress, mottoOpen, OMEN_STAB, omenGold, omenOpen, omenPicks, type OmenId, MOTTOS, MOTTO_FX, type MottoId,
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
-  ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, RESERVE_MORALE, reserveCost, reserveMen, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdBlock, sdFights, sdSeen, SECRET_REL,
+  ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, reserveCost, reserveMen, reserveMorale, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdBlock, sdFights, sdSeen, SECRET_REL,
   type SlipAct, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
   type GuestId, type GuestPick, type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
@@ -28,6 +28,7 @@ import { turnOf } from './turns';
 import { needText } from './third';
 import { effectText, fxText, motionName, type WinCtx } from './windows';
 import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
+import { OMEN_ICON, omenGoal } from './year';
 import { ASK_ICON, LOOK, SLIP_ICON, TONE_ICON } from './summit';
 
 export interface Studio { press?: (a: string, v: number) => void; /* Knopf einer Karte, der kein Befehl ist */ win?: () => WinCtx; past?: (from: number) => string[]; /* wichtigste eigene Ereignisse seit diesem Tag */ heard?: (c: Command) => string; /* führt den Befehl aus und nennt die Meldung, die daraus wurde */ s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
@@ -181,16 +182,17 @@ export function toneText(o: { s: () => GameState; fmt: (v: number) => string }, 
 // ---------- Große Schlacht vom Feldherrnhügel ----------
 export const battleFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(); if (!clashOpen(s)) return;
-  const p = s.player, { cell, foe } = s.clash!, x = clashSides(s, cell, foe), own = land(s, p), en = land(s, foe), share = x.own / Math.max(1, x.own + x.their), chap = t('fb_place', { city: battlePlace({ s, lang: lang() }, cell), date: o.date() });
-  const field = (act?: Extract<Shot, { k: 'battle' }>['act']): Shot => ({ k: 'battle', own, foe: en, share, act }), otto = castHtml('otto');
+  const p = s.player, { cell, foe, field: twist } = s.clash!, x = clashSides(s, cell, foe), own = land(s, p), en = land(s, foe), share = x.own / Math.max(1, x.own + x.their), chap = t('fb_place', { city: battlePlace({ s, lang: lang() }, cell), date: o.date() });
+  const field = (act?: Extract<Shot, { k: 'battle' }>['act']): Shot => ({ k: 'battle', own, foe: en, share, act, field: twist }), otto = castHtml('otto');
   if (fresh) yield { shot: field(), chap, title: t('fb_title'), text: t('fb_open', { c: o.name(foe) }), sound: 'battle' };
+  if (fresh && twist) yield { shot: field(), chap, title: t(`bf_${twist}_t`), text: t(`bf_${twist}_1`) };
   if (!clashOpen(s)) return;
   const men = reserveMen(s), cost = reserveCost(s), odds = Math.round(flankChance(s) * 100); let act: ClashAct | '' = '';
   const pick = (a: ClashAct, icon: string, sub = '', off = false, cls = ''): Pick => ({ icon, cls, off, label: t('cl_' + a), sub, go: () => { act = a; outcome = ''; o.run({ t: 'clash', act: a }); } });
   yield {
-    shot: field(), chap, text: t('fb_ask'), hint: { face: otto, text: t(share > 0.55 ? 'fb_tip_more' : share < 0.45 ? 'fb_tip_less' : 'fb_tip_even') }, meter: { label: t('fb_force'), v: Math.round(share * 100), text: `${o.fmt(x.own)} : ${o.fmt(x.their)}` },
+    shot: field(), chap, text: t('fb_ask'), hint: { face: otto, text: twist ? t(`bf_${twist}_s`) : t(share > 0.55 ? 'fb_tip_more' : share < 0.45 ? 'fb_tip_less' : 'fb_tip_even') }, meter: { label: t('fb_force'), v: Math.round(share * 100), text: `${o.fmt(x.own)} : ${o.fmt(x.their)}` },
     picks: [
-      pick('reserve', 'Users', men < 1000 ? t('cl_noMen') : s.countries[p].treasury < cost ? t('bb_gold') : t('cld_reserve', { n: o.fmt(men), m: Math.round(RESERVE_MORALE * 100), v: o.fmt(cost) }), men < 1000 || s.countries[p].treasury < cost),
+      pick('reserve', 'Users', men < 1000 ? t('cl_noMen') : s.countries[p].treasury < cost ? t('bb_gold') : t('cld_reserve', { n: o.fmt(men), m: Math.round(reserveMorale(s) * 100), v: o.fmt(cost) }), men < 1000 || s.countries[p].treasury < cost),
       pick('flank', 'Swords', t('cld_flank', { v: odds }), false, 'war'), pick('pull', 'ArrowLeft', t('cld_pull')), pick('go', 'Shield', t('fb_go_s'), false, 'quiet'),
     ],
   };
@@ -297,6 +299,18 @@ export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
     yield { shot: globe(s, p, p, true), chap, title: `${t('yr_rank')} ${b.rank}`, text: t(up > 0 ? 'fj_up' : up < 0 ? 'fj_down' : 'fj_same', { n: Math.abs(up), c: o.name(p) }), hint: { face: '', text: `${t('yr_income')} ${pct(b.income, a.income)}, ${t('yr_land')} ${pct(b.cells, a.cells)}, ${t('yr_army')} ${pct(b.army, a.army)}` } };
     const told = o.past?.(y.start - 365) ?? [];
     if (told.length) yield { shot: { k: 'topic', kind: 'yearend' }, chap, text: `${t('fj_past')} ${told.join('. ')}.` };
+  }
+  if (!mottoOpen(s)) return;
+  const lead = (x?: OmenId): Shot => ({ k: 'lead', id: x });
+  if (fresh && y.told) yield { shot: lead(y.told.id), chap, title: t(y.told.won ? 'om_true' : 'om_false'), text: t(`om_${y.told.id}_${y.told.won ? 'won' : 'lost'}`), hint: y.told.won ? { face: '', text: t('om_pay', { v: o.fmt(omenGold(s)), n: OMEN_STAB }) } : undefined, sound: y.told.won ? 'cheer' : undefined };
+  if (omenOpen(s)) {
+    let see: OmenId | '' = '';
+    if (fresh) yield { shot: lead(), chap, title: t('om_title'), text: t('om_open') };
+    if (omenOpen(s)) {
+      yield { shot: lead(), chap, text: t('om_ask'), hint: { face: castHtml('emil'), text: t('om_tip', { v: o.fmt(omenGold(s)), n: OMEN_STAB }) }, picks: omenPicks(s).map((x): Pick => ({ icon: OMEN_ICON[x], label: t('om_' + x), sub: omenGoal(o, x), go: () => { see = x; o.run({ t: 'omen', id: x }); } })) };
+      if (!see) return;
+      yield { shot: lead(see), chap, title: t('om_' + see), text: t(`om_${see}_say`), ms: 5200 };
+    }
   }
   if (!mottoOpen(s)) return;
   let id: MottoId | '' = '';

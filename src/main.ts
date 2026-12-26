@@ -88,7 +88,7 @@ import { isPage, PAGE_WIN, type PageId } from './ui/pages';
 import { coachHtml, coachNext, coachSkip, COACH_ROOM, COACH_STEPS } from './ui/coach';
 import { HELP, helpHtml, helpIndex, helpList, hideWinInfo, linkTerms, WIN_TOPIC, type HelpCtx } from './ui/help';
 import { bestStars, challengeList, challengeName, challengeText, daySub, keepStars, starsHtml } from './ui/challenge';
-import { Bell, Gift, MapPin, Hourglass, Flame, createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark } from 'lucide';
+import { Bell, Gift, PiggyBank, MapPin, Hourglass, Flame, createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { mapThumb } from './ui/mapthumb';
 import { BURN_DAYS } from './render/ruins';
@@ -140,7 +140,7 @@ import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
 const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
-const ICONS = { Bell, Gift, MapPin, Hourglass, Flame, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark };
+const ICONS = { Bell, Gift, PiggyBank, MapPin, Hourglass, Flame, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark };
 const iconCache = new Map<string, string>(); // die Fenster zeigen viele Symbole, jedes nur einmal bauen
 const GOALS: VictoryGoalType[] = ['endless', 'domination', 'continent', 'prosperity', 'survival', 'timeLimit', 'space', 'wonders'];
 const GOAL_YEARS = [10, 25, 50, 100];
@@ -334,7 +334,7 @@ function closeHelp() {
 }
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-26z';
+const NEWS_ID = '2026-12-26zb';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -351,6 +351,7 @@ let savesOpen = false;
 let saveMsg = '';
 let pendingDelete = '';
 let pendingNew = false; // „Neues Spiel“ wartet auf Bestätigung
+const scrollOf: Record<string, string> = {}; // wozu die Rollstände von Fenster und Seitenfeld gehören
 let pendingResign = false; // „Aufgeben“ wartet auf Bestätigung
 const sideMin = { sit: false, army: false }; // eingeklappt, damit mehr Karte frei ist: Lage und Armee je für sich, ein Land öffnet sich beim Antippen immer
 let lastAutosave = 0;
@@ -1971,7 +1972,10 @@ function render() {
   if (savesOpen) parts.push(savesPanel());
   if (helpOpen) parts.push(helpHtml(helpCtx()));
   mount(ui, parts);
-  for (const [q, y] of scroll) if (y) { const el = ui.querySelector(q); if (el) el.scrollTop = y; }
+  // Ein anderes Fenster, Land oder eine andere Auswahl beginnt oben; sonst bleibt die Stelle erhalten
+  const at: Record<string, string> = { '.winbody': `${win}:${pageOf[win as keyof typeof pageOf] ?? ''}`, '.side': `${view.selectedCountry}:${selected.size > 0}` };
+  for (const [q, y] of scroll) { const el = ui.querySelector(q), same = !at[q] || at[q] === scrollOf[q]; if (el && (y || !same)) el.scrollTop = same ? y : 0; }
+  Object.assign(scrollOf, at);
   if (win) { const j = ui.querySelector('.jump'); if (j) { j.scrollLeft = jumpAt; markJump(false); } }
   followFocus();
   const asked = markSure(ui, [...selected].join(), t('sure'), performance.now());
@@ -2446,8 +2450,8 @@ function allyWhy(a: AllianceAnswer): string {
 function investButton(p: number): string {
   const k = s.countries[p];
   const wait = (k.nextInvest ?? 0) > s.day;
-  const label = wait ? t('investWait', { date: fdate(k.nextInvest) }) : t('invest', { cost: fmt(investCost(s, p)) });
-  return `<button data-a="invest" ${canInvest(s, p) ? '' : 'disabled'}${wait ? '' : lack(investCost(s, p))} title="${esc(t('investHint', { n: k.invested ?? 0 }))}">${icon('Coins')}${esc(label)}</button>`;
+  const label = wait ? esc(t('investWait', { date: fdate(k.nextInvest) })) : `<span>${esc(t('invest'))}<small>${esc(t('investGain', { cost: fmt(investCost(s, p)) }))}</small></span>`;
+  return `<button data-a="invest" ${canInvest(s, p) ? '' : 'disabled'}${wait ? '' : lack(investCost(s, p))} title="${esc(t('investHint', { n: k.invested ?? 0 }))}">${icon('Coins')}${label}</button>`;
 }
 
 /** „Moral stärken“: nur sichtbar, solange es Kriegsmüdigkeit gibt. */

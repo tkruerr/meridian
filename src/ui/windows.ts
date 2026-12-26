@@ -42,6 +42,7 @@ import { restHtml } from './rest';
 import { bubbleHtml } from './bubble';
 import { captiveRows } from './captive';
 import { t } from './i18n';
+import { fitting, targetRow } from './targets';
 import { portraitHtml } from './portrait';
 import { medalHtml } from './medal';
 import { leagueHtml } from './league';
@@ -271,12 +272,19 @@ export function generalPicker(c: Pick<WinCtx, 's' | 'esc' | 'fmt' | 'icon'>, id:
   return `<h3>${esc(t('genAppoint', { v: fmt(generalCost(s, p)) }))}</h3><div class="raise gens">${TRAITS.map((x) => `<button ${ok ? '' : 'disabled'} title="${esc([why, t('gtd_' + x)].filter(Boolean).join(' · '))}" data-cmd="${esc(JSON.stringify({ t: 'general', id, trait: x }))}">${artHtml(GEN_ART[x])}<b>${esc(t('gt_' + x))}</b><small>${esc(t('gtd_' + x))}</small></button>`).join('')}</div>`;
 }
 
+/** Fehlt nur die Technologie, startet ein Tipp gleich ihre Forschung (samt Vorstufen). */
+function teach(c: WinCtx, tech: string | undefined, i: number): string | null {
+  const { s, esc } = c, k = s.countries[s.player];
+  if (!tech || hasTech(s, s.player, tech)) return null;
+  const on = k.research?.id === tech || k.resQueue?.includes(tech);
+  return on ? `<button disabled data-v="${i}">${esc(t('uResOn'))}</button>` : cmdBtn(c, `${c.icon('FlaskConical')}<span>${esc(t('resGo'))}<small>${esc(t('tech_' + tech))}</small></span>`, { t: 'research', id: tech, after: true }, '', t('uNeedTech', { tech: t('tech_' + tech) }), 'teach');
+}
 function military(c: WinCtx): Paged {
   const { s, esc, fmt } = c, p = s.player, k = s.countries[p];
   const size = Math.min(ARMY_SIZE, Math.max(0, Math.floor(k.manpower))) || ARMY_SIZE;
   const units = UNIT_KINDS.map((u, i) => {
     const why = unitWhy(s, u), cost = recruitCost(s, p, size, u);
-    return `<li>${artHtml(u)}<span class="grow"><b>${esc(t('u_' + u))}</b> <span class="hint">${esc(t('uHave', { n: s.armies.reduce((n, a) => n + (a.owner === p && (a.kind ?? 'inf') === u ? 1 : 0), 0) }))}</span><small>${esc(t('ud_' + u))}</small></span><button data-a="recruitKind" data-v="${i}" ${why || k.treasury < cost ? 'disabled' : ''} title="${esc(why || (k.treasury < cost ? t('bb_gold') : ''))}">${esc(why || `${t('raise')} (${fmt(cost)})`)}</button></li>`;
+    return `<li>${artHtml(u)}<span class="grow"><b>${esc(t('u_' + u))}</b> <span class="hint">${esc(t('uHave', { n: s.armies.reduce((n, a) => n + (a.owner === p && (a.kind ?? 'inf') === u ? 1 : 0), 0) }))}</span><small>${esc(t('ud_' + u))}</small></span>${teach(c, UNITS[u].tech, i) ?? `<button data-a="recruitKind" data-v="${i}" ${why || k.treasury < cost ? 'disabled' : ''} title="${esc(why || (k.treasury < cost ? t('bb_gold') : ''))}">${esc(why || `${t('raise')} (${fmt(cost)})`)}</button>`}</li>`;
   }).join('');
   const gens = s.armies.filter((a) => a.owner === p && a.gen).map((a) => `<li>${portraitHtml(a.gen!.name, a.gen!.trait, generalLevel(a.gen!.xp))}<button class="link grow" data-a="selArmy" data-v="${a.id}"><b>${esc(a.gen!.name)}</b> <span class="hint">${esc([a.gen!.trait, ...(a.gen!.extra ?? [])].map((x) => `${t('gt_' + x)}: ${t('gtd_' + x)}`).join(' · '))}</span></button><span>${esc(t('genLevel', { n: generalLevel(a.gen!.xp) }))}</span></li>`).join('') + captiveRows(c);
   const picked = [...c.armies].map((id) => s.armies.find((a) => a.id === id)).filter((a) => a && a.owner === p);
@@ -342,9 +350,11 @@ function council(c: WinCtx): Paged {
     const why = ok ? '' : m ? t('councilNow', { date: c.fdate(m.until) }) : s.day < from ? t('proposeWait', { date: c.fdate(from) }) : needsTarget(kind) && tg < 0 ? t('proposeHint') : (s.resolutions ?? []).some((r) => r.kind === kind && r.target === tg) ? t('tb_have') : t('bb_gold');
     return `<li>${planHtml('mo_' + kind)}<span class="grow"><b>${esc(motionName(kind, tg, c.name))}</b><small>${esc(t('md_' + kind))}</small></span>${cmdBtn(c, esc(t('mo_go')), { t: 'motion', kind, target: tg }, why)}</li>`;
   }).join('');
+  // Ziel gleich hier wählen: Am Handy verdeckt das Fenster die Karte
+  const near = m ? '' : targetRow(c, fitting(c, true, (x) => canPropose(s, p, 'sanction', x)));
   const v = tally(s), all = s.countries.reduce((n, x) => n + (x.alive ? votesOf(s, x.id) : 0), 0);
   const hall = `${plenaryHtml(all, votesOf(s, p), m ? { yes: v.yes, no: v.no, mine: m.vote ?? 0 } : undefined)}${coldHtml(c)}${now}<h3>${esc(t('councilActive'))}</h3>${act ? `<ul class="rows">${act}</ul>` : hint(c, t('councilNone'))}
-    <h3>${esc(t('propose', { v: fmt(motionCost(s, p)) }))}</h3>${hint(c, t('proposeHint') + (!m && s.day < from ? ' ' + t('proposeWait', { date: c.fdate(from) }) : ''))}<ul class="rows">${list}</ul>`;
+    <h3>${esc(t('propose', { v: fmt(motionCost(s, p)) }))}</h3>${!m && s.day < from ? hint(c, t('proposeWait', { date: c.fdate(from) })) : near ? hint(c, t('proposePick')) + near : hint(c, t('proposeHint'))}<ul class="rows">${list}</ul>`;
   return { top: '', pages: { hall, mail: mailHtml(c), powers: concertHtml(c), union: leagueHtml(c, fxText) } };
 }
 
@@ -358,7 +368,7 @@ function wonders(c: WinCtx): string {
     const rival = s.countries.filter((x) => x.id !== p && x.alive && x.wonder?.id === w.id).sort((x, y) => x.wonder!.done - y.wonder!.done)[0];
     const right = o >= 0 ? `<b class="${o === p ? 'good' : ''}">${esc(o === p ? t('wonderYou') : t('wonderBy', { c: c.name(o) }))}</b>`
       : mine ? `<b>${esc(t('wonderUntil', { date: c.fdate(k.wonder!.done) }))}</b>`
-      : cmdBtn(c, esc(t('wonderBuild', { v: cost })), { t: 'wonder', id: w.id }, b ? t('wob_' + b, { tech: t('tech_' + w.tech), v: cost }) : '');
+      : b === 'tech' ? teach(c, w.tech, 0) ?? '' : cmdBtn(c, esc(t('wonderBuild', { v: cost })), { t: 'wonder', id: w.id }, b ? t('wob_' + b, { tech: t('tech_' + w.tech), v: cost }) : '');
     const note = o < 0 ? [b === 'tech' && !mine ? t('wob_tech', { tech: t('tech_' + w.tech) }) : '', rival ? t('wonderRivalAt', { c: c.name(rival.id), date: c.fdate(rival.wonder!.done) }) : ''].filter(Boolean).join(' · ') : '';
     const left = mine ? Math.max(0, Math.min(1, 1 - (k.wonder!.done - s.day) / WONDER_DAYS)) : 0;
     return `<li class="${o === p ? 'mine' : mine ? 'now' : ''}">${artHtml(w.id)}${o >= 0 ? flagHtml(s.countries[o]) : ''}<span class="grow"><b>${esc(t('wo_' + w.id))}</b><small>${fxHtml(w.fx, c)}</small>${note ? `<small>${esc(note)}</small>` : ''}</span>${mine ? bar(left) : ''}${right}</li>`;

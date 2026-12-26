@@ -281,6 +281,8 @@ export type DrillKind = 'quiet' | 'show' | 'joint';
 export type VassalRule = 'normal' | 'tax' | 'levy' | 'free' | 'bind';
 /** Kleine Panne mitten im Gipfel und wie du reagierst: lachen, höflich bleiben, auftrumpfen. */
 export type SlipId = 'coffee' | 'mic' | 'dark' | 'dog' | 'words' | 'phone' | 'wasp' | 'cake';
+export type FieldId = 'fog' | 'mud' | 'snow' | 'cows' | 'map' | 'song' | 'bridge' | 'sun';
+export type OmenId = 'crown' | 'bread' | 'sword' | 'star' | 'heart' | 'house' | 'dove' | 'clover';
 export type HeckleId = 'tomato' | 'sign' | 'pigeon' | 'baby' | 'band' | 'liar' | 'kid' | 'rain';
 export type SlipAct = 'laugh' | 'polite' | 'bold';
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
@@ -661,7 +663,7 @@ export interface GameState {
   orders?: FinalePath[]; // vollendete Wege
   pax?: number; // bis dahin keine Koalitionen
   guardUntil?: number; // Befestigungen gegen die Koalition halten bis dahin
-  clash?: { cell: number; foe: number; until: number }; // große Schlacht, die auf einen Befehl wartet (clash.ts)
+  clash?: { cell: number; foe: number; until: number; field?: FieldId }; // große Schlacht, die auf einen Befehl wartet (clash.ts)
   clashNext?: number;
   askedWas?: number; // die Frage davor, falls ein Minister die heutige beantwortet
   asked?: number; // Tag der letzten Frage an den Spieler (pace.ts)
@@ -762,7 +764,7 @@ export interface GameState {
   muster?: boolean; // im Krieg laufend neue Armeen aufstellen (muster.ts)
   standing?: StandingId; // was Armeen des Spielers ohne Befehl im Krieg tun; fehlt = guard (ai.ts)
   treaties?: { kind: 'repar' | 'disarm'; by: number; on: number; until: number; cap?: number }[]; // laufende Vertragspflichten
-  year?: { prev?: YearMark; now: YearMark; start: number; motto?: MottoId; last?: MottoId; skip?: boolean }; // Jahresbilanz und Losung
+  year?: { prev?: YearMark; now: YearMark; start: number; motto?: MottoId; last?: MottoId; skip?: boolean; omen?: OmenId; told?: { id: OmenId; won: boolean } }; // Jahresbilanz und Losung
   aftermath?: Aftermath; // Bericht über den letzten Krieg, solange die Entscheidung offen ist
   waraims?: WarAim[]; // Kriegsziele des Spielers, eines je Krieg
   showdown?: Showdown; // laufende Machtprobe des Spielers
