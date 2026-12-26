@@ -2,6 +2,8 @@
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
 import {
+  sagaOpen, sagaProgress, mottoOpen, MOTTOS, MOTTO_FX, type MottoId,
+  canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, RESERVE_MORALE, reserveCost, reserveMen, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdBlock, sdFights, sdSeen, SECRET_REL,
   speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
@@ -14,9 +16,12 @@ import type { Face, Home, Shot } from './filmset';
 import { flagHtml } from './flags';
 import { battlePlace } from './clash';
 import { lang, t } from './i18n';
+import { needText } from './third';
+import { effectText, fxText, type WinCtx } from './windows';
+import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
 import { ASK_ICON, LOOK, TONE_ICON } from './summit';
 
-export interface Studio { s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
+export interface Studio { win?: () => WinCtx; past?: (from: number) => string[]; /* wichtigste eigene Ereignisse seit diesem Tag */ heard?: (c: Command) => string; /* führt den Befehl aus und nennt die Meldung, die daraus wurde */ s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
 type Script = Generator<Beat, void>;
 const reel = (g: Script, playable = false): Film => ({ next: () => g.next().value ?? null, playable });
 export const SP_ICON: Record<SpeechTone, string> = { fire: 'Flame', truth: 'Scale', hope: 'Star', unity: 'Users' };
@@ -250,12 +255,98 @@ export const captiveFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   if (how === 'quiz') yield { shot: room(), chap, who, talk: true, text: t('fc_quiz', n), ms: 3600 };
   yield { shot: how === 'dead' ? { k: 'scene', kind: 'defeat' } : how === 'hero' ? { k: 'podium', host: own, crowd: 80, war: true } : how === 'quiz' ? room() : { k: 'leave', guest: foe }, chap, title: t('fc_t_' + how), text: t('fc_end_' + how, n), sound: how === 'dead' ? 'loss' : how === 'hero' ? 'cheer' : undefined };
 })(), true);
+// ---------- Jahreswechsel ----------
+export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), y = s.year; if (!mottoOpen(s) || !y?.prev) return;
+  const p = s.player, own = land(s, p), night: Shot = { k: 'newyear', own }, chap = t('fj_place', { date: o.date() }), a = y.prev, b = y.now, up = a.rank - b.rank;
+  const pct = (x: number, z: number) => { const v = z > 0 ? Math.round((x / z - 1) * 100) : 0; return `${tail(v)} %`; };
+  if (fresh) {
+    yield { shot: night, chap, title: t('fj_title', { n: Math.round(y.start / 365) + 1 }), text: t('fj_open'), sound: 'cheer', ms: 5600 };
+    yield { shot: globe(s, p, p, true), chap, title: `${t('yr_rank')} ${b.rank}`, text: t(up > 0 ? 'fj_up' : up < 0 ? 'fj_down' : 'fj_same', { n: Math.abs(up), c: o.name(p) }), hint: { face: '', text: `${t('yr_income')} ${pct(b.income, a.income)}, ${t('yr_land')} ${pct(b.cells, a.cells)}, ${t('yr_army')} ${pct(b.army, a.army)}` } };
+    const told = o.past?.(y.start - 365) ?? [];
+    if (told.length) yield { shot: { k: 'topic', kind: 'yearend' }, chap, text: `${t('fj_past')} ${told.join('. ')}.` };
+  }
+  if (!mottoOpen(s)) return;
+  let id: MottoId | '' = '';
+  const icon: Record<MottoId, string> = { work: 'Coins', unity: 'Heart', guard: 'Shield', mind: 'FlaskConical' };
+  yield { shot: night, chap, text: t('yrPick'), picks: MOTTOS.map((m): Pick => ({ icon: icon[m], label: t('yrm_' + m), sub: m === y.last ? t('yrLast') : fxText(MOTTO_FX[m]), off: m === y.last, go: () => { id = m; o.run({ t: 'motto', id: m }); } })) };
+  if (id) yield { shot: { k: 'podium', host: own, crowd: 88, war: false }, chap, who: you(o), title: t('yrm_' + id), text: t('fj_say_' + id), sound: 'cheer' };
+})(), true);
+
+// ---------- Kampagne „Der Nullmeridian“ ----------
+/** Schluss der Geschichte: das Ende, dann was aus den Figuren wurde. */
+function* sagaEnding(o: Studio): Script {
+  const s = o.s(), c = o.win?.(), x = s.saga; if (!c || !x?.end) return;
+  const end = x.end, shot: Shot = { k: 'scene', kind: END_SCENE[end] }, chap = t('fe_end', { date: o.date() }), bad = end === 'zero';
+  const lines = sagaLines(t(`sg_e_${end}_t`));
+  for (let i = 0; i < lines.length; i++) yield { shot, chap, title: i ? undefined : t('sg_e_' + end), text: lines[i], ms: Math.max(4200, lines[i].length * 48), sound: i ? undefined : bad ? 'loss' : 'triumph' };
+  const later: Shot = { k: 'topic', kind: 'newyear' };
+  for (const [id, text] of sagaFates(c)) yield { shot: later, chap: t('fe_later'), who: sagaWho(c, id), text, ms: Math.max(4200, text.length * 48) };
+}
+export const sagaFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), c = o.win?.(); if (!c || !sagaOpen(s)) return;
+  const x = s.saga!, q = sagaTold(c), shot: Shot = { k: 'topic', kind: q.art }, chap = `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}, ${o.date()}`, who: Beat['who'] = { name: q.name, sub: q.role, face: q.face };
+  if (fresh && q.first) yield { shot: q.ch === 2 ? globe(s, q.foe, s.player) : q.ch === 1 ? { k: 'topic', kind: 'vault' } : { k: 'scene', kind: CHAPTER_SCENE[q.ch] }, chap: t('sg_menu'), title: `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}`, text: t(`sg_ch${q.ch}_t`, { foe: o.name(q.foe) }), ms: 5200, sound: 'alarm' };
+  if (fresh) for (let i = 0; i < q.lines.length; i++) yield { shot, chap, who, talk: true, title: i ? undefined : t('sg_' + q.id), text: q.lines[i] };
+  if (!sagaOpen(s) || x.at !== q.id) return;
+  let done = -1; const list = sagaChoices(c);
+  yield { shot, chap, text: fresh ? q.lines.at(-1)! : q.lines.join(' '), picks: list.map((b, i) => ({ icon: '', svg: b.svg, label: b.label, sub: b.sub, off: b.off, go: () => { done = i; o.run({ t: 'saga', opt: i }); } })) };
+  if (done < 0) return;
+  if (x.end) { yield* sagaEnding(o); return; }
+  const next = sagaProgress(s);
+  yield { shot, chap, title: list[done].label, text: next ? taskText(c, next.id, next.goal) : t(`fe_on${1 + (hashName(q.id + done) % 3)}`), hint: next ? { face: '', text: `${t('fe_task')}: ${sagaTitle(next.id)}, ${t('sg_left', { n: next.left })}` } : undefined, sound: next ? 'war' : undefined };
+})(), true);
+
+// ---------- Jede andere Karte mit Bild ----------
+/** Liest eine Entscheidungskarte und spielt sie als Szene: Bild, Bericht, dieselben Knöpfe, dann die Antwort. Ohne Bild oder Knöpfe null. */
+export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara'): Film | null {
+  const box = new DOMParser().parseFromString(html, 'text/html'), art = box.querySelector<HTMLElement>('img.topic')?.dataset.art, title = box.querySelector('.offer b')?.textContent ?? '', text = box.querySelector('.offer p')?.textContent?.trim() ?? '';
+  const list = [...box.querySelectorAll<HTMLButtonElement>('button[data-cmd]')].slice(0, 5);
+  if (!art || !text || list.length < 2) return null;
+  const shot: Shot = { k: 'topic', kind: art }, chap = t('fq_place', { date: o.date() }), who: Beat['who'] = { name: voice[0].toUpperCase() + voice.slice(1), sub: t('fq_' + voice), face: castHtml(voice, 'big') };
+  return reel((function* (): Script {
+    yield { shot, chap, who, talk: true, title, text };
+    let said: { label: string; sub: string; quiet: boolean } | null = null;
+    yield { shot, chap, text, picks: list.map((b) => {
+      const sub = b.querySelector('small')?.textContent?.trim() ?? '', span = b.querySelector('span') ?? b, quiet = b.classList.contains('link');
+      const label = [...span.childNodes].filter((n) => n.nodeName !== 'SMALL' && n.nodeName !== 'EM').map((n) => n.textContent).join('').trim() || (b.textContent ?? '').trim();
+      return { icon: '', svg: b.querySelector('svg')?.outerHTML, cls: quiet ? 'quiet' : '', label, sub, off: b.disabled, go: () => { const cmd = JSON.parse(b.dataset.cmd!) as Command, news = o.heard ? o.heard(cmd) : (o.run(cmd), ''); said = { label, sub: news || (sub.includes('%') ? '' : sub), quiet }; } };
+    }) };
+    const x = said as { label: string; sub: string; quiet: boolean } | null;
+    if (x && !x.quiet) yield { shot, chap, who, talk: true, title: x.label, text: t(`fq_ok${1 + (hashName(title + x.label) % 5)}`), hint: x.sub ? { face: '', text: x.sub } : undefined };
+  })(), true);
+}
 const hashName = (v: string): number => { let h = 7; for (const x of v) h = (h * 31 + x.charCodeAt(0)) >>> 0; return h; };
+
+// ---------- Entscheidung im Kabinett ----------
+/** Wer berichtet: Emil von anderen Ländern, Otto von Heer und Krieg, sonst Mara. */
+export function dilemmaVoice(d: Dilemma): 'emil' | 'otto' | 'mara' {
+  const e = [0, 1].map((i) => dilemmaEffects(d, i)), has = (k: 'men' | 'morale' | 'weary' | 'rel') => e.some((x) => x?.[k]);
+  return d.other >= 0 || has('rel') ? 'emil' : has('morale') || has('weary') || has('men') ? 'otto' : 'mara';
+}
+export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), d = s.dilemma; if (!d) return;
+  const g = dilemmaGain(s, d), v = { c: d.other >= 0 ? o.name(d.other) : '', gold: o.fmt(g.gold), men: o.fmt(g.men), cost: o.fmt(dilemmaCost(s, d)) }, voice = dilemmaVoice(d), story = storyDef(d.kind);
+  const shot: Shot = { k: 'topic', kind: d.kind }, chap = story ? `${t(story.start ? 'storyNew' : 'storyGoesOn')}, ${o.date()}` : t('fq_place', { date: o.date() }), who: Beat['who'] = { name: voice[0].toUpperCase() + voice.slice(1), sub: t('fq_' + voice), face: castHtml(voice, 'big') };
+  const fx = (i: number, more = true) => { const e = dilemmaEffects(d, i); return e ? [effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, o.fmt), more && hasSequel(d.kind, i) ? t('storyMore') : ''].filter(Boolean).join(', ') : ''; };
+  if (fresh) yield { shot, chap, who, talk: true, title: t('dl_' + d.kind, v), text: t('dlt_' + d.kind, v) };
+  if (s.dilemma !== d) return;
+  let done = -1; const third = thirdOf(d.kind), effect = [0, 1, 2].map((i) => fx(i, false));
+  const pick = (i: number, icon: string, sub: string, cls = ''): Pick => ({ icon, cls, label: t(`dl${i}_${d.kind}`, v), sub, off: !canChoose(s, i), go: () => { done = i; o.run({ t: 'dilemma', opt: i }); } });
+  yield { shot, chap, text: t('dlt_' + d.kind, v), picks: [pick(0, 'Check', fx(0)), pick(1, 'ArrowRight', fx(1)), ...(third && s.cities ? [pick(2, 'Star', [needText(third.need, thirdOpen(s, d.kind)), fx(2)].filter(Boolean).join(', '), 'third')] : [])] };
+  if (done < 0) return;
+  const how = done as 0 | 1 | 2; // die Wahl gilt schon, hier folgt nur die Antwort
+  yield { shot, chap, who, talk: true, title: t(`dl${how}_${d.kind}`, v), text: [t(how === 2 ? 'fq_third' : `fq_ok${1 + (hashName(d.kind + how) % 5)}`), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
+})(), true);
 
 // ---------- Kurze Filme zu großen Augenblicken ----------
 /** Kurzfilm zu einem Ereignis des Spielers, sonst null. */
+/** Bilder zu Weltereignissen. */
+const WORLD_PIC: Record<string, string> = { crisis: 'crash', oilshock: 'oil', drought: 'farm', breakthrough: 'lab', pirates: 'pirate', boom: 'bourse', plague: 'plague' };
 export function shortFilm(o: Studio, e: GameEvent): Film | null {
   const s = o.s(), p = s.player;
+  if (e.type === 'saga') return e.how === 'end' && o.win ? reel(sagaEnding(o)) : null;
+  if (e.type === 'victory' && s.saga?.end) return null; // das Ende der Geschichte lief schon
   if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; return reel((function* (): Script {
     const g = globe(s, e.a, e.b);
     yield { shot: g, title: t('fw_title', { c: o.name(c) }), text: t(e.a === p ? 'fw_us' : 'fw_them', { c: o.name(c) }), ms: 5200, sound: 'war' };
@@ -326,6 +417,36 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'strike' && e.kind === 'nuke' && !e.shot && (e.by === p || e.on === p)) return reel((function* (): Script {
     yield { shot: globe(s, e.by, e.on), text: t(e.on === p ? 'fk_in' : 'fk_out', { c: o.name(e.on === p ? e.by : e.on) }), ms: 4600, sound: 'alarm' };
     yield { shot: { k: 'scene', kind: 'nuke' }, title: t('bl_nuke', { c: o.name(e.on) }), text: t('fk_after'), ms: 5600, sound: 'battle' };
+  })());
+  if (e.type === 'revolt' && e.from === p) return reel((function* (): Script {
+    yield { shot: { k: 'scene', kind: 'revolt' }, text: t('fe_rv1'), ms: 4000, sound: 'alarm' };
+    yield { shot: globe(s, e.country, p), title: t('fe_rv_t', { c: o.name(e.country) }), text: t('fe_rv2', { c: o.name(e.country) }), ms: 5400, sound: 'war' };
+  })());
+  if (e.type === 'eliminated' && e.by === p && e.country !== p) return reel((function* (): Script {
+    yield { shot: { k: 'leave', guest: land(s, e.country) }, text: t('fe_el1', { c: o.name(e.country) }), ms: 5200 };
+    yield { shot: globe(s, p, p), title: t('fe_el_t', { c: o.name(e.country) }), text: t('fe_el2'), ms: 5000, sound: 'triumph' };
+  })());
+  if (e.type === 'crisis') { const kind = e.kind, won = e.phase === 'won', pic: SceneKind = kind === 'climate' ? 'flood' : kind === 'hegemon' ? 'air' : 'revolt', us = kind === 'hegemon' && e.arg === p; return reel(e.phase === 'start' ? (function* (): Script {
+    yield { shot: kind === 'hegemon' && e.arg >= 0 ? globe(s, e.arg, p) : { k: 'scene', kind: pic }, chap: t('fe_live', { date: o.date() }), title: t('cr_' + kind), text: t(us ? 'fe_cr_us' : 'fe_cr_' + kind, { c: e.arg >= 0 ? o.name(e.arg) : '' }), ms: 6200, sound: 'alarm' };
+    yield { shot: { k: 'topic', kind: 'roundtable' }, chap: t('fe_live', { date: o.date() }), text: t('fe_cr_all'), ms: 4800 };
+  })() : (function* (): Script {
+    yield { shot: { k: 'scene', kind: won ? 'dawn' : pic }, chap: t('fe_live', { date: o.date() }), title: t('cr_' + kind), text: t(won ? 'fe_cr_won' : 'fe_cr_lost'), ms: 5400, sound: won ? 'triumph' : 'loss' };
+  })()); }
+  if (e.type === 'worldEvent' && e.on) { const pic = WORLD_PIC[e.kind], cont = e.continent ? t('cont_' + e.continent) : ''; return pic ? reel((function* (): Script {
+    yield { shot: { k: 'topic', kind: 'headline' }, chap: t('fe_live', { date: o.date() }), text: t('fe_news'), ms: 3000, sound: 'flash' };
+    yield { shot: { k: 'topic', kind: pic }, chap: t('fe_live', { date: o.date() }), text: t('ev_world_' + e.kind, { cont }), ms: 6600 };
+  })()) : null; }
+  if (e.type === 'ambition' && e.phase === 'won' && e.id) return reel((function* (): Script {
+    yield { shot: { k: 'scene', kind: 'parade' }, text: t('fe_am1'), ms: 3800, sound: 'triumph' };
+    yield { shot: { k: 'podium', host: land(s, p), crowd: 100, war: false }, title: t('an_' + e.id), text: t('bl_ambition'), ms: 5000, sound: 'cheer' };
+  })());
+  if (e.type === 'era' && (e.what === 'legacy' || (e.what === 'title' && e.country === p))) return reel((function* (): Script {
+    yield { shot: globe(s, p, p, true), text: t('fe_er1'), ms: 4200 };
+    yield { shot: { k: 'podium', host: land(s, p), crowd: 96, war: false }, title: e.what === 'legacy' ? t('bl_era', { id: t('er_' + e.id) }) : t('bl_title', { id: t('er_' + e.id) }), text: e.what === 'legacy' ? t('bl_eraText', { n: e.place }) : t('bl_titleText'), ms: 5600, sound: 'triumph' };
+  })());
+  if (e.type === 'rival' && e.on && e.to === p) return reel((function* (): Script {
+    yield { shot: { k: 'podium', host: land(s, e.from), crowd: 70, war: true }, text: t('fe_ri1', { c: o.name(e.from) }), ms: 5000, sound: 'alarm' };
+    yield { shot: globe(s, e.from, p), title: t('bl_rival', { c: o.name(e.from) }), text: t('bl_rivalText'), ms: 5800 };
   })());
   if (e.type === 'exile' && e.what === 'back') return reel((function* (): Script {
     yield { shot: { k: 'scene', kind: 'dawn' }, text: t('fx_back', { c: o.name(p) }), ms: 4200 };

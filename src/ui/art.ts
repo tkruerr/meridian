@@ -751,11 +751,13 @@ const focus = (id: string): string => (FOCUS[id] === undefined ? '' : ` style="o
 export const artHtml = (id: string): string => (ART[id] ? `<img class="art" alt=""${focus(id)} src="${make(id, W, H, 2, ART[id])}">` : '');
 /** Breites Bild über einer Entscheidung. */
 export const topicHtml = (kind: string): string => (TOPIC[kind] ? wideArt(TOPIC[kind]) : '');
+/** Zeichner und Maße des Bildes zu einer Entscheidung, für die Zwischensequenz. */
+export const topicArt = (kind: string): { w: number; h: number; draw: (c: Ctx) => void } | null => { const id = (TOPIC[kind] ?? '') in ART ? TOPIC[kind] : kind; return id in ART ? { w: W, h: H, draw: ART[id] } : null; };
 /** Blickhöhe im flachen Streifen (0 oben, 100 unten) für Bilder, deren Hauptsache nicht in der Mitte liegt. */
 const FOCUS: Record<string, number> = { worldmap: 40, allies: 42, roundtable: 62, goldport: 60, sail: 80, bourse: 72, crash: 40, split: 48, march: 36, torch: 0, trophy: 30, marshal: 40, medal: 78, laurel: 34, shake: 80, homecoming: 58, speaker: 36, riot: 66, picket: 50, vault: 74, bribe: 40, lotto: 58, boxes: 34, relic: 44, youth: 62, taxlow: 92, taxmid: 92, taxhigh: 88, draftpro: 62, draftreg: 66, draftall: 62, kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 4, mtn: 24, triumph: 32, headline: 22, crowd: 38, need: 40, agent: 44, plot: 50, fort: 42, barracks: 36, inf: 48, lab: 40,
   canal: 82, polar: 74, polarFlag: 70, frost: 68, farewell: 92, launchpad: 42, orbit: 45, firm: 62, ballot: 46, telescope: 40, stadium: 54, memorial: 24, spy: 42, oil: 44, chess: 38, university: 42, factory: 50, port: 36, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, loom: 62, tariff: 62, stamp: 88, smuggle: 88, blockade: 78, cold0: 26, cold1: 48, cold2: 34, trawler: 54, merc: 34, nuke: 26, exo: 46, brain: 34, wind: 38, putsch: 52, crown: 26, health: 44, drone: 44, safe: 42, skycity: 50, seedvault: 40, summit: 52, air: 48, fusion: 50, airbase: 46, fallen: 48 };
 /** Dasselbe breite Bild nach Bildnamen, etwa für Weltwunder. */
-export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt=""${focus(id)} src="${make(id + '+', W, H, 5, ART[id])}">` : '');
+export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt="" data-art="${id}"${focus(id)} src="${make(id + '+', W, H, 5, ART[id])}">` : '');
 /** Zartes Bild am rechten Rand einer Fensterleiste. */
 export const headArt = (id: string): string => (ART[id] ? `<i class="headart" style="background-image:url(${make(id + '+', W, H, 5, ART[id])})"></i>` : '');
 /** Standbild einer großen Szene für Dialoge (Ergebnis, Niederlage). */
