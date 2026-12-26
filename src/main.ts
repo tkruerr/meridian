@@ -2408,7 +2408,7 @@ function render() {
   if (asked) touched(ui, asked);
   // Offene Karte: Rollstand nur behalten, wenn es noch dieselbe ist
   if (cardAt) { const el = ui.querySelector('.offer:not(.fold)'); if (el) el.scrollTop = el.querySelector('b')?.textContent === cardName ? cardAt : 0; }
-  syncTopHeight();
+  if (topH) watchTop(); else syncTopHeight();
   insetMap();
   drawReplay();
 }
@@ -2423,6 +2423,14 @@ addEventListener('resize', () => {
   // Länderwahl nach dem Drehen: Weltkarte neu einpassen. Die Zeichenfläche folgt erst im nächsten Bild
   requestAnimationFrame(() => requestAnimationFrame(() => { if (!view?.viewport || started || titleOpen) return; insetMap(); view.showWorld(); }));
 });
+/** Im laufenden Spiel meldet der Browser selbst, wenn die Kopfzeile umbricht. Selbst messen hieße, die Seite mehrmals je Bild auszurechnen. */
+const topSize = new ResizeObserver(() => syncTopHeight());
+let topSeen: Element | null = null;
+function watchTop() {
+  const top = ui.querySelector('.top');
+  if (top === topSeen) return;
+  topSize.disconnect(); topSeen = top; if (top) topSize.observe(top);
+}
 function syncTopHeight() {
   const top = ui.querySelector('.top');
   // gemessen in Bildschirmpixeln; die Panels liegen im skalierten #ui, also zurückrechnen
@@ -2632,12 +2640,13 @@ function renderDynamic() {
   const set = (q: string, html: () => string) => { const el = ui.querySelector(q); if (!el || !patch(el, html())) return false; touched(ui, el); return true; };
   // Im laufenden Spiel zählt oben jeder Tag; die Fenster darunter sind teuer und folgen einige Male je Sekunde
   const now = performance.now(), all = speed === 0 || now - lastPanel > 300;
-  if (set('.top', topBar) && all) syncTopHeight();
+  set('.top', topBar);
   if (!all) return;
   lastPanel = now;
   set('.dock', dock);
   if (win) set('.win', () => windowHtml(win as WindowId, winCtx(), pageOf[win as WindowId]));
   set('.side', sidePanel);
+  watchTop();
 }
 
 const hasDock = () => started && s.player >= 0 && !gameOver && !!s.cities && s.countries[s.player].alive;

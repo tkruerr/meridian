@@ -69,6 +69,8 @@ function next(): void {
   left = total;
   let last = 0, before = t0;
   const loop = (at: number) => {
+    if (at - last < 30) { raf = requestAnimationFrame(loop); return; } // 30-mal je Sekunde reicht, auch fürs Messen
+    last = at;
     const w = cv.clientWidth, h = cv.clientHeight, dt = Math.min(250, Math.max(0, at - before));
     before = at;
     // Die Uhr steht, solange das Spiel angehalten ist, jemand darauf zeigt oder ein Fenster die Meldung verdeckt
@@ -76,8 +78,7 @@ function next(): void {
     if (left <= 0) { next(); return; }
     raf = requestAnimationFrame(loop);
     if (!w || !h) return;
-    if (at - last < 30 || (still && last)) return;
-    last = at;
+    if (still && scene) return;
     bar.style.transform = `scaleX(${left / total})`;
     if (!scene) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); scene = new Scene(b.scene, w, h, k, 0.8, 0.72); }
     c.setTransform(k, 0, 0, k, 0, 0);
