@@ -43,7 +43,7 @@ import { restHtml } from './rest';
 import { bubbleHtml } from './bubble';
 import { goldenHtml } from './golden';
 import { captiveRows } from './captive';
-import { t, percent, span } from './i18n';
+import { lang, t, percent, span } from './i18n';
 import { fitting, targetRow } from './targets';
 import { portraitHtml } from './portrait';
 import { medalHtml } from './medal';
