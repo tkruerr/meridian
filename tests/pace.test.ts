@@ -33,13 +33,14 @@ it('Der Spieler stellt ein, wie oft er gefragt wird', () => {
 });
 
 it('Kleine Abenteuer kommen im Frieden regelmäßig und halten Abstand', () => {
-  const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 8), p = (s.player = s.countries.findIndex((c) => c.tag === 'CAN')), KINDS = ['kick', 'feast', 'outage', 'blaze', 'band', 'fake', 'rat', 'lion', 'balloon', 'mole'], days: number[] = [], seen = new Set<string>();
+  const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 8), p = (s.player = s.countries.findIndex((c) => c.tag === 'CAN')), KINDS = ['kick', 'feast', 'outage', 'blaze', 'band', 'fake', 'rat', 'lion', 'balloon', 'shred', 'coon', 'mole'], days: number[] = [], seen = new Set<string>();
   while (s.day < 560) {
     tick(s);
     for (const e of s.events) if (KINDS.includes(e.type) && 'how' in e && e.how === 'start') { days.push(s.day); seen.add(e.type); }
     if (s.dilemma) applyCommand(s, p, { t: 'dilemma', opt: 1 });
     if (s.showdown) applyCommand(s, p, { t: 'showdown', act: 'yield' });
   }
-  expect(days.length).toBeGreaterThanOrEqual(4); expect(seen.size).toBeGreaterThanOrEqual(4); expect(days[0]).toBeLessThan(160);
+  expect(days.length).toBeGreaterThanOrEqual(6); expect(seen.size).toBe(days.length); // nichts doppelt, solange Neues wartet
+  expect(days[0]).toBeLessThan(60);
   for (let i = 1; i < days.length; i++) expect(days[i] - days[i - 1]).toBeGreaterThanOrEqual(ADV_GAPS[1]);
 }, 60000);

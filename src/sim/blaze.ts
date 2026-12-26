@@ -59,7 +59,7 @@ export const blazeCost = (s: GameState): number => BLAZE_PAY * Math.max(0.05, s.
 export function openBlaze(s: GameState, seed = s.day * 17 + (s.relSeed ?? 0)): void {
   s.blaze = { until: s.day + BLAZE_DAYS, ...blazeMake(seed) };
   s.blazeNext = s.day + BLAZE_GAP + jitter(s, 113, BLAZE_SPREAD);
-  began(s);
+  began(s, 'blaze');
   s.events.push({ type: 'blaze', how: 'start' });
 }
 function finish(s: GameState, n: number): void {
@@ -80,6 +80,6 @@ export function blazeDrop(s: GameState, at: readonly number[]): boolean {
 export function blazeStep(s: GameState): void {
   const p = s.player;
   if (s.blaze) { if (!blazeOpen(s)) delete s.blaze; else if (s.day > s.blaze.until) { let x: Field = s.blaze; while (!blazeOver(x)) x = blazeRound(x, []); finish(s, blazeHomes(x)); } return; }
-  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.blazeNext ?? BLAZE_FIRST) || s.day % 5 !== 2 || !adventure(s) || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage) return;
+  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.blazeNext ?? BLAZE_FIRST) || s.day % 5 !== 2 || !adventure(s, 'blaze') || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage) return;
   openBlaze(s);
 }
