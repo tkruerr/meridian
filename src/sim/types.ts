@@ -1001,7 +1001,7 @@ export interface GameState {
   salvo?: SalvoJob; salvoNext?: number; // Raketenabwehr (salvo.ts)
   shred?: ShredJob; shredNext?: number; // zerschnittener Bauplan (shred.ts)
   coon?: CoonJob; coonNext?: number; // Dieb am Schreibtisch (coon.ts)
-  cups?: Record<number, { w: number; l: number }>; cupsWon?: number; cupOff?: boolean; cupLast?: { id: CupId; foe: number; w: number; l: number; how: 'won' | 'lost' | 'draw'; end?: 'won' | 'lost' }; // Nachbarschaftspokal: Stand je Land, zuletzt gespielt, aus beim Üben (cup.ts)
+  cups?: Record<number, { w: number; l: number }>; cupsWon?: number; cupNext?: number; cupOff?: boolean; cupLast?: { id: CupId; foe: number; w: number; l: number; how: 'won' | 'lost' | 'draw'; end?: 'won' | 'lost' }; // Nachbarschaftspokal: Stand je Land, zuletzt gespielt, aus beim Üben (cup.ts)
   keeps?: Partial<Record<KeepId, number>>; // Erinnerungsstücke in der Vitrine und seit wann (vitrine.ts)
   town?: TownJob; // Stadtplanung (town.ts)
   lion?: LionHunt; lionNext?: number; // ausgebüxter Löwe (lion.ts)

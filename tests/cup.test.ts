@@ -2,7 +2,8 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, BIKE_STAB, bikeBest, bikeLeg, bikeRoute, bikeRun, createGame, CUP_REL, CUP_STAB, cupOf, cupRivals, cupScore, kickFoe, loadGame, noteCup, openBike, relation, saveGame, type GameEvent } from '../src/sim';
+import { applyCommand, CUP_IDS, CUP_WAIT, cupGuests, cupWhy, BIKE_STAB, bikeBest, bikeLeg, bikeRoute, bikeRun, createGame, CUP_REL, CUP_STAB, cupOf, cupRivals, cupScore, kickFoe, loadGame, noteCup, openBike, relation, saveGame, type GameEvent } from '../src/sim';
+import { declareWar } from '../src/sim/actions';
 
 const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
 const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 3), p = (s.player = s.countries.findIndex((c) => c.tag === 'DEU')), foe = s.countries.findIndex((c) => c.tag === 'POL'), k = s.countries[p];
@@ -19,4 +20,9 @@ it('Ein echtes Radrennen zählt mit, und offene Rivalen laden öfter ein', () =>
   k.stab = 50; delete s.cupLast; openBike(s, foe, 7); const r = bikeRoute(7); for (let i = 0; i < r.length; i++) { const now = bikeRun(r, s.bike!.paces), v = [0, 1, 2].find((q) => { const n = bikeLeg(now, r[i], q); return n && n.way + bikeBest(r, i + 1, n.power) === now.way + bikeBest(r, i, now.power); })!; expect(applyCommand(s, p, { t: 'bike', pace: v })).toBe(true); }
   expect(s.cupLast).toMatchObject({ id: 'bike', how: 'won', w: 1 }); expect(k.stab).toBe(50 + BIKE_STAB[3]);
   const often = (): number => { let n = 0; for (let d = 0; d < 200; d++) { s.day = 100 + d * 5; if (kickFoe(s) === foe) n++; } return n; }, much = often(); s.cups = {}; expect(much).toBeGreaterThan(often() + 50);
+});
+it('Selbst herausfordern: Pause, kein zweites Spiel zugleich, nicht im Krieg', () => {
+  for (const id of CUP_IDS) delete s[id]; delete s.cupNext; s.wars.length = 0; s.warMatrix.fill(0); s.cups = { [foe]: { w: 1, l: 0 } }; const list = cupGuests(s), ask = (c: number) => applyCommand(s, p, { t: 'cup', foe: c });
+  expect(list[0]).toBe(foe); expect(list.length).toBeLessThanOrEqual(4); expect(ask(p)).toBe(false); expect(ask(foe)).toBe(true); const id = CUP_IDS.find((q) => s[q])!; expect(s[id]!.foe).toBe(foe); expect(cupWhy(s)).toBe('busy'); expect(ask(foe)).toBe(false);
+  delete s[id]; expect(cupWhy(s)).toBe('wait'); s.day += CUP_WAIT; expect(cupWhy(s)).toBe(''); declareWar(s, p, foe); expect(cupWhy(s)).toBe('war'); expect(ask(foe)).toBe(false);
 });
