@@ -338,6 +338,19 @@
     }
   },
   {
+    "id": "2026-12-26-botkriege",
+    "date": "2026-12-26",
+    "image": "land",
+    "title": {
+      "de": "Gegner, die es ernst meinen",
+      "en": "Opponents who mean it"
+    },
+    "text": {
+      "de": "Computerländer erklären nur noch Kriege, in denen sie auch etwas erobern können. Kleine Nachbarn starren sich nicht mehr ein Jahr lang an, sondern greifen an oder schließen Frieden.",
+      "en": "Computer countries now only declare wars in which they can actually conquer something. Small neighbours no longer stare at each other for a year: they attack or make peace."
+    }
+  },
+  {
     "id": "2026-12-26-post",
     "date": "2026-12-26",
     "image": "city",

@@ -1187,7 +1187,7 @@ export function recruit(s: GameState, c: number, mercs = false, kind: UnitKind =
 }
 
 /** Nächste Meereszelle im Umkreis von zwei Zellen (Flotten, die auf eine Küste geschickt werden). */
-function nearSea(s: GameState, cell: number): number {
+export function nearSea(s: GameState, cell: number): number {
   for (let r = 1; r <= 2; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
     const c = neighbor(cell, dx, dy, s.W, s.H);
     if (c >= 0 && s.terrain[c] === 0) return c;

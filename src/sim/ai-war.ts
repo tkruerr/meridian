@@ -5,7 +5,7 @@
 import { COVER_WEIGHT, coverOf } from './cover';
 import { RIVAL_WAR } from './rival';
 import { ARMY_SIZE, DEFENDER_BONUS, LANDING_PENALTY, MIN_RECRUIT } from './balance';
-import { canDeclareWar, declareWar, mergeArmies, orderMove } from './actions';
+import { canDeclareWar, declareWar, getPathFinder, nearSea, mergeArmies, orderMove } from './actions';
 import { NEUTRAL_AWE, defensePower, power } from './ai-diplomacy';
 import { breakout } from './ai-front';
 import { paramsOf, type AiParams } from './ai-params';
@@ -19,7 +19,7 @@ import { digCover } from './front';
 import { aiUltimatum } from './ultimatum';
 import { cellDistance, DIRS8, dxWrap, neighbor } from './grid';
 import { rand } from './rng';
-import { atWar, enemiesOf, hasAccess, hasTruce, isCore } from './state';
+import { atWar, enemiesOf, findWar, hasAccess, hasTruce, isCore } from './state';
 import { NONE, type Army, type GameState, type WarMotive } from './types';
 import { isFleet, unit } from './units';
 
@@ -109,6 +109,13 @@ function shelter(s: GameState, id: number, from: number, foes: Cluster[]): numbe
     if (Math.abs(dx) === r || Math.abs(dy) === r) look(neighbor(from, dx, dy, s.W, s.H));
   }
   return best;
+}
+
+const STARE = 40, STARE_FULL = 120, DARE = 0.65;
+/** Schlafender Krieg: Je länger nichts geschieht, desto weniger Übermacht verlangen Bots für den ersten Schlag. */
+function daring(s: GameState, id: number, e: number): number {
+  const w = findWar(s, id, e), idle = w ? s.day - (w.hot ?? w.start) : 0;
+  return 1 - (1 - DARE) * Math.max(0, Math.min(1, (idle - STARE) / (STARE_FULL - STARE)));
 }
 
 /**
@@ -210,7 +217,7 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
       tasks.push({ cell: k.cell, need: k.pow * (s.core[k.cell] === id ? p.defRatio : p.attRatio), value: p.wDefend * near * (k.siege ? 1 : Math.max(p.smallFoe, Math.min(1.2, k.pow / unitPow))), kind: 'defend' });
     } else if (friend >= 0 && (s.owner[k.cell] === friend || s.core[k.cell] === friend)) {
       tasks.push({ cell: k.cell, need: k.pow * p.defRatio, value: p.wDefend * COVER_WEIGHT * (k.siege ? 2 : 1), kind: 'defend' });
-    } else if ((focus === undefined || s.owner[k.cell] === focus) && s.owner[k.cell] !== NONE && s.terrain[k.cell] !== 0) tasks.push({ cell: k.cell, need: k.pow * p.attRatio, value: p.wHunt, kind: 'attack' });
+    } else if ((focus === undefined || s.owner[k.cell] === focus) && s.owner[k.cell] !== NONE && s.terrain[k.cell] !== 0 && (atWar(s, id, s.owner[k.cell]) || hasAccess(s, id, s.owner[k.cell]))) tasks.push({ cell: k.cell, need: k.pow * p.attRatio, value: p.wHunt, kind: 'attack' });
   }
   // Verteidiger am Ziel zählen voll, solche in Marschweite zum Teil
   const guard = (cell: number) => { let v = 0; for (const k of clusters) { const d = cellDistance(k.cell, cell, W); if (d <= 4) v += k.pow; else if (d <= 11) v += k.pow * p.relief; } return v; };
@@ -222,15 +229,15 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
       continue;
     }
     if (!open.has(e) || (focus === undefined && remote(s, id, e))) continue;
-    const cap = s.countries[e].capital;
+    const cap = s.countries[e].capital, dare = only ? 1 : daring(s, id, e);
     const small = Math.min(2, 0.7 + s.stats[id].income / Math.max(0.1, s.stats[e].income) * 0.3); // lohnendes, schaffbares Ziel zuerst
-    tasks.push({ cell: cap, need: guard(cap) * p.attRatio * DEFENDER_BONUS * (1 + 0.12 * fortAt(s, cap)), value: p.wCapital * small * edge, kind: 'attack' });
+    tasks.push({ cell: cap, need: guard(cap) * p.attRatio * dare * DEFENDER_BONUS * (1 + 0.12 * fortAt(s, cap)), value: p.wCapital * small * edge, kind: 'attack' });
     if (s.cities) for (const i of citiesOf(s, e)) {
       const cell = s.cities[i].cell;
       if (cell === cap) continue;
-      tasks.push({ cell, need: guard(cell) * p.attRatio * DEFENDER_BONUS, value: p.wCity * (s.core[cell] === id ? 2 : 1), kind: 'land' });
+      tasks.push({ cell, need: guard(cell) * p.attRatio * dare * DEFENDER_BONUS, value: p.wCity * (s.core[cell] === id ? 2 : 1), kind: 'land' });
     }
-    for (const cell of s.stats[e].samples) if (s.owner[cell] === e) tasks.push({ cell, need: guard(cell) * p.attRatio * DEFENDER_BONUS, value: p.wLand * (s.core[cell] === id ? 2.5 : 1), kind: 'land' });
+    for (const cell of s.stats[e].samples) if (s.owner[cell] === e) tasks.push({ cell, need: guard(cell) * p.attRatio * dare * DEFENDER_BONUS, value: p.wLand * (s.core[cell] === id ? 2.5 : 1), kind: 'land' });
   }
 
   // 3. Wache: steht ein Feind nahe der Hauptstadt, bleiben genug Truppen dort
@@ -240,7 +247,8 @@ export function commandArmies(s: GameState, id: number, enemies: number[], p: Ai
     const strongest = Math.max(...tasks.filter((t) => t.kind === 'defend').map((t) => t.need), 0);
     const ready = free.reduce((v, x) => v + x.pow, 0);
     // Können wir den Eindringling schlagen, tun wir das; sonst sammeln sich alle an der Hauptstadt
-    if (strongest > ready || strongest === 0) {
+    // Steht er nur jenseits der Grenze und wir sind klar stärker, ist Angriff die bessere Wache: Sonst starren sich kleine Nachbarn jahrelang an
+    if (strongest > ready || (strongest === 0 && ready < capitalFoe * p.attRatio * (only ? 1 : Math.min(...enemies.map((e) => daring(s, id, e)))))) {
       while (free.length && have < capitalFoe * p.defRatio) {
         const x = free.shift()!;
         have += x.pow;
@@ -369,6 +377,28 @@ export function seaTargets(s: GameState, id: number): number[] {
 const appeal = (s: GameState, id: number, n: number, p: AiParams): number =>
   warAppeal(s, id, n, s.stats[id].neighbors.includes(n) && s.feud?.foe !== id ? p : { ...p, warRatio: p.warRatio * (s.stats[id].neighbors.includes(n) ? 1 : SEA_RATIO) * feudBold(s, id, n) });
 
+const LAND_HOPE = 1.15; // Nachschub kommt noch dazu
+/**
+ * Lässt sich dort etwas erobern? An mindestens einem Ort muss die Kraft gegen die Verteidiger reichen, und übers Meer braucht es
+ * einen Seeweg, den die Truppen auch finden. Sonst erklärt das Land einen Krieg, den es nie führt.
+ */
+export function canLand(s: GameState, id: number, n: number, p: AiParams, land = false): boolean {
+  const W = s.W, cap = s.countries[id].capital, foes: { cell: number; pow: number }[] = [];
+  let own = 0;
+  for (const a of s.armies) if (!isFleet(a)) { if (a.owner === id) own += armyPower(s, a); else if (a.owner === n) foes.push({ cell: a.cell, pow: armyPower(s, a) }); }
+  const guard = (cell: number) => { let v = 0; for (const k of foes) { const d = cellDistance(k.cell, cell, W); if (d <= 4) v += k.pow; else if (d <= 11) v += k.pow * p.relief; } return v; };
+  const weak = [...citiesOf(s, n).map((i) => s.cities![i].cell), ...s.stats[n].samples].filter((c) => s.owner[c] === n && guard(c) * p.attRatio * DEFENDER_BONUS * (land ? 1 : p.landing) <= own * LAND_HOPE)
+    .sort((a, b) => cellDistance(a, cap, W) - cellDistance(b, cap, W) || a - b);
+  if (land) return weak.length > 0;
+  if (!weak.length || !shores(s).has(n)) return false;
+  const beach = coastCache.get(s.terrain)!.filter((c) => s.owner[c] === n);
+  for (const c of weak.slice(0, 3)) {
+    const sea = nearSea(s, beach.reduce((a, b) => (cellDistance(b, c, W) < cellDistance(a, c, W) ? b : a)));
+    if (sea >= 0 && getPathFinder(s).find(s, cap, sea, id, SEARCH_FAR)) return true;
+  }
+  return false;
+}
+
 /** Lockt der geplante Krieg noch, wenn wir das Ziel um `awe` stärker einschätzen? */
 export function wouldAttack(s: GameState, id: number, awe = 1): boolean {
   const n = s.countries[id].plan?.target, p = paramsOf(s, id);
@@ -380,6 +410,13 @@ const SHARE_MIN = 0.35, SHARE_MAX = 0.65, SHARE_ODDS = 2; // Anteil des Heeres, 
 const SHARE_SPARE = 0.15, MARCH_DAYS = 90, STUCK_DAYS = 45, SHUN_DAYS = 730;
 const PLAN_DAYS = 120, WARN_DAYS = 20; // so lange vor dem Angriff bemerkt der Spieler den Aufmarsch mindestens
 
+/** Nur ein Krieg, in dem wenigstens ein Ort zu nehmen ist, lohnt die Erklärung; sonst das Ziel ein Jahr vergessen. */
+function landable(s: GameState, id: number, n: number, p: AiParams): boolean {
+  if (!s.cities || canLand(s, id, n, p, s.stats[id].neighbors.includes(n))) return true;
+  s.countries[id].shun = { who: n, until: s.day + SHUN_DAYS / 2 };
+  return false;
+}
+
 /** Krieg vorbereiten: Ziel wählen, Truppen an der Grenze sammeln und erst dann losschlagen. Gibt true zurück, solange ein Plan läuft. */
 export function warPlan(s: GameState, id: number, p: AiParams, chance: number): boolean {
   const c = s.countries[id];
@@ -390,6 +427,7 @@ export function warPlan(s: GameState, id: number, p: AiParams, chance: number): 
       if (c.shun && c.shun.who === n && c.shun.until > s.day) continue;
       const v = appeal(s, id, n, p) * (n === s.player && s.feud?.foe === id ? 5 : 1); if (v > bv) { bv = v; best = n; } }
     if (best < 0) return false;
+    if (!landable(s, id, best, p)) return false;
     const cell = stagingCell(s, id, best);
     if (cell < 0) return false;
     c.plan = { target: best, cell, until: s.day + PLAN_DAYS };
@@ -423,6 +461,7 @@ export function warPlan(s: GameState, id: number, p: AiParams, chance: number): 
   // Truppen stehen an der Grenze: jetzt wirkt ein Ultimatum am stärksten. Bis zur Antwort bleiben sie dort
   if ((s.ultimata ?? []).some((u) => u.from === id && u.to === target)) return true;
   if (aiUltimatum(s, id, target)) { plan.until = Math.max(plan.until, s.day + 60); return true; }
+  if (!landable(s, id, target, p)) { dropPlan(s, id); return false; }
   delete c.plan;
   declareWar(s, id, target);
   return true;
