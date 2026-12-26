@@ -198,6 +198,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Weltereignisse:** Seuche, Dürre, Ölkrise oder Aufschwung treffen alle, aber du entscheidest, wie dein Land damit umgeht: zum Beispiel Grenzen schließen oder offen lassen, Vorräte teilen oder den eigenen Bauern helfen. Die Wirkung hält, solange das Ereignis läuft.
 
+**Der Maulwurf:** Gibt es ein Land, das dir grollt, tauchen dort irgendwann geheime Akten aus deinem Palast auf. Vier Verdächtige stehen zur Gegenüberstellung, drei Zeugen haben etwas gesehen, und für zwei bleibt Zeit. Wer nach Merkmalen fragt, die genau zwei der vier haben, weiß danach sicher, wer es war. Richtig bringt Stabilität und Gold, falsch kostet beides.
+
 **Fundstücke:** Alle paar Monate taucht in deinem Land oder vor deiner Küste etwas Ungewöhnliches auf: ein Heißluftballon, eine Schatztruhe, ein Wal, eine riesige Badeente. Wer es auf der Karte antippt, bekommt Gold, Stabilität oder gute Laune und einen Eintrag im Fundbuch (Aufträge, Erfolge). Alle zehn zusammen bringen 40 Tageseinnahmen.
 
 **Machtproben:** Etwa alle ein bis zwei Jahre gerätst du mit einem Rivalen aneinander: ein Zwischenfall an der Grenze, ein Handelsstreit oder das Ringen um ein drittes Land. In bis zu drei Runden erhöhst du den Einsatz, bietest einen Kompromiss an oder gibst nach. Die Chance siehst du nur grob, Kundschafter zeigen sie genau und verraten, ob der Rivale blufft. Ab der zweiten Runde verrät er sich am Bildschirm durch Kleinigkeiten (Schweiß, ein klirrendes Glas, eine sehr ruhige Katze), in vier von fünf Fällen ehrlich. Bleiben beide bis zuletzt hart, gibt es Krieg.

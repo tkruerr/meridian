@@ -112,7 +112,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { OmenId, MailAnswer, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { OmenId, MailAnswer, MoleClue, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -129,6 +129,7 @@ import { setRule } from './vassal';
 import { takeChance } from './chance';
 import { guestSay } from './audience';
 import { takeFind } from './finds';
+import { moleAsk, moleBlame, moleSkip } from './mole';
 import { speechCalm, speechSay, speechSkip } from './speech';
 import { summitAsk, summitInvite, summitLeave, summitSay, summitSlip } from './summit';
 import { settleClash } from './clash';
@@ -226,6 +227,9 @@ export type Command =
   | { t: 'speech'; act: 'skip' }
   | { t: 'guest'; pick: 0 | 1 | 2 }
   | { t: 'find' }
+  | { t: 'mole'; act: 'ask'; id: MoleClue }
+  | { t: 'mole'; act: 'blame'; i: number }
+  | { t: 'mole'; act: 'skip' }
   | { t: 'cold'; act: ColdAct }
   | { t: 'brink'; act: CrisisAct }
   | { t: 'loom'; act: LoomAct }
@@ -346,6 +350,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return setEraFocus(s, who, cmd.id);
     case 'find':
       return who === s.player && takeFind(s);
+    case 'mole':
+      return who === s.player && (cmd.act === 'ask' ? moleAsk(s, cmd.id) : cmd.act === 'blame' ? moleBlame(s, cmd.i) : moleSkip(s));
     case 'exile':
       return exileAct(s, who, cmd.act);
     case 'demand':

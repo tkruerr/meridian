@@ -29,6 +29,9 @@ import { needText } from './third';
 import { effectText, fxText, motionName, type WinCtx } from './windows';
 import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
 import { OMEN_ICON, omenGoal } from './year';
+import { lineupOf, MOLE_ICON, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
+import { MOLE_ASKS, MOLE_CLUES, moleLeft, moleOpen } from '../sim/mole';
+import type { MoleClue } from '../sim/types';
 import { ASK_ICON, LOOK, SLIP_ICON, TONE_ICON } from './summit';
 
 export interface Studio { press?: (a: string, v: number) => void; /* Knopf einer Karte, der kein Befehl ist */ win?: () => WinCtx; past?: (from: number) => string[]; /* wichtigste eigene Ereignisse seit diesem Tag */ heard?: (c: Command) => string; /* führt den Befehl aus und nennt die Meldung, die daraus wurde */ s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
@@ -452,6 +455,29 @@ export const demandFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   const [yes, no] = demandSubs(s); let done = -1;
   yield { shot: shot(-0.2), chap, text: `${want} ${deal}`, picks: [{ icon: 'Handshake', label: t('dq_yes'), sub: yes, go: () => { done = 0; o.run({ t: 'demand', yes: true }); } }, { icon: 'X', cls: 'quiet', label: t('dq_no'), sub: no, go: () => { done = 1; o.run({ t: 'demand', yes: false }); } }] };
   if (done >= 0) yield { shot: shot(done ? -0.6 : 0.8), chap, who, talk: true, text: t(`dq_${done ? 'n' : 'y'}_${d.f}`), hint: done ? undefined : { face: '', text: want } };
+})(), true);
+
+// ---------- Der Maulwurf ----------
+export const moleFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), m = s.mole; if (!m || !moleOpen(s)) return;
+  const chap = t('mol_place', { city: capital(o, s.player), date: o.date() }), mara = castHtml('mara'), shot = (x: Partial<Lineup> = {}): Shot => ({ k: 'lineup', ...lineupOf(s), ...x }), who = m.who;
+  if (fresh) { yield { shot: shot(), chap, title: t('mol_t'), text: t('mol_in', { c: o.name(m.by) }), sound: 'alarm' }; yield { shot: shot(), chap, text: t('mol_in2') }; }
+  while (s.mole === m && m.asked.length < MOLE_ASKS) {
+    let ask: MoleClue | '' = '';
+    yield { shot: shot(), chap, text: t('mol_q', { n: MOLE_ASKS - m.asked.length }), hint: { face: mara, text: t(m.asked.length ? 'mol_tip2' : 'mol_tip1') }, picks: [
+      ...MOLE_CLUES.filter((x) => !m.asked.includes(x)).map((x): Pick => ({ icon: MOLE_ICON[x], label: t('mol_w_' + x), sub: t('mol_q_' + x), go: () => { ask = x; o.run({ t: 'mole', act: 'ask', id: x }); } })),
+      ...(m.asked.length ? [] : [{ icon: 'X', cls: 'quiet', label: t('mol_no'), sub: t('mol_no_s'), go: () => o.run({ t: 'mole', act: 'skip' }) }]),
+    ] };
+    if (!ask || s.mole !== m) return;
+    yield { shot: shot(), chap, who: { name: t('mol_w_' + ask) }, text: moleSaid(s, ask), sound: 'voice', ms: 4600 };
+  }
+  if (s.mole !== m) return;
+  const left = moleLeft(s), names = m.roles.map((_, i) => suspectName(s, i)), last = shot(); let hit = -1;
+  yield { shot: last, chap, text: t('mol_who'), hint: { face: mara, text: left.length > 1 ? t('mol_tip_open') : moleStakes(o) }, picks: names.map((x, i): Pick => ({ icon: 'Search', off: !left.includes(i), label: x, sub: suspectText(s, i), go: () => { hit = i; o.run({ t: 'mole', act: 'blame', i }); } })) };
+  if (hit < 0) return;
+  const good = hit === who;
+  yield { shot: { ...last, pick: hit, good } as Shot, chap, who: { name: names[hit] }, talk: true, text: t(good ? 'mol_yes' : 'mol_wrong'), sound: good ? 'flash' : 'boo' };
+  yield { shot: { ...last, pick: who, good: true } as Shot, chap, title: t(good ? 'mol_yes_t' : 'mol_wrong_t'), text: t(good ? 'mol_yes_s' : 'mol_wrong_s', { c: o.name(m.by), r: names[who] }), sound: good ? 'cheer' : 'loss' };
 })(), true);
 
 // ---------- Kurze Filme zu großen Augenblicken ----------
