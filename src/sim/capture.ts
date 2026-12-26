@@ -5,6 +5,7 @@ import { ARMY_SIZE } from './balance';
 import { damageCity } from './cities';
 import { addRelation, addThreat } from './diplomacy';
 import { cellDistance } from './grid';
+import { noteMuseum } from './museum';
 import { SETTLED } from './occupation';
 import { atWar, updateStats } from './state';
 import type { CaptureId, GameState } from './types';
@@ -25,6 +26,7 @@ export function noteCapture(s: GameState, city: number, from: number, by: number
   if (!capital && (x.pop < CAPTURE_POP || s.capture || (s.captureNext ?? 0) > s.day)) return;
   s.capture = { city, foe: from, until: s.day + CAPTURE_DAYS, ...(capital ? { capital } : {}) };
   s.captureNext = s.day + CAPTURE_REST;
+  if (capital) noteMuseum(s, city, from);
 }
 export function captureOpen(s: GameState): boolean {
   const x = s.capture;
