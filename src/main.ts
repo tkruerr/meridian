@@ -81,7 +81,7 @@ import { warAimCard, warAimPanel, warAimSituation } from './ui/waraim';
 import { showdownCard } from './ui/showdown';
 import { FEATURES, FEATURE_GAP, featureTip } from './ui/tips';
 import { isPage, PAGE_WIN, type PageId } from './ui/pages';
-import { coachHtml, coachNext, COACH_STEPS } from './ui/coach';
+import { coachHtml, coachNext, coachSkip, COACH_ROOM, COACH_STEPS } from './ui/coach';
 import { HELP, helpHtml, helpIndex, helpList, hideWinInfo, linkTerms, WIN_TOPIC, type HelpCtx } from './ui/help';
 import { bestStars, challengeList, challengeName, challengeText, daySub, keepStars, starsHtml } from './ui/challenge';
 import { Bell, Gift, MapPin, Hourglass, Flame, createElement, ArrowLeft, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, CircleQuestionMark } from 'lucide';
@@ -299,8 +299,8 @@ function startCoach() {
 }
 /** Hat der Spieler den Handgriff ausgeführt? Dann der nächste, mit freier Karte. */
 function stepCoach() {
-  const c = view.selectedCountry, at = coachNext(coachAt, { armies: s.armies.filter((a) => a.owner === s.player && selected.has(a.id)).length, speed, foreign: c >= 0 && c !== s.player, did: coachDid });
-  if (at !== coachAt) { goCoach(at); coachWon = true; }
+  const c = view.selectedCountry, at = coachNext(coachAt, { armies: s.armies.filter((a) => a.owner === s.player && selected.has(a.id)).length, speed, foreign: c >= 0 && c !== s.player, did: coachDid, tiny: s.stats[s.player].cells < COACH_ROOM, bare: !s.armies.some((a) => a.owner === s.player) });
+  if (at !== coachAt) { const on = at > coachAt && (coachAt > 0 || selected.size > 0); goCoach(at); coachWon = on; }
 }
 function goCoach(at: number) {
   coachAt = at; coachWon = false; coachDid.clear();
@@ -1324,7 +1324,7 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
 /** Handy: Das Fenster unten würde das eben Angetippte verdecken, dann rückt die Karte es darüber. */
 function keepInSight(sy: number) {
   const box = matchMedia('(max-width:640px)').matches && document.querySelector('.right .side')?.parentElement?.getBoundingClientRect();
-  if (!box || sy < box.top - 30) return;
+  if (!box || !box.height || sy < box.top - 30) return; // in der Einführung ist das Fenster ausgeblendet und verdeckt nichts
   const vp = view.viewport, top = document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0, to = top + (box.top - top) * 0.55;
   vp.animate({ position: { x: vp.center.x, y: vp.center.y + (sy - to) / vp.scale.x }, time: 350, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
@@ -1350,8 +1350,12 @@ function boxSelect(x0: number, y0: number, x1: number, y1: number) {
   render();
 }
 
+/** Handy, Einführung: Am oberen Kartenrand lässt sich nichts nach unten rücken, der Norden bliebe hinter dem Berater. So nah heran liegt die Zelle darunter frei. */
+const coachZoom = (cell: number) => (introOpen && view.viewport.screenHeight > view.viewport.screenWidth ? Math.min(3, (0.46 * view.viewport.screenHeight) / ((Math.floor(cell / s.W) + 0.5) * CELL)) : 0);
+
 function centerOn(cell: number) {
-  view.viewport.animate({ position: { x: (cell % s.W + 0.5) * CELL, y: (Math.floor(cell / s.W) + 0.5) * CELL }, time: 450, ease: 'easeInOutSine', removeOnInterrupt: true });
+  const vp = view.viewport, near = coachZoom(cell);
+  vp.animate({ position: { x: (cell % s.W + 0.5) * CELL, y: (Math.floor(cell / s.W) + 0.5) * CELL }, ...(near > vp.scale.x ? { scale: near } : {}), time: 450, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
 /** Zum Spielstart auf das eigene Land zoomen, damit es nicht winzig in der Weltkarte liegt. */
@@ -1361,8 +1365,8 @@ function focusCountry(c: number) {
   const vp = view.viewport;
   // Hochkant (Handy): Karte höher als der Bildschirm zoomen, sonst klemmt sie mittig und lässt sich nicht nach oben/unten schieben
   const tall = vp.screenHeight > vp.screenWidth ? (1.4 * vp.screenHeight) / vp.worldHeight : 0;
-  const scale = Math.min(1.6, Math.max(vp.scale.x, (vp.screenWidth * 0.25) / w, tall));
   const cap = s.countries[c].capital;
+  const scale = Math.max(coachZoom(cap), Math.min(1.6, Math.max(vp.scale.x, (vp.screenWidth * 0.25) / w, tall)));
   const dy = tall ? (vp.screenHeight * (introOpen ? -0.06 : 0.18)) / scale : 0; // Handy: unten liegt der Steckbrief, in der Einführung oben der Berater
   view.viewport.animate({ position: { x: (cap % s.W + 0.5) * CELL, y: (Math.floor(cap / s.W) + 0.5) * CELL + dy }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
@@ -1587,7 +1591,7 @@ function act(a: string, v: number) {
       if (view.viewport.screenHeight > view.viewport.screenWidth) focusCountry(p); // Handy: das Land lag für den Berater weiter unten und verschwände jetzt hinter der Lage
       break;
     }
-    case 'coachSkip': goCoach(coachAt + (COACH_STEPS[coachAt] === 'play' ? 2 : 1)); break; // ohne Start gibt es nichts anzuhalten
+    case 'coachSkip': goCoach(coachSkip(coachAt)); break;
     case 'coachShow': {
       const cap = s.countries[p].capital;
       if (COACH_STEPS[coachAt] === 'land') { focusCountry(p); for (const n of s.stats[p].neighbors) if (s.countries[n].alive) centerHint(n); break; }
@@ -1737,12 +1741,13 @@ function insetMap() {
   view.setInset(box && w - box.right > 260 ? { left: box.right + 10, top: ui.querySelector('.top')?.getBoundingClientRect().bottom ?? 0 } : undefined);
 }
 
+const URGENT = /^(offer|council|yieldAsk|leagueAsk|woo|pleaAsk|ultimatum|showdown|clash|speech|mediate|finale)/;
 /** Alles, was gerade auf eine Entscheidung wartet, das Dringendste zuerst. */
 function openCards(): Card[] {
   if (gameOver) return [];
   const phone = matchMedia('(max-width:640px)').matches, land = view.selectedCountry >= 0;
   const idle = !selected.size && !land, roomy = !selected.size && (!land || !phone); // ohne Auswahl; am großen Schirm darf ein Land gewählt sein
-  const out: Card[] = [], add = (on: unknown, id: string, fits: boolean, html: () => string, title?: string) => { if (on) out.push({ id, fits, html, title }); };
+  const out: Card[] = [], add = (on: unknown, id: string, fits: boolean, html: () => string, title?: string) => { if (on) out.push({ id, fits, html, title, urgent: URGENT.test(id) }); };
   // Veraltete Angebote verwerfen: Frieden und Unterwerfung nur im laufenden Krieg, Unterwerfung nur, solange sie möglich ist,
   // Bündnisse nur, solange das Land noch zustimmen würde
   // Offene Tributforderungen kommen aus dem Spielstand (auch nach dem Laden)
@@ -1863,7 +1868,7 @@ function cardAsFilm(c: Card | null | undefined): void {
 function cardPile(): { card: string; strip: string } {
   const now = performance.now();
   if (warAsk >= 0) deck.show(`council:${warAsk}`, now); // selbst gerufen, also gleich zu sehen
-  const { open, waiting } = deck.deal(openCards(), now);
+  const { open, waiting } = deck.deal(openCards(), now, s.day, !speed);
   cardAsFilm(open);
   let card = open?.html() ?? '';
   // Verschwörung schon gesehen: bleibt als kleine Zeile, solange sie läuft

@@ -1,6 +1,6 @@
 // Spielhilfe und Einführung: vollständig in beiden Sprachen, findbar, jeder Schritt lässt sich schaffen.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { COACH_STEPS, COACH_WAYS, coachNext, type CoachView } from '../src/ui/coach';
+import { COACH_STEPS, COACH_WAYS, coachNext, coachSkip, type CoachView } from '../src/ui/coach';
 import { HELP, findHelp, forTouch, helpIndex, linkTerms, TERMS, WIN_TOPIC } from '../src/ui/help';
 import { initI18n, setLang, t } from '../src/ui/i18n';
 import { deHelp, enHelp } from '../src/ui/i18n-help';
@@ -49,7 +49,18 @@ it('Die Einführung geht nach jedem Handgriff genau einen Schritt weiter', () =>
   const idle: CoachView = { armies: 0, speed: 0, foreign: false, did: new Set() };
   const doing: Record<string, Partial<CoachView>> = { army: { armies: 2 }, move: { did: new Set(['move']) }, play: { speed: 1 }, pause: { speed: 0 }, research: { did: new Set(['research']) }, city: { did: new Set(['city']) }, land: { foreign: true } };
   COACH_STEPS.forEach((id, i) => {
-    expect(coachNext(i, id === 'pause' ? { ...idle, speed: 1 } : idle), id).toBe(i);
+    expect(coachNext(i, id === 'pause' ? { ...idle, speed: 1 } : id === 'move' ? { ...idle, armies: 1 } : idle), id).toBe(i);
     if (doing[id]) expect(coachNext(i, { ...idle, ...doing[id] }), id).toBe(i + 1);
   });
+});
+
+it('Die Einführung verlangt keinen Befehl, solange keine Armee gewählt ist', () => {
+  const idle: CoachView = { armies: 0, speed: 0, foreign: false, did: new Set() }, at = (id: string) => COACH_STEPS.indexOf(id as (typeof COACH_STEPS)[number]);
+  expect(coachNext(at('move'), idle)).toBe(at('army')); // wieder abgewählt
+  expect(coachNext(at('army'), { ...idle, tiny: true })).toBe(at('army')); // Kleinststaat: erst die Armee kennenlernen
+  expect(coachNext(at('army'), { ...idle, tiny: true, armies: 1 })).toBe(at('play'));
+  expect(coachNext(at('army'), { ...idle, bare: true })).toBe(at('play')); // Vatikan: keine Armee
+  expect(coachSkip(at('army'))).toBe(at('play'));
+  expect(coachSkip(at('play'))).toBe(at('research'));
+  expect(coachSkip(at('move'))).toBe(at('play'));
 });

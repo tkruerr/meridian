@@ -7,6 +7,8 @@ export interface Card {
   fits: boolean;
   html: () => string;
   title?: string;
+  /** Krieg, Frieden, Ultimatum: schlägt sich sofort auf, auch gleich nach einer anderen Entscheidung. */
+  urgent?: boolean;
 }
 
 export const SLOW_PACE = 1; // Spieltage pro Sekunde, solange eine Entscheidung offen liegt
@@ -14,7 +16,13 @@ export const SLOW_MS = 45_000; // danach läuft das Spiel wieder normal, wer sie
 
 export const TURN_MS = 450; // so lange nimmt eine neu aufgeschlagene Karte keinen Druck an
 
+// Nach einer Entscheidung gehört die Karte der Welt kurz dem Spieler: Neue, nicht dringende Fragen warten so lange als Zeile.
+export const REST_MS = 8000;
+export const REST_DAYS = 14; // bei hohem Tempo zählt dieser Abstand, sonst liefen Fristen ab
+
 export class Deck {
+  private known = new Set<string>(); // lag beim letzten Austeilen schon da
+  private closed = { at: -Infinity, day: -Infinity }; // wann zuletzt eine offene Karte verschwand
   private held = ''; // liegt aufgeschlagen
   private since = 0;
   private shown = ''; // lag beim letzten Austeilen offen
@@ -22,10 +30,14 @@ export class Deck {
   private free = false; // der Spieler hat das Tempo selbst gewählt
   private later = new Set<string>(); // auf später verschoben
 
-  /** Wählt die Karte, die offen liegt, und gibt die übrigen als wartend zurück. */
-  deal(cards: Card[], now: number): { open?: Card; waiting: Card[] } {
+  /** `still`: Das Spiel steht, dann gibt es nichts abzuwarten. Wählt die Karte, die offen liegt, und gibt die übrigen als wartend zurück. */
+  deal(cards: Card[], now: number, day = 0, still = false): { open?: Card; waiting: Card[] } {
     for (const id of this.later) if (!cards.some((c) => c.id === id)) this.later.delete(id);
-    const can = cards.filter((c) => c.fits && !this.later.has(c.id));
+    if (this.held && !cards.some((c) => c.id === this.held)) this.closed = { at: now, day };
+    const rest = !still && now - this.closed.at < REST_MS && day - this.closed.day < REST_DAYS;
+    const can = cards.filter((c) => c.fits && !this.later.has(c.id) && (!rest || c.urgent || c.id === this.held || this.known.has(c.id)));
+    // Was in der Ruhe dazukommt, gilt erst danach als bekannt
+    this.known = new Set(cards.filter((c) => !rest || this.known.has(c.id)).map((c) => c.id));
     const open = can.find((c) => c.id === this.held) ?? can[0];
     if ((open?.id ?? '') !== this.held) { this.held = open?.id ?? ''; this.since = now; this.free = false; }
     if (this.held !== this.shown) { this.shown = this.held; if (open) this.turned = now; }
@@ -41,7 +53,7 @@ export class Deck {
   /** Die offene Karte zu den wartenden legen. */
   postpone(): void { if (this.held) this.later.add(this.held); }
   release(): void { this.free = true; }
-  clear(): void { this.held = ''; this.later.clear(); this.free = false; }
+  clear(): void { this.held = ''; this.later.clear(); this.known.clear(); this.closed = { at: -Infinity, day: -Infinity }; this.free = false; }
   slow(now: number): boolean { return !!this.held && !this.free && now - this.since < SLOW_MS; }
 }
 
