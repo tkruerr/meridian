@@ -1,0 +1,22 @@
+// Tafel beim Zuschauen: laufende Kriege und die stärksten Länder. Ein Klick zeigt das Land auf der Karte.
+
+import { ranking, warScore } from '../sim';
+import { wideArt } from './art';
+import { t } from './i18n';
+import { flag, type WinCtx } from './windows';
+
+const WARS = 6, TOP = 8;
+
+export function watchHtml(c: WinCtx): string {
+  const { s, esc } = c;
+  const land = (id: number): string => `<button class="link" data-a="pick" data-v="${id}">${flag(c, id)}${esc(c.name(id))}</button>`;
+  // Die jüngsten Kriege zuerst; der Balken zeigt, wer gerade vorn liegt
+  const wars = [...s.wars].sort((x, y) => y.start - x.start), list = wars.slice(0, WARS).map((w) => {
+    const v = Math.max(5, Math.min(95, 50 + warScore(s, w, w.a) * 50));
+    return `<li class="duel"><span>${land(w.a)}${land(w.b)}</span><i class="tug"><i style="width:${v.toFixed(0)}%"></i></i></li>`;
+  }).join('');
+  const top = ranking(s).slice(0, TOP).map((x, i) => `<li><em>${i + 1}</em>${land(x.id)}<small>${esc(t('trMen', { n: c.fmt(s.stats[x.id].armyStrength) }))}</small></li>`).join('');
+  return `<figure class="capital">${wideArt('chess')}</figure><h2>${esc(t('wt'))}</h2><p class="hint">${esc(t('wt_hint'))}</p>
+    ${wars.length ? `<h3>${esc(t('wt_wars', { n: wars.length }))}</h3>` : `<p>${esc(t('wt_peace'))}.</p>`}${list ? `<ul class="rows watch">${list}</ul>` : ''}${wars.length > WARS ? `<p class="hint">${esc(t('wt_more', { n: wars.length - WARS }))}</p>` : ''}
+    <h3>${esc(t('wt_top'))}</h3><ul class="rows watch">${top}</ul>`;
+}
