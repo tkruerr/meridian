@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-festumzug",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Feiere deinen Sieg mit einem Festumzug",
+      "en": "Celebrate your victory with a parade"
+    },
+    "text": {
+      "de": "Gewinnst du eine Partie, rollt zum Abschluss ein Festumzug durch die Hauptstraße. Auf den Wagen fahren deine Erinnerungsstücke aus der Vitrine, danach gibt es einen Blick zurück auf deine Zeit an der Spitze.",
+      "en": "When you win a game, a parade now rolls down the main street at the end. The floats carry the keepsakes from your cabinet, followed by a look back at your time in charge."
+    }
+  },
+  {
     "id": "2026-12-26-bello",
     "date": "2026-12-26",
     "image": "dawn",

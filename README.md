@@ -228,7 +228,7 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Jungfernfahrt:** Reicht die große Handelsroute bis zum Ziel, stehen fünf Wagen durcheinander auf zwei Nebengleisen (`src/sim/train.ts`). Bewegen lässt sich nur der äußerste Wagen eines Gleises, nötig sind acht bis zehn Züge. Bis zu einem Zug mehr gibt es drei Sterne, bis zu vier mehr zwei, sonst einen. Je Stern +1 Stabilität und +2 Beziehung zu allen Ländern an der Strecke.
 
-**Vitrine:** Jedes in der Partie gut bestandene Abenteuer (zwei Sterne, gewonnenes Elfmeterschießen, gefasster Maulwurf, geknackter Code) bringt einmal ein Erinnerungsstück (`src/sim/vitrine.ts`, 25 Stücke). Mit dem 3., 7., 12., 17. und letzten Stück ist Besuchertag: +3 Stabilität und Gold im Wert von 6 Tagen Einkommen. Übungen im Abenteuerbuch zählen nicht.
+**Vitrine:** Jedes in der Partie gut bestandene Abenteuer (zwei Sterne, gewonnenes Elfmeterschießen, gefasster Maulwurf, geknackter Code) bringt einmal ein Erinnerungsstück (`src/sim/vitrine.ts`, 25 Stücke). Mit dem 3., 7., 12., 17. und letzten Stück ist Besuchertag: +3 Stabilität und Gold im Wert von 6 Tagen Einkommen. Übungen im Abenteuerbuch zählen nicht. Am Ende einer gewonnenen Partie fahren die Stücke auf einem Festumzug vorbei.
 
 **Wer war am Schreibtisch?** Ein friedliches Merkspiel (`src/sim/coon.ts`), frühestens ab Tag 130. Drei Abende lang stehen 6, 7 und 9 Dinge auf zehn Plätzen. Am Morgen fehlt etwas, steht etwas Fremdes da oder haben zwei Dinge getauscht. Je Treffer gibt es 1 Stabilität, bei zweien dazu Gold im Wert von 3 Tagen Einkommen, bei dreien von 8.
 

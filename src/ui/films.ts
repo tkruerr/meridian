@@ -420,6 +420,14 @@ export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 
 // ---------- Kampagne „Der Nullmeridian“ ----------
 /** Schluss der Geschichte: das Ende, dann was aus den Figuren wurde. */
+/** Zum Schluss der Partie: Festumzug mit allen Erinnerungsstücken und ein Blick zurück. */
+function* farewell(o: Studio): Script {
+  const s = o.s(), have = KEEP_IDS.filter((id) => s.keeps?.[id] !== undefined), n = have.length, late = [...have].sort((a, b) => s.keeps![b]! - s.keeps![a]!), chap = t('kp_fest', { date: o.date() });
+  const ms = (x: string): number => Math.max(5200, x.length * 62);
+  if (n) { const text = t(n > 2 ? 'kp_fest_3' : 'kp_fest_1', { x: keepName(late[0]), y: n > 2 ? keepName(late[1]) : '', z: n > 2 ? keepName(late[2]) : '' }); yield { shot: { k: 'floats', have, color: land(s, s.player).color }, chap, title: t('kp_fest_t'), text, ms: ms(text), sound: 'triumph' }; }
+  const bye = t('kp_bye', { d: Math.round(s.day), c: s.cities?.filter((x) => s.owner[x.cell] === s.player).length ?? 0, n, m: KEEP_IDS.length });
+  yield { shot: { k: 'vitrine', have, color: land(s, s.player).color }, chap, title: t('kp_bye_t'), text: bye, ms: ms(bye), sound: 'cheer' };
+}
 function* sagaEnding(o: Studio): Script {
   const s = o.s(), c = o.win?.(), x = s.saga; if (!c || !x?.end) return;
   const end = x.end, shot: Shot = { k: 'scene', kind: END_SCENE[end] }, chap = t('fe_end', { date: o.date() }), bad = end === 'zero';
@@ -427,6 +435,7 @@ function* sagaEnding(o: Studio): Script {
   for (let i = 0; i < lines.length; i++) yield { shot, chap, title: i ? undefined : t('sg_e_' + end), text: lines[i], ms: Math.max(4200, lines[i].length * 48), sound: i ? undefined : bad ? 'loss' : 'triumph' };
   const later: Shot = { k: 'topic', kind: 'newyear' };
   for (const [id, text] of sagaFates(c)) yield { shot: later, chap: t('fe_later'), who: sagaWho(c, id), text, ms: Math.max(4200, text.length * 48) };
+  if (!bad && s.countries[s.player]?.alive) yield* farewell(o);
 }
 export const sagaFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), c = o.win?.(); if (!c || !sagaOpen(s)) return;
@@ -1326,6 +1335,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'victory' && e.won && s.countries[p].alive) return reel((function* (): Script {
     yield { shot: { k: 'podium', host: land(s, p), crowd: 100, war: false }, text: t('fg_1', { date: o.date() }), ms: 4600, sound: 'cheer' };
     yield { shot: globe(s, p, p, true), title: t('fg_title'), text: t('fg_2', { c: o.name(p) }), ms: 5200, sound: 'triumph' };
+    yield* farewell(o);
   })());
   if (e.type === 'exile' && e.what === 'start') return reel((function* (): Script {
     yield { shot: { k: 'scene', kind: 'defeat' }, text: t('fx_1', { c: o.name(p) }), ms: 4600, sound: 'loss' };

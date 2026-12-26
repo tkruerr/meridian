@@ -29,7 +29,7 @@ import { drawTrain, type TrainShot } from './train';
 import { drawBoat, type BoatShot } from './boat';
 import { drawDog, type DogShot } from './dog';
 import { drawCogs, type CogShot } from './cogs';
-import { drawVitrine, type VitrineShot } from './vitrine';
+import { drawFloats, drawVitrine, type FloatShot, type VitrineShot } from './vitrine';
 import { drawCoon, type CoonShot } from './coon';
 import { drawShred, type ShredShot } from './shred';
 import { drawSalvo, type SalvoShot } from './salvo';
@@ -90,6 +90,7 @@ export type Shot =
   | ({ k: 'dog' } & DogShot)
   | ({ k: 'cogs' } & CogShot)
   | ({ k: 'vitrine' } & VitrineShot)
+  | ({ k: 'floats' } & FloatShot)
   | ({ k: 'coon' } & CoonShot)
   | ({ k: 'shred' } & ShredShot)
   | ({ k: 'salvo' } & SalvoShot)
@@ -260,6 +261,7 @@ export class FilmSet {
       case 'salvo': drawSalvo(c, s, t, f.still ? 4 : f.b); break;
       case 'shred': drawShred(c, s, t, f.still ? 4 : f.b); break;
       case 'coon': drawCoon(c, s, t, f.still ? 4 : f.b); break;
+      case 'floats': drawFloats(c, s, t); break;
       case 'vitrine': drawVitrine(c, s, t, f.still ? 4 : f.b); break;
       case 'cogs': drawCogs(c, s, t, f.still ? 4 : f.b); break;
       case 'dog': drawDog(c, s, t, f.still ? 4 : f.b); break;
