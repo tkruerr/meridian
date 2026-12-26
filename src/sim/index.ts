@@ -186,6 +186,7 @@ export * from './lab';
 export * from './hearts';
 export * from './post';
 export * from './ferry';
+export { COUP_ACTS, COUP_DAYS, COUP_NIGHT_DAYS, COUP_NIGHTS, COUP_SAFE, COUPS, coupAsk, coupBlock, coupChance, coupCost, coupGuard, coupNight, coupOpen, DEAL_STAB, coupDeal, JUNTA_FX } from './coup';
 export { UPSET_ASK, UPSET_EDGE, UPSET_FAIL, UPSET_LORD, UPSET_OPEN, UPSET_PAY, UPSET_PICK, UPSET_READY, UPSET_STEPS, UPSET_WEAK, UPSET_WIN, UPSETS, upsetAsk, upsetBlock, upsetCost, upsetGain, upsetLord, upsetOdds, upsetPrice, upsetReady, upsetStepBlock } from './upset';
 export { GOLDEN_AT, GOLDEN_BREAK, GOLDEN_COST, GOLDEN_DAYS, GOLDEN_FX, GOLDEN_HOLD, GOLDEN_IDS, GOLDEN_REST, goldenBlock, goldenDrain, goldenOpen, HEIR_FX } from './golden';
 export { JOINT_DAYS, JOINT_FAIL, JOINT_WIN, jointAim, jointBlock, jointCities, jointMates } from './joint';

@@ -23,6 +23,7 @@ import { postStep } from './post';
 import { ferryStep } from './ferry';
 import { goldenStep } from './golden';
 import { upsetTick } from './upset';
+import { coupStep } from './coup';
 import { jointStep } from './joint';
 import { courtStep } from './courted';
 import { loanStep } from './loan';
@@ -242,7 +243,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   pinchStep(s); yield;
   perilStep(s); yield;
   ferryStep(s); yield;
-  jointStep(s); goldenStep(s); upsetTick(s); yield;
+  jointStep(s); goldenStep(s); upsetTick(s); coupStep(s); yield;
   musterStep(s); yield;
   wedgeStep(s); yield;
   cogStep(s); convoyStep(s); cipherStep(s); kickStep(s); feastStep(s); outageStep(s); blazeStep(s); bandStep(s); fakeStep(s); ratStep(s); lionStep(s); shredStep(s); coonStep(s); boatStep(s); dogStep(s); sockStep(s); lampStep(s); questStep(s); airStep(s); craneStep(s); trainStep(s); photoStep(s); crestStep(s); museumStep(s); townStep(s); salvoStep(s); landStep(s); yield;
