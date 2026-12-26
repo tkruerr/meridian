@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, askChance, ASKS, createGame, FRIEND_REL, SLIP_ACTS, SLIPS, slipOpen, GRIP_GAIN, gripAim, gripHit, saveGame, loadGame, TRIP_BAD, TRIP_GOOD, tripOpen, tripPlan, TRIPS,  summitBlock, summitName, summitThird, summitTones, summitWish, tick, toneTaste, type Command } from '../src/sim';
+import { applyCommand, askChance, ASKS, createGame, FRIEND_REL, SLIP_ACTS, SLIPS, slipOpen, GRIP_GAIN, gripAim, gripHit, saveGame, loadGame, TRIP_BAD, TRIP_GOOD, tripOpen, tripPlan, TRIPS, HELLOS, helloOpen, openSummit,  summitBlock, summitName, summitThird, summitTones, summitWish, tick, toneTaste, type Command } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
 import { styleOf } from '../src/sim/ai-style';
 import { allied, relation } from '../src/sim/diplomacy';
@@ -97,6 +97,14 @@ it('Der Abend: drei Vorschläge, einer ist der Wunsch, und jeder Wunsch kommt ei
     expect(run({ t: 'summit', act: 'trip', id: not })).toBe(false); expect(run({ t: 'summit', act: 'trip', id })).toBe(true); expect(s.summit!.mood).toBe(20 + (id === want ? TRIP_GOOD : TRIP_BAD)); expect(tripOpen(s)).toBe(false); expect(run({ t: 'summit', act: 'trip', id })).toBe(false);
   }
   expect(new Set(wants.slice(0, TRIPS.length)).size).toBe(TRIPS.length);
+});
+it('Staatsbesuch: Wer eingeladen wird, reist hin und wird jedes Mal anders empfangen', () => {
+  const { s, on, run } = game(), seen: string[] = [];
+  for (let i = 0; i < HELLOS.length + 2; i++) {
+    s.day++; openSummit(s, on, 12, true); const m = s.summit!, was = m.mood, x = SLIP_ACTS[i % 3]; seen.push(m.hello!); expect(m.away).toBe(true); expect(helloOpen(loadGame(saveGame(s)))).toBe(true);
+    expect(run({ t: 'summit', act: 'hello', id: x })).toBe(true); expect(s.summit!.mood).not.toBe(was); expect(run({ t: 'summit', act: 'hello', id: x })).toBe(false); run({ t: 'summit', act: 'leave' });
+  }
+  expect(new Set(seen.slice(0, HELLOS.length)).size).toBe(HELLOS.length); s.summitNext = 0; expect(run({ t: 'summit', act: 'invite', target: on })).toBe(true); expect(helloOpen(s)).toBe(false); expect(run({ t: 'summit', act: 'hello', id: 'laugh' })).toBe(false);
 });
 it('Jede Panne kommt einmal, bevor sich eine wiederholt', () => {
   const s = createGame(sc, 3), p = (s.player = s.countries.findIndex((c) => c.tag === 'DEU')), on = s.stats[p].neighbors[0], seen: string[] = [];

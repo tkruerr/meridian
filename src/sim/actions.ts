@@ -205,7 +205,7 @@ import { kickAt } from './kick';
 import { cipherSkip, cipherTry } from './cipher';
 import { moleAsk, moleBlame, moleSkip } from './mole';
 import { speechCalm, speechSay, speechSkip } from './speech';
-import { summitAsk, summitGrip, summitTrip, summitInvite, summitLeave, summitSay, summitSlip } from './summit';
+import { summitAsk, summitHello, summitGrip, summitTrip, summitInvite, summitLeave, summitSay, summitSlip } from './summit';
 import { settleClash } from './clash';
 import { setTurn, settleCaught, turnSafe } from './agent';
 import { fire, hire, settleAffair } from './cabinet';
@@ -296,6 +296,7 @@ export type Command =
   | { t: 'summit'; act: 'say'; id: SummitTone }
   | { t: 'summit'; act: 'ask'; id: SummitAsk }
   | { t: 'summit'; act: 'slip'; id: SlipAct }
+  | { t: 'summit'; act: 'hello'; id: SlipAct }
   | { t: 'summit'; act: 'grip'; v: number } // Händedruck, 0 sanft bis 1 fest, -1 nur nicken
   | { t: 'summit'; act: 'trip'; id: TripId | 'home' }
   | { t: 'summit'; act: 'leave' }
@@ -606,7 +607,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'clash': return who === s.player && settleClash(s, cmd.act);
     case 'guest': return who === s.player && guestSay(s, cmd.pick);
     case 'speech': return who === s.player && (cmd.act === 'say' ? speechSay(s, cmd.id) : cmd.act === 'calm' ? speechCalm(s, cmd.id) : speechSkip(s));
-    case 'summit': return who === s.player && (cmd.act === 'invite' ? summitInvite(s, cmd.target) : cmd.act === 'say' ? summitSay(s, cmd.id) : cmd.act === 'ask' ? summitAsk(s, cmd.id) : cmd.act === 'slip' ? summitSlip(s, cmd.id) : cmd.act === 'grip' ? summitGrip(s, cmd.v) : cmd.act === 'trip' ? summitTrip(s, cmd.id) : summitLeave(s));
+    case 'summit': return who === s.player && (cmd.act === 'invite' ? summitInvite(s, cmd.target) : cmd.act === 'say' ? summitSay(s, cmd.id) : cmd.act === 'ask' ? summitAsk(s, cmd.id) : cmd.act === 'slip' ? summitSlip(s, cmd.id) : cmd.act === 'hello' ? summitHello(s, cmd.id) : cmd.act === 'grip' ? summitGrip(s, cmd.v) : cmd.act === 'trip' ? summitTrip(s, cmd.id) : summitLeave(s));
     case 'brink': return who === s.player && meetCrisis(s, cmd.act);
     case 'cold': return who === s.player && actCold(s, cmd.act);
     case 'squeeze': return who === s.player && startSqueeze(s, cmd.target, cmd.aim);
