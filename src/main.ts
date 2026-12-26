@@ -1623,12 +1623,13 @@ function focusCountry(c: number) {
   const tall = vp.screenHeight > vp.screenWidth ? (1.4 * vp.screenHeight) / vp.worldHeight : 0;
   const cap = s.countries[c].capital;
   const scale = Math.max(coachZoom(cap), Math.min(1.6, Math.max(vp.scale.x, (vp.screenWidth * 0.25) / w, tall, 0.75))); // mindestens so nah, dass Armeen und Städte eines Riesenlands zu erkennen sind
-  const dy = tall ? (vp.screenHeight * (introOpen ? -0.06 : 0.18)) / scale : 0; // Handy: unten liegt der Steckbrief, in der Einführung oben der Berater
+  const phone = innerWidth <= 640, dy = tall && phone ? (vp.screenHeight * (introOpen ? -0.06 : 0.18)) / scale : 0; // Handy: unten liegt der Steckbrief, in der Einführung oben der Berater
   // Rechner: Bei großen Ländern rückt die Mitte ein Stück zum Land hin, die Hauptstadt bleibt dabei gut im Bild
   let off = st.labelX - (cap % s.W + 0.5);
   if (off > s.W / 2) off -= s.W; else if (off < -s.W / 2) off += s.W;
   const reach = (vp.screenWidth * 0.16) / scale / CELL, dx = tall ? 0 : Math.max(-reach, Math.min(reach, off * 0.5));
-  view.viewport.animate({ position: { x: (cap % s.W + 0.5 + dx) * CELL, y: (Math.floor(cap / s.W) + 0.5) * CELL + dy }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
+  const side = phone || innerHeight <= 500 ? 0 : (120 * uiz) / scale; // rechts liegt die breite Seitenleiste, links nur die schmale Leiste: Mitte des freien Teils
+  view.viewport.animate({ position: { x: (cap % s.W + 0.5 + dx) * CELL + side, y: (Math.floor(cap / s.W) + 0.5) * CELL + dy }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
 /** Länderwahl: auf das Land fliegen und es neben (Handy: über) den Steckbrief rücken. */
