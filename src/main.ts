@@ -188,10 +188,10 @@ function syncTitle() {
 const selected = new Set<number>();
 /** Zwischensequenzen: 0 aus, 1 nur zum Mitspielen, 2 alle. Kurze Filme halten Abstand, sonst kommt die Eilmeldung. */
 let filmMode: 0 | 1 | 2 = (() => { try { const v = localStorage.getItem('meridian.films'); return v === '0' ? 0 : v === '1' ? 1 : 2; } catch { return 2; } })();
-const FILM_GAP_MS = 60_000;
+const FILM_GAP_MS = 60_000, ASK_GAP_MS = 30_000; // Szenen zum Mitspielen dürfen dichter kommen als solche zum Zuschauen
 const studio: Studio = { press: (a, v) => act(a, v), win: () => winCtx(), past: (from) => (s.chronicle ?? []).filter((x) => x.day > from && x.cls).slice(-3).map((x) => logText(x)), heard: (c) => { const was = log.slice(); runCommand(c); const n = log.find((x) => !was.includes(x) && !x.world); return n ? logText(n) : ''; }, s: () => s, name: (c) => name(c), run: (c) => runCommand(c), fmt: (v) => fmt(v), date: () => fdate(), warScene: (by, on) => warScene(by, on) };
 const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm, guestFilm];
-const filmFor = (e: GameEvent): number => (e.type === 'saga' ? (e.how === 'scene' ? 9 : -1) : e.type === 'plot' ? (e.what === 'start' ? 4 : -1) : e.type === 'guest' ? (e.how === 'start' && sinceFilm() >= FILM_GAP_MS ? GUEST_FILM : -1) : e.type === 'dilemma' || e.type === 'year' ? (sinceFilm() >= FILM_GAP_MS ? (e.type === 'year' ? 8 : 7) : -1) : e.type === 'captive' ? (e.how === 'lost' || (e.how === 'caught' && sinceFilm() >= FILM_GAP_MS) ? 6 : -1) : 'how' in e && e.how === 'start' ? ['summit', 'showdown', 'speech', 'clash', '', 'need'].indexOf(e.type) : -1);
+const filmFor = (e: GameEvent): number => (e.type === 'saga' ? (e.how === 'scene' ? 9 : -1) : e.type === 'plot' ? (e.what === 'start' ? 4 : -1) : e.type === 'guest' ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? GUEST_FILM : -1) : e.type === 'dilemma' || e.type === 'year' ? (sinceFilm() >= (e.type === 'year' ? FILM_GAP_MS : ASK_GAP_MS) ? (e.type === 'year' ? 8 : 7) : -1) : e.type === 'captive' ? (e.how === 'lost' || (e.how === 'caught' && sinceFilm() >= ASK_GAP_MS) ? 6 : -1) : 'how' in e && e.how === 'start' ? ['summit', 'showdown', 'speech', 'clash', '', 'need'].indexOf(e.type) : -1);
 /** Karten, die als Szene erzählt werden: Kennung der Karte und wer berichtet. */
 function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
   switch (e.type) {
@@ -321,7 +321,7 @@ function closeHelp() {
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-26l';
+const NEWS_ID = '2026-12-26m';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -570,7 +570,7 @@ function handleEvents(evs: GameEvent[]) {
     noteOutcome(e);
     const big = bulletin(e, p);
     if (filmMode && !introOpen && !gameOver && filmFor(e) >= 0) playFilm(FILMS[filmFor(e)](studio, true));
-    const cs = filmMode && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= FILM_GAP_MS ? cardScene(e) : null, cc = cs && openCards().find((x) => x.id.split(':')[0] === cs[0]), cf = cc && cardFilm(studio, cc.html(), cs[1]);
+    const cs = filmMode && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= ASK_GAP_MS ? cardScene(e) : null, cc = cs && openCards().find((x) => x.id.split(':')[0] === cs[0]), cf = cc && cardFilm(studio, cc.html(), cs[1]);
     if (cf) playFilm(cf);
     let key = '', cls = '';
     let ids: Record<string, number> = {};
@@ -1827,7 +1827,7 @@ let lastCard = '';
 function cardAsFilm(c: Card | null | undefined): void {
   const id = c?.id ?? ''; if (id === lastCard) return;
   lastCard = id;
-  const f = CARD_FILM[id], call = f ? null : callOf(id); if (!c || (!f && !call) || !filmMode || introOpen || gameOver || filmOpen() || sinceFilm() < FILM_GAP_MS) return;
+  const f = CARD_FILM[id], call = f ? null : callOf(id); if (!c || (!f && !call) || !filmMode || introOpen || gameOver || filmOpen() || sinceFilm() < ASK_GAP_MS) return;
   const film = call ? callFilm(studio, c.html(), ...call) : cardFilm(studio, c.html(), ...f);
   if (film) queueMicrotask(() => { if (!filmOpen()) playFilm(film); });
 }

@@ -20,7 +20,7 @@ const next = (s: ReturnType<typeof game>['s']) => { for (let i = 0; i < 400 && !
 it('In ruhiger Zeit kommt Besuch, und Monate später meldet er sich wieder', () => {
   const { s, k, run } = game();
   s.day = GUEST_FIRST - 1; guestStep(s); expect(s.guest).toBeUndefined();
-  const g = next(s), day = s.day; expect(g.back).toBeUndefined();
+  const g = next(s), day = s.day; expect(g.back).toBeUndefined(); expect(g.id).toBe('baker');
   const gold = k.treasury; expect(run({ t: 'guest', pick: 0 })).toBe(true);
   const cost = GUESTS[g.id].ask[0].gold ?? 0; expect(Math.sign(k.treasury - gold)).toBe(Math.sign(cost));
   expect(s.guests!.due).toHaveLength(1);
