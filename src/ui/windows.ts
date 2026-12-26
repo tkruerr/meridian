@@ -396,12 +396,15 @@ const ACH_OTHER: Record<string, string> = { southpole: 'flask', cityTaker: 'swor
 export const A_ICON: Record<string, string> = { swords: 'Swords', flag: 'Flag', building: 'Building2', flask: 'FlaskConical', star: 'Star', rocket: 'Rocket', trade: 'ArrowLeftRight', handshake: 'Handshake', crown: 'Crown', heart: 'Heart', ship: 'Ship', tank: 'Truck', plane: 'Plane', eye: 'Eye', globe: 'Earth', medal: 'Medal', coins: 'Coins', anchor: 'Anchor', gear: 'Settings', shield: 'Shield', inf: 'Users' };
 
 export const missionName = (id: string, goal: string) => t('mi_' + id, { n: goal });
+/** Stand vor dem Ziel: Rundet er auf denselben Wert, stünde „1,1 / 1,1“ bei einer Aufgabe, die noch offen ist. */
+export const almost = (have: number, goal: number, fmt: (v: number) => string): string =>
+  have < goal && fmt(have) === fmt(goal) && goal < 1e4 ? (Math.floor(have * 100) / 100).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 2 }) : fmt(have);
 function missions(c: WinCtx): Paged {
   const { s, esc, fmt } = c;
   const wait = (s.missionSwap ?? 0) > s.day ? t('swapWait', { date: c.fdate(s.missionSwap) }) : '';
   const list = (s.missions ?? []).map((m, i) => {
     const { have, goal } = missionProgress(s, m), r = missionDef(m.id).reward;
-    return `<li>${missionHtml(m.id) || c.icon('Target')}<span class="grow"><b>${esc(missionName(m.id, fmt(goal)))}</b><small>${esc(fmt(have))} / ${esc(fmt(goal))} · ${esc(t('rw_' + r, { v: fmt(missionGold(s)) }))}</small>${bar(have / Math.max(1e-9, goal), 'ok')}${strideHtml(c, strideFor(s, m.id))}</span>${cmdBtn(c, esc(t('swap')), { t: 'swapMission', i }, wait)}</li>`;
+    return `<li>${missionHtml(m.id) || c.icon('Target')}<span class="grow"><b>${esc(missionName(m.id, fmt(goal)))}</b><small>${esc(almost(have, goal, fmt))} / ${esc(fmt(goal))} · ${esc(t('rw_' + r, { v: fmt(missionGold(s)) }))}</small>${bar(have / Math.max(1e-9, goal), 'ok')}${strideHtml(c, strideFor(s, m.id))}</span>${cmdBtn(c, esc(t('swap')), { t: 'swapMission', i }, wait)}</li>`;
   }).join('');
   const got = ACHIEVEMENTS.filter((a) => c.achieved.has(a.id)).length;
   const way = (a: (typeof ACHIEVEMENTS)[number]): number => (a.goal && a.have && !c.achieved.has(a.id) ? Math.min(1, a.have(s, s.player) / a.goal) : 0);
@@ -416,7 +419,7 @@ function missions(c: WinCtx): Paged {
     const cards = [...have, ...all.filter((a) => !c.achieved.has(a.id))].map(card).join('');
     return `<h4 class="achhead"><span>${esc(t('ag_' + id))}</span>${bar(have.length / Math.max(1, all.length), 'ok')}<small>${have.length} / ${all.length}</small></h4><ul class="ach">${cards}</ul>`;
   }).join('');
-  const aims = `${finaleHtml(c)}${ambitionHtml(c)}${eraHtml(c, fxText)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3>${list ? `<ul class="rows">${list}</ul>` : `<div class="now pic">${artHtml('warplan')}<b>${esc(t('miSoon'))}</b><span class="hint">${esc(t('miSoonText'))}</span></div>`}`;
+  const aims = `${finaleHtml(c)}${ambitionHtml(c)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3>${list ? `<ul class="rows">${list}</ul>` : `<div class="now pic">${artHtml('warplan')}<b>${esc(t('miSoon'))}</b><span class="hint">${esc(t('miSoonText'))}</span></div>`}${eraHtml(c, fxText)}`; // laufende Aufträge vor der Epoche: Hier gibt es gleich etwas zu tun
   const medals = `${findBook(c)}<h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3>${near.length ? `<h4 class="achhead"><span>${esc(t('achNear'))}</span></h4><ul class="ach">${near.map(card).join('')}</ul>` : ''}${ach}${hint(c, t('achHint'))}`;
   return { top: '', pages: { saga: sagaHtml(c, (id) => WINDOWS.indexOf(id as WindowId)), aims, path: nationHtml(c), play: practiceHtml(c), medals } };
 }
