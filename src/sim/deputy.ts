@@ -13,6 +13,7 @@ import { captiveBlock, captiveOpen, payCost } from './captive';
 import { captureOpen, mercyCost } from './capture';
 import { promotion, talentChoices } from './career';
 import { canChoose, dilemmaCost } from './dilemma';
+import { lobbyCounsel, techCounsel, voteCounsel } from './counsel';
 import { campaignCost, campaignOn, lostOpen } from './election';
 import { firmCost, firmOpen, markets } from './firm';
 import { friendSteps, peaceSteps } from './friends';
@@ -23,8 +24,6 @@ import { launchRisk, spaceCost, spaceOpen } from './space';
 import { mateDue } from './mate';
 import { shortArmies } from './muster';
 import { enemiesOf } from './state';
-import { canResearch } from './tech';
-import { TECHS } from './techtree';
 import type { DeputyArea, GameState } from './types';
 import { mottoOpen } from './year';
 
@@ -34,7 +33,7 @@ type Pick = [act: string, cmd: Command | null];
 
 const has = (s: GameState, cost: number): boolean => cost <= 0 || s.countries[s.player].treasury - cost >= DEPUTY_RESERVE * Math.max(0.05, s.stats[s.player].income);
 /** Offene Fragen eines Bereichs mit den Antworten in der Reihenfolge, in der ein Minister sie versucht. */
-function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks: Pick[], what?: string]> {
+function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks: Pick[], what?: string, c?: number]> {
   const when = (ok: boolean, act: string, cmd: Command): Pick[] => (ok ? [[act, cmd]] : []);
   if (area === 'eco') {
     if (firmOpen(s)) {
@@ -52,13 +51,15 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (raceRival(s) >= 0) yield ['race', [...when(has(s, pushCost(s, s.player)), 'push', { t: 'race', act: 'push' }), ['none', { t: 'race', act: 'none' }]]];
     if (openingDue(s)) yield ['opening', [['people', { t: 'opening', id: 'people' }]]];
   } else if (area === 'home') {
-    if (s.dilemma) yield ['dilemma', [...when(s.dilemma.kind !== 'incident' && canChoose(s, 0) && has(s, Math.max(0, dilemmaCost(s, s.dilemma))), 'done', { t: 'dilemma', opt: 0 }), ['done', { t: 'dilemma', opt: 1 }]], 'dl_' + s.dilemma.kind];
+    if (s.dilemma) yield ['dilemma', [...when(s.dilemma.kind !== 'incident' && canChoose(s, 0) && has(s, Math.max(0, dilemmaCost(s, s.dilemma))), 'done', { t: 'dilemma', opt: 0 }), ['done', { t: 'dilemma', opt: 1 }]], 'dl_' + s.dilemma.kind, s.dilemma.other];
     if (campaignOn(s) && !s.vote!.shut) yield ['vote', [...(['tour', 'gifts'] as const).flatMap((act) => when(!s.vote!.used.includes(act) && has(s, campaignCost(s, act)), act, { t: 'campaign', act })), ['', { t: 'campaign', act: 'shut' }]]];
     if (lostOpen(s)) yield ['vote', [['coal', { t: 'lostVote', act: 'coal' }]]];
     if (affairOpen(s)) yield ['affair', [['back', { t: 'affair', act: 'back' }]]];
     if (mottoOpen(s)) { const low = (s.countries[s.player].stab ?? 60) < 55; yield ['motto', (low ? (['unity', 'work'] as const) : (['work', 'mind'] as const)).map((id): Pick => [id, { t: 'motto', id }])]; }
     if (afterOpen(s)) yield ['after', [...when(!afterBlock(s, 'memorial') && has(s, afterCost(s, 'memorial')), 'memorial', { t: 'aftermath', id: 'memorial' }), ['home', { t: 'aftermath', id: 'home' }]]];
   } else if (area === 'abroad') {
+    const v = s.council && !s.council.vote ? voteCounsel(s) : null;
+    if (v) yield ['council', [[v.yes ? 'yes' : 'no', { t: 'vote', yes: v.yes }]], 'm_' + s.council!.kind, s.council!.target];
     if (mateDue(s)) yield ['mate', when(has(s, s.mate!.due!.gold), 'pay', { t: 'mate', act: 'pay' })];
   } else if (area === 'army') {
     const a = promotion(s), l = loreDue(s), c = captiveOpen(s);
@@ -82,14 +83,16 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     if (peace && canInvest(s, p)) yield ['invest', [{ t: 'invest' }], investCost(s, p)];
     if (loan) yield ['loan', loan.cmds, loan.cost];
   } else if (area === 'science') {
-    const id = k.research ? undefined : TECHS.find((x) => canResearch(s, p, x.id))?.id, x = bestSpend(s, p, ['research', 'project', 'wonder']);
-    if (id) yield ['study', [{ t: 'research', id }], 0, 'tech_' + id];
+    const id = techCounsel(s)?.id, x = bestSpend(s, p, ['research', 'project', 'wonder']);
+    if (id) yield ['study', [{ t: 'research', id, after: true }], 0, 'tech_' + id];
     if (x) yield [x.id, x.cmds, x.id === 'research' ? 0 : x.cost, x.id === 'project' ? 'proj_' + x.what : x.id === 'wonder' ? 'wo_' + x.what : undefined];
   } else if (area === 'home') {
     const calm = (k.stab ?? 60) < 45 ? calmRemedy(s, p) : null;
     if (calm) yield ['calm', calm.cmds, calm.cost];
     if ((k.weary ?? 0) >= 0.4 && canRally(s, p)) yield ['calm', [{ t: 'rally' }], rallyCost(s, p)];
   } else if (area === 'abroad') {
+    const win = lobbyCounsel(s);
+    if (win) yield ['lobby', Array.from({ length: win.n }, (): Command => ({ t: 'lobby' })), win.cost];
     for (const x of peaceSteps(s)) yield [x.act, x.cmds, 0, undefined, x.c];
     if (!loss) for (const x of friendSteps(s, p)) yield [x.act, x.cmds, x.cost, undefined, x.c];
   } else {
@@ -119,11 +122,11 @@ export function deputyStep(s: GameState): void {
   const p = s.player, d = s.deputy;
   if (!d?.on.length || p < 0 || !s.countries[p]?.alive || s.exile) return;
   if (s.cities && s.day % DEPUTY_EVERY === 0) for (const area of d.on) work(s, area);
-  for (const area of d.on) for (const [topic, picks, what] of asked(s, area)) {
+  for (const area of d.on) for (const [topic, picks, what, c] of asked(s, area)) {
     const hit = picks.find(([, cmd]) => cmd && applyCommand(s, p, cmd));
     if (!hit?.[0]) continue;
-    d.log = [{ day: s.day, area, topic, act: hit[0], ...(what ? { what } : {}) }, ...d.log].slice(0, DEPUTY_LOG);
+    d.log = [{ day: s.day, area, topic, act: hit[0], ...(what ? { what } : {}), ...(c !== undefined && c >= 0 ? { c } : {}) }, ...d.log].slice(0, DEPUTY_LOG);
     if (topic === 'dilemma') s.events = s.events.filter((e) => e.type !== 'dilemma'); // sonst hielte das Spiel für eine erledigte Frage an
-    s.events.push({ type: 'deputy', area, topic, act: hit[0], what });
+    s.events.push({ type: 'deputy', area, topic, act: hit[0], what, ...(c !== undefined && c >= 0 ? { c } : {}) });
   }
 }
