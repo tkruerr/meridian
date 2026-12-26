@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import type { GameEvent } from '../src/sim';
+import type { GameEvent, GameState } from '../src/sim';
 import { cardTitle, Deck, REST_DAYS, REST_MS, SLOW_MS, TURN_MS, type Card } from '../src/ui/deck';
-import { addNote, enqueue, OWN_MAX, PIN_MAX, pinned, readMs, subject, tickOff, ownDoing, putAway, weighty, type Note } from '../src/ui/notices';
+import { addNote, enqueue, OWN_MAX, PIN_MAX, pinned, readMs, subject, tickOff, ownDoing, putAway, settled, weighty, type Note } from '../src/ui/notices';
 
 const N = (o: Partial<Note> = {}): Note => ({ day: 1, key: 'k', ids: {}, cls: '', ...o });
 const sub = (e: GameEvent) => subject(e, 0);
@@ -137,4 +137,11 @@ test('Überholte Warnungen müssen nicht mehr abgehakt werden, bleiben aber im V
   putAway(log, (x) => x.key === 'ev_pe_start');
   expect(pinned(log).map((x) => x.key)).toEqual(['ev_cityLost']);
   expect(log).toHaveLength(2);
+});
+
+test('Eine Warnung ist erledigt, sobald die Sache im Spielstand vorbei ist', () => {
+  const at = (o: object) => o as unknown as GameState;
+  expect(settled(N({ key: 'ev_blz_start' }), at({ blaze: {} }))).toBe(false);
+  expect(settled(N({ key: 'ev_blz_start' }), at({}))).toBe(true);
+  expect(settled(N({ key: 'ev_cityLost' }), at({}))).toBe(false);
 });

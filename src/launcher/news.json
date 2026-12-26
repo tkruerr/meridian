@@ -1,5 +1,70 @@
 [
   {
+    "id": "2026-12-26-buendnisflagge",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Entwirf die Flagge eures Bündnisses",
+      "en": "Design the flag of your alliance"
+    },
+    "text": {
+      "de": "Schließt du ein Bündnis, geht es ab in die Nähstube. Du wählst Muster, Zeichen und Wahlspruch, und dein Gast deutet an, was ihm gefallen würde. Die fertige Flagge weht beim großen Fest und bleibt in der Ansicht des Landes.",
+      "en": "When you form an alliance, it is off to the sewing room. You choose pattern, symbol and motto, and your guest hints at what they would like. The finished flag flies at the big celebration and stays in the view of that country."
+    }
+  },
+  {
+    "id": "2026-12-26-friedensfoto",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Nach dem Krieg kommt das Friedensfoto",
+      "en": "After the war comes the peace photo"
+    },
+    "text": {
+      "de": "Schließt du Frieden, stellen sich beide Seiten auf der Grenzbrücke auf. Du drückst ab, aber immer blinzelt jemand, gähnt oder frisst gerade den Vertrag. Drei Bilder hast du, das beste kommt auf die Titelseite. Üben kannst du jederzeit im Abenteuerbuch.",
+      "en": "When you make peace, both sides line up on the border bridge. You take the picture, but someone always blinks, yawns or is busy eating the treaty. You have three pictures, and the best one makes the front page. You can practise any time in the adventure book."
+    }
+  },
+  {
+    "id": "2026-12-26-ballonrennen",
+    "date": "2026-12-26",
+    "image": "air",
+    "title": {
+      "de": "Ballonrennen gegen das Nachbarland",
+      "en": "A balloon race against your neighbour"
+    },
+    "text": {
+      "de": "Ein Nachbar fordert dich zum Wettflug heraus. In drei Höhen weht der Wind verschieden stark, und du suchst dir den schnellsten Weg zur Ziellinie. Egal wer gewinnt, danach seid ihr Freunde. Üben kannst du jederzeit im Abenteuerbuch.",
+      "en": "A neighbour challenges you to a race in the sky. The wind blows differently at three heights, and you look for the fastest way to the finish line. Whoever wins, you are friends afterwards. You can practise any time in the adventure book."
+    }
+  },
+  {
+    "id": "2026-12-26-schlussstein",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Setz den Schlussstein selbst",
+      "en": "Place the final stone yourself"
+    },
+    "text": {
+      "de": "Ist ein Weltwunder fertig, steigst du jetzt in den Kran. Fünf goldene Steine schwingen über der Baustelle, und du lässt jeden im richtigen Moment los. Was übersteht, bricht ab. Üben kannst du jederzeit im Abenteuerbuch.",
+      "en": "When a world wonder is finished, you now climb into the crane. Five golden stones swing above the building site, and you let go of each at the right moment. Whatever sticks out breaks off. You can practise any time in the adventure book."
+    }
+  },
+  {
+    "id": "2026-12-26-loewe",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Ein Löwe spaziert durch den Stadtpark",
+      "en": "A lion strolls through the city park"
+    },
+    "text": {
+      "de": "Leo ist aus dem Zoo ausgebüxt. Du stellst ein Gitter nach dem anderen auf, und nach jedem macht er einen Schritt Richtung Ausgang. Fängst du ihn ein, bevor er am Eiswagen steht? Üben kannst du jederzeit im Abenteuerbuch.",
+      "en": "Leo has slipped out of the zoo. You put up one fence after another, and after each one he takes a step towards the exit. Can you catch him before he reaches the ice cream cart? You can practise any time in the adventure book."
+    }
+  },
+  {
     "id": "2026-12-26-tvduell",
     "date": "2026-12-26",
     "image": "duel",
