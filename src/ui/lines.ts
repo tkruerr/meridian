@@ -3,11 +3,11 @@
 export const LINES = 6, LINES_TIPS = 2, TIPS_MAX = 3; // so viele Zeilen zugeklappt; so viele Vorschläge bleiben auch bei vielen Warnungen sichtbar; mehr Vorschläge auf einmal erschlagen
 const RANK: Record<string, number> = { bad: 0, '': 1, good: 2 };
 
-/** rest: Zahl der verborgenen Zeilen, aufgeklappt die Zahl, die beim Zuklappen verschwindet. */
-export function pickLines<T extends { cls: string }>(items: readonly T[], all: boolean): { list: T[]; rest: number } {
+/** most: höchstens so viele Vorschläge. Im Krieg genügt einer, damit „Deine Kriege“ ohne Rollen zu sehen ist. rest: Zahl der verborgenen Zeilen, aufgeklappt die Zahl, die beim Zuklappen verschwindet. */
+export function pickLines<T extends { cls: string }>(items: readonly T[], all: boolean, most = TIPS_MAX): { list: T[]; rest: number } {
   const sorted = [...items].sort((a, b) => (RANK[a.cls] ?? 1) - (RANK[b.cls] ?? 1)); // stabil: innerhalb einer Art bleibt die Reihenfolge
   const tips = sorted.filter((x) => x.cls === 'good'), other = sorted.length - tips.length;
-  const first = Math.min(other, LINES - Math.min(LINES_TIPS, tips.length)), keep = Math.min(TIPS_MAX, LINES - first, tips.length), hidden = items.length - first - keep;
+  const first = Math.min(other, LINES - Math.min(LINES_TIPS, most, tips.length)), keep = Math.min(most, LINES - first, tips.length), hidden = items.length - first - keep;
   const rest = hidden > 1 ? hidden : 0; // wegen einer einzigen Zeile lohnt kein Knopf
   return { list: all || !rest ? sorted : [...sorted.slice(0, first), ...tips.slice(0, keep)], rest };
 }

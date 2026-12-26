@@ -13,6 +13,11 @@ it('Bei vielen Warnungen bleiben zwei Vorschläge sichtbar', () => {
   expect(show('bbbbbbbb--ggg')).toMatchObject({ text: 'bbbbgg', rest: 7 });
   expect(show('bbbbbbbbb')).toMatchObject({ text: 'bbbbbb', rest: 3 });
 });
+it('Im Krieg bleibt ein Vorschlag, alle Warnungen behalten ihren Platz', () => {
+  const r = pickLines(make('bb-gggg'), false, 1);
+  expect([r.list.map((x) => x.i), r.rest]).toEqual([[0, 1, 2, 3], 3]);
+  expect(pickLines(make('bbbbbbbgg'), false, 1).list.map((x) => x.i)).toEqual([0, 1, 2, 3, 4, 7]);
+});
 it('Kurze Listen bleiben ganz, aufgeklappt fehlt nichts', () => {
   expect(show('gb-g')).toMatchObject({ text: 'b-gg', rest: 0 });
   expect(show('gggg').rest).toBe(0);

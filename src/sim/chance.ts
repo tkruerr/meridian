@@ -116,7 +116,7 @@ export function takeChance(s: GameState, opt: 0 | 1 | -1): boolean {
     if (opt) { y.treasury += cost; addRelation(s, p, on, HELP_REL); } else (s.claims ??= []).push({ a: p, b: on, until: s.day + CLAIM_DAYS });
   } else if (id === 'invite') {
     if (opt) addRelation(s, p, on, INVITE_REL);
-    else openSummit(s, on, INVITE_MOOD);
+    else openSummit(s, on, INVITE_MOOD, true);
   } else if (id === 'vassal') {
     addRelation(s, p, on, opt ? GUNS_REL : ROAD_REL);
     if (!opt) y.vassalSince = (y.vassalSince ?? s.day) - ROAD_BIND;
