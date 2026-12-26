@@ -53,7 +53,7 @@ import { harborCell } from '../sim/cities';
 import { cellDistance } from '../sim/grid';
 import { atWar, enemiesOf } from '../sim/state';
 import type { GameEvent, GameState } from '../sim/types';
-import { make } from './art';
+import { later, ready } from './art';
 import { dayId, daySeed } from '../sim/daily';
 import type { Beat, Film } from './cinema';
 import { agentFilm, bandFilm, blazeFilm, fakeFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, questPic, sweepFilm, coinFilm, veilFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, ratFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, feastFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, outageFilm, plotFilm, type Studio } from './films';
@@ -344,9 +344,16 @@ function tourHtml(c: WinCtx): string {
   return `<div class="tourbar"><button data-a="tour" data-v="1">${c.icon('Trophy')}<span><b>${esc(t('tour_day'))}</b><small>${esc(did ? t('tour_did', { n: tour.score ?? 0, m: TOUR_LEN * 3 }) : ids.map((id) => t('prc_' + id)).join(', '))}</small></span></button><button data-a="tour" data-v="0">${c.icon('Play')}<span><b>${esc(t('tour_free'))}</b><small>${esc(tour.top !== undefined ? t('tour_best', { n: tour.top, m: TOUR_LEN * 3 }) : t('tour_free_s'))}</small></span></button></div>`;
 }
 let painter: FilmSet | null = null;
-const thumb = (s: GameState, id: DrillId): string => { const p = own(s).tag, w = 264, h = 150, k = 2; return make(`prc-${id}-${p}-${rival(s)}`, w, h, k, (c) => { (painter ??= new FilmSet()).paint(c, DRILLS[id].pic(s), { w, h, k, talk: false, t: 2.4, b: id === 'kick' ? 0.92 : 1, still: false }); painter.clear(); }, true); };
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+/** Vorschaubild; was noch fehlt, wird nebenbei gemalt und dann eingesetzt, damit das Fenster sofort aufgeht */
+function thumb(s: GameState, id: DrillId): string {
+  const p = own(s).tag, w = 264, h = 150, k = 2, key = `prc-${id}-${p}-${rival(s)}`, url = ready(key); if (url) return `src="${url}"`;
+  const pic = DRILLS[id].pic(s);
+  later(key, w, h, k, (c) => { (painter ??= new FilmSet()).paint(c, pic, { w, h, k, talk: false, t: 2.4, b: id === 'kick' ? 0.92 : 1, still: false }); painter.clear(); }, (u) => { for (const e of document.querySelectorAll<HTMLImageElement>(`img[data-thumb="${key}"]`)) e.src = u; });
+  return `src="${BLANK}" data-thumb="${key}"`;
+}
 export function practiceHtml(c: WinCtx): string {
   const { s, esc } = c; if (!s.cities || s.player < 0 || s.exile || !s.countries[s.player]?.alive) return '';
   const sum = DRILL_IDS.reduce((n, id) => n + Math.max(0, stars(id)), 0);
-  return `${vitrineHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p>${tourHtml(c)}<div class="drills">${DRILL_IDS.map((id, i) => `<button data-a="drill" data-v="${i}"><img alt="" src="${thumb(s, id)}"><b>${esc(t('prc_' + id))}</b><small>${esc(t('prc_' + id + '_s'))}</small><i aria-label="${esc(t('prc_star', { n: Math.max(0, stars(id)) }))}" class="${stars(id) > 0 ? 'on' : ''}">${stars(id) < 0 ? esc(t('prc_new')) : row(stars(id))}</i></button>`).join('')}</div>`;
+  return `${vitrineHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p>${tourHtml(c)}<div class="drills">${DRILL_IDS.map((id, i) => `<button data-a="drill" data-v="${i}"><img alt="" ${thumb(s, id)}><b>${esc(t('prc_' + id))}</b><small>${esc(t('prc_' + id + '_s'))}</small><i aria-label="${esc(t('prc_star', { n: Math.max(0, stars(id)) }))}" class="${stars(id) > 0 ? 'on' : ''}">${stars(id) < 0 ? esc(t('prc_new')) : row(stars(id))}</i></button>`).join('')}</div>`;
 }

@@ -801,6 +801,16 @@ function bake(key: string, w: number, h: number, k: number, draw: (c: Ctx) => vo
   if (cache.has(key)) return done();
   paint(w, h, k, draw).toBlob((b) => { if (b && !cache.has(key)) cache.set(key, URL.createObjectURL(b)); done(); }, 'image/jpeg', 0.92); // die Bilder füllen ihre Fläche ganz
 }
+/** Schon gemaltes Bild oder leer; `later` malt es kurz danach in kleinen Häppchen und meldet die Adresse. Stockt das Bild ohnehin, werden die Häppchen größer. */
+export const ready = (key: string): string => cache.get(key) ?? '';
+const queue = new Map<string, () => void>();
+export function later(key: string, w: number, h: number, k: number, draw: (c: Ctx) => void, done: (url: string) => void): void {
+  if (cache.has(key) || queue.has(key)) return;
+  queue.set(key, () => done(make(key, w, h, k, draw, true))); if (queue.size > 1) return;
+  let last = performance.now();
+  const step = (): void => { const t0 = performance.now(), end = t0 + Math.min(120, (t0 - last) * 0.3); do { const [id, f] = queue.entries().next().value!; try { f(); } finally { queue.delete(id); } } while (queue.size && performance.now() < end); last = performance.now(); if (queue.size) setTimeout(step, 20); };
+  setTimeout(step, 20);
+}
 /** Bild zu einer Gattung, Waffe oder einem Weltwunder; leer, wenn es keines gibt. */
 /** Ausschnitt, wenn das Bild als Streifen erscheint: hält Köpfe und Hauptsache im Bild. */
 const focus = (id: string): string => (FOCUS[id] === undefined ? '' : ` style="object-position:50% ${FOCUS[id]}%"`);

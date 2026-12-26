@@ -97,6 +97,6 @@ export const keepName = (id: KeepId): string => t('kp_' + id);
 /** Kasten über dem Abenteuerbuch */
 export function vitrineHtml(c: WinCtx): string {
   const { s, esc } = c, have = KEEP_IDS.filter((id) => s.keeps?.[id] !== undefined), n = keepCount(s as GameState), next = keepNext(s as GameState), last = [...have].sort((a, b) => s.keeps![b]! - s.keeps![a]!)[0];
-  const src = make('vitrine-' + have.join('-'), 700, TALL, 2, (x) => { x.lineJoin = 'round'; cabinet(x, have, null, 0, 9); });
+  const src = make('vitrine-' + have.join('-'), 700, TALL, 2, (x) => { x.lineJoin = 'round'; cabinet(x, have, null, 0, 9); }, true);
   return `<h3>${esc(t('kp_t'))} · ${n} / ${KEEP_IDS.length}</h3><img class="vitrine" alt="${esc(have.map(keepName).join(', ') || t('kp_none'))}" src="${src}"><p class="hint">${esc(n ? t('kp_last', { x: keepName(last) }) : t('kp_none'))} ${esc(next ? t('kp_next', { n: next - n, a: KEEP_STAB }) : t('kp_full'))}</p>`;
 }
