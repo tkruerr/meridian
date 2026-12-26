@@ -67,6 +67,7 @@ const MAX_LABEL_PX = 40;
 const CLAMP = { direction: 'all', underflow: 'center' } as const;
 const labelLook = new WeakMap<Text, string>(); // zuletzt gesetzter Schriftstil
 const mineLabel = new WeakMap<Text, boolean>(); // Beschriftung des Spielerlandes
+const inLeague = new WeakMap<Text, boolean>(); // in der Bündnisansicht liegt der Name auf einer hellen Bündnisfarbe
 const labelSize = new WeakMap<Text, number>(); // Schriftgröße in Weltkoordinaten
 
 /** Große Landung: Ziel als goldenes Fadenkreuz, Scheinangriff als gestrichelter roter Ring, der dritte Strand blass. */
@@ -936,7 +937,7 @@ export class MapView {
 
   /** Begrenzt die Bildschirmgröße der Ländernamen, damit sie beim Hineinzoomen nicht die Nachbarn überdecken. */
   private scaleLabels(): void {
-    const zoom = this.viewport.scale.x, dark = this.dusk(zoom) > 0.5; // dark: hier zieht die Nacht über die Karte
+    const zoom = this.viewport.scale.x, dark = this.mode === 'leagues' || this.dusk(zoom) > 0.5; // dark: Nacht über der Karte oder das graue Land der Bündnisansicht
     if (zoom === this.labelZoom && this.drawnLabels === this.labelsScaledFor && dark === this.labelDark) return;
     this.labelDark = dark;
     this.labelZoom = zoom;
@@ -949,8 +950,8 @@ export class MapView {
       const raster = onScreen <= 12 ? 12 : onScreen <= 22 ? 22 : MAX_LABEL_PX;
       // Aus der Ferne zieht die Nacht über die Karte: Namen hell mit dunklem Schein, das eigene Land klein geschrieben in Gold, damit man es auf der Weltkarte findet.
       // Aus der Nähe stehen sie dunkel mit hellem Schein wie auf gedruckten Karten.
-      const bright = onScreen <= 15 && (mineLabel.get(tx) ?? false), pale = !bright && dark;
-      const look = `${raster}|${bright}|${dark}`;
+      const bright = onScreen <= 15 && (mineLabel.get(tx) ?? false), pale = !bright && dark && !(this.mode === 'leagues' && inLeague.get(tx));
+      const look = `${raster}|${bright}|${dark}|${pale}`;
       if (labelLook.get(tx) !== look) {
         labelLook.set(tx, look);
         tx.style.fontSize = raster; tx.style.letterSpacing = raster * 0.1;
@@ -1073,6 +1074,7 @@ export class MapView {
       if (tx.text !== name) tx.text = name;
       if (labelSize.get(tx) !== size) { labelSize.set(tx, size); this.labelZoom = -1; }
       mineLabel.set(tx, c === s.player && !part);
+      inLeague.set(tx, !!s.leagues?.some((l) => l.members.includes(c)));
       tx.position.set(lx * CELL, ly * CELL);
       k++;
     };
