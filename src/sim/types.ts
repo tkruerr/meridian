@@ -465,6 +465,7 @@ export type GameEvent =
   | { type: 'museum'; how: 'start' | 'done'; foe: number; city: number; n?: number }
   | { type: 'town'; how: 'start' | 'done'; city: number; n?: number }
   | { type: 'salvo'; how: 'start' | 'done'; by: number; city: number; n?: number }
+  | { type: 'shred'; how: 'start' | 'done'; n?: number }
   | { type: 'lion'; how: 'start' | 'done'; n?: number }
   | { type: 'rat'; how: 'start' | 'done'; n?: number }
   | { type: 'fake'; how: 'start' | 'done'; n?: number }
@@ -633,6 +634,8 @@ export interface MuseumJob { city: number; foe: number; from: number; until?: nu
 export interface TownJob { city: number; until: number; seed: number; cells: number[] }
 /** Raketenabwehr: Rakete von `by` auf cell, shots: gewählte Viertel (salvo.ts) */
 export interface SalvoJob { by: number; city: number; cell: number; until: number; seed: number; shots: number[] }
+/** Zerschnittener Bauplan: Streifen je Platz, Tausche bisher und mindestens (shred.ts) */
+export interface ShredJob { until: number; plan: number; order: number[]; n: number; par: number }
 /** Löwe Leo im Stadtpark: Feld, Bäume, Gitter, Gitterzahl des Musterspielers (lion.ts) */
 export interface LionHunt { until: number; at: number; trees: number[]; bars: number[]; par: number; tip?: boolean }
 /** TV-Duell: Nummern der Sticheleien, laufende Runde, was saß (tvduel.ts) */
@@ -784,6 +787,7 @@ export interface GameState {
   crest?: CrestJob; crestNext?: number; crests?: Record<number, number[]>; // Bündnisflaggen je Land (crest.ts)
   museum?: MuseumJob; museumNext?: number; // Kunstschätze retten (museum.ts)
   salvo?: SalvoJob; salvoNext?: number; // Raketenabwehr (salvo.ts)
+  shred?: ShredJob; shredNext?: number; // zerschnittener Bauplan (shred.ts)
   town?: TownJob; // Stadtplanung (town.ts)
   lion?: LionHunt; lionNext?: number; // ausgebüxter Löwe (lion.ts)
   lander?: Lander; // Mondlandung (lander.ts)

@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-bauplan",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Der Bauplan aus dem Reißwolf",
+      "en": "The blueprint from the shredder"
+    },
+    "text": {
+      "de": "Ein neues Abenteuer: Neun Papierstreifen, ein geheimnisvoller Bauplan. Tausche die Streifen, bis das Bild stimmt, und deine laufende Forschung macht einen Sprung. Was es wohl wird, Flugzeug, Schiff oder Lokomotive?",
+      "en": "A new adventure: nine strips of paper, one mysterious blueprint. Swap the strips until the picture is right and your current research jumps ahead. What will it be, an aeroplane, a ship or a locomotive?"
+    }
+  },
+  {
     "id": "2026-12-26-raketenabwehr",
     "date": "2026-12-26",
     "image": "air",
