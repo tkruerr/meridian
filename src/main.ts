@@ -504,7 +504,8 @@ function bulletin(e: GameEvent, p: number): boolean {
     if (e.what === 'back') show('dawn', t('bl_back'), t('bl_backText'), [p], false);
     else show('defeat', t('bl_exile', { c: name(p) }), e.by >= 0 ? t('bl_exileText', { c: name(e.by) }) : '', e.by >= 0 ? [p, e.by] : [p], true);
   }
-  else if (e.type === 'rival' && e.on && e.to === p) show('winter', t('bl_rival', { c: name(e.from) }), t('bl_rivalText'), [e.from, p], true);
+  // Ferne Erzrivalen stehen nur im Protokoll: Mehrere im ersten Jahr waren als große Meldung zu viel
+  else if (e.type === 'rival' && e.on && e.to === p && s.stats[p].neighbors.includes(e.from)) show('winter', t('bl_rival', { c: name(e.from) }), t('bl_rivalText'), [e.from, p], true);
   else if (e.type === 'era' && e.what === 'legacy') show('parade', t('bl_era', { id: t('er_' + e.id) }), t('bl_eraText', { n: e.place }), [p], false);
   else if (e.type === 'era' && e.what === 'title' && e.country === p) show('parade', t('bl_title', { id: t('er_' + e.id) }), t('bl_titleText'), [p], false);
   else if (e.type === 'cold' && s.cold && (e.how === 'brink' || e.how === 'hot')) show(e.how === 'hot' ? 'air' : 'winter', e.how === 'hot' ? t('co_100') : `${t('co')}: ${Math.round(s.cold.heat)}`, t('ev_co_' + e.how), [...s.cold.lead], true);

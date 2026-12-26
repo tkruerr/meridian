@@ -4,6 +4,7 @@
 import { LANDS, SEAS } from './placenames';
 import { conquests } from './conquests';
 import { CLOTH } from './cloth';
+import { FAUNA_ZOOM, faunaLayer } from './fauna';
 import { FLORA_ZOOM, floraLayer } from './flora';
 import { Application, Container, Graphics, RenderTexture, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
@@ -220,6 +221,8 @@ export class MapView {
   private air: Airway[] = [];
   private airKey = '';
   private flora: ReturnType<typeof floraLayer> | null = null;
+  private fauna: ReturnType<typeof faunaLayer> | null = null;
+  private strolled = 0;
   private peakG = new Graphics();
   private peakNames = new Container();
   private cityLabels = new Container();
@@ -638,6 +641,22 @@ export class MapView {
     this.flora.view.visible = on;
     if (on) this.flora.winter(this.land.season);
     this.flora.view.alpha = Math.min(1, (scale - FLORA_ZOOM) / 0.5) * 0.92;
+    this.drawFauna(s, scale);
+  }
+  private settle(s: GameState): void {
+    if (!this.fauna) { this.fauna = faunaLayer(s, CELL); this.fauna.view.visible = false; this.viewport.addChildAt(this.fauna.view, this.viewport.getChildIndex(this.riverG) + 1); }
+  }
+  /** Tierherden: rund 12 Bilder in der Sekunde reichen für ihren Gang. */
+  private drawFauna(s: GameState, scale: number): void {
+    const on = this.flora!.view.visible && scale > FAUNA_ZOOM, now = performance.now();
+    if (on) this.settle(s);
+    if (!this.fauna) return;
+    this.fauna.view.visible = on;
+    if (!on) return;
+    this.fauna.view.alpha = Math.min(1, (scale - FAUNA_ZOOM) / 0.3);
+    if (now - this.strolled < 80) return;
+    this.strolled = now;
+    this.fauna.move(this.calm.matches ? 9 : now / 1000);
   }
 
   private drawPeaks(): void {
@@ -684,7 +703,7 @@ export class MapView {
 
   /** Flüsse, Seen, Straßen und Brücken in ruhigen Momenten vorbereiten, damit das erste Hineinzoomen nicht hängt. */
   warm(s: GameState): void {
-    const jobs = [() => { if (!this.low && this.app.renderer.name !== 'canvas') this.plant(s); }, () => { this.rivers ??= riverLines(CELL); }, () => { this.lakes ??= lakeShapes(CELL); }, () => { if (s.cities) this.roads ??= roadNet(s, CELL); }, () => { if (this.roads) this.crossed(); }, () => { if (this.roads) this.spans(); }];
+    const jobs = [() => { if (!this.low && this.app.renderer.name !== 'canvas') this.plant(s); }, () => { if (!this.low && this.app.renderer.name !== 'canvas') this.settle(s); }, () => { this.rivers ??= riverLines(CELL); }, () => { this.lakes ??= lakeShapes(CELL); }, () => { if (s.cities) this.roads ??= roadNet(s, CELL); }, () => { if (this.roads) this.crossed(); }, () => { if (this.roads) this.spans(); }];
     const later = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 200));
     const next = () => { jobs.shift()?.(); if (jobs.length) later(next); };
     later(next);
