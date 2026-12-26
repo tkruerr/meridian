@@ -1,9 +1,11 @@
-// Fehlt der Außenminister, schließt der Heeresminister in höchster Not Frieden
+// Minister in der Krise: Frieden in höchster Not, Machtproben ohne den Spieler
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, enemiesOf, lostShare, tick } from '../src/sim';
 import { updateStats } from '../src/sim/state';
+import { SD_WAIT } from '../src/sim/deputy';
+import { SD_DAYS } from '../src/sim/showdown';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8')), scn = buildScenario(rd('modern'), rd('modern-extras'));
 function losing(part: number, army: boolean, max = 60) {
   const s = createGame(scn, 4), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('POL')), foe = id('DEU');
@@ -28,4 +30,18 @@ it('Ohne Heeresminister entscheidet weiter allein der Spieler, und kleine Verlus
   const { s } = losing(0.05, true, 10);
   expect(lostShare(s)).toBeLessThan(0.25);
   expect(s.deputy!.log.some((x) => x.act === 'peace' || x.act === 'sue')).toBe(false);
+});
+it('Der Außenminister trägt Machtproben aus, aber erst nach einer Frist und ohne sie auf die Spitze zu treiben', () => {
+  const s = createGame(scn, 4), p = (s.player = s.countries.findIndex((c) => c.tag === 'KEN')), foe = s.countries.findIndex((c) => c.tag === 'TZA');
+  for (let i = 0; i < 10; i++) tick(s);
+  s.countries[p].treasury = 900;
+  applyCommand(s, p, { t: 'deputy', area: 'abroad', on: true });
+  s.showdown = { foe, stake: 'market', third: -1, round: 0, nerve: 30, since: s.day, until: s.day + SD_DAYS };
+  for (let i = 0; i < SD_WAIT - 1; i++) tick(s);
+  expect(s.deputy!.log.some((x) => x.topic === 'showdown')).toBe(false);
+  const seen: string[] = [];
+  for (let i = 0; i < 3 * SD_DAYS && s.showdown; i++) { tick(s); for (const e of s.events) if (e.type === 'showdown') seen.push(e.how); }
+  expect(s.showdown).toBeUndefined();
+  expect(s.deputy!.log.some((x) => x.topic === 'showdown' && x.act === 'raise')).toBe(true);
+  expect(seen).not.toContain('war');
 });

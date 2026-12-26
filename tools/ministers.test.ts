@@ -5,6 +5,7 @@ import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, enemiesOf, tick } from '../src/sim';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
+const DRAMA = ['feud', 'giant', 'massing', 'showdown', 'crisis', 'coup', 'upset', 'proxy', 'ultimatum', 'cabal', 'cold', 'peril', 'fall', 'coalition', 'tributeDemand', 'finale']; // DRAMA=1 listet auch diese Ereignisse
 it('Minister', () => {
   const out: string[] = [], scn = buildScenario(rd('modern'), rd('modern-extras')), who = process.env.WHO ?? 'all', years = Number(process.env.YEARS ?? 5);
   const run = (s: ReturnType<typeof createGame>, ps: number[]) => {
@@ -12,6 +13,7 @@ it('Minister', () => {
     for (let d = 0; d < 365 * years; d++) {
       tick(s);
       for (const e of s.events) if (e.type === 'war') ps.forEach((p, i) => { if (e.a === p || e.b === p) rows[i].push(`T${s.day}${e.a === p ? '>' : '<'}${s.countries[e.a === p ? e.b : e.a].tag}`); });
+      if (process.env.DRAMA && s.player >= 0) for (const e of s.events) if (DRAMA.includes(e.type) && (!('on' in e) || !('to' in e) || e.to === s.player)) rows[0].push(`T${s.day}${e.type}${'how' in e ? ':' + e.how : ''}`);
       ps.forEach((p, i) => { if (s.countries[p].alive && enemiesOf(s, p).length) war[i]++; });
       if (ps.every((p) => !s.countries[p].alive)) break;
     }

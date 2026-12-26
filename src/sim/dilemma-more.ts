@@ -45,10 +45,13 @@ export const MORE_DILEMMAS: readonly MoreDilemma[] = [
 export const moreDilemma = (kind: string): MoreDilemma | undefined => MORE_DILEMMAS.find((d) => d.kind === kind) ?? LAGE.find((d) => d.kind === kind) ?? storyDef(kind);
 
 /** Ein Tageseinkommen, in dem die Folgen rechnen; im Exil zählt das von früher. */
-export const dayPay = (s: GameState): number => Math.max(0.5, s.exile?.base ?? s.stats[s.player].income);
+export const GAIN_FLOOR = 0.5, COST_FLOOR = 0.1;
+export const dayPay = (s: GameState): number => Math.max(GAIN_FLOOR, s.exile?.base ?? s.stats[s.player].income);
+/** Dasselbe für Preise: Arme Länder zahlen, was zu ihnen passt. Beschenkt werden sie weiter mindestens mit GAIN_FLOOR, sonst merkte man es nicht. */
+export const costPay = (s: GameState): number => Math.max(COST_FLOOR, s.exile?.base ?? s.stats[s.player].income);
 export function applyEffect(s: GameState, e: Effect, other: number): void {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  if (e.gold) k.treasury += dayPay(s) * e.gold;
+  if (e.gold) k.treasury += (e.gold < 0 ? costPay(s) : dayPay(s)) * e.gold;
   if (e.support && s.exile) s.exile.support = Math.max(0, Math.min(100, s.exile.support + e.support));
   if (e.men) k.manpower = Math.max(0, e.men > 0 ? Math.max(k.manpower, Math.min(st.manpowerCap, k.manpower + st.manpowerCap * e.men)) : k.manpower + st.manpowerCap * e.men);
   if (e.stab) addStab(s, p, e.stab);

@@ -8,7 +8,7 @@ import { ARMY_SIZE } from './balance';
 import { addRelation, allied } from './diplomacy';
 import { grim, IDLE_PULL, idle, quiet } from './pace';
 import { atWar, enemiesOf } from './state';
-import { applyEffect, moreDilemma, MORE_DILEMMAS, type Effect } from './dilemma-more';
+import { applyEffect, costPay, moreDilemma, MORE_DILEMMAS, type Effect } from './dilemma-more';
 import { LAGE } from './dilemma-lage';
 import { STORY_SHARE, dueSequel, openStory, planSequel, storyDef } from './story';
 import { borderLand } from './treaty';
@@ -36,7 +36,7 @@ function hash(a: number, b: number): number {
 
 /** Was die erste Wahl kostet (in Gold), abhängig vom Einkommen. 0 = kostenlos. */
 export function dilemmaCost(s: GameState, d: Dilemma, opt = 0): number {
-  const inc = Math.max(0.5, s.stats[s.player].income);
+  const inc = costPay(s);
   if (opt === 2) return Math.max(0, -(thirdOf(d.kind)?.fx.gold ?? 0)) * inc;
   const more = moreDilemma(d.kind);
   if (more) return Math.max(0, -(more.a.gold ?? 0)) * inc;
