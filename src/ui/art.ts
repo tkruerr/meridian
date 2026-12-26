@@ -639,7 +639,6 @@ const PLAN_ART: Record<string, string> = {
   op_steal: 'safe', op_sabotage: 'boom', op_unrest: 'crowd', op_smear: 'paper',
   ro_bulwark: 'fort', ro_depot: 'barracks', ro_market: 'port', ro_campus: 'lab', ro_meeting: 'summit',
   lf_trade: 'port', lf_defence: 'fort', lf_science: 'lab',
-  in_1: 'barracks', in_2: 'summit', in_3: 'combo', in_4: 'fort', in_5: 'station',
   er_power: 'combo', er_growth: 'gold', er_lore: 'lab', er_fame: 'summit', er_works: 'skycity',
   xa_appeal: 'mast', xa_cells: 'crowd', xa_arms: 'truck', xa_sabotage: 'boom',
   dg_land: 'combo', dg_gold: 'gold', dg_tech: 'lab', dg_battles: 'tank', dg_built: 'factory', dg_summits: 'summit',
