@@ -216,6 +216,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Geheimcode:** Im Krieg fängt der Funk ab und zu eine verschlüsselte Nachricht ab. Du stellst drei verschiedene Zeichen aus sechs ein und hast vier Versuche. Grün sitzt richtig, Gelb kommt an anderer Stelle vor, Grau gar nicht. Ein geknackter Code macht dein Heer 60 Tage lang 8 % stärker in Angriff und Verteidigung, solange der Krieg gegen dieses Land dauert.
 
+**Länderspiel:** Etwa einmal im Jahr lädt im Frieden ein Nachbar zum Freundschaftsspiel ein. Im Elfmeterschießen schießt und hältst du abwechselnd, drei Runden lang und bei Gleichstand bis zu zwei weitere. Wohin Torwart und Schütze schauen, stimmt meistens. Ein Sieg bringt 3 Stabilität und Zuspruch im Volk, und das Verhältnis zum Gegner wird in jedem Fall besser.
+
 **Der Maulwurf:** Gibt es ein Land, das dir grollt, tauchen dort irgendwann geheime Akten aus deinem Palast auf. Vier Verdächtige stehen zur Gegenüberstellung, drei Zeugen haben etwas gesehen, und für zwei bleibt Zeit. Wer nach Merkmalen fragt, die genau zwei der vier haben, weiß danach sicher, wer es war. Richtig bringt Stabilität und Gold, falsch kostet beides.
 
 **Fundstücke:** Alle paar Monate taucht in deinem Land oder vor deiner Küste etwas Ungewöhnliches auf: ein Heißluftballon, eine Schatztruhe, ein Wal, eine riesige Badeente. Wer es auf der Karte antippt, bekommt Gold, Stabilität oder gute Laune und einen Eintrag im Fundbuch (Aufträge, Erfolge). Alle zehn zusammen bringen 40 Tageseinnahmen.

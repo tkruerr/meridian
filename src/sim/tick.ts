@@ -85,6 +85,7 @@ import { guestStep } from './audience';
 import { findStep } from './finds';
 import { moleStep } from './mole';
 import { cipherStep } from './cipher';
+import { kickStep } from './kick';
 import { speechStep } from './speech';
 import { summitStep } from './summit';
 import { coldStep } from './cold';
@@ -215,7 +216,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   ferryStep(s); yield;
   musterStep(s); yield;
   wedgeStep(s); yield;
-  convoyStep(s); cipherStep(s); yield;
+  convoyStep(s); cipherStep(s); kickStep(s); yield;
   captiveStep(s); yield;
   legendStep(s); yield;
   talksStep(s); yield;

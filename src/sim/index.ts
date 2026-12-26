@@ -64,6 +64,7 @@ export * from './speech';
 export * from './finds';
 export * from './mole';
 export * from './cipher';
+export * from './kick';
 export * from './summit';
 export * from './vassal';
 export * from './drill';
