@@ -5,7 +5,7 @@ import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { GameState } from './types';
 
-export const GLYPH_ROUNDS = 3, GLYPH_PICKS = 4, GLYPH_SIGNS = 10, GLYPH_FIRST = 240, GLYPH_GAP = 520, GLYPH_SPREAD = 160, GLYPH_DAYS = 12, GLYPH_STAB = [1, 1, 2, 3] as const, GLYPH_MOOD = 3;
+export const GLYPH_ROUNDS = 3, GLYPH_PICKS = 4, GLYPH_SIGNS = 10, GLYPH_FIRST = 110, GLYPH_GAP = 520, GLYPH_SPREAD = 160, GLYPH_DAYS = 12, GLYPH_STAB = [1, 1, 2, 3] as const, GLYPH_MOOD = 3;
 /** Ein Bild: Anzahl 1 bis 3, Farbe 0 bis 2, Ding 0 bis 3 (Fisch, Vogel, Boot, Haus) */
 export type GlyphWord = readonly [n: number, col: number, thing: number];
 /** order: welche Eigenschaft an welcher Stelle steht (0 Anzahl, 1 Farbe, 2 Ding); in der ersten Runde sind es nur zwei Stellen */

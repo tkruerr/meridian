@@ -7,7 +7,7 @@ import { addStab } from './realm';
 import { atWar, enemiesOf } from './state';
 import type { Feast, FeastWish, GameState } from './types';
 
-export const FEAST_FIRST = 290, FEAST_GAP = 420, FEAST_SPREAD = 170, FEAST_DAYS = 25, FEAST_GUESTS = 5, FEAST_PAY = 3;
+export const FEAST_FIRST = 130, FEAST_GAP = 420, FEAST_SPREAD = 170, FEAST_DAYS = 25, FEAST_GUESTS = 5, FEAST_PAY = 3;
 export const FEAST_LIKE = 4, FEAST_SULK = 4, FEAST_STAB = 3, FEAST_THREAT = 6, FEAST_MIN = -50;
 const frac = (a: number, b: number): number => { let h = Math.imul(a + 0x3a1, 0x9e3779b1) ^ Math.imul(b + 0x6b5, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); h = Math.imul(h ^ (h >>> 13), 0x27d4eb2f); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 export const feastOpen = (s: GameState): boolean => !!s.feast && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile && s.feast.guests.every((g) => s.countries[g]?.alive && !atWar(s, s.player, g));

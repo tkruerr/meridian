@@ -4,7 +4,7 @@
 import { adventure, began, jitter } from './pace';
 import type { GameState, ShredJob } from './types';
 
-export const SHRED_N = 9, SHRED_PLANS = 5, SHRED_FIRST = 190, SHRED_GAP = 480, SHRED_SPREAD = 160, SHRED_DAYS = 20, SHRED_JUMP = [0, 0.1, 0.2, 0.3] as const, SHRED_SPARE = [1, 4] as const;
+export const SHRED_N = 9, SHRED_PLANS = 5, SHRED_FIRST = 90, SHRED_GAP = 480, SHRED_SPREAD = 160, SHRED_DAYS = 20, SHRED_JUMP = [0, 0.1, 0.2, 0.3] as const, SHRED_SPARE = [1, 4] as const;
 const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x6b1, 0x9e3779b1) ^ Math.imul(b + 0x4d7, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return (h ^ (h >>> 13)) >>> 0; };
 /** So viele Tausche sind mindestens nötig: Streifen minus Kreise der Vertauschung. */
 export function shredPar(order: readonly number[]): number {

@@ -43,7 +43,9 @@ export class Deck {
     const can = cards.filter((c) => c.fits && !this.later.has(c.id) && (!rest || c.urgent || c.id === this.held || this.known.has(c.id)));
     // Was in der Ruhe dazukommt, gilt erst danach als bekannt
     this.known = new Set(cards.filter((c) => !rest || this.known.has(c.id)).map((c) => c.id));
-    const open = can.find((c) => c.id === this.held) ?? can[0];
+    let open = can.find((c) => c.id === this.held) ?? can[0];
+    // Liegt eine gewöhnliche Karte schon lange ungelesen da, darf eine dringende sie ablösen; die alte wartet dann als Zeile
+    if (open && !open.urgent && !still && open.id === this.held && now - this.since >= SLOW_MS) open = can.find((c) => c.urgent) ?? open;
     if ((open?.id ?? '') !== this.held) { this.held = open?.id ?? ''; this.since = now; this.free = false; }
     if (this.held !== this.shown) { this.shown = this.held; if (open) this.turned = now; }
     return { open, waiting: cards.filter((c) => c !== open) };

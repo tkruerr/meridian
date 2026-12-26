@@ -5,7 +5,7 @@ import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { GameState, SweepJob } from './types';
 
-export const SWEEP_W = 7, SWEEP_H = 4, SWEEP_CELLS = SWEEP_W * SWEEP_H, SWEEP_ROUNDS = 3, SWEEP_TRIES = 3, SWEEP_FIRST = 300, SWEEP_GAP = 500, SWEEP_SPREAD = 160, SWEEP_DAYS = 12, SWEEP_STAB = [0, 1, 2, 3] as const, SWEEP_MOOD = 3;
+export const SWEEP_W = 7, SWEEP_H = 4, SWEEP_CELLS = SWEEP_W * SWEEP_H, SWEEP_ROUNDS = 3, SWEEP_TRIES = 3, SWEEP_FIRST = 135, SWEEP_GAP = 500, SWEEP_SPREAD = 160, SWEEP_DAYS = 12, SWEEP_STAB = [0, 1, 2, 3] as const, SWEEP_MOOD = 3;
 const RUNS = [4, 6, 8] as const, DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]] as const; // oben, rechts, unten, links
 export type SweepMap = Pick<SweepJob, 'house' | 'done'>;
 const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x7b5, 0x9e3779b1) ^ Math.imul(b + 0x1cf, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return (h ^ (h >>> 13)) >>> 0; };

@@ -146,6 +146,16 @@ test('Eine Warnung ist erledigt, sobald die Sache im Spielstand vorbei ist', () 
   expect(settled(N({ key: 'ev_cityLost' }), at({}))).toBe(false);
 });
 
+test('Eine lange ungelesene Karte macht einer dringenden Platz und wartet dann als Zeile', () => {
+  const card = (id: string, urgent = false) => ({ id, fits: true, urgent, html: () => '' }), d = new Deck();
+  expect(d.deal([card('amt')], 0, 0).open?.id).toBe('amt');
+  expect(d.deal([card('peril', true), card('amt')], 5000, 5).open?.id).toBe('amt'); // wird vielleicht gerade gelesen
+  const late = d.deal([card('peril', true), card('amt')], 50_000, 50);
+  expect(late.open?.id).toBe('peril'); expect(late.waiting.map((c) => c.id)).toEqual(['amt']);
+  expect(d.deal([card('amt')], 120_000, 90).open?.id).toBe('amt');
+  expect(d.deal([card('peril', true), card('amt')], 200_000, 99, true).open?.id).toBe('amt'); // in der Pause bleibt liegen, was da liegt
+});
+
 test('Erst wenn lange niemand mehr hinschaut, macht eine Auswahl den Karten Platz', () => {
   expect([lookedAway(AWAY_MS - 1, 500), lookedAway(AWAY_MS * 9, AWAY_DAYS - 1), lookedAway(AWAY_MS, AWAY_DAYS)]).toEqual([false, false, true]);
 });

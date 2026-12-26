@@ -7,7 +7,7 @@ import { addStab } from './realm';
 import { atWar, enemiesOf, hasTruce } from './state';
 import type { GameState, KickMatch } from './types';
 
-export const KICK_FIRST = 80, KICK_GAP = 380, KICK_SPREAD = 160, KICK_DAYS = 20, KICK_ROUNDS = 3, KICK_MAX = 5;
+export const KICK_FIRST = 45, KICK_GAP = 380, KICK_SPREAD = 160, KICK_DAYS = 20, KICK_ROUNDS = 3, KICK_MAX = 5;
 export const KICK_STAB = 3, KICK_MOOD = 5, KICK_REL = 6, KICK_REL_LOST = 10, KICK_MIN = -60;
 /** Wie oft stimmt, was man sieht: beim fremden Torwart, beim fremden Schützen. */
 export const KICK_TELL = [0.65, 0.6] as const;

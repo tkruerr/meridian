@@ -5,7 +5,7 @@ import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { Band, GameState } from './types';
 
-export const BAND_LENS = [3, 4, 6] as const, BAND_ROUNDS = 3, BAND_MISS = 3, BAND_FIRST = 340, BAND_GAP = 480, BAND_SPREAD = 170, BAND_DAYS = 20;
+export const BAND_LENS = [3, 4, 6] as const, BAND_ROUNDS = 3, BAND_MISS = 3, BAND_FIRST = 140, BAND_GAP = 480, BAND_SPREAD = 170, BAND_DAYS = 20;
 export const BAND_STAB = [0, 0, 1, 3] as const, BAND_MOOD = 6;
 const frac = (a: number, b: number): number => { let h = Math.imul(a + 0x6d3, 0x9e3779b1) ^ Math.imul(b + 0x9f1, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); h = Math.imul(h ^ (h >>> 13), 0x27d4eb2f); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /** Melodie aus vier Instrumenten; nie dreimal dasselbe hintereinander, und in der ersten Runde nie zweimal. */

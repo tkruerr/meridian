@@ -1172,3 +1172,6 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 /* Startbildschirm: Fenster öffnen sich neben dem Menü statt darüber */
 .broad .titled .saves{left:calc(50% + 190px)}
 .rank li.gap{margin-top:9px}.saves.rank .climb{display:flex;gap:10px;align-items:flex-start;margin:12px 16px;padding:10px 12px;background:rgba(230,185,63,.1);border-left:3px solid var(--gold);line-height:1.4}.saves.rank .climb svg.i{color:var(--gold);width:18px;height:18px;margin-top:2px}
+@media (min-width:641px) and (max-width:1000px){.raise.builds{grid-template-columns:repeat(3,1fr)}}
+/* Niedrige Bildschirme: Unter einer offenen Karte bleibt von der „Lage“ die wichtigste Warnung stehen */
+@media (min-width:641px) and (min-height:780px) and (max-height:900px){.right:has(.offer:not(.fold)):not(:has(.grand:not(.fold))) .side:has(ul.sit>li.bad){display:block;flex:none;padding:8px 12px;overflow:hidden}.right:has(.offer:not(.fold)) .side:has(ul.sit>li.bad)>:not(ul.sit),.right:has(.offer:not(.fold)) .side:has(ul.sit>li.bad)>ul.sit>li:not(:first-child){display:none}}

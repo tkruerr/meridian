@@ -7,7 +7,7 @@ import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { GameState } from './types';
 
-export const FLOE_W = 9, FLOE_H = 6, FLOE_FIRST = 200, FLOE_GAP = 560, FLOE_SPREAD = 160, FLOE_DAYS = 15, FLOE_SLACK = 9, FLOE_STAB = [1, 1, 2, 3] as const, FLOE_REL = [4, 6, 9, 12] as const;
+export const FLOE_W = 9, FLOE_H = 6, FLOE_FIRST = 95, FLOE_GAP = 560, FLOE_SPREAD = 160, FLOE_DAYS = 15, FLOE_SLACK = 9, FLOE_STAB = [1, 1, 2, 3] as const, FLOE_REL = [4, 6, 9, 12] as const;
 /** Richtungen: rechts, runter, links, hoch */
 export const FLOE_DIR = [[1, 0], [0, 1], [-1, 0], [0, -1]] as const;
 /** ice: Eisberge, tents: Schollen mit Zelt, start: Eisbrecher, best: kürzeste Zahl an Fahrten */
