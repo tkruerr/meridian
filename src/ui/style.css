@@ -1162,3 +1162,5 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 @media (min-width:641px) and (max-width:1200px){.win .row.eras{grid-template-columns:repeat(6,1fr)}.win .row.eras>button.opt{grid-column:span 2}.win .row.eras>button.opt:nth-last-child(-n+2){grid-column:span 3}}
 /* Hilfe zur offenen Karte, neben „Später“ */
 .pile .ask{display:inline-flex;align-items:center;gap:5px;margin-right:14px}.pile .ask svg.i{width:16px;height:16px;color:var(--gold)}
+/* Kleine Handys: „Lage“ bleibt niedriger, damit die Karte sichtbar ist. Der Rest lässt sich rollen. */
+@media (max-width:640px) and (min-height:500px) and (max-height:740px){.right:not(:has(.offer)):not(:has(.side>.capital)):has(ul.sit){max-height:41%}}
