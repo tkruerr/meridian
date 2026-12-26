@@ -31,7 +31,8 @@ import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle,
 import { OMEN_ICON, omenGoal } from './year';
 import { lineupOf, MOLE_ICON, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
 import { MOLE_ASKS, MOLE_CLUES, moleLeft, moleOpen } from '../sim/mole';
-import type { MoleClue } from '../sim/types';
+import type { MoleClue, SneakAct, SneakId } from '../sim/types';
+import { SNEAK_ACTS, SNEAK_BEST, SNEAK_STEPS, sneakNow, SNEAKS } from '../sim/captive';
 import { ASK_ICON, LOOK, SLIP_ICON, TONE_ICON } from './summit';
 
 export interface Studio { press?: (a: string, v: number) => void; /* Knopf einer Karte, der kein Befehl ist */ win?: () => WinCtx; past?: (from: number) => string[]; /* wichtigste eigene Ereignisse seit diesem Tag */ heard?: (c: Command) => string; /* führt den Befehl aus und nennt die Meldung, die daraus wurde */ s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
@@ -276,24 +277,39 @@ export const captiveFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   const p = s.player, x = s.captives![side]!, g = x.gen, own = land(s, p), foe = land(s, x.land), mine = side === 'own', chap = t(mine ? 'fc_place_own' : 'fc_place_foe', { c: o.name(x.land), date: o.date() });
   const n = { name: g.name, c: o.name(x.land), v: o.fmt(mine ? payCost(s) : sellGold(s)), p: mine ? Math.round(raidOdds(s) * 100) : 0, h: tail(HERO_STAB), f: tail(HERO_FAIL), cp: tail(QUIZ_CP), x: Math.round(QUIZ_XP * 100), qr: tail(QUIZ_REL), r: tail(FREE_REL), th: tail(FREE_THREAT), other: s.captives?.[mine ? 'foe' : 'own']?.gen.name ?? '' };
   const room = (open = false): Shot => ({ k: 'cell', own, foe, side, open, face: { name: g.name, trait: g.trait, level: generalLevel(g.xp) } }), who: Beat['who'] = { name: g.name, sub: o.name(mine ? p : x.land), flag: flagHtml(s.countries[mine ? p : x.land], 'big') };
-  if (fresh) {
+  if (fresh && !x.sneak) {
     yield { shot: room(), chap, title: t('gf_' + side, n), text: t('fc_open_' + side, n), ms: 5200, sound: mine ? 'loss' : 'war' };
     yield { shot: room(), chap, who, talk: true, text: t(`fc_hi_${side}${1 + (hashName(g.name) % 3)}`, n) };
   }
   if (captiveOpen(s) !== side) return;
   let act: CaptiveAct | '' = ''; outcome = '';
   const icon: Record<string, string> = { pay: 'Coins', raid: 'Eye', hero: 'Medal', sell: 'Coins', quiz: 'Target', free: 'HeartHandshake', swap: 'ArrowLeftRight', wait: 'Eye' };
-  yield {
+  if (!x.sneak) yield {
     shot: room(), chap, text: t('fc_ask_' + side, n), hint: { face: castHtml(mine ? 'mara' : 'otto'), text: t('fc_tip_' + side) },
-    picks: [...(canSwap(s) ? ['swap' as const] : []), ...(mine ? OWN_ACTS : FOE_ACTS)].map((a) => { const no = captiveBlock(s, a); return { icon: icon[a], label: t('gf_' + a, n), sub: t(no === 'gold' ? 'pe_no_gold' : no === 'poor' ? 'gf_poor' : `gf_${a}_s`, n), off: !!no, cls: a === 'raid' ? 'war' : '', go: () => { act = a; outcome = ''; o.run({ t: 'captive', act: a }); } }; }),
+    picks: [...(canSwap(s) ? ['swap' as const] : []), ...(mine ? OWN_ACTS : FOE_ACTS)].map((a) => { const no = captiveBlock(s, a); return { icon: icon[a], label: t('gf_' + a, n), sub: t(no === 'gold' ? 'pe_no_gold' : no === 'poor' ? 'gf_poor' : `gf_${a}_s`, n), off: !!no, cls: a === 'raid' ? 'war' : '', go: () => { act = a; outcome = ''; o.run({ t: 'captive', act: a === 'raid' ? 'sneak' : a }); } }; }),
   };
-  if (!act) return;
+  if (!act && !x.sneak) return;
+  // Der Trupp schleicht an drei Hindernissen vorbei; jede gute Wahl hebt die Aussicht, am Ende entscheidet die Nacht
+  if (x.sneak) {
+    if (act) yield { shot: { k: 'scene', kind: 'air' }, chap, text: t('fc_raid', n), ms: 3600, sound: 'jet' };
+    act = 'raid';
+    const odds = (d?: number) => { const v = Math.round((s.captives?.own === x ? raidOdds(s) : last) * 100); return { label: t('snk_odds'), v, text: d === undefined ? `${v} %` : `${v} % (${tail(d)})`, delta: d }; };
+    let last = raidOdds(s);
+    for (let id = sneakNow(s); id; id = sneakNow(s)) {
+      const spot: SneakId = id, step = x.sneak.at + 1; let go: SneakAct | '' = '';
+      yield { shot: { k: 'sneak', id: spot }, chap: t('snk_step', { n: step, m: SNEAK_STEPS }), text: t(`snk_${spot}`), meter: odds(), picks: SNEAK_ACTS.map((a): Pick => ({ icon: SNEAK_ICON[a], label: t(`snk_${spot}_${a}`), sub: t('snk_' + a), go: () => { go = a; last = Math.min(0.97, Math.max(0.05, raidOdds(s) + SNEAKS[spot][a] / 100)); outcome = ''; o.run({ t: 'sneak', act: a }); } })) };
+      if (!go) return;
+      const d = SNEAKS[spot][go], done = d >= SNEAK_BEST ? 'good' : d > 0 ? 'ok' : 'bad';
+      yield { shot: { k: 'sneak', id: spot, done }, chap: t('snk_step', { n: step, m: SNEAK_STEPS }), text: t(done === 'ok' ? 'snk_ok' : `snk_${spot}_${done}`), meter: odds(d), sound: done === 'bad' ? 'alarm' : undefined, ms: 4600 };
+    }
+    if (!outcome) return;
+  }
   const how = outcome || act;
-  if (act === 'raid') yield { shot: { k: 'scene', kind: 'air' }, chap, text: t('fc_raid', n), ms: 3600, sound: 'war' };
   if (['pay', 'raid', 'swap'].includes(how)) { yield { shot: room(true), chap, title: t('fc_t_home'), text: t('fc_end_home', n), sound: 'cheer' }; return; }
   if (how === 'quiz') yield { shot: room(), chap, who, talk: true, text: t('fc_quiz', n), ms: 3600 };
   yield { shot: how === 'dead' ? { k: 'scene', kind: 'defeat' } : how === 'hero' ? { k: 'podium', host: own, crowd: 80, war: true } : how === 'quiz' ? room() : { k: 'leave', guest: foe }, chap, title: t('fc_t_' + how), text: t('fc_end_' + how, n), sound: how === 'dead' ? 'loss' : how === 'hero' ? 'cheer' : undefined };
 })(), true);
+export const SNEAK_ICON: Record<SneakAct, string> = { soft: 'Feather', lure: 'Bell', dash: 'FastForward' };
 // ---------- Jahreswechsel ----------
 export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), y = s.year; if (!mottoOpen(s) || !y?.prev) return;
