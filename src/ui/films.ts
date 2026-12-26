@@ -105,6 +105,8 @@ import { DUD_PLAN, DUD_STAB, dudFuse, dudOpen, dudScore } from '../sim/dud';
 import { dudSpot, type DudShot } from './dud';
 import { SEEK_PLAN, SEEK_STAB, SEEK_TRAITS, seekAsks, seekCrowd, seekHas, seekLeft, seekOpen, seekScore } from '../sim/seek';
 import { seekSpot, seekTrait, type SeekShot } from './seek';
+import { MORSE_STAB, MORSE_TABLE, MORSE_WORDS, morseOpen, morseScore, morseSheet } from '../sim/morse';
+import { morseSpot, type MorseShot } from './morse';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1330,6 +1332,26 @@ export const seekFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   if (s.seek === x) return; const n = seekScore(x.ok);
   yield { shot: shot('end'), chap: place, title: t('sdk_sum', { n: x.ok, m: SEEK_PLAN.length }), text: t('sdk_r' + n, { a: SEEK_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Blinkzeichen ----------
+export const morseFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.morse; if (!x || !morseOpen(s)) return;
+  const place = t('bkz_place', { date: o.date() }), on = () => s.morse === x && morseOpen(s), shot = (what: MorseShot['what'], more: Partial<MorseShot> = {}): Shot => ({ k: 'morse', what, ...more });
+  if (!x.round && !x.pos && !x.miss) {
+    let go = false;
+    yield { shot: shot('hut'), chap: place, text: t('bkz_in'), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Search', label: t('bkz_go'), sub: t('bkz_go_s', { a: MORSE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('bkz_no'), go: () => o.run({ t: 'morse', at: -1 }) }] };
+    if (!go) return;
+  }
+  let bad: number | undefined, told = '';
+  while (on()) {
+    const round = x.round, pos = x.pos, q = morseSheet(x.seed, round), chap = `${place}, ${t('bkz_part', { n: round + 1, m: MORSE_WORDS.length })}`, first = !round && !pos; let at = -1;
+    yield { shot: shot('sheet', { sheet: q, pos, trail: !round, bad }), chap, text: told ? t('bkz_told', { l: told }) : bad !== undefined ? t('bkz_miss') : pos ? t('bkz_next', { n: pos + 1, m: q.word.length }) : t('bkz_ask' + round), sound: bad !== undefined ? 'deny' : pos ? 'note2' : 'note0', hint: first && bad === undefined ? { face: castHtml('otto'), text: t('bkz_tip') } : undefined, picks: Array.from({ length: MORSE_TABLE }, (_, i): Pick => ({ icon: '', bare: true, spot: morseSpot(i), label: t('bkz_letter', { l: q.table[i] }), go: () => { at = i; } })) };
+    if (at < 0 || !on()) return; const good = q.table[at] === q.word[pos]; o.run({ t: 'morse', at }); const help = !good && (s.morse !== x || x.pos !== pos || x.round !== round); bad = good || help ? undefined : at; told = help ? q.word[pos] : '';
+    if ((good || help) && pos === q.word.length - 1) { told = ''; yield { shot: shot('sheet', { sheet: q, pos, done: true }), chap, title: undefined, text: t('bkz_w_' + q.word), sound: 'cheer', ms: 5500 }; }
+  }
+  if (s.morse === x) return; const n = morseScore(x.miss);
+  yield { shot: shot('end'), chap: place, title: t('bkz_sum' + n), text: t('bkz_r' + n, { a: MORSE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------
