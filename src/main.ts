@@ -47,7 +47,7 @@ import { ringSituation } from './ui/ring';
 import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
 import { bestBuild, bestPact, bestTarget, goAhead, shielded, friendSteps, mateDue, neighborRisk } from './sim';
 import { canAskMore, ripePeace } from './ui/harvest';
-import { bestGuard, bestStrike, type Move } from './ui/tactics';
+import { bestGuard, bestStrike, siegeLeft, type Move } from './ui/tactics';
 import { campAtStart } from './sim';
 import { bestSpend, buyRemedy, calmRemedy, mineBlock, mineCost, mineRemedy, purseRemedy, shortages, supplyRatio } from './sim';
 import { ERA_TOP, eraCounsel, lobbyCounsel, tally, techCounsel, voteCounsel } from './sim';
@@ -2906,7 +2906,7 @@ function situationNow(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
   const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number; raise?: number; fix?: Command[]; deal?: number; look?: number; sign?: number }[] = [...sagaSituation(winCtx()), ...finaleSituation(winCtx()), ...goalSituation(winCtx()), ...warAimSituation(winCtx()), ...feudSituation(winCtx()), ...heartsSituation(winCtx()), ...mailSituation(s, name), ...courtSituation(winCtx()), ...proxySituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...cipherSituation(winCtx()), ...restSituation(winCtx()), ...jointSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
   items.push(...coupSituation(winCtx()), ...goldenSituation(winCtx()), ...upsetSituation(winCtx()));
-  if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
+  if (capitalBesieged(s, p)) { const left = siegeLeft(s, p); items.unshift({ cls: 'bad', text: left < 0 ? t('sit_atGates') : t('sit_besieged', { n: span(left, true) }), look: k.capital }); }
   const short = shortArmies(s);
   if (short) items.push({ cls: 'bad', text: t(short === 1 ? 'sit_short1' : 'sit_shortN', { n: short, foe: fmt(foeMen(s)), own: fmt(s.stats[p].armyStrength) }), raise: short });
   for (const x of s.countries) {
@@ -3046,8 +3046,8 @@ function situationNow(): string {
   // Warnungen zuerst, dann Laufendes, dann Vorschläge. Was nicht passt, steht hinter einem Knopf, statt still wegzufallen.
   const { list, rest } = pickLines(open, moreSit);
   const rows = list.map((x) => {
-    const sign = x.c !== undefined ? flagHtml(s.countries[x.sign ?? x.c]) : icon(x.a !== undefined || x.raise ? 'Shield' : x.w ? (W_ICON[x.w] as keyof typeof ICONS) : 'Lightbulb');
-    const act = x.fix ? null : x.deal !== undefined ? ['harvest', x.deal] : x.raise ? ['raise', x.raise] : x.city !== undefined ? ['toCity', x.city] : x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;
+    const sign = x.c !== undefined ? flagHtml(s.countries[x.sign ?? x.c]) : icon(x.a !== undefined || x.raise || x.look === k.capital ? 'Shield' : x.w ? (W_ICON[x.w] as keyof typeof ICONS) : 'Lightbulb');
+    const act = x.fix ? null : x.deal !== undefined ? ['harvest', x.deal] : x.raise ? ['raise', x.raise] : x.look !== undefined ? ['look', x.look] : x.city !== undefined ? ['toCity', x.city] : x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;
     const body = `${sign}<span>${esc(x.text)}</span>`;
     return `<li class="${x.cls}">${x.fix ? `<button class="link" data-cmd="${esc(JSON.stringify(x.fix))}"${x.look !== undefined ? ` data-look="${x.look}"` : ''}>${body}</button>` : act ? `<button class="link" data-a="${act[0]}" data-v="${act[1]}"${act[0] === 'win' ? ` data-p="${x.pg ?? ''}"${x.k === 'shielded' ? ` data-sel="${x.c}"` : ''}` : ''}>${body}</button>` : body}${x.cls === 'good' ? `<button class="hush" data-cmd="${esc(JSON.stringify({ t: 'hush', key: lineKey(x) }))}" aria-label="${esc(t('sit_hush'))}" title="${esc(t('sit_hush'))}">${icon('X')}</button>` : ''}</li>`;
   }).join('');
