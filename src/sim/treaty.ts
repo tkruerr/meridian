@@ -11,7 +11,7 @@ import { addRelation, addThreat, alliesOf, breakAlliance } from './diplomacy';
 import { DIRS8, cellDistance, neighbor } from './grid';
 import { addStab } from './realm';
 import { restlessLands, restore } from './revolt';
-import { heldCells, atWar, findWar, updateGeography, updateStats } from './state';
+import { heldCells, atWar, findWar, geographyParts, updateGeography, updateStats } from './state';
 import { canResearch, grantTech } from './tech';
 import { noteLand } from './aftermath';
 import { aimCredit } from './waraim';
@@ -204,13 +204,17 @@ export function applyClause(s: GameState, by: number, on: number, c: Clause, cou
 
 /** Vertrag schließen: erst die Klauseln, dann der Friede (Armeen auf fremdem Boden kehren so gleich heim). */
 export function signTreaty(s: GameState, by: number, on: number, list: Clause[]): void {
+  for (const _ of signParts(s, by, on, list)) { /* ohne Pause weiter */ }
+}
+/** Dasselbe in Stücken: Nach jeder Klausel wird die Welt neu gezählt, dazwischen darf die Oberfläche zeichnen. */
+function* signParts(s: GameState, by: number, on: number, list: Clause[]): Generator<void, void> {
   const done = list.filter((c) => clauseCost(s, by, on, c) >= 0);
-  done.forEach((c, i) => applyClause(s, by, on, c, i < done.length - 1)); // nach der letzten zählt erst der Friede neu
+  for (const [i, c] of done.entries()) { applyClause(s, by, on, c, i < done.length - 1); yield; } // nach der letzten zählt erst der Friede neu
   makePeace(s, by, on);
   photoCall(s, by, on);
   if (!done.length) return;
-  updateStats(s);
-  updateGeography(s);
+  updateStats(s); yield;
+  yield* geographyParts(s);
   if (by === s.player && done.some((c) => !isGive(c))) bump(s, 'treaties');
   s.events.push({ type: 'treaty', by, on, list: done });
 }
@@ -244,6 +248,10 @@ export function pickClauses(s: GameState, by: number, on: number, budget: number
  * An den Spieler geht der Vertrag als Angebot, sonst entscheidet die Gegenseite sofort.
  */
 export function aiTreaty(s: GameState, id: number, e: number): boolean {
+  const it = aiTreatyParts(s, id, e);
+  for (;;) { const r = it.next(); if (r.done) return r.value; }
+}
+export function* aiTreatyParts(s: GameState, id: number, e: number): Generator<void, boolean> {
   const war = findWar(s, id, e);
   if (!war) return false;
   // Ein Mitstreiter des Spielers lässt sich nicht herauskaufen, solange die Abmachung gilt
@@ -262,7 +270,8 @@ export function aiTreaty(s: GameState, id: number, e: number): boolean {
   // Der Verlierer lockt mit Zugeständnissen: Sie zählen für den Sieger wie eigene Punkte
   const worth = list.reduce((n, c) => n + clauseCost(s, by, on, c), 0);
   if (treatyBudget(s, id, e) + (by === e ? worth : 0) < 0) { s.events.push({ type: 'peaceRejected', from: id, to: e }); return false; }
-  signTreaty(s, by, on, list);
+  yield;
+  yield* signParts(s, by, on, list);
   return true;
 }
 
