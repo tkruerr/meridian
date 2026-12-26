@@ -1199,3 +1199,7 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 @media (max-width:640px){body:has(.bulletin:not([hidden])) .offer:not(.fold) .topic{height:60px}}
 .win .exhead .topic{height:150px;filter:none;object-position:50% 74%!important;border-radius:3px}
 @media (min-width:641px){.win .exhead{float:left;width:300px;margin:0 18px 8px 0}.win .exhead .topic{height:176px;object-position:50% 60%!important}}
+/* Endbildschirm am Handy: Knöpfe in zwei gleich breiten Spalten, bei ungerader Zahl der wichtigste oben über beide. */
+@media (max-width:640px){.saves.result>.resrow{display:grid;grid-template-columns:1fr 1fr}.saves.result>.resrow button{justify-content:center;min-height:44px}.saves.result>.resrow button:first-child:nth-last-child(odd){grid-column:1/-1}}
+/* Handy: Große Tafeln (Rangliste, Hilfe, Ergebnis) enden über der Fensterleiste, statt sie halb zu verdecken. */
+@media (max-width:640px){#ui:has(.dock) .saves{max-height:calc(100% - var(--topH,64px) - var(--foot,60px) - 12px)}}

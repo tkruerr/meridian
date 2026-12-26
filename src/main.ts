@@ -3478,7 +3478,10 @@ function rankPanel(): string {
  * Daten kommen alle 30 Spieltage aus der Simulation (s.history).
  */
 function historyChart(): string {
-  const h = s.history ?? [], n = h.length / 4, W = 200, H = 30;
+  const h = [...s.history ?? []], st = s.stats[s.player], W = 200, H = 30;
+  // Der letzte Punkt ist immer heute, damit Kurve und Zahlen zum Rest des Fensters passen
+  if (st && s.countries[s.player].alive && h.length && h[h.length - 4] < s.day) h.push(s.day, st.cells, Math.round(st.income * 100), Math.round(st.armyStrength / 1000));
+  const n = h.length / 4;
   if (n < 2) return '';
   const series: [number, string, string, (v: number) => string][] = [[1, 'land', t('cells'), (v) => fmt(v)], [2, 'gold', t('fIncome'), (v) => fmt(v / 100)], [3, 'army', t('army'), (v) => fmt(v * 1000)]];
   const rows = series.map(([k, cls, label, show]) => {
@@ -3511,7 +3514,7 @@ function resultStats(): string {
   const years = (s.day / 365).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 1 });
   return `<dl class="stats">
     <div><dt>${esc(t('resRank'))}</dt><dd>${rank}.</dd></div>
-    <div><dt>${esc(t('resLand'))}</dt><dd>${pct > 0 ? '+' : pct ? '' : '±'}${pct}${percent()}</dd></div>
+    <div><dt>${esc(t('resLand'))}</dt><dd>${pct > 0 ? '+' : pct ? '−' : '±'}${Math.abs(pct)}${percent()}</dd></div>
     <div><dt>${esc(t('vassals'))}</dt><dd>${vassals}</dd></div>
     <div><dt>${esc(t('resYears'))}</dt><dd>${years}</dd></div></dl>`;
 }
