@@ -2449,8 +2449,7 @@ function renderSound() {
     <input type="range" name="${k}" min="0" max="100" step="5" value="${Math.round(st[k] * 100)}"><output>${Math.round(st[k] * 100)}</output></label>`;
   soundPanel.innerHTML = `<h2>${icon("Settings")}${esc(t("sound"))}<span class="grow"></span><button data-a="sound" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
     ${slider('master')}${slider('music')}${slider('sfx')}${slider('ambient')}
-    <label class="check"><input type="checkbox" name="muted" ${st.muted ? 'checked' : ''}><span>${esc(t('mute'))}</span></label>
-    <p class="hint">${esc(t('soundHint'))}</p>
+    <label class="check"><input type="checkbox" name="muted" ${st.muted ? 'checked' : ''}><span>${esc(touchUI() ? t('mute').replace(/ \(.*\)$/, '') : t('mute'))}</span></label>
     <div class="row"><button data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button></div>
     <h3>${esc(t('uiScale'))}</h3>
     <div class="row">${UI_SCALES.filter((v) => v <= uiCap()).map((v) => `<button data-a="uiScale" data-v="${v}" aria-pressed="${v === uiz}">${Math.round(v * 100)}${percent()}</button>`).join('')}</div>
