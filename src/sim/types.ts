@@ -281,6 +281,8 @@ export type DryAct = 'rest' | 'home' | 'loan' | 'tax' | 'wait';
 export type CabalAct = 'join' | 'gold' | 'warn' | 'pass';
 /** Vorteile für eine volle Reihe Glückssterne (luck.ts) */
 export type LuckId = 'purse' | 'men' | 'trust' | 'peers' | 'mind' | 'build' | 'sword' | 'wall';
+/** Antworten auf einen Abrüstungsvertrag (yoke.ts) */
+export type YokeAct = 'keep' | 'buy' | 'hide' | 'tear' | 'lull' | 'low' | 'dare' | 'pay' | 'stand';
 export type FallAct = 'help' | 'free' | 'grab' | 'pass';
 export type GiantAct = 'woo' | 'rumor' | 'awe' | 'wait' | 'stand' | 'yield';
 export type GavelAct = 'bid' | 'jump' | 'pass';
@@ -560,6 +562,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'star'; n: number; need: number }
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
+  | { type: 'yoke'; how: 'ask' | 'doubt' | 'found' | YokeAct; foe: number }
   | { type: 'fall'; how: 'start' | 'help' | 'free' | 'grab'; foe: number; n: number }
   | { type: 'giant'; how: 'start' | 'round' | 'last' | 'left' | 'join' | 'caught' | 'awe' | 'broke' | 'yield' | 'off' | 'war' | 'won' | 'over'; foe?: number; n?: number }
   | { type: 'gavel'; how: 'start' | 'won' | 'lost' | 'none'; lot: string; by?: number; gold?: number; share?: number }
@@ -872,6 +875,8 @@ export interface GameState {
   /** Eingeweiht (cabal.ts): Länder ids schlagen am Tag until gegen foe los; ask wartet auf den Spieler. */
   cabal?: { foe: number; ids: number[]; until: number; ask?: true; join?: true; warned?: true };
   cabalNext?: number;
+  /** Abrüstungsvertrag des Spielers (yoke.ts): hide seit wann heimlich aufgerüstet wird, heat der Verdacht (0 bis 100), low so lange hält er still. */
+  yoke?: { foe: number; until: number; card?: 'ask' | 'doubt' | 'found'; hide?: number; heat?: number; low?: number; dared?: boolean; done?: boolean };
   /** Ein Großreich ist zerbrochen (fall.ts): lands sind die neu erstandenen Länder; wartet bis until auf den Spieler. */
   fall?: { holder: number; lands: number[]; until: number };
   fallNext?: number;

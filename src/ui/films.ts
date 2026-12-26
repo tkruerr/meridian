@@ -1,7 +1,7 @@
 // Drehbücher der Zwischensequenzen. Jedes ist ein Generator: Nach einer Frage läuft es mit dem Stand weiter, den die Antwort
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
-import { upshotOf } from './upshot';
+import { pulse, shiftOf, upshotOf, type UpshotShot } from './upshot';
 import {
   BREAK_STAB, demandDef, demandGold, FACTIONS, REFUSE, RIVAL, type FactionId, type ChanceId,
   guestBlock, guestEffect, guestGood, guestOpen, leagueOf, sagaOpen, sagaProgress, mottoOpen, OMEN_STAB, omenGold, omenOpen, omenPicks, type OmenId, MOTTOS, MOTTO_FX, type MottoId,
@@ -574,18 +574,19 @@ export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara
   const list = [...box.querySelectorAll<HTMLButtonElement>('button[data-cmd]')].slice(0, 5);
   if ((!art && !pic) || !text || list.length < 2) return null;
   const shot: Shot = pic ?? { k: 'topic', kind: art! }, chap = t('fq_place', { date: o.date() }), who: Beat['who'] = { name: voice[0].toUpperCase() + voice.slice(1), sub: t('fq_' + voice), face: castHtml(voice, 'big') };
+  let then: UpshotShot | null = null; // was die Wahl im Land bewegt, als Bild
   return reel((function* (): Script {
     yield { shot, chap, who, talk: true, title, text };
     let said: { label: string; sub: string; quiet: boolean; face?: string; fx?: string } | null = null, end: Beat | null = null;
     yield { shot, chap, text, picks: list.map((b) => {
       const small = b.querySelector('small'), fx = [...(small?.querySelectorAll('.fx') ?? [])], sub = (fx.length ? fx.map((n) => n.textContent).join(', ') : small?.textContent ?? '').trim(), span = b.querySelector('span') ?? b, quiet = b.classList.contains('link');
       const label = [...span.childNodes].filter((n) => n.nodeName !== 'SMALL' && n.nodeName !== 'EM').map((n) => n.textContent).join('').trim() || (b.textContent ?? '').trim();
-      return { icon: quiet ? 'Hourglass' : 'ArrowRight', svg: b.querySelector('img, svg')?.outerHTML, cls: quiet ? 'quiet' : '', label, sub, off: b.disabled, go: () => { const cmd = JSON.parse(b.dataset.cmd!) as Command; end = after?.(cmd) ?? null; const news = o.heard ? o.heard(cmd) : (o.run(cmd), ''); said = { label, sub: news || (sub.includes('%') ? '' : sub), quiet, face: b.querySelector('img.portrait')?.outerHTML, fx: sub }; } };
+      return { icon: quiet ? 'Hourglass' : 'ArrowRight', svg: b.querySelector('img, svg')?.outerHTML, cls: quiet ? 'quiet' : '', label, sub, off: b.disabled, go: () => { const cmd = JSON.parse(b.dataset.cmd!) as Command, was = pulse(o.s()); end = after?.(cmd) ?? null; const news = o.heard ? o.heard(cmd) : (o.run(cmd), ''); said = { label, sub: news || (sub.includes('%') ? '' : sub), quiet, face: b.querySelector('img.portrait')?.outerHTML, fx: sub }; const q = end ? null : shiftOf(o.s(), was); then = q && { id: q.id, own: land(o.s(), o.s().player), other: q.other >= 0 ? land(o.s(), q.other) : undefined }; } };
     }) };
     const x = said as { label: string; sub: string; quiet: boolean; face?: string; fx?: string } | null;
     if (end) yield { ...(end as Beat), hint: x?.fx ? { face: '', text: x.fx } : undefined };
     else if (x?.face && !x.quiet) { const [n, job] = x.label.split(', '); yield { shot, chap, who: { name: n, sub: job, face: x.face }, talk: true, title: x.label, text: t(`fe_hired${1 + (hashName(n) % 3)}`), hint: x.sub ? { face: '', text: x.sub } : undefined, sound: 'cheer' }; } // die gewählte Person meldet sich selbst
-    else if (x && !x.quiet) yield { shot, chap, who, talk: true, title: x.label, text: t(`fq_ok_${voice}${1 + (hashName(title + x.label + o.s().day) % 6)}`), hint: x.sub ? { face: '', text: x.sub } : undefined };
+    else if (x && !x.quiet) yield { shot: then ? { k: 'upshot', ...(then as UpshotShot) } : shot, chap: then ? t('ups_at', { date: o.date() }) : chap, who, talk: true, title: x.label, text: [then ? t(`ups_${(then as UpshotShot).id}${1 + (hashName(title + x.label) % 2)}`) : '', t(`fq_ok_${voice}${1 + (hashName(title + x.label + o.s().day) % 6)}`)].filter(Boolean).join(' '), hint: x.sub ? { face: '', text: x.sub } : undefined };
   })(), true);
 }
 /** Was aus einer Gelegenheit wird: je Weg ein eigenes Bild und ein Wort des Staatschefs. Vor der Antwort gerufen, danach ist sie weg. */
@@ -597,7 +598,9 @@ export function chanceEnd(o: Studio, cmd: Command): Beat | null {
 }
 /** Was das Land aus dem Krieg macht, spielt als eigene Szene. Auch vor der Antwort gerufen. */
 export function afterEnd(o: Studio, cmd: Command): Beat | null {
-  const s = o.s(), x = s.aftermath; if (cmd.t !== 'aftermath' || cmd.id === 'none' || !x) return null;
+  const s = o.s(), x = s.aftermath, cap = s.capture;
+  if (cmd.t === 'capture' && cmd.id !== 'none' && cap) { const id = cmd.id === 'mercy' ? 'bread' : cmd.id === 'plunder' ? 'loot' : 'guns', city = s.cities![cap.city][lang() === 'de' ? 'de' : 'en']; return { shot: { k: 'upshot', id, own: land(s, s.player) }, chap: t('ups_in', { city, date: o.date() }), who: { name: 'Otto', sub: t('fq_otto'), face: castHtml('otto', 'big') }, talk: true, title: t('cp_' + cmd.id), text: t(`ups_${id}${1 + (hashName(city) % 2)}`), sound: id === 'loot' ? 'loss' : 'cheer' }; }
+  if (cmd.t !== 'aftermath' || cmd.id === 'none' || !x) return null;
   return { shot: { k: 'homeward', id: cmd.id, own: land(s, s.player) }, chap: t('hmw_p_' + cmd.id, { city: capital(o, s.player), date: o.date() }), title: t('af_' + cmd.id), text: t('hmw_' + cmd.id, { n: x.days, c: o.name(x.foe) }), sound: cmd.id === 'parade' || cmd.id === 'home' ? 'cheer' : cmd.id === 'memorial' ? 'peace' : 'select' };
 }
 // ---------- Anruf aus dem Ausland ----------

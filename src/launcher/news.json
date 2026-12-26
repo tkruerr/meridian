@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-stadt",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Einzug in die Stadt: Brot, Beute oder Kanonen",
+      "en": "Entering the city: bread, loot or cannons"
+    },
+    "text": {
+      "de": "Nach der Einnahme einer großen Stadt siehst du jetzt, wie deine Truppen auftreten. Und auch alle übrigen Fragen deiner Berater zeigen danach in einer kleinen Szene, was sich im Land verändert hat.",
+      "en": "After taking a big city you now see how your troops behave. All other questions from your advisers also end with a small scene that shows what changed in the country."
+    }
+  },
+  {
     "id": "2026-12-27-folgen",
     "date": "2026-12-27",
     "image": "parade",
@@ -1531,6 +1544,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-26-abruestung",
+    "date": "2026-12-26",
+    "image": "fort",
+    "title": {
+      "de": "Abrüstungsvertrag: Du entscheidest",
+      "en": "Disarmament treaty: your call"
+    },
+    "text": {
+      "de": "Nach einem verlorenen Krieg musst du dein Heer nicht mehr einfach fünf Jahre lang klein halten. Halte dein Wort, kauf dich frei, rüste heimlich auf oder zerreiß den Vertrag. Und wer angegriffen wird, darf sich immer verteidigen.",
+      "en": "After a lost war you no longer simply have to keep your army small for five years. Keep your word, buy your way out, rearm in secret or tear up the treaty. And whoever is attacked may always defend themselves."
     }
   },
   {
