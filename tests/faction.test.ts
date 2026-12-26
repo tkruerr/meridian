@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, DEMANDS, FACTIONS, factionTarget, KEEP, loadGame, mods, saveGame, tick, type GameState } from '../src/sim';
 import { DEMAND_FIRST, factionStep } from '../src/sim/faction';
+import { ASK_GAPS } from '../src/sim/pace';
 import { refreshMods } from '../src/sim/mods';
 import { deFront, enFront } from '../src/ui/i18n-front';
 
@@ -57,7 +58,8 @@ it('Zusage halten bringt Stimmung und Gold, brechen kostet, ablehnen kostet weni
 });
 it('Forderungen kommen von selbst, alle Texte vorhanden', () => {
   const { s } = setup();
-  for (let d = 0; d <= DEMAND_FIRST + 1; d++) tick(s);
+  // Kurz vorher kann ein Staatschef einladen; dann wartet die Forderung den üblichen Abstand zwischen zwei Fragen ab
+  for (let d = 0; d <= DEMAND_FIRST + ASK_GAPS[1] && !s.factions!.demand; d++) tick(s);
   expect(s.factions!.demand).toBeDefined();
   expect(Object.keys(enFront).sort()).toEqual(Object.keys(deFront).sort());
   for (const d of DEMANDS) expect(deFront).toHaveProperty('fd_' + d.id);

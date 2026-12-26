@@ -91,7 +91,7 @@ export function summitInvite(s: GameState, c: number): boolean {
 export function openSummit(s: GameState, c: number, bonus: number): void {
   const wishes = TONES.filter((x) => x !== 'secret' || summitThird(s, c) >= 0).sort((a, b) => toneTaste(s, c, b) - toneTaste(s, c, a)).slice(0, SUMMIT_TALKS);
   s.summit = { with: c, mood: Math.round(clamp(5 + relation(s, s.player, c) / 4, -10, 25)) + bonus, said: [], wishes, until: s.day + SUMMIT_DAYS };
-  s.asked = s.day;
+  s.asked = s.summitSeen = s.day;
   s.events.push({ type: 'summit', how: 'start', on: c });
 }
 export function summitSay(s: GameState, x: SummitTone): boolean {
