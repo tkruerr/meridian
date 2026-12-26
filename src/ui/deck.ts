@@ -12,9 +12,13 @@ export interface Card {
 export const SLOW_PACE = 1; // Spieltage pro Sekunde, solange eine Entscheidung offen liegt
 export const SLOW_MS = 45_000; // danach läuft das Spiel wieder normal, wer sie dann noch offen hat, liest nicht mehr
 
+export const TURN_MS = 450; // so lange nimmt eine neu aufgeschlagene Karte keinen Druck an
+
 export class Deck {
   private held = ''; // liegt aufgeschlagen
   private since = 0;
+  private shown = ''; // lag beim letzten Austeilen offen
+  private turned = -TURN_MS; // wann die offene Karte gewechselt hat
   private free = false; // der Spieler hat das Tempo selbst gewählt
   private later = new Set<string>(); // auf später verschoben
 
@@ -24,6 +28,7 @@ export class Deck {
     const can = cards.filter((c) => c.fits && !this.later.has(c.id));
     const open = can.find((c) => c.id === this.held) ?? can[0];
     if ((open?.id ?? '') !== this.held) { this.held = open?.id ?? ''; this.since = now; this.free = false; }
+    if (this.held !== this.shown) { this.shown = this.held; if (open) this.turned = now; }
     return { open, waiting: cards.filter((c) => c !== open) };
   }
   /** Diese Karte nach oben: vom Spieler gewählt, oder das Spiel hält ihretwegen an. */
@@ -31,6 +36,8 @@ export class Deck {
     this.later.delete(id);
     this.held = id; this.since = now; this.free = false;
   }
+  /** Eben erst aufgeschlagen: Wer jetzt drückt, meinte noch, was vorher dort lag. */
+  fresh(now: number): boolean { return now - this.turned < TURN_MS; }
   /** Die offene Karte zu den wartenden legen. */
   postpone(): void { if (this.held) this.later.add(this.held); }
   release(): void { this.free = true; }

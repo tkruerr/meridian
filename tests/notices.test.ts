@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { GameEvent } from '../src/sim';
-import { cardTitle, Deck, SLOW_MS, type Card } from '../src/ui/deck';
+import { cardTitle, Deck, SLOW_MS, TURN_MS, type Card } from '../src/ui/deck';
 import { addNote, enqueue, OWN_MAX, PIN_MAX, pinned, readMs, subject, tickOff, weighty, type Note } from '../src/ui/notices';
 
 const N = (o: Partial<Note> = {}): Note => ({ day: 1, key: 'k', ids: {}, cls: '', ...o });
@@ -58,6 +58,17 @@ test('Eine neue Karte verdrängt nicht, was gerade offen liegt', () => {
   expect(d.deal([C('a')], 20).open?.id).toBe('a');
   d.show('c', 30); // das Spiel hält ihretwegen an
   expect(d.deal([C('a'), C('c')], 30).open?.id).toBe('c');
+});
+
+test('Eine eben gewechselte Karte nimmt kurz keinen Druck an', () => {
+  const d = new Deck();
+  d.deal([C('a')], 1000);
+  expect([d.fresh(1000 + TURN_MS - 1), d.fresh(1000 + TURN_MS)]).toEqual([true, false]);
+  d.deal([C('a')], 5000); // dieselbe Karte, neu gezeichnet
+  expect(d.fresh(5000)).toBe(false);
+  d.show('b', 6000);
+  d.deal([C('a'), C('b')], 6000);
+  expect(d.fresh(6100)).toBe(true);
 });
 
 test('Karten ohne Platz und auf später verschobene warten sichtbar', () => {
