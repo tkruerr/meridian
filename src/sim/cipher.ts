@@ -3,7 +3,7 @@
 
 import { power } from './ai-diplomacy';
 import type { Fx } from './mods';
-import { idle, jitter, quiet } from './pace';
+import { asking, idle, jitter, quiet } from './pace';
 import { atWar, enemiesOf } from './state';
 import type { GameState } from './types';
 
@@ -14,6 +14,7 @@ export const cipherOpen = (s: GameState): boolean => !!s.cipher && alive(s) && a
 /** Je Zeichen: 2 richtig, 1 kommt vor, aber an anderer Stelle, 0 kommt nicht vor. */
 export const cipherMarks = (code: readonly number[], g: readonly number[]): number[] => g.map((v, i) => (code[i] === v ? 2 : code.includes(v) ? 1 : 0));
 export function openCipher(s: GameState, foe: number): void {
+  asking(s);
   const left = Array.from({ length: CIPHER_SIGNS }, (_, i) => i), code = Array.from({ length: CIPHER_LEN }, (_, i) => left.splice(jitter(s, 311 + i * 17 + foe, left.length - 1), 1)[0]);
   s.cipher = { foe, until: s.day + CIPHER_DAYS, code, tries: [] };
   s.cipherNext = s.day + CIPHER_GAP + jitter(s, 83, CIPHER_SPREAD);

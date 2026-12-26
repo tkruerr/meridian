@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-museum",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Falsches Bild im Museum",
+      "en": "A fake in the museum"
+    },
+    "text": {
+      "de": "Über Nacht hat jemand das berühmteste Gemälde des Landes vertauscht. Vergleiche es mit dem alten Foto und tipp die fünf Unterschiede direkt im Bild an. Es gibt drei Gemälde, und jedes Mal ist etwas anderes gefälscht.",
+      "en": "Overnight someone swapped the country's most famous painting. Compare it with the old photo and tap the five differences right in the picture. There are three paintings, and something different is faked every time."
+    }
+  },
+  {
     "id": "2026-12-26-orchester",
     "date": "2026-12-26",
     "image": "parade",

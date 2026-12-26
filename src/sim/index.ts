@@ -69,6 +69,7 @@ export * from './feast';
 export * from './outage';
 export * from './blaze';
 export * from './band';
+export * from './fake';
 export * from './summit';
 export * from './vassal';
 export * from './drill';
