@@ -1204,3 +1204,4 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 /* Handy: Große Tafeln (Rangliste, Hilfe, Ergebnis) enden über der Fensterleiste, statt sie halb zu verdecken. */
 @media (max-width:640px){#ui:has(.dock) .saves{max-height:calc(100% - var(--topH,64px) - var(--foot,60px) - 12px)}}
 @media (max-width:640px){.sound,.titled .sound{left:10px;right:10px;width:auto}}
+.chlist>*{scroll-margin-top:62px}

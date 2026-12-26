@@ -1866,7 +1866,7 @@ function act(a: string, v: number) {
     case 'title': titleOpen = true; view.selectedCountry = -1; view.invalidate(); break;
     case 'titleNew': titleOpen = false; render(); view.showWorld(); break; // erst zeichnen: Die Karte richtet sich nach dem Fenster
     case 'news': newsOpen = true; savesOpen = chalOpen = false; break;
-    case 'chal': chalOpen = true; savesOpen = newsOpen = false; break;
+    case 'chal': chalOpen = true; savesOpen = newsOpen = false; if (v === 1) requestAnimationFrame(() => ui.querySelector('.chlist')?.children[1]?.scrollIntoView({ block: 'start' })); break; // „Herausforderungen“ beginnt unter der Partie des Tages
     case 'chalOff': chalOpen = false; break;
     case 'saga': sagaPickOpen = true; savesOpen = newsOpen = chalOpen = false; break;
     case 'sagaOff': sagaPickOpen = false; break;
@@ -1930,7 +1930,7 @@ function act(a: string, v: number) {
       if (!takeOver(s, v)) return;
       gameOver = resultOpen = rankOpen = false; finaleEnd = ''; log.length = 0; deck.clear(); offers = []; pauseNote = ''; selected.clear(); view.selectedCountry = -1; sitSeen = null; backOpen = backFresh = true;
       view.invalidate(); focusCountry(v); setSpeed(0); audio.play('peace'); return;
-    case 'watch': s.player = -1; started = true; speed = 1; render(); view.showWorld(); break;
+    case 'watch': s.player = -1; started = true; titleOpen = false; speed = 1; render(); view.showWorld(); break;
     case 'harvest': // Verhandlungstisch mit dem besten Paket; das Angebot des Gegners macht dafür Platz
       if (s.yieldAsk?.from === v) deck.postpone();
       fillBest(s, v); dropOffers(v, ['peace']); win = ''; savesOpen = false; rankOpen = false; view.selectedCountry = v; view.invalidate(); showPick(v); render(); ui.querySelector('.paper')?.scrollIntoView({ block: 'nearest' }); return;
@@ -2118,7 +2118,8 @@ function dilemmaCard(): string {
 /** Bei der Länderwahl steht die Karte neben dem Fenster, hochkant liegt sie dahinter. Gemessen, weil Handy und Bediengröße die Maße ändern. */
 function insetMap() {
   const { screenWidth: w, screenHeight: h } = view.viewport, box = !started && !titleOpen && w > h ? ui.querySelector('.start')?.getBoundingClientRect() : undefined;
-  view.setInset(box && w - box.right > 260 ? { left: box.right + 10, top: ui.querySelector('.top')?.getBoundingClientRect().bottom ?? 0 } : undefined);
+  const seen = started && !titleOpen && s.player < 0 && w > h ? ui.querySelector('.right .side')?.getBoundingClientRect() : undefined; // Zuschauen: auch Asien liegt neben dem Fenster
+  view.setInset(seen && seen.left > 500 ? { left: 0, top: ui.querySelector('.top')?.getBoundingClientRect().bottom ?? 0, right: w - seen.left + 10 } : box && w - box.right > 260 ? { left: box.right + 10, top: ui.querySelector('.top')?.getBoundingClientRect().bottom ?? 0 } : undefined);
 }
 
 const URGENT = /^(offer|council|yieldAsk|leagueAsk|woo|pleaAsk|ultimatum|showdown|clash|speech|mediate|finale|coupNight|peril|need)/;
@@ -2730,7 +2731,7 @@ function titleScreen(): string {
   const item = (a: string, label: string, sub = '', attr = '') => `<li><button data-a="${a}" ${attr}><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button></li>`;
   return `<div class="title">${wordmark()}
     <ul>${last ? item('load', t('continue'), `${last.player ? tagName(last.player) + ', ' : ''}${fdateIso(last.gameDate)}`, `data-id="${esc(last.id)}"`) : ''}
-    ${item('saga', t('sg_menu'), sagaSub())}${item('titleNew', t('newGame'), t('newGameSub'))}${last ? item('saves', t('loadGame')) : item('saves', t('importTitle'))}${item('chal', t('ch_day'), daySub(tagName))}${item('chal', t('chTitle'), t('chSub'))}${item('watch', t('watch'), t('watchSub'))}${item('help', t('he_title'), t('he_sub'), 'data-v="-1"')}${item('sound', t('sound'))}${item('news', t('newsTitle'))}</ul>
+    ${item('saga', t('sg_menu'), sagaSub())}${item('titleNew', t('newGame'), t('newGameSub'))}${last ? item('saves', t('loadGame')) : item('saves', t('importTitle'))}${item('chal', t('ch_day'), daySub(tagName))}${item('chal', t('chTitle'), t('chSub'), 'data-v="1"')}${item('watch', t('watch'), t('watchSub'))}${item('help', t('he_title'), t('he_sub'), 'data-v="-1"')}${item('sound', t('sound'))}${item('news', t('newsTitle'))}</ul>
     <footer><button class="link" data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button><span>${esc(t('versionShort', { version: GAME_VERSION }))}</span>${updateButton()}</footer></div>
     ${sagaPickOpen ? sagaStart({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: tagFlag, tags: s.countries.filter((k) => k.alive).map((k) => k.tag), tag: sagaTag, skill }) : ''}${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, date: fdateIso, flag: tagFlag }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${newsList(esc)}</ul></div>` : ''}`;
 }

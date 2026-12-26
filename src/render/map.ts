@@ -337,20 +337,20 @@ export class MapView {
   }
 
   /** Länderwahl am Rechner: Die Karte bleibt rechts neben dem Fenster und unter der Kopfleiste, damit kein Land verdeckt ist. */
-  private inset: { left: number; top: number } | undefined;
-  setInset(q: { left: number; top: number } | undefined): void {
+  private inset: { left: number; top: number; right?: number } | undefined; // right: so viel verdeckt ein Fenster am rechten Rand (Zuschauen)
+  setInset(q: { left: number; top: number; right?: number } | undefined): void {
     if (!q !== !this.inset) { if (q) this.viewport.plugins.remove('clamp'); else this.viewport.clamp(CLAMP); }
     this.inset = q;
   }
   private holdInset(): void {
     const v = this.viewport, q = this.inset;
     if (!q) return;
-    v.position.set(holdSpan(v.x, v.worldWidth * v.scale.x, q.left, v.screenWidth), holdSpan(v.y, v.worldHeight * v.scale.y, q.top, v.screenHeight));
+    v.position.set(holdSpan(v.x, v.worldWidth * v.scale.x, q.left, v.screenWidth - (q.right ?? 0)), holdSpan(v.y, v.worldHeight * v.scale.y, q.top, v.screenHeight));
   }
 
   /** Übersicht für die Länderwahl; hochkant füllt die Karte die Höhe, statt als schmaler Streifen zu enden. */
   showWorld(): void {
-    const { screenWidth: w, screenHeight: h, worldWidth: W, worldHeight: H } = this.viewport, q = this.inset;
+    const { screenWidth, screenHeight: h, worldWidth: W, worldHeight: H } = this.viewport, q = this.inset, w = screenWidth - (q?.right ?? 0);
     if (q) {
       this.viewport.setZoom(Math.min((w - q.left) / W, (h - q.top) / H) * 0.96, true);
       this.viewport.position.set((q.left + w) / 2 - W * 0.52 * this.viewport.scale.x, (q.top + h) / 2 - H * 0.42 * this.viewport.scale.y); // passt sie nicht ganz hinein, liegt Europa in der Mitte

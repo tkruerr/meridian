@@ -16,7 +16,7 @@ export function watchHtml(c: WinCtx): string {
     return `<li class="duel"><span>${land(w.a)}${land(w.b)}</span><i class="tug"><i style="width:${v.toFixed(0)}%"></i></i></li>`;
   }).join('');
   const top = ranking(s).slice(0, TOP).map((x, i) => `<li><em>${i + 1}</em>${land(x.id)}<small>${esc(t('wt_pts', { n: x.score.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }))}</small></li>`).join('');
-  return `<figure class="capital">${wideArt('chess')}</figure><h2>${esc(t('wt'))}</h2><p class="hint">${esc(t('wt_hint'))}</p>
+  return `<figure class="capital">${wideArt('worldmap').replace('50% 40%', '50% 30%')}</figure><h2>${esc(t('wt'))}</h2><p class="hint">${esc(t('wt_hint'))}</p>
     ${wars.length ? `<h3>${esc(t('wt_wars', { n: wars.length }))}</h3>` : `<p class="calm">${esc(t('wt_peace'))}.</p>`}${list ? `<ul class="rows watch">${list}</ul>` : ''}${wars.length > WARS ? `<p class="hint">${esc(t('wt_more', { n: wars.length - WARS }))}</p>` : ''}
     <h3>${esc(t('wt_top'))}</h3><ul class="rows watch">${top}</ul>`;
 }
