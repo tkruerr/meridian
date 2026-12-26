@@ -1611,7 +1611,7 @@ function act(a: string, v: number) {
     case 'saves': savesOpen = !savesOpen; if (savesOpen) { win = ''; rankOpen = false; } saveMsg = ''; pendingDelete = ''; pendingNew = false; pendingResign = false; break;
     case 'newGame':
       // Zweiter Klick bestätigt; vorher wird automatisch gespeichert, damit nichts verloren geht
-      if (!pendingNew) { pendingNew = true; break; }
+      if (!pendingNew && !(resultOpen && !savesOpen)) { pendingNew = true; break; } // nach dem Ende einer Partie braucht es keine Rückfrage
       void doAutosave().finally(() => { try { sessionStorage.setItem('meridian.pick', '1'); } catch { /* egal */ } location.reload(); });
       return;
     case 'sideMin': if (view.selectedCountry >= 0) { view.selectedCountry = -1; view.invalidate(); } else { const k = selected.size ? 'army' : 'sit'; sideMin[k] = !sideMin[k]; } break;
@@ -3122,7 +3122,7 @@ function resultStats(): string {
   const years = (s.day / 365).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 1 });
   return `<dl class="stats">
     <div><dt>${esc(t('resRank'))}</dt><dd>${rank}.</dd></div>
-    <div><dt>${esc(t('resLand'))}</dt><dd>${pct >= 0 ? '+' : ''}${pct}${percent()}</dd></div>
+    <div><dt>${esc(t('resLand'))}</dt><dd>${pct > 0 ? '+' : pct ? '' : '±'}${pct}${percent()}</dd></div>
     <div><dt>${esc(t('vassals'))}</dt><dd>${vassals}</dd></div>
     <div><dt>${esc(t('resYears'))}</dt><dd>${years}</dd></div></dl>`;
 }
@@ -3138,7 +3138,7 @@ function resultPanel(): string {
   const text = r.won ? t('wonText', { goal: gname }) : r.resigned ? t('lostText_resigned') : !s.countries[s.player]?.alive ? t('lostText_eliminated') : t('lostText_goal', { goal: gname });
   const alive = s.player >= 0 && s.countries[s.player].alive, tale = s.saga?.end;
   return `<div class="saves result ${r.won ? '' : 'lost'}" role="dialog"><div class="reshead">${sceneHtml(tale ? END_SCENE[tale] : r.won ? 'parade' : 'defeat')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(tale ? t('sg_e_' + tale) : r.won ? t('won') : t('lost'))}</h1>${tale ? '' : `<p>${esc(text)}</p>`}<p class="hint">${esc(fdate(r.day))}</p>${s.fame?.id ? `<p>${esc(t('fameEnd', { n: t('fa_' + s.fame.id) }))}</p>` : ''}${ch && r.won ? starsHtml(challengeStars(s), (n) => icon(n as keyof typeof ICONS)) + (newBest ? `<p class="hint good">${esc(t('chNew'))}</p>` : '') : ''}</div></div>${tale ? sagaEpilogue(winCtx()) : ''}${alive ? resultStats() : ''}${historyChart()}${replayBox()}${chronicleList(40)}
-    <div class="row resrow">${ch || tale ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t(tale ? 'sg_retry' : 'chRetry'))}</button>` : ''}${alive ? `<button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
+    <div class="row resrow">${ch || tale ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t(tale ? 'sg_retry' : 'chRetry'))}</button>` : ''}${alive ? `<button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button>${ch || tale ? '' : `<button data-a="newGame">${icon('RefreshCw')}${esc(t('newGame'))}</button>`}</div></div>`;
 }
 
 // Kartenwiedergabe in Rangliste und Endbildschirmen: Besitzkarte alle 120 Tage im Zeitraffer
