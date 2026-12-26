@@ -4,6 +4,7 @@ import { KEEP_IDS, KEEP_STAB, keepCount, keepNext, type KeepId } from '../sim/vi
 import type { GameState } from '../sim/types';
 import { make } from './art';
 import { bello } from './dog';
+import { sock } from './sock';
 import { t } from './i18n';
 import { box, ease, glow, line, oval } from './slips';
 import type { WinCtx } from './windows';
@@ -21,6 +22,7 @@ const ART: Record<KeepId, (c: Ctx) => void> = {
   boat: (c) => { c.fillStyle = '#5a98a8'; c.beginPath(); c.ellipse(0, -5, 29, 6, 0, 0, 7); c.fill(); c.fillStyle = '#f0702a'; c.beginPath(); c.moveTo(-27, -24); c.lineTo(29, -26); c.quadraticCurveTo(26, -6, 16, -5); c.lineTo(-20, -5); c.quadraticCurveTo(-27, -10, -27, -24); c.fill(); box(c, IVORY, -27, -26, 55, 4, 2); c.strokeStyle = RED; c.lineWidth = 7; c.beginPath(); c.arc(-1, -40, 11, 0, 7); c.stroke(); c.strokeStyle = '#fff'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(-1, -40, 11, i * 1.571, i * 1.571 + 0.6); c.stroke(); } },
   shred: (c) => { box(c, WOOD, -15, -6, 30, 6, 2); line(c, STEEL, 3, 0, -6, 0, -24); c.save(); c.translate(0, -32); c.rotate(-0.18); oval(c, IVORY, 0, 0, 27, 8); poly(c, RED, -24, 0, -31, -18, -20, -17, -14, -4); poly(c, RED, -6, 2, 10, 2, 2, 17, -11, 17); poly(c, '#9fd4ee', 13, -7, 23, -4, 14, -2); c.restore(); },
   cogs: (c) => { box(c, WOOD, -18, -7, 36, 7, 2); box(c, STEEL, -2.5, -14, 5, 9, 0); c.fillStyle = GOLD; c.beginPath(); for (let i = 0; i < 40; i++) { const a = i * 0.157, r = i % 4 < 2 ? 25 : 19; c.lineTo(r * Math.cos(a), -34 + r * Math.sin(a)); } c.fill(); oval(c, '#c98f24', 0, -34, 13); oval(c, GOLD, 0, -34, 10); oval(c, INK, 0, -34, 4); },
+  sock: (c) => { box(c, WOOD, -20, -7, 40, 7, 2); sock(c, -4, -50, 0.66, 2); oval(c, IVORY, 12, -48, 3); },
   dog: (c) => { box(c, WOOD, -22, -7, 44, 7, 2); bello(c, -4, -7, 1.12, 0.1, false); },
   blaze: (c) => { c.fillStyle = '#d93f33'; c.beginPath(); c.ellipse(0, -16, 21, 28, 0, Math.PI, 0); c.fill(); box(c, '#b5302a', -28, -18, 56, 9, 5); box(c, '#d93f33', -4, -48, 8, 32, 3); poly(c, GOLD, -9, -36, 9, -36, 9, -26, 0, -18, -9, -26); },
   mole: (c) => { c.save(); c.translate(-4, -34); c.rotate(0.75); box(c, WOOD, 17, -5, 26, 10, 4); c.restore(); oval(c, GOLD, -6, -36, 20); oval(c, '#bfe3f2', -6, -36, 15); oval(c, '#5a4a48', -6, -31, 9, 8); oval(c, '#f0a8a0', -6, -28, 3.4, 2.6); eyes(c, -6, -34, 3.6, 1.3); },

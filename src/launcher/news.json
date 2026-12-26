@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-socken",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Sockensalat vor dem Länderspiel",
+      "en": "Sock chaos before the big match"
+    },
+    "text": {
+      "de": "Kurz vor dem Anpfiff steht deine Nationalmannschaft barfuß in der Umkleide. Öffne immer zwei Spinde, merk dir die Muster und finde alle sechs Paare. Wer gut aufpasst, bringt alle pünktlich aufs Feld.",
+      "en": "Just before kick-off your national team is standing barefoot in the changing room. Open two lockers at a time, remember the patterns and find all six pairs. Pay attention and everyone makes it onto the pitch on time."
+    }
+  },
+  {
     "id": "2026-12-26-festumzug",
     "date": "2026-12-26",
     "image": "parade",
@@ -73,8 +86,8 @@
       "en": "Collect keepsakes in your cabinet"
     },
     "text": {
-      "de": "Bestehst du ein Abenteuer mit mindestens zwei Sternen, wandert ein Andenken in die neue Vitrine: der kleine Leo, das Friedensfoto, ein Mondstein. 25 Stücke gibt es, und an Besuchertagen bringt die Sammlung Stabilität und Gold. Du findest sie unter Aufträge, Abenteuer.",
-      "en": "Finish an adventure with at least two stars and a keepsake goes into your new cabinet: little Leo, the peace photo, a moon rock. There are 25 pieces, and on visitors' days the collection brings stability and gold. Find it under Missions, Adventures."
+      "de": "Bestehst du ein Abenteuer mit mindestens zwei Sternen, wandert ein Andenken in die neue Vitrine: der kleine Leo, das Friedensfoto, ein Mondstein. 26 Stücke gibt es, und an Besuchertagen bringt die Sammlung Stabilität und Gold. Du findest sie unter Aufträge, Abenteuer.",
+      "en": "Finish an adventure with at least two stars and a keepsake goes into your new cabinet: little Leo, the peace photo, a moon rock. There are 26 pieces, and on visitors' days the collection brings stability and gold. Find it under Missions, Adventures."
     }
   },
   {

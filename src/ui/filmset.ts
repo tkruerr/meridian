@@ -28,6 +28,7 @@ import { drawTown, type TownShot } from './town';
 import { drawTrain, type TrainShot } from './train';
 import { drawBoat, type BoatShot } from './boat';
 import { drawDog, type DogShot } from './dog';
+import { drawSock, type SockShot } from './sock';
 import { drawCogs, type CogShot } from './cogs';
 import { drawFloats, drawVitrine, type FloatShot, type VitrineShot } from './vitrine';
 import { drawCoon, type CoonShot } from './coon';
@@ -88,6 +89,7 @@ export type Shot =
   | ({ k: 'train' } & TrainShot)
   | ({ k: 'boat' } & BoatShot)
   | ({ k: 'dog' } & DogShot)
+  | ({ k: 'sock' } & SockShot)
   | ({ k: 'cogs' } & CogShot)
   | ({ k: 'vitrine' } & VitrineShot)
   | ({ k: 'floats' } & FloatShot)
@@ -264,6 +266,7 @@ export class FilmSet {
       case 'floats': drawFloats(c, s, t); break;
       case 'vitrine': drawVitrine(c, s, t, f.still ? 4 : f.b); break;
       case 'cogs': drawCogs(c, s, t, f.still ? 4 : f.b); break;
+      case 'sock': drawSock(c, s, t, f.still ? 4 : f.b); break;
       case 'dog': drawDog(c, s, t, f.still ? 4 : f.b); break;
       case 'boat': drawBoat(c, s, t, f.still ? 4 : f.b); break;
       case 'train': drawTrain(c, s, t, f.still ? 4 : f.b); break;

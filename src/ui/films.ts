@@ -52,6 +52,8 @@ import { BOAT_N, BOAT_STAB, boatOpen, boatStars, boatWay } from '../sim/boat';
 import { boatSpot, type BoatShot } from './boat';
 import { DOG_CELLS, DOG_STAB, DOG_W, dogFar, dogMaybe, dogOpen, dogStars } from '../sim/dog';
 import { dogCell, type DogShot } from './dog';
+import { SOCK_DOORS, SOCK_MAX, SOCK_PAIRS, SOCK_STAB, sockOpen, sockStars } from '../sim/sock';
+import { sockDoor, type SockShot } from './sock';
 import { COG_N, COG_R, COG_STAB, cogOpen, cogOrder, cogPay, cogStars } from '../sim/cogs';
 import { cogSpot, type CogShot } from './cogs';
 import { KEEP_IDS, KEEP_STAB } from '../sim/vitrine';
@@ -992,6 +994,30 @@ export const dogFilm = (o: Studio, fresh: boolean): Film => reel((function* (): 
   if (!hit) yield { shot: shot('wood', { seen: [...x.seen, x.at], from: x.seen.at(-1), found: true }), chap, text: t('dog_self'), sound: 'cheer', ms: 3600 };
   const n = hit ? dogStars(x.seen.length) : 1;
   yield { shot: shot('end', { n }), chap: t('dog_camp'), title: t('dog_sum'), text: t('dog_r' + n, { a: DOG_STAB[n], n: x.seen.length }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Sockensalat ----------
+export const sockFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.sock; if (!x || !sockOpen(s)) return;
+  const chap = t('sck_place', { date: o.date() }), on = () => s.sock === x && sockOpen(s), shot = (y: Partial<SockShot> = {}): Shot => ({ k: 'sock', what: 'room', lay: x.lay, won: [...x.won], open: x.open < 0 ? [] : [x.open], color: land(s, s.player).color, ...y });
+  if (!x.tries && x.open < 0) {
+    let go = false;
+    yield { shot: shot(), chap, text: t('sck_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Footprints', label: t('sck_go'), sub: t('sck_go_s', { a: SOCK_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('sck_no'), go: () => o.run({ t: 'sock', at: -1 }) }] };
+    if (!go) return;
+  }
+  let first = true;
+  while (on()) {
+    let at = -1; const half = x.open;
+    yield { shot: shot(half < 0 ? {} : { fresh: half }), chap, text: half < 0 ? t(first ? 'sck_look' : 'sck_next', { n: x.tries + 1, m: SOCK_PAIRS - x.won.length }) : t('sck_two', { x: t('sck_p' + x.lay[half]) }), hint: first ? { face: castHtml('mara'), text: t('sck_tip') } : undefined, picks: Array.from({ length: SOCK_DOORS }, (_, k) => k).filter((k) => k !== half && !x.won.includes(x.lay[k])).map((k): Pick => ({ icon: '', bare: true, spot: sockDoor(k), label: t('sck_d', { n: k + 1 }), go: () => { at = k; } })) };
+    if (at < 0 || !on()) return;
+    first = false; o.run({ t: 'sock', at }); if (half < 0) continue;
+    const hit = x.lay[half] === x.lay[at];
+    yield { shot: shot({ open: [half, at], fresh: at }), chap, text: hit ? t('sck_hit' + (x.won.length % 3), { x: t('sck_p' + x.lay[at]) }) : t('sck_miss', { x: t('sck_p' + x.lay[half]), y: t('sck_p' + x.lay[at]) }), sound: hit ? 'note2' : 'note1', ms: hit ? 1900 : 2600 };
+  }
+  const all = x.won.length === SOCK_PAIRS; if (!all && x.tries < SOCK_MAX) return;
+  if (!all) yield { shot: shot({ won: [...x.won, ...x.lay.filter((v, i) => x.lay.indexOf(v) === i && !x.won.includes(v))] }), chap, text: t('sck_self'), sound: 'cheer', ms: 3600 };
+  const n = all ? sockStars(x.tries) : 1;
+  yield { shot: shot({ what: 'end', n }), chap: t('sck_pitch'), title: t('sck_sum'), text: t('sck_r' + n, { a: SOCK_STAB[n], n: x.tries }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stadtplanung ----------
