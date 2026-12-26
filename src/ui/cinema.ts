@@ -88,7 +88,7 @@ function show(b: Beat | null): void {
     ${b.hint ? `<div class="whisper">${b.hint.face}<span>${esc(b.hint.text)}</span></div>` : ''}
     ${b.picks ? `<div class="fpicks">${b.picks.map((p, i) => p.bare ? '' : `<button data-pick="${i}" class="${p.cls ?? ''}" ${p.off ? 'disabled' : ''}>${p.svg ?? hooks.icon(p.icon)}<span><b>${esc(p.label)}</b>${p.sub ? `<small>${esc(p.sub)}</small>` : ''}</span></button>`).join('')}</div>` : b.ms ? '' : `<small class="go">${esc(t(matchMedia('(pointer: coarse)').matches ? 'fm_tap' : 'fm_go'))}</small>`}`;
   q('.spots>div').innerHTML = (b.picks ?? []).map((p, i) => (p.spot && !p.off ? `<button data-pick="${i}" aria-label="${esc(p.label)}" ${p.bare ? '' : 'tabindex="-1"'} style="left:${p.spot[0]}px;top:${p.spot[1]}px;width:${p.spot[2]}px;height:${p.spot[3]}px"></button>` : '')).join('');
-  const n = b.picks?.filter((p) => p.spot).length ?? 0; q('.spots').classList.toggle('new', n > 0 && n !== spotN); if (b.picks) spotN = n; // kurz aufleuchten: Hier kannst du tippen
+  const n = b.picks?.filter((p) => p.spot).length ?? 0; q('.spots').classList.toggle('new', n > 0 && !spotN); if (b.picks) spotN = n; // kurz aufleuchten: Hier kannst du tippen
   if (held) el.querySelector<HTMLElement>(`.spots [data-pick="${held}"]`)?.focus({ preventScroll: true });
   type(); if (!el.contains(document.activeElement)) { el.tabIndex = -1; el.focus({ preventScroll: true }); }
 }
