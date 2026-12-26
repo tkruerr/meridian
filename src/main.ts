@@ -133,7 +133,7 @@ import { cardTitle, Deck, SLOW_PACE, type Card } from './ui/deck';
 import { addNote, pinned, putAway, subject, tickOff, ownDoing, weighty, type Note } from './ui/notices';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
 import type { Shot } from './ui/filmset';
-import { chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, moleFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
+import { chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, moleFilm, countFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
 import { speechCard } from './ui/speech';
 import { GUEST_FILM, guestCard } from './ui/guest';
 import { MOLE_FILM, moleCard } from './ui/mole';
@@ -203,7 +203,7 @@ const selected = new Set<number>();
 let filmMode: 0 | 1 | 2 = (() => { try { const v = localStorage.getItem('meridian.films'); return v === '0' ? 0 : v === '1' ? 1 : 2; } catch { return 2; } })();
 const FILM_GAP_MS = 60_000, ASK_GAP_MS = 30_000, BIG_GAP_MS = 15_000; // Szenen zum Mitspielen dürfen dichter kommen als solche zum Zuschauen
 const studio: Studio = { press: (a, v) => act(a, v), win: () => winCtx(), past: (from) => (s.chronicle ?? []).filter((x) => x.day > from && x.cls).slice(-3).map((x) => logText(x)), heard: (c) => { const was = log.slice(); runCommand(c); const n = log.find((x) => !was.includes(x) && !x.world); return n ? logText(n) : ''; }, s: () => s, name: (c) => name(c), run: (c) => runCommand(c), fmt: (v) => fmt(v), date: () => fdate(), warScene: (by, on) => warScene(by, on) };
-const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm, guestFilm, demandFilm, moleFilm];
+const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm, guestFilm, demandFilm, moleFilm, countFilm];
 /** Wie lange der letzte Film her sein muss: Anfang und Ende eines Krieges sollen nicht ausfallen, nur weil gerade etwas Kleines lief. */
 const BIG: readonly GameEvent['type'][] = ['war', 'peace', 'capital', 'eliminated', 'vassalized', 'annexed'];
 const filmGap = (e: GameEvent): number => (e.type === 'finale' || e.type === 'victory' || e.type === 'exile' || (e.type === 'saga' && e.how === 'end') ? 0 : BIG.includes(e.type) || (e.type === 'strike' && e.kind === 'nuke') ? BIG_GAP_MS : FILM_GAP_MS);
@@ -337,7 +337,7 @@ function closeHelp() {
 }
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-26zg';
+const NEWS_ID = '2026-12-26zh';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;

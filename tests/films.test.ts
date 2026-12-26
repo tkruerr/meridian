@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { chanceEnd, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { chanceEnd, countFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { sagaLines } from '../src/ui/saga';
@@ -111,6 +111,15 @@ it('Verschwörung: Wer richtig hinhört, holt sich die zweifelnde Stimme', () =>
     const l = play(plotFilm(o, true), (b, n) => (n === 0 ? 3 : n === 1 ? (s.plot!.members.indexOf(plotDoubter(s)) + (right ? 0 : 1)) % 2 : b.picks!.filter((q) => !q.off).length - 1));
     expect(s.plot!.members).toHaveLength(right ? 1 : 2); expect(l.filter((b) => b.title)).toHaveLength(1);
   }
+});
+it('Countdown: Die Nadel zählt so, wie sie gemalt wurde, und der Start endet immer mit einem Bild', () => {
+  const seen = new Set<string>();
+  for (let day = 900; day < 912; day++) {
+    const { s, p, o } = set(); s.day = day; s.countries[p].techs = ['flight']; s.space = { at: day % 4, phase: 'pad', until: 0, foe: -1, foeAt: 0, foeNext: 0, won: [], fails: 0, gain: 0, tests: 0 };
+    const l = play(countFilm(o, true), (b) => { if (b.shot.k === 'countdown' && b.shot.clock) b.shot.clock.v = (b.shot.zone![0] + b.shot.zone![1]) / 2; return 0; }), last = l.at(-1)!;
+    expect(l.filter((b) => b.tap)).toHaveLength(3); expect(s.space!.count).toEqual([2, 2, 2]); expect(last.title).toBeTruthy(); seen.add(last.shot.k);
+  }
+  expect(seen.has('countdown')).toBe(true); expect(seen.size).toBeGreaterThan(1);
 });
 it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
   const { s, p, foe, o } = set();

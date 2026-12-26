@@ -613,7 +613,7 @@ export interface GameState {
   vote?: { on: number; foe: { name: string; f: FactionId }; plus: Partial<Record<FactionId, number>>; all: number; used: string[]; promise?: { f: FactionId; id: string; goal: number }; smear?: 'hit' | 'back'; shut?: boolean; lost?: { v: number; until: number } }; // Wahlkampf (election.ts)
   voteNext?: number;
   /** Wettlauf ins All (space.ts): at und foeAt zählen geschaffte Etappen, won merkt sich Platz 1 oder 2, gain senkt das Risiko. */
-  space?: { at: number; phase: 'offer' | 'plan' | 'build' | 'pad' | 'wreck' | 'rest' | 'done'; from?: number; until: number; rush?: boolean; foe: number; foeAt: number; foeNext: number; won: number[]; fails: number; gain: number; tests: number; stolen?: 'yes' | 'caught'; joint?: number; shut?: boolean };
+  space?: { at: number; phase: 'offer' | 'plan' | 'build' | 'pad' | 'wreck' | 'rest' | 'done'; from?: number; until: number; rush?: boolean; foe: number; foeAt: number; foeNext: number; won: number[]; fails: number; gain: number; tests: number; stolen?: 'yes' | 'caught'; joint?: number; shut?: boolean; count?: number[] }; // count: Handgriffe im Countdown, 0 daneben bis 2 genau getroffen
   spaceOff?: boolean;
   // Meerengen (strait.ts): Besitzer, ausgesperrte Länder, Handelsstrom, Einbußen je Land und die Regeln des Spielers
   straits?: { own: Partial<Record<StraitId, number>>; shut: Partial<Record<StraitId, number[]>>; flow: Partial<Record<StraitId, number>>; loss?: Record<number, number>; rule?: Partial<Record<StraitId, { mode: StraitMode; at?: number; bar?: number[] }>> };

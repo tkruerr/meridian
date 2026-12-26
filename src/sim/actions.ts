@@ -76,7 +76,7 @@ import { setOmen, setMotto } from './year';
 import { promote } from './career';
 import { answerLost, campaign } from './election';
 import { meetFirm } from './firm';
-import { meetSpace } from './space';
+import { countHit, meetSpace } from './space';
 import { askMate, mateHolds, MATE_LOSS, settleMate } from './mate';
 import { setDeputy } from './deputy';
 import { leaveBase, rentBase } from './base';
@@ -301,6 +301,7 @@ export type Command =
   | { t: 'prep'; id: PrepId | 'drop'; who?: number }
   | { t: 'deputy'; area: DeputyArea; on: boolean }
   | { t: 'space'; act: SpaceAct }
+  | { t: 'count'; v: number }
   | { t: 'firm'; act: FirmAct; v?: number }
   | { t: 'mediate'; a: number; b: number }
   | { t: 'talks'; act: 'terms' | 'sign' | 'leave' | MediateMove; id?: number | MediateTerms }
@@ -419,6 +420,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'scheme': return who === s.player && startScheme(s, cmd.foe);
     case 'prep': return who === s.player && (cmd.id === 'drop' ? dropScheme(s) : prepGo(s, cmd.id, cmd.who));
     case 'deputy': return who === s.player && setDeputy(s, cmd.area, cmd.on);
+    case 'count': return who === s.player && countHit(s, cmd.v);
     case 'space': return who === s.player && meetSpace(s, cmd.act);
     case 'firm': return who === s.player && meetFirm(s, cmd.act, cmd.v);
     case 'lostVote': return who === s.player && answerLost(s, cmd.act);
