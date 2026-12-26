@@ -1091,7 +1091,11 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 .labs .fx { white-space: normal; }
 
 /* Sprechblase am grauen Knopf: warum geht das nicht? */
-.why{position:fixed;z-index:90;max-width:min(300px,calc(100vw - 16px));padding:9px 13px;background:var(--ivory,#f4efe3);color:#0c1423;border-radius:3px;font-size:15px;line-height:1.35;box-shadow:0 6px 22px rgba(0,0,0,.45);pointer-events:none;animation:why .16s ease-out}.why[hidden]{display:none}
+.why{position:fixed;z-index:90;max-width:min(calc(300px*var(--uiz,1)),calc(100vw - 16px));padding:9px 13px;background:var(--ivory,#f4efe3);color:#0c1423;border-radius:3px;font-size:calc(15px*var(--uiz,1));line-height:1.35;box-shadow:0 6px 22px rgba(0,0,0,.45);pointer-events:none;animation:why .16s ease-out}.why[hidden]{display:none}
 .why::after{content:"";position:absolute;left:var(--tip,50%);bottom:-6px;width:12px;height:12px;margin-left:-6px;background:inherit;transform:rotate(45deg)}.why.below::after{bottom:auto;top:-6px}
 @keyframes why{from{opacity:0;transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){.why{animation:none}}
+
+/* Handy: Meldung macht dem Ansichten-Menü Platz (ihre Uhr steht dabei), die Legende rutscht unter sie */
+@media (max-width:640px){body:has(.modes) .bulletin{visibility:hidden}body:has(.bulletin:not([hidden])) .legend{top:calc(var(--topH,110px) + 64px)}body:has(.bulletin:not([hidden])):not(:has(:is(.offer:not(.fold):not(.aim),.pile,.right>.side))) .legend{top:calc(var(--topH,110px) + 180px)}body:has(.right>.side):has(.bulletin:not([hidden])):not(:has(.offer:not(.fold):not(.aim),.pile)) .legend{top:calc(var(--topH,110px) + 100px)}}
+.sound .row.films{flex-wrap:nowrap}.sound .row.films>button{flex:1 1 auto;padding-left:8px;padding-right:8px;line-height:1.2;white-space:normal}
