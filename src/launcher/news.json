@@ -1339,6 +1339,19 @@
     }
   },
   {
+    "id": "2026-12-26-grossmaul",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Auch Einsteiger bekommen einen Gegner",
+      "en": "Beginners get a rival too"
+    },
+    "text": {
+      "de": "Auf der leichtesten Stufe war es oft jahrelang still. Jetzt sucht nach knapp drei Jahren Ruhe ein dreister Nachbar Streit, der etwas schwächer ist als du. Ein guter erster Krieg zum Üben.",
+      "en": "On the easiest level it was often quiet for years. Now, after almost three calm years, a cheeky neighbour who is a little weaker than you picks a fight. A good first war to practise with."
+    }
+  },
+  {
     "id": "2026-12-26-eingeweiht",
     "date": "2026-12-26",
     "image": "dawn",

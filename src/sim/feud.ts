@@ -16,7 +16,8 @@ import type { FeudAct, GameState } from './types';
 
 /** Ruhige Tage, bis sich ein Widersacher findet, je nach Schwierigkeit; danach gilt wieder so viel Ruhe. */
 export const FEUD_LULL = [1000, 640, 420] as const, FEUD_DAYS = 365, FEUD_ASK = 45, FEUD_RETRY = 40;
-export const FEUD_BOLD = 1.55; // so viel riskanter plant der Widersacher
+/** So viel riskanter plant der Widersacher, je nach Schwierigkeit. Für Einsteiger ist er ein Großmaul: schwächer, aber umso dreister. */
+export const FEUD_BOLD = [3.5, 1.55, 1.55] as const;
 export const FEUD_CHANCE = 18; // und so viel öfter
 export const FEUD_PAY = 40, FEUD_CALM_REL = 25, FEUD_CALM_STAB = -3, FEUD_TRUCE = 540;
 export const FEUD_ARM = 18, FEUD_GUARD: Fx = { def: 0.15 }, FEUD_AWE = 1.2;
@@ -26,14 +27,15 @@ export const FEUD_ACTS: readonly FeudAct[] = ['calm', 'arm', 'claim'];
 /** So viel stärker darf er höchstens sein: Er soll fordern, nicht überrollen. */
 export const FEUD_LURES = [110, 210] as const, FEUD_LOYAL = 60, LURE_MAX = 2; // Tage, an denen er einen Helfer herauskauft; so verbunden bleibt einer treu; Weltmächte lassen sich nicht kaufen
 export const FEUD_EVEN = 0.8;
-export const FEUD_CAP = [1.5, 2.2, 4] as const;
+export const FEUD_CAP = [1, 2.2, 4] as const;
 const lull = (s: GameState): number => FEUD_LULL[s.settings.aiSkill ?? 1];
+const bold = (s: GameState): number => FEUD_BOLD[s.settings.aiSkill ?? 1];
 const inc = (s: GameState): number => Math.max(0.05, s.stats[s.player].income);
 export const feudCost = (s: GameState, act: FeudAct): number => (act === 'calm' ? inc(s) * FEUD_PAY : act === 'arm' ? inc(s) * FEUD_ARM : 0);
 export const feudOpen = (s: GameState): boolean => !!s.feud && !s.feud.act && s.day <= s.feud.since + FEUD_ASK && s.player >= 0 && s.countries[s.player].alive && !s.exile;
 export const feudBlock = (s: GameState, act: FeudAct): boolean => s.countries[s.player].treasury < feudCost(s, act);
 /** Wie stark der Widersacher den Spieler einschätzt: Wer sichtbar rüstet, wirkt gefährlicher. */
-export const feudBold = (s: GameState, id: number, n: number): number => (s.feud?.foe === id && n === s.player ? FEUD_BOLD / (s.feud.act === 'arm' ? FEUD_AWE : 1) : 1);
+export const feudBold = (s: GameState, id: number, n: number): number => (s.feud?.foe === id && n === s.player ? bold(s) / (s.feud.act === 'arm' ? FEUD_AWE : 1) : 1);
 
 function end(s: GameState, how: 'calm' | 'war' | 'stood' | 'off'): void {
   const { foe } = s.feud!;
@@ -53,7 +55,7 @@ function pick(s: GameState): number {
     if (!near && !seaTargets(s, c.id).includes(p)) continue;
     // Schrecken nur deine Freunde ihn ab, sucht er trotzdem Streit: Er rüstet, wagt den Angriff aber erst, wenn du allein dastehst
     const q = paramsOf(s, c.id) ?? DEFAULT_PARAMS, raw = near && power(s, c.id) >= FEUD_EVEN * power(s, p) ? 0.02 + 0.01 * (1 - relation(s, c.id, p) / 100) : 0;
-    const v = Math.max(raw, warAppeal(s, c.id, p, { ...q, warRatio: q.warRatio * FEUD_BOLD * (near ? 1 : 0.8) })) * (c.rival === p ? 1.5 : 1);
+    const v = Math.max(raw, warAppeal(s, c.id, p, { ...q, warRatio: q.warRatio * bold(s) * (near ? 1 : 0.8) })) * (c.rival === p ? 1.5 : 1);
     if (v > top) { top = v; best = c.id; }
   }
   return best;

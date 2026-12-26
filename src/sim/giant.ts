@@ -8,7 +8,7 @@ import { power } from './ai-diplomacy';
 import { seaTargets } from './ai-war';
 import { ARMY_SIZE } from './balance';
 import { bump } from './counters';
-import { addRelation, linked, relation } from './diplomacy';
+import { addRelation, linked, relation, vassalsOf } from './diplomacy';
 import { grim, quiet } from './pace';
 import { addStab } from './realm';
 import { atWar, enemiesOf, hasTruce, updateStats } from './state';
@@ -33,7 +33,9 @@ export const giantOn = (s: GameState): boolean => !!s.giant && !s.giant.war && s
 /** Wartet eine Frage auf den Spieler? */
 export const giantOpen = (s: GameState): boolean => giantOn(s) && !!s.giant!.ask;
 /** Stärke des Bundes im Verhältnis zum Spieler; Manöver lassen ihn stärker wirken. */
-export const giantRatio = (s: GameState): number => s.giant!.foes.reduce((n, c) => n + power(s, c), 0) / Math.max(1, power(s, s.player) * (1 + AWE * (s.giant!.awe ?? 0)));
+export const giantRatio = (s: GameState): number => s.giant!.foes.reduce((n, c) => n + might(s, c), 0) / Math.max(1, power(s, s.player) * (1 + AWE * (s.giant!.awe ?? 0)));
+/** Ein Mitglied zählt samt seinen Vasallen, denn die ziehen mit in den Krieg. */
+const might = (s: GameState, c: number): number => power(s, c) + vassalsOf(s, c).filter((v) => v !== s.player).reduce((n, v) => n + power(s, v), 0);
 export const giantDare = (s: GameState): number => GIANT_DARE[skill(s)];
 
 const fits = (s: GameState, c: number): boolean => {
@@ -43,8 +45,8 @@ const fits = (s: GameState, c: number): boolean => {
 /** Wer käme infrage? Nachbarn und Länder jenseits des Meeres, die den Spieler erreichen, die stärksten zuerst. Wer allein stark genug wäre, braucht keinen Bund. */
 export function giantPool(s: GameState): number[] {
   const p = s.player, near = new Set(s.stats[p].neighbors);
-  return s.countries.filter((c) => fits(s, c.id) && !enemiesOf(s, c.id).length && s.stats[c.id].armies > 0 && power(s, c.id) <= GIANT_SOLO * power(s, p) && (near.has(c.id) || seaTargets(s, c.id).includes(p)))
-    .map((c) => ({ id: c.id, v: power(s, c.id) * (near.has(c.id) ? 2 : 1) })).sort((a, b) => b.v - a.v || a.id - b.id).map((x) => x.id);
+  return s.countries.filter((c) => fits(s, c.id) && !enemiesOf(s, c.id).length && s.stats[c.id].armies > 0 && might(s, c.id) <= GIANT_SOLO * power(s, p) && (near.has(c.id) || seaTargets(s, c.id).includes(p)))
+    .map((c) => ({ id: c.id, v: might(s, c.id) * (near.has(c.id) ? 2 : 1) })).sort((a, b) => b.v - a.v || a.id - b.id).map((x) => x.id);
 }
 /** Beginnt ein Bund? Aufgerufen, wenn sich allein kein Widersacher traut (feud.ts). */
 export function startGiant(s: GameState): boolean {
@@ -53,7 +55,7 @@ export function startGiant(s: GameState): boolean {
   // Nicht mehr, als für den Anfang nötig: Sonst stünde schon am ersten Tag eine Übermacht da
   const foes: number[] = [];
   let sum = 0;
-  for (const c of giantPool(s)) { const v = power(s, c) / Math.max(1, power(s, p)); if (foes.length < GIANT_MAX && sum + v <= GIANT_BASE) { foes.push(c); sum += v; } }
+  for (const c of giantPool(s)) { const v = might(s, c) / Math.max(1, power(s, p)); if (foes.length < GIANT_MAX && sum + v <= GIANT_BASE) { foes.push(c); sum += v; } }
   if (foes.length < GIANT_MIN) return false;
   s.giant = { foes, round: 1, next: s.day + GIANT_ROUND, ask: true, men: [], cells: s.stats[p].cells };
   arm(s);
@@ -63,7 +65,7 @@ export function startGiant(s: GameState): boolean {
 /** Die Mitglieder rüsten: jede Runde einen Teil dessen, was zum Ziel fehlt. Den Sold zahlt die gemeinsame Kasse. */
 function arm(s: GameState, extra = 0): void {
   const g = s.giant!, p = s.player, left = Math.max(1, GIANT_ROUNDS + 1 - g.round);
-  let need = Math.max(0, GIANT_AIM[skill(s)] * power(s, p) - g.foes.reduce((n, c) => n + power(s, c), 0)) / left;
+  let need = Math.max(0, GIANT_AIM[skill(s)] * power(s, p) - g.foes.reduce((n, c) => n + might(s, c), 0)) / left;
   const had = new Set(s.armies.map((a) => a.id));
   const each = Math.min(MAX_NEW, Math.ceil(need / ARMY_SIZE / Math.max(1, g.foes.length)));
   for (const c of g.foes) {
@@ -89,7 +91,7 @@ function leave(s: GameState, c: number): void {
 /** Wer lässt sich am ehesten gewinnen? */
 export const giantSoft = (s: GameState): number => [...s.giant!.foes].sort((a, b) => relation(s, b, s.player) - relation(s, a, s.player) || a - b)[0] ?? -1;
 /** Wen träfe ein Gerücht am härtesten? */
-export const giantHead = (s: GameState): number => [...s.giant!.foes].sort((a, b) => power(s, b) - power(s, a) || a - b)[0] ?? -1;
+export const giantHead = (s: GameState): number => [...s.giant!.foes].sort((a, b) => might(s, b) - might(s, a) || a - b)[0] ?? -1;
 export function giantCost(s: GameState, act: GiantAct): number {
   return act === 'woo' ? inc(s) * WOO_DAYS + inc(s, giantSoft(s)) * 10 : act === 'awe' ? inc(s) * AWE_DAYS : act === 'yield' ? inc(s) * PAYOFF_DAYS : 0;
 }

@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, FEUD_ARM, FEUD_CAP, FEUD_DAYS, FEUD_LOYAL, FEUD_LULL, FEUD_LURES, lureTarget, FEUD_PAY, FEUD_STOOD, feudCost, feudOpen, loadGame, power, saveGame, type FeudAct } from '../src/sim';
+import { applyCommand, createGame, FEUD_ARM, FEUD_BOLD, FEUD_CAP, FEUD_DAYS, FEUD_LOYAL, FEUD_LULL, FEUD_LURES, lureTarget, FEUD_PAY, FEUD_STOOD, feudCost, feudOpen, loadGame, power, saveGame, type FeudAct } from '../src/sim';
 import { openWar } from '../src/sim/diplomacy';
 import { feudBold, feudFx, feudStep } from '../src/sim/feud';
 import { hasTruce } from '../src/sim/state';
@@ -65,4 +65,9 @@ it('Der Widersacher kauft einen Helfer heraus, wenn er dem Spieler nicht eng ver
   feudStep(s);
   expect(hasTruce(s, by, foe)).toBe(true);
   expect(s.events).toContainEqual({ type: 'feud', how: 'lure', foe, by });
+});
+
+it('Einsteiger: der Widersacher ist höchstens so stark wie der Spieler, plant dafür dreister', () => {
+  expect(FEUD_CAP[0]).toBeLessThanOrEqual(1);
+  expect(FEUD_BOLD[0]).toBeGreaterThan(FEUD_BOLD[1]);
 });
