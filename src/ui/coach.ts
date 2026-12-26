@@ -14,8 +14,11 @@ const DONE: Record<CoachStep, (v: CoachView) => boolean> = {
   army: (v) => v.armies > 0, move: (v) => v.did.has('move'), play: (v) => v.speed > 0, pause: (v) => v.speed === 0,
   research: (v) => v.did.has('research'), city: (v) => v.did.has('city'), land: (v) => v.foreign, end: () => false,
 };
-/** Nächster offener Schritt ab `at`. Höchstens einer auf einmal, damit jeder Erfolg zu sehen ist. */
-export const coachNext = (at: number, v: CoachView): number => (DONE[COACH_STEPS[at]]?.(v) ? at + 1 : at);
+/** Nächster offener Schritt ab `at`. Höchstens einer auf einmal, damit jeder Erfolg zu sehen ist.
+ *  Ohne gewählte Armee lässt sich nichts befehlen: Wer sie wieder abwählt, wählt erst noch einmal. */
+export const coachNext = (at: number, v: CoachView): number => (DONE[COACH_STEPS[at]]?.(v) ? at + 1 : COACH_STEPS[at] === 'move' && !v.armies ? at - 1 : at);
+/** Wohin „Überspringen“ führt: ohne Armee kein Befehl, ohne Start gibt es nichts anzuhalten. */
+export const coachSkip = (at: number): number => at + (COACH_STEPS[at] === 'army' || COACH_STEPS[at] === 'play' ? 2 : 1);
 
 const WHO: Record<CoachStep, CastId> = { army: 'otto', move: 'otto', play: 'otto', pause: 'otto', research: 'mara', city: 'mara', land: 'emil', end: 'emil' };
 /** Schritte, bei denen ein Knopf die Karte an die richtige Stelle rückt. */
