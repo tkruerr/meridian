@@ -2478,7 +2478,7 @@ function sidePanel(): string {
     out.push(situation());
     out.push(waysHtml(winCtx()), warList());
     out.push(armyList());
-    out.push(`${raiseBlock(p)}<div class="row"><button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div><button data-a="help" data-v="${helpIndex('controls')}">${icon('CircleQuestionMark')}${esc(t('controls'))}</button>`);
+    out.push(`${raiseBlock(p)}<div class="row"><button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}<button data-a="help" data-v="${helpIndex('controls')}">${icon('CircleQuestionMark')}${esc(t('controls'))}</button></div>`);
   }
   return linkTerms(out.join(''), esc);
 }

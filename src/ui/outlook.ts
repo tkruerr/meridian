@@ -14,6 +14,7 @@ export function councilCard(c: WinCtx, foe: number): string {
   if (o.mate >= 0) facts.push(['good', 'Handshake', t('kc_mate', { a: c.name(o.mate) })]);
   facts.push(o.helpers.length ? ['bad', 'HeartHandshake', t('kc_help', { list: list(o.helpers) })] : ['good', 'HeartHandshake', t('kc_alone')]);
   if (o.rear >= 0) facts.push(['bad', 'Eye', t('kc_rear', { a: c.name(o.rear) })]);
+  if (o.far.share > 0.25) facts.push(['bad', 'Hourglass', t('kc_far', { p: Math.round(o.far.share * 100), n: o.far.days })]);
   if (o.days >= 0 && o.days < 365) facts.push(['bad', 'Coins', t('kc_gold', { n: o.days })]);
   facts.push(o.anger ? ['', 'Earth', t('kc_anger', { n: o.anger })] : ['good', 'Scale', t('kc_just')]);
   // Wie viel Land nimmt die Welt hin?
