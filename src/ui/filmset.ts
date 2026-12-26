@@ -2,7 +2,7 @@
 // Gezeichnet auf einer Fläche von 1000 × 560, die das Bild immer füllt; Wichtiges steht zwischen x 300 und 700, damit es
 // auch auf dem Handy zu sehen ist. Unbewegte Teile werden einmal gemalt und danach nur noch kopiert.
 
-import { at, blob, hash, limb, parliament, person, poly, Scene, soldier, type Ctx, type SceneKind } from '../render/scenes';
+import { at, blob, hash, limb, parliament, person, poly, Scene, soldier, tank, type Ctx, type SceneKind } from '../render/scenes';
 import { FLAG_H, FLAG_SHEET, FLAG_W, flagPlace } from './flags';
 import { drawBust } from './portrait';
 
@@ -19,8 +19,12 @@ export type Shot =
   | { k: 'deal'; host: Land; guest: Land }
   | { k: 'leave'; guest: Land }
   | { k: 'phone'; foe: Land; face: Face; heat: number }
-  | { k: 'podium'; host: Land; crowd: number; war: boolean };
-export interface Take { t: number; talk: boolean; w: number; h: number; k: number; still: boolean }
+  | { k: 'podium'; host: Land; crowd: number; war: boolean }
+  | { k: 'battle'; own: Land; foe: Land; share: number; act?: 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go' }
+  | { k: 'plot'; own: Land; foes: readonly Land[]; gone?: Land }
+  | { k: 'paper'; a: Land; b: Land };
+/** t: Sekunden seit dem Schnitt, b: seit dem letzten Text in derselben Kulisse. */
+export interface Take { t: number; b: number; talk: boolean; w: number; h: number; k: number; still: boolean }
 
 const ease = (v: number) => { const x = Math.max(0, Math.min(1, v)); return x * x * (3 - 2 * x); };
 const span = (t: number, a: number, b: number) => ease((t - a) / (b - a));
@@ -146,6 +150,9 @@ export class FilmSet {
       case 'leave': this.leave(c, s, t, res); break;
       case 'phone': this.phone(c, s, t, res, f.talk); break;
       case 'podium': this.podium(c, s, t, res); break;
+      case 'battle': this.battle(c, s, t, f.still ? 3 : f.b, res); break;
+      case 'plot': this.plot(c, s, t, f.still ? 3 : f.b, res); break;
+      case 'paper': this.paper(c, s, t, res); break;
     }
     c.restore();
   }
@@ -317,5 +324,93 @@ export class FilmSet {
     }
     if (s.crowd >= 78) for (let i = 0; i < 80; i++) { const x = (hash(i * 1.3) * FW + Math.sin(t + i) * 20) % FW, y = ((hash(i * 2.9) + t * (0.1 + 0.08 * hash(i))) % 1) * 520; c.fillStyle = [GOLD, IVORY, rgb(s.host), '#7fb2c9'][i % 4]; c.save(); c.translate(x, y); c.rotate(t * 2 + i); c.fillRect(-4, -2, 8, 4 * Math.abs(Math.cos(t * 3 + i))); c.restore(); }
     flashes(c, t, [[180, 470], [420, 478], [610, 468], [840, 474]], 0.6);
+  }
+
+  /** Blick vom Feldherrnhügel: links das eigene Heer, rechts der Feind; act zeigt, was dein Befehl bewirkt. */
+  private battle(c: Ctx, s: Extract<Shot, { k: 'battle' }>, t: number, b: number, res: number): void {
+    this.layer(c, 'field2', res, (q) => {
+      q.fillStyle = grad(q, 0, 330, '#1b1f38', '#5c3f56', '#c3664b', '#f2b06f'); q.fillRect(0, 0, FW, 340);
+      for (let i = 0; i < 26; i++) { q.save(); q.translate(hash(i * 1.7) * FW, 20 + 220 * hash(i + 3)); q.scale(4.6, 0.42); blob(q, i % 3 ? '#38293f' : '#ffb98a', 0, 0, 34 + 40 * hash(i * 2.9), 0.18); q.restore(); }
+      disc(q, 500, 168, 112, '#ffe9b8', '#ef8d58', 'rgba(140,60,40,.32)');
+      const hill = (y: number, a: number, k: number, col: string) => { q.fillStyle = col; q.beginPath(); q.moveTo(0, FH); for (let x = 0; x <= FW; x += 10) q.lineTo(x, y - a * (0.6 * Math.sin(x * 0.006 + k) + 0.3 * Math.sin(x * 0.017 + k * 2.3) + 0.1 * Math.sin(x * 0.06 + k))); q.lineTo(FW, FH); q.fill(); };
+      hill(218, 24, 1, '#8d5557'); hill(244, 14, 4, '#7a4c54'); q.fillStyle = grad(q, 250, 480, '#94615a', '#6a4652', '#2c2338'); q.fillRect(0, 262, FW, 300);
+      for (let i = 0; i < 60; i++) { q.fillStyle = 'rgba(30,18,34,.35)'; q.beginPath(); q.ellipse(hash(i * 1.9) * FW, 284 + 170 * hash(i * 3.1), 8 + 20 * hash(i), 2 + 3 * hash(i + 1), 0, 0, 7); q.fill(); }
+    });
+    for (const [x, i] of [[90, 1], [905, 2], [610, 3]] as const) for (let j = 0; j < 9; j++) { const q = (j / 9 + t * 0.04 + hash(i)) % 1; blob(c, '#2a2230', x + q * q * 90, 240 - q * 210, 9 + 50 * q, 0.42 * Math.min(1, q * 7) * (1 - q)); }
+    const a = s.act, go = a ? span(b, 0.3, 4) : 0, mine = Math.max(0.25, Math.min(0.75, s.share));
+    // Wie weit jede Reihe gegen Ende steht: positiv heißt nach rechts
+    const push = a === 'pull' ? -330 * go : a === 'reserve' ? 60 * go : a === 'flankWin' ? 90 * go : a === 'flankLose' ? -70 * go : 0, back = a === 'flankWin' ? 230 * go : a === 'reserve' ? 40 * go : a === 'flankLose' ? -80 * go : a === 'pull' ? -90 * go : 0;
+    const flash = (x: number, y: number, k: number, id: number, d: number) => { const q = ((t * 0.9 + hash(id * 3.3)) % 1) / 0.13; if (q < 1) { c.globalCompositeOperation = 'lighter'; blob(c, '#ff7a35', x + d * 10 * k, y, 26 * k, 1 - q); blob(c, '#ffe7b0', x + d * 4 * k, y, 11 * k, 1 - q); c.globalCompositeOperation = 'source-over'; } };
+    // Umgehung auf dem hinteren Kamm
+    if (a === 'flankWin' || a === 'flankLose') for (let i = 0; i < 4; i++) {
+      const x = -60 - i * 74 + (a === 'flankWin' ? 960 : 620) * span(b, 0, 4.6), hit = a === 'flankLose' && b > 2.4 + i * 0.35, y = 262 + 3 * Math.sin(x * 0.02);
+      at(c, x, y, 0.62, () => tank(c, hit ? '#0d0b14' : '#231d30', hit ? 'rgba(0,0,0,0)' : 'rgba(255,214,150,.5)')); if (!hit) flash(x + 40, y - 14, 0.9, i + 40, 1); else { c.globalCompositeOperation = 'lighter'; blob(c, '#ff7a35', x, y - 16, 34 + 8 * Math.sin(t * 9 + i), 0.8); c.globalCompositeOperation = 'source-over'; for (let j = 0; j < 5; j++) { const q = (j / 5 + t * 0.2) % 1; blob(c, '#17131f', x + q * 26, y - 20 - q * 90, 8 + 22 * q, 0.6 * (1 - q)); } }
+    }
+    for (let r = 0; r < 3; r++) {
+      const y = 312 + r * 48, k = 0.84 + r * 0.22, col = ['#35263a', '#221b2f', '#10101e'][r], light = `rgba(255,214,150,${0.35 + 0.1 * r})`;
+      for (const d of [1, -1]) {
+        const own = d > 0, n = Math.round((own ? mine : 1 - mine) * 14), edge = 500 - d * (74 + r * 12) + (own ? push : back), run = a === 'pull' ? (own ? -1 : 1) : a ? 1 : 0, turn = (own && a === 'pull') || (!own && a === 'flankWin') ? -d : d;
+        for (let i = 0; i < n; i++) {
+          const id = r * 50 + i + (own ? 0 : 500), x = edge - d * (i * 34 + 18 * hash(id)), stop = run ? Math.sin(t * 7 + id) : 0;
+          if (i === 2) at(c, x, y, k * 0.9, () => tank(c, col, light), turn < 0);
+          else if (i === Math.min(4, n - 1) && r === 1) { at(c, x, y, k, () => soldier(c, col, run ? t * 7 : 0, 2, t * 5), turn < 0); flag(c, own ? s.own : s.foe, x - (turn < 0 ? 19 : 27) * k, y - 106 * k, 46 * k, 27 * k, t * 1.4 + r); }
+          else if (i !== 3) at(c, x, y, k, () => soldier(c, col, run && go < 1 ? t * 7 + id : 0.6, !run && hash(id * 7) > 0.55 ? 1 : 0), turn < 0);
+          if (i < 5 && turn === d && i !== 4) flash(x + d * (i === 2 ? 76 : 36) * k, y - (i === 2 ? 26 : 46 + stop) * k, k * (i === 2 ? 1.5 : 0.7), id, d);
+        }
+      }
+      // Reserven stürmen von links nach vorn
+      if (a === 'reserve') for (let i = 0; i < 9; i++) { const x = -40 - i * 44 + (560 - r * 20) * span(b, 0, 4.2); at(c, x, y + 4, k, () => (i === 3 ? tank(c, col, light) : soldier(c, col, t * 8 + i, i === 5 ? 2 : 0, t * 5))); }
+    }
+    c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const v = t / (1.5 + hash(i)) + hash(i * 3), q = (v % 1) / 0.3, x = 380 + 260 * hash(Math.floor(v) * 1.37 + i * 5), y = 296 + 110 * hash(Math.floor(v) + i); if (q < 1) { blob(c, '#ff7a35', x, y, 50 * (0.6 + q), 0.8 * (1 - q)); blob(c, '#ffe7b0', x, y, 22 * (0.5 + q), 1 - q); } } c.globalCompositeOperation = 'source-over';
+    // Der Hügel mit dir und deinem Stab im Vordergrund
+    c.fillStyle = '#05070f'; c.beginPath(); c.moveTo(-10, FH); c.lineTo(-10, 452); c.quadraticCurveTo(190, 424, 380, 482); c.quadraticCurveTo(470, 516, 590, FH); c.fill();
+    at(c, 336, 474, 2.3, () => { gent(c, '#05070f', 0, a && b < 2 ? 1 : 0.25); c.fillStyle = '#05070f'; c.fillRect(-6, -61, 13, 3.4); c.fillRect(-4, -64, 9, 4); }); at(c, 246, 456, 2, () => { gent(c, '#05070f', 0, 0); c.fillRect(-6, -61, 13, 3); }); at(c, 402, 500, 1.9, () => soldier(c, '#05070f', 0, 1));
+  }
+
+  /** Kellergewölbe bei Kerzenlicht, durch den Türspalt gesehen. */
+  private plot(c: Ctx, s: Extract<Shot, { k: 'plot' }>, t: number, b: number, res: number): void {
+    const flick = 0.86 + 0.08 * Math.sin(t * 9) + 0.06 * Math.sin(t * 23.7);
+    this.layer(c, 'cellar', res, (q) => {
+      q.fillStyle = '#0d0a10'; q.fillRect(0, 0, FW, FH);
+      for (let y = 0; y < 13; y++) for (let x = 0; x < 15; x++) { const v = hash(x * 3.1 + y * 7.7), d = Math.hypot((x * 74 - 500) / 420, (y * 34 - 210) / 260), l = Math.max(0.1, 1 - d * 0.8); q.fillStyle = `rgb(${(74 + 26 * v) * l},${(48 + 16 * v) * l},${(42 + 12 * v) * l})`; q.beginPath(); q.roundRect(x * 74 - (y % 2) * 37, y * 34, 71, 31, 4); q.fill(); }
+      q.strokeStyle = '#1a1116'; q.lineWidth = 30; for (const d of [300, 470]) { q.beginPath(); q.ellipse(500, 420, d, d * 0.98, 0, Math.PI, 0); q.stroke(); } q.fillStyle = '#120c12'; q.fillRect(0, 420, FW, 150);
+    });
+    blob(c, '#ffb35c', 500, 316, 460 * flick, 0.55 * flick);
+    const n = s.foes.length, seat = (i: number) => { const p = n === 1 ? 0.5 : i / (n - 1); return [500 + (p - 0.5) * Math.min(500, 180 + n * 90), 380 - 26 * Math.sin(p * Math.PI)] as const; };
+    c.save(); c.beginPath(); c.rect(0, 0, FW, 440); c.clip();
+    s.foes.forEach((_, i) => {
+      const [x, y] = seat(i), lean = Math.sin(t * 0.8 + i * 2) * 3, side = (x - 500) / 230;
+      at(c, x + lean, y + 176, 1.72, () => {
+        aide(c, '#0b080e', `rgba(255,190,110,${0.5 * flick})`);
+        // Gesicht im Kerzenschein, Hut ins Gesicht gezogen
+        c.fillStyle = `rgba(214,150,96,${0.62 * flick})`; c.beginPath(); c.ellipse(-side * 3, -159, 7.4, 7.6, 0, 0, 7); c.fill(); c.fillStyle = '#0b080e'; c.beginPath(); c.ellipse(0, -169, 19, 4.4, 0, 0, 7); c.fill(); c.beginPath(); c.roundRect(-10.5, -185, 21, 17, 5); c.fill(); c.fillStyle = 'rgba(230,185,63,.4)'; c.fillRect(-10.5, -173, 21, 2.4);
+        c.fillStyle = '#ffe2a4'; for (const q of [-3, 3]) { c.globalAlpha = Math.sin(t * 0.9 + i * 3) > 0.97 ? 0 : 0.9; c.fillRect(q - side * 4 - 1.2, -162, 2.4, 1.6); } c.globalAlpha = 1;
+      });
+    });
+    c.restore();
+    if (s.gone) { const q = span(b, 0.4, 3.4), x = 720 + 300 * q; at(c, x, 556, 1.72, () => aide(c, '#0b080e', 'rgba(255,190,110,.3)')); flag(c, s.gone, x - 26, 390, 52, 36, t, 0.3); }
+    // Tisch mit Karte, Dolch, Kerze und den Wimpeln der Runde
+    c.fillStyle = '#2b1812'; c.beginPath(); c.ellipse(500, 452, 360, 62, 0, 0, 7); c.fill(); c.fillStyle = `rgba(150,86,46,${0.75 * flick})`; c.beginPath(); c.ellipse(500, 442, 350, 54, 0, 0, 7); c.fill();
+    c.fillStyle = '#d9c296'; poly(c, 404, 424, 596, 420, 624, 466, 380, 470); c.strokeStyle = 'rgba(90,50,30,.6)'; limb(c, 1.4, 420, 434, 470, 440, 520, 430, 590, 438); limb(c, 1.4, 410, 456, 480, 452, 540, 460, 606, 452); c.save(); c.translate(462, 434); c.transform(1, 0, -0.16, 0.55, 0, 0); flag(c, s.own, 0, 0, 62, 44, 0, 0); c.restore();
+    c.strokeStyle = '#c9d2da'; limb(c, 5, 490, 446, 508, 402); c.strokeStyle = GOLD; limb(c, 5, 500, 400, 518, 408); c.strokeStyle = '#4b291e'; limb(c, 7, 511, 397, 518, 380);
+    s.foes.forEach((l, i) => { const [x] = seat(i), px = Math.abs(x - 500) < 50 ? 412 : 500 + (x - 500) * 1.12; c.fillStyle = '#c9a35a'; c.fillRect(px - 1.5, 394, 3, 52); flag(c, l, px + 1, 396, 44, 30, t * 0.4 + i, 0.4); });
+    c.fillStyle = '#e8dcc0'; c.fillRect(560, 382, 13, 52); c.globalCompositeOperation = 'lighter'; blob(c, '#ff9a3c', 566, 366, 60 * flick, 0.9); blob(c, '#fff0c4', 566, 368, 20, 1); c.globalCompositeOperation = 'source-over'; c.fillStyle = '#fff3cf'; c.beginPath(); c.moveTo(560, 378); c.quadraticCurveTo(558, 368, 566 + 2 * Math.sin(t * 8), 354 - 5 * flick); c.quadraticCurveTo(574, 368, 572, 378); c.fill();
+    // Türspalt: du schaust heimlich hinein
+    c.fillStyle = '#05040a'; const gap = 70 + 170 * span(t, 0, 2.2); poly(c, -40, 0, 500 - gap * 1.9, 0, 500 - gap * 1.72, FH, -40, FH); poly(c, 500 + gap * 1.9, 0, FW + 40, 0, FW + 40, FH, 500 + gap * 1.72, FH); c.strokeStyle = `rgba(255,170,90,${0.5 * flick})`; limb(c, 2.4, 500 - gap * 1.9, 0, 500 - gap * 1.72, FH); limb(c, 2.4, 500 + gap * 1.9, 0, 500 + gap * 1.72, FH);
+  }
+
+  /** Urkunde von oben: Zwei Namen werden unterschrieben, dann kommt das Siegel. */
+  private paper(c: Ctx, s: Extract<Shot, { k: 'paper' }>, t: number, res: number): void {
+    this.layer(c, 'desk', res, (q) => {
+      q.fillStyle = grad(q, 0, FH, '#4a2a1d', '#6b3d28', '#2b1610'); q.fillRect(0, 0, FW, FH); for (let i = 0; i < 26; i++) { q.strokeStyle = `rgba(20,8,4,${0.1 + 0.16 * hash(i)})`; q.lineWidth = 1 + 2 * hash(i + 2); const y = i * 22; q.beginPath(); q.moveTo(0, y); q.bezierCurveTo(300, y + 18 * hash(i), 700, y - 18 * hash(i + 5), FW, y + 8); q.stroke(); }
+      blob(q, '#ffdca0', 500, 200, 560, 0.5); q.fillStyle = 'rgba(0,0,0,.4)'; q.fillRect(262, 34, 492, 440); q.fillStyle = grad(q, 26, 460, '#fbf3df', '#eadbb8'); q.fillRect(250, 24, 500, 440); q.strokeStyle = '#b8923a'; q.lineWidth = 2; q.strokeRect(264, 38, 472, 412); q.strokeRect(270, 44, 460, 400);
+      q.fillStyle = 'rgba(60,45,40,.55)'; for (let i = 0; i < 9; i++) { let x = 306; while (x < 690 - (i === 8 ? 200 : 0)) { const w = 12 + 34 * hash(x + i * 31); q.fillRect(x, 166 + i * 15, Math.min(w, 694 - x), 3.2); x += w + 7; } }
+    });
+    flag(c, s.a, 306, 72, 104, 70, t * 0.3, 0.2); flag(c, s.b, 590, 72, 104, 70, t * 0.3 + 1, 0.2); c.strokeStyle = '#b8923a'; limb(c, 2, 440, 108, 560, 108); c.fillStyle = '#b8923a'; c.beginPath(); c.arc(500, 108, 7, 0, 7); c.fill();
+    c.strokeStyle = 'rgba(60,45,40,.6)'; limb(c, 1.4, 300, 382, 456, 382); limb(c, 1.4, 544, 382, 700, 382);
+    let px = 0, py = 0; const sign = (x: number, from: number, seed: number) => { const q = Math.max(0, Math.min(1, (t - from) / 1.3)), n = Math.round(q * 60); if (!n) return; c.strokeStyle = '#1b2f63'; c.lineWidth = 2.6; c.beginPath(); for (let i = 0; i <= n; i++) { px = x + i * 2.25; py = 370 - 15 * Math.sin(i * 0.52 + seed) * (1 - i / 86) - 9 * Math.sin(i * 0.23 + seed * 2) + (i > 48 ? 8 : 0); if (i) c.lineTo(px, py); else c.moveTo(px, py); } c.stroke(); };
+    sign(308, 0.6, hash(s.a.color[0]) * 6); if (t > 2.2) sign(552, 2.2, 1 + hash(s.b.color[1]) * 6);
+    if (t < 3.6) { if (!px) { px = 308 - 60 * (1 - span(t, 0, 0.6)); py = 370; } c.save(); c.translate(px, py); c.rotate(-0.9); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(6, 8, 150, 9); c.fillStyle = GOLD; poly(c, 0, 0, 18, -5, 18, 5); c.fillStyle = '#10182a'; c.beginPath(); c.roundRect(18, -7, 140, 14, 7); c.fill(); c.fillStyle = GOLD; c.fillRect(62, -7, 6, 14); c.restore(); }
+    const q = span(t, 3.7, 4.05); if (q > 0) at(c, 500, 392, 1 + 1.6 * (1 - q), () => { c.globalAlpha = q; c.fillStyle = '#7d1720'; c.beginPath(); for (let i = 0; i < 26; i++) { const g = (i / 26) * Math.PI * 2, v = 38 + 4 * hash(i * 2.3); c.lineTo(Math.cos(g) * v, Math.sin(g) * v); } c.fill(); c.fillStyle = '#a3262b'; c.beginPath(); c.arc(0, 0, 29, 0, 7); c.fill(); c.strokeStyle = 'rgba(255,214,190,.55)'; c.lineWidth = 1.8; for (const v of [0.4, 0.8]) { c.beginPath(); c.ellipse(0, 0, 20 * v, 20, 0, 0, 7); c.stroke(); } limb(c, 1.8, -20, 0, 20, 0); limb(c, 1.8, 0, -25, 0, 25); c.globalAlpha = 1; });
   }
 }

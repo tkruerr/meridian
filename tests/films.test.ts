@@ -1,9 +1,10 @@
+import { declareWar } from '../src/sim/actions';
 import { beforeAll, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { noteOutcome, openingFilm, phoneFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { battleFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { initI18n } from '../src/ui/i18n';
 
 vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
@@ -73,9 +74,30 @@ it('Rede: drei Teile und ein Ausgang, Schweigen beendet sie', () => {
   play(speechFilm(o, false), (b) => b.picks!.length - 1);
   expect(s.speech).toBeUndefined();
 });
+it('Große Schlacht: jeder Befehl zeigt seinen Ausgang', () => {
+  for (const k of [0, 1, 2, 3]) {
+    const { s, p, foe, o } = set();
+    s.countries[p].manpower = 1e5; declareWar(s, p, foe); s.events.length = 0;
+    const a = s.armies.find((x) => x.owner === p)!, b = s.armies.find((x) => x.owner === foe)!; b.cell = a.cell;
+    s.clash = { cell: a.cell, foe, until: s.day + 8 };
+    const l = play(battleFilm(o, true), () => k), end = l.at(-1)!.shot;
+    expect(end.k === 'battle' && end.act).toBe([['reserve'], ['flankWin', 'flankLose'], ['pull'], ['go']][k].find((x) => end.k === 'battle' && x === end.act));
+    expect(end.k === 'battle' && end.act).toBeTruthy();
+    expect(s.clash).toBeUndefined();
+  }
+});
+it('Verschwörung: herauskaufen, bis der Tisch leer ist, oder beobachten', () => {
+  for (const k of [0, 1, 2, 3]) {
+    const { s, p, foe, o } = set(), other = s.countries.findIndex((c) => c.tag === 'FR1' || c.tag === 'FRA');
+    s.countries[p].threat = 95; s.plot = { members: [foe, other], day: s.day + 60 };
+    const l = play(plotFilm(o, true), (b, n) => (n > 5 ? b.picks!.filter((q) => !q.off).length - 1 : k));
+    if (k === 1) { expect(s.plot?.members).toEqual([]); expect(l.at(-1)!.title).toBeTruthy(); }
+    if (k === 3) expect(s.plot?.quiet).toBe(true);
+  }
+});
 it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
   const { s, p, foe, o } = set();
-  const own: GameEvent[] = [{ type: 'war', a: p, b: foe }, { type: 'war', a: foe, b: p }, { type: 'peace', a: foe, b: p }, { type: 'capital', country: foe, by: p }, { type: 'capital', country: p, by: foe }] as GameEvent[];
+  const own: GameEvent[] = [{ type: 'war', a: p, b: foe }, { type: 'war', a: foe, b: p }, { type: 'peace', a: foe, b: p }, { type: 'allianceFormed', a: p, b: foe }, { type: 'vassalized', vassal: foe, overlord: p }, { type: 'vassalized', vassal: p, overlord: foe }, { type: 'capital', country: foe, by: p }, { type: 'capital', country: p, by: foe }] as GameEvent[];
   for (const e of own) for (const b of play(shortFilm(o, e)!)) { expect(b.ms).toBeGreaterThan(0); expect(b.ms! - 250).toBeGreaterThan((b.text.length / 52) * 1000); }
   for (let stage = 0; stage < 4; stage++) play(shortFilm(o, { type: 'space', how: 'first', stage } as GameEvent)!);
   expect(shortFilm(o, { type: 'war', a: foe, b: s.stats[foe].neighbors.find((n) => n !== p)! })).toBeNull();

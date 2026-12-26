@@ -118,7 +118,7 @@ import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } f
 import { cardTitle, Deck, SLOW_PACE, type Card } from './ui/deck';
 import { addNote, pinned, subject, tickOff, weighty, type Note } from './ui/notices';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
-import { noteOutcome, openingFilm, phoneFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
+import { battleFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
 import { speechCard } from './ui/speech';
 import { bulletinHold, clearBulletins, mountBulletin, showBulletin } from './ui/bulletin';
 import { isDesktopApp, toggleFullscreen } from './ui/platform';
@@ -185,7 +185,8 @@ const selected = new Set<number>();
 let filmMode: 0 | 1 | 2 = (() => { try { const v = localStorage.getItem('meridian.films'); return v === '0' ? 0 : v === '1' ? 1 : 2; } catch { return 2; } })();
 const FILM_GAP_MS = 60_000;
 const studio: Studio = { s: () => s, name: (c) => name(c), run: (c) => runCommand(c), fmt: (v) => fmt(v), date: () => fdate(), warScene: (by, on) => warScene(by, on) };
-const FILMS = [summitFilm, phoneFilm, speechFilm];
+const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm];
+const filmFor = (e: GameEvent): number => (e.type === 'plot' ? (e.what === 'start' ? 4 : -1) : 'how' in e && e.how === 'start' ? ['summit', 'showdown', 'speech', 'clash'].indexOf(e.type) : -1);
 /** Läuft vor dem ersten Tag: wer du bist und wer dir im Nacken sitzt. */
 function playOpening(): void { if (filmMode === 2) playFilm(openingFilm(studio)); }
 // ids: Länder-IDs, deren Namen eingesetzt werden; keys: Textschlüssel, die übersetzt eingesetzt werden
@@ -545,7 +546,7 @@ function handleEvents(evs: GameEvent[]) {
     if (snd) audio.play(snd);
     noteOutcome(e);
     const big = bulletin(e, p);
-    if (filmMode && !introOpen && !gameOver && (e.type === 'summit' || e.type === 'showdown' || e.type === 'speech') && e.how === 'start') playFilm(FILMS[e.type === 'summit' ? 0 : e.type === 'showdown' ? 1 : 2](studio, true));
+    if (filmMode && !introOpen && !gameOver && filmFor(e) >= 0) playFilm(FILMS[filmFor(e)](studio, true));
     let key = '', cls = '';
     let ids: Record<string, number> = {};
     let keys: Record<string, string> | undefined;
