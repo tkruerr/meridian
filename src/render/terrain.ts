@@ -232,7 +232,7 @@ void main(){
       float bare = lat > 59.0 && lonP > -74.0 && lonP < -11.0 ? 1.0 : 0.0; // Grönland und Island haben weder Wald noch Äcker
       float open = (1.0 - plateau) * (1.0 - bare) * near * (1.0 - smoothstep(0.1, 0.45, mount)) * (1.0 - 0.85 * max(dry, arid)) * (1.0 - 0.8 * wood);
       col *= mix(vec3(1.0), vec3(0.84, 1.03, 0.78), lush * near * 0.8);
-      float patch0 = open * (1.0 - taiga) * max(smoothstep(0.42, 0.68, n1.a), lush); // Ackerland liegt in zusammenhängenden Flächen
+      float patch0 = open * (1.0 - taiga) * max(smoothstep(0.42, 0.68, n1.a + (n2.a - 0.5) * 0.45 + (n3.a - 0.5) * 0.35), lush); // Ackerland liegt in zusammenhängenden Flächen
       if (patch0 > 0.0) {
         // Fluren: unregelmäßige Gewanne, jedes in eigener Richtung in schmale Äcker geteilt, dazwischen Hecken und Wege
         vec2 f = p * 1.25 + (n2.ab - 0.5) * 0.22, fi = floor(f), best = vec2(0.0), at0 = vec2(0.0);
@@ -418,7 +418,7 @@ function rand(seed: number): () => number {
 }
 
 /** Kachelbares Rauschen: Oktaven aus weich interpolierten Zufallsgittern. */
-function fbm(size: number, first: number, octaves: number, seed: number, ridged: boolean): Float32Array {
+function fbm(size: number, first: number, octaves: number, seed: number): Float32Array {
   const out = new Float32Array(size * size);
   const r = rand(seed);
   let amp = 1, sum = 0;
@@ -433,7 +433,7 @@ function fbm(size: number, first: number, octaves: number, seed: number, ridged:
         const u = x * f, x0 = Math.floor(u), tx = u - x0, sx = tx * tx * (3 - 2 * tx), x1 = (x0 + 1) % cells;
         const top = g[a0 + x0] + (g[a0 + x1] - g[a0 + x0]) * sx, bot = g[a1 + x0] + (g[a1 + x1] - g[a1 + x0]) * sx;
         const n = top + (bot - top) * sy;
-        out[y * size + x] += amp * (ridged ? 1 - Math.abs(n * 2 - 1) : n);
+        out[y * size + x] += amp * n;
       }
     }
   }
@@ -441,8 +441,32 @@ function fbm(size: number, first: number, octaves: number, seed: number, ridged:
   return out;
 }
 
+/** Gitter je Stufe: Schritte (a, b) je Kachel. Teilerfremd, dann ist das gedrehte Gitter genau kachelbar und hat a² + b² eigene Punkte. */
+export const TURNED: readonly (readonly [number, number])[] = [[5, 3], [5, 11], [22, 9], [10, 47], [83, 48], [118, 151]];
+
+/** Kammrauschen für das Relief. Jede Stufe liegt in eigener Richtung, sonst zeichnet sich das gerade Gitter im Licht als Webmuster ab. */
+export function ridgeNoise(size: number, seed: number): Float32Array {
+  const out = new Float32Array(size * size), r = rand(seed);
+  let amp = 1, sum = 0;
+  for (const [a, b] of TURNED) {
+    const M = a * a + b * b, g = Float32Array.from({ length: M }, r);
+    let s = 0; while ((a * s - b) % M !== 0) s++; // Punkt (i, j) hat die Nummer i·s + j; sie ist nach einer Kachel wieder dieselbe
+    const at = (i: number, j: number) => g[(((i * s + j) % M) + M) % M];
+    sum += amp;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const u = (a * x + b * y) / size, v = (a * y - b * x) / size, i = Math.floor(u), j = Math.floor(v), tu = u - i, tv = v - j;
+      const su = tu * tu * tu * (tu * (tu * 6 - 15) + 10), sv = tv * tv * tv * (tv * (tv * 6 - 15) + 10);
+      const top = at(i, j) * (1 - su) + at(i + 1, j) * su, bot = at(i, j + 1) * (1 - su) + at(i + 1, j + 1) * su;
+      out[y * size + x] += amp * (1 - Math.abs((top * (1 - sv) + bot * sv) * 2 - 1));
+    }
+    amp *= 0.55;
+  }
+  for (let i = 0; i < out.length; i++) out[i] /= sum;
+  return out;
+}
+
 function noiseData(): Uint8Array {
-  const N = NOISE, ridge = fbm(N, 6, 6, 11, true), soft = fbm(N, 8, 5, 29, false);
+  const N = NOISE, ridge = ridgeNoise(N, 11), soft = fbm(N, 8, 5, 29);
   const d = new Uint8Array(N * N * 4);
   const byte = (v: number) => Math.max(0, Math.min(255, Math.round(v * 255)));
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
