@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-abwechslung",
+    "date": "2026-12-26",
+    "image": "land",
+    "title": {
+      "de": "Abenteuer kommen öfter und bunter gemischt",
+      "en": "More adventures, better mixed"
+    },
+    "text": {
+      "de": "Kleine Abenteuer kommen jetzt deutlich öfter. Und zuerst kommt immer eins, das du in dieser Partie noch nicht erlebt hast. Wie oft du gefragt wirst, stellst du weiter in den Einstellungen ein.",
+      "en": "Small adventures now appear much more often. You always get one you have not seen in this game first. How often you are asked is still up to you in the settings."
+    }
+  },
+  {
     "id": "2026-12-26-bauplan",
     "date": "2026-12-26",
     "image": "city",

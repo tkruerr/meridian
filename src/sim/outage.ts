@@ -6,7 +6,7 @@ import { addStab } from './realm';
 import type { GameState, Outage } from './types';
 
 export const GRID_W = 4, GRID_H = 3, GRID_IN = 4; // Einspeisung: linkes Feld der mittleren Reihe
-export const OUT_FIRST = 150, OUT_GAP = 430, OUT_SPREAD = 170, OUT_DAYS = 15, OUT_SPARE = 12;
+export const OUT_FIRST = 45, OUT_GAP = 430, OUT_SPREAD = 170, OUT_DAYS = 15, OUT_SPARE = 12;
 export const OUT_STAB = [-2, 0, 1, 3] as const, OUT_MOOD = 4, OUT_PAY = 4;
 const frac = (a: number, b: number): number => { let h = Math.imul(a + 0x4c9, 0x9e3779b1) ^ Math.imul(b + 0x7a3, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); h = Math.imul(h ^ (h >>> 13), 0x27d4eb2f); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /** Anschlüsse eines Kabelstücks als Bits: 1 oben, 2 rechts, 4 unten, 8 links. Eine Vierteldrehung im Uhrzeigersinn: */
@@ -39,7 +39,7 @@ export function openOutage(s: GameState, seed = s.day * 13 + (s.relSeed ?? 0)): 
   const { grid, par } = gridMake(seed);
   s.outage = { until: s.day + OUT_DAYS, grid, par, n: 0 };
   s.outageNext = s.day + OUT_GAP + jitter(s, 109, OUT_SPREAD);
-  began(s);
+  began(s, 'outage');
   s.events.push({ type: 'outage', how: 'start' });
 }
 function finish(s: GameState, n: number): void {
@@ -62,6 +62,6 @@ export function outageTurn(s: GameState, at: number): boolean {
 export function outageStep(s: GameState): void {
   const p = s.player;
   if (s.outage) { if (!outageOpen(s)) delete s.outage; else if (s.day > s.outage.until) finish(s, gridLit(s.outage.grid)); return; }
-  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.outageNext ?? OUT_FIRST) || s.day % 5 !== 3 || !adventure(s) || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast) return;
+  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.outageNext ?? OUT_FIRST) || s.day % 5 !== 3 || !adventure(s, 'outage') || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast) return;
   openOutage(s);
 }
