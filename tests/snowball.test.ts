@@ -11,6 +11,7 @@ it('Versteck, Start, Zwischenhalt und Hund liegen immer an verschiedenen Mauern'
   const seen = new Set<number>(); for (let seed = 0; seed < 200; seed++) SNOWBALL_CLUES.forEach((_, i) => { const q = snowballSpot(seed, i); expect([q.at, q.from, q.via, q.dog].sort()).toEqual([0, 1, 2, 3]); seen.add(q.at); }); expect(seen.size).toBe(4);
 });
 it('Mehr Treffer bringen mehr, und auch Danebenwerfen macht Freunde', () => {
+  s.cupOff = true;
   for (const hits of [0, 1, 2, 3, 4, 5]) {
     k.stab = 50; openSnowball(s, foe, 7); expect(loadGame(saveGame(s)).snowball).toEqual(s.snowball); expect(go(4)).toBe(false); expect(go(0.5)).toBe(false);
     for (let i = 0; s.snowball; i++) { const { at } = snowballSpot(7, i); expect(go(i < hits ? at : (at + 1) % 4)).toBe(true); }
