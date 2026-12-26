@@ -73,6 +73,7 @@ export * from './fake';
 export * from './rat';
 export * from './lander';
 export * from './tvduel';
+export * from './lion';
 export * from './summit';
 export * from './vassal';
 export * from './drill';

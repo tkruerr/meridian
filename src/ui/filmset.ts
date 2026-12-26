@@ -23,6 +23,7 @@ import { drawBlaze, type BlazeShot } from './blaze';
 import { drawBand, type BandShot } from './band';
 import { drawFake, type FakeShot } from './fake';
 import { drawRat, type RatShot } from './rat';
+import { drawLion, type LionShot } from './lion';
 import { drawLander, type LandShot } from './lander';
 import { drawDuel, type DuelShot } from './tvduel';
 import { drawKick, type KickShot } from './kick';
@@ -68,6 +69,7 @@ export type Shot =
   | ({ k: 'band' } & BandShot)
   | ({ k: 'fake' } & FakeShot)
   | ({ k: 'rat' } & RatShot)
+  | ({ k: 'lion' } & LionShot)
   | ({ k: 'lander' } & LandShot)
   | ({ k: 'tvduel' } & DuelShot)
   | ({ k: 'kick' } & KickShot)
@@ -222,6 +224,7 @@ export class FilmSet {
       case 'bridge': drawBridge(c, s, t, f.still ? 4 : f.b, f.still); break;
       case 'tvduel': drawDuel(c, s, t, f.still ? 4 : f.b); break;
       case 'lander': drawLander(c, s, t, f.still ? 4 : f.b); break;
+      case 'lion': drawLion(c, s, t, f.still ? 4 : f.b); break;
       case 'rat': drawRat(c, s, t, f.still ? 4 : f.b); break;
       case 'fake': drawFake(c, s, t, f.still ? 4 : f.b); break;
       case 'band': drawBand(c, s, t, f.b); break;
