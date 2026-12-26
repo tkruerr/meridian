@@ -46,7 +46,7 @@ export const GUESTS: Record<GuestId, { exile?: true; when?: (s: GameState, p: nu
   driver: { exile: true, ask: [{ gold: -5, support: 5 }, { gold: -2, support: 3 }, { gold: 2 }], back: [{ support: 4 }, { gold: 8 }, { support: -2 }] },
   lessons: { exile: true, ask: [{ gold: -4, support: 4 }, { support: 3 }, {}], back: [{ support: 5 }, { support: 4 }, { support: -3 }] },
 };
-export const GUEST_FIRST = 18, GUEST_GAP = 60, GUEST_SPREAD = 40, GUEST_DAYS = 40, GUEST_BACK = 130, GUEST_LATER = 90, GUEST_ALBUM = 12, GUEST_WAR = 25; // im Krieg klopft es öfter
+export const GUEST_FIRST = 18, GUEST_GAP = 60, GUEST_SPREAD = 40, GUEST_DAYS = 40, GUEST_BACK = 130, GUEST_LATER = 90, GUEST_ALBUM = 12, GUEST_WAR = 25, GUEST_EARLY = 120, GUEST_STILL = [60, 34, 26] as const; // im Krieg klopft es öfter
 
 function hash(a: number, b: number): number {
   let h = Math.imul(a + 0x3c6f, 0x9e3779b1) ^ Math.imul(b + 0x1b87, 0xc2b2ae35);
@@ -85,7 +85,10 @@ export function guestStep(s: GameState): void {
   // Wer nicht vorgelassen wird, geht wieder; wer nur berichten wollte, hinterlässt die Nachricht
   if (s.guest) { if (s.day >= s.guest.until) { if (s.guest.back !== undefined) guestSay(s, 0); else { s.events.push({ type: 'guest', how: 'left', id: s.guest.id, name: s.guest.name }); delete s.guest; } } return; }
   const q = (s.guests ??= { next: GUEST_FIRST, seen: [], due: [] });
-  if (s.day < q.next - (war(s, p) ? GUEST_WAR : 0) || !quiet(s) || s.dilemma || s.speech || s.summit || s.showdown || s.clash || s.need) return;
+  // Passiert sonst wochenlang nichts, klopft jemand früher an, in den ersten Monaten erst recht
+  const still = s.day - Math.max(s.asked ?? 0, q.last ?? s.day) >= GUEST_STILL[s.settings.asks ?? 1] * (s.day < GUEST_EARLY ? 2 / 3 : 1);
+  if ((!still && s.day < q.next - (war(s, p) ? GUEST_WAR : 0)) || !quiet(s) || s.dilemma || s.speech || s.summit || s.showdown || s.clash || s.need) return;
+  q.last = s.day;
   q.next = s.day + GUEST_GAP + (hash(s.day, p) % GUEST_SPREAD);
   const i = q.due.findIndex((x) => x.at <= s.day && (!s.exile || !!GUESTS[x.id].exile));
   if (i >= 0) { const [x] = q.due.splice(i, 1); s.guest = { id: x.id, name: x.name, back: x.pick, until: s.day + GUEST_DAYS }; }
