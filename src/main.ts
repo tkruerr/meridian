@@ -3165,8 +3165,8 @@ function goalPicker(c: number): string {
   }
   const aggr = AGGRESSION.map((_, i) => `<button data-a="aggr" data-v="${i}" aria-pressed="${aggression === i}">${planHtml('ag_' + i)}<b>${esc(t('aggr_' + i))}</b></button>`).join('');
   const skills = [0, 1, 2].map((i) => `<button data-a="skill" data-v="${i}" aria-pressed="${skill === i}">${planHtml('sk_' + i)}<b>${esc(t('skill_' + i))}</b></button>`).join('');
-  const modes = START_MODES.map((m, i) => `<button data-a="mode" data-v="${i}" class="opt" aria-pressed="${startMode === m}">${planHtml('m_' + m)}<span><b>${esc(t('mode_' + m))}</b></span></button>`).join('');
-  return `<p class="goalhead">${icon('Earth')}${esc(t('modePick'))}</p><div class="row modes4">${modes}</div><p class="hint">${esc(t('modeDesc_' + startMode))}</p><p class="goalhead">${icon('Target')}${esc(t('goalPick'))}</p><div class="raise pick">${goals}</div>${extra ? `<div class="row goals">${extra}</div>` : ''}<p class="hint">${esc(t('goalDesc_' + g))}</p>
+  const modes = START_MODES.map((m, i) => `<button data-a="mode" data-v="${i}" aria-pressed="${startMode === m}">${planHtml('m_' + m)}<b>${esc(t('mode_' + m))}</b></button>`).join('');
+  return `<p class="goalhead">${icon('Earth')}${esc(t('modePick'))}</p><div class="raise pick">${modes}</div><p class="hint">${esc(t('modeDesc_' + startMode))}</p><p class="goalhead">${icon('Target')}${esc(t('goalPick'))}</p><div class="raise pick">${goals}</div>${extra ? `<div class="row goals">${extra}</div>` : ''}<p class="hint">${esc(t('goalDesc_' + g))}</p>
     <p class="goalhead">${icon('Swords')}${esc(t('aggrPick'))}</p><div class="raise pick">${aggr}</div><p class="hint">${esc(t('aggrDesc_' + aggression))}</p><p class="goalhead">${icon('Target')}${esc(t('skillPick'))}</p><div class="raise pick">${skills}</div><p class="hint">${esc(t('skillDesc_' + skill))}</p>`;
 }
 
