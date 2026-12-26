@@ -91,6 +91,8 @@ import { CAVE_ALL, CAVE_ROUNDS, CAVE_STAB, CAVE_TOP, caveOpen, caveScore, caveSt
 import type { CaveShot } from './cave';
 import { FAIR_ROUNDS, FAIR_STAB, fairOpen, fairScore, fairSum } from '../sim/fair';
 import type { FairShot } from './fair';
+import { PANCAKE_BEST, PANCAKE_ROUNDS, PANCAKE_STAB, pancakeDone, pancakeFlip, pancakeOpen, pancakeScore } from '../sim/pancake';
+import { pancakeSpot, type PancakeShot } from './pancake';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1153,6 +1155,26 @@ function* albumBeat(o: Studio, id: AlbumId): Script {
   const s = o.s(), full = albumFull(s), have = full ? [...ALBUM_IDS] : albumHave(s); if (!o.win || !have.includes(id)) return;
   yield { shot: { k: 'album', have, fresh: id, full, own: land(s, s.player), foe: land(s, s.stats[s.player].neighbors[0] ?? s.player) }, chap: t('ja_place', { date: o.date() }), text: full ? t('ja_full', { a: ALBUM_STAB }) : t(have.length === 1 ? 'ja_first' : have.length === 3 ? 'ja_three' : 'ja_two', { d: Math.round(ALBUM_DAYS / 30) }), sound: full ? 'triumph' : 'flash' };
 }
+// ---------- Pfannkuchen-Frühstück ----------
+export const pancakeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.pancake; if (!x || !pancakeOpen(s)) return;
+  const chap = t('pfk_place', { date: o.date() }), on = () => s.pancake === x && pancakeOpen(s), shot = (what: PancakeShot['what'], more: Partial<PancakeShot> = {}): Shot => ({ k: 'pancake', what, ...more });
+  if (!x.n) {
+    let go = false;
+    yield { shot: shot('cook'), chap, text: t('pfk_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Check', label: t('pfk_go'), sub: t('pfk_go_s', { a: PANCAKE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('pfk_no'), go: () => o.run({ t: 'pancake', at: -1 }) }] };
+    if (!go) return;
+  }
+  let flip: number | undefined;
+  while (on()) {
+    const round = x.round, l = [...x.l]; let at = -1;
+    yield { shot: shot('pile', { l, flip }), chap: `${chap}, ${t('pfk_part', { n: round + 1, m: PANCAKE_ROUNDS, k: x.n, b: PANCAKE_BEST })}`, text: t(flip === undefined ? 'pfk_ask' + round : 'pfk_next'), sound: flip === undefined ? undefined : 'move', hint: x.n ? undefined : { face: castHtml('mara'), text: t('pfk_tip') }, picks: l.flatMap((_, i): Pick[] => (i ? [{ icon: '', bare: true, spot: pancakeSpot(l, i), label: t('pfk_f', { n: i + 1 }), go: () => { at = i; } }] : [])) };
+    if (at < 0 || !on()) return; o.run({ t: 'pancake', at }); flip = at; const now = pancakeFlip(l, at);
+    if (pancakeDone(now)) { yield { shot: shot('pile', { l: now, flip, off: true }), chap, text: t('pfk_ok' + round), sound: 'cheer', ms: 4200 }; flip = undefined; }
+  }
+  if (s.pancake === x) return; const n = pancakeScore(x.round >= PANCAKE_ROUNDS, x.n);
+  yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t(n ? 'pfk_sum' : 'pfk_sum0', { n: x.n }), text: t('pfk_r' + n, { a: PANCAKE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
 // ---------- Stellwerk ----------
 export const junctionFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.junction; if (!x || !junctionOpen(s)) return;
