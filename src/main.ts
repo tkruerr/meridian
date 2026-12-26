@@ -134,6 +134,7 @@ import { headArt, artHtml, planHtml, sceneHtml, topicHtml, warmArt } from './ui/
 import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } from './render/quality';
 import { cardTitle, Deck, SLOW_PACE, type Card } from './ui/deck';
 import { watchOnly } from './ui/watching';
+import { backCard, worthBack } from './ui/comeback';
 import { addNote, pinned, putAway, settled, subject, tickOff, ownDoing, weighty, type Note } from './ui/notices';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
 import type { Shot } from './ui/filmset';
@@ -1328,6 +1329,7 @@ async function applyUpdate() {
 async function saveNow() {
   settle();
   const who = s.player >= 0 ? name(s.player) : t('watch');
+  saveMsg = t('savingNow'); render();
   try {
     await saveToSlot(store, `slot-${Date.now().toString(36)}`, s, who);
     saveMsg = t('saved');
@@ -1341,6 +1343,7 @@ async function importSave(f: Blob) {
   await refreshSaves();
 }
 
+let backOpen = false; // Rückblick nach dem Laden, bis die Partie weitergeht
 async function actSave(a: string, id: string) {
   if (a !== 'del') pendingDelete = '';
   try {
@@ -1364,6 +1367,10 @@ async function actSave(a: string, id: string) {
       lastAutosave = s.day;
       savesOpen = false;
       saveMsg = r.migrated ? t('migrated') : '';
+      // Die Meldungen beginnen nicht leer: die letzten Einträge der Chronik stehen wieder im Verlauf
+      for (const x of (s.chronicle ?? []).slice(-12)) addNote(log, { ...x });
+      backOpen = worthBack(s) && !s.result; introOpen = false;
+      if (s.player >= 0 && s.countries[s.player].alive) focusCountry(s.player);
     } else if (a === 'export') await exportSlot(store, id);
     else if (a === 'del') {
       if (pendingDelete === id) { await store.delete(id); pendingDelete = ''; } else pendingDelete = id;
@@ -1826,6 +1833,8 @@ function act(a: string, v: number) {
       if (dilemmaPaused && speed === 0) setSpeed(lastSpeed);
       dilemmaPaused = false;
       break;
+    case 'backGo': backOpen = false; setSpeed(1); return;
+    case 'backLook': backOpen = false; break;
     case 'cardLater': deck.postpone(); break;
     case 'notes': logOpen = !logOpen; break;
     case 'noteTab': logWorld = v === 1; break;
@@ -2090,8 +2099,9 @@ function render() {
     const coach = introOpen ? coachHtml({ at: coachAt, fresh: coachAt !== coachSeen, done: coachWon && !coachLost, lost: coachLost, name: name(s.player), touch: touchUI(), esc, icon: (n) => icon(n as keyof typeof ICONS), topic: helpIndex }) : '';
     coachSeen = introOpen ? coachAt : -1;
     if (coach) deck.clear();
-    const pile = coach ? { card: '', strip: '' } : cardPile(), strip = pile.strip; // Angebot oder Entscheidung, steht über dem Seitenpanel
-    let card = pile.card;
+    if (backOpen && (speed > 0 || introOpen || gameOver || s.player < 0)) backOpen = false;
+    const pile = coach || backOpen ? { card: '', strip: '' } : cardPile(), strip = pile.strip; // Angebot oder Entscheidung, steht über dem Seitenpanel
+    let card = backOpen ? backCard(winCtx(), rankOf(s.player), (s.chronicle ?? []).slice(-3).reverse().map((x) => ({ day: x.day, cls: x.cls, text: logText(x) }))) : pile.card;
     if (coach && matchMedia('(max-width:640px)').matches) parts.push(coach); else card = coach + card;
     if (side || card || strip) parts.push(`<div class="right">${card}${strip}${side ? `<div class="side">${side}</div>` : ''}</div>`);
     if (rankOpen) parts.push(rankPanel());

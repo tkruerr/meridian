@@ -11,7 +11,7 @@ const bar = (v: number) => `<span class="bar ok"><i style="width:${Math.round(Ma
 const btn = (c: WinCtx, label: string, x: Command, tip = '', pressed?: boolean) => `<button data-cmd="${c.esc(JSON.stringify(x))}" ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} title="${c.esc(tip)}">${label}</button>`;
 
 /** Ziel als Satz. Tage werden als Jahre gezeigt. */
-function goalText(c: WinCtx, id: string, goal: number, arg: number): string {
+export function goalText(c: WinCtx, id: string, goal: number, arg: number): string {
   return t('am_' + id, { n: id === 'haven' ? Math.round(goal / 365) : c.fmt(goal), c: arg >= 0 ? c.name(arg) : '' });
 }
 
