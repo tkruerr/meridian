@@ -132,6 +132,7 @@ import { landTrend } from './ui/trend';
 import { headArt, artHtml, planHtml, sceneHtml, topicHtml, warmArt } from './ui/art';
 import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } from './render/quality';
 import { cardTitle, Deck, SLOW_PACE, type Card } from './ui/deck';
+import { watchOnly } from './ui/watching';
 import { addNote, pinned, putAway, settled, subject, tickOff, ownDoing, weighty, type Note } from './ui/notices';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
 import type { Shot } from './ui/filmset';
@@ -1610,7 +1611,7 @@ function act(a: string, v: number) {
   switch (a) {
     case 'speed': if (gameOver) return; if (v) deck.release(); setSpeed(v); return; // selbst gewähltes Tempo beendet die Zeitlupe
     case 'resume': if (!gameOver) setSpeed(lastSpeed); return;
-    case 'spectate': gameOver = false; win = ''; setAim(''); s.player = -1; selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
+    case 'spectate': gameOver = false; win = ''; setAim(''); watchOnly(s); selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
     case 'restart': location.reload(); return;
     case 'title': titleOpen = true; view.selectedCountry = -1; view.invalidate(); break;
     case 'titleNew': titleOpen = false; render(); view.showWorld(); break; // erst zeichnen: Die Karte richtet sich nach dem Fenster

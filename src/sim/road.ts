@@ -94,7 +94,7 @@ export function sectionState(s: GameState, i: number): SectionState {
 /** So viele Abschnitte sind von der Heimat aus durchgehend befahrbar. */
 export function roadOpen(s: GameState): number {
   const r = s.road;
-  if (!r) return 0;
+  if (!r || s.player < 0) return 0;
   let n = 0;
   while (n < r.built && sectionState(s, n) === 'open') n++;
   return n;

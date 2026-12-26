@@ -61,7 +61,8 @@ export const guestEffect = (s: GameState, i: GuestPick): Effect => {
 /** Ging es gut aus? Bestechungsgeld etwa rächt sich, obwohl du Ja gesagt hast. */
 export const guestGood = (id: GuestId, i: GuestPick): boolean => i < 2 && (GUESTS[id].back[i].stab ?? 0) >= 0; // Rückhalt sinkt nur nach einem Nein
 export function guestBlock(s: GameState, i: GuestPick): '' | 'gold' {
-  const v = s.guest!.back === undefined ? guestEffect(s, i).gold ?? 0 : 0;
+  if (!s.guest) return 'gold'; // schon beantwortet
+  const v = s.guest.back === undefined ? guestEffect(s, i).gold ?? 0 : 0;
   return v < 0 && s.countries[s.player].treasury < -v * dayPay(s) ? 'gold' : '';
 }
 /** Antwort auf das Anliegen; beim Wiedersehen gibt es nur eine, die Folge steht schon fest. */
