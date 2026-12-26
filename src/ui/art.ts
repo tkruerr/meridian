@@ -731,11 +731,12 @@ function paint(w: number, h: number, k: number, draw: (c: Ctx) => void): HTMLCan
   c.scale(k, k); c.lineCap = 'round'; draw(c);
   return cv;
 }
-export function make(key: string, w: number, h: number, k: number, draw: (c: Ctx) => void): string {
+/** solid: Bild ohne durchsichtige Stellen. Es wird als JPEG gepackt, das geht fünfmal so schnell wie WebP. */
+export function make(key: string, w: number, h: number, k: number, draw: (c: Ctx) => void, solid = false): string {
   let url = cache.get(key);
   if (!url) {
     // kurze Blob-Adresse statt langer Daten-URL: Fenster bauen ihr HTML oft neu auf
-    const [head, data] = paint(w, h, k, draw).toDataURL('image/webp', 0.86).split(','), raw = atob(data);
+    const [head, data] = paint(w, h, k, draw).toDataURL(solid ? 'image/jpeg' : 'image/webp', solid ? 0.92 : 0.86).split(','), raw = atob(data);
     cache.set(key, (url = URL.createObjectURL(new Blob([Uint8Array.from(raw, (x) => x.charCodeAt(0))], { type: head.slice(5, head.indexOf(';')) }))));
   }
   return url;
@@ -759,7 +760,7 @@ export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" al
 /** Zartes Bild am rechten Rand einer Fensterleiste. */
 export const headArt = (id: string): string => (ART[id] ? `<i class="headart" style="background-image:url(${make(id + '+', W, H, 5, ART[id])})"></i>` : '');
 /** Standbild einer großen Szene für Dialoge (Ergebnis, Niederlage). */
-export const sceneHtml = (kind: SceneKind, t = 6.3): string => `<img class="scene" alt="" src="${make(`${kind}${t}`, 600, 230, 1.5, (c) => new Scene(kind, 600, 230, 1.5, 0.62, 0.74).draw(c, t))}">`;
+export const sceneHtml = (kind: SceneKind, t = 6.3): string => `<img class="scene" alt="" src="${make(`${kind}${t}`, 600, 230, 1.5, (c) => new Scene(kind, 600, 230, 1.5, 0.62, 0.74).draw(c, t), true)}">`;
 /** Zeichnet die Bilder in ruhigen Momenten vor, erst die kleinen, dann die breiten: Kein Fenster und kein Ereignis hält das Spiel dafür an. */
 export function warmArt(): void {
   const jobs = [['', 2], ['+', 5]].flatMap(([tail, k]) => Object.keys(ART).map((id) => [id, id + tail, k as number] as const));
