@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-zweiter-schrank",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Die Vitrine bekommt einen zweiten Schrank",
+      "en": "The showcase gets a second cabinet"
+    },
+    "text": {
+      "de": "Sechzehn neue Erinnerungsstücke warten auf dich: das Chili-Praliné, die gerettete Krone, der Pfannkuchenturm, die Bommelmütze und viele mehr. Jetzt haben 52 Stücke Platz, und es gibt drei zusätzliche Besuchertage.",
+      "en": "Sixteen new keepsakes are waiting for you: the chilli praline, the rescued crown, the pancake tower, the bobble hat and many more. There is now room for 52 pieces, and there are three extra visitor days."
+    }
+  },
+  {
     "id": "2026-12-26-blindgaenger",
     "date": "2026-12-26",
     "image": "city",
