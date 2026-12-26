@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-26-stille-nacht",
+    "date": "2026-12-26",
+    "image": "winter",
+    "title": {
+      "de": "Stille Nacht an der Front",
+      "en": "Silent night at the front"
+    },
+    "text": {
+      "de": "Dauert dein Krieg bis in die Weihnachtszeit, kann es passieren, dass für einen Abend die Waffen schweigen. Soldaten beider Seiten treffen sich im Schnee, und du suchst passende Geschenke aus. Der Krieg geht danach weiter, aber der Groll wird kleiner.",
+      "en": "If your war lasts into the Christmas season, the guns may fall silent for one evening. Soldiers from both sides meet in the snow, and you pick fitting gifts. The war goes on afterwards, but the resentment shrinks."
+    }
+  },
+  {
+    "id": "2026-12-26-tagesrunde",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Tagesrunde: Fünf Abenteuer hintereinander",
+      "en": "Daily round: five adventures in a row"
+    },
+    "text": {
+      "de": "Im Abenteuerbuch wartet jeden Tag eine neue Runde mit fünf Abenteuern, für alle die gleichen. Jedes bringt bis zu drei Sterne. Wer mehr will, startet eine Zufallsrunde und jagt die eigene Bestleistung.",
+      "en": "Every day the adventure book has a new round of five adventures, the same for everyone. Each is worth up to three stars. If you want more, start a random round and chase your own best result."
+    }
+  },
+  {
     "id": "2026-12-26-packeis",
     "date": "2026-12-26",
     "image": "ice",
