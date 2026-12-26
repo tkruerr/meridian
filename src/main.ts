@@ -1780,7 +1780,8 @@ function render() {
     if (coach && matchMedia('(max-width:640px)').matches) parts.push(coach); else card = coach + card;
     if (side || card || strip) parts.push(`<div class="right">${card}${strip}${side ? `<div class="side">${side}</div>` : ''}</div>`);
     if (rankOpen) parts.push(rankPanel());
-    if (tipOpen && !introOpen && !gameOver) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row">${tipWin ? `<button data-a="tipGo">${icon(W_ICON[tipWin] as keyof typeof ICONS)}${esc(t('tipShow'))}</button>` : ''}<button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
+    // Ein Tipp hat Zeit: Er wartet, solange eine Entscheidung offen ist, denn am Handy verdeckte er sie
+    if (tipOpen && !introOpen && !gameOver && !pile.card && !pile.strip) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row">${tipWin ? `<button data-a="tipGo">${icon(W_ICON[tipWin] as keyof typeof ICONS)}${esc(t('tipShow'))}</button>` : ''}<button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
     if (view.mode === 'diplomacy' && s.player >= 0) parts.push(diploLegend());
     else if (view.mode !== 'political' && view.mode !== 'diplomacy') parts.push(mapLegend());
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());

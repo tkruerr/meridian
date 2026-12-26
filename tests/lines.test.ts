@@ -6,8 +6,8 @@ const make = (s: string) => [...s].map((c, i) => ({ cls: c === 'b' ? 'bad' : c =
 const show = (s: string, all = false) => { const r = pickLines(make(s), all); return { text: r.list.map((x) => (x.cls === 'bad' ? 'b' : x.cls || '-')[0]).join(''), rest: r.rest, ids: r.list.map((x) => x.i) }; };
 
 it('Warnungen stehen oben, auch wenn sie zuletzt kommen', () => {
-  expect(show('ggggggggbb')).toMatchObject({ text: 'bbgggg', rest: 4 });
-  expect(show('ggggggggbb').ids).toEqual([8, 9, 0, 1, 2, 3]);
+  expect(show('ggggggggbb')).toMatchObject({ text: 'bbggg', rest: 5 });
+  expect(show('ggggggggbb').ids).toEqual([8, 9, 0, 1, 2]);
 });
 it('Bei vielen Warnungen bleiben zwei Vorschläge sichtbar', () => {
   expect(show('bbbbbbbb--ggg')).toMatchObject({ text: 'bbbbgg', rest: 7 });
@@ -15,8 +15,10 @@ it('Bei vielen Warnungen bleiben zwei Vorschläge sichtbar', () => {
 });
 it('Kurze Listen bleiben ganz, aufgeklappt fehlt nichts', () => {
   expect(show('gb-g')).toMatchObject({ text: 'b-gg', rest: 0 });
-  expect(show('g'.repeat(LINES + 1)).rest).toBe(0);
-  expect(show('ggggggggbb', true)).toMatchObject({ text: 'bbgggggggg', rest: 4 });
+  expect(show('gggg').rest).toBe(0);
+  expect(show('b'.repeat(LINES + 1)).rest).toBe(0);
+  expect(show('ggggg')).toMatchObject({ text: 'ggg', rest: 2 });
+  expect(show('ggggggggbb', true)).toMatchObject({ text: 'bbgggggggg', rest: 5 });
 });
 it('Ausgeblendete Vorschläge kommen nach einem Jahr wieder, Warnungen bleiben immer', () => {
   const items = [{ cls: 'good', text: 'Genug Gold (161).' }, { cls: 'good', text: 'Ziel: Polen', k: 'target' }, { cls: 'bad', text: 'Ziel: Polen' }], hush = { [lineKey({ text: 'Genug Gold (99).' })]: 400, target: 400 };
