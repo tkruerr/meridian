@@ -46,6 +46,8 @@ import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/r
 import { ratSpot, type RatShot } from './rat';
 import { LION_CELLS, LION_STAB, lionBest, lionEdge, lionOpen, lionStars } from '../sim/lion';
 import { lionSpot, type LionShot } from './lion';
+import { TOWN_GROW, TOWN_POND, TOWN_STAB, TOWN_EDGES, townFeel, townLeft, townOpen, townStars } from '../sim/town';
+import { townSpot, type TownShot } from './town';
 import { MUSEUM_N, MUSEUM_REL, MUSEUM_ROOM, MUSEUM_SIZE, MUSEUM_STAB, museumBest, museumHearts, museumOpen, museumRoom, museumStars, museumWorth } from '../sim/museum';
 import { museumSpot, type MuseumShot } from './museum';
 import { CREST_PARTS, CREST_REL, CREST_STAB, crestHits, crestOpen, crestWish } from '../sim/crest';
@@ -801,6 +803,31 @@ export const museumFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   o.run({ t: 'museum', pack }); const n = museumStars(hearts, pack);
   yield { shot: shot('drive'), chap, text: t('mus_way'), sound: 'jet', ms: 2600 };
   yield { shot: shot('end', { n }), chap: t('mus_day', { city }), title: t('mus_sum', { h: museumWorth(hearts, pack), m: museumBest(hearts) }), text: t('mus_r' + n, { a: MUSEUM_STAB[n], b: MUSEUM_REL[n], c, city }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Stadtplanung ----------
+export const townFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.town; if (!x || !townOpen(s)) return;
+  const n = { city: s.cities![x.city][lang()] }, chap = t('twn_place', { ...n, date: o.date() }), on = () => s.town === x && townOpen(s), built = () => x.cells.some((v) => v >= 0 && v !== TOWN_POND);
+  const shot = (what: TownShot['what'], y: Partial<TownShot> = {}): Shot => ({ k: 'town', what, cells: [...x.cells], left: townLeft(x), ...y });
+  if (!built()) {
+    let go = false;
+    yield { shot: shot('plan'), chap, text: t('twn_in', n), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Building2', label: t('twn_go'), sub: t('twn_go_s', { d: TOWN_GROW[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('twn_no'), go: () => o.run({ t: 'town', at: -1 }) }] };
+    if (!go) return;
+  }
+  let say = t('twn_look'), last = -1;
+  while (on()) {
+    const v = townLeft(x)[0]; let at = -9;
+    yield { shot: shot('built', { last }), chap, text: `${say} ${t('twn_next', { x: t('twn_b' + v) })}`, hint: { face: castHtml('emil'), text: t('twn_h' + v) }, picks: [...x.cells.flatMap((q, i): Pick[] => (q < 0 ? [{ icon: '', bare: true, spot: townSpot(i), label: t('twn_f', { r: Math.floor(i / 3) + 1, c: (i % 3) + 1 }), go: () => { at = i; o.run({ t: 'town', at: i }); } }] : [])), { icon: 'RefreshCw', cls: 'quiet', label: t('twn_undo'), off: !built(), go: () => { at = -2; o.run({ t: 'town', at: -2 }); } }] };
+    if (at === -9) return;
+    if (at === -2) { say = t('twn_clean'); last = -1; continue; }
+    let d = 0; for (const [i, j] of TOWN_EDGES) if ((i === at || j === at) && x.cells[i] >= 0 && x.cells[j] >= 0) d += townFeel(x.cells[i], x.cells[j]);
+    last = at; say = t(d > 1 ? 'twn_s2' : d > 0 ? 'twn_s1' : d < 0 ? 'twn_sb' : 'twn_s0');
+  }
+  if (x.cells.includes(-1)) return;
+  const k = townStars(x.cells);
+  yield { shot: shot('built', { last }), chap, text: say, ms: 1600 };
+  yield { shot: shot('end', { n: k }), chap: t('twn_day', n), text: t('twn_r' + k, { a: TOWN_STAB[k], d: TOWN_GROW[k], ...n }), sound: k > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Ballonrennen ----------

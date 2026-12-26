@@ -24,6 +24,7 @@ import { drawBand, type BandShot } from './band';
 import { drawFake, type FakeShot } from './fake';
 import { drawRat, type RatShot } from './rat';
 import { drawLion, type LionShot } from './lion';
+import { drawTown, type TownShot } from './town';
 import { drawMuseum, type MuseumShot } from './museum';
 import { drawCrest, type CrestShot } from './crest';
 import { drawPhoto, type PhotoShot } from './photo';
@@ -75,6 +76,7 @@ export type Shot =
   | ({ k: 'fake' } & FakeShot)
   | ({ k: 'rat' } & RatShot)
   | ({ k: 'lion' } & LionShot)
+  | ({ k: 'town' } & TownShot)
   | ({ k: 'museum' } & MuseumShot)
   | ({ k: 'crest' } & CrestShot)
   | ({ k: 'photo' } & PhotoShot)
@@ -239,6 +241,7 @@ export class FilmSet {
       case 'photo': drawPhoto(c, s, t, f.still && s.what !== 'aim' ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t)); break;
       case 'crest': drawCrest(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t)); break;
       case 'museum': drawMuseum(c, s, t, f.still ? 4 : f.b); break;
+      case 'town': drawTown(c, s, t, f.still ? 4 : f.b); break;
       case 'lion': drawLion(c, s, t, f.still ? 4 : f.b); break;
       case 'rat': drawRat(c, s, t, f.still ? 4 : f.b); break;
       case 'fake': drawFake(c, s, t, f.still ? 4 : f.b); break;
