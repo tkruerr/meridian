@@ -20,5 +20,5 @@ export function guestCard(c: WinCtx): string {
 export function guestsHtml(c: WinCtx): string {
   const { esc } = c, met = c.s.guests?.met ?? [];
   if (!met.length) return `<h3>${esc(t('gu_met'))}</h3><p class="hint">${esc(t('gu_met_0'))}</p>`;
-  return `<h3>${esc(t('gu_met'))}</h3>${[...met].reverse().map((m) => { const [kind, trait] = GUEST_LOOK[m.id]; return `<div class="genline guest">${trait ? portraitHtml(m.name, trait, 3) : wideArt(kind)}<span><b>${esc(m.name)}</b><small>${esc(`${t('gu_w_' + m.id)}. ${t('gu_you', { a: t(`gu_${'abc'[m.pick]}_${m.id}`) })}`)}</small><small class="${m.done ? (guestGood(m.id, m.pick) ? 'good' : '') : 'hint'}">${esc(t(m.done ? `gu_b${'abc'[m.pick]}_${m.id}` : 'gu_wait'))}</small></span></div>`; }).join('')}`;
+  return `<h3>${esc(t('gu_met'))}</h3>${[...met].reverse().map((m) => { const [kind, trait] = GUEST_LOOK[m.id]; return `<div class="genline guest">${trait ? portraitHtml(m.name, trait, 3) : wideArt(kind)}<span><b>${esc(m.name)}</b><small>${esc(`${t('gu_w_' + m.id)}. ${t('gu_you', { a: t(`gu_${'abc'[m.pick]}_${m.id}`) })}`)}</small><small class="${m.done ? (guestGood(m.id, m.pick) ? 'good' : '') : 'hint'}">${esc(t(m.done ? `gu_b${'abc'[m.pick]}_${m.id}` : 'gu_wait'))}</small>${m.done && guestGood(m.id, m.pick) ? `<small>${esc(`${t('gu_gift')}: ${t('gu_g_' + m.id)}`)}</small>` : ''}</span></div>`; }).join('')}`;
 }
