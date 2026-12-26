@@ -30,7 +30,7 @@ export function frontPanel(c: WinCtx, list: Army[]): string {
   const ids = land.map((a) => a.id);
   const cur = (['', ...STANCE_IDS] as const).find((x) => land.every((a) => (a.stance ?? '') === x));
   const stance = `<h3>${esc(t('stance'))}</h3><div class="row acts four">${(['', ...STANCE_IDS] as const).map((x) => btn(c, `${c.icon(STANCE_ICON[x])}<span>${esc(t('s_' + (x || 'normal')))}</span>`, { t: 'stance', ids, stance: x }, '', t('sd_' + (x || 'normal')), land.every((a) => (a.stance ?? '') === x))).join('')}</div>${cur === undefined ? '' : `<p class="hint">${esc(t('sd_' + (cur || 'normal')))}</p>`}`;
-  const state = land.length === 1 ? armyState(c, land[0]) : land.filter((a) => a.cut).length ? [`<span class="bad">${esc(t('cutMany', { n: land.filter((a) => a.cut).length }))}</span>`] : [];
+  const state = land.length === 1 ? armyState(c, land[0], false) : land.filter((a) => a.cut).length ? [`<span class="bad">${esc(t('cutMany', { n: land.filter((a) => a.cut).length }))}</span>`] : [];
   const ops = enemiesOf(s, s.player).length ? cpLine(c) + `<div class="raise ops">${OP_IDS.filter((o) => !OPS[o].target).map((o) => opButton(c, o, ids)).join('')}</div>` : '';
   return `${sea.length ? seaPanel(c, sea) : ''}${stance}${state.length ? `<p class="hint">${state.join(' · ')}</p>` : ''}${ops}`;
 }
@@ -48,11 +48,11 @@ function seaPanel(c: WinCtx, sea: Army[]): string {
   return `<h3>${esc(t('fj'))}</h3><div class="row seg">${(['', 'raid', 'guard'] as const).map((x) => btn(c, esc(t('fj_' + (x || 'block'))), { t: 'fleetJob', ids, job: x }, '', t('fjd_' + (x || 'block')), all(x))).join('')}</div>${cur !== undefined ? `<p class="hint">${esc(t('fjd_' + (cur || 'block')))}</p>` : ''}${now.length ? `<p class="hint">${now.join(' · ')}</p>` : ''}`;
 }
 
-/** Stellung, Nachschub und laufende Operation einer Armee als kurze Textteile. */
-export function armyState(c: WinCtx, a: Army): string[] {
+/** Stellung, Nachschub und laufende Operation einer Armee als kurze Textteile. stance: false, wo die Haltung schon daneben steht. */
+export function armyState(c: WinCtx, a: Army, stance = true): string[] {
   const { s, esc } = c, out: string[] = [];
   if (!s.cities || isFleet(a)) return out;
-  if (a.stance) out.push(esc(t('s_' + a.stance)));
+  if (stance && a.stance) out.push(esc(t('s_' + a.stance)));
   if (digCover(a) >= 0.02) out.push(esc(t('dug', { n: pct(digCover(a)) })));
   if (a.cut) out.push(`<span class="${a.owner === s.player ? 'bad' : 'good'}">${esc(t('cut', { n: a.cut, max: POCKET_DAYS, sup: pct(a.sup ?? 1) }))}</span>`);
   else if (a.sup !== undefined) out.push(esc(t('sup', { n: pct(a.sup) })));
