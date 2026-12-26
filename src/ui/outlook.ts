@@ -12,6 +12,9 @@ export function councilCard(c: WinCtx, foe: number): string {
   const list = (ids: number[]) => ids.slice(0, 4).map(c.name).join(', ') + (ids.length > 4 ? ' …' : '');
   const facts: [string, string, string][] = [], shut = shutOff(s, foe);
   if (o.mate >= 0) facts.push(['good', 'Handshake', t('kc_mate', { a: c.name(o.mate) })]);
+  // Heute stehende Soldaten und was sich noch einziehen lässt: Der Gegner rüstet nach der Kriegserklärung auf
+  const side = [foe, ...o.helpers], men = (ids: number[]) => c.fmt(ids.reduce((q, i) => q + s.stats[i].armyStrength, 0)), rest = (ids: number[]) => c.fmt(ids.reduce((q, i) => q + s.countries[i].manpower, 0));
+  facts.push(['', 'Users', t('kc_men', { a: men([s.player]), ar: rest([s.player]), b: men(side), br: rest(side) })]);
   facts.push(o.helpers.length ? ['bad', 'HeartHandshake', t('kc_help', { list: list(o.helpers) })] : ['good', 'HeartHandshake', t('kc_alone')]);
   if (o.rear >= 0) facts.push(['bad', 'Eye', t('kc_rear', { a: c.name(o.rear) })]);
   if (!shut && o.far.share > 0.25) facts.push(['bad', 'Hourglass', t('kc_far', { p: Math.round(o.far.share * 100), n: o.far.days })]);
