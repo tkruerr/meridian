@@ -240,6 +240,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Das große Radrennen:** Ein Rennen im Frieden gegen das Team eines Nachbarn (`src/sim/bike.ts`), frühestens ab Tag 45. Sechs Abschnitte, je zwei flach, bergauf und bergab, die ganze Strecke ist vorher zu sehen. In jedem wählt der Spieler ausruhen, treten oder Vollgas und verbraucht oder gewinnt Kraft. Der Gegner fährt zwei Felder schlechter als die beste mögliche Fahrt. Sieg bringt 4 Stabilität, Gleichstand 2, sonst 1, dazu immer 6 Beziehung.
 
+**Jede Partie anders:** Welche Abenteuer wann kommen, entscheidet je Partie das Los (`src/sim/pace.ts`). Ostereier, Limonadenstand und Riesenkürbis finden nur in etwa jedem zweiten Jahr statt. Curling, Schneeballschlacht und Zahnradspiel haben ein besseres Los, weil sie selten möglich sind.
+
 **Abenteuer im Krieg:** Brückenbau, Lazarettzüge, Frachtflug, Tarnnetze, „Wo ist Oma?“ und Blinkzeichen gibt es nur im Krieg. Deshalb haben sie dort Vorrang (`src/sim/pace.ts`): Sie kommen frühestens zehn Tage nach Kriegsbeginn und halten nur den halben Abstand, alle anderen Abenteuer warten im Krieg länger.
 
 **Lazarettzüge:** Ein Abenteuer für Kriegszeiten (`src/sim/junction.ts`), frühestens ab Tag 60 und nach zehn Tagen Krieg. Zwei, drei und vier Züge fahren nacheinander über ein Gleisfeld mit drei oder sechs Weichen, und jede Weiche springt um, sobald ein Zug über sie gefahren ist. Vor der Abfahrt stellt der Spieler die Weichen so, dass jeder Zug an seinem Bahnhof ankommt. Jede Runde ist lösbar. Ohne Fehlfahrt gibt es 3 Stabilität, bei höchstens zwei 2, sonst 1. Nach der fünften übernimmt der Stellwerker.

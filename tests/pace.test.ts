@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, tick } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
-import { ADV_GAPS, ASK_GAPS, adventure, quiet, WAR_BACK, WAR_EASE, WAR_PACE, WAR_TALES } from '../src/sim/pace';
+import { ADV_GAPS, ASK_GAPS, adventure, festive, quiet, WAR_BACK, WAR_EASE, WAR_PACE, WAR_TALES } from '../src/sim/pace';
 
 const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
 it('Forderungen, Machtproben, Affären und Entscheidungen halten Abstand zueinander', () => {
@@ -34,7 +34,7 @@ it('Der Spieler stellt ein, wie oft er gefragt wird', () => {
 });
 
 it('Kleine Abenteuer kommen im Frieden regelmäßig und halten Abstand', () => {
-  const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 8), p = (s.player = s.countries.findIndex((c) => c.tag === 'CAN')), KINDS = ['kick', 'feast', 'outage', 'blaze', 'band', 'fake', 'rat', 'lion', 'balloon', 'shred', 'coon', 'boat', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'four', 'floe', 'curl', 'quiz', 'raft', 'glyph', 'mole'], days: number[] = [], seen = new Set<string>();
+  const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 8), p = (s.player = s.countries.findIndex((c) => c.tag === 'CAN')), KINDS = ['kick', 'feast', 'outage', 'blaze', 'band', 'fake', 'rat', 'lion', 'balloon', 'shred', 'coon', 'boat', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'four', 'floe', 'curl', 'quiz', 'raft', 'glyph', 'mole', 'bike', 'fair', 'cave', 'dud', 'praline', 'pancake', 'snowball', 'heist'], days: number[] = [], seen = new Set<string>();
   while (s.day < 560) {
     tick(s);
     for (const e of s.events) if (KINDS.includes(e.type) && 'how' in e && e.how === 'start') { days.push(s.day); seen.add(e.type); }
@@ -64,4 +64,11 @@ it('Im Krieg haben Kriegsabenteuer Vorrang, sonst kämen sie nie dran', () => {
   const first = (id: string, from: number): number => { for (let d = from; d < from + 200; d++) { s.day = d; if (adventure(s, id)) return d; } return Infinity; };
   s.adventure = 190; expect(first('coon', 200)).toBeGreaterThanOrEqual(190 + ADV_GAPS[1]); s.day = 200; declareWar(s, p, s.countries.findIndex((c) => c.tag === 'POL')); s.events.length = 0; delete s.asked;
   const war = WAR_TALES.map((id) => first(id, 200)); for (const d of war) { expect(d).toBeGreaterThanOrEqual(Math.max(190 + ADV_GAPS[1] * WAR_PACE, 200 + WAR_EASE)); expect(d).toBeLessThan(first('coon', 200)); } expect(first('coon', 200)).toBeGreaterThanOrEqual(190 + ADV_GAPS[1] + WAR_BACK); expect(new Set(war).size).toBeGreaterThan(2);
+});
+
+it('Eine andere Frage im Weg macht nicht alle Abenteuer auf einmal frei, und Feste gibt es nicht jedes Jahr', () => {
+  const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 1); s.player = s.countries.findIndex((c) => c.tag === 'DEU'); s.events.length = 0; s.adventure = 100;
+  const ids = Array.from({ length: 60 }, (_, i) => `x${i}`), open = (): number => ids.filter((id) => adventure(s, id)).length; s.day = 100 + ADV_GAPS[1] + 25; delete s.asked;
+  const all = open(); s.asked = s.day - ASK_GAPS[1] * 0.7; const held = open(); expect(held).toBeGreaterThan(5); expect(held).toBeLessThan(all / 2); expect(all).toBeGreaterThan(50);
+  let n = 0; for (let k = 0; k < 200; k++) { s.relSeed = k * 991; if (festive(s, 'egg')) n++; } expect(n).toBeGreaterThan(70); expect(n).toBeLessThan(130); delete s.relSeed; expect(festive(s, 'egg')).toBe(true);
 });

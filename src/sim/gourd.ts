@@ -1,7 +1,7 @@
 // Kürbisfest (nur Spieler): Einmal im Herbst soll der Spieler auf dem Erntemarkt den schwersten und den zweitschwersten Kürbis finden. Die Größe täuscht,
 // nur die Waage sagt die Wahrheit, und sie darf siebenmal benutzt werden. Wer klug vergleicht, schafft es immer. Ohne Zufallsstrom.
 
-import { ASK_GAPS, asking, grim, rate } from './pace';
+import { ASK_GAPS, asking, festive, grim, rate } from './pace';
 import { addStab } from './realm';
 import { enemiesOf } from './state';
 import type { GameState } from './types';
@@ -32,6 +32,6 @@ export function gourdGo(s: GameState, act: 'weigh' | 'prize' | 'no', a = -1, b =
 export function gourdStep(s: GameState): void {
   const p = s.player;
   if (s.gourd) { if (!gourdOpen(s) || s.day > s.gourd.until) delete s.gourd; return; }
-  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.gourdNext ?? GOURD_FIRST) || !gourdSeason(s) || grim(s) || (s.asked !== undefined && s.day - s.asked < ASK_GAPS[rate(s)] * 0.5) || enemiesOf(s, p).length || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage || s.blaze || s.band || s.fake || s.rat || s.lion || s.shred || s.coon || s.boat || s.cogs || s.dog || s.sock || s.lamp || s.quest || s.sweep || s.coin || s.veil || s.glyph || s.raft || s.quiz || s.four || s.floe || s.still || s.span || s.curl || s.egg || s.coup?.night) return;
+  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.gourdNext ?? GOURD_FIRST) || !gourdSeason(s) || !festive(s, 'gourd') || grim(s) || (s.asked !== undefined && s.day - s.asked < ASK_GAPS[rate(s)] * 0.5) || enemiesOf(s, p).length || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage || s.blaze || s.band || s.fake || s.rat || s.lion || s.shred || s.coon || s.boat || s.cogs || s.dog || s.sock || s.lamp || s.quest || s.sweep || s.coin || s.veil || s.glyph || s.raft || s.quiz || s.four || s.floe || s.still || s.span || s.curl || s.egg || s.coup?.night) return;
   openGourd(s);
 }
