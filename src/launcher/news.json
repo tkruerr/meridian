@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-leuchtturm",
+    "date": "2026-12-26",
+    "image": "sea",
+    "title": {
+      "de": "Lenk das Licht des Leuchtturms",
+      "en": "Guide the lighthouse beam"
+    },
+    "text": {
+      "de": "Im Sturm finden drei Schiffe den Hafen nicht. Dreh die Spiegel auf den Bojen, bis der Lichtstrahl um die Felsen herum zum Schiff läuft. Den Weg des Lichts siehst du dabei die ganze Zeit.",
+      "en": "Three ships cannot find the harbour in a storm. Turn the mirrors on the buoys until the beam bends around the rocks and reaches the ship. You can see the path of the light the whole time."
+    }
+  },
+  {
     "id": "2026-12-26-socken",
     "date": "2026-12-26",
     "image": "city",
@@ -86,8 +99,8 @@
       "en": "Collect keepsakes in your cabinet"
     },
     "text": {
-      "de": "Bestehst du ein Abenteuer mit mindestens zwei Sternen, wandert ein Andenken in die neue Vitrine: der kleine Leo, das Friedensfoto, ein Mondstein. 26 Stücke gibt es, und an Besuchertagen bringt die Sammlung Stabilität und Gold. Du findest sie unter Aufträge, Abenteuer.",
-      "en": "Finish an adventure with at least two stars and a keepsake goes into your new cabinet: little Leo, the peace photo, a moon rock. There are 26 pieces, and on visitors' days the collection brings stability and gold. Find it under Missions, Adventures."
+      "de": "Bestehst du ein Abenteuer mit mindestens zwei Sternen, wandert ein Andenken in die neue Vitrine: der kleine Leo, das Friedensfoto, ein Mondstein. 27 Stücke gibt es, und an Besuchertagen bringt die Sammlung Stabilität und Gold. Du findest sie unter Aufträge, Abenteuer.",
+      "en": "Finish an adventure with at least two stars and a keepsake goes into your new cabinet: little Leo, the peace photo, a moon rock. There are 27 pieces, and on visitors' days the collection brings stability and gold. Find it under Missions, Adventures."
     }
   },
   {

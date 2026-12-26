@@ -54,6 +54,8 @@ import { DOG_CELLS, DOG_STAB, DOG_W, dogFar, dogMaybe, dogOpen, dogStars } from 
 import { dogCell, type DogShot } from './dog';
 import { SOCK_DOORS, SOCK_MAX, SOCK_PAIRS, SOCK_STAB, sockOpen, sockStars } from '../sim/sock';
 import { sockDoor, type SockShot } from './sock';
+import { LAMP_ROUNDS, LAMP_SPARE, LAMP_STAB, LAMP_W, lampFix, lampOpen, lampRay, lampStars, lampTurn } from '../sim/lamp';
+import { lampCell, type LampShot } from './lamp';
 import { COG_N, COG_R, COG_STAB, cogOpen, cogOrder, cogPay, cogStars } from '../sim/cogs';
 import { cogSpot, type CogShot } from './cogs';
 import { KEEP_IDS, KEEP_STAB } from '../sim/vitrine';
@@ -1018,6 +1020,30 @@ export const sockFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (!all) yield { shot: shot({ won: [...x.won, ...x.lay.filter((v, i) => x.lay.indexOf(v) === i && !x.won.includes(v))] }), chap, text: t('sck_self'), sound: 'cheer', ms: 3600 };
   const n = all ? sockStars(x.tries) : 1;
   yield { shot: shot({ what: 'end', n }), chap: t('sck_pitch'), title: t('sck_sum'), text: t('sck_r' + n, { a: SOCK_STAB[n], n: x.tries }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Leuchtturm im Sturm ----------
+export const lampFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.lamp; if (!x || !lampOpen(s)) return;
+  const chap = t('lmp_place', { date: o.date() }), on = () => s.lamp === x && lampOpen(s), shot = (y: Partial<LampShot> = {}): Shot => ({ k: 'lamp', what: 'sea', sea: [...x.sea], row: x.row, saved: Math.min(x.round, LAMP_ROUNDS - 1), color: land(s, s.player).color, ...y });
+  if (!x.turns && !x.round) {
+    let go = false;
+    yield { shot: shot(), chap, text: t('lmp_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Lightbulb', label: t('lmp_go'), sub: t('lmp_go_s', { a: LAMP_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('lmp_no'), go: () => o.run({ t: 'lamp', at: -1 }) }] };
+    if (!go) return;
+  }
+  let first = true, last: number | undefined;
+  while (on()) {
+    let at = -1; const round = x.round, left = x.best + LAMP_SPARE - x.turns;
+    yield { shot: shot({ turn: last }), chap: `${chap}, ${t('lmp_ship', { n: round + 1, m: LAMP_ROUNDS })}`, text: t(last === undefined ? (first ? 'lmp_look' : 'lmp_new' + round) : left < 4 ? 'lmp_late' : 'lmp_next', { n: left }), hint: first ? { face: castHtml('otto'), text: t('lmp_tip') } : undefined, picks: x.sea.flatMap((v, k): Pick[] => (v === 1 || v === 2 ? [{ icon: '', bare: true, spot: lampCell(k), label: t('lmp_f', { r: Math.floor(k / LAMP_W) + 1, n: (k % LAMP_W) + 1 }), go: () => { at = k; } }] : [])) };
+    if (at < 0 || !on()) return;
+    first = false; last = at; const sea = lampTurn(x.sea, [at]), row = x.row; o.run({ t: 'lamp', at }); if (x.round === round) continue;
+    const hit = lampRay({ sea, row }).hit; last = undefined;
+    if (!hit) yield { shot: shot({ sea, row, turn: at, saved: round }), chap, text: t('lmp_help'), sound: 'note1', ms: 2800 };
+    yield { shot: shot({ sea: hit ? sea : lampTurn(sea, lampFix({ sea, row }) ?? []), row, turn: at, saved: round }), chap, text: t('lmp_hit' + round), sound: 'cheer', ms: 3000 };
+  }
+  if (x.round < LAMP_ROUNDS) return;
+  const n = lampStars(x.over);
+  yield { shot: shot({ what: 'end', n }), chap: t('lmp_port'), title: t('lmp_sum'), text: t('lmp_r' + n, { a: LAMP_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stadtplanung ----------
