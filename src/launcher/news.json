@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-pannen",
+    "date": "2026-12-27",
+    "image": "moon",
+    "title": {
+      "de": "Vier neue Pannen beim Gipfeltreffen",
+      "en": "Four new mishaps at the summit"
+    },
+    "text": {
+      "de": "Eine Taube klaut deinen Füller, dreihundert Seiten fliegen durch den Saal, dein Jackenknopf trifft den Gast auf die Nase, und unter dem Fenster probt die Blaskapelle. Jede Panne kommt nun erst wieder, wenn du alle anderen erlebt hast.",
+      "en": "A pigeon steals your pen, three hundred pages fly through the hall, your jacket button hits the guest on the nose, and the brass band rehearses below the window. A mishap now only returns once you have seen all the others."
+    }
+  },
+  {
+    "id": "2026-12-27-gaeste",
+    "date": "2026-12-27",
+    "image": "vote",
+    "title": {
+      "de": "Sieben neue Gäste in der Sprechstunde",
+      "en": "Seven new visitors at your office hours"
+    },
+    "text": {
+      "de": "Vierzigtausend Bienen im Rathaus, ein Gespenst ohne Publikum, ein verklagter Hahn: In deiner Sprechstunde klopfen sieben neue Leute an. Wer eine gute Antwort bekommt, schaut Monate später wieder vorbei und bringt dir etwas mit.",
+      "en": "Forty thousand bees in the town hall, a ghost without an audience, a rooster being sued: seven new people knock at your office hours. Those who get a good answer come back months later and bring you something."
+    }
+  },
+  {
     "id": "2026-12-27-licht-aus",
     "date": "2026-12-27",
     "image": "city",
