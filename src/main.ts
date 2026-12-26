@@ -3272,7 +3272,7 @@ function situationNow(): string {
   const open = unhushed(items, s.hush, s.day), hidden = items.length - open.length;
   if (!items.length) return '';
   // Warnungen zuerst, dann Laufendes, dann Vorschläge. Was nicht passt, steht hinter einem Knopf, statt still wegzufallen.
-  const { list, rest } = pickLines(open, moreSit);
+  const { list, rest } = pickLines(open, moreSit, s.wars.some((w) => w.a === p || w.b === p) ? 1 : undefined);
   const rows = list.map((x) => {
     const sign = x.c !== undefined ? flagHtml(s.countries[x.sign ?? x.c]) : icon(x.a !== undefined || x.raise || x.look === k.capital ? 'Shield' : x.w ? (W_ICON[x.w] as keyof typeof ICONS) : 'Lightbulb');
     const act = x.fix ? null : x.deal !== undefined ? ['harvest', x.deal] : x.raise ? ['raise', x.raise] : x.look !== undefined ? ['look', x.look] : x.city !== undefined ? ['toCity', x.city] : x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;
