@@ -94,7 +94,7 @@ import { showdownCard } from './ui/showdown';
 import { FEATURES, FEATURE_GAP, featureTip } from './ui/tips';
 import { isPage, PAGE_WIN, type PageId } from './ui/pages';
 import { coachHtml, coachNext, coachSkip, COACH_ROOM, COACH_STEPS } from './ui/coach';
-import { HELP, helpHtml, helpIndex, helpList, hideWinInfo, linkTerms, WIN_TOPIC, type HelpCtx } from './ui/help';
+import { HELP, helpHtml, helpIndex, helpList, hideWinInfo, linkTerms, WIN_TOPIC, type HelpCtx, cardTopic } from './ui/help';
 import { bestStars, challengeList, challengeName, challengeText, daySub, keepStars, starsHtml } from './ui/challenge';
 import { PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Hourglass, Flame, createElement, ArrowLeft, ArrowUp, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark } from 'lucide';
 import { loadScenario } from './data/scenario';
@@ -2181,8 +2181,9 @@ function cardPile(): { card: string; strip: string } {
   const list = waiting.slice(0, max).map((c) => `<button data-card="${esc(c.id)}">${icon('Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
   const slow = open && !own && slowOn && speed > 1 && deck.slow(now) ? `<p>${icon('Hourglass')}${esc(t('cardSlow'))}</p>` : '';
   const head = list ? `<b>${esc(t(open ? 'cardAlso' : 'cardWaits'))}${waiting.length > max ? ` <small>${esc(t('cardMore', { n: waiting.length - max }))}</small>` : ''}</b>` : '';
-  const later = open && !own ? `<button class="link" data-a="cardLater">${esc(t('cardLater'))}</button>` : '';
-  return { card, strip: head || slow || later ? `<div class="pile">${slow}<div>${head}<span class="grow"></span>${later}</div>${list}</div>` : '' };
+  const later = open && !own ? `<button class="link" data-a="cardLater">${esc(t('cardLater'))}</button>` : '', topic = open ? cardTopic(open.id) : -1;
+  const ask = topic >= 0 ? `<button class="link ask" data-a="help" data-v="${topic}">${icon('CircleQuestionMark')}${esc(t('cardHelp'))}</button>` : '';
+  return { card, strip: head || slow || later || ask ? `<div class="pile">${slow}<div>${head}<span class="grow"></span>${ask}${later}</div>${list}</div>` : '' };
 }
 
 // Wer mit der Tastatur spielt, landet nach dem Öffnen im Fenster und nach dem Schließen wieder auf dessen Knopf

@@ -221,3 +221,13 @@ export function helpHtml(c: HelpCtx): string {
 const known: Set<string> = (() => { try { return new Set(JSON.parse(localStorage.getItem('meridian.winfo') || '[]')); } catch { return new Set(); } })();
 export function hideWinInfo(id: string): void { known.add(id); try { localStorage.setItem('meridian.winfo', JSON.stringify([...known])); } catch { /* egal */ } }
 export const winInfo = (id: WindowId, esc: (v: unknown) => string, icon: (n: string) => string): string => known.has(id) ? '' : `<div class="winfo">${icon('Lightbulb')}<p>${esc(t('wi_' + id))} <button class="link" data-a="help" data-v="${helpIndex(WIN_TOPIC[id])}">${esc(t('he_more'))}</button></p><button data-a="winfo" aria-label="${esc(t('he_ok'))}" title="${esc(t('he_ok'))}">${icon('X')}</button></div>`;
+
+/** Karten, zu denen es ein Hilfethema gibt. Der Teil hinter dem Doppelpunkt fehlt hier, außer bei Angeboten. */
+const CARD_TOPIC: Record<string, string> = {
+  'offer:peace': 'peace', 'offer:alliance': 'friends', council: 'war', pleaAsk: 'friends', woo: 'friends', ultimatum: 'defend', warAim: 'war', need: 'losing', finale: 'finale', speech: 'speech', opening: 'wonders', race: 'wonders',
+  caught: 'spy', agent: 'spy', firm: 'firms', frost: 'winter', coup: 'coup', coupNight: 'coup', upset: 'upset', cabinet: 'state', pinch: 'trade', squeeze: 'trade', lab: 'labs', proxy: 'proxy', hearts: 'hearts', feud: 'feud', summit: 'friends', salvo: 'nukes',
+  ...Object.fromEntries('tvduel lander cogs glyph veil coin sweep quest lamp sock dog boat train crane balloon photo crest museum shred coon town lion rat fake band blaze outage feast kick cipher convoy'.split(' ').map((x) => [x, 'play'])),
+};
+/** Hilfethema einer Karte als Nummer, -1: keines. */
+export const cardTopic = (id: string): number => { const [a, b] = id.split(':'), x = CARD_TOPIC[`${a}:${b}`] ?? CARD_TOPIC[a]; return x ? helpIndex(x) : -1; };
+export const CARD_TOPICS = Object.values(CARD_TOPIC);
