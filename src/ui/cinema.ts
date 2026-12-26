@@ -16,6 +16,7 @@ export interface Beat {
   text: string;
   talk?: boolean; // Figur im Bild spricht: Mund bewegt sich, solange der Text erscheint
   hint?: { face: string; text: string }; // Berater flüstert
+  grip?: boolean; // am Handy bleibt der Ausschnitt nach der Antwort derselbe
   meter?: { label: string; v: number; text: string; delta?: number };
   title?: string; // große Überschrift
   picks?: Pick[];
@@ -82,7 +83,7 @@ function show(b: Beat | null): void {
   const chap = q('.chap'); chap.textContent = b.chap ?? ''; if (chap.scrollWidth > chap.clientWidth) chap.textContent = chapShort(b.chap ?? ''); // am Handy zählt der Spielstand mehr als das Datum
   q('h2').textContent = b.title ?? '';
   q('[data-f="later"]').hidden = !film!.playable || (picked && !b.picks); q('[data-f="skip"]').hidden = !!b.picks;
-  if (b.picks) grip = b.picks.some((p) => p.bare || p.cls === 'say' || (p.spot && p.cls?.startsWith('num'))); // beim Tippen ins Bild springt der Ausschnitt am Handy nicht zwischen Zug und Antwort
+  if (b.picks) grip = !!b.grip || b.picks.some((p) => p.bare || p.cls === 'say' || (p.spot && p.cls?.startsWith('num'))); // beim Tippen ins Bild springt der Ausschnitt am Handy nicht zwischen Zug und Antwort
   el.classList.toggle('steady', grip && !b.picks); el.classList.toggle('asking', !!b.picks); el.classList.toggle('silent', !b.text && !b.picks);
   q('.fbox').innerHTML = `${b.who ? `<div class="who">${b.who.face ?? ''}${b.who.flag ?? ''}<b>${esc(b.who.name)}</b>${b.who.sub ? `<small>${esc(b.who.sub)}</small>` : ''}</div>` : ''}
     <p class="line" aria-live="polite" aria-label="${esc(b.text)}"><span aria-hidden="true"></span><span class="rest" aria-hidden="true"></span></p>

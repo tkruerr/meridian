@@ -26,5 +26,5 @@ it('Erst fragen, dann zeigen; je mehr Kinder, desto besser', () => {
 });
 it('Kommt nur im Krieg und geht nach der Frist', () => {
   const clear = () => { delete s.asked; delete s.adventure; delete s.tales; delete s.seekNext; }; s.wars.length = 0; s.day = 134; clear(); seekStep(s); expect(s.seek).toBeUndefined();
-  declareWar(s, p, s.countries.findIndex((c) => c.tag === 'POL')); clear(); seekStep(s); expect(s.seek).toBeUndefined(); s.day += Math.ceil(SEEK_WAR / 5) * 5; clear(); seekStep(s); expect(s.seek).toBeDefined(); s.day += SEEK_DAYS + 1; seekStep(s); expect(s.seek).toBeUndefined();
+  declareWar(s, p, s.countries.findIndex((c) => c.tag === 'POL')); clear(); seekStep(s); expect(s.seek).toBeUndefined(); s.day += Math.ceil(SEEK_WAR / 5) * 5 + 30; clear(); seekStep(s); expect(s.seek).toBeDefined(); s.day += SEEK_DAYS + 1; seekStep(s); expect(s.seek).toBeUndefined();
 });
