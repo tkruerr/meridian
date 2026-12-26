@@ -11,6 +11,7 @@ import { danger } from './ai-economy';
 import { buyShield, endShield, isNeutral, neutralBlock, setNeutral, shieldOffers, shieldsOf } from './shield';
 import { aiSurrender } from './surrender';
 import { aiLeague } from './league';
+import { startCabal } from './cabal';
 import { rand } from './rng';
 import { enemiesOf, findWar } from './state';
 import type { GameState, War } from './types';
@@ -125,17 +126,30 @@ export function aiDiplomacy(s: GameState, id: number): boolean {
       // nur, wenn andere schon gegen ihn kämpfen oder Verbündete mitziehen
       const busy = enemiesOf(s, x).length > 0;
       const side = power(s, id) + alliesOf(s, id).reduce((v, a) => v + power(s, a), 0);
-      if (!busy && side < 0.6 * power(s, x)) continue;
+      if (s.cabal?.foe === x) continue; // schlägt schon mit den anderen los
+      const pact = s.cities && x !== s.player ? coalitionOf(s, x) : undefined;
+      if (pact ? !pact.length : !busy && side < 0.6 * power(s, x)) continue;
       const chance = 0.03 * c.aggression * s.settings.aiAggression + 0.01, roll = rand(s);
       if (x === s.player && s.cities) { plotJoin(s, id, roll, chance); continue; }
       if (roll < chance) {
-        s.events.push({ type: 'coalition', country: id, against: x });
-        declareWar(s, id, x);
+        if (pact && startCabal(s, x, pact)) return false;
+        for (const j of pact ?? [id]) if (canDeclareWar(s, j, x)) { s.events.push({ type: 'coalition', country: j, against: x }); declareWar(s, j, x); }
         return true;
       }
     }
   }
   return false;
+}
+
+export const COAL_ODDS = 0.8, COAL_PART = 0.03;
+/** Wer zöge mit gegen einen bedrohlichen Nachbarn? Alle Willigen schlagen am selben Tag zu, aber nur, wenn es zusammen mit seinen
+ * jetzigen Gegnern reicht. Einzeln und nacheinander würden sie nur einer nach dem anderen geschlagen. */
+export function coalitionOf(s: GameState, x: number): number[] {
+  const might = power(s, x);
+  const ids = s.stats[x].neighbors.filter((n) => n !== s.player && s.countries[n].alive && s.countries[n].overlord < 0 && s.stats[n].armies > 0 && relation(s, n, x) <= -30
+    && !enemiesOf(s, n).length && canDeclareWar(s, n, x) && power(s, n) >= COAL_PART * might);
+  const sum = [...ids, ...enemiesOf(s, x)].reduce((v, n) => v + power(s, n), 0);
+  return sum >= COAL_ODDS * might ? ids : [];
 }
 
 const ALLIANCE_YEARS = 3, PARTING_TRUCE = 365, PARTING_REL = -25;

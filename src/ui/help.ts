@@ -225,7 +225,7 @@ export const winInfo = (id: WindowId, esc: (v: unknown) => string, icon: (n: str
 /** Karten, zu denen es ein Hilfethema gibt. Der Teil hinter dem Doppelpunkt fehlt hier, außer bei Angeboten. */
 const CARD_TOPIC: Record<string, string> = {
   'offer:peace': 'peace', 'offer:alliance': 'friends', council: 'war', pleaAsk: 'friends', woo: 'friends', ultimatum: 'defend', warAim: 'war', need: 'losing', finale: 'finale', speech: 'speech', opening: 'wonders', race: 'wonders',
-  caught: 'spy', agent: 'spy', firm: 'firms', frost: 'winter', coup: 'coup', coupNight: 'coup', upset: 'upset', cabinet: 'state', pinch: 'trade', dry: 'broke', gavel: 'gold', giant: 'feud', squeeze: 'trade', lab: 'labs', proxy: 'proxy', hearts: 'hearts', feud: 'feud', summit: 'friends', salvo: 'nukes',
+  caught: 'spy', agent: 'spy', firm: 'firms', frost: 'winter', coup: 'coup', coupNight: 'coup', upset: 'upset', cabinet: 'state', pinch: 'trade', dry: 'broke', gavel: 'gold', giant: 'feud', cabal: 'friends', squeeze: 'trade', lab: 'labs', proxy: 'proxy', hearts: 'hearts', feud: 'feud', summit: 'friends', salvo: 'nukes',
   ...Object.fromEntries('tvduel lander cogs glyph veil coin sweep quest lamp sock dog boat train crane balloon photo crest museum shred coon town lion rat fake band blaze outage feast kick cipher convoy'.split(' ').map((x) => [x, 'play'])),
 };
 /** Hilfethema einer Karte als Nummer, -1: keines. */

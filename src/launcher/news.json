@@ -1261,6 +1261,19 @@
     }
   },
   {
+    "id": "2026-12-26-eingeweiht",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Ein Bote um Mitternacht: Du wirst in Verschwörungen eingeweiht",
+      "en": "A messenger at midnight: you are let in on conspiracies"
+    },
+    "text": {
+      "de": "Wird ein Land zu gefährlich, verabreden sich seine Nachbarn jetzt zum gemeinsamen Schlag, statt einzeln zu scheitern. Bist du in der Nähe, erfährst du drei Wochen vorher davon. Zieh mit, bezahl ihre Waffen, warne das Opfer oder schweig.",
+      "en": "When a country becomes too dangerous, its neighbours now agree on a joint strike instead of failing one by one. If you are close by, you hear about it three weeks ahead. Join in, pay for their weapons, warn the victim or keep silent."
+    }
+  },
+  {
     "id": "2026-12-26-bund",
     "date": "2026-12-26",
     "image": "fort",
