@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-pfannkuchen",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Pfannkuchen-Frühstück: Rette den wackligen Turm",
+      "en": "Pancake breakfast: save the wobbly tower"
+    },
+    "text": {
+      "de": "Eine Schulklasse frühstückt bei dir, und der Koch hat alle Pfannkuchen durcheinander gestapelt. Fahr mit dem Wender darunter und dreh alles darüber auf einmal um, bis der größte unten und der kleinste oben liegt. Dann gibt es Butter, Beeren und Sirup.",
+      "en": "A school class is having breakfast at your place, and the cook has stacked all the pancakes in a jumble. Slide the spatula in and flip everything above it in one go until the biggest is at the bottom and the smallest on top. Then come butter, berries and syrup."
+    }
+  },
+  {
     "id": "2026-12-26-lazarettzuege",
     "date": "2026-12-26",
     "image": "city",
