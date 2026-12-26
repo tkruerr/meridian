@@ -429,6 +429,7 @@ function fitTop() {
   c.toggle('mid', wide && innerHeight / uiz <= 900);
   c.toggle('snug', wide && innerHeight / uiz <= 780);
   c.toggle('low', wide && innerHeight / uiz <= 700);
+  c.toggle('thin', innerWidth <= 640 && innerWidth / uiz <= 350); // schmales Handy oder große Schrift am Handy
 }
 addEventListener('resize', fitTop);
 let introOpen = false; // die Einführung zum Mitmachen läuft (ui/coach.ts)
