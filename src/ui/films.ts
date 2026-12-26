@@ -7,7 +7,7 @@ import {
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, RESERVE_MORALE, reserveCost, reserveMen, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdBlock, sdFights, sdSeen, SECRET_REL,
-  speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
+  type SlipAct, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
   type GuestId, type GuestPick, type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
 import { WEST } from '../sim/cold';
@@ -149,6 +149,16 @@ export const speechFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   const square = (crowd: number): Shot => ({ k: 'podium', host, crowd, war: why !== 'holiday' && why !== 'first' }), meter = (v: number, d?: number) => ({ label: t('sp_crowd'), v, text: d === undefined ? String(v) : `${v} (${tail(d)})`, delta: d });
   if (fresh) yield { shot: square(q.crowd), chap, title: t('sp_t_' + why), text: t('sp_i_' + why, { c: foe }) };
   while (s.speech) {
+    if (heckleOpen(s)) {
+      const v = s.speech.crowd, id = s.speech.heckle!, oops: Shot = { ...square(v), heckle: id } as Shot; let act: SlipAct | '' = '';
+      yield { shot: oops, chap, title: t(`hk_${id}_t`), text: t(`hk_${id}_1`), ms: 5200, sound: id === 'liar' || id === 'tomato' ? 'boo' : undefined };
+      if (!heckleOpen(s)) continue;
+      yield { shot: oops, chap, text: t(`hk_${id}_1`), meter: meter(v), picks: SLIP_ACTS.map((x): Pick => ({ icon: SLIP_ICON[x], label: t(`hk_${id}_${x}`), go: () => { act = x; o.run({ t: 'speech', act: 'calm', id: x }); } })) };
+      if (!act || !s.speech) return;
+      const d = HECKLES[id][act];
+      yield { shot: square(s.speech.crowd), chap, text: t(d >= HECKLE_BEST ? `hk_${id}_good` : d > 0 ? 'hk_ok' : 'hk_bad'), meter: meter(s.speech.crowd, s.speech.crowd - v), sound: d > 0 ? 'cheer' : 'boo', ms: 4200 };
+      continue;
+    }
     const m = s.speech, was = m.crowd; let said: SpeechTone | '' = '';
     yield {
       shot: square(m.crowd), chap: `${chap} · ${t('sp_part', { n: m.said.length + 1, m: SPEECH_PARTS })}`, text: t('sp_w_' + speechWish(s)), meter: meter(m.crowd),

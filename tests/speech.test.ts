@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, FLAT_STAB, GREAT_STAB, openSpeech, SPEECH_DAYS, SPEECH_PARTS, speechOpen, speechStep, speechTones, speechWish, tick, type Command, type SpeechTone } from '../src/sim';
+import { applyCommand, createGame, FLAT_STAB, HECKLE_BEST, HECKLE_IDS, heckleOpen, HECKLES, SLIP_ACTS, GREAT_STAB, openSpeech, SPEECH_DAYS, SPEECH_PARTS, speechOpen, speechStep, speechTones, speechWish, tick, type Command, type SpeechTone } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
 import { deFilm, enFilm } from '../src/ui/i18n-film';
 
@@ -84,4 +84,16 @@ it('In der ersten Woche hält jeder seine Antrittsrede, und eine Kriegsrede blei
   declareWar(s, p, foe);
   for (let i = 0; i < 6 && !s.speech; i++) tick(s);
   expect(why()).toBe('war');
+});
+it('Nach dem ersten Teil gibt es einen Zwischenfall, auf den man genau einmal antwortet', () => {
+  for (const id of HECKLE_IDS) for (const x of SLIP_ACTS) {
+    const { s, run } = game(); openSpeech(s, 'holiday');
+    expect(run({ t: 'speech', act: 'calm', id: x })).toBe(false);
+    run({ t: 'speech', act: 'say', id: speechWish(s) }); expect(heckleOpen(s)).toBe(true); s.speech!.heckle = id;
+    const was = s.speech!.crowd; expect(run({ t: 'speech', act: 'calm', id: x })).toBe(true); expect(s.speech!.crowd).toBe(was + HECKLES[id][x]);
+    expect(run({ t: 'speech', act: 'calm', id: x })).toBe(false);
+  }
+  // Jeder Zwischenfall hat genau eine beste Antwort, und nicht immer dieselbe
+  for (const id of HECKLE_IDS) expect(SLIP_ACTS.filter((x) => HECKLES[id][x] >= HECKLE_BEST)).toHaveLength(1);
+  expect(new Set(HECKLE_IDS.map((id) => SLIP_ACTS.find((x) => HECKLES[id][x] >= HECKLE_BEST))).size).toBe(3);
 });
