@@ -104,7 +104,7 @@ import { mapThumb } from './ui/mapthumb';
 import { BURN_DAYS } from './render/ruins';
 import { MapView, MAP_MODES, setMapUi, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, heatOf, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { DEAL_MANY, groupDeals } from './ui/deals';
-import { clauseText, fillBest, offerMap, offerStand, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumCard } from './ui/peace';
+import { clauseText, fillBest, offerMap, offerStand, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, ultimatumButton, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
 import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
@@ -2823,7 +2823,7 @@ function upkeepTip(c: number): string {
 
 /** Ein Satz, warum ein Land ein Bündnis annehmen oder ablehnen würde. */
 function allyWhy(a: AllianceAnswer): string {
-  const rel = Math.round(a.rel);
+  const n = Math.round(a.rel), rel = n < 0 ? `−${-n}` : n;
   if (a.ok) return a.why === 'relation' ? t('allyYesRel', { rel }) : t('allyYesThreat', { rel, name: name(a.threat) });
   switch (a.why) {
     case 'threat': return t('allyNoThreat');
@@ -3199,7 +3199,7 @@ function landFacts(c: number): string {
   // Zahl und Haltungswort aus derselben Beziehung
   const r = relation(s, p, c), hint = relHint(relBaseline(s, p, c));
   const mood = r >= 50 ? 'friendly' : r >= 15 ? 'warm' : r > -15 ? 'neutral' : r > -50 ? 'wary' : 'hostile';
-  out += `<div class="rel" title="${esc(hint)}"><span>${esc(t('relations'))}</span><b class="${relCls(r)}">${esc(t('mood_' + mood))} (${r > 0 ? '+' : ''}${r})</b><i style="--x:${Math.max(0, Math.min(100, (r + 100) / 2))}%"></i></div>`;
+  out += `<div class="rel" title="${esc(hint)}"><span>${esc(t('relations'))}</span><b class="${relCls(r)}">${esc(t('mood_' + mood))} (${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r)})</b><i style="--x:${Math.max(0, Math.min(100, (r + 100) / 2))}%"></i></div>`;
   const nature = k.aggression >= 0.75 ? 'warlike' : k.aggression <= 0.4 ? 'peaceful' : 'balanced';
   const status = k.overlord === p ? t('st_vassal') : s.countries[p].overlord === c ? t('st_overlord') : allied(s, p, c) ? t('st_ally') : k.overlord >= 0 ? t('st_vassalOf', { o: name(k.overlord) }) : '';
   const chip = (text: string, cls = '', tip = '') => `<span class="${cls}" title="${esc(tip)}">${esc(text)}</span>`;
@@ -3312,6 +3312,7 @@ function diploButtons(c: number): string {
   if (sch === '' || (sch === 'busy' && s.scheme?.foe === c && !s.scheme.hit)) b.push(`<button data-a="warPlan" data-p="plans" data-v="${c}" title="${esc(t('wp_tip'))}">${icon('Eye')}${esc(t('wp'))}</button>`);
   const um = upsetBlock(s, c);
   if ((um === '' && relation(s, s.player, c) < 15) || (um === 'busy' && s.upset?.foe === c)) b.push(`<button data-a="upset" data-p="upset" data-v="${c}" title="${esc(upsetTip(winCtx(), c))}">${icon('Megaphone')}${esc(t('um'))}</button>`);
+  b.push(ultimatumButton(winCtx(), c));
   const wl = wallBlock(s, c);
   if (((wl === '' || wl === 'gold') && relation(s, s.player, c) < 0) || wl === 'slots' || wl === 'busy') b.push(`<button data-a="warPlan" data-p="works" data-v="${c}" title="${esc(t('wl_tip'))}">${icon('Castle')}${esc(t('wl_one'))}</button>`);
   if (planBlock(s, c) === '') b.push(`<button data-g="friend" data-a="tradeWar" data-p="firms" data-v="${c}" title="${esc(t('rd_tip'))}">${icon('Truck')}${esc(t('rd_one'))}</button>`);
