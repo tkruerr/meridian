@@ -1741,12 +1741,13 @@ function insetMap() {
   view.setInset(box && w - box.right > 260 ? { left: box.right + 10, top: ui.querySelector('.top')?.getBoundingClientRect().bottom ?? 0 } : undefined);
 }
 
+const URGENT = /^(offer|council|yieldAsk|leagueAsk|woo|pleaAsk|ultimatum|showdown|clash|speech|mediate|finale)/;
 /** Alles, was gerade auf eine Entscheidung wartet, das Dringendste zuerst. */
 function openCards(): Card[] {
   if (gameOver) return [];
   const phone = matchMedia('(max-width:640px)').matches, land = view.selectedCountry >= 0;
   const idle = !selected.size && !land, roomy = !selected.size && (!land || !phone); // ohne Auswahl; am großen Schirm darf ein Land gewählt sein
-  const out: Card[] = [], add = (on: unknown, id: string, fits: boolean, html: () => string, title?: string) => { if (on) out.push({ id, fits, html, title }); };
+  const out: Card[] = [], add = (on: unknown, id: string, fits: boolean, html: () => string, title?: string) => { if (on) out.push({ id, fits, html, title, urgent: URGENT.test(id) }); };
   // Veraltete Angebote verwerfen: Frieden und Unterwerfung nur im laufenden Krieg, Unterwerfung nur, solange sie möglich ist,
   // Bündnisse nur, solange das Land noch zustimmen würde
   // Offene Tributforderungen kommen aus dem Spielstand (auch nach dem Laden)
@@ -1867,7 +1868,7 @@ function cardAsFilm(c: Card | null | undefined): void {
 function cardPile(): { card: string; strip: string } {
   const now = performance.now();
   if (warAsk >= 0) deck.show(`council:${warAsk}`, now); // selbst gerufen, also gleich zu sehen
-  const { open, waiting } = deck.deal(openCards(), now);
+  const { open, waiting } = deck.deal(openCards(), now, s.day, !speed);
   cardAsFilm(open);
   let card = open?.html() ?? '';
   // Verschwörung schon gesehen: bleibt als kleine Zeile, solange sie läuft
