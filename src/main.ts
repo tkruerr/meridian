@@ -16,6 +16,8 @@ import { cityView } from './ui/cityview';
 import { posts } from './ui/staff';
 import { dusty, snowy } from './ui/season';
 import { plotCardHtml } from './ui/plot';
+import { finaleCard, finaleCardOpen, finaleEndHead, finaleSituation } from './ui/finale';
+import type { FinalePath } from './sim';
 import { needCard } from './ui/need';
 import { captureCard } from './ui/capture';
 import { thirdButton } from './ui/third';
@@ -244,6 +246,7 @@ const NEWS_ID = '2026-12-26a';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
+let finaleEnd: FinalePath | '' = ''; // Schlussbild der Weltordnung
 const ui = document.getElementById('ui')!;
 
 // Spielstände
@@ -383,6 +386,9 @@ function bulletin(e: GameEvent, p: number): void {
   else if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('dawn', t('bl_peace', { c: name(c) }), t('bl_peaceText'), [p, c], false); }
   else if (e.type === 'crisis') show(e.phase === 'won' ? 'dawn' : e.kind === 'climate' ? 'flood' : e.kind === 'hegemon' ? 'air' : 'revolt', `${t('crisis')}: ${t('cr_' + e.kind)}`, t(e.phase === 'start' ? 'bl_crisis' : e.phase === 'won' ? 'bl_crisisWon' : 'bl_crisisLost'), e.arg >= 0 ? [e.arg] : [], e.phase !== 'won');
   else if (e.type === 'saga' && e.how === 'chapter') show(CHAPTER_SCENE[Number(e.id)], `${t('sg_chapter', { n: e.id })}: ${t('sg_ch' + e.id)}`, t(`sg_ch${e.id}_t`, { foe: name(s.saga!.foe) }), [], false);
+  else if (e.type === 'finale' && e.how === 'strike') show('air', t('bl_fz_strike'), t('bl_fz_strike_s'), (s.finale?.foes ?? []).filter((c) => atWar(s, c, p)).slice(0, 5), true);
+  else if (e.type === 'finale' && e.how === 'lost') show('defeat', t('bl_fz_lost'), t('bl_fz_lost_s'), [p], true);
+  else if (e.type === 'coal' && e.how === 'broken') show('parade', t('bl_coal'), t('bl_coal_s'), [p], false);
   else if (e.type === 'ambition' && e.phase === 'won' && e.id) show('parade', t('an_' + e.id), t('bl_ambition'), [p], false);
   else if (e.type === 'league' && (e.phase === 'found' || e.phase === 'union') && (e.by === p || e.country === p || leagueOf(s, p)?.members.includes(e.by))) {
     const l = leagueOf(s, e.by);
@@ -447,13 +453,13 @@ function handleEvents(evs: GameEvent[]) {
     pauseOn.capital && evs.some((e) => e.type === 'capital' && e.country === p) ? 'ev_autoPause_capital' :
     pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer' || e.type === 'tributeDemand' || e.type === 'pleaAsk' || e.type === 'yieldAsk' || e.type === 'leagueAsk' || (e.type === 'woo' && e.phase !== 'gone') || (e.type === 'ultimatum' && e.phase === 'sent')) && e.to === p) ? 'ev_autoPause_offer' :
     pauseOn.army && evs.some((e) => e.type === 'armyDestroyed' && e.owner === p) ? 'ev_autoPause_army' :
-    evs.some((e) => e.type === 'dilemma' || (e.type === 'saga' && e.how === 'scene') || (e.type === 'showdown' && e.how === 'start') || (e.type === 'need' && e.how === 'start') || (e.type === 'clash' && e.how === 'start')) ? 'ev_autoPause_dilemma' : '';
+    evs.some((e) => e.type === 'dilemma' || (e.type === 'finale' && (e.how === 'open' || e.how === 'twist')) || (e.type === 'saga' && e.how === 'scene') || (e.type === 'showdown' && e.how === 'start') || (e.type === 'need' && e.how === 'start') || (e.type === 'clash' && e.how === 'start')) ? 'ev_autoPause_dilemma' : '';
   const autoPause = !!pauseWhy;
   let tipLater: TipKey | null = null;
   if (autoPause) speed = 0;
   if (pauseWhy === 'ev_autoPause_dilemma') dilemmaPaused = true;
   // Angehalten für eine Karte, die nur ohne Auswahl erscheint: Auswahl aufheben, sonst steht das Spiel ohne Grund
-  if (evs.some((e) => (e.type === 'need' && e.how === 'start') || (e.type === 'saga' && e.how === 'scene')) || pauseWhy === 'ev_autoPause_plot') { selected.clear(); view.selectedCountry = -1; }
+  if (evs.some((e) => (e.type === 'need' && e.how === 'start') || (e.type === 'saga' && e.how === 'scene') || (e.type === 'finale' && (e.how === 'open' || e.how === 'twist'))) || pauseWhy === 'ev_autoPause_plot') { selected.clear(); view.selectedCountry = -1; }
   let near: Set<number> | null = null;
   for (const e of evs) {
     if (e.type === 'war' && joins.has(`${e.a}>${e.b}`)) { const snd = eventSound(e, p); if (snd) audio.play(snd); continue; }
@@ -534,6 +540,12 @@ function handleEvents(evs: GameEvent[]) {
       case 'agent': key = 'ev_ag_' + e.how; raw = { name: e.name }; ids = { c: e.by }; cls = e.how === 'caught' || e.how === 'failed' ? 'bad' : e.how === 'freed' || e.how === 'ransom' ? 'good' : ''; break;
       case 'cabinet': key = 'ev_cab_' + e.how; raw = { name: e.name }; keys = { post: 'cabp_' + e.post }; cls = e.how === 'affair' || e.how === 'leak' ? 'bad' : e.how === 'veteran' || e.how === 'hush' ? 'good' : ''; break;
       case 'need': key = 'ev_need_' + e.how; ids = { c: e.foe }; cls = e.how === 'start' ? 'bad' : 'good'; break;
+      case 'coal': key = 'ev_coal_' + e.how; raw = { n: String(e.n) }; cls = e.how === 'ban' || e.how === 'stir' ? 'bad' : 'good'; break;
+      case 'finale':
+        key = 'ev_fz_' + e.how; cls = e.how === 'lost' || e.how === 'strike' ? 'bad' : 'good';
+        if (e.c !== undefined) ids = { c: e.c }; else if (e.path) keys = { x: `fz_${e.path}${e.how === 'won' ? '_age' : e.how === 'twist' ? '_tw' : ''}` };
+        if (e.how === 'won' && e.path) { finaleEnd = e.path; speed = 0; }
+        break;
       case 'plot': key = 'ev_plot_' + e.what; ids = { c: e.country }; cls = e.what === 'start' || e.what === 'join' ? 'bad' : 'good'; break;
       case 'fame': key = 'ev_fame' + e.lvl; keys = { n: 'fa_' + e.id }; cls = 'good'; break;
       case 'capture': key = 'ev_cp_' + e.how; raw = { city: `city:${e.city}` }; cls = 'good'; break;
@@ -742,6 +754,8 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'pinch': return e.how === 'start' ? 'alarm' : e.how === 'over' || e.how === 'yield' ? 'peace' : 'notify';
     case 'peril': return e.how === 'start' ? 'alarm' : 'notify';
     case 'need': return e.how === 'start' ? 'alarm' : 'notify';
+    case 'coal': return e.how === 'broken' ? 'triumph' : e.how === 'ban' || e.how === 'stir' ? 'alarm' : 'notify';
+    case 'finale': return e.how === 'won' ? 'triumph' : e.how === 'lost' ? 'loss' : e.how === 'strike' ? 'alarm' : 'notify';
     case 'plot': return e.what === 'start' ? 'alarm' : 'notify';
     case 'racePush': return 'alarm';
     case 'answer': case 'promoted': case 'opening': case 'capture': case 'fame': return 'notify';
@@ -1075,6 +1089,7 @@ async function actSave(a: string, id: string) {
       speed = 0;
       selected.clear();
       offers = [];
+      finaleEnd = '';
       resultOpen = false;
       rankOpen = false;
       log.length = 0;
@@ -1386,7 +1401,7 @@ function act(a: string, v: number) {
     case 'newsOk': newsOpen = false; try { localStorage.setItem('meridian.news', NEWS_ID); } catch { /* egal */ } break;
     case 'intro': introOpen = false; try { localStorage.setItem('meridian.intro', '1'); } catch { /* egal */ } break;
     case 'diplo': view.mode = view.mode === 'diplomacy' ? 'political' : 'diplomacy'; break;
-    case 'keep': resultOpen = false; break;
+    case 'keep': resultOpen = false; finaleEnd = ''; break;
     case 'replay': toggleReplay(); break;
     case 'ally': applyCommand(s, p, { t: 'proposeAlliance', target: v }); dropOffers(v, ['alliance']); view.invalidate(); break;
     case 'allyNo': dropOffers(v, ['alliance']); break;
@@ -1574,6 +1589,7 @@ function render() {
     else if (!gameOver && fallenOpen(s) && !selected.size && view.selectedCountry < 0) card = fallenCard(winCtx());
     else if (!gameOver && captiveOpen(s) && !selected.size && view.selectedCountry < 0) card = captiveCard(winCtx());
     else if (!gameOver && plotCard(s) && !selected.size && view.selectedCountry < 0) card = plotCardHtml(winCtx());
+    else if (!gameOver && !finaleEnd && finaleCardOpen(s) && !selected.size && (view.selectedCountry < 0 || !matchMedia('(max-width:640px)').matches)) card = finaleCard(winCtx());
     else if (s.dilemma && !gameOver && s.player >= 0) {
       // Handy: Wer gerade eine Armee oder ein Land ansieht, bekommt die Entscheidung nur als Zeile; Antippen klappt sie auf
       const busy = selected.size > 0 || view.selectedCountry >= 0;
@@ -1615,6 +1631,7 @@ function render() {
     if (view.mode === 'diplomacy' && s.player >= 0) parts.push(diploLegend());
     else if (view.mode !== 'political' && view.mode !== 'diplomacy') parts.push(mapLegend());
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
+    else if (finaleEnd && !gameOver && s.player >= 0) parts.push(finalePanel(finaleEnd));
     if (log.length) parts.push(`<div class="log">${logRows()}</div>`);
     if (gameOver) parts.push(`<div class="start over" role="dialog">${sceneHtml('defeat')}<h1>${esc(t('overTitle'))}</h1><p>${esc(t('overText', { name: name(s.player), date: fdate() }))}</p>${replayBox()}
       <div class="row">${s.settings.victory.type === 'challenge' || s.saga ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t(s.saga ? 'sg_retry' : 'chRetry'))}</button>` : ''}<button data-a="spectate">${esc(t('overWatch'))}</button><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button></div></div>`);
@@ -1759,7 +1776,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'showdown': case 'cold': case 'loom': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
+    case 'coal': case 'finale': case 'showdown': case 'cold': case 'loom': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
     case 'victory': return true;
     case 'worldEvent': return e.on;
@@ -1913,7 +1930,7 @@ function beginSaga(tag: string): void {
   if (!startSaga(n, tag)) return;
   n.history = [n.day, n.stats[n.player].cells, Math.round(n.stats[n.player].income * 100), Math.round(n.stats[n.player].armyStrength / 1000)];
   s = n; n.settings.aiSkill = skill;
-  sagaPickOpen = titleOpen = newsOpen = resultOpen = gameOver = newBest = false;
+  sagaPickOpen = titleOpen = newsOpen = resultOpen = gameOver = newBest = false; finaleEnd = '';
   introOpen = !introSeen(); started = true; speed = 0;
   view.invalidate(); focusCountry(n.player);
 }
@@ -1923,7 +1940,7 @@ function beginChallenge(id: string | undefined): void {
   const n = createGame(scn, isDay(id) ? daySeed(id) : (Date.now() % 1e9) | 0, { mode: challengeDef(id)?.mode ?? 'modern' });
   if (!startChallenge(n, id)) return;
   s = n; n.settings.aiSkill = skill;
-  chalOpen = titleOpen = newsOpen = resultOpen = gameOver = newBest = false;
+  chalOpen = titleOpen = newsOpen = resultOpen = gameOver = newBest = false; finaleEnd = '';
   introOpen = !introSeen(); started = true; speed = 0;
   view.invalidate(); focusCountry(n.player);
 }
@@ -2221,7 +2238,7 @@ function warMoves(): { guard: Move | null; strike: Move | null } {
 
 function situation(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
-  const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number; raise?: number; fix?: Command[]; deal?: number; look?: number }[] = [...sagaSituation(winCtx()), ...goalSituation(winCtx()), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
+  const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number; raise?: number; fix?: Command[]; deal?: number; look?: number }[] = [...sagaSituation(winCtx()), ...finaleSituation(winCtx()), ...goalSituation(winCtx()), ...warAimSituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...restSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
   if (capitalBesieged(s, p)) items.push({ cls: 'bad', text: t('sit_besieged') });
   const short = shortArmies(s);
   if (short) items.push({ cls: 'bad', text: t(short === 1 ? 'sit_short1' : 'sit_shortN', { n: short, foe: fmt(foeMen(s)), own: fmt(s.stats[p].armyStrength) }), raise: short });
@@ -2665,6 +2682,10 @@ function resultStats(): string {
     <div><dt>${esc(t('resYears'))}</dt><dd>${years}</dd></div></dl>`;
 }
 
+function finalePanel(path: FinalePath): string {
+  return `<div class="saves result" role="dialog">${finaleEndHead(winCtx(), path, flagHtml(s.countries[s.player], 'big'))}${resultStats()}${historyChart()}${replayBox()}${chronicleList(40)}
+    <div class="row resrow"><button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
+}
 function resultPanel(): string {
   const r = s.result!;
   const ch = r.goal === 'challenge' ? s.settings.victory.id : undefined;
