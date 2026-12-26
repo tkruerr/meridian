@@ -48,7 +48,7 @@ export function curlBest(seed: number, round: number, aims: readonly number[], w
 const guests = (seed: number, round: number, aims: number[]): void => { while (aims.length < CURL_STONES * 2 && curlTurn(round, aims.length)) aims.push(curlBest(seed, round, aims, 1)); };
 /** Punktestand der fertigen Runden */
 export function curlSum(seed: number, rounds: readonly (readonly number[])[]): [number, number] { const out: [number, number] = [0, 0]; rounds.forEach((a, i) => { if (a.length < CURL_STONES * 2) return; const r = curlScore(curlRound(seed, i, a).at(-1)!); out[r.who] += r.n; }); return out; }
-const CURL_LAT = 43;
+export const CURL_LAT = 43;
 /** Zugefrorene Seen gibt es von Ende November bis Ende Februar */
 export function curlSeason(s: GameState): boolean { const d = new Date(s.startDate + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + s.day); const m = d.getUTCMonth(); return m < 2 || m === 11 || (m === 10 && d.getUTCDate() >= 20); }
 export const curlOpen = (s: GameState): boolean => !!s.curl && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile && !!s.countries[s.curl.foe]?.alive && !atWar(s, s.player, s.curl.foe);
