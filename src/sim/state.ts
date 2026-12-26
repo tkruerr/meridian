@@ -281,12 +281,14 @@ export function updateStats(s: GameState): void {
   const occInc = s.countries.map((c) => occOf(s, c.id).income), settled = s.settled;
   const owner = s.owner, core = s.core, pop = s.pop, inc = s.cellIncome, cells = s.landCells;
   const cities = !!s.cities;
+  // Importierte Werte lokal: In der Schleife über alle Landzellen sind sie im Testlauf spürbar langsamer
+  const OCC = OCCUPIED_INCOME, SET = SETTLED_INCOME, FULL = SETTLED, NO = NONE;
   // Nebeneinander liegende Zellen gehören meist demselben Land: dessen vier Hauptzähler laufen in lokalen Variablen mit
   let last = -1, nCells = 0, nPop = 0, nArea = 0, nInc = 0;
   for (let k = 0; k < cells.length; k++) {
     const i = cells[k];
     const o = owner[i];
-    if (o === NONE) continue;
+    if (o === NO) continue;
     const b = o * 8;
     if (o !== last) {
       if (last >= 0) { const q = last * 8; acc[q] = nCells; acc[q + 1] = nPop; acc[q + 2] = nArea; acc[q + 6] = nInc; }
@@ -297,14 +299,14 @@ export function updateStats(s: GameState): void {
     nArea += area[k];
     const c = core[i];
     if (c === o) { nInc += inc[i]; continue; } // eigenes Kernland: der Normalfall
-    const set = settled !== undefined ? settled[i] / SETTLED : 0;
-    const own = c !== NONE && alive[c] === 0;
+    const set = settled !== undefined ? settled[i] / FULL : 0;
+    const own = c !== NO && alive[c] === 0;
     let f = 1;
-    if (!own) { acc[b + 3] += 1 - 0.8 * set; f = OCCUPIED_INCOME + SETTLED_INCOME * set; } // Eingelebtes überdehnt kaum noch
+    if (!own) { acc[b + 3] += 1 - 0.8 * set; f = OCC + SET * set; } // Eingelebtes überdehnt kaum noch
     else {
       // Gebiet eines eroberten Landes: Einkommen steigt über INTEGRATE_DAYS von „besetzt“ auf voll
       const g = integ[c] < 0 ? -1 : integ[c] * integSpeed[o];
-      if (g >= 0 && g < 1) { f = Math.max(OCCUPIED_INCOME + (1 - OCCUPIED_INCOME) * g, OCCUPIED_INCOME + SETTLED_INCOME * set); acc[b + 4]++; acc[b + 5] += g; }
+      if (g >= 0 && g < 1) { f = Math.max(OCC + (1 - OCC) * g, OCC + SET * set); acc[b + 4]++; acc[b + 5] += g; }
     }
     if (f < 1 && cities) f = Math.min(1, f * occInc[o]);
     const v = inc[i] * f;
