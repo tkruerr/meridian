@@ -1,6 +1,6 @@
 // Weltordnung auf dem Schirm: die große Frage als Karte, die Wendung, der Stand im Missionsfenster und der Schluss.
 
-import { banLoss, FINALE_FX, finaleOpen, finaleProgress, finaleTwist, GOLD_BAN_DAYS, GOLD_BOOST, GOLD_BAN, PACT_THREAT, PAX_DAYS, pathsLeft, PUSH_REST, PUSH_TRUST, finaleBlock, finaleCost, signers, TWIST_COLD, TWIST_STAB, TWIST_TRUST, twistCost, twistWho, WAR_KEEP, WAR_PREP, allianceOf, atWar, COAL_KEEP, type FinalePath, type GameState } from '../sim';
+import { banLoss, FINALE_FX, finaleOpen, finaleProgress, finaleTwist, GOLD_BAN_DAYS, GOLD_BOOST, GOLD_BAN, PACT_THREAT, pathsLeft, PUSH_REST, PUSH_TRUST, finaleBlock, finaleCost, signers, TWIST_COLD, TWIST_STAB, TWIST_TRUST, twistCost, twistWho, WAR_KEEP, WAR_PREP, allianceOf, atWar, COAL_KEEP, type FinalePath, type GameState } from '../sim';
 import type { SceneKind } from '../render/scenes';
 import { t } from './i18n';
 import { sceneHtml, topicHtml } from './art';
@@ -12,7 +12,6 @@ export const FINALE_SCENE: Record<FinalePath, SceneKind> = { war: 'parade', pact
 const pic = (x: FinalePath | 'open'): string => topicHtml('order_' + x) || topicHtml(PIC[x]);
 const pct = (v: number): string => (100 * v).toFixed(1);
 const flags = (c: WinCtx, ids: number[]): string => `<div class="plotters">${ids.map((m) => `<button class="link" data-a="pick" data-v="${m}">${flag(c, m)}${c.esc(c.name(m))}</button>`).join('')}</div>`;
-const years = (d: number): string => String(Math.round(d / 365));
 
 export const finaleCardOpen = (s: GameState): boolean => finaleOpen(s) || finaleTwist(s);
 export function finaleCard(c: WinCtx): string {
@@ -44,7 +43,7 @@ export function finaleHtml(c: WinCtx): string {
     more = `<div class="row"><button data-cmd="${esc(JSON.stringify({ t: 'finale', act: 'push' }))}" ${b ? 'disabled' : ''}>${c.icon(FINALE_ICON[q.path])}${esc(t(`fz_${q.path}_push`))} (${esc(fmt(finaleCost(s)))})</button></div><p class="hint">${esc(b === 'wait' ? t('fz_wait', { date: c.fdate(x.push!) }) : sub)}</p>`;
     if (q.path === 'pact') more += `<p class="hint">${esc(t('fz_pactHint', { t: PACT_THREAT, v: Math.round(s.countries[s.player].threat), x: signed(x.trust ?? 0) }))}</p><ul class="rows">${signers(s).sort((a, z) => Number(a.yes) - Number(z.yes)).map((p) => `<li>${flag(c, p.id)}<span class="grow"><b>${esc(c.name(p.id))}</b><small>${esc(t(p.yes ? 'fz_signs' : 'fz_no'))}</small></span>${p.yes ? c.icon('Check') : ''}</li>`).join('')}</ul>`;
   }
-  return `<h3>${esc(t('fz'))}: ${esc(t('fz_' + q.path))}</h3><div class="now">${pic(q.path)}<b>${esc(state)}</b><span class="bar ok"><i style="width:${Math.round(Math.min(1, prep ? 1 - (x.strike! - s.day) / WAR_PREP : q.have / Math.max(1e-9, q.goal)) * 100)}%"></i></span>${hold}<span class="hint">${esc(t(`fz_${q.path}_t`))}</span></div>${more}${got ? `<ul class="rows">${got}</ul>` : ''}`;
+  return `<h3>${esc(t('fz'))}: ${esc(t('fz_' + q.path))}</h3><div class="now order">${pic(q.path)}<b>${esc(state)}</b><span class="bar ok"><i style="width:${Math.round(Math.min(1, prep ? 1 - (x.strike! - s.day) / WAR_PREP : q.have / Math.max(1e-9, q.goal)) * 100)}%"></i></span>${hold}<span class="hint">${esc(t(`fz_${q.path}_t`))}</span></div>${more}${got ? `<ul class="rows">${got}</ul>` : ''}`;
 }
 /** Zeilen für die Lage: Weltordnung, Handelssperre und laufende Koalition. */
 export function finaleSituation(c: WinCtx): { cls: string; text: string; w: 'missions' | 'state'; pg?: 'aims' }[] {
@@ -59,4 +58,4 @@ export function finaleSituation(c: WinCtx): { cls: string; text: string; w: 'mis
   return out;
 }
 /** Kopf des Schlussbilds; Zahlen, Verlauf und Knöpfe kommen aus main.ts. */
-export const finaleEndHead = (c: WinCtx, path: FinalePath, big: string): string => `<div class="reshead">${sceneHtml(FINALE_SCENE[path])}<div>${big}<h1>${c.esc(t(`fz_${path}_age`))}</h1><p>${c.esc(t(`fz_${path}_end`, { c: c.name(c.s.player) }))}</p><p class="hint">${c.esc(t('fz_perk', { fx: fxText(FINALE_FX[path]) }))}. ${c.esc(t('fz_endPax', { n: years(PAX_DAYS) }))}</p></div></div>`;
+export const finaleEndHead = (c: WinCtx, path: FinalePath, big: string): string => `<div class="reshead">${sceneHtml(FINALE_SCENE[path])}<div>${big}<h1>${c.esc(t(`fz_${path}_age`))}</h1><p>${c.esc(t(`fz_${path}_end`, { c: c.name(c.s.player) }))}</p></div></div><p class="hint good">${c.esc(t('fz_perk', { fx: fxText(FINALE_FX[path]) }))}. ${c.esc(t('fz_endPax'))}.</p>`;
