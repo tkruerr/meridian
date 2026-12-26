@@ -84,6 +84,7 @@ export * from './crest';
 export * from './photo';
 export * from './balloon';
 export * from './crane';
+export * from './train';
 export * from './summit';
 export * from './vassal';
 export * from './drill';
