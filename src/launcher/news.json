@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-wo-ist-oma",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Wo ist Oma? Drei Kinder suchen ihre Familie",
+      "en": "Where is Grandma? Three children look for their family"
+    },
+    "text": {
+      "de": "Im Krieg kommen volle Züge am Hauptbahnhof an, und drei Kinder haben ihre Familie verloren. Frag nach Hut, Brille, Schal, Koffer oder Blumen, bis nur noch eine Person übrig ist. Wer klug fragt, findet Opa, Oma und Papa jedes Mal.",
+      "en": "During the war crowded trains arrive at the central station, and three children have lost their family. Ask about hat, glasses, scarf, suitcase or flowers until only one person is left. Ask cleverly and you will find Grandpa, Grandma and Dad every time."
+    }
+  },
+  {
     "id": "2026-12-26-zweiter-schrank",
     "date": "2026-12-26",
     "image": "parade",
