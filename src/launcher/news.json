@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-neue-gaeste",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Neue Gäste: Pinguine, ein Elefant und Oma Frieda",
+      "en": "New guests: penguins, an elephant and Grandma Frieda"
+    },
+    "text": {
+      "de": "In deiner Sprechstunde klopfen sechs neue Gäste an, zum Beispiel mit elf Pinguinen in der Badewanne oder einem Elefanten im Apfelbaum. Wer zufrieden wiederkommt, stellt dir ein Andenken auf den Tisch. Und dein Jahreszeiten-Album findest du jetzt auch unter Aufträge, Abenteuer.",
+      "en": "Six new guests knock on your door, for example with eleven penguins in the bathtub or an elephant in the apple tree. Those who come back happy leave a keepsake on your desk. And you can now find your seasons album under Missions, Adventures."
+    }
+  },
+  {
     "id": "2026-12-26-kristallhoehle",
     "date": "2026-12-26",
     "image": "moon",

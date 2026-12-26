@@ -22,6 +22,7 @@ import { openSalvo } from '../sim/salvo';
 import { openShred } from '../sim/shred';
 import { openCoon } from '../sim/coon';
 import { vitrineHtml } from './vitrine';
+import { ALBUM_IDS, ALBUM_STAB, albumHave } from '../sim/album';
 import { openTrain } from '../sim/train';
 import { openBoat } from '../sim/boat';
 import { openCogs } from '../sim/cogs';
@@ -382,8 +383,13 @@ function thumb(s: GameState, id: DrillId): string {
   later(key, w, h, k, (c) => { (painter ??= new FilmSet()).paint(c, pic, { w, h, k, talk: false, t: 2.4, b: id === 'kick' ? 0.92 : 1, still: false }); painter.clear(); }, (u) => { for (const e of document.querySelectorAll<HTMLImageElement>(`img[data-thumb="${key}"]`)) e.src = u; });
   return `src="${BLANK}" data-thumb="${key}"`;
 }
+/** Jahreszeiten-Album: eingeklebte Bilder mit Datum, sonst ein leerer Platz */
+function albumHtml(c: WinCtx): string {
+  const { s, esc } = c, have = albumHave(s), n = have.length;
+  return `<h3>${esc(t('ja_t'))} · ${n} / ${ALBUM_IDS.length}</h3><div class="album">${ALBUM_IDS.map((id) => `<figure class="${have.includes(id) ? 'on' : ''}">${have.includes(id) ? `<img alt="" ${thumb(s, id)}>` : '<i aria-hidden="true">?</i>'}<figcaption><b>${esc(t('ja_' + id))}</b><small>${esc(have.includes(id) ? c.fdate(s.album!.got[id]!) : t('ja_when_' + id))}</small></figcaption></figure>`).join('')}</div><p class="hint">${esc(t('ja_hint', { a: ALBUM_STAB }))}</p>`;
+}
 export function practiceHtml(c: WinCtx): string {
   const { s, esc } = c; if (!s.cities || s.player < 0 || s.exile || !s.countries[s.player]?.alive) return '';
   const sum = DRILL_IDS.reduce((n, id) => n + Math.max(0, stars(id)), 0);
-  return `${vitrineHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p>${tourHtml(c)}<div class="drills">${DRILL_IDS.map((id, i) => `<button data-a="drill" data-v="${i}"><img alt="" ${thumb(s, id)}><b>${esc(t('prc_' + id))}</b><small>${esc(t('prc_' + id + '_s'))}</small><i aria-label="${esc(t('prc_star', { n: Math.max(0, stars(id)) }))}" class="${stars(id) > 0 ? 'on' : ''}">${stars(id) < 0 ? esc(t('prc_new')) : row(stars(id))}</i></button>`).join('')}</div>`;
+  return `${vitrineHtml(c)}${albumHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p>${tourHtml(c)}<div class="drills">${DRILL_IDS.map((id, i) => `<button data-a="drill" data-v="${i}"><img alt="" ${thumb(s, id)}><b>${esc(t('prc_' + id))}</b><small>${esc(t('prc_' + id + '_s'))}</small><i aria-label="${esc(t('prc_star', { n: Math.max(0, stars(id)) }))}" class="${stars(id) > 0 ? 'on' : ''}">${stars(id) < 0 ? esc(t('prc_new')) : row(stars(id))}</i></button>`).join('')}</div>`;
 }
