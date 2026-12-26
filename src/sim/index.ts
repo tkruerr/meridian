@@ -59,6 +59,7 @@ export { THIRDS, THIRD_FAME, THIRD_GEN, THIRD_LEVELS, THIRD_STAB, thirdOf, third
 export * from './agent';
 export * from './cabinet';
 export * from './chance';
+export * from './speech';
 export * from './summit';
 export * from './vassal';
 export * from './drill';

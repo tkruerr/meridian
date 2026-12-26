@@ -33,7 +33,7 @@ const MOOD: Record<SceneKind, Mood> = {
 const GOLD = '#e6b93f';
 export type Ctx = CanvasRenderingContext2D;
 
-const hash = (n: number) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+export const hash = (n: number) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
 export const poly = (c: Ctx, ...v: number[]) => { c.beginPath(); for (let i = 0; i < v.length; i += 2) c.lineTo(v[i], v[i + 1]); c.closePath(); c.fill(); };
 export const limb = (c: Ctx, w: number, ...v: number[]) => { c.lineWidth = w; c.beginPath(); for (let i = 0; i < v.length; i += 2) c.lineTo(v[i], v[i + 1]); c.stroke(); };
 export function at(c: Ctx, x: number, y: number, s: number, f: () => void, flip = false, rot = 0): void { c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(flip ? -s : s, s); f(); c.restore(); }
@@ -277,7 +277,7 @@ function mesa(c: Ctx, x: number, y: number, w: number, h: number, seed: number, 
 }
 
 /** Zivilist, 60 hoch, ein Arm oben; wave -1..1 bewegt ihn. */
-function person(c: Ctx, body: string, wave: number): void {
+export function person(c: Ctx, body: string, wave: number): void {
   c.fillStyle = body; c.strokeStyle = body; c.lineCap = 'round';
   limb(c, 6, -3, -26, -4.5, -1); limb(c, 6, 3, -26, 5, -1); poly(c, -7, -24, 7, -24, 8.5, -46, 4, -49, -4, -49, -8.5, -46);
   c.beginPath(); c.arc(0, -55, 5, 0, 7); c.fill();
@@ -312,7 +312,7 @@ function chute(c: Ctx, body: string, a: string, b: string): void {
 }
 
 /** Parlament mit Glaskuppel, 640 breit, Ursprung unten in der Mitte. */
-function parliament(c: Ctx, body: string, light: string): void {
+export function parliament(c: Ctx, body: string, light: string): void {
   const lit = '#ffd88a';
   c.fillStyle = body; c.fillRect(-320, -92, 640, 92); c.fillRect(-330, -98, 660, 8);
   for (const d of [-1, 1]) { c.fillRect(d * 294 - 34, -138, 68, 138); c.fillRect(d * 294 - 38, -144, 76, 8); c.strokeStyle = body; limb(c, 3, d * 294, -144, d * 294, -204); }

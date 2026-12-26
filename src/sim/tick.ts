@@ -72,6 +72,7 @@ import { perilStep } from './peril';
 import { musterStep } from './muster';
 import { chanceStep } from './chance';
 import { vassalStep } from './vassal';
+import { speechStep } from './speech';
 import { summitStep } from './summit';
 import { coldStep } from './cold';
 import { drillStep } from './drill';
@@ -174,6 +175,7 @@ function worldSteps(s: GameState): void {
   paceStep(s);
   vassalStep(s);
   summitStep(s);
+  speechStep(s);
   drillStep(s);
   restStep(s);
   forgeStep(s);
