@@ -170,7 +170,7 @@ it('Länderspiel: läuft bis zum Ende, egal wie gut man schießt', () => {
   for (const k of [0, 1, 2]) {
     const { s, foe, o } = set(); s.day = 40; s.wars = []; s.warMatrix.fill(0); s.kick = { foe, until: 60, seed: 11 + k, mine: [], theirs: [] };
     const l = play(kickFilm(o, true), (b) => (b.picks!.length === 2 ? 0 : k)), n = l.filter((b) => b.picks?.length === 3).length;
-    expect(n).toBeGreaterThanOrEqual(3); expect(n).toBeLessThanOrEqual(10); expect(l.at(-1)!.shot).toMatchObject({ what: 'end' }); expect(s.kick).toBeUndefined();
+    expect(n).toBeGreaterThanOrEqual(3); expect(n).toBeLessThanOrEqual(10); expect(l.at(-2)!.shot).toMatchObject({ what: 'end' }); expect(l.at(-1)!.shot).toMatchObject({ k: 'cup' }); expect(l[0].hint?.text).toBeTruthy(); expect(s.kick).toBeUndefined();
   }
 });
 it('Staatsbankett: umsetzen geht, und am Ende gibt es ein Fest oder Erbsen', () => {
@@ -244,8 +244,9 @@ it('Jahreswechsel: Rückblick und Losung', () => {
   for (const k of [0, 1, 2, 3]) {
     const { s, o } = set(), m = { rank: 20, cells: 100, income: 5, army: 1000, techs: 1 };
     s.day = 365; s.year = { prev: { ...m, rank: 20 + k - 1 }, now: m, start: 365 };
+    s.keeps = k ? { quiz: s.year!.start - 5, egg: s.year!.start - 9, soda: s.year!.start - 400 } : undefined;
     const l = play(yearFilm({ ...o, past: () => ['A', 'B'] }, true), (b) => Math.min(k, b.picks!.length - 1));
-    expect(l).toHaveLength(8); expect(s.year.omen).toBeTruthy(); expect(s.year.motto).toBeTruthy(); expect(l[7].title).toBeTruthy();
+    expect(l).toHaveLength(k ? 9 : 8); if (k) expect(l[3].shot).toMatchObject({ k: 'vitrine', have: ['quiz', 'egg'] }); expect(s.year.omen).toBeTruthy(); expect(s.year.motto).toBeTruthy(); expect(l.at(-1)!.title).toBeTruthy();
   }
 });
 it('Kampagne: jede Szene mit jeder Antwort und jedes Ende', () => {

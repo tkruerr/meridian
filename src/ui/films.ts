@@ -115,6 +115,7 @@ import { CIRCUS_FALLS, CIRCUS_ROUNDS, CIRCUS_STAB, circusCast, circusHolds, circ
 import { circusSpot, type CircusShot } from './circus';
 import { LOAF_BACKS, LOAF_ROUNDS, LOAF_STAB, loafAll, loafDrive, loafNext, loafOpen, loafScore, loafStuck, loafTown } from '../sim/loaf';
 import { loafSpot, type LoafShot } from './loaf';
+import { CUP_STAB, CUP_WINS, cupScore, type CupId } from '../sim/cup';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -181,6 +182,14 @@ const reel = (g: Script, playable = false): Film => ({ next: () => g.next().valu
 export const SP_ICON: Record<SpeechTone, string> = { fire: 'Flame', truth: 'Scale', hope: 'Star', unity: 'Users' };
 const tail = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '±0');
 
+/** Freundschaftsspiele zählen für den Nachbarschaftspokal: vorher der Stand, hinterher Tafel oder Pokalübergabe */
+function* cupped(o: Studio, id: CupId, g: Script): Script {
+  const s = o.s(), foe = s[id]?.foe, was = s.cupLast; if (foe === undefined || s.cupOff) { yield* g; return; }
+  const c = o.name(foe), { w, l } = cupScore(s, foe); let first = true;
+  for (const b of g) { yield first && !b.hint ? { ...b, hint: { face: '', text: t(w + l ? 'cup_now' : 'cup_new', { c, w, l, n: CUP_WINS }) } } : b; first = false; }
+  const x = s.cupLast; if (!x || x === was || x.id !== id) return;
+  yield { shot: { k: 'cup', own: land(s, s.player), foe: land(s, foe), w: x.w, l: x.l, how: x.how, end: x.end }, chap: t('cup_t'), title: x.end ? t('cup_e_' + x.end) : undefined, text: t(x.end ? 'cup_r_' + x.end : x.w > x.l ? 'cup_s_lead' : x.w < x.l ? 'cup_s_back' : 'cup_s_even', { c, w: x.w, l: x.l, a: CUP_STAB }), sound: x.end === 'won' ? 'triumph' : x.end ? 'cheer' : 'ring' };
+}
 const land = (s: GameState, c: number) => ({ tag: s.countries[c].tag, color: s.countries[c].color });
 const face = (s: GameState, c: number): Face => ({ name: summitName(s, c), trait: LOOK[styleOf(s, c)], level: 4 });
 const guest = (o: Studio, c: number): Beat['who'] => ({ name: summitName(o.s(), c), sub: `${o.name(c)}, ${t('style_' + styleOf(o.s(), c))}`, flag: flagHtml(o.s().countries[c], 'big') });
@@ -470,6 +479,8 @@ export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
     yield { shot: globe(s, p, p, true), chap, title: `${t('yr_rank')} ${b.rank}`, text: t(up > 0 ? 'fj_up' : up < 0 ? 'fj_down' : 'fj_same', { n: Math.abs(up), c: o.name(p) }), hint: { face: '', text: `${t('yr_income')} ${pct(b.income, a.income)}, ${t('yr_land')} ${pct(b.cells, a.cells)}, ${t('yr_army')} ${pct(b.army, a.army)}` } };
     const told = o.past?.(y.start - 365) ?? [];
     if (told.length) yield { shot: { k: 'topic', kind: 'yearend' }, chap, text: `${t('fj_past')} ${told.join('. ')}.` };
+    const won = KEEP_IDS.filter((id) => (s.keeps?.[id] ?? -1) >= y.start - 365).sort((i, j) => s.keeps![j]! - s.keeps![i]!), names = won.slice(0, 3).map(keepName), last = names.pop();
+    if (last) yield { shot: { k: 'vitrine', have: won, color: own.color }, chap, text: t(won.length > 3 ? 'fj_keep3' : names.length ? 'fj_keep2' : 'fj_keep1', { x: names.join(', '), y: last, n: won.length - 3 }) };
   }
   if (!mottoOpen(s)) return;
   const lead = (x?: OmenId): Shot => ({ k: 'lead', id: x });
@@ -1279,7 +1290,7 @@ export const pralineFilm = (o: Studio, fresh: boolean): Film => reel((function* 
 })(), true);
 
 // ---------- Schneeballschlacht ----------
-export const snowballFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+export const snowballFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'snowball', (function* (): Script {
   const s = o.s(), x = s.snowball; if (!x || !snowballOpen(s)) return;
   const c = o.name(x.foe), f = face(s, x.foe), chap = t('snb_place', { date: o.date() }), on = () => s.snowball === x && snowballOpen(s), shot = (what: SnowballShot['what'], more: Partial<SnowballShot> = {}): Shot => ({ k: 'snowball', what, own: land(s, s.player), foe: land(s, x.foe), face: f, ...more });
   if (!x.round) {
@@ -1295,7 +1306,7 @@ export const snowballFilm = (o: Studio, fresh: boolean): Film => reel((function*
   }
   if (s.snowball === x) return; const n = snowballScore(x.hits);
   yield { shot: shot('end'), chap, title: t('snb_sum', { n: x.hits, m: SNOWBALL_CLUES.length }), text: t('snb_r' + n, { c, a: SNOWBALL_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
-})(), true);
+})()), true);
 
 // ---------- Der Blindgänger ----------
 export const dudFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
@@ -1363,7 +1374,7 @@ export const morseFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 })(), true);
 
 // ---------- Das große Radrennen ----------
-export const bikeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+export const bikeFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'bike', (function* (): Script {
   const s = o.s(), x = s.bike; if (!x || !bikeOpen(s)) return;
   const c = o.name(x.foe), route = bikeRoute(x.seed), colors = { own: '#e0483a', foe: '#2f6fc0' }, place = t('rdr_place', { date: o.date() }), on = () => s.bike === x && bikeOpen(s), shot = (what: BikeShot['what'], more: Partial<BikeShot> = {}): Shot => ({ k: 'bike', what, ...colors, route, ...more });
   if (!x.paces.length) {
@@ -1381,7 +1392,7 @@ export const bikeFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   if (s.bike === x || x.paces.length < BIKE_LEN) return; const n = bikeScore(lead);
   yield { shot: shot('end', { n }), chap: t('rdr_goal', { date: o.date() }), title: t('rdr_sum' + n), text: t('rdr_r' + n, { a: BIKE_STAB[n], c }), sound: n > 1 ? 'triumph' : 'cheer' };
-})(), true);
+})()), true);
 
 // ---------- Schafe auf der Landebahn ----------
 export const sheepFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
@@ -1608,7 +1619,7 @@ export const eggFilm = (o: Studio, fresh: boolean): Film => reel((function* (): 
 })(), true);
 
 // ---------- Eisstockschießen ----------
-export const curlFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+export const curlFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'curl', (function* (): Script {
   const s = o.s(), x = s.curl; if (!x || !curlOpen(s)) return;
   const c = o.name(x.foe), f = face(s, x.foe), chap = t('ei_place', { date: o.date() }), on = () => s.curl === x && curlOpen(s), shot = (what: CurlShot['what'], more: Partial<CurlShot> = {}): Shot => ({ k: 'curl', what, own: land(s, s.player), foe: land(s, x.foe), face: f, ...more });
   if (x.rounds.length < 2 && x.rounds[0].length < 2) {
@@ -1633,7 +1644,7 @@ export const curlFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   const [me, he] = curlSum(x.seed, x.rounds), n = me > he ? 3 : me === he ? 2 : 1;
   yield { shot: shot('end', { n }), chap, title: t('ei_sum', { a: me, b: he }), text: t('ei_r' + n, { c, n: f.name, a: CURL_STAB[n] }), sound: n > 2 ? 'triumph' : 'cheer' };
   yield* albumBeat(o, 'curl');
-})(), true);
+})()), true);
 
 // ---------- Brückenbau ----------
 export const spanFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
@@ -1679,7 +1690,7 @@ export const stillFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 })(), true);
 
 // ---------- Durchs Packeis ----------
-export const floeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+export const floeFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'floe', (function* (): Script {
   const s = o.s(), x = s.floe; if (!x || !floeOpen(s)) return;
   const c = o.name(x.foe), m = floeMap(x.seed), chap = t('pk_place', { date: o.date() }), on = () => s.floe === x && floeOpen(s), shot = (what: FloeShot['what'], more: Partial<FloeShot> = {}): Shot => ({ k: 'floe', what, seed: x.seed, at: x.at, got: x.got, own: land(s, s.player), foe: land(s, x.foe), ...more }), bits = (g: number) => (g & 1) + ((g >> 1) & 1) + (g >> 2);
   if (!x.moves) {
@@ -1697,10 +1708,10 @@ export const floeFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   const n = floeScore(x.got, x.moves, m.best);
   yield { shot: shot('sea', last), chap, text: t(x.got === 7 ? 'pk_all' : 'pk_fuel'), sound: x.got === 7 ? 'cheer' : 'note1', ms: 3800 };
   yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t('pk_sum', { n: x.moves }), text: t('pk_r' + n, { c, a: FLOE_STAB[n], b: m.best }), sound: n > 1 ? 'triumph' : 'cheer' };
-})(), true);
+})()), true);
 
 // ---------- Spieleabend ----------
-export const fourFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+export const fourFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'four', (function* (): Script {
   const s = o.s(), x = s.four; if (!x || !fourOpen(s)) return;
   const c = o.name(x.foe), f = face(s, x.foe), chap = t('vg_place', { date: o.date() }), on = () => s.four === x && fourOpen(s), shot = (what: FourShot['what'], more: Partial<FourShot> = {}): Shot => ({ k: 'four', what, moves: [...x.moves], own: land(s, s.player), foe: land(s, x.foe), face: f, ...more });
   if (!x.moves.length) {
@@ -1719,7 +1730,7 @@ export const fourFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   yield { shot: shot('line', { drop, line: fourWon(fourBoard(x.moves)) ?? undefined }), chap, text: t('vg_l_' + how, { n: f.name }), sound: how === 'won' ? 'cheer' : 'note1', ms: 4600 };
   const n = how === 'won' ? 3 : how === 'draw' ? 2 : 1;
   yield { shot: shot('end', { n }), chap, title: t('vg_e' + n), text: t('vg_r' + n, { c, n: f.name, a: FOUR_STAB[n] }), sound: n > 2 ? 'triumph' : 'cheer' };
-})(), true);
+})()), true);
 
 // ---------- Die Schulklasse ----------
 export const quizFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
@@ -2129,7 +2140,7 @@ export const feastFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 })(), true);
 
 // ---------- Länderspiel ----------
-export const kickFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+export const kickFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'kick', (function* (): Script {
   const s = o.s(), m = s.kick; if (!m || !kickOpen(s)) return;
   const c = o.name(m.foe), chap = t('kck_place', { city: capital(o, s.player), date: o.date() }), own = land(s, s.player), foe = land(s, m.foe), otto = castHtml('otto');
   const shot = (what: KickShot['what'], x: Partial<KickShot> = {}): Shot => ({ k: 'kick', me: kickMine(m), lean: kickPlan(m).lean, own, foe, mine: [...m.mine], theirs: [...m.theirs], what, ...x });
@@ -2148,7 +2159,7 @@ export const kickFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (!kickOver(m)) return;
   const [a, b] = kickScore(m), won = Math.sign(a - b), key = won > 0 ? 'won' : won < 0 ? 'lost' : 'draw';
   yield { shot: shot('end', { won }), chap, title: t('kck_e_' + key, { a, b }), text: t('kck_t_' + key, { c, a: KICK_STAB, m: KICK_MOOD }), sound: won > 0 ? 'triumph' : 'cheer' };
-})(), true);
+})()), true);
 
 // ---------- Geheimcode knacken ----------
 export const cipherFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
