@@ -9,7 +9,7 @@ import { enemiesOf } from './state';
 import type { GameState, GuestId } from './types';
 import { namesOf, voicesOf } from './units';
 
-export const GUEST_IDS: readonly GuestId[] = ['baker', 'inventor', 'child', 'veteran', 'farmer', 'teacher', 'youth', 'doctor', 'rich', 'bridge', 'front', 'mayor', 'strike', 'fisher', 'ruins', 'club', 'stars', 'hacker', 'granny', 'zoo', 'clown', 'postman', 'tram', 'lotto', 'nurse', 'cook', 'reporter', 'sister', 'helmets', 'runaway', 'courier', 'radio', 'turncoat', 'driver', 'lessons'];
+export const GUEST_IDS: readonly GuestId[] = ['baker', 'inventor', 'child', 'veteran', 'farmer', 'teacher', 'youth', 'doctor', 'rich', 'bridge', 'front', 'mayor', 'strike', 'fisher', 'ruins', 'club', 'stars', 'hacker', 'granny', 'zoo', 'clown', 'postman', 'tram', 'lotto', 'bees', 'ghost', 'snail', 'twins', 'clock', 'rooster', 'river', 'nurse', 'cook', 'reporter', 'sister', 'helmets', 'runaway', 'courier', 'radio', 'turncoat', 'driver', 'lessons'];
 export type GuestPick = 0 | 1 | 2;
 const war = (s: GameState, p: number): boolean => enemiesOf(s, p).length > 0;
 /** when: Nur wenn es zur Lage passt, dann aber bevorzugt. ask: Folge der drei Antworten sofort, back: Folge beim Wiedersehen. Gold in Tageseinkommen, Rekruten als Anteil der Obergrenze. */
@@ -38,7 +38,14 @@ export const GUESTS: Record<GuestId, { exile?: true; when?: (s: GameState, p: nu
   postman: { ask: [{ gold: -4 }, { stab: 1 }, {}], back: [{ stab: 3 }, { stab: 2, threat: -2 }, { stab: -2 }] },
   tram: { ask: [{ gold: -7, stab: 1 }, { stab: 2 }, { stab: -1 }], back: [{ gold: 13, stab: 1 }, { stab: 2 }, { gold: -4 }] },
   lotto: { ask: [{ stab: 2 }, { gold: 7 }, {}], back: [{ stab: 3 }, { research: 0.2 }, { stab: -1 }] },
+  bees: { ask: [{ gold: -4, stab: 1 }, { stab: 2 }, { stab: -1 }], back: [{ gold: 9, stab: 1 }, { stab: 3 }, { stab: -2 }] },
+  ghost: { ask: [{ gold: -4 }, { stab: 1 }, {}], back: [{ gold: 10 }, { stab: 3 }, { gold: -2, stab: -1 }] },
+  snail: { ask: [{ gold: -3, stab: 2 }, { stab: 1 }, {}], back: [{ stab: 3, gold: 3 }, { stab: 3 }, { stab: -1 }] },
+  twins: { ask: [{ stab: 2 }, { gold: -2, stab: 1 }, { stab: -1 }], back: [{ stab: 3 }, { gold: 6, stab: 1 }, { stab: -2 }] },
+  clock: { ask: [{ gold: -5 }, { stab: 2 }, {}], back: [{ research: 0.2 }, { stab: 3 }, { gold: -3 }] },
+  rooster: { ask: [{ stab: 2 }, { gold: -3, stab: 1 }, { stab: -1 }], back: [{ stab: 3 }, { gold: 7, stab: 1 }, { stab: -2 }] },
   // Nur im Krieg
+  river: { when: war, ask: [{ stab: 2, morale: 1 }, { gold: -2, stab: 1 }, { stab: -1 }], back: [{ weary: -0.08, stab: 1 }, { weary: -0.05, stab: 2 }, { weary: 0.04 }] },
   nurse: { when: war, ask: [{ gold: -6, stab: 2 }, { men: -0.01, stab: 1 }, { stab: -2 }], back: [{ men: 0.04 }, { morale: 1 }, { men: -0.03 }] },
   cook: { when: war, ask: [{ gold: -4, morale: 1 }, { stab: 1 }, {}], back: [{ morale: 1, stab: 1 }, { stab: 2 }, { weary: 0.03 }] },
   reporter: { when: war, ask: [{ stab: -1 }, { stab: 2 }, { stab: -1 }], back: [{ stab: 4 }, { stab: -4 }, { threat: 3 }] },
@@ -55,7 +62,7 @@ export const GUESTS: Record<GuestId, { exile?: true; when?: (s: GameState, p: nu
 export const GUEST_FIRST = 18, GUEST_GAP = 60, GUEST_SPREAD = 40, GUEST_DAYS = 40, GUEST_BACK = 130, GUEST_LATER = 90, GUEST_ALBUM = 12, GUEST_WAR = 25, GUEST_EARLY = 120, GUEST_STILL = [60, 34, 26] as const; // im Krieg klopft es öfter
 
 /** Zum Einstieg ein einfaches Anliegen, in jeder Partie ein anderes. */
-const EASY: readonly GuestId[] = ['baker', 'farmer', 'teacher', 'youth', 'club', 'postman', 'tram', 'granny'];
+const EASY: readonly GuestId[] = ['baker', 'farmer', 'teacher', 'youth', 'club', 'postman', 'tram', 'granny', 'bees', 'rooster'];
 
 function hash(a: number, b: number): number {
   let h = Math.imul(a + 0x3c6f, 0x9e3779b1) ^ Math.imul(b + 0x1b87, 0xc2b2ae35);
