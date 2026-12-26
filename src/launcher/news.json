@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-licht-aus",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Licht aus! Hilf dem Nachtwächter",
+      "en": "Lights out! Help the night watchman"
+    },
+    "text": {
+      "de": "Fliegeralarm im Dorf, und überall brennt noch Licht. Klopfst du an eine Tür, schaltet sich dort das Licht um, aber auch bei den Nachbarn. Schaffst du es, dass alles dunkel ist, bevor das Flugzeug kommt? Das neue Abenteuer kommt im Krieg oder jederzeit im Abenteuerbuch.",
+      "en": "Air-raid alarm in the village, and lights are still on everywhere. Knock on a door and the light flips there, but at the neighbours’ too. Can you make everything dark before the plane arrives? The new adventure appears in wartime, or any time in the adventure book."
+    }
+  },
+  {
     "id": "2026-12-27-tauschmarkt",
     "date": "2026-12-27",
     "image": "city",
