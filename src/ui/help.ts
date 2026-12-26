@@ -3,6 +3,7 @@
 
 import { artHtml, headArt, wideArt } from './art';
 import { t, lang } from './i18n';
+import { mapKey } from './mapkey';
 import type { PageId } from './pages';
 import type { WindowId } from './windows';
 
@@ -36,8 +37,8 @@ export const HELP: readonly Topic[] = [
     de: ['Zeit und Tempo', 'Oben hältst du die Zeit an oder lässt sie schneller laufen. In der Pause kannst du alles befehlen.', ['Bei 1× vergehen zwei Tage je Sekunde.', 'Wird dir der Krieg erklärt, hält das Spiel von selbst an.', 'Wann es noch anhalten soll, stellst du in den Einstellungen ein.'], 'pause schnell langsam geschwindigkeit anhalten datum stopp'],
     en: ['Time and speed', 'At the top you stop time or make it run faster. You can give every order while paused.', ['At 1×, two days pass per second.', 'If someone declares war on you, the game pauses by itself.', 'Choose when else it should pause in the settings.'], 'pause fast slow speed stop date'] },
   { id: 'map', cat: 'start', art: 'telescope', go: 'diplo', see: ['controls', 'army', 'friends'],
-    de: ['Zeichen auf der Karte', 'Kästchen sind Armeen, Sterne sind Hauptstädte. Deine Armeen haben einen hellen Rand.', ['Die Zahl neben einem Kästchen sagt, wie viele Armeen dort stehen.', 'Ein gelber Ring heißt: Diese Armee ist vom Nachschub abgeschnitten.', 'Über das Stapelsymbol oben wechselst du die Ansicht, etwa zu Freunden und Feinden oder zu Rohstoffen.'], 'symbole kasten stern farbe legende ansicht punkt zahl ring'],
-    en: ['Signs on the map', 'Boxes are armies, stars are capitals. Your armies have a bright border.', ['The number next to a box tells how many armies stand there.', 'A yellow ring means that army is cut off from supply.', 'The stack icon at the top switches the view, for example to friends and enemies or resources.'], 'symbols box star colour legend view dot number ring'] },
+    de: ['Zeichen auf der Karte', 'Kästchen sind Armeen, Sterne sind Hauptstädte. Deine Armeen haben einen hellen Rand.', ['Ein gelber Ring heißt: Diese Armee ist vom Nachschub abgeschnitten.', 'Über das Stapelsymbol oben wechselst du die Ansicht, etwa zu Freunden und Feinden oder zu Rohstoffen.'], 'windmühle bohrturm pumpe mine kristall tiere symbole kasten stern farbe legende ansicht punkt zahl ring'],
+    en: ['Signs on the map', 'Boxes are armies, stars are capitals. Your armies have a bright border.', ['A yellow ring means that army is cut off from supply.', 'The stack icon at the top switches the view, for example to friends and enemies or resources.'], 'windmill derrick pump mine crystal animals symbols box star colour legend view dot number ring'] },
 
   { id: 'gold', cat: 'build', art: 'gold', go: { w: 'state', pg: 'laws' }, see: ['broke', 'cities', 'trade'],
     de: ['Gold', 'Mit Gold bezahlst du fast alles. Die kleine Zahl daneben sagt, was am Tag dazukommt oder fehlt.', ['Dein Land bringt Gold ein, dein Heer kostet jeden Tag Unterhalt.', 'Ist die kleine Zahl rot, gibst du mehr aus, als du einnimmst.', 'Fabriken, Handel und „Wirtschaft ausbauen“ bringen dauerhaft mehr.', 'Klick oben auf das Gold, um alle Einnahmen und Ausgaben zu sehen.'], 'geld einkommen unterhalt münzen ausgaben reich haushalt wirtschaft'],
@@ -152,7 +153,7 @@ export function helpHtml(c: HelpCtx): string {
   else {
     const [h, answer, tips] = x[lang()], say = (y: string) => esc(c.touch ? forTouch(y) : y), own = c.touch ? /^(Maus|Mouse):/ : /^(Handy|Phone):/; // nur die Bedienung des eigenen Geräts
     const keys = x.id === 'controls' && !c.touch ? `<h3>${esc(t('he_keys'))}</h3><dl class="keys">${KEYS.map(([k, d]) => `<dt><kbd>${esc(k.startsWith('key_') ? t(k) : k)}</kbd></dt><dd>${esc(t(d))}</dd>`).join('')}</dl>` : '';
-    body = `<article>${wideArt(x.art)}<h1>${esc(h)}</h1><p class="answer">${say(answer)}</p><ul class="tips">${tips.filter((y) => !own.test(y)).map((y) => `<li>${say(y)}</li>`).join('')}</ul>${x.go && c.playing ? `<div class="row"><button data-a="helpGo" data-v="${c.topic}" aria-pressed="true">${c.icon('ArrowRight')}${esc(t('co_show'))}</button></div>` : ''}${keys}
+    body = `<article>${wideArt(x.art)}<h1>${esc(h)}</h1><p class="answer">${say(answer)}</p>${x.id === 'map' ? mapKey(esc) : ''}<ul class="tips">${tips.filter((y) => !own.test(y)).map((y) => `<li>${say(y)}</li>`).join('')}</ul>${x.go && c.playing ? `<div class="row"><button data-a="helpGo" data-v="${c.topic}" aria-pressed="true">${c.icon('ArrowRight')}${esc(t('co_show'))}</button></div>` : ''}${keys}
       <h3>${esc(t('he_see'))}</h3><ul class="helpcards">${x.see.map((id) => card(c, helpIndex(id))).join('')}</ul></article>`;
   }
   return `<div class="saves helpbox" role="dialog" aria-label="${esc(t('he_title'))}">${head}${body}</div>`;
