@@ -624,8 +624,9 @@ function checkAchievements() {
     achieved.add(id);
     const a = ACHIEVEMENTS.find((x) => x.id === id)!;
     showBulletin({ scene: 'dawn', title: t('a_' + id), text: t('bl_ach', { x: t('ad_' + id) }), flags: medalHtml(id, a.icon, icon(A_ICON[a.icon] as keyof typeof ICONS), true), bad: false });
-    note({ day: s.day, key: 'ev_ach', ids: {}, keys: { a: 'a_' + id }, cls: 'good', pin: true });
   }
+  const some = fresh.length > 1; // mehrere auf einmal: eine Zeile, ein Haken
+  note({ day: s.day, key: some ? 'ev_achs' : 'ev_ach', ids: {}, keys: { a: some ? 'ach:' + fresh.join('|') : 'a_' + fresh[0] }, cls: 'good', pin: true });
   try { localStorage.setItem('meridian.ach', JSON.stringify([...achieved])); } catch { /* egal */ }
   audio.play('triumph');
   render();
@@ -2602,6 +2603,7 @@ function keyText(k: string, gold?: number): string {
   if (k.startsWith('city:')) return cityName(s, Number(k.slice(5)), lang());
   if (k.startsWith('motion:')) { const [, kind, target] = k.split(':'); return motionName(kind, Number(target), name); }
   if (k.startsWith('treaty:')) return treatyLog(winCtx(), k);
+  if (k.startsWith('ach:')) return k.slice(4).split('|').map((x) => t('a_' + x)).join(', ');
   if (k.startsWith('saga:')) { const [, id, opt] = k.split(':'); return s.saga ? sagaPick(winCtx(), id, Number(opt)) : ''; }
   if (k.startsWith('day:')) return fdate(Number(k.slice(4)));
   return /^\d+$/.test(k) ? k : t(k, gold === undefined ? {} : { v: fmt(gold) });
