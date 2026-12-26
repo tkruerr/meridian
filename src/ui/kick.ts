@@ -11,6 +11,8 @@ type Team = { tag: string; color: readonly number[] };
 export const KICK_FILM = 20; // Platz in FILMS (main.ts)
 /** me: der Spieler schießt; lean: wohin der Gegner schaut; at: Schuss, go: Sprung des Torwarts (0 links, 1 Mitte, 2 rechts) */
 export interface KickShot { me: boolean; lean: number; own: Team; foe: Team; mine: readonly boolean[]; theirs: readonly boolean[]; what: 'aim' | 'kick' | 'end'; at?: number; go?: number; won?: number }
+/** Ecke des Tors im Bild, zum Antippen. */
+export const goalSpot = (i: number): [number, number, number, number] => [342 + i * 105, 124, 105, 166];
 const INK = '#0b1220', IVORY = '#f4ead2', GOLD = '#e6b93f', SKIN = '#e0ad84', AIM: [number, number][] = [[398, 186], [500, 214], [602, 186]];
 const css = (k: readonly number[]): string => `rgb(${k[0]},${k[1]},${k[2]})`;
 const WHITE = '#f2f0e8', gap = (a: readonly number[], b: readonly number[]): number => Math.hypot(...[0, 1, 2].map((i) => a[i] - b[i]));

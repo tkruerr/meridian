@@ -34,6 +34,10 @@ import { BRIDGE_BEST, BRIDGE_ROWS, bridgeOpen, bridgePath } from '../sim/polar';
 import { badGap, gain } from './polar';
 import { FEAST_GUESTS, FEAST_STAB, FEAST_THREAT, feastCost, feastHits, feastOpen, wishOk } from '../sim/feast';
 import { wishText, type FeastShot } from './feast';
+import { GRID_H, OUT_STAB, gridLit, outageCost, outageMax, outageOpen } from '../sim/outage';
+import { gridSpot, type OutageShot } from './outage';
+import { cellSpot } from './hunt';
+import { goalSpot } from './kick';
 import { KICK_MOOD, KICK_STAB, kickMine, kickOpen, kickOver, kickPlan, kickScore } from '../sim/kick';
 import type { KickShot } from './kick';
 import { CIPHER_FIGHT, CIPHER_FX, CIPHER_LEN, CIPHER_TRIES, cipherMarks, cipherOpen } from '../sim/cipher';
@@ -626,7 +630,7 @@ export const huntFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   while (on() && shots.length < HUNT_SHOTS) {
     const left = HUNT_SHOTS - shots.length, n = hits(); let at = -1;
-    yield { shot: shot('aim'), chap: `${chap}, ${t(left === 1 ? 'hnt_left1' : 'hnt_left', { n: left })}`, text: shots.length ? t(n ? 'hnt_near' : 'hnt_cold') : t('hnt_first'), meter: loot(), hint: shots.length ? undefined : { face: castHtml('otto'), text: t('hnt_tip', { a: 'ABC'[x.radio!], b: 'ABC'[x.boat!] }) }, picks: sea.map((ship, i): Pick => { const was = shots.includes(i); return { icon: was ? (ship ? 'Flame' : 'X') : '', svg: was ? undefined : '', cls: `num${was ? (ship ? ' hit' : ' miss') : ''}`, label: was ? '' : 'ABC'[Math.floor(i / HUNT_COLS)] + ((i % HUNT_COLS) + 1), off: was || Math.floor(i / HUNT_COLS) === x.storm, go: () => { at = i; shots.push(i); o.run({ t: 'hunt', at: i }); } }; }) };
+    yield { shot: shot('aim'), chap: `${chap}, ${t(left === 1 ? 'hnt_left1' : 'hnt_left', { n: left })}`, text: shots.length ? t(n ? 'hnt_near' : 'hnt_cold') : t('hnt_first'), meter: loot(), hint: shots.length ? undefined : { face: castHtml('otto'), text: t('hnt_tip', { a: 'ABC'[x.radio!], b: 'ABC'[x.boat!] }) }, picks: sea.map((ship, i): Pick => { const was = shots.includes(i); return { icon: was ? (ship ? 'Flame' : 'X') : '', svg: was ? undefined : '', spot: cellSpot(i), cls: `num${was ? (ship ? ' hit' : ' miss') : ''}`, label: was ? '' : 'ABC'[Math.floor(i / HUNT_COLS)] + ((i % HUNT_COLS) + 1), off: was || Math.floor(i / HUNT_COLS) === x.storm, go: () => { at = i; shots.push(i); o.run({ t: 'hunt', at: i }); } }; }) };
     if (at < 0) return;
     const ok = sea[at];
     yield { shot: shot('fire'), chap, text: t(ok ? 'hnt_hit' + hits() : 'hnt_miss' + (shots.length % 3)), meter: loot(), sound: ok ? 'battle' : undefined, ms: ok ? 3000 : 2500 };
@@ -634,6 +638,28 @@ export const huntFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (s.convoy === x) return;
   const n = hits();
   yield { shot: shot('end'), chap, title: t('hnt_end' + n), text: t(n ? 'hnt_won' : 'hnt_lost', { c, v: o.fmt((gold * n) / HUNT_SHIPS) }), sound: n === HUNT_SHIPS ? 'triumph' : n ? 'cheer' : 'loss' };
+})(), true);
+
+// ---------- Stromausfall ----------
+export const outageFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.outage; if (!x || !outageOpen(s)) return;
+  const chap = t('otg_place', { city: capital(o, s.player), date: o.date() }), on = () => s.outage === x && outageOpen(s), shot = (what: OutageShot['what'], turn?: number): Shot => ({ k: 'outage', grid: [...x.grid], what, turn }), max = outageMax(x);
+  if (!x.n) {
+    let go = false; const pay = outageCost(s);
+    yield { shot: shot('dark'), chap, text: t('otg_in'), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Lightbulb', label: t('otg_go'), sub: t('otg_go_s', { a: OUT_STAB[GRID_H] }), go: () => { go = true; } }, { icon: 'Coins', cls: 'quiet', label: t('otg_pay'), sub: t('otg_pay_s', { v: o.fmt(pay) }), off: s.countries[s.player].treasury < pay, go: () => o.run({ t: 'outage', at: -2 }) }] };
+    if (!go) return;
+  }
+  let turn: number | undefined, was = gridLit(x.grid);
+  while (on()) {
+    const left = max - x.n, lit = gridLit(x.grid), up = lit > was; was = lit; let act = false;
+    yield { shot: shot('plan', turn), chap, text: t(!x.n ? 'otg_first' : up ? 'otg_up' + lit : left <= 5 ? 'otg_soon' : 'otg_lit' + lit), sound: up ? 'cheer' : undefined, meter: { label: t('otg_turns'), v: Math.round((left / max) * 100), text: String(left) }, hint: x.n < 3 ? { face: castHtml('emil'), text: t('otg_tip') } : undefined,
+      picks: [...x.grid.map((_, i): Pick => ({ icon: '', bare: true, spot: gridSpot(i), label: t('otg_cell', { a: 'ABC'[Math.floor(i / 4)], b: (i % 4) + 1 }), go: () => { act = true; turn = i; o.run({ t: 'outage', at: i }); } })), { icon: 'Check', cls: 'quiet', label: t('otg_stop'), sub: t('otg_stop_s', { n: lit }), off: !x.n, go: () => { act = true; o.run({ t: 'outage', at: -1 }); } }] };
+    if (!act) return;
+  }
+  if (s.outage === x) return;
+  const n = gridLit(x.grid), v = OUT_STAB[n];
+  if (n === GRID_H) yield { shot: shot('plan', turn), chap, text: t('otg_up3'), sound: 'cheer', ms: 1900 };
+  yield { shot: shot('end'), chap, title: t('otg_e' + n), text: t('otg_t' + n, { a: Math.abs(v) }), sound: n === GRID_H ? 'triumph' : n ? 'cheer' : 'loss' };
 })(), true);
 
 // ---------- Staatsbankett ----------
@@ -676,7 +702,7 @@ export const kickFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   while (s.kick === m && kickOpen(s)) {
     const me = kickMine(m), { go, lean } = kickPlan(m), n = m.mine.length + m.theirs.length, late = n >= 6; let at = -1;
-    yield { shot: shot('aim'), chap, text: t((me ? 'kck_a' : 'kck_b') + lean), hint: n < 2 || late ? { face: otto, text: t(late ? 'kck_tip3' : me ? 'kck_tip1' : 'kck_tip2') } : undefined, picks: [0, 1, 2].map((i): Pick => ({ icon: ['ArrowLeft', 'ArrowUp', 'ArrowRight'][i], label: t((me ? 'kck_s' : 'kck_k') + i), go: () => { at = i; o.run({ t: 'kick', at: i }); } })) };
+    yield { shot: shot('aim'), chap, text: t((me ? 'kck_a' : 'kck_b') + lean), hint: n < 2 || late ? { face: otto, text: t(late ? 'kck_tip3' : me ? 'kck_tip1' : 'kck_tip2') } : undefined, picks: [0, 1, 2].map((i): Pick => ({ icon: ['ArrowLeft', 'ArrowUp', 'ArrowRight'][i], label: t((me ? 'kck_s' : 'kck_k') + i), spot: goalSpot(i), go: () => { at = i; o.run({ t: 'kick', at: i }); } })) };
     if (at < 0) return;
     const goal = at !== go;
     yield { shot: shot('kick', { me, lean, at: me ? at : go, go: me ? go : at }), chap, text: t((me ? (goal ? 'kck_in_' : 'kck_out_') : goal ? 'kck_got_' : 'kck_save_') + (n % 3)), sound: goal === me ? 'cheer' : 'boo', ms: 3100 };
