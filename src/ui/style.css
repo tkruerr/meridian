@@ -1160,3 +1160,5 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 .top:not(:has(.speed)) .tools{margin-left:auto}.top:not(:has(.speed)) .stats:not(:has(*)){display:none}
 /* Schmales Fenster auf Tablets: fünf Epochen-Kacheln in zwei Reihen, sonst passen die Texte nicht hinein */
 @media (min-width:641px) and (max-width:1200px){.win .row.eras{grid-template-columns:repeat(6,1fr)}.win .row.eras>button.opt{grid-column:span 2}.win .row.eras>button.opt:nth-last-child(-n+2){grid-column:span 3}}
+/* Hilfe zur offenen Karte, neben „Später“ */
+.pile .ask{display:inline-flex;align-items:center;gap:5px;margin-right:14px}.pile .ask svg.i{width:16px;height:16px;color:var(--gold)}
