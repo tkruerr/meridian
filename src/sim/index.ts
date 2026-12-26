@@ -67,6 +67,7 @@ export * from './cipher';
 export * from './kick';
 export * from './feast';
 export * from './outage';
+export * from './blaze';
 export * from './summit';
 export * from './vassal';
 export * from './drill';

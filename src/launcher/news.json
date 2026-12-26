@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-waldbrand",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Waldbrand: Rette drei Häuser",
+      "en": "Forest fire: save three houses"
+    },
+    "text": {
+      "de": "Zwei Hubschrauber, sechs Runden bis zum Regen: Wo es raucht, brennt es als Nächstes, und der Pfeil zeigt den Wind. Lenk das Wasser klug, dann bleiben alle Häuser stehen. Üben kannst du es im Abenteuerbuch.",
+      "en": "Two helicopters, six rounds until the rain: where there is smoke, it burns next, and the arrow shows the wind. Drop the water wisely and every house stays standing. You can practise it in the adventure book."
+    }
+  },
+  {
     "id": "2026-12-26-tippen",
     "date": "2026-12-26",
     "image": "ice",
