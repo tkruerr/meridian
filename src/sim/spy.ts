@@ -1,5 +1,6 @@
 // Geheimdienst: ein Auftrag nach dem anderen, Erfolg hängt an Technologien beider Seiten.
 
+import { THREAT_COALITION } from './balance';
 import { agentBonus, missionEnd, missionOdds, missionPower, missionStart } from './agent';
 import { damageCity } from './cities';
 import { bump } from './counters';
@@ -53,7 +54,8 @@ export function spyStep(s: GameState): void {
       if (t.research) t.research.left = Math.min(t.research.total, t.research.left + t.research.total * 0.4 * f);
     } else if (m.op === 'unrest') addStab(s, m.target, -15 * f);
     else {
-      addThreat(s, m.target, 10 * f);
+      // Gerüchte allein bringen keine Koalition gegen den Spieler zusammen
+      addThreat(s, m.target, m.target === s.player && s.cities ? Math.max(0, Math.min(10 * f, THREAT_COALITION - 5 - s.countries[m.target].threat)) : 10 * f);
       for (const n of s.stats[m.target].neighbors) if (n !== k.id) addRelation(s, m.target, n, -12 * f);
     }
     if (mine && ok) bump(s, 'spy');

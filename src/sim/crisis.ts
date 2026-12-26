@@ -26,7 +26,7 @@ export function setAid(s: GameState, c: number, level: number): boolean {
 export const aidCost = (s: GameState, c: number, level: number): number => Math.max(0, s.stats[c].income) * AID_SHARE[level];
 
 /** Untergegangene Länder, deren Kernland `holder` noch größtenteils hält, das größte zuerst. */
-function conquered(s: GameState): Map<number, number[]> {
+export function conquered(s: GameState): Map<number, number[]> {
   const n = s.countries.length, cnt = new Map<number, number>();
   for (let k = 0; k < s.landCells.length; k++) {
     const i = s.landCells[k], c = s.core[i], o = s.owner[i];
@@ -83,7 +83,7 @@ export function startCrisis(s: GameState, kind: CrisisKind): boolean {
     s.crisis = { kind, since: s.day, until: s.day + UPRISING_DAYS };
   } else {
     const h = hegemon(s);
-    if (h < 0) return false;
+    if (h < 0 || (h === s.player && ((s.pax ?? 0) > s.day || s.finale))) return false;
     s.crisis = { kind, since: s.day, until: s.day + HEGEMON_DAYS, arg: h, goal: s.stats[h].cells };
     addThreat(s, h, 40);
     for (const c of s.countries) if (c.alive && c.id !== h && c.overlord !== h) addRelation(s, h, c.id, -30);

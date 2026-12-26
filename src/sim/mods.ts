@@ -10,6 +10,8 @@ import { spaceFx } from './space';
 import { polarFx } from './polar';
 import { oathFx } from './legend';
 import { needFx } from './need';
+import { banFx } from './coalition';
+import { finaleFx } from './finale';
 import { guardFx } from './plot';
 import { fameFx } from './fame';
 import { aimFx } from './waraim';
@@ -126,6 +128,8 @@ export function refreshMods(s: GameState): void {
   if (s.polar?.pick && s.countries[s.player]?.alive) add(list[s.player], polarFx(s));
   if (s.legend?.oath && s.countries[s.player]?.alive) add(list[s.player], oathFx(s));
   if (s.needFx && s.countries[s.player]?.alive) add(list[s.player], needFx(s));
+  if (s.ban && s.countries[s.player]?.alive) add(list[s.player], banFx(s));
+  if ((s.orders?.length || s.finale) && s.countries[s.player]?.alive) for (const fx of finaleFx(s)) add(list[s.player], fx);
   if (s.guardUntil && s.countries[s.player]?.alive) add(list[s.player], guardFx(s));
   if (s.cabinet && s.countries[s.player]?.alive) for (const fx of cabinetFx(s)) add(list[s.player], fx);
   if (s.fame?.id && s.countries[s.player]?.alive) add(list[s.player], fameFx(s));
