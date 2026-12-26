@@ -220,8 +220,12 @@ function applyUiScale() {
   fitTop();
   topH = -1; // neu messen
 }
-/** Vergrößerte Bedienelemente brauchen die zweizeilige Kopfleiste früher, als es die Fensterbreite allein verrät. */
-function fitTop() { document.documentElement.classList.toggle('tight', innerWidth > 640 && innerHeight > 500 && innerWidth / uiScale <= 1100); }
+/** Vergrößerte Bedienelemente brauchen die zweizeilige Kopfleiste und den flachen Startbildschirm früher, als es das Fenster allein verrät. */
+function fitTop() {
+  const c = document.documentElement.classList, wide = innerWidth > 640 && innerHeight > 500;
+  c.toggle('tight', wide && innerWidth / uiScale <= 1100);
+  c.toggle('low', wide && innerHeight / uiScale <= 700);
+}
 addEventListener('resize', fitTop);
 let introOpen = false;
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
