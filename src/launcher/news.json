@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-staatsbesuch",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Staatsbesuch: Jetzt reist du auch selbst",
+      "en": "State visits: now you travel, too"
+    },
+    "text": {
+      "de": "Lädt dich ein anderes Land zum Gipfel ein, fliegst du ab jetzt wirklich hin. Im Schlosshof wartet ein Empfang, der es in sich hat: eine Suppe, die dich anschaut, ein Volkstanz, ein riesiger Hut mit Glöckchen, eine Ziege als Geschenk oder ein sehr lauter Kinderchor.",
+      "en": "If another country invites you to a summit, you now really fly there. In the castle courtyard a special welcome awaits: a soup that looks at you, a folk dance, a giant hat with bells, a goat as a present or a very loud children’s choir."
+    }
+  },
+  {
     "id": "2026-12-27-gipfelabend",
     "date": "2026-12-27",
     "image": "dawn",

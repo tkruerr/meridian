@@ -301,6 +301,7 @@ export type TellId = 'sweat' | 'gas' | 'glass' | 'notes' | 'tea' | 'nod' | 'watc
 export type FindId = 'balloon' | 'chest' | 'sheep' | 'ufo' | 'bones' | 'kite' | 'bottle' | 'whale' | 'duck' | 'wreck';
 export type HeckleId = 'tomato' | 'sign' | 'pigeon' | 'baby' | 'band' | 'liar' | 'kid' | 'rain';
 export type SlipAct = 'laugh' | 'polite' | 'bold';
+export type HelloId = 'dish' | 'dance' | 'hat' | 'goat' | 'choir'; // Empfang beim Staatsbesuch
 export type TripId = 'lake' | 'cook' | 'bowl' | 'opera' | 'stars' | 'train'; // Der gemeinsame Abend beim Gipfel
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
 export type GuestId = 'baker' | 'inventor' | 'child' | 'veteran' | 'farmer' | 'teacher' | 'youth' | 'doctor' | 'rich' | 'bridge' | 'front' | 'mayor' | 'strike' | 'fisher' | 'ruins' | 'club' | 'stars' | 'hacker' | 'granny' | 'zoo' | 'clown' | 'postman' | 'tram' | 'lotto' | 'bees' | 'ghost' | 'snail' | 'twins' | 'clock' | 'rooster' | 'river' | 'nurse' | 'cook' | 'reporter' | 'sister' | 'helmets' | 'runaway' | 'courier' | 'radio' | 'turncoat' | 'driver' | 'lessons';
@@ -922,7 +923,7 @@ export interface GameState {
   askedWas?: number; // die Frage davor, falls ein Minister die heutige beantwortet
   adventure?: number; tales?: string[]; // Tag des letzten kleinen Abenteuers, schon erlebte (pace.ts)
   asked?: number; // Tag der letzten Frage an den Spieler (pace.ts)
-  summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number; slip?: SlipId; calm?: SlipAct; grip?: number; trip?: TripId | 'home' }; // Gipfeltreffen (summit.ts)
+  summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number; slip?: SlipId; calm?: SlipAct; grip?: number; trip?: TripId | 'home'; away?: true; hello?: HelloId; hi?: SlipAct }; // Gipfeltreffen (summit.ts)
   summitNext?: number;
   summitSeen?: number; // Tag des letzten Gipfels oder der letzten Einladung dazu (chance.ts)
   speech?: { why: SpeechWhy; foe: number; crowd: number; said: SpeechTone[]; wishes: SpeechTone[]; until: number; last?: number; heckle?: HeckleId; calm?: SlipAct }; // Rede an die Nation (speech.ts)
@@ -1012,6 +1013,7 @@ export interface GameState {
   salvo?: SalvoJob; salvoNext?: number; // Raketenabwehr (salvo.ts)
   shred?: ShredJob; shredNext?: number; // zerschnittener Bauplan (shred.ts)
   coon?: CoonJob; coonNext?: number; // Dieb am Schreibtisch (coon.ts)
+  hellos?: HelloId[]; // Empfänge, die schon dran waren
   trips?: TripId[]; // Lieblingsabende, die schon dran waren (summit.ts)
   slips?: SlipId[]; // Pannen beim Gipfel, die schon dran waren (summit.ts)
   cups?: Record<number, { w: number; l: number }>; cupsWon?: number; cupNext?: number; cupOff?: boolean; cupLast?: { id: CupId; foe: number; w: number; l: number; how: 'won' | 'lost' | 'draw'; end?: 'won' | 'lost' }; // Nachbarschaftspokal: Stand je Land, zuletzt gespielt, aus beim Üben (cup.ts)

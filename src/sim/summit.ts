@@ -6,7 +6,7 @@ import { bump } from './counters';
 import { addRelation, allied, canAlly, formAlliance, relation } from './diplomacy';
 import { addStab } from './realm';
 import { atWar, enemiesOf, hasTruce, lacks } from './state';
-import type { GameState, SlipAct, SlipId, SummitAsk, SummitTone, TripId } from './types';
+import type { GameState, HelloId, SlipAct, SlipId, SummitAsk, SummitTone, TripId } from './types';
 import { namesOf } from './units';
 
 export const SUMMIT_TALKS = 3, SUMMIT_DAYS = 30, SUMMIT_GAP = 300, SUMMIT_COST = 8, SUMMIT_MIN_REL = -60, INVITE_MOOD = 12;
@@ -99,9 +99,10 @@ export function summitInvite(s: GameState, c: number): boolean {
   return true;
 }
 /** Das Gespräch beginnt. Wer selbst eingeladen hat, kommt besser gelaunt (bonus). */
-export function openSummit(s: GameState, c: number, bonus: number): void {
+export function openSummit(s: GameState, c: number, bonus: number, away = false): void {
   const wishes = TONES.filter((x) => x !== 'secret' || summitThird(s, c) >= 0).sort((a, b) => toneTaste(s, c, b) - toneTaste(s, c, a)).slice(0, SUMMIT_TALKS);
   s.summit = { with: c, mood: Math.round(clamp(5 + relation(s, s.player, c) / 4, -10, 25)) + bonus, said: [], wishes, until: s.day + SUMMIT_DAYS };
+  if (away) { const seen = s.hellos ?? [], open = HELLOS.filter((q) => !seen.includes(q)), hello = (open.length ? open : HELLOS)[hash(c + 53, s.day) % (open.length || HELLOS.length)]; s.summit.away = true; s.summit.hello = hello; s.hellos = [...(open.length ? seen : []), hello]; }
   s.asked = s.summitSeen = s.day;
   s.events.push({ type: 'summit', how: 'start', on: c });
 }
@@ -130,6 +131,13 @@ export function summitSlip(s: GameState, x: SlipAct): boolean {
   const m = s.summit!, gain = NERVES[styleOf(s, m.with)][x];
   m.calm = x; m.mood += gain; m.last = gain;
   return true;
+}
+// ---------- Empfang beim Staatsbesuch ----------
+export const HELLOS: readonly HelloId[] = ['dish', 'dance', 'hat', 'goat', 'choir'];
+export const helloOpen = (s: GameState): boolean => !!s.summit?.hello && s.summit.hi === undefined && !s.summit.said.length;
+export function summitHello(s: GameState, x: SlipAct): boolean {
+  if (!summitOpen(s) || !helloOpen(s) || !SLIP_ACTS.includes(x)) return false;
+  const m = s.summit!; m.hi = x; m.last = NERVES[styleOf(s, m.with)][x]; m.mood += m.last; return true;
 }
 // ---------- Händedruck vor den Kameras ----------
 export const GRIP_GAIN = [-4, 3, 8] as const;

@@ -7,7 +7,7 @@ import {
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, reserveCost, reserveMen, reserveMorale, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdTell, tellCalm, type TellId, sdBlock, sdFights, sdSeen, SECRET_REL,
-  type SlipAct, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, gripAim, gripHit, GRIP_GAIN, gripOpen, tripOpen, tripPlan, TRIP_GOOD, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
+  type SlipAct, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, gripAim, gripHit, GRIP_GAIN, gripOpen, helloOpen, tripOpen, tripPlan, TRIP_GOOD, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
   type GuestId, type GuestPick, type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
 import { WEST } from '../sim/cold';
@@ -226,8 +226,8 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   const me: Face = { name: summitName(s, p), trait: 'trade', level: 3 }, tint = (l: Land): string => `rgb(${l.color.map((q) => Math.round(q * 0.62)).join()})`, tints = [tint(host), tint(gu)] as const;
   let mood = s.summit!.mood;
   if (fresh) {
-    const field: Shot = { k: 'arrival', host, guest: gu }, place = t('fs_place', { city: capital(o, p), date: o.date() });
-    yield { shot: field, chap: place, text: t('fs_land', { c: o.name(c), who: f.name }), sound: 'jet', ms: 5600 };
+    const away = !!s.summit!.away, field: Shot = away ? { k: 'arrival', host: gu, guest: host } : { k: 'arrival', host, guest: gu }, place = t('fs_place', { city: capital(o, away ? c : p), date: o.date() });
+    yield { shot: field, chap: place, text: t(away ? 'hlo_land' : 'fs_land', { c: o.name(c), city: capital(o, c), who: f.name }), sound: 'jet', ms: 5600 };
     yield { shot: field, chap: place, text: t('fs_walk'), sound: 'flash', ms: 5400 };
     if (gripOpen(s)) { // Der Händedruck vor den Kameras
       const clock = { v: 0 }, hand = (what: EveningShot['what'], hit?: number): Shot => ({ k: 'evening', what, own: me, guest: f, tints, style, clock, hit }); let v = -2;
@@ -235,7 +235,17 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       if (v === -2 || !s.summit) return;
       if (v >= 0) { const hit = gripHit(style, v); mood = s.summit.mood; yield { shot: hand('shake', hit), chap: place, grip: true, title: t('grp_t' + hit), text: t(hit ? 'grp_r' + hit : v > gripAim(style) ? 'grp_hard' : 'grp_soft', { who: f.name }), meter: meter(mood, GRIP_GAIN[hit]), sound: hit > 1 ? 'cheer' : hit ? 'flash' : 'loss' }; }
     }
-    yield { shot: table(mood), chap, who, talk: true, text: t('fs_hi_' + style), hint: { face: castHtml('emil'), text: t('fs_tip_' + style) } };
+    if (helloOpen(s)) { // Staatsbesuch: Der Gastgeber hat sich etwas ausgedacht
+      const id = s.summit!.hello!, yard = (good?: boolean): Shot => ({ k: 'evening', what: 'hello', hello: id, own: me, guest: f, tints, good }), where = t('hlo_place', { city: capital(o, c) }); let act = '';
+      yield { shot: yard(), chap: where, title: t(`hlo_${id}_t`), text: t(`hlo_${id}_1`, { who: f.name }), sound: 'cheer' };
+      if (helloOpen(s)) {
+        yield { shot: yard(), chap: where, text: t(`hlo_${id}_1`, { who: f.name }), hint: { face: castHtml('emil'), text: t('hlo_tip') }, picks: SLIP_ACTS.map((x): Pick => ({ icon: SLIP_ICON[x], label: t(`hlo_${id}_${x}`), go: () => { act = x; o.run({ t: 'summit', act: 'hello', id: x }); } })) };
+        if (!act || !s.summit) return;
+        const got = s.summit.last ?? 0; mood = s.summit.mood;
+        yield { shot: yard(got > 3), chap: where, text: t(`hlo_${act}_${got > 3 ? 'good' : 'bad'}`, { who: f.name }), meter: meter(mood, got), sound: got > 3 ? 'triumph' : 'loss' };
+      }
+    }
+    yield { shot: table(mood), chap, who, talk: true, text: t((s.summit?.away ? 'hlo_hi_' : 'fs_hi_') + style), hint: { face: castHtml('emil'), text: t('fs_tip_' + style) } };
   }
   while (s.summit) {
     // Die Panne des Treffens: Sie platzt mitten hinein, und es zählt, wie du reagierst
@@ -250,7 +260,7 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       continue;
     }
     if (tripOpen(s)) { // Der gemeinsame Abend: Der Gast verrät, wovon er träumt
-      const { want, ids } = tripPlan(s), place = t('trp_place', { city: capital(o, p) }), eve = (what: EveningShot['what'], more: Partial<EveningShot> = {}): Shot => ({ k: 'evening', what, own: me, guest: f, tints, ...more }); let to = '';
+      const { want, ids } = tripPlan(s), place = t('trp_place', { city: capital(o, s.summit!.away ? c : p) }), eve = (what: EveningShot['what'], more: Partial<EveningShot> = {}): Shot => ({ k: 'evening', what, own: me, guest: f, tints, ...more }); let to = '';
       yield { shot: eve('cards', { ids }), chap: place, who, text: t('trp_' + want + '_c'), hint: { face: castHtml('mara'), text: t('trp_tip') }, picks: [...ids.map((id, i): Pick => ({ icon: TRIP_ICON[id], spot: tripSpot(i), label: t(`trp_${id}`), go: () => { to = id; o.run({ t: 'summit', act: 'trip', id }); } })), { icon: 'X', cls: 'quiet', label: t('trp_no'), go: () => { to = 'home'; o.run({ t: 'summit', act: 'trip', id: 'home' }); } }] };
       if (!to || !s.summit) return; if (to === 'home') continue;
       const got = s.summit.last ?? 0, good = got >= TRIP_GOOD; mood = s.summit.mood;
