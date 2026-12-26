@@ -1098,3 +1098,6 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 /* Handy: Meldung macht dem Ansichten-Menü Platz (ihre Uhr steht dabei), die Legende rutscht unter sie */
 @media (max-width:640px){body:has(.modes) .bulletin{visibility:hidden}body:has(.bulletin:not([hidden])) .legend{top:calc(var(--topH,110px) + 64px)}body:has(.bulletin:not([hidden])):not(:has(:is(.offer:not(.fold):not(.aim),.pile,.right>.side))) .legend{top:calc(var(--topH,110px) + 180px)}body:has(.right>.side):has(.bulletin:not([hidden])):not(:has(.offer:not(.fold):not(.aim),.pile)) .legend{top:calc(var(--topH,110px) + 100px)}}
 .sound .row.films{flex-wrap:nowrap}.sound .row.films>button{flex:1 1 auto;padding-left:8px;padding-right:8px;line-height:1.2;white-space:normal}
+
+/* Handy: Wer Armeen führt, braucht die Befehlsknöpfe sofort. Die Warteliste zeigt nur ihre Zeile, das Truppenbild wird flacher */
+@media (max-width:640px){.right:has(.side .troops) .pile:not(.offer+.pile):has(>button)>div{display:none}.right:has(.side .troops) .pile:has(>button){padding:4px 8px 6px}.right:has(.side .troops) .pile>button{margin-top:2px}.side .troops{margin:4px 0 6px}.side .troops .art{height:42px}}
