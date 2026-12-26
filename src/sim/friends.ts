@@ -9,7 +9,7 @@ import { alliesOf, canAlly, linked, relation } from './diplomacy';
 import { cellDistance } from './grid';
 import { pleaBlock } from './plea';
 import { shieldCost, shieldOffers, shieldsOf } from './shield';
-import { enemiesOf } from './state';
+import { enemiesOf, findWar } from './state';
 import type { GameState } from './types';
 import { cheapPeace, foeRatio, inTrouble, lostShare, sueList, sueBlock, worstFoe } from './ways';
 
@@ -48,11 +48,17 @@ export function* friendSteps(s: GameState, p: number): Generator<FriendStep> {
 }
 export interface PeaceStep { act: 'peace' | 'plea' | 'sue'; c: number; cmds: Command[] }
 /** Was der Außenminister in einem Krieg tut, der schlecht läuft oder den man nicht gewinnen kann. */
+const FIRM = 0.9, FIRM_DAYS = 365;
 export function* peaceSteps(s: GameState): Generator<PeaceStep> {
   const p = s.player, foes = enemiesOf(s, p), bad = inTrouble(s);
   if (!foes.length || (!bad && foeRatio(s) < 1.5)) return;
+  // Wer noch stärker ist und kaum Land verloren hat, hat den Krieg nicht verloren: Er bezahlt nicht für den Frieden, und einen
+  // eigenen Angriff bricht er nach ein paar verlorenen Feldern nicht ab
+  const firm = foeRatio(s) < FIRM && lostShare(s) < SUE_LOST && !capitalBesieged(s, p);
   for (const e of [...foes].sort((a, b) => power(s, b) - power(s, a) || a - b)) {
     const list = cheapPeace(s, e);
+    const w = findWar(s, p, e)!;
+    if (firm && (list?.length || (w.a === p && s.day - w.start < FIRM_DAYS))) continue;
     if (list && (bad || !list.includes('land'))) yield { act: 'peace', c: e, cmds: [{ t: 'treaty', target: e, list }] };
   }
   for (const a of alliesOf(s, p)) for (const e of foes) if (pleaBlock(s, p, a, e) === '') yield { act: 'plea', c: a, cmds: [{ t: 'plea', target: a, foe: e }] };
