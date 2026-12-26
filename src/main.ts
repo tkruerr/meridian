@@ -350,6 +350,7 @@ let savesOpen = false;
 let saveMsg = '';
 let pendingDelete = '';
 let pendingNew = false; // „Neues Spiel“ wartet auf Bestätigung
+const scrollOf: Record<string, string> = {}; // wozu die Rollstände von Fenster und Seitenfeld gehören
 let pendingResign = false; // „Aufgeben“ wartet auf Bestätigung
 const sideMin = { sit: false, army: false }; // eingeklappt, damit mehr Karte frei ist: Lage und Armee je für sich, ein Land öffnet sich beim Antippen immer
 let lastAutosave = 0;
@@ -1968,7 +1969,10 @@ function render() {
   if (savesOpen) parts.push(savesPanel());
   if (helpOpen) parts.push(helpHtml(helpCtx()));
   mount(ui, parts);
-  for (const [q, y] of scroll) if (y) { const el = ui.querySelector(q); if (el) el.scrollTop = y; }
+  // Ein anderes Fenster, Land oder eine andere Auswahl beginnt oben; sonst bleibt die Stelle erhalten
+  const at: Record<string, string> = { '.winbody': `${win}:${pageOf[win as keyof typeof pageOf] ?? ''}`, '.side': `${view.selectedCountry}:${selected.size > 0}` };
+  for (const [q, y] of scroll) { const el = ui.querySelector(q), same = !at[q] || at[q] === scrollOf[q]; if (el && (y || !same)) el.scrollTop = same ? y : 0; }
+  Object.assign(scrollOf, at);
   if (win) { const j = ui.querySelector('.jump'); if (j) { j.scrollLeft = jumpAt; markJump(false); } }
   followFocus();
   const asked = markSure(ui, [...selected].join(), t('sure'), performance.now());
@@ -2442,8 +2446,8 @@ function allyWhy(a: AllianceAnswer): string {
 function investButton(p: number): string {
   const k = s.countries[p];
   const wait = (k.nextInvest ?? 0) > s.day;
-  const label = wait ? t('investWait', { date: fdate(k.nextInvest) }) : t('invest', { cost: fmt(investCost(s, p)) });
-  return `<button data-a="invest" ${canInvest(s, p) ? '' : 'disabled'}${wait ? '' : lack(investCost(s, p))} title="${esc(t('investHint', { n: k.invested ?? 0 }))}">${icon('Coins')}${esc(label)}</button>`;
+  const label = wait ? esc(t('investWait', { date: fdate(k.nextInvest) })) : `<span>${esc(t('invest'))}<small>${esc(t('investGain', { cost: fmt(investCost(s, p)) }))}</small></span>`;
+  return `<button data-a="invest" ${canInvest(s, p) ? '' : 'disabled'}${wait ? '' : lack(investCost(s, p))} title="${esc(t('investHint', { n: k.invested ?? 0 }))}">${icon('Coins')}${label}</button>`;
 }
 
 /** „Moral stärken“: nur sichtbar, solange es Kriegsmüdigkeit gibt. */
