@@ -104,6 +104,7 @@ import {
   harborCell,
   dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
 } from './sim';
+import { touchUI } from './ui/touchwords';
 import { bindWhy } from './ui/why';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t } from './ui/i18n';
@@ -214,7 +215,7 @@ function playOpening(): void { if (filmMode === 2) playFilm(openingFilm(studio))
 // ids: Länder-IDs, deren Namen eingesetzt werden; keys: Textschlüssel, die übersetzt eingesetzt werden
 const log: Note[] = [];
 const note = (n: Note) => addNote(log, n, performance.now());
-let logOpen = !matchMedia('(max-width:640px)').matches; // Meldungsfenster; auf dem Handy öffnet es die Glocke
+let logOpen = !matchMedia('(max-width:640px),(max-height:500px)').matches; // Meldungsfenster; auf dem Handy öffnet es die Glocke
 let logWorld = false; // Reiter „Welt“ statt „Für dich“
 let worldSeen = 0; // letzte Weltmeldung, die der Spieler gesehen hat
 let pauseNote = ''; // warum das Spiel von selbst angehalten hat
@@ -323,7 +324,6 @@ function closeHelp() {
   helpHeld = false;
 }
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
-const touchUI = () => { try { return matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches; } catch { return false; } };
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
 const NEWS_ID = '2026-12-26r';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
@@ -982,6 +982,8 @@ function nextMode(): MapMode {
 }
 
 function bindInput() {
+  window.addEventListener('keydown', () => { byKey = true; }, true);
+  window.addEventListener('pointerdown', () => { byKey = false; }, true);
   bindWhy(ui, () => audio.play('deny'));
   // Jede Eingabe trifft auf einen fertigen Tag, auch wenn gerade einer gerechnet wird
   for (const e of ['pointerdown', 'pointerup', 'click', 'keydown', 'input', 'change', 'drop']) window.addEventListener(e, settle, true);
@@ -1865,7 +1867,7 @@ function cardPile(): { card: string; strip: string } {
   let card = open?.html() ?? '';
   // Verschwörung schon gesehen: bleibt als kleine Zeile, solange sie läuft
   if (!card && s.plot && s.player >= 0 && !gameOver && !plotCard(s)) card = plotCardHtml(winCtx(), true);
-  const own = open?.id.startsWith('council:'), phone = matchMedia('(max-width:640px)').matches, max = phone && (open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land nur eine Zeile; // den Kriegsrat hat der Spieler selbst gerufen
+  const own = open?.id.startsWith('council:'), phone = matchMedia('(max-width:640px)').matches, flat = matchMedia('(max-height:500px)').matches, max = flat || phone && (open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land nur eine Zeile; // den Kriegsrat hat der Spieler selbst gerufen
   const list = waiting.slice(0, max).map((c) => `<button data-card="${esc(c.id)}">${icon('Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
   const slow = open && !own && slowOn && speed > 1 && deck.slow(now) ? `<p>${icon('Hourglass')}${esc(t('cardSlow'))}</p>` : '';
   const head = list ? `<b>${esc(t(open ? 'cardAlso' : 'cardWaits'))}${waiting.length > max ? ` <small>${esc(t('cardMore', { n: waiting.length - max }))}</small>` : ''}</b>` : '';
@@ -1873,6 +1875,15 @@ function cardPile(): { card: string; strip: string } {
   return { card, strip: head || slow || later ? `<div class="pile">${slow}<div>${head}<span class="grow"></span>${later}</div>${list}</div>` : '' };
 }
 
+// Wer mit der Tastatur spielt, landet nach dem Öffnen im Fenster und nach dem Schließen wieder auf dessen Knopf
+let byKey = false, focusWin: WindowId | '' = '', focusLand = -1;
+function followFocus(): void {
+  const from = focusWin, land = focusLand;
+  focusWin = started ? win : ''; focusLand = started ? -1 : view.selectedCountry;
+  if (!byKey) return;
+  const go = focusWin !== from ? (focusWin ? '.win .jump button[aria-selected="true"], .win .jump button, .win button' : `.dock button[data-v="${WINDOWS.indexOf(from as WindowId)}"]`) : focusLand !== land && focusLand >= 0 ? 'button[data-a="play"]' : '';
+  if (go) ui.querySelector<HTMLElement>(go)?.focus({ preventScroll: true });
+}
 function render() {
   view.invalidateArmies();
   if (inLoop || day.busy) { fullDue = true; return; }
@@ -1922,6 +1933,7 @@ function render() {
   mount(ui, parts);
   for (const [q, y] of scroll) if (y) { const el = ui.querySelector(q); if (el) el.scrollTop = y; }
   if (win) { const j = ui.querySelector('.jump'); if (j) { j.scrollLeft = jumpAt; markJump(false); } }
+  followFocus();
   // Offene Karte: Rollstand nur behalten, wenn es noch dieselbe ist
   if (cardAt) { const el = ui.querySelector('.offer:not(.fold)'); if (el) el.scrollTop = el.querySelector('b')?.textContent === cardName ? cardAt : 0; }
   syncTopHeight();
@@ -1983,7 +1995,7 @@ function renderSound() {
     <label class="check"><input type="checkbox" name="colorblind" ${colorblind ? 'checked' : ''}><span>${esc(t('colorblind'))}</span></label>
     <label class="check"><input type="checkbox" name="near" ${logNear ? 'checked' : ''}><span>${esc(t('logNear'))}</span></label>
     <h3>${esc(t('films'))}</h3>
-    <div class="row">${([0, 1, 2] as const).map((v) => `<button data-a="films" data-v="${v}" aria-pressed="${v === filmMode}">${esc(t('films_' + v))}</button>`).join('')}</div>
+    <div class="row films">${([0, 1, 2] as const).map((v) => `<button data-a="films" data-v="${v}" aria-pressed="${v === filmMode}">${esc(t('films_' + v))}</button>`).join('')}</div>
     <p class="hint">${esc(t('films_t'))}</p>
     <h3>${esc(t('asks'))}</h3>
     <div class="row">${([0, 1, 2] as const).map((v) => `<button data-a="asks" data-v="${v}" aria-pressed="${v === askRate}">${esc(t('asks_' + v))}</button>`).join('')}</div>
