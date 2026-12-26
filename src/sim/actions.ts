@@ -147,7 +147,7 @@ import { setAid } from './crisis';
 import { swapMission } from './missions';
 import { deedOf, noteDeed } from './fame';
 import { answerTwist, laterFinale, pushFinale, startFinale } from './finale';
-import { plotAct, type PlotAct } from './plot';
+import { plotAct, plotHear, type PlotAct } from './plot';
 import { setNeed } from './need';
 import { setCapture } from './capture';
 import { dedicate, race, type OpeningId, type RaceAct } from './race';
@@ -194,6 +194,7 @@ export type Command =
   | { t: 'wonder'; id: string }
   | { t: 'capture'; id: CaptureId | 'none' }
   | { t: 'plot'; act: PlotAct }
+  | { t: 'plot'; act: 'hear'; c: number }
   | { t: 'finale'; act: FinalePath | 'later' | 'push' | 'pay' | 'refuse' }
   | { t: 'need'; id: NeedId }
   | { t: 'race'; act: RaceAct }
@@ -489,7 +490,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       if (who !== s.player) return false;
       return cmd.act === 'later' ? laterFinale(s) : cmd.act === 'push' ? pushFinale(s) : cmd.act === 'pay' || cmd.act === 'refuse' ? answerTwist(s, cmd.act === 'pay') : startFinale(s, cmd.act);
     case 'plot':
-      return who === s.player && plotAct(s, cmd.act);
+      return who === s.player && (cmd.act === 'hear' ? plotHear(s, cmd.c) : plotAct(s, cmd.act));
     case 'need':
       return who === s.player && setNeed(s, cmd.id);
     case 'race':

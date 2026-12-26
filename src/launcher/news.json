@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-belauschen",
+    "date": "2026-12-26",
+    "image": "duel",
+    "title": {
+      "de": "Psst, da drinnen redet jemand",
+      "en": "Shh, someone is talking in there"
+    },
+    "text": {
+      "de": "Verbünden sich mehrere Länder heimlich gegen dich, kannst du jetzt an der Tür lauschen. Eine Stimme am Tisch zweifelt. Erkennst du sie, steigt dieses Land kostenlos aus. Irrst du dich, schlagen sie früher los.",
+      "en": "If several countries secretly team up against you, you can now listen at the door. One voice at the table has doubts. Spot it and that country leaves for free. Get it wrong and they strike sooner."
+    }
+  },
+  {
     "id": "2026-12-26-befreiung",
     "date": "2026-12-26",
     "image": "fort",

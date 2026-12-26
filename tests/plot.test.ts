@@ -5,7 +5,7 @@ import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, enemiesOf, loadGame, plotHead, saveGame, tick } from '../src/sim';
 import { addRelation, relation } from '../src/sim/diplomacy';
 import { mods, refreshMods } from '../src/sim/mods';
-import { plotJoin, plotStep } from '../src/sim/plot';
+import { canHear, HEAR_SOON, plotDoubter, plotHear, plotJoin, plotLine, plotStep } from '../src/sim/plot';
 import { deFront, enFront } from '../src/ui/i18n-front';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
@@ -67,4 +67,12 @@ it('Herauskaufen trifft das stärkste Mitglied, Befestigen schützt ein Jahr', (
 it('Texte in beiden Sprachen', () => {
   const de = deFront as Record<string, string>, en = enFront as Record<string, string>;
   for (const k of Object.keys(de).filter((x) => /^(pl[A-Z_]|ev_plot)/.test(x))) expect(en[k], k).toBeTruthy();
+});
+it('Lauschen: Der Zettel an die zweifelnde Macht löst sie heraus, an die falsche drängt er zur Eile, und nur einmal', () => {
+  for (const right of [true, false]) {
+    let { s, p } = setup(); s = loadGame(saveGame(s)); const odd = plotDoubter(s), other = s.plot!.members.find((m) => m !== odd)!, to = right ? odd : other, day = s.plot!.day, gold = s.countries[p].treasury, rel = relation(s, p, to);
+    expect(plotLine(s, odd)).toMatch(/^d[1-5]$/); expect(plotLine(s, other)).toMatch(/^f[1-8]$/); expect(applyCommand(s, p, { t: 'plot', act: 'hear', c: p })).toBe(false);
+    expect(applyCommand(s, p, { t: 'plot', act: 'hear', c: to })).toBe(true); expect(s.countries[p].treasury).toBe(gold); expect(s.plot!.members.includes(to)).toBe(!right);
+    expect(s.plot!.day).toBe(right ? day : day - HEAR_SOON); expect(relation(s, p, to) > rel).toBe(right); expect(canHear(s)).toBe(false); expect(plotHear(s, other)).toBe(false);
+  }
 });
