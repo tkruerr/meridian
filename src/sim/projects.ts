@@ -33,6 +33,7 @@ export function startProject(s: GameState, c: number, p: ProjectId): boolean {
 
 /** Fertige Bauvorhaben abschließen und ihre einmalige Wirkung anwenden. */
 export function projectStep(s: GameState): void {
+  let done = false;
   for (const k of s.countries) {
     const b = k.building;
     if (!b || b.done > s.day) continue;
@@ -40,12 +41,14 @@ export function projectStep(s: GameState): void {
     if (!k.alive) continue;
     (k.projects ??= []).push(b.id);
     if (b.id === 'trade') {
-      for (let i = 0; i < s.landCells.length; i++) {
-        const cell = s.landCells[i];
-        if (isCore(s, cell, k.id)) s.cellIncome[cell] *= 1 + PROJECT_TRADE_GAIN;
+      const { landCells, core, owner, cellIncome } = s, id = k.id, gain = 1 + PROJECT_TRADE_GAIN;
+      for (let i = 0; i < landCells.length; i++) {
+        const cell = landCells[i];
+        if (core[cell] === id || (owner[cell] === id && isCore(s, cell, id))) cellIncome[cell] *= gain;
       }
     } else if (b.id === 'academy') k.tech *= 1 + PROJECT_ACADEMY_TECH;
     s.events.push({ type: 'project', country: k.id, project: b.id, done: true });
-    updateStats(s);
+    done = true;
   }
+  if (done) updateStats(s);
 }
