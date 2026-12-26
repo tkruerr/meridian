@@ -283,6 +283,7 @@ export type VassalRule = 'normal' | 'tax' | 'levy' | 'free' | 'bind';
 export type SlipId = 'coffee' | 'mic' | 'dark' | 'dog' | 'words' | 'phone' | 'wasp' | 'cake';
 export type FieldId = 'fog' | 'mud' | 'snow' | 'cows' | 'map' | 'song' | 'bridge' | 'sun';
 export type OmenId = 'crown' | 'bread' | 'sword' | 'star' | 'heart' | 'house' | 'dove' | 'clover';
+export type TellId = 'sweat' | 'gas' | 'glass' | 'notes' | 'tea' | 'nod' | 'watch' | 'cat';
 export type HeckleId = 'tomato' | 'sign' | 'pigeon' | 'baby' | 'band' | 'liar' | 'kid' | 'rain';
 export type SlipAct = 'laugh' | 'polite' | 'bold';
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';

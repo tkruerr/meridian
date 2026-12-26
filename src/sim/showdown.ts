@@ -12,7 +12,7 @@ import { addRelation, addThreat, linked, relation } from './diplomacy';
 import { quiet } from './pace';
 import { addStab } from './realm';
 import { atWar, enemiesOf, hasTruce, nearness } from './state';
-import type { GameState, Showdown, ShowdownStake } from './types';
+import type { GameState, Showdown, ShowdownStake, TellId } from './types';
 
 export const SD_FIRST = 240, SD_GAP = 330, SD_SPREAD = 300, SD_DAYS = 30, SD_ROUNDS = 3;
 export const SD_COST = [8, 18, 32]; // Tage Einkommen je Erhöhung
@@ -43,6 +43,15 @@ export function sdSeen(s: GameState, d: Showdown): [number, number] {
 }
 /** Zieht der Rivale nach der letzten Runde in den Krieg? */
 export const sdFights = (s: GameState, d: Showdown): boolean => d.nerve > 0 && power(s, d.foe) > 0.6 * power(s, s.player) && !hasTruce(s, d.foe, s.player);
+/** Verräterische Kleinigkeiten auf dem Bildschirm: die ersten vier wirken nervös, die anderen vier ruhig. */
+export const TELLS: readonly TellId[] = ['sweat', 'gas', 'glass', 'notes', 'tea', 'nod', 'watch', 'cat'], TELL_TRUE = 0.8;
+export const tellCalm = (x: TellId): boolean => TELLS.indexOf(x) >= 4;
+/** Ab der zweiten Runde verrät sich der Rivale, in vier von fünf Fällen ehrlich; sonst spielt er Theater. */
+export function sdTell(s: GameState, d: Showdown): TellId | null {
+  if (!d.round) return null;
+  const honest = mix(d.since * 13 + d.round, d.foe + 41) < TELL_TRUE, calm = sdFights(s, d) === honest;
+  return TELLS[(calm ? 4 : 0) + ((Math.floor(mix(d.since, d.foe * 7 + 3) * 4) + d.round) % 4)];
+}
 /** Einen Kompromiss lehnt nur ab, wer sich sicher fühlt. */
 export const sdDealOk = (s: GameState, d: Showdown): boolean => d.round > 0 && sdChance(s, d) > 0.22;
 
