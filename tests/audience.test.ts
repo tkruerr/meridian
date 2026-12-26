@@ -1,10 +1,11 @@
 import { expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, GUEST_BACK, GUEST_DAYS, GUEST_FIRST, GUEST_IDS, GUESTS, guestStep, loadGame, saveGame, tick, type Command } from '../src/sim';
+import { applyCommand, createGame, GUEST_BACK, GUEST_DAYS, GUEST_FIRST, GUEST_IDS, GUESTS, guestGood, guestStep, loadGame, saveGame, tick, type Command } from '../src/sim';
 import { topicArt } from '../src/ui/art';
 import { GUEST_LOOK, guestFilm, type Studio } from '../src/ui/films';
 import { declareWar } from '../src/sim/actions';
+import { GIFT_ART, giftsOf } from '../src/ui/gifts';
 import { voicesOf } from '../src/sim/units';
 import { initI18n } from '../src/ui/i18n';
 import { deGuest, enGuest } from '../src/ui/i18n-guest';
@@ -59,7 +60,7 @@ it('Jeder Besuch läuft als Szene, mit Text und Bild in beiden Sprachen', () => 
       s.exile = GUESTS[id].exile ? { from: 0, base: 5, support: 50, arms: 0, next: 0 } : undefined; s.countries[s.player].treasury = 5000; s.guest = { id, name: 'Falk', back, until: s.day + 9 };
       const f = guestFilm(o, true); let n = 0;
       for (let b = f.next(); b; b = f.next()) { n++; for (const x of [b.text, b.title, b.hint?.text, ...(b.picks ?? []).flatMap((q) => [q.label, q.sub])]) if (x) expect(x).not.toMatch(/gu_|\{\{|NaN|undefined/); b.picks?.[pick].go(); }
-      expect(n).toBe(back === undefined ? 4 : 3); expect(s.guest).toBeUndefined();
+      expect(n).toBe(back === undefined || guestGood(id, back) ? 4 : 3); expect(s.guest).toBeUndefined();
     }
   }
 });
@@ -83,4 +84,15 @@ it('Gäste heißen nie wie die Sprecher der vier Kräfte', () => {
     expect(new Set(v).size).toBe(4);
     for (let i = 0; i < 12; i++) { delete s.guest; delete s.asked; s.guests = { next: 0, seen: [], due: [] }; s.day = 40 + i * 7; guestStep(s); expect(v).not.toContain(s.guest!.name); }
   }
+});
+it('Wer zufrieden wiederkommt, lässt ein Andenken da', () => {
+  for (const id of GUEST_IDS) expect([id, typeof GIFT_ART[id], `gu_g_${id}` in deGuest, `gu_g_${id}` in enGuest]).toEqual([id, 'function', true, true]);
+  const { s } = game();
+  s.guests = { next: 9999, seen: [], due: [], met: [{ id: 'baker', name: 'A', pick: 0, done: true }, { id: 'rich', name: 'B', pick: 0, done: true }, { id: 'cook', name: 'C', pick: 2, done: true }, { id: 'teacher', name: 'D', pick: 1, done: true }, { id: 'nurse', name: 'E', pick: 0 }] };
+  expect(giftsOf(s)).toEqual(['teacher', 'baker']); // Bestechung, ein Nein und wer noch nicht zurück war, zählen nicht
+});
+it('Ist es sonst wochenlang still, kommt der nächste Gast früher', () => {
+  const { s } = game(); s.day = 18; guestStep(s); delete s.guest;
+  s.day = 40; guestStep(s); expect(s.guest).toBeUndefined();
+  s.day = 41; guestStep(s); expect(s.guest).toBeDefined();
 });

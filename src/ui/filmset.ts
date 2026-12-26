@@ -5,6 +5,8 @@
 import { at, blob, hash, limb, parliament, person, poly, Scene, soldier, tank, type Ctx, type SceneKind } from '../render/scenes';
 import { FLAG_H, FLAG_SHEET, FLAG_W, flagPlace } from './flags';
 import { topicArt } from './art';
+import { drawGifts, showGift } from './gifts';
+import type { GuestId } from '../sim';
 import { drawBust } from './portrait';
 
 export const FW = 1000, FH = 560;
@@ -32,7 +34,7 @@ export type Shot =
   | { k: 'ramp'; own: Land; foe: Land }
   | { k: 'topic'; kind: string }
   | { k: 'newyear'; own: Land }
-  | { k: 'visit'; own: Land; face: Face; kind: string; mood: number }
+  | { k: 'visit'; own: Land; face?: Face; kind: string; mood: number; gifts?: readonly GuestId[]; put?: GuestId }
   | { k: 'council'; yes: number; labels: readonly [string, string] };
 /** t: Sekunden seit dem Schnitt, b: seit dem letzten Text in derselben Kulisse. */
 export interface Take { t: number; b: number; talk: boolean; w: number; h: number; k: number; still: boolean }
@@ -554,9 +556,9 @@ export class FilmSet {
     });
     standard(c, s.own, 214, 150, 250, t);
     const w = (t + 0.4) % 3.9, speak = talk ? Math.max(0, Math.sin(t * 15) * 0.5 + Math.sin(t * 9.3) * 0.5 + 0.15) : 0, step = 1 - span(t, 0, 0.9);
-    at(c, 596 - 42 * 3.5 + step * 260 + Math.sin(t * 0.6) * 3, 128 + Math.sin(t * 1.4) * 1.6 + Math.abs(Math.sin(t * 9)) * 7 * step, 3.5, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood: s.mood, talk: speak, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 }));
+    const who = s.face; if (who) at(c, 596 - 42 * 3.5 + step * 260 + Math.sin(t * 0.6) * 3, 128 + Math.sin(t * 1.4) * 1.6 + Math.abs(Math.sin(t * 9)) * 7 * step, 3.5, () => drawBust(c, who.name, who.trait, who.level, { mood: s.mood, talk: speak, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 }));
     // Worum es geht: ein Bild wie eine Denkblase
-    const a = topicArt(s.kind), z = span(t, 0.7, 1.3);
+    const a = s.put ? null : topicArt(s.kind), z = span(t, 0.7, 1.3);
     if (a && z > 0) {
       c.save(); c.translate(394, 214 + Math.sin(t * 1.1) * 4); c.scale(z * 0.94, z * 0.94); c.fillStyle = IVORY; for (const [x, y, r] of [[96, 84, 11], [120, 104, 6]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
       c.beginPath(); c.roundRect(-104, -72, 208, 144, 26); c.fill(); c.beginPath(); c.roundRect(-97, -65, 194, 130, 20); c.clip(); c.scale(1.55, 1.55); c.translate(-a.w / 2, -a.h / 2); a.draw(c); c.restore();
@@ -565,6 +567,8 @@ export class FilmSet {
     c.fillStyle = grad(c, 408, 560, '#5b3622', '#24140f'); c.fillRect(0, 416, FW, 150); c.fillStyle = '#8a5a35'; c.fillRect(0, 408, FW, 10);
     c.fillStyle = IVORY; poly(c, 430, 440, 548, 440, 566, 476, 420, 476); c.strokeStyle = 'rgba(12,20,35,.35)'; for (let i = 0; i < 3; i++) limb(c, 2, 442, 450 + i * 8, 540 + i * 4, 450 + i * 8);
     blob(c, '#ffe0a0', 316, 386, 120, 0.4); c.strokeStyle = GOLD; limb(c, 5, 316, 440, 316, 392); c.fillStyle = GOLD; c.beginPath(); c.ellipse(316, 442, 26, 6, 0, 0, 7); c.fill(); c.fillStyle = '#2f6b57'; poly(c, 288, 392, 344, 392, 332, 364, 300, 364);
+    if (s.gifts) drawGifts(c, s.gifts);
+    if (s.put) showGift(c, s.put, span(t, 0.5, 1.1));
   }
 
   /** Weltrat: Im Halbrund leuchtet Platz für Platz auf, vorn zählt die Tafel mit. yes: Anteil der Ja-Stimmen, 0..1. */

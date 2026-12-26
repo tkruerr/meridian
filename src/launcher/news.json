@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-andenken",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Andenken auf deinem Schreibtisch",
+      "en": "Keepsakes on your desk"
+    },
+    "text": {
+      "de": "Wem du geholfen hast, der bringt beim Wiedersehen etwas mit: einen Brotkorb, eine Fahrradklingel, eine Quietscheente. 29 Andenken gibt es, die neuesten stehen in jeder Sprechstunde auf deinem Schreibtisch. Und wenn wochenlang nichts passiert, klopft früher jemand an.",
+      "en": "People you have helped bring something when they come back: a bread basket, a bicycle bell, a rubber duck. There are 29 keepsakes, and the newest ones stand on your desk whenever someone visits. And when nothing happens for weeks, someone knocks sooner."
+    }
+  },
+  {
     "id": "2026-12-26-feldpost",
     "date": "2026-12-26",
     "image": "winter",
