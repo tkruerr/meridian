@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, loadGame, mineBlock, mineCost, mineRemedy, saveGame, shortages, surplus, tick, type GameState } from '../src/sim';
-import { MINE_MAX } from '../src/sim/mine';
+import { MINE_EVERY, MINE_MAX, mineStep } from '../src/sim/mine';
 import { deputyStep } from '../src/sim/deputy';
 import { updateStats } from '../src/sim/state';
 
@@ -64,4 +64,15 @@ it('Der Wirtschaftsminister baut aus, wenn niemand verkauft', () => {
   deputyStep(s);
   expect(s.deputy!.log.some((l) => l.act === 'mine')).toBe(true);
   expect(surplus(s, p, 2)).toBe(0);
+});
+it('Wird Eisen weltweit knapp, erschließen andere Länder mehr, aber nie beim Spieler und nur bis zur Grenze', () => {
+  const { s, p } = start(0), count = () => s.deposits!.filter(([r]) => r === 2).length, mine = s.deposits!.filter(([, c]) => s.owner[c] === p).length, before = count();
+  const drain = () => { for (const c of s.countries) if (c.id !== p) s.stats[c.id].dem![2] = 99; };
+  s.day = MINE_EVERY + 20; drain(); mineStep(s);
+  expect(count()).toBe(before + 1);
+  for (let i = 0; i < 200; i++) { drain(); mineStep(s); }
+  const per = new Map<number, number>();
+  for (const [r, c] of s.deposits!) if (r === 2) per.set(c, (per.get(c) ?? 0) + 1);
+  expect(Math.max(...per.values())).toBe(MINE_MAX);
+  expect(s.deposits!.filter(([, c]) => s.owner[c] === p).length).toBe(mine);
 });
