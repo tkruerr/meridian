@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-schulklasse",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Eine Schulklasse kommt zu Besuch und stellt Fragen",
+      "en": "A school class comes to visit and asks questions"
+    },
+    "text": {
+      "de": "Erkennst du Flaggen, Umrisse und Hauptstädte? Die Fragen passen immer zu der Welt, wie sie in deinem Spiel gerade aussieht. Wer vier richtige Antworten hat, bekommt ein selbst gemaltes Bild.",
+      "en": "Can you recognise flags, outlines and capitals? The questions always match the world as it looks in your game right now. Get all four right and the children paint you a picture."
+    }
+  },
+  {
     "id": "2026-12-26-flucht",
     "date": "2026-12-26",
     "image": "defeat",
