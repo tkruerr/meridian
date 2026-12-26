@@ -247,6 +247,6 @@ const CARD_TOPIC: Record<string, string> = {
   captive: 'captive', stray: 'hearts', space: 'space', polar: 'polar', bubble: 'bubble', road: 'road', golden: 'golden', peril: 'defend', loom: 'defend', demand: 'threat', plot: 'threat', wedge: 'peace', mediate: 'peace', aftermath: 'land', capture: 'land', lost: 'losing', clash: 'war', showdown: 'friends', call: 'men', mole: 'spy', year: 'state', career: 'army',
   ...Object.fromEntries('tvduel lander cogs glyph veil coin sweep quest lamp sock dog boat train crane balloon photo crest museum shred coon town lion rat fake band blaze outage feast kick cipher convoy bike morse seek dud snowball praline penpal heist pancake junction fair cave cargo soda gourd egg curl span still floe four quiz raft photo mate forge ferry'.split(' ').map((x) => [x, 'play'])),
 };
-/** Hilfethema einer Karte als Nummer, -1: keines. */
-export const cardTopic = (id: string): number => { const [a, b] = id.split(':'), x = CARD_TOPIC[`${a}:${b}`] ?? CARD_TOPIC[a]; return x ? helpIndex(x) : -1; };
+/** Hilfethema einer Karte als Nummer, -1: keines. play: Die Karte beginnt ein Abenteuer, neue Abenteuer brauchen so keinen eigenen Eintrag. */
+export const cardTopic = (id: string, play = false): number => { const [a, b] = id.split(':'), x = CARD_TOPIC[`${a}:${b}`] ?? CARD_TOPIC[a] ?? (play ? 'play' : ''); return x ? helpIndex(x) : -1; };
 export const CARD_TOPICS = Object.values(CARD_TOPIC);

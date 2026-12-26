@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { COACH_STEPS, COACH_WAYS, coachDrift, coachNext, coachSkip, type CoachView } from '../src/ui/coach';
 import { topicArt } from '../src/ui/art';
-import { HELP, CARD_TOPICS, findHelp, forTouch, helpIndex, linkTerms, TERMS, WIN_TOPIC } from '../src/ui/help';
+import { HELP, CARD_TOPICS, cardTopic, findHelp, forTouch, helpIndex, linkTerms, TERMS, WIN_TOPIC } from '../src/ui/help';
 import { initI18n, setLang, t } from '../src/ui/i18n';
 import { deHelp, enHelp } from '../src/ui/i18n-help';
 import { PAGE_WIN } from '../src/ui/pages';
@@ -29,6 +29,9 @@ describe('Spielhilfe', () => {
   });
   it('kennt das Thema jeder Karte', () => {
     for (const x of CARD_TOPICS) expect(helpIndex(x), x).toBeGreaterThanOrEqual(0);
+    expect(cardTopic('neuesAbenteuer', true)).toBe(helpIndex('play')); // auch ohne eigenen Eintrag
+    expect(cardTopic('unbekannt')).toBe(-1);
+    expect(cardTopic('need', true)).toBe(helpIndex('losing'));
   });
   it('spricht am Handy vom Tippen', () => {
     expect(forTouch('Klick ruhig auf etwas')).toBe('Tipp ruhig auf etwas');

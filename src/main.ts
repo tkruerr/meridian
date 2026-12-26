@@ -2374,7 +2374,7 @@ function cardPile(): { card: string; strip: string } {
   const list = waiting.slice(0, max).map((c) => `<button data-card="${esc(c.id)}">${icon('Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
   const slow = open && !own && slowOn && speed > 1 && deck.slow(now) ? `<p>${icon('Hourglass')}${esc(t('cardSlow'))}</p>` : '';
   const head = list ? `<b>${esc(t(open ? 'cardAlso' : 'cardWaits'))}${waiting.length > max ? ` <small>${esc(t('cardMore', { n: waiting.length - max }))}</small>` : ''}</b>` : '';
-  const later = open && !own ? `<button class="link" data-a="cardLater">${esc(t('cardLater'))}</button>` : '', topic = open ? cardTopic(open.id) : -1;
+  const later = open && !own ? `<button class="link" data-a="cardLater">${esc(t('cardLater'))}</button>` : '', topic = open ? cardTopic(open.id, open.id in PLAY) : -1;
   const ask = topic >= 0 ? `<button class="link ask" data-a="help" data-v="${topic}">${icon('CircleQuestionMark')}${esc(t('cardHelp'))}</button>` : '';
   return { card, strip: head || slow || later || ask ? `<div class="pile">${slow}<div>${head}<span class="grow"></span>${ask}${later}</div>${list}</div>` : '' };
 }
