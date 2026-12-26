@@ -1101,3 +1101,6 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 
 /* Handy: Wer Armeen führt, braucht die Befehlsknöpfe sofort. Die Warteliste zeigt nur ihre Zeile, das Truppenbild wird flacher */
 @media (max-width:640px){.right:has(.side .troops) .pile:not(.offer+.pile):has(>button)>div{display:none}.right:has(.side .troops) .pile:has(>button){padding:4px 8px 6px}.right:has(.side .troops) .pile>button{margin-top:2px}.side .troops{margin:4px 0 6px}.side .troops .art{height:42px}}
+
+/* Handy im Querformat: Meldung als eine Zeile, die Warteliste ohne Überschrift, damit die Karte zu sehen bleibt */
+@media (max-height:500px) and (min-width:641px){.bulletin{height:54px}.bulletin>button{top:8px}.bulletin>.more:not([hidden]){right:48px;padding:4px 8px}.bulletin>div{flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;padding:0 56px 0 12px;background:linear-gradient(90deg,rgba(6,13,25,.94),rgba(6,13,25,.6))}.bulletin:has(>.more:not([hidden]))>div{padding-right:138px}.bulletin p{display:none}.bulletin h2{font-size:18px;line-height:1.15;max-width:none}.bulletin .flags{flex:none}.pile:not(.offer+.pile):has(>button)>div{display:none}.pile:not(.offer+.pile):has(>button){padding:4px 8px 6px}.pile:not(.offer+.pile)>button{margin-top:2px}}
