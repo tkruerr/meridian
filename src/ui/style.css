@@ -1210,3 +1210,6 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 @media (max-width:640px){#ui:has(.saves) .right{visibility:hidden}} /* sonst schaut die Lage unter der Tafel hervor */
 .cabinet .aims button>span:not(.portrait){min-width:0;flex:1}.cabinet .fx{white-space:normal}
 .offer.dilemma>.link[data-a="pick"]{align-self:flex-start;justify-content:flex-start;text-align:left;padding-left:0;padding-right:0}
+.winbody p+.cold{margin-top:12px}
+.raise.lands b{white-space:normal;line-height:1.12;text-wrap:balance;max-height:2.3em}
+.raise.lands .flag{top:5px}
