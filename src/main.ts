@@ -464,7 +464,7 @@ function closeHelp() {
 }
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-26zzzn';
+const NEWS_ID = '2026-12-26zzzo';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -852,6 +852,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'boat': key = 'ev_bot_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' && e.n ? 'good' : ''; break;
       case 'cogs': key = 'ev_cog_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); keys = { x: 'tech_' + e.tech }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'flee': key = 'ev_flee_' + (e.n ? 'ok' : 'cart'); cls = 'good'; break;
+      case 'album': key = 'ev_album'; gold = e.gold; cls = 'good'; break;
       case 'soda': key = 'ev_soda_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'gourd': key = 'ev_gourd_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'egg': key = 'ev_egg_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
@@ -1120,6 +1121,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'boat': return e.how === 'start' ? 'alarm' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'cogs': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'flee': return e.n > 1 ? 'triumph' : null;
+    case 'album': return 'triumph';
     case 'soda': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'gourd': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'egg': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;

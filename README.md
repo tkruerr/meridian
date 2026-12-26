@@ -220,6 +220,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Länderspiel:** Etwa einmal im Jahr lädt im Frieden ein Nachbar zum Freundschaftsspiel ein. Im Elfmeterschießen schießt und hältst du abwechselnd, drei Runden lang und bei Gleichstand bis zu zwei weitere. Wohin Torwart und Schütze schauen, stimmt meistens. Ein Sieg bringt 3 Stabilität und Zuspruch im Volk, und das Verhältnis zum Gegner wird in jedem Fall besser.
 
+**Jahreszeiten-Album:** Eisstockschießen, Ostereier, Limonadenstand und Kürbisfest kleben je ein Bild ins Album (`src/sim/album.ts`), egal wie gut es lief. Alle vier innerhalb von 400 Tagen bringen 5 Stabilität und acht Tageseinkommen, danach beginnt ein neues Album.
+
 **Limonadenstand:** Einmal im Jahr zwischen 15. Juni und Ende August (`src/sim/soda.ts`), nur im Frieden. Vier Sorten liegen in Schichten in vier Gläsern, zwei sind leer. Umgegossen wird auf dieselbe Sorte oder ins leere Glas, bis jedes Glas sortenrein ist. Jede Mischung ist vorab gelöst (7 bis 11 Züge). Bis zwei Züge über dem kürzesten Weg gibt es 3 Stabilität, bis fünf 2, sonst 1. Wer von vorn anfängt, bekommt höchstens 2.
 
 **Kürbisfest:** Einmal im Jahr zwischen 20. September und 5. November (`src/sim/gourd.ts`), nur im Frieden. Sechs Kürbisse, höchstens sieben Vergleiche auf der Balkenwaage, dann vergibt der Spieler Gold und Silber. Die Größe sagt nichts über das Gewicht. Als Turnier gewogen reichen sieben Vergleiche immer. Beide richtig gibt 3 Stabilität, nur Gold 2, sonst 1.

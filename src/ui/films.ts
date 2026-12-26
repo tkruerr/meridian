@@ -85,6 +85,7 @@ import { GOURD_N, GOURD_STAB, GOURD_TRIES, gourdGrade, gourdHeavy, gourdOpen, go
 import { gourdSpot, type GourdShot } from './gourd';
 import { SODA_FILL, SODA_GLASS, SODA_STAB, sodaDone, sodaFlow, sodaGrade, sodaNow, sodaOpen, sodaStart } from '../sim/soda';
 import { sodaSpot, type SodaShot } from './soda';
+import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
 import { CURL_SLIDE, curlSpot, type CurlShot } from './curl';
 import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, type FleeAct } from '../sim/flee';
 import { fleeSpot } from './flee';
@@ -1138,6 +1139,12 @@ export const coupFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   yield* coupEnd(o, how === 'deal' ? 'deal' : lost ? 'lost' : 'won');
 })(), true);
 
+// ---------- Jahreszeiten-Album ----------
+/** Nach jedem Jahreszeitenspiel: Das neue Bild wird eingeklebt. Beim Üben fehlt `win`, dort gibt es kein Album. */
+function* albumBeat(o: Studio, id: AlbumId): Script {
+  const s = o.s(), full = albumFull(s), have = full ? [...ALBUM_IDS] : albumHave(s); if (!o.win || !have.includes(id)) return;
+  yield { shot: { k: 'album', have, fresh: id, full, own: land(s, s.player), foe: land(s, s.stats[s.player].neighbors[0] ?? s.player) }, chap: t('ja_place', { date: o.date() }), text: full ? t('ja_full', { a: ALBUM_STAB }) : t(have.length === 1 ? 'ja_first' : have.length === 3 ? 'ja_three' : 'ja_two', { d: Math.round(ALBUM_DAYS / 30) }), sound: full ? 'triumph' : 'flash' };
+}
 // ---------- Limonadenstand ----------
 export const sodaFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.soda; if (!x || !sodaOpen(s)) return;
@@ -1159,6 +1166,7 @@ export const sodaFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (s.soda === x || !x.log.length) return; const ok = sodaDone(sodaNow(x.seed, x.log)), n = ok ? sodaGrade(x.log.length, best, !!x.again) : 1;
   yield { shot: shot('bar', { pour: true, sure: ok }), chap, text: t(ok ? 'ls_all' : 'ls_kids'), sound: 'cheer', ms: 3800 };
   yield { shot: shot('end', { n }), chap, title: t(ok ? 'ls_sum' : 'ls_t', { n: x.log.length }), text: t('ls_r' + n, { a: SODA_STAB[n] }), hint: { face: '', text: t('ls_best', { b: best }) }, sound: n > 1 ? 'triumph' : 'cheer' };
+  yield* albumBeat(o, 'soda');
 })(), true);
 
 // ---------- Kürbisfest ----------
@@ -1186,6 +1194,7 @@ export const gourdFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   const n = gourdGrade(x.seed, gold, silver), [g1, g2] = gourdTop(x.seed); o.run({ t: 'gourd', act: 'prize', a: gold, b: silver });
   yield { shot: shot('scale', { show: true, gold, silver }), chap, text: t('ku_show', { a: g1 + 1, b: g2 + 1 }), sound: n > 1 ? 'cheer' : 'note1', ms: 5200 };
   yield { shot: shot('end', { n }), chap, title: t('ku_sum' + n), text: t('ku_r' + n, { a: GOURD_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield* albumBeat(o, 'gourd');
 })(), true);
 
 // ---------- Ostereier suchen ----------
@@ -1208,6 +1217,7 @@ export const eggFilm = (o: Studio, fresh: boolean): Film => reel((function* (): 
   if (s.egg === x) return; const miss = eggMiss(x.seed, x.tried), n = eggGrade(miss), all = !eggLeft(x.seed, x.tried).length; if (!all && miss < EGG_MISS) return;
   yield { shot: shot('hunt', { fresh: true }), chap, text: t(all ? 'os_all' : 'os_kids'), sound: 'cheer', ms: 3600 };
   yield { shot: shot('end', { n }), chap, title: t('os_sum'), text: t('os_r' + n, { a: EGG_STAB[n] }), hint: { face: '', text: t(miss === 1 ? 'os_miss1' : 'os_miss', { n: miss }) }, sound: n > 1 ? 'triumph' : 'cheer' };
+  yield* albumBeat(o, 'egg');
 })(), true);
 
 // ---------- Eisstockschießen ----------
@@ -1235,6 +1245,7 @@ export const curlFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (s.curl === x || x.rounds.length < CURL_ROUNDS || x.rounds[CURL_ROUNDS - 1].length < CURL_STONES * 2) return;
   const [me, he] = curlSum(x.seed, x.rounds), n = me > he ? 3 : me === he ? 2 : 1;
   yield { shot: shot('end', { n }), chap, title: t('ei_sum', { a: me, b: he }), text: t('ei_r' + n, { c, n: f.name, a: CURL_STAB[n] }), sound: n > 2 ? 'triumph' : 'cheer' };
+  yield* albumBeat(o, 'curl');
 })(), true);
 
 // ---------- Brückenbau ----------
