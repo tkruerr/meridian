@@ -91,6 +91,7 @@ export * from './sock';
 export * from './lamp';
 export * from './quest';
 export * from './sweep';
+export * from './coin';
 export * from './cogs';
 export * from './summit';
 export * from './vassal';

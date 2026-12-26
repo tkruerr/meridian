@@ -8,6 +8,7 @@ import { sock } from './sock';
 import { tower } from './lamp';
 import { chest } from './quest';
 import { sweeper } from './sweep';
+import { coin } from './coin';
 import { t } from './i18n';
 import { box, ease, glow, line, oval } from './slips';
 import type { WinCtx } from './windows';
@@ -25,6 +26,7 @@ const ART: Record<KeepId, (c: Ctx) => void> = {
   boat: (c) => { c.fillStyle = '#5a98a8'; c.beginPath(); c.ellipse(0, -5, 29, 6, 0, 0, 7); c.fill(); c.fillStyle = '#f0702a'; c.beginPath(); c.moveTo(-27, -24); c.lineTo(29, -26); c.quadraticCurveTo(26, -6, 16, -5); c.lineTo(-20, -5); c.quadraticCurveTo(-27, -10, -27, -24); c.fill(); box(c, IVORY, -27, -26, 55, 4, 2); c.strokeStyle = RED; c.lineWidth = 7; c.beginPath(); c.arc(-1, -40, 11, 0, 7); c.stroke(); c.strokeStyle = '#fff'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(-1, -40, 11, i * 1.571, i * 1.571 + 0.6); c.stroke(); } },
   shred: (c) => { box(c, WOOD, -15, -6, 30, 6, 2); line(c, STEEL, 3, 0, -6, 0, -24); c.save(); c.translate(0, -32); c.rotate(-0.18); oval(c, IVORY, 0, 0, 27, 8); poly(c, RED, -24, 0, -31, -18, -20, -17, -14, -4); poly(c, RED, -6, 2, 10, 2, 2, 17, -11, 17); poly(c, '#9fd4ee', 13, -7, 23, -4, 14, -2); c.restore(); },
   cogs: (c) => { box(c, WOOD, -18, -7, 36, 7, 2); box(c, STEEL, -2.5, -14, 5, 9, 0); c.fillStyle = GOLD; c.beginPath(); for (let i = 0; i < 40; i++) { const a = i * 0.157, r = i % 4 < 2 ? 25 : 19; c.lineTo(r * Math.cos(a), -34 + r * Math.sin(a)); } c.fill(); oval(c, '#c98f24', 0, -34, 13); oval(c, GOLD, 0, -34, 10); oval(c, INK, 0, -34, 4); },
+  coin: (c) => { box(c, WOOD, -24, -6, 48, 6, 2); box(c, '#d8a640', -2, -44, 4, 38, 1); line(c, '#f0c768', 3.5, -20, -46, 20, -38); for (const [x, y] of [[-20, -46], [20, -38]]) { line(c, '#c9b98a', 1.4, x, y, x - 8, y + 18); line(c, '#c9b98a', 1.4, x, y, x + 8, y + 18); oval(c, '#f0c768', x, y + 19, 10, 2.6); } oval(c, '#d8a640', 0, -45, 4); coin(c, 20, -25, 0.26, 'crown'); },
   sweep: (c) => { box(c, WOOD, -26, -6, 52, 6, 2); sweeper(c, -4, -7, 0.72, 0); },
   quest: (c) => chest(c, 0, 0, 0.78, 0.8),
   lamp: (c) => { oval(c, '#7a8698', 0, -4, 22, 7); tower(c, 0, -34, 32, 0.78); },
