@@ -20,6 +20,7 @@ import { fallenBlock, fallenOpen, loreChoices, loreDue, raiseCost } from './lege
 import { openingDue, pushCost, raceRival } from './race';
 import { bestSpend, buyRemedy, calmRemedy, purseRemedy } from './remedy';
 import { launchRisk, spaceCost, spaceOpen } from './space';
+import { mateDue } from './mate';
 import { shortArmies } from './muster';
 import { enemiesOf } from './state';
 import { canResearch } from './tech';
@@ -57,6 +58,8 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (affairOpen(s)) yield ['affair', [['back', { t: 'affair', act: 'back' }]]];
     if (mottoOpen(s)) { const low = (s.countries[s.player].stab ?? 60) < 55; yield ['motto', (low ? (['unity', 'work'] as const) : (['work', 'mind'] as const)).map((id): Pick => [id, { t: 'motto', id }])]; }
     if (afterOpen(s)) yield ['after', [...when(!afterBlock(s, 'memorial') && has(s, afterCost(s, 'memorial')), 'memorial', { t: 'aftermath', id: 'memorial' }), ['home', { t: 'aftermath', id: 'home' }]]];
+  } else if (area === 'abroad') {
+    if (mateDue(s)) yield ['mate', when(has(s, s.mate!.due!.gold), 'pay', { t: 'mate', act: 'pay' })];
   } else if (area === 'army') {
     const a = promotion(s), l = loreDue(s), c = captiveOpen(s);
     if (a) yield ['promote', talentChoices(a).slice(0, 1).map((pick): Pick => ['done', { t: 'promote', id: a.id, pick }])];

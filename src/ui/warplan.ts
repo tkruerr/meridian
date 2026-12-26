@@ -2,6 +2,7 @@
 
 import { canDeclareWar, loosest, prepBlock, prepCost, prepSus, PREP_IDS, PREPS, SCHEME_EDGE, SCHEME_FIGHT, SCHEME_OPEN, schemeBlock, schemeMassed, type PrepId } from '../sim';
 import { t } from './i18n';
+import { mateHtml } from './mate';
 import { fitting, targetRow } from './targets';
 import { planMap } from './planmap';
 import { cityName, signed, type WinCtx } from './windows';
@@ -25,16 +26,16 @@ export function schemeHtml(c: WinCtx): string {
   }
   const n = { c: c.name(x.foe) }, v = Math.round(x.sus), head = `${plan(c, x.foe)}<h3>${esc(t('wp_vs', n))}</h3>`;
   const have = x.done.filter((id) => !(id === 'ruse' && x.out)).map((id) => `<li>${c.icon(ICON[id])}<span class="grow">${esc(id === 'isolate' && x.bought !== undefined ? t('wp_isolated', { c: c.name(x.bought) }) : gain(c, id))}</span></li>`).join('');
-  if (x.hit) return `<section class="cold waraim">${head}<p>${esc(t('wp_hit', { date: c.fdate(x.hit) }))}</p><ul class="rows">${have}</ul></section>`;
+  if (x.hit) return `<section class="cold waraim">${head}<p>${esc(t('wp_hit', { date: c.fdate(x.hit) }))}</p><ul class="rows">${have}</ul>${mateHtml(c)}</section>`;
   const steps = PREP_IDS.filter((id) => !x.done.includes(id) && x.doing?.id !== id && prepBlock(s, id) !== 'out').map((id) => {
     const no = prepBlock(s, id), sus = Math.round(prepSus(s, id));
     const sub = no && no !== 'busy' && no !== 'gold' ? t('wp_no_' + no) : `${gain(c, id)} ${t(x.out ? 'wp_cost_out' : 'wp_cost', { d: PREPS[id].days, v: c.fmt(prepCost(s, id)), s: signed(sus) })}`;
     return `<button data-cmd="${esc(JSON.stringify({ t: 'prep', id }))}" ${no ? 'disabled' : ''}>${c.icon(ICON[id])}<span>${esc(t('wp_' + id))}<small>${esc(sub)}</small></span></button>`;
   }).join('');
-  const war = x.done.length && canDeclareWar(s, s.player, x.foe) ? `<button class="war" data-a="war" data-v="${x.foe}">${c.icon('Swords')}<span>${esc(t('declare'))}<small>${esc(t('wp_war_s', { n: x.done.length }))}</small></span></button>` : '';
+  const war = (x.done.length || s.mate) && canDeclareWar(s, s.player, x.foe) ? `<button class="war" data-a="war" data-v="${x.foe}">${c.icon('Swords')}<span>${esc(t('declare'))}<small>${esc(s.mate ? t('mt_war', { c: c.name(s.mate.c), n: x.done.length }) : t('wp_war_s', { n: x.done.length }))}</small></span></button>` : '';
   const meter = x.out ? `<p class="bad">${esc(t('wp_out', n))}</p>` : `<div class="heat" role="meter" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(t('wp_sus'))}"><i style="left:${v}%"></i></div><div class="heatends"><span>${esc(t('wp_sus'))} ${v} %</span><span>${esc(t('wp_edge', { n: SCHEME_EDGE }))}</span></div>${schemeMassed(s) ? `<p class="bad">${esc(t('wp_mass'))}</p>` : ''}`;
   const now = x.doing ? t('wp_doing', { what: t('wp_' + x.doing.id), date: c.fdate(x.doing.until) }) : t(x.done.length ? 'wp_ready' : 'wp_pick', { date: c.fdate(x.since + SCHEME_OPEN), d: SCHEME_FIGHT });
-  return `<section class="cold waraim">${head}${meter}<p>${esc(now)}</p>${have ? `<ul class="rows">${have}</ul>` : ''}<div class="aims">${war}${steps}<button data-cmd="${esc(JSON.stringify({ t: 'prep', id: 'drop' }))}">${c.icon('X')}<span>${esc(t('wp_drop'))}<small>${esc(t('wp_drop_s'))}</small></span></button></div></section>`;
+  return `<section class="cold waraim">${head}${meter}<p>${esc(now)}</p>${have ? `<ul class="rows">${have}</ul>` : ''}<div class="aims">${war}${steps}<button data-cmd="${esc(JSON.stringify({ t: 'prep', id: 'drop' }))}">${c.icon('X')}<span>${esc(t('wp_drop'))}<small>${esc(t('wp_drop_s'))}</small></span></button></div>${mateHtml(c)}</section>`;
 }
 export function schemeSituation(c: WinCtx): { cls: string; text: string; w: 'military'; pg: 'plans' }[] {
   const x = c.s.scheme;
