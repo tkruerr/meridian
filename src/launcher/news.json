@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-geleitzug",
+    "date": "2026-12-26",
+    "image": "sea",
+    "title": {
+      "de": "Drei Frachter im Nebel, fünf Salven",
+      "en": "Three freighters in the fog, five salvos"
+    },
+    "text": {
+      "de": "Im Krieg jagst du feindliche Geleitzüge jetzt selbst: Drei Schiffe fahren versteckt hintereinander, und du wählst Feld für Feld, wohin geschossen wird. Funk und Fischer geben Hinweise, aber nicht jeder stimmt.",
+      "en": "In wartime you now hunt enemy convoys yourself: three ships sail hidden in a row, and you pick field by field where to shoot. Radio and fishermen give hints, but not every one is right."
+    }
+  },
+  {
     "id": "2026-12-26-schneebruecke",
     "date": "2026-12-26",
     "image": "ice",

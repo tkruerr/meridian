@@ -32,6 +32,7 @@ import { OMEN_ICON, omenGoal } from './year';
 import { lineupOf, MOLE_ICON, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
 import { BRIDGE_BEST, BRIDGE_ROWS, bridgeOpen, bridgePath } from '../sim/polar';
 import { badGap, gain } from './polar';
+import { convoyBlock, convoyPay, HUNT_COLS, HUNT_SHIPS, HUNT_SHOTS, huntFrom, huntHit, huntOpen } from '../sim/convoy';
 import { missionOdds, SAFE_NUM, SAFE_TRIES, safeGain, safeOpen, safeState, turnOpen } from '../sim/agent';
 import { spyChance } from '../sim/spy';
 import { FIX_DAYS, forgeCost, forgeOpen, forgePts, lapOpen, LAP_MAX, LAP_RISK } from '../sim';
@@ -601,6 +602,32 @@ export const bridgeFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   }
   if (steps.length < BRIDGE_ROWS) return;
   yield { shot: shot('over'), chap, title: t(miss() ? 'brg_over_t' : 'brg_best_t'), text: t(miss() ? 'brg_over' : 'brg_best', { v: BRIDGE_BEST }), sound: 'cheer' };
+})(), true);
+
+// ---------- Jagd auf den Geleitzug ----------
+export const huntFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.convoy; if (!x || !huntOpen(s)) return;
+  const c = o.name(x.foe), chap = t('hnt_place', { date: o.date() }), from = huntFrom(s), gold = x.gold, shots = [...(x.shots ?? [])], sea = Array.from({ length: 3 * HUNT_COLS }, (_, i) => huntHit(s, i)), hits = () => shots.filter((i) => sea[i]).length, on = () => s.convoy === x && huntOpen(s);
+  const shot = (what: 'aim' | 'fire' | 'end'): Shot => ({ k: 'hunt', lane: x.lane!, from, storm: x.storm!, radio: x.radio!, boat: x.boat!, shots: [...shots], what, flagOf: land(s, x.foe) }), loot = (d?: number) => { const v = (gold * hits()) / HUNT_SHIPS; return { label: t('hnt_loot'), v: Math.round((hits() / HUNT_SHIPS) * 100), text: t('hnt_gold', { v: o.fmt(v) }), delta: d }; };
+  if (!shots.length) {
+    let go = false;
+    yield { shot: shot('aim'), chap, text: t('hnt_in', { c, g: o.fmt(gold) }), sound: fresh ? 'alarm' : undefined, picks: [
+      { icon: 'Crosshair', cls: 'war', label: t('hnt_go'), sub: t('hnt_go_s', { n: HUNT_SHOTS, v: o.fmt(gold / HUNT_SHIPS) }), go: () => { go = true; } },
+      ...(convoyBlock(s, 'split') ? [] : [{ icon: 'Split', label: t('cv_split'), sub: t('cv_split_s', { v: o.fmt(convoyPay(s, 'split')) }), go: () => o.run({ t: 'convoy', act: 'split' }) }]),
+      { icon: 'X', cls: 'quiet', label: t('cv_none'), go: () => o.run({ t: 'convoy', act: 'none' }) },
+    ] };
+    if (!go) return;
+  }
+  while (on() && shots.length < HUNT_SHOTS) {
+    const left = HUNT_SHOTS - shots.length, n = hits(); let at = -1;
+    yield { shot: shot('aim'), chap: `${chap}, ${t(left === 1 ? 'hnt_left1' : 'hnt_left', { n: left })}`, text: shots.length ? t(n ? 'hnt_near' : 'hnt_cold') : t('hnt_first'), meter: loot(), hint: shots.length ? undefined : { face: castHtml('otto'), text: t('hnt_tip', { a: 'ABC'[x.radio!], b: 'ABC'[x.boat!] }) }, picks: sea.map((ship, i): Pick => { const was = shots.includes(i); return { icon: was ? (ship ? 'Flame' : 'X') : '', svg: was ? undefined : '', cls: `num${was ? (ship ? ' hit' : ' miss') : ''}`, label: was ? '' : 'ABC'[Math.floor(i / HUNT_COLS)] + ((i % HUNT_COLS) + 1), off: was || Math.floor(i / HUNT_COLS) === x.storm, go: () => { at = i; shots.push(i); o.run({ t: 'hunt', at: i }); } }; }) };
+    if (at < 0) return;
+    const ok = sea[at];
+    yield { shot: shot('fire'), chap, text: t(ok ? 'hnt_hit' + hits() : 'hnt_miss' + (shots.length % 3)), meter: loot(), sound: ok ? 'battle' : undefined, ms: ok ? 3000 : 2500 };
+  }
+  if (s.convoy === x) return;
+  const n = hits();
+  yield { shot: shot('end'), chap, title: t('hnt_end' + n), text: t(n ? 'hnt_won' : 'hnt_lost', { c, v: o.fmt((gold * n) / HUNT_SHIPS) }), sound: n === HUNT_SHIPS ? 'triumph' : n ? 'cheer' : 'loss' };
 })(), true);
 
 // ---------- Der Maulwurf ----------
