@@ -650,6 +650,7 @@ export interface GameState {
   asked?: number; // Tag der letzten Frage an den Spieler (pace.ts)
   summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number }; // Gipfeltreffen (summit.ts)
   summitNext?: number;
+  summitSeen?: number; // Tag des letzten Gipfels oder der letzten Einladung dazu (chance.ts)
   speech?: { why: SpeechWhy; foe: number; crowd: number; said: SpeechTone[]; wishes: SpeechTone[]; until: number; last?: number }; // Rede an die Nation (speech.ts)
   speechNext?: number;
   guest?: { id: GuestId; name: string; back?: 0 | 1 | 2; until: number }; // Besuch in der Sprechstunde, back: Wiedersehen nach dieser Antwort (audience.ts)

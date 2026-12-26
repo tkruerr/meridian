@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-einladung",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Jedes Jahr ein Gipfel",
+      "en": "A summit every year"
+    },
+    "text": {
+      "de": "Etwa einmal im Jahr lädt dich jetzt ein anderer Staatschef zum Gipfel ein, zum ersten Mal schon im ersten Frühling. Sagst du zu, spielst du das Treffen von der Landung bis zum Ergebnis.",
+      "en": "About once a year another leader now invites you to a summit, for the first time as early as the first spring. Accept, and you play the meeting from the landing to the outcome."
+    }
+  },
+  {
     "id": "2026-12-26-filmabend",
     "date": "2026-12-26",
     "image": "parade",

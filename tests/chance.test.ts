@@ -80,4 +80,13 @@ describe('Gelegenheiten', () => {
     chanceStep(s);
     expect(s.chance).toBeUndefined();
   });
+  it('Etwa einmal im Jahr lädt ein Staatschef zum Gipfel, dazwischen gibt es andere Gelegenheiten', () => {
+    const { s, p } = game('land'); delete s.chance; const got: [ChanceId, number][] = [];
+    for (let i = 0; i < 1100 && s.countries[p].alive; i++) {
+      s.day++; delete s.asked; chanceStep(s); const c = s.chance as GameState['chance'];
+      if (c) { got.push([c.id, s.day]); if (c.id === 'invite') { expect(take(s, 0)).toBe(true); expect(s.summit).toBeDefined(); delete s.summit; } delete s.chance; }
+    }
+    const calls = got.filter(([id]) => id === 'invite').map(([, d]) => d); expect(got[0][0]).toBe('invite'); expect(calls[0]).toBeLessThan(90);
+    expect(calls.length).toBeGreaterThanOrEqual(3); for (let i = 1; i < calls.length; i++) expect(calls[i] - calls[i - 1]).toBeGreaterThanOrEqual(330);
+  });
 });
