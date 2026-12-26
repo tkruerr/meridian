@@ -50,6 +50,8 @@ import { TRAIN_LIKE, TRAIN_SPARE, TRAIN_STAB, trainOpen, trainStars } from '../s
 import { trainSpot, type TrainShot } from './train';
 import { BOAT_N, BOAT_STAB, boatOpen, boatStars, boatWay } from '../sim/boat';
 import { boatSpot, type BoatShot } from './boat';
+import { DOG_CELLS, DOG_STAB, DOG_W, dogFar, dogMaybe, dogOpen, dogStars } from '../sim/dog';
+import { dogCell, type DogShot } from './dog';
 import { COG_N, COG_R, COG_STAB, cogOpen, cogOrder, cogPay, cogStars } from '../sim/cogs';
 import { cogSpot, type CogShot } from './cogs';
 import { KEEP_IDS, KEEP_STAB } from '../sim/vitrine';
@@ -958,6 +960,29 @@ export const cogsFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (x.step < COG_N) return;
   const n = cogStars(x.miss);
   yield { shot: shot('end', { n }), chap: t('cog_show'), title: t('cog_sum'), text: t('cog_r' + n, { a: COG_STAB[n], g: pay[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Spürhund Bello ----------
+export const dogFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.dog; if (!x || !dogOpen(s)) return;
+  const chap = t('dog_place', { date: o.date() }), on = () => s.dog === x && dogOpen(s), shot = (what: DogShot['what'], y: Partial<DogShot> = {}): Shot => ({ k: 'dog', what, at: x.at, seen: [...x.seen], ...y });
+  if (!x.seen.length) {
+    let go = false;
+    yield { shot: shot('wood'), chap, text: t('dog_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'PawPrint', label: t('dog_go'), sub: t('dog_go_s', { a: DOG_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('dog_no'), go: () => o.run({ t: 'dog', at: -1 }) }] };
+    if (!go) return;
+  }
+  let first = true;
+  while (on()) {
+    let at = -1; const help = x.seen.length > 3, was = x.seen.at(-1) ?? -1; // ab dem fünften Versuch zeichnet Emil ein, was noch infrage kommt
+    yield { shot: shot('wood', help ? { maybe: dogMaybe(x) } : {}), chap, text: t(help ? 'dog_map' : first ? 'dog_look' : 'dog_next', { n: x.seen.length + 1 }), hint: first ? { face: castHtml('mara'), text: t('dog_tip') } : undefined, picks: Array.from({ length: DOG_CELLS }, (_, k) => k).filter((k) => !x.seen.includes(k)).map((k): Pick => ({ icon: '', bare: true, spot: dogCell(k), label: t('dog_f', { r: Math.floor(k / DOG_W) + 1, n: (k % DOG_W) + 1 }), go: () => { at = k; } })) };
+    if (at < 0 || !on()) return;
+    first = false; o.run({ t: 'dog', at }); const found = at === x.at, n = dogFar(at, x.at), old = was < 0 ? 99 : dogFar(was, x.at);
+    yield { shot: shot('wood', { from: was, found }), chap, text: found ? t('dog_found') : `${t(n === 1 ? 'dog_one' : 'dog_far', { n })} ${t(n < 3 ? 'dog_hot' : was < 0 ? 'dog_nose' : n < old ? 'dog_warm' : 'dog_cold')}`, sound: found ? 'cheer' : n < old ? 'note2' : 'note1', ms: found ? 3200 : 2500 };
+  }
+  const hit = x.seen.at(-1) === x.at; if (!hit && x.seen.length < 9) return;
+  if (!hit) yield { shot: shot('wood', { seen: [...x.seen, x.at], from: x.seen.at(-1), found: true }), chap, text: t('dog_self'), sound: 'cheer', ms: 3600 };
+  const n = hit ? dogStars(x.seen.length) : 1;
+  yield { shot: shot('end', { n }), chap: t('dog_camp'), title: t('dog_sum'), text: t('dog_r' + n, { a: DOG_STAB[n], n: x.seen.length }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stadtplanung ----------

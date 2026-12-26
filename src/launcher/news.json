@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-bello",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Spürhund Bello sucht mit dir",
+      "en": "Search with Bello the tracker dog"
+    },
+    "text": {
+      "de": "Zwei Kinder haben sich im Nebel verlaufen. Schick Bello von Feld zu Feld: Er zeigt, wie weit es noch ist, und du verbindest die Hinweise. Wer gut kombiniert, findet die beiden in vier Versuchen.",
+      "en": "Two children are lost in the fog. Send Bello from field to field: he shows how far away they are, and you put the clues together. Think it through and you will find them in four tries."
+    }
+  },
+  {
     "id": "2026-12-26-werkstatt",
     "date": "2026-12-26",
     "image": "city",
@@ -47,8 +60,8 @@
       "en": "Collect keepsakes in your cabinet"
     },
     "text": {
-      "de": "Bestehst du ein Abenteuer mit mindestens zwei Sternen, wandert ein Andenken in die neue Vitrine: der kleine Leo, das Friedensfoto, ein Mondstein. 24 Stücke gibt es, und an Besuchertagen bringt die Sammlung Stabilität und Gold. Du findest sie unter Aufträge, Abenteuer.",
-      "en": "Finish an adventure with at least two stars and a keepsake goes into your new cabinet: little Leo, the peace photo, a moon rock. There are 24 pieces, and on visitors' days the collection brings stability and gold. Find it under Missions, Adventures."
+      "de": "Bestehst du ein Abenteuer mit mindestens zwei Sternen, wandert ein Andenken in die neue Vitrine: der kleine Leo, das Friedensfoto, ein Mondstein. 25 Stücke gibt es, und an Besuchertagen bringt die Sammlung Stabilität und Gold. Du findest sie unter Aufträge, Abenteuer.",
+      "en": "Finish an adventure with at least two stars and a keepsake goes into your new cabinet: little Leo, the peace photo, a moon rock. There are 25 pieces, and on visitors' days the collection brings stability and gold. Find it under Missions, Adventures."
     }
   },
   {

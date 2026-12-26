@@ -462,6 +462,7 @@ export type GameEvent =
   | { type: 'tvduel'; how: 'start' | 'done'; n?: number }
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
   | { type: 'cogs'; how: 'start' | 'done'; tech: string; n?: number }
+  | { type: 'dog'; how: 'start' | 'done'; n?: number }
   | { type: 'boat'; how: 'start' | 'done'; n?: number }
   | { type: 'train'; how: 'start' | 'done'; c: number; n?: number }
   | { type: 'crane'; how: 'start' | 'done'; wonder: string; n?: number }
@@ -630,6 +631,8 @@ export interface Saga {
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
+/** Spürhund Bello: Feld der Kinder und abgesuchte Felder (dog.ts) */
+export interface DogJob { until: number; at: number; seen: number[] }
 /** Hochwasser: Plätze von Startpunkt und Häusern, Minuten je Dach, Uhr, Boot, geholte und verpasste Häuser (boat.ts) */
 export interface BoatJob { until: number; start: number; at: number[]; left: number[]; clock: number; pos: number; got: number[]; gone: number[] }
 /** Jungfernfahrt: Wagen je Gleis von links nach rechts, Züge bisher und nötige Züge (train.ts) */
@@ -800,6 +803,7 @@ export interface GameState {
   feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
   boat?: BoatJob; boatNext?: number; // Hochwasser (boat.ts)
   cogs?: CogJob; cogsNext?: number; // Erfinderwerkstatt (cogs.ts)
+  dog?: DogJob; dogNext?: number; // Spürhund Bello (dog.ts)
   train?: TrainJob; // erster Zug auf der Handelsroute (train.ts)
   crane?: CraneJob; // Schlussstein am Weltwunder (crane.ts)
   balloon?: BalloonRace; balloonNext?: number; // Ballonrennen gegen ein Nachbarland (balloon.ts)
