@@ -198,7 +198,7 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Weltereignisse:** Seuche, Dürre, Ölkrise oder Aufschwung treffen alle, aber du entscheidest, wie dein Land damit umgeht: zum Beispiel Grenzen schließen oder offen lassen, Vorräte teilen oder den eigenen Bauern helfen. Die Wirkung hält, solange das Ereignis läuft.
 
-**Abenteuerbuch:** Im Fenster „Aufträge“ zeigt die Seite „Abenteuer“ vierzehn kleine Spiele, die sonst zu ihrer Zeit in der Partie auftauchen. Hier lassen sie sich jederzeit üben. Gespielt wird auf einer Kopie der Welt, deshalb bleibt alles ohne Folgen. Für gute Ergebnisse gibt es bis zu drei Sterne je Abenteuer, gespeichert auf dem Gerät.
+**Abenteuerbuch:** Im Fenster „Aufträge“ zeigt die Seite „Abenteuer“ vierzehn kleine Spiele, die sonst zu ihrer Zeit in der Partie auftauchen. Hier lassen sie sich jederzeit üben. Gespielt wird auf einer Kopie der Welt, deshalb bleibt alles ohne Folgen. Für gute Ergebnisse gibt es bis zu drei Sterne je Abenteuer, gespeichert auf dem Gerät. In der Partie haben die friedlichen Abenteuer einen eigenen Takt (`adventure` in `src/sim/pace.ts`), je nach Einstellung frühestens alle 50, 75 oder 130 Tage, damit andere Entscheidungen sie nicht verdrängen.
 
 **Befreiung bei Nacht:** Wer einen gefangenen General befreien lässt, führt den Trupp selbst an drei von sechs Hindernissen vorbei (Wachhund, schlafende Wache, Suchscheinwerfer, Kartenspieler, Wäschewagen, knarrende Treppe). Schleichen, Ablenken oder Losrennen ändert die Aussicht um +12, +3 oder −8 Prozentpunkte, danach entscheidet die Nacht.
 

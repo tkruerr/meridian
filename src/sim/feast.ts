@@ -2,12 +2,12 @@
 // macht sich beliebt. Die Wünsche folgen den echten Beziehungen und gehen immer alle zugleich auf. Ohne Zufallsstrom.
 
 import { addRelation, addThreat, relation } from './diplomacy';
-import { idle, jitter, quiet } from './pace';
+import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import { atWar, enemiesOf } from './state';
 import type { Feast, FeastWish, GameState } from './types';
 
-export const FEAST_FIRST = 320, FEAST_GAP = 420, FEAST_SPREAD = 170, FEAST_DAYS = 25, FEAST_GUESTS = 5, FEAST_PAY = 3;
+export const FEAST_FIRST = 290, FEAST_GAP = 420, FEAST_SPREAD = 170, FEAST_DAYS = 25, FEAST_GUESTS = 5, FEAST_PAY = 3;
 export const FEAST_LIKE = 4, FEAST_SULK = 4, FEAST_STAB = 3, FEAST_THREAT = 6, FEAST_MIN = -50;
 const frac = (a: number, b: number): number => { let h = Math.imul(a + 0x3a1, 0x9e3779b1) ^ Math.imul(b + 0x6b5, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); h = Math.imul(h ^ (h >>> 13), 0x27d4eb2f); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 export const feastOpen = (s: GameState): boolean => !!s.feast && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile && s.feast.guests.every((g) => s.countries[g]?.alive && !atWar(s, s.player, g));
@@ -28,6 +28,7 @@ export function openFeast(s: GameState, guests: readonly number[]): void {
   const f1 = foes[0], f2 = foes.slice(1).find((x) => ![x.a, x.b].every((c) => c === pal.a || c === pal.b)) ?? foes[1], host = relation(s, p, sol[0]) >= relation(s, p, sol.at(-1)!) ? sol[0] : sol.at(-1)!;
   s.feast = { until: s.day + FEAST_DAYS, guests: [...guests], wishes: [{ k: 'feud', a: f1.a, b: f1.b }, { k: 'feud', a: f2.a, b: f2.b }, { k: 'pal', a: pal.a, b: pal.b }, { k: 'host', a: host }] };
   s.feastNext = s.day + FEAST_GAP + jitter(s, 103, FEAST_SPREAD);
+  began(s);
   s.events.push({ type: 'feast', how: 'start' });
 }
 export function feastSeat(s: GameState, seats: readonly number[]): boolean {
@@ -56,7 +57,7 @@ export function feastGuests(s: GameState): number[] {
 export function feastStep(s: GameState): void {
   const p = s.player;
   if (s.feast) { if (!feastOpen(s) || s.day > s.feast.until) delete s.feast; return; }
-  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.feastNext ?? FEAST_FIRST) || s.day % 5 !== 4 || !quiet(s) || !idle(s) || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || enemiesOf(s, p).length) return;
+  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.feastNext ?? FEAST_FIRST) || s.day % 5 !== 4 || !adventure(s) || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || enemiesOf(s, p).length) return;
   const g = feastGuests(s);
   if (g.length === FEAST_GUESTS) openFeast(s, g);
 }
