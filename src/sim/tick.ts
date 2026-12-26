@@ -16,6 +16,7 @@ import { teleportHome } from './actions';
 import { projectStep } from './projects';
 import { yearStep } from './year';
 import { showdownStep } from './showdown';
+import { proxyStep } from './proxy';
 import { feudStep } from './feud';
 import { loanStep } from './loan';
 import { tributeStep } from './tribute';
@@ -161,6 +162,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   loanStep(s); yield;
   showdownStep(s); yield;
   feudStep(s); yield;
+  proxyStep(s); yield;
   yearStep(s); yield;
   fameStep(s); yield;
   cabinetStep(s); yield;

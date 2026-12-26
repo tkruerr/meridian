@@ -48,6 +48,7 @@ it('Stille', () => {
       }
       tick(s);
       if (process.env.WARS) for (const w of s.wars) if ((w.a === p || w.b === p) && (w.start === s.day - 1 || w.start === s.day || s.day % 60 === 0)) { const e = w.a === p ? w.b : w.a; out.push(`  T${d} ${w.a === p ? 'wir gegen' : 'gegen uns'} ${s.countries[e].tag}${w.help !== undefined ? ` hilft ${s.countries[w.help].tag}` : ''} Macht ${(power(s, p) / Math.max(1, power(s, e))).toFixed(1)} F${s.stats[p].cells} Beute ${s.landCells.reduce((n, i) => n + (s.owner[i] === p && s.core[i] !== p ? 1 : 0), 0)} Bez ${Math.round(s.relations[e * s.countries.length + p])}`); }
+      for (const e of s.events) if (e.type === 'proxy' && e.how !== 'pay') out.push(`  T${d} Stellvertreter ${e.how}: ${s.countries[e.by].tag} im Krieg gegen ${s.countries[e.foe].tag}`);
       let any = false;
       for (const e of s.events) if (asks(e, p, s)) { n[e.type] = (n[e.type] ?? 0) + 1; any = true; }
       if (any) last = d; else gap = Math.max(gap, d - last);

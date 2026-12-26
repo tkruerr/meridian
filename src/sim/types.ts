@@ -269,6 +269,7 @@ export type CaughtAct = 'ransom' | 'deny' | 'free';
 /** Bester Kopf im Geheimdienst des Spielers, siehe agent.ts. */
 export interface Agent { name: string; xp: number; n: number; ask?: number; turn?: SpyTurn; caught?: { by: number; until: number } }
 export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
+export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type PerilAct = 'relief' | 'watch' | 'clear' | 'none';
@@ -448,6 +449,7 @@ export type GameEvent =
   | { type: 'convoy'; how: 'start' | 'spotted' | 'sail' | 'home' | 'lost' | 'fought' | 'trap' | 'calm' | 'caught' | 'missed'; by?: ConvoyAct; foe: number; gold?: number }
   | { type: 'wedge'; how: 'start' | 'rumor' | 'blow' | 'out' | 'fail'; by?: WedgeAct; foe: number; lead: number }
   | { type: 'pinch'; how: 'start' | 'over' | 'off' | 'yield' | 'route' | 'back'; by: number }
+  | { type: 'proxy'; how: 'foe' | 'us' | 'pay' | 'kept' | 'broken' | ProxyAct; foe: number; by: number; gold?: number; us?: boolean }
   | { type: 'feud'; how: 'start' | 'calm' | 'arm' | 'claim' | 'war' | 'stood' | 'lure'; foe: number; by?: number }
   | { type: 'loom'; act: LoomAct; on: number }
   | { type: 'drill'; how: 'start' | 'done' | 'stop'; id: DrillKind }
@@ -601,6 +603,9 @@ export interface GameState {
   seatNext?: number; // vorher kein weiterer Umzug der Hauptstadt
   walls?: Wall[]; // Grenzbefestigungen des Spielers (wall.ts)
   feud?: { foe: number; since: number; until: number; why: WarMotive; act?: FeudAct | 'none' }; // Widersacher des Spielers (feud.ts)
+  proxy?: { foe: number; by: number; side: 'foe' | 'us'; since: number; left: number; next?: number; vow?: number; act?: ProxyAct | 'none' }; // fremdes Gold im Krieg des Spielers (proxy.ts)
+  proxyNext?: number;
+  proxyArms?: number; // bis zu diesem Tag helfen fremde Waffen
   feudNext?: number;
   feudGuard?: number; // bis zu diesem Tag hält die befestigte Grenze
   transit?: number[]; // Wegerecht für Eingeschlossene, a * Länder + b (corridor.ts)
