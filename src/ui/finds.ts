@@ -30,6 +30,8 @@ export interface FindHost { s: () => GameState; fmt: (v: number) => string; at: 
 export function mountFinds(host: FindHost, before: HTMLElement): () => void {
   const el = Object.assign(document.createElement('button'), { className: 'find', hidden: true, type: 'button' }), say = Object.assign(document.createElement('div'), { className: 'findsay', hidden: true });
   say.setAttribute('role', 'status'); before.before(el); before.after(say);
+  // Das Fundstück liegt über der Karte: Das Mausrad gehört trotzdem der Karte, sonst klemmt dort das Zoomen
+  el.addEventListener('wheel', (e) => { e.preventDefault(); document.querySelector('#map canvas')?.dispatchEvent(new WheelEvent('wheel', e)); }, { passive: false });
   let high = 200, roof = 60, shown = '', cell = -1, sayCell = -1, until = 0, last = '', lastSay = '';
   el.addEventListener('click', () => {
     const s = host.s(), now = s.finds?.now; if (!now) return;
