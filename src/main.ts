@@ -3216,13 +3216,13 @@ function warList(): string {
     const e = w.a === p ? w.b : w.a;
     const v = Math.round(warScore(s, w, p) * 100);
     const cls = v >= VASSAL_DEMAND_SCORE * 100 ? 'good' : v < 0 ? 'bad' : '';
-    return `<li><button class="link" data-a="pick" data-v="${e}">${flagHtml(s.countries[e])}${esc(name(e))}</button><span class="${cls}" title="${esc(t('warScoreHint'))}">${v > 0 ? '+' : ''}${v}</span><i class="lead ${v < 0 ? 'low' : ''}"><i style="width:${Math.min(50, Math.abs(v) / 2)}%"></i></i></li>`;
+    return `<li><button class="link" data-a="pick" data-v="${e}">${flagHtml(s.countries[e])}${esc(name(e))}</button><span class="${cls}" title="${esc(t('warScoreHint'))}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}</span><i class="lead ${v < 0 ? 'low' : ''}"><i style="width:${Math.min(50, Math.abs(v) / 2)}%"></i></i></li>`;
   });
   const all = wars.length > 1 ? `<div class="row"><button data-a="peaceAll" title="${esc(t('peaceAllHint'))}">${icon('Handshake')}${esc(t('peaceAll'))}</button></div>` : '';
   return `<h2>${icon('Swords')}${esc(t('yourWars', { n: wars.length }))}</h2><ul class="wars">${rows.join('')}</ul>${all}${standingHtml(winCtx())}`;
 }
 
-const relHint = (base: number) => t('relBaseHint', { v: (base > 0 ? '+' : '') + base, what: t(base >= 8 ? 'relBase_friend' : base <= -8 ? 'relBase_rival' : 'relBase_none') });
+const relHint = (base: number) => t('relBaseHint', { v: (base > 0 ? '+' : base < 0 ? '−' : '') + Math.abs(base), what: t(base >= 8 ? 'relBase_friend' : base <= -8 ? 'relBase_rival' : 'relBase_none') });
 /** Kopf des Länderpanels: Kennzahlen mit den Symbolen der Kopfleiste, Beziehung als Skala, kurze Schilder. */
 function landFacts(c: number): string {
   const p = s.player, k = s.countries[c], st = s.stats[c];

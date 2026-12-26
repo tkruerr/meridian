@@ -1197,3 +1197,5 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 .offer .topic{background:linear-gradient(#17304a,#0c1830)}
 /* Handy: Steht oben eine Eilmeldung, wird das Bild der Karte flacher, damit alle Knöpfe passen. */
 @media (max-width:640px){body:has(.bulletin:not([hidden])) .offer:not(.fold) .topic{height:60px}}
+.win .exhead .topic{height:150px;filter:none;object-position:50% 74%!important;border-radius:3px}
+@media (min-width:641px){.win .exhead{float:left;width:300px;margin:0 18px 8px 0}.win .exhead .topic{height:176px;object-position:50% 60%!important}}
