@@ -18,7 +18,7 @@ import { surplus } from './trade';
 import { REPAR_SHARE } from './treaty';
 import { UNITS } from './units';
 import { ruleOf, RULES } from './vassal';
-import { rivalDone, startWonder, WONDER_DAYS, wonderBlock, wonderCost } from './wonders';
+import { rivalDone, startWonder, WONDER_DAYS, wonderBlock, wonderCost, wonderSize } from './wonders';
 import type { BuildingId, CourseId, GameState, UnitKind } from './types';
 
 /** Wert eines Bündels von Boni, gemessen in Anteilen des eigenen Einkommens. `war` 0…1: wie kriegerisch das Land denkt. */
@@ -184,7 +184,7 @@ export function spend(s: GameState, id: number, war: boolean, p: AiParams): void
         if (air && (x.b.airbase ?? 0) < MAX_LEVEL) offer(0.012 * p.wDmg * (0.5 + mind) / (1 + (x.b.airbase ?? 0)), buildCost(s, id, i, 'airbase'), () => buildInCity(s, id, i, 'airbase'));
       }
     }
-    if (!c.wonder) for (const w of WONDERS) {
+    if (!c.wonder && wonderSize(s, id)) for (const w of WONDERS) {
       if (!hasTech(s, id, w.tech)) continue;
       const b = wonderBlock(s, id, w.id);
       // Aussichtslose Wettläufe lässt die KI bleiben, knappe Rückstände nimmt sie an
