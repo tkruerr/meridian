@@ -1545,6 +1545,18 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'road' && e.how === 'goal' && !s.train) return pair({ k: 'topic', kind: 'train' }, t('fv_road'), globe(s, p, e.c), t('fv_road_t'), t('ev_rd_goal', { c: o.name(e.c) }), 'triumph');
   if (e.type === 'lore' && e.how === 'great') return pair({ k: 'topic', kind: 'march' }, t('fv_lore'), pic('parade'), loreName(s, e), t('fv_lore_s'), 'triumph');
   if (e.type === 'freed' && e.by === p && s.countries[e.country].alive) return pair({ k: 'topic', kind: 'homecoming' }, t('fv_freed'), { k: 'podium', host: land(s, e.country), crowd: 98, war: false }, t('fv_freed_t', { c: o.name(e.country) }), t('fv_freed_s'), 'cheer');
+  if (e.type === 'callToArms' && e.helps === p && e.ally !== p) return pair({ k: 'topic', kind: 'order_war' }, t('fmo_help'), globe(s, e.ally, p), t('fmo_help_t', { c: o.name(e.ally) }), t('fmo_help_s'), 'triumph', 'cheer');
+  if (e.type === 'coalition' && e.against === p) return pair({ k: 'topic', kind: 'order_pact' }, t('fmo_coal'), globe(s, e.country, p), t('fmo_coal_t'), t('fmo_coal_s'), 'war', 'alarm');
+  if (e.type === 'wall' && e.how === 'broken') return pair({ k: 'topic', kind: 'wall' }, t('fmo_wall'), pic('defeat'), t('fmo_wall_t'), t('fmo_wall_s'), 'loss', 'battle');
+  if (e.type === 'golden' && (e.how === 'won' || e.how === 'lost')) return e.how === 'won' ? pair({ k: 'topic', kind: 'golden' }, t('fmo_gold'), stand(), t('fmo_gold_t'), t('fmo_gold_s'), 'triumph', 'cheer') : pair({ k: 'topic', kind: 'golden' }, t('fmo_gone'), pic('winter'), t('fmo_gone_t'), t('fmo_gone_s'), undefined, 'loss');
+  // Umsturz: Der Ausgang bekommt eine Szene, die Karten dazwischen erzählt upset.ts
+  if (e.type === 'upset' && (e.how === 'lost' || e.how === 'friend' || e.how === 'free' || e.how === 'lord')) { const how = e.how, color = s.countries[e.foe].color, city = capital(o, e.foe); return reel((function* (): Script {
+    const say = (id: string): { text: string; ms: number } => { const text = t(id, { c: o.name(e.foe), x: city }); return { text, ms: long(text) }; };
+    yield { shot: { k: 'coup', what: how === 'lost' ? 'quiet' : 'march', color }, chap: t('fum_place', { x: city }), ...say(how === 'lost' ? 'fum_lost' : 'fum_night'), sound: how === 'lost' ? 'loss' : 'curtain' };
+    if (how === 'lost') { yield { shot: { k: 'topic', kind: 'headline' }, title: t('fum_lost_t'), ...say('fum_lost2') }; return; }
+    yield { shot: { k: 'leave', guest: land(s, e.foe) }, ...say('fum_flee') };
+    yield { shot: how === 'free' ? { k: 'topic', kind: 'ballot' } : { k: 'podium', host: land(s, e.foe), crowd: how === 'friend' ? 92 : 60, war: false }, title: t(`fum_${how}_t`), ...say('fum_' + how), sound: 'cheer' };
+  })()); }
   if (e.type === 'exile' && e.what === 'back') return reel((function* (): Script {
     yield { shot: { k: 'scene', kind: 'dawn' }, text: t('fx_back', { c: o.name(p) }), ms: 4200 };
     yield { shot: { k: 'podium', host: land(s, p), crowd: 100, war: false }, title: t('bl_back'), text: t('fx_back2'), ms: 5200, sound: 'cheer' };

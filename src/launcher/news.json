@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-umsturz-szene",
+    "date": "2026-12-26",
+    "image": "revolt",
+    "title": {
+      "de": "Erlebe die Nacht des Umsturzes",
+      "en": "Live through the night of the uprising"
+    },
+    "text": {
+      "de": "Geht ein Umsturz aus, siehst du jetzt, was auf dem Platz vor dem Regierungssitz passiert: ein Meer aus Laternen oder nur Schilder im Regen. Danach folgt der Morgen, je nachdem, wen du regieren lässt.",
+      "en": "When an uprising ends you now see what happens outside the seat of government: a sea of lanterns, or only signs lying in the rain. Then comes the morning, depending on who you let govern."
+    }
+  },
+  {
     "id": "2026-12-26-schatzkarte",
     "date": "2026-12-26",
     "image": "land",
