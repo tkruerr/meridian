@@ -56,8 +56,8 @@ function treatyHtml(c: WinCtx, on: number): string {
     <h4>${esc(t('trWant'))}</h4><div class="clauses">${opt.filter((x) => !isGive(x)).map(chip).join('')}</div>
     ${gives.length ? `<h4>${esc(t('trGive'))}</h4><div class="clauses">${gives.map(chip).join('')}</div>` : ''}<span class="seal">${c.icon('Star')}</span></div>
     ${stillEager(s, findWar(s, p, on)!, on) ? `<p class="hint">${esc(t('trEager', { c: c.name(on), d: EAGER_DAYS }))}</p>` : stillConfident(s, findWar(s, p, on)!, on) ? `<p class="hint">${esc(t('trSure', { c: c.name(on) }))}</p>` : ''}
-    <div class="row">${cmd(c, `${c.icon('Handshake')}${esc(t('trSend'))}`, { t: 'treaty', target: on, list: draft }, rest < 0, rest < 0 ? t('trNo', { v: -rest }) : t('trYes'))}${best && best.length && (best.length !== draft.length || best.some((x) => !draft.includes(x))) ? `<button data-a="harvest" data-v="${on}">${c.icon('Star')}${esc(t('trBest'))}</button>` : ''}</div>
-    <p class="hint ${rest < 0 ? 'bad' : 'good'}">${esc(rest < 0 ? t('trNo', { v: -rest }) : t(draft.length ? 'trYes' : 'trPlain'))}</p>`;
+    <div class="sign"><div class="row">${cmd(c, `${c.icon('Handshake')}${esc(t('trSend'))}`, { t: 'treaty', target: on, list: draft }, rest < 0, rest < 0 ? t('trNo', { v: -rest }) : t('trYes'))}${best && best.length && (best.length !== draft.length || best.some((x) => !draft.includes(x))) ? `<button data-a="harvest" data-v="${on}">${c.icon('Star')}${esc(t('trBest'))}</button>` : ''}</div>
+    <p class="hint ${rest < 0 ? 'bad' : 'good'}">${esc(rest < 0 ? t('trNo', { v: -rest }) : t(draft.length ? 'trYes' : 'trPlain'))}</p></div>`;
 }
 
 function ultimatumHtml(c: WinCtx, to: number): string {
