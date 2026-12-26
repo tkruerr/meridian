@@ -45,9 +45,33 @@ export function laneOdds(s: GameState): number[] {
   const sum = w.reduce((a, b) => a + b, 0);
   return w.map((v) => v / sum);
 }
+// ---------- Selbst jagen: drei Frachter fahren hintereinander auf einem der drei Wege zu je sechs Feldern, fünf Salven müssen reichen ----------
+export const HUNT_SHOTS = 5, HUNT_COLS = 6, HUNT_SHIPS = 3;
+export const huntOpen = (s: GameState): boolean => convoyOpen(s) && s.convoy!.side === 'foe' && !convoyBlock(s, 'lane0');
+export const huntFrom = (s: GameState): number => Math.floor(odd(s.convoy!.until * 3 + 1, s.convoy!.foe * 23 + 5) * (HUNT_COLS - HUNT_SHIPS + 1));
+export const huntHit = (s: GameState, at: number): boolean => { const f = huntFrom(s), k = at % HUNT_COLS; return Math.floor(at / HUNT_COLS) === s.convoy!.lane && k >= f && k < f + HUNT_SHIPS; };
+export const huntHits = (s: GameState): number => (s.convoy!.shots ?? []).filter((v) => huntHit(s, v)).length;
+export function huntShoot(s: GameState, at: number): boolean {
+  if (!huntOpen(s) || !Number.isInteger(at) || at < 0 || at >= 3 * HUNT_COLS || Math.floor(at / HUNT_COLS) === s.convoy!.storm || s.convoy!.shots?.includes(at)) return false;
+  const l = (s.convoy!.shots ??= []); l.push(at);
+  if (l.length >= HUNT_SHOTS || huntHits(s) >= HUNT_SHIPS) endHunt(s);
+  return true;
+}
+/** Jedes versenkte Schiff bringt ein Drittel der Ladung. */
+function endHunt(s: GameState): void {
+  const x = s.convoy!, k = s.countries[s.player], f = s.countries[x.foe], n = huntHits(s), gold = (x.gold * n) / HUNT_SHIPS, by: ConvoyAct = `lane${x.lane as 0 | 1 | 2}`;
+  delete s.convoy;
+  if (!n) { s.events.push({ type: 'convoy', how: 'missed', by, foe: x.foe }); return; }
+  k.treasury += gold;
+  f.treasury = Math.max(0, f.treasury - gold);
+  f.weary = Math.min(1, (f.weary ?? 0) + (WEARY * n) / HUNT_SHIPS);
+  if (n === HUNT_SHIPS) bump(s, 'convoys');
+  s.events.push({ type: 'convoy', how: 'caught', by, foe: x.foe, gold });
+}
 export function meetConvoy(s: GameState, act: ConvoyAct | 'none'): boolean {
   if (!convoyOpen(s)) return false;
   const x = s.convoy!;
+  if (x.shots) return false; // die Jagd läuft schon
   if (act === 'none') { if (x.side !== 'foe') return false; delete s.convoy; return true; }
   if (!(x.side === 'own' ? CONVOY_OWN : CONVOY_FOE).includes(act) || convoyBlock(s, act)) return false;
   if (act === 'home' || act === 'decoy') s.countries[s.player].treasury += convoyPay(s, act);
@@ -109,6 +133,7 @@ export function convoyStep(s: GameState): void {
     }
     if (s.day < x.until) return;
     if (x.act) finish(s);
+    else if (x.shots) endHunt(s);
     else if (x.side === 'own') meetConvoy(s, 'home');
     else delete s.convoy;
     return;

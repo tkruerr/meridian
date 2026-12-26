@@ -1,7 +1,8 @@
 // Karten „Geleitzug“: eigene Fracht auf den Weg schicken oder aus drei Meldungen schließen, wo der feindliche Zug fährt.
 
-import { CONVOY_OWN, convoyBlock, convoyFleets, convoyPay, convoyRisk, DECOY_HIT, LOST_STAB, type ConvoyAct } from '../sim';
+import { CONVOY_OWN, convoyBlock, convoyFleets, convoyPay, convoyRisk, DECOY_HIT, HUNT_SHIPS, HUNT_SHOTS, huntOpen, LOST_STAB, type ConvoyAct } from '../sim';
 import { topicHtml } from './art';
+import { HUNT_FILM } from './hunt';
 import { t } from './i18n';
 import { signed, type WinCtx } from './windows';
 
@@ -33,7 +34,7 @@ export function convoyCard(c: WinCtx): string {
   const acts: ConvoyAct[] = own ? [...CONVOY_OWN] : [...([0, 1, 2] as const).filter((l) => l !== x.storm).map((l) => `lane${l}` as ConvoyAct), 'split'];
   const lane = (l: number) => t('cv_lane' + l);
   const hints = own ? '' : `${chart(c)}<ul class="clues"><li>${esc(t('cv_storm', { l: lane(x.storm!) }))}</li><li>${esc(t('cv_radio', { l: lane(x.radio!) }))}</li><li>${esc(t('cv_boat', { l: lane(x.boat!) }))}</li></ul>`;
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml(own ? 'convoy' : 'blockade')}<b>${esc(t(own ? 'cv_own' : 'cv_foe', n))}</b><p>${esc(t(own ? 'cv_own_t' : 'cv_foe_t', n))}</p>${hints}<div class="aims">${acts.map(btn).join('')}</div>${own ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'convoy', act: 'none' }))}">${esc(t('cv_none'))}</button>`}</div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml(own ? 'convoy' : 'blockade')}<b>${esc(t(own ? 'cv_own' : 'cv_foe', n))}</b><p>${esc(t(own ? 'cv_own_t' : 'cv_foe_t', n))}</p>${hints}<div class="aims">${huntOpen(s) ? `<button data-a="film" data-v="${HUNT_FILM}">${c.icon('Crosshair')}<span>${esc(t('hnt_go'))}<small>${esc(t('hnt_go_s', { n: HUNT_SHOTS - (x.shots?.length ?? 0), v: c.fmt(x.gold / HUNT_SHIPS) }))}</small></span></button>` : ''}${x.shots ? '' : acts.map(btn).join('')}</div>${own || x.shots ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'convoy', act: 'none' }))}">${esc(t('cv_none'))}</button>`}</div>`;
 }
 export function convoySituation(c: WinCtx): { cls: string; text: string; c: number }[] {
   const x = c.s.convoy;

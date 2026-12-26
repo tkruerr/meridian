@@ -108,7 +108,7 @@ import { meetPeril } from './peril';
 import { meetPinch } from './pinch';
 import { forgeFx, meetForge, startForge } from './forge';
 import { rouse, setRest } from './rest';
-import { meetConvoy } from './convoy';
+import { huntShoot, meetConvoy } from './convoy';
 import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
@@ -261,6 +261,7 @@ export type Command =
   | { t: 'chance'; opt: 0 | 1 | -1 }
   | { t: 'spyTurn'; turn: SpyTurn }
   | { t: 'safe'; n: number }
+  | { t: 'hunt'; at: number }
   | { t: 'bridge'; lane: number }
   | { t: 'caught'; act: CaughtAct }
   | { t: 'fleetJob'; ids: number[]; job: FleetJob | '' }
@@ -453,6 +454,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'rule': return who === s.player && setRule(s, cmd.target, cmd.id);
     case 'chance': return who === s.player && takeChance(s, cmd.opt);
     case 'bridge': return who === s.player && bridgeStep(s, cmd.lane);
+    case 'hunt': return who === s.player && huntShoot(s, cmd.at);
     case 'safe': return who === s.player && turnSafe(s, cmd.n);
     case 'spyTurn': return who === s.player && setTurn(s, cmd.turn);
     case 'caught': return who === s.player && settleCaught(s, cmd.act);
