@@ -38,6 +38,8 @@ import { GRID_H, OUT_STAB, gridLit, outageCost, outageMax, outageOpen } from '..
 import { gridSpot, type OutageShot } from './outage';
 import { BLAZE_DROPS, BLAZE_HOMES, BLAZE_ROUNDS, BLAZE_STAB, BLAZE_W, blazeCost, blazeHomes, blazeNext, blazeOpen, blazeWind } from '../sim/blaze';
 import { woodSpot, type BlazeShot } from './blaze';
+import { BAND_LENS, BAND_MISS, BAND_ROUNDS, BAND_STAB, bandOpen, bandPart } from '../sim/band';
+import { bandSpot, type BandShot } from './band';
 import { cellSpot } from './hunt';
 import { plateSpot } from './bridge';
 import { laneSpot } from './lanes';
@@ -643,6 +645,38 @@ export const huntFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (s.convoy === x) return;
   const n = hits();
   yield { shot: shot('end'), chap, title: t('hnt_end' + n), text: t(n ? 'hnt_won' : 'hnt_lost', { c, v: o.fmt((gold * n) / HUNT_SHIPS) }), sound: n === HUNT_SHIPS ? 'triumph' : n ? 'cheer' : 'loss' };
+})(), true);
+
+// ---------- Staatsorchester ----------
+const NOTES = ['note0', 'note1', 'note2', 'note3'] as const;
+export const bandFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.band; if (!x || !bandOpen(s)) return;
+  const chap = t('bnd_place', { city: capital(o, s.player), date: o.date() }), color = land(s, s.player).color, on = () => s.band === x && bandOpen(s);
+  const shot = (what: BandShot['what'], y: Partial<BandShot> = {}): Shot => ({ k: 'band', what, pos: x.pos, len: bandPart(x).length, round: x.round, miss: x.miss, color, ...y });
+  if (!x.round && !x.pos && !x.miss) {
+    let go = false;
+    yield { shot: shot('play'), chap, text: t('bnd_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Megaphone', label: t('bnd_go'), sub: t('bnd_go_s', { a: BAND_STAB[BAND_ROUNDS], n: BAND_LENS[2] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('bnd_no'), go: () => o.run({ t: 'band', at: -1 }) }] };
+    if (!go) return;
+  }
+  let quit = false;
+  while (on()) {
+    const part = bandPart(x), round = x.round, miss = x.miss, where = `${chap}, ${t('bnd_round', { n: round + 1, m: BAND_ROUNDS })}`, hear = t(miss ? 'bnd_again' : 'bnd_hear');
+    yield { shot: shot('demo', { pos: 0 }), chap: where, text: hear, ms: 1300, hold: true };
+    for (let i = 0; i < part.length; i++) yield { shot: shot('demo', { pos: i + 1, play: part[i] }), chap: where, text: hear, sound: NOTES[part[i]], ms: round > 1 ? 560 : 680, hold: true };
+    let last: number | undefined;
+    while (on() && x.round === round && x.miss === miss) {
+      let at = -1; const was = x.pos;
+      yield { shot: shot('play', { play: last }), chap: where, text: t('bnd_you'), sound: last === undefined ? undefined : NOTES[last], picks: [...NOTES.map((_, i): Pick => ({ icon: '', bare: true, spot: bandSpot(i), label: t('bnd_i' + i), go: () => { at = i; o.run({ t: 'band', at: i }); } })), { icon: 'X', cls: 'quiet', label: t('bnd_stop'), go: () => { quit = true; o.run({ t: 'band', at: -1 }); } }] };
+      if (quit || at < 0) break;
+      last = at;
+      if (x.round > round) yield { shot: shot('play', { play: at, pos: was + 1, len: part.length }), chap: where, text: t('bnd_ok' + round), sound: NOTES[at], ms: 1700, hold: true };
+      else if (x.miss > miss) yield { shot: shot('oops', { play: at, pos: was }), chap: where, text: t('bnd_oops' + (x.miss % 3)), sound: 'deny', ms: 2100 };
+    }
+    if (quit || (on() && x.round === round && x.miss === miss)) break;
+  }
+  if (on() || (quit && !x.round && !x.miss)) return;
+  const n = Math.min(BAND_ROUNDS, x.round);
+  yield { shot: shot('end', { n }), chap, title: t('bnd_e' + n), text: t('bnd_t' + n, { a: BAND_STAB[n], m: BAND_MISS }), sound: n === BAND_ROUNDS ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Waldbrand ----------
