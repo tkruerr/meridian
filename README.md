@@ -45,7 +45,11 @@ npm run data:fetch && npm run data:build   # Weltdaten neu bauen (optional)
 
 Ein neues Spiel startest du im Spielstände-Fenster („Neues Spiel“, zweimal klicken); das laufende wird vorher automatisch gesichert. Dort kannst du auch „Aufgeben“ (ebenfalls zweimal klicken): Dann folgt die Bilanz mit Chronik und Zeitraffer, und du kannst trotzdem weiterspielen oder zuschauen.
 
-Das Spiel hält von selbst an, wenn dir der Krieg erklärt wird oder deine Hauptstadt fällt. In den Einstellungen (Lautsprecher oben) lässt sich das ändern und auch für Angebote oder verlorene Armeen einschalten. Das Protokoll zeigt standardmäßig nur Geschehen aus deiner Nähe (Nachbarn, Partner, Gegner und die fünf Großmächte); auch das lässt sich dort umstellen.
+Das Spiel hält von selbst an, wenn dir der Krieg erklärt wird oder deine Hauptstadt fällt. In den Einstellungen (Lautsprecher oben) lässt sich das ändern und auch für Angebote oder verlorene Armeen einschalten.
+
+Meldungen stehen unten links in zwei Reitern. „Für dich“ zeigt, was dein Land betrifft: Wichtiges bleibt oben, bis du es abhakst, und eine neue Nachricht zur selben Sache löst die alte ab. „Welt“ zeigt standardmäßig nur Geschehen aus deiner Nähe (Nachbarn, Partner, Gegner und die fünf Großmächte); auch das lässt sich in den Einstellungen umstellen. Die Glocke oben zählt, was noch nicht abgehakt ist, und blendet das Fenster ein und aus.
+
+Entscheidungen verdrängen einander nicht: Eine liegt offen, die übrigen warten als Zeilen darunter und lassen sich antippen; „Später“ legt die offene dazu. Solange eine offen liegt, läuft die Zeit höchstens 45 Sekunden lang langsamer. Wählst du selbst ein Tempo, gilt sofort wieder deins. Abschalten lässt sich das in den Einstellungen.
 
 Ohne Auswahl zeigt das Seitenpanel die „Lage“: Belagerung, Verluste, Bedrohung, Kriegsmüdigkeit und offene Forderungen, aber auch Gelegenheiten wie eine mögliche Unterwerfung, Eingliederung oder ein bezahlbares Großprojekt. Ein Klick springt zum betroffenen Land. Darunter lässt sich die Liste „Deine Armeen“ aufklappen: Ort, Zustand, Stärke und Moral jeder Armee; ein Tipp wählt sie aus, praktisch auf dem Handy.
 

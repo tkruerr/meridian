@@ -1,0 +1,95 @@
+import { expect, test } from 'vitest';
+import type { GameEvent } from '../src/sim';
+import { cardTitle, Deck, SLOW_MS, type Card } from '../src/ui/deck';
+import { addNote, enqueue, OWN_MAX, PIN_MAX, pinned, readMs, subject, tickOff, weighty, type Note } from '../src/ui/notices';
+
+const N = (o: Partial<Note> = {}): Note => ({ day: 1, key: 'k', ids: {}, cls: '', ...o });
+const sub = (e: GameEvent) => subject(e, 0);
+
+test('Wichtiges bleibt angeheftet, egal wie viel danach passiert', () => {
+  const log: Note[] = [];
+  addNote(log, N({ key: 'war', cls: 'bad', pin: true, sub: 'war:5' }));
+  for (let i = 0; i < 500; i++) addNote(log, N({ world: i % 2 === 0 }));
+  expect(pinned(log).map((x) => x.key)).toEqual(['war']);
+  expect(log.filter((x) => !x.world && !x.pin)).toHaveLength(OWN_MAX);
+  tickOff(log, pinned(log)[0].no);
+  expect(pinned(log)).toEqual([]);
+});
+
+test('Weltgeschehen verdrängt nichts, was dich betrifft', () => {
+  const log: Note[] = [];
+  addNote(log, N({ key: 'mine' }));
+  for (let i = 0; i < 300; i++) addNote(log, N({ world: true }));
+  expect(log.some((x) => x.key === 'mine')).toBe(true);
+});
+
+test('Aufmarsch, Krieg und Frieden mit demselben Land lösen einander ab', () => {
+  const log: Note[] = [], put = (e: GameEvent, key: string) => addNote(log, N({ key, pin: true, sub: sub(e) }));
+  put({ type: 'massing', from: 5, to: 0, on: true } as GameEvent, 'massing');
+  put({ type: 'war', a: 5, b: 0 }, 'war');
+  put({ type: 'war', a: 7, b: 0 }, 'war');
+  put({ type: 'peace', a: 0, b: 5 }, 'peace');
+  expect(pinned(log).map((x) => x.key)).toEqual(['peace', 'war']);
+  expect(log).toHaveLength(4); // im Verlauf bleibt alles
+});
+
+test('Dieselbe Nachricht noch einmal zählt hoch, und es gibt eine Obergrenze', () => {
+  const log: Note[] = [], e: GameEvent = { type: 'armyDestroyed', owner: 0, armyId: 1 };
+  for (let i = 0; i < 3; i++) addNote(log, N({ pin: true, sub: sub(e) }));
+  expect(pinned(log).map((x) => x.n)).toEqual([3]);
+  for (let i = 0; i < 40; i++) addNote(log, N({ pin: true }));
+  expect(pinned(log)).toHaveLength(PIN_MAX);
+});
+
+test('Alltag muss niemand abhaken', () => {
+  expect(weighty('tech', 'good')).toBe(false);
+  expect(weighty('spy', 'bad')).toBe(false);
+  expect(weighty('war', 'bad')).toBe(true);
+  expect(weighty('peace', 'good')).toBe(true);
+  expect(weighty('peace', '')).toBe(false); // Frieden zwischen anderen
+});
+
+const C = (id: string, fits = true): Card => ({ id, fits, html: () => '' });
+test('Eine neue Karte verdrängt nicht, was gerade offen liegt', () => {
+  const d = new Deck();
+  expect(d.deal([C('b')], 0).open?.id).toBe('b');
+  const r = d.deal([C('a'), C('b')], 10);
+  expect([r.open?.id, r.waiting.map((c) => c.id)]).toEqual(['b', ['a']]);
+  expect(d.deal([C('a')], 20).open?.id).toBe('a');
+  d.show('c', 30); // das Spiel hält ihretwegen an
+  expect(d.deal([C('a'), C('c')], 30).open?.id).toBe('c');
+});
+
+test('Karten ohne Platz und auf später verschobene warten sichtbar', () => {
+  const d = new Deck();
+  let r = d.deal([C('a', false)], 0);
+  expect([r.open, r.waiting.length]).toEqual([undefined, 1]);
+  r = d.deal([C('a')], 0);
+  d.postpone();
+  r = d.deal([C('a')], 1);
+  expect([r.open, r.waiting.length, d.slow(1)]).toEqual([undefined, 1, false]);
+  d.show('a', 2);
+  expect(d.deal([C('a')], 2).open?.id).toBe('a');
+});
+
+test('Zeitlupe gilt je Karte, endet nach einer Weile oder wenn der Spieler das Tempo wählt', () => {
+  const d = new Deck();
+  d.deal([C('a')], 0);
+  expect([d.slow(1000), d.slow(SLOW_MS)]).toEqual([true, false]);
+  d.release();
+  expect(d.slow(1000)).toBe(false);
+  d.deal([C('b')], 2000);
+  expect(d.slow(3000)).toBe(true);
+});
+
+test('Überschrift einer Karte ohne Bilder', () => {
+  expect(cardTitle('<div><b class="x"><svg><path/></svg></b><b><span class="flag"></span>Ringen mit <i>Schweden</i></b></div>')).toBe('Ringen mit Schweden');
+});
+
+test('Eilmeldungen: lange Texte stehen länger, schlechte Nachrichten gehen vor', () => {
+  const B = (title: string, bad: boolean) => ({ title, bad });
+  expect(readMs({ title: 'x'.repeat(30), text: 'y'.repeat(150) })).toBeGreaterThan(readMs({ title: 'x', text: 'y' }));
+  const q: ReturnType<typeof B>[] = [];
+  for (const [t, bad] of [['a', true], ['b', false], ['c', true], ['d', false], ['e', true]] as const) enqueue(q, B(t, bad));
+  expect(q.map((x) => x.title)).toEqual(['a', 'c', 'e']);
+});

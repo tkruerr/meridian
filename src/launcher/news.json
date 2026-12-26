@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-meldungen",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Keine Meldung geht mehr verloren",
+      "en": "No message gets lost any more"
+    },
+    "text": {
+      "de": "Was dich betrifft, steht jetzt getrennt vom Geschehen in der Welt. Wichtiges bleibt oben stehen, bis du es abhakst, und die Glocke in der Kopfleiste zeigt, wie viel noch offen ist, auch auf dem Handy. Kommen mehrere Entscheidungen zugleich, bleibt die offene liegen und die anderen warten sichtbar darunter. Solange du überlegst, läuft die Zeit langsamer. Eilmeldungen lassen dir Zeit zum Lesen.",
+      "en": "What concerns you is now kept apart from world events. Important messages stay at the top until you tick them off, and the bell in the top bar shows how many are left, on phones too. If several decisions come at once, the open one stays put and the others wait visibly below it. While you think, time runs slower. Breaking news gives you time to read."
+    }
+  },
+  {
     "id": "2026-12-26-mass-halten",
     "date": "2026-12-26",
     "image": "shield",
