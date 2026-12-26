@@ -1,0 +1,65 @@
+// Vitrine im Regierungssitz: für jedes gut bestandene Abenteuer ein Erinnerungsstück, offene Plätze zeigen ein Fragezeichen.
+
+import { KEEP_IDS, KEEP_STAB, keepCount, keepNext, type KeepId } from '../sim/vitrine';
+import type { GameState } from '../sim/types';
+import { make } from './art';
+import { t } from './i18n';
+import { box, ease, glow, line, oval } from './slips';
+import type { WinCtx } from './windows';
+
+type Ctx = CanvasRenderingContext2D;
+export interface VitrineShot { have: readonly KeepId[]; fresh: KeepId; color: readonly number[] }
+const INK = '#0b1220', GOLD = '#f0c04a', IVORY = '#fdf8ea', RED = '#e2604a', TEAL = '#2f8f8a', WOOD = '#8a5632', STEEL = '#c3ccd6', FUR = '#8d8f98', DARK = '#33353f';
+const poly = (c: Ctx, f: string, ...p: number[]): void => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.fill(); };
+const eyes = (c: Ctx, x: number, y: number, d: number, r = 2): void => { for (const k of [-d, d]) oval(c, INK, x + k, y, r); };
+/** Jedes Stück steht mit der Unterkante auf 0, rund 56 breit und 60 hoch. */
+const ART: Record<KeepId, (c: Ctx) => void> = {
+  kick: (c) => { box(c, WOOD, -16, -9, 32, 9, 2); poly(c, GOLD, -7, -9, 7, -9, 3, -24, -3, -24); oval(c, '#fff', 0, -40, 18); oval(c, INK, 0, -40, 6); for (let i = 0; i < 5; i++) { const a = i * 1.257 - 1.57; line(c, INK, 2, 6 * Math.cos(a), -40 + 6 * Math.sin(a), 13 * Math.cos(a), -40 + 13 * Math.sin(a)); oval(c, INK, 15 * Math.cos(a), -40 + 15 * Math.sin(a), 3.4); } },
+  outage: (c) => { c.strokeStyle = '#b5622c'; c.lineWidth = 13; c.beginPath(); c.moveTo(14, -6); c.quadraticCurveTo(36, -24, 20, -50); c.stroke(); oval(c, '#c9743a', 0, -17, 15, 17); oval(c, '#f3d9b8', -4, -14, 8, 11); oval(c, '#c9743a', -5, -40, 13, 11); poly(c, '#c9743a', -14, -46, -12, -58, -5, -49); poly(c, '#c9743a', 0, -50, 5, -58, 7, -46); eyes(c, -8, -42, 4); oval(c, WOOD, -14, -22, 6, 7); box(c, '#6b3f22', -20, -31, 12, 5, 3); },
+  coon: (c) => { for (let i = 0; i < 4; i++) oval(c, i % 2 ? DARK : FUR, 17 + i * 6, -9 - i * 3, 7, 8); oval(c, FUR, 0, -17, 16, 17); oval(c, '#c9cbd2', 0, -14, 10, 12); oval(c, FUR, 0, -41, 19, 15); for (const d of [-1, 1]) { oval(c, FUR, 14 * d, -54, 6, 7); oval(c, DARK, 8 * d, -42, 8, 5.5); oval(c, '#fff', 8 * d, -42, 3.4); oval(c, INK, 8 * d, -42, 1.8); } oval(c, IVORY, 0, -34, 7, 5); oval(c, INK, 0, -37, 2.6, 2); },
+  shred: (c) => { box(c, WOOD, -15, -6, 30, 6, 2); line(c, STEEL, 3, 0, -6, 0, -24); c.save(); c.translate(0, -32); c.rotate(-0.18); oval(c, IVORY, 0, 0, 27, 8); poly(c, RED, -24, 0, -31, -18, -20, -17, -14, -4); poly(c, RED, -6, 2, 10, 2, 2, 17, -11, 17); poly(c, '#9fd4ee', 13, -7, 23, -4, 14, -2); c.restore(); },
+  blaze: (c) => { c.fillStyle = '#d93f33'; c.beginPath(); c.ellipse(0, -16, 21, 28, 0, Math.PI, 0); c.fill(); box(c, '#b5302a', -28, -18, 56, 9, 5); box(c, '#d93f33', -4, -48, 8, 32, 3); poly(c, GOLD, -9, -36, 9, -36, 9, -26, 0, -18, -9, -26); },
+  mole: (c) => { c.save(); c.translate(-4, -34); c.rotate(0.75); box(c, WOOD, 17, -5, 26, 10, 4); c.restore(); oval(c, GOLD, -6, -36, 20); oval(c, '#bfe3f2', -6, -36, 15); oval(c, '#5a4a48', -6, -31, 9, 8); oval(c, '#f0a8a0', -6, -28, 3.4, 2.6); eyes(c, -6, -34, 3.6, 1.3); },
+  feast: (c) => { oval(c, STEEL, 0, -4, 28, 5); c.fillStyle = GOLD; c.beginPath(); c.arc(0, -7, 24, Math.PI, 0); c.fill(); oval(c, '#c98f24', 0, -34, 5); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 4; c.beginPath(); c.arc(0, -7, 17, 3.5, 4.3); c.stroke(); box(c, '#c98f24', -26, -9, 52, 4, 2); },
+  band: (c) => { c.save(); c.translate(0, -26); c.rotate(0.3); oval(c, '#b5622c', 0, 13, 15, 13); oval(c, '#b5622c', 0, -5, 11, 10); box(c, '#3a2230', -3, -34, 6, 36, 2); oval(c, '#3a2230', 0, -35, 5); for (const x of [-1.4, 1.4]) line(c, IVORY, 1.2, x, -32, x, 20); box(c, '#3a2230', -7, 15, 14, 4, 1); c.restore(); line(c, '#d9b98a', 3, 24, -3, 14, -56); },
+  lion: (c) => { oval(c, '#e8a83f', 0, -13, 17, 13); oval(c, '#b5622c', 0, -37, 23, 21); oval(c, '#f2b84f', 0, -36, 15, 14); for (const d of [-1, 1]) { oval(c, '#f2b84f', 13 * d, -51, 5); oval(c, '#f2b84f', 12 * d, -4, 7, 5); } eyes(c, 0, -39, 6); oval(c, '#7a3a2a', 0, -33, 4, 3); c.strokeStyle = INK; c.lineWidth = 1.8; c.beginPath(); c.arc(0, -31, 5, 0.3, 2.8); c.stroke(); },
+  fake: (c) => { oval(c, '#d9a56a', 0, -26, 28, 22); oval(c, '#5d3820', 11, -17, 5); for (const [x, y, f] of [[-15, -32, RED], [-4, -40, GOLD], [10, -37, '#5aa7e0'], [-15, -18, '#6fbf62'], [-3, -12, '#8d5aa8']] as const) oval(c, f, x, y, 5.4); line(c, WOOD, 4, 26, -4, 8, -56); oval(c, RED, 7, -58, 4, 7, -0.3); },
+  rat: (c) => { poly(c, '#4a7ea8', -13, -60, -1, -60, 6, -34, -4, -34); poly(c, RED, 13, -60, 1, -60, -6, -34, 4, -34); oval(c, GOLD, 0, -19, 19); oval(c, '#fbe6a2', 0, -19, 15); oval(c, '#8a7a72', 0, -16, 8, 7); for (const d of [-1, 1]) oval(c, '#8a7a72', 7 * d, -24, 4.4); eyes(c, 0, -18, 3, 1.2); oval(c, '#f0a8a0', 0, -12, 2); },
+  balloon: (c) => { oval(c, RED, 0, -40, 21, 22); oval(c, GOLD, 0, -40, 12, 22); oval(c, RED, 0, -40, 4, 22); line(c, WOOD, 1.6, -11, -22, -6, -11); line(c, WOOD, 1.6, 11, -22, 6, -11); box(c, WOOD, -8, -12, 16, 12, 3); },
+  photo: (c) => { box(c, GOLD, -28, -44, 56, 44, 3); box(c, '#a9dcf4', -23, -39, 46, 34, 1); for (const [x, f, k] of [[-10, '#e8b98c', '#5aa7e0'], [9, '#8a5a3c', '#e0a03a']] as const) { box(c, k, x - 8, -18, 16, 13, 4); oval(c, f, x, -24, 6, 7); eyes(c, x, -25, 2.2, 1); } line(c, '#e8b98c', 3, -3, -14, 3, -12); },
+  crest: (c) => { box(c, WOOD, -20, -6, 24, 6, 2); line(c, GOLD, 4, -10, -6, -10, -60); poly(c, TEAL, -8, -58, 30, -54, 30, -28, -8, -30); poly(c, IVORY, -8, -48, 30, -45, 30, -37, -8, -40); oval(c, GOLD, 11, -43, 6); },
+  town: (c) => { box(c, '#6fbf62', -30, -8, 60, 8, 3); for (const [x, h, f] of [[-24, 26, '#d9a35f'], [-8, 42, '#6f93b8'], [10, 30, '#c9705a']] as const) { box(c, f, x, -8 - h, 15, h, 1); poly(c, '#7a3a34', x - 2, -8 - h, x + 7.5, -18 - h, x + 17, -8 - h); for (let i = 0; i < 2; i++) box(c, '#ffe9a8', x + 5, -h + i * 11, 5, 6, 1); } },
+  crane: (c) => { poly(c, '#c9c2b4', -27, -40, 27, -40, 17, -4, -17, -4); poly(c, '#e6dfd0', -27, -40, 27, -40, 23, -34, -23, -34); box(c, WOOD, -24, -4, 48, 4, 1); for (let i = 0; i < 5; i++) { const a = i * 1.257 - 1.57, b = a + 0.63; if (!i) { c.fillStyle = GOLD; c.beginPath(); } c.lineTo(11 * Math.cos(a), -19 + 11 * Math.sin(a)); c.lineTo(5 * Math.cos(b), -19 + 5 * Math.sin(b)); if (i === 4) c.fill(); } },
+  museum: (c) => { poly(c, '#2f74b5', -7, -58, 7, -58, 6, -47, 19, -28, 9, 0, -9, 0, -19, -28, -6, -47); line(c, IVORY, 3, -16, -34, -8, -27, 0, -34, 8, -27, 16, -34); line(c, GOLD, 2.4, -14, -16, 14, -16); box(c, '#2f74b5', -10, -60, 20, 4, 2); },
+  salvo: (c) => { box(c, WOOD, -20, -7, 40, 7, 2); box(c, '#dfe3ea', -10, -36, 20, 30, 3); poly(c, RED, -10, -36, 10, -36, 0, -60); line(c, '#8a93a2', 3, -10, -28, 10, -28); poly(c, RED, -10, -20, -19, -7, -10, -7); poly(c, RED, 10, -20, 19, -7, 10, -7); line(c, '#8fd4f0', 4, -7, -14, 0, -20, 7, -14); },
+  cipher: (c) => { box(c, '#5a3a24', -26, -30, 52, 30, 4); box(c, '#2a2f3c', -22, -26, 44, 9, 2); for (let i = 0; i < 3; i++) box(c, IVORY, -18 + i * 13, -36, 10, 18, 2); for (let i = 0; i < 10; i++) oval(c, i % 3 ? IVORY : GOLD, -18 + (i % 5) * 9, -12 + Math.floor(i / 5) * 7, 3); },
+  tvduel: (c) => { box(c, WOOD, -16, -8, 32, 8, 2); line(c, STEEL, 4, 0, -8, 0, -26); c.save(); c.translate(0, -26); c.rotate(0.35); box(c, INK, -4, -8, 8, 18, 3); oval(c, GOLD, 0, -19, 12, 14); for (const d of [-6, 0, 6]) { line(c, '#a87c1c', 1.4, d, -30, d, -8); line(c, '#a87c1c', 1.4, -11, -19 + d, 11, -19 + d); } c.restore(); },
+  lander: (c) => { box(c, '#2a2f3c', -20, -7, 40, 7, 2); poly(c, '#b9bcc6', -16, -8, -21, -24, -8, -41, 12, -38, 21, -21, 15, -8); poly(c, '#8f939f', -16, -8, -21, -24, -6, -18, 2, -8); for (const [x, y, r] of [[3, -28, 4], [11, -19, 3], [-7, -30, 2.6]] as const) oval(c, '#8f939f', x, y, r, r * 0.7); c.strokeStyle = 'rgba(190,230,250,.7)'; c.lineWidth = 2.4; c.beginPath(); c.arc(0, -25, 29, Math.PI * 0.86, Math.PI * 2.14); c.stroke(); },
+};
+/** Schrank mit drei Brettern zu sieben Plätzen, 700 breit, 300 hoch */
+function cabinet(c: Ctx, have: readonly KeepId[], fresh: KeepId | null, t: number, b: number): void {
+  box(c, '#5d3820', 0, 0, 700, 300, 10); box(c, '#2b3a52', 14, 14, 672, 272, 4); glow(c, 'rgba(255,226,150,.38)', 350, 60, 420); c.fillStyle = '#2b3a52';
+  KEEP_IDS.forEach((id, i) => {
+    const x = 62 + (i % 7) * 96, y = 96 + Math.floor(i / 7) * 90, on = have.includes(id), pop = id === fresh ? ease(b, 0.7, 1.3) : 1;
+    if (i % 7 === 0) { box(c, WOOD, 14, y, 672, 9, 0); box(c, 'rgba(0,0,0,.3)', 14, y + 9, 672, 4, 0); }
+    if (id === fresh && pop > 0) glow(c, `rgba(255,214,110,${0.75 * pop})`, x, y - 32, 62);
+    if (!on || pop < 1) { c.globalAlpha = on ? 1 - pop : 1; box(c, 'rgba(255,255,255,.07)', x - 21, y - 50, 42, 50, 6); c.fillStyle = 'rgba(255,255,255,.26)'; c.font = '800 28px Barlow, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', x, y - 24); c.globalAlpha = 1; }
+    if (on && pop > 0) { c.save(); c.translate(x, y - (1 - pop) * 40); c.globalAlpha = pop; const k = 1.12 * (id === fresh ? 1 + 0.06 * Math.sin(t * 4) : 1); c.scale(k, k); oval(c, 'rgba(0,0,0,.35)', 0, 0, 25, 4); ART[id](c); c.restore(); }
+  });
+  c.globalAlpha = 1; for (const x of [120, 470]) poly(c, 'rgba(255,255,255,.05)', x, 14, x + 70, 14, x - 40, 286, x - 110, 286);
+}
+/** Besuch vor der Vitrine; das Handy zeigt nur etwa 290 bis 710, dort ist der Schrank schmaler. */
+export function drawVitrine(c: Ctx, s: VitrineShot, t: number, b: number): void {
+  c.save(); c.lineCap = c.lineJoin = 'round'; const g = c.createLinearGradient(0, 0, 0, 400); g.addColorStop(0, '#7c3f46'); g.addColorStop(1, '#a45a54'); c.fillStyle = g; c.fillRect(-60, -60, 1120, 470); for (let i = 0; i < 12; i++) box(c, 'rgba(255,255,255,.05)', -40 + i * 94, -60, 46, 460, 0);
+  for (const x of [84, 916]) { box(c, `rgb(${s.color.join()})`, x - 34, 0, 68, 220, 2); poly(c, `rgb(${s.color.join()})`, x - 34, 219, x + 34, 219, x, 250); oval(c, GOLD, x, 90, 18); } box(c, '#6b4630', -60, 380, 1120, 400, 0); for (let i = 0; i < 8; i++) line(c, 'rgba(30,16,8,.25)', 3, -60, 408 + i * 40, 1060, 408 + i * 40); oval(c, 'rgba(0,0,0,.3)', 500, 392, 320, 14);
+  const w = c.canvas.width < c.canvas.height * 1.2 ? 415 : 590; c.save(); c.translate(500 - w / 2, 375 - w * 3 / 7); c.scale(w / 700, w / 700); cabinet(c, s.have, s.fresh, t, b); c.restore();
+  for (let i = 0; i < 13; i++) { const x = 60 + i * 74, y = 446 + (i % 3) * 26 - 6 * Math.abs(Math.sin(t * 3 + i)), S = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'][i % 4]; box(c, ['#5aa7e0', '#e0a03a', '#8d5aa8', '#4fa078', '#d9604a'][i % 5], x - 20, y + 20, 40, 150, 11); oval(c, S, x, y, 17, 19); c.fillStyle = ['#3a2a22', '#15161c', '#b5622c', '#d9d5cc'][(i * 3) % 4]; c.beginPath(); c.ellipse(x, y - 1, 18.5, 20, 0, 0, 7); c.fill(); if (i % 4 === 1) { line(c, S, 8, x + 17, y + 38, x + 34, y - 8); oval(c, S, x + 34, y - 10, 6); } }
+  c.restore();
+}
+export const keepName = (id: KeepId): string => t('kp_' + id);
+/** Kasten über dem Abenteuerbuch */
+export function vitrineHtml(c: WinCtx): string {
+  const { s, esc } = c, have = KEEP_IDS.filter((id) => s.keeps?.[id] !== undefined), n = keepCount(s as GameState), next = keepNext(s as GameState), last = [...have].sort((a, b) => s.keeps![b]! - s.keeps![a]!)[0];
+  const src = make('vitrine-' + have.join('-'), 700, 300, 2, (x) => { x.lineJoin = 'round'; cabinet(x, have, null, 0, 9); });
+  return `<h3>${esc(t('kp_t'))} · ${n} / ${KEEP_IDS.length}</h3><img class="vitrine" alt="${esc(have.map(keepName).join(', ') || t('kp_none'))}" src="${src}"><p class="hint">${esc(n ? t('kp_last', { x: keepName(last) }) : t('kp_none'))} ${esc(next ? t('kp_next', { n: next - n, a: KEEP_STAB }) : t('kp_full'))}</p>`;
+}
