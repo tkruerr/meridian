@@ -3075,14 +3075,16 @@ const names = (ids: number[]) => (ids.length ? ids.map(name).join(', ') : t('non
 const pct = (v: number) => Math.round(v * 100) + percent();
 const relCls = (r: number) => (r >= 25 ? 'good' : r <= -25 ? 'bad' : '');
 
+/** Ein Wort zur Zahl, damit die Kriegsbilanz auch ohne Erklärung verständlich ist. */
+const warWord = (v: number) => (v >= VASSAL_DEMAND_SCORE * 100 ? 'ws_4' : v >= 8 ? 'ws_3' : v > -8 ? 'ws_2' : v > -40 ? 'ws_1' : 'ws_0');
 /** Kriegsbilanz gegen ein Land: positiv heißt, du gewinnst. Ab +0,5 nimmt die KI eine Unterwerfung an. */
 function warRow(c: number): string {
   const w = findWar(s, s.player, c);
   if (!w) return '';
   const v = warScore(s, w, s.player);
   const full = Math.round(v * 100), sign = full > 0 ? '+' : full < 0 ? '−' : '';
-  const n = Math.max(-100, Math.min(100, full)), cls = v >= VASSAL_DEMAND_SCORE ? 'good' : v < 0 ? 'bad' : '';
-  return `<div class="rel tug" title="${esc(t('warScoreHint'))}"><span>${esc(t('warScore'))}</span><b class="${cls}">${sign}${Math.abs(full)}</b><i class="${v < 0 ? 'bad' : 'good'}"><u style="left:${n < 0 ? 50 + n / 2 : 50}%;width:${Math.abs(n) / 2}%"></u></i><small>${esc(t('warScoreMark'))}</small></div>`;
+  const n = Math.max(-100, Math.min(100, full)), cls = full >= 8 ? 'good' : full <= -8 ? 'bad' : '';
+  return `<div class="rel tug" title="${esc(t('warScoreHint'))}"><span>${esc(t('warScore'))}</span><b class="${cls}">${esc(t(warWord(full)))} (${sign}${Math.abs(full)})</b><i class="${v < 0 ? 'bad' : 'good'}"><u style="left:${n < 0 ? 50 + n / 2 : 50}%;width:${Math.abs(n) / 2}%"></u></i><small>${esc(t('warScoreMark'))}</small></div>`;
 }
 
 /** Übersicht der eigenen Kriege mit Bilanz; ein Klick auf den Namen wählt das Land. */
@@ -3312,13 +3314,11 @@ function warList(): string {
   const p = s.player;
   const wars = s.wars.filter((w) => w.a === p || w.b === p);
   if (!wars.length) return '';
-  // Ein Wort zur Zahl, damit die Kriegsbilanz auch ohne Erklärung verständlich ist
-  const word = (v: number) => (v >= VASSAL_DEMAND_SCORE * 100 ? 'ws_4' : v >= 8 ? 'ws_3' : v > -8 ? 'ws_2' : v > -40 ? 'ws_1' : 'ws_0');
   const rows = wars.map((w) => {
     const e = w.a === p ? w.b : w.a;
     const v = Math.round(warScore(s, w, p) * 100);
-    const cls = v >= VASSAL_DEMAND_SCORE * 100 ? 'good' : v <= -8 ? 'bad' : '';
-    return `<li><button class="link" data-a="pick" data-v="${e}">${flagHtml(s.countries[e])}${esc(name(e))}</button><span class="${cls}" title="${esc(t('warScoreHint'))}"><small>${esc(t(word(v)))}</small> ${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}</span><i class="lead ${v < 0 ? 'low' : ''}"><i style="width:${Math.min(50, Math.abs(v) / 2)}%"></i></i></li>`;
+    const cls = v >= 8 ? 'good' : v <= -8 ? 'bad' : '';
+    return `<li><button class="link" data-a="pick" data-v="${e}">${flagHtml(s.countries[e])}${esc(name(e))}</button><span class="${cls}" title="${esc(t('warScoreHint'))}"><small>${esc(t(warWord(v)))}</small> ${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}</span><i class="lead ${v < 0 ? 'low' : ''}"><i style="width:${Math.min(50, Math.abs(v) / 2)}%"></i></i></li>`;
   });
   const all = wars.length > 1 ? `<div class="row"><button data-a="peaceAll" title="${esc(t('peaceAllHint'))}">${icon('Handshake')}${esc(t('peaceAll'))}</button></div>` : '';
   return `<h2>${icon('Swords')}${esc(t('yourWars', { n: wars.length }))}</h2><ul class="wars">${rows.join('')}</ul>${all}${standingHtml(winCtx())}`;
@@ -3331,6 +3331,7 @@ function landFacts(c: number): string {
   const fact = (ic: keyof typeof ICONS, label: string, v: string, tip = label) => `<span title="${esc(tip)}">${icon(ic)}<b>${esc(v)}</b><small>${esc(label)}</small></span>`;
   let out = `<div class="facts">${fact('Users', t('pop'), fmt(st.pop))}${fact('Coins', t('fIncome'), fmt(st.income), `${t('income')}\n${incomeTip(c)}`)}${fact('Shield', t('army'), fmt(st.armyStrength))}${s.cities ? fact('Building2', t('w_cities'), String(st.cityCount ?? 0)) : ''}</div>`;
   if (p < 0 || c === p) return out;
+  if (atWar(s, p, c)) out += warRow(c); // im Krieg zählt zuerst, wer vorn liegt
   // Zahl und Haltungswort aus derselben Beziehung
   const r = relation(s, p, c), hint = relHint(relBaseline(s, p, c));
   const mood = r >= 50 ? 'friendly' : r >= 15 ? 'warm' : r > -15 ? 'neutral' : r > -50 ? 'wary' : 'hostile';
@@ -3341,7 +3342,7 @@ function landFacts(c: number): string {
   const calm = hasTruce(s, p, c) ? s.truces.find((x) => (x.a === p && x.b === c) || (x.a === c && x.b === p)) : undefined;
   if (allied(s, p, c) && s.crests?.[c]) out += `<div class="crestrow">${crestHtml(s, c)}<span>${esc(t('cst_ours'))}<b>„${esc(t('cst_m' + s.crests[c][2]))}“</b></span></div>`;
   out += `<div class="chips">${atWar(s, p, c) ? chip(t('atWar'), 'bad') : calm ? chip(`${t('truce')} ${t('until', { date: fdate(calm.until) })}`) : ''}${status ? chip(status, 'gold') : ''}${k.rival === p ? chip(t('rival'), 'bad', t('rivalHint')) : ''}${chip(t(strengthWord(c, p)), '', t('strengthHint'))}${chip(t('nature_' + nature), nature === 'warlike' ? 'bad' : nature === 'peaceful' ? 'good' : '', t('natureHint'))}${chip(t('style_' + styleOf(s, c)), '', t('styleTip_' + styleOf(s, c)))}${c !== p && (st.asleep ?? 0) > 0.3 * st.armyStrength ? chip(t('asleep'), 'good', t('asleepHint')) : ''}</div>`;
-  return atWar(s, p, c) ? `${out}${warRow(c)}` : out;
+  return out;
 }
 
 function diploRows(c: number): string {
