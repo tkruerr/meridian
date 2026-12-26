@@ -2,7 +2,8 @@ import { expect, it } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, tick } from '../src/sim';
-import { ADV_GAPS, ASK_GAPS, adventure, quiet } from '../src/sim/pace';
+import { declareWar } from '../src/sim/actions';
+import { ADV_GAPS, ASK_GAPS, adventure, quiet, WAR_BACK, WAR_EASE, WAR_PACE, WAR_TALES } from '../src/sim/pace';
 
 const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
 it('Forderungen, Machtproben, Affären und Entscheidungen halten Abstand zueinander', () => {
@@ -56,4 +57,11 @@ it('In jeder Partie kommen andere Abenteuer zuerst, und spätestens nach vier Wo
     s.adventure = 200 - ADV_GAPS[1] + 1; for (const id of ids) expect(adventure(s, id)).toBe(false);
   }
   expect(firsts.size).toBeGreaterThan(3);
+});
+
+it('Im Krieg haben Kriegsabenteuer Vorrang, sonst kämen sie nie dran', () => {
+  const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 1), p = (s.player = s.countries.findIndex((c) => c.tag === 'DEU')); s.day = 200; s.events.length = 0; delete s.asked;
+  const first = (id: string, from: number): number => { for (let d = from; d < from + 200; d++) { s.day = d; if (adventure(s, id)) return d; } return Infinity; };
+  s.adventure = 190; expect(first('coon', 200)).toBeGreaterThanOrEqual(190 + ADV_GAPS[1]); s.day = 200; declareWar(s, p, s.countries.findIndex((c) => c.tag === 'POL')); s.events.length = 0; delete s.asked;
+  const war = WAR_TALES.map((id) => first(id, 200)); for (const d of war) { expect(d).toBeGreaterThanOrEqual(Math.max(190 + ADV_GAPS[1] * WAR_PACE, 200 + WAR_EASE)); expect(d).toBeLessThan(first('coon', 200)); } expect(first('coon', 200)).toBeGreaterThanOrEqual(190 + ADV_GAPS[1] + WAR_BACK); expect(new Set(war).size).toBeGreaterThan(2);
 });

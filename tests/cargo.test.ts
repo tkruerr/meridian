@@ -18,5 +18,5 @@ it('Wenige Tausche bringen mehr, am Ende hilft der Ladetrupp', () => {
 });
 it('Kommt nur im Krieg und geht nach der Frist', () => {
   s.day = Math.ceil(CARGO_FIRST / 5) * 5 + 2; delete s.cargoNext; const clear = () => { delete s.asked; delete s.adventure; delete s.tales; }; clear(); cargoStep(s); expect(s.cargo).toBeUndefined();
-  s.day -= 20; declareWar(s, p, foe); s.day += 20; clear(); cargoStep(s); expect(s.cargo?.foe).toBe(foe); s.day += CARGO_DAYS + 1; cargoStep(s); expect(s.cargo).toBeUndefined();
+  s.day -= 45; declareWar(s, p, foe); s.day += 45; clear(); cargoStep(s); expect(s.cargo?.foe).toBe(foe); s.day += CARGO_DAYS + 1; cargoStep(s); expect(s.cargo).toBeUndefined();
 });
