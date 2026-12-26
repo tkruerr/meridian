@@ -36,6 +36,7 @@ import { dryCard } from './ui/dry';
 import { gavelCard } from './ui/gavel';
 import { cabalCard, cabalSituation } from './ui/cabal';
 import { fallCard } from './ui/fall';
+import { luckCard } from './ui/luck';
 import { giantCard, giantSituation } from './ui/giant';
 import { ferryCard } from './ui/ferry';
 import { jointHtml, jointSituation } from './ui/joint';
@@ -119,7 +120,7 @@ import {
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
   type Command, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
-  cabalOpen, fallOpen, callOpen, dryOpen, gavelOpen, giantOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
+  cabalOpen, fallOpen, luckOpen, callOpen, dryOpen, gavelOpen, giantOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
 } from './sim';
 import { touchUI } from './ui/touchwords';
 import { bindWhy } from './ui/why';
@@ -862,6 +863,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'joint': key = 'ev_jt_' + e.how; ids = { c: e.foe }; raw = { city: cityName(s, e.city, lang()), who: e.by.map(name).join(', ') }; cls = e.how === 'late' ? 'bad' : 'good'; break;
       case 'ferry': key = 'ev_fy_' + e.how; ids = { c: e.who, e: e.foe }; keys = { what: 'sz_' + e.id }; break;
       case 'doze': key = 'ev_doze'; ids = { c: e.foe }; cls = 'good'; break;
+      case 'luck': if (e.how === 'star') { key = e.n < e.need ? 'ev_lk_star' : 'ev_lk_full'; raw = { n: String(e.n), m: String(e.need) }; } else { key = 'ev_lk_pick'; keys = { x: 'lk_' + e.id }; } cls = 'good'; break;
       case 'trust': key = 'ev_tr_' + e.how; raw = { v: String(Math.abs(e.v)) }; cls = e.how === 'up' ? 'good' : 'bad'; break;
       case 'fall': key = 'ev_zf_' + e.how; ids = { c: e.foe }; raw = { n: String(e.n) }; break;
       case 'cabal': key = 'ev_cb_' + e.how; ids = { c: e.foe }; raw = { n: String(e.n ?? 0) }; cls = e.how === 'leak' ? 'bad' : e.how === 'warn' || e.how === 'gold' ? 'good' : ''; break;
@@ -1176,6 +1178,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'golden': return e.how === 'start' || e.how === 'won' ? 'triumph' : e.how === 'lost' ? 'loss' : 'notify';
     case 'joint': return e.how === 'won' ? 'cheer' : 'notify';
     case 'ferry': return 'notify';
+    case 'luck': return e.how === 'pick' || e.n >= e.need ? 'triumph' : 'cheer';
     case 'trust': return e.how === 'up' ? 'cheer' : 'alarm';
     case 'fall': return 'notify';
     case 'cabal': return e.how === 'leak' || e.how === 'strike' ? 'alarm' : 'notify';
@@ -2228,6 +2231,7 @@ function openCards(): Card[] {
   add(sagaCardOpen(winCtx()), 'saga', roomy, () => sagaCard(winCtx()));
   add(ferryOpen(s), 'ferry', idle, () => ferryCard(winCtx()));
   add(perilOpen(s), 'peril', idle, () => perilCard(winCtx()));
+  add(luckOpen(s), 'luck', idle, () => luckCard(winCtx()));
   add(fallOpen(s), 'fall', idle, () => fallCard(winCtx()));
   add(cabalOpen(s), 'cabal', idle, () => cabalCard(winCtx()));
   add(giantOpen(s), 'giant', s.giant?.last ? roomy : idle, () => giantCard(winCtx()));

@@ -2,7 +2,7 @@
 // Folgen; Monate später meldet er sich wieder und erzählt, was daraus wurde. Zählt nicht als große Frage (pace.ts), damit
 // alles andere so oft kommt wie bisher, und braucht keinen Zufallsstrom.
 
-import { applyEffect, dayPay, type Effect } from './dilemma-more';
+import { applyEffect, costPay, type Effect } from './dilemma-more';
 import { foreignShare } from './occupation';
 import { quiet } from './pace';
 import { enemiesOf } from './state';
@@ -72,7 +72,7 @@ export const guestGood = (id: GuestId, i: GuestPick): boolean => i < 2 && (GUEST
 export function guestBlock(s: GameState, i: GuestPick): '' | 'gold' {
   if (!s.guest) return 'gold'; // schon beantwortet
   const v = s.guest.back === undefined ? guestEffect(s, i).gold ?? 0 : 0;
-  return v < 0 && s.countries[s.player].treasury < -v * dayPay(s) ? 'gold' : '';
+  return v < 0 && s.countries[s.player].treasury < -v * costPay(s) ? 'gold' : '';
 }
 /** Antwort auf das Anliegen; beim Wiedersehen gibt es nur eine, die Folge steht schon fest. */
 export function guestSay(s: GameState, i: GuestPick): boolean {

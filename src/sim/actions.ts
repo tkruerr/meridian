@@ -113,6 +113,7 @@ import { meetDry } from './dry';
 import { meetGavel } from './gavel';
 import { meetGiant } from './giant';
 import { meetFall } from './fall';
+import { noteLuck, pickLuck } from './luck';
 import { meetCabal } from './cabal';
 import { meetPinch } from './pinch';
 import { forgeFx, meetForge, startForge } from './forge';
@@ -122,7 +123,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -384,6 +385,7 @@ export type Command =
   | { t: 'gavel'; act: GavelAct }
   | { t: 'giant'; act: GiantAct }
   | { t: 'fall'; act: FallAct }
+  | { t: 'luck'; id: LuckId }
   | { t: 'cabal'; act: CabalAct }
   | { t: 'call'; act: CallAct }
   | { t: 'pinch'; act: PinchAct }
@@ -480,7 +482,7 @@ export function getPathFinder(s: GameState): PathFinder {
 export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
   const deed = who >= 0 && who === s.player ? deedOf(s, cmd) : null, from = s.events.length, ok = run(s, who, cmd);
   if (ok && deed) noteDeed(s, deed);
-  if (ok && who >= 0 && who === s.player) { noteCup(s, from); noteKeeps(s, from); noteAlbum(s, from); }
+  if (ok && who >= 0 && who === s.player) { noteCup(s, from); noteKeeps(s, from); noteAlbum(s, from); noteLuck(s, from); }
   return ok;
 }
 function run(s: GameState, who: number, cmd: Command): boolean {
@@ -647,6 +649,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'pinch': return who === s.player && meetPinch(s, cmd.act);
     case 'sue': return who === s.player && sue(s, cmd.target, cmd.kind);
     case 'cabal': return who === s.player && meetCabal(s, cmd.act);
+    case 'luck': return who === s.player && pickLuck(s, cmd.id);
     case 'fall': return who === s.player && meetFall(s, cmd.act);
     case 'giant': return who === s.player && meetGiant(s, cmd.act);
     case 'gavel': return who === s.player && meetGavel(s, cmd.act);

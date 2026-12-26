@@ -1456,6 +1456,45 @@
     }
   },
   {
+    "id": "2026-12-26-preise",
+    "date": "2026-12-26",
+    "image": "port",
+    "title": {
+      "de": "Faire Preise für kleine Länder",
+      "en": "Fair prices for small countries"
+    },
+    "text": {
+      "de": "In Togo kostete die Hilfe nach einem Erdbeben so viel, wie das Land in einem Dreivierteljahr einnimmt. Jetzt richten sich die Preise bei Ereignissen, Besuchen und Geschichten nach deinem Einkommen. Geschenke bleiben so groß wie bisher.",
+      "en": "In Togo, help after an earthquake cost as much as the country earns in nine months. Prices for events, visits and stories now follow your income. Gifts stay as big as before."
+    }
+  },
+  {
+    "id": "2026-12-26-machtprobe",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Dein Außenminister hält dagegen",
+      "en": "Your foreign minister stands firm"
+    },
+    "text": {
+      "de": "Wer das Äußere einem Minister überließ, verlor bisher jede Machtprobe, weil niemand antwortete. Jetzt hält das Amt dagegen und sucht dann einen Kompromiss. Zwei Wochen lang bist in jeder Runde erst du am Zug.",
+      "en": "If you left foreign affairs to a minister, you lost every showdown because nobody answered. Now the ministry stands firm and then looks for a compromise. In each round the first two weeks are yours."
+    }
+  },
+  {
+    "id": "2026-12-26-gluecksterne",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Glückssterne für gute Spieler",
+      "en": "Lucky stars for skilled players"
+    },
+    "text": {
+      "de": "Schaffst du ein kleines Abenteuer mit Bestnote, bekommst du einen Glücksstern. Ist die Reihe voll, suchst du dir einen von drei Vorteilen für dein Land aus: Gold, Rekruten, schnellere Forschung, stärkere Truppen und mehr.",
+      "en": "Finish a small adventure with top marks and you earn a lucky star. Once the row is full, you choose one of three advantages for your country: gold, recruits, faster research, stronger troops and more."
+    }
+  },
+  {
     "id": "2026-12-26-notfrieden",
     "date": "2026-12-26",
     "image": "shield",
