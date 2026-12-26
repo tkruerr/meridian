@@ -58,7 +58,7 @@ import { atWar, enemiesOf, findWar, coldWar, hasTruce, isCore, rebuildAccessMatr
 import type { CoupAct, CoupNight, UpsetAct, GoldenId, FinalePath, AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { sue, type SueKind } from './ways';
-import { setMuster } from './muster';
+import { meetCall, setMuster } from './muster';
 import { acceptDeal, disarmed, proposeTreaty, type Clause } from './treaty';
 import { answerUltimatum, sendUltimatum } from './ultimatum';
 import { answerTribute, demandTribute } from './tribute';
@@ -117,7 +117,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -314,6 +314,7 @@ export type Command =
   | { t: 'mail'; id: number; ans: MailAnswer }
   | { t: 'hearts'; act: HeartsAct; foe?: number; city?: number }
   | { t: 'peril'; act: PerilAct }
+  | { t: 'call'; act: CallAct }
   | { t: 'pinch'; act: PinchAct }
   | { t: 'bubble'; act: BubbleAct }
   | { t: 'rest'; on: boolean; ids?: number[] }
@@ -544,6 +545,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'wedge': return who === s.player && meetWedge(s, cmd.act);
     case 'pinch': return who === s.player && meetPinch(s, cmd.act);
     case 'sue': return who === s.player && sue(s, cmd.target, cmd.kind);
+    case 'call': return who === s.player && meetCall(s, cmd.act);
     case 'peril': return who === s.player && meetPeril(s, cmd.act);
     case 'proxy': return who === s.player && meetProxy(s, cmd.act);
     case 'stray': return who === s.player && answerCourt(s, cmd.act);
