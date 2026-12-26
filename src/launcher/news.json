@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-geheimcode",
+    "date": "2026-12-26",
+    "image": "duel",
+    "title": {
+      "de": "Knack den Geheimcode",
+      "en": "Crack the secret code"
+    },
+    "text": {
+      "de": "Im Krieg fängt der Funk verschlüsselte Nachrichten ab. Drei Zeichen, vier Versuche: Die Maschine zeigt, was schon stimmt. Wer es schafft, liest beim Gegner mit und kämpft 60 Tage lang besser. Die Katze auf der Maschine hilft leider nicht.",
+      "en": "In wartime the radio catches encrypted messages. Three signs, four attempts: the machine shows what is already right. Succeed and you read along with the enemy and fight better for 60 days. Sadly, the cat on the machine is no help."
+    }
+  },
+  {
     "id": "2026-12-26-geleitzug",
     "date": "2026-12-26",
     "image": "sea",

@@ -32,6 +32,8 @@ import { OMEN_ICON, omenGoal } from './year';
 import { lineupOf, MOLE_ICON, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
 import { BRIDGE_BEST, BRIDGE_ROWS, bridgeOpen, bridgePath } from '../sim/polar';
 import { badGap, gain } from './polar';
+import { CIPHER_FIGHT, CIPHER_FX, CIPHER_LEN, CIPHER_TRIES, cipherMarks, cipherOpen } from '../sim/cipher';
+import { SIGN_ICON, type CipherShot } from './cipher';
 import { convoyBlock, convoyPay, HUNT_COLS, HUNT_SHIPS, HUNT_SHOTS, huntFrom, huntHit, huntOpen } from '../sim/convoy';
 import { missionOdds, SAFE_NUM, SAFE_TRIES, safeGain, safeOpen, safeState, turnOpen } from '../sim/agent';
 import { spyChance } from '../sim/spy';
@@ -628,6 +630,34 @@ export const huntFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (s.convoy === x) return;
   const n = hits();
   yield { shot: shot('end'), chap, title: t('hnt_end' + n), text: t(n ? 'hnt_won' : 'hnt_lost', { c, v: o.fmt((gold * n) / HUNT_SHIPS) }), sound: n === HUNT_SHIPS ? 'triumph' : n ? 'cheer' : 'loss' };
+})(), true);
+
+// ---------- Geheimcode knacken ----------
+export const cipherFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.cipher; if (!x || !cipherOpen(s)) return;
+  const c = o.name(x.foe), chap = t('cph_place', { date: o.date() }), mara = castHtml('mara'), code = [...x.code], tries = x.tries.map((g) => [...g]), pct = Math.round(CIPHER_FX.dmg! * 100);
+  let cur: number[] = []; const shot = (what: CipherShot['what']): Shot => ({ k: 'cipher', code, tries: tries.map((g) => [...g]), cur: [...cur], what });
+  if (!tries.length) {
+    let go = false;
+    yield { shot: shot('aim'), chap, text: t('cph_in', { c }), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Lock', label: t('cph_go'), sub: t('cph_go_s', { n: CIPHER_TRIES, p: pct, d: CIPHER_FIGHT }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('cph_no'), go: () => o.run({ t: 'cipher', g: [] }) }] };
+    if (!go) return;
+  }
+  while (s.cipher === x && cipherOpen(s)) {
+    cur = [];
+    while (cur.length < CIPHER_LEN) {
+      const n = cur.length, left = CIPHER_TRIES - tries.length;
+      yield { shot: shot('aim'), chap: `${chap}, ${t(left === 1 ? 'cph_left1' : 'cph_left', { n: left })}`, text: t('cph_pick' + n), hint: { face: mara, text: t(tries.length ? 'cph_rule' : 'cph_tip') }, picks: SIGN_ICON.map((icon, i): Pick => ({ icon, cls: 'num sign', label: t('cph_s' + i), off: cur.includes(i), go: () => { cur.push(i); } })) };
+      if (cur.length === n) return;
+    }
+    if (s.cipher !== x) return;
+    const g = cur, m = cipherMarks(code, g), hit = m.filter((v) => v === 2).length, near = m.filter((v) => v === 1).length;
+    tries.push(g); cur = []; o.run({ t: 'cipher', g });
+    yield { shot: shot('check'), chap, text: hit === CIPHER_LEN ? t('cph_click') : t(hit + near === CIPHER_LEN ? 'cph_mix' : hit + near ? 'cph_part' : 'cph_zero', { n: hit + near }), sound: 'click', ms: 3400 };
+  }
+  if (cipherMarks(code, tries.at(-1) ?? []).filter((v) => v === 2).length === CIPHER_LEN) {
+    yield { shot: shot('open'), chap, title: t('cph_won'), text: t('cph_msg' + ((code[0] + code[1]) % 4)), sound: 'triumph' };
+    yield { shot: shot('open'), chap, text: t('cph_gain', { c, p: pct, d: CIPHER_FIGHT }), sound: 'cheer' };
+  } else if (tries.length >= CIPHER_TRIES) yield { shot: shot('lost'), chap, title: t('cph_lost'), text: t('cph_lost_t', { s: code.map((i) => t('cph_s' + i)).join(', ') }), sound: 'loss' };
 })(), true);
 
 // ---------- Der Maulwurf ----------
