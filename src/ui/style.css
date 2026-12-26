@@ -1140,3 +1140,11 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 .findbook svg{width:44px;height:44px}.findbook small{font-size:12.5px;line-height:1.2;color:var(--dim)}.findbook li:not(.on) svg{filter:brightness(0) opacity(.45)}
 .offer .topic.mole{height:auto;aspect-ratio:460/306;object-fit:cover}
 @media (max-width:640px){.legend:not(.range){grid-template-columns:repeat(2,minmax(0,auto))}.legend>span{white-space:normal;line-height:1.2;min-width:0}}
+.modes button{flex:none}
+/* Handy quer: Alle vier Werte passen in die Leiste, die Kartenansichten stehen zu zweit */
+@media (max-height:500px) and (min-width:641px){.modes:has(img){display:grid;grid-template-columns:1fr 1fr;width:min(400px,calc(100% - 20px))}.modes:has(img)>b{grid-column:1/-1}.modes img{width:62px;height:36px}}
+@media (max-height:560px) and (min-width:641px) and (max-width:860px){.top .tools .lng{display:none}.top:has(.speed){gap:0 6px;padding:0 8px}.top:has(.speed) .stat{padding:4px 3px;gap:0 4px;font-size:14px}.top .stat i{font-size:12px}.top .stat:has(>small)>svg.i{width:16px;height:16px}.top .stats{gap:0}.top .date{font-size:14.5px}.top .clock{gap:6px}.top:has(.speed) .speed button{padding:3px 6px}.top .tools button{padding:4px 5px}.top .tools{gap:0}}
+@media (max-height:560px) and (max-width:700px){.top:has(.speed) .stats .stat>i{display:none}}
+.modes.modes{background:#0e192bf7}.raise b{letter-spacing:-.2px}
+@media (max-height:560px) and (max-width:700px) and (min-width:641px){.top .tools button{padding:4px 3px}.top:has(.speed) .speed button{padding:3px 5px}.top .who .flag{width:30px;height:22px}}
+@media (max-width:860px){.right .raise b{font-size:13px;left:6px;right:2px}}
