@@ -1,0 +1,85 @@
+// Meldungen: Was dich betrifft, steht getrennt vom Weltgeschehen, und Wichtiges bleibt oben, bis du es abhakst.
+// Eine neue Nachricht zur selben Sache (Aufmarsch, Krieg, Frieden mit einem Land) löst die alte ab, statt sich dazuzustellen.
+
+import type { GameEvent } from '../sim';
+
+export interface Note {
+  day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; list?: number[]; gold?: number; cls: string;
+  world?: boolean; // Weltgeschehen ohne dich
+  pin?: boolean; // wichtig und noch nicht abgehakt
+  sub?: string; // worum es geht, siehe subject()
+  n?: number; // wie oft dieselbe Nachricht schon kam
+  no?: number; // laufende Nummer
+  at?: number; // Uhrzeit des Eintreffens in ms, für das kurze Aufleuchten
+}
+
+export const PIN_MAX = 12, OWN_MAX = 80, WORLD_MAX = 60;
+
+// Alltag: steht im Verlauf, muss aber nicht abgehakt werden
+const ROUTINE = new Set<GameEvent['type']>(['recruitFailed', 'noPath', 'peaceRejected', 'allianceRejected', 'tradeRejected', 'battle', 'spy', 'op', 'trade', 'tech', 'cityBuilt', 'envoy', 'relationsImproved', 'invested', 'insight', 'mission', 'answer', 'incited', 'deputy', 'course', 'reparations', 'subsidy', 'guarantee', 'neutral', 'contain', 'court', 'pocket', 'fame', 'year', 'demand', 'promoted', 'racePush', 'warAim']);
+const GLAD = new Set<GameEvent['type']>(['peace', 'capital', 'vassalized', 'independence', 'allianceFormed', 'annexed', 'crisis', 'victory', 'freed']);
+
+/** Muss der Spieler das gesehen haben? Schlechte Nachrichten außer Alltag, dazu die großen guten. */
+export const weighty = (type: GameEvent['type'], cls: string): boolean => (cls === 'bad' && !ROUTINE.has(type)) || (cls === 'good' && GLAD.has(type));
+
+/** Worum es geht: Nachrichten mit gleichem Schlüssel lösen einander ab. Leer: steht für sich. */
+export function subject(e: GameEvent, p: number): string {
+  switch (e.type) {
+    case 'war': case 'peace': return e.a === p || e.b === p ? `war:${e.a === p ? e.b : e.a}` : '';
+    case 'coalition': return e.against === p ? `war:${e.country}` : '';
+    case 'massing': return `war:${e.from}`;
+    case 'rival': return `rival:${e.from}`;
+    case 'allianceFormed': case 'allianceBroken': return e.a === p || e.b === p ? `ally:${e.a === p ? e.b : e.a}` : '';
+    case 'vassalized': case 'independence': case 'annexed': return `vassal:${e.vassal}`;
+    case 'unrest': case 'revoltQuelled': case 'revolt': return `unrest:${e.country}`;
+    case 'capital': return `capital:${e.country}`;
+    case 'cityTaken': return `city:${e.city}`;
+    case 'ultimatum': return `ultimatum:${e.from}:${e.to}`;
+    case 'worldEvent': return `world:${e.kind}`;
+    case 'strike': return `strike:${e.kind}:${e.by}:${e.on}`;
+    case 'armyDestroyed': case 'crisis': case 'exile': return e.type;
+    case 'treaty': case 'era': case 'saga': case 'victory': return '';
+  }
+  if (!('how' in e)) return '';
+  const x = e as unknown as Record<string, unknown>;
+  return [e.type, x.foe ?? x.c ?? x.on ?? '', x.city ?? x.name ?? ''].join(':');
+}
+
+let count = 0;
+/** Neue Meldung oben einfügen. Ältere zur selben Sache sind damit überholt und nicht mehr angeheftet. */
+export function addNote(log: Note[], note: Note, now = 0): void {
+  note.no = ++count;
+  note.at = now;
+  if (note.sub) for (const x of log) if (x.sub === note.sub && x.pin) {
+    x.pin = false;
+    if (x.key === note.key) note.n = (note.n ?? 1) + (x.n ?? 1);
+  }
+  log.unshift(note);
+  // Jede Sorte hat ihr eigenes Kontingent: Weltgeschehen verdrängt nie, was dich betrifft
+  let pins = 0, own = 0, world = 0;
+  const keep = log.filter((x) => {
+    if (x.pin && ++pins > PIN_MAX) x.pin = false;
+    return x.pin || (x.world ? ++world <= WORLD_MAX : ++own <= OWN_MAX);
+  });
+  if (keep.length < log.length) log.splice(0, log.length, ...keep);
+}
+
+export const pinned = (log: Note[]): Note[] => log.filter((x) => x.pin);
+
+/** Abhaken: eine Meldung oder, ohne Nummer, alle. Sie bleiben im Verlauf stehen. */
+export function tickOff(log: Note[], no?: number): void {
+  for (const x of log) if (no === undefined || x.no === no) x.pin = false;
+}
+
+/** So lange steht eine Eilmeldung: Zeit zum Hinsehen und in Ruhe zu Ende lesen. */
+export const readMs = (b: { title: string; text: string }): number => Math.max(9000, 4000 + (b.title.length + b.text.length) * 65);
+const WAIT_MAX = 3;
+/** Einreihen. Ist die Schlange voll, weicht eine gute Nachricht der schlechten; alle stehen ohnehin unter „Meldungen“. */
+export function enqueue<T extends { bad: boolean }>(queue: T[], b: T, max = WAIT_MAX): void {
+  if (queue.length >= max) {
+    const i = b.bad ? queue.findIndex((x) => !x.bad) : -1;
+    if (i < 0) return;
+    queue.splice(i, 1);
+  }
+  queue.push(b);
+}
