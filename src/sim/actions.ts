@@ -150,7 +150,7 @@ import { duelSay } from './tvduel';
 import { lionBar } from './lion';
 import { townPut } from './town';
 import { noteKeeps } from './vitrine';
-import { noteCup } from './cup';
+import { cupAsk, noteCup } from './cup';
 import { noteAlbum } from './album';
 import { coonPick } from './coon';
 import { shredSwap } from './shred';
@@ -316,6 +316,7 @@ export type Command =
   | { t: 'sheep'; dir: number } // Laufrichtung 0 bis 3, -1 abgelehnt
   | { t: 'circus'; beast: number } // Tier, das als nächstes hinaufspringt, -1 abgelehnt
   | { t: 'loaf'; cell: number } // Feld, zu dem der Wagen fährt, -1 abgelehnt
+  | { t: 'cup'; foe: number } // Nachbarn zum Freundschaftsspiel herausfordern
   | { t: 'barter'; stall: number } // Stand zum Tauschen, -1 abgelehnt
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
@@ -517,6 +518,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'sheep': return who === s.player && sheepGo(s, cmd.dir);
     case 'circus': return who === s.player && circusGo(s, cmd.beast);
     case 'loaf': return who === s.player && loafGo(s, cmd.cell);
+    case 'cup': return who === s.player && cupAsk(s, cmd.foe);
     case 'barter': return who === s.player && barterGo(s, cmd.stall);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);

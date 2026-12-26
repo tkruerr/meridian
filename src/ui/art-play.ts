@@ -20,6 +20,13 @@ function kid(c: Ctx, x: number, y: number, coat: string, m: 1 | -1): void { box(
 function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (let i = 0; i < 3; i++) shape(c, f, x, y - h + i * h * 0.2, x - h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22, x + h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22); box(c, INK, x - 1.2, y - 3, 2.4, 4); }
 
 export const PLAY_ART: Record<string, (c: Ctx) => void> = {
+  swapmarket(c) {
+    sky(c, '#5aa6d6', '#bfe0ea', '#f2e6c4'); for (const [x, h, a, b] of [[0, 34, '#d99a74', '#8a4a3a'], [28, 28, '#d9bf86', '#a8543a'], [84, 30, '#c48a7a', '#8a4a3a'], [108, 36, '#aebc96', '#a8543a']] as const) { box(c, a, x, 60 - h, 26, h + 8); shape(c, b, x - 2, 61 - h, x + 13, 51 - h, x + 28, 61 - h); for (let i = 0; i < 4; i++) box(c, '#ffeab0', x + 5 + (i % 2) * 10, 65 - h + Math.floor(i / 2) * 11, 5, 7, 0.6); } box(c, '#cdb48a', 0, 64, W, 20); for (let i = 0; i < 12; i++) oval(c, '#bfa478', (i * 23) % W, 69 + (i % 3) * 5, 7, 2.2);
+    // Stand mit Händlerin, links der Knopf, rechts das Klavier
+    box(c, '#6a4428', 40, 26, 52, 24); oval(c, SKIN, 66, 41, 5); hill(c, '#5a2a1c', 66, 40.4, 5.6, 5.4); shape(c, '#2f8a7a', 58, 54, 60, 46.5, 72, 46.5, 74, 54); for (const m of [-1, 1]) oval(c, INK, 66 + m * 1.9, 41, 0.7); line(c, '#a8453a', 0.9, 64.6, 43.4, 66, 44, 67.4, 43.4); box(c, '#fff3d8', 37, 50, 58, 17, 2); box(c, '#dcc69a', 37, 64.5, 58, 2.5, 1); for (let i = 0; i < 7; i++) { c.fillStyle = i % 2 ? '#fff3d8' : '#d8402f'; c.beginPath(); c.roundRect(35 + i * 8.86, 17, 8.86, 10, [0, 0, 4, 4]); c.fill(); }
+    oval(c, '#2f7ac8', 50, 58, 5.6); for (const a of [-1.6, 1.6]) for (const b of [-1.6, 1.6]) oval(c, '#123a66', 50 + a, 58 + b, 0.8); line(c, INK, 1.6, 60, 58, 71, 58); line(c, INK, 1.6, 68, 55, 71, 58, 68, 61); box(c, '#23202a', 76, 51.5, 15, 9, 1); box(c, '#fff', 76.5, 58.4, 14, 2.2); for (let i = 0; i < 6; i++) box(c, INK, 78 + i * 2.2, 58.4, 0.9, 1.3); box(c, '#23202a', 77, 60.5, 1.6, 4); box(c, '#23202a', 88.4, 60.5, 1.6, 4);
+    kid(c, 22, 72, '#3a7ab8', 1); kid(c, 110, 72, '#e0a03a', -1);
+  },
   balloons(c) {
     sky(c, '#2c4a78', '#c98a7a', '#f6d08a'); moon(c, 98, 52, 19); hill(c, '#4a4f74', 24, 78, 50, 20); hill(c, '#3a4264', 104, 82, 60, 20); box(c, '#2a3352', 0, 74, W, 10);
     for (const [x, y, k, a, b] of [[36, 36, 1.15, '#d8402f', IVORY], [76, 30, 0.86, '#2f7a9a', GOLD], [110, 42, 0.62, '#3f8a5a', IVORY]] as const) {
