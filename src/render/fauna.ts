@@ -5,7 +5,7 @@ import { Particle, ParticleContainer, Rectangle, Texture } from 'pixi.js';
 import type { GameState } from '../sim';
 
 export const FAUNA_ZOOM = 1.9; // ab hier blenden die Tiere ein
-export const FAUNA = ['elephant', 'giraffe', 'lion', 'camel', 'kangaroo', 'reindeer', 'bison', 'bear', 'polar', 'panda', 'llama', 'horse', 'tiger', 'deer', 'sheep', 'cow'] as const;
+export const FAUNA = ['elephant', 'giraffe', 'lion', 'camel', 'dromedary', 'kangaroo', 'reindeer', 'bison', 'bear', 'polar', 'panda', 'llama', 'horse', 'tiger', 'deer', 'sheep', 'cow'] as const;
 export type FaunaKind = (typeof FAUNA)[number];
 
 /** Heimat der Herden: Breite, Länge. */
@@ -13,7 +13,8 @@ export const HERDS: Record<FaunaKind, readonly (readonly [number, number])[]> = 
   elephant: [[-2.5, 37.2], [-19.5, 23.5], [-8, 36], [13.5, 77], [16.5, 100], [3, 18]],
   giraffe: [[-3.5, 34.5], [-23, 31], [13.5, 3.5], [-19, 16.5]],
   lion: [[-1.5, 35.4], [-24.5, 21], [9, 21], [-13, 31.5]],
-  camel: [[25, 3], [22, 27], [20, 50], [29, 42], [43, 104], [20, -8], [41, 60], [27, 71.5]],
+  camel: [[43, 104], [44, 63], [40, 90]],
+  dromedary: [[25, 3], [22, 27], [20, 50], [29, 42], [20, -8], [27, 71.5], [9, 46]],
   kangaroo: [[-24, 133], [-30, 144], [-28, 122], [-20, 143], [-32, 137]],
   reindeer: [[67, 24], [68.5, 70], [67, 110], [65, -150], [64, -105], [66, 145]],
   bison: [[44, -106], [41, -100], [52, -112], [37, -98]],
@@ -29,9 +30,9 @@ export const HERDS: Record<FaunaKind, readonly (readonly [number, number])[]> = 
 };
 
 export interface Herd { x: number; y: number; kind: FaunaKind; at: number }
-/** Standorte in Zellen. Wo Wasser oder eine Stadt ist, rückt die Herde ein Stück; findet sie nichts, bleibt sie weg. */
-export function herds(s: Pick<GameState, 'W' | 'H' | 'terrain' | 'cities'>): Herd[] {
-  const { W, H, terrain } = s, out: Herd[] = [], towns = (s.cities ?? []).map((c) => [c.cell % W, Math.floor(c.cell / W)] as const);
+/** Standorte in Zellen. Wo Wasser, eine Stadt oder ein Vorkommen ist, rückt die Herde ein Stück; findet sie nichts, bleibt sie weg. */
+export function herds(s: Pick<GameState, 'W' | 'H' | 'terrain' | 'cities' | 'deposits'>): Herd[] {
+  const { W, H, terrain } = s, out: Herd[] = [], towns = [...(s.cities ?? []).map((c) => c.cell), ...(s.deposits ?? []).map((d) => d[1])].map((c) => [c % W, Math.floor(c / W)] as const);
   const free = (x: number, y: number) => {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -3; dx <= 3; dx++) if (y + dy < 0 || y + dy >= H || !(terrain[(y + dy) * W + ((x + dx + W) % W)] > 0)) return false;
     return out.every((h) => Math.abs(h.x - x) > 7 || Math.abs(h.y - y) > 3) && towns.every(([a, b]) => Math.abs(a - x) > 4 || Math.abs(b - y) > 2);
@@ -66,6 +67,8 @@ export function drawBeast(c: Ctx, kind: FaunaKind, step: 0 | 1): void {
       for (const [x, y] of [[23, 31], [29, 29], [34, 33], [28, 35], [38, 27], [40.5, 20], [43, 14]]) oval(x, y, 1.9, 1.7, '#8a5524'); line(1.4, '#7a4f22', 19, 31, 16, 40); break;
     case 'lion':
       legs(20, 36, 44, 4, '#c08a45', '#93662f'); oval(28, 41, 13, 6.2, '#d3a05a'); oval(42, 36, 9, 9.5, '#7b4a22'); oval(44.5, 36.5, 5.4, 5.8, '#e0b06a'); line(1.8, '#c08a45', 15.5, 40, 10, 36, 9, 30); oval(9, 29, 2, 2.4, '#7b4a22'); oval(46.5, 35, 1, 1, '#1a1d22'); oval(49, 38, 1.4, 1, '#4a2c16'); break;
+    case 'dromedary':
+      legs(21, 37, 38, 3.2, '#b98b55', '#8a6338'); oval(29, 35, 13, 6, '#d8ad75'); oval(29.5, 28.5, 6.6, 6.4, '#d8ad75'); oval(28, 26, 3.6, 2.8, '#ecca98'); line(5, '#d8ad75', 41, 35, 47, 34, 50, 23); oval(53, 21.5, 4.8, 2.9, '#d8ad75', 0.1); line(1.6, '#8a6338', 16.5, 33, 14, 42); oval(53, 20.6, 0.9, 0.9, '#1a1d22'); break;
     case 'camel':
       legs(21, 37, 38, 3.2, '#b98b55', '#8a6338'); oval(29, 35, 13, 6.5, '#cfa06a'); oval(25, 28, 5, 6, '#cfa06a'); oval(34, 28.5, 4.6, 5.6, '#cfa06a'); line(5, '#cfa06a', 41, 35, 47, 34, 50, 23); oval(53, 21.5, 4.8, 2.9, '#cfa06a', 0.1); oval(24, 26, 2.6, 2.6, '#e3bd8c'); oval(33, 26.5, 2.4, 2.4, '#e3bd8c'); line(1.6, '#8a6338', 16.5, 33, 14, 42); oval(53, 20.6, 0.9, 0.9, '#1a1d22'); break;
     case 'kangaroo': {
@@ -101,7 +104,7 @@ export function drawBeast(c: Ctx, kind: FaunaKind, step: 0 | 1): void {
 
 const PX = 64, MANY: Partial<Record<FaunaKind, number>> = { lion: 2, deer: 2, bear: 1, polar: 1, panda: 2, tiger: 1, giraffe: 2 };
 /** Alle Herden als eine Ebene. `move` lässt sie ziehen (Sekunden). */
-export function faunaLayer(s: GameState, cell: number): { view: ParticleContainer; move: (t: number) => void } {
+export function faunaLayer(s: GameState, cell: number): { view: ParticleContainer; list: Herd[]; move: (t: number) => void } {
   const cv = document.createElement('canvas'); cv.width = PX * FAUNA.length; cv.height = PX * 2;
   const c = cv.getContext('2d')!;
   FAUNA.forEach((k, i) => { for (const v of [0, 1] as const) { c.save(); c.translate(i * PX, v * PX); drawBeast(c, k, v); c.restore(); } });
@@ -110,7 +113,8 @@ export function faunaLayer(s: GameState, cell: number): { view: ParticleContaine
   const view = new ParticleContainer({ texture: base, dynamicProperties: { position: true, vertex: true, rotation: false, color: false, uvs: true }, boundsArea: new Rectangle(0, 0, s.W * cell, s.H * cell) });
   view.eventMode = 'none';
   const all: { p: Particle; x: number; y: number; at: number; k: number; t: Texture[] }[] = [];
-  for (const h of herds(s)) {
+  const list = herds(s);
+  for (const h of list) {
     const n = MANY[h.kind] ?? 3;
     // die hinteren zuerst, damit die vorderen sie verdecken
     for (let i = 0; i < n; i++) {
@@ -119,7 +123,7 @@ export function faunaLayer(s: GameState, cell: number): { view: ParticleContaine
       view.addParticle(p); all.push({ p, x, y, at: h.at * 7.3 + i * 0.35, k, t });
     }
   }
-  return { view, move(t) {
+  return { view, list, move(t) {
     for (const a of all) {
       // 24 Sekunden je Runde: hin, grasen, zurück, grasen
       const u = ((t + a.at) / 24) % 1, go = u < 0.32 ? u / 0.32 : u < 0.5 ? 1 : u < 0.82 ? 1 - (u - 0.5) / 0.32 : 0, walks = u < 0.32 || (u >= 0.5 && u < 0.82);

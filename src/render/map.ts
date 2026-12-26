@@ -4,7 +4,7 @@
 import { LANDS, SEAS } from './placenames';
 import { conquests } from './conquests';
 import { CLOTH } from './cloth';
-import { FAUNA_ZOOM, faunaLayer } from './fauna';
+import { FAUNA_ZOOM, faunaLayer, type FaunaKind } from './fauna';
 import { FLORA_ZOOM, floraLayer } from './flora';
 import { Application, Container, Graphics, RenderTexture, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
@@ -645,6 +645,12 @@ export class MapView {
   }
   private settle(s: GameState): void {
     if (!this.fauna) { this.fauna = faunaLayer(s, CELL); this.fauna.view.visible = false; this.viewport.addChildAt(this.fauna.view, this.viewport.getChildIndex(this.riverG) + 1); }
+  }
+  /** Welche Tiere stehen hier? Nur, solange sie zu sehen sind. */
+  herdAt(cell: number): FaunaKind | null {
+    if (!this.fauna?.view.visible || cell < 0) return null;
+    const x = (cell % this.worldW) + 0.5, y = Math.floor(cell / this.worldW) + 0.5;
+    return this.fauna.list.find((h) => Math.abs(h.x - x) <= 2.5 && y - h.y < 1.2 && h.y - y < 2.2)?.kind ?? null;
   }
   /** Tierherden: rund 12 Bilder in der Sekunde reichen für ihren Gang. */
   private drawFauna(s: GameState, scale: number): void {
