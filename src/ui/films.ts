@@ -46,6 +46,8 @@ import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/r
 import { ratSpot, type RatShot } from './rat';
 import { LION_CELLS, LION_STAB, lionBest, lionEdge, lionOpen, lionStars } from '../sim/lion';
 import { lionSpot, type LionShot } from './lion';
+import { CREST_PARTS, CREST_REL, CREST_STAB, crestHits, crestOpen, crestWish } from '../sim/crest';
+import { crestSpot, type CrestShot } from './crest';
 import { PHOTO_REL, PHOTO_SHOTS, PHOTO_STAB, photoBest, photoFaces, photoOpen, photoStars } from '../sim/photo';
 import { type PhotoShot } from './photo';
 import { AIR_STAB, airDone, airMoves, airOpen, airStars } from '../sim/balloon';
@@ -523,6 +525,7 @@ export const demandFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   if (fresh) yield { shot: shot(0), chap, title: t('dq_t', { n: face.name }), text: t('dq_in') };
   if (s.factions?.demand !== d) return;
   yield { shot: shot(-0.2), chap, who, talk: true, text: say };
+  if (s.factions?.demand !== d) return;
   const [yes, no] = demandSubs(s); let done = -1;
   yield { shot: shot(-0.2), chap, text: `${want} ${deal}`, picks: [{ icon: 'Handshake', label: t('dq_yes'), sub: yes, go: () => { done = 0; o.run({ t: 'demand', yes: true }); } }, { icon: 'X', cls: 'quiet', label: t('dq_no'), sub: no, go: () => { done = 1; o.run({ t: 'demand', yes: false }); } }] };
   if (done >= 0) yield { shot: shot(done ? -0.6 : 0.8), chap, who, talk: true, text: t(`dq_${done ? 'n' : 'y'}_${d.f}`), hint: done ? undefined : { face: '', text: want } };
@@ -753,6 +756,28 @@ export const photoFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   if (!x.at.length) return;
   const i = photoBest(x), n = photoStars(faces(i));
   yield { shot: shot('end', i, { head: t('pho_h' + n) }), chap: t('pho_paper'), text: t('pho_r' + n, { a: PHOTO_STAB[n], b: PHOTO_REL[n], c }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Bündnisflagge ----------
+export const crestFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.crest; if (!x || !crestOpen(s)) return;
+  const c = o.name(x.foe), chap = t('cst_place', { date: o.date() }), who = guest(o, x.foe), on = () => s.crest === x && crestOpen(s);
+  const shot = (what: CrestShot['what'], y: Partial<CrestShot> = {}): Shot => ({ k: 'crest', what, own: land(s, s.player), foe: land(s, x.foe), pick: [...x.pick], ...y });
+  if (!x.pick.length) {
+    let go = false;
+    yield { shot: shot('plan'), chap, text: t('cst_in', { c }), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Flag', label: t('cst_go'), sub: t('cst_go_s', { b: CREST_REL[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('cst_no'), go: () => o.run({ t: 'crest', v: -1 }) }] };
+    if (!go) return;
+  }
+  while (on()) {
+    const i = x.pick.length, wish = crestWish(x.seed, i), key = 'psm'[i]; let v = -1;
+    const take = (n: number) => () => { v = n; o.run({ t: 'crest', v: n }); };
+    yield { shot: shot(i < 2 ? 'plan' : 'cloth'), chap: `${chap} · ${i + 1} / 3`, who, text: t(`cst_w${key}${wish}`), hint: i ? undefined : { face: castHtml('otto'), text: t('cst_rule') }, picks: Array.from({ length: CREST_PARTS[i] }, (_, n): Pick => i < 2 ? { icon: '', bare: true, spot: crestSpot(n), label: t(`cst_${key}${n}`), go: take(n) } : { icon: 'Feather', label: t(`cst_m${n}`), go: take(n) }) };
+    if (v < 0) return;
+    if (i < 2) yield { shot: shot('cloth'), chap, who, text: t((v === wish ? 'cst_yes' : 'cst_hm') + i), sound: v === wish ? 'cheer' : 'click', ms: 2600 };
+  }
+  if (x.pick.length < 3) return;
+  const n = crestHits(x);
+  yield { shot: shot('end', { motto: t('cst_m' + x.pick[2]), n }), chap: t('cst_day'), text: t('cst_r' + n, { a: CREST_STAB[n], b: CREST_REL[n], c }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Ballonrennen ----------

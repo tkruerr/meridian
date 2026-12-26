@@ -460,6 +460,7 @@ export type GameEvent =
   | { type: 'crane'; how: 'start' | 'done'; wonder: string; n?: number }
   | { type: 'balloon'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'photo'; how: 'start' | 'done'; foe: number; n?: number }
+  | { type: 'crest'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'lion'; how: 'start' | 'done'; n?: number }
   | { type: 'rat'; how: 'start' | 'done'; n?: number }
   | { type: 'fake'; how: 'start' | 'done'; n?: number }
@@ -620,6 +621,8 @@ export interface CraneJob { until: number; id: string; rows: [number, number][];
 export interface BalloonRace { foe: number; until: number; wind: number[][]; par: number; me: [number, number]; them: [number, number]; n: number }
 /** Friedensfoto auf der Grenzbrücke: Zeitpunkte der gemachten Bilder in Zehntelsekunden (photo.ts) */
 export interface PhotoJob { foe: number; until: number; seed: number; at: number[] }
+/** Entwurf der Bündnisflagge: Muster, Zeichen, Wahlspruch, soweit gewählt (crest.ts) */
+export interface CrestJob { foe: number; until: number; seed: number; pick: number[] }
 /** Löwe Leo im Stadtpark: Feld, Bäume, Gitter, Gitterzahl des Musterspielers (lion.ts) */
 export interface LionHunt { until: number; at: number; trees: number[]; bars: number[]; par: number; tip?: boolean }
 /** TV-Duell: Nummern der Sticheleien, laufende Runde, was saß (tvduel.ts) */
@@ -768,6 +771,7 @@ export interface GameState {
   crane?: CraneJob; // Schlussstein am Weltwunder (crane.ts)
   balloon?: BalloonRace; balloonNext?: number; // Ballonrennen gegen ein Nachbarland (balloon.ts)
   photo?: PhotoJob; photoNext?: number; // Friedensfoto nach einem Friedensschluss (photo.ts)
+  crest?: CrestJob; crestNext?: number; crests?: Record<number, number[]>; // Bündnisflaggen je Land (crest.ts)
   lion?: LionHunt; lionNext?: number; // ausgebüxter Löwe (lion.ts)
   lander?: Lander; // Mondlandung (lander.ts)
   rat?: RatHunt; ratNext?: number; // Spürratte (rat.ts)

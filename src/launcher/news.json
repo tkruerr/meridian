@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-buendnisflagge",
+    "date": "2026-12-26",
+    "image": "parade",
+    "title": {
+      "de": "Entwirf die Flagge eures Bündnisses",
+      "en": "Design the flag of your alliance"
+    },
+    "text": {
+      "de": "Schließt du ein Bündnis, geht es ab in die Nähstube. Du wählst Muster, Zeichen und Wahlspruch, und dein Gast deutet an, was ihm gefallen würde. Die fertige Flagge weht beim großen Fest und bleibt in der Ansicht des Landes.",
+      "en": "When you form an alliance, it is off to the sewing room. You choose pattern, symbol and motto, and your guest hints at what they would like. The finished flag flies at the big celebration and stays in the view of that country."
+    }
+  },
+  {
     "id": "2026-12-26-friedensfoto",
     "date": "2026-12-26",
     "image": "dawn",

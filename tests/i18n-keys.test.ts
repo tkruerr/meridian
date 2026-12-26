@@ -15,3 +15,5 @@ it('Kein Textschlüssel steht in zwei Dateien', () => {
   for (const [f, list] of Object.entries(files)) for (const k of Object.keys(list)) { if (home.has(k)) twice.push(`${k}: ${home.get(k)} und ${f}`); home.set(k, f); }
   expect(twice).toEqual([]);
 });
+// Meldungen werden als Text gezeigt, Auszeichnungen stünden wörtlich da.
+it('Kein Text enthält HTML', () => { for (const list of [main.de, deWorld, deFront, deBots, deSaga, deHelp, deFilm, deGuest, deTurns]) for (const [k, v] of Object.entries(list)) expect(/<\/?[a-z]/.test(v), k).toBe(false); });
