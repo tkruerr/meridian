@@ -6,7 +6,8 @@ import { at, blob, hash, limb, parliament, person, poly, Scene, soldier, tank, t
 import { FLAG_H, FLAG_SHEET, FLAG_W, flagPlace } from './flags';
 import { topicArt } from './art';
 import { drawGifts, showGift } from './gifts';
-import type { GuestId } from '../sim';
+import type { GuestId, SlipId } from '../sim';
+import { drawSlip } from './slips';
 import { drawBust } from './portrait';
 
 export const FW = 1000, FH = 560;
@@ -20,7 +21,7 @@ export type Shot =
   | { k: 'scene'; kind: SceneKind }
   | { k: 'globe'; map: Globe; hi: readonly number[]; from: number; to: number; spin?: boolean }
   | { k: 'arrival'; host: Land; guest: Land }
-  | { k: 'table'; host: Land; guest: Land; face: Face; mood: number }
+  | { k: 'table'; host: Land; guest: Land; face: Face; mood: number; slip?: SlipId }
   | { k: 'deal'; host: Land; guest: Land }
   | { k: 'leave'; guest: Land }
   | { k: 'phone'; foe: Land; face: Face; heat: number; calm?: boolean }
@@ -267,6 +268,7 @@ export class FilmSet {
       q.fillStyle = IVORY; poly(q, 440, 420, 552, 420, 574, 452, 424, 452); q.fillStyle = 'rgba(20,30,50,.35)'; for (let i = 0; i < 4; i++) q.fillRect(446, 426 + i * 6, 96 + i * 4, 1.6);
       for (const x of [300, 716]) { q.fillStyle = 'rgba(200,225,240,.4)'; poly(q, x - 13, 392, x + 13, 392, x + 10, 438, x - 10, 438); q.fillStyle = 'rgba(240,250,255,.55)'; q.fillRect(x - 12, 408, 24, 2); }
     });
+    if (s.slip) drawSlip(c, s.slip, t, m);
   }
 
   private deal(c: Ctx, s: Extract<Shot, { k: 'deal' }>, t: number, res: number): void {

@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-gipfelpannen",
+    "date": "2026-12-26",
+    "image": "vote",
+    "title": {
+      "de": "Beim Gipfel geht etwas schief",
+      "en": "Something goes wrong at the summit"
+    },
+    "text": {
+      "de": "Kaffee auf dem Vertrag, Stromausfall, ein Hund, der Seite drei frisst: Bei jedem Gipfel passiert jetzt eine Panne. Lachst du, bleibst du höflich oder trumpfst du auf? Ein Händler findet etwas anderes lustig als ein Eroberer.",
+      "en": "Coffee on the treaty, a power cut, a dog eating page three: every summit now has a mishap. Do you laugh, stay polite or show some swagger? A trader finds different things funny than a conqueror."
+    }
+  },
+  {
     "id": "2026-12-26-andenken",
     "date": "2026-12-26",
     "image": "dawn",

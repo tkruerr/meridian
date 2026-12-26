@@ -7,7 +7,7 @@ import {
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, RESERVE_MORALE, reserveCost, reserveMen, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdBlock, sdFights, sdSeen, SECRET_REL,
-  speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
+  speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
   type GuestId, type GuestPick, type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
 import { WEST } from '../sim/cold';
@@ -28,7 +28,7 @@ import { turnOf } from './turns';
 import { needText } from './third';
 import { effectText, fxText, motionName, type WinCtx } from './windows';
 import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
-import { ASK_ICON, LOOK, TONE_ICON } from './summit';
+import { ASK_ICON, LOOK, SLIP_ICON, TONE_ICON } from './summit';
 
 export interface Studio { press?: (a: string, v: number) => void; /* Knopf einer Karte, der kein Befehl ist */ win?: () => WinCtx; past?: (from: number) => string[]; /* wichtigste eigene Ereignisse seit diesem Tag */ heard?: (c: Command) => string; /* führt den Befehl aus und nennt die Meldung, die daraus wurde */ s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
 type Script = Generator<Beat, void>;
@@ -70,6 +70,17 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
     yield { shot: table(mood), chap, who, talk: true, text: t('fs_hi_' + style), hint: { face: castHtml('emil'), text: t('fs_tip_' + style) } };
   }
   while (s.summit) {
+    // Die Panne des Treffens: Sie platzt mitten hinein, und es zählt, wie du reagierst
+    if (slipOpen(s)) {
+      const id = s.summit.slip!, oops = (v: number): Shot => ({ k: 'table', host, guest: gu, face: f, mood: v, slip: id }), what = t(`sl_${id}_1`, { who: f.name }); let act = '';
+      yield { shot: oops(-0.2), chap, title: t(`sl_${id}_t`), text: what, sound: 'alarm' };
+      if (!slipOpen(s)) continue;
+      yield { shot: oops(-0.2), chap, text: what, hint: { face: castHtml('emil'), text: t('sl_tip') }, picks: SLIP_ACTS.map((x): Pick => ({ icon: SLIP_ICON[x], label: t(`sl_${id}_${x}`), go: () => { act = x; o.run({ t: 'summit', act: 'slip', id: x }); } })) };
+      if (!act || !s.summit) return;
+      const got = s.summit.last ?? 0; mood = s.summit.mood;
+      yield { shot: oops(got > 3 ? 0.8 : -0.5), chap, who: got > 3 && act === 'laugh' ? undefined : who, talk: act !== 'laugh', text: t(`sl_${act}_${got > 3 ? 'good' : 'bad'}`), meter: meter(mood, got), sound: got > 3 ? 'cheer' : 'loss' };
+      continue;
+    }
     const m = s.summit, talk = m.said.length < SUMMIT_TALKS, third = summitThird(s, c), d = third >= 0 ? o.name(third) : '';
     let said: SummitTone | '' = '', asked = '', left = false;
     const tones: Pick[] = !talk ? [] : summitTones(s).map((x) => {
