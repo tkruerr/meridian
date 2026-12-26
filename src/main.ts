@@ -981,6 +981,8 @@ function nextMode(): MapMode {
 }
 
 function bindInput() {
+  window.addEventListener('keydown', () => { byKey = true; }, true);
+  window.addEventListener('pointerdown', () => { byKey = false; }, true);
   bindWhy(ui, () => audio.play('deny'));
   // Jede Eingabe trifft auf einen fertigen Tag, auch wenn gerade einer gerechnet wird
   for (const e of ['pointerdown', 'pointerup', 'click', 'keydown', 'input', 'change', 'drop']) window.addEventListener(e, settle, true);
@@ -1871,6 +1873,15 @@ function cardPile(): { card: string; strip: string } {
   return { card, strip: head || slow || later ? `<div class="pile">${slow}<div>${head}<span class="grow"></span>${later}</div>${list}</div>` : '' };
 }
 
+// Wer mit der Tastatur spielt, landet nach dem Öffnen im Fenster und nach dem Schließen wieder auf dessen Knopf
+let byKey = false, focusWin: WindowId | '' = '', focusLand = -1;
+function followFocus(): void {
+  const from = focusWin, land = focusLand;
+  focusWin = started ? win : ''; focusLand = started ? -1 : view.selectedCountry;
+  if (!byKey) return;
+  const go = focusWin !== from ? (focusWin ? '.win .jump button[aria-selected="true"], .win .jump button, .win button' : `.dock button[data-v="${WINDOWS.indexOf(from as WindowId)}"]`) : focusLand !== land && focusLand >= 0 ? 'button[data-a="play"]' : '';
+  if (go) ui.querySelector<HTMLElement>(go)?.focus({ preventScroll: true });
+}
 function render() {
   view.invalidateArmies();
   if (inLoop || day.busy) { fullDue = true; return; }
@@ -1920,6 +1931,7 @@ function render() {
   mount(ui, parts);
   for (const [q, y] of scroll) if (y) { const el = ui.querySelector(q); if (el) el.scrollTop = y; }
   if (win) { const j = ui.querySelector('.jump'); if (j) { j.scrollLeft = jumpAt; markJump(false); } }
+  followFocus();
   // Offene Karte: Rollstand nur behalten, wenn es noch dieselbe ist
   if (cardAt) { const el = ui.querySelector('.offer:not(.fold)'); if (el) el.scrollTop = el.querySelector('b')?.textContent === cardName ? cardAt : 0; }
   syncTopHeight();
