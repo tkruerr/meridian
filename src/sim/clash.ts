@@ -3,14 +3,33 @@
 
 import { recruitCost } from './actions';
 import { ARMY_SIZE } from './balance';
+import { cellLat } from './grid';
 import { cellDistance } from './grid';
 import { atWar } from './state';
 import { generalLevel, isFleet } from './units';
 import { startRetreat } from './war';
-import type { Army, ClashAct, GameState } from './types';
+import type { Army, ClashAct, FieldId, GameState } from './types';
 
 export const CLASH_GAP = 75, CLASH_DAYS = 8, CLASH_MIN = 30000, CLASH_SMALL = 15000, CLASH_RANGE = 2;
 export const RESERVE_SHARE = 0.3, RESERVE_MORALE = 0.12, FLANK_HIT = -0.35, FLANK_MISS = -0.2, PULL_MORALE = 0.1;
+/** Was an diesem Tag auf dem Schlachtfeld anders ist: Zuschlag auf die Flankenchance und auf die Moral durch Reserven. */
+export const FIELDS: Record<FieldId, { flank: number; morale: number }> = {
+  fog: { flank: 0.15, morale: 0 }, mud: { flank: -0.15, morale: 0.04 }, snow: { flank: -0.1, morale: 0.06 }, cows: { flank: 0.12, morale: 0 },
+  map: { flank: 0.2, morale: 0 }, song: { flank: 0, morale: 0.08 }, bridge: { flank: 0.05, morale: -0.06 }, sun: { flank: 0.1, morale: 0.02 },
+};
+export const FIELD_IDS = Object.keys(FIELDS) as FieldId[], FIELD_SNOW = 44;
+/** Schnee liegt nur im Winter der jeweiligen Halbkugel und weit genug vom Äquator. */
+export function snowTime(s: GameState, cell: number): boolean {
+  const lat = cellLat((cell / s.W) | 0, s.H), m = new Date(Date.parse(s.startDate + 'T00:00:00Z') + s.day * 864e5).getUTCMonth();
+  return lat > FIELD_SNOW ? m === 11 || m < 2 : lat < -FIELD_SNOW && m > 4 && m < 8;
+}
+function fieldOf(s: GameState, cell: number): FieldId {
+  const snow = snowTime(s, cell), l = FIELD_IDS.filter((x) => (x === 'snow' ? snow : x !== 'mud' || !snow));
+  let h = Math.imul(s.day + 11, 0x9e3779b1) ^ Math.imul(cell + 5, 0x85ebca77);
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+  return l[((h ^ (h >>> 13)) >>> 0) % l.length];
+}
+export const reserveMorale = (s: GameState): number => RESERVE_MORALE + (s.clash?.field ? FIELDS[s.clash.field].morale : 0);
 
 export interface Sides { mine: Army[]; foes: Army[]; own: number; their: number }
 /** Beide Heere rund um die Schlacht. */
@@ -39,7 +58,7 @@ export function clashStep(s: GameState): void {
     const x = clashSides(s, a.cell, b.owner), r = x.own / Math.max(1, x.their);
     const min = x.own >= all * 0.45 ? CLASH_SMALL : CLASH_MIN;
     if (x.own < min || x.their < min || r < 0.5 || r > 2) continue;
-    s.clash = { cell: a.cell, foe: b.owner, until: s.day + CLASH_DAYS };
+    s.clash = { cell: a.cell, foe: b.owner, until: s.day + CLASH_DAYS, field: fieldOf(s, a.cell) };
     s.clashNext = s.day + CLASH_GAP;
     s.events.push({ type: 'clash', how: 'start', foe: b.owner, cell: a.cell });
     return;
@@ -52,7 +71,7 @@ export function flankChance(s: GameState): number {
   const x = clashSides(s, s.clash!.cell, s.clash!.foe);
   const gen = Math.max(0, ...x.mine.map((a) => (a.gen ? 1 + generalLevel(a.gen.xp) : 0)));
   const dig = x.foes.reduce((v, a) => Math.max(v, a.dig ?? 0), 0);
-  return Math.max(0.15, Math.min(0.85, 0.42 + 0.07 * gen + 0.25 * (x.own / Math.max(1, x.own + x.their) - 0.5) * 2 - 0.12 * dig));
+  return Math.max(0.15, Math.min(0.85, 0.42 + 0.07 * gen + 0.25 * (x.own / Math.max(1, x.own + x.their) - 0.5) * 2 - 0.12 * dig + (s.clash!.field ? FIELDS[s.clash!.field].flank : 0)));
 }
 export function settleClash(s: GameState, act: ClashAct): boolean {
   if (!clashOpen(s)) return false;
@@ -64,7 +83,7 @@ export function settleClash(s: GameState, act: ClashAct): boolean {
     if (men < 1000 || k.treasury < cost) return false;
     k.treasury -= cost; k.manpower -= men;
     for (const a of x.mine) a.strength += (men * a.strength) / Math.max(1, x.own);
-    shift(x.mine, RESERVE_MORALE);
+    shift(x.mine, reserveMorale(s));
     how = 'reserve';
   } else if (act === 'flank') {
     let h = Math.imul(s.day * 131 + cell, 0x9e3779b1) ^ Math.imul(foe + 77, 0x85ebca77);
