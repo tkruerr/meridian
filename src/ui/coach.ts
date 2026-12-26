@@ -21,6 +21,10 @@ export const coachNext = (at: number, v: CoachView): number => (COACH_STEPS[at] 
 /** Wohin „Überspringen“ führt: ohne Armee kein Befehl, ohne Start gibt es nichts anzuhalten. */
 export const coachSkip = (at: number): number => at + (COACH_STEPS[at] === 'army' || COACH_STEPS[at] === 'play' ? 2 : 1);
 
+/** Wer die Zeit einfach laufen lässt, soll nicht ein Jahr lang vor demselben Schritt stehen, während alle Karten warten.
+ *  Nach ein paar Tagen geht es vom Marschieren zum Anhalten weiter, später tritt der Berater ganz zurück (-1). */
+export const coachDrift = (at: number, ran: number): number => (at < COACH_STEPS.indexOf('play') && ran >= 12 ? COACH_STEPS.indexOf('pause') : COACH_STEPS[at] !== 'end' && ran >= 45 ? -1 : at);
+
 const WHO: Record<CoachStep, CastId> = { army: 'otto', move: 'otto', play: 'otto', pause: 'otto', research: 'mara', city: 'mara', land: 'emil', end: 'emil' };
 /** Unter so vielen Kartenfeldern findet niemand „eine andere Stelle in deinem Land“. */
 export const COACH_ROOM = 6;
