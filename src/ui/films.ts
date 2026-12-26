@@ -107,6 +107,8 @@ import { SEEK_PLAN, SEEK_STAB, SEEK_TRAITS, seekAsks, seekCrowd, seekHas, seekLe
 import { seekSpot, seekTrait, type SeekShot } from './seek';
 import { MORSE_STAB, MORSE_TABLE, MORSE_WORDS, morseOpen, morseScore, morseSheet } from '../sim/morse';
 import { morseSpot, type MorseShot } from './morse';
+import { BIKE_LEN, BIKE_MAX, BIKE_RULES, BIKE_STAB, bikeOpen, bikeRival, bikeRoute, bikeRun, bikeScore, bikeLeg } from '../sim/bike';
+import type { BikeShot } from './bike';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1352,6 +1354,27 @@ export const morseFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   if (s.morse === x) return; const n = morseScore(x.miss);
   yield { shot: shot('end'), chap: place, title: t('bkz_sum' + n), text: t('bkz_r' + n, { a: MORSE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Das große Radrennen ----------
+export const bikeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.bike; if (!x || !bikeOpen(s)) return;
+  const c = o.name(x.foe), route = bikeRoute(x.seed), colors = { own: '#e0483a', foe: '#2f6fc0' }, place = t('rdr_place', { date: o.date() }), on = () => s.bike === x && bikeOpen(s), shot = (what: BikeShot['what'], more: Partial<BikeShot> = {}): Shot => ({ k: 'bike', what, ...colors, route, ...more });
+  if (!x.paces.length) {
+    let go = false;
+    yield { shot: shot('start'), chap: place, text: t('rdr_in', { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('rdr_go'), sub: t('rdr_go_s', { a: BIKE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('rdr_no'), go: () => o.run({ t: 'bike', pace: -1 }) }] };
+    if (!go) return;
+  }
+  let lead = 0;
+  while (on()) {
+    const at = x.paces.length, now = bikeRun(route, x.paces), rough = route[at], chap = `${place}, ${t('rdr_part', { n: at + 1, m: BIKE_LEN })}`, state = (d: number): string => t(d > 0 ? 'rdr_lead' : d < 0 ? 'rdr_back' : 'rdr_even', { n: Math.abs(d), c }), was = now.way - bikeRival(route, at); let pace = -1;
+    const meter = (v: number): Beat['meter'] => ({ label: t('rdr_power'), v: Math.round((v / BIKE_MAX) * 100), text: `${v} / ${BIKE_MAX}` });
+    yield { shot: shot('ride', { at, lead: was }), chap, grip: true, text: `${t('rdr_land' + rough)} ${at ? state(was) : ''}`.trim(), meter: meter(now.power), hint: at ? undefined : { face: castHtml('mara'), text: t('rdr_tip') }, picks: [0, 1, 2].map((v) => { const [m, k] = BIKE_RULES[rough][v]; return { icon: ['Feather', 'Play', 'Flame'][v], label: t('rdr_p' + v), sub: t('rdr_p_s', { m, k: k > 0 ? `+${k}` : `−${-k}` }), off: !bikeLeg(now, rough, v), go: () => { pace = v; } }; }) };
+    if (pace < 0 || !on()) return; const then = bikeLeg(now, rough, pace)!; lead = then.way - bikeRival(route, at + 1); o.run({ t: 'bike', pace });
+    yield { shot: shot('ride', { at, was, lead, pace }), chap, text: `${t(`rdr_go${rough}${pace}`)} ${state(lead)}`, meter: meter(then.power), sound: ['note0', 'note1', 'note3'][pace] as Beat['sound'], ms: 4200 };
+  }
+  if (s.bike === x || x.paces.length < BIKE_LEN) return; const n = bikeScore(lead);
+  yield { shot: shot('end', { n }), chap: t('rdr_goal', { date: o.date() }), title: t('rdr_sum' + n), text: t('rdr_r' + n, { a: BIKE_STAB[n], c }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------

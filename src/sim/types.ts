@@ -486,6 +486,7 @@ export type GameEvent =
   | { type: 'dud'; how: 'start' | 'done'; n?: number }
   | { type: 'seek'; how: 'start' | 'done'; n?: number }
   | { type: 'morse'; how: 'start' | 'done'; n?: number }
+  | { type: 'bike'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -700,6 +701,8 @@ export interface DudJob { until: number; seed: number; round: number; ok: number
 export interface SeekJob { until: number; seed: number; round: number; ok: number; asked: number[] }
 /** Blinkzeichen: Wort, Buchstabe, Irrtümer (morse.ts) */
 export interface MorseJob { until: number; seed: number; round: number; pos: number; miss: number; oops: number }
+/** Das große Radrennen: Nachbar, Tempo je Abschnitt (bike.ts) */
+export interface BikeJob { until: number; foe: number; seed: number; paces: number[] }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -939,6 +942,7 @@ export interface GameState {
   dud?: DudJob; dudNext?: number; // Der Blindgänger (dud.ts)
   seek?: SeekJob; seekNext?: number; // Wo ist Oma? (seek.ts)
   morse?: MorseJob; morseNext?: number; // Blinkzeichen (morse.ts)
+  bike?: BikeJob; bikeNext?: number; // Das große Radrennen (bike.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
