@@ -30,6 +30,7 @@ import { drawBoat, type BoatShot } from './boat';
 import { drawDog, type DogShot } from './dog';
 import { drawSock, type SockShot } from './sock';
 import { drawLamp, type LampShot } from './lamp';
+import { drawCoup, type CoupShot } from './coup';
 import { drawQuest, type QuestShot } from './quest';
 import { drawCogs, type CogShot } from './cogs';
 import { drawFloats, drawVitrine, type FloatShot, type VitrineShot } from './vitrine';
@@ -94,6 +95,7 @@ export type Shot =
   | ({ k: 'sock' } & SockShot)
   | ({ k: 'lamp' } & LampShot)
   | ({ k: 'quest' } & QuestShot)
+  | ({ k: 'coup' } & CoupShot)
   | ({ k: 'cogs' } & CogShot)
   | ({ k: 'vitrine' } & VitrineShot)
   | ({ k: 'floats' } & FloatShot)
@@ -270,6 +272,7 @@ export class FilmSet {
       case 'floats': drawFloats(c, s, t); break;
       case 'vitrine': drawVitrine(c, s, t, f.still ? 4 : f.b); break;
       case 'cogs': drawCogs(c, s, t, f.still ? 4 : f.b); break;
+      case 'coup': drawCoup(c, s, t); break;
       case 'quest': drawQuest(c, s, t, f.still ? 4 : f.b); break;
       case 'lamp': drawLamp(c, s, t, f.still ? 4 : f.b); break;
       case 'sock': drawSock(c, s, t, f.still ? 4 : f.b); break;
