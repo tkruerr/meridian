@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-kunstschaetze",
+    "date": "2026-12-26",
+    "image": "winter",
+    "title": {
+      "de": "Rette die Kunstschätze einer Hauptstadt",
+      "en": "Save the treasures of a capital"
+    },
+    "text": {
+      "de": "Hast du eine Hauptstadt erobert, tropft es ein paar Tage später ins Museum. Ein Lastwagen, acht Stücke, zu wenig Platz: Belade ihn so, dass den Leuten möglichst viel bleibt, was sie lieben. Sie werden es dir nicht vergessen.",
+      "en": "A few days after you capture a capital, rain drips into its museum. One truck, eight pieces, too little room: load it so that people keep as much as possible of what they love. They will not forget it."
+    }
+  },
+  {
     "id": "2026-12-26-buendnisflagge",
     "date": "2026-12-26",
     "image": "parade",

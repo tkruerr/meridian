@@ -141,6 +141,7 @@ import { ratStepOn } from './rat';
 import { landGo } from './lander';
 import { duelSay } from './tvduel';
 import { lionBar } from './lion';
+import { museumPack } from './museum';
 import { crestPick } from './crest';
 import { photoCall, photoSnap } from './photo';
 import { airGo } from './balloon';
@@ -252,6 +253,7 @@ export type Command =
   | { t: 'balloon'; row: number } // Höhe 0 bis 2, -1 absagen
   | { t: 'photo'; at: number } // Zeitpunkt des Auslösens, -1 ohne Foto
   | { t: 'crest'; v: number } // gewählter Entwurf, -1 ohne Flagge
+  | { t: 'museum'; pack: number } // ein Bit je Stück, -1 anderen überlassen
   | { t: 'lion'; at: number } // Feld für das Gitter, -1 aufhören, -2 Tipp
   | { t: 'rat'; at: number } // Feld 0 bis 23, -1 gehen, -2 Tipp
   | { t: 'fake'; at: number } // Feld 0 bis 11, -1 gehen, -2 Hilfe holen
@@ -400,6 +402,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'balloon': return who === s.player && airGo(s, cmd.row);
     case 'photo': return who === s.player && photoSnap(s, cmd.at);
     case 'crest': return who === s.player && crestPick(s, cmd.v);
+    case 'museum': return who === s.player && museumPack(s, cmd.pack);
     case 'lion': return who === s.player && lionBar(s, cmd.at);
     case 'rat': return who === s.player && ratStepOn(s, cmd.at);
     case 'fake': return who === s.player && fakeLook(s, cmd.at);

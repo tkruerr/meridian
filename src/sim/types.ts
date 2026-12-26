@@ -463,6 +463,7 @@ export type GameEvent =
   | { type: 'balloon'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'photo'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'crest'; how: 'start' | 'done'; foe: number; n?: number }
+  | { type: 'museum'; how: 'start' | 'done'; foe: number; city: number; n?: number }
   | { type: 'lion'; how: 'start' | 'done'; n?: number }
   | { type: 'rat'; how: 'start' | 'done'; n?: number }
   | { type: 'fake'; how: 'start' | 'done'; n?: number }
@@ -625,6 +626,8 @@ export interface BalloonRace { foe: number; until: number; wind: number[][]; par
 export interface PhotoJob { foe: number; until: number; seed: number; at: number[] }
 /** Entwurf der Bündnisflagge: Muster, Zeichen, Wahlspruch, soweit gewählt (crest.ts) */
 export interface CrestJob { foe: number; until: number; seed: number; pick: number[] }
+/** Kunstschätze in einer eroberten Hauptstadt; until erst, wenn gefragt wurde (museum.ts) */
+export interface MuseumJob { city: number; foe: number; from: number; until?: number; seed: number }
 /** Löwe Leo im Stadtpark: Feld, Bäume, Gitter, Gitterzahl des Musterspielers (lion.ts) */
 export interface LionHunt { until: number; at: number; trees: number[]; bars: number[]; par: number; tip?: boolean }
 /** TV-Duell: Nummern der Sticheleien, laufende Runde, was saß (tvduel.ts) */
@@ -775,6 +778,7 @@ export interface GameState {
   balloon?: BalloonRace; balloonNext?: number; // Ballonrennen gegen ein Nachbarland (balloon.ts)
   photo?: PhotoJob; photoNext?: number; // Friedensfoto nach einem Friedensschluss (photo.ts)
   crest?: CrestJob; crestNext?: number; crests?: Record<number, number[]>; // Bündnisflaggen je Land (crest.ts)
+  museum?: MuseumJob; museumNext?: number; // Kunstschätze retten (museum.ts)
   lion?: LionHunt; lionNext?: number; // ausgebüxter Löwe (lion.ts)
   lander?: Lander; // Mondlandung (lander.ts)
   rat?: RatHunt; ratNext?: number; // Spürratte (rat.ts)

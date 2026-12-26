@@ -46,6 +46,8 @@ import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/r
 import { ratSpot, type RatShot } from './rat';
 import { LION_CELLS, LION_STAB, lionBest, lionEdge, lionOpen, lionStars } from '../sim/lion';
 import { lionSpot, type LionShot } from './lion';
+import { MUSEUM_N, MUSEUM_REL, MUSEUM_ROOM, MUSEUM_SIZE, MUSEUM_STAB, museumBest, museumHearts, museumOpen, museumRoom, museumStars, museumWorth } from '../sim/museum';
+import { museumSpot, type MuseumShot } from './museum';
 import { CREST_PARTS, CREST_REL, CREST_STAB, crestHits, crestOpen, crestWish } from '../sim/crest';
 import { crestSpot, type CrestShot } from './crest';
 import { PHOTO_REL, PHOTO_SHOTS, PHOTO_STAB, photoBest, photoFaces, photoOpen, photoStars } from '../sim/photo';
@@ -778,6 +780,27 @@ export const crestFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   if (x.pick.length < 3) return;
   const n = crestHits(x);
   yield { shot: shot('end', { motto: t('cst_m' + x.pick[2]), n }), chap: t('cst_day'), text: t('cst_r' + n, { a: CREST_STAB[n], b: CREST_REL[n], c }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Kunstschätze retten ----------
+export const museumFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.museum; if (!x || !museumOpen(s)) return;
+  const c = o.name(x.foe), city = s.cities![x.city][lang()], chap = t('mus_place', { city, date: o.date() }), hearts = museumHearts(x.seed), on = () => s.museum === x && museumOpen(s);
+  let pack = 0, go = false, say = t('mus_look');
+  const shot = (what: MuseumShot['what'], y: Partial<MuseumShot> = {}): Shot => ({ k: 'museum', what, hearts, pack, foe: land(s, x.foe), ...y });
+  yield { shot: shot('look'), chap, text: t('mus_in', { city }), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Truck', label: t('mus_go'), sub: t('mus_go_s', { a: MUSEUM_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('mus_no'), go: () => o.run({ t: 'museum', pack: -1 }) }] };
+  if (!go) return;
+  go = false;
+  for (let first = true; on() && !go; first = false) {
+    let hit = -1; const free = MUSEUM_ROOM - museumRoom(pack), worth = museumWorth(hearts, pack);
+    yield { shot: shot('look'), chap, text: say, hint: first ? { face: castHtml('mara'), text: t('mus_rule', { n: MUSEUM_ROOM }) } : undefined, picks: [...Array.from({ length: MUSEUM_N }, (_, i): Pick => ({ icon: '', bare: true, spot: museumSpot(i), label: t('mus_i', { x: t('mus_x' + i), h: hearts[i], n: MUSEUM_SIZE[i] }), go: () => { hit = i; } })), { icon: 'Truck', label: t('mus_drive'), sub: t('mus_load', { h: worth, n: free }), off: !pack, go: () => { go = true; } }] };
+    if (go || hit < 0) break;
+    if (pack >> hit & 1) { pack &= ~(1 << hit); say = t('mus_out'); } else if (MUSEUM_SIZE[hit] > free) say = t('mus_full', { x: t('mus_x' + hit), n: MUSEUM_SIZE[hit] }); else { pack |= 1 << hit; say = t('mus_c' + hit); }
+  }
+  if (!go || !on()) return;
+  o.run({ t: 'museum', pack }); const n = museumStars(hearts, pack);
+  yield { shot: shot('drive'), chap, text: t('mus_way'), sound: 'jet', ms: 2600 };
+  yield { shot: shot('end', { n }), chap: t('mus_day', { city }), title: t('mus_sum', { h: museumWorth(hearts, pack), m: museumBest(hearts) }), text: t('mus_r' + n, { a: MUSEUM_STAB[n], b: MUSEUM_REL[n], c, city }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Ballonrennen ----------
