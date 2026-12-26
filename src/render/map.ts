@@ -24,7 +24,7 @@ import { FROM, bridges, drawRivers, riverLines, type River } from './rivers';
 import { Crowd, drawTroops, wayOf } from './troops';
 import { RIVER_NAMES } from '../data/rivers';
 import { LAKE_NAMES } from '../data/lakes';
-import { crossings, drawLakes, frozen, inLake, lakeShapes, nightAt, type Lake } from './lakes';
+import { crossings, drawLakes, frozen, iceKey, inLake, lakeShapes, nightAt, type Lake } from './lakes';
 import { TRAFFIC_ZOOM, drawTraffic } from './traffic';
 import { PEAKS, PEAK_NAME_ZOOM, PEAK_ZOOM, drawPeak, peakAt } from './peaks';
 import { BERGS, SEA_ZOOM, WHALES, drawBerg, drawWhale, seaAt } from './sealife';
@@ -194,6 +194,7 @@ export class MapView {
   private scarKey = '';
   private lakes: Lake[] | null = null;
   private lakeSeason = 9;
+  private lakeIce = '';
   private lakeNight = 0;
   private lakeTime = 0;
   private ferries: Map<number, ReturnType<typeof crossings>> | null = null;
@@ -518,14 +519,18 @@ export class MapView {
     // Von fern wandert die Nacht über die Seen wie über das Land, alle anderthalb Sekunden ein kleiner Schritt
     const night = this.dusk(scale), time = (performance.now() / 1000) % 9000;
     const lakes = () => { this.lakeTime = time; drawLakes(this.lakeG, (this.lakes ??= lakeShapes(CELL)), scale, this.riverBox, CELL, season, night, time); };
-    if (inside && season === this.lakeSeason && Math.abs(Math.log(scale / (this.riverScale || 1e-9))) < 0.12) {
-      if (night !== this.lakeNight || (night > 0 && Math.abs(time - this.lakeTime) > 1.5)) { this.lakeNight = night; lakes(); }
+    if (inside && Math.abs(Math.log(scale / (this.riverScale || 1e-9))) < 0.12) {
+      // Eine neue Jahreszeit ändert nur die Seen, und auch die nur, wenn dort Eis kommt oder geht
+      const ice = season === this.lakeSeason ? this.lakeIce : iceKey((this.lakes ??= lakeShapes(CELL)), box, CELL, season);
+      this.lakeSeason = season;
+      if (ice !== this.lakeIce || night !== this.lakeNight || (night > 0 && Math.abs(time - this.lakeTime) > 1.5)) { this.lakeNight = night; this.lakeIce = ice; lakes(); }
       return;
     }
     this.lakeNight = night;
     this.lakeSeason = season;
     this.riverScale = scale; this.riverDraw++;
     this.riverBox = { x: vb.x - vb.width * 0.3, y: vb.y - vb.height * 0.3, width: vb.width * 1.6, height: vb.height * 1.6 };
+    this.lakeIce = iceKey((this.lakes ??= lakeShapes(CELL)), this.riverBox, CELL, season);
     lakes();
     if (!this.low) drawRivers(this.riverG, (this.rivers ??= riverLines(CELL)), scale, this.riverBox);
   }

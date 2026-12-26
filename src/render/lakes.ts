@@ -69,6 +69,12 @@ export function dim(color: number, dark: number): number {
   return c(16, 0.67) | c(8, 0.71) | c(0, 0.82);
 }
 
+/** Wie weit die Seen im Ausschnitt zugefroren sind, in Vierteln. Nur wenn sich das ändert, lohnt ein neues Bild. */
+export function iceKey(lakes: Lake[], box: Box, cell: number, season: number): string {
+  let key = '';
+  for (const l of lakes) if (!l.salt && l.x1 >= box.x && l.x0 <= box.x + box.width && l.y1 >= box.y && l.y0 <= box.y + box.height) key += Math.round(frozen(90 - (((l.y0 + l.y1) / 2 / cell) * 360) / 900, season) * 4);
+  return key;
+}
 /** Zeichnet die Seen im Ausschnitt: dunkles Ufer, Wasser in der Farbe des Küstenmeers, innen ein heller Saum. Kleine Seen erscheinen erst aus der Nähe. season: 1 im tiefsten Winter des Nordens, -1 im Sommer; night: wie stark die Nacht gerade gezeigt wird, 0 bis 1. */
 export function drawLakes(g: Graphics, lakes: Lake[], scale: number, box: Box, cell: number, season: number, night = 0, time = 0): void {
   g.clear();

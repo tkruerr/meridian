@@ -9,7 +9,9 @@ import { bar, fxText, type WinCtx } from './windows';
 const ICON: Record<WarAimId, string> = { land: 'Flag', capital: 'Crown', army: 'Swords', hold: 'Shield' };
 const ART: Record<WarAimId, string> = { land: 'warplan', capital: 'crown', army: 'boom', hold: 'fort' };
 const what = (c: WinCtx, foe: number, id: WarAimId, need: number) => t('wa_' + id, { c: c.name(foe), n: c.fmt(need) });
-const choices = (c: WinCtx, foe: number): string => aimOptions(c.s, foe).map((id) =>
+/** Wer sich wehrt, sieht zuerst das Ziel, das dazu passt. */
+const order = (l: WarAimId[]): WarAimId[] => (l.includes('hold') ? ['hold', ...l.filter((x) => x !== 'hold')] : l);
+const choices = (c: WinCtx, foe: number): string => order(aimOptions(c.s, foe)).map((id) =>
   `<button data-cmd="${c.esc(JSON.stringify({ t: 'warAim', foe, id }))}">${artHtml(ART[id])}<span>${c.esc(what(c, foe, id, aimNeed(c.s, foe, id)))}<small>${c.esc(`${id === 'hold' ? '' : t('waBy', { date: c.fdate(c.s.day + AIM_DAYS[id]) }) + ' · '}${fxText(AIM_FX[id] as Fx)} · ${t('waPoints', { n: AIM_CREDIT[id] })}`)}</small></span></button>`).join('');
 const none = (c: WinCtx, foe: number, again: boolean) => `<button class="link" data-cmd="${c.esc(JSON.stringify({ t: 'warAim', foe, id: 'none' }))}">${c.esc(t(again ? 'waEnough' : 'waNone'))}</button>`;
 
