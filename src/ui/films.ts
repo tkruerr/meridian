@@ -13,10 +13,12 @@ import type { SceneKind } from '../render/scenes';
 import type { Beat, Film, Pick } from './cinema';
 import { castHtml } from './cast';
 import type { Face, Home, Shot } from './filmset';
+import { firmName } from './firm';
 import { flagHtml } from './flags';
 import { beachName } from './beach';
 import { battlePlace } from './clash';
 import { lang, t } from './i18n';
+import { loreName } from './legend';
 import { needText } from './third';
 import { effectText, fxText, motionName, type WinCtx } from './windows';
 import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
@@ -489,6 +491,12 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'polar' && (e.how === 'lost' || e.how === 'fail')) return pair(pic('ice'), t('fv_polar_' + e.how, { c: o.name(e.foe) }), e.how === 'lost' ? globe(s, e.foe, e.foe, true) : { k: 'topic', kind: 'polar' }, t('bl_pl_' + e.how, { c: o.name(e.foe) }), t(`bl_pl_${e.how}_s`, { c: o.name(e.foe) }), 'loss');
   if (e.type === 'league' && e.phase === 'union' && e.by === p) return pair({ k: 'deal', host: land(s, p), guest: land(s, e.country) }, t('fv_union', { c: o.name(e.country) }), pic('parade'), t('bl_union', { c: o.name(e.country) }), t('bl_unionText'), 'triumph');
   if (e.type === 'league' && e.phase === 'found' && leagueOf(s, p) && leagueOf(s, p) === leagueOf(s, e.by)) return pair({ k: 'topic', kind: 'roundtable' }, t('fv_league'), pic('dawn'), t('lgName', { c: o.name(e.by) }), t('bl_league'), 'cheer');
+  if (e.type === 'fame') return pair({ k: 'topic', kind: 'headline' }, t('fv_fame' + e.lvl), stand(), t('fa_' + e.id), t('ev_fame' + e.lvl, { n: t('fa_' + e.id) }), 'cheer');
+  if (e.type === 'nation' && e.crown) return pair({ k: 'topic', kind: 'crown' }, t('fv_crown'), stand(), t('nw_' + e.id), t('fv_crown_s'), 'triumph');
+  if (e.type === 'firm' && (e.how === 'top' || e.how === 'bust') && e.kind && e.name) { const n = firmName({ kind: e.kind, name: e.name }); return pair({ k: 'topic', kind: e.how === 'top' ? 'bourse' : 'crash' }, t('fv_firm_' + e.how), { k: 'topic', kind: e.how === 'top' ? 'skycity' : 'broke' }, n, t('ev_fi_' + e.how, { f: n }) + '.', e.how === 'top' ? 'triumph' : 'loss'); }
+  if (e.type === 'road' && e.how === 'goal') return pair({ k: 'topic', kind: 'train' }, t('fv_road'), globe(s, p, e.c), t('fv_road_t'), t('ev_rd_goal', { c: o.name(e.c) }), 'triumph');
+  if (e.type === 'lore' && e.how === 'great') return pair({ k: 'topic', kind: 'march' }, t('fv_lore'), pic('parade'), loreName(s, e), t('fv_lore_s'), 'triumph');
+  if (e.type === 'freed' && e.by === p && s.countries[e.country].alive) return pair({ k: 'topic', kind: 'homecoming' }, t('fv_freed'), { k: 'podium', host: land(s, e.country), crowd: 98, war: false }, t('fv_freed_t', { c: o.name(e.country) }), t('fv_freed_s'), 'cheer');
   if (e.type === 'exile' && e.what === 'back') return reel((function* (): Script {
     yield { shot: { k: 'scene', kind: 'dawn' }, text: t('fx_back', { c: o.name(p) }), ms: 4200 };
     yield { shot: { k: 'podium', host: land(s, p), crowd: 100, war: false }, title: t('bl_back'), text: t('fx_back2'), ms: 5200, sound: 'cheer' };
