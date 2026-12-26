@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import * as main from '../src/ui/i18n';
 import { deBots } from '../src/ui/i18n-bots';
 import { deFilm } from '../src/ui/i18n-film';
+import { deGuest } from '../src/ui/i18n-guest';
 import { deFront } from '../src/ui/i18n-front';
 import { deHelp } from '../src/ui/i18n-help';
 import { deSaga } from '../src/ui/i18n-saga';
@@ -9,7 +10,7 @@ import { deWorld } from '../src/ui/i18n-world';
 
 // Die Textdateien werden zu einer Liste verschmolzen. Steht ein Schlüssel in zweien, verschwindet einer der Texte unbemerkt.
 it('Kein Textschlüssel steht in zwei Dateien', () => {
-  const files = { main: main.de, world: deWorld, front: deFront, bots: deBots, saga: deSaga, help: deHelp, film: deFilm }, home = new Map<string, string>(), twice: string[] = [];
+  const files = { main: main.de, world: deWorld, front: deFront, bots: deBots, saga: deSaga, help: deHelp, film: deFilm, guest: deGuest }, home = new Map<string, string>(), twice: string[] = [];
   for (const [f, list] of Object.entries(files)) for (const k of Object.keys(list)) { if (home.has(k)) twice.push(`${k}: ${home.get(k)} und ${f}`); home.set(k, f); }
   expect(twice).toEqual([]);
 });

@@ -32,6 +32,7 @@ export type Shot =
   | { k: 'ramp'; own: Land; foe: Land }
   | { k: 'topic'; kind: string }
   | { k: 'newyear'; own: Land }
+  | { k: 'visit'; own: Land; face: Face; kind: string; mood: number }
   | { k: 'council'; yes: number; labels: readonly [string, string] };
 /** t: Sekunden seit dem Schnitt, b: seit dem letzten Text in derselben Kulisse. */
 export interface Take { t: number; b: number; talk: boolean; w: number; h: number; k: number; still: boolean }
@@ -166,6 +167,7 @@ export class FilmSet {
       case 'ballot': this.ballot(c, s, t, res); break;
       case 'ramp': this.ramp(c, s, t, res); break;
       case 'topic': this.topic(c, s, t, res); break;
+      case 'visit': this.visit(c, s, t, res, f.talk); break;
       case 'council': this.council(c, s, t, res); break;
       case 'newyear': this.newyear(c, s, t, res); break;
       case 'crisis': this.crisis(c, s, t, res); break;
@@ -540,6 +542,29 @@ export class FilmSet {
     c.restore();
     const v = c.createRadialGradient(500, 240, 250, 500, 260, 660); v.addColorStop(0, 'rgba(5,9,18,0)'); v.addColorStop(1, 'rgba(5,9,18,.72)'); c.fillStyle = v; c.fillRect(0, 0, FW, FH);
     for (let i = 0; i < 26; i++) { const q = (t * (0.03 + 0.03 * hash(i)) + hash(i * 2.7)) % 1; blob(c, '#ffe7b0', 1000 * hash(i * 5.3) + 30 * Math.sin(t * 0.3 + i), 560 * (1 - q), 3 + 4 * hash(i * 1.9), 0.34 * Math.sin(q * Math.PI)); }
+  }
+
+  /** Sprechstunde: Wer zu Besuch ist, steht vor dem Schreibtisch; darüber schwebt als Bild, worum es geht. */
+  private visit(c: Ctx, s: Extract<Shot, { k: 'visit' }>, t: number, res: number, talk: boolean): void {
+    this.layer(c, 'visit', res, (q) => {
+      q.fillStyle = grad(q, 0, FH, '#3a2a2c', '#6b4a36', '#2a1c1c'); q.fillRect(0, 0, FW, FH);
+      for (let i = 0; i < 11; i++) { q.fillStyle = 'rgba(20,12,14,.22)'; q.fillRect(i * 96 - 8, 0, 5, 420); }
+      for (const x of [30, 830]) { q.fillStyle = '#1b2440'; q.fillRect(x, 60, 140, 250); q.fillStyle = grad(q, 60, 310, '#2b4a78', '#e8a765'); q.fillRect(x + 8, 68, 124, 234); q.fillStyle = '#1b2440'; q.fillRect(x + 66, 60, 8, 250); q.fillRect(x, 176, 140, 8); }
+      blob(q, '#ffd999', 560, 230, 380, 0.5); q.fillStyle = 'rgba(20,12,14,.4)'; q.fillRect(0, 398, FW, 5);
+    });
+    standard(c, s.own, 214, 150, 250, t);
+    const w = (t + 0.4) % 3.9, speak = talk ? Math.max(0, Math.sin(t * 15) * 0.5 + Math.sin(t * 9.3) * 0.5 + 0.15) : 0, step = 1 - span(t, 0, 0.9);
+    at(c, 596 - 42 * 3.5 + step * 260 + Math.sin(t * 0.6) * 3, 128 + Math.sin(t * 1.4) * 1.6 + Math.abs(Math.sin(t * 9)) * 7 * step, 3.5, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood: s.mood, talk: speak, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 }));
+    // Worum es geht: ein Bild wie eine Denkblase
+    const a = topicArt(s.kind), z = span(t, 0.7, 1.3);
+    if (a && z > 0) {
+      c.save(); c.translate(394, 214 + Math.sin(t * 1.1) * 4); c.scale(z * 0.94, z * 0.94); c.fillStyle = IVORY; for (const [x, y, r] of [[96, 84, 11], [120, 104, 6]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+      c.beginPath(); c.roundRect(-104, -72, 208, 144, 26); c.fill(); c.beginPath(); c.roundRect(-97, -65, 194, 130, 20); c.clip(); c.scale(1.55, 1.55); c.translate(-a.w / 2, -a.h / 2); a.draw(c); c.restore();
+    }
+    // Schreibtisch mit Lampe und Akte
+    c.fillStyle = grad(c, 408, 560, '#5b3622', '#24140f'); c.fillRect(0, 416, FW, 150); c.fillStyle = '#8a5a35'; c.fillRect(0, 408, FW, 10);
+    c.fillStyle = IVORY; poly(c, 430, 440, 548, 440, 566, 476, 420, 476); c.strokeStyle = 'rgba(12,20,35,.35)'; for (let i = 0; i < 3; i++) limb(c, 2, 442, 450 + i * 8, 540 + i * 4, 450 + i * 8);
+    blob(c, '#ffe0a0', 316, 386, 120, 0.4); c.strokeStyle = GOLD; limb(c, 5, 316, 440, 316, 392); c.fillStyle = GOLD; c.beginPath(); c.ellipse(316, 442, 26, 6, 0, 0, 7); c.fill(); c.fillStyle = '#2f6b57'; poly(c, 288, 392, 344, 392, 332, 364, 300, 364);
   }
 
   /** Weltrat: Im Halbrund leuchtet Platz für Platz auf, vorn zählt die Tafel mit. yes: Anteil der Ja-Stimmen, 0..1. */

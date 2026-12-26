@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-sprechstunde",
+    "date": "2026-12-26",
+    "image": "dawn",
+    "title": {
+      "de": "Besuch in der Sprechstunde",
+      "en": "Visitors at your door"
+    },
+    "text": {
+      "de": "In ruhigen Zeiten klopft es jetzt an deiner Tür: Menschen aus deinem Land kommen mit einem Anliegen, vom geplatzten Backofen bis zum Brief eines Kindes. Du wählst eine von drei Antworten, und Monate später erfährst du, was daraus geworden ist. Außerdem bekommen dein Beiname, das Ziel des nationalen Wegs, Weltkonzerne, Pleiten, fertige Handelsrouten und befreite Länder eigene kurze Szenen.",
+      "en": "In quiet times there is now a knock at your door: people from your country come with a request, from a burst oven to a child's letter. You pick one of three answers, and months later you find out what became of it. Your nickname, the goal of your national path, global companies, bankruptcies, finished trade routes and freed countries also get short scenes of their own."
+    }
+  },
+  {
     "id": "2026-12-26-augenblicke",
     "date": "2026-12-26",
     "image": "city",

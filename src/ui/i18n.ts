@@ -5,6 +5,7 @@ import { deFront, enFront } from './i18n-front';
 import { deBots, enBots } from './i18n-bots';
 import { deSaga, enSaga } from './i18n-saga';
 import { deFilm, enFilm } from './i18n-film';
+import { deGuest, enGuest } from './i18n-guest';
 import i18next from 'i18next';
 
 export const de = {
@@ -391,7 +392,7 @@ const en: typeof de = {
 export function initI18n(): void {
   let lng = 'de';
   try { lng = localStorage.getItem('meridian.lang') || (navigator.language.startsWith('de') ? 'de' : 'en'); } catch { /* egal */ }
-  void i18next.init({ lng, resources: { de: { translation: { ...de, ...deWorld, ...deFront, ...deBots, ...deSaga, ...deHelp, ...deFilm } }, en: { translation: { ...en, ...enWorld, ...enFront, ...enBots, ...enSaga, ...enHelp, ...enFilm } } }, interpolation: { escapeValue: false } });
+  void i18next.init({ lng, resources: { de: { translation: { ...de, ...deWorld, ...deFront, ...deBots, ...deSaga, ...deHelp, ...deFilm, ...deGuest } }, en: { translation: { ...en, ...enWorld, ...enFront, ...enBots, ...enSaga, ...enHelp, ...enFilm, ...enGuest } } }, interpolation: { escapeValue: false } });
 }
 
 export function setLang(l: 'de' | 'en'): void {
