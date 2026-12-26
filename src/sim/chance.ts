@@ -5,9 +5,9 @@
 import { canDeclareWar, recruitCell, recruitCost } from './actions';
 import { ARMY_SIZE } from './balance';
 import { addRelation, allied, linked, relation } from './diplomacy';
-import { SETTLED } from './occupation';
+import { cedeLand } from './hearts';
 import { quiet } from './pace';
-import { atWar, enemiesOf, updateGeography, updateStats, lacks, nearness } from './state';
+import { atWar, enemiesOf, updateStats, lacks, nearness } from './state';
 import { borderLand } from './treaty';
 import { canMeet, INVITE_MOOD, openSummit } from './summit';
 import type { ChanceId, GameState } from './types';
@@ -91,14 +91,8 @@ export function takeChance(s: GameState, opt: 0 | 1 | -1): boolean {
     addRelation(s, p, on, opt ? LAND_GIFT_REL : LAND_REL);
     if (!opt) {
       const land = borderLand(s, p, on);
-      s.settled ??= new Uint8Array(s.W * s.H);
-      // Gekauftes Land gehört dazu: keine Unruhe, keine Bedrohung
-      for (const i of land) { s.owner[i] = p; if (s.core[i] !== p) { s.settled[i] = SETTLED; if (k.foreignCells >= 0) k.foreignCells++; } }
-      for (const x of s.cities ?? []) if (land.includes(x.cell)) delete x.job;
-      s.ownerVersion++;
+      cedeLand(s, p, land); // gekauftes Land gehört dazu: keine Unruhe, keine Bedrohung
       s.truces.push({ a: p, b: on, until: s.day + LAND_TRUCE });
-      updateStats(s);
-      updateGeography(s);
     }
   } else if (id === 'weak') {
     if (opt) { y.treasury += cost; addRelation(s, p, on, HELP_REL); } else (s.claims ??= []).push({ a: p, b: on, until: s.day + CLAIM_DAYS });

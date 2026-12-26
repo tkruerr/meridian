@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { GameEvent } from '../src/sim';
-import { cardTitle, Deck, SLOW_MS, TURN_MS, type Card } from '../src/ui/deck';
+import { cardTitle, Deck, REST_DAYS, REST_MS, SLOW_MS, TURN_MS, type Card } from '../src/ui/deck';
 import { addNote, enqueue, OWN_MAX, PIN_MAX, pinned, readMs, subject, tickOff, weighty, type Note } from '../src/ui/notices';
 
 const N = (o: Partial<Note> = {}): Note => ({ day: 1, key: 'k', ids: {}, cls: '', ...o });
@@ -89,7 +89,7 @@ test('Zeitlupe gilt je Karte, endet nach einer Weile oder wenn der Spieler das T
   expect([d.slow(1000), d.slow(SLOW_MS)]).toEqual([true, false]);
   d.release();
   expect(d.slow(1000)).toBe(false);
-  d.deal([C('b')], 2000);
+  d.deal([C('b')], 2000, 0, true);
   expect(d.slow(3000)).toBe(true);
 });
 
@@ -103,4 +103,17 @@ test('Eilmeldungen: lange Texte stehen länger, schlechte Nachrichten gehen vor'
   const q: ReturnType<typeof B>[] = [];
   for (const [t, bad] of [['a', true], ['b', false], ['c', true], ['d', false], ['e', true]] as const) enqueue(q, B(t, bad));
   expect(q.map((x) => x.title)).toEqual(['a', 'c', 'e']);
+});
+
+test('Nach einer Entscheidung wartet eine neue Frage kurz, Dringendes und schon Wartendes nicht', () => {
+  const C = (id: string, urgent = false): Card => ({ id, fits: true, urgent, html: () => '' });
+  const start = () => { const d = new Deck(); d.deal([C('a')], 0, 0); expect(d.deal([C('b')], 1000, 2).open).toBeUndefined(); return d; };
+  let d = start();
+  expect(d.deal([C('b')], 1000, 2).waiting.map((x) => x.id)).toEqual(['b']); // steht als Zeile da
+  expect(d.deal([C('b'), C('krieg', true)], 1100, 2).open?.id).toBe('krieg');
+  d = start(); expect(d.deal([C('b')], 1000 + REST_MS, 3).open?.id).toBe('b');
+  d = start(); expect(d.deal([C('b')], 1200, 2 + REST_DAYS).open?.id).toBe('b'); // bei hohem Tempo zählen die Tage
+  d = start(); expect(d.deal([C('b')], 1200, 2, true).open?.id).toBe('b'); // in der Pause sofort
+  d = start(); d.show('b', 1200); expect(d.deal([C('b')], 1200, 2).open?.id).toBe('b'); // selbst angetippt
+  d = new Deck(); d.deal([C('a'), C('b')], 0, 0); expect(d.deal([C('b')], 1000, 2).open?.id).toBe('b'); // wartete schon
 });

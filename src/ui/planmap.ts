@@ -74,15 +74,21 @@ export function landMap(s: GameState, foe: number, gain: number[], loss: number[
   const old = landCache.get(key);
   if (old) return old;
   // Im laufenden Krieg verschiebt sich die Front fast täglich; das Bild neu zu malen dauert spürbar, alle paar Sekunden genügt
-  const rough = [s.scenarioId, s.player, foe, lang, gain.length > 0, loss.length > 0].join('|');
+  const war = s.wars.some((w) => (w.a === s.player && w.b === foe) || (w.b === s.player && w.a === foe)), rough = war ? [s.scenarioId, s.player, foe, lang, gain.length > 0, loss.length > 0].join('|') : key;
   if (recent.key === rough && performance.now() - recent.at < REDRAW_MS) return recent.url;
   const cap = s.countries[foe].capital, own = s.countries[s.player].capital, all = [...gain, ...loss], near = all.length ? all : [cap, ...planStarts(s, cap).slice(0, 1)], ph = 250;
   const f = cellsFrame(s.W, s.H, near, ph), plus = new Set(gain), minus = new Set(loss), { g, cv, pos } = sheet(s, f, foe, ph, plus, minus);
-  for (const c of s.cities ?? []) {
+  const taken: [number, number, number][] = []; // schon beschriftet: Mitte und halbe Breite. Die größte Stadt zuerst, was nicht mehr passt, bleibt ein Punkt
+  for (const c of [...(s.cities ?? [])].sort((a, b) => b.pop - a.pop)) {
     const o = s.owner[c.cell], hit = plus.has(c.cell) || minus.has(c.cell), big = c.cell === cap || c.cell === own; if (o !== foe && o !== s.player) continue;
     const [x, y] = pos(c.cell); if (x < 0 || y < 0 || x > PW || y > ph) continue;
     g.fillStyle = INK; g.beginPath(); g.arc(x, y, hit || big ? 7 : 4, 0, 7); g.fill(); if (hit) { g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 12.5, 0, 7); g.stroke(); }
-    if (hit || big) label(g, c[lang], x, y > ph - 56 ? y - 20 : y + 44, hit ? 38 : 33);
+    if (!hit && !big) continue;
+    const size = hit ? 38 : 33, half = c[lang].length * size * 0.26;
+    const Y = (y > ph - 56 ? [y - 20] : [y + 44, y - 20]).find((v) => v > size * 0.8 && taken.every(([a, b, w]) => Math.abs(a - x) > w + half || Math.abs(b - v) > size * 0.9));
+    if (Y === undefined) continue;
+    taken.push([x, Y, half]);
+    label(g, c[lang], x, Y, size);
   }
   edge(g, ph);
   const url = cv.toDataURL('image/jpeg', 0.94);

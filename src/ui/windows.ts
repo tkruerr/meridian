@@ -16,6 +16,7 @@ import { wallHtml } from './wall';
 import { ringHtml } from './ring';
 import { polarHtml } from './polar';
 import { cityExtra, foundHtml } from './found';
+import { heartsHtml } from './hearts';
 import { beachHtml } from './beach';
 import { roadHtml } from './road';
 import { loreHtml } from './legend';
@@ -159,7 +160,7 @@ function cityBuildings(c: WinCtx, i: number, wide: boolean): string {
 function cities(c: WinCtx): Paged {
   const { s, esc, fmt } = c, p = s.player;
   const own = citiesOf(s, p).sort((a, b) => s.cities![b].pop - s.cities![a].pop);
-  if (!own.length) return { top: '', pages: { towns: hint(c, t('cityNone')) + foundHtml(c) } };
+  if (!own.length) return { top: '', pages: { towns: hint(c, t('cityNone')) + foundHtml(c), hearts: heartsHtml(c) } };
   const jobs = buildJobs(s, p);
   const row = (i: number) => {
     const x = s.cities![i];
@@ -183,7 +184,7 @@ function cities(c: WinCtx): Paged {
   const towns = `${view}<p>${esc(t('cityCount', { n: own.length, jobs, max: BUILD_SLOTS }))}${(s.stats[p].cityIncome ?? 0) > 0.005 ? ' · ' + esc(t('cityBonus', { v: fmt(s.stats[p].cityIncome!) })) : ''}</p>
     <h3>${esc(t('cityAuto'))}</h3><div class="raise builds">${quick}</div>
     ${roleSummary(c)}<ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${hint(c, t('cityHint'))}`;
-  return { top: '', pages: { towns, found: foundHtml(c) } };
+  return { top: '', pages: { towns, hearts: heartsHtml(c), found: foundHtml(c) } };
 }
 
 // ---------- Rohstoffe und Handel ----------
