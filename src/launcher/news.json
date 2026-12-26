@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-hochwasser",
+    "date": "2026-12-26",
+    "image": "sea",
+    "title": {
+      "de": "Hochwasser! Steig ins Rettungsboot",
+      "en": "Flood! Get in the rescue boat"
+    },
+    "text": {
+      "de": "Fünf Familien warten auf ihren Dächern, und jedes hält nur noch ein paar Minuten. Du bestimmst, in welcher Reihenfolge das Boot fährt. Wer vorausdenkt, holt alle ab, sogar die Katze.",
+      "en": "Five families are waiting on their roofs, and each roof will only hold for a few more minutes. You decide the order the boat goes in. Think ahead and you will fetch them all, even the cat."
+    }
+  },
+  {
     "id": "2026-12-26-jungfernfahrt",
     "date": "2026-12-26",
     "image": "dawn",
@@ -21,8 +34,8 @@
       "en": "Collect keepsakes in your cabinet"
     },
     "text": {
-      "de": "Bestehst du ein Abenteuer mit mindestens zwei Sternen, wandert ein Andenken in die neue Vitrine: der kleine Leo, das Friedensfoto, ein Mondstein. 22 Stücke gibt es, und an Besuchertagen bringt die Sammlung Stabilität und Gold. Du findest sie unter Aufträge, Abenteuer.",
-      "en": "Finish an adventure with at least two stars and a keepsake goes into your new cabinet: little Leo, the peace photo, a moon rock. There are 22 pieces, and on visitors' days the collection brings stability and gold. Find it under Missions, Adventures."
+      "de": "Bestehst du ein Abenteuer mit mindestens zwei Sternen, wandert ein Andenken in die neue Vitrine: der kleine Leo, das Friedensfoto, ein Mondstein. 23 Stücke gibt es, und an Besuchertagen bringt die Sammlung Stabilität und Gold. Du findest sie unter Aufträge, Abenteuer.",
+      "en": "Finish an adventure with at least two stars and a keepsake goes into your new cabinet: little Leo, the peace photo, a moon rock. There are 23 pieces, and on visitors' days the collection brings stability and gold. Find it under Missions, Adventures."
     }
   },
   {

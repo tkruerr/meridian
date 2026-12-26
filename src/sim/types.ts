@@ -461,6 +461,7 @@ export type GameEvent =
   | { type: 'feast'; how: 'start' | 'done'; n?: number }
   | { type: 'tvduel'; how: 'start' | 'done'; n?: number }
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
+  | { type: 'boat'; how: 'start' | 'done'; n?: number }
   | { type: 'train'; how: 'start' | 'done'; c: number; n?: number }
   | { type: 'crane'; how: 'start' | 'done'; wonder: string; n?: number }
   | { type: 'balloon'; how: 'start' | 'done'; foe: number; n?: number }
@@ -626,6 +627,8 @@ export interface Saga {
   trusted?: Suspect; leak?: true; blamed?: Suspect; found?: true; turned?: boolean; land?: number;
   fate?: 'peace' | 'tried' | 'talked' | 'serves' | 'fled'; voss?: 'joined' | 'named' | 'seized'; end?: SagaEnd;
 }
+/** Hochwasser: Plätze von Startpunkt und Häusern, Minuten je Dach, Uhr, Boot, geholte und verpasste Häuser (boat.ts) */
+export interface BoatJob { until: number; start: number; at: number[]; left: number[]; clock: number; pos: number; got: number[]; gone: number[] }
 /** Jungfernfahrt: Wagen je Gleis von links nach rechts, Züge bisher und nötige Züge (train.ts) */
 export interface TrainJob { until: number; c: number; yard: number[][]; n: number; par: number }
 /** Schlussstein am Weltwunder: Steine mit Lage und Breite, danebengegangene (crane.ts) */
@@ -792,6 +795,7 @@ export interface GameState {
   convoy?: { side: 'own' | 'foe'; foe: number; gold: number; until: number; act?: ConvoyAct; risk?: number; lane?: number; storm?: number; radio?: number; boat?: number; shots?: number[] }; // shots: Felder, auf die der Spieler selbst geschossen hat
   convoyNext?: number;
   feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
+  boat?: BoatJob; boatNext?: number; // Hochwasser (boat.ts)
   train?: TrainJob; // erster Zug auf der Handelsroute (train.ts)
   crane?: CraneJob; // Schlussstein am Weltwunder (crane.ts)
   balloon?: BalloonRace; balloonNext?: number; // Ballonrennen gegen ein Nachbarland (balloon.ts)
