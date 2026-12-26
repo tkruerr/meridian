@@ -118,7 +118,7 @@ import {
 import { touchUI } from './ui/touchwords';
 import { bindWhy } from './ui/why';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
-import { initI18n, lang, setLang, t, percent } from './ui/i18n';
+import { initI18n, lang, setLang, t, percent, span } from './ui/i18n';
 import { registerOffline } from './ui/offline';
 import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
 import { audio, type Sfx } from './ui/audio';
@@ -2888,7 +2888,7 @@ function situationNow(): string {
     const vote = voteCounsel(s), push = lobbyCounsel(s), study = techCounsel(s);
     if (vote && !s.council!.vote) { const v = tally(s); items.push({ cls: 'good', text: `${t('gv_vote', { m: motionName(s.council!.kind, s.council!.target, name), yes: v.yes, no: v.no })} ${t(vote.yes ? 'gv_yes' : 'gv_no')} ${t(`gv_${s.council!.kind}_${vote.why}`)}`, w: 'council', fix: [{ t: 'vote', yes: vote.yes }], k: 'council' }); }
     if (push) items.push({ cls: 'good', text: t('gv_lobby', { m: motionName(s.council!.kind, s.council!.target, name), yes: push.yes, no: push.no, n: push.n, g: fmt(push.cost) }), w: 'council', fix: Array.from({ length: push.n }, (): Command => ({ t: 'lobby' })), k: 'lobby' });
-    if (study) items.push({ cls: 'good', text: t(study.steps === 1 ? 'gv_tech1' : 'gv_tech', { tech: t('tech_' + study.id), fx: fxText(study.fx), n: study.steps, d: fmt(study.days) }), w: 'research', fix: [{ t: 'research', id: study.id, after: true }], k: 'study' });
+    if (study) items.push({ cls: 'good', text: t(study.steps === 1 ? 'gv_tech1' : 'gv_tech', { tech: t('tech_' + study.id), fx: fxText(study.fx), n: study.steps, d: span(study.days, true) }), w: 'research', fix: [{ t: 'research', id: study.id, after: true }], k: 'study' });
     if ((k.stab ?? 60) < 40) {
       const calm = calmRemedy(s, p), v = Math.round(k.stab ?? 60);
       items.push({ cls: 'bad', text: calm ? `${t('sit_stab2', { v })} ${t('fix_' + calm.id, { v: calm.v, g: fmt(calm.cost) })}` : t(stabTarget(s, p).value >= 55 ? 'sit_stab3' : 'sit_stab', { v }), w: 'state', fix: calm?.cmds });
