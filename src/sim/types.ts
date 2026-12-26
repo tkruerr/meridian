@@ -468,6 +468,9 @@ export type GameEvent =
   | { type: 'tvduel'; how: 'start' | 'done'; n?: number }
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
   | { type: 'cogs'; how: 'start' | 'done'; tech: string; n?: number }
+  | { type: 'veil'; how: 'start' | 'done'; foe: number; n?: number }
+  | { type: 'coin'; how: 'start' | 'done'; n?: number }
+  | { type: 'sweep'; how: 'start' | 'done'; n?: number }
   | { type: 'quest'; how: 'start' | 'done'; n?: number; gold?: number }
   | { type: 'lamp'; how: 'start' | 'done'; n?: number }
   | { type: 'sock'; how: 'start' | 'done'; n?: number }
@@ -640,6 +643,12 @@ export interface Saga {
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
+/** Tarnnetze: gewählte Netze der Reihe nach (veil.ts) */
+export interface VeilJob { until: number; seed: number; foe: number; picks: number[] }
+/** Falschgeld: Beutel, richtig erkannte, Wägungen dieses Beutels (coin.ts) */
+export interface CoinJob { until: number; seed: number; round: number; right: number; log: { l: number[]; r: number[]; tilt: -1 | 0 | 1 }[] }
+/** Konfetti-Alarm: Häuser, geputzte Felder der Reihe nach (letztes: Kehrmaschine), Versuche dieser Runde, Neustarts (sweep.ts) */
+export interface SweepJob { until: number; seed: number; round: number; house: number[]; done: number[]; tries: number; resets: number }
 /** Alte Schatzkarte: gesuchte Länder mit Antworten, Zettel, Hinweise, Fehler und falsche Antworten dieses Zettels (quest.ts) */
 export interface QuestJob { until: number; stops: { c: number; opts: number[] }[]; at: number; hint: number; faults: number; bad: number[] }
 /** Leuchtturm: Meer dieser Runde, Zeile der Lampe, wenigste Drehungen, bisherige und überzählige (lamp.ts) */
@@ -825,6 +834,9 @@ export interface GameState {
   feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
   boat?: BoatJob; boatNext?: number; // Hochwasser (boat.ts)
   cogs?: CogJob; cogsNext?: number; // Erfinderwerkstatt (cogs.ts)
+  veil?: VeilJob; veilNext?: number; // Tarnnetze (veil.ts)
+  coin?: CoinJob; coinNext?: number; // Falschgeld (coin.ts)
+  sweep?: SweepJob; sweepNext?: number; // Konfetti-Alarm (sweep.ts)
   quest?: QuestJob; questNext?: number; // Alte Schatzkarte (quest.ts)
   lamp?: LampJob; lampNext?: number; // Leuchtturm im Sturm (lamp.ts)
   sock?: SockJob; sockNext?: number; // Sockensalat (sock.ts)

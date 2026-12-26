@@ -40,9 +40,11 @@ function hash(a: number, b: number): number {
 }
 export const summitCost = (s: GameState): number => inc(s, s.player) * SUMMIT_COST;
 export const summitOpen = (s: GameState): boolean => !!s.summit && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
+/** Länder mit derselben Namensliste zählen durch, damit nicht zwei Nachbarn einen gleichnamigen Staatschef haben. */
 export function summitName(s: GameState, c: number): string {
-  const l = namesOf(s.countries[c]);
-  return l[hash(c, s.relSeed ?? 0) % l.length];
+  const l = namesOf(s.countries[c]); let n = 0;
+  for (let i = 0; i < c; i++) if (namesOf(s.countries[i]) === l) n++;
+  return l[(hash(l[0].length, s.relSeed ?? 0) + n) % l.length];
 }
 /** Ist mit diesem Land überhaupt ein Gipfel möglich? */
 export function canMeet(s: GameState, c: number): boolean {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, askChance, ASKS, createGame, FRIEND_REL, SLIP_ACTS, slipOpen, summitBlock, summitThird, summitTones, summitWish, tick, toneTaste, type Command } from '../src/sim';
+import { applyCommand, askChance, ASKS, createGame, FRIEND_REL, SLIP_ACTS, slipOpen, summitBlock, summitName, summitThird, summitTones, summitWish, tick, toneTaste, type Command } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
 import { styleOf } from '../src/sim/ai-style';
 import { allied, relation } from '../src/sim/diplomacy';
@@ -80,4 +80,9 @@ describe('Gipfeltreffen', () => {
       run({ t: 'summit', act: 'say', id: 'honour' }); expect(slipOpen(s)).toBe(false);
     }
   });
+});
+
+it('Nachbarn mit derselben Namensliste haben verschieden heißende Staatschefs', () => {
+  const s = createGame(sc, 3), names = ['COL', 'VEN', 'ECU', 'PER', 'BOL', 'CHL', 'PRY', 'URY', 'ARG'].map((t) => summitName(s, s.countries.findIndex((c) => c.tag === t)));
+  expect(new Set(names).size).toBe(9);
 });
