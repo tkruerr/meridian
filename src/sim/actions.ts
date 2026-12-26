@@ -187,6 +187,7 @@ import { cargoGo } from './cargo';
 import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
+import { prankAsk, prankLook, prankNo, prankSay } from './prank';
 import { petDo, petName, petStroke, petTake } from './pet';
 import { darkGo } from './dark';
 import { barterGo } from './barter';
@@ -328,6 +329,7 @@ export type Command =
   | { t: 'barter'; stall: number } // Stand zum Tauschen, -1 abgelehnt
   | { t: 'dark'; house: number } // Haus, an das geklopft wird, -1 abgelehnt
   | { t: 'pet'; act: 'take' | 'name' | 'do' | 'stroke'; i?: number } // Tier (-1: keins), Name, Antwort, streicheln
+  | { t: 'prank'; act: 'ask' | 'book' | 'real' | 'fake' | 'no'; i?: number } // i: Frage 0 bis 2
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
   | { t: 'cave'; act: number } // 1 tiefer, 0 umkehren, -1 abgesagt
@@ -535,6 +537,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'barter': return who === s.player && barterGo(s, cmd.stall);
     case 'dark': return who === s.player && darkGo(s, cmd.house);
     case 'pet': return who === s.player && (cmd.act === 'stroke' ? petStroke(s) : cmd.act === 'take' ? petTake(s, cmd.i ?? -2) : cmd.act === 'name' ? petName(s, cmd.i ?? -1) : cmd.act === 'do' && petDo(s, cmd.i as 0 | 1 | 2));
+    case 'prank': return who === s.player && (cmd.act === 'ask' ? prankAsk(s, cmd.i ?? -1) : cmd.act === 'book' ? prankLook(s) : cmd.act === 'no' ? prankNo(s) : prankSay(s, cmd.act === 'real'));
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
     case 'cave': return who === s.player && caveGo(s, cmd.act);
