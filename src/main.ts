@@ -14,6 +14,7 @@ import { offeredDeal, stabTarget } from './sim';
 import { cellDistance } from './sim/grid';
 import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
+import { mountFinds } from './ui/finds';
 import { cityView } from './ui/cityview';
 import { posts } from './ui/staff';
 import { dusty, snowy } from './ui/season';
@@ -334,7 +335,7 @@ function closeHelp() {
 }
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
-const NEWS_ID = '2026-12-26zc';
+const NEWS_ID = '2026-12-26zd';
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
@@ -398,6 +399,15 @@ async function boot() {
   warmArt();
   view.warm(s);
   let acc = 0, last = performance.now(), busyMs = 0;
+  const drawFinds = mountFinds({
+    s: () => s, fmt,
+    at: (cell) => {
+      if (!started || titleOpen || introOpen) return null;
+      const q = view.viewport.toScreen((cell % s.W + 0.5) * CELL, (Math.floor(cell / s.W) + 0.5) * CELL);
+      return q.x < -40 || q.y < -40 || q.x > innerWidth + 40 || q.y > innerHeight + 40 ? null : { x: q.x, y: q.y, k: Math.max(0.78, Math.min(1.15, 0.35 + view.viewport.scale.x * 0.55)) };
+    },
+    take: () => { settle(); const ok = applyCommand(s, s.player, { t: 'find' }); if (ok) { audio.play('cheer'); render(); } return ok; },
+  }, ui);
   view.app.ticker.add(() => {
     const now = performance.now(), frame = Math.min(250, now - last);
     let built = false; // Oberfläche in diesem Bild neu aufgebaut: die Karte wartet mit großen Änderungen bis zum nächsten
@@ -419,6 +429,7 @@ async function boot() {
     } else if (fullDue) render();
     if (hoverDue && !day.busy) hover(...hoverDue);
     view.update(s, selected, day.busy, built);
+    drawFinds();
     busyMs = performance.now() - now;
   });
 }
