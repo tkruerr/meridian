@@ -3321,6 +3321,7 @@ function landFacts(c: number): string {
   const fact = (ic: keyof typeof ICONS, label: string, v: string, tip = label) => `<span title="${esc(tip)}">${icon(ic)}<b>${esc(v)}</b><small>${esc(label)}</small></span>`;
   let out = `<div class="facts">${fact('Users', t('pop'), fmt(st.pop))}${fact('Coins', t('fIncome'), fmt(st.income), `${t('income')}\n${incomeTip(c)}`)}${fact('Shield', t('army'), fmt(st.armyStrength))}${s.cities ? fact('Building2', t('w_cities'), String(st.cityCount ?? 0)) : ''}</div>`;
   if (p < 0 || c === p) return out;
+  if (atWar(s, p, c)) out += warRow(c); // im Krieg zählt zuerst, wer vorn liegt
   // Zahl und Haltungswort aus derselben Beziehung
   const r = relation(s, p, c), hint = relHint(relBaseline(s, p, c));
   const mood = r >= 50 ? 'friendly' : r >= 15 ? 'warm' : r > -15 ? 'neutral' : r > -50 ? 'wary' : 'hostile';
@@ -3331,7 +3332,7 @@ function landFacts(c: number): string {
   const calm = hasTruce(s, p, c) ? s.truces.find((x) => (x.a === p && x.b === c) || (x.a === c && x.b === p)) : undefined;
   if (allied(s, p, c) && s.crests?.[c]) out += `<div class="crestrow">${crestHtml(s, c)}<span>${esc(t('cst_ours'))}<b>„${esc(t('cst_m' + s.crests[c][2]))}“</b></span></div>`;
   out += `<div class="chips">${atWar(s, p, c) ? chip(t('atWar'), 'bad') : calm ? chip(`${t('truce')} ${t('until', { date: fdate(calm.until) })}`) : ''}${status ? chip(status, 'gold') : ''}${k.rival === p ? chip(t('rival'), 'bad', t('rivalHint')) : ''}${chip(t(strengthWord(c, p)), '', t('strengthHint'))}${chip(t('nature_' + nature), nature === 'warlike' ? 'bad' : nature === 'peaceful' ? 'good' : '', t('natureHint'))}${chip(t('style_' + styleOf(s, c)), '', t('styleTip_' + styleOf(s, c)))}${c !== p && (st.asleep ?? 0) > 0.3 * st.armyStrength ? chip(t('asleep'), 'good', t('asleepHint')) : ''}</div>`;
-  return atWar(s, p, c) ? `${out}${warRow(c)}` : out;
+  return out;
 }
 
 function diploRows(c: number): string {
