@@ -4,6 +4,7 @@
 import { nationFx } from './nation';
 import { cipherFx } from './cipher';
 import { mottoFx } from './year';
+import { goldenFx } from './golden';
 import { answerFx } from './answer';
 import { proxyFx } from './proxy';
 import { feudFx } from './feud';
@@ -136,6 +137,7 @@ export function refreshMods(s: GameState): void {
   if (s.polar?.pick && s.countries[s.player]?.alive) add(list[s.player], polarFx(s));
   if (s.legend?.oath && s.countries[s.player]?.alive) add(list[s.player], oathFx(s));
   if (s.cipherFx && s.countries[s.player]?.alive) add(list[s.player], cipherFx(s));
+  if (s.golden && s.countries[s.player]?.alive) for (const fx of goldenFx(s)) add(list[s.player], fx);
   if (s.needFx && s.countries[s.player]?.alive) add(list[s.player], needFx(s));
   if (s.ban && s.countries[s.player]?.alive) add(list[s.player], banFx(s));
   if ((s.orders?.length || s.finale) && s.countries[s.player]?.alive) for (const fx of finaleFx(s)) add(list[s.player], fx);

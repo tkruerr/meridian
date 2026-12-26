@@ -327,6 +327,7 @@ export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | '
 export type AfterId = 'parade' | 'memorial' | 'home' | 'lessons';
 export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number }
 
+export type GoldenId = 'trade' | 'mind' | 'build' | 'pride';
 export type NeedId = 'levy' | 'world' | 'gamble';
 export type CourtAct = 'feast' | 'ban' | 'pay';
 export type HeartsAct = 'start' | 'push' | 'drop' | 'calm' | 'pay' | 'defy' | 'join' | 'buy' | 'waive';
@@ -413,6 +414,7 @@ export type GameEvent =
   | { type: 'noPath'; owner: number; gate?: StraitId; by?: number; long?: true } // gate: Diese gesperrte Meerenge versperrt den Weg; long: sie gehen außen herum
   | { type: 'regroup'; owner: number }
   | { type: 'stray'; how: 'start' | 'again' | 'feast' | 'ban' | 'pay' | 'stay' | 'gone'; by: number; city: number }
+  | { type: 'golden'; how: 'ask' | 'start' | 'won' | 'lost'; id?: GoldenId }
   | { type: 'joint'; how: 'start' | 'won' | 'late'; city: number; foe: number; by: number[] }
   | { type: 'ferry'; how: 'start' | FerryAct; id: StraitId; who: number; foe: number }
   | { type: 'mail'; how: 'new' | 'answer'; c: number; id: number; v?: number }
@@ -465,6 +467,7 @@ export type GameEvent =
   | { type: 'museum'; how: 'start' | 'done'; foe: number; city: number; n?: number }
   | { type: 'town'; how: 'start' | 'done'; city: number; n?: number }
   | { type: 'salvo'; how: 'start' | 'done'; by: number; city: number; n?: number }
+  | { type: 'shred'; how: 'start' | 'done'; n?: number }
   | { type: 'lion'; how: 'start' | 'done'; n?: number }
   | { type: 'rat'; how: 'start' | 'done'; n?: number }
   | { type: 'fake'; how: 'start' | 'done'; n?: number }
@@ -511,7 +514,7 @@ export type GameEvent =
   | { type: 'lore'; how: 'named' | 'cadre' | 'great' | 'lost' | 'kept' | 'broken' | FallenAct; id: LoreId; city: number }
   | { type: 'captive'; how: 'lost' | 'caught' | 'home' | 'left' | 'dead' | Exclude<CaptiveAct, 'wait' | 'ask' | 'sneak'>; name: string; c: number }
   | { type: 'forge'; how: 'start' | 'test' | 'serial'; kind: ForgeKind; name: number }
-  | { type: 'rest'; how: 'alarm' | 'ready' | 'rouse'; n: number }
+  | { type: 'rest'; how: 'alarm' | 'ready' | 'rouse' | 'warn'; n: number }
   | { type: 'convoy'; how: 'start' | 'spotted' | 'sail' | 'home' | 'lost' | 'fought' | 'trap' | 'calm' | 'caught' | 'missed'; by?: ConvoyAct; foe: number; gold?: number }
   | { type: 'wedge'; how: 'start' | 'rumor' | 'blow' | 'out' | 'fail'; by?: WedgeAct; foe: number; lead: number }
   | { type: 'pinch'; how: 'start' | 'over' | 'off' | 'yield' | 'route' | 'back'; by: number }
@@ -633,6 +636,8 @@ export interface MuseumJob { city: number; foe: number; from: number; until?: nu
 export interface TownJob { city: number; until: number; seed: number; cells: number[] }
 /** Raketenabwehr: Rakete von `by` auf cell, shots: gewählte Viertel (salvo.ts) */
 export interface SalvoJob { by: number; city: number; cell: number; until: number; seed: number; shots: number[] }
+/** Zerschnittener Bauplan: Streifen je Platz, Tausche bisher und mindestens (shred.ts) */
+export interface ShredJob { until: number; plan: number; order: number[]; n: number; par: number }
 /** Löwe Leo im Stadtpark: Feld, Bäume, Gitter, Gitterzahl des Musterspielers (lion.ts) */
 export interface LionHunt { until: number; at: number; trees: number[]; bars: number[]; par: number; tip?: boolean }
 /** TV-Duell: Nummern der Sticheleien, laufende Runde, was saß (tvduel.ts) */
@@ -679,6 +684,7 @@ export interface GameState {
   ferryNext?: number;
   joint?: { city: number; foe: number; by: number[]; until: number }; // gemeinsames Ziel mit Verbündeten im Krieg
   jointNext?: number;
+  golden?: { since?: number; ask?: number; mute?: number; cur?: GoldenId; until?: number; next?: number; done?: GoldenId[] }; // Goldenes Zeitalter (golden.ts)
   road?: Road; // große Handelsroute des Spielers (road.ts)
   // Große Landung (beach.ts): Strände, gewählter und Scheinstrand; ids und until ab der Abfahrt, hit nach der Landung
   beach?: { foe: number; spots: { cell: number; days: number }[]; at: number; feint: number; ids?: number[]; until?: number; fooled?: boolean; hit?: number; steer?: number[] }; // steer: je Minenreihe 1 frei durchgekommen, 0 getroffen
@@ -735,7 +741,7 @@ export interface GameState {
   clash?: { cell: number; foe: number; until: number; field?: FieldId }; // große Schlacht, die auf einen Befehl wartet (clash.ts)
   clashNext?: number;
   askedWas?: number; // die Frage davor, falls ein Minister die heutige beantwortet
-  adventure?: number; // Tag des letzten kleinen Abenteuers (pace.ts)
+  adventure?: number; tales?: string[]; // Tag des letzten kleinen Abenteuers, schon erlebte (pace.ts)
   asked?: number; // Tag der letzten Frage an den Spieler (pace.ts)
   summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number; slip?: SlipId; calm?: SlipAct }; // Gipfeltreffen (summit.ts)
   summitNext?: number;
@@ -784,6 +790,7 @@ export interface GameState {
   crest?: CrestJob; crestNext?: number; crests?: Record<number, number[]>; // Bündnisflaggen je Land (crest.ts)
   museum?: MuseumJob; museumNext?: number; // Kunstschätze retten (museum.ts)
   salvo?: SalvoJob; salvoNext?: number; // Raketenabwehr (salvo.ts)
+  shred?: ShredJob; shredNext?: number; // zerschnittener Bauplan (shred.ts)
   town?: TownJob; // Stadtplanung (town.ts)
   lion?: LionHunt; lionNext?: number; // ausgebüxter Löwe (lion.ts)
   lander?: Lander; // Mondlandung (lander.ts)

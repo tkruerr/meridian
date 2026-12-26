@@ -46,6 +46,8 @@ import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/r
 import { ratSpot, type RatShot } from './rat';
 import { LION_CELLS, LION_STAB, lionBest, lionEdge, lionOpen, lionStars } from '../sim/lion';
 import { lionSpot, type LionShot } from './lion';
+import { SHRED_JUMP, SHRED_N, SHRED_SPARE, shredOpen, shredStars } from '../sim/shred';
+import { shredSpot, type ShredShot } from './shred';
 import { SALVO_LANES, SALVO_N, SALVO_STAB, salvoHits, salvoOpen, salvoPath } from '../sim/salvo';
 import { mods } from '../sim/mods';
 import { salvoSpot, type SalvoShot } from './salvo';
@@ -829,6 +831,31 @@ export const salvoFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   if (x.shots.length < SALVO_N) return;
   const k = salvoHits(x);
   yield { shot: shot('end', 2, { n: k }), chap: t('slv_day', n), text: t('slv_r' + k, { a: SALVO_STAB[k], ...n }), sound: k > 1 ? 'triumph' : 'peace' };
+})(), true);
+
+// ---------- Zerschnittener Bauplan ----------
+export const shredFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.shred; if (!x || !shredOpen(s)) return;
+  const chap = t('shr_place', { date: o.date() }), on = () => s.shred === x && shredOpen(s), fits = () => x.order.filter((v, i) => i > 0 && v === x.order[i - 1] + 1).length;
+  const shot = (what: ShredShot['what'], y: Partial<ShredShot> = {}): Shot => ({ k: 'shred', what, plan: x.plan, order: [...x.order], held: -1, ...y });
+  if (!x.n) {
+    let go = false;
+    yield { shot: shot('desk'), chap, text: t('shr_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'ArrowLeftRight', label: t('shr_go'), sub: t('shr_go_s', { a: SHRED_JUMP[3] * 100 }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('shr_no'), go: () => o.run({ t: 'shred', a: -1, b: -1 }) }] };
+    if (!go) return;
+  }
+  let held = -1, was: number[] | undefined, say = t('shr_look'), first = true;
+  while (on()) {
+    let at = -1; const now = held, stuck = x.n >= x.par + SHRED_SPARE[1] + 1; // wer hängt, bekommt Hilfe
+    yield { shot: shot('desk', { held, was }), chap, text: now < 0 ? `${say} ${t('shr_n', { n: x.n })}` : t('shr_held'), hint: first ? { face: castHtml('mara'), text: t('shr_tip') } : undefined, picks: [...Array.from({ length: SHRED_N }, (_, i): Pick => ({ icon: '', bare: true, spot: shredSpot(i), label: t('shr_f', { n: i + 1 }), go: () => { at = i; } })), ...(stuck ? [{ icon: 'Hand', label: t('shr_help'), go: () => { at = SHRED_N; } }] : [])] };
+    if (at < 0 || !on()) return;
+    first = false; was = undefined;
+    if (at === SHRED_N) { was = [...x.order]; for (let i = 0; i < SHRED_N && on(); i++) if (x.order[i] !== i) o.run({ t: 'shred', a: i, b: x.order.indexOf(i) }); break; }
+    if (now < 0) held = at; else if (now === at) held = -1; else { const old = fits(); was = [...x.order]; o.run({ t: 'shred', a: now, b: at }); held = -1; say = t(fits() > old + 1 ? 'shr_two' : fits() > old ? 'shr_yes' : fits() < old ? 'shr_bad' : 'shr_hm'); }
+  }
+  if (x.order.some((v, i) => v !== i)) return;
+  const k = shredStars(x), n = { x: t('shr_p' + x.plan), a: SHRED_JUMP[k] * 100, n: x.n, p: x.par };
+  yield { shot: shot('desk', { was }), chap, text: t('shr_done'), sound: 'note3', ms: 2200 };
+  yield { shot: shot('end', { n: k }), chap: t('shr_day'), text: t('shr_r' + k, n), sound: k > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stadtplanung ----------

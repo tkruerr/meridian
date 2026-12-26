@@ -64,8 +64,8 @@ it('Zusage halten bringt Stimmung und Gold, brechen kostet, ablehnen kostet weni
 });
 it('Forderungen kommen von selbst, alle Texte vorhanden', () => {
   const { s } = setup();
-  // Kurz vorher kann ein Staatschef einladen; dann wartet die Forderung den üblichen Abstand zwischen zwei Fragen ab
-  for (let d = 0; d <= DEMAND_FIRST + ASK_GAPS[1] && !s.factions!.demand; d++) tick(s);
+  // Kurz vorher können ein Staatschef einladen und ein Abenteuer beginnen; dann wartet die Forderung zweimal den üblichen Abstand ab
+  for (let d = 0; d <= DEMAND_FIRST + 2 * ASK_GAPS[1] && !s.factions!.demand; d++) tick(s);
   expect(s.factions!.demand).toBeDefined();
   expect(Object.keys(enFront).sort()).toEqual(Object.keys(deFront).sort());
   for (const d of DEMANDS) expect(deFront).toHaveProperty('fd_' + d.id);

@@ -6,7 +6,7 @@ import { addStab } from './realm';
 import type { GameState, LionHunt } from './types';
 
 export const LION_W = 9, LION_H = 7, LION_CELLS = LION_W * LION_H, LION_HOME = 31, LION_TREES = 12;
-export const LION_FIRST = 420, LION_GAP = 560, LION_SPREAD = 190, LION_DAYS = 20, LION_STAB = [0, 1, 2, 3] as const, LION_MOOD = 6, LION_SPARE = [2, 6] as const;
+export const LION_FIRST = 380, LION_GAP = 560, LION_SPREAD = 190, LION_DAYS = 20, LION_STAB = [0, 1, 2, 3] as const, LION_MOOD = 6, LION_SPARE = [2, 6] as const;
 type Park = Pick<LionHunt, 'at' | 'trees' | 'bars'>;
 const frac = (a: number, b: number): number => { let h = Math.imul(a + 0x4c1, 0x9e3779b1) ^ Math.imul(b + 0x9a7, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); h = Math.imul(h ^ (h >>> 13), 0x27d4eb2f); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /** Sechs Nachbarn; jede zweite Reihe ist um ein halbes Feld versetzt. */
@@ -57,7 +57,7 @@ export function lionPark(seed: number): { trees: number[]; par: number } {
 export const lionOpen = (s: GameState): boolean => !!s.lion && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export const lionStars = (x: Pick<LionHunt, 'bars' | 'par' | 'tip'>): number => Math.min(x.tip ? 2 : 3, x.bars.length <= x.par + LION_SPARE[0] ? 3 : x.bars.length <= x.par + LION_SPARE[1] ? 2 : 1);
 export function openLion(s: GameState, seed = s.day * 41 + (s.relSeed ?? 0)): void {
-  began(s);
+  began(s, 'lion');
   s.lion = { until: s.day + LION_DAYS, at: LION_HOME, bars: [], ...lionPark(seed) }; s.lionNext = s.day + LION_GAP + jitter(s, 173, LION_SPREAD);
   s.events.push({ type: 'lion', how: 'start' });
 }
@@ -81,6 +81,6 @@ function finish(s: GameState, n: number): void {
 export function lionStep(s: GameState): void {
   const p = s.player;
   if (s.lion) { if (!lionOpen(s) || s.day > s.lion.until) delete s.lion; return; }
-  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.lionNext ?? LION_FIRST) || s.day % 5 !== 1 || !adventure(s) || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage || s.blaze || s.band || s.fake || s.rat) return;
+  if (!s.cities || p < 0 || !s.countries[p]?.alive || s.exile || s.day < (s.lionNext ?? LION_FIRST) || s.day % 5 !== 1 || !adventure(s, 'lion') || s.dilemma || s.summit || s.showdown || s.speech || s.mole || s.kick || s.feast || s.outage || s.blaze || s.band || s.fake || s.rat) return;
   openLion(s);
 }

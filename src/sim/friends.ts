@@ -47,9 +47,11 @@ export function* friendSteps(s: GameState, p: number): Generator<FriendStep> {
 }
 export interface PeaceStep { act: 'peace' | 'plea' | 'sue'; c: number; cmds: Command[] }
 /** Was der Außenminister in einem Krieg tut, der schlecht läuft oder den man nicht gewinnen kann. */
-const FIRM = 0.9, FIRM_DAYS = 365;
+const FIRM = 0.9, FIRM_DAYS = 365, STALE_DAYS = 240;
 export function* peaceSteps(s: GameState): Generator<PeaceStep> {
   const p = s.player, foes = enemiesOf(s, p), bad = inTrouble(s);
+  // Festgefahren: Nach langer Zeit gehört uns kein Feld des Gegners, und er lässt uns ohne Bedingungen gehen
+  for (const e of foes) if (s.day - findWar(s, p, e)!.start >= STALE_DAYS && !s.owner.some((o, c) => o === p && s.core[c] === e) && cheapPeace(s, e)?.length === 0) yield { act: 'peace', c: e, cmds: [{ t: 'treaty', target: e, list: [] }] };
   if (!foes.length || (!bad && foeRatio(s) < 1.5)) return;
   // Wer noch stärker ist und kaum Land verloren hat, hat den Krieg nicht verloren: Er bezahlt nicht für den Frieden, und einen
   // eigenen Angriff bricht er nach ein paar verlorenen Feldern nicht ab
