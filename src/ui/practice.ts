@@ -15,6 +15,7 @@ import { WONDERS } from '../sim/mods';
 import { openBalloon } from '../sim/balloon';
 import { openPhoto } from '../sim/photo';
 import { summitName } from '../sim/summit';
+import { openCrest } from '../sim/crest';
 import { openLion } from '../sim/lion';
 import { openDuel } from '../sim/tvduel';
 import { openRat } from '../sim/rat';
@@ -30,12 +31,12 @@ import { atWar, enemiesOf } from '../sim/state';
 import type { GameEvent, GameState } from '../sim/types';
 import { make } from './art';
 import type { Beat, Film } from './cinema';
-import { agentFilm, bandFilm, blazeFilm, fakeFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, ratFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, feastFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, outageFilm, plotFilm, type Studio } from './films';
+import { agentFilm, bandFilm, blazeFilm, fakeFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, ratFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, feastFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, outageFilm, plotFilm, type Studio } from './films';
 import { FilmSet, type Shot } from './filmset';
 import { t } from './i18n';
 import type { WinCtx } from './windows';
 
-export const DRILL_IDS = ['kick', 'blaze', 'tvduel', 'photo', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'outage', 'feast', 'cipher', 'hunt', 'bridge', 'safe', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid'] as const;
+export const DRILL_IDS = ['kick', 'blaze', 'tvduel', 'photo', 'crest', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'outage', 'feast', 'cipher', 'hunt', 'bridge', 'safe', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid'] as const;
 export type DrillId = (typeof DRILL_IDS)[number];
 type Grade = (events: readonly GameEvent[]) => number;
 interface Drill { film: (o: Studio, fresh: boolean) => Film; /** Stellt die Lage her und liefert, wie danach bewertet wird. */ set: (s: GameState, foe: number, n: number) => Grade; pic: (s: GameState) => Shot }
@@ -75,6 +76,10 @@ const DRILLS: Record<DrillId, Drill> = {
   photo: {
     film: photoFilm, pic: (s) => ({ k: 'photo', what: 'pose', own: own(s), foe: other(s), seed: 1, pic: 0, stars: [], names: [summitName(s, s.player), summitName(s, rival(s))] }),
     set: (s, foe, n) => { openPhoto(s, foe, n); return (e) => { const x = e.find((q) => q.type === 'photo' && q.how === 'done'); return x?.type === 'photo' ? x.n ?? 0 : 0; }; },
+  },
+  crest: {
+    film: crestFilm, pic: (s) => ({ k: 'crest', what: 'cloth', own: own(s), foe: other(s), pick: [2, 5] }),
+    set: (s, foe, n) => { openCrest(s, foe, n); return (e) => { const x = e.find((q) => q.type === 'crest' && q.how === 'done'); return x?.type === 'crest' ? x.n ?? 0 : 0; }; },
   },
   lion: {
     film: lionFilm, pic: () => ({ k: 'lion', what: 'look', x: { at: 31, trees: [2, 11, 15, 25, 38, 43, 48, 56], bars: [22, 33, 41] } }),
@@ -168,7 +173,7 @@ export function practiceFilm(o: Studio, id: DrillId, seed = () => Math.floor(Mat
   let inner: Film, grade: Grade, last: Beat | null = null, over = false, again = false; const events: GameEvent[] = [];
   const start = () => {
     const n = seed(), c = structuredClone(o.s()), p = c.player; events.length = 0; c.day = Math.max(1, c.day) + (n % 300); c.countries[p].treasury = Math.max(1e4, c.countries[p].treasury);
-    for (const k of ['kick', 'photo', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'blaze', 'outage', 'feast', 'cipher', 'convoy', 'mole', 'plot', 'captives', 'forge', 'beach', 'space', 'polar', 'exile', 'vote'] as const) delete c[k];
+    for (const k of ['kick', 'photo', 'crest', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'blaze', 'outage', 'feast', 'cipher', 'convoy', 'mole', 'plot', 'captives', 'forge', 'beach', 'space', 'polar', 'exile', 'vote'] as const) delete c[k];
     grade = DRILLS[id].set(c, rival(c), n); c.events.length = 0;
     const run = (cmd: Command): void => { applyCommand(c, p, cmd); for (const e of c.events.splice(0)) { events.push(e); noteOutcome(e); } };
     inner = DRILLS[id].film({ ...o, press: undefined, win: undefined, past: undefined, heard: undefined, s: () => c, run }, false);

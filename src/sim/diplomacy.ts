@@ -5,6 +5,7 @@
 // Bedrohung (0 … 100) je Land steigt durch Eroberung und Kriegserklärungen und lässt Nachbarn
 // zusammenrücken: erst Bündnisse, ab THREAT_COALITION auch gemeinsame Kriege (siehe ai-diplomacy.ts).
 
+import { crestCall } from './crest';
 import {
   THREAT_LOSS_FACTOR,
   ALLIANCE_MIN_REL,
@@ -210,6 +211,7 @@ export function formAlliance(s: GameState, a: number, b: number): boolean {
   s.alliances.push({ a, b, since: s.day });
   rebuildAccessMatrix(s);
   s.events.push({ type: 'allianceFormed', a, b });
+  crestCall(s, a, b);
   return true;
 }
 
