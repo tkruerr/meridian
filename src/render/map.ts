@@ -271,6 +271,7 @@ export class MapView {
     this.worldW = s.W;
     this.viewport = new Viewport({ screenWidth: host.clientWidth, screenHeight: host.clientHeight, worldWidth: worldW, worldHeight: worldH, events: this.app.renderer.events });
     this.app.stage.addChild(this.viewport);
+    this.viewport.interactiveChildren = false; // auf der Karte hört nur sie selbst zu; sonst prüft Pixi bei jeder Mausbewegung jede gezeichnete Form
     this.viewport.drag({ mouseButtons: 'left-middle' }).pinch().wheel().decelerate()
       .clampZoom({ minScale: Math.min(host.clientWidth / worldW, 0.12), maxScale: 6 })
       .clamp(CLAMP);
