@@ -1079,6 +1079,19 @@
     }
   },
   {
+    "id": "2026-12-26-kasse",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Die Kasse ist leer",
+      "en": "The treasury is empty"
+    },
+    "text": {
+      "de": "Gibst du mehr aus, als du einnimmst, meldet sich Emil jetzt, bevor die Soldaten davonlaufen: Kaserne, Armeen nach Hause schicken, Kredit oder Sonderabgabe. Und steht der Feind im Land, geht es nur noch darum und nicht mehr um Fußballturniere.",
+      "en": "If you spend more than you earn, Emil now speaks up before your soldiers walk away: barracks, sending armies home, a loan or a special levy. And with the enemy in your country, that is all anyone talks about, not football tournaments."
+    }
+  },
+  {
     "id": "2026-12-26-soeldner",
     "date": "2026-12-26",
     "image": "strait",
