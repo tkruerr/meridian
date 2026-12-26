@@ -31,7 +31,7 @@ import { dilemmaStep } from './dilemma';
 import { recordReplay } from './replay';
 import { atWar, coldWar, coreCount, enemiesOf, hasAccess, isCore } from './state';
 import { NONE as NO_ONE } from './types';
-import { rebuildWarMatrix, updateGeography, updateStats } from './state';
+import { rebuildWarMatrix, geographyParts, updateStats } from './state';
 import type { Army, GameState } from './types';
 import { frontStep } from './front';
 import { DIRS8, neighbor } from './grid';
@@ -149,7 +149,7 @@ export function* tickParts(s: GameState): Generator<void, void> {
   recordHistory(s);
   recordReplay(s);
   // Nach dem Ausscheiden eines Landes sofort neu: sonst stünde sein Name noch bis zu 10 Tage auf der Karte.
-  if (s.day % LABEL_INTERVAL === 0 || gone) { updateGeography(s); yield; }
+  if (s.day % LABEL_INTERVAL === 0 || gone) { yield; yield* geographyParts(s); yield; }
   s.truces = s.truces.filter((t) => t.until > s.day);
   yield* aiParts(s);
   autoStep(s); yield;

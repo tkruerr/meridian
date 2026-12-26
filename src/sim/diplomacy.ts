@@ -350,12 +350,12 @@ export function diplomacyStep(s: GameState): void {
 function threatStep(s: GameState): void {
   const foreign = new Int32Array(s.countries.length);
   const held = new Int32Array(s.countries.length); // auch Kerngebiet untergegangener Länder
-  for (let k = 0; k < s.landCells.length; k++) {
-    const i = s.landCells[k];
-    const o = s.owner[i], core = s.core[i];
-    if (o === NONE || core === NONE || core === o) continue;
+  const { landCells, owner, core } = s, NO = NONE, alive = Uint8Array.from(s.countries, (c) => (c.alive ? 1 : 0));
+  for (let k = 0; k < landCells.length; k++) {
+    const i = landCells[k], o = owner[i], c = core[i];
+    if (c === o || o === NO || c === NO) continue;
     held[o]++;
-    if (s.countries[core].alive) foreign[o]++;
+    foreign[o] += alive[c];
   }
   for (const c of s.countries) {
     const now = foreign[c.id];
@@ -405,10 +405,28 @@ function envoyStep(s: GameState): void {
   s.events.push({ type: 'envoy', from: x.id, to: p, good: x.good });
 }
 
+/** Grundhaltung aller Paare: ändert sich in einer Partie nicht und wird deshalb nur einmal gerechnet. */
+const baseCache = new WeakMap<GameState['countries'], { seed: number; mode: string; m: Int8Array }>();
+function baselines(s: GameState): Int8Array {
+  const n = s.countries.length, seed = s.relSeed ?? 0, mode = s.settings.mode ?? '';
+  let h = baseCache.get(s.countries);
+  if (!h || h.seed !== seed || h.mode !== mode || h.m.length !== n * n) {
+    h = { seed, mode, m: new Int8Array(n * n) };
+    for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) h.m[a * n + b] = relBaseline(s, a, b);
+    baseCache.set(s.countries, h);
+  }
+  return h.m;
+}
 function relationsStep(s: GameState): void {
   const n = s.countries.length;
   const R = s.relations;
-  const alive = s.countries.map((c) => c.alive);
+  const alive = s.countries.map((c) => c.alive), bases = baselines(s);
+  // Wer mit wem verbunden ist (wie linked), einmal für alle Paare
+  const link = new Uint8Array(n * n), tie = (a: number, b: number) => { if (a >= 0 && b >= 0) { link[a * n + b] = 1; link[b * n + a] = 1; } };
+  for (const c of s.countries) tie(c.id, c.overlord);
+  for (const x of s.alliances) tie(x.a, x.b);
+  for (const l of s.leagues ?? []) for (const a of l.members) for (const b of l.members) tie(a, b);
+  const p = s.player;
   // Drift: Partner Richtung +50, alle anderen Richtung 0
   for (let a = 0; a < n; a++) {
     if (!alive[a]) continue;
@@ -416,11 +434,11 @@ function relationsStep(s: GameState): void {
       if (!alive[b]) continue;
       const r = R[a * n + b];
       let v = r;
-      const v0 = s.countries[a].overlord === s.player && s.countries[a].rule && b === s.player ? a : s.countries[b].overlord === s.player && s.countries[b].rule && a === s.player ? b : -1;
+      const v0 = b === p && s.countries[a].overlord === p && s.countries[a].rule ? a : a === p && s.countries[b].overlord === p && s.countries[b].rule ? b : -1;
       if (v0 >= 0) v = ruleDrift(r, ruleOf(s, v0));
-      else if (linked(s, a, b)) v = r < 50 ? Math.min(50, r + REL_ALLY_DRIFT) : r;
+      else if (link[a * n + b] === 1) v = r < 50 ? Math.min(50, r + REL_ALLY_DRIFT) : r;
       else {
-        const base = relBaseline(s, a, b);
+        const base = bases[a * n + b];
         if (r > base) v = Math.max(base, r - REL_DECAY);
         else if (r < base) v = Math.min(base, r + REL_DECAY);
       }
