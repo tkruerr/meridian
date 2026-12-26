@@ -136,6 +136,7 @@ import { blazeDrop } from './blaze';
 import { bandPlay } from './band';
 import { fakeLook } from './fake';
 import { ratStepOn } from './rat';
+import { landGo } from './lander';
 import { kickAt } from './kick';
 import { cipherSkip, cipherTry } from './cipher';
 import { moleAsk, moleBlame, moleSkip } from './mole';
@@ -237,6 +238,7 @@ export type Command =
   | { t: 'speech'; act: 'skip' }
   | { t: 'guest'; pick: 0 | 1 | 2 }
   | { t: 'find' }
+  | { t: 'lander'; at: number } // Zug 0 bis 8, -1 Bordcomputer
   | { t: 'rat'; at: number } // Feld 0 bis 23, -1 gehen, -2 Tipp
   | { t: 'fake'; at: number } // Feld 0 bis 11, -1 gehen, -2 Hilfe holen
   | { t: 'band'; at: number } // Instrument 0 bis 3, -1 aufhören
@@ -376,6 +378,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return setEraFocus(s, who, cmd.id);
     case 'find':
       return who === s.player && takeFind(s);
+    case 'lander': return who === s.player && landGo(s, cmd.at);
     case 'rat': return who === s.player && ratStepOn(s, cmd.at);
     case 'fake': return who === s.player && fakeLook(s, cmd.at);
     case 'band': return who === s.player && bandPlay(s, cmd.at);

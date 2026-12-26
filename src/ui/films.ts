@@ -44,6 +44,8 @@ import { FAKE_CELLS, FAKE_MISS, FAKE_N, FAKE_STAB, FAKE_W, fakeOpen } from '../s
 import { fakeSpot, type FakeShot } from './fake';
 import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/rat';
 import { ratSpot, type RatShot } from './rat';
+import { LAND_STAB, landMoves, landOpen } from '../sim/lander';
+import { landSpot, type LandShot } from './lander';
 import { cellSpot } from './hunt';
 import { plateSpot } from './bridge';
 import { laneSpot } from './lanes';
@@ -651,6 +653,28 @@ export const huntFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   yield { shot: shot('end'), chap, title: t('hnt_end' + n), text: t(n ? 'hnt_won' : 'hnt_lost', { c, v: o.fmt((gold * n) / HUNT_SHIPS) }), sound: n === HUNT_SHIPS ? 'triumph' : n ? 'cheer' : 'loss' };
 })(), true);
 
+// ---------- Mondlandung ----------
+export const landFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.lander; if (!x || !landOpen(s)) return;
+  const chap = t('lnd_place', { date: o.date() }), color = land(s, s.player).color, full = x.fuel, on = () => s.lander === x && landOpen(s);
+  const shot = (what: LandShot['what'], y: Partial<LandShot> = {}): Shot => ({ k: 'lander', what, color, x: { rock: x.rock, pad: x.pad, x: x.x, y: x.y, vx: x.vx, vy: x.vy, way: [...x.way] }, ...y });
+  const meter = () => ({ label: t('lnd_fuel'), v: (100 * x.fuel) / Math.max(1, full), text: String(x.fuel) });
+  if (!x.way.length) {
+    let go = false;
+    yield { shot: shot('aim'), chap, text: t('lnd_in'), sound: fresh ? 'voice' : undefined, picks: [{ icon: 'Rocket', label: t('lnd_go'), sub: t('lnd_go_s', { a: LAND_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('lnd_no'), sub: t('lnd_no_s'), go: () => o.run({ t: 'lander', at: -1 }) }] };
+    if (!go) return;
+  }
+  let quit = false, n = 0;
+  while (on()) {
+    const moves = landMoves(x), from = [x.x, x.y] as const; let at = -9;
+    yield { shot: shot('aim', { moves }), chap, text: t(!x.fuel ? 'lnd_empty' : x.vy >= 2 ? 'lnd_fast' : 'lnd_pick'), meter: meter(), hint: x.way.length ? undefined : { face: castHtml('mara'), text: t('lnd_tip') }, picks: [...moves.map((m): Pick => ({ icon: '', bare: true, spot: landSpot(m.x, m.y), label: `${t('lnd_x' + (m.at % 3))}, ${t('lnd_y' + Math.floor(m.at / 3))}${m.down ? `, ${t('lnd_touch')}` : ''}`, go: () => { at = m.at; n = m.down; o.run({ t: 'lander', at: m.at }); } })), { icon: 'X', cls: 'quiet', label: t('lnd_stop'), sub: t('lnd_no_s'), go: () => { quit = true; o.run({ t: 'lander', at: -1 }); } }] };
+    if (quit || at === -9) break;
+    yield { shot: shot('fly', { from, at }), chap, text: t('lnd_f' + Math.floor(at / 3)), meter: meter(), sound: at < 6 ? 'jet' : undefined, ms: 950, hold: true };
+  }
+  if (on() || quit || !n) return;
+  yield { shot: shot('end', { n }), chap, title: t('lnd_e' + n), text: t('lnd_r' + n, { a: LAND_STAB[n] }), sound: n === 3 ? 'triumph' : 'cheer' };
+})(), true);
+
 // ---------- Spürratte ----------
 export const ratFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.rat; if (!x || !ratOpen(s)) return;
@@ -942,6 +966,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   })());
   if (e.type === 'space' && (e.how === 'first' || e.how === 'second')) { const i = Math.min(3, e.stage), id = ['sat', 'human', 'lab', 'moon'][i]; return reel((function* (): Script {
     yield { shot: { k: 'scene', kind: 'launch' }, text: t('fr_1'), ms: 2800, sound: 'jet' };
+    if (i === 3 && o.s().lander) { yield { shot: { k: 'scene', kind: 'launch' }, text: t('fr_fly'), ms: 3400 }; return; } // gelandet wird von Hand (landFilm)
     if (i !== 3) yield { shot: { k: 'scene', kind: 'launch' }, text: t('fr_2'), ms: 3000 };
     yield { shot: i === 3 ? { k: 'scene', kind: 'moon' } : { k: 'podium', host: land(s, p), crowd: 95, war: false }, title: t('bl_rf_' + id), text: t('bl_rf_' + e.how), ms: 5000, sound: 'cheer' };
   })()); }

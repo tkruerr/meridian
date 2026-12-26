@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-mondlandung",
+    "date": "2026-12-26",
+    "image": "moon",
+    "title": {
+      "de": "Lande selbst auf dem Mond",
+      "en": "Land on the moon yourself"
+    },
+    "text": {
+      "de": "Wer im Wettlauf ins All zum Mond startet, fliegt die letzten Kilometer jetzt von Hand. Die Fähre behält ihren Schwung, der Treibstoff ist knapp, und die ganze Welt schaut zu. Üben kannst du jederzeit im Abenteuerbuch.",
+      "en": "If you launch for the moon in the space race, you now fly the last few miles by hand. The lander keeps its momentum, fuel is short and the whole world is watching. You can practise any time in the adventure book."
+    }
+  },
+  {
     "id": "2026-12-26-ratte",
     "date": "2026-12-26",
     "image": "land",

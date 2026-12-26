@@ -4,6 +4,7 @@
 
 import { bump } from './counters';
 import { addRelation, relation } from './diplomacy';
+import { openLander } from './lander';
 import type { Fx } from './mods';
 import { quiet } from './pace';
 import { addStab } from './realm';
@@ -110,6 +111,7 @@ function launch(s: GameState): void {
   addStab(s, p, full ? FIRST_STAB : SECOND_STAB);
   if (first) bump(s, 'firsts');
   tell(s, first ? 'first' : 'second', i);
+  if (i === 3) openLander(s); // die letzten Kilometer fliegt der Spieler selbst
   x.phase = x.at >= STAGES.length ? 'done' : 'rest';
   x.until = s.day + 30;
 }
