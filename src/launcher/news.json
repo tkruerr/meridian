@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-26-strom",
+    "date": "2026-12-26",
+    "image": "city",
+    "title": {
+      "de": "Stromausfall: Dreh die Kabel, bis alles leuchtet",
+      "en": "Blackout: turn the cables until everything glows"
+    },
+    "text": {
+      "de": "Ein Eichhörnchen hat am Kabel geknabbert, und die Hauptstadt ist dunkel. Tipp direkt im Bild auf die Kabelstücke und bring den Strom zu Krankenhaus, Schule und Bahnhof. Auch beim Elfmeterschießen und bei der Jagd im Nebel kannst du jetzt direkt ins Bild tippen.",
+      "en": "A squirrel has nibbled at the cable and the capital is dark. Tap the cable pieces right in the picture and bring power to the hospital, the school and the station. You can now also tap right into the picture in the penalty shoot-out and the hunt in the fog."
+    }
+  },
+  {
     "id": "2026-12-26-bankett",
     "date": "2026-12-26",
     "image": "vote",
@@ -478,6 +491,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-26-startkasse",
+    "date": "2026-12-26",
+    "image": "port",
+    "title": {
+      "de": "Mehr Gold zum Start",
+      "en": "More gold at the start"
+    },
+    "text": {
+      "de": "Bisher war dein ganzes Heer vom ersten Tag an wach und fraß in manchen Ländern das ganze Einkommen auf. Jetzt ruht zum Start ein Teil in der Kaserne, so wie bei den anderen Ländern. Spanien und Saudi-Arabien behalten dadurch rund dreimal so viel. Auf Wunsch kümmert sich dein Außenminister nun auch um Durchfahrten und Briefe. Und vergrößerte Bedienelemente passen wieder auf jeden Bildschirm.",
+      "en": "Until now your whole army was awake from day one and ate up the entire income of some countries. Now part of it starts in barracks, just like in other countries. Spain and Saudi Arabia keep about three times as much. If you like, your foreign minister now also handles passage requests and letters. And enlarged controls fit every screen again."
     }
   },
   {

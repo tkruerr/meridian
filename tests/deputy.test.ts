@@ -81,3 +81,15 @@ it('Eine Frage, die ein Minister beantwortet, gilt für das Spieltempo nicht als
   s.day = 201; ask(s); s.events = [{ type: 'dilemma', kind: 'festival', other: -1 } as GameState['events'][number], { type: 'chance', how: 'open', id: 'land', on: 1 }];
   paceStep(s); deputyStep(s); expect(s.asked).toBe(201);
 });
+it('Das Außenamt nimmt die Gebühr an der Meerenge und beantwortet liegen gebliebene Post', () => {
+  const { s, p } = start(), [a, b] = ['GB1', 'TUN'].map((x) => s.countries.findIndex((c) => c.tag === x));
+  applyCommand(s, p, { t: 'deputy', area: 'abroad', on: true });
+  s.ferry = { id: 'gibraltar', who: a, foe: b, until: s.day + 30 };
+  s.mail = { list: [{ id: 1, day: s.day, c: a, why: 'chat', tone: 'even' }], n: 2, next: 9999, said: {} } as unknown as GameState['mail'];
+  deputyStep(s);
+  expect(s.ferry).toBeUndefined();
+  expect(s.mail!.list[0].ans).toBeUndefined();
+  s.day += 21; deputyStep(s);
+  expect(s.mail!.list[0].ans).toBeDefined();
+  expect(s.deputy!.log.map((x) => x.topic)).toEqual(['mail', 'ferry']);
+});

@@ -7,6 +7,8 @@ export const HUNT_FILM = 18; // Platz in FILMS (main.ts)
 /** from: Feld des ersten Frachters, shots: beschossene Felder, what: zielen, Schuss (der letzte), Ende mit allen Schiffen */
 export interface HuntShot { lane: number; from: number; storm: number; radio: number; boat: number; shots: readonly number[]; what: 'aim' | 'fire' | 'end'; flagOf: { tag: string; color: readonly number[] } }
 const X0 = 320, Y0 = 92, CW = 60, CH = 82, INK = '#0b1220', IVORY = '#f4ead2';
+/** Fläche eines Seefelds im Bild, zum Antippen. */
+export const cellSpot = (i: number): [number, number, number, number] => [X0 + (i % 6) * CW, Y0 + Math.floor(i / 6) * CH, CW, CH - 4];
 
 function freighter(c: Ctx, t: number, burn: number, flag: (x: number, y: number, w: number, h: number) => void): void {
   c.save(); c.translate(0, 2 * Math.sin(t * 1.7)); c.rotate(burn ? 0.2 * Math.min(1, burn) : 0.02 * Math.sin(t * 1.3)); c.fillStyle = burn ? '#5a4a48' : '#7a4a3c'; c.beginPath(); c.moveTo(-27, 2); c.lineTo(28, 2); c.lineTo(21, 17); c.lineTo(-22, 17); c.fill(); box(c, burn ? '#6e6a66' : '#e8e2d2', -24, -15, 13, 17, 2); box(c, '#39424e', -20, -24, 5, 9, 1); for (let i = 0; i < 3; i++) box(c, burn ? '#4e4a4a' : ['#d9a23a', '#4f8fc0', '#5fa86b'][i], -7 + i * 10, -6, 9, 8, 1); if (!burn) { line(c, '#39424e', 1.6, 24, 2, 24, -22); flag(9, -22, 15, 10); } c.restore();
