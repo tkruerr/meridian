@@ -54,6 +54,9 @@ export const GUESTS: Record<GuestId, { exile?: true; when?: (s: GameState, p: nu
 };
 export const GUEST_FIRST = 18, GUEST_GAP = 60, GUEST_SPREAD = 40, GUEST_DAYS = 40, GUEST_BACK = 130, GUEST_LATER = 90, GUEST_ALBUM = 12, GUEST_WAR = 25, GUEST_EARLY = 120, GUEST_STILL = [60, 34, 26] as const; // im Krieg klopft es öfter
 
+/** Zum Einstieg ein einfaches Anliegen, in jeder Partie ein anderes. */
+const EASY: readonly GuestId[] = ['baker', 'farmer', 'teacher', 'youth', 'club', 'postman', 'tram', 'granny'];
+
 function hash(a: number, b: number): number {
   let h = Math.imul(a + 0x3c6f, 0x9e3779b1) ^ Math.imul(b + 0x1b87, 0xc2b2ae35);
   h = Math.imul(h ^ (h >>> 15), 0x85ebca77);
@@ -96,16 +99,17 @@ export function guestStep(s: GameState): void {
   const still = s.day - Math.max(s.asked ?? 0, q.last ?? s.day) >= GUEST_STILL[s.settings.asks ?? 1] * (s.day < GUEST_EARLY ? 2 / 3 : 1);
   if ((!still && s.day < q.next - (war(s, p) ? GUEST_WAR : 0)) || !quiet(s) || s.dilemma || s.speech || s.summit || s.showdown || s.clash || s.need) return;
   q.last = s.day;
-  q.next = s.day + GUEST_GAP + (hash(s.day, p) % GUEST_SPREAD);
+  const salt = p + (s.relSeed ?? 0); // jede Partie bekommt andere Gäste
+  q.next = s.day + GUEST_GAP + (hash(s.day, salt) % GUEST_SPREAD);
   const i = q.due.findIndex((x) => x.at <= s.day && (!s.exile || !!GUESTS[x.id].exile));
   if (i >= 0) { const [x] = q.due.splice(i, 1); s.guest = { id: x.id, name: x.name, back: x.pick, until: s.day + GUEST_DAYS }; }
   else {
     const open = GUEST_IDS.filter((x) => !GUESTS[x].exile === !s.exile && !q.seen.includes(x) && !q.due.some((d) => d.id === x) && (GUESTS[x].when?.(s, p) ?? true)), apt = open.filter((x) => GUESTS[x].when), taken = voicesOf(s.countries[p]), names = namesOf(s.countries[p]).filter((x) => !taken.includes(x));
     const list = apt.length ? apt : open;
     if (!list.length) { q.seen = q.seen.slice(-3); return; } // alle waren schon da, beim nächsten Mal geht es von vorn los
-    const id = q.met || q.seen.length || s.exile ? list[hash(s.day, p + 3) % list.length] : 'baker'; // zum Einstieg ein einfaches Anliegen
+    const id = q.met || q.seen.length || s.exile ? list[hash(s.day, salt + 3) % list.length] : EASY[hash(salt, 1) % EASY.length];
     q.seen.push(id);
-    s.guest = { id, name: names[hash(s.day, p + 9) % names.length], until: s.day + GUEST_DAYS };
+    s.guest = { id, name: names[hash(s.day, salt + 9) % names.length], until: s.day + GUEST_DAYS };
   }
   s.events.push({ type: 'guest', how: 'start', id: s.guest.id, name: s.guest.name });
 }
