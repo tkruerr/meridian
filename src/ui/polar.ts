@@ -2,6 +2,7 @@
 
 import { BRIDGE_ODDS, DEPOT_ODDS, PACE, POLAR_ANGER, POLAR_BIG, POLAR_CARDS, POLAR_FX, POLAR_HALF, POLAR_LEG, POLAR_NEWS, POLAR_PICKS, POLAR_SAVED, POLAR_SMALL, POLAR_STAB, POLAR_WORLD, polarBlock, polarCoast, polarFx, polarOpen, polarPay, type PolarAct, type PolarCard } from '../sim';
 import { topicHtml } from './art';
+import { DEAL_FILM } from './dealart';
 import { POLAR_FILM } from './bridge';
 import { t, percent } from './i18n';
 import { iceMap, PMH, PMW, POLE_AT, trail, trailAt } from './polarmap';
@@ -42,7 +43,7 @@ export function polarCard(c: WinCtx): string {
     title = t('pl_c_' + id); text = t(`pl_c_${id}_t`, foe);
     btns = ([0, 1] as const).map((i) => id === 'gap' && i ? `<button data-a="film" data-v="${POLAR_FILM}">${c.icon('Footprints')}<span>${esc(t('pl_c_gap_1'))}<small>${esc(t('brg_go_s', { fx: gain(id, 1).split(' · ')[0] }))}</small></span></button>` : btn(c, i, CARD_ICON[id][i], t(`pl_c_${id}_${i}`), gain(id, i))).join('');
   }
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml(art)}<b>${esc(title)}</b><p>${esc(text)}</p>${x.phase === 'offer' ? '' : track(c)}<div class="aims">${btns}</div>${foot}</div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml(art)}<b>${esc(title)}</b><p>${esc(text)}</p>${x.phase === 'offer' ? '' : track(c)}<div class="aims"><button data-a="film" data-v="${DEAL_FILM.polar}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_polar'))}</small></span></button>${btns}</div>${foot}</div>`;
 }
 export const polarCardOpen = (c: WinCtx): boolean => polarOpen(c.s);
 export function polarHtml(c: WinCtx): string {

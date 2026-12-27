@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-tuut-tuut",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Auflegen kann so schön sein",
+      "en": "Hanging up can feel so good"
+    },
+    "text": {
+      "de": "Ruft ein anderes Land an, siehst du jetzt vorher als Bild, was ein Ja und was ein Nein bringt: Händedruck, Blumen auf dem Panzer oder eben tuut, tuut, tuut.",
+      "en": "When another country calls, pictures now show you what a yes or a no will bring: a handshake, flowers on a tank, or simply beep, beep, beep."
+    }
+  },
+  {
+    "id": "2026-12-27-pinguin-post",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Der Pinguin bekommt mehr Post als du",
+      "en": "The penguin gets more letters than you"
+    },
+    "text": {
+      "de": "Der Wettlauf ins All und die Expedition zum Südpol sind jetzt Szenen zum Mitspielen. Geh zur Rakete, zähl den Countdown selbst herunter oder stapf mit deinem Team durch Schneesturm, Eisspalten und alte Dosen.",
+      "en": "The space race and the expedition to the South Pole are now scenes you play. Walk to the rocket, count down yourself, or trudge with your team through blizzards, crevasses and old tins."
+    }
+  },
+  {
     "id": "2026-12-27-blick-voraus",
     "date": "2026-12-27",
     "image": "city",
