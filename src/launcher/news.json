@@ -2860,6 +2860,32 @@
     }
   },
   {
+    "id": "2026-12-27-vorschuss",
+    "date": "2026-12-27",
+    "image": "vote",
+    "title": {
+      "de": "Vorschuss nehmen",
+      "en": "Taking an advance"
+    },
+    "text": {
+      "de": "Fordert eine Gruppe in deinem Land etwas, kannst du dir das Gold jetzt gleich geben lassen. Es ist etwas weniger als am Ende, und wer dann sein Wort bricht, zahlt drauf.",
+      "en": "When a group in your country asks for something, you can now take the gold right away. It is a little less than at the end, and breaking your word then costs you."
+    }
+  },
+  {
+    "id": "2026-12-27-zwerge",
+    "date": "2026-12-27",
+    "image": "fort",
+    "title": {
+      "de": "Kleine Länder bleiben zu Hause",
+      "en": "Tiny countries stay at home"
+    },
+    "text": {
+      "de": "Andorra marschiert nicht mehr durch halb Spanien: Winzige Länder verteidigen gegen einen viel Stärkeren jetzt ihre Hauptstadt. Dafür setzen deine Armeen mit „Angreifen“ auch zu kleinen Inseln über.",
+      "en": "Andorra no longer marches across half of Spain: against someone much stronger, tiny countries now defend their capital. In return, your armies set to “Attack” also cross the sea to small islands."
+    }
+  },
+  {
     "id": "2026-12-27-nachschub-angriff",
     "date": "2026-12-27",
     "image": "revolt",

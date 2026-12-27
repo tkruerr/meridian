@@ -81,8 +81,10 @@ it('Jede Forderung läuft als Szene; dieselbe Person kommt nach Wort oder Wortbr
     expect(topicArt(DEMAND_PIC[d.id])).toBeTruthy();
     demand(s, d.id); expect(play(demandFilm(o, true), 0)).toBe(4); expect(s.factions!.demand!.yes).toBe(true);
     expect(demandFilm(o, true).next()).toBeNull(); // schon zugesagt
-    demand(s, d.id); expect(play(demandFilm(o, true), 1)).toBe(4); expect(s.factions!.demand).toBeUndefined();
+    demand(s, d.id); expect(play(demandFilm(o, true), 1)).toBe(4); expect(s.factions!.demand!.paid).toBeGreaterThan(0); // Vorschuss
+    demand(s, d.id); expect(play(demandFilm(o, true), 2)).toBe(4); expect(s.factions!.demand).toBeUndefined();
     for (const how of ['kept', 'broken'] as const) expect(play(shortFilm(o, { type: 'demand', f: d.f, id: d.id, how, gold: 9 })!, 0)).toBe(2);
+    for (const how of ['kept', 'broken'] as const) expect(play(shortFilm(o, { type: 'demand', f: d.f, id: d.id, how, gold: how === 'kept' ? 0 : -9, paid: 6 })!, 0)).toBe(2);
     expect(shortFilm(o, { type: 'demand', f: d.f, id: d.id, how: 'refused', gold: 0 })).toBeNull();
   }
 });
@@ -114,4 +116,21 @@ it('Neue Forderungen: Festung, Siege, Reserve, Bündnis; dieselbe Bitte kommt ni
   for (let n = 0; n < 4000 && seen.length < 15; n++) { s.day++; delete s.asked; x.next = s.day; factionStep(s); if (x.demand) { seen.push(x.demand.id); applyCommand(s, p, { t: 'demand', yes: false }); } }
   expect(seen.length).toBe(15);
   for (let i = 0; i + 5 <= 15; i++) expect(new Set(seen.slice(i, i + 5)).size).toBe(5);
+});
+it('Vorschuss: sofort weniger Gold, am Ende keins mehr, und wer sein Wort bricht, zahlt drauf', () => {
+  const run = (keep: boolean) => {
+    const { s, p } = setup(), k = s.countries[p]; demand(s, 'general'); k.treasury = 500;
+    expect(applyCommand(s, p, { t: 'demand', yes: true, advance: true })).toBe(true);
+    const paid = s.factions!.demand!.paid!;
+    expect(k.treasury).toBeCloseTo(500 + paid); expect(paid).toBeGreaterThan(0);
+    expect(s.events.some((e) => e.type === 'demand' && e.how === 'advance')).toBe(true);
+    expect(applyCommand(s, p, { t: 'demand', yes: true, advance: true })).toBe(false); // nur einmal
+    if (keep) s.factions!.demand!.goal = 0; else s.day = s.factions!.demand!.until;
+    s.events.length = 0; factionStep(s);
+    expect(s.factions!.demand).toBeUndefined();
+    return { gold: k.treasury - 500, paid };
+  };
+  const a = run(true), b = run(false);
+  expect(a.gold).toBeCloseTo(a.paid);
+  expect(b.gold).toBeCloseTo(-b.paid / 2);
 });

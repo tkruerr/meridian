@@ -354,7 +354,7 @@ export type Command =
   | { t: 'leagueFund' | 'leagueQuit' }
   | { t: 'eraFocus'; id: TitleId }
   | { t: 'exile'; act: ExileAct | 'rise' | 'quit' }
-  | { t: 'demand'; yes: boolean }
+  | { t: 'demand'; yes: boolean; advance?: boolean }
   | { t: 'role'; city: number; role: CityRole | '' }
   | { t: 'protect' | 'unprotect'; target: number }
   | { t: 'hire'; id: MinisterId | '' }
@@ -737,7 +737,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'exile':
       return exileAct(s, who, cmd.act);
     case 'demand':
-      return answerDemand(s, who, cmd.yes);
+      return answerDemand(s, who, cmd.yes, !!cmd.advance);
     case 'role':
       return cmd.role ? setRole(s, who, cmd.city, cmd.role) : dropRole(s, who, cmd.city);
     case 'general': {
