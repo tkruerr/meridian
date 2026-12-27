@@ -304,7 +304,7 @@ export type FiniTrait = 'brave' | 'wit' | 'heart';
 export type FiniJob = FiniTrait | 'vice';
 /** Weltspiele (worldgames.ts) */
 export type WorldSport = 'tub' | 'pull' | 'cheese' | 'stairs' | 'boot' | 'cycle';
-export type WorldgamesAct = 'bid' | 'lavish' | 'back' | 'skip' | 'steady' | 'coach' | 'soup' | 'safe' | 'bold' | 'done';
+export type WorldgamesAct = 'bid' | 'lavish' | 'back' | 'skip' | 'steady' | 'coach' | 'soup' | 'play' | 'safe' | 'bold' | 'done';
 /** Bestmarken und Wetten auf der Rangliste (ladder.ts) */
 export type LadderAct = 'feast' | 'fund' | 'brains' | 'near' | 'far' | 'no' | 'pay' | 'silly' | 'dodge';
 /** Forderungen des Lehnsherrn und Antworten darauf (liege.ts) */

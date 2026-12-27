@@ -170,6 +170,8 @@ import { CANTEEN_N, CANTEEN_SPILL, CANTEEN_STAB, canteenLeft, canteenOpen, cante
 import { type CanteenShot, foodSpot } from './canteen';
 import { type Lean, ROPE_GUST, ROPE_GUSTS, ROPE_KICK, ROPE_NETS, ROPE_STAB, ropeAt, ropeFall, ropeOpen, ropeWind } from '../sim/rope';
 import { GOLF_HOLES, GOLF_MAX, GOLF_STAB, golfAim, golfForce, golfGreens, golfMid, golfOpen, golfRoll, type Spot } from '../sim/golf';
+import { WG_EVENTS, worldgamesOpen } from '../sim/worldgames';
+import { bootAngle, bootFar, bootForce, RACE_MAX, RACE_THROWS, raceAt, raceEnd, raceFoes, raceForm, raceMedal, racePlace, raceStart, raceTap } from '../sim/worldrace';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -2147,6 +2149,37 @@ export const golfFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   if (!go || !on()) return; o.run({ t: 'golf', hits: all }); const n = x.done; if (!n) return;
   yield { shot: { k: 'golf', what: 'end', seed, n }, chap: place, title: t('glf_e' + n), text: t(`glf_e${n}_s`, { a: GOLF_STAB[n], n: all }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Weltspiele: die Wettkämpfe selbst spielen ----------
+const tenth = (v: number): string => v.toLocaleString(lang() === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+export const gamesFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.worldgames, on = () => s.worldgames === x && worldgamesOpen(s) && x?.card === 'event';
+  while (x && on()) {
+    const i = x.i, sport = x.list![i], foes = raceFoes(s), form = raceForm(s), boot = sport === 'boot', lands = [land(s, s.player), ...foes.map((f) => land(s, f.c))], marks = foes.map((f) => f.v), base = { k: 'race', sport, lands, marks } as const, chap = t('wsp_event_h', { i: i + 1, m: WG_EVENTS }), clock = { v: 0 }, here = () => on() && x.i === i;
+    let go = false, tapped = false, mine = boot ? 0 : RACE_MAX; const tap = (label: string): Pick[] => [{ icon: 'Hand', cls: 'third', key: ' ', label: t(label), spot: [200, 50, 600, 330], go: () => { tapped = true; } }];
+    yield { shot: { ...base, what: 'scene', still: true }, chap, title: t('wrc_' + sport), text: t('wsp_' + sport), hint: { face: castHtml('otto'), text: t(boot ? 'wrc_tip_boot' : 'wrc_tip') }, sound: 'curtain', picks: [{ icon: 'Play', label: t('wrc_go'), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('wrc_no'), go: () => {} }] };
+    if (!go || !here()) return;
+    if (boot) for (let n = 0; n < RACE_THROWS; n++) {
+      const meter = { label: t('wrc_throw'), v: (100 * n) / RACE_THROWS, text: t('wrc_best', { n: n + 1, m: RACE_THROWS, d: tenth(mine) }) }; clock.v = 0;
+      yield { shot: { ...base, what: 'angle', best: mine, clock }, chap, grip: true, hold: true, text: t('wrc_high'), meter, picks: tap('wrc_so') }; if (!here()) return; const a = bootAngle(clock.v); clock.v = 0;
+      yield { shot: { ...base, what: 'force', a, best: mine, clock }, chap, grip: true, hold: true, text: t('wrc_hard'), meter, sound: 'select', picks: tap('wrc_away') }; if (!here()) return; const far = bootFar(a, bootForce(clock.v), form);
+      yield { shot: { ...base, what: 'fly', a, far, best: mine }, chap, grip: true, hold: true, text: '', sound: 'jet', ms: 900 + far * 16 }; mine = Math.max(mine, far);
+      yield { shot: { ...base, what: 'fly', a, far, best: mine, from: 9 }, chap, grip: true, hold: true, text: t(racePlace(sport, foes, far) === 1 ? 'wrc_far1' : far < 20 ? 'wrc_far0' : 'wrc_far', { d: tenth(far) }), sound: racePlace(sport, foes, far) < 4 ? 'cheer' : 'boo', ms: 2000 };
+    } else {
+      yield { shot: { ...base, what: 'race', still: true, run: raceStart() }, chap, grip: true, hold: true, text: t('wrc_set'), sound: 'notify', ms: 2200 };
+      let run = raceStart(), at = 0, stuck = 0, hit: number | undefined, sound: Beat['sound'] = 'battle';
+      while (at < RACE_MAX && run.x < 1 && stuck < 12) { // jeder Tipp und spätestens alle 1,4 Sekunden eine neue Einstellung mit dem Stand von eben
+        if (!here()) return; const need = raceEnd(run, Math.min(1.4, RACE_MAX - at)), now = 1 + foes.filter((f) => at / f.v > run.x + 0.004).length; tapped = false; clock.v = 0;
+        yield { shot: { ...base, what: 'race', from: at, run, hit, clock }, chap, grip: true, hold: true, text: t('wrc_run'), sound, meter: { label: t('wrc_way'), v: 100 * run.x, text: t('wrc_place', { n: now }) }, ms: Math.max(30, 1000 * need), picks: tap('wrc_tap') };
+        const dt = tapped ? Math.min(clock.v, need) : need; run = raceAt(run, dt); at += dt; hit = undefined; sound = undefined; stuck = tapped && dt < 0.01 ? stuck + 1 : 0; if (tapped && run.x < 1) { const q = raceTap(run, form); run = q.run; hit = q.hit; sound = hit > 1 ? 'select' : hit ? 'click' : 'deny'; }
+      }
+      if (run.x >= 1) mine = at;
+    }
+    if (!here()) return; const place = racePlace(sport, foes, mine), got = raceMedal(place); o.run({ t: 'worldgames', act: 'play', got }); const more = on(); let next = false;
+    yield { shot: { ...base, what: 'podium', place }, chap, title: t('wrc_m' + got), text: t(boot ? 'wrc_end_boot' : 'wrc_end', { n: place, d: tenth(boot ? mine : Math.min(mine, RACE_MAX)) }), sound: got === 3 ? 'triumph' : got ? 'cheer' : 'notify', picks: more ? [{ icon: 'Play', label: t('wrc_next'), sub: t('wrc_' + x.list![x.i]), go: () => { next = true; } }, { icon: 'X', cls: 'quiet', label: t('wrc_no'), go: () => {} }] : undefined };
+    if (!next) return;
+  }
 })(), true);
 
 // ---------- Stellwerk ----------

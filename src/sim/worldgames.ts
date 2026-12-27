@@ -1,5 +1,5 @@
-// Weltspiele (nur Spieler): Alle drei Jahre messen sich die Länder in albernen Sportarten. Erst geht es darum, wer sie ausrichten darf,
-// dann ums Training, und schließlich um drei Wettkämpfe, bei denen man auf Nummer sicher geht oder alles auf Gold setzt. Der Stand der
+// Weltspiele (nur Spieler): Alle zwei Jahre messen sich die Länder in albernen Sportarten. Erst geht es darum, wer sie ausrichten darf,
+// dann ums Training, und schließlich um drei Wettkämpfe, die man selbst spielt (worldrace.ts) oder bei denen man auf Nummer sicher geht oder alles auf Gold setzt. Der Stand der
 // anderen ist bekannt, also lohnt sich mal das eine, mal das andere. Ohne Zufallsstrom.
 
 import { addRelation, relation } from './diplomacy';
@@ -10,7 +10,7 @@ import type { GameState, WorldgamesAct, WorldSport } from './types';
 import { ranking } from './victory';
 
 export const WG_SPORTS: readonly WorldSport[] = ['tub', 'pull', 'cheese', 'stairs', 'boot', 'cycle'];
-export const WG_FIRST = 380, WG_EVERY = 1095, WG_OPEN = 25, WG_PATIENCE = 40, WG_TRAIN = 120, WG_START = 60, WG_EVENTS = 3;
+export const WG_FIRST = 240, WG_EVERY = 730, WG_OPEN = 25, WG_PATIENCE = 40, WG_TRAIN = 120, WG_START = 60, WG_EVENTS = 3;
 export const WG_BID_DAYS = 15, WG_LAVISH_DAYS = 40, WG_COACH_DAYS = 12, WG_SOUP_DAYS = 3, WG_BACK_REL = 12, WG_HOST_DAYS = 60, WG_HOST_REL = 6;
 export const WG_BONUS = { bid: 12, lavish: 20 } as const, WG_FORM = { steady: 0, coach: 0.1, soup: 0.18 } as const, WG_HOST_FORM = 0.1, WG_SCANDAL = 0.25, WG_SCANDAL_STAB = -5;
 /** Lohn nach Platz: Stabilität und Tage Einkommen. */
@@ -26,7 +26,7 @@ function odd(s: GameState, key: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 export const worldgamesOpen = (s: GameState): boolean => !!s.worldgames?.card && here(s);
-export const worldgamesActs = (s: GameState): readonly WorldgamesAct[] => ({ bid: ['bid', 'lavish', 'back', 'skip'], train: ['steady', 'coach', 'soup'], event: ['safe', 'bold'], end: ['done'] } as const)[s.worldgames?.card ?? 'end'];
+export const worldgamesActs = (s: GameState): readonly WorldgamesAct[] => ({ bid: ['bid', 'lavish', 'back', 'skip'], train: ['steady', 'coach', 'soup'], event: ['play', 'safe', 'bold'], end: ['done'] } as const)[s.worldgames?.card ?? 'end'];
 export const worldgamesCost = (s: GameState, act: WorldgamesAct): number => income(s) * (act === 'bid' ? WG_BID_DAYS : act === 'lavish' ? WG_LAVISH_DAYS : act === 'coach' ? WG_COACH_DAYS : act === 'soup' ? WG_SOUP_DAYS : 0);
 export const worldgamesBlock = (s: GameState, act: WorldgamesAct): '' | 'gold' => (worldgamesCost(s, act) > Math.max(0, s.countries[s.player].treasury) ? 'gold' : '');
 /** Stimmen je Bewerber: Jedes der großen Länder stimmt für den, den es am liebsten mag. */
@@ -62,7 +62,10 @@ function open(s: GameState, card: NonNullable<GameState['worldgames']>['card']):
   g.card = card; g.until = s.day + WG_OPEN;
   if (card !== 'event' || !g.i) s.events.push({ type: 'worldgames', how: card === 'event' ? 'start' : card! });
 }
-export function meetWorldgames(s: GameState, act: WorldgamesAct): boolean {
+/** Gegner im aktuellen Wettkampf, der stärkste zuerst; so bekommen sie auch die übrigen Medaillen */
+export const worldgamesOrder = (s: GameState): number[] => { const g = s.worldgames!; return g.foes!.map((x, i) => ({ c: x.c, v: odd(s, 800 + g.i * 10 + i) - i * 0.2 })).sort((a, b) => b.v - a.v).map((x) => x.c); };
+export function meetWorldgames(s: GameState, act: WorldgamesAct, won?: number): boolean {
+  if (act === 'play' && !(Number.isInteger(won) && won! >= 0 && won! <= 3)) return false;
   if (!worldgamesOpen(s) || !worldgamesActs(s).includes(act) || worldgamesBlock(s, act)) return false;
   const g = s.worldgames!, p = s.player, k = s.countries[p], card = g.card!;
   k.treasury -= worldgamesCost(s, act);
@@ -80,11 +83,11 @@ export function meetWorldgames(s: GameState, act: WorldgamesAct): boolean {
     g.next = s.day + WG_START;
     s.events.push({ type: 'worldgames', how: act as 'steady' });
   } else if (card === 'event') {
-    const o = worldgamesOdds(s, act as 'safe'), r = odd(s, 700 + g.i), got = r < o.gold ? 3 : r < o.gold + o.silver ? 2 : r < o.gold + o.silver + o.bronze ? 1 : 0;
+    const o = worldgamesOdds(s, act === 'bold' ? 'bold' : 'safe'), r = odd(s, 700 + g.i), got = act === 'play' ? won! : r < o.gold ? 3 : r < o.gold + o.silver ? 2 : r < o.gold + o.silver + o.bronze ? 1 : 0;
     g.last = got; g.mine += got;
     // Pro Wettkampf gibt es jede Medaille nur einmal: Die übrigen gehen an andere, die stärksten zuerst
-    const left = [3, 2, 1].filter((x) => x !== got), order = g.foes!.map((x, i) => ({ x, v: odd(s, 800 + g.i * 10 + i) - i * 0.2 })).sort((a, b) => b.v - a.v);
-    left.forEach((m, i) => { if (order[i]) order[i].x.p += m; });
+    const left = [3, 2, 1].filter((x) => x !== got), order = worldgamesOrder(s);
+    left.forEach((m, i) => { const f = g.foes!.find((x) => x.c === order[i]); if (f) f.p += m; });
     s.events.push({ type: 'worldgames', how: 'medal', n: got, sport: g.list![g.i] });
     g.i++;
     if (g.i < WG_EVENTS) { open(s, 'event'); return true; }
