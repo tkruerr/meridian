@@ -2106,6 +2106,19 @@
     }
   },
   {
+    "id": "2026-12-27-drachenduell",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Drachenduell: Wer spuckt am besten?",
+      "en": "Dragon duel: who spits best?"
+    },
+    "text": {
+      "de": "Andere Länder ziehen auch Drachen groß und fordern deinen heraus! Spucken schlägt Rempeln, Rempeln schlägt Ausweichen, Ausweichen schlägt Spucken. Schau genau hin: Meistens verrät sich der Gegner vor seinem Zug. Wer gewinnt, bekommt Gold, Jubel und Respekt.",
+      "en": "Other countries raise dragons too and challenge yours! Spitting beats ramming, ramming beats dodging, dodging beats spitting. Look closely: most of the time the opponent gives its move away. The winner gets gold, cheers and respect."
+    }
+  },
+  {
     "id": "2026-12-27-drache",
     "date": "2026-12-27",
     "image": "dawn",

@@ -51,7 +51,7 @@ export const dragonGuard = (s: GameState): number => Math.round(100 * 0.12 * ski
 export const dragonShow = (s: GameState): { stab: number; gold: number } => ({ stab: Math.round(4 * skill(s, 'show')), gold: near(Math.max(3, income(s) * 10 * skill(s, 'show'))) });
 export const dragonRest = (s: GameState): number => DGN_REST - DGN_REST_LOVE * s.dragon!.love!;
 /** Bots überlegen es sich zweimal: Wer einen Drachen hat, wirkt stärker */
-export const dragonAwe = (s: GameState, c: number): number => (c === s.player && s.dragon?.kind && !s.dragon.sold ? 1 + 0.03 * s.dragon.pow! : 1);
+export const dragonAwe = (s: GameState, c: number): number => (c === s.player && s.dragon?.kind && !s.dragon.sold ? 1 + 0.03 * s.dragon.pow! + 0.03 * Math.min(4, s.dragon.wins ?? 0) : 1);
 
 /** Ziel eines Angriffs: das stärkste feindliche Heer in Reichweite des eigenen Landes */
 export function dragonPrey(s: GameState): Army | null {
@@ -66,7 +66,7 @@ export function dragonPrey(s: GameState): Army | null {
 export type DragonBlock = 'busy' | 'rest' | 'love' | 'calm';
 export function dragonBlock(s: GameState, act: DragonJob): DragonBlock | null {
   const d = s.dragon!;
-  if (d.job) return 'busy';
+  if (d.job || d.joust) return 'busy';
   if ((d.rest ?? 0) > s.day) return 'rest';
   if (d.love! < DGN_COST[act]) return 'love';
   return act === 'raid' && !dragonPrey(s) ? 'calm' : null;
