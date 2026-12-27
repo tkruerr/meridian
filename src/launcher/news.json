@@ -2301,6 +2301,19 @@
     }
   },
   {
+    "id": "2026-12-27-klare-enden",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Klügere Gegner, kürzere Kriege",
+      "en": "Smarter rivals, shorter wars"
+    },
+    "text": {
+      "de": "Die Bots haben neu trainiert und schlagen ihre Vorgänger klar. Und dein Außenminister weiß jetzt, wann Schluss ist: Ist ein Krieg gewonnen und nichts bewegt sich mehr, schließt er Frieden und verlangt etwas dafür.",
+      "en": "The bots have trained again and clearly beat their predecessors. And your foreign minister now knows when to stop: once a war is won and nothing moves any more, they make peace and ask for something in return."
+    }
+  },
+  {
     "id": "2026-12-27-kombis",
     "date": "2026-12-27",
     "image": "parade",

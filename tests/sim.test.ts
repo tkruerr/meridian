@@ -158,7 +158,9 @@ describe('Simulation', () => {
   }, 60000);
 
   it('Testbericht: Deutschland mit 6 Armeen hält gegen Tschechien', () => {
-    const s = createGame(scn, 2);
+    // Die Welt, die man wirklich spielt, mit Städten: Dort hielt Deutschland mit den neuen Bots auf 12 von 12 Welten
+    const file = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
+    const s = createGame(buildScenario(file('modern'), file('modern-extras')), 2);
     const deu = byTag(s, 'DEU'), cze = byTag(s, 'CZE');
     s.player = deu;
     for (let k = 0; k < 6; k++) applyCommand(s, deu, { t: 'recruit' });
