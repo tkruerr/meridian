@@ -63,5 +63,5 @@ export function drawCake(c: Ctx, s: CakeShot, t: number, b: number): void {
 }
 export function cakeCard(c: WinCtx): string {
   const { s, esc } = c, x = s.cake!, going = x.round > 0 || x.tried !== undefined;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('cake')}<b>${esc(say('cke_t'))}</b><p>${esc(say('cke_in'))}</p><div class="aims"><button data-a="film" data-v="${CAKE_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'cke_on' : 'cke_go'))}<small>${esc(say('cke_go_s', { a: CAKE_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'cake', pick: -1 }))}">${esc(say('cke_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('cake', 'play:cake')}<b>${esc(say('cke_t'))}</b><p>${esc(say('cke_in'))}</p><div class="aims"><button data-a="film" data-v="${CAKE_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'cke_on' : 'cke_go'))}<small>${esc(say('cke_go_s', { a: CAKE_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'cake', pick: -1 }))}">${esc(say('cke_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

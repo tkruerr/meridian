@@ -47,5 +47,5 @@ export function drawLoaf(c: Ctx, s: LoafShot, t: number, b: number): void {
 }
 export function loafCard(c: WinCtx): string {
   const { s, esc } = c, x = s.loaf!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('oven')}<b>${esc(say('lof_t'))}</b><p>${esc(say('lof_in'))}</p><div class="aims"><button data-a="film" data-v="${LOAF_FILM}">${c.icon('Play')}<span>${esc(say(x.round || x.backs || x.path.length > 1 ? 'lof_on' : 'lof_go'))}<small>${esc(say('lof_go_s', { a: LOAF_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'loaf', cell: -1 }))}">${esc(say('lof_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('oven', 'play:loaf')}<b>${esc(say('lof_t'))}</b><p>${esc(say('lof_in'))}</p><div class="aims"><button data-a="film" data-v="${LOAF_FILM}">${c.icon('Play')}<span>${esc(say(x.round || x.backs || x.path.length > 1 ? 'lof_on' : 'lof_go'))}<small>${esc(say('lof_go_s', { a: LOAF_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'loaf', cell: -1 }))}">${esc(say('lof_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

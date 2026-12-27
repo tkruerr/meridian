@@ -43,14 +43,14 @@ export function polarCard(c: WinCtx): string {
     title = t('pl_c_' + id); text = t(`pl_c_${id}_t`, foe);
     btns = ([0, 1] as const).map((i) => id === 'gap' && i ? `<button data-a="film" data-v="${POLAR_FILM}">${c.icon('Footprints')}<span>${esc(t('pl_c_gap_1'))}<small>${esc(t('brg_go_s', { fx: gain(id, 1).split(' · ')[0] }))}</small></span></button>` : btn(c, i, CARD_ICON[id][i], t(`pl_c_${id}_${i}`), gain(id, i))).join('');
   }
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml(art)}<b>${esc(title)}</b><p>${esc(text)}</p>${x.phase === 'offer' ? '' : track(c)}<div class="aims"><button data-a="film" data-v="${DEAL_FILM.polar}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_polar'))}</small></span></button>${btns}</div>${foot}</div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml(art, 'polar:' + (x.phase === 'way' ? x.card! : x.phase === 'pole' && !x.first ? 'second' : x.phase), x.foe)}<b>${esc(title)}</b><p>${esc(text)}</p>${x.phase === 'offer' ? '' : track(c)}<div class="aims"><button data-a="film" data-v="${DEAL_FILM.polar}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_polar'))}</small></span></button>${btns}</div>${foot}</div>`;
 }
 export const polarCardOpen = (c: WinCtx): boolean => polarOpen(c.s);
 export function polarHtml(c: WinCtx): string {
   const { s, esc } = c, x = s.polar;
   if (!x || x.phase === 'offer') return '';
   const at = polarCoast(s), now = x.phase === 'way' ? t('pl_way', { d: POLAR_LEG }) : x.pick ? `${t('pl_p_' + x.pick)}: ${fxText(polarFx(s))}` : '';
-  return `<section class="cold waraim">${x.phase === 'way' ? '' : topicHtml('polarFlag')}<h3>${esc(t('pl'))}</h3>${track(c)}<p class="hint">${esc(now)}</p>${x.phase === 'way' ? `<div class="aims">${paces(c)}</div>` : ''}<div class="row"><button data-a="goCell" data-v="${(at.row + Math.floor((s.H - at.row) / 2)) * s.W + at.col}">${c.icon('MapPin')}<span>${esc(t('pe_show'))}</span></button></div></section>`;
+  return `<section class="cold waraim">${x.phase === 'way' ? '' : topicHtml('polarFlag', 'polar:offer', x.foe)}<h3>${esc(t('pl'))}</h3>${track(c)}<p class="hint">${esc(now)}</p>${x.phase === 'way' ? `<div class="aims">${paces(c)}</div>` : ''}<div class="row"><button data-a="goCell" data-v="${(at.row + Math.floor((s.H - at.row) / 2)) * s.W + at.col}">${c.icon('MapPin')}<span>${esc(t('pe_show'))}</span></button></div></section>`;
 }
 export function polarSituation(c: WinCtx): { cls: string; text: string; w: 'research'; pg: 'feats' }[] {
   const x = c.s.polar;

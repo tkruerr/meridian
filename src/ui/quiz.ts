@@ -52,5 +52,5 @@ function hall(c: Ctx, s: QuizShot, t: number): void {
 }
 export function quizCard(c: WinCtx): string {
   const { s, esc } = c, x = s.quiz!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('schoolbook')}<b>${esc(t('qz_t'))}</b><p>${esc(t('qz_in'))}</p><div class="aims"><button data-a="film" data-v="${QUIZ_FILM}">${c.icon('GraduationCap')}<span>${esc(t(x.picks.length ? 'qz_on' : 'qz_go'))}<small>${esc(t('qz_go_s', { a: QUIZ_STAB[4] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'quiz', pick: -1 }))}">${esc(t('qz_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('schoolbook', 'play:quiz')}<b>${esc(t('qz_t'))}</b><p>${esc(t('qz_in'))}</p><div class="aims"><button data-a="film" data-v="${QUIZ_FILM}">${c.icon('GraduationCap')}<span>${esc(t(x.picks.length ? 'qz_on' : 'qz_go'))}<small>${esc(t('qz_go_s', { a: QUIZ_STAB[4] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'quiz', pick: -1 }))}">${esc(t('qz_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

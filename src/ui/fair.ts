@@ -53,5 +53,5 @@ export function drawFair(c: Ctx, s: FairShot, t: number, b: number): void {
 }
 export function fairCard(c: WinCtx): string {
   const { s, esc } = c, x = s.fair!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('funfair')}<b>${esc(say('jm_t'))}</b><p>${esc(say('jm_in'))}</p><div class="aims"><button data-a="film" data-v="${FAIR_FILM}">${c.icon('Play')}<span>${esc(say(x.got.length ? 'jm_on' : 'jm_go'))}<small>${esc(say('jm_go_s', { a: FAIR_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'fair', off: null }))}">${esc(say('jm_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('funfair', 'play:fair')}<b>${esc(say('jm_t'))}</b><p>${esc(say('jm_in'))}</p><div class="aims"><button data-a="film" data-v="${FAIR_FILM}">${c.icon('Play')}<span>${esc(say(x.got.length ? 'jm_on' : 'jm_go'))}<small>${esc(say('jm_go_s', { a: FAIR_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'fair', off: null }))}">${esc(say('jm_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

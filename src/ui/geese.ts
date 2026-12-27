@@ -48,5 +48,5 @@ export function drawGeese(c: Ctx, s: GeeseShot, t: number, b: number): void {
 }
 export function geeseCard(c: WinCtx): string {
   const { s, esc } = c, x = s.geese!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('geese')}<b>${esc(say('gee_t'))}</b><p>${esc(say('gee_in'))}</p><div class="aims"><button data-a="film" data-v="${GEESE_FILM}">${c.icon('Play')}<span>${esc(say('gee_go'))}<small>${esc(say('gee_go_s', { a: GEESE_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'geese', got: null, oops: 0 }))}">${esc(say('gee_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('geese', 'play:geese')}<b>${esc(say('gee_t'))}</b><p>${esc(say('gee_in'))}</p><div class="aims"><button data-a="film" data-v="${GEESE_FILM}">${c.icon('Play')}<span>${esc(say('gee_go'))}<small>${esc(say('gee_go_s', { a: GEESE_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'geese', got: null, oops: 0 }))}">${esc(say('gee_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

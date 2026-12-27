@@ -56,5 +56,5 @@ export function drawParcel(c: Ctx, s: ParcelShot, t: number, b: number): void {
 }
 export function parcelCard(c: WinCtx): string {
   const { s, esc } = c, x = s.parcel!, going = x.got.length > 0;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('parcel')}<b>${esc(say('rlf_t'))}</b><p>${esc(say('rlf_in'))}</p><div class="aims"><button data-a="film" data-v="${PARCEL_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'rlf_on' : 'rlf_go'))}<small>${esc(say('rlf_go_s', { a: PARCEL_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'parcel', at: -1 }))}">${esc(say('rlf_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('parcel', 'play:parcel')}<b>${esc(say('rlf_t'))}</b><p>${esc(say('rlf_in'))}</p><div class="aims"><button data-a="film" data-v="${PARCEL_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'rlf_on' : 'rlf_go'))}<small>${esc(say('rlf_go_s', { a: PARCEL_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'parcel', at: -1 }))}">${esc(say('rlf_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

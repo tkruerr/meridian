@@ -64,5 +64,5 @@ function drawPrankKids(c: Ctx, t: number, x: number, k: number): void {
 }
 export function prankCard(c: WinCtx): string {
   const { s, esc } = c, x = s.prank!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('hotline')}<b>${esc(say('prk_t'))}</b><p>${esc(say('prk_in'))}</p><div class="aims"><button data-a="film" data-v="${PRANK_FILM}">${c.icon('Play')}<span>${esc(say(x.round || x.calls[0].asked.length ? 'prk_on' : 'prk_go'))}<small>${esc(say('prk_go_s', { a: PRANK_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'prank', act: 'no' }))}">${esc(say('prk_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('hotline', 'play:prank')}<b>${esc(say('prk_t'))}</b><p>${esc(say('prk_in'))}</p><div class="aims"><button data-a="film" data-v="${PRANK_FILM}">${c.icon('Play')}<span>${esc(say(x.round || x.calls[0].asked.length ? 'prk_on' : 'prk_go'))}<small>${esc(say('prk_go_s', { a: PRANK_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'prank', act: 'no' }))}">${esc(say('prk_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

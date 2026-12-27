@@ -92,5 +92,5 @@ export function drawHeist(c: Ctx, s: HeistShot, t: number, b: number): void {
 }
 export function heistCard(c: WinCtx): string {
   const { s, esc } = c, x = s.heist!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('crown')}<b>${esc(say('kd_t'))}</b><p>${esc(say('kd_in' + x.step))}</p><div class="aims"><button data-a="film" data-v="${HEIST_FILM}">${c.icon('Search')}<span>${esc(say('kd_go' + x.step))}<small>${esc(say('kd_go_s', { a: HEIST_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'heist', at: -1 }))}">${esc(say('kd_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('crown', 'play:heist')}<b>${esc(say('kd_t'))}</b><p>${esc(say('kd_in' + x.step))}</p><div class="aims"><button data-a="film" data-v="${HEIST_FILM}">${c.icon('Search')}<span>${esc(say('kd_go' + x.step))}<small>${esc(say('kd_go_s', { a: HEIST_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'heist', at: -1 }))}">${esc(say('kd_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

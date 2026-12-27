@@ -55,5 +55,5 @@ export function drawFloe(c: Ctx, s: FloeShot, t: number, b: number, flag: Flag):
 }
 export function floeCard(c: WinCtx): string {
   const { s, esc } = c, x = s.floe!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('icebreaker')}<b>${esc(t('pk_t'))}</b><p>${esc(t('pk_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${FLOE_FILM}">${c.icon('Ship')}<span>${esc(t(x.moves ? 'pk_on' : 'pk_go'))}<small>${esc(t('pk_go_s', { a: FLOE_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'floe', dir: -1 }))}">${esc(t('pk_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('icebreaker', 'play:floe', x.foe)}<b>${esc(t('pk_t'))}</b><p>${esc(t('pk_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${FLOE_FILM}">${c.icon('Ship')}<span>${esc(t(x.moves ? 'pk_on' : 'pk_go'))}<small>${esc(t('pk_go_s', { a: FLOE_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'floe', dir: -1 }))}">${esc(t('pk_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

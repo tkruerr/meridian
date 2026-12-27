@@ -46,5 +46,5 @@ export function drawConga(c: Ctx, s: CongaShot, t: number, b: number): void {
 }
 export function congaCard(c: WinCtx): string {
   const { s, esc } = c, x = s.conga!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('conga')}<b>${esc(say('cga_t'))}</b><p>${esc(say('cga_in'))}</p><div class="aims"><button data-a="film" data-v="${CONGA_FILM}">${c.icon('Play')}<span>${esc(say('cga_go'))}<small>${esc(say('cga_go_s', { a: CONGA_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'conga', guests: null }))}">${esc(say('cga_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('conga', 'play:conga')}<b>${esc(say('cga_t'))}</b><p>${esc(say('cga_in'))}</p><div class="aims"><button data-a="film" data-v="${CONGA_FILM}">${c.icon('Play')}<span>${esc(say('cga_go'))}<small>${esc(say('cga_go_s', { a: CONGA_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'conga', guests: null }))}">${esc(say('cga_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

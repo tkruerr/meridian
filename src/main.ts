@@ -36,7 +36,7 @@ import { dryCard } from './ui/dry';
 import { gavelCard } from './ui/gavel';
 import { cabalCard, cabalSituation } from './ui/cabal';
 import { DEAL_FILM } from './ui/dealart';
-import { cardPic } from './ui/cardpic';
+import { cardPic, playPic } from './ui/cardpic';
 import { fallCard } from './ui/fall';
 import { jabCard } from './ui/jab';
 import { yokeCard } from './ui/yoke';
@@ -200,7 +200,7 @@ import { POLAR_FILM } from './ui/bridge';
 import { HUNT_FILM } from './ui/hunt';
 import { CIPHER_FILM, cipherCard, cipherSituation } from './ui/cipher';
 import { cipherOpen } from './sim/cipher';
-import { DRILL_IDS, pickShelf, practiceFilm, tourFilm, tourToday } from './ui/practice';
+import { DRILL_IDS, drillShot, pickShelf, practiceFilm, tourFilm, tourToday } from './ui/practice';
 import { KICK_FILM, kickCard } from './ui/kick';
 import { kickOpen } from './sim/kick';
 import { FEAST_FILM, feastCard } from './ui/feast';
@@ -712,7 +712,7 @@ async function boot() {
   let again: string | null = null;
   try { again = sessionStorage.getItem('meridian.challenge'); sessionStorage.removeItem('meridian.challenge'); } catch { /* kein Speicher */ }
   if (again && !resume) { if (again.startsWith('saga:')) beginSaga(again.slice(5)); else beginChallenge(again); render(); }
-  warmArt(Object.values(W_ART)); drawFresh((art, id, foe) => (s.player < 0 ? '' : cardPic(art, id, s.countries[s.player], s.countries[foe])));
+  warmArt(Object.values(W_ART)); drawFresh((art, id, foe) => (s.player < 0 ? '' : id.startsWith('play:') ? playPic(art, `${id}-${s.countries[s.player].tag}-${foe}`, () => drillShot(s, id.slice(5), foe)) : cardPic(art, id, s.countries[s.player], s.countries[foe])));
   view.warm(s);
   let acc = 0, last = performance.now(), busyMs = 0;
   const onMap = (cell: number) => {

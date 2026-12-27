@@ -56,5 +56,5 @@ export function drawDud(c: Ctx, s: DudShot, t: number, b: number): void {
 }
 export function dudCard(c: WinCtx): string {
   const { s, esc } = c, x = s.dud!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('olduxb')}<b>${esc(say('bdg_t'))}</b><p>${esc(say('bdg_in'))}</p><div class="aims"><button data-a="film" data-v="${DUD_FILM}">${c.icon('Play')}<span>${esc(say(x.round ? 'bdg_on' : 'bdg_go'))}<small>${esc(say('bdg_go_s', { a: DUD_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'dud', at: -1 }))}">${esc(say('bdg_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('olduxb', 'play:dud')}<b>${esc(say('bdg_t'))}</b><p>${esc(say('bdg_in'))}</p><div class="aims"><button data-a="film" data-v="${DUD_FILM}">${c.icon('Play')}<span>${esc(say(x.round ? 'bdg_on' : 'bdg_go'))}<small>${esc(say('bdg_go_s', { a: DUD_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'dud', at: -1 }))}">${esc(say('bdg_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

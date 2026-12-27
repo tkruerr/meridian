@@ -71,5 +71,5 @@ export function drawIncog(c: Ctx, s: IncogShot, t: number, b: number, flag: Flag
 }
 export function incogCard(c: WinCtx): string {
   const { s, esc } = c, x = s.incog!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('disguise')}<b>${esc(say('icg_t'))}</b><p>${esc(say('icg_in'))}</p><div class="aims"><button data-a="film" data-v="${INCOG_FILM}">${c.icon('Play')}<span>${esc(say(x.look >= 0 ? 'icg_on' : 'icg_go'))}<small>${esc(say('icg_go_s', { a: INCOG_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'incog', pick: -1 }))}">${esc(say('icg_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('disguise', 'play:incog')}<b>${esc(say('icg_t'))}</b><p>${esc(say('icg_in'))}</p><div class="aims"><button data-a="film" data-v="${INCOG_FILM}">${c.icon('Play')}<span>${esc(say(x.look >= 0 ? 'icg_on' : 'icg_go'))}<small>${esc(say('icg_go_s', { a: INCOG_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'incog', pick: -1 }))}">${esc(say('icg_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

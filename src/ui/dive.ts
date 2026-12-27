@@ -84,5 +84,5 @@ export function drawDive(c: Ctx, s: DiveShot, t: number, b: number, flag: FlagFn
 }
 export function diveCard(c: WinCtx): string {
   const { s, esc } = c, x = s.dive!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('dive')}<b>${esc(say('dve_t'))}</b><p>${esc(say('dve_in'))}</p><div class="aims"><button data-a="film" data-v="${DIVE_FILM}">${c.icon('Play')}<span>${esc(say(x.deep ? 'dve_on' : 'dve_go'))}<small>${esc(say('dve_go_s', { a: DIVE_STAB[3] }))}</small></span></button></div>${x.deep ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'dive', pick: -1 }))}">${esc(say('dve_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('dive', 'play:dive')}<b>${esc(say('dve_t'))}</b><p>${esc(say('dve_in'))}</p><div class="aims"><button data-a="film" data-v="${DIVE_FILM}">${c.icon('Play')}<span>${esc(say(x.deep ? 'dve_on' : 'dve_go'))}<small>${esc(say('dve_go_s', { a: DIVE_STAB[3] }))}</small></span></button></div>${x.deep ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'dive', pick: -1 }))}">${esc(say('dve_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

@@ -64,5 +64,5 @@ function gate(c: Ctx, n: number, t: number, b: number): void {
 }
 export function glyphCard(c: WinCtx): string {
   const { s, esc } = c, x = s.glyph!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('temple')}<b>${esc(t('gy_t'))}</b><p>${esc(t('gy_in'))}</p><div class="aims"><button data-a="film" data-v="${GLYPH_FILM}">${c.icon('Search')}<span>${esc(t(x.picks.length ? 'gy_on' : 'gy_go'))}<small>${esc(t('gy_go_s', { a: GLYPH_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'glyph', pick: -1 }))}">${esc(t('gy_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('temple', 'play:glyph')}<b>${esc(t('gy_t'))}</b><p>${esc(t('gy_in'))}</p><div class="aims"><button data-a="film" data-v="${GLYPH_FILM}">${c.icon('Search')}<span>${esc(t(x.picks.length ? 'gy_on' : 'gy_go'))}<small>${esc(t('gy_go_s', { a: GLYPH_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'glyph', pick: -1 }))}">${esc(t('gy_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

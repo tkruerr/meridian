@@ -60,5 +60,5 @@ function pitch(c: Ctx, s: SockShot, t: number): void {
 }
 export function sockCard(c: WinCtx): string {
   const { s, esc } = c, x = s.sock!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('socks')}<b>${esc(t('sck_t'))}</b><p>${esc(t('sck_in'))}</p><div class="aims"><button data-a="film" data-v="${SOCK_FILM}">${c.icon('Footprints')}<span>${esc(t(x.tries ? 'sck_on' : 'sck_go'))}<small>${esc(t('sck_go_s', { a: SOCK_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'sock', at: -1 }))}">${esc(t('sck_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('socks', 'play:sock')}<b>${esc(t('sck_t'))}</b><p>${esc(t('sck_in'))}</p><div class="aims"><button data-a="film" data-v="${SOCK_FILM}">${c.icon('Footprints')}<span>${esc(t(x.tries ? 'sck_on' : 'sck_go'))}<small>${esc(t('sck_go_s', { a: SOCK_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'sock', at: -1 }))}">${esc(t('sck_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }
