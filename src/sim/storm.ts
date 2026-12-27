@@ -6,6 +6,7 @@ import { seaPort } from './cities';
 import { bump } from './counters';
 import { addRelation, alliesOf, relation } from './diplomacy';
 import { cellDistance } from './grid';
+import { dire } from './pace';
 import { addStab } from './realm';
 import { atWar } from './state';
 import type { Army, GameState } from './types';
@@ -90,7 +91,7 @@ function calm(s: GameState): void {
     const lost = toll.find((x) => x[0] === p)?.[2] ?? 0;
     // Wer selbst etwas abbekommen hat, bekommt Hilfe von seinem besten Freund; sonst kann er selbst helfen
     if (lost > 0) { const f = alliesOf(s, p).filter((c) => s.countries[c].alive && c !== p && s.countries[c].treasury > lost && relation(s, p, c) >= STORM_FRIEND).sort((a, b) => relation(s, p, b) - relation(s, p, a) || a - b)[0]; if (f !== undefined) { const v = Math.round(Math.min(lost, s.stats[p].income * STORM_FRIEND_DAYS) * 10) / 10; s.countries[f].treasury -= v; s.countries[p].treasury += v; s.events.push({ type: 'storm', how: 'friend', c: f, gold: v }); } }
-    else { const w = toll.filter((x) => x[0] !== p && x[1] >= 2 && s.countries[x[0]].alive && !atWar(s, p, x[0])).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]; if (w) { next.need = { c: w[0], cities: Math.min(w[1], STORM_CITIES), until: s.day + STORM_AID_DAYS, name: stormName(s) }; s.events.push({ type: 'storm', how: 'need', c: w[0] }); } }
+    else if (!dire(s)) { const w = toll.filter((x) => x[0] !== p && x[1] >= 2 && s.countries[x[0]].alive && !atWar(s, p, x[0])).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]; if (w) { next.need = { c: w[0], cities: Math.min(w[1], STORM_CITIES), until: s.day + STORM_AID_DAYS, name: stormName(s) }; s.events.push({ type: 'storm', how: 'need', c: w[0] }); } }
   }
   s.storm = next;
 }
