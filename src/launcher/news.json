@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-blei-im-wasser",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Was schwimmt da im Wasser?",
+      "en": "What is that in the water?"
+    },
+    "text": {
+      "de": "Beim Bleigießen an Silvester siehst du die Klumpen jetzt wirklich vor dir: Krone, Brot oder doch ein Löffel? Auch bei Verschwörungen, in der Putschnacht und bei gefangenen Generälen hat jede Antwort ihr eigenes Bild.",
+      "en": "When you pour lead on New Year’s Eve, you now really see the lumps: a crown, a loaf or just a spoon? Conspiracies, the night of the coup and captured generals also have a picture for every answer."
+    }
+  },
+  {
+    "id": "2026-12-27-nullmeridian-bilder",
+    "date": "2026-12-27",
+    "image": "sea",
+    "title": {
+      "de": "Der Nullmeridian in 45 Bildern",
+      "en": "The Prime Meridian in 45 pictures"
+    },
+    "text": {
+      "de": "In der Kampagne siehst du bei jeder Entscheidung gemalt, wohin sie führt: Handschlag auf der Brücke, Schlüssel ins Meer oder Otto hinter Gittern. Nur wer der Verräter ist, verraten auch die Bilder nicht.",
+      "en": "In the campaign, every decision now shows a drawing of where it leads: a handshake on the bridge, a key in the sea or Otto behind bars. The one thing the pictures will not tell you is who the traitor is."
+    }
+  },
+  {
     "id": "2026-12-27-taube-am-pult",
     "date": "2026-12-27",
     "image": "city",

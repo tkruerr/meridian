@@ -7,7 +7,9 @@ import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
 import { campaignFilm, chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, cabinetRow, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
-import { HECKLE_IDS, SLIP_ACTS, SPEECH_TONES } from '../src/sim';
+import { FOE_ACTS, HECKLE_IDS, MOTTOS, OMENS, OWN_ACTS, SLIP_ACTS, SPEECH_TONES } from '../src/sim';
+import { NIGHT_ART } from '../src/ui/nightart';
+import { SAGA_ART } from '../src/ui/sagaart';
 import { SPEECH_ART } from '../src/ui/speechart';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
@@ -328,4 +330,13 @@ it('Kabinett: je Antwort ein anderes Bild an der Wand, und die gewählte Szene i
 it('Rede: für jeden Ton und jede Reaktion auf einen Zwischenfall gibt es ein Bild', () => {
   const want = [...SPEECH_TONES, 'quiet', ...HECKLE_IDS.flatMap((h) => SLIP_ACTS.map((a) => `${h}_${a}`))].map((x) => 'speech:' + x);
   expect(Object.keys(SPEECH_ART).filter((k) => k.startsWith('speech:')).sort()).toEqual(want.sort());
+});
+
+it('Kampagne: für jede Antwort gibt es ein Bild', () => {
+  expect(Object.keys(SAGA_ART).sort()).toEqual(SAGA_SCENES.flatMap((q) => q.opt.map((_, i) => `saga:${q.id}_${i}`)).sort());
+});
+
+it('Palastnächte: für jede Antwort gibt es ein Bild', () => {
+  const want = [...['calm', 'buy', 'fort', 'hear', 'wait'].map((x) => 'plot:' + x), ...['radio', 'guard', 'deal'].map((x) => 'night:' + x), ...[...OWN_ACTS, ...FOE_ACTS, 'swap'].map((x) => 'cell:' + x), ...MOTTOS.map((x) => 'motto:' + x), ...OMENS.map((x) => 'lead:' + x)];
+  expect(Object.keys(NIGHT_ART).sort()).toEqual(want.sort());
 });

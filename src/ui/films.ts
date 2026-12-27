@@ -579,6 +579,12 @@ export const battleFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   yield { shot: field(how), chap, title: how === 'go' ? undefined : t(`fb_t_${how}`), text: t('fb_end_' + how), sound: how === 'flankWin' ? 'cheer' : how === 'flankLose' ? 'loss' : 'war' };
 })(), true);
 
+/** Bilderwand: je Antwort ein Bild an der Wand, angeklickt wird Bild oder Knopf. Knöpfe ohne Bild (`null`) bleiben Knöpfe. */
+function pinWall(ids: (string | null)[], picks: Pick[], own: Land, foe?: Land): Omit<Beat, 'text'> {
+  const have = ids.filter((x): x is string => !!x);
+  return { shot: { k: 'question', what: 'cards', id: have[0], ids: have, own, foe }, grip: true, hold: true, picks: picks.map((q, i) => (ids[i] ? { ...q, spot: scentSpot(have.indexOf(ids[i]!), have.length) } : q)) };
+}
+
 // ---------- Verschwörung im Keller ----------
 export const plotFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(); if (!plotCard(s)) return;
@@ -593,9 +599,9 @@ export const plotFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   while (plotCard(s)) {
     const x = s.plot!, head = plotHead(s), army = x.members.reduce((n, m) => n + s.stats[m].armyStrength, 0); let act: PlotAct | '' = '';
     const pick = (a: PlotAct, icon: string, sub: string, cls = ''): Pick => { const b = plotBlock(s, a); return { icon, cls, off: !!b, label: t(a === 'wait' ? 'plWait' : 'pl_' + a), sub: b === 'used' ? t('plUsed') : a === 'wait' ? sub : `${sub} · ${t('awCost', { v: o.fmt(plotCost(s, a)) })}`, go: () => { act = a; o.run({ t: 'plot', act: a }); } }; };
+    const list: Pick[] = [pick('calm', 'Handshake', `−${PLOT_CALM_THREAT} ${t('awThreat')}, −${PLOT_CALM_STAB} ${t('awStab')}`), pick('buy', 'Coins', head >= 0 ? t('plBuySub', { c: o.name(head), n: Math.round(PLOT_BUY_TRUCE / 365) }) : ''), ...(kind ? [] : [pick('fort', 'Shield', t('fv_fort_s', { n: Math.round((PLOT_FORT_FX.def ?? 0) * 100) }))]), ...(canHear(s) ? [{ icon: 'Search', label: t('pz_go'), sub: t('pz_go_s'), go: () => { ear = true; } }] : []), pick('wait', 'Hourglass', t('fv_wait_s'), 'quiet')], ids = ['calm', 'buy', ...(kind ? [] : ['fort']), ...(canHear(s) ? ['hear'] : []), 'wait'].map((a) => 'plot:' + a);
     yield {
-      shot: room(), chap: `${chap} · ${t('plTitle' + kind, { n: x.day - s.day })}`, text: t('fv_ask', { n: Math.round(s.countries[p].threat), max: THREAT_COALITION }), hint: { face: mara, text: t('fv_tip', { a: o.fmt(army), b: o.fmt(s.stats[p].armyStrength) }) },
-      picks: [pick('calm', 'Handshake', `−${PLOT_CALM_THREAT} ${t('awThreat')}, −${PLOT_CALM_STAB} ${t('awStab')}`), pick('buy', 'Coins', head >= 0 ? t('plBuySub', { c: o.name(head), n: Math.round(PLOT_BUY_TRUCE / 365) }) : ''), ...(kind ? [] : [pick('fort', 'Shield', t('fv_fort_s', { n: Math.round((PLOT_FORT_FX.def ?? 0) * 100) }))]), ...(canHear(s) ? [{ icon: 'Search', label: t('pz_go'), sub: t('pz_go_s'), go: () => { ear = true; } }] : []), pick('wait', 'Hourglass', t('fv_wait_s'), 'quiet')],
+      ...pinWall(ids, list, own, head >= 0 ? land(s, head) : undefined), chap: `${chap} · ${t('plTitle' + kind, { n: x.day - s.day })}`, text: t('fv_ask', { n: Math.round(s.countries[p].threat), max: THREAT_COALITION }), hint: { face: mara, text: t('fv_tip', { a: o.fmt(army), b: o.fmt(s.stats[p].armyStrength) }) },
     };
     if (ear) { // Lauschen: Jeder am Tisch murmelt etwas, und einer Stimme fehlt die Überzeugung
       ear = false; let to = -1; const seats = hearSeats(s), odd = plotDoubter(s);
@@ -666,9 +672,10 @@ export const captiveFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   if (captiveOpen(s) !== side) return;
   let act: CaptiveAct | '' = ''; outcome = '';
   const icon: Record<string, string> = { pay: 'Coins', raid: 'Eye', hero: 'Medal', sell: 'Coins', quiz: 'Target', free: 'HeartHandshake', swap: 'ArrowLeftRight', wait: 'Eye' };
+  const acts = [...(canSwap(s) ? ['swap' as const] : []), ...(mine ? OWN_ACTS : FOE_ACTS)];
   if (!x.sneak) yield {
-    shot: room(), chap, text: t('fc_ask_' + side, n), hint: { face: castHtml(mine ? 'mara' : 'otto'), text: t('fc_tip_' + side) },
-    picks: [...(canSwap(s) ? ['swap' as const] : []), ...(mine ? OWN_ACTS : FOE_ACTS)].map((a) => { const no = captiveBlock(s, a); return { icon: icon[a], label: t('gf_' + a, n), sub: t(no === 'gold' ? 'pe_no_gold' : no === 'poor' ? 'gf_poor' : `gf_${a}_s`, n), off: !!no, cls: a === 'raid' ? 'war' : '', go: () => { act = a; outcome = ''; o.run({ t: 'captive', act: a === 'raid' ? 'sneak' : a }); } }; }),
+    chap, text: t('fc_ask_' + side, n), hint: { face: castHtml(mine ? 'mara' : 'otto'), text: t('fc_tip_' + side) },
+    ...pinWall(acts.map((a) => 'cell:' + a), acts.map((a): Pick => { const no = captiveBlock(s, a); return { icon: icon[a], label: t('gf_' + a, n), sub: t(no === 'gold' ? 'pe_no_gold' : no === 'poor' ? 'gf_poor' : `gf_${a}_s`, n), off: !!no, cls: a === 'raid' ? 'war' : '', go: () => { act = a; outcome = ''; o.run({ t: 'captive', act: a === 'raid' ? 'sneak' : a }); } }; }), own, foe),
   };
   if (!act && !x.sneak) return;
   // Der Trupp schleicht an drei Hindernissen vorbei; jede gute Wahl hebt die Aussicht, am Ende entscheidet die Nacht
@@ -712,7 +719,7 @@ export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
     let see: OmenId | '' = '';
     if (fresh) yield { shot: lead(), chap, title: t('om_title'), text: t('om_open') };
     if (omenOpen(s)) {
-      yield { shot: lead(), chap, text: t('om_ask'), hint: { face: castHtml('emil'), text: t('om_tip', { v: o.fmt(omenGold(s)), n: OMEN_STAB }) }, picks: omenPicks(s).map((x): Pick => ({ icon: OMEN_ICON[x], label: t('om_' + x), sub: omenGoal(o, x), go: () => { see = x; o.run({ t: 'omen', id: x }); } })) };
+      yield { chap, text: t('om_ask'), hint: { face: castHtml('emil'), text: t('om_tip', { v: o.fmt(omenGold(s)), n: OMEN_STAB }) }, ...pinWall(omenPicks(s).map((x) => 'lead:' + x), omenPicks(s).map((x): Pick => ({ icon: OMEN_ICON[x], label: t('om_' + x), sub: omenGoal(o, x), go: () => { see = x; o.run({ t: 'omen', id: x }); } })), own) };
       if (!see) return;
       yield { shot: lead(see), chap, title: t('om_' + see), text: t(`om_${see}_say`), ms: 5200 };
     }
@@ -720,7 +727,7 @@ export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (!mottoOpen(s)) return;
   let id: MottoId | '' = '';
   const icon: Record<MottoId, string> = { work: 'Coins', unity: 'Heart', guard: 'Shield', mind: 'FlaskConical' };
-  yield { shot: night, chap, text: t('yrPick'), picks: MOTTOS.map((m): Pick => ({ icon: icon[m], label: t('yrm_' + m), sub: m === y.last ? t('yrLast') : fxText(MOTTO_FX[m]), off: m === y.last, go: () => { id = m; o.run({ t: 'motto', id: m }); } })) };
+  yield { chap, text: t('yrPick'), ...pinWall(MOTTOS.map((m) => 'motto:' + m), MOTTOS.map((m): Pick => ({ icon: icon[m], label: t('yrm_' + m), sub: m === y.last ? t('yrLast') : fxText(MOTTO_FX[m]), off: m === y.last, go: () => { id = m; o.run({ t: 'motto', id: m }); } })), own) };
   if (id) yield { shot: { k: 'podium', host: own, crowd: 88, war: false }, chap, who: you(o), title: t('yrm_' + id), text: t('fj_say_' + id), sound: 'cheer' };
 })(), true);
 
@@ -750,11 +757,12 @@ export const sagaFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (fresh) for (let i = 0; i < q.lines.length; i++) yield { shot, chap, who, talk: true, title: i ? undefined : t('sg_' + q.id), text: q.lines[i] };
   if (!sagaOpen(s) || x.at !== q.id) return;
   let done = -1; const list = sagaChoices(c);
-  yield { shot, chap, text: fresh ? q.lines.at(-1)! : q.lines.join(' '), picks: list.map((b, i) => ({ icon: '', svg: b.svg, label: b.label, sub: b.sub, off: b.off, go: () => { done = i; o.run({ t: 'saga', opt: i }); } })) };
+  const own = land(s, s.player), pic = (what: 'one' | 'cards', ids: number[]): Shot => ({ k: 'question', what, id: `saga:${q.id}_${ids[0]}`, ids: ids.map((i) => `saga:${q.id}_${i}`), own }); // wohin jede Antwort führt
+  yield { shot: pic('cards', list.map((_, i) => i)), chap, grip: true, hold: true, text: fresh ? q.lines.at(-1)! : q.lines.join(' '), picks: list.map((b, i) => ({ spot: scentSpot(i, list.length), icon: '', svg: b.svg, label: b.label, sub: b.sub, off: b.off, go: () => { done = i; o.run({ t: 'saga', opt: i }); } })) };
   if (done < 0) return;
   if (x.end) { yield* sagaEnding(o); return; }
   const next = sagaProgress(s);
-  yield { shot, chap, title: list[done].label, text: next ? taskText(c, next.id, next.goal) : t(`fe_on${1 + (hashName(q.id + done) % 3)}`), hint: next ? { face: '', text: `${t('fe_task')}: ${sagaTitle(next.id)}, ${t('sg_left', { n: next.left })}` } : undefined, sound: next ? 'war' : undefined };
+  yield { shot: pic('one', [done]), chap, title: list[done].label, text: next ? taskText(c, next.id, next.goal) : t(`fe_on${1 + (hashName(q.id + done) % 3)}`), hint: next ? { face: '', text: `${t('fe_task')}: ${sagaTitle(next.id)}, ${t('sg_left', { n: next.left })}` } : undefined, sound: next ? 'war' : undefined };
 })(), true);
 
 // ---------- Jede andere Karte mit Bild ----------
@@ -1415,8 +1423,8 @@ export const coupFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   const x = s.coup, chap = t('pun_place', { date: o.date() }), color = land(s, p).color, pic = (what: PalaceShot['what']): Shot => ({ k: 'palace', what, color }), pct = (v: number) => Math.round(v * 100);
   if (fresh) yield { shot: pic('tanks'), chap, title: t('pu_night'), text: t('pun_1'), ms: long(t('pun_1')), sound: 'alarm' };
   let act: CoupNight | '' = ''; const pick = (id: CoupNight, icon: string, sub: string): Pick => ({ icon, label: t('pu_' + id), sub, go: () => { act = id; } });
-  yield { shot: pic('tanks'), chap, text: t('pun_2'), hint: { face: castHtml('otto'), text: t('pu_lose', { fx: fxText(JUNTA_FX) }) }, picks: [
-    pick('radio', 'Megaphone', t('pu_s_radio', { n: pct(coupChance(s, 'radio')) })), pick('guard', 'Shield', t('pu_s_guard', { n: pct(coupChance(s, 'guard')), v: pct(coupGuard(s)) })), pick('deal', 'Handshake', t('pu_s_deal', { v: o.fmt(coupDeal(s)), n: -DEAL_STAB }))] };
+  yield { chap, text: t('pun_2'), hint: { face: castHtml('otto'), text: t('pu_lose', { fx: fxText(JUNTA_FX) }) }, ...pinWall(['night:radio', 'night:guard', 'night:deal'], [
+    pick('radio', 'Megaphone', t('pu_s_radio', { n: pct(coupChance(s, 'radio')) })), pick('guard', 'Shield', t('pu_s_guard', { n: pct(coupChance(s, 'guard')), v: pct(coupGuard(s)) })), pick('deal', 'Handshake', t('pu_s_deal', { v: o.fmt(coupDeal(s)), n: -DEAL_STAB }))], land(s, p)) };
   const how = act as CoupNight | ''; if (!how || s.coup !== x || !coupNight(s)) return;
   const was = s.junta; o.run({ t: 'coup', act: how }); const lost = s.junta !== undefined && s.junta !== was;
   if (how !== 'deal') { const text = t('pun_' + how); yield { shot: pic(how), chap, text, ms: long(text) + 900, sound: how === 'radio' ? 'flash' : 'jet' }; const turn = t(`pun_${how}_${lost ? 'bad' : 'ok'}`); yield { shot: how === 'guard' ? { k: 'palace', what: 'guard', color, turn: lost ? 'bad' : 'ok' } : pic(lost ? 'radio' : 'crowd'), chap, text: turn, ms: long(turn), sound: lost ? 'alarm' : 'cheer' }; }
