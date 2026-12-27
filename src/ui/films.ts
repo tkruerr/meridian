@@ -153,6 +153,8 @@ import { TUG_PULLS, TUG_STAB, tugAt, tugBreath, tugOpen } from '../sim/tug';
 import { tugMeter, type TugShot } from './tug';
 import { ANGLING_N, ANGLING_STAB, ANGLING_TOP, anglingOpen, anglingPlan, anglingSum } from '../sim/angling';
 import type { AnglingShot } from './angling';
+import { PASSES_N, PASSES_STAB, passesCase, passesOpen, passesSum } from '../sim/passes';
+import type { PassesShot } from './passes';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1912,6 +1914,26 @@ export const anglingFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   }
   const n = x.done; if (!n) return;
   yield { shot: shot('end', { n, caught: [...x.got] }), chap: place, title: t('agl_e' + n), text: t(`agl_e${n}_s`, { a: ANGLING_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Passkontrolle ----------
+export const passesFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.passes; if (!x || !passesOpen(s)) return;
+  const place = t('pas_place', { date: o.date() }), on = () => s.passes === x && passesOpen(s), shot = (what: PassesShot['what'], more: Partial<PassesShot> = {}): Shot => ({ k: 'passes', what, seed: x.seed, round: 0, ...more });
+  if (!x.got.length) {
+    let go = false;
+    yield { shot: shot('scene'), chap: place, title: t('pas_t'), text: t('pas_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('pas_go'), sub: t('pas_go_s', { a: PASSES_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('pas_no'), go: () => o.run({ t: 'passes', ok: null }) }] };
+    if (!go || !on()) return;
+  }
+  const meter = (n: number, delta?: number): Beat['meter'] => ({ label: t('pas_good'), v: (n / PASSES_N) * 100, text: t('pas_sum', { n, m: PASSES_N }), delta });
+  while (on()) {
+    const round = x.got.length, was = passesSum(x.got), { lie } = passesCase(x.seed, round), chap = t('pas_pts', { n: round + 1, m: PASSES_N }); let ok: boolean | undefined; const say = (v: boolean) => () => { ok = v; o.run({ t: 'passes', ok: v }); };
+    yield { shot: shot('ask', { round }), chap, grip: true, text: t('pas_ask' + (round % 3)), meter: meter(was), hint: round ? undefined : { face: castHtml('mara'), text: t('pas_tip') }, picks: [{ icon: 'Check', label: t('pas_yes'), sub: t('pas_yes_s'), go: say(true) }, { icon: 'Hand', cls: 'war', label: t('pas_halt'), sub: t('pas_halt_s'), go: say(false) }] };
+    if (ok === undefined) return; const right = x.got[round];
+    yield { shot: shot('told', { round, ok, right }), chap, grip: true, text: t(lie ? (right ? 'pas_l_' + lie : 'pas_m_' + lie) : right ? 'pas_fine' : 'pas_sorry'), meter: meter(passesSum(x.got), right ? 1 : 0), sound: right ? 'ring' : 'boo', ms: 2600, hold: true };
+  }
+  const n = x.done; if (!n) return;
+  yield { shot: shot('end', { n }), chap: place, title: t('pas_e' + n), text: t(`pas_e${n}_s`, { a: PASSES_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------
