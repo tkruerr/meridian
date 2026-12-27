@@ -553,6 +553,7 @@ export type GameEvent =
   | { type: 'marbles'; how: 'start' | 'done'; n?: number }
   | { type: 'suitcase'; how: 'start' | 'done'; n?: number }
   | { type: 'fireworks'; how: 'start' | 'done'; n?: number }
+  | { type: 'soapbox'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -839,6 +840,8 @@ export interface MarblesJob { until: number; seed: number; got: boolean[]; done?
 export interface SuitcaseJob { until: number; seed: number; round: number; spots: number[]; outs: number; done?: number }
 /** Kettenfeuerwerk: lit Anfänge in dieser Runde, got leuchtende Laternen je Runde; done nur im Film nach dem Ende (fireworks.ts) */
 export interface FireworksJob { until: number; seed: number; lit: number[]; got: number[]; done?: number }
+/** Seifenkistenrennen: nächste Reihe, Spur, Sterne und Ballen bisher; done nur im Film nach dem Ende (soapbox.ts) */
+export interface SoapboxJob { until: number; seed: number; row: number; lane: number; got: number; hits: number; slow?: boolean; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -1134,6 +1137,7 @@ export interface GameState {
   marbles?: MarblesJob; marblesNext?: number; // Murmelbahn (marbles.ts)
   suitcase?: SuitcaseJob; suitcaseNext?: number; // Kofferpacken (suitcase.ts)
   fireworks?: FireworksJob; fireworksNext?: number; // Kettenfeuerwerk (fireworks.ts)
+  soapbox?: SoapboxJob; soapboxNext?: number; // Seifenkistenrennen (soapbox.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
