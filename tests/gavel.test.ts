@@ -49,5 +49,6 @@ it('Ohne Antwort schlägt der Hammer von selbst, ohne Gold geht nur Aussteigen',
 });
 
 it('Übung: beginnt sofort, und wer am längsten durchhält, bekommt das Stück beim Aussteigen', () => {
-  for (let seed = 0; seed < 30; seed++) { const { s, p, k } = hall(); k.treasury = 1e4; openGavel(s, seed); const n = seed % 4; for (let i = 0; i < n && s.gavel; i++) applyCommand(s, p, { t: 'gavel', act: 'bid' }); if (!s.gavel) continue; const heir = gavelHeir(s), was = s.countries[heir].treasury, g = s.gavel; expect(applyCommand(s, p, { t: 'gavel', act: 'pass' })).toBe(true); expect(s.countries[heir].treasury).toBeCloseTo(was - g.price, 4); }
+  const { s: ready, p } = hall(); // einmal vorspielen, dann dreißig Kopien davon: dreißig ganze Vorläufe sprengten auf langsamen Rechnern die Zeitgrenze
+  for (let seed = 0; seed < 30; seed++) { const s = structuredClone(ready), k = s.countries[p]; k.treasury = 1e4; openGavel(s, seed); const n = seed % 4; for (let i = 0; i < n && s.gavel; i++) applyCommand(s, p, { t: 'gavel', act: 'bid' }); if (!s.gavel) continue; const heir = gavelHeir(s), was = s.countries[heir].treasury, g = s.gavel; expect(applyCommand(s, p, { t: 'gavel', act: 'pass' })).toBe(true); expect(s.countries[heir].treasury).toBeCloseTo(was - g.price, 4); }
 });

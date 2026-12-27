@@ -183,6 +183,10 @@ import { BAR_WINS } from '../sim/tricks';
 import { baronNews, traits } from './baron';
 import { FINI_LEARN, finiLesson, finiOpen, finiOrder, finiRound, finiWins } from '../sim/fini';
 import { finiWords } from './fini';
+import { gazetteOpen, gazetteSides, gazetteTones } from '../sim/gazette';
+import { gazetteWords, headline } from './gazette';
+import type { NewsroomShot, Story } from './newsroom';
+import type { GazetteAct, GazetteTale } from '../sim/types';
 import type { FiniJob, FiniTrait } from '../sim/types';
 import type { BrokerAct } from '../sim/types';
 import { VOY_LIMIT, voyageBlock, voyageOpen } from '../sim/voyage';
@@ -2301,6 +2305,25 @@ export const internFilm = (o: Studio, _fresh: boolean): Film => reel((function* 
   if (kind === 'lesson') yield { shot: { k: 'intern', what: 'lesson', at, how: a as FiniTrait }, chap: place, title: w.btns.find((b) => b.act === a)!.title, text: `${t(`itn_r${at}_${a}`)} ${trait(a)}`, sound: 'cheer' };
   else if (kind === 'job') yield { shot: { k: 'intern', what: 'job', job: a as FiniJob }, chap: place, title: t('fni_job_' + a), text: t('ev_fni_did_' + a), sound: 'triumph' };
   else yield { shot: { k: 'intern', what: 'meet' }, chap: place, title: t('fni_yes'), text: t('ev_fni_start'), sound: 'cheer' };
+})(), true);
+
+// ---------- Ritas Zeitung: Redaktion, Druckmaschine, Kiosk ----------
+export const newsroomFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), c = { s, name: o.name, fmt: o.fmt, fdate: o.date, lang: lang() === 'de' ? 'de' as const : 'en' as const }, own = land(s, s.player), chap = t('nwr_place', { date: o.date() }), mast = t('gaz_mast');
+  const story = (x: GazetteTale): Story => ({ id: x.k === 'fun' ? `f${Number(x.x)}` : x.k, a: x.k === 'pride' ? own : x.a === undefined ? undefined : land(s, x.a), b: x.k === 'win' ? own : x.b === undefined ? undefined : land(s, x.b), help: ['war', 'fall', 'bond'].includes(x.k) ? land(s, gazetteSides(x)[0]) : undefined });
+  for (let turn = 0; turn < 30 && gazetteOpen(s); turn++) {
+    const g = s.gazette!, card = g.card!, w = gazetteWords(c), spots = card === 'desk' ? g.desk!.length : card === 'tone' ? gazetteTones(g.desk![g.pick!]).length : 0; let pick = -1;
+    const picks = w.btns.map((b, i): Pick => ({ icon: b.icon, cls: b.act === 'back' ? 'quiet' : 'third', label: b.title, sub: b.sub, spot: i < spots ? scentSpot(i, spots) : undefined, go: () => { pick = i; } })), hint = { face: castHtml('rita'), text: card === 'desk' ? t('gaz_hint') : w.hint };
+    if (card === 'desk') yield { shot: { k: 'newsroom', what: 'desk', own, cards: g.desk!.map(story) }, chap, grip: true, hold: true, text: w.text, hint, sound: 'curtain', picks };
+    else if (card === 'tone') yield { shot: { k: 'newsroom', what: 'tones', own, mast, story: story(g.desk![g.pick!]), tones: gazetteTones(g.desk![g.pick!]) }, chap, grip: true, hold: true, text: w.text, hint, sound: 'select', picks };
+    else { // Die Seite ist gedruckt: zeigen, dann an den Kiosk
+      const x = g.desk![g.pick!], tone = g.tone ?? 'fact', shot = (what: NewsroomShot['what']): Beat['shot'] => ({ k: 'newsroom', what, own, mast, story: story(x), tone, head: headline(c, x, tone) }), rank = w.goal, n = w.n;
+      if (turn) yield { shot: shot('press'), chap, title: t('nwr_press'), text: t('nwr_press_t'), ms: 3200, sound: 'move' };
+      yield { shot: shot('page'), chap, text: `${w.text}. ${t(`gaz_x_${tone}`)}`, sound: 'flash', picks }; if (pick < 0 || s.gazette !== g || g.card !== 'page') return;
+      o.run({ t: 'gazette', act: 'ok', at: 0 }); yield { shot: shot('kiosk'), chap, title: t('nwr_kiosk'), text: `${t('nwr_say_' + tone)} ${t('gaz_fans', n)}. ${rank}`, sound: 'cheer' }; return;
+    }
+    if (pick < 0 || s.gazette !== g || g.card !== card) return; o.run({ t: 'gazette', act: w.btns[pick].act as GazetteAct, at: w.btns[pick].at });
+  }
 })(), true);
 
 // ---------- Weltspiele: die Wettkämpfe selbst spielen ----------
