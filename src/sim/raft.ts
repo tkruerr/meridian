@@ -16,6 +16,16 @@ export const raftPicks = (x: RaftSide): number[] => [...[0, 1, 2].filter((i) => 
 /** Die Lage nach der Fahrt mit dieser Fracht */
 export const raftMove = (x: RaftSide, pick: number): number[] => x.map((v, i) => (i === 3 || i === pick ? 1 - v : v));
 export const raftHome = (x: RaftSide): boolean => x[0] + x[1] + x[2] === 3;
+/** Die nächste Fracht auf dem kürzesten sicheren Weg, 3 heißt allein; -1, wenn alles drüben ist */
+export function raftTip(from: RaftSide): number {
+  if (raftHome(from)) return -1;
+  const by = new Map([[from.join(''), -1]]), line: RaftSide[] = [from];
+  for (const x of line) for (const i of raftPicks(x)) {
+    const n = raftMove(x, i), k = n.join(''), was = by.get(x.join(''))!, first = was < 0 ? i : was; if (raftEat(n) >= 0) continue;
+    if (raftHome(n)) return first; if (!by.has(k)) { by.set(k, first); line.push(n); }
+  }
+  return -1;
+}
 export const raftOpen = (s: GameState): boolean => !!s.raft && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openRaft(s: GameState, seed = s.day * 97 + (s.relSeed ?? 0)): void {
   began(s, 'raft'); s.raft = { until: s.day + RAFT_DAYS, cast: seed % 2, side: [...RAFT_START], trips: 0, oops: 0 }; s.raftNext = s.day + RAFT_GAP + jitter(s, 311, RAFT_SPREAD); s.events.push({ type: 'raft', how: 'start' });

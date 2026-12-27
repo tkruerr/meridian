@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-rat-beim-knobeln",
+    "date": "2026-12-27",
+    "image": "ice",
+    "title": {
+      "de": "Guter Rat beim Knobeln",
+      "en": "Good advice for tricky puzzles"
+    },
+    "text": {
+      "de": "Eisbrecher, Fähre, Schafe, Pfannkuchen, Konfetti und Rangierbahnhof: Brauchst du länger als nötig, nennt dir dein Berater den nächsten Zug. Wer allein tüfteln will, wird vorher in Ruhe gelassen.",
+      "en": "Icebreaker, ferry, sheep, pancakes, confetti and shunting yard: if you need longer than necessary, your adviser names the next move. Until then you can puzzle in peace."
+    }
+  },
+  {
     "id": "2026-12-27-rat-am-limonadenstand",
     "date": "2026-12-27",
     "image": "sea",
