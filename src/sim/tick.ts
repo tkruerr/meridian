@@ -82,6 +82,7 @@ import { councilStep } from './council';
 import { needStep } from './need';
 import { lastStep } from './last';
 import { handsStep } from './hands';
+import { nextStep } from './nextdoor';
 import { paceStep } from './pace';
 import { agentStep } from './agent';
 import { squeezeStep } from './tradewar';
@@ -302,7 +303,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   fameStep(s); yield;
   cabinetStep(s); yield;
   agentStep(s); yield;
-  needStep(s); lastStep(s); handsStep(s); yield;
+  needStep(s); lastStep(s); handsStep(s); nextStep(s); yield;
   coalitionStep(s); yield;
   finaleStep(s); yield;
   warAimStep(s); yield;
