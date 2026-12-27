@@ -270,6 +270,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Schatztauchen:** Ein Abwäge-Spiel im Frieden (`src/sim/dive.ts`), frühestens ab Tag 60. Sechs Stufen, auf jeder ein Fund mit Punkten und Gewicht, unten die wertvollsten. Der Tank fasst 19 Luft: je Stufe 1 hinab und 1 hinauf, dazu auf dem Rückweg 1 je Gewicht im Netz. Reicht die Luft nicht, sinkt das Schwerste zurück. Das Ziel liegt zwei unter dem Bestmöglichen und gibt 4 Stabilität, ab 60 % davon 2, sonst 1.
 
+**Zeitkapsel:** Ab Tag 80 vergräbt der Spieler im Frieden mit dem Schulkind Mila eine Kiste (`src/sim/capsule.ts`): ein Versprechen (Frieden, 10 % mehr Fläche, Stabilität 75 oder 30 % mehr Einkommen), ein Ding und eine Dauer von 1, 2 oder 4 Jahren. Beim Öffnen stehen die Zahlen von damals neben denen von heute. Ein gehaltenes Versprechen bringt 3, 5 oder 8 Stabilität, ein gebrochenes 1. Wer das Öffnen übersieht, wird nach 60 Tagen wieder gefragt.
+
 **Lazarettzüge:** Ein Abenteuer für Kriegszeiten (`src/sim/junction.ts`), frühestens ab Tag 60 und nach zehn Tagen Krieg. Zwei, drei und vier Züge fahren nacheinander über ein Gleisfeld mit drei oder sechs Weichen, und jede Weiche springt um, sobald ein Zug über sie gefahren ist. Vor der Abfahrt stellt der Spieler die Weichen so, dass jeder Zug an seinem Bahnhof ankommt. Jede Runde ist lösbar. Ohne Fehlfahrt gibt es 3 Stabilität, bei höchstens zwei 2, sonst 1. Nach der fünften übernimmt der Stellwerker.
 
 **Jahrmarkt:** Ein Abenteuer im Frieden (`src/sim/fair.ts`), frühestens ab Tag 45. An drei Buden zählt der richtige Augenblick: Hau den Lukas, Entenangeln, Dosenwerfen. Je nach Abstand gibt es bis zu drei Sterne pro Bude, ab 7 Sternen 3 Stabilität, ab 4 gibt es 2, sonst 1.
