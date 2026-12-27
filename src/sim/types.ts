@@ -278,6 +278,9 @@ export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
+/** Jagd auf die Meisterdiebin (thief.ts): v ist je nach Hinweis ein Land, eine Stadt oder Millionen Einwohner */
+export type ThiefAct = 'hunt' | 'no' | 'ask' | 'go' | 'jail' | 'hire' | 'pay' | 'bye';
+export interface ThiefClue { k: 'north' | 'south' | 'east' | 'west' | 'warm' | 'cold' | 'sea' | 'near' | 'land' | 'many' | 'few' | 'letter'; v?: number }
 /** In 80 Tagen um die Welt (voyage.ts) */
 export type VoyageMode = 'plane' | 'train' | 'camel';
 export type VoyageAct = 'pack' | 'grand' | 'no' | 'go' | 'home' | 'show' | 'sell';
@@ -593,6 +596,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'star'; n: number; need: number }
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
+  | { type: 'thief'; how: 'offer' | 'right' | 'wrong' | 'caught' | 'gone' | 'jail' | 'hire' | 'pay'; city?: number; gold?: number }
   | { type: 'voyage'; how: 'offer' | 'start' | 'stop' | 'home' | 'late' | 'done'; city?: number; n?: number; gold?: number }
   | { type: 'fini'; how: 'meet' | 'lesson' | 'quest' | 'job' | 'start' | 'won' | 'lost'; job?: FiniJob }
   | { type: 'worldgames'; how: 'bid' | 'train' | 'start' | 'end' | 'host' | 'steady' | 'coach' | 'soup' | 'medal' | 'scandal' | 'off' | 'done'; c?: number; n?: number; gold?: number; sport?: WorldSport }
@@ -939,6 +943,8 @@ export interface GameState {
   /** Eingeweiht (cabal.ts): Länder ids schlagen am Tag until gegen foe los; ask wartet auf den Spieler. */
   cabal?: { foe: number; ids: number[]; until: number; ask?: true; join?: true; warned?: true };
   cabalNext?: number;
+  /** Meisterdiebin (thief.ts): n das wievielte Mal, next Ankunft oder nächster Diebstahl, left Tage Vorsprung, hop gefundene Verstecke, opts mögliche Städte, aim die richtige, miss zuletzt vergeblich besucht, hired Ende ihres Vertrags. */
+  thief?: { n: number; next: number; card?: 'offer' | 'trail' | 'end'; until?: number; home?: number; at?: number; to?: number; from?: number; left?: number; hop?: number; path?: number[]; opts?: number[]; aim?: number; clues?: ThiefClue[]; miss?: number; gone?: boolean; hired?: number };
   /** Tante Trudes Weltreise (voyage.ts): n das wievielte Mal, next Ankunft oder nächstes Angebot, left Reisetage bis zur Frist, path besuchte Städte, lands Stempel. */
   voyage?: { n: number; next: number; card?: 'offer' | 'stop' | 'end'; until?: number; grand?: boolean; home?: number; at?: number; to?: number; from?: number; mode?: VoyageMode; kind?: VoyageStop['kind']; left?: number; path?: number[]; lands?: Continent[]; opts?: VoyageStop[]; bags?: Record<VoyageStop['kind'], number>; late?: boolean };
   /** Fini, die Praktikantin (fini.ts): step der Stand im Ablauf, brave, wit und heart ihre Stärken, job ihr Posten. */

@@ -16,7 +16,7 @@ const out = (m: string) => { console.log(m); fs.appendFileSync('perf-report.txt'
 
 it('Leistung', () => {
   fs.writeFileSync('perf-report.txt', '');
-  const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')));
+  const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')), JSON.parse(fs.readFileSync('public/data/modern-extras.json', 'utf8')));
   const s = createGame(scn, 5);
   s.player = -1;
   const times: number[] = [];

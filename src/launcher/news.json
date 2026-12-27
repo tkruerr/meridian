@@ -1742,6 +1742,19 @@
     }
   },
   {
+    "id": "2026-12-27-mimi",
+    "date": "2026-12-27",
+    "image": "port",
+    "title": {
+      "de": "Fang die Meisterdiebin!",
+      "en": "Catch the master thief!"
+    },
+    "text": {
+      "de": "Mimi Mitternacht klaut die goldene Türklingel, alle linken Hausschuhe oder die geheime Suppenkelle. Kommissar Waldi, ein Dackel, folgt ihr rund um die Welt. Lies die Hinweise, schau auf die Karte und schick ihn in die richtige Stadt. Fängst du sie, arbeitet sie vielleicht sogar für dich.",
+      "en": "Mimi Midnight steals the golden doorbell, every left slipper or the secret soup ladle. Inspector Waldi, a dachshund, follows her around the world. Read the clues, look at the map and send him to the right city. Catch her, and she may even work for you."
+    }
+  },
+  {
     "id": "2026-12-27-fini",
     "date": "2026-12-27",
     "image": "city",

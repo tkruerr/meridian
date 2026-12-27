@@ -6,7 +6,7 @@ import { applyCommand, createGame, tick } from '../src/sim';
 import { siegeDays } from '../src/sim/war';
 
 it('Japan gegen Korea', () => {
-  const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')));
+  const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')), JSON.parse(fs.readFileSync('public/data/modern-extras.json', 'utf8')));
   const s = createGame(scn, 4, { aiAggression: 0 });
   const jp = s.countries.findIndex((c) => c.tag === 'JPN'), kr = s.countries.findIndex((c) => c.tag === 'KOR');
   s.player = jp;

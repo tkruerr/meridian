@@ -4,7 +4,7 @@ import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { createGame, tick } from '../src/sim';
 it('Angriffslust', () => {
-  const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')));
+  const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')), JSON.parse(fs.readFileSync('public/data/modern-extras.json', 'utf8')));
   const out: string[] = [];
   for (const g of [0.5, 1, 1.6]) {
     const s = createGame(scn, 5, { aiAggression: g });

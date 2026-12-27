@@ -6,7 +6,7 @@ import { buildScenario } from '../src/data/scenario';
 import { createGame, tick } from '../src/sim';
 
 it('Welt über 10 Jahre', () => {
-  const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')));
+  const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')), JSON.parse(fs.readFileSync('public/data/modern-extras.json', 'utf8')));
   const lines: string[] = [];
   for (const seed of [1, 2, 3]) {
     const s = createGame(scn, seed);

@@ -133,10 +133,29 @@ function drawPolar(g: Graphics, s: GameState, u: number): void {
   g.moveTo(px, end).lineTo(px, end - 27 * u).stroke({ color: INK, width: 2.6 * u }).poly([px, end - 27 * u, px + 17 * u, end - 22 * u, px, end - 16 * u]).fill(flagC).stroke({ color: INK, width: r }).circle(px, end - 29 * u, 2.8 * u).fill(GOLD).stroke({ color: INK, width: u });
 }
 /** Wie weit Tante Trude auf ihrer Strecke ist, in Sechsteln: So wird die Karte unterwegs nur selten neu gezeichnet. */
-const voyagePart = (s: GameState): number => { const v = s.voyage!; return v.to === undefined ? 0 : Math.min(5, Math.floor((6 * (s.day - v.from!)) / Math.max(1, v.next - v.from!))); };
+interface Trip { path?: number[]; at?: number; to?: number; from?: number; next: number; card?: string }
+const voyagePart = (s: GameState, v: Trip): number => { return v.to === undefined ? 0 : Math.min(5, Math.floor((6 * (s.day - v.from!)) / Math.max(1, v.next - v.from!))); };
+/** Kommissar Waldi auf der Spur: Dackelkopf mit Detektivmütze */
+function drawWaldi(g: Graphics, x: number, y: number, u: number): void {
+  for (const q of [-1, 1]) g.ellipse(x + q * 8 * u, y + 2 * u, 3.4 * u, 7 * u).fill(0x6e3d1e).stroke({ color: INK, width: 1.4 * u });
+  g.circle(x, y, 8 * u).fill(0xa8652f).stroke({ color: INK, width: 1.6 * u }).ellipse(x, y + 4.6 * u, 4.6 * u, 3.6 * u).fill(0xe0b07a).circle(x, y + 3 * u, 1.8 * u).fill(INK);
+  for (const q of [-1, 1]) g.circle(x + q * 3 * u, y - 1.4 * u, 1.2 * u).fill(INK);
+  g.moveTo(x - 9 * u, y - 5 * u).lineTo(x + 9 * u, y - 5 * u).lineTo(x + 5.5 * u, y - 12 * u).lineTo(x - 5.5 * u, y - 12 * u).closePath().fill(0x3f5a4a).stroke({ color: INK, width: 1.5 * u });
+}
+/** Ziffern 1 bis 4 als Striche, in einem Feld von 4 mal 8 */
+const DIGITS: readonly (readonly [number, number][])[] = [[[-1.6, -2.4], [0.4, -4], [0.4, 4]], [[-2, -2.6], [-0.8, -4], [1, -4], [2, -2.6], [1.8, -1], [-2, 4], [2.2, 4]], [[-2, -4], [2, -4], [-0.2, -0.8], [1.6, -0.2], [2.1, 1.8], [0.8, 3.8], [-2, 3.4]], [[1.2, 4], [1.2, -4], [-2.4, 1.8], [2.6, 1.8]]];
+/** Mögliche Verstecke der Diebin: auf jeder Stadt ein Schild mit derselben Nummer wie auf der Karte zur Spur */
+function drawHides(g: Graphics, s: GameState, u: number): void {
+  s.thief!.opts!.forEach((i, n) => {
+    const c = s.cities![i].cell, x = ((c % s.W) + 0.5) * CELL, y = (Math.floor(c / s.W) + 0.5) * CELL - 14 * u;
+    g.moveTo(x - 4 * u, y + 7 * u).lineTo(x, y + 14 * u).lineTo(x + 4 * u, y + 7 * u).closePath().fill(IVORY).circle(x, y, 9.5 * u).fill(IVORY).stroke({ color: INK, width: 1.8 * u });
+    DIGITS[n].forEach(([a, b], k) => (k ? g.lineTo(x + a * u, y + b * u) : g.moveTo(x + a * u, y + b * u)));
+    g.stroke({ color: 0xb3341f, width: 2 * u, cap: 'round', join: 'round' });
+  });
+}
 /** Weltreise: goldene Bögen von Stadt zu Stadt, gestrichelt die laufende Strecke, darauf ein kleiner Ballon. Bögen gehen den kurzen Weg um die Welt. */
-function drawVoyage(g: Graphics, s: GameState, u: number): void {
-  const v = s.voyage!, W = s.W, wide = W * CELL, pt = (i: number): [number, number] => { const c = s.cities![i].cell; return [((c % W) + 0.5) * CELL, (Math.floor(c / W) + 0.5) * CELL]; };
+function drawVoyage(g: Graphics, s: GameState, u: number, v: Trip, dog = false): void {
+  const W = s.W, wide = W * CELL, pt = (i: number): [number, number] => { const c = s.cities![i].cell; return [((c % W) + 0.5) * CELL, (Math.floor(c / W) + 0.5) * CELL]; };
   let ball = pt(v.at!);
   const legs = v.path!.slice(1).map((b, i): [number, number, boolean] => [v.path![i], b, true]);
   if (v.to !== undefined) legs.push([v.at!, v.to, false]);
@@ -147,11 +166,12 @@ function drawVoyage(g: Graphics, s: GameState, u: number): void {
       for (let k = 0; k < n; k++) { if (!done && k % 2) continue; const p = at(k), q = at(k + 1); if (Math.abs(p[0] - q[0]) < wide / 2) g.moveTo(...p).lineTo(...q); }
       g.stroke({ color, width: w * u, alpha: done ? 0.75 : 0.9, cap: 'round' });
     }
-    if (!done) ball = at(Math.round((voyagePart(s) / 6) * n));
+    if (!done) ball = at(Math.round((voyagePart(s, v) / 6) * n));
   }
   for (const i of new Set(v.path!)) { const [x, y] = pt(i); g.circle(x, y, 4.6 * u).fill(GOLD).stroke({ color: INK, width: 1.6 * u }); }
   if (v.card === 'end') return;
   const [x, y] = ball, top = y - 24 * u;
+  if (dog) { drawWaldi(g, x, y - 12 * u, u); return; }
   g.moveTo(x - 6 * u, top + 6 * u).lineTo(x - 3 * u, y - 7 * u).moveTo(x + 6 * u, top + 6 * u).lineTo(x + 3 * u, y - 7 * u).stroke({ color: INK, width: 1.2 * u });
   g.circle(x, top, 10 * u).fill(0xc9503a).stroke({ color: INK, width: 1.8 * u }).ellipse(x, top, 4 * u, 10 * u).fill(IVORY).stroke({ color: INK, width: u });
   g.roundRect(x - 4 * u, y - 8 * u, 8 * u, 6 * u, 1.5 * u).fill(GOLD).stroke({ color: INK, width: 1.5 * u });
@@ -914,8 +934,8 @@ export class MapView {
     const skyline = show && scale >= SKYLINE_ZOOM && !this.low;
     const vb = skyline ? this.viewport.getVisibleBounds() : null, pad = vb ? Math.max(vb.width, vb.height) * 0.3 : 0, pan = this.steady(pad) * 0.6;
     const seen = vb ? (cell: number) => { const x = ((cell % W) + 0.5) * CELL, y = (Math.floor(cell / W) + 0.5) * CELL; return x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad; } : undefined;
-    const trip = s.voyage?.path && s.cities ? `${s.voyage.path.join('.')}.${s.voyage.to ?? ''}.${voyagePart(s)}.${s.voyage.card ?? ''}` : '';
-    const key = show || dep || trip || s.road || s.beach || s.polar ? `${trip}|${s.polar ? `${s.polar.phase}${s.polar.pick ?? ''}${s.polar.at}.${s.polar.foeAt}` : ''}|${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${this.zoom}|${mapUi}|${this.townMark(s, vb ? `${Math.round(vb.x / pan)}.${Math.round(vb.y / pan)}` : '', seen)}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${this.mode}|${s.player}|${skyline ? this.hurtKey(s) : ''}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
+    const trip = s.voyage?.path && s.cities ? `${s.voyage.path.join('.')}.${s.voyage.to ?? ''}.${voyagePart(s, s.voyage)}.${s.voyage.card ?? ''}` : '', hunt = s.thief?.path && s.cities ? `${s.thief.path.join('.')}.${s.thief.to ?? ''}.${voyagePart(s, s.thief)}.${s.thief.card ?? ''}.${s.thief.opts?.join()}` : '';
+    const key = show || dep || trip || hunt || s.road || s.beach || s.polar ? `${trip}|${hunt}|${s.polar ? `${s.polar.phase}${s.polar.pick ?? ''}${s.polar.at}.${s.polar.foeAt}` : ''}|${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${this.zoom}|${mapUi}|${this.townMark(s, vb ? `${Math.round(vb.x / pan)}.${Math.round(vb.y / pan)}` : '', seen)}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${this.mode}|${s.player}|${skyline ? this.hurtKey(s) : ''}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
     if (key !== this.cityKey && this.slot(this.cityAt, 400, !key || this.cityKey.length < 2)) {
       this.cityKey = key; this.cityAt = performance.now();
       const g = this.cityG, u = mapUi / scale;
@@ -961,7 +981,8 @@ export class MapView {
       }
       if (s.polar && s.polar.phase !== 'offer') drawPolar(g, s, u);
       if (s.road) drawRoute(g, s, u);
-      if (trip) drawVoyage(g, s, u);
+      if (trip) drawVoyage(g, s, u, s.voyage!);
+      if (hunt) { if (s.thief!.card === 'trail') drawHides(g, s, u); drawVoyage(g, s, u, s.thief!, true); }
       if (s.beach) drawBeaches(g, s, u);
       if (show || dep) for (const w of s.walls ?? []) if (vb && skyline) drawWorks(g, s, w, CELL, (x, y) => x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad); else drawWall(g, s, w, u);
       if (show || dep) for (const b of s.bases ?? []) {

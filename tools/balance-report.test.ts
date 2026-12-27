@@ -6,7 +6,7 @@ import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, tick } from '../src/sim';
 
 const log = (m: string) => console.log(m);
-const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')));
+const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')), JSON.parse(fs.readFileSync('public/data/modern-extras.json', 'utf8')));
 const tagId = (s: any, t: string) => {
   const i = s.countries.findIndex((c: any) => c.tag === t);
   if (i < 0) throw new Error(`Unbekanntes Länderkürzel ${t}`); // Natural-Earth-Kürzel, z. B. US1, CH1, FR1

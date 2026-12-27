@@ -5,7 +5,7 @@ import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, tick } from '../src/sim';
 
 it('GB gegen Irland', () => {
-  const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')));
+  const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')), JSON.parse(fs.readFileSync('public/data/modern-extras.json', 'utf8')));
   const s = createGame(scn, 4, { aiAggression: 0 });
   const gb = s.countries.findIndex((c) => c.tag === 'GB1'), ie = s.countries.findIndex((c) => c.tag === 'FR1');
   s.player = gb;
