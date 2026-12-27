@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, tick } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
-import { ADV_GAPS, ASK_GAPS, adventure, festive, quiet, WAR_BACK, WAR_EASE, WAR_PACE, WAR_TALES } from '../src/sim/pace';
+import { ADV_GAPS, ASK_GAPS, adventure, festive, quiet, weighty, WAR_BACK, WAR_EASE, WAR_PACE, WAR_TALES } from '../src/sim/pace';
 
 const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
 it('Forderungen, Machtproben, Affären und Entscheidungen halten Abstand zueinander', () => {
@@ -71,4 +71,16 @@ it('Eine andere Frage im Weg macht nicht alle Abenteuer auf einmal frei, und Fes
   const ids = Array.from({ length: 60 }, (_, i) => `x${i}`), open = (): number => ids.filter((id) => adventure(s, id)).length; s.day = 100 + ADV_GAPS[1] + 25; delete s.asked;
   const all = open(); s.asked = s.day - ASK_GAPS[1] * 0.7; const held = open(); expect(held).toBeGreaterThan(5); expect(held).toBeLessThan(all / 2); expect(all).toBeGreaterThan(50);
   let n = 0; for (let k = 0; k < 200; k++) { s.relSeed = k * 991; if (festive(s, 'egg')) n++; } expect(n).toBeGreaterThan(70); expect(n).toBeLessThan(130); delete s.relSeed; expect(festive(s, 'egg')).toBe(true);
+});
+
+it('Große Entscheidungen kommen auch dann, wenn dauernd kleine Abenteuer dazwischenfunken', () => {
+  const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 6), p = (s.player = s.countries.findIndex((c) => c.tag === 'NZL' || c.tag === 'NZ1'));
+  let n = 0; const YEARS = 3;
+  while (s.day < YEARS * 365) { tick(s); if (s.events.some((e) => e.type === 'dilemma')) n++; if (s.dilemma) applyCommand(s, p, { t: 'dilemma', opt: 1 }); }
+  expect(n).toBeGreaterThanOrEqual(6); // vorher 0,7 im Jahr, jetzt gut drei
+}, 60000);
+it('Eine große Frage wartet nur halb so lange, hält aber Abstand zur letzten großen', () => {
+  const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 3); s.day = 100; s.asked = 88;
+  expect(quiet(s)).toBe(false); expect(weighty(s)).toBe(true);
+  s.bigAsk = 88; expect(weighty(s)).toBe(false); s.bigAsk = 80; expect(weighty(s)).toBe(true); s.asked = 95; expect(weighty(s)).toBe(false);
 });

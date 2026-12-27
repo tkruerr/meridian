@@ -84,6 +84,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
 }
 /** Wurde der Spieler heute etwas gefragt? Läuft mehrmals am Tag, damit auch Fragen vom selben Tag zählen. */
 export function paceStep(s: GameState): void {
+  if (s.player >= 0 && s.bigAsk !== s.day && s.events.some((e) => big(e) && asks(e, s.player, s))) s.bigAsk = s.day;
   if (s.player < 0 || s.asked === s.day || !s.events.some((e) => asks(e, s.player, s))) return;
   if (s.asked === undefined) delete s.askedWas; else s.askedWas = s.asked;
   s.asked = s.day;
@@ -95,6 +96,21 @@ export function forgetAsk(s: GameState, done: readonly GameEvent['type'][]): voi
 }
 /** Ist seit der letzten Frage genug Zeit vergangen? */
 export const quiet = (s: GameState): boolean => s.asked === undefined || s.day - s.asked >= ASK_GAPS[rate(s)];
+/** Große Entscheidungen mit Folgen haben Vorfahrt: Sie warten nur halb so lange wie alles andere, sonst käme ihnen jedes Mal ein kleines Abenteuer zuvor. Untereinander halten sie den vollen Abstand. */
+export const BIG_SHARE = 0.5;
+export const weighty = (s: GameState): boolean => (s.asked === undefined || s.day - s.asked >= ASK_GAPS[rate(s)] * BIG_SHARE) && (s.bigAsk === undefined || s.day - s.bigAsk >= ASK_GAPS[rate(s)]);
+const big = (e: GameEvent): boolean => {
+  switch (e.type) {
+    case 'dilemma': return true;
+    case 'demand': return e.how === 'new';
+    case 'showdown': case 'giant': case 'cabal': case 'feud': case 'coup': return e.how === 'start';
+    case 'cabinet': return e.how === 'affair';
+    case 'hearts': return e.how === 'protest' || e.how === 'vote';
+    case 'stray': return e.how === 'start' || e.how === 'again';
+    case 'squeeze': return e.how === 'hit' || e.how === 'leak';
+    default: return false;
+  }
+};
 export const idle = (s: GameState): boolean => s.day - (s.asked ?? 0) >= ASK_IDLES[rate(s)];
 /** Kleine Abenteuer (Elfmeterschießen, Waldbrand, Maulwurf …) haben ihren eigenen Takt: Sonst kämen ihnen Entscheidungen immer zuvor. */
 export const ADV_GAPS = [110, 50, 32] as const, ADV_AGAIN = 45;

@@ -37,7 +37,7 @@ import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { sagaLines } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_SCENES, SUSPECTS, startSaga } from '../src/sim/saga';
 import type { WinCtx } from '../src/ui/windows';
-import { LAGE } from '../src/sim/dilemma-lage';
+import { LAGE, NOT_LAGE } from '../src/sim/dilemma-lage';
 import { MORE_DILEMMAS } from '../src/sim/dilemma-more';
 import { plotDoubter } from '../src/sim/plot';
 import { DILEMMA_KINDS } from '../src/sim/dilemma';
@@ -256,7 +256,7 @@ it('Gefangener General: jede Antwort zeigt, was aus ihm wird', () => {
   }
 });
 it('Entscheidungen im Kabinett: jede Art, jede Antwort, mit Bild und Schluss', () => {
-  const kinds = [...DILEMMA_KINDS, ...MORE_DILEMMAS.map((d) => d.kind), ...LAGE.map((d) => d.kind)];
+  const kinds = [...DILEMMA_KINDS, ...MORE_DILEMMAS.map((d) => d.kind), ...LAGE.map((d) => d.kind), ...NOT_LAGE.map((d) => d.kind)];
   const { s, p, foe, o } = set(); // ein Spiel für alle Fälle: Das Anlegen dauert länger als die Szenen selbst
   let rows = 0;
   for (const kind of kinds) for (const k of [0, 1, 2]) {
