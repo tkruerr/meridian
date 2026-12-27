@@ -4,7 +4,7 @@
 
 import { addRelation, relation } from './diplomacy';
 import type { Fx } from './mods';
-import { quiet } from './pace';
+import { dire, quiet } from './pace';
 import { addStab } from './realm';
 import { atWar } from './state';
 import type { FiniJob, FiniTrait, GameState } from './types';
@@ -90,7 +90,7 @@ export function finiStep(s: GameState): void {
   const f = s.fini;
   if (f.job || !here(s)) return;
   if (f.card) { if (s.day >= f.until!) meetFini(s, f.card === 'meet' ? 'no' : f.card === 'job' ? finiAdvice(s) as FiniJob : finiOrder(s)[0]); return; }
-  if (s.day < f.next || (s.day < f.next + FINI_PATIENCE && !quiet(s))) return;
+  if (s.day < f.next || dire(s) || (s.day < f.next + FINI_PATIENCE && !quiet(s))) return;
   const k = FINI_PLAN[f.step];
   f.card = !f.met ? 'meet' : k === 'l' ? 'lesson' : k === 'q' ? 'quest' : 'job';
   if (f.card === 'meet') f.met = true;
