@@ -1835,7 +1835,8 @@ function nextIdleArmy() {
 /** Der Marschbefehl geht nicht: Der Grund steht dort, wo geklickt wurde, und bleibt kurz stehen. */
 function noWay(cell: number, sx: number, sy: number) {
   const o = s.owner[cell], shut = o !== 0xffff && o !== s.player && !atWar(s, s.player, o) && !hasAccess(s, s.player, o), far = !shut && o !== 0xffff && o !== s.player ? shutOff(s, o) : null;
-  tip.innerHTML = `<div><b>${esc(t(shut ? 'mvx_shut' : 'mvx_way'))}</b></div><div>${esc(shut ? t(hasTruce(s, s.player, o) ? 'mvx_truce' : 'mvx_shut_s', { c: name(o) }) : far ? shutText(far) : t('mvx_way_s'))}</div>`;
+  if (allFleet(s.armies.filter((a) => selected.has(a.id)))) tip.innerHTML = `<div><b>${esc(t('mvx_sea'))}</b></div><div>${esc(t('mvx_sea_s'))}</div>`;
+  else tip.innerHTML = `<div><b>${esc(t(shut ? 'mvx_shut' : 'mvx_way'))}</b></div><div>${esc(shut ? t(hasTruce(s, s.player, o) ? 'mvx_truce' : 'mvx_shut_s', { c: name(o) }) : far ? shutText(far) : t('mvx_way_s'))}</div>`;
   hoverKey = '';
   noWayAt = [sx, sy];
   placeTip(sx, matchMedia('(pointer:coarse)').matches ? Math.max(sy - 110, 60) : sy);
@@ -1880,7 +1881,7 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
       const stack = s.armies.filter((x) => x.cell === a.cell && x.owner === a.owner && x.next === a.next);
       const men = stack.reduce((v, x) => v + x.strength, 0);
       const morale = stack.reduce((v, x) => v + x.morale * x.strength, 0) / Math.max(1, men);
-      lines.push(`<b>${esc(stack.length > 1 ? t('tipArmies', { n: stack.length, name: name(a.owner) }) : t('tipArmy', { name: name(a.owner) }))}</b>`, esc(t('tipArmyInfo', { men: fmt(men), morale: Math.round(morale * 100) })));
+      lines.push(`<b>${esc(stack.length > 1 ? t(allFleet(stack) ? 'tipFleets' : 'tipArmies', { n: stack.length, name: name(a.owner) }) : t(allFleet(stack) ? 'tipFleet' : 'tipArmy', { name: name(a.owner) }))}</b>`, esc(t(allFleet(stack) ? 'tipFleetInfo' : 'tipArmyInfo', { men: fmt(men), morale: Math.round(morale * 100) })));
       if (a.retreating) lines.push(esc(t('tipRetreat')));
       else if (a.battle) lines.push(`<span class="bad">${esc(t('tipBattle'))}</span>`);
       else if (a.siege) {
@@ -1917,7 +1918,7 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
     // Mit gewählten Armeen: Was macht ein Rechtsklick hier?
     if (selected.size && started && p >= 0 && o !== 0xffff && !touchUI()) {
       const foe = atWar(s, p, o), shut = o !== p && !foe && !hasAccess(s, p, o);
-      lines.push(`<span class="${foe ? 'bad' : shut ? 'dim' : 'good'}">${esc(t(foe ? 'mvx_hit' : shut ? 'mvx_no' : 'mvx_go'))}</span>`);
+      lines.push(`<span class="${foe ? 'bad' : shut ? 'dim' : 'good'}">${esc(t(allFleet(s.armies.filter((a) => selected.has(a.id))) ? 'mvx_sea' : foe ? 'mvx_hit' : shut ? 'mvx_no' : 'mvx_go'))}</span>`);
     }
     if (herd) lines.push(`<b>${esc(t('zoo_' + herd))}</b>`, `<span class="hint">${esc(t(`zoo_${herd}_s`))}</span>`);
     if (army < 0 && o !== 0xffff && view.mode === 'stability') lines.push(`${esc(t('stab'))}: ${Math.round(s.countries[o].stab ?? 60)}`);
@@ -2927,13 +2928,15 @@ function kindButtons(p: number): string {
   }).join('');
 }
 
+const allFleet = (list: GameState['armies']): boolean => list.length > 0 && list.every((a) => a.kind === 'fleet');
+const selWord = (list: GameState['armies']): string => (allFleet(list) ? (list.length === 1 ? 'selFleet1' : 'selFleets') : list.length === 1 ? 'selArmy1' : 'selArmies');
 /** Ausgewählte Truppen nach Gattung im Bild, mit Stärke und Moral; darunter laufende Gefechte. */
 function troopStrip(list: GameState['armies']): string {
   const meter = (v: number, cls: string, tip: string) => `<span class="bar ${cls}" title="${esc(tip)}"><i style="width:${Math.round(Math.max(0, Math.min(1, v)) * 100)}%"></i></span>`;
   const kinds = (['inf', 'mtn', 'art', 'tank', 'fleet'] as const).map((k) => ({ k, a: list.filter((x) => (x.kind ?? 'inf') === k) })).filter((x) => x.a.length);
   const rows = kinds.map(({ k, a }) => {
     const men = a.reduce((x, y) => x + y.strength, 0), mor = a.reduce((x, y) => x + y.morale * y.strength, 0) / Math.max(1, men);
-    return `<li>${artHtml(k)}<span class="grow"><b>${a.length > 1 ? `${a.length} × ` : ''}${esc(t('u_' + k))}</b><small>${kinds.length > 1 ? esc(fmt(men)) : esc(t('trMen', { n: fmt(men) }))}${kinds.length > 1 ? '' : `, ${esc(t('trMorale', { n: Math.round(mor * 100) }))}`}</small>${meter(mor, mor >= 0.6 ? 'ok' : mor >= 0.3 ? '' : 'low', t('trMorale', { n: Math.round(mor * 100) }))}</span></li>`;
+    return `<li>${artHtml(k)}<span class="grow"><b>${a.length > 1 ? `${a.length} × ` : ''}${esc(t('u_' + k))}</b><small>${kinds.length > 1 ? esc(fmt(men)) : esc(t(k === 'fleet' ? 'trCrew' : 'trMen', { n: fmt(men) }))}${kinds.length > 1 ? '' : `, ${esc(t('trMorale', { n: Math.round(mor * 100) }))}`}</small>${meter(mor, mor >= 0.6 ? 'ok' : mor >= 0.3 ? '' : 'low', t('trMorale', { n: Math.round(mor * 100) }))}</span></li>`;
   }).join('');
   // Gegner in Reichweite der kämpfenden Armeen, je Land zusammengefasst
   const near = (a: number, b: number) => { const dx = Math.abs((a % s.W) - (b % s.W)); return Math.min(dx, s.W - dx) <= 1 && Math.abs(Math.floor(a / s.W) - Math.floor(b / s.W)) <= 1; };
@@ -3070,13 +3073,13 @@ function sidePanel(): string {
   const p = s.player;
   const out: string[] = [];
   if (gameOver) return '';
-  if (view.selectedCountry < 0 && sideMin[selected.size ? 'army' : 'sit']) return `<button class="sidemin" data-a="sideMin" aria-pressed="true" title="${esc(t('panelShow'))}">${icon('Plus')}</button><h2>${esc(selected.size ? t(selected.size === 1 ? 'selArmy1' : 'selArmies', { n: selected.size }) : t('situation'))}</h2>`;
+  if (view.selectedCountry < 0 && sideMin[selected.size ? 'army' : 'sit']) return `<button class="sidemin" data-a="sideMin" aria-pressed="true" title="${esc(t('panelShow'))}">${icon('Plus')}</button><h2>${esc(selected.size ? t(selWord(s.armies.filter((a) => selected.has(a.id))), { n: selected.size }) : t('situation'))}</h2>`;
   out.push(`<button class="sidemin" data-a="sideMin" aria-pressed="false" title="${esc(t(view.selectedCountry >= 0 ? 'panelClose' : 'panelHide'))}">${icon('X')}</button>`);
   const list = s.armies.filter((a) => selected.has(a.id));
   if (list.length && p >= 0) {
     const men = list.reduce((x, a) => x + a.strength, 0), extra = s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : '';
-    out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t('trMen', { n: fmt(men) }))}<small>${esc(t(list.length === 1 ? 'selArmy1' : 'selArmies', { n: list.length }))}</small></span></h2><p class="hint">${esc(t(touchUI() ? 'armyHintT' : 'armyHint'))}</p>${troopStrip(list)}${oddsHtml(list)}
-      <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t('autoHint'))}">${icon('Swords')}${esc(t('auto'))}</button>${restButton(winCtx(), list)}</div>
+    out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t(allFleet(list) ? 'trCrew' : 'trMen', { n: fmt(men) }))}<small>${esc(t(selWord(list), { n: list.length }))}</small></span></h2><p class="hint">${esc(t((allFleet(list) ? 'fleetHint' : 'armyHint') + (touchUI() ? 'T' : '')))}</p>${troopStrip(list)}${oddsHtml(list)}
+      <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t(allFleet(list) ? 'autoFleetHint' : 'autoHint'))}">${icon(allFleet(list) ? 'Ship' : 'Swords')}${esc(t(allFleet(list) ? 'autoFleet' : 'auto'))}</button>${restButton(winCtx(), list)}</div>
       <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? `disabled data-why="${esc(t('why_merge'))}"` : ''} title="${esc(t('tip_' + a))}">${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${focusRow(list)}${list.every((a) => a.kind === 'fleet') || enemiesOf(s, p).length ? frontPanel(winCtx(), list) + extra : extra + frontPanel(winCtx(), list)}`);
   }
   const c = view.selectedCountry;
