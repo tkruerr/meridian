@@ -17,21 +17,20 @@ const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'u
 const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 3); s.player = s.countries.findIndex((c) => c.tag === 'DEU');
 const o: Studio = { s: () => s, name: (c) => s.countries[c].tag, run: () => { throw new Error('darf die echte Partie nicht anfassen'); }, fmt: (v) => String(Math.round(v)), date: () => '1.1.', warScene: () => 'land' };
 const end = (b: Beat) => /^[★☆]{3}$/.test(b.title ?? '');
-it('Jedes Abenteuer läuft bis zu den Sternen, im Frieden wie im Krieg, und ändert nichts', () => {
-  for (const war of [false, true]) {
-    if (war) declareWar(s, s.player, s.stats[s.player].neighbors[0]);
-    const was = saveGame(s);
-    for (const id of DRILL_IDS) for (const seed of [1, 77, 4242]) {
-      const f = practiceFilm(o, id, () => seed); let b = f.next(), n = 0, asked = 0, rounds = 0;
-      while (b && n++ < 160) {
-        if (end(b)) { rounds++; b.picks![rounds > 1 ? 1 : 0].go(); }
-        else if (b.picks) { asked++; const free = b.picks.filter((x) => !x.off && x.icon !== 'RefreshCw'); free[(seed + asked) % 3 === 0 && asked > 1 ? free.length - 1 : 0].go(); }
-        b = f.next();
-      }
-      expect(b, id).toBeNull(); expect(asked, id).toBeGreaterThan(0); expect(rounds, `${id} ${seed}`).toBe(2); expect(stars(id)).toBeGreaterThanOrEqual(0);
+// Frieden und Krieg getrennt, damit jeder Durchgang auch auf langsamen Rechnern in der Zeit bleibt
+it.each([['im Frieden', false], ['im Krieg', true]] as const)('Jedes Abenteuer läuft %s bis zu den Sternen und ändert nichts', (_, war) => {
+  if (war) declareWar(s, s.player, s.stats[s.player].neighbors[0]);
+  const was = saveGame(s);
+  for (const id of DRILL_IDS) for (const seed of [1, 77, 4242]) {
+    const f = practiceFilm(o, id, () => seed); let b = f.next(), n = 0, asked = 0, rounds = 0;
+    while (b && n++ < 160) {
+      if (end(b)) { rounds++; b.picks![rounds > 1 ? 1 : 0].go(); }
+      else if (b.picks) { asked++; const free = b.picks.filter((x) => !x.off && x.icon !== 'RefreshCw'); free[(seed + asked) % 3 === 0 && asked > 1 ? free.length - 1 : 0].go(); }
+      b = f.next();
     }
-    expect(saveGame(s)).toBe(was);
+    expect(b, id).toBeNull(); expect(asked, id).toBeGreaterThan(0); expect(rounds, `${id} ${seed}`).toBe(2); expect(stars(id)).toBeGreaterThanOrEqual(0);
   }
+  expect(saveGame(s)).toBe(was);
 });
 it('Runde: fünf verschiedene Abenteuer, Ergebnis und Bestleistung, Aufhören zählt nicht', () => {
   const all = new Set<string>(); for (let i = 0; i < 200; i++) { const l = tourIds(i * 977); expect(new Set(l).size).toBe(TOUR_LEN); expect(tourIds(i * 977)).toEqual(l); l.forEach((x) => all.add(x)); } expect(all.size).toBe(DRILL_IDS.length);

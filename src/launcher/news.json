@@ -1,5 +1,57 @@
 [
   {
+    "id": "2026-12-27-seifenblase",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Matratzen vor der Bank",
+      "en": "Mattresses outside the bank"
+    },
+    "text": {
+      "de": "Der Wettlauf ums Weltwunder, das Werben um eine Region, das Börsenfieber, die eroberte Stadt und die murrenden Offiziere haben jetzt eigene Szenen. Bei jeder Antwort siehst du vorher auf einem Bild, was du vorhast.",
+      "en": "The race for a wonder, the courting of a region, the stock market fever, the captured city and the grumbling officers now have scenes of their own. A picture shows you what each answer means before you choose."
+    }
+  },
+  {
+    "id": "2026-12-27-krisenbilder",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Krisen zum Mitspielen",
+      "en": "Crises you can play"
+    },
+    "text": {
+      "de": "Acht weitere Karten werden zur Szene: die Stadt in Gefahr, die leere Kasse, zu wenige Soldaten, der Zweifler im Bündnis, der streitsüchtige Nachbar, die umworbene Region, fremdes Gold und der Winter an der Front. Der Bäcker verteidigt die Stadt mit dem Besen, und die Armee bekommt Bommelmützen.",
+      "en": "Eight more cards become scenes: the city in danger, the empty treasury, too few soldiers, the doubter in the alliance, the quarrelsome neighbour, the courted region, foreign gold and winter at the front. The baker defends the city with a broom, and the army gets bobble hats."
+    }
+  },
+  {
+    "id": "2026-12-27-kellertreffen",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Geheimtreffen im Keller",
+      "en": "Secret meeting in the cellar"
+    },
+    "text": {
+      "de": "Fünf große Entscheidungen spielst du jetzt als Szene: die Durchfahrt an der Meerenge, die Schlange vor dem Palast, das zerfallende Großreich, den Abrüstungsvertrag und die Verschwörung um Mitternacht. Jede Antwort hat ihr eigenes Bild, vom Mauthäuschen über den rosa Eispanzer bis zur Brieftaube.",
+      "en": "Five big decisions can now be played as scenes: passage through the strait, the queue outside the palace, the crumbling empire, the disarmament treaty and the midnight conspiracy. Every answer has a picture of its own, from the toll booth to the pink ice cream tank and the carrier pigeon."
+    }
+  },
+  {
+    "id": "2026-12-27-drachenarena",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Dein Drache lebt",
+      "en": "Your dragon comes alive"
+    },
+    "text": {
+      "de": "Vom wackelnden Ei im Heu bis zum großen Tag erlebst du deinen Drachen jetzt in Szenen. An seinen Streichen erkennst du, worauf er Appetit hat. Und das Drachenduell findet in einer Arena mit Publikum statt: Du siehst, wie der Gegner Luft holt oder mit den Füßen scharrt, wählst deinen Zug und schaust zu, wie die beiden spucken, rempeln und Loopings drehen.",
+      "en": "From the wobbling egg in the hay to the big day, you now experience your dragon in scenes. His pranks tell you what he would like to eat. And the dragon duel takes place in an arena with a crowd: you see the opponent take a deep breath or scrape its feet, choose your move and watch the two spit, barge and loop the loop."
+    }
+  },
+  {
     "id": "2026-12-27-runder-tisch",
     "date": "2026-12-27",
     "image": "city",
@@ -2129,6 +2181,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-ideenkarten",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Emils Ideenkiste: Karten für den Frieden",
+      "en": "A box of ideas: cards for peacetime"
+    },
+    "text": {
+      "de": "Im Frieden hast du jetzt immer etwas auf der Hand! Eis für alle, Kran-Ballett oder ein Riesen-Sparschwein: Spiel deine Ideenkarten aus, wann du willst. Es gibt drei Farben. Wer gleiche Farben hintereinander legt, baut eine Serie auf, und jede Karte wirkt stärker. Neue Karten gibt es fürs Bauen, Forschen und gehaltene Versprechen.",
+      "en": "In peacetime you now always have something in your hand! Ice cream for all, crane ballet or a giant piggy bank: play your idea cards whenever you like. There are three colours. Play the same colour in a row to build a streak, and every card gets stronger. New cards come from building, research and kept promises."
     }
   },
   {

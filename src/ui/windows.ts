@@ -9,6 +9,7 @@ import { mailOpen, labOffer, treeDone } from '../sim';
 import { tinkerHtml } from './tinker';
 import { houseHtml } from './house';
 import { dragonHtml } from './dragon';
+import { ideasFull, ideasHtml } from './ideas';
 import { labHtml } from './lab';
 import { electionHtml } from './election';
 import { firmHtml } from './firm';
@@ -431,7 +432,7 @@ function missions(c: WinCtx): Paged {
   }).join('');
   const aims = `${finaleHtml(c)}${ambitionHtml(c)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3>${list ? `<ul class="rows">${list}</ul>` : `<div class="now pic">${artHtml('warplan')}<b>${esc(t('miSoon'))}</b><span class="hint">${esc(t('miSoonText'))}</span></div>`}${eraHtml(c, fxText)}`; // laufende Aufträge vor der Epoche: Hier gibt es gleich etwas zu tun
   const medals = `${findBook(c)}<h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3>${near.length ? `<h4 class="achhead"><span>${esc(t('achNear'))}</span></h4><ul class="ach">${near.map(card).join('')}</ul>` : ''}${ach}${hint(c, t('achHint'))}`;
-  return { top: '', pages: { saga: sagaHtml(c, (id) => WINDOWS.indexOf(id as WindowId)), aims, path: nationHtml(c), play: practiceHtml(c), medals } };
+  return { top: '', pages: { saga: sagaHtml(c, (id) => WINDOWS.indexOf(id as WindowId)), aims, ideas: s.cities ? ideasHtml(c, true) : '', path: nationHtml(c), play: practiceHtml(c), medals } };
 }
 
 const BODY: Record<WindowId, (c: WinCtx) => string | Paged> = { research, cities, trade, state, military, spy, council, wonders, missions };
@@ -468,7 +469,7 @@ export function windowAlert(id: WindowId, s: GameState): boolean {
     case 'trade': return shortages(s, p).length > 0;
     case 'state': return (k.stab ?? 60) < 40 || (!!s.factions?.demand && !s.factions.demand.yes);
     case 'council': return (!!s.council && !s.council.vote) || mailOpen(s).length > 0;
-    case 'missions': return !s.ambition && !!s.ambitionOffer?.length;
+    case 'missions': return (!s.ambition && !!s.ambitionOffer?.length) || ideasFull({ s });
     default: return false;
   }
 }

@@ -38,6 +38,7 @@ import { voyageAdvice, voyageOpen } from './voyage';
 import { thiefAdvice, thiefOpen } from './thief';
 import { gazetteAdvice, gazetteOpen } from './gazette';
 import { trickAdvice } from './tricks';
+import { ideaAdvice } from './ideas';
 import { baronAdvice, baronOpen } from './baron';
 import { joustAdvice, joustOpen } from './joust';
 import { dragonAdvice, dragonOpen } from './dragon';
@@ -92,6 +93,8 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
       const x = s.space!, go = (act: 'go' | 'test' | 'launch' | 'mourn') => when(has(s, spaceCost(s, act)), act, { t: 'space', act });
       yield ['space', x.phase === 'wreck' ? go('mourn') : x.phase === 'pad' ? [...(launchRisk(s) > DEPUTY_RISK && x.tests < 3 ? go('test') : []), ['launch', { t: 'space', act: 'launch' }]] : [...go('go'), ...when(!x.shut, '', { t: 'space', act: 'shut' })]];
     }
+    const idea = ideaAdvice(s);
+    if (idea) yield ['idea', [['done', { t: 'idea', id: idea }]]];
     if (raceRival(s) >= 0) yield ['race', [...when(has(s, pushCost(s, s.player)), 'push', { t: 'race', act: 'push' }), ['none', { t: 'race', act: 'none' }]]];
     if (openingDue(s)) yield ['opening', [['people', { t: 'opening', id: 'people' }]]];
   } else if (area === 'home') {
