@@ -6,11 +6,12 @@
 <title>Meridian</title>
 <meta name="claude:search" content="Echtzeit-Weltstrategiespiel im Browser auf einer Weltkarte mit 199 Ländern. Man wählt ein Land, stellt Armeen auf, erklärt Kriege, erobert Gebiet und schließt Frieden, während Bots die übrigen Länder steuern. Minimalistische flache Karte in gedeckten Farben auf dunklem Meer.">
 <link rel="icon" href="./logo/meridian-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/ui/marcellus.css">
 <link rel="stylesheet" href="/src/ui/style.css">
 </head>
 <body>
 <div id="map"></div>
-<div id="ui"><p id="loading">Lade Welt …</p></div>
+<div id="ui"><div class="splash"><svg viewBox="-112 -128 224 240" aria-hidden="true"><defs><radialGradient id="sg" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#f7e9c4"/><stop offset=".6" stop-color="#d9b983"/><stop offset="1" stop-color="#6b5a5c"/></radialGradient><linearGradient id="sf" x2="0" y2="1"><stop offset=".45" stop-color="#fff"/><stop offset=".92" stop-color="#000"/></linearGradient><mask id="sm" maskUnits="userSpaceOnUse" x="-112" y="-128" width="224" height="240"><path fill="url(#sf)" d="M-112-128h224v240h-224z"/></mask></defs><g mask="url(#sm)"><circle r="100" fill="url(#sg)"/><g fill="none" stroke="#5a4a44" stroke-opacity=".5"><path d="M-71 -70H71"/><path d="M-93 -36H93"/><path d="M-100 0H100"/><path d="M-93 36H93"/><ellipse class="lon" style="animation-delay:-0s" rx="100" ry="100"/><ellipse class="lon" style="animation-delay:-2s" rx="100" ry="100"/><ellipse class="lon" style="animation-delay:-4s" rx="100" ry="100"/><ellipse class="lon" style="animation-delay:-6s" rx="100" ry="100"/></g><circle r="106" fill="none" stroke="#f0dcae" stroke-width="1.4"/></g><path d="M0-118V60" stroke="#e6b93f" stroke-width="2.6"/><circle cy="-119" r="4.6" fill="#e6b93f"/></svg><h1>Meridian</h1><p id="loading">Lade Welt …</p></div></div>
 <script>try { if (!(localStorage.getItem('meridian.lang') || navigator.language).startsWith('de')) { document.documentElement.lang = 'en'; document.getElementById('loading').textContent = 'Loading world …'; } } catch { /* bleibt deutsch */ }</script>
 <script type="module" src="/src/main.ts"></script>
 </body>

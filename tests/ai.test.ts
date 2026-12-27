@@ -290,14 +290,14 @@ describe('Bots', () => {
   it('kündigen nach Jahren Bündnisse ohne Zweck, danach herrscht Waffenstillstand', () => {
     const s = createGame(scenario(), 5, { aiAggression: 0 }), n = s.countries.length, a = s.countries.findIndex((c) => c.tag === 'BGR');
     const b = (s.player = s.countries.find((c) => c.id !== a && Math.abs(relBaseline(s, a, c.id)) < 5 && !s.stats[a].neighbors.includes(c.id))!.id);
-    s.alliances = [{ a, b, since: 0 }]; s.leagues = []; s.guarantees = [];
+    s.alliances = [{ a, b, since: -700 }]; s.leagues = []; s.guarantees = []; // schon 700 Tage alt, das spart Rechenzeit
     s.relations[a * n + b] = s.relations[b * n + a] = 50;
     s.countries[a].aggression = 1; // kündigt am ehesten, damit der Test nicht vom Würfelglück abhängt
     for (const c of s.countries) c.nextCourt = 1e9; // hier geht es ums Kündigen, nicht ums Abwerben
     const on = () => s.alliances.some((x) => x.a === a && x.b === b);
     // Wer in einem Staatenbund ist, kündigt nicht; ob das Land einem beitritt, hängt vom Lauf der übrigen Welt ab
     const step = () => { tick(s); s.leagues = s.leagues!.filter((l) => !l.members.includes(a)); };
-    for (let d = 0; d < 1000; d++) step();
+    for (let d = 0; d < 300; d++) step();
     expect(on()).toBe(true); // junge Bündnisse bleiben
     for (let d = 0; d < 1500 && on(); d++) step();
     expect(on()).toBe(false);
