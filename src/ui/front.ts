@@ -19,7 +19,10 @@ function opButton(c: WinCtx, op: OpId, ids: number[], target = -1): string {
   const n = opArmies(c.s, c.s.player, op, ids, target).length;
   return btn(c, `${artHtml(OP_ART[op])}<b>${c.esc(t('o_' + op))}</b><small>${c.icon('Star')}${OPS[op].cost}</small>`, { t: 'op', op, ids, target }, why ? t(why === 'none' ? 'on_' + op : 'ob_' + why, { n: OPS[op].cost }) : '', t('od_' + op) + (n ? ' · ' + t('oCount', { n }) : ''));
 }
-const cpLine = (c: WinCtx) => `<p class="hint" title="${c.esc(t('cpHint'))}">${c.icon('Star')} ${c.esc(t('cp', { n: Math.floor(cpOf(c.s, c.s.player)), max: CP_MAX, v: cpRate(c.s, c.s.player).toFixed(1).replace('.', c.lang === 'de' ? ',' : '.') }))}${touchUI() ? `<br>${c.esc(t('holdHint'))}` : ''}</p>`;
+const cpLine = (c: WinCtx) => {
+  const n = Math.floor(cpOf(c.s, c.s.player)), v = cpRate(c.s, c.s.player).toFixed(1).replace('.', c.lang === 'de' ? ',' : '.');
+  return `<div class="cp" title="${c.esc(t('cpHint'))}"><span>${c.icon('Star')} ${c.esc(t('cp', { n, max: CP_MAX, v }))}</span><i><u style="width:${Math.min(100, (n / CP_MAX) * 100)}%"></u></i>${touchUI() ? `<small>${c.esc(t('holdHint'))}</small>` : ''}</div>`;
+};
 
 /** Haltung, Zustand und Operationen der gewählten Armeen. */
 export function frontPanel(c: WinCtx, list: Army[]): string {
@@ -33,7 +36,7 @@ export function frontPanel(c: WinCtx, list: Army[]): string {
   const stance = `<h3>${esc(t('stance'))}</h3><div class="row acts four">${(['', ...STANCE_IDS] as const).map((x) => btn(c, `${c.icon(STANCE_ICON[x])}<span>${esc(t('s_' + (x || 'normal')))}</span>`, { t: 'stance', ids, stance: x }, '', t('sd_' + (x || 'normal')), land.every((a) => (a.stance ?? '') === x))).join('')}</div>${cur === undefined ? '' : `<p class="hint">${esc(t('sd_' + (cur || 'normal')))}</p>`}`;
   const state = land.length === 1 ? armyState(c, land[0], false) : land.filter((a) => a.cut).length ? [`<span class="bad">${esc(t('cutMany', { n: land.filter((a) => a.cut).length }))}</span>`] : [];
   const ops = enemiesOf(s, s.player).length ? cpLine(c) + `<div class="raise ops">${OP_IDS.filter((o) => !OPS[o].target).map((o) => opButton(c, o, ids)).join('')}</div>` : '';
-  return `${sea.length ? seaPanel(c, sea) : ''}${stance}${state.length ? `<p class="hint">${state.join(' · ')}</p>` : ''}${ops}`;
+  return `${sea.length ? seaPanel(c, sea) : ''}${stance}${state.length ? `<div class="armynow">${state.map((x) => `<span>${x}</span>`).join('')}</div>` : ''}${ops}`;
 }
 
 /** Auftrag der gewählten Flotten und was sie gerade bewirken. */
