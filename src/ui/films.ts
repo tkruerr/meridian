@@ -29,7 +29,7 @@ import { loreName } from './legend';
 import { turnOf } from './turns';
 import { needText } from './third';
 import { effectText, fxText, motionName, signed, type WinCtx } from './windows';
-import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
+import { END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
 import { OMEN_ICON, omenGoal } from './year';
 import { snapOf } from './snaps';
 import { lineupOf, MOLE_ICON, personSpot, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
@@ -777,8 +777,8 @@ function* sagaEnding(o: Studio): Script {
 }
 export const sagaFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), c = o.win?.(); if (!c || !sagaOpen(s)) return;
-  const x = s.saga!, q = sagaTold(c), shot: Shot = { k: 'topic', kind: q.art }, chap = `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}, ${o.date()}`, who: Beat['who'] = { name: q.name, sub: q.role, face: q.face };
-  if (fresh && q.first) yield { shot: q.ch === 2 ? globe(s, q.foe, s.player) : q.ch === 1 ? { k: 'topic', kind: 'vault' } : { k: 'scene', kind: CHAPTER_SCENE[q.ch] }, chap: t('sg_menu'), title: `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}`, text: t(`sg_ch${q.ch}_t`, { foe: o.name(q.foe) }), ms: 5200, sound: 'alarm' };
+  const x = s.saga!, q = sagaTold(c), look = (id: string): Shot => ({ k: 'question', what: 'one', id: 'scene:' + id, own: land(s, s.player), foe: land(s, q.foe) }), shot = look(q.id === 'judge' ? `judge_${x.mole}` : q.id), chap = `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}, ${o.date()}`, who: Beat['who'] = { name: q.name, sub: q.role, face: q.face };
+  if (fresh && q.first) yield { shot: q.ch === 2 ? globe(s, q.foe, s.player) : look('ch' + q.ch), chap: t('sg_menu'), title: `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}`, text: t(`sg_ch${q.ch}_t`, { foe: o.name(q.foe) }), ms: 5200, sound: 'alarm' };
   if (fresh) for (let i = 0; i < q.lines.length; i++) yield { shot, chap, who, talk: true, title: i ? undefined : t('sg_' + q.id), text: q.lines[i] };
   if (!sagaOpen(s) || x.at !== q.id) return;
   let done = -1; const list = sagaChoices(c);
@@ -866,7 +866,7 @@ export function cabinetRow(d: Dilemma, story: boolean): { rival: Voice; side: Vo
 export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), d = s.dilemma; if (!d) return;
   const g = dilemmaGain(s, d), v = { c: d.other >= 0 ? o.name(d.other) : '', gold: o.fmt(g.gold), men: o.fmt(g.men), cost: o.fmt(dilemmaCost(s, d)) }, voice = dilemmaVoice(d), story = storyDef(d.kind);
-  const shot: Shot = { k: 'topic', kind: d.kind }, chap = story ? `${t(story.start ? 'storyNew' : 'storyGoesOn')}, ${o.date()}` : placeOf(o, voice, d.kind);
+  const lands = { own: land(s, s.player), other: d.other >= 0 ? land(s, d.other) : undefined }, shot: Shot = { k: 'question', what: 'one', id: 'case:' + d.kind, own: lands.own, foe: lands.other }, chap = story ? `${t(story.start ? 'storyNew' : 'storyGoesOn')}, ${o.date()}` : placeOf(o, voice, d.kind);
   const head = (id: Voice): NonNullable<Beat['who']> => ({ name: big(id), sub: t('fq_' + id), face: castHtml(id, 'big') }), who = head(voice), row = cabinetRow(d, !!story);
   const advice = (i: number): string => t(`dl${i}_${d.kind}`, v).split(': ')[0];
   const fx = (i: number, more = true) => { const e = dilemmaEffects(d, i); return e ? [effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, o.fmt), more && hasSequel(d.kind, i) ? t('storyMore') : ''].filter(Boolean).join(', ') : ''; };
@@ -875,7 +875,7 @@ export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   if (s.dilemma !== d) return;
   let done = -1; const third = thirdOf(d.kind), effect = [0, 1, 2].map((i) => fx(i, false));
   const pick = (i: number, icon: string, sub: string, cls = ''): Pick => ({ icon, svg: row && i < 2 ? castHtml(row.side[i]) : undefined, cls, label: t(`dl${i}_${d.kind}`, v), sub: row && i < 2 ? [t('fq_for', { x: big(row.side[i]) }), sub].filter(Boolean).join(' ') : sub, off: !canChoose(s, i), go: () => { done = i; o.run({ t: 'dilemma', opt: i }); } });
-  const ways = third && s.cities ? 3 : 2, pics = upshotSet(d.kind, [0, 1, 2].slice(0, ways).map((i) => dilemmaEffects(d, i)), d.other >= 0), wall = pics.every((x) => x) && new Set(pics).size === ways, lands = { own: land(s, s.player), other: d.other >= 0 ? land(s, d.other) : undefined };
+  const ways = third && s.cities ? 3 : 2, pics = upshotSet(d.kind, [0, 1, 2].slice(0, ways).map((i) => dilemmaEffects(d, i)), d.other >= 0), wall = pics.every((x) => x) && new Set(pics).size === ways;
   const picks = [pick(0, 'Check', fx(0)), pick(1, 'ArrowRight', fx(1)), ...(ways > 2 ? [pick(2, 'Star', [needText(third!.need, thirdOpen(s, d.kind)), fx(2)].filter(Boolean).join(', '), 'third')] : [])];
   yield { shot: wall ? { k: 'upshot', id: pics[0]!, cards: pics as UpshotId[], shut: picks.map((p) => !!p.off), ...lands } : shot, chap, ...(wall ? { grip: true, hold: true } : {}), text: t('dlt_' + d.kind, v), picks: wall ? picks.map((p, i) => ({ ...p, spot: wallSpot(i, ways) })) : picks };
   if (done < 0) return;
@@ -3613,6 +3613,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'victory' && s.saga?.end) return null; // das Ende der Geschichte lief schon
   /** Bild zu einem großen Augenblick (hourart.ts), other: das andere Land darin */
   const hour = (id: string, other = -1): Shot => ({ k: 'question', what: 'one', id: 'hour:' + id, own: land(s, p), foe: s.countries[other] ? land(s, other) : undefined });
+  const open = (id: string, other = -1): Shot => ({ ...hour(id, other), id: 'open:' + id } as Shot);
   const extra = (head: string, of: Shot): Shot => ({ k: 'extra', name: t('xb_name'), head, of });
   const moment = (kind: 'w' | 'p' | 'a', c: number): { shot: Shot; say: string } => { const id = momentId(kind, s.day, c); return { shot: { k: 'moment', id, own: land(s, p), other: land(s, c) }, say: t('mom_' + id, { c: o.name(c) }) }; };
   if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; return reel((function* (): Script {
@@ -3740,22 +3741,22 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'cold' && e.how === 'fall' && e.on >= 0) return pair({ k: 'leave', guest: land(s, e.on) }, t('fv_cold_fall', { c: o.name(e.on) }), hour('wall'), t('fv_cold_fall_t'), t('ev_co_fall', { b: t(s.countries[e.on].tag === WEST[0] ? 'co_west' : 'co_east') }), e.on === p ? 'loss' : 'triumph');
   if (e.type === 'strike' && e.kind === 'nuke' && e.shot && (e.by === p || e.on === p)) return pair(globe(s, e.by, e.on), t(e.on === p ? 'fk_in' : 'fk_out', { c: o.name(e.on === p ? e.by : e.on) }), pic('shield'), t('bl_nukeShot', { c: o.name(e.on) }), t(e.on === p ? 'bl_nukeShotUs' : 'bl_nukeShotThem', { c: o.name(e.by) }), e.on === p ? 'cheer' : 'loss', 'alarm');
   if (e.type === 'ring' && e.how === 'out') return pair(extra(t('bl_rg_out'), { k: 'topic', kind: 'warplan' }), t('fv_ring_out', { c: o.name(e.foe) }), globe(s, e.foe, p), t('bl_rg_out'), t('bl_rg_out_s', { c: o.name(e.foe), m: e.by === undefined ? '' : o.name(e.by) }), 'alarm', 'flash');
-  if (e.type === 'cold' && e.how === 'thaw') return pair({ k: 'topic', kind: 'shake' }, t('fv_cold_thaw'), hour('thaw'), t('co_0'), t('ev_co_thaw'), 'cheer'); // s.cold ist hier schon gelöscht
+  if (e.type === 'cold' && e.how === 'thaw') return pair(open('plane'), t('fv_cold_thaw'), hour('thaw'), t('co_0'), t('ev_co_thaw'), 'cheer'); // s.cold ist hier schon gelöscht
   if (e.type === 'ring' && (e.how === 'strike' || e.how === 'won')) { const n = { c: o.name(e.foe), m: e.by === undefined ? '' : o.name(e.by) }; return pair(e.how === 'strike' ? globe(s, p, e.foe) : { k: 'leave', guest: land(s, e.foe) }, t('fv_ring_' + e.how, n), pic(e.how === 'strike' ? 'air' : 'parade'), t('bl_rg_' + e.how, n), t(`bl_rg_${e.how}_s`, n), e.how === 'strike' ? 'war' : 'triumph'); }
   if (e.type === 'finale' && e.how === 'lost') return pair(stand(true), t('fv_lost'), hour('slip'), t('bl_fz_lost'), t('bl_fz_lost_s'), 'loss');
   if (e.type === 'beach' && (e.how === 'held' || e.how === 'lost' || e.how === 'fail')) return pair(e.how === 'fail' ? pic('deep') : { k: 'battle', own: land(s, p), foe: land(s, e.foe), share: e.how === 'held' ? 0.8 : 0.2 }, t('fv_beach_' + e.how), hour(e.how === 'held' ? 'held' : 'wet'), t('bl_bh_' + e.how, { city: beachName({ s, lang: lang() }, e.cell) }), t(`bl_bh_${e.how}_s`), e.how === 'held' ? 'triumph' : 'loss', 'battle');
   if (e.type === 'polar' && (e.how === 'lost' || e.how === 'fail')) return pair(pic('ice'), t('fv_polar_' + e.how, { c: o.name(e.foe) }), e.how === 'lost' ? globe(s, e.foe, e.foe, true) : { k: 'topic', kind: 'polar' }, t('bl_pl_' + e.how, { c: o.name(e.foe) }), t(`bl_pl_${e.how}_s`, { c: o.name(e.foe) }), 'loss');
   if (e.type === 'league' && e.phase === 'union' && e.by === p) return pair({ k: 'deal', host: land(s, p), guest: land(s, e.country) }, t('fv_union', { c: o.name(e.country) }), hour('union', e.country), t('bl_union', { c: o.name(e.country) }), t('bl_unionText'), 'triumph');
-  if (e.type === 'league' && e.phase === 'found' && leagueOf(s, p) && leagueOf(s, p) === leagueOf(s, e.by)) return pair({ k: 'topic', kind: 'roundtable' }, t('fv_league'), hour('league'), t('lgName', { c: o.name(e.by) }), t('bl_league'), 'cheer');
+  if (e.type === 'league' && e.phase === 'found' && leagueOf(s, p) && leagueOf(s, p) === leagueOf(s, e.by)) return pair(open('hands'), t('fv_league'), hour('league'), t('lgName', { c: o.name(e.by) }), t('bl_league'), 'cheer');
   if (e.type === 'feud' && (e.how === 'calm' || e.how === 'stood' || e.how === 'bond' || (e.how === 'lure' && e.by !== undefined))) {
     const n = { c: o.name(e.foe), h: e.by === undefined ? '' : o.name(e.by) }, good = e.how !== 'lure';
-    return pair(e.how === 'calm' || e.how === 'bond' ? { k: 'topic', kind: 'shake' } : e.how === 'stood' ? { k: 'leave', guest: land(s, e.foe) } : { k: 'deal', host: land(s, e.foe), guest: land(s, e.by!) }, t('fv_feud_' + e.how, n), e.how === 'calm' || e.how === 'bond' ? hour('calm', e.foe) : e.how === 'stood' ? stand() : globe(s, e.foe, p), t(`fv_feud_${e.how}_t`, n), t('ev_fe_' + e.how, n), good ? 'cheer' : 'alarm');
+    return pair(e.how === 'calm' || e.how === 'bond' ? open(e.how === 'calm' ? 'retreat' : 'deal', e.foe) : e.how === 'stood' ? { k: 'leave', guest: land(s, e.foe) } : { k: 'deal', host: land(s, e.foe), guest: land(s, e.by!) }, t('fv_feud_' + e.how, n), e.how === 'calm' || e.how === 'bond' ? hour('calm', e.foe) : e.how === 'stood' ? stand() : globe(s, e.foe, p), t(`fv_feud_${e.how}_t`, n), t('ev_fe_' + e.how, n), good ? 'cheer' : 'alarm');
   }
   if (e.type === 'proxy' && (e.how === 'kept' || e.how === 'broken' || e.how === 'cut')) {
     const n = { c: o.name(e.foe), b: o.name(e.by) };
-    return pair(e.how === 'kept' ? { k: 'topic', kind: 'shake' } : e.how === 'cut' ? { k: 'topic', kind: 'spy' } : { k: 'leave', guest: land(s, e.by) }, t('fv_px_' + e.how, n), e.how === 'kept' ? hour('kept', e.by) : e.how === 'cut' ? { k: 'topic', kind: 'order_gold' } : globe(s, e.by, e.foe), t(`fv_px_${e.how}_t`), t('ev_px_' + e.how, n), e.how === 'broken' ? 'alarm' : 'cheer');
+    return pair(e.how === 'kept' ? open('deal', e.by) : e.how === 'cut' ? open('fog') : { k: 'leave', guest: land(s, e.by) }, t('fv_px_' + e.how, n), e.how === 'kept' ? hour('kept', e.by) : e.how === 'cut' ? { k: 'topic', kind: 'order_gold' } : globe(s, e.by, e.foe), t(`fv_px_${e.how}_t`), t('ev_px_' + e.how, n), e.how === 'broken' ? 'alarm' : 'cheer');
   }
-  const turn = turnOf({ p, name: o.name, fmt: o.fmt, city: (i) => s.cities?.[i]?.[lang()] ?? '', ours: (i) => { const x = s.cities?.[i]; return !!x && s.core[x.cell] === p && x.pop >= CAPTURE_POP; }, deal: (a, b) => ({ k: 'deal', host: land(s, a), guest: land(s, b) }), leave: (c) => ({ k: 'leave', guest: land(s, c) }), globe: (a, b) => globe(s, a, b), stand: (c) => ({ k: 'podium', host: land(s, c), crowd: 94, war: false }), hour, extra }, e);
+  const turn = turnOf({ p, name: o.name, fmt: o.fmt, city: (i) => s.cities?.[i]?.[lang()] ?? '', ours: (i) => { const x = s.cities?.[i]; return !!x && s.core[x.cell] === p && x.pop >= CAPTURE_POP; }, deal: (a, b) => ({ k: 'deal', host: land(s, a), guest: land(s, b) }), leave: (c) => ({ k: 'leave', guest: land(s, c) }), globe: (a, b) => globe(s, a, b), stand: (c) => ({ k: 'podium', host: land(s, c), crowd: 94, war: false }), hour, open, extra }, e);
   const ribbon = (what: RibbonShot['what'], id: string, other?: number): Shot => ({ k: 'ribbon', what, id, own: land(s, p), other: other === undefined ? undefined : land(s, other) });
   if (turn?.key === 'ally' && e.type === 'allianceBroken') turn.one = ribbon('show', 'broken', e.a === p ? e.b : e.a); else if (turn?.key === 'annex') turn.two = ribbon('show', 'annexed'); else if (turn?.key === 'pocket') turn.two = ribbon('show', 'pocket');
   if (e.type === 'cityBuilt' && e.country === p && s.cities?.[e.city]) { const n = Math.min(3, e.level), city = s.cities[e.city][lang()]; return pair(ribbon('cut', e.b), t('rbn_cut' + ((e.city + e.level) % 4)), ribbon('show', e.b), t('rbn_t', { b: t('b_' + e.b), city }), t(`rbn_${e.b}`) + (n > 1 ? ' ' + t('rbn_lv' + n) : ''), 'cheer', 'curtain'); }
@@ -3775,21 +3776,21 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     if (e.n === KEEP_IDS.length) yield { shot: { k: 'floats', have: KEEP_IDS.filter((id) => s.keeps?.[id] !== undefined).sort((x, y) => s.keeps![y]! - s.keeps![x]!), color: land(s, p).color }, chap: t('kp_fest', { date: o.date() }), title: t('kp_fest_t'), text: t('kp_fest_all'), sound: 'triumph' };
   })()); }
   if (e.type === 'fame') return pair(extra(t('fa_' + e.id), stand()), t('fv_fame' + e.lvl), hour('statue'), t('fa_' + e.id), t('ev_fame' + e.lvl, { n: t('fa_' + e.id) }), 'cheer');
-  if (e.type === 'nation' && e.crown) return pair({ k: 'topic', kind: 'crown' }, t('fv_crown'), hour('crown'), t('nw_' + e.id), t('fv_crown_s'), 'triumph');
+  if (e.type === 'nation' && e.crown) return pair(open('steps'), t('fv_crown'), hour('crown'), t('nw_' + e.id), t('fv_crown_s'), 'triumph');
   if (e.type === 'firm' && (e.how === 'top' || e.how === 'bust') && e.kind && e.name) { const n = firmName({ kind: e.kind, name: e.name }); return pair({ k: 'topic', kind: e.how === 'top' ? 'bourse' : 'crash' }, t('fv_firm_' + e.how), { k: 'topic', kind: e.how === 'top' ? 'skycity' : 'broke' }, n, t('ev_fi_' + e.how, { f: n }) + '.', e.how === 'top' ? 'triumph' : 'loss'); }
-  if (e.type === 'road' && e.how === 'goal' && !s.train) return pair({ k: 'topic', kind: 'train' }, t('fv_road'), hour('route', e.c), t('fv_road_t'), t('ev_rd_goal', { c: o.name(e.c) }), 'triumph');
-  if (e.type === 'lore' && e.how === 'great') return pair({ k: 'topic', kind: 'march' }, t('fv_lore'), hour('heroes'), loreName(s, e), t('fv_lore_s'), 'triumph');
-  if (e.type === 'freed' && e.by === p && s.countries[e.country].alive) return pair({ k: 'topic', kind: 'homecoming' }, t('fv_freed'), hour('freed', e.country), t('fv_freed_t', { c: o.name(e.country) }), t('fv_freed_s'), 'cheer');
+  if (e.type === 'road' && e.how === 'goal' && !s.train) return pair(open('train'), t('fv_road'), hour('route', e.c), t('fv_road_t'), t('ev_rd_goal', { c: o.name(e.c) }), 'triumph');
+  if (e.type === 'lore' && e.how === 'great') return pair(open('play'), t('fv_lore'), hour('heroes'), loreName(s, e), t('fv_lore_s'), 'triumph');
+  if (e.type === 'freed' && e.by === p && s.countries[e.country].alive) return pair(open('flags', e.country), t('fv_freed'), hour('freed', e.country), t('fv_freed_t', { c: o.name(e.country) }), t('fv_freed_s'), 'cheer');
   if (e.type === 'bubble' && (e.how === 'crash' || e.how === 'crashSafe' || (e.how === 'sell' && (e.gold ?? 0) > (e.paid ?? 0)))) {
     const how = e.how === 'sell' ? 'sell' : e.how === 'crashSafe' ? 'hold' : 'crash', hit = how === 'crash' && !!e.gold, n = { idea: t('bi_' + e.idea), gold: o.fmt(how === 'sell' ? (e.gold ?? 0) - (e.paid ?? 0) : e.gold ?? 0) }, hall: Shot = { k: 'hall', what: how, line: s.bubble?.line.slice() ?? [] };
     return pair(hall, t('fbo_' + how, n), how === 'sell' ? hour('exit') : how === 'hold' ? { k: 'topic', kind: 'skycity' } : { k: 'topic', kind: hit ? 'broke' : 'headline' }, t(`fbo_${how}_t`), t(`fbo_${how}${hit ? '_in' : '_2'}`, n), how === 'crash' ? 'loss' : 'cheer', how === 'sell' ? 'triumph' : 'alarm');
   }
   if (e.type === 'coup' && (e.how === 'won' || e.how === 'lost' || e.how === 'deal')) return reel(coupEnd(o, e.how));
   if (e.type === 'coup' && e.how === 'free') return pair(pic('dawn'), t('pun_free'), hour('alone'), t('pun_free_t'), t('pun_free_2'), 'triumph');
-  if (e.type === 'callToArms' && e.helps === p && e.ally !== p) return pair({ k: 'topic', kind: 'order_war' }, t('fmo_help'), hour('help', e.ally), t('fmo_help_t', { c: o.name(e.ally) }), t('fmo_help_s'), 'triumph', 'cheer');
-  if (e.type === 'coalition' && e.against === p) return pair({ k: 'topic', kind: 'order_pact' }, t('fmo_coal'), hour('against'), t('fmo_coal_t'), t('fmo_coal_s'), 'war', 'alarm');
-  if (e.type === 'wall' && e.how === 'broken') return pair({ k: 'topic', kind: 'wall' }, t('fmo_wall'), hour('breach'), t('fmo_wall_t'), t('fmo_wall_s'), 'loss', 'battle');
-  if (e.type === 'golden' && (e.how === 'won' || e.how === 'lost')) return e.how === 'won' ? pair({ k: 'topic', kind: 'golden' }, t('fmo_gold'), hour('gold'), t('fmo_gold_t'), t('fmo_gold_s'), 'triumph', 'cheer') : pair({ k: 'topic', kind: 'golden' }, t('fmo_gone'), hour('dim'), t('fmo_gone_t'), t('fmo_gone_s'), undefined, 'loss');
+  if (e.type === 'callToArms' && e.helps === p && e.ally !== p) return pair(open('call'), t('fmo_help'), hour('help', e.ally), t('fmo_help_t', { c: o.name(e.ally) }), t('fmo_help_s'), 'triumph', 'cheer');
+  if (e.type === 'coalition' && e.against === p) return pair(open('marked'), t('fmo_coal'), hour('against'), t('fmo_coal_t'), t('fmo_coal_s'), 'war', 'alarm');
+  if (e.type === 'wall' && e.how === 'broken') return pair(open('crack'), t('fmo_wall'), hour('breach'), t('fmo_wall_t'), t('fmo_wall_s'), 'loss', 'battle');
+  if (e.type === 'golden' && (e.how === 'won' || e.how === 'lost')) return e.how === 'won' ? pair(open('tales'), t('fmo_gold'), hour('gold'), t('fmo_gold_t'), t('fmo_gold_s'), 'triumph', 'cheer') : pair(open('dusk'), t('fmo_gone'), hour('dim'), t('fmo_gone_t'), t('fmo_gone_s'), undefined, 'loss');
   // Umsturz: Der Ausgang bekommt eine Szene, die Karten dazwischen erzählt upset.ts
   if (e.type === 'upset' && (e.how === 'lost' || e.how === 'friend' || e.how === 'free' || e.how === 'lord')) { const how = e.how, color = s.countries[e.foe].color, city = capital(o, e.foe); return reel((function* (): Script {
     const say = (id: string): { text: string; ms: number } => { const text = t(id, { c: o.name(e.foe), x: city }); return { text, ms: long(text) }; };
