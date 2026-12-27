@@ -10,6 +10,7 @@ import { campaignFilm, chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bri
 import { ASKS, FOE_ACTS, HECKLE_IDS, MOTTOS, OMENS, OWN_ACTS, SLIP_ACTS, SPEECH_TONES, TONES } from '../src/sim';
 import { PET_IDS } from '../src/sim/pet';
 import { HELLOS as HELLO_IDS, SLIPS as SLIP_IDS } from '../src/sim/summit';
+import { CLASH_ART } from '../src/ui/clashart';
 import { SHADOW_ART } from '../src/ui/shadowart';
 import { SLIP_ART } from '../src/ui/slipart';
 import { PET_ART } from '../src/ui/petart';
@@ -357,4 +358,8 @@ it('Gipfel: für jede Panne und jeden Empfang gibt es je Reaktion ein Bild', () 
 
 it('Diebin und Agent: für jede Antwort gibt es ein Bild', () => {
   expect(Object.keys(SHADOW_ART).sort()).toEqual([...['hunt', 'no', 'jail', 'hire', 'pay', 'bye'].map((x) => 'mimi:' + x), ...['safe', 'stay', 'deep'].map((x) => 'agent:' + x)].sort());
+});
+
+it('Schlacht: für jeden Befehl gibt es ein Bild', () => {
+  expect(Object.keys(CLASH_ART).sort()).toEqual(['lead', 'reserve', 'flank', 'pull', 'go'].map((x) => 'clash:' + x).sort());
 });
