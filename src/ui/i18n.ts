@@ -150,7 +150,7 @@ export const de = {
   vol_master: 'Lautstärke', vol_music: 'Musik', vol_sfx: 'Effekte', vol_ambient: 'Umgebung', mute: 'Stumm (Taste M)', buzz: 'Handy vibriert bei Krieg, Alarm und Erfolgen',
   pauseKey: 'Pause (Leertaste)', speedKey: '{{days}} Tage pro Sekunde (Taste {{n}})',
   overTitle: 'Dein Land ist gefallen', overText: '{{name}} wurde am {{date}} ausgelöscht.', overTitleX: 'Das Exil ist zu Ende', overTextX: 'Deine Exilregierung hat sich am {{date}} aufgelöst.',
-  overLand: 'Größte Fläche', overGold: 'Bestes Einkommen am Tag', overArmy: 'Meiste Soldaten', overWatch: 'Zuschauen', overTake: 'Beim Zuschauen kannst du jederzeit ein anderes Land übernehmen und weiterspielen.', overRestart: 'Neues Spiel',
+  one_city: 'Stadt', one_neighbor: 'Nachbar', one_vassal: 'Vasall', one_year: 'Gespieltes Jahr', overLand: 'Größte Fläche', overGold: 'Bestes Einkommen am Tag', overArmy: 'Meiste Soldaten', overWatch: 'Zuschauen', overTake: 'Beim Zuschauen kannst du jederzeit ein anderes Land übernehmen und weiterspielen.', overRestart: 'Neues Spiel',
   // Diplomatie
   relBase: 'Grundhaltung', relBase_friend: 'alte Freundschaft', relBase_rival: 'alte Rivalität', relBase_none: 'keine besondere',
   relBaseHint: 'Grundhaltung {{v}} ({{what}}): Ohne Ereignisse kehrt die Beziehung mit der Zeit dorthin zurück.',
@@ -346,7 +346,7 @@ const en: typeof de = {
   vol_master: 'Volume', vol_music: 'Music', vol_sfx: 'Effects', vol_ambient: 'Ambience', mute: 'Mute (M key)', buzz: 'Phone vibrates for war, alarms and successes',
   pauseKey: 'Pause (space bar)', speedKey: '{{days}} days per second (key {{n}})',
   overTitle: 'Your country has fallen', overText: '{{name}} was eliminated on {{date}}.', overTitleX: 'The exile is over', overTextX: 'Your government in exile dissolved on {{date}}.',
-  overLand: 'Largest area', overGold: 'Best daily income', overArmy: 'Most soldiers', overWatch: 'Watch', overTake: 'While watching you can take over another country at any time and play on.', overRestart: 'New game',
+  one_city: 'City', one_neighbor: 'Neighbour', one_vassal: 'Vassal', one_year: 'Year played', overLand: 'Largest area', overGold: 'Best daily income', overArmy: 'Most soldiers', overWatch: 'Watch', overTake: 'While watching you can take over another country at any time and play on.', overRestart: 'New game',
   // Diplomacy
   relBase: 'Disposition', relBase_friend: 'old friendship', relBase_rival: 'old rivalry', relBase_none: 'nothing special',
   relBaseHint: 'Disposition {{v}} ({{what}}): without events, relations return there over time.',
