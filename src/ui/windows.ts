@@ -1,6 +1,8 @@
 // Fenster der Erweiterung: Forschung, Städte, Handel, Staat, Militär, Geheimdienst, Weltrat, Weltwunder, Aufträge.
 // Reine Darstellung aus dem Spielstand. Knöpfe tragen ihren Befehl als data-cmd (siehe main.ts).
 
+import { dayNet } from '../sim';
+import { handsHtml } from './hands';
 import { COST_FLOOR, GAIN_FLOOR } from '../sim/dilemma-more';
 import { guestsHtml } from './guest';
 import { petHtml } from './pet';
@@ -274,7 +276,7 @@ function state(c: WinCtx): Paged {
   const top = `<div class="now"><b>${c.icon('Heart')}${esc(t(now === Math.round(tg.value) ? 'stabHold' : 'stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>`;
   const laws = `${budgetHtml(c)}${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}
     <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}${occupationHtml(c)}`;
-  return { top, pages: { rule: coupHtml(c) + hint(c, t('stabHint') + (s.cities ? ' ' + t('trustHint') : '')) + goldenHtml(c) + lotsHtml(c) + electionHtml(c) + factionHtml(c, fxText) + cabinetHtml(c) + deputyHtml(c), house: houseHtml(c), laws, name: fameHtml(c) + shieldHtml(c) + petHtml(c) + reelsHtml(c) + guestsHtml(c) } };
+  return { top, pages: { rule: coupHtml(c) + hint(c, t('stabHint') + (s.cities ? ' ' + t('trustHint') + ' ' + t('habitHint') : '')) + handsHtml(c) + goldenHtml(c) + lotsHtml(c) + electionHtml(c) + factionHtml(c, fxText) + cabinetHtml(c) + deputyHtml(c), house: houseHtml(c), laws, name: fameHtml(c) + shieldHtml(c) + petHtml(c) + reelsHtml(c) + guestsHtml(c) } };
 }
 
 // ---------- Militär ----------
@@ -403,7 +405,7 @@ function wonders(c: WinCtx): string {
     return `<li class="${o === p ? 'mine' : mine ? 'now' : ''}">${artHtml(w.id)}${o >= 0 ? flagHtml(s.countries[o]) : ''}<span class="grow"><b>${esc(t('wo_' + w.id))}</b><small>${fxHtml(w.fx, c)}</small>${note ? `<small>${esc(note)}</small>` : ''}</span>${mine ? bar(left) : ''}${right}</li>`;
   }).join('');
   // Warum sind alle Knöpfe grau? Der Sparstand steht oben, mit der Zeit, die es beim jetzigen Überschuss noch dauert
-  const goal = wonderCost(s, p), left = s.stats[p].income - s.stats[p].upkeep, days = left > 0 ? Math.ceil((goal - k.treasury) / left) : 0;
+  const goal = wonderCost(s, p), left = dayNet(s, p), days = left > 0 ? Math.ceil((goal - k.treasury) / left) : 0;
   const save = !k.wonder && k.treasury < goal && WONDERS.some((w) => wonderOwner(s, w.id) < 0)
     ? `<div class="now pic">${artHtml('goldport')}<b>${esc(t('wonderSave', { v: cost, have: fmt(Math.max(0, k.treasury)) }))}</b>${bar(Math.max(0, k.treasury) / goal)}<span class="hint">${esc(days > 0 ? t(days > 3650 ? 'wonderSaveLong' : 'wonderSaveDays', { n: span(days, true) }) : t('wonderSaveNo'))}</span></div>` : '';
   return `${s.bazaar?.lot ? bazaarHtml(c) : ''}${save}${hint(c, t('wonderHint'))}<ul class="rows gallery">${rows}</ul>${s.bazaar?.lot ? '' : bazaarHtml(c)}`;

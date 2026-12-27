@@ -38,6 +38,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'dragon': return e.how === 'egg' || e.how === 'grown' || e.how === 'duel';
     case 'alien': return e.how !== 'home' && e.how !== 'sold';
     case 'broker': return e.how === 'open';
+    case 'hands': return e.how === 'open';
     case 'last': return e.how === 'start';
     case 'kessel': return e.how === 'in' || e.how === 'foe';
     case 'clock': return e.how === 'meet';
