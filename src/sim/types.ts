@@ -1117,7 +1117,7 @@ export interface GameState {
   showdown?: Showdown; // laufende Machtprobe des Spielers
   nextShowdown?: number;
   ultimata?: { from: number; to: number; what: string; until: number }[]; // offene Ultimaten
-  claims?: { a: number; b: number; until: number }[]; // Kriegsgrund von a gegen b nach abgelehntem Ultimatum
+  claims?: { a: number; b: number; until: number; vow?: boolean }[]; // Kriegsgrund von a gegen b; vow: gedroht (abgelehntes Ultimatum), wer dann nicht handelt, verliert Ansehen
   replay?: string[]; // Kartenwiedergabe, siehe replay.ts
   history?: number[]; // Verlauf des Spielerlandes alle 30 Tage: [Tag, Zellen, Einkommen×100, Soldaten/1000] hintereinander
   player: number; // -1 = Zuschauer

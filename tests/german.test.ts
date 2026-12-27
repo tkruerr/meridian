@@ -30,6 +30,10 @@ it('setzt Artikel nach Fall und Geschlecht', () => {
     ['Partner: USA und Iran', 'Partner: USA und Iran'],
     ['<b>Niederlande</b> ist fast pleite und bietet dir Land an. Polen bietet mit', '<b>Die Niederlande</b> sind fast pleite und bieten dir Land an. Polen bietet mit'],
     ['Ringen mit Niederlande um Einfluss', 'Ringen mit den Niederlanden um Einfluss'],
+    ['Du hilfst Schweiz aus der Not. Polen zahlt USA 5 Gold', 'Du hilfst der Schweiz aus der Not. Polen zahlt den USA 5 Gold'],
+    ['Eine Armee ergibt sich Niederlande (5 Mann)', 'Eine Armee ergibt sich den Niederlanden (5 Mann)'],
+    ['Unsere Rakete trifft Iran: 5 Tote. Schweden beliefert USA', 'Unsere Rakete trifft den Iran: 5 Tote. Schweden beliefert die USA'],
+    ['USA rüstet jetzt gegen dich und wartet', 'Die USA rüsten jetzt gegen dich und warten'],
     ['Schweiz', 'Schweiz'], ['Krieg gegen Polen', 'Krieg gegen Polen'],
   ]) expect(withArticles(a)).toBe(b);
 });

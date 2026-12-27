@@ -142,7 +142,10 @@ export function treatyLog(c: Pick<WinCtx, 's' | 'name' | 'fmt' | 'lang'>, key: s
 }
 export function treatySituation(c: WinCtx): { cls: string; text: string; c?: number }[] {
   const { s } = c, p = s.player, out: { cls: string; text: string; c?: number }[] = [];
-  for (const x of s.claims ?? []) if (x.a === p) out.push({ cls: 'bad', text: t('sit_claim', { c: c.name(x.b), date: c.fdate(x.until) }), c: x.b });
+  for (const x of s.claims ?? []) {
+    if (x.a === p) out.push({ cls: x.vow ? 'bad' : 'good', text: t(x.vow ? 'sit_claim' : 'sit_cause', { c: c.name(x.b), date: c.fdate(x.until) }), c: x.b });
+    else if (x.b === p) out.push({ cls: 'bad', text: t('sit_caused', { c: c.name(x.a), date: c.fdate(x.until) }), c: x.a });
+  }
   // Lange Kriege ohne Ergebnis machen nur müde: sagen, wer zum Frieden bereit ist
   if (p >= 0) for (const e of enemiesOf(s, p)) {
     const w = findWar(s, p, e)!;
