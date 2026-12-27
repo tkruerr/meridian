@@ -19,7 +19,7 @@ export function markSure(root: HTMLElement, picked: string, label: string, now: 
   if (now - at >= SURE_MS || !key) return null;
   for (const b of root.querySelectorAll<HTMLButtonElement>('button')) {
     if (b.dataset.sure || !b.dataset.a && !b.dataset.cmd || sureKey(b.dataset, picked) !== key) continue;
-    const box = b.querySelector('span') ?? b, text = [...box.childNodes].find((n) => n.nodeType === 3 && n.textContent?.trim());
+    const box = [...b.querySelectorAll('span')].find((x) => x.textContent?.trim()) ?? b, text = [...box.childNodes].find((n) => n.nodeType === 3 && n.textContent?.trim());
     if (text) text.textContent = label; else box.append(label);
     b.classList.add('asked');
     return b;
