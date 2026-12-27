@@ -1289,6 +1289,15 @@ body:has(.saves.result) .right{visibility:hidden}
 /* Gepunktet heißt überall: Hier steckt eine Erklärung dahinter (zeigen oder antippen) */
 .side dt[title]:not([title=""]),.side .chips>span[title]:not([title=""]),.side .rel[title]:not([title=""])>span,.win dt[title]:not([title=""]){text-decoration:underline dotted rgba(230,185,63,.6);text-underline-offset:4px;cursor:help}
 .win ul.rows.lostcities>li{flex-wrap:nowrap}.win ul.rows.lostcities>li>.grow{flex:1 1 0;min-width:0}.win ul.rows.lostcities>li>button{flex:none;width:auto}
+/* Ladebild, solange das Spiel noch übertragen wird: Globus und Schriftzug sitzen schon dort, wo der Startbildschirm sie gleich zeigt */
+.splash{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#111a2e,#2c2a3f 46%,#3b2f3d 58%,#0b1322 82%)}
+.splash>svg{--r:35.6vh;position:absolute;left:66vw;top:60.4vh;width:calc(var(--r)*2.24);height:calc(var(--r)*2.4);transform:translate(-50%,-53.3%)}
+.splash h1{position:absolute;left:7vw;top:7.5vh;font:400 clamp(52px,6.2vw,88px)/.95 var(--display);letter-spacing:.015em;margin-left:-.04em}
+.splash .lon{vector-effect:non-scaling-stroke;animation:lon 8s linear infinite}@keyframes lon{from{transform:scaleX(1)}50%{transform:scaleX(0)}to{transform:scaleX(-1)}}
+.splash #loading::before{width:min(220px,50vw);height:2px;border:0;border-radius:0;background:linear-gradient(90deg,transparent,var(--gold),transparent) 0 0/45% 100% no-repeat rgba(244,239,227,.18);animation:sweep 1.5s ease-in-out infinite alternate}@keyframes sweep{to{background-position:100% 0}}
+@media (max-width:640px){.splash{background:linear-gradient(#2c2a3f,#4a3a42 22%,#0b1322 40%)}.splash>svg{--r:39.5vw;left:50vw;top:24.3vh;-webkit-mask:linear-gradient(#000 24%,rgba(0,0,0,.16) 58%,transparent 80%);mask:linear-gradient(#000 24%,rgba(0,0,0,.16) 58%,transparent 80%)}.splash h1{left:20px;top:23.4vh;font-size:50px}.splash #loading{left:22px}}
+@media (max-height:500px) and (min-width:641px){.splash h1{font-size:44px}}
+@media (prefers-reduced-motion:reduce){.splash .lon{animation:none}.splash .lon:nth-of-type(2){transform:scaleX(.7)}.splash .lon:nth-of-type(3){transform:scaleX(.35)}.splash #loading::before{animation:none;background-position:50% 0}}
 .news.saves>ul{margin:0;padding:12px 14px 16px}
 @media (max-width:640px){.raise.builds button{height:114px}.raise.builds b{bottom:58px}.raise.builds .gain{bottom:41px}.raise.builds small{flex-wrap:wrap;gap:0 3px}.raise.builds small span{flex:0 0 100%;margin:0;white-space:nowrap}}
 .drills button>i:not(.on){font-size:13px;color:var(--dim)}
