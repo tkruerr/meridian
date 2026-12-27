@@ -26,6 +26,19 @@
     }
   },
   {
+    "id": "2026-12-27-kleine-weltkarte",
+    "date": "2026-12-27",
+    "image": "land",
+    "title": {
+      "de": "Kleine Weltkarte unten links",
+      "en": "Small world map in the bottom left"
+    },
+    "text": {
+      "de": "Am Computer zeigt eine kleine Weltkarte, wo du gerade hinschaust. Dein Land ist gelb, Feinde sind rot. Ein Klick bringt dich sofort dorthin. In den Einstellungen kannst du sie abschalten. Außerdem sind die Ländernamen aus der Nähe kräftiger geschrieben.",
+      "en": "On a computer, a small world map shows where you are looking. Your country is yellow, enemies are red. One click takes you there. You can turn it off in the settings. Country names are also bolder up close."
+    }
+  },
+  {
     "id": "2026-12-27-neue-worte-fuer-reden",
     "date": "2026-12-27",
     "image": "vote",
@@ -2844,6 +2857,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-aufmarsch",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Erst aufmarschieren",
+      "en": "Gather first"
+    },
+    "text": {
+      "de": "Vor einem Krieg kannst du dein Heer jetzt an der Grenze sammeln. Steht es bereit, fragt General Otto, ob es losgeht. Der Angriff läuft dann besser an, aber der Gegner sieht dich kommen.",
+      "en": "Before a war you can now gather your army at the border. When it is ready, General Otto asks whether to go. The attack then starts better, but the enemy sees you coming."
     }
   },
   {
