@@ -315,3 +315,10 @@ it('Wahlkampf: Versprechen und zwei Aktionen brauchen die drei Züge auf, danach
   expect(v.used).toHaveLength(3); expect(v.promise).toBeTruthy(); expect(v.shut).toBe(true);
   expect(out.every((b) => !/\{\{|^dls_/.test(b.text ?? ''))).toBe(true);
 });
+
+it('Kabinett: je Antwort ein anderes Bild an der Wand, und die gewählte Szene ist die vom Bild', () => {
+  const { s, o } = set(); s.dilemma = { kind: 'scandal', other: -1, until: s.day + 30 } as NonNullable<typeof s.dilemma>;
+  const out = play(cabinetFilm(o, true), () => 1), ask = out.find((b) => b.picks)!, shot = ask.shot as { cards?: string[]; shut?: boolean[] };
+  expect(new Set(shot.cards).size).toBe(ask.picks!.length); expect(ask.picks!.every((p) => p.spot)).toBe(true);
+  expect(shot.shut).toEqual(ask.picks!.map((p) => !!p.off)); expect((out.at(-1)!.shot as { id?: string }).id).toBe(shot.cards![1]);
+});
