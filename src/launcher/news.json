@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-schatztauchen",
+    "date": "2026-12-27",
+    "image": "sea",
+    "title": {
+      "de": "Schatztauchen: Was liegt da unten?",
+      "en": "Treasure dive: what is down there?"
+    },
+    "text": {
+      "de": "Mit Kupferhelm und Netz geht es sechs Stufen hinab bis zum Meeresgrund. Je tiefer, desto wertvoller die Funde, aber jedes Stück im Netz macht den Rückweg schwerer. Und wer schaut dich da unten eigentlich so groß an?",
+      "en": "With a copper helmet and a net you go down six levels to the sea floor. The deeper, the more valuable the finds, but every piece in your net makes the way back harder. And who is that looking at you with such big eyes?"
+    }
+  },
+  {
     "id": "2026-12-27-film-ab",
     "date": "2026-12-27",
     "image": "city",

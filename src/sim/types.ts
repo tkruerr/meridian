@@ -509,6 +509,7 @@ export type GameEvent =
   | { type: 'prank'; how: 'start' | 'done'; n?: number }
   | { type: 'incog'; how: 'start' | 'done'; n?: number }
   | { type: 'movie'; how: 'start' | 'done'; n?: number }
+  | { type: 'dive'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -754,6 +755,8 @@ export interface PrankJob { until: number; calls: PrankCall[]; round: number; go
 export interface IncogJob { until: number; seed: number; look: number; at: number; hearts: number; sus: number; done?: number }
 /** Film ab!: Art jeder gedrehten Szene, 0 lustig, 1 spannend, 2 fürs Herz; done nur im Film nach dem Ende (movie.ts) */
 export interface MovieJob { until: number; seed: number; cuts: number[]; done?: number }
+/** Schatztauchen: Tiefe, ob der Fund hier schon entschieden ist, Netz; done und lost nur im Film nach dem Ende (dive.ts) */
+export interface DiveJob { until: number; seed: number; deep: number; seen: boolean; bag: number[]; lost?: number[]; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -1014,6 +1017,7 @@ export interface GameState {
   prank?: PrankJob; prankNext?: number; // Wer ist da? (prank.ts)
   incog?: IncogJob; incogNext?: number; // Inkognito (incog.ts)
   movie?: MovieJob; movieNext?: number; // Film ab! (movie.ts)
+  dive?: DiveJob; diveNext?: number; // Schatztauchen (dive.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
