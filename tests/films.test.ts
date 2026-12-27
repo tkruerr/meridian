@@ -15,6 +15,7 @@ import { headline } from '../src/ui/extra';
 import { DUEL_JABS } from '../src/sim/tvduel';
 import { DUEL_ART } from '../src/ui/duelart';
 import { FATE_ART } from '../src/ui/fateart';
+import { OPEN_ART } from '../src/ui/openart';
 import { HIGH_ART } from '../src/ui/highart';
 import { HOUR_ART } from '../src/ui/hourart';
 import { TURN_ART } from '../src/ui/turnart';
@@ -387,6 +388,11 @@ it('Große Augenblicke: jedes Bild wird gezeigt, und jedes gezeigte gibt es', ()
   expect([...src.matchAll(/hour\('([a-z]+)'/g)].map((m) => 'hour:' + m[1]).filter((k) => !all[k])).toEqual([]);
 });
 
+it('Erste Einstellungen: jedes Bild wird gezeigt, und jedes gezeigte gibt es', () => {
+  const src = fs.readFileSync('src/ui/films.ts', 'utf8') + fs.readFileSync('src/ui/turns.ts', 'utf8');
+  const used = src.split('\n').flatMap((l) => [...l.matchAll(/\bopen\((?:[^()]*\? )?'([a-z]+)'(?: : '([a-z]+)')?/g)]).flatMap((m) => [m[1], m[2]]).filter(Boolean).map((x) => 'open:' + x);
+  expect([...new Set(used)].sort()).toEqual(Object.keys(OPEN_ART).sort());
+});
 it('Extrablatt: jede Schlagzeile passt ganz auf zwei Zeilen', () => {
   const wide = (s: string, px: number): number => s.length * px * 0.56;
   for (const text of ['Am Abgrund', 'Der Plan ist durchschaut', 'Zu spät: Internationale Raumstation der Vereinten Nationen', 'Zeitalter der Entdeckungen']) {

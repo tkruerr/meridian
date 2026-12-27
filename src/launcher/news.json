@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-mitten-in-der-nacht",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Mitten in der Nacht klingelt das Telefon",
+      "en": "The phone rings in the middle of the night"
+    },
+    "text": {
+      "de": "26 kurze Filme beginnen jetzt mit einem Bild, das genau zur Geschichte passt: der Anruf mit Schlafmütze, die überquellende Wahlurne, Oma am Kamin oder der falsche Schlüssel am Gefängnistor. Vorher standen dort oft gesichtslose Schatten.",
+      "en": "26 short films now open with a picture that matches the story exactly: the call in a nightcap, the overflowing ballot box, grandma by the fire or the wrong key at the prison gate. Before, there were often faceless shadows."
+    }
+  },
+  {
     "id": "2026-12-27-fotos-des-jahres",
     "date": "2026-12-27",
     "image": "dawn",
