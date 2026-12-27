@@ -1,5 +1,6 @@
 // Putsch als Szene: Panzer vor dem Palast, Rede im Radio, treue Truppen, Blumen am Morgen, der Militärrat (1000 breit, das Handy zeigt etwa 290 bis 710).
 
+import { figure } from './folk';
 import { box, ease, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
@@ -23,6 +24,7 @@ function tank(c: Ctx, x: number, y: number, k: number, t: number, o: { lamp?: bo
 }
 /** kind: v Volk, s Soldat, o Offizier */
 function person(c: Ctx, x: number, y: number, k: number, i: number, t: number, kind: 'v' | 's' | 'o', arms: 'up' | 'down' | 'horn' | 'hip'): void {
+  if (kind !== 'o' && (arms === 'up' || arms === 'down')) { figure(c, x, y - (arms === 'up' ? 6 * Math.abs(Math.sin(t * 5 + i)) : 0) + 26 * k, 1.08 * k, { coat: kind === 'v' ? CLOTH[i % 5] : '#667048', legs: kind === 'v' ? undefined : '#3a4430', hat: kind === 's' ? '#56603c' : undefined, skin: SK[i % 4], hair: HA[(i * 3) % 4], up: arms === 'up' ? 0.9 + 0.1 * Math.sin(t * 6 + i) : 0, i }); return; }
   const sk = SK[i % 4], coat = kind === 'v' ? CLOTH[i % 5] : kind === 's' ? '#667048' : '#4b5a3a'; c.save(); c.translate(x, y - (arms === 'up' ? 6 * Math.abs(Math.sin(t * 5 + i)) : 0)); c.scale(k, k); oval(c, 'rgba(0,0,0,.28)', 0, 26, 22, 5); for (const d of [-7, 7]) line(c, kind === 'v' ? '#2c3a5a' : '#3a4430', 9, d, -8, d, 22); box(c, coat, -18, -50, 36, 46, 9);
   if (kind === 'o') { for (let q = 0; q < 3; q++) box(c, ['#e0a03a', '#d8553f', '#4a90c8'][q], 3 + q * 4, -42, 3.4, 8, 1); for (const d of [-18, 8]) box(c, GOLD, d, -51, 10, 4, 1); }
   for (const d of [-1, 1]) { if (arms === 'horn' && d > 0) { line(c, coat, 8, 16, -43, 28, -52); line(c, sk, 6, 28, -52, 24, -62); c.fillStyle = '#e9e2d0'; c.beginPath(); c.moveTo(14, -63); c.lineTo(46, -78); c.lineTo(46, -46); c.closePath(); c.fill(); continue; } if (arms === 'hip') { line(c, coat, 8, 16 * d, -43, 29 * d, -30); line(c, coat, 7, 29 * d, -30, 17 * d, -17); continue; } const h = arms === 'up' ? -82 - 5 * Math.sin(t * 6 + i + d) : -20; line(c, coat, 8, 16 * d, -43, 24 * d, (h - 43) / 2); line(c, sk, 6, 24 * d, (h - 43) / 2, 26 * d, h); }

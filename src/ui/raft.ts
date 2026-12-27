@@ -1,5 +1,6 @@
 // Der Zoo zieht um: Fluss mit zwei Ufern, Boot und drei Fahrgästen (1000 breit, das Handy zeigt beim Fragen etwa 205 bis 795), dann der neue Zoo.
 
+import { figure } from './folk';
 import { RAFT_STAB, type RaftSide } from '../sim/raft';
 import { topicHtml } from './art';
 import { t } from './i18n';
@@ -37,6 +38,7 @@ function feed(c: Ctx, corn: boolean, k: number): void {
 }
 function guest(c: Ctx, i: number, cast: number, x: number, y: number, k: number, t: number, mood: Mood = 'calm', flip = false, left = 1): void { c.save(); c.translate(x, y); oval(c, 'rgba(20,40,20,.25)', 0, 2, 32 * k, 6 * k); c.scale(flip ? -k : k, k); if (mood === 'glad') c.translate(0, -7 * Math.abs(Math.sin(t * 5 + i))); if (i === 0) hunter(c, cast === 1, t, mood); else if (i === 1) grazer(c, cast === 1, t, mood); else feed(c, cast === 1, left); c.restore(); }
 function keeper(c: Ctx, x: number, y: number, k: number, i: number, t: number, mood: 'calm' | 'glad' | 'oh', oar = false): void {
+  if (!oar) { figure(c, x, y - (mood === 'glad' ? 6 * Math.abs(Math.sin(t * 5 + i)) : 0) + 27 * k, 1.08 * k, { coat: '#a88a5a', legs: '#6a5236', hat: '#c8a868', skin: SK[i % 4], hair: '#3a2a22', up: mood === 'glad' ? 0.95 : mood === 'oh' ? 0.6 : 0, mood: mood === 'oh' ? 'oh' : 'glad' }); return; }
   const sk = SK[i % 4]; c.save(); c.translate(x, y - (mood === 'glad' ? 6 * Math.abs(Math.sin(t * 5 + i)) : 0)); c.scale(k, k); if (!oar) { oval(c, 'rgba(0,0,0,.25)', 0, 27, 22, 5); for (const d of [-7, 7]) { line(c, '#4a5a3a', 9, d, -8, d, 20); box(c, '#5a3a20', d - 7, 18, 14, 9, 3); } } box(c, '#5f8f4a', -17, -48, 34, 44, 9); box(c, '#e8dcb8', -6, -44, 12, 10, 2);
   for (const d of [-1, 1]) { const h = mood === 'glad' ? -80 : mood === 'oh' ? -62 : -24, q = mood === 'oh' ? 12 : 24; line(c, '#5f8f4a', 8, 15 * d, -42, 23 * d, (h - 42) / 2); line(c, sk, 6, 23 * d, (h - 42) / 2, q * d, h); } if (oar) { const a = Math.sin(t * 4) * 14; line(c, '#8a6234', 5, 24, -24, 34 + a, 30); oval(c, '#a8783e', 35 + a, 34, 6, 12); }
   oval(c, sk, 0, -64, 13, 15); oval(c, '#3f6a34', 0, -73, 20, 5); c.fillStyle = '#4c7c3e'; c.beginPath(); c.ellipse(0, -73, 14, 13, 0, Math.PI, 0); c.fill(); for (const d of [-5, 5]) oval(c, INK, d, -63, 1.9); if (mood === 'oh') oval(c, '#5a2a22', 0, -55, 3, 4); else { c.strokeStyle = '#6a2e22'; c.lineWidth = 2.3; c.beginPath(); c.arc(0, -58, 4.6, 0.3, 2.8); c.stroke(); } c.restore();
