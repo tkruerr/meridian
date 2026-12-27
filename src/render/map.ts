@@ -1854,7 +1854,7 @@ function labelSpot(s: GameState, c: number, x: number, y: number, width: number,
       let in3 = 0; for (let q = a; q <= b; q++) in3 += Number(own(q, yy - lift)) + Number(own(q, yy + lift));
       const full = fit(run * (0.4 + 0.3 * (in3 / run)));
       // Verdeckt eine Stadt den Namen, darf er in der Zeile zur Seite rücken und kleiner werden
-      for (const part of [1, 0.85, 0.72]) {
+      for (const part of c === s.player ? [1, 0.85, 0.72, 0.6] : [1, 0.85, 0.72]) {
         const size = full * part, long = (size * GLYPH * len) / CELL, tall = size / CELL / 2, slack = Math.max(0, (run - long * 1.1) / 2), steps = Math.min(6, Math.ceil(slack / 3));
         if (long < bestV) break;
         let free = false;
@@ -1868,7 +1868,7 @@ function labelSpot(s: GameState, c: number, x: number, y: number, width: number,
             const dy = ((q / W) | 0) - yy, big = q === cap;
             if (dy > tall + 1 || dy < -tall - (big ? 5 : 3)) continue;
             const dx = Math.abs(((((q % W) + 0.5 - at + W * 1.5) % W) + W) % W - W / 2), half = big ? 4 : 3;
-            hid += Math.max(0, Math.min(half * 2, long / 2 + half - dx)) * (big ? 2.5 : 1);
+            hid += Math.max(0, Math.min(half * 2, long / 2 + half - dx)) * (big ? (c === s.player ? 6 * Math.max(1, tall / 2.5) : 2.5) : 1); // im eigenen Land stehen dort Wahrzeichen und Garnison
           }
           if (!hid && !taken) free = true;
           const v = Math.max(0.06, (1 - taken / 8) ** 2) * (long * part * near * (on / 24) ** 2) / (1 + hid / (12 * Math.max(1, tall / 2.5))); // große Schrift verträgt eine Stadt eher
