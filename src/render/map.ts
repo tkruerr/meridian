@@ -1258,12 +1258,13 @@ export class MapView {
   private labelJob: Generator<void, void> | null = null;
   private *labelParts(s: GameState): Generator<void, void> {
     let k = 0;
-    const lang = document.documentElement.lang === 'en' ? 'en' : 'de';
+    const lang = document.documentElement.lang === 'en' ? 'en' : 'de', towns = new Map<number, number[]>(); // Städte je Land, ihnen weicht der Name aus
+    for (const q of s.cities ?? []) { const o = s.owner[q.cell], l = towns.get(o); if (l) l.push(q.cell); else towns.set(o, [q.cell]); }
     const put = (c: number, x: number, y: number, w: number, part: boolean) => {
       const name = countryName(s.countries[c], lang).toLocaleUpperCase(lang);
       const len = Math.max(4, name.length), most = Math.max(10, Math.min(part ? 34 : 90, (w * CELL * 0.9) / len * 1.22));
-      const [lx, ly, room] = labelSpot(s, c, x, y, w, len);
-      const size = Math.max(part ? 6 : 10, most * 0.62, Math.min(most, (room * CELL) / (len * GLYPH)));
+      const fit = (room: number) => Math.max(part ? 6 : 10, most * 0.62, Math.min(most, (room * CELL) / (len * GLYPH))); // Schriftgröße, die in eine Zeile dieser Breite passt
+      const [lx, ly, size] = labelSpot(s, c, x, y, w, len, towns.get(c) ?? [], fit);
       let tx = this.labelPool[k];
       if (!tx) {
         tx = new Text({ text: '', style: { fontFamily: MAP_FONT, fill: INK, align: 'center' } });
@@ -1569,13 +1570,13 @@ function labelArea(s: GameState, c: number, x: number, y: number, w: number): { 
 const GLYPH = 0.8; // Breite eines Großbuchstabens samt Abstand, im Verhältnis zur Schriftgröße
 /**
  * Platz für den Ländernamen: die Zeile, in der das Land breit genug ist, nah am Schwerpunkt und nicht auf der Hauptstadt,
- * wo Stern, Name und Truppen stehen. Liefert Mitte und nutzbare Breite in Zellen.
+ * wo Stern, Name und Truppen stehen, möglichst auch nicht auf anderen Städten. Liefert Mitte in Zellen und Schriftgröße.
  */
-function labelSpot(s: GameState, c: number, x: number, y: number, width: number, len: number): [number, number, number] {
-  const { W, H } = s, reach = Math.max(4, Math.ceil(width * 0.6)), cap = s.countries[c].capital, capX = cap % W, capY = (cap / W) | 0;
+function labelSpot(s: GameState, c: number, x: number, y: number, width: number, len: number, towns: readonly number[], fit: (room: number) => number): [number, number, number] {
+  const { W, H } = s, reach = Math.max(4, Math.ceil(width * 0.6)), cap = s.countries[c].capital;
   const own = (xx: number, yy: number) => yy >= 0 && yy < H && s.owner[yy * W + ((xx % W) + W) % W] === c;
   const cx = Math.floor(x), cy = Math.floor(y);
-  let best: [number, number, number] = [x, y, width], bestV = 0;
+  let best: [number, number, number] = [x, y, fit(width)], bestV = 0;
   for (let yy = Math.max(1, cy - reach); yy <= Math.min(H - 2, cy + reach); yy++) {
     for (let a = cx - reach; a <= cx + reach; a++) {
       if (!own(a, yy)) continue;
@@ -1584,11 +1585,30 @@ function labelSpot(s: GameState, c: number, x: number, y: number, width: number,
       // die Zeilen darüber und darunter zählen mit, sonst ragt die Schrift in enge Stellen
       const lift = Math.max(1, Math.round(Math.min(run, width) / len / 1.5));
       let in3 = 0; for (let q = a; q <= b; q++) in3 += Number(own(q, yy - lift)) + Number(own(q, yy + lift));
-      const room = run * (0.4 + 0.3 * (in3 / run)), tall = Math.max(1, room / len), half = Math.min(room, width) / 2 + 1;
-      let dx = Math.abs(((capX + 0.5 - mid + W * 1.5) % W) - W / 2); if (dx > W / 2) dx = W - dx;
-      const near = capY - yy, onCap = dx < half && near < tall + 1 && near > -tall - 2.5;
-      const v = Math.min(room, width * 0.95) * (1 - 0.45 * Math.min(1, Math.hypot(yy + 0.5 - y, (mid - x) * 0.5) / reach)) * (onCap ? 0.6 : 1);
-      if (v > bestV) { bestV = v; best = [mid, yy + 0.5, room]; }
+      const full = fit(run * (0.4 + 0.3 * (in3 / run)));
+      // Verdeckt eine Stadt den Namen, darf er in der Zeile zur Seite rücken und kleiner werden
+      for (const part of [1, 0.85, 0.72]) {
+        const size = full * part, long = (size * GLYPH * len) / CELL, tall = size / CELL / 2, slack = Math.max(0, (run - long * 1.1) / 2), steps = Math.min(6, Math.ceil(slack / 3));
+        if (long < bestV) break;
+        let free = false;
+        for (let k = -steps; k <= steps; k++) {
+          const at = mid + (steps && (slack * k) / steps), near = 1 - 0.6 * Math.min(1, Math.hypot(yy + 0.5 - y, (at - x) * 0.8) / reach);
+          if (long * near < bestV) continue;
+          let on = 0;
+          for (let q = 0; q < 8; q++) { const xx = Math.floor(at + (q / 7 - 0.5) * long); on += Number(own(xx, yy - lift)) + Number(own(xx, yy)) + Number(own(xx, yy + lift)); }
+          let hid = 0;
+          for (const q of towns) {
+            const dy = ((q / W) | 0) - yy, big = q === cap;
+            if (dy > tall + 1 || dy < -tall - (big ? 5 : 3)) continue;
+            const dx = Math.abs(((((q % W) + 0.5 - at + W * 1.5) % W) + W) % W - W / 2), half = big ? 4 : 3;
+            hid += Math.max(0, Math.min(half * 2, long / 2 + half - dx)) * (big ? 2.5 : 1);
+          }
+          if (!hid) free = true;
+          const v = (long * part * near * (on / 24) ** 2) / (1 + hid / (12 * Math.max(1, tall / 2.5))); // große Schrift verträgt eine Stadt eher
+          if (v > bestV) { bestV = v; best = [at, yy + 0.5, size]; }
+        }
+        if (free) break;
+      }
       a = b;
     }
   }
