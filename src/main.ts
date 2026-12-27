@@ -10,7 +10,7 @@ import '@fontsource/barlow-semi-condensed/latin-ext-400.css';
 import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
-import { offeredDeal, stabTarget } from './sim';
+import { occupier, exileHost, offeredDeal, stabTarget } from './sim';
 import { cellDistance } from './sim/grid';
 import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
@@ -799,7 +799,7 @@ function bulletin(e: GameEvent, p: number): boolean {
   else if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('dawn', t('bl_peace', { c: name(c) }), t('bl_peaceText'), [p, c], false); }
   else if (e.type === 'allianceFormed' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('parade', t('bl_ally', { c: name(c) }), t('bl_allyText'), [p, c], false); }
   else if (e.type === 'allianceBroken' && e.by !== p && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('winter', t('bl_allyEnd', { c: name(c) }), t('bl_allyEndText'), [c, p], true); }
-  else if (e.type === 'crisis') show(e.phase === 'won' ? 'dawn' : e.kind === 'climate' ? 'flood' : e.kind === 'hegemon' ? 'air' : 'revolt', `${t('crisis')}: ${t('cr_' + e.kind)}`, t(e.phase === 'start' ? 'bl_crisis' : e.phase === 'won' ? 'bl_crisisWon' : 'bl_crisisLost'), e.arg >= 0 ? [e.arg] : [], e.phase !== 'won');
+  else if (e.type === 'crisis') show(e.phase === 'won' ? 'dawn' : e.kind === 'climate' ? 'flood' : e.kind === 'hegemon' ? 'air' : 'revolt', `${t('crisis')}: ${t('cr_' + e.kind)}`, s.exile && e.phase === 'start' ? '' : t(e.phase === 'start' ? 'bl_crisis' : e.phase === 'won' ? 'bl_crisisWon' : 'bl_crisisLost'), e.arg >= 0 ? [e.arg] : [], e.phase !== 'won');
   else if (e.type === 'saga' && e.how === 'chapter' && !filmMode) show(CHAPTER_SCENE[Number(e.id)], `${t('sg_chapter', { n: e.id })}: ${t('sg_ch' + e.id)}`, t(`sg_ch${e.id}_t`, { foe: name(s.saga!.foe) }), [], false);
   else if (e.type === 'finale' && e.how === 'strike') show('air', t('bl_fz_strike'), t('bl_fz_strike_s'), (s.finale?.foes ?? []).filter((c) => atWar(s, c, p)).slice(0, 5), true);
   else if (e.type === 'finale' && e.how === 'lost') show('defeat', t('bl_fz_lost'), t('bl_fz_lost_s'), [p], true);
@@ -926,7 +926,7 @@ function handleEvents(evs: GameEvent[]) {
         break;
       case 'nation': key = e.crown ? 'ev_nationCrown' : 'ev_nation'; raw = { x: t('nw_' + e.id), fx: nationGain(winCtx(), nationStepDef(e.id)!) }; cls = 'good'; break;
       case 'ambition': key = 'ev_ambition_' + e.phase; if (e.id) keys = { a: 'an_' + e.id }; cls = e.phase === 'lost' ? 'bad' : 'good'; break;
-      case 'crisis': key = `ev_crisis_${e.kind}_${e.phase}`; if (e.arg >= 0) ids = { c: e.arg }; cls = e.phase === 'won' ? 'good' : 'bad'; break;
+      case 'crisis': key = `ev_crisis_${e.kind}_${e.phase}` + (s.exile && e.kind === 'climate' && e.phase === 'start' ? '_x' : ''); if (e.arg >= 0) ids = { c: e.arg }; cls = e.phase === 'won' ? 'good' : 'bad'; break;
       case 'treatyEnd': if (e.by === p || e.on === p) { key = 'ev_treatyEnd'; ids = { c: e.by === p ? e.on : e.by }; keys = { k: 'ty_' + e.kind }; cls = e.on === p ? 'good' : 'bad'; } break;
       case 'freed': key = 'ev_freed'; ids = { c: e.country, by: e.by }; cls = e.by === p ? 'good' : e.from === p ? 'bad' : ''; break;
       case 'ultimatum': if (e.from === p || e.to === p) {
@@ -3694,6 +3694,11 @@ function diploRows(c: number): string {
 
 function diploButtons(c: number): string {
   const p = s.player;
+  // Im Exil gibt es keine Diplomatie. Statt lauter grauer Knöpfe steht hier, was dieses Land gerade für dich bedeutet.
+  if (s.exile) {
+    const foe = occupier(s, p).id, role = c === foe ? 'foe' : c === exileHost(s) ? 'host' : foe >= 0 && atWar(s, c, foe) ? 'ally' : 'none';
+    return `<p class="hint ${role === 'foe' ? 'bad' : role === 'none' ? '' : 'good'}">${esc(t('xc_' + role, { c: name(c), foe: foe >= 0 ? name(foe) : '?' }))}</p><div class="row"><button data-a="sideMin">${icon('Flag')}${esc(t('xc_back'))}</button></div>`;
+  }
   const b: string[] = [];
   let hint = '', warHint = '', bye = '';
   let pleaHint: { ok: boolean; text: string } | null = null;
