@@ -22,6 +22,12 @@ function kid(c: Ctx, x: number, y: number, coat: string, m: 1 | -1): void { box(
 function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (let i = 0; i < 3; i++) shape(c, f, x, y - h + i * h * 0.2, x - h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22, x + h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22); box(c, INK, x - 1.2, y - 3, 2.4, 4); }
 
 const DRAWN: Record<string, (c: Ctx) => void> = {
+  parcel(c) {
+    const g = c.createLinearGradient(0, 0, 0, 66); g.addColorStop(0, '#1f2a4c'); g.addColorStop(0.55, '#7a4a60'); g.addColorStop(1, '#eeb478'); c.fillStyle = g; c.fillRect(0, 0, W, H); oval(c, '#ffd890', 100, 50, 16, 16); shape(c, '#4a4a72', 0, 66, 18, 38, 34, 54, 56, 30, 84, 60, 104, 44, W, 62, W, 72, 0, 72); shape(c, '#d8e0ee', 56, 30, 64, 39, 58, 37, 54, 41, 47, 38); box(c, '#c4cfe2', 0, 66, W, 24);
+    for (const [x, k] of [[16, 1], [36, 0.8], [112, 1]] as const) { box(c, '#7a4a34', x - 8 * k, 76 - 14 * k, 16 * k, 14 * k); shape(c, '#e8eef8', x - 11 * k, 76 - 13 * k, x, 76 - 25 * k, x + 11 * k, 76 - 13 * k); box(c, '#ffce7a', x - 3 * k, 76 - 10 * k, 6 * k, 5 * k); }
+    oval(c, '#e05a40', 74, 81, 13, 4); oval(c, '#c4cfe2', 74, 81, 9, 2.6); c.fillStyle = '#d8503e'; c.beginPath(); c.ellipse(74, 38, 19, 15, 0, Math.PI, 0); c.fill(); shape(c, '#f0e8d8', 68, 38, 74, 23, 80, 38); for (const v of [-19, -6, 6, 19]) line(c, '#e8e0d0', 1, 74 + v, 38, 74 + v * 0.3, 54); box(c, '#b07a44', 66, 54, 16, 14); box(c, '#f4f0e6', 70, 56, 8, 10); box(c, '#d8403a', 73, 57.5, 2, 7); box(c, '#d8403a', 70.6, 60, 6.8, 2);
+    shape(c, '#c8503e', 12, 14, 8, 5, 13, 5, 20, 12); oval(c, '#e8e2d4', 32, 15, 21, 4.4); shape(c, '#8a93ac', 36, 16, 22, 25, 27, 25, 42, 17); for (let i = 0; i < 4; i++) box(c, '#f4c45a', 24 + i * 6, 13, 2.4, 2);
+  },
   tower(c) {
     const g = c.createLinearGradient(0, 0, 0, 66); g.addColorStop(0, '#1f2a4c'); g.addColorStop(0.55, '#7a4a60'); g.addColorStop(1, '#eeb478'); c.fillStyle = g; c.fillRect(0, 0, W, H); oval(c, '#ffd890', 38, 58, 17, 17); box(c, '#26352f', 0, 60, W, 30); box(c, '#3a3e4c', 0, 68, W, 13); for (let i = 0; i < 7; i++) { box(c, '#d8d2c0', 4 + i * 20, 74, 10, 1.6); glow(c, '#ffd890', 6 + i * 20, 66, 4, 0.9); glow(c, '#ffd890', 6 + i * 20, 83, 4, 0.9); }
     box(c, '#8a8494', 106, 34, 9, 32); shape(c, '#a8a2ae', 99, 20, 122, 20, 118, 35, 103, 35); box(c, '#f4c878', 102, 22, 17, 7); box(c, '#5a5668', 98, 17, 25, 3); line(c, '#5a5668', 1.4, 110, 17, 110, 9); oval(c, '#ff6a50', 110, 8, 2, 2);

@@ -147,6 +147,8 @@ import { SHADOW_KINDS, SHADOW_STAB, shadowOpen, shadowRound } from '../sim/shado
 import { shadowSpot, type ShadowShot } from './shadow';
 import { planeTime, TOWER_ALL, TOWER_N, TOWER_STAB, towerOpen, towerPlanes, towerSky } from '../sim/tower';
 import { towerSpot, type TowerShot } from './tower';
+import { PARCEL_N, PARCEL_STAB, parcelOff, parcelOpen, parcelSum } from '../sim/parcel';
+import type { ParcelShot } from './parcel';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1846,6 +1848,26 @@ export const towerFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   const n = x.done; if (!n) return;
   yield { shot: shot('end', { n }), chap: t('atc_sum', { p: x.hits, m: TOWER_ALL }), title: t('atc_e' + n), text: t(`atc_e${n}_s`, { a: TOWER_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Hilfe aus der Luft ----------
+export const parcelFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.parcel; if (!x || !parcelOpen(s)) return;
+  const place = t('rlf_place', { date: o.date() }), on = () => s.parcel === x && parcelOpen(s), shot = (what: ParcelShot['what'], more: Partial<ParcelShot> = {}): Shot => ({ k: 'parcel', what, seed: x.seed, round: Math.min(x.got.length, PARCEL_N - 1), ...more });
+  if (!x.got.length) {
+    let go = false;
+    yield { shot: shot('scene'), chap: place, title: t('rlf_t'), text: t('rlf_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Play', label: t('rlf_go'), sub: t('rlf_go_s', { a: PARCEL_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('rlf_no'), go: () => o.run({ t: 'parcel', at: -1 }) }] };
+    if (!go || !on()) return;
+  }
+  while (on()) {
+    const r = x.got.length, clock = { v: 500 }, chap = () => t('rlf_pts', { n: Math.min(PARCEL_N, r + 1), m: PARCEL_N, p: parcelSum(x.got) }), before = chap(); let at = -1;
+    yield { shot: shot('aim', { clock }), chap: before, tap: true, grip: true, text: t('rlf_q' + r), hint: r === 1 || r === 3 ? undefined : { face: castHtml('emil'), text: t('rlf_tip' + r) }, picks: [{ icon: 'Hand', cls: 'say', label: t('rlf_now'), sub: t('cdn_now_s'), go: () => { at = clock.v; o.run({ t: 'parcel', at }); } }] };
+    if (at < 0) return; const got = x.got[r], off = parcelOff(x.seed, r, at);
+    yield { shot: shot('fall', { round: r, at }), chap: before, grip: true, text: t('rlf_fall'), sound: 'move', ms: 2400, hold: true };
+    yield { shot: shot('hit', { round: r, at, got }), chap: chap(), grip: true, text: t(got > 1 ? 'rlf_h' + got : off < 0 ? 'rlf_left' : 'rlf_right'), sound: got === 3 ? 'triumph' : got ? 'cheer' : 'boo' };
+  }
+  const n = x.done; if (!n) return;
+  yield { shot: shot('end', { n }), chap: t('rlf_sum', { p: parcelSum(x.got), m: PARCEL_N * 3 }), title: t('rlf_e' + n), text: t(`rlf_e${n}_s`, { a: PARCEL_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------

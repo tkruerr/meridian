@@ -531,6 +531,7 @@ export type GameEvent =
   | { type: 'zodiac'; how: 'start' | 'done'; n?: number }
   | { type: 'shadow'; how: 'start' | 'done'; n?: number }
   | { type: 'tower'; how: 'start' | 'done'; n?: number }
+  | { type: 'parcel'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -796,6 +797,8 @@ export interface ZodiacJob { until: number; seed: number; round: number; pts: nu
 export interface ShadowJob { until: number; seed: number; round: number; hits: number; done?: number }
 /** Fluglotse: Anflug, gerufene Maschinen und Landungen; done nur im Film nach dem Ende (tower.ts) */
 export interface TowerJob { until: number; seed: number; round: number; order: number[]; hits: number; done?: number }
+/** Hilfe aus der Luft: Punkte je Abwurf; done nur im Film nach dem Ende (parcel.ts) */
+export interface ParcelJob { until: number; seed: number; got: number[]; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -1073,6 +1076,7 @@ export interface GameState {
   zodiac?: ZodiacJob; zodiacNext?: number; // Sternwarte (zodiac.ts)
   shadow?: ShadowJob; shadowNext?: number; // Schattentheater (shadow.ts)
   tower?: TowerJob; towerNext?: number; // Fluglotse (tower.ts)
+  parcel?: ParcelJob; parcelNext?: number; // Hilfe aus der Luft (parcel.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
