@@ -4,6 +4,7 @@
 // Freunde suchen. Kriegserklärungen und Forderungen der Kräfte bleiben beim Spieler.
 
 import { handsFeast, handsOpen } from './hands';
+import { doorBlock, nextCost, nextOpen } from './nextdoor';
 import { courtCost, courtOpen } from './courted';
 import { bestLab, labOpen } from './lab';
 import { DEFAULT_PARAMS } from './ai-params';
@@ -176,6 +177,7 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     const a = promotion(s), l = loreDue(s), c = captiveOpen(s), trick = trickAdvice(s);
     const bluff = baronOpen(s) ? baronAdvice(s) : null;
     if (bluff) yield ['baron', [[bluff[0], { t: 'baron', act: bluff[0], at: bluff[1] }]]];
+    if (nextOpen(s)) { const a = doorBlock(s, 'home') === '' && s.countries[s.player].treasury > nextCost(s) * 3 ? 'home' : 'no'; yield ['nextdoor', [[a, { t: 'nextdoor', act: a }]], undefined, s.nextdoor!.v]; }
     if (handsOpen(s)) yield ['hands', [['later', { t: 'hands', act: 'later' }]]];
     if (s.hands?.wish === 'feast' && s.countries[s.player].treasury > handsFeast(s) * 2) yield ['hands', [['feast', { t: 'hands', act: 'feast' }]]];
     if (trick) yield ['trick', [['done', { t: 'trick', id: trick }]]];
