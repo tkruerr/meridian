@@ -2677,8 +2677,8 @@ function involves(e: GameEvent, p: number): boolean {
 }
 const CHRONICLE_MAX = 300;
 function addChronicle(l: NonNullable<GameState['chronicle']>[number]) {
-  // Verpasste Kleinigkeiten gehören in die Meldungen, nicht in die Geschichte des Landes
-  if (l.key === 'ev_gu_left' || l.key === 'ev_sp_skip') return;
+  // Verpasste Kleinigkeiten, Warnungen und Kasernenalltag gehören in die Meldungen, nicht in die Geschichte des Landes
+  if (/^ev_(gu_left|sp_skip|call_start|rs_)/.test(l.key)) return;
   const c = (s.chronicle ??= []);
   // Koalitionen kommen oft in Wellen: nur die erste Meldung innerhalb von 60 Tagen festhalten
   if (l.key === 'ev_coalition' && c.some((x) => x.key === l.key && l.day - x.day < 60)) return;
@@ -2692,7 +2692,7 @@ function chronicleList(max: number, newest = false): string {
   if (!c.length) return '';
   const part = c.slice(-max); if (newest) part.reverse();
   const rows = part.map((l) => `<li class="${l.cls}"><span>${esc(fdate(l.day))}</span>${logFlag(l)}<em>${esc(logText(l))}</em></li>`).join('');
-  return `<div class="chron${newest ? ' newest' : ''}"><h3>${esc(t('chronicle'))}</h3><ol>${rows}</ol></div>`;
+  return `<div class="chron"><h3>${esc(t('chronicle'))}</h3><ol>${rows}</ol></div>`;
 }
 
 /** Textbaustein im Protokoll: Schlüssel, „city:<Nr>“, „motion:<Art>:<Land>“ oder eine Zahl. Bleibt so in beiden Sprachen lesbar. */
