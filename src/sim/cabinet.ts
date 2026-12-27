@@ -3,7 +3,7 @@
 
 import { addRelation } from './diplomacy';
 import type { Fx } from './mods';
-import { quiet, weighty } from './pace';
+import { first, quiet, weighty } from './pace';
 import { addStab } from './realm';
 import { namesOf, voicesOf } from './units';
 import type { AffairAct, GameState, MinisterId, PostId } from './types';
@@ -107,7 +107,7 @@ export function settleAffair(s: GameState, act: AffairAct): boolean {
 }
 export function cabinetStep(s: GameState): void {
   if (!live(s)) return;
-  const c = (s.cabinet ??= { in: {}, n: 0, next: CAB_FIRST });
+  const c = (s.cabinet ??= { in: {}, n: 0, next: first(s, CAB_FIRST, 811, 0, 45) });
   // Bewerber warten, bis andere Fragen beantwortet sind
   if (s.day === c.next && openPost(s)) { if (quiet(s)) s.asked = s.day; else c.next++; }
   // Wer eine Affäre aussitzt, stellt sich vor den Minister

@@ -2847,6 +2847,19 @@
     }
   },
   {
+    "id": "2026-12-27-neuer-anfang",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Jede Partie beginnt anders",
+      "en": "Every game starts differently"
+    },
+    "text": {
+      "de": "Bisher kam im ersten halben Jahr fast immer dasselbe in derselben Reihenfolge. Jetzt mischt jede neue Partie ihren Anfang: Mal kommt zuerst ein Minister, mal ein Abenteuer, mal eine Forderung.",
+      "en": "Until now the first half year brought almost the same things in the same order. Now every new game shuffles its opening: sometimes a minister comes first, sometimes an adventure, sometimes a demand."
+    }
+  },
+  {
     "id": "2026-12-27-kluge-haltung",
     "date": "2026-12-27",
     "image": "shield",

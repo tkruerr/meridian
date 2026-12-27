@@ -4,7 +4,7 @@
 
 import { addRelation, relation } from './diplomacy';
 import type { Fx } from './mods';
-import { dire, quiet } from './pace';
+import { dire, first, quiet } from './pace';
 import { addStab } from './realm';
 import { atWar } from './state';
 import type { FiniJob, FiniTrait, GameState } from './types';
@@ -86,7 +86,7 @@ export function finiAdvice(s: GameState): FiniJob | 'yes' {
 }
 export function finiStep(s: GameState): void {
   if (!s.cities || s.player < 0) return;
-  if (!s.fini) { if (s.day < 5 || !here(s)) return; s.fini = { next: Math.max(s.day + 25, FINI_FIRST), step: 0, brave: FINI_START, wit: FINI_START, heart: FINI_START }; }
+  if (!s.fini) { if (s.day < 5 || !here(s)) return; s.fini = { next: Math.max(s.day + 25, first(s, FINI_FIRST, 815, 50, 90)), step: 0, brave: FINI_START, wit: FINI_START, heart: FINI_START }; }
   const f = s.fini;
   if (f.job || !here(s)) return;
   if (f.card) { if (s.day >= f.until!) meetFini(s, f.card === 'meet' ? 'no' : f.card === 'job' ? finiAdvice(s) as FiniJob : finiOrder(s)[0]); return; }

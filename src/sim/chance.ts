@@ -6,7 +6,7 @@ import { canDeclareWar, recruitCell, recruitCost } from './actions';
 import { ARMY_SIZE } from './balance';
 import { addRelation, allied, linked, relation } from './diplomacy';
 import { cedeLand } from './hearts';
-import { grim, idle, quiet } from './pace';
+import { first, grim, idle, quiet, OPENING } from './pace';
 import { addStab } from './realm';
 import { atWar, enemiesOf, updateStats, lacks, nearness } from './state';
 import { borderLand } from './treaty';
@@ -77,6 +77,7 @@ export function chanceStep(s: GameState): void {
     if (s.day > c.until || (c.id === 'sale' && saleFoe(s, c.on) < 0) || !s.countries[c.on].alive || (c.id === 'vassal' && s.countries[c.on].overlord !== p) || atWar(s, p, c.on)) delete s.chance;
     return;
   }
+  if (s.chanceNext === undefined && s.day <= OPENING) s.chanceNext = first(s, CHANCE_FIRST, 814, 5, 65);
   if (s.day < (s.chanceNext ?? CHANCE_FIRST) - (s.chanceNext && idle(s) ? CHANCE_PULL : 0) || s.day % 5 || !quiet(s)) return;
   const bad = grim(s), due = s.day - (s.summitSeen ?? -INVITE_EVERY) >= INVITE_EVERY;
   const all = (['land', 'weak', 'brain', 'arms', 'vassal', 'invite', 'asylum', 'flood', 'sale', 'games'] as ChanceId[]).filter((x) => (!bad || x === 'arms' || x === 'weak') && (x !== s.chanceLast || (x === 'invite' && due))).flatMap((id) => { const l = hosts(s, id); return l.length ? [{ id, l }] : []; });
