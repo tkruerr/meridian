@@ -1208,6 +1208,7 @@ export class MapView {
     names.forEach((tx, i) => { tx.x = this.cityX[i]; }); // seit dem letzten Mal vielleicht zur Seite gerückt
     const lands: number[] = [];
     for (const tx of this.labelPool) if (tx.visible && tx.renderable) lands.push(tx.x, tx.y, tx.width * 0.5, tx.height * 0.3);
+    const far = scale < CITY_NAME_ZOOM, clear = (x: number, y: number, w: number) => !far || !land(x, y, w); // aus der Ferne geht der Ländername vor
     const land = (x: number, y: number, w: number) => { for (let k = 0; k < lands.length; k += 4) if (Math.abs(lands[k] - x) < w + lands[k + 2] && Math.abs(lands[k + 1] - y) < h + lands[k + 3]) return true; return false; };
     const move = names.map((tx, i) => army(tx.x, this.cityY[i], W[i])), up = names.map((tx, i) => !move[i] && land(tx.x, this.cityY[i], W[i]));
     const put = (i: number, y: number) => { names[i].y = y; names[i].renderable = true; placed.push(names[i].x, y, W[i]); };
@@ -1218,18 +1219,18 @@ export class MapView {
       let free = !army(tx.x, y, W[i]) && !land(tx.x, y, W[i]);
       for (let k = 0; free && k < placed.length; k += 3) if (Math.abs(placed[k] - tx.x) < placed[k + 2] + W[i] && Math.abs(placed[k + 1] - y) < h * 2.1) free = false;
       for (let k = i + 1; free && k < names.length; k++) if (up[k] && Math.abs(names[k].x - tx.x) < W[k] + W[i] && Math.abs(this.cityY[k] - y) < h * 2.1) free = false; // die dürfen noch stehen bleiben
-      put(i, free ? y : this.cityY[i]);
+      if (free || !far) put(i, free ? y : this.cityY[i]); else tx.renderable = false;
     });
     names.forEach((tx, i) => {
       if (!move[i]) return;
       const y = this.cityY[i] - lift;
-      let free = !army(tx.x, y, W[i]);
+      let free = !army(tx.x, y, W[i]) && clear(tx.x, y, W[i]);
       for (let k = 0; free && k < placed.length; k += 3) if (Math.abs(placed[k] - tx.x) < placed[k + 2] + W[i] && Math.abs(placed[k + 1] - y) < h * 2.1) free = false;
       if (free) { put(i, y); return; }
       // Über und unter der Stadt ist es eng: neben das Stadtbild, links oder rechts
       const near = 13 * mapUi / scale, side = this.cityY[i] - near * 1.35;
       for (const x of [this.cityX[i] - W[i] - near, this.cityX[i] + W[i] + near]) {
-        if (army(x, side, W[i])) continue;
+        if (army(x, side, W[i]) || !clear(x, side, W[i])) continue;
         let ok = true;
         for (let k = 0; ok && k < placed.length; k += 3) if (Math.abs(placed[k] - x) < placed[k + 2] + W[i] && Math.abs(placed[k + 1] - side) < h * 2.1) ok = false;
         if (ok) { tx.x = x; put(i, side); return; }
