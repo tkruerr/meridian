@@ -7,6 +7,7 @@ import { petHtml } from './pet';
 import { reelsHtml } from './reels';
 import { mailOpen, labOffer, treeDone } from '../sim';
 import { tinkerHtml } from './tinker';
+import { houseHtml } from './house';
 import { labHtml } from './lab';
 import { electionHtml } from './election';
 import { firmHtml } from './firm';
@@ -260,7 +261,7 @@ function state(c: WinCtx): Paged {
   const top = `<div class="now"><b>${c.icon('Heart')}${esc(t(now === Math.round(tg.value) ? 'stabHold' : 'stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>`;
   const laws = `${budgetHtml(c)}${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}
     <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}${occupationHtml(c)}`;
-  return { top, pages: { rule: coupHtml(c) + hint(c, t('stabHint') + (s.cities ? ' ' + t('trustHint') : '')) + goldenHtml(c) + lotsHtml(c) + electionHtml(c) + factionHtml(c, fxText) + cabinetHtml(c) + deputyHtml(c), laws, name: fameHtml(c) + shieldHtml(c) + petHtml(c) + reelsHtml(c) + guestsHtml(c) } };
+  return { top, pages: { rule: coupHtml(c) + hint(c, t('stabHint') + (s.cities ? ' ' + t('trustHint') : '')) + goldenHtml(c) + lotsHtml(c) + electionHtml(c) + factionHtml(c, fxText) + cabinetHtml(c) + deputyHtml(c), house: houseHtml(c), laws, name: fameHtml(c) + shieldHtml(c) + petHtml(c) + reelsHtml(c) + guestsHtml(c) } };
 }
 
 // ---------- Militär ----------

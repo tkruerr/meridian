@@ -1976,6 +1976,19 @@
     }
   },
   {
+    "id": "2026-12-27-palast",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Dein Palast: Richte zwölf Räume ein",
+      "en": "Your palace: furnish twelve rooms"
+    },
+    "text": {
+      "de": "Architektin Pia Plan baut deinen Palast um! Such dir Räume aus, vom Schwimmbad bis zur Sternwarte, und setz sie an den richtigen Platz. Die Küche wohnt gern neben dem Festsaal, das Schlafzimmer hasst die Werkstatt. Zufriedene Räume helfen deinem Land doppelt. Du findest den Palast unter Staat.",
+      "en": "Architect Pia Plan rebuilds your palace! Choose rooms, from the pool to the observatory, and put them in the right place. The kitchen likes to live next to the ballroom, the bedroom hates the workshop. Happy rooms help your country twice as much. You find the palace under State."
+    }
+  },
+  {
     "id": "2026-12-27-blip",
     "date": "2026-12-27",
     "image": "dawn",

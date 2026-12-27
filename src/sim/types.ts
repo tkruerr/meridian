@@ -281,6 +281,8 @@ export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
 /** Zeitmaschine (clock.ts): Einträge im Notizbuch und Mitbringsel der Zeitreise */
 export interface ClockNote { day: number; k: 'war' | 'peace' | 'vassal' | 'fall' | 'city' | 'world'; a: number; b: number; city?: number; id?: WorldEventKind; cont?: Continent; me?: boolean; ok?: boolean }
 export type ClockGift = 'dino' | 'twin' | 'sock' | 'paper' | 'nap';
+/** Räume im Palast (house.ts) */
+export type RoomId = 'kitchen' | 'hall' | 'books' | 'music' | 'bed' | 'vault' | 'pool' | 'stars' | 'arms' | 'gym' | 'play' | 'green' | 'work' | 'maps' | 'mail' | 'zoo';
 /** Besucher aus dem All (alien.ts) */
 export type AlienGift = 'drive' | 'fluff' | 'shell';
 export type AlienAct = 'hello' | 'army' | 'fix' | 'pal' | 'hide' | 'keep' | 'show' | 'give' | 'ok' | AlienGift;
@@ -630,6 +632,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'star'; n: number; need: number }
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
+  | { type: 'house'; how: 'open' | 'plans' | 'room' | 'full' | 'dream'; id?: RoomId; mood?: number }
   | { type: 'alien'; how: 'crash' | 'seen' | 'home' | 'sold' | 'back'; c: number }
   | { type: 'broker'; how: 'open' | 'sold' | 'lost'; c: number; n: number }
   | { type: 'tinker'; how: 'open' | 'find' | 'boom' | 'tier' | 'all' | 'full'; id?: string }
@@ -1015,6 +1018,8 @@ export interface GameState {
   /** Eingeweiht (cabal.ts): Länder ids schlagen am Tag until gegen foe los; ask wartet auf den Spieler. */
   cabal?: { foe: number; ids: number[]; until: number; ask?: true; join?: true; warned?: true };
   cabalNext?: number;
+  /** Palast (house.ts): rooms zwölf Plätze, oben links zuerst; plans zur Wahl, moves Umzüge, dream Traumhaus erreicht. */
+  house?: { n: number; next: number; open?: boolean; rooms: (RoomId | null)[]; plans: RoomId[]; moves: number; last?: number; dream?: boolean };
   /** Besucher aus dem All (alien.ts): night Nächte bisher, fix Teile, love Freundschaft, hush Heimlichkeit 0…100, had gesehene Nächte, open alle wissen Bescheid, who wer ihn haben will, pal kommt in Not zurück. */
   alien?: { next: number; cell?: number; card?: 'crash' | 'night' | 'seen' | 'bye' | 'back'; until?: number; night?: number; fix?: number; love?: number; hush?: number; scene?: number; had?: number[]; did?: AlienAct; who?: number; seen?: number; open?: boolean; late?: boolean; end?: 'home' | 'sold'; gift?: AlienGift; pal?: boolean; hit?: number };
   /** Maklerin (broker.ts): list Verkäufer, pick mit wem verhandelt wird, first erster und ask jetziger Preis, mood Geduld, face letzte Miene, cells gekaufte Felder. */

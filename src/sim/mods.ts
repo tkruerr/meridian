@@ -18,6 +18,7 @@ import { judgeFx, judgeRank } from './judge';
 import { baronFx } from './baron';
 import { tinkerFx } from './tinker';
 import { alienFx } from './alien';
+import { houseFx } from './house';
 import { gazetteFx, gazetteRank } from './gazette';
 import { thiefFx, thiefHired } from './thief';
 import { spaceFx } from './space';
@@ -151,6 +152,7 @@ export function refreshMods(s: GameState): void {
   if (s.tricks?.fx && s.countries[s.player]?.alive) for (const fx of trickFx(s)) add(list[s.player], fx);
   const bluff = s.player >= 0 && s.countries[s.player].alive ? baronFx(s) : null;
   if (bluff) add(list[s.player], bluff);
+  if (s.house?.open && s.countries[s.player]?.alive) for (const f of houseFx(s)) add(list[s.player], f);
   if (s.alien?.gift && s.countries[s.player]?.alive) add(list[s.player], alienFx(s)!);
   if (s.tinker?.got.length && s.countries[s.player]?.alive) for (const f of tinkerFx(s)) add(list[s.player], f);
   if (judgeRank(s) && s.countries[s.player]?.alive) add(list[s.player], judgeFx(s));
