@@ -340,6 +340,10 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Bund der Nachbarn, Goldenes Zeitalter, Mitstreiter:** Auch diese Karten lassen sich als Szene spielen (`giantFilm`, `goldenFilm` und `mateFilm` in `src/ui/films.ts`, Bilder in `src/ui/epoch.ts`). Die Regeln bleiben in `src/sim/giant.ts`, `src/sim/golden.ts` und `src/sim/mate.ts`.
 
+**Blip, der Besucher:** Absturz, jede Nacht, der neugierige Botschafter, Abschied und Wiedersehen lassen sich als Szene spielen (`visitorFilm` in `src/ui/films.ts`, Bilder in `src/ui/visitor.ts`). Die Regeln bleiben in `src/sim/alien.ts`.
+
+**Zeitmaschine und Vermitteln:** Auch diese Karten lassen sich als Szene spielen (`tickFilm` und `salonFilm` in `src/ui/films.ts`, Bilder in `src/ui/ticktock.ts` und `src/ui/salon.ts`). Die Regeln bleiben in `src/sim/clock.ts` und `src/sim/mediate.ts`.
+
 **Lazarettzüge:** Ein Abenteuer für Kriegszeiten (`src/sim/junction.ts`), frühestens ab Tag 60 und nach zehn Tagen Krieg. Zwei, drei und vier Züge fahren nacheinander über ein Gleisfeld mit drei oder sechs Weichen, und jede Weiche springt um, sobald ein Zug über sie gefahren ist. Vor der Abfahrt stellt der Spieler die Weichen so, dass jeder Zug an seinem Bahnhof ankommt. Jede Runde ist lösbar. Ohne Fehlfahrt gibt es 3 Stabilität, bei höchstens zwei 2, sonst 1. Nach der fünften übernimmt der Stellwerker.
 
 **Jahrmarkt:** Ein Abenteuer im Frieden (`src/sim/fair.ts`), frühestens ab Tag 45. An drei Buden zählt der richtige Augenblick: Hau den Lukas, Entenangeln, Dosenwerfen. Je nach Abstand gibt es bis zu drei Sterne pro Bude, ab 7 Sternen 3 Stabilität, ab 4 gibt es 2, sonst 1.
