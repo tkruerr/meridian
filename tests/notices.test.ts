@@ -185,3 +185,12 @@ test('Nach dem Krieg kommt der Kriegsbericht vor allem, was gewartet hat', () =>
   expect(d.deal([card('sturm')], 20_000, 130).open).toBeUndefined();
   expect(d.deal([card('sturm')], 40_000, 160).open?.id).toBe('sturm');
 });
+
+test('Eine Stadt in Gefahr löst ein ungelesenes Kriegsziel ab, aber nicht im ersten Moment', () => {
+  const d = new Deck(), aim = { ...C('warAim'), urgent: true }, peril = { ...C('peril'), pressing: true, urgent: true };
+  d.deal([aim], 0);
+  expect(d.deal([aim, peril], 5000).open?.id).toBe('warAim');
+  const r = d.deal([aim, peril], 16_000);
+  expect([r.open?.id, r.waiting.map((c) => c.id)]).toEqual(['peril', ['warAim']]);
+  expect(new Deck().deal([aim, peril], 0).open?.id).toBe('peril');
+});
