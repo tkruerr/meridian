@@ -2847,6 +2847,19 @@
     }
   },
   {
+    "id": "2026-12-27-wende",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Das Blatt wenden",
+      "en": "Turning the tide"
+    },
+    "text": {
+      "de": "Holst du deine Heimat zurück, obwohl der Krieg schon kippte, jubelt das ganze Land. Und beim Zwergenaufstand der Weltmaschine springt das Einkommen großer Länder nicht mehr jeden Tag hin und her.",
+      "en": "Win your homeland back after the war had already turned, and the whole country cheers. And during the Revenge of the small, the world machine no longer makes the income of big countries jump up and down every day."
+    }
+  },
+  {
     "id": "2026-12-27-flut",
     "date": "2026-12-27",
     "image": "flood",
