@@ -1,6 +1,7 @@
 // Drehbücher der Zwischensequenzen. Jedes ist ein Generator: Nach einer Frage läuft es mit dem Stand weiter, den die Antwort
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
+import { viewFrom } from './vista';
 import { pulse, shiftOf, upshotSet, type UpshotShot, type UpshotId } from './upshot';
 import {
   BREAK_STAB, demandDef, demandGold, FACTIONS, REFUSE, RIVAL, type FactionId,
@@ -895,17 +896,18 @@ export const GUEST_LOOK: Record<GuestId, [string, string]> = { baker: ['bread', 
 export const guestText = (o: { s: () => GameState; fmt: (v: number) => string }, i: GuestPick): string => { const s = o.s(), p = s.stats[s.player]; return effectText(guestEffect(s, i), s.exile?.base ?? p.income, p.manpowerCap, o.fmt) || t('gu_none'); };
 export const guestFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), g = s.guest; if (!g || !guestOpen(s)) return;
+  const seed = hashName(g.name + g.id) + Math.floor(g.until), view = viewFrom(s, seed);
   const [kind, trait] = GUEST_LOOK[g.id], back = g.back, chap = t(s.exile ? 'gu_place_x' : 'gu_place', { date: o.date() }), good = back === undefined || guestGood(g.id, back), who: Beat['who'] = { name: g.name, sub: t('gu_w_' + g.id) };
-  const shot = (mood: number): Shot => (trait ? { k: 'visit', own: land(s, s.player), face: { name: g.name, trait, level: 3 }, kind, mood, gifts: giftsOf(s), pet: petCalled(s) ? s.pet!.kind : undefined } : poster(s, 'letters'));
+  const shot = (mood: number): Shot => (trait ? { k: 'visit', own: land(s, s.player), face: { name: g.name, trait, level: 3 }, kind, mood, gifts: giftsOf(s), pet: petCalled(s) ? s.pet!.kind : undefined, view } : poster(s, 'letters'));
   const pic = (i: number): string => `guest:${g.id}_${'abc'[i]}`, seen = (i: number): Shot => ({ k: 'question', what: 'one', id: pic(i), own: land(s, s.player) }); // was eine Antwort bewirkt, als Bild
-  if (fresh) yield { shot: shot(0), chap, title: trait ? t(back === undefined ? 'gu_t' : 'gu_t2', { n: g.name }) : t('gu_w_' + g.id), text: t(!trait ? 'gu_post' : back === undefined ? (s.exile ? 'gu_in_x' : 'gu_in') : 'gu_again') };
+  if (fresh) yield { shot: shot(0), chap, title: trait ? t(back === undefined ? 'gu_t' : 'gu_t2', { n: g.name }) : t('gu_w_' + g.id), text: t(!trait ? 'gu_post' : back === undefined ? (s.exile ? 'gu_in_x' : 'gu_in' + (seed % 8 || '')) : 'gu_again' + (seed % 4 || '')) };
   if (s.guest !== g) return;
   if (back !== undefined) {
     const text = t(`gu_b${'abc'[back]}_${g.id}`), sub = guestText(o, 0);
     yield { shot: shot(good ? 0.7 : -0.5), chap, who, talk: true, text, sound: good ? 'cheer' : undefined };
     yield { shot: seen(back), chap, text, picks: [{ icon: 'Check', label: t('gu_ok'), sub, go: () => o.run({ t: 'guest', pick: 0 }) }] };
     // Zum Dank bleibt etwas auf dem Schreibtisch stehen
-    if (good && s.guest !== g) yield { shot: { k: 'visit', own: land(s, s.player), face: trait ? { name: g.name, trait, level: 3 } : undefined, kind, mood: 0.9, gifts: giftsOf(s).slice(1), put: g.id, pet: petCalled(s) ? s.pet!.kind : undefined }, chap, title: t('gu_gift'), text: t('gu_g_' + g.id), sound: 'flash' };
+    if (good && s.guest !== g) yield { shot: { k: 'visit', own: land(s, s.player), face: trait ? { name: g.name, trait, level: 3 } : undefined, kind, mood: 0.9, gifts: giftsOf(s).slice(1), put: g.id, pet: petCalled(s) ? s.pet!.kind : undefined, view }, chap, title: t('gu_gift'), text: t('gu_g_' + g.id), sound: 'flash' };
     return;
   }
   const say = t('gu_q_' + g.id), subs = ([0, 1, 2] as const).map((i) => guestText(o, i)); let done = -1;
@@ -923,8 +925,8 @@ export const DEMAND_PIC: Record<string, string> = { armies: 'inf', barracks: 'ba
 export const demandSubs = (s: GameState): [string, string] => { const d = s.factions!.demand!; return [t('dq_yes_s', { days: demandDef(d.id).days, rival: t('fa_' + RIVAL[d.f]) }), t('dq_no_s', { n: `−${-REFUSE}` })]; };
 export const demandFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), d = s.factions?.demand; if (!d || d.yes) return;
-  const face = speaker(s, d.f), chap = t('dq_place', { date: o.date() }), who: Beat['who'] = { name: face.name, sub: t('dq_w_' + d.f) }, say = t('dq_q_' + d.id), want = t('fd_' + d.id, { n: d.goal }), deal = t('dq_deal', { v: o.fmt(demandGold(s)), stab: BREAK_STAB });
-  const shot = (mood: number): Shot => ({ k: 'visit', own: land(s, s.player), face, kind: DEMAND_PIC[d.id], mood, gifts: giftsOf(s), pet: petCalled(s) ? s.pet!.kind : undefined });
+  const face = speaker(s, d.f), view = viewFrom(s, hashName(d.id + d.f) + Math.floor(d.goal)), chap = t('dq_place', { date: o.date() }), who: Beat['who'] = { name: face.name, sub: t('dq_w_' + d.f) }, say = t('dq_q_' + d.id), want = t('fd_' + d.id, { n: d.goal }), deal = t('dq_deal', { v: o.fmt(demandGold(s)), stab: BREAK_STAB });
+  const shot = (mood: number): Shot => ({ k: 'visit', own: land(s, s.player), face, kind: DEMAND_PIC[d.id], mood, gifts: giftsOf(s), pet: petCalled(s) ? s.pet!.kind : undefined, view });
   if (fresh) yield { shot: shot(0), chap, title: t('dq_t', { n: face.name }), text: t('dq_in') };
   if (s.factions?.demand !== d) return;
   yield { shot: shot(-0.2), chap, who, talk: true, text: say };
