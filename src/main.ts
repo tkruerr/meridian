@@ -789,7 +789,7 @@ function checkAchievements() {
   for (const id of fresh) {
     achieved.add(id);
     const a = ACHIEVEMENTS.find((x) => x.id === id)!;
-    showBulletin({ scene: 'dawn', title: t('a_' + id), text: t('bl_ach', { x: t('ad_' + id) }), flags: medalHtml(id, a.icon, icon(A_ICON[a.icon] as keyof typeof ICONS), true), bad: false });
+    showBulletin({ scene: 'dawn', title: t('bl_achT', { x: t('a_' + id) }), text: t('bl_ach', { x: t('ad_' + id) }), flags: medalHtml(id, a.icon, icon(A_ICON[a.icon] as keyof typeof ICONS), true), bad: false });
   }
   const some = fresh.length > 1; // mehrere auf einmal: eine Zeile, ein Haken
   note({ day: s.day, key: some ? 'ev_achs' : 'ev_ach', ids: {}, keys: { a: some ? 'ach:' + fresh.join('|') : 'a_' + fresh[0] }, cls: 'good', pin: true });
@@ -837,13 +837,13 @@ function bulletin(e: GameEvent, p: number): boolean {
   else if (e.type === 'finale' && e.how === 'strike') show('air', t('bl_fz_strike'), t('bl_fz_strike_s'), (s.finale?.foes ?? []).filter((c) => atWar(s, c, p)).slice(0, 5), true);
   else if (e.type === 'finale' && e.how === 'lost') show('defeat', t('bl_fz_lost'), t('bl_fz_lost_s'), [p], true);
   else if (e.type === 'coal' && e.how === 'broken') show('parade', t('bl_coal'), t('bl_coal_s'), [p], false);
-  else if (e.type === 'ambition' && e.phase === 'won' && e.id) show('parade', t('an_' + e.id), t('bl_ambition'), [p], false);
+  else if (e.type === 'ambition' && e.phase === 'won' && e.id) show('parade', t('bl_ambT', { x: t('an_' + e.id) }), t('bl_ambition'), [p], false);
   else if (e.type === 'league' && (e.phase === 'found' || e.phase === 'union') && (e.by === p || e.country === p || leagueOf(s, p)?.members.includes(e.by))) {
     const l = leagueOf(s, e.by);
     if (e.phase === 'found') show('dawn', t('lgName', { c: name(e.by) }), t('bl_league'), l?.members ?? [e.by], false);
     else if (e.by === p) show('parade', t('bl_union', { c: name(e.country) }), t('bl_unionText'), [p, e.country], false);
   }
-  else if (e.type === 'strait' && e.how !== 'taken' && e.how !== 'open') show('strait', t('sz_' + e.id), t('bl_sz_' + e.how, { c: e.by >= 0 ? name(e.by) : '' }), e.by >= 0 ? [e.by] : [], e.how === 'lost' || e.how === 'shut');
+  else if (e.type === 'strait' && e.how !== 'taken' && e.how !== 'open') show('strait', t('bl_szt_' + e.how, { x: t('sz_' + e.id) }), t('bl_sz_' + e.how, { c: e.by >= 0 ? name(e.by) : '' }), e.by >= 0 ? [e.by] : [], e.how === 'lost' || e.how === 'shut');
   else if (e.type === 'found' && (e.how === 'new' || e.how === 'done' || e.how === 'seat')) show(e.how === 'seat' ? 'parade' : 'city', t('bl_nc_' + e.how, { city: s.cities![e.city][lang()] }), t(`bl_nc_${e.how}_s`), [p], false);
   else if (e.type === 'ring' && (e.how === 'out' || e.how === 'strike' || e.how === 'won')) { const n = { c: name(e.foe), m: e.by === undefined ? '' : name(e.by) }; show(e.how === 'out' ? 'drop' : e.how === 'won' ? 'parade' : 'air', t('bl_rg_' + e.how, n), t(`bl_rg_${e.how}_s`, n), [p, ...(s.ring?.members ?? []), e.foe], e.how === 'out'); }
   else if (e.type === 'polar' && (e.how === 'pole' || e.how === 'second' || e.how === 'lost' || e.how === 'fail')) show('ice', t('bl_pl_' + e.how, { c: name(e.foe) }), t(`bl_pl_${e.how}_s`, { c: name(e.foe) }), e.how === 'lost' ? [e.foe] : e.how === 'pole' ? [p] : [p, e.foe], e.how === 'lost' || e.how === 'fail');
