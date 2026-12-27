@@ -2,6 +2,7 @@
 // Truppen als taktische Zeichen wie auf einer Lagekarte und die Gefechte.
 
 import { cityMark } from './citymark';
+import { tableTop } from './table';
 import { LANDS, SEAS } from './placenames';
 import { conquests } from './conquests';
 import { CLOTH } from './cloth';
@@ -250,6 +251,7 @@ export class MapView {
   private marks: Blast[] = [];
   private frameG = new Graphics();
   private frameZoom = 0;
+  private table: Container | null = null; // Lineal, Zirkel und Kaffee neben der Karte, nur zu sehen, wenn sie den Schirm nicht füllt
   private roads: Road[] | null = null;
   private riverG = new Graphics();
   private lakeG = new Graphics();
@@ -340,8 +342,8 @@ export class MapView {
     this.app.stage.addChild(this.viewport);
     this.viewport.interactiveChildren = false; // auf der Karte hört nur sie selbst zu; sonst prüft Pixi bei jeder Mausbewegung jede gezeichnete Form
     this.viewport.drag({ mouseButtons: 'left-middle' }).pinch().wheel().decelerate()
-      .clampZoom({ minScale: Math.min(host.clientWidth / worldW, 0.12), maxScale: 6 })
       .clamp(CLAMP);
+    this.zoomRange(false);
     this.app.renderer.on('resize', (w: number, h: number) => {
       // Handy gedreht oder Fenster breiter: Die Mitte bleibt die Mitte. Fährt nur die Adressleiste weg, bleibt die Karte liegen
       const { center, screenWidth } = this.viewport, { x, y } = center;
@@ -400,8 +402,13 @@ export class MapView {
   /** Länderwahl am Rechner: Die Karte bleibt rechts neben dem Fenster und unter der Kopfleiste, damit kein Land verdeckt ist. */
   private inset: { left: number; top: number; right?: number } | undefined; // right: so viel verdeckt ein Fenster am rechten Rand (Zuschauen)
   setInset(q: { left: number; top: number; right?: number } | undefined): void {
-    if (!q !== !this.inset) { if (q) this.viewport.plugins.remove('clamp'); else this.viewport.clamp(CLAMP); }
+    if (!q !== !this.inset) { if (q) this.viewport.plugins.remove('clamp'); else this.viewport.clamp(CLAMP); this.zoomRange(!!q); }
     this.inset = q;
+  }
+  /** Bei der Länderwahl darf die Karte kleiner werden, damit am Tablet die ganze Welt neben das Fenster passt. */
+  private zoomRange(all: boolean): void {
+    const v = this.viewport;
+    v.clampZoom({ minScale: Math.min(v.screenWidth / v.worldWidth, all ? 0.06 : 0.12), maxScale: 6 });
   }
   private holdInset(): void {
     const v = this.viewport, q = this.inset;
@@ -575,7 +582,9 @@ export class MapView {
 
   /** Kartenrahmen mit Gradteilung wie auf einer gedruckten Weltkarte. */
   private drawFrame(s: GameState): void {
-    const scale = this.viewport.scale.x;
+    const scale = this.viewport.scale.x, b = this.viewport.getVisibleBounds(), beside = b.x < 0 || b.y < 0 || b.x + b.width > s.W * CELL || b.y + b.height > s.H * CELL;
+    if (beside && !this.table) this.viewport.addChildAt(this.table = tableTop(s.W * CELL, s.H * CELL), 0);
+    if (this.table) this.table.visible = beside;
     if (scale === this.frameZoom) return;
     this.frameZoom = scale;
     const g = this.frameG, W = s.W * CELL, H = s.H * CELL, u = 1 / scale, d = 7 * u;
