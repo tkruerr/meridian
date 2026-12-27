@@ -2444,6 +2444,19 @@
     }
   },
   {
+    "id": "2026-12-27-grummel",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Ein Berg steht auf und läuft los",
+      "en": "A mountain gets up and walks off"
+    },
+    "text": {
+      "de": "Grummel ist 4.000 Jahre alt und hat schlechte Laune. Er stapft über die Karte von Stadt zu Stadt und setzt sich mitten hinein. Finde heraus, was ihm fehlt, locke ihn mit Kuchenduft zu deinem Gegner oder schick das Heer. Tröstest du ihn, schläft er als Schutzwall vor deiner Hauptstadt.",
+      "en": "Grumble is 4,000 years old and in a bad mood. He stomps across the map from city to city and sits down right in the middle. Find out what he needs, lure him to your enemy with the smell of cake, or send the army. Comfort him and he will sleep outside your capital as a protective wall."
+    }
+  },
+  {
     "id": "2026-12-27-tipprunde",
     "date": "2026-12-27",
     "image": "city",

@@ -185,6 +185,7 @@ export * from './dragon';
 export * from './joust';
 export * from './gears';
 export * from './oracle';
+export * from './grum';
 export * from './ideas';
 export * from './lead';
 export * from './luck';
