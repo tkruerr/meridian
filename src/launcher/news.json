@@ -2847,6 +2847,19 @@
     }
   },
   {
+    "id": "2026-12-27-vertrieben",
+    "date": "2026-12-27",
+    "image": "defeat",
+    "title": {
+      "de": "Deine Armeen vertreiben auch kleine Störenfriede",
+      "en": "Your armies chase off small troublemakers too"
+    },
+    "text": {
+      "de": "Manchmal stand eine große Armee tatenlos auf einer verlorenen Stadt, weil sich ein kleiner Trupp nebenan versteckte. Jetzt geht sie hin und verscheucht ihn. Auch wer eingeschlossen ist, räumt einen schwachen Gegner nebenan aus dem Weg, statt davonzulaufen. Das können ab heute auch die anderen Länder.",
+      "en": "Sometimes a big army stood idle on a lost city because a small band was hiding next door. Now it walks over and chases it off. An encircled army also clears a weak enemy next to it out of the way instead of running. From today the other countries can do this as well."
+    }
+  },
+  {
     "id": "2026-12-27-vorfahrt",
     "date": "2026-12-27",
     "image": "vote",
