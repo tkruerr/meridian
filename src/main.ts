@@ -2871,7 +2871,7 @@ function render() {
     if (tipOpen && !introOpen && !gameOver && !s.exile && !pile.card && !pile.strip && !((selected.size || view.selectedCountry >= 0) && matchMedia('(max-width:640px)').matches)) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row">${tipWin ? `<button data-a="tipGo">${icon(W_ICON[tipWin] as keyof typeof ICONS)}${esc(t('tipShow'))}</button>` : ''}<button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
     if (view.mode === 'diplomacy' && s.player >= 0) parts.push(diploLegend());
     else if (view.mode !== 'political' && view.mode !== 'diplomacy') parts.push(mapLegend());
-    if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
+    if (resultOpen && s.result && !gameOver) { if (!rankOpen) parts.push(resultPanel()); } // die Rangliste läge sonst unsichtbar dahinter
     else if (finaleEnd && !gameOver && s.player >= 0) parts.push(finalePanel(finaleEnd));
     if (logOpen && (log.length || pauseNote)) parts.push(logPanel());
     if (gameOver) parts.push(`<div class="start over" role="dialog">${sceneHtml('defeat')}<h1>${esc(t(overExile ? 'overTitleX' : 'overTitle'))}</h1><p>${esc(t(overExile ? 'overTextX' : 'overText', { name: name(s.player), date: fdate() }))}</p><p class="hint">${esc(t('overTake'))}</p>${replayBox()}
