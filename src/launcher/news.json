@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-murmelbahn",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Murmelbahn: Welches Loch führt zum Stern?",
+      "en": "Marble run: which hole leads to the star?"
+    },
+    "text": {
+      "de": "Auf dem Kinderfest rollt die Murmel über viele Rampen nach unten. Folge dem Weg mit den Augen und such das richtige Loch aus. Jede Bahn ist höher als die letzte.",
+      "en": "At the children's fair the marble rolls down over many ramps. Follow the path with your eyes and pick the right hole. Every run is taller than the last."
+    }
+  },
+  {
     "id": "2026-12-27-landkarte",
     "date": "2026-12-27",
     "image": "city",
