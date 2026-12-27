@@ -38,6 +38,7 @@ import { voyageAdvice, voyageOpen } from './voyage';
 import { thiefAdvice, thiefOpen } from './thief';
 import { gazetteAdvice, gazetteOpen } from './gazette';
 import { trickAdvice } from './tricks';
+import { baronAdvice, baronOpen } from './baron';
 import { judgeAdvice, judgeOpen } from './judge';
 import { finiAdvice, finiOpen } from './fini';
 import { worldgamesActs, worldgamesBlock, worldgamesCost, worldgamesOpen } from './worldgames';
@@ -138,6 +139,8 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (mateDue(s)) yield ['mate', when(has(s, s.mate!.due!.gold), 'pay', { t: 'mate', act: 'pay' })];
   } else if (area === 'army') {
     const a = promotion(s), l = loreDue(s), c = captiveOpen(s), trick = trickAdvice(s);
+    const bluff = baronOpen(s) ? baronAdvice(s) : null;
+    if (bluff) yield ['baron', [[bluff[0], { t: 'baron', act: bluff[0], at: bluff[1] }]]];
     if (trick) yield ['trick', [['done', { t: 'trick', id: trick }]]];
     if (a) yield ['promote', talentChoices(a).slice(0, 1).map((pick): Pick => ['done', { t: 'promote', id: a.id, pick }])];
     if (l) yield ['lore', loreChoices(l).slice(0, 1).map((pick): Pick => ['done', { t: 'lore', id: l.id, pick }])];

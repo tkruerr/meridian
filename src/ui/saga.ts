@@ -50,7 +50,7 @@ export function sagaStart(c: SagaPick): string {
 }
 
 // ---------- Szene ----------
-type CastId = Exclude<AnyCast, 'fini' | 'trude' | 'mimi' | 'waldi' | 'rita'>; // diese fünf spielen in der Kampagne nicht mit
+type CastId = Exclude<AnyCast, 'fini' | 'trude' | 'mimi' | 'waldi' | 'rita' | 'bluff'>; // diese sechs spielen in der Kampagne nicht mit
 function speaker(x: Saga): Exclude<CastId, 'unknown'> {
   const who = sagaScene(x.at)!.who;
   return who === 'mole' ? x.mole : x.at === 'doubt' && x.mole === 'mara' ? 'otto' : who;

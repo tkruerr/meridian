@@ -1820,6 +1820,19 @@
     }
   },
   {
+    "id": "2026-12-27-baron-bluff",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Baron Bluff: Der Feind trickst zurück!",
+      "en": "Baron Bluff: the enemy plays tricks too!"
+    },
+    "text": {
+      "de": "Im Krieg plant ein Baron mit Zylinder Streiche gegen deine Truppen: verknotete Schnürsenkel, falsche Generäle, tausend Frösche. Deine Wachen bringen Hinweise. Rätst du sofort, oder wartest du noch einen Hinweis ab? Wer ihn dreimal durchschaut, bekommt einen neuen Freund.",
+      "en": "In war, a baron in a top hat plans pranks on your troops: knotted shoelaces, fake generals, a thousand frogs. Your guards bring clues. Do you guess at once, or wait for another clue? See through him three times and you make a new friend."
+    }
+  },
+  {
     "id": "2026-12-27-weltrichter",
     "date": "2026-12-27",
     "image": "dawn",

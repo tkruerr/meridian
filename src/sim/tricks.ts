@@ -13,6 +13,8 @@ export const TRICK_IDS: readonly TrickId[] = ['soup', 'bus', 'fog', 'balloon', '
 export const TRICK_FX: Partial<Record<TrickId, { days: number; fx: Fx }>> = { bus: { days: 14, fx: { speed: 0.6, hostile: 0.4 } }, fog: { days: 14, fx: { def: 0.25 } }, band: { days: 12, fx: { dmg: 0.15 } } };
 export const TRICK_START = 3, TRICK_HAND = 4, TRICK_REST = 12, TRICK_EVERY = 75, TRICK_WINS = 3;
 export const TRICK_SOUP = 0.25, TRICK_ALARM = 0.15, TRICK_STUN = 12, TRICK_CAKE = 0.25, TRICK_MOLES = 10, TRICK_DOVES = 25, TRICK_NEAR = 12;
+/** So viele durchschaute Streiche, bis Baron Bluff (baron.ts) zu Otto überläuft, und die Pause danach */
+export const BAR_WINS = 3, BAR_REST = 8;
 
 const here = (s: GameState): boolean => !!s.cities && s.player >= 0 && s.countries[s.player].alive && !s.exile;
 function odd(s: GameState, key: number): number {
@@ -29,6 +31,8 @@ export function trickFoes(s: GameState): Army[] {
   const foes = new Set(enemiesOf(s, s.player)), own = land(s);
   return s.armies.filter((a) => foes.has(a.owner) && !isFleet(a) && (s.owner[a.cell] === s.player || own.some((o) => cellDistance(o.cell, a.cell, s.W) <= TRICK_NEAR))).sort((a, b) => b.strength - a.strength || a.id - b.id);
 }
+/** Hat Baron Bluff den Hut gezogen, packt er mit an: Dann ist die Kiste schneller wieder bereit */
+export const trickRest = (s: GameState): number => ((s.baron?.wins ?? 0) >= BAR_WINS ? BAR_REST : TRICK_REST);
 const sieges = (s: GameState): Army[] => land(s).filter((a) => (a.siege ?? 0) > 0);
 export function trickBlock(s: GameState, id: TrickId): '' | 'peace' | 'rest' | 'foe' | 'siege' | 'none' {
   if (!s.tricks?.hand.includes(id)) return 'none';
@@ -39,9 +43,9 @@ export function trickBlock(s: GameState, id: TrickId): '' | 'peace' | 'rest' | '
   return '';
 }
 /** Eine Karte ziehen: möglichst eine, die noch nicht auf der Hand ist und zuletzt nicht dran war */
-function draw(s: GameState): boolean {
-  const x = s.tricks!;
-  if (x.hand.length >= TRICK_HAND) return false;
+export function drawTrick(s: GameState): boolean {
+  const x = s.tricks;
+  if (!x || x.hand.length >= TRICK_HAND) return false;
   const pool = TRICK_IDS.filter((id) => !x.hand.includes(id) && id !== x.last), id = pool[Math.floor(odd(s, 5 + x.n) * pool.length)];
   x.hand.push(id); x.n++;
   return true;
@@ -57,7 +61,7 @@ export function playTrick(s: GameState, id: TrickId): boolean {
   else if (id === 'cake') { const a = foes[0]; who = a.owner; n = Math.round(a.strength * TRICK_CAKE); a.strength -= n; k.manpower = Math.min(Math.max(k.manpower, s.stats[p].manpowerCap), k.manpower + n); }
   else if (id === 'moles') for (const a of sieges(s)) { a.siege = a.siege! + TRICK_MOLES; n++; }
   else if (id === 'doves') k.cp = Math.min(CP_MAX, cpOf(s, p) + TRICK_DOVES);
-  x.hand.splice(x.hand.indexOf(id), 1); x.last = id; x.next = s.day + TRICK_REST;
+  x.hand.splice(x.hand.indexOf(id), 1); x.last = id; x.next = s.day + trickRest(s);
   s.events.push({ type: 'trick', how: 'play', id, n, ...(who >= 0 ? { c: who } : {}) });
   return true;
 }
@@ -75,7 +79,7 @@ export function tricksStep(s: GameState): void {
   const x = (s.tricks ??= { hand: [], n: 0, next: 0 });
   if (x.war === undefined) { // Neuer Krieg: Hand auffüllen
     x.war = s.day; x.at = s.day; x.wins = 0; x.next = s.day;
-    while (x.hand.length < TRICK_START && draw(s));
+    while (x.hand.length < TRICK_START && drawTrick(s));
     s.events.push({ type: 'trick', how: 'start' });
     return;
   }
@@ -92,7 +96,7 @@ export function tricksNews(s: GameState): void {
   if (!got && s.day - x.at! >= TRICK_EVERY) got = 1;
   if (!got) return;
   x.at = s.day;
-  if (draw(s)) s.events.push({ type: 'trick', how: 'draw', id: x.hand[x.hand.length - 1] });
+  if (drawTrick(s)) s.events.push({ type: 'trick', how: 'draw', id: x.hand[x.hand.length - 1] });
 }
 /** Zum Anzeigen: wie viele Tage bis zur nächsten Karte */
 export const trickWait = (s: GameState): number => Math.max(0, (s.tricks?.next ?? 0) - s.day);
