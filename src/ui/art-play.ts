@@ -22,6 +22,11 @@ function kid(c: Ctx, x: number, y: number, coat: string, m: 1 | -1): void { box(
 function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (let i = 0; i < 3; i++) shape(c, f, x, y - h + i * h * 0.2, x - h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22, x + h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22); box(c, INK, x - 1.2, y - 3, 2.4, 4); }
 
 const DRAWN: Record<string, (c: Ctx) => void> = {
+  fireworks(c) {
+    box(c, '#1b2348', 0, 0, W, H); for (let i = 0; i < 26; i++) oval(c, 'rgba(223,232,255,.6)', (i * 47) % W, (i * 29) % 60, 0.6, 0.6); for (let i = 0; i < 12; i++) box(c, '#10162f', i * 12 - 2, 72 - ((i * 7) % 11), 11, 40, 1); for (let i = 0; i < 14; i++) box(c, 'rgba(255,206,120,.7)', 3 + ((i * 23) % 126), 74 + ((i * 5) % 8), 1.6, 2.2, 0.4);
+    for (const [x, y, R, f] of [[38, 30, 24, '#ff7a6a'], [84, 24, 19, '#8ad0ff']] as const) { glow(c, '#ffe0a0', x, y, R * 1.1, 0.7); for (let i = 0; i < 18; i++) { const w = (i / 18) * 6.283, d = R * (i % 2 ? 1 : 0.7); line(c, f, 1.3, x + d * 0.35 * Math.cos(w), y + d * 0.35 * Math.sin(w), x + d * Math.cos(w), y + d * Math.sin(w)); oval(c, '#fff4d0', x + d * Math.cos(w), y + d * Math.sin(w), 1.1, 1.1); } }
+    for (const [x, y, q, f] of [[62, 52, 6, '#ffb45a'], [108, 46, 8, '#c9a0ff'], [16, 56, 5, '#8ae0a4']] as const) { glow(c, '#ffd890', x, y, q * 2.6, 0.7); oval(c, '#241a38', x, y, q + 0.9, q * 1.14 + 0.9); oval(c, f, x, y, q, q * 1.14); oval(c, 'rgba(255,246,214,.6)', x, y + 1, q * 0.5, q * 0.66); box(c, '#3a2a44', x - q * 0.45, y - q * 1.35, q * 0.9, 1.8, 0.6); box(c, '#3a2a44', x - q * 0.4, y + q * 1.05, q * 0.8, 1.6, 0.6); }
+  },
   suitcase(c) {
     box(c, '#5c4a66', 0, 0, W, H); for (let i = 0; i < 7; i++) box(c, 'rgba(255,220,190,.06)', i * 20, 0, 10, H); glow(c, '#ffd890', 66, 16, 60, 0.45); box(c, '#7a5238', 0, 66, W, 26);
     box(c, '#8a5434', 26, 28, 80, 52, 6); for (const [x, y] of [[26, 28], [98, 28], [26, 72], [98, 72]]) box(c, '#e0b850', x, y, 8, 8, 2.5); box(c, '#3c2c3a', 32, 34, 68, 40, 2);
