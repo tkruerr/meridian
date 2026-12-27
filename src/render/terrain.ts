@@ -638,7 +638,7 @@ export class TerrainLayer {
       cells[p] = cells[q]; cells[p + 1] = cells[q + 1]; cells[p + 3] = 255; changed.push(i);
     }
     if (!changed.length) return;
-    if (changed.length > 4000) this.detail(0, 0, W - 1, H - 1);
+    if (changed.length > 4000) detailAll(cells, W, H);
     else { // geänderte Zellen liegen dicht beieinander: jede Zelle der Umgebung nur einmal prüfen
       const near = new Set<number>();
       for (const i of changed) for (let dy = -3; dy <= 3; dy++) { const y = ((i / W) | 0) + dy; if (y >= 0 && y < H) for (let dx = -3; dx <= 3; dx++) near.add(y * W + (((i % W) + dx + W) % W)); }
@@ -672,6 +672,33 @@ export class TerrainLayer {
   }
 }
 
+/** Dasselbe wie detail() für die ganze Karte: Gleiche Nachbarn werden je Zeile gezählt statt je Zelle neu gesucht. */
+export function detailAll(cells: Uint8Array, W: number, H: number): void {
+  const n = W * H, key = new Uint16Array(n), even = new Uint8Array(n); // even: die sieben Zellen der Zeile ringsum sind gleich
+  for (let i = 0; i < n; i++) key[i] = cells[i * 4] | (cells[i * 4 + 1] << 8);
+  for (let y = 0; y < H; y++) {
+    const row = y * W;
+    for (let x = -3, run = 0, old = -1; x < W + 3; x++) {
+      const k = key[row + ((x + W) % W)];
+      run = k === old ? run + 1 : 1; old = k;
+      if (x >= 3 && run >= 7) even[row + x - 3] = 1;
+    }
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, k = key[i];
+    let plain = even[i] === 1;
+    for (let dy = -3; plain && dy <= 3; dy++) { const j = Math.max(0, Math.min(H - 1, y + dy)) * W + x; plain = even[j] === 1 && key[j] === k; }
+    if (plain) { cells[i * 4 + 2] = PLAIN; continue; }
+    const id = k & 255;
+    let same = 0;
+    if (id !== SEA_ID) for (let dy = -1; dy <= 1; dy++) {
+      const row = Math.max(0, Math.min(H - 1, y + dy)) * W;
+      for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && (key[row + ((x + dx + W) % W)] & 255) === id) same++;
+    }
+    cells[i * 4 + 2] = (id === SEA_ID ? 0 : same === 0 ? 3 : same <= 2 ? 2 : same <= 4 ? 1 : 0) << 4;
+  }
+}
+
 const townKey = (s: GameState) => `${s.cities?.length ?? 0}.${Math.floor(s.day / 365)}`;
 /** Lichter der Städte bei Nacht (0–1 je Zelle): heller Kern, bei großen Städten ein Schein ringsum. */
 export function cityLamps(s: Pick<GameState, 'W' | 'H' | 'cities'>): Float32Array {
@@ -690,7 +717,7 @@ export function cityLamps(s: Pick<GameState, 'W' | 'H' | 'cities'>): Float32Arra
 
 /** Wasserflächen bis zu fünf Zellen, die höchstens über Eck am Meer hängen: Zelle und die Landzelle, deren Farbe sie übernimmt. */
 export function puddles(terrain: ArrayLike<number>, W: number, H: number, most = 5, arctic = 0): [number, number][] {
-  const done = new Uint8Array(W * H), out: [number, number][] = [];
+  const done = new Uint8Array(W * H), out: [number, number][] = [], queue = new Int32Array(W * H);
   const near = (c: number) => {
     const x = c % W, list = [c - x + ((x + 1) % W), c - x + ((x + W - 1) % W)];
     if (c >= W) list.push(c - W);
@@ -699,25 +726,37 @@ export function puddles(terrain: ArrayLike<number>, W: number, H: number, most =
   };
   for (let i = 0; i < W * H; i++) {
     if (terrain[i] || done[i]) continue;
-    const all = [i]; done[i] = 1;
-    for (let k = 0; k < all.length; k++) for (const n of near(all[k])) if (!terrain[n] && !done[n]) { done[n] = 1; all.push(n); }
-    if (all.length > most) continue;
+    // Das Weltmeer läuft hier ganz durch, deshalb ohne eigene Liste je Zelle
+    let end = 0;
+    const add = (c: number) => { if (!terrain[c] && !done[c]) { done[c] = 1; queue[end++] = c; } };
+    add(i);
+    for (let k = 0; k < end; k++) {
+      const c = queue[k], x = c % W;
+      add(x + 1 < W ? c + 1 : c - x); add(x ? c - 1 : c + W - 1);
+      if (c >= W) add(c - W);
+      if (c < W * (H - 1)) add(c + W);
+    }
+    if (end > most) continue;
+    const all = [...queue.subarray(0, end)];
     const shore = all.flatMap((c) => near(c)).find((n) => terrain[n]);
     if (shore !== undefined) for (const c of all) out.push([c, shore]);
   }
   // Am Eismeer (Zeilen bis arctic) dazu die Enden von Rinnen, die nur eine Zelle breit sind. Weiter südlich liegen dort Häfen mit Schiffen.
   // Meerengen bleiben, sie haben zwei offene Seiten.
-  const filled = new Map(out);
+  const shut = new Uint8Array(W * H); // Land und schon gefüllte Zellen
+  for (let i = 0; i < W * H; i++) if (terrain[i]) shut[i] = 1;
+  for (const [c] of out) shut[c] = 1;
   for (let round = 0; round < 4; round++) {
     const found: [number, number][] = [];
     for (let i = W; i < W * Math.min(arctic, H - 1); i++) {
-      if (terrain[i] || filled.has(i)) continue;
-      const sides = near(i), wet = (c: number) => !terrain[c] && !filled.has(c);
-      if (sides.filter(wet).length > 1) continue;
+      if (shut[i]) continue;
+      const x = i % W;
+      if (shut[x + 1 < W ? i + 1 : i - x] + shut[x ? i - 1 : i + W - 1] + shut[i - W] + shut[i + W] < 3) continue; // hier endet keine Rinne
+      const sides = near(i), wet = (c: number) => !shut[c];
       const corners = [sides[0] - W, sides[0] + W, sides[1] - W, sides[1] + W], shore = sides.find((n) => terrain[n]);
       if (shore !== undefined && sides.concat(corners).filter(wet).length <= 2) found.push([i, shore]);
     }
-    for (const [c, from] of found) { filled.set(c, from); out.push([c, from]); }
+    for (const [c, from] of found) { shut[c] = 1; out.push([c, from]); }
   }
   return out;
 }

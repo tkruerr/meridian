@@ -719,6 +719,8 @@ async function boot() {
     drawFinds();
     busyMs = performance.now() - now;
   });
+  // Hinter dem Startbildschirm steht die Uhr der Karte. Das erste, teure Bild entsteht trotzdem gleich nach dem Menü, sonst hinge der Klick auf „Neues Spiel“
+  if (titleOpen) setTimeout(() => { if (titleOpen && !started && !filmOpen()) view.app.ticker.update(); }, 60); // das Menü ist dann schon zu sehen
 }
 
 /** Ein Spieltag ist fertig gerechnet: Ereignisse melden, Tipps und Erfolge prüfen. */
