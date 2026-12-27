@@ -7,6 +7,7 @@ import { chapShort } from './chap';
 import { FILM_K, filmGap, filmLevel } from './filmpace';
 import { FilmSet, view, type Shot } from './filmset';
 import { t } from './i18n';
+import { snap } from './snaps';
 
 export interface Pick { icon: string; /** Taste, die diese Antwort sofort wählt */ key?: string; svg?: string; label: string; sub?: string; cls?: string; off?: boolean; /** Fläche im Bild (x, y, Breite, Höhe der 1000 breiten Kulisse), die diese Antwort beim Antippen auslöst */ spot?: readonly [number, number, number, number]; /** nur im Bild, kein Knopf darunter */ bare?: boolean; go: () => void }
 export interface Beat {
@@ -82,6 +83,7 @@ function show(b: Beat | null): void {
   if (!beat || !same(beat.shot, b.shot)) { shotAt = now; cut = now; if (beat) set.clear(); }
   shown = still.matches || beat?.text === b.text ? b.text.length : 0; beat = b; beatAt = now;
   if (b.sound) audio.play(b.sound);
+  const photo = snap(b.shot); if (photo) b.chap = photo;
   const q = (s: string) => el.querySelector<HTMLElement>(s)!, m = b.meter, held = document.activeElement?.closest('.spots') ? document.activeElement.getAttribute('data-pick') : null;
   const chap = q('.chap'); chap.textContent = b.chap ?? ''; if (chap.scrollWidth > chap.clientWidth) chap.textContent = chapShort(b.chap ?? ''); // am Handy zählt der Spielstand mehr als das Datum
   q('h2').textContent = b.title ?? '';

@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-fotoalbum",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Dein Fotoalbum: 55 große Augenblicke",
+      "en": "Your photo album: 55 great moments"
+    },
+    "text": {
+      "de": "Jeder große Augenblick klebt danach als Foto in deinem Album, mit den Fahnen von damals. Leere Plätze verraten, was es noch zu erleben gibt. Du findest es unter „Aufträge“ bei „Erfolge“, und es gilt für alle deine Partien.",
+      "en": "Every great moment is now stuck into your album as a photo, with the flags of the day. Empty spots reveal what is still out there. You will find it under “Missions”, “Achievements”, and it covers all your games."
+    }
+  },
+  {
     "id": "2026-12-27-schicksalsmomente",
     "date": "2026-12-27",
     "image": "sea",

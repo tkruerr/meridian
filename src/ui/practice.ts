@@ -21,6 +21,7 @@ import { openTown, townOpen } from '../sim/town';
 import { openSalvo } from '../sim/salvo';
 import { openShred } from '../sim/shred';
 import { openCoon } from '../sim/coon';
+import { snapsHtml } from './snaps';
 import { vitrineHtml } from './vitrine';
 import { ALBUM_IDS, ALBUM_STAB, albumHave } from '../sim/album';
 import { luckHtml } from './luck';
@@ -615,11 +616,12 @@ function watch(): void {
 let due = false;
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 /** Vorschaubild; was noch fehlt, wird nebenbei gemalt und dann eingesetzt, damit das Fenster sofort aufgeht */
-function thumb(s: GameState, id: DrillId): string {
-  const p = own(s).tag, w = 264, h = 150, k = 2, key = `prc-${id}-${p}-${rival(s)}`, url = ready(key); if (url) return `src="${url}"`;
-  const pic = DRILLS[id].pic(s);
+const thumb = (s: GameState, id: DrillId): string => photo(`prc-${id}-${own(s).tag}-${rival(s)}`, () => DRILLS[id].pic(s), id === 'kick' ? 0.92 : 1);
+function photo(key: string, make: () => Shot, b = 1): string {
+  const w = 264, h = 150, k = 2, url = ready(key); if (url) return `src="${url}"`;
+  const pic = make();
   if (!due) { due = true; setTimeout(() => { due = false; watch(); }); }
-  todo.set(key, () => later(key, w, h, k, (c) => { (painter ??= new FilmSet()).paint(c, pic, { w, h, k, talk: false, t: 2.4, b: id === 'kick' ? 0.92 : 1, still: false }); painter.clear(); }, (u) => { for (const e of document.querySelectorAll<HTMLImageElement>(`img[data-thumb="${key}"]`)) { e.src = u; e.removeAttribute('data-thumb'); } todo.delete(key); }));
+  todo.set(key, () => later(key, w, h, k, (c) => { (painter ??= new FilmSet()).paint(c, pic, { w, h, k, talk: false, t: 2.4, b, still: false }); painter.clear(); }, (u) => { for (const e of document.querySelectorAll<HTMLImageElement>(`img[data-thumb="${key}"]`)) { e.src = u; e.removeAttribute('data-thumb'); } todo.delete(key); }));
   return `src="${BLANK}" data-thumb="${key}"`;
 }
 /** Jahreszeiten-Album: eingeklebte Bilder mit Datum, sonst ein leerer Platz */
@@ -627,6 +629,8 @@ function albumHtml(c: WinCtx): string {
   const { s, esc } = c, have = albumHave(s), n = have.length;
   return `<h3>${esc(t('ja_t'))} · ${n} / ${ALBUM_IDS.length}</h3><div class="album">${ALBUM_IDS.map((id) => `<figure class="${have.includes(id) ? 'on' : ''}">${have.includes(id) ? `<img alt="" ${thumb(s, id)}>` : '<i aria-hidden="true">?</i>'}<figcaption><b>${esc(t('ja_' + id))}</b><small>${esc(have.includes(id) ? c.fdate(s.album!.got[id]!) : t('ja_when_' + id))}</small></figcaption></figure>`).join('')}</div><p class="hint">${esc(t('ja_hint', { a: ALBUM_STAB }))}</p>`;
 }
+/** Fotoalbum für die Seite „Erfolge“ */
+export const albumPage = (c: WinCtx): string => snapsHtml(c.esc, (key, pic) => photo(key, () => pic));
 export function practiceHtml(c: WinCtx): string {
   const { s, esc } = c; if (!s.cities || s.player < 0 || s.exile || !s.countries[s.player]?.alive) return '';
   const sum = DRILL_IDS.reduce((n, id) => n + Math.max(0, stars(id)), 0);
