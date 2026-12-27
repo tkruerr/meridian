@@ -3088,10 +3088,12 @@ function logRows(list: Note[]): string {
   return rows.slice(0, 30).map(({ l, text, n }) => noteRow(l, text, n)).join('');
 }
 
-/** Flagge des Landes, um das es in einer Zeile geht; sonst ein leerer Platz, damit die Texte bündig stehen. */
+/** Flaggen der ein oder zwei Länder, um die es in einer Zeile geht; sonst das Zeichen des Weltrats oder die Weltkugel. */
 function logFlag(l: Note): string {
-  const c = s.countries[Object.values(l.ids)[0] ?? (l.cls ? s.player : -1)];
-  return c ? flagHtml(c) : '<span class="flag none"></span>';
+  const ids = [...new Set(Object.values(l.ids))].filter((id) => s.countries[id]);
+  if (!ids.length && l.cls && s.player >= 0) ids.push(s.player);
+  if (!ids.length) return `<span class="flag sign">${icon(/^ev_(motion|passed|failed)$/.test(l.key) ? 'Vote' : 'Earth')}</span>`;
+  return `<span class="who">${ids.slice(0, 2).map((id) => flagHtml(s.countries[id])).join('')}</span>`;
 }
 
 /** Land, zu dem ein Klick auf eine Meldung springt: das erste beteiligte fremde Land. */
