@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-krone-und-taube",
+    "date": "2026-12-27",
+    "image": "revolt",
+    "title": {
+      "de": "Eine Krone, ein Denkmal und eine Taube",
+      "en": "A crown, a statue and a pigeon"
+    },
+    "text": {
+      "de": "Auch Triumphe und Rückschläge deiner Regierung haben jetzt eigene Szenen: das Denkmal zu deinem Beinamen, der Militärrat, der seine Mützen einpackt, Verbündete auf dem Panzer und der Panzer, der durch deine Mauer bricht.",
+      "en": "The triumphs and setbacks of your rule now have scenes of their own too: the statue for your nickname, the junta packing up its caps, allies riding in on a tank, and the tank that breaks through your wall."
+    }
+  },
+  {
+    "id": "2026-12-27-extrablatt",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Extrablatt, Extrablatt!",
+      "en": "Extra, extra!"
+    },
+    "text": {
+      "de": "Große Nachrichten wirbeln jetzt als Zeitung ins Bild, mit passender Schlagzeile und Foto. Ob weltweite Dürre, verratener Plan oder ein Wunder, das jemand vor dir fertig hatte: Du liest es auf der Titelseite.",
+      "en": "Big news now spins into view as a newspaper, with a fitting headline and photo. Whether it is a worldwide drought, a betrayed plan or a wonder someone finished before you: you read it on the front page."
+    }
+  },
+  {
     "id": "2026-12-27-suppe-und-schere",
     "date": "2026-12-27",
     "image": "port",
