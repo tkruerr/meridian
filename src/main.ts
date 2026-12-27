@@ -3169,7 +3169,7 @@ function topBar(): string {
     const c = s.countries[p];
     who = `${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b>${s.exile ? ` <small class="hint">${esc(t('exile'))}</small>` : ' ✝'}`;
   } else if (p >= 0) {
-    const c = s.countries[p], st = s.stats[p], net = st.income - st.upkeep, cap = (k: string) => `<small>${esc(t('sl_' + k))}</small>`;
+    const c = s.countries[p], st = s.stats[p], net = st.income - st.upkeep - (s.fillPay ?? 0), cap = (k: string) => `<small>${esc(t('sl_' + k))}</small>`;
     const armyBtn = c.alive && st.armies > 0
       ? `<button class="stat" data-a="all" title="${esc(t('selectAll'))}" aria-label="${esc(t('selectAll'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b>${cap('army')}</button>`
       : `<span class="stat" title="${esc(t('army'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b>${cap('army')}</span>`;

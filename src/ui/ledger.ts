@@ -27,6 +27,8 @@ export function ledger(s: GameState, c: number): Ledger {
     ['admin', st.admin ?? 0], ['weary', st.weary ?? 0], ['goods', st.tradeCost ?? 0], ['research', st.resCost ?? 0], ['debt', sum(debtsOf(s, c))],
     ['walls', me ? wallRent(s) : 0], ['bases', me ? bases.length * baseRent(s) : 0],
   ]);
-  const net = st.income - st.upkeep;
+  const fill = me ? s.fillPay ?? 0 : 0;
+  if (fill > SMALL) { out.push(['fill', fill]); out.sort((a, b) => b[1] - a[1]); }
+  const net = st.income - st.upkeep - fill;
   return { inc, out, net, days: net >= -SMALL ? Infinity : Math.max(0, s.countries[c].treasury) / -net };
 }
