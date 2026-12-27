@@ -31,6 +31,7 @@ import { thiefStep } from './thief';
 import { gazetteNews, gazetteStep } from './gazette';
 import { tricksNews, tricksStep } from './tricks';
 import { gearsStep } from './gears';
+import { grumStep } from './grum';
 import { oracleNews, oracleStep } from './oracle';
 import { ideasNews, ideasStep } from './ideas';
 import { judgeStep } from './judge';
@@ -285,7 +286,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   if (s.day % 10 === 5) tradeStep(s); yield;
   loanStep(s); yield;
   showdownStep(s); yield;
-  feudStep(s); giantStep(s); cabalStep(s); fallStep(s); yokeStep(s); warbondStep(s); liegeStep(s); ladderStep(s); worldgamesStep(s); finiStep(s); voyageStep(s); thiefStep(s); gazetteStep(s); tricksStep(s); ideasStep(s); gearsStep(s); oracleStep(s); judgeStep(s); baronStep(s); brokerStep(s); alienStep(s); houseStep(s); dragonStep(s); joustStep(s); yield;
+  feudStep(s); giantStep(s); cabalStep(s); fallStep(s); yokeStep(s); warbondStep(s); liegeStep(s); ladderStep(s); worldgamesStep(s); finiStep(s); voyageStep(s); thiefStep(s); gazetteStep(s); tricksStep(s); ideasStep(s); gearsStep(s); oracleStep(s); grumStep(s); judgeStep(s); baronStep(s); brokerStep(s); alienStep(s); houseStep(s); dragonStep(s); joustStep(s); yield;
   proxyStep(s); yield;
   heartsStep(s); yield;
   courtStep(s); yield;

@@ -74,6 +74,7 @@ export const ACHIEVEMENTS = [
   C('rocketeer', 'rocket', 5, (s) => counter(s, 'missile')),
   C('spymaster', 'eye', 5, (s) => counter(s, 'spy')),
   C('diplomat', 'globe', 3, (s) => counter(s, 'votes')),
+  C('grummel', 'star', 1, (s) => counter(s, 'grumPal')),
   C('oracle', 'star', 2, (s) => counter(s, 'oracleCups')),
   C('machinist', 'star', 3, (s) => counter(s, 'gears')),
   C('mixer', 'star', 5, (s) => s.ideas?.found?.length ?? 0),
