@@ -154,7 +154,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { NapAct, PhoenixPlan, NextAct, HandsAct, LastAct, RefillMode, FiniJob, LeadLane, JoustAct, DragonAct, RoomId, AlienAct, BrokerAct, BaronAct, JudgeAct, TrickId, GearId, BazaarId, GrumNeed, OracleTip, IdeaId, StarId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { TideAct, NapAct, PhoenixPlan, NextAct, HandsAct, LastAct, RefillMode, FiniJob, LeadLane, JoustAct, DragonAct, RoomId, AlienAct, BrokerAct, BaronAct, JudgeAct, TrickId, GearId, BazaarId, GrumNeed, OracleTip, IdeaId, StarId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -284,6 +284,7 @@ import { lastAct } from './last';
 import { setHands } from './hands';
 import { setPhoenix } from './phoenix';
 import { napAct } from './nap';
+import { tideAct } from './tide';
 import { nextAct } from './nextdoor';
 import { setCapture } from './capture';
 import { dedicate, race, type OpeningId, type RaceAct } from './race';
@@ -336,6 +337,7 @@ export type Command =
   | { t: 'last'; act: LastAct }
   | { t: 'phoenix'; plan: PhoenixPlan }
   | { t: 'nap'; act: NapAct }
+  | { t: 'tide'; act: TideAct }
   | { t: 'nextdoor'; act: NextAct }
   | { t: 'hands'; act: HandsAct | 'later' | 'feast' }
   | { t: 'race'; act: RaceAct }
@@ -926,6 +928,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && (cmd.act === 'hear' ? plotHear(s, cmd.c) : plotAct(s, cmd.act));
     case 'hands': return who === s.player && setHands(s, cmd.act);
     case 'nextdoor': return who === s.player && nextAct(s, cmd.act);
+    case 'tide': return who === s.player && tideAct(s, cmd.act);
     case 'nap': return who === s.player && napAct(s, cmd.act);
     case 'phoenix': return who === s.player && setPhoenix(s, cmd.plan);
     case 'last': return who === s.player && lastAct(s, cmd.act);
