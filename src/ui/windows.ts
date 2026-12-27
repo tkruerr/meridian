@@ -63,7 +63,7 @@ import { lotsHtml } from './gavel';
 import { upsetHtml } from './upset';
 import { coupHtml } from './putsch';
 import { captiveRows } from './captive';
-import { lang, t, percent, span } from './i18n';
+import { single, lang, t, percent, span } from './i18n';
 import { fitting, targetRow } from './targets';
 import { portraitHtml } from './portrait';
 import { medalHtml } from './medal';
@@ -121,7 +121,7 @@ export const signed = (v: number, digits = 0) => (v > 0 ? '+' : v < 0 ? '−' : 
 
 /** Wirkungen als Text, z. B. „+5 % Kampfkraft, −10 % Unterhalt“. */
 export function fxText(fx: Fx): string {
-  return Object.entries(fx).filter(([, v]) => v).map(([k, v]) => (k === 'slots' || k === 'stab' ? signed(v!) : signed(Math.round(v! * 100)) + percent()) + ' ' + t('fx_' + k)).join(', ');
+  return Object.entries(fx).filter(([, v]) => v).map(([k, v]) => (k === 'slots' || k === 'stab' ? signed(v!) : signed(Math.round(v! * 100)) + percent()) + ' ' + t('fx_' + k)).map(single).join(', ');
 }
 export function fxHtml(fx: Fx, c: WinCtx): string {
   const list = Object.entries(fx).filter(([, v]) => v) as [ModKey, number][];
