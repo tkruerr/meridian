@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-tauziehen",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Tauziehen: Hau ruck, genau auf den Schlag!",
+      "en": "Tug of war: heave ho, right on the beat!"
+    },
+    "text": {
+      "de": "Beim Grenzfest liegt ein Seil bereit, und dazwischen wartet eine Pfütze. Zieh im Takt der Trommel, dann werden die anderen nass. Der Sieg zählt für den Nachbarschaftspokal.",
+      "en": "A rope is waiting at the border fair, with a puddle in the middle. Pull in time with the drum and the others get wet. A win counts towards the neighbours' cup."
+    }
+  },
+  {
     "id": "2026-12-27-luftbruecke",
     "date": "2026-12-27",
     "image": "city",

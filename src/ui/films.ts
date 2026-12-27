@@ -149,6 +149,8 @@ import { planeTime, TOWER_ALL, TOWER_N, TOWER_STAB, towerOpen, towerPlanes, towe
 import { towerSpot, type TowerShot } from './tower';
 import { PARCEL_N, PARCEL_STAB, parcelOff, parcelOpen, parcelSum } from '../sim/parcel';
 import type { ParcelShot } from './parcel';
+import { TUG_PULLS, TUG_STAB, tugAt, tugBreath, tugOpen } from '../sim/tug';
+import { tugMeter, type TugShot } from './tug';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1869,6 +1871,26 @@ export const parcelFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   const n = x.done; if (!n) return;
   yield { shot: shot('end', { n }), chap: t('rlf_sum', { p: parcelSum(x.got), m: PARCEL_N * 3 }), title: t('rlf_e' + n), text: t(`rlf_e${n}_s`, { a: PARCEL_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
+
+// ---------- Tauziehen ----------
+export const tugFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'tug', (function* (): Script {
+  const s = o.s(), x = s.tug; if (!x || !tugOpen(s)) return;
+  const c = o.name(x.foe), place = t('tgw_place', { date: o.date() }), on = () => s.tug === x && tugOpen(s), shot = (what: TugShot['what'], more: Partial<TugShot> = {}): Shot => ({ k: 'tug', what, own: land(s, s.player), foe: land(s, x.foe), ...more });
+  if (!x.hits.length) {
+    let go = false;
+    yield { shot: shot('scene'), chap: place, title: t('tgw_t'), text: t('tgw_in', { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('tgw_go'), sub: t('tgw_go_s', { a: TUG_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('tgw_no'), go: () => o.run({ t: 'tug', off: null }) }] };
+    if (!go || !on()) return;
+  }
+  const meter = (at: number, delta?: number): Beat['meter'] => ({ label: t('tgw_rope'), v: tugMeter(at), text: t(at > 0 ? 'tgw_us' : at < 0 ? 'tgw_them' : 'tgw_even'), delta });
+  while (on()) {
+    const step = x.hits.length, at = tugAt(x.seed, x.hits), breath = tugBreath(x.seed, step), clock = { v: 100 }, chap = t('tgw_pts', { n: step + 1, m: TUG_PULLS }); let off: number | null = null;
+    yield { shot: shot('aim', { step, at, breath, clock }), chap, tap: true, grip: true, text: t(breath ? 'tgw_puff' : step ? 'tgw_again' : 'tgw_ask'), meter: meter(at), hint: step ? undefined : { face: castHtml('otto'), text: t('tgw_tip') }, picks: [{ icon: 'Hand', cls: 'say', label: t('tgw_now'), sub: t('cdn_now_s'), go: () => { off = clock.v; o.run({ t: 'tug', off }); } }] };
+    if (off === null) return; const hit = x.hits[step], to = tugAt(x.seed, x.hits);
+    yield { shot: shot('pull', { from: at, at: to, hit, breath }), chap, grip: true, text: t('tgw_h' + hit), meter: meter(to, to - at), sound: hit > 1 ? 'ring' : hit ? 'move' : 'boo', ms: 1500, hold: true };
+  }
+  const n = x.done; if (!n) return;
+  yield { shot: shot('end', { n }), chap: place, title: t('tgw_e' + n), text: t(`tgw_e${n}_s`, { a: TUG_STAB[n], c }), sound: n > 1 ? 'triumph' : 'cheer' };
+})()), true);
 
 // ---------- Stellwerk ----------
 export const junctionFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {

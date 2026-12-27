@@ -193,6 +193,7 @@ import { cargoGo } from './cargo';
 import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
+import { tugGo } from './tug';
 import { parcelGo } from './parcel';
 import { towerGo } from './tower';
 import { shadowGo } from './shadow';
@@ -356,6 +357,7 @@ export type Command =
   | { t: 'shadow'; pick: number } // Nummer des Dings, -1 abgesagt
   | { t: 'tower'; pick: number } // Nummer des Flugzeugs, -1 abgesagt
   | { t: 'parcel'; at: number } // Lage des Flugzeugs beim Abwurf, -1 abgesagt
+  | { t: 'tug'; off: number | null } // Abstand vom Trommelschlag, null abgesagt
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
   | { t: 'cave'; act: number } // 1 tiefer, 0 umkehren, -1 abgesagt
@@ -580,6 +582,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'shadow': return who === s.player && shadowGo(s, cmd.pick);
     case 'tower': return who === s.player && towerGo(s, cmd.pick);
     case 'parcel': return who === s.player && parcelGo(s, cmd.at);
+    case 'tug': return who === s.player && tugGo(s, cmd.off);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
     case 'cave': return who === s.player && caveGo(s, cmd.act);
