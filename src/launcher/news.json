@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-neue-worte-fuer-reden",
+    "date": "2026-12-27",
+    "image": "vote",
+    "title": {
+      "de": "Neue Worte für Reden und Schlachten",
+      "en": "New words for speeches and battles"
+    },
+    "text": {
+      "de": "Deine Reden, der Platz davor, die großen Schlachten und die Rückkehr in eine Stadt klingen jetzt jedes Mal anders. Und steckst du beim Tauschmarkt, Tierturm, Verdunkeln oder Brotausfahren fest, hilft dir ein Berater.",
+      "en": "Your speeches, the crowd in the square, the great battles and the return to a city now sound different every time. And if you get stuck at the swap market, animal tower, blackout or bread round, an adviser helps out."
+    }
+  },
+  {
     "id": "2026-12-27-rat-beim-knobeln",
     "date": "2026-12-27",
     "image": "ice",
