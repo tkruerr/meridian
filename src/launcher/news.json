@@ -2730,6 +2730,19 @@
     }
   },
   {
+    "id": "2026-12-27-truppenzug",
+    "date": "2026-12-27",
+    "image": "land",
+    "title": {
+      "de": "Alle einsteigen! Truppen fahren mit dem Zug",
+      "en": "All aboard! Troops travel by train"
+    },
+    "text": {
+      "de": "Auf längeren Wegen durchs eigene Land steigen deine Armeen jetzt in den Zug und sind fast doppelt so schnell. Mit der Technologie Schnellbahnen geht es noch flotter. In der Nähe von Feinden heißt es wieder laufen. Auch die anderen Länder fahren Bahn und schützen ihre fernen Grenzen besser.",
+      "en": "On longer trips through your own country your armies now board a train and move almost twice as fast. With the high-speed rail technology it gets even quicker. Near enemies they have to walk again. Other countries ride the rails too and guard their distant borders better."
+    }
+  },
+  {
     "id": "2026-12-27-landung",
     "date": "2026-12-27",
     "image": "beach",
