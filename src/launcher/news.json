@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-trude-szene",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Tante Trude auf Weltreise, jetzt zum Mitreisen",
+      "en": "Travel along with Aunt Trudy"
+    },
+    "text": {
+      "de": "In 80 Tagen um die Welt gibt es jetzt als Szene: Trude und ihre Gans Hilde stehen am Bahnhof, schicken Post und reisen mit Zug, Flugzeug und Kamel Horst.",
+      "en": "Around the world in 80 days is now a scene: Trudy and Hilda the goose stand at the station, send letters and travel by train, plane and Horace the camel."
+    }
+  },
+  {
+    "id": "2026-12-27-pinnwand",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Waldis Pinnwand: Wo steckt Mimi?",
+      "en": "The pinboard of Waldi: where is Mimi?"
+    },
+    "text": {
+      "de": "Die Jagd auf Mimi Mitternacht gibt es jetzt als Szene. Vier Postkarten zeigen Klima, Meer und Himmelsrichtung, und du vergleichst sie mit den Hinweisen der Zeugen.",
+      "en": "The hunt for Mimi Midnight is now a scene. Four postcards show climate, sea and direction, and you compare them with what the witnesses say."
+    }
+  },
+  {
     "id": "2026-12-27-weltgericht",
     "date": "2026-12-27",
     "image": "city",

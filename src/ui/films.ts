@@ -173,6 +173,11 @@ import { GOLF_HOLES, GOLF_MAX, GOLF_STAB, golfAim, golfForce, golfGreens, golfMi
 import { GAVEL_SHARE, gavelBlock, gavelCost, gavelHeir, gavelMood, gavelOpen, gavelShare, LOTS } from '../sim/gavel';
 import { JDG_HEAR, JDG_REL, JDG_SHAME, judgeActs, judgeFalse, judgeGold, judgeOpen, judgeSays } from '../sim/judge';
 import { COURT_TALK } from './court';
+import { TH_GO, thiefActs, thiefBlock, thiefOpen, thiefView, cityView } from '../sim/thief';
+import { type Postcard, scentSpot } from './scent';
+import { thiefWords } from './thief';
+import { VOY_LIMIT, voyageBlock, voyageOpen } from '../sim/voyage';
+import { LANDS, voyageWords } from './voyage';
 import { WG_EVENTS, worldgamesOpen } from '../sim/worldgames';
 import { bootAngle, bootFar, bootForce, RACE_MAX, RACE_THROWS, raceAt, raceEnd, raceFoes, raceForm, raceMedal, racePlace, raceStart, raceTap } from '../sim/worldrace';
 import { type Paws, ROOF_FLOP, ROOF_JUMP, ROOF_LIVES, ROOF_STAB, ROOF_TIME, roofBars, roofFree, roofOpen, roofTrip } from '../sim/roof';
@@ -2199,6 +2204,42 @@ export const courtFilm = (o: Studio, _fresh: boolean): Film => reel((function* (
   yield { shot: shot('verdict', { heard }), chap, grip: true, hold: true, text: `${t('jdg_heard')}${j.bribe !== undefined ? ' ' + t('jdg_bribe', { c: o.name(ids[j.bribe]) }) : ''}`, sound: 'notify', picks: judgeActs(s).map((a): Pick => a === 'a' || a === 'b' ? { icon: 'Flag', cls: 'third', label: t('jdg_for', { c: names[a] }), sub: t('jdg_for_s', { r: signed(JDG_REL.right) }), spot: a === 'a' ? [205, 200, 150, 180] : [645, 200, 150, 180], go: () => { act = a; } } : a === 'split' ? { icon: 'Scale', label: t('jdg_split'), sub: t('jdg_split_s', { r: signed(JDG_REL.split) }), go: () => { act = 'split'; } } : { icon: 'Coins', label: t('jdg_take', { v: o.fmt(judgeGold(s)) }), sub: t('jdg_take_s', { c: o.name(ids[j.bribe!]) }), go: () => { act = 'take'; } }) };
   if (!act || !on()) return; o.run({ t: 'judge', act }); if (j.verdict === undefined) return; const side = j.verdict as 0 | 1 | 2;
   yield { shot: shot('gavel', { side }), chap, grip: true, title: t('crt_done'), text: `${side === 2 ? t('crt_split') : t('crt_for', { c: o.name(ids[side]) })} ${t('crt_wait')}`, sound: 'battle' };
+})(), true);
+
+// ---------- Mimis Spur ----------
+export const scentFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(); if (!thiefOpen(s)) return; const place = t('spr_place', { date: o.date() }), city = (i: number) => s.cities?.[i]?.[lang()] ?? '?', lord = (i: number) => s.owner[s.cities![i].cell], card = (i: number): Postcard => ({ land: land(s, lord(i)), city: i, ...thiefView(s, i) }), words = () => thiefWords({ s, name: o.name, lang: lang(), fmt: o.fmt, fdate: o.date });
+  while (thiefOpen(s)) {
+    const v = s.thief!, w = words(), kind = v.card!, open = () => s.thief === v && v.card === kind; let act: Parameters<typeof w.sub>[0] | null = null, at = 0;
+    if (kind !== 'trail') { // Diebstahl oder Ausgang: Mimi und Waldi auf dem Dach
+      const acts = thiefActs(s), icons: Record<string, string> = { hunt: 'PawPrint', no: 'X', jail: 'Scale', hire: 'Eye', pay: 'Coins', bye: 'PawPrint' };
+      yield { shot: { k: 'roof', what: kind === 'offer' ? 'scene' : 'end', seed: v.n + 1, n: v.gone ? 1 : 3 }, chap: place, title: w.head, text: w.text, sound: kind === 'offer' ? 'alarm' : v.gone ? 'loss' : 'triumph', picks: acts.map((a): Pick => ({ icon: icons[a], cls: a === 'no' ? 'quiet' : 'third', off: !!thiefBlock(s, a), label: t('th_' + a), sub: w.sub(a), go: () => { act = a; } })) };
+      if (!act || !open()) return; o.run({ t: 'thief', act }); if (kind !== 'offer' || act === 'no') return; continue;
+    }
+    const cards = v.opts!.map(card), many = (i: number) => t('spr_pop', { l: t('vy_l_' + s.countries[lord(i)].continent), n: Math.max(1, Math.round(s.stats[lord(i)].pop / 1e6)) });
+    yield { shot: { k: 'scent', what: 'board', cards }, chap: t('th_hop', w.n), grip: true, hold: true, text: w.text, hint: { face: castHtml('waldi'), text: w.clues.join(' ') }, meter: { label: t('spr_fresh'), v: (100 * w.n.left) / w.n.d, text: t('spr_days', w.n) }, sound: v.clues!.length > 1 ? 'select' : 'notify',
+      picks: [...v.opts!.map((c, i): Pick => ({ icon: 'MapPin', svg: `<i class="thnum">${i + 1}</i>`, cls: 'third', label: `${city(c)}, ${o.name(lord(c))}`, sub: many(c), spot: scentSpot(i, cards.length), go: () => { act = 'go'; at = i; } })), { icon: 'Search', label: t('th_ask'), sub: w.ask, off: !!thiefBlock(s, 'ask'), go: () => { act = 'ask'; } }] };
+    if (!act || !open()) return; const goal = v.opts![at]; o.run({ t: 'thief', act, at }); if ((act as string) === 'ask') continue;
+    yield { shot: { k: 'scent', what: 'train', cards: [cards[at]] }, chap: t('th_hop', w.n), title: t('spr_ride'), text: t('spr_ride_s', { city: city(goal), n: TH_GO }), sound: 'cheer' }; return;
+  }
+})(), true);
+
+// ---------- In 80 Tagen um die Welt ----------
+export const tripFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(); if (!voyageOpen(s)) return; const place = t('rsw_place', { date: o.date() }), lord = (i: number) => s.owner[s.cities![i].cell], home = s.cities!.findIndex((c) => c.cell === s.countries[s.player].capital), card = (i: number, from: number): Postcard => ({ land: land(s, lord(i)), city: i, ...cityView(s, i, from) });
+  while (voyageOpen(s)) {
+    const v = s.voyage!, kind = v.card!, w = voyageWords({ s, name: o.name, lang: lang(), fmt: o.fmt, fdate: o.date }), at = v.at ?? home, here = card(at, at), abroad = kind === 'stop' && at !== v.home, stamps = LANDS.map((x) => !!v.lands?.includes(x)); let pick = -1;
+    const picks = w.btns.map((b, i): Pick => ({ icon: b.icon, cls: b.act === 'no' || b.act === 'home' ? 'quiet' : 'third', off: !!voyageBlock(s, b.act, b.at), label: b.title, sub: b.sub, spot: kind === 'stop' && b.act === 'go' ? scentSpot(b.at, v.opts!.length) : undefined, go: () => { pick = i; } }));
+    if (kind !== 'stop') yield { shot: { k: 'trip', what: kind === 'offer' ? 'station' : 'home', here, late: v.late }, chap: place, title: w.head, text: `${w.text}${w.got ? ' ' + w.got : ''}`, sound: kind === 'offer' ? 'curtain' : v.late ? 'loss' : 'triumph', picks };
+    else {
+      if (abroad) yield { shot: { k: 'trip', what: 'stop', here, kind: v.kind }, chap: place, grip: true, title: w.head, text: w.text, sound: 'cheer' };
+      if (s.voyage !== v || v.card !== kind) return;
+      yield { shot: { k: 'trip', what: 'choose', here, stamps, cards: v.opts!.map((x) => ({ ...card(x.city, at), mode: x.mode, kind: x.kind })) }, chap: place, grip: true, hold: true, text: abroad ? t('rsw_next') : w.text, meter: { label: t('rsw_time'), v: (100 * w.n.left) / VOY_LIMIT, text: t('rsw_left', w.n) }, sound: 'select', picks };
+    }
+    const b = w.btns[pick]; if (!b || s.voyage !== v || v.card !== kind) return; const x = b.act === 'go' ? v.opts![b.at] : null; o.run({ t: 'voyage', act: b.act, at: b.at });
+    if (b.act === 'pack' || b.act === 'grand') continue; if (!x && !(b.act === 'home' && abroad)) return;
+    const goal = x ? x.city : v.home!; yield { shot: { k: 'trip', what: 'ride', here: card(goal, at), mode: x?.mode ?? 'train' }, chap: place, grip: true, title: t(x ? 'rsw_ride' : 'rsw_back'), text: t('rsw_ride_' + (x?.mode ?? 'train'), { city: s.cities![goal][lang()] }), sound: 'cheer' }; return;
+  }
 })(), true);
 
 // ---------- Weltspiele: die Wettkämpfe selbst spielen ----------
