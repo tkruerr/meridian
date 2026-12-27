@@ -94,7 +94,7 @@ import { strideText } from './ui/stride';
 import { nationGain } from './ui/nation';
 import { SAGA_TAGS, sagaCountry, startSaga, type SagaEnd } from './sim';
 import { CHAPTER_SCENE, END_SCENE, keepEnd, sagaCard, sagaCardOpen, sagaEpilogue, sagaPick, sagaSituation, sagaStart, sagaSub, suspectName } from './ui/saga';
-import { lineKey, pickLines, unhushed, tidyPast, foldPast } from './ui/lines';
+import { lineKey, pickLines, unhushed, tidyPast, foldPast, richFirst } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
 import { councilCard } from './ui/outlook';
@@ -546,7 +546,7 @@ const pauseOn: Record<PauseKey, boolean> = (() => {
 })();
 function savePause() { try { localStorage.setItem('meridian.pause', JSON.stringify(pauseOn)); } catch { /* egal */ } }
 // Tipps beim ersten Mal: erscheinen einmal, wenn eine Lage zum ersten Mal eintritt (gemerkt im Browser)
-type TipKey = `f_${string}` | 'war' | 'besieged' | 'armyLost' | 'manpower' | 'threat' | 'vassal' | 'weary' | 'restless' | 'gold';
+type TipKey = `f_${string}` | 'war' | 'besieged' | 'armyLost' | 'manpower' | 'threat' | 'vassal' | 'weary' | 'restless' | 'gold' | 'watch';
 let tipOpen: TipKey | null = null;
 const tipsSeen: Set<string> = (() => { try { return new Set(JSON.parse(localStorage.getItem('meridian.tips') || '[]')); } catch { return new Set(); } })();
 let tipWin: WindowId | null = null, tipPage: PageId | undefined; // Fenster und Seite, die der Tipp öffnen kann
@@ -2255,7 +2255,7 @@ function act(a: string, v: number) {
   switch (a) {
     case 'speed': if (gameOver) return; if (v) deck.release(); setSpeed(v); return; // selbst gewähltes Tempo beendet die Zeitlupe
     case 'resume': if (!gameOver) setSpeed(lastSpeed); return;
-    case 'spectate': gameOver = false; win = ''; setAim(''); watchOnly(s); tickOff(log); selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
+    case 'spectate': gameOver = false; win = ''; setAim(''); watchOnly(s); tipOpen = 'watch'; tipWin = null; tickOff(log); selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
     case 'restart': location.reload(); return;
     case 'title': titleOpen = true; view.selectedCountry = -1; view.invalidate(); break;
     case 'titleNew': titleOpen = false; render(); view.showWorld(); break; // erst zeichnen: Die Karte richtet sich nach dem Fenster
@@ -2332,9 +2332,9 @@ function act(a: string, v: number) {
       s.player = v; campAtStart(s); s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.aiSkill = skill; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; if (!introSeen()) startCoach(); view.selectedCountry = -1; view.invalidate(); focusCountry(v); playOpening(); break;
     case 'takeOver':
       if (!takeOver(s, v)) return;
-      gameOver = resultOpen = rankOpen = false; finaleEnd = ''; log.length = 0; deck.clear(); offers = []; pauseNote = ''; selected.clear(); view.selectedCountry = -1; sitSeen = null; backOpen = backFresh = true;
+      gameOver = resultOpen = rankOpen = false; finaleEnd = ''; log.length = 0; deck.clear(); offers = []; pauseNote = ''; selected.clear(); view.selectedCountry = -1; sitSeen = null; backOpen = backFresh = true; tipOpen = null; // Tipps zum alten Land passen nicht mehr
       view.invalidate(); focusCountry(v); setSpeed(0); audio.play('peace'); return;
-    case 'watch': s.player = -1; started = true; titleOpen = false; speed = 1; render(); view.showWorld(); break;
+    case 'watch': s.player = -1; tipOpen = 'watch'; tipWin = null; started = true; titleOpen = false; speed = 1; render(); view.showWorld(); break;
     case 'harvest': // Verhandlungstisch mit dem besten Paket; das Angebot des Gegners macht dafür Platz
       if (s.yieldAsk?.from === v) deck.postpone();
       fillBest(s, v); dropOffers(v, ['peace']); win = ''; savesOpen = false; rankOpen = false; view.selectedCountry = v; view.invalidate(); showPick(v); render(); ui.querySelector('.paper')?.scrollIntoView({ block: 'nearest' }); return;
@@ -2487,6 +2487,15 @@ function pruneSel() { for (const id of [...selected]) if (!s.armies.some((a) => 
 
 // ---------- Oberfläche ----------
 
+/** Haben zwei Länder eine gemeinsame Landgrenze? Nachbarn im Spiel sind auch Länder jenseits einer Meerenge. Für den Tag gemerkt. */
+let touchKey = '', touchIs = false, touchGame: GameState | null = null;
+function touches(a: number, b: number): boolean {
+  const key = `${s.day}:${a}:${b}`;
+  if (s === touchGame && key === touchKey) return touchIs;
+  const { W, owner, landCells } = s;
+  touchKey = key; touchGame = s;
+  return (touchIs = landCells.some((i) => { const x = i % W, row = i - x; return owner[i] === a && (owner[row + (x + 1) % W] === b || owner[row + (x + W - 1) % W] === b || owner[i + W] === b || owner[i - W] === b); }));
+}
 /** Prüft, ob gerade eine Lage zum ersten Mal eintritt, für die es einen Tipp gibt. */
 function checkTips() {
   const p = s.player;
@@ -2876,7 +2885,7 @@ function render() {
     if (tipOpen && !introOpen && !gameOver && !s.exile && !pile.card && !pile.strip && !((selected.size || view.selectedCountry >= 0) && matchMedia('(max-width:640px)').matches)) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row">${tipWin ? `<button data-a="tipGo">${icon(W_ICON[tipWin] as keyof typeof ICONS)}${esc(t('tipShow'))}</button>` : ''}<button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
     if (view.mode === 'diplomacy' && s.player >= 0) parts.push(diploLegend());
     else if (view.mode !== 'political' && view.mode !== 'diplomacy') parts.push(mapLegend());
-    if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
+    if (resultOpen && s.result && !gameOver) { if (!rankOpen) parts.push(resultPanel()); } // die Rangliste läge sonst unsichtbar dahinter
     else if (finaleEnd && !gameOver && s.player >= 0) parts.push(finalePanel(finaleEnd));
     if (logOpen && (log.length || pauseNote)) parts.push(logPanel());
     if (gameOver) parts.push(`<div class="start over" role="dialog">${sceneHtml('defeat')}<h1>${esc(t(overExile ? 'overTitleX' : 'overTitle'))}</h1><p>${esc(t(overExile ? 'overTextX' : 'overText', { name: name(s.player), date: fdate() }))}</p><p class="hint">${esc(t('overTake'))}</p>${replayBox()}
@@ -3653,7 +3662,7 @@ function situationNow(): string {
   if (!s.wars.some((w) => w.a === p || w.b === p) && !s.result) {
     const fit = k.treasury >= 0 && (k.stab ?? 60) >= 40 && (k.weary ?? 0) < 0.5; // ein wankendes Land soll keinen Krieg vorgeschlagen bekommen
     const target = fit ? bestTarget(s, p)?.c ?? -1 : -1;
-    if (target >= 0) items.unshift({ cls: 'good', text: t('sit_target', { c: name(target) }), c: target, k: 'target' });
+    if (target >= 0) items.unshift({ cls: 'good', text: t(touches(p, target) ? 'sit_target' : 'sit_targetSea', { c: name(target) }), c: target, k: 'target' });
     // Alle Nachbarn sind durch Bündnisse geschützt: Der geheime Plan löst die Helfer einzeln vom Ziel
     const shield = fit && target < 0 && !s.scheme && (s.schemeNext ?? 0) <= s.day && s.day >= 90 ? shielded(s) : null;
     if (shield) items.push({ cls: 'good', text: t('sit_shielded', { c: name(shield.c), h: name(shield.helpers[0]), v: fmt(shield.cost) }), c: shield.c, w: 'military', pg: 'plans', k: 'shielded' });
@@ -3714,7 +3723,7 @@ function situationNow(): string {
   const open = unhushed(items, s.hush, s.day), hidden = items.length - open.length;
   if (!items.length) return '';
   // Warnungen zuerst, dann Laufendes, dann Vorschläge. Was nicht passt, steht hinter einem Knopf, statt still wegzufallen.
-  const { list, rest } = pickLines(open, moreSit, s.wars.some((w) => w.a === p || w.b === p) ? 1 : undefined);
+  const { list, rest } = pickLines(richFirst(open, k.treasury, st.income), moreSit, s.wars.some((w) => w.a === p || w.b === p) ? 1 : undefined);
   const rows = list.map((x) => {
     const sign = x.c !== undefined ? flagHtml(s.countries[x.sign ?? x.c]) : icon(x.a !== undefined || x.raise || x.look === k.capital ? 'Shield' : x.w ? (W_ICON[x.w] as keyof typeof ICONS) : 'Lightbulb');
     const act = x.fix ? null : x.deal !== undefined ? ['harvest', x.deal] : x.raise ? ['raise', x.raise] : x.look !== undefined ? ['look', x.look] : x.city !== undefined ? ['toCity', x.city] : x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;

@@ -1,6 +1,6 @@
 // Lage: Warnungen dürfen nicht hinter Vorschlägen verschwinden.
 import { expect, it, describe } from 'vitest';
-import { LINES, lineKey, pickLines, unhushed, tidyPast, foldPast } from '../src/ui/lines';
+import { LINES, lineKey, pickLines, richFirst, unhushed, tidyPast, foldPast } from '../src/ui/lines';
 
 const make = (s: string) => [...s].map((c, i) => ({ cls: c === 'b' ? 'bad' : c === 'g' ? 'good' : '', i }));
 const show = (s: string, all = false) => { const r = pickLines(make(s), all); return { text: r.list.map((x) => (x.cls === 'bad' ? 'b' : x.cls || '-')[0]).join(''), rest: r.rest, ids: r.list.map((x) => x.i) }; };
@@ -46,4 +46,13 @@ describe('Chronik', () => {
     const at = (day: number, key: string) => ({ day, key });
     expect(foldPast([at(1, 'a'), at(50, 'a'), at(60, 'b'), at(300, 'a'), at(400, 'a')]).map((l) => [l.day, l.key, l.times])).toEqual([[1, 'a', 3], [60, 'b', 1], [400, 'a', 1]]);
   });
+});
+it('Ruhende Flotten stehen ganz unten und verdrängen nichts', () => {
+  const r = pickLines([{ cls: 'idle', i: 0 }, { cls: 'good', i: 1 }, { cls: 'bad', i: 2 }, { cls: '', i: 3 }], false);
+  expect(r.list.map((x) => x.i)).toEqual([2, 3, 1, 0]);
+});
+it('Bei voller Kasse steht zuerst, wofür sich das Gold lohnt', () => {
+  const l = [{ k: 'target' }, { k: 'grow', fix: [] }, { k: 'spend_loan', fix: [] }, { k: 'grow' }];
+  expect(richFirst(l, 900, 2).map((x) => l.indexOf(x))).toEqual([1, 2, 0, 3]);
+  expect(richFirst(l, 100, 2)).toEqual(l);
 });
