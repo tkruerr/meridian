@@ -2755,7 +2755,7 @@ function followFocus(): void {
   const from = focusWin, land = focusLand;
   focusWin = started ? win : ''; focusLand = started ? -1 : view.selectedCountry;
   if (!byKey) return;
-  const go = focusWin !== from ? (focusWin ? '.win .jump button[aria-selected="true"], .win .jump button, .win button' : `.dock button[data-v="${WINDOWS.indexOf(from as WindowId)}"]`) : focusLand !== land && focusLand >= 0 ? 'button[data-a="play"]' : '';
+  const go = focusWin !== from ? (focusWin ? (['.win .pages button[aria-current="true"]', '.win .winbody button:not(:disabled)'].find((q) => ui.querySelector(q)) ?? '.win button') : `.dock button[data-v="${WINDOWS.indexOf(from as WindowId)}"]`) : focusLand !== land && focusLand >= 0 ? 'button[data-a="play"]' : '';
   if (go) ui.querySelector<HTMLElement>(go)?.focus({ preventScroll: true });
 }
 function render() {
