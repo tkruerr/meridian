@@ -73,5 +73,5 @@ export function drawMovie(c: Ctx, s: MovieShot, t: number, b: number, flag: Flag
 }
 export function movieCard(c: WinCtx): string {
   const { s, esc } = c, x = s.movie!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('movie')}<b>${esc(say('mov_t'))}</b><p>${esc(say('mov_in'))}</p><div class="aims"><button data-a="film" data-v="${MOVIE_FILM}">${c.icon('Play')}<span>${esc(say(x.cuts.length ? 'mov_on' : 'mov_go'))}<small>${esc(say('mov_go_s', { a: MOVIE_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'movie', pick: -1 }))}">${esc(say('mov_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('movie', 'play:movie')}<b>${esc(say('mov_t'))}</b><p>${esc(say('mov_in'))}</p><div class="aims"><button data-a="film" data-v="${MOVIE_FILM}">${c.icon('Play')}<span>${esc(say(x.cuts.length ? 'mov_on' : 'mov_go'))}<small>${esc(say('mov_go_s', { a: MOVIE_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'movie', pick: -1 }))}">${esc(say('mov_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

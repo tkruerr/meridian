@@ -60,5 +60,5 @@ export function drawPraline(c: Ctx, s: PralineShot, t: number, b: number, k: Too
 }
 export function pralineCard(c: WinCtx): string {
   const { s, esc } = c, x = s.praline!, on = x.round > 0 || x.left < 7;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('praline')}<b>${esc(say('chp_t'))}</b><p>${esc(say('chp_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${PRALINE_FILM}">${c.icon('Play')}<span>${esc(say(on ? 'chp_on' : 'chp_go'))}<small>${esc(say('chp_go_s', { a: PRALINE_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'praline', take: -1 }))}">${esc(say('chp_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('praline', 'play:praline', x.foe)}<b>${esc(say('chp_t'))}</b><p>${esc(say('chp_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${PRALINE_FILM}">${c.icon('Play')}<span>${esc(say(on ? 'chp_on' : 'chp_go'))}<small>${esc(say('chp_go_s', { a: PRALINE_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'praline', take: -1 }))}">${esc(say('chp_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

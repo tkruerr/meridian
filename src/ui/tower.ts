@@ -59,5 +59,5 @@ export function drawTower(c: Ctx, s: TowerShot, t: number, b: number): void {
 }
 export function towerCard(c: WinCtx): string {
   const { s, esc } = c, x = s.tower!, going = x.round > 0 || x.order.length > 0;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('tower')}<b>${esc(say('atc_t'))}</b><p>${esc(say('atc_in'))}</p><div class="aims"><button data-a="film" data-v="${TOWER_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'atc_on' : 'atc_go'))}<small>${esc(say('atc_go_s', { a: TOWER_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'tower', pick: -1 }))}">${esc(say('atc_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('tower', 'play:tower')}<b>${esc(say('atc_t'))}</b><p>${esc(say('atc_in'))}</p><div class="aims"><button data-a="film" data-v="${TOWER_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'atc_on' : 'atc_go'))}<small>${esc(say('atc_go_s', { a: TOWER_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'tower', pick: -1 }))}">${esc(say('atc_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

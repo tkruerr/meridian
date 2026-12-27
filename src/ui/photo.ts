@@ -107,5 +107,5 @@ export function drawPhoto(c: Ctx, s: PhotoShot, t: number, b: number, flag: Flag
 }
 export function photoCard(c: WinCtx): string {
   const { s, esc } = c, x = s.photo!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('homecoming')}<b>${esc(t('pho_t'))}</b><p>${esc(t('pho_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${PHOTO_FILM}">${c.icon('Eye')}<span>${esc(t(x.at.length ? 'pho_on' : 'pho_go'))}<small>${esc(t('pho_go_s', { a: PHOTO_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'photo', at: -1 }))}">${esc(t('pho_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('homecoming', 'play:photo', x.foe)}<b>${esc(t('pho_t'))}</b><p>${esc(t('pho_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${PHOTO_FILM}">${c.icon('Eye')}<span>${esc(t(x.at.length ? 'pho_on' : 'pho_go'))}<small>${esc(t('pho_go_s', { a: PHOTO_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'photo', at: -1 }))}">${esc(t('pho_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

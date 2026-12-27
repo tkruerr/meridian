@@ -62,7 +62,7 @@ export function drawCipher(c: Ctx, s: CipherShot, t: number, b: number): void {
 }
 export function cipherCard(c: WinCtx): string {
   const { s, esc } = c, x = s.cipher!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('agent')}<b>${esc(t('cph_t'))}</b><p>${esc(t('cph_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${CIPHER_FILM}">${c.icon('Lock')}<span>${esc(t('cph_go'))}<small>${esc(t('cph_go_s', { n: CIPHER_TRIES - x.tries.length, p: Math.round(CIPHER_FX.dmg! * 100), d: CIPHER_FIGHT }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'cipher', g: [] }))}">${esc(t('cph_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('agent', 'play:cipher', x.foe)}<b>${esc(t('cph_t'))}</b><p>${esc(t('cph_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${CIPHER_FILM}">${c.icon('Lock')}<span>${esc(t('cph_go'))}<small>${esc(t('cph_go_s', { n: CIPHER_TRIES - x.tries.length, p: Math.round(CIPHER_FX.dmg! * 100), d: CIPHER_FIGHT }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'cipher', g: [] }))}">${esc(t('cph_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }
 export function cipherSituation(c: WinCtx): { cls: string; text: string; c: number }[] {
   const x = c.s.cipherFx; return x && c.s.day < x.until ? [{ cls: 'good', text: t('sit_cph', { c: c.name(x.foe), p: Math.round(CIPHER_FX.dmg! * 100), date: c.fdate(x.until) }), c: x.foe }] : [];

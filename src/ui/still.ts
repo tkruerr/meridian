@@ -70,5 +70,5 @@ export function drawStill(c: Ctx, s: StillShot, t: number, b: number, flag: Flag
 }
 export function stillCard(c: WinCtx): string {
   const { s, esc } = c, x = s.still!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('truce')}<b>${esc(t('sx_t'))}</b><p>${esc(t('sx_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${STILL_FILM}">${c.icon('Heart')}<span>${esc(t(x.picks.length ? 'sx_on' : 'sx_go'))}<small>${esc(t('sx_go_s', { a: STILL_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'still', pick: -1 }))}">${esc(t('sx_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('truce', 'play:still', x.foe)}<b>${esc(t('sx_t'))}</b><p>${esc(t('sx_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${STILL_FILM}">${c.icon('Heart')}<span>${esc(t(x.picks.length ? 'sx_on' : 'sx_go'))}<small>${esc(t('sx_go_s', { a: STILL_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'still', pick: -1 }))}">${esc(t('sx_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

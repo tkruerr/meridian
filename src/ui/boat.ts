@@ -48,5 +48,5 @@ function safe(c: Ctx, s: BoatShot, t: number): void {
 }
 export function boatCard(c: WinCtx): string {
   const { s, esc } = c, x = s.boat!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('dam')}<b>${esc(t('bot_t'))}</b><p>${esc(t('bot_in'))}</p><div class="aims"><button data-a="film" data-v="${BOAT_FILM}">${c.icon('LifeBuoy')}<span>${esc(t(x.clock ? 'bot_on' : 'bot_go'))}<small>${esc(t('bot_go_s', { a: BOAT_STAB[3], n: BOAT_N }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'boat', at: -1 }))}">${esc(t('bot_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('dam', 'play:boat')}<b>${esc(t('bot_t'))}</b><p>${esc(t('bot_in'))}</p><div class="aims"><button data-a="film" data-v="${BOAT_FILM}">${c.icon('LifeBuoy')}<span>${esc(t(x.clock ? 'bot_on' : 'bot_go'))}<small>${esc(t('bot_go_s', { a: BOAT_STAB[3], n: BOAT_N }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'boat', at: -1 }))}">${esc(t('bot_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

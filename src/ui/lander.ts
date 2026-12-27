@@ -59,5 +59,5 @@ export function drawLander(c: Ctx, s: LandShot, t: number, b: number): void {
 }
 export function landCard(c: WinCtx): string {
   const { s, esc } = c, x = s.lander!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('space3')}<b>${esc(t('lnd_t'))}</b><p>${esc(t('lnd_in'))}</p><div class="aims"><button data-a="film" data-v="${LAND_FILM}">${c.icon('Rocket')}<span>${esc(t(x.way.length ? 'lnd_on' : 'lnd_go'))}<small>${esc(t('lnd_go_s', { a: LAND_STAB[3] }))}</small></span></button></div>${x.way.length ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'lander', at: -1 }))}">${esc(t('lnd_no'))}</button>`}<small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('space3', 'play:lander')}<b>${esc(t('lnd_t'))}</b><p>${esc(t('lnd_in'))}</p><div class="aims"><button data-a="film" data-v="${LAND_FILM}">${c.icon('Rocket')}<span>${esc(t(x.way.length ? 'lnd_on' : 'lnd_go'))}<small>${esc(t('lnd_go_s', { a: LAND_STAB[3] }))}</small></span></button></div>${x.way.length ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'lander', at: -1 }))}">${esc(t('lnd_no'))}</button>`}<small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

@@ -48,5 +48,5 @@ export function drawSoapbox(c: Ctx, s: SoapboxShot, t: number, b: number): void 
 }
 export function soapboxCard(c: WinCtx): string {
   const { s, esc } = c, x = s.soapbox!, going = soapboxBegun(s);
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('soapbox')}<b>${esc(say('spb_t'))}</b><p>${esc(say('spb_in'))}</p><div class="aims"><button data-a="film" data-v="${SOAPBOX_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'spb_on' : 'spb_go'))}<small>${esc(say('spb_go_s', { a: SOAPBOX_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'soapbox', lane: null }))}">${esc(say('spb_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('soapbox', 'play:soapbox')}<b>${esc(say('spb_t'))}</b><p>${esc(say('spb_in'))}</p><div class="aims"><button data-a="film" data-v="${SOAPBOX_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'spb_on' : 'spb_go'))}<small>${esc(say('spb_go_s', { a: SOAPBOX_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'soapbox', lane: null }))}">${esc(say('spb_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

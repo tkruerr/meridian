@@ -15,5 +15,5 @@ export function yokeCard(c: WinCtx): string {
     return `<button data-cmd="${esc(JSON.stringify({ t: 'yoke', act: a }))}" ${no ? 'disabled' : ''}>${c.icon(ICON[a])}<span>${esc(t('yk_' + a))}<small>${esc(no ? t('pe_no_gold', { v }) : t(`yk_${a}_s`, { ...n, v }))}</small></span></button>`;
   };
   const heat = Math.round((100 * (y.heat ?? 0)) / HEAT_FULL), bar = k === 'doubt' ? `<p><b>${esc(t('yk_heat', { c: who, n: heat }))}</b></p>` : '';
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('yoke')}<b>${esc(t('yk_' + k))}</b><p>${esc(t(`yk_${k}_t`, n))}</p>${bar}<div class="aims"><button data-a="film" data-v="${DEAL_FILM.yoke}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_yoke'))}</small></span></button>${yokeActs(s).map(btn).join('')}</div><p class="hint">${esc(t('yk_h_' + k, { date: c.fdate(y.until), c: who }))}</p></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('yoke', 'yoke:' + k, y.foe)}<b>${esc(t('yk_' + k))}</b><p>${esc(t(`yk_${k}_t`, n))}</p>${bar}<div class="aims"><button data-a="film" data-v="${DEAL_FILM.yoke}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_yoke'))}</small></span></button>${yokeActs(s).map(btn).join('')}</div><p class="hint">${esc(t('yk_h_' + k, { date: c.fdate(y.until), c: who }))}</p></div>`;
 }

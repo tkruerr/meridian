@@ -43,5 +43,5 @@ export function drawRope(c: Ctx, s: RopeShot, t: number, b: number): void {
 }
 export function ropeCard(c: WinCtx): string {
   const { s, esc } = c, x = s.rope!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('rope')}<b>${esc(say('rop_t'))}</b><p>${esc(say('rop_in'))}</p><div class="aims"><button data-a="film" data-v="${ROPE_FILM}">${c.icon('Play')}<span>${esc(say('rop_go'))}<small>${esc(say('rop_go_s', { a: ROPE_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'rope', falls: null }))}">${esc(say('rop_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('rope', 'play:rope')}<b>${esc(say('rop_t'))}</b><p>${esc(say('rop_in'))}</p><div class="aims"><button data-a="film" data-v="${ROPE_FILM}">${c.icon('Play')}<span>${esc(say('rop_go'))}<small>${esc(say('rop_go_s', { a: ROPE_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'rope', falls: null }))}">${esc(say('rop_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

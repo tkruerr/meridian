@@ -16,7 +16,7 @@ export function brokerPlot(c: Pick<WinCtx, 's' | 'name' | 'lang'>, n: number): {
 export function brokerCard(c: WinCtx): string {
   const { s, esc, fmt } = c, b = s.broker!, gold = s.countries[s.player].treasury;
   const btn = (act: BrokerAct, at: number, pic: string, title: string, sub: string, off = false) => `<button data-cmd="${esc(JSON.stringify({ t: 'broker', act, at }))}" ${off ? 'disabled' : ''}>${pic}<span>${esc(title)}<small>${esc(sub)}</small></span></button>`;
-  const wrap = (topic: string, head: string, body: string, btns: string, hint: string) => `<div class="offer dilemma waraim" role="dialog">${topicHtml(topic)}<div class="whois">${castHtml('lotte')}<b>${esc(head)}</b></div>${body}<div class="aims"><button data-a="film" data-v="${HAGGLE_FILM}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('fls_go_' + b.card))}</small></span></button>${btns}</div><p class="hint">${esc(hint)}</p></div>`;
+  const wrap = (topic: string, head: string, body: string, btns: string, hint: string) => `<div class="offer dilemma waraim" role="dialog">${topicHtml(topic, `film:${HAGGLE_FILM}`)}<div class="whois">${castHtml('lotte')}<b>${esc(head)}</b></div>${body}<div class="aims"><button data-a="film" data-v="${HAGGLE_FILM}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('fls_go_' + b.card))}</small></span></button>${btns}</div><p class="hint">${esc(hint)}</p></div>`;
   if (b.card === 'list') return wrap('brk_list', t('brk_h'), `<p>${esc(t('brk_t' + (b.n % 3)))}</p>`, b.list!.map((n, i) => {
     const x = brokerPlot(c, n);
     return btn('pick', n, flag(c, n), `${i + 1}. ${x.name}`, t('brk_plot_s', { n: x.cells, v: fmt(brokerWorth(s, n)) }), x.cells < BRK_CELLS);

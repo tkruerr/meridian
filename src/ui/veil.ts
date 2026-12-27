@@ -65,5 +65,5 @@ function camp(c: Ctx, s: VeilShot, t: number): void {
 }
 export function veilCard(c: WinCtx): string {
   const { s, esc } = c, x = s.veil!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('camp')}<b>${esc(t('vl_t'))}</b><p>${esc(t('vl_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${VEIL_FILM}">${c.icon('Eye')}<span>${esc(t(x.picks.length ? 'vl_on' : 'vl_go'))}<small>${esc(t('vl_go_s', { a: VEIL_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'veil', pick: -1 }))}">${esc(t('vl_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('camp', 'play:veil', x.foe)}<b>${esc(t('vl_t'))}</b><p>${esc(t('vl_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${VEIL_FILM}">${c.icon('Eye')}<span>${esc(t(x.picks.length ? 'vl_on' : 'vl_go'))}<small>${esc(t('vl_go_s', { a: VEIL_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'veil', pick: -1 }))}">${esc(t('vl_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

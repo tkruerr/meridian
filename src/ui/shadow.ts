@@ -73,5 +73,5 @@ export function drawShadow(c: Ctx, s: ShadowShot, t: number, b: number): void {
 }
 export function shadowCard(c: WinCtx): string {
   const { s, esc } = c, x = s.shadow!, going = x.round > 0;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('shadow')}<b>${esc(say('shd_t'))}</b><p>${esc(say('shd_in'))}</p><div class="aims"><button data-a="film" data-v="${SHADOW_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'shd_on' : 'shd_go'))}<small>${esc(say('shd_go_s', { a: SHADOW_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'shadow', pick: -1 }))}">${esc(say('shd_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('shadow', 'play:shadow')}<b>${esc(say('shd_t'))}</b><p>${esc(say('shd_in'))}</p><div class="aims"><button data-a="film" data-v="${SHADOW_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'shd_on' : 'shd_go'))}<small>${esc(say('shd_go_s', { a: SHADOW_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'shadow', pick: -1 }))}">${esc(say('shd_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

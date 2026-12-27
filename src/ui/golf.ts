@@ -59,5 +59,5 @@ export function drawGolf(c: Ctx, s: GolfShot, t: number, b: number): void {
 }
 export function golfCard(c: WinCtx): string {
   const { s, esc } = c, x = s.golf!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('golf')}<b>${esc(say('glf_t'))}</b><p>${esc(say('glf_in'))}</p><div class="aims"><button data-a="film" data-v="${GOLF_FILM}">${c.icon('Play')}<span>${esc(say('glf_go'))}<small>${esc(say('glf_go_s', { a: GOLF_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'golf', hits: null }))}">${esc(say('glf_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('golf', 'play:golf')}<b>${esc(say('glf_t'))}</b><p>${esc(say('glf_in'))}</p><div class="aims"><button data-a="film" data-v="${GOLF_FILM}">${c.icon('Play')}<span>${esc(say('glf_go'))}<small>${esc(say('glf_go_s', { a: GOLF_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'golf', hits: null }))}">${esc(say('glf_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

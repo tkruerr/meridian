@@ -71,5 +71,5 @@ export function drawSalvo(c: Ctx, s: SalvoShot, t: number, b: number): void {
 }
 export function salvoCard(c: WinCtx): string {
   const { s, esc } = c, x = s.salvo!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('arms')}<b>${esc(t('slv_t'))}</b><p>${esc(t('slv_in', { city: cityName(s, x.city, c.lang), c: c.name(x.by) }))}</p><div class="aims"><button data-a="film" data-v="${SALVO_FILM}">${c.icon('Crosshair')}<span>${esc(t('slv_go'))}<small>${esc(t('slv_go_s', { a: SALVO_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'salvo', at: -1 }))}">${esc(t('slv_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('arms', 'play:salvo', x.by)}<b>${esc(t('slv_t'))}</b><p>${esc(t('slv_in', { city: cityName(s, x.city, c.lang), c: c.name(x.by) }))}</p><div class="aims"><button data-a="film" data-v="${SALVO_FILM}">${c.icon('Crosshair')}<span>${esc(t('slv_go'))}<small>${esc(t('slv_go_s', { a: SALVO_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'salvo', at: -1 }))}">${esc(t('slv_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

@@ -15,7 +15,7 @@ export function cabalCard(c: WinCtx): string {
     return `<button data-cmd="${esc(JSON.stringify({ t: 'cabal', act: a }))}" ${no ? 'disabled' : ''}>${c.icon(ICON[a])}<span>${esc(t('cb_' + a, n))}<small>${esc(no === 'gold' ? t('pe_no_gold', { v }) : no ? t('cb_tied', n) : t(`cb_${a}_s`, n))}</small></span></button>`;
   };
   const who = ids.map((m) => `<button class="link" data-a="pick" data-v="${m}">${flag(c, m)}${esc(c.name(m))}</button>`).join('');
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('cabal')}<b>${esc(t('cb', { c: foe }))}</b><p>${esc(t(ids.length === 1 ? 'cb_t1' : 'cb_t', { c: foe, n: ids.length }))}</p><div class="plotters">${who}</div><p>${esc(t('cb_v', { v: pct(cabalRatio(s, false)), w: pct(cabalRatio(s, true)), c: foe }))}</p><div class="aims"><button data-a="film" data-v="${DEAL_FILM.cabal}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_cabal'))}</small></span></button>${CABAL_ACTS.map(btn).join('')}</div><p class="hint">${esc(t('cb_h', { date }))}</p></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('cabal', 'cabal:ask', s.cabal!.foe)}<b>${esc(t('cb', { c: foe }))}</b><p>${esc(t(ids.length === 1 ? 'cb_t1' : 'cb_t', { c: foe, n: ids.length }))}</p><div class="plotters">${who}</div><p>${esc(t('cb_v', { v: pct(cabalRatio(s, false)), w: pct(cabalRatio(s, true)), c: foe }))}</p><div class="aims"><button data-a="film" data-v="${DEAL_FILM.cabal}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_cabal'))}</small></span></button>${CABAL_ACTS.map(btn).join('')}</div><p class="hint">${esc(t('cb_h', { date }))}</p></div>`;
 }
 export function cabalSituation(c: WinCtx): { cls: string; text: string; c: number; k?: string }[] {
   const b = c.s.cabal;

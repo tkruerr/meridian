@@ -66,5 +66,5 @@ export function drawPasses(c: Ctx, s: PassesShot, t: number, b: number): void {
 }
 export function passesCard(c: WinCtx): string {
   const { s, esc } = c, x = s.passes!, going = x.got.length > 0;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('passes')}<b>${esc(say('pas_t'))}</b><p>${esc(say('pas_in'))}</p><div class="aims"><button data-a="film" data-v="${PASSES_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'pas_on' : 'pas_go'))}<small>${esc(say('pas_go_s', { a: PASSES_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'passes', ok: null }))}">${esc(say('pas_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('passes', 'play:passes')}<b>${esc(say('pas_t'))}</b><p>${esc(say('pas_in'))}</p><div class="aims"><button data-a="film" data-v="${PASSES_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'pas_on' : 'pas_go'))}<small>${esc(say('pas_go_s', { a: PASSES_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'passes', ok: null }))}">${esc(say('pas_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

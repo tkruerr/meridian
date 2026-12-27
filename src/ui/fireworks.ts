@@ -46,5 +46,5 @@ export function drawFireworks(c: Ctx, s: FireworksShot, t: number, b: number): v
 }
 export function fireworksCard(c: WinCtx): string {
   const { s, esc } = c, x = s.fireworks!, going = fireworksBegun(s);
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('fireworks')}<b>${esc(say('fwk_t'))}</b><p>${esc(say('fwk_in'))}</p><div class="aims"><button data-a="film" data-v="${FIREWORKS_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'fwk_on' : 'fwk_go'))}<small>${esc(say('fwk_go_s', { a: FIREWORKS_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'fireworks', at: null }))}">${esc(say('fwk_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('fireworks', 'play:fireworks')}<b>${esc(say('fwk_t'))}</b><p>${esc(say('fwk_in'))}</p><div class="aims"><button data-a="film" data-v="${FIREWORKS_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'fwk_on' : 'fwk_go'))}<small>${esc(say('fwk_go_s', { a: FIREWORKS_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'fireworks', at: null }))}">${esc(say('fwk_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

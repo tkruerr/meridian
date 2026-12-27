@@ -45,5 +45,5 @@ export function drawDark(c: Ctx, s: DarkShot, t: number, b: number): void {
 }
 export function darkCard(c: WinCtx): string {
   const { s, esc } = c, x = s.dark!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('lightsout')}<b>${esc(say('drk_t'))}</b><p>${esc(say('drk_in'))}</p><div class="aims"><button data-a="film" data-v="${DARK_FILM}">${c.icon('Play')}<span>${esc(say(x.round || x.fails || x.taps.length ? 'drk_on' : 'drk_go'))}<small>${esc(say('drk_go_s', { a: DARK_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'dark', house: -1 }))}">${esc(say('drk_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('lightsout', 'play:dark')}<b>${esc(say('drk_t'))}</b><p>${esc(say('drk_in'))}</p><div class="aims"><button data-a="film" data-v="${DARK_FILM}">${c.icon('Play')}<span>${esc(say(x.round || x.fails || x.taps.length ? 'drk_on' : 'drk_go'))}<small>${esc(say('drk_go_s', { a: DARK_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'dark', house: -1 }))}">${esc(say('drk_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }
