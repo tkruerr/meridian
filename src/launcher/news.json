@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-seifenkiste",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Seifenkistenrennen: Du sitzt am Steuer",
+      "en": "Soapbox race: you are at the wheel"
+    },
+    "text": {
+      "de": "Den Rathausberg hinunter, immer schneller: Lenk nach links und rechts, sammle Sterne und weich den Strohballen aus. Wer mag, fährt gemütlich.",
+      "en": "Down Town Hall Hill, faster and faster: steer left and right, collect stars and dodge the bales of straw. You can also take it easy."
+    }
+  },
+  {
     "id": "2026-12-27-kettenfeuerwerk",
     "date": "2026-12-27",
     "image": "city",
