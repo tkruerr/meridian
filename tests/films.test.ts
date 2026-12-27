@@ -88,13 +88,14 @@ it('Rede: drei Teile und ein Ausgang, Schweigen beendet sie', () => {
   expect(s.speech).toBeUndefined();
 });
 it('Große Schlacht: jeder Befehl zeigt seinen Ausgang', () => {
-  for (const k of [0, 1, 2, 3]) {
+  for (const k of [0, 1, 2, 3, 4]) {
     const { s, p, foe, o } = set();
     s.countries[p].manpower = 1e5; declareWar(s, p, foe); s.events.length = 0;
     const a = s.armies.find((x) => x.owner === p)!, b = s.armies.find((x) => x.owner === foe)!; b.cell = a.cell;
     s.clash = { cell: a.cell, foe, until: s.day + 8 };
     const l = play(battleFilm(o, true), () => k), end = l.at(-1)!.shot;
-    expect(end.k === 'battle' && end.act).toBe([['reserve'], ['flankWin', 'flankLose'], ['pull'], ['go']][k].find((x) => end.k === 'battle' && x === end.act));
+    if (k === 0) { expect(s.clash?.lead?.round).toBe(0); expect(end.k === 'battle' && end.act).toBeFalsy(); continue; } // selbst befehligen: Der Film endet, das Schlachtfeld übernimmt
+    expect(end.k === 'battle' && end.act).toBe([['reserve'], ['flankWin', 'flankLose'], ['pull'], ['go']][k - 1].find((x) => end.k === 'battle' && x === end.act));
     expect(end.k === 'battle' && end.act).toBeTruthy();
     expect(s.clash).toBeUndefined();
   }

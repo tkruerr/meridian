@@ -1332,6 +1332,17 @@ body:has(.saves.result) .right{visibility:hidden}
 /* Baron Bluff (ui/baron.ts) */
 .baron .hand { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
 .baron > .topic { margin-top: 10px; }
+/* Selbst befehligen (ui/command.ts): drei Abschnitte nebeneinander */
+.ldcard img { display: block; } .ldcard .ldside { display: flex; align-items: center; gap: 8px; margin: 6px 0; } .ldside small { flex: 1; } .ldscore { font-weight: 600; white-space: nowrap; } .ldscore.good { color: var(--good); } .ldscore.bad { color: var(--war-ink); }
+.ldlanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; } .ldlane { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ldlane > .foe, .ldlane > .own { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 2px; min-height: 62px; padding: 3px; border-radius: 4px; background: rgba(216,96,74,.13); } .ldlane > .own { background: rgba(111,177,224,.13); } .ldlane > .foe { align-content: flex-end; } .ldlane > .own { align-content: flex-start; }
+.ldlane .foe img, .ldlane .own img { width: 36px; height: 28px; } .ldlane .foe i { width: 28px; height: 28px; display: grid; place-items: center; font: 600 17px/1 var(--display); font-style: normal; color: #ffb09a; border: 1px dashed rgba(255,176,154,.5); border-radius: 4px; }
+.offer .ldlane .own button { display: block; width: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: none; }
+.offer .ldspot { position: relative; display: block; width: 100%; min-height: 0; height: 40px; margin: 0; padding: 0; overflow: hidden; opacity: 1; } .ldground { width: 100%; height: 100%; object-fit: cover; } .ldspot b { position: absolute; left: 4px; bottom: 2px; margin: 0; font-size: 12px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px #000, 0 0 2px #000; } .ldspot > img:last-child { position: absolute; right: 2px; top: 6px; width: 34px; height: 26px; filter: brightness(1.5); }
+.offer .ldpool { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 7px 0; } .offer .ldpool button { flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-height: 0; margin: 0; padding: 5px 3px; text-align: center; } .ldpool img { width: 40px; height: 31px; } .ldpool b { display: block; margin: 0; font-size: 13px; } .ldpool small { display: block; font-size: 11.5px; line-height: 1.2; } .offer .ldpool button.sel { border-color: var(--gold-2); background: rgba(240,184,58,.18); }
+.ldlog { margin: 6px 0; padding: 7px 8px; border-radius: 5px; background: rgba(140,155,175,.12); } .ldlog > b { margin: 0 0 4px; font-size: 13px; } .ldlog .ldlanes > div { text-align: center; border-top: 3px solid #8b97a8; padding-top: 3px; } .ldlog .ldlanes > .r1 { border-color: var(--good); } .ldlog .ldlanes > .r-1 { border-color: var(--war-ink); } .ldlog span { display: flex; flex-wrap: wrap; justify-content: center; min-height: 20px; } .ldlog img { width: 24px; height: 19px; } .ldlog em { font-size: 11.5px; font-style: normal; } .ldlog .r1 em { color: var(--good); } .ldlog .r-1 em { color: var(--war-ink); }
+@media (max-width:640px){.right:has(.ldcard){max-height:calc(100% - var(--topH,64px) - var(--foot,60px) - 20px)}.offer.ldcard{flex:0 1 auto;min-height:160px;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto}}
+@media (max-width:640px),(max-height:760px){.ldcard .whois .portrait,.ldcard .whois img{width:44px;height:44px}.ldlane > .foe,.ldlane > .own{min-height:36px}.ldlane .foe img,.ldlane .own img{width:30px;height:23px}.ldlane .foe i{width:22px;height:22px;font-size:14px}.offer .ldspot{height:36px}.ldpool img{width:32px;height:25px}.ldlog img{width:20px;height:16px}}
 /* Dein Palast als Puppenhaus (ui/house.ts) */
 .hsebox .whois { display: flex; align-items: center; gap: 12px; } .hsebox .whois b { margin: 0; font: 400 20px/1.2 var(--display); }
 .hse { max-width: 470px; margin: 6px auto 10px; } .hseroof { display: block; width: 104%; margin: 0 -2%; }
@@ -1366,7 +1377,9 @@ body:has(.saves.result) .right{visibility:hidden}
 .tnkout.yes { border-color: var(--gold, #f0b83a); background: rgba(240,184,58,.12); }
 .tnkout span { display: flex; align-items: center; gap: 5px; } .tnkout img { width: 42px; height: 42px; } .tnkout.yes img:last-child { width: 60px; height: 60px; } .tnkout i, .tnkout em { font-style: normal; opacity: .7; } .tnkout em { font-size: 28px; }
 .tnkout p { flex: 1 1 200px; margin: 0; } .tnkout p b { display: block; margin: 0 0 2px; }
-.tnkrid { margin: 4px 0 12px; padding-left: 20px; } .tnkrid li { margin: 3px 0; }
+.tnkrid { margin: 10px 0; padding: 9px 13px; background: var(--navy-2); border-radius: 3px; } .tnkrid b { margin: 0; color: var(--gold-2); } .tnkrid ul { list-style: none; margin: 3px 0 0; padding: 0; } .tnkrid li { margin: 3px 0; line-height: 1.35; }
+.tnksay { position: sticky; top: -14px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 40px; margin: 0; background: var(--navy-1, #0f1b2d); }
+@media (max-width: 640px) { .tnkgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .tnk { padding: 6px 2px; } .tnk img { width: 50px; height: 50px; } .tnk b { font-size: 12px; } }
 /* Die Zeitmaschine (ui/clock.ts) */
 .clockbox { margin: 12px 0; padding: 10px 12px; border: 1px solid rgba(240,184,58,.28); background: rgba(20,16,44,.45); }
 .clockbox .whois { display: flex; align-items: center; gap: 10px; }
