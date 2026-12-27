@@ -35,12 +35,13 @@ export class Deck {
   private free = false; // der Spieler hat das Tempo selbst gewählt
   private later = new Set<string>(); // auf später verschoben
 
-  /** `still`: Das Spiel steht, dann gibt es nichts abzuwarten. Wählt die Karte, die offen liegt, und gibt die übrigen als wartend zurück. */
-  deal(cards: Card[], now: number, day = 0, still = false): { open?: Card; waiting: Card[] } {
+  /** `quiet`: Krieg am kleinen Schirm. Nur Dringendes schlägt sich dann von selbst auf, damit Karte und Ratschläge zu sehen bleiben.
+   *  `still`: Das Spiel steht, dann gibt es nichts abzuwarten. Wählt die Karte, die offen liegt, und gibt die übrigen als wartend zurück. */
+  deal(cards: Card[], now: number, day = 0, still = false, quiet = false): { open?: Card; waiting: Card[] } {
     for (const id of this.later) if (!cards.some((c) => c.id === id)) this.later.delete(id);
     if (this.held && !cards.some((c) => c.id === this.held)) this.closed = { at: now, day };
     const rest = !still && now - this.closed.at < REST_MS && day - this.closed.day < REST_DAYS;
-    const can = cards.filter((c) => c.fits && !this.later.has(c.id) && (!rest || c.urgent || c.id === this.held || this.known.has(c.id)));
+    const can = cards.filter((c) => c.fits && !this.later.has(c.id) && (!quiet || c.urgent || c.id === this.held) && (!rest || c.urgent || c.id === this.held || this.known.has(c.id)));
     // Was in der Ruhe dazukommt, gilt erst danach als bekannt
     this.known = new Set(cards.filter((c) => !rest || this.known.has(c.id)).map((c) => c.id));
     let open = can.find((c) => c.id === this.held) ?? can.find((c) => c.urgent) ?? can[0]; // Krieg und Frieden vor allem Heiteren

@@ -1529,6 +1529,11 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
 // Diese Knöpfe haben einen eigenen Klang (über Ereignisse oder direkt), sonst gibt es einen Klick.
 const OWN_SOUND = new Set(['war', 'recruit', 'recruitKind', 'accept']);
 
+/** Tag, an dem in der Pause ein Marschbefehl fiel: Das Lagefenster erinnert dann daran, dass die Zeit steht. */
+let heldDay = -1;
+const goHint = (): string => `<p class="hint gohint"><span>${esc(t('ordersHeld'))}</span><button data-a="speed" data-v="${lastSpeed}">${icon('Play')}${esc(t('ordersGo'))}</button></p>`;
+const ordered = () => { if (!speed) heldDay = s.day; };
+
 /** Befehl eines Knopfs aus den Fenstern ausführen. */
 function runCommand(cmd: Command) {
   hoverKey = '';
@@ -1536,6 +1541,7 @@ function runCommand(cmd: Command) {
   sitSeen = null;
   const ok = applyCommand(s, s.player, cmd);
   if (ok) coachDid.add(cmd.t);
+  if (ok && (cmd.t === 'move' || cmd.t === 'auto' && cmd.on || cmd.t === 'standing' && cmd.mode === 'attack')) ordered();
   audio.play(ok ? 'click' : 'deny');
   handleEvents(s.events.splice(0));
   // Auf dem Handy verdeckt das Länderblatt sonst den Gipfel
@@ -2231,7 +2237,7 @@ function showBare(): void {
   modeMenu = false; win = ''; soundOpen = false; renderSound(); tip.hidden = true; selected.clear(); view.selectedCountry = -1; setAim('');
   setBare(true, ui, `<button>${icon('ArrowLeft')}${esc(t('bareBack'))}</button>`);
 }
-function setSpeed(v: number) { speed = v; if (v) { lastSpeed = v; pauseNote = ''; } render(); }
+function setSpeed(v: number) { speed = v; if (v) { lastSpeed = v; pauseNote = ''; heldDay = -1; } render(); }
 
 function act(a: string, v: number) {
   const p = s.player;
@@ -2429,10 +2435,11 @@ function act(a: string, v: number) {
     case 'reject': applyCommand(s, p, { t: 'rejectPeace', target: v }); dropOffers(v, ['peace', 'vassal']); break;
     case 'all': selected.clear(); for (const x of s.armies) if (x.owner === p) selected.add(x.id); break;
     case 'deselect': selected.clear(); break;
-    case 'focus': applyCommand(s, p, { t: 'auto', ids: [...selected], on: true, focus: v }); audio.play('move'); centerHint(v); break;
+    case 'focus': applyCommand(s, p, { t: 'auto', ids: [...selected], on: true, focus: v }); ordered(); audio.play('move'); centerHint(v); break;
     case 'focusAll': {
       const ids = s.armies.filter((a) => a.owner === p && !a.retreating).map((a) => a.id);
       applyCommand(s, p, { t: 'auto', ids, on: true, focus: v });
+      ordered();
       audio.play('move');
       note({ day: s.day, key: 'ev_focusAll', ids: { c: v }, gold: ids.length, cls: '' });
       centerHint(v);
@@ -2516,7 +2523,7 @@ function insetMap() {
   view.setInset(seen && seen.left > 500 ? { left: 0, top: ui.querySelector('.top')?.getBoundingClientRect().bottom ?? 0, right: w - seen.left + 10 } : box && w - box.right > 260 ? { left: box.right + 10, top: ui.querySelector('.top')?.getBoundingClientRect().bottom ?? 0 } : undefined);
 }
 
-const URGENT = /^(offer|council|yieldAsk|leagueAsk|woo|pleaAsk|ultimatum|showdown|clash|speech|mediate|finale|coupNight|peril|need)/;
+const URGENT = /^(offer|council|yieldAsk|leagueAsk|woo|pleaAsk|ultimatum|showdown|clash|speech|mediate|finale|coupNight|peril|need|warAim)/;
 /** Alles, was gerade auf eine Entscheidung wartet, das Dringendste zuerst. */
 function openCards(): Card[] {
   if (gameOver) return [];
@@ -2774,12 +2781,14 @@ function cardPile(): { card: string; strip: string } {
   if (lastInput.day > s.day) lastInput.day = s.day; // neue oder ältere Partie geladen
   if (speed && !win && warAsk < 0 && (selected.size || view.selectedCountry >= 0) && lookedAway(now - lastInput.at, s.day - lastInput.day) && openCards().some((c) => !c.fits)) { selected.clear(); view.selectedCountry = -1; view.invalidate(); }
   if (warAsk >= 0) deck.show(`council:${warAsk}`, now); // selbst gerufen, also gleich zu sehen
-  const { open, waiting } = deck.deal(openCards(), now, s.day, !speed);
+  const phone = matchMedia('(max-width:640px)').matches, flat = matchMedia('(max-height:500px)').matches;
+  const quiet = (phone || flat) && s.player >= 0 && enemiesOf(s, s.player).length > 0;
+  const { open, waiting } = deck.deal(openCards(), now, s.day, !speed, quiet);
   cardAsFilm(open);
   let card = open?.html() ?? '';
   // Verschwörung schon gesehen: bleibt als kleine Zeile, solange sie läuft
   if (!card && s.plot && s.player >= 0 && !gameOver && !plotCard(s)) card = plotCardHtml(winCtx(), true);
-  const own = open?.id.startsWith('council:') /* den Kriegsrat hat der Spieler selbst gerufen, da drängelt sich nichts dazwischen */, phone = matchMedia('(max-width:640px)').matches, flat = matchMedia('(max-height:500px)').matches, max = own ? 0 : flat || innerHeight <= 860 && (selected.size > 0 || view.selectedCountry >= 0) && !open || phone && (innerHeight <= 740 || open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land und auf kleinen Geräten nur eine Zeile, damit die Karte sichtbar bleibt
+  const own = open?.id.startsWith('council:') /* den Kriegsrat hat der Spieler selbst gerufen, da drängelt sich nichts dazwischen */, max = own ? 0 : flat || quiet || innerHeight <= 860 && (selected.size > 0 || view.selectedCountry >= 0) && !open || phone && (innerHeight <= 740 || open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land und auf kleinen Geräten nur eine Zeile, damit die Karte sichtbar bleibt
   const list = waiting.slice(0, max).map((c) => `<button data-card="${esc(c.id)}"${c.urgent ? ' class="now"' : ''}>${icon(c.urgent ? 'Bell' : 'Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
   const slow = open && !own && slowOn && speed > 1 && deck.slow(now) ? `<p>${icon('Hourglass')}${esc(t('cardSlow'))}</p>` : '';
   const head = list ? `<b>${esc(t(open ? 'cardAlso' : 'cardWaits'))}${waiting.length > max ? ` <small>${esc(t('cardMore', { n: waiting.length - max }))}</small>` : ''}</b>` : '';
@@ -3436,7 +3445,7 @@ function sidePanel(): string {
   const list = s.armies.filter((a) => selected.has(a.id));
   if (list.length && p >= 0) {
     const men = list.reduce((x, a) => x + a.strength, 0), extra = s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : '';
-    out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t(allFleet(list) ? 'trCrew' : 'trMen', { n: fmt(men) }))}<small>${esc(t(selWord(list), { n: list.length }))}</small></span></h2>${speed === 0 && list.some((a) => a.owner === p && a.path.length) ? `<p class="hint gohint"><span>${esc(t('ordersHeld'))}</span><button data-a="speed" data-v="${lastSpeed}">${icon('Play')}${esc(t('ordersGo'))}</button></p>` : ''}<p class="hint">${esc(t((allFleet(list) ? 'fleetHint' : 'armyHint') + (touchUI() ? 'T' : '')))} ${allFleet(list) ? `<button class="link" data-a="help" data-v="${helpIndex('fleet')}">${esc(t('he_more'))}</button>` : ''}</p>${troopStrip(list)}${oddsHtml(list)}
+    out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t(allFleet(list) ? 'trCrew' : 'trMen', { n: fmt(men) }))}<small>${esc(t(selWord(list), { n: list.length }))}</small></span></h2>${speed === 0 && list.some((a) => a.owner === p && a.path.length) ? goHint() : ''}<p class="hint">${esc(t((allFleet(list) ? 'fleetHint' : 'armyHint') + (touchUI() ? 'T' : '')))} ${allFleet(list) ? `<button class="link" data-a="help" data-v="${helpIndex('fleet')}">${esc(t('he_more'))}</button>` : ''}</p>${troopStrip(list)}${oddsHtml(list)}
       <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t(allFleet(list) ? 'autoFleetHint' : 'autoHint'))}">${icon(allFleet(list) ? 'Ship' : 'Swords')}${esc(t(allFleet(list) ? 'autoFleet' : 'auto'))}</button>${restButton(winCtx(), list)}</div>
       <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? `disabled data-why="${esc(t('why_merge'))}"` : ''} title="${esc(t('tip_' + a))}">${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${focusRow(list)}${list.every((a) => a.kind === 'fleet') || enemiesOf(s, p).length ? frontPanel(winCtx(), list) + extra : extra + frontPanel(winCtx(), list)}`);
   }
@@ -3698,7 +3707,7 @@ function situationNow(): string {
     const body = `${sign}<span>${esc(x.text)}</span>`;
     return `<li class="${x.cls}">${x.fix ? `<button class="link" data-cmd="${esc(JSON.stringify(x.fix))}"${x.look !== undefined ? ` data-look="${x.look}"` : ''}>${body}</button>` : act ? `<button class="link" data-a="${act[0]}" data-v="${act[1]}"${act[0] === 'win' ? ` data-p="${x.pg ?? ''}"${x.k === 'shielded' ? ` data-sel="${x.c}"` : ''}` : ''}>${body}</button>` : body}${x.cls === 'good' ? `<button class="hush" data-cmd="${esc(JSON.stringify({ t: 'hush', key: lineKey(x) }))}" aria-label="${esc(t('sit_hush'))}" title="${esc(t('sit_hush'))}">${icon('X')}</button>` : ''}</li>`;
   }).join('');
-  return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2><ul class="sit">${rows}</ul>${rest ? `<button class="link more" data-a="moreSit" aria-expanded="${moreSit}">${esc(moreSit ? t('sit_less') : t(rest === 1 ? 'sit_more1' : 'sit_more', { n: rest }))}</button>` : ''}${hidden ? `<button class="link more" data-cmd="${esc(JSON.stringify({ t: 'hush', key: '' }))}">${esc(t(hidden === 1 ? 'sit_back1' : 'sit_back', { n: hidden }))}</button>` : ''}`;
+  return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2>${speed === 0 && heldDay === s.day ? goHint() : ''}<ul class="sit">${rows}</ul>${rest ? `<button class="link more" data-a="moreSit" aria-expanded="${moreSit}">${esc(moreSit ? t('sit_less') : t(rest === 1 ? 'sit_more1' : 'sit_more', { n: rest }))}</button>` : ''}${hidden ? `<button class="link more" data-cmd="${esc(JSON.stringify({ t: 'hush', key: '' }))}">${esc(t(hidden === 1 ? 'sit_back1' : 'sit_back', { n: hidden }))}</button>` : ''}`;
 }
 
 /** Eigene Armeen als Liste: verlässlicher Auswahlweg auf dem Handy, wo Marker klein sind. */
