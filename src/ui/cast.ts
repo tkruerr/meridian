@@ -5,7 +5,7 @@ import { make } from './art';
 import { plain as bare } from './tone';
 
 const S = 96, INK = '#0c1423', GOLD = '#e6b93f', IVORY = '#f4efe3';
-export type CastId = 'mara' | 'emil' | 'otto' | 'marshal' | 'voss' | 'fini' | 'trude' | 'mimi' | 'waldi' | 'rita' | 'bluff' | 'tilda' | 'knall' | 'lotte' | 'unknown';
+export type CastId = 'mara' | 'emil' | 'otto' | 'marshal' | 'voss' | 'fini' | 'trude' | 'mimi' | 'waldi' | 'rita' | 'bluff' | 'tilda' | 'knall' | 'lotte' | 'blip' | 'unknown';
 interface Look { sky: [string, string]; skin: [string, string]; hair: string; cloth: string; brow: string; lips: string; w: number }
 const LOOK: Record<CastId, Look> = {
   mara: { sky: ['#14283f', '#4f8a9a'], skin: ['#d9a47c', '#b57f5a'], hair: '#17151b', cloth: '#1d2836', brow: '#17151b', lips: '#93453c', w: 13.4 },
@@ -21,6 +21,7 @@ const LOOK: Record<CastId, Look> = {
   tilda: { sky: ['#241a4a', '#c08a4a'], skin: ['#e6b48c', '#bf8a66'], hair: '#c65a2a', cloth: '#3f5a52', brow: '#8a3a1a', lips: '#a8483c', w: 12.8 },
   knall: { sky: ['#123c3a', '#e0a84a'], skin: ['#f0c8a4', '#cd9a76'], hair: '#eeeae0', cloth: '#f3f0e6', brow: '#d8d3c6', lips: '#a8504a', w: 13.2 },
   lotte: { sky: ['#5a2f4a', '#f0b98a'], skin: ['#f2cdb0', '#d3a182'], hair: '#e8c25a', cloth: '#d2456a', brow: '#a8842e', lips: '#c92f4a', w: 12.8 },
+  blip: { sky: ['#1a1248', '#6a7fd0'], skin: ['#58cbb0', '#2f8f7a'], hair: '#2f8f7a', cloth: '#3fae93', brow: '#2f8f7a', lips: '#1c5a4c', w: 14 },
   waldi: { sky: ['#2c3f4a', '#d8b070'], skin: ['#a8652f', '#8a4e22'], hair: '#5f3418', cloth: '#7d6a4a', brow: '#5f3418', lips: '#5f3418', w: 14 },
   unknown: { sky: ['#0f1a2b', '#26384f'], skin: ['#0b1220', '#0b1220'], hair: '#0b1220', cloth: '#0b1220', brow: '#0b1220', lips: '#0b1220', w: 14 },
 };
@@ -41,6 +42,7 @@ function draw(c: Ctx, id: CastId, plain = false): void {
   }
   c.lineCap = 'round';
   if (id === 'waldi') { dackel(c, X); return; }
+  if (id === 'blip') { visitor(c, X); return; }
   // Haar hinter dem Kopf
   c.fillStyle = l.hair;
   if (id === 'mara') { c.beginPath(); c.moveTo(X - w - 5, 34); c.quadraticCurveTo(X - w - 7, 62, X - w - 2, 66); c.lineTo(X + w + 2, 66); c.quadraticCurveTo(X + w + 7, 62, X + w + 5, 34); c.quadraticCurveTo(X, 6, X - w - 5, 34); c.fill(); }
@@ -65,6 +67,15 @@ function draw(c: Ctx, id: CastId, plain = false): void {
   c.save(); head(); c.clip(); c.fillStyle = l.skin[1]; c.globalAlpha = 0.5; c.fillRect(X + w * 0.45, 20, 20, 50); poly(c, X - 20, 28, X + 20, 28, X + 20, 33, X - 20, 32); c.globalAlpha = 0.28; ell(c, X, 63, 9, 3); c.restore();
   face(c, id, l, X);
   hair(c, id, l, X, w);
+}
+/** Blip vom Planeten Plopp: runder Kopf, zwei Fühler, riesige Augen, Löffel als Orden */
+function visitor(c: Ctx, X: number): void {
+  c.strokeStyle = '#2f8f7a'; for (const q of [-1, 1]) { c.lineWidth = 3; c.beginPath(); c.moveTo(X + q * 9, 24); c.quadraticCurveTo(X + q * 11, 12, X + q * 20, 10); c.stroke(); } for (const q of [-1, 1]) { blob(c, '#ffe58a', X + q * 21, 10, 12, 0.6); c.fillStyle = '#ffd45a'; ell(c, X + q * 21, 10, 4.2, 4.2); }
+  c.fillStyle = '#3fae93'; c.beginPath(); c.moveTo(16, S); c.quadraticCurveTo(20, 70, X, 70); c.quadraticCurveTo(76, 70, 80, S); c.fill(); c.fillStyle = '#7fe0c8'; ell(c, X, 92, 15, 14);
+  c.fillStyle = '#2f8f7a'; ell(c, X, 48, 29, 24.6); c.fillStyle = '#58cbb0'; ell(c, X, 46.4, 28.4, 23.4); c.fillStyle = 'rgba(255,255,255,.22)'; ell(c, X - 9, 30, 9, 4);
+  for (const q of [-1, 1]) { c.fillStyle = '#fff'; ell(c, X + q * 11, 44, 9.4, 10.4); c.fillStyle = '#2a1f5a'; ell(c, X + q * 10, 45, 6, 7); c.fillStyle = '#fff'; ell(c, X + q * 10 + 2.2, 42, 2, 2.4); ell(c, X + q * 10 - 2, 48, 1, 1.2); c.fillStyle = 'rgba(240,120,150,.45)'; ell(c, X + q * 20, 56, 4, 2.6); }
+  c.fillStyle = '#1c5a4c'; c.beginPath(); c.moveTo(X - 6, 58.4); c.quadraticCurveTo(X, 60.6, X + 6, 58.4); c.quadraticCurveTo(X + 3.6, 65.4, X, 65.4); c.quadraticCurveTo(X - 3.6, 65.4, X - 6, 58.4); c.fill(); c.fillStyle = '#ff9ab0'; ell(c, X, 63.6, 2.4, 1.4);
+  c.fillStyle = '#e4eaf2'; ell(c, X + 20, 82, 3, 4.2); c.strokeStyle = '#e4eaf2'; limb(c, 1.8, X + 20, 85, X + 20, 95);
 }
 /** Kommissar Waldi: Dackel im Trenchcoat mit Detektivmütze und Lupe */
 function dackel(c: Ctx, X: number): void {

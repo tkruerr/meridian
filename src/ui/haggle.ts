@@ -1,0 +1,95 @@
+// Feilschen mit Lotte Häusle im Bild (1000 breit, das Handy zeigt beim Fragen etwa 205 bis 795; am Rechner beginnt der Text bei y 380): Lotte mit ihren Schildern,
+// die Grundstücke als Aushang, der Verkäufer am Küchentisch, dessen Gesicht alles verrät, und am Ende die neue Wiese oder ein leerer Stuhl.
+
+import { scentSpot, wide } from './scent';
+import { box, ease, glow, line, oval } from './slips';
+
+type Ctx = CanvasRenderingContext2D;
+type Land = { tag: string; color: readonly number[] };
+export const HAGGLE_FILM = 111; // Platz in FILMS (main.ts)
+export type HaggleFace = 'start' | 'near' | 'mid' | 'far' | 'soft' | 'calm' | 'hard' | 'cold' | 'back';
+/** plots: Aushang mit Preis, Feldern und Stadt; who: welcher der drei Verkäufer; mood: Kekse auf dem Teller; first und price: alter und neuer Preis */
+export interface HaggleShot { what: 'door' | 'plots' | 'table' | 'won' | 'lost'; own: Land; land?: Land; plots?: { land: Land; price: string; cells: number; city: boolean }[]; who?: number; face?: HaggleFace; mood?: number; price?: string; first?: string; tea?: boolean }
+interface Tools { flag: (l: Land, x: number, y: number, w: number, h: number) => void }
+const poly = (c: Ctx, f: string, ...p: number[]): void => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.fill(); };
+const word = (c: Ctx, f: string, size: number, x: number, y: number, s: string, max: number): void => { c.fillStyle = f; c.font = `800 ${size}px system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y, max); };
+
+function turnip(c: Ctx, x: number, y: number, k: number, a = 0): void { c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); for (const q of [-1, 0, 1]) oval(c, q ? '#5cae54' : '#78c868', q * 7, -21, 4.5, 13, q * 0.45); oval(c, '#f4ecf4', 0, 0, 16, 14); c.save(); c.beginPath(); c.rect(-20, -20, 40, 18); c.clip(); oval(c, '#b860a0', 0, 0, 16, 14); c.restore(); poly(c, '#f4ecf4', -5, 11, 5, 11, 0, 25); oval(c, 'rgba(255,255,255,.4)', -6, -5, 4, 3); c.restore(); }
+/** Ein Maulwurf schaut nach, wer da gekauft hat */
+function mole(c: Ctx, x: number, y: number, up: number): void { c.save(); c.beginPath(); c.rect(x - 40, y - 70, 80, 70); c.clip(); const v = y + 40 - 48 * up; oval(c, '#4a4048', x, v, 21, 32); oval(c, '#ff9aa8', x, v - 17, 6, 4.6); for (const d of [-8, 8]) oval(c, '#ffffff', x + d, v - 23, 2.8, 2.8); for (const d of [-17, 17]) oval(c, '#e8a8a0', x + d, v - 2, 7, 5); c.restore(); oval(c, '#8a5c3c', x, y, 34, 9); }
+/** Lotte bis zur Hüfte, Schultern auf 0: blonde Föhnwelle, Katzenaugenbrille, Perlen */
+function lotte(c: Ctx, x: number, y: number, k: number, t: number, how: 'wave' | 'calm' | 'psst' | 'eat'): void {
+  c.save(); c.translate(x, y); c.scale(k, k); c.rotate(how === 'psst' ? 0.1 : 0.012 * Math.sin(t * 2)); const coat = '#d2456a', skin = '#f2cdb0', hair = '#e8c25a';
+  oval(c, hair, 0, -66, 43, 42); for (const d of [-1, 1]) oval(c, hair, d * 36, -38, 14, 18);
+  poly(c, coat, -30, -14, 30, -14, 46, 10, 40, 120, -40, 120, -46, 10); poly(c, '#fff6e8', -14, -16, 14, -16, 0, 26); box(c, skin, -10, -34, 20, 24, 8); for (let i = -3; i <= 3; i++) oval(c, '#ffffff', i * 6, -10 + 5 - Math.abs(i) * 1.6, 3.4, 3.4);
+  oval(c, skin, 0, -58, 30, 33); c.fillStyle = hair; c.beginPath(); c.moveTo(-33, -56); c.quadraticCurveTo(-38, -104, 2, -102); c.quadraticCurveTo(40, -100, 33, -56); c.quadraticCurveTo(28, -80, 8, -84); c.quadraticCurveTo(-8, -68, -26, -74); c.closePath(); c.fill(); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 3; c.beginPath(); c.arc(-4, -72, 22, 3.8, 4.9); c.stroke();
+  const blink = Math.sin(t * 1.7) > 0.98; for (const d of [-1, 1]) { oval(c, '#ffffff', d * 12, -58, 8, blink ? 1 : 7); if (!blink) oval(c, '#3a4a6c', d * 12 + (how === 'psst' ? 3 : 0), -58, 3.6, 4); c.strokeStyle = '#2f9a9a'; c.lineWidth = 3.4; c.beginPath(); c.moveTo(d * 3, -60); c.quadraticCurveTo(d * 10, -68, d * 26, -70); c.quadraticCurveTo(d * 24, -49, d * 13, -48); c.quadraticCurveTo(d * 4, -48, d * 3, -60); c.stroke(); oval(c, '#ffd45e', d * 31, -42, 4, 6); }
+  if (how === 'eat') oval(c, '#c92f4a', 0, -37, 7, 3 + 3 * Math.abs(Math.sin(t * 9))); else { c.fillStyle = '#c92f4a'; c.beginPath(); c.arc(0, -42, 10, 0.15, 2.99); c.fill(); box(c, '#ffffff', -7, -41, 14, 3, 1); }
+  c.lineWidth = 17; if (how === 'wave') { const w = 0.2 * Math.sin(t * 7); line(c, coat, 17, 38, 10, 64, -18); line(c, skin, 11, 64, -18, 74 + 40 * w, -62); oval(c, skin, 75 + 42 * w, -70, 10, 11); } else if (how === 'psst') { line(c, coat, 17, 40, 12, 58, 6); line(c, skin, 11, 58, 6, 34, -34); oval(c, skin, 27, -40, 7, 13, 0.3); } else if (how === 'eat') { line(c, coat, 17, 40, 14, 52, 26); line(c, skin, 11, 52, 26, 24, -20 + 4 * Math.sin(t * 9)); oval(c, '#d89a5c', 15, -28 + 4 * Math.sin(t * 9), 11, 11); oval(c, '#6a3c28', 12, -30 + 4 * Math.sin(t * 9), 2, 2); }
+  c.strokeStyle = '#ffd45e'; c.lineWidth = 3; c.beginPath(); c.arc(-34, 74, 11, 0, 7); c.stroke(); for (let i = 0; i < 4; i++) { const a = 0.9 + i * 0.45 + 0.06 * Math.sin(t * 4 + i), q = -34 + 11 * Math.cos(a), r = 74 + 11 * Math.sin(a); line(c, i % 2 ? '#c8d0e0' : '#ffd45e', 4, q, r, q + 24 * Math.cos(a), r + 24 * Math.sin(a)); }
+  c.restore();
+}
+/** Der Verkäufer am Tisch, Schultern auf 0. Drei Köpfe: Strohhut und Schnauzer, Zylinder und Einglas, Baskenmütze und Rauschebart */
+function seller(c: Ctx, x: number, y: number, k: number, t: number, who: number, face: HaggleFace, mood: number): void {
+  const far = face === 'far', near = face === 'near', no = face === 'mid', back = face === 'back', cold = face === 'cold', soft = face === 'soft', hard = face === 'hard', coat = ['#5c88a8', '#4a3a5c', '#8a5c3c'][who], hair = ['#b8683c', '#dcd8dc', '#6a4a38'][who], skin = mood < 2 ? '#f0a088' : mood < 3 ? '#f2b89c' : '#f2c8a4';
+  c.save(); c.translate(x, y - (back ? 26 + 5 * Math.abs(Math.sin(t * 8)) : 0) - (far ? 5 * Math.abs(Math.sin(t * 9)) : 0)); c.scale(k, k);
+  poly(c, coat, -40, -14, 40, -14, 66, 16, 62, 130, -62, 130, -66, 16); if (who === 0) for (const d of [-1, 1]) box(c, '#e0b050', d * 24 - 6, -14, 12, 130, 2); else { poly(c, '#fff6e8', -17, -16, 17, -16, 0, 44); poly(c, who === 1 ? '#d8505c' : '#5cae7c', -13, -8, 13, 6, 13, -8, -13, 6); }
+  box(c, skin, -14, -30, 28, 24, 8); c.save(); c.translate(no ? 7 * Math.sin(t * 7) : 0, 0); c.rotate(far ? -0.13 + 0.05 * Math.sin(t * 9) : cold ? 0.08 : hard ? 0.12 : 0.015 * Math.sin(t * 1.8));
+  for (const d of [-1, 1]) { oval(c, hair, d * 38, -66, 11, 20); oval(c, skin, d * 41, -62, 8, 11); } if (who === 2) { oval(c, hair, 0, -42, 40, 34); } oval(c, skin, 0, -64, 39, 41); for (const d of [-22, 22]) oval(c, 'rgba(232,90,80,.4)', d, -52, 9, 7);
+  const shut = far || cold || Math.sin(t * 1.3 + 1) > 0.985, look = soft || near ? 4 * Math.sin(t * 5) : hard ? -4 : 0; for (const d of [-1, 1]) { if (shut) { c.strokeStyle = '#3a2a30'; c.lineWidth = 4; c.beginPath(); c.arc(d * 15, -66, 8, 3.4, 6); c.stroke(); } else { const r = near || back ? 11 : 9; oval(c, '#ffffff', d * 15, -70, r, r + 1); oval(c, '#3a2a30', d * 15 + look, -69, 4.4, 5); } const q = mood < 3 && !far && !cold ? 5 : 0; line(c, hair, 6, d * 7, -85 + q - (near || soft ? 8 : 0), d * 25, -88 - q + (near || soft ? 3 : 0)); }
+  oval(c, mood < 2 ? '#e07058' : '#e8a888', 0, -58, 8, 9.5);
+  if (far) { oval(c, '#7a2a34', 0, -36, 16, 13); oval(c, '#ff8a8a', 0, -30, 10, 6); for (const d of [-1, 1]) { const u = (t * 1.6 + (d > 0 ? 0.5 : 0)) % 1; oval(c, '#8ad0ff', d * (32 + 22 * u), -66 + 40 * u * u, 5, 7); } } else if (back) oval(c, '#7a2a34', 0, -36, 12, 14); else if (near || soft) { c.strokeStyle = '#7a3a34'; c.lineWidth = 4; c.beginPath(); for (let i = 0; i <= 10; i++) c.lineTo(-13 + i * 2.6, -37 + 3 * Math.sin(i * 1.5 + t * 8)); c.stroke(); } else { c.strokeStyle = '#7a3a34'; c.lineWidth = 4; c.beginPath(); if (no) c.arc(0, -26, 12, 3.7, 5.7); else c.arc(0, -46, 14, 0.4, 2.74); c.stroke(); }
+  if (who === 0) { for (const d of [-1, 1]) oval(c, hair, d * 11, -46, 13, 6, d * -0.25); } else if (who === 1) { for (const d of [-1, 1]) line(c, hair, 5, d * 3, -47, d * 16, -46, d * 25, -54); c.strokeStyle = '#ffd45e'; c.lineWidth = 3; c.beginPath(); c.arc(15, -70, 14, 0, 7); c.stroke(); line(c, '#ffd45e', 2, 28, -64, 36, -20); } else for (const d of [-1, 0, 1]) oval(c, hair, d * 17, -20 + Math.abs(d) * -6, 13, 12);
+  if (near || soft) for (let i = 0; i < 4; i++) { const u = (t * 0.7 + i / 4) % 1; oval(c, `rgba(110,190,250,${1 - u})`, (i % 2 ? 1 : -1) * (26 + (i > 1 ? 10 : 0)), -96 + 60 * u, 4, 6.5); }
+  if (who === 0) { oval(c, '#e8c05c', 0, -96, 62, 13); c.fillStyle = '#f4d274'; c.beginPath(); c.ellipse(0, -98, 33, 32, 0, Math.PI, 0); c.fill(); box(c, '#d8505c', -33, -106, 66, 9, 2); } else if (who === 1) { box(c, '#3a3044', -32, -156, 64, 58, 4); oval(c, '#3a3044', 0, -98, 50, 9); box(c, '#d8505c', -32, -112, 64, 9, 0); } else { oval(c, '#d8505c', 6, -101, 45, 17, -0.08); line(c, '#d8505c', 5, 8, -114, 11, -124); }
+  c.restore();
+  const sl = (...p: number[]): void => { line(c, coat, 25, ...p.slice(0, 4)); line(c, coat, 21, ...p.slice(2)); oval(c, skin, p[4], p[5], 13, 13); };
+  if (back) { for (const d of [-1, 1]) sl(d * 56, 22, d * 88, 0, d * 96, -52 + 6 * Math.sin(t * 9 + d)); } else if (cold) { sl(-56, 26, -66, 70, -20, 92); sl(56, 22, 88, 6, 88 + 9 * Math.sin(t * 5), -44); } else if (hard) { sl(56, 26, 66, 70, 26, 66); sl(-56, 26, -66, 70, -26, 62); turnip(c, 0, 50, 1.9, 0.1 * Math.sin(t * 2)); for (const d of [-1, 1]) oval(c, skin, d * 28, 62, 13, 12); } else if (near) { sl(-56, 26, -66, 70, -22, 92); sl(56, 22, 82, 18, 44, -66 + 4 * Math.sin(t * 6)); poly(c, '#ffffff', 22, -88, 52, -84, 48, -56 + 4 * Math.sin(t * 6), 26, -60); } else if (soft) { for (const d of [-1, 1]) sl(d * 56, 26, d * 66, 66, d * 28, 74); poly(c, '#8a5438', -24, 60, 24, 60, 32, 96, -32, 96); line(c, '#e0b050', 4, -24, 60, 24, 60); for (let i = 0; i < 2; i++) { const a = t * 2.4 + i * 3, q = 26 * Math.sin(a), r = 40 + 12 * Math.cos(a * 1.3), f = 5 * Math.abs(Math.sin(t * 16)); for (const d of [-1, 1]) oval(c, '#e4dcc8', q + d * 4, r, 3 + f * 0.5, 5); } } else for (const d of [-1, 1]) sl(d * 56, 26, d * 68, 72, d * 11, 92);
+  c.restore();
+}
+function cup(c: Ctx, x: number, y: number, t: number): void { oval(c, '#ffffff', x, y, 27, 7); c.strokeStyle = '#ffffff'; c.lineWidth = 5; c.beginPath(); c.arc(x + 20, y - 15, 8, -1.4, 1.6); c.stroke(); poly(c, '#ffffff', x - 19, y - 28, x + 19, y - 28, x + 13, y - 2, x - 13, y - 2); oval(c, '#c87a3c', x, y - 28, 19, 5); oval(c, '#e87a8a', x, y - 14, 5, 5); for (const d of [-6, 6]) { c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 4; c.beginPath(); for (let i = 0; i <= 8; i++) c.lineTo(x + d + 4 * Math.sin(i * 0.8 + t * 3 + d), y - 38 - i * 5); c.stroke(); } }
+/** Küche des Verkäufers: Blümchentapete, Fenster zu den Rüben */
+function kitchen(c: Ctx, t: number): void {
+  box(c, '#f0d0a0', -60, -60, 1120, 460, 0); for (let i = 0; i < 90; i++) { const x = (i % 15) * 76 - 30 + ((i / 15) & 1) * 38, y = Math.floor(i / 15) * 62 - 30; for (let q = 0; q < 5; q++) oval(c, 'rgba(232,120,110,.3)', x + 6 * Math.cos(q * 1.257), y + 6 * Math.sin(q * 1.257), 4.4, 4.4); oval(c, 'rgba(255,212,94,.7)', x, y, 3, 3); }
+  for (const x of [60, 760]) { box(c, '#a86c44', x - 12, 18, 184, 196, 6); box(c, '#a8dcf4', x, 30, 160, 172, 2); c.save(); c.beginPath(); c.rect(x, 30, 160, 172); c.clip(); oval(c, '#fff0b0', x + 120, 62, 18, 18); oval(c, '#ffffff', x + ((t * 6) % 220) - 30, 78, 30, 10); oval(c, '#8cc870', x + 40, 190, 130, 70); oval(c, '#70b45c', x + 150, 200, 110, 60); for (let i = 0; i < 6; i++) turnip(c, x + 16 + i * 27, 186 + (i % 2) * 9, 0.62); c.restore(); line(c, '#a86c44', 7, x + 80, 30, x + 80, 202); for (const d of [0, 1]) poly(c, '#e87a6a', x + d * 160 - 12 + d * 24, 14, x + d * 160 + (d ? -52 : 52), 14, x + d * 160 + (d ? -20 : 20), 120, x + d * 160 - 12 + d * 24, 170); }
+  glow(c, 'rgba(255,240,190,.5)', 500, 150, 330);
+}
+function table(c: Ctx, t: number, s: HaggleShot, T: Tools): void {
+  box(c, '#8a5438', -60, 318, 1120, 330, 0); box(c, '#b87848', -60, 304, 1120, 34, 8); for (let i = 0; i < 15; i++) poly(c, i % 2 ? '#ffffff' : '#e8706a', 180 + i * 43, 306, 223 + i * 43, 306, 215 + i * 43, 356, 188 + i * 43, 356); box(c, 'rgba(255,255,255,.35)', 180, 304, 645, 5, 0);
+  oval(c, '#ffffff', 372, 320, 62, 13); oval(c, '#dce4f0', 372, 318, 48, 8); for (let i = 0; i < (s.mood ?? 0); i++) { const x = 340 + i * 21, y = 307 - (i % 2) * 7; oval(c, '#b8743c', x, y + 2, 15, 13); oval(c, '#e0a45c', x, y, 15, 13); for (const [a, b] of [[-5, -3], [4, -5], [1, 4], [7, 3]]) oval(c, '#6a3c28', x + a, y + b, 2.2, 2.2); } for (let i = (s.mood ?? 0); i < 4; i++) for (const d of [0, 7, 13]) oval(c, '#e0a45c', 334 + i * 22 + d, 318 + (d % 3), 2, 1.6);
+  cup(c, 602, 322, t); if (s.tea) { oval(c, '#7cb8d8', 268, 292, 34, 27); poly(c, '#7cb8d8', 294, 288, 324, 262, 326, 270, 298, 304); c.strokeStyle = '#7cb8d8'; c.lineWidth = 7; c.beginPath(); c.arc(234, 290, 15, 1.4, 4.9); c.stroke(); oval(c, '#5c98b8', 268, 266, 18, 5); oval(c, '#ffffff', 268, 260, 5, 5); oval(c, '#ffffff', 262, 292, 9, 9); }
+  const less = s.first !== undefined; line(c, '#8a5438', 8, 722, 316, 722, 180); box(c, '#8a5438', 646, 176, 152, less ? 104 : 82, 10); box(c, '#fff6dc', 652, 182, 140, less ? 92 : 70, 7); if (s.land) T.flag(s.land, 704, 146, 36, 24);
+  if (less) { word(c, '#b08a78', 19, 722, 203, s.first!, 124); line(c, '#e0503c', 4, 676, 209, 768, 197); } word(c, '#3a2a50', 31, 722, less ? 242 : 218, s.price ?? '', 126);
+}
+function meadow(c: Ctx, t: number): void { box(c, '#8cd0f0', -60, -60, 1120, 460, 0); glow(c, 'rgba(255,240,180,.9)', 800, 60, 190); oval(c, '#fff4b8', 800, 60, 34, 34); for (let i = 0; i < 4; i++) { const x = ((i * 310 + t * 7) % 1240) - 120; oval(c, '#ffffff', x, 54 + (i % 2) * 40, 58, 17); oval(c, '#ffffff', x + 18, 42 + (i % 2) * 40, 32, 20); } oval(c, '#a0d480', 180, 350, 460, 120); oval(c, '#88c86c', 800, 370, 480, 140); box(c, '#78bc5c', -60, 320, 1120, 330, 0); for (let i = 0; i < 44; i++) { const x = ((i * 157) % 1100) - 40, y = 334 + ((i * 67) % 220); line(c, '#5ca048', 3, x, y, x + 3 + 2 * Math.sin(t * 2 + i), y - 13); if (i % 4 === 0) oval(c, ['#ffd45e', '#ff8a9a', '#ffffff'][i % 3], x + 3, y - 14, 5, 5); } }
+/** Ein Grundstück im Aushang, Fläche w × h */
+function plot(c: Ctx, p: NonNullable<HaggleShot['plots']>[number], w: number, h: number, t: number, i: number, T: Tools): void {
+  c.save(); c.translate(w / 2, h / 2); c.rotate(0.012 * Math.sin(t * 1.4 + i * 2)); c.translate(-w / 2, -h / 2); box(c, 'rgba(50,20,30,.28)', 5, 7, w, h, 8); box(c, '#fffaf0', 0, 0, w, h, 8); const H = h - 40;
+  c.save(); c.beginPath(); c.roundRect(8, 8, w - 16, H - 8, 4); c.clip(); box(c, ['#a8dcf4', '#ffd8a8', '#c0d8f8'][i % 3], 0, 0, w, h, 0); oval(c, '#fff4b8', w * 0.8, 30, 15, 15); oval(c, '#a0d480', w * 0.25, H, w * 0.55, H * 0.55); oval(c, '#78bc5c', w * 0.85, H + 8, w * 0.6, H * 0.52);
+  const n = Math.min(12, Math.max(3, Math.round(p.cells / 2))); for (let q = 0; q < n; q++) { const x = 26 + ((q * 53) % (w - 52)), y = H - 12 - ((q * 17) % 34); turnip(c, x, y, 0.5); }
+  if (p.city) for (let q = 0; q < 4; q++) { const x = w * 0.34 + q * 25, y = H - 34 - (q % 2) * 7; box(c, ['#ffe0b0', '#f0b8a0', '#d8e0f0', '#ffd890'][q], x, y - 24, 22, 28, 1); poly(c, '#d8604c', x - 4, y - 24, x + 11, y - 40, x + 26, y - 24); box(c, '#5c88b8', x + 7, y - 16, 8, 9, 1); } else if (i % 2) { oval(c, '#5cb0e0', w * 0.55, H - 26, 30, 9); oval(c, '#ffd45e', w * 0.55 + 14 * Math.sin(t), H - 33, 7, 5); oval(c, '#ffd45e', w * 0.55 + 14 * Math.sin(t) + 6, H - 39, 4, 4); }
+  c.restore(); T.flag(p.land, 14, 15, 42, 28); oval(c, '#e8503c', w / 2, 3, 7, 7); oval(c, '#ff9a8a', w / 2 - 2, 1, 2.4, 2.4);
+  word(c, '#3a2a50', 23, w / 2, h - 19, p.price, w - 24); c.restore();
+}
+export function drawHaggle(c: Ctx, s: HaggleShot, t: number, T: Tools): void {
+  c.save(); c.lineCap = c.lineJoin = 'round';
+  if (s.what === 'door') {
+    meadow(c, t); for (const [x, p] of [[356, s.plots?.[0]], [656, s.plots?.[1]]] as const) if (p) { line(c, '#8a5438', 11, x, 372, x, 230); box(c, '#8a5438', x - 62, 216, 124, 88, 8); box(c, '#fff6dc', x - 56, 222, 112, 76, 5); T.flag(p.land, x - 30, 230, 60, 38); word(c, '#d2456a', 20, x, 284, p.price, 100); }
+    mole(c, 410, 392, ease(Math.sin(t * 0.9), 0.1, 0.8)); mole(c, 616, 398, ease(Math.sin(t * 0.9 + 2), 0.1, 0.8)); lotte(c, 500, 290, 1.12, t, 'wave');
+  } else if (s.what === 'plots') {
+    box(c, '#5a3450', -60, -60, 1120, 700, 0); for (let i = 0; i < 16; i++) box(c, i % 2 ? '#64395a' : '#5a3450', i * 70 - 60, -60, 70, 700, 0); glow(c, 'rgba(255,200,140,.4)', 500, 120, 460); box(c, '#8a5438', -60, 30, 1120, 12, 0);
+    s.plots!.forEach((p, i) => { const [x, y, w, h] = scentSpot(i, s.plots!.length); line(c, '#e0b080', 3, x + w * 0.5, 38, x + w * 0.5, y); c.save(); c.translate(x, y); plot(c, p, w, h, t, i, T); c.restore(); }); if (wide()) lotte(c, 112, 262, 1.05, t, 'calm');
+  } else if (s.what === 'table') {
+    kitchen(c, t); const f = s.face ?? 'start', hush = f === 'soft' || f === 'calm' || f === 'hard'; line(c, '#8a5438', 9, 430, 300, 430, 120); line(c, '#8a5438', 9, 590, 300, 590, 120); box(c, '#a86c44', 424, 112, 172, 22, 8); seller(c, 510, 232, 1.02, t, (s.who ?? 0) % 3, f, s.mood ?? 4); lotte(c, 288, 262, 0.92, t, hush ? 'psst' : 'calm'); table(c, t, s, T);
+  } else if (s.what === 'won') {
+    meadow(c, t); line(c, '#e8e0d8', 9, 625, 372, 625, 60); const up = ease(t, 0.2, 1.6); T.flag(s.own, 629, 250 - 180 * up, 92, 60); oval(c, '#ffd45e', 625, 58, 8, 8);
+    line(c, '#8a5438', 11, 330, 380, 330, 236); box(c, '#8a5438', 268, 200, 124, 86, 9); box(c, '#fff6dc', 275, 207, 110, 72, 5); oval(c, '#5cae54', 330, 243, 31, 31); for (const [x, y] of [[-9, 6], [9, -7]]) { oval(c, '#ffffff', 330 + x, 243 + y, 6, 11, 0.15); oval(c, '#ffffff', 330 + x - 1, 243 + y + 14, 4.6, 4.4); }
+    for (let i = 0; i < 3; i++) mole(c, 420 + i * 96 - (i === 1 ? 0 : 20), 384 + (i % 2) * 16, ease(t, 0.8 + i * 0.4, 1.6 + i * 0.4) * (0.85 + 0.15 * Math.sin(t * 4 + i))); lotte(c, 500, 296, 1, t, 'wave');
+    for (let i = 0; i < 34; i++) { const u = (t * 0.33 + i / 19) % 1; box(c, ['#ffb45a', '#ff7a6a', '#ffffff', '#d2456a'][i % 4], 206 + ((i * 137) % 588), -10 + 350 * u, 8, 10, 1); }
+  } else {
+    kitchen(c, t); const go = ease(t, 0.3, 3); line(c, '#8a5438', 9, 430, 300, 430, 150); line(c, '#8a5438', 9, 590, 300, 590, 150); box(c, '#a86c44', 424, 142, 172, 22, 8);
+    c.save(); c.translate(540 + 120 * go, 296 - 7 * Math.abs(Math.sin(t * 6)) * (go < 1 ? 1 : 0)); seller(c, 0, 0, 0.84, t, (s.who ?? 0) % 3, 'mid', 1); oval(c, '#c8a070', 66, 14, 42, 50); line(c, '#8a5438', 5, 46, -32, 86, -32); for (const [x, y, a] of [[48, -42, -0.3], [68, -50, 0], [88, -42, 0.4]]) turnip(c, x, y, 0.95, a); c.restore(); lotte(c, 330, 262, 1, t, 'eat');
+    box(c, '#8a5438', -60, 318, 1120, 330, 0); box(c, '#b87848', -60, 304, 1120, 34, 8); oval(c, '#ffffff', 440, 320, 62, 13); for (let i = 0; i < 9; i++) oval(c, '#e0a45c', 404 + i * 9, 317 + (i % 3) * 2, 2.6, 2); cup(c, 560, 322, t);
+  }
+  c.restore();
+}

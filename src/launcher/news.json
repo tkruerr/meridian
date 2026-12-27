@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-feilschen",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Feilschen am Küchentisch",
+      "en": "Haggling at the kitchen table"
+    },
+    "text": {
+      "de": "Bei Maklerin Lotte sitzt du jetzt dem Verkäufer gegenüber. Er lacht, schwitzt oder umarmt seine Rübe, und die Kekse auf dem Teller zeigen, wie viel Geduld er noch hat.",
+      "en": "With Lotte the estate agent you now sit face to face with the seller. He laughs, sweats or hugs his turnip, and the biscuits on the plate show how much patience he has left."
+    }
+  },
+  {
     "id": "2026-12-27-trude-szene",
     "date": "2026-12-27",
     "image": "city",
@@ -1999,6 +2012,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-blip",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Blip ist da! Ein Außerirdischer stürzt in deinem Land ab",
+      "en": "Blip is here! An alien crashes in your country"
+    },
+    "text": {
+      "de": "Im Kornfeld qualmt eine fliegende Untertasse. Hilf dem kleinen Blip in zehn Nächten, sein Raumschiff zu reparieren, und werde sein Freund. Aber pssst: Wenn das Geheimnis auffliegt, will ein anderes Land ihn haben! Zum Abschied gibt es ein Geschenk, das für immer hilft.",
+      "en": "A flying saucer is smoking in the corn field. Help little Blip to repair his spaceship in ten nights and become his friend. But hush: if the secret gets out, another country will want him! When he leaves, you get a gift that helps you forever."
     }
   },
   {

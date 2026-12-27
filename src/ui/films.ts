@@ -176,6 +176,9 @@ import { COURT_TALK } from './court';
 import { TH_GO, thiefActs, thiefBlock, thiefOpen, thiefView, cityView } from '../sim/thief';
 import { type Postcard, scentSpot } from './scent';
 import { thiefWords } from './thief';
+import { BRK_CELLS, BRK_MOOD, BRK_WALK, brokerBids, brokerOpen, brokerWorth } from '../sim/broker';
+import { brokerPlot } from './broker';
+import type { BrokerAct } from '../sim/types';
 import { VOY_LIMIT, voyageBlock, voyageOpen } from '../sim/voyage';
 import { LANDS, voyageWords } from './voyage';
 import { WG_EVENTS, worldgamesOpen } from '../sim/worldgames';
@@ -2240,6 +2243,27 @@ export const tripFilm = (o: Studio, _fresh: boolean): Film => reel((function* ()
     if (b.act === 'pack' || b.act === 'grand') continue; if (!x && !(b.act === 'home' && abroad)) return;
     const goal = x ? x.city : v.home!; yield { shot: { k: 'trip', what: 'ride', here: card(goal, at), mode: x?.mode ?? 'train' }, chap: place, grip: true, title: t(x ? 'rsw_ride' : 'rsw_back'), text: t('rsw_ride_' + (x?.mode ?? 'train'), { city: s.cities![goal][lang()] }), sound: 'cheer' }; return;
   }
+})(), true);
+
+// ---------- Feilschen mit Lotte Häusle ----------
+export const haggleFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(); if (!brokerOpen(s)) return; const p = s.player, own = land(s, p), place = t('fls_place', { date: o.date() }), cx = { s, name: o.name, lang: lang() as 'de' | 'en' }, gold = () => s.countries[p].treasury, pct = (v: number) => `${Math.round(v * 100)}${percent()}`; let b = s.broker!, met = false;
+  if (b.card === 'list') {
+    const list = b.list!, plots = list.map((n) => ({ land: land(s, n), price: t('brk_price', { v: o.fmt(brokerWorth(s, n)) }), ...brokerPlot(cx, n) })); let pick = -2;
+    yield { shot: { k: 'haggle', what: 'door', own, plots }, chap: place, title: t('brk_h'), text: t('brk_t' + (b.n % 3)), sound: 'curtain' };
+    if (s.broker !== b || b.card !== 'list') return;
+    yield { shot: { k: 'haggle', what: 'plots', own, plots }, chap: place, grip: true, hold: true, text: t('fls_pick'), hint: { face: castHtml('lotte'), text: t('fls_tip') }, sound: 'select', picks: [...list.map((n, i): Pick => ({ icon: 'Landmark', cls: 'third', off: plots[i].cells < BRK_CELLS, label: plots[i].name, sub: t('brk_plot_s', { n: plots[i].cells, v: o.fmt(brokerWorth(s, n)) }), spot: scentSpot(i, list.length), go: () => { pick = n; } })), { icon: 'ArrowLeft', cls: 'quiet', label: t('brk_no'), sub: t('brk_no_s'), go: () => { pick = -1; } }] };
+    if (pick === -2 || s.broker !== b || b.card !== 'list') return; if (pick < 0) { o.run({ t: 'broker', act: 'no' }); return; } o.run({ t: 'broker', act: 'pick', at: pick }); met = true; b = s.broker!;
+  }
+  const n = b.pick!, foe = land(s, n), who = n + b.n; let first = true;
+  while (brokerOpen(s) && s.broker === b && b.card === 'deal') {
+    const { low, mid, pay } = brokerBids(s), free = !b.tea && !b.walk; let act: BrokerAct | null = null;
+    const bid = (a: 'low' | 'mid' | 'pay', icon: string, v: number): Pick => ({ icon, cls: 'third', off: gold() < v, label: t('brk_' + a, { v: o.fmt(v) }), sub: t(gold() < v ? 'brk_short' : `brk_${a}_s`), go: () => { act = a; } }), move = (a: 'tea' | 'walk', icon: string): Pick => ({ icon, label: t('brk_' + a), sub: t(`brk_${a}_s`, { p: pct(BRK_WALK) }), go: () => { act = a; } });
+    yield { shot: { k: 'haggle', what: 'table', own, land: foe, who, face: b.face ?? 'start', mood: b.mood!, price: o.fmt(pay), first: b.ask! < b.first! ? o.fmt(b.first!) : undefined, tea: !!b.tea }, chap: t('brk_deal_h', { c: o.name(n) }), grip: true, hold: true, text: t('brk_f_' + (b.face ?? 'start')), meter: { label: t('fls_mood'), v: (100 * b.mood!) / BRK_MOOD, text: t('fls_left', { n: b.mood!, m: BRK_MOOD }) }, sound: first ? (met ? 'cheer' : 'curtain') : b.face === 'far' ? 'boo' : b.face === 'back' ? 'triumph' : b.face === 'cold' ? 'deny' : 'voice', picks: [bid('low', 'Laugh', low), bid('mid', 'Handshake', mid), bid('pay', 'Coins', pay), ...(free ? [move('tea', 'Heart'), move('walk', 'Footprints')] : []), { icon: 'ArrowLeft', cls: 'quiet', label: t('brk_leave'), sub: t('brk_leave_s'), go: () => { act = 'no'; } }] };
+    first = false; if (!act || s.broker !== b || b.card !== 'deal') return; o.run({ t: 'broker', act });
+  }
+  if (!brokerOpen(s) || s.broker !== b || b.card !== 'done') return;
+  yield { shot: { k: 'haggle', what: b.won ? 'won' : 'lost', own, land: foe, who }, chap: place, title: t(b.won ? 'brk_won_h' : 'brk_lost_h'), text: b.won ? t('brk_won_t', { n: b.cells ?? 0, v: o.fmt(b.ask!), p: pct(b.ask! / b.first!) }) : t('brk_lost_t', { c: o.name(n) }), sound: b.won ? 'triumph' : 'loss', picks: [{ icon: 'Check', cls: 'third', label: t(b.won ? 'brk_ok' : 'brk_ok_no'), sub: t(b.won ? 'brk_ok_s' : 'brk_ok_no_s'), go: () => { if (s.broker === b && b.card === 'done') o.run({ t: 'broker', act: 'ok' }); } }] };
 })(), true);
 
 // ---------- Weltspiele: die Wettkämpfe selbst spielen ----------
