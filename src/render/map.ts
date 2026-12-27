@@ -1033,14 +1033,28 @@ export class MapView {
     for (; k < this.cityPool.length; k++) this.cityPool[k].visible = false;
   }
 
-  /** Städtenamen weichen Truppenschildern aus: erst über die Stadt, und wenn es auch dort eng ist, ganz weg. */
+  /**
+   * Städtenamen weichen Truppenschildern aus: erst über die Stadt, und wenn es auch dort eng ist, ganz weg.
+   * Stehen sie auf einem Ländernamen, rücken sie ebenfalls über die Stadt, sofern dort Platz ist; sonst bleiben sie stehen.
+   */
   private dodgeNames(spots: number[], scale: number): void {
     const lift = (30 * mapUi + nameDrop(scale) * 2 + (scale > SKYLINE_ZOOM ? 16 : 0)) / scale;
     const names = this.cityPool.filter((tx) => tx.visible), W = names.map((tx) => tx.width / 2), h = (6 * mapUi) / scale, placed: number[] = [];
     const army = (x: number, y: number, w: number) => { for (let k = 0; k < spots.length; k += 3) if (Math.abs(spots[k] - x) < w + spots[k + 2] * 1.1 && Math.abs(spots[k + 1] - y) < h + spots[k + 2] * 0.75) return true; return false; };
-    const move = names.map((tx, i) => army(tx.x, this.cityY[i], W[i]));
+    const lands: number[] = [];
+    for (const tx of this.labelPool) if (tx.visible && tx.renderable) lands.push(tx.x, tx.y, tx.width * 0.5, tx.height * 0.3);
+    const land = (x: number, y: number, w: number) => { for (let k = 0; k < lands.length; k += 4) if (Math.abs(lands[k] - x) < w + lands[k + 2] && Math.abs(lands[k + 1] - y) < h + lands[k + 3]) return true; return false; };
+    const move = names.map((tx, i) => army(tx.x, this.cityY[i], W[i])), up = names.map((tx, i) => !move[i] && land(tx.x, this.cityY[i], W[i]));
     const put = (i: number, y: number) => { names[i].y = y; names[i].renderable = true; placed.push(names[i].x, y, W[i]); };
-    names.forEach((_, i) => { if (!move[i]) put(i, this.cityY[i]); }); // wer frei steht, behält seinen Platz
+    names.forEach((_, i) => { if (!move[i] && !up[i]) put(i, this.cityY[i]); }); // wer frei steht, behält seinen Platz
+    names.forEach((tx, i) => {
+      if (!up[i]) return;
+      const y = this.cityY[i] - lift;
+      let free = !army(tx.x, y, W[i]) && !land(tx.x, y, W[i]);
+      for (let k = 0; free && k < placed.length; k += 3) if (Math.abs(placed[k] - tx.x) < placed[k + 2] + W[i] && Math.abs(placed[k + 1] - y) < h * 2.1) free = false;
+      for (let k = i + 1; free && k < names.length; k++) if (up[k] && Math.abs(names[k].x - tx.x) < W[k] + W[i] && Math.abs(this.cityY[k] - y) < h * 2.1) free = false; // die dürfen noch stehen bleiben
+      put(i, free ? y : this.cityY[i]);
+    });
     names.forEach((tx, i) => {
       if (!move[i]) return;
       const y = this.cityY[i] - lift;
