@@ -1,5 +1,5 @@
 // Lage: Warnungen dürfen nicht hinter Vorschlägen verschwinden.
-import { expect, it } from 'vitest';
+import { expect, it, describe } from 'vitest';
 import { LINES, lineKey, pickLines, unhushed, tidyPast } from '../src/ui/lines';
 
 const make = (s: string) => [...s].map((c, i) => ({ cls: c === 'b' ? 'bad' : c === 'g' ? 'good' : '', i }));
