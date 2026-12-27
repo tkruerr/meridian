@@ -33,6 +33,8 @@ function odd(s: GameState, key: number): number {
   h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
+/** Fliegt ein Streich bei der offenen Forderung auf? */
+export const liegeCaught = (s: GameState): boolean => odd(s, s.liege!.n) < LIEGE_CAUGHT;
 /** Die nächste Forderung: jede kommt einmal dran, bevor sich etwas wiederholt. */
 export function liegeNext(s: GameState): LiegeId {
   const l = s.liege!, round = Math.floor(l.n / LIEGE_IDS.length), order = LIEGE_IDS.map((id, i) => ({ id, v: odd(s, 100 + round * 10 + i) })).sort((a, b) => a.v - b.v);
@@ -75,7 +77,7 @@ export function meetLiege(s: GameState, act: LiegeAct): boolean {
     release(s, lord, TALK_TRUCE);
   } else if (act === 'wait') { l.nerve = LIEGE_WAIT; close(s); }
   else {
-    const caught = act === 'trick' && odd(s, l.n) < LIEGE_CAUGHT, gold = Math.min(Math.max(0, k.treasury), liegeCost(s, act));
+    const caught = act === 'trick' && liegeCaught(s), gold = Math.min(Math.max(0, k.treasury), liegeCost(s, act));
     k.treasury -= gold; s.countries[lord].treasury += gold;
     move(s, caught ? 'caught' : act);
     close(s);

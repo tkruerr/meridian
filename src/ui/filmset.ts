@@ -67,6 +67,8 @@ import { drawPasses, type PassesShot } from './passes';
 import { drawAngling, type AnglingShot } from './angling';
 import { drawTug, type TugShot } from './tug';
 import { drawRace, type RaceShot } from './worldrace';
+import { drawOverlord, type OverlordShot } from './overlord';
+import { drawCheek, type CheekShot } from './cheek';
 import { drawNewsroom, type NewsroomShot } from './newsroom';
 import { drawIntern, type InternShot } from './intern';
 import { drawBluff, type BluffShot } from './bluff';
@@ -211,6 +213,8 @@ export type Shot =
   | ({ k: 'angling' } & AnglingShot)
   | ({ k: 'tug' } & TugShot)
   | ({ k: 'race' } & RaceShot)
+  | ({ k: 'overlord' } & OverlordShot)
+  | ({ k: 'cheek' } & CheekShot)
   | ({ k: 'newsroom' } & NewsroomShot)
   | ({ k: 'intern' } & InternShot)
   | ({ k: 'bluff' } & BluffShot)
@@ -479,6 +483,8 @@ export class FilmSet {
       case 'bluff': drawBluff(c, s, t, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7) }); break;
       case 'intern': drawIntern(c, s, t); break;
       case 'newsroom': drawNewsroom(c, s, t, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7) }); break;
+      case 'cheek': drawCheek(c, s, t, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7) }); break;
+      case 'overlord': drawOverlord(c, s, t, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7) }); break;
       case 'race': drawRace(c, s, t, f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7) }); break;
       case 'tug': drawTug(c, s, t, f.still && s.what !== 'aim' ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7) }); break;
       case 'angling': drawAngling(c, s, t, f.still && s.what !== 'aim' ? 0.9 : f.b); break;
