@@ -292,7 +292,7 @@ export type HandsAct = 'build' | 'gold' | 'men';
 export type HandsWish = 'peace' | 'feast' | 'build';
 export type LastAct = 'shield' | 'hills' | 'deal';
 export type RefillMode = 'all' | 'half' | 'none';
-export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
+export type DryAct = 'rest' | 'stretch' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
 /** Zeitmaschine (clock.ts): Einträge im Notizbuch und Mitbringsel der Zeitreise */
 export interface ClockNote { day: number; k: 'war' | 'peace' | 'vassal' | 'fall' | 'city' | 'world'; a: number; b: number; city?: number; id?: WorldEventKind; cont?: Continent; me?: boolean; ok?: boolean }
 export type ClockGift = 'dino' | 'twin' | 'sock' | 'paper' | 'nap';
@@ -498,7 +498,7 @@ export type ShowdownStake = 'border' | 'market' | 'sphere';
 /** Machtprobe mit `foe`; `nerve` ist seine verborgene Entschlossenheit. */
 export interface Showdown { foe: number; stake: ShowdownStake; third: number; round: number; nerve: number; since: number; until: number; scouted?: boolean; noDeal?: boolean }
 /** Kredit von a an b: `pay` Gold am Tag, noch `left` Tage. */
-export interface Loan { a: number; b: number; sum: number; rate: number; pay: number; left: number }
+export interface Loan { a: number; b: number; sum: number; rate: number; pay: number; left: number; slow?: boolean /* schon einmal gestreckt */ }
 export interface Truce {
   a: number;
   b: number;
