@@ -1859,6 +1859,19 @@
     }
   },
   {
+    "id": "2026-12-27-zeitmaschine",
+    "date": "2026-12-27",
+    "image": "winter",
+    "title": {
+      "de": "Eine echte Zeitmaschine: Spring zurück und mach es besser!",
+      "en": "A real time machine: jump back and do it better!"
+    },
+    "text": {
+      "de": "Uhrmacherin Tilda Tick baut im Uhrturm eine Zeitmaschine. Sammle fünf Zahnräder und spring bis zu drei Monate zurück. Dein Notizbuch verrät dir, was in der Welt noch passiert, und manchmal kommt ein kleiner Dinosaurier mit.",
+      "en": "Clockmaker Tilda Tick is building a time machine in the clock tower. Collect five gears and jump back up to three months. Your notebook tells you what will happen in the world, and sometimes a small dinosaur comes along."
+    }
+  },
+  {
     "id": "2026-12-27-baron-bluff",
     "date": "2026-12-27",
     "image": "dawn",

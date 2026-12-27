@@ -1313,3 +1313,19 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 /* Baron Bluff (ui/baron.ts) */
 .baron .hand { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
 .baron > .topic { margin-top: 10px; }
+/* Die Zeitmaschine (ui/clock.ts) */
+.clockbox { margin: 12px 0; padding: 10px 12px; border: 1px solid rgba(240,184,58,.28); background: rgba(20,16,44,.45); }
+.clockbox .whois { display: flex; align-items: center; gap: 10px; }
+.clockbox .whois b { margin: 0; font: 400 17px/1.2 var(--display); }
+.clockbox .whois .portrait { width: 44px; height: 44px; }
+.clockbox .whois i { margin-left: auto; font-style: normal; opacity: .8; }
+.clkgears { display: flex; gap: 7px; margin: 8px 0; }
+.clkgears i { width: 24px; height: 24px; border-radius: 50%; border: 4px dotted rgba(160,176,200,.45); background: rgba(160,176,200,.12); }
+.clkgears i.on { border-color: var(--gold, #f0b83a); background: radial-gradient(circle, #2a1c4a 0 22%, var(--gold, #f0b83a) 26%); }
+.clkgo { display: grid; gap: 6px; }
+.clkgo button { display: flex; align-items: center; gap: 9px; padding: 9px 12px; text-align: left; }
+.clknotes { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 4px; font-size: 13px; }
+.clknotes li { display: grid; grid-template-columns: 72px 1fr auto; gap: 8px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
+.clknotes time { opacity: .65; font-size: 12px; }
+.clknotes b { margin: 0; font-size: 12px; }
+.clknotes .yes b { color: #8fd3a2; } .clknotes .no b { color: #f0b83a; }

@@ -32,6 +32,7 @@ import { gazetteNews, gazetteStep } from './gazette';
 import { tricksNews, tricksStep } from './tricks';
 import { judgeStep } from './judge';
 import { baronStep } from './baron';
+import { clockStep } from './clock';
 import { cabalStep } from './cabal';
 import { heartsStep } from './hearts';
 import { postStep } from './post';
@@ -257,7 +258,7 @@ export function* tickParts(s: GameState): Generator<void, void> {
   s.truces = s.truces.filter((t) => t.until > s.day);
   yield* aiParts(s);
   autoStep(s); yield;
-  if (s.cities) { fleetStep(s); paceStep(s); deputyStep(s); postStep(s); gazetteNews(s); tricksNews(s); }
+  if (s.cities) { fleetStep(s); paceStep(s); deputyStep(s); postStep(s); gazetteNews(s); tricksNews(s); clockStep(s); }
 }
 
 /** Alles, was Städte, Rohstoffe und Forschung braucht (nur in Welten mit Kartenzusätzen). */
