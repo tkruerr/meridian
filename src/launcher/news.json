@@ -26,6 +26,19 @@
     }
   },
   {
+    "id": "2026-12-27-suche-auf-der-karte",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Länder und Städte suchen",
+      "en": "Search for countries and cities"
+    },
+    "text": {
+      "de": "Wo liegt noch mal Paraguay? Drück G oder die Lupe oben, tipp den Namen ein, und die Karte springt hin. Am Handy findest du die Suche im Menü der Kartenansichten.",
+      "en": "Where was Paraguay again? Press G or the magnifying glass at the top, type the name and the map jumps there. On a phone, the search is in the map view menu."
+    }
+  },
+  {
     "id": "2026-12-27-kleine-weltkarte",
     "date": "2026-12-27",
     "image": "land",
