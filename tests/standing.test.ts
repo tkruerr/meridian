@@ -6,20 +6,21 @@ import { applyCommand, createGame, goAhead, loadGame, saveGame, tick, type Stand
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(read('modern'), read('modern-extras'));
-const war = (mode: StandingId) => {
-  const s = createGame(scn, 2), id = (t: string) => s.countries.findIndex((c) => c.tag === t);
+const war = (mode: StandingId, seed = 2) => {
+  const s = createGame(scn, seed), id = (t: string) => s.countries.findIndex((c) => c.tag === t);
   s.player = id('POL');
   for (let d = 0; d < 10; d++) tick(s);
   applyCommand(s, id('SVK'), { t: 'declareWar', target: s.player });
   applyCommand(s, s.player, { t: 'standing', mode });
   return s;
 };
-const after = (mode: StandingId, days: number) => { const s = war(mode); for (let d = 0; d < days; d++) tick(s); return s; };
+const after = (mode: StandingId, days: number, seed = 2) => { const s = war(mode, seed); for (let d = 0; d < days; d++) tick(s); return s; };
 
 it('verteidigen hält das Land, stehen bleiben nicht', () => {
-  const guard = after('guard', 150), near = after('near', 150);
-  expect(guard.stats[guard.player].cells).toBeGreaterThan(near.stats[near.player].cells * 1.5);
-});
+  // Eine einzelne Welt schwankt stark (0,67 bis 1,05 des Landes), darum der Schnitt aus vier
+  const land = (mode: StandingId) => [1, 2, 3, 4].reduce((n, seed) => { const s = after(mode, 150, seed); return n + s.stats[s.player].cells; }, 0);
+  expect(land('guard')).toBeGreaterThan(land('near') * 1.5);
+}, 60000);
 it('verteidigende Armeen gehen nicht ohne Befehl ins Feindesland', () => {
   const s = war('guard'), svk = s.countries.findIndex((c) => c.tag === 'SVK');
   for (let d = 0; d < 60; d++) { tick(s); for (const a of s.armies) if (a.owner === s.player && a.led && a.path.length) expect(s.core[a.path[a.path.length - 1]]).not.toBe(svk); }

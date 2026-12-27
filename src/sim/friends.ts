@@ -1,7 +1,7 @@
 // Freunde finden, bevor der starke Nachbar kommt: Wer schließt jetzt ein Bündnis, wer schützt gegen Geld, um wen lohnt es
 // sich zu werben? Im Krieg: welcher Ausweg jetzt offensteht. Für „Lage“ und den Außenminister. Ohne Zufallsstrom.
 
-import { canImproveRelations, capitalBesieged, improveCost, type Command } from './actions';
+import { canImproveRelations, capitalBesieged, improveCost, warScore, type Command } from './actions';
 import { FRIEND_NEAR, neighborRisk, type Risk } from './advice';
 import { power } from './ai-diplomacy';
 import { ALLIANCE_MIN_REL, DIPLO_INTERVAL, IMPROVE_COOLDOWN_DAYS, REL_DECAY, REL_IMPROVE, THREAT_COALITION } from './balance';
@@ -10,6 +10,7 @@ import { cellDistance } from './grid';
 import { pleaBlock } from './plea';
 import { shieldCost, shieldOffers, shieldsOf } from './shield';
 import { enemiesOf, findWar } from './state';
+import { pickClauses, treatyBudget, treatyRest } from './treaty';
 import type { GameState } from './types';
 import { cheapPeace, foeRatio, inTrouble, lostShare, STRONG, STRONG_LOST, sueList, sueBlock, worstFoe } from './ways';
 
@@ -47,11 +48,18 @@ export function* friendSteps(s: GameState, p: number): Generator<FriendStep> {
 }
 export interface PeaceStep { act: 'peace' | 'plea' | 'sue'; c: number; cmds: Command[] }
 /** Was der Außenminister in einem Krieg tut, der schlecht läuft oder den man nicht gewinnen kann. */
-const FIRM = 0.9, FIRM_DAYS = 365, STALE_DAYS = 240;
+const FIRM = 0.9, FIRM_DAYS = 365, STALE_DAYS = 240, REAP_LONG = 540, REAP_WEARY = 0.35, HELP_DAYS = 120;
 export function* peaceSteps(s: GameState): Generator<PeaceStep> {
   const p = s.player, foes = enemiesOf(s, p), bad = inTrouble(s);
   // Festgefahren: Nach langer Zeit gehört uns kein Feld des Gegners, und er lässt uns ohne Bedingungen gehen
   for (const e of foes) if (s.day - findWar(s, p, e)!.start >= STALE_DAYS && !s.owner.some((o, c) => o === p && s.core[c] === e) && cheapPeace(s, e)?.length === 0) yield { act: 'peace', c: e, cmds: [{ t: 'treaty', target: e, list: [] }] };
+  // Gewonnen und nichts geht mehr voran: Der Minister erntet, statt noch Jahre zu belagern. Wem wir halfen, der hat vielleicht längst Frieden
+  if (!bad) for (const e of foes) {
+    const w = findWar(s, p, e)!, age = s.day - w.start, score = warScore(s, w, p), alone = w.help !== undefined && !findWar(s, w.help, e);
+    if (score <= 0 || !(alone ? age >= HELP_DAYS : age >= REAP_LONG || (age >= STALE_DAYS && (s.countries[p].weary ?? 0) >= REAP_WEARY))) continue;
+    const list = pickClauses(s, p, e, treatyBudget(s, p, e) * 0.95);
+    if (treatyRest(s, p, e, list) >= 0) yield { act: 'peace', c: e, cmds: [{ t: 'treaty', target: e, list }] };
+  }
   if (!foes.length || (!bad && foeRatio(s) < 1.5)) return;
   // Wer noch stärker ist und kaum Land verloren hat, hat den Krieg nicht verloren: Er bezahlt nicht für den Frieden, und einen
   // eigenen Angriff bricht er nach ein paar verlorenen Feldern nicht ab
