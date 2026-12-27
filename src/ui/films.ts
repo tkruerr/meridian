@@ -2959,15 +2959,15 @@ export const sodaFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
     yield { shot: shot('beach'), chap, text: t('ls_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Check', label: t('ls_go'), sub: t('ls_go_s', { a: SODA_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('ls_no'), go: () => o.run({ t: 'soda', a: -1 }) }] };
     if (!go) return;
   }
-  let pour = false, text = t('ls_ask');
+  let pour = false, text = t('ls_ask'), backs = 0;
   while (on()) {
-    const l = sodaNow(x.seed, x.log), can = (i: number) => !(l[i].length === SODA_FILL && l[i].every((q) => q === l[i][0])) && all.some((j) => sodaFlow(l, i, j)), stuck = !all.some(can), part = `${chap}, ${t(x.log.length === 1 ? 'ls_move1' : 'ls_move', { n: x.log.length, b: best })}`, back: Pick[] = x.log.length ? [{ icon: 'RefreshCw', cls: 'quiet', label: t('ls_new'), sub: t('ls_new_s'), go: () => { o.run({ t: 'soda', a: -2 }); pour = false; text = t('ls_ask'); } }] : []; let a = -1, b = -1;
+    const l = sodaNow(x.seed, x.log), can = (i: number) => !(l[i].length === SODA_FILL && l[i].every((q) => q === l[i][0])) && all.some((j) => sodaFlow(l, i, j)), stuck = !all.some(can), part = `${chap}, ${t(x.log.length === 1 ? 'ls_move1' : 'ls_move', { n: x.log.length, b: best })}`, back: Pick[] = x.log.length ? [{ icon: 'RefreshCw', cls: 'quiet', label: t('ls_new'), sub: t('ls_new_s'), go: () => { o.run({ t: 'soda', a: -2 }); pour = false; text = t('ls_again'); } }] : []; let a = -1, b = -1;
     // Wer länger braucht als nötig, bekommt einen Rat: den nächsten Zug, oder dass es von hier aus nicht mehr geht
     const rat = !stuck && x.log.length >= best ? sodaTip(l) : undefined, tip = !x.log.length ? t('ls_tip') : rat ? t('ls_rat', { a: t('ls_n' + (rat[0] + 1)), b: t('ls_n' + (rat[1] + 1)) }) : rat === null ? t('ls_dead') : '';
     yield { shot: shot('bar', { ask: true, pour }), chap: part, text: stuck ? t('ls_stuck') : text, sound: pour ? 'move' : undefined, hint: tip ? { face: castHtml('emil'), text: tip } : undefined, picks: [...all.filter(can).map((i): Pick => ({ icon: '', bare: true, spot: sodaSpot(i), label: t('ls_glass', { n: i + 1 }), go: () => { a = i; } })), ...(stuck ? [{ icon: 'Users', label: t('ls_help'), go: () => o.run({ t: 'soda', a: -3 }) }] : []), ...back] };
     if (!on()) break; if (a < 0) continue;
     yield { shot: shot('bar', { ask: true, pick: a }), chap: part, text: t('ls_to' + (x.log.length ? 1 + (x.log.length % 9) : '')), sound: 'select', picks: [...all.filter((i) => sodaFlow(l, a, i)), a].map((i): Pick => ({ icon: '', bare: true, spot: sodaSpot(i), label: t(i === a ? 'ls_put' : 'ls_glass', { n: i + 1 }), go: () => { b = i; } })) };
-    if (b < 0 || !on()) return; pour = false; if (b === a) { text = t('ls_ask'); continue; }
+    if (b < 0 || !on()) return; pour = false; if (b === a) { text = t(oneOf('ls_back', 3, backs++)); continue; }
     o.run({ t: 'soda', a, b }); pour = true; const g = sodaNow(x.seed, x.log)[b]; text = t(g.length === SODA_FILL && g.every((q) => q === g[0]) ? 'ls_full' + (x.log.length % 4 || '') : 'ls_ok' + (x.log.length % 8));
   }
   if (s.soda === x || !x.log.length) return; const ok = sodaDone(sodaNow(x.seed, x.log)), n = ok ? sodaGrade(x.log.length, best, !!x.again) : 1;
@@ -3484,7 +3484,7 @@ export const blazeFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
     let at: number[] = [], done = false; const left = BLAZE_ROUNDS - x.round, w = blazeWind(x), then = left > 1 ? blazeWind(x, 1) : w, homes = blazeHomes(x);
     while (!done) {
       let act = false; const burn = blazeNext(x, at);
-      yield { shot: shot('aim', { drop: [...at], fresh: !at.length }), chap, text: at.length ? t(oneOf('blz_second', 4, x.round)) : `${t(x.round ? (homes === BLAZE_HOMES ? 'blz_ask' : 'blz_lost' + homes) : 'blz_first')} ${then === w ? '' : t('blz_turn' + then)}`.trim(), meter: { label: t('blz_rain'), v: Math.round(((BLAZE_ROUNDS - left + 1) / BLAZE_ROUNDS) * 100), text: t(left === 1 ? 'blz_round1' : 'blz_rounds', { n: left }) }, hint: x.round ? undefined : { face: castHtml('otto'), text: t(at.length ? 'blz_tip2' : 'blz_tip1') },
+      yield { shot: shot('aim', { drop: [...at], fresh: !at.length }), chap, text: at.length ? t(oneOf('blz_second', 4, x.round)) : `${t(x.round ? (homes === BLAZE_HOMES ? oneOf('blz_ask', 4, x.round) : 'blz_lost' + homes) : 'blz_first')} ${then === w ? '' : t('blz_turn' + then)}`.trim(), meter: { label: t('blz_rain'), v: Math.round(((BLAZE_ROUNDS - left + 1) / BLAZE_ROUNDS) * 100), text: t(left === 1 ? 'blz_round1' : 'blz_rounds', { n: left }) }, hint: x.round ? undefined : { face: castHtml('otto'), text: t(at.length ? 'blz_tip2' : 'blz_tip1') },
         picks: [...x.kind.map((k, i): Pick => ({ icon: '', bare: true, spot: woodSpot(i), off: k === 1 || x.st[i] > 2, label: t('blz_cell', { a: 'ABCD'[Math.floor(i / BLAZE_W)], b: (i % BLAZE_W) + 1, x: t(x.st[i] ? 'blz_c_fire' : burn.includes(i) ? 'blz_c_smoke' : k === 2 ? 'blz_c_home' : 'blz_c_wood') }), go: () => { act = true; at = at.includes(i) ? at.filter((v) => v !== i) : [...at, i]; done = at.length >= BLAZE_DROPS; } })), { icon: 'Check', cls: 'quiet', label: t('blz_one'), off: !at.length, go: () => { act = done = true; } }] };
       if (!act) return;
     }
