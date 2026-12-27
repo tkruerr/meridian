@@ -1,6 +1,8 @@
 // Der gemeinsame Bildstil der Minispiele: Was sie zeichnen, bekommt die Palette der übrigen Filmszenen. Farben werden gedämpft, Schatten nachtblau, Lichter warm,
 // ein heller Taghimmel wird zum Abendhimmel mit der Weltkugel als Sonne, und zum Schluss legt sich Licht über das Bild. Bildnisse und Flaggen bleiben, wie sie sind.
 
+import { FILM_FINE, filmLevel } from './filmpace';
+
 type Ctx = CanvasRenderingContext2D;
 type RGB = [number, number, number];
 interface Dress { on: boolean; sky: boolean; kind: string; base: number; raw: string; lone: readonly [number, number, number] | null; parts: number; fine: number; round: boolean; x0: number; y0: number; x1: number; y1: number }
@@ -76,7 +78,7 @@ function sew(c: Ctx): Dress {
 }
 /** Zeichnet f im Stil des Spiels und legt danach Licht und Schatten über das Bild (1000 breit). */
 export function dress(c: Ctx, kind: string, f: () => void): void {
-  const d = worn.get(c) ?? sew(c); d.on = true; d.fine = 16; d.kind = kind; d.sky = false; d.base = c.getTransform().a;
+  const d = worn.get(c) ?? sew(c); d.on = true; d.fine = FILM_FINE[filmLevel()]; d.kind = kind; d.sky = false; d.base = c.getTransform().a;
   try { f(); } finally { d.on = false; }
   c.save(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.drawImage(light(), -60, -60, 1120, 820); c.restore();
 }

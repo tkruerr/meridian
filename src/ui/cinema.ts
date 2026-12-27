@@ -4,6 +4,7 @@
 
 import { audio, type Sfx } from './audio';
 import { chapShort } from './chap';
+import { FILM_K, filmGap, filmLevel } from './filmpace';
 import { FilmSet, view, type Shot } from './filmset';
 import { t } from './i18n';
 
@@ -131,9 +132,9 @@ function trap(e: KeyboardEvent): void {
 function loop(now: number): void {
   raf = requestAnimationFrame(loop);
   if (!beat || now - last < 30) return;
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  const cv = el.querySelector('canvas')!, w = cv.clientWidth, h = cv.clientHeight, k = Math.min(1.5, window.devicePixelRatio || 1); if (!w || !h) return;
-  if (size !== `${w}x${h}`) { size = `${w}x${h}`; cv.width = Math.round(w * k); cv.height = Math.round(h * k); set.clear(); spots = ''; const l = el.querySelector<HTMLElement>('.spots')!; l.style.top = `${cv.offsetTop}px`; l.style.height = `${h}px`; }
+  filmGap(now - last); const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const cv = el.querySelector('canvas')!, w = cv.clientWidth, h = cv.clientHeight, k = Math.min(FILM_K[filmLevel()], window.devicePixelRatio || 1); if (!w || !h) return;
+  if (size !== `${w}x${h}x${k}`) { size = `${w}x${h}x${k}`; cv.width = Math.round(w * k); cv.height = Math.round(h * k); set.clear(); spots = ''; const l = el.querySelector<HTMLElement>('.spots')!; l.style.top = `${cv.offsetTop}px`; l.style.height = `${h}px`; }
   if (shown < beat.text.length && now - beatAt > 250) { const was = shown | 0; shown = Math.min(beat.text.length, shown + dt * CPS); if ((shown | 0) !== was) { shown |= 0; if (shown <= was) shown = was + 1; type(); if (beat.talk && shown % 3 === 0) audio.play('voice'); } }
   if (beat.picks?.some((p) => p.spot)) { const [z, x, y] = view(w, h, still.matches ? 6 : Math.max(0, now - shotAt) / 1000), m = `matrix(${z.toFixed(3)},0,0,${z.toFixed(3)},${x.toFixed(1)},${y.toFixed(1)})`; if (m !== spots) el.querySelector<HTMLElement>('.spots>div')!.style.transform = spots = m; }
   const c = cv.getContext('2d')!; set.paint(c, beat.shot, { t: Math.max(0, now - shotAt) / 1000, b: Math.max(0, now - beatAt) / 1000, talk: !!beat.talk && shown < beat.text.length, w, h, k, still: still.matches });
