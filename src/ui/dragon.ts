@@ -3,6 +3,7 @@
 import { DGN_COST, DGN_FLY, DGN_GUARD, DGN_HATCH, DGN_KINDS, DGN_LOVE, DGN_MEALS, DGN_SNACK, dragonBest, dragonBlock, dragonEggGold, dragonFx, dragonGrown, dragonGuard, dragonHere, dragonHungry, dragonHurt, dragonLean, dragonMuseumGold, dragonPrey, dragonRest, dragonShow, dragonSnackGold, type DragonAct, type DragonJob, type DragonKind } from '../sim';
 import { drake, DRAKE_COLORS } from '../render/drake';
 import { make, topicHtml } from './art';
+import { DRAKE_FILM } from './drakeden';
 import { t } from './i18n';
 import { box, glow, oval } from './slips';
 import { fxText, type WinCtx } from './windows';
@@ -21,7 +22,7 @@ const bars = (c: WinCtx): string => `<div class="dgnbars">${DGN_KINDS.map((k, i)
 export function dragonCard(c: WinCtx): string {
   const { s, esc, fmt } = c, d = s.dragon!, gold = s.countries[s.player].treasury;
   const btn = (act: DragonAct, pic: string, title: string, sub: string, off = false) => `<button data-cmd="${esc(JSON.stringify({ t: 'dragon', act }))}" ${off ? 'disabled' : ''}>${pic}<span>${esc(title)}<small>${esc(sub)}</small></span></button>`;
-  const wrap = (topic: string, head: string, body: string, btns: string, hint = '') => `<div class="offer dilemma waraim" role="dialog">${topicHtml(topic)}<b>${esc(head)}</b>${body}<div class="aims">${btns}</div>${hint ? `<p class="hint">${esc(hint)}</p>` : ''}</div>`;
+  const wrap = (topic: string, head: string, body: string, btns: string, hint = '') => `<div class="offer dilemma waraim" role="dialog">${topicHtml(topic)}<b>${esc(head)}</b>${body}<div class="aims"><button data-a="film" data-v="${DRAKE_FILM}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dkn_go_' + d.card))}</small></span></button>${btns}</div>${hint ? `<p class="hint">${esc(hint)}</p>` : ''}</div>`;
   if (d.card === 'egg') { const g = dragonEggGold(s); return wrap('dgn_egg', t('dgn_egg_h'), `<p>${esc(t('dgn_egg_t'))}</p>`, btn('hatch', c.icon('Flame'), t('dgn_hatch'), t(gold < g ? 'dgn_poor' : 'dgn_hatch_s', { v: fmt(g), n: DGN_HATCH }), gold < g) + btn('museum', c.icon('Landmark'), t('dgn_museum'), t('dgn_museum_s', { v: fmt(dragonMuseumGold(s)) })), t('dgn_egg_n')); }
   if (d.card === 'feed') {
     const say = `dgn_w${d.want}${d.n! % 2 ? 'b' : ''}`, first = !d.n;
