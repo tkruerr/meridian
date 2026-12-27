@@ -236,14 +236,26 @@ import { roadCard } from './road';
 import { upsetOutCard, upsetWonCard } from './upset';
 import { caughtOpen } from '../sim/agent';
 import { chanceOpen, saleFoe } from '../sim/chance';
-import { lostOpen } from '../sim/election';
-import { fallenOpen } from '../sim/legend';
+import { campaignBlock, campaignCost, campaignOn, canDelay, CAMPAIGN, CAMPAIGN_MOVES, DELAY_STAB, FLAG_GAIN, FLAG_THREAT, GIFT_GAIN, lostOpen, poll, promiseFor, SMEAR_GAIN, SMEAR_ODDS, support, TOUR_GAIN } from '../sim/election';
+import { firmOpen, markets } from '../sim/firm';
+import { labOpen } from '../sim/lab';
+import { fallenOpen, loreDue } from '../sim/legend';
+import { promotion } from '../sim/career';
+import { finaleOpen, finaleTwist, twistWho } from '../sim/finale';
+import { aimAsk } from '../sim/waraim';
 import { pinchOpen } from '../sim/pinch';
 import { openingDue } from '../sim/race';
 import { squeezeAsk } from '../sim/tradewar';
 import { caughtCard } from './agent';
-import { lostCard } from './election';
-import { fallenCard } from './legend';
+import { A_ICON, F_ICON, lostCard, range } from './election';
+import { demandText } from './faction';
+import type { CampaignAct } from '../sim/types';
+import { firmCard } from './firm';
+import { labCard } from './lab';
+import { careerCard } from './career';
+import { finaleCard } from './finale';
+import { fallenCard, loreCard } from './legend';
+import { warAimCard } from './waraim';
 import { openingCard } from './race';
 import { pinchCard, squeezeCard } from './tradewar';
 import { DGN_HATCH, DGN_KINDS, DGN_LOVE, DGN_MEALS, dragonEggGold, dragonFx, dragonLean, dragonMuseumGold, dragonOpen } from '../sim/dragon';
@@ -2600,7 +2612,7 @@ export const joustFilm = (o: Studio, _fresh: boolean): Film => reel((function* (
 
 // ---------- Entscheidungskarten mit eigenen Bildern: Meerenge, Kriegsanleihe, zerfallendes Großreich, Abrüstungsvertrag, Verschwörung ----------
 type DealId = keyof typeof DEAL_FILM;
-interface DealNow { on: object | number; card: string; foe?: number; more?: number[]; html: string; who?: Beat['who']; ask: string; end?: (act: string) => { who?: Beat['who']; talk?: boolean; text: string } | undefined }
+interface DealNow { on: object | number; card: string; foe?: number; more?: number[]; html: string; who?: Beat['who']; ask: string; key?: (cmd: Command) => string; icon?: string; end?: (act: string) => { who?: Beat['who']; talk?: boolean; text: string } | undefined }
 /** Die offene Karte mit allem, was die Szene braucht, sonst null */
 function dealNow(o: Studio, id: DealId): DealNow | null {
   const s = o.s(), c = o.win?.(); if (!c) return null;
@@ -2634,6 +2646,19 @@ function dealNow(o: Studio, id: DealId): DealNow | null {
     return { on: x, card: x.id, foe: on, more: e >= 0 ? [e] : undefined, html: chanceCard(c), who: guest(o, on), ask: t('dls_ask_chance_' + x.id), end: (a) => (a === 'none' || a === 'invite_0' ? undefined : { who: guest(o, on), talk: true, text: t(`ch_f_${x.id}_${a.endsWith('0') ? 'a' : 'b'}`, { c: o.name(on) }) }) };
   }
   if (id === 'cabinet') { const p = openPost(s); return p ? { on: s.countries[s.player], card: p, html: cabinetCard(c), who: voice('mara'), ask: t('dls_ask_cabinet_' + p) } : null; }
+  if (id === 'firm') {
+    const q = s.firmAsk; if (!q || !firmOpen(s)) return null; const f = s.firms?.[q.i], near = f && q.how === 'grow' ? markets(s, f)[0] : q.by;
+    return { on: q, card: q.how, foe: near, html: firmCard(c), who: voice('emil'), ask: t('dls_ask_firm_' + q.how), key: (a) => (a.t !== 'firm' ? '' : a.act === 'found' ? 'found_' + q.opts![a.v!].kind : a.act) };
+  }
+  if (id === 'lab') return labOpen(s) ? { on: s.countries[s.player], card: 'ask', html: labCard(c), who: voice('mara'), ask: t('dls_ask_lab'), icon: 'FlaskConical' } : null;
+  if (id === 'warAim') { const f = aimAsk(s); return f >= 0 ? { on: s.countries[f], card: 'ask', foe: f, html: warAimCard(c, f), who: voice('otto'), ask: t('dls_ask_warAim'), icon: 'Target' } : null; }
+  if (id === 'lore') { const a = loreDue(s); return a ? { on: a, card: 'ask', html: loreCard(c), who: voice('otto'), ask: t('dls_ask_lore'), icon: 'Medal', key: (q) => (q.t === 'lore' ? q.pick : '') } : null; }
+  if (id === 'career') { const a = promotion(s); return a ? { on: a, card: 'ask', html: careerCard(c), who: voice('otto'), ask: t('dls_ask_career'), key: (q) => (q.t === 'promote' ? q.pick : '') } : null; }
+  if (id === 'finale') {
+    const x = s.finale, open = finaleOpen(s); if (!x || (!open && !finaleTwist(s))) return null;
+    const who = open ? [] : twistWho(s), card = open ? 'open' : `${x.path}${1 + (x.act ?? 0)}`;
+    return { on: x, card, foe: who[0], more: who.slice(1, 2), html: finaleCard(c), who: voice(open ? 'mara' : x.path === 'war' ? 'otto' : 'emil'), ask: t('dls_ask_finale_' + card), key: (q) => (q.t !== 'finale' ? '' : open ? q.act : `${card}_${q.act}`) };
+  }
   if (id === 'race') { const r = raceRival(s); return r >= 0 ? { on: s.countries[s.player].wonder!, card: 'ask', foe: r, html: raceCard(c), who: voice('mara'), ask: t('dls_ask_race') } : null; }
   if (id === 'hearts') return heartsOpen(s) ? { on: s.hearts!, card: s.hearts!.ask!, foe: s.hearts!.foe, html: heartsCard(c), who: s.hearts!.ask === 'protest' ? guest(o, s.hearts!.foe) : voice('mara'), ask: t('dls_ask_hearts_' + s.hearts!.ask) } : null;
   if (id === 'bubble') return bubbleOpen(s) ? { on: s.bubble!, card: s.bubble!.parts > 0 ? 'in' : 'ask', html: bubbleCard(c), who: voice('emil'), ask: t(s.bubble!.parts > 0 ? 'dls_ask_bubble_in' : 'dls_ask_bubble') } : null;
@@ -2642,21 +2667,49 @@ function dealNow(o: Studio, id: DealId): DealNow | null {
   if (id === 'frost') return frostOpen(s) ? { on: s.frost!, card: 'ask', html: frostCard(c), who: voice('otto'), ask: t('dls_ask_frost') } : null;
   return cabalOpen(s) ? { on: s.cabal!, card: 'ask', foe: s.cabal!.foe, more: cabalIds(s), html: cabalCard(c), ask: t('dls_ask_cabal') } : null;
 }
-const DEAL_SOUND: Record<string, NonNullable<Beat['sound']>> = { 'warbond:full': 'cheer', 'warbond:half': 'boo', 'warbond:none': 'boo', 'fall:free': 'cheer', 'fall:grab': 'war', 'yoke:tear': 'alarm', 'yoke:stand': 'war', 'yoke:buy': 'cheer', 'yoke:keep': 'peace', 'cabal:join': 'war', 'ferry:wave': 'cheer', 'peril:relief': 'move', 'peril:watch': 'battle', 'dry:home': 'cheer', 'dry:tax': 'boo', 'call:now': 'cheer', 'call:stay': 'peace', 'wedge:blow': 'battle', 'feud:calm': 'peace', 'feud:claim': 'war', 'stray:feast': 'cheer', 'stray:ban': 'boo', 'proxy:arms': 'move', 'frost:rush': 'battle', 'race:push': 'battle', 'hearts:join': 'triumph', 'hearts:buy': 'triumph', 'hearts:waive': 'peace', 'hearts:defy': 'cheer', 'bubble:sell': 'cheer', 'capture:mercy': 'peace', 'coup:medal': 'cheer', 'coup:pay': 'cheer', 'answer:spend': 'cheer', 'answer:feast': 'cheer', 'answer:relief': 'cheer', 'answer:share': 'peace', 'answer:apply': 'cheer', 'answer:raid': 'battle', 'answer:convoy': 'move', 'loom:show': 'jet', 'loom:call': 'move', 'crisis:mediate': 'ring', 'crisis:loyal': 'war', 'crisis:out': 'peace', 'affair:back': 'boo', 'upset:rush': 'battle', 'upset:friend': 'peace', 'upset:free': 'cheer', 'upset:lord': 'war', 'opening:world': 'peace', 'opening:people': 'cheer', 'caught:free': 'battle', 'caught:ransom': 'peace', 'pinch:back': 'boo', 'pinch:route': 'move', 'squeeze:aid': 'cheer', 'squeeze:warn': 'alarm', 'lost:coal': 'peace', 'lost:defy': 'boo', 'fallen:raise': 'triumph', 'fallen:oath': 'war', 'fallen:mourn': 'peace', 'chance:land_0': 'cheer', 'chance:arms_0': 'triumph', 'chance:arms_1': 'cheer', 'chance:weak_0': 'war', 'chance:weak_1': 'move', 'chance:brain_0': 'cheer', 'chance:asylum_1': 'loss', 'chance:flood_0': 'cheer', 'chance:sale_1': 'peace', 'chance:games_0': 'triumph', 'chance:games_1': 'cheer', 'cabinet:hawk': 'war', 'cabinet:tribune': 'cheer' };
+const DEAL_SOUND: Record<string, NonNullable<Beat['sound']>> = { 'warbond:full': 'cheer', 'warbond:half': 'boo', 'warbond:none': 'boo', 'fall:free': 'cheer', 'fall:grab': 'war', 'yoke:tear': 'alarm', 'yoke:stand': 'war', 'yoke:buy': 'cheer', 'yoke:keep': 'peace', 'cabal:join': 'war', 'ferry:wave': 'cheer', 'peril:relief': 'move', 'peril:watch': 'battle', 'dry:home': 'cheer', 'dry:tax': 'boo', 'call:now': 'cheer', 'call:stay': 'peace', 'wedge:blow': 'battle', 'feud:calm': 'peace', 'feud:claim': 'war', 'stray:feast': 'cheer', 'stray:ban': 'boo', 'proxy:arms': 'move', 'frost:rush': 'battle', 'race:push': 'battle', 'hearts:join': 'triumph', 'hearts:buy': 'triumph', 'hearts:waive': 'peace', 'hearts:defy': 'cheer', 'bubble:sell': 'cheer', 'capture:mercy': 'peace', 'coup:medal': 'cheer', 'coup:pay': 'cheer', 'answer:spend': 'cheer', 'answer:feast': 'cheer', 'answer:relief': 'cheer', 'answer:share': 'peace', 'answer:apply': 'cheer', 'answer:raid': 'battle', 'answer:convoy': 'move', 'loom:show': 'jet', 'loom:call': 'move', 'crisis:mediate': 'ring', 'crisis:loyal': 'war', 'crisis:out': 'peace', 'affair:back': 'boo', 'upset:rush': 'battle', 'upset:friend': 'peace', 'upset:free': 'cheer', 'upset:lord': 'war', 'opening:world': 'peace', 'opening:people': 'cheer', 'caught:free': 'battle', 'caught:ransom': 'peace', 'pinch:back': 'boo', 'pinch:route': 'move', 'squeeze:aid': 'cheer', 'squeeze:warn': 'alarm', 'lost:coal': 'peace', 'lost:defy': 'boo', 'fallen:raise': 'triumph', 'fallen:oath': 'war', 'fallen:mourn': 'peace', 'chance:land_0': 'cheer', 'chance:arms_0': 'triumph', 'chance:arms_1': 'cheer', 'chance:weak_0': 'war', 'chance:weak_1': 'move', 'chance:brain_0': 'cheer', 'chance:asylum_1': 'loss', 'chance:flood_0': 'cheer', 'chance:sale_1': 'peace', 'chance:games_0': 'triumph', 'chance:games_1': 'cheer', 'firm:home': 'cheer', 'firm:branch': 'cheer', 'firm:cash': 'triumph', 'firm:bail': 'cheer', 'firm:cut': 'loss', 'firm:merge': 'peace', 'firm:sell': 'move', 'lab:x_swarm': 'jet', 'lab:x_rail': 'battle', 'lab:x_gravity': 'jet', 'lab:x_calm': 'peace', 'lab:x_genes': 'cheer', 'warAim:land': 'war', 'warAim:capital': 'war', 'warAim:army': 'battle', 'lore:lion': 'triumph', 'lore:guard': 'triumph', 'lore:storm': 'triumph', 'lore:scout': 'triumph', 'lore:breach': 'battle', 'lore:chase': 'triumph', 'career:morale': 'cheer', 'career:honour': 'triumph', 'career:attack': 'war', 'finale:war': 'war', 'finale:pact': 'peace', 'finale:gold': 'triumph', 'finale:war3_pay': 'war', 'finale:war3_refuse': 'peace', 'finale:pact2_pay': 'peace', 'finale:pact3_pay': 'peace', 'finale:gold2_pay': 'cheer', 'finale:gold2_refuse': 'boo', 'finale:gold3_pay': 'cheer', 'cabinet:hawk': 'war', 'cabinet:tribune': 'cheer' };
 const dealFilm = (id: DealId) => (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
   const d = dealNow(o, id); if (!d) return;
   const s = o.s(), box = new DOMParser().parseFromString(d.html, 'text/html'), chap = t('dls_at_' + id, { date: o.date() }), said = [...box.querySelectorAll('.offer p:not(.hint)')].map((p) => p.textContent!.trim()).filter(Boolean);
   const base = { own: land(s, s.player), foe: d.foe === undefined ? undefined : land(s, d.foe), more: d.more?.map((c) => land(s, c)) }, shot = (more: Pick2): Beat['shot'] => ({ k: 'question', ...base, ...more });
-  const acts = [...box.querySelectorAll<HTMLButtonElement>('button[data-cmd]')].map((b) => ({ b, cmd: JSON.parse(b.dataset.cmd!) as Command & { act?: string; id?: string; opt?: number } })).map((a) => ({ ...a, act: a.cmd.act ?? (a.cmd.id || (a.cmd.opt !== undefined && a.cmd.opt >= 0 ? `${d.card}_${a.cmd.opt}` : 'none')) }));
+  const acts = [...box.querySelectorAll<HTMLButtonElement>('button[data-cmd]')].map((b) => ({ b, cmd: JSON.parse(b.dataset.cmd!) as Command & { act?: string; id?: string; opt?: number } })).map((a) => ({ ...a, act: d.key?.(a.cmd) ?? a.cmd.act ?? (a.cmd.id || (a.cmd.opt !== undefined && a.cmd.opt >= 0 ? `${d.card}_${a.cmd.opt}` : 'none')) }));
   yield { shot: shot({ what: 'one', id: `${id}:${d.card}` }), chap, who: d.who, talk: !!d.who, title: (box.querySelector('.offer > b') ?? box.querySelector('.offer b'))?.textContent ?? '', text: said[0], sound: 'curtain' };
   let act = -1;
-  yield { shot: shot({ what: 'cards', id: `${id}:${d.card}`, ids: acts.map((a) => `${id}:${a.act}`) }), chap, grip: true, hold: true, text: [said[1]?.replace(/([^.!?])$/, '$1.'), d.ask].filter(Boolean).join(' '), sound: 'select', picks: acts.map(({ b }, i): Pick => { const small = b.querySelector('small')?.textContent?.trim() ?? '', span = b.querySelector('span') ?? b; return { icon: b.querySelector('svg, .portrait') ? '' : 'Hourglass', svg: b.querySelector('svg, .portrait')?.outerHTML, off: b.disabled, label: [...span.childNodes].filter((n) => n.nodeName !== 'SMALL').map((n) => n.textContent).join('').trim(), sub: small, spot: scentSpot(i, acts.length), go: () => { act = i; } }; }) };
+  yield { shot: shot({ what: 'cards', id: `${id}:${d.card}`, ids: acts.map((a) => `${id}:${a.act}`) }), chap, grip: true, hold: true, text: [said[1]?.replace(/([^.!?])$/, '$1.'), d.ask].filter(Boolean).join(' '), sound: 'select', picks: acts.map(({ b }, i): Pick => { const small = [...b.querySelectorAll('small')].map((x) => (x.children.length ? [...x.children].map((e) => e.textContent!.trim()).join(', ') : x.textContent!.trim())).filter(Boolean).join(' '), span = b.querySelector('span') ?? b; return { icon: b.querySelector('svg, .portrait') ? '' : (d.icon ?? 'Hourglass'), svg: b.querySelector('svg, .portrait')?.outerHTML, off: b.disabled, label: [...span.childNodes].filter((n) => n.nodeName !== 'SMALL').map((n) => n.textContent).join('').trim(), sub: small, spot: scentSpot(i, acts.length), go: () => { act = i; } }; }) };
   const now = dealNow(o, id); if (act < 0 || now?.on !== d.on || now.card !== d.card) return;
   const a = acts[act].cmd, key = `${id}:${acts[act].act}`, news = o.heard ? o.heard(a) : (o.run(a), '');
   yield { shot: shot({ what: 'one', id: key }), chap, ...(d.end?.(acts[act].act) ?? { text: t(`dls_${id}_${acts[act].act}`) }), hint: news ? { face: '', text: news } : undefined, sound: DEAL_SOUND[key] ?? 'notify' };
 })(), true);
 type Pick2 = { what: DealShot['what']; id: string; ids?: readonly string[] };
-export const [ferryFilm, warbondFilm, fallFilm, yokeFilm, cabalFilm, perilFilm, dryFilm, musterFilm, wedgeFilm, feudFilm, strayFilm, proxyFilm, frostFilm, wonderRaceFilm, heartsFilm, bubbleFilm, captureFilm, grumbleFilm, answerFilm, loomFilm, tollFilm, brinkFilm, affairFilm, overthrowFilm, ribbonFilm, caughtFilm, pinchFilm, squeezeFilm, votedOutFilm, fallenFilm, offerFilm, hireFilm] = (['ferry', 'warbond', 'fall', 'yoke', 'cabal', 'peril', 'dry', 'call', 'wedge', 'feud', 'stray', 'proxy', 'frost', 'race', 'hearts', 'bubble', 'capture', 'coup', 'answer', 'loom', 'road', 'crisis', 'affair', 'upset', 'opening', 'caught', 'pinch', 'squeeze', 'lost', 'fallen', 'chance', 'cabinet'] as const).map(dealFilm);
+export const [ferryFilm, warbondFilm, fallFilm, yokeFilm, cabalFilm, perilFilm, dryFilm, musterFilm, wedgeFilm, feudFilm, strayFilm, proxyFilm, frostFilm, wonderRaceFilm, heartsFilm, bubbleFilm, captureFilm, grumbleFilm, answerFilm, loomFilm, tollFilm, brinkFilm, affairFilm, overthrowFilm, ribbonFilm, caughtFilm, pinchFilm, squeezeFilm, votedOutFilm, fallenFilm, offerFilm, hireFilm, startupFilm, ideaFilm, aimFilm, honourFilm, promoteFilm, orderFilm] = (['ferry', 'warbond', 'fall', 'yoke', 'cabal', 'peril', 'dry', 'call', 'wedge', 'feud', 'stray', 'proxy', 'frost', 'race', 'hearts', 'bubble', 'capture', 'coup', 'answer', 'loom', 'road', 'crisis', 'affair', 'upset', 'opening', 'caught', 'pinch', 'squeeze', 'lost', 'fallen', 'chance', 'cabinet', 'firm', 'lab', 'warAim', 'lore', 'career', 'finale'] as const).map(dealFilm);
+
+// ---------- Wahlkampf: erst ein Versprechen, dann Aktionen, bis die Züge verbraucht sind ----------
+export const campaignFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.vote; if (!x || !campaignOn(s)) return;
+  const on = () => s.vote === x && campaignOn(s), chap = t('dls_at_campaign', { date: o.date() }), shot = (id: string, ids?: string[]): Beat['shot'] => ({ k: 'question', what: ids ? 'cards' : 'one', id: `campaign:${id}`, ids: ids?.map((i) => `campaign:${i}`), own: land(s, s.player) });
+  const meter = (): Beat['meter'] => ({ label: t('vo_poll'), v: poll(s), text: `${range(poll(s))}${percent()}` });
+  yield { shot: shot('ask'), chap, title: t('vo_title', { date: o.win?.().fdate(x.on) ?? '' }), text: `${t('vo_woos', { name: x.foe.name, f: t('fa_' + x.foe.f) })}. ${t('dls_campaign_ask')}`, meter: meter(), sound: fresh ? 'curtain' : 'notify' };
+  let skip = false;
+  while (on() && x.used.length < CAMPAIGN_MOVES) {
+    let act: CampaignAct | 'promise' | 'delay' | 'later' | 'none' | '' = '', f: FactionId | undefined; const left = CAMPAIGN_MOVES - x.used.length;
+    if (!skip && !x.promise && FACTIONS.some((g) => !campaignBlock(s, 'promise', g))) {
+      yield { shot: shot('ask', [...FACTIONS]), chap, grip: true, hold: true, text: `${t('vo_left', { n: left })} ${t('dls_ask_campaign_vow')}`, meter: meter(), sound: 'select', picks: [...FACTIONS.map((g, i): Pick => { const q = promiseFor(s, g); return { icon: F_ICON[g], off: !q, label: t('vo_side', { f: t('fa_' + g), v: Math.round(support(s, g)) }), sub: q ? demandText(q.id, q.goal) : t('vo_x_none'), spot: scentSpot(i, FACTIONS.length), go: () => { act = 'promise'; f = g; } }; }), { icon: 'ArrowRight', cls: 'quiet', label: t('dls_campaign_novow'), go: () => { act = 'none'; } }] };
+      if (!act || !on()) return; if (act === ('none' as string)) { skip = true; act = ''; }
+    }
+    if (!act) {
+      yield { shot: shot('ask', [...CAMPAIGN]), chap, grip: true, hold: true, text: `${t('vo_left', { n: left })} ${t('dls_ask_campaign')}`, meter: meter(), sound: 'select', picks: [...CAMPAIGN.map((a, i): Pick => { const no = campaignBlock(s, a), n = { v: o.fmt(campaignCost(s, a)), n: a === 'tour' ? TOUR_GAIN : a === 'gifts' ? GIFT_GAIN : a === 'flag' ? FLAG_GAIN : SMEAR_GAIN, h: signed(FLAG_THREAT), p: Math.round(SMEAR_ODDS * 100) }; return { icon: A_ICON[a], off: no !== '', label: t('vo_' + a), sub: no === 'used' ? t('vo_x_used') : no === 'gold' ? t('vo_x_gold', n) : t(`vo_${a}_s`, n), spot: scentSpot(i, CAMPAIGN.length), go: () => { act = a; } }; }),
+        ...(canDelay(s) ? [{ icon: 'Hourglass', label: t('vo_delay'), sub: t('vo_delay_s', { v: signed(DELAY_STAB) }), go: () => { act = 'delay'; } } satisfies Pick] : []), { icon: 'X', cls: 'quiet', label: t('vo_later'), go: () => { act = 'later'; } }] };
+      if (!act || !on()) return;
+    }
+    const a = act as CampaignAct | 'promise' | 'delay' | 'later'; if (a === 'later') { o.run({ t: 'campaign', act: 'shut' }); return; }
+    const was = poll(s); o.run(a === 'promise' ? { t: 'campaign', act: a, f } : { t: 'campaign', act: a }); if (a === 'delay') { yield { shot: shot('delay'), chap, text: t('dls_campaign_delay'), sound: 'peace' }; return; }
+    const id = a === 'promise' ? f! : a === 'smear' ? `smear_${x.smear}` : a, up = Math.round(poll(s) - was);
+    yield { shot: shot(id), chap, text: t('dls_campaign_' + id), meter: meter(), hint: { face: '', text: t('dls_campaign_poll', { n: signed(up) }) }, sound: up < 0 ? 'boo' : a === 'flag' ? 'jet' : 'cheer' };
+  }
+  if (!on()) return;
+  yield { shot: shot('done'), chap, text: t('vo_done'), meter: meter(), hint: x.promise ? { face: '', text: t('vo_given', { x: demandText(x.promise.id, x.promise.goal) }) } : undefined, sound: 'curtain' };
+  if (on()) o.run({ t: 'campaign', act: 'shut' });
+})(), true);
 
 // ---------- Weltspiele: die Wettkämpfe selbst spielen ----------
 const tenth = (v: number): string => v.toLocaleString(lang() === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });

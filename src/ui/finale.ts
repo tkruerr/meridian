@@ -2,6 +2,7 @@
 
 import { LEAK_MORALE, MEN_ARMIES, MEN_STAB, MEND_TRUST, SHARE_STAB, SHARE_TRUST, STRIKE_STAB, WAGE_STAB, banLoss, FINALE_FX, finaleOpen, finaleProgress, finaleTwist, GOLD_BAN_DAYS, GOLD_BOOST, GOLD_BAN, PACT_THREAT, pathsLeft, PUSH_REST, PUSH_TRUST, finaleBlock, finaleCost, signers, TWIST_COLD, TWIST_STAB, TWIST_TRUST, twistCost, twistWho, WAR_KEEP, WAR_PREP, allianceOf, atWar, COAL_KEEP, type FinalePath, type GameState } from '../sim';
 import type { SceneKind } from '../render/scenes';
+import { DEAL_FILM } from './dealart';
 import { t, percent } from './i18n';
 import { sceneHtml, topicHtml } from './art';
 import { flag, fxText, signed, type WinCtx } from './windows';
@@ -19,7 +20,7 @@ export function finaleCard(c: WinCtx): string {
   if (finaleOpen(s)) {
     const foes = allianceOf(s);
     const btns = pathsLeft(s).map((x) => `<button data-cmd="${cmd(x)}" ${x === 'war' && !foes.length ? 'disabled' : ''}>${c.icon(FINALE_ICON[x])}<span>${esc(t('fz_' + x))}<small>${esc(t(`fz_${x}_o`, { n: x === 'war' ? foes.length : '' }))}</small><small>${esc(t('fz_perk', { fx: fxText(FINALE_FX[x]) }))}</small></span></button>`).join('');
-    return `<div class="offer dilemma waraim grand" role="dialog">${pic('open')}<b>${esc(t('fz'))}</b><p>${esc(t(s.orders?.length ? 'fz_openMore' : 'fz_openText'))}</p>${btns}<button data-cmd="${cmd('later')}">${c.icon('Hourglass')}<span>${esc(t('fz_later'))}<small>${esc(t('fz_laterSub'))}</small></span></button></div>`;
+    return `<div class="offer dilemma waraim grand" role="dialog">${pic('open')}<b>${esc(t('fz'))}</b><p>${esc(t(s.orders?.length ? 'fz_openMore' : 'fz_openText'))}</p><button data-a="film" data-v="${DEAL_FILM.finale}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_finale'))}</small></span></button>${btns}<button data-cmd="${cmd('later')}">${c.icon('Hourglass')}<span>${esc(t('fz_later'))}<small>${esc(t('fz_laterSub'))}</small></span></button></div>`;
   }
   const x = s.finale!, path = x.path!, act = x.act ?? 0, who = twistWho(s), cost = twistCost(s), v = { c: who.length ? c.name(who[0]) : '', e: who.length > 1 ? c.name(who[1]) : '', n: who.length }, key = `fz_${path}${act ? act + 1 : ''}_`;
   const stab = (n: number) => `${signed(n)} ${t('awStab')}`, trust = (n: number) => t('fz_rel', { v: signed(n) }), banned = `${fxText(GOLD_BAN)}, ${t('fz_days', { n: GOLD_BAN_DAYS })}`;
@@ -30,7 +31,7 @@ export function finaleCard(c: WinCtx): string {
   };
   const sub = SUBS[path][act];
   const b = (a: 'pay' | 'refuse', i: number) => `<button data-cmd="${cmd(a)}" ${a === 'pay' && s.countries[s.player].treasury < cost ? 'disabled' : ''}>${c.icon(a === 'pay' ? (cost ? 'Coins' : 'Check') : 'Hand')}<span>${esc(t(key + a))}<small>${esc([sub[i], a === 'pay' && cost ? t('awCost', { v: fmt(cost) }) : ''].filter(Boolean).join(' · '))}</small></span></button>`;
-  return `<div class="offer dilemma waraim" role="dialog">${pic(path)}<b>${esc(t(key + 'tw'))}</b><p>${esc(t(key + 'twt', v))}</p>${who.length ? flags(c, who.slice(0, 5)) : ''}${b('pay', 0)}${b('refuse', 1)}</div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${pic(path)}<b>${esc(t(key + 'tw'))}</b><p>${esc(t(key + 'twt', v))}</p>${who.length ? flags(c, who.slice(0, 5)) : ''}<button data-a="film" data-v="${DEAL_FILM.finale}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_finale'))}</small></span></button>${b('pay', 0)}${b('refuse', 1)}</div>`;
 }
 const score = (path: FinalePath, v: number): string => (path === 'gold' ? pct(v) + percent() : String(v));
 /** Abschnitt im Fenster „Missionen“. */

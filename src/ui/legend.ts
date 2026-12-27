@@ -15,7 +15,7 @@ export function loreCard(c: WinCtx): string {
   const { s, esc } = c, a = loreDue(s)!, city = loreCity(s, a);
   const btn = (pick: LoreId | 'cadre', head: string, sub: string) => `<button data-cmd="${esc(JSON.stringify({ t: 'lore', id: a.id, pick }))}">${pick === 'cadre' ? `<i class="nobanner">${c.icon('GraduationCap')}</i>` : bannerHtml(pick)}<span>${esc(head)}<small>${esc(sub)}</small></span></button>`;
   const picks = loreChoices(a).map((id) => btn(id, loreName(s, { id, city }), loreFx(id)));
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('hero')}<b>${esc(t('lgTitle'))}</b><p>${esc(t('lgText', { n: a.hon!.n, x: s.cities![city][lang()], great: LORE_GREAT, max: LORE_MAX }))}</p><div class="aims">${picks.join('')}${btn('cadre', t('lo_cadre'), t('lo_cadre_s', { v: Math.round(CADRE_XP * 100) }))}</div><button class="link" data-a="selArmy" data-v="${a.id}">${esc(t('caShow'))}</button></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('hero')}<b>${esc(t('lgTitle'))}</b><p>${esc(t('lgText', { n: a.hon!.n, x: s.cities![city][lang()], great: LORE_GREAT, max: LORE_MAX }))}</p><div class="aims"><button data-a="film" data-v="${DEAL_FILM.lore}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_lore'))}</small></span></button>${picks.join('')}${btn('cadre', t('lo_cadre'), t('lo_cadre_s', { v: Math.round(CADRE_XP * 100) }))}</div><button class="link" data-a="selArmy" data-v="${a.id}">${esc(t('caShow'))}</button></div>`;
 }
 export function fallenCard(c: WinCtx): string {
   const { s, esc } = c, x = s.legend!.lost!;

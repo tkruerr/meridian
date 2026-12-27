@@ -9,10 +9,10 @@ import { t, percent } from './i18n';
 import { portraitHtml } from './portrait';
 import { fxText, signed, type WinCtx } from './windows';
 
-const F_ICON: Record<FactionId, string> = { army: 'Swords', trade: 'Coins', people: 'Users', science: 'FlaskConical' };
-const A_ICON: Record<CampaignAct, string> = { tour: 'MapPin', gifts: 'Gift', flag: 'Flag', smear: 'Megaphone' };
+export const F_ICON: Record<FactionId, string> = { army: 'Swords', trade: 'Coins', people: 'Users', science: 'FlaskConical' };
+export const A_ICON: Record<CampaignAct, string> = { tour: 'MapPin', gifts: 'Gift', flag: 'Flag', smear: 'Megaphone' };
 const L_ICON: Record<LostAct, string> = { coal: 'Handshake', renew: 'RefreshCw', defy: 'Swords' };
-const range = (v: number): string => `${Math.round(Math.max(3, v - NOISE))} – ${Math.round(Math.min(97, v + NOISE))}`;
+export const range = (v: number): string => `${Math.round(Math.max(3, v - NOISE))} – ${Math.round(Math.min(97, v + NOISE))}`;
 /** Zweikampf: du links in Gold, der Gegner rechts in Blau. Der schraffierte Teil ist die Unschärfe der Umfrage, der Strich die Mehrheit. */
 function duel(c: WinCtx, v: number, noise: number): string {
   const { s, esc } = c, x = s.vote!, a = noise ? range(v) : c.fmt(v), b = noise ? range(100 - v) : c.fmt(100 - v), lo = Math.max(3, v - noise), hi = Math.min(97, v + noise);
@@ -43,7 +43,7 @@ export function campaignCard(c: WinCtx): string {
   }).join('');
   return `<div class="offer dilemma waraim summit talks" role="dialog">${topicHtml('vote')}<b>${esc(t('vo_title', { date: c.fdate(x.on) }))}</b>${head(c)}
     <small class="hint">${esc(t(left > 0 ? 'vo_left' : 'vo_done', { n: left }))}</small>${x.promise || left <= 0 ? `${forces(c)}${x.promise ? `<small class="hint given">${c.icon(F_ICON[x.promise.f])}${esc(t('vo_given', { x: demandText(x.promise.id, x.promise.goal) }))}</small>` : ''}` : `<small class="hint">${esc(t('vo_promise', { n: PROMISE_GAIN }))}</small><div class="aims two">${promises}</div>`}${left > 0 ? `<small class="hint">${esc(t('vo_acts'))}</small><div class="aims two">${acts}</div>` : ''}
-    ${canDelay(s) ? `<div class="aims">${btn({ act: 'delay' }, 'Hourglass', t('vo_delay'), t('vo_delay_s', { v: signed(DELAY_STAB) }), false)}</div>` : ''}<button class="link" data-cmd="${esc(JSON.stringify({ t: 'campaign', act: 'shut' }))}">${esc(t(left > 0 ? 'vo_later' : 'vo_wait'))}</button></div>`;
+    <div class="aims"><button data-a="film" data-v="${DEAL_FILM.campaign}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_campaign'))}</small></span></button></div>${canDelay(s) ? `<div class="aims">${btn({ act: 'delay' }, 'Hourglass', t('vo_delay'), t('vo_delay_s', { v: signed(DELAY_STAB) }), false)}</div>` : ''}<button class="link" data-cmd="${esc(JSON.stringify({ t: 'campaign', act: 'shut' }))}">${esc(t(left > 0 ? 'vo_later' : 'vo_wait'))}</button></div>`;
 }
 export function lostCard(c: WinCtx): string {
   const { s, esc, fmt } = c, x = s.vote!, broke = s.countries[s.player].treasury < renewCost(s);
