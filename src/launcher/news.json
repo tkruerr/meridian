@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-drache-mit-laune",
+    "date": "2026-12-27",
+    "image": "land",
+    "title": {
+      "de": "Dein Drache hat jeden Tag andere Einfälle",
+      "en": "Your dragon has new ideas every day"
+    },
+    "text": {
+      "de": "Beim Füttern des kleinen Drachen, beim Löschen im Wald, am Leuchtturm, beim Kürbiswiegen und am Krisentelefon hörst du jetzt mehr verschiedene Sätze.",
+      "en": "Feeding the little dragon, fighting the forest fire, at the lighthouse, weighing pumpkins and on the crisis phone: you now hear a wider mix of lines."
+    }
+  },
+  {
     "id": "2026-12-27-freie-spielfelder",
     "date": "2026-12-27",
     "image": "dawn",

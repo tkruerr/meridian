@@ -2297,7 +2297,7 @@ function act(a: string, v: number) {
   switch (a) {
     case 'speed': if (gameOver) return; if (v) deck.release(); setSpeed(v); return; // selbst gewähltes Tempo beendet die Zeitlupe
     case 'resume': if (!gameOver) setSpeed(lastSpeed); return;
-    case 'spectate': gameOver = false; win = ''; setAim(''); watchOnly(s); watchTip(); tickOff(log); selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
+    case 'spectate': gameOver = false; if (!log.some((x) => x.world)) logOpen = false; /* sonst läge ein leeres Meldungsfenster auf der Karte */ win = ''; setAim(''); watchOnly(s); watchTip(); tickOff(log); selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
     case 'restart': location.reload(); return;
     case 'title': titleOpen = true; view.selectedCountry = -1; view.invalidate(); break;
     case 'titleNew': titleOpen = false; render(); view.showWorld(); break; // erst zeichnen: Die Karte richtet sich nach dem Fenster
@@ -3343,7 +3343,7 @@ function startPanel(): string {
   const d = difficulty(c), st = s.stats[c], at = s.cities?.findIndex((x) => x.cell === s.countries[c].capital) ?? -1, home = s.cities?.[at];
   const view1 = home ? `<figure class="home">${cityView(home, harborCell(s, at) >= 0, '', { snow: snowy(s, home.cell) })}<figcaption>${esc(home[lang()])}</figcaption></figure>` : '';
   return `<div class="start">${view1}<h2>${flagHtml(s.countries[c], 'huge')}<span>${esc(name(c))}<b class="diff ${d}">${esc(t('diff_' + d))}</b></span></h2>
-    <dl class="facts"><div><dt>${esc(t('pop'))}</dt><dd>${fmt(st.pop)}</dd></div><div><dt>${esc(t('income'))}</dt><dd>${fmt(st.income)}</dd></div><div><dt>${esc(t('neighbors'))}</dt><dd>${st.neighbors.length}</dd></div></dl>
+    <dl class="facts"><div><dt>${esc(t('pop'))}</dt><dd>${fmt(st.pop)}</dd></div><div><dt>${esc(t('income'))}</dt><dd>${fmt(st.income)}</dd></div><div><dt>${esc(t(st.neighbors.length === 1 ? 'one_neighbor' : 'neighbors'))}</dt><dd>${st.neighbors.length}</dd></div></dl>
     <div class="opts">${goalPicker(c)}</div><div class="row cta"><button data-a="play" data-v="${c}" aria-pressed="true">${icon('Play')}${esc(t('play', { name: name(c) }))}</button></div></div>`;
 }
 
@@ -3833,7 +3833,7 @@ const relHint = (base: number) => t('relBaseHint', { v: (base > 0 ? '+' : base <
 function landFacts(c: number): string {
   const p = s.player, k = s.countries[c], st = s.stats[c];
   const fact = (ic: keyof typeof ICONS, label: string, v: string, tip = label) => `<span title="${esc(tip)}">${icon(ic)}<b>${esc(v)}</b><small>${esc(label)}</small></span>`;
-  let out = `<div class="facts">${fact('Users', t('pop'), fmt(st.pop))}${fact('Coins', t('fIncome'), fmt(st.income), `${t('income')}\n${incomeTip(c)}`)}${fact('Shield', t('army'), fmt(st.armyStrength))}${s.cities ? fact('Building2', t('w_cities'), String(st.cityCount ?? 0)) : ''}</div>`;
+  let out = `<div class="facts">${fact('Users', t('pop'), fmt(st.pop))}${fact('Coins', t('fIncome'), fmt(st.income), `${t('income')}\n${incomeTip(c)}`)}${fact('Shield', t('army'), fmt(st.armyStrength))}${s.cities ? fact('Building2', t(st.cityCount === 1 ? 'one_city' : 'w_cities'), String(st.cityCount ?? 0)) : ''}</div>`;
   if (p < 0 || c === p) return out;
   if (atWar(s, p, c)) out += warRow(c); // im Krieg zählt zuerst, wer vorn liegt
   // Zahl und Haltungswort aus derselben Beziehung
@@ -4114,7 +4114,7 @@ function realmStats(): [value: string, label: string][] {
   const rank = ranking(s).findIndex((r) => r.id === p) + 1;
   const vassals = s.countries.filter((c) => c.alive && c.overlord === p).length;
   const years = (s.day / 365).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 1 });
-  return [[rank ? `${rank}.` : '–', t('resRank')], [`${pct > 0 ? '+' : pct ? '−' : '±'}${Math.abs(pct)}${percent()}`, t('resLand')], [String(vassals), t('vassals')], [years, t('resYears')]];
+  return [[rank ? `${rank}.` : '–', t('resRank')], [`${pct > 0 ? '+' : pct ? '−' : '±'}${Math.abs(pct)}${percent()}`, t('resLand')], [String(vassals), t(vassals === 1 ? 'one_vassal' : 'vassals')], [years, t(years === '1' ? 'one_year' : 'resYears')]];
 }
 function resultStats(): string {
   return `<dl class="stats">${realmStats().map(([v, l]) => `<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
