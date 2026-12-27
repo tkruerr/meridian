@@ -1,4 +1,4 @@
-// Flaggen als ein Bild (flags.webp, 14 je Zeile, je 96 × 72), gerastert aus flag-icons (MIT-Lizenz, Panayiotis Lipiridis).
+// Flaggen als ein Bild (flags.webp, 14 je Zeile, je 128 × 96, verlustfrei gepackt, damit keine Farbe in die Nachbarflagge läuft), gerastert aus flag-icons (MIT-Lizenz, Panayiotis Lipiridis).
 // Somaliland und Nordzypern (hinten angehängt) sind selbst gezeichnet. Ein Land ohne Flagge im Bild zeigt seine Landesfarbe.
 import sheet from './flags.webp';
 
@@ -17,7 +17,7 @@ export function flagHtml(c: { tag: string; color: readonly number[] }, cls = '')
 
 /** Bild mit allen Flaggen und der Platz einer Flagge darin, für die Fahnen auf der Karte. */
 export const FLAG_SHEET: string = sheet;
-export const FLAG_W = 96, FLAG_H = 72;
+export const FLAG_W = 128, FLAG_H = 96;
 export function flagPlace(tag: string): [number, number] | null {
   const i = INDEX.get(tag);
   return i === undefined ? null : [(i % COLS) * FLAG_W, Math.floor(i / COLS) * FLAG_H];
