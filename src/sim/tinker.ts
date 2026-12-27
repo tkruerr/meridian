@@ -20,7 +20,7 @@ export const TNK_RECIPES: readonly { id: string; a: string; b: string; gain: Tin
 ];
 export const TNK_FIRST = 30, TNK_IDEAS = 2, TNK_MAX = 5, TNK_EVERY = 20;
 export const TNK_STAB = 2, TNK_GOLD = 5, TNK_MEN = 0.06, TNK_BRAIN = 0.12;
-export const TNK_TIERS: readonly { from: number; fx: Fx }[] = [{ from: 5, fx: { income: 0.02 } }, { from: 10, fx: { research: 0.06 } }, { from: 15, fx: { build: 0.06 } }, { from: 20, fx: { income: 0.04, stab: 4 } }];
+export const TNK_TIERS: readonly { from: number; fx: Fx }[] = [{ from: 5, fx: { income: 0.02 } }, { from: 10, fx: { research: 0.06 } }, { from: 15, fx: { build: -0.06 } }, { from: 20, fx: { income: 0.04, stab: 4 } }];
 
 const here = (s: GameState): boolean => !!s.cities && s.player >= 0 && s.countries[s.player].alive && !s.exile;
 export const tinkerOpen = (s: GameState): boolean => !!s.tinker?.open && here(s);

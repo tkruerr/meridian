@@ -25,3 +25,6 @@ it('Wer den Rätseln folgt, erfindet alles, und unterwegs kommen Vorteile für i
   while (tinkerRiddles(s).length) { const r = TNK_RECIPES.find((x) => x.id === tinkerRiddles(s)[0])!; s.tinker!.ideas = 1; expect(applyCommand(s, p, { t: 'tinker', a: r.a, b: r.b })).toBe(true); n++; expect(tinkerFx(s)).toHaveLength(TNK_TIERS.filter((t) => t.from <= n).length); }
   expect(n).toBe(TNK_RECIPES.length); expect(s.events.some((e) => e.type === 'tinker' && e.how === 'all')).toBe(true);
 });
+it('Jede Belohnung hilft: Bauen wird billiger, nicht teurer', () => {
+  for (const t of TNK_TIERS) for (const [k, v] of Object.entries(t.fx)) expect(k === 'build' ? -v! : v!, k).toBeGreaterThan(0);
+});

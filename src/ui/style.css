@@ -1332,6 +1332,11 @@ body:has(.saves.result) .right{visibility:hidden}
 /* Baron Bluff (ui/baron.ts) */
 .baron .hand { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
 .baron > .topic { margin-top: 10px; }
+/* Maklerin Lotte Häusle (ui/broker.ts): drei Gebote nebeneinander */
+.brkbids { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.offer .brkbids button { flex-direction: column; justify-content: center; align-items: center; gap: 4px; padding: 9px 5px; text-align: center; }
+.brkprice { display: flex; align-items: center; gap: 10px; margin: 8px 0; } .brkprice b { margin: 0; font: 400 21px/1.2 var(--display); color: var(--gold-2); } .brkprice s { opacity: .55; }
+.brkmood { display: flex; align-items: center; gap: 6px; margin: 6px 0 10px; font-size: 13px; } .brkmood span { flex: 1; } .brkmood i { width: 22px; height: 7px; border-radius: 4px; background: rgba(160,176,200,.22); } .brkmood i.on { background: var(--good); }
 /* Professor Knalls Tüfteltisch (ui/tinker.ts) */
 .tnkbox .whois { display: flex; align-items: center; gap: 12px; }
 .tnkbox .whois b { flex: 1; margin: 0; font: 400 20px/1.2 var(--display); }

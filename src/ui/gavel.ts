@@ -2,6 +2,7 @@
 
 import { GAVEL_ACTS, GAVEL_SHARE, gavelBlock, gavelCost, gavelMood, gavelShare, LOTS, type GavelAct } from '../sim';
 import { topicHtml } from './art';
+import { HALL_FILM } from './sale';
 import { percent, t } from './i18n';
 import { moodPortrait } from './portrait';
 import { flag, fxText, type WinCtx } from './windows';
@@ -18,7 +19,7 @@ export function gavelCard(c: WinCtx): string {
     const no = gavelBlock(s, a), v = a === 'pass' ? fmt(gavelShare(s)) : fmt(gavelCost(s, a));
     return `<button data-cmd="${esc(JSON.stringify({ t: 'gavel', act: a }))}" ${no ? 'disabled' : ''}>${c.icon(ICON[a])}<span>${esc(t('gvl_do_' + a, { v }))}<small>${esc(no ? t('pe_no_gold', { v }) : t('gvl_do_' + a + '_s', { v, n: share }))}</small></span></button>`;
   };
-  return `<div class="offer dilemma waraim gavel" role="dialog">${topicHtml('gavel')}<b>${esc(t('gvl', { lot: t('lot_' + g.lot) }))}</b><p>${esc(t(g.turn ? 'gvl_now' : 'gvl_t', { v: fmt(g.price) }))} ${esc(g.turn ? '' : t('lot_' + g.lot + '_t'))}</p><p class="good">${esc(t('gvl_fx', { fx: fxText(LOTS[g.lot]) }))}</p><ul class="bidders">${rows}</ul><div class="aims">${GAVEL_ACTS.map(btn).join('')}</div><p class="hint">${esc(t('gvl_rule'))}</p></div>`;
+  return `<div class="offer dilemma waraim gavel" role="dialog">${topicHtml('gavel')}<b>${esc(t('gvl', { lot: t('lot_' + g.lot) }))}</b><p>${esc(t(g.turn ? 'gvl_now' : 'gvl_t', { v: fmt(g.price) }))} ${esc(g.turn ? '' : t('lot_' + g.lot + '_t'))}</p><p class="good">${esc(t('gvl_fx', { fx: fxText(LOTS[g.lot]) }))}</p><ul class="bidders">${rows}</ul><div class="aims"><button data-a="film" data-v="${HALL_FILM}">${c.icon('Play')}<span>${esc(t('aku_go'))}<small>${esc(t('aku_go_s'))}</small></span></button>${GAVEL_ACTS.map(btn).join('')}</div><p class="hint">${esc(t('gvl_rule'))}</p></div>`;
 }
 export function lotsHtml(c: WinCtx): string {
   const { s, esc } = c;

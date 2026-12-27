@@ -39,6 +39,7 @@ import { thiefAdvice, thiefOpen } from './thief';
 import { gazetteAdvice, gazetteOpen } from './gazette';
 import { trickAdvice } from './tricks';
 import { baronAdvice, baronOpen } from './baron';
+import { brokerAdvice, brokerOpen } from './broker';
 import { clockOpen, clockPrice } from './clock';
 import { judgeAdvice, judgeOpen } from './judge';
 import { finiAdvice, finiOpen } from './fini';
@@ -99,6 +100,7 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (mottoOpen(s)) { const low = (s.countries[s.player].stab ?? 60) < 55; yield ['motto', (low ? (['unity', 'work'] as const) : (['work', 'mind'] as const)).map((id): Pick => [id, { t: 'motto', id }])]; }
     // Fini: ihre größte Stärke weiter fördern
     if (finiOpen(s)) { const act = finiAdvice(s); yield ['fini', [[s.fini!.card === 'job' ? 'job' : s.fini!.card!, { t: 'fini', act }]]]; }
+    if (brokerOpen(s)) { const [act, at] = brokerAdvice(s); yield ['broker', [[act, { t: 'broker', act, at }]]]; }
     // Zeitmaschine: bauen lassen, springen bleibt dem Spieler
     if (clockOpen(s)) yield ['clock', s.clock!.card === 'back' ? [['ok', { t: 'clock', act: 'ok' }]] : when(has(s, clockPrice(s)), 'yes', { t: 'clock', act: 'yes' })];
     // Weltrichter: verlässliche Zeugen hören, kein Umschlag

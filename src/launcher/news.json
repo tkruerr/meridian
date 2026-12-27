@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-auktionssaal",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Im Auktionssaal: Zum Ersten, zum Zweiten …",
+      "en": "In the auction hall: going once, going twice …"
+    },
+    "text": {
+      "de": "Bei Versteigerungen sitzt du jetzt mit im Saal. Drei Länder heben ihre Schilder, wer schwitzt, ist bald pleite, und der Hammer wartet nicht.",
+      "en": "At auctions you now sit in the hall yourself. Three countries raise their paddles, whoever sweats is nearly broke, and the hammer does not wait."
+    }
+  },
+  {
     "id": "2026-12-27-weltspiele-selbst",
     "date": "2026-12-27",
     "image": "city",
@@ -1921,6 +1934,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-maklerin",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Lotte Häusle verkauft Länder. Feilschst du mit?",
+      "en": "Lotte Homely sells countries. Will you haggle?"
+    },
+    "text": {
+      "de": "Maklerin Lotte Häusle hat Grenzland deiner Nachbarn im Angebot, golden markiert auf der Karte. Biete frech oder fair, trink Tee mit dem Verkäufer oder steh einfach auf und geh. Aber Vorsicht: Seine Geduld ist kurz! Was du kaufst, gehört sofort dir, ganz ohne Krieg.",
+      "en": "Estate agent Lotte Homely has border land of your neighbours for sale, marked in gold on the map. Make a cheeky or a fair offer, have tea with the seller or simply stand up and leave. But careful: his patience is short! What you buy is yours at once, without any war."
     }
   },
   {
