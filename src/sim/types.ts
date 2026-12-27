@@ -305,6 +305,8 @@ export type BaronAct = 'guess' | 'wait' | 'ok';
 export type JudgeAct = 'hear' | 'a' | 'b' | 'split' | 'take' | 'ok';
 export type JudgeVoice = 'prof' | 'child' | 'nun' | 'post' | 'cook' | 'sailor' | 'kinA' | 'kinB';
 /** Emils Ideenkarten im Frieden (ideas.ts), vier je Farbe */
+/** Was Grummel fehlen kann (grum.ts) */
+export type GrumNeed = 'brush' | 'cake' | 'scarf' | 'song';
 /** Die Tipprunde (oracle.ts): Fragen zum Weltgeschehen. a und b Länder, cell Hauptstadt, n Platz oder Zähler, tips von Mara, Emil und Otto, me eigener Tipp, got Ergebnis, off geplatzt. */
 export type OracleKind = 'war' | 'city' | 'rich' | 'news' | 'climb';
 export type OracleTip = 'a' | 'b' | 'peace' | 'yes' | 'no';
@@ -661,6 +663,7 @@ export type GameEvent =
   | { type: 'clock'; how: 'meet' | 'gear' | 'ready' | 'jump' | 'true' | 'other' }
   | { type: 'baron'; how: 'plan' | 'clue' | 'foil' | 'hit' | 'hat'; c: number }
   | { type: 'judge'; how: 'case' | 'right' | 'wrong' | 'split' | 'caught'; c: number; on: number }
+  | { type: 'grum'; how: 'wake' | 'sit' | 'right' | 'wrong' | 'pal' | 'win' | 'gone'; c?: number }
   | { type: 'oracle'; how: 'ask' | 'right' | 'wrong' | 'end' | 'cup' | 'hat'; n?: number; who?: 'mara' | 'emil' | 'otto' }
   | { type: 'gears'; how: 'ask' | 'theirs' | 'set' | 'on' | 'off'; id?: GearId; c?: number }
   | { type: 'idea'; how: 'start' | 'draw' | 'play' | 'pay' | 'gift' | 'mix'; id?: IdeaId; n?: number; run?: number; c?: number }
@@ -1059,6 +1062,8 @@ export interface GameState {
   baron?: { n: number; next: number; wins: number; at?: number; slow?: number; card?: 'plan' | 'end' | 'hat'; until?: number; id?: number; bits?: number[]; known?: number; cand?: number[]; foe?: number; look?: number; pick?: number; out?: 'fast' | 'right' | 'hit' };
   /** Weltrichter (judge.ts): wise kluge Urteile, a und b die Streitenden, truth wer recht hat, heard gehörte Zeugen, bribe wer einen Umschlag schickt, verdict 0, 1 oder 2 für halbe-halbe. */
   judge?: { n: number; next: number; wise: number; card?: 'case' | 'end'; until?: number; topic?: number; a?: number; b?: number; truth?: 0 | 1; voices?: JudgeVoice[]; heard?: number[]; bribe?: 0 | 1; paid?: boolean; verdict?: 0 | 1 | 2; out?: 'right' | 'wrong' | 'split'; caught?: boolean };
+  /** Grummel, der laufende Berg (grum.ts): cell wo er steht, to Stadt, zu der er stapft, seen besuchte Städte, mad Wut 0…100, want was ihm fehlt, hint welcher Hinweis, off zuletzt falsch geraten, kind und hard was Trost und Heer geschafft haben, step nächster Schritt, rest sitzt bis, act ab wann der Spieler wieder etwas tun kann, until geht wieder schlafen, pal liegt als Freund vor der Tür bis. */
+  grum?: { n: number; next: number; cell?: number; to?: number; seen?: number[]; mad?: number; want?: GrumNeed; hint?: number; off?: GrumNeed; army?: true /* Das Heer hat den Befehl, ihn zurückzuschieben */; kind?: number; hard?: number; step?: number; rest?: number; act?: number; open?: number; until?: number; lured?: number; card?: 'wake' | 'ask'; pal?: number };
   /** Tipprunde (oracle.ts): n Fragen überhaupt, asked in dieser Runde, pts Punkte von Spieler, Mara, Emil, Otto, joker schon gesetzt, end Frist der Siegerehrung, cups gewonnene Pokale. */
   oracle?: { n: number; next: number; season: number; asked: number; q: OracleQ[]; pts: number[]; joker?: true; end?: number; cups?: number };
   /** Weltmaschine (gears.ts): n Durchgänge, next ab wann die nächste Frage kommt, ask offene Wahl (der erste Hebel fällt von selbst), cur gewählte Regel mit Laufzeit, past die letzten Regeln. */
