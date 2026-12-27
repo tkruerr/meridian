@@ -159,3 +159,10 @@ test('Eine lange ungelesene Karte macht einer dringenden Platz und wartet dann a
 test('Erst wenn lange niemand mehr hinschaut, macht eine Auswahl den Karten Platz', () => {
   expect([lookedAway(AWAY_MS - 1, 500), lookedAway(AWAY_MS * 9, AWAY_DAYS - 1), lookedAway(AWAY_MS, AWAY_DAYS)]).toEqual([false, false, true]);
 });
+
+test('Dringendes liegt vor Heiterem, aufgeschlagen wie wartend', () => {
+  const card = (id: string, urgent = false, fits = true) => ({ id, fits, urgent, html: () => '' }), d = new Deck();
+  const r = d.deal([card('kuchen'), card('gipfel', true), card('hund'), card('frieden', true)], 0);
+  expect([r.open?.id, r.waiting.map((c) => c.id)]).toEqual(['gipfel', ['frieden', 'kuchen', 'hund']]);
+  expect(new Deck().deal([card('kuchen', false, false), card('frieden', true, false)], 0).waiting.map((c) => c.id)).toEqual(['frieden', 'kuchen']);
+});
