@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-rat-am-limonadenstand",
+    "date": "2026-12-27",
+    "image": "sea",
+    "title": {
+      "de": "Emil hilft am Limonadenstand",
+      "en": "Emil helps at the lemonade stand"
+    },
+    "text": {
+      "de": "Kommst du beim Umgießen nicht weiter, zeigt dir Emil den nächsten Zug oder sagt dir, wenn es so nicht mehr aufgeht. Außerdem triffst du deine Berater jetzt drei Monate lang immer an einem anderen Ort.",
+      "en": "If you get stuck pouring, Emil suggests the next move or tells you when it can no longer work out. Your advisers also meet you somewhere different every time for three months."
+    }
+  },
+  {
     "id": "2026-12-27-untertitel-lesbar",
     "date": "2026-12-27",
     "image": "drop",

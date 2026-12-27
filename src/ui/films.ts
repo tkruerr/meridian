@@ -89,7 +89,7 @@ import { EGG_H, EGG_MISS, EGG_N, EGG_STAB, EGG_W, eggGrade, eggLeft, eggMiss, eg
 import { eggSpot, type EggShot } from './egg';
 import { GOURD_N, GOURD_STAB, GOURD_TRIES, gourdGrade, gourdHeavy, gourdOpen, gourdTop } from '../sim/gourd';
 import { gourdSpot, type GourdShot } from './gourd';
-import { SODA_FILL, SODA_GLASS, SODA_STAB, sodaDone, sodaFlow, sodaGrade, sodaNow, sodaOpen, sodaStart } from '../sim/soda';
+import { SODA_FILL, SODA_GLASS, SODA_STAB, sodaDone, sodaFlow, sodaGrade, sodaNow, sodaOpen, sodaStart, sodaTip } from '../sim/soda';
 import { sodaSpot, type SodaShot } from './soda';
 import { CARGO_BEST, CARGO_ROUNDS, CARGO_STAB, cargoOpen, cargoScore, cargoSwap, cargoTilt } from '../sim/cargo';
 import { cargoSpot, type CargoShot } from './cargo';
@@ -798,7 +798,9 @@ function grand(s: GameState, id: string, foe = -1): Shot { return { k: 'question
 /** Nachrichtenbild aus posterart.ts */
 function poster(s: GameState, kind: string): Shot { return { k: 'question', what: 'one', id: 'poster:' + kind, own: land(s, s.player) }; }
 /** Wo dich ein Berater abpasst: zehn Orte je Stimme, wechselnd nach Anlass und Tag. */
-const placeOf = (o: Studio, voice: string, about: string): string => t(`fq_at_${voice}${1 + ((hashName(about) + Math.floor(o.s().day)) % 10)}`, { date: o.date() });
+/** Alle paar Tage ein anderer Ort, zehn hintereinander ohne Wiederholung: Zufall brächte dreimal dieselbe Tiefgarage. */
+export const placeKey = (voice: string, day: number, seed = 0): string => `fq_at_${voice}${1 + ((hashName(voice) + (seed >>> 0) + Math.floor(day / 9) * 3) % 10)}`;
+const placeOf = (o: Studio, voice: string): string => t(placeKey(voice, o.s().day, o.s().relSeed), { date: o.date() });
 
 /** Liest eine Entscheidungskarte und spielt sie als Szene: Bild, Bericht, dieselben Knöpfe, dann die Antwort. Ohne Bild oder Knöpfe null. */
 export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara', pic?: Shot, after?: (cmd: Command) => Beat | null, wallOf?: (cmds: Command[]) => Shot): Film | null {
@@ -806,7 +808,7 @@ export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara
   const list = [...box.querySelectorAll<HTMLButtonElement>('button[data-cmd]')].slice(0, 5);
   if ((!art && !pic) || !text || list.length < 2) return null;
   const drawn = img?.dataset.pic, side = o.s().countries.findIndex((c) => c.tag === img?.dataset.foe); // die Karte zeigt schon eine Zeichnung: dieselbe im Film
-  const shot: Shot = drawn ? { k: 'question', what: 'one', id: drawn, own: land(o.s(), o.s().player), foe: side >= 0 ? land(o.s(), side) : undefined } : pic ?? { k: 'topic', kind: art! }, chap = placeOf(o, voice, art ?? title), who: Beat['who'] = { name: voice[0].toUpperCase() + voice.slice(1), sub: t('fq_' + voice), face: castHtml(voice, 'big') };
+  const shot: Shot = drawn ? { k: 'question', what: 'one', id: drawn, own: land(o.s(), o.s().player), foe: side >= 0 ? land(o.s(), side) : undefined } : pic ?? { k: 'topic', kind: art! }, chap = placeOf(o, voice), who: Beat['who'] = { name: voice[0].toUpperCase() + voice.slice(1), sub: t('fq_' + voice), face: castHtml(voice, 'big') };
   const wall = wallOf?.(list.filter((b) => !b.classList.contains('link')).map((b) => JSON.parse(b.dataset.cmd!) as Command)); // je Antwort ein Bild
   let then: UpshotShot | null = null; // was die Wahl im Land bewegt, als Bild
   return reel((function* (): Script {
@@ -872,7 +874,7 @@ export function cabinetRow(d: Dilemma, story: boolean): { rival: Voice; side: Vo
 export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), d = s.dilemma; if (!d) return;
   const g = dilemmaGain(s, d), v = { c: d.other >= 0 ? o.name(d.other) : '', gold: o.fmt(g.gold), men: o.fmt(g.men), cost: o.fmt(dilemmaCost(s, d)) }, voice = dilemmaVoice(d), story = storyDef(d.kind);
-  const lands = { own: land(s, s.player), other: d.other >= 0 ? land(s, d.other) : undefined }, shot: Shot = { k: 'question', what: 'one', id: 'case:' + d.kind, own: lands.own, foe: lands.other }, chap = story ? `${t(story.start ? 'storyNew' : 'storyGoesOn')}, ${o.date()}` : placeOf(o, voice, d.kind);
+  const lands = { own: land(s, s.player), other: d.other >= 0 ? land(s, d.other) : undefined }, shot: Shot = { k: 'question', what: 'one', id: 'case:' + d.kind, own: lands.own, foe: lands.other }, chap = story ? `${t(story.start ? 'storyNew' : 'storyGoesOn')}, ${o.date()}` : placeOf(o, voice);
   const head = (id: Voice): NonNullable<Beat['who']> => ({ name: big(id), sub: t('fq_' + id), face: castHtml(id, 'big') }), who = head(voice), row = cabinetRow(d, !!story);
   const advice = (i: number): string => t(`dl${i}_${d.kind}`, v).split(': ')[0];
   const fx = (i: number, more = true) => { const e = dilemmaEffects(d, i); return e ? [effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, o.fmt), more && hasSequel(d.kind, i) ? t('storyMore') : ''].filter(Boolean).join(', ') : ''; };
@@ -2953,7 +2955,9 @@ export const sodaFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   let pour = false, text = t('ls_ask');
   while (on()) {
     const l = sodaNow(x.seed, x.log), can = (i: number) => !(l[i].length === SODA_FILL && l[i].every((q) => q === l[i][0])) && all.some((j) => sodaFlow(l, i, j)), stuck = !all.some(can), part = `${chap}, ${t(x.log.length === 1 ? 'ls_move1' : 'ls_move', { n: x.log.length, b: best })}`, back: Pick[] = x.log.length ? [{ icon: 'RefreshCw', cls: 'quiet', label: t('ls_new'), sub: t('ls_new_s'), go: () => { o.run({ t: 'soda', a: -2 }); pour = false; text = t('ls_ask'); } }] : []; let a = -1, b = -1;
-    yield { shot: shot('bar', { ask: true, pour }), chap: part, text: stuck ? t('ls_stuck') : text, sound: pour ? 'move' : undefined, hint: x.log.length ? undefined : { face: castHtml('emil'), text: t('ls_tip') }, picks: [...all.filter(can).map((i): Pick => ({ icon: '', bare: true, spot: sodaSpot(i), label: t('ls_glass', { n: i + 1 }), go: () => { a = i; } })), ...(stuck ? [{ icon: 'Users', label: t('ls_help'), go: () => o.run({ t: 'soda', a: -3 }) }] : []), ...back] };
+    // Wer länger braucht als nötig, bekommt einen Rat: den nächsten Zug, oder dass es von hier aus nicht mehr geht
+    const rat = !stuck && x.log.length >= best ? sodaTip(l) : undefined, tip = !x.log.length ? t('ls_tip') : rat ? t('ls_rat', { a: t('ls_n' + (rat[0] + 1)), b: t('ls_n' + (rat[1] + 1)) }) : rat === null ? t('ls_dead') : '';
+    yield { shot: shot('bar', { ask: true, pour }), chap: part, text: stuck ? t('ls_stuck') : text, sound: pour ? 'move' : undefined, hint: tip ? { face: castHtml('emil'), text: tip } : undefined, picks: [...all.filter(can).map((i): Pick => ({ icon: '', bare: true, spot: sodaSpot(i), label: t('ls_glass', { n: i + 1 }), go: () => { a = i; } })), ...(stuck ? [{ icon: 'Users', label: t('ls_help'), go: () => o.run({ t: 'soda', a: -3 }) }] : []), ...back] };
     if (!on()) break; if (a < 0) continue;
     yield { shot: shot('bar', { ask: true, pick: a }), chap: part, text: t('ls_to' + (x.log.length ? 1 + (x.log.length % 4) : '')), sound: 'select', picks: [...all.filter((i) => sodaFlow(l, a, i)), a].map((i): Pick => ({ icon: '', bare: true, spot: sodaSpot(i), label: t(i === a ? 'ls_put' : 'ls_glass', { n: i + 1 }), go: () => { b = i; } })) };
     if (b < 0 || !on()) return; pour = false; if (b === a) { text = t('ls_ask'); continue; }

@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, loadGame, openSoda, saveGame, SODA_DAYS, SODA_LOW, SODA_STAB, sodaBest, sodaDone, sodaFlow, sodaGrade, sodaNow, sodaPour, sodaStart, sodaStep, type SodaGlasses } from '../src/sim';
+import { applyCommand, createGame, loadGame, openSoda, saveGame, SODA_DAYS, SODA_LOW, SODA_STAB, sodaBest, sodaDone, sodaFlow, sodaGrade, sodaNow, sodaPour, sodaStart, sodaTip, sodaStep, type SodaGlasses } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
 
 const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
@@ -26,4 +26,13 @@ it('Kommt einmal im Sommer, nur im Frieden', () => {
   const at = (d: string): boolean => { s.day = Math.round((Date.parse(d) - Date.parse(s.startDate)) / 864e5); delete s.soda; delete s.asked; s.events.length = 0; sodaStep(s); return !!s.soda; };
   delete s.sodaNext; delete s.relSeed; expect(at('2026-04-05')).toBe(false); expect(at('2026-06-20')).toBe(true); s.day += SODA_DAYS + 1; sodaStep(s); expect(s.soda).toBeUndefined(); expect(at('2026-08-20')).toBe(false); expect(at('2027-07-01')).toBe(true);
   delete s.sodaNext; declareWar(s, p, s.countries.findIndex((c) => c.tag === 'POL')); expect(at('2027-07-01')).toBe(false);
+});
+
+it('Emils Rat führt auf dem kürzesten Weg ans Ziel, und von einer Sackgasse aus gibt es keinen', () => {
+  for (const seed of [1, 42, 977, 5512]) {
+    const { start, best } = sodaStart(seed); let l = start, n = 0;
+    while (!sodaDone(l) && n < 40) { const [a, b] = sodaTip(l)!; l = sodaPour(l, a, b); n++; }
+    expect(n).toBe(best);
+  }
+  expect(sodaTip([[0, 1, 0], [1, 0, 1], [2, 3, 2], [3, 2, 3]])).toBeNull();
 });
