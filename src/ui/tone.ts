@@ -18,7 +18,9 @@ export function tone(v: string): string {
   const had = seen.get(v); if (had) return had; const q = parse(v); if (!q) return v;
   let [h, s, l] = hsl(q[0], q[1], q[2]);
   if (h > 70 && h < 165 && s > 0.12) { h += (158 - h) * 0.35; s *= 0.52; l *= l > 0.3 ? 0.62 : 0.8; } // Wiesen werden zu dunklem Tannengrün
-  else if (h > 180 && h < 250 && l > 0.45) { s *= 0.55; l *= 0.72; } else { s *= 0.76; l *= l > 0.86 ? 0.93 : l > 0.4 ? 0.82 : 0.9; }
+  else if (h > 180 && h < 250 && l > 0.45) { s *= 0.55; l *= 0.72; }
+  else if (h > 14 && h < 34 && s > 0.3 && l > 0.32 && l < 0.86) { s *= 0.86; l *= 0.93; } // Haut und Holz
+  else { s *= 0.76; l *= l > 0.86 ? 0.93 : l > 0.4 ? 0.82 : 0.9; }
   let c = rgb(h, s, l); c = l < 0.42 ? mix(c, NAVY, 0.34 * (1 - l / 0.42) + 0.08) : mix(c, AMBER, 0.14);
   const a = q[3], out = a < 1 ? `rgba(${c.map(Math.round).join()},${a})` : `rgb(${c.map(Math.round).join()})`; if (seen.size > 6000) seen.clear(); seen.set(v, out); return out;
 }
