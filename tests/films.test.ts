@@ -10,6 +10,7 @@ import { campaignFilm, chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bri
 import { ASKS, FOE_ACTS, HECKLE_IDS, MOTTOS, OMENS, OWN_ACTS, SLIP_ACTS, SPEECH_TONES, TONES } from '../src/sim';
 import { PET_IDS } from '../src/sim/pet';
 import { HELLOS as HELLO_IDS, SLIPS as SLIP_IDS } from '../src/sim/summit';
+import { SHADOW_ART } from '../src/ui/shadowart';
 import { SLIP_ART } from '../src/ui/slipart';
 import { PET_ART } from '../src/ui/petart';
 import { NIGHT_ART } from '../src/ui/nightart';
@@ -352,4 +353,8 @@ it('Palasttier: für jede Antwort gibt es ein Bild', () => {
 it('Gipfel: für jede Panne und jeden Empfang gibt es je Reaktion ein Bild', () => {
   const want = [...SLIP_IDS.map((x) => 'slip:' + x), ...HELLO_IDS.map((x) => 'hello:' + x)].flatMap((x) => SLIP_ACTS.map((a) => `${x}_${a}`)).concat(TONES.map((x) => 'talk:' + x), ASKS.map((x) => 'ask:' + x), ['raise', 'last', 'deal', 'scout', 'yield'].map((x) => 'dare:' + x));
   expect(Object.keys(SLIP_ART).sort()).toEqual(want.sort());
+});
+
+it('Diebin und Agent: für jede Antwort gibt es ein Bild', () => {
+  expect(Object.keys(SHADOW_ART).sort()).toEqual([...['hunt', 'no', 'jail', 'hire', 'pay', 'bye'].map((x) => 'mimi:' + x), ...['safe', 'stay', 'deep'].map((x) => 'agent:' + x)].sort());
 });

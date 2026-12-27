@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-keks-fuer-waldi",
+    "date": "2026-12-27",
+    "image": "moon",
+    "title": {
+      "de": "Ein Keks für Waldi",
+      "en": "A biscuit for Waldi"
+    },
+    "text": {
+      "de": "Ob du Mimi Mitternacht laufen lässt, sie einstellst oder die Belohnung kassierst: Alle Möglichkeiten hängen jetzt als Bilder an der Wand. Auch dein Agent zeigt dir vorher, was es heißt, tiefer in den Tresorraum zu gehen.",
+      "en": "Whether you let Mimi Midnight go, hire her or collect the reward: all options now hang on the wall as pictures. Your agent, too, shows you beforehand what it means to go deeper into the vault."
+    }
+  },
+  {
     "id": "2026-12-27-weisse-fahne",
     "date": "2026-12-27",
     "image": "duel",
