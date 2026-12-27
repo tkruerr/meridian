@@ -104,9 +104,12 @@ import { isPage, PAGE_WIN, type PageId } from './ui/pages';
 import { coachDrift, coachHtml, coachNext, coachSkip, COACH_ROOM, COACH_STEPS } from './ui/coach';
 import { HELP, helpHtml, helpIndex, helpList, hideWinInfo, linkTerms, WIN_TOPIC, type HelpCtx, cardTopic } from './ui/help';
 import { bestStars, challengeList, challengeName, challengeText, daySub, keepStars, starsHtml } from './ui/challenge';
-import { Fish, CookingPot, Drama, PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Hourglass, Snowflake, Flame, createElement, ArrowLeft, ArrowUp, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark } from 'lucide';
+import { Fish, CookingPot, Drama, PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Hourglass, Snowflake, Flame, createElement, ArrowLeft, ArrowUp, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark, Image as Picture, Share2 } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { mapThumb } from './ui/mapthumb';
+import { dimmed, GOLD_LAND, paintWorld, smooth2x } from './ui/worldpaint';
+import { drawPoster, moments } from './ui/poster';
+import { canSharePicture, savePicture, sharePicture } from './save/file';
 import { BURN_DAYS } from './render/ruins';
 import { MapView, MAP_MODES, setMapUi, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, heatOf, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { DEAL_MANY, groupDeals } from './ui/deals';
@@ -291,7 +294,7 @@ import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
 const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
-const ICONS = { Fish, CookingPot, Drama, PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Snowflake, Hourglass, Flame, ArrowLeft, ArrowUp, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark };
+const ICONS = { Fish, CookingPot, Drama, PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Snowflake, Hourglass, Flame, ArrowLeft, ArrowUp, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark, Picture, Share2 };
 const iconCache = new Map<string, string>(); // die Fenster zeigen viele Symbole, jedes nur einmal bauen
 const GOALS: VictoryGoalType[] = ['endless', 'domination', 'continent', 'prosperity', 'survival', 'timeLimit', 'space', 'wonders'];
 const GOAL_YEARS = [10, 25, 50, 100];
@@ -424,6 +427,8 @@ const firstGame = (() => { try { return localStorage.getItem('meridian.intro') !
 let aggression = firstGame ? 0 : 1;
 let skill = firstGame ? 0 : 1; // Können der Bots: Einsteiger / normal / Meister
 let rankOpen = false;
+let poster: { url: string; blob: Blob; file: string; msg: string } | null = null; // Erinnerungsbild, liegt über allen Fenstern
+let posterBusy = false;
 let projOpen = false;
 let armyListOpen = false; // Liste der eigenen Armeen im Übersichtspanel aufgeklappt // Liste der Großprojekte im eigenen Panel aufgeklappt
 // „Erste Schritte“ erscheint im ersten Spiel, bis man es wegklickt
@@ -1439,6 +1444,7 @@ function bindInput() {
     else if (digit) { e.preventDefault(); if (!gameOver && started) act('speed', Number(digit)); }
     else if (e.key === 'Escape') {
       // Erst Fenster und Armeen abwählen, beim nächsten Esc auch das Land (zurück zur Übersicht)
+      if (poster) { closePoster(); render(); return; }
       if (aim) { setAim(''); render(); return; }
       if (helpOpen) { closeHelp(); render(); return; }
       if (!started) { if (soundOpen || savesOpen || newsOpen || chalOpen || sagaPickOpen) { soundOpen = savesOpen = newsOpen = chalOpen = sagaPickOpen = false; renderSound(); } else if (view.selectedCountry >= 0) { view.selectedCountry = -1; view.invalidate(); } else if (!titleOpen) titleOpen = true; render(); return; }
@@ -2067,6 +2073,10 @@ function act(a: string, v: number) {
     case 'diplo': view.mode = view.mode === 'diplomacy' ? 'political' : 'diplomacy'; break;
     case 'cup': case 'keep': resultOpen = false; finaleEnd = ''; break;
     case 'replay': toggleReplay(); break;
+    case 'poster': void openPoster(); return;
+    case 'posterOff': closePoster(); break;
+    case 'posterSave': if (poster) { const p = poster; void savePicture(p.blob, p.file).then((ok) => { p.msg = ok ? t('posterSaved') : ''; }, () => { p.msg = t('posterFail'); }).then(render); } return;
+    case 'posterShare': if (poster) void sharePicture(poster.blob, poster.file).catch(() => { /* abgebrochen */ }); return;
     case 'ally': applyCommand(s, p, { t: 'proposeAlliance', target: v }); dropOffers(v, ['alliance']); view.invalidate(); break;
     case 'allyNo': dropOffers(v, ['alliance']); break;
     case 'unally': applyCommand(s, p, { t: 'breakAlliance', target: v }); view.invalidate(); break;
@@ -2477,6 +2487,7 @@ function render() {
   }
   if (savesOpen) parts.push(savesPanel());
   if (helpOpen) parts.push(helpHtml(helpCtx()));
+  if (poster) parts.push(posterPanel());
   mount(ui, parts);
   // Ein anderes Fenster, Land eine andere Auswahl oder ein Land nach Kriegserklärung und Frieden beginnt oben; sonst bleibt die Stelle erhalten
   const at: Record<string, string> = { '.winbody': `${win}:${pageOf[win as keyof typeof pageOf] ?? ''}`, '.side': `${view.selectedCountry}:${selected.size > 0}:${s.player >= 0 && view.selectedCountry >= 0 && atWar(s, s.player, view.selectedCountry)}` };
@@ -3605,8 +3616,8 @@ function historyChart(): string {
   return `<div class="hist"><h3>${esc(t('history', { from: fdate(h[0]) }))}</h3>${rows}</div>`;
 }
 
-/** Bilanz für das Ergebnisfenster: Platz, Fläche gegenüber dem Start, Vasallen, Spieldauer. */
-function resultStats(): string {
+/** Bilanz des Reiches: Platz, Fläche gegenüber dem Start, Vasallen, Spieldauer. */
+function realmStats(): [value: string, label: string][] {
   const p = s.player;
   let start = 0;
   for (let k = 0; k < s.landCells.length; k++) if (s.core[s.landCells[k]] === p) start++;
@@ -3615,11 +3626,30 @@ function resultStats(): string {
   const rank = ranking(s).findIndex((r) => r.id === p) + 1;
   const vassals = s.countries.filter((c) => c.alive && c.overlord === p).length;
   const years = (s.day / 365).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 1 });
-  return `<dl class="stats">
-    <div><dt>${esc(t('resRank'))}</dt><dd>${rank}.</dd></div>
-    <div><dt>${esc(t('resLand'))}</dt><dd>${pct > 0 ? '+' : pct ? '−' : '±'}${Math.abs(pct)}${percent()}</dd></div>
-    <div><dt>${esc(t('vassals'))}</dt><dd>${vassals}</dd></div>
-    <div><dt>${esc(t('resYears'))}</dt><dd>${years}</dd></div></dl>`;
+  return [[rank ? `${rank}.` : '–', t('resRank')], [`${pct > 0 ? '+' : pct ? '−' : '±'}${Math.abs(pct)}${percent()}`, t('resLand')], [String(vassals), t('vassals')], [years, t('resYears')]];
+}
+function resultStats(): string {
+  return `<dl class="stats">${realmStats().map(([v, l]) => `<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+}
+
+/** Erinnerungsbild malen und zeigen: Karte, Flagge, Bilanz und die wichtigsten Ereignisse. */
+async function openPoster(): Promise<void> {
+  if (posterBusy || s.player < 0) return;
+  posterBusy = true;
+  try {
+    const n = name(s.player), blob = await drawPoster(s, {
+      name: n, span: t('posterSpan', { from: fdate(0), to: fdate() }), heading: t('posterMoments'), stats: realmStats(),
+      moments: moments(s.chronicle ?? []).map((l) => ({ date: fdate(l.day), text: logText(l), cls: l.cls })),
+    });
+    closePoster();
+    poster = { url: URL.createObjectURL(blob), blob, file: `Meridian ${n} ${fdate()}`.replace(/ß/g, 'ss').normalize('NFD').replace(/[^A-Za-z0-9\- .]+/g, '').trim().replace(/\s+/g, '-') + '.jpg', msg: '' };
+  } catch (e) { console.error(e); const d = document.getElementById('replayDate'); if (d) d.textContent = t('posterFail'); return; } finally { posterBusy = false; }
+  render();
+}
+function closePoster(): void { if (poster) URL.revokeObjectURL(poster.url); poster = null; }
+function posterPanel(): string {
+  return `<div class="posterbox" role="dialog" aria-label="${esc(t('poster'))}"><figure><img src="${poster!.url}" alt="${esc(t('poster'))}"></figure>
+    <div class="row"><button data-a="posterSave" aria-pressed="true">${icon('Download')}${esc(t('posterSave'))}</button>${canSharePicture(poster!.blob, poster!.file) ? `<button data-a="posterShare">${icon('Share2')}${esc(t('posterShare'))}</button>` : ''}<button data-a="posterOff">${icon('X')}${esc(t('close'))}</button></div>${poster!.msg ? `<p class="hint" role="status">${esc(poster!.msg)}</p>` : ''}</div>`;
 }
 
 function finalePanel(path: FinalePath): string {
@@ -3649,20 +3679,7 @@ function replayFrames(): ReplayFrame[] {
 function replayBox(): string {
   if (!s.replay?.length) return '';
   return `<div class="replay"><h3>${esc(t('replay'))}</h3><canvas id="replay" width="720" height="360" aria-label="${esc(t('replay'))}"></canvas>
-    <div class="row"><button data-a="replay">${icon(replayTimer ? 'Pause' : 'Play')}${esc(t(replayTimer ? 'replayStop' : 'replayPlay'))}</button><span id="replayDate" class="hint"></span></div></div>`;
-}
-/** Verdoppelt ein Raster und rundet schräge Kanten ab (Scale2x), ohne Farben zu mischen. */
-function smooth2x(src: Uint16Array, w: number, h: number): Uint16Array {
-  const out = new Uint16Array(w * h * 4);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const k = y * w + x, e = src[k], b = y ? src[k - w] : e, d = x ? src[k - 1] : e, f = x < w - 1 ? src[k + 1] : e, v = y < h - 1 ? src[k + w] : e;
-    const q = y * 4 * w + x * 2, round = b !== v && d !== f;
-    out[q] = round && d === b ? d : e;
-    out[q + 1] = round && b === f ? f : e;
-    out[q + 2 * w] = round && d === v ? d : e;
-    out[q + 2 * w + 1] = round && v === f ? f : e;
-  }
-  return out;
+    <div class="row"><button data-a="replay">${icon(replayTimer ? 'Pause' : 'Play')}${esc(t(replayTimer ? 'replayStop' : 'replayPlay'))}</button><span id="replayDate" class="hint"></span>${s.player >= 0 ? `<button data-a="poster" title="${esc(t('posterHint'))}">${icon('Picture')}${esc(t('poster'))}</button>` : ''}</div></div>`;
 }
 function drawReplay(): void {
   const cv = document.getElementById('replay') as HTMLCanvasElement | null;
@@ -3674,23 +3691,8 @@ function drawReplay(): void {
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const ctx = cv.getContext('2d');
   if (!ctx) return;
-  const img = ctx.createImageData(w, h), px = img.data;
-  const p = s.player;
-  for (let k = 0, o = 0; k < codes.length; k++, o += 4) {
-    const code = codes[k], x = k % w;
-    const right = x < w - 1 ? codes[k + 1] : code, down = k + w < codes.length ? codes[k + w] : code;
-    const mine = p >= 0 && code - 2 === p;
-    let r = 15, g = 34, b = 54, m = 1; // Meer
-    if (code === 1) { r = 112; g = 120; b = 128; }
-    else if (code >= 2) {
-      const c = s.countries[code - 2]?.color ?? [90, 90, 90];
-      if (mine) { r = 236; g = 196; b = 84; } // das eigene Land in Gold, alle anderen gedämpft
-      else { r = c[0] * 0.66; g = c[1] * 0.66; b = c[2] * 0.66; }
-    }
-    if (right !== code || down !== code) m = code && right && down ? 0.55 : code ? 1.25 : 1.9; // Grenze dunkel, Küste hell
-    else if (!code && (x === w >> 1 || k % (w * 60) < w || x % 60 === 0)) m = 1.3; // Gradnetz
-    px[o] = r * m; px[o + 1] = g * m; px[o + 2] = b * m; px[o + 3] = 255;
-  }
+  const img = ctx.createImageData(w, h);
+  paintWorld(codes, w, img.data, (id) => (id === s.player ? GOLD_LAND : dimmed(s.countries[id]?.color ?? [90, 90, 90])));
   ctx.putImageData(img, 0, 0);
   const d = document.getElementById('replayDate');
   if (d) d.textContent = fdate(f.day);

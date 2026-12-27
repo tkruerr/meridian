@@ -22,15 +22,31 @@ export async function exportSlot(store: SaveStore, id: string): Promise<void> {
     await invoke<boolean>('export_save', { fileName: fileNameFor(readHeader(bytes)), data: Array.from(bytes) });
     return;
   }
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/octet-stream' }));
+  download(new Blob([bytes as BlobPart], { type: 'application/octet-stream' }), fileNameFor(readHeader(bytes)));
+}
+function download(blob: Blob, name: string): void {
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = fileNameFor(readHeader(bytes));
+  a.download = name;
   document.body.append(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/** Speichert ein Bild: im Browser als Download, in der Windows-App über "Speichern unter" (Befehl export_picture). false: abgebrochen. */
+export async function savePicture(blob: Blob, name: string): Promise<boolean> {
+  if (!isDesktopApp()) { download(blob, name); return true; }
+  const { invoke } = await import('@tauri-apps/api/core');
+  return invoke<boolean>('export_picture', { fileName: name, data: Array.from(new Uint8Array(await blob.arrayBuffer())) });
+}
+const shareData = (blob: Blob, name: string): ShareData => ({ files: [new File([blob], name, { type: blob.type })] });
+/** Ob das Gerät ein Bild an andere Apps geben kann (vor allem Handys). */
+export function canSharePicture(blob: Blob, name: string): boolean {
+  return !isDesktopApp() && typeof navigator.canShare === 'function' && navigator.canShare(shareData(blob, name));
+}
+export const sharePicture = (blob: Blob, name: string): Promise<void> => navigator.share(shareData(blob, name));
 
 /**
  * Liest eine Datei (Dateiauswahl oder Drag-and-drop) und legt sie als neuen manuellen Slot ab.
