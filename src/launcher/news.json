@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-weltspiele-selbst",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Weltspiele: Jetzt trittst du selbst an",
+      "en": "World Games: now you compete yourself"
+    },
+    "text": {
+      "de": "Badewannen-Rennen, Käserollen, Treppenlauf, Rückwärts-Radeln, Traktor-Ziehen und Stiefel-Weitwurf gegen vier Länder. Die Spiele kommen jetzt auch früher und öfter.",
+      "en": "Bathtub race, cheese rolling, stair race, backwards cycling, tractor pull and welly throwing against four countries. The Games now also come earlier and more often."
+    }
+  },
+  {
     "id": "2026-12-27-minigolf",
     "date": "2026-12-27",
     "image": "city",

@@ -456,7 +456,7 @@ export type Command =
   | { t: 'warbond'; act: WarbondAct }
   | { t: 'liege'; act: LiegeAct }
   | { t: 'ladder'; act: LadderAct }
-  | { t: 'worldgames'; act: WorldgamesAct }
+  | { t: 'worldgames'; act: WorldgamesAct; got?: number } // got: Medaille beim Selberspielen, 0 bis 3
   | { t: 'fini'; act: FiniJob | 'yes' | 'no' }
   | { t: 'voyage'; act: VoyageAct; at?: number }
   | { t: 'thief'; act: ThiefAct; at?: number }
@@ -764,7 +764,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'thief': return who === s.player && meetThief(s, cmd.act, cmd.at);
     case 'voyage': return who === s.player && meetVoyage(s, cmd.act, cmd.at);
     case 'fini': return who === s.player && meetFini(s, cmd.act);
-    case 'worldgames': return who === s.player && meetWorldgames(s, cmd.act);
+    case 'worldgames': return who === s.player && meetWorldgames(s, cmd.act, cmd.got);
     case 'ladder': return who === s.player && meetLadder(s, cmd.act);
     case 'liege': return who === s.player && meetLiege(s, cmd.act);
     case 'warbond': return who === s.player && meetWarbond(s, cmd.act);

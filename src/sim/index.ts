@@ -166,6 +166,7 @@ export * from './warbond';
 export * from './liege';
 export * from './ladder';
 export * from './worldgames';
+export * from './worldrace';
 export * from './fini';
 export * from './voyage';
 export * from './thief';
