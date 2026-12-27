@@ -18,7 +18,7 @@ export const TURN_MS = 450; // so lange nimmt eine neu aufgeschlagene Karte kein
 
 // Nach einer Entscheidung gehört die Karte der Welt kurz dem Spieler: Neue, nicht dringende Fragen warten so lange als Zeile.
 export const REST_MS = 8000;
-export const REST_DAYS = 14; // bei hohem Tempo zählt dieser Abstand, sonst liefen Fristen ab
+export const REST_DAYS = 24; // bei hohem Tempo zählt dieser Abstand, sonst liefen Fristen ab
 
 // Ein offenes Land oder eine gewählte Armee hält Karten zurück, damit nichts verdeckt wird. Schaut niemand mehr hin
 // (keine Eingabe seit ein paar Sekunden und vielen Spieltagen), macht die Auswahl den wartenden Fragen Platz.
