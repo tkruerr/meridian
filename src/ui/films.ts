@@ -734,7 +734,7 @@ export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
     yield { shot: night, chap, title: t('fj_title', { n: Math.round(y.start / 365) + 1 }), text: t('fj_open'), sound: 'cheer', ms: 5600 };
     yield { shot: globe(s, p, p, true), chap, title: `${t('yr_rank')} ${b.rank}`, text: t(up > 0 ? 'fj_up' : up < 0 ? 'fj_down' : 'fj_same', { n: Math.abs(up), c: o.name(p) }), hint: { face: '', text: `${t('yr_income')} ${pct(b.income, a.income)}, ${t('yr_land')} ${pct(b.cells, a.cells)}, ${t('yr_army')} ${pct(b.army, a.army)}` } };
     const best = photoBeat(o, y.start - 365, 'fj_photo'), told = o.past?.(y.start - 365) ?? [];
-    if (best) yield { ...best, chap }; else if (told.length) yield { shot: poster(s, 'yearend'), chap, text: `${t('fj_past')} ${told.join('. ')}.` };
+    if (best) yield { ...best, chap }; else if (told.length) yield { shot: poster(s, 'yearend'), chap, text: `${t('fj_past')} ${told.map((x) => x.replace(/\.$/, '')).join('. ')}.` };
     const won = KEEP_IDS.filter((id) => (s.keeps?.[id] ?? -1) >= y.start - 365).sort((i, j) => s.keeps![j]! - s.keeps![i]!), names = won.slice(0, 3).map(keepName), last = names.pop();
     if (last) yield { shot: { k: 'vitrine', have: won, color: own.color }, chap, text: t(won.length > 3 ? 'fj_keep3' : names.length ? 'fj_keep2' : 'fj_keep1', { x: names.join(', '), y: last, n: won.length - 3 }) };
   }
@@ -805,6 +805,10 @@ export function inTurn(key: string, n: number, stamp: string | number): string {
   const at = String(stamp), old = spoken.get(key), i = !old ? (typeof stamp === 'number' ? Math.abs(Math.floor(stamp)) : hashName(at)) % n : old.stamp === at ? old.i : (old.i + 1) % n;
   spoken.set(key, { stamp: at, i }); return oneOf(key, n, i);
 }
+/** Der Text eines Knopfs steht im ersten span mit Worten. Davor kann eine Flagge stehen, die selbst ein leeres span ist */
+const wordsOf = (b: Element): Element => [...b.querySelectorAll('span')].find((x) => x.textContent!.trim()) ?? b;
+/** Dasselbe für Sätze, die von 1 an gezählt sind */
+export const inTurn1 = (key: string, n: number, stamp: string | number): string => key + (1 + Number(inTurn(key, n, stamp).slice(key.length) || 0));
 /** Wo dich ein Berater abpasst: alle paar Tage ein anderer von zehn Orten je Stimme, ohne Wiederholung hintereinander, auch bei zwei Treffen in einer Woche. Zufall brächte dreimal dieselbe Tiefgarage. */
 export const placeKey = (voice: string, day: number, seed = 0): string => `fq_at_${voice}${1 + ((hashName(voice) + (seed >>> 0) + Math.floor(day / 9) * 3 + (day % 9 > 4 ? 5 : 0)) % 10)}`;
 const placeOf = (o: Studio, voice: string): string => t(placeKey(voice, o.s().day, o.s().relSeed), { date: o.date() });
@@ -822,14 +826,14 @@ export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara
     yield { shot, chap, who, talk: true, title, text };
     let said: { label: string; sub: string; quiet: boolean; face?: string; fx?: string } | null = null, end: Beat | null = null;
     yield { shot: wall ?? shot, chap, text, ...(wall ? { grip: true, hold: true } : {}), picks: list.map((b, i) => {
-      const small = b.querySelector('small'), fx = [...(small?.querySelectorAll('.fx') ?? [])], sub = (fx.length ? fx.map((n) => n.textContent).join(', ') : small?.textContent ?? '').trim(), span = b.querySelector('span') ?? b, quiet = b.classList.contains('link');
+      const small = b.querySelector('small'), fx = [...(small?.querySelectorAll('.fx') ?? [])], sub = (fx.length ? fx.map((n) => n.textContent).join(', ') : small?.textContent ?? '').trim(), span = wordsOf(b), quiet = b.classList.contains('link');
       const label = [...span.childNodes].filter((n) => n.nodeName !== 'SMALL' && n.nodeName !== 'EM').map((n) => n.textContent).join('').trim() || (b.textContent ?? '').trim();
       return { icon: quiet ? 'Hourglass' : 'ArrowRight', svg: b.querySelector('img, svg')?.outerHTML, cls: quiet ? 'quiet' : '', label, sub, off: b.disabled, spot: wall && !quiet ? wallSpot(i, list.filter((q) => !q.classList.contains('link')).length) : undefined, go: () => { const cmd = JSON.parse(b.dataset.cmd!) as Command, was = pulse(o.s()); end = after?.(cmd) ?? null; const news = o.heard ? o.heard(cmd) : (o.run(cmd), ''); said = { label, sub: news || (sub.includes('%') ? '' : sub), quiet, face: b.querySelector('img.portrait')?.outerHTML, fx: sub }; const q = end ? null : shiftOf(o.s(), was); then = q && { id: q.id, own: land(o.s(), o.s().player), other: q.other >= 0 ? land(o.s(), q.other) : undefined }; } };
     }) };
     const x = said as { label: string; sub: string; quiet: boolean; face?: string; fx?: string } | null;
     if (end) yield { ...(end as Beat), hint: x?.fx ? { face: '', text: x.fx } : undefined };
     else if (x?.face && !x.quiet) { const [n, job] = x.label.split(', '); yield { shot, chap, who: { name: n, sub: job, face: x.face }, talk: true, title: x.label, text: t(`fe_hired${1 + (hashName(n) % 3)}`), hint: x.sub ? { face: '', text: x.sub } : undefined, sound: 'cheer' }; } // die gewählte Person meldet sich selbst
-    else if (x && !x.quiet) yield { shot: then ? { k: 'upshot', ...(then as UpshotShot) } : shot, chap: then ? t('ups_at', { date: o.date() }) : chap, who, talk: true, title: x.label, text: [then ? t(`ups_${(then as UpshotShot).id}${1 + (hashName(title + x.label) % 2)}`) : '', t(`fq_ok_${voice}${1 + (hashName(title + x.label + o.s().day) % 6)}`)].filter(Boolean).join(' '), hint: x.sub ? { face: '', text: x.sub } : undefined };
+    else if (x && !x.quiet) yield { shot: then ? { k: 'upshot', ...(then as UpshotShot) } : shot, chap: then ? t('ups_at', { date: o.date() }) : chap, who, talk: true, title: x.label, text: [then ? t(inTurn1('ups_' + (then as UpshotShot).id, 2, `${o.s().day}|${title}|${x.label}`)) : '', t(inTurn1('fq_ok_' + voice, 9, `${o.s().day}|${title}|${x.label}`))].filter(Boolean).join(' '), hint: x.sub ? { face: '', text: x.sub } : undefined };
   })(), true);
 }
 /** Was aus einer Gelegenheit wird: je Weg ein eigenes Bild und ein Wort des Staatschefs. Vor der Antwort gerufen, danach ist sie weg. */
@@ -886,7 +890,7 @@ export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   const advice = (i: number): string => t(`dl${i}_${d.kind}`, v).split(': ')[0];
   const fx = (i: number, more = true) => { const e = dilemmaEffects(d, i); return e ? [effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, o.fmt), more && hasSequel(d.kind, i) ? t('storyMore') : ''].filter(Boolean).join(', ') : ''; };
   if (fresh) yield { shot, chap, who, talk: true, title: t('dl_' + d.kind, v), text: [t('dlt_' + d.kind, v), row ? t('fq_me', { x: advice(row.side.indexOf(voice)) }) : ''].filter(Boolean).join(' ') };
-  if (fresh && row) yield { shot, chap, who: head(row.rival), talk: true, title: t('fq_row', { x: big(row.rival) }), text: t(`fq_vs_${row.rival}${1 + (hashName(d.kind + 'r') % 3)}`, { x: advice(row.side.indexOf(row.rival)) }), sound: 'move' };
+  if (fresh && row) yield { shot, chap, who: head(row.rival), talk: true, title: t('fq_row', { x: big(row.rival) }), text: t(inTurn1('fq_vs_' + row.rival, 3, `${s.day}|${d.kind}`), { x: advice(row.side.indexOf(row.rival)) }), sound: 'move' };
   if (s.dilemma !== d) return;
   let done = -1; const third = thirdOf(d.kind), effect = [0, 1, 2].map((i) => fx(i, false));
   const pick = (i: number, icon: string, sub: string, cls = ''): Pick => ({ icon, svg: row && i < 2 ? castHtml(row.side[i]) : undefined, cls, label: t(`dl${i}_${d.kind}`, v), sub: row && i < 2 ? [t('fq_for', { x: big(row.side[i]) }), sub].filter(Boolean).join(' ') : sub, off: !canChoose(s, i), go: () => { done = i; o.run({ t: 'dilemma', opt: i }); } });
@@ -896,7 +900,7 @@ export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   if (done < 0) return;
   const how = done as 0 | 1 | 2; // die Wahl gilt schon, hier folgt nur die Antwort
   const mine = (how < 2 && row?.side[how]) || voice, seen = pics[how];
-  yield { shot: seen ? { k: 'upshot', id: seen, ...lands } : shot, chap: seen ? t('ups_at', { date: o.date() }) : chap, who: head(mine), talk: true, title: t(`dl${how}_${d.kind}`, v), text: [seen ? t(`ups_${seen}${1 + (hashName(d.kind + s.day) % 2)}`) : '', t(how === 2 ? 'fq_third' : row ? `fq_won_${mine}${1 + (hashName(d.kind + 'w' + how) % 3)}` : `fq_ok_${voice}${1 + (hashName(d.kind + how + s.day) % 6)}`), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
+  yield { shot: seen ? { k: 'upshot', id: seen, ...lands } : shot, chap: seen ? t('ups_at', { date: o.date() }) : chap, who: head(mine), talk: true, title: t(`dl${how}_${d.kind}`, v), text: [seen ? t(inTurn1('ups_' + seen, 2, `${s.day}|${d.kind}`)) : '', t(how === 2 ? 'fq_third' : row ? inTurn1('fq_won_' + mine, 3, `${s.day}|${d.kind}`) : inTurn1('fq_ok_' + voice, 9, `${s.day}|${d.kind}`)), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
 })(), true);
 
 // ---------- Sprechstunde ----------
@@ -2758,7 +2762,7 @@ const dealFilm = (id: DealId) => (o: Studio, _fresh: boolean): Film => reel((fun
     const acts = [...box.querySelectorAll<HTMLButtonElement>(`button[data-cmd]${d.plays === undefined ? '' : `, button[data-a="film"][data-v="${d.plays}"]`}`)].map((b) => ({ b, cmd: (b.dataset.cmd ? JSON.parse(b.dataset.cmd) : { t: id, act: 1 }) as Command & { act?: string; id?: string; opt?: number } })).map((a) => ({ ...a, act: d.key?.(a.cmd) ?? a.cmd.act ?? (a.cmd.id || (a.cmd.opt !== undefined && a.cmd.opt >= 0 ? `${d.card}_${a.cmd.opt}` : 'none')) }));
     if (last !== d.card) yield { shot: shot({ what: 'one', id: `${id}:${d.card}` }), chap, who: d.who, talk: !!d.who, title: (box.querySelector('.offer > b') ?? box.querySelector('.offer b'))?.textContent ?? '', text: said[0], sound: 'curtain' };
     last = d.card; let act = -1;
-    yield { shot: shot({ what: 'cards', id: `${id}:${d.card}`, ids: acts.map((a) => `${id}:${a.act}`) }), chap, meter: d.meter, grip: true, hold: true, text: [said[1]?.replace(/([^.!?])$/, '$1.'), d.ask].filter(Boolean).join(' '), sound: 'select', picks: acts.map(({ b }, i): Pick => { const small = [...b.querySelectorAll('small')].map((x) => (x.children.length ? [...x.children].map((e) => e.textContent!.trim()).join(', ') : x.textContent!.trim())).filter(Boolean).join(' '), span = b.querySelector('span') ?? b; return { icon: b.querySelector('svg, .portrait') ? '' : (d.icon ?? 'Hourglass'), svg: b.querySelector('svg, .portrait')?.outerHTML, off: b.disabled, label: [...span.childNodes].filter((n) => n.nodeName !== 'SMALL').map((n) => n.textContent).join('').trim(), sub: small, spot: wallSpot(i, acts.length), go: () => { act = i; } }; }) };
+    yield { shot: shot({ what: 'cards', id: `${id}:${d.card}`, ids: acts.map((a) => `${id}:${a.act}`) }), chap, meter: d.meter, grip: true, hold: true, text: [said[1]?.replace(/([^.!?])$/, '$1.'), d.ask].filter(Boolean).join(' '), sound: 'select', picks: acts.map(({ b }, i): Pick => { const small = [...b.querySelectorAll('small')].map((x) => (x.children.length ? [...x.children].map((e) => e.textContent!.trim()).join(', ') : x.textContent!.trim())).filter(Boolean).join(' '), span = wordsOf(b); return { icon: b.querySelector('svg, .portrait') ? '' : (d.icon ?? 'Hourglass'), svg: b.querySelector('svg, .portrait')?.outerHTML, off: b.disabled, label: [...span.childNodes].filter((n) => n.nodeName !== 'SMALL').map((n) => n.textContent).join('').trim(), sub: small, spot: wallSpot(i, acts.length), go: () => { act = i; } }; }) };
     const now = dealNow(o, id); if (act < 0 || now?.on !== d.on || now.card !== d.card) return;
     const a = acts[act], play = d.play?.[a.act]; if (play) { const f = play(); for (let b = f.next(); b; b = f.next()) yield b; if (!d.again || !dealNow(o, id) || dealNow(o, id)!.card === d.card) return; continue; }
     const news = o.heard ? o.heard(a.cmd) : (o.run(a.cmd), ''), end = d.end?.(a.act), key = `${id}:${end?.pic ?? a.act}`;

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { inTurn, oneOf, campaignFilm, chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, cabinetRow, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { inTurn, inTurn1, oneOf, campaignFilm, chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, cabinetRow, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { ASKS, FOE_ACTS, HECKLE_IDS, MOTTOS, OMENS, OWN_ACTS, SLIP_ACTS, SPEECH_TONES, TONES } from '../src/sim';
 import { PET_IDS } from '../src/sim/pet';
 import { HELLOS as HELLO_IDS, SLIPS as SLIP_IDS } from '../src/sim/summit';
@@ -453,4 +453,5 @@ it('Sätze der Reihe nach: erst alle anderen, dann wieder derselbe, und derselbe
     const key = 'reihe_' + stamps[0], got = stamps.map((x) => { const a = inTurn(key, 3, x); expect(inTurn(key, 3, x)).toBe(a); return a; });
     expect(new Set(got.slice(0, 3)).size).toBe(3); expect(got[3]).toBe(got[0]);
   }
+  expect(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'].map((x) => inTurn1('zaehl', 9, x)).sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => 'zaehl' + n));
 });
