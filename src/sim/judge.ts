@@ -33,6 +33,8 @@ export function judgeSays(s: GameState, i: number): 0 | 1 {
   if (sure < 0) return v === 'kinA' ? 0 : 1;
   return odd(s, 40 + i) < sure ? s.judge!.truth! : (1 - s.judge!.truth!) as 0 | 1;
 }
+/** Stimmt nicht, was dieser Zeuge sagt? Im Gerichtssaal sieht man es ihm kurz an. */
+export const judgeFalse = (s: GameState, i: number): boolean => judgeSays(s, i) !== s.judge!.truth;
 /** Zwei streitende Nachbarn, bevorzugt vom eigenen Kontinent */
 function pair(s: GameState): [number, number] | null {
   const p = s.player, ok = (c: number): boolean => s.countries[c].alive && c !== p && !atWar(s, c, p) && s.stats[c].cells > 2, out: { a: number; b: number; v: number }[] = [];
@@ -55,6 +57,8 @@ function open(s: GameState): boolean {
   s.events.push({ type: 'judge', how: 'case', c: j.a, on: j.b });
   return true;
 }
+/** Zum Üben: ein Streitfall, der sofort verhandelt wird */
+export function openJudge(s: GameState, seed: number): boolean { s.judge = { n: seed % 900, next: 0, wise: 0 }; return open(s); }
 export const judgeActs = (s: GameState): readonly JudgeAct[] => (s.judge?.card === 'case' ? ['a', 'b', 'split', ...(s.judge.bribe !== undefined ? ['take' as const] : [])] : ['ok']);
 /** Rat für Minister: die verlässlichen Zeugen hören und ihnen glauben */
 export function judgeAdvice(s: GameState): [JudgeAct, number] {

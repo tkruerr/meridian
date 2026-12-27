@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-27-weltgericht",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Im Gerichtssaal: Sieh ihnen in die Augen",
+      "en": "In the courtroom: look them in the eye"
+    },
+    "text": {
+      "de": "Wenn zwei Länder streiten, sitzt du jetzt selbst im Weltgerichtshof. Zeugen, die etwas Falsches sagen, verraten sich durch einen kurzen Blick zur Seite. Und im Abenteuerbuch gibt es ein neues Regal für Geschick und Tempo.",
+      "en": "When two countries quarrel, you now sit in the world court yourself. Witnesses who say something false give themselves away with a quick glance to the side. And the adventure book has a new shelf for skill and speed."
+    }
+  },
+  {
+    "id": "2026-12-27-polonaise",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Polonaise auf dem Staatsball",
+      "en": "Conga line at the state ball"
+    },
+    "text": {
+      "de": "Die Kapelle spielt, und du tanzt voran: Sammle zwölf Gäste ein, aber tanz nicht in deine eigene Schlange.",
+      "en": "The band plays and you lead the dance: gather twelve guests, but do not dance into your own line."
+    }
+  },
+  {
+    "id": "2026-12-27-daecher",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Jagd über die Dächer: Spring, Waldi!",
+      "en": "Rooftop chase: jump, Waldi!"
+    },
+    "text": {
+      "de": "Mimi Mitternacht flieht mit den Pralinen, und Kommissar Waldi rennt hinterher. Ein Tipp, ein Sprung: über Schornsteine, Lücken und schlafende Katzen.",
+      "en": "Mimi Midnight flees with the chocolates, and Inspector Waldi runs after her. One tap, one jump: over chimneys, gaps and sleeping cats."
+    }
+  },
+  {
     "id": "2026-12-27-auktionssaal",
     "date": "2026-12-27",
     "image": "city",
@@ -1934,6 +1973,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-blip",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Blip ist da! Ein Außerirdischer stürzt in deinem Land ab",
+      "en": "Blip is here! An alien crashes in your country"
+    },
+    "text": {
+      "de": "Im Kornfeld qualmt eine fliegende Untertasse. Hilf dem kleinen Blip in zehn Nächten, sein Raumschiff zu reparieren, und werde sein Freund. Aber pssst: Wenn das Geheimnis auffliegt, will ein anderes Land ihn haben! Zum Abschied gibt es ein Geschenk, das für immer hilft.",
+      "en": "A flying saucer is smoking in the corn field. Help little Blip to repair his spaceship in ten nights and become his friend. But hush: if the secret gets out, another country will want him! When he leaves, you get a gift that helps you forever."
     }
   },
   {

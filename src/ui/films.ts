@@ -171,8 +171,13 @@ import { type CanteenShot, foodSpot } from './canteen';
 import { type Lean, ROPE_GUST, ROPE_GUSTS, ROPE_KICK, ROPE_NETS, ROPE_STAB, ropeAt, ropeFall, ropeOpen, ropeWind } from '../sim/rope';
 import { GOLF_HOLES, GOLF_MAX, GOLF_STAB, golfAim, golfForce, golfGreens, golfMid, golfOpen, golfRoll, type Spot } from '../sim/golf';
 import { GAVEL_SHARE, gavelBlock, gavelCost, gavelHeir, gavelMood, gavelOpen, gavelShare, LOTS } from '../sim/gavel';
+import { JDG_HEAR, JDG_REL, JDG_SHAME, judgeActs, judgeFalse, judgeGold, judgeOpen, judgeSays } from '../sim/judge';
+import { COURT_TALK } from './court';
 import { WG_EVENTS, worldgamesOpen } from '../sim/worldgames';
 import { bootAngle, bootFar, bootForce, RACE_MAX, RACE_THROWS, raceAt, raceEnd, raceFoes, raceForm, raceMedal, racePlace, raceStart, raceTap } from '../sim/worldrace';
+import { type Paws, ROOF_FLOP, ROOF_JUMP, ROOF_LIVES, ROOF_STAB, ROOF_TIME, roofBars, roofFree, roofOpen, roofTrip } from '../sim/roof';
+import { CONGA_GOAL, CONGA_LOSE, CONGA_STAB, CONGA_STEPS, congaDone, congaHall, congaMove, congaOpen, congaPace, type Way } from '../sim/conga';
+import { congaSpot } from './conga';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -2174,6 +2179,28 @@ export const saleFilm = (o: Studio, _fresh: boolean): Film => reel((function* ()
   }
 })(), true);
 
+// ---------- Weltgerichtshof ----------
+export const courtFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), j = s.judge; if (!j || !judgeOpen(s)) return; const ids = [j.a!, j.b!], lands = ids.map((c) => land(s, c)), names = { a: o.name(ids[0]), b: o.name(ids[1]), st: JDG_SHAME }, place = t('crt_place', { date: o.date() }), chap = t('jdg_h' + j.topic), on = () => s.judge === j && judgeOpen(s);
+  const shot = (what: (Shot & { k: 'court' })['what'], more: Partial<Shot & { k: 'court' }> = {}): Shot => ({ k: 'court', what, a: lands[0], b: lands[1], topic: j.topic!, ...more }), whose = (v: string) => t('jdg_v_' + v, { c: v === 'kinA' ? names.a : names.b }), later: Pick = { icon: 'X', cls: 'quiet', label: t('crt_later'), go: () => {} };
+  if (j.card === 'end') {
+    yield { shot: shot('truth', { side: j.verdict as 0 | 1 | 2, glad: j.out === 'right' }), chap: place, title: t('jdg_end_h'), text: `${t('jdg_true', { c: o.name(ids[j.truth!]) })} ${t('jdg_out_' + j.out!, names)}${j.caught ? ' ' + t('jdg_caught', names) : ''}`, sound: j.out === 'right' ? 'triumph' : j.out === 'wrong' ? 'loss' : 'cheer', picks: [{ icon: 'Check', cls: 'third', label: t('jdg_ok'), sub: t('jdg_ok_s'), go: () => o.run({ t: 'judge', act: 'ok' }) }] }; return;
+  }
+  let go = false; yield { shot: shot('scene'), chap: place, title: chap, text: t('jdg_t' + j.topic), hint: { face: castHtml('mara'), text: t('crt_tip') }, sound: 'curtain', picks: [{ icon: 'Play', label: t('crt_open'), sub: `${names.a} ${t('jdg_vs')} ${names.b}`, go: () => { go = true; } }, later] }; if (!go) return;
+  while (on() && j.heard!.length < JDG_HEAR) {
+    const free = j.voices!.map((v, i) => ({ v, i })).filter((x) => !j.heard!.includes(x.i)), n = free.length; let at = -1, skip = false;
+    yield { shot: shot('bench', { who: free.map((x) => x.v) }), chap, grip: true, hold: true, text: t('jdg_ask', { n: JDG_HEAR - j.heard!.length }), picks: [...free.map((x, i): Pick => ({ icon: 'Megaphone', cls: 'third', label: whose(x.v), spot: [500 + (i - (n - 1) / 2) * 146 - 70, 140, 140, 220], go: () => { at = x.i; } })), { icon: 'Scale', cls: 'quiet', label: t('crt_enough'), go: () => { skip = true; } }] };
+    if (!on()) return; if (skip) break; if (at < 0) return; o.run({ t: 'judge', act: 'hear', at }); if (!j.heard!.includes(at)) return;
+    const says = judgeSays(s, at), one = { v: j.voices![at], says, false: judgeFalse(s, at), salt: j.n * 7 + at * 3 + j.truth! };
+    let again = true, times = 0; while (again) { again = false; const more = times++ < 1; yield { shot: shot('speak', { one }), chap, grip: true, hold: true, text: `${t(`jdg_q${(at + j.n) % 4}`, { c: o.name(ids[says]) })}`, hint: { face: castHtml('mara'), text: t('crt_watch') }, sound: 'voice', ms: COURT_TALK * 1000 }; if (!on()) return;
+      yield { shot: shot('verdict', { heard: j.heard!.map((i) => ({ v: j.voices![i], says: judgeSays(s, i) })) }), chap, grip: true, hold: true, text: t('crt_what', { v: whose(one.v), c: o.name(ids[says]) }), picks: [{ icon: 'Check', cls: 'third', label: t('crt_next'), go: () => {} }, ...(more ? [{ icon: 'RefreshCw', label: t('crt_again'), sub: t('crt_again_s'), go: () => { again = true; } }] : [])] }; if (!on()) return; }
+  }
+  if (!on()) return; const heard = j.heard!.map((i) => ({ v: j.voices![i], says: judgeSays(s, i) })); let act: 'a' | 'b' | 'split' | 'take' | null = null;
+  yield { shot: shot('verdict', { heard }), chap, grip: true, hold: true, text: `${t('jdg_heard')}${j.bribe !== undefined ? ' ' + t('jdg_bribe', { c: o.name(ids[j.bribe]) }) : ''}`, sound: 'notify', picks: judgeActs(s).map((a): Pick => a === 'a' || a === 'b' ? { icon: 'Flag', cls: 'third', label: t('jdg_for', { c: names[a] }), sub: t('jdg_for_s', { r: signed(JDG_REL.right) }), spot: a === 'a' ? [205, 200, 150, 180] : [645, 200, 150, 180], go: () => { act = a; } } : a === 'split' ? { icon: 'Scale', label: t('jdg_split'), sub: t('jdg_split_s', { r: signed(JDG_REL.split) }), go: () => { act = 'split'; } } : { icon: 'Coins', label: t('jdg_take', { v: o.fmt(judgeGold(s)) }), sub: t('jdg_take_s', { c: o.name(ids[j.bribe!]) }), go: () => { act = 'take'; } }) };
+  if (!act || !on()) return; o.run({ t: 'judge', act }); if (j.verdict === undefined) return; const side = j.verdict as 0 | 1 | 2;
+  yield { shot: shot('gavel', { side }), chap, grip: true, title: t('crt_done'), text: `${side === 2 ? t('crt_split') : t('crt_for', { c: o.name(ids[side]) })} ${t('crt_wait')}`, sound: 'battle' };
+})(), true);
+
 // ---------- Weltspiele: die Wettkämpfe selbst spielen ----------
 const tenth = (v: number): string => v.toLocaleString(lang() === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export const gamesFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
@@ -2203,6 +2230,49 @@ export const gamesFilm = (o: Studio, _fresh: boolean): Film => reel((function* (
     yield { shot: { ...base, what: 'podium', place }, chap, title: t('wrc_m' + got), text: t(boot ? 'wrc_end_boot' : 'wrc_end', { n: place, d: tenth(boot ? mine : Math.min(mine, RACE_MAX)) }), sound: got === 3 ? 'triumph' : got ? 'cheer' : 'notify', picks: more ? [{ icon: 'Play', label: t('wrc_next'), sub: t('wrc_' + x.list![x.i]), go: () => { next = true; } }, { icon: 'X', cls: 'quiet', label: t('wrc_no'), go: () => {} }] : undefined };
     if (!next) return;
   }
+})(), true);
+
+// ---------- Jagd über die Dächer ----------
+export const roofFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.roof; if (!x || !roofOpen(s)) return;
+  const place = t('rfj_place', { date: o.date() }), on = () => s.roof === x && roofOpen(s), clock = { v: 0 }, seed = x.seed, bars = roofBars(seed), chap = t('rfj_t'); let go = false;
+  yield { shot: { k: 'roof', what: 'scene', seed }, chap: place, title: t('rfj_t'), text: t('rfj_in'), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Play', label: t('rfj_go'), sub: t('rfj_go_s', { a: ROOF_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('rfj_no'), go: () => o.run({ t: 'roof', trips: null }) }] };
+  if (!go || !on()) return;
+  yield { shot: { k: 'roof', what: 'run', seed, still: true }, chap, grip: true, hold: true, text: t('rfj_set'), hint: { face: castHtml('waldi'), text: t('rfj_tip') }, sound: 'notify', ms: 3600 };
+  let from = 0, paws: Paws = { jump: -9, flop: -9, bar: -1 }, trips = 0, stuck = 0, land = 0, sound: Beat['sound'];
+  while (from < ROOF_TIME && trips < ROOF_LIVES && stuck < 12) { // jeder Tipp, jeder Stolperer und jede vorgemerkte Landung beginnt eine neue Einstellung
+    if (!on()) return; const trip = roofTrip(bars, paws, from, ROOF_TIME), end = Math.min(trip?.t ?? ROOF_TIME, land > from ? land : ROOF_TIME); let tapped = false; clock.v = 0;
+    yield { shot: { k: 'roof', what: 'run', seed, from, paws, trips, clock }, chap, grip: true, hold: true, text: t('rfj_run'), sound, meter: { label: t('rfj_way'), v: (100 * from) / ROOF_TIME, text: t(trips ? 'rfj_trips' : 'rfj_clean', { n: trips, m: ROOF_LIVES }) }, ms: Math.max(20, 1000 * (end - from)), picks: [{ icon: 'ArrowUp', cls: 'third', key: ' ', label: t('rfj_hop'), spot: [200, 50, 600, 330], go: () => { tapped = true; } }] };
+    const now = tapped ? Math.min(from + clock.v, end) : end; stuck = tapped && now - from < 0.01 ? stuck + 1 : 0; sound = undefined;
+    if (tapped || (land && now >= land)) { if (roofFree(paws, now + 1e-6)) { paws = { ...paws, jump: now }; land = 0; sound = 'move'; } else { const free = Math.max(paws.jump + ROOF_JUMP, paws.flop + ROOF_FLOP); if (free - now < 0.22) land = free; } } // kurz vor der Landung getippt: gleich weiterspringen
+    else if (trip && now >= trip.t) { trips++; paws = { ...paws, flop: now, bar: trip.bar }; land = 0; sound = 'deny'; }
+    from = now;
+  }
+  if (!on()) return; if (trips >= ROOF_LIVES) yield { shot: { k: 'roof', what: 'run', seed, from, paws, trips }, chap, grip: true, hold: true, text: t('rfj_lost'), sound: 'boo', ms: 1500 };
+  if (stuck >= 12) trips = ROOF_LIVES; o.run({ t: 'roof', trips }); const n = x.done; if (!n) return;
+  yield { shot: { k: 'roof', what: 'end', seed, n }, chap: place, title: t('rfj_e' + n), text: t(`rfj_e${n}_s`, { a: ROOF_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Polonaise ----------
+export const congaFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.conga; if (!x || !congaOpen(s)) return;
+  const place = t('cga_place', { date: o.date() }), on = () => s.conga === x && congaOpen(s), clock = { v: 0 }, seed = x.seed, chap = t('cga_t'); let go = false, hall = congaHall(seed);
+  yield { shot: { k: 'conga', what: 'scene', hall }, chap: place, title: t('cga_t'), text: t('cga_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('cga_go'), sub: t('cga_go_s', { a: CONGA_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('cga_no'), go: () => o.run({ t: 'conga', guests: null }) }] };
+  if (!go || !on()) return;
+  yield { shot: { k: 'conga', what: 'dance', hall }, chap, grip: true, hold: true, text: t('cga_set'), hint: { face: castHtml('mara'), text: t('cga_tip', { n: CONGA_GOAL }) }, sound: 'notify', ms: 5200 };
+  const plan: Way[] = [], names = ['up', 'right', 'down', 'left'] as const, keys = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'] as const; let note = 0, say = t('cga_run');
+  while (!congaDone(hall)) { // ein Schritt dauert, bis alle auf ihrem neuen Feld sind; Wünsche warten bis zum nächsten Schritt, höchstens zwei
+    if (!on()) return; const was = hall; hall = congaMove(hall, seed, plan.shift()); const pace = congaPace(hall.step); let from = 0, sound: Beat['sound'] = hall.how === 'join' ? (['note0', 'note1', 'note2', 'note3'] as const)[note++ % 4] : hall.how === 'bump' ? 'deny' : undefined;
+    if (hall.how === 'bump') { plan.length = 0; say = t('cga_bump', { n: CONGA_LOSE }); } else if (hall.how === 'join') say = t('cga_join');
+    while (pace - from > 0.01) {
+      if (!on()) return; const way = plan.length ? plan[plan.length - 1] : hall.way, [hx, hy] = congaSpot(hall.line[0]), pair: Way[] = way % 2 ? [0, 2] : [3, 1]; let tapped: Way | null = null; clock.v = 0;
+      const area = (w: Way): [number, number, number, number] => { const y = Math.max(110, Math.min(330, hy)), z = Math.max(270, Math.min(730, hx)); return w === 0 ? [205, 50, 590, y - 50] : w === 2 ? [205, y, 590, 392 - y] : w === 3 ? [205, 50, z - 205, 342] : [z, 50, 795 - z, 342]; };
+      yield { shot: { k: 'conga', what: 'dance', hall, was, from, pace, clock, turn: plan[0] }, chap, grip: true, hold: true, text: say, sound, meter: { label: t('cga_time'), v: 100 - (100 * hall.step) / CONGA_STEPS, text: t('cga_n', { n: hall.who.length, m: CONGA_GOAL }) }, ms: Math.max(20, 1000 * (pace - from)), picks: pair.map((w) => ({ icon: keys[w], key: keys[w], label: t('cga_' + names[w]), spot: area(w), go: () => { tapped = w; } })) };
+      sound = undefined; if (tapped === null) break; if (plan.length < 2) plan.push(tapped); if (!clock.v) break; from += clock.v; // ohne gezeichnetes Bild gilt der Schritt als getanzt
+    }
+  }
+  if (!on()) return; const got = hall.who.length; o.run({ t: 'conga', guests: got }); const n = x.done; if (!n) return;
+  yield { shot: { k: 'conga', what: 'end', n }, chap: place, title: t('cga_e' + n), text: t(`cga_e${n}_s`, { a: CONGA_STAB[n], n: got }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------

@@ -281,6 +281,9 @@ export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
 /** Zeitmaschine (clock.ts): Einträge im Notizbuch und Mitbringsel der Zeitreise */
 export interface ClockNote { day: number; k: 'war' | 'peace' | 'vassal' | 'fall' | 'city' | 'world'; a: number; b: number; city?: number; id?: WorldEventKind; cont?: Continent; me?: boolean; ok?: boolean }
 export type ClockGift = 'dino' | 'twin' | 'sock' | 'paper' | 'nap';
+/** Besucher aus dem All (alien.ts) */
+export type AlienGift = 'drive' | 'fluff' | 'shell';
+export type AlienAct = 'hello' | 'army' | 'fix' | 'pal' | 'hide' | 'keep' | 'show' | 'give' | 'ok' | AlienGift;
 /** Maklerin (broker.ts): Gebote, Tee und so tun, als ginge man */
 export type BrokerAct = 'pick' | 'low' | 'mid' | 'pay' | 'tea' | 'walk' | 'no' | 'ok';
 /** Baron Bluff (baron.ts), der Trickser der Feinde */
@@ -563,6 +566,8 @@ export type GameEvent =
   | { type: 'canteen'; how: 'start' | 'done'; n?: number }
   | { type: 'rope'; how: 'start' | 'done'; n?: number }
   | { type: 'golf'; how: 'start' | 'done'; n?: number }
+  | { type: 'roof'; how: 'start' | 'done'; n?: number }
+  | { type: 'conga'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -625,6 +630,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'star'; n: number; need: number }
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
+  | { type: 'alien'; how: 'crash' | 'seen' | 'home' | 'sold' | 'back'; c: number }
   | { type: 'broker'; how: 'open' | 'sold' | 'lost'; c: number; n: number }
   | { type: 'tinker'; how: 'open' | 'find' | 'boom' | 'tier' | 'all' | 'full'; id?: string }
   | { type: 'clock'; how: 'meet' | 'gear' | 'ready' | 'jump' | 'true' | 'other' }
@@ -862,6 +868,10 @@ export interface CanteenJob { until: number; seed: number; done?: number }
 export interface RopeJob { until: number; seed: number; done?: number }
 /** Minigolf; done nur im Film nach dem Ende (golf.ts) */
 export interface GolfJob { until: number; seed: number; done?: number }
+/** Jagd über die Dächer; done nur im Film nach dem Ende (roof.ts) */
+export interface RoofJob { until: number; seed: number; done?: number }
+/** Polonaise auf dem Staatsball; done nur im Film nach dem Ende (conga.ts) */
+export interface CongaJob { until: number; seed: number; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -1005,6 +1015,8 @@ export interface GameState {
   /** Eingeweiht (cabal.ts): Länder ids schlagen am Tag until gegen foe los; ask wartet auf den Spieler. */
   cabal?: { foe: number; ids: number[]; until: number; ask?: true; join?: true; warned?: true };
   cabalNext?: number;
+  /** Besucher aus dem All (alien.ts): night Nächte bisher, fix Teile, love Freundschaft, hush Heimlichkeit 0…100, had gesehene Nächte, open alle wissen Bescheid, who wer ihn haben will, pal kommt in Not zurück. */
+  alien?: { next: number; cell?: number; card?: 'crash' | 'night' | 'seen' | 'bye' | 'back'; until?: number; night?: number; fix?: number; love?: number; hush?: number; scene?: number; had?: number[]; did?: AlienAct; who?: number; seen?: number; open?: boolean; late?: boolean; end?: 'home' | 'sold'; gift?: AlienGift; pal?: boolean; hit?: number };
   /** Maklerin (broker.ts): list Verkäufer, pick mit wem verhandelt wird, first erster und ask jetziger Preis, mood Geduld, face letzte Miene, cells gekaufte Felder. */
   broker?: { n: number; next: number; bought?: number; card?: 'list' | 'deal' | 'done'; until?: number; list?: number[]; pick?: number; first?: number; ask?: number; mood?: number; face?: 'near' | 'mid' | 'far' | 'soft' | 'calm' | 'hard' | 'cold' | 'back'; tea?: boolean; walk?: boolean; won?: boolean; cells?: number };
   /** Tüfteltisch (tinker.ts): ideas Versuche, got Erfindungen, tried schon versuchte Paare, last letzter Versuch. */
@@ -1168,6 +1180,8 @@ export interface GameState {
   canteen?: CanteenJob; canteenNext?: number; // Feldküche (canteen.ts)
   rope?: RopeJob; ropeNext?: number; // Drahtseilakt (rope.ts)
   golf?: GolfJob; golfNext?: number; // Minigolf (golf.ts)
+  roof?: RoofJob; roofNext?: number; // Jagd über die Dächer (roof.ts)
+  conga?: CongaJob; congaNext?: number; // Polonaise (conga.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
