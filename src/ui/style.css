@@ -1270,6 +1270,7 @@ body:has(.saves.result) .right{visibility:hidden}
 .exhead~b{display:block;margin-top:10px}
 .cold .sides>div{padding:7px 10px;border-left:4px solid #5698de;background:var(--navy-2)}.cold .sides>div+div{border-color:#ce544a}.cold .sides+button{margin:0 0 10px}
 .pile>button:not(.now){border-left-color:var(--line)}.pile>button:not(.now) svg.i:first-child{color:var(--dim)}.pile>button.now{font-weight:600}
+.waraim.pics .aims button>svg{flex:none;align-self:center;margin:0 33px}.gohint{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--gold-2)}.gohint span{flex:1 1 150px}.gohint button{flex:none;border-color:var(--gold);color:var(--gold-2)}
 .news.saves>ul{margin:0;padding:12px 14px 16px}
 @media (max-width:640px){.raise.builds button{height:114px}.raise.builds b{bottom:58px}.raise.builds .gain{bottom:41px}.raise.builds small{flex-wrap:wrap;gap:0 3px}.raise.builds small span{flex:0 0 100%;margin:0;white-space:nowrap}}
 .drills button>i:not(.on){font-size:13px;color:var(--dim)}
