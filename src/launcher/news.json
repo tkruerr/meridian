@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-baron-szene",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Baron Bluff durchs Fernglas",
+      "en": "Baron Bluff through the binoculars"
+    },
+    "text": {
+      "de": "Der Trickser deiner Feinde hat jetzt eigene Szenen: Du beobachtest ihn durchs Fernglas, wählst aus vier Spielkarten und siehst jeden der acht Streiche gelingen oder schiefgehen.",
+      "en": "The trickster of your enemies now has scenes of his own: watch him through the binoculars, choose from four playing cards and see each of the eight pranks succeed or go wrong."
+    }
+  },
+  {
     "id": "2026-12-27-feilschen",
     "date": "2026-12-27",
     "image": "city",

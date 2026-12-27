@@ -178,6 +178,9 @@ import { type Postcard, scentSpot } from './scent';
 import { thiefWords } from './thief';
 import { BRK_CELLS, BRK_MOOD, BRK_WALK, brokerBids, brokerOpen, brokerWorth } from '../sim/broker';
 import { brokerPlot } from './broker';
+import { BAR_IDS, BAR_STRIKE, baronClues, baronOpen } from '../sim/baron';
+import { BAR_WINS } from '../sim/tricks';
+import { baronNews, traits } from './baron';
 import type { BrokerAct } from '../sim/types';
 import { VOY_LIMIT, voyageBlock, voyageOpen } from '../sim/voyage';
 import { LANDS, voyageWords } from './voyage';
@@ -2265,6 +2268,23 @@ export const haggleFilm = (o: Studio, _fresh: boolean): Film => reel((function* 
   }
   if (!brokerOpen(s) || s.broker !== b || b.card !== 'done') return;
   yield { shot: { k: 'haggle', what: b.won ? 'won' : 'lost', own, land: foe, who }, chap: place, title: t(b.won ? 'brk_won_h' : 'brk_lost_h'), text: b.won ? t('brk_won_t', { n: b.cells ?? 0, v: o.fmt(b.ask!), p: pct(b.ask! / b.first!) }) : t('brk_lost_t', { c: o.name(n) }), sound: b.won ? 'triumph' : 'loss', picks: [{ icon: 'Check', cls: 'third', label: t(b.won ? 'brk_ok' : 'brk_ok_no'), sub: t(b.won ? 'brk_ok_s' : 'brk_ok_no_s'), go: () => { if (s.broker === b && b.card === 'done') o.run({ t: 'broker', act: 'ok' }); } }] };
+})(), true);
+
+// ---------- Baron Bluffs Streiche ----------
+export const bluffFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), b = s.baron; if (!b || !baronOpen(s)) return; const foe = land(s, b.foe!), place = t('blf_place', { date: o.date() }), on = () => s.baron === b && b.card === 'plan';
+  if (b.card === 'plan') {
+    const clues = baronClues(s), said = (x: { bit: number; on: boolean }) => t(`bar_c${x.bit}${x.on ? 1 : 0}_${b.n % 2}`), last = clues[clues.length - 1], waits = b.look !== undefined; let pick = -2;
+    yield { shot: { k: 'bluff', what: 'spy', foe, clue: { ...last, v: b.n % 2 }, wait: waits }, chap: place, title: clues.length > 1 ? t('blf_more') : t('bar_h'), text: `${clues.length > 1 ? '' : t('bar_t', { c: o.name(b.foe!) }) + ' '}${said(last)}`, sound: 'curtain' };
+    if (!on()) return;
+    yield { shot: { k: 'bluff', what: 'cards', foe, cards: b.cand! }, chap: place, grip: true, hold: true, text: `${clues.map(said).join(' ')} ${t('blf_q')}`, sound: 'select', picks: [...b.cand!.map((id, i): Pick => ({ icon: id & 1 ? 'Moon' : 'Sun', cls: 'third', label: t('bar_' + BAR_IDS[id]), sub: traits(id), spot: scentSpot(i, b.cand!.length), go: () => { pick = id; } })), ...(b.known === 1 ? [{ icon: 'Hourglass', cls: 'quiet', off: waits, label: t(waits ? 'bar_waits' : 'bar_wait'), sub: t('bar_wait_s', { p: Math.round(100 * BAR_STRIKE) + percent() }), go: () => { pick = -1; } } as Pick] : [])] };
+    if (pick === -2 || !on()) return;
+    if (pick < 0) { o.run({ t: 'baron', act: 'wait' }); yield { shot: { k: 'bluff', what: 'spy', foe, clue: { ...last, v: b.n % 2 }, wait: true }, chap: place, title: t('bar_waits'), text: t('blf_wait'), sound: 'notify' }; return; }
+    o.run({ t: 'baron', act: 'guess', at: pick });
+  }
+  if (s.baron !== b || !b.out) return; const hit = b.out === 'hit', won = b.card === 'hat', ok = (k: string): Pick[] => [{ icon: 'Check', cls: 'third', label: t(k), sub: t(k + '_s'), go: () => { if (s.baron === b && b.card !== 'plan') o.run({ t: 'baron', act: 'ok' }); } }];
+  yield { shot: { k: 'bluff', what: 'prank', foe, id: b.id!, how: hit ? 'hit' : 'foil' }, chap: t('bar_' + BAR_IDS[b.id!]), title: t(hit ? 'bar_hit_h' : 'bar_foil_h'), text: `${t(`bar_${BAR_IDS[b.id!]}_${hit ? 'hit' : 'foil'}`)} ${baronNews(s)}`, meter: { label: t('blf_wins'), v: Math.min(100, (100 * b.wins) / BAR_WINS), text: t('bar_wins', { n: b.wins, m: BAR_WINS }) }, sound: hit ? 'boo' : 'triumph', picks: won ? undefined : ok(hit ? 'bar_ok_hit' : 'bar_ok') };
+  if (won && s.baron === b) yield { shot: { k: 'bluff', what: 'hat', foe }, chap: place, title: t('bar_hat_h'), text: t('bar_hat_t'), sound: 'cheer', picks: ok('bar_ok_hat') };
 })(), true);
 
 // ---------- Weltspiele: die Wettkämpfe selbst spielen ----------
