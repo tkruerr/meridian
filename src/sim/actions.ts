@@ -117,6 +117,7 @@ import { meetJab } from './jab';
 import { meetYoke } from './yoke';
 import { meetWarbond } from './warbond';
 import { meetLiege } from './liege';
+import { meetLadder } from './ladder';
 import { noteLuck, pickLuck } from './luck';
 import { meetCabal } from './cabal';
 import { meetPinch } from './pinch';
@@ -127,7 +128,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -412,6 +413,7 @@ export type Command =
   | { t: 'yoke'; act: YokeAct }
   | { t: 'warbond'; act: WarbondAct }
   | { t: 'liege'; act: LiegeAct }
+  | { t: 'ladder'; act: LadderAct }
   | { t: 'luck'; id: LuckId }
   | { t: 'cabal'; act: CabalAct }
   | { t: 'call'; act: CallAct }
@@ -685,6 +687,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'sue': return who === s.player && sue(s, cmd.target, cmd.kind);
     case 'cabal': return who === s.player && meetCabal(s, cmd.act);
     case 'luck': return who === s.player && pickLuck(s, cmd.id);
+    case 'ladder': return who === s.player && meetLadder(s, cmd.act);
     case 'liege': return who === s.player && meetLiege(s, cmd.act);
     case 'warbond': return who === s.player && meetWarbond(s, cmd.act);
     case 'yoke': return who === s.player && meetYoke(s, cmd.act);
