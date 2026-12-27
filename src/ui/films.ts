@@ -145,6 +145,8 @@ import { ZODIAC, ZODIAC_SLIPS, ZODIAC_STAB, zodiacOpen, zodiacSky } from '../sim
 import { zodiacSpot, type ZodiacShot } from './zodiac';
 import { SHADOW_KINDS, SHADOW_STAB, shadowOpen, shadowRound } from '../sim/shadow';
 import { shadowSpot, type ShadowShot } from './shadow';
+import { planeTime, TOWER_ALL, TOWER_N, TOWER_STAB, towerOpen, towerPlanes, towerSky } from '../sim/tower';
+import { towerSpot, type TowerShot } from './tower';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1824,6 +1826,26 @@ export const shadowFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   }
   const n = x.done; if (!n) return;
   yield { shot: shot('end', { n }), chap: t('shd_sum', { p: x.hits, m: total }), title: t('shd_e' + n), text: t(`shd_e${n}_s`, { a: SHADOW_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Fluglotse ----------
+export const towerFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.tower; if (!x || !towerOpen(s)) return;
+  const place = t('atc_place', { date: o.date() }), on = () => s.tower === x && towerOpen(s), total = TOWER_N.length, shot = (what: TowerShot['what'], more: Partial<TowerShot> = {}): Shot => ({ k: 'tower', what, seed: x.seed, round: Math.min(x.round, total - 1), order: [...x.order], ...more });
+  if (!x.round && !x.order.length) {
+    let go = false;
+    yield { shot: shot('scene'), chap: place, title: t('atc_t'), text: t('atc_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Play', label: t('atc_go'), sub: t('atc_go_s', { a: TOWER_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('atc_no'), go: () => o.run({ t: 'tower', pick: -1 }) }] };
+    if (!go || !on()) return;
+  }
+  while (on()) {
+    const r = x.round, order = [...x.order], planes = towerPlanes(x.seed, r), sky = towerSky(planes, order), chap = () => t('atc_pts', { n: r + 1, m: total, p: x.hits }); let pick = -1;
+    yield { shot: shot('ask'), chap: chap(), grip: true, text: t(order.length ? 'atc_next' : 'atc_q' + r), sound: order.length ? undefined : 'move', hint: order.length || r > 1 ? undefined : { face: castHtml('emil'), text: t('atc_tip' + r) }, picks: sky.open.map((i): Pick => ({ icon: '', bare: true, spot: towerSpot(i, planes.length), label: t(planes[i].big ? 'atc_plane_big' : 'atc_plane', { n: sky.left[i] }), go: () => { pick = i; } })) };
+    if (pick < 0 || !on()) return; const done = [...order, pick], after = towerSky(planes, done), lost = after.away.filter((v, i) => v && !sky.away[i]).length; o.run({ t: 'tower', pick });
+    yield { shot: shot('land', { round: r, order: done }), chap: chap(), grip: true, text: t(lost ? 'atc_lost' : planeTime(planes[pick]) > 1 ? 'atc_down_big' : 'atc_down'), sound: lost ? 'boo' : 'move', ms: lost ? 3000 : 2000, hold: true };
+    if (!after.open.length) yield { shot: shot('ask', { round: r, order: done }), chap: chap(), grip: true, text: t(done.length === planes.length ? 'atc_all' : 'atc_some', { n: done.length, m: planes.length }), sound: done.length === planes.length ? 'cheer' : undefined };
+  }
+  const n = x.done; if (!n) return;
+  yield { shot: shot('end', { n }), chap: t('atc_sum', { p: x.hits, m: TOWER_ALL }), title: t('atc_e' + n), text: t(`atc_e${n}_s`, { a: TOWER_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------
