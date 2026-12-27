@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-27-neue-treffpunkte",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Neue Treffpunkte für deine Berater",
+      "en": "New meeting places for your advisers"
+    },
+    "text": {
+      "de": "Emil wartet im Ruderboot, Otto beim Stiefelputzen und Mara in der letzten Reihe im Kino: Deine Berater fangen dich jetzt an 30 statt 15 Orten ab. Auch Boten von Lehnsherren melden sich abwechslungsreicher.",
+      "en": "Emil waits in a rowing boat, Otto while polishing boots and Mara in the back row of the cinema: your advisers now catch you in 30 places instead of 15. Messengers from overlords announce themselves with more variety too."
+    }
+  },
+  {
     "id": "2026-12-27-karten-in-farbe",
     "date": "2026-12-27",
     "image": "fort",
@@ -2714,6 +2727,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-vergessen",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Der vergessene Krieg",
+      "en": "The forgotten war"
+    },
+    "text": {
+      "de": "An der Grenze fällt seit Wochen kein Schuss, alle schlafen, sogar die Eule. Jetzt entscheidest du: eine nette Karte schreiben und Frieden schließen, um Gold pokern oder den Gegner im Schlafanzug überraschen.",
+      "en": "Not a shot at the border for weeks, everyone is asleep, even the owl. Now you decide: write a kind card and make peace, bluff for gold, or surprise the enemy in their pyjamas."
     }
   },
   {

@@ -796,8 +796,8 @@ export const sagaFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 function grand(s: GameState, id: string, foe = -1): Shot { return { k: 'question', what: 'one', id: 'grand:' + id, own: land(s, s.player), foe: foe >= 0 ? land(s, foe) : undefined }; }
 /** Nachrichtenbild aus posterart.ts */
 function poster(s: GameState, kind: string): Shot { return { k: 'question', what: 'one', id: 'poster:' + kind, own: land(s, s.player) }; }
-/** Wo dich ein Berater abpasst: fünf Orte je Stimme, wechselnd nach Anlass und Tag. */
-const placeOf = (o: Studio, voice: string, about: string): string => t(`fq_at_${voice}${1 + ((hashName(about) + Math.floor(o.s().day)) % 5)}`, { date: o.date() });
+/** Wo dich ein Berater abpasst: zehn Orte je Stimme, wechselnd nach Anlass und Tag. */
+const placeOf = (o: Studio, voice: string, about: string): string => t(`fq_at_${voice}${1 + ((hashName(about) + Math.floor(o.s().day)) % 10)}`, { date: o.date() });
 
 /** Liest eine Entscheidungskarte und spielt sie als Szene: Bild, Bericht, dieselben Knöpfe, dann die Antwort. Ohne Bild oder Knöpfe null. */
 export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara', pic?: Shot, after?: (cmd: Command) => Beat | null, wallOf?: (cmds: Command[]) => Shot): Film | null {
@@ -2506,7 +2506,7 @@ export const cheekFilm = (o: Studio, _fresh: boolean): Film => reel((function* (
 
 // ---------- Post vom Lehnsherrn ----------
 export const overlordFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
-  const s = o.s(), l = s.liege, me = s.countries[s.player]; if (!l || !liegeOpen(s)) return; const id = l.card!, big = id === 'free' || id === 'rise', lord = l.lord, acts = liegeActs(s), n = { c: o.name(lord), date: o.date() }, chap = t('chk_place', { date: o.date() }), shot = (what: OverlordShot['what'], more: Partial<OverlordShot> = {}): Beat['shot'] => ({ k: 'overlord', what, id, own: land(s, s.player), lord: land(s, lord), ...more }); let act: LiegeAct | null = null;
+  const s = o.s(), l = s.liege, me = s.countries[s.player]; if (!l || !liegeOpen(s)) return; const id = l.card!, big = id === 'free' || id === 'rise', lord = l.lord, acts = liegeActs(s), n = { c: o.name(lord), date: o.date() }, chap = t('ovl_at' + (1 + (Math.floor(s.day) % 4)), n), shot = (what: OverlordShot['what'], more: Partial<OverlordShot> = {}): Beat['shot'] => ({ k: 'overlord', what, id, own: land(s, s.player), lord: land(s, lord), ...more }); let act: LiegeAct | null = null;
   const pick = (a: LiegeAct, i: number): Pick => ({ icon: LIEGE_ICON[a], cls: acts.length === 3 ? 'third' : undefined, off: !!liegeBlock(s, a), label: t(big ? 'lh_' + a : `lh_${id}_${a}`), sub: liegeSub(s, o.fmt, a), spot: big ? undefined : scentSpot(i, 3), go: () => { act = a; } });
   if (big) yield { shot: shot('big'), chap, title: t(id === 'rise' ? 'lh_rise_h' : 'lh_free', n), text: t(`lh_${id}_t`, n), sound: id === 'rise' ? 'ring' : 'cheer' };
   else yield { shot: shot('ask'), chap, title: t('ovl_t'), text: t('lh_' + id, n), sound: 'curtain' };
@@ -2628,7 +2628,7 @@ export const salonFilm = (o: Studio, _fresh: boolean): Film => reel((function* (
 
 // ---------- Der eigene Drache und das Drachenduell ----------
 export const dragonFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
-  const s = o.s(), d = s.dragon; if (!d?.card || !dragonOpen(s)) return; const chap = t('chk_place', { date: o.date() }), shot = (what: DrakeShot['what'], pic: DrakeShot['pic'], more: Partial<DrakeShot> = {}): Beat['shot'] => ({ k: 'drake', what, pic, own: land(s, s.player), full: DGN_LOVE, ...more });
+  const s = o.s(), d = s.dragon; if (!d?.card || !dragonOpen(s)) return; const chap = t('dkn_place', { date: o.date() }), shot = (what: DrakeShot['what'], pic: DrakeShot['pic'], more: Partial<DrakeShot> = {}): Beat['shot'] => ({ k: 'drake', what, pic, own: land(s, s.player), full: DGN_LOVE, ...more });
   if (d.card === 'egg') {
     const v = o.fmt(dragonEggGold(s)), poor = s.countries[s.player].treasury < dragonEggGold(s), acts = ['hatch', 'museum'] as const; let act: 'hatch' | 'museum' | null = null;
     yield { shot: shot('one', 'egg'), chap: t('dkn_barn', { date: o.date() }), title: t('dgn_egg_h'), text: t('dgn_egg_t'), sound: 'curtain' };
