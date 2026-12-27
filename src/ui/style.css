@@ -1298,6 +1298,8 @@ body:has(.saves.result) .right{visibility:hidden}
 /* Einstellung für Rot-Grün-Schwäche: Gutes ist blau statt grün */
 html.noredgreen{--good:#7cc7f7}
 @media (min-height:561px) and (min-width:641px){.saves.result>.resrow button[aria-pressed=true]:first-child{flex-basis:100%;min-height:42px;font-size:16px}}
+/* Kopfleiste: Wird es eng, kürzt sich zuerst der Name des Ziels, nicht der Landesname */
+@media (min-width:641px){.broad .top .who{flex-shrink:0;max-width:250px}.top .stat:has(>.gl){flex:1 1 0;min-width:max-content}.top .stat>.gl{flex:1 1 0;width:0;min-width:0;max-width:max-content;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 .news.saves>ul{margin:0;padding:12px 14px 16px}
 @media (max-width:640px){.raise.builds button{height:114px}.raise.builds b{bottom:58px}.raise.builds .gain{bottom:41px}.raise.builds small{flex-wrap:wrap;gap:0 3px}.raise.builds small span{flex:0 0 100%;margin:0;white-space:nowrap}}
 .drills button>i:not(.on){font-size:13px;color:var(--dim)}
