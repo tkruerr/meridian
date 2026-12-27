@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-untertitel-lesbar",
+    "date": "2026-12-27",
+    "image": "drop",
+    "title": {
+      "de": "Texte in Szenen sind besser lesbar",
+      "en": "Text in scenes is easier to read"
+    },
+    "text": {
+      "de": "Hinter den Untertiteln ist es jetzt gleichmäßig dunkel, sodass Figuren und Papiere nicht mehr durch die Schrift scheinen. Beim Pralinenspiel liegt der Teller höher.",
+      "en": "The background behind the subtitles is now evenly dark, so figures and papers no longer shine through the words. The plate in the praline game sits higher."
+    }
+  },
+  {
     "id": "2026-12-27-fenster-im-buero",
     "date": "2026-12-27",
     "image": "dawn",
