@@ -16,6 +16,7 @@ import { finiFx } from './fini';
 import { trickFx } from './tricks';
 import { gearFx } from './gears';
 import { bazaarFx } from './bazaar';
+import { pirateFx } from './pirate';
 import { grumFx } from './grum';
 import { ideaFx } from './ideas';
 import { judgeFx, judgeRank } from './judge';
@@ -183,6 +184,7 @@ export function refreshMods(s: GameState): void {
   }
   if (s.gears?.cur) for (const [c, fx] of gearFx(s)) add(list[c], fx);
   if (s.bazaar?.arts) for (const [c, fx] of bazaarFx(s)) add(list[c], fx);
+  if (s.pirate?.pal) for (const [c, fx] of pirateFx(s)) add(list[c], fx);
   if (s.grum) for (const [c, fx] of grumFx(s)) add(list[c], fx);
   if (s.era) eachEraFx(s, (c, fx) => add(list![c], fx));
   if (s.cities) eachRoleFx(s, (c, fx) => add(list![c], fx));
