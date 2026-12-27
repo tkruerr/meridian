@@ -2,6 +2,7 @@
 
 import { COUP_ACTS, COUP_SAFE, COUPS, coupBlock, coupChance, coupCost, coupGuard, coupNight, coupOpen, coupDeal, DEAL_STAB, JUNTA_FX, type CoupAct, type CoupNight } from '../sim';
 import { topicHtml } from './art';
+import { DEAL_FILM } from './dealart';
 import { t } from './i18n';
 import { bar, fxText, type WinCtx } from './windows';
 
@@ -15,7 +16,7 @@ const acts = (c: WinCtx): string => `<div class="aims">${COUP_ACTS.filter((a) =>
 const gauge = (c: WinCtx): string => { const x = c.s.coup!; return `<p><b>${c.esc(t('pu_v', { v: Math.floor(x.v), n: COUP_SAFE }))}</b></p>${bar(x.v / COUP_SAFE, x.v < COUP_SAFE * 0.6 ? 'low' : '')}`; };
 export function coupCard(c: WinCtx): string {
   const { esc } = c, x = c.s.coup!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('coup')}<b>${esc(t('pu'))}</b><p>${esc(t('pu_t', { date: c.fdate(x.until), n: COUP_SAFE }))}</p>${gauge(c)}${acts(c)}<button class="link" data-cmd="${esc(JSON.stringify({ t: 'coup', act: 'later' }))}">${esc(t('pu_later'))}</button></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('coup')}<b>${esc(t('pu'))}</b><p>${esc(t('pu_t', { date: c.fdate(x.until), n: COUP_SAFE }))}</p>${gauge(c)}<div class="aims"><button data-a="film" data-v="${DEAL_FILM.coup}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_coup'))}</small></span></button></div>${acts(c)}<button class="link" data-cmd="${esc(JSON.stringify({ t: 'coup', act: 'later' }))}">${esc(t('pu_later'))}</button></div>`;
 }
 export function coupNightCard(c: WinCtx): string {
   const { s, esc } = c;

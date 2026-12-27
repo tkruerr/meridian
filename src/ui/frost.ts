@@ -2,6 +2,7 @@
 
 import { CAMP_COVER, CAMP_HIT, FROST_DAYS, FROST_HIT, FROST_MEN, FROST_SPEED, frostBlock, frostOn, gearCost, hardy, RUSH_FROST, RUSH_HIT, RUSH_SPEED, type FrostPick } from '../sim';
 import { topicHtml } from './art';
+import { DEAL_FILM } from './dealart';
 import { t } from './i18n';
 import type { WinCtx } from './windows';
 
@@ -14,7 +15,7 @@ export function frostCard(c: WinCtx): string {
     const why = frostBlock(s, id);
     return why === 'late' ? '' : `<button data-cmd="${esc(JSON.stringify({ t: 'frost', id }))}" ${why ? 'disabled' : ''}>${c.icon(ICON[id])}<span>${esc(t('fr_' + id))}<small>${esc(t(why ? 'fr_no_gold' : `fr_${id}_s`, n))}</small></span></button>`;
   };
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('frost')}<b>${esc(t(on ? 'fr_now' : 'fr', n))}</b><p>${esc(t('fr_t', n))}${hardy(s, s.player) ? ' ' + esc(t('fr_hardy')) : ''}</p><div class="aims">${btn('gear')}${btn('camp')}${btn('rush')}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'frost', id: 'none' }))}">${esc(t('fr_none'))}</button></div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('frost')}<b>${esc(t(on ? 'fr_now' : 'fr', n))}</b><p>${esc(t('fr_t', n))}${hardy(s, s.player) ? ' ' + esc(t('fr_hardy')) : ''}</p><div class="aims"><button data-a="film" data-v="${DEAL_FILM.frost}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_frost'))}</small></span></button>${btn('gear')}${btn('camp')}${btn('rush')}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'frost', id: 'none' }))}">${esc(t('fr_none'))}</button></div>`;
 }
 export function frostSituation(c: WinCtx): { cls: string; text: string; w: 'military' }[] {
   const { s } = c, f = s.frost;
