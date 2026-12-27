@@ -117,14 +117,14 @@ import { BIKE_LEN, BIKE_MAX, BIKE_RULES, BIKE_STAB, bikeOpen, bikeRival, bikeRou
 import type { BikeShot } from './bike';
 import { SHEEP_ROUNDS, SHEEP_STAB, sheepAt, sheepField, sheepIn, sheepLeft, sheepOpen, sheepRun, sheepScore, sheepSolve } from '../sim/sheep';
 import { sheepSpot, type SheepShot } from './sheep';
-import { CIRCUS_FALLS, CIRCUS_ROUNDS, CIRCUS_STAB, circusCast, circusHolds, circusOpen, circusScore } from '../sim/circus';
+import { CIRCUS_FALLS, CIRCUS_ROUNDS, CIRCUS_STAB, circusCast, circusHolds, circusOpen, circusScore, circusWays } from '../sim/circus';
 import { circusSpot, type CircusShot } from './circus';
-import { LOAF_BACKS, LOAF_ROUNDS, LOAF_STAB, loafAll, loafDrive, loafNext, loafOpen, loafScore, loafStuck, loafTown } from '../sim/loaf';
+import { LOAF_BACKS, LOAF_ROUNDS, LOAF_STAB, loafAll, loafDrive, loafNext, loafOpen, loafScore, loafStuck, loafTown, loafTip, loafUndo, LOAF_FINE } from '../sim/loaf';
 import { loafSpot, type LoafShot } from './loaf';
 import { CUP_STAB, CUP_WINS, cupScore, type CupId } from '../sim/cup';
-import { BARTER_FAILS, BARTER_ROUNDS, BARTER_STAB, barterHeld, barterMarket, barterOpen, barterScore, barterStuck } from '../sim/barter';
+import { BARTER_FAILS, BARTER_ROUNDS, BARTER_STAB, barterHeld, barterMarket, barterOpen, barterScore, barterStuck, barterWays } from '../sim/barter';
 import { barterSpot, type BarterShot } from './barter';
-import { DARK_FAILS, DARK_ROUNDS, DARK_STAB, darkDone, darkLit, darkOpen, darkScore, darkTown } from '../sim/dark';
+import { DARK_FAILS, DARK_ROUNDS, DARK_STAB, darkDone, darkLit, darkOpen, darkScore, darkTown, darkLeft } from '../sim/dark';
 import { darkSpot, type DarkShot } from './dark';
 import { PET_KINDS, PET_TALES, petBlock, petOpen, type PetPick } from '../sim/pet';
 import { petCalled, petSub } from './pet';
@@ -1710,8 +1710,8 @@ export const circusFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   }
   let add = false;
   while (on()) {
-    const cast = circusCast(x.seed, x.round), r = x.round, was = [...x.order], chap = `${place}, ${t('twr_part', { n: r + 1, m: CIRCUS_ROUNDS })}`, name = (i: number): string => t('twr_b' + cast[i].kind); let pick = -1;
-    yield { shot: shot('tower', { cast, order: was, add }), chap, grip: true, sound: add ? 'move' : undefined, text: was.length ? t('twr_next', { b: name(was[was.length - 1]) }) : t(x.falls ? 'twr_again' + x.falls : 'twr_ask' + r), hint: !was.length && !r && !x.falls ? { face: castHtml('emil'), text: t('twr_tip') } : undefined, picks: cast.map((q, i): Pick => ({ icon: '', bare: true, off: was.includes(i), spot: circusSpot(i, cast.length), label: t('twr_pick', { b: name(i), w: q.weight, p: q.power }), go: () => { pick = i; } })) };
+    const cast = circusCast(x.seed, x.round), r = x.round, was = [...x.order], chap = `${place}, ${t('twr_part', { n: r + 1, m: CIRCUS_ROUNDS })}`, name = (i: number): string => t('twr_b' + cast[i].kind), tip = x.falls > (was.length ? 1 : 0) ? circusWays(cast, was)[0]?.[was.length] : undefined; let pick = -1;
+    yield { shot: shot('tower', { cast, order: was, add }), chap, grip: true, sound: add ? 'move' : undefined, text: was.length ? t('twr_next', { b: name(was[was.length - 1]) }) : t(x.falls ? 'twr_again' + x.falls : 'twr_ask' + r), hint: !was.length && !r && !x.falls ? { face: castHtml('emil'), text: t('twr_tip') } : advice('emil', tip === undefined ? '' : name(tip)), picks: cast.map((q, i): Pick => ({ icon: '', bare: true, off: was.includes(i), spot: circusSpot(i, cast.length), label: t('twr_pick', { b: name(i), w: q.weight, p: q.power }), go: () => { pick = i; } })) };
     if (pick < 0 || !on()) return;
     const order = [...was, pick], ok = circusHolds(cast, order); o.run({ t: 'circus', beast: pick }); add = ok && order.length < cast.length;
     if (!ok) yield { shot: shot('tower', { cast, order, add: true, fall: true }), chap, grip: true, text: t('twr_fall' + (x.falls % 3)), sound: 'boo', ms: 3800 };
@@ -1733,8 +1733,9 @@ export const loafFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   let was: number[] | undefined, lost = false;
   while (on()) {
     const r = x.round, g = loafTown(x.seed, r), path = [...x.path], next = loafNext(g, path), back = x.backs < LOAF_BACKS ? path.slice(0, -1) : [], left = g.homes.length + 1 - path.length, chap = `${place}, ${t('lof_part', { n: r + 1, m: LOAF_ROUNDS })}`; let cell = -1;
+    const tip = x.backs > LOAF_FINE ? loafTip(g, path) : -1, undo = x.backs > LOAF_FINE && tip < 0 && back.length ? loafUndo(g, path) : 0, d = tip - path[path.length - 1], rat = tip >= 0 ? t('swp_d' + (d === 1 ? 1 : d === -1 ? 3 : d > 0 ? 2 : 0)) : undo ? t(undo === 1 ? 'lof_undo1' : 'lof_undo', { n: undo }) : '';
     const turned = !!was && was.length > path.length, text = path.length < 2 && !turned ? t('lof_ask' + r) : !next.length ? t('lof_dead', { n: LOAF_BACKS - x.backs }) : turned ? t(back.length || x.backs < LOAF_BACKS ? 'lof_turn' : 'lof_turn0', { n: LOAF_BACKS - x.backs }) : t(left === 1 ? 'lof_one' : 'lof_left', { n: left });
-    yield { shot: shot('town', { town: g, path, was, next }), chap, grip: true, sound: was ? (turned ? 'deny' : 'move') : undefined, text, hint: path.length < 2 && !r && !turned ? { face: castHtml('mara'), text: t('lof_tip') } : undefined, picks: [...next.map((c) => [c, 'lof_to'] as const), ...back.map((c) => [c, 'lof_back'] as const)].map(([c, l]): Pick => ({ icon: '', bare: true, spot: loafSpot(g, c), label: t(l, { x: (c % g.w) + 1, y: Math.floor(c / g.w) + 1 }), go: () => { cell = c; } })) };
+    yield { shot: shot('town', { town: g, path, was, next }), chap, grip: true, sound: was ? (turned ? 'deny' : 'move') : undefined, text, hint: path.length < 2 && !r && !turned && !rat ? { face: castHtml('mara'), text: t('lof_tip') } : advice('mara', rat), picks: [...next.map((c) => [c, 'lof_to'] as const), ...back.map((c) => [c, 'lof_back'] as const)].map(([c, l]): Pick => ({ icon: '', bare: true, spot: loafSpot(g, c), label: t(l, { x: (c % g.w) + 1, y: Math.floor(c / g.w) + 1 }), go: () => { cell = c; } })) };
     if (cell < 0 || !on()) return;
     const to = loafDrive(g, path, cell)!, all = loafAll(g, to), turn = to.length < path.length ? 1 : 0; lost = loafStuck(g, to, x.backs + turn); o.run({ t: 'loaf', cell }); was = path;
     if (all || lost) { yield { shot: shot('town', { town: g, path: to, was: path }), chap, grip: true, text: t(all ? 'lof_all' + r : 'lof_lost'), sound: all ? 'cheer' : 'deny', ms: 3600 }; was = undefined; }
@@ -1754,8 +1755,8 @@ export const barterFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   }
   let add = false;
   while (on()) {
-    const market = barterMarket(x.seed, x.round), r = x.round, was = [...x.way], held = barterHeld(market, was), left = market.steps - was.length, chap = `${place}, ${t('tsm_part', { n: r + 1, m: BARTER_ROUNDS })}`; let pick = -1;
-    yield { shot: shot('market', { market, way: was, add }), chap, grip: true, sound: add ? 'recruit' : undefined, text: was.length ? t(left > 1 ? 'tsm_next' : 'tsm_last', { a: it(held), n: left }) : t(x.fails ? 'tsm_again' + x.fails : 'tsm_ask' + r, { n: left }), hint: !was.length && !r && !x.fails ? { face: castHtml('mara'), text: t('tsm_tip') } : undefined, picks: market.stalls.map((q, i): Pick => ({ icon: '', bare: true, off: q.want !== held, spot: barterSpot(i, market.stalls.length), label: t('tsm_pick', { a: it(q.want), b: it(q.give) }), go: () => { pick = i; } })) };
+    const market = barterMarket(x.seed, x.round), r = x.round, was = [...x.way], held = barterHeld(market, was), left = market.steps - was.length, chap = `${place}, ${t('tsm_part', { n: r + 1, m: BARTER_ROUNDS })}`, tip = x.fails > (was.length ? 1 : 0) ? barterWays(market, was)[0]?.[was.length] : undefined; let pick = -1;
+    yield { shot: shot('market', { market, way: was, add }), chap, grip: true, sound: add ? 'recruit' : undefined, text: was.length ? t(left > 1 ? 'tsm_next' : 'tsm_last', { a: it(held), n: left }) : t(x.fails ? 'tsm_again' + x.fails : 'tsm_ask' + r, { n: left }), hint: !was.length && !r && !x.fails ? { face: castHtml('mara'), text: t('tsm_tip') } : advice('mara', tip === undefined ? '' : t('tsm_pick', { a: it(market.stalls[tip].want), b: it(market.stalls[tip].give) })), picks: market.stalls.map((q, i): Pick => ({ icon: '', bare: true, off: q.want !== held, spot: barterSpot(i, market.stalls.length), label: t('tsm_pick', { a: it(q.want), b: it(q.give) }), go: () => { pick = i; } })) };
     if (pick < 0 || !on()) return;
     const way = [...was, pick], done = barterHeld(market, way) === market.to, sad = barterStuck(market, way); o.run({ t: 'barter', stall: pick }); add = !done && !sad;
     if (sad) yield { shot: shot('market', { market, way, add: true, sad: true }), chap, grip: true, text: t(way.length >= market.steps ? 'tsm_late' : 'tsm_dead', { a: it(barterHeld(market, way)) }), sound: 'deny', ms: 4200 };
@@ -1776,8 +1777,8 @@ export const darkFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   let add = false;
   while (on()) {
-    const town = darkTown(x.seed, x.round), r = x.round, was = [...x.taps], lit = darkLit(town, was), left = town.knocks - was.length, lamps = lit.filter(Boolean).length, chap = `${place}, ${t('drk_part', { n: r + 1, m: DARK_ROUNDS })}`; let pick = -1;
-    yield { shot: shot('town', { town, taps: was, add }), chap, grip: true, sound: add ? 'select' : undefined, text: was.length ? t(left > 1 ? 'drk_next' : 'drk_last', { a: t(lamps > 1 ? 'drk_many' : 'drk_one', { n: lamps }), n: left }) : t(x.fails ? 'drk_again' + x.fails : 'drk_ask' + r, { n: left }), hint: !was.length && !r && !x.fails ? { face: castHtml('emil'), text: t('drk_tip') } : undefined, picks: town.lit.map((_, i): Pick => ({ icon: '', bare: true, spot: darkSpot(town, i), label: t(lit[i] ? 'drk_lit' : 'drk_off', { x: (i % town.w) + 1, y: Math.floor(i / town.w) + 1 }), go: () => { pick = i; } })) };
+    const town = darkTown(x.seed, x.round), r = x.round, was = [...x.taps], lit = darkLit(town, was), left = town.knocks - was.length, lamps = lit.filter(Boolean).length, chap = `${place}, ${t('drk_part', { n: r + 1, m: DARK_ROUNDS })}`, rest = darkLeft(town, was), label = (i: number): string => t(lit[i] ? 'drk_lit' : 'drk_off', { x: (i % town.w) + 1, y: Math.floor(i / town.w) + 1 }), tip = x.fails > (was.length ? 1 : 0) && rest.length <= left ? rest[0] : undefined; let pick = -1;
+    yield { shot: shot('town', { town, taps: was, add }), chap, grip: true, sound: add ? 'select' : undefined, text: was.length ? t(left > 1 ? 'drk_next' : 'drk_last', { a: t(lamps > 1 ? 'drk_many' : 'drk_one', { n: lamps }), n: left }) : t(x.fails ? 'drk_again' + x.fails : 'drk_ask' + r, { n: left }), hint: !was.length && !r && !x.fails ? { face: castHtml('emil'), text: t('drk_tip') } : advice('emil', tip === undefined ? '' : label(tip)), picks: town.lit.map((_, i): Pick => ({ icon: '', bare: true, spot: darkSpot(town, i), label: label(i), go: () => { pick = i; } })) };
     if (pick < 0 || !on()) return;
     const taps = [...was, pick], done = darkDone(town, taps), late = !done && taps.length >= town.knocks; o.run({ t: 'dark', house: pick }); add = !done && !late;
     if (late) yield { shot: shot('town', { town, taps, add: true, late: true }), chap, grip: true, text: t(x.fails < DARK_FAILS ? 'drk_late' : 'drk_late3'), sound: 'alarm', ms: 4200 };

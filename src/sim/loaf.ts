@@ -35,6 +35,13 @@ export function loafDrive(g: LoafTown, path: readonly number[], cell: number): n
   if (!loafNext(g, path).includes(cell)) return null;
   const at = path[path.length - 1], step = Math.floor(at / g.w) === Math.floor(cell / g.w) ? Math.sign(cell - at) : Math.sign(cell - at) * g.w, out = [...path]; for (let c = at; c !== cell;) out.push((c += step)); return out;
 }
+/** Rat: das nächste Feld, von dem aus noch jedes Haus erreichbar ist; -1, wenn es so nicht mehr aufgeht */
+export function loafTip(g: LoafTown, path: readonly number[]): number {
+  const go = (p: number[]): boolean => loafAll(g, p) || steps(p).some((c) => go([...p, c])), steps = (p: readonly number[]): number[] => near(g.w, g.h, p[p.length - 1]).filter((c) => g.homes.includes(c) && !p.includes(c));
+  return steps(path).find((c) => go([...path, c])) ?? -1;
+}
+/** Rat in der Sackgasse: so viele Häuser zurück, bis es wieder aufgeht */
+export function loafUndo(g: LoafTown, path: readonly number[]): number { let n = 0; while (n < path.length - 1 && loafTip(g, path.slice(0, path.length - n)) < 0) n++; return n; }
 export const loafAll = (g: LoafTown, path: readonly number[]): boolean => path.length > g.homes.length;
 /** Es geht nicht weiter, und umkehren ist auch nicht mehr drin */
 export const loafStuck = (g: LoafTown, path: readonly number[], backs: number): boolean => !loafAll(g, path) && backs >= LOAF_BACKS && !loafNext(g, path).length;
