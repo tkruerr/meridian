@@ -49,3 +49,16 @@ it('Der Außenminister bricht einen eigenen Angriff nicht ab, solange das Heer k
   s.day += 365;
   expect(peace()).toBe(true);
 });
+it('Ist der Krieg gewonnen und geht nichts mehr voran, schließt der Außenminister Frieden und verlangt etwas dafür', () => {
+  const { s, p, foe } = start(), w = findWar(s, p, foe)!, step = () => [...peaceSteps(s)].find((x) => x.act === 'peace');
+  let n = 0;
+  for (const i of s.landCells) if (s.owner[i] === foe && n < 0.4 * s.stats[foe].cells) { s.owner[i] = p; n++; }
+  s.ownerVersion++; w.takenA = n;
+  s.day += 100; expect(step()).toBeUndefined();
+  s.day += 500; const x = step(); expect(x).toBeDefined();
+  expect(applyCommand(s, p, x!.cmds[0])).toBe(true); expect(findWar(s, p, foe)).toBeUndefined();
+});
+it('Hat der Freund, dem wir halfen, längst Frieden, kämpfen wir nicht allein weiter', () => {
+  const { s, p, foe } = start(), w = findWar(s, p, foe)!; w.help = s.countries.findIndex((c) => c.tag === 'BEL'); w.takenA = 5;
+  s.day += 130; expect([...peaceSteps(s)].some((x) => x.act === 'peace')).toBe(true);
+});
