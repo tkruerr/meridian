@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-blick-voraus",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Bilder zeigen, was kommt",
+      "en": "Pictures show what comes next"
+    },
+    "text": {
+      "de": "Bei Entscheidungen im Kabinett hängen jetzt Bilder an der Wand: Straßenfest, Protest oder volle Schatzkammer? Tippe einfach auf das Bild, das dir gefällt. Was noch gesperrt ist, trägt ein Schloss.",
+      "en": "Cabinet decisions now come with pictures on the wall: street party, protest or a full treasury? Just tap the picture you like. Anything still locked wears a padlock."
+    }
+  },
+  {
     "id": "2026-12-27-gelber-bus",
     "date": "2026-12-27",
     "image": "city",
