@@ -87,6 +87,7 @@ const ART: Record<KeepId, (c: Ctx) => void> = {
   magic: (c) => { box(c, '#232a3c', -24, -66, 48, 56, 4); oval(c, '#343e58', 0, -65, 23, 5); box(c, '#c8302a', -24, -26, 48, 10, 0); box(c, '#151b2a', -38, -14, 76, 9, 4); for (const d of [-1, 1]) oval(c, '#fff', 8 * d, -78, 5, 15); },
   cake: (c) => { line(c, WOOD, 11, 16, -26, 34, -4); oval(c, 'rgba(200,235,255,.75)', -4, -46, 24, 24); c.strokeStyle = '#c8a040'; c.lineWidth = 7; c.beginPath(); c.arc(-4, -46, 25, 0, 7); c.stroke(); box(c, '#e8a0b8', -16, -50, 24, 14, 2); box(c, '#fff6ec', -17, -54, 26, 6, 3); oval(c, '#d8402f', -4, -58, 4, 4); },
   zodiac: (c) => { for (const d of [-1, 1]) line(c, WOOD, 5, 0, -26, 18 * d, -2); line(c, WOOD, 5, 0, -26, 0, -2); c.save(); c.translate(0, -30); c.rotate(-0.6); box(c, '#c08a3a', -26, -7, 46, 14, 3); box(c, '#f0c060', 18, -10, 16, 20, 3); box(c, '#8a5a24', -32, -5, 8, 10, 2); c.restore(); for (const [x, y] of [[-20, -58], [-6, -66], [30, -62]] as const) oval(c, '#ffe7a0', x, y, 3, 3); },
+  shadow: (c) => { box(c, WOOD, -32, -66, 64, 50, 4); box(c, '#f6c878', -26, -60, 52, 38, 1); c.fillStyle = '#2a1626'; c.beginPath(); c.ellipse(-3, -32, 13, 9, -0.3, 0, 7); c.fill(); for (const d of [0, 1]) { c.beginPath(); c.ellipse(4 + d * 5, -46, 2.6, 10, 0.2 + d * 0.3, 0, 7); c.fill(); } for (const d of [-1, 1]) line(c, WOOD, 5, 22 * d, -16, 26 * d, -2); },
 };
 const HALF = Math.ceil(KEEP_IDS.length / 2), ROWS = 4, TALL = 30 + ROWS * 90;
 /** Zwei Schränke; gezeigt wird der mit dem neuen Stück, sonst der vollere */

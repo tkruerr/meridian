@@ -526,6 +526,7 @@ export type GameEvent =
   | { type: 'magic'; how: 'start' | 'done'; n?: number }
   | { type: 'cake'; how: 'start' | 'done'; n?: number }
   | { type: 'zodiac'; how: 'start' | 'done'; n?: number }
+  | { type: 'shadow'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -786,6 +787,8 @@ export interface MagicJob { until: number; seed: number; round: number; hits: nu
 export interface CakeJob { until: number; seed: number; round: number; pts: number; tried?: number; done?: number }
 /** Sternwarte: Bild, Punkte, verbundene Sterne, Fehler im Bild; done nur im Film nach dem Ende (zodiac.ts) */
 export interface ZodiacJob { until: number; seed: number; round: number; pts: number; pos: number; slips: number; done?: number }
+/** Schattentheater: Rätsel und Treffer; done nur im Film nach dem Ende (shadow.ts) */
+export interface ShadowJob { until: number; seed: number; round: number; hits: number; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -1059,6 +1062,7 @@ export interface GameState {
   magic?: MagicJob; magicNext?: number; // Zaubershow (magic.ts)
   cake?: CakeJob; cakeNext?: number; // Tortenkrimi (cake.ts)
   zodiac?: ZodiacJob; zodiacNext?: number; // Sternwarte (zodiac.ts)
+  shadow?: ShadowJob; shadowNext?: number; // Schattentheater (shadow.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
