@@ -295,9 +295,11 @@ describe('Bots', () => {
     s.countries[a].aggression = 1; // kündigt am ehesten, damit der Test nicht vom Würfelglück abhängt
     for (const c of s.countries) c.nextCourt = 1e9; // hier geht es ums Kündigen, nicht ums Abwerben
     const on = () => s.alliances.some((x) => x.a === a && x.b === b);
-    for (let d = 0; d < 1000; d++) tick(s);
+    // Wer in einem Staatenbund ist, kündigt nicht; ob das Land einem beitritt, hängt vom Lauf der übrigen Welt ab
+    const step = () => { tick(s); s.leagues = s.leagues!.filter((l) => !l.members.includes(a)); };
+    for (let d = 0; d < 1000; d++) step();
     expect(on()).toBe(true); // junge Bündnisse bleiben
-    for (let d = 0; d < 1500 && on(); d++) tick(s);
+    for (let d = 0; d < 1500 && on(); d++) step();
     expect(on()).toBe(false);
     expect(s.truces.some((x) => x.a === a && x.b === b)).toBe(true);
   }, 60000);
