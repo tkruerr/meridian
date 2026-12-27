@@ -1,5 +1,6 @@
 // Schlussstein: Kran über der Baustelle, darunter wächst das Denkmal Stein um Stein (1000 breit, das Handy zeigt beim Fragen etwa 205 bis 795, unten ab 400 liegt am Rechner die Auswahl).
 
+import { figure } from './folk';
 import { CRANE_MISSES, CRANE_ROWS, CRANE_STAB, CRANE_SWING, CRANE_WIDE } from '../sim/crane';
 import type { CraneJob } from '../sim/types';
 import { wideArt } from './art';
@@ -11,11 +12,11 @@ type Ctx = CanvasRenderingContext2D;
 export const CRANE_FILM = 30; // Platz in FILMS (main.ts)
 /** clock.v: Lage des schwingenden Steins, schreibt der Zeichner; at, w: der eben losgelassene Stein; hit: genau, daneben oder dazwischen */
 export interface CraneShot { rows: CraneJob['rows']; miss: number; what: 'swing' | 'drop' | 'end'; clock?: { v: number }; at?: number; w?: number; hit?: 'perfect' | 'ok' | 'miss'; n?: number; color: readonly number[] }
-const H = 35, BASE = 330, INK = '#0b1220', GOLD = '#ffd36b', SK = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'], HA = ['#3a2a22', '#15161c', '#b5622c', '#e0c070'], CO = ['#5aa7e0', '#f08a3a', '#8d5aa8', '#e2604a'], PERIOD = [4.4, 4, 3.6, 3.2, 2.9];
+const H = 35, BASE = 330, INK = '#0b1220', GOLD = '#ffd36b', SK = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'], HA = ['#3a2a22', '#15161c', '#b5622c', '#e0c070'], CO = ['#4a769c', '#b87038', '#735484', '#a84c3e'], PERIOD = [4.4, 4, 3.6, 3.2, 2.9];
 /** Gleichmäßig hin und her, je Stein etwas schneller. */
 export const swing = (row: number, b: number): number => { const p = (b / PERIOD[Math.min(row, 4)] + (row % 2 ? 0.5 : 0)) % 1; return Math.round(CRANE_SWING * (p < 0.5 ? 4 * p - 1 : 3 - 4 * p)); };
 function stone(c: Ctx, x: number, y: number, w: number, i: number, r = 0): void { c.save(); c.translate(x, y); c.rotate(r); box(c, ['#e9e1cf', '#dcd2bc'][i % 2], -w / 2, -H, w, H - 1, 4); box(c, 'rgba(255,255,255,.5)', -w / 2 + 3, -H + 3, w - 6, 5, 2); box(c, 'rgba(120,96,60,.28)', -w / 2, -9, w, 8, 3); box(c, '#d8a53a', -w / 2, -H + 14, w, 9, 1); for (let a = -w / 2 + 14; a < w / 2 - 8; a += 24) oval(c, '#fff0b8', a, -H + 18.5, 2.6); c.restore(); }
-function man(c: Ctx, x: number, y: number, k: number, i: number, up: number, helmet: boolean): void { c.save(); c.translate(x, y); c.scale(k, k); line(c, '#33466b', 7, -6, -20, -6, 0); line(c, '#33466b', 7, 6, -20, 6, 0); box(c, helmet ? '#f08a3a' : CO[i % 4], -13, -52, 26, 34, 8); if (helmet) box(c, '#ffe9a8', -13, -38, 26, 5, 0); line(c, SK[i % 4], 5.5, -12, -45, -22, -45 - 26 * up); line(c, SK[i % 4], 5.5, 12, -45, 22, -45 - 26 * up); oval(c, SK[i % 4], 0, -64, 12, 13); if (helmet) { c.fillStyle = '#ffd84a'; c.beginPath(); c.arc(0, -67, 13.5, Math.PI, 0); c.fill(); box(c, '#ffd84a', -17, -69, 34, 4, 2); } else { c.fillStyle = HA[i % 4]; c.beginPath(); c.ellipse(0, -68, 13, 10, 0, Math.PI, 0); c.fill(); } for (const d of [-4.5, 4.5]) oval(c, INK, d, -63, 1.9); c.strokeStyle = '#7a3a2a'; c.lineWidth = 2; c.beginPath(); c.arc(0, -59, 5, 0.3, 2.8); c.stroke(); c.restore(); }
+function man(c: Ctx, x: number, y: number, k: number, i: number, up: number, helmet: boolean): void { figure(c, x, y, 0.86 * k, { coat: helmet ? '#c07038' : CO[i % 4], skin: SK[i % 4], hair: HA[i % 4], up, i, helmet }); }
 export function drawCrane(c: Ctx, s: CraneShot, t: number, b: number): void {
   const end = s.what === 'end', n = s.n ?? 0, eve = end; c.save(); c.lineCap = c.lineJoin = 'round';
   const g = c.createLinearGradient(0, 0, 0, 380); g.addColorStop(0, eve ? '#1c2350' : '#6fb6dc'); g.addColorStop(1, eve ? '#e08a5a' : '#f3ead0'); c.fillStyle = g; c.fillRect(-60, -60, 1120, 460);

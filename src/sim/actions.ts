@@ -191,6 +191,7 @@ import { cargoGo } from './cargo';
 import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
+import { cakeGo } from './cake';
 import { magicGo } from './magic';
 import { capsuleGo } from './capsule';
 import { diveGo } from './dive';
@@ -344,6 +345,7 @@ export type Command =
   | { t: 'dive'; pick: number } // 1 einpacken oder tiefer, 0 liegen lassen oder auftauchen, -1 abgelehnt
   | { t: 'capsule'; v: number } // Versprechen, Ding, Dauer oder öffnen (0), -1 abgesagt
   | { t: 'magic'; pick: number } // Nummer der Antwort, -1 abgesagt
+  | { t: 'cake'; pick: number } // Platz der beschuldigten Person, -1 abgesagt
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
   | { t: 'cave'; act: number } // 1 tiefer, 0 umkehren, -1 abgesagt
@@ -561,6 +563,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'dive': return who === s.player && diveGo(s, cmd.pick);
     case 'capsule': return who === s.player && capsuleGo(s, cmd.v);
     case 'magic': return who === s.player && magicGo(s, cmd.pick);
+    case 'cake': return who === s.player && cakeGo(s, cmd.pick);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
     case 'cave': return who === s.player && caveGo(s, cmd.act);

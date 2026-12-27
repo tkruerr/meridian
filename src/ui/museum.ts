@@ -1,5 +1,6 @@
 // Kunstschätze retten: Museumssaal mit undichtem Dach, unten der Lastwagen (1000 breit, das Handy zeigt beim Fragen etwa 205 bis 795, unten ab 340 liegt am Rechner die Auswahl).
 
+import { figure } from './folk';
 import { MUSEUM_N, MUSEUM_ROOM, MUSEUM_SIZE, MUSEUM_STAB } from '../sim/museum';
 import { topicHtml } from './art';
 import { t } from './i18n';
@@ -39,7 +40,7 @@ function truck(c: Ctx, s: MuseumShot, x: number, y: number, t: number): void {
   c.fillStyle = '#e6a13a'; c.beginPath(); c.moveTo(W + 12, 66); c.lineTo(W + 12, -2); c.lineTo(W + 52, -2); c.quadraticCurveTo(W + 66, 4, W + 70, 30); c.lineTo(W + 80, 36); c.lineTo(W + 80, 66); c.fill(); c.fillStyle = '#cfeaf6'; c.beginPath(); c.moveTo(W + 28, 6); c.lineTo(W + 50, 6); c.quadraticCurveTo(W + 59, 10, W + 61, 29); c.lineTo(W + 28, 29); c.fill(); oval(c, '#e8b98c', W + 42, 21, 7, 8); box(c, '#3f5a78', W + 34, 11, 16, 5, 2); oval(c, GOLD, W + 77, 46, 4, 5);
   for (const k of [46, 96, W - 60, W + 46]) { oval(c, INK, k, 72, 17); oval(c, '#c9d0d8', k, 72, 7); const a = s.what === 'drive' ? t * 12 : 0; line(c, INK, 2, k - 5 * Math.cos(a), 72 - 5 * Math.sin(a), k + 5 * Math.cos(a), 72 + 5 * Math.sin(a)); } c.restore();
 }
-function folk(c: Ctx, x: number, y: number, i: number, up: number, tint: string): void { const S = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'][i % 4], H = ['#3a2a22', '#15161c', '#b5622c', '#d9d5cc'][(i * 3) % 4]; line(c, S, 7, x - 13, y + 32, x - 23, y + 32 - 36 * up); line(c, S, 7, x + 13, y + 32, x + 23, y + 32 - 36 * up); box(c, i % 3 ? ['#5aa7e0', '#e0a03a', '#8d5aa8'][i % 3] : tint, x - 17, y + 18, 34, 110, 9); oval(c, S, x, y, 14, 16); c.fillStyle = H; c.beginPath(); c.ellipse(x, y - 4, 15, 13, 0, Math.PI, 0); c.fill(); for (const e of [-5, 5]) oval(c, INK, x + e, y + 1, 2); c.strokeStyle = '#7a2a26'; c.lineWidth = 2; c.beginPath(); c.arc(x, y + 5, 5, 0.2, 2.9); c.stroke(); }
+function folk(c: Ctx, x: number, y: number, i: number, up: number, tint: string): void { figure(c, x, y + 116, 1.45, { coat: i % 3 ? ['#4a769c', '#b0803a', '#735484'][i % 3] : tint, skin: ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'][i % 4], hair: ['#3a2a22', '#15161c', '#b5622c', '#d9d5cc'][(i * 3) % 4], up, i }); }
 export function drawMuseum(c: Ctx, s: MuseumShot, t: number, b: number): void {
   c.save(); c.lineCap = c.lineJoin = 'round'; c.textAlign = 'left'; c.textBaseline = 'middle';
   if (s.what === 'look') {

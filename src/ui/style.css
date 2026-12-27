@@ -220,7 +220,7 @@ button.bwide:disabled .art{filter:saturate(.35) brightness(.72)}
 .saves:not(.news)>ul{margin-top:10px}
 .saves:not(.news)>ul>li{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .saves li .hint{display:block}.saves li .row{margin:0}
-.saves .msg{margin-top:8px;color:var(--good)}
+.saves .msg{margin-top:8px;color:var(--good)}.saves .msg.bad{color:var(--war-ink)}
 .rank ol{margin-top:6px}
 .rank>ol>li{display:flex;gap:11px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:16px}
 .rank>ol>li:first-child{border:0}.rank>ol>li>span:first-child{width:24px;text-align:right;color:var(--dim)}

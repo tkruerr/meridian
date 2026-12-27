@@ -2,6 +2,7 @@
 
 import { blob, limb, poly, type Ctx } from '../render/scenes';
 import { make } from './art';
+import { plain as bare } from './tone';
 
 const S = 96, INK = '#0c1423', GOLD = '#e6b93f', IVORY = '#f4efe3';
 export type CastId = 'mara' | 'emil' | 'otto' | 'marshal' | 'voss' | 'unknown';
@@ -18,7 +19,7 @@ export const castHtml = (id: CastId, cls = ''): string => `<img class="portrait 
 
 const ell = (c: Ctx, x: number, y: number, rx: number, ry: number): void => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 7); c.fill(); };
 /** Brustbild ohne Hintergrund für Filme, 96 breit und hoch */
-export const castBust = (c: Ctx, id: CastId): void => draw(c, id, true);
+export const castBust = (c: Ctx, id: CastId): void => bare(c, () => draw(c, id, true));
 function draw(c: Ctx, id: CastId, plain = false): void {
   const l = LOOK[id], w = l.w, X = 48, hidden = id === 'unknown';
   if (!plain) {

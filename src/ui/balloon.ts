@@ -1,5 +1,6 @@
 // Ballonrennen: Himmel mit drei Windhöhen und 14 Spalten über einer Landschaft (1000 breit, das Handy zeigt beim Fragen etwa 205 bis 795, unten ab 400 liegt am Rechner die Auswahl).
 
+import { figure } from './folk';
 import { AIR_COLS, AIR_ROWS, AIR_STAB } from '../sim/balloon';
 import type { BalloonRace } from '../sim/types';
 import { topicHtml } from './art';
@@ -12,7 +13,7 @@ type At = readonly [number, number];
 export const AIR_FILM = 31; // Platz in FILMS (main.ts)
 /** from: Lage beider Ballons vor der Runde; moves: wohin der Spieler kann; end: n Sterne */
 export interface BalloonShot { x: Pick<BalloonRace, 'wind' | 'me' | 'them'>; what: 'look' | 'fly' | 'end'; from?: readonly [At, At]; moves?: readonly At[]; n?: number; own: readonly number[]; foe: readonly number[] }
-const CW = 39, CH = 92, X0 = 228, Y0 = 52, INK = '#0b1220', GOLD = '#ffd36b', SK = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'], HA = ['#3a2a22', '#15161c', '#b5622c', '#e0c070'], CO = ['#5aa7e0', '#f08a3a', '#8d5aa8', '#e2604a'];
+const CW = 39, CH = 92, X0 = 228, Y0 = 52, INK = '#0b1220', GOLD = '#ffd36b', SK = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'], HA = ['#3a2a22', '#15161c', '#b5622c', '#e0c070'], CO = ['#4a769c', '#b87038', '#735484', '#a84c3e'];
 /** Fläche eines Feldes im Bild, zum Antippen. */
 export const airSpot = ([c, r]: At): [number, number, number, number] => [X0 + c * CW - 6, Y0 + r * CH, CW + 12, CH];
 const mid = ([c, r]: At): [number, number] => [X0 + c * CW + CW / 2, Y0 + r * CH + CH / 2];
@@ -29,7 +30,7 @@ function wind(c: Ctx, x: number, y: number, v: number, t: number, lit: boolean):
   if (!v) { c.globalAlpha = 0.85; oval(c, '#fff', x - 6, y + 2, 9, 6); oval(c, '#fff', x + 5, y + 3, 9, 5); oval(c, '#fff', x, y - 3, 8, 6); c.globalAlpha = 1; return; }
   const f = ['', '#9fd0ea', '#3f9ad6', '#1f4fa8'][v], s = 3 * Math.sin(t * 3 + x * 0.05); for (let i = 0; i < v; i++) { const a = x + (i - (v - 1) / 2) * 9 + s; for (const [w, k] of [[7, '#fff'], [4, f]] as const) line(c, k, lit ? w + 0.8 : w, a - 4, y - 8, a + 4, y, a - 4, y + 8); }
 }
-function man(c: Ctx, x: number, y: number, i: number, up: number): void { line(c, '#33466b', 6, x - 5, y - 18, x - 5, y); line(c, '#33466b', 6, x + 5, y - 18, x + 5, y); box(c, CO[i % 4], x - 11, y - 46, 22, 30, 7); line(c, SK[i % 4], 5, x - 10, y - 40, x - 19, y - 40 - 24 * up); line(c, SK[i % 4], 5, x + 10, y - 40, x + 19, y - 40 - 24 * up); oval(c, SK[i % 4], x, y - 56, 10.5, 11.5); c.fillStyle = HA[(i + 1) % 4]; c.beginPath(); c.ellipse(x, y - 60, 11.5, 9, 0, Math.PI, 0); c.fill(); oval(c, INK, x - 4, y - 55, 1.6); oval(c, INK, x + 4, y - 55, 1.6); }
+function man(c: Ctx, x: number, y: number, i: number, up: number): void { figure(c, x, y, 0.76, { coat: CO[i % 4], skin: SK[i % 4], hair: HA[(i + 1) % 4], up, i }); }
 function land(c: Ctx, eve: boolean): void {
   const g = c.createLinearGradient(0, 0, 0, 380); g.addColorStop(0, eve ? '#5a78c0' : '#5fb0e0'); g.addColorStop(1, eve ? '#ffd9a0' : '#e6f4f6'); c.fillStyle = g; c.fillRect(-60, -60, 1120, 500);
   c.fillStyle = '#9ac0c8'; c.beginPath(); c.moveTo(-60, 400); for (let x = -60; x <= 1060; x += 70) c.lineTo(x, 316 + 34 * Math.sin(x * 0.021) + (x % 140 ? 0 : -22)); c.lineTo(1060, 400); c.fill();

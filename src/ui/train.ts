@@ -1,5 +1,6 @@
 // Jungfernfahrt: drei Gleise von oben nach unten, links die Lok, rechts die Weiche (1000 breit, das Handy zeigt beim Fragen etwa 205 bis 795).
 
+import { figure, hand } from './folk';
 import { TRAIN_N, TRAIN_STAB } from '../sim/train';
 import { topicHtml } from './art';
 import { t } from './i18n';
@@ -10,7 +11,7 @@ type Ctx = CanvasRenderingContext2D;
 export const TRAIN_FILM = 39; // Platz in FILMS (main.ts)
 /** held: angetipptes Gleis; moved: der eben umgesetzte Wagen, steht in yard schon am Ziel; done: Zug fertig */
 export interface TrainShot { what: 'yard' | 'end'; yard: readonly (readonly number[])[]; held?: number; moved?: readonly [number, number]; done?: boolean; n?: number; color: readonly number[]; goal: readonly number[] }
-const Y = [140, 224, 308], X0 = 318, W = 88, INK = '#0b1220', GOLD = '#ffd36b', IVORY = '#fdf8ea', BODY = ['#d9604a', '#e0a03a', '#4fa078', '#3f78b0', '#8d5aa8'], SK = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'], HA = ['#3a2a22', '#15161c', '#b5622c', '#d9d5cc'], CO = ['#5aa7e0', '#f08a3a', '#8d5aa8', '#e2604a', '#4fa078'];
+const Y = [140, 224, 308], X0 = 318, W = 88, INK = '#0b1220', GOLD = '#ffd36b', IVORY = '#fdf8ea', BODY = ['#d9604a', '#e0a03a', '#4fa078', '#3f78b0', '#8d5aa8'], SK = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'], HA = ['#3a2a22', '#15161c', '#b5622c', '#d9d5cc'], CO = ['#4a769c', '#b87038', '#735484', '#a84c3e', '#4a7a62'];
 export const trainSpot = (i: number): [number, number, number, number] => [205, Y[i] - 62, 590, 80];
 const wheel = (c: Ctx, x: number, y: number, r: number, a: number): void => { oval(c, INK, x, y, r); oval(c, '#aeb6c0', x, y, r * 0.55); line(c, INK, 2, x - r * Math.cos(a) * 0.5, y - r * Math.sin(a) * 0.5, x + r * Math.cos(a) * 0.5, y + r * Math.sin(a) * 0.5); };
 /** Wagen: x linke Kante, y Schienenoberkante, 80 breit; v 0 bis 4 bestimmt Farbe und Ladung */
@@ -31,7 +32,7 @@ function loco(c: Ctx, x: number, y: number, t: number, roll: number, color: read
   box(c, '#25574a', 64, -70, 38, 58, 3); box(c, '#1d2b33', 60, -75, 46, 8, 3); box(c, '#ffe9a8', 71, -62, 24, 22, 3); oval(c, SK[2], 83, -48, 7, 8); box(c, '#2b4a7a', 75, -61, 16, 7, 3); oval(c, '#fff4c0', 5, -34, 6); box(c, '#c0392b', 0, -14, 104, 6, 2); c.fillStyle = '#c0392b'; c.beginPath(); c.moveTo(4, -10); c.lineTo(-10, 0); c.lineTo(14, 0); c.fill();
   wheel(c, 20, -7, 9, roll); wheel(c, 46, -10, 12, roll); wheel(c, 76, -10, 12, roll); line(c, '#dfe3ea', 4, 46 + 6 * Math.cos(roll), -10 + 6 * Math.sin(roll), 76 + 6 * Math.cos(roll), -10 + 6 * Math.sin(roll)); line(c, '#6b4630', 2.4, -2, -30, -2, -62); c.fillStyle = f; c.beginPath(); c.moveTo(-2, -62); c.quadraticCurveTo(8, -66 + 3 * Math.sin(t * 6), 18, -60); c.lineTo(18, -48); c.quadraticCurveTo(8, -54 + 3 * Math.sin(t * 6), -2, -50); c.fill(); c.restore();
 }
-function folk(c: Ctx, x: number, y: number, k: number, i: number, up: number, flag?: readonly number[]): void { c.save(); c.translate(x, y); c.scale(k, k); box(c, CO[i % 5], -16, -46, 32, 100, 9); line(c, SK[i % 4], 6, 14, -40, 26, -40 - 26 * up); if (flag) { line(c, '#6b4630', 2.4, 26, -34 - 26 * up, 26, -76 - 26 * up); box(c, `rgb(${flag.join()})`, 26, -76 - 26 * up, 25, 15, 1); } oval(c, SK[i % 4], 0, -62, 13, 15); c.fillStyle = HA[(i * 3) % 4]; c.beginPath(); c.ellipse(0, -64, 14.5, 15, 0, 0, 7); c.fill(); c.restore(); }
+function folk(c: Ctx, x: number, y: number, k: number, i: number, up: number, flag?: readonly number[]): void { const z = 1.12 * k, [hx, hy] = hand(up); figure(c, x, y + 54 * k, z, { coat: CO[i % 5], skin: SK[i % 4], hair: HA[(i * 3) % 4], up, i, back: true }); if (flag) { const X = x + hx * z, Y = y + 54 * k + hy * z; line(c, '#6b4630', 2.4, X, Y + 8, X, Y - 36); box(c, `rgb(${flag.join()})`, X, Y - 36, 25, 15, 1); } }
 const rails = (c: Ctx, x1: number, x2: number, y: number): void => { for (let x = x1; x < x2; x += 18) box(c, '#6b5238', x, y, 9, 11, 1); line(c, '#c3ccd6', 4, x1, y + 2, x2, y + 2); line(c, '#8a93a2', 2, x1, y + 8, x2, y + 8); };
 export function drawTrain(c: Ctx, s: TrainShot, t: number, b: number): void { c.save(); c.lineCap = c.lineJoin = 'round'; if (s.what === 'end') depart(c, s, t, b); else yard(c, s, t, b); c.restore(); }
 function yard(c: Ctx, s: TrainShot, t: number, b: number): void {

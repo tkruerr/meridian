@@ -85,6 +85,7 @@ const ART: Record<KeepId, (c: Ctx) => void> = {
   movie: (c) => { box(c, WOOD, -26, -6, 52, 6, 2); c.save(); c.translate(0, -32); c.rotate(-0.06); box(c, '#17202e', -28, -14, 56, 36, 3); for (let i = 0; i < 2; i++) line(c, '#fbf3e0', 2, -22, i * 9, 22, i * 9); c.translate(-28, -16); c.rotate(-0.28); box(c, '#fbf3e0', 0, -9, 56, 9, 2); for (let i = 0; i < 4; i++) { c.fillStyle = '#17202e'; c.beginPath(); c.moveTo(4 + i * 14, 0); c.lineTo(9 + i * 14, -9); c.lineTo(15 + i * 14, -9); c.lineTo(10 + i * 14, 0); c.fill(); } c.restore(); },
   dive: (c) => { box(c, WOOD, -26, -6, 52, 6, 2); box(c, '#b8783a', -22, -16, 44, 11, 5); oval(c, '#d08a44', 0, -36, 21, 21); for (const [x, r] of [[0, 10], [-18, 5], [18, 5]] as const) { oval(c, '#7a4a20', x, -36, r + 3, r + 3); oval(c, '#1a3a4a', x, -36, r, r); } oval(c, 'rgba(255,255,255,.5)', -4, -40, 3, 4); },
   magic: (c) => { box(c, '#232a3c', -24, -66, 48, 56, 4); oval(c, '#343e58', 0, -65, 23, 5); box(c, '#c8302a', -24, -26, 48, 10, 0); box(c, '#151b2a', -38, -14, 76, 9, 4); for (const d of [-1, 1]) oval(c, '#fff', 8 * d, -78, 5, 15); },
+  cake: (c) => { line(c, WOOD, 11, 16, -26, 34, -4); oval(c, 'rgba(200,235,255,.75)', -4, -46, 24, 24); c.strokeStyle = '#c8a040'; c.lineWidth = 7; c.beginPath(); c.arc(-4, -46, 25, 0, 7); c.stroke(); box(c, '#e8a0b8', -16, -50, 24, 14, 2); box(c, '#fff6ec', -17, -54, 26, 6, 3); oval(c, '#d8402f', -4, -58, 4, 4); },
 };
 const HALF = Math.ceil(KEEP_IDS.length / 2), ROWS = 4, TALL = 30 + ROWS * 90;
 /** Zwei Schränke; gezeigt wird der mit dem neuen Stück, sonst der vollere */
