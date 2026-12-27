@@ -1491,3 +1491,5 @@ html.noredgreen{--good:#7cc7f7}
 .clknotes time { opacity: .65; font-size: 12px; }
 .clknotes b { margin: 0; font-size: 12px; }
 .clknotes .yes b { color: var(--good); } .clknotes .no b { color: #f0b83a; }
+/* Fünf Antworten passen am Computer in eine Reihe, sechs in zwei gleiche: Das Bild darüber behält mehr Platz */
+@media (min-width:1000px){.film .fpicks:not(:has(.num,.turn,.pot,.part,.chair)):has(>button:nth-child(5):last-child){grid-template-columns:repeat(5,1fr)}.film .fpicks:not(:has(.num,.turn,.pot,.part,.chair)):has(>button:nth-child(6):last-child){grid-template-columns:repeat(3,1fr)}}
