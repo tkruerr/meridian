@@ -45,6 +45,7 @@ import { finiCard } from './ui/fini';
 import { voyageCard } from './ui/voyage';
 import { thiefCard } from './ui/thief';
 import { gazetteCard } from './ui/gazette';
+import { tricksHtml } from './ui/tricks';
 import { worldgamesCard } from './ui/worldgames';
 import { luckCard } from './ui/luck';
 import { giantCard, giantSituation } from './ui/giant';
@@ -924,6 +925,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'trust': key = 'ev_tr_' + e.how; raw = { v: String(Math.abs(e.v)) }; cls = e.how === 'up' ? 'good' : 'bad'; break;
       case 'jab': key = 'ev_jb_' + e.how; ids = { c: e.foe }; cls = e.how === 'hit' ? 'good' : e.how === 'miss' ? 'bad' : ''; break;
       case 'worldgames': key = e.how === 'host' && e.c === p ? 'ev_wsp_host_me' : e.how === 'medal' ? 'ev_wsp_medal' + (e.n ?? 0) : e.how === 'done' && e.n === 1 ? 'ev_wsp_won' : 'ev_wsp_' + e.how; if (e.c !== undefined) ids = { c: e.c }; raw = { n: String(e.n ?? 0), v: fmt(e.gold ?? 0) }; cls = e.how === 'scandal' ? 'bad' : (e.how === 'host' && e.c === p) || (e.how === 'medal' && !!e.n) || (e.how === 'done' && (e.n ?? 9) <= 3) ? 'good' : ''; break;
+      case 'trick': key = e.how === 'play' ? 'ev_trk_' + e.id : 'ev_trk_' + e.how; raw = { v: fmt(e.n ?? 0) }; if (e.id) keys = { x: 'trk_' + e.id }; cls = 'good'; break;
       case 'gazette': key = 'ev_gaz_' + (e.how === 'rank' ? 'rank' + e.n : e.how); raw = { v: fmt((e.n ?? 0) * 1000) }; cls = e.how === 'oops' ? 'bad' : e.how === 'rank' ? 'good' : ''; break;
       case 'thief': key = 'ev_th_' + e.how; raw = { city: e.city === undefined ? '' : cityName(s, e.city, lang()), v: fmt(e.gold ?? 0) }; cls = e.how === 'gone' || e.how === 'offer' ? 'bad' : e.how === 'wrong' ? '' : 'good'; break;
       case 'voyage': key = 'ev_vy_' + e.how; raw = { city: e.city === undefined ? '' : cityName(s, e.city, lang()), n: String(e.n ?? 0), v: fmt(e.gold ?? 0) }; cls = e.how === 'late' ? 'bad' : e.how === 'home' || e.how === 'done' ? 'good' : ''; break;
@@ -1265,6 +1267,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'trust': return e.how === 'up' ? 'cheer' : 'alarm';
     case 'jab': return e.how === 'hit' ? 'cheer' : e.how === 'miss' ? 'boo' : 'notify';
     case 'worldgames': return e.how === 'scandal' ? 'boo' : e.how === 'done' ? ((e.n ?? 9) === 1 ? 'triumph' : 'cheer') : e.how === 'medal' ? (e.n ? 'cheer' : 'loss') : 'notify';
+    case 'trick': return e.how === 'play' ? 'cheer' : 'notify';
     case 'gazette': return e.how === 'rank' ? 'cheer' : e.how === 'oops' ? 'loss' : 'notify';
     case 'thief': return e.how === 'caught' ? 'triumph' : e.how === 'right' ? 'cheer' : e.how === 'gone' ? 'loss' : 'notify';
     case 'voyage': return e.how === 'home' ? 'cheer' : e.how === 'late' ? 'loss' : 'notify';
@@ -2825,7 +2828,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'subsidy': return e.to === p || e.by === p;
     case 'proxy': case 'corridor': case 'coal': case 'finale': case 'guest': case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'egg': case 'gourd': case 'soda': case 'cargo': case 'cave': case 'fair': case 'junction': case 'pancake': case 'heist': case 'penpal': case 'speech': case 'showdown': case 'cold': case 'loom': case 'feud': case 'ferry': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
-    case 'call': case 'dry': case 'gavel': case 'giant': case 'cabal': case 'fall': case 'jab': case 'yoke': case 'fini': case 'thief': case 'gazette': case 'voyage': case 'worldgames': case 'ladder': case 'liege': case 'warbond': case 'doze': case 'pactSwap': case 'joint': case 'coup': case 'upset': case 'golden': // eigene Zeile, damit sich gleichzeitige Änderungen nicht in die Quere kommen
+    case 'call': case 'dry': case 'gavel': case 'giant': case 'cabal': case 'fall': case 'jab': case 'yoke': case 'fini': case 'thief': case 'trick': case 'gazette': case 'voyage': case 'worldgames': case 'ladder': case 'liege': case 'warbond': case 'doze': case 'pactSwap': case 'joint': case 'coup': case 'upset': case 'golden': // eigene Zeile, damit sich gleichzeitige Änderungen nicht in die Quere kommen
     case 'victory': return true;
     case 'worldEvent': return e.on;
     default: return false;
@@ -3230,7 +3233,7 @@ function sidePanel(): string {
   } else if (started && p < 0) out.push(watchHtml(winCtx()));
   else if (started && !selected.size) {
     out.push(situation());
-    out.push(waysHtml(winCtx(), offers.filter((x) => x.kind === 'peace').map((x) => x.from)), warList());
+    out.push(waysHtml(winCtx(), offers.filter((x) => x.kind === 'peace').map((x) => x.from)), tricksHtml(winCtx()), warList());
     out.push(armyList());
     out.push(`${raiseBlock(p)}<div class="row"><button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}<button data-a="help" data-v="${helpIndex('controls')}">${icon('CircleQuestionMark')}${esc(t('controls'))}</button></div>`);
   }

@@ -37,6 +37,7 @@ import { jabGuess, jabOpen } from './jab';
 import { voyageAdvice, voyageOpen } from './voyage';
 import { thiefAdvice, thiefOpen } from './thief';
 import { gazetteAdvice, gazetteOpen } from './gazette';
+import { trickAdvice } from './tricks';
 import { finiAdvice, finiOpen } from './fini';
 import { worldgamesActs, worldgamesBlock, worldgamesCost, worldgamesOpen } from './worldgames';
 import { ladderBlock, ladderOpen } from './ladder';
@@ -133,7 +134,8 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (l) yield ['mail', [['done', { t: 'mail', id: l.id, ans: MAIL_TASTE[styleOf(s, l.c)].warm >= MAIL_TASTE[styleOf(s, l.c)].cool ? 'warm' : 'cool' }]], undefined, l.c];
     if (mateDue(s)) yield ['mate', when(has(s, s.mate!.due!.gold), 'pay', { t: 'mate', act: 'pay' })];
   } else if (area === 'army') {
-    const a = promotion(s), l = loreDue(s), c = captiveOpen(s);
+    const a = promotion(s), l = loreDue(s), c = captiveOpen(s), trick = trickAdvice(s);
+    if (trick) yield ['trick', [['done', { t: 'trick', id: trick }]]];
     if (a) yield ['promote', talentChoices(a).slice(0, 1).map((pick): Pick => ['done', { t: 'promote', id: a.id, pick }])];
     if (l) yield ['lore', loreChoices(l).slice(0, 1).map((pick): Pick => ['done', { t: 'lore', id: l.id, pick }])];
     if (c) yield ['captive', (c === 'own' ? (['pay', 'raid', 'hero'] as const) : (['sell', 'quiz', 'free'] as const)).filter((act) => !captiveBlock(s, act) && (act !== 'pay' || has(s, payCost(s)))).map((act): Pick => [act, { t: 'captive', act }])];
