@@ -2050,7 +2050,9 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
   const hit = armyAt(sx, sy, true, mode === 'tap' && !canMove);
   if (hit >= 0) {
     // Übereinanderliegende Armeen (gleiche Zelle, gleiches Ziel) werden zusammen gewählt
-    const h = s.armies.find((a) => a.id === hit)!;
+    const own = s.armies.find((a) => a.id === hit)!;
+    // Einführung: Liegt die Flotte im Hafen neben der Armee, zählt ein Tipp auf sie für die Armee. Otto will sie gleich über Land schicken.
+    const h = introOpen && COACH_STEPS[coachAt] === 'army' && own.owner === s.player && own.kind === 'fleet' ? coachArmy() ?? own : own;
     const stack = s.armies.filter((a) => a.owner === h.owner && a.cell === h.cell && a.next === h.next).map((a) => a.id);
     if (!shift) selected.clear();
     if (stack.every((id) => selected.has(id))) for (const id of stack) selected.delete(id);
@@ -2063,7 +2065,8 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
   const o = s.owner[cell];
   // Einführung: Wer knapp daneben klickt, bekommt trotzdem die nächste Armee
   if (introOpen && COACH_STEPS[coachAt] === 'army' && o === s.player) {
-    const near = s.armies.filter((a) => a.owner === o).sort((a, b) => cellDistance(a.cell, cell, s.W) - cellDistance(b.cell, cell, s.W))[0];
+    const mine = s.armies.filter((a) => a.owner === o), foot = mine.filter((a) => a.kind !== 'fleet');
+    const near = (foot.length ? foot : mine).sort((a, b) => cellDistance(a.cell, cell, s.W) - cellDistance(b.cell, cell, s.W))[0];
     if (near) { for (const a of s.armies) if (a.owner === o && a.cell === near.cell) selected.add(a.id); audio.play('select'); render(); return; }
   }
   const neutral = o !== 0xffff && o !== s.player && !atWar(s, s.player, o) && !hasAccess(s, s.player, o);
@@ -2115,22 +2118,26 @@ function boxSelect(x0: number, y0: number, x1: number, y1: number) {
   render();
 }
 
-/** Handy, Einführung: Am oberen Kartenrand lässt sich nichts nach unten rücken, der Norden bliebe hinter dem Berater. So nah heran liegt die Zelle darunter frei. */
 /** Die Armee, auf die der Berater zeigt: die in der Hauptstadt, sonst irgendeine an Land. */
 const coachArmy = () => { const p = s.player, mine = s.armies.filter((a) => a.owner === p); return mine.find((x) => x.cell === s.countries[p].capital && x.kind !== 'fleet') ?? mine.find((x) => x.kind !== 'fleet') ?? mine[0]; };
 /** Wohin der Spieler in der Einführung tippen soll: auf seine Armee, dann auf eine Stadt als Ziel, später auf ein Nachbarland. */
 function coachSpots(): { cell: number; army?: number }[] {
   if (!introOpen || s.player < 0) return [];
   if (COACH_STEPS[coachAt] === 'army') { const a = coachArmy(); return a && !selected.size ? [{ cell: a.cell, army: a.id }] : []; }
+  const gap = (cell: number, from: number) => { const x = Math.abs((cell % s.W) - (from % s.W)); return Math.hypot(Math.min(x, s.W - x), Math.floor(cell / s.W) - Math.floor(from / s.W)); };
   if (COACH_STEPS[coachAt] === 'move') {
     const from = s.armies.find((a) => selected.has(a.id) && a.kind !== 'fleet')?.cell;
     if (from === undefined) return [];
-    const far = (cell: number) => Math.hypot((cell % s.W) - (from % s.W), Math.floor(cell / s.W) - Math.floor(from / s.W));
+    const far = (cell: number) => gap(cell, from);
     const goal = citiesOf(s, s.player).map((i) => s.cities![i].cell).filter((c) => far(c) >= 4).sort((x, y) => far(x) - far(y))[0];
     return goal === undefined ? [] : [{ cell: goal }];
   }
-  return COACH_STEPS[coachAt] === 'land' ? s.stats[s.player].neighbors.filter((n) => s.countries[n].alive).sort((a, b) => s.stats[b].cells - s.stats[a].cells).slice(0, 2).map((n) => ({ cell: s.countries[n].capital })) : [];
+  if (COACH_STEPS[coachAt] !== 'land') return [];
+  // Unter den sechs größten Nachbarn die zwei nächsten: groß genug zum Antippen, und ihre Ringe liegen nicht hinter der Tafel des Beraters.
+  const home = s.countries[s.player].capital, cap = (n: number) => s.countries[n].capital;
+  return s.stats[s.player].neighbors.filter((n) => s.countries[n].alive).sort((a, b) => s.stats[b].cells - s.stats[a].cells).slice(0, 6).sort((a, b) => gap(cap(a), home) - gap(cap(b), home)).slice(0, 2).map((n) => ({ cell: cap(n) }));
 }
+/** Handy, Einführung: Am oberen Kartenrand lässt sich nichts nach unten rücken, der Norden bliebe hinter dem Berater. So nah heran liegt die Zelle darunter frei. */
 const coachZoom = (cell: number) => (introOpen && view.viewport.screenHeight > view.viewport.screenWidth ? Math.min(3, (0.46 * view.viewport.screenHeight) / ((Math.floor(cell / s.W) + 0.5) * CELL)) : 0);
 
 /** Am Handy den Blick auf die Weltkarte freimachen: Fenster zu, offene Karten auf „Wartet auf deine Antwort“. */
@@ -2140,9 +2147,9 @@ function clearView() {
 }
 function centerOn(cell: number) {
   const vp = view.viewport, near = coachZoom(cell);
-  // Der Ort steht in der Mitte der freien Fläche: hochkant liegen die Tafeln unten, quer am Handy rechts.
+  // Der Ort steht in der Mitte der freien Fläche: hochkant liegen die Tafeln unten, in der Einführung oben der Berater, quer am Handy rechts.
   const z = Math.max(near, vp.scale.x), up = matchMedia('(max-width:640px)').matches;
-  const down = up ? (vp.screenHeight * 0.14) / z : 0, side = !up && innerWidth <= 1000 && innerHeight <= 500 ? (vp.screenWidth * 0.14) / z : 0;
+  const down = up ? (vp.screenHeight * (introOpen ? -0.06 : 0.14)) / z : 0, side = !up && innerWidth <= 1000 && innerHeight <= 500 ? (vp.screenWidth * 0.14) / z : 0;
   vp.animate({ position: { x: (cell % s.W + 0.5) * CELL + side, y: (Math.floor(cell / s.W) + 0.5) * CELL + down }, ...(near > vp.scale.x ? { scale: near } : {}), time: 450, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
@@ -2450,7 +2457,14 @@ function act(a: string, v: number) {
     case 'coachSkip': goCoach(coachSkip(coachAt)); break;
     case 'coachShow': {
       const cap = s.countries[p].capital;
-      if (COACH_STEPS[coachAt] === 'land') { focusCountry(p); for (const n of s.stats[p].neighbors) if (s.countries[n].alive) centerHint(n); break; }
+      if (COACH_STEPS[coachAt] === 'land') {
+        const spots = coachSpots(), vp = view.viewport, up = vp.screenHeight > vp.screenWidth;
+        // Liegt der nächste Nachbar nicht im Bild (Japan, Australien), fliegt der Blick zu ihm statt zum eigenen Land.
+        const seen = spots.some((x) => { const q = vp.toScreen((x.cell % s.W + 0.5) * CELL, (Math.floor(x.cell / s.W) + 0.5) * CELL); return q.x > 30 && q.x < vp.screenWidth - 30 && q.y > vp.screenHeight * (up ? 0.38 : 0.1) && q.y < vp.screenHeight * 0.88; });
+        if (!seen && spots.length) centerOn(spots[0].cell); else if (!seen) focusCountry(p);
+        for (const x of spots) view.markTarget(x.cell);
+        break;
+      }
       const a = COACH_STEPS[coachAt] === 'army' ? coachArmy() : undefined;
       centerOn(a?.cell ?? cap);
       if (a) view.markTarget(a.cell); else for (const c of citiesOf(s, p).slice(0, 4)) view.markTarget(s.cities![c].cell);
@@ -2962,7 +2976,7 @@ function render() {
     if (modeMenu) parts.push(modeMenuHtml());
     if (aim) parts.push(`<div class="offer aim" role="status">${icon('Crosshair')}${esc(t('aim', { w: t('k_' + aim) }))}<button data-a="aimOff">${esc(t('aimCancel'))}</button></div>`);
     // Während der Einführung wartet alles andere, auch die Lage mit ihren Vorschlägen
-    const side = introOpen && COACH_STEPS[coachAt] !== 'end' && !selected.size && view.selectedCountry < 0 ? '' : sidePanel();
+    const side = introOpen && (COACH_STEPS[coachAt] !== 'end' || matchMedia('(max-width:640px)').matches) && !selected.size && view.selectedCountry < 0 ? '' : sidePanel();
     const coach = introOpen ? coachHtml({ at: coachAt, fresh: coachAt !== coachSeen, done: coachWon && !coachLost, lost: coachLost, name: name(s.player), touch: touchUI(), esc, icon: (n) => icon(n as keyof typeof ICONS), topic: helpIndex }) : '';
     coachSeen = introOpen ? coachAt : -1;
     if (coach) deck.clear();
