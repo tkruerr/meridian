@@ -3,6 +3,7 @@
 import { CADRE_XP, FALLEN_ACTS, FALLEN_STAB, fallenBlock, legends, LORE_FX, LORE_GREAT, LORE_GROW, LORE_MAX, LORE_WINS, loreChoices, loreCity, loreDue, MOURN_STAB, OATH_BROKEN, OATH_DAYS, OATH_FX, OATH_KEPT, OATH_WINS, raiseCost, type Army, type FallenAct, type GameState, type LoreId } from '../sim';
 import { topicHtml } from './art';
 import { bannerHtml } from './banner';
+import { DEAL_FILM } from './dealart';
 import { lang, t } from './i18n';
 import { fxText, signed, type WinCtx } from './windows';
 
@@ -23,7 +24,7 @@ export function fallenCard(c: WinCtx): string {
     const no = fallenBlock(s, act);
     return `<button data-cmd="${esc(JSON.stringify({ t: 'fallen', act }))}" ${no ? 'disabled' : ''}>${c.icon(ACT_ICON[act])}<span>${esc(t('fa_' + act))}<small>${esc(t(no ? (no === 'gold' ? 'pe_no_gold' : 'fa_no_' + no) : `fa_${act}_s`, n))}</small></span></button>`;
   }).join('');
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('of_peace')}${bannerHtml(x.id, 'lost')}<b>${esc(t('fa_title', n))}</b><p>${esc(t('fa_text', n))} ${esc(t('dl_until', { date: c.fdate(x.until) }))}</p><div class="aims">${btns}</div></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('of_peace')}${bannerHtml(x.id, 'lost')}<b>${esc(t('fa_title', n))}</b><p>${esc(t('fa_text', n))} ${esc(t('dl_until', { date: c.fdate(x.until) }))}</p><div class="aims"><button data-a="film" data-v="${DEAL_FILM.fallen}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_fallen'))}</small></span></button>${btns}</div></div>`;
 }
 /** Eine Armee mit Namen oder auf dem Weg dorthin, für das Armeefenster. */
 export function loreLine(c: WinCtx, a: Army): string {

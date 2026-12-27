@@ -233,6 +233,17 @@ import { crisisCard } from './cold';
 import { loomCard } from './loom';
 import { roadCard } from './road';
 import { upsetOutCard, upsetWonCard } from './upset';
+import { caughtOpen } from '../sim/agent';
+import { lostOpen } from '../sim/election';
+import { fallenOpen } from '../sim/legend';
+import { pinchOpen } from '../sim/pinch';
+import { openingDue } from '../sim/race';
+import { squeezeAsk } from '../sim/tradewar';
+import { caughtCard } from './agent';
+import { lostCard } from './election';
+import { fallenCard } from './legend';
+import { openingCard } from './race';
+import { pinchCard, squeezeCard } from './tradewar';
 import { DGN_HATCH, DGN_KINDS, DGN_LOVE, DGN_MEALS, dragonEggGold, dragonFx, dragonLean, dragonMuseumGold, dragonOpen } from '../sim/dragon';
 import { JOUST_BEATS, JOUST_BEST, JOUST_HP, JOUST_MOVES, JOUST_REL, JOUST_STAB, joustGold, joustOpen } from '../sim/joust';
 import type { ArenaShot, DrakeShot } from './drakeden';
@@ -2610,6 +2621,12 @@ function dealNow(o: Studio, id: DealId): DealNow | null {
   if (id === 'crisis') return crisisOpen(s) ? { on: s.cold!, card: 'ask', foe: patron(s), html: crisisCard(c), who: voice('emil'), ask: t('dls_ask_crisis') } : null;
   if (id === 'affair') return affairOpen(s) ? { on: s.cabinet!.affair!, card: 'ask', html: affairCard(c), who: voice('mara'), ask: t('dls_ask_affair') } : null;
   if (id === 'upset') { const u = upsetAsk(s); return u ? { on: s.upset!, card: u, foe: s.upset!.foe, html: (u === 'won' ? upsetWonCard : upsetOutCard)(c), who: voice('mara'), ask: t('dls_ask_upset_' + u) } : null; }
+  if (id === 'opening') return openingDue(s) ? { on: s.opening!, card: 'ask', html: openingCard(c), who: voice('mara'), ask: t('dls_ask_opening') } : null;
+  if (id === 'caught') return caughtOpen(s) ? { on: s.agent!.caught!, card: 'ask', foe: s.agent!.caught!.by, html: caughtCard(c), who: voice('mara'), ask: t('dls_ask_caught') } : null;
+  if (id === 'pinch') return pinchOpen(s) ? { on: s.pinch!, card: 'ask', foe: s.pinch!.by, html: pinchCard(c), who: voice('emil'), ask: t('dls_ask_pinch') } : null;
+  if (id === 'squeeze') { const q = s.squeeze; return squeezeAsk(s) ? { on: q!.ask!, card: q!.ask!.kind, foe: q!.foe, more: q!.leak !== undefined && q!.leak >= 0 ? [q!.leak] : undefined, html: squeezeCard(c), who: voice('emil'), ask: t('dls_ask_squeeze_' + q!.ask!.kind) } : null; }
+  if (id === 'lost') return lostOpen(s) ? { on: s.vote!.lost!, card: 'ask', html: lostCard(c), who: voice('mara'), ask: t('dls_ask_lost') } : null;
+  if (id === 'fallen') { const x = s.legend?.lost; return fallenOpen(s) ? { on: x!, card: 'ask', foe: x!.by >= 0 ? x!.by : undefined, html: fallenCard(c), who: voice('otto'), ask: t('dls_ask_fallen') } : null; }
   if (id === 'race') { const r = raceRival(s); return r >= 0 ? { on: s.countries[s.player].wonder!, card: 'ask', foe: r, html: raceCard(c), who: voice('mara'), ask: t('dls_ask_race') } : null; }
   if (id === 'hearts') return heartsOpen(s) ? { on: s.hearts!, card: s.hearts!.ask!, foe: s.hearts!.foe, html: heartsCard(c), who: s.hearts!.ask === 'protest' ? guest(o, s.hearts!.foe) : voice('mara'), ask: t('dls_ask_hearts_' + s.hearts!.ask) } : null;
   if (id === 'bubble') return bubbleOpen(s) ? { on: s.bubble!, card: s.bubble!.parts > 0 ? 'in' : 'ask', html: bubbleCard(c), who: voice('emil'), ask: t(s.bubble!.parts > 0 ? 'dls_ask_bubble_in' : 'dls_ask_bubble') } : null;
@@ -2618,7 +2635,7 @@ function dealNow(o: Studio, id: DealId): DealNow | null {
   if (id === 'frost') return frostOpen(s) ? { on: s.frost!, card: 'ask', html: frostCard(c), who: voice('otto'), ask: t('dls_ask_frost') } : null;
   return cabalOpen(s) ? { on: s.cabal!, card: 'ask', foe: s.cabal!.foe, more: cabalIds(s), html: cabalCard(c), ask: t('dls_ask_cabal') } : null;
 }
-const DEAL_SOUND: Record<string, NonNullable<Beat['sound']>> = { 'warbond:full': 'cheer', 'warbond:half': 'boo', 'warbond:none': 'boo', 'fall:free': 'cheer', 'fall:grab': 'war', 'yoke:tear': 'alarm', 'yoke:stand': 'war', 'yoke:buy': 'cheer', 'yoke:keep': 'peace', 'cabal:join': 'war', 'ferry:wave': 'cheer', 'peril:relief': 'move', 'peril:watch': 'battle', 'dry:home': 'cheer', 'dry:tax': 'boo', 'call:now': 'cheer', 'call:stay': 'peace', 'wedge:blow': 'battle', 'feud:calm': 'peace', 'feud:claim': 'war', 'stray:feast': 'cheer', 'stray:ban': 'boo', 'proxy:arms': 'move', 'frost:rush': 'battle', 'race:push': 'battle', 'hearts:join': 'triumph', 'hearts:buy': 'triumph', 'hearts:waive': 'peace', 'hearts:defy': 'cheer', 'bubble:sell': 'cheer', 'capture:mercy': 'peace', 'coup:medal': 'cheer', 'coup:pay': 'cheer', 'answer:spend': 'cheer', 'answer:feast': 'cheer', 'answer:relief': 'cheer', 'answer:share': 'peace', 'answer:apply': 'cheer', 'answer:raid': 'battle', 'answer:convoy': 'move', 'loom:show': 'jet', 'loom:call': 'move', 'crisis:mediate': 'ring', 'crisis:loyal': 'war', 'crisis:out': 'peace', 'affair:back': 'boo', 'upset:rush': 'battle', 'upset:friend': 'peace', 'upset:free': 'cheer', 'upset:lord': 'war' };
+const DEAL_SOUND: Record<string, NonNullable<Beat['sound']>> = { 'warbond:full': 'cheer', 'warbond:half': 'boo', 'warbond:none': 'boo', 'fall:free': 'cheer', 'fall:grab': 'war', 'yoke:tear': 'alarm', 'yoke:stand': 'war', 'yoke:buy': 'cheer', 'yoke:keep': 'peace', 'cabal:join': 'war', 'ferry:wave': 'cheer', 'peril:relief': 'move', 'peril:watch': 'battle', 'dry:home': 'cheer', 'dry:tax': 'boo', 'call:now': 'cheer', 'call:stay': 'peace', 'wedge:blow': 'battle', 'feud:calm': 'peace', 'feud:claim': 'war', 'stray:feast': 'cheer', 'stray:ban': 'boo', 'proxy:arms': 'move', 'frost:rush': 'battle', 'race:push': 'battle', 'hearts:join': 'triumph', 'hearts:buy': 'triumph', 'hearts:waive': 'peace', 'hearts:defy': 'cheer', 'bubble:sell': 'cheer', 'capture:mercy': 'peace', 'coup:medal': 'cheer', 'coup:pay': 'cheer', 'answer:spend': 'cheer', 'answer:feast': 'cheer', 'answer:relief': 'cheer', 'answer:share': 'peace', 'answer:apply': 'cheer', 'answer:raid': 'battle', 'answer:convoy': 'move', 'loom:show': 'jet', 'loom:call': 'move', 'crisis:mediate': 'ring', 'crisis:loyal': 'war', 'crisis:out': 'peace', 'affair:back': 'boo', 'upset:rush': 'battle', 'upset:friend': 'peace', 'upset:free': 'cheer', 'upset:lord': 'war', 'opening:world': 'peace', 'opening:people': 'cheer', 'caught:free': 'battle', 'caught:ransom': 'peace', 'pinch:back': 'boo', 'pinch:route': 'move', 'squeeze:aid': 'cheer', 'squeeze:warn': 'alarm', 'lost:coal': 'peace', 'lost:defy': 'boo', 'fallen:raise': 'triumph', 'fallen:oath': 'war', 'fallen:mourn': 'peace' };
 const dealFilm = (id: DealId) => (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
   const d = dealNow(o, id); if (!d) return;
   const s = o.s(), box = new DOMParser().parseFromString(d.html, 'text/html'), chap = t('dls_at_' + id, { date: o.date() }), said = [...box.querySelectorAll('.offer p:not(.hint)')].map((p) => p.textContent!.trim()).filter(Boolean);
@@ -2632,7 +2649,7 @@ const dealFilm = (id: DealId) => (o: Studio, _fresh: boolean): Film => reel((fun
   yield { shot: shot({ what: 'one', id: key }), chap, text: t(`dls_${id}_${acts[act].act}`), hint: news ? { face: '', text: news } : undefined, sound: DEAL_SOUND[key] ?? 'notify' };
 })(), true);
 type Pick2 = { what: DealShot['what']; id: string; ids?: readonly string[] };
-export const [ferryFilm, warbondFilm, fallFilm, yokeFilm, cabalFilm, perilFilm, dryFilm, musterFilm, wedgeFilm, feudFilm, strayFilm, proxyFilm, frostFilm, wonderRaceFilm, heartsFilm, bubbleFilm, captureFilm, grumbleFilm, answerFilm, loomFilm, tollFilm, brinkFilm, affairFilm, overthrowFilm] = (['ferry', 'warbond', 'fall', 'yoke', 'cabal', 'peril', 'dry', 'call', 'wedge', 'feud', 'stray', 'proxy', 'frost', 'race', 'hearts', 'bubble', 'capture', 'coup', 'answer', 'loom', 'road', 'crisis', 'affair', 'upset'] as const).map(dealFilm);
+export const [ferryFilm, warbondFilm, fallFilm, yokeFilm, cabalFilm, perilFilm, dryFilm, musterFilm, wedgeFilm, feudFilm, strayFilm, proxyFilm, frostFilm, wonderRaceFilm, heartsFilm, bubbleFilm, captureFilm, grumbleFilm, answerFilm, loomFilm, tollFilm, brinkFilm, affairFilm, overthrowFilm, ribbonFilm, caughtFilm, pinchFilm, squeezeFilm, votedOutFilm, fallenFilm] = (['ferry', 'warbond', 'fall', 'yoke', 'cabal', 'peril', 'dry', 'call', 'wedge', 'feud', 'stray', 'proxy', 'frost', 'race', 'hearts', 'bubble', 'capture', 'coup', 'answer', 'loom', 'road', 'crisis', 'affair', 'upset', 'opening', 'caught', 'pinch', 'squeeze', 'lost', 'fallen'] as const).map(dealFilm);
 
 // ---------- Weltspiele: die Wettkämpfe selbst spielen ----------
 const tenth = (v: number): string => v.toLocaleString(lang() === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });

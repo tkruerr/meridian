@@ -31,5 +31,5 @@ export function raceCard(c: WinCtx): string {
 export function openingCard(c: WinCtx): string {
   const { s, esc } = c, id = s.opening!.id;
   const sub = (o: OpeningId) => (OPENINGS[o].rel ? `${signed(OPENINGS[o].rel!)} ${t('awRel')}` : OPENINGS[o].stab ? `${signed(OPENINGS[o].stab!)} ${t('awStab')}` : t('awGain', { v: c.fmt(openingGold(s)) }));
-  return `<div class="offer dilemma waraim" role="dialog">${wideArt(id)}<b>${esc(t('opTitle', { w: t('wo_' + id) }))}</b><p>${esc(t('opText'))} <span class="good">${esc(fxText(WONDERS.find((x) => x.id === id)!.fx))}</span></p><div class="aims">${(['world', 'people', 'toll'] as OpeningId[]).map((o) => button(c, { t: 'opening', id: o }, ICON[o], t('op2_' + o), sub(o))).join('')}</div></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${wideArt(id)}<b>${esc(t('opTitle', { w: t('wo_' + id) }))}</b><p>${esc(t('opText'))} <span class="good">${esc(fxText(WONDERS.find((x) => x.id === id)!.fx))}</span></p><div class="aims"><button data-a="film" data-v="${DEAL_FILM.opening}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_opening'))}</small></span></button>${(['world', 'people', 'toll'] as OpeningId[]).map((o) => button(c, { t: 'opening', id: o }, ICON[o], t('op2_' + o), sub(o))).join('')}</div></div>`;
 }
