@@ -69,6 +69,13 @@ export function meetGavel(s: GameState, act: GavelAct): boolean {
   for (const b of l) if (b !== up && b.max < g.price * 1.03) b.out = true;
   return true;
 }
+/** Zum Üben: eine Versteigerung, die sofort beginnt */
+export function openGavel(s: GameState, seed: number): void {
+  const p = s.player, unit = 100, seats = [...s.stats[p].neighbors, ...s.countries.keys()].filter((c, i, l) => c !== p && s.countries[c]?.alive && l.indexOf(c) === i).slice(0, GAVEL_SEATS), ids = Object.keys(LOTS); for (const c of seats) s.countries[c].treasury = Math.max(1e5, s.countries[c].treasury); s.lots = []; s.lotsGone = [];
+  s.gavel = { lot: ids[seed % ids.length], price: unit * GAVEL_OPEN, lead: -1, turn: 0, until: s.day + GAVEL_DAYS, bids: seats.map((c, i) => ({ c, max: unit * (GAVEL_LOW + 3 + (GAVEL_HIGH - GAVEL_LOW - 3) * odd(seed + i * 17, 7)), ...(odd(seed, i + 3) < 0.25 ? { stone: true as const } : {}) })) };
+}
+/** Wer es bekommt, wenn wir aussteigen */
+export const gavelHeir = (s: GameState): number => inside(s).sort((a, b) => b.max - a.max || a.c - b.c)[0]?.c ?? -1;
 export const lotsLeft = (s: GameState): string[] => Object.keys(LOTS).filter((id) => !s.lots?.includes(id) && !s.lotsGone?.includes(id));
 export const lotFx = (s: GameState): Fx[] => (s.lots ?? []).map((id) => LOTS[id] ?? {});
 export function gavelStep(s: GameState): void {

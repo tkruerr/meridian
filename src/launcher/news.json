@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-auktionssaal",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Im Auktionssaal: Zum Ersten, zum Zweiten …",
+      "en": "In the auction hall: going once, going twice …"
+    },
+    "text": {
+      "de": "Bei Versteigerungen sitzt du jetzt mit im Saal. Drei Länder heben ihre Schilder, wer schwitzt, ist bald pleite, und der Hammer wartet nicht.",
+      "en": "At auctions you now sit in the hall yourself. Three countries raise their paddles, whoever sweats is nearly broke, and the hammer does not wait."
+    }
+  },
+  {
     "id": "2026-12-27-weltspiele-selbst",
     "date": "2026-12-27",
     "image": "city",
