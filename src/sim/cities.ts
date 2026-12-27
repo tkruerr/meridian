@@ -10,6 +10,7 @@ import { roadIncome } from './road';
 import { wallRent } from './wall';
 import { straitIncome } from './strait';
 import { bump } from './counters';
+import { cellDistance } from './grid';
 import { mods, stability } from './mods';
 import { hasTech, RES_BUDGET, setUniShare } from './tech';
 import { roleTaken } from './role';
@@ -49,6 +50,11 @@ export function citiesOf(s: GameState, c: number): number[] {
 const coast = new WeakMap<City[], Int32Array>();
 const HARBOR_RANGE = 3; // Zellen (≈ 130 km): Flusshäfen wie Hamburg oder London zählen mit
 const SEA_MIN = 100; // kleinere Gewässer sind Binnenseen ohne Weg aufs Meer
+/** Hafenstädte an Flüssen und Fjorden: Hier legen Seeschiffe an, obwohl das offene Meer ein Stück weg ist */
+const RIVER_PORTS = new Set(['Hamburg', 'Bremen', 'London', 'Belém', 'Macapá', 'Matadi', 'Qaanaaq', 'Narsarsuaq', 'Sues', 'Bordeaux', 'Nantes', 'Kalkutta', 'Palembang', 'Port Harcourt', 'Bergen', 'Trondheim', 'Sundsvall', 'Glasgow', 'Washington', 'Portland']);
+const SHORE = 1.5; // Zellen (≈ 65 km)
+/** Hafen wie bei harborCell, aber nur, wo man wirklich Schiffe sieht: nicht in Mailand, Turin oder Florenz. */
+export function seaPort(s: GameState, i: number): number { const h = harborCell(s, i); return h >= 0 && (RIVER_PORTS.has(s.cities![i].de) || cellDistance(h, s.cities![i].cell, s.W) <= SHORE) ? h : -1; }
 /** Nächste Meereszelle vor der Stadt oder -1 (Binnenstadt). */
 export function harborCell(s: GameState, i: number): number {
   const list = s.cities!;

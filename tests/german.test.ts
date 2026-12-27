@@ -39,6 +39,9 @@ it('setzt Artikel nach Fall und Geschlecht', () => {
     ['<b>Schweiz</b> und <b>Niederlande</b> führen Krieg', '<b>Die Schweiz</b> und die <b>Niederlande</b> führen Krieg'],
     ['Bündnis zwischen Polen und Niederlande aufgelöst', 'Bündnis zwischen Polen und den Niederlanden aufgelöst'],
     ['Frieden zwischen Iran und USA', 'Frieden zwischen dem Iran und den USA'],
+    ['Auch Iran hat einen Drachen. Auch USA hat einen', 'Auch der Iran hat einen Drachen. Auch die USA haben einen'],
+    ['Nur Schweiz ziert sich. Besiege Iran. Blip gehört jetzt USA', 'Nur die Schweiz ziert sich. Besiege den Iran. Blip gehört jetzt den USA'],
+    ['Du stehst vor Iran', 'Du stehst vor dem Iran'],
     ['Schweiz', 'Schweiz'], ['Krieg gegen Polen', 'Krieg gegen Polen'],
   ]) expect(withArticles(a)).toBe(b);
 });

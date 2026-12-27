@@ -3,7 +3,7 @@
 // einen Kaperbrief gegen ein anderes Land. Wer sie erwischt, entscheidet über die Truhe. Ohne Zufallsstrom.
 
 import { getPathFinder, orderMove } from './actions';
-import { harborCell } from './cities';
+import { seaPort } from './cities';
 import { bump } from './counters';
 import { addRelation, linked } from './diplomacy';
 import { cellDistance, dxWrap } from './grid';
@@ -36,7 +36,7 @@ export const pirateGuess = (s: GameState): boolean => pirateHere(s) && !s.pirate
 const pay = (s: GameState, days: number): number => Math.max(2, Math.round(s.stats[s.player].income * days * 10) / 10);
 export const pirateTrapCost = (s: GameState): number => pay(s, PIRATE_TRAP_PAY), pirateHireCost = (s: GameState): number => pay(s, PIRATE_HIRE_PAY);
 /** Der eigene Hafen, in dem sie als Freundin ankert; -1: keiner */
-export function pirateHome(s: GameState): number { let best = -1, near = Infinity; s.cities!.forEach((x, i) => { const h = portOwner(s, i) === s.player ? harborCell(s, i) : -1; if (h < 0) return; const d = dist(s, x.cell, s.countries[s.player].capital); if (d < near) { near = d; best = h; } }); return best; }
+export function pirateHome(s: GameState): number { let best = -1, near = Infinity; s.cities!.forEach((x, i) => { const h = portOwner(s, i) === s.player ? seaPort(s, i) : -1; if (h < 0) return; const d = dist(s, x.cell, s.countries[s.player].capital); if (d < near) { near = d; best = h; } }); return best; }
 export function pirateFx(s: GameState): [number, Fx][] { return piratePal(s) ? [[s.player, PIRATE_PAL]] : []; }
 /** Tage bis zum nächsten Hafen */
 export const pirateEta = (s: GameState): number => Math.max(1, (s.pirate!.path!.length - 1) * PIRATE_STEP + Math.max(0, s.pirate!.step! - s.day));
@@ -58,12 +58,12 @@ export function pirateMeans(s: GameState, hint: PirateHint, opts: readonly numbe
   return l.length > 1 && l[0].v - l[1].v < 1 ? -1 : l[0]?.c ?? -1;
 }
 const wayTo = (s: GameState, city: number): number[] | null => {
-  const h = harborCell(s, city); if (h < 0) return null;
+  const h = seaPort(s, city); if (h < 0) return null;
   const w = getPathFinder(s).find(s, s.pirate!.cell!, h, navalOf(s.player), 20000); return w && w.length <= PIRATE_WAY ? w : null;
 };
 /** Die nächsten Häfen: drei zur Auswahl, einer davon möglichst beim Spieler. Mit Kaperbrief geht es ohne Rätsel zum vereinbarten Land. */
 function plan(s: GameState): boolean {
-  const r = s.pirate!, near = s.cities!.map((_, i) => i).filter((i) => { const o = portOwner(s, i), h = o < 0 ? -1 : harborCell(s, i); if (h < 0) return false; const d = dist(s, h, r.cell!); return d >= 4 && d <= PIRATE_RANGE; });
+  const r = s.pirate!, near = s.cities!.map((_, i) => i).filter((i) => { const o = portOwner(s, i), h = o < 0 ? -1 : seaPort(s, i); if (h < 0) return false; const d = dist(s, h, r.cell!); return d >= 4 && d <= PIRATE_RANGE; });
   const order = (l: number[]): number[] => l.map((i) => ({ i, v: dist(s, s.cities![i].cell, r.cell!) / PIRATE_RANGE + odd(s, s.day + 100 + i) * 0.9 + (r.seen!.includes(i) ? 2 : 0) })).sort((a, b) => a.v - b.v || a.i - b.i).map((x) => x.i);
   delete r.opts; delete r.hint; delete r.trap; delete r.sail;
   if (r.hire) for (const i of order(near.filter((i) => portOwner(s, i) === r.hire!.c)).slice(0, 4)) { const w = wayTo(s, i); if (w?.length) { r.to = i; r.path = w; return true; } }
@@ -104,7 +104,7 @@ export const pirateDaily = (s: GameState, l = pirateClose(s)): number => Math.mi
 export function pirateMarks(s: GameState): number[] {
   if (!pirateHere(s) || s.pirate!.hire) return [];
   const m = new Map<number, number>(), p = s.player;
-  s.cities!.forEach((_, i) => { const o = portOwner(s, i), h = o < 0 ? -1 : harborCell(s, i); if (h < 0 || o === p || linked(s, p, o)) return; const d = dist(s, h, s.pirate!.cell!); if (d >= 4 && d <= PIRATE_RANGE && d < (m.get(o) ?? Infinity)) m.set(o, d); });
+  s.cities!.forEach((_, i) => { const o = portOwner(s, i), h = o < 0 ? -1 : seaPort(s, i); if (h < 0 || o === p || linked(s, p, o)) return; const d = dist(s, h, s.pirate!.cell!); if (d >= 4 && d <= PIRATE_RANGE && d < (m.get(o) ?? Infinity)) m.set(o, d); });
   return [...m].sort((a, b) => Number(atWar(s, p, b[0])) - Number(atWar(s, p, a[0])) || a[1] - b[1] || a[0] - b[0]).slice(0, 3).map((x) => x[0]);
 }
 export function hirePirate(s: GameState, c: number): boolean {
@@ -130,7 +130,7 @@ function caught(s: GameState): void { const r = s.pirate!; r.hull = 0; delete r.
 
 /** Startplatz: vor einem fremden Hafen, ein Stück von der eigenen Hauptstadt entfernt */
 function dawn(s: GameState): number {
-  const cap = s.countries[s.player].capital, l = s.cities!.map((_, i) => harborCell(s, i)).filter((h) => h >= 0 && dist(s, h, cap) >= 8 && dist(s, h, cap) <= 40);
+  const cap = s.countries[s.player].capital, l = s.cities!.map((_, i) => seaPort(s, i)).filter((h) => h >= 0 && dist(s, h, cap) >= 8 && dist(s, h, cap) <= 40);
   return l.length ? l[Math.floor(odd(s, 5) * l.length)] : -1;
 }
 function arrive(s: GameState): void {
