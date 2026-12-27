@@ -1,10 +1,11 @@
 // Befreiung bei Nacht: der Weg ins Gefängnis, gemalt auf die Bühne (1000 breit, das Handy zeigt nur etwa 311 bis 689, Boden bei 398).
 
-import type { SneakId } from '../sim';
+import type { SneakAct, SneakId } from '../sim';
 import { box, ease, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
-export interface SneakShot { id: SneakId; done?: 'good' | 'ok' | 'bad' }
+/** way: so sähe eine Antwort aus, für die Bilderwand vor der Wahl */
+export interface SneakShot { id: SneakId; done?: 'good' | 'ok' | 'bad'; way?: SneakAct }
 const INK = '#0b1220', IVORY = '#f4ead2', GOLD = '#e6b93f', RED = '#ff5a44', SKIN = '#e8b98c', COAT = '#6c7a4c', FLOOR = 398;
 /** Jemand aus dem Trupp, geduckt und ganz in Schwarz. */
 function scout(c: Ctx, x: number, y: number, i: number, t: number, go: number): void {
@@ -48,6 +49,26 @@ const ART: Record<SneakId, (c: Ctx, t: number) => void> = {
     const q = (t * 0.7) % 1; c.strokeStyle = `rgba(230,185,63,${1 - q})`; c.lineWidth = 4; for (const d of [-1, 1]) { c.beginPath(); c.arc(588, 292, 14 + 34 * q, d < 0 ? 2.6 : -0.55, d < 0 ? 3.7 : 0.55); c.stroke(); }
   },
 };
+/** Womit abgelenkt wird; dreht sich um die eigene Mitte */
+const BAIT: Record<SneakId, (c: Ctx, t: number) => void> = {
+  dog: (c) => { line(c, '#a8452c', 26, -22, 6, 0, 0, 22, 6); line(c, '#d8705a', 8, -18, 0, 0, -5, 16, 0); },
+  snore: (c) => { oval(c, '#7c8698', 0, 0, 20, 16); oval(c, '#a8b2c2', -5, -5, 8, 5); },
+  lamp: (c) => { box(c, '#a8b2c2', -17, -20, 34, 40, 5); box(c, '#d9483a', -17, -9, 34, 18, 0); box(c, '#d8dee8', -18, -22, 36, 6, 2); },
+  cards: (c) => { oval(c, '#a87c1c', 0, 0, 22, 22); oval(c, GOLD, 0, 0, 17, 17); box(c, '#a87c1c', -3, -9, 6, 18, 2); },
+  truck: (c) => { line(c, '#8b96a4', 7, 0, 10, 0, 62); oval(c, IVORY, 0, -6, 30, 30); oval(c, RED, 0, -6, 25, 25); box(c, IVORY, -17, -11, 34, 10, 2); },
+  creak: (c, t) => { oval(c, '#e89048', 0, 0, 25, 22); for (const d of [-1, 1]) { c.fillStyle = '#e89048'; c.beginPath(); c.moveTo(d * 23, -8); c.lineTo(d * 22, -36); c.lineTo(d * 5, -19); c.fill(); oval(c, '#fff4a0', d * 9, -4, 5.4, 6); oval(c, INK, d * 9, -4, 2, 5); for (const y of [4, 9]) line(c, IVORY, 2, d * 13, y, d * 34, y + (y - 6)); } oval(c, INK, 0, 11, 6, 4 + 3 * Math.abs(Math.sin(t * 4))); },
+};
+/** Der Trupp vor der Wahl: geduckt, mit einem Trick oder im vollen Lauf */
+function plan(c: Ctx, id: SneakId, way: SneakAct, t: number): void {
+  if (way === 'dash') for (let i = 0; i < 6; i++) line(c, 'rgba(244,234,210,.6)', 5, 214 + ((i * 37) % 50) - ((t * 90) % 24), 292 + i * 18, 276 + ((i * 53) % 44) - ((t * 90) % 24), 292 + i * 18);
+  for (let i = 2; i >= 0; i--) { c.save(); c.translate((way === 'dash' ? 352 : way === 'soft' ? 306 : 268) + i * (way === 'dash' ? 62 : 50), FLOOR); if (way === 'soft') c.scale(1.05, 0.62); if (way === 'dash') c.rotate(0.16); scout(c, 0, 0, i, t, way === 'dash' ? 1 : 0); c.restore(); }
+  if (way === 'soft') { c.fillStyle = IVORY; c.font = '700 34px Georgia, serif'; c.textAlign = 'center'; c.fillText('pssst', 352, 306 + 3 * Math.sin(t * 2)); }
+  if (way === 'lure') {
+    if (id === 'truck' || id === 'creak') { c.save(); c.translate(430, id === 'truck' ? 292 : 272); c.rotate(0.08 * Math.sin(t * 4)); c.scale(1.25, 1.25); BAIT[id](c, t); c.restore(); return; } // Schild und Miauen halten sie hoch
+    for (let i = 0; i < 6; i++) { const u = (i + 0.5) / 6; oval(c, 'rgba(244,234,210,.7)', 372 + 150 * u, 292 - 120 * Math.sin(u * 2.7), 4); }
+    c.save(); c.translate(478 + 4 * Math.sin(t * 3), 176 + 5 * Math.sin(t * 4)); c.rotate(0.5 * Math.sin(t * 2)); c.scale(1.35, 1.35); BAIT[id](c, t); c.restore();
+  }
+}
 export function drawSneak(c: Ctx, s: SneakShot, t: number, b: number): void {
   c.save(); c.lineCap = c.lineJoin = 'round'; const g = c.createLinearGradient(0, 0, 0, FLOOR); g.addColorStop(0, '#0c1734'); g.addColorStop(1, '#31476c'); c.fillStyle = g; c.fillRect(-60, -60, 1120, 700);
   for (let i = 0; i < 60; i++) oval(c, `rgba(240,244,255,${0.35 + 0.35 * Math.sin(t * 1.5 + i * 2.7)})`, (i * 173.3) % 1000, (i * 61.7) % 170, 1 + (i % 3) * 0.5);
@@ -56,6 +77,7 @@ export function drawSneak(c: Ctx, s: SneakShot, t: number, b: number): void {
   c.fillStyle = '#182238'; c.fillRect(-60, FLOOR - 4, 1120, 260); c.fillStyle = '#3a4c6c'; c.fillRect(-60, FLOOR - 4, 1120, 5);
   const go = s.done && s.done !== 'bad' ? ease(b, 0.2, 2.8) : 0, run = go > 0 && go < 1 ? 1 : 0, ride = s.id === 'truck' && s.done === 'good' ? ease(b, 1.1, 3.8) * 700 : -1;
   c.save(); if (ride > 0) c.translate(ride, 0); ART[s.id](c, t); c.restore();
+  if (s.way) { plan(c, s.id, s.way, t); c.restore(); return; }
   for (let i = 2; i >= 0; i--) {
     const x = 352 + i * 48 + (s.done === 'bad' ? 7 * Math.sin(t * 24 + i) : 0) + go * 640;
     if (ride < 0) scout(c, x, FLOOR - (s.id === 'creak' && s.done ? Math.max(0, Math.min(172, x - 500)) : 0), i, t, run); // auf der Treppe geht es hinauf

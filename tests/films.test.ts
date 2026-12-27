@@ -7,7 +7,7 @@ import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
 import { campaignFilm, chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, cabinetRow, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
-import { FOE_ACTS, HECKLE_IDS, MOTTOS, OMENS, OWN_ACTS, SLIP_ACTS, SPEECH_TONES } from '../src/sim';
+import { ASKS, FOE_ACTS, HECKLE_IDS, MOTTOS, OMENS, OWN_ACTS, SLIP_ACTS, SPEECH_TONES, TONES } from '../src/sim';
 import { PET_IDS } from '../src/sim/pet';
 import { HELLOS as HELLO_IDS, SLIPS as SLIP_IDS } from '../src/sim/summit';
 import { SLIP_ART } from '../src/ui/slipart';
@@ -350,6 +350,6 @@ it('Palasttier: für jede Antwort gibt es ein Bild', () => {
 });
 
 it('Gipfel: für jede Panne und jeden Empfang gibt es je Reaktion ein Bild', () => {
-  const want = [...SLIP_IDS.map((x) => 'slip:' + x), ...HELLO_IDS.map((x) => 'hello:' + x)].flatMap((x) => SLIP_ACTS.map((a) => `${x}_${a}`));
+  const want = [...SLIP_IDS.map((x) => 'slip:' + x), ...HELLO_IDS.map((x) => 'hello:' + x)].flatMap((x) => SLIP_ACTS.map((a) => `${x}_${a}`)).concat(TONES.map((x) => 'talk:' + x), ASKS.map((x) => 'ask:' + x));
   expect(Object.keys(SLIP_ART).sort()).toEqual(want.sort());
 });

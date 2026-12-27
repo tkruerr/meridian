@@ -1,9 +1,10 @@
-// Pannen beim Gipfel und Empfang beim Staatsbesuch: ein Bild je Reaktion, „slip:<Panne>_<laugh|polite|bold>“ und „hello:<Brauch>_<…>“.
+// Pannen beim Gipfel und Empfang beim Staatsbesuch: ein Bild je Reaktion, „slip:<Panne>_<laugh|polite|bold>“ und „hello:<Brauch>_<…>“,
+// dazu der Ton am Tisch „talk:<Ton>“ und die Bitte zum Schluss „ask:<Bitte>“.
 // Links stehst du, rechts dein Gast oder Gastgeber. Maße und Hilfen wie in dealart.ts.
 
 import { boss } from './cheek';
-import { envoy } from './climb';
-import { say, type Draw } from './dealart';
+import { coin, envoy } from './climb';
+import { pole, say, tank, type Draw } from './dealart';
 import { folk, hop, lawn, out, poly, wall } from './intern';
 import { palace, print, sky } from './newsroom';
 import { drawPet } from './pet';
@@ -91,4 +92,16 @@ export const SLIP_ART: Record<string, Draw> = {
   'hello:choir_laugh': (c, t) => { court(c, t); kids(c, t, 0.7, 116); boss(c, 94, 118, 0.7, 0.8, { oh: true }); for (let i = 0; i < 5; i++) note(c, 98 + i * 22, 40 + 8 * Math.sin(t * 5 + i * 2), ['#d8583c', '#3c8c5c', '#5c4870', '#c88a1c', '#3c6cb0'][i]); },
   'hello:choir_polite': (c, t) => { court(c, t); kids(c, 0, 0.1, 128); boss(c, 98, 120, 0.68, 0.2); line(c, '#34508c', 5, 110, 84, 119, 98); oval(c, '#f0c8a0', 121, 100, 3.6, 3.6); heart(c, 142, 44 + 3 * Math.sin(t * 3), 1.5); },
   'hello:choir_bold': (c, t) => { court(c, t); kids(c, t, 0.4, 124); box(c, '#8a5438', 82, 110, 32, 12, 1); boss(c, 98, 111, 0.7, 0.95); line(c, '#ffffff', 2.6, 114, 48, 130 + 6 * Math.sin(t * 6), 32 + 5 * Math.cos(t * 6)); for (let i = 0; i < 3; i++) note(c, 142 + i * 20, 54 + 4 * Math.sin(t * 6 + i)); },
+
+  // Der Ton am Tisch
+  'talk:firm': (c, t) => { sky(c, t); lawn(c); for (let i = 0; i < 3; i++) { const x = 96 + i * 34 + 5 * Math.sin(t * 0.8), y = 30 - (i === 1 ? 8 : 0); line(c, 'rgba(255,255,255,.75)', 2.4, x, y + 14, x, y + 26); poly(c, '#7c8ca4', x - 12, y + 7, x, y - 3, x + 12, y + 7, x, y + 4); poly(c, '#7c8ca4', x - 5, y + 14, x, y + 8, x + 5, y + 14); oval(c, '#98a8bc', x, y + 1, 2.6, 12); oval(c, '#8cd0f4', x, y - 5, 1.5, 3); } tank(c, 146, 121, 0.62); boss(c, 102, 120, 0.78, 0.95); envoy(c, 196, 116, 0.46, 0.1, { sad: true }); },
+  'talk:gift': (c, t) => { hall(c); boss(c, 92, 118, 0.7, 0.4); envoy(c, 192, 118 + hop(t, 4, 3), 0.7, 0.9); table(c, 50); box(c, '#e8505c', 126, 62, 32, 32, 2); box(c, '#ffd45e', 139, 62, 6, 32, 0); box(c, '#d03c4c', 123, 57, 38, 8, 2); for (const d of [-1, 1]) oval(c, '#ffd45e', 142 + d * 7, 52, 7, 4.4, d * 0.4); for (let i = 0; i < 4; i++) oval(c, '#fff4b0', 118 + i * 16, 40 + 4 * Math.sin(t * 4 + i * 2), 2, 2); },
+  'talk:yield': (c, t) => { sky(c, t); lawn(c); for (let i = 0; i < 4; i++) folk(c, 128 + i * 21, 118 - Math.abs(Math.sin(t * 4 + i)) * 2, 0.44, i, { coat: '#5c7a4c', hat: '#4c6640', back: true, up: 0.1 }); boss(c, 94, 120, 0.74, 0.7); dove(c, 150 + 14 * Math.sin(t * 0.9), 60, 1.05, t, true); },
+  'talk:secret': (c, t) => { dark(c, t, 142, 84); const d = 1.5 * Math.sin(t * 2); boss(c, 108 + d, 120, 0.76, 0.1, { tilt: 0.12 }); envoy(c, 178, 120, 0.76, 0.1, { tilt: -0.08 }); bubble(c, 142, 36, 28, 'pssst', -1, 14); for (const q of [-1, 1]) { oval(c, '#ffe07a', 194 + q * 5, 42, 3, 4); oval(c, '#1c2038', 194 + q * 5, 42.5, 1.2, 2.6); } },
+  'talk:honour': (c, t) => { court(c, t); for (let i = 0; i < 6; i++) folk(c, 86 + i * 22, 124, 0.32, i, { up: 0.9, back: true }); box(c, '#a86c3c', 78, 100, 128, 7, 2); boss(c, 108, 101, 0.62, 0.8, { oh: Math.sin(t * 6) > 0 }); envoy(c, 172, 101, 0.62, 0.4); line(c, '#e8505c', 3, 168, 70, 172, 77, 176, 70); oval(c, '#ffd45e', 172, 80, 4.6, 4.6); for (let i = 0; i < 9; i++) box(c, ['#e8505c', '#ffd45e', '#5cb8d8'][i % 3], 86 + i * 13, ((t * 22 + i * 29) % 70) - 4, 3.6, 3.6, 0); },
+  // Die Bitte zum Schluss
+  'ask:friend': (c, t, s, T) => { sky(c, t); lawn(c); pole(c, T, s.own, 74, 118, 88, 22); pole(c, T, s.foe, 188, 118, 88, 22); boss(c, 122, 120, 0.76, 0.8); envoy(c, 162, 120, 0.76, 0.8); heart(c, 142, 24 + 3 * Math.sin(t * 3), 1.7); },
+  'ask:peace': (c, t) => { sky(c, t); lawn(c); tank(c, 142, 121, 1.15); for (let i = 0; i < 5; i++) { const x = 112 + i * 14, y = 84 - (i % 2) * 6; line(c, '#4c9c4c', 1.6, x, y + 8, x, y); oval(c, ['#ff7a9a', '#ffd45e', '#ffffff'][i % 3], x, y - 2, 4, 4); oval(c, '#e89048', x, y - 2, 1.5, 1.5); } dove(c, 142, 66 + Math.sin(t * 2), 1, t); boss(c, 84, 121, 0.56, 0.6); envoy(c, 202, 121, 0.56, 0.6); },
+  'ask:fund': (c, t) => { hall(c); boss(c, 94, 118, 0.7, 0.9); envoy(c, 188, 118, 0.7, 0.3); table(c, 54); oval(c, '#c89454', 146, 82, 15, 13); poly(c, '#c89454', 138, 72, 154, 72, 158, 62, 134, 62); line(c, '#8a5c1c', 2.4, 138, 71, 154, 71); coin(c, 146, 83, 7); for (let i = 0; i < 4; i++) { const u = (t * 0.6 + i / 4) % 1; coin(c, 172 - 60 * u, 50 - 34 * Math.sin(u * 3.14), 5); } },
+  'ask:ally': (c, t, s, T) => { sky(c, t); lawn(c); for (let i = 0; i < 7; i++) { const u = (t * 0.9 + i * 0.37) % 1; line(c, '#5c9cdc', 2, 76 + i * 22, -14 + 52 * u, 74 + i * 22, -6 + 52 * u); } boss(c, 122, 121, 0.72, 0.5); envoy(c, 162, 121, 0.72, 0.5); line(c, '#8a5438', 3, 142, 92, 142, 26); c.fillStyle = '#e8505c'; c.beginPath(); c.arc(142, 46, 54, Math.PI, 0); c.fill(); c.fillStyle = '#fff4d8'; c.beginPath(); c.moveTo(142, -8); c.quadraticCurveTo(112, 14, 118, 46); c.lineTo(166, 46); c.quadraticCurveTo(172, 14, 142, -8); c.fill(); T.flag(s.own!, 121, 22, 19, 13); if (s.foe) T.flag(s.foe, 144, 22, 19, 13); },
 };

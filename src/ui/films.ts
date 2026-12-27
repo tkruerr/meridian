@@ -462,16 +462,19 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       return { icon: TONE_ICON[x], label: t('su_t_' + x), sub: no === 'gold' ? t('su_no_gold', { v }) : no ? t('su_nobody') : t('sud_' + x, { v, n: x === 'firm' ? FIRM_THREAT : x === 'yield' ? YIELD_STAB : SECRET_REL, c: d }), off: !!no, go: () => { said = x; o.run({ t: 'summit', act: 'say', id: x }); } };
     });
     const asks: Pick[] = ASKS.filter((a) => askOk(s, a)).map((a) => ({ icon: ASK_ICON[a], cls: 'ask', label: t('su_a_' + a), sub: `${t('sua_' + a, { n: a === 'friend' ? FRIEND_REL : PEACE_YEARS, v: o.fmt(askFund(s)) })} · ${t('su_odds', { v: Math.round(askChance(s, a) * 100) })}`, go: () => { asked = a; o.run({ t: 'summit', act: 'ask', id: a }); } }));
-    yield { shot: table(m.mood), chap: talk ? `${chap} · ${t('su_round', { n: m.said.length + 1, m: SUMMIT_TALKS })}` : chap, who, talk: true, text: talk ? t('su_w_' + summitWish(s)) : t('su_done'), meter: meter(m.mood), picks: [...tones, ...asks, { icon: 'X', cls: 'quiet', label: t('su_leave'), go: () => { left = true; o.run({ t: 'summit', act: 'leave' }); } }] };
+    // Solange geredet wird, hängt der Ton als Bild an der Wand, danach die Bitten
+    const pics = talk ? summitTones(s).map((x) => 'talk:' + x) : ASKS.filter((a) => askOk(s, a)).map((a) => 'ask:' + a), acts: Pick[] = [...tones, ...asks, { icon: 'X', cls: 'quiet', label: t('su_leave'), go: () => { left = true; o.run({ t: 'summit', act: 'leave' }); } }];
+    const seen = (id: string): Shot => ({ k: 'question', what: 'one', id, own: host, foe: gu });
+    yield { chap: talk ? `${chap} · ${t('su_round', { n: m.said.length + 1, m: SUMMIT_TALKS })}` : chap, who, talk: true, text: talk ? t('su_w_' + summitWish(s)) : t('su_done'), meter: meter(m.mood), ...(pics.length ? pinWall(acts.map((_, i) => pics[i] ?? null), acts, host, gu) : { shot: table(m.mood), picks: acts }) };
     if (said) {
       const last = s.summit?.last ?? 0;
-      yield { shot: table(mood), chap, who: you(o), text: t('fs_say_' + said, { d }), ms: 2600 };
+      yield { shot: seen('talk:' + said), chap, who: you(o), text: t('fs_say_' + said, { d }), ms: 3200 };
       mood = s.summit?.mood ?? mood;
       yield { shot: table(mood), chap, who, talk: true, text: t(`fs_re_${said}_${last >= 15 ? 'good' : last > 0 ? 'ok' : 'bad'}`), meter: meter(mood, last), sound: last >= 15 ? 'peace' : last > 0 ? undefined : 'loss' };
     } else if (asked) {
       // Das Ergebnis steht in den Beziehungen; der Ausgang kommt als Ereignis und wird hier gemerkt
       const ok = outcome === asked;
-      yield { shot: table(mood), chap, who: you(o), text: t('fs_ask_' + asked), ms: 2600 };
+      yield { shot: seen('ask:' + asked), chap, who: you(o), text: t('fs_ask_' + asked), ms: 3200 };
       yield { shot: table(mood), chap, text: t('fs_wait', { who: f.name }), ms: 3000 };
       yield { shot: table(ok ? 60 : -40), chap, who, talk: true, text: t(ok ? 'fs_yes' : 'fs_no'), ms: 2400 };
       if (ok) yield { shot: { k: 'deal', host, guest: gu }, title: t('fs_t_ok'), text: t('fs_ok_' + asked), sound: 'flash' };
@@ -689,7 +692,7 @@ export const captiveFilm = (o: Studio, fresh: boolean): Film => reel((function* 
     let last = raidOdds(s);
     for (let id = sneakNow(s); id; id = sneakNow(s)) {
       const spot: SneakId = id, step = x.sneak.at + 1; let go: SneakAct | '' = '';
-      yield { shot: { k: 'sneak', id: spot }, chap: t('snk_step', { n: step, m: SNEAK_STEPS }), text: t(`snk_${spot}`), meter: odds(), picks: SNEAK_ACTS.map((a): Pick => ({ icon: SNEAK_ICON[a], label: t(`snk_${spot}_${a}`), sub: t('snk_' + a), go: () => { go = a; last = Math.min(0.97, Math.max(0.05, raidOdds(s) + SNEAKS[spot][a] / 100)); outcome = ''; o.run({ t: 'sneak', act: a }); } })) };
+      yield { chap: t('snk_step', { n: step, m: SNEAK_STEPS }), text: t(`snk_${spot}`), meter: odds(), ...sceneWall(SNEAK_ACTS.map((way): Shot => ({ k: 'sneak', id: spot, way })), SNEAK_ACTS.map((a): Pick => ({ icon: SNEAK_ICON[a], label: t(`snk_${spot}_${a}`), sub: t('snk_' + a), go: () => { go = a; last = Math.min(0.97, Math.max(0.05, raidOdds(s) + SNEAKS[spot][a] / 100)); outcome = ''; o.run({ t: 'sneak', act: a }); } }))) };
       if (!go) return;
       const d = SNEAKS[spot][go], done = d >= SNEAK_BEST ? 'good' : d > 0 ? 'ok' : 'bad';
       yield { shot: { k: 'sneak', id: spot, done }, chap: t('snk_step', { n: step, m: SNEAK_STEPS }), text: t(done === 'ok' ? 'snk_ok' : `snk_${spot}_${done}`), meter: odds(d), sound: done === 'bad' ? 'alarm' : undefined, ms: 4600 };

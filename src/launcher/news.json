@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-wurst-im-flug",
+    "date": "2026-12-27",
+    "image": "defeat",
+    "title": {
+      "de": "Eine Wurst fliegt durch die Nacht",
+      "en": "A sausage flies through the night"
+    },
+    "text": {
+      "de": "Beim nächtlichen Ausflug zum Gefängnis siehst du jetzt vor jedem Hindernis drei Bilder: Der Trupp schleicht, lenkt ab oder rennt los. Mal hilft eine Wurst, mal eine Münze und einmal sogar lautes Miauen.",
+      "en": "On the nightly trip to the prison you now see three pictures before every obstacle: the team sneaks, distracts or makes a run for it. Sometimes a sausage helps, sometimes a coin, and once even loud meowing."
+    }
+  },
+  {
+    "id": "2026-12-27-pssst-am-tisch",
+    "date": "2026-12-27",
+    "image": "vote",
+    "title": {
+      "de": "Pssst! Der Gipfel in Bildern",
+      "en": "Pssst! The summit in pictures"
+    },
+    "text": {
+      "de": "Beim Gipfelgespräch siehst du jetzt vorher, wie dein Ton wirkt: Flugzeuge über dem Saal, ein Geschenk mit Schleife oder ein Geheimnis im Dunkeln. Auch Freundschaft, Friedenspakt, Geld und Bündnis haben ein eigenes Bild.",
+      "en": "In summit talks you now see beforehand how your tone comes across: planes overhead, a gift with a bow or a secret in the dark. Friendship, peace pact, money and alliance have a picture of their own, too."
+    }
+  },
+  {
     "id": "2026-12-27-probe-aufnahme",
     "date": "2026-12-27",
     "image": "beach",
