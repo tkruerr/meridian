@@ -1167,6 +1167,14 @@ export class MapView {
       }
     }
     for (; k < this.cityPool.length; k++) this.cityPool[k].visible = false;
+    if (this.home && this.home.w <= HOME_CELLS * CELL && this.homeTwin !== this.namedTwin()) this.labelZoom = -1;
+  }
+
+  private homeTwin = false;
+  /** Steht der Name des Zwergstaats schon als Name seiner Hauptstadt da? „Singapur“ unter „Singapur“ wäre doppelt. */
+  private namedTwin(): boolean {
+    const name = this.home?.tx.text.toUpperCase();
+    return !!name && this.cityPool.some((q) => q.visible && q.text.toUpperCase() === name);
   }
 
   /**
@@ -1347,7 +1355,10 @@ export class MapView {
     const wide = h.w * zoom;
     if (h.tx.width * zoom < wide) { h.tx.anchor.y = 0.5; h.tx.position.set(h.x, h.y); return; }
     const ring = Math.max(9, wide * 0.7 + 4) / zoom;
-    h.tx.anchor.y = 0; h.tx.position.set(h.x, h.y + ring + 1 / zoom);
+    const near = Math.max(0, Math.min(1, (zoom - 0.85) / 0.15)), army = near * ((21 * mapUi + nameDrop(zoom) * 1.25) / zoom + armyRadius(ARMY_SIZE, zoom) * 2.7); // ab hier rückt die Garnison unter die Stadt (armySpot), der Name noch darunter
+    h.tx.anchor.y = 0; h.tx.position.set(h.x, h.y + Math.max(ring, army) + 1 / zoom);
+    this.homeTwin = this.namedTwin();
+    if (this.homeTwin) h.tx.alpha = 0;
     if (wide > 40) { h.tx.alpha = 0; return; } // aus der Nähe genügt der Name der Hauptstadt; der große Name läge im Nachbarland
     g.circle(h.x, h.y, ring).stroke({ color: INK, alpha: 0.55, width: 4 / zoom }).circle(h.x, h.y, ring).stroke({ color: GOLD, alpha: 0.95, width: 1.75 / zoom });
   }
@@ -1368,11 +1379,12 @@ export class MapView {
     for (const tx of this.labelPool) if (tx.visible) (inView(tx) ? near : rest).push(tx);
     for (const tx of near.concat(rest)) {
       // Schrift in Bildschirmgröße rastern (drei Stufen) und nur verkleinern, damit sie in jeder Zoomstufe scharf ist
-      const onScreen = Math.max(mineLabel.get(tx) ? 12 : 0, Math.min(MAX_LABEL_PX, (labelSize.get(tx) ?? 10) * zoom));
+      const tiny = this.home?.tx === tx && this.home.w <= HOME_CELLS * CELL && this.home.w * zoom <= 40; // der Name steht unter dem Land auf fremdem Grund (markHome): klein und hell
+      const onScreen = Math.max(mineLabel.get(tx) ? 12 : 0, Math.min(tiny ? 17 : MAX_LABEL_PX, (labelSize.get(tx) ?? 10) * zoom));
       let raster = onScreen <= 12 ? 12 : onScreen <= 22 ? 22 : MAX_LABEL_PX;
       // Aus der Ferne zieht die Nacht über die Karte: Namen hell mit dunklem Schein, das eigene Land klein geschrieben in Gold, damit man es auf der Weltkarte findet.
       // Aus der Nähe stehen sie dunkel mit hellem Schein wie auf gedruckten Karten.
-      const bright = onScreen <= 15 && (mineLabel.get(tx) ?? false), pale = !bright && dark && !(this.mode === 'leagues' && inLeague.get(tx));
+      const bright = (tiny || onScreen <= 15) && (mineLabel.get(tx) ?? false), pale = !bright && dark && !(this.mode === 'leagues' && inLeague.get(tx));
       if (bright) raster = 22; // der Rand soll die feinen Striche der kleinen Schrift nicht zudecken
       const look = `${raster}|${bright}|${dark}|${pale}`, old = labelLook.get(tx);
       if (old !== undefined && old !== look && onScreen >= MIN_LABEL_PX && fresh-- <= 0) { raster = Number(tx.style.fontSize); waits = true; }
