@@ -12,12 +12,18 @@ import { takeWarbond, warbondTakeBlock } from './warbond';
 import type { Army, DryAct, GameState } from './types';
 import { UNITS } from './units';
 
-export const DRY_START = 60, DRY_LEFT = 20, DRY_DAYS = 30, DRY_REST = 200, DRY_SHARE = 0.8;
+export const DRY_START = 60, DRY_LEFT = 20, DRY_DAYS = 30, DRY_REST = 120, DRY_SHARE = 0.8;
 export const DRY_HOME_STAB = 3, DRY_TAX = 40, DRY_TAX_STAB = -8;
 export const DRY_ACTS: readonly DryAct[] = ['rest', 'home', 'bond', 'loan', 'tax', 'wait'];
 
 /** Was am Tag übrig bleibt, mit Tribut, Reparationen und Schutzgeld. */
 export const dryNet = (s: GameState): number => dayNet(s, s.player);
+/** Klamm im Frieden: Es bleibt kaum etwas übrig, und in der Truhe liegt fast nichts. Pleite geht so niemand, aber bauen kann man auch nicht. */
+export const TIGHT_DAYS = 15, TIGHT_GOLD = 8, TIGHT_NET = 0.12;
+export function dryTight(s: GameState): boolean {
+  const p = s.player, inc = Math.max(0.05, s.stats[p]?.income ?? 0);
+  return !enemiesOf(s, p).length && s.countries[p].treasury < TIGHT_GOLD * inc && dryNet(s) < TIGHT_NET * inc;
+}
 /** So viele Tage reicht das Gold noch; unendlich, wenn mehr hereinkommt als hinausgeht. */
 export function dryLeft(s: GameState): number {
   const k = s.countries[s.player], v = dryNet(s);
@@ -79,8 +85,9 @@ export function meetDry(s: GameState, act: DryAct): boolean {
 }
 export function dryStep(s: GameState): void {
   const p = s.player;
-  if (s.dry && (!dryOpen(s) || s.day > s.dry || dryLeft(s) > 3 * DRY_LEFT)) delete s.dry;
-  if (!s.cities || p < 0 || s.dry || s.exile || s.day % 3 || s.day < Math.max(DRY_START, s.dryNext ?? 0) || !s.countries[p].alive || s.speech || s.clash || s.need || dryLeft(s) > DRY_LEFT) return;
+  if (s.dry && (!dryOpen(s) || s.day > s.dry || (dryLeft(s) > 3 * DRY_LEFT && !dryTight(s)))) delete s.dry;
+  if (p >= 0 && s.countries[p]?.alive && dryTight(s)) s.tightAt ??= s.day; else delete s.tightAt;
+  if (!s.cities || p < 0 || s.dry || s.exile || s.day % 3 || s.day < Math.max(DRY_START, s.dryNext ?? 0) || !s.countries[p].alive || s.speech || s.clash || s.need || (dryLeft(s) > DRY_LEFT && s.day - (s.tightAt ?? s.day) < TIGHT_DAYS)) return;
   s.dry = s.day + DRY_DAYS;
   s.dryNext = s.day + DRY_REST;
   s.events.push({ type: 'dry', how: 'start' });
