@@ -75,6 +75,7 @@ const MIN_LABEL_PX = 8.5; // kleinere Namen sind nicht lesbar und bleiben weg
 const MAX_LABEL_PX = 40;
 // größte Schrift der Ländernamen auf dem Bildschirm
 
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const CLAMP = { direction: 'all', underflow: 'center' } as const;
 const labelLook = new WeakMap<Text, string>(); // zuletzt gesetzter Schriftstil
 const mineLabel = new WeakMap<Text, boolean>(); // Beschriftung des Spielerlandes
@@ -549,7 +550,7 @@ export class MapView {
     this.drawRings();
     this.drawArmies(s, selectedArmies);
     this.drawFights(s);
-    this.drawMarks();
+    this.drawMarks(s);
     this.drawSpace(s);
     this.drawLand(now);
   }
@@ -1170,14 +1171,24 @@ export class MapView {
     this.marks.push({ x, y, t: performance.now(), flag: tint(s.countries[by].color, 0.92), tag: s.countries[by].tag, big });
   }
 
-  private drawMarks(): void {
-    if (!this.marks.length && !this.markG.visible) return;
+  /** Zellen, die der Spieler in der Einführung finden soll: Ein goldener Ring bleibt dort, bis er getippt hat. */
+  beacons: readonly { cell: number; army?: number }[] = [];
+  private drawMarks(s: GameState): void {
+    if (!this.marks.length && !this.beacons.length && !this.markG.visible) return;
     const now = performance.now();
     this.marks = this.marks.filter((q) => now - q.t < (q.flag !== undefined ? RAISE_TIME : q.kind ? blastTime(q) : 600));
     const g = this.markG;
     g.clear();
-    g.visible = this.marks.length > 0;
+    g.visible = this.marks.length > 0 || this.beacons.length > 0;
     const scale = this.viewport.scale.x;
+    for (const b of this.beacons) {
+      const a = b.army === undefined ? undefined : s.armies.find((q) => q.id === b.army); // das Schild einer Armee steht neben ihrer Stadt
+      const [x, y] = a ? armySpot(s, a, scale) : center(b.cell, this.worldW), r = Math.max(27, a ? armyRadius(a.strength, scale) * scale * 2.3 : 0);
+      g.circle(x, y, r / scale).stroke({ color: 0x09111d, width: 6 / scale, alpha: 0.5 }).circle(x, y, r / scale).stroke({ color: GOLD, width: 3 / scale });
+      if (calmMotion.matches) continue;
+      const k = (now / 1500) % 1;
+      g.circle(x, y, (r + 26 * k) / scale).stroke({ color: GOLD, width: 2.5 / scale, alpha: 1 - k });
+    }
     for (const q of this.marks) {
       if (q.flag !== undefined) { drawRaise(g, q, now - q.t, 1 / scale, Math.min(1.5, 0.75 + scale * 0.3), q.tag ? cloth(q.tag) : undefined); continue; }
       if (q.kind) { drawStrike(g, q, now - q.t, 1 / scale, Math.min(1.6, 0.7 + scale * 0.4)); continue; }
