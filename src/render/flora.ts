@@ -18,7 +18,7 @@ const rnd = (n: number) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
 function habitat(relief: number, lat: number, lon: number, arid: boolean): [FloraKind, number] | null {
   const a = Math.abs(lat), america = lon < -30;
   if (relief === 3) return ['jungle', 0.8];
-  if (relief === 2) return ['dune', 0.26];
+  if (relief === 2) return ['dune', 0.38];
   if (relief !== 0) return null; // Gebirge und Tundra haben ihr eigenes Bild
   if (lat > 59 && lon > -74 && lon < -11) return null; // Grönland und Island
   if (arid) return america && a < 40 ? ['cactus', 0.14] : a < 34 ? ['palm', 0.07] : null;
