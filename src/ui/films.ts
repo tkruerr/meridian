@@ -447,6 +447,7 @@ export const battleFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   yield {
     shot: field(), chap, text: t('fb_ask'), hint: { face: otto, text: twist ? t(`bf_${twist}_s`) : t(share > 0.55 ? 'fb_tip_more' : share < 0.45 ? 'fb_tip_less' : 'fb_tip_even') }, meter: { label: t('fb_force'), v: Math.round(share * 100), text: `${o.fmt(x.own)} : ${o.fmt(x.their)}` },
     picks: [
+      { icon: 'Flag', label: t('ld_lead'), sub: t('ld_lead_s'), go: () => { o.run({ t: 'lead', act: 'start' }); } },
       pick('reserve', 'Users', men < 1000 ? t('cl_noMen') : s.countries[p].treasury < cost ? t('bb_gold') : t('cld_reserve', { n: o.fmt(men), m: Math.round(reserveMorale(s) * 100), v: o.fmt(cost) }), men < 1000 || s.countries[p].treasury < cost),
       pick('flank', 'Swords', t('cld_flank', { v: odds }), false, 'war'), pick('pull', 'ArrowLeft', t('cld_pull')), pick('go', 'Shield', t('fb_go_s'), false, 'quiet'),
     ],
