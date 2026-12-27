@@ -1332,6 +1332,10 @@ body:has(.saves.result) .right{visibility:hidden}
 /* Baron Bluff (ui/baron.ts) */
 .baron .hand { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
 .baron > .topic { margin-top: 10px; }
+/* Blip, der Besucher aus dem All (ui/alien.ts) */
+.ufostate { display: grid; gap: 7px; margin: 8px 0 12px; font-size: 13px; } .ufostate > div { display: flex; align-items: center; gap: 8px; } .ufostate em { flex: 1; font-style: normal; } .ufostate svg { width: 15px; height: 15px; opacity: .8; }
+.ufodots { display: flex; gap: 4px; } .ufodots i { width: 13px; height: 13px; border-radius: 50%; background: rgba(160,176,200,.2); } .ufodots i.on { background: var(--gold-2); } .ufodots.love i.on { background: #e8627a; }
+.ufobar { width: 98px; height: 8px; border-radius: 5px; background: rgba(160,176,200,.2); overflow: hidden; } .ufobar b { display: block; height: 100%; margin: 0; background: #58cbb0; } .ufobar.low b { background: var(--bad); }
 /* Maklerin Lotte Häusle (ui/broker.ts): drei Gebote nebeneinander */
 .brkbids { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .offer .brkbids button { flex-direction: column; justify-content: center; align-items: center; gap: 4px; padding: 9px 5px; text-align: center; }

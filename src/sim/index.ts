@@ -179,6 +179,7 @@ export * from './baron';
 export * from './clock';
 export * from './tinker';
 export * from './broker';
+export * from './alien';
 export * from './luck';
 export * from './cabal';
 export { bubbleBlock, bubbleOn, bubbleOpen, bubbleSigns, bubbleWorth, CRASH_LEFT, guardCost, SLUMP, SLUMP_DAYS, slumpLoss, stakeCost, STAKES } from './bubble';
