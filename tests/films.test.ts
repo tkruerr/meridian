@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { oneOf, campaignFilm, chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, cabinetRow, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { inTurn, oneOf, campaignFilm, chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, cabinetRow, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { ASKS, FOE_ACTS, HECKLE_IDS, MOTTOS, OMENS, OWN_ACTS, SLIP_ACTS, SPEECH_TONES, TONES } from '../src/sim';
 import { PET_IDS } from '../src/sim/pet';
 import { HELLOS as HELLO_IDS, SLIPS as SLIP_IDS } from '../src/sim/summit';
@@ -446,4 +446,11 @@ it('wechselnde Sätze: zu jedem gibt es alle Fassungen, keine doppelt', () => {
   ];
   expect(new Set(Array.from({ length: 9 }, (_, i) => t('ls_to' + (1 + i)))).size).toBe(9); expect(t('ls_to9')).not.toBe('ls_to9');
   for (const [keys, n] of sets) for (const k of keys) { const say = Array.from({ length: n }, (_, i) => t(oneOf(k, n, i), { n: 'n', c: 'c' })); expect(say.some((x) => x.startsWith(k)), k).toBe(false); expect(new Set(say).size, k).toBe(n); }
+});
+
+it('Sätze der Reihe nach: erst alle anderen, dann wieder derselbe, und derselbe Anlass behält seinen Satz', () => {
+  for (const stamps of [[3, 6, 9, 12], ['5|Prag', '5|Wien', '8|Prag', '9|Rom']]) {
+    const key = 'reihe_' + stamps[0], got = stamps.map((x) => { const a = inTurn(key, 3, x); expect(inTurn(key, 3, x)).toBe(a); return a; });
+    expect(new Set(got.slice(0, 3)).size).toBe(3); expect(got[3]).toBe(got[0]);
+  }
 });
