@@ -43,7 +43,8 @@ import { plotDoubter } from '../src/sim/plot';
 import { DILEMMA_KINDS } from '../src/sim/dilemma';
 import { topicArt } from '../src/ui/art';
 import { hasDeal } from '../src/ui/dealart';
-import { initI18n } from '../src/ui/i18n';
+import { initI18n, t } from '../src/ui/i18n';
+import { placeKey } from '../src/ui/films';
 
 vi.mock('../src/ui/portrait', async (o) => ({ ...(await o<object>()), portraitHtml: () => '' }));
 vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
@@ -428,3 +429,10 @@ it('Extrablatt: jede Schlagzeile passt ganz auf zwei Zeilen', () => {
   }
 });
 it('TV-Duell: jede Antwort hat ein eigenes Bild', () => { expect(Object.keys(DUEL_ART)).toEqual(Array.from({ length: DUEL_JABS }, (_, i) => 'quip:' + i)); });
+
+it('Berater treffen einen zehnmal nacheinander an verschiedenen Orten', () => {
+  for (const seed of [0, 7, 123456789, -5]) for (const v of ['emil', 'otto', 'mara']) {
+    const at = Array.from({ length: 10 }, (_, i) => placeKey(v, 40 + i * 9, seed));
+    expect(new Set(at).size).toBe(10); for (const k of at) expect(t(k, { date: 'x' })).not.toBe(k);
+  }
+});
