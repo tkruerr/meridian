@@ -128,6 +128,7 @@ import { meetJudge } from './judge';
 import { meetBaron } from './baron';
 import { meetClock } from './clock';
 import { tinker } from './tinker';
+import { meetBroker } from './broker';
 import { noteLuck, pickLuck } from './luck';
 import { meetCabal } from './cabal';
 import { meetPinch } from './pinch';
@@ -138,7 +139,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { FiniJob, BaronAct, JudgeAct, TrickId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { FiniJob, BrokerAct, BaronAct, JudgeAct, TrickId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -463,6 +464,7 @@ export type Command =
   | { t: 'judge'; act: JudgeAct; at?: number }
   | { t: 'baron'; act: BaronAct; at?: number }
   | { t: 'tinker'; a: string; b: string }
+  | { t: 'broker'; act: BrokerAct; at?: number }
   | { t: 'clock'; act: 'yes' | 'no' | 'ok' }
   | { t: 'luck'; id: LuckId }
   | { t: 'cabal'; act: CabalAct }
@@ -752,6 +754,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'sue': return who === s.player && sue(s, cmd.target, cmd.kind);
     case 'cabal': return who === s.player && meetCabal(s, cmd.act);
     case 'luck': return who === s.player && pickLuck(s, cmd.id);
+    case 'broker': return who === s.player && meetBroker(s, cmd.act, cmd.at);
     case 'tinker': return who === s.player && tinker(s, cmd.a, cmd.b);
     case 'clock': return who === s.player && meetClock(s, cmd.act);
     case 'baron': return who === s.player && meetBaron(s, cmd.act, cmd.at);

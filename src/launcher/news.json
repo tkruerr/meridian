@@ -1898,6 +1898,19 @@
     }
   },
   {
+    "id": "2026-12-27-maklerin",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Lotte Häusle verkauft Länder. Feilschst du mit?",
+      "en": "Lotte Homely sells countries. Will you haggle?"
+    },
+    "text": {
+      "de": "Maklerin Lotte Häusle hat Grenzland deiner Nachbarn im Angebot, golden markiert auf der Karte. Biete frech oder fair, trink Tee mit dem Verkäufer oder steh einfach auf und geh. Aber Vorsicht: Seine Geduld ist kurz! Was du kaufst, gehört sofort dir, ganz ohne Krieg.",
+      "en": "Estate agent Lotte Homely has border land of your neighbours for sale, marked in gold on the map. Make a cheeky or a fair offer, have tea with the seller or simply stand up and leave. But careful: his patience is short! What you buy is yours at once, without any war."
+    }
+  },
+  {
     "id": "2026-12-27-tueftler",
     "date": "2026-12-27",
     "image": "dawn",
