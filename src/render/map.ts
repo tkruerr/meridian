@@ -1206,8 +1206,11 @@ export class MapView {
     // Eine neue Schriftstufe kostet spürbar Zeit: beim Zoomen gar nicht, danach wenige Namen je Bild. Neue Namen bekommen ihre Schrift sofort.
     let fresh = performance.now() - this.zoomSince < 80 ? 0 : 6, waits = false;
     const shown: Text[] = [];
-    for (const tx of this.labelPool) {
-      if (!tx.visible) continue;
+    // Zuerst die Namen im Bild, damit nach dem Umschalten der Ansicht keine alten Farben stehen bleiben
+    const vb = this.viewport.getVisibleBounds(), inView = (tx: Text) => tx.x > vb.x && tx.x < vb.x + vb.width && tx.y > vb.y && tx.y < vb.y + vb.height;
+    const near: Text[] = [], rest: Text[] = [];
+    for (const tx of this.labelPool) if (tx.visible) (inView(tx) ? near : rest).push(tx);
+    for (const tx of near.concat(rest)) {
       // Schrift in Bildschirmgröße rastern (drei Stufen) und nur verkleinern, damit sie in jeder Zoomstufe scharf ist
       const onScreen = Math.max(mineLabel.get(tx) ? 12 : 0, Math.min(MAX_LABEL_PX, (labelSize.get(tx) ?? 10) * zoom));
       let raster = onScreen <= 12 ? 12 : onScreen <= 22 ? 22 : MAX_LABEL_PX;
