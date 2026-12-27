@@ -139,9 +139,9 @@ import { clauseText, fillBest, offerMap, offerStand, offerTerms, peacePanel, tog
 import { goalSituation } from './ui/goals';
 import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
-import { A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
+import { W_ART, A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
-  CONTINENTS, foeMen, inTrouble, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, foeMen, inTrouble, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, rankClimb, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
@@ -684,7 +684,7 @@ async function boot() {
   let again: string | null = null;
   try { again = sessionStorage.getItem('meridian.challenge'); sessionStorage.removeItem('meridian.challenge'); } catch { /* kein Speicher */ }
   if (again && !resume) { if (again.startsWith('saga:')) beginSaga(again.slice(5)); else beginChallenge(again); render(); }
-  warmArt();
+  warmArt(Object.values(W_ART));
   view.warm(s);
   let acc = 0, last = performance.now(), busyMs = 0;
   const drawFinds = mountFinds({
@@ -3446,16 +3446,21 @@ let sitSeen: { s: GameState; at: number; key: string; html: string } | null = nu
 function situation(): string {
   const key = `${s.player}|${lang()}|${s.wars.length}|${log.length}`, now = performance.now();
   if (speed > 0 && sitSeen && sitSeen.s === s && sitSeen.key === key && now - sitSeen.at < SIT_MS) return sitSeen.html;
-  if (speed <= 0 || !sitSeen || sitSeen.s !== s) advice.clear();
+  const stamp = `${commands}|${s.player}|${speed > 0 ? '' : s.day}`;
+  if (adviceFor !== s || adviceKey !== stamp) { advice.clear(); adviceFor = s; adviceKey = stamp; }
   const html = situationNow();
   sitSeen = { s, at: now, key, html };
   return html;
 }
 /** Teure Ratschläge, die sich nur langsam ändern, gelten bei laufender Zeit ein paar Sekunden. Nach jedem Befehl wird neu gerechnet. */
 const advice = new Map<string, { until: number; v: unknown }>();
+let adviceFor: GameState | null = null, adviceKey = '';
+/** Zählt die Befehle des Spielers. In der Pause bleiben Ratschläge gültig, bis einer dazukommt; bloßes Blättern in Fenstern rechnet nichts neu. */
+let commands = 0;
+function applyCommand(g: GameState, p: number, cmd: Command): boolean { commands++; return simCommand(g, p, cmd); }
 function seldom<T>(key: string, f: () => T): T {
   const now = performance.now(), old = advice.get(key);
-  if (old && now < old.until) return old.v as T;
+  if (old && (speed <= 0 || now < old.until)) return old.v as T;
   const v = f();
   advice.set(key, { until: now + 3000 + advice.size * 450, v }); // versetzt, damit nicht alles im selben Bild fällig wird
   return v;
