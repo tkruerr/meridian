@@ -1613,7 +1613,7 @@ export class MapView {
       // Balken unter dem Zeichen: Länge = Stärke (volle Armee = voller Balken), Farbe = Moral
       if (scale > 0.25 && (mine || a.battle || sel.has(a.id))) {
         const bw = r * 2.5, bh = Math.max(1.2 / scale, r * 0.3), by = y + r * 0.98;
-        const mc = a.morale >= 0.6 ? 0x7cc98f : a.morale >= RETREAT_MORALE ? GOLD : FIRE;
+        const mc = a.morale >= 0.6 ? fit : a.morale >= RETREAT_MORALE ? GOLD : FIRE;
         g.rect(x - bw / 2 - r * 0.08, by - r * 0.06, bw + r * 0.16, bh + r * 0.12).fill({ color: INK, alpha: 0.9 });
         g.rect(x - bw / 2, by, bw * Math.min(1, a.strength / ARMY_SIZE), bh).fill({ color: mc });
       }
@@ -1892,9 +1892,11 @@ const DIPLO_CB: Record<DiploKey, [number, number, number]> = {
   war: [190, 40, 110], truce: [190, 190, 196], good: [86, 180, 233], neutral: [140, 146, 152], bad: [222, 150, 190],
 };
 export const DIPLO: Record<DiploKey, [number, number, number]> = { ...DIPLO_NORMAL };
-/** Schaltet die Farben der diplomatischen Karte um (Einstellung „farbenblind-freundlich“). */
+let fit = 0x7cc98f; // Balken einer Armee in guter Verfassung
+/** Schaltet die Farben der Karte um (Einstellung „farbenblind-freundlich“). */
 export function setDiploPalette(colorblind: boolean): void {
   Object.assign(DIPLO, colorblind ? DIPLO_CB : DIPLO_NORMAL);
+  fit = colorblind ? 0x7cc7f7 : 0x7cc98f;
   Object.assign(HEAT, colorblind ? HEAT_CB : HEAT_NORMAL);
 }
 

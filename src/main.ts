@@ -579,6 +579,8 @@ function watchTip(): void { tipOpen = matchMedia('(max-width:640px)').matches ? 
 let logNear = (() => { try { return localStorage.getItem('meridian.near') !== '0'; } catch { return true; } })();
 let nightOn = (() => { try { return localStorage.getItem('meridian.night') !== '0'; } catch { return true; } })(); // Nacht zieht über die Karte
 let colorblind = (() => { try { return localStorage.getItem('meridian.cb') === '1'; } catch { return false; } })();
+/** Farben für Rot-Grün-Schwäche: auf der Karte und in allen Fenstern steht Blau statt Grün für das Gute. */
+function showPalette(): void { setDiploPalette(colorblind); document.documentElement.classList.toggle('noredgreen', colorblind); }
 const UI_SCALES = [0.9, 1, 1.15, 1.3, 1.5, 1.75];
 /** Wie oft die Partie etwas fragt: 0 selten, 1 normal, 2 oft. */
 let askRate: 0 | 1 | 2 = (() => { try { const v = Number(localStorage.getItem('meridian.asks') ?? 1); return v === 0 || v === 2 ? v : 1; } catch { return 1; } })();
@@ -707,7 +709,7 @@ async function boot() {
   if (import.meta.env.DEV) Object.assign(window, { __meridian: { get s() { return s; }, set s(v: GameState) { s = v; }, view, selected, tick, applyCommand, handleEvents } });
   applyUiScale();
   view.night = nightOn;
-  setDiploPalette(colorblind);
+  showPalette();
   render();
   // „Letztes Spiel fortsetzen“ im Launcher: Spielstand einmalig gleich laden
   let resume: string | null = null;
@@ -1811,7 +1813,7 @@ function bindInput() {
     if (el.name === 'colorblind') {
       colorblind = el.checked;
       try { localStorage.setItem('meridian.cb', colorblind ? '1' : '0'); } catch { /* egal */ }
-      setDiploPalette(colorblind); view.invalidate(); render(); return;
+      showPalette(); view.invalidate(); render(); return;
     }
     if (el.name === 'buzz') { setBuzz(el.checked); return; }
     const k = el.name as 'master' | 'music' | 'sfx' | 'ambient' | 'muted';
