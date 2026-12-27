@@ -305,6 +305,8 @@ export type BaronAct = 'guess' | 'wait' | 'ok';
 export type JudgeAct = 'hear' | 'a' | 'b' | 'split' | 'take' | 'ok';
 export type JudgeVoice = 'prof' | 'child' | 'nun' | 'post' | 'cook' | 'sailor' | 'kinA' | 'kinB';
 /** Emils Ideenkarten im Frieden (ideas.ts), vier je Farbe */
+/** Wunderdinge des fliegenden Basars (bazaar.ts) */
+export type BazaarId = 'boots' | 'spoon' | 'goose' | 'horn' | 'specs' | 'pillow' | 'kettle' | 'drum' | 'compass' | 'hammer';
 /** Was Grummel fehlen kann (grum.ts) */
 export type GrumNeed = 'brush' | 'cake' | 'scarf' | 'song';
 /** Die Tipprunde (oracle.ts): Fragen zum Weltgeschehen. a und b Länder, cell Hauptstadt, n Platz oder Zähler, tips von Mara, Emil und Otto, me eigener Tipp, got Ergebnis, off geplatzt. */
@@ -663,6 +665,7 @@ export type GameEvent =
   | { type: 'clock'; how: 'meet' | 'gear' | 'ready' | 'jump' | 'true' | 'other' }
   | { type: 'baron'; how: 'plan' | 'clue' | 'foil' | 'hit' | 'hat'; c: number }
   | { type: 'judge'; how: 'case' | 'right' | 'wrong' | 'split' | 'caught'; c: number; on: number }
+  | { type: 'bazaar'; how: 'open' | 'mine' | 'gone' | 'loot' | 'lost' | 'bye'; id: BazaarId; c?: number; gold?: number }
   | { type: 'grum'; how: 'wake' | 'sit' | 'right' | 'wrong' | 'pal' | 'win' | 'gone'; c?: number }
   | { type: 'oracle'; how: 'ask' | 'right' | 'wrong' | 'end' | 'cup' | 'hat'; n?: number; who?: 'mara' | 'emil' | 'otto' }
   | { type: 'gears'; how: 'ask' | 'theirs' | 'set' | 'on' | 'off'; id?: GearId; c?: number }
@@ -1062,6 +1065,8 @@ export interface GameState {
   baron?: { n: number; next: number; wins: number; at?: number; slow?: number; card?: 'plan' | 'end' | 'hat'; until?: number; id?: number; bits?: number[]; known?: number; cand?: number[]; foe?: number; look?: number; pick?: number; out?: 'fast' | 'right' | 'hit' };
   /** Weltrichter (judge.ts): wise kluge Urteile, a und b die Streitenden, truth wer recht hat, heard gehörte Zeugen, bribe wer einen Umschlag schickt, verdict 0, 1 oder 2 für halbe-halbe. */
   judge?: { n: number; next: number; wise: number; card?: 'case' | 'end'; until?: number; topic?: number; a?: number; b?: number; truth?: 0 | 1; voices?: JudgeVoice[]; heard?: number[]; bribe?: 0 | 1; paid?: boolean; verdict?: 0 | 1 | 2; out?: 'right' | 'wrong' | 'split'; caught?: boolean };
+  /** Fliegender Basar (bazaar.ts): lot liegt gerade aus (top Anfangspreis, who Mitbewerber mit verborgener Schmerzgrenze max als Anteil davon, off abgelenkt bis), arts verkaufte Stücke mit Standort und letztem Besitzer. */
+  bazaar?: { n: number; next: number; last?: BazaarId; lot?: { id: BazaarId; from: number; top: number; who: { c: number; max: number; off?: number }[] }; arts?: { id: BazaarId; cell: number; c: number }[] };
   /** Grummel, der laufende Berg (grum.ts): cell wo er steht, to Stadt, zu der er stapft, seen besuchte Städte, mad Wut 0…100, want was ihm fehlt, hint welcher Hinweis, off zuletzt falsch geraten, kind und hard was Trost und Heer geschafft haben, step nächster Schritt, rest sitzt bis, act ab wann der Spieler wieder etwas tun kann, until geht wieder schlafen, pal liegt als Freund vor der Tür bis. */
   grum?: { n: number; next: number; cell?: number; to?: number; seen?: number[]; mad?: number; want?: GrumNeed; hint?: number; off?: GrumNeed; army?: true /* Das Heer hat den Befehl, ihn zurückzuschieben */; kind?: number; hard?: number; step?: number; rest?: number; act?: number; open?: number; until?: number; lured?: number; card?: 'wake' | 'ask'; pal?: number };
   /** Tipprunde (oracle.ts): n Fragen überhaupt, asked in dieser Runde, pts Punkte von Spieler, Mara, Emil, Otto, joker schon gesetzt, end Frist der Siegerehrung, cups gewonnene Pokale. */

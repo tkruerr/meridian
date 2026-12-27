@@ -74,6 +74,8 @@ export const ACHIEVEMENTS = [
   C('rocketeer', 'rocket', 5, (s) => counter(s, 'missile')),
   C('spymaster', 'eye', 5, (s) => counter(s, 'spy')),
   C('diplomat', 'globe', 3, (s) => counter(s, 'votes')),
+  C('bazaar', 'star', 3, (s, p) => (s.bazaar?.arts ?? []).filter((a) => s.owner[a.cell] === p).length),
+  C('artthief', 'star', 1, (s) => counter(s, 'bazaarLoot')),
   C('grummel', 'star', 1, (s) => counter(s, 'grumPal')),
   C('oracle', 'star', 2, (s) => counter(s, 'oracleCups')),
   C('machinist', 'star', 3, (s) => counter(s, 'gears')),
