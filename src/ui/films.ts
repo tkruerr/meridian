@@ -31,6 +31,7 @@ import { needText } from './third';
 import { effectText, fxText, motionName, signed, type WinCtx } from './windows';
 import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
 import { OMEN_ICON, omenGoal } from './year';
+import { snapOf } from './snaps';
 import { lineupOf, MOLE_ICON, personSpot, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
 import { BRIDGE_BEST, BRIDGE_ROWS, bridgeOpen, bridgePath, polarOpen } from '../sim/polar';
 import { badGap, gain, polarCard } from './polar';
@@ -707,6 +708,22 @@ export const captiveFilm = (o: Studio, fresh: boolean): Film => reel((function* 
 })(), true);
 export const SNEAK_ICON: Record<SneakAct, string> = { soft: 'Feather', lure: 'Bell', dash: 'FastForward' };
 // ---------- Jahreswechsel ----------
+/** Die letzten drei großen Augenblicke des Jahres, jeder mit Bild und Beschriftung aus dem Album */
+function yearPhotos(o: Studio, from: number): { pic: DealShot; title: string }[] {
+  const all: { pic: DealShot; title: string }[] = [];
+  for (const x of o.s().reels ?? []) {
+    if (x.day <= from) continue;
+    const f = shortFilm(o, x.e);
+    for (let b = f?.next(); b; b = f!.next()) { const v = b.shot; if (v.k === 'question' && v.id.startsWith('hour:') && !all.some((y) => y.pic.id === v.id)) all.push({ pic: v, title: t('sn_' + snapOf(v.id.slice(5))) }); }
+  }
+  return all.slice(-3);
+}
+/** Dieselben Bilder als Fotowand, mit ihren Beschriftungen als Text */
+function photoBeat(o: Studio, from: number, key: string): { shot: Shot; text: string } | null {
+  const best = yearPhotos(o, from), own = land(o.s(), o.s().player); if (!best.length) return null;
+  const text = `${t(key + best.length)} ${best.map((x) => x.title).join(', ')}.`, foes = best.map((x) => x.pic.foe);
+  return { shot: best.length > 1 ? { k: 'question', what: 'cards', id: '', ids: best.map((x) => x.pic.id), foes, own } : { k: 'question', what: 'one', id: best[0].pic.id, foe: foes[0], own }, text };
+}
 export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), y = s.year; if (!mottoOpen(s) || !y?.prev) return;
   const p = s.player, own = land(s, p), night: Shot = { k: 'newyear', own }, chap = t('fj_place', { date: o.date() }), a = y.prev, b = y.now, up = a.rank - b.rank;
@@ -714,8 +731,8 @@ export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (fresh) {
     yield { shot: night, chap, title: t('fj_title', { n: Math.round(y.start / 365) + 1 }), text: t('fj_open'), sound: 'cheer', ms: 5600 };
     yield { shot: globe(s, p, p, true), chap, title: `${t('yr_rank')} ${b.rank}`, text: t(up > 0 ? 'fj_up' : up < 0 ? 'fj_down' : 'fj_same', { n: Math.abs(up), c: o.name(p) }), hint: { face: '', text: `${t('yr_income')} ${pct(b.income, a.income)}, ${t('yr_land')} ${pct(b.cells, a.cells)}, ${t('yr_army')} ${pct(b.army, a.army)}` } };
-    const told = o.past?.(y.start - 365) ?? [];
-    if (told.length) yield { shot: { k: 'topic', kind: 'yearend' }, chap, text: `${t('fj_past')} ${told.join('. ')}.` };
+    const best = photoBeat(o, y.start - 365, 'fj_photo'), told = o.past?.(y.start - 365) ?? [];
+    if (best) yield { ...best, chap }; else if (told.length) yield { shot: { k: 'topic', kind: 'yearend' }, chap, text: `${t('fj_past')} ${told.join('. ')}.` };
     const won = KEEP_IDS.filter((id) => (s.keeps?.[id] ?? -1) >= y.start - 365).sort((i, j) => s.keeps![j]! - s.keeps![i]!), names = won.slice(0, 3).map(keepName), last = names.pop();
     if (last) yield { shot: { k: 'vitrine', have: won, color: own.color }, chap, text: t(won.length > 3 ? 'fj_keep3' : names.length ? 'fj_keep2' : 'fj_keep1', { x: names.join(', '), y: last, n: won.length - 3 }) };
   }
@@ -745,6 +762,7 @@ function* farewell(o: Studio): Script {
   const s = o.s(), have = KEEP_IDS.filter((id) => s.keeps?.[id] !== undefined), n = have.length, late = [...have].sort((a, b) => s.keeps![b]! - s.keeps![a]!), chap = t('kp_fest', { date: o.date() });
   const ms = (x: string): number => Math.max(5200, x.length * 62);
   if (n) { const text = t(n > 2 ? 'kp_fest_3' : 'kp_fest_1', { x: keepName(late[0]), y: n > 2 ? keepName(late[1]) : '', z: n > 2 ? keepName(late[2]) : '' }); yield { shot: { k: 'floats', have: late, color: land(s, s.player).color }, chap, title: t('kp_fest_t'), text, ms: ms(text), sound: 'triumph' }; }
+  const best = photoBeat(o, -1, 'kp_photo'); if (best) yield { ...best, chap, ms: ms(best.text), sound: 'cheer' };
   const bye = t('kp_bye', { d: Math.round(s.day), c: s.cities?.filter((x) => s.owner[x.cell] === s.player).length ?? 0, n, m: KEEP_IDS.length });
   yield { shot: { k: 'vitrine', have, color: land(s, s.player).color }, chap, title: t('kp_bye_t'), text: bye, ms: ms(bye), sound: 'cheer' };
 }
@@ -3678,11 +3696,11 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   })()); }
   if (e.type === 'revolt' && e.from === p) return reel((function* (): Script {
     yield { shot: { k: 'scene', kind: 'revolt' }, text: t('fe_rv1'), ms: 4000, sound: 'alarm' };
-    yield { shot: globe(s, e.country, p), title: t('fe_rv_t', { c: o.name(e.country) }), text: t('fe_rv2', { c: o.name(e.country) }), ms: 5400, sound: 'war' };
+    yield { shot: hour('rise', e.country), title: t('fe_rv_t', { c: o.name(e.country) }), text: t('fe_rv2', { c: o.name(e.country) }), ms: 5400, sound: 'war' };
   })());
   if (e.type === 'eliminated' && e.by === p && e.country !== p) return reel((function* (): Script {
     yield { shot: { k: 'leave', guest: land(s, e.country) }, text: t('fe_el1', { c: o.name(e.country) }), ms: 5200 };
-    yield { shot: globe(s, p, p), title: t('fe_el_t', { c: o.name(e.country) }), text: t('fe_el2'), ms: 5000, sound: 'triumph' };
+    yield { shot: hour('eraser'), title: t('fe_el_t', { c: o.name(e.country) }), text: t('fe_el2'), ms: 5000, sound: 'triumph' };
   })());
   if (e.type === 'crisis') { const kind = e.kind, won = e.phase === 'won', pic: SceneKind = kind === 'climate' ? 'flood' : kind === 'hegemon' ? 'air' : 'revolt', us = kind === 'hegemon' && e.arg === p; return reel(e.phase === 'start' ? (function* (): Script {
     yield { shot: kind === 'hegemon' && e.arg >= 0 ? globe(s, e.arg, p) : { k: 'scene', kind: pic }, chap: t('fe_live', { date: o.date() }), title: t('cr_' + kind), text: t(us ? 'fe_cr_us' : 'fe_cr_' + kind, { c: e.arg >= 0 ? o.name(e.arg) : '' }), ms: 6200, sound: 'alarm' };
@@ -3696,15 +3714,15 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   })()) : null; }
   if (e.type === 'ambition' && e.phase === 'won' && e.id) return reel((function* (): Script {
     yield { shot: { k: 'scene', kind: 'parade' }, text: t('fe_am1'), ms: 3800, sound: 'triumph' };
-    yield { shot: { k: 'podium', host: land(s, p), crowd: 100, war: false }, title: t('an_' + e.id), text: t('bl_ambition'), ms: 5000, sound: 'cheer' };
+    yield { shot: hour('summit'), title: t('an_' + e.id), text: t('bl_ambition'), ms: 5000, sound: 'cheer' };
   })());
   if (e.type === 'era' && (e.what === 'legacy' || (e.what === 'title' && e.country === p))) return reel((function* (): Script {
     yield { shot: globe(s, p, p, true), text: t('fe_er1'), ms: 4200 };
-    yield { shot: { k: 'podium', host: land(s, p), crowd: 96, war: false }, title: e.what === 'legacy' ? t('bl_era', { id: t('er_' + e.id) }) : t('bl_title', { id: t('er_' + e.id) }), text: e.what === 'legacy' ? t('bl_eraText', { n: e.place }) : t('bl_titleText'), ms: 5600, sound: 'triumph' };
+    yield { shot: hour(e.what === 'legacy' && e.place > 1 ? (e.place > 2 ? 'cup3' : 'cup2') : 'cup1'), title: e.what === 'legacy' ? t('bl_era', { id: t('er_' + e.id) }) : t('bl_title', { id: t('er_' + e.id) }), text: e.what === 'legacy' ? t('bl_eraText', { n: e.place }) : t('bl_titleText'), ms: 5600, sound: 'triumph' };
   })());
   if (e.type === 'rival' && e.on && e.to === p && s.day > 30 && s.stats[p].neighbors.includes(e.from)) return reel((function* (): Script {
     yield { shot: { k: 'podium', host: land(s, e.from), crowd: 70, war: true }, text: t('fe_ri1', { c: o.name(e.from) }), ms: 5000, sound: 'alarm' };
-    yield { shot: globe(s, e.from, p), title: t('bl_rival', { c: o.name(e.from) }), text: t('bl_rivalText'), ms: 5800 };
+    yield { shot: hour('rival', e.from), title: t('bl_rival', { c: o.name(e.from) }), text: t('bl_rivalText'), ms: 5800 };
   })());
   // Zwei Einstellungen: erst was man sieht, dann was es bedeutet
   const pair = (one: Shot, say: string, two: Shot, title: string, text: string, sound: Beat['sound'], first?: Beat['sound']): Film => reel((function* (): Script {
@@ -3749,7 +3767,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     const kept = e.how === 'kept', f = speaker(s, e.f), n = { v: o.fmt(e.gold), stab: BREAK_STAB, f: t('fa_' + e.f) }, say = t(`dq_${kept ? 'k' : 'b'}_${e.f}`), text = t(`dq_${e.how}_s`, n);
     return reel((function* (): Script {
       yield { shot: { k: 'question', what: 'one', id: kept ? `demand:${e.id}_yes` : `demand:${e.f}_broken`, own: land(s, p) }, chap: t('dq_place', { date: o.date() }), who: { name: f.name, sub: t('dq_w_' + e.f) }, talk: true, text: say, ms: long(say) + 1200, sound: kept ? 'flash' : 'alarm' };
-      yield { shot: kept ? stand() : { k: 'topic', kind: 'headline' }, title: t(`dq_${e.how}_t`), text, ms: long(text), sound: kept ? 'cheer' : 'loss' };
+      yield { shot: hour(kept ? 'pinky' : 'torn'), title: t(`dq_${e.how}_t`), text, ms: long(text), sound: kept ? 'cheer' : 'loss' };
     })());
   }
   if (e.type === 'keep' && e.mark) { const shot: Shot = { k: 'vitrine', have: KEEP_IDS.filter((id) => s.keeps?.[id] !== undefined), fresh: e.id, color: land(s, p).color }; return reel((function* (): Script {
@@ -3759,7 +3777,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'fame') return pair(extra(t('fa_' + e.id), stand()), t('fv_fame' + e.lvl), hour('statue'), t('fa_' + e.id), t('ev_fame' + e.lvl, { n: t('fa_' + e.id) }), 'cheer');
   if (e.type === 'nation' && e.crown) return pair({ k: 'topic', kind: 'crown' }, t('fv_crown'), hour('crown'), t('nw_' + e.id), t('fv_crown_s'), 'triumph');
   if (e.type === 'firm' && (e.how === 'top' || e.how === 'bust') && e.kind && e.name) { const n = firmName({ kind: e.kind, name: e.name }); return pair({ k: 'topic', kind: e.how === 'top' ? 'bourse' : 'crash' }, t('fv_firm_' + e.how), { k: 'topic', kind: e.how === 'top' ? 'skycity' : 'broke' }, n, t('ev_fi_' + e.how, { f: n }) + '.', e.how === 'top' ? 'triumph' : 'loss'); }
-  if (e.type === 'road' && e.how === 'goal' && !s.train) return pair({ k: 'topic', kind: 'train' }, t('fv_road'), globe(s, p, e.c), t('fv_road_t'), t('ev_rd_goal', { c: o.name(e.c) }), 'triumph');
+  if (e.type === 'road' && e.how === 'goal' && !s.train) return pair({ k: 'topic', kind: 'train' }, t('fv_road'), hour('route', e.c), t('fv_road_t'), t('ev_rd_goal', { c: o.name(e.c) }), 'triumph');
   if (e.type === 'lore' && e.how === 'great') return pair({ k: 'topic', kind: 'march' }, t('fv_lore'), hour('heroes'), loreName(s, e), t('fv_lore_s'), 'triumph');
   if (e.type === 'freed' && e.by === p && s.countries[e.country].alive) return pair({ k: 'topic', kind: 'homecoming' }, t('fv_freed'), hour('freed', e.country), t('fv_freed_t', { c: o.name(e.country) }), t('fv_freed_s'), 'cheer');
   if (e.type === 'bubble' && (e.how === 'crash' || e.how === 'crashSafe' || (e.how === 'sell' && (e.gold ?? 0) > (e.paid ?? 0)))) {

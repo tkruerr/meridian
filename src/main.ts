@@ -117,6 +117,7 @@ import { loomCard } from './ui/loom';
 import { labCard } from './ui/lab';
 import { proxyCard, proxySituation } from './ui/proxy';
 import { keepReel, rerun, stale } from './ui/reels';
+import { flipSnap, pickSnaps, snapFilm } from './ui/snaps';
 import { feudCard, feudSituation } from './ui/feud';
 import { heartsCard, heartsSituation } from './ui/hearts';
 import { mailSituation } from './ui/post';
@@ -565,6 +566,8 @@ function showTip(k: TipKey, w: WindowId | null = null, pg?: PageId) {
   try { localStorage.setItem('meridian.tips', JSON.stringify([...tipsSeen])); } catch { /* egal */ }
   render();
 }
+/** Beim Zuschauen am Handy fehlt das Fenster „Die Welt im Blick“, das sonst sagt, wie man ein Land übernimmt. */
+function watchTip(): void { tipOpen = matchMedia('(max-width:640px)').matches ? 'watch' : null; tipWin = null; }
 // Größe der Bedienelemente (Barrierefreiheit, kleine oder sehr große Bildschirme), gespeichert im Browser
 // Protokoll: Weltgeschehen nur aus deiner Nähe (Nachbarn, Partner, Gegner, die fünf Großmächte)
 let logNear = (() => { try { return localStorage.getItem('meridian.near') !== '0'; } catch { return true; } })();
@@ -2269,7 +2272,7 @@ function act(a: string, v: number) {
   switch (a) {
     case 'speed': if (gameOver) return; if (v) deck.release(); setSpeed(v); return; // selbst gewähltes Tempo beendet die Zeitlupe
     case 'resume': if (!gameOver) setSpeed(lastSpeed); return;
-    case 'spectate': gameOver = false; win = ''; setAim(''); watchOnly(s); tipOpen = 'watch'; tipWin = null; tickOff(log); selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
+    case 'spectate': gameOver = false; win = ''; setAim(''); watchOnly(s); watchTip(); tickOff(log); selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
     case 'restart': location.reload(); return;
     case 'title': titleOpen = true; view.selectedCountry = -1; view.invalidate(); break;
     case 'titleNew': titleOpen = false; render(); view.showWorld(); break; // erst zeichnen: Die Karte richtet sich nach dem Fenster
@@ -2348,7 +2351,7 @@ function act(a: string, v: number) {
       if (!takeOver(s, v)) return;
       gameOver = resultOpen = rankOpen = false; finaleEnd = ''; log.length = 0; deck.clear(); offers = []; pauseNote = ''; selected.clear(); view.selectedCountry = -1; sitSeen = null; backOpen = backFresh = true; tipOpen = null; // Tipps zum alten Land passen nicht mehr
       view.invalidate(); focusCountry(v); setSpeed(0); audio.play('peace'); return;
-    case 'watch': s.player = -1; tipOpen = 'watch'; tipWin = null; started = true; titleOpen = false; speed = 1; render(); view.showWorld(); break;
+    case 'watch': s.player = -1; watchTip(); started = true; titleOpen = false; speed = 1; render(); view.showWorld(); break;
     case 'harvest': // Verhandlungstisch mit dem besten Paket; das Angebot des Gegners macht dafür Platz
       if (s.yieldAsk?.from === v) deck.postpone();
       fillBest(s, v); dropOffers(v, ['peace']); win = ''; savesOpen = false; rankOpen = false; view.selectedCountry = v; view.invalidate(); showPick(v); render(); ui.querySelector('.paper')?.scrollIntoView({ block: 'nearest' }); return;
@@ -2372,6 +2375,9 @@ function act(a: string, v: number) {
     case 'film': playFilm(FILMS[v](studio, false)); return;
     case 'tour': { const day = v ? tourToday() : undefined; playFilm(tourFilm(studio, day ? daySeed(day) : Math.floor(Math.random() * 1e9), day, render)); return; }
     case 'shelf': pickShelf(v); break;
+    case 'snaps': pickSnaps(v); break;
+    case 'snapFlip': flipSnap(v); break;
+    case 'snap': { const f = snapFilm(v); if (f) playFilm(f); return; }
     case 'drill': playFilm(practiceFilm(studio, DRILL_IDS[v] ?? 'kick', undefined, render)); return;
     case 'rerun': { const f = rerun(studio, v, fdate); if (f) { playFilm(f); return; } s.reels = s.reels?.filter((_, i) => i !== v); break; }
     case 'tipOk': tipOpen = null; break;

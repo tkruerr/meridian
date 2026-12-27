@@ -27,11 +27,11 @@ function roll(s: GameState, k: number): number {
 }
 export const campaignOn = (s: GameState): boolean => !!s.vote && !s.vote.lost && s.player >= 0 && s.countries[s.player].alive && !s.exile;
 export const lostOpen = (s: GameState): boolean => !!s.vote?.lost && s.player >= 0 && s.countries[s.player].alive && !s.exile;
-/** Zuspruch einer Kraft in Prozent. */
+/** Zuspruch einer Kraft in Prozent. Vor dem Wahlkampf noch ohne Gegner und Versprechen. */
 export function support(s: GameState, f: FactionId): number {
-  const x = s.vote!, mood = s.factions?.mood[f] ?? 50;
+  const x = s.vote, mood = s.factions?.mood[f] ?? 50;
   // Wer nur mäßig zufrieden ist, wählt trotzdem eher das Bekannte
-  return clamp(22 + mood * 0.5 - (x.foe.f === f ? FOE_PULL : 0) + (x.plus[f] ?? 0) + x.all, 3, 97);
+  return clamp(22 + mood * 0.5 - (x?.foe.f === f ? FOE_PULL : 0) + (x?.plus[f] ?? 0) + (x?.all ?? 0), 3, 97);
 }
 /** Bilanz der letzten Jahre: Gründe mit Punkten auf das Gesamtergebnis. */
 export function record(s: GameState): { key: 'rank' | 'income' | 'land' | 'loss' | 'war' | 'debt'; v: number }[] {

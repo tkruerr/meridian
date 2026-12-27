@@ -3,6 +3,7 @@
 
 import { dayNet } from '../sim';
 import { handsHtml } from './hands';
+import { moodHtml } from './mood';
 import { COST_FLOOR, GAIN_FLOOR } from '../sim/dilemma-more';
 import { guestsHtml } from './guest';
 import { petHtml } from './pet';
@@ -85,7 +86,7 @@ import { sagaHtml } from './saga';
 import { finaleHtml } from './finale';
 import { strideHtml } from './stride';
 import { findBook } from './finds';
-import { practiceHtml } from './practice';
+import { albumPage, practiceHtml } from './practice';
 import { eraHtml } from './era';
 import { loanHtml } from './loan';
 
@@ -276,7 +277,7 @@ function state(c: WinCtx): Paged {
   const top = `<div class="now"><b>${c.icon('Heart')}${esc(t(now === Math.round(tg.value) ? 'stabHold' : 'stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>`;
   const laws = `${budgetHtml(c)}${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}
     <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}${occupationHtml(c)}`;
-  return { top, pages: { rule: coupHtml(c) + hint(c, t('stabHint') + (s.cities ? ' ' + t('trustHint') + ' ' + t('habitHint') : '')) + handsHtml(c) + goldenHtml(c) + lotsHtml(c) + electionHtml(c) + factionHtml(c, fxText) + cabinetHtml(c) + deputyHtml(c), house: houseHtml(c), laws, name: fameHtml(c) + shieldHtml(c) + petHtml(c) + reelsHtml(c) + guestsHtml(c) } };
+  return { top, pages: { rule: coupHtml(c) + moodHtml(c, now) + (s.cities ? hint(c, t('trustHint') + ' ' + t('habitHint')) : '') + handsHtml(c) + goldenHtml(c) + lotsHtml(c) + electionHtml(c) + factionHtml(c, fxText) + cabinetHtml(c) + deputyHtml(c), house: houseHtml(c), laws, name: fameHtml(c) + shieldHtml(c) + petHtml(c) + reelsHtml(c) + guestsHtml(c) } };
 }
 
 // ---------- Militär ----------
@@ -445,7 +446,7 @@ function missions(c: WinCtx): Paged {
   }).join('');
   const aims = `${finaleHtml(c)}${ambitionHtml(c)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3>${list ? `<ul class="rows">${list}</ul>` : `<div class="now pic">${artHtml('warplan')}<b>${esc(t('miSoon'))}</b><span class="hint">${esc(t('miSoonText'))}</span></div>`}${eraHtml(c, fxText)}`; // laufende Aufträge vor der Epoche: Hier gibt es gleich etwas zu tun
   const medals = `${findBook(c)}<h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3>${near.length ? `<h4 class="achhead"><span>${esc(t('achNear'))}</span></h4><ul class="ach">${near.map(card).join('')}</ul>` : ''}${ach}${hint(c, t('achHint'))}`;
-  return { top: '', pages: { saga: sagaHtml(c, (id) => WINDOWS.indexOf(id as WindowId)), aims: (s.cities ? meteorHtml(c) + pirateHtml(c) + grumHtml(c) : '') + aims + (s.cities ? oracleHtml(c) : ''), ideas: s.cities ? ideasHtml(c, true) : '', path: nationHtml(c), play: practiceHtml(c), medals } };
+  return { top: '', pages: { saga: sagaHtml(c, (id) => WINDOWS.indexOf(id as WindowId)), aims: (s.cities ? meteorHtml(c) + pirateHtml(c) + grumHtml(c) : '') + aims + (s.cities ? oracleHtml(c) : ''), ideas: s.cities ? ideasHtml(c, true) : '', path: nationHtml(c), play: practiceHtml(c), medals: albumPage(c) + medals } };
 }
 
 const BODY: Record<WindowId, (c: WinCtx) => string | Paged> = { research, cities, trade, state, military, spy, council, wonders, missions };

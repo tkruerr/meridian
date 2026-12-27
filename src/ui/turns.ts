@@ -27,12 +27,12 @@ export function turnOf(o: Stage, e: GameEvent): { key: string; n?: Record<string
     }
     case 'convoy': {
       const n = { c: name(e.foe), g: o.fmt(e.gold ?? 0) };
-      return e.how === 'lost' ? { key: 'cvLost', n, one: pic('deep'), two: art('wreck'), sound: 'loss', first: 'battle' } : e.how === 'fought' || e.how === 'trap' || e.how === 'caught' ? { key: { fought: 'cvFought', trap: 'cvTrap', caught: 'cvCaught' }[e.how], n, one: pic('deep'), two: e.how === 'trap' ? o.hour('trap') : art('port'), sound: 'triumph', first: 'battle' } : null;
+      return e.how === 'lost' ? { key: 'cvLost', n, one: pic('deep'), two: o.hour('raft'), sound: 'loss', first: 'battle' } : e.how === 'fought' || e.how === 'trap' || e.how === 'caught' ? { key: { fought: 'cvFought', trap: 'cvTrap', caught: 'cvCaught' }[e.how], n, one: pic('deep'), two: e.how === 'trap' ? o.hour('trap') : o.hour('loot'), sound: 'triumph', first: 'battle' } : null;
     }
     case 'squeeze': return e.how === 'won' || e.how === 'fail' ? { key: e.how === 'won' ? 'sqWon' : 'sqFail', n: { c: name(e.foe) }, one: art(e.how === 'won' ? 'tariff' : 'boxes'), two: e.how === 'won' ? o.hour('yield') : art('crash'), sound: e.how === 'won' ? 'cheer' : 'loss' } : null;
-    case 'agent': return e.how === 'freed' || e.how === 'failed' ? { key: e.how === 'freed' ? 'agFree' : 'agFail', n: { n: e.name, c: name(e.by) }, one: art(e.how === 'freed' ? 'spy' : 'jail'), two: e.how === 'freed' ? o.hour('soup') : art('headline'), sound: e.how === 'freed' ? 'cheer' : 'loss', first: 'alarm' } : null;
+    case 'agent': return e.how === 'freed' || e.how === 'failed' ? { key: e.how === 'freed' ? 'agFree' : 'agFail', n: { n: e.name, c: name(e.by) }, one: art(e.how === 'freed' ? 'spy' : 'jail'), two: e.how === 'freed' ? o.hour('soup') : o.hour('bars'), sound: e.how === 'freed' ? 'cheer' : 'loss', first: 'alarm' } : null;
     case 'space':
-      if (e.how === 'burst' || e.how === 'wreck') return { key: 'spBurst', one: pic('launch'), two: art('farewell'), sound: 'loss', first: 'jet' };
+      if (e.how === 'burst' || e.how === 'wreck') return { key: 'spBurst', one: pic('launch'), two: o.hour('fizzle'), sound: 'loss', first: 'jet' };
       return e.how === 'foeFirst' && e.by !== undefined ? { key: 'spFoe', n: { c: name(e.by) }, one: art('telescope'), two: o.stand(e.by), sound: 'loss' } : null;
     case 'mate': return e.how === 'join' ? { key: 'mate', n: { h: name(e.c), c: name(e.foe) }, one: o.deal(p, e.c), two: o.hour('pals', e.c), sound: 'war', first: 'flash' } : null;
     case 'pocket': {

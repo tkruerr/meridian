@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-27-fotos-des-jahres",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Silvester mit den Fotos des Jahres",
+      "en": "New Year's Eve with the photos of the year"
+    },
+    "text": {
+      "de": "Am Jahreswechsel hängen jetzt die großen Augenblicke der letzten zwölf Monate als Fotos an der Wand. Und wenn deine Partie zu Ende geht, siehst du die schönsten davon noch einmal.",
+      "en": "At the turn of the year, the great moments of the past twelve months now hang on the wall as photos. And when your game comes to an end, you see the best of them once more."
+    }
+  },
+  {
+    "id": "2026-12-27-fotoalbum",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Dein Fotoalbum: 55 große Augenblicke",
+      "en": "Your photo album: 55 great moments"
+    },
+    "text": {
+      "de": "Jeder große Augenblick klebt danach als Foto in deinem Album, mit den Fahnen von damals. Tipp auf einen leeren Platz, dann siehst du, wie das Foto entsteht. Du findest es unter „Aufträge“ bei „Erfolge“, und es gilt für alle deine Partien.",
+      "en": "Every great moment is now stuck into your album as a photo, with the flags of the day. Tap an empty spot to see how to get that photo. You will find it under “Missions”, “Achievements”, and it covers all your games."
+    }
+  },
+  {
+    "id": "2026-12-27-schicksalsmomente",
+    "date": "2026-12-27",
+    "image": "sea",
+    "title": {
+      "de": "Radiergummi, Schlauchboot und Siegertreppchen",
+      "en": "Eraser, dinghy and podium"
+    },
+    "text": {
+      "de": "Auch Schicksalsmomente haben jetzt eigene Szenen: Ein Kartenmacher radiert ein besiegtes Land weg, dein Erzrivale wirft Pfeile auf dein Foto, und am Ende einer Epoche stehst du auf dem Treppchen, genau auf deinem Platz.",
+      "en": "Moments of fate now have scenes of their own too: a mapmaker rubs out a beaten country, your arch-rival throws darts at your photo, and at the end of an era you stand on the podium, right on your own step."
+    }
+  },
+  {
     "id": "2026-12-27-hof-und-rampe",
     "date": "2026-12-27",
     "image": "land",

@@ -52,13 +52,21 @@ export function lostCard(c: WinCtx): string {
   return `<div class="offer dilemma waraim" role="dialog">${topicHtml('vote')}<b>${esc(t('vol_title'))}</b>${duel(c, x.lost!.v, 0)}<p>${esc(t('vol_text', n))} ${esc(t('dl_until', { date: c.fdate(x.lost!.until) }))}</p><div class="aims"><button data-a="film" data-v="${DEAL_FILM.lost}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_lost'))}</small></span></button>${btns}</div></div>`;
 }
 export const campaignCardOpen = (c: WinCtx): boolean => campaignOn(c.s) && !c.s.vote!.shut;
+/** Zwischen den Wahlen: Wie sie heute ausginge, mit den Marken für Mehrheit und starkes Mandat. */
+function forecast(c: WinCtx): string {
+  const { s, esc } = c;
+  if (s.vote || !s.factions || s.exile) return '';
+  const v = Math.round(poll(s)), at = v >= STRONG ? 2 : v >= 50 ? 1 : 0;
+  return `<div class="ballot b${at}"><b>${esc(t('vo_today', { v }))}</b><div class="meter"><i style="width:${v}%"></i><u style="left:50%"></u><u style="left:${STRONG}%"></u></div><p class="hint">${esc(t('vo_today_' + at, { v: STRONG, fx: fxText(STRONG_FX) }))}</p></div>`;
+}
 /** Abschnitt im Fenster „Staat“: laufende Amtszeit und Weg zurück in den Wahlkampf. */
 export function electionHtml(c: WinCtx): string {
   const { s, esc } = c, m = s.mandate;
   if (s.voteNext === undefined) return '';
   const now = m ? `<p><b>${esc(t('vom_' + m.kind, { v: Math.round(m.v), name: m.name ?? '' }))}</b> <span class="hint">${esc(fxText(sum(mandateFx(s))))}</span></p>` : '';
   const run = campaignOn(s) ? `<div class="row"><button data-cmd="${esc(JSON.stringify({ t: 'campaign', act: 'open' }))}">${c.icon('Vote')}${esc(t('vo_open', { v: range(poll(s)) }))}</button></div>` : '';
-  return `<h3>${esc(t('vo_head'))}</h3>${now}${run}<p class="hint">${esc(t('vo_hint', { date: c.fdate(s.vote?.on ?? s.voteNext), v: STRONG, fx: fxText(STRONG_FX) }))}</p>`;
+  const soon = forecast(c), date = c.fdate(s.vote?.on ?? s.voteNext);
+  return `<h3>${esc(t('vo_head'))}</h3>${now}${run}${soon}<p class="hint">${esc(t(soon ? 'vo_next' : 'vo_hint', { date, v: STRONG, fx: fxText(STRONG_FX) }))}</p>`;
 }
 const sum = (l: ReturnType<typeof mandateFx>): (typeof l)[number] => { const o: Record<string, number> = {}; for (const fx of l) for (const [k, v] of Object.entries(fx)) o[k] = (o[k] ?? 0) + v!; return o as (typeof l)[number]; };
 export function electionSituation(c: WinCtx): { cls: string; text: string; w: 'state'; pg: 'rule' }[] {
