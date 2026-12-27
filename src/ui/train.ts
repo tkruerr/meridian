@@ -10,7 +10,7 @@ type Ctx = CanvasRenderingContext2D;
 export const TRAIN_FILM = 39; // Platz in FILMS (main.ts)
 /** held: angetipptes Gleis; moved: der eben umgesetzte Wagen, steht in yard schon am Ziel; done: Zug fertig */
 export interface TrainShot { what: 'yard' | 'end'; yard: readonly (readonly number[])[]; held?: number; moved?: readonly [number, number]; done?: boolean; n?: number; color: readonly number[]; goal: readonly number[] }
-const Y = [140, 224, 308], X0 = 318, W = 88, INK = '#0b1220', GOLD = '#ffd36b', IVORY = '#fdf8ea', BODY = ['#d9604a', '#e0a03a', '#4fa078', '#3f78b0', '#8d5aa8'], SK = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'], HA = ['#3a2a22', '#15161c', '#b5622c', '#d9d5cc'], CO = ['#5aa7e0', '#f08a3a', '#8d5aa8', '#e2604a', '#4fa078'];
+const Y = [140, 224, 308], X0 = 318, W = 88, INK = '#0b1220', GOLD = '#ffd36b', IVORY = '#fdf8ea', BODY = ['#d9604a', '#e0a03a', '#4fa078', '#3f78b0', '#8d5aa8'], SK = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'], HA = ['#3a2a22', '#15161c', '#b5622c', '#d9d5cc'], CO = ['#4a769c', '#b87038', '#735484', '#a84c3e', '#4a7a62'];
 export const trainSpot = (i: number): [number, number, number, number] => [205, Y[i] - 62, 590, 80];
 const wheel = (c: Ctx, x: number, y: number, r: number, a: number): void => { oval(c, INK, x, y, r); oval(c, '#aeb6c0', x, y, r * 0.55); line(c, INK, 2, x - r * Math.cos(a) * 0.5, y - r * Math.sin(a) * 0.5, x + r * Math.cos(a) * 0.5, y + r * Math.sin(a) * 0.5); };
 /** Wagen: x linke Kante, y Schienenoberkante, 80 breit; v 0 bis 4 bestimmt Farbe und Ladung */

@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-abendlicht",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Alle Minispiele im Stil des Spiels",
+      "en": "All minigames in the style of the game"
+    },
+    "text": {
+      "de": "Die Minispiele sehen jetzt aus wie der Rest des Spiels: Abendhimmel mit der Weltkugel als Sonne, gedeckte Farben, warmes Licht und nachtblaue Schatten. Kinder und Zuschauer sind schlanker gezeichnet, und auch die Kartenbilder der Abenteuer passen dazu.",
+      "en": "The minigames now look like the rest of the game: an evening sky with the globe as its sun, muted colours, warm light and night-blue shadows. Children and onlookers are drawn slimmer, and the adventure card pictures match too."
+    }
+  },
+  {
+    "id": "2026-12-27-tortenkrimi",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Der Tortenkrimi: Wer hat genascht?",
+      "en": "The cake mystery: who had a nibble?"
+    },
+    "text": {
+      "de": "Kurz vor dem Staatsbankett fehlt ein Stück der Torte! Koch, Gärtnerin, Butler und Botschafter haben alle etwas gesehen, aber wer genascht hat, lügt. Drei Fälle zum Knobeln, und wer sie löst, trägt danach die Detektivmütze.",
+      "en": "Just before the state banquet a piece of the cake is missing! The cook, the gardener, the butler and the ambassador all saw something, but the nibbler is lying. Three cases to puzzle out, and whoever solves them gets to wear the detective’s cap."
+    }
+  },
+  {
     "id": "2026-12-27-zaubershow",
     "date": "2026-12-27",
     "image": "parade",
