@@ -168,6 +168,8 @@ import { GEESE_STAB, geeseAt, geeseOpen, geeseShow } from '../sim/geese';
 import { geeseSpot } from './geese';
 import { CANTEEN_N, CANTEEN_SPILL, CANTEEN_STAB, canteenLeft, canteenOpen, canteenQueue } from '../sim/canteen';
 import { type CanteenShot, foodSpot } from './canteen';
+import { type Lean, ROPE_GUST, ROPE_GUSTS, ROPE_KICK, ROPE_NETS, ROPE_STAB, ropeAt, ropeFall, ropeOpen, ropeWind } from '../sim/rope';
+import { GOLF_HOLES, GOLF_MAX, GOLF_STAB, golfAim, golfForce, golfGreens, golfMid, golfOpen, golfRoll, type Spot } from '../sim/golf';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -2102,6 +2104,49 @@ export const canteenFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   }
   if (!on()) return; o.run({ t: 'canteen', served, spilt }); const n = x.done; if (!n) return;
   yield { shot: { k: 'canteen', what: 'end', seed: x.seed, n }, chap: place, title: t('ktc_e' + n), text: t(`ktc_e${n}_s`, { a: CANTEEN_STAB[n], n: served, m: CANTEEN_N }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Drahtseilakt ----------
+export const ropeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.rope; if (!x || !ropeOpen(s)) return;
+  const place = t('rop_place', { date: o.date() }), on = () => s.rope === x && ropeOpen(s), clock = { v: 0 }, all = ROPE_GUSTS * ROPE_GUST; let go = false, falls = 0;
+  yield { shot: { k: 'rope', what: 'scene' }, chap: place, title: t('rop_t'), text: t('rop_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('rop_go'), sub: t('rop_go_s', { a: ROPE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('rop_no'), go: () => o.run({ t: 'rope', falls: null }) }] };
+  if (!go || !on()) return; const chap = t('rop_t');
+  yield { shot: { k: 'rope', what: 'walk', wait: true, wind: ropeWind(x.seed, 0) }, chap, grip: true, hold: true, text: t('rop_set'), hint: { face: castHtml('mara'), text: t('rop_tip') }, sound: 'notify', ms: 4400 };
+  let from = 0, lean: Lean = { a: 0, v: 0.08 }, stuck = 0, sound: Beat['sound'];
+  while (from < all - 0.01 && falls < ROPE_NETS && stuck < 12) { // jeder Tipp und jede Böe ist eine neue Einstellung mit der Neigung von eben
+    const i = Math.min(ROPE_GUSTS - 1, Math.floor(from / ROPE_GUST + 1e-6)), wind = ropeWind(x.seed, i), rest = Math.min(all, (i + 1) * ROPE_GUST) - from, need = ropeFall(lean, wind, rest); let d = 0; clock.v = 0;
+    const push = (e: number, icon: string): Pick => ({ icon, cls: 'third turn', key: icon, label: t(e < 0 ? 'rop_left' : 'rop_right'), spot: [e < 0 ? 200 : 500, 60, 300, 320], go: () => { d = e; } });
+    yield { shot: { k: 'rope', what: 'walk', from, lean, wind, falls, clock }, chap, grip: true, hold: true, text: t('rop_walk'), sound, meter: { label: t('rop_way'), v: (100 * from) / all, text: t(falls ? 'rop_nets' : 'rop_dry', { n: falls }) }, ms: Math.max(30, 1000 * need), picks: [push(-1, 'ArrowLeft'), push(1, 'ArrowRight')] };
+    if (!on()) return; const dt = d ? Math.min(clock.v, need) : need; sound = undefined; stuck = d && dt < 0.01 ? stuck + 1 : 0; from += dt; lean = ropeAt(lean, wind, dt); if (d) { lean = { a: lean.a, v: lean.v + d * ROPE_KICK }; continue; } if (need >= rest) { sound = 'move'; continue; }
+    falls++; yield { shot: { k: 'rope', what: 'walk', from, lean, wind, fall: Math.sign(lean.a) || 1, falls }, chap, grip: true, hold: true, text: t(falls < ROPE_NETS ? 'rop_boing' : 'rop_enough'), sound: 'deny', ms: 2300 }; lean = { a: 0, v: 0 };
+  }
+  if (!on()) return; o.run({ t: 'rope', falls }); const n = x.done; if (!n) return;
+  yield { shot: { k: 'rope', what: 'end', n }, chap: place, title: t('rop_e' + n), text: t(`rop_e${n}_s`, { a: ROPE_STAB[n], n: falls }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Minigolf ----------
+export const golfFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.golf; if (!x || !golfOpen(s)) return;
+  const place = t('glf_place', { date: o.date() }), on = () => s.golf === x && golfOpen(s), clock = { v: 0 }, seed = x.seed, greens = golfGreens(seed); let go = false, all = 0;
+  yield { shot: { k: 'golf', what: 'scene', seed }, chap: place, title: t('glf_t'), text: t('glf_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('glf_go'), sub: t('glf_go_s', { a: GOLF_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('glf_no'), go: () => o.run({ t: 'golf', hits: null }) }] };
+  for (let i = 0; go && i < GOLF_HOLES; i++) {
+    const g = greens[i], chap = t('glf_hole', { n: i + 1, m: GOLF_HOLES }), tip = i ? undefined : { face: castHtml('mara'), text: t('glf_tip') }; let at: Spot = g.tee, hits = 0, home = false;
+    while (!home && hits < GOLF_MAX) { // erst schwenkt der Pfeil, dann pendelt die Kraft, dann rollt der Ball
+      if (!on()) return; const base = { k: 'golf', seed, i, at } as const, meter = { label: t('glf_try'), v: (100 * hits) / GOLF_MAX, text: t('glf_sum', { n: hits + 1, m: GOLF_MAX, all }) }, mid = golfMid(g, at), hint = hits ? undefined : tip; clock.v = 0;
+      const tap = (label: string): Pick[] => [{ icon: 'Hand', cls: 'third', key: ' ', label: t(label), spot: [200, 60, 600, 320], go: () => {} }];
+      yield { shot: { ...base, what: 'aim', clock }, chap, grip: true, hold: true, text: hits ? t('glf_aim') : t('glf_' + g.id), hint, meter, picks: tap('glf_way') }; if (!on()) return;
+      const a = golfAim(mid, clock.v); clock.v = 0;
+      yield { shot: { ...base, what: 'force', a, clock }, chap, grip: true, hold: true, text: t('glf_force'), hint, meter, sound: 'select', picks: tap('glf_hit') }; if (!on()) return;
+      const roll = golfRoll(g, at, a, golfForce(clock.v)); hits++; home = roll.how === 'in';
+      yield { shot: { ...base, what: 'roll', a, roll }, chap, grip: true, hold: true, text: '', sound: 'click', ms: 160 + (roll.pts.length * 1000) / 60 };
+      if (roll.how !== 'wet') at = roll.pts[roll.pts.length - 1]; const last = !home && hits >= GOLF_MAX;
+      if (home || last || roll.how === 'wet') yield { shot: { ...base, what: 'roll', a, roll, from: 0.16 + roll.pts.length / 60 }, chap, grip: true, hold: true, text: t(home ? (hits === 1 ? 'glf_one' : 'glf_home') : last ? 'glf_last' : 'glf_wet', { n: hits }), sound: home ? 'cheer' : roll.how === 'wet' ? 'deny' : 'boo', ms: 2300 };
+    }
+    all += home ? hits : GOLF_MAX + 1;
+  }
+  if (!go || !on()) return; o.run({ t: 'golf', hits: all }); const n = x.done; if (!n) return;
+  yield { shot: { k: 'golf', what: 'end', seed, n }, chap: place, title: t('glf_e' + n), text: t(`glf_e${n}_s`, { a: GOLF_STAB[n], n: all }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------

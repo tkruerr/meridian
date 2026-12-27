@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-minigolf",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Minigolf im Palastgarten",
+      "en": "Mini golf in the palace garden"
+    },
+    "text": {
+      "de": "Drei Bahnen mit Teich, Windmühle und Hecken: Richtung wählen, Schwung holen und einlochen, auch über die Bande.",
+      "en": "Three holes with a pond, a windmill and hedges: pick a direction, swing and sink it, off the edge if you like."
+    }
+  },
+  {
+    "id": "2026-12-27-drahtseil",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Der Drahtseilakt: Bloß nicht kippen!",
+      "en": "The tightrope: just do not tip over!"
+    },
+    "text": {
+      "de": "Zwischen den Rathaustürmen hängt ein Seil. Halt mit kleinen Stößen nach links und rechts das Gleichgewicht, auch wenn der Wind bläst.",
+      "en": "A rope hangs between the town hall towers. Keep your balance with small pushes left and right, even when the wind blows."
+    }
+  },
+  {
     "id": "2026-12-27-feldkueche",
     "date": "2026-12-27",
     "image": "city",
@@ -1882,6 +1908,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-tueftler",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Professor Knalls Tüfteltisch: Was gibt Schaf plus Zahnrad?",
+      "en": "The tinker table of Professor Bang: what is sheep plus gear?"
+    },
+    "text": {
+      "de": "Steck zwei Dinge zusammen und schau, was herauskommt! Aus Feuer, Wasser, Wind, Zahnrad und Schaf entstehen zwanzig Erfindungen, vom Dampf bis zur Monddisco. Kleine Rätsel helfen dir, und jede Erfindung bringt deinem Land etwas.",
+      "en": "Put two things together and see what comes out! Fire, water, wind, gear and sheep make twenty inventions, from steam to the moon disco. Little riddles help you, and every invention does your country some good."
     }
   },
   {

@@ -127,6 +127,7 @@ import { playTrick } from './tricks';
 import { meetJudge } from './judge';
 import { meetBaron } from './baron';
 import { meetClock } from './clock';
+import { tinker } from './tinker';
 import { noteLuck, pickLuck } from './luck';
 import { meetCabal } from './cabal';
 import { meetPinch } from './pinch';
@@ -199,6 +200,8 @@ import { cargoGo } from './cargo';
 import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
+import { golfGo } from './golf';
+import { ropeGo } from './rope';
 import { canteenGo } from './canteen';
 import { geeseGo } from './geese';
 import { soapboxGo } from './soapbox';
@@ -382,6 +385,8 @@ export type Command =
   | { t: 'soapbox'; lane: number | null; slow?: boolean } // Spur, null abgesagt
   | { t: 'geese'; got: number | null; oops: number } // verscheuchte Gänse und erschreckter Gärtner, null abgesagt
   | { t: 'canteen'; served: number | null; spilt: number } // satte Gäste und Fehlgriffe, null abgesagt
+  | { t: 'rope'; falls: number | null } // Stürze ins Netz, null abgesagt
+  | { t: 'golf'; hits: number | null } // Schläge, null abgesagt
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
   | { t: 'cave'; act: number } // 1 tiefer, 0 umkehren, -1 abgesagt
@@ -459,6 +464,7 @@ export type Command =
   | { t: 'trick'; id: TrickId }
   | { t: 'judge'; act: JudgeAct; at?: number }
   | { t: 'baron'; act: BaronAct; at?: number }
+  | { t: 'tinker'; a: string; b: string }
   | { t: 'clock'; act: 'yes' | 'no' | 'ok' }
   | { t: 'luck'; id: LuckId }
   | { t: 'cabal'; act: CabalAct }
@@ -622,6 +628,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'soapbox': return who === s.player && soapboxGo(s, cmd.lane, cmd.slow);
     case 'geese': return who === s.player && geeseGo(s, cmd.got, cmd.oops);
     case 'canteen': return who === s.player && canteenGo(s, cmd.served, cmd.spilt);
+    case 'rope': return who === s.player && ropeGo(s, cmd.falls);
+    case 'golf': return who === s.player && golfGo(s, cmd.hits);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
     case 'cave': return who === s.player && caveGo(s, cmd.act);
@@ -747,6 +755,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'sue': return who === s.player && sue(s, cmd.target, cmd.kind);
     case 'cabal': return who === s.player && meetCabal(s, cmd.act);
     case 'luck': return who === s.player && pickLuck(s, cmd.id);
+    case 'tinker': return who === s.player && tinker(s, cmd.a, cmd.b);
     case 'clock': return who === s.player && meetClock(s, cmd.act);
     case 'baron': return who === s.player && meetBaron(s, cmd.act, cmd.at);
     case 'judge': return who === s.player && meetJudge(s, cmd.act, cmd.at);

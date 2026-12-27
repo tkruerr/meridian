@@ -559,6 +559,8 @@ export type GameEvent =
   | { type: 'soapbox'; how: 'start' | 'done'; n?: number }
   | { type: 'geese'; how: 'start' | 'done'; n?: number }
   | { type: 'canteen'; how: 'start' | 'done'; n?: number }
+  | { type: 'rope'; how: 'start' | 'done'; n?: number }
+  | { type: 'golf'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -621,6 +623,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'star'; n: number; need: number }
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
+  | { type: 'tinker'; how: 'open' | 'find' | 'boom' | 'tier' | 'all' | 'full'; id?: string }
   | { type: 'clock'; how: 'meet' | 'gear' | 'ready' | 'jump' | 'true' | 'other' }
   | { type: 'baron'; how: 'plan' | 'clue' | 'foil' | 'hit' | 'hat'; c: number }
   | { type: 'judge'; how: 'case' | 'right' | 'wrong' | 'split' | 'caught'; c: number; on: number }
@@ -852,6 +855,10 @@ export interface SoapboxJob { until: number; seed: number; row: number; lane: nu
 export interface GeeseJob { until: number; seed: number; done?: number }
 /** Die Feldküche; done nur im Film nach dem Ende (canteen.ts) */
 export interface CanteenJob { until: number; seed: number; done?: number }
+/** Der Drahtseilakt; done nur im Film nach dem Ende (rope.ts) */
+export interface RopeJob { until: number; seed: number; done?: number }
+/** Minigolf; done nur im Film nach dem Ende (golf.ts) */
+export interface GolfJob { until: number; seed: number; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -995,6 +1002,8 @@ export interface GameState {
   /** Eingeweiht (cabal.ts): Länder ids schlagen am Tag until gegen foe los; ask wartet auf den Spieler. */
   cabal?: { foe: number; ids: number[]; until: number; ask?: true; join?: true; warned?: true };
   cabalNext?: number;
+  /** Tüfteltisch (tinker.ts): ideas Versuche, got Erfindungen, tried schon versuchte Paare, last letzter Versuch. */
+  tinker?: { from: number; open?: boolean; ideas: number; next: number; got: string[]; tried: string[]; last?: { a: string; b: string; id?: string } };
   /** Zeitmaschine (clock.ts): gears Zahnräder, last Tag des letzten, log was zuletzt geschah, memo was nach einem Sprung noch kommt (ok eingetroffen oder nicht), from Tag vor dem Sprung. */
   clock?: { next: number; gears: number; built?: boolean; last?: number; jumps?: number; card?: 'meet' | 'back'; until?: number; from?: number; gift?: ClockGift; log?: ClockNote[]; memo?: ClockNote[] };
   /** Baron Bluff (baron.ts): wins durchschaute Streiche, id was er plant, cand die vier Verdächtigungen, bits Reihenfolge der Hinweise und known wie viele bekannt sind, look Tag des nächsten Hinweises, slow bis wann ein Streich bremst, at Kriegsbeginn. */
@@ -1152,6 +1161,8 @@ export interface GameState {
   soapbox?: SoapboxJob; soapboxNext?: number; // Seifenkistenrennen (soapbox.ts)
   geese?: GeeseJob; geeseNext?: number; // Gänsealarm (geese.ts)
   canteen?: CanteenJob; canteenNext?: number; // Feldküche (canteen.ts)
+  rope?: RopeJob; ropeNext?: number; // Drahtseilakt (rope.ts)
+  golf?: GolfJob; golfNext?: number; // Minigolf (golf.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
