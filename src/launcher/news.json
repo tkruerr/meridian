@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-weltnachrichten",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Die Welt in Bildern",
+      "en": "The world in pictures"
+    },
+    "text": {
+      "de": "Ölkrise, Dürre, Piraten oder ein Zeitalter der Entdeckungen: Große Meldungen kommen jetzt mit zwei Bildern. Zuerst siehst du auf dem Extrablatt, was passiert ist, dann, was es für die Menschen heißt. Bei einer Ölkrise wird zum Beispiel geschoben.",
+      "en": "Oil crisis, drought, pirates or an age of discovery: big news now comes with two pictures. First the extra edition shows what happened, then you see what it means for people. In an oil crisis, for example, cars get pushed."
+    }
+  },
+  {
     "id": "2026-12-27-nullmeridian-in-bildern",
     "date": "2026-12-27",
     "image": "deep",
