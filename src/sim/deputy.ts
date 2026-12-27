@@ -40,6 +40,7 @@ import { gazetteAdvice, gazetteOpen } from './gazette';
 import { trickAdvice } from './tricks';
 import { gearAdvice } from './gears';
 import { grumAdvice, grumOpen } from './grum';
+import { bazaarAdvice } from './bazaar';
 import { ideaAdvice, starsOpen } from './ideas';
 import { baronAdvice, baronOpen } from './baron';
 import { joustAdvice, joustOpen } from './joust';
@@ -114,6 +115,7 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (joustOpen(s)) { const act = joustAdvice(s); yield ['joust', [[act === 'yes' || act === 'ok' ? act : 'move', { t: 'joust', act }]]]; }
     if (dragonOpen(s)) { const act = dragonAdvice(s); yield ['dragon', [[act, { t: 'dragon', act }]]]; }
     if (alienOpen(s)) { const act = alienAdvice(s); yield ['alien', [[act, { t: 'alien', act }]]]; }
+    if (bazaarAdvice(s)) yield ['bazaar', [['buy', { t: 'bazaar' }]]];
     if (grumOpen(s)) { const act = grumAdvice(s); yield ['grum', [act ? ['help', { t: 'grum', act }] : ['skip', { t: 'grum', act: 'skip' }]]]; }
     if (brokerOpen(s)) { const [act, at] = brokerAdvice(s); yield ['broker', [[act, { t: 'broker', act, at }]]]; }
     // Zeitmaschine: bauen lassen, springen bleibt dem Spieler

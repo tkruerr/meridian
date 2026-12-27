@@ -21,7 +21,7 @@ export const GRUM_HINTS = 3;
 
 const here = (s: GameState): boolean => !!s.cities && s.player >= 0 && s.countries[s.player].alive && !s.exile;
 function odd(s: GameState, key: number): number {
-  let h = Math.imul((s.relSeed ?? 0) + key * 6151, 0x9e3779b1) ^ Math.imul((s.grum?.n ?? 0) * 53 + key + 11, 0xc2b2ae35);
+  let h = Math.imul((s.relSeed ?? 0) + s.player * 977 + key * 6151, 0x9e3779b1) ^ Math.imul((s.grum?.n ?? 0) * 53 + key + 11, 0xc2b2ae35);
   h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
 }
 /** Er ist wach und stapft herum */

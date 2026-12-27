@@ -81,6 +81,7 @@ it('Zufallsbefehle', () => {
           { t: 'gazette', act: one('pick', 'back', 'ok', 'fact', 'loud', 'kind'), at: rnd(3) }, { t: 'judge', act: one('hear', 'a', 'b', 'split', 'take', 'ok'), at: rnd(3) }, { t: 'baron', act: one('guess', 'wait', 'ok'), at: rnd(3) },
           { t: 'broker', act: one('pick', 'low', 'mid', 'pay', 'tea', 'walk', 'no', 'ok'), at: rnd(3) }, { t: 'alien', act: one('hello', 'army', 'fix', 'pal', 'hide', 'keep', 'show', 'give', 'ok') }, { t: 'clock', act: one('yes', 'no', 'ok') },
           { t: 'dragon', act: one('hatch', 'museum', 'ok', 'snack', 'fire', 'water', 'stone', 'raid', 'guard', 'show') }, { t: 'joust', act: one('yes', 'yes', 'no', 'ok', 'spit', 'ram', 'loop') }, { t: 'luck', id: one('purse', 'men', 'trust', 'peers', 'mind', 'build', 'sword', 'wall') },
+          { t: 'bazaar' }, { t: 'bazaarFuss', i: rnd(4) },
           { t: 'grum', act: (['brush', 'cake', 'scarf', 'song', 'army', 'skip'] as const)[rnd(6)] }, { t: 'grum', act: 'lure', to: rnd(s.countries.length) },
           { t: 'oracle', tip: (['a', 'b', 'yes', 'no', 'peace'] as const)[rnd(5)], ...(rnd(3) ? {} : { joker: true as const }) }, { t: 'oracleWish', who: (['mara', 'emil', 'otto'] as const)[rnd(3)] },
           { t: 'gears', id: s.gears?.ask?.ids[rnd(3)] ?? 'wind' }, { t: 'trick', id: s.tricks?.hand[rnd(4)] ?? 'soup' }, { t: 'idea', id: s.ideas?.hand[rnd(5)] ?? 'ice', ...(rnd(6) ? {} : { swap: true }) }, { t: 'star', id: s.ideas?.offer?.ids[rnd(3)] ?? 'jam' }, { t: 'mix' },

@@ -48,6 +48,7 @@ import { thiefCard } from './ui/thief';
 import { gazetteCard } from './ui/gazette';
 import { tricksHtml } from './ui/tricks';
 import { gearsCard, gearsSituation } from './ui/gears';
+import { bazaarCard, bazaarSituation } from './ui/bazaar';
 import { grumCard, grumSituation } from './ui/grum';
 import { oracleCard } from './ui/oracle';
 import { mountGearSign } from './ui/gearsign';
@@ -150,7 +151,7 @@ import {
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
   type Command, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
-  cabalOpen, jabOpen, fallOpen, yokeOpen, warbondOpen, liegeOpen, ladderOpen, finiOpen, voyageOpen, thiefOpen, gazetteOpen, judgeOpen, baronOpen, clockOpen, brokerOpen, alienOpen, houseOpen, dragonOpen, dragonReady, joustOpen, starsOpen, mixOpen, gearsOpen, gearPeace, oracleDone, oracleOpen, grumOpen, tinkerHas, tinkerOpen, worldgamesOpen, luckOpen, callOpen, dryOpen, gavelOpen, giantOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
+  cabalOpen, jabOpen, fallOpen, yokeOpen, warbondOpen, liegeOpen, ladderOpen, finiOpen, voyageOpen, thiefOpen, gazetteOpen, judgeOpen, baronOpen, clockOpen, brokerOpen, alienOpen, houseOpen, dragonOpen, dragonReady, joustOpen, starsOpen, mixOpen, gearsOpen, gearPeace, oracleDone, oracleOpen, grumOpen, bazaarOpen, tinkerHas, tinkerOpen, worldgamesOpen, luckOpen, callOpen, dryOpen, gavelOpen, giantOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
 } from './sim';
 import { touchUI } from './ui/touchwords';
 import { bindWhy } from './ui/why';
@@ -465,6 +466,7 @@ function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
     case 'worldgames': return e.how === 'bid' || e.how === 'train' || e.how === 'start' ? ['worldgames', 'mara'] : null;
     case 'judge': return ['judge', 'mara'];
     case 'baron': return ['baron', 'otto'];
+    case 'bazaar': return e.how === 'open' ? ['bazaar', 'emil'] : null;
     case 'grum': return e.how === 'wake' ? ['grum', 'otto'] : null;
     case 'oracle': return e.how === 'ask' || e.how === 'end' ? ['oracle', 'mara'] : null;
     case 'gears': return s.gears?.ask && (e.how === 'ask' || e.how === 'theirs') ? ['gears', 'mara'] : null;
@@ -996,6 +998,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'clock': key = 'ev_clk_' + e.how; cls = e.how === 'other' ? '' : 'good'; break;
       case 'baron': key = 'ev_bar_' + e.how; ids = { c: e.c }; cls = e.how === 'hit' ? 'bad' : e.how === 'foil' || e.how === 'hat' ? 'good' : ''; break;
       case 'judge': key = 'ev_jdg_' + e.how; ids = { c: e.c, d: e.on }; cls = e.how === 'right' ? 'good' : e.how === 'wrong' || e.how === 'caught' ? 'bad' : ''; break;
+      case 'bazaar': if (e.how === 'open') continue; key = 'ev_bza_' + e.how; keys = { x: 'bza_' + e.id }; if (e.c !== undefined) ids = { c: e.c }; raw = { v: fmt(e.gold ?? 0) }; cls = e.how === 'mine' || e.how === 'loot' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
       case 'grum': if (e.how === 'wake') continue; key = 'ev_gru_' + e.how + (e.how === 'sit' && e.c === s.player ? '_me' : ''); if (e.c !== undefined) ids = { c: e.c }; cls = e.how === 'right' || e.how === 'pal' || e.how === 'win' ? 'good' : ''; break;
       case 'oracle': if (e.how === 'ask' || e.how === 'end') continue; key = 'ev_ora_' + e.how + (e.how === 'right' && e.n === 1 ? '1' : ''); raw = { v: String(e.n ?? 0) }; if (e.who) keys = { x: 'ora_w_' + e.who }; cls = e.how === 'right' || e.how === 'cup' ? 'good' : ''; break;
       case 'gears': if (e.how === 'ask' || e.how === 'theirs') continue; key = 'ev_ger_' + e.how + (e.how === 'set' && e.c === s.player ? '_me' : ''); keys = { x: 'ger_' + e.id }; if (e.c !== undefined) ids = { c: e.c }; break;
@@ -1360,6 +1363,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'clock': return e.how === 'ready' || e.how === 'jump' ? 'cheer' : e.how === 'meet' ? 'notify' : null;
     case 'baron': return e.how === 'foil' || e.how === 'hat' ? 'cheer' : e.how === 'hit' ? 'loss' : 'notify';
     case 'judge': return e.how === 'right' ? 'cheer' : e.how === 'wrong' || e.how === 'caught' ? 'loss' : 'notify';
+    case 'bazaar': return e.how === 'mine' || e.how === 'loot' ? 'triumph' : 'notify';
     case 'grum': return e.how === 'pal' || e.how === 'win' ? 'triumph' : e.how === 'right' ? 'cheer' : e.how === 'sit' ? 'battle' : 'notify';
     case 'oracle': return e.how === 'cup' ? 'triumph' : e.how === 'right' || e.how === 'hat' ? 'cheer' : 'notify';
     case 'gears': return e.how === 'on' ? 'triumph' : 'notify';
@@ -2528,6 +2532,7 @@ function openCards(): Card[] {
   add(perilOpen(s), 'peril', idle, () => perilCard(winCtx()));
   add(luckOpen(s), 'luck', idle, () => luckCard(winCtx()));
   add(worldgamesOpen(s), 'worldgames', idle, () => worldgamesCard(winCtx()));
+  add(bazaarOpen(s), 'bazaar', roomy, () => bazaarCard(winCtx()));
   add(grumOpen(s), 'grum', idle, () => grumCard(winCtx()));
   add(oracleOpen(s) || oracleDone(s), 'oracle', roomy, () => oracleCard(winCtx()));
   add(gearsOpen(s), 'gears', roomy, () => gearsCard(winCtx()));
@@ -2995,7 +3000,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'subsidy': return e.to === p || e.by === p;
     case 'proxy': case 'corridor': case 'coal': case 'finale': case 'guest': case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'egg': case 'gourd': case 'soda': case 'cargo': case 'cave': case 'fair': case 'junction': case 'pancake': case 'heist': case 'penpal': case 'speech': case 'showdown': case 'cold': case 'loom': case 'feud': case 'ferry': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
-    case 'call': case 'dry': case 'gavel': case 'giant': case 'cabal': case 'fall': case 'jab': case 'yoke': case 'fini': case 'thief': case 'judge': case 'baron': case 'clock': case 'tinker': case 'dragon': case 'house': case 'alien': case 'broker': case 'trick': case 'grum': case 'oracle': case 'gears': case 'idea': case 'gazette': case 'voyage': case 'worldgames': case 'ladder': case 'liege': case 'warbond': case 'doze': case 'pactSwap': case 'joint': case 'coup': case 'upset': case 'golden': // eigene Zeile, damit sich gleichzeitige Änderungen nicht in die Quere kommen
+    case 'call': case 'dry': case 'gavel': case 'giant': case 'cabal': case 'fall': case 'jab': case 'yoke': case 'fini': case 'thief': case 'judge': case 'baron': case 'clock': case 'tinker': case 'dragon': case 'house': case 'alien': case 'broker': case 'trick': case 'bazaar': case 'grum': case 'oracle': case 'gears': case 'idea': case 'gazette': case 'voyage': case 'worldgames': case 'ladder': case 'liege': case 'warbond': case 'doze': case 'pactSwap': case 'joint': case 'coup': case 'upset': case 'golden': // eigene Zeile, damit sich gleichzeitige Änderungen nicht in die Quere kommen
     case 'victory': return true;
     case 'worldEvent': return e.on;
     default: return false;
@@ -3613,7 +3618,7 @@ function situationNow(): string {
     if (pact >= 0) items.push({ cls: 'good', text: t('sit_pact', { c: name(pact) }), c: pact, k: 'pact' });
   }
   const path = calm && s.day >= 10 ? nationCounsel(s) : null;
-  items.push(...grumSituation(winCtx()), ...gearsSituation(winCtx()));
+  items.push(...bazaarSituation(winCtx()), ...grumSituation(winCtx()), ...gearsSituation(winCtx()));
   if (ideasFull({ s })) items.push({ cls: 'good', text: t('sit_ide'), w: 'missions', pg: 'ideas' });
   if (dragonReady(s)) items.push({ cls: 'good', text: t('sit_dgn'), w: 'military', pg: 'dragon' });
   if (houseOpen(s) && s.house!.plans.length) items.push({ cls: 'good', text: t('sit_hse'), w: 'state', pg: 'house' });

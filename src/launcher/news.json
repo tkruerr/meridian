@@ -2457,6 +2457,19 @@
     }
   },
   {
+    "id": "2026-12-27-basar",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Der fliegende Basar legt an",
+      "en": "The flying bazaar is docking"
+    },
+    "text": {
+      "de": "Ein Zeppelin voller Wunderdinge kommt an deinen Palast: Siebenmeilenstiefel, eine Teekanne mit Flaschengeist, die Gans mit den goldenen Eiern. Der Preis fällt jeden Tag, aber drei andere Länder lauern mit. Schnappt dir jemand etwas weg, steht es in seiner Hauptstadt. Und die kann man erobern.",
+      "en": "An airship full of marvels docks at your palace: seven-league boots, a teapot with a genie, the goose with the golden eggs. The price falls every day, but three other countries are lurking too. If somebody snatches something from you, it stands in their capital. And capitals can be conquered."
+    }
+  },
+  {
     "id": "2026-12-27-grummel",
     "date": "2026-12-27",
     "image": "dawn",
