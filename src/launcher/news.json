@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-landkarte",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Die neue Landkarte: Drei Farben müssen reichen!",
+      "en": "The new map: three colours must be enough!"
+    },
+    "text": {
+      "de": "In der Druckerei stehen nur drei Farbtöpfe. Mal die Länder so an, dass kein Nachbar gleich aussieht. Wer wenig übermalt, bekommt ein Meisterwerk.",
+      "en": "The printing house has only three pots of paint. Colour the countries so that no neighbours look the same. Whoever rarely paints over gets a masterpiece."
+    }
+  },
+  {
     "id": "2026-12-27-passkontrolle",
     "date": "2026-12-27",
     "image": "city",

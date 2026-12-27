@@ -538,6 +538,7 @@ export type GameEvent =
   | { type: 'tug'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'angling'; how: 'start' | 'done'; n?: number }
   | { type: 'passes'; how: 'start' | 'done'; n?: number }
+  | { type: 'atlas'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -812,6 +813,8 @@ export interface TugJob { until: number; foe: number; seed: number; hits: number
 export interface AnglingJob { until: number; seed: number; got: number[]; done?: number }
 /** Passkontrolle: richtige Entscheidungen; done nur im Film nach dem Ende (passes.ts) */
 export interface PassesJob { until: number; seed: number; got: boolean[]; done?: number }
+/** Die neue Landkarte: Farbe je Land, fixes so oft übermalt; done nur im Film nach dem Ende (atlas.ts) */
+export interface AtlasJob { until: number; seed: number; round: number; ink: number[]; fixes: number; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -1095,6 +1098,7 @@ export interface GameState {
   tug?: TugJob; tugNext?: number; // Tauziehen (tug.ts)
   angling?: AnglingJob; anglingNext?: number; // Wettangeln (angling.ts)
   passes?: PassesJob; passesNext?: number; // Passkontrolle (passes.ts)
+  atlas?: AtlasJob; atlasNext?: number; // Die neue Landkarte (atlas.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
