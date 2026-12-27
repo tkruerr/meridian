@@ -25,6 +25,7 @@ import { navalOf, PathFinder } from './path';
 import { gateAt } from './strait';
 import { paramsOf } from './ai-params';
 import { landed } from './beach';
+import { stormHit, stormSpeed } from './storm';
 import { frostCover, frostHit, frostSpeed } from './frost';
 import { wallCover, walled, wallEnter, wallSlow } from './wall';
 import { fortAt, onCityTaken } from './cities';
@@ -92,11 +93,11 @@ export function relocateCapital(s: GameState, c: number): void {
 
 export function speedOf(s: GameState, a: Army): number {
   const sea = s.terrain[a.next] === 0 || s.terrain[a.cell] === 0;
-  if (sea) return SPEED_SEA * (a.retreating ? RETREAT_SPEED_BONUS : 1) * (isFleet(a) ? speedFactor(s, a, false) : 1);
-  if (a.retreating) return SPEED_LAND * RETREAT_SPEED_BONUS * speedFactor(s, a, false);
+  if (sea) return stormSpeed(s, a) * SPEED_SEA * (a.retreating ? RETREAT_SPEED_BONUS : 1) * (isFleet(a) ? speedFactor(s, a, false) : 1);
+  if (a.retreating) return stormSpeed(s, a) * SPEED_LAND * RETREAT_SPEED_BONUS * speedFactor(s, a, false);
   // In Feindesland muss jede Zelle erst besetzt werden – das kostet Zeit.
   const hostile = atWar(s, a.owner, s.owner[a.next]);
-  return (hostile ? SPEED_HOSTILE : SPEED_LAND) * speedFactor(s, a, hostile) * (hostile ? wallSlow(s, a) : 1) * frostSpeed(s, a);
+  return (hostile ? SPEED_HOSTILE : SPEED_LAND) * speedFactor(s, a, hostile) * (hostile ? wallSlow(s, a) : 1) * frostSpeed(s, a) * stormSpeed(s, a);
 }
 
 // Kontrollzonen: Für jede Zelle merken wir, ob eine (nicht fliehende) Armee ihres Besitzers
@@ -316,7 +317,7 @@ export function battleStep(s: GameState): void {
     const c = s.countries[a.owner];
     const defending = isCore(s, a.cell, a.owner) ? DEFENDER_BONUS : 1;
     const landing = s.terrain[a.cell] === 0 && !isFleet(a) && !landed(s, a) ? LANDING_PENALTY : 1;
-    const out = a.strength * DAMAGE_RATE * c.tech * (0.4 + 0.6 * a.morale) * defending * landing * attackFactor(s, a) * frostHit(s, a) * (hasOtherArm(s, a, byCell) ? 1 + COMBINED_ARMS : 1);
+    const out = a.strength * DAMAGE_RATE * c.tech * (0.4 + 0.6 * a.morale) * defending * landing * attackFactor(s, a) * frostHit(s, a) * stormHit(s, a) * (hasOtherArm(s, a, byCell) ? 1 + COMBINED_ARMS : 1);
     if (s.cities) {
       a.xp = Math.min(1, (a.xp ?? 0) + XP_PER_DAY);
       if (a.gen) a.gen.xp++;

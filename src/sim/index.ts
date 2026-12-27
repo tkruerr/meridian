@@ -187,6 +187,7 @@ export * from './gears';
 export * from './oracle';
 export * from './grum';
 export * from './pirate';
+export * from './storm';
 export * from './bazaar';
 export * from './ideas';
 export * from './lead';
