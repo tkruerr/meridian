@@ -34,6 +34,7 @@ const PATHS_PLAYER = 24; // der Spieler sieht jede müßige Armee, und es rechne
 interface Cluster { cell: number; pow: number; n: number; siege: boolean; inside: boolean }
 /** Um so viel stärker muss eine Landung sein, wenn zwei feindliche Flotten den Nachschub sperren: Sie muss gelingen, bevor die Vorräte leer sind. */
 const SHUT_NEED = 1.6;
+const WEAK_FOE = 2, COVERED = 4.5; // so nah steht, wer ein Feld deckt
 interface Task { cell: number; need: number; value: number; kind: 'defend' | 'attack' | 'land' }
 
 export function armyPower(s: GameState, a: Army): number {
@@ -203,7 +204,13 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
     }
     if (a.siege) continue;
     // Im Kessel: ausbrechen, solange noch Kraft da ist (ein Belagerer der Hauptstadt hält durch)
-    if (a.cut) { if (a.next < 0 && (a.wait ?? 0) <= s.day && !breakout(s, a)) a.wait = s.day + 10; continue; }
+    if (a.cut) {
+      // Steht nebenan nur ein kleiner Trupp, räumt man den weg, statt davonzulaufen
+      const k = clusters.find((q) => (q.inside || focus === undefined) && cellDistance(q.cell, x.cell, W) <= COVERED && s.terrain[q.cell] !== 0 && q.pow * WEAK_FOE < x.pow);
+      if (k && send(a, k.cell)) { yield; continue; }
+      if (a.next < 0 && (a.wait ?? 0) <= s.day && !breakout(s, a)) a.wait = s.day + 10;
+      continue;
+    }
     if ((a.wait ?? 0) > s.day) continue;
     const homeCell = s.owner[x.cell] === id && isCore(s, x.cell, id);
     if (a.morale < p.restMorale || (a.strength < ARMY_SIZE * p.restStrength && !drained)) {
@@ -297,6 +304,12 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
       team.push(x); sum += x.pow;
     }
     if (!team.length || sum < need) continue; // nicht zu schaffen: nächste Aufgabe
+    // Schon dort, und trotzdem gehört das Feld dem Feind: Ein Trupp nebenan deckt es. Der muss weg, sonst wartet man hier ewig
+    if (t.kind !== 'defend' && team[0].cell === t.cell && s.countries[s.owner[t.cell]]?.capital !== t.cell && atWar(s, id, s.owner[t.cell])) {
+      const k = clusters.filter((q) => cellDistance(q.cell, t.cell, W) <= COVERED && s.terrain[q.cell] !== 0).sort((a, b) => cellDistance(a.cell, t.cell, W) - cellDistance(b.cell, t.cell, W))[0];
+      if (!k || sum < k.pow * p.defRatio) continue;
+      t.cell = k.cell;
+    }
     for (const x of team) free.splice(free.indexOf(x), 1);
     // Gemeinsam losschlagen: wer vorn steht, wartet auf die anderen
     const lead = team[0], leadD = cellDistance(lead.cell, t.cell, W);

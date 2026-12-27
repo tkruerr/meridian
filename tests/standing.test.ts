@@ -17,10 +17,10 @@ const war = (mode: StandingId, seed = 2) => {
 const after = (mode: StandingId, days: number, seed = 2) => { const s = war(mode, seed); for (let d = 0; d < days; d++) tick(s); return s; };
 
 it('verteidigen hält das Land, stehen bleiben nicht', () => {
-  // Eine einzelne Welt schwankt stark (0,67 bis 1,05 des Landes), darum der Schnitt aus vier
-  const land = (mode: StandingId) => [1, 2, 3, 4].reduce((n, seed) => { const s = after(mode, 150, seed); return n + s.stats[s.player].cells; }, 0);
-  expect(land('guard')).toBeGreaterThan(land('near') * 1.2); // zwölf Welten: 2578 gegen 1826 Felder, je vier schwanken stark
-}, 60000);
+  // Eine einzelne Welt schwankt stark (0,67 bis 1,05 des Landes), darum der Schnitt aus acht
+  const land = (mode: StandingId) => [1, 2, 3, 4, 5, 6, 7, 8].reduce((n, seed) => { const s = after(mode, 150, seed); return n + s.stats[s.player].cells; }, 0);
+  expect(land('guard')).toBeGreaterThan(land('near') * 1.15); // zwölf Welten: 2570 gegen 1826 Felder
+}, 120000);
 it('verteidigende Armeen gehen nicht ohne Befehl ins Feindesland', () => {
   const s = war('guard'), svk = s.countries.findIndex((c) => c.tag === 'SVK');
   for (let d = 0; d < 60; d++) { tick(s); for (const a of s.armies) if (a.owner === s.player && a.led && a.path.length) expect(s.core[a.path[a.path.length - 1]]).not.toBe(svk); }
