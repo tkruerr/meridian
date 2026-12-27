@@ -6,10 +6,12 @@ let key = '', at = 0;
 export const sureAsked = (k: string, now: number): boolean => key === k && now - at < SURE_MS;
 /** Diese Schritte lassen sich nicht zurücknehmen oder kosten Stabilität und Vertrauen. */
 const CMDS = new Set(['cancelTrade', 'fire', 'leagueQuit', 'default', 'breakAlliance']), ACTS = new Set(['disband', 'unally', 'independence']);
+/** Angefangenes, in dem schon Gold und Zeit stecken: Grenzwall, Stützpunkt, Handelsweg, Landung, Kriegsplan, Umsturz, Ring, Werben um eine Region. „Aufgeben“ im Exil beendet sogar die Partie. */
+const LOSES = /^\{"t":"(?:wall|upset|beach|prep|road|ring|hearts)".*"(?:act|id)":"drop"|^\{"t":"base".*"on":false|^\{"t":"exile","act":"quit"/;
 /** Wonach ein Knopf vorher fragt; leer, wenn er sofort gilt. */
 export function sureKey(d: { sure?: string; cmd?: string; a?: string; v?: string }, picked = ''): string {
   if (d.sure) return d.sure;
-  if (d.cmd) return CMDS.has(/^\{"t":"(\w+)"/.exec(d.cmd)?.[1] ?? '') ? d.cmd : '';
+  if (d.cmd) return CMDS.has(/^\{"t":"(\w+)"/.exec(d.cmd)?.[1] ?? '') || LOSES.test(d.cmd) ? d.cmd : '';
   return d.a && ACTS.has(d.a) ? `${d.a}:${d.v ?? picked}` : '';
 }
 /** Schreibt die Nachfrage auf den Knopf, der gerade wartet. */
