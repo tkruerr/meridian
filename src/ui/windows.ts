@@ -8,6 +8,7 @@ import { reelsHtml } from './reels';
 import { mailOpen, labOffer, treeDone } from '../sim';
 import { tinkerHtml } from './tinker';
 import { houseHtml } from './house';
+import { dragonHtml } from './dragon';
 import { labHtml } from './lab';
 import { electionHtml } from './election';
 import { firmHtml } from './firm';
@@ -315,7 +316,7 @@ function military(c: WinCtx): Paged {
   const top = (k.blockade ?? 0) > 0.005 ? hint(c, t('blockaded', { v: Math.round(k.blockade! * 100) }), 'bad') : '';
   const forces = `${staffHtml(c)}${standingHtml(c)}<h3>${esc(t('st_raise'))}</h3><ul class="rows">${units}</ul>${hint(c, t('combined'))}
     <h3>${esc(t('generals', { n: generalCount(s, p), max: generalSlots(s, p) }))}</h3>${gens ? `<ul class="rows">${gens}</ul>` : hint(c, t('genNone'))}${picked.length === 1 && !picked[0]!.gen ? generalPicker(c, picked[0]!.id) : ''}${hint(c, t('genHint'))}${restHtml(c)}${loreHtml(c)}`;
-  return { top, pages: { forces, plans: schemeHtml(c) + beachHtml(c) + ringHtml(c) + drillHtml(c), works: wallHtml(c) + baseHtml(c) + forgeHtml(c), arms: `<h3>${esc(t('weapons'))}</h3><ul class="rows">${arms}</ul>` } };
+  return { top, pages: { forces, dragon: dragonHtml(c), plans: schemeHtml(c) + beachHtml(c) + ringHtml(c) + drillHtml(c), works: wallHtml(c) + baseHtml(c) + forgeHtml(c), arms: `<h3>${esc(t('weapons'))}</h3><ul class="rows">${arms}</ul>` } };
 }
 
 // ---------- Geheimdienst ----------
