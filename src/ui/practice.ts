@@ -134,8 +134,9 @@ const own = (s: GameState) => ({ tag: s.countries[s.player].tag, color: s.countr
 const other = (s: GameState) => { const c = s.countries[rival(s)]; return { tag: c.tag, color: c.color }; };
 const war = (s: GameState, foe: number): void => { if (!atWar(s, s.player, foe)) declareWar(s, s.player, foe); };
 /** Gegenüber für die Übung: ein Nachbar, sonst irgendein Land. */
+let seat = -1; // auf einer Karte steht das Land im Bild, das einlädt
 export function rival(s: GameState): number {
-  const ok = (c: number) => c !== s.player && !!s.countries[c]?.alive;
+  const ok = (c: number) => c !== s.player && !!s.countries[c]?.alive; if (seat >= 0 && ok(seat)) return seat;
   return s.stats[s.player].neighbors.find(ok) ?? s.countries.findIndex((_, i) => ok(i));
 }
 const DRILLS: Record<DrillId, Drill> = {
@@ -624,6 +625,8 @@ function photo(key: string, make: () => Shot, b = 1): string {
   todo.set(key, () => later(key, w, h, k, (c) => { (painter ??= new FilmSet()).paint(c, pic, { w, h, k, talk: false, t: 2.4, b, still: false }); painter.clear(); }, (u) => { for (const e of document.querySelectorAll<HTMLImageElement>(`img[data-thumb="${key}"]`)) { e.src = u; e.removeAttribute('data-thumb'); } todo.delete(key); }));
   return `src="${BLANK}" data-thumb="${key}"`;
 }
+/** Szene eines Abenteuers für die Karte, die dazu einlädt */
+export function drillShot(s: GameState, id: string, foe = -1): Shot { seat = foe; try { return DRILLS[id as DrillId].pic(s); } finally { seat = -1; } }
 /** Jahreszeiten-Album: eingeklebte Bilder mit Datum, sonst ein leerer Platz */
 function albumHtml(c: WinCtx): string {
   const { s, esc } = c, have = albumHave(s), n = have.length;

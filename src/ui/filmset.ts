@@ -318,6 +318,9 @@ function flag(c: Ctx, l: Land, x: number, y: number, w: number, h: number, t: nu
     const s = Math.cos(t * 3.1 - q * 6) * 0.2 * wave; c.fillStyle = s > 0 ? `rgba(255,255,255,${s * 0.6})` : `rgba(0,0,0,${-s})`; c.fillRect(sx, y + dy, w / n + 0.7, h);
   }
 }
+/** Dieselbe Flagge für die Bilder auf den Karten (cardpic.ts); done läuft, sobald das Flaggenblatt da ist. */
+export const cloth = (c: Ctx, l: Land, x: number, y: number, w: number, h: number, t: number): void => flag(c, l, x, y, w, h, t, 0.7);
+export function withFlags(done: () => void): void { sheet ??= Object.assign(new Image(), { src: FLAG_SHEET }); if (sheet.complete) done(); else { sheet.addEventListener('load', done, { once: true }); sheet.addEventListener('error', done, { once: true }); } }
 /** Hängende Standarte: die Flagge senkrecht gerafft, daneben die Stange. */
 function standard(c: Ctx, l: Land, x: number, y: number, h: number, t: number): void {
   c.fillStyle = '#8a6a2c'; c.fillRect(x - 2, y - 14, 4, h * 1.75); c.fillStyle = GOLD; c.beginPath(); c.arc(x, y - 17, 6, 0, 7); c.fill();

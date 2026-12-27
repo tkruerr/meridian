@@ -85,5 +85,5 @@ export function crestHtml(s: GameState, c: number): string {
 }
 export function crestCard(c: WinCtx): string {
   const { s, esc } = c, x = s.crest!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('roundtable')}<b>${esc(t('cst_t'))}</b><p>${esc(t('cst_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${CREST_FILM}">${c.icon('Flag')}<span>${esc(t(x.pick.length ? 'cst_on' : 'cst_go'))}<small>${esc(t('cst_go_s', { b: CREST_REL[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'crest', v: -1 }))}">${esc(t('cst_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('roundtable', 'play:crest', x.foe)}<b>${esc(t('cst_t'))}</b><p>${esc(t('cst_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${CREST_FILM}">${c.icon('Flag')}<span>${esc(t(x.pick.length ? 'cst_on' : 'cst_go'))}<small>${esc(t('cst_go_s', { b: CREST_REL[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'crest', v: -1 }))}">${esc(t('cst_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

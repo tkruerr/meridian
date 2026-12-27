@@ -43,5 +43,5 @@ function camp(c: Ctx, s: DogShot, t: number): void {
 }
 export function dogCard(c: WinCtx): string {
   const { s, esc } = c, x = s.dog!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('tracker')}<b>${esc(t('dog_t'))}</b><p>${esc(t('dog_in'))}</p><div class="aims"><button data-a="film" data-v="${DOG_FILM}">${c.icon('PawPrint')}<span>${esc(t(x.seen.length ? 'dog_on' : 'dog_go'))}<small>${esc(t('dog_go_s', { a: DOG_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'dog', at: -1 }))}">${esc(t('dog_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('tracker', 'play:dog')}<b>${esc(t('dog_t'))}</b><p>${esc(t('dog_in'))}</p><div class="aims"><button data-a="film" data-v="${DOG_FILM}">${c.icon('PawPrint')}<span>${esc(t(x.seen.length ? 'dog_on' : 'dog_go'))}<small>${esc(t('dog_go_s', { a: DOG_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'dog', at: -1 }))}">${esc(t('dog_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

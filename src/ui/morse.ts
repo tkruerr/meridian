@@ -54,5 +54,5 @@ export function drawMorse(c: Ctx, s: MorseShot, t: number, b: number, still = fa
 }
 export function morseCard(c: WinCtx): string {
   const { s, esc } = c, x = s.morse!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('beacon')}<b>${esc(say('bkz_t'))}</b><p>${esc(say('bkz_in'))}</p><div class="aims"><button data-a="film" data-v="${MORSE_FILM}">${c.icon('Play')}<span>${esc(say(x.round || x.pos ? 'bkz_on' : 'bkz_go'))}<small>${esc(say('bkz_go_s', { a: MORSE_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'morse', at: -1 }))}">${esc(say('bkz_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('beacon', 'play:morse')}<b>${esc(say('bkz_t'))}</b><p>${esc(say('bkz_in'))}</p><div class="aims"><button data-a="film" data-v="${MORSE_FILM}">${c.icon('Play')}<span>${esc(say(x.round || x.pos ? 'bkz_on' : 'bkz_go'))}<small>${esc(say('bkz_go_s', { a: MORSE_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'morse', at: -1 }))}">${esc(say('bkz_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

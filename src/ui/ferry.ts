@@ -12,7 +12,7 @@ const ICON: Record<FerryAct, string> = { fee: 'Coins', wave: 'Hand', block: 'Shi
 export function ferryCard(c: WinCtx): string {
   const { s, esc } = c, x = s.ferry!, who = summitName(s, x.who), n = { c: c.name(x.who), e: c.name(x.foe), what: t('sz_' + x.id) };
   const btn = (a: FerryAct) => `<button data-cmd="${esc(JSON.stringify({ t: 'ferry', act: a }))}">${c.icon(ICON[a])}<span>${esc(t('fy_' + a))}<small>${esc(t(`fy_${a}_s`, { ...n, v: c.fmt(ferryFee(s)), a: signed(FERRY_REL[a][0]), b: signed(FERRY_REL[a][1]) }))}</small></span></button>`;
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('strait')}<b>${esc(t('fy', n))}</b><div class="genline">${portraitHtml(who, LOOK[styleOf(s, x.who)], 4)}<span><b>${esc(who)}</b><small>${flag(c, x.who)}${esc(c.name(x.who))}</small></span></div><p>${esc(t('fy_t', n))}</p><div class="aims"><button data-a="film" data-v="${DEAL_FILM.ferry}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_ferry'))}</small></span></button>${FERRY_ACTS.map(btn).join('')}</div></div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('strait', 'ferry:ask', s.ferry!.who)}<b>${esc(t('fy', n))}</b><div class="genline">${portraitHtml(who, LOOK[styleOf(s, x.who)], 4)}<span><b>${esc(who)}</b><small>${flag(c, x.who)}${esc(c.name(x.who))}</small></span></div><p>${esc(t('fy_t', n))}</p><div class="aims"><button data-a="film" data-v="${DEAL_FILM.ferry}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_ferry'))}</small></span></button>${FERRY_ACTS.map(btn).join('')}</div></div>`;
 }
 /** Knopf bei einer Meerenge, die uns versperrt ist. */
 export function passHtml(c: WinCtx, id: StraitId): string {

@@ -57,5 +57,5 @@ export function drawCircus(c: Ctx, s: CircusShot, t: number, b: number): void {
 }
 export function circusCard(c: WinCtx): string {
   const { s, esc } = c, x = s.circus!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('elephant')}<b>${esc(say('twr_t'))}</b><p>${esc(say('twr_in'))}</p><div class="aims"><button data-a="film" data-v="${CIRCUS_FILM}">${c.icon('Play')}<span>${esc(say(x.round || x.falls || x.order.length ? 'twr_on' : 'twr_go'))}<small>${esc(say('twr_go_s', { a: CIRCUS_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'circus', beast: -1 }))}">${esc(say('twr_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('elephant', 'play:circus')}<b>${esc(say('twr_t'))}</b><p>${esc(say('twr_in'))}</p><div class="aims"><button data-a="film" data-v="${CIRCUS_FILM}">${c.icon('Play')}<span>${esc(say(x.round || x.falls || x.order.length ? 'twr_on' : 'twr_go'))}<small>${esc(say('twr_go_s', { a: CIRCUS_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'circus', beast: -1 }))}">${esc(say('twr_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

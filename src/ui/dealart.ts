@@ -27,6 +27,7 @@ import { OPEN_ART } from './openart';
 import { CASE_ART } from './caseart';
 import { TALE_ART } from './taleart';
 import { POSTER_ART } from './posterart';
+import { GRAND_ART } from './grandart';
 import { HIGH_ART } from './highart';
 import { HOUR_ART } from './hourart';
 import { TURN_ART } from './turnart';
@@ -107,8 +108,11 @@ export const DEAL_ART: Record<string, Draw> = {
   'cabal:warn': (c, t, s, T) => { out(c, t, true); lawn(c, true); box(c, '#8a7c98', 62, 40, 44, 90, 1); box(c, '#ffe08a', 72, 50, 26, 34, 12); c.save(); c.beginPath(); c.rect(72, 46, 40, 38); c.clip(); boss(c, 85, 118, 0.7, 0.85); c.restore(); const x = 142 + 10 * Math.sin(t * 0.8), y = 40 + 4 * Math.sin(t * 2.4), f = 9 * Math.sin(t * 9); poly(c, '#e8ecf4', x - 3, y, x - 13, y - f - 3, x + 7, y - 2); oval(c, '#ffffff', x, y, 10, 5, -0.1); oval(c, '#ffffff', x + 10, y - 4, 4.4, 4); oval(c, '#1a1620', x + 11, y - 5, 1, 1); poly(c, '#ffb03c', x + 13, y - 5, x + 19, y - 3.4, x + 13, y - 2); slip(c, x + 2, y + 11, 0.1, 0.8); line(c, '#8a5438', 2, 184, 116, 184, 56); if (s.foe) T.flag(s.foe, 184, 56, 24, 16); folk(c, 198, 118, 0.6, 2, { hat: '#6c5c48', oh: true, up: 0.3 }); },
   'cabal:pass': (c, t) => { wall(c, '#4c5888', '#546092', '#4c3c50'); for (const [x, m] of [[96, 0], [140, 1], [184, 2]] as const) { boss(c, x, 116, 0.78, 0.2); const y = 116 - 0.78 * 78; if (m === 0) { for (const d of [-1, 1]) oval(c, '#f0c8a0', x + d * 4.4, y, 5, 4); } else if (m === 1) { for (const d of [-1, 1]) oval(c, '#f0c8a0', x + d * 10.4, y + 1, 4, 5); } else oval(c, '#f0c8a0', x, y + 5.6, 7, 4); for (const d of [-1, 1]) line(c, '#34508c', 4.6, x + d * 9, 70, x + d * (m === 1 ? 12 : 8), y + 7); } print(c, '♪', 118, 34 + 2 * Math.sin(t * 3), 12, 13, undefined, '#c8d4f0'); print(c, '♪', 162, 30 + 2 * Math.sin(t * 3 + 1), 12, 13, undefined, '#c8d4f0'); },
 };
+const find = (id: string) => DEAL_ART[id] ?? FRONT_ART[id] ?? STAGE_ART[id] ?? WORLD_ART[id] ?? STATE_ART[id] ?? LUCK_ART[id] ?? WORK_ART[id] ?? GOAL_ART[id] ?? VOTE_ART[id] ?? FAR_ART[id] ?? CALL_ART[id] ?? GUEST_ART[id] ?? DEMAND_ART[id] ?? SPEECH_ART[id] ?? SAGA_ART[id] ?? SCENE_ART[id] ?? NIGHT_ART[id] ?? PET_ART[id] ?? SLIP_ART[id] ?? SHADOW_ART[id] ?? CLASH_ART[id] ?? HOUR_ART[id] ?? TURN_ART[id] ?? HIGH_ART[id] ?? FATE_ART[id] ?? DUEL_ART[id] ?? YARD_ART[id] ?? OPEN_ART[id] ?? CASE_ART[id] ?? TALE_ART[id] ?? POSTER_ART[id] ?? GRAND_ART[id];
+/** Gibt es zu diesem Namen eine Zeichnung? */
+export const hasDeal = (id: string): boolean => !!find(id);
 export function drawDeal(c: Ctx, s: DealShot, t: number, T: Tools): void {
-  const pic = (id: string, of = s): void => (DEAL_ART[id] ?? FRONT_ART[id] ?? STAGE_ART[id] ?? WORLD_ART[id] ?? STATE_ART[id] ?? LUCK_ART[id] ?? WORK_ART[id] ?? GOAL_ART[id] ?? VOTE_ART[id] ?? FAR_ART[id] ?? CALL_ART[id] ?? GUEST_ART[id] ?? DEMAND_ART[id] ?? SPEECH_ART[id] ?? SAGA_ART[id] ?? SCENE_ART[id] ?? NIGHT_ART[id] ?? PET_ART[id] ?? SLIP_ART[id] ?? SHADOW_ART[id] ?? CLASH_ART[id] ?? HOUR_ART[id] ?? TURN_ART[id] ?? HIGH_ART[id] ?? FATE_ART[id] ?? DUEL_ART[id] ?? YARD_ART[id] ?? OPEN_ART[id] ?? CASE_ART[id] ?? TALE_ART[id] ?? POSTER_ART[id] ?? DEAL_ART['ferry:ask'])(c, t, of, T);
+  const pic = (id: string, of = s): void => (find(id) ?? DEAL_ART['ferry:ask'])(c, t, of, T);
   c.save(); c.lineCap = c.lineJoin = 'round';
   if (s.what === 'cards') {
     box(c, '#5c4c6c', -60, -60, 1120, 720, 0); for (let i = 0; i < 150; i++) oval(c, i % 2 ? '#645474' : '#544464', ((i * 197) % 1100) - 40, ((i * 113) % 640) - 40, 5 + (i % 3) * 2, 4); pinned(c, t, s.ids!.length, (i) => pic(s.ids![i], s.foes ? { ...s, foe: s.foes[i] } : s), (w) => { oval(c, '#e8505c', w / 2, 4, 8, 8); oval(c, '#ff9aa4', w / 2 - 2, 2, 2.6, 2.6); }, wallSpot);

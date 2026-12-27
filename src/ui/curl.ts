@@ -57,5 +57,5 @@ export function drawCurl(c: Ctx, s: CurlShot, t: number, b: number, k: Tools): v
 }
 export function curlCard(c: WinCtx): string {
   const { s, esc } = c, x = s.curl!, on = x.rounds.length > 1 || x.rounds[0].length > 1;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('curling')}<b>${esc(t('ei_t'))}</b><p>${esc(t('ei_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${CURL_FILM}">${c.icon('Play')}<span>${esc(t(on ? 'ei_on' : 'ei_go'))}<small>${esc(t('ei_go_s', { a: CURL_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'curl', aim: -1 }))}">${esc(t('ei_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('curling', 'play:curl', x.foe)}<b>${esc(t('ei_t'))}</b><p>${esc(t('ei_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${CURL_FILM}">${c.icon('Play')}<span>${esc(t(on ? 'ei_on' : 'ei_go'))}<small>${esc(t('ei_go_s', { a: CURL_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'curl', aim: -1 }))}">${esc(t('ei_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

@@ -61,5 +61,5 @@ function finish(c: Ctx, s: BalloonShot, n: number, t: number, b: number): void {
 }
 export function balloonCard(c: WinCtx): string {
   const { s, esc } = c, x = s.balloon!, n = { c: c.name(x.foe) };
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('balloons')}<b>${esc(t('air_t'))}</b><p>${esc(t('air_in', n))}</p><div class="aims"><button data-a="film" data-v="${AIR_FILM}">${c.icon('Trophy')}<span>${esc(t(x.n ? 'air_on' : 'air_go'))}<small>${esc(t('air_go_s', { a: AIR_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'balloon', row: -1 }))}">${esc(t('air_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('balloons', 'play:balloon', x.foe)}<b>${esc(t('air_t'))}</b><p>${esc(t('air_in', n))}</p><div class="aims"><button data-a="film" data-v="${AIR_FILM}">${c.icon('Trophy')}<span>${esc(t(x.n ? 'air_on' : 'air_go'))}<small>${esc(t('air_go_s', { a: AIR_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'balloon', row: -1 }))}">${esc(t('air_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

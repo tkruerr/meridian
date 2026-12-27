@@ -64,5 +64,5 @@ export function drawOutage(c: Ctx, s: OutageShot, t: number, b: number): void {
 }
 export function outageCard(c: WinCtx): string {
   const { s, esc } = c, x = s.outage!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('squirrel')}<b>${esc(t('otg_t'))}</b><p>${esc(t('otg_in'))}</p><div class="aims"><button data-a="film" data-v="${OUT_FILM}">${c.icon('Lightbulb')}<span>${esc(t(x.n ? 'otg_on' : 'otg_go'))}<small>${esc(t('otg_left', { n: outageMax(x) - x.n }))}</small></span></button></div><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('squirrel', 'play:outage')}<b>${esc(t('otg_t'))}</b><p>${esc(t('otg_in'))}</p><div class="aims"><button data-a="film" data-v="${OUT_FILM}">${c.icon('Lightbulb')}<span>${esc(t(x.n ? 'otg_on' : 'otg_go'))}<small>${esc(t('otg_left', { n: outageMax(x) - x.n }))}</small></span></button></div><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

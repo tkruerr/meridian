@@ -126,5 +126,5 @@ export function drawFake(c: Ctx, s: FakeShot, t: number, b: number): void {
 }
 export function fakeCard(c: WinCtx): string {
   const { s, esc } = c, x = s.fake!, run = x.found.length + x.miss > 0;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('gallery')}<b>${esc(t('fak_t'))}</b><p>${esc(t('fak_in'))}</p><div class="aims"><button data-a="film" data-v="${FAKE_FILM}">${c.icon('Eye')}<span>${esc(t(run ? 'fak_on' : 'fak_go'))}<small>${esc(t('fak_go_s', { a: FAKE_STAB[FAKE_N], n: FAKE_N }))}</small></span></button></div>${run ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'fake', at: -1 }))}">${esc(t('fak_no'))}</button>`}<small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('gallery', 'play:fake')}<b>${esc(t('fak_t'))}</b><p>${esc(t('fak_in'))}</p><div class="aims"><button data-a="film" data-v="${FAKE_FILM}">${c.icon('Eye')}<span>${esc(t(run ? 'fak_on' : 'fak_go'))}<small>${esc(t('fak_go_s', { a: FAKE_STAB[FAKE_N], n: FAKE_N }))}</small></span></button></div>${run ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'fake', at: -1 }))}">${esc(t('fak_no'))}</button>`}<small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

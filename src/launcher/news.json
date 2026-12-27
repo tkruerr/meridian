@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-karten-in-farbe",
+    "date": "2026-12-27",
+    "image": "fort",
+    "title": {
+      "de": "Karten mit denselben Bildern wie die Filme",
+      "en": "Cards with the same pictures as the films"
+    },
+    "text": {
+      "de": "Reiche Ernte, Schnellzug, Seuche oder Spendenaffäre: Über 120 Entscheidungen und 60 Abenteuer zeigen jetzt schon auf der Karte die Szene aus dem Film, mit deiner Flagge und der des Nachbarn.",
+      "en": "Rich harvest, express train, plague or donation affair: over 120 decisions and 60 adventures now show the scene from the film right on the card, with your flag and the neighbour's."
+    }
+  },
+  {
+    "id": "2026-12-27-grosse-wendungen",
+    "date": "2026-12-27",
+    "image": "moon",
+    "title": {
+      "de": "Vom Mond bis zur letzten Stunde",
+      "en": "From the moon to the final hour"
+    },
+    "text": {
+      "de": "57 neue Bilder für die großen Wendungen: die Mondlandung, die gefallene Hauptstadt, der Zug mit der alten Fahne, Winterkrieg und Weltkrisen. Jedes der sechs Enden der Kampagne wird jetzt mit zwei eigenen Bildern erzählt.",
+      "en": "57 new pictures for the great turning points: the moon landing, the fallen capital, the train with the old flag, winter war and world crises. Each of the campaign's six endings is now told with two pictures of its own."
+    }
+  },
+  {
     "id": "2026-12-27-weltnachrichten",
     "date": "2026-12-27",
     "image": "parade",

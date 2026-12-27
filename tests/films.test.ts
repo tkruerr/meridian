@@ -18,6 +18,7 @@ import { FATE_ART } from '../src/ui/fateart';
 import { OPEN_ART } from '../src/ui/openart';
 import { CASE_ART } from '../src/ui/caseart';
 import { POSTER_ART } from '../src/ui/posterart';
+import { GRAND_ART } from '../src/ui/grandart';
 import { TALE_ART } from '../src/ui/taleart';
 import { STORIES } from '../src/sim/story';
 import { HIGH_ART } from '../src/ui/highart';
@@ -270,6 +271,11 @@ it('Nachrichtenbilder: Jedes gerufene Bild ist gezeichnet, und keines liegt unge
   const used = [...src.matchAll(/poster\((?:s, )?([^()]*'[^()]*)\)/g)].flatMap((m) => [...m[1].replace(/=== '\w+'/g, '').matchAll(/'(\w+)'/g)].map((q) => q[1]));
   const world = ['oilshock', 'drought', 'breakthrough', 'pirates', 'crisis', 'plague', 'boom'].flatMap((k) => [k + 1, k + 2]);
   expect([...new Set([...used, ...world])].map((k) => 'poster:' + k).sort()).toEqual(Object.keys(POSTER_ART).sort());
+});
+it('Große Bilder: Jedes gerufene ist gezeichnet, und keines liegt ungenutzt', () => {
+  const src = ['films', 'turns'].map((f) => fs.readFileSync(`src/ui/${f}.ts`, 'utf8')).join('\n'), at = [...src.matchAll(/grand\((?:s, )?([^()]*'[^()]*)\)/g)].map((m) => m[1].replace(/=== '\w+'/g, ''));
+  const used = at.flatMap((x) => [...x.matchAll(/'(\w+)'/g)].map((q) => q[1])).filter((x) => x !== 'strait_'), made = ['peace', 'iron', 'master', 'ash', 'truth', 'zero'].flatMap((x) => [x + 1, x + 2]).concat(['strait_got', 'strait_lost', 'strait_shut']);
+  expect([...new Set([...used, ...made])].map((x) => 'grand:' + x).sort()).toEqual(Object.keys(GRAND_ART).sort());
 });
 it('Fortsetzungsgeschichten: Jeder Teil hat sein eigenes Bild und spielt durch', () => {
   const { s, p, foe, o } = set();

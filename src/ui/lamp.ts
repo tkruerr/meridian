@@ -59,5 +59,5 @@ function port(c: Ctx, s: LampShot, t: number): void {
 }
 export function lampCard(c: WinCtx): string {
   const { s, esc } = c, x = s.lamp!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('lighthouse')}<b>${esc(t('lmp_t'))}</b><p>${esc(t('lmp_in'))}</p><div class="aims"><button data-a="film" data-v="${LAMP_FILM}">${c.icon('Lightbulb')}<span>${esc(t(x.turns || x.round ? 'lmp_on' : 'lmp_go'))}<small>${esc(t('lmp_go_s', { a: LAMP_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'lamp', at: -1 }))}">${esc(t('lmp_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('lighthouse', 'play:lamp')}<b>${esc(t('lmp_t'))}</b><p>${esc(t('lmp_in'))}</p><div class="aims"><button data-a="film" data-v="${LAMP_FILM}">${c.icon('Lightbulb')}<span>${esc(t(x.turns || x.round ? 'lmp_on' : 'lmp_go'))}<small>${esc(t('lmp_go_s', { a: LAMP_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'lamp', at: -1 }))}">${esc(t('lmp_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }
