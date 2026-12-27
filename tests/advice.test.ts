@@ -2,6 +2,7 @@
 import { expect, it } from 'vitest';
 import { FLEE_W, fleeCell, fleeLevel, fleeSeen, fleeTo, fleeWay } from '../src/sim/flee';
 import { floeMap, floePath, floeTake, floeTip } from '../src/sim/floe';
+import { loafAll, loafDrive, loafTip, loafTown, loafUndo } from '../src/sim/loaf';
 import { pancakeBest, pancakeDeal, pancakeDone, pancakeFlip, pancakePar, pancakeTip } from '../src/sim/pancake';
 import { RAFT_BEST, RAFT_START, raftEat, raftHome, raftMove, raftTip } from '../src/sim/raft';
 import { SHRED_N, shredMix, shredPar } from '../src/sim/shred';
@@ -27,4 +28,12 @@ it('Reißwolf: den ersten falschen Streifen an seinen Platz tauschen reicht imme
 });
 it('Flucht: Schritt für Schritt neu gefragt, kommt man ungesehen ans Ziel', () => {
   for (const seed of SEEDS) for (const stage of [0, 1]) { const l = fleeLevel(seed, stage), goal = fleeCell(FLEE_W - 1, l.goal); let at = fleeCell(0, l.start), n = 0; while (at !== goal && n < 30) { at = fleeTo(at, fleeWay(l, at, n)[0]); n++; expect(fleeSeen(l, at, n)).toBe(false); } expect(n).toBe(l.best); }
+});
+it('Brot für alle: der Rat führt an jedem Haus vorbei, und aus der Sackgasse heraus', () => {
+  for (const seed of SEEDS) for (const r of [0, 1]) {
+    const g = loafTown(seed, r); let p = [g.start]; while (!loafAll(g, p)) { const c = loafTip(g, p); expect(c).toBeGreaterThanOrEqual(0); p = loafDrive(g, p, c)!; }
+    expect(loafUndo(g, p.slice(0, -1))).toBe(0);
+    let q = [g.start]; for (;;) { const c = g.homes.find((h) => !q.includes(h) && loafDrive(g, q, h)?.length === q.length + 1); if (c === undefined) break; q = [...q, c]; }
+    if (!loafAll(g, q)) { const n = loafUndo(g, q); expect(n).toBeGreaterThan(0); expect(loafTip(g, q.slice(0, q.length - n))).toBeGreaterThanOrEqual(0); }
+  }
 });
