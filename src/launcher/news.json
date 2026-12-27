@@ -1807,6 +1807,19 @@
     }
   },
   {
+    "id": "2026-12-27-weltrichter",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Der Weltrichter: Wem gehört die Insel der vier Schafe?",
+      "en": "World judge: who owns the island of the four sheep?"
+    },
+    "text": {
+      "de": "Zwei Länder streiten sich um einen Knödel, eine Nase oder einen Rasenmäher, und du sprichst das Urteil. Hör zwei von vier Zeugen an, aber Vorsicht: Der Schwager des Ministers hält immer zu seinem Land. Und was macht der dicke Umschlag unter deinem Stuhl?",
+      "en": "Two countries argue about a dumpling, a nose or a lawnmower, and you give the verdict. Hear two of four witnesses, but beware: the brother-in-law of the minister always sides with his own country. And what is that fat envelope doing under your chair?"
+    }
+  },
+  {
     "id": "2026-12-27-trickkiste",
     "date": "2026-12-27",
     "image": "parade",
