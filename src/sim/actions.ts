@@ -190,6 +190,8 @@ import { cargoGo } from './cargo';
 import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
+import { magicGo } from './magic';
+import { capsuleGo } from './capsule';
 import { diveGo } from './dive';
 import { movieGo } from './movie';
 import { incogGo } from './incog';
@@ -339,6 +341,8 @@ export type Command =
   | { t: 'incog'; pick: number } // Verkleidung, dann Antworten 0 bis 2, -1 abgelehnt
   | { t: 'movie'; pick: number } // Art der nächsten Szene 0 bis 2, -1 kein Film
   | { t: 'dive'; pick: number } // 1 einpacken oder tiefer, 0 liegen lassen oder auftauchen, -1 abgelehnt
+  | { t: 'capsule'; v: number } // Versprechen, Ding, Dauer oder öffnen (0), -1 abgesagt
+  | { t: 'magic'; pick: number } // Nummer der Antwort, -1 abgesagt
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
   | { t: 'cave'; act: number } // 1 tiefer, 0 umkehren, -1 abgesagt
@@ -553,6 +557,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'incog': return who === s.player && incogGo(s, cmd.pick);
     case 'movie': return who === s.player && movieGo(s, cmd.pick);
     case 'dive': return who === s.player && diveGo(s, cmd.pick);
+    case 'capsule': return who === s.player && capsuleGo(s, cmd.v);
+    case 'magic': return who === s.player && magicGo(s, cmd.pick);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
     case 'cave': return who === s.player && caveGo(s, cmd.act);

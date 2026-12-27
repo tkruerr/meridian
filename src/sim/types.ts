@@ -515,6 +515,8 @@ export type GameEvent =
   | { type: 'incog'; how: 'start' | 'done'; n?: number }
   | { type: 'movie'; how: 'start' | 'done'; n?: number }
   | { type: 'dive'; how: 'start' | 'done'; n?: number }
+  | { type: 'capsule'; how: 'start' | 'sunk' | 'due' | 'done'; kept?: boolean }
+  | { type: 'magic'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -764,6 +766,11 @@ export interface IncogJob { until: number; seed: number; look: number; at: numbe
 export interface MovieJob { until: number; seed: number; cuts: number[]; done?: number }
 /** Schatztauchen: Tiefe, ob der Fund hier schon entschieden ist, Netz; done und lost nur im Film nach dem Ende (dive.ts) */
 export interface DiveJob { until: number; seed: number; deep: number; seen: boolean; bag: number[]; lost?: number[]; done?: number }
+/** Die Zeitkapsel: Versprechen, Ding, Dauer (Nummern) und die Zahlen vom Tag des Vergrabens (capsule.ts) */
+export interface CapsuleThen { day: number; area: number; income: number; stab: number; friends: number }
+export interface Capsule { next: number; count: number; until?: number; vow?: number; thing?: number; years?: number; then?: CapsuleThen }
+/** Zaubershow: Trick und Treffer; done nur im Film nach dem Ende (magic.ts) */
+export interface MagicJob { until: number; seed: number; round: number; hits: number; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -1029,6 +1036,8 @@ export interface GameState {
   incog?: IncogJob; incogNext?: number; // Inkognito (incog.ts)
   movie?: MovieJob; movieNext?: number; // Film ab! (movie.ts)
   dive?: DiveJob; diveNext?: number; // Schatztauchen (dive.ts)
+  capsule?: Capsule; // Zeitkapsel (capsule.ts)
+  magic?: MagicJob; magicNext?: number; // Zaubershow (magic.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
