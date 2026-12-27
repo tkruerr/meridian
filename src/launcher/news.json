@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-fuenf-befehle",
+    "date": "2026-12-27",
+    "image": "shield",
+    "title": {
+      "de": "Fünf Befehle, fünf Bilder",
+      "en": "Five orders, five pictures"
+    },
+    "text": {
+      "de": "In der großen Schlacht siehst du zuerst beide Heere und wie stark sie sind. Danach hängen deine Befehle als Bilder an der Wand: vorangehen, Reserven holen, über den Kamm fahren, geordnet zurückgehen oder abwarten und Tee trinken.",
+      "en": "In a great battle you first see both armies and how strong they are. Then your orders hang on the wall as pictures: lead the way, bring up reserves, drive over the ridge, fall back in good order, or wait and have some tea."
+    }
+  },
+  {
     "id": "2026-12-27-keks-fuer-waldi",
     "date": "2026-12-27",
     "image": "moon",
