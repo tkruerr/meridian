@@ -233,6 +233,7 @@ export interface Army {
   stance?: Stance; // Haltung, siehe front.ts
   dig?: number; // 0…1 eingegraben
   sup?: number; // 0…1 Nachschub (fehlt = voll)
+  thin?: 1; // eine feindliche Flotte liegt davor: Nur ein Teil des Nachschubs kommt durch
   cut?: number; // Tage ohne Verbindung zum eigenen Land
   op?: { id: OpId; until: number }; // laufende Operation
   ration?: true; // hält im Kessel mit halben Portionen durch (kessel.ts)

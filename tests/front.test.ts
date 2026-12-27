@@ -67,6 +67,19 @@ describe('Nachschub', () => {
     expect(s.armies.includes(a)).toBe(false);
     expect(s.events.some((x) => x.type === 'pocket' && x.owner === p && x.by === e)).toBe(true);
   });
+  it('eine Flotte vor dem Strand stört den Nachschub, erst zwei riegeln ihn ab, ein Rest gar nicht', () => {
+    const sup = (fleets: number, men = 20000) => {
+      const { s, p, e } = war('GB1', 'IRL'), a = own(s, p)[0], cell = s.countries[e].capital; s.armies = [a]; trap(s, a, e); s.owner[cell] = p;
+      const sea = [-901, -900, -899, -1, 1, 899, 900, 901].map((d) => cell + d).find((c) => s.terrain[c] === 0)!; expect(sea).toBeDefined();
+      for (let i = 0; i < fleets; i++) s.armies.push({ ...a, id: 9000 + i, owner: e, kind: 'fleet', cell: sea, strength: men });
+      for (let d = 0; d < 30; d++) { s.day++; frontStep(s); }
+      return a;
+    };
+    const one = sup(1), two = sup(2), rest = sup(1, 1000);
+    expect(one.cut).toBeUndefined(); expect(one.sup).toBeCloseTo(0.5); expect(one.strength).toBe(20000);
+    expect(two.cut).toBeGreaterThan(20); expect(two.sup).toBe(0); expect(two.strength).toBeLessThan(20000);
+    expect(rest.sup ?? 1).toBe(1); expect(rest.thin).toBeUndefined();
+  });
   it('eine Luftbrücke hält den Kessel am Leben', () => {
     const { s, p, e } = war('DEU', 'CZE');
     const a = own(s, p)[0];

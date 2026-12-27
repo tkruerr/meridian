@@ -18,7 +18,7 @@ import { dragonAwe } from './dragon';
 import { ideaAwe } from './ideas';
 import { feudBold } from './feud';
 import { defendersOf, wantsBack, relation, vassalsOf } from './diplomacy';
-import { digCover } from './front';
+import { COAST_GUARD, COAST_MEN, digCover } from './front';
 import { aiUltimatum } from './ultimatum';
 import { cellDistance, DIRS8, dxWrap, neighbor } from './grid';
 import { rand } from './rng';
@@ -32,6 +32,8 @@ const PATHS = 5, PATHS_ARMIES = 40, PATHS_PER = 8; // neue Wege je Schritt, sehr
 const PATHS_PLAYER = 24; // der Spieler sieht jede müßige Armee, und es rechnet nur ein Land
 
 interface Cluster { cell: number; pow: number; n: number; siege: boolean; inside: boolean }
+/** Um so viel stärker muss eine Landung sein, wenn zwei feindliche Flotten den Nachschub sperren: Sie muss gelingen, bevor die Vorräte leer sind. */
+const SHUT_NEED = 1.6;
 interface Task { cell: number; need: number; value: number; kind: 'defend' | 'attack' | 'land' }
 
 export function armyPower(s: GameState, a: Army): number {
@@ -141,8 +143,9 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
   // Freund oder unbeteiligt? Je Land einmal gefragt; Kampfkraft nur für Armeen, die hier mitspielen
   const ally = new Map<number, boolean>();
   const helps = (o: number): boolean => { let v = ally.get(o); if (v === undefined) ally.set(o, (v = enemies.some((e) => atWar(s, o, e)) && !atWar(s, id, o))); return v; };
+  const patrol: number[] = []; // feindliche Flotten: Wo sie liegen, kommt nach einer Landung kein Nachschub an
   for (const a of s.armies) {
-    if (isFleet(a)) continue;
+    if (isFleet(a)) { if (isEnemy.has(a.owner) && !a.retreating && a.strength >= COAST_MEN) patrol.push(a.cell); continue; }
     if (a.owner === id) own.push({ a, cell: a.cell, pow: armyPower(s, a) });
     else if (isEnemy.has(a.owner)) {
       const pow = armyPower(s, a);
@@ -285,7 +288,7 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
     const helpers = around(s, friends, t.cell, 4);
     free.sort((a, b) => cellDistance(a.cell, t.cell, W) - cellDistance(b.cell, t.cell, W));
     const landing = landmass(s, free[0].cell) !== landmass(s, t.cell);
-    const need = Math.max(0, t.need - helpers) * (landing ? p.landing : 1);
+    const need = Math.max(0, t.need - helpers) * (landing ? p.landing * (patrol.filter((c) => cellDistance(c, t.cell, W) <= COAST_GUARD).length > 1 ? SHUT_NEED : 1) : 1);
     const team: typeof free = [];
     let sum = around(s, own.filter((x) => x.a.battle && !x.a.retreating), t.cell, 3);
     for (const x of free) {
