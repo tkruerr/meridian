@@ -33,6 +33,7 @@ export class Deck {
   private shown = ''; // lag beim letzten Austeilen offen
   private turned = -TURN_MS; // wann die offene Karte gewechselt hat
   private free = false; // der Spieler hat das Tempo selbst gewählt
+  private hush = false; // beim letzten Austeilen herrschte Krieg am kleinen Schirm
   private later = new Set<string>(); // auf später verschoben
 
   /** `quiet`: Krieg am kleinen Schirm. Nur Dringendes schlägt sich dann von selbst auf, damit Karte und Ratschläge zu sehen bleiben.
@@ -40,10 +41,12 @@ export class Deck {
   deal(cards: Card[], now: number, day = 0, still = false, quiet = false): { open?: Card; waiting: Card[] } {
     for (const id of this.later) if (!cards.some((c) => c.id === id)) this.later.delete(id);
     if (this.held && !cards.some((c) => c.id === this.held)) this.closed = { at: now, day };
+    if (this.hush && !quiet) this.closed = { at: now, day }; // Nach dem Krieg erst der Kriegsbericht, dann alles, was so lange gewartet hat
+    this.hush = quiet;
     const rest = !still && now - this.closed.at < REST_MS && day - this.closed.day < REST_DAYS;
     const can = cards.filter((c) => c.fits && !this.later.has(c.id) && (!quiet || c.urgent || c.id === this.held) && (!rest || c.urgent || c.id === this.held || this.known.has(c.id)));
     // Was in der Ruhe dazukommt, gilt erst danach als bekannt
-    this.known = new Set(cards.filter((c) => !rest || this.known.has(c.id)).map((c) => c.id));
+    this.known = new Set(cards.filter((c) => !rest && !quiet || this.known.has(c.id)).map((c) => c.id));
     let open = can.find((c) => c.id === this.held) ?? can.find((c) => c.urgent) ?? can[0]; // Krieg und Frieden vor allem Heiteren
     // Liegt eine gewöhnliche Karte schon lange ungelesen da, darf eine dringende sie ablösen; die alte wartet dann als Zeile
     if (open && !open.urgent && !still && open.id === this.held && now - this.since >= SLOW_MS) open = can.find((c) => c.urgent) ?? open;
@@ -62,7 +65,7 @@ export class Deck {
   /** Die offene Karte zu den wartenden legen. */
   postpone(): void { if (this.held) this.later.add(this.held); }
   release(): void { this.free = true; }
-  clear(): void { this.held = ''; this.later.clear(); this.known.clear(); this.closed = { at: -Infinity, day: -Infinity }; this.free = false; }
+  clear(): void { this.held = ''; this.later.clear(); this.known.clear(); this.closed = { at: -Infinity, day: -Infinity }; this.free = this.hush = false; }
   slow(now: number): boolean { return !!this.held && !this.free && now - this.since < SLOW_MS; }
 }
 
