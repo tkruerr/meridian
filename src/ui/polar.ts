@@ -37,7 +37,7 @@ export function polarCard(c: WinCtx): string {
     foot = `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'polar', act: 'no' }))}">${esc(t('pl_no'))}</button>`;
   } else if (x.phase === 'pole') {
     title = t(x.first ? 'pl_first' : 'pl_second'); text = t(x.first ? 'pl_first_t' : 'pl_second_t', { ...foe, v: signed(POLAR_STAB) }); art = 'polarFlag';
-    btns = POLAR_PICKS.map((a) => { const fx = Object.fromEntries(Object.entries(POLAR_FX[a]).map(([k, v]) => [k, v! * (x.first ? 1 : POLAR_HALF)])); return btn(c, a, ICON[a], t('pl_p_' + a), `${fxText(fx)}${a === 'mine' ? ' · ' + t('pl_x_mine', { v: signed(POLAR_ANGER) }) : a === 'treaty' ? ' · ' + t('pl_x_treaty', { v: signed(x.first ? POLAR_WORLD : POLAR_WORLD / 2) }) : ''}`); }).join('');
+    btns = POLAR_PICKS.map((a) => { const fx = Object.fromEntries(Object.entries(POLAR_FX[a]).map(([k, v]) => [k, v! * (x.first ? 1 : POLAR_HALF)])); return btn(c, a, ICON[a], t('pl_p_' + a), `${fxText(fx)}${a === 'mine' ? ', ' + t('pl_x_mine', { v: signed(POLAR_ANGER) }) : a === 'treaty' ? ', ' + t('pl_x_treaty', { v: signed(x.first ? POLAR_WORLD : POLAR_WORLD / 2) }) : ''}`); }).join('');
   } else {
     const id = x.card!;
     title = t('pl_c_' + id); text = t(`pl_c_${id}_t`, foe);

@@ -30,7 +30,7 @@ export function finaleCard(c: WinCtx): string {
     gold: [['', banned], [stab(WAGE_STAB), stab(STRIKE_STAB)], [`${fxText(GOLD_BOOST)}, ${t('fz_days', { n: PUSH_REST })}`, banned]],
   };
   const sub = SUBS[path][act];
-  const b = (a: 'pay' | 'refuse', i: number) => `<button data-cmd="${cmd(a)}" ${a === 'pay' && s.countries[s.player].treasury < cost ? 'disabled' : ''}>${c.icon(a === 'pay' ? (cost ? 'Coins' : 'Check') : 'Hand')}<span>${esc(t(key + a))}<small>${esc([sub[i], a === 'pay' && cost ? t('awCost', { v: fmt(cost) }) : ''].filter(Boolean).join(' · '))}</small></span></button>`;
+  const b = (a: 'pay' | 'refuse', i: number) => `<button data-cmd="${cmd(a)}" ${a === 'pay' && s.countries[s.player].treasury < cost ? 'disabled' : ''}>${c.icon(a === 'pay' ? (cost ? 'Coins' : 'Check') : 'Hand')}<span>${esc(t(key + a))}<small>${esc([sub[i], a === 'pay' && cost ? t('awCost', { v: fmt(cost) }) : ''].filter(Boolean).join(', '))}</small></span></button>`;
   return `<div class="offer dilemma waraim" role="dialog">${topicHtml('order_' + path, `finale:${path}${1 + (s.finale!.act ?? 0)}`, twistWho(s)[0])}<b>${esc(t(key + 'tw'))}</b><p>${esc(t(key + 'twt', v))}</p>${who.length ? flags(c, who.slice(0, 5)) : ''}<button data-a="film" data-v="${DEAL_FILM.finale}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_finale'))}</small></span></button>${b('pay', 0)}${b('refuse', 1)}</div>`;
 }
 const score = (path: FinalePath, v: number): string => (path === 'gold' ? pct(v) + percent() : String(v));
@@ -41,7 +41,7 @@ export function finaleHtml(c: WinCtx): string {
   const pax = (s.pax ?? 0) > s.day ? `<p class="hint">${esc(t('fz_pax', { date: c.fdate(s.pax!) }))}</p>` : '';
   if (!q) return got ? `<h3>${esc(t('fz'))}</h3><ul class="rows">${got}</ul>${pax}` : '';
   const x = s.finale!, prep = x.strike !== undefined;
-  const state = prep ? t('fz_prep', { n: x.strike! - s.day }) : `${t(`fz_${q.path}_g`, { v: score(q.path, q.have), t: score(q.path, q.goal) })} · ${t('fz_left', { n: q.left })}`;
+  const state = prep ? t('fz_prep', { n: x.strike! - s.day }) : `${t(`fz_${q.path}_g`, { v: score(q.path, q.have), t: score(q.path, q.goal) })}, ${t('fz_left', { n: q.left })}`;
   const hold = q.hold > 0 ? `<span class="hint good">${esc(t('fz_hold', { v: q.hold, t: q.need }))}</span>` : '';
   let more = '';
   if (q.path === 'war') more = `<p class="hint">${esc(t('fz_warHint', { v: Math.round(WAR_KEEP * 100) }))}</p><ul class="rows">${x.foes!.map((f) => { const down = x.down!.includes(f); return `<li>${flag(c, f)}<span class="grow"><b>${esc(c.name(f))}</b><small>${esc(t(down ? 'fz_isDown' : atWar(s, f, s.player) ? 'fz_fights' : prep || x.wave !== undefined ? 'fz_arms' : 'fz_out', { n: fmt(s.stats[f].armyStrength) }))}</small></span>${down ? c.icon('Check') : ''}</li>`; }).join('')}</ul>`;

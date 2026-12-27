@@ -26,5 +26,5 @@ export function joustCard(c: WinCtx): string {
   const was = last ? `<p class="${last.res > 0 ? 'good' : last.res < 0 ? 'bad' : ''}">${esc(t('jst_r' + (last.res + 1), { a: t('jst_' + last.mine), b: t('jst_' + last.his) }))}</p>` : '';
   if (j.end) return wrap(t('jst_' + j.end), `${bars}${was}<p>${esc(t(`jst_${j.end}_t`, { c: who }))}</p>`, btn('ok', 'Heart', t('jst_ok'), t(j.end === 'won' ? 'jst_won_s' : 'jst_lost_s', { v: fmt(j.gold ?? 0), n: JOUST_STAB, r: JOUST_REL })));
   return wrap(t('jst_round', { n: j.round + 1 }), `${bars}${was}<p class="jsttell">${c.icon('Eye')}<span>${esc(t(`jst_tell_${j.tell}`))}</span></p>`,
-    JOUST_MOVES.map((m) => btn(m, JOUST_ICON[m], t('jst_' + m), t('jst_beats', { x: t('jst_' + JOUST_BEATS[m]) }) + (JOUST_BEST[d.kind!] === m ? ' · ' + t('jst_two') : ''))).join(''), t('jst_note'), ' jst3');
+    JOUST_MOVES.map((m) => btn(m, JOUST_ICON[m], t('jst_' + m), t('jst_beats', { x: t('jst_' + JOUST_BEATS[m]) }) + (JOUST_BEST[d.kind!] === m ? ', ' + t('jst_two') : ''))).join(''), t('jst_note'), ' jst3');
 }

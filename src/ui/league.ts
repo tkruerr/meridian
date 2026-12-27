@@ -41,14 +41,14 @@ export function leagueHtml(c: WinCtx, fxText: (fx: Fx) => string): string {
     if (mine) out += `<div class="row">${LEAGUE_FOCUS.map((f) => btn(esc(t('lf_' + f)), { t: 'leagueFocus', focus: f }, l.focus === f ? '' : wait, l.focus === f)).join('')}</div>`;
     out += `<ul class="rows">${l.members.filter((m) => m !== p).map((m) => {
       const u = unionBlock(s, p, m);
-      return row(m, `${m === lead ? t('lgLead') + ' · ' : ''}${t('relations')} ${relation(s, p, m)}${mine && u ? ' · ' + why(u) : ''}`, mine ? btn(esc(t('lgUnite', { v: fmt(unionCost(s, m)) })), { t: 'unite', target: m }, why(u)) : '');
+      return row(m, `${m === lead ? t('lgLead') + ', ' : ''}${t('relations')} ${relation(s, p, m)}${mine && u ? ', ' + why(u) : ''}`, mine ? btn(esc(t('lgUnite', { v: fmt(unionCost(s, m)) })), { t: 'unite', target: m }, why(u)) : '');
     }).join('')}</ul>${mine ? hint(t('lgUniteHint', { coh: UNION_COH, rel: UNION_REL, y: UNION_YEARS })) : ''}`;
     if (mine) {
       const cand = s.countries.filter((k) => k.id !== p && k.alive && relation(s, p, k.id) >= LEAGUE_REL && !['in', 'free'].includes(joinBlock(s, p, k.id))).sort((a, b) => s.stats[b.id].income - s.stats[a.id].income).slice(0, SHOWN);
-      out += `<h3>${esc(t('lgInvite'))}</h3>${cand.length ? `<ul class="rows">${cand.map((k) => { const j = joinBlock(s, p, k.id); return row(k.id, `${t('relations')} ${relation(s, p, k.id)}${j ? ' · ' + why(j) : ''}`, btn(esc(t('lgInviteGo', { v: fmt(leagueCost(s, p, 'invite')) })), { t: 'leagueInvite', target: k.id }, why(j))); }).join('')}</ul>` : hint(t('lgNoCand', { rel: LEAGUE_REL }))}`;
+      out += `<h3>${esc(t('lgInvite'))}</h3>${cand.length ? `<ul class="rows">${cand.map((k) => { const j = joinBlock(s, p, k.id); return row(k.id, `${t('relations')} ${relation(s, p, k.id)}${j ? ', ' + why(j) : ''}`, btn(esc(t('lgInviteGo', { v: fmt(leagueCost(s, p, 'invite')) })), { t: 'leagueInvite', target: k.id }, why(j))); }).join('')}</ul>` : hint(t('lgNoCand', { rel: LEAGUE_REL }))}`;
     }
   }
   const other = (s.leagues ?? []).filter((x) => x !== l);
-  if (other.length) out += `<h3>${esc(t('lgOther'))}</h3><ul class="rows">${other.map((x) => { const j = joinBlock(s, x.members[0], p); return `<li>${planHtml('lf_' + x.focus)}<span class="grow"><b>${esc(t('lgName', { c: c.name(x.members[0]) }))}</b>${flags(x.members)}<small>${esc(`${x.members.map(c.name).join(', ')} · ${t('lf_' + x.focus)} · ${t('lgCoh')} ${Math.round(x.coh)}${!l && j ? ' · ' + why(j) : ''}`)}</small></span>${l ? '' : btn(esc(t('lgJoin')), { t: 'leagueJoin', target: x.members[0] }, why(j))}</li>`; }).join('')}</ul>`;
+  if (other.length) out += `<h3>${esc(t('lgOther'))}</h3><ul class="rows">${other.map((x) => { const j = joinBlock(s, x.members[0], p); return `<li>${planHtml('lf_' + x.focus)}<span class="grow"><b>${esc(t('lgName', { c: c.name(x.members[0]) }))}</b>${flags(x.members)}<small>${esc(`${x.members.map(c.name).join(', ')}, ${t('lf_' + x.focus)}, ${t('lgCoh')} ${Math.round(x.coh)}${!l && j ? ', ' + why(j) : ''}`)}</small></span>${l ? '' : btn(esc(t('lgJoin')), { t: 'leagueJoin', target: x.members[0] }, why(j))}</li>`; }).join('')}</ul>`;
   return out;
 }

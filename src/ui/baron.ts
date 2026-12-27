@@ -9,7 +9,7 @@ import { fxText, type WinCtx } from './windows';
 
 const pct = (v: number): string => `${Math.round(v * 100)}${percent()}`;
 /** Tageszeit, Lautstärke und Ort eines Streichs in Worten */
-export const traits = (id: number): string => [1, 2, 4].map((b) => t(`bar_b${b}${id & b ? 1 : 0}`)).join(' · ');
+export const traits = (id: number): string => [1, 2, 4].map((b) => t(`bar_b${b}${id & b ? 1 : 0}`)).join(', ');
 /** Was der Ausgang bringt oder kostet */
 export function baronNews(s: GameState): string {
   const b = s.baron!, camp = !!(b.id! & 4), v = { v: pct(camp ? BAR_TIRED : 0), d: BAR_DAYS, fx: fxText(BAR_SLOW), m: pct(BAR_SHOCK), n: BAR_CP };

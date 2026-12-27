@@ -13,7 +13,7 @@ const what = (c: WinCtx, foe: number, id: WarAimId, need: number) => t('wa_' + i
 /** Wer sich wehrt, sieht zuerst das Ziel, das dazu passt. */
 const order = (l: WarAimId[]): WarAimId[] => (l.includes('hold') ? ['hold', ...l.filter((x) => x !== 'hold')] : l);
 const choices = (c: WinCtx, foe: number): string => order(aimOptions(c.s, foe)).map((id) =>
-  `<button data-cmd="${c.esc(JSON.stringify({ t: 'warAim', foe, id }))}">${artHtml(ART[id])}<span>${c.esc(what(c, foe, id, aimNeed(c.s, foe, id)))}<small>${c.esc(`${id === 'hold' ? '' : t('waBy', { date: c.fdate(c.s.day + AIM_DAYS[id]) }) + ' · '}${fxText(AIM_FX[id] as Fx)} · ${t('waPoints', { n: AIM_CREDIT[id] })}`)}</small></span></button>`).join('');
+  `<button data-cmd="${c.esc(JSON.stringify({ t: 'warAim', foe, id }))}">${artHtml(ART[id])}<span>${c.esc(what(c, foe, id, aimNeed(c.s, foe, id)))}<small>${c.esc(`${id === 'hold' ? '' : t('waBy', { date: c.fdate(c.s.day + AIM_DAYS[id]) }) + ', '}${fxText(AIM_FX[id] as Fx)}, ${t('waPoints', { n: AIM_CREDIT[id] })}`)}</small></span></button>`).join('');
 const none = (c: WinCtx, foe: number, again: boolean) => `<button class="link" data-cmd="${c.esc(JSON.stringify({ t: 'warAim', foe, id: 'none' }))}">${c.esc(t(again ? 'waEnough' : 'waNone'))}</button>`;
 
 export function warAimCard(c: WinCtx, foe: number): string {
@@ -29,7 +29,7 @@ export function warAimPanel(c: WinCtx, foe: number): string {
   const { s, esc } = c, x = aimOf(s, foe);
   if (x?.state === 'run' && x.id) {
     const g = aimProgress(s, x), v = x.id === 'army' ? g.need / Math.max(1, g.have) : g.have / g.need;
-    return `<div class="waraim now"><b>${c.icon(ICON[x.id])}${esc(what(c, foe, x.id, x.need ?? 1))}</b>${x.id === 'capital' ? '' : bar(v)}<small>${esc([status(c, x), t('waBy', { date: c.fdate(x.until!) }), fxText(AIM_FX[x.id] as Fx)].filter(Boolean).join(' · '))}</small></div>`;
+    return `<div class="waraim now"><b>${c.icon(ICON[x.id])}${esc(what(c, foe, x.id, x.need ?? 1))}</b>${x.id === 'capital' ? '' : bar(v)}<small>${esc([status(c, x), t('waBy', { date: c.fdate(x.until!) }), fxText(AIM_FX[x.id] as Fx)].filter(Boolean).join(', '))}</small></div>`;
   }
   const open = aimOpen(s, foe);
   const credit = x?.credit ? `<p class="hint good">${esc(t('waCredit', { n: x.credit }))}</p>` : '';
