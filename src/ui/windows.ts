@@ -438,7 +438,7 @@ function missions(c: WinCtx): Paged {
 const BODY: Record<WindowId, (c: WinCtx) => string | Paged> = { research, cities, trade, state, military, spy, council, wonders, missions };
 export const W_ICON: Record<WindowId, string> = { research: 'FlaskConical', cities: 'Building2', trade: 'ArrowLeftRight', state: 'Scale', military: 'Swords', spy: 'Eye', council: 'Vote', wonders: 'Star', missions: 'ListChecks' };
 
-const W_ART: Record<WindowId, string> = { research: 'lab', cities: 'factory', trade: 'port', state: 'university', military: 'tank', spy: 'spy', council: 'summit', wonders: 'expo', missions: 'mtn' };
+export const W_ART: Record<WindowId, string> = { research: 'lab', cities: 'factory', trade: 'port', state: 'university', military: 'tank', spy: 'spy', council: 'summit', wonders: 'expo', missions: 'mtn' };
 
 /** Sprungleiste für lange Fenster: ein Knopf je Überschrift, ohne Zähler und Zusätze. */
 function jumpBar(body: string): string {

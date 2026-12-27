@@ -1027,11 +1027,12 @@ export const headArt = (id: string): string => (ART[id] ? `<i class="headart" st
 /** Standbild einer großen Szene für Dialoge (Ergebnis, Niederlage). */
 export const sceneHtml = (kind: SceneKind, t = 6.3): string => `<img class="scene" alt="" src="${make(`${kind}${t}`, 600, 230, 1.5, (c) => new Scene(kind, 600, 230, 1.5, 0.62, 0.74).draw(c, t), true)}">`;
 /** Zeichnet die Bilder in ruhigen Momenten vor, erst die kleinen, dann die breiten: Kein Fenster und kein Ereignis hält das Spiel dafür an. */
-export function warmArt(): void {
+export function warmArt(heads: readonly string[] = []): void {
   const jobs = [['', 2], ['+', 5]].flatMap(([tail, k]) => Object.keys(ART).filter((id) => tail || !(id in PLAY_ART)).map((id) => [id, id + tail, k as number] as const)); // Abenteuerbilder gibt es nur breit
-  // Zuerst die Bilder der Länderwahl, sie werden als Erstes gebraucht
+  // Zuerst die Bilder der Länderwahl, dann die Köpfe der Fenster (heads): Sie werden als Erstes gebraucht
   const first = new Set(Object.keys(PLAN_ART).filter((k) => /^(m|g|ag|sk)_/.test(k)).map((k) => PLAN_ART[k]));
-  jobs.sort((x, y) => Number(first.has(y[1])) - Number(first.has(x[1])));
+  const wide = new Set(heads.map((id) => id + '+')), rank = (key: string) => (first.has(key) ? 0 : wide.has(key) ? 1 : 2);
+  jobs.sort((x, y) => rank(x[1]) - rank(y[1]));
   const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 120));
   const step = () => { const j = jobs.shift(); if (j) bake(j[1], W, H, j[2], ART[j[0]], () => idle(step)); };
   idle(step);
