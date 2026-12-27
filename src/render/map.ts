@@ -31,6 +31,7 @@ import { PEAKS, PEAK_NAME_ZOOM, PEAK_ZOOM, drawPeak, peakAt } from './peaks';
 import { BERGS, SEA_ZOOM, WHALES, drawBerg, drawWhale, seaAt } from './sealife';
 import { airways, drawAirways, type Airway } from './airways';
 import { drawTrenches } from './trenches';
+import { drawHomeland, outlines } from './homeland';
 import { cloth } from './flagcloth';
 import { LAUNCH_TIME, crafts, drawLaunch, drawOrbit, type Launch } from './orbit';
 import { RAISE_TIME, blastTime, drawRaise, drawStrike, type Blast } from './strikes';
@@ -392,6 +393,8 @@ export class MapView {
   private cityKey = '';
   private cityNameKey = '';
   private ringG = new Graphics();
+  private homelandG = new Graphics(); // Umriss der besetzten Heimat im Exil
+  private homelandKey = ''; private homelandDay = -1; private homeland: [number, number][][] = [];
   private rings: { cell: number; r: number }[] = [];
   private ringScale = -1;
   private labels = new Container();
@@ -446,7 +449,7 @@ export class MapView {
     this.seaLabels.alpha = 0.5;
     if (this.app.renderer.name === 'canvas') this.viewport.addChild(this.land.mesh);
     else { this.landRoot.addChild(this.land.mesh); this.app.stage.addChildAt(this.landView, 0); }
-    this.viewport.addChild(this.riverG, this.lakeG, this.scarG, this.frameG, this.seaLabels, this.lifeG, this.laneG, this.roadG, this.trafficG, this.clouds.view, this.riverNames, this.frontG, this.peakG, this.peakNames, this.townRoot, this.cityG, this.caravanG, this.ringG, this.skyG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.airG, this.markG, this.orbitG);
+    this.viewport.addChild(this.riverG, this.lakeG, this.scarG, this.frameG, this.seaLabels, this.lifeG, this.laneG, this.roadG, this.trafficG, this.clouds.view, this.riverNames, this.homelandG, this.frontG, this.peakG, this.peakNames, this.townRoot, this.cityG, this.caravanG, this.ringG, this.skyG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.airG, this.markG, this.orbitG);
     this.viewport.addChildAt(this.landLabels, this.viewport.getChildIndex(this.frontG));
     this.viewport.addChildAt(this.brandBox, this.viewport.getChildIndex(this.armyG));
     this.applyQuality();
@@ -570,6 +573,7 @@ export class MapView {
     if (far) { this.drawPeaks(s); this.drawWeather(s); }
     this.drawRoads(s);
     this.drawFront(s);
+    this.drawLostHome(s);
     this.drawCities(s);
     if (this.townTodo.size) this.buildTowns(full);
     this.drawBrands(s);
@@ -968,6 +972,17 @@ export class MapView {
     this.frontKey = key;
     this.frontG.clear();
     if (vb) drawTrenches(this.frontG, s, { x: vb.x - pad, y: vb.y - pad, width: vb.width + pad * 2, height: vb.height + pad * 2 }, scale, CELL, (x, y) => inLake((this.lakes ??= lakeShapes(CELL)), x, y));
+  }
+
+  /** Im Exil: die besetzte Heimat umranden. Das Kernland wird höchstens einmal im Monat neu gelesen. */
+  private drawLostHome(s: GameState): void {
+    const month = s.exile && s.player >= 0 ? Math.floor(s.day / 30) : -1, key = month < 0 ? '' : `${s.player}|${this.zoom}|${month}`;
+    if (key === this.homelandKey) return;
+    this.homelandKey = key;
+    this.homelandG.clear();
+    if (month < 0) { this.homeland = []; this.homelandDay = -1; return; }
+    if (month !== this.homelandDay || !this.homeland.length) { this.homelandDay = month; this.homeland = outlines(Array.from(s.landCells).filter((i) => s.core[i] === s.player), s.W); }
+    drawHomeland(this.homelandG, this.homeland, CELL, this.zoom, GOLD, INK);
   }
 
   /** Reichweitenkreise für die Zielwahl (Radius in Zellen). */
