@@ -11,6 +11,7 @@ import { ASKS, FOE_ACTS, HECKLE_IDS, MOTTOS, OMENS, OWN_ACTS, SLIP_ACTS, SPEECH_
 import { PET_IDS } from '../src/sim/pet';
 import { HELLOS as HELLO_IDS, SLIPS as SLIP_IDS } from '../src/sim/summit';
 import { MOLE_CLUES } from '../src/sim/mole';
+import { HOUR_ART } from '../src/ui/hourart';
 import { CLASH_ART } from '../src/ui/clashart';
 import { SHADOW_ART } from '../src/ui/shadowart';
 import { SLIP_ART } from '../src/ui/slipart';
@@ -363,4 +364,10 @@ it('Diebin und Agent: für jede Antwort gibt es ein Bild', () => {
 
 it('Schlacht: für jeden Befehl gibt es ein Bild', () => {
   expect(Object.keys(CLASH_ART).sort()).toEqual(['lead', 'reserve', 'flank', 'pull', 'go'].map((x) => 'clash:' + x).sort());
+});
+
+it('Große Augenblicke: jedes Bild wird gezeigt, und jedes gezeigte gibt es', () => {
+  const src = fs.readFileSync('src/ui/films.ts', 'utf8'), lines = src.split('\n').filter((l) => l.includes('hour('));
+  expect(Object.keys(HOUR_ART).filter((k) => !lines.some((l) => l.includes(`'${k.slice(5)}'`)))).toEqual([]);
+  expect([...src.matchAll(/hour\('([a-z]+)'/g)].map((m) => 'hour:' + m[1]).filter((k) => !HOUR_ART[k])).toEqual([]);
 });
