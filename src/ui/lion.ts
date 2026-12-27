@@ -11,7 +11,7 @@ type Ctx = CanvasRenderingContext2D;
 export const LION_FILM = 29; // Platz in FILMS (main.ts)
 /** from: woher Leo gerade kommt; bar: neues Gitter; tip: Feld, das leuchtet; end: n Sterne, 0: entwischt */
 export interface LionShot { x: Pick<LionHunt, 'at' | 'trees' | 'bars'>; what: 'look' | 'walk' | 'end'; from?: number; bar?: number; tip?: number; n?: number }
-const CW = 62, CH = 48, X0 = 206, Y0 = 52, INK = '#0b1220', RED = '#e8583f', GOLD = '#ffd36b', SK = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'], HA = ['#3a2a22', '#15161c', '#b5622c', '#e0c070'], CO = ['#5aa7e0', '#f08a3a', '#8d5aa8', '#e2604a'];
+const CW = 62, CH = 48, X0 = 206, Y0 = 52, INK = '#0b1220', RED = '#e8583f', GOLD = '#ffd36b', SK = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'], HA = ['#3a2a22', '#15161c', '#b5622c', '#e0c070'], CO = ['#4a769c', '#b87038', '#735484', '#a84c3e'];
 /** Fläche eines Feldes im Bild, zum Antippen. */
 export const lionSpot = (i: number): [number, number, number, number] => { const y = Math.floor(i / LION_W); return [X0 + (i % LION_W) * CW + (y % 2 ? CW / 2 : 0), Y0 + y * CH, CW, CH]; };
 const mid = (i: number): [number, number] => { const [x, y, w, h] = lionSpot(i); return [x + w / 2, y + h / 2]; };

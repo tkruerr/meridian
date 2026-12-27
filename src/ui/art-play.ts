@@ -1,10 +1,12 @@
 // Kartenbilder der kleinen Abenteuer, 132 × 84. Als Streifen ist davon nur die Mitte zu sehen, etwa y 22 bis 62: Dort steht die Hauptsache.
 
+import { day, tint } from './tone';
+
 type Ctx = CanvasRenderingContext2D;
 const W = 132, H = 84, INK = '#0c1423', GOLD = '#e6b93f', IVORY = '#f4efe3', SKIN = '#e0ac80';
 
 /** Himmel von oben nach unten */
-function sky(c: Ctx, a: string, b: string, d: string): void { const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a); g.addColorStop(0.6, b); g.addColorStop(1, d); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+function sky(c: Ctx, a: string, b: string, d: string): void { if (day(a) || day(b)) { a = '#1b2546'; b = '#9a5a62'; d = '#f0b878'; } const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a); g.addColorStop(0.6, b); g.addColorStop(1, d); c.fillStyle = g; c.fillRect(0, 0, W, H); }
 function oval(c: Ctx, f: string, x: number, y: number, rx: number, ry = rx, a = 0): void { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, rx, ry, a, 0, 7); c.fill(); }
 /** obere Hälfte einer Ellipse, mit negativer Höhe die untere */
 function hill(c: Ctx, f: string, x: number, y: number, rx: number, ry: number): void { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, rx, Math.abs(ry), 0, Math.PI, 0, ry < 0); c.fill(); }
@@ -19,7 +21,11 @@ const BITS = ['#e6b93f', '#d8402f', '#3aa394', '#f4efe3', '#6fa8e0', '#e07aa8'];
 function kid(c: Ctx, x: number, y: number, coat: string, m: 1 | -1): void { box(c, INK, x - 4, y - 7, 3, 8); box(c, INK, x + 1, y - 7, 3, 8); shape(c, coat, x - 6, y - 5, x - 4, y - 19, x + 4, y - 19, x + 6, y - 5); line(c, coat, 3.4, x + m * 3, y - 16, x + m * 9, y - 22); line(c, coat, 3.4, x - m * 3, y - 16, x - m * 7, y - 10); oval(c, SKIN, x, y - 23.5, 4.6); hill(c, coat, x, y - 24, 5.2, 5); oval(c, IVORY, x, y - 29.4, 1.6); oval(c, INK, x + m * 2, y - 23, 0.7); }
 function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (let i = 0; i < 3; i++) shape(c, f, x, y - h + i * h * 0.2, x - h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22, x + h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22); box(c, INK, x - 1.2, y - 3, 2.4, 4); }
 
-export const PLAY_ART: Record<string, (c: Ctx) => void> = {
+const DRAWN: Record<string, (c: Ctx) => void> = {
+  cake(c) {
+    sky(c, '#7a2f45', '#b8566a', '#c8905a'); box(c, '#fbf3e0', 10, 62, 100, 6, 2); box(c, '#e8a0b8', 24, 42, 46, 20, 3); box(c, '#fff6ec', 23, 38, 48, 6, 3); box(c, '#d8809c', 32, 26, 30, 13, 3); box(c, '#fff6ec', 31, 23, 32, 5, 2); for (let i = 0; i < 3; i++) { box(c, ['#6fc0f0', '#f4c84a', '#8ad07a'][i], 36 + i * 9, 14, 3, 10, 1); oval(c, '#ffb030', 37.5 + i * 9, 12, 2, 3); } for (const [x, y, r] of [[70, 48, 7], [64, 58, 5]] as const) oval(c, '#6a3a4a', x, y, r, r);
+    shape(c, '#8a5230', 98, 52, 104, 47, 118, 64, 112, 69); oval(c, '#c8a040', 90, 38, 20, 20); oval(c, '#d8f0fa', 90, 38, 15, 15); oval(c, '#e0ac82', 90, 40, 8, 9); oval(c, '#fff6ec', 90, 43, 4, 3); for (const d of [-3, 3]) oval(c, INK, 90 + d, 37, 1.5, 1.9);
+  },
   magic(c) {
     sky(c, '#1c1238', '#4a2a6a', '#8a5a34'); for (const x of [0, 9, 111, 120]) shape(c, '#c8342c', x - 6, 0, x + 6, 0, x + 6, 72, x - 6, 72); glow(c, '#fff0b0', 60, 36, 40, 0.8);
     for (const d of [-1, 1]) { oval(c, '#fff', 60 + 7 * d, 17, 5, 15); oval(c, '#f4b0c0', 60 + 7 * d, 18, 2.4, 10); } oval(c, '#fff', 60, 35, 14, 13); for (const d of [-5, 5]) oval(c, INK, 60 + d, 33, 2, 2.4); oval(c, '#f08aa0', 60, 38, 2.4, 1.8); box(c, '#232a3c', 40, 46, 40, 30, 3); box(c, '#c8302a', 40, 52, 40, 7, 0); box(c, '#151b2a', 32, 42, 56, 7, 3); shape(c, '#fff', 88, 30, 91, 32, 104, 12, 101, 10); for (const [x, y] of [[106, 6], [98, 20], [24, 18], [20, 40]] as const) oval(c, '#f4c84a', x, y, 2.4, 2.4);
@@ -296,3 +302,5 @@ export const PLAY_ART: Record<string, (c: Ctx) => void> = {
     shape(c, '#6a5a4a', 40, 72, 43, 46, 56, 46, 60, 72); oval(c, SKIN, 50, 38, 5.6); hill(c, '#3a2a24', 50, 37, 7.6, 6.4); box(c, '#3a2a24', 41, 36, 18, 1.8, 0.9); line(c, '#6a5a4a', 3.8, 56, 50, 68, 55); oval(c, SKIN, 69.4, 55.4, 2.3); line(c, '#6a5a4a', 3.8, 43, 50, 36, 60); box(c, '#8a5230', 26, 60, 17, 12, 1.6); line(c, '#5a3018', 1.4, 31, 60, 31, 57, 38, 57, 38, 60); box(c, GOLD, 33, 64, 2.6, 2.6);
   },
 };
+/** Alle Abenteuerbilder in der Palette der übrigen Kartenbilder */
+export const PLAY_ART: Record<string, (c: Ctx) => void> = Object.fromEntries(Object.entries(DRAWN).map(([id, draw]) => [id, (c: Ctx) => tint(c, () => draw(c))]));

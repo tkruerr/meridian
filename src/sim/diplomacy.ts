@@ -293,8 +293,8 @@ export function wantsBack(s: GameState, a: number, b: number): boolean {
   return h.n[a * n + b] >= RECONQUEST_MIN_CELLS;
 }
 
-export function onWarDeclared(s: GameState, a: number, b: number, independence = false): void {
-  const helpers = warJoiners(s, a, b);
+export function onWarDeclared(s: GameState, a: number, b: number, independence = false, alone = false): void {
+  const helpers = alone ? [] : warJoiners(s, a, b);
   addRelation(s, a, b, REL_WAR_TARGET);
   // Wer ein Land angreift, das er selbst garantiert, bricht sein Wort
   if (guarantees(s, a, b)) revokeGuarantee(s, a, b, REL_BREAK_GUARANTEE);

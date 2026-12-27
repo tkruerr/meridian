@@ -52,6 +52,7 @@ import { drawCargo, type CargoShot } from './cargo';
 import { drawCave, type CaveShot } from './cave';
 import { drawFair, type FairShot } from './fair';
 import { drawJunction, type JunctionShot } from './junction';
+import { drawCake, type CakeShot } from './cake';
 import { drawMagic, type MagicShot } from './magic';
 import { drawCapsule, type CapsuleShot } from './capsule';
 import { drawDive, type DiveShot } from './dive';
@@ -103,6 +104,7 @@ import { drawLanes, type LaneShot } from './lanes';
 import { drawCount, type CountShot } from './countdown';
 import { drawSneak, type SneakShot } from './sneak';
 import { drawBust } from './portrait';
+import { dress, plain } from './tone';
 
 export const FW = 1000, FH = 560;
 const INK = '#0b1220', GOLD = '#e6b93f', IVORY = '#f4efe3';
@@ -167,6 +169,7 @@ export type Shot =
   | ({ k: 'cave' } & CaveShot)
   | ({ k: 'fair' } & FairShot)
   | ({ k: 'junction' } & JunctionShot)
+  | ({ k: 'cake' } & CakeShot)
   | ({ k: 'magic' } & MagicShot)
   | ({ k: 'capsule' } & CapsuleShot)
   | ({ k: 'dive' } & DiveShot)
@@ -235,7 +238,7 @@ function flag(c: Ctx, l: Land, x: number, y: number, w: number, h: number, t: nu
   const p = flagPlace(l.tag), n = 24, ok = p && sheet.complete && sheet.naturalWidth > 0;
   for (let i = 0; i < n; i++) {
     const q = i / n, dy = Math.sin(t * 3.1 - q * 6) * h * 0.06 * q * wave, sx = x + q * w;
-    if (ok) c.drawImage(sheet, p[0] + q * FLAG_W, p[1], FLAG_W / n, FLAG_H, sx, y + dy, w / n + 0.7, h); else { c.fillStyle = rgb(l); c.fillRect(sx, y + dy, w / n + 0.7, h); }
+    if (ok) c.drawImage(sheet, p[0] + q * FLAG_W, p[1], FLAG_W / n, FLAG_H, sx, y + dy, w / n + 0.7, h); else plain(c, () => { c.fillStyle = rgb(l); c.fillRect(sx, y + dy, w / n + 0.7, h); });
     const s = Math.cos(t * 3.1 - q * 6) * 0.2 * wave; c.fillStyle = s > 0 ? `rgba(255,255,255,${s * 0.6})` : `rgba(0,0,0,${-s})`; c.fillRect(sx, y + dy, w / n + 0.7, h);
   }
 }
@@ -319,6 +322,8 @@ class Ball {
 
 /** Vergrößerung und Verschiebung der 1000 breiten Kulisse; damit liegen auch Tippflächen genau auf dem Bild. */
 export const view = (w: number, h: number, t: number): [number, number, number] => { const z = Math.max(w / FW, h / FH) * (1.02 + 0.05 * (1 - Math.exp(-t / 9))); return [z, w / 2 - (FW * z) / 2, h / 2 + (FH * z - h) * 0.06 - (FH * z) / 2]; };
+/** Diese Szenen sind schon in der Palette des Spiels gemalt, alle anderen bekommen sie von dress (tone.ts). */
+const OWN_STYLE: ReadonlySet<string> = new Set(['globe', 'arrival', 'table', 'deal', 'leave', 'phone', 'podium', 'battle', 'plot', 'paper', 'ballot', 'ramp', 'topic', 'visit', 'council', 'newyear', 'crisis', 'cell', 'lead', 'coup']);
 export class FilmSet {
   private layers = new Map<string, HTMLCanvasElement>();
   private scenes = new Map<string, Scene>();
@@ -342,7 +347,7 @@ export class FilmSet {
     // Bild füllen und ganz langsam heranfahren
     const [z] = view(w, h, t), res = Math.min(2, Math.max(w / FW, h / FH) * k * 1.05);
     c.save(); c.translate(w / 2, h / 2 - (FH * z - h) * -0.06); c.scale(z, z); c.translate(-FW / 2, -FH / 2); c.lineCap = 'round';
-    switch (s.k) {
+    const go = (): void => { switch (s.k) {
       case 'globe': this.globe(c, s, t, res); break;
       case 'arrival': this.arrival(c, s, t, res); break;
       case 'table': this.table(c, s, t, res, f.talk); break;
@@ -407,6 +412,7 @@ export class FilmSet {
       case 'dive': drawDive(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
       case 'capsule': drawCapsule(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
       case 'magic': drawMagic(c, s, t, f.still && s.what !== 'shuffle' ? 4 : f.b, f.still); break;
+      case 'cake': drawCake(c, s, t, f.still ? 4 : f.b); break;
       case 'junction': drawJunction(c, s, t, f.still && s.what !== 'run' ? 4 : f.b); break;
       case 'fair': drawFair(c, s, t, f.still && s.what !== 'play' ? 4 : f.b); break;
       case 'cave': drawCave(c, s, t, f.still ? 4 : f.b); break;
@@ -451,7 +457,8 @@ export class FilmSet {
       case 'lead': drawLead(c, s.id, t); break;
       case 'crisis': this.crisis(c, s, t, res); break;
       case 'cell': this.cell(c, s, t, f.still ? 3 : f.b, res, f.talk); break;
-    }
+    } };
+    if (OWN_STYLE.has(s.k)) go(); else dress(c, s.k, go);
     c.restore();
   }
 
