@@ -67,8 +67,8 @@ export function meetLiege(s: GameState, act: LiegeAct): boolean {
     addStab(s, p, RISE_STAB);
     k.manpower += s.stats[p].manpowerCap * RISE_MEN;
     delete s.liege;
-    declareIndependence(s, p);
-    for (const x of others) declareIndependence(s, x);
+    declareIndependence(s, p, true);
+    for (const x of others) declareIndependence(s, x, true);
   } else if (act === 'talk') {
     const gold = liegeCost(s, act);
     k.treasury -= gold; s.countries[lord].treasury += gold;

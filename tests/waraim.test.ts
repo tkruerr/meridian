@@ -86,3 +86,15 @@ describe('Kriegsziele', () => {
   });
   it('Texte in beiden Sprachen', () => { for (const k of Object.keys(deFront).filter((x) => /^(wa|was_|wa_|ev_wa|sit_waraim)/.test(x))) expect((enFront as Record<string, string>)[k], k).toBeTruthy(); });
 });
+it('Mehrere Kriege auf einmal: Nur eine Frage, und dasselbe Ziel hilft nur einmal', () => {
+  const { s, p, e } = war('DEU', 'POL', false), f = id(s, 'FR1');
+  expect(declareWar(s, f, p)).toBe(true);
+  const main = aimAsk(s), other = main === e ? f : e;
+  expect(s.stats[main].armyStrength).toBeGreaterThanOrEqual(s.stats[other].armyStrength);
+  expect(applyCommand(s, p, { t: 'warAim', foe: main, id: 'hold' })).toBe(true);
+  expect(aimAsk(s)).toBe(-1);
+  refreshMods(s); const def = mods(s, p).def;
+  expect(applyCommand(s, p, { t: 'warAim', foe: other, id: 'hold' })).toBe(true); // im Länderfenster geht es weiter
+  refreshMods(s);
+  expect(mods(s, p).def).toBeCloseTo(def);
+});

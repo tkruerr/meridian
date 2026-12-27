@@ -44,19 +44,26 @@ export function aimOptions(s: GameState, foe: number): WarAimId[] {
       : x === 'army' ? s.stats[foe].armyStrength >= ARMY_MIN
         : x === 'hold' ? defends && us.cap >= 0 && s.owner[us.cap] === s.player && lost(s, foe) <= us.cells * HOLD_LOSS : true));
 }
+/** Lässt sich gegen diesen Feind gerade ein Ziel wählen? */
+export function aimOpen(s: GameState, foe: number): boolean {
+  if (!s.cities || s.player < 0 || !s.countries[s.player]?.alive || s.exile || !atWar(s, s.player, foe)) return false;
+  const x = aimOf(s, foe), from = x ? x.since : findWar(s, s.player, foe)!.start;
+  return (!x || x.state === 'won') && s.day <= from + AIM_PICK && aimOptions(s, foe).length > 0;
+}
 /** Feind, für dessen Krieg gerade ein Ziel zu wählen ist, oder -1. */
 export function aimAsk(s: GameState): number {
   if (!s.cities || s.player < 0 || !s.countries[s.player]?.alive || s.exile) return -1;
-  for (const foe of enemiesOf(s, s.player)) {
-    const x = aimOf(s, foe), from = x ? x.since : findWar(s, s.player, foe)!.start;
-    if ((!x || x.state === 'won') && s.day <= from + AIM_PICK && aimOptions(s, foe).length) return foe;
-  }
-  return -1;
+  const open = enemiesOf(s, s.player).filter((foe) => aimOpen(s, foe)), more = open.find((foe) => aimOf(s, foe));
+  if (more !== undefined) return more;
+  // Kommen mehrere Kriege auf einmal, wird nur einmal gefragt, nach dem Hauptgegner. Für die anderen lässt sich ein Ziel im Länderfenster wählen
+  const start = (foe: number) => findWar(s, s.player, foe)!.start, asked = (s.waraims ?? []).filter((x) => atWar(s, s.player, x.foe)).map((x) => start(x.foe));
+  const fresh = open.filter((foe) => !asked.some((d) => Math.abs(d - start(foe)) <= AIM_PICK));
+  const main = (foe: number) => (findWar(s, s.player, foe)!.help === undefined ? 1e9 : 0) + s.stats[foe].armyStrength;
+  return fresh.sort((a, b) => main(b) - main(a) || a - b)[0] ?? -1;
 }
 export function setWarAim(s: GameState, foe: number, id: WarAimId | 'none'): boolean {
-  if (aimAsk(s) < 0 || !enemiesOf(s, s.player).includes(foe)) return false;
-  const old = aimOf(s, foe), from = old ? old.since : findWar(s, s.player, foe)!.start;
-  if ((old && old.state !== 'won') || s.day > from + AIM_PICK) return false;
+  if (!aimOpen(s, foe)) return false;
+  const old = aimOf(s, foe);
   if (id === 'none') {
     if (old) old.state = 'over'; else aims(s).push({ foe, state: 'over', since: s.day, credit: 0 });
     return true;
@@ -101,4 +108,5 @@ export function warAimStep(s: GameState): void {
 }
 /** Punkte, die erreichte Kriegsziele im Friedensvertrag des Spielers wert sind. */
 export const aimCredit = (s: GameState, by: number, on: number): number => (by === s.player ? aimOf(s, on)?.credit ?? 0 : 0);
-export function* aimFx(s: GameState): Generator<Fx> { for (const x of s.waraims ?? []) if (x.state === 'run' && x.id) yield AIM_FX[x.id]; }
+/** Dasselbe Ziel gegen mehrere Feinde hilft den Truppen nur einmal. */
+export function* aimFx(s: GameState): Generator<Fx> { for (const id of new Set((s.waraims ?? []).filter((x) => x.state === 'run' && x.id).map((x) => x.id!))) yield AIM_FX[id]; }
