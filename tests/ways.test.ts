@@ -62,6 +62,8 @@ it('nur Schritte ohne Zurück fragen nach', () => {
   expect(sureKey({ a: 'merge' }, '3')).toBe('');
   expect(sureKey({ cmd: JSON.stringify({ t: 'fire', post: 'army' }) })).not.toBe('');
   expect(sureKey({ cmd: JSON.stringify({ t: 'exile', act: 'quit' }) })).not.toBe(''); // beendet die Partie
+  for (const x of [{ t: 'wall', foe: 3, id: 'drop' }, { t: 'road', act: 'drop' }, { t: 'base', city: 2, on: false }]) expect(sureKey({ cmd: JSON.stringify(x) })).not.toBe('');
+  for (const x of [{ t: 'road', act: 'build' }, { t: 'base', city: 2, on: true }]) expect(sureKey({ cmd: JSON.stringify(x) })).toBe('');
   expect(sureKey({ cmd: JSON.stringify({ t: 'exile', act: 'appeal' }) })).toBe('');
   expect(sureKey({ cmd: JSON.stringify({ t: 'invest' }) })).toBe('');
 });
