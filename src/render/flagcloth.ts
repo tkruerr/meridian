@@ -14,8 +14,9 @@ export function cloth(tag: string): Texture[] | undefined {
   if (!sheet || !at) return undefined;
   let list = cache.get(tag);
   if (!list) {
+    // Ein halber Bildpunkt Abstand zum Rand, sonst mischt die Grafikkarte die Nachbarflagge hinein
     const w = FLAG_W / STRIPS, source = sheet.source;
-    cache.set(tag, (list = Array.from({ length: STRIPS }, (_, i) => new Texture({ source, frame: new Rectangle(at[0] + i * w, at[1], w, FLAG_H) }))));
+    cache.set(tag, (list = Array.from({ length: STRIPS }, (_, i) => new Texture({ source, frame: new Rectangle(at[0] + i * w + (i ? 0 : 0.5), at[1] + 0.5, w - (i % (STRIPS - 1) ? 0 : 0.5), FLAG_H - 1) }))));
   }
   return list;
 }
