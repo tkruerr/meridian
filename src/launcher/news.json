@@ -39,6 +39,19 @@
     }
   },
   {
+    "id": "2026-12-27-musik",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Meridian hat eine Melodie",
+      "en": "Meridian has a melody"
+    },
+    "text": {
+      "de": "Eine Titelmusik für Hörner und Pauken, richtige Melodien im Frieden wie im Krieg, und jeder Befehl klingt anders: Bauen hämmert, Bezahlen klimpert, Flotten blasen ins Horn.",
+      "en": "A title theme for horns and timpani, proper melodies in peace and war, and every order sounds different: building hammers, paying jingles, fleets blow their horn."
+    }
+  },
+  {
     "id": "2026-12-27-neue-treffpunkte",
     "date": "2026-12-27",
     "image": "city",
