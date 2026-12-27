@@ -326,6 +326,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Feilschen mit Lotte:** Der Landkauf bei der Maklerin lässt sich als Szene spielen (`haggleFilm` in `src/ui/films.ts`, Bild in `src/ui/haggle.ts`). Das Gesicht des Verkäufers zeigt, wie nah das Gebot an seiner Schmerzgrenze liegt, die Kekse zeigen seine Geduld. Die Regeln bleiben in `src/sim/broker.ts`.
 
+**Baron Bluffs Streiche:** Der feindliche Trickser lässt sich als Szene spielen (`bluffFilm` in `src/ui/films.ts`, Bilder in `src/ui/bluff.ts`). Jede Karte zeigt Tageszeit, Ort und Lautstärke des Streichs im Bild. Die Regeln bleiben in `src/sim/baron.ts`.
+
 **Lazarettzüge:** Ein Abenteuer für Kriegszeiten (`src/sim/junction.ts`), frühestens ab Tag 60 und nach zehn Tagen Krieg. Zwei, drei und vier Züge fahren nacheinander über ein Gleisfeld mit drei oder sechs Weichen, und jede Weiche springt um, sobald ein Zug über sie gefahren ist. Vor der Abfahrt stellt der Spieler die Weichen so, dass jeder Zug an seinem Bahnhof ankommt. Jede Runde ist lösbar. Ohne Fehlfahrt gibt es 3 Stabilität, bei höchstens zwei 2, sonst 1. Nach der fünften übernimmt der Stellwerker.
 
 **Jahrmarkt:** Ein Abenteuer im Frieden (`src/sim/fair.ts`), frühestens ab Tag 45. An drei Buden zählt der richtige Augenblick: Hau den Lukas, Entenangeln, Dosenwerfen. Je nach Abstand gibt es bis zu drei Sterne pro Bude, ab 7 Sternen 3 Stabilität, ab 4 gibt es 2, sonst 1.
