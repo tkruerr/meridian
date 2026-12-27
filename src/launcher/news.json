@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-fenster-im-buero",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Vor deinem Fenster wechselt die Jahreszeit",
+      "en": "The seasons change outside your window"
+    },
+    "text": {
+      "de": "Schnee im Winter, Blüten im Frühling, buntes Laub im Herbst: Wenn dich jemand in deinem Büro besucht, siehst du draußen Jahreszeit, Tageszeit und Wetter. Auf der Südhalbkugel ist es umgekehrt, und Gäste melden sich jetzt auf viele neue Arten an.",
+      "en": "Snow in winter, blossom in spring, bright leaves in autumn: when somebody visits your office, you can see the season, the time of day and the weather outside. South of the equator it is the other way round, and visitors now announce themselves in many new ways."
+    }
+  },
+  {
     "id": "2026-12-27-mehr-worte-im-spiel",
     "date": "2026-12-27",
     "image": "beach",
