@@ -273,6 +273,10 @@ export type SpyTurn = 'safe' | 'stay' | 'deep';
 export type CaughtAct = 'ransom' | 'deny' | 'free';
 /** Bester Kopf im Geheimdienst des Spielers, siehe agent.ts. */
 export interface Agent { name: string; xp: number; n: number; ask?: number; turn?: SpyTurn; safe?: number[]; code?: number; /* Tresor: gedrehte Zahlen und die richtige */ caught?: { by: number; until: number } }
+/** Selbst befehligen (lead.ts): Zahl der Soldaten, Panzer, Geschütze in einem Abschnitt */
+export type LeadLane = [number, number, number];
+export type LeadGround = 'wood' | 'plain' | 'hill';
+export interface Lead { seed: number; round: number; score: number; ground: LeadGround[]; mine: LeadLane; foe: LeadLane; spot: number; plan: LeadLane[]; seen: LeadLane[]; log: { mine: LeadLane[]; foe: LeadLane[]; res: (-1 | 0 | 1)[] }[]; done?: boolean }
 export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
 export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
@@ -625,7 +629,7 @@ export type GameEvent =
   | { type: 'coal'; how: 'ban' | 'stir' | 'broken' | 'over' | 'free'; n: number }
   | { type: 'finale'; how: 'open' | 'start' | 'twist' | 'strike' | 'down' | 'won' | 'lost'; path?: FinalePath; c?: number; n?: number }
   | { type: 'plot'; what: 'start' | 'join' | 'left' | 'end'; country: number }
-  | { type: 'clash'; how: 'start' | 'reserve' | 'flankWin' | 'flankLose' | 'pull'; foe: number; cell: number }
+  | { type: 'clash'; how: 'start' | 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'leadWin' | 'leadEven' | 'leadLose'; foe: number; cell: number }
   | { type: 'cold'; how: ColdAct | Exclude<CrisisAct, 'none'> | 'case' | 'brink' | 'hot' | 'over' | 'thaw' | 'fall'; on: number; id?: ColdCase }
   | { type: 'doze'; foe: number }
   | { type: 'cabal'; how: 'start' | 'join' | 'gold' | 'warn' | 'leak' | 'off' | 'strike'; foe: number; n?: number }
@@ -1098,7 +1102,7 @@ export interface GameState {
   orders?: FinalePath[]; // vollendete Wege
   pax?: number; // bis dahin keine Koalitionen
   guardUntil?: number; // Befestigungen gegen die Koalition halten bis dahin
-  clash?: { cell: number; foe: number; until: number; field?: FieldId }; // große Schlacht, die auf einen Befehl wartet (clash.ts)
+  clash?: { cell: number; foe: number; until: number; field?: FieldId; lead?: Lead }; // große Schlacht, die auf einen Befehl wartet (clash.ts)
   clashNext?: number;
   askedWas?: number; // die Frage davor, falls ein Minister die heutige beantwortet
   adventure?: number; tales?: string[]; // Tag des letzten kleinen Abenteuers, schon erlebte (pace.ts)

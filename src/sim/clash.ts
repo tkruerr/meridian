@@ -44,6 +44,7 @@ export function clashStep(s: GameState): void {
   if (!s.cities || p < 0 || !s.countries[p].alive) return;
   if (c) {
     const x = clashSides(s, c.cell, c.foe);
+    if (c.lead?.done && s.day <= c.until) return; // das Ergebnis bleibt lesbar, auch wenn die Schlacht vorbei ist
     if (s.day > c.until || !x.own || !x.their || !atWar(s, p, c.foe)) delete s.clash;
     return;
   }
@@ -74,7 +75,7 @@ export function flankChance(s: GameState): number {
   return Math.max(0.15, Math.min(0.85, 0.42 + 0.07 * gen + 0.25 * (x.own / Math.max(1, x.own + x.their) - 0.5) * 2 - 0.12 * dig + (s.clash!.field ? FIELDS[s.clash!.field].flank : 0)));
 }
 export function settleClash(s: GameState, act: ClashAct): boolean {
-  if (!clashOpen(s)) return false;
+  if (!clashOpen(s) || s.clash!.lead) return false; // wer selbst befehligt, bleibt dabei
   const { cell, foe } = s.clash!, x = clashSides(s, cell, foe), k = s.countries[s.player];
   let how: 'reserve' | 'flankWin' | 'flankLose' | 'pull' | '' = '';
   const shift = (l: Army[], d: number) => { for (const a of l) a.morale = Math.max(0, Math.min(1, a.morale + d)); };

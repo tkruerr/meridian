@@ -2015,6 +2015,19 @@
     }
   },
   {
+    "id": "2026-12-27-schlachtfeld",
+    "date": "2026-12-27",
+    "image": "land",
+    "title": {
+      "de": "Große Schlachten selbst befehligen",
+      "en": "Command great battles yourself"
+    },
+    "text": {
+      "de": "Bei einer großen Schlacht kannst du jetzt selbst aufs Feld! Du siehst Wald, Feld und Berg und einen Teil der Feinde. Stell Soldaten, Panzer und Geschütze klug dagegen: Panzer schlagen Soldaten, Soldaten schlagen Geschütze, Geschütze schlagen Panzer. Nach drei Runden zeigt sich, wem der Mut ausgeht.",
+      "en": "In a great battle you can now take the field yourself! You see forest, field and hill and some of the enemies. Place soldiers, tanks and guns wisely against them: tanks beat soldiers, soldiers beat guns, guns beat tanks. After three rounds you will see who loses courage."
+    }
+  },
+  {
     "id": "2026-12-27-palast",
     "date": "2026-12-27",
     "image": "city",
