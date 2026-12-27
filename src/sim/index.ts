@@ -49,6 +49,7 @@ export { FAME_IDS, FAME_LEVELS, fameFx, famePoints } from './fame';
 export { PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, type PlotAct } from './plot';
 export * from './last';
 export * from './hands';
+export * from './phoenix';
 export * from './nextdoor';
 export * from './flows';
 export { GAMBLE_MEN, homeShare, LEVY_MEN, LEVY_STAB, NEED_FX, NEED_IDS, needGold, needOpen } from './need';

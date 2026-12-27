@@ -2665,6 +2665,19 @@
     }
   },
   {
+    "id": "2026-12-27-phoenix",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Funki, das Küken aus der Asche",
+      "en": "Funki, the chick from the ashes"
+    },
+    "text": {
+      "de": "Ein Krieg ging schlimm verloren? Dann schlüpft Funki, ein kleiner Phönix! Deine Schulden sind vergessen, und du wählst einen Neuanfang: aufbauen, Freunde finden oder Land zurückholen. Schaffst du das Ziel in zwei Jahren, behältst du für immer einen Vorteil.",
+      "en": "Lost a war badly? Then Funki hatches, a little phoenix! Your debts are forgotten and you choose a fresh start: rebuild, find friends or win land back. Reach the goal within two years and you keep an advantage forever."
+    }
+  },
+  {
     "id": "2026-12-27-nebenan",
     "date": "2026-12-27",
     "image": "fort",
