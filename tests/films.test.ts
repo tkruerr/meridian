@@ -15,6 +15,8 @@ import { headline } from '../src/ui/extra';
 import { DUEL_JABS } from '../src/sim/tvduel';
 import { DUEL_ART } from '../src/ui/duelart';
 import { FATE_ART } from '../src/ui/fateart';
+import { OPEN_ART } from '../src/ui/openart';
+import { CASE_ART } from '../src/ui/caseart';
 import { HIGH_ART } from '../src/ui/highart';
 import { HOUR_ART } from '../src/ui/hourart';
 import { TURN_ART } from '../src/ui/turnart';
@@ -254,7 +256,7 @@ it('Entscheidungen im Kabinett: jede Art, jede Antwort, mit Bild und Schluss', (
     s.countries[p].treasury = 5000; s.countries[p].manpower = 1e5; s.countries[p].stab = 60;
     s.dilemma = { kind, other: foe, until: s.day + 40 };
     const row = cabinetRow(s.dilemma, false), l = play(cabinetFilm(o, true), () => k); if (row) rows++;
-    expect(l).toHaveLength(row ? 4 : 3); expect(l.every((b) => !/\bfq_/.test(b.text + (b.title ?? '') + b.chap))).toBe(true); expect(l[0].shot.k === 'topic' && topicArt(kind), kind).toBeTruthy(); expect(l.at(-1)!.title).toBeTruthy(); expect(s.dilemma).toBeUndefined();
+    expect(l).toHaveLength(row ? 4 : 3); expect(l.every((b) => !/\bfq_/.test(b.text + (b.title ?? '') + b.chap))).toBe(true); expect(l[0].shot, kind).toMatchObject({ k: 'question', id: 'case:' + kind }); expect(CASE_ART['case:' + kind], kind).toBeTruthy(); expect(l.at(-1)!.title).toBeTruthy(); expect(s.dilemma).toBeUndefined();
     if (row) { expect(l[1].who!.name.toLowerCase()).toBe(row.rival); expect(l[1].who!.name).not.toBe(l[0].who!.name); if (k < 2) expect(l[3].who!.name.toLowerCase()).toBe(row.side[k]); }
   }
   expect(rows).toBeGreaterThan(kinds.length * 0.9); expect(rows).toBeLessThan(kinds.length * 2.1);
@@ -387,6 +389,11 @@ it('Große Augenblicke: jedes Bild wird gezeigt, und jedes gezeigte gibt es', ()
   expect([...src.matchAll(/hour\('([a-z]+)'/g)].map((m) => 'hour:' + m[1]).filter((k) => !all[k])).toEqual([]);
 });
 
+it('Erste Einstellungen: jedes Bild wird gezeigt, und jedes gezeigte gibt es', () => {
+  const src = fs.readFileSync('src/ui/films.ts', 'utf8') + fs.readFileSync('src/ui/turns.ts', 'utf8');
+  const used = src.split('\n').flatMap((l) => [...l.matchAll(/\bopen\((?:[^()]*\? )?'([a-z]+)'(?: : '([a-z]+)')?/g)]).flatMap((m) => [m[1], m[2]]).filter(Boolean).map((x) => 'open:' + x);
+  expect([...new Set(used)].sort()).toEqual(Object.keys(OPEN_ART).sort());
+});
 it('Extrablatt: jede Schlagzeile passt ganz auf zwei Zeilen', () => {
   const wide = (s: string, px: number): number => s.length * px * 0.56;
   for (const text of ['Am Abgrund', 'Der Plan ist durchschaut', 'Zu spät: Internationale Raumstation der Vereinten Nationen', 'Zeitalter der Entdeckungen']) {

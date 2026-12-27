@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-kabinett-in-bildern",
+    "date": "2026-12-27",
+    "image": "vote",
+    "title": {
+      "de": "51 Entscheidungen, 51 neue Bilder",
+      "en": "51 decisions, 51 new pictures"
+    },
+    "text": {
+      "de": "Streik, Fehlalarm oder ein Königsschatz auf der Baustelle: Jede Entscheidung am Kabinettstisch beginnt jetzt mit ihrem eigenen Bild. Du siehst sofort, worum es geht, mit den Fahnen und Farben der Länder, die betroffen sind.",
+      "en": "A strike, a false alarm or a royal treasure at the building site: every decision at the cabinet table now opens with its own picture. You see at once what it is about, with the flags and colours of the countries involved."
+    }
+  },
+  {
+    "id": "2026-12-27-mitten-in-der-nacht",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Mitten in der Nacht klingelt das Telefon",
+      "en": "The phone rings in the middle of the night"
+    },
+    "text": {
+      "de": "26 kurze Filme beginnen jetzt mit einem Bild, das genau zur Geschichte passt: der Anruf mit Schlafmütze, die überquellende Wahlurne, Oma am Kamin oder der falsche Schlüssel am Gefängnistor. Vorher standen dort oft gesichtslose Schatten.",
+      "en": "26 short films now open with a picture that matches the story exactly: the call in a nightcap, the overflowing ballot box, grandma by the fire or the wrong key at the prison gate. Before, there were often faceless shadows."
+    }
+  },
+  {
     "id": "2026-12-27-fotos-des-jahres",
     "date": "2026-12-27",
     "image": "dawn",

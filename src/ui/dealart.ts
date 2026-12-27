@@ -22,6 +22,8 @@ import { SAGA_ART } from './sagaart';
 import { CLASH_ART } from './clashart';
 import { DUEL_ART } from './duelart';
 import { FATE_ART } from './fateart';
+import { OPEN_ART } from './openart';
+import { CASE_ART } from './caseart';
 import { HIGH_ART } from './highart';
 import { HOUR_ART } from './hourart';
 import { TURN_ART } from './turnart';
@@ -103,7 +105,7 @@ export const DEAL_ART: Record<string, Draw> = {
   'cabal:pass': (c, t) => { wall(c, '#4c5888', '#546092', '#4c3c50'); for (const [x, m] of [[96, 0], [140, 1], [184, 2]] as const) { boss(c, x, 116, 0.78, 0.2); const y = 116 - 0.78 * 78; if (m === 0) { for (const d of [-1, 1]) oval(c, '#f0c8a0', x + d * 4.4, y, 5, 4); } else if (m === 1) { for (const d of [-1, 1]) oval(c, '#f0c8a0', x + d * 10.4, y + 1, 4, 5); } else oval(c, '#f0c8a0', x, y + 5.6, 7, 4); for (const d of [-1, 1]) line(c, '#34508c', 4.6, x + d * 9, 70, x + d * (m === 1 ? 12 : 8), y + 7); } print(c, '♪', 118, 34 + 2 * Math.sin(t * 3), 12, 13, undefined, '#c8d4f0'); print(c, '♪', 162, 30 + 2 * Math.sin(t * 3 + 1), 12, 13, undefined, '#c8d4f0'); },
 };
 export function drawDeal(c: Ctx, s: DealShot, t: number, T: Tools): void {
-  const pic = (id: string, of = s): void => (DEAL_ART[id] ?? FRONT_ART[id] ?? STAGE_ART[id] ?? WORLD_ART[id] ?? STATE_ART[id] ?? LUCK_ART[id] ?? WORK_ART[id] ?? GOAL_ART[id] ?? VOTE_ART[id] ?? FAR_ART[id] ?? CALL_ART[id] ?? GUEST_ART[id] ?? DEMAND_ART[id] ?? SPEECH_ART[id] ?? SAGA_ART[id] ?? NIGHT_ART[id] ?? PET_ART[id] ?? SLIP_ART[id] ?? SHADOW_ART[id] ?? CLASH_ART[id] ?? HOUR_ART[id] ?? TURN_ART[id] ?? HIGH_ART[id] ?? FATE_ART[id] ?? DUEL_ART[id] ?? YARD_ART[id] ?? DEAL_ART['ferry:ask'])(c, t, of, T);
+  const pic = (id: string, of = s): void => (DEAL_ART[id] ?? FRONT_ART[id] ?? STAGE_ART[id] ?? WORLD_ART[id] ?? STATE_ART[id] ?? LUCK_ART[id] ?? WORK_ART[id] ?? GOAL_ART[id] ?? VOTE_ART[id] ?? FAR_ART[id] ?? CALL_ART[id] ?? GUEST_ART[id] ?? DEMAND_ART[id] ?? SPEECH_ART[id] ?? SAGA_ART[id] ?? NIGHT_ART[id] ?? PET_ART[id] ?? SLIP_ART[id] ?? SHADOW_ART[id] ?? CLASH_ART[id] ?? HOUR_ART[id] ?? TURN_ART[id] ?? HIGH_ART[id] ?? FATE_ART[id] ?? DUEL_ART[id] ?? YARD_ART[id] ?? OPEN_ART[id] ?? CASE_ART[id] ?? DEAL_ART['ferry:ask'])(c, t, of, T);
   c.save(); c.lineCap = c.lineJoin = 'round';
   if (s.what === 'cards') {
     box(c, '#5c4c6c', -60, -60, 1120, 720, 0); for (let i = 0; i < 150; i++) oval(c, i % 2 ? '#645474' : '#544464', ((i * 197) % 1100) - 40, ((i * 113) % 640) - 40, 5 + (i % 3) * 2, 4); pinned(c, t, s.ids!.length, (i) => pic(s.ids![i], s.foes ? { ...s, foe: s.foes[i] } : s), (w) => { oval(c, '#e8505c', w / 2, 4, 8, 8); oval(c, '#ff9aa4', w / 2 - 2, 2, 2.6, 2.6); }, wallSpot);
