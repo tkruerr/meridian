@@ -2,6 +2,7 @@
 
 import { HEARTS_ASK, HEARTS_BUY_REL, HEARTS_CALM, HEARTS_CALM_REL, HEARTS_DEFY, HEARTS_DEFY_REL, HEARTS_JOIN_REL, HEARTS_JOIN_THREAT, HEARTS_PUSH_GAIN, HEARTS_REST, HEARTS_WAIVE_REL, HEARTS_WAIVE_STAB, HEARTS_TRUCE, heartsActBlock, heartsBlock, heartsChoices, heartsCost, heartsLand, heartsNear, heartsPace, heartsWhy, power, type HeartsAct } from '../sim';
 import { topicHtml, wideArt } from './art';
+import { DEAL_FILM } from './dealart';
 import { t, percent } from './i18n';
 import { landMap } from './planmap';
 import { fitting, targetRow } from './targets';
@@ -39,7 +40,7 @@ export function heartsHtml(c: WinCtx): string {
 export function heartsCard(c: WinCtx): string {
   const { s, esc } = c, x = s.hearts!, vote = x.ask === 'vote', ratio = power(s, x.foe) / Math.max(1, power(s, s.player));
   const n = { c: c.name(x.foe), city: region(c, x.city), k: heartsLand(s, x.foe, x.city).length, v: (Math.round(ratio * 10) / 10).toLocaleString(c.lang), d: HEARTS_ASK, y: Math.round(HEARTS_REST / 36.5) / 10 };
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml(vote ? 'vote' : 'of_ultimatum')}<b>${esc(t(vote ? 'hw_vote' : 'hw_protest', n))}</b><p>${esc(t(vote ? 'hw_vote_t' : 'hw_protest_t', n))} ${esc(t(ratio > 1 ? 'hw_strong' : 'hw_weak', n))}</p><button class="link" data-a="pick" data-v="${x.foe}">${flag(c, x.foe)}${esc(c.name(x.foe))}</button><div class="aims">${(vote ? ['join', 'buy', 'waive'] as const : ['calm', 'pay', 'defy'] as const).map((a) => btn(c, a)).join('')}</div></div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml(vote ? 'vote' : 'of_ultimatum')}<b>${esc(t(vote ? 'hw_vote' : 'hw_protest', n))}</b><p>${esc(t(vote ? 'hw_vote_t' : 'hw_protest_t', n))} ${esc(t(ratio > 1 ? 'hw_strong' : 'hw_weak', n))}</p><button class="link" data-a="pick" data-v="${x.foe}">${flag(c, x.foe)}${esc(c.name(x.foe))}</button><div class="aims"><button data-a="film" data-v="${DEAL_FILM.hearts}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_hearts'))}</small></span></button>${(vote ? ['join', 'buy', 'waive'] as const : ['calm', 'pay', 'defy'] as const).map((a) => btn(c, a)).join('')}</div></div>`;
 }
 export function heartsSituation(c: WinCtx): { cls: string; text: string; w: 'cities'; pg: 'hearts' }[] {
   const x = c.s.hearts;

@@ -2,6 +2,7 @@
 
 import { counterGold, PROXY_ACTS, PROXY_ARMS, PROXY_ARMS_DAYS, PROXY_COUNTER_REL, PROXY_CUT_REL, PROXY_EVERY, PROXY_NO_REL, PROXY_PAYS, PROXY_PROUD, PROXY_TAKE_STAB, PROXY_VOW, PROXY_VOW_REL, proxyBlock, proxyCost, proxyCounter, proxyGold, type ProxyAct } from '../sim';
 import { topicHtml } from './art';
+import { DEAL_FILM } from './dealart';
 import { t } from './i18n';
 import { flag, signed, type WinCtx } from './windows';
 
@@ -16,7 +17,7 @@ export function proxyCard(c: WinCtx): string {
     };
     return `<button data-cmd="${esc(JSON.stringify({ t: 'proxy', act }))}" ${no ? 'disabled' : ''}>${c.icon(ICON[act])}<span>${esc(t(no === 'none' ? 'px_counter_no' : 'px_' + act, n))}<small>${esc(t(no === 'none' ? 'px_none_s' : no ? 'px_gold' : `px_${act}_s`, n))}</small></span></button>`;
   };
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('order_gold')}<b>${esc(t('px_' + x.side, who))}</b><p>${esc(t(`px_${x.side}_t`, { ...who, v: c.fmt(proxyGold(s, x.by, x.side === 'foe' ? x.foe : p)) }))}</p><button class="link" data-a="pick" data-v="${x.by}">${flag(c, x.by)}${esc(c.name(x.by))}</button><div class="aims">${PROXY_ACTS[x.side].map(btn).join('')}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'proxy', act: 'none' }))}">${esc(t('px_' + x.side + '_none'))}</button></div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('order_gold')}<b>${esc(t('px_' + x.side, who))}</b><p>${esc(t(`px_${x.side}_t`, { ...who, v: c.fmt(proxyGold(s, x.by, x.side === 'foe' ? x.foe : p)) }))}</p><button class="link" data-a="pick" data-v="${x.by}">${flag(c, x.by)}${esc(c.name(x.by))}</button><div class="aims"><button data-a="film" data-v="${DEAL_FILM.proxy}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_proxy'))}</small></span></button>${PROXY_ACTS[x.side].map(btn).join('')}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'proxy', act: 'none' }))}">${esc(t('px_' + x.side + '_none'))}</button></div>`;
 }
 export function proxySituation(c: WinCtx): { cls: string; text: string; c: number }[] {
   const x = c.s.proxy;

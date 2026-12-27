@@ -183,6 +183,44 @@ import { BAR_WINS } from '../sim/tricks';
 import { baronNews, traits } from './baron';
 import { FINI_LEARN, finiLesson, finiOpen, finiOrder, finiRound, finiWins } from '../sim/fini';
 import { finiWords } from './fini';
+import { cabalIds, cabalOpen } from '../sim/cabal';
+import { fallOpen } from '../sim/fall';
+import { ferryOpen } from '../sim/ferry';
+import { warbondOpen } from '../sim/warbond';
+import { yokeOpen } from '../sim/yoke';
+import { cabalCard } from './cabal';
+import type { DEAL_FILM, DealShot } from './dealart';
+import { fallCard } from './fall';
+import { ferryCard } from './ferry';
+import { warbondCard } from './warbond';
+import { yokeCard } from './yoke';
+import { enemiesOf } from '../sim/state';
+import { courtOpen } from '../sim/courted';
+import { dryOpen } from '../sim/dry';
+import { feudOpen } from '../sim/feud';
+import { frostOpen } from '../sim/frost';
+import { callOpen } from '../sim/muster';
+import { perilOpen } from '../sim/peril';
+import { proxyOpen } from '../sim/proxy';
+import { wedgeOpen } from '../sim/wedge';
+import { callCard } from './call';
+import { courtCard } from './courted';
+import { dryCard } from './dry';
+import { feudCard } from './feud';
+import { frostCard } from './frost';
+import { perilCard } from './peril';
+import { proxyCard } from './proxy';
+import { wedgeCard } from './wedge';
+import { bubbleOpen } from '../sim/bubble';
+import { captureOpen } from '../sim/capture';
+import { coupAsk } from '../sim/coup';
+import { heartsOpen } from '../sim/hearts';
+import { raceRival } from '../sim/race';
+import { bubbleCard } from './bubble';
+import { captureCard } from './capture';
+import { heartsCard } from './hearts';
+import { coupCard } from './putsch';
+import { raceCard } from './race';
 import { DGN_HATCH, DGN_KINDS, DGN_LOVE, DGN_MEALS, dragonEggGold, dragonFx, dragonLean, dragonMuseumGold, dragonOpen } from '../sim/dragon';
 import { JOUST_BEATS, JOUST_BEST, JOUST_HP, JOUST_MOVES, JOUST_REL, JOUST_STAB, joustGold, joustOpen } from '../sim/joust';
 import type { ArenaShot, DrakeShot } from './drakeden';
@@ -2534,6 +2572,49 @@ export const joustFilm = (o: Studio, _fresh: boolean): Film => reel((function* (
   if (d.joust !== j || !j.end) return; const won = j.end === 'won'; o.run({ t: 'joust', act: 'ok' });
   yield { shot: shot(won ? 'won' : 'lost'), chap, title: t('jst_' + j.end), text: `${t(`jst_${j.end}_t`, who)} ${t(won ? 'jst_won_s' : 'jst_lost_s', { v: o.fmt(j.gold ?? 0), n: JOUST_STAB, r: JOUST_REL })}`, sound: won ? 'triumph' : 'boo' };
 })(), true);
+
+// ---------- Entscheidungskarten mit eigenen Bildern: Meerenge, Kriegsanleihe, zerfallendes Großreich, Abrüstungsvertrag, Verschwörung ----------
+type DealId = keyof typeof DEAL_FILM;
+interface DealNow { on: object | number; card: string; foe?: number; more?: number[]; html: string; who?: Beat['who']; ask: string }
+/** Die offene Karte mit allem, was die Szene braucht, sonst null */
+function dealNow(o: Studio, id: DealId): DealNow | null {
+  const s = o.s(), c = o.win?.(); if (!c) return null;
+  const voice = (v: 'emil' | 'otto' | 'mara'): Beat['who'] => ({ name: v[0].toUpperCase() + v.slice(1), sub: t('fq_' + v), face: castHtml(v, 'big') });
+  if (id === 'ferry') return ferryOpen(s) ? { on: s.ferry!, card: 'ask', foe: s.ferry!.who, html: ferryCard(c), who: guest(o, s.ferry!.who), ask: t('dls_ask_ferry') } : null;
+  if (id === 'warbond') return warbondOpen(s) ? { on: s.warbond!, card: s.warbond!.late ? 'again' : 'ask', html: warbondCard(c), who: voice('emil'), ask: t('dls_ask_warbond') } : null;
+  if (id === 'fall') return fallOpen(s) ? { on: s.fall!, card: 'ask', foe: s.fall!.holder, more: s.fall!.lands.filter((k) => s.countries[k].alive), html: fallCard(c), who: voice('mara'), ask: t('dls_ask_fall') } : null;
+  if (id === 'yoke') return yokeOpen(s) ? { on: s.yoke!, card: s.yoke!.card!, foe: s.yoke!.foe, html: yokeCard(c), who: voice('otto'), ask: t('dls_ask_yoke_' + s.yoke!.card) } : null;
+  const war = enemiesOf(s, s.player)[0];
+  if (id === 'peril') return perilOpen(s) ? { on: s.peril!, card: 'ask', foe: s.peril!.foe, html: perilCard(c), who: voice('otto'), ask: t('dls_ask_peril') } : null;
+  if (id === 'dry') return dryOpen(s) ? { on: s.dry!, card: 'ask', html: dryCard(c), who: voice('emil'), ask: t('dls_ask_dry') } : null;
+  if (id === 'call') return callOpen(s) ? { on: s.call!, card: 'ask', foe: war, html: callCard(c), who: voice('otto'), ask: t('dls_ask_call') } : null;
+  if (id === 'wedge') return wedgeOpen(s) ? { on: s.wedge!, card: 'ask', foe: s.wedge!.foe, more: [s.wedge!.lead], html: wedgeCard(c), who: voice('emil'), ask: t('dls_ask_wedge') } : null;
+  if (id === 'feud') return feudOpen(s) ? { on: s.feud!, card: 'ask', foe: s.feud!.foe, html: feudCard(c), who: voice('emil'), ask: t('dls_ask_feud') } : null;
+  if (id === 'stray') return courtOpen(s) ? { on: s.stray!, card: 'ask', foe: s.stray!.by, html: courtCard(c), who: voice('mara'), ask: t('dls_ask_stray') } : null;
+  if (id === 'proxy') return proxyOpen(s) ? { on: s.proxy!, card: s.proxy!.side, foe: s.proxy!.foe, more: [s.proxy!.by], html: proxyCard(c), who: s.proxy!.side === 'us' ? guest(o, s.proxy!.by) : voice('mara'), ask: t('dls_ask_proxy_' + s.proxy!.side) } : null;
+  if (id === 'race') { const r = raceRival(s); return r >= 0 ? { on: s.countries[s.player].wonder!, card: 'ask', foe: r, html: raceCard(c), who: voice('mara'), ask: t('dls_ask_race') } : null; }
+  if (id === 'hearts') return heartsOpen(s) ? { on: s.hearts!, card: s.hearts!.ask!, foe: s.hearts!.foe, html: heartsCard(c), who: s.hearts!.ask === 'protest' ? guest(o, s.hearts!.foe) : voice('mara'), ask: t('dls_ask_hearts_' + s.hearts!.ask) } : null;
+  if (id === 'bubble') return bubbleOpen(s) ? { on: s.bubble!, card: s.bubble!.parts > 0 ? 'in' : 'ask', html: bubbleCard(c), who: voice('emil'), ask: t(s.bubble!.parts > 0 ? 'dls_ask_bubble_in' : 'dls_ask_bubble') } : null;
+  if (id === 'capture') return captureOpen(s) ? { on: s.capture!, card: 'ask', foe: s.capture!.foe, html: captureCard(c), who: voice('otto'), ask: t('dls_ask_capture') } : null;
+  if (id === 'coup') return coupAsk(s) ? { on: s.coup!, card: 'ask', html: coupCard(c), who: voice('mara'), ask: t('dls_ask_coup') } : null;
+  if (id === 'frost') return frostOpen(s) ? { on: s.frost!, card: 'ask', html: frostCard(c), who: voice('otto'), ask: t('dls_ask_frost') } : null;
+  return cabalOpen(s) ? { on: s.cabal!, card: 'ask', foe: s.cabal!.foe, more: cabalIds(s), html: cabalCard(c), ask: t('dls_ask_cabal') } : null;
+}
+const DEAL_SOUND: Record<string, NonNullable<Beat['sound']>> = { 'warbond:full': 'cheer', 'warbond:half': 'boo', 'warbond:none': 'boo', 'fall:free': 'cheer', 'fall:grab': 'war', 'yoke:tear': 'alarm', 'yoke:stand': 'war', 'yoke:buy': 'cheer', 'yoke:keep': 'peace', 'cabal:join': 'war', 'ferry:wave': 'cheer', 'peril:relief': 'move', 'peril:watch': 'battle', 'dry:home': 'cheer', 'dry:tax': 'boo', 'call:now': 'cheer', 'call:stay': 'peace', 'wedge:blow': 'battle', 'feud:calm': 'peace', 'feud:claim': 'war', 'stray:feast': 'cheer', 'stray:ban': 'boo', 'proxy:arms': 'move', 'frost:rush': 'battle', 'race:push': 'battle', 'hearts:join': 'triumph', 'hearts:buy': 'triumph', 'hearts:waive': 'peace', 'hearts:defy': 'cheer', 'bubble:sell': 'cheer', 'capture:mercy': 'peace', 'coup:medal': 'cheer', 'coup:pay': 'cheer' };
+const dealFilm = (id: DealId) => (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const d = dealNow(o, id); if (!d) return;
+  const s = o.s(), box = new DOMParser().parseFromString(d.html, 'text/html'), chap = t('dls_at_' + id, { date: o.date() }), said = [...box.querySelectorAll('.offer p:not(.hint)')].map((p) => p.textContent!.trim()).filter(Boolean);
+  const base = { own: land(s, s.player), foe: d.foe === undefined ? undefined : land(s, d.foe), more: d.more?.map((c) => land(s, c)) }, shot = (more: Pick2): Beat['shot'] => ({ k: 'question', ...base, ...more });
+  const acts = [...box.querySelectorAll<HTMLButtonElement>('button[data-cmd]')].map((b) => ({ b, cmd: JSON.parse(b.dataset.cmd!) as Command & { act?: string; id?: string } })).map((a) => ({ ...a, act: a.cmd.act ?? a.cmd.id! }));
+  yield { shot: shot({ what: 'one', id: `${id}:${d.card}` }), chap, who: d.who, talk: !!d.who, title: box.querySelector('.offer > b')?.textContent ?? '', text: said[0], sound: 'curtain' };
+  let act = -1;
+  yield { shot: shot({ what: 'cards', id: `${id}:${d.card}`, ids: acts.map((a) => `${id}:${a.act}`) }), chap, grip: true, hold: true, text: [said[1]?.replace(/([^.!?])$/, '$1.'), d.ask].filter(Boolean).join(' '), sound: 'select', picks: acts.map(({ b }, i): Pick => { const small = b.querySelector('small')?.textContent?.trim() ?? '', span = b.querySelector('span') ?? b; return { icon: b.querySelector('svg') ? '' : 'Hourglass', svg: b.querySelector('svg')?.outerHTML, off: b.disabled, label: [...span.childNodes].filter((n) => n.nodeName !== 'SMALL').map((n) => n.textContent).join('').trim(), sub: small, spot: scentSpot(i, acts.length), go: () => { act = i; } }; }) };
+  const now = dealNow(o, id); if (act < 0 || now?.on !== d.on || now.card !== d.card) return;
+  const a = acts[act].cmd, key = `${id}:${acts[act].act}`, news = o.heard ? o.heard(a) : (o.run(a), '');
+  yield { shot: shot({ what: 'one', id: key }), chap, text: t(`dls_${id}_${acts[act].act}`), hint: news ? { face: '', text: news } : undefined, sound: DEAL_SOUND[key] ?? 'notify' };
+})(), true);
+type Pick2 = { what: DealShot['what']; id: string; ids?: readonly string[] };
+export const [ferryFilm, warbondFilm, fallFilm, yokeFilm, cabalFilm, perilFilm, dryFilm, musterFilm, wedgeFilm, feudFilm, strayFilm, proxyFilm, frostFilm, wonderRaceFilm, heartsFilm, bubbleFilm, captureFilm, grumbleFilm] = (['ferry', 'warbond', 'fall', 'yoke', 'cabal', 'peril', 'dry', 'call', 'wedge', 'feud', 'stray', 'proxy', 'frost', 'race', 'hearts', 'bubble', 'capture', 'coup'] as const).map(dealFilm);
 
 // ---------- Weltspiele: die Wettkämpfe selbst spielen ----------
 const tenth = (v: number): string => v.toLocaleString(lang() === 'en' ? 'en-US' : 'de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
