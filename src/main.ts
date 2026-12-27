@@ -1623,6 +1623,13 @@ function saveError(e: unknown): string {
   return e instanceof SaveError ? t('err_' + e.code) : t('err_corrupt');
 }
 
+/** Warum das Speichern scheitert: meist ist der Platz voll, den der Browser dem Spiel gibt. */
+function writeError(e: unknown): string {
+  console.error(e);
+  return t((e as { name?: string } | null)?.name === 'QuotaExceededError' ? 'err_full' : 'err_write');
+}
+let autoFailed = false; // Scheitert das automatische Speichern, erfährt man es einmal, nicht alle 30 Tage
+
 async function afterSave() {
   if (!persistAsked) { persistAsked = true; void requestPersistence(); }
   await refreshSaves();
@@ -1633,7 +1640,10 @@ async function doAutosave() {
   saving = true;
   lastAutosave = s.day;
   lastAutosaveAt = performance.now();
-  try { await autosave(store, s, undefined, settle); await afterSave(); } catch (e) { console.error(e); } finally { saving = false; }
+  try { await autosave(store, s, undefined, settle); autoFailed = false; await afterSave(); } catch (e) {
+    const why = writeError(e);
+    if (!autoFailed && !leaving) { autoFailed = true; win = ''; rankOpen = soundOpen = false; savesOpen = true; saveMsg = `${t('autoSaveFailed')} ${why}`; renderSound(); render(); }
+  } finally { saving = false; }
 }
 
 // Laufendes Spiel automatisch sichern, dann die neue Version laden.
@@ -1643,27 +1653,29 @@ async function applyUpdate() {
   render();
   if (started && !gameOver) {
     try { await autosave(store, s, undefined, settle); } catch (e) {
-      updating = false; savesOpen = true; saveMsg = `${t('updateSaveFailed')} ${saveError(e)}`; render(); return;
+      updating = false; savesOpen = true; saveMsg = `${t('updateSaveFailed')} ${writeError(e)}`; render(); return;
     }
   }
   await goToUpdate();
 }
 
-/** Zurück zum Startbildschirm: erst sichern, dann neu laden. Dort steht die Partie ganz oben unter „Fortsetzen“. */
+/** Zurück zum Startbildschirm (pick: gleich in die Länderwahl für ein neues Spiel): erst sichern, dann neu laden. Dort steht die Partie ganz oben unter „Fortsetzen“. */
 let leaving = false;
-async function goTitle(): Promise<void> {
+async function goTitle(pick = false): Promise<void> {
   if (leaving) return;
   leaving = true;
+  renderSound(); render(); // der Knopf zeigt, dass gespeichert wird
   if (started && !gameOver) {
     if (speed) setSpeed(0);
     for (let i = 0; saving && i < 100; i++) await new Promise((ok) => setTimeout(ok, 50)); // eine laufende Sicherung erst zu Ende bringen
     try { await autosave(store, s, undefined, settle); } catch (e) {
-      leaving = soundOpen = false; savesOpen = true; saveMsg = `${t('menuSaveFailed')} ${saveError(e)}`; renderSound(); render(); return;
+      leaving = soundOpen = false; savesOpen = true; saveMsg = `${t('menuSaveFailed')} ${writeError(e)}`; renderSound(); render(); return;
     }
   }
+  if (pick) try { sessionStorage.setItem('meridian.pick', '1'); } catch { /* egal */ }
   location.reload();
 }
-const menuButton = (): string => `<button data-a="menu" title="${esc(t('toMenuHint'))}">${icon('House')}${esc(t('toMenu'))}</button>`;
+const menuButton = (): string => `<button data-a="menu" ${leaving ? 'disabled' : ''} title="${esc(t('toMenuHint'))}">${icon('House')}${esc(t(leaving ? 'savingNow' : 'toMenu'))}</button>`;
 
 async function saveNow() {
   settle();
@@ -1672,7 +1684,7 @@ async function saveNow() {
   try {
     await saveToSlot(store, `slot-${Date.now().toString(36)}`, s, who);
     saveMsg = t('saved');
-  } catch (e) { saveMsg = saveError(e); }
+  } catch (e) { saveMsg = `${t('saveFailed')} ${writeError(e)}`; }
   await afterSave();
 }
 
@@ -2020,7 +2032,7 @@ function act(a: string, v: number) {
     case 'newGame':
       // Zweiter Klick bestätigt; vorher wird automatisch gespeichert, damit nichts verloren geht
       if (!pendingNew && !(resultOpen && !savesOpen)) { pendingNew = true; break; } // nach dem Ende einer Partie braucht es keine Rückfrage
-      void doAutosave().finally(() => { try { sessionStorage.setItem('meridian.pick', '1'); } catch { /* egal */ } location.reload(); });
+      void goTitle(true);
       return;
     case 'menu': void goTitle(); return;
     case 'sideMin': if (view.selectedCountry >= 0) { view.selectedCountry = -1; view.invalidate(); } else { const k = selected.size ? 'army' : 'sit'; sideMin[k] = !sideMin[k]; } break;
@@ -2606,7 +2618,7 @@ function savesPanel(): string {
   return `<div class="saves" role="dialog" aria-label="${esc(t('saves'))}">
     <h2>${headArt('safe')}${icon('Save')}${esc(t('saves'))}<span class="grow"></span><button data-a="saves" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
     <div class="row acts">${started ? `<button data-a="save" aria-pressed="true">${icon('Save')}${esc(t('saveNow'))}</button>` : ''}<button data-a="import">${icon('Upload')}${esc(t('import'))}</button>${started ? `${menuButton()}<button data-a="newGame" ${pendingNew ? 'class="war"' : ''}>${icon('RefreshCw')}${esc(t(pendingNew ? 'newGameConfirm' : 'newGame'))}</button>` : ''}${started && s.player >= 0 && !s.result && !gameOver ? `<button data-a="resign" ${pendingResign ? 'class="war"' : ''}>${icon('Flag')}${esc(t(pendingResign ? 'resignConfirm' : 'resign'))}</button>` : ''}</div>
-    ${saveMsg ? `<p class="msg">${esc(saveMsg)}</p>` : ''}
+    ${saveMsg ? `<p class="msg${[t('saved'), t('imported'), t('savingNow')].includes(saveMsg) ? '' : ' bad'}" role="status">${esc(saveMsg)}</p>` : ''}
     ${items.length ? `<ul>${items.join('')}</ul>` : `<p class="hint">${esc(t('noSaves'))}</p>`}
     <p class="hint">${esc(t('backupHint'))}</p>
     <p class="hint">${esc(buildLabel())}</p></div>`;
