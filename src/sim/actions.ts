@@ -127,6 +127,7 @@ import { playTrick } from './tricks';
 import { meetJudge } from './judge';
 import { meetBaron } from './baron';
 import { meetClock } from './clock';
+import { tinker } from './tinker';
 import { noteLuck, pickLuck } from './luck';
 import { meetCabal } from './cabal';
 import { meetPinch } from './pinch';
@@ -455,6 +456,7 @@ export type Command =
   | { t: 'trick'; id: TrickId }
   | { t: 'judge'; act: JudgeAct; at?: number }
   | { t: 'baron'; act: BaronAct; at?: number }
+  | { t: 'tinker'; a: string; b: string }
   | { t: 'clock'; act: 'yes' | 'no' | 'ok' }
   | { t: 'luck'; id: LuckId }
   | { t: 'cabal'; act: CabalAct }
@@ -741,6 +743,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'sue': return who === s.player && sue(s, cmd.target, cmd.kind);
     case 'cabal': return who === s.player && meetCabal(s, cmd.act);
     case 'luck': return who === s.player && pickLuck(s, cmd.id);
+    case 'tinker': return who === s.player && tinker(s, cmd.a, cmd.b);
     case 'clock': return who === s.player && meetClock(s, cmd.act);
     case 'baron': return who === s.player && meetBaron(s, cmd.act, cmd.at);
     case 'judge': return who === s.player && meetJudge(s, cmd.act, cmd.at);

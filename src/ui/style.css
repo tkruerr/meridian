@@ -1313,6 +1313,19 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 /* Baron Bluff (ui/baron.ts) */
 .baron .hand { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
 .baron > .topic { margin-top: 10px; }
+/* Professor Knalls Tüfteltisch (ui/tinker.ts) */
+.tnkbox .whois { display: flex; align-items: center; gap: 12px; }
+.tnkbox .whois b { flex: 1; margin: 0; font: 400 20px/1.2 var(--display); }
+.tnkideas { display: flex; gap: 3px; } .tnkideas i { opacity: .25; } .tnkideas i.on { opacity: 1; color: var(--gold, #f0b83a); }
+.tnkgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 7px; margin: 8px 0 14px; }
+.tnk { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; min-width: 0; text-align: center; white-space: normal; }
+.tnk img { width: 56px; height: 56px; } .tnk b { margin: 0; font-size: 12.5px; line-height: 1.2; font-weight: 500; }
+.tnk.sel { border-color: var(--gold, #f0b83a); background: rgba(240,184,58,.18); } .tnk.old { opacity: .35; }
+.tnkout { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 10px 0; padding: 10px 12px; border-left: 3px solid #8b97a8; background: rgba(140,155,175,.1); }
+.tnkout.yes { border-color: var(--gold, #f0b83a); background: rgba(240,184,58,.12); }
+.tnkout span { display: flex; align-items: center; gap: 5px; } .tnkout img { width: 42px; height: 42px; } .tnkout.yes img:last-child { width: 60px; height: 60px; } .tnkout i, .tnkout em { font-style: normal; opacity: .7; } .tnkout em { font-size: 28px; }
+.tnkout p { flex: 1 1 200px; margin: 0; } .tnkout p b { display: block; margin: 0 0 2px; }
+.tnkrid { margin: 4px 0 12px; padding-left: 20px; } .tnkrid li { margin: 3px 0; }
 /* Die Zeitmaschine (ui/clock.ts) */
 .clockbox { margin: 12px 0; padding: 10px 12px; border: 1px solid rgba(240,184,58,.28); background: rgba(20,16,44,.45); }
 .clockbox .whois { display: flex; align-items: center; gap: 10px; }
