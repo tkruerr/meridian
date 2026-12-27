@@ -7,6 +7,8 @@ import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
 import { campaignFilm, chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, cabinetRow, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { HECKLE_IDS, SLIP_ACTS, SPEECH_TONES } from '../src/sim';
+import { SPEECH_ART } from '../src/ui/speechart';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { sagaLines } from '../src/ui/saga';
@@ -321,4 +323,9 @@ it('Kabinett: je Antwort ein anderes Bild an der Wand, und die gewählte Szene i
   const out = play(cabinetFilm(o, true), () => 1), ask = out.find((b) => b.picks)!, shot = ask.shot as { cards?: string[]; shut?: boolean[] };
   expect(new Set(shot.cards).size).toBe(ask.picks!.length); expect(ask.picks!.every((p) => p.spot)).toBe(true);
   expect(shot.shut).toEqual(ask.picks!.map((p) => !!p.off)); expect((out.at(-1)!.shot as { id?: string }).id).toBe(shot.cards![1]);
+});
+
+it('Rede: für jeden Ton und jede Reaktion auf einen Zwischenfall gibt es ein Bild', () => {
+  const want = [...SPEECH_TONES, 'quiet', ...HECKLE_IDS.flatMap((h) => SLIP_ACTS.map((a) => `${h}_${a}`))].map((x) => 'speech:' + x);
+  expect(Object.keys(SPEECH_ART).filter((k) => k.startsWith('speech:')).sort()).toEqual(want.sort());
 });
