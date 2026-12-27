@@ -13,6 +13,7 @@ import { SILENCE, type Scene } from './ambience';
 export type Sfx =
   | 'click' | 'select' | 'move' | 'recruit' | 'war' | 'battle' | 'peace'
   | 'triumph' | 'alarm' | 'notify' | 'loss' | 'deny'
+  | 'build' | 'coins' | 'study' | 'march' | 'engine' | 'horn' // Befehle (cues.ts)
   | 'jet' | 'flash' | 'ring' | 'cheer' | 'boo' | 'curtain' | 'voice' // Zwischensequenzen (cinema.ts)
   | 'note0' | 'note1' | 'note2' | 'note3'; // Pauke, Tuba, Geige, Trompete (band.ts)
 export type Mood = 'peace' | 'war';
@@ -48,6 +49,7 @@ export function parseSettings(raw: string | null): AudioSettings {
 export const SFX_GAP: Record<Sfx, number> = {
   click: 40, select: 60, move: 120, recruit: 200, war: 600, battle: 700, peace: 600,
   triumph: 800, alarm: 800, notify: 500, loss: 500, deny: 300,
+  build: 250, coins: 250, study: 250, march: 500, engine: 700, horn: 900,
   jet: 2000, flash: 150, ring: 700, cheer: 600, boo: 600, curtain: 400, voice: 60, note0: 90, note1: 90, note2: 90, note3: 90,
 };
 
@@ -229,6 +231,12 @@ class AudioEngine {
       case 'click': this.tone(1500, t, 0.045, 0.08, 'sine', this.sfx, 900); break;
       case 'select': this.tone(n(76), t, 0.08, 0.09, 'triangle'); this.tone(n(83), t + 0.05, 0.1, 0.08, 'triangle'); break;
       case 'move': this.hiss(t, 0.18, 0.12, 'bandpass', 700, 1.5); this.tone(n(64), t, 0.12, 0.05, 'triangle', this.sfx, n(67)); break;
+      case 'build': for (const [d, v] of [[0, 1], [0.17, 0.75], [0.34, 1]]) { this.hiss(t + d, 0.05, 0.16 * v, 'bandpass', 2100, 1.2); this.tone(620, t + d, 0.09, 0.07 * v, 'triangle', this.sfx, 380, 0.002, 0.2); } break;
+      case 'coins': for (const [d, m] of [[0, 96], [0.06, 100], [0.14, 103]]) this.tone(n(m), t + d, 0.22, 0.04, 'triangle', this.sfx, 0, 0.002, 0.25); break;
+      case 'study': this.hiss(t, 0.16, 0.07, 'highpass', 2600, 0.6); this.tone(n(79), t + 0.1, 0.3, 0.05, 'sine', this.sfx, 0, 0.01, 0.4); break;
+      case 'march': for (let i = 0; i < 4; i++) { this.hiss(t + i * 0.16, 0.07, i % 2 ? 0.11 : 0.15, 'lowpass', 620, 0.8); this.tone(i % 2 ? 105 : 120, t + i * 0.16, 0.08, 0.12, 'sine', this.sfx, 70, 0.003); } break;
+      case 'engine': { const lp = this.lowpass(850, t, 1); this.tone(44, t, 1, 0.13, 'sawtooth', lp, 68, 0.15); this.tone(66.5, t, 1, 0.07, 'square', lp, 101, 0.15); this.hiss(t, 0.8, 0.07, 'bandpass', 240, 1); break; }
+      case 'horn': for (const m of [41, 48]) this.tone(n(m), t, 1.1, 0.09, 'sawtooth', this.lowpass(900, t, 1.2), 0, 0.12, 0.5); break;
       case 'recruit': for (let i = 0; i < 3; i++) this.drum(t + i * 0.11, i === 2 ? 0.45 : 0.25, 140); break;
       case 'war':
         this.drum(t, 0.7, 70);
