@@ -2131,7 +2131,7 @@ function focusCountry(c: number) {
   let off = st.labelX - (cap % s.W + 0.5);
   if (off > s.W / 2) off -= s.W; else if (off < -s.W / 2) off += s.W;
   const reach = (vp.screenWidth * 0.16) / scale / CELL, dx = tall ? 0 : Math.max(-reach, Math.min(reach, off * 0.5));
-  const side = phone || innerHeight <= 500 ? 0 : (120 * uiz) / scale; // rechts liegt die breite Seitenleiste, links nur die schmale Leiste: Mitte des freien Teils
+  const side = phone ? 0 : (innerHeight <= 500 ? vp.screenWidth * 0.15 : 120 * uiz) / scale; // rechts liegt die breite Seitenleiste, links nur die schmale Leiste: Mitte des freien Teils
   view.viewport.animate({ position: { x: (cap % s.W + 0.5 + dx) * CELL + side, y: (Math.floor(cap / s.W) + 0.5) * CELL + dy }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
