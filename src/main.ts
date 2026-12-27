@@ -681,7 +681,8 @@ async function boot() {
     at: (cell) => {
       if (!started || titleOpen || introOpen) return null;
       const q = view.viewport.toScreen((cell % s.W + 0.5) * CELL, (Math.floor(cell / s.W) + 0.5) * CELL);
-      return q.x < -40 || q.y < -40 || q.x > innerWidth + 40 || q.y > innerHeight + 40 ? null : { x: q.x, y: q.y, k: Math.max(0.78, Math.min(1.15, 0.35 + view.viewport.scale.x * 0.55)) };
+      const k = Math.max(0.78, Math.min(1.15, 0.35 + view.viewport.scale.x * 0.55));
+      return q.x < -40 || q.y < -40 || q.x > innerWidth + 40 || q.y > innerHeight + 40 ? null : { x: q.x, y: view.aboveName(q.x, q.y, 50 * k), k };
     },
     take: () => { settle(); const ok = applyCommand(s, s.player, { t: 'find' }); if (ok) { audio.play('cheer'); render(); } return ok; },
   }, ui);

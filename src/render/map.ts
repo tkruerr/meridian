@@ -9,7 +9,7 @@ import { FAUNA_ZOOM, faunaLayer, type FaunaKind } from './fauna';
 import { FLORA_ZOOM, floraLayer } from './flora';
 import { Application, Container, Graphics, RenderTexture, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { alienHere, brokerLand, NONE, alliesOf, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind } from '../sim';
+import { alienHere, brokerLand, NONE, alliesOf, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind, atWar } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { brandHtml } from '../ui/brand';
@@ -1272,6 +1272,17 @@ export class MapView {
     }
   }
 
+  /** Bildschirmhöhe, auf der ein Bild von `size` Punkten mit dem Fuß bei x, y über einem Ländernamen steht statt darauf. */
+  aboveName(x: number, y: number, size: number): number {
+    const k = this.viewport.scale.x;
+    for (const tx of this.labelPool) {
+      if (!tx.visible || !tx.renderable) continue;
+      const q = this.viewport.toScreen(tx.x, tx.y), h = tx.height * 0.36 * k;
+      if (Math.abs(q.x - x) < tx.width * 0.5 * k + size * 0.4 && y > q.y - h && y - size < q.y + h) return q.y - h - 4;
+    }
+    return y;
+  }
+
   /** Armeen beim nächsten Bild neu zeichnen (z. B. nach einem Befehl im Pausenmodus). */
   invalidateArmies(): void {
     this.armyKey = '';
@@ -1658,6 +1669,8 @@ const GLYPH = 0.8; // Breite eines Großbuchstabens samt Abstand, im Verhältnis
 function labelSpot(s: GameState, c: number, x: number, y: number, width: number, len: number, towns: readonly number[], fit: (room: number) => number): [number, number, number] {
   const { W, H } = s, reach = Math.max(4, Math.ceil(width * 0.6)), cap = s.countries[c].capital;
   const own = (xx: number, yy: number) => yy >= 0 && yy < H && s.owner[yy * W + ((xx % W) + W) % W] === c;
+  // Im Krieg besetztes Land zählt wenig: Der Name bleibt daheim, solange dort Platz ist
+  const held = (xx: number, yy: number) => { const k = s.core[yy * W + ((xx % W) + W) % W]; return k !== c && k >= 0 && k < s.countries.length && s.countries[k].alive && atWar(s, c, k); };
   const cx = Math.floor(x), cy = Math.floor(y);
   let best: [number, number, number] = [x, y, fit(width)], bestV = 0;
   const hop = reach > 24 ? 2 : 1; // in großen Ländern genügt jede zweite Zeile
@@ -1678,8 +1691,8 @@ function labelSpot(s: GameState, c: number, x: number, y: number, width: number,
         for (let k = -steps; k <= steps; k++) {
           const at = mid + (steps && (slack * k) / steps), near = 1 - 0.6 * Math.min(1, Math.hypot(yy + 0.5 - y, (at - x) * 0.8) / reach);
           if (long * near < bestV) continue;
-          let on = 0;
-          for (let q = 0; q < 8; q++) { const xx = Math.floor(at + (q / 7 - 0.5) * long); on += Number(own(xx, yy - lift)) + Number(own(xx, yy)) + Number(own(xx, yy + lift)); }
+          let on = 0, taken = 0;
+          for (let q = 0; q < 8; q++) { const xx = Math.floor(at + (q / 7 - 0.5) * long); on += Number(own(xx, yy - lift)) + Number(own(xx, yy)) + Number(own(xx, yy + lift)); taken += Number(held(xx, yy)); }
           let hid = 0;
           for (const q of towns) {
             const dy = ((q / W) | 0) - yy, big = q === cap;
@@ -1687,8 +1700,8 @@ function labelSpot(s: GameState, c: number, x: number, y: number, width: number,
             const dx = Math.abs(((((q % W) + 0.5 - at + W * 1.5) % W) + W) % W - W / 2), half = big ? 4 : 3;
             hid += Math.max(0, Math.min(half * 2, long / 2 + half - dx)) * (big ? 2.5 : 1);
           }
-          if (!hid) free = true;
-          const v = (long * part * near * (on / 24) ** 2) / (1 + hid / (12 * Math.max(1, tall / 2.5))); // große Schrift verträgt eine Stadt eher
+          if (!hid && !taken) free = true;
+          const v = Math.max(0.06, (1 - taken / 8) ** 2) * (long * part * near * (on / 24) ** 2) / (1 + hid / (12 * Math.max(1, tall / 2.5))); // große Schrift verträgt eine Stadt eher
           if (v > bestV) { bestV = v; best = [at, yy + 0.5, size]; }
         }
         if (free) break;
