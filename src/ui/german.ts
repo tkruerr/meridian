@@ -11,19 +11,19 @@ export const ARTICLE_NAMES = new Map<string, Gender>((Object.keys(NAMES) as Gend
 
 const GEN = { f: 'der', m: 'des', p: 'der' }, DAT = { f: 'der', m: 'dem', p: 'den' }, ACC = { f: 'die', m: 'den', p: 'die' };
 const JOIN: Record<string, string> = { 'in dem': 'im', 'von dem': 'vom', 'zu dem': 'zum', 'zu der': 'zur', 'bei dem': 'beim' };
-const DATIVE = new Set(['zwischen', 'von', 'aus', 'mit', 'in', 'zu', 'bei', 'gegenüber']);
+const DATIVE = new Set(['zwischen', 'vor', 'von', 'aus', 'mit', 'in', 'zu', 'bei', 'gegenüber']);
 // Nach diesen Wörtern heißt es „der Schweiz“, sonst „von der Schweiz“
 const OWNED = 'Armee|Armeen|Baustelle|Befreiung|Einladung|Felder|Flotte|Gebiet|Geleitzug|Grenzland|Hauptstadt|Heer|Hände|Kredit|Krieg|Regierung|Schiffe|Seite|Ultimatum|Unabhängigkeit|Vasall|Vormacht';
 const NAME = [...ARTICLE_NAMES.keys()].map((n) => n.replace('.', '\\.')).join('|');
 const TAGS = '((?:<[^>]+>)*)', END = '(?![\\p{L}-])';
 const OWNER = new RegExp(`(?<=(?<!\\p{L})(?:${OWNED}) )von ${TAGS}(${NAME})${END}`, 'gu');
-const AFTER = new RegExp(`(?<![\\p{L}-])(zwischen|von|aus|mit|in|zu|bei|gegenüber|nach|gegen|für|durch|um|auf|an|ohne|über) ${TAGS}(${NAME})${END}`, 'giu');
+const AFTER = new RegExp(`(?<![\\p{L}-])(zwischen|vor|von|aus|mit|in|zu|bei|gegenüber|nach|gegen|für|durch|um|auf|an|ohne|über) ${TAGS}(${NAME})${END}`, 'giu');
 // „Du hast Slowakei den Krieg erklärt“ → „Du hast der Slowakei den Krieg erklärt“
 const TO = new RegExp(`(?<=(?<!\\p{L})(?:erklärt|erklären|hast|hat|haben) )${TAGS}(${NAME})(?=(?:<[^>]+>)* den Krieg(?!\\p{L}))`, 'gu');
 // Verben mit drittem Fall: „Du hilfst Schweiz“ → „Du hilfst der Schweiz“; mit viertem Fall: „trifft Iran“ → „trifft den Iran“
-const GIVE = new RegExp(`(?<=(?<!\\p{L})(?:hilfst|hilft|zahlst|zahlt|schickst|schickt|erlässt|traut|verweigert|gehört|ergibt sich) )${TAGS}(${NAME})${END}`, 'gu');
-const HIT = new RegExp(`(?<=(?<!\\p{L})(?:trifft|erreicht|beliefert|mahnst|baust|sieht|Das kann) )${TAGS}(${NAME})${END}`, 'gu');
-const FIRST = new RegExp(`(^|[.!?:] )${TAGS}(${NAME})(?=(?:<[^>]+>)* \\p{Ll})`, 'gu');
+const GIVE = new RegExp(`(?<=(?<!\\p{L})(?:hilfst|hilft|zahlst|zahlt|schickst|schickt|erlässt|traut|verweigert|gehört|gehört jetzt|ergibt sich) )${TAGS}(${NAME})${END}`, 'gu');
+const HIT = new RegExp(`(?<=(?<!\\p{L})(?:trifft|erreicht|beliefert|mahnst|baust|sieht|Das kann|Besiege|Lade|bringen wir) )${TAGS}(${NAME})${END}`, 'gu');
+const FIRST = new RegExp(`(^|[.!?:] |(?<!\\p{L})(?:Auch|Nur) )${TAGS}(${NAME})(?=(?:<[^>]+>)* \\p{Ll})`, 'gu');
 // Mehrzahl am Satzanfang: Aus „USA hat dir den Krieg erklärt“ wird „Die USA haben dir den Krieg erklärt“.
 const IRREGULAR: Record<string, string> = {
   ist: 'sind', war: 'waren', hat: 'haben', hatte: 'hatten', wollte: 'wollten', konnte: 'konnten', sollte: 'sollten', musste: 'mussten', wird: 'werden', wurde: 'wurden', würde: 'würden', kann: 'können', will: 'wollen', muss: 'müssen', darf: 'dürfen', soll: 'sollen', mag: 'mögen', möchte: 'möchten', weiß: 'wissen', braucht: 'brauchen',
@@ -37,7 +37,9 @@ export function pluralVerb(v: string): string {
   if (/[td]et$|[fg]net$/.test(v)) return v.slice(0, -1) + 'n';
   return v.slice(0, -1) + (/(?:el|er)t$/.test(v) ? 'n' : 'en');
 }
-const MANY = new RegExp(`(^|[.!?:] )${TAGS}(${NAME})((?:<[^>]+>)*) (\\p{Ll}+)(?!\\p{L})(.*?)(?=[.!?](?: |$)|$)`, 'gu');
+/** Nach „Auch“ und „Nur“ schreibt man den Artikel klein */
+const head = (start: string, a: string): string => (/^(?:Auch|Nur) $/.test(start) ? a.toLowerCase() : a);
+const MANY = new RegExp(`(^|[.!?:] |(?<!\\p{L})(?:Auch|Nur) )${TAGS}(${NAME})((?:<[^>]+>)*) (\\p{Ll}+)(?!\\p{L})(.*?)(?=[.!?](?: |$)|$)`, 'gu');
 function many(all: string, start: string, tags: string, n: string, close: string, verb: string, rest: string): string {
   const v = ARTICLE_NAMES.get(n) === 'p' ? pluralVerb(verb) : '';
   if (!v) return all;
@@ -46,7 +48,7 @@ function many(all: string, start: string, tags: string, n: string, close: string
     .replace(/(, | und )(\p{Ll}+)(?!\p{L})/gu, (x, a: string, w: string) => { const q = pluralVerb(w); return q ? a + q : x; })
     .replace(/: Es (\p{Ll}+)(?!\p{L})/gu, (x, w: string) => { const q = pluralVerb(w); return q ? `: Sie ${q}` : x; })
     .replace(/(?<!\p{L})sein(e[mnrs]?(?!\p{L})|(?= \p{Lu}))/gu, 'ihr$1');
-  return `${start}${tags}Die ${n}${close} ${v}${tail}`;
+  return `${start}${tags}${head(start, 'Die')} ${n}${close} ${v}${tail}`;
 }
 
 // Zwei Länder tun etwas: „Algerien und Schweiz schließen“ → „Algerien und die Schweiz schließen“, „zwischen Polen und Iran“ → „zwischen Polen und dem Iran“
@@ -73,6 +75,6 @@ export function withArticles(text: string): string {
     .replace(TO, (_, tags: string, n: string) => `${DAT[ARTICLE_NAMES.get(n)!]} ${tags}${n}${n === 'Niederlande' ? 'n' : ''}`)
     .replace(GIVE, (_, tags: string, n: string) => `${DAT[ARTICLE_NAMES.get(n)!]} ${tags}${n}${n === 'Niederlande' ? 'n' : ''}`)
     .replace(HIT, (_, tags: string, n: string) => `${ACC[ARTICLE_NAMES.get(n)!]} ${tags}${n}`)
-    .replace(FIRST, (all, start: string, tags: string, n: string) => { const g = ARTICLE_NAMES.get(n)!; return g === 'p' ? all : `${start}${tags}${g === 'f' ? 'Die' : 'Der'} ${n}`; })
+    .replace(FIRST, (all, start: string, tags: string, n: string) => { const g = ARTICLE_NAMES.get(n)!; return g === 'p' ? all : `${start}${tags}${head(start, g === 'f' ? 'Die' : 'Der')} ${n}`; })
     .replace(MANY, many);
 }

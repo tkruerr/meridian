@@ -2,7 +2,7 @@
 // voran und treffen schlecht, Schiffe gehen verloren, und Städte brauchen danach Geld. Quaki, der Wetterfrosch, sagt den Weg voraus und liegt meistens richtig.
 // Zieht der Sturm auf eigene Städte zu, wählt der Spieler: Sandsäcke, Windräder oder abwarten. Danach kann er anderen helfen. Ohne Zufallsstrom.
 
-import { harborCell } from './cities';
+import { seaPort } from './cities';
 import { bump } from './counters';
 import { addRelation, alliesOf, relation } from './diplomacy';
 import { cellDistance } from './grid';
@@ -48,7 +48,7 @@ function track(s: GameState, x: number, y: number, a: number, bend: number, n: n
 }
 /** Wohin er zieht: meistens in die Gegend des Spielers, sonst irgendwohin, wo Menschen am Meer wohnen */
 function brew(s: GameState): boolean {
-  const r = s.storm!, near = here(s) && odd(s, 2) < 0.7, cap = near ? s.countries[s.player].capital : 0, coast = s.cities!.map((_, i) => i).filter((i) => harborCell(s, i) >= 0 && s.countries[s.owner[s.cities![i].cell]] && (!near || cellDistance(s.cities![i].cell, cap, s.W) <= 30));
+  const r = s.storm!, near = here(s) && odd(s, 2) < 0.7, cap = near ? s.countries[s.player].capital : 0, coast = s.cities!.map((_, i) => i).filter((i) => seaPort(s, i) >= 0 && s.countries[s.owner[s.cities![i].cell]] && (!near || cellDistance(s.cities![i].cell, cap, s.W) <= 30));
   if (!coast.length) return false;
   const own = coast.filter((i) => s.owner[s.cities![i].cell] === s.player), pool = near && own.length && odd(s, 3) < 0.6 ? own : coast, goal = s.cities![pool[Math.floor(odd(s, 4) * pool.length)]].cell, gx = (goal % s.W) + 0.5, gy = Math.floor(goal / s.W) + 0.5;
   for (let k = 0; k < 24; k++) {
