@@ -11,19 +11,19 @@ import { box, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
 type Look = NonNullable<Parameters<typeof folk>[5]>;
-const F = (c: Ctx, x: number, i: number, o: Look = {}, k = 0.66, y = 114): void => folk(c, x, y, k, i, o);
-const army = { coat: '#5c7a4c', hat: '#4a6440' }, foes = (s: Parameters<Draw>[2]): Look => ({ coat: css(s.foe, '#8c5a5a'), hat: '#5c4048' });
-const night = (c: Ctx, t: number, ground = '#343a5c'): void => { box(c, '#262e58', -20, -20, 320, 260, 0); for (let i = 0; i < 26; i++) oval(c, `rgba(255,255,230,${0.5 + 0.4 * Math.sin(t * 2 + i)})`, (i * 47) % 280, (i * 29) % 70, 1.1, 1.1); box(c, ground, -20, 98, 320, 160, 0); };
-const desk = (c: Ctx, x: number, w: number, y = 92): void => { box(c, '#8a5a38', x, y, w, 7, 2); box(c, '#6c4428', x + 5, y + 7, w - 10, 40, 1); };
-const sign = (c: Ctx, x: number, y: number, f: string, draw: () => void): void => { line(c, '#8a5438', 2.4, x, y + 26, x, y); box(c, f, x - 14, y - 10, 28, 18, 2); c.save(); c.translate(x, y - 1); draw(); c.restore(); };
-const water = (c: Ctx, t: number, y: number): void => { box(c, '#4c9ccc', -20, y, 320, 200, 0); for (let i = 0; i < 12; i++) line(c, 'rgba(255,255,255,.45)', 1.6, 40 + i * 18 + 4 * Math.sin(t + i), y + 8 + (i % 3) * 12, 50 + i * 18 + 4 * Math.sin(t + i), y + 8 + (i % 3) * 12); };
-const bars = (c: Ctx, x: number, y: number, w: number, h: number): void => { for (let i = 0; i <= w / 11; i++) line(c, '#a8b0bc', 3, x + i * 11, y, x + i * 11, y + h); };
+export const F = (c: Ctx, x: number, i: number, o: Look = {}, k = 0.66, y = 114): void => folk(c, x, y, k, i, o);
+export const army = { coat: '#5c7a4c', hat: '#4a6440' }, foes = (s: Parameters<Draw>[2]): Look => ({ coat: css(s.foe, '#8c5a5a'), hat: '#5c4048' });
+export const night = (c: Ctx, t: number, ground = '#343a5c'): void => { box(c, '#262e58', -20, -20, 320, 260, 0); for (let i = 0; i < 26; i++) oval(c, `rgba(255,255,230,${0.5 + 0.4 * Math.sin(t * 2 + i)})`, (i * 47) % 280, (i * 29) % 70, 1.1, 1.1); box(c, ground, -20, 98, 320, 160, 0); };
+export const desk = (c: Ctx, x: number, w: number, y = 92): void => { box(c, '#8a5a38', x, y, w, 7, 2); box(c, '#6c4428', x + 5, y + 7, w - 10, 40, 1); };
+export const sign = (c: Ctx, x: number, y: number, f: string, draw: () => void): void => { line(c, '#8a5438', 2.4, x, y + 26, x, y); box(c, f, x - 14, y - 10, 28, 18, 2); c.save(); c.translate(x, y - 1); draw(); c.restore(); };
+export const water = (c: Ctx, t: number, y: number): void => { box(c, '#4c9ccc', -20, y, 320, 200, 0); for (let i = 0; i < 12; i++) line(c, 'rgba(255,255,255,.45)', 1.6, 40 + i * 18 + 4 * Math.sin(t + i), y + 8 + (i % 3) * 12, 50 + i * 18 + 4 * Math.sin(t + i), y + 8 + (i % 3) * 12); };
+export const bars = (c: Ctx, x: number, y: number, w: number, h: number): void => { for (let i = 0; i <= w / 11; i++) line(c, '#a8b0bc', 3, x + i * 11, y, x + i * 11, y + h); };
 const plant = (c: Ctx, x: number, y: number, t: number, f = '#5c6478', puff = 'rgba(255,255,255,.55)'): void => { box(c, f, x, y - 30, 62, 30, 0); for (let i = 0; i < 3; i++) poly(c, f, x + i * 21, y - 30, x + i * 21, y - 42, x + 21 + i * 21, y - 30); for (let i = 0; i < 4; i++) box(c, '#ffd86a', x + 6 + i * 14, y - 21, 8, 9, 1); for (const d of [8, 24]) { box(c, '#a85c4c', x + d, y - 66, 9, 34, 1); smoke(c, x + d + 4, y - 68, t + d, puff); } };
-const letter = (c: Ctx, x: number, y: number, a: number, k = 1): void => { c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); box(c, '#fffaf0', -9, -6, 18, 12, 1); line(c, '#c8b890', 1.2, -9, -6, 0, 1, 9, -6); oval(c, '#e8505c', 0, 1, 1.8, 1.8); c.restore(); };
-const heart = (c: Ctx, x: number, y: number, k: number): void => { oval(c, '#ff6a7a', x - 3 * k, y, 3.8 * k, 3.6 * k); oval(c, '#ff6a7a', x + 3 * k, y, 3.8 * k, 3.6 * k); poly(c, '#ff6a7a', x - 6.4 * k, y + 1.4 * k, x + 6.4 * k, y + 1.4 * k, x, y + 9 * k); };
-const chest = (c: Ctx, x: number, y: number): void => { box(c, '#8a5438', x - 22, y - 20, 44, 20, 2); poly(c, '#a86c48', x - 22, y - 22, x - 26, y - 38, x + 18, y - 40, x + 22, y - 22); box(c, '#ffd45e', x - 3, y - 18, 6, 8, 1); };
+export const letter = (c: Ctx, x: number, y: number, a: number, k = 1): void => { c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); box(c, '#fffaf0', -9, -6, 18, 12, 1); line(c, '#c8b890', 1.2, -9, -6, 0, 1, 9, -6); oval(c, '#e8505c', 0, 1, 1.8, 1.8); c.restore(); };
+export const heart = (c: Ctx, x: number, y: number, k: number): void => { oval(c, '#ff6a7a', x - 3 * k, y, 3.8 * k, 3.6 * k); oval(c, '#ff6a7a', x + 3 * k, y, 3.8 * k, 3.6 * k); poly(c, '#ff6a7a', x - 6.4 * k, y + 1.4 * k, x + 6.4 * k, y + 1.4 * k, x, y + 9 * k); };
+export const chest = (c: Ctx, x: number, y: number): void => { box(c, '#8a5438', x - 22, y - 20, 44, 20, 2); poly(c, '#a86c48', x - 22, y - 22, x - 26, y - 38, x + 18, y - 40, x + 22, y - 22); box(c, '#ffd45e', x - 3, y - 18, 6, 8, 1); };
 const field = (c: Ctx, f: string): void => { for (let i = 0; i < 9; i++) poly(c, f, 130 + (i - 4) * 9, 92, 134 + (i - 4) * 9, 92, 142 + (i - 4) * 52, 210, 126 + (i - 4) * 52, 210); };
-const fence = (c: Ctx, y: number): void => { for (let i = 0; i < 12; i++) box(c, '#c8a070', 24 + i * 21, y - 20, 5, 24, 1); for (const d of [-15, -5]) box(c, '#b88c5c', -20, y + d, 320, 3.4, 0); };
+export const fence = (c: Ctx, y: number): void => { for (let i = 0; i < 12; i++) box(c, '#c8a070', 24 + i * 21, y - 20, 5, 24, 1); for (const d of [-15, -5]) box(c, '#b88c5c', -20, y + d, 320, 3.4, 0); };
 
 export const CASE_ART: Record<string, Draw> = {
   'case:harvest': (c, t) => { sky(c, t); lawn(c); field(c, '#e8c45c'); box(c, '#c84c4c', 176, 58, 44, 44, 1); poly(c, '#7c3438', 170, 60, 198, 38, 226, 60); box(c, '#fff4e0', 188, 76, 20, 26, 1); poly(c, '#ffd45e', 112, 112, 124, 74, 146, 62, 164, 80, 172, 112); for (let i = 0; i < 9; i++) line(c, '#d8a83c', 1.4, 126 + i * 5, 108 - (i % 3) * 9, 129 + i * 5, 100 - (i % 3) * 9); F(c, 104, 1, { up: 0.95, hat: '#e8c878' }); F(c, 142, 3, { up: 0.95, hat: '#e8c878' }, 0.5, 72 + hop(t, 4, 3)); },

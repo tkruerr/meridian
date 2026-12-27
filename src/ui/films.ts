@@ -29,10 +29,9 @@ import { loreName } from './legend';
 import { turnOf } from './turns';
 import { needText } from './third';
 import { effectText, fxText, motionName, signed, type WinCtx } from './windows';
-import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
+import { END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
 import { OMEN_ICON, omenGoal } from './year';
 import { snapOf } from './snaps';
-import { CASE_ART } from './caseart';
 import { lineupOf, MOLE_ICON, personSpot, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
 import { BRIDGE_BEST, BRIDGE_ROWS, bridgeOpen, bridgePath, polarOpen } from '../sim/polar';
 import { badGap, gain, polarCard } from './polar';
@@ -778,8 +777,8 @@ function* sagaEnding(o: Studio): Script {
 }
 export const sagaFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), c = o.win?.(); if (!c || !sagaOpen(s)) return;
-  const x = s.saga!, q = sagaTold(c), shot: Shot = { k: 'topic', kind: q.art }, chap = `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}, ${o.date()}`, who: Beat['who'] = { name: q.name, sub: q.role, face: q.face };
-  if (fresh && q.first) yield { shot: q.ch === 2 ? globe(s, q.foe, s.player) : q.ch === 1 ? { k: 'topic', kind: 'vault' } : { k: 'scene', kind: CHAPTER_SCENE[q.ch] }, chap: t('sg_menu'), title: `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}`, text: t(`sg_ch${q.ch}_t`, { foe: o.name(q.foe) }), ms: 5200, sound: 'alarm' };
+  const x = s.saga!, q = sagaTold(c), look = (id: string): Shot => ({ k: 'question', what: 'one', id: 'scene:' + id, own: land(s, s.player), foe: land(s, q.foe) }), shot = look(q.id === 'judge' ? `judge_${x.mole}` : q.id), chap = `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}, ${o.date()}`, who: Beat['who'] = { name: q.name, sub: q.role, face: q.face };
+  if (fresh && q.first) yield { shot: q.ch === 2 ? globe(s, q.foe, s.player) : look('ch' + q.ch), chap: t('sg_menu'), title: `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}`, text: t(`sg_ch${q.ch}_t`, { foe: o.name(q.foe) }), ms: 5200, sound: 'alarm' };
   if (fresh) for (let i = 0; i < q.lines.length; i++) yield { shot, chap, who, talk: true, title: i ? undefined : t('sg_' + q.id), text: q.lines[i] };
   if (!sagaOpen(s) || x.at !== q.id) return;
   let done = -1; const list = sagaChoices(c);
@@ -867,7 +866,7 @@ export function cabinetRow(d: Dilemma, story: boolean): { rival: Voice; side: Vo
 export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), d = s.dilemma; if (!d) return;
   const g = dilemmaGain(s, d), v = { c: d.other >= 0 ? o.name(d.other) : '', gold: o.fmt(g.gold), men: o.fmt(g.men), cost: o.fmt(dilemmaCost(s, d)) }, voice = dilemmaVoice(d), story = storyDef(d.kind);
-  const lands = { own: land(s, s.player), other: d.other >= 0 ? land(s, d.other) : undefined }, shot: Shot = 'case:' + d.kind in CASE_ART ? { k: 'question', what: 'one', id: 'case:' + d.kind, own: lands.own, foe: lands.other } : { k: 'topic', kind: d.kind }, chap = story ? `${t(story.start ? 'storyNew' : 'storyGoesOn')}, ${o.date()}` : placeOf(o, voice, d.kind);
+  const lands = { own: land(s, s.player), other: d.other >= 0 ? land(s, d.other) : undefined }, shot: Shot = { k: 'question', what: 'one', id: 'case:' + d.kind, own: lands.own, foe: lands.other }, chap = story ? `${t(story.start ? 'storyNew' : 'storyGoesOn')}, ${o.date()}` : placeOf(o, voice, d.kind);
   const head = (id: Voice): NonNullable<Beat['who']> => ({ name: big(id), sub: t('fq_' + id), face: castHtml(id, 'big') }), who = head(voice), row = cabinetRow(d, !!story);
   const advice = (i: number): string => t(`dl${i}_${d.kind}`, v).split(': ')[0];
   const fx = (i: number, more = true) => { const e = dilemmaEffects(d, i); return e ? [effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, o.fmt), more && hasSequel(d.kind, i) ? t('storyMore') : ''].filter(Boolean).join(', ') : ''; };

@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-nullmeridian-in-bildern",
+    "date": "2026-12-27",
+    "image": "deep",
+    "title": {
+      "de": "Der Nullmeridian, neu gezeichnet",
+      "en": "The Prime Meridian, newly drawn"
+    },
+    "text": {
+      "de": "Tee auf der Yacht von Helena Voss, das brennende Archiv, das Geständnis unter der Lampe: Jede Szene der Kampagne hat jetzt ihr eigenes Bild, und jedes Kapitel beginnt mit einem Auftakt. Mara, Emil und Otto sehen dabei aus wie im übrigen Spiel. Nur einer von ihnen spielt falsch.",
+      "en": "Tea on Helena Voss's yacht, the burning archive, the confession under the lamp: every scene of the campaign now has its own picture, and every chapter starts with an opening shot. Mara, Emil and Otto look just as they do in the rest of the game. Only one of them is playing false."
+    }
+  },
+  {
+    "id": "2026-12-27-fortsetzung-folgt",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Fortsetzung folgt, jetzt in Bildern",
+      "en": "To be continued, now in pictures"
+    },
+    "text": {
+      "de": "Der Volksredner, die große Brücke, das Goldschiff oder die Mikrowelle in der Sternwarte: Alle 46 Teile der Fortsetzungsgeschichten haben jetzt ein eigenes Bild. Wer nach Monaten wieder vor deiner Tür steht, sieht aus wie beim ersten Mal.",
+      "en": "The street speaker, the great bridge, the ship of gold or the microwave at the observatory: all 46 chapters of the continuing stories now have their own picture. Whoever returns to your door months later looks just as they did the first time."
+    }
+  },
+  {
     "id": "2026-12-27-kabinett-in-bildern",
     "date": "2026-12-27",
     "image": "vote",

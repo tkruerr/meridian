@@ -150,7 +150,7 @@ Ein Ultimatum fordert dasselbe ohne Krieg (ohne Gold und Reparationen, dafür au
 
 Nach zwei Monaten schlägt dir dein Volk drei Reichsziele vor, eines davon kannst du wählen (Fenster „Aufträge“). Es läuft fünf bis acht Jahre. Geschafft bringt es einen dauerhaften Vorteil und +10 Stabilität, verfehlt kostet es 10 Stabilität und ein Jahr Wartezeit. Es gibt 13 Ziele, vom Großreich über den Erzrivalen bis zur Friedenszeit.
 
-Alle paar Monate verlangt das Land eine Entscheidung. Manche eröffnen eine Geschichte in Fortsetzungen: Was du mit dem Volksredner oder dem Gast aus dem Exil machst, holt dich zwei bis fünf Monate später wieder ein. Wahlen mit Nachspiel sind gekennzeichnet. Viele Entscheidungen richten sich nach der Lage deines Landes: leere oder volle Kassen, besetztes Land, ein mächtiger Nachbar, lange Kriege. Dieselbe Entscheidung kommt frühestens nach zwanzig anderen wieder, solange der Vorrat reicht.
+Alle paar Monate verlangt das Land eine Entscheidung. Manche eröffnen eine Geschichte in Fortsetzungen: Was du mit dem Volksredner oder dem Gast aus dem Exil machst, holt dich zwei bis fünf Monate später wieder ein. Wahlen mit Nachspiel sind gekennzeichnet. Jeder Teil hat sein eigenes Bild (`src/ui/taleart.ts`), und wer wiederkommt, sieht wieder genauso aus. Viele Entscheidungen richten sich nach der Lage deines Landes: leere oder volle Kassen, besetztes Land, ein mächtiger Nachbar, lange Kriege. Dieselbe Entscheidung kommt frühestens nach zwanzig anderen wieder, solange der Vorrat reicht.
 
 Ab dem achten Jahr kommen Weltkrisen, dazwischen liegen mindestens drei Jahre. In der Klimakrise muss die Welt in zwei Jahren einen Fonds füllen, sonst sinkt das Einkommen überall dauerhaft um 8 %. In der Zeit der Erhebungen rüsten eroberte Völker gemeinsam zum Aufstand. Im Kampf gegen die Vormacht wendet sich die Welt gegen das Reich mit den größten Eroberungen, auch wenn es deines ist.
 
@@ -526,7 +526,7 @@ Selbst bauen (unter Windows, mit [Rust](https://rustup.rs)): `npm install && npx
   - `continents.ts` Kontinent je Land (für das Ziel Kontinent)
   - `path.ts` A*-Wegsuche, `save.ts` Speichern/Laden
   - `projects.ts` Großprojekte, `tribute.ts` Tributforderungen, `subsidy.ts` Kriegshilfe, `revolt.ts` Aufstände und Aufwiegeln
-  - `saga.ts` Kampagne (Szenen, Aufgaben, Enden); Texte in `src/ui/i18n-saga.ts`, Anzeige in `src/ui/saga.ts`, Figuren in `src/ui/cast.ts`
+  - `saga.ts` Kampagne (Szenen, Aufgaben, Enden); Texte in `src/ui/i18n-saga.ts`, Anzeige in `src/ui/saga.ts`, Bilder der Szenen in `src/ui/sagascene.ts` und der Antworten in `src/ui/sagaart.ts`, Figuren in `src/ui/cast.ts`
   - `worldevents.ts` Weltereignisse, `replay.ts` Kartenwiedergabe (Zeitraffer)
 - `src/launcher/` – Startfenster der Windows-App mit Neuigkeiten und Updates.
 - `src/ui/audio.ts` – Klang: Effekte und generative Ambient-Musik (Frieden/Krieg) live per Web Audio API, ohne Audiodateien. Lautstärke für Gesamt/Musik/Effekte und Stumm (Taste M) im Klangmenü.
