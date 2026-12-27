@@ -3,8 +3,10 @@
 // in einer Stadt: Wer die Stadt hat, hat das Wunderding. Was ein anderer wegschnappt, kann man sich also noch holen. Ohne Zufallsstrom.
 
 import { bump } from './counters';
+import { addRelation, linked } from './diplomacy';
 import type { Fx } from './mods';
 import { quiet } from './pace';
+import { spyChance } from './spy';
 import { atWar, updateStats } from './state';
 import type { BazaarId, GameState } from './types';
 
@@ -55,11 +57,63 @@ export function fussBazaar(s: GameState, i: number): boolean {
   const l = s.bazaar?.lot, r = l?.who[i], k = s.countries[s.player]; if (!bazaarOpen(s) || !r || r.off !== undefined || k.treasury < bazaarFuss(s)) return false;
   k.treasury -= bazaarFuss(s); r.off = s.day + BAZAAR_FUSS_DAYS; return true;
 }
+// ---------- Heimlich holen ----------
+export const SNEAK_DAYS = 12, SNEAK_REST = 150, SNEAK_PAY = 10, SNEAK_CAUGHT = -18, SNEAK_WARY = -5;
+export const sneakCost = (s: GameState): number => Math.max(2, Math.round(s.stats[s.player].income * SNEAK_PAY * 10) / 10);
+const artOf = (s: GameState, id: BazaarId) => s.bazaar?.arts?.find((a) => a.id === id);
+export function sneakChance(s: GameState, id: BazaarId): number { const a = artOf(s, id), o = a ? bazaarOwner(s, a.cell) : -1; return o < 0 ? 0 : Math.max(0.15, Math.min(0.85, spyChance(s, s.player, o))); }
+export function sneakBlock(s: GameState, id: BazaarId): '' | 'none' | 'friend' | 'busy' | 'rest' | 'gold' {
+  const b = s.bazaar, a = artOf(s, id), o = a ? bazaarOwner(s, a.cell) : -1;
+  if (!here(s) || !b || o < 0 || o === s.player) return 'none';
+  return b.sneak ? 'busy' : linked(s, s.player, o) ? 'friend' : (b.rest ?? 0) > s.day ? 'rest' : s.countries[s.player].treasury < sneakCost(s) ? 'gold' : '';
+}
+export function sneakBazaar(s: GameState, id: BazaarId): boolean {
+  if (sneakBlock(s, id)) return false;
+  s.countries[s.player].treasury -= sneakCost(s); s.bazaar!.sneak = { id, until: s.day + SNEAK_DAYS }; return true;
+}
+function sneakEnd(s: GameState): void {
+  const b = s.bazaar!, x = b.sneak!, p = s.player, a = artOf(s, x.id), o = a ? bazaarOwner(s, a.cell) : -1; delete b.sneak;
+  if (!a || o < 0 || o === p || capitalLost(s)) return; // inzwischen erobert oder verloren
+  b.rest = s.day + SNEAK_REST;
+  if (odd(s, s.day * 3 + 77) < sneakChance(s, x.id)) { a.cell = s.countries[p].capital; a.c = p; addRelation(s, p, o, SNEAK_WARY); bump(s, 'bazaarLoot'); s.events.push({ type: 'bazaar', how: 'sneak', id: x.id, c: o }); updateStats(s); }
+  else { addRelation(s, p, o, SNEAK_CAUGHT); s.events.push({ type: 'bazaar', how: 'caught', id: x.id, c: o }); }
+}
+
+// ---------- Jemand will ein Stück aus der eigenen Sammlung ----------
+export type BidAct = 'sell' | 'swap' | 'more' | 'no';
+export const BID_GAP = 260, BID_DAYS = 20, BID_DAYS_PAY = 38, BID_MORE = 1.3, BID_LUCK = 0.55, BID_THANKS = 8, BID_SULK = -4;
+export const bidOpen = (s: GameState): boolean => here(s) && !!s.bazaar?.bid;
+function bidStep(s: GameState): void {
+  const b = s.bazaar!, p = s.player;
+  if (b.bid) { if (s.day >= b.bid.until || bazaarOwner(s, artOf(s, b.bid.id)!.cell) !== p || atWar(s, p, b.bid.c)) { delete b.bid; b.bidAt = s.day + BID_GAP; } return; }
+  const mine = (b.arts ?? []).filter((a) => bazaarOwner(s, a.cell) === p); if (!mine.length) return;
+  b.bidAt ??= s.day + 90; if (s.day < b.bidAt || b.lot || !quiet(s)) return;
+  // Wer am meisten Gold übrig hat, klopft an; wer selbst ein Wunderding besitzt, bietet lieber den Tausch
+  const want = mine[Math.floor(odd(s, s.day + 5) * mine.length)], fair = s.stats[p].income * BID_DAYS_PAY * (0.8 + odd(s, s.day + 9) * 0.5), swap = (c: number) => b.arts!.find((a) => bazaarOwner(s, a.cell) === c)?.id;
+  const c = s.countries.filter((k) => k.alive && k.id !== p && !atWar(s, p, k.id) && k.treasury > 1.5 * fair).map((k) => ({ c: k.id, v: (swap(k.id) ? 1 : 0) + (s.stats[p].neighbors.includes(k.id) ? 0.5 : 0) + odd(s, 400 + k.id + s.day) })).sort((x, y) => y.v - x.v || x.c - y.c)[0];
+  if (!c) { b.bidAt = s.day + 30; return; }
+  const sw = swap(c.c); b.bid = { c: c.c, id: want.id, gold: Math.max(5, Math.round(fair)), until: s.day + BID_DAYS, ...(sw ? { swap: sw } : {}) }; s.events.push({ type: 'bazaar', how: 'bid', id: want.id, c: c.c });
+}
+export function answerBid(s: GameState, act: BidAct): boolean {
+  if (!bidOpen(s)) return false;
+  const b = s.bazaar!, x = b.bid!, p = s.player, a = artOf(s, x.id)!, home = s.countries[x.c].capital, done = (how: 'sold' | 'swap' | 'walk'): true => { delete b.bid; b.bidAt = s.day + BID_GAP; s.events.push({ type: 'bazaar', how, id: x.id, c: x.c, gold: x.gold }); updateStats(s); return true; };
+  if (act === 'more') {
+    if (x.more || s.countries[x.c].treasury < x.gold * BID_MORE) return false;
+    if (odd(s, s.day * 5 + 31) >= BID_LUCK) return done('walk');
+    x.gold = Math.round(x.gold * BID_MORE); x.more = true; return true;
+  }
+  if (act === 'no') { addRelation(s, p, x.c, BID_SULK); delete b.bid; b.bidAt = s.day + BID_GAP; return true; }
+  if (act === 'swap') { const y = x.swap && artOf(s, x.swap); if (!y || bazaarOwner(s, y.cell) !== x.c) return false; y.cell = s.countries[p].capital; y.c = p; a.cell = home; a.c = x.c; addRelation(s, p, x.c, BID_THANKS); return done('swap'); }
+  if (act !== 'sell') return false;
+  const gold = Math.min(x.gold, s.countries[x.c].treasury); s.countries[x.c].treasury -= gold; s.countries[p].treasury += gold; a.cell = home; a.c = x.c; addRelation(s, p, x.c, BID_THANKS); return done('sold');
+}
 export function bazaarStep(s: GameState): void {
   if (!here(s)) return;
   const b = (s.bazaar ??= { n: 0, next: s.day + BAZAAR_FIRST + Math.floor(odd(s, 1) * BAZAAR_SPREAD) }), p = s.player;
   // Ist eine Stadt gefallen, wechselt das Wunderding darin den Besitzer
   for (const a of b.arts ?? []) { const o = bazaarOwner(s, a.cell); if (o >= 0 && o !== a.c) { if (o === p || a.c === p) s.events.push({ type: 'bazaar', how: o === p ? 'loot' : 'lost', id: a.id, c: o === p ? a.c : o }); if (o === p) bump(s, 'bazaarLoot'); a.c = o; } }
+  if (b.sneak && s.day >= b.sneak.until) sneakEnd(s);
+  bidStep(s);
   if (!b.lot) {
     if (s.day < b.next || !quiet(s) || capitalLost(s)) return;
     const left = BAZAAR_IDS.filter((id) => !b.arts?.some((a) => a.id === id) && id !== b.last); if (!left.length) { b.next = s.day + 1e6; return; }

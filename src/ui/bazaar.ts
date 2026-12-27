@@ -1,6 +1,6 @@
 // Der fliegende Basar: Karte mit fallendem Preis und lauernden Mitbewerbern, dazu die Sammlung aller Wunderdinge im Fenster „Wunder“.
 
-import { BAZAAR_DAYS, BAZAAR_FLOOR, BAZAAR_FUSS_DAYS, BAZAAR_FX, BAZAAR_IDS, atWar, bazaarFuss, bazaarMood, bazaarOpen, bazaarOwner, bazaarPrice, type BazaarId } from '../sim';
+import { BID_LUCK, BID_MORE, BID_SULK, BID_THANKS, SNEAK_CAUGHT, SNEAK_DAYS, sneakBlock, sneakChance, sneakCost, type BidAct, BAZAAR_DAYS, BAZAAR_FLOOR, BAZAAR_FUSS_DAYS, BAZAAR_FX, BAZAAR_IDS, atWar, bazaarFuss, bazaarMood, bazaarOpen, bazaarOwner, bazaarPrice, type BazaarId } from '../sim';
 import { make } from './art';
 import { t } from './i18n';
 import { box, glow, line, oval } from './slips';
@@ -46,14 +46,26 @@ export function bazaarCard(c: WinCtx): string {
   const { s, esc } = c, l = s.bazaar!.lot!;
   return `<div class="offer dilemma waraim bazaar" role="dialog"><img class="topic" alt="" src="${stall(l.id)}"><b>${esc(t('bza_' + l.id))}</b><p>${esc(t('bza_' + l.id + '_t'))}</p><p><strong>${esc(t('bza_forever', { fx: fxText(BAZAAR_FX[l.id]) }))}</strong></p>${offer(c)}<p class="hint">${esc(t('bza_rules'))}</p></div>`;
 }
+/** Ein anderes Land hätte gern etwas aus der eigenen Sammlung */
+export function bidCard(c: WinCtx): string {
+  const { s, esc, fmt } = c, x = s.bazaar!.bid!, who = c.name(x.c), rich = s.countries[x.c].treasury >= x.gold * BID_MORE;
+  const btn = (act: BidAct, pic: string, title: string, sub: string): string => `<button data-cmd="${esc(JSON.stringify({ t: 'bazaarBid', act }))}">${pic}<span>${esc(title)}<small>${esc(sub)}</small></span></button>`, img = (id: BazaarId): string => `<img alt="" src="${thing(id)}">`;
+  return `<div class="offer dilemma waraim bazaar" role="dialog"><img class="topic" alt="" src="${stall(x.id)}"><b class="from">${flag(c, x.c)}${esc(t('bzb_h', { c: who }))}</b><div class="bzdeal">${img(x.id)}${c.icon('ArrowLeftRight')}${x.swap ? img(x.swap) : `<strong>${c.icon('Coins')}${esc(fmt(x.gold))}</strong>`}</div><p>${esc(t(x.swap ? 'bzb_swap_t' : x.more ? 'bzb_more_t' : 'bzb_t', { x: t('bza_' + x.id), y: x.swap ? t('bza_' + x.swap) : '', v: fmt(x.gold) }))}</p><p class="hint">${esc(t('bzb_have', { fx: fxText(BAZAAR_FX[x.id]) }))}</p><div class="aims">${x.swap ? btn('swap', c.icon('ArrowLeftRight'), t('bzb_swap'), t('bzb_swap_s', { y: t('bza_' + x.swap), fx: fxText(BAZAAR_FX[x.swap]), n: BID_THANKS })) : ''}${btn('sell', c.icon('Coins'), t('bzb_sell', { v: fmt(x.gold) }), t('bzb_sell_s', { n: BID_THANKS }))}${x.more || !rich ? '' : btn('more', c.icon('Hand'), t('bzb_more', { v: fmt(Math.round(x.gold * BID_MORE)) }), t('bzb_more_s', { n: Math.round(BID_LUCK * 100) }))}${btn('no', c.icon('Heart'), t('bzb_no'), t('bzb_no_s', { n: BID_SULK }))}</div></div>`;
+}
+/** Nachtschicht: ein fremdes Wunderding heimlich holen */
+function sneakHtml(c: WinCtx, id: BazaarId): string {
+  const { s, esc, fmt } = c, w = sneakBlock(s, id), b = s.bazaar!; if (w === 'none') return '';
+  if (b.sneak?.id === id) return `<small class="gold">${esc(t('bzs_on', { n: Math.max(1, b.sneak.until - s.day) }))}</small>`;
+  return `<button class="sneak" ${w ? 'disabled' : `data-cmd="${esc(JSON.stringify({ t: 'bazaarSneak', id }))}"`}>${c.icon('Moon')}<span>${esc(t('bzs', { n: Math.round(100 * sneakChance(s, id)), v: fmt(sneakCost(s)) }))}${w ? `<small>${esc(t('bzs_' + w, { v: fmt(sneakCost(s)), date: c.fdate(b.rest ?? 0) }))}</small>` : ''}</span></button>`;
+}
 export function bazaarHtml(c: WinCtx): string {
   const { s, esc } = c, b = s.bazaar; if (!b) return '';
   const town = (cell: number): string => { const x = s.cities!.find((q) => q.cell === cell); return x ? (document.documentElement.lang === 'en' ? x.en : x.de) : ''; };
   const rows = BAZAAR_IDS.map((id) => {
     const a = b.arts?.find((x) => x.id === id), o = a ? bazaarOwner(s, a.cell) : -1, mine = o === s.player, now = b.lot?.id === id;
-    return `<li class="${mine ? 'mine' : a ? 'gone' : ''}"><img alt="" src="${thing(id)}">${o >= 0 ? flag(c, o) : ''}<span class="grow"><b>${esc(t('bza_' + id))}</b><small>${esc(fxText(BAZAAR_FX[id]))}</small><small>${esc(mine ? t('bza_mine', { city: town(a!.cell) }) : a ? t(o >= 0 && atWar(s, s.player, o) ? 'bza_take_war' : 'bza_take', { city: town(a.cell) }) : now ? t('bza_now') : t('bza_soon'))}</small></span>${a && !mine ? `<button data-a="goCell" data-v="${a.cell}" aria-label="${esc(t('gru_show'))}">${c.icon('MapPin')}</button>` : ''}</li>`;
+    return `<li class="${mine ? 'mine' : a ? 'gone' : ''}"><img alt="" src="${thing(id)}">${o >= 0 ? flag(c, o) : ''}<span class="grow"><b>${esc(t('bza_' + id))}</b><small>${esc(fxText(BAZAAR_FX[id]))}</small><small>${esc(mine ? t('bza_mine', { city: town(a!.cell) }) : a ? t(o >= 0 && atWar(s, s.player, o) ? 'bza_take_war' : 'bza_take', { city: town(a.cell) }) : now ? t('bza_now') : t('bza_soon'))}</small>${a && !mine ? sneakHtml(c, id) : ''}</span>${a && !mine ? `<button data-a="goCell" data-v="${a.cell}" aria-label="${esc(t('gru_show'))}">${c.icon('MapPin')}</button>` : ''}</li>`;
   }).join('');
-  return `<h3>${esc(t('bza'))}</h3>${b.lot ? `<div class="now bazaar">${`<b>${esc(t('bza_' + b.lot.id))}</b>`}${offer(c)}</div>` : ''}<p class="hint">${esc(t('bza_rules'))}</p><ul class="rows bzlist">${rows}</ul>`;
+  return `<h3>${esc(t('bza'))}</h3>${b.lot ? `<div class="now bazaar">${`<b>${esc(t('bza_' + b.lot.id))}</b>`}${offer(c)}</div>` : ''}<p class="hint">${esc(t('bza_rules'))}${b.arts?.some((a) => bazaarOwner(s, a.cell) !== s.player) ? ' ' + esc(t('bzs_rules', { n: SNEAK_DAYS, r: SNEAK_CAUGHT })) : ''}</p><ul class="rows bzlist">${rows}</ul>`;
 }
 export function bazaarSituation(c: WinCtx): { cls: string; text: string; w: 'wonders' }[] {
   const { s } = c; if (!bazaarOpen(s)) return [];
