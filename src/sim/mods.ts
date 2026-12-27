@@ -33,6 +33,7 @@ import { polarFx } from './polar';
 import { oathFx } from './legend';
 import { needFx } from './need';
 import { lastFx } from './last';
+import { phoenixFx } from './phoenix';
 import { banFx } from './coalition';
 import { finaleFx } from './finale';
 import { guardFx } from './plot';
@@ -173,6 +174,7 @@ export function refreshMods(s: GameState): void {
   if (s.junta !== undefined && s.countries[s.player]?.alive) add(list[s.player], juntaFx(s));
   if (s.lots && s.countries[s.player]?.alive) for (const fx of lotFx(s)) add(list[s.player], fx);
   if (s.golden && s.countries[s.player]?.alive) for (const fx of goldenFx(s)) add(list[s.player], fx);
+  if (s.phoenix && s.countries[s.player]?.alive) for (const fx of phoenixFx(s)) add(list[s.player], fx);
   if (s.last?.fx && s.countries[s.player]?.alive) add(list[s.player], lastFx(s));
   if (s.needFx && s.countries[s.player]?.alive) add(list[s.player], needFx(s));
   if (s.ban && s.countries[s.player]?.alive) add(list[s.player], banFx(s));
