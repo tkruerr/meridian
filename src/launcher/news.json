@@ -2080,6 +2080,19 @@
     }
   },
   {
+    "id": "2026-12-27-drache",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Ein Drachenei! Zieh deinen eigenen Drachen groß",
+      "en": "A dragon egg! Raise your own dragon"
+    },
+    "text": {
+      "de": "Ein Schäfer findet im Heu ein warmes, wackelndes Ei. Brüte es aus und füttere den Kleinen mit Chilis, Fisch oder Kieseln. Je nach Futter wird er ein Feuer-, Wasser- oder Steindrache. Später fliegt er über die Karte: Er erschreckt feindliche Heere, bewacht deine Heimat oder begeistert das Volk. Außerdem liegen Vorschläge für neue Städte jetzt in der Nähe deiner Heimat.",
+      "en": "A shepherd finds a warm, wobbling egg in the hay. Hatch it and feed the little one with chillies, fish or pebbles. The food decides whether it becomes a fire, water or stone dragon. Later it flies across the map: it scares enemy armies, guards your homeland or delights the people. Also, suggestions for new cities are now close to your home."
+    }
+  },
+  {
     "id": "2026-12-27-tiergeneraele",
     "date": "2026-12-27",
     "image": "fort",

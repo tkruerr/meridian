@@ -41,10 +41,13 @@ export function foundSites(s: GameState): Site[] {
     for (const i of from) { if (list.some((x) => cellDistance(x.cell, i, W) < FREE)) continue; const v = score(i); if (v > top) { top = v; best = i; } }
     if (best >= 0) list.push({ kind, cell: best, ...(res ? { res: res(best) } : {}) });
   };
+  // Nahe der eigenen Städte: Sonst gewinnt immer die einsamste Insel am anderen Ende der Welt
+  const homes = [s.countries[p].capital, ...s.cities.filter((c) => s.owner[c.cell] === p).map((c) => c.cell)];
+  const away = (i: number): number => { let d = Infinity; for (const c of homes) d = Math.min(d, cellDistance(c, i, W)); return Math.max(0, d - PAINT) * 0.5; };
   const dep = new Map((s.deposits ?? []).map(([r, c]) => [c, r])), rich = (i: number): number => Math.log2(1 + s.pop[i] / 1000);
-  take('mine', free.filter((i) => dep.has(i)), (i) => dep.get(i)! * 3 + far[i], (i) => dep.get(i)!);
-  take('port', free.filter((i) => touch(i, 1, (c) => s.terrain[c] === 0)), (i) => far[i] + rich(i));
-  take('heart', free.filter((i) => !touch(i, INLAND, (c) => s.terrain[c] === 0 || s.owner[c] !== p)), (i) => far[i] * 1.5 + rich(i));
+  take('mine', free.filter((i) => dep.has(i)), (i) => dep.get(i)! * 3 + far[i] - away(i), (i) => dep.get(i)!);
+  take('port', free.filter((i) => touch(i, 1, (c) => s.terrain[c] === 0)), (i) => far[i] + rich(i) - away(i));
+  take('heart', free.filter((i) => !touch(i, INLAND, (c) => s.terrain[c] === 0 || s.owner[c] !== p)), (i) => far[i] * 1.5 + rich(i) - away(i));
   cache.set(s, { key, list });
   return list;
 }
