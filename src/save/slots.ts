@@ -8,20 +8,20 @@ import type { SaveEntry, SaveKind, SaveStore } from './store';
 
 export const AUTOSAVE_SLOTS = 3;
 
-export async function saveToSlot(store: SaveStore, id: string, s: GameState, name: string, kind: SaveKind = 'manual') {
-  const { header, bytes } = await encodeSave(s, name);
+export async function saveToSlot(store: SaveStore, id: string, s: GameState, name: string, kind: SaveKind = 'manual', hurry = kind === 'manual') {
+  const { header, bytes } = await encodeSave(s, name, hurry);
   const entry: SaveEntry = { ...header, id, kind, size: bytes.length };
   await store.put(entry, bytes);
   return entry;
 }
 
 /** Schreibt in den ältesten der Autosave-Slots auto-1 … auto-N. */
-export async function autosave(store: SaveStore, s: GameState, slots = AUTOSAVE_SLOTS, before?: () => void) {
+export async function autosave(store: SaveStore, s: GameState, slots = AUTOSAVE_SLOTS, before?: () => void, hurry = false) {
   const ids = Array.from({ length: slots }, (_, i) => `auto-${i + 1}`);
   const existing = new Map((await store.list()).filter((e) => e.kind === 'auto').map((e) => [e.id, e.savedAt]));
   const target = ids.find((id) => !existing.has(id)) ?? ids.reduce((a, b) => (existing.get(a)! <= existing.get(b)! ? a : b));
   before?.(); // das Spiel läuft weiter, während die Liste geladen wird: erst jetzt den laufenden Tag abschließen
-  return saveToSlot(store, target, s, `Autosave ${target.slice(5)}`, 'auto');
+  return saveToSlot(store, target, s, `Autosave ${target.slice(5)}`, 'auto', hurry);
 }
 
 /**

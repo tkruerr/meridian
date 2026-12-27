@@ -597,6 +597,9 @@ let resultOpen = false;
 let finaleEnd: FinalePath | '' = ''; // Schlussbild der Weltordnung
 const ui = document.getElementById('ui')!;
 
+// Wer zum ersten Mal hier ist, kennt nichts Altes: Ihm ist „Neu im Spiel“ nicht neu, auch nicht nach der ersten Partie
+try { if (localStorage.getItem('meridian.news') === null && localStorage.getItem('meridian.intro') !== '1') localStorage.setItem('meridian.news', NEWS_ID); } catch { /* egal */ }
+
 // Spielstände
 const AUTOSAVE_DAYS = 30;
 const AUTOSAVE_MIN_MS = 60_000; // bei hohem Tempo höchstens einmal pro Minute, Speichern kostet spürbar Zeit
@@ -1186,7 +1189,7 @@ function handleEvents(evs: GameEvent[]) {
         key = e.won ? 'ev_victory' : 'ev_defeat'; keys = { goal: 'goal_' + e.goal }; cls = e.won ? 'good' : 'bad';
         // Ausscheiden zeigt schon den eigenen Dialog „Dein Land ist gefallen“
         if (e.goal === 'challenge' && s.settings.victory.id) { const id = s.settings.victory.id, n = challengeStars(s); newBest = n > (bestStars()[id] ?? 0); keepStars(id, n); }
-        if (p >= 0 && s.countries[p].alive) { resultOpen = true; speed = 0; }
+        if (p >= 0 && s.countries[p].alive) { resultOpen = true; speed = 0; if (soundOpen) { soundOpen = false; renderSound(); } }
         break;
     }
     if (!key) continue;
@@ -1740,7 +1743,7 @@ async function applyUpdate() {
   updating = true;
   render();
   if (started && !gameOver) {
-    try { await autosave(store, s, undefined, settle); } catch (e) {
+    try { await autosave(store, s, undefined, settle, true); } catch (e) {
       updating = false; savesOpen = true; saveMsg = `${t('updateSaveFailed')} ${writeError(e)}`; render(); return;
     }
   }
@@ -1756,7 +1759,7 @@ async function goTitle(pick = false): Promise<void> {
   if (started && !gameOver) {
     if (speed) setSpeed(0);
     for (let i = 0; saving && i < 100; i++) await new Promise((ok) => setTimeout(ok, 50)); // eine laufende Sicherung erst zu Ende bringen
-    try { await autosave(store, s, undefined, settle); } catch (e) {
+    try { await autosave(store, s, undefined, settle, true); } catch (e) {
       leaving = soundOpen = false; savesOpen = true; saveMsg = `${t('menuSaveFailed')} ${writeError(e)}`; renderSound(); render(); return;
     }
   }
@@ -2748,7 +2751,7 @@ function savesPanel(): string {
     <div class="row acts">${started ? `<button data-a="save" aria-pressed="true">${icon('Save')}${esc(t('saveNow'))}</button>` : ''}<button data-a="import">${icon('Upload')}${esc(t('import'))}</button>${started ? `${menuButton()}<button data-a="newGame" ${pendingNew ? 'class="war"' : ''}>${icon('RefreshCw')}${esc(t(pendingNew ? 'newGameConfirm' : 'newGame'))}</button>` : ''}${started && s.player >= 0 && !s.result && !gameOver ? `<button data-a="resign" ${pendingResign ? 'class="war"' : ''}>${icon('Flag')}${esc(t(pendingResign ? 'resignConfirm' : 'resign'))}</button>` : ''}</div>
     ${saveMsg ? `<p class="msg${[t('saved'), t('imported'), t('savingNow')].includes(saveMsg) ? '' : ' bad'}" role="status">${esc(saveMsg)}</p>` : ''}
     ${items.length ? `<ul>${items.join('')}</ul>` : `<p class="hint">${esc(t('noSaves'))}</p>`}
-    <p class="hint">${esc(t('backupHint'))}</p>
+    <p class="hint">${esc(t('backupHint') + (touchUI() ? '' : ' ' + t('backupDrop')))}</p>
     <p class="hint">${esc(buildLabel())}</p></div>`;
 }
 

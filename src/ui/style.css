@@ -84,7 +84,7 @@ button.opt[aria-pressed=true] b,button.opt[aria-pressed=true] em{color:var(--gol
 /* ---------- Kopfleiste ---------- */
 .top{position:absolute;top:0;left:0;right:0;display:flex;gap:6px 22px;align-items:center;padding:0 10px 0 14px;min-height:50px;background:linear-gradient(180deg,rgba(9,17,29,.98),rgba(15,27,45,.95));border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(3,8,16,.4)}
 .top .who{display:flex;gap:10px;align-items:center;white-space:nowrap;font:400 21px/1 var(--display)}
-.top .who b{font-weight:400;overflow:hidden;text-overflow:ellipsis}.top .who button.link{gap:10px;font:inherit}
+.top .who b{font-weight:400;padding-bottom:.18em;margin-bottom:-.18em;overflow:hidden;text-overflow:ellipsis}.top .who button.link{gap:10px;font:inherit}
 .top .who button.link:hover{text-decoration:none}
 .top .stats{display:flex;gap:2px;align-items:center;flex:1;overflow:hidden}
 .top .stat{display:flex;gap:6px;align-items:center;white-space:nowrap;padding:4px 9px;min-height:34px;border-radius:3px;font-variant-numeric:tabular-nums;font-size:16px}
@@ -324,7 +324,6 @@ button.busy{border-color:var(--gold)}
 /* ---------- Schmale Fenster ---------- */
 @media (max-width:1280px){.top{gap:6px 12px}.top .stat{padding:4px 6px;font-size:15px}.speed button{padding:3px 7px}.top .tools button{padding:4px 7px}:root{--side:310px}}
 @media (max-width:1120px){
-  .legend{right:auto;left:var(--gap);bottom:calc(min(30%,230px) + 20px)}
   .top{flex-wrap:wrap;padding-top:6px;padding-bottom:4px}.top .who{flex:1}.top .stats{order:5;flex:1 1 100%;margin-left:-6px}
 }
 @media (max-width:1000px){.win,.win[data-w]{width:calc(100% - var(--dock) - 28px)}.modes{right:10px}}
@@ -491,7 +490,7 @@ body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
 .result dl.stats{grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 16px 0;justify-content:stretch}
 .result dl.stats>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding:8px 10px 9px;background:var(--navy-2)}
 .result dl.stats dt{font-size:13px;line-height:1.25}.result dl.stats dd{text-align:left;font:400 24px/1.25 var(--display)}
-.saves.result>.resrow{position:sticky;bottom:0;margin:12px 0 0;padding:10px 16px 14px;background:var(--navy-1);border-top:1px solid var(--line);z-index:1}
+.saves.result>.resrow{position:sticky;bottom:0;margin:12px 0 0;padding:10px 16px 14px;background:var(--navy-1);border-top:1px solid var(--line);z-index:1}.saves.result>.resrow button{flex:1 1 auto;justify-content:center}
 @media (max-width:640px){.result dl.stats>div{padding:7px 6px 8px 8px}.result dl.stats dt{font-size:12px}.result dl.stats dd{font-size:21px}.reshead h1{font-size:38px}.result .resrow{padding:8px 10px 10px;gap:6px}.resrow button{padding:4px 10px;font-size:14px}}
 @media (max-height:560px) and (min-width:641px){.result .reshead .scene{aspect-ratio:auto;height:150px}.reshead h1{font-size:32px}}
 .top .stat .gs{display:none}@media (max-width:640px){.top .stat{flex:none}.top .stat .gl{display:none}.top .stat .gs{display:inline}}
@@ -1230,6 +1229,20 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 @media (max-height:500px) and (min-width:641px){.right .offer .genline{margin:0 0 4px;padding:5px 8px}.right .offer .genline .portrait{width:44px;height:44px}}
 
 .luck{display:block;color:#f2c94c;font-size:26px;line-height:1.2;letter-spacing:4px}.luck i{font-style:normal;opacity:.4}
+/* Tablet, Handy quer, kleiner Laptop: Die Legende steht oben neben der Knopfleiste, unter einer laufenden Schlagzeile */
+@media (min-width:641px) and (max-width:1120px){.legend{right:auto;left:calc(var(--dock) + 20px);bottom:auto;top:var(--topH,64px);max-width:calc(100% - var(--dock) - var(--side) - 40px)}.legend:not(.range){grid-template-columns:repeat(auto-fit,minmax(110px,auto))}body:has(.bulletin:not([hidden])) .legend{top:calc(var(--topH,64px) + 200px)}}
+@media (min-width:641px) and (max-width:1120px) and (max-height:560px){body:has(.bulletin:not([hidden])) .legend{top:calc(var(--topH,64px) + 142px)}}
+@media (min-width:641px) and (max-width:1120px) and (max-height:500px){body:has(.bulletin:not([hidden])) .legend{top:calc(var(--topH,64px) + 64px)}}
+/* Spielstände: Der Tresor passt ganz in den Kopf, und fünf Knöpfe lassen keine Lücke */
+.saves:not(.rank,.chal,.helpbox,.news)>h2 .headart{right:40px;width:176px;background-position:50% 44%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%,#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 40%,#000 80%,transparent)}.saves>.acts button:last-child:nth-child(odd){grid-column:1/-1}
+/* Startbildschirm hochkant: Mit „Fortsetzen“ ist das Menü höher, der Schriftzug steht dann vor dem hellen Mond. Ein weicher Schatten wandert mit ihm mit */
+@media (max-width:640px),(min-width:641px) and (min-height:900px) and (orientation:portrait){.title{overflow-x:hidden}.title:not(.wait) header{text-shadow:0 1px 12px rgba(6,13,25,.8)}.title:not(.wait) header::before{content:"";position:absolute;z-index:-1;left:-120px;width:200vw;top:-90px;bottom:-60px;background:linear-gradient(0deg,rgba(6,13,25,0),rgba(6,13,25,.72) 34%,rgba(6,13,25,.62) 62%,rgba(6,13,25,0));pointer-events:none}.title:not(.wait) header{z-index:0}.title:not(.wait) ul{position:relative;z-index:1}}
+/* Spielende: Fragekarten warten, bis man die Bilanz gelesen hat; quer am Handy passen die Knöpfe in eine Reihe */
+body:has(.saves.result) .right{visibility:hidden}
+@media (max-height:560px) and (min-width:641px){.saves.result>.resrow{flex-wrap:nowrap;gap:6px;padding:8px 12px 10px}.saves.result>.resrow button{padding:4px 6px;font-size:14px;white-space:nowrap}.saves.result>.resrow svg.i{display:none}}
+/* Schmale Tablets: Der eigene Ländername steht aus. Dafür entfallen die Pfeile an den Tempoknöpfen, ganz schmal auch der Sprachknopf (er steht in den Einstellungen) */
+@media (min-width:641px) and (max-width:1120px){.top .speed button+button svg.i{display:none}}
+@media (min-width:641px) and (max-width:900px){.top:has(.speed) .tools .lng{display:none}}
 .news.saves>ul{margin:0;padding:12px 14px 16px}
 @media (max-width:640px){.raise.builds button{height:114px}.raise.builds b{bottom:58px}.raise.builds .gain{bottom:41px}.raise.builds small{flex-wrap:wrap;gap:0 3px}.raise.builds small span{flex:0 0 100%;margin:0;white-space:nowrap}}
 .drills button>i:not(.on){font-size:13px;color:var(--dim)}
