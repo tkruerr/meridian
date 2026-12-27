@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, cabinetRow, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { campaignFilm, chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, cabinetRow, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { sagaLines } from '../src/ui/saga';
@@ -307,4 +307,11 @@ it('Wendepunkte: jedes Ereignis hat zwei Bilder und eigene Texte, fremde Ereigni
   for (const e of [{ type: 'cityTaken', city: small, from: p, by: foe }, { type: 'cityTaken', city: big, from: foe, by: c }, { type: 'allianceBroken', a: p, b: foe, by: p }, { type: 'independence', vassal: foe, overlord: c }, { type: 'pocket', owner: foe, cell: 0, men: 400, by: p }, { type: 'warAim', how: 'lost', foe, id: 'land' }] as GameEvent[]) expect(shortFilm(o, e)).toBeNull();
   const vars = (x: string) => [...x.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort();
   for (const k of Object.keys(deTurns) as (keyof typeof deTurns)[]) expect([k, vars(enTurns[k])]).toEqual([k, vars(deTurns[k])]);
+});
+
+it('Wahlkampf: Versprechen und zwei Aktionen brauchen die drei Züge auf, danach ist die Karte zu', () => {
+  const { s, o } = set(), v = (s.vote = { on: s.day + 60, foe: { name: 'Anna Berg', f: 'people' }, plus: {}, all: 0, used: [] } as NonNullable<typeof s.vote>);
+  const out = play(campaignFilm(o, true), (b) => b.picks!.findIndex((p) => !p.off));
+  expect(v.used).toHaveLength(3); expect(v.promise).toBeTruthy(); expect(v.shut).toBe(true);
+  expect(out.every((b) => !/\{\{|^dls_/.test(b.text ?? ''))).toBe(true);
 });

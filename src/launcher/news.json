@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-27-gelber-bus",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Der gelbe Bus hält in jedem Dorf",
+      "en": "The yellow bus stops in every village"
+    },
+    "text": {
+      "de": "Der Wahlkampf ist jetzt eine Szene zum Mitspielen. Du hast drei Züge: Versprechen geben, mit dem Bus durchs Land fahren, Päckchen werfen, Panzer rollen lassen oder heimlich Schnurrbärte malen. Die Umfrage läuft dabei sichtbar mit.",
+      "en": "The election campaign is now a scene you play. You have three moves: make a promise, tour the country by bus, throw parcels, roll out the tanks or secretly paint moustaches. You can watch the poll move as you go."
+    }
+  },
+  {
+    "id": "2026-12-27-welt-kugel",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Alle schauen auf die Weltkugel",
+      "en": "All eyes on the globe"
+    },
+    "text": {
+      "de": "Das große Finale spielt sich jetzt als Szene, mit allen drei Wegen und neun Wendungen. Dazu steckst du Kriegsziele mit Nadeln auf die Karte, verleihst Orden und malst deinen besten Armeen ein Zeichen auf die Fahne.",
+      "en": "The grand finale now plays out as a scene, with all three paths and nine twists. You also pin war aims to the map, hand out medals and put an emblem on the flags of your best armies."
+    }
+  },
+  {
+    "id": "2026-12-27-haus-drucker",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Ein Haus kommt aus dem Drucker",
+      "en": "A house comes out of the printer"
+    },
+    "text": {
+      "de": "Gründer stellen dir ihre Ideen jetzt am eigenen Stand vor, und bei deinen Firmen schaust du selbst vorbei. Auch die fünfzehn späten Erfindungen kannst du dir im Labor zeigen lassen, vom Drohnenschwarm bis zur Hängematte.",
+      "en": "Founders now present their ideas at stalls of their own, and you visit your companies in person. The fifteen late inventions can be seen in the lab as well, from the drone swarm to the hammock."
+    }
+  },
+  {
     "id": "2026-12-27-kuh-im-buero",
     "date": "2026-12-27",
     "image": "city",
