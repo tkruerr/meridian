@@ -441,7 +441,7 @@ let titleOpen = (() => { try { const skip = sessionStorage.getItem('meridian.pic
 const stage = new Stage();
 function syncTitle() {
   const on = titleOpen && !started;
-  if (document.body.classList.toggle('titled', on)) stage.start(); else stage.stop();
+  if (document.body.classList.toggle('titled', on)) { stage.start(); audio.setMood('title'); } else { stage.stop(); if (!started) audio.setMood('peace'); }
   // Hinter dem Startbildschirm muss die Karte nicht mitlaufen
   if (view.app.ticker) { if (on || filmOpen()) view.app.ticker.stop(); else if (!view.app.ticker.started) view.app.ticker.start(); }
 }

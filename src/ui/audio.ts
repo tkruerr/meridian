@@ -16,7 +16,7 @@ export type Sfx =
   | 'build' | 'coins' | 'study' | 'march' | 'engine' | 'horn' // Befehle (cues.ts)
   | 'jet' | 'flash' | 'ring' | 'cheer' | 'boo' | 'curtain' | 'voice' // Zwischensequenzen (cinema.ts)
   | 'note0' | 'note1' | 'note2' | 'note3'; // Pauke, Tuba, Geige, Trompete (band.ts)
-export type Mood = 'peace' | 'war';
+export type Mood = 'peace' | 'war' | 'title';
 
 export interface AudioSettings {
   master: number; // 0…1
@@ -59,14 +59,22 @@ export const CHORDS: Record<Mood, number[][]> = {
     [43, 55, 59, 62], [45, 52, 60, 64], [46, 53, 58, 62], [45, 52, 57, 62]], // G · Am · B♭ · Asus4
   war: [[45, 52, 55, 60], [41, 48, 53, 57], [43, 50, 55, 58], [40, 47, 52, 56], // Am · F · Gm · E
     [50, 57, 62, 65], [45, 52, 57, 60], [41, 53, 57, 60], [40, 52, 56, 59]], // Dm · Am · F · E
+  title: [[50, 57, 62, 65], [46, 53, 58, 62], [41, 53, 57, 60], [48, 55, 60, 64], [43, 50, 58, 62], [50, 57, 62, 65], [46, 53, 58, 62], [45, 52, 57, 61]], // Dm · B♭ · F · C · Gm · Dm · B♭ · A
 };
 export const SCALES: Record<Mood, number[]> = {
   peace: [62, 64, 65, 67, 69, 71, 72, 74, 76], // D-Dorisch
   war: [57, 59, 60, 62, 64, 65, 68, 69, 71], // A-Moll harmonisch
+  title: [61, 62, 64, 65, 67, 69, 70, 72, 74], // D-Moll harmonisch
 };
 export const midiHz = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
-const CHORD_SEC = 9;
+/** Wie lange ein Akkord dauert, in Sekunden. */
+export const CHORD_SEC: Record<Mood, number> = { peace: 9, war: 9, title: 4.8 };
+/** Das Meridian-Thema auf dem Startbildschirm, ein Takt je Akkord: Ton, Schlag, Länge in Schlägen. */
+export const THEME: readonly (readonly [number, number, number][])[] = [
+  [[62, 0, 1.5], [65, 1.5, 0.5], [69, 2, 2]], [[70, 0, 1.5], [69, 1.5, 0.5], [65, 2, 2]], [[72, 0, 1.5], [70, 1.5, 0.5], [69, 2, 2]], [[67, 0, 1.5], [69, 1.5, 0.5], [64, 2, 2]],
+  [[67, 0, 1.5], [70, 1.5, 0.5], [74, 2, 2]], [[74, 0, 1], [72, 1, 1], [69, 2, 2]], [[70, 0, 1], [69, 1, 1], [67, 2, 1], [65, 3, 1]], [[64, 0, 2], [61, 2, 2]],
+];
 
 export interface Note { m: number; at: number; dur: number }
 /** Rhythmen der Melodie in Sekunden ab Akkordbeginn: jede endet auf einem langen Ton. */
@@ -163,7 +171,7 @@ class AudioEngine {
 
   onChange(f: () => void): void { this.listeners.add(f); }
 
-  setMood(m: Mood): void { this.mood = m; }
+  setMood(m: Mood): void { if (m !== this.mood) { this.mood = m; this.chordIdx = 0; } }
 
   private applyGains(): void {
     if (!this.ctx) return;
@@ -271,11 +279,11 @@ class AudioEngine {
     }
   }
 
-  private lowpass(freq: number, at: number, dur: number): BiquadFilterNode {
+  private lowpass(freq: number, at: number, dur: number, out: AudioNode = this.sfx): BiquadFilterNode {
     const f = this.ctx!.createBiquadFilter();
     f.type = 'lowpass';
     f.frequency.value = freq;
-    f.connect(this.sfx);
+    f.connect(out);
     // Filter nach dem Klang wieder abhängen, damit nichts liegen bleibt.
     window.setTimeout(() => f.disconnect(), (at - this.ctx!.currentTime + dur + 0.5) * 1000);
     return f;
@@ -349,7 +357,7 @@ class AudioEngine {
     }
     while (this.nextChord < ctx.currentTime + 2) {
       this.playChord(this.nextChord);
-      this.nextChord += CHORD_SEC;
+      this.nextChord += CHORD_SEC[this.mood];
     }
   }
 
@@ -358,7 +366,7 @@ class AudioEngine {
     const mood = this.mood;
     const chords = CHORDS[mood];
     const chord = chords[this.chordIdx++ % chords.length];
-    const dur = CHORD_SEC + 3; // überlappende Flächen
+    const sec = CHORD_SEC[mood], dur = sec + 3; // überlappende Flächen
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
     lp.frequency.setValueAtTime(mood === 'war' ? 500 : 700, at);
@@ -390,14 +398,24 @@ class AudioEngine {
     this.tone(midiHz(chord[0] - 12), at, dur, 0.08, 'sine', this.music, 0, 3); // Grundton eine Oktave tiefer
     // Melodie, weich und mit viel Hall. Jeder vierte Akkord bleibt meist ohne, damit die Musik Luft holt.
     const step = (this.chordIdx - 1) % chords.length;
+    if (mood === 'title') { // Hörner spielen das Thema, darunter Pauken auf eins und drei
+      const beat = sec / 4;
+      for (const [m, b, l] of THEME[step]) {
+        const d = l * beat + 0.35, h = this.lowpass(1300, at + b * beat, d, this.music);
+        for (const x of [-0.05, 0.05]) this.tone(midiHz(m - 12 + x), at + b * beat, d, 0.035, 'sawtooth', h, 0, 0.09, 0.5);
+        this.tone(midiHz(m), at + b * beat, d, 0.03, 'sine', this.music, 0, 0.08, 0.7);
+      }
+      this.drum(at, 0.16, 73, this.music); this.drum(at + 2 * beat, 0.09, 55, this.music);
+      return;
+    }
     if (step % 4 !== 3 || Math.random() < 0.3) for (const q of phrase(chord, SCALES[mood], this.lastNote)) {
       this.tone(midiHz(q.m), at + q.at, q.dur, 0.055, 'sine', this.music, 0, 0.06, 0.8);
       this.tone(midiHz(q.m), at + q.at, q.dur * 0.6, 0.014, 'triangle', this.music, 0, 0.03, 0.8);
       this.lastNote = q.m;
     }
     // Im zweiten Teil des Friedensstücks laufen gezupfte Töne durch den Akkord.
-    if (mood === 'peace' && step >= 4) for (let i = 0; i < CHORD_SEC / 0.75; i++) this.tone(midiHz(chord[[0, 2, 3, 1][i % 4]] + 12), at + i * 0.75, 1.1, i % 4 ? 0.016 : 0.024, 'triangle', this.music, 0, 0.008, 0.6);
-    if (mood === 'war') for (let i = 0; i < CHORD_SEC / 1.5; i++) this.drum(at + i * 1.5, i % 2 ? 0.1 : 0.18, 55, this.music);
+    if (mood === 'peace' && step >= 4) for (let i = 0; i < sec / 0.75; i++) this.tone(midiHz(chord[[0, 2, 3, 1][i % 4]] + 12), at + i * 0.75, 1.1, i % 4 ? 0.016 : 0.024, 'triangle', this.music, 0, 0.008, 0.6);
+    if (mood === 'war') for (let i = 0; i < sec / 1.5; i++) this.drum(at + i * 1.5, i % 2 ? 0.1 : 0.18, 55, this.music);
   }
 
   stop(): void { window.clearInterval(this.timer); void this.ctx?.close(); this.ctx = null; }

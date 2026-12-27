@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHORDS, DEFAULT_AUDIO, SCALES, SFX_GAP, audio, midiHz, parseSettings, phrase } from '../src/ui/audio';
+import { CHORDS, THEME, DEFAULT_AUDIO, SCALES, SFX_GAP, audio, midiHz, parseSettings, phrase } from '../src/ui/audio';
 
 describe('Klang', () => {
   it('liest Einstellungen robust', () => {
@@ -23,7 +23,7 @@ describe('Klang', () => {
 
   it('Musik bleibt in hörbaren Lagen', () => {
     expect(midiHz(69)).toBeCloseTo(440);
-    for (const mood of ['peace', 'war'] as const) {
+    for (const mood of ['peace', 'war', 'title'] as const) {
       for (const c of CHORDS[mood]) for (const m of c) expect(midiHz(m)).toBeGreaterThan(80);
       for (const m of SCALES[mood]) expect(midiHz(m)).toBeLessThan(1000);
     }
@@ -42,5 +42,14 @@ describe('Klang', () => {
       }
       for (let i = 1; i < q.length; i++) { expect(q[i].at).toBeGreaterThan(q[i - 1].at); expect(Math.abs(q[i].m - q[i - 1].m)).toBeLessThanOrEqual(9); }
     }
+  });
+
+  it('Das Startthema füllt jeden Takt und beginnt und endet auf Akkordtönen', () => {
+    expect(THEME.length).toBe(CHORDS.title.length);
+    THEME.forEach((bar, i) => {
+      expect(bar.reduce((n, q) => n + q[2], 0)).toBe(4);
+      const pc = CHORDS.title[i].map((m) => m % 12);
+      for (const q of [bar[0], bar[bar.length - 1]]) expect(pc, `Takt ${i + 1}`).toContain(q[0] % 12);
+    });
   });
 });
