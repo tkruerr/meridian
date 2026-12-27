@@ -2233,7 +2233,7 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
       if (s.cities) {
         const kinds = UNIT_KINDS.map((u) => [u, stack.filter((x) => (x.kind ?? 'inf') === u).length] as const).filter((x) => x[1]);
         const xp = stack.reduce((v, x) => v + (x.xp ?? 0), 0) / stack.length;
-        lines.push(esc(kinds.map(([u, n]) => (n > 1 ? `${n} × ` : '') + t('u_' + u)).join(', ') + (xp >= 0.05 ? ` · ${t('xp')} ${Math.round(xp * 100)}${percent()}` : '')));
+        lines.push(esc(kinds.map(([u, n]) => (n > 1 ? `${n} × ` : '') + t('u_' + u)).join(', ') + (xp >= 0.05 ? `, ${t('xp')} ${Math.round(xp * 100)}${percent()}` : '')));
         for (const x of stack) if (x.lore) lines.push(`<b>${esc(loreName(s, x.lore))}</b>`);
         for (const x of stack) if (x.gen) lines.push(`★ ${esc(x.gen.name)}, ${esc([x.gen.trait, ...(x.gen.extra ?? [])].map((g) => t('gt_' + g)).join(', '))} (${esc(t('genLevel', { n: generalLevel(x.gen.xp) }))})`);
       }
