@@ -139,6 +139,8 @@ import { CAPSULE_GROW, CAPSULE_PAY, CAPSULE_RICH, CAPSULE_SORRY, CAPSULE_STAB, C
 import type { CapsuleShot } from './capsule';
 import { goneTrick, hatTrick, MAGIC_ROUNDS, MAGIC_STAB, MAGIC_THINGS, magicOpen } from '../sim/magic';
 import { hatSpot, MAGIC_WAIT, type MagicShot } from './magic';
+import { CAKE_FOLK, CAKE_SIZES, CAKE_STAB, cakeCase, cakeClash, cakeOpen } from '../sim/cake';
+import { cakeSpot, type CakeShot } from './cake';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1752,6 +1754,29 @@ export const magicFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   const n = x.done; if (!n) return;
   yield { shot: shot('end', { n }), chap: t('mgc_sum', { h: x.hits, m: total }), title: t('mgc_e' + n), text: t(`mgc_e${n}_s`, { a: MAGIC_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Der Tortenkrimi ----------
+export const cakeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.cake; if (!x || !cakeOpen(s)) return;
+  const place = t('cke_place', { date: o.date() }), on = () => s.cake === x && cakeOpen(s), total = CAKE_SIZES.length, shot = (what: CakeShot['what'], more: Partial<CakeShot> = {}): Shot => ({ k: 'cake', what, loot: Math.min(x.round, total - 1), ...more });
+  if (!x.round && x.tried === undefined) {
+    let go = false;
+    yield { shot: shot('scene'), chap: place, title: t('cke_t'), text: t('cke_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Search', label: t('cke_go'), sub: t('cke_go_s', { a: CAKE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('cke_no'), go: () => o.run({ t: 'cake', pick: -1 }) }] };
+    if (!go || !on()) return;
+  }
+  while (on()) {
+    const r = x.round, q = cakeCase(x.seed, r), name = (i: number): string => t('cke_n_' + CAKE_FOLK[q.folk[i]].id), chap = t('cke_pts', { n: r + 1, m: total, p: x.pts }), base = { folk: q.folk, loot: r };
+    const line = (i: number): string => { const y = q.says[i]; return y.k === 'self' ? t('cke_self') : y.k === 'or' ? t('cke_or', { a: name(y.a), b: name(y.b) }) : 'm' in y ? t(`cke_${y.k}_${y.m}`) : t('cke_' + y.k, { a: name(y.a) }); };
+    if (r && x.tried === undefined) { let go = false; yield { shot: shot('scene'), chap, text: t('cke_r' + r), sound: 'move', picks: [{ icon: 'Search', label: t('cke_ask'), go: () => { go = true; } }] }; if (!go || !on()) return; }
+    let pick = -1; const was = x.tried;
+    yield { shot: shot('line', { ...base, out: was }), chap, grip: true, text: t(was === undefined ? 'cke_who' : 'cke_again'), hint: r && was === undefined ? undefined : { face: castHtml('emil'), text: t(was === undefined ? 'cke_tip' : 'cke_tip2') }, picks: q.folk.map((_, i): Pick => ({ icon: 'Megaphone', label: name(i), sub: line(i), off: i === was, spot: cakeSpot(i, q.folk.length), go: () => { pick = i; } })) };
+    if (pick < 0 || !on()) return; o.run({ t: 'cake', pick }); if (x.round === r && x.tried === was) return;
+    if (pick !== q.right) { const y = cakeClash(q, pick); yield { shot: shot('wrong', { ...base, who: pick, out: was }), chap, grip: true, text: `${t('cke_no' + (pick + r) % 3)} ${y === pick ? t('cke_why_self', { a: name(pick), x: line(pick) }) : t('cke_why', { a: name(pick), b: name(y), x: line(y) })}`, sound: 'boo' }; }
+    if (x.round > r) yield { shot: shot('caught', { ...base, who: q.right }), chap, grip: true, text: t(pick === q.right ? 'cke_yes' + r : 'cke_late', { a: name(q.right) }), sound: pick === q.right ? 'cheer' : undefined };
+  }
+  const n = x.done; if (!n) return;
+  yield { shot: shot('end', { n }), chap: t('cke_sum', { p: x.pts, m: total * 2 }), title: t('cke_e' + n), text: t(`cke_e${n}_s`, { a: CAKE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------

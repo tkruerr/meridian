@@ -12,7 +12,7 @@ type At = readonly [number, number];
 export const AIR_FILM = 31; // Platz in FILMS (main.ts)
 /** from: Lage beider Ballons vor der Runde; moves: wohin der Spieler kann; end: n Sterne */
 export interface BalloonShot { x: Pick<BalloonRace, 'wind' | 'me' | 'them'>; what: 'look' | 'fly' | 'end'; from?: readonly [At, At]; moves?: readonly At[]; n?: number; own: readonly number[]; foe: readonly number[] }
-const CW = 39, CH = 92, X0 = 228, Y0 = 52, INK = '#0b1220', GOLD = '#ffd36b', SK = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'], HA = ['#3a2a22', '#15161c', '#b5622c', '#e0c070'], CO = ['#5aa7e0', '#f08a3a', '#8d5aa8', '#e2604a'];
+const CW = 39, CH = 92, X0 = 228, Y0 = 52, INK = '#0b1220', GOLD = '#ffd36b', SK = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'], HA = ['#3a2a22', '#15161c', '#b5622c', '#e0c070'], CO = ['#4a769c', '#b87038', '#735484', '#a84c3e'];
 /** Fläche eines Feldes im Bild, zum Antippen. */
 export const airSpot = ([c, r]: At): [number, number, number, number] => [X0 + c * CW - 6, Y0 + r * CH, CW + 12, CH];
 const mid = ([c, r]: At): [number, number] => [X0 + c * CW + CW / 2, Y0 + r * CH + CH / 2];

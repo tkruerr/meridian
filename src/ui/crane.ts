@@ -11,7 +11,7 @@ type Ctx = CanvasRenderingContext2D;
 export const CRANE_FILM = 30; // Platz in FILMS (main.ts)
 /** clock.v: Lage des schwingenden Steins, schreibt der Zeichner; at, w: der eben losgelassene Stein; hit: genau, daneben oder dazwischen */
 export interface CraneShot { rows: CraneJob['rows']; miss: number; what: 'swing' | 'drop' | 'end'; clock?: { v: number }; at?: number; w?: number; hit?: 'perfect' | 'ok' | 'miss'; n?: number; color: readonly number[] }
-const H = 35, BASE = 330, INK = '#0b1220', GOLD = '#ffd36b', SK = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'], HA = ['#3a2a22', '#15161c', '#b5622c', '#e0c070'], CO = ['#5aa7e0', '#f08a3a', '#8d5aa8', '#e2604a'], PERIOD = [4.4, 4, 3.6, 3.2, 2.9];
+const H = 35, BASE = 330, INK = '#0b1220', GOLD = '#ffd36b', SK = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'], HA = ['#3a2a22', '#15161c', '#b5622c', '#e0c070'], CO = ['#4a769c', '#b87038', '#735484', '#a84c3e'], PERIOD = [4.4, 4, 3.6, 3.2, 2.9];
 /** Gleichmäßig hin und her, je Stein etwas schneller. */
 export const swing = (row: number, b: number): number => { const p = (b / PERIOD[Math.min(row, 4)] + (row % 2 ? 0.5 : 0)) % 1; return Math.round(CRANE_SWING * (p < 0.5 ? 4 * p - 1 : 3 - 4 * p)); };
 function stone(c: Ctx, x: number, y: number, w: number, i: number, r = 0): void { c.save(); c.translate(x, y); c.rotate(r); box(c, ['#e9e1cf', '#dcd2bc'][i % 2], -w / 2, -H, w, H - 1, 4); box(c, 'rgba(255,255,255,.5)', -w / 2 + 3, -H + 3, w - 6, 5, 2); box(c, 'rgba(120,96,60,.28)', -w / 2, -9, w, 8, 3); box(c, '#d8a53a', -w / 2, -H + 14, w, 9, 1); for (let a = -w / 2 + 14; a < w / 2 - 8; a += 24) oval(c, '#fff0b8', a, -H + 18.5, 2.6); c.restore(); }

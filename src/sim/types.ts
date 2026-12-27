@@ -517,6 +517,7 @@ export type GameEvent =
   | { type: 'dive'; how: 'start' | 'done'; n?: number }
   | { type: 'capsule'; how: 'start' | 'sunk' | 'due' | 'done'; kept?: boolean }
   | { type: 'magic'; how: 'start' | 'done'; n?: number }
+  | { type: 'cake'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -771,6 +772,8 @@ export interface CapsuleThen { day: number; area: number; income: number; stab: 
 export interface Capsule { next: number; count: number; until?: number; vow?: number; thing?: number; years?: number; then?: CapsuleThen }
 /** Zaubershow: Trick und Treffer; done nur im Film nach dem Ende (magic.ts) */
 export interface MagicJob { until: number; seed: number; round: number; hits: number; done?: number }
+/** Tortenkrimi: Fall, Punkte, schon falsch beschuldigter Platz; done nur im Film nach dem Ende (cake.ts) */
+export interface CakeJob { until: number; seed: number; round: number; pts: number; tried?: number; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -1038,6 +1041,7 @@ export interface GameState {
   dive?: DiveJob; diveNext?: number; // Schatztauchen (dive.ts)
   capsule?: Capsule; // Zeitkapsel (capsule.ts)
   magic?: MagicJob; magicNext?: number; // Zaubershow (magic.ts)
+  cake?: CakeJob; cakeNext?: number; // Tortenkrimi (cake.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
