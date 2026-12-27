@@ -33,6 +33,7 @@ export function toggleTreaty(): void { open = !open; }
 export function fillBest(s: GameState, on: number): void { open = true; draftFor = on; draft = bestTerms(s, on) ?? []; }
 /** Klausel an- oder abwählen; v ist ihr Platz in der Liste der möglichen Klauseln. */
 export function toggleClause(s: GameState, on: number, v: number): void {
+  if (on < 0 || !findWar(s, s.player, on)) return; // Tipp auf einen Vertrag, der gerade verschwunden ist
   if (draftFor !== on) { draftFor = on; draft = []; }
   const x = clauseOptions(s, s.player, on)[v];
   if (x) draft = draft.includes(x) ? draft.filter((y) => y !== x) : [...draft, x];
