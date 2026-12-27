@@ -2028,6 +2028,19 @@
     }
   },
   {
+    "id": "2026-12-27-tiergeneraele",
+    "date": "2026-12-27",
+    "image": "fort",
+    "title": {
+      "de": "Tiergeneräle: Jeder Gegner kämpft anders",
+      "en": "Animal generals: every enemy fights differently"
+    },
+    "text": {
+      "de": "Wer in einer großen Schlacht selbst befehligt, trifft jetzt auf fünf besondere Gegner. General Rammbock schickt fast alle auf einen Fleck, General Dachs vertraut dem Gelände, General Hamster verteilt alles gleich, General Papagei macht dich nach, und Generalin Fuchs merkt sich, was du zuletzt getan hast. Lerne ihre Gewohnheiten und nutze sie aus! Außerdem erklären Bots niemandem mehr den Krieg, zu dem ihre Truppen gar nicht hinkommen.",
+      "en": "When you take command in a great battle, you now meet five special opponents. General Ram sends almost everyone to one spot, General Badger trusts the terrain, General Hamster spreads everything evenly, General Parrot copies you, and General Vixen remembers what you did last. Learn their habits and use them! Bots also no longer declare war on countries their troops cannot reach."
+    }
+  },
+  {
     "id": "2026-12-27-schlachtfeld",
     "date": "2026-12-27",
     "image": "land",

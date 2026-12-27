@@ -2,6 +2,7 @@
 // Panzer überrollen Soldaten, Soldaten stürmen Geschütze, Geschütze stoppen Panzer; dazu hilft das Gelände. Späher zeigen, wie viele Feinde
 // wo stehen, und bei einem Teil auch, was es ist. Zusammensetzung wie bei den echten Armeen vor Ort. Ohne Zufallsstrom.
 
+import { styleOf, type StyleId } from './ai-style';
 import { clashOpen, clashSides } from './clash';
 import { generalLevel } from './units';
 import type { Army, GameState, LeadGround, LeadLane } from './types';
@@ -24,12 +25,28 @@ function teams(list: readonly Army[], n: number): LeadLane {
   return out;
 }
 export const leadOpen = (s: GameState): boolean => clashOpen(s) && !!s.clash!.lead;
+/** Der General drüben hat Gewohnheiten, passend zum Spielstil seines Landes: Wer sie kennt, weiß mehr als die Späher. */
+export type LeadChief = 'bull' | 'badger' | 'hamster' | 'fox' | 'parrot';
+const CHIEF: Record<StyleId, LeadChief> = { conqueror: 'bull', fortress: 'badger', trader: 'hamster', shadow: 'fox', balanced: 'parrot' };
+export const leadChief = (s: GameState, foe: number): LeadChief => CHIEF[styleOf(s, foe)];
+const HABIT = 0.8; // so oft folgt ein Verband der Gewohnheit, sonst steht er irgendwo
+/** Wohin stellt der General den i-ten Verband der Art k? -1: keine Meinung */
+function habit(s: GameState, chief: LeadChief, k: number, main: number, lanes: LeadLane[]): number {
+  const l = s.clash!.lead!, last = l.log.at(-1)?.mine;
+  if (chief === 'bull') return main; // alles auf einen Fleck, und der wandert jede Runde eins weiter
+  if (chief === 'badger') return l.ground.indexOf(LEAD_GROUNDS[k]);
+  if (chief === 'hamster') { const n = lanes.map((x) => x[0] + x[1] + x[2]), low = Math.min(...n); return n.indexOf(low); }
+  if (!last) return -1;
+  // Fuchs: dorthin, wo eben die stand, die er schlägt. Papagei: macht die letzte Aufstellung nach.
+  const want = last.map((x, at) => (chief === 'fox' ? x[LEAD_BEATS[k]] : x[k]) - lanes[at][k]), best = Math.max(...want);
+  return best > 0 ? want.indexOf(best) : -1;
+}
 /** Aufstellung des Feindes für diese Runde und was die Späher davon erkennen */
 function deploy(s: GameState): void {
   const l = s.clash!.lead!, lanes: LeadLane[] = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], seen: LeadLane[] = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], all: [number, number][] = [];
   let key = 100 * (l.round + 1);
-  const main = Math.floor(odd(s, key++) * 3); // Schwerpunkt der Runde
-  l.foe.forEach((n, k) => { for (let i = 0; i < n; i++) { const r = odd(s, key++), at = r < 0.36 ? main : r < 0.62 ? l.ground.indexOf(LEAD_GROUNDS[k]) : Math.floor(odd(s, key++) * 3); lanes[at][k]++; all.push([at, k]); } });
+  const chief = leadChief(s, s.clash!.foe), main = (Math.floor(odd(s, 99) * 3) + l.round) % 3;
+  l.foe.forEach((n, k) => { for (let i = 0; i < n; i++) { const r = odd(s, key++), any = Math.floor(odd(s, key++) * 3), h = habit(s, chief, k, main, lanes), at = h >= 0 && r < HABIT ? h : any; lanes[at][k]++; all.push([at, k]); } });
   for (let i = 0; i < l.spot && all.length; i++) { const [at, k] = all.splice(Math.floor(odd(s, key++) * all.length), 1)[0]; seen[at][k]++; }
   l.plan = lanes; l.seen = seen;
 }
