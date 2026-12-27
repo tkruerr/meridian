@@ -2470,6 +2470,19 @@
     }
   },
   {
+    "id": "2026-12-27-kessel",
+    "date": "2026-12-27",
+    "image": "moon",
+    "title": {
+      "de": "Raus aus dem Kessel!",
+      "en": "Out of the pocket!"
+    },
+    "text": {
+      "de": "Ist eine deiner Armeen eingeschlossen, fragt Otto dich jetzt, wie es weitergeht: nachts auf Socken hinausschleichen, mit halben Portionen durchhalten, Essen aus dem Flugzeug werfen oder die weiße Fahne zeigen. Sitzt der Gegner in deinem Kessel, tauschst du Suppe gegen Waffen oder spielst ihm so lange Schlager vor, bis er die Ohren zuhält.",
+      "en": "If one of your armies is surrounded, Otto now asks you what to do: sneak out at night in socks, hold on with half rations, drop food from planes or show the white flag. If the enemy sits in your pocket, you swap soup for weapons or play them pop songs until they cover their ears."
+    }
+  },
+  {
     "id": "2026-12-27-auffuellen",
     "date": "2026-12-27",
     "image": "parade",

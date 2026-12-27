@@ -41,6 +41,7 @@ import { trickAdvice } from './tricks';
 import { gearAdvice } from './gears';
 import { grumAdvice, grumOpen } from './grum';
 import { stormAdvice, stormHelp, stormWarn } from './storm';
+import { kesselAdvice, kesselOpen } from './kessel';
 import { meteorAdvice, meteorFell, meteorMeet, meteorWon } from './meteor';
 import { pirateAdvice, pirateOpen, pirateWon } from './pirate';
 import { bazaarAdvice, bidOpen } from './bazaar';
@@ -121,6 +122,7 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (bidOpen(s)) yield ['bazaar', [['keep', { t: 'bazaarBid', act: 'no' }]]];
     if (bazaarAdvice(s)) yield ['bazaar', [['buy', { t: 'bazaar' }]]];
     if (stormWarn(s) || stormHelp(s)) { const act = stormAdvice(s); yield ['storm', [[act, { t: 'storm', act }]]]; }
+    if (kesselOpen(s)) { const act = kesselAdvice(s); yield ['kessel', [[act, { t: 'kessel', act }]]]; }
     if (meteorFell(s) || meteorMeet(s) || meteorWon(s)) { const act = meteorAdvice(s); yield ['meteor', [[act, { t: 'meteor', act }]]]; }
     if (pirateWon(s)) yield ['pirate', [['keep', { t: 'pirate', act: 'keep' }]]];
     else if (pirateOpen(s)) { const to = pirateAdvice(s); yield ['pirate', [to >= 0 ? ['trap', { t: 'pirate', act: 'trap', to }] : ['skip', { t: 'pirate', act: 'skip' }]]]; }

@@ -189,6 +189,7 @@ export * from './grum';
 export * from './pirate';
 export * from './storm';
 export * from './meteor';
+export * from './kessel';
 export * from './bazaar';
 export * from './ideas';
 export * from './lead';
@@ -206,7 +207,7 @@ export { clearGold, CLEAR_STAB, perilBlock, perilMen, perilOpen, reliefFor, WATC
 export * from './cold';
 export * from './clash';
 export { GUARD_COVER, GUARD_MAX, RAID_GOLD, RAID_HURT, BLOCKADE_PER_FLEET, escort } from './navy';
-export { STANCES, STANCE_IDS, OPS, OP_IDS, CP_MAX, CP_START, POCKET_DAYS, cpOf, cpRate, digCover, digMax, opArmies, opBlock, supplied } from './front';
+export { STANCES, STANCE_IDS, OPS, OP_IDS, CP_MAX, CP_START, POCKET_DAYS, POCKET_MORE, cpOf, cpRate, digCover, digMax, opArmies, opBlock, supplied } from './front';
 export { DISARM_SHARE, REPAR_SHARE, TREATY_YEARS, borderLand, cityLand, clauseCost, clauseGold, clauseOptions, clauseTech, disarmed, isGive, offeredDeal, rumpLand, treatyBudget, treatyRest, type Clause } from './treaty';
 export { BLUFF_DAYS, CLAIM_DAYS, ULT_DAYS, massed, ultimatumAnswer, ultimatumBlock, ultimatumOptions } from './ultimatum';
 export { AMBITIONS, ambitionDef, ambitionProgress, chooseAmbition, rivalOf } from './ambition';
