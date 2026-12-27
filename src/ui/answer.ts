@@ -2,6 +2,7 @@
 
 import { answerGold, answersFor, type Answer, type Fx } from '../sim';
 import { topicHtml } from './art';
+import { DEAL_FILM } from './dealart';
 import { t } from './i18n';
 import { fxText, signed, type WinCtx } from './windows';
 
@@ -19,5 +20,5 @@ function effects(c: WinCtx, a: Answer): string {
 export function answerCard(c: WinCtx): string {
   const { s, esc } = c, w = s.worldEvent!;
   const btns = answersFor(s).map((a) => `<button data-cmd="${esc(JSON.stringify({ t: 'answer', id: a.id }))}" ${answerGold(s, a) > Math.max(0, s.countries[s.player].treasury) ? 'disabled' : ''}>${c.icon(ICON[a.id])}<span>${esc(t('aw_' + w.kind + '_' + a.id))}<small>${esc(effects(c, a))}</small></span></button>`).join('');
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml(ART[w.kind])}<b>${esc(t('awt_' + w.kind))}</b><p>${esc(t('sit_world_' + w.kind, { cont: w.continent ? t('cont_' + w.continent) : '', date: c.fdate(w.until) }))} ${esc(t('awText'))}</p><div class="aims">${btns}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'answer', id: 'none' }))}">${esc(t('awNone'))}</button></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml(ART[w.kind])}<b>${esc(t('awt_' + w.kind))}</b><p>${esc(t('sit_world_' + w.kind, { cont: w.continent ? t('cont_' + w.continent) : '', date: c.fdate(w.until) }))} ${esc(t('awText'))}</p><div class="aims"><button data-a="film" data-v="${DEAL_FILM.answer}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_answer'))}</small></span></button>${btns}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'answer', id: 'none' }))}">${esc(t('awNone'))}</button></div>`;
 }

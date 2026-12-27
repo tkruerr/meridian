@@ -2,6 +2,7 @@
 
 import { crisisBlock, CRISIS_DAYS, LOYAL_HEAT, LOYAL_REL, MEDIATE_HEAT, MEDIATE_REL, mediateCost, OUT_REL, OUT_TRUCE, patron, ARMS_HEAT, COLD_BRINK, SMEAR_COH, SMEAR_HEAT, TALK_HEAT, coldBlock, coldGold, leagueOf, sideOf, smearSide, type ColdAct, type CrisisAct } from '../sim';
 import { topicHtml } from './art';
+import { DEAL_FILM } from './dealart';
 import { t } from './i18n';
 import { flag, signed, type WinCtx } from './windows';
 
@@ -33,5 +34,5 @@ export function crisisCard(c: WinCtx): string {
     const why = crisisBlock(s, act);
     return `<button data-cmd="${esc(JSON.stringify({ t: 'brink', act }))}" ${why ? 'disabled' : ''}>${c.icon(icon)}<span>${esc(t('cr_' + act, n))}<small>${esc(why ? t('cr_no_' + why, n) : t(`cr_${act}_s`, n) + (act === 'out' && member ? ' ' + t('cr_out_m', n) : ''))}</small></span></button>`;
   };
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('cold2')}<b>${esc(t('cr'))}</b><p>${esc(t('cr_t', { ...n, d: CRISIS_DAYS }))}</p><div class="aims">${btn('mediate', 'Handshake')}${lead ? '' : btn('loyal', 'Swords') + btn('out', 'Shield')}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'brink', act: 'none' }))}">${esc(t('cr_none'))}</button><small class="hint">${esc(t('until', { date: c.fdate(k.crisis!) }))}</small></div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('cold2')}<b>${esc(t('cr'))}</b><p>${esc(t('cr_t', { ...n, d: CRISIS_DAYS }))}</p><div class="aims"><button data-a="film" data-v="${DEAL_FILM.crisis}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_crisis'))}</small></span></button>${btn('mediate', 'Handshake')}${lead ? '' : btn('loyal', 'Swords') + btn('out', 'Shield')}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'brink', act: 'none' }))}">${esc(t('cr_none'))}</button><small class="hint">${esc(t('until', { date: c.fdate(k.crisis!) }))}</small></div>`;
 }

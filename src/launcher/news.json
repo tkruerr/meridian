@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-schwarze-segel",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Schwarze Segel am Horizont",
+      "en": "Black sails on the horizon"
+    },
+    "text": {
+      "de": "Seuche, Dürre, Ölkrise, Aufschwung und Piraten erlebst du jetzt in eigenen Szenen, genauso den Aufmarsch an der Grenze, den Streit um die Handelsroute, die Welt am Abgrund, den Skandal im Kabinett und den Umsturz. Wer mag, setzt sich dabei auch mal einen Piratenhut auf.",
+      "en": "Plague, drought, oil crisis, boom and pirates now play out in scenes of their own, and so do the troops at the border, the quarrel over the trade route, the world on the brink, the cabinet scandal and the overthrow. If you like, you can even put on a pirate hat."
+    }
+  },
+  {
     "id": "2026-12-27-seifenblase",
     "date": "2026-12-27",
     "image": "city",
