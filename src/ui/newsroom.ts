@@ -17,7 +17,7 @@ export interface NewsroomShot { what: 'desk' | 'tones' | 'press' | 'page' | 'kio
 interface Tools { flag: (l: Land, x: number, y: number, w: number, h: number) => void }
 
 /** Rita Rapid, Füße auf 0, etwa 95 hoch: Locken, Reporterhut mit Presseschild, Kamera */
-function rita(c: Ctx, x: number, y: number, k: number, up: number, o: { oh?: boolean; tilt?: number } = {}): void {
+export function rita(c: Ctx, x: number, y: number, k: number, up: number, o: { oh?: boolean; tilt?: number } = {}): void {
   c.save(); c.translate(x, y); c.rotate(o.tilt ?? 0); c.scale(k, k); const hair = '#2a1a16'; for (const [a, b, r] of [[-9, -80, 6], [9, -80, 6], [-11, -72, 6], [11, -72, 6], [-10, -65, 5], [10, -65, 5]]) oval(c, hair, a, b, r, r);
   figure(c, 0, 0, 1, { coat: '#2f7a78', skin: '#c98f63', hair, up, i: 0, legs: '#4a3c5c', mood: o.oh ? 'oh' : 'glad' }); oval(c, '#b88a54', 0, -84, 17, 4); box(c, '#b88a54', -10, -98, 20, 14, 5); box(c, '#5c3c28', -10, -88, 20, 3.4, 0); box(c, '#fffaf0', 3, -97, 9, 8, 1); line(c, '#d8505c', 1.2, 5, -94, 10, -94); line(c, '#d8505c', 1.2, 5, -91.5, 10, -91.5);
   line(c, '#3a2c28', 1.4, -8, -63, 0, -46, 8, -63); box(c, '#2a2430', -7, -50, 14, 9, 2); oval(c, '#8ab4d8', 0, -45.5, 3.4, 3.4); oval(c, '#ffffff', -1, -46.6, 1, 1); c.restore();

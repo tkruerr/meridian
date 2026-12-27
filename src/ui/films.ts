@@ -183,6 +183,17 @@ import { BAR_WINS } from '../sim/tricks';
 import { baronNews, traits } from './baron';
 import { FINI_LEARN, finiLesson, finiOpen, finiOrder, finiRound, finiWins } from '../sim/fini';
 import { finiWords } from './fini';
+import { CLK_DINO, CLK_NEED, clockOpen, clockPrice } from '../sim/clock';
+import { DONE_STAB, DONE_THREAT, moveBlock, PAY_WILL, payCostTalk, PRESS_REL, PRESS_THREAT, pressWill, TALK_MOVES, TALK_NEED, talkHolder, talkReady, talksOpen, talkWill, TERMS, TROOP_WILL, TROOP_YEARS, troopMen } from '../sim/mediate';
+import { clockLine } from './clock';
+import type { TickPic, TickShot } from './ticktock';
+import { talkGain } from './mediate';
+import type { SalonPic, SalonShot } from './salon';
+import type { MediateMove, MediateTerms } from '../sim/types';
+import { alienNight, alienOpen, UFO_FIX, UFO_LOVE, UFO_NIGHTS } from '../sim/alien';
+import { ALIEN_ICON, alienActs, alienSay } from './alien';
+import type { VisitorShot } from './visitor';
+import type { AlienAct } from '../sim/types';
 import { GIANT_ACTS, giantBlock, giantDare, giantHead, giantOpen, giantRatio, giantSoft, LAST_ACTS } from '../sim/giant';
 import { GOLDEN_AT, GOLDEN_BREAK, GOLDEN_COST, GOLDEN_DAYS, GOLDEN_FX, GOLDEN_IDS, goldenBlock, goldenOpen, HEIR_FX } from '../sim/golden';
 import { MATE_LIE_REL, MATE_THANKS, mateDue } from '../sim/mate';
@@ -2417,6 +2428,67 @@ export const mateFilm = (o: Studio, _fresh: boolean): Film => reel((function* ()
   yield { shot: epoch(o, foe, 'cards', 'due', { pics: ['pay', 'lie'] }), chap, grip: true, hold: true, text: t('epo_ask_mate', n), sound: 'select', picks: (['pay', 'lie'] as const).map((a, i): Pick => ({ icon: a === 'pay' ? 'Coins' : 'X', off: a === 'pay' && poor, label: t('mt_' + a, n), sub: a === 'pay' ? (poor ? t('pe_no_gold', n) : t('mt_pay_s', { r: signed(MATE_THANKS) })) : t('mt_lie_s', { r: signed(MATE_LIE_REL) }), spot: scentSpot(i, 2), go: () => { act = a; } })) };
   if (!act || s.mate !== m || !m.due) return; const a: MateAct = act, shown = epoch(o, foe, 'one', a); o.run({ t: 'mate', act: a });
   yield { shot: shown, chap: n.c, title: t('epo_a_' + a), text: t('epo_' + a, n), sound: a === 'pay' ? 'triumph' : 'boo' };
+})(), true);
+
+// ---------- Blip, der Besucher aus dem All ----------
+const BLIP_SOUND: Partial<Record<AlienAct, Beat['sound']>> = { fix: 'select', hide: 'move', army: 'move', give: 'loss', show: 'flash', shell: 'triumph', ok: 'triumph' };
+/** Eine Karte nach der anderen: Verrät eine Nacht das Geheimnis, steht sofort der Botschafter vor der Scheune */
+export const visitorFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), chap = t('chk_place', { date: o.date() });
+  for (let q = 0; q < 2 && alienOpen(s); q++) {
+    const a = s.alien!, card = a.card!, night = card === 'night', day = a.night, id = night ? alienNight(s).id : card === 'bye' && a.late ? 'late' : card, acts = [...alienActs(s)], who = card === 'seen' ? a.who! : -1, n = { c: who < 0 ? '' : o.name(who), n: card === 'back' ? a.hit ?? 0 : (day ?? 0) + 1, m: UFO_NIGHTS, f: a.fix ?? 0, of: UFO_FIX };
+    const was: [number, number] = [a.love ?? 0, a.hush ?? 0], parts = a.fix ?? 0, had = !!a.open, shot = (what: VisitorShot['what'], more: Partial<VisitorShot> = {}): Beat['shot'] => ({ k: 'visitor', what, id, own: land(s, s.player), who: who < 0 ? undefined : land(s, who), acts, fix: parts, parts, love: [was[0], was[0]], hush: [was[1], was[1]], hearts: UFO_LOVE, open: had, ...more }); let act: AlienAct | null = null;
+    yield { shot: shot('scene'), chap, title: t(`ufo_${id}_h`), text: t(night ? 'ufo_' + id : `ufo_${id}_t`, n), sound: card === 'crash' || card === 'seen' ? 'alarm' : card === 'back' ? 'jet' : 'curtain' };
+    if (card === 'back') act = 'ok';
+    else yield { shot: shot('cards'), chap: night ? t('blp_night', n) : chap, grip: true, hold: true, text: t('blp_ask_' + card, n), sound: 'select', picks: acts.map((x, i): Pick => { const p = alienSay(s, o.fmt, o.name, x); return { icon: ALIEN_ICON[x], off: p.off, label: p.title, sub: p.sub, spot: scentSpot(i, acts.length), go: () => { act = x; } }; }) };
+    if (!act || s.alien !== a || a.card !== card || a.night !== day) return; const x = act as AlienAct; o.run({ t: 'alien', act: x });
+    yield { shot: shot('reply', { act: x }), chap, text: t(x === 'pal' || x === 'hide' ? `blp_${id}_${x}` : 'blp_' + x, n), sound: BLIP_SOUND[x] ?? 'cheer' };
+    if (night) { const fix = a.fix ?? 0, done = fix >= UFO_FIX; yield { shot: shot('state', { fix, love: [was[0], a.love ?? 0], hush: [was[1], a.hush ?? 0] }), chap, title: done ? t('blp_done') : undefined, text: `${t('ufo_fix_n', { n: fix, m: UFO_FIX })}. ${t('ufo_love_n', { n: a.love ?? 0, m: UFO_LOVE })}. ${a.open ? t('ufo_open_n') : t('ufo_hush_n', { n: Math.max(0, a.hush ?? 0) })}.`, sound: done ? 'triumph' : (a.hush ?? 0) < 25 ? 'alarm' : 'notify' }; }
+    if (s.alien?.card !== 'seen') return;
+  }
+})(), true);
+
+// ---------- Zeitmaschine und Vermitteln ----------
+export const tickFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), k = s.clock; if (!k || !clockOpen(s)) return; const chap = t('tkt_place', { date: o.date() }), shot = (what: TickShot['what'], pic: TickPic, more: Partial<TickShot> = {}): Beat['shot'] => ({ k: 'tick', what, pic, own: land(s, s.player), ...more });
+  if (k.card === 'meet') {
+    const v = o.fmt(clockPrice(s)), poor = s.countries[s.player].treasury < clockPrice(s), acts = ['yes', 'no'] as const; let act: 'yes' | 'no' | null = null;
+    yield { shot: shot('one', 'meet'), chap, title: t('clk_meet_h'), text: t('clk_meet_t'), sound: 'curtain' };
+    yield { shot: shot('cards', 'meet', { pics: acts }), chap, grip: true, hold: true, text: t('tkt_ask', { n: CLK_NEED }), sound: 'select', picks: acts.map((a, i): Pick => ({ icon: a === 'yes' ? 'Hourglass' : 'ArrowLeft', off: a === 'yes' && poor, label: t(`clk_${a}_b`), sub: a === 'no' ? t('clk_no_s') : poor ? t('pe_no_gold', { v }) : t('clk_yes_s', { v }), spot: scentSpot(i, 2), go: () => { act = a; } })) };
+    if (!act || s.clock !== k || k.card !== 'meet') return; const a = act as 'yes' | 'no'; o.run({ t: 'clock', act: a });
+    yield { shot: shot('one', a), chap, text: t('tkt_' + a, { n: CLK_NEED }), sound: a === 'yes' ? 'triumph' : 'notify' }; return;
+  }
+  const w = o.win?.(), here = w?.fdate(s.day) ?? o.date(), gift = k.gift!, lines = w ? (k.memo ?? []).map((n) => `${w.fdate(n.day).replace(/.?\d{4}$/, '')} ${clockLine(w, n)}`) : [];
+  yield { shot: shot('one', 'land', { date: here.replace(/.?\d{4}$/, '') }), chap: here, title: t('clk_back_h'), text: t('clk_back_t', { date: here, was: w?.fdate(k.from!) ?? '' }), sound: 'flash' };
+  yield { shot: shot('one', gift), chap: here, text: t('clk_g_' + gift, { n: CLK_DINO }), sound: gift === 'nap' ? 'peace' : 'cheer' };
+  yield { shot: shot('one', 'book', { lines }), chap: here, grip: true, hold: true, title: undefined, text: lines.length ? `${t('clk_book')}. ${t('clk_back_n')}` : t('clk_calm'), sound: 'notify', picks: [{ icon: 'Check', label: t('clk_ok'), sub: t('clk_ok_s'), go: () => { if (s.clock === k && k.card === 'back') o.run({ t: 'clock', act: 'ok' }); } }] };
+})(), true);
+/** Vermitteln: am runden Tisch Bedingungen wählen, nachhelfen und unterschreiben lassen, bis beide Seiten bereit sind oder der Tisch kippt */
+export const salonFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.talks; if (!x || !talksOpen(s)) return; const two = [x.a, x.b] as const, names = { a: o.name(x.a), b: o.name(x.b) }, chap = t('sln_place', { date: o.date() }), wills = (): [number, number] => [talkWill(s, x.a), talkWill(s, x.b)], holds: 0 | 1 = talkHolder(s) === x.b ? 1 : 0, flags: [ReturnType<typeof land>, ReturnType<typeof land>] = [land(s, x.a), land(s, x.b)]; let was = wills();
+  const shot = (what: SalonShot['what'], pic: SalonPic, more: Partial<SalonShot> = {}): Beat['shot'] => { const n = s.talks === x ? wills() : was; return { k: 'salon', what, pic, own: land(s, s.player), two: flags, on: 0, will: [[was[0], n[0]], [was[1], n[1]]], need: TALK_NEED, holds, ...more }; };
+  yield { shot: shot('one', 'table'), chap, title: t('vm_title', names), text: t('sln_hi', names), sound: 'curtain' };
+  for (let q = 0; q < 24 && s.talks === x && talksOpen(s); q++) {
+    let act = ''; const left = TALK_MOVES - x.moves, ready = talkReady(s), now = wills(), slow = left <= 0 && !ready ? t(talkHolder(s) < 0 ? 'sln_stuck' : 'sln_fence') : now[0] < TALK_NEED && now[1] < TALK_NEED ? t('sln_both') : ready ? t('sln_ready') : t('sln_one', { c: o.name(now[0] < TALK_NEED ? x.a : x.b) });
+    const menu: Pick[] = [{ icon: 'Handshake', off: !ready, label: t('vm_sign'), sub: t(ready ? 'vm_sign_s' : 'vm_sign_no', { s: signed(DONE_STAB), h: signed(DONE_THREAT), v: TALK_NEED }), go: () => { act = 'sign'; } }];
+    if (talkHolder(s) >= 0) menu.push({ icon: 'MapPin', label: t('sln_land'), sub: t('vm_' + x.terms), go: () => { act = 'land'; } });
+    if (left > 0) menu.push({ icon: 'Lightbulb', label: t('sln_help'), sub: t('sln_left', { n: left }), go: () => { act = 'help'; } });
+    menu.push({ icon: 'X', label: t('sln_quit'), sub: t('sln_quit_s'), go: () => { act = 'leave'; } });
+    yield { shot: shot('one', 'table'), chap, grip: true, hold: true, text: slow, sound: 'select', picks: menu }; was = now;
+    if (s.talks !== x) return;
+    if (act === 'sign' && talkReady(s)) { const gain = talkGain(s, o.fmt, o.name, x.terms), solo = talkHolder(s) < 0, end = shot('one', 'sign'); o.run({ t: 'talks', act: 'sign' }); yield { shot: end, chap, title: t('sln_done'), text: solo ? t('sln_sign', names) : `${t('sln_sign', names)} ${gain}.`, sound: 'triumph' }; return; }
+    if (act === 'leave') { const end = shot('one', 'leave'); o.run({ t: 'talks', act: 'leave' }); yield { shot: end, chap, title: t('sln_fail'), text: t('sln_leave'), sound: 'boo' }; return; }
+    if (act === 'land') {
+      let to: MediateTerms | null = null; yield { shot: shot('cards', 'map', { pics: TERMS.map((pic) => ({ pic, on: 0 })) }), chap, grip: true, hold: true, text: t('sln_ask_land'), sound: 'select', picks: TERMS.map((id, i): Pick => ({ icon: x.terms === id ? 'Check' : 'MapPin', label: t('vm_' + id), sub: talkGain(s, o.fmt, o.name, id), spot: scentSpot(i, TERMS.length), go: () => { to = id; } })) };
+      if (!to || s.talks !== x) return; o.run({ t: 'talks', act: 'terms', id: to }); yield { shot: shot('one', to), chap, text: t('sln_t_' + to), sound: 'move' };
+    } else if (act === 'help') {
+      const all = ['press', 'pay', 'troops'] as const, sub = (m: MediateMove, c: number): string => { const no = moveBlock(s, m, c); return no && no !== 'done' ? t('vm_x_' + no) : m === 'press' ? t('vm_press_s', { w: signed(pressWill(s, c)), r: signed(PRESS_REL), h: signed(PRESS_THREAT) }) : m === 'pay' ? t('vm_pay_s', { w: signed(PAY_WILL), v: o.fmt(payCostTalk(s, c)) }) : t('vm_troops_s', { w: signed(TROOP_WILL), v: o.fmt(troopMen(s)), n: TROOP_YEARS }); }; let how: MediateMove | null = null, on: 0 | 1 = 0;
+      yield { shot: shot('cards', 'press', { pics: all.map((pic) => ({ pic, on: 0 })) }), chap, grip: true, hold: true, text: t('sln_ask_help'), sound: 'select', picks: all.map((m, i): Pick => ({ icon: m === 'press' ? 'Swords' : m === 'pay' ? 'Coins' : 'Shield', off: m === 'troops' ? !!moveBlock(s, m, -1) : two.every((c) => moveBlock(s, m, c)), label: t('vm_' + m), sub: m === 'troops' ? (x.troops ? t('sln_sent') : sub(m, -1)) : t('sln_who'), spot: scentSpot(i, 3), go: () => { how = m; } })) };
+      if (!how || s.talks !== x) return; const m = how as MediateMove;
+      if (m !== 'troops') { yield { shot: shot('cards', m, { pics: ([0, 1] as const).map((i) => ({ pic: m, on: i })) }), chap, grip: true, hold: true, text: t('sln_ask_' + m), sound: 'select', picks: two.map((c, i): Pick => ({ icon: m === 'press' ? 'Swords' : 'Coins', off: !!moveBlock(s, m, c), label: o.name(c), sub: sub(m, c), spot: scentSpot(i, 2), go: () => { on = i ? 1 : 0; } })) }; if (s.talks !== x) return; }
+      o.run(m === 'troops' ? { t: 'talks', act: m } : { t: 'talks', act: m, id: two[on] }); yield { shot: shot('one', m, { on }), chap, text: t('sln_' + m, { c: o.name(two[on]) }), sound: m === 'press' ? 'war' : m === 'pay' ? 'cheer' : 'peace' };
+    } else return;
+  }
 })(), true);
 
 // ---------- Weltspiele: die Wettkämpfe selbst spielen ----------
