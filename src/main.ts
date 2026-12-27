@@ -746,11 +746,15 @@ function checkAchievements() {
   render();
 }
 
-/** Name der nächsten Stadt, für Orte auf See. */
-function nearestCity(cell: number): string {
-  let b = 0, d = Infinity;
-  s.cities!.forEach((x, i) => { const n = cellDistance(cell, x.cell, s.W); if (n < d) { d = n; b = i; } });
-  return s.cities![b][lang()];
+/** Name der nächsten Stadt. Mit `sides` lieber eine Stadt dieser Länder, solange sie nicht viel weiter weg liegt: Eine Schlacht um Polen liegt nicht „bei Bratislava“. */
+function nearestCity(cell: number, ...sides: number[]): string {
+  let b = 0, d = Infinity, near = -1, nd = Infinity;
+  s.cities!.forEach((x, i) => {
+    const n = cellDistance(cell, x.cell, s.W);
+    if (n < d) { d = n; b = i; }
+    if (n < nd && (sides.includes(s.core[x.cell]) || sides.includes(s.owner[x.cell]))) { nd = n; near = i; }
+  });
+  return s.cities![near >= 0 && nd <= d * 2 + 3 ? near : b][lang()];
 }
 function name(id: number) { const c = s.countries[id]; return c ? countryName(c, lang()) : '?'; }
 
@@ -1123,7 +1127,7 @@ function handleEvents(evs: GameEvent[]) {
         dropOffers(e.from, ['tribute']);
       } break;
       case 'peaceRejected': if (e.from === p || e.to === p) { key = e.from === p ? 'ev_peaceRejectedUs' : 'ev_peaceRejected'; ids = { from: e.from, to: e.to }; cls = e.from === p ? 'bad' : ''; } break;
-      case 'battle': if (e.winner === p || e.loser === p) { const won = e.winner === p; key = won ? 'ev_battleWon' : 'ev_battleLost'; ids = { c: won ? e.loser : e.winner, at: s.core[e.cell] !== NONE ? s.core[e.cell] : s.owner[e.cell] }; gold = e.lost; cls = won ? 'good' : 'bad'; if (s.cities) { key = ids.at === NONE ? (won ? 'ev_navalWon' : 'ev_navalLost') : key + 'Near'; raw = { x: nearestCity(e.cell) }; } } break;
+      case 'battle': if (e.winner === p || e.loser === p) { const won = e.winner === p; key = won ? 'ev_battleWon' : 'ev_battleLost'; ids = { c: won ? e.loser : e.winner, at: s.core[e.cell] !== NONE ? s.core[e.cell] : s.owner[e.cell] }; gold = e.lost; cls = won ? 'good' : 'bad'; if (s.cities) { key = ids.at === NONE ? (won ? 'ev_navalWon' : 'ev_navalLost') : key + 'Near'; raw = { x: nearestCity(e.cell, e.winner, e.loser) }; } } break;
       case 'armyDestroyed': if (e.owner === p) { key = 'ev_armyDestroyed'; cls = 'bad'; selected.delete(e.armyId); tipLater = 'armyLost'; } break;
       case 'recruitFailed': key = 'ev_recruitFailed_' + e.reason; cls = 'bad'; break;
       case 'regroup': if (e.owner === p) key = 'ev_regroup'; break;
