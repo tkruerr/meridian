@@ -425,7 +425,7 @@ export type Stance = 'assault' | 'hold' | 'mobile';
 export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | 'partisans' | 'feint' | 'ambush';
 
 export type AfterId = 'parade' | 'memorial' | 'home' | 'lessons';
-export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number; now?: number }
+export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number; now?: number; deal?: boolean }
 
 export type CoupAct = 'pay' | 'medal' | 'shuffle' | 'watch';
 export type CoupNight = 'radio' | 'guard' | 'deal';
@@ -1379,7 +1379,7 @@ export interface GameState {
   /** Versteigerung (gavel.ts): price ist das höchste Gebot, lead wer es hält (−1: noch niemand); lots gehören dem Spieler, lotsGone anderen. */
   gavel?: { lot: string; price: number; lead: number; bids: GavelBid[]; turn: number; until: number }; gavelNext?: number; lots?: string[]; lotsGone?: string[];
   refill?: RefillMode; fillPay?: number; // Auffüllen der Armeen: Vorgabe des Spielers (fehlt: 'half') und das Gold, das gestern dafür weg war (fill.ts)
-  dry?: number; dryNext?: number; // Karte „Die Kasse ist leer“: offen bis, nächste frühestens (dry.ts)
+  dry?: number; dryNext?: number; tightAt?: number; // Karte „Die Kasse ist leer“: offen bis, nächste frühestens (dry.ts)
   call?: number; callNext?: number; callPush?: boolean; pushNext?: number; // Karte „Zu wenige Soldaten“: offen bis, nächste frühestens; push: Frage nach Nachschub beim eigenen Angriff (muster.ts)
   muster?: boolean; // im Krieg laufend neue Armeen aufstellen (muster.ts)
   standing?: StandingId; // was Armeen des Spielers ohne Befehl im Krieg tun; fehlt = guard (ai.ts)

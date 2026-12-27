@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { AFTER_IDS, afterBlock, afterOpen, afterOutcome, applyCommand, createGame, loadGame, saveGame, tick, type GameState } from '../src/sim';
 import { declareWar, makePeace } from '../src/sim/actions';
+import { signTreaty } from '../src/sim/treaty';
 import { dozeStep, noteBattle, noteEnd, noteLand, noteLoss } from '../src/sim/aftermath';
 import { captureCell } from '../src/sim/war';
 import { deFront, enFront } from '../src/ui/i18n-front';
@@ -42,6 +43,9 @@ describe('Nach dem Krieg', () => {
   it('Wer in anderen Kriegen das halbe Land verliert, feiert keinen Sieg; wer insgesamt wächst, keine Niederlage', () => {
     const { s } = ended(40), x = s.aftermath!;
     expect(x.now).toBeGreaterThan(0);
+    expect(afterOutcome({ ...x, cells: 0, deal: true, won: 4, lost: 0 })).toBe('won'); // der Vertrag bringt etwas ein
+    expect(afterOutcome({ ...x, cells: 0, deal: true, won: 0, lost: 4 })).toBe('draw');
+    expect(afterOutcome({ ...x, cells: 0 })).toBe('draw');
     expect(afterOutcome({ ...x, now: x.size * 0.3 })).toBe('draw');
     expect(afterOutcome({ ...x, cells: -40, now: x.size + 10, won: 7, lost: 0 })).toBe('draw');
     expect(afterOutcome({ ...x, cells: -40, now: x.size - 40, won: 7, lost: 0 })).toBe('lost');
@@ -81,4 +85,12 @@ describe('Nach dem Krieg', () => {
     expect(s.aftermath!.cells).toBe(10);
   });
   it('Texte in beiden Sprachen', () => { for (const k of Object.keys(deFront).filter((x) => /^(af|ev_af)/.test(x))) expect((enFront as Record<string, string>)[k], k).toBeTruthy(); });
+});
+it('Bringt der Friedensvertrag etwas ein, zählt das als Sieg', () => {
+  const s = createGame(scn, 3), id = (x: string) => s.countries.findIndex((c) => c.tag === x), p = (s.player = id('DEU')), e = id('POL');
+  s.day = 100; declareWar(s, p, e); s.day += 60;
+  noteBattle(s, p, e); s.countries[e].treasury = 500;
+  signTreaty(s, p, e, ['gold']);
+  expect(s.aftermath?.foe).toBe(e);
+  expect(s.events.some((x) => x.type === 'treaty')).toBe(true); expect(s.aftermath?.deal).toBe(true); expect(afterOutcome(s.aftermath!)).toBe('won');
 });
