@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, clashSides, createGame, laneResult, leadOpen, LEAD_ROUNDS, LEAD_TEAMS, loadGame, saveGame, settleClash, tick, type LeadLane } from '../src/sim';
+import { applyCommand, clashSides, createGame, laneResult, leadChief, leadOpen, LEAD_ROUNDS, LEAD_TEAMS, loadGame, saveGame, settleClash, tick, type LeadLane } from '../src/sim';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8')), scn = buildScenario(rd('modern'), rd('modern-extras'));
 function start(seed = 1) {
   const s = createGame(scn, 4), p = (s.player = s.countries.findIndex((c) => c.tag === 'POL')); tick(s); s.relSeed = seed;
@@ -35,3 +35,16 @@ it('Wer klug aufstellt, bricht den Mut des Feindes; wer alles auf eine Karte set
   }
   expect(best / 8).toBeGreaterThan(3); expect(bad / 8).toBeLessThan(-3);
 });
+it('Jeder General drüben hat seine Gewohnheit', () => {
+  const kinds = new Set<string>();
+  let bull = 0, badger = 0, n = 0, m = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const { s, p } = start(seed * 7), foe = s.clash!.foe, chief = leadChief(s, foe); kinds.add(chief); expect(leadChief(s, foe)).toBe(chief);
+    applyCommand(s, p, { t: 'lead', act: 'start' }); const l = s.clash!.lead!, all = sum(l.foe);
+    if (chief === 'bull') { bull += Math.max(...l.plan.map(sum)) / all; n++; }
+    if (chief === 'badger') { badger += [0, 1, 2].reduce((v, k) => v + l.plan[l.ground.indexOf((['wood', 'plain', 'hill'] as const)[k])][k], 0) / all; m++; }
+    if (chief === 'hamster') expect(Math.max(...l.plan.map(sum))).toBeLessThan(all);
+    if (chief === 'parrot') { applyCommand(s, p, { t: 'lead', act: 'fight', lanes: [l.mine, [0, 0, 0], [0, 0, 0]] }); expect(sum(l.plan[0])).toBeGreaterThan(0); }
+  }
+  expect(kinds.size).toBeGreaterThanOrEqual(4); if (n) expect(bull / n).toBeGreaterThan(0.65); if (m) expect(badger / m).toBeGreaterThan(0.65);
+}, 60000);
