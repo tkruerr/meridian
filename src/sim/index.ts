@@ -164,6 +164,7 @@ export * from './voyage';
 export * from './thief';
 export * from './gazette';
 export * from './tricks';
+export * from './judge';
 export * from './luck';
 export * from './cabal';
 export { bubbleBlock, bubbleOn, bubbleOpen, bubbleSigns, bubbleWorth, CRASH_LEFT, guardCost, SLUMP, SLUMP_DAYS, slumpLoss, stakeCost, STAKES } from './bubble';

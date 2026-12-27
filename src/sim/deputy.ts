@@ -38,6 +38,7 @@ import { voyageAdvice, voyageOpen } from './voyage';
 import { thiefAdvice, thiefOpen } from './thief';
 import { gazetteAdvice, gazetteOpen } from './gazette';
 import { trickAdvice } from './tricks';
+import { judgeAdvice, judgeOpen } from './judge';
 import { finiAdvice, finiOpen } from './fini';
 import { worldgamesActs, worldgamesBlock, worldgamesCost, worldgamesOpen } from './worldgames';
 import { ladderBlock, ladderOpen } from './ladder';
@@ -96,6 +97,8 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (mottoOpen(s)) { const low = (s.countries[s.player].stab ?? 60) < 55; yield ['motto', (low ? (['unity', 'work'] as const) : (['work', 'mind'] as const)).map((id): Pick => [id, { t: 'motto', id }])]; }
     // Fini: ihre größte Stärke weiter fördern
     if (finiOpen(s)) { const act = finiAdvice(s); yield ['fini', [[s.fini!.card === 'job' ? 'job' : s.fini!.card!, { t: 'fini', act }]]]; }
+    // Weltrichter: verlässliche Zeugen hören, kein Umschlag
+    if (judgeOpen(s)) { const [act, at] = judgeAdvice(s); yield ['judge', [[act, { t: 'judge', act, at }]]]; }
     // Palastkurier: Abwechslung und nur die Wahrheit
     if (gazetteOpen(s)) { const [act, at] = gazetteAdvice(s); yield ['gazette', [[act, { t: 'gazette', act, at }]]]; }
     // Meisterdiebin: Zeugen fragen, solange der Vorsprung reicht
