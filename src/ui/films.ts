@@ -509,7 +509,7 @@ export const phoneFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
       ],
     };
     if (!act) return;
-    yield { shot: room(round), chap, who: you(o), text: t(act === 'raise' && last ? 'ft_say_last' : 'ft_say_' + act), ms: 2700 };
+    yield { shot: { k: 'question', what: 'one', id: 'dare:' + (act === 'raise' && last ? 'last' : act), own: land(s, p), foe }, chap, who: you(o), text: t(act === 'raise' && last ? 'ft_say_last' : 'ft_say_' + act), ms: 3200 };
     if (outcome === 'won') { yield { shot: room(round), chap, who, talk: true, text: t('ft_won'), ms: 3200 }; yield { shot: { k: 'podium', host: land(s, p), crowd: 96, war: false }, title: t('ft_won_t'), text: t('ft_won_s'), sound: 'cheer' }; return; }
     if (outcome === 'lost') { yield { shot: { k: 'leave', guest: foe }, title: t('ft_lost_t'), text: t('ft_lost_s'), sound: 'loss' }; return; }
     if (outcome === 'deal') { yield { shot: room(0), chap, who, talk: true, text: t('ft_deal'), ms: 3200 }; yield { shot: { k: 'deal', host: land(s, p), guest: foe }, title: t('ft_deal_t'), text: t('ft_deal_s'), sound: 'flash' }; return; }
