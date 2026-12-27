@@ -8,12 +8,14 @@ import type { WinCtx } from './windows';
 type Army = GameState['armies'][number];
 const cmd = (c: WinCtx, o: object) => `data-cmd="${c.esc(JSON.stringify(o))}"`;
 const nums = () => ({ u: Math.round((1 - REST_UPKEEP) * 100), d: WAKE_DAYS, f: Math.round((1 - REST_FIGHT) * 100) });
+/** Wie viele gerade ruhen: Armeen in der Kaserne, reine Flotten im Hafen. */
+const nowText = (list: Army[], all: number): string => t(list.every((a) => a.kind === 'fleet') ? (list.length === 1 ? 'rs_port1' : 'rs_port') : list.length === 1 ? 'rs_now1' : 'rs_now', { n: list.length, all });
 export function restHtml(c: WinCtx): string {
   const { s, esc } = c, own = s.armies.filter((a) => a.owner === s.player);
   if (!s.cities || !own.length) return '';
   const list = drowsy(s), sleep = list.filter(resting), can = own.filter((a) => restBlock(s, a) === ''), v = rouseCost(s), poor = s.countries[s.player].treasury < v;
   const waking = list.length - sleep.length, last = Math.max(0, ...list.map((a) => a.rest!));
-  const now = [sleep.length ? t(sleep.length === 1 ? 'rs_now1' : 'rs_now', { n: sleep.length, all: own.length }) : '', waking ? t(waking === 1 ? 'rs_wake1' : 'rs_wake', { n: waking, date: c.fdate(last) }) : ''].filter(Boolean).join(' ');
+  const now = [sleep.length ? nowText(sleep, own.length) : '', waking ? t(waking === 1 ? 'rs_wake1' : 'rs_wake', { n: waking, date: c.fdate(last) }) : ''].filter(Boolean).join(' ');
   if (!list.length && !can.length) return '';
   const lure = restLure(s);
   const btns = [
@@ -41,5 +43,5 @@ export function restSituation(c: WinCtx): { cls: string; text: string; w: 'milit
   const war = enemiesOf(s, s.player).length > 0, last = Math.max(...list.map((a) => a.rest!));
   if (last > 0 || war) { const k = list.filter((a) => !resting(a)).length || list.length; return [{ cls: '', text: t(k === 1 ? 'rs_wake1' : 'rs_wake', { n: k, date: c.fdate(last > s.day ? last : s.day + WAKE_DAYS) }), w: 'military', pg: 'forces' }]; }
   const lure = restLure(s);
-  return [{ cls: lure >= 0 ? 'bad' : '', text: (lure >= 0 ? t('rs_lure', { c: c.name(lure) }) + ' ' : '') + t(list.length === 1 ? 'rs_now1' : 'rs_now', { n: list.length, all: s.armies.filter((a) => a.owner === s.player).length }), w: 'military', pg: 'forces' }];
+  return [{ cls: lure >= 0 ? 'bad' : '', text: (lure >= 0 ? t('rs_lure', { c: c.name(lure) }) + ' ' : '') + nowText(list, s.armies.filter((a) => a.owner === s.player).length), w: 'military', pg: 'forces' }];
 }
