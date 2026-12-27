@@ -2703,7 +2703,7 @@ function cardPile(): { card: string; strip: string } {
   let card = open?.html() ?? '';
   // Verschwörung schon gesehen: bleibt als kleine Zeile, solange sie läuft
   if (!card && s.plot && s.player >= 0 && !gameOver && !plotCard(s)) card = plotCardHtml(winCtx(), true);
-  const own = open?.id.startsWith('council:') /* den Kriegsrat hat der Spieler selbst gerufen, da drängelt sich nichts dazwischen */, phone = matchMedia('(max-width:640px)').matches, flat = matchMedia('(max-height:500px)').matches, max = own ? 0 : flat || phone && (innerHeight <= 740 || open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land und auf kleinen Geräten nur eine Zeile, damit die Karte sichtbar bleibt
+  const own = open?.id.startsWith('council:') /* den Kriegsrat hat der Spieler selbst gerufen, da drängelt sich nichts dazwischen */, phone = matchMedia('(max-width:640px)').matches, flat = matchMedia('(max-height:500px)').matches, max = own ? 0 : flat || innerHeight <= 860 && view.selectedCountry >= 0 && !open || phone && (innerHeight <= 740 || open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land und auf kleinen Geräten nur eine Zeile, damit die Karte sichtbar bleibt
   const list = waiting.slice(0, max).map((c) => `<button data-card="${esc(c.id)}">${icon('Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
   const slow = open && !own && slowOn && speed > 1 && deck.slow(now) ? `<p>${icon('Hourglass')}${esc(t('cardSlow'))}</p>` : '';
   const head = list ? `<b>${esc(t(open ? 'cardAlso' : 'cardWaits'))}${waiting.length > max ? ` <small>${esc(t('cardMore', { n: waiting.length - max }))}</small>` : ''}</b>` : '';
@@ -3356,7 +3356,7 @@ function sidePanel(): string {
     const k = s.countries[c], st = s.stats[c];
     out.push(`${capitalView(c)}<h2 class="land">${flagHtml(k, 'huge')}<span>${esc(countryName(k, lang()))}${k.alive ? `<small>${esc(t('rankOf', { n: rankOf(c) }))}</small>` : ''}</span></h2>
       ${k.alive ? landFacts(c) : ''}`);
-    if (!k.alive) out.push(`<p class="hint">${esc(t('gone'))}</p>${unrestHint(c)}`);
+    if (!k.alive) out.push(`<p class="hint">${esc(t(s.owner[s.countries[c].capital] === s.player ? 'goneMine' : 'gone'))}</p>${unrestHint(c)}`);
     else if (started && p >= 0) {
       if (c === p) out.push(`${raiseBlock(p)}<div class="row"><button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div>${projectList(p)}`);
       else out.push(warAimPanel(winCtx(), c), ...treatyFirst(peacePanel(winCtx(), c), vassalPanel(winCtx(), c) + diploButtons(c)), frontAgainst(winCtx(), c));
@@ -3407,10 +3407,10 @@ function unrestHint(c: number): string {
   if (k.fellOn === undefined || s.day - k.fellOn >= INTEGRATE_DAYS) return '';
   if ((k.unrestUntil ?? -1) > s.day && k.unrestFrom !== undefined) {
     const have = garrison(s, c, k.unrestFrom), need = ARMY_SIZE * UNREST_GARRISON;
-    return `<p class="hint bad">${esc(t('unrestPending', { from: name(k.unrestFrom), date: fdate(k.unrestUntil ?? 0) }))}</p>
-      <p class="hint ${have >= need ? 'good' : 'bad'}">${esc(t('unrestGarrison', { have: fmt(have), need: fmt(need) }))}</p>`;
+    return `<p class="hint bad">${esc(t(k.unrestFrom === s.player ? 'unrestMine' : 'unrestPending', { from: name(k.unrestFrom), date: fdate(k.unrestUntil ?? 0) }))}</p>
+      <p class="hint ${have >= need ? 'good' : 'bad'}">${esc(t(k.unrestFrom !== s.player ? 'unrestGarrison' : have >= need ? 'unrestSafe' : 'unrestLack', { have: fmt(have), need: fmt(need) }))}</p>`;
   }
-  return `<p class="hint">${esc(t('unrestCalm', { date: fdate(k.fellOn + INTEGRATE_DAYS) }))}</p>`;
+  return `<p class="hint">${esc(t(s.owner[k.capital] === s.player ? 'calmMine' : 'unrestCalm', { date: fdate(k.fellOn + INTEGRATE_DAYS) }))}</p>`;
 }
 
 let moreSit = false; // ganze Liste der Lage zeigen
