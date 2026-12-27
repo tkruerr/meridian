@@ -2111,9 +2111,14 @@ function coachSpots(): { cell: number; army?: number }[] {
 }
 const coachZoom = (cell: number) => (introOpen && view.viewport.screenHeight > view.viewport.screenWidth ? Math.min(3, (0.46 * view.viewport.screenHeight) / ((Math.floor(cell / s.W) + 0.5) * CELL)) : 0);
 
+/** Am Handy den Blick auf die Weltkarte freimachen: Fenster zu, offene Karten auf „Wartet auf deine Antwort“. */
+function clearView() {
+  if (matchMedia('(max-width:640px)').matches) { win = ''; deck.postponeAll(openCards().map((c) => c.id)); }
+}
 function centerOn(cell: number) {
   const vp = view.viewport, near = coachZoom(cell);
-  vp.animate({ position: { x: (cell % s.W + 0.5) * CELL, y: (Math.floor(cell / s.W) + 0.5) * CELL }, ...(near > vp.scale.x ? { scale: near } : {}), time: 450, ease: 'easeInOutSine', removeOnInterrupt: true });
+  const down = matchMedia('(max-width:640px)').matches ? (vp.screenHeight * 0.14) / Math.max(near, vp.scale.x) : 0; // Hochkant liegen unten Tafeln: der Ort steht in der freien oberen Hälfte
+  vp.animate({ position: { x: (cell % s.W + 0.5) * CELL, y: (Math.floor(cell / s.W) + 0.5) * CELL + down }, ...(near > vp.scale.x ? { scale: near } : {}), time: 450, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
 /** Zum Spielstart auf das eigene Land zoomen, damit es nicht winzig in der Weltkarte liegt. */
@@ -2344,10 +2349,10 @@ function act(a: string, v: number) {
     case 'page': { render(); const b = ui.querySelector('.winbody'); if (b) b.scrollTop = 0; return; }
     case 'budget': win = 'state'; pageOf.state = 'laws'; savesOpen = false; rankOpen = false; render(); ui.querySelector('.ledger')?.previousElementSibling?.scrollIntoView(); markJump(); return;
     case 'win': win = v >= 0 && win !== WINDOWS[v] ? WINDOWS[v] : ''; if (win) { savesOpen = false; rankOpen = false; } break;
-    case 'goCell': centerOn(v); if (innerWidth <= 1000) win = ''; break; // auf kleinen Schirmen verdeckt das Fenster die Karte
-    case 'goCity': centerOn(s.cities![v].cell); break;
+    case 'goCell': centerOn(v); clearView(); if (innerWidth <= 1000) win = ''; break; // auf kleinen Schirmen verdeckt das Fenster die Karte
+    case 'goCity': centerOn(s.cities![v].cell); clearView(); break;
     case 'moreSit': moreSit = !moreSit; break;
-    case 'look': centerOn(v); view.markTarget(v); win = ''; break;
+    case 'look': centerOn(v); view.markTarget(v); win = ''; clearView(); break;
     case 'openCity': openCity = openCity === v ? -1 : v; if (openCity >= 0) centerOn(s.cities![v].cell); break;
     case 'toCity': win = 'cities'; pageOf.cities = 'towns'; openCity = v; savesOpen = false; rankOpen = false; centerOn(s.cities![v].cell); break;
     case 'allCities': allCities = !allCities; break;
@@ -2357,7 +2362,7 @@ function act(a: string, v: number) {
     case 'blocMap': view.mode = view.mode === 'leagues' ? 'political' : 'leagues'; win = ''; modeMenu = false; break;
     case 'mapMode':
       view.mode = MAP_MODES[v]; modeMenu = false;
-      if (matchMedia('(max-width:640px)').matches) { win = ''; deck.postponeAll(openCards().map((c) => c.id)); } // am Handy läge sonst die offene Karte oder das Fenster über der gewählten Ansicht
+      clearView();
       break;
     case 'mode': // die Welt gleich so zeigen, wie sie starten wird: Einwohner, Einkommen und Schwierigkeit stimmen dann
       if (startMode === START_MODES[v]) break;
