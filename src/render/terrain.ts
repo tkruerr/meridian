@@ -468,12 +468,15 @@ export function ridgeNoise(size: number, seed: number): Float32Array {
   for (const [a, b] of TURNED) {
     const M = a * a + b * b, g = Float32Array.from({ length: M }, r);
     let s = 0; while ((a * s - b) % M !== 0) s++; // Punkt (i, j) hat die Nummer i·s + j; sie ist nach einer Kachel wieder dieselbe
-    const at = (i: number, j: number) => g[(((i * s + j) % M) + M) % M];
     sum += amp;
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
       const u = (a * x + b * y) / size, v = (a * y - b * x) / size, i = Math.floor(u), j = Math.floor(v), tu = u - i, tv = v - j;
       const su = tu * tu * tu * (tu * (tu * 6 - 15) + 10), sv = tv * tv * tv * (tv * (tv * 6 - 15) + 10);
-      const top = at(i, j) * (1 - su) + at(i + 1, j) * su, bot = at(i, j + 1) * (1 - su) + at(i + 1, j + 1) * su;
+      // Vier Nachbarpunkte mit einer einzigen Division, das Rauschen entsteht bei jedem Start neu
+      let k00 = (i * s + j) % M; if (k00 < 0) k00 += M;
+      let k10 = k00 + s; if (k10 >= M) k10 -= M;
+      const k01 = k00 + 1 === M ? 0 : k00 + 1, k11 = k10 + 1 === M ? 0 : k10 + 1;
+      const top = g[k00] * (1 - su) + g[k10] * su, bot = g[k01] * (1 - su) + g[k11] * su;
       out[y * size + x] += amp * (1 - Math.abs((top * (1 - sv) + bot * sv) * 2 - 1));
     }
     amp *= 0.55;
@@ -494,11 +497,23 @@ function noiseData(): Uint8Array {
   return d;
 }
 
-/** Weichzeichnen in zwei Läufen, waagerecht über den Kartenrand hinweg. */
-function blur(src: Float32Array, W: number, H: number, r: number): Float32Array {
+/** Weichzeichnen in zwei Läufen, waagerecht über den Kartenrand hinweg. Die Summe wandert mit, ein großer Radius kostet deshalb nicht mehr als ein kleiner. */
+export function blur(src: Float32Array, W: number, H: number, r: number): Float32Array {
   const t = new Float32Array(src.length), o = new Float32Array(src.length), k = 2 * r + 1;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = 0; for (let d = -r; d <= r; d++) v += src[y * W + ((x + d + W) % W)]; t[y * W + x] = v / k; }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = 0; for (let d = -r; d <= r; d++) v += t[Math.max(0, Math.min(H - 1, y + d)) * W + x]; o[y * W + x] = v / k; }
+  for (let y = 0; y < H; y++) {
+    const row = y * W;
+    let v = 0; for (let d = -r; d <= r; d++) v += src[row + ((d + W) % W)];
+    for (let x = 0; x < W; x++) {
+      t[row + x] = v / k;
+      v += src[row + (x + r + 1 < W ? x + r + 1 : x + r + 1 - W)] - src[row + (x >= r ? x - r : x - r + W)];
+    }
+  }
+  const sum = new Float64Array(W);
+  for (let d = -r; d <= r; d++) { const row = Math.max(0, Math.min(H - 1, d)) * W; for (let x = 0; x < W; x++) sum[x] += t[row + x]; }
+  for (let y = 0; y < H; y++) {
+    const row = y * W, add = Math.min(H - 1, y + r + 1) * W, off = Math.max(0, y - r) * W;
+    for (let x = 0; x < W; x++) { o[row + x] = Math.max(0, sum[x] / k); sum[x] += t[add + x] - t[off + x]; }
+  }
   return o;
 }
 
@@ -623,7 +638,7 @@ export class TerrainLayer {
       cells[p] = cells[q]; cells[p + 1] = cells[q + 1]; cells[p + 3] = 255; changed.push(i);
     }
     if (!changed.length) return;
-    if (changed.length > 4000) this.detail(0, 0, W - 1, H - 1);
+    if (changed.length > 4000) detailAll(cells, W, H);
     else { // geänderte Zellen liegen dicht beieinander: jede Zelle der Umgebung nur einmal prüfen
       const near = new Set<number>();
       for (const i of changed) for (let dy = -3; dy <= 3; dy++) { const y = ((i / W) | 0) + dy; if (y >= 0 && y < H) for (let dx = -3; dx <= 3; dx++) near.add(y * W + (((i % W) + dx + W) % W)); }
@@ -657,6 +672,33 @@ export class TerrainLayer {
   }
 }
 
+/** Dasselbe wie detail() für die ganze Karte: Gleiche Nachbarn werden je Zeile gezählt statt je Zelle neu gesucht. */
+export function detailAll(cells: Uint8Array, W: number, H: number): void {
+  const n = W * H, key = new Uint16Array(n), even = new Uint8Array(n); // even: die sieben Zellen der Zeile ringsum sind gleich
+  for (let i = 0; i < n; i++) key[i] = cells[i * 4] | (cells[i * 4 + 1] << 8);
+  for (let y = 0; y < H; y++) {
+    const row = y * W;
+    for (let x = -3, run = 0, old = -1; x < W + 3; x++) {
+      const k = key[row + ((x + W) % W)];
+      run = k === old ? run + 1 : 1; old = k;
+      if (x >= 3 && run >= 7) even[row + x - 3] = 1;
+    }
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, k = key[i];
+    let plain = even[i] === 1;
+    for (let dy = -3; plain && dy <= 3; dy++) { const j = Math.max(0, Math.min(H - 1, y + dy)) * W + x; plain = even[j] === 1 && key[j] === k; }
+    if (plain) { cells[i * 4 + 2] = PLAIN; continue; }
+    const id = k & 255;
+    let same = 0;
+    if (id !== SEA_ID) for (let dy = -1; dy <= 1; dy++) {
+      const row = Math.max(0, Math.min(H - 1, y + dy)) * W;
+      for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && (key[row + ((x + dx + W) % W)] & 255) === id) same++;
+    }
+    cells[i * 4 + 2] = (id === SEA_ID ? 0 : same === 0 ? 3 : same <= 2 ? 2 : same <= 4 ? 1 : 0) << 4;
+  }
+}
+
 const townKey = (s: GameState) => `${s.cities?.length ?? 0}.${Math.floor(s.day / 365)}`;
 /** Lichter der Städte bei Nacht (0–1 je Zelle): heller Kern, bei großen Städten ein Schein ringsum. */
 export function cityLamps(s: Pick<GameState, 'W' | 'H' | 'cities'>): Float32Array {
@@ -675,7 +717,7 @@ export function cityLamps(s: Pick<GameState, 'W' | 'H' | 'cities'>): Float32Arra
 
 /** Wasserflächen bis zu fünf Zellen, die höchstens über Eck am Meer hängen: Zelle und die Landzelle, deren Farbe sie übernimmt. */
 export function puddles(terrain: ArrayLike<number>, W: number, H: number, most = 5, arctic = 0): [number, number][] {
-  const done = new Uint8Array(W * H), out: [number, number][] = [];
+  const done = new Uint8Array(W * H), out: [number, number][] = [], queue = new Int32Array(W * H);
   const near = (c: number) => {
     const x = c % W, list = [c - x + ((x + 1) % W), c - x + ((x + W - 1) % W)];
     if (c >= W) list.push(c - W);
@@ -684,25 +726,37 @@ export function puddles(terrain: ArrayLike<number>, W: number, H: number, most =
   };
   for (let i = 0; i < W * H; i++) {
     if (terrain[i] || done[i]) continue;
-    const all = [i]; done[i] = 1;
-    for (let k = 0; k < all.length; k++) for (const n of near(all[k])) if (!terrain[n] && !done[n]) { done[n] = 1; all.push(n); }
-    if (all.length > most) continue;
+    // Das Weltmeer läuft hier ganz durch, deshalb ohne eigene Liste je Zelle
+    let end = 0;
+    const add = (c: number) => { if (!terrain[c] && !done[c]) { done[c] = 1; queue[end++] = c; } };
+    add(i);
+    for (let k = 0; k < end; k++) {
+      const c = queue[k], x = c % W;
+      add(x + 1 < W ? c + 1 : c - x); add(x ? c - 1 : c + W - 1);
+      if (c >= W) add(c - W);
+      if (c < W * (H - 1)) add(c + W);
+    }
+    if (end > most) continue;
+    const all = [...queue.subarray(0, end)];
     const shore = all.flatMap((c) => near(c)).find((n) => terrain[n]);
     if (shore !== undefined) for (const c of all) out.push([c, shore]);
   }
   // Am Eismeer (Zeilen bis arctic) dazu die Enden von Rinnen, die nur eine Zelle breit sind. Weiter südlich liegen dort Häfen mit Schiffen.
   // Meerengen bleiben, sie haben zwei offene Seiten.
-  const filled = new Map(out);
+  const shut = new Uint8Array(W * H); // Land und schon gefüllte Zellen
+  for (let i = 0; i < W * H; i++) if (terrain[i]) shut[i] = 1;
+  for (const [c] of out) shut[c] = 1;
   for (let round = 0; round < 4; round++) {
     const found: [number, number][] = [];
     for (let i = W; i < W * Math.min(arctic, H - 1); i++) {
-      if (terrain[i] || filled.has(i)) continue;
-      const sides = near(i), wet = (c: number) => !terrain[c] && !filled.has(c);
-      if (sides.filter(wet).length > 1) continue;
+      if (shut[i]) continue;
+      const x = i % W;
+      if (shut[x + 1 < W ? i + 1 : i - x] + shut[x ? i - 1 : i + W - 1] + shut[i - W] + shut[i + W] < 3) continue; // hier endet keine Rinne
+      const sides = near(i), wet = (c: number) => !shut[c];
       const corners = [sides[0] - W, sides[0] + W, sides[1] - W, sides[1] + W], shore = sides.find((n) => terrain[n]);
       if (shore !== undefined && sides.concat(corners).filter(wet).length <= 2) found.push([i, shore]);
     }
-    for (const [c, from] of found) { filled.set(c, from); out.push([c, from]); }
+    for (const [c, from] of found) { shut[c] = 1; out.push([c, from]); }
   }
   return out;
 }
@@ -736,12 +790,18 @@ export function addRidges(mount: Float32Array, terrain: ArrayLike<number>, W: nu
 /** Feste Geländedaten: weiche Masken für Gebirge, Wüste, Wald, Tundra und der Abstand des Meeres zur Küste. */
 function landData(s: GameState): [Uint8Array, Uint8Array] {
   const { W, H, terrain } = s, n = W * H, relief = s.relief;
-  const mask = (v: number, r: number) => blur(Float32Array.from({ length: n }, (_, i) => (relief && terrain[i] && relief[i] === v ? 1 : 0)), W, H, r);
-  const mount = mask(1, 1), dry = mask(2, 2), wood = mask(3, 2), soil = blur(Float32Array.from({ length: n }, (_, i) => (terrain[i] ? 1 : 0)), W, H, 5);
+  const mask = (v: number, r: number) => {
+    const m = new Float32Array(n);
+    if (relief) for (let i = 0; i < n; i++) if (terrain[i] && relief[i] === v) m[i] = 1;
+    return blur(m, W, H, r);
+  };
+  const ground = new Float32Array(n);
+  for (let i = 0; i < n; i++) if (terrain[i]) ground[i] = 1;
+  const mount = mask(1, 1), dry = mask(2, 2), wood = mask(3, 2), soil = blur(ground, W, H, 5);
   addRidges(mount, terrain, W, H);
   const cold = mask(4, 5).map((v, i) => Math.min(1, v / Math.max(0.05, soil[i]))); // nur gegen Land gemittelt, sonst wären arktische Küsten grün
   // Trockene Gegenden nur für das Aussehen: Umland der Wüsten und Steppen, die nach den Regeln Flachland sind
-  const arid = blur(mask(2, 2), W, H, 7).map((v) => Math.min(1, v * 1.7));
+  const arid = blur(dry, W, H, 7).map((v) => Math.min(1, v * 1.7));
   for (const [lon, lat, rx, ry] of ARID) {
     const cx = (lon + 180) * W / 360, cy = (90 - lat) * W / 360, a = (rx * W) / 360, b = (ry * W) / 360;
     for (let y = Math.max(0, Math.floor(cy - b)); y < Math.min(H, cy + b); y++) for (let x = Math.max(0, Math.floor(cx - a)); x < Math.min(W, cx + a); x++) {
@@ -754,6 +814,7 @@ function landData(s: GameState): [Uint8Array, Uint8Array] {
   for (let i = 0; i < n; i++) dist[i] = terrain[i] ? 0 : 1e6;
   const relax = (i: number, x: number, y: number, dy: number) => {
     let v = dist[i];
+    if (!v) return; // Land
     if (y + dy >= 0 && y + dy < H) for (let dx = -1; dx <= 1; dx++) v = Math.min(v, dist[(y + dy) * W + ((x + dx + W) % W)] + (dx ? 1.414 : 1));
     v = Math.min(v, dist[y * W + ((x + W + dy) % W)] + 1);
     dist[i] = v;

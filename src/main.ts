@@ -132,7 +132,7 @@ import { dimmed, GOLD_LAND, paintWorld, smooth2x } from './ui/worldpaint';
 import { drawPoster, moments } from './ui/poster';
 import { canSharePicture, savePicture, sharePicture } from './save/file';
 import { BURN_DAYS } from './render/ruins';
-import { MapView, MAP_MODES, setMapUi, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, heatOf, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
+import { MapView, MAP_MODES, setMapUi, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, heatOf, blocOf, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { DEAL_MANY, groupDeals } from './ui/deals';
 import { clauseText, fillBest, offerMap, offerStand, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, treatyButton, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
@@ -719,6 +719,8 @@ async function boot() {
     drawFinds();
     busyMs = performance.now() - now;
   });
+  // Hinter dem Startbildschirm steht die Uhr der Karte. Das erste, teure Bild entsteht trotzdem gleich nach dem Menü, sonst hinge der Klick auf „Neues Spiel“
+  if (titleOpen) setTimeout(() => { if (titleOpen && !started && !filmOpen()) view.app.ticker.update(); }, 60); // das Menü ist dann schon zu sehen
 }
 
 /** Ein Spieltag ist fertig gerechnet: Ereignisse melden, Tipps und Erfolge prüfen. */
@@ -2246,6 +2248,7 @@ function act(a: string, v: number) {
     case 'spyPick': view.selectedCountry = v; view.invalidate(); break;
     case 'modeMenu': modeMenu = !modeMenu; break;
     case 'bare': showBare(); break;
+    case 'blocMap': view.mode = view.mode === 'leagues' ? 'political' : 'leagues'; win = ''; modeMenu = false; break;
     case 'mapMode': view.mode = MAP_MODES[v]; modeMenu = false; break;
     case 'mode': // die Welt gleich so zeigen, wie sie starten wird: Einwohner, Einkommen und Schwierigkeit stimmen dann
       if (startMode === START_MODES[v]) break;
@@ -3059,10 +3062,10 @@ function mapLegend(): string {
   const mine = (i: number) => (s.player < 0 ? '' : ` <em>${(s.deposits ?? []).filter(([r, cell]) => r === i && s.owner[cell] === s.player).length}</em>`);
   const body = view.mode === 'terrain' ? RELIEF_COLORS.map((c, i) => chip(c, t('relief_' + i))).join('')
     : view.mode === 'resources' ? RES_COLORS.map((c, i) => `<span><i class="gem" style="background:${rgb([...c])}"></i>${esc(t('res_' + i))}${mine(i)}</span>`).join('') + (s.player < 0 ? '' : `<small>${esc(t('mm_mine'))}</small>`)
-    : leagueColors(s).map((c, i) => chip(c, t('lgName', { c: name(s.leagues![i].members[0]) }))).join('') || `<small>${esc(t('lgNone'))}</small>`;
+    : leagueColors(s).map((c, i) => chip(c, blocOf(s, i) >= 0 ? t(blocOf(s, i) ? 'co_east' : 'co_west') : t('lgName', { c: name(s.leagues![i].members[0]) }))).join('') || `<small>${esc(t('lgNone'))}</small>`;
   // Wer noch in keinem Bund ist, kommt von hier direkt zum Gründen
   const go = view.mode === 'leagues' && hasDock() && !leagueOf(s, s.player) ? `<button data-a="win" data-v="${WINDOWS.indexOf('council')}" data-p="union">${esc(t('lgStart'))}</button>` : '';
-  return `<div class="legend" role="note"><b>${esc(t('mm_' + view.mode))}</b>${body}${go}</div>`;
+  return `<div class="legend" role="note"><b>${esc(t(view.mode === 'leagues' && s.cold ? 'co_blocs' : 'mm_' + view.mode))}</b>${body}${go}</div>`;
 }
 
 function topBar(): string {
