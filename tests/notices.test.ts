@@ -166,3 +166,13 @@ test('Dringendes liegt vor Heiterem, aufgeschlagen wie wartend', () => {
   expect([r.open?.id, r.waiting.map((c) => c.id)]).toEqual(['gipfel', ['frieden', 'kuchen', 'hund']]);
   expect(new Deck().deal([card('kuchen', false, false), card('frieden', true, false)], 0).waiting.map((c) => c.id)).toEqual(['frieden', 'kuchen']);
 });
+
+test('Im Krieg am Handy bleibt Heiteres eine Zeile, bis der Spieler es antippt', () => {
+  const card = (id: string, urgent = false) => ({ id, fits: true, urgent, html: () => '' }), d = new Deck();
+  const r = d.deal([card('bienen')], 0, 0, false, true);
+  expect(r.open).toBeUndefined(); expect(r.waiting.map((c) => c.id)).toEqual(['bienen']);
+  expect(d.deal([card('bienen'), card('schlacht', true)], 1000, 1, false, true).open?.id).toBe('schlacht');
+  d.show('bienen', 2000);
+  expect(d.deal([card('bienen')], 2000, 2, false, true).open?.id).toBe('bienen');
+  expect(new Deck().deal([card('bienen')], 0, 0).open?.id).toBe('bienen'); // im Frieden wie bisher
+});

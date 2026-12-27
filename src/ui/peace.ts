@@ -24,6 +24,7 @@ export function clauseText(c: Pick<WinCtx, 's' | 'name' | 'fmt' | 'lang'>, by: n
   if (k === 'free') return t('cl_free', { c: c.name(i) });
   if (full && (k === 'gold' || k === 'pay')) return `${t('cl_' + k)} (${c.fmt(clauseGold(s, k === 'gold' ? on : by, on))} ${c.lang === 'de' ? 'Gold' : 'gold'})`;
   if (full && k === 'tech') { const id = clauseTech(s, by, on); if (id) return `${t('cl_tech')}: ${t('tech_' + id)}`; }
+  if (k === 'back' && by !== s.player) return t('cl_backOf'); // „eigenes“ wäre hier das des Gegners
   return t('cl_' + k);
 }
 const clauseTip = (c: WinCtx, by: number, on: number, x: Clause) => t('cld_' + x.split(':')[0], { n: x === 'border' ? borderLand(c.s, by, on).length : x.startsWith('city') ? cityLand(c.s, by, on, Number(x.split(':')[1])).length : pct(REPAR_SHARE), y: TREATY_YEARS, m: pct(DISARM_SHARE) });

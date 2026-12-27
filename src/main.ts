@@ -2768,12 +2768,14 @@ function cardPile(): { card: string; strip: string } {
   if (lastInput.day > s.day) lastInput.day = s.day; // neue oder ältere Partie geladen
   if (speed && !win && warAsk < 0 && (selected.size || view.selectedCountry >= 0) && lookedAway(now - lastInput.at, s.day - lastInput.day) && openCards().some((c) => !c.fits)) { selected.clear(); view.selectedCountry = -1; view.invalidate(); }
   if (warAsk >= 0) deck.show(`council:${warAsk}`, now); // selbst gerufen, also gleich zu sehen
-  const { open, waiting } = deck.deal(openCards(), now, s.day, !speed);
+  const phone = matchMedia('(max-width:640px)').matches, flat = matchMedia('(max-height:500px)').matches;
+  const quiet = (phone || flat) && s.player >= 0 && enemiesOf(s, s.player).length > 0;
+  const { open, waiting } = deck.deal(openCards(), now, s.day, !speed, quiet);
   cardAsFilm(open);
   let card = open?.html() ?? '';
   // Verschwörung schon gesehen: bleibt als kleine Zeile, solange sie läuft
   if (!card && s.plot && s.player >= 0 && !gameOver && !plotCard(s)) card = plotCardHtml(winCtx(), true);
-  const own = open?.id.startsWith('council:') /* den Kriegsrat hat der Spieler selbst gerufen, da drängelt sich nichts dazwischen */, phone = matchMedia('(max-width:640px)').matches, flat = matchMedia('(max-height:500px)').matches, max = own ? 0 : flat || innerHeight <= 860 && (selected.size > 0 || view.selectedCountry >= 0) && !open || phone && (innerHeight <= 740 || open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land und auf kleinen Geräten nur eine Zeile, damit die Karte sichtbar bleibt
+  const own = open?.id.startsWith('council:') /* den Kriegsrat hat der Spieler selbst gerufen, da drängelt sich nichts dazwischen */, max = own ? 0 : flat || quiet || innerHeight <= 860 && (selected.size > 0 || view.selectedCountry >= 0) && !open || phone && (innerHeight <= 740 || open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land und auf kleinen Geräten nur eine Zeile, damit die Karte sichtbar bleibt
   const list = waiting.slice(0, max).map((c) => `<button data-card="${esc(c.id)}"${c.urgent ? ' class="now"' : ''}>${icon(c.urgent ? 'Bell' : 'Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
   const slow = open && !own && slowOn && speed > 1 && deck.slow(now) ? `<p>${icon('Hourglass')}${esc(t('cardSlow'))}</p>` : '';
   const head = list ? `<b>${esc(t(open ? 'cardAlso' : 'cardWaits'))}${waiting.length > max ? ` <small>${esc(t('cardMore', { n: waiting.length - max }))}</small>` : ''}</b>` : '';
