@@ -9,8 +9,8 @@ import { dress } from './tone';
 
 const W = 340, H = 140, K = 2, BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 let set: FilmSet | null = null;
-function card(art: string, key: string, paint: (c: CanvasRenderingContext2D) => void): string {
-  const img = (src: string): string => `<img class="topic fresh" alt="" data-art="${art}" ${src}>`, url = ready(key); if (url) return img(`src="${url}"`);
+function card(art: string, key: string, paint: (c: CanvasRenderingContext2D) => void, more = ''): string {
+  const img = (src: string): string => `<img class="topic fresh" alt="" data-art="${art}"${more} ${src}>`, url = ready(key); if (url) return img(`src="${url}"`);
   withFlags(() => later(key, W, H, K, paint, (u) => { for (const e of document.querySelectorAll<HTMLImageElement>(`img[data-card="${key}"]`)) { e.src = u; e.removeAttribute('data-card'); } }));
   return img(`src="${BLANK}" data-card="${key}"`);
 }
@@ -19,7 +19,7 @@ export const cardPic = (art: string, id: string, own: Land, foe?: Land): string 
   // Aus der 280 breiten Zeichnung der Streifen, in dem Köpfe und Hände sind
   const k = W / 236; c.save(); c.scale(k, k); c.translate(-22, -30); c.scale(280 / 1040, 280 / 1040); c.translate(20, 8);
   dress(c, 'question', () => drawDeal(c, { k: 'question', what: 'one', id, own, foe } as DealShot, 2.4, { flag: (l, x, y, w, h) => cloth(c, l, x, y, w, h, 2.4) })); c.restore();
-});
+}, ` data-pic="${id}"${foe ? ` data-foe="${foe.tag}"` : ''}`); // cardFilm in films.ts zeigt dieselbe Zeichnung groß
 /** Kurzer Name für den Inhalt einer Szene, damit das Bild wechselt, wenn sie sich ändert */
 const mark = (v: string): string => { let h = 7; for (let i = 0; i < v.length; i++) h = (h * 31 + v.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
 let busy = false;

@@ -42,6 +42,7 @@ import { MORE_DILEMMAS } from '../src/sim/dilemma-more';
 import { plotDoubter } from '../src/sim/plot';
 import { DILEMMA_KINDS } from '../src/sim/dilemma';
 import { topicArt } from '../src/ui/art';
+import { hasDeal } from '../src/ui/dealart';
 import { initI18n } from '../src/ui/i18n';
 
 vi.mock('../src/ui/portrait', async (o) => ({ ...(await o<object>()), portraitHtml: () => '' }));
@@ -339,7 +340,7 @@ it('Jeder Weg einer Gelegenheit endet mit eigenem Bild und eigenem Wort', () => 
     s.chance = { id, on: foe, until: s.day + 9 };
     const b = chanceEnd(o, { t: 'chance', opt });
     if (id === 'invite' && !opt) { expect(b).toBeNull(); continue; }
-    expect(topicArt((b!.shot as { kind: string }).kind)).toBeTruthy();
+    expect(hasDeal((b!.shot as { id: string }).id)).toBe(true);
     for (const x of [b!.title, b!.text]) expect(x).not.toMatch(/ch_|\{\{|undefined/);
     said.add(b!.text!);
   }

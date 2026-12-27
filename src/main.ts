@@ -156,7 +156,7 @@ import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
 import { W_ART, A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
-  CONTINENTS, foeMen, inTrouble, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, foeMen, inTrouble, musterRoom, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, rankClimb, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
@@ -715,7 +715,7 @@ async function boot() {
   let again: string | null = null;
   try { again = sessionStorage.getItem('meridian.challenge'); sessionStorage.removeItem('meridian.challenge'); } catch { /* kein Speicher */ }
   if (again && !resume) { if (again.startsWith('saga:')) beginSaga(again.slice(5)); else beginChallenge(again); render(); }
-  warmArt(Object.values(W_ART)); drawFresh((art, id, foe) => (s.player < 0 ? '' : id.startsWith('film:') ? filmPic(art, id, () => FILMS[+id.slice(5)](studio, false)) : id.startsWith('play:') ? playPic(art, `${id}-${s.countries[s.player].tag}-${foe}`, () => drillShot(s, id.slice(5), foe)) : cardPic(art, id, s.countries[s.player], s.countries[foe])));
+  warmArt(Object.values(W_ART)); drawFresh((art, id, foe) => (s.player < 0 || (!CARD_SCENES && !id.startsWith('play:')) ? '' : id.startsWith('film:') ? filmPic(art, id, () => FILMS[+id.slice(5)](studio, false)) : id.startsWith('play:') ? playPic(art, `${id}-${s.countries[s.player].tag}-${foe}`, () => drillShot(s, id.slice(5), foe)) : cardPic(art, id, s.countries[s.player], s.countries[foe])));
   view.warm(s);
   let acc = 0, last = performance.now(), busyMs = 0;
   const onMap = (cell: number) => {
@@ -2559,6 +2559,8 @@ const MIN_RECRUIT_UI = 2000;
 /** Handy: Unter einer offenen Karte wäre das angetippte Land nicht zu sehen, also wartet die Karte als Zeile. */
 function foldForLand() { if (started && view.selectedCountry >= 0 && matchMedia('(max-width:640px)').matches) deck.postpone(); }
 
+/** true: auch Entscheidungen zeigen auf der Karte die Szene aus ihrem Film; false: die ursprünglichen Plakate, nur Abenteuer ihre Spielszene */
+const CARD_SCENES: boolean = false;
 /** Bild auf der Karte eines Angebots */
 const OFFER_PIC: Record<string, string> = { alliance: 'call:ally_yes', peace: 'ask:peace', vassal: 'dare:last', tribute: 'dare:last' };
 /** Offene Entscheidung des Reichs: zwei Knöpfe, die erste Wahl kann Gold kosten. */
@@ -3507,7 +3509,7 @@ function oddsHtml(list: GameState['armies']): string {
 /** Beim Blättern bleibt neben dem Schließen stehen, um welches Land oder welche Armeen es geht. */
 function sideName(): string {
   const c = view.selectedCountry, list = c < 0 && selected.size ? s.armies.filter((a) => selected.has(a.id)) : [];
-  if (c < 0 && !list.length) return '';
+  if (c < 0 && !list.length) return s.player < 0 ? '' : `<span class="sidename" aria-hidden="true"><b>${esc(t('situation'))}</b></span>`;
   return `<span class="sidename" aria-hidden="true">${flagHtml(s.countries[c < 0 ? list[0].owner : c])}<b>${esc(c < 0 ? t(selWord(list), { n: list.length }) : name(c))}</b></span>`;
 }
 
@@ -3532,7 +3534,7 @@ function sidePanel(): string {
       ${k.alive ? landFacts(c) : ''}`);
     if (!k.alive) out.push(`<p class="hint">${esc(t(s.owner[s.countries[c].capital] === s.player ? 'goneMine' : 'gone'))}</p>${unrestHint(c)}`);
     else if (started && p >= 0) {
-      if (c === p) out.push(`${raiseBlock(p)}<div class="row"><button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}</div>${projectList(p)}`);
+      if (c === p) out.push(`${raiseBlock(p)}<div class="row">${s.armies.some((x) => x.owner === p) ? `<button data-a="all">${esc(t('selectAll'))}</button>` : ''}${investButton(p)}${rallyButton(p)}</div>${projectList(p)}`);
       else out.push(warAimPanel(winCtx(), c), ...treatyFirst(peacePanel(winCtx(), c), vassalPanel(winCtx(), c) + diploButtons(c)), frontAgainst(winCtx(), c));
     } else if (started) out.push(`<div class="row take"><button data-a="takeOver" data-v="${c}" aria-pressed="true">${icon('Crown')}${esc(t('wt_take', { c: name(c) }))}</button></div><p class="hint">${esc(t('wt_takeHint'))}</p>`);
     if (k.alive) out.push(`<h3 class="more">${esc(t('details'))}</h3><dl>
@@ -3545,7 +3547,7 @@ function sidePanel(): string {
     out.push(situation());
     out.push(waysHtml(winCtx(), offers.filter((x) => x.kind === 'peace').map((x) => x.from)), tricksHtml(winCtx()), ideasHtml(winCtx()), warList(), clockHtml(winCtx(), leaping));
     out.push(armyList());
-    out.push(`${raiseBlock(p)}<div class="row"><button data-a="all">${esc(t('selectAll'))}</button>${investButton(p)}${rallyButton(p)}<button data-a="help" data-v="${helpIndex('controls')}">${icon('CircleQuestionMark')}${esc(t('controls'))}</button></div>`);
+    out.push(`${raiseBlock(p)}<div class="row">${s.armies.some((x) => x.owner === p) ? `<button data-a="all">${esc(t('selectAll'))}</button>` : ''}${investButton(p)}${rallyButton(p)}<button data-a="help" data-v="${helpIndex('controls')}">${icon('CircleQuestionMark')}${esc(t('controls'))}</button></div>`);
   }
   return linkTerms(out.join(''), esc);
 }
@@ -3628,6 +3630,7 @@ function situationNow(): string {
   if (capitalBesieged(s, p)) { const left = siegeLeft(s, p); items.unshift({ cls: 'bad', text: left < 0 ? t('sit_atGates') : t('sit_besieged', { n: span(left, true) }), look: k.capital }); }
   const short = shortArmies(s);
   if (short) items.push({ cls: 'bad', text: t(short === 1 ? 'sit_short1' : 'sit_shortN', { n: short, foe: fmt(foeMen(s)), own: fmt(s.stats[p].armyStrength) }), raise: short });
+  else if (s.cities && !s.exile && !s.armies.some((a) => a.owner === p) && musterRoom(s) > 0) items.push({ cls: 'bad', text: t('sit_noArmy'), raise: 1 });
   for (const x of s.countries) {
     if (x.alive || x.unrestFrom !== p || (x.unrestUntil ?? -1) <= s.day) continue;
     const ok = garrison(s, x.id, p) >= ARMY_SIZE * UNREST_GARRISON;
