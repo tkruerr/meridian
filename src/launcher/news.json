@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-schicksalsmomente",
+    "date": "2026-12-27",
+    "image": "sea",
+    "title": {
+      "de": "Radiergummi, Schlauchboot und Siegertreppchen",
+      "en": "Eraser, dinghy and podium"
+    },
+    "text": {
+      "de": "Auch Schicksalsmomente haben jetzt eigene Szenen: Ein Kartenmacher radiert ein besiegtes Land weg, dein Erzrivale wirft Pfeile auf dein Foto, und am Ende einer Epoche stehst du auf dem Treppchen, genau auf deinem Platz.",
+      "en": "Moments of fate now have scenes of their own too: a mapmaker rubs out a beaten country, your arch-rival throws darts at your photo, and at the end of an era you stand on the podium, right on your own step."
+    }
+  },
+  {
     "id": "2026-12-27-hof-und-rampe",
     "date": "2026-12-27",
     "image": "land",
