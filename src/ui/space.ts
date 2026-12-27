@@ -2,6 +2,7 @@
 
 import { BUILD_NORMAL, BUILD_RUSH, FIRST_STAB, GRIEF_STAB, HALT_DAYS, HALT_STAB, HUSH_ODDS, HUSH_STAB, JOINT_BOND, JOINT_GAIN, launchRisk, manned, partner, RUSH_RISK, spaceBlock, spaceCost, spaceOpen, spaceTrack, STAGE_FX, STAGES, STEAL_GAIN, STEAL_ODDS, STEAL_REL, TEST_DAYS, testGain, type SpaceAct } from '../sim';
 import { topicHtml } from './art';
+import { DEAL_FILM } from './dealart';
 import { COUNT_FILM } from './countdown';
 import { t } from './i18n';
 import { flag, fxText, signed, type WinCtx } from './windows';
@@ -39,7 +40,7 @@ export function spaceCard(c: WinCtx): string {
   const link = (act: SpaceAct, k: string) => `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'space', act }))}">${esc(t(k))}</button>`;
   const title = x.phase === 'offer' ? t('rf_offer') : x.phase === 'wreck' ? t('rf_wreck') : t('rf_t_' + x.phase, { s: stage(i) });
   const text = x.phase === 'offer' ? t('rf_offer_t', n('go')) : x.phase === 'wreck' ? `${t('rf_wreck_t')} ${t('dl_until', { date: c.fdate(x.until) })}` : t(`rf_d_${STAGES[i]}`);
-  return `<div class="offer dilemma waraim summit talks" role="dialog">${topicHtml(x.phase === 'wreck' ? 'spaceWreck' : x.phase === 'pad' ? 'spacePad' : 'space' + i)}<b>${esc(title)}</b><p>${esc(text)}</p>${extra}${tracks(c)}${x.phase === 'wreck' ? '' : gain}<div class="aims">${count}${btns}</div>${x.phase === 'offer' ? link('no', 'rf_no') : x.phase === 'wreck' ? '' : link('shut', 'rf_later')}</div>`;
+  return `<div class="offer dilemma waraim summit talks" role="dialog">${topicHtml(x.phase === 'wreck' ? 'spaceWreck' : x.phase === 'pad' ? 'spacePad' : 'space' + i)}<b>${esc(title)}</b><p>${esc(text)}</p>${extra}${tracks(c)}${x.phase === 'wreck' ? '' : gain}<div class="aims"><button data-a="film" data-v="${DEAL_FILM.space}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_space'))}</small></span></button>${count}${btns}</div>${x.phase === 'offer' ? link('no', 'rf_no') : x.phase === 'wreck' ? '' : link('shut', 'rf_later')}</div>`;
 }
 /** Abschnitt im Forschungsfenster. */
 export function spaceHtml(c: WinCtx): string {

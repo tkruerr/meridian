@@ -32,8 +32,9 @@ import { effectText, fxText, motionName, signed, type WinCtx } from './windows';
 import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
 import { OMEN_ICON, omenGoal } from './year';
 import { lineupOf, MOLE_ICON, personSpot, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
-import { BRIDGE_BEST, BRIDGE_ROWS, bridgeOpen, bridgePath } from '../sim/polar';
-import { badGap, gain } from './polar';
+import { BRIDGE_BEST, BRIDGE_ROWS, bridgeOpen, bridgePath, polarOpen } from '../sim/polar';
+import { badGap, gain, polarCard } from './polar';
+import { spaceCard } from './space';
 import { FEAST_GUESTS, FEAST_STAB, FEAST_THREAT, feastCost, feastHits, feastOpen, wishOk } from '../sim/feast';
 import { wishText, type FeastShot } from './feast';
 import { GRID_H, OUT_STAB, gridLit, outageCost, outageMax, outageOpen } from '../sim/outage';
@@ -345,7 +346,7 @@ import { landSpot, type LandShot } from './lander';
 import { DUEL_GAIN, DUEL_ROUNDS, duelOpen, duelPicks } from '../sim/tvduel';
 import { type DuelShot } from './tvduel';
 import { cellSpot } from './hunt';
-import { plateSpot } from './bridge';
+import { plateSpot, POLAR_FILM } from './bridge';
 import { laneSpot } from './lanes';
 import { dialSpot } from './safe';
 import { goalSpot } from './kick';
@@ -362,7 +363,7 @@ import { turnChance, TURN_ICON } from './agent';
 import { portraitHtml } from './portrait';
 import { MOLE_ASKS, MOLE_CLUES, moleLeft, moleOpen } from '../sim/mole';
 import { canHear, HEAR_SOON, hearSeats, plotDoubter, plotLine } from '../sim/plot';
-import { COUNT_SPEED, COUNT_STEPS, countOpen, countZone, launchRisk, manned, STAGES } from '../sim/space';
+import { COUNT_SPEED, COUNT_STEPS, countOpen, countZone, launchRisk, manned, partner, spaceOpen, spaceTrack, STAGES } from '../sim/space';
 import type { MoleClue, SneakAct, SneakId } from '../sim/types';
 import { BEACH_SUPPLY, STEER_DAYS, STEER_STEPS, steerDays, steerFree, steerOpen } from '../sim/beach';
 import { SNEAK_ACTS, SNEAK_BEST, SNEAK_STEPS, sneakNow, SNEAKS } from '../sim/captive';
@@ -803,9 +804,9 @@ export function callFilm(o: Studio, html: string, from: number, tone: CallTone):
   const shot: Shot = { k: 'phone', foe: land(s, from), face: face(s, from), heat: tone === 'threat' ? 0.8 : tone === 'help' || tone === 'yield' ? 0.45 : 0, calm: tone === 'ally' || tone === 'deal' || tone === 'peace' }, who = guest(o, from), chap = t('fl_place', { c: o.name(from), date: o.date() });
   return reel((function* (): Script {
     yield { shot, chap, who, talk: true, title: t('fl_title', { c: o.name(from) }), text: t('fl_hi_' + tone), sound: 'alarm' };
-    let done = -1;
-    yield { shot, chap, text, picks: list.map((b, i) => ({ icon: !i ? 'Check' : i === list.length - 1 ? 'X' : 'Scale', svg: b.querySelector('svg')?.outerHTML, label: b.textContent!.trim(), sub: b.title, off: b.disabled, cls: tone === 'help' && !i ? 'war' : '', go: () => { done = i; if (b.dataset.cmd) o.run(JSON.parse(b.dataset.cmd) as Command); else o.press?.(b.dataset.a!, Number(b.dataset.v)); } })) };
-    if (done >= 0) yield { shot, chap, who, talk: true, text: t(done === 0 ? 'fl_yes_' + tone : done === list.length - 1 ? 'fl_no_' + tone : 'fl_more') };
+    let done = -1; const lands = { own: land(s, s.player), foe: land(s, from) }, pic = (i: number): string => `call:${i === 0 ? tone + '_yes' : i === list.length - 1 ? tone + '_no' : 'more'}`, wall = list.length < 5; // was jede Antwort bringt, als Bild an der Wand
+    yield { shot: wall ? { k: 'question', what: 'cards', id: 'call:more', ids: list.map((_, i) => pic(i)), ...lands } : shot, chap, ...(wall ? { grip: true, hold: true } : {}), text, picks: list.map((b, i) => ({ spot: wall ? scentSpot(i, list.length) : undefined, icon: !i ? 'Check' : i === list.length - 1 ? 'X' : 'Scale', svg: b.querySelector('svg')?.outerHTML, label: b.textContent!.trim(), sub: b.title, off: b.disabled, cls: tone === 'help' && !i ? 'war' : '', go: () => { done = i; if (b.dataset.cmd) o.run(JSON.parse(b.dataset.cmd) as Command); else o.press?.(b.dataset.a!, Number(b.dataset.v)); } })) };
+    if (done >= 0) yield { shot: { k: 'question', what: 'one', id: pic(done), ...lands }, chap, who, talk: true, text: t(done === 0 ? 'fl_yes_' + tone : done === list.length - 1 ? 'fl_no_' + tone : 'fl_more') };
   })(), true);
 }
 const hashName = (v: string): number => { let h = 7; for (const x of v) h = (h * 31 + x.charCodeAt(0)) >>> 0; return h; };
@@ -977,10 +978,10 @@ export const forgeFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 })(), true);
 
 // ---------- Die Schneebrücke ----------
-export const bridgeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+export const bridgeFilm = (o: Studio, fresh: boolean, sure = false): Film => reel((function* (): Script {
   const s = o.s(), x = s.polar; if (!x || !bridgeOpen(s)) return;
   const path = bridgePath(s), steps = [...(x.bridge ?? [])], chap = t('brg_place', { date: o.date() }), on = () => s.polar === x && bridgeOpen(s), shot = (what: Extract<Shot, { k: 'bridge' }>['what']): Shot => ({ k: 'bridge', path, steps: [...steps], what }), miss = () => steps.filter((l, i) => l !== path[i]).length;
-  if (!steps.length) {
+  if (!steps.length && !sure) {
     let go = false;
     yield { shot: shot('ask'), chap, title: t('pl_c_gap'), text: t('brg_in'), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Footprints', cls: 'war', label: t('pl_c_gap_1'), sub: t('brg_go_s', { fx: gain('gap', 1).split(' · ')[0] }), go: () => { go = true; } }, { icon: 'Split', cls: 'quiet', label: t('pl_c_gap_0'), sub: gain('gap', 0), go: () => o.run({ t: 'polar', act: 0 }) }] };
     if (!go) return;
@@ -2617,7 +2618,7 @@ export const joustFilm = (o: Studio, _fresh: boolean): Film => reel((function* (
 
 // ---------- Entscheidungskarten mit eigenen Bildern: Meerenge, Kriegsanleihe, zerfallendes Großreich, Abrüstungsvertrag, Verschwörung ----------
 type DealId = keyof typeof DEAL_FILM;
-interface DealNow { on: object | number; card: string; foe?: number; more?: number[]; html: string; who?: Beat['who']; ask: string; key?: (cmd: Command) => string; icon?: string; end?: (act: string) => { who?: Beat['who']; talk?: boolean; text: string } | undefined }
+interface DealNow { on: object | number; card: string; foe?: number; more?: number[]; html: string; who?: Beat['who']; ask: string; key?: (cmd: Command) => string; icon?: string; end?: (act: string) => { who?: Beat['who']; talk?: boolean; text?: string; pic?: string } | undefined; /** Stand als Balken unter dem Bild */ meter?: Beat['meter']; /** Antworten, die ein eigenes Spiel beginnen, und der Knopf dazu, wenn er kein Befehl ist */ play?: Record<string, () => Film>; plays?: number; /** danach gleich weiter, solange noch etwas offen ist */ again?: boolean }
 /** Die offene Karte mit allem, was die Szene braucht, sonst null */
 function dealNow(o: Studio, id: DealId): DealNow | null {
   const s = o.s(), c = o.win?.(); if (!c) return null;
@@ -2664,6 +2665,16 @@ function dealNow(o: Studio, id: DealId): DealNow | null {
     const who = open ? [] : twistWho(s), card = open ? 'open' : `${x.path}${1 + (x.act ?? 0)}`;
     return { on: x, card, foe: who[0], more: who.slice(1, 2), html: finaleCard(c), who: voice(open ? 'mara' : x.path === 'war' ? 'otto' : 'emil'), ask: t('dls_ask_finale_' + card), key: (q) => (q.t !== 'finale' ? '' : open ? q.act : `${card}_${q.act}`) };
   }
+  if (id === 'space') {
+    const x = s.space; if (!x || !spaceOpen(s) || x.shut) return null; const i = Math.min(3, x.at), stab = s.countries[s.player].stab ?? 60, mate = partner(s), odds = Math.round((1 - launchRisk(s)) * 100);
+    return { on: x, card: x.phase, foe: x.foe >= 0 ? x.foe : undefined, more: mate >= 0 ? [mate] : undefined, html: spaceCard(c), who: voice('mara'), ask: t('dls_ask_space_' + x.phase), again: x.phase === 'pad', meter: x.phase === 'pad' ? { label: t('snk_odds'), v: odds, text: `${odds} %` } : { label: t('rf_s_' + STAGES[i]), v: Math.round(100 * spaceTrack(s, 'me')), text: `${i} / 4` },
+      play: { launch: () => countFilm(o, false) }, end: (a) => { const pic = a === 'steal' ? `steal_${x.stolen ?? 'yes'}` : a === 'hush' && (s.countries[s.player].stab ?? 60) < stab ? 'hush_leak' : a; return { pic, text: t('dls_space_' + pic, { c: mate >= 0 ? o.name(mate) : '' }) }; } };
+  }
+  if (id === 'polar') {
+    const x = s.polar; if (!x || !polarOpen(s)) return null; const card = x.phase === 'way' ? x.card! : x.phase === 'pole' && !x.first ? 'second' : x.phase, team = x.team, state = x.phase === 'way' ? ` ${t('dls_polar_state', { f: Math.round(x.food), n: Math.round(x.team) })}` : '';
+    return { on: x, card, foe: x.foe, html: polarCard(c), who: voice('mara'), ask: t('dls_ask_polar_' + card) + state, again: true, meter: { label: t('pl_pole'), v: Math.round(x.at), text: `${Math.round(x.at)} %` }, plays: POLAR_FILM, play: { gap_1: () => bridgeFilm(o, false, true) },
+      key: (q) => (q.t !== 'polar' ? '' : x.phase === 'way' ? `${card}_${q.act}` : String(q.act)), end: (a) => (a === 'depot_1' && (s.polar?.team ?? 0) < team ? { pic: 'depot_bad' } : undefined) };
+  }
   if (id === 'race') { const r = raceRival(s); return r >= 0 ? { on: s.countries[s.player].wonder!, card: 'ask', foe: r, html: raceCard(c), who: voice('mara'), ask: t('dls_ask_race') } : null; }
   if (id === 'hearts') return heartsOpen(s) ? { on: s.hearts!, card: s.hearts!.ask!, foe: s.hearts!.foe, html: heartsCard(c), who: s.hearts!.ask === 'protest' ? guest(o, s.hearts!.foe) : voice('mara'), ask: t('dls_ask_hearts_' + s.hearts!.ask) } : null;
   if (id === 'bubble') return bubbleOpen(s) ? { on: s.bubble!, card: s.bubble!.parts > 0 ? 'in' : 'ask', html: bubbleCard(c), who: voice('emil'), ask: t(s.bubble!.parts > 0 ? 'dls_ask_bubble_in' : 'dls_ask_bubble') } : null;
@@ -2672,21 +2683,26 @@ function dealNow(o: Studio, id: DealId): DealNow | null {
   if (id === 'frost') return frostOpen(s) ? { on: s.frost!, card: 'ask', html: frostCard(c), who: voice('otto'), ask: t('dls_ask_frost') } : null;
   return cabalOpen(s) ? { on: s.cabal!, card: 'ask', foe: s.cabal!.foe, more: cabalIds(s), html: cabalCard(c), ask: t('dls_ask_cabal') } : null;
 }
-const DEAL_SOUND: Record<string, NonNullable<Beat['sound']>> = { 'warbond:full': 'cheer', 'warbond:half': 'boo', 'warbond:none': 'boo', 'fall:free': 'cheer', 'fall:grab': 'war', 'yoke:tear': 'alarm', 'yoke:stand': 'war', 'yoke:buy': 'cheer', 'yoke:keep': 'peace', 'cabal:join': 'war', 'ferry:wave': 'cheer', 'peril:relief': 'move', 'peril:watch': 'battle', 'dry:home': 'cheer', 'dry:tax': 'boo', 'call:now': 'cheer', 'call:stay': 'peace', 'wedge:blow': 'battle', 'feud:calm': 'peace', 'feud:claim': 'war', 'stray:feast': 'cheer', 'stray:ban': 'boo', 'proxy:arms': 'move', 'frost:rush': 'battle', 'race:push': 'battle', 'hearts:join': 'triumph', 'hearts:buy': 'triumph', 'hearts:waive': 'peace', 'hearts:defy': 'cheer', 'bubble:sell': 'cheer', 'capture:mercy': 'peace', 'coup:medal': 'cheer', 'coup:pay': 'cheer', 'answer:spend': 'cheer', 'answer:feast': 'cheer', 'answer:relief': 'cheer', 'answer:share': 'peace', 'answer:apply': 'cheer', 'answer:raid': 'battle', 'answer:convoy': 'move', 'loom:show': 'jet', 'loom:call': 'move', 'crisis:mediate': 'ring', 'crisis:loyal': 'war', 'crisis:out': 'peace', 'affair:back': 'boo', 'upset:rush': 'battle', 'upset:friend': 'peace', 'upset:free': 'cheer', 'upset:lord': 'war', 'opening:world': 'peace', 'opening:people': 'cheer', 'caught:free': 'battle', 'caught:ransom': 'peace', 'pinch:back': 'boo', 'pinch:route': 'move', 'squeeze:aid': 'cheer', 'squeeze:warn': 'alarm', 'lost:coal': 'peace', 'lost:defy': 'boo', 'fallen:raise': 'triumph', 'fallen:oath': 'war', 'fallen:mourn': 'peace', 'chance:land_0': 'cheer', 'chance:arms_0': 'triumph', 'chance:arms_1': 'cheer', 'chance:weak_0': 'war', 'chance:weak_1': 'move', 'chance:brain_0': 'cheer', 'chance:asylum_1': 'loss', 'chance:flood_0': 'cheer', 'chance:sale_1': 'peace', 'chance:games_0': 'triumph', 'chance:games_1': 'cheer', 'firm:home': 'cheer', 'firm:branch': 'cheer', 'firm:cash': 'triumph', 'firm:bail': 'cheer', 'firm:cut': 'loss', 'firm:merge': 'peace', 'firm:sell': 'move', 'lab:x_swarm': 'jet', 'lab:x_rail': 'battle', 'lab:x_gravity': 'jet', 'lab:x_calm': 'peace', 'lab:x_genes': 'cheer', 'warAim:land': 'war', 'warAim:capital': 'war', 'warAim:army': 'battle', 'lore:lion': 'triumph', 'lore:guard': 'triumph', 'lore:storm': 'triumph', 'lore:scout': 'triumph', 'lore:breach': 'battle', 'lore:chase': 'triumph', 'career:morale': 'cheer', 'career:honour': 'triumph', 'career:attack': 'war', 'finale:war': 'war', 'finale:pact': 'peace', 'finale:gold': 'triumph', 'finale:war3_pay': 'war', 'finale:war3_refuse': 'peace', 'finale:pact2_pay': 'peace', 'finale:pact3_pay': 'peace', 'finale:gold2_pay': 'cheer', 'finale:gold2_refuse': 'boo', 'finale:gold3_pay': 'cheer', 'cabinet:hawk': 'war', 'cabinet:tribune': 'cheer' };
+const DEAL_SOUND: Record<string, NonNullable<Beat['sound']>> = { 'space:rush': 'alarm', 'space:test': 'jet', 'space:steal_yes': 'cheer', 'space:steal_caught': 'alarm', 'space:joint': 'cheer', 'space:mourn': 'peace', 'space:hush_leak': 'boo', 'polar:big': 'cheer', 'polar:small': 'move', 'polar:storm_1': 'move', 'polar:camp_0': 'cheer', 'polar:camp_1': 'boo', 'polar:depot_1': 'cheer', 'polar:depot_bad': 'deny', 'polar:sick_1': 'move', 'polar:radio_0': 'cheer', 'polar:station': 'cheer', 'polar:mine': 'battle', 'polar:treaty': 'peace', 'warbond:full': 'cheer', 'warbond:half': 'boo', 'warbond:none': 'boo', 'fall:free': 'cheer', 'fall:grab': 'war', 'yoke:tear': 'alarm', 'yoke:stand': 'war', 'yoke:buy': 'cheer', 'yoke:keep': 'peace', 'cabal:join': 'war', 'ferry:wave': 'cheer', 'peril:relief': 'move', 'peril:watch': 'battle', 'dry:home': 'cheer', 'dry:tax': 'boo', 'call:now': 'cheer', 'call:stay': 'peace', 'wedge:blow': 'battle', 'feud:calm': 'peace', 'feud:claim': 'war', 'stray:feast': 'cheer', 'stray:ban': 'boo', 'proxy:arms': 'move', 'frost:rush': 'battle', 'race:push': 'battle', 'hearts:join': 'triumph', 'hearts:buy': 'triumph', 'hearts:waive': 'peace', 'hearts:defy': 'cheer', 'bubble:sell': 'cheer', 'capture:mercy': 'peace', 'coup:medal': 'cheer', 'coup:pay': 'cheer', 'answer:spend': 'cheer', 'answer:feast': 'cheer', 'answer:relief': 'cheer', 'answer:share': 'peace', 'answer:apply': 'cheer', 'answer:raid': 'battle', 'answer:convoy': 'move', 'loom:show': 'jet', 'loom:call': 'move', 'crisis:mediate': 'ring', 'crisis:loyal': 'war', 'crisis:out': 'peace', 'affair:back': 'boo', 'upset:rush': 'battle', 'upset:friend': 'peace', 'upset:free': 'cheer', 'upset:lord': 'war', 'opening:world': 'peace', 'opening:people': 'cheer', 'caught:free': 'battle', 'caught:ransom': 'peace', 'pinch:back': 'boo', 'pinch:route': 'move', 'squeeze:aid': 'cheer', 'squeeze:warn': 'alarm', 'lost:coal': 'peace', 'lost:defy': 'boo', 'fallen:raise': 'triumph', 'fallen:oath': 'war', 'fallen:mourn': 'peace', 'chance:land_0': 'cheer', 'chance:arms_0': 'triumph', 'chance:arms_1': 'cheer', 'chance:weak_0': 'war', 'chance:weak_1': 'move', 'chance:brain_0': 'cheer', 'chance:asylum_1': 'loss', 'chance:flood_0': 'cheer', 'chance:sale_1': 'peace', 'chance:games_0': 'triumph', 'chance:games_1': 'cheer', 'firm:home': 'cheer', 'firm:branch': 'cheer', 'firm:cash': 'triumph', 'firm:bail': 'cheer', 'firm:cut': 'loss', 'firm:merge': 'peace', 'firm:sell': 'move', 'lab:x_swarm': 'jet', 'lab:x_rail': 'battle', 'lab:x_gravity': 'jet', 'lab:x_calm': 'peace', 'lab:x_genes': 'cheer', 'warAim:land': 'war', 'warAim:capital': 'war', 'warAim:army': 'battle', 'lore:lion': 'triumph', 'lore:guard': 'triumph', 'lore:storm': 'triumph', 'lore:scout': 'triumph', 'lore:breach': 'battle', 'lore:chase': 'triumph', 'career:morale': 'cheer', 'career:honour': 'triumph', 'career:attack': 'war', 'finale:war': 'war', 'finale:pact': 'peace', 'finale:gold': 'triumph', 'finale:war3_pay': 'war', 'finale:war3_refuse': 'peace', 'finale:pact2_pay': 'peace', 'finale:pact3_pay': 'peace', 'finale:gold2_pay': 'cheer', 'finale:gold2_refuse': 'boo', 'finale:gold3_pay': 'cheer', 'cabinet:hawk': 'war', 'cabinet:tribune': 'cheer' };
 const dealFilm = (id: DealId) => (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
-  const d = dealNow(o, id); if (!d) return;
-  const s = o.s(), box = new DOMParser().parseFromString(d.html, 'text/html'), chap = t('dls_at_' + id, { date: o.date() }), said = [...box.querySelectorAll('.offer p:not(.hint)')].map((p) => p.textContent!.trim()).filter(Boolean);
-  const base = { own: land(s, s.player), foe: d.foe === undefined ? undefined : land(s, d.foe), more: d.more?.map((c) => land(s, c)) }, shot = (more: Pick2): Beat['shot'] => ({ k: 'question', ...base, ...more });
-  const acts = [...box.querySelectorAll<HTMLButtonElement>('button[data-cmd]')].map((b) => ({ b, cmd: JSON.parse(b.dataset.cmd!) as Command & { act?: string; id?: string; opt?: number } })).map((a) => ({ ...a, act: d.key?.(a.cmd) ?? a.cmd.act ?? (a.cmd.id || (a.cmd.opt !== undefined && a.cmd.opt >= 0 ? `${d.card}_${a.cmd.opt}` : 'none')) }));
-  yield { shot: shot({ what: 'one', id: `${id}:${d.card}` }), chap, who: d.who, talk: !!d.who, title: (box.querySelector('.offer > b') ?? box.querySelector('.offer b'))?.textContent ?? '', text: said[0], sound: 'curtain' };
-  let act = -1;
-  yield { shot: shot({ what: 'cards', id: `${id}:${d.card}`, ids: acts.map((a) => `${id}:${a.act}`) }), chap, grip: true, hold: true, text: [said[1]?.replace(/([^.!?])$/, '$1.'), d.ask].filter(Boolean).join(' '), sound: 'select', picks: acts.map(({ b }, i): Pick => { const small = [...b.querySelectorAll('small')].map((x) => (x.children.length ? [...x.children].map((e) => e.textContent!.trim()).join(', ') : x.textContent!.trim())).filter(Boolean).join(' '), span = b.querySelector('span') ?? b; return { icon: b.querySelector('svg, .portrait') ? '' : (d.icon ?? 'Hourglass'), svg: b.querySelector('svg, .portrait')?.outerHTML, off: b.disabled, label: [...span.childNodes].filter((n) => n.nodeName !== 'SMALL').map((n) => n.textContent).join('').trim(), sub: small, spot: scentSpot(i, acts.length), go: () => { act = i; } }; }) };
-  const now = dealNow(o, id); if (act < 0 || now?.on !== d.on || now.card !== d.card) return;
-  const a = acts[act].cmd, key = `${id}:${acts[act].act}`, news = o.heard ? o.heard(a) : (o.run(a), '');
-  yield { shot: shot({ what: 'one', id: key }), chap, ...(d.end?.(acts[act].act) ?? { text: t(`dls_${id}_${acts[act].act}`) }), hint: news ? { face: '', text: news } : undefined, sound: DEAL_SOUND[key] ?? 'notify' };
+  let last = '';
+  for (let round = 0; round < 9; round++) {
+    const d = dealNow(o, id); if (!d) return;
+    const s = o.s(), box = new DOMParser().parseFromString(d.html, 'text/html'), chap = t('dls_at_' + id, { date: o.date() }), said = [...box.querySelectorAll('.offer p:not(.hint)')].map((p) => p.textContent!.trim()).filter(Boolean);
+    const base = { own: land(s, s.player), foe: d.foe === undefined ? undefined : land(s, d.foe), more: d.more?.map((c) => land(s, c)) }, shot = (more: Pick2): Beat['shot'] => ({ k: 'question', ...base, ...more });
+    const acts = [...box.querySelectorAll<HTMLButtonElement>(`button[data-cmd]${d.plays === undefined ? '' : `, button[data-a="film"][data-v="${d.plays}"]`}`)].map((b) => ({ b, cmd: (b.dataset.cmd ? JSON.parse(b.dataset.cmd) : { t: id, act: 1 }) as Command & { act?: string; id?: string; opt?: number } })).map((a) => ({ ...a, act: d.key?.(a.cmd) ?? a.cmd.act ?? (a.cmd.id || (a.cmd.opt !== undefined && a.cmd.opt >= 0 ? `${d.card}_${a.cmd.opt}` : 'none')) }));
+    if (last !== d.card) yield { shot: shot({ what: 'one', id: `${id}:${d.card}` }), chap, who: d.who, talk: !!d.who, title: (box.querySelector('.offer > b') ?? box.querySelector('.offer b'))?.textContent ?? '', text: said[0], sound: 'curtain' };
+    last = d.card; let act = -1;
+    yield { shot: shot({ what: 'cards', id: `${id}:${d.card}`, ids: acts.map((a) => `${id}:${a.act}`) }), chap, meter: d.meter, grip: true, hold: true, text: [said[1]?.replace(/([^.!?])$/, '$1.'), d.ask].filter(Boolean).join(' '), sound: 'select', picks: acts.map(({ b }, i): Pick => { const small = [...b.querySelectorAll('small')].map((x) => (x.children.length ? [...x.children].map((e) => e.textContent!.trim()).join(', ') : x.textContent!.trim())).filter(Boolean).join(' '), span = b.querySelector('span') ?? b; return { icon: b.querySelector('svg, .portrait') ? '' : (d.icon ?? 'Hourglass'), svg: b.querySelector('svg, .portrait')?.outerHTML, off: b.disabled, label: [...span.childNodes].filter((n) => n.nodeName !== 'SMALL').map((n) => n.textContent).join('').trim(), sub: small, spot: scentSpot(i, acts.length), go: () => { act = i; } }; }) };
+    const now = dealNow(o, id); if (act < 0 || now?.on !== d.on || now.card !== d.card) return;
+    const a = acts[act], play = d.play?.[a.act]; if (play) { const f = play(); for (let b = f.next(); b; b = f.next()) yield b; if (!d.again || !dealNow(o, id) || dealNow(o, id)!.card === d.card) return; continue; }
+    const news = o.heard ? o.heard(a.cmd) : (o.run(a.cmd), ''), end = d.end?.(a.act), key = `${id}:${end?.pic ?? a.act}`;
+    yield { shot: shot({ what: 'one', id: key }), chap, who: end?.who, talk: end?.talk, text: end?.text ?? t('dls_' + key.replace(':', '_')), hint: news ? { face: '', text: news } : undefined, sound: DEAL_SOUND[key] ?? 'notify' };
+    if (!d.again) return;
+  }
 })(), true);
 type Pick2 = { what: DealShot['what']; id: string; ids?: readonly string[] };
-export const [ferryFilm, warbondFilm, fallFilm, yokeFilm, cabalFilm, perilFilm, dryFilm, musterFilm, wedgeFilm, feudFilm, strayFilm, proxyFilm, frostFilm, wonderRaceFilm, heartsFilm, bubbleFilm, captureFilm, grumbleFilm, answerFilm, loomFilm, tollFilm, brinkFilm, affairFilm, overthrowFilm, ribbonFilm, caughtFilm, pinchFilm, squeezeFilm, votedOutFilm, fallenFilm, offerFilm, hireFilm, startupFilm, ideaFilm, aimFilm, honourFilm, promoteFilm, orderFilm] = (['ferry', 'warbond', 'fall', 'yoke', 'cabal', 'peril', 'dry', 'call', 'wedge', 'feud', 'stray', 'proxy', 'frost', 'race', 'hearts', 'bubble', 'capture', 'coup', 'answer', 'loom', 'road', 'crisis', 'affair', 'upset', 'opening', 'caught', 'pinch', 'squeeze', 'lost', 'fallen', 'chance', 'cabinet', 'firm', 'lab', 'warAim', 'lore', 'career', 'finale'] as const).map(dealFilm);
+export const [ferryFilm, warbondFilm, fallFilm, yokeFilm, cabalFilm, perilFilm, dryFilm, musterFilm, wedgeFilm, feudFilm, strayFilm, proxyFilm, frostFilm, wonderRaceFilm, heartsFilm, bubbleFilm, captureFilm, grumbleFilm, answerFilm, loomFilm, tollFilm, brinkFilm, affairFilm, overthrowFilm, ribbonFilm, caughtFilm, pinchFilm, squeezeFilm, votedOutFilm, fallenFilm, offerFilm, hireFilm, startupFilm, ideaFilm, aimFilm, honourFilm, promoteFilm, orderFilm, spaceFilm, polarFilm] = (['ferry', 'warbond', 'fall', 'yoke', 'cabal', 'peril', 'dry', 'call', 'wedge', 'feud', 'stray', 'proxy', 'frost', 'race', 'hearts', 'bubble', 'capture', 'coup', 'answer', 'loom', 'road', 'crisis', 'affair', 'upset', 'opening', 'caught', 'pinch', 'squeeze', 'lost', 'fallen', 'chance', 'cabinet', 'firm', 'lab', 'warAim', 'lore', 'career', 'finale', 'space', 'polar'] as const).map(dealFilm);
 
 // ---------- Wahlkampf: erst ein Versprechen, dann Aktionen, bis die Züge verbraucht sind ----------
 export const campaignFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
