@@ -533,6 +533,7 @@ export type GameEvent =
   | { type: 'tower'; how: 'start' | 'done'; n?: number }
   | { type: 'parcel'; how: 'start' | 'done'; n?: number }
   | { type: 'tug'; how: 'start' | 'done'; foe: number; n?: number }
+  | { type: 'angling'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -802,6 +803,8 @@ export interface TowerJob { until: number; seed: number; round: number; order: n
 export interface ParcelJob { until: number; seed: number; got: number[]; done?: number }
 /** Tauziehen: Gäste und Güte jedes Zugs; done nur im Film nach dem Ende (tug.ts) */
 export interface TugJob { until: number; foe: number; seed: number; hits: number[]; done?: number }
+/** Wettangeln: Güte jedes Wurfs; done nur im Film nach dem Ende (angling.ts) */
+export interface AnglingJob { until: number; seed: number; got: number[]; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -1081,6 +1084,7 @@ export interface GameState {
   tower?: TowerJob; towerNext?: number; // Fluglotse (tower.ts)
   parcel?: ParcelJob; parcelNext?: number; // Hilfe aus der Luft (parcel.ts)
   tug?: TugJob; tugNext?: number; // Tauziehen (tug.ts)
+  angling?: AnglingJob; anglingNext?: number; // Wettangeln (angling.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)

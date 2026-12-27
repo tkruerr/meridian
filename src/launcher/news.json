@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-wettangeln",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Wettangeln: Warte auf den großen Hecht!",
+      "en": "Fishing contest: wait for the big pike!"
+    },
+    "text": {
+      "de": "Am Waldsee zuckt der Schwimmer. Knabbert der Fisch nur, oder beißt er wirklich an? Zieh erst, wenn der Schwimmer ganz untertaucht, und füll deinen Eimer.",
+      "en": "The float twitches on the forest lake. Is the fish only nibbling, or has it really bitten? Pull once the float goes right under, and fill your bucket."
+    }
+  },
+  {
     "id": "2026-12-27-tauziehen",
     "date": "2026-12-27",
     "image": "city",
