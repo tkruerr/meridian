@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-probe-aufnahme",
+    "date": "2026-12-27",
+    "image": "beach",
+    "title": {
+      "de": "Erst ansehen, dann drehen",
+      "en": "Look first, then roll"
+    },
+    "text": {
+      "de": "Beim Filmdreh hängen die drei Aufnahmen jetzt als Bilder nebeneinander, bei der Verkleidung die drei Kostüme und bei der Zeitkapsel Butterbrot, Teddy und Handy. Am Computer sind Bilder zur Auswahl außerdem deutlich größer.",
+      "en": "When shooting the movie, the three takes now hang side by side as pictures, for the disguise you see the three costumes, and for the time capsule the sandwich, the teddy and the phone. On a computer, pictures to choose from are also much larger."
+    }
+  },
+  {
     "id": "2026-12-27-frosch-am-tisch",
     "date": "2026-12-27",
     "image": "parade",

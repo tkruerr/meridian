@@ -91,6 +91,8 @@ export function dress(c: Ctx, kind: string, f: () => void): void {
   try { f(); } finally { d.on = false; }
   c.save(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.drawImage(light(), -60, -60, 1120, 820); c.restore();
 }
+/** Neues Bild im selben Gemälde: Himmel und Art der Szene beginnen von vorn */
+export function anew(c: Ctx, kind: string): void { const d = worn.get(c); if (d) { d.sky = false; d.kind = kind; } }
 /** Nur die Farben, für kleine Kartenbilder ohne eigenes Licht */
 export function tint(c: Ctx, f: () => void): void { const d = worn.get(c) ?? sew(c); d.on = true; d.fine = 9; d.kind = ''; d.sky = false; d.base = c.getTransform().a; try { f(); } finally { d.on = false; } }
 /** Bildnisse und Flaggen haben schon ihre richtigen Farben */

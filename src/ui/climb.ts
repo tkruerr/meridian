@@ -67,8 +67,8 @@ const PIC: Record<string, Draw> = {
 const draw = (c: Ctx, t: number, s: ClimbShot, T: Tools, p: ClimbPic): void => (p.startsWith('silly') ? silly[Number(p[5])] : PIC[p])(c, t, s, T);
 export const zoom = (c: Ctx, dy: number, f: () => void): void => { c.save(); c.translate(-20, dy); c.scale(1040 / 280, 1040 / 280); f(); c.restore(); };
 /** Skizzen fallen nacheinander an die Wand; art zeichnet eine davon in 280er Einheiten, pin hält sie fest */
-export function pinned(c: Ctx, t: number, n: number, art: (i: number) => void, pin: (w: number, i: number) => void): void {
-  for (let i = 0; i < n; i++) { const [a, b, w, h] = scentSpot(i, n), k = Math.max((w - 14) / 200, (h - 14) / 130), q = ease(t, i * 0.14, 0.35 + i * 0.14); c.save(); c.translate(a + w / 2, b + h / 2 - 260 * (1 - q)); c.rotate(0.3 * (1 - q) + 0.012 * Math.sin(t * 1.4 + i * 2)); c.translate(-w / 2, -h / 2); box(c, 'rgba(10,14,30,.4)', 5, 8, w, h, 5); box(c, '#fffaf0', 0, 0, w, h, 5); c.save(); c.beginPath(); c.rect(7, 7, w - 14, h - 14); c.clip(); c.translate(w / 2 - 141 * k, h - 7 - 124 * k); c.scale(k, k); art(i); c.restore(); pin(w, i); c.restore(); }
+export function pinned(c: Ctx, t: number, n: number, art: (i: number) => void, pin: (w: number, i: number) => void, at = scentSpot): void {
+  for (let i = 0; i < n; i++) { const [a, b, w, h] = at(i, n), k = Math.max((w - 14) / 200, (h - 14) / 130), q = ease(t, i * 0.14, 0.35 + i * 0.14); c.save(); c.translate(a + w / 2, b + h / 2 - 260 * (1 - q)); c.rotate(0.3 * (1 - q) + 0.012 * Math.sin(t * 1.4 + i * 2)); c.translate(-w / 2, -h / 2); box(c, 'rgba(10,14,30,.4)', 5, 8, w, h, 5); box(c, '#fffaf0', 0, 0, w, h, 5); c.save(); c.beginPath(); c.rect(7, 7, w - 14, h - 14); c.clip(); c.translate(w / 2 - 141 * k, h - 7 - 124 * k); c.scale(k, k); art(i); c.restore(); pin(w, i); c.restore(); }
 }
 export function drawClimb(c: Ctx, s: ClimbShot, t: number, T: Tools): void {
   c.save(); c.lineCap = c.lineJoin = 'round';
