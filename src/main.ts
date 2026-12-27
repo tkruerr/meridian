@@ -50,6 +50,7 @@ import { tricksHtml } from './ui/tricks';
 import { gearsCard, gearsSituation } from './ui/gears';
 import { bazaarCard, bazaarSituation, bidCard } from './ui/bazaar';
 import { stormCard, stormHelpCard, stormSituation } from './ui/storm';
+import { kesselCard } from './ui/kessel';
 import { meteorCard, meteorMeetCard, meteorSituation, meteorWonCard } from './ui/meteor';
 import { pirateCard, pirateSituation, pirateWonCard } from './ui/pirate';
 import { grumCard, grumSituation } from './ui/grum';
@@ -154,7 +155,7 @@ import {
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
   type Command, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
-  cabalOpen, jabOpen, fallOpen, yokeOpen, warbondOpen, liegeOpen, ladderOpen, finiOpen, voyageOpen, thiefOpen, gazetteOpen, judgeOpen, baronOpen, clockOpen, brokerOpen, alienOpen, houseOpen, dragonOpen, dragonReady, joustOpen, starsOpen, mixOpen, gearsOpen, gearPeace, oracleDone, oracleOpen, meteorFell, meteorMeet, meteorWon, stormWarn, stormHelp, pirateOpen, pirateWon, grumOpen, bazaarOpen, bidOpen, tinkerHas, tinkerOpen, worldgamesOpen, luckOpen, callOpen, dryOpen, gavelOpen, giantOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
+  cabalOpen, jabOpen, fallOpen, yokeOpen, warbondOpen, liegeOpen, ladderOpen, finiOpen, voyageOpen, thiefOpen, gazetteOpen, judgeOpen, baronOpen, clockOpen, brokerOpen, alienOpen, houseOpen, dragonOpen, dragonReady, joustOpen, starsOpen, mixOpen, gearsOpen, gearPeace, oracleDone, oracleOpen, kesselOpen, meteorFell, meteorMeet, meteorWon, stormWarn, stormHelp, pirateOpen, pirateWon, grumOpen, bazaarOpen, bidOpen, tinkerHas, tinkerOpen, worldgamesOpen, luckOpen, callOpen, dryOpen, gavelOpen, giantOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
 } from './sim';
 import { touchUI } from './ui/touchwords';
 import { bindWhy } from './ui/why';
@@ -472,6 +473,7 @@ function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
     case 'baron': return ['baron', 'otto'];
     case 'bazaar': return e.how === 'open' ? ['bazaar', 'emil'] : e.how === 'bid' ? ['bazaarBid', 'emil'] : null;
     case 'storm': return e.how === 'warn' ? ['storm', 'emil'] : e.how === 'need' ? ['stormHelp', 'mara'] : null;
+    case 'kessel': return e.how === 'in' || e.how === 'foe' ? ['kessel', 'otto'] : null;
     case 'meteor': return e.how === 'fall' ? ['meteor', 'emil'] : e.how === 'meet' ? ['meteorMeet', 'otto'] : e.how === 'won' ? ['meteorWon', 'emil'] : null;
     case 'pirate': return e.how === 'come' ? ['pirate', 'otto'] : e.how === 'won' ? ['pirateWon', 'otto'] : null;
     case 'grum': return e.how === 'wake' ? ['grum', 'otto'] : null;
@@ -1008,6 +1010,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'judge': key = 'ev_jdg_' + e.how; ids = { c: e.c, d: e.on }; cls = e.how === 'right' ? 'good' : e.how === 'wrong' || e.how === 'caught' ? 'bad' : ''; break;
       case 'bazaar': if (e.how === 'open' || e.how === 'bid') continue; key = 'ev_bza_' + e.how; keys = { x: 'bza_' + e.id }; if (e.c !== undefined) ids = { c: e.c }; raw = { v: fmt(e.gold ?? 0) }; cls = e.how === 'mine' || e.how === 'loot' || e.how === 'sneak' || e.how === 'sold' || e.how === 'swap' ? 'good' : e.how === 'lost' || e.how === 'caught' ? 'bad' : ''; break;
       case 'storm': if (e.how === 'warn' || e.how === 'need') continue; key = 'ev_stm_' + e.how; if (e.c !== undefined) ids = { c: e.c }; raw = { v: fmt(e.gold ?? 0), city: e.city === undefined ? '' : s.cities![e.city][lang()] }; cls = e.how === 'hit' ? 'bad' : 'good'; break;
+      case 'kessel': if (e.how === 'in' || e.how === 'foe') continue; key = 'ev_ksl_' + e.how; raw = { n: fmt(e.n) }; if (e.c >= 0) ids = { c: e.c }; cls = e.how === 'caught' || e.how === 'flag' ? 'bad' : e.how === 'soupNo' ? '' : 'good'; break;
       case 'meteor': if (e.how !== 'lost' && e.how !== 'gone') continue; key = 'ev_stf_' + e.how; if (e.c !== undefined) ids = { c: e.c }; cls = ''; break;
       case 'pirate': if (e.how === 'come' || e.how === 'won') continue; key = 'ev_pir_' + e.how + (e.how === 'raid' && e.c === s.player ? '_me' : ''); if (e.c !== undefined) ids = { c: e.c }; raw = { v: fmt(e.gold ?? 0) }; cls = e.how === 'trap' || e.how === 'share' || e.how === 'guard' ? 'good' : e.how === 'found' || (e.how === 'raid' && e.c === s.player) ? 'bad' : ''; break;
       case 'grum': if (e.how === 'wake') continue; key = 'ev_gru_' + e.how + (e.how === 'sit' && e.c === s.player ? '_me' : ''); if (e.c !== undefined) ids = { c: e.c }; cls = e.how === 'right' || e.how === 'pal' || e.how === 'win' ? 'good' : ''; break;
@@ -1376,6 +1379,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'judge': return e.how === 'right' ? 'cheer' : e.how === 'wrong' || e.how === 'caught' ? 'loss' : 'notify';
     case 'bazaar': return e.how === 'mine' || e.how === 'loot' || e.how === 'sneak' ? 'triumph' : 'notify';
     case 'storm': return e.how === 'hit' ? 'battle' : e.how === 'aid' || e.how === 'friend' || e.how === 'bags' ? 'cheer' : 'notify';
+    case 'kessel': return e.how === 'in' || e.how === 'caught' ? 'alarm' : e.how === 'out' || e.how === 'free' || e.how === 'soup' ? 'triumph' : 'notify';
     case 'meteor': return e.how === 'won' ? 'triumph' : 'notify';
     case 'pirate': return e.how === 'won' ? 'triumph' : e.how === 'trap' || e.how === 'guard' ? 'cheer' : 'notify';
     case 'grum': return e.how === 'pal' || e.how === 'win' ? 'triumph' : e.how === 'right' ? 'cheer' : e.how === 'sit' ? 'battle' : 'notify';
@@ -2584,6 +2588,7 @@ function openCards(): Card[] {
   add(bazaarOpen(s), 'bazaar', roomy, () => bazaarCard(winCtx()));
   add(stormWarn(s), 'storm', roomy, () => stormCard(winCtx()));
   add(stormHelp(s), 'stormHelp', idle, () => stormHelpCard(winCtx()));
+  add(kesselOpen(s), 'kessel', true, () => kesselCard(winCtx()));
   add(meteorFell(s), 'meteor', roomy, () => meteorCard(winCtx()));
   add(meteorMeet(s), 'meteorMeet', roomy, () => meteorMeetCard(winCtx()));
   add(meteorWon(s), 'meteorWon', idle, () => meteorWonCard(winCtx()));
@@ -3072,7 +3077,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'subsidy': return e.to === p || e.by === p;
     case 'proxy': case 'corridor': case 'coal': case 'finale': case 'guest': case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'egg': case 'gourd': case 'soda': case 'cargo': case 'cave': case 'fair': case 'junction': case 'pancake': case 'heist': case 'penpal': case 'speech': case 'showdown': case 'cold': case 'loom': case 'feud': case 'ferry': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
-    case 'call': case 'dry': case 'gavel': case 'giant': case 'cabal': case 'fall': case 'jab': case 'yoke': case 'fini': case 'thief': case 'judge': case 'baron': case 'clock': case 'tinker': case 'dragon': case 'house': case 'alien': case 'broker': case 'trick': case 'bazaar': case 'pirate': case 'meteor': case 'storm': case 'grum': case 'oracle': case 'gears': case 'idea': case 'gazette': case 'voyage': case 'worldgames': case 'ladder': case 'liege': case 'warbond': case 'doze': case 'pactSwap': case 'joint': case 'coup': case 'upset': case 'golden': // eigene Zeile, damit sich gleichzeitige Änderungen nicht in die Quere kommen
+    case 'call': case 'dry': case 'gavel': case 'giant': case 'cabal': case 'fall': case 'jab': case 'yoke': case 'fini': case 'thief': case 'judge': case 'baron': case 'clock': case 'tinker': case 'dragon': case 'house': case 'alien': case 'broker': case 'trick': case 'bazaar': case 'pirate': case 'meteor': case 'kessel': case 'storm': case 'grum': case 'oracle': case 'gears': case 'idea': case 'gazette': case 'voyage': case 'worldgames': case 'ladder': case 'liege': case 'warbond': case 'doze': case 'pactSwap': case 'joint': case 'coup': case 'upset': case 'golden': // eigene Zeile, damit sich gleichzeitige Änderungen nicht in die Quere kommen
     case 'victory': return true;
     case 'worldEvent': return e.on;
     default: return false;
