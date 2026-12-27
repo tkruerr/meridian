@@ -16,7 +16,7 @@ import { REVOLT_INTERVAL, revoltStep } from '../src/sim/revolt';
 import { DEFEND_INTERVAL, FLIP_INTERVAL, LABEL_INTERVAL } from '../src/sim/balance';
 
 it('Profil', () => {
-  const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')));
+  const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')), JSON.parse(fs.readFileSync('public/data/modern-extras.json', 'utf8')));
   const s = createGame(scn, Number(process.env.SEED ?? 99));
   const years = Number(process.env.YEARS ?? 10);
   const acc: Record<string, number> = {};

@@ -5,7 +5,7 @@ import { buildScenario } from '../src/data/scenario';
 import { createGame, ARMY_SIZE, UPKEEP_PER_1000_PER_DAY } from '../src/sim';
 
 it('Kleine Länder', () => {
-  const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')));
+  const scn = buildScenario(JSON.parse(fs.readFileSync('public/data/modern.json', 'utf8')), JSON.parse(fs.readFileSync('public/data/modern-extras.json', 'utf8')));
   const s = createGame(scn, 4);
   const rows = s.countries.filter((c) => c.alive).map((c) => {
     const st = s.stats[c.id];

@@ -1263,3 +1263,13 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 /* Wer etwas von dir will, mit Gesicht (ui/fini.ts, ui/voyage.ts) */
 .offer .whois { flex: 0 0 100%; display: flex; align-items: center; gap: 13px; margin: 2px 0 4px; }
 .offer .whois b { flex: 1; margin: 0; font: 400 19px/1.2 var(--display); }
+/* Jagd auf Mimi Mitternacht (ui/thief.ts) */
+.thlead { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin: 8px 0; font-size: .86em; }
+.thlead i { grid-column: 1 / -1; grid-row: 2; height: 6px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden; }
+.thlead u { display: block; height: 100%; background: var(--gold, #f0b83a); }
+.thclues { margin: 8px 0 10px; padding: 8px 10px 8px 26px; border-left: 3px solid var(--gold, #f0b83a); background: rgba(240,184,58,.09); }
+.thclues li { margin: 3px 0; }
+.thnum { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #f4efe3; color: #b3341f; font: 700 15px/24px var(--display); text-align: center; }
+.aims.thspots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.aims.thspots button { min-width: 0; margin: 0; }
+.aims.thspots button:last-child { grid-column: 1 / -1; }
