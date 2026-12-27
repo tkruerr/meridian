@@ -2359,7 +2359,10 @@ function act(a: string, v: number) {
     case 'modeMenu': modeMenu = !modeMenu; break;
     case 'bare': showBare(); break;
     case 'blocMap': view.mode = view.mode === 'leagues' ? 'political' : 'leagues'; win = ''; modeMenu = false; break;
-    case 'mapMode': view.mode = MAP_MODES[v]; modeMenu = false; break;
+    case 'mapMode':
+      view.mode = MAP_MODES[v]; modeMenu = false;
+      if (matchMedia('(max-width:640px)').matches) { win = ''; deck.postponeAll(openCards().map((c) => c.id)); } // am Handy läge sonst die offene Karte oder das Fenster über der gewählten Ansicht
+      break;
     case 'mode': // die Welt gleich so zeigen, wie sie starten wird: Einwohner, Einkommen und Schwierigkeit stimmen dann
       if (startMode === START_MODES[v]) break;
       startMode = START_MODES[v]; s = createGame(scn, (Date.now() % 1e9) | 0, { mode: startMode }); day.drop(); view.invalidate(); break;

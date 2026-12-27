@@ -68,6 +68,8 @@ export class Deck {
   fresh(now: number): boolean { return now - this.turned < TURN_MS; }
   /** Die offene Karte zu den wartenden legen. */
   postpone(): void { if (this.held) this.later.add(this.held); }
+  /** Alle offenen Karten zur Seite legen, damit die Weltkarte zu sehen ist. */
+  postponeAll(ids: Iterable<string>): void { for (const id of ids) this.later.add(id); }
   release(): void { this.free = true; }
   clear(): void { this.held = ''; this.later.clear(); this.known.clear(); this.closed = { at: -Infinity, day: -Infinity }; this.free = this.hush = false; }
   slow(now: number): boolean { return !!this.held && !this.free && now - this.since < SLOW_MS; }
