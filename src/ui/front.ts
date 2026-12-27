@@ -32,8 +32,8 @@ export function frontPanel(c: WinCtx, list: Army[]): string {
   const sea = list.filter((a) => a.owner === s.player && isFleet(a));
   if (!land.length) return sea.length ? seaPanel(c, sea) : '';
   const ids = land.map((a) => a.id);
-  const cur = (['', ...STANCE_IDS] as const).find((x) => land.every((a) => (a.stance ?? '') === x));
-  const stance = `<h3>${esc(t('stance'))}</h3><div class="row acts four">${(['', ...STANCE_IDS] as const).map((x) => btn(c, `${c.icon(STANCE_ICON[x])}<span>${esc(t('s_' + (x || 'normal')))}</span>`, { t: 'stance', ids, stance: x }, '', t('sd_' + (x || 'normal')), land.every((a) => (a.stance ?? '') === x))).join('')}</div>${cur === undefined ? '' : `<p class="hint">${esc(t('sd_' + (cur || 'normal')))}</p>`}`;
+  const cur = (['', ...STANCE_IDS] as const).find((x) => land.every((a) => (a.ownStance ? 'own' : a.stance ?? '') === x)), own = land.length > 0 && land.every((a) => a.ownStance && a.stance === land[0].stance) ? land[0].stance : undefined;
+  const stance = `<h3>${esc(t('stance'))}</h3><div class="row acts four">${(['', ...STANCE_IDS] as const).map((x) => btn(c, `${c.icon(STANCE_ICON[x])}<span>${esc(t('s_' + (x || 'normal')))}</span>`, { t: 'stance', ids, stance: x }, '', t('sd_' + (x || 'normal')), cur === x)).join('')}</div>${own ? `<p class="hint">${esc(t('ownst', { v: t('s_' + own) }))}</p>` : cur === undefined ? '' : `<p class="hint">${esc(t('sd_' + (cur || 'normal')))}</p>`}`;
   const state = land.length === 1 ? armyState(c, land[0], false) : land.filter((a) => a.cut).length ? [`<span class="bad">${esc(t('cutMany', { n: land.filter((a) => a.cut).length }))}</span>`] : [];
   const ops = enemiesOf(s, s.player).length ? cpLine(c) + `<div class="raise ops">${OP_IDS.filter((o) => !OPS[o].target).map((o) => opButton(c, o, ids)).join('')}</div>` : '';
   return `${sea.length ? seaPanel(c, sea) : ''}${stance}${state.length ? `<div class="armynow">${state.map((x) => `<span>${x}</span>`).join('')}</div>` : ''}${ops}`;
