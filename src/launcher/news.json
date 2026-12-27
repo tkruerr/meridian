@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-fluglotse",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Fluglotse: Wer landet zuerst?",
+      "en": "Air traffic control: who lands first?"
+    },
+    "text": {
+      "de": "Flugzeuge kreisen über der Stadt, und der Treibstoff wird knapp. Du hast das Mikrofon. Der Jumbo braucht die Bahn dreimal so lange, also denk gut nach!",
+      "en": "Planes are circling over the city, and fuel is running low. You have the microphone. The jumbo needs the runway three times as long, so think carefully!"
+    }
+  },
+  {
     "id": "2026-12-27-schattentheater",
     "date": "2026-12-27",
     "image": "city",

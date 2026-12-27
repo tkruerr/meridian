@@ -108,6 +108,7 @@ export * from './cargo';
 export * from './cave';
 export * from './fair';
 export * from './junction';
+export * from './tower';
 export * from './shadow';
 export * from './zodiac';
 export * from './cake';

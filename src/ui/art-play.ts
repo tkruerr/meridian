@@ -22,6 +22,11 @@ function kid(c: Ctx, x: number, y: number, coat: string, m: 1 | -1): void { box(
 function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (let i = 0; i < 3; i++) shape(c, f, x, y - h + i * h * 0.2, x - h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22, x + h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22); box(c, INK, x - 1.2, y - 3, 2.4, 4); }
 
 const DRAWN: Record<string, (c: Ctx) => void> = {
+  tower(c) {
+    const g = c.createLinearGradient(0, 0, 0, 66); g.addColorStop(0, '#1f2a4c'); g.addColorStop(0.55, '#7a4a60'); g.addColorStop(1, '#eeb478'); c.fillStyle = g; c.fillRect(0, 0, W, H); oval(c, '#ffd890', 38, 58, 17, 17); box(c, '#26352f', 0, 60, W, 30); box(c, '#3a3e4c', 0, 68, W, 13); for (let i = 0; i < 7; i++) { box(c, '#d8d2c0', 4 + i * 20, 74, 10, 1.6); glow(c, '#ffd890', 6 + i * 20, 66, 4, 0.9); glow(c, '#ffd890', 6 + i * 20, 83, 4, 0.9); }
+    box(c, '#8a8494', 106, 34, 9, 32); shape(c, '#a8a2ae', 99, 20, 122, 20, 118, 35, 103, 35); box(c, '#f4c878', 102, 22, 17, 7); box(c, '#5a5668', 98, 17, 25, 3); line(c, '#5a5668', 1.4, 110, 17, 110, 9); oval(c, '#ff6a50', 110, 8, 2, 2);
+    for (const [x, y, k, col] of [[52, 26, 1, '#c8503e'], [22, 44, 0.62, '#3f7a94'], [84, 48, 0.62, '#d8a038']] as const) { shape(c, col, x - 20 * k, y - 1, x - 26 * k, y - 14 * k, x - 20 * k, y - 14 * k, x - 10 * k, y - 3 * k); oval(c, '#e8e2d4', x, y, 24 * k, 5 * k); shape(c, '#8a93ac', x + 4 * k, y + 1, x - 12 * k, y + 11 * k, x - 7 * k, y + 11 * k, x + 11 * k, y + 2 * k); for (let i = 0; i < 4; i++) box(c, '#f4c45a', x - 10 * k + i * 6 * k, y - 2 * k, 2.4 * k, 2 * k); }
+  },
   shadow(c) {
     box(c, '#241530', 0, 0, W, H); for (const x of [0, 11, 121, 132]) shape(c, x % 2 ? '#8e2e38' : '#6a2230', x - 7, 0, x + 7, 0, x + 7, H, x - 7, H); box(c, '#5a3420', 20, 6, 92, 58, 2); box(c, '#f6c878', 24, 10, 84, 50, 1); glow(c, '#fff0c0', 66, 34, 34, 0.9);
     oval(c, '#2a1626', 60, 42, 19, 12, -0.3); shape(c, '#2a1626', 38, 60, 44, 40, 68, 46, 68, 60); for (const d of [0, 1]) oval(c, '#2a1626', 72 + d * 7, 24, 3.6, 14, 0.15 + d * 0.3); oval(c, '#ffe0a0', 69, 39, 1.6, 1.6); for (let i = 0; i < 5; i++) { const x = 22 + i * 22; oval(c, ['#3a2a22', '#1c1a1a', '#a86a32'][i % 3], x, 74, 7, 7.5); shape(c, ['#8a3a34', '#3a5a7a', '#a8803a'][i % 3], x - 10, 90, x - 6, 80, x + 6, 80, x + 10, 90); }
