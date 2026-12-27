@@ -1768,6 +1768,19 @@
     }
   },
   {
+    "id": "2026-12-27-palastkurier",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Deine eigene Zeitung: Der Palastkurier",
+      "en": "Your own newspaper: the Palace Post"
+    },
+    "text": {
+      "de": "Rita Rapid knallt drei Meldungen auf den Tisch: einen echten Krieg aus der Welt, deinen neuesten Erfolg oder Pinguine im Hotel. Du bestimmst die Schlagzeile. Bleibst du ehrlich, ergreifst du Partei oder übertreibst du? Viele Leser helfen deinem Land, aber wer beim Schwindeln erwischt wird, verliert sie wieder.",
+      "en": "Rita Rapid slams three stories on the table: a real war from around the world, your latest success or penguins in a hotel. You choose the headline. Will you stay honest, take sides or exaggerate? Many readers help your country, but get caught fibbing and you lose them again."
+    }
+  },
+  {
     "id": "2026-12-27-mimi",
     "date": "2026-12-27",
     "image": "port",

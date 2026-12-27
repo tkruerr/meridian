@@ -36,6 +36,7 @@ import { fallBlock, fallCost, fallOpen } from './fall';
 import { jabGuess, jabOpen } from './jab';
 import { voyageAdvice, voyageOpen } from './voyage';
 import { thiefAdvice, thiefOpen } from './thief';
+import { gazetteAdvice, gazetteOpen } from './gazette';
 import { finiAdvice, finiOpen } from './fini';
 import { worldgamesActs, worldgamesBlock, worldgamesCost, worldgamesOpen } from './worldgames';
 import { ladderBlock, ladderOpen } from './ladder';
@@ -94,6 +95,8 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (mottoOpen(s)) { const low = (s.countries[s.player].stab ?? 60) < 55; yield ['motto', (low ? (['unity', 'work'] as const) : (['work', 'mind'] as const)).map((id): Pick => [id, { t: 'motto', id }])]; }
     // Fini: ihre größte Stärke weiter fördern
     if (finiOpen(s)) { const act = finiAdvice(s); yield ['fini', [[s.fini!.card === 'job' ? 'job' : s.fini!.card!, { t: 'fini', act }]]]; }
+    // Palastkurier: Abwechslung und nur die Wahrheit
+    if (gazetteOpen(s)) { const [act, at] = gazetteAdvice(s); yield ['gazette', [[act, { t: 'gazette', act, at }]]]; }
     // Meisterdiebin: Zeugen fragen, solange der Vorsprung reicht
     if (thiefOpen(s)) { const [act, at] = thiefAdvice(s); yield ['thief', [[act, { t: 'thief', act, at }]]]; }
     // Tante Trude: weiter, solange die Heimreise sicher noch passt
