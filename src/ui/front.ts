@@ -59,6 +59,7 @@ export function armyState(c: WinCtx, a: Army, stance = true): string[] {
   if (stance && a.stance) out.push(esc(t('s_' + a.stance)));
   if (digCover(a) >= 0.02) out.push(esc(t('dug', { n: pct(digCover(a)) })));
   if (a.cut) out.push(`<span class="${a.owner === s.player ? 'bad' : 'good'}">${esc(t('cut', { n: a.cut, max: POCKET_DAYS, sup: pct(a.sup ?? 1) }))}</span>`);
+  else if (a.thin) out.push(`<span class="${a.owner === s.player ? 'bad' : 'good'}">${esc(t('supThin', { n: pct(a.sup ?? 1) }))}</span>`);
   else if (a.sup !== undefined) out.push(esc(t('sup', { n: pct(a.sup) })));
   if (a.op) out.push(`${esc(t('o_' + a.op.id))} ${esc(t('until', { date: c.fdate(a.op.until) }))}`);
   return out;

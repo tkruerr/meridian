@@ -50,3 +50,8 @@ it('Einen festgefahrenen Krieg ohne Gewinn beendet er', () => {
   s.day += 1; w.start = s.day - 240;
   expect(free()).toBe(true);
 });
+it('Den eigenen Krieg gegen ein Land mit großem Freund beendet er nicht nach drei Tagen', () => {
+  const s = createGame(scn, 6), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('COL')), foe = id('NL1'), big = id('FR1'); s.truces = []; s.alliances = []; s.guarantees = [];
+  openWar(s, p, foe); openWar(s, big, p); const w = s.wars.find((x) => x.a === p && x.b === foe)!, ends = () => [...peaceSteps(s)].some((x) => x.act === 'peace' && x.c === foe);
+  s.day += 3; expect(ends()).toBe(false); w.start = s.day - 61; expect(ends()).toBe(true);
+});
