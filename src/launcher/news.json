@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-frosch-am-tisch",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Einmal quaken, bitte",
+      "en": "One croak, please"
+    },
+    "text": {
+      "de": "Pannen beim Gipfel und die Begrüßung beim Staatsbesuch haben jetzt zu jeder Reaktion ein Bild: vom Frosch auf dem Verhandlungstisch über die Torte für alle bis zur Ziege, die deine Rede frisst.",
+      "en": "Mishaps at summits and the welcome on state visits now have a picture for every reaction: from the frog on the negotiating table to cake for everyone and the goat that eats your speech."
+    }
+  },
+  {
+    "id": "2026-12-27-tier-bilder",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Dein Palasttier in 39 Bildern",
+      "en": "Your palace pet in 39 pictures"
+    },
+    "text": {
+      "de": "Unter dem Sofa mit der Wurst, auf dem Dienstwagen oder als Star einer Schallplatte: Bei jedem Streich siehst du jetzt vorher, wohin deine Antwort führt, mit deinem eigenen Tier im Bild.",
+      "en": "Under the sofa with the sausage, on top of the state car or as the star of a record: with every prank you now see beforehand where your answer leads, with your own pet in the picture."
+    }
+  },
+  {
     "id": "2026-12-27-blei-im-wasser",
     "date": "2026-12-27",
     "image": "dawn",

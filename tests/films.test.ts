@@ -8,6 +8,10 @@ import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command,
 import type { Beat, Film } from '../src/ui/cinema';
 import { campaignFilm, chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, cabinetRow, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { FOE_ACTS, HECKLE_IDS, MOTTOS, OMENS, OWN_ACTS, SLIP_ACTS, SPEECH_TONES } from '../src/sim';
+import { PET_IDS } from '../src/sim/pet';
+import { HELLOS as HELLO_IDS, SLIPS as SLIP_IDS } from '../src/sim/summit';
+import { SLIP_ART } from '../src/ui/slipart';
+import { PET_ART } from '../src/ui/petart';
 import { NIGHT_ART } from '../src/ui/nightart';
 import { SAGA_ART } from '../src/ui/sagaart';
 import { SPEECH_ART } from '../src/ui/speechart';
@@ -339,4 +343,13 @@ it('Kampagne: für jede Antwort gibt es ein Bild', () => {
 it('Palastnächte: für jede Antwort gibt es ein Bild', () => {
   const want = [...['calm', 'buy', 'fort', 'hear', 'wait'].map((x) => 'plot:' + x), ...['radio', 'guard', 'deal'].map((x) => 'night:' + x), ...[...OWN_ACTS, ...FOE_ACTS, 'swap'].map((x) => 'cell:' + x), ...MOTTOS.map((x) => 'motto:' + x), ...OMENS.map((x) => 'lead:' + x)];
   expect(Object.keys(NIGHT_ART).sort()).toEqual(want.sort());
+});
+
+it('Palasttier: für jede Antwort gibt es ein Bild', () => {
+  expect(Object.keys(PET_ART).sort()).toEqual(PET_IDS.flatMap((x) => ['a', 'b', 'c'].map((q) => `pet:${x}_${q}`)).sort());
+});
+
+it('Gipfel: für jede Panne und jeden Empfang gibt es je Reaktion ein Bild', () => {
+  const want = [...SLIP_IDS.map((x) => 'slip:' + x), ...HELLO_IDS.map((x) => 'hello:' + x)].flatMap((x) => SLIP_ACTS.map((a) => `${x}_${a}`));
+  expect(Object.keys(SLIP_ART).sort()).toEqual(want.sort());
 });
