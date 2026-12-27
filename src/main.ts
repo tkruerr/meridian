@@ -1065,7 +1065,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'clash': key = 'ev_cl_' + e.how; ids = { c: e.foe }; raw = { city: battlePlace(winCtx(), e.cell) }; cls = e.how === 'flankWin' || e.how === 'leadWin' ? 'good' : e.how === 'flankLose' || e.how === 'leadLose' ? 'bad' : e.how === 'start' ? 'bad' : ''; break;
       case 'agent': key = 'ev_ag_' + e.how; raw = { name: e.name }; ids = { c: e.by }; cls = e.how === 'caught' || e.how === 'failed' ? 'bad' : e.how === 'freed' || e.how === 'ransom' ? 'good' : ''; break;
       case 'cabinet': key = 'ev_cab_' + e.how; raw = { name: e.name }; keys = { post: 'cabp_' + e.post }; cls = e.how === 'affair' || e.how === 'leak' ? 'bad' : e.how === 'veteran' || e.how === 'hush' ? 'good' : ''; break;
-      case 'tide': if (e.how === 'start') continue; key = 'ev_tde_' + e.how; ids = { c: e.foe }; raw = { n: String(e.n) }; cls = e.how === 'peace' ? 'good' : ''; break;
+      case 'tide': if (e.how === 'start') continue; key = 'ev_tde_' + e.how; ids = { c: e.foe }; raw = { n: String(e.n) }; cls = e.how === 'peace' || e.how === 'won' ? 'good' : ''; break;
       case 'nap': if (e.how === 'start') continue; key = 'ev_nap_' + e.how; ids = { c: e.foe }; raw = { n: fmt(e.n) }; cls = e.how === 'card' || e.how === 'gold' ? 'good' : e.how === 'fail' ? 'bad' : ''; break;
       case 'phoenix': if (e.how === 'start') continue; key = 'ev_phx_' + e.how; keys = { p: 'phx_' + e.plan }; if (e.how === 'won') raw = { fx: fxText(PHOENIX_HEIR[e.plan!]) }; cls = e.how === 'late' ? '' : 'good'; break;
       case 'nextdoor': if (e.how === 'start' || e.how === 'no') continue; key = 'ev_nbw_' + e.how; ids = { v: e.v, c: e.foe }; raw = { n: fmt(e.n) }; cls = e.how === 'fight' ? 'bad' : 'good'; break;
@@ -1427,7 +1427,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'giant': return e.how === 'broke' || e.how === 'won' ? 'triumph' : e.how === 'start' || e.how === 'last' || e.how === 'caught' ? 'alarm' : e.how === 'war' ? null : 'notify';
     case 'gavel': return e.how === 'won' ? 'triumph' : 'notify';
     case 'call': case 'dry': case 'peril': return e.how === 'start' ? 'alarm' : 'notify';
-    case 'tide': return e.how === 'start' ? 'alarm' : e.how === 'peace' ? 'peace' : 'notify';
+    case 'tide': return e.how === 'start' ? 'alarm' : e.how === 'won' ? 'triumph' : e.how === 'peace' ? 'peace' : 'notify';
     case 'nap': return e.how === 'card' ? 'peace' : 'notify';
     case 'phoenix': return e.how === 'won' ? 'triumph' : 'notify';
     case 'nextdoor': return e.how === 'safe' || e.how === 'thanks' ? 'triumph' : e.how === 'fight' ? 'alarm' : 'notify';

@@ -682,7 +682,7 @@ export type GameEvent =
   | { type: 'bazaar'; how: 'open' | 'mine' | 'gone' | 'loot' | 'lost' | 'bye' | 'bid' | 'sold' | 'swap' | 'walk' | 'sneak' | 'caught'; id: BazaarId; c?: number; gold?: number }
   | { type: 'storm'; how: 'warn' | 'bags' | 'mills' | 'hit' | 'veer' | 'aid' | 'friend' | 'need'; c?: number; city?: number; gold?: number }
   | { type: 'nextdoor'; how: 'start' | NextAct | 'safe' | 'thanks' | 'fight'; v: number; foe: number; n: number }
-  | { type: 'tide'; how: 'start' | TideAct; foe: number; n: number }
+  | { type: 'tide'; how: 'start' | 'won' | TideAct; foe: number; n: number }
   | { type: 'nap'; how: 'start' | 'fail' | NapAct; foe: number; n: number }
   | { type: 'phoenix'; how: 'start' | 'go' | 'won' | 'late'; plan?: PhoenixPlan }
   | { type: 'hands'; how: 'open' | HandsAct | 'kept' | 'broke'; v: number; wish?: HandsWish }
@@ -1105,7 +1105,7 @@ export interface GameState {
   /** Tipprunde (oracle.ts): n Fragen überhaupt, asked in dieser Runde, pts Punkte von Spieler, Mara, Emil, Otto, joker schon gesetzt, end Frist der Siegerehrung, cups gewonnene Pokale. */
   oracle?: { n: number; next: number; season: number; asked: number; q: OracleQ[]; pts: number[]; joker?: true; end?: number; cups?: number };
   /** Weltmaschine (gears.ts): n Durchgänge, next ab wann die nächste Frage kommt, ask offene Wahl (der erste Hebel fällt von selbst), cur gewählte Regel mit Laufzeit, past die letzten Regeln. */
-  gears?: { n: number; next: number; past?: GearId[]; ask?: { by: number; ids: GearId[]; until: number }; cur?: { id: GearId; by: number; from: number; until: number } };
+  gears?: { n: number; next: number; past?: GearId[]; ask?: { by: number; ids: GearId[]; until: number }; cur?: { id: GearId; by: number; from: number; until: number; top?: number[] } }; // top: die Großen beim Umlegen
   /** Ideenkarten (ideas.ts): hand, n gezogene Karten, next ab wann die nächste gespielt werden darf, at letzte neue Karte, suit und run die laufende Serie, best die längste, fx laufende Wirkungen mit Stärke m, pig Sparschwein, base letzte gewöhnliche Karte, stars eigene Sternkarten, gifts wie oft es welche zur Auswahl gab, offer die drei zur Wahl bis until, wild volle Serie für die nächste Karte, twin doppelte Wirkung, free Karten ohne Pause, found entdeckte Kombis, mix eben entdeckte Kombi mit Lohn v bis until. */
   ideas?: { hand: IdeaId[]; n: number; next: number; at: number; last?: IdeaId; suit?: IdeaSuit; run?: number; best?: number; played?: number; sites?: number; fx?: { id: IdeaId; until: number; m: number }[]; pig?: { due: number; v: number }; base?: IdeaId; stars?: StarId[]; gifts?: number; offer?: { ids: StarId[]; until: number }; wild?: true; twin?: true; free?: number; found?: number[]; mix?: { i: number; v: number; until: number } };
   /** Trickkarten (tricks.ts): hand, n gezogene Karten, next ab wann die nächste gespielt werden darf, war Kriegsbeginn, at letzte neue Karte, wins gewonnene Schlachten, fx laufende Wirkungen. */
@@ -1164,7 +1164,7 @@ export interface GameState {
   legend?: { lost?: Lore & { by: number; until: number }; oath?: { foe: number; id: LoreId; city: number; until: number; n: number } }; // untergegangene Tradition und Schwur (legend.ts)
   need?: { foe: number; until: number }; // Stunde der Not (need.ts)
   needNext?: number;
-  tide?: { next: number; foe?: number; until?: number; fx?: number }; // Der Krieg kippt (tide.ts)
+  tide?: { next: number; foe?: number; until?: number; fx?: number; hope?: number }; // Der Krieg kippt (tide.ts)
   nap?: { next: number; foe?: number; until?: number; had?: number; day?: number; raid?: number; on?: number }; // Der vergessene Krieg (nap.ts)
   phoenix?: { next: number; high?: number; calm?: number; until?: number; plan?: PhoenixPlan; base?: number; goal?: number; due?: number; heirs?: PhoenixPlan[] }; // Neuanfang nach schwerer Niederlage (phoenix.ts)
   nextdoor?: { next: number; until?: number; v?: number; foe?: number; had?: number; day?: number }; // Krieg nebenan (nextdoor.ts): Nachbar v gegen foe, had zuletzt gefragter Nachbar

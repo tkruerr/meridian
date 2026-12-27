@@ -23,6 +23,8 @@ function odd(s: GameState, key: number): number {
 }
 const here = (s: GameState): boolean => !!s.cities && s.player >= 0 && s.countries[s.player].alive && !s.exile;
 export const gearRank = (s: GameState, c: number): number => s.countries.filter((k) => k.alive && s.stats[k.id].income > s.stats[c].income).length + 1;
+/** Die Größten nach Einkommen. Für eine laufende Regel stehen sie fest: Sonst fiele jeden Tag jemand herein und wieder heraus, weil die Regel das Einkommen selbst ändert. */
+const topNow = (s: GameState): number[] => s.countries.filter((k) => k.alive).sort((a, b) => s.stats[b.id].income - s.stats[a.id].income || a.id - b.id).slice(0, GEAR_TOP).map((k) => k.id);
 export const gearsOpen = (s: GameState): boolean => !!s.gears?.ask && here(s);
 /** Die Regel, die heute gilt */
 export const gearNow = (s: GameState): GearId | null => (s.gears?.cur && s.day >= s.gears.cur.from && s.day < s.gears.cur.until ? s.gears.cur.id : null);
@@ -30,14 +32,14 @@ export const gearPeace = (s: GameState): boolean => gearNow(s) === 'dove';
 export const leverCost = (s: GameState): number => Math.max(5, Math.round(s.stats[s.player].income * GEAR_BRIBE));
 export function* gearFx(s: GameState): Generator<[number, Fx]> {
   const id = gearNow(s); if (!id) return;
-  const { all, few } = GEAR_FX[id], top = few ? new Set(s.countries.filter((k) => k.alive).sort((a, b) => s.stats[b.id].income - s.stats[a.id].income || a.id - b.id).slice(0, GEAR_TOP).map((k) => k.id)) : null;
+  const { all, few } = GEAR_FX[id], top = few ? new Set(s.gears!.cur!.top ?? topNow(s)) : null;
   for (const k of s.countries) if (k.alive) yield [k.id, top?.has(k.id) ? few! : all];
 }
 /** Wem nützt die Regel gerade besonders? 1 gut für den Spieler, -1 eher schlecht, 0 für alle gleich. */
 export function gearFit(s: GameState, id: GearId, c = s.player): number {
   const war = s.wars.some((w) => w.a === c || w.b === c), foe = war && c === s.player ? foeRatio(s) : 1;
   switch (id) {
-    case 'small': return gearRank(s, c) > GEAR_TOP ? 1 : -1;
+    case 'small': { const top = s.gears?.cur?.id === id ? s.gears.cur.top : undefined; return (top ? !top.includes(c) : gearRank(s, c) > GEAR_TOP) ? 1 : -1; }
     case 'glass': case 'wind': return war ? (foe < 0.8 ? 1 : foe > 1.2 ? -1 : 0) : 0;
     case 'mud': return war ? (foe > 1.2 ? 1 : foe < 0.8 ? -1 : 0) : 0;
     case 'blind': return (s.countries[c].threat ?? 0) > 25 ? 1 : 0;
@@ -60,7 +62,7 @@ function keeper(s: GameState): number {
 function pull(s: GameState, id: GearId, by: number): void {
   const g = s.gears!; delete g.ask;
   g.past = [...(g.past ?? []), id].slice(-GEAR_PAST);
-  g.cur = { id, by, from: s.day + GEAR_WARN, until: s.day + GEAR_WARN + GEAR_DAYS }; g.next = g.cur.until + GEAR_GAP; g.n++;
+  g.cur = { id, by, from: s.day + GEAR_WARN, until: s.day + GEAR_WARN + GEAR_DAYS, ...(GEAR_FX[id].few ? { top: topNow(s) } : {}) }; g.next = g.cur.until + GEAR_GAP; g.n++;
   s.events.push({ type: 'gears', how: 'set', id, c: by });
 }
 /** Hebel ziehen. Ist eine Großmacht dran, kostet ein anderer als ihrer Gold; ihrer (der erste) ist umsonst. */
@@ -81,6 +83,7 @@ export function gearAdvice(s: GameState): GearId | null {
 export function gearsStep(s: GameState): void {
   if (!here(s)) return;
   const g = (s.gears ??= { n: 0, next: Math.max(s.day + 30, GEAR_FIRST + Math.floor(odd(s, 5) * 90)) }), c = g.cur;
+  if (c && GEAR_FX[c.id].few && !c.top) c.top = topNow(s); // ältere Spielstände
   if (c && s.day === c.from) s.events.push({ type: 'gears', how: 'on', id: c.id, c: c.by });
   if (c && s.day === c.until) s.events.push({ type: 'gears', how: 'off', id: c.id });
   // Wer nicht antwortet, lässt den ersten Hebel fallen
