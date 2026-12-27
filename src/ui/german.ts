@@ -11,13 +11,13 @@ export const ARTICLE_NAMES = new Map<string, Gender>((Object.keys(NAMES) as Gend
 
 const GEN = { f: 'der', m: 'des', p: 'der' }, DAT = { f: 'der', m: 'dem', p: 'den' }, ACC = { f: 'die', m: 'den', p: 'die' };
 const JOIN: Record<string, string> = { 'in dem': 'im', 'von dem': 'vom', 'zu dem': 'zum', 'zu der': 'zur', 'bei dem': 'beim' };
-const DATIVE = new Set(['von', 'aus', 'mit', 'in', 'zu', 'bei', 'gegenüber']);
+const DATIVE = new Set(['zwischen', 'von', 'aus', 'mit', 'in', 'zu', 'bei', 'gegenüber']);
 // Nach diesen Wörtern heißt es „der Schweiz“, sonst „von der Schweiz“
 const OWNED = 'Armee|Armeen|Baustelle|Befreiung|Einladung|Felder|Flotte|Gebiet|Geleitzug|Grenzland|Hauptstadt|Heer|Hände|Kredit|Krieg|Regierung|Schiffe|Seite|Ultimatum|Unabhängigkeit|Vasall|Vormacht';
 const NAME = [...ARTICLE_NAMES.keys()].map((n) => n.replace('.', '\\.')).join('|');
 const TAGS = '((?:<[^>]+>)*)', END = '(?![\\p{L}-])';
 const OWNER = new RegExp(`(?<=(?<!\\p{L})(?:${OWNED}) )von ${TAGS}(${NAME})${END}`, 'gu');
-const AFTER = new RegExp(`(?<![\\p{L}-])(von|aus|mit|in|zu|bei|gegenüber|nach|gegen|für|durch|um|auf|an|ohne|über) ${TAGS}(${NAME})${END}`, 'giu');
+const AFTER = new RegExp(`(?<![\\p{L}-])(zwischen|von|aus|mit|in|zu|bei|gegenüber|nach|gegen|für|durch|um|auf|an|ohne|über) ${TAGS}(${NAME})${END}`, 'giu');
 // „Du hast Slowakei den Krieg erklärt“ → „Du hast der Slowakei den Krieg erklärt“
 const TO = new RegExp(`(?<=(?<!\\p{L})(?:erklärt|erklären|hast|hat|haben) )${TAGS}(${NAME})(?=(?:<[^>]+>)* den Krieg(?!\\p{L}))`, 'gu');
 // Verben mit drittem Fall: „Du hilfst Schweiz“ → „Du hilfst der Schweiz“; mit viertem Fall: „trifft Iran“ → „trifft den Iran“
@@ -49,8 +49,18 @@ function many(all: string, start: string, tags: string, n: string, close: string
   return `${start}${tags}Die ${n}${close} ${v}${tail}`;
 }
 
+// Zwei Länder tun etwas: „Algerien und Schweiz schließen“ → „Algerien und die Schweiz schließen“, „zwischen Polen und Iran“ → „zwischen Polen und dem Iran“
+const PAIR = '(?:schließen|führen|haben|sind|kämpfen|wollen|sitzen|teilen|bitten|legen|kichern|winken|bewerfen|vereinigen)(?!\\p{L})';
+const AND = new RegExp(`( und )${TAGS}(${NAME})(?=(?:<[^>]+>)* ${PAIR})`, 'gu');
+const LEAD = new RegExp(`(^|[.!?:] )${TAGS}(${NAME})(?=(?:<[^>]+>)* und [^.!?:]*? ${PAIR})`, 'gu');
+const AMID = new RegExp(`((?:^|[^\\p{L}])zwischen [^.!?:]*? und )${TAGS}(${NAME})${END}`, 'giu');
+const NOM = { f: 'die', m: 'der', p: 'die' };
+
 export function withArticles(text: string): string {
   return text
+    .replace(AND, (_, and: string, tags: string, n: string) => `${and}${NOM[ARTICLE_NAMES.get(n)!]} ${tags}${n}`)
+    .replace(LEAD, (_, start: string, tags: string, n: string) => `${start}${tags}${NOM[ARTICLE_NAMES.get(n)!] === 'der' ? 'Der' : 'Die'} ${n}`)
+    .replace(AMID, (all, pre: string, tags: string, n: string) => { const g = ARTICLE_NAMES.get(n); return g ? `${pre}${DAT[g]} ${tags}${n}${n === 'Niederlande' ? 'n' : ''}` : all; })
     .replace(OWNER, (_, tags: string, n: string) => `${GEN[ARTICLE_NAMES.get(n)!]} ${tags}${n}`)
     .replace(AFTER, (all, word: string, tags: string, n: string) => {
       const g = ARTICLE_NAMES.get(n), low = word.toLowerCase();
