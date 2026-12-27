@@ -235,6 +235,7 @@ export interface Army {
   sup?: number; // 0…1 Nachschub (fehlt = voll)
   cut?: number; // Tage ohne Verbindung zum eigenen Land
   op?: { id: OpId; until: number }; // laufende Operation
+  ration?: true; // hält im Kessel mit halben Portionen durch (kessel.ts)
   rest?: number; // Kaserne (rest.ts): -1 ruht, sonst der Tag, an dem sie wieder bereit ist
   hon?: { n: number; d: Partial<Record<LoreId, number>>; at: number }; // Siege und wie sie errungen wurden (legend.ts)
   lore?: Lore; // Name und Tradition
@@ -281,6 +282,7 @@ export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
 export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
+export type RefillMode = 'all' | 'half' | 'none';
 export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
 /** Zeitmaschine (clock.ts): Einträge im Notizbuch und Mitbringsel der Zeitreise */
 export interface ClockNote { day: number; k: 'war' | 'peace' | 'vassal' | 'fall' | 'city' | 'world'; a: number; b: number; city?: number; id?: WorldEventKind; cont?: Continent; me?: boolean; ok?: boolean }
@@ -671,6 +673,7 @@ export type GameEvent =
   | { type: 'judge'; how: 'case' | 'right' | 'wrong' | 'split' | 'caught'; c: number; on: number }
   | { type: 'bazaar'; how: 'open' | 'mine' | 'gone' | 'loot' | 'lost' | 'bye' | 'bid' | 'sold' | 'swap' | 'walk' | 'sneak' | 'caught'; id: BazaarId; c?: number; gold?: number }
   | { type: 'storm'; how: 'warn' | 'bags' | 'mills' | 'hit' | 'veer' | 'aid' | 'friend' | 'need'; c?: number; city?: number; gold?: number }
+  | { type: 'kessel'; how: 'in' | 'foe' | 'out' | 'caught' | 'hold' | 'air' | 'flag' | 'free' | 'soup' | 'soupNo' | 'song' | 'gap'; c: number; n: number }
   | { type: 'meteor'; how: 'fall' | 'meet' | 'won' | 'lost' | 'gone'; c?: number }
   | { type: 'pirate'; how: 'come' | 'raid' | 'share' | 'trap' | 'miss' | 'guard' | 'found' | 'won' | 'gone'; c?: number; gold?: number }
   | { type: 'grum'; how: 'wake' | 'sit' | 'right' | 'wrong' | 'pal' | 'win' | 'gone'; c?: number }
@@ -1076,6 +1079,8 @@ export interface GameState {
   bazaar?: { n: number; next: number; last?: BazaarId; lot?: { id: BazaarId; from: number; top: number; who: { c: number; max: number; off?: number }[] }; arts?: { id: BazaarId; cell: number; c: number }[]; sneak?: { id: BazaarId; until: number } /* Nachtschicht: jemand holt ein Stück heimlich */; rest?: number; bid?: { c: number; id: BazaarId; gold: number; swap?: BazaarId; more?: true; until: number }; bidAt?: number };
   /** Wirbelsturm (storm.ts): path vorhergesagter Weg, at wo er gerade ist, power Stärke, veer Schritt, an dem er überraschend abbiegt (geheim), hit getroffene Städte, toll je Land Zahl der Städte und verlorenes Gold, pick Vorbereitung des Spielers, need Land, das danach Hilfe braucht. */
   storm?: { n: number; next: number; path?: number[]; at?: number; power?: number; veer?: number; hit?: number[]; toll?: [number, number, number][]; card?: 'warn'; pick?: 'bags' | 'mills'; need?: { c: number; cities: number; until: number; name: number } };
+  /** Der Kessel (kessel.ts): card eigene oder fremde Armee id, offen bis open, home Ziel des Ausbruchs (-1: keins), seen schon gefragte Armeen. */
+  kessel?: { n: number; next: number; seen: number[]; card?: 'in' | 'foe'; id?: number; open?: number; home?: number };
   /** Der Stern im Meer (meteor.ts): cell Fundstelle bis until, teams Länder der Bots mit ihrer Flotte, work wer wie viel geschafft hat, sent eigene Flotten, boat Ankunft des gemieteten Boots, foe getroffenes Land, pal Partner, pushed wer wie lange pausiert, own wer einen Stern besitzt. */
   meteor?: { n: number; next: number; cell?: number; until?: number; teams?: [number, number][]; work?: [number, number][]; sent?: number[]; boat?: number; foe?: number; pal?: number; pushed?: [number, number][]; card?: 'fall' | 'meet' | 'won'; open?: number; own?: { c: number; until: number; kind: 'lab' | 'lamp'; half?: true }[] };
   /** Käpt’n Karamell (pirate.ts): cell wo ihr Schiff ist, to nächster Hafen (geheim), path Seeweg, opts die drei Häfen zur Auswahl, hint das Rätsel, trap wo die Falle steht, sail unterwegs, hull Schiff 0…100, loot Truhe, hits wen sie beraubt hat, hire Kaperbrief gegen, hunt Flotten auf der Jagd, pal Freundin bis. */
@@ -1348,6 +1353,7 @@ export interface GameState {
   hush?: Record<string, number>; // Vorschläge unter „Lage“, die der Spieler bis zu diesem Tag nicht sehen will
   /** Versteigerung (gavel.ts): price ist das höchste Gebot, lead wer es hält (−1: noch niemand); lots gehören dem Spieler, lotsGone anderen. */
   gavel?: { lot: string; price: number; lead: number; bids: GavelBid[]; turn: number; until: number }; gavelNext?: number; lots?: string[]; lotsGone?: string[];
+  refill?: RefillMode; fillPay?: number; // Auffüllen der Armeen: Vorgabe des Spielers (fehlt: 'half') und das Gold, das gestern dafür weg war (fill.ts)
   dry?: number; dryNext?: number; // Karte „Die Kasse ist leer“: offen bis, nächste frühestens (dry.ts)
   call?: number; callNext?: number; // Karte „Zu wenige Soldaten“: offen bis, nächste frühestens (muster.ts)
   muster?: boolean; // im Krieg laufend neue Armeen aufstellen (muster.ts)

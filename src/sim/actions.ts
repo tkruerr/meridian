@@ -128,6 +128,7 @@ import { gearPeace, pullGear } from './gears';
 import { answerBid, buyBazaar, fussBazaar, sneakBazaar, type BidAct } from './bazaar';
 import { stormAct, type StormAct } from './storm';
 import { meteorAct, type MeteorAct } from './meteor';
+import { kesselAct, type KesselAct } from './kessel';
 import { endPirate, haltPirate, hirePirate, huntPirate, skipPirate, trapPirate } from './pirate';
 import { helpGrum, lureGrum, pushGrum, skipGrum } from './grum';
 import { tipOracle, wishOracle, type OracleWho } from './oracle';
@@ -147,12 +148,13 @@ import { meetCabal } from './cabal';
 import { meetPinch } from './pinch';
 import { forgeFx, meetForge, startForge } from './forge';
 import { rouse, setRest } from './rest';
+import { setFill } from './fill';
 import { huntShoot, meetConvoy } from './convoy';
 import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { FiniJob, LeadLane, JoustAct, DragonAct, RoomId, AlienAct, BrokerAct, BaronAct, JudgeAct, TrickId, GearId, BazaarId, GrumNeed, OracleTip, IdeaId, StarId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { RefillMode, FiniJob, LeadLane, JoustAct, DragonAct, RoomId, AlienAct, BrokerAct, BaronAct, JudgeAct, TrickId, GearId, BazaarId, GrumNeed, OracleTip, IdeaId, StarId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -492,6 +494,7 @@ export type Command =
   | { t: 'pirate'; act: 'trap' | 'hire'; to: number }
   | { t: 'storm'; act: StormAct }
   | { t: 'meteor'; act: MeteorAct }
+  | { t: 'kessel'; act: KesselAct }
   | { t: 'bazaar' }
   | { t: 'bazaarFuss'; i: number }
   | { t: 'bazaarSneak'; id: BazaarId }
@@ -513,6 +516,7 @@ export type Command =
   | { t: 'call'; act: CallAct }
   | { t: 'pinch'; act: PinchAct }
   | { t: 'bubble'; act: BubbleAct }
+  | { t: 'refill'; mode: RefillMode }
   | { t: 'rest'; on: boolean; ids?: number[] }
   | { t: 'rouse' }
   | { t: 'forge'; kind: ForgeKind; pts: number[]; name: number }
@@ -759,6 +763,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'squeeze': return who === s.player && startSqueeze(s, cmd.target, cmd.aim);
     case 'squeezeAct': return who === s.player && squeezeAct(s, cmd.act);
     case 'squeezeAnswer': return who === s.player && answerSqueeze(s, cmd.id);
+    case 'refill': return who === s.player && setFill(s, cmd.mode);
     case 'rest': return who === s.player && !!s.cities && setRest(s, who, cmd.on, cmd.ids);
     case 'forge': return who === s.player && startForge(s, cmd.kind, cmd.pts, cmd.name);
     case 'forgeTest': return who === s.player && meetForge(s, cmd.act);
@@ -813,6 +818,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'bazaarSneak': return who === s.player && sneakBazaar(s, cmd.id);
     case 'bazaarBid': return who === s.player && answerBid(s, cmd.act);
     case 'bazaarFuss': return who === s.player && fussBazaar(s, cmd.i);
+    case 'kessel': return who === s.player && kesselAct(s, cmd.act);
     case 'meteor': return who === s.player && meteorAct(s, cmd.act);
     case 'storm': return who === s.player && stormAct(s, cmd.act);
     case 'pirate': return who === s.player && (cmd.act === 'trap' ? trapPirate(s, cmd.to) : cmd.act === 'hire' ? hirePirate(s, cmd.to) : cmd.act === 'hunt' ? huntPirate(s) : cmd.act === 'halt' ? haltPirate(s) : cmd.act === 'skip' ? skipPirate(s) : endPirate(s, cmd.act));

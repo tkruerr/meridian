@@ -35,9 +35,10 @@ export const routMorale = (a: Army): number => (a.op?.id === 'laststand' ? 0 : a
 // ---------- Nachschub ----------
 export const SUPPLY_INTERVAL = 3;
 export const SUPPLY_ENOUGH = 150; // so viele zusammenhängende eigene Felder versorgen sich selbst
-const SUPPLY_LOSS = 0.05; // je Tag ohne Verbindung: nach 20 Tagen ist alles verbraucht
+export const SUPPLY_LOSS = 0.05; // je Tag ohne Verbindung: nach 20 Tagen ist alles verbraucht
 const SUPPLY_GAIN = 0.2;
 const STARVE = 0.012; // täglicher Verlust ohne jeden Nachschub
+export const POCKET_MORE = 25; // so viel länger hält ein Kessel mit halben Portionen durch
 export const POCKET_DAYS = 40; // danach ergibt sich ein Kessel, wenn der Feind davorsteht
 const COAST_GUARD = 5; // feindliche Flotte in diesem Umkreis sperrt den Nachschub über See
 const SEA_MIN = 200; // kleinere Gewässer sind Seen ohne Seeweg
@@ -67,7 +68,7 @@ let stamp = new Int32Array(0), mark = 0;
 interface Patch { me: number; ok: boolean; size: number }
 /** Was ein Durchgang über alle Armeen schon weiß: Kameraden im selben Gebiet teilen sich das Ergebnis. */
 interface SupplyMap { from: number; patches: Patch[]; fleets: Map<number, Army[]> }
-function supplyMap(s: GameState): SupplyMap {
+export function supplyMap(s: GameState): SupplyMap {
   if (stamp.length !== s.W * s.H) { stamp = new Int32Array(s.W * s.H); mark = 0; }
   return { from: mark + 1, patches: [], fleets: new Map() };
 }
@@ -245,10 +246,10 @@ export function frontStep(s: GameState): void {
     const fed = !a.cut || a.op?.id === 'airlift' || landed(s, a);
     if (fed) { if (a.sup !== undefined) { a.sup += SUPPLY_GAIN; if (a.sup >= 1) delete a.sup; } }
     else {
-      a.sup = Math.max(0, (a.sup ?? 1) - SUPPLY_LOSS);
+      a.sup = Math.max(0, (a.sup ?? 1) - SUPPLY_LOSS * (a.ration ? 0.5 : 1));
       if (a.sup === 0) {
         a.strength *= 1 - STARVE;
-        if (a.cut! >= POCKET_DAYS) { const by = foeBeside(s, a); if (by >= 0) fallen.push({ a, by }); }
+        if (a.cut! >= POCKET_DAYS + (a.ration ? POCKET_MORE : 0)) { const by = foeBeside(s, a); if (by >= 0) fallen.push({ a, by }); }
       }
     }
   }

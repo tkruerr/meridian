@@ -1,6 +1,6 @@
 // Kaserne: Abschnitt im Militärfenster, Knopf an der gewählten Armee und Zeile in der Lage.
 
-import { drowsy, enemiesOf, REST_FIGHT, REST_UPKEEP, restBlock, resting, restLure, rouseCost, WAKE_DAYS, type GameState } from '../sim';
+import { drowsy, enemiesOf, FILL_MODES, FILL_RICH, fillMode, fillShort, REST_FIGHT, REST_UPKEEP, restBlock, resting, restLure, rouseCost, WAKE_DAYS, type GameState } from '../sim';
 import { artHtml } from './art';
 import { t } from './i18n';
 import type { WinCtx } from './windows';
@@ -24,6 +24,13 @@ export function restHtml(c: WinCtx): string {
     list.length ? `<button ${cmd(c, { t: 'rouse' })} ${poor ? 'disabled' : ''} title="${esc(poor ? t('pe_no_gold', { v: c.fmt(v) }) : t('rs_rouse_s'))}">${c.icon('Coins')}<span>${esc(t('rs_rouse', { v: c.fmt(v) }))}</span></button>` : '',
   ].join('');
   return `<h3>${esc(t('rs'))}</h3><ul class="rows"><li>${artHtml('camp')}<span class="grow">${now ? `<b>${esc(now)}</b>` : ''}<small>${esc(t('rs_hint', nums()))}</small></span></li></ul>${lure >= 0 ? `<p class="hint bad">${esc(t('rs_lure', { c: c.name(lure) }))}</p>` : ''}<div class="row">${btns}</div>`;
+}
+/** Auffüllen: Wie viel Gold darf im Frieden in geschwächte Armeen fließen? */
+export function fillHtml(c: WinCtx): string {
+  const { s, esc } = c, short = fillShort(s).length, now = fillMode(s);
+  if (!s.cities || (!short && now === 'half')) return '';
+  const text = `${short ? t(short === 1 ? 'afl_short1' : 'afl_short', { n: short }) : t('afl_full')} ${s.fillPay ? t('afl_pay', { v: c.fmt(s.fillPay) }) : ''}`;
+  return `<h3>${esc(t('afl'))}</h3><p class="hint">${esc(text)}</p><div class="row seg">${FILL_MODES.map((m) => `<button ${cmd(c, { t: 'refill', mode: m })} aria-pressed="${m === now}">${esc(t('afl_' + m))}</button>`).join('')}</div><p class="hint">${esc(t(`afl_${now}_s`, { n: FILL_RICH }))} ${now === 'half' ? esc(t('afl_war')) : ''}</p>`;
 }
 /** Knopf für die gewählten Armeen. */
 export function restButton(c: WinCtx, list: Army[]): string {

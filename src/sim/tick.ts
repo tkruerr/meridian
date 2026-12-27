@@ -35,6 +35,7 @@ import { bazaarStep } from './bazaar';
 import { pirateStep } from './pirate';
 import { stormStep } from './storm';
 import { meteorStep } from './meteor';
+import { kesselStep } from './kessel';
 import { grumStep } from './grum';
 import { oracleNews, oracleStep } from './oracle';
 import { ideasNews, ideasStep } from './ideas';
@@ -109,6 +110,7 @@ import { legendStep } from './legend';
 import { captiveStep } from './captive';
 import { forgeStep } from './forge';
 import { restStep } from './rest';
+import { fillRoom } from './fill';
 import { convoyStep } from './convoy';
 import { wedgeStep } from './wedge';
 import { perilStep } from './peril';
@@ -290,7 +292,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   if (s.day % 10 === 5) tradeStep(s); yield;
   loanStep(s); yield;
   showdownStep(s); yield;
-  feudStep(s); giantStep(s); cabalStep(s); fallStep(s); yokeStep(s); warbondStep(s); liegeStep(s); ladderStep(s); worldgamesStep(s); finiStep(s); voyageStep(s); thiefStep(s); gazetteStep(s); tricksStep(s); ideasStep(s); gearsStep(s); oracleStep(s); grumStep(s); bazaarStep(s); pirateStep(s); stormStep(s); meteorStep(s); judgeStep(s); baronStep(s); brokerStep(s); alienStep(s); houseStep(s); dragonStep(s); joustStep(s); yield;
+  feudStep(s); giantStep(s); cabalStep(s); fallStep(s); yokeStep(s); warbondStep(s); liegeStep(s); ladderStep(s); worldgamesStep(s); finiStep(s); voyageStep(s); thiefStep(s); gazetteStep(s); tricksStep(s); ideasStep(s); gearsStep(s); oracleStep(s); grumStep(s); bazaarStep(s); pirateStep(s); stormStep(s); meteorStep(s); kesselStep(s); judgeStep(s); baronStep(s); brokerStep(s); alienStep(s); houseStep(s); dragonStep(s); joustStep(s); yield;
   proxyStep(s); yield;
   heartsStep(s); yield;
   courtStep(s); yield;
@@ -428,21 +430,25 @@ export function economyStep(s: GameState): void {
  * Kostet Rekruten und Gold wie das Aufstellen; reicht beides nicht, passiert nichts.
  */
 export function reinforceStep(s: GameState): void {
-  const step = ARMY_SIZE * REINFORCE_PER_DAY;
+  const step = ARMY_SIZE * REINFORCE_PER_DAY, limit = fillRoom(s);
+  let paid = 0;
   for (const a of s.armies) {
     if (a.strength >= ARMY_SIZE || a.battle || a.retreating || a.siege || a.cut) continue;
     const depot = isFleet(a) ? 1 : depotFactor(s, a), out = nearBase(s, a.owner, a.cell); // am Stützpunkt wie daheim
     if (isFleet(a) ? !nearHome(s, a) && !out : depot === 1 && !out && !isCore(s, a.cell, a.owner)) continue;
     if (s.treaties && disarmed(s, a.owner)) continue;
     const c = s.countries[a.owner];
-    const men = Math.min(step * depot, ARMY_SIZE - a.strength, c.manpower);
+    const each = (RECRUIT_COST_PER_1000 * c.costFactor * unit(a).cost) / 1000, mine = a.owner === s.player;
+    const men = Math.min(step * depot, ARMY_SIZE - a.strength, c.manpower, mine ? (limit - paid) / each : Infinity);
     if (men < 1) continue;
-    const cost = (men / 1000) * RECRUIT_COST_PER_1000 * c.costFactor * unit(a).cost;
+    const cost = men * each;
     if (c.treasury < cost) continue;
+    if (mine) paid += cost;
     c.treasury -= cost;
     c.manpower -= men;
     a.strength += men;
   }
+  if (s.player >= 0 && s.cities) { if (paid > 0) s.fillPay = paid; else delete s.fillPay; }
 }
 
 /** Liegt die Flotte vor der eigenen Küste? */
