@@ -10,7 +10,7 @@ import { FAUNA_ZOOM, faunaLayer, type FaunaKind } from './fauna';
 import { FLORA_ZOOM, floraLayer } from './flora';
 import { Application, Container, Graphics, RenderTexture, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { grumHere, grumPal, alienHere, brokerLand, dragonHere, NONE, alliesOf, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind, atWar } from '../sim';
+import { pirateHere, pirateHome, piratePal, grumHere, grumPal, alienHere, brokerLand, dragonHere, NONE, alliesOf, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind, atWar } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { brandHtml } from '../ui/brand';
@@ -171,6 +171,24 @@ function drawBazaar(g: Graphics, s: GameState, u: number): void {
   const [cx, cy] = at(s.countries[s.player].capital), x = cx - 4 * u, y = cy - 40 * u;
   g.ellipse(cx, cy, 13 * u, 3.4 * u).fill({ color: INK, alpha: 0.22 }); g.poly([x + 17 * u, y, x + 27 * u, y - 9 * u, x + 26 * u, y, x + 27 * u, y + 9 * u]).fill(0xe0523a).stroke(ink);
   g.ellipse(x, y, 22 * u, 10 * u).fill(0x9a58ac).stroke(ink).ellipse(x - 2 * u, y, 8 * u, 10 * u).stroke({ color: GOLD, width: 1.6 * u }); g.roundRect(x - 8 * u, y + 11 * u, 16 * u, 6 * u, 2 * u).fill(0x8a5a30).stroke(ink); g.rect(x - 4 * u, y + 12.4 * u, 2.6 * u, 2.6 * u).fill(GOLD).rect(x + 1.4 * u, y + 12.4 * u, 2.6 * u, 2.6 * u).fill(GOLD);
+}
+/** Käpt’n Karamells Schiff: Kielwasser, gestreifte Segel und Keksflagge. Solange das Rätsel offen ist, stehen an den drei Häfen Fragezeichen. */
+function drawPirate(g: Graphics, s: GameState, u: number): void {
+  const r = s.pirate!, at = (c: number): [number, number] => [((c % s.W) + 0.5) * CELL, (Math.floor(c / s.W) + 0.5) * CELL], cell = r.cell ?? pirateHome(s); if (cell < 0) return;
+  const [x, y] = at(cell), m = u * (r.cell === undefined ? 0.95 : 1.35), ink = { color: INK, width: 1.3 * m, join: 'round' as const };
+  if (r.opts && !r.sail && r.card !== 'won') for (const o of r.opts) {
+    const [px, py] = at(s.cities![o].cell), on = r.trap === o;
+    g.circle(px, py, 12 * u).stroke({ color: on ? 0x6fd08a : 0xf0a23f, width: 2.4 * u }); g.circle(px, py - 22 * u, 8 * u).fill(on ? 0x6fd08a : 0xf0a23f).stroke({ color: INK, width: 1.3 * u });
+    if (on) g.moveTo(px - 3.4 * u, py - 22 * u).lineTo(px - 0.8 * u, py - 19.4 * u).lineTo(px + 3.8 * u, py - 25 * u).stroke({ color: INK, width: 2 * u, cap: 'round', join: 'round' });
+    else g.moveTo(px - 2.6 * u, py - 24.4 * u).bezierCurveTo(px - 2 * u, py - 28 * u, px + 3.4 * u, py - 27.4 * u, px + 2.8 * u, py - 24 * u).quadraticCurveTo(px + 2.4 * u, py - 22.4 * u, px, py - 21 * u).stroke({ color: INK, width: 1.8 * u, cap: 'round' }).circle(px, py - 18 * u, 1.2 * u).fill(INK);
+  }
+  if (s.pirate!.hunt) g.circle(x, y, 21 * m).stroke({ color: 0xe8583f, width: 1.8 * m, alpha: 0.85 });
+  g.ellipse(x, y + 9 * m, 17 * m, 4 * m).fill({ color: 0xe8f6ff, alpha: 0.45 });
+  g.moveTo(x - 2 * m, y + 2 * m).lineTo(x - 2 * m, y - 20 * m).moveTo(x + 7 * m, y + 2 * m).lineTo(x + 7 * m, y - 13 * m).stroke({ color: INK, width: 1.8 * m });
+  g.poly([x - 9 * m, y - 14 * m, x + 4 * m, y - 14 * m, x + 6 * m, y - 1.6 * m, x - 8 * m, y - 1.6 * m]).fill(0xfff1d6).stroke(ink); for (const q of [-6, -1, 4]) g.moveTo(x + (q - 0.6) * m, y - 13.4 * m).lineTo(x + q * m, y - 2.2 * m).stroke({ color: 0xd98a3a, width: 2.2 * m });
+  g.poly([x + 5 * m, y - 10 * m, x + 11 * m, y - 10 * m, x + 13 * m, y - 1.6 * m, x + 7 * m, y - 1.6 * m]).fill(0xfff1d6).stroke(ink);
+  g.poly([x - 2 * m, y - 21 * m, x + 8 * m, y - 19.6 * m, x + 7 * m, y - 15.4 * m, x - 2 * m, y - 15.6 * m]).fill(INK).circle(x + 2.6 * m, y - 18.2 * m, 1.8 * m).fill(0xd98a3a);
+  g.poly([x - 14 * m, y, x + 16 * m, y - 1.6 * m, x + 11 * m, y + 9 * m, x - 10 * m, y + 9 * m]).fill(0x9a5a2e).stroke(ink); for (const q of [-7, -1, 5]) g.circle(x + q * m, y + 4 * m, 1.4 * m).fill(0xffd75e);
 }
 /** Grummel, der laufende Berg: gepunkteter Weg zur nächsten Stadt, rote Backen, solange er wütend ist; als Freund schläft er neben der Hauptstadt */
 function drawGrum(g: Graphics, s: GameState, u: number): void {
@@ -1004,8 +1022,8 @@ export class MapView {
     const skyline = show && scale >= SKYLINE_ZOOM && !this.low;
     const vb = skyline ? this.viewport.getVisibleBounds() : null, pad = vb ? Math.max(vb.width, vb.height) * 0.3 : 0, pan = this.steady(pad) * 0.6;
     const seen = vb ? (cell: number) => { const x = ((cell % W) + 0.5) * CELL, y = (Math.floor(cell / W) + 0.5) * CELL; return x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad; } : undefined;
-    const drk = s.cities && dragonHere(s) ? `d${s.dragon!.kind ?? 0}${s.dragon!.job ? s.dragon!.job.act + (s.dragon!.job.act === 'guard' ? 0 : s.day) : ''}${s.countries[s.player].capital}` : '', ufo = s.cities && alienHere(s) ? `u${s.alien!.cell}` : '', fair = s.cities && (s.bazaar?.lot || s.bazaar?.arts) ? `b${s.bazaar.lot ? s.countries[s.player].capital : ''}.${(s.bazaar.arts ?? []).map((a) => a.cell + (s.owner[a.cell] === s.player ? '+' : '')).join()}` : '', hill = s.cities && (grumHere(s) || grumPal(s)) ? `g${s.grum!.cell ?? 'z' + s.countries[s.player].capital}.${s.grum!.to ?? ''}.${s.grum!.rest ?? ''}.${(s.grum!.mad ?? 0) > 45}` : '', plots = s.cities && (s.broker?.card === 'list' || s.broker?.card === 'deal') ? `${s.broker.card}${s.broker.list?.join()}.${s.broker.pick ?? ''}.${s.ownerVersion}` : '', trip = s.voyage?.path && s.cities ? `${s.voyage.path.join('.')}.${s.voyage.to ?? ''}.${voyagePart(s, s.voyage)}.${s.voyage.card ?? ''}` : '', hunt = s.thief?.path && s.cities ? `${s.thief.path.join('.')}.${s.thief.to ?? ''}.${voyagePart(s, s.thief)}.${s.thief.card ?? ''}.${s.thief.opts?.join()}` : '';
-    const key = show || dep || trip || hunt || plots || ufo || hill || fair || drk || s.road || s.beach || s.polar ? `${drk}|${fair}|${hill}|${ufo}|${plots}|${trip}|${hunt}|${s.polar ? `${s.polar.phase}${s.polar.pick ?? ''}${s.polar.at}.${s.polar.foeAt}` : ''}|${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${this.zoom}|${mapUi}|${this.townMark(s, vb ? `${Math.round(vb.x / pan)}.${Math.round(vb.y / pan)}` : '', seen)}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${this.mode}|${s.player}|${skyline ? this.hurtKey(s) : ''}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
+    const drk = s.cities && dragonHere(s) ? `d${s.dragon!.kind ?? 0}${s.dragon!.job ? s.dragon!.job.act + (s.dragon!.job.act === 'guard' ? 0 : s.day) : ''}${s.countries[s.player].capital}` : '', ufo = s.cities && alienHere(s) ? `u${s.alien!.cell}` : '', fair = s.cities && (s.bazaar?.lot || s.bazaar?.arts) ? `b${s.bazaar.lot ? s.countries[s.player].capital : ''}.${(s.bazaar.arts ?? []).map((a) => a.cell + (s.owner[a.cell] === s.player ? '+' : '')).join()}` : '', corsair = s.cities && (pirateHere(s) || piratePal(s)) ? `k${s.pirate!.cell ?? 'p' + pirateHome(s)}.${s.pirate!.sail ? '' : s.pirate!.opts?.join() ?? ''}.${s.pirate!.trap ?? ''}.${!!s.pirate!.hunt}.${s.pirate!.card === 'won'}` : '', hill = s.cities && (grumHere(s) || grumPal(s)) ? `g${s.grum!.cell ?? 'z' + s.countries[s.player].capital}.${s.grum!.to ?? ''}.${s.grum!.rest ?? ''}.${(s.grum!.mad ?? 0) > 45}` : '', plots = s.cities && (s.broker?.card === 'list' || s.broker?.card === 'deal') ? `${s.broker.card}${s.broker.list?.join()}.${s.broker.pick ?? ''}.${s.ownerVersion}` : '', trip = s.voyage?.path && s.cities ? `${s.voyage.path.join('.')}.${s.voyage.to ?? ''}.${voyagePart(s, s.voyage)}.${s.voyage.card ?? ''}` : '', hunt = s.thief?.path && s.cities ? `${s.thief.path.join('.')}.${s.thief.to ?? ''}.${voyagePart(s, s.thief)}.${s.thief.card ?? ''}.${s.thief.opts?.join()}` : '';
+    const key = show || dep || trip || hunt || plots || ufo || hill || corsair || fair || drk || s.road || s.beach || s.polar ? `${drk}|${fair}|${corsair}|${hill}|${ufo}|${plots}|${trip}|${hunt}|${s.polar ? `${s.polar.phase}${s.polar.pick ?? ''}${s.polar.at}.${s.polar.foeAt}` : ''}|${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${this.zoom}|${mapUi}|${this.townMark(s, vb ? `${Math.round(vb.x / pan)}.${Math.round(vb.y / pan)}` : '', seen)}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${this.mode}|${s.player}|${skyline ? this.hurtKey(s) : ''}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
     if (key !== this.cityKey && this.slot(this.cityAt, 400, !key || this.cityKey.length < 2)) {
       this.cityKey = key; this.cityAt = performance.now();
       const g = this.cityG, u = mapUi / scale;
@@ -1054,6 +1072,7 @@ export class MapView {
       if (trip) drawVoyage(g, s, u, s.voyage!);
       if (plots) drawPlots(g, s, u);
       if (fair) drawBazaar(g, s, u);
+      if (corsair) drawPirate(g, s, u);
       if (hill) drawGrum(g, s, u);
       if (ufo) drawUfo(g, s, u);
       if (drk) drawDragon(g, s, u);
