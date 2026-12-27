@@ -278,6 +278,8 @@ export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
+/** Bestmarken und Wetten auf der Rangliste (ladder.ts) */
+export type LadderAct = 'feast' | 'fund' | 'brains' | 'near' | 'far' | 'no' | 'pay' | 'silly' | 'dodge';
 /** Forderungen des Lehnsherrn und Antworten darauf (liege.ts) */
 export type LiegeId = 'cook' | 'parade' | 'stamp' | 'birthday' | 'aunt' | 'flag' | 'portrait' | 'medal';
 export type LiegeAct = 'bow' | 'trick' | 'refuse' | 'friend' | 'own' | 'rise' | 'talk' | 'wait';
@@ -575,6 +577,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'star'; n: number; need: number }
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
+  | { type: 'ladder'; how: 'top' | 'ask' | 'debt' | 'won' | 'off' | LadderAct; foe?: number; gold?: number; n?: number }
   | { type: 'liege'; how: 'start' | 'caught' | 'fine' | LiegeAct; lord: number; id?: LiegeId | 'free' | 'rise'; gold?: number }
   | { type: 'warbond'; how: 'start' | WarbondAct }
   | { type: 'yoke'; how: 'ask' | 'doubt' | 'found' | YokeAct; foe: number }
@@ -904,6 +907,8 @@ export interface GameState {
   /** Eingeweiht (cabal.ts): Länder ids schlagen am Tag until gegen foe los; ask wartet auf den Spieler. */
   cabal?: { foe: number; ids: number[]; until: number; ask?: true; join?: true; warned?: true };
   cabalNext?: number;
+  /** Rangliste (ladder.ts): best die beste belohnte Stufe, next ab wann wieder jemand wettet, near und far die Angebote, bet die laufende Wette. */
+  ladder?: { best: number; next: number; card?: 'top' | 'ask' | 'debt'; until?: number; near?: number; far?: number; bet?: { foe: number; until: number; win: number; lose: number } };
   /** Der Spieler ist Vasall (liege.ts): Vertrauen des Lehnsherrn, Mut im Volk, n Forderungen bisher, next Tag der nächsten. */
   liege?: { lord: number; since: number; trust: number; nerve: number; n: number; next: number; card?: LiegeId | 'free' | 'rise'; until?: number };
   /** Kriegsanleihe (warbond.ts): sum ist zurückzuzahlen, due ab wann gefragt wird, open bis wann die Karte wartet, late schon einmal aufgeschoben. */

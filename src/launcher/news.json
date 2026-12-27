@@ -1651,6 +1651,19 @@
     }
   },
   {
+    "id": "2026-12-27-rangliste",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Wetten, dass du das nicht schaffst?",
+      "en": "Bet you cannot do it?"
+    },
+    "text": {
+      "de": "Freche Botschafter wetten jetzt, dass dein Land ihres auf der Rangliste nicht überholt. Gewinnst du, klingelt die Kasse. Verlierst du, zahlst du oder läufst im Hühnerkostüm um den Palast. Und wer zum ersten Mal unter die besten 100, 75, 50 und weiter hinauf kommt, darf sich eine Belohnung aussuchen.",
+      "en": "Cheeky ambassadors now bet that your country will not overtake theirs in the ranking. Win and the till rings. Lose and you pay up, or run around the palace in a chicken costume. And whenever you first make it into the best 100, 75, 50 and beyond, you get to choose a reward."
+    }
+  },
+  {
     "id": "2026-12-27-lehnsherr",
     "date": "2026-12-27",
     "image": "parade",
