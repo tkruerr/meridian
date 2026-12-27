@@ -2938,9 +2938,8 @@ function render() {
     else if (view.mode !== 'political' && view.mode !== 'diplomacy') parts.push(mapLegend());
     if (resultOpen && s.result && !gameOver) { if (!rankOpen) parts.push(resultPanel()); } // die Rangliste läge sonst unsichtbar dahinter
     else if (finaleEnd && !gameOver && s.player >= 0) parts.push(finalePanel(finaleEnd));
-    if (logOpen && (log.length || pauseNote)) parts.push(logPanel());
-    if (gameOver) parts.push(`<div class="start over" role="dialog">${sceneHtml('defeat')}<h1>${esc(t(overExile ? 'overTitleX' : 'overTitle'))}</h1><p>${esc(t(overExile ? 'overTextX' : 'overText', { name: name(s.player), date: fdate() }))}</p><p class="hint">${esc(t('overTake'))}</p>${replayBox()}
-      <div class="row">${s.settings.victory.type === 'challenge' || s.saga ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t(s.saga ? 'sg_retry' : 'chRetry'))}</button>` : ''}<button data-a="spectate">${icon('Eye')}${esc(t('overWatch'))}</button><button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button>${menuButton()}</div></div>`);
+    if (logOpen && !gameOver && (log.length || pauseNote)) parts.push(logPanel());
+    if (gameOver && !savesOpen) parts.push(overPanel());
   }
   if (savesOpen) parts.push(savesPanel());
   if (helpOpen) parts.push(helpHtml(helpCtx()));
@@ -4139,6 +4138,15 @@ function posterPanel(): string {
 function finalePanel(path: FinalePath): string {
   return `<div class="saves result" role="dialog">${finaleEndHead(winCtx(), path, flagHtml(s.countries[s.player], 'big'))}${resultStats()}${historyChart()}${replayBox()}${chronicleList(40)}
     <div class="row resrow"><button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
+}
+/** Das Land ist gefallen oder das Exil zu Ende: dieselbe Aufteilung wie beim Sieg, mit den besten Tagen als Bilanz. */
+function overPanel(): string {
+  const h = s.history ?? [], peak = (k: number) => { let m = 0; for (let i = k; i < h.length; i += 4) m = Math.max(m, h[i]); return m; };
+  const best: [string, string][] = h.length ? [[fmt(peak(1)), t('overLand')], [fmt(peak(2) / 100), t('overGold')], [fmt(peak(3) * 1000), t('overArmy')], realmStats()[3]] : [];
+  const again = s.settings.victory.type === 'challenge' || s.saga;
+  return `<div class="saves result lost" role="dialog"><div class="reshead">${sceneHtml('defeat')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(t(overExile ? 'overTitleX' : 'overTitle'))}</h1><p>${esc(t(overExile ? 'overTextX' : 'overText', { name: name(s.player), date: fdate() }))}</p></div></div>
+    <p class="hint">${esc(t('overTake'))}</p>${best.length ? `<dl class="stats">${best.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}${historyChart()}${replayBox()}${chronicleList(40)}
+    <div class="row resrow"><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button>${again ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t(s.saga ? 'sg_retry' : 'chRetry'))}</button>` : ''}<button data-a="spectate">${icon('Eye')}${esc(t('overWatch'))}</button><button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>${menuButton()}</div></div>`;
 }
 function resultPanel(): string {
   const r = s.result!;
