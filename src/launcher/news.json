@@ -1924,6 +1924,19 @@
     }
   },
   {
+    "id": "2026-12-27-blip",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Blip ist da! Ein Außerirdischer stürzt in deinem Land ab",
+      "en": "Blip is here! An alien crashes in your country"
+    },
+    "text": {
+      "de": "Im Kornfeld qualmt eine fliegende Untertasse. Hilf dem kleinen Blip in zehn Nächten, sein Raumschiff zu reparieren, und werde sein Freund. Aber pssst: Wenn das Geheimnis auffliegt, will ein anderes Land ihn haben! Zum Abschied gibt es ein Geschenk, das für immer hilft.",
+      "en": "A flying saucer is smoking in the corn field. Help little Blip to repair his spaceship in ten nights and become his friend. But hush: if the secret gets out, another country will want him! When he leaves, you get a gift that helps you forever."
+    }
+  },
+  {
     "id": "2026-12-27-maklerin",
     "date": "2026-12-27",
     "image": "city",

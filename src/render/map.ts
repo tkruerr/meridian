@@ -9,7 +9,7 @@ import { FAUNA_ZOOM, faunaLayer, type FaunaKind } from './fauna';
 import { FLORA_ZOOM, floraLayer } from './flora';
 import { Application, Container, Graphics, RenderTexture, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { brokerLand, NONE, alliesOf, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind } from '../sim';
+import { alienHere, brokerLand, NONE, alliesOf, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { brandHtml } from '../ui/brand';
@@ -146,6 +146,13 @@ function drawWaldi(g: Graphics, x: number, y: number, u: number): void {
 const DIGITS: readonly (readonly [number, number][])[] = [[[-1.6, -2.4], [0.4, -4], [0.4, 4]], [[-2, -2.6], [-0.8, -4], [1, -4], [2, -2.6], [1.8, -1], [-2, 4], [2.2, 4]], [[-2, -4], [2, -4], [-0.2, -0.8], [1.6, -0.2], [2.1, 1.8], [0.8, 3.8], [-2, 3.4]], [[1.2, 4], [1.2, -4], [-2.4, 1.8], [2.6, 1.8]]];
 /** Mögliche Verstecke der Diebin: auf jeder Stadt ein Schild mit derselben Nummer wie auf der Karte zur Spur */
 const drawHides = (g: Graphics, s: GameState, u: number): void => drawPins(g, s, u, s.thief!.opts!.map((i) => s.cities![i].cell));
+/** Blips Raumschiff an der Absturzstelle */
+function drawUfo(g: Graphics, s: GameState, u: number): void {
+  const c = s.alien!.cell!, x = ((c % s.W) + 0.5) * CELL, y = (Math.floor(c / s.W) + 0.5) * CELL;
+  g.circle(x, y, 17 * u).fill({ color: 0x8ff0c0, alpha: 0.22 }).circle(x, y, 11 * u).fill({ color: 0x8ff0c0, alpha: 0.25 });
+  g.ellipse(x, y - 3 * u, 5 * u, 5.4 * u).fill(0x9feaff).stroke({ color: INK, width: 1.4 * u }).ellipse(x, y, 13 * u, 4.4 * u).fill(0xc3cfe0).stroke({ color: INK, width: 1.6 * u });
+  for (const q of [-1, 0, 1]) g.circle(x + q * 6 * u, y + 0.8 * u, 1.3 * u).fill(q ? 0xff7a5a : GOLD);
+}
 /** Grundstücke der Maklerin: goldene Felder mit derselben Nummer wie auf der Karte */
 function drawPlots(g: Graphics, s: GameState, u: number): void {
   const b = s.broker!, list = b.card === 'list' ? b.list! : [b.pick!], land = list.map((n) => brokerLand(s, n));
@@ -942,8 +949,8 @@ export class MapView {
     const skyline = show && scale >= SKYLINE_ZOOM && !this.low;
     const vb = skyline ? this.viewport.getVisibleBounds() : null, pad = vb ? Math.max(vb.width, vb.height) * 0.3 : 0, pan = this.steady(pad) * 0.6;
     const seen = vb ? (cell: number) => { const x = ((cell % W) + 0.5) * CELL, y = (Math.floor(cell / W) + 0.5) * CELL; return x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad; } : undefined;
-    const plots = s.cities && (s.broker?.card === 'list' || s.broker?.card === 'deal') ? `${s.broker.card}${s.broker.list?.join()}.${s.broker.pick ?? ''}.${s.ownerVersion}` : '', trip = s.voyage?.path && s.cities ? `${s.voyage.path.join('.')}.${s.voyage.to ?? ''}.${voyagePart(s, s.voyage)}.${s.voyage.card ?? ''}` : '', hunt = s.thief?.path && s.cities ? `${s.thief.path.join('.')}.${s.thief.to ?? ''}.${voyagePart(s, s.thief)}.${s.thief.card ?? ''}.${s.thief.opts?.join()}` : '';
-    const key = show || dep || trip || hunt || plots || s.road || s.beach || s.polar ? `${plots}|${trip}|${hunt}|${s.polar ? `${s.polar.phase}${s.polar.pick ?? ''}${s.polar.at}.${s.polar.foeAt}` : ''}|${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${this.zoom}|${mapUi}|${this.townMark(s, vb ? `${Math.round(vb.x / pan)}.${Math.round(vb.y / pan)}` : '', seen)}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${this.mode}|${s.player}|${skyline ? this.hurtKey(s) : ''}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
+    const ufo = s.cities && alienHere(s) ? `u${s.alien!.cell}` : '', plots = s.cities && (s.broker?.card === 'list' || s.broker?.card === 'deal') ? `${s.broker.card}${s.broker.list?.join()}.${s.broker.pick ?? ''}.${s.ownerVersion}` : '', trip = s.voyage?.path && s.cities ? `${s.voyage.path.join('.')}.${s.voyage.to ?? ''}.${voyagePart(s, s.voyage)}.${s.voyage.card ?? ''}` : '', hunt = s.thief?.path && s.cities ? `${s.thief.path.join('.')}.${s.thief.to ?? ''}.${voyagePart(s, s.thief)}.${s.thief.card ?? ''}.${s.thief.opts?.join()}` : '';
+    const key = show || dep || trip || hunt || plots || ufo || s.road || s.beach || s.polar ? `${ufo}|${plots}|${trip}|${hunt}|${s.polar ? `${s.polar.phase}${s.polar.pick ?? ''}${s.polar.at}.${s.polar.foeAt}` : ''}|${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${this.zoom}|${mapUi}|${this.townMark(s, vb ? `${Math.round(vb.x / pan)}.${Math.round(vb.y / pan)}` : '', seen)}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${this.mode}|${s.player}|${skyline ? this.hurtKey(s) : ''}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
     if (key !== this.cityKey && this.slot(this.cityAt, 400, !key || this.cityKey.length < 2)) {
       this.cityKey = key; this.cityAt = performance.now();
       const g = this.cityG, u = mapUi / scale;
@@ -991,6 +998,7 @@ export class MapView {
       if (s.road) drawRoute(g, s, u);
       if (trip) drawVoyage(g, s, u, s.voyage!);
       if (plots) drawPlots(g, s, u);
+      if (ufo) drawUfo(g, s, u);
       if (hunt) { if (s.thief!.card === 'trail') drawHides(g, s, u); drawVoyage(g, s, u, s.thief!, true); }
       if (s.beach) drawBeaches(g, s, u);
       if (show || dep) for (const w of s.walls ?? []) if (vb && skyline) drawWorks(g, s, w, CELL, (x, y) => x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad); else drawWall(g, s, w, u);
