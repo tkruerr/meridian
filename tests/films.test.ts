@@ -127,6 +127,14 @@ it('Große Schlacht: jeder Befehl zeigt seinen Ausgang', () => {
     expect(s.clash).toBeUndefined();
   }
 });
+it('Große Schlacht: Ist sie vorbei, bevor der Befehl ankommt, sagt die Szene das', () => {
+  const { s, p, foe, o } = set();
+  s.countries[p].manpower = 1e5; declareWar(s, p, foe); s.events.length = 0;
+  const a = s.armies.find((x) => x.owner === p)!, b = s.armies.find((x) => x.owner === foe)!; b.cell = a.cell;
+  s.clash = { cell: a.cell, foe, until: s.day + 8 };
+  const l = play(battleFilm(o, true), () => { delete s.clash; return 3; });
+  expect(l.at(-1)!.text).toBe(t('fb_gone'));
+});
 it('Verschwörung: herauskaufen, bis der Tisch leer ist, oder beobachten', () => {
   for (const kind of ['war', 'ban', 'stir'] as const) for (const k of [0, 1, 3]) {
     const { s, p, foe, o } = set(), other = s.countries.findIndex((c) => c.tag === 'FR1' || c.tag === 'FRA');
