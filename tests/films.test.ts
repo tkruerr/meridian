@@ -300,7 +300,8 @@ it('Jahreswechsel: Rückblick und Losung', () => {
     const { s, o } = set(), m = { rank: 20, cells: 100, income: 5, army: 1000, techs: 1 };
     s.day = 365; s.year = { prev: { ...m, rank: 20 + k - 1 }, now: m, start: 365 };
     s.keeps = k ? { quiz: s.year!.start - 5, egg: s.year!.start - 9, soda: s.year!.start - 400 } : undefined;
-    const l = play(yearFilm({ ...o, past: () => ['A', 'B'] }, true), (b) => Math.min(k, b.picks!.length - 1));
+    const l = play(yearFilm({ ...o, past: () => ['A', 'B!', 'C.'] }, true), (b) => Math.min(k, b.picks!.length - 1));
+    expect(l[2].text).toMatch(/ A\. B! C\.$/); // jeder Satz endet mit genau einem Zeichen
     expect(l).toHaveLength(k ? 9 : 8); if (k) expect(l[3].shot).toMatchObject({ k: 'vitrine', have: ['quiz', 'egg'] }); expect(s.year.omen).toBeTruthy(); expect(s.year.motto).toBeTruthy(); expect(l.at(-1)!.title).toBeTruthy();
   }
 });
