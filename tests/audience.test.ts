@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, GUEST_BACK, GUEST_DAYS, GUEST_FIRST, GUEST_IDS, GUESTS, guestGood, guestStep, loadGame, saveGame, tick, type Command } from '../src/sim';
 import { topicArt } from '../src/ui/art';
-import { GUEST_LOOK, guestFilm, type Studio } from '../src/ui/films';
+import { DEMAND_PIC, GUEST_LOOK, guestFilm, type Studio } from '../src/ui/films';
 import { declareWar } from '../src/sim/actions';
 import { GIFT_ART, giftsOf } from '../src/ui/gifts';
-import { GUEST_ART } from '../src/ui/guestart';
+import { DEMAND_ART, GUEST_ART } from '../src/ui/guestart';
 import { voicesOf } from '../src/sim/units';
 import { initI18n } from '../src/ui/i18n';
 import { deGuest, enGuest } from '../src/ui/i18n-guest';
@@ -104,4 +104,8 @@ it('Ist es sonst wochenlang still, kommt der nächste Gast früher', () => {
 
 it('zeichnet für jeden Gast ein Bild je Antwort', () => {
   expect(Object.keys(GUEST_ART).sort()).toEqual(GUEST_IDS.flatMap((id) => ['a', 'b', 'c'].map((k) => `guest:${id}_${k}`)).sort());
+});
+
+it('zeichnet für jede Forderung das Versprechen und je Gruppe das Nein und den Wortbruch', () => {
+  expect(Object.keys(DEMAND_ART).sort()).toEqual([...Object.keys(DEMAND_PIC).map((id) => `demand:${id}_yes`), ...['army', 'trade', 'people', 'science'].flatMap((f) => [`demand:${f}_no`, `demand:${f}_broken`])].sort());
 });

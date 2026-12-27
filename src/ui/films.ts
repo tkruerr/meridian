@@ -523,27 +523,28 @@ export const speechFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   if (!o.s().speech) return;
   const s = o.s(), p = s.player, q = s.speech!, why = q.why, host = land(s, p), chap = t('sp_place', { city: capital(o, p), date: o.date() }), foe = q.foe >= 0 ? o.name(q.foe) : '';
   const square = (crowd: number): Shot => ({ k: 'podium', host, crowd, war: why !== 'holiday' && why !== 'first' }), meter = (v: number, d?: number) => ({ label: t('sp_crowd'), v, text: d === undefined ? String(v) : `${v} (${tail(d)})`, delta: d });
+  const pic = (what: 'one' | 'cards', ids: string[]): Shot => ({ k: 'question', what, id: 'speech:' + ids[0], ids: ids.map((x) => 'speech:' + x), own: host }); // was jede Antwort auf dem Platz bewirkt
   if (fresh) yield { shot: square(q.crowd), chap, title: t('sp_t_' + why), text: t('sp_i_' + why, { c: foe }) };
   while (s.speech) {
     if (heckleOpen(s)) {
       const v = s.speech.crowd, id = s.speech.heckle!, oops: Shot = { ...square(v), heckle: id } as Shot; let act: SlipAct | '' = '';
       yield { shot: oops, chap, title: t(`hk_${id}_t`), text: t(`hk_${id}_1`), ms: 5200, sound: id === 'liar' || id === 'tomato' ? 'boo' : undefined };
       if (!heckleOpen(s)) continue;
-      yield { shot: oops, chap, text: t(`hk_${id}_1`), meter: meter(v), picks: SLIP_ACTS.map((x): Pick => ({ icon: SLIP_ICON[x], label: t(`hk_${id}_${x}`), go: () => { act = x; o.run({ t: 'speech', act: 'calm', id: x }); } })) };
+      yield { shot: pic('cards', SLIP_ACTS.map((x) => `${id}_${x}`)), chap, grip: true, hold: true, text: t(`hk_${id}_1`), meter: meter(v), picks: SLIP_ACTS.map((x, i): Pick => ({ spot: scentSpot(i, SLIP_ACTS.length), icon: SLIP_ICON[x], label: t(`hk_${id}_${x}`), go: () => { act = x; o.run({ t: 'speech', act: 'calm', id: x }); } })) };
       if (!act || !s.speech) return;
       const d = HECKLES[id][act];
-      yield { shot: square(s.speech.crowd), chap, text: t(d >= HECKLE_BEST ? `hk_${id}_good` : d > 0 ? 'hk_ok' : 'hk_bad'), meter: meter(s.speech.crowd, s.speech.crowd - v), sound: d > 0 ? 'cheer' : 'boo', ms: 4200 };
+      yield { shot: pic('one', [`${id}_${act}`]), chap, text: t(d >= HECKLE_BEST ? `hk_${id}_good` : d > 0 ? 'hk_ok' : 'hk_bad'), meter: meter(s.speech.crowd, s.speech.crowd - v), sound: d > 0 ? 'cheer' : 'boo', ms: 4200 };
       continue;
     }
-    const m = s.speech, was = m.crowd; let said: SpeechTone | '' = '';
+    const m = s.speech, was = m.crowd, tones = speechTones(s), all = tones.length + (m.said.length ? 0 : 1); let said: SpeechTone | '' = '';
     yield {
-      shot: square(m.crowd), chap: `${chap} · ${t('sp_part', { n: m.said.length + 1, m: SPEECH_PARTS })}`, text: t('sp_w_' + speechWish(s)), meter: meter(m.crowd),
-      picks: [...speechTones(s).map((x): Pick => ({ icon: SP_ICON[x], label: t('sp_' + x), off: !!speechBlock(s, x), sub: toneText(o, x), go: () => { said = x; outcome = ''; o.run({ t: 'speech', act: 'say', id: x }); } })),
-        ...(m.said.length ? [] : [{ icon: 'X', cls: 'quiet', label: t('sp_no'), sub: t('sp_no_s'), go: () => o.run({ t: 'speech', act: 'skip' }) }])],
+      shot: pic('cards', m.said.length ? tones : [...tones, 'quiet']), grip: true, hold: true, chap: `${chap} · ${t('sp_part', { n: m.said.length + 1, m: SPEECH_PARTS })}`, text: t('sp_w_' + speechWish(s)), meter: meter(m.crowd),
+      picks: [...tones.map((x, i): Pick => ({ spot: scentSpot(i, all), icon: SP_ICON[x], label: t('sp_' + x), off: !!speechBlock(s, x), sub: toneText(o, x), go: () => { said = x; outcome = ''; o.run({ t: 'speech', act: 'say', id: x }); } })),
+        ...(m.said.length ? [] : [{ spot: scentSpot(all - 1, all), icon: 'X', cls: 'quiet', label: t('sp_no'), sub: t('sp_no_s'), go: () => o.run({ t: 'speech', act: 'skip' }) }])],
     };
     if (!said) return;
     const now = m.crowd, d = now - was;
-    yield { shot: square(was), chap, who: you(o), text: t('sp_q_' + said), ms: 2800 };
+    yield { shot: pic('one', [said]), chap, who: you(o), text: t('sp_q_' + said), ms: 2800 };
     yield { shot: square(now), chap, text: t(d >= 10 ? 'sp_r_good' : d > 0 ? 'sp_r_ok' : now >= 100 ? 'sp_r_good' : 'sp_r_bad'), meter: meter(now, d), sound: d > 0 || now >= 100 ? 'cheer' : 'boo', ms: 3000 };
     if (outcome === 'great' || outcome === 'good' || outcome === 'flat') yield { shot: square(outcome === 'great' ? 100 : now), chap, title: t('sp_e_' + outcome), text: t(`sp_e_${outcome}_s`, { n: outcome === 'great' ? GREAT_STAB : outcome === 'good' ? GOOD_STAB : FLAT_STAB }), sound: outcome === 'great' ? 'cheer' : undefined };
   }
@@ -636,9 +637,10 @@ export const needFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   if (!needOpen(s)) return; // der Krieg kann während des Films enden
   let id: NeedId | '' = '';
-  const pick = (n: NeedId, icon: string, sub: string, cls = ''): Pick => ({ icon, cls, label: t('ne_' + n), sub, go: () => { id = n; o.run({ t: 'need', id: n }); } });
+  const ids = ['levy', 'world', 'gamble'], pic = (what: 'one' | 'cards', x: string): Shot => ({ k: 'question', what, id: 'need:' + x, ids: ids.map((y) => 'need:' + y), own, foe: en });
+  const pick = (n: NeedId, icon: string, sub: string, cls = ''): Pick => ({ spot: scentSpot(ids.indexOf(n), 3), icon, cls, label: t('ne_' + n), sub, go: () => { id = n; o.run({ t: 'need', id: n }); } });
   yield {
-    shot: room, chap, text: t('fn_ask'), meter: { label: t('fn_left'), v: v.n, text: `${v.n} %` },
+    shot: pic('cards', 'levy'), chap, grip: true, hold: true, text: t('fn_ask'), meter: { label: t('fn_left'), v: v.n, text: `${v.n} %` },
     picks: [
       pick('levy', 'Shield', t('fn_levy_s', { v: o.fmt(needGold(s, 'levy')), m: o.fmt(s.stats[p].manpowerCap * LEVY_MEN), d: Math.round((NEED_FX.levy.fx.def ?? 0) * 100) })),
       pick('world', 'Megaphone', t('fn_world_s', { v: o.fmt(needGold(s, 'world')), c: v.c })),
@@ -647,7 +649,7 @@ export const needFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   };
   if (!id) return;
   const way = id as NeedId, shot: Shot = way === 'levy' ? { k: 'podium', host: own, crowd: 100, war: true } : way === 'world' ? globe(s, p, foe) : { k: 'battle', own, foe: en, share: 0.4, act: 'reserve' };
-  yield { shot: way === 'gamble' ? room : shot, chap, who: you(o), text: t('fn_say_' + way, { c: o.name(p) }), sound: way === 'levy' ? 'cheer' : way === 'world' ? 'flash' : 'war' };
+  yield { shot: pic('one', way), chap, who: you(o), text: t('fn_say_' + way, { c: o.name(p) }), sound: way === 'levy' ? 'cheer' : way === 'world' ? 'flash' : 'war' };
   yield { shot, chap, title: t('fn_t_' + way), text: t('fn_end_' + way, v), sound: way === 'gamble' ? 'battle' : undefined };
 })(), true);
 
@@ -890,8 +892,9 @@ export const demandFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   yield { shot: shot(-0.2), chap, who, talk: true, text: say };
   if (s.factions?.demand !== d) return;
   const [yes, no] = demandSubs(s); let done = -1;
-  yield { shot: shot(-0.2), chap, text: `${want} ${deal}`, picks: [{ icon: 'Handshake', label: t('dq_yes'), sub: yes, go: () => { done = 0; o.run({ t: 'demand', yes: true }); } }, { icon: 'X', cls: 'quiet', label: t('dq_no'), sub: no, go: () => { done = 1; o.run({ t: 'demand', yes: false }); } }] };
-  if (done >= 0) yield { shot: shot(done ? -0.6 : 0.8), chap, who, talk: true, text: t(`dq_${done ? 'n' : 'y'}_${d.f}`), hint: done ? undefined : { face: '', text: want } };
+  const ids = [`demand:${d.id}_yes`, `demand:${d.f}_no`], pic = (what: 'one' | 'cards', id: string): Shot => ({ k: 'question', what, id, ids, own: land(s, s.player) }); // was Ja und Nein bringen, als Bild
+  yield { shot: pic('cards', ids[0]), chap, grip: true, hold: true, text: `${want} ${deal}`, picks: [{ spot: scentSpot(0, 2), icon: 'Handshake', label: t('dq_yes'), sub: yes, go: () => { done = 0; o.run({ t: 'demand', yes: true }); } }, { spot: scentSpot(1, 2), icon: 'X', cls: 'quiet', label: t('dq_no'), sub: no, go: () => { done = 1; o.run({ t: 'demand', yes: false }); } }] };
+  if (done >= 0) yield { shot: pic('one', ids[done]), chap, who, talk: true, text: t(`dq_${done ? 'n' : 'y'}_${d.f}`), hint: done ? undefined : { face: '', text: want } };
 })(), true);
 
 // ---------- Countdown zum Raketenstart ----------
@@ -3723,7 +3726,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'demand' && (e.how === 'kept' || e.how === 'broken')) {
     const kept = e.how === 'kept', f = speaker(s, e.f), n = { v: o.fmt(e.gold), stab: BREAK_STAB, f: t('fa_' + e.f) }, say = t(`dq_${kept ? 'k' : 'b'}_${e.f}`), text = t(`dq_${e.how}_s`, n);
     return reel((function* (): Script {
-      yield { shot: { k: 'visit', own: land(s, p), face: f, kind: DEMAND_PIC[e.id], mood: kept ? 0.9 : -0.8, gifts: giftsOf(s), pet: petCalled(s) ? s.pet!.kind : undefined }, chap: t('dq_place', { date: o.date() }), who: { name: f.name, sub: t('dq_w_' + e.f) }, talk: true, text: say, ms: long(say) + 1200, sound: kept ? 'flash' : 'alarm' };
+      yield { shot: { k: 'question', what: 'one', id: kept ? `demand:${e.id}_yes` : `demand:${e.f}_broken`, own: land(s, p) }, chap: t('dq_place', { date: o.date() }), who: { name: f.name, sub: t('dq_w_' + e.f) }, talk: true, text: say, ms: long(say) + 1200, sound: kept ? 'flash' : 'alarm' };
       yield { shot: kept ? stand() : { k: 'topic', kind: 'headline' }, title: t(`dq_${e.how}_t`), text, ms: long(text), sound: kept ? 'cheer' : 'loss' };
     })());
   }
