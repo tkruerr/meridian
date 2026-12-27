@@ -17,6 +17,7 @@ import { DUEL_ART } from '../src/ui/duelart';
 import { FATE_ART } from '../src/ui/fateart';
 import { OPEN_ART } from '../src/ui/openart';
 import { CASE_ART } from '../src/ui/caseart';
+import { POSTER_ART } from '../src/ui/posterart';
 import { TALE_ART } from '../src/ui/taleart';
 import { STORIES } from '../src/sim/story';
 import { HIGH_ART } from '../src/ui/highart';
@@ -264,6 +265,12 @@ it('Entscheidungen im Kabinett: jede Art, jede Antwort, mit Bild und Schluss', (
   }
   expect(rows).toBeGreaterThan(kinds.length * 0.9); expect(rows).toBeLessThan(kinds.length * 2.1);
 });
+it('Nachrichtenbilder: Jedes gerufene Bild ist gezeichnet, und keines liegt ungenutzt', () => {
+  const src = ['films', 'turns'].map((f) => fs.readFileSync(`src/ui/${f}.ts`, 'utf8')).join('\n');
+  const used = [...src.matchAll(/poster\((?:s, )?([^()]*'[^()]*)\)/g)].flatMap((m) => [...m[1].replace(/=== '\w+'/g, '').matchAll(/'(\w+)'/g)].map((q) => q[1]));
+  const world = ['oilshock', 'drought', 'breakthrough', 'pirates', 'crisis', 'plague', 'boom'].flatMap((k) => [k + 1, k + 2]);
+  expect([...new Set([...used, ...world])].map((k) => 'poster:' + k).sort()).toEqual(Object.keys(POSTER_ART).sort());
+});
 it('Fortsetzungsgeschichten: Jeder Teil hat sein eigenes Bild und spielt durch', () => {
   const { s, p, foe, o } = set();
   for (const { kind } of STORIES) for (const k of [0, 1]) {
@@ -286,7 +293,7 @@ it('Jahreswechsel: Die Fotos des Jahres ersetzen die Schlagzeilen, ältere bleib
   s.day = 800; s.year = { prev: m, now: m, start: 800 };
   const film = (reels: typeof s.reels) => { s.reels = reels; s.year = { prev: m, now: m, start: 800 }; return play(yearFilm({ ...o, past: () => ['A'] }, true), () => 0)[2]; };
   const gold = at(500, { type: 'golden', how: 'won' } as GameEvent), help = at(600, { type: 'callToArms', ally: foe, helps: s.player, against: 7 } as GameEvent);
-  expect(film([at(100, gold.e)]).shot.k).toBe('topic');
+  expect(film([at(100, gold.e)]).shot).toMatchObject({ id: 'poster:yearend' });
   expect(film([gold]).shot).toMatchObject({ k: 'question', what: 'one', id: 'hour:gold' });
   expect(film([gold, help, { ...gold, day: 700 }]).shot).toMatchObject({ what: 'cards', ids: ['hour:gold', 'hour:help'], foes: [undefined, { tag: s.countries[foe].tag }] });
 });
