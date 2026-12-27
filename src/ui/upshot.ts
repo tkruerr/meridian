@@ -190,7 +190,7 @@ const SCENES: Record<UpshotId, (c: Ctx, s: UpshotShot, t: number, flag: FlagFn) 
 export function drawUpshot(c: Ctx, s: UpshotShot, t: number, flag: FlagFn): void { c.save(); c.lineCap = c.lineJoin = 'round';
   if (s.cards) {
     box(c, '#4c5c78', -60, -60, 1120, 720, 0); for (let i = 0; i < 150; i++) oval(c, i % 2 ? '#546482' : '#44546e', ((i * 197) % 1100) - 40, ((i * 113) % 640) - 40, 5 + (i % 3) * 2, 4);
-    pinned(c, t, s.cards.length, (i) => { c.scale(0.28, 0.28); c.translate(4, -36); SCENES[s.cards![i]](c, s, t, flag); if (s.shut?.[i]) { box(c, 'rgba(14,20,34,.62)', -100, -100, 1200, 800, 0); c.strokeStyle = '#d8dce8'; c.lineWidth = 16; c.beginPath(); c.arc(500, 216, 38, Math.PI, 0); c.stroke(); box(c, '#ffd45e', 440, 216, 120, 92, 14); oval(c, '#4c3a20', 500, 252, 12, 12); box(c, '#4c3a20', 495, 256, 10, 28, 4); } }, (w) => { oval(c, '#ffd45e', w / 2, 4, 8, 8); oval(c, '#fff0b0', w / 2 - 2, 2, 2.6, 2.6); });
+    pinned(c, t, s.cards.length, (i) => { c.translate(-69, -65); c.scale(0.42, 0.42); SCENES[s.cards![i]](c, s, t, flag); if (s.shut?.[i]) { box(c, 'rgba(14,20,34,.62)', -100, -100, 1200, 800, 0); c.strokeStyle = '#d8dce8'; c.lineWidth = 16; c.beginPath(); c.arc(500, 216, 38, Math.PI, 0); c.stroke(); box(c, '#ffd45e', 440, 216, 120, 92, 14); oval(c, '#4c3a20', 500, 252, 12, 12); box(c, '#4c3a20', 495, 256, 10, 28, 4); } }, (w) => { oval(c, '#ffd45e', w / 2, 4, 8, 8); oval(c, '#fff0b0', w / 2 - 2, 2, 2.6, 2.6); });
     if (wide()) { boss(c, 90, 372, 2.4, 0.4 + 0.06 * Math.sin(t * 3)); if (s.other) envoy(c, 912, 372, 2.4, 0.4 + 0.06 * Math.sin(t * 3 + 1)); }
   } else { c.translate(0, -36); SCENES[s.id](c, s, t, flag); }
   c.restore(); }
