@@ -277,7 +277,9 @@ export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
 export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
-export type DryAct = 'rest' | 'home' | 'loan' | 'tax' | 'wait';
+export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
+/** Antworten, wenn die Kriegsanleihe fällig ist (warbond.ts) */
+export type WarbondAct = 'full' | 'half' | 'late' | 'none';
 export type CabalAct = 'join' | 'gold' | 'warn' | 'pass';
 /** Vorteile für eine volle Reihe Glückssterne (luck.ts) */
 export type LuckId = 'purse' | 'men' | 'trust' | 'peers' | 'mind' | 'build' | 'sword' | 'wall';
@@ -568,6 +570,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'star'; n: number; need: number }
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
+  | { type: 'warbond'; how: 'start' | WarbondAct }
   | { type: 'yoke'; how: 'ask' | 'doubt' | 'found' | YokeAct; foe: number }
   | { type: 'jab'; how: 'start' | 'hit' | 'miss'; foe: number; id: JabId; tone?: JabTone }
   | { type: 'fall'; how: 'start' | 'help' | 'free' | 'grab'; foe: number; n: number }
@@ -891,6 +894,8 @@ export interface GameState {
   /** Eingeweiht (cabal.ts): Länder ids schlagen am Tag until gegen foe los; ask wartet auf den Spieler. */
   cabal?: { foe: number; ids: number[]; until: number; ask?: true; join?: true; warned?: true };
   cabalNext?: number;
+  /** Kriegsanleihe (warbond.ts): sum ist zurückzuzahlen, due ab wann gefragt wird, open bis wann die Karte wartet, late schon einmal aufgeschoben. */
+  warbond?: { sum: number; due?: number; open?: number; late?: boolean }; warbondBan?: number;
   /** Abrüstungsvertrag des Spielers (yoke.ts): hide seit wann heimlich aufgerüstet wird, heat der Verdacht (0 bis 100), low so lange hält er still. */
   yoke?: { foe: number; until: number; card?: 'ask' | 'doubt' | 'found'; hide?: number; heat?: number; low?: number; dared?: boolean; done?: boolean };
   /** Ein Großreich ist zerbrochen (fall.ts): lands sind die neu erstandenen Länder; wartet bis until auf den Spieler. */
