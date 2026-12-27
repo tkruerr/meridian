@@ -39,6 +39,7 @@ import { thiefAdvice, thiefOpen } from './thief';
 import { gazetteAdvice, gazetteOpen } from './gazette';
 import { trickAdvice } from './tricks';
 import { baronAdvice, baronOpen } from './baron';
+import { houseAdvice, houseCost, houseOpen } from './house';
 import { alienAdvice, alienOpen } from './alien';
 import { brokerAdvice, brokerOpen } from './broker';
 import { clockOpen, clockPrice } from './clock';
@@ -101,6 +102,7 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (mottoOpen(s)) { const low = (s.countries[s.player].stab ?? 60) < 55; yield ['motto', (low ? (['unity', 'work'] as const) : (['work', 'mind'] as const)).map((id): Pick => [id, { t: 'motto', id }])]; }
     // Fini: ihre größte Stärke weiter fördern
     if (finiOpen(s)) { const act = finiAdvice(s); yield ['fini', [[s.fini!.card === 'job' ? 'job' : s.fini!.card!, { t: 'fini', act }]]]; }
+    if (houseOpen(s) && s.house!.plans.length && s.countries[s.player].treasury > houseCost(s) * 3) { const x = houseAdvice(s); if (x) yield ['house', [['build', { t: 'house', act: 'build', ...x }]]]; }
     if (alienOpen(s)) { const act = alienAdvice(s); yield ['alien', [[act, { t: 'alien', act }]]]; }
     if (brokerOpen(s)) { const [act, at] = brokerAdvice(s); yield ['broker', [[act, { t: 'broker', act, at }]]]; }
     // Zeitmaschine: bauen lassen, springen bleibt dem Spieler
