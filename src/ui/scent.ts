@@ -16,8 +16,8 @@ const W = 272, H = 146;
 export const wide = (): boolean => typeof innerWidth === 'number' && innerWidth > innerHeight;
 /** Linke obere Ecke und Größe einer Karte */
 export function scentSpot(i: number, n: number): [number, number, number, number] {
-  if (wide()) { const f = Math.min(0.82, (940 / n - 10) / W), w = W * f; return [500 + (i - n / 2) * (w + 10) + 5, 66, w, H * f]; }
-  const last = n % 2 === 1 && i === n - 1; return [last ? 500 - W / 2 : 220 + (i % 2) * 288, n > 2 ? 54 + (i >> 1) * 160 : 130, W, H];
+  if (wide()) { const f = Math.min(n === 2 ? 1.2 : 0.82, (940 / n - 10) / W), w = W * f; return [500 + (i - n / 2) * (w + 10) + 5, 66, w, H * f]; }
+  const last = n % 2 === 1 && i === n - 1; return [last ? 500 - W / 2 : 220 + (i % 2) * 288, n > 4 ? 54 + (i >> 1) * 160 : n > 2 ? 86 + (i >> 1) * 158 : 130, W, H];
 }
 const poly = (c: Ctx, f: string, ...p: number[]): void => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.fill(); };
 const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x3b1, 0x9e3779b1) ^ Math.imul(b + 0x77, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return (h ^ (h >>> 13)) >>> 0; };
