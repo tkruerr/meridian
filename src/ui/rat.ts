@@ -1,5 +1,6 @@
 // Spürratte Rosalie: Wiese mit 6 mal 4 Feldern von schräg oben, darauf Zahlen, Fähnchen und die Ratte (1000 breit, das Handy zeigt beim Fragen etwa 205 bis 795, unten ab 400 liegt am Rechner die Auswahl).
 
+import { figure } from './folk';
 import { RAT_CELLS, RAT_HITS, RAT_MINES, RAT_STAB, RAT_W, ratNum } from '../sim/rat';
 import type { RatHunt } from '../sim/types';
 import { topicHtml } from './art';
@@ -30,7 +31,7 @@ function keeper(c: Ctx, x: number, y: number, t: number, glad: boolean): void { 
   oval(c, '#8a5a3c', 0, -110, 17, 19); c.fillStyle = '#c9a868'; c.beginPath(); c.arc(0, -115, 18, Math.PI, 0); c.fill(); oval(c, '#c9a868', 0, -115, 27, 5); for (const d of [-6, 6]) { oval(c, '#fff', d, -108, 4, t % 3.3 < 0.12 ? 0.6 : 4.4); oval(c, INK, d + 1.6, -107, 2.2); } c.strokeStyle = '#4a2a1c'; c.lineWidth = 2.4; c.beginPath(); c.arc(0, -102, 6, 0.3, 2.84); c.stroke();
   const u = glad ? -138 + 6 * Math.sin(t * 7) : -70; line(c, '#c9a868', 10, 19, -84, 32, -70, 38, u); oval(c, '#8a5a3c', 38, u, 6.5); line(c, '#c9a868', 10, -19, -84, -30, glad ? -110 : -58, glad ? -36 : -24, glad ? -140 : -46); oval(c, '#8a5a3c', glad ? -36 : -24, glad ? -140 : -46, 6.5); c.strokeStyle = '#ffd84a'; c.lineWidth = 8; c.beginPath(); c.arc(38, u - 18, 15, 0.5, 2.4); c.stroke(); c.restore();
 }
-function kid(c: Ctx, x: number, y: number, k: number, f: string, skin: string, hair: string, up: number): void { c.save(); c.translate(x, y); c.scale(k, k); line(c, '#33466b', 5, -4, -14, -5, 0); line(c, '#33466b', 5, 4, -14, 5, 0); box(c, f, -9, -34, 18, 22, 6); line(c, skin, 4, -8, -30, -17, -30 - 14 * up); line(c, skin, 4, 8, -30, 17, -30 - 14 * up); oval(c, skin, 0, -43, 9, 10); c.fillStyle = hair; c.beginPath(); c.arc(0, -45, 10, Math.PI, 0); c.fill(); for (const d of [-3.4, 3.4]) oval(c, INK, d, -42, 1.4); c.strokeStyle = '#7a3a2a'; c.lineWidth = 1.6; c.beginPath(); c.arc(0, -40, 3.6, 0.3, 2.84); c.stroke(); c.restore(); }
+function kid(c: Ctx, x: number, y: number, k: number, f: string, skin: string, hair: string, up: number): void { figure(c, x, y, 0.6 * k, { coat: f, skin, hair, up, i: hair.charCodeAt(1) % 3 }); }
 export function drawRat(c: Ctx, s: RatShot, t: number, b: number): void {
   const x = s.x, end = s.what === 'end', n = s.n ?? 0, won = end && n > 0; c.save(); c.lineCap = c.lineJoin = 'round';
   const g = c.createLinearGradient(0, -20, 0, 90); g.addColorStop(0, '#6fb6dc'); g.addColorStop(1, '#e6f3e2'); c.fillStyle = g; c.fillRect(-60, -60, 1120, 160); for (const [a, d, k] of [[150, 40, 1], [470, 28, 0.8], [830, 44, 1.1]]) { const q = a + 12 * Math.sin(t * 0.15 + a); oval(c, 'rgba(255,255,255,.85)', q, d + 14, 44 * k, 11 * k); oval(c, 'rgba(255,255,255,.85)', q - 12, d + 4, 19 * k); oval(c, 'rgba(255,255,255,.85)', q + 14, d + 7, 14 * k); }

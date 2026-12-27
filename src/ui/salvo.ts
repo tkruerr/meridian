@@ -1,5 +1,6 @@
 // Raketenabwehr: Nacht über der Stadt, oben die Bahnen, unten sechs Viertel und der Schutzkeller (1000 breit, das Handy zeigt beim Fragen etwa 205 bis 795).
 
+import { figure } from './folk';
 import { SALVO_LANES, SALVO_STAB, salvoPath, salvoX, type SalvoPath } from '../sim/salvo';
 import { topicHtml } from './art';
 import { t } from './i18n';
@@ -35,10 +36,7 @@ function rocket(c: Ctx, p: SalvoPath, q: number, t: number): void {
   const [x, y] = at(p, q), [x2, y2] = at(p, q + 0.01); c.save(); c.translate(x, y); c.rotate(Math.atan2(y2 - y, x2 - x)); glow(c, 'rgba(255,150,70,.8)', -16, 0, 26);
   c.fillStyle = '#ffb45a'; c.beginPath(); c.moveTo(-10, -4); c.lineTo(-25 - 5 * Math.sin(t * 40), 0); c.lineTo(-10, 4); c.fill(); box(c, '#dfe3ea', -11, -5, 20, 10, 3); c.fillStyle = RED; c.beginPath(); c.moveTo(8, -5); c.lineTo(19, 0); c.lineTo(8, 5); c.fill(); for (const d of [-1, 1]) { c.beginPath(); c.moveTo(-11, 4 * d); c.lineTo(-16, 10 * d); c.lineTo(-4, 5 * d); c.fill(); } c.restore();
 }
-function folk(c: Ctx, x: number, y: number, k: number, i: number, up = 0): void {
-  c.save(); c.translate(x, y); c.scale(k, k); const S = SKIN[i % 4], C = ['#5aa7e0', '#e0a03a', '#8d5aa8', '#4fa078', '#d9604a'][i % 5];
-  if (up) for (const d of [-1, 1]) line(c, S, 7, 13 * d, 34, 24 * d, 34 - 38 * up); box(c, C, -17, 18, 34, 66, 10); oval(c, S, 0, 0, 14, 16); c.fillStyle = HAIR[(i * 3) % 4]; c.beginPath(); c.ellipse(0, -4, 15, 13, 0, Math.PI, 0); c.fill(); for (const e of [-5, 5]) oval(c, INK, e, 1, 2); c.strokeStyle = '#7a2a26'; c.lineWidth = 2; c.beginPath(); c.arc(0, 5, 4.6, 0.3, 2.8); c.stroke(); c.restore();
-}
+function folk(c: Ctx, x: number, y: number, k: number, i: number, up = 0): void { figure(c, x, y + 86 * k, 1.08 * k, { coat: ['#4a769c', '#b0803a', '#735484', '#4a7a62', '#a84c3e'][i % 5], skin: SKIN[i % 4], hair: HAIR[(i * 3) % 4], up, i }); }
 function city(c: Ctx, s: SalvoShot, t: number, day: boolean): void {
   const g = c.createLinearGradient(0, -40, 0, G); if (day) { g.addColorStop(0, '#6f86c0'); g.addColorStop(0.6, '#f0a884'); g.addColorStop(1, '#ffe2a8'); } else { g.addColorStop(0, '#0a1230'); g.addColorStop(1, '#2f3f74'); } c.fillStyle = g; c.fillRect(-60, -60, 1120, 420);
   if (day) { glow(c, 'rgba(255,240,180,.9)', 500, 250, 260); oval(c, '#fff3c4', 500, 236, 44); } else { for (let i = 0; i < 46; i++) { c.globalAlpha = 0.4 + 0.5 * Math.abs(Math.sin(t + i)); oval(c, '#dfe8ff', (i * 173) % 1000, (i * 71) % 230, 1.4); } c.globalAlpha = 1; for (const [x, a] of [[120, 0.5], [880, -0.5]] as const) { const w = -Math.PI / 2 + a * 0.6 + 0.35 * Math.sin(t * 0.7 + a); c.fillStyle = 'rgba(200,220,255,.09)'; c.beginPath(); c.moveTo(x, G); c.lineTo(x + 520 * Math.cos(w - 0.07), G + 520 * Math.sin(w - 0.07)); c.lineTo(x + 520 * Math.cos(w + 0.07), G + 520 * Math.sin(w + 0.07)); c.fill(); } }

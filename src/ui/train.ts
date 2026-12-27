@@ -1,5 +1,6 @@
 // Jungfernfahrt: drei Gleise von oben nach unten, links die Lok, rechts die Weiche (1000 breit, das Handy zeigt beim Fragen etwa 205 bis 795).
 
+import { figure, hand } from './folk';
 import { TRAIN_N, TRAIN_STAB } from '../sim/train';
 import { topicHtml } from './art';
 import { t } from './i18n';
@@ -31,7 +32,7 @@ function loco(c: Ctx, x: number, y: number, t: number, roll: number, color: read
   box(c, '#25574a', 64, -70, 38, 58, 3); box(c, '#1d2b33', 60, -75, 46, 8, 3); box(c, '#ffe9a8', 71, -62, 24, 22, 3); oval(c, SK[2], 83, -48, 7, 8); box(c, '#2b4a7a', 75, -61, 16, 7, 3); oval(c, '#fff4c0', 5, -34, 6); box(c, '#c0392b', 0, -14, 104, 6, 2); c.fillStyle = '#c0392b'; c.beginPath(); c.moveTo(4, -10); c.lineTo(-10, 0); c.lineTo(14, 0); c.fill();
   wheel(c, 20, -7, 9, roll); wheel(c, 46, -10, 12, roll); wheel(c, 76, -10, 12, roll); line(c, '#dfe3ea', 4, 46 + 6 * Math.cos(roll), -10 + 6 * Math.sin(roll), 76 + 6 * Math.cos(roll), -10 + 6 * Math.sin(roll)); line(c, '#6b4630', 2.4, -2, -30, -2, -62); c.fillStyle = f; c.beginPath(); c.moveTo(-2, -62); c.quadraticCurveTo(8, -66 + 3 * Math.sin(t * 6), 18, -60); c.lineTo(18, -48); c.quadraticCurveTo(8, -54 + 3 * Math.sin(t * 6), -2, -50); c.fill(); c.restore();
 }
-function folk(c: Ctx, x: number, y: number, k: number, i: number, up: number, flag?: readonly number[]): void { c.save(); c.translate(x, y); c.scale(k, k); box(c, CO[i % 5], -16, -46, 32, 100, 9); line(c, SK[i % 4], 6, 14, -40, 26, -40 - 26 * up); if (flag) { line(c, '#6b4630', 2.4, 26, -34 - 26 * up, 26, -76 - 26 * up); box(c, `rgb(${flag.join()})`, 26, -76 - 26 * up, 25, 15, 1); } oval(c, SK[i % 4], 0, -62, 13, 15); c.fillStyle = HA[(i * 3) % 4]; c.beginPath(); c.ellipse(0, -64, 14.5, 15, 0, 0, 7); c.fill(); c.restore(); }
+function folk(c: Ctx, x: number, y: number, k: number, i: number, up: number, flag?: readonly number[]): void { const z = 1.12 * k, [hx, hy] = hand(up); figure(c, x, y + 54 * k, z, { coat: CO[i % 5], skin: SK[i % 4], hair: HA[(i * 3) % 4], up, i, back: true }); if (flag) { const X = x + hx * z, Y = y + 54 * k + hy * z; line(c, '#6b4630', 2.4, X, Y + 8, X, Y - 36); box(c, `rgb(${flag.join()})`, X, Y - 36, 25, 15, 1); } }
 const rails = (c: Ctx, x1: number, x2: number, y: number): void => { for (let x = x1; x < x2; x += 18) box(c, '#6b5238', x, y, 9, 11, 1); line(c, '#c3ccd6', 4, x1, y + 2, x2, y + 2); line(c, '#8a93a2', 2, x1, y + 8, x2, y + 8); };
 export function drawTrain(c: Ctx, s: TrainShot, t: number, b: number): void { c.save(); c.lineCap = c.lineJoin = 'round'; if (s.what === 'end') depart(c, s, t, b); else yard(c, s, t, b); c.restore(); }
 function yard(c: Ctx, s: TrainShot, t: number, b: number): void {

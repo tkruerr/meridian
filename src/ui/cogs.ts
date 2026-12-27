@@ -1,5 +1,6 @@
 // Erfinderwerkstatt: oben die Zahnradkette vom Motor zur Maschine, unten sechs lose Räder (1000 breit, das Handy zeigt beim Fragen etwa 205 bis 795).
 
+import { figure } from './folk';
 import { COG_MOTOR, COG_N, COG_PAY, COG_R, cogOrder } from '../sim/cogs';
 import { topicHtml } from './art';
 import { t } from './i18n';
@@ -26,7 +27,7 @@ function cog(c: Ctx, x: number, y: number, r: number, a: number, f: string, dim 
   const n = Math.round(r / 2), R = r + 3.5, q = r - 4.5; c.save(); c.globalAlpha *= dim; c.translate(x, y); c.rotate(a); c.beginPath(); for (let i = 0; i < n; i++) { const p = (i * 2 * Math.PI) / n, w = Math.PI / n; for (const [k, v] of [[-0.95, q], [-0.45, R], [0.45, R], [0.95, q]]) c.lineTo(v * Math.cos(p + k * w), v * Math.sin(p + k * w)); } c.closePath(); c.fillStyle = f; c.fill(); c.strokeStyle = 'rgba(11,18,32,.55)'; c.lineWidth = 2; c.stroke();
   oval(c, 'rgba(255,255,255,.2)', 0, 0, r * 0.7); oval(c, f, 0, 0, r * 0.56); if (r > 28) for (let i = 0; i < 4; i++) oval(c, 'rgba(11,18,32,.35)', r * 0.4 * Math.cos(i * 1.571 + 0.78), r * 0.4 * Math.sin(i * 1.571 + 0.78), r * 0.12); oval(c, INK, 0, 0, 7); oval(c, STEEL, 0, 0, 4.5); c.restore();
 }
-function person(c: Ctx, x: number, y: number, k: number, i: number, coat: string, up: number): void { c.save(); c.translate(x, y); c.scale(k, k); box(c, coat, -20, -48, 40, 110, 10); line(c, SK[i % 4], 7, 18, -40, 32, -40 - 28 * up); oval(c, SK[i % 4], 0, -66, 15, 17); c.fillStyle = HA[i % 4]; c.beginPath(); c.ellipse(0, -70, 16.5, 12, 0, Math.PI, 0); c.fill(); for (const d of [-5.5, 5.5]) oval(c, INK, d, -65, 2); c.strokeStyle = '#7a3a2a'; c.lineWidth = 2; c.beginPath(); c.arc(0, -60, 5.5, 0.3, 2.8); c.stroke(); c.restore(); }
+function person(c: Ctx, x: number, y: number, k: number, i: number, coat: string, up: number): void { figure(c, x, y + 72 * k, 1.55 * k, { coat, skin: SK[i % 4], hair: HA[i % 4], up, i }); }
 export function drawCogs(c: Ctx, s: CogShot, t: number, b: number): void { c.save(); c.lineCap = c.lineJoin = 'round'; if (s.what === 'end') show(c, s, t, b); else bench(c, s, t, b); c.restore(); }
 function bench(c: Ctx, s: CogShot, t: number, b: number): void {
   const g = c.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, '#2f4a5c'); g.addColorStop(1, '#3f6274'); c.fillStyle = g; c.fillRect(-60, -60, 1120, 340); for (let i = 0; i < 16; i++) line(c, 'rgba(255,255,255,.05)', 2, -40 + i * 70, -60, -40 + i * 70, 270); glow(c, 'rgba(255,226,150,.35)', 500, 40, 420); box(c, '#55788a', 176, 40, 648, 226, 18); box(c, '#4a6b7c', 186, 50, 628, 206, 14); for (const [x, y] of [[194, 58], [806, 58], [194, 248], [806, 248]]) oval(c, STEEL, x, y, 5);
