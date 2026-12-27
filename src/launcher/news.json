@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-schere-bereit",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Schnipp, das Band ist durch",
+      "en": "Snip goes the ribbon"
+    },
+    "text": {
+      "de": "Neue Weltwunder weihst du jetzt selbst mit der großen Schere ein. Auch gefangene Agenten, Handelssperren, die verlorene Wahl und die Fahne einer untergegangenen Armee haben eigene Szenen bekommen.",
+      "en": "You now open new wonders yourself with the big scissors. Captured agents, trade blockades, a lost election and the flag of a fallen army have scenes of their own, too."
+    }
+  },
+  {
     "id": "2026-12-27-schwarze-segel",
     "date": "2026-12-27",
     "image": "city",

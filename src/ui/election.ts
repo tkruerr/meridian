@@ -4,6 +4,7 @@ import { CAMPAIGN, CAMPAIGN_MOVES, campaignBlock, campaignCost, campaignOn, canD
 import { topicHtml } from './art';
 import { demandText } from './faction';
 import { flagHtml } from './flags';
+import { DEAL_FILM } from './dealart';
 import { t, percent } from './i18n';
 import { portraitHtml } from './portrait';
 import { fxText, signed, type WinCtx } from './windows';
@@ -48,7 +49,7 @@ export function lostCard(c: WinCtx): string {
   const { s, esc, fmt } = c, x = s.vote!, broke = s.countries[s.player].treasury < renewCost(s);
   const n = { name: x.foe.name, v: fmt(x.lost!.v), f: t('fa_' + x.foe.f), g: fmt(renewCost(s)), good: fxText(FACTION_FX[x.foe.f].good), cost: fxText(COALITION_COST), st: signed(DEFY_STAB), h: signed(DEFY_THREAT), m: signed(DEFY_MOOD) };
   const btns = (['coal', 'renew', 'defy'] as const).map((a) => { const off = a === 'renew' && broke; return `<button data-cmd="${esc(JSON.stringify({ t: 'lostVote', act: a }))}" ${off ? 'disabled' : ''}>${c.icon(L_ICON[a])}<span>${esc(t('vol_' + a, n))}<small>${esc(off ? t('vo_x_gold', { v: n.g }) : t(`vol_${a}_s`, n))}</small></span></button>`; }).join('');
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('vote')}<b>${esc(t('vol_title'))}</b>${duel(c, x.lost!.v, 0)}<p>${esc(t('vol_text', n))} ${esc(t('dl_until', { date: c.fdate(x.lost!.until) }))}</p><div class="aims">${btns}</div></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('vote')}<b>${esc(t('vol_title'))}</b>${duel(c, x.lost!.v, 0)}<p>${esc(t('vol_text', n))} ${esc(t('dl_until', { date: c.fdate(x.lost!.until) }))}</p><div class="aims"><button data-a="film" data-v="${DEAL_FILM.lost}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_lost'))}</small></span></button>${btns}</div></div>`;
 }
 export const campaignCardOpen = (c: WinCtx): boolean => campaignOn(c.s) && !c.s.vote!.shut;
 /** Abschnitt im Fenster „Staat“: laufende Amtszeit und Weg zurück in den Wahlkampf. */
