@@ -1276,6 +1276,7 @@ body:has(.saves.result) .right{visibility:hidden}
 .side .exhead~.hint,.side .exhead~.war{margin-top:9px}.side .exhead~.hint{margin-bottom:9px}.side .exhead~.war+.hint{margin-top:5px}
 @media (max-width:640px){#ui:has(.right .offer) .legend{display:none}} /* die Karte der Welt ist dann ohnehin verdeckt */
 @media (max-height:480px){.sagastart>.begin{position:sticky;bottom:8px;z-index:2;box-shadow:0 -10px 18px var(--navy-1),0 10px 0 var(--navy-1)}.sagahead .scene{height:120px}}
+.title ul button[data-a=load] b{color:var(--gold-2)}.title ul button[data-a=load]::before{background:var(--gold);width:4px}
 .news.saves>ul{margin:0;padding:12px 14px 16px}
 @media (max-width:640px){.raise.builds button{height:114px}.raise.builds b{bottom:58px}.raise.builds .gain{bottom:41px}.raise.builds small{flex-wrap:wrap;gap:0 3px}.raise.builds small span{flex:0 0 100%;margin:0;white-space:nowrap}}
 .drills button>i:not(.on){font-size:13px;color:var(--dim)}
