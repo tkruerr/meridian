@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-kettenfeuerwerk",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Das Kettenfeuerwerk: Ein Funke für den ganzen Himmel",
+      "en": "The chain of fireworks: one spark for the whole sky"
+    },
+    "text": {
+      "de": "Am Himmel schweben Laternen voller Funken, und jede steckt die nächsten an. Findest du die eine Laterne, mit der alles leuchtet?",
+      "en": "Lanterns full of sparks float in the sky, and each one lights the next. Can you find the one lantern that sets everything aglow?"
+    }
+  },
+  {
     "id": "2026-12-27-kofferpacken",
     "date": "2026-12-27",
     "image": "city",
@@ -1830,6 +1843,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-baron-bluff",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Baron Bluff: Der Feind trickst zurück!",
+      "en": "Baron Bluff: the enemy plays tricks too!"
+    },
+    "text": {
+      "de": "Im Krieg plant ein Baron mit Zylinder Streiche gegen deine Truppen: verknotete Schnürsenkel, falsche Generäle, tausend Frösche. Deine Wachen bringen Hinweise. Rätst du sofort, oder wartest du noch einen Hinweis ab? Wer ihn dreimal durchschaut, bekommt einen neuen Freund.",
+      "en": "In war, a baron in a top hat plans pranks on your troops: knotted shoelaces, fake generals, a thousand frogs. Your guards bring clues. Do you guess at once, or wait for another clue? See through him three times and you make a new friend."
     }
   },
   {

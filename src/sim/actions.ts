@@ -125,6 +125,7 @@ import { meetThief } from './thief';
 import { meetGazette } from './gazette';
 import { playTrick } from './tricks';
 import { meetJudge } from './judge';
+import { meetBaron } from './baron';
 import { noteLuck, pickLuck } from './luck';
 import { meetCabal } from './cabal';
 import { meetPinch } from './pinch';
@@ -135,7 +136,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { FiniJob, JudgeAct, TrickId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { FiniJob, BaronAct, JudgeAct, TrickId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -197,6 +198,7 @@ import { cargoGo } from './cargo';
 import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
+import { fireworksGo } from './fireworks';
 import { suitcaseGo } from './suitcase';
 import { marblesGo } from './marbles';
 import { atlasGo } from './atlas';
@@ -372,6 +374,7 @@ export type Command =
   | { t: 'atlas'; at: number | null; ink: number } // Land und Farbe, null abgesagt
   | { t: 'marbles'; hole: number | null } // Loch 0 bis 4, null abgesagt
   | { t: 'suitcase'; part: number | null; at: number } // Teil und Feld, null abgesagt
+  | { t: 'fireworks'; at: number | null } // Laterne, null abgesagt
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
   | { t: 'cave'; act: number } // 1 tiefer, 0 umkehren, -1 abgesagt
@@ -448,6 +451,7 @@ export type Command =
   | { t: 'gazette'; act: GazetteAct; at?: number }
   | { t: 'trick'; id: TrickId }
   | { t: 'judge'; act: JudgeAct; at?: number }
+  | { t: 'baron'; act: BaronAct; at?: number }
   | { t: 'luck'; id: LuckId }
   | { t: 'cabal'; act: CabalAct }
   | { t: 'call'; act: CallAct }
@@ -606,6 +610,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'atlas': return who === s.player && atlasGo(s, cmd.at, cmd.ink);
     case 'marbles': return who === s.player && marblesGo(s, cmd.hole);
     case 'suitcase': return who === s.player && suitcaseGo(s, cmd.part, cmd.at);
+    case 'fireworks': return who === s.player && fireworksGo(s, cmd.at);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
     case 'cave': return who === s.player && caveGo(s, cmd.act);
@@ -731,6 +736,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'sue': return who === s.player && sue(s, cmd.target, cmd.kind);
     case 'cabal': return who === s.player && meetCabal(s, cmd.act);
     case 'luck': return who === s.player && pickLuck(s, cmd.id);
+    case 'baron': return who === s.player && meetBaron(s, cmd.act, cmd.at);
     case 'judge': return who === s.player && meetJudge(s, cmd.act, cmd.at);
     case 'trick': return who === s.player && playTrick(s, cmd.id);
     case 'gazette': return who === s.player && meetGazette(s, cmd.act, cmd.at);
