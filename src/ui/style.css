@@ -1249,6 +1249,8 @@ body:has(.saves.result) .right{visibility:hidden}
 .barebar button{pointer-events:auto;display:flex;align-items:center;gap:9px;min-height:42px;padding:8px 18px;font:16px/1.2 var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--line-2);border-radius:4px;cursor:pointer}
 .barebar:hover,.barebar:focus-within{animation:none}@keyframes barefade{60%{opacity:1}to{opacity:.55}}
 .modes .baregate{margin-top:5px;padding:9px 10px;border-top:1px solid var(--line);border-radius:0;text-align:left}.modes .baregate svg.i{width:22px;height:22px;flex:none;color:var(--gold)}.modes .baregate small{display:block;color:var(--dim);font-size:13px}
+/* Sechs Gebäude: drei oder sechs nebeneinander, nie fünf und eins */
+@media (min-width:641px){.raise.builds:has(>:nth-child(6):last-child){grid-template-columns:repeat(auto-fill,minmax(max(100%/6 - 6px,min(100%/3 - 6px,(690px - 100%)*999)),1fr))}}
 .news.saves>ul{margin:0;padding:12px 14px 16px}
 @media (max-width:640px){.raise.builds button{height:114px}.raise.builds b{bottom:58px}.raise.builds .gain{bottom:41px}.raise.builds small{flex-wrap:wrap;gap:0 3px}.raise.builds small span{flex:0 0 100%;margin:0;white-space:nowrap}}
 .drills button>i:not(.on){font-size:13px;color:var(--dim)}
