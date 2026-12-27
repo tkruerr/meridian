@@ -8,7 +8,7 @@ import type { Shot } from './filmset';
 import { t } from './i18n';
 
 /** Bausteine aus films.ts: `ours` heißt eigene Großstadt; dazu Verhandlungstisch, Abreise, Weltkugel, Rednerpult. */
-export interface Stage { p: number; name: (c: number) => string; city: (i: number) => string; ours: (i: number) => boolean; fmt: (v: number) => string; deal: (host: number, guest: number) => Shot; leave: (c: number) => Shot; globe: (from: number, to: number) => Shot; stand: (c: number) => Shot; /** Bild zum Augenblick (hourart.ts, turnart.ts) */ hour: (id: string, other?: number) => Shot }
+export interface Stage { p: number; name: (c: number) => string; city: (i: number) => string; ours: (i: number) => boolean; fmt: (v: number) => string; deal: (host: number, guest: number) => Shot; leave: (c: number) => Shot; globe: (from: number, to: number) => Shot; stand: (c: number) => Shot; /** Bild zum Augenblick (hourart.ts, turnart.ts) */ hour: (id: string, other?: number) => Shot; /** Extrablatt mit Schlagzeile und Foto */ extra: (head: string, of: Shot) => Shot }
 /** Ab so vielen Soldaten ist ein Kessel einen Film wert. */
 export const POCKET_FILM = 5000;
 
@@ -23,7 +23,7 @@ export function turnOf(o: Stage, e: GameEvent): { key: string; n?: Record<string
     case 'talks': return e.how === 'done' ? { key: 'talks', n: { a: name(e.a), b: name(e.b) }, one: o.deal(e.a, e.b), two: o.hour('truce', e.b), sound: 'cheer', first: 'flash' } : null;
     case 'wedge': {
       const n = { c: name(e.foe), h: name(e.lead) };
-      return e.how === 'out' ? { key: 'wedge', n, one: art('split'), two: o.hour('wedge', e.foe), sound: 'cheer', first: 'alarm' } : e.how === 'fail' && e.by === 'rumor' ? { key: 'wedgeFail', n, one: art('headline'), two: o.globe(e.foe, p), sound: 'loss', first: 'flash' } : null;
+      return e.how === 'out' ? { key: 'wedge', n, one: art('split'), two: o.hour('wedge', e.foe), sound: 'cheer', first: 'alarm' } : e.how === 'fail' && e.by === 'rumor' ? { key: 'wedgeFail', n, one: o.extra(t('tw_wedgeFail_t'), art('split')), two: o.globe(e.foe, p), sound: 'loss', first: 'flash' } : null;
     }
     case 'convoy': {
       const n = { c: name(e.foe), g: o.fmt(e.gold ?? 0) };
@@ -41,7 +41,7 @@ export function turnOf(o: Stage, e: GameEvent): { key: string; n?: Record<string
       return e.by === p ? { key: 'pocket', n, one: pic('land'), two: pic('dawn'), sound: 'triumph', first: 'battle' } : e.owner === p ? { key: 'pocketUs', n, one: pic('land'), two: o.hour('sealed'), sound: 'loss', first: 'battle' } : null;
     }
     case 'warAim': return e.how === 'won' ? { key: 'aim', n: { c: name(e.foe), w: t('was_' + e.id) }, one: art('warplan'), two: o.hour('pin'), sound: 'triumph' } : null;
-    case 'wonderLost': return e.country === p ? { key: 'wonder', n: { c: name(e.by), w: t('wo_' + e.wonder) }, one: art('headline'), two: o.stand(e.by), sound: 'loss', first: 'flash' } : null;
+    case 'wonderLost': return e.country === p ? { key: 'wonder', n: { c: name(e.by), w: t('wo_' + e.wonder) }, one: o.extra(t('tw_wonder_t', { w: t('wo_' + e.wonder) }), o.stand(e.by)), two: o.stand(e.by), sound: 'loss', first: 'flash' } : null;
     case 'hearts': return e.how === 'join' ? { key: 'hearts', n: { c: name(e.foe), city: e.city < 0 ? t('tw_border') : o.city(e.city) }, one: art('ballot'), two: o.hour('choose'), sound: 'triumph', first: 'flash' } : null;
     case 'cityTaken': {
       if (!o.ours(e.city)) return null;
