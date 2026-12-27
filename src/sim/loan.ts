@@ -68,6 +68,16 @@ export function repay(s: GameState, by: number, to: number): boolean {
   updateStats(s);
   return true;
 }
+/** Kleinere Raten aushandeln: Jeder Kredit läuft einmal doppelt so lange, kostet zusammen aber mehr und verärgert den Geldgeber. */
+export const STRETCH_PAY = 0.5, STRETCH_MORE = 1.15, STRETCH_REL = -8;
+export const stretchable = (s: GameState): Loan[] => debtsOf(s, s.player).filter((l) => !l.slow && l.left > 60);
+export const stretchSave = (s: GameState): number => stretchable(s).reduce((n, l) => n + l.pay * (1 - STRETCH_PAY), 0);
+export function stretchLoans(s: GameState): number {
+  const list = stretchable(s);
+  for (const l of list) { l.left = Math.ceil((l.left * STRETCH_MORE) / STRETCH_PAY); l.pay *= STRETCH_PAY; l.slow = true; addRelation(s, l.b, l.a, STRETCH_REL); }
+  if (list.length) updateStats(s);
+  return list.length;
+}
 /** Zahlung einstellen: Der Geldgeber ist wütend, die Welt misstrauisch. */
 export function defaultLoan(s: GameState, by: number, to: number): boolean {
   const l = find(s, to, by);
