@@ -2457,6 +2457,19 @@
     }
   },
   {
+    "id": "2026-12-27-busch",
+    "date": "2026-12-27",
+    "image": "fort",
+    "title": {
+      "de": "Dieser Busch hat Augen",
+      "en": "This bush has eyes"
+    },
+    "text": {
+      "de": "Neu im Krieg: der Hinterhalt. Stell eine Armee hin, tarne sie mit Zweigen und warte, bis jemand danebentritt. Der Gegner kann das auch! Schau dir deshalb jeden Busch auf der Karte genau an, bevor du losmarschierst. Artillerie schüttelt die Blätter ab.",
+      "en": "New in war: the ambush. Place an army, cover it with branches and wait until somebody steps next to it. The enemy can do that too! So take a close look at every bush on the map before you march. Artillery shakes the leaves off."
+    }
+  },
+  {
     "id": "2026-12-27-kessel",
     "date": "2026-12-27",
     "image": "moon",

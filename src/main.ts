@@ -1232,6 +1232,7 @@ function handleEvents(evs: GameEvent[]) {
         if (e.by === p) { key = !e.ok ? 'ev_spyFail' : e.tech ? 'ev_spyTech' : 'ev_spyOk'; ids = { c: e.target }; keys = { op: 'op_' + e.op, ...(e.tech ? { tech: 'tech_' + e.tech } : {}) }; cls = e.ok ? 'good' : 'bad'; }
         else if (e.target === p) { key = e.ok ? 'ev_spyHit' : 'ev_spyOnUs'; if (!e.ok) ids = { c: e.by }; keys = { op: 'op_' + e.op }; cls = e.ok ? 'bad' : 'good'; }
         break;
+      case 'ambush': key = e.by === p ? 'ev_ambush' : 'ev_ambushUs'; ids = { c: e.by === p ? e.on : e.by }; raw = { n: fmt(e.n) }; cls = e.by === p ? 'good' : 'bad'; break;
       case 'op':
         if (e.by === p) { key = 'ev_op'; keys = { o: 'o_' + e.op }; cls = 'good'; }
         else if (e.target === p) { key = 'ev_opUs'; ids = { c: e.by }; keys = { o: 'o_' + e.op }; cls = 'bad'; }
@@ -1516,6 +1517,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'tradeRejected': return e.from === p ? 'deny' : null;
     case 'strike': return e.by === p ? 'battle' : e.on === p || e.kind === 'nuke' ? 'alarm' : null;
     case 'spy': return e.by === p ? (e.ok ? 'triumph' : 'deny') : e.target === p ? 'alarm' : null;
+    case 'ambush': return e.by === p ? 'triumph' : 'alarm';
     case 'op': return e.by === p ? 'battle' : e.target === p ? 'alarm' : null;
     case 'treaty': return e.by === p ? 'triumph' : null;
     case 'nation': return e.crown ? 'triumph' : 'notify';

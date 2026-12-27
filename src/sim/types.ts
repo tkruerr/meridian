@@ -413,7 +413,7 @@ export type SummitAsk = 'friend' | 'peace' | 'fund' | 'ally';
 export type ChanceId = 'land' | 'weak' | 'brain' | 'arms' | 'vassal' | 'invite' | 'asylum' | 'flood' | 'sale' | 'games';
 export type FleetJob = 'raid' | 'guard';
 export type Stance = 'assault' | 'hold' | 'mobile';
-export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | 'partisans' | 'feint';
+export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | 'partisans' | 'feint' | 'ambush';
 
 export type AfterId = 'parade' | 'memorial' | 'home' | 'lessons';
 export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number; now?: number }
@@ -673,6 +673,7 @@ export type GameEvent =
   | { type: 'judge'; how: 'case' | 'right' | 'wrong' | 'split' | 'caught'; c: number; on: number }
   | { type: 'bazaar'; how: 'open' | 'mine' | 'gone' | 'loot' | 'lost' | 'bye' | 'bid' | 'sold' | 'swap' | 'walk' | 'sneak' | 'caught'; id: BazaarId; c?: number; gold?: number }
   | { type: 'storm'; how: 'warn' | 'bags' | 'mills' | 'hit' | 'veer' | 'aid' | 'friend' | 'need'; c?: number; city?: number; gold?: number }
+  | { type: 'ambush'; by: number; on: number; n: number }
   | { type: 'kessel'; how: 'in' | 'foe' | 'out' | 'caught' | 'hold' | 'air' | 'flag' | 'free' | 'soup' | 'soupNo' | 'song' | 'gap'; c: number; n: number }
   | { type: 'meteor'; how: 'fall' | 'meet' | 'won' | 'lost' | 'gone'; c?: number }
   | { type: 'pirate'; how: 'come' | 'raid' | 'share' | 'trap' | 'miss' | 'guard' | 'found' | 'won' | 'gone'; c?: number; gold?: number }

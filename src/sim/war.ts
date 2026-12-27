@@ -29,7 +29,7 @@ import { stormHit, stormSpeed } from './storm';
 import { frostCover, frostHit, frostSpeed } from './frost';
 import { wallCover, walled, wallEnter, wallSlow } from './wall';
 import { fortAt, onCityTaken } from './cities';
-import { isCut, routMorale } from './front';
+import { hidden, spring, isCut, routMorale } from './front';
 import { loreBonus, noteBreach, noteFallen, noteVictory } from './legend';
 import { bump } from './counters';
 import { noteBattle, noteLoss } from './aftermath';
@@ -314,6 +314,7 @@ export function battleStep(s: GameState): void {
     }
     if (foes.length === 0) continue;
     a.battle = true;
+    if (hidden(a)) spring(s, a, foes);
     const c = s.countries[a.owner];
     const defending = isCore(s, a.cell, a.owner) ? DEFENDER_BONUS : 1;
     const landing = s.terrain[a.cell] === 0 && !isFleet(a) && !landed(s, a) ? LANDING_PENALTY : 1;
