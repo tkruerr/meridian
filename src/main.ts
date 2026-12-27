@@ -576,6 +576,8 @@ function closeHelp() {
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
 // „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
 const NEWS_ID = '2026-12-27zzzzzzzzzzzzzzzzzzzzzzzzzzzzzz';
+// Wer zum ersten Mal hier ist, kennt nichts Altes: Ihm ist „Neu im Spiel“ nicht neu, auch nicht nach der ersten Partie
+try { if (localStorage.getItem('meridian.news') === null && localStorage.getItem('meridian.intro') !== '1') localStorage.setItem('meridian.news', NEWS_ID); } catch { /* egal */ }
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
 let resultOpen = false;
