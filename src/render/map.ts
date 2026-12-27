@@ -566,7 +566,7 @@ export class MapView {
     this.drawScars(s);
     this.drawRiverNames();
     if (near) { this.drawSeaLife(); this.drawAir(s); }
-    if (far) { this.drawPeaks(); this.drawWeather(s); }
+    if (far) { this.drawPeaks(s); this.drawWeather(s); }
     this.drawRoads(s);
     this.drawFront(s);
     this.drawCities(s);
@@ -849,7 +849,20 @@ export class MapView {
     this.fauna.move(this.calm.matches ? 9 : now / 1000);
   }
 
-  private drawPeaks(): void {
+  private peakSide = new Map<number, { key: string; side: number }>();
+  /** Wo der Name eines Gipfels am wenigsten verdeckt: 0 rechts, 1 links, 2 darüber. Städte und Ländernamen zählen; für Zoomstufe und Woche gemerkt. */
+  private peakRoom(s: GameState, i: number, x: number, y: number, u: number, w: number, h: number): number {
+    const key = `${this.viewport.scale.x.toFixed(2)}:${this.drawnLabels}:${w.toFixed(1)}`, old = this.peakSide.get(i);
+    if (old?.key === key) return old.side;
+    const k = 1 / this.viewport.scale.x, spots = [[x + 13 * u + w / 2, y - 14 * u], [x - 13 * u - w / 2, y - 14 * u], [x, y - 34 * u]], cost = [0, 0.5, 0.75];
+    const hit = (cx: number, cy: number, cw: number, ch: number, weight: number): void => spots.forEach(([px, py], n) => { if (Math.abs(px - cx) < (w + cw) / 2 && Math.abs(py - cy) < (h + ch) / 2) cost[n] += weight; });
+    for (const c of s.cities ?? []) { const cx = ((c.cell % s.W) + 0.5) * CELL, cy = (Math.floor(c.cell / s.W) + 0.5) * CELL; if (Math.abs(cx - x) < w + 60 * k && Math.abs(cy - y) < 90 * k) hit(cx, cy + 6 * k, 46 * k, 56 * k, 2); } // Bild, Name und Armee darunter
+    for (const tx of this.labelPool) if (tx.visible && tx.renderable) hit(tx.x, tx.y, tx.width, tx.height * 0.7, 1);
+    const side = cost.indexOf(Math.min(...cost));
+    this.peakSide.set(i, { key, side });
+    return side;
+  }
+  private drawPeaks(s: GameState): void {
     const g = this.peakG, names = this.peakNames, scale = this.viewport.scale.x, on = !this.low && scale >= PEAK_ZOOM && (this.mode === 'political' || this.mode === 'terrain');
     g.clear();
     g.visible = names.visible = on;
@@ -863,7 +876,8 @@ export class MapView {
       if (!seen) return;
       const word = lang === 'en' ? en : de;
       if (tx.text !== word) tx.text = word;
-      tx.scale.set(0.5 / scale); tx.position.set(x + 13 * u, y - 14 * u); // rechts vom Gipfel, unten stehen oft Städte
+      tx.scale.set(0.5 / scale);
+      if (tx.visible) { const side = this.peakRoom(s, i, x, y, u, tx.width, tx.height); tx.anchor.x = side === 2 ? 0.5 : side; tx.position.set(side === 2 ? x : x + (side ? -13 : 13) * u, y - (side === 2 ? 34 : 14) * u); }
       drawPeak(g, x, y, u, fire, t);
     });
   }
