@@ -12,7 +12,7 @@ import { arc, cow, folk, gull, hop, lawn, out, poly, smoke, wall } from './inter
 import { party, print, rita, sky } from './newsroom';
 import { chest } from './overlord';
 import { lang } from './i18n';
-import { wide } from './scent';
+import { wide, wallSpot } from './scent';
 import { DEMAND_ART, GUEST_ART } from './guestart';
 import { GOAL_ART } from './goalart';
 import { LUCK_ART } from './luckart';
@@ -98,7 +98,7 @@ export function drawDeal(c: Ctx, s: DealShot, t: number, T: Tools): void {
   const pic = (id: string): void => (DEAL_ART[id] ?? FRONT_ART[id] ?? STAGE_ART[id] ?? WORLD_ART[id] ?? STATE_ART[id] ?? LUCK_ART[id] ?? WORK_ART[id] ?? GOAL_ART[id] ?? VOTE_ART[id] ?? FAR_ART[id] ?? CALL_ART[id] ?? GUEST_ART[id] ?? DEMAND_ART[id] ?? SPEECH_ART[id] ?? SAGA_ART[id] ?? NIGHT_ART[id] ?? PET_ART[id] ?? SLIP_ART[id] ?? DEAL_ART['ferry:ask'])(c, t, s, T);
   c.save(); c.lineCap = c.lineJoin = 'round';
   if (s.what === 'cards') {
-    box(c, '#5c4c6c', -60, -60, 1120, 720, 0); for (let i = 0; i < 150; i++) oval(c, i % 2 ? '#645474' : '#544464', ((i * 197) % 1100) - 40, ((i * 113) % 640) - 40, 5 + (i % 3) * 2, 4); pinned(c, t, s.ids!.length, (i) => pic(s.ids![i]), (w) => { oval(c, '#e8505c', w / 2, 4, 8, 8); oval(c, '#ff9aa4', w / 2 - 2, 2, 2.6, 2.6); });
+    box(c, '#5c4c6c', -60, -60, 1120, 720, 0); for (let i = 0; i < 150; i++) oval(c, i % 2 ? '#645474' : '#544464', ((i * 197) % 1100) - 40, ((i * 113) % 640) - 40, 5 + (i % 3) * 2, 4); pinned(c, t, s.ids!.length, (i) => pic(s.ids![i]), (w) => { oval(c, '#e8505c', w / 2, 4, 8, 8); oval(c, '#ff9aa4', w / 2 - 2, 2, 2.6, 2.6); }, wallSpot);
     if (wide() && s.ids!.length < 4) { boss(c, 90, 372, 2.4, 0.4 + 0.06 * Math.sin(t * 3)); if (s.foe) envoy(c, 912, 372, 2.4, 0.4 + 0.06 * Math.sin(t * 3 + 1)); }
   } else zoom(c, -8, () => pic(s.id));
   c.restore();

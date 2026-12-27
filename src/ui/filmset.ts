@@ -73,7 +73,7 @@ import { drawTick, type TickShot } from './ticktock';
 import { drawSalon, type SalonShot } from './salon';
 import { drawVisitor, type VisitorShot } from './visitor';
 import { drawEpoch, type EpochShot } from './epoch';
-import { drawClimb, type ClimbShot } from './climb';
+import { drawClimb, pinned, type ClimbShot } from './climb';
 import { drawOverlord, type OverlordShot } from './overlord';
 import { drawCheek, type CheekShot } from './cheek';
 import { drawNewsroom, type NewsroomShot } from './newsroom';
@@ -81,7 +81,7 @@ import { drawIntern, type InternShot } from './intern';
 import { drawBluff, type BluffShot } from './bluff';
 import { drawHaggle, type HaggleShot } from './haggle';
 import { drawTrip, type TripShot } from './trip';
-import { drawScent, type ScentShot } from './scent';
+import { drawScent, sceneSpot, type ScentShot } from './scent';
 import { type CourtShot, drawCourt } from './court';
 import { drawSale, type SaleShot } from './sale';
 import { drawParcel, type ParcelShot } from './parcel';
@@ -140,7 +140,7 @@ import { drawLanes, type LaneShot } from './lanes';
 import { drawCount, type CountShot } from './countdown';
 import { drawSneak, type SneakShot } from './sneak';
 import { drawBust } from './portrait';
-import { dress, plain } from './tone';
+import { anew, dress, plain } from './tone';
 
 export const FW = 1000, FH = 560;
 const INK = '#0b1220', GOLD = '#e6b93f', IVORY = '#f4efe3';
@@ -296,7 +296,8 @@ export type Shot =
   | ({ k: 'safe' } & SafeShot)
   | ({ k: 'lanes'; own: Land } & LaneShot)
   | ({ k: 'sneak' } & SneakShot)
-  | { k: 'council'; yes: number; labels: readonly [string, string] };
+  | { k: 'council'; yes: number; labels: readonly [string, string] }
+  | { k: 'wall'; of: readonly Shot[] }; // je Antwort die fertige Kulisse als kleines Bild (sceneWall in films.ts)
 /** t: Sekunden seit dem Schnitt, b: seit dem letzten Text in derselben Kulisse. */
 export interface Take { t: number; b: number; talk: boolean; w: number; h: number; k: number; still: boolean }
 
@@ -420,7 +421,20 @@ export class FilmSet {
     // Bild füllen und ganz langsam heranfahren
     const [z] = view(w, h, t), res = Math.min(2, Math.max(w / FW, h / FH) * k * 1.05);
     c.save(); c.translate(w / 2, h / 2 - (FH * z - h) * -0.06); c.scale(z, z); c.translate(-FW / 2, -FH / 2); c.lineCap = 'round';
-    const go = (): void => { switch (s.k) {
+    const go = (): void => this.stage(c, s, f, t, res);
+    if (OWN_STYLE.has(s.k)) go(); else dress(c, s.k, go);
+    c.restore();
+  }
+
+  /** Bilderwand aus fertigen Kulissen: jede hängt verkleinert in ihrem Rahmen */
+  private wall(c: Ctx, of: readonly Shot[], f: Take, t: number, res: number): void {
+    c.fillStyle = '#4c6470'; c.fillRect(-60, -60, 1120, 820); c.fillStyle = '#556e7a'; for (let i = 0; i < 12; i++) c.fillRect(-60 + i * 100, -60, 50, 820);
+    pinned(c, t, of.length, (i) => { c.translate(141, 124); c.scale(0.34, 0.34); c.translate(-500, -390); anew(c, of[i].k); const go = (): void => this.stage(c, of[i], { ...f, b: 4 + t }, t + 3, res); if (OWN_STYLE.has(of[i].k)) plain(c, go); else go(); }, (w) => { c.fillStyle = '#ffd45e'; c.beginPath(); c.arc(w / 2, 4, 8, 0, 7); c.fill(); }, sceneSpot);
+  }
+
+  private stage(c: Ctx, s: Shot, f: Take, t: number, res: number): void {
+    switch (s.k) {
+      case 'wall': this.wall(c, s.of, f, t, res); break;
       case 'globe': this.globe(c, s, t, res); break;
       case 'arrival': this.arrival(c, s, t, res); break;
       case 'table': this.table(c, s, t, res, f.talk); break;
@@ -567,9 +581,7 @@ export class FilmSet {
       case 'lead': drawLead(c, s.id, t); break;
       case 'crisis': this.crisis(c, s, t, res); break;
       case 'cell': this.cell(c, s, t, f.still ? 3 : f.b, res, f.talk); break;
-    } };
-    if (OWN_STYLE.has(s.k)) go(); else dress(c, s.k, go);
-    c.restore();
+    }
   }
 
   private globe(c: Ctx, s: Extract<Shot, { k: 'globe' }>, t: number, res: number): void {
