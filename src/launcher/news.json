@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-schere-und-band",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Schnipp! Dein Land feiert, was du baust",
+      "en": "Snip! Your country celebrates what you build"
+    },
+    "text": {
+      "de": "Eine neue Fabrik, eine Universität, ein Hafen: Jetzt wird das Band durchgeschnitten, und danach siehst du, was entstanden ist. Auch Großprojekte, Handelsabkommen und Beförderungen haben eigene Bilder. Achtung, die Möwen stehlen Eis.",
+      "en": "A new factory, a university, a port: now the ribbon is cut and you see what has been built. Great projects, trade deals and promotions have pictures of their own too. Careful, the gulls steal ice cream."
+    }
+  },
+  {
     "id": "2026-12-27-premiere",
     "date": "2026-12-27",
     "image": "moon",

@@ -16,6 +16,8 @@ export function keepReel(s: GameState, e: GameEvent, f: Film): Film {
   s.reels = [...(s.reels ?? []), one].slice(-REELS_MAX);
   return { ...f, next: () => { const b = f.next(); if (b?.title) one.title ??= b.title; return b; } };
 }
+/** Fabriken und Lieferungen gibt es oft: Gleiches soll nicht zweimal kurz hintereinander laufen. */
+export const stale = (s: GameState, e: GameEvent): boolean => (s.reels ?? []).some(({ e: x }) => (e.type === 'cityBuilt' && x.type === 'cityBuilt' && x.b === e.b) || (e.type === 'trade' && x.type === 'trade' && x.r === e.r) || (e.type === 'promoted' && x.type === 'promoted'));
 /** Film von damals, null: Er lässt sich nicht mehr erzählen. */
 export function rerun(o: Studio, i: number, fdate: (day?: number) => string): Film | null {
   const x = o.s().reels?.[i];
