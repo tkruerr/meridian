@@ -26,6 +26,13 @@ export function tone(v: string): string {
   let c = rgb(h, s, l); c = l < 0.42 ? mix(c, NAVY, 0.34 * (1 - l / 0.42) + 0.08) : mix(c, AMBER, 0.14);
   const a = q[3], out = a < 1 ? `rgba(${c.map(Math.round).join()},${a})` : `rgb(${c.map(Math.round).join()})`; if (seen.size > 6000) seen.clear(); seen.set(v, out); return out;
 }
+const letters = new Map<string, string>();
+/** Schrift wie überall im Spiel: Überschriften in Marcellus, alles Übrige in Barlow. Geladen sind nur diese Schnitte, dicker als 600 gibt es nicht. */
+export function lettering(v: string): string {
+  const had = letters.get(v); if (had) return had; const m = v.match(/^\D*(?:\d{3}\s+)?([\d.]+)px\s*(.*)$/); if (!m) return v;
+  const head = /Marcellus|Georgia|Bitter/.test(m[2]), out = head ? `400 ${+m[1]}px Marcellus, "Barlow Semi Condensed", Georgia, serif` : `600 ${Math.round(+m[1] * 10.8) / 10}px "Barlow Semi Condensed", sans-serif`;
+  if (letters.size > 2000) letters.clear(); letters.set(v, out); return out;
+}
 /** Heller Himmel am Tag: blau oder orange, jedenfalls nicht dunkel */
 export const day = (v: string): boolean => { const q = parse(v); if (!q) return false; const [h, s, l] = hsl(q[0], q[1], q[2]); return l > 0.42 && s > 0.25 && h > 180 && h < 235; };
 /** Hier ist die große Fläche Wasser oder eine Landkarte, kein Himmel */
@@ -52,11 +59,13 @@ function light(): HTMLCanvasElement {
 function sew(c: Ctx): Dress {
   const d: Dress = { on: false, sky: false, kind: '', base: 1, raw: '', lone: null, parts: 0, fine: 16, round: false, x0: 0, y0: 0, x1: 0, y1: 0 }, P = CanvasRenderingContext2D.prototype; worn.set(c, d);
   for (const k of ['fillStyle', 'strokeStyle'] as const) { const q = Object.getOwnPropertyDescriptor(P, k)!; Object.defineProperty(c, k, { configurable: true, get: () => q.get!.call(c), set: (v: string | CanvasGradient) => { if (k === 'fillStyle') d.raw = typeof v === 'string' ? v : firsts.get(v) ?? ''; q.set!.call(c, d.on && typeof v === 'string' ? tone(v) : v); } }); }
+  const font = Object.getOwnPropertyDescriptor(P, 'font')!; Object.defineProperty(c, 'font', { configurable: true, get: () => font.get!.call(c), set: (v: string) => font.set!.call(c, d.on ? lettering(v) : v) });
   for (const k of ['createLinearGradient', 'createRadialGradient'] as const) (c as unknown as Record<string, unknown>)[k] = (...a: number[]): CanvasGradient => {
     const g = (P[k] as (...x: number[]) => CanvasGradient).apply(c, a); if (d.on) { const add = g.addColorStop.bind(g); g.addColorStop = (at: number, v: string): void => { if (!firsts.has(g)) firsts.set(g, v); add(at, tone(v)); }; } return g;
   };
   const paint = Object.getOwnPropertyDescriptor(P, 'fillStyle')!.set!, veil = (v: string | CanvasGradient, f: () => void): void => { const was = c.fillStyle; paint.call(c, v); f(); paint.call(c, was); };
   c.fillRect = (x: number, y: number, w: number, h: number): void => {
+    if (d.on && d.sky && w === h && w >= 170 && w <= 320 && y + h / 2 <= 110 && c.getTransform().a === d.base) { const q = parse(d.raw); if (q) { const [e, , l] = hsl(q[0], q[1], q[2]); if (e > 35 && e < 62 && l > 0.68) return; } } // der Schein der alten Sonne
     if (!d.on || w < 900 || h <= 120 || y > 0 || (h >= 480 && WATER.has(d.kind))) { P.fillRect.call(c, x, y, w, h); return; }
     if (d.sky) { if (!day(d.raw)) P.fillRect.call(c, x, y, w, h); return; }
     if (GLOW.has(d.kind) || (h < 480 && day(d.raw))) { const e = Math.min(h, 440); d.sky = true; if (h > e) { paint.call(c, '#c08560'); P.fillRect.call(c, x, y, w, h); } c.drawImage(evening(), x, y, w, e); return; }
