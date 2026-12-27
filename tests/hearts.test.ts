@@ -1,9 +1,17 @@
 // Herzen gewinnen: werben, Protest, Abstimmung, friedlicher Zuwachs; alles übersteht das Speichern.
 import fs from 'node:fs';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, HEARTS_ASK, HEARTS_PROTEST, HEARTS_VOTE, heartsBlock, heartsChoices, heartsLand, heartsNear, heartsPace, loadGame, relation, saveGame } from '../src/sim';
+import { applyCommand, createGame, HEARTS_ASK, HEARTS_FROM, HEARTS_PROTEST, HEARTS_VOTE, heartsBlock, heartsChoices, heartsLand, heartsNear, heartsPace, loadGame, relation, saveGame } from '../src/sim';
 import { heartsStep } from '../src/sim/hearts';
+import { heartsHtml } from '../src/ui/hearts';
+import { initI18n } from '../src/ui/i18n';
+import type { WinCtx } from '../src/ui/windows';
+
+vi.mock('../src/ui/flags', () => ({ flagHtml: () => '' })); // Flaggen, Porträts und Bilder brauchen einen Browser
+vi.mock('../src/ui/portrait', async (o) => ({ ...(await o<object>()), portraitHtml: () => '' }));
+vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
+vi.mock('../src/ui/art', async (o) => ({ ...(await o<object>()), wideArt: () => '' }));
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 function start() {
@@ -75,4 +83,11 @@ it('Inselländer werben um nahe Hafenstädte', () => {
   run(s, () => !!s.hearts?.ask);
   expect(applyCommand(s, p, { t: 'hearts', act: 'join' })).toBe(true);
   expect(s.owner[s.cities![city].cell]).toBe(p);
+});
+
+it('Das Fenster nennt den wahren Grund: am Anfang den ersten möglichen Tag, nicht „kein Nachbarland“', () => {
+  initI18n();
+  const { s } = start(), c = { s, sel: -1, esc: String, icon: () => '', fmt: String, name: (x: number) => s.countries[x].name, lang: 'de', fdate: (d: number) => `Tag ${d}` } as unknown as WinCtx;
+  s.day = 1; expect(heartsHtml(c)).toContain(`Ab Tag ${HEARTS_FROM} `); expect(heartsHtml(c)).not.toContain('kein Nachbarland');
+  s.day = 200; s.heartsNext = 320; expect(heartsHtml(c)).toContain('Ab Tag 320 ');
 });
