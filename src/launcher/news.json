@@ -2106,6 +2106,19 @@
     }
   },
   {
+    "id": "2026-12-27-ideenkarten",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Emils Ideenkiste: Karten für den Frieden",
+      "en": "A box of ideas: cards for peacetime"
+    },
+    "text": {
+      "de": "Im Frieden hast du jetzt immer etwas auf der Hand! Eis für alle, Kran-Ballett oder ein Riesen-Sparschwein: Spiel deine Ideenkarten aus, wann du willst. Es gibt drei Farben. Wer gleiche Farben hintereinander legt, baut eine Serie auf, und jede Karte wirkt stärker. Neue Karten gibt es fürs Bauen, Forschen und gehaltene Versprechen.",
+      "en": "In peacetime you now always have something in your hand! Ice cream for all, crane ballet or a giant piggy bank: play your idea cards whenever you like. There are three colours. Play the same colour in a row to build a streak, and every card gets stronger. New cards come from building, research and kept promises."
+    }
+  },
+  {
     "id": "2026-12-27-drachenduell",
     "date": "2026-12-27",
     "image": "parade",

@@ -30,6 +30,7 @@ import { voyageStep } from './voyage';
 import { thiefStep } from './thief';
 import { gazetteNews, gazetteStep } from './gazette';
 import { tricksNews, tricksStep } from './tricks';
+import { ideasNews, ideasStep } from './ideas';
 import { judgeStep } from './judge';
 import { baronStep } from './baron';
 import { clockStep } from './clock';
@@ -270,7 +271,7 @@ export function* tickParts(s: GameState): Generator<void, void> {
   s.truces = s.truces.filter((t) => t.until > s.day);
   yield* aiParts(s);
   autoStep(s); yield;
-  if (s.cities) { fleetStep(s); paceStep(s); deputyStep(s); postStep(s); gazetteNews(s); tricksNews(s); clockStep(s); tinkerStep(s); }
+  if (s.cities) { fleetStep(s); paceStep(s); deputyStep(s); postStep(s); gazetteNews(s); tricksNews(s); ideasNews(s); clockStep(s); tinkerStep(s); }
 }
 
 /** Alles, was Städte, Rohstoffe und Forschung braucht (nur in Welten mit Kartenzusätzen). */
@@ -282,7 +283,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   if (s.day % 10 === 5) tradeStep(s); yield;
   loanStep(s); yield;
   showdownStep(s); yield;
-  feudStep(s); giantStep(s); cabalStep(s); fallStep(s); yokeStep(s); warbondStep(s); liegeStep(s); ladderStep(s); worldgamesStep(s); finiStep(s); voyageStep(s); thiefStep(s); gazetteStep(s); tricksStep(s); judgeStep(s); baronStep(s); brokerStep(s); alienStep(s); houseStep(s); dragonStep(s); joustStep(s); yield;
+  feudStep(s); giantStep(s); cabalStep(s); fallStep(s); yokeStep(s); warbondStep(s); liegeStep(s); ladderStep(s); worldgamesStep(s); finiStep(s); voyageStep(s); thiefStep(s); gazetteStep(s); tricksStep(s); ideasStep(s); judgeStep(s); baronStep(s); brokerStep(s); alienStep(s); houseStep(s); dragonStep(s); joustStep(s); yield;
   proxyStep(s); yield;
   heartsStep(s); yield;
   courtStep(s); yield;

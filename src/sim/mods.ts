@@ -14,6 +14,7 @@ import { mandateFx } from './election';
 import { firmFx } from './firm';
 import { finiFx } from './fini';
 import { trickFx } from './tricks';
+import { ideaFx } from './ideas';
 import { judgeFx, judgeRank } from './judge';
 import { baronFx } from './baron';
 import { tinkerFx } from './tinker';
@@ -150,6 +151,7 @@ export function refreshMods(s: GameState): void {
   if (s.space?.won.length && s.countries[s.player]?.alive) for (const fx of spaceFx(s)) add(list[s.player], fx);
   if (thiefHired(s) && s.countries[s.player]?.alive) add(list[s.player], thiefFx(s));
   if (gazetteRank(s) && s.countries[s.player]?.alive) add(list[s.player], gazetteFx(s));
+  if (s.ideas?.fx && s.countries[s.player]?.alive) for (const fx of ideaFx(s)) add(list[s.player], fx);
   if (s.tricks?.fx && s.countries[s.player]?.alive) for (const fx of trickFx(s)) add(list[s.player], fx);
   const bluff = s.player >= 0 && s.countries[s.player].alive ? baronFx(s) : null;
   if (bluff) add(list[s.player], bluff);
