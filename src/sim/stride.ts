@@ -1,6 +1,7 @@
 // Ein Schritt näher ans Ziel (nur Spieler): Für das Reichsziel und für laufende Aufträge der nächste sinnvolle Handgriff,
 // als fertiger Befehl. Fehlt nur das Gold, steht dabei, wie lange es noch dauert. Ohne Zufall, ändert nichts am Spielstand.
 
+import { dayNet } from './flows';
 import { canImproveRelations, canRecruitKind, improveCost, recruitCost, type Command } from './actions';
 import { bestPact, bestTarget } from './advice';
 import { power } from './ai-diplomacy';
@@ -26,7 +27,7 @@ export const STRIDE_AREA: Partial<Record<StrideAct, DeputyArea>> = { build: 'eco
 export const LEAGUE_REL = 40, STRIDE_WAIT = 400;
 
 function make(s: GameState, act: StrideAct, cmds: Command[], cost = 0, more: Partial<Stride> = {}): Stride | null {
-  const p = s.player, miss = cost - s.countries[p].treasury, net = s.stats[p].income - s.stats[p].upkeep;
+  const p = s.player, miss = cost - s.countries[p].treasury, net = dayNet(s, p);
   const days = miss <= 0 ? 0 : net > 0 ? Math.ceil(miss / net) : Infinity;
   return days > STRIDE_WAIT ? null : { act, cmds, cost, days, ...more }; // was in weiter Ferne liegt, hilft jetzt nicht
 }

@@ -7,7 +7,7 @@ import { debtsOf, lend, loanBlock, loanRate, loanSum } from './loan';
 import { addStab } from './realm';
 import { REST_UPKEEP, resting, restBlock, setRest } from './rest';
 import { enemiesOf, updateStats } from './state';
-import { REPAR_SHARE } from './treaty';
+import { dayNet } from './flows';
 import { takeWarbond, warbondTakeBlock } from './warbond';
 import type { Army, DryAct, GameState } from './types';
 import { UNITS } from './units';
@@ -16,8 +16,8 @@ export const DRY_START = 60, DRY_LEFT = 20, DRY_DAYS = 30, DRY_REST = 200, DRY_S
 export const DRY_HOME_STAB = 3, DRY_TAX = 40, DRY_TAX_STAB = -8;
 export const DRY_ACTS: readonly DryAct[] = ['rest', 'home', 'bond', 'loan', 'tax', 'wait'];
 
-/** Was am Tag übrig bleibt, Reparationen eingerechnet. */
-export const dryNet = (s: GameState): number => { const x = s.stats[s.player]; return x.income * (1 - REPAR_SHARE * (s.treaties ?? []).filter((t) => t.kind === 'repar' && t.on === s.player).length) - x.upkeep; };
+/** Was am Tag übrig bleibt, mit Tribut, Reparationen und Schutzgeld. */
+export const dryNet = (s: GameState): number => dayNet(s, s.player);
 /** So viele Tage reicht das Gold noch; unendlich, wenn mehr hereinkommt als hinausgeht. */
 export function dryLeft(s: GameState): number {
   const k = s.countries[s.player], v = dryNet(s);

@@ -3,6 +3,7 @@
 // Alltag: bauen, handeln, forschen, beruhigen, aufstellen,
 // Freunde suchen. Kriegserklärungen und Forderungen der Kräfte bleiben beim Spieler.
 
+import { handsFeast, handsOpen } from './hands';
 import { courtCost, courtOpen } from './courted';
 import { bestLab, labOpen } from './lab';
 import { DEFAULT_PARAMS } from './ai-params';
@@ -175,6 +176,8 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     const a = promotion(s), l = loreDue(s), c = captiveOpen(s), trick = trickAdvice(s);
     const bluff = baronOpen(s) ? baronAdvice(s) : null;
     if (bluff) yield ['baron', [[bluff[0], { t: 'baron', act: bluff[0], at: bluff[1] }]]];
+    if (handsOpen(s)) yield ['hands', [['later', { t: 'hands', act: 'later' }]]];
+    if (s.hands?.wish === 'feast' && s.countries[s.player].treasury > handsFeast(s) * 2) yield ['hands', [['feast', { t: 'hands', act: 'feast' }]]];
     if (trick) yield ['trick', [['done', { t: 'trick', id: trick }]]];
     if (a) yield ['promote', talentChoices(a).slice(0, 1).map((pick): Pick => ['done', { t: 'promote', id: a.id, pick }])];
     if (l) yield ['lore', loreChoices(l).slice(0, 1).map((pick): Pick => ['done', { t: 'lore', id: l.id, pick }])];

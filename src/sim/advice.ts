@@ -1,5 +1,6 @@
 // Konkrete Vorschläge für „Lage“: welcher Ausbau in welcher Stadt, welches Abkommen mit wem.
 
+import { dayNet } from './flows';
 import { farArmies } from './garrison';
 import { canDeclareWar, investCost, type Command } from './actions';
 import { defensePower, power, resistance } from './ai-diplomacy';
@@ -29,7 +30,7 @@ export interface Growth { id: 'invest' | 'project' | 'build'; what: string; cost
 /** Was bringt der Wirtschaft je Goldstück am meisten? Vergleicht „Wirtschaft ausbauen“, Großprojekte und Bauten in den Städten. days: so lange muss
  *  das Land noch sparen (0: sofort bezahlbar). keep: Reserve, die liegen bleibt. Was zu lange dauert, bleibt weg. */
 export function bestGrowth(s: GameState, p: number, keep = 0): Growth | null {
-  const k = s.countries[p], st = s.stats[p], inc = Math.max(0.05, st.income), core = 1 - st.occupied / Math.max(1, st.cells), net = st.income - st.upkeep;
+  const k = s.countries[p], st = s.stats[p], inc = Math.max(0.05, st.income), core = 1 - st.occupied / Math.max(1, st.cells), net = dayNet(s, p);
   if (!s.cities || !k?.alive) return null;
   let best: Growth | null = null, top = 0;
   const offer = (id: Growth['id'], what: string, gain: number, cost: number, cmds: Command[]) => {
