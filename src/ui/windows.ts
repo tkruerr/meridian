@@ -183,10 +183,23 @@ function cityBuildings(c: WinCtx, i: number, wide: boolean): string {
   }).join('');
 }
 
+/** Eigene Kernstädte in fremder Hand, die größten zuerst. */
+export const lostCities = (s: GameState, p: number): number[] =>
+  (s.cities ?? []).map((_, i) => i).filter((i) => { const x = s.cities![i].cell; return s.core[x] === p && s.owner[x] !== p && s.owner[x] < s.countries.length; }).sort((a, b) => s.cities![b].pop - s.cities![a].pop);
+const LOST_SHOW = 6;
+function lostHtml(c: WinCtx): string {
+  const { s, esc } = c, all = lostCities(s, s.player);
+  if (!all.length) return '';
+  return `<h3>${esc(t('cityLost', { n: all.length }))}</h3><ul class="rows lostcities">${all.slice(0, LOST_SHOW).map((i) => {
+    const x = s.cities![i], o = s.owner[x.cell];
+    return `<li>${flag(c, o)}<span class="grow"><b>${esc(x[c.lang])}</b><small${atWar(s, s.player, o) ? ' class="bad"' : ''}>${esc(t(atWar(s, s.player, o) ? 'cityLostWar' : 'cityLostBy', { c: c.name(o) }))}</small></span><button data-a="goCell" data-v="${x.cell}">${c.icon('MapPin')}${esc(t('cityLostGo'))}</button></li>`;
+  }).join('')}</ul>${all.length > LOST_SHOW ? `<p class="hint">${esc(t('cityLostMore', { n: all.length - LOST_SHOW }))}</p>` : ''}`;
+}
+
 function cities(c: WinCtx): Paged {
   const { s, esc, fmt } = c, p = s.player;
   const own = citiesOf(s, p).sort((a, b) => s.cities![b].pop - s.cities![a].pop);
-  if (!own.length) return { top: '', pages: { towns: hint(c, t('cityNone')) + foundHtml(c), hearts: heartsHtml(c) } };
+  if (!own.length) return { top: '', pages: { towns: hint(c, t('cityNone')) + lostHtml(c) + foundHtml(c), hearts: heartsHtml(c) } };
   const jobs = buildJobs(s, p);
   const row = (i: number) => {
     const x = s.cities![i];
@@ -214,7 +227,7 @@ function cities(c: WinCtx): Paged {
   }).join('');
   const towns = `${view}<p>${esc(t('cityCount', { n: own.length, jobs, max: BUILD_SLOTS }))}${(s.stats[p].cityIncome ?? 0) > 0.005 ? ' · ' + esc(t('cityBonus', { v: fmt(s.stats[p].cityIncome!) })) : ''}</p>${works ? `<ul class="works">${works}</ul>` : ''}
     <h3>${esc(t('cityAuto'))}</h3><div class="raise builds">${quick}</div>
-    ${roleSummary(c)}<ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${hint(c, t('cityHint'))}`;
+    ${roleSummary(c)}<ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${lostHtml(c)}${hint(c, t('cityHint'))}`;
   return { top: '', pages: { towns, hearts: heartsHtml(c), found: foundHtml(c) } };
 }
 
