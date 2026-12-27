@@ -2373,7 +2373,7 @@ function act(a: string, v: number) {
       break;
     case 'save': void saveNow(); return;
     case 'import': fileInput.click(); return;
-    case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); view.invalidate(); renderSound(); break;
+    case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); titles.clear(); view.invalidate(); renderSound(); break;
     case 'warPlan': if (warAsk >= 0) { view.selectedCountry = warAsk; warAsk = -1; } win = 'military'; savesOpen = false; rankOpen = false; break;
     case 'upset': win = 'spy'; savesOpen = false; rankOpen = false; break;
     case 'tradeWar': win = 'trade'; savesOpen = false; rankOpen = false; break;
