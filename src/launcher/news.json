@@ -2834,6 +2834,19 @@
     }
   },
   {
+    "id": "2026-12-27-vorfahrt",
+    "date": "2026-12-27",
+    "image": "vote",
+    "title": {
+      "de": "Vorfahrt für große Entscheidungen",
+      "en": "Big decisions go first"
+    },
+    "text": {
+      "de": "Fragen mit Folgen kamen zu selten, weil sich kleine Abenteuer vordrängelten. Jetzt entscheidest du etwa dreimal im Jahr über dein Land. Steht der Feind vor der Tür, warten fünf neue Geschichten auf dich: Großeltern mit Bratpfannen, eine Krone in Holzwolle, eine Stadt mit Schaufeln, die Ernte neben der Front und ein leises Lied im Radio.",
+      "en": "Questions with consequences came up too rarely because small adventures jumped the queue. Now you decide about your country roughly three times a year. When the enemy is at the door, five new stories await you: grandparents with frying pans, a crown in wood wool, a town with shovels, a harvest next to the front and a quiet song on the radio."
+    }
+  },
+  {
     "id": "2026-12-27-truppenzug",
     "date": "2026-12-27",
     "image": "land",

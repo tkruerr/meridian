@@ -6,7 +6,7 @@ import { power } from './ai-diplomacy';
 import { styleOf } from './ai-style';
 import { bump } from './counters';
 import { addRelation, addThreat, alliesOf, linked, relation } from './diplomacy';
-import { quiet } from './pace';
+import { weighty } from './pace';
 import { addStab } from './realm';
 import { atWar, hasTruce, updateStats } from './state';
 import { cancelTrade } from './trade';
@@ -158,7 +158,7 @@ export function squeezeStep(s: GameState): void {
   q.p += push(s, q.foe, q.aim, q.grip);
   if (q.p >= 100) { end(s, 'won'); return; }
   if (t >= SQ_DAYS) { end(s, 'fail'); return; }
-  if (q.ask || !quiet(s)) return;
+  if (q.ask || !weighty(s)) return;
   if (!q.hit && t >= HIT_AT) {
     q.hit = true;
     q.ask = { kind: 'hit', until: s.day + SQ_ASK_DAYS };

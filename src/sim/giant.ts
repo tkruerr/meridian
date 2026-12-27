@@ -9,7 +9,7 @@ import { seaTargets } from './ai-war';
 import { ARMY_SIZE } from './balance';
 import { bump } from './counters';
 import { addRelation, linked, relation, vassalsOf } from './diplomacy';
-import { grim, quiet } from './pace';
+import { grim, weighty } from './pace';
 import { addStab } from './realm';
 import { atWar, enemiesOf, hasTruce, updateStats } from './state';
 import type { GameState, GiantAct } from './types';
@@ -51,7 +51,7 @@ export function giantPool(s: GameState): number[] {
 /** Beginnt ein Bund? Aufgerufen, wenn sich allein kein Widersacher traut (feud.ts). */
 export function startGiant(s: GameState): boolean {
   const p = s.player;
-  if (!s.cities || s.giant || s.plot || s.coal?.foes || s.finale?.path || grim(s) || !quiet(s)) return false;
+  if (!s.cities || s.giant || s.plot || s.coal?.foes || s.finale?.path || grim(s) || !weighty(s)) return false;
   // Nicht mehr, als für den Anfang nötig: Sonst stünde schon am ersten Tag eine Übermacht da
   const foes: number[] = [];
   let sum = 0;

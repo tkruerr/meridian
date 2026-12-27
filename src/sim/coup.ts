@@ -6,7 +6,7 @@ import { addRelation, addThreat, alliesOf } from './diplomacy';
 import { bump } from './counters';
 import { cellDistance } from './grid';
 import type { Fx } from './mods';
-import { asking, jitter, quiet } from './pace';
+import { asking, jitter, weighty } from './pace';
 import { addStab } from './realm';
 import { enemiesOf } from './state';
 import type { CoupAct, CoupNight, FactionId, GameState } from './types';
@@ -103,7 +103,7 @@ export function coupStep(s: GameState): void {
   if (s.day % 10 !== 4 || s.day < COUP_FROM - COUP_GRUDGE || s.junta !== undefined) return;
   const mood = s.factions?.mood.army ?? 50, stab = s.countries[p].stab ?? 60;
   s.grudge = clamp((s.grudge ?? 0) + (mood < COUP_MOOD || stab < 35 ? 10 : -20), 0, COUP_GRUDGE + 100);
-  if (s.grudge < COUP_GRUDGE || s.day < Math.max(COUP_FROM, s.coupNext ?? 0) || enemiesOf(s, p).length || s.countries[p].overlord >= 0 || !quiet(s) || s.dilemma || s.summit || s.showdown || s.speech) return;
+  if (s.grudge < COUP_GRUDGE || s.day < Math.max(COUP_FROM, s.coupNext ?? 0) || enemiesOf(s, p).length || s.countries[p].overlord >= 0 || !weighty(s) || s.dilemma || s.summit || s.showdown || s.speech) return;
   s.coup = { until: s.day + COUP_DAYS, v: Math.round(clamp(COUP_START + (mood - 38) * 0.6, 15, 34)), done: [] };
   s.events.push({ type: 'coup', how: 'start' });
   asking(s);

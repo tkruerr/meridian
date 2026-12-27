@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, dryBlock, dryHome, dryLeft, dryOpen, dryTax, loadGame, saveGame, tick } from '../src/sim';
 import { grim } from '../src/sim/pace';
+import { GRIM_KINDS } from '../src/sim/dilemma';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(rd('modern'), rd('modern-extras'));
 function broke(extra = 14) {
@@ -64,5 +65,6 @@ it('Steht der Feind im Land, kommen keine Friedensgeschichten', () => {
     delete s.need; delete s.dilemma; s.nextDilemma = 0; s.asked = -99; tick(s);
     if (grim(s)) for (const e of s.events) if (e.type === 'dilemma') kinds.add(e.kind);
   }
-  for (const k of kinds) expect(['refugees', 'nightRiots', 'emptyVault', 'fieldPost']).toContain(k);
+  for (const k of kinds) expect(GRIM_KINDS).toContain(k);
+  expect(kinds.size).toBeGreaterThan(3);
 });
