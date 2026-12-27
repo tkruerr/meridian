@@ -1750,6 +1750,7 @@ function armyAt(sx: number, sy: number, ownOnly: boolean, finger = false): numbe
 }
 
 function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' | 'tap') {
+  if (soundOpen) { soundOpen = false; renderSound(); } // wer auf die Karte tippt, ist mit den Einstellungen fertig
   const cell = view.cellAt(s, sx, sy);
   if (aim && started) {
     if (mode === 'move') setAim(''); else if (cell >= 0) fireAt(cell);
@@ -2027,7 +2028,7 @@ function act(a: string, v: number) {
       return;
     }
     case 'update': void applyUpdate(); return;
-    case 'sound': soundOpen = !soundOpen; if (soundOpen) savesOpen = false; renderSound(); break;
+    case 'sound': soundOpen = !soundOpen; if (soundOpen) { win = ''; savesOpen = rankOpen = false; } renderSound(); break;
     case 'saves': savesOpen = !savesOpen; if (savesOpen) { win = ''; rankOpen = soundOpen = false; renderSound(); } saveMsg = ''; pendingDelete = ''; pendingNew = false; pendingResign = false; break;
     case 'newGame':
       // Zweiter Klick bestätigt; vorher wird automatisch gespeichert, damit nichts verloren geht
@@ -2514,6 +2515,7 @@ function followFocus(): void {
 }
 function render() {
   view.invalidateArmies();
+  if (soundOpen && (win || rankOpen || savesOpen || helpOpen)) { soundOpen = false; renderSound(); } // die Einstellungen lägen sonst über dem gerade geöffneten Fenster
   if (inLoop || day.busy) { fullDue = true; return; }
   if (uiHeld) { pending = 'full'; return; }
   fullDue = false; lastFull = lastPanel = performance.now();
