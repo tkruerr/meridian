@@ -14,6 +14,7 @@ import { MOLE_CLUES } from '../src/sim/mole';
 import { headline } from '../src/ui/extra';
 import { DUEL_JABS } from '../src/sim/tvduel';
 import { DUEL_ART } from '../src/ui/duelart';
+import { FATE_ART } from '../src/ui/fateart';
 import { HIGH_ART } from '../src/ui/highart';
 import { HOUR_ART } from '../src/ui/hourart';
 import { TURN_ART } from '../src/ui/turnart';
@@ -372,7 +373,7 @@ it('Schlacht: für jeden Befehl gibt es ein Bild', () => {
 });
 
 it('Große Augenblicke: jedes Bild wird gezeigt, und jedes gezeigte gibt es', () => {
-  const all = { ...HOUR_ART, ...TURN_ART, ...HIGH_ART }, src = fs.readFileSync('src/ui/films.ts', 'utf8') + fs.readFileSync('src/ui/turns.ts', 'utf8'), lines = src.split('\n').filter((l) => l.includes('hour('));
+  const all = { ...HOUR_ART, ...TURN_ART, ...HIGH_ART, ...FATE_ART }, src = fs.readFileSync('src/ui/films.ts', 'utf8') + fs.readFileSync('src/ui/turns.ts', 'utf8'), lines = src.split('\n').filter((l) => l.includes('hour('));
   expect(Object.keys(all).filter((k) => !lines.some((l) => l.includes(`'${k.slice(5)}'`)))).toEqual([]);
   expect([...src.matchAll(/hour\('([a-z]+)'/g)].map((m) => 'hour:' + m[1]).filter((k) => !all[k])).toEqual([]);
 });
