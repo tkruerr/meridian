@@ -1,6 +1,6 @@
 // Herzen gewinnen: Seite im Städtefenster, Karten für Protest und Abstimmung und eine Zeile in der Lage.
 
-import { HEARTS_ASK, HEARTS_BUY_REL, HEARTS_CALM, HEARTS_CALM_REL, HEARTS_DEFY, HEARTS_DEFY_REL, HEARTS_JOIN_REL, HEARTS_JOIN_THREAT, HEARTS_PUSH_GAIN, HEARTS_REST, HEARTS_WAIVE_REL, HEARTS_WAIVE_STAB, HEARTS_TRUCE, heartsActBlock, heartsBlock, heartsChoices, heartsCost, heartsLand, heartsNear, heartsPace, heartsWhy, power, type HeartsAct } from '../sim';
+import { HEARTS_ASK, HEARTS_FROM, HEARTS_BUY_REL, HEARTS_CALM, HEARTS_CALM_REL, HEARTS_DEFY, HEARTS_DEFY_REL, HEARTS_JOIN_REL, HEARTS_JOIN_THREAT, HEARTS_PUSH_GAIN, HEARTS_REST, HEARTS_WAIVE_REL, HEARTS_WAIVE_STAB, HEARTS_TRUCE, heartsActBlock, heartsBlock, heartsChoices, heartsCost, heartsLand, heartsNear, heartsPace, heartsWhy, power, type HeartsAct } from '../sim';
 import { topicHtml, wideArt } from './art';
 import { DEAL_FILM } from './dealart';
 import { t, percent } from './i18n';
@@ -31,7 +31,9 @@ export function heartsHtml(c: WinCtx): string {
   }
   const why = heartsBlock(s, c.sel), near = targetRow(c, fitting(c, false, (y) => heartsBlock(s, y) === '', heartsNear(s)));
   const head = `${why ? `<div class="exhead">${wideArt('woo')}</div>` : ''}<h3>${esc(t('hw'))}</h3><p class="hint">${esc(t('hw_t'))}</p>`;
-  if (why === 'rest') return `${head}<p class="hint">${esc(t('hw_no_rest', { date: c.fdate(s.heartsNext ?? 0) }))}</p>`;
+  // Vor dem ersten Mal und nach jedem Versuch ruht das Werben überall. Das ist der Grund, auch wenn noch kein Land gewählt ist
+  const from = Math.max(HEARTS_FROM, s.heartsNext ?? 0);
+  if (from > s.day) return `${head}<p class="hint">${esc(t(s.heartsNext ? 'hw_no_rest' : 'hw_soon', { date: c.fdate(from) }))}</p>`;
   if (!near && why) return `${head}<p class="hint">${esc(t('hw_nobody'))}</p>`;
   if (why) return `${head}${near}${why === 'none' ? '' : `<p class="hint">${esc(t('hw_no_' + why, { c: c.name(c.sel) }))}</p>`}`;
   const poor = s.countries[p].treasury < heartsCost(s, 'start'), list = heartsChoices(s, c.sel);
