@@ -84,6 +84,7 @@ it('Zufallsbefehle', () => {
           { t: 'bazaar' }, { t: 'bazaarFuss', i: rnd(4) }, { t: 'bazaarBid', act: (['sell', 'swap', 'more', 'no'] as const)[rnd(4)] }, ...(s.bazaar?.arts ?? []).slice(0, 2).map((a) => ({ t: 'bazaarSneak' as const, id: a.id })),
           { t: 'storm', act: (['bags', 'mills', 'wait', 'aid', 'big', 'no'] as const)[rnd(6)] },
           { t: 'nextdoor', act: one('take', 'wing', 'home', 'no') },
+          { t: 'nap', act: one('card', 'gold', 'raid', 'no') },
           { t: 'phoenix', plan: one('sleeves', 'friends', 'home') },
           { t: 'hands', act: one('build', 'gold', 'men', 'later', 'feast') },
           { t: 'last', act: one('shield', 'hills', 'deal') },

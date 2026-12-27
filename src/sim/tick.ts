@@ -83,6 +83,7 @@ import { needStep } from './need';
 import { lastStep } from './last';
 import { handsStep } from './hands';
 import { phoenixStep } from './phoenix';
+import { napStep } from './nap';
 import { nextStep } from './nextdoor';
 import { paceStep } from './pace';
 import { agentStep } from './agent';
@@ -102,7 +103,7 @@ import { ringStep } from './ring';
 import { polarStep } from './polar';
 import { beachStep } from './beach';
 import { roadStep } from './road';
-import { straitStep } from './strait';
+import { gateAt, gateOpen, straitStep } from './strait';
 import { mateStep } from './mate';
 import { schemeStep } from './warplan';
 import { remnantStep } from './remnant';
@@ -304,7 +305,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   fameStep(s); yield;
   cabinetStep(s); yield;
   agentStep(s); yield;
-  needStep(s); lastStep(s); phoenixStep(s); handsStep(s); nextStep(s); yield;
+  needStep(s); lastStep(s); phoenixStep(s); napStep(s); handsStep(s); nextStep(s); yield;
   coalitionStep(s); yield;
   finaleStep(s); yield;
   warAimStep(s); yield;
@@ -409,6 +410,9 @@ export function expelStep(s: GameState): void {
     if (s.terrain[a.cell] === 0) continue;
     const o = s.owner[a.cell];
     if (o === a.owner || o === NONE || atWar(s, a.owner, o) || hasAccess(s, a.owner, o)) continue;
+    // Auf der Durchfahrt durch eine offene Meerenge: Wer dort nur kurz ist und weiterfährt, wird nicht heimgeschickt
+    const gate = a.next >= 0 || a.path.length ? gateAt(s, a.cell) : undefined;
+    if (gate && gateOpen(s, gate, a.owner)) continue;
     teleportHome(s, a);
   }
 }
