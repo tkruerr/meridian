@@ -50,7 +50,7 @@ function set(c: Ctx, s: MovieShot, t: number, on: boolean): void {
 function crew(c: Ctx, t: number, b: number, clap: boolean): void {
   for (const [x, d] of [[232, 1], [768, -1]] as const) { line(c, INK, 6, x, F + 70, x, 130); poly(c, 'rgba(255,240,180,.13)', x, 122, x + 380 * d, F - 10, x + 170 * d, F + 24); box(c, INK, x - 20, 106, 40, 32, 6); oval(c, '#fff6d0', x + 14 * d, 122, 11, 13); }
   c.save(); c.translate(318, F + 52); for (const d of [-20, 0, 20]) line(c, INK, 5, 0, -40, d, 30); box(c, '#2a3040', -32, -76, 58, 38, 6); box(c, '#4a5468', 24, -68, 22, 22, 3); for (const d of [-16, 12]) { oval(c, INK, d, -92, 17, 17); c.save(); c.translate(d, -92); c.rotate(t * 2); line(c, STEEL, 3, -12, 0, 12, 0); line(c, STEEL, 3, 0, -12, 0, 12); c.restore(); } c.restore();
-  if (clap) { const a = -0.5 * (1 - ease(b, 0.5, 0.18)); c.save(); c.translate(684, F - 34); box(c, INK, 0, 0, 104, 66, 4); word(c, say('mov_t'), 52, 36, 17, '#fff'); c.translate(0, -2); c.rotate(a); box(c, IVORY, 0, -15, 104, 15, 2); for (let i = 0; i < 4; i++) poly(c, INK, 6 + i * 26, 0, 16 + i * 26, -15, 28 + i * 26, -15, 18 + i * 26, 0); c.restore(); }
+  if (clap) { const a = -0.5 * (1 - ease(b, 0.5, 0.68)); c.save(); c.translate(684, F - 34); box(c, INK, 0, 0, 104, 66, 4); word(c, say('mov_t'), 52, 36, 17, '#fff'); c.translate(0, -2); c.rotate(a); box(c, IVORY, 0, -15, 104, 15, 2); for (let i = 0; i < 4; i++) poly(c, INK, 6 + i * 26, 0, 16 + i * 26, -15, 28 + i * 26, -15, 18 + i * 26, 0); c.restore(); }
 }
 export function drawMovie(c: Ctx, s: MovieShot, t: number, b: number, flag: FlagFn): void {
   c.save(); c.lineCap = c.lineJoin = 'round';
