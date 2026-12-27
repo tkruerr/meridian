@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-passkontrolle",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Passkontrolle: Wer schmuggelt hier Gänse?",
+      "en": "Passport control: who is smuggling geese?"
+    },
+    "text": {
+      "de": "Sechs Reisende stehen am Schalter. Vergleiche Pass und Person: Haare, Brille, Bart, Koffer und Stempel. Wer schummelt, hat eine Gans unter dem Mantel.",
+      "en": "Six travellers are waiting at the counter. Compare passport and person: hair, glasses, beard, suitcases and stamp. Whoever cheats has a goose under their coat."
+    }
+  },
+  {
+    "id": "2026-12-27-wettangeln",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Wettangeln: Warte auf den großen Hecht!",
+      "en": "Fishing contest: wait for the big pike!"
+    },
+    "text": {
+      "de": "Am Waldsee zuckt der Schwimmer. Knabbert der Fisch nur, oder beißt er wirklich an? Zieh erst, wenn der Schwimmer ganz untertaucht, und füll deinen Eimer.",
+      "en": "The float twitches on the forest lake. Is the fish only nibbling, or has it really bitten? Pull once the float goes right under, and fill your bucket."
+    }
+  },
+  {
     "id": "2026-12-27-tauziehen",
     "date": "2026-12-27",
     "image": "city",

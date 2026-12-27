@@ -151,6 +151,10 @@ import { PARCEL_N, PARCEL_STAB, parcelOff, parcelOpen, parcelSum } from '../sim/
 import type { ParcelShot } from './parcel';
 import { TUG_PULLS, TUG_STAB, tugAt, tugBreath, tugOpen } from '../sim/tug';
 import { tugMeter, type TugShot } from './tug';
+import { ANGLING_N, ANGLING_STAB, ANGLING_TOP, anglingOpen, anglingPlan, anglingSum } from '../sim/angling';
+import type { AnglingShot } from './angling';
+import { PASSES_N, PASSES_STAB, passesCase, passesOpen, passesSum } from '../sim/passes';
+import type { PassesShot } from './passes';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1891,6 +1895,46 @@ export const tugFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'tug'
   const n = x.done; if (!n) return;
   yield { shot: shot('end', { n }), chap: place, title: t('tgw_e' + n), text: t(`tgw_e${n}_s`, { a: TUG_STAB[n], c }), sound: n > 1 ? 'triumph' : 'cheer' };
 })()), true);
+
+// ---------- Wettangeln ----------
+export const anglingFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.angling; if (!x || !anglingOpen(s)) return;
+  const place = t('agl_place', { date: o.date() }), on = () => s.angling === x && anglingOpen(s), shot = (what: AnglingShot['what'], more: Partial<AnglingShot> = {}): Shot => ({ k: 'angling', what, seed: x.seed, round: 0, ...more });
+  if (!x.got.length) {
+    let go = false;
+    yield { shot: shot('scene'), chap: place, title: t('agl_t'), text: t('agl_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('agl_go'), sub: t('agl_go_s', { a: ANGLING_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('agl_no'), go: () => o.run({ t: 'angling', ms: null }) }] };
+    if (!go || !on()) return;
+  }
+  const meter = (n: number, delta?: number): Beat['meter'] => ({ label: t('agl_pail'), v: Math.min(100, (n / ANGLING_TOP) * 100), text: t('agl_sum', { n, m: ANGLING_TOP }), delta });
+  while (on()) {
+    const round = x.got.length, last = round === ANGLING_N - 1, was = anglingSum(x.got), clock = { v: 0 }, chap = t('agl_pts', { n: round + 1, m: ANGLING_N }), caught = [...x.got]; let ms = -1;
+    yield { shot: shot('aim', { round, clock, caught }), chap, tap: true, grip: true, text: t(last ? 'agl_big' : round ? 'agl_again' : 'agl_ask'), meter: meter(was), hint: round ? undefined : { face: castHtml('otto'), text: t('agl_tip') }, picks: [{ icon: 'Hand', cls: 'say', label: t('agl_now'), sub: t('cdn_now_s'), go: () => { ms = clock.v; o.run({ t: 'angling', ms }); } }] };
+    if (ms < 0) return; const hit = x.got[round], p = anglingPlan(x.seed, round), early = !hit && ms % p.lap < p.bite, sum = anglingSum(x.got);
+    yield { shot: shot('pull', { round, hit, early, caught }), chap, grip: true, text: t(hit ? (last ? 'agl_pike' : 'agl_h' + hit) : early ? 'agl_early' : 'agl_late'), meter: meter(sum, sum - was), sound: hit > 1 ? 'ring' : hit ? 'move' : 'boo', ms: 1700, hold: true };
+  }
+  const n = x.done; if (!n) return;
+  yield { shot: shot('end', { n, caught: [...x.got] }), chap: place, title: t('agl_e' + n), text: t(`agl_e${n}_s`, { a: ANGLING_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Passkontrolle ----------
+export const passesFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.passes; if (!x || !passesOpen(s)) return;
+  const place = t('pas_place', { date: o.date() }), on = () => s.passes === x && passesOpen(s), shot = (what: PassesShot['what'], more: Partial<PassesShot> = {}): Shot => ({ k: 'passes', what, seed: x.seed, round: 0, ...more });
+  if (!x.got.length) {
+    let go = false;
+    yield { shot: shot('scene'), chap: place, title: t('pas_t'), text: t('pas_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('pas_go'), sub: t('pas_go_s', { a: PASSES_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('pas_no'), go: () => o.run({ t: 'passes', ok: null }) }] };
+    if (!go || !on()) return;
+  }
+  const meter = (n: number, delta?: number): Beat['meter'] => ({ label: t('pas_good'), v: (n / PASSES_N) * 100, text: t('pas_sum', { n, m: PASSES_N }), delta });
+  while (on()) {
+    const round = x.got.length, was = passesSum(x.got), { lie } = passesCase(x.seed, round), chap = t('pas_pts', { n: round + 1, m: PASSES_N }); let ok: boolean | undefined; const say = (v: boolean) => () => { ok = v; o.run({ t: 'passes', ok: v }); };
+    yield { shot: shot('ask', { round }), chap, grip: true, text: t('pas_ask' + (round % 3)), meter: meter(was), hint: round ? undefined : { face: castHtml('mara'), text: t('pas_tip') }, picks: [{ icon: 'Check', label: t('pas_yes'), sub: t('pas_yes_s'), go: say(true) }, { icon: 'Hand', cls: 'war', label: t('pas_halt'), sub: t('pas_halt_s'), go: say(false) }] };
+    if (ok === undefined) return; const right = x.got[round];
+    yield { shot: shot('told', { round, ok, right }), chap, grip: true, text: t(lie ? (right ? 'pas_l_' + lie : 'pas_m_' + lie) : right ? 'pas_fine' : 'pas_sorry'), meter: meter(passesSum(x.got), right ? 1 : 0), sound: right ? 'ring' : 'boo', ms: 2600, hold: true };
+  }
+  const n = x.done; if (!n) return;
+  yield { shot: shot('end', { n }), chap: place, title: t('pas_e' + n), text: t(`pas_e${n}_s`, { a: PASSES_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
 
 // ---------- Stellwerk ----------
 export const junctionFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {

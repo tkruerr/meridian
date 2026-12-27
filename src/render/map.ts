@@ -1624,7 +1624,8 @@ function labelSpot(s: GameState, c: number, x: number, y: number, width: number,
   const own = (xx: number, yy: number) => yy >= 0 && yy < H && s.owner[yy * W + ((xx % W) + W) % W] === c;
   const cx = Math.floor(x), cy = Math.floor(y);
   let best: [number, number, number] = [x, y, fit(width)], bestV = 0;
-  for (let yy = Math.max(1, cy - reach); yy <= Math.min(H - 2, cy + reach); yy++) {
+  const hop = reach > 24 ? 2 : 1; // in großen Ländern genügt jede zweite Zeile
+  for (let yy = Math.max(1, cy - reach); yy <= Math.min(H - 2, cy + reach); yy += hop) {
     for (let a = cx - reach; a <= cx + reach; a++) {
       if (!own(a, yy)) continue;
       let b = a; while (b < cx + reach && own(b + 1, yy)) b++;
