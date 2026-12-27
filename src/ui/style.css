@@ -1493,3 +1493,7 @@ html.noredgreen{--good:#7cc7f7}
 .clknotes .yes b { color: var(--good); } .clknotes .no b { color: #f0b83a; }
 /* Fünf Antworten passen am Computer in eine Reihe, sechs in zwei gleiche: Das Bild darüber behält mehr Platz */
 @media (min-width:1000px){.film .fpicks:not(:has(.num,.turn,.pot,.part,.chair)):has(>button:nth-child(5):last-child){grid-template-columns:repeat(5,1fr)}.film .fpicks:not(:has(.num,.turn,.pot,.part,.chair)):has(>button:nth-child(6):last-child){grid-template-columns:repeat(3,1fr)}}
+/* Kofferpacken am Computer: Teile und Deckel in einer Reihe, sonst liegt das unterste Fach unter dem Text */
+@media (min-width:1000px){.film .fpicks:has(.part){display:flex;flex-wrap:wrap;max-width:none}.film .fpicks:has(.part) button.part{width:96px}.film .fpicks:has(.part) button:not(.part){margin-left:auto}}
+/* Am Computer rückt die Frage bis fast an den unteren Rand: Das Spielfeld darüber liegt frei, ein leerer Balken nützt niemandem */
+@media (min-width:761px) and (min-height:561px){.film:is(.asking,.left) .fbox{padding-bottom:18px}}
