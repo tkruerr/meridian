@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-feldkueche",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Die Feldküche: Neun Mägen knurren",
+      "en": "The field kitchen: nine rumbling stomachs"
+    },
+    "text": {
+      "de": "Der Koch fällt aus, also stehst du an der Theke. Leg schnell auf das Tablett, was in der Sprechblase steht. Die Feldküche öffnet im Frieden und im Krieg.",
+      "en": "The cook is out, so you are behind the counter. Quickly put on the tray whatever the speech bubble shows. The field kitchen opens in peace and in war."
+    }
+  },
+  {
+    "id": "2026-12-27-gaensealarm",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Gänsealarm: Rette die Preisrosen!",
+      "en": "Goose alarm: save the prize roses!"
+    },
+    "text": {
+      "de": "Hinter den Hecken im Palastgarten tauchen hungrige Gänse auf. Tipp sie schnell an, aber erschreck nicht den Gärtner.",
+      "en": "Hungry geese pop up behind the hedges in the palace garden. Tap them quickly, but do not startle the gardener."
+    }
+  },
+  {
     "id": "2026-12-27-seifenkiste",
     "date": "2026-12-27",
     "image": "city",
