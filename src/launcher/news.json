@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-schwarze-segel",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Schwarze Segel am Horizont",
+      "en": "Black sails on the horizon"
+    },
+    "text": {
+      "de": "Seuche, Dürre, Ölkrise, Aufschwung und Piraten erlebst du jetzt in eigenen Szenen, genauso den Aufmarsch an der Grenze, den Streit um die Handelsroute, die Welt am Abgrund, den Skandal im Kabinett und den Umsturz. Wer mag, setzt sich dabei auch mal einen Piratenhut auf.",
+      "en": "Plague, drought, oil crisis, boom and pirates now play out in scenes of their own, and so do the troops at the border, the quarrel over the trade route, the world on the brink, the cabinet scandal and the overthrow. If you like, you can even put on a pirate hat."
+    }
+  },
+  {
     "id": "2026-12-27-seifenblase",
     "date": "2026-12-27",
     "image": "city",
@@ -2181,6 +2194,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-sternkarten",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Sternkarten: Bau dir deine eigene Kiste",
+      "en": "Star cards: build your own box"
+    },
+    "text": {
+      "de": "Wer fleißig Ideenkarten spielt, darf sich eine Sternkarte aussuchen: den Riesen-Kopierer, die Marmeladen-Kanone, den lautesten Wecker oder eine von fünf anderen. Sternkarten passen zu jeder Farbe und verändern, was die übrigen Karten tun. So wird jede Kiste anders.",
+      "en": "Play enough idea cards and you may pick a star card: the giant copier, the jam cannon, the loudest alarm clock or one of five others. Star cards match every colour and change what the other cards do. That makes every box different."
     }
   },
   {

@@ -11,7 +11,7 @@ import { box, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
 const TINT = ['#f4d8a8', '#e8b8a0', '#c8d8e8', '#f0e4c0'];
-const house = (c: Ctx, x: number, y: number, w: number, h: number, i: number): void => { box(c, TINT[i % 4], x, y - h, w, h, 1); poly(c, '#b85c4c', x - 3, y - h, x + w / 2, y - h - 13, x + w + 3, y - h); box(c, '#6c98b8', x + w / 2 - 7, y - h + 7, 5, 7, 1); box(c, '#6c98b8', x + w / 2 + 2, y - h + 7, 5, 7, 1); };
+export const house = (c: Ctx, x: number, y: number, w: number, h: number, i: number): void => { box(c, TINT[i % 4], x, y - h, w, h, 1); poly(c, '#b85c4c', x - 3, y - h, x + w / 2, y - h - 13, x + w + 3, y - h); box(c, '#6c98b8', x + w / 2 - 7, y - h + 7, 5, 7, 1); box(c, '#6c98b8', x + w / 2 + 2, y - h + 7, 5, 7, 1); };
 export const town = (c: Ctx, x: number, y: number): void => { for (let i = 0; i < 4; i++) house(c, x + i * 17, y - (i % 2) * 3, 16, 28 + ((i * 7) % 13), i); box(c, '#d8ccb8', x + 25, y - 58, 12, 58, 1); poly(c, '#5c7c9c', x + 23, y - 58, x + 31, y - 78, x + 39, y - 58); oval(c, '#fff8e0', x + 31, y - 48, 4, 4); line(c, '#3a3440', 1, x + 31, y - 48, x + 31, y - 51); };
 /** Soldaten in Reihe; kind: Uniformfarbe */
 export const troop = (c: Ctx, x: number, y: number, n: number, t: number, o: { f?: string; hat?: string; k?: number; gap?: number; up?: number; back?: boolean; march?: boolean } = {}): void => { const k = o.k ?? 0.42; for (let i = 0; i < n; i++) folk(c, x + i * (o.gap ?? 15), y + (o.march ? hop(t * 1.4 + i * 0.4, 5, 2) : 0), k, i, { coat: o.f ?? '#5c7a4c', hat: o.hat ?? '#4a5c3c', up: o.up ?? 0.1, back: o.back }); };
@@ -22,7 +22,7 @@ const winter = (c: Ctx, t: number): void => { box(c, '#b8d0e4', -20, -20, 320, 2
 const tent = (c: Ctx, x: number, y: number, k: number, f = '#a08c5c', lit = false): void => { poly(c, f, x - 24 * k, y, x, y - 36 * k, x + 24 * k, y); poly(c, lit ? '#ffd880' : '#4c4030', x - 7 * k, y, x, y - 24 * k, x + 7 * k, y); };
 const fire = (c: Ctx, x: number, y: number, t: number): void => { glow(c, 'rgba(255,170,70,.5)', x, y - 8, 36); line(c, '#7a4c30', 4, x - 11, y, x + 11, y - 5); line(c, '#7a4c30', 4, x + 11, y, x - 11, y - 5); poly(c, '#ff8c3c', x - 9, y - 4, x - 3 + 2 * Math.sin(t * 9), y - 26, x + 9, y - 4); poly(c, '#ffe070', x - 5, y - 4, x + 1 + Math.sin(t * 11), y - 17, x + 5, y - 4); };
 const office = (c: Ctx, flag: () => void): void => { wall(c, '#c8b8a0', '#d2c4ac', '#7c5848'); flag(); };
-const moth = (c: Ctx, x: number, y: number, t: number): void => { for (const d of [-1, 1]) poly(c, '#d8d0e0', x, y, x + d * 6, y - 4 + 3 * Math.sin(t * 18), x + d * 5, y + 3); oval(c, '#8a6c5c', x, y, 1.6, 2.6); };
+export const moth = (c: Ctx, x: number, y: number, t: number): void => { for (const d of [-1, 1]) poly(c, '#d8d0e0', x, y, x + d * 6, y - 4 + 3 * Math.sin(t * 18), x + d * 5, y + 3); oval(c, '#8a6c5c', x, y, 1.6, 2.6); };
 const desk = (c: Ctx, x: number, y: number, w: number): void => { box(c, '#a86c3c', x, y, w, 7, 1); for (const q of [x + 5, x + w - 9]) box(c, '#8a5438', q, y + 7, 4, 24, 0); };
 const steam = (c: Ctx, x: number, y: number, t: number): void => { for (const d of [-1, 1]) for (let i = 0; i < 3; i++) { const u = (t * 1.3 + i / 3) % 1; oval(c, `rgba(255,255,255,${0.9 - 0.8 * u})`, x + d * (9 + 16 * u), y - 5 * u, 2 + 3 * u, 2 + 2.4 * u); } };
 
