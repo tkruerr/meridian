@@ -2847,6 +2847,19 @@
     }
   },
   {
+    "id": "2026-12-27-weg-abschneiden",
+    "date": "2026-12-27",
+    "image": "desert",
+    "title": {
+      "de": "Den Weg abschneiden",
+      "en": "Cutting them off"
+    },
+    "text": {
+      "de": "Armeen, die deine Heimat von selbst bewachen, laufen einem Eindringling nicht mehr hinterher, sondern stellen sich ihm in den Weg. Und Blip kommt erst zu Hilfe, wenn wirklich Feinde in der Nähe sind.",
+      "en": "Armies that guard your homeland on their own no longer run after an intruder but step into their path. And Blip only comes to help when there really are enemies nearby."
+    }
+  },
+  {
     "id": "2026-12-27-wende",
     "date": "2026-12-27",
     "image": "parade",

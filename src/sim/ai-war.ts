@@ -31,11 +31,11 @@ const SEARCH_FAR = 25000; // Übersee: höchstens eine je Nachdenken
 const PATHS = 5, PATHS_ARMIES = 40, PATHS_PER = 8; // neue Wege je Schritt, sehr große Heere entsprechend mehr: sonst steht der größte Teil still
 const PATHS_PLAYER = 24; // der Spieler sieht jede müßige Armee, und es rechnet nur ein Land
 
-interface Cluster { cell: number; pow: number; n: number; siege: boolean; inside: boolean }
+interface Cluster { cell: number; pow: number; n: number; siege: boolean; inside: boolean; run?: number[] }
 /** Um so viel stärker muss eine Landung sein, wenn zwei feindliche Flotten den Nachschub sperren: Sie muss gelingen, bevor die Vorräte leer sind. */
 const SHUT_NEED = 1.6;
 const WEAK_FOE = 2, COVERED = 4.5; // so nah steht, wer ein Feld deckt
-interface Task { cell: number; need: number; value: number; kind: 'defend' | 'attack' | 'land' }
+interface Task { cell: number; need: number; value: number; kind: 'defend' | 'attack' | 'land'; run?: number[] }
 
 export function armyPower(s: GameState, a: Army): number {
   const u = unit(a);
@@ -100,6 +100,14 @@ function around(s: GameState, list: { cell: number; pow: number }[], cell: numbe
   return p;
 }
 
+const MEET_STEP = 3, MEET_SPARE = 2; // jedes wievielte Feld des Wegs geprüft wird; so viele Felder früher muss man dort sein
+/** Wo schneidet man einem marschierenden Feind den Weg ab? Das erste Feld auf seinem Weg, das man vor ihm erreicht, sonst dort, wo er steht. */
+function meetAt(s: GameState, from: number, at: number, run?: readonly number[]): number {
+  if (!run) return at;
+  for (let i = 0; i < run.length; i += MEET_STEP) if (s.terrain[run[i]] !== 0 && cellDistance(from, run[i], s.W) + MEET_SPARE <= i + 1) return run[i];
+  return at;
+}
+
 /** Nächste eigene Kernzelle ohne Feind in der Nähe (zum Ausruhen und Auffüllen), sonst -1. */
 function shelter(s: GameState, id: number, from: number, foes: Cluster[]): number {
   let best = -1, bs = Infinity;
@@ -140,7 +148,7 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
   const isEnemy = new Set(enemies);
   const own: { a: Army; cell: number; pow: number }[] = [];
   const friends: { cell: number; pow: number }[] = []; // Mitstreiter gegen dieselben Gegner
-  const clusters: Cluster[] = [];
+  const clusters: Cluster[] = [], watch = focus === HOME; // nur die Heimatwache des Spielers schneidet Wege ab, Bots drängen lieber nach vorn
   // Freund oder unbeteiligt? Je Land einmal gefragt; Kampfkraft nur für Armeen, die hier mitspielen
   const ally = new Map<number, boolean>();
   const helps = (o: number): boolean => { let v = ally.get(o); if (v === undefined) ally.set(o, (v = enemies.some((e) => atWar(s, o, e)) && !atWar(s, id, o))); return v; };
@@ -152,8 +160,8 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
       const pow = armyPower(s, a);
       const inside = s.owner[a.cell] === id || s.core[a.cell] === id;
       const near = clusters.find((k) => cellDistance(k.cell, a.cell, W) <= 2.5);
-      if (near) { near.pow += pow; near.n++; near.siege ||= !!a.siege; near.inside ||= inside; }
-      else clusters.push({ cell: a.cell, pow, n: 1, siege: !!a.siege, inside });
+      if (near) { near.pow += pow; near.n++; near.siege ||= !!a.siege; near.inside ||= inside; if (watch && a.path.length > (near.run?.length ?? 0)) near.run = a.path; }
+      else clusters.push({ cell: a.cell, pow, n: 1, siege: !!a.siege, inside, ...(watch && a.path.length ? { run: a.path } : {}) });
     } else if (!a.retreating && helps(a.owner)) friends.push({ cell: a.cell, pow: armyPower(s, a) });
   }
   if (!own.length) return;
@@ -228,11 +236,11 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
   let capitalFoe = 0;
   const friend = coverOf(s, id);
   for (const k of clusters) {
-    const dCap = cellDistance(k.cell, c.capital, W);
+    const dCap = cellDistance(k.cell, c.capital, W), dGoal = k.inside && k.run ? Math.min(dCap, cellDistance(k.run[k.run.length - 1], c.capital, W)) : dCap;
     if (dCap <= p.homeGuard) capitalFoe = Math.max(capitalFoe, k.pow);
     if (k.inside) {
-      const near = k.siege || dCap < 3 ? 2.5 : dCap < p.homeGuard ? 1.4 : 1;
-      tasks.push({ cell: k.cell, need: k.pow * (s.core[k.cell] === id ? p.defRatio : p.attRatio), value: p.wDefend * near * (k.siege ? 1 : Math.max(p.smallFoe, Math.min(1.2, k.pow / unitPow))), kind: 'defend' });
+      const near = k.siege || dGoal < 3 ? 2.5 : dGoal < p.homeGuard ? 1.4 : 1;
+      tasks.push({ cell: k.cell, need: k.pow * (s.core[k.cell] === id ? p.defRatio : p.attRatio), value: p.wDefend * near * (k.siege ? 1 : Math.max(p.smallFoe, Math.min(1.2, k.pow / unitPow))), kind: 'defend', ...(k.run ? { run: k.run } : {}) });
     } else if (friend >= 0 && (s.owner[k.cell] === friend || s.core[k.cell] === friend)) {
       tasks.push({ cell: k.cell, need: k.pow * p.defRatio, value: p.wDefend * COVER_WEIGHT * (k.siege ? 2 : 1), kind: 'defend' });
     } else if ((focus === undefined || s.owner[k.cell] === focus) && s.owner[k.cell] !== NONE && s.terrain[k.cell] !== 0 && (atWar(s, id, s.owner[k.cell]) || hasAccess(s, id, s.owner[k.cell]))) tasks.push({ cell: k.cell, need: k.pow * p.attRatio, value: p.wHunt, kind: 'attack' });
@@ -286,12 +294,13 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
     for (let i = 0; i < tasks.length; i++) {
       const t = tasks[i];
       let d = Infinity;
-      for (const x of free) { const q = cellDistance(x.cell, t.cell, W), end = x.a.path.length ? x.a.path[x.a.path.length - 1] : x.a.next; d = Math.min(d, end >= 0 && cellDistance(end, t.cell, W) <= 3 ? q * p.persist : q); }
+      for (const x of free) { const q = cellDistance(x.cell, meetAt(s, x.cell, t.cell, t.run), W), end = x.a.path.length ? x.a.path[x.a.path.length - 1] : x.a.next; d = Math.min(d, end >= 0 && cellDistance(end, t.cell, W) <= 3 ? q * p.persist : q); }
       const v = t.value / (p.distBase + d);
       if (v > bs) { bs = v; bi = i; }
     }
     if (bi < 0) break;
     const t = tasks.splice(bi, 1)[0];
+    if (t.run) { let q = Infinity, to = t.cell; for (const x of free) { const m = meetAt(s, x.cell, t.cell, t.run), v = cellDistance(x.cell, m, W); if (v < q) { q = v; to = m; } } t.cell = to; }
     const helpers = around(s, friends, t.cell, 4);
     free.sort((a, b) => cellDistance(a.cell, t.cell, W) - cellDistance(b.cell, t.cell, W));
     const landing = landmass(s, free[0].cell) !== landmass(s, t.cell);

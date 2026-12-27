@@ -130,6 +130,7 @@ function rescue(s: GameState): void {
     if (Math.hypot(Math.min(dx, W - dx), dy) > UFO_BEAM_CELLS && s.owner[x.cell] !== p) continue;
     x.strength *= 1 - UFO_BEAM; x.morale = Math.min(x.morale, 0.3); hit++;
   }
+  if (!hit) return; // niemand in der Nähe: Blip wartet auf den richtigen Augenblick
   const a = s.alien!; a.pal = false; a.hit = hit; a.card = 'back'; a.until = s.day + UFO_OPEN; addStab(s, p, 8); say(s, 'back');
 }
 export function alienStep(s: GameState): void {
