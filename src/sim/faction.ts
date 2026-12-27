@@ -8,7 +8,7 @@ import { buildBlock, citiesOf } from './cities';
 import { counter } from './counters';
 import { alliesOf } from './diplomacy';
 import type { Fx } from './mods';
-import { grim, dire, quiet } from './pace';
+import { first, grim, dire, quiet } from './pace';
 import type { BuildingId, FactionId, GameState } from './types';
 import { WONDERS } from './mods';
 import { wonderBlock } from './wonders';
@@ -143,7 +143,7 @@ function mix(a: number, b: number): number {
 export function factionStep(s: GameState): void {
   const p = s.player;
   if (p < 0 || !s.countries[p]?.alive) return;
-  const x = (s.factions ??= { mood: { army: 50, trade: 50, people: 50, science: 50 }, next: s.day + DEMAND_FIRST });
+  const x = (s.factions ??= { mood: { army: 50, trade: 50, people: 50, science: 50 }, next: s.day + first(s, DEMAND_FIRST, 813, 22, 55) });
   if (s.day % FACTION_STEP === 0) for (const f of FACTIONS) {
     const t = factionTarget(s, f).value, v = x.mood[f];
     x.mood[f] = v < t ? Math.min(t, v + 1) : Math.max(t, v - 1);

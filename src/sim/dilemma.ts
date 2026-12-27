@@ -6,7 +6,7 @@ import { bump } from './counters';
 import { thirdOf, thirdOpen } from './third';
 import { ARMY_SIZE } from './balance';
 import { addRelation, allied } from './diplomacy';
-import { grim, IDLE_PULL, idle, weighty } from './pace';
+import { first, grim, IDLE_PULL, idle, weighty } from './pace';
 import { atWar, enemiesOf } from './state';
 import { applyEffect, costPay, moreDilemma, MORE_DILEMMAS, type Effect } from './dilemma-more';
 import { LAGE, NOT_LAGE } from './dilemma-lage';
@@ -121,7 +121,7 @@ export function dilemmaStep(s: GameState): void {
     if (s.day >= s.dilemma.until) resolveDilemma(s, 1);
     return;
   }
-  s.nextDilemma ??= DILEMMA_FIRST;
+  s.nextDilemma ??= first(s, DILEMMA_FIRST, 812, 6, 16);
   if (s.cities && !weighty(s)) return; // andere Fragen gehen vor
   const seq = grim(s) ? null : dueSequel(s); // Fortsetzungen warten, bis der Feind aus dem Land ist
   if (seq) {

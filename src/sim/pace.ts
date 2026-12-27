@@ -113,6 +113,10 @@ const big = (e: GameEvent): boolean => {
   }
 };
 export const idle = (s: GameState): boolean => s.day - (s.asked ?? 0) >= ASK_IDLES[rate(s)];
+/** Der Anfang einer Partie: erste Tage von Entscheidung, Kabinett, Gelegenheit, Forderung und Fini, je Partie versetzt um 0 bis span Tage.
+ *  Mit festen Tagen lief jedes erste Halbjahr gleich ab. Nur in den ersten Tagen gewürfelt, laufende Partien behalten ihren Plan. */
+export const first = (s: GameState, day: number, key: number, early: number, span: number): number => (s.cities && s.day <= OPENING ? day - early + jitter(s, key, span) : day);
+export const OPENING = 6;
 /** Kleine Abenteuer (Elfmeterschießen, Waldbrand, Maulwurf …) haben ihren eigenen Takt: Sonst kämen ihnen Entscheidungen immer zuvor. */
 export const ADV_GAPS = [110, 50, 32] as const, ADV_AGAIN = 45;
 /** Steht der Feind im eigenen Land, ist niemandem nach Socken und Seifenkisten: So viel vom Kernland muss im Krieg noch frei sein. */
