@@ -3,6 +3,7 @@
 import { branchGold, BRANCH_GAIN, CUT_STAB, EDGE_MAX, FIRM_FX, FIRM_OUT, FIRM_SHARE, FIRM_TOP, FIRMS_MAX, firmBlock, firmCost, firmGold, firmPay, firmRisk, LAB_GIFT, markets, REFUSE_REL, SOLD_REL, type Firm, type FirmAct, type FirmKind } from '../sim';
 import { topicHtml } from './art';
 import { brandHtml } from './brand';
+import { DEAL_FILM } from './dealart';
 import { t, percent } from './i18n';
 import { portraitHtml } from './portrait';
 import { cityName, flag, fxText, signed, type WinCtx } from './windows';
@@ -21,11 +22,11 @@ function line(c: WinCtx, f: Firm): string {
     <div class="firmfacts"><span>${pips(f.level, FIRM_TOP, `${f.level}/${FIRM_TOP}`)}<small>${esc(t('fi_size'))}</small></span><span>${pips(f.edge, EDGE_MAX, `${f.edge}/${EDGE_MAX}`)}<small>${esc(t('fi_edge'))}</small></span><span class="${risk > 0.25 ? 'bad' : ''}"><b>${esc(pct(risk))}${percent()}</b><small>${esc(t('fi_risky'))}</small></span></div>${out ? `<p class="why">${out}</p>` : ''}`;
 }
 export function firmCard(c: WinCtx): string {
-  const { s, esc, fmt } = c, q = s.firmAsk!, f = s.firms?.[q.i], open = (body: string, topic: string, title: string, text: string) => `<div class="offer dilemma waraim summit talks" role="dialog">${topicHtml(topic)}<b>${esc(title)}</b><p>${esc(text)} ${esc(t('dl_until', { date: c.fdate(q.until) }))}</p>${body}</div>`;
+  const { s, esc, fmt } = c, q = s.firmAsk!, go = `<button data-a="film" data-v="${DEAL_FILM.firm}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_firm'))}</small></span></button>`, f = s.firms?.[q.i], open = (body: string, topic: string, title: string, text: string) => `<div class="offer dilemma waraim summit talks" role="dialog">${topicHtml(topic)}<b>${esc(title)}</b><p>${esc(text)} ${esc(t('dl_until', { date: c.fdate(q.until) }))}</p>${body}</div>`;
   if (q.how === 'found') {
     const cost = fmt(firmCost(s, 'found'));
     const btns = q.opts!.map((o, v) => btn(c, 'found', v, portraitHtml('firma' + o.name + o.kind, 'trade', 0) + brandHtml(o), firmName(o), t('fi_found_s', { city: cityName(s, o.city, c.lang), v: pct(FIRM_SHARE[1]), fx: more(o.kind, FIRM_TOP), max: FIRM_TOP }), firmBlock(s, 'found', v))).join('');
-    return open(`<div class="aims">${btns}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'firm', act: 'skip' }))}">${esc(t('fi_skip'))}</button>`, 'firm', t(s.firms?.length ? 'fi_found2' : 'fi_found'), t('fi_found_t', { v: cost }));
+    return open(`<div class="aims">${go}${btns}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'firm', act: 'skip' }))}">${esc(t('fi_skip'))}</button>`, 'firm', t(s.firms?.length ? 'fi_found2' : 'fi_found'), t('fi_found_t', { v: cost }));
   }
   if (!f) return '';
   const by = q.by === undefined ? '' : c.name(q.by), n = { f: firmName(f), c: by, r: signed(SOLD_REL), x: signed(REFUSE_REL), st: signed(CUT_STAB) };
@@ -34,10 +35,10 @@ export function firmCard(c: WinCtx): string {
     const m = markets(s, f);
     const branch = m.map((o) => b('branch', { g: fmt(branchGold(s, o, f)), r: signed(BRANCH_GAIN) }, o, t('fi_branch', { c: c.name(o) }))).join('');
     const none = m.length ? '' : `<small class="hint">${esc(t(f.out.length >= FIRM_OUT ? 'fi_out_full' : 'fi_out_none'))}</small>`;
-    return open(`${line(c, f)}<div class="aims">${b('home', { p: pct((FIRM_SHARE[f.level + 1] ?? 0) - FIRM_SHARE[f.level]), fx: more(f.kind) })}${b('lab', { p: pct(LAB_GIFT) })}${branch}${b('cash')}</div>${none}`, 'firm', t('fi_grow', n), t('fi_grow_t'));
+    return open(`${line(c, f)}<div class="aims">${go}${b('home', { p: pct((FIRM_SHARE[f.level + 1] ?? 0) - FIRM_SHARE[f.level]), fx: more(f.kind) })}${b('lab', { p: pct(LAB_GIFT) })}${branch}${b('cash')}</div>${none}`, 'firm', t('fi_grow', n), t('fi_grow_t'));
   }
-  if (q.how === 'bid') return open(`${line(c, f)}<div class="aims">${b('sell')}${b('half')}${b('no')}</div>`, 'firmBid', t('fi_bid', n), t('fi_bid_t', n));
-  return open(`${line(c, f)}<div class="aims">${b('bail')}${b('cut')}${firmBlock(s, 'merge') ? '' : b('merge')}</div>`, 'firmSlump', t('fi_slump', n), t(f.edge ? 'fi_slump_t' : 'fi_slump_t0'));
+  if (q.how === 'bid') return open(`${line(c, f)}<div class="aims">${go}${b('sell')}${b('half')}${b('no')}</div>`, 'firmBid', t('fi_bid', n), t('fi_bid_t', n));
+  return open(`${line(c, f)}<div class="aims">${go}${b('bail')}${b('cut')}${firmBlock(s, 'merge') ? '' : b('merge')}</div>`, 'firmSlump', t('fi_slump', n), t(f.edge ? 'fi_slump_t' : 'fi_slump_t0'));
 }
 /** Abschnitt im Handelsfenster. */
 export function firmHtml(c: WinCtx): string {
