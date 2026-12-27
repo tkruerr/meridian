@@ -2,6 +2,7 @@
 
 import { relation, UPSET_EDGE, UPSET_FAIL, UPSET_LORD, UPSET_OPEN, UPSET_PAY, UPSET_PICK, UPSET_READY, UPSET_STEPS, UPSET_WEAK, UPSET_WIN, UPSETS, upsetBlock, upsetCost, upsetGain, upsetLord, upsetOdds, upsetPrice, upsetReady, upsetStepBlock, type UpsetAct, type UpsetStep } from '../sim';
 import { topicHtml } from './art';
+import { DEAL_FILM } from './dealart';
 import { t } from './i18n';
 import { bar, signed, type WinCtx } from './windows';
 
@@ -36,7 +37,7 @@ export function upsetHtml(c: WinCtx): string {
 /** Aufgeflogen: Jetzt zählt jede Stunde. */
 export function upsetOutCard(c: WinCtx): string {
   const { s, esc } = c, x = s.upset!, n = { c: c.name(x.foe) }, ready = upsetReady(s);
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('upset')}<b>${esc(t('um_out_h'))}</b><p>${esc(t('um_out_t', n))}</p><div class="aims">${
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('upset')}<b>${esc(t('um_out_h'))}</b><p>${esc(t('um_out_t', n))}</p><div class="aims"><button data-a="film" data-v="${DEAL_FILM.upset}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_upset'))}</small></span></button>${
     btn(c, 'rush', 'Swords', ready ? t('um_rush', { n: pct(upsetOdds(s)) }) : t('um_go_no', { n: UPSET_READY }), t('um_rush_s'), !ready, 'war')}${
     btn(c, 'pull', 'ArrowLeft', t('um_pull'), t('um_pull_s'))}${
     btn(c, 'dare', 'Megaphone', t('um_dare'), t('um_dare_s'))}</div><p class="hint">${esc(t('um_out_until', { date: c.fdate(x.ask) }))}</p></div>`;
@@ -44,7 +45,7 @@ export function upsetOutCard(c: WinCtx): string {
 /** Gelungen: Wer regiert von nun an? */
 export function upsetWonCard(c: WinCtx): string {
   const { s, esc } = c, x = s.upset!, n = { c: c.name(x.foe) }, lord = upsetLord(s);
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('upsetWon')}<b>${esc(t('um_won_h', n))}</b><p>${esc(t('um_won_t', n))}</p><div class="aims">${
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('upsetWon')}<b>${esc(t('um_won_h', n))}</b><p>${esc(t('um_won_t', n))}</p><div class="aims"><button data-a="film" data-v="${DEAL_FILM.upset}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_upset'))}</small></span></button>${
     btn(c, 'friend', 'HeartHandshake', t('um_friend'), t('um_friend_s', { v: UPSET_WIN.threat }))}${
     btn(c, 'free', 'Vote', t('um_free'), t('um_free_s', { v: UPSET_WIN.stab, w: -UPSET_WIN.calm }))}${
     btn(c, 'lord', 'Crown', t('um_lord'), lord ? t('um_lord_s') : t('um_lord_no', { n: UPSET_LORD, p: pct(UPSET_WEAK) }), !lord)}</div><p class="hint">${esc(t('um_won_until', { date: c.fdate(x.won! + UPSET_PICK) }))}</p></div>`;
