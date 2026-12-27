@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-pinguin-brunnen",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Elf Pinguine suchen einen Brunnen",
+      "en": "Eleven penguins need a fountain"
+    },
+    "text": {
+      "de": "In der Sprechstunde siehst du jetzt vorher, was deine Antwort anrichtet. 126 neue Bilder zeigen Pinguine im Palastbrunnen, einen Hahn mit Schal und ein Gespenst, das nicht an dich glaubt.",
+      "en": "At your office hour you can now see what each answer will do. 126 new pictures show penguins in the palace fountain, a rooster in a scarf and a ghost who does not believe in you."
+    }
+  },
+  {
     "id": "2026-12-27-tuut-tuut",
     "date": "2026-12-27",
     "image": "city",

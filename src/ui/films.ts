@@ -857,20 +857,21 @@ export const guestFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   const s = o.s(), g = s.guest; if (!g || !guestOpen(s)) return;
   const [kind, trait] = GUEST_LOOK[g.id], back = g.back, chap = t(s.exile ? 'gu_place_x' : 'gu_place', { date: o.date() }), good = back === undefined || guestGood(g.id, back), who: Beat['who'] = { name: g.name, sub: t('gu_w_' + g.id) };
   const shot = (mood: number): Shot => (trait ? { k: 'visit', own: land(s, s.player), face: { name: g.name, trait, level: 3 }, kind, mood, gifts: giftsOf(s), pet: petCalled(s) ? s.pet!.kind : undefined } : { k: 'topic', kind });
+  const pic = (i: number): string => `guest:${g.id}_${'abc'[i]}`, seen = (i: number): Shot => ({ k: 'question', what: 'one', id: pic(i), own: land(s, s.player) }); // was eine Antwort bewirkt, als Bild
   if (fresh) yield { shot: trait ? shot(0) : { k: 'topic', kind }, chap, title: trait ? t(back === undefined ? 'gu_t' : 'gu_t2', { n: g.name }) : t('gu_w_' + g.id), text: t(!trait ? 'gu_post' : back === undefined ? (s.exile ? 'gu_in_x' : 'gu_in') : 'gu_again') };
   if (s.guest !== g) return;
   if (back !== undefined) {
     const text = t(`gu_b${'abc'[back]}_${g.id}`), sub = guestText(o, 0);
     yield { shot: shot(good ? 0.7 : -0.5), chap, who, talk: true, text, sound: good ? 'cheer' : undefined };
-    yield { shot: shot(good ? 0.7 : -0.5), chap, text, picks: [{ icon: 'Check', label: t('gu_ok'), sub, go: () => o.run({ t: 'guest', pick: 0 }) }] };
+    yield { shot: seen(back), chap, text, picks: [{ icon: 'Check', label: t('gu_ok'), sub, go: () => o.run({ t: 'guest', pick: 0 }) }] };
     // Zum Dank bleibt etwas auf dem Schreibtisch stehen
     if (good && s.guest !== g) yield { shot: { k: 'visit', own: land(s, s.player), face: trait ? { name: g.name, trait, level: 3 } : undefined, kind, mood: 0.9, gifts: giftsOf(s).slice(1), put: g.id, pet: petCalled(s) ? s.pet!.kind : undefined }, chap, title: t('gu_gift'), text: t('gu_g_' + g.id), sound: 'flash' };
     return;
   }
   const say = t('gu_q_' + g.id), subs = ([0, 1, 2] as const).map((i) => guestText(o, i)); let done = -1;
   yield { shot: shot(-0.2), chap, who, talk: true, text: say };
-  yield { shot: shot(-0.2), chap, text: say, picks: ([0, 1, 2] as const).map((i): Pick => ({ icon: GUEST_ICON[i], cls: i === 2 ? 'quiet' : '', label: t(`gu_${'abc'[i]}_${g.id}`), sub: subs[i], off: !!guestBlock(s, i), go: () => { done = i; o.run({ t: 'guest', pick: i }); } })) };
-  if (done >= 0) yield { shot: shot([0.8, 0.4, -0.6][done]), chap, who: trait ? who : undefined, talk: true, text: t(`gu_r${'abc'[done]}_${g.id}`), hint: { face: '', text: `${subs[done]}. ${t('gu_later')}.` } };
+  yield { shot: { k: 'question', what: 'cards', id: pic(0), ids: [0, 1, 2].map(pic), own: land(s, s.player) }, chap, grip: true, hold: true, text: say, picks: ([0, 1, 2] as const).map((i): Pick => ({ spot: scentSpot(i, 3), icon: GUEST_ICON[i], cls: i === 2 ? 'quiet' : '', label: t(`gu_${'abc'[i]}_${g.id}`), sub: subs[i], off: !!guestBlock(s, i), go: () => { done = i; o.run({ t: 'guest', pick: i }); } })) };
+  if (done >= 0) yield { shot: seen(done), chap, who: trait ? who : undefined, talk: true, text: t(`gu_r${'abc'[done]}_${g.id}`), hint: { face: '', text: `${subs[done]}. ${t('gu_later')}.` } };
 })(), true);
 export const GUEST_ICON = ['Check', 'Handshake', 'X'] as const;
 
