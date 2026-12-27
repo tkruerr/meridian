@@ -183,6 +183,7 @@ export * from './alien';
 export * from './house';
 export * from './dragon';
 export * from './joust';
+export * from './gears';
 export * from './ideas';
 export * from './lead';
 export * from './luck';

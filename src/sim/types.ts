@@ -305,6 +305,8 @@ export type BaronAct = 'guess' | 'wait' | 'ok';
 export type JudgeAct = 'hear' | 'a' | 'b' | 'split' | 'take' | 'ok';
 export type JudgeVoice = 'prof' | 'child' | 'nun' | 'post' | 'cook' | 'sailor' | 'kinA' | 'kinB';
 /** Emils Ideenkarten im Frieden (ideas.ts), vier je Farbe */
+/** Regeln der Weltmaschine (gears.ts) */
+export type GearId = 'wind' | 'gold' | 'mud' | 'brain' | 'glass' | 'small' | 'dig' | 'spy' | 'dove' | 'blind' | 'drum';
 export type IdeaSuit = 'gold' | 'heart' | 'brain' | 'star';
 export type StarId = 'copy' | 'magnet' | 'alarm' | 'scare' | 'rainbow' | 'gnome' | 'jam' | 'twin';
 export type IdeaId = 'market' | 'boots' | 'pig' | 'sale' | 'ice' | 'party' | 'cake' | 'open' | 'night' | 'contest' | 'crane' | 'tidy' | StarId;
@@ -655,6 +657,7 @@ export type GameEvent =
   | { type: 'clock'; how: 'meet' | 'gear' | 'ready' | 'jump' | 'true' | 'other' }
   | { type: 'baron'; how: 'plan' | 'clue' | 'foil' | 'hit' | 'hat'; c: number }
   | { type: 'judge'; how: 'case' | 'right' | 'wrong' | 'split' | 'caught'; c: number; on: number }
+  | { type: 'gears'; how: 'ask' | 'theirs' | 'set' | 'on' | 'off'; id?: GearId; c?: number }
   | { type: 'idea'; how: 'start' | 'draw' | 'play' | 'pay' | 'gift' | 'mix'; id?: IdeaId; n?: number; run?: number; c?: number }
   | { type: 'trick'; how: 'start' | 'draw' | 'play'; id?: TrickId; n?: number; c?: number }
   | { type: 'gazette'; how: 'open' | 'oops' | 'rank'; n?: number }
@@ -1051,6 +1054,8 @@ export interface GameState {
   baron?: { n: number; next: number; wins: number; at?: number; slow?: number; card?: 'plan' | 'end' | 'hat'; until?: number; id?: number; bits?: number[]; known?: number; cand?: number[]; foe?: number; look?: number; pick?: number; out?: 'fast' | 'right' | 'hit' };
   /** Weltrichter (judge.ts): wise kluge Urteile, a und b die Streitenden, truth wer recht hat, heard gehörte Zeugen, bribe wer einen Umschlag schickt, verdict 0, 1 oder 2 für halbe-halbe. */
   judge?: { n: number; next: number; wise: number; card?: 'case' | 'end'; until?: number; topic?: number; a?: number; b?: number; truth?: 0 | 1; voices?: JudgeVoice[]; heard?: number[]; bribe?: 0 | 1; paid?: boolean; verdict?: 0 | 1 | 2; out?: 'right' | 'wrong' | 'split'; caught?: boolean };
+  /** Weltmaschine (gears.ts): n Durchgänge, next ab wann die nächste Frage kommt, ask offene Wahl (der erste Hebel fällt von selbst), cur gewählte Regel mit Laufzeit, past die letzten Regeln. */
+  gears?: { n: number; next: number; past?: GearId[]; ask?: { by: number; ids: GearId[]; until: number }; cur?: { id: GearId; by: number; from: number; until: number } };
   /** Ideenkarten (ideas.ts): hand, n gezogene Karten, next ab wann die nächste gespielt werden darf, at letzte neue Karte, suit und run die laufende Serie, best die längste, fx laufende Wirkungen mit Stärke m, pig Sparschwein, base letzte gewöhnliche Karte, stars eigene Sternkarten, gifts wie oft es welche zur Auswahl gab, offer die drei zur Wahl bis until, wild volle Serie für die nächste Karte, twin doppelte Wirkung, free Karten ohne Pause, found entdeckte Kombis, mix eben entdeckte Kombi mit Lohn v bis until. */
   ideas?: { hand: IdeaId[]; n: number; next: number; at: number; last?: IdeaId; suit?: IdeaSuit; run?: number; best?: number; played?: number; sites?: number; fx?: { id: IdeaId; until: number; m: number }[]; pig?: { due: number; v: number }; base?: IdeaId; stars?: StarId[]; gifts?: number; offer?: { ids: StarId[]; until: number }; wild?: true; twin?: true; free?: number; found?: number[]; mix?: { i: number; v: number; until: number } };
   /** Trickkarten (tricks.ts): hand, n gezogene Karten, next ab wann die nächste gespielt werden darf, war Kriegsbeginn, at letzte neue Karte, wins gewonnene Schlachten, fx laufende Wirkungen. */

@@ -1029,6 +1029,9 @@ export const sceneHtml = (kind: SceneKind, t = 6.3): string => `<img class="scen
 /** Zeichnet die Bilder in ruhigen Momenten vor, erst die kleinen, dann die breiten: Kein Fenster und kein Ereignis hält das Spiel dafür an. */
 export function warmArt(): void {
   const jobs = [['', 2], ['+', 5]].flatMap(([tail, k]) => Object.keys(ART).filter((id) => tail || !(id in PLAY_ART)).map((id) => [id, id + tail, k as number] as const)); // Abenteuerbilder gibt es nur breit
+  // Zuerst die Bilder der Länderwahl, sie werden als Erstes gebraucht
+  const first = new Set(Object.keys(PLAN_ART).filter((k) => /^(m|g|ag|sk)_/.test(k)).map((k) => PLAN_ART[k]));
+  jobs.sort((x, y) => Number(first.has(y[1])) - Number(first.has(x[1])));
   const idle = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 120));
   const step = () => { const j = jobs.shift(); if (j) bake(j[1], W, H, j[2], ART[j[0]], () => idle(step)); };
   idle(step);

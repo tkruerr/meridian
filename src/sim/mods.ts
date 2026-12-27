@@ -14,6 +14,7 @@ import { mandateFx } from './election';
 import { firmFx } from './firm';
 import { finiFx } from './fini';
 import { trickFx } from './tricks';
+import { gearFx } from './gears';
 import { ideaFx } from './ideas';
 import { judgeFx, judgeRank } from './judge';
 import { baronFx } from './baron';
@@ -178,6 +179,7 @@ export function refreshMods(s: GameState): void {
     for (const fx of schemeFx(s)) add(list[s.player], fx);
     if (s.scheme.out && s.countries[s.scheme.foe].alive) add(list[s.scheme.foe], SCHEME_GUARD);
   }
+  if (s.gears?.cur) for (const [c, fx] of gearFx(s)) add(list[c], fx);
   if (s.era) eachEraFx(s, (c, fx) => add(list![c], fx));
   if (s.cities) eachRoleFx(s, (c, fx) => add(list![c], fx));
 }
