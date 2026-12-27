@@ -52,6 +52,7 @@ import { tinkerPick } from './ui/tinker';
 import { brokerCard } from './ui/broker';
 import { alienCard } from './ui/alien';
 import { dragonCard } from './ui/dragon';
+import { joustCard } from './ui/joust';
 import { houseGrab, housePlan } from './ui/house';
 import { leadTap } from './ui/command';
 import { clockCard, clockHtml, clockKeep, clockLeap } from './ui/clock';
@@ -143,7 +144,7 @@ import {
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
   type Command, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
-  cabalOpen, jabOpen, fallOpen, yokeOpen, warbondOpen, liegeOpen, ladderOpen, finiOpen, voyageOpen, thiefOpen, gazetteOpen, judgeOpen, baronOpen, clockOpen, brokerOpen, alienOpen, houseOpen, dragonOpen, dragonReady, tinkerHas, tinkerOpen, worldgamesOpen, luckOpen, callOpen, dryOpen, gavelOpen, giantOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
+  cabalOpen, jabOpen, fallOpen, yokeOpen, warbondOpen, liegeOpen, ladderOpen, finiOpen, voyageOpen, thiefOpen, gazetteOpen, judgeOpen, baronOpen, clockOpen, brokerOpen, alienOpen, houseOpen, dragonOpen, dragonReady, joustOpen, tinkerHas, tinkerOpen, worldgamesOpen, luckOpen, callOpen, dryOpen, gavelOpen, giantOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
 } from './sim';
 import { touchUI } from './ui/touchwords';
 import { bindWhy } from './ui/why';
@@ -456,7 +457,7 @@ function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
     case 'worldgames': return e.how === 'bid' || e.how === 'train' || e.how === 'start' ? ['worldgames', 'mara'] : null;
     case 'judge': return ['judge', 'mara'];
     case 'baron': return ['baron', 'otto'];
-    case 'dragon': return e.how === 'egg' || e.how === 'grown' ? ['dragon', 'emil'] : null;
+    case 'dragon': if (e.how === 'duel') return ['joust', 'otto']; return e.how === 'egg' || e.how === 'grown' ? ['dragon', 'emil'] : null;
     case 'alien': return e.how === 'crash' || e.how === 'seen' || e.how === 'back' ? ['alien', 'emil'] : null;
     case 'broker': return e.how === 'open' ? ['broker', 'emil'] : null;
     case 'clock': return e.how === 'meet' ? ['clock', 'emil'] : null;
@@ -970,7 +971,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'trust': key = 'ev_tr_' + e.how; raw = { v: String(Math.abs(e.v)) }; cls = e.how === 'up' ? 'good' : 'bad'; break;
       case 'jab': key = 'ev_jb_' + e.how; ids = { c: e.foe }; cls = e.how === 'hit' ? 'good' : e.how === 'miss' ? 'bad' : ''; break;
       case 'worldgames': key = e.how === 'host' && e.c === p ? 'ev_wsp_host_me' : e.how === 'medal' ? 'ev_wsp_medal' + (e.n ?? 0) : e.how === 'done' && e.n === 1 ? 'ev_wsp_won' : 'ev_wsp_' + e.how; if (e.c !== undefined) ids = { c: e.c }; raw = { n: String(e.n ?? 0), v: fmt(e.gold ?? 0) }; cls = e.how === 'scandal' ? 'bad' : (e.how === 'host' && e.c === p) || (e.how === 'medal' && !!e.n) || (e.how === 'done' && (e.n ?? 9) <= 3) ? 'good' : ''; break;
-      case 'dragon': key = 'ev_dgn_' + e.how; ids = { c: e.c }; raw = { n: fmt(e.n ?? 0) }; cls = e.how === 'go' || e.how === 'miss' || e.how === 'sold' ? '' : 'good'; break;
+      case 'dragon': key = 'ev_dgn_' + e.how; ids = { c: e.c }; raw = { n: fmt(e.n ?? 0) }; cls = e.how === 'go' || e.how === 'miss' || e.how === 'sold' || e.how === 'lost' ? '' : 'good'; break;
       case 'house': if (e.how === 'room') { key = 'ev_hse_room' + ((e.mood ?? 0) + 1); keys = { x: 'hse_' + e.id }; } else key = 'ev_hse_' + e.how; cls = e.mood === -1 ? '' : 'good'; break;
       case 'alien': key = 'ev_ufo_' + e.how; ids = { c: e.c }; cls = e.how === 'seen' ? 'bad' : e.how === 'sold' ? '' : 'good'; break;
       case 'broker': key = 'ev_brk_' + e.how; ids = { c: e.c }; raw = { n: String(e.n) }; cls = e.how === 'sold' ? 'good' : ''; break;
@@ -1330,7 +1331,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'trust': return e.how === 'up' ? 'cheer' : 'alarm';
     case 'jab': return e.how === 'hit' ? 'cheer' : e.how === 'miss' ? 'boo' : 'notify';
     case 'worldgames': return e.how === 'scandal' ? 'boo' : e.how === 'done' ? ((e.n ?? 9) === 1 ? 'triumph' : 'cheer') : e.how === 'medal' ? (e.n ? 'cheer' : 'loss') : 'notify';
-    case 'dragon': return e.how === 'hit' ? 'battle' : e.how === 'grown' ? 'triumph' : e.how === 'hatch' || e.how === 'show' ? 'cheer' : 'notify';
+    case 'dragon': return e.how === 'hit' ? 'battle' : e.how === 'grown' ? 'triumph' : e.how === 'hatch' || e.how === 'show' || e.how === 'won' ? 'cheer' : 'notify';
     case 'house': return e.how === 'dream' ? 'triumph' : e.how === 'room' && e.mood === -1 ? 'loss' : e.how === 'room' || e.how === 'full' ? 'cheer' : 'notify';
     case 'alien': return e.how === 'home' || e.how === 'back' ? 'cheer' : 'notify';
     case 'broker': return e.how === 'sold' ? 'cheer' : 'notify';
@@ -2501,6 +2502,7 @@ function openCards(): Card[] {
   add(perilOpen(s), 'peril', idle, () => perilCard(winCtx()));
   add(luckOpen(s), 'luck', idle, () => luckCard(winCtx()));
   add(worldgamesOpen(s), 'worldgames', idle, () => worldgamesCard(winCtx()));
+  add(joustOpen(s), 'joust', idle, () => joustCard(winCtx()));
   add(dragonOpen(s), 'dragon', idle, () => dragonCard(winCtx()));
   add(alienOpen(s), 'alien', s.alien?.card === 'back' ? true : idle, () => alienCard(winCtx()));
   add(brokerOpen(s), 'broker', idle, () => brokerCard(winCtx()));

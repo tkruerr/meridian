@@ -46,5 +46,5 @@ export function dragonHtml(c: WinCtx): string {
   const now = d.job ? t('dgn_now_' + d.job.act, { n: Math.max(1, d.job.until - s.day) }) : (d.rest ?? 0) > s.day ? t('dgn_rest', { n: d.rest! - s.day }) : t('dgn_ready');
   return `<div class="dgnbox">${pic}<h3>${esc(t('dgn_n_' + d.kind))}</h3><p><b>${esc(now)}</b> ${esc(t('dgn_fx', { fx: fxText(dragonFx(s)!) }))}</p>`
     + `<div class="dgnfeed">${hearts(d.love!, c)}<button ${cmd('snack')} ${poor || !dragonHungry(s) ? 'disabled' : ''}>${c.icon('CookingPot')}<span>${esc(t('dgn_snack'))}<small>${esc(d.love! >= DGN_LOVE ? t('dgn_full') : (d.snack ?? 0) > s.day ? t('dgn_later', { n: d.snack! - s.day }) : t('dgn_snack_s', { n: DGN_SNACK / 2, v: fmt(g) }))}</small></span></button></div>`
-    + `<div class="dgnjobs">${jobs}</div><p class="hint">${esc(t('dgn_note', { n: dragonRest(s), f: DGN_FLY }))}${d.hits ? ' ' + esc(t('dgn_hits', { n: fmt(d.hits) })) : ''}</p></div>`;
+    + `<div class="dgnjobs">${jobs}</div><p class="hint">${esc(t('dgn_note', { n: dragonRest(s), f: DGN_FLY }))}${d.fights ? ' ' + esc(t('jst_tally', { n: d.wins ?? 0, m: d.fights })) : ''}${d.hits ? ' ' + esc(t('dgn_hits', { n: fmt(d.hits) })) : ''}</p></div>`;
 }
