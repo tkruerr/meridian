@@ -15,7 +15,7 @@ export function luckGain(s: GameState, fmt: (v: number) => string, id: LuckId): 
 export function luckCard(c: WinCtx): string {
   const { s, esc } = c, x = s.luck!;
   const btn = (id: LuckId) => `<button data-cmd="${esc(JSON.stringify({ t: 'luck', id }))}">${c.icon(LUCK_ICON[id])}<span>${esc(t('lk_' + id))}<small>${esc(luckGain(s, c.fmt, id))}</small></span></button>`;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('luck')}<b>${esc(t('lk'))}</b>${row(x.n, luckNeed(s))}<p>${esc(t('lk_t'))}</p><div class="aims"><button data-a="film" data-v="${LUCK_FILM}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('clm_go_luck'))}</small></span></button>${x.pick!.map(btn).join('')}</div></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('luck', `film:${LUCK_FILM}`)}<b>${esc(t('lk'))}</b>${row(x.n, luckNeed(s))}<p>${esc(t('lk_t'))}</p><div class="aims"><button data-a="film" data-v="${LUCK_FILM}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('clm_go_luck'))}</small></span></button>${x.pick!.map(btn).join('')}</div></div>`;
 }
 /** Stand der Reihe und was gerade wirkt */
 export function luckHtml(c: WinCtx): string {

@@ -16,7 +16,7 @@ const head = (c: WinCtx, title: string, by: number) => `<div class="genline">${f
 export function agentCard(c: WinCtx): string {
   const { s, esc } = c, a = s.agent!, m = s.countries[s.player].spy!;
   const row = (x: SpyTurn) => btn(c, { t: 'spyTurn', turn: x }, TURN_ICON[x], t('ag_' + x), t('agd_' + x, { v: turnChance(s, x) }));
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('agent')}${head(c, t('ag_title', { c: c.name(m.target) }), m.target)}<p>${esc(t('ag_' + m.op, { name: a.name }))}</p><div class="aims">${safeOpen(s) ? `<button data-a="film" data-v="${SAFE_FILM}">${c.icon('Lock')}<span>${esc(t('sf_go'))}<small>${esc(t('sf_card_s'))}</small></span></button>` : ''}${row('safe')}${row('stay')}${row('deep')}</div><small class="hint">${esc(t('ag_plan'))}</small></div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('agent', `film:${SAFE_FILM}`)}${head(c, t('ag_title', { c: c.name(m.target) }), m.target)}<p>${esc(t('ag_' + m.op, { name: a.name }))}</p><div class="aims">${safeOpen(s) ? `<button data-a="film" data-v="${SAFE_FILM}">${c.icon('Lock')}<span>${esc(t('sf_go'))}<small>${esc(t('sf_card_s'))}</small></span></button>` : ''}${row('safe')}${row('stay')}${row('deep')}</div><small class="hint">${esc(t('ag_plan'))}</small></div>`;
 }
 export function caughtCard(c: WinCtx): string {
   const { s, esc } = c, a = s.agent!, { by, until } = a.caught!, n = { name: a.name, c: c.name(by) }, cost = ransomCost(s), poor = s.countries[s.player].treasury < cost;
