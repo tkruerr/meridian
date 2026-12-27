@@ -49,6 +49,7 @@ import { gazetteCard } from './ui/gazette';
 import { tricksHtml } from './ui/tricks';
 import { gearsCard, gearsSituation } from './ui/gears';
 import { oracleCard } from './ui/oracle';
+import { mountGearSign } from './ui/gearsign';
 import { ideasFull, ideasHtml, mixCard, starsCard } from './ui/ideas';
 import { judgeCard } from './ui/judge';
 import { baronCard } from './ui/baron';
@@ -689,16 +690,17 @@ async function boot() {
   warmArt(Object.values(W_ART));
   view.warm(s);
   let acc = 0, last = performance.now(), busyMs = 0;
+  const onMap = (cell: number) => {
+    if (!started || titleOpen || introOpen) return null;
+    const q = view.viewport.toScreen((cell % s.W + 0.5) * CELL, (Math.floor(cell / s.W) + 0.5) * CELL);
+    const k = Math.max(0.78, Math.min(1.15, 0.35 + view.viewport.scale.x * 0.55));
+    return q.x < -40 || q.y < -40 || q.x > innerWidth + 40 || q.y > innerHeight + 40 ? null : { x: q.x, y: view.aboveName(q.x, q.y, 50 * k), k };
+  };
   const drawFinds = mountFinds({
-    s: () => s, fmt,
-    at: (cell) => {
-      if (!started || titleOpen || introOpen) return null;
-      const q = view.viewport.toScreen((cell % s.W + 0.5) * CELL, (Math.floor(cell / s.W) + 0.5) * CELL);
-      const k = Math.max(0.78, Math.min(1.15, 0.35 + view.viewport.scale.x * 0.55));
-      return q.x < -40 || q.y < -40 || q.x > innerWidth + 40 || q.y > innerHeight + 40 ? null : { x: q.x, y: view.aboveName(q.x, q.y, 50 * k), k };
-    },
+    s: () => s, fmt, at: onMap,
     take: () => { settle(); const ok = applyCommand(s, s.player, { t: 'find' }); if (ok) { audio.play('cheer'); render(); } return ok; },
   }, ui);
+  const drawSign = mountGearSign({ s: () => s, date: fdate, at: onMap, open: () => { win = 'council'; pageOf.council = 'hall'; savesOpen = rankOpen = false; render(); } }, ui);
   view.app.ticker.add(() => {
     const now = performance.now(), frame = Math.min(250, now - last);
     let built = false; // Oberfläche in diesem Bild neu aufgebaut: die Karte wartet mit großen Änderungen bis zum nächsten
@@ -721,6 +723,7 @@ async function boot() {
     if (hoverDue && !day.busy) hover(...hoverDue);
     view.update(s, selected, day.busy, built);
     drawFinds();
+    drawSign();
     busyMs = performance.now() - now;
   });
   // Hinter dem Startbildschirm steht die Uhr der Karte. Das erste, teure Bild entsteht trotzdem gleich nach dem Menü, sonst hinge der Klick auf „Neues Spiel“

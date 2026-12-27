@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-taube-am-pult",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Die Taube hat das Wort",
+      "en": "The pigeon has the floor"
+    },
+    "text": {
+      "de": "Bei deinen Reden zeigen Bilder jetzt, welcher Ton welche Wirkung hat. Auch für Tomaten, schreiende Babys und eine Tuba, die nicht aufhört, siehst du vorher, was Lachen, Höflichkeit oder Trotz anrichten.",
+      "en": "At your speeches, pictures now show what each tone will do. For tomatoes, crying babies and a tuba that will not stop, you can also see in advance what laughing, politeness or defiance leads to."
+    }
+  },
+  {
+    "id": "2026-12-27-sparschwein",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Ein Sparschwein so groß wie ein Minister",
+      "en": "A piggy bank the size of a minister"
+    },
+    "text": {
+      "de": "Wenn Volk, Militär, Wirtschaft oder Wissenschaft etwas von dir wollen, zeigen Bilder jetzt, was du versprichst. Und was passiert, wenn du es nicht tust oder dein Wort brichst.",
+      "en": "When the people, the military, business or science want something from you, pictures now show what you are promising. And what happens if you refuse or break your word."
+    }
+  },
+  {
     "id": "2026-12-27-pinguin-brunnen",
     "date": "2026-12-27",
     "image": "city",
