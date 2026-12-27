@@ -2457,6 +2457,19 @@
     }
   },
   {
+    "id": "2026-12-27-sturm",
+    "date": "2026-12-27",
+    "image": "sea",
+    "title": {
+      "de": "Quaki quakt: Sturm!",
+      "en": "Croaky croaks: storm!"
+    },
+    "text": {
+      "de": "Wirbelstürme mit eigenen Namen ziehen jetzt über die Karte. Wo sie wüten, kommen Heere und Flotten kaum voran, bei allen Ländern. Wetterfrosch Quaki warnt dich vorher. Stapelst du Sandsäcke, stellst du Windräder auf oder trinkst du einfach Tee? Und wenn es andere trifft, kannst du Suppe schicken.",
+      "en": "Storms with their own names now move across the map. Wherever they rage, armies and fleets hardly move, in every country. Croaky the weather frog warns you in time. Will you stack sandbags, put up windmills or just drink tea? And if others are hit, you can send soup."
+    }
+  },
+  {
     "id": "2026-12-27-klug",
     "date": "2026-12-27",
     "image": "land",
