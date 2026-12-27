@@ -713,7 +713,7 @@ async function boot() {
   let again: string | null = null;
   try { again = sessionStorage.getItem('meridian.challenge'); sessionStorage.removeItem('meridian.challenge'); } catch { /* kein Speicher */ }
   if (again && !resume) { if (again.startsWith('saga:')) beginSaga(again.slice(5)); else beginChallenge(again); render(); }
-  warmArt(Object.values(W_ART)); drawFresh((art, id, foe) => (s.player < 0 ? '' : id.startsWith('film:') ? filmPic(art, id, () => FILMS[+id.slice(5)](studio, false)) : id.startsWith('play:') ? playPic(art, `${id}-${s.countries[s.player].tag}-${foe}`, () => drillShot(s, id.slice(5), foe)) : cardPic(art, id, s.countries[s.player], s.countries[foe])));
+  warmArt(Object.values(W_ART)); drawFresh((art, id, foe) => (s.player < 0 || (!CARD_SCENES && !id.startsWith('play:')) ? '' : id.startsWith('film:') ? filmPic(art, id, () => FILMS[+id.slice(5)](studio, false)) : id.startsWith('play:') ? playPic(art, `${id}-${s.countries[s.player].tag}-${foe}`, () => drillShot(s, id.slice(5), foe)) : cardPic(art, id, s.countries[s.player], s.countries[foe])));
   view.warm(s);
   let acc = 0, last = performance.now(), busyMs = 0;
   const onMap = (cell: number) => {
@@ -2555,6 +2555,8 @@ const MIN_RECRUIT_UI = 2000;
 /** Handy: Unter einer offenen Karte wäre das angetippte Land nicht zu sehen, also wartet die Karte als Zeile. */
 function foldForLand() { if (started && view.selectedCountry >= 0 && matchMedia('(max-width:640px)').matches) deck.postpone(); }
 
+/** true: auch Entscheidungen zeigen auf der Karte die Szene aus ihrem Film; false: die ursprünglichen Plakate, nur Abenteuer ihre Spielszene */
+const CARD_SCENES: boolean = false;
 /** Bild auf der Karte eines Angebots */
 const OFFER_PIC: Record<string, string> = { alliance: 'call:ally_yes', peace: 'ask:peace', vassal: 'dare:last', tribute: 'dare:last' };
 /** Offene Entscheidung des Reichs: zwei Knöpfe, die erste Wahl kann Gold kosten. */
