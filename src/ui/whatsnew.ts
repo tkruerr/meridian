@@ -1,4 +1,4 @@
-// „Neu im Spiel“ auf dem Startbildschirm: kurze Karten mit Bild, das Neueste zuerst.
+// „Was ist neu?“ auf dem Startbildschirm: kurze Karten mit Bild, das Neueste zuerst.
 
 import { artHtml } from './art';
 import { lang } from './i18n';

@@ -629,7 +629,7 @@ function closeHelp() {
   helpHeld = false;
 }
 /** Touch-Bedienung ohne Maus (Handy, Tablet): Hinweise nennen dann Knöpfe statt Tasten. */
-// „Neu im Spiel“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
+// „Was ist neu?“: einmal je Ausgabe für wiederkehrende Spieler auf dem Startbildschirm
 const NEWS_ID = NEWS[0].de[0]; // neue Überschrift ganz oben: Das Fenster zeigt sich einmal wieder
 let newsOpen = (() => { try { return titleOpen && localStorage.getItem('meridian.news') !== NEWS_ID && localStorage.getItem('meridian.intro') === '1'; } catch { return false; } })();
 const introSeen = () => { try { return localStorage.getItem('meridian.intro') === '1'; } catch { return true; } };
@@ -637,7 +637,7 @@ let resultOpen = false;
 let finaleEnd: FinalePath | '' = ''; // Schlussbild der Weltordnung
 const ui = document.getElementById('ui')!;
 
-// Wer zum ersten Mal hier ist, kennt nichts Altes: Ihm ist „Neu im Spiel“ nicht neu, auch nicht nach der ersten Partie
+// Wer zum ersten Mal hier ist, kennt nichts Altes: Ihm ist „Was ist neu?“ nicht neu, auch nicht nach der ersten Partie
 try { if (localStorage.getItem('meridian.news') === null && localStorage.getItem('meridian.intro') !== '1') localStorage.setItem('meridian.news', NEWS_ID); } catch { /* egal */ }
 
 // Spielstände
@@ -2039,6 +2039,21 @@ function boxSelect(x0: number, y0: number, x1: number, y1: number) {
 }
 
 /** Handy, Einführung: Am oberen Kartenrand lässt sich nichts nach unten rücken, der Norden bliebe hinter dem Berater. So nah heran liegt die Zelle darunter frei. */
+/** Die Armee, auf die der Berater zeigt: die in der Hauptstadt, sonst irgendeine an Land. */
+const coachArmy = () => { const p = s.player, mine = s.armies.filter((a) => a.owner === p); return mine.find((x) => x.cell === s.countries[p].capital && x.kind !== 'fleet') ?? mine.find((x) => x.kind !== 'fleet') ?? mine[0]; };
+/** Wohin der Spieler in der Einführung tippen soll: auf seine Armee, dann auf eine Stadt als Ziel, später auf ein Nachbarland. */
+function coachSpots(): { cell: number; army?: number }[] {
+  if (!introOpen || s.player < 0) return [];
+  if (COACH_STEPS[coachAt] === 'army') { const a = coachArmy(); return a && !selected.size ? [{ cell: a.cell, army: a.id }] : []; }
+  if (COACH_STEPS[coachAt] === 'move') {
+    const from = s.armies.find((a) => selected.has(a.id) && a.kind !== 'fleet')?.cell;
+    if (from === undefined) return [];
+    const far = (cell: number) => Math.hypot((cell % s.W) - (from % s.W), Math.floor(cell / s.W) - Math.floor(from / s.W));
+    const goal = citiesOf(s, s.player).map((i) => s.cities![i].cell).filter((c) => far(c) >= 4).sort((x, y) => far(x) - far(y))[0];
+    return goal === undefined ? [] : [{ cell: goal }];
+  }
+  return COACH_STEPS[coachAt] === 'land' ? s.stats[s.player].neighbors.filter((n) => s.countries[n].alive).sort((a, b) => s.stats[b].cells - s.stats[a].cells).slice(0, 2).map((n) => ({ cell: s.countries[n].capital })) : [];
+}
 const coachZoom = (cell: number) => (introOpen && view.viewport.screenHeight > view.viewport.screenWidth ? Math.min(3, (0.46 * view.viewport.screenHeight) / ((Math.floor(cell / s.W) + 0.5) * CELL)) : 0);
 
 function centerOn(cell: number) {
@@ -2341,7 +2356,7 @@ function act(a: string, v: number) {
     case 'coachShow': {
       const cap = s.countries[p].capital;
       if (COACH_STEPS[coachAt] === 'land') { focusCountry(p); for (const n of s.stats[p].neighbors) if (s.countries[n].alive) centerHint(n); break; }
-      const mine = s.armies.filter((a) => a.owner === p), a = COACH_STEPS[coachAt] === 'army' ? mine.find((x) => x.cell === cap) ?? mine.find((x) => x.kind !== 'fleet') ?? mine[0] : undefined;
+      const a = COACH_STEPS[coachAt] === 'army' ? coachArmy() : undefined;
       centerOn(a?.cell ?? cap);
       if (a) view.markTarget(a.cell); else for (const c of citiesOf(s, p).slice(0, 4)) view.markTarget(s.cities![c].cell);
       break;
@@ -2804,6 +2819,7 @@ function render() {
   const parts: string[] = [];
   if (introOpen && (gameOver || s.exile)) introOpen = false;
   if (introOpen) stepCoach();
+  view.beacons = coachSpots();
   if (introOpen) { document.body.dataset.coach = COACH_STEPS[coachAt]; } else delete document.body.dataset.coach;
   syncTitle();
   if (!started || gameOver) setBare(false, ui);
