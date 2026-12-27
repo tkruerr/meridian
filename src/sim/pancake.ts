@@ -19,6 +19,10 @@ export function pancakeBest(l: readonly number[]): number {
   if (!m) { const go = Array.from({ length: n }, (_, i) => i), todo = [go]; m = new Map([[go.join(''), 0]]); for (const q of todo) for (let k = 1; k < n; k++) { const z = pancakeFlip(q, k), id = z.join(''); if (!m.has(id)) { m.set(id, m.get(q.join(''))! + 1); todo.push(z); } } maps.set(n, m); }
   return m.get(l.join('')) ?? 99;
 }
+/** Unter welchem Platz wenden, um dem fertigen Stapel näher zu kommen; -1, wenn er schon stimmt */
+export const pancakeTip = (l: readonly number[]): number => l.findIndex((_, k) => k > 0 && pancakeBest(pancakeFlip(l, k)) < pancakeBest(l));
+/** So viele Wendungen hätten bis zum Ende dieser Runde gereicht */
+export const pancakePar = (round: number): number => PANCAKE_PLAN.slice(0, round + 1).reduce((a, [, n]) => a + n, 0);
 export function pancakeDeal(seed: number, round: number): number[] {
   let q = 0; const [n, best] = PANCAKE_PLAN[round], roll = (m: number): number => { let h = Math.imul(seed + round * 131 + 9, 0x9e3779b1) ^ Math.imul(++q, 0x85ebca77); h = Math.imul(h ^ (h >>> 15), 0xc2b2ae35); return ((h ^ (h >>> 13)) >>> 0) % m; };
   for (let i = 0; i < 400; i++) { const pool = Array.from({ length: n }, (_, k) => k), l: number[] = []; while (pool.length) l.push(...pool.splice(roll(pool.length), 1)); if (pancakeBest(l) === best) return l; }
