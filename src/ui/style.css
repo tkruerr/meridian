@@ -1243,6 +1243,12 @@ body:has(.saves.result) .right{visibility:hidden}
 /* Schmale Tablets: Der eigene Ländername steht aus. Dafür entfallen die Pfeile an den Tempoknöpfen, ganz schmal auch der Sprachknopf (er steht in den Einstellungen) */
 @media (min-width:641px) and (max-width:1120px){.top .speed button+button svg.i{display:none}}
 @media (min-width:641px) and (max-width:900px){.top:has(.speed) .tools .lng{display:none}}
+/* Nur die Karte (ui/bare.ts) */
+.bare #ui,.bare .bulletin,.bare>.sound{opacity:0;pointer-events:none}.bare .bulletin *{pointer-events:none}
+.barebar{position:fixed;z-index:8;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;zoom:var(--uiz,1);animation:barefade 5s ease-out forwards}
+.barebar button{pointer-events:auto;display:flex;align-items:center;gap:9px;min-height:42px;padding:8px 18px;font:16px/1.2 var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--line-2);border-radius:4px;cursor:pointer}
+.barebar:hover,.barebar:focus-within{animation:none}@keyframes barefade{60%{opacity:1}to{opacity:.55}}
+.modes .baregate{margin-top:5px;padding:9px 10px;border-top:1px solid var(--line);border-radius:0;text-align:left}.modes .baregate svg.i{width:22px;height:22px;flex:none;color:var(--gold)}.modes .baregate small{display:block;color:var(--dim);font-size:13px}
 .news.saves>ul{margin:0;padding:12px 14px 16px}
 @media (max-width:640px){.raise.builds button{height:114px}.raise.builds b{bottom:58px}.raise.builds .gain{bottom:41px}.raise.builds small{flex-wrap:wrap;gap:0 3px}.raise.builds small span{flex:0 0 100%;margin:0;white-space:nowrap}}
 .drills button>i:not(.on){font-size:13px;color:var(--dim)}
