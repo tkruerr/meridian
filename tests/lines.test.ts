@@ -1,6 +1,6 @@
 // Lage: Warnungen dürfen nicht hinter Vorschlägen verschwinden.
 import { expect, it } from 'vitest';
-import { LINES, lineKey, pickLines, unhushed } from '../src/ui/lines';
+import { LINES, lineKey, pickLines, unhushed, tidyPast } from '../src/ui/lines';
 
 const make = (s: string) => [...s].map((c, i) => ({ cls: c === 'b' ? 'bad' : c === 'g' ? 'good' : '', i }));
 const show = (s: string, all = false) => { const r = pickLines(make(s), all); return { text: r.list.map((x) => (x.cls === 'bad' ? 'b' : x.cls || '-')[0]).join(''), rest: r.rest, ids: r.list.map((x) => x.i) }; };
@@ -30,4 +30,12 @@ it('Ausgeblendete Vorschläge kommen nach einem Jahr wieder, Warnungen bleiben i
   expect(unhushed(items, hush, 100).map((x) => x.cls)).toEqual(['bad']);
   expect(unhushed(items, hush, 400).length).toBe(3);
   expect(unhushed(items, undefined, 0).length).toBe(3);
+});
+
+describe('Chronik', () => {
+  it('erzählt den Fall einer Stadt nur einmal', () => {
+    const city = (day: number, key: string, n: number) => ({ day, key, keys: { city: `city:${n}` } });
+    const list = [city(1, 'ev_cityTaken', 4), city(1, 'ev_pu_fair', 4), city(1, 'ev_cityTaken', 5), city(9, 'ev_cityTaken', 6), { day: 9, key: 'ev_capital' }, city(12, 'ev_cityLost', 4)];
+    expect(tidyPast(list).map((l) => l.key)).toEqual(['ev_pu_fair', 'ev_cityTaken', 'ev_capital', 'ev_cityLost']);
+  });
 });

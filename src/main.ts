@@ -65,7 +65,7 @@ import { strideText } from './ui/stride';
 import { nationGain } from './ui/nation';
 import { SAGA_TAGS, sagaCountry, startSaga, type SagaEnd } from './sim';
 import { CHAPTER_SCENE, END_SCENE, keepEnd, sagaCard, sagaCardOpen, sagaEpilogue, sagaPick, sagaSituation, sagaStart, sagaSub, suspectName } from './ui/saga';
-import { lineKey, pickLines, unhushed } from './ui/lines';
+import { lineKey, pickLines, unhushed, tidyPast } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
 import { councilCard } from './ui/outlook';
@@ -2720,7 +2720,7 @@ function addChronicle(l: NonNullable<GameState['chronicle']>[number]) {
 
 /** Chronik als Liste: am Ende der Partie von Anfang an erzählt, in der Rangliste das Neueste zuerst. */
 function chronicleList(max: number, newest = false): string {
-  const c = s.chronicle ?? [];
+  const c = tidyPast(s.chronicle ?? []);
   if (!c.length) return '';
   const part = c.slice(-max); if (newest) part.reverse();
   const rows = part.map((l) => `<li class="${l.cls}"><span>${esc(fdate(l.day))}</span>${logFlag(l)}<em>${esc(logText(l))}</em></li>`).join('');
@@ -3662,7 +3662,7 @@ async function openPoster(): Promise<void> {
   try {
     const n = name(s.player), blob = await drawPoster(s, {
       name: n, span: t('posterSpan', { from: fdate(0), to: fdate() }), heading: t('posterMoments'), stats: realmStats(),
-      moments: moments(s.chronicle ?? []).map((l) => ({ date: fdate(l.day), text: logText(l), cls: l.cls })),
+      moments: moments(tidyPast(s.chronicle ?? [])).map((l) => ({ date: fdate(l.day), text: logText(l), cls: l.cls })),
     });
     closePoster();
     poster = { url: URL.createObjectURL(blob), blob, file: `Meridian ${n} ${fdate()}`.replace(/ß/g, 'ss').normalize('NFD').replace(/[^A-Za-z0-9\- .]+/g, '').trim().replace(/\s+/g, '-') + '.jpg', msg: '' };
