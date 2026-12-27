@@ -50,7 +50,9 @@ export type MapMode = (typeof MAP_MODES)[number];
 type RGB = [number, number, number];
 export const RELIEF_COLORS: RGB[] = [[122, 146, 96], [128, 116, 106], [208, 182, 128], [54, 106, 72], [184, 198, 202]]; // Ebene, Gebirge, Wüste, Dschungel, Tundra
 export const RES_COLORS: RGB[] = [[242, 201, 76], [40, 40, 48], [196, 98, 66], [156, 110, 224]]; // Nahrung, Öl, Eisen, Seltene Erden
-export const HEAT: RGB[] = [[196, 72, 62], [226, 196, 110], [84, 166, 112]]; // niedrig, mittel, hoch
+const HEAT_NORMAL: RGB[] = [[180, 90, 80], [208, 186, 126], [100, 150, 118]]; // niedrig, mittel, hoch
+const HEAT_CB: RGB[] = [[186, 96, 58], [212, 196, 146], [72, 118, 176]]; // Orange gegen Blau, auch bei Rot-Grün-Sehschwäche zu trennen
+export const HEAT: RGB[] = [...HEAT_NORMAL];
 const LAND_SCALE = 0.7; // Auflösung der Landfläche in der mittleren und einfachen Grafikstufe; Schrift und Zeichen bleiben scharf
 const CITY_ZOOM = 0.42; // ab hier erscheinen Städte
 const CITY_NAME_ZOOM = 1;
@@ -1221,8 +1223,11 @@ export class MapView {
     // Eine neue Schriftstufe kostet spürbar Zeit: beim Zoomen gar nicht, danach wenige Namen je Bild. Neue Namen bekommen ihre Schrift sofort.
     let fresh = performance.now() - this.zoomSince < 80 ? 0 : 6, waits = false;
     const shown: Text[] = [];
-    for (const tx of this.labelPool) {
-      if (!tx.visible) continue;
+    // Zuerst die Namen im Bild, damit nach dem Umschalten der Ansicht keine alten Farben stehen bleiben
+    const vb = this.viewport.getVisibleBounds(), inView = (tx: Text) => tx.x > vb.x && tx.x < vb.x + vb.width && tx.y > vb.y && tx.y < vb.y + vb.height;
+    const near: Text[] = [], rest: Text[] = [];
+    for (const tx of this.labelPool) if (tx.visible) (inView(tx) ? near : rest).push(tx);
+    for (const tx of near.concat(rest)) {
       // Schrift in Bildschirmgröße rastern (drei Stufen) und nur verkleinern, damit sie in jeder Zoomstufe scharf ist
       const onScreen = Math.max(mineLabel.get(tx) ? 12 : 0, Math.min(MAX_LABEL_PX, (labelSize.get(tx) ?? 10) * zoom));
       let raster = onScreen <= 12 ? 12 : onScreen <= 22 ? 22 : MAX_LABEL_PX;
@@ -1709,6 +1714,7 @@ export const DIPLO: Record<DiploKey, [number, number, number]> = { ...DIPLO_NORM
 /** Schaltet die Farben der diplomatischen Karte um (Einstellung „farbenblind-freundlich“). */
 export function setDiploPalette(colorblind: boolean): void {
   Object.assign(DIPLO, colorblind ? DIPLO_CB : DIPLO_NORMAL);
+  Object.assign(HEAT, colorblind ? HEAT_CB : HEAT_NORMAL);
 }
 
 function diplomacyColors(s: GameState): [number, number, number][] {

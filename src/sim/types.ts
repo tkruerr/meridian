@@ -566,6 +566,8 @@ export type GameEvent =
   | { type: 'canteen'; how: 'start' | 'done'; n?: number }
   | { type: 'rope'; how: 'start' | 'done'; n?: number }
   | { type: 'golf'; how: 'start' | 'done'; n?: number }
+  | { type: 'roof'; how: 'start' | 'done'; n?: number }
+  | { type: 'conga'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -866,6 +868,10 @@ export interface CanteenJob { until: number; seed: number; done?: number }
 export interface RopeJob { until: number; seed: number; done?: number }
 /** Minigolf; done nur im Film nach dem Ende (golf.ts) */
 export interface GolfJob { until: number; seed: number; done?: number }
+/** Jagd über die Dächer; done nur im Film nach dem Ende (roof.ts) */
+export interface RoofJob { until: number; seed: number; done?: number }
+/** Polonaise auf dem Staatsball; done nur im Film nach dem Ende (conga.ts) */
+export interface CongaJob { until: number; seed: number; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -1174,6 +1180,8 @@ export interface GameState {
   canteen?: CanteenJob; canteenNext?: number; // Feldküche (canteen.ts)
   rope?: RopeJob; ropeNext?: number; // Drahtseilakt (rope.ts)
   golf?: GolfJob; golfNext?: number; // Minigolf (golf.ts)
+  roof?: RoofJob; roofNext?: number; // Jagd über die Dächer (roof.ts)
+  conga?: CongaJob; congaNext?: number; // Polonaise (conga.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)

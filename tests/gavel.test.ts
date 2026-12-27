@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, GAVEL_SHARE, gavelCost, gavelMood, gavelOpen, loadGame, LOTS, saveGame, tick } from '../src/sim';
+import { applyCommand, createGame, GAVEL_SHARE, gavelHeir, openGavel, gavelCost, gavelMood, gavelOpen, loadGame, LOTS, saveGame, tick } from '../src/sim';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(rd('modern'), rd('modern-extras'));
 function hall(gold = 60, seed = 3) {
@@ -46,4 +46,8 @@ it('Ohne Antwort schlägt der Hammer von selbst, ohne Gold geht nur Aussteigen',
   expect(applyCommand(s, p, { t: 'gavel', act: 'bid' })).toBe(false);
   for (let i = 0; i < 27; i++) tick(s);
   expect(s.gavel).toBeUndefined(); expect(s.lotsGone).toHaveLength(1);
+});
+
+it('Übung: beginnt sofort, und wer am längsten durchhält, bekommt das Stück beim Aussteigen', () => {
+  for (let seed = 0; seed < 30; seed++) { const { s, p, k } = hall(); k.treasury = 1e4; openGavel(s, seed); const n = seed % 4; for (let i = 0; i < n && s.gavel; i++) applyCommand(s, p, { t: 'gavel', act: 'bid' }); if (!s.gavel) continue; const heir = gavelHeir(s), was = s.countries[heir].treasury, g = s.gavel; expect(applyCommand(s, p, { t: 'gavel', act: 'pass' })).toBe(true); expect(s.countries[heir].treasury).toBeCloseTo(was - g.price, 4); }
 });

@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-27-polonaise",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Polonaise auf dem Staatsball",
+      "en": "Conga line at the state ball"
+    },
+    "text": {
+      "de": "Die Kapelle spielt, und du tanzt voran: Sammle zwölf Gäste ein, aber tanz nicht in deine eigene Schlange.",
+      "en": "The band plays and you lead the dance: gather twelve guests, but do not dance into your own line."
+    }
+  },
+  {
+    "id": "2026-12-27-daecher",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Jagd über die Dächer: Spring, Waldi!",
+      "en": "Rooftop chase: jump, Waldi!"
+    },
+    "text": {
+      "de": "Mimi Mitternacht flieht mit den Pralinen, und Kommissar Waldi rennt hinterher. Ein Tipp, ein Sprung: über Schornsteine, Lücken und schlafende Katzen.",
+      "en": "Mimi Midnight flees with the chocolates, and Inspector Waldi runs after her. One tap, one jump: over chimneys, gaps and sleeping cats."
+    }
+  },
+  {
+    "id": "2026-12-27-auktionssaal",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Im Auktionssaal: Zum Ersten, zum Zweiten …",
+      "en": "In the auction hall: going once, going twice …"
+    },
+    "text": {
+      "de": "Bei Versteigerungen sitzt du jetzt mit im Saal. Drei Länder heben ihre Schilder, wer schwitzt, ist bald pleite, und der Hammer wartet nicht.",
+      "en": "At auctions you now sit in the hall yourself. Three countries raise their paddles, whoever sweats is nearly broke, and the hammer does not wait."
+    }
+  },
+  {
     "id": "2026-12-27-weltspiele-selbst",
     "date": "2026-12-27",
     "image": "city",

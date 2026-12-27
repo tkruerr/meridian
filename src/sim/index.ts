@@ -108,6 +108,8 @@ export * from './cargo';
 export * from './cave';
 export * from './fair';
 export * from './junction';
+export * from './conga';
+export * from './roof';
 export * from './golf';
 export * from './rope';
 export * from './canteen';
