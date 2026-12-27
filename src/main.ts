@@ -1169,7 +1169,7 @@ function handleEvents(evs: GameEvent[]) {
         key = e.won ? 'ev_victory' : 'ev_defeat'; keys = { goal: 'goal_' + e.goal }; cls = e.won ? 'good' : 'bad';
         // Ausscheiden zeigt schon den eigenen Dialog „Dein Land ist gefallen“
         if (e.goal === 'challenge' && s.settings.victory.id) { const id = s.settings.victory.id, n = challengeStars(s); newBest = n > (bestStars()[id] ?? 0); keepStars(id, n); }
-        if (p >= 0 && s.countries[p].alive) { resultOpen = true; speed = 0; }
+        if (p >= 0 && s.countries[p].alive) { resultOpen = true; speed = 0; if (soundOpen) { soundOpen = false; renderSound(); } }
         break;
     }
     if (!key) continue;
