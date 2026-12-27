@@ -178,6 +178,7 @@ import { cardTitle, Deck, lookedAway, SLOW_PACE, type Card } from './ui/deck';
 import { takeOver, watchOnly } from './ui/watching';
 import { backCard, worthBack } from './ui/comeback';
 import { addNote, pinned, putAway, settled, subject, tickOff, ownDoing, weighty, type Note } from './ui/notices';
+import { MapKeys, mapKey } from './ui/mapkeys';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
 import type { Shot } from './ui/filmset';
 import { petFilm, aimFilm, honourFilm, promoteFilm, orderFilm, campaignFilm, spaceFilm, polarFilm, startupFilm, ideaFilm, offerFilm, hireFilm, ribbonFilm, caughtFilm, pinchFilm, squeezeFilm, votedOutFilm, fallenFilm, answerFilm, loomFilm, tollFilm, brinkFilm, affairFilm, overthrowFilm, wonderRaceFilm, heartsFilm, bubbleFilm, captureFilm, grumbleFilm, perilFilm, dryFilm, musterFilm, wedgeFilm, feudFilm, strayFilm, proxyFilm, frostFilm, ferryFilm, warbondFilm, fallFilm, yokeFilm, cabalFilm, dragonFilm, joustFilm, tickFilm, salonFilm, visitorFilm, giantFilm, goldenFilm, mateFilm, ladderFilm, luckFilm, overlordFilm, cheekFilm, newsroomFilm, internFilm, bluffFilm, haggleFilm, tripFilm, scentFilm, courtFilm, congaFilm, roofFilm, saleFilm, gamesFilm, golfFilm, ropeFilm, canteenFilm, geeseFilm, soapboxFilm, fireworksFilm, suitcaseFilm, marblesFilm, atlasFilm, passesFilm, anglingFilm, tugFilm, parcelFilm, towerFilm, shadowFilm, zodiacFilm, cakeFilm, magicFilm, capsuleFilm, diveFilm, movieFilm, incogFilm, prankFilm, afterEnd, afterWall, chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, sweepFilm, coinFilm, veilFilm, coupFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, cargoFilm, caveFilm, fairFilm, junctionFilm, pancakeFilm, heistFilm, penpalFilm, pralineFilm, snowballFilm, dudFilm, seekFilm, morseFilm, bikeFilm, sheepFilm, circusFilm, loafFilm, barterFilm, darkFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
@@ -727,6 +728,7 @@ async function boot() {
       }
     } else if (fullDue) render();
     if (hoverDue && !day.busy) hover(...hoverDue);
+    driveMap(frame);
     view.update(s, selected, day.busy, built);
     drawFinds();
     drawSign();
@@ -1639,6 +1641,8 @@ function bindInput() {
     onTap(q.x, q.y, e.shiftKey, mode);
   });
   el.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('keyup', (e) => { const k = mapKey(e.key, e.code); if (k) keysHeld.lift(k); });
+  window.addEventListener('blur', () => keysHeld.drop());
   window.addEventListener('keydown', (e) => {
     if ((e.target instanceof HTMLInputElement && !(e.key === 'Escape' && soundPanel.contains(e.target))) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'F11' && isDesktopApp()) { e.preventDefault(); void toggleFullscreen(); return; }
@@ -1647,6 +1651,14 @@ function bindInput() {
     const digit = /^(Digit|Numpad)[1-4]$/.test(code) ? code.slice(-1) : e.key >= '1' && e.key <= '4' && e.key.length === 1 ? e.key : '';
     const k = code.startsWith('Key') ? code.slice(3).toLowerCase() : e.key.toLowerCase();
     const playing = started && s.player >= 0 && !gameOver;
+    const move = mapKey(e.key, code);
+    if (move) {
+      // Im offenen Fenster wechseln die Pfeile den Reiter, sonst gehören sie der Karte
+      const at = win && (move === 'left' || move === 'right') ? (document.activeElement?.closest('.win .pages') as HTMLElement | null) : null;
+      if (at) { const list = [...at.querySelectorAll<HTMLElement>('button')], n = list.findIndex((b) => b.getAttribute('aria-current') === 'true'); list[(n + (move === 'left' ? list.length - 1 : 1)) % list.length]?.click(); ui.querySelector<HTMLElement>('.win .pages button[aria-current="true"]')?.focus({ preventScroll: true }); e.preventDefault(); }
+      else if (mapFree() && !(e.target instanceof HTMLSelectElement)) { e.preventDefault(); if (!e.repeat) keysHeld.press(move); }
+      return;
+    }
     if (e.repeat && code !== 'KeyR') return;
     if (bareOn() && code !== 'Space' && !digit && !'lmf'.includes(k)) { setBare(false, ui); if (k === 'k' || e.key === 'Escape') return; }
     if (code === 'Space' || e.key === ' ') { e.preventDefault(); if (helpOpen) { act('helpOff', 0); return; } if (!gameOver && started) setSpeed(speed ? 0 : lastSpeed); }
@@ -2755,13 +2767,26 @@ function cardPile(): { card: string; strip: string } {
   return { card, strip: head || slow || later || ask ? `<div class="pile">${slow}<div>${head}<span class="grow"></span>${ask}${later}</div>${list}</div>` : '' };
 }
 
+// Karte mit Pfeiltasten, Plus und Minus bewegen
+const keysHeld = new MapKeys();
+const mapFree = (): boolean => !titleOpen && !win && !helpOpen && !savesOpen && !rankOpen && !soundOpen && !resultOpen && !poster && !document.body.classList.contains('filming');
+function driveMap(ms: number): void {
+  const q = keysHeld.step(Math.min(ms, 60)); // nach einem Aussetzer nicht springen
+  if (!q) return;
+  if (!mapFree()) { keysHeld.drop(); return; }
+  const vp = view.viewport;
+  vp.plugins.remove('animate');
+  if (q.zoom !== 1) { vp.setZoom(vp.scale.x * q.zoom, true); (vp.plugins.get('clamp-zoom') as { clamp?: () => void } | null)?.clamp?.(); }
+  if (q.dx || q.dy) vp.moveCenter(vp.center.x + q.dx / vp.scale.x, vp.center.y + q.dy / vp.scale.y);
+}
+
 // Wer mit der Tastatur spielt, landet nach dem Öffnen im Fenster und nach dem Schließen wieder auf dessen Knopf
 let byKey = false, focusWin: WindowId | '' = '', focusLand = -1;
 function followFocus(): void {
   const from = focusWin, land = focusLand;
   focusWin = started ? win : ''; focusLand = started ? -1 : view.selectedCountry;
   if (!byKey) return;
-  const go = focusWin !== from ? (focusWin ? '.win .jump button[aria-selected="true"], .win .jump button, .win button' : `.dock button[data-v="${WINDOWS.indexOf(from as WindowId)}"]`) : focusLand !== land && focusLand >= 0 ? 'button[data-a="play"]' : '';
+  const go = focusWin !== from ? (focusWin ? (['.win .pages button[aria-current="true"]', '.win .winbody button:not(:disabled)'].find((q) => ui.querySelector(q)) ?? '.win button') : `.dock button[data-v="${WINDOWS.indexOf(from as WindowId)}"]`) : focusLand !== land && focusLand >= 0 ? 'button[data-a="play"]' : '';
   if (go) ui.querySelector<HTMLElement>(go)?.focus({ preventScroll: true });
 }
 function render() {
