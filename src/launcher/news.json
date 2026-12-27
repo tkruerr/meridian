@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-schattentheater",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Schattentheater: Was steckt dahinter?",
+      "en": "Shadow theatre: what is behind it?"
+    },
+    "text": {
+      "de": "Hinter dem Tuch brennt eine Lampe, und vorn siehst du nur Schatten. Mal stehen sie auf dem Kopf, mal drehen sie sich, und am Ende liegen drei übereinander. Erkennst du alle?",
+      "en": "A lamp burns behind the cloth, and from the front you only see shadows. Some are upside down, some are spinning, and in the end three lie on top of each other. Can you tell them all?"
+    }
+  },
+  {
     "id": "2026-12-27-sternwarte",
     "date": "2026-12-27",
     "image": "city",
