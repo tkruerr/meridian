@@ -58,6 +58,7 @@ const LAND_SCALE = 0.7; // Auflösung der Landfläche in der mittleren und einfa
 const CITY_ZOOM = 0.42; // ab hier erscheinen Städte
 const CITY_NAME_ZOOM = 1;
 const SKYLINE_ZOOM = 1.7; // ab hier Stadtbilder statt Punkte
+const HOME_SKYLINE = 0.7; // im eigenen Land schon früher, damit auch ein Riese wie die USA lebendig aussieht
 const ROAD_ZOOM = 0.9;
 const MAX_CITY_NAMES = 70;
 const ZOOM_STEP = Math.log(1.12); // so weit darf der Zoom laufen, bevor Zeichen in Bildschirmgröße neu gezeichnet werden
@@ -1083,7 +1084,7 @@ export class MapView {
         g.moveTo(x - q * 0.36, y - q * 0.6).lineTo(x - q * 0.36, y + q * 0.6).moveTo(x + q * 0.36, y - q * 0.6).lineTo(x + q * 0.36, y + q * 0.6).stroke({ color: col, width: 1.6 * u });
       }
       if (show) {
-        const min = minCityPop(scale), wonders = vb ? wonderSites(s) : new Map<City, string[]>();
+        const min = minCityPop(scale), home = !vb && !this.low && scale >= HOME_SKYLINE, wonders = vb || home ? wonderSites(s) : new Map<City, string[]>();
         for (const c of s.cities!) {
           const o = s.owner[c.cell], cap = o !== NONE && s.countries[o].capital === c.cell;
           if (c.pop < min && !cap && c.grow === undefined) continue;
@@ -1099,6 +1100,7 @@ export class MapView {
             if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) this.showTown(s, c, x, y, u * (0.85 + scale * 0.22 + Math.max(0, scale - 3) * 0.24), cap, own, wonders.get(c), cap && !!s.countries[o].wonder);
             continue;
           }
+          if (home && mine) { this.showTown(s, c, x, y, u * (0.85 + scale * 0.22), cap, own, wonders.get(c), cap && !!s.countries[o].wonder); continue; }
           if (c.b.fort) { // Sternschanze um den Ort, je Ausbaustufe kräftiger
             const r = (cap ? 7.6 : 6) * u + (c.b.fort - 1) * 0.7 * u;
             g.star(x, y, 8, r, r * 0.76).fill({ color: INK, alpha: 0.42 }).stroke({ color: own, width: (0.7 + 0.25 * c.b.fort) * u, alpha: 0.9, join: 'miter' });
@@ -1355,7 +1357,7 @@ export class MapView {
     const wide = h.w * zoom;
     if (h.tx.width * zoom < wide) { h.tx.anchor.y = 0.5; h.tx.position.set(h.x, h.y); return; }
     const ring = Math.max(9, wide * 0.7 + 4) / zoom;
-    const near = Math.max(0, Math.min(1, (zoom - 0.85) / 0.15)), army = near * ((21 * mapUi + nameDrop(zoom) * 1.25) / zoom + armyRadius(ARMY_SIZE, zoom) * 2.7); // ab hier rückt die Garnison unter die Stadt (armySpot), der Name noch darunter
+    const near = Math.max(0, Math.min(1, (zoom - HOME_SKYLINE + 0.15) / 0.15)), army = near * ((21 * mapUi + nameDrop(zoom) * 1.25) / zoom + armyRadius(ARMY_SIZE, zoom) * 2.7); // ab hier rückt die Garnison unter die Stadt (armySpot), der Name noch darunter
     h.tx.anchor.y = 0; h.tx.position.set(h.x, h.y + Math.max(ring, army) + 1 / zoom);
     this.homeTwin = this.namedTwin();
     if (this.homeTwin) h.tx.alpha = 0;
@@ -1951,7 +1953,7 @@ const TOWN_U = 4;
 const nameDrop = (scale: number) => Math.max(0, scale - 3) * 2.2 * mapUi;
 
 export function armySpot(s: GameState, a: Army, scale: number): [number, number] {
-  const p = armyPos(s, a.cell, a.next, a.progress, s.W), k = Math.min(1, (scale - 0.85) / 0.15);
+  const p = armyPos(s, a.cell, a.next, a.progress, s.W), k = Math.min(1, (scale - (a.owner === s.player ? HOME_SKYLINE - 0.15 : 0.85)) / 0.15);
   if (k <= 0 || !s.cities) return p;
   if (isCity(s, a.cell)) p[1] += k * (a.next >= 0 ? 1 - a.progress : 1) * ((21 * mapUi + nameDrop(scale) * 1.25) / scale + armyRadius(a.strength, scale) * 1.25);
   return p;
