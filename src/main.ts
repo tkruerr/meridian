@@ -3482,13 +3482,19 @@ function oddsHtml(list: GameState['armies']): string {
   const q = x.own / Math.max(1, x.own + x.their), word = q > 0.6 ? 'od_good' : q < 0.4 ? 'od_bad' : 'od_even';
   return `<div class="clash odds" title="${esc(t('od_hint'))}"><span>${flagHtml(s.countries[s.player])}${esc(fmt(x.own))}</span><b>${esc(t(word))}</b><span>${esc(fmt(x.their))}${flagHtml(s.countries[x.foe])}</span><i class="tug"><i style="width:${Math.round(q * 100)}%"></i></i>${x.friends ? `<small>${esc(t('od_friends', { v: fmt(x.friends) }))}</small>` : ''}</div>`;
 }
+/** Beim Blättern bleibt neben dem Schließen stehen, um welches Land oder welche Armeen es geht. */
+function sideName(): string {
+  const c = view.selectedCountry, list = c < 0 && selected.size ? s.armies.filter((a) => selected.has(a.id)) : [];
+  if (c < 0 && !list.length) return '';
+  return `<span class="sidename" aria-hidden="true">${flagHtml(s.countries[c < 0 ? list[0].owner : c])}<b>${esc(c < 0 ? t(selWord(list), { n: list.length }) : name(c))}</b></span>`;
+}
 
 function sidePanel(): string {
   const p = s.player;
   const out: string[] = [];
   if (gameOver) return '';
   if (view.selectedCountry < 0 && sideMin[selected.size ? 'army' : 'sit']) return `<button class="sidemin" data-a="sideMin" aria-pressed="true" title="${esc(t('panelShow'))}">${icon('Plus')}</button><h2>${esc(selected.size ? t(selWord(s.armies.filter((a) => selected.has(a.id))), { n: selected.size }) : t('situation'))}</h2>`;
-  out.push(`<button class="sidemin" data-a="sideMin" aria-pressed="false" title="${esc(t(view.selectedCountry >= 0 ? 'panelClose' : 'panelHide'))}">${icon('X')}</button>`);
+  out.push(`<button class="sidemin" data-a="sideMin" aria-pressed="false" title="${esc(t(view.selectedCountry >= 0 ? 'panelClose' : 'panelHide'))}">${icon('X')}${sideName()}</button>`);
   const list = s.armies.filter((a) => selected.has(a.id));
   if (list.length && p >= 0) {
     const men = list.reduce((x, a) => x + a.strength, 0), extra = s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : '';
