@@ -282,6 +282,7 @@ export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
 export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
+export type LastAct = 'shield' | 'hills' | 'deal';
 export type RefillMode = 'all' | 'half' | 'none';
 export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
 /** Zeitmaschine (clock.ts): Einträge im Notizbuch und Mitbringsel der Zeitreise */
@@ -673,6 +674,7 @@ export type GameEvent =
   | { type: 'judge'; how: 'case' | 'right' | 'wrong' | 'split' | 'caught'; c: number; on: number }
   | { type: 'bazaar'; how: 'open' | 'mine' | 'gone' | 'loot' | 'lost' | 'bye' | 'bid' | 'sold' | 'swap' | 'walk' | 'sneak' | 'caught'; id: BazaarId; c?: number; gold?: number }
   | { type: 'storm'; how: 'warn' | 'bags' | 'mills' | 'hit' | 'veer' | 'aid' | 'friend' | 'need'; c?: number; city?: number; gold?: number }
+  | { type: 'last'; how: 'start' | LastAct; c: number }
   | { type: 'ambush'; by: number; on: number; n: number }
   | { type: 'kessel'; how: 'in' | 'foe' | 'out' | 'caught' | 'hold' | 'air' | 'flag' | 'free' | 'soup' | 'soupNo' | 'song' | 'gap'; c: number; n: number }
   | { type: 'meteor'; how: 'fall' | 'meet' | 'won' | 'lost' | 'gone'; c?: number }
@@ -1150,6 +1152,7 @@ export interface GameState {
   legend?: { lost?: Lore & { by: number; until: number }; oath?: { foe: number; id: LoreId; city: number; until: number; n: number } }; // untergegangene Tradition und Schwur (legend.ts)
   need?: { foe: number; until: number }; // Stunde der Not (need.ts)
   needNext?: number;
+  last?: { next: number; until?: number; foe?: number; fx?: number }; // der letzte Zug (last.ts): offen bis until, fx Kampf aus den Bergen bis zu diesem Tag
   needFx?: { id: NeedId; until: number };
   plot?: { members: number[]; day: number; out?: number[]; done?: string[]; quiet?: boolean; kind?: PlotKind; seed?: number }; // Koalition berät sich gegen den Spieler (plot.ts)
   plotNext?: number;
