@@ -167,7 +167,7 @@ button.bwide:disabled .art{filter:saturate(.35) brightness(.72)}
 .bell{position:relative}.top .bell .count{position:absolute;right:-1px;top:0;min-width:16px;padding:0 4px;font-size:11px;line-height:16px}
 .notes{overflow-y:auto;overscroll-behavior:contain;padding:4px 8px 8px}
 .log p{display:grid;grid-template-columns:21px 1fr auto;gap:0 9px;align-items:start;padding:5px 4px 5px 9px;border-left:2px solid transparent;line-height:1.3}
-.log p .flag{margin-top:2px;width:21px}.log .flag.none{visibility:hidden}.log .flag:not(.real){height:15px}
+.log p .flag{margin-top:2px;width:21px}.log p>.who{display:grid;justify-items:center;gap:2px}.log p>.who:has(.flag+.flag) .flag{width:19px;height:14px;margin-top:1px}.log .flag.sign{background:none;box-shadow:none;border:0;color:var(--dim);display:grid;place-items:center}.log .flag.sign svg{width:17px;height:17px}.log .flag:not(.real){height:15px}
 .log p small{font-size:12px;line-height:1.3;font-variant-numeric:tabular-nums}.log p.none{display:block;color:var(--dim)}
 .log p.bad{border-left-color:var(--war)}.log p.good{border-left-color:var(--good)}
 .log p[data-c]{cursor:pointer}.log p[data-c]:hover{background:var(--navy-3)}
@@ -563,7 +563,7 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 .rank>ol>li{padding:0}.rank>ol>li>button.link{display:flex;gap:11px;align-items:center;width:100%;padding:6px 0;color:inherit;text-align:left}.rank>ol>li>button.link:hover{background:var(--navy-3)}
 .rank>ol>li>button>span:first-child{width:24px;text-align:right;color:var(--dim)}.rank>ol>li small{display:flex;gap:5px;align-items:center;width:78px;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}.rank>ol>li small svg.i{width:14px;height:14px}.rank>ol>li b{min-width:34px;text-align:right}
 @media (max-width:640px){.rank>ol>li small{display:none}.podiumbox .step b{font-size:15px}}
-.chron li em{font-style:normal}.chron li .flag{margin-top:1px;width:21px}.chron li .flag.none{visibility:hidden}.chron li .flag:not(.real){height:15px}
+.chron li em{font-style:normal}.chron li .flag{margin-top:1px;width:21px}.chron li .who{display:flex;gap:3px;width:41px;align-items:flex-start}.chron li .who:has(.flag+.flag) .flag{width:19px;height:14px;margin-top:2px}.chron li .flag.sign{width:41px;background:none;display:block}.chron li .flag.sign svg{width:17px;height:17px;margin-left:2px}.chron li .flag:not(.real){height:15px}
 
 /* Handel: Knöpfe mit Partner und Preis am Tag */
 .w-trade .duo>button{flex-direction:column;gap:3px;min-width:78px;padding:5px 10px;justify-content:center}.w-trade .duo>button small{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--gold-2)}.w-trade .duo>button .flag{width:18px;height:13px}
