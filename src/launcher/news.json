@@ -2847,6 +2847,19 @@
     }
   },
   {
+    "id": "2026-12-27-nachschub-angriff",
+    "date": "2026-12-27",
+    "image": "revolt",
+    "title": {
+      "de": "Wer füllt die Lücken?",
+      "en": "Who fills the gaps?"
+    },
+    "text": {
+      "de": "Greifst du ein Land an, fragt General Otto jetzt nach Nachschub. Sagst du ja, rücken neue Armeen nach, sobald dein Vorsprung schrumpft. Das macht im Angriff einen großen Unterschied.",
+      "en": "When you attack a country, General Otto now asks about reinforcements. If you say yes, new armies move up as soon as your lead shrinks. In an attack this makes a big difference."
+    }
+  },
+  {
     "id": "2026-12-27-neuer-anfang",
     "date": "2026-12-27",
     "image": "dawn",

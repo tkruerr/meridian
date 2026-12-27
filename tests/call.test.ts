@@ -51,3 +51,14 @@ it('Ohne Rekruten, aber mit vollen Kassen lassen sich Söldner anheuern', () => 
   expect(s.armies.filter((a) => a.owner === p).length).toBe(own + n);
   expect(gold - k.treasury).toBeCloseTo(price, 0);
 });
+it('Wer selbst angreift, wird einmal nach Nachschub gefragt', () => {
+  const s = createGame(scn, 3), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('DEU'));
+  s.countries[p].treasury = 800; s.countries[p].manpower = 200000;
+  expect(applyCommand(s, p, { t: 'declareWar', target: id('DN1') })).toBe(true);
+  for (let i = 0; i < 40 && !callOpen(s); i++) { delete s.speech; delete s.clash; delete s.asked; tick(s); }
+  expect(callOpen(s)).toBe(true); expect(s.callPush).toBe(true);
+  const n = s.armies.filter((a) => a.owner === p).length;
+  expect(applyCommand(s, p, { t: 'call', act: 'flow' })).toBe(true);
+  expect(s.armies.filter((a) => a.owner === p).length).toBe(n); // stark genug: noch kein Mann mehr
+  expect(s.muster).toBe(true); expect(s.callPush).toBeUndefined(); expect(callOpen(s)).toBe(false);
+});

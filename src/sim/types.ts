@@ -710,7 +710,7 @@ export type GameEvent =
   | { type: 'giant'; how: 'start' | 'round' | 'last' | 'left' | 'join' | 'caught' | 'awe' | 'broke' | 'yield' | 'off' | 'war' | 'won' | 'over'; foe?: number; n?: number }
   | { type: 'gavel'; how: 'start' | 'won' | 'lost' | 'none'; lot: string; by?: number; gold?: number; share?: number }
   | { type: 'dry'; how: 'start' | DryAct; n?: number }
-  | { type: 'call'; how: 'start' | CallAct; n?: number }
+  | { type: 'call'; how: 'start' | CallAct; n?: number; push?: boolean }
   | { type: 'peril'; how: 'start' | PerilAct; city: number; foe: number }
   | { type: 'squeeze'; how: 'start' | 'join' | 'hit' | 'leak' | 'cowed' | 'defied' | 'won' | 'stop' | 'fail' | 'off'; foe: number; by?: number }
   | { type: 'bubble'; how: 'start' | 'sign' | 'crash' | 'crashSafe' | Exclude<BubbleAct, 'wait'>; idea: string; gold?: number; paid?: number }
@@ -1377,7 +1377,7 @@ export interface GameState {
   gavel?: { lot: string; price: number; lead: number; bids: GavelBid[]; turn: number; until: number }; gavelNext?: number; lots?: string[]; lotsGone?: string[];
   refill?: RefillMode; fillPay?: number; // Auffüllen der Armeen: Vorgabe des Spielers (fehlt: 'half') und das Gold, das gestern dafür weg war (fill.ts)
   dry?: number; dryNext?: number; // Karte „Die Kasse ist leer“: offen bis, nächste frühestens (dry.ts)
-  call?: number; callNext?: number; // Karte „Zu wenige Soldaten“: offen bis, nächste frühestens (muster.ts)
+  call?: number; callNext?: number; callPush?: boolean; pushNext?: number; // Karte „Zu wenige Soldaten“: offen bis, nächste frühestens; push: Frage nach Nachschub beim eigenen Angriff (muster.ts)
   muster?: boolean; // im Krieg laufend neue Armeen aufstellen (muster.ts)
   standing?: StandingId; // was Armeen des Spielers ohne Befehl im Krieg tun; fehlt = guard (ai.ts)
   treaties?: { kind: 'repar' | 'disarm'; by: number; on: number; until: number; cap?: number }[]; // laufende Vertragspflichten
