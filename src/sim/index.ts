@@ -148,6 +148,7 @@ export * from './yoke';
 export * from './warbond';
 export * from './liege';
 export * from './ladder';
+export * from './worldgames';
 export * from './luck';
 export * from './cabal';
 export { bubbleBlock, bubbleOn, bubbleOpen, bubbleSigns, bubbleWorth, CRASH_LEFT, guardCost, SLUMP, SLUMP_DAYS, slumpLoss, stakeCost, STAKES } from './bubble';

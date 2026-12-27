@@ -1244,3 +1244,7 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 .lhbar em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
 /* Weg zum Startbildschirm oben in den Einstellungen */
 .sound .home{margin:14px 16px;padding:0 0 12px;border-bottom:1px solid var(--line)}.sound .home button{width:100%;justify-content:center;min-height:44px;border-color:var(--gold)}.sound .home button svg.i{color:var(--gold)}.sound .home .hint{margin:6px 0 0}
+/* Tabelle der Weltspiele (ui/worldgames.ts) */
+.wsptab { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 3px; }
+.wsptab li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 3px 8px; border-radius: 4px; background: rgba(255,255,255,.05); font-size: .9em; }
+.wsptab li.me { background: rgba(240,184,58,.2); }

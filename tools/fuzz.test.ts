@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
+import { vassalize } from '../src/sim/actions';
 import { updateGeography, updateStats } from '../src/sim/state';
 import { ringOpen, candidates, enemiesOf, openPost, OCC_IDS, LEAGUE_FOCUS, OP_IDS, STANCE_IDS, applyCommand, citiesOf, clauseOptions, ultimatumOptions, createGame, loadGame, saveGame, tick, BUILDINGS, COURSE_IDS, MOTIONS, PROJECTS, SPY_OPS, TECHS, UNIT_KINDS, WONDERS, type Command, type StrikeKind } from '../src/sim';
 
@@ -67,6 +68,18 @@ it('Zufallsbefehle', () => {
         if (cmd.t === 'declareWar' && rnd(6)) continue; // sonst ist das Land nach wenigen Monaten weg
         try { if (applyCommand(s, p, cmd)) { ok++; used[cmd.t] = (used[cmd.t] ?? 0) + 1; } } catch (e) { out.push(`${tag} Tag ${s.day}: Befehl ${JSON.stringify(cmd)} wirft ${(e as Error).message}`); }
       }
+      // Karten, die selten offen sind: jeden Tag ein Versuch mit jeder
+      const one = <T>(...l: T[]): T => l[rnd(l.length)];
+      const cards = [
+          { t: 'yoke', act: one('keep', 'buy', 'hide', 'tear', 'lull', 'low', 'dare', 'pay', 'stand') }, { t: 'jab', tone: one('joke', 'firm', 'cool') }, { t: 'warbond', act: one('full', 'half', 'late', 'none') },
+          { t: 'liege', act: one('bow', 'trick', 'refuse', 'friend', 'own', 'rise', 'talk', 'wait') }, { t: 'ladder', act: one('feast', 'fund', 'brains', 'near', 'far', 'no', 'pay', 'silly', 'dodge') },
+          { t: 'dry', act: one('rest', 'home', 'bond', 'loan', 'tax', 'wait') }, { t: 'fall', act: one('free', 'pass', 'grab', 'help') }, { t: 'cabal', act: one('gold', 'pass', 'dare') }, { t: 'giant', act: one('woo', 'awe', 'wait', 'yield', 'stand') }, { t: 'gavel', act: one('bid', 'pass') },
+        ] as unknown as Command[];
+      for (const cmd of cards) if (!rnd(4)) try { if (applyCommand(s, p, cmd)) { ok++; const k = `${cmd.t}:${(cmd as { act?: string; tone?: string }).act ?? ''}`; used[k] = (used[k] ?? 0) + 1; } } catch (e) { out.push(`${tag} Tag ${s.day}: Karte ${JSON.stringify(cmd)} wirft ${(e as Error).message}`); }
+      // Damit auch Vasallen und Abrüstungsverträge vorkommen
+      const big = s.stats[p].neighbors.find((n) => s.countries[n]?.alive && s.countries[n].overlord < 0) ?? -1;
+      if (d % 700 === 300 && big >= 0 && s.countries[p].overlord < 0) vassalize(s, p, big);
+      if (d % 700 === 650 && big >= 0) (s.treaties ??= []).push({ kind: 'disarm', by: big, on: p, until: s.day + 900, cap: 20000 });
       try { tick(s); } catch (e) { out.push(`${tag} Tag ${s.day}: tick wirft ${(e as Error).message}`); break; }
       if (d % 30 === 0) {
         for (const c of s.countries) if (!Number.isFinite(c.treasury) || !Number.isFinite(c.manpower)) out.push(`${tag} Tag ${s.day}: ${c.tag} Zahl kaputt`);

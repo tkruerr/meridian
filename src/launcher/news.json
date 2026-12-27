@@ -1677,6 +1677,19 @@
     }
   },
   {
+    "id": "2026-12-27-weltspiele",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Die Weltspiele kommen!",
+      "en": "The World Games are coming!"
+    },
+    "text": {
+      "de": "Käserollen, Badewannen-Rudern, Gummistiefel-Weitwurf: Alle drei Jahre trifft sich die ganze Welt. Hol die Spiele in dein Land, trainiere dein Team oder koche Omas geheime Kraftsuppe. Und dann: auf Nummer sicher gehen oder alles auf Gold setzen?",
+      "en": "Cheese rolling, bathtub rowing, welly throwing: every three years the whole world meets. Bring the Games to your country, train your team or cook the secret power soup. And then: play it safe or go all out for gold?"
+    }
+  },
+  {
     "id": "2026-12-27-rangliste",
     "date": "2026-12-27",
     "image": "dawn",
