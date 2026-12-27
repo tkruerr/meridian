@@ -124,7 +124,7 @@ import { meetVoyage } from './voyage';
 import { meetThief } from './thief';
 import { meetGazette } from './gazette';
 import { playTrick } from './tricks';
-import { pickStar, playIdea } from './ideas';
+import { closeMix, pickStar, playIdea } from './ideas';
 import { meetJudge } from './judge';
 import { meetBaron } from './baron';
 import { meetClock } from './clock';
@@ -475,6 +475,7 @@ export type Command =
   | { t: 'trick'; id: TrickId }
   | { t: 'idea'; id: IdeaId; swap?: true }
   | { t: 'star'; id: StarId }
+  | { t: 'mix' }
   | { t: 'judge'; act: JudgeAct; at?: number }
   | { t: 'baron'; act: BaronAct; at?: number }
   | { t: 'tinker'; a: string; b: string }
@@ -788,6 +789,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'clock': return who === s.player && meetClock(s, cmd.act);
     case 'baron': return who === s.player && meetBaron(s, cmd.act, cmd.at);
     case 'judge': return who === s.player && meetJudge(s, cmd.act, cmd.at);
+    case 'mix': return who === s.player && closeMix(s);
     case 'star': return who === s.player && pickStar(s, cmd.id);
     case 'idea': return who === s.player && playIdea(s, cmd.id, cmd.swap);
     case 'trick': return who === s.player && playTrick(s, cmd.id);

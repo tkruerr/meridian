@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-kuh-im-buero",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Eine Kuh im Ministerium",
+      "en": "A cow in the ministry"
+    },
+    "text": {
+      "de": "Neue Minister suchst du jetzt im Vorstellungsgespräch aus, und alle fünfzehn richten ihr Büro anders ein. Auch die Glücksfälle spielen sich als Szene: Kirschbäume zu verkaufen, Hochwasser beim Nachbarn, eine Fackel, die jemand loswerden will.",
+      "en": "You now pick new ministers in a job interview, and each of the fifteen furnishes the office differently. Lucky chances play out as scenes as well: cherry trees for sale, floods next door, a torch that somebody wants to get rid of."
+    }
+  },
+  {
     "id": "2026-12-27-schere-bereit",
     "date": "2026-12-27",
     "image": "city",
@@ -2207,6 +2220,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-kombis",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Zehn geheime Kombis",
+      "en": "Ten secret combos"
+    },
+    "text": {
+      "de": "Manche Ideenkarten machen zusammen etwas Neues, wenn du sie direkt nacheinander spielst: eine Eismaschine, die singt, oder ein Karussell aus Kränen. Welche Karten zusammenpassen, verrät dir nur ein Rätsel im neuen Kombibuch. Findest du alle zehn?",
+      "en": "Some idea cards make something new when you play them right after each other: an ice cream machine that sings, or a carousel made of cranes. Only a riddle in the new combo book tells you which cards belong together. Can you find all ten?"
     }
   },
   {

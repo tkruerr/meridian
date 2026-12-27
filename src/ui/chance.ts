@@ -3,6 +3,7 @@
 import { AID_REL, ASYLUM_REL, FAMILY_REL, familyMen, GAMES_REL, HAND_REL, CALM_REL, SALE_REL, saleFoe, saleGold, TEAM_REL, ARMS_XP, BRAIN_GAIN, chanceBlock, chanceCost, CLAIM_DAYS, HELP_REL, HOME_REL, LAND_GIFT_REL, LAND_REL, LAND_TRUCE, GUNS_REL, INVITE_MOOD, INVITE_REL, ROAD_BIND, ROAD_REL, SEND_REL, type ChanceId } from '../sim';
 import { borderLand } from '../sim/treaty';
 import { topicHtml } from './art';
+import { DEAL_FILM } from './dealart';
 import { t } from './i18n';
 import { flag, signed, type WinCtx } from './windows';
 
@@ -17,5 +18,5 @@ export function chanceCard(c: WinCtx): string {
     const sub = why ? t(why === 'gold' ? 'ch_gold' : 'ch_no_' + why, { v: c.fmt(cost) }) : [t(`ch_${id}_${opt}s`, n), rel ? t('ch_relto', { ...n, v: signed(rel) }) : '', cost ? t('awCost', { v: c.fmt(cost) }) : ''].filter(Boolean).join(' · ');
     return `<button data-cmd="${esc(JSON.stringify({ t: 'chance', opt }))}" ${why ? 'disabled' : ''}>${c.icon(ICON[id][opt])}<span>${esc(t(`ch_${id}_${opt}`, n))}<small>${esc(sub)}</small></span></button>`;
   };
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml(PIC[id])}<b>${esc(t('ch_' + id))}</b><p>${esc(t(`ch_${id}_t`, n))}</p><button class="link" data-a="pick" data-v="${on}">${flag(c, on)}${esc(c.name(on))}</button><div class="aims">${btn(0)}${btn(1)}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'chance', opt: -1 }))}">${esc(t('ch_no'))}</button><small class="hint">${esc(t('ch_until', { date: c.fdate(until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml(PIC[id])}<b>${esc(t('ch_' + id))}</b><p>${esc(t(`ch_${id}_t`, n))}</p><button class="link" data-a="pick" data-v="${on}">${flag(c, on)}${esc(c.name(on))}</button><div class="aims"><button data-a="film" data-v="${DEAL_FILM.chance}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_chance'))}</small></span></button>${btn(0)}${btn(1)}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'chance', opt: -1 }))}">${esc(t('ch_no'))}</button><small class="hint">${esc(t('ch_until', { date: c.fdate(until) }))}</small></div>`;
 }
