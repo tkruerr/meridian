@@ -2457,6 +2457,19 @@
     }
   },
   {
+    "id": "2026-12-27-klug",
+    "date": "2026-12-27",
+    "image": "land",
+    "title": {
+      "de": "Andere Länder rechnen erst nach",
+      "en": "Other countries do the maths first"
+    },
+    "text": {
+      "de": "Zwergstaaten stürzen sich nicht mehr für ihre Verbündeten in einen Krieg gegen eine Großmacht, und Vasallen ohne Heer sagen sich nicht mehr los. Auf deine eigenen Verbündeten kannst du dich weiter verlassen.",
+      "en": "Tiny countries no longer throw themselves into a war against a great power for their allies, and vassals without an army no longer break away. You can still rely on your own allies."
+    }
+  },
+  {
     "id": "2026-12-27-karamell",
     "date": "2026-12-27",
     "image": "sea",
