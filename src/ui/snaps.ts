@@ -38,10 +38,12 @@ export function snapFilm(i: number): Film | null {
   const id = SNAP_IDS[i], x = book[id]; let shown = false;
   return x ? { playable: false, next: () => (shown ? null : ((shown = true), { shot: snapShot(x), chap: t('sn_t'), title: t('sn_' + id), text: t('sn_look') })) } : null;
 }
-let tab: Shelf = 'war';
-export const pickSnaps = (i: number): void => { tab = SNAP_TABS[i] ?? 'war'; };
+let tab: Shelf = 'war', flip = -1;
+/** Leeren Platz umdrehen: Die Rückseite verrät, wie das Foto entsteht */
+export const flipSnap = (i: number): void => { flip = flip === i ? -1 : i; };
+export const pickSnaps = (i: number): void => { tab = SNAP_TABS[i] ?? 'war'; flip = -1; };
 export function snapsHtml(esc: (s: string) => string, thumb: (key: string, pic: Shot) => string): string {
   const n = snapCount(), rank = n >= SNAP_IDS.length ? 4 : n >= 35 ? 3 : n >= 18 ? 2 : n >= 6 ? 1 : 0;
   return `<h3>${esc(t('sn_t'))} · ${n} / ${SNAP_IDS.length}</h3><p class="hint">${esc(t('sn_r' + rank))}</p><div class="shelves">${SNAP_TABS.map((k, i) => `<button data-a="snaps" data-v="${i}" aria-pressed="${k === tab}" class="${k === tab ? 'on' : ''}">${esc(t('sn_s_' + k))}<small>${SNAP_SHELVES[k].filter((id) => book[id]).length} / ${SNAP_SHELVES[k].length}</small></button>`).join('')}</div>
-    <div class="album snaps">${[...SNAP_SHELVES[tab]].sort((a, b) => +!book[a] - +!book[b]).map((id) => { const x = book[id], name = `<figcaption><b>${esc(t('sn_' + id))}</b></figcaption>`; return x ? `<figure class="on"><button data-a="snap" data-v="${SNAP_IDS.indexOf(id)}"><img alt="" ${thumb(`snap-${x.h}-${x.own.tag}-${x.foe?.tag ?? ''}`, snapShot(x))}>${name}</button></figure>` : `<figure><i aria-hidden="true">?</i>${name}</figure>`; }).join('')}</div>`;
+    <div class="album snaps">${[...SNAP_SHELVES[tab]].sort((a, b) => +!book[a] - +!book[b]).map((id) => { const x = book[id], name = `<figcaption><b>${esc(t('sn_' + id))}</b></figcaption>`; return x ? `<figure class="on"><button data-a="snap" data-v="${SNAP_IDS.indexOf(id)}"><img alt="" ${thumb(`snap-${x.h}-${x.own.tag}-${x.foe?.tag ?? ''}`, snapShot(x))}>${name}</button></figure>` : `<figure><button data-a="snapFlip" data-v="${SNAP_IDS.indexOf(id)}" aria-expanded="${SNAP_IDS[flip] === id}">${SNAP_IDS[flip] === id ? `<i class="snapback">${esc(t('sh_' + id))}</i>` : '<i aria-hidden="true">?</i>'}${name}</button></figure>`; }).join('')}</div>`;
 }

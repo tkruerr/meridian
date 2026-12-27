@@ -116,7 +116,7 @@ import { loomCard } from './ui/loom';
 import { labCard } from './ui/lab';
 import { proxyCard, proxySituation } from './ui/proxy';
 import { keepReel, rerun, stale } from './ui/reels';
-import { pickSnaps, snapFilm } from './ui/snaps';
+import { flipSnap, pickSnaps, snapFilm } from './ui/snaps';
 import { feudCard, feudSituation } from './ui/feud';
 import { heartsCard, heartsSituation } from './ui/hearts';
 import { mailSituation } from './ui/post';
@@ -2372,6 +2372,7 @@ function act(a: string, v: number) {
     case 'tour': { const day = v ? tourToday() : undefined; playFilm(tourFilm(studio, day ? daySeed(day) : Math.floor(Math.random() * 1e9), day, render)); return; }
     case 'shelf': pickShelf(v); break;
     case 'snaps': pickSnaps(v); break;
+    case 'snapFlip': flipSnap(v); break;
     case 'snap': { const f = snapFilm(v); if (f) playFilm(f); return; }
     case 'drill': playFilm(practiceFilm(studio, DRILL_IDS[v] ?? 'kick', undefined, render)); return;
     case 'rerun': { const f = rerun(studio, v, fdate); if (f) { playFilm(f); return; } s.reels = s.reels?.filter((_, i) => i !== v); break; }
