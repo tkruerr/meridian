@@ -1384,7 +1384,7 @@ export const sockFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
     if (at < 0 || !on()) return;
     first = false; o.run({ t: 'sock', at }); if (half < 0) continue;
     const hit = x.lay[half] === x.lay[at];
-    yield { shot: shot({ open: [half, at], fresh: at }), chap, text: hit ? t('sck_hit' + (x.won.length % 3), { x: t('sck_p' + x.lay[at]) }) : t('sck_miss', { x: t('sck_p' + x.lay[half]), y: t('sck_p' + x.lay[at]) }), sound: hit ? 'note2' : 'note1', ms: hit ? 1900 : 2600 };
+    yield { shot: shot({ open: [half, at], fresh: at }), chap, text: hit ? t('sck_hit' + (x.won.length % 6), { x: t('sck_p' + x.lay[at]) }) : t('sck_miss', { x: t('sck_p' + x.lay[half]), y: t('sck_p' + x.lay[at]) }), sound: hit ? 'note2' : 'note1', ms: hit ? 1900 : 2600 };
   }
   const all = x.won.length === SOCK_PAIRS; if (!all && x.tries < SOCK_MAX) return;
   if (!all) yield { shot: shot({ won: [...x.won, ...x.lay.filter((v, i) => x.lay.indexOf(v) === i && !x.won.includes(v))] }), chap, text: t('sck_self'), sound: 'cheer', ms: 3600 };
@@ -2134,7 +2134,7 @@ export const passesFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   const meter = (n: number, delta?: number): Beat['meter'] => ({ label: t('pas_good'), v: (n / PASSES_N) * 100, text: t('pas_sum', { n, m: PASSES_N }), delta });
   while (on()) {
     const round = x.got.length, was = passesSum(x.got), { lie } = passesCase(x.seed, round), chap = t('pas_pts', { n: round + 1, m: PASSES_N }); let ok: boolean | undefined; const say = (v: boolean) => () => { ok = v; o.run({ t: 'passes', ok: v }); };
-    yield { shot: shot('ask', { round }), chap, grip: true, text: t('pas_ask' + (round % 3)), meter: meter(was), hint: round ? undefined : { face: castHtml('mara'), text: t('pas_tip') }, picks: [{ icon: 'Check', label: t('pas_yes'), sub: t('pas_yes_s'), go: say(true) }, { icon: 'Hand', cls: 'war', label: t('pas_halt'), sub: t('pas_halt_s'), go: say(false) }] };
+    yield { shot: shot('ask', { round }), chap, grip: true, text: t('pas_ask' + (round % 7)), meter: meter(was), hint: round ? undefined : { face: castHtml('mara'), text: t('pas_tip') }, picks: [{ icon: 'Check', label: t('pas_yes'), sub: t('pas_yes_s'), go: say(true) }, { icon: 'Hand', cls: 'war', label: t('pas_halt'), sub: t('pas_halt_s'), go: say(false) }] };
     if (ok === undefined) return; const right = x.got[round];
     yield { shot: shot('told', { round, ok, right }), chap, grip: true, text: t(lie ? (right ? 'pas_l_' + lie : 'pas_m_' + lie) : right ? 'pas_fine' : 'pas_sorry'), meter: meter(passesSum(x.got), right ? 1 : 0), sound: right ? 'ring' : 'boo', ms: 2600, hold: true };
   }
@@ -2953,9 +2953,9 @@ export const sodaFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
     const l = sodaNow(x.seed, x.log), can = (i: number) => !(l[i].length === SODA_FILL && l[i].every((q) => q === l[i][0])) && all.some((j) => sodaFlow(l, i, j)), stuck = !all.some(can), part = `${chap}, ${t(x.log.length === 1 ? 'ls_move1' : 'ls_move', { n: x.log.length, b: best })}`, back: Pick[] = x.log.length ? [{ icon: 'RefreshCw', cls: 'quiet', label: t('ls_new'), sub: t('ls_new_s'), go: () => { o.run({ t: 'soda', a: -2 }); pour = false; text = t('ls_ask'); } }] : []; let a = -1, b = -1;
     yield { shot: shot('bar', { ask: true, pour }), chap: part, text: stuck ? t('ls_stuck') : text, sound: pour ? 'move' : undefined, hint: x.log.length ? undefined : { face: castHtml('emil'), text: t('ls_tip') }, picks: [...all.filter(can).map((i): Pick => ({ icon: '', bare: true, spot: sodaSpot(i), label: t('ls_glass', { n: i + 1 }), go: () => { a = i; } })), ...(stuck ? [{ icon: 'Users', label: t('ls_help'), go: () => o.run({ t: 'soda', a: -3 }) }] : []), ...back] };
     if (!on()) break; if (a < 0) continue;
-    yield { shot: shot('bar', { ask: true, pick: a }), chap: part, text: t('ls_to'), sound: 'select', picks: [...all.filter((i) => sodaFlow(l, a, i)), a].map((i): Pick => ({ icon: '', bare: true, spot: sodaSpot(i), label: t(i === a ? 'ls_put' : 'ls_glass', { n: i + 1 }), go: () => { b = i; } })) };
+    yield { shot: shot('bar', { ask: true, pick: a }), chap: part, text: t('ls_to' + (x.log.length ? 1 + (x.log.length % 4) : '')), sound: 'select', picks: [...all.filter((i) => sodaFlow(l, a, i)), a].map((i): Pick => ({ icon: '', bare: true, spot: sodaSpot(i), label: t(i === a ? 'ls_put' : 'ls_glass', { n: i + 1 }), go: () => { b = i; } })) };
     if (b < 0 || !on()) return; pour = false; if (b === a) { text = t('ls_ask'); continue; }
-    o.run({ t: 'soda', a, b }); pour = true; const g = sodaNow(x.seed, x.log)[b]; text = t(g.length === SODA_FILL && g.every((q) => q === g[0]) ? 'ls_full' : 'ls_ok' + (x.log.length % 3));
+    o.run({ t: 'soda', a, b }); pour = true; const g = sodaNow(x.seed, x.log)[b]; text = t(g.length === SODA_FILL && g.every((q) => q === g[0]) ? 'ls_full' + (x.log.length % 4 || '') : 'ls_ok' + (x.log.length % 8));
   }
   if (s.soda === x || !x.log.length) return; const ok = sodaDone(sodaNow(x.seed, x.log)), n = ok ? sodaGrade(x.log.length, best, !!x.again) : 1;
   yield { shot: shot('bar', { pour: true, sure: ok }), chap, text: t(ok ? 'ls_all' : 'ls_kids'), sound: 'cheer', ms: 3800 };
@@ -3006,7 +3006,7 @@ export const eggFilm = (o: Studio, fresh: boolean): Film => reel((function* (): 
     yield { shot: shot('hunt', { ask: true, fresh: dug }), chap: `${chap}, ${t('os_part', { n: EGG_N - left, m: EGG_N })}`, text, sound, hint: x.tried.length < 2 ? { face: castHtml('emil'), text: t('os_tip') } : undefined, picks: Array.from({ length: EGG_W * EGG_H }, (_, i) => i).filter((i) => !x.tried.includes(i)).map((i): Pick => ({ icon: '', bare: true, spot: eggSpot(i), label: t('os_cell', { x: (i % EGG_W) + 1, y: Math.floor(i / EGG_W) + 1 }), go: () => { cell = i; } })) };
     if (cell < 0 || !on()) return;
     o.run({ t: 'egg', cell }); dug = true; const rest = eggLeft(x.seed, x.tried).length; if (!rest) break;
-    if (rest < left) { text = t(rest === 1 ? 'os_got1' : 'os_got', { n: rest }); sound = 'cheer'; } else { const n = eggNear(x.seed, x.tried, cell); text = t(n > 3 ? 'os_cold' : 'os_h' + n, { n }); sound = n < 2 ? 'note3' : n < 4 ? 'note2' : 'note0'; }
+    if (rest < left) { text = t(rest === 1 ? 'os_got1' : 'os_got', { n: rest }); sound = 'cheer'; } else { const n = eggNear(x.seed, x.tried, cell); text = t((n > 3 ? 'os_cold' : 'os_h' + n) + (x.tried.length % 4 || ''), { n }); sound = n < 2 ? 'note3' : n < 4 ? 'note2' : 'note0'; }
   }
   if (s.egg === x) return; const miss = eggMiss(x.seed, x.tried), n = eggGrade(miss), all = !eggLeft(x.seed, x.tried).length; if (!all && miss < EGG_MISS) return;
   yield { shot: shot('hunt', { fresh: true }), chap, text: t(all ? 'os_all' : 'os_kids'), sound: 'cheer', ms: 3600 };
@@ -3099,7 +3099,7 @@ export const floeFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'flo
     let dir = -1; const from = x.at, was0 = x.got;
     yield { shot: shot('sea', { ask: true, ...last }), chap: `${chap}, ${t('pk_trip', { n: x.moves + 1 })}`, text, hint: x.moves ? undefined : { face: castHtml('emil'), text: t('pk_tip') }, picks: [0, 1, 2, 3].filter((d) => floePath(m.ice, from, d).length).map((d): Pick => ({ icon: '', bare: true, spot: floeSpot(floePath(m.ice, from, d)), label: t('pk_d' + d), go: () => { dir = d; } })) };
     if (dir < 0 || !on()) return;
-    o.run({ t: 'floe', dir }); last = { from, was0, dir }; const more = bits(x.got) - bits(was0), left = 3 - bits(x.got); text = more ? t('pk_got' + Math.min(more, 2), { n: left }) : t('pk_slide' + (x.moves % 3));
+    o.run({ t: 'floe', dir }); last = { from, was0, dir }; const more = bits(x.got) - bits(was0), left = 3 - bits(x.got); text = more ? t('pk_got' + Math.min(more, 2), { n: left }) : t('pk_slide' + (x.moves % 8));
   }
   const n = floeScore(x.got, x.moves, m.best);
   yield { shot: shot('sea', last), chap, text: t(x.got === 7 ? 'pk_all' : 'pk_fuel'), sound: x.got === 7 ? 'cheer' : 'note1', ms: 3800 };
@@ -3118,7 +3118,7 @@ export const fourFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'fou
   let drop = 0;
   while (on()) {
     const n = x.moves.length; let col = -1;
-    yield { shot: shot('play', { drop }), chap, text: n ? t('vg_say' + ((n >> 1) % 6), { n: f.name }) : t('vg_ask'), hint: n ? undefined : { face: castHtml('emil'), text: t('vg_tip') }, picks: fourFree(fourBoard(x.moves)).map((k): Pick => ({ icon: '', bare: true, spot: fourSpot(k), label: t('vg_col', { n: k + 1 }), go: () => { col = k; } })) };
+    yield { shot: shot('play', { drop }), chap, text: n ? t('vg_say' + ((n >> 1) % 12), { n: f.name }) : t('vg_ask'), hint: n ? undefined : { face: castHtml('emil'), text: t('vg_tip') }, picks: fourFree(fourBoard(x.moves)).map((k): Pick => ({ icon: '', bare: true, spot: fourSpot(k), label: t('vg_col', { n: k + 1 }), go: () => { col = k; } })) };
     if (col < 0 || !on()) return;
     o.run({ t: 'four', x: col }); drop = x.moves.length - n;
   }
@@ -3477,7 +3477,7 @@ export const blazeFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
     }
     if (!on()) return;
     const drop = shot('drop', { drop: at }), was = homes; o.run({ t: 'blaze', at });
-    yield { shot: drop, chap, text: t('blz_drop' + (x.round % 3)), ms: 1900 };
+    yield { shot: drop, chap, text: t('blz_drop' + (x.round % 8)), ms: 1900 };
     if (on() && blazeHomes(x) < was) yield { shot: shot('aim', { fresh: true }), chap, text: t('blz_oh'), sound: 'boo', ms: 2000 };
   }
   if (s.blaze === x) return;
