@@ -278,6 +278,8 @@ export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
+/** Baron Bluff (baron.ts), der Trickser der Feinde */
+export type BaronAct = 'guess' | 'wait' | 'ok';
 /** Der Weltrichter (judge.ts): Urteile und Zeugen, kinA und kinB sind mit einer Seite verwandt */
 export type JudgeAct = 'hear' | 'a' | 'b' | 'split' | 'take' | 'ok';
 export type JudgeVoice = 'prof' | 'child' | 'nun' | 'post' | 'cook' | 'sailor' | 'kinA' | 'kinB';
@@ -613,6 +615,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'star'; n: number; need: number }
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
+  | { type: 'baron'; how: 'plan' | 'clue' | 'foil' | 'hit' | 'hat'; c: number }
   | { type: 'judge'; how: 'case' | 'right' | 'wrong' | 'split' | 'caught'; c: number; on: number }
   | { type: 'trick'; how: 'start' | 'draw' | 'play'; id?: TrickId; n?: number; c?: number }
   | { type: 'gazette'; how: 'open' | 'oops' | 'rank'; n?: number }
@@ -979,6 +982,8 @@ export interface GameState {
   /** Eingeweiht (cabal.ts): Länder ids schlagen am Tag until gegen foe los; ask wartet auf den Spieler. */
   cabal?: { foe: number; ids: number[]; until: number; ask?: true; join?: true; warned?: true };
   cabalNext?: number;
+  /** Baron Bluff (baron.ts): wins durchschaute Streiche, id was er plant, cand die vier Verdächtigungen, bits Reihenfolge der Hinweise und known wie viele bekannt sind, look Tag des nächsten Hinweises, slow bis wann ein Streich bremst, at Kriegsbeginn. */
+  baron?: { n: number; next: number; wins: number; at?: number; slow?: number; card?: 'plan' | 'end' | 'hat'; until?: number; id?: number; bits?: number[]; known?: number; cand?: number[]; foe?: number; look?: number; pick?: number; out?: 'fast' | 'right' | 'hit' };
   /** Weltrichter (judge.ts): wise kluge Urteile, a und b die Streitenden, truth wer recht hat, heard gehörte Zeugen, bribe wer einen Umschlag schickt, verdict 0, 1 oder 2 für halbe-halbe. */
   judge?: { n: number; next: number; wise: number; card?: 'case' | 'end'; until?: number; topic?: number; a?: number; b?: number; truth?: 0 | 1; voices?: JudgeVoice[]; heard?: number[]; bribe?: 0 | 1; paid?: boolean; verdict?: 0 | 1 | 2; out?: 'right' | 'wrong' | 'split'; caught?: boolean };
   /** Trickkarten (tricks.ts): hand, n gezogene Karten, next ab wann die nächste gespielt werden darf, war Kriegsbeginn, at letzte neue Karte, wins gewonnene Schlachten, fx laufende Wirkungen. */
