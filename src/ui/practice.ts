@@ -49,6 +49,7 @@ import { openCave } from '../sim/cave';
 import { openFair } from '../sim/fair';
 import { cupHtml } from './cup';
 import { openJunction } from '../sim/junction';
+import { openRace, raceFoes } from '../sim/worldrace';
 import { openGolf } from '../sim/golf';
 import { openRope } from '../sim/rope';
 import { openCanteen } from '../sim/canteen';
@@ -103,16 +104,16 @@ import type { GameEvent, GameState } from '../sim/types';
 import { later, ready } from './art';
 import { dayId, daySeed } from '../sim/daily';
 import type { Beat, Film } from './cinema';
-import { agentFilm, bandFilm, blazeFilm, fakeFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, questPic, sweepFilm, coinFilm, veilFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, cargoFilm, caveFilm, fairFilm, junctionFilm, golfFilm, ropeFilm, canteenFilm, geeseFilm, soapboxFilm, fireworksFilm, suitcaseFilm, marblesFilm, atlasFilm, passesFilm, anglingFilm, tugFilm, parcelFilm, towerFilm, shadowFilm, zodiacFilm, cakeFilm, magicFilm, diveFilm, movieFilm, incogFilm, prankFilm, darkFilm, barterFilm, loafFilm, circusFilm, sheepFilm, bikeFilm, morseFilm, seekFilm, dudFilm, snowballFilm, pralineFilm, pancakeFilm, heistFilm, penpalFilm, ratFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, feastFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, outageFilm, plotFilm, type Studio } from './films';
+import { agentFilm, bandFilm, blazeFilm, fakeFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, questPic, sweepFilm, coinFilm, veilFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, cargoFilm, caveFilm, fairFilm, junctionFilm, gamesFilm, golfFilm, ropeFilm, canteenFilm, geeseFilm, soapboxFilm, fireworksFilm, suitcaseFilm, marblesFilm, atlasFilm, passesFilm, anglingFilm, tugFilm, parcelFilm, towerFilm, shadowFilm, zodiacFilm, cakeFilm, magicFilm, diveFilm, movieFilm, incogFilm, prankFilm, darkFilm, barterFilm, loafFilm, circusFilm, sheepFilm, bikeFilm, morseFilm, seekFilm, dudFilm, snowballFilm, pralineFilm, pancakeFilm, heistFilm, penpalFilm, ratFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, feastFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, outageFilm, plotFilm, type Studio } from './films';
 import { FilmSet, type Shot } from './filmset';
 import { t } from './i18n';
 import type { WinCtx } from './windows';
 
-export const DRILL_IDS = ['kick', 'blaze', 'tvduel', 'photo', 'crest', 'museum', 'town', 'salvo', 'shred', 'coon', 'train', 'boat', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'veil', 'glyph', 'raft', 'flee', 'quiz', 'four', 'floe', 'still', 'span', 'curl', 'egg', 'gourd', 'soda', 'cargo', 'cave', 'fair', 'junction', 'pancake', 'heist', 'penpal', 'praline', 'snowball', 'dud', 'seek', 'morse', 'bike', 'sheep', 'circus', 'loaf', 'barter', 'dark', 'prank', 'incog', 'movie', 'dive', 'magic', 'cake', 'zodiac', 'shadow', 'tower', 'parcel', 'tug', 'angling', 'passes', 'atlas', 'marbles', 'suitcase', 'fireworks', 'soapbox', 'geese', 'canteen', 'rope', 'golf', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'outage', 'feast', 'cipher', 'hunt', 'bridge', 'safe', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid'] as const;
+export const DRILL_IDS = ['kick', 'blaze', 'tvduel', 'photo', 'crest', 'museum', 'town', 'salvo', 'shred', 'coon', 'train', 'boat', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'veil', 'glyph', 'raft', 'flee', 'quiz', 'four', 'floe', 'still', 'span', 'curl', 'egg', 'gourd', 'soda', 'cargo', 'cave', 'fair', 'junction', 'pancake', 'heist', 'penpal', 'praline', 'snowball', 'dud', 'seek', 'morse', 'bike', 'sheep', 'circus', 'loaf', 'barter', 'dark', 'prank', 'incog', 'movie', 'dive', 'magic', 'cake', 'zodiac', 'shadow', 'tower', 'parcel', 'tug', 'angling', 'passes', 'atlas', 'marbles', 'suitcase', 'fireworks', 'soapbox', 'geese', 'canteen', 'rope', 'golf', 'games', 'balloon', 'crane', 'lion', 'lander', 'rat', 'fake', 'band', 'outage', 'feast', 'cipher', 'hunt', 'bridge', 'safe', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid'] as const;
 export type DrillId = (typeof DRILL_IDS)[number];
 /** Regale im Abenteuerbuch: jedes Abenteuer steht in genau einem. */
 export const SHELVES: Record<string, readonly DrillId[]> = {
-  fest: ['kick', 'tvduel', 'photo', 'crest', 'quiz', 'still', 'curl', 'egg', 'soda', 'fair', 'pancake', 'balloon', 'band', 'feast', 'four', 'praline', 'snowball', 'bike', 'sheep', 'circus'],
+  fest: ['kick', 'tvduel', 'photo', 'crest', 'quiz', 'still', 'curl', 'egg', 'soda', 'fair', 'pancake', 'balloon', 'band', 'feast', 'four', 'praline', 'snowball', 'bike', 'sheep', 'circus', 'games'],
   brain: ['museum', 'town', 'shred', 'coon', 'train', 'cogs', 'coin', 'glyph', 'raft', 'span', 'gourd', 'cargo', 'crane', 'lion', 'outage', 'cipher', 'safe', 'quest', 'sock', 'fake', 'barter', 'prank', 'incog', 'movie', 'dive', 'magic', 'cake', 'zodiac', 'shadow', 'tower', 'parcel', 'tug', 'angling', 'passes', 'atlas', 'marbles', 'suitcase', 'fireworks', 'soapbox', 'geese', 'canteen', 'rope', 'golf'],
   help: ['blaze', 'boat', 'dog', 'lamp', 'floe', 'junction', 'lander', 'rat', 'sweep', 'cave', 'dud', 'seek'],
   war: ['salvo', 'veil', 'flee', 'hunt', 'bridge', 'proving', 'lanes', 'count', 'plot', 'mole', 'raid', 'penpal', 'heist', 'morse', 'loaf', 'dark'],
@@ -339,6 +340,10 @@ const DRILLS: Record<DrillId, Drill> = {
   golf: {
     film: golfFilm, pic: () => ({ k: 'golf', what: 'force', seed: 1, i: 0 }),
     set: (s, _f, n) => { openGolf(s, n); return (e) => { const x = e.find((q) => q.type === 'golf' && q.how === 'done'); return x?.type === 'golf' ? x.n ?? 0 : 0; }; },
+  },
+  games: {
+    film: gamesFilm, pic: (s) => { const c = { ...s }; openRace(c, 1); return { k: 'race', what: 'race', sport: 'cheese', lands: [own(s), ...raceFoes(c).map((f) => ({ tag: s.countries[f.c].tag, color: s.countries[f.c].color }))], marks: [14, 15, 17, 19], from: 7, still: true, run: { x: 0.52, v: 0.07, ph: 1.3, side: -1 } }; },
+    set: (s, _f, n) => { for (const e of [...enemiesOf(s, s.player)]) makePeace(s, s.player, e); openRace(s, n); return (e) => { const x = e.find((q) => q.type === 'worldgames' && q.how === 'medal'); return x?.type === 'worldgames' ? x.n ?? 0 : 0; }; },
   },
   junction: {
     film: junctionFilm, pic: () => ({ k: 'junction', what: 'tower' }),

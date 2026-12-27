@@ -3,9 +3,10 @@
 import { WG_BACK_REL, WG_EVENTS, WG_FORM, WG_HOST_DAYS, WG_PRIZE, WG_SCANDAL, WG_SCANDAL_STAB, worldgamesActs, worldgamesBlock, worldgamesCost, worldgamesOdds, worldgamesPlace, worldgamesTable, type WorldgamesAct } from '../sim';
 import { topicHtml } from './art';
 import { percent, t } from './i18n';
+import { RACE_FILM } from './worldrace';
 import { flag, signed, type WinCtx } from './windows';
 
-const ICON: Record<WorldgamesAct, string> = { bid: 'Flag', lavish: 'Trophy', back: 'HeartHandshake', skip: 'Hourglass', steady: 'Heart', coach: 'Coins', soup: 'CookingPot', safe: 'Shield', bold: 'Trophy', done: 'Trophy' };
+const ICON: Record<WorldgamesAct, string> = { bid: 'Flag', lavish: 'Trophy', back: 'HeartHandshake', skip: 'Hourglass', steady: 'Heart', coach: 'Coins', soup: 'CookingPot', play: 'Play', safe: 'Shield', bold: 'Trophy', done: 'Trophy' };
 const MEDAL = ['–', '🥉', '🥈', '🥇'];
 export function worldgamesCard(c: WinCtx): string {
   const { s, esc, fmt } = c, g = s.worldgames!, k = g.card!, p = s.player, pc = (v: number) => `${Math.round(v * 100)}${percent()}`, sport = g.list?.[g.i];
@@ -18,7 +19,7 @@ export function worldgamesCard(c: WinCtx): string {
     if (a === 'done') return g.scandal ? t('wsp_done_0') : t('wsp_done_s', { st: signed(stab), v: fmt(inc * (days + (host ? WG_HOST_DAYS : 0))) });
     return t(`wsp_${a}_s`, { v, r: signed(WG_BACK_REL), h: fmt(inc * WG_HOST_DAYS), f: pc(WG_FORM.coach), z: pc(WG_FORM.soup), x: pc(WG_SCANDAL), st: signed(WG_SCANDAL_STAB) });
   };
-  const btn = (a: WorldgamesAct) => `<button data-cmd="${esc(JSON.stringify({ t: 'worldgames', act: a }))}" ${worldgamesBlock(s, a) ? 'disabled' : ''}>${c.icon(ICON[a])}<span>${esc(t(k === 'event' ? `wsp_${sport}_${a}` : 'wsp_' + a, n))}<small>${esc(sub(a))}</small></span></button>`;
+  const btn = (a: WorldgamesAct) => a === 'play' ? `<button data-a="film" data-v="${RACE_FILM}">${c.icon(ICON[a])}<span>${esc(t('wrc_play'))}<small>${esc(t(sport === 'boot' ? 'wrc_play_boot' : 'wrc_play_s'))}</small></span></button>` : `<button data-cmd="${esc(JSON.stringify({ t: 'worldgames', act: a }))}" ${worldgamesBlock(s, a) ? 'disabled' : ''}>${c.icon(ICON[a])}<span>${esc(t(k === 'event' ? `wsp_${sport}_${a}` : 'wsp_' + a, n))}<small>${esc(sub(a))}</small></span></button>`;
   const table = k === 'event' || k === 'end' ? `<ol class="wsptab">${worldgamesTable(s).map((x) => `<li class="${x.c === p ? 'me' : ''}">${flag(c, x.c)}<span>${esc(c.name(x.c))}</span><b>${x.p}</b></li>`).join('')}</ol>` : '';
   const last = k === 'event' && g.i > 0 || k === 'end' ? `<p><strong>${MEDAL[g.last ?? 0]} ${esc(t('wsp_got' + (g.last ?? 0)))}</strong></p>` : '';
   const who = k === 'bid' ? g.cand!.map((x) => `<button class="link" data-a="pick" data-v="${x}">${flag(c, x)}${esc(c.name(x))}</button>`).join('') : '';
