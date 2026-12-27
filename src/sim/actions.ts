@@ -197,6 +197,7 @@ import { cargoGo } from './cargo';
 import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
+import { suitcaseGo } from './suitcase';
 import { marblesGo } from './marbles';
 import { atlasGo } from './atlas';
 import { passesGo } from './passes';
@@ -370,6 +371,7 @@ export type Command =
   | { t: 'passes'; ok: boolean | null } // durchgelassen, null abgesagt
   | { t: 'atlas'; at: number | null; ink: number } // Land und Farbe, null abgesagt
   | { t: 'marbles'; hole: number | null } // Loch 0 bis 4, null abgesagt
+  | { t: 'suitcase'; part: number | null; at: number } // Teil und Feld, null abgesagt
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
   | { t: 'cave'; act: number } // 1 tiefer, 0 umkehren, -1 abgesagt
@@ -603,6 +605,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'passes': return who === s.player && passesGo(s, cmd.ok);
     case 'atlas': return who === s.player && atlasGo(s, cmd.at, cmd.ink);
     case 'marbles': return who === s.player && marblesGo(s, cmd.hole);
+    case 'suitcase': return who === s.player && suitcaseGo(s, cmd.part, cmd.at);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
     case 'cave': return who === s.player && caveGo(s, cmd.act);
