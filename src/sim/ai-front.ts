@@ -48,11 +48,19 @@ export function aiFront(s: GameState, id: number, enemies: number[], p: AiParams
     }
   }
   for (const e of enemies) if (men(opArmies(s, id, 'partisans', [], e)) > 0.35 * all && go2(s, id, e)) return;
+  const lurk = cp > p.cpKeep + 5 ? lurkers(s, id, own) : [];
+  if (go('ambush', lurk)) { for (const a of lurk) a.wait = Math.max(a.wait ?? 0, s.day + 14); return; } // still sitzen, sonst war es umsonst
   if (go('regroup', worn(own))) return;
   const march = own.filter((a) => a.next >= 0 && !a.battle && a.morale > 0.8 && !a.cut && atWar(s, id, s.owner[a.next]));
   if (cp > p.cpKeep + 15 && men(march) > 0.4 * all) go('blitz', march);
 }
 const go2 = (s: GameState, id: number, e: number): boolean => opBlock(s, id, 'partisans', [], e) === '' && startOp(s, id, 'partisans', [], e);
+/** Wer steht und einen Feind in der Nähe, aber noch nicht neben sich hat, legt sich auf die Lauer: höchstens zwei Armeen. */
+function lurkers(s: GameState, id: number, own: Army[]): Army[] {
+  const wait = own.filter((a) => a.next < 0 && !a.battle && !a.retreating && !a.op && a.strength > 6000 && s.owner[a.cell] === id); if (!wait.length) return [];
+  const foes = s.armies.filter((b) => !isFleet(b) && !b.retreating && b.next >= 0 && atWar(s, id, b.owner));
+  return wait.filter((a) => foes.some((b) => { const d = cellDistance(a.cell, b.cell, s.W); return d > 2 && d <= 6; })).slice(0, 2);
+}
 function worn(own: Army[]): Army[] { const l = own.filter((a) => !a.battle && !a.retreating && a.morale < 0.55); return l.length >= 2 ? l : []; }
 
 /** Eingeschlossene Armee: zum nächsten versorgten Kameraden oder zur Hauptstadt durchbrechen. */

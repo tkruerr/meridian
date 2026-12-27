@@ -1,6 +1,6 @@
 // Der Kessel: Karte für eine eingeschlossene eigene Armee und für eine fremde im eigenen Kessel.
 
-import { KSL_AIR_DAYS, KSL_CAUGHT, KSL_FLAG_MEN, KSL_FLAG_REL, KSL_FLAG_STAB, KSL_GAP_REL, KSL_GAP_STAB, KSL_HERO_STAB, KSL_LOST, KSL_SONG_MORALE, kesselAirCost, kesselArmy, kesselBlock, kesselFoe, kesselFood, kesselLeft, kesselLoot, kesselNight, kesselSongCost, kesselSoup, POCKET_MORE, type KesselAct } from '../sim';
+import { KSL_AIR_DAYS, KSL_CAUGHT, KSL_FLAG_MEN, KSL_FLAG_REL, KSL_FLAG_STAB, KSL_GAP_REL, KSL_GAP_STAB, KSL_HERO_STAB, KSL_LOST, KSL_SONG_MORALE, kesselAirCost, kesselArmy, kesselBlock, kesselFoe, kesselFood, kesselLeft, kesselLoot, kesselNight, kesselRing, kesselSongCost, kesselSoup, POCKET_MORE, type KesselAct } from '../sim';
 import { make } from './art';
 import { percent, t } from './i18n';
 import { box, glow, line, oval } from './slips';
@@ -32,5 +32,5 @@ export function kesselCard(c: WinCtx): string {
   const ways = own
     ? btn('night', 'Moon', t('ksl_night_s', { v: pc(kesselNight(s)), a: pc(KSL_LOST), b: pc(KSL_CAUGHT) })) + btn('hold', 'Shield', t('ksl_hold_s', { n: POCKET_MORE, v: n(KSL_HERO_STAB) })) + btn('air', 'Plane', t('ksl_air_s', { v: fmt(kesselAirCost(s)), n: KSL_AIR_DAYS })) + btn('flag', 'Flag', t('ksl_flag_s', { n: fmt(a.strength * KSL_FLAG_MEN), v: n(KSL_FLAG_STAB), r: n(KSL_FLAG_REL) }))
     : btn('soup', 'CookingPot', t('ksl_soup_s', { v: pc(kesselSoup(s)), g: fmt(kesselLoot(a)) })) + btn('song', 'Music', t('ksl_song_s', { v: fmt(kesselSongCost(s)), n: pc(KSL_SONG_MORALE) })) + btn('gap', 'Heart', t('ksl_gap_s', { r: n(KSL_GAP_REL), v: n(KSL_GAP_STAB) })) + btn('wait', 'Hourglass', t('ksl_wait_s'));
-  return `<div class="offer dilemma waraim kessel" role="dialog"><img class="topic" alt="" src="${pic(own)}"><b>${esc(t(own ? 'ksl_in_h' : 'ksl_foe_h'))}</b><p>${esc(t(own ? 'ksl_in' : 'ksl_foe', { c: c.name(own ? foe : a.owner) }))}</p>${facts}<div class="aims">${ways}</div><button class="link" data-a="goCell" data-v="${a.cell}">${c.icon('MapPin')}${esc(t('pir_show'))}</button></div>`;
+  return `<div class="offer dilemma waraim kessel" role="dialog"><img class="topic" alt="" src="${pic(own)}"><b>${esc(t(own ? 'ksl_in_h' : 'ksl_foe_h'))}</b><p>${esc(t(!own ? 'ksl_foe' : kesselRing(s, a) ? 'ksl_in' : 'ksl_alone', { c: c.name(own ? foe : a.owner) }))}</p>${facts}<div class="aims">${ways}</div><button class="link" data-a="goCell" data-v="${a.cell}">${c.icon('MapPin')}${esc(t('pir_show'))}</button></div>`;
 }

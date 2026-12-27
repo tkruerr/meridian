@@ -33,6 +33,8 @@ export const kesselFood = (a: Army): number => Math.ceil((a.sup ?? 1) / (SUPPLY_
 export const kesselLeft = (a: Army): number => Math.max(1, POCKET_DAYS + (a.ration ? POCKET_MORE : 0) - (a.cut ?? 0));
 /** Feindliche Landarmeen rund um die Armee. */
 const ring = (s: GameState, a: Army): Army[] => s.armies.filter((b) => !isFleet(b) && !b.retreating && atWar(s, a.owner, b.owner) && cellDistance(a.cell, b.cell, s.W) < 2.9);
+/** Steht überhaupt jemand ringsum? Sonst ist nur der Weg nach Hause versperrt, etwa auf einer Insel. */
+export const kesselRing = (s: GameState, a: Army): boolean => ring(s, a).length > 0;
 /** Gegner, der den Kessel hält: der stärkste ringsum, sonst irgendein Kriegsgegner in der Nähe. */
 export function kesselFoe(s: GameState, a: Army): number {
   const l = ring(s, a).sort((x, y) => y.strength - x.strength || x.id - y.id); if (l.length) return l[0].owner;

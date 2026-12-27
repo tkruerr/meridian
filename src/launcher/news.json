@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-27-grosse-augenblicke",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Probesitzen auf dem fremden Thron",
+      "en": "Trying out someone else's throne"
+    },
+    "text": {
+      "de": "Große Augenblicke haben jetzt eigene Szenen: Auf dem eroberten Thron baumeln deine Beine, am Südpol klatschen Pinguine, beim Tauwetter schmilzt der Schneemann, und nach der Flucht rollt der Goldfisch auf dem Karren mit.",
+      "en": "Great moments now have scenes of their own: your legs dangle from the conquered throne, penguins applaud at the South Pole, the snowman melts when the thaw sets in, and after an escape the goldfish rides along on the cart."
+    }
+  },
+  {
+    "id": "2026-12-27-paeckchen",
+    "date": "2026-12-27",
+    "image": "land",
+    "title": {
+      "de": "Was kommt ins Päckchen?",
+      "en": "What goes in the parcel?"
+    },
+    "text": {
+      "de": "Schreibt dir jemand aus der Feldküche, siehst du jetzt gleich, was du zurückschicken kannst: Fußball, Kuchen, Ringelsocken oder nur ein Formular.",
+      "en": "When someone from the field kitchen writes to you, you now see right away what you can send back: a football, a cake, striped socks or just a form."
+    }
+  },
+  {
+    "id": "2026-12-27-hut-im-flur",
+    "date": "2026-12-27",
+    "image": "moon",
+    "title": {
+      "de": "Hut, Brille oder Schirm?",
+      "en": "Hat, glasses or umbrella?"
+    },
+    "text": {
+      "de": "Bei der Suche nach dem Maulwurf siehst du jetzt, was der Zeuge im Flur gesehen hat und was nicht. Und wenn du an der Kellertür lauschst, schweben Fahnen über den Köpfen: Steck deinen Zettel einfach der Person zu, die zweifelt.",
+      "en": "When you hunt for the mole you now see what the witness saw in the corridor, and what was missing. And when you listen at the cellar door, flags float above the heads: just slip your note to the person who has doubts."
+    }
+  },
+  {
     "id": "2026-12-27-fuenf-befehle",
     "date": "2026-12-27",
     "image": "shield",
@@ -2467,6 +2506,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-busch",
+    "date": "2026-12-27",
+    "image": "fort",
+    "title": {
+      "de": "Dieser Busch hat Augen",
+      "en": "This bush has eyes"
+    },
+    "text": {
+      "de": "Neu im Krieg: der Hinterhalt. Stell eine Armee hin, tarne sie mit Zweigen und warte, bis jemand danebentritt. Der Gegner kann das auch! Schau dir deshalb jeden Busch auf der Karte genau an, bevor du losmarschierst. Artillerie schüttelt die Blätter ab.",
+      "en": "New in war: the ambush. Place an army, cover it with branches and wait until somebody steps next to it. The enemy can do that too! So take a close look at every bush on the map before you march. Artillery shakes the leaves off."
     }
   },
   {
