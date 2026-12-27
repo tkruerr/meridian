@@ -51,6 +51,9 @@ export function offerDue(s: GameState, war: War, to: number, after: number, ever
 const CONTENT = 10; // ab dieser Beziehung bleibt ein Vasall treu
 export type Loyalty = 'loyal' | 'calm' | 'restless' | 'rebel';
 
+/** Ohne eigenes Heer erklärt niemand seine Unabhängigkeit, auch wenn der Lehnsherr gerade woanders kämpft: Er stünde am nächsten Tag wieder in der Hauptstadt. */
+export const REBEL_PART = 0.06;
+const armed = (s: GameState, v: number): boolean => !s.cities || s.stats[v].armyStrength >= REBEL_PART * s.stats[s.countries[v].overlord].armyStrength;
 /** Andere unzufriedene Vasallen desselben Lehnsherrn: Sie stehen gemeinsam auf. (Der Spieler entscheidet selbst.) */
 export const fellowRebels = (s: GameState, v: number): number[] => {
   const o = s.countries[v].overlord;
@@ -78,8 +81,8 @@ export function aiDiplomacy(s: GameState, id: number): boolean {
 
   // 1. Vasall: sich losreißen, wenn stark genug und unzufrieden
   if (c.overlord >= 0) {
-    if (vassalLoyalty(s, id).state === 'rebel' && rand(s) < 0.02) {
-      const others = s.cities ? fellowRebels(s, id) : [];
+    if (vassalLoyalty(s, id).state === 'rebel' && rand(s) < 0.02 && armed(s, id)) {
+      const others = s.cities ? fellowRebels(s, id).filter((x) => armed(s, x)) : [];
       declareIndependence(s, id);
       for (const x of others) declareIndependence(s, x);
       return true;
@@ -141,7 +144,7 @@ export function aiDiplomacy(s: GameState, id: number): boolean {
   return false;
 }
 
-export const COAL_ODDS = 0.8, COAL_PART = 0.03;
+export const COAL_ODDS = 0.8, COAL_PART = 0.06;
 /** Wer zöge mit gegen einen bedrohlichen Nachbarn? Alle Willigen schlagen am selben Tag zu, aber nur, wenn es zusammen mit seinen
  * jetzigen Gegnern reicht. Einzeln und nacheinander würden sie nur einer nach dem anderen geschlagen. */
 export function coalitionOf(s: GameState, x: number): number[] {
