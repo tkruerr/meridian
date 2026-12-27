@@ -134,6 +134,9 @@ import { MOVIE_CASH, MOVIE_CUTS, MOVIE_SCENES, MOVIE_STAB, movieBook, movieCrowd
 import type { MovieShot } from './movie';
 import { DIVE_AIR, DIVE_DEEP, DIVE_FINDS, DIVE_STAB, diveAir, diveGoal, diveHome, diveMap, diveOpen, divePts } from '../sim/dive';
 import type { DiveShot } from './dive';
+import { momentId } from './moments';
+import { CAPSULE_GROW, CAPSULE_PAY, CAPSULE_RICH, CAPSULE_SORRY, CAPSULE_STAB, CAPSULE_YEARS, capsuleKept, capsuleNow, capsuleOpen } from '../sim/capsule';
+import type { CapsuleShot } from './capsule';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1691,6 +1694,33 @@ export const diveFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   yield { shot: shot('end', { n }), chap: chap(), title: t('dve_sum' + n), text: t(x.bag.length ? 'dve_e' + n : 'dve_e0', { a: DIVE_STAB[n], n: divePts(x.bag) }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
+// ---------- Die Zeitkapsel ----------
+export const capsuleFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.capsule; if (!x || !capsuleOpen(s)) return;
+  const chap = t('cap_place', { date: o.date() }), on = () => s.capsule === x && capsuleOpen(s), shot = (what: CapsuleShot['what'], more: Partial<CapsuleShot> = {}): Shot => ({ k: 'capsule', what, thing: x.thing, years: 0, own: land(s, s.player), ...more });
+  if (!x.then) {
+    if (x.vow === undefined) {
+      let go = false;
+      yield { shot: shot('dig'), chap, title: t('cap_t'), text: t('cap_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Play', label: t('cap_go'), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('cap_no'), go: () => o.run({ t: 'capsule', v: -1 }) }] };
+      if (!go || !on()) return;
+      yield { shot: shot('dig'), chap, text: t('cap_vow'), picks: [0, 1, 2, 3].map((v): Pick => ({ icon: ['Heart', 'Earth', 'Star', 'Landmark'][v], label: t('cap_v' + v), sub: t(`cap_v${v}_s`, { n: v === 1 ? Math.round((CAPSULE_GROW - 1) * 100) : v === 2 ? CAPSULE_STAB : Math.round((CAPSULE_RICH - 1) * 100) }), go: () => o.run({ t: 'capsule', v }) })) };
+    }
+    if (x.vow === undefined || !on()) return;
+    if (x.thing === undefined) yield { shot: shot('dig'), chap, text: t('cap_thing'), picks: [0, 1, 2].map((v): Pick => ({ icon: ['Flame', 'PawPrint', 'Megaphone'][v], label: t('cap_i' + v), sub: t(`cap_i${v}_s`), go: () => o.run({ t: 'capsule', v }) })) };
+    if (x.thing === undefined || !on()) return;
+    yield { shot: shot('dig'), chap, text: t(`cap_i${x.thing}_in`) + ' ' + t('cap_when'), picks: CAPSULE_YEARS.map((n, v): Pick => ({ icon: 'Check', label: t(n === 1 ? 'cap_year1' : 'cap_year', { n }), sub: t('cap_pay', { a: CAPSULE_PAY[v] }), go: () => o.run({ t: 'capsule', v }) })) };
+    if (x.years === undefined) return;
+    yield { shot: shot('sunk'), chap, text: t('cap_sunk'), sound: 'triumph' }; return;
+  }
+  const a = x.then, n = CAPSULE_YEARS[x.years!], gone = Math.max(1, Math.round((s.day - a.day) / 365)), kept = capsuleKept(s), b = capsuleNow(s); let go = false;
+  yield { shot: shot('tree', { years: gone }), chap, title: t(gone === 1 ? 'cap_back1' : 'cap_back', { n: gone }), text: t(n > 2 ? 'cap_tree4' : 'cap_tree'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Hand', label: t('cap_open'), go: () => { go = true; } }] };
+  if (!go || !on()) return;
+  yield { shot: shot('thing', { years: gone }), chap, text: t(`cap_i${x.thing}_out`), sound: x.thing === 2 ? 'ring' : 'cheer' };
+  yield { shot: shot('board', { years: gone, rows: [[t('cap_r0'), o.fmt(a.area), o.fmt(b.area), b.area > a.area], [t('cap_r1'), o.fmt(a.income), o.fmt(b.income), b.income > a.income], [t('cap_r2'), o.fmt(a.stab), o.fmt(b.stab), b.stab > a.stab], [t('cap_r3'), String(a.friends), String(b.friends), b.friends > a.friends]] }), chap, text: t('cap_read', { v: t('cap_w' + x.vow) }), sound: 'flash' };
+  if (!on()) return; o.run({ t: 'capsule', v: 0 }); if (s.capsule === x) return;
+  yield { shot: shot('end', { years: gone, kept }), chap, title: t(kept ? 'cap_kept' : 'cap_broke'), text: t(kept ? 'cap_kept_s' : 'cap_broke_s', { a: kept ? CAPSULE_PAY[x.years!] : CAPSULE_SORRY }), sound: kept ? 'triumph' : undefined };
+})(), true);
+
 // ---------- Stellwerk ----------
 export const junctionFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.junction; if (!x || !junctionOpen(s)) return;
@@ -2452,13 +2482,15 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   const s = o.s(), p = s.player;
   if (e.type === 'saga') return e.how === 'end' && o.win ? reel(sagaEnding(o)) : null;
   if (e.type === 'victory' && s.saga?.end) return null; // das Ende der Geschichte lief schon
+  const moment = (kind: 'w' | 'p' | 'a', c: number): { shot: Shot; say: string } => { const id = momentId(kind, s.day, c); return { shot: { k: 'moment', id, own: land(s, p), other: land(s, c) }, say: t('mom_' + id, { c: o.name(c) }) }; };
   if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; return reel((function* (): Script {
-    const g = globe(s, e.a, e.b);
+    const g = globe(s, e.a, e.b), m = moment('w', c);
+    yield { shot: m.shot, text: m.say, ms: long(m.say), sound: 'alarm' };
     yield { shot: g, title: t('fw_title', { c: o.name(c) }), text: t(e.a === p ? 'fw_us' : 'fw_them', { c: o.name(c) }), ms: 5200, sound: 'war' };
     yield { shot: { k: 'scene', kind: o.warScene(e.a, e.b) }, text: t('fw_line'), ms: 3600, sound: 'battle' };
   })()); }
   if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a, days = s.chronicle?.filter((x) => (x.ids.a === c && x.ids.b === p) || (x.ids.a === p && x.ids.b === c)).at(-1)?.day; return reel((function* (): Script {
-    yield { shot: { k: 'scene', kind: 'dawn' }, text: t('fp_1'), ms: 3200, sound: 'peace' };
+    const m = moment('p', c), say = `${t('fp_1')} ${m.say}`; yield { shot: m.shot, text: say, ms: long(say), sound: 'peace' };
     yield { shot: { k: 'paper', a: land(s, p), b: land(s, c) }, text: t('fp_sign'), ms: 5000 };
     yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fp_title', { c: o.name(c) }), text: days !== undefined && s.day - days > 1 ? t('fp_2', { n: s.day - days }) : t('fp_3'), ms: 5000, sound: 'flash' };
   })()); }
@@ -2487,7 +2519,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   })());
   if (e.type === 'allianceFormed' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; return reel((function* (): Script {
     yield { shot: { k: 'paper', a: land(s, p), b: land(s, c) }, text: t('fa_1', { c: o.name(c) }), ms: 5000 };
-    yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fa_pact', { c: o.name(c) }), text: t('fa_2'), ms: 4600, sound: 'flash' };
+    const m = moment('a', c), say = `${m.say} ${t('fa_2')}`; yield { shot: m.shot, title: t('fa_pact', { c: o.name(c) }), text: say, ms: long(say), sound: 'cheer' };
   })()); }
   if (e.type === 'vassalized' && (e.overlord === p || e.vassal === p)) { const c = e.vassal === p ? e.overlord : e.vassal, up = e.overlord === p; return reel((function* (): Script {
     yield { shot: { k: 'paper', a: land(s, e.overlord), b: land(s, e.vassal) }, title: t(up ? 'fu_title' : 'fu_title_us', { c: o.name(c) }), text: t(up ? 'fu_1' : 'fu_1_us', { c: o.name(c) }), ms: 5400, sound: up ? 'triumph' : 'loss' };

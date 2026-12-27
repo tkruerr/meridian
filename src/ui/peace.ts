@@ -97,6 +97,7 @@ export function treatyRows(c: WinCtx, id: number): string {
   for (const x of s.treaties ?? []) if (x.on === id || (x.by === id && (id === p || x.on === p))) {
     row(t('ty_' + x.kind), t(x.on === id ? 'tyTo' : 'tyFrom', { c: c.name(x.on === id ? x.by : x.on), date: c.fdate(x.until) }), id === p ? (x.by === p ? 'good' : 'bad') : '');
   }
+  if (id === p && s.liege) row(t('lh_row'), t('lh_row_s', { a: Math.round(s.liege.trust), b: Math.round(s.liege.nerve) }), '');
   if (id === p && s.warbond) row(t('anl_row'), t('anl_row_s', { v: c.fmt(s.warbond.sum) }), '');
   if (id === p && s.yoke?.hide !== undefined) row(t('yk_hide'), t('yk_heat', { c: c.name(s.yoke.foe), n: Math.round(s.yoke.heat ?? 0) }), 'bad');
   for (const u of s.ultimata ?? []) if ((u.from === p && u.to === id) || (id === p && u.from === p)) row(t('ulTitle'), `${clauseText(c, u.from, u.to, u.what, false)}, ${t('until', { date: c.fdate(u.until) })}`);

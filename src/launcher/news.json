@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-zeitkapsel",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Die Zeitkapsel im Palastgarten",
+      "en": "The time capsule in the palace garden"
+    },
+    "text": {
+      "de": "Mila hat ein Loch gegraben, und du legst etwas hinein: ein Versprechen und ein Ding von heute. Jahre später grabt ihr die Kiste wieder aus. Mila ist gewachsen, der Apfelbaum auch, und das Butterbrot hat Haare. Hast du dein Versprechen gehalten?",
+      "en": "Mila has dug a hole and you put something in: a promise and a thing from today. Years later you dig up the box again. Mila has grown, so has the apple tree, and the sandwich has hair. Did you keep your promise?"
+    }
+  },
+  {
+    "id": "2026-12-27-krieg-und-frieden",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Krieg und Frieden mit neuen Gesichtern",
+      "en": "New faces of war and peace"
+    },
+    "text": {
+      "de": "Fünfzehn neue Szenen erzählen, was die Menschen erleben: der lange Zug am Bahnhof, der Postbote mit den alten Briefen, die erste Kuh über der Grenze. So sieht nicht mehr jeder Krieg, jeder Friede und jedes Bündnis gleich aus.",
+      "en": "Fifteen new scenes tell what people go through: the long train at the station, the postman with the old letters, the first cow across the border. No longer does every war, every peace and every alliance look the same."
+    }
+  },
+  {
     "id": "2026-12-27-schatztauchen",
     "date": "2026-12-27",
     "image": "sea",
@@ -1635,6 +1661,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-lehnsherr",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Unterworfen? Hol dir die Freiheit zurück",
+      "en": "Subdued? Win back your freedom"
+    },
+    "text": {
+      "de": "Wer einen Krieg verliert und Vasall wird, bekommt jetzt Post vom Lehnsherrn: Er will deine beste Köchin, seine Tante zieht ein, und sein Porträt soll über deinem Bett hängen. Mach brav mit, bis er dich gehen lässt, oder spiel ihm Streiche, bis dein Volk mutig genug für den Aufstand ist.",
+      "en": "If you lose a war and become a vassal, your liege now sends you letters: they want your best cook, their aunt is moving in, and their portrait is to hang above your bed. Play along until they let you go, or play pranks until your people are brave enough to rise up."
     }
   },
   {

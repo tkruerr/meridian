@@ -278,6 +278,9 @@ export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
+/** Forderungen des Lehnsherrn und Antworten darauf (liege.ts) */
+export type LiegeId = 'cook' | 'parade' | 'stamp' | 'birthday' | 'aunt' | 'flag' | 'portrait' | 'medal';
+export type LiegeAct = 'bow' | 'trick' | 'refuse' | 'friend' | 'own' | 'rise' | 'talk' | 'wait';
 /** Antworten, wenn die Kriegsanleihe fällig ist (warbond.ts) */
 export type WarbondAct = 'full' | 'half' | 'late' | 'none';
 export type CabalAct = 'join' | 'gold' | 'warn' | 'pass';
@@ -510,6 +513,7 @@ export type GameEvent =
   | { type: 'incog'; how: 'start' | 'done'; n?: number }
   | { type: 'movie'; how: 'start' | 'done'; n?: number }
   | { type: 'dive'; how: 'start' | 'done'; n?: number }
+  | { type: 'capsule'; how: 'start' | 'sunk' | 'due' | 'done'; kept?: boolean }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -572,6 +576,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'star'; n: number; need: number }
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
+  | { type: 'liege'; how: 'start' | 'caught' | 'fine' | LiegeAct; lord: number; id?: LiegeId | 'free' | 'rise'; gold?: number }
   | { type: 'warbond'; how: 'start' | WarbondAct }
   | { type: 'yoke'; how: 'ask' | 'doubt' | 'found' | YokeAct; foe: number }
   | { type: 'jab'; how: 'start' | 'hit' | 'miss'; foe: number; id: JabId; tone?: JabTone }
@@ -757,6 +762,9 @@ export interface IncogJob { until: number; seed: number; look: number; at: numbe
 export interface MovieJob { until: number; seed: number; cuts: number[]; done?: number }
 /** Schatztauchen: Tiefe, ob der Fund hier schon entschieden ist, Netz; done und lost nur im Film nach dem Ende (dive.ts) */
 export interface DiveJob { until: number; seed: number; deep: number; seen: boolean; bag: number[]; lost?: number[]; done?: number }
+/** Die Zeitkapsel: Versprechen, Ding, Dauer (Nummern) und die Zahlen vom Tag des Vergrabens (capsule.ts) */
+export interface CapsuleThen { day: number; area: number; income: number; stab: number; friends: number }
+export interface Capsule { next: number; count: number; until?: number; vow?: number; thing?: number; years?: number; then?: CapsuleThen }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -900,6 +908,8 @@ export interface GameState {
   /** Eingeweiht (cabal.ts): Länder ids schlagen am Tag until gegen foe los; ask wartet auf den Spieler. */
   cabal?: { foe: number; ids: number[]; until: number; ask?: true; join?: true; warned?: true };
   cabalNext?: number;
+  /** Der Spieler ist Vasall (liege.ts): Vertrauen des Lehnsherrn, Mut im Volk, n Forderungen bisher, next Tag der nächsten. */
+  liege?: { lord: number; since: number; trust: number; nerve: number; n: number; next: number; card?: LiegeId | 'free' | 'rise'; until?: number };
   /** Kriegsanleihe (warbond.ts): sum ist zurückzuzahlen, due ab wann gefragt wird, open bis wann die Karte wartet, late schon einmal aufgeschoben. */
   warbond?: { sum: number; due?: number; open?: number; late?: boolean }; warbondBan?: number;
   /** Abrüstungsvertrag des Spielers (yoke.ts): hide seit wann heimlich aufgerüstet wird, heat der Verdacht (0 bis 100), low so lange hält er still. */
@@ -1018,6 +1028,7 @@ export interface GameState {
   incog?: IncogJob; incogNext?: number; // Inkognito (incog.ts)
   movie?: MovieJob; movieNext?: number; // Film ab! (movie.ts)
   dive?: DiveJob; diveNext?: number; // Schatztauchen (dive.ts)
+  capsule?: Capsule; // Zeitkapsel (capsule.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)

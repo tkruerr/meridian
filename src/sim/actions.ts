@@ -116,6 +116,7 @@ import { meetFall } from './fall';
 import { meetJab } from './jab';
 import { meetYoke } from './yoke';
 import { meetWarbond } from './warbond';
+import { meetLiege } from './liege';
 import { noteLuck, pickLuck } from './luck';
 import { meetCabal } from './cabal';
 import { meetPinch } from './pinch';
@@ -126,7 +127,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -188,6 +189,7 @@ import { cargoGo } from './cargo';
 import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
+import { capsuleGo } from './capsule';
 import { diveGo } from './dive';
 import { movieGo } from './movie';
 import { incogGo } from './incog';
@@ -337,6 +339,7 @@ export type Command =
   | { t: 'incog'; pick: number } // Verkleidung, dann Antworten 0 bis 2, -1 abgelehnt
   | { t: 'movie'; pick: number } // Art der nächsten Szene 0 bis 2, -1 kein Film
   | { t: 'dive'; pick: number } // 1 einpacken oder tiefer, 0 liegen lassen oder auftauchen, -1 abgelehnt
+  | { t: 'capsule'; v: number } // Versprechen, Ding, Dauer oder öffnen (0), -1 abgesagt
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
   | { t: 'cave'; act: number } // 1 tiefer, 0 umkehren, -1 abgesagt
@@ -404,6 +407,7 @@ export type Command =
   | { t: 'jab'; tone: JabTone }
   | { t: 'yoke'; act: YokeAct }
   | { t: 'warbond'; act: WarbondAct }
+  | { t: 'liege'; act: LiegeAct }
   | { t: 'luck'; id: LuckId }
   | { t: 'cabal'; act: CabalAct }
   | { t: 'call'; act: CallAct }
@@ -549,6 +553,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'incog': return who === s.player && incogGo(s, cmd.pick);
     case 'movie': return who === s.player && movieGo(s, cmd.pick);
     case 'dive': return who === s.player && diveGo(s, cmd.pick);
+    case 'capsule': return who === s.player && capsuleGo(s, cmd.v);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
     case 'cave': return who === s.player && caveGo(s, cmd.act);
@@ -674,6 +679,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'sue': return who === s.player && sue(s, cmd.target, cmd.kind);
     case 'cabal': return who === s.player && meetCabal(s, cmd.act);
     case 'luck': return who === s.player && pickLuck(s, cmd.id);
+    case 'liege': return who === s.player && meetLiege(s, cmd.act);
     case 'warbond': return who === s.player && meetWarbond(s, cmd.act);
     case 'yoke': return who === s.player && meetYoke(s, cmd.act);
     case 'jab': return who === s.player && meetJab(s, cmd.tone);

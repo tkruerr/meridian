@@ -34,6 +34,7 @@ import { launchRisk, spaceCost, spaceOpen } from './space';
 import { cabalBlock, cabalCost, cabalOpen } from './cabal';
 import { fallBlock, fallCost, fallOpen } from './fall';
 import { jabGuess, jabOpen } from './jab';
+import { liegeActs, liegeBlock, liegeCost, liegeOpen } from './liege';
 import { warbondBlock, warbondCost, warbondOpen } from './warbond';
 import { yokeActs, yokeBlock, yokeCost, yokeOpen } from './yoke';
 import { giantBlock, giantCost, giantOpen, giantRatio } from './giant';
@@ -46,7 +47,7 @@ import { callCost, loomBlock, loomFoe, loomHolds } from './loom';
 import { enemiesOf } from './state';
 import { ambitionStride, STRIDE_AREA } from './stride';
 import { forgetAsk } from './pace';
-import type { WarbondAct, YokeAct, FallAct, CabalAct, DeputyArea, GameEvent, GameState, GiantAct } from './types';
+import type { LiegeAct, WarbondAct, YokeAct, FallAct, CabalAct, DeputyArea, GameEvent, GameState, GiantAct } from './types';
 import { mottoOpen } from './year';
 
 export const SD_WAIT = 14; // so lange ist in jeder Runde einer Machtprobe erst der Spieler am Zug
@@ -91,6 +92,8 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (cabalOpen(s)) yield ['cabal', (['gold', 'pass'] as CabalAct[]).filter((act) => !cabalBlock(s, act) && has(s, cabalCost(s, act))).map((act): Pick => [act, { t: 'cabal', act }])];
     if (fallOpen(s)) yield ['fall', (['free', 'pass'] as FallAct[]).filter((act) => !fallBlock(s, act) && has(s, fallCost(s, act))).map((act): Pick => [act, { t: 'fall', act }])];
     // Abrüstungsvertrag: freikaufen, wenn das Geld reicht, sonst Wort halten. Heimlichkeiten überlässt das Amt dem Spieler
+    // Lehnsherr: brav bleiben, bis er loslässt; einen Aufstand überlässt das Amt dem Spieler
+    if (liegeOpen(s)) yield ['liege', (['friend', 'talk', 'wait', 'bow'] as LiegeAct[]).filter((act) => liegeActs(s).includes(act) && !liegeBlock(s, act) && has(s, liegeCost(s, act))).map((act): Pick => [act, { t: 'liege', act }]), undefined, s.liege!.lord];
     if (yokeOpen(s)) yield ['yoke', (['buy', 'keep', 'low', 'pay', 'stand'] as YokeAct[]).filter((act) => yokeActs(s).includes(act) && !yokeBlock(s, act) && has(s, yokeCost(s, act))).map((act): Pick => [act, { t: 'yoke', act }]), undefined, s.yoke!.foe];
     if (jabOpen(s)) { const tone = jabGuess(s); yield ['jab', [[tone, { t: 'jab', tone }]], undefined, s.feud!.foe]; }
     if (giantOpen(s)) yield ['giant', ((s.giant!.last ? (giantRatio(s) > 1.1 ? ['yield', 'stand'] : ['stand']) : ['woo', 'awe', 'wait']) as GiantAct[]).filter((act) => !giantBlock(s, act) && has(s, giantCost(s, act))).map((act): Pick => [act, { t: 'giant', act }])];
