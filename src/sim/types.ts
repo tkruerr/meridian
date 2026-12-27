@@ -278,6 +278,10 @@ export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
+/** Der Palastkurier (gazette.ts): eine Meldung mit bis zu zwei Ländern, x Forschung, Weltwunder, Stadt oder Nummer der bunten Meldung */
+export type GazetteTone = 'fact' | 'side' | 'loud';
+export type GazetteAct = 'pick' | 'back' | 'ok' | GazetteTone;
+export interface GazetteTale { k: 'war' | 'peace' | 'pact' | 'fall' | 'bond' | 'free' | 'marvel' | 'pride' | 'tech' | 'built' | 'win' | 'fun'; a?: number; b?: number; city?: number; x?: string; day: number }
 /** Jagd auf die Meisterdiebin (thief.ts): v ist je nach Hinweis ein Land, eine Stadt oder Millionen Einwohner */
 export type ThiefAct = 'hunt' | 'no' | 'ask' | 'go' | 'jail' | 'hire' | 'pay' | 'bye';
 export interface ThiefClue { k: 'north' | 'south' | 'east' | 'west' | 'warm' | 'cold' | 'sea' | 'near' | 'land' | 'many' | 'few' | 'letter'; v?: number }
@@ -600,6 +604,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'star'; n: number; need: number }
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
+  | { type: 'gazette'; how: 'open' | 'oops' | 'rank'; n?: number }
   | { type: 'thief'; how: 'offer' | 'right' | 'wrong' | 'caught' | 'gone' | 'jail' | 'hire' | 'pay'; city?: number; gold?: number }
   | { type: 'voyage'; how: 'offer' | 'start' | 'stop' | 'home' | 'late' | 'done'; city?: number; n?: number; gold?: number }
   | { type: 'fini'; how: 'meet' | 'lesson' | 'quest' | 'job' | 'start' | 'won' | 'lost'; job?: FiniJob }
@@ -955,6 +960,8 @@ export interface GameState {
   /** Eingeweiht (cabal.ts): Länder ids schlagen am Tag until gegen foe los; ask wartet auf den Spieler. */
   cabal?: { foe: number; ids: number[]; until: number; ask?: true; join?: true; warned?: true };
   cabalNext?: number;
+  /** Palastkurier (gazette.ts): fans Auflage in Tausend, news gesammelte Meldungen, desk Auswahl, last letzte Sparte, lies Übertreibungen in Folge, oops Tag, an dem eine auffliegt, gain und gold der gedruckten Ausgabe. */
+  gazette?: { n: number; next: number; fans: number; news: GazetteTale[]; card?: 'desk' | 'tone' | 'page'; until?: number; desk?: GazetteTale[]; pick?: number; tone?: GazetteTone; last?: 'world' | 'own' | 'fun'; lies?: number; oops?: number; gain?: number; gold?: number };
   /** Meisterdiebin (thief.ts): n das wievielte Mal, next Ankunft oder nächster Diebstahl, left Tage Vorsprung, hop gefundene Verstecke, opts mögliche Städte, aim die richtige, miss zuletzt vergeblich besucht, hired Ende ihres Vertrags. */
   thief?: { n: number; next: number; card?: 'offer' | 'trail' | 'end'; until?: number; home?: number; at?: number; to?: number; from?: number; left?: number; hop?: number; path?: number[]; opts?: number[]; aim?: number; clues?: ThiefClue[]; miss?: number; gone?: boolean; hired?: number };
   /** Tante Trudes Weltreise (voyage.ts): n das wievielte Mal, next Ankunft oder nächstes Angebot, left Reisetage bis zur Frist, path besuchte Städte, lands Stempel. */
