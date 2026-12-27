@@ -31,6 +31,8 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'cabal': return e.how === 'start';
     case 'fall': return e.how === 'start';
     case 'jab': return e.how === 'start';
+    // Die Tippfrage ist ein Klick und wartet drei Wochen: Sie nimmt den großen Entscheidungen keinen Platz weg
+    case 'oracle': return e.how === 'end';
     case 'gears': return e.how === 'ask' || e.how === 'theirs';
     case 'idea': return e.how === 'gift' || e.how === 'mix';
     case 'dragon': return e.how === 'egg' || e.how === 'grown' || e.how === 'duel';
