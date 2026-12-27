@@ -201,6 +201,8 @@ import { cargoGo } from './cargo';
 import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
+import { congaGo } from './conga';
+import { roofGo } from './roof';
 import { golfGo } from './golf';
 import { ropeGo } from './rope';
 import { canteenGo } from './canteen';
@@ -388,6 +390,8 @@ export type Command =
   | { t: 'canteen'; served: number | null; spilt: number } // satte Gäste und Fehlgriffe, null abgesagt
   | { t: 'rope'; falls: number | null } // Stürze ins Netz, null abgesagt
   | { t: 'golf'; hits: number | null } // Schläge, null abgesagt
+  | { t: 'roof'; trips: number | null } // Stolperer, null abgesagt
+  | { t: 'conga'; guests: number | null } // Leute in der Schlange, null abgesagt
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
   | { t: 'cave'; act: number } // 1 tiefer, 0 umkehren, -1 abgesagt
@@ -632,6 +636,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'canteen': return who === s.player && canteenGo(s, cmd.served, cmd.spilt);
     case 'rope': return who === s.player && ropeGo(s, cmd.falls);
     case 'golf': return who === s.player && golfGo(s, cmd.hits);
+    case 'roof': return who === s.player && roofGo(s, cmd.trips);
+    case 'conga': return who === s.player && congaGo(s, cmd.guests);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
     case 'cave': return who === s.player && caveGo(s, cmd.act);
