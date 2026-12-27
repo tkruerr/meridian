@@ -316,7 +316,7 @@ import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionH
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
 import { CURL_SLIDE, curlSpot, type CurlShot } from './curl';
-import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, type FleeAct } from '../sim/flee';
+import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, fleeWay, type FleeAct } from '../sim/flee';
 import { fleeSpot } from './flee';
 import { coupChance, coupDeal, coupGuard, coupNight, DEAL_STAB, JUNTA_FX } from '../sim/coup';
 import type { PalaceShot } from './palace';
@@ -1245,7 +1245,8 @@ export const shredFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   let held = -1, was: number[] | undefined, say = t('shr_look'), first = true;
   while (on()) {
     let at = -1; const now = held, stuck = x.n >= x.par + SHRED_SPARE[1] + 1; // wer hängt, bekommt Hilfe
-    yield { shot: shot('desk', { held, was }), chap, text: now < 0 ? `${say} ${t('shr_n', { n: x.n })}` : t('shr_held'), hint: first ? { face: castHtml('mara'), text: t('shr_tip') } : undefined, picks: [...Array.from({ length: SHRED_N }, (_, i): Pick => ({ icon: '', bare: true, spot: shredSpot(i), label: t('shr_f', { n: i + 1 }), go: () => { at = i; } })), ...(stuck ? [{ icon: 'Hand', label: t('shr_help'), go: () => { at = SHRED_N; } }] : [])] };
+    const goal = x.n >= x.par ? x.order.findIndex((v, i) => v !== i) : -1, pair = [goal, x.order.indexOf(goal)], rat = goal >= 0 && (now < 0 || pair.includes(now)) ? t('tp_two', { a: t('shr_f', { n: (now < 0 ? goal : now) + 1 }), b: t('shr_f', { n: pair[now === pair[1] ? 0 : 1] + 1 }) }) : '';
+    yield { shot: shot('desk', { held, was }), chap, text: now < 0 ? `${say} ${t('shr_n', { n: x.n })}` : t(x.n ? 'shr_held1' : 'shr_held'), hint: first ? { face: castHtml('mara'), text: t('shr_tip') } : advice('mara', rat), picks: [...Array.from({ length: SHRED_N }, (_, i): Pick => ({ icon: '', bare: true, spot: shredSpot(i), label: t('shr_f', { n: i + 1 }), go: () => { at = i; } })), ...(stuck ? [{ icon: 'Hand', label: t('shr_help'), go: () => { at = SHRED_N; } }] : [])] };
     if (at < 0 || !on()) return;
     first = false; was = undefined;
     if (at === SHRED_N) { was = [...x.order]; for (let i = 0; i < SHRED_N && on(); i++) if (x.order[i] !== i) o.run({ t: 'shred', a: i, b: x.order.indexOf(i) }); break; }
@@ -1320,7 +1321,7 @@ export const boatFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
     if (at < 0 || !on()) return;
     first = false; const from = x.pos, lost = x.gone.length; o.run({ t: 'boat', at }); const ok = x.got.includes(at), late = x.gone.length - lost - (ok ? 0 : 1);
     yield { shot: shot('town', { from, ok }), chap, text: `${t(ok ? 'bot_yes' + (at % 3) : 'bot_late')}${late ? ' ' + t('bot_fish') : ''}`, sound: ok ? 'note3' : 'deny', ms: ok && !late ? 2600 : 3800 };
-    say = t(ok ? 'bot_next' : 'bot_hurry');
+    say = t(ok ? 'bot_next' + (x.got.length % 4 || '') : 'bot_hurry');
   }
   if (x.got.length + x.gone.length < BOAT_N) return;
   const n = boatStars(x.got.length);
@@ -1408,7 +1409,7 @@ export const lampFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   let first = true, last: number | undefined;
   while (on()) {
     let at = -1; const round = x.round, left = x.best + LAMP_SPARE - x.turns;
-    yield { shot: shot({ turn: last }), chap: `${chap}, ${t('lmp_ship', { n: round + 1, m: LAMP_ROUNDS })}`, text: t(last === undefined ? (first ? 'lmp_look' : 'lmp_new' + round) : left < 4 ? 'lmp_late' : 'lmp_next', { n: left }), hint: first ? { face: castHtml('otto'), text: t('lmp_tip') } : undefined, picks: x.sea.flatMap((v, k): Pick[] => (v === 1 || v === 2 ? [{ icon: '', bare: true, spot: lampCell(k), label: t('lmp_f', { r: Math.floor(k / LAMP_W) + 1, n: (k % LAMP_W) + 1 }), go: () => { at = k; } }] : [])) };
+    yield { shot: shot({ turn: last }), chap: `${chap}, ${t('lmp_ship', { n: round + 1, m: LAMP_ROUNDS })}`, text: t(last === undefined ? (first ? 'lmp_look' : 'lmp_new' + round) : left < 4 ? 'lmp_late' : 'lmp_next' + (x.turns % 4 || ''), { n: left }), hint: first ? { face: castHtml('otto'), text: t('lmp_tip') } : undefined, picks: x.sea.flatMap((v, k): Pick[] => (v === 1 || v === 2 ? [{ icon: '', bare: true, spot: lampCell(k), label: t('lmp_f', { r: Math.floor(k / LAMP_W) + 1, n: (k % LAMP_W) + 1 }), go: () => { at = k; } }] : [])) };
     if (at < 0 || !on()) return;
     first = false; last = at; const sea = lampTurn(x.sea, [at]), row = x.row; o.run({ t: 'lamp', at }); if (x.round === round) continue;
     const hit = lampRay({ sea, row }).hit; last = undefined;
@@ -3171,8 +3172,8 @@ export const fleeFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   let first = true, from: number | undefined, home = false;
   while (on()) {
-    const stage = x.stage, l = fleeLevel(x.seed, stage), at = x.at, step = x.step, base = { k: 'flee', what: 'map', l, stage } as const, chap = `${t('fle_stage' + stage)}, ${t('fle_seen', { n: x.caught, m: FLEE_CAUGHT })}`; let act: FleeAct | '' = '';
-    yield { shot: { ...base, at, from, step, ask: true }, chap, text: t(first ? 'fle_ask' : l.bush.includes(at) ? 'fle_bush' : fleeSeen(l, at, step + 1) ? 'fle_soon' : 'fle_on2'), hint: first ? { face: castHtml('mara'), text: t('fle_tip') } : undefined, picks: fleeMoves(at).map((a): Pick => ({ icon: '', bare: true, spot: fleeSpot(fleeTo(at, a)), label: t('fle_' + a), go: () => { act = a; } })) };
+    const stage = x.stage, l = fleeLevel(x.seed, stage), at = x.at, step = x.step, base = { k: 'flee', what: 'map', l, stage } as const, chap = `${t('fle_stage' + stage)}, ${t('fle_seen', { n: x.caught, m: FLEE_CAUGHT })}`, way = x.caught || step >= l.best ? fleeWay(l, at, step) : []; let act: FleeAct | '' = '';
+    yield { shot: { ...base, at, from, step, ask: true }, chap, text: t(first ? 'fle_ask' : l.bush.includes(at) ? 'fle_bush' : fleeSeen(l, at, step + 1) ? 'fle_soon' : 'fle_on2' + (step % 4 || '')), hint: first ? { face: castHtml('mara'), text: t('fle_tip') } : advice('mara', way.length ? t('fle_' + way[0]) : ''), picks: fleeMoves(at).map((a): Pick => ({ icon: '', bare: true, spot: fleeSpot(fleeTo(at, a)), label: t('fle_' + a), go: () => { act = a; } })) };
     if (!act || !on()) return;
     first = false; const to = fleeTo(at, act), seen = fleeSeen(l, to, step + 1); o.run({ t: 'flee', act }); from = at;
     if (seen) { yield { shot: { ...base, at: to, from: at, step: step + 1, seen: true }, chap, text: t('fle_oh' + ((x.caught - 1) % FLEE_CAUGHT)), sound: 'alarm', ms: 4600 }; from = undefined; }

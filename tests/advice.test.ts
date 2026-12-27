@@ -1,8 +1,10 @@
 // Berater geben in Knobelspielen einen Rat, wenn man länger braucht als nötig. Wer jedem Rat folgt, kommt auf dem kürzesten Weg ans Ziel.
 import { expect, it } from 'vitest';
+import { FLEE_W, fleeCell, fleeLevel, fleeSeen, fleeTo, fleeWay } from '../src/sim/flee';
 import { floeMap, floePath, floeTake, floeTip } from '../src/sim/floe';
 import { pancakeBest, pancakeDeal, pancakeDone, pancakeFlip, pancakePar, pancakeTip } from '../src/sim/pancake';
 import { RAFT_BEST, RAFT_START, raftEat, raftHome, raftMove, raftTip } from '../src/sim/raft';
+import { SHRED_N, shredMix, shredPar } from '../src/sim/shred';
 import { yardDone, yardMix, yardMove, yardPar, yardTip } from '../src/sim/train';
 
 const SEEDS = [1, 42, 977, 5512];
@@ -19,4 +21,10 @@ it('Pfannkuchen', () => {
 });
 it('Rangierbahnhof', () => {
   for (const seed of SEEDS) { let y = yardMix(seed), n = 0; const par = yardPar(y); while (!yardDone(y) && n < 30) { y = yardMove(y, ...yardTip(y)!)!; n++; } expect(n).toBe(par); expect(yardTip(y)).toBeNull(); }
+});
+it('Reißwolf: den ersten falschen Streifen an seinen Platz tauschen reicht immer', () => {
+  for (const seed of SEEDS) { const l = shredMix(seed), par = shredPar(l); let n = 0; for (let i = l.findIndex((v, k) => v !== k); i >= 0 && n < SHRED_N; i = l.findIndex((v, k) => v !== k)) { const j = l.indexOf(i); [l[i], l[j]] = [l[j], l[i]]; n++; } expect(n).toBe(par); }
+});
+it('Flucht: Schritt für Schritt neu gefragt, kommt man ungesehen ans Ziel', () => {
+  for (const seed of SEEDS) for (const stage of [0, 1]) { const l = fleeLevel(seed, stage), goal = fleeCell(FLEE_W - 1, l.goal); let at = fleeCell(0, l.start), n = 0; while (at !== goal && n < 30) { at = fleeTo(at, fleeWay(l, at, n)[0]); n++; expect(fleeSeen(l, at, n)).toBe(false); } expect(n).toBe(l.best); }
 });
