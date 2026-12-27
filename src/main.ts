@@ -3254,12 +3254,12 @@ function topBar(): string {
     const c = s.countries[p];
     who = `${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b>${s.exile ? ` <small class="hint">${esc(t('exile'))}</small>` : ' ✝'}`;
   } else if (p >= 0) {
-    const c = s.countries[p], st = s.stats[p], net = dayNet(s, p) - (s.fillPay ?? 0), cap = (k: string) => `<small>${esc(t('sl_' + k))}</small>`;
+    const c = s.countries[p], st = s.stats[p], full = dayNet(s, p), net = full - (s.fillPay ?? 0), filling = net < 0 && full > 0, cap = (k: string) => `<small>${esc(t('sl_' + k))}</small>`;
     const armyBtn = c.alive && st.armies > 0
       ? `<button class="stat" data-a="all" title="${esc(t('selectAll'))}" aria-label="${esc(t('selectAll'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b>${cap('army')}</button>`
       : `<span class="stat" title="${esc(t('army'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b>${cap('army')}</span>`;
     who = `<button class="link" data-a="pick" data-v="${p}" title="${esc(t('you'))}">${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b></button>`;
-    stats = `${s.cities && c.alive ? `<button class="stat" data-a="budget" title="${esc(t('gold'))}. ${esc(t('lg_open'))}" aria-label="${esc(t('lg_open'))}">` : `<span class="stat" title="${esc(t('gold'))}">`}${icon('Coins')}<b>${fmt(c.treasury >= 10 ? Math.floor(c.treasury) : c.treasury)}</b><i class="${net >= 0 ? 'good' : 'bad'}">${net >= 0 ? '+' : ''}${fmt(net)}</i>${cap('gold')}</${s.cities && c.alive ? 'button' : 'span'}>
+    stats = `${s.cities && c.alive ? `<button class="stat" data-a="budget" title="${esc(t('gold'))}. ${filling ? `${esc(t('goldFill', { v: `+${fmt(full)}` }))} ` : ''}${esc(t('lg_open'))}" aria-label="${esc(t('lg_open'))}">` : `<span class="stat" title="${esc(t('gold'))}">`}${icon('Coins')}<b>${fmt(c.treasury >= 10 ? Math.floor(c.treasury) : c.treasury)}</b><i class="${net >= 0 ? 'good' : filling ? '' : 'bad'}">${net >= 0 ? '+' : ''}${fmt(net)}</i>${cap('gold')}</${s.cities && c.alive ? 'button' : 'span'}>
       <button class="stat" data-a="help" data-v="${helpIndex('men')}" title="${esc(t('manpower'))}" aria-label="${esc(t('manpower'))}">${icon('Users')}<b>${fmt(c.manpower)}</b>${cap('men')}</button>
       ${armyBtn}${s.cities ? `<button class="stat${(c.stab ?? 60) < 40 ? ' low' : ''}" data-a="win" data-v="3" title="${esc(t('stab'))}" aria-label="${esc(t('stab'))}">${icon('Heart')}<b>${Math.round(c.stab ?? 60)}</b>${cap('stab')}</button>` : ''}${goalChip()}`;
   } else who = `<img src="./logo/meridian-icon-hell.svg" alt="" class="mark"><b>Meridian</b>`;
