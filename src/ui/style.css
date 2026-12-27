@@ -266,7 +266,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold);margin:0}
 .win .now b{display:flex;gap:8px;align-items:center;font:400 19px/1.2 var(--display)}
 .bar{display:block;height:6px;background:var(--navy-0);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--gold)}.bar.ok i{background:var(--good)}.bar.low i{background:var(--war)}
-.fx{display:inline-block;white-space:nowrap;margin-right:9px;font-size:13px}
+.fx{display:inline-block;max-width:100%;margin-right:9px;font-size:13px}
 .win ul.rows li{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .win ul.rows li:first-child{border-top:0}
 .win ul.rows li>svg.i{width:24px;height:24px;color:var(--dim)}
