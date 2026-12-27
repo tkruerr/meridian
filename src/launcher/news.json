@@ -2847,6 +2847,19 @@
     }
   },
   {
+    "id": "2026-12-27-kluge-haltung",
+    "date": "2026-12-27",
+    "image": "shield",
+    "title": {
+      "de": "Armeen denken mit",
+      "en": "Armies think for themselves"
+    },
+    "text": {
+      "de": "Armeen, die ohne deinen Befehl kämpfen, wählen jetzt selbst die passende Haltung: Sie graben sich ein, wenn sie warten, und stürmen, wenn sie stärker sind. Willst du es anders, gib die Haltung einfach vor.",
+      "en": "Armies that fight without your orders now pick a fitting stance themselves: they dig in while waiting and storm when they are stronger. If you want it differently, just set the stance."
+    }
+  },
+  {
     "id": "2026-12-27-weg-abschneiden",
     "date": "2026-12-27",
     "image": "desert",

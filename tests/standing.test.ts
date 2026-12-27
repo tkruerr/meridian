@@ -32,9 +32,23 @@ it('ein eigener Marschbefehl, „Halten“ und das Kriegsende beenden das Handel
   expect(a).toBeDefined();
   applyCommand(s, s.player, { t: 'move', ids: [a.id], cell: s.countries[s.player].capital });
   expect(a.led).toBeUndefined();
-  for (const x of s.armies) if (x.owner === s.player) { x.stance = 'hold'; x.path = []; x.next = -1; delete x.led; }
+  applyCommand(s, s.player, { t: 'stance', ids: s.armies.filter((x) => x.owner === s.player).map((x) => x.id), stance: 'hold' });
+  for (const x of s.armies) if (x.owner === s.player) { x.path = []; x.next = -1; delete x.led; }
   for (let d = 0; d < 8; d++) tick(s);
   expect(s.armies.some((x) => x.led)).toBe(false);
+});
+it('wer von selbst handelt, wählt seine Haltung, und eine Vorgabe des Spielers bleibt', () => {
+  const s = war('attack'), mine = () => s.armies.filter((x) => x.owner === s.player), fix = mine()[0].id;
+  applyCommand(s, s.player, { t: 'stance', ids: [fix], stance: 'assault' });
+  let own = 0;
+  for (let d = 0; d < 30; d++) { tick(s); own += mine().filter((x) => x.ownStance && x.stance).length; }
+  expect(own).toBeGreaterThan(0);
+  const f = mine().find((x) => x.id === fix);
+  if (f) { expect(f.stance).toBe('assault'); expect(f.ownStance).toBeUndefined(); }
+  applyCommand(s, s.player, { t: 'standing', mode: 'near' });
+  for (const x of mine()) { x.path = [s.countries[s.player].capital]; x.next = -1; }
+  tick(s);
+  expect(mine().some((x) => x.ownStance && x.path.length > 0)).toBe(false);
 });
 it('der Auftrag gilt nur für gültige Werte und übersteht das Speichern', () => {
   const s = war('attack');
