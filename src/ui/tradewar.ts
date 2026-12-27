@@ -2,6 +2,7 @@
 
 import { PINCH_ACTS, PINCH_BACK, PINCH_BACK_REL, PINCH_BACK_STAB, PINCH_DAYS, PINCH_SHORT, PINCH_YIELD_REL, PINCH_YIELD_STAB, pinchBlock, pinchCost, type PinchAct, propCost, answerBlock, buyLeakCost, joinCost, leakYields, SQ_AIMS, SQ_BITE, SQ_DAYS, SQ_FAIL_STAB, SQ_REL, SQ_STOP_STAB, SQ_TERM, SQ_THREAT, squeezeAnswers, squeezeBite, squeezeBlock, squeezeDays, squeezeFriend, type Command, type SqueezeAim, type SqueezeAnswer } from '../sim';
 import { topicHtml } from './art';
+import { DEAL_FILM } from './dealart';
 import { t, percent } from './i18n';
 import { fitting, targetRow } from './targets';
 import { flag, signed, type WinCtx } from './windows';
@@ -45,7 +46,7 @@ const ANS_ICON: Record<SqueezeAnswer, string> = { bear: 'Shield', aid: 'Coins', 
 export function squeezeCard(c: WinCtx): string {
   const { s, esc } = c, q = s.squeeze!, kind = q.ask!.kind, n = { c: c.name(q.foe), h: q.leak !== undefined && q.leak >= 0 ? c.name(q.leak) : '', x: pct(SQ_BITE), th: signed(SQ_THREAT) };
   const btns = squeezeAnswers(s).map((a) => act(c, { t: 'squeezeAnswer', id: a }, ANS_ICON[a], t('sqa_' + a, n), t(`sqa_${a}_s`, { ...n, v: c.fmt(a === 'buy' ? buyLeakCost(s) : propCost(s)) }) + (a === 'warn' ? ' ' + t(leakYields(s) ? 'sqa_yes' : 'sqa_no', n) : ''), answerBlock(s, a))).join('');
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml(kind === 'hit' ? 'stamp' : 'smuggle')}<b>${esc(t('sqk_' + kind, n))}</b><p>${esc(t(`sqk_${kind}_t`, n))}</p><div class="aims">${btns}</div><small class="hint">${esc(t('until', { date: c.fdate(q.ask!.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml(kind === 'hit' ? 'stamp' : 'smuggle')}<b>${esc(t('sqk_' + kind, n))}</b><p>${esc(t(`sqk_${kind}_t`, n))}</p><div class="aims"><button data-a="film" data-v="${DEAL_FILM.squeeze}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_squeeze'))}</small></span></button>${btns}</div><small class="hint">${esc(t('until', { date: c.fdate(q.ask!.until) }))}</small></div>`;
 }
 
 const PI_ICON: Record<PinchAct, string> = { yield: 'Handshake', route: 'ArrowLeftRight', back: 'Swords', wait: 'Shield' };
@@ -54,5 +55,5 @@ export function pinchCard(c: WinCtx): string {
   const { s, esc } = c, q = s.pinch!, who = c.name(q.by);
   const n = { c: who, n: pct(q.loss), m: months(PINCH_DAYS), k: months(PINCH_SHORT), x: pct(PINCH_BACK), yr: signed(PINCH_YIELD_REL), ys: signed(PINCH_YIELD_STAB), br: signed(PINCH_BACK_REL), bs: signed(PINCH_BACK_STAB) };
   const btns = PINCH_ACTS.map((a) => { const no = pinchBlock(s, a), v = c.fmt(pinchCost(s, a)); return act(c, { t: 'pinch', act: a }, PI_ICON[a], t('pi_' + a, n), t(no ? 'sq_poor' : `pi_${a}_s`, { ...n, v }), no); }).join('');
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('blockade')}<b>${esc(t('pi', n))}</b><p>${esc(t('pi_t', n))}</p><button class="link" data-a="pick" data-v="${q.by}">${flag(c, q.by)}${esc(who)}</button><div class="aims">${btns}</div></div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('blockade')}<b>${esc(t('pi', n))}</b><p>${esc(t('pi_t', n))}</p><button class="link" data-a="pick" data-v="${q.by}">${flag(c, q.by)}${esc(who)}</button><div class="aims"><button data-a="film" data-v="${DEAL_FILM.pinch}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_pinch'))}</small></span></button>${btns}</div></div>`;
 }
