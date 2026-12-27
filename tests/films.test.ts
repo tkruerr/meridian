@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { campaignFilm, chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, cabinetRow, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { oneOf, campaignFilm, chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, cabinetRow, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { ASKS, FOE_ACTS, HECKLE_IDS, MOTTOS, OMENS, OWN_ACTS, SLIP_ACTS, SPEECH_TONES, TONES } from '../src/sim';
 import { PET_IDS } from '../src/sim/pet';
 import { HELLOS as HELLO_IDS, SLIPS as SLIP_IDS } from '../src/sim/summit';
@@ -433,6 +433,15 @@ it('TV-Duell: jede Antwort hat ein eigenes Bild', () => { expect(Object.keys(DUE
 it('Berater treffen einen zehnmal nacheinander an verschiedenen Orten', () => {
   for (const seed of [0, 7, 123456789, -5]) for (const v of ['emil', 'otto', 'mara']) {
     const at = Array.from({ length: 10 }, (_, i) => placeKey(v, 40 + i * 9, seed));
+    expect(placeKey(v, 300, seed)).not.toBe(placeKey(v, 305, seed)); // zwei Treffen in einer Woche
     expect(new Set(at).size).toBe(10); for (const k of at) expect(t(k, { date: 'x' })).not.toBe(k);
   }
+});
+
+it('wechselnde Sätze: zu jedem gibt es alle Fassungen, keine doppelt', () => {
+  const sets: [string[], number][] = [
+    [['sp_w_fire', 'sp_w_truth', 'sp_w_hope', 'sp_w_unity', 'fb_ask', 'fb_say_reserve', 'fb_say_flank', 'fb_say_pull', 'fb_say_go', 'fb_end_reserve', 'fb_end_flankWin', 'fb_end_flankLose', 'fb_end_pull', 'fb_end_go', ...['cityLost', 'cityBack', 'ally'].flatMap((k) => [`tw_${k}_1`, `tw_${k}_2`])], 3],
+    [['sp_q_fire', 'sp_q_truth', 'sp_q_hope', 'sp_q_unity', 'sp_r_good', 'sp_r_ok', 'sp_r_bad', 'fb_open', 'swp_next', 'dq_in', 'fpo_more'], 4],
+  ];
+  for (const [keys, n] of sets) for (const k of keys) { const say = Array.from({ length: n }, (_, i) => t(oneOf(k, n, i), { n: 'n', c: 'c' })); expect(say.some((x) => x.startsWith(k)), k).toBe(false); expect(new Set(say).size, k).toBe(n); }
 });

@@ -542,16 +542,16 @@ export const speechFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       yield { shot: pic('one', [`${id}_${act}`]), chap, text: t(d >= HECKLE_BEST ? `hk_${id}_good` : d > 0 ? 'hk_ok' : 'hk_bad'), meter: meter(s.speech.crowd, s.speech.crowd - v), sound: d > 0 ? 'cheer' : 'boo', ms: 4200 };
       continue;
     }
-    const m = s.speech, was = m.crowd, tones = speechTones(s), all = tones.length + (m.said.length ? 0 : 1); let said: SpeechTone | '' = '';
+    const m = s.speech, was = m.crowd, tones = speechTones(s), all = tones.length + (m.said.length ? 0 : 1), turn = Math.floor(s.day / 3) + m.said.length; let said: SpeechTone | '' = '';
     yield {
-      shot: pic('cards', m.said.length ? tones : [...tones, 'quiet']), grip: true, hold: true, chap: `${chap} · ${t('sp_part', { n: m.said.length + 1, m: SPEECH_PARTS })}`, text: t('sp_w_' + speechWish(s)), meter: meter(m.crowd),
+      shot: pic('cards', m.said.length ? tones : [...tones, 'quiet']), grip: true, hold: true, chap: `${chap} · ${t('sp_part', { n: m.said.length + 1, m: SPEECH_PARTS })}`, text: t(oneOf('sp_w_' + speechWish(s), 3, turn)), meter: meter(m.crowd),
       picks: [...tones.map((x, i): Pick => ({ spot: wallSpot(i, all), icon: SP_ICON[x], label: t('sp_' + x), off: !!speechBlock(s, x), sub: toneText(o, x), go: () => { said = x; outcome = ''; o.run({ t: 'speech', act: 'say', id: x }); } })),
         ...(m.said.length ? [] : [{ spot: wallSpot(all - 1, all), icon: 'X', cls: 'quiet', label: t('sp_no'), sub: t('sp_no_s'), go: () => o.run({ t: 'speech', act: 'skip' }) }])],
     };
     if (!said) return;
     const now = m.crowd, d = now - was;
-    yield { shot: pic('one', [said]), chap, who: you(o), text: t('sp_q_' + said), ms: 2800 };
-    yield { shot: square(now), chap, text: t(d >= 10 ? 'sp_r_good' : d > 0 ? 'sp_r_ok' : now >= 100 ? 'sp_r_good' : 'sp_r_bad'), meter: meter(now, d), sound: d > 0 || now >= 100 ? 'cheer' : 'boo', ms: 3000 };
+    yield { shot: pic('one', [said]), chap, who: you(o), text: t(oneOf('sp_q_' + said, 4, turn)), ms: 2800 };
+    yield { shot: square(now), chap, text: t(oneOf(d >= 10 || now >= 100 && d <= 0 ? 'sp_r_good' : d > 0 ? 'sp_r_ok' : 'sp_r_bad', 4, turn)), meter: meter(now, d), sound: d > 0 || now >= 100 ? 'cheer' : 'boo', ms: 3000 };
     if (outcome === 'great' || outcome === 'good' || outcome === 'flat') yield { shot: square(outcome === 'great' ? 100 : now), chap, title: t('sp_e_' + outcome), text: t(`sp_e_${outcome}_s`, { n: outcome === 'great' ? GREAT_STAB : outcome === 'good' ? GOOD_STAB : FLAT_STAB }), sound: outcome === 'great' ? 'cheer' : undefined };
   }
 })(), true);
@@ -567,13 +567,13 @@ export const battleFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   const s = o.s(); if (!clashOpen(s)) return;
   const p = s.player, { cell, foe, field: twist } = s.clash!, x = clashSides(s, cell, foe), own = land(s, p), en = land(s, foe), share = x.own / Math.max(1, x.own + x.their), chap = t('fb_place', { city: battlePlace({ s, lang: lang() }, cell), date: o.date() });
   const field = (act?: Extract<Shot, { k: 'battle' }>['act']): Shot => ({ k: 'battle', own, foe: en, share, act, field: twist }), otto = castHtml('otto');
-  yield { shot: field(), chap, title: fresh ? t('fb_title') : undefined, text: t('fb_open', { c: o.name(foe) }), sound: fresh ? 'battle' : undefined, meter: { label: t('fb_force'), v: Math.round(share * 100), text: `${o.fmt(x.own)} : ${o.fmt(x.their)}` } };
+  yield { shot: field(), chap, title: fresh ? t('fb_title') : undefined, text: t(oneOf('fb_open', 4, s.day), { c: o.name(foe) }), sound: fresh ? 'battle' : undefined, meter: { label: t('fb_force'), v: Math.round(share * 100), text: `${o.fmt(x.own)} : ${o.fmt(x.their)}` } };
   if (fresh && twist) yield { shot: field(), chap, title: t(`bf_${twist}_t`), text: t(`bf_${twist}_1`) };
   if (!clashOpen(s)) return;
   const men = reserveMen(s), cost = reserveCost(s), odds = Math.round(flankChance(s) * 100); let act: ClashAct | '' = '';
   const pick = (a: ClashAct, icon: string, sub = '', off = false, cls = ''): Pick => ({ icon, cls, off, label: t('cl_' + a), sub, go: () => { act = a; outcome = ''; o.run({ t: 'clash', act: a }); } });
   yield {
-    chap, text: t('fb_ask'), hint: { face: otto, text: twist ? t(`bf_${twist}_s`) : t(share > 0.55 ? 'fb_tip_more' : share < 0.45 ? 'fb_tip_less' : 'fb_tip_even') },
+    chap, text: t(oneOf('fb_ask', 3, s.day)), hint: { face: otto, text: twist ? t(`bf_${twist}_s`) : t(share > 0.55 ? 'fb_tip_more' : share < 0.45 ? 'fb_tip_less' : 'fb_tip_even') },
     ...pinWall(CLASH_PICS, [
       { icon: 'Flag', label: t('ld_lead'), sub: t('ld_lead_s'), go: () => { o.run({ t: 'lead', act: 'start' }); } },
       pick('reserve', 'Users', men < 1000 ? t('cl_noMen') : s.countries[p].treasury < cost ? t('bb_gold') : t('cld_reserve', { n: o.fmt(men), m: Math.round(reserveMorale(s) * 100), v: o.fmt(cost) }), men < 1000 || s.countries[p].treasury < cost),
@@ -582,8 +582,8 @@ export const battleFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   };
   if (!act) return;
   const how = (act === 'go' ? 'go' : outcome) as 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go';
-  yield { shot: field(how), chap, who: you(o), text: t('fb_say_' + act), ms: 3000, sound: how === 'pull' ? undefined : 'battle' };
-  yield { shot: field(how), chap, title: how === 'go' ? undefined : t(`fb_t_${how}`), text: t('fb_end_' + how), sound: how === 'flankWin' ? 'cheer' : how === 'flankLose' ? 'loss' : 'war' };
+  yield { shot: field(how), chap, who: you(o), text: t(oneOf('fb_say_' + act, 3, s.day)), ms: 3000, sound: how === 'pull' ? undefined : 'battle' };
+  yield { shot: field(how), chap, title: how === 'go' ? undefined : t(`fb_t_${how}`), text: t(oneOf('fb_end_' + how, 3, s.day)), sound: how === 'flankWin' ? 'cheer' : how === 'flankLose' ? 'loss' : 'war' };
 })(), true);
 
 /** Bilderwand: je Antwort ein Bild an der Wand, angeklickt wird Bild oder Knopf. Knöpfe ohne Bild (`null`) bleiben Knöpfe. */
@@ -797,9 +797,10 @@ export const sagaFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 function grand(s: GameState, id: string, foe = -1): Shot { return { k: 'question', what: 'one', id: 'grand:' + id, own: land(s, s.player), foe: foe >= 0 ? land(s, foe) : undefined }; }
 /** Nachrichtenbild aus posterart.ts */
 function poster(s: GameState, kind: string): Shot { return { k: 'question', what: 'one', id: 'poster:' + kind, own: land(s, s.player) }; }
-/** Wo dich ein Berater abpasst: zehn Orte je Stimme, wechselnd nach Anlass und Tag. */
-/** Alle paar Tage ein anderer Ort, zehn hintereinander ohne Wiederholung: Zufall brächte dreimal dieselbe Tiefgarage. */
-export const placeKey = (voice: string, day: number, seed = 0): string => `fq_at_${voice}${1 + ((hashName(voice) + (seed >>> 0) + Math.floor(day / 9) * 3) % 10)}`;
+/** Einer von n gleichwertigen Sätzen: der erste heißt wie der Schlüssel, die weiteren tragen eine Zahl */
+export const oneOf = (key: string, n: number, turn: number): string => key + (Math.abs(Math.floor(turn)) % n || '');
+/** Wo dich ein Berater abpasst: alle paar Tage ein anderer von zehn Orten je Stimme, ohne Wiederholung hintereinander, auch bei zwei Treffen in einer Woche. Zufall brächte dreimal dieselbe Tiefgarage. */
+export const placeKey = (voice: string, day: number, seed = 0): string => `fq_at_${voice}${1 + ((hashName(voice) + (seed >>> 0) + Math.floor(day / 9) * 3 + (day % 9 > 4 ? 5 : 0)) % 10)}`;
 const placeOf = (o: Studio, voice: string): string => t(placeKey(voice, o.s().day, o.s().relSeed), { date: o.date() });
 
 /** Liest eine Entscheidungskarte und spielt sie als Szene: Bild, Bericht, dieselben Knöpfe, dann die Antwort. Ohne Bild oder Knöpfe null. */
@@ -929,7 +930,7 @@ export const demandFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   const s = o.s(), d = s.factions?.demand; if (!d || d.yes) return;
   const face = speaker(s, d.f), view = viewFrom(s, hashName(d.id + d.f) + Math.floor(d.goal)), chap = t('dq_place', { date: o.date() }), who: Beat['who'] = { name: face.name, sub: t('dq_w_' + d.f) }, say = t('dq_q_' + d.id), want = t('fd_' + d.id, { n: d.goal }), deal = t('dq_deal', { v: o.fmt(demandGold(s)), stab: BREAK_STAB });
   const shot = (mood: number): Shot => ({ k: 'visit', own: land(s, s.player), face, kind: DEMAND_PIC[d.id], mood, gifts: giftsOf(s), pet: petCalled(s) ? s.pet!.kind : undefined, view });
-  if (fresh) yield { shot: shot(0), chap, title: t('dq_t', { n: face.name }), text: t('dq_in') };
+  if (fresh) yield { shot: shot(0), chap, title: t('dq_t', { n: face.name }), text: t(oneOf('dq_in', 4, s.day)) };
   if (s.factions?.demand !== d) return;
   yield { shot: shot(-0.2), chap, who, talk: true, text: say };
   if (s.factions?.demand !== d) return;
@@ -3299,7 +3300,7 @@ export const sweepFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   let first = true, ran = 0;
   while (on()) {
     let dir = -1; const round = x.round, tries = x.tries, dirs = [0, 1, 2, 3].filter((d) => sweepRun(x, d).length), way = tries === SWEEP_TRIES - 1 ? sweepWay(x) : null; // Rat erst beim letzten Versuch
-    yield { shot: shot({ run: ran, dirs }), chap: `${chap}, ${t('swp_part', { n: round + 1, m: SWEEP_ROUNDS })}`, text: t(x.done.length > 1 ? 'swp_next' : tries ? 'swp_again' : 'swp_look' + round, { n: sweepLeft(x) }), hint: first ? { face: castHtml('otto'), text: t('swp_tip') } : advice('otto', way?.length ? t('swp_d' + way[0]) : ''), picks: dirs.map((d): Pick => ({ icon: '', bare: true, spot: sweepSpot(sweepRun(x, d)), label: t('swp_d' + d), go: () => { dir = d; } })) };
+    yield { shot: shot({ run: ran, dirs }), chap: `${chap}, ${t('swp_part', { n: round + 1, m: SWEEP_ROUNDS })}`, text: t(x.done.length > 1 ? oneOf('swp_next', 4, x.done.length) : tries ? 'swp_again' : 'swp_look' + round, { n: sweepLeft(x) }), hint: first ? { face: castHtml('otto'), text: t('swp_tip') } : advice('otto', way?.length ? t('swp_d' + way[0]) : ''), picks: dirs.map((d): Pick => ({ icon: '', bare: true, spot: sweepSpot(sweepRun(x, d)), label: t('swp_d' + d), go: () => { dir = d; } })) };
     if (dir < 0 || !on()) return;
     first = false; const run = sweepRun(x, dir), house = [...x.house], done = [...x.done, ...run]; o.run({ t: 'sweep', dir }); ran = run.length;
     if (x.round === round && x.tries === tries) continue;
@@ -3561,7 +3562,7 @@ export const kickFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'kic
     yield { shot: shot('aim'), chap, text: t((me ? 'kck_a' : 'kck_b') + lean), hint: n < 2 || late ? { face: otto, text: t(late ? 'kck_tip3' : me ? 'kck_tip1' : 'kck_tip2') } : undefined, picks: [0, 1, 2].map((i): Pick => ({ icon: ['ArrowLeft', 'ArrowUp', 'ArrowRight'][i], label: t((me ? 'kck_s' : 'kck_k') + i), spot: goalSpot(i), go: () => { at = i; o.run({ t: 'kick', at: i }); } })) };
     if (at < 0) return;
     const goal = at !== go;
-    yield { shot: shot('kick', { me, lean, at: me ? at : go, go: me ? go : at }), chap, text: t((me ? (goal ? 'kck_in_' : 'kck_out_') : goal ? 'kck_got_' : 'kck_save_') + (n % 3)), sound: goal === me ? 'cheer' : 'boo', ms: 3100 };
+    yield { shot: shot('kick', { me, lean, at: me ? at : go, go: me ? go : at }), chap, text: t((me ? (goal ? 'kck_in_' : 'kck_out_') : goal ? 'kck_got_' : 'kck_save_') + ((n + s.day) % 3)), sound: goal === me ? 'cheer' : 'boo', ms: 3100 };
   }
   if (!kickOver(m)) return;
   const [a, b] = kickScore(m), won = Math.sign(a - b), key = won > 0 ? 'won' : won < 0 ? 'lost' : 'draw';
@@ -3778,7 +3779,10 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'project' && e.country === p && e.done) return pair(ribbon('cut', 'p_' + e.project), t('rbn_big'), ribbon('show', 'p_' + e.project), t('proj_' + e.project), t('rbn_p_' + e.project), 'triumph', 'curtain');
   if (e.type === 'trade' && e.on && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a, text = t(e.r < 0 ? 'rbn_pact' : 'rbn_r' + e.r), get = e.b === p; return reel((function* (): Script { yield { shot: ribbon('show', 'r' + e.r, c), title: t('rbn_deal', { c: o.name(c) }), text: e.r < 0 ? text : `${t(get ? 'rbn_in' : 'rbn_out', { x: t('res_' + e.r) })} ${text}`, sound: 'cheer', ms: long(text) + 1200 }; })()); }
   if (e.type === 'promoted' && e.by === undefined) { const text = t('rbn_medal'); return reel((function* (): Script { yield { shot: ribbon('show', 'promoted'), title: e.name, text, sound: 'triumph', ms: long(text) }; })()); }
-  if (turn) return pair(turn.one, t(`tw_${turn.key}_1`, turn.n), turn.two, t(`tw_${turn.key}_t`, turn.n), t(`tw_${turn.key}_2`, turn.n), turn.sound, turn.first);
+  if (turn) {
+    const n = ['cityLost', 'cityBack', 'ally'].includes(turn.key) ? 3 : 1, say = (part: 1 | 2): string => t(oneOf(`tw_${turn.key}_${part}`, n, s.day), turn.n); // was in einer Partie oft kommt, hat mehrere Sätze
+    return pair(turn.one, say(1), turn.two, t(`tw_${turn.key}_t`, turn.n), say(2), turn.sound, turn.first);
+  }
   if (e.type === 'demand' && (e.how === 'kept' || e.how === 'broken')) {
     const kept = e.how === 'kept', f = speaker(s, e.f), n = { v: o.fmt(e.gold), stab: BREAK_STAB, f: t('fa_' + e.f) }, say = t(`dq_${kept ? 'k' : 'b'}_${e.f}`), text = t(`dq_${e.how}_s`, n);
     return reel((function* (): Script {
