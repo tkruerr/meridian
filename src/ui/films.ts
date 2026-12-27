@@ -164,6 +164,10 @@ import { partHtml, partSpot, slotSpot, type SuitcaseShot } from './suitcase';
 import { FIREWORKS_ROUNDS, FIREWORKS_SIZE, FIREWORKS_STAB, fireworksBegun, fireworksChain, fireworksLit, fireworksOpen, fireworksSky } from '../sim/fireworks';
 import { burnTime, type FireworksShot, fireworksSpot } from './fireworks';
 import { SOAPBOX_ROWS, SOAPBOX_STAB, soapboxBegun, soapboxHill, soapboxOpen, soapboxTime } from '../sim/soapbox';
+import { GEESE_STAB, geeseAt, geeseOpen, geeseShow } from '../sim/geese';
+import { geeseSpot } from './geese';
+import { CANTEEN_N, CANTEEN_SPILL, CANTEEN_STAB, canteenLeft, canteenOpen, canteenQueue } from '../sim/canteen';
+import { type CanteenShot, foodSpot } from './canteen';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -2059,6 +2063,45 @@ export const soapboxFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   const n = x.done; if (!n) return;
   yield { shot: { k: 'soapbox', what: 'ride', seed: x.seed, row: SOAPBOX_ROWS, need: 1.1, lane, was: lane, fx }, chap, grip: true, hold: true, text: t('spb_in_goal'), meter: meter(), sound: fx === 1 ? 'deny' : 'cheer', ms: 1500 };
   yield { shot: { k: 'soapbox', what: 'end', seed: x.seed, n }, chap: place, title: t('spb_e' + n), text: t(`spb_e${n}_s`, { a: SOAPBOX_STAB[n], n: x.got, m: m.stars }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Gänsealarm ----------
+export const geeseFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.geese; if (!x || !geeseOpen(s)) return;
+  const place = t('gee_place', { date: o.date() }), on = () => s.geese === x && geeseOpen(s), m = geeseShow(x.seed), clock = { v: 0 }, gone: [number, number][] = []; let go = false;
+  yield { shot: { k: 'geese', what: 'scene', seed: x.seed }, chap: place, title: t('gee_t'), text: t('gee_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('gee_go'), sub: t('gee_go_s', { a: GEESE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('gee_no'), go: () => o.run({ t: 'geese', got: null, oops: 0 }) }] };
+  if (!go || !on()) return; const chap = t('gee_t');
+  yield { shot: { k: 'geese', what: 'play', seed: x.seed, wait: true }, chap, grip: true, hold: true, text: t('gee_set'), hint: { face: castHtml('mara'), text: t('gee_tip') }, sound: 'notify', ms: 4200 };
+  let from = 0, puff: [number, number] | undefined, sound: Beat['sound']; const oops = () => gone.filter(([i]) => m.list[i].man).length, got = () => gone.length - oops();
+  for (let taps = 0; from < m.end; ) { // jeder Tipp ist eine neue Einstellung, die Uhr läuft weiter; auch wenn eine Gans gefressen hat, wird neu gezählt
+    const list = gone.map((g) => g[0]), miss = m.list.filter((p, i) => !p.man && !list.includes(i) && p.at + p.up + 0.15 < from).length, next = Math.min(m.end, ...m.list.flatMap((p, i) => (!p.man && !list.includes(i) && p.at + p.up + 0.16 > from ? [p.at + p.up + 0.16] : []))), tired = taps >= 60; let bed = -1; clock.v = from;
+    yield { shot: { k: 'geese', what: 'play', seed: x.seed, from, gone: [...gone], puff, clock }, chap, grip: true, hold: true, text: t('gee_play'), sound, meter: { label: t('gee_roses'), v: 100 - (100 * miss) / m.geese, text: t(oops() ? 'gee_oops' : 'gee_of', { n: got(), m: miss, h: oops() }), delta: sound === 'deny' ? -1 : undefined }, ms: 1000 * ((tired ? m.end : next) - from), picks: tired ? undefined : Array.from({ length: 9 }, (_, i): Pick => ({ icon: '', bare: true, key: String(i + 1), spot: geeseSpot(i), label: t('gee_bed', { n: i + 1 }), go: () => { bed = i; } })) };
+    if (!on()) return; if (bed < 0) { from = tired ? m.end : next; const lost = m.list.some((p, i) => !p.man && !list.includes(i) && Math.abs(p.at + p.up + 0.16 - from) < 0.01); sound = lost ? 'deny' : undefined; continue; }
+    taps++; from = Math.max(from, clock.v); const i = geeseAt(m, bed, from, list); puff = i < 0 ? [bed, from] : undefined; if (i >= 0) gone.push([i, from]); sound = i < 0 ? 'click' : m.list[i].man ? 'deny' : 'select';
+  }
+  if (!on()) return; const g = got(); o.run({ t: 'geese', got: g, oops: oops() }); const n = x.done; if (!n) return;
+  yield { shot: { k: 'geese', what: 'end', seed: x.seed, n }, chap: place, title: t('gee_e' + n), text: t(`gee_e${n}_s`, { a: GEESE_STAB[n], n: g, m: m.geese }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Feldküche ----------
+export const canteenFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.canteen; if (!x || !canteenOpen(s)) return;
+  const place = t('ktc_place', { date: o.date() }), on = () => s.canteen === x && canteenOpen(s), all = canteenQueue(x.seed), clock = { v: 0 }; let go = false, served = 0, spilt = 0;
+  yield { shot: { k: 'canteen', what: 'scene', seed: x.seed }, chap: place, title: t('ktc_t'), text: t('ktc_in'), sound: fresh ? 'cheer' : undefined, hint: { face: castHtml('otto'), text: t('ktc_tip') }, picks: [{ icon: 'CookingPot', label: t('ktc_go'), sub: t('ktc_go_s', { a: CANTEEN_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('ktc_no'), go: () => o.run({ t: 'canteen', served: null, spilt: 0 }) }] };
+  if (!go || !on()) return; const chap = t('ktc_t'), meter = (bad = false): Beat['meter'] => ({ label: t('ktc_full'), v: (100 * served) / CANTEEN_N, text: t('ktc_of', { n: served, m: CANTEEN_N }), delta: bad ? -1 : undefined });
+  for (let i = 0; i < CANTEEN_N; i++) {
+    const g = all[i], have: number[] = []; let from = 0, wrong = 0, last: CanteenShot['last'], end = 0;
+    while (!end) { // jeder Griff ist eine neue Einstellung, die Geduld läuft weiter
+      let f = -1; clock.v = from;
+      yield { shot: { k: 'canteen', what: 'play', seed: x.seed, i, have: [...have], from, last, clock }, chap, grip: true, hold: true, text: t('ktc_play'), meter: meter(!!last && !last[1]), sound: last ? (last[1] ? 'select' : 'deny') : undefined, ms: 1000 * (g.time - from), picks: Array.from({ length: 6 }, (_, q): Pick => ({ icon: '', bare: true, key: String(q + 1), spot: foodSpot(q), label: t('ktc_f' + q), go: () => { f = q; } })) };
+      if (!on()) return; if (f < 0) { end = 2; break; }
+      const ok = canteenLeft(g, have).includes(f); last = [f, ok]; from = Math.max(from, clock.v); if (ok) have.push(f); else { spilt++; wrong++; } if (have.length === g.want.length) end = 1; else if (wrong === CANTEEN_SPILL || from >= g.time) end = 2;
+    }
+    if (end === 1) served++;
+    yield { shot: { k: 'canteen', what: 'play', seed: x.seed, i, have, from: Math.min(from, g.time), last, out: end }, chap, grip: true, hold: true, text: t(end === 1 ? 'ktc_play' : wrong === CANTEEN_SPILL ? 'ktc_drop' : 'ktc_late'), meter: meter(end === 2), sound: end === 1 ? 'cheer' : 'loss', ms: end === 1 ? 1000 : 1500 };
+  }
+  if (!on()) return; o.run({ t: 'canteen', served, spilt }); const n = x.done; if (!n) return;
+  yield { shot: { k: 'canteen', what: 'end', seed: x.seed, n }, chap: place, title: t('ktc_e' + n), text: t(`ktc_e${n}_s`, { a: CANTEEN_STAB[n], n: served, m: CANTEEN_N }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------

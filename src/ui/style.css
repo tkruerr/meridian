@@ -1027,11 +1027,11 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 .film.silent .fbox{display:none}
 .film .who{display:flex;align-items:center;gap:10px}.film .who b{font:400 21px/1.2 var(--display);color:var(--gold-2)}.film .who small{color:var(--dim);font-size:15px}
 .film .line{margin:0;font-size:22px;line-height:1.35;text-wrap:pretty;text-shadow:0 1px 6px #000}.film .line .rest{opacity:0}
-.film:not(.asking) .fbox{text-align:center;justify-items:center}
+.film:not(.asking,.left) .fbox{text-align:center;justify-items:center}
 .film .go{color:var(--dim);font-size:14px;opacity:0;transition:opacity .3s}.film.typed .go{opacity:1}
 .film .film-mood{display:flex;align-items:center;gap:10px;font-size:15px;width:100%;max-width:520px}.film .film-mood span{color:var(--dim)}.film .film-mood i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--gold) var(--x),rgba(255,255,255,.18) var(--x))}.film .film-mood .good{color:var(--good)}.film .film-mood .bad{color:var(--war-ink)}
 .film .whisper{display:flex;align-items:center;gap:10px;font-size:16px;color:#e7dfc8;background:rgba(230,185,63,.12);border-left:3px solid var(--gold);padding:6px 14px 6px 8px;border-radius:3px;text-align:left}.film .whisper img,.film .whisper canvas{position:static;width:44px;height:44px;flex:none;border-radius:50%}
-.film.asking .fbox{padding-left:max(24px,calc(50% - 600px));padding-right:max(24px,calc(50% - 600px))}.film .fpicks{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+.film .fpicks:empty{display:none}.film:is(.asking,.left) .fbox{padding-left:max(24px,calc(50% - 600px));padding-right:max(24px,calc(50% - 600px))}.film .fpicks{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
 .film .fpicks button{display:flex;align-items:center;gap:11px;text-align:left;padding:8px 13px;min-height:52px}
 .film .fpicks button>span{display:grid}.film .fpicks b{font-weight:600;font-size:17px;line-height:1.2}.film .fpicks small{color:var(--dim);font-size:14px;line-height:1.25}
 .film .fpicks svg.i{color:var(--gold)}.film .fpicks .ask,.film .fpicks .third{border-color:var(--gold)}.film .fpicks .war svg.i{color:var(--war)}
@@ -1047,7 +1047,7 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
   .film.asking canvas{height:32dvh}.film.asking .fbox{top:calc((32dvh + 44px)/var(--uiz,1))}
   .film.asking:not(:has(.fpicks button:nth-child(4))) canvas{height:44dvh}.film.asking:not(:has(.fpicks button:nth-child(4))) .fbox{top:calc((44dvh + 44px)/var(--uiz,1))}
   .film.steady canvas{height:44dvh}.film.steady .fbox{top:calc((44dvh + 44px)/var(--uiz,1))}
-  .film .line{font-size:18.5px}.film .who b{font-size:18px}.film .who small{font-size:14px}.film.asking .fbox{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}.film .fpicks{grid-template-columns:1fr 1fr;gap:6px}.film .fpicks button:not(.ask){grid-column:1/-1}.film .fpicks button{min-height:48px;padding:6px 11px}.film .fpicks b{font-size:16px}
+  .film .line{font-size:18.5px}.film .who b{font-size:18px}.film .who small{font-size:14px}.film:is(.asking,.left) .fbox{padding:10px 12px calc(12px + env(safe-area-inset-bottom))}.film .fpicks{grid-template-columns:1fr 1fr;gap:6px}.film .fpicks button:not(.ask){grid-column:1/-1}.film .fpicks button{min-height:48px;padding:6px 11px}.film .fpicks b{font-size:16px}
 }
 /* Flache Fenster und Handy quer: alles enger, Antworten in drei Spalten */
 @media (max-width:760px) and (orientation:portrait){.film.asking:has(.num) canvas{height:44dvh}.film.asking:has(.num) .fbox{top:calc((44dvh + 44px)/var(--uiz,1))}}

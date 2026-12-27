@@ -86,7 +86,7 @@ function show(b: Beat | null): void {
   q('h2').textContent = b.title ?? '';
   q('[data-f="later"]').hidden = !film!.playable || (picked && !b.picks); q('[data-f="skip"]').hidden = !!b.picks;
   if (b.picks) grip = !!b.grip || b.picks.some((p) => p.bare || p.cls === 'say' || (p.spot && p.cls?.startsWith('num'))); // beim Tippen ins Bild springt der Ausschnitt am Handy nicht zwischen Zug und Antwort
-  el.classList.toggle('steady', grip && !b.picks); el.classList.toggle('asking', !!b.picks); el.classList.toggle('silent', !b.text && !b.picks);
+  el.classList.toggle('steady', grip && !b.picks); el.classList.toggle('left', grip && !b.picks && !b.title); el.classList.toggle('asking', !!b.picks); el.classList.toggle('silent', !b.text && !b.picks);
   q('.fbox').innerHTML = `${b.who ? `<div class="who">${b.who.face ?? ''}${b.who.flag ?? ''}<b>${esc(b.who.name)}</b>${b.who.sub ? `<small>${esc(b.who.sub)}</small>` : ''}</div>` : ''}
     <p class="line" aria-live="polite" aria-label="${esc(b.text)}"><span aria-hidden="true"></span><span class="rest" aria-hidden="true"></span></p>
     ${m ? `<div class="mood film-mood"><span>${esc(m.label)}</span><i style="--x:${Math.max(0, Math.min(100, m.v))}%"></i><b class="${m.delta ? (m.delta > 0 ? 'good' : 'bad') : ''}">${esc(m.text)}</b></div>` : ''}

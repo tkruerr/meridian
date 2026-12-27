@@ -554,6 +554,8 @@ export type GameEvent =
   | { type: 'suitcase'; how: 'start' | 'done'; n?: number }
   | { type: 'fireworks'; how: 'start' | 'done'; n?: number }
   | { type: 'soapbox'; how: 'start' | 'done'; n?: number }
+  | { type: 'geese'; how: 'start' | 'done'; n?: number }
+  | { type: 'canteen'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -842,6 +844,10 @@ export interface SuitcaseJob { until: number; seed: number; round: number; spots
 export interface FireworksJob { until: number; seed: number; lit: number[]; got: number[]; done?: number }
 /** Seifenkistenrennen: nächste Reihe, Spur, Sterne und Ballen bisher; done nur im Film nach dem Ende (soapbox.ts) */
 export interface SoapboxJob { until: number; seed: number; row: number; lane: number; got: number; hits: number; slow?: boolean; done?: number }
+/** Gänsealarm im Palastgarten; done nur im Film nach dem Ende (geese.ts) */
+export interface GeeseJob { until: number; seed: number; done?: number }
+/** Die Feldküche; done nur im Film nach dem Ende (canteen.ts) */
+export interface CanteenJob { until: number; seed: number; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -1138,6 +1144,8 @@ export interface GameState {
   suitcase?: SuitcaseJob; suitcaseNext?: number; // Kofferpacken (suitcase.ts)
   fireworks?: FireworksJob; fireworksNext?: number; // Kettenfeuerwerk (fireworks.ts)
   soapbox?: SoapboxJob; soapboxNext?: number; // Seifenkistenrennen (soapbox.ts)
+  geese?: GeeseJob; geeseNext?: number; // Gänsealarm (geese.ts)
+  canteen?: CanteenJob; canteenNext?: number; // Feldküche (canteen.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)

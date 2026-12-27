@@ -108,6 +108,8 @@ export * from './cargo';
 export * from './cave';
 export * from './fair';
 export * from './junction';
+export * from './canteen';
+export * from './geese';
 export * from './soapbox';
 export * from './fireworks';
 export * from './suitcase';
