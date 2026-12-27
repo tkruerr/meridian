@@ -40,7 +40,8 @@ const SUPPLY_GAIN = 0.2;
 const STARVE = 0.012; // täglicher Verlust ohne jeden Nachschub
 export const POCKET_MORE = 25; // so viel länger hält ein Kessel mit halben Portionen durch
 export const POCKET_DAYS = 40; // danach ergibt sich ein Kessel, wenn der Feind davorsteht
-const COAST_GUARD = 5; // feindliche Flotte in diesem Umkreis sperrt den Nachschub über See
+/** Feindliche Flotten in diesem Umkreis sperren den Nachschub über See. Ein Rest nach einer Seeschlacht sperrt nichts mehr; eine einzelne Flotte lässt nachts Boote durch. */
+export const COAST_GUARD = 5, COAST_MEN = 4000, THIN_SUP = 0.5;
 const SEA_MIN = 200; // kleinere Gewässer sind Seen ohne Seeweg
 
 const seaCache = new WeakMap<Uint8Array, Uint8Array>();
@@ -65,7 +66,7 @@ function openSea(s: GameState): Uint8Array {
 
 let stamp = new Int32Array(0), mark = 0;
 /** Ein zusammenhängendes Gebiet aus Sicht eines Landes: versorgt oder nicht, und wie viele Felder dafür gezählt wurden. */
-interface Patch { me: number; ok: boolean; size: number }
+interface Patch { me: number; ok: boolean; size: number; thin?: boolean }
 /** Was ein Durchgang über alle Armeen schon weiß: Kameraden im selben Gebiet teilen sich das Ergebnis. */
 interface SupplyMap { from: number; patches: Patch[]; fleets: Map<number, Army[]> }
 export function supplyMap(s: GameState): SupplyMap {
@@ -79,7 +80,7 @@ function patchOf(s: GameState, me: number, start: number, m: SupplyMap): Patch {
   const old = known(start);
   if (old) return old;
   let fleets = m.fleets.get(me);
-  if (!fleets) m.fleets.set(me, (fleets = s.armies.filter((b) => b.kind === 'fleet' && !b.retreating && atWar(s, me, b.owner))));
+  if (!fleets) m.fleets.set(me, (fleets = s.armies.filter((b) => b.kind === 'fleet' && !b.retreating && b.strength >= COAST_MEN && atWar(s, me, b.owner))));
   const sea = openSea(s), cap = s.countries[me].capital, { W, H, owner, terrain } = s, q = flood;
   const patch: Patch = { me, ok: false, size: 0 }, id = ++mark;
   m.patches[id - m.from] = patch;
@@ -91,7 +92,7 @@ function patchOf(s: GameState, me: number, start: number, m: SupplyMap): Patch {
     for (const [dx, dy] of DIRS8) {
       const n = neighbor(c, dx, dy, W, H);
       if (n < 0 || stamp[n] === id) continue;
-      if (sea[n]) { if (!fleets.some((f) => cellDistance(f.cell, n, W) <= COAST_GUARD)) { patch.ok = true; return patch; } continue; }
+      if (sea[n]) { const by = fleets.reduce((v, f) => v + (cellDistance(f.cell, n, W) <= COAST_GUARD ? 1 : 0), 0); if (!by) { patch.ok = true; return patch; } if (by === 1) patch.thin = true; continue; }
       const o = owner[n];
       if (terrain[n] === 0 || (o !== me && (o === NONE || !hasAccess(s, me, o)))) continue;
       const other = known(n); // stößt an ein Gebiet, das schon jemand geprüft hat: dasselbe Gebiet
@@ -104,8 +105,10 @@ function patchOf(s: GameState, me: number, start: number, m: SupplyMap): Patch {
   return patch;
 }
 /** Hat die Armee über eigenes oder verbündetes Land Verbindung zur Hauptstadt, zum Hinterland oder zu einer freien Küste? */
-export function supplied(s: GameState, a: Army, m = supplyMap(s)): boolean {
-  if (isFleet(a) || s.terrain[a.cell] === 0) return true;
+export const supplied = (s: GameState, a: Army, m = supplyMap(s)): boolean => supplyOf(s, a, m) === 'ok';
+/** ok: versorgt, thin: Nur eine Flotte liegt davor, ein Teil kommt durch, none: abgeschnitten */
+function supplyOf(s: GameState, a: Army, m: SupplyMap): 'ok' | 'thin' | 'none' {
+  if (isFleet(a) || s.terrain[a.cell] === 0) return 'ok';
   const me = a.owner, seen = new Set<Patch>();
   let sum = 0;
   for (let k = -1; k < 8; k++) {
@@ -114,12 +117,12 @@ export function supplied(s: GameState, a: Army, m = supplyMap(s)): boolean {
     const o = s.owner[c];
     if (o !== me && (o === NONE || !hasAccess(s, me, o))) continue;
     const x = patchOf(s, me, c, m);
-    if (x.ok) return true;
+    if (x.ok) return 'ok';
     if (seen.has(x)) continue;
     seen.add(x);
     sum += x.size;
   }
-  return sum > SUPPLY_ENOUGH;
+  return sum > SUPPLY_ENOUGH ? 'ok' : [...seen].some((x) => x.thin) ? 'thin' : 'none';
 }
 
 export const isCut = (a: Army): boolean => (a.cut ?? 0) > 0;
@@ -253,15 +256,18 @@ export function frontStep(s: GameState): void {
     // Eingraben: nur stehend, an Land und nicht auf der Flucht
     if (a.next >= 0 || a.retreating || s.terrain[a.cell] === 0) { if (a.dig !== undefined) delete a.dig; }
     else if (fighting[a.owner] && (a.dig ?? 0) < 1) a.dig = Math.min(1, (a.dig ?? 0) + (a.stance === 'hold' ? 2 : 1) / DIG_DAYS);
-    if (!fighting[a.owner]) { delete a.cut; delete a.sup; if (a.dig !== undefined) delete a.dig; continue; }
+    if (!fighting[a.owner]) { delete a.cut; delete a.sup; delete a.thin; if (a.dig !== undefined) delete a.dig; continue; }
     // Nachschub
     if (check) {
-      if (supplied(s, a, map)) delete a.cut;
+      const by = supplyOf(s, a, map);
+      if (by === 'thin') a.thin = 1; else if (a.thin) delete a.thin;
+      if (by !== 'none') delete a.cut;
       else if (!a.cut) { a.cut = 1; s.events.push({ type: 'pocket', owner: a.owner, cell: a.cell, men: Math.round(a.strength), by: -1 }); }
     }
     if (a.cut) a.cut++;
     const fed = !a.cut || a.op?.id === 'airlift' || landed(s, a);
-    if (fed) { if (a.sup !== undefined) { a.sup += SUPPLY_GAIN; if (a.sup >= 1) delete a.sup; } }
+    if (fed && a.thin && a.op?.id !== 'airlift' && !landed(s, a)) { const v = a.sup ?? 1; a.sup = v > THIN_SUP ? Math.max(THIN_SUP, v - SUPPLY_LOSS) : Math.min(THIN_SUP, v + SUPPLY_GAIN); }
+    else if (fed) { if (a.sup !== undefined) { a.sup += SUPPLY_GAIN; if (a.sup >= 1) delete a.sup; } }
     else {
       a.sup = Math.max(0, (a.sup ?? 1) - SUPPLY_LOSS * (a.ration ? 0.5 : 1));
       if (a.sup === 0) {

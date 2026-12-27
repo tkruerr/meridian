@@ -2743,6 +2743,19 @@
     }
   },
   {
+    "id": "2026-12-27-landung",
+    "date": "2026-12-27",
+    "image": "beach",
+    "title": {
+      "de": "Landungen, die gelingen",
+      "en": "Landings that work out"
+    },
+    "text": {
+      "de": "Deine Truppen am fremden Strand verhungern nicht mehr, nur weil eine einzige feindliche Flotte davor liegt. Erst zwei Flotten zusammen riegeln eine Küste ab. Und dein Außenminister lässt dir jetzt Zeit, wenn du selbst einen Krieg angefangen hast.",
+      "en": "Your troops on a foreign beach no longer starve just because a single enemy fleet lies offshore. It takes two fleets together to seal off a coast. And your foreign minister now gives you time when you started a war yourself."
+    }
+  },
+  {
     "id": "2026-12-27-vergessen",
     "date": "2026-12-27",
     "image": "dawn",

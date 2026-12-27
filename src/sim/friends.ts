@@ -48,7 +48,7 @@ export function* friendSteps(s: GameState, p: number): Generator<FriendStep> {
 }
 export interface PeaceStep { act: 'peace' | 'plea' | 'sue'; c: number; cmds: Command[] }
 /** Was der Außenminister in einem Krieg tut, der schlecht läuft oder den man nicht gewinnen kann. */
-const FIRM = 0.9, FIRM_DAYS = 365, STALE_DAYS = 240, REAP_LONG = 540, REAP_WEARY = 0.35, HELP_DAYS = 120;
+const FIRM = 0.9, FIRM_DAYS = 365, STALE_DAYS = 240, REAP_LONG = 540, REAP_WEARY = 0.35, HELP_DAYS = 120, OWN_WAR = 60;
 export function* peaceSteps(s: GameState): Generator<PeaceStep> {
   const p = s.player, foes = enemiesOf(s, p), bad = inTrouble(s);
   // Festgefahren: Nach langer Zeit gehört uns kein Feld des Gegners, und er lässt uns ohne Bedingungen gehen
@@ -68,6 +68,8 @@ export function* peaceSteps(s: GameState): Generator<PeaceStep> {
     const list = cheapPeace(s, e);
     const w = findWar(s, p, e)!;
     if (firm && (list?.length || (w.a === p && s.day - w.start < FIRM_DAYS))) continue;
+    // Den Krieg wollte der Spieler selbst: Solange daheim nichts brennt, bekommt er Zeit, bevor der Minister ihn beendet
+    if (!bad && w.a === p && w.help === undefined && s.day - w.start < OWN_WAR) continue;
     if (list && (bad || !list.includes('land'))) yield { act: 'peace', c: e, cmds: [{ t: 'treaty', target: e, list }] };
   }
   for (const a of alliesOf(s, p)) for (const e of foes) if (pleaBlock(s, p, a, e) === '') yield { act: 'plea', c: a, cmds: [{ t: 'plea', target: a, foe: e }] };
