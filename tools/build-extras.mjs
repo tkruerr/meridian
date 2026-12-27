@@ -73,7 +73,7 @@ const SPOTS = [-2, -1, 0, 1, 2].flatMap((dy) => [-2, -1, 0, 1, 2].map((dx) => [d
 countries.forEach((c, id) => {
   const near = (cell) => cities.some((x) => dist(x.cell, cell) < 3);
   const cap = places.filter((p) => p.ADM0CAP === 1).map((p) => ({ p, d: dist(cellOf(p.LONGITUDE, p.LATITUDE), c.capital) })).filter((x) => x.d <= 3 && (x.p.NAME === c.capitalName || x.p.NAMEASCII === c.capitalName)).sort((a, b) => a.d - b.d)[0]?.p;
-  cities.push({ de: cap?.NAME_DE || c.capitalName || c.de, en: cap?.NAME_EN || c.capitalName || c.en, cell: c.capital, pop: Math.round((cap?.POP_MAX ?? 50000) / 1000) });
+  cities.push({ de: cap?.NAME_DE || c.capitalName || c.de, en: cap?.NAME_EN || c.capitalName || c.en, cell: c.capital, pop: Math.round((c.capitalName === 'New Delhi' || cap?.NAME === 'New Delhi' ? 15926000 /* der Ballungsraum Delhi, nicht nur das Regierungsviertel */ : cap?.POP_MAX ?? 50000) / 1000) });
   const max = Math.min(26, Math.floor(Math.sqrt(cells[id]) / 2.6) + (c.pop > 5e7 ? 3 : 0) + (c.gdp > 1e6 ? 4 : 0));
   let n = 0;
   for (const p of places) {
