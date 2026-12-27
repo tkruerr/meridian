@@ -2122,8 +2122,10 @@ function clearView() {
 }
 function centerOn(cell: number) {
   const vp = view.viewport, near = coachZoom(cell);
-  const down = matchMedia('(max-width:640px)').matches ? (vp.screenHeight * 0.14) / Math.max(near, vp.scale.x) : 0; // Hochkant liegen unten Tafeln: der Ort steht in der freien oberen Hälfte
-  vp.animate({ position: { x: (cell % s.W + 0.5) * CELL, y: (Math.floor(cell / s.W) + 0.5) * CELL + down }, ...(near > vp.scale.x ? { scale: near } : {}), time: 450, ease: 'easeInOutSine', removeOnInterrupt: true });
+  // Der Ort steht in der Mitte der freien Fläche: hochkant liegen die Tafeln unten, quer am Handy rechts.
+  const z = Math.max(near, vp.scale.x), up = matchMedia('(max-width:640px)').matches;
+  const down = up ? (vp.screenHeight * 0.14) / z : 0, side = !up && innerWidth <= 1000 && innerHeight <= 500 ? (vp.screenWidth * 0.14) / z : 0;
+  vp.animate({ position: { x: (cell % s.W + 0.5) * CELL + side, y: (Math.floor(cell / s.W) + 0.5) * CELL + down }, ...(near > vp.scale.x ? { scale: near } : {}), time: 450, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
 /** Zum Spielstart auf das eigene Land zoomen, damit es nicht winzig in der Weltkarte liegt. */
