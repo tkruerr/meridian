@@ -84,7 +84,7 @@ button.opt[aria-pressed=true] b,button.opt[aria-pressed=true] em{color:var(--gol
 /* ---------- Kopfleiste ---------- */
 .top{position:absolute;top:0;left:0;right:0;display:flex;gap:6px 22px;align-items:center;padding:0 10px 0 14px;min-height:50px;background:linear-gradient(180deg,rgba(9,17,29,.98),rgba(15,27,45,.95));border-bottom:1px solid var(--line);box-shadow:0 4px 18px rgba(3,8,16,.4)}
 .top .who{display:flex;gap:10px;align-items:center;white-space:nowrap;font:400 21px/1 var(--display)}
-.top .who b{font-weight:400;overflow:hidden;text-overflow:ellipsis}.top .who button.link{gap:10px;font:inherit}
+.top .who b{font-weight:400;padding-bottom:.18em;margin-bottom:-.18em;overflow:hidden;text-overflow:ellipsis}.top .who button.link{gap:10px;font:inherit}
 .top .who button.link:hover{text-decoration:none}
 .top .stats{display:flex;gap:2px;align-items:center;flex:1;overflow:hidden}
 .top .stat{display:flex;gap:6px;align-items:center;white-space:nowrap;padding:4px 9px;min-height:34px;border-radius:3px;font-variant-numeric:tabular-nums;font-size:16px}
@@ -1240,6 +1240,9 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 /* Spielende: Fragekarten warten, bis man die Bilanz gelesen hat; quer am Handy passen die Knöpfe in eine Reihe */
 body:has(.saves.result) .right{visibility:hidden}
 @media (max-height:560px) and (min-width:641px){.saves.result>.resrow{flex-wrap:nowrap;gap:6px;padding:8px 12px 10px}.saves.result>.resrow button{padding:4px 6px;font-size:14px;white-space:nowrap}.saves.result>.resrow svg.i{display:none}}
+/* Schmale Tablets: Der eigene Ländername steht aus. Dafür entfallen die Pfeile an den Tempoknöpfen, ganz schmal auch der Sprachknopf (er steht in den Einstellungen) */
+@media (min-width:641px) and (max-width:1120px){.top .speed button+button svg.i{display:none}}
+@media (min-width:641px) and (max-width:900px){.top:has(.speed) .tools .lng{display:none}}
 .news.saves>ul{margin:0;padding:12px 14px 16px}
 @media (max-width:640px){.raise.builds button{height:114px}.raise.builds b{bottom:58px}.raise.builds .gain{bottom:41px}.raise.builds small{flex-wrap:wrap;gap:0 3px}.raise.builds small span{flex:0 0 100%;margin:0;white-space:nowrap}}
 .drills button>i:not(.on){font-size:13px;color:var(--dim)}
