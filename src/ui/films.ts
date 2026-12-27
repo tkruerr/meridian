@@ -32,6 +32,7 @@ import { effectText, fxText, motionName, signed, type WinCtx } from './windows';
 import { CHAPTER_SCENE, END_SCENE, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
 import { OMEN_ICON, omenGoal } from './year';
 import { snapOf } from './snaps';
+import { CASE_ART } from './caseart';
 import { lineupOf, MOLE_ICON, personSpot, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
 import { BRIDGE_BEST, BRIDGE_ROWS, bridgeOpen, bridgePath, polarOpen } from '../sim/polar';
 import { badGap, gain, polarCard } from './polar';
@@ -866,7 +867,7 @@ export function cabinetRow(d: Dilemma, story: boolean): { rival: Voice; side: Vo
 export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), d = s.dilemma; if (!d) return;
   const g = dilemmaGain(s, d), v = { c: d.other >= 0 ? o.name(d.other) : '', gold: o.fmt(g.gold), men: o.fmt(g.men), cost: o.fmt(dilemmaCost(s, d)) }, voice = dilemmaVoice(d), story = storyDef(d.kind);
-  const shot: Shot = { k: 'topic', kind: d.kind }, chap = story ? `${t(story.start ? 'storyNew' : 'storyGoesOn')}, ${o.date()}` : placeOf(o, voice, d.kind);
+  const lands = { own: land(s, s.player), other: d.other >= 0 ? land(s, d.other) : undefined }, shot: Shot = 'case:' + d.kind in CASE_ART ? { k: 'question', what: 'one', id: 'case:' + d.kind, own: lands.own, foe: lands.other } : { k: 'topic', kind: d.kind }, chap = story ? `${t(story.start ? 'storyNew' : 'storyGoesOn')}, ${o.date()}` : placeOf(o, voice, d.kind);
   const head = (id: Voice): NonNullable<Beat['who']> => ({ name: big(id), sub: t('fq_' + id), face: castHtml(id, 'big') }), who = head(voice), row = cabinetRow(d, !!story);
   const advice = (i: number): string => t(`dl${i}_${d.kind}`, v).split(': ')[0];
   const fx = (i: number, more = true) => { const e = dilemmaEffects(d, i); return e ? [effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, o.fmt), more && hasSequel(d.kind, i) ? t('storyMore') : ''].filter(Boolean).join(', ') : ''; };
@@ -875,7 +876,7 @@ export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   if (s.dilemma !== d) return;
   let done = -1; const third = thirdOf(d.kind), effect = [0, 1, 2].map((i) => fx(i, false));
   const pick = (i: number, icon: string, sub: string, cls = ''): Pick => ({ icon, svg: row && i < 2 ? castHtml(row.side[i]) : undefined, cls, label: t(`dl${i}_${d.kind}`, v), sub: row && i < 2 ? [t('fq_for', { x: big(row.side[i]) }), sub].filter(Boolean).join(' ') : sub, off: !canChoose(s, i), go: () => { done = i; o.run({ t: 'dilemma', opt: i }); } });
-  const ways = third && s.cities ? 3 : 2, pics = upshotSet(d.kind, [0, 1, 2].slice(0, ways).map((i) => dilemmaEffects(d, i)), d.other >= 0), wall = pics.every((x) => x) && new Set(pics).size === ways, lands = { own: land(s, s.player), other: d.other >= 0 ? land(s, d.other) : undefined };
+  const ways = third && s.cities ? 3 : 2, pics = upshotSet(d.kind, [0, 1, 2].slice(0, ways).map((i) => dilemmaEffects(d, i)), d.other >= 0), wall = pics.every((x) => x) && new Set(pics).size === ways;
   const picks = [pick(0, 'Check', fx(0)), pick(1, 'ArrowRight', fx(1)), ...(ways > 2 ? [pick(2, 'Star', [needText(third!.need, thirdOpen(s, d.kind)), fx(2)].filter(Boolean).join(', '), 'third')] : [])];
   yield { shot: wall ? { k: 'upshot', id: pics[0]!, cards: pics as UpshotId[], shut: picks.map((p) => !!p.off), ...lands } : shot, chap, ...(wall ? { grip: true, hold: true } : {}), text: t('dlt_' + d.kind, v), picks: wall ? picks.map((p, i) => ({ ...p, spot: wallSpot(i, ways) })) : picks };
   if (done < 0) return;
