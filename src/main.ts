@@ -2876,7 +2876,7 @@ function render() {
   const held = document.activeElement; if (held instanceof HTMLButtonElement && ui.contains(held) && !held.matches(':focus-visible')) held.blur();
   pruneSel();
   // Rollposition der Fenster über den Neuaufbau retten
-  const scroll = ['.winbody', '.side', '.notes'].map((q) => [q, ui.querySelector(q)?.scrollTop ?? 0] as const), jumpAt = ui.querySelector('.jump')?.scrollLeft ?? 0;
+  const scroll = ['.winbody', '.side', '.notes', '.helpbox'].map((q) => [q, ui.querySelector(q)?.scrollTop ?? 0] as const), jumpAt = ui.querySelector('.jump')?.scrollLeft ?? 0;
   const card = ui.querySelector('.offer:not(.fold)'), cardAt = card?.scrollTop ?? 0, cardName = card?.querySelector('b')?.textContent;
   const parts: string[] = [];
   if (introOpen && (gameOver || s.exile)) introOpen = false;
@@ -2919,8 +2919,8 @@ function render() {
   if (helpOpen) parts.push(helpHtml(helpCtx()));
   if (poster) parts.push(posterPanel());
   mount(ui, parts);
-  // Ein anderes Fenster, Land eine andere Auswahl oder ein Land nach Kriegserklärung und Frieden beginnt oben; sonst bleibt die Stelle erhalten
-  const at: Record<string, string> = { '.winbody': `${win}:${pageOf[win as keyof typeof pageOf] ?? ''}`, '.side': `${view.selectedCountry}:${selected.size > 0}:${s.player >= 0 && view.selectedCountry >= 0 && atWar(s, s.player, view.selectedCountry)}` };
+  // Ein anderes Fenster, ein anderer Hilfetext, Land, eine andere Auswahl oder ein Land nach Kriegserklärung und Frieden beginnt oben; sonst bleibt die Stelle erhalten
+  const at: Record<string, string> = { '.helpbox': `${helpOpen ? helpTopic : ''}`, '.winbody': `${win}:${pageOf[win as keyof typeof pageOf] ?? ''}`, '.side': `${view.selectedCountry}:${selected.size > 0}:${s.player >= 0 && view.selectedCountry >= 0 && atWar(s, s.player, view.selectedCountry)}` };
   for (const [q, y] of scroll) { const el = ui.querySelector(q), same = !at[q] || at[q] === scrollOf[q]; if (el && (y || !same)) el.scrollTop = same ? y : 0; }
   Object.assign(scrollOf, at);
   if (win) { const j = ui.querySelector('.jump'); if (j) { j.scrollLeft = jumpAt; markJump(false); } }
