@@ -48,7 +48,7 @@ export function ideaText(c: WinCtx, id: IdeaId): string {
 }
 export function ideasHtml(c: WinCtx, page = false): string {
   const { s, esc } = c, x = s.ideas;
-  if (!x || (!page && !ideasOpen(s))) return page ? `<p class="hint">${esc(t('ide_soon'))}</p>` : '';
+  if (!x || (!page && !ideasOpen(s))) return page ? `<div class="tricks ideas soon"><div class="whois">${castHtml('emil')}<b>${esc(t('ide_h'))}</b></div><p class="hint">${esc(t('ide_soon'))} ${esc(t('ide_soon2'))}</p><div class="hand">${(['pig', 'crane', 'night'] as const).map((id) => `<div class="ideacard ${ideaSuit(id)}"><div class="trick"><img class="topic" alt="" src="${ideaPic(id)}"><b>${esc(t('ide_' + id))}</b></div></div>`).join('')}</div></div>` : '';
   const wait = ideaWait(s), suit = x.suit, run = x.run ?? 0, cmd = (id: IdeaId, swap?: true): string => esc(JSON.stringify({ t: 'idea', id, ...(swap ? { swap } : {}) }));
   const card = (id: IdeaId): string => {
     const b = ideaBlock(s, id), k = ideaSuit(id), up = Math.round((ideaPower(s, id) - 1) * 100), show = up > 0 && !(k === 'star' && STILL.includes(id)), why = b && b !== 'rest' ? t('ide_no_' + b, { v: c.fmt(ideaPig(s)) }) : '';
