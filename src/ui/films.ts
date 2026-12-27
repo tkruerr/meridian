@@ -130,6 +130,8 @@ import { PREMIERES } from './premiere';
 import type { RibbonShot } from './ribbon';
 import { INCOG_FULL, INCOG_MEETS, INCOG_STAB, INCOG_STOPS, incogDay, incogGain, incogGoal, incogOpen } from '../sim/incog';
 import type { IncogShot } from './incog';
+import { MOVIE_CASH, MOVIE_CUTS, MOVIE_SCENES, MOVIE_STAB, movieBook, movieCrowd, movieGoal, movieKind, movieOpen, movieSum, movieTake } from '../sim/movie';
+import type { MovieShot } from './movie';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1631,6 +1633,29 @@ export const incogFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   const n = x.done; if (!n) return;
   yield { shot: shot('end', { n }), chap: chap(), title: t(x.sus >= INCOG_FULL ? 'icg_sum0' : 'icg_sum' + n), text: t(x.sus >= INCOG_FULL ? 'icg_e0' : 'icg_e' + n, { a: INCOG_STAB[n], n: x.hearts }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Film ab! ----------
+export const movieFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.movie; if (!x || !movieOpen(s)) return;
+  const place = t('mov_place', { date: o.date() }), book = movieBook(x.seed), crowd = movieCrowd(x.seed), goal = movieGoal(x.seed), on = () => s.movie === x && movieOpen(s), shot = (what: MovieShot['what'], more: Partial<MovieShot> = {}): Shot => ({ k: 'movie', what, crowd, own: land(s, s.player), ...more });
+  const chap = (): string => t('mov_claps', { n: movieSum(x.seed, x.cuts).claps, m: goal }), meter = (): Beat['meter'] => { const { cash } = movieSum(x.seed, x.cuts); return { label: t('mov_cash'), v: Math.round((cash / MOVIE_CASH) * 100), text: `${cash} / ${MOVIE_CASH}` }; };
+  if (!x.cuts.length) {
+    let go = false;
+    yield { shot: shot('call'), chap: place, text: t('mov_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Play', label: t('mov_go'), sub: t('mov_go_s', { a: MOVIE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('mov_no'), go: () => o.run({ t: 'movie', pick: -1 }) }] };
+    if (!go || !on()) return;
+  }
+  while (on()) {
+    const at = x.cuts.length, scene = book[at], id = MOVIE_SCENES[scene].id, last = x.cuts[at - 1] ?? -1, { cash } = movieSum(x.seed, x.cuts); let how = -1;
+    yield { shot: shot('set', { scene }), chap: chap(), text: `${t('mov_no_n', { n: at + 1, m: MOVIE_CUTS })} ${t('mov_' + id)}`, sound: 'click', meter: meter(), hint: at < 2 ? { face: castHtml('mara'), text: at ? t('mov_tipmix') : t('mov_tip' + crowd, { n: goal }) } : undefined,
+      picks: [0, 1, 2].map((i): Pick => { const [a, k] = movieTake(scene, i, last, crowd); return { icon: ['Star', 'Flame', 'Heart'][i], label: t(`mov_${id}${i}`), sub: [t('mov_a', { n: a }), k ? t('mov_k', { n: k }) : t('mov_k0'), i === last ? t('mov_again') : i === crowd ? t('mov_love') : ''].filter(Boolean).join(' · '), off: k > cash, go: () => { how = i; } }; }) };
+    if (how < 0 || !on()) return; o.run({ t: 'movie', pick: how }); if (x.cuts.length === at) return;
+    yield { shot: shot('take', { scene, how }), chap: chap(), text: t(`mov_${id}_r${how}`), sound: how === 1 ? 'battle' : how ? 'note1' : 'cheer', meter: meter() };
+  }
+  const n = x.done; if (!n) return; const kind = movieKind(x.cuts), name = t(`mov_name${kind}${x.seed % 2}`);
+  yield { shot: shot('hall', { scene: book[0], how: x.cuts[0] }), chap: place, text: t('mov_show', { name }), sound: 'curtain', ms: 3800 };
+  for (let i = 1; i < MOVIE_CUTS; i++) { const how = x.cuts[i], bored = how === x.cuts[i - 1]; yield { shot: shot('hall', { scene: book[i], how }), chap: place, text: t(bored ? 'mov_yawn' : `mov_see${how}${i % 2}`), sound: bored ? undefined : how === 0 ? 'cheer' : how === 1 ? 'battle' : 'note1', ms: 2600 }; }
+  yield { shot: shot('end', { n }), chap: place, title: t('mov_sum' + n), text: t('mov_e' + n, { a: MOVIE_STAB[n], n: movieSum(x.seed, x.cuts).claps, name }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------

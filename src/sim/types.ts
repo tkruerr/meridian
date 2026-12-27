@@ -506,6 +506,7 @@ export type GameEvent =
   | { type: 'pet'; how: 'start' | 'home' | 'stroke'; kind?: PetKind; called?: number; tale?: PetTale }
   | { type: 'prank'; how: 'start' | 'done'; n?: number }
   | { type: 'incog'; how: 'start' | 'done'; n?: number }
+  | { type: 'movie'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -748,6 +749,8 @@ export interface PrankCall { c: number; real: boolean; says: [number, number, nu
 export interface PrankJob { until: number; calls: PrankCall[]; round: number; good: number; book?: boolean }
 /** Inkognito: Verkleidung (-1 noch keine), Begegnung, Herzen, Verdacht; done nur im Film nach dem Ende (incog.ts) */
 export interface IncogJob { until: number; seed: number; look: number; at: number; hearts: number; sus: number; done?: number }
+/** Film ab!: Art jeder gedrehten Szene, 0 lustig, 1 spannend, 2 fürs Herz; done nur im Film nach dem Ende (movie.ts) */
+export interface MovieJob { until: number; seed: number; cuts: number[]; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -1005,6 +1008,7 @@ export interface GameState {
   pet?: PetLife; // Palasttier (pet.ts)
   prank?: PrankJob; prankNext?: number; // Wer ist da? (prank.ts)
   incog?: IncogJob; incogNext?: number; // Inkognito (incog.ts)
+  movie?: MovieJob; movieNext?: number; // Film ab! (movie.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
