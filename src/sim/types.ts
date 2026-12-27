@@ -652,7 +652,7 @@ export type GameEvent =
   | { type: 'kick'; how: 'start' | 'won' | 'lost' | 'draw'; foe: number; a?: number; b?: number }
   | { type: 'cipher'; how: 'start' | 'cracked' | 'lost'; foe: number }
   | { type: 'mole'; how: 'start' | 'caught' | 'wrong' | 'skip'; by: number }
-  | { type: 'demand'; f: FactionId; id: string; how: 'new' | 'kept' | 'broken' | 'refused'; gold: number }
+  | { type: 'demand'; f: FactionId; id: string; how: 'new' | 'kept' | 'broken' | 'refused' | 'advance'; gold: number; paid?: number }
   | { type: 'era'; what: 'title' | 'legacy' | 'even' | 'miss'; id: TitleId; country: number; place: number }
   | { type: 'exile'; what: 'start' | 'back' | 'end'; by: number }
   | { type: 'roleTaken'; city: number; role: CityRole; from: number; by: number; gold: number }
@@ -787,7 +787,7 @@ export type GameEvent =
   | { type: 'course'; country: number; course: CourseId };
 
 export type FactionId = 'army' | 'trade' | 'people' | 'science';
-export interface Factions { mood: Record<FactionId, number>; next: number; last?: string; past?: string[]; demand?: { f: FactionId; id: string; goal: number; until: number; yes?: boolean } }
+export interface Factions { mood: Record<FactionId, number>; next: number; last?: string; past?: string[]; demand?: { f: FactionId; id: string; goal: number; until: number; yes?: boolean; paid?: number } }
 export type TitleId = 'power' | 'growth' | 'lore' | 'fame' | 'works';
 export interface Era { n: number; from: number; base: number[]; focus?: TitleId; titles?: Partial<Record<TitleId, number>>; legacy?: TitleId[] }
 export type ExileAct = 'appeal' | 'cells' | 'arms' | 'sabotage';
