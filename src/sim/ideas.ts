@@ -63,6 +63,31 @@ export function ideaGain(s: GameState, id: IdeaId): number {
     default: return 0;
   }
 }
+/** Geheime Kombis: zwei bestimmte Karten direkt nacheinander, gleich in welcher Reihenfolge. Lohn: Tage Einkommen, Stabilität, Beziehung zu allen Nachbarn, Tage Forschung, Anteil Rekruten */
+export type MixKind = 'gold' | 'stab' | 'rel' | 'lab' | 'men';
+export const MIXES: readonly { pair: readonly [IdeaId, IdeaId]; kind: MixKind; v: number }[] = [
+  { pair: ['ice', 'party'], kind: 'stab', v: 4 }, { pair: ['cake', 'ice'], kind: 'rel', v: 6 }, { pair: ['pig', 'market'], kind: 'gold', v: 8 }, { pair: ['boots', 'night'], kind: 'gold', v: 9 }, { pair: ['crane', 'party'], kind: 'stab', v: 5 },
+  { pair: ['contest', 'ice'], kind: 'lab', v: 12 }, { pair: ['sale', 'open'], kind: 'men', v: 0.1 }, { pair: ['tidy', 'market'], kind: 'gold', v: 9 }, { pair: ['cake', 'night'], kind: 'lab', v: 12 }, { pair: ['boots', 'open'], kind: 'men', v: 0.1 },
+];
+/** Die Entdeckung zählt doppelt und bringt eine neue Karte */
+export const MIX_FIRST = 2, MIX_DAYS = 20;
+export const mixOf = (a: IdeaId | undefined, b: IdeaId): number => MIXES.findIndex((x) => a !== undefined && a !== b && x.pair.includes(a) && x.pair.includes(b));
+export function mixGain(s: GameState, i: number, first = false): number {
+  const { kind, v } = MIXES[i], m = first ? MIX_FIRST : 1;
+  return kind === 'gold' ? near(Math.max(2, income(s) * v) * m) : kind === 'men' ? Math.round(s.stats[s.player].manpowerCap * v * m) : Math.round(v * m);
+}
+export const mixOpen = (s: GameState): boolean => !!s.ideas?.mix && here(s);
+export function closeMix(s: GameState): boolean { if (!mixOpen(s)) return false; delete s.ideas!.mix; return true; }
+function mixUp(s: GameState, i: number): void {
+  const x = s.ideas!, p = s.player, k = s.countries[p], first = !x.found?.includes(i), n = mixGain(s, i, first), kind = MIXES[i].kind;
+  if (kind === 'gold') k.treasury += n;
+  else if (kind === 'stab') addStab(s, p, n);
+  else if (kind === 'rel') for (const c of ideaNeighbors(s)) addRelation(s, p, c, n);
+  else if (kind === 'lab') { if (k.research) k.research.left = Math.max(0.01, k.research.left - n * researchRate(s, p)); }
+  else k.manpower = Math.min(Math.max(k.manpower, s.stats[p].manpowerCap), k.manpower + n);
+  if (first) { (x.found ??= []).push(i); x.mix = { i, v: n, until: s.day + MIX_DAYS }; drawIdea(s); }
+  s.events.push({ type: 'idea', how: 'mix', n: i });
+}
 /** Einsatz fürs Sparschwein */
 export const ideaPig = (s: GameState): number => near(Math.max(4, income(s) * IDEA_PIG));
 export function ideaBlock(s: GameState, id: IdeaId): '' | 'none' | 'war' | 'rest' | 'gold' | 'lab' | 'site' | 'land' | 'full' | 'blank' {
@@ -99,9 +124,11 @@ export function playIdea(s: GameState, id: IdeaId, swap = false): boolean {
   delete x.wild; delete x.twin;
   const who = effect(s, id === 'copy' ? x.base! : id, n, m);
   if (garden) k.treasury += near(Math.max(1, income(s) * STAR_GNOME * garden.m));
+  const mix = star ? -1 : mixOf(x.base, id);
   x.last = id; if (!star) { x.suit = ideaSuit(id); x.base = id; } if (x.suit) { x.run = run; x.best = Math.max(x.best ?? 0, run); }
   x.played = (x.played ?? 0) + 1;
   s.events.push({ type: 'idea', how: 'play', id, n, run, ...(who >= 0 ? { c: who } : {}) });
+  if (mix >= 0) mixUp(s, mix);
   offerStars(s);
   return true;
 }
@@ -142,11 +169,13 @@ export function pickStar(s: GameState, id: StarId): boolean {
   (x!.stars ??= []).push(id); x!.hand.push(id); delete x!.offer;
   return true;
 }
+/** Ergäbe die Karte jetzt eine Kombi, die schon im Buch steht? */
+export const known = (s: GameState, id: IdeaId): boolean => { const i = mixOf(s.ideas?.base, id); return i >= 0 && !!s.ideas!.found?.includes(i); };
 /** Rat für den Wirtschaftsminister: Er wartet lieber auf eine Serie, aber nicht, wenn die Hand voll ist */
 export function ideaAdvice(s: GameState): IdeaId | null {
   if (!ideasOpen(s) || s.day < s.ideas!.next) return null;
-  const can = s.ideas!.hand.filter((id) => !ideaBlock(s, id)).sort((a, b) => ideaRun(s, b) - ideaRun(s, a) || IDEA_IDS.indexOf(a) - IDEA_IDS.indexOf(b));
-  return can.length && (ideaRun(s, can[0]) > 1 || s.ideas!.hand.length >= IDEA_HAND || s.ideas!.run === undefined) ? can[0] : null;
+  const can = s.ideas!.hand.filter((id) => !ideaBlock(s, id)).sort((a, b) => Number(known(s, b)) - Number(known(s, a)) || ideaRun(s, b) - ideaRun(s, a) || IDEA_IDS.indexOf(a) - IDEA_IDS.indexOf(b));
+  return can.length && (known(s, can[0]) || ideaRun(s, can[0]) > 1 || s.ideas!.hand.length >= IDEA_HAND || s.ideas!.run === undefined) ? can[0] : null;
 }
 export function ideasStep(s: GameState): void {
   if (!here(s)) { delete s.ideas; return; }
@@ -157,6 +186,7 @@ export function ideasStep(s: GameState): void {
     s.events.push({ type: 'idea', how: 'start' });
     return;
   }
+  if (s.ideas.mix && s.day >= s.ideas.mix.until) delete s.ideas.mix;
   if (s.ideas.offer && s.day >= s.ideas.offer.until) pickStar(s, s.ideas.offer.ids[0]);
   const g = s.ideas.pig;
   if (g && s.day >= g.due) { s.countries[s.player].treasury += g.v; delete s.ideas.pig; s.events.push({ type: 'idea', how: 'pay', n: g.v }); }

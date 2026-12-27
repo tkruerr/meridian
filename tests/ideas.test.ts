@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, drawIdea, IDEA_FX, IDEA_HAND, IDEA_IDS, IDEA_PIG_DAYS, IDEA_REST, IDEA_START, ideaAdvice, ideaBlock, ideaGain, ideaNeighbors, ideaPower, ideasNews, ideasOpen, ideaAwe, ideasStep, STAR_AT, STAR_IDS, STAR_PICK, starsOpen, loadGame, mods, relation, saveGame, tick, type IdeaId } from '../src/sim';
+import { applyCommand, createGame, drawIdea, IDEA_FX, IDEA_HAND, IDEA_IDS, IDEA_PIG_DAYS, IDEA_REST, IDEA_START, ideaAdvice, ideaBlock, ideaGain, ideaNeighbors, ideaPower, ideasNews, ideasOpen, ideaAwe, MIX_FIRST, MIXES, mixGain, mixOf, mixOpen, ideasStep, STAR_AT, STAR_IDS, STAR_PICK, starsOpen, loadGame, mods, relation, saveGame, tick, type IdeaId } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
 import { refreshMods } from '../src/sim/mods';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8')), scn = buildScenario(rd('modern'), rd('modern-extras'));
@@ -21,7 +21,7 @@ it('Jede Karte tut, was darauf steht', () => {
   const x = start(), { s, p, k } = x;
   for (const id of IDEA_IDS.filter((q) => IDEA_FX[q])) { delete s.ideas!.suit; delete s.ideas!.fx; refreshMods(s); const [key, v] = Object.entries(IDEA_FX[id]!.fx)[0] as ['income', number], was = mods(s, p)[key]; expect(play(x, id)).toBe(true); refreshMods(s); expect(mods(s, p)[key] - was).toBeCloseTo(v); }
   k.treasury = 100; let g = ideaGain(s, 'market'); play(x, 'market'); expect(k.treasury).toBeGreaterThan(100);
-  k.treasury = 0; expect(play(x, 'pig')).toBe(false); k.treasury = 200; g = 0; expect(play(x, 'pig')).toBe(true); expect(k.treasury).toBeLessThan(200); expect(play(x, 'pig')).toBe(false); s.day += IDEA_PIG_DAYS; ideasStep(s); expect(k.treasury).toBeGreaterThan(200 + g);
+  k.treasury = 0; expect(play(x, 'pig')).toBe(false); k.treasury = 200; g = 0; delete s.ideas!.base; expect(play(x, 'pig')).toBe(true); expect(k.treasury).toBeLessThan(200); expect(play(x, 'pig')).toBe(false); s.day += IDEA_PIG_DAYS; ideasStep(s); expect(k.treasury).toBeGreaterThan(200 + g);
   const c = ideaNeighbors(s)[0], r = relation(s, p, c); play(x, 'cake'); expect(relation(s, p, c)).toBeGreaterThan(r);
   k.manpower = 0; play(x, 'open'); expect(k.manpower).toBeGreaterThan(0);
   delete k.research; expect(play(x, 'night')).toBe(false); k.research = { id: 'energy', left: 100, total: 100 }; expect(play(x, 'night')).toBe(true); expect(k.research.left).toBeLessThan(100);
@@ -43,4 +43,9 @@ it('Sternkarten passen zu jeder Farbe und verändern die anderen', () => {
   play(x, 'alarm'); expect(h.next).toBe(s.day); play(x, 'ice'); expect(h.next).toBe(s.day); play(x, 'ice'); expect(h.next).toBe(s.day); play(x, 'ice'); expect(h.next).toBe(s.day + IDEA_REST);
   expect(ideaAwe(s, p)).toBe(1); play(x, 'scare'); expect(ideaAwe(s, p)).toBeGreaterThan(1.1); expect(ideaAwe(s, p + 1)).toBe(1);
   play(x, 'gnome'); g = k.treasury; play(x, 'ice'); expect(k.treasury).toBeGreaterThan(g); g = k.treasury; play(x, 'jam'); expect(k.treasury).toBeGreaterThan(g);
+});
+it('Zwei passende Karten nacheinander ergeben eine geheime Kombi, beim ersten Mal doppelt', () => {
+  const x = start(), { s, k } = x, i = mixOf('market', 'tidy'); expect(i).toBe(mixOf('tidy', 'market')); expect(new Set(MIXES.map((q) => [...q.pair].sort().join())).size).toBe(MIXES.length); s.ideas!.gifts = 99;
+  play(x, 'tidy'); expect(mixOpen(s)).toBe(false); k.treasury = 0; play(x, 'market'); const once = mixGain(s, i); expect(mixOpen(s)).toBe(true); expect(s.ideas!.mix!.v).toBeCloseTo(once * MIX_FIRST, 0); expect(s.ideas!.found).toEqual([i]); expect(s.ideas!.hand).toHaveLength(1); expect(loadGame(saveGame(s)).ideas).toEqual(s.ideas);
+  expect(applyCommand(s, x.p, { t: 'mix' })).toBe(true); expect(mixOpen(s)).toBe(false); play(x, 'rainbow'); play(x, 'tidy'); expect(mixOpen(s)).toBe(false); expect(s.ideas!.found).toEqual([i]); expect(s.events.filter((e) => e.type === 'idea' && e.how === 'mix')).toHaveLength(2);
 });
