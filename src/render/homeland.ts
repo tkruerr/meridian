@@ -48,6 +48,6 @@ export function drawHomeland(g: Graphics, loops: readonly [number, number][][], 
         px = qx; py = qy;
       }
     }
-    g.stroke({ color, width: width / zoom, alpha, cap: 'round', join: 'round' });
+    g.stroke({ color, width: width / zoom, alpha, cap: 'butt', join: 'bevel' });
   }
 }

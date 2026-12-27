@@ -976,13 +976,13 @@ export class MapView {
 
   /** Im Exil: die besetzte Heimat umranden. Das Kernland wird höchstens einmal im Monat neu gelesen. */
   private drawLostHome(s: GameState): void {
-    const month = s.exile && s.player >= 0 ? Math.floor(s.day / 30) : -1, key = month < 0 ? '' : `${s.player}|${this.zoom}|${month}`;
+    const month = s.exile && s.player >= 0 ? Math.floor(s.day / 30) : -1, step = Math.round(Math.log(this.zoom || 1) / 0.22), key = month < 0 ? '' : `${s.player}|${step}|${month}`; // Strichstärke in groben Stufen: beim Zoomen nicht bei jedem Bild neu
     if (key === this.homelandKey) return;
     this.homelandKey = key;
     this.homelandG.clear();
     if (month < 0) { this.homeland = []; this.homelandDay = -1; return; }
     if (month !== this.homelandDay || !this.homeland.length) { this.homelandDay = month; this.homeland = outlines(Array.from(s.landCells).filter((i) => s.core[i] === s.player), s.W); }
-    drawHomeland(this.homelandG, this.homeland, CELL, this.zoom, GOLD, INK);
+    drawHomeland(this.homelandG, this.homeland, CELL, Math.exp(step * 0.22), GOLD, INK);
   }
 
   /** Reichweitenkreise für die Zielwahl (Radius in Zellen). */

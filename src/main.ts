@@ -4121,7 +4121,7 @@ async function openPoster(): Promise<void> {
   posterBusy = true;
   try {
     const n = name(s.player), blob = await drawPoster(s, {
-      name: n, span: t('posterSpan', { from: fdate(0), to: fdate() }), heading: t('posterMoments'), stats: realmStats(),
+      name: n, span: t('posterSpan', { from: fdate(0), to: fdate() }), heading: t('posterMoments'), stats: s.countries[s.player].alive ? realmStats() : bestStats(),
       moments: moments(tidyPast(s.chronicle ?? [])).map((l) => ({ date: fdate(l.day), text: logText(l), cls: l.cls })),
     });
     closePoster();
@@ -4139,10 +4139,14 @@ function finalePanel(path: FinalePath): string {
   return `<div class="saves result" role="dialog">${finaleEndHead(winCtx(), path, flagHtml(s.countries[s.player], 'big'))}${resultStats()}${historyChart()}${replayBox()}${chronicleList(40)}
     <div class="row resrow"><button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
 }
+/** Bestwerte eines gefallenen Landes aus dem Verlauf. */
+function bestStats(): [value: string, label: string][] {
+  const h = s.history ?? [], peak = (k: number) => { let m = 0; for (let i = k; i < h.length; i += 4) m = Math.max(m, h[i]); return m; };
+  return h.length ? [[fmt(peak(1)), t('overLand')], [fmt(peak(2) / 100), t('overGold')], [fmt(peak(3) * 1000), t('overArmy')], realmStats()[3]] : [];
+}
 /** Das Land ist gefallen oder das Exil zu Ende: dieselbe Aufteilung wie beim Sieg, mit den besten Tagen als Bilanz. */
 function overPanel(): string {
-  const h = s.history ?? [], peak = (k: number) => { let m = 0; for (let i = k; i < h.length; i += 4) m = Math.max(m, h[i]); return m; };
-  const best: [string, string][] = h.length ? [[fmt(peak(1)), t('overLand')], [fmt(peak(2) / 100), t('overGold')], [fmt(peak(3) * 1000), t('overArmy')], realmStats()[3]] : [];
+  const best = bestStats();
   const again = s.settings.victory.type === 'challenge' || s.saga;
   return `<div class="saves result lost" role="dialog"><div class="reshead">${sceneHtml('defeat')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(t(overExile ? 'overTitleX' : 'overTitle'))}</h1><p>${esc(t(overExile ? 'overTextX' : 'overText', { name: name(s.player), date: fdate() }))}</p></div></div>
     <p class="hint">${esc(t('overTake'))}</p>${best.length ? `<dl class="stats">${best.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}${historyChart()}${replayBox()}${chronicleList(40)}
