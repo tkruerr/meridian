@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-drachenarena",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Dein Drache lebt",
+      "en": "Your dragon comes alive"
+    },
+    "text": {
+      "de": "Vom wackelnden Ei im Heu bis zum großen Tag erlebst du deinen Drachen jetzt in Szenen. An seinen Streichen erkennst du, worauf er Appetit hat. Und das Drachenduell findet in einer Arena mit Publikum statt: Du siehst, wie der Gegner Luft holt oder mit den Füßen scharrt, wählst deinen Zug und schaust zu, wie die beiden spucken, rempeln und Loopings drehen.",
+      "en": "From the wobbling egg in the hay to the big day, you now experience your dragon in scenes. His pranks tell you what he would like to eat. And the dragon duel takes place in an arena with a crowd: you see the opponent take a deep breath or scrape its feet, choose your move and watch the two spit, barge and loop the loop."
+    }
+  },
+  {
     "id": "2026-12-27-runder-tisch",
     "date": "2026-12-27",
     "image": "city",

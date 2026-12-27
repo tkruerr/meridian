@@ -183,6 +183,11 @@ import { BAR_WINS } from '../sim/tricks';
 import { baronNews, traits } from './baron';
 import { FINI_LEARN, finiLesson, finiOpen, finiOrder, finiRound, finiWins } from '../sim/fini';
 import { finiWords } from './fini';
+import { DGN_HATCH, DGN_KINDS, DGN_LOVE, DGN_MEALS, dragonEggGold, dragonFx, dragonLean, dragonMuseumGold, dragonOpen } from '../sim/dragon';
+import { JOUST_BEATS, JOUST_BEST, JOUST_HP, JOUST_MOVES, JOUST_REL, JOUST_STAB, joustGold, joustOpen } from '../sim/joust';
+import type { ArenaShot, DrakeShot } from './drakeden';
+import { JOUST_ICON } from './joust';
+import type { DragonAct, DragonKind, JoustMove } from '../sim/types';
 import { CLK_DINO, CLK_NEED, clockOpen, clockPrice } from '../sim/clock';
 import { DONE_STAB, DONE_THREAT, moveBlock, PAY_WILL, payCostTalk, PRESS_REL, PRESS_THREAT, pressWill, TALK_MOVES, TALK_NEED, talkHolder, talkReady, talksOpen, talkWill, TERMS, TROOP_WILL, TROOP_YEARS, troopMen } from '../sim/mediate';
 import { clockLine } from './clock';
@@ -2489,6 +2494,45 @@ export const salonFilm = (o: Studio, _fresh: boolean): Film => reel((function* (
       o.run(m === 'troops' ? { t: 'talks', act: m } : { t: 'talks', act: m, id: two[on] }); yield { shot: shot('one', m, { on }), chap, text: t('sln_' + m, { c: o.name(two[on]) }), sound: m === 'press' ? 'war' : m === 'pay' ? 'cheer' : 'peace' };
     } else return;
   }
+})(), true);
+
+// ---------- Der eigene Drache und das Drachenduell ----------
+export const dragonFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), d = s.dragon; if (!d?.card || !dragonOpen(s)) return; const chap = t('chk_place', { date: o.date() }), shot = (what: DrakeShot['what'], pic: DrakeShot['pic'], more: Partial<DrakeShot> = {}): Beat['shot'] => ({ k: 'drake', what, pic, own: land(s, s.player), full: DGN_LOVE, ...more });
+  if (d.card === 'egg') {
+    const v = o.fmt(dragonEggGold(s)), poor = s.countries[s.player].treasury < dragonEggGold(s), acts = ['hatch', 'museum'] as const; let act: 'hatch' | 'museum' | null = null;
+    yield { shot: shot('one', 'egg'), chap: t('dkn_barn', { date: o.date() }), title: t('dgn_egg_h'), text: t('dgn_egg_t'), sound: 'curtain' };
+    yield { shot: shot('cards', 'egg', { pics: acts }), chap, grip: true, hold: true, text: t('dkn_ask_egg'), sound: 'select', picks: acts.map((a, i): Pick => ({ icon: a === 'hatch' ? 'Flame' : 'Landmark', off: a === 'hatch' && poor, label: t('dgn_' + a), sub: a === 'museum' ? t('dgn_museum_s', { v: o.fmt(dragonMuseumGold(s)) }) : t(poor ? 'dgn_poor' : 'dgn_hatch_s', { v, n: DGN_HATCH }), spot: scentSpot(i, 2), go: () => { act = a; } })) };
+    if (!act || s.dragon !== d || d.card !== 'egg') return; const a = act as 'hatch' | 'museum'; o.run({ t: 'dragon', act: a });
+    yield { shot: shot('one', a), chap, text: t('dkn_' + a, { n: DGN_HATCH }), sound: a === 'hatch' ? 'cheer' : 'notify' }; return;
+  }
+  if (d.card === 'feed') {
+    const n = d.n!, mood = d.want!, b = n % 2 === 1, was = d.love!; let act: DragonKind | null = null;
+    yield { shot: shot('want', 'egg', { mood, b, first: !n }), chap, title: t(n ? 'dgn_feed_h' : 'dgn_first_h', { n: n + 1, m: DGN_MEALS }), text: `${t(n ? (d.liked ? 'dgn_yum' : 'dgn_meh') : 'dgn_first_t')} ${t(`dgn_w${mood}${b ? 'b' : ''}`)}`, sound: 'curtain' };
+    yield { shot: shot('cards', 'egg', { mood, pics: DGN_KINDS }), chap, grip: true, hold: true, text: t('dkn_ask_feed'), sound: 'select', picks: DGN_KINDS.map((k, i): Pick => ({ icon: k === 'fire' ? 'Flame' : k === 'water' ? 'Fish' : 'Mountain', label: t('dgn_f_' + k), sub: `${t(`dgn_f_${k}_s`)}: ${d.food![i]}`, spot: scentSpot(i, 3), go: () => { act = k; } })) };
+    if (!act || s.dragon !== d || d.card !== 'feed' || d.n !== n) return; const a: DragonAct = act; o.run({ t: 'dragon', act: a }); const ok = !!d.liked;
+    yield { shot: shot('meal', a, { mood, liked: ok }), chap, text: t(ok ? 'dkn_yes_' + a : 'dkn_slow'), sound: ok ? 'cheer' : 'deny' };
+    yield { shot: shot('bowls', 'egg', { food: [...d.food!], love: [was, d.love!] }), chap, text: `${t('dgn_baby_s', { x: t('dgn_n_' + dragonLean(d.food!, d.last)), n: d.n!, m: DGN_MEALS })} ${t(ok ? 'dkn_love' : 'dkn_same')}`, sound: 'notify' }; return;
+  }
+  const k = d.kind!; yield { shot: shot('one', k), chap, title: t('dgn_grown_h', { x: t('dgn_n_' + k) }), text: t('dgn_grown_' + k), sound: 'triumph' };
+  yield { shot: shot('one', k), chap, grip: true, hold: true, text: t('dgn_grown_n'), sound: 'select', picks: [{ icon: 'Heart', label: t('dgn_ok'), sub: t('dgn_ok_s', { fx: fxText(dragonFx(s)!) }), go: () => { if (s.dragon === d && d.card === 'grown') o.run({ t: 'dragon', act: 'ok' }); } }] };
+})(), true);
+/** Duell in der Arena: Hinweis lesen, Zug wählen, zuschauen, bis einem Drachen die Herzen ausgehen */
+export const joustFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), d = s.dragon, j = d?.joust; if (!d?.kind || !j || !joustOpen(s) || j.end) return; const mine = d.kind, who = { c: o.name(j.foe), x: t('dgn_n_' + j.kind) }, chap = t('dkn_arena', { date: o.date() }), foe = land(s, j.foe), full = Math.max(JOUST_HP, j.hp?.[0] ?? 0), shot = (what: ArenaShot['what'], more: Partial<ArenaShot> = {}): Beat['shot'] => ({ k: 'arena', what, own: land(s, s.player), foe, mine, his: j.kind, full, ...more });
+  if (j.round < 0) {
+    let act: 'yes' | 'no' | null = null; yield { shot: shot('meet'), chap, title: t('jst_h'), text: t('jst_t', who), sound: 'curtain' };
+    yield { shot: shot('cards'), chap, grip: true, hold: true, text: t('jst_rule'), sound: 'select', picks: (['yes', 'no'] as const).map((a, i): Pick => ({ icon: a === 'yes' ? 'Swords' : 'X', label: t('jst_' + a), sub: a === 'yes' ? t('jst_yes_s', { v: o.fmt(joustGold(s)), n: JOUST_STAB }) : t('jst_no_s'), spot: scentSpot(i, 2), go: () => { act = a; } })) };
+    if (!act || d.joust !== j || j.round >= 0) return; const a = act as 'yes' | 'no'; o.run({ t: 'joust', act: a }); if (a === 'no') { yield { shot: shot('lost'), chap, text: t('dkn_no', who), sound: 'notify' }; return; }
+  }
+  for (let q = 0; q < 60 && d.joust === j && !j.end && joustOpen(s); q++) {
+    let act: JoustMove | null = null; const was: [number, number] = [j.hp![0], j.hp![1]], round = j.round, tell = j.tell!;
+    yield { shot: shot('tell', { tell, hp: was }), chap: t('jst_round', { n: round + 1 }), grip: true, hold: true, text: t('jst_tell_' + tell), hint: q === 0 ? { face: castHtml('emil'), text: t('jst_note') } : undefined, sound: 'select', picks: JOUST_MOVES.map((m): Pick => ({ icon: JOUST_ICON[m], label: t('jst_' + m), sub: t('jst_beats', { x: t('jst_' + JOUST_BEATS[m]) }) + (JOUST_BEST[mine] === m ? ' · ' + t('jst_two') : ''), go: () => { act = m; } })) };
+    if (!act || d.joust !== j || j.end || j.round !== round) return; const a = act as JoustMove; o.run({ t: 'joust', act: a }); const l = j.last!;
+    yield { shot: shot('clash', { a: l.mine, b: l.his, res: l.res, was, hp: [j.hp![0], j.hp![1]] }), chap, text: t('jst_r' + (l.res + 1), { a: t('jst_' + l.mine), b: t('jst_' + l.his) }), sound: l.res > 0 ? 'triumph' : l.res < 0 ? 'boo' : 'battle' };
+  }
+  if (d.joust !== j || !j.end) return; const won = j.end === 'won'; o.run({ t: 'joust', act: 'ok' });
+  yield { shot: shot(won ? 'won' : 'lost'), chap, title: t('jst_' + j.end), text: `${t(`jst_${j.end}_t`, who)} ${t(won ? 'jst_won_s' : 'jst_lost_s', { v: o.fmt(j.gold ?? 0), n: JOUST_STAB, r: JOUST_REL })}`, sound: won ? 'triumph' : 'boo' };
 })(), true);
 
 // ---------- Weltspiele: die Wettkämpfe selbst spielen ----------
