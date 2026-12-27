@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-fini-szenen",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Finis Praktikum zum Mitansehen",
+      "en": "Watch Fini at work"
+    },
+    "text": {
+      "de": "Jeder Rat an Fini hat jetzt ein eigenes Bild: Sie kocht für vierzig Gäste, jagt das Gespenst auf dem Dachboden oder reitet auf einer Kuh vom Marktplatz. Und wenn es schiefgeht, gibt es Pudding.",
+      "en": "Every piece of advice for Fini now has a picture of its own: she cooks for forty guests, chases the ghost in the attic or rides a cow off the market square. And when it goes wrong, there is pudding."
+    }
+  },
+  {
     "id": "2026-12-27-baron-szene",
     "date": "2026-12-27",
     "image": "city",

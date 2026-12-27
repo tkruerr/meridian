@@ -181,6 +181,9 @@ import { brokerPlot } from './broker';
 import { BAR_IDS, BAR_STRIKE, baronClues, baronOpen } from '../sim/baron';
 import { BAR_WINS } from '../sim/tricks';
 import { baronNews, traits } from './baron';
+import { FINI_LEARN, finiLesson, finiOpen, finiOrder, finiRound, finiWins } from '../sim/fini';
+import { finiWords } from './fini';
+import type { FiniJob, FiniTrait } from '../sim/types';
 import type { BrokerAct } from '../sim/types';
 import { VOY_LIMIT, voyageBlock, voyageOpen } from '../sim/voyage';
 import { LANDS, voyageWords } from './voyage';
@@ -2284,6 +2287,20 @@ export const bluffFilm = (o: Studio, _fresh: boolean): Film => reel((function* (
   if (s.baron !== b || !b.out) return; const hit = b.out === 'hit', won = b.card === 'hat', ok = (k: string): Pick[] => [{ icon: 'Check', cls: 'third', label: t(k), sub: t(k + '_s'), go: () => { if (s.baron === b && b.card !== 'plan') o.run({ t: 'baron', act: 'ok' }); } }];
   yield { shot: { k: 'bluff', what: 'prank', foe, id: b.id!, how: hit ? 'hit' : 'foil' }, chap: t('bar_' + BAR_IDS[b.id!]), title: t(hit ? 'bar_hit_h' : 'bar_foil_h'), text: `${t(`bar_${BAR_IDS[b.id!]}_${hit ? 'hit' : 'foil'}`)} ${baronNews(s)}`, meter: { label: t('blf_wins'), v: Math.min(100, (100 * b.wins) / BAR_WINS), text: t('bar_wins', { n: b.wins, m: BAR_WINS }) }, sound: hit ? 'boo' : 'triumph', picks: won ? undefined : ok(hit ? 'bar_ok_hit' : 'bar_ok') };
   if (won && s.baron === b) yield { shot: { k: 'bluff', what: 'hat', foe }, chap: place, title: t('bar_hat_h'), text: t('bar_hat_t'), sound: 'cheer', picks: ok('bar_ok_hat') };
+})(), true);
+
+// ---------- Finis Praktikum ----------
+export const internFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), f = s.fini; if (!f || !finiOpen(s)) return; const kind = f.card!, place = t('itn_place', { date: o.date() }), w = finiWords({ s, name: o.name, fmt: o.fmt, fdate: o.date }), at = kind === 'lesson' ? finiLesson(s) : kind === 'quest' ? finiRound(s) : 0, order = kind === 'quest' ? finiOrder(s) : []; let act: FiniJob | 'yes' | 'no' | null = null;
+  const picks = w.btns.map((b, i): Pick => ({ icon: b.icon, cls: b.act === 'no' ? 'quiet' : 'third', off: b.off, label: b.title, sub: b.sub, spot: kind === 'quest' ? scentSpot(i, 3) : undefined, go: () => { act = b.act; } })), trait = (x: string) => t('itn_now', { t: t('fni_' + x), n: f[x as FiniTrait], v: '+' + FINI_LEARN }), on = () => s.fini === f && f.card === kind;
+  if (kind === 'quest') yield { shot: { k: 'intern', what: 'board', at, cards: order }, chap: place, grip: true, hold: true, text: w.text, hint: { face: castHtml('fini'), text: t('fni_quest_n', w.n) }, sound: 'curtain', picks };
+  else yield { shot: { k: 'intern', what: kind === 'meet' ? 'meet' : kind === 'job' ? 'hats' : 'lesson', at }, chap: place, title: w.head, text: w.text, sound: kind === 'job' ? 'triumph' : 'curtain', picks };
+  if (!act || !on()) return; const a: string = act;
+  if (kind === 'quest') { const x = a as FiniTrait, won = finiWins(s, x), prize = w.prize(x); o.run({ t: 'fini', act: x }); yield { shot: { k: 'intern', what: won ? 'won' : 'lost', at, how: x }, chap: w.btns.find((b) => b.act === x)!.title, title: t(won ? 'itn_won' : 'itn_lost'), text: `${t(`ev_fni_${won ? 'won' : 'lost'}_${x}`)} ${won ? prize + '. ' : ''}${trait(x)}`, sound: won ? 'triumph' : 'boo' }; return; }
+  o.run({ t: 'fini', act }); if (a === 'no') return;
+  if (kind === 'lesson') yield { shot: { k: 'intern', what: 'lesson', at, how: a as FiniTrait }, chap: place, title: w.btns.find((b) => b.act === a)!.title, text: `${t(`itn_r${at}_${a}`)} ${trait(a)}`, sound: 'cheer' };
+  else if (kind === 'job') yield { shot: { k: 'intern', what: 'job', job: a as FiniJob }, chap: place, title: t('fni_job_' + a), text: t('ev_fni_did_' + a), sound: 'triumph' };
+  else yield { shot: { k: 'intern', what: 'meet' }, chap: place, title: t('fni_yes'), text: t('ev_fni_start'), sound: 'cheer' };
 })(), true);
 
 // ---------- Weltspiele: die Wettkämpfe selbst spielen ----------
