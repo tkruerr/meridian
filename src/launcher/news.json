@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-minigolf",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Minigolf im Palastgarten",
+      "en": "Mini golf in the palace garden"
+    },
+    "text": {
+      "de": "Drei Bahnen mit Teich, Windmühle und Hecken: Richtung wählen, Schwung holen und einlochen, auch über die Bande.",
+      "en": "Three holes with a pond, a windmill and hedges: pick a direction, swing and sink it, off the edge if you like."
+    }
+  },
+  {
     "id": "2026-12-27-drahtseil",
     "date": "2026-12-27",
     "image": "city",

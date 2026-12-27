@@ -169,6 +169,7 @@ import { geeseSpot } from './geese';
 import { CANTEEN_N, CANTEEN_SPILL, CANTEEN_STAB, canteenLeft, canteenOpen, canteenQueue } from '../sim/canteen';
 import { type CanteenShot, foodSpot } from './canteen';
 import { type Lean, ROPE_GUST, ROPE_GUSTS, ROPE_KICK, ROPE_NETS, ROPE_STAB, ropeAt, ropeFall, ropeOpen, ropeWind } from '../sim/rope';
+import { GOLF_HOLES, GOLF_MAX, GOLF_STAB, golfAim, golfForce, golfGreens, golfMid, golfOpen, golfRoll, type Spot } from '../sim/golf';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -2122,6 +2123,30 @@ export const ropeFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   if (!on()) return; o.run({ t: 'rope', falls }); const n = x.done; if (!n) return;
   yield { shot: { k: 'rope', what: 'end', n }, chap: place, title: t('rop_e' + n), text: t(`rop_e${n}_s`, { a: ROPE_STAB[n], n: falls }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Minigolf ----------
+export const golfFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.golf; if (!x || !golfOpen(s)) return;
+  const place = t('glf_place', { date: o.date() }), on = () => s.golf === x && golfOpen(s), clock = { v: 0 }, seed = x.seed, greens = golfGreens(seed); let go = false, all = 0;
+  yield { shot: { k: 'golf', what: 'scene', seed }, chap: place, title: t('glf_t'), text: t('glf_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('glf_go'), sub: t('glf_go_s', { a: GOLF_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('glf_no'), go: () => o.run({ t: 'golf', hits: null }) }] };
+  for (let i = 0; go && i < GOLF_HOLES; i++) {
+    const g = greens[i], chap = t('glf_hole', { n: i + 1, m: GOLF_HOLES }), tip = i ? undefined : { face: castHtml('mara'), text: t('glf_tip') }; let at: Spot = g.tee, hits = 0, home = false;
+    while (!home && hits < GOLF_MAX) { // erst schwenkt der Pfeil, dann pendelt die Kraft, dann rollt der Ball
+      if (!on()) return; const base = { k: 'golf', seed, i, at } as const, meter = { label: t('glf_try'), v: (100 * hits) / GOLF_MAX, text: t('glf_sum', { n: hits + 1, m: GOLF_MAX, all }) }, mid = golfMid(g, at), hint = hits ? undefined : tip; clock.v = 0;
+      const tap = (label: string): Pick[] => [{ icon: 'Hand', cls: 'third', key: ' ', label: t(label), spot: [200, 60, 600, 320], go: () => {} }];
+      yield { shot: { ...base, what: 'aim', clock }, chap, grip: true, hold: true, text: hits ? t('glf_aim') : t('glf_' + g.id), hint, meter, picks: tap('glf_way') }; if (!on()) return;
+      const a = golfAim(mid, clock.v); clock.v = 0;
+      yield { shot: { ...base, what: 'force', a, clock }, chap, grip: true, hold: true, text: t('glf_force'), hint, meter, sound: 'select', picks: tap('glf_hit') }; if (!on()) return;
+      const roll = golfRoll(g, at, a, golfForce(clock.v)); hits++; home = roll.how === 'in';
+      yield { shot: { ...base, what: 'roll', a, roll }, chap, grip: true, hold: true, text: '', sound: 'click', ms: 160 + (roll.pts.length * 1000) / 60 };
+      if (roll.how !== 'wet') at = roll.pts[roll.pts.length - 1]; const last = !home && hits >= GOLF_MAX;
+      if (home || last || roll.how === 'wet') yield { shot: { ...base, what: 'roll', a, roll, from: 0.16 + roll.pts.length / 60 }, chap, grip: true, hold: true, text: t(home ? (hits === 1 ? 'glf_one' : 'glf_home') : last ? 'glf_last' : 'glf_wet', { n: hits }), sound: home ? 'cheer' : roll.how === 'wet' ? 'deny' : 'boo', ms: 2300 };
+    }
+    all += home ? hits : GOLF_MAX + 1;
+  }
+  if (!go || !on()) return; o.run({ t: 'golf', hits: all }); const n = x.done; if (!n) return;
+  yield { shot: { k: 'golf', what: 'end', seed, n }, chap: place, title: t('glf_e' + n), text: t(`glf_e${n}_s`, { a: GOLF_STAB[n], n: all }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------
