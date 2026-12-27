@@ -6,6 +6,7 @@ import { topicArt } from '../src/ui/art';
 import { GUEST_LOOK, guestFilm, type Studio } from '../src/ui/films';
 import { declareWar } from '../src/sim/actions';
 import { GIFT_ART, giftsOf } from '../src/ui/gifts';
+import { GUEST_ART } from '../src/ui/guestart';
 import { voicesOf } from '../src/sim/units';
 import { initI18n } from '../src/ui/i18n';
 import { deGuest, enGuest } from '../src/ui/i18n-guest';
@@ -99,4 +100,8 @@ it('Ist es sonst wochenlang still, kommt der nächste Gast früher', () => {
   const { s } = game(); s.day = 18; guestStep(s); delete s.guest;
   s.day = 40; guestStep(s); expect(s.guest).toBeUndefined();
   s.day = 41; guestStep(s); expect(s.guest).toBeDefined();
+});
+
+it('zeichnet für jeden Gast ein Bild je Antwort', () => {
+  expect(Object.keys(GUEST_ART).sort()).toEqual(GUEST_IDS.flatMap((id) => ['a', 'b', 'c'].map((k) => `guest:${id}_${k}`)).sort());
 });
