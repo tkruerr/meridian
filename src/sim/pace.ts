@@ -31,6 +31,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'cabal': return e.how === 'start';
     case 'fall': return e.how === 'start';
     case 'jab': return e.how === 'start';
+    case 'warbond': return e.how === 'start';
     case 'yoke': return e.how === 'ask' || e.how === 'doubt' || e.how === 'found';
     case 'giant': return e.how === 'start' || e.how === 'round' || e.how === 'last';
     case 'golden': return e.how === 'ask';
