@@ -559,22 +559,23 @@ export function toneText(o: { s: () => GameState; fmt: (v: number) => string }, 
 }
 
 // ---------- Große Schlacht vom Feldherrnhügel ----------
+const CLASH_PICS = ['clash:lead', 'clash:reserve', 'clash:flank', 'clash:pull', 'clash:go'];
 export const battleFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(); if (!clashOpen(s)) return;
   const p = s.player, { cell, foe, field: twist } = s.clash!, x = clashSides(s, cell, foe), own = land(s, p), en = land(s, foe), share = x.own / Math.max(1, x.own + x.their), chap = t('fb_place', { city: battlePlace({ s, lang: lang() }, cell), date: o.date() });
   const field = (act?: Extract<Shot, { k: 'battle' }>['act']): Shot => ({ k: 'battle', own, foe: en, share, act, field: twist }), otto = castHtml('otto');
-  if (fresh) yield { shot: field(), chap, title: t('fb_title'), text: t('fb_open', { c: o.name(foe) }), sound: 'battle' };
+  yield { shot: field(), chap, title: fresh ? t('fb_title') : undefined, text: t('fb_open', { c: o.name(foe) }), sound: fresh ? 'battle' : undefined, meter: { label: t('fb_force'), v: Math.round(share * 100), text: `${o.fmt(x.own)} : ${o.fmt(x.their)}` } };
   if (fresh && twist) yield { shot: field(), chap, title: t(`bf_${twist}_t`), text: t(`bf_${twist}_1`) };
   if (!clashOpen(s)) return;
   const men = reserveMen(s), cost = reserveCost(s), odds = Math.round(flankChance(s) * 100); let act: ClashAct | '' = '';
   const pick = (a: ClashAct, icon: string, sub = '', off = false, cls = ''): Pick => ({ icon, cls, off, label: t('cl_' + a), sub, go: () => { act = a; outcome = ''; o.run({ t: 'clash', act: a }); } });
   yield {
-    shot: field(), chap, text: t('fb_ask'), hint: { face: otto, text: twist ? t(`bf_${twist}_s`) : t(share > 0.55 ? 'fb_tip_more' : share < 0.45 ? 'fb_tip_less' : 'fb_tip_even') }, meter: { label: t('fb_force'), v: Math.round(share * 100), text: `${o.fmt(x.own)} : ${o.fmt(x.their)}` },
-    picks: [
+    chap, text: t('fb_ask'), hint: { face: otto, text: twist ? t(`bf_${twist}_s`) : t(share > 0.55 ? 'fb_tip_more' : share < 0.45 ? 'fb_tip_less' : 'fb_tip_even') },
+    ...pinWall(CLASH_PICS, [
       { icon: 'Flag', label: t('ld_lead'), sub: t('ld_lead_s'), go: () => { o.run({ t: 'lead', act: 'start' }); } },
       pick('reserve', 'Users', men < 1000 ? t('cl_noMen') : s.countries[p].treasury < cost ? t('bb_gold') : t('cld_reserve', { n: o.fmt(men), m: Math.round(reserveMorale(s) * 100), v: o.fmt(cost) }), men < 1000 || s.countries[p].treasury < cost),
       pick('flank', 'Swords', t('cld_flank', { v: odds }), false, 'war'), pick('pull', 'ArrowLeft', t('cld_pull')), pick('go', 'Shield', t('fb_go_s'), false, 'quiet'),
-    ],
+    ], own, en),
   };
   if (!act) return;
   const how = (act === 'go' ? 'go' : outcome) as 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go';
