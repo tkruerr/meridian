@@ -1036,7 +1036,7 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 .film .fpicks svg.i{color:var(--gold)}.film .fpicks .ask,.film .fpicks .third{border-color:var(--gold)}.film .fpicks .war svg.i{color:var(--war)}
 .film .fpicks button:disabled{opacity:.5;cursor:default}
 .film .fpicks:has(.num){grid-template-columns:repeat(6,1fr);max-width:640px}.film .fpicks button.num:not(.ask){grid-column:auto;justify-content:center;min-height:44px;padding:4px}.film .fpicks button.num b{font-size:21px}.film .fpicks button.num:disabled{opacity:.28;text-decoration:line-through}.film .fpicks button.num.sign{flex-direction:column;gap:1px;min-height:54px}.film .fpicks button.num.sign b{font-size:13.5px}.film .fpicks button.num.sign:disabled{text-decoration:none}.film .fpicks button.num.chair{padding:4px 5px}.film .fpicks button.num.chair>span{text-align:center}.film .fpicks button.num.chair b{line-height:1.1;overflow-wrap:anywhere}.film .fpicks:has(.chair){max-width:860px}.film .fpicks button.num.hit:disabled{opacity:1;border-color:var(--gold);background:#5a2a1c}.film .fpicks button.num.miss:disabled{opacity:.5}.film .fpicks button.num:is(.hit,.miss)>span{display:none}
-@media (hover:hover){.film button:not(:disabled):hover{background:var(--navy-3);border-color:var(--gold)}}
+@media (hover:hover){.film button:not(:disabled):hover{background:var(--navy-3);border-color:var(--gold)}}.film button.war:hover{background:rgba(238,90,60,.26);color:var(--war-ink)}
 .film .spots{position:absolute;left:0;right:0;top:0;overflow:hidden;pointer-events:none}.film .spots>div{position:absolute;left:0;top:0;transform-origin:0 0}.film .spots button{position:absolute;padding:0;background:none!important;border:3px solid transparent;border-radius:9px;pointer-events:auto;-webkit-tap-highlight-color:transparent}@media (hover:hover){.film .spots button:hover{border-color:rgba(255,211,107,.85)!important}}.film .spots.new button{animation:spotin 1.8s ease-out}@keyframes spotin{0%{border-color:transparent}25%{border-color:rgba(255,211,107,.8)}100%{border-color:transparent}}.film .fbox{pointer-events:none}.film .fbox>*{pointer-events:auto}.film .spots button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 /* Hochformat: Bild oben, darunter Text und Antworten */
 @media (max-width:640px) and (orientation:portrait){
@@ -1272,6 +1272,17 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 .aims.thspots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .aims.thspots button { min-width: 0; margin: 0; }
 .aims.thspots button:last-child { grid-column: 1 / -1; }
+.film .fpicks:has(.pot){grid-template-columns:repeat(4,1fr)}.film .fpicks:has(.pot) button.pot{grid-column:auto;min-width:0}@media (max-width:640px){.film .fpicks:has(.pot){grid-template-columns:repeat(3,1fr)}.film .fpicks:has(.pot) button:not(.pot){grid-column:1/-1}}
+/* Der Palastkurier, gedruckte Titelseite (ui/gazette.ts) */
+.gazpage { margin: 10px 0; padding: 12px 14px; background: #f1ead9; color: #231c14; border-radius: 2px; box-shadow: 0 6px 18px rgba(0,0,0,.45); transform: rotate(-.8deg); }
+.gazpage header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 3px double #231c14; padding-bottom: 5px; }
+.gazpage header b { margin: 0; font: 400 20px/1.1 var(--display); color: inherit; }
+.gazpage header i { font: normal 10px/1.2 inherit; opacity: .75; }
+.gazpage h4 { margin: 9px 0; font: 700 22px/1.15 var(--display); color: inherit; text-align: center; overflow-wrap: break-word; }
+.gazpage > div:last-child { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gazpage p { margin: 8px 0 0; font-size: 12px; line-height: 1.4; color: inherit; }
+.gazpage p + p { border-left: 1px solid rgba(35,28,20,.35); padding-left: 11px; }
+.offer .gazpage .topic { display: block; width: 100%; margin: 4px 0 0; }
 /* Tablet, Handy quer, kleiner Laptop: Die Legende steht oben neben der Knopfleiste, unter einer laufenden Schlagzeile */
 @media (min-width:641px) and (max-width:1120px){.legend{right:auto;left:calc(var(--dock) + 20px);bottom:auto;top:var(--topH,64px);max-width:calc(100% - var(--dock) - var(--side) - 40px)}.legend:not(.range){grid-template-columns:repeat(auto-fit,minmax(110px,auto))}body:has(.bulletin:not([hidden])) .legend{top:calc(var(--topH,64px) + 200px)}}
 @media (min-width:641px) and (max-width:1120px) and (max-height:560px){body:has(.bulletin:not([hidden])) .legend{top:calc(var(--topH,64px) + 142px)}}

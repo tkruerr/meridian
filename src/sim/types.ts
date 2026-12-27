@@ -278,6 +278,10 @@ export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
+/** Der Palastkurier (gazette.ts): eine Meldung mit bis zu zwei Ländern, x Forschung, Weltwunder, Stadt oder Nummer der bunten Meldung */
+export type GazetteTone = 'fact' | 'side' | 'loud';
+export type GazetteAct = 'pick' | 'back' | 'ok' | GazetteTone;
+export interface GazetteTale { k: 'war' | 'peace' | 'pact' | 'fall' | 'bond' | 'free' | 'marvel' | 'pride' | 'tech' | 'built' | 'win' | 'fun'; a?: number; b?: number; city?: number; x?: string; day: number }
 /** Jagd auf die Meisterdiebin (thief.ts): v ist je nach Hinweis ein Land, eine Stadt oder Millionen Einwohner */
 export type ThiefAct = 'hunt' | 'no' | 'ask' | 'go' | 'jail' | 'hire' | 'pay' | 'bye';
 export interface ThiefClue { k: 'north' | 'south' | 'east' | 'west' | 'warm' | 'cold' | 'sea' | 'near' | 'land' | 'many' | 'few' | 'letter'; v?: number }
@@ -536,6 +540,9 @@ export type GameEvent =
   | { type: 'tower'; how: 'start' | 'done'; n?: number }
   | { type: 'parcel'; how: 'start' | 'done'; n?: number }
   | { type: 'tug'; how: 'start' | 'done'; foe: number; n?: number }
+  | { type: 'angling'; how: 'start' | 'done'; n?: number }
+  | { type: 'passes'; how: 'start' | 'done'; n?: number }
+  | { type: 'atlas'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -598,6 +605,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'star'; n: number; need: number }
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
+  | { type: 'gazette'; how: 'open' | 'oops' | 'rank'; n?: number }
   | { type: 'thief'; how: 'offer' | 'right' | 'wrong' | 'caught' | 'gone' | 'jail' | 'hire' | 'pay'; city?: number; gold?: number }
   | { type: 'voyage'; how: 'offer' | 'start' | 'stop' | 'home' | 'late' | 'done'; city?: number; n?: number; gold?: number }
   | { type: 'fini'; how: 'meet' | 'lesson' | 'quest' | 'job' | 'start' | 'won' | 'lost'; job?: FiniJob }
@@ -806,6 +814,12 @@ export interface TowerJob { until: number; seed: number; round: number; order: n
 export interface ParcelJob { until: number; seed: number; got: number[]; done?: number }
 /** Tauziehen: Gäste und Güte jedes Zugs; done nur im Film nach dem Ende (tug.ts) */
 export interface TugJob { until: number; foe: number; seed: number; hits: number[]; done?: number }
+/** Wettangeln: Güte jedes Wurfs; done nur im Film nach dem Ende (angling.ts) */
+export interface AnglingJob { until: number; seed: number; got: number[]; done?: number }
+/** Passkontrolle: richtige Entscheidungen; done nur im Film nach dem Ende (passes.ts) */
+export interface PassesJob { until: number; seed: number; got: boolean[]; done?: number }
+/** Die neue Landkarte: Farbe je Land, fixes so oft übermalt; done nur im Film nach dem Ende (atlas.ts) */
+export interface AtlasJob { until: number; seed: number; round: number; ink: number[]; fixes: number; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -949,6 +963,8 @@ export interface GameState {
   /** Eingeweiht (cabal.ts): Länder ids schlagen am Tag until gegen foe los; ask wartet auf den Spieler. */
   cabal?: { foe: number; ids: number[]; until: number; ask?: true; join?: true; warned?: true };
   cabalNext?: number;
+  /** Palastkurier (gazette.ts): fans Auflage in Tausend, news gesammelte Meldungen, desk Auswahl, last letzte Sparte, lies Übertreibungen in Folge, oops Tag, an dem eine auffliegt, gain und gold der gedruckten Ausgabe. */
+  gazette?: { n: number; next: number; fans: number; news: GazetteTale[]; card?: 'desk' | 'tone' | 'page'; until?: number; desk?: GazetteTale[]; pick?: number; tone?: GazetteTone; last?: 'world' | 'own' | 'fun'; lies?: number; oops?: number; gain?: number; gold?: number };
   /** Meisterdiebin (thief.ts): n das wievielte Mal, next Ankunft oder nächster Diebstahl, left Tage Vorsprung, hop gefundene Verstecke, opts mögliche Städte, aim die richtige, miss zuletzt vergeblich besucht, hired Ende ihres Vertrags. */
   thief?: { n: number; next: number; card?: 'offer' | 'trail' | 'end'; until?: number; home?: number; at?: number; to?: number; from?: number; left?: number; hop?: number; path?: number[]; opts?: number[]; aim?: number; clues?: ThiefClue[]; miss?: number; gone?: boolean; hired?: number };
   /** Tante Trudes Weltreise (voyage.ts): n das wievielte Mal, next Ankunft oder nächstes Angebot, left Reisetage bis zur Frist, path besuchte Städte, lands Stempel. */
@@ -1087,6 +1103,9 @@ export interface GameState {
   tower?: TowerJob; towerNext?: number; // Fluglotse (tower.ts)
   parcel?: ParcelJob; parcelNext?: number; // Hilfe aus der Luft (parcel.ts)
   tug?: TugJob; tugNext?: number; // Tauziehen (tug.ts)
+  angling?: AnglingJob; anglingNext?: number; // Wettangeln (angling.ts)
+  passes?: PassesJob; passesNext?: number; // Passkontrolle (passes.ts)
+  atlas?: AtlasJob; atlasNext?: number; // Die neue Landkarte (atlas.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)

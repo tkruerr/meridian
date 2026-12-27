@@ -28,6 +28,7 @@ import { worldgamesStep } from './worldgames';
 import { finiStep } from './fini';
 import { voyageStep } from './voyage';
 import { thiefStep } from './thief';
+import { gazetteNews, gazetteStep } from './gazette';
 import { cabalStep } from './cabal';
 import { heartsStep } from './hearts';
 import { postStep } from './post';
@@ -145,6 +146,9 @@ import { cargoStep } from './cargo';
 import { caveStep } from './cave';
 import { fairStep } from './fair';
 import { junctionStep } from './junction';
+import { atlasStep } from './atlas';
+import { passesStep } from './passes';
+import { anglingStep } from './angling';
 import { tugStep } from './tug';
 import { parcelStep } from './parcel';
 import { towerStep } from './tower';
@@ -246,7 +250,7 @@ export function* tickParts(s: GameState): Generator<void, void> {
   s.truces = s.truces.filter((t) => t.until > s.day);
   yield* aiParts(s);
   autoStep(s); yield;
-  if (s.cities) { fleetStep(s); paceStep(s); deputyStep(s); postStep(s); }
+  if (s.cities) { fleetStep(s); paceStep(s); deputyStep(s); postStep(s); gazetteNews(s); }
 }
 
 /** Alles, was Städte, Rohstoffe und Forschung braucht (nur in Welten mit Kartenzusätzen). */
@@ -258,7 +262,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   if (s.day % 10 === 5) tradeStep(s); yield;
   loanStep(s); yield;
   showdownStep(s); yield;
-  feudStep(s); giantStep(s); cabalStep(s); fallStep(s); yokeStep(s); warbondStep(s); liegeStep(s); ladderStep(s); worldgamesStep(s); finiStep(s); voyageStep(s); thiefStep(s); yield;
+  feudStep(s); giantStep(s); cabalStep(s); fallStep(s); yokeStep(s); warbondStep(s); liegeStep(s); ladderStep(s); worldgamesStep(s); finiStep(s); voyageStep(s); thiefStep(s); gazetteStep(s); yield;
   proxyStep(s); yield;
   heartsStep(s); yield;
   courtStep(s); yield;
@@ -305,7 +309,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   jointStep(s); goldenStep(s); upsetTick(s); coupStep(s); yield;
   musterStep(s); callStep(s); dryStep(s); gavelStep(s); yield;
   wedgeStep(s); yield;
-  cogStep(s); convoyStep(s); cipherStep(s); kickStep(s); feastStep(s); outageStep(s); blazeStep(s); bandStep(s); fakeStep(s); ratStep(s); lionStep(s); shredStep(s); coonStep(s); boatStep(s); dogStep(s); sockStep(s); lampStep(s); questStep(s); sweepStep(s); coinStep(s); veilStep(s); glyphStep(s); raftStep(s); quizStep(s); fourStep(s); floeStep(s); stillStep(s); spanStep(s); eggStep(s); gourdStep(s); sodaStep(s); cargoStep(s); caveStep(s); fairStep(s); junctionStep(s); tugStep(s); parcelStep(s); towerStep(s); shadowStep(s); zodiacStep(s); cakeStep(s); magicStep(s); diveStep(s); movieStep(s); incogStep(s); prankStep(s); darkStep(s); barterStep(s); loafStep(s); circusStep(s); sheepStep(s); bikeStep(s); morseStep(s); seekStep(s); dudStep(s); snowballStep(s); pralineStep(s); pancakeStep(s); heistStep(s); penpalStep(s); curlStep(s); airStep(s); craneStep(s); trainStep(s); photoStep(s); crestStep(s); museumStep(s); townStep(s); salvoStep(s); landStep(s); yield;
+  cogStep(s); convoyStep(s); cipherStep(s); kickStep(s); feastStep(s); outageStep(s); blazeStep(s); bandStep(s); fakeStep(s); ratStep(s); lionStep(s); shredStep(s); coonStep(s); boatStep(s); dogStep(s); sockStep(s); lampStep(s); questStep(s); sweepStep(s); coinStep(s); veilStep(s); glyphStep(s); raftStep(s); quizStep(s); fourStep(s); floeStep(s); stillStep(s); spanStep(s); eggStep(s); gourdStep(s); sodaStep(s); cargoStep(s); caveStep(s); fairStep(s); junctionStep(s); atlasStep(s); passesStep(s); anglingStep(s); tugStep(s); parcelStep(s); towerStep(s); shadowStep(s); zodiacStep(s); cakeStep(s); magicStep(s); diveStep(s); movieStep(s); incogStep(s); prankStep(s); darkStep(s); barterStep(s); loafStep(s); circusStep(s); sheepStep(s); bikeStep(s); morseStep(s); seekStep(s); dudStep(s); snowballStep(s); pralineStep(s); pancakeStep(s); heistStep(s); penpalStep(s); curlStep(s); airStep(s); craneStep(s); trainStep(s); photoStep(s); crestStep(s); museumStep(s); townStep(s); salvoStep(s); landStep(s); yield;
   captiveStep(s); yield;
   legendStep(s); yield;
   talksStep(s); yield;

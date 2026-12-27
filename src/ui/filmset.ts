@@ -52,6 +52,9 @@ import { drawCargo, type CargoShot } from './cargo';
 import { drawCave, type CaveShot } from './cave';
 import { drawFair, type FairShot } from './fair';
 import { drawJunction, type JunctionShot } from './junction';
+import { drawAtlas, type AtlasShot } from './atlas';
+import { drawPasses, type PassesShot } from './passes';
+import { drawAngling, type AnglingShot } from './angling';
 import { drawTug, type TugShot } from './tug';
 import { drawParcel, type ParcelShot } from './parcel';
 import { drawTower, type TowerShot } from './tower';
@@ -174,6 +177,9 @@ export type Shot =
   | ({ k: 'cave' } & CaveShot)
   | ({ k: 'fair' } & FairShot)
   | ({ k: 'junction' } & JunctionShot)
+  | ({ k: 'atlas' } & AtlasShot)
+  | ({ k: 'passes' } & PassesShot)
+  | ({ k: 'angling' } & AnglingShot)
   | ({ k: 'tug' } & TugShot)
   | ({ k: 'parcel' } & ParcelShot)
   | ({ k: 'tower' } & TowerShot)
@@ -428,6 +434,9 @@ export class FilmSet {
       case 'tower': drawTower(c, s, t, f.still ? 4 : f.b); break;
       case 'parcel': drawParcel(c, s, t, f.still && s.what !== 'aim' && s.what !== 'fall' ? 4 : f.b); break;
       case 'tug': drawTug(c, s, t, f.still && s.what !== 'aim' ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7) }); break;
+      case 'angling': drawAngling(c, s, t, f.still && s.what !== 'aim' ? 0.9 : f.b); break;
+      case 'passes': drawPasses(c, s, t, f.still ? 1 : f.b); break;
+      case 'atlas': drawAtlas(c, s, t, f.still ? 1 : f.b); break;
       case 'junction': drawJunction(c, s, t, f.still && s.what !== 'run' ? 4 : f.b); break;
       case 'fair': drawFair(c, s, t, f.still && s.what !== 'play' ? 4 : f.b); break;
       case 'cave': drawCave(c, s, t, f.still ? 4 : f.b); break;
