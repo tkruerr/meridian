@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-krieg-und-frieden",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Krieg und Frieden mit neuen Gesichtern",
+      "en": "New faces of war and peace"
+    },
+    "text": {
+      "de": "Fünfzehn neue Szenen erzählen, was die Menschen erleben: der lange Zug am Bahnhof, der Postbote mit den alten Briefen, die erste Kuh über der Grenze. So sieht nicht mehr jeder Krieg, jeder Friede und jedes Bündnis gleich aus.",
+      "en": "Fifteen new scenes tell what people go through: the long train at the station, the postman with the old letters, the first cow across the border. No longer does every war, every peace and every alliance look the same."
+    }
+  },
+  {
     "id": "2026-12-27-schatztauchen",
     "date": "2026-12-27",
     "image": "sea",

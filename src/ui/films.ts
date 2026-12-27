@@ -134,6 +134,7 @@ import { MOVIE_CASH, MOVIE_CUTS, MOVIE_SCENES, MOVIE_STAB, movieBook, movieCrowd
 import type { MovieShot } from './movie';
 import { DIVE_AIR, DIVE_DEEP, DIVE_FINDS, DIVE_STAB, diveAir, diveGoal, diveHome, diveMap, diveOpen, divePts } from '../sim/dive';
 import type { DiveShot } from './dive';
+import { momentId } from './moments';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -2452,13 +2453,15 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   const s = o.s(), p = s.player;
   if (e.type === 'saga') return e.how === 'end' && o.win ? reel(sagaEnding(o)) : null;
   if (e.type === 'victory' && s.saga?.end) return null; // das Ende der Geschichte lief schon
+  const moment = (kind: 'w' | 'p' | 'a', c: number): { shot: Shot; say: string } => { const id = momentId(kind, s.day, c); return { shot: { k: 'moment', id, own: land(s, p), other: land(s, c) }, say: t('mom_' + id, { c: o.name(c) }) }; };
   if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; return reel((function* (): Script {
-    const g = globe(s, e.a, e.b);
+    const g = globe(s, e.a, e.b), m = moment('w', c);
+    yield { shot: m.shot, text: m.say, ms: long(m.say), sound: 'alarm' };
     yield { shot: g, title: t('fw_title', { c: o.name(c) }), text: t(e.a === p ? 'fw_us' : 'fw_them', { c: o.name(c) }), ms: 5200, sound: 'war' };
     yield { shot: { k: 'scene', kind: o.warScene(e.a, e.b) }, text: t('fw_line'), ms: 3600, sound: 'battle' };
   })()); }
   if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a, days = s.chronicle?.filter((x) => (x.ids.a === c && x.ids.b === p) || (x.ids.a === p && x.ids.b === c)).at(-1)?.day; return reel((function* (): Script {
-    yield { shot: { k: 'scene', kind: 'dawn' }, text: t('fp_1'), ms: 3200, sound: 'peace' };
+    const m = moment('p', c), say = `${t('fp_1')} ${m.say}`; yield { shot: m.shot, text: say, ms: long(say), sound: 'peace' };
     yield { shot: { k: 'paper', a: land(s, p), b: land(s, c) }, text: t('fp_sign'), ms: 5000 };
     yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fp_title', { c: o.name(c) }), text: days !== undefined && s.day - days > 1 ? t('fp_2', { n: s.day - days }) : t('fp_3'), ms: 5000, sound: 'flash' };
   })()); }
@@ -2487,7 +2490,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   })());
   if (e.type === 'allianceFormed' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; return reel((function* (): Script {
     yield { shot: { k: 'paper', a: land(s, p), b: land(s, c) }, text: t('fa_1', { c: o.name(c) }), ms: 5000 };
-    yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fa_pact', { c: o.name(c) }), text: t('fa_2'), ms: 4600, sound: 'flash' };
+    const m = moment('a', c), say = `${m.say} ${t('fa_2')}`; yield { shot: m.shot, title: t('fa_pact', { c: o.name(c) }), text: say, ms: long(say), sound: 'cheer' };
   })()); }
   if (e.type === 'vassalized' && (e.overlord === p || e.vassal === p)) { const c = e.vassal === p ? e.overlord : e.vassal, up = e.overlord === p; return reel((function* (): Script {
     yield { shot: { k: 'paper', a: land(s, e.overlord), b: land(s, e.vassal) }, title: t(up ? 'fu_title' : 'fu_title_us', { c: o.name(c) }), text: t(up ? 'fu_1' : 'fu_1_us', { c: o.name(c) }), ms: 5400, sound: up ? 'triumph' : 'loss' };
