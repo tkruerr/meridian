@@ -1061,7 +1061,7 @@ function handleEvents(evs: GameEvent[]) {
         dropOffers(e.from, ['tribute']);
       } break;
       case 'peaceRejected': if (e.from === p || e.to === p) { key = e.from === p ? 'ev_peaceRejectedUs' : 'ev_peaceRejected'; ids = { from: e.from, to: e.to }; cls = e.from === p ? 'bad' : ''; } break;
-      case 'battle': if (e.winner === p || e.loser === p) { const won = e.winner === p; key = won ? 'ev_battleWon' : 'ev_battleLost'; ids = { c: won ? e.loser : e.winner, at: s.core[e.cell] !== NONE ? s.core[e.cell] : s.owner[e.cell] }; gold = e.lost; cls = won ? 'good' : 'bad'; if (ids.at === NONE && s.cities) { key = won ? 'ev_navalWon' : 'ev_navalLost'; raw = { x: nearestCity(e.cell) }; } } break;
+      case 'battle': if (e.winner === p || e.loser === p) { const won = e.winner === p; key = won ? 'ev_battleWon' : 'ev_battleLost'; ids = { c: won ? e.loser : e.winner, at: s.core[e.cell] !== NONE ? s.core[e.cell] : s.owner[e.cell] }; gold = e.lost; cls = won ? 'good' : 'bad'; if (s.cities) { key = ids.at === NONE ? (won ? 'ev_navalWon' : 'ev_navalLost') : key + 'Near'; raw = { x: nearestCity(e.cell) }; } } break;
       case 'armyDestroyed': if (e.owner === p) { key = 'ev_armyDestroyed'; cls = 'bad'; selected.delete(e.armyId); tipLater = 'armyLost'; } break;
       case 'recruitFailed': key = 'ev_recruitFailed_' + e.reason; cls = 'bad'; break;
       case 'regroup': if (e.owner === p) key = 'ev_regroup'; break;
