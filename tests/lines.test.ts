@@ -35,7 +35,7 @@ it('Ausgeblendete Vorschläge kommen nach einem Jahr wieder, Warnungen bleiben i
 describe('Chronik', () => {
   it('erzählt den Fall einer Stadt nur einmal', () => {
     const city = (day: number, key: string, n: number) => ({ day, key, keys: { city: `city:${n}` } });
-    const list = [city(1, 'ev_cityTaken', 4), city(1, 'ev_pu_fair', 4), city(1, 'ev_cityTaken', 5), city(9, 'ev_cityTaken', 6), { day: 9, key: 'ev_capital' }, city(12, 'ev_cityLost', 4)];
-    expect(tidyPast(list).map((l) => l.key)).toEqual(['ev_pu_fair', 'ev_cityTaken', 'ev_capital', 'ev_cityLost']);
+    const list = [city(1, 'ev_cityTaken', 4), city(1, 'ev_cp_mercy', 4), city(1, 'ev_cityTaken', 5), city(9, 'ev_cityTaken', 6), { day: 9, key: 'ev_capital' }, city(12, 'ev_cityLost', 4)];
+    expect(tidyPast(list).map((l) => l.key)).toEqual(['ev_cp_mercy', 'ev_cityTaken', 'ev_capital', 'ev_cityLost']);
   });
 });

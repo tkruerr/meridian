@@ -23,6 +23,6 @@ interface Past { day: number; key: string; keys?: Record<string, string> }
 /** Chronik ohne Doppeltes: Fällt eine Stadt und steht am selben Tag schon ihre Beute oder der Fall der Hauptstadt da, genügt das. */
 export function tidyPast<T extends Past>(list: readonly T[]): T[] {
   const told = new Set<string>();
-  for (const l of list) if (l.key === 'ev_capital') told.add(`${l.day}|*`); else if (l.key.startsWith('ev_pu_') && l.keys?.city) told.add(`${l.day}|${l.keys.city}`);
+  for (const l of list) if (l.key === 'ev_capital') told.add(`${l.day}|*`); else if (l.key.startsWith('ev_cp_') && l.keys?.city) told.add(`${l.day}|${l.keys.city}`);
   return list.filter((l) => !/^ev_city(Taken|Lost)$/.test(l.key) || !(told.has(`${l.day}|*`) || told.has(`${l.day}|${l.keys?.city}`)));
 }

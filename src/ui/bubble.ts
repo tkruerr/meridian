@@ -2,6 +2,7 @@
 
 import { bubbleBlock, bubbleOn, bubbleSigns, bubbleWorth, guardCost, SLUMP, SLUMP_DAYS, slumpLoss, stakeCost, STAKES, type BubbleAct } from '../sim';
 import { topicHtml } from './art';
+import { DEAL_FILM } from './dealart';
 import { t, percent } from './i18n';
 import { signed, type WinCtx } from './windows';
 
@@ -24,7 +25,7 @@ function body(c: WinCtx, acts: BubbleAct[]): string {
 }
 export function bubbleCard(c: WinCtx): string {
   const { s, esc } = c, x = s.bubble!, n = { idea: t('bi_' + x.idea) }, inn = x.parts > 0;
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('bubble')}<b>${esc(t(inn ? 'bu_warn' : 'bu', n))}</b><p>${esc(t(inn ? 'bu_warn_t' : 'bu_t', n))}</p>${body(c, inn ? ['sell', 'half', 'wait'] : ['buy', 'guard', 'wait'])}${inn ? '' : `<p class="hint">${esc(t('bu_where'))}</p>`}</div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('bubble')}<b>${esc(t(inn ? 'bu_warn' : 'bu', n))}</b><p>${esc(t(inn ? 'bu_warn_t' : 'bu_t', n))}</p><div class="aims"><button data-a="film" data-v="${DEAL_FILM.bubble}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_bubble'))}</small></span></button></div>${body(c, inn ? ['sell', 'half', 'wait'] : ['buy', 'guard', 'wait'])}${inn ? '' : `<p class="hint">${esc(t('bu_where'))}</p>`}</div>`;
 }
 export function bubbleHtml(c: WinCtx): string {
   if (!bubbleOn(c.s)) return '';
