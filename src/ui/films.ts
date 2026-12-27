@@ -175,7 +175,7 @@ import { GAVEL_SHARE, gavelBlock, gavelCost, gavelHeir, gavelMood, gavelOpen, ga
 import { JDG_HEAR, JDG_REL, JDG_SHAME, judgeActs, judgeFalse, judgeGold, judgeOpen, judgeSays } from '../sim/judge';
 import { COURT_TALK } from './court';
 import { TH_GO, thiefActs, thiefBlock, thiefOpen, thiefView, cityView } from '../sim/thief';
-import { type Postcard, scentSpot, sceneSpot, wallSpot } from './scent';
+import { plotSpot, type Postcard, scentSpot, sceneSpot, wallSpot } from './scent';
 import { thiefWords } from './thief';
 import { BRK_CELLS, BRK_MOOD, BRK_WALK, brokerBids, brokerOpen, brokerWorth } from '../sim/broker';
 import { brokerPlot } from './broker';
@@ -361,7 +361,7 @@ import { FIX_DAYS, forgeCost, forgeOpen, forgePts, lapOpen, LAP_MAX, LAP_RISK } 
 import { forgeName, lapText, plainFx, testText } from './forge';
 import { turnChance, TURN_ICON } from './agent';
 import { portraitHtml } from './portrait';
-import { MOLE_ASKS, MOLE_CLUES, moleLeft, moleOpen } from '../sim/mole';
+import { MOLE_ASKS, MOLE_CLUES, moleLeft, moleOpen, moleSays } from '../sim/mole';
 import { canHear, HEAR_SOON, hearSeats, plotDoubter, plotLine } from '../sim/plot';
 import { COUNT_SPEED, COUNT_STEPS, countOpen, countZone, launchRisk, manned, partner, spaceOpen, spaceTrack, STAGES } from '../sim/space';
 import type { MoleClue, SneakAct, SneakId } from '../sim/types';
@@ -613,7 +613,7 @@ export const plotFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
     if (ear) { // Lauschen: Jeder am Tisch murmelt etwas, und einer Stimme fehlt die Überzeugung
       ear = false; let to = -1; const seats = hearSeats(s), odd = plotDoubter(s);
       yield { shot: room(), chap, text: t('pz_in'), ms: 4600 };
-      yield { shot: room(), chap, text: t('pz_ask'), hint: { face: mara, text: t('pz_tip', { d: HEAR_SOON }) }, picks: [...seats.map((m): Pick => ({ icon: '', svg: flagHtml(s.countries[m], 'big'), label: o.name(m), sub: t('pz_' + plotLine(s, m)), go: () => { to = m; o.run({ t: 'plot', act: 'hear', c: m }); } })), { icon: 'ArrowLeft', cls: 'quiet', label: t('pz_back'), go: () => {} }] };
+      yield { shot: { ...room(), ear: true } as Shot, chap, grip: true, text: t('pz_ask'), hint: { face: mara, text: t('pz_tip', { d: HEAR_SOON }) }, picks: [...seats.map((m, i): Pick => ({ spot: plotSpot(i, Math.min(6, s.plot!.members.length)), icon: '', svg: flagHtml(s.countries[m], 'big'), label: o.name(m), sub: t('pz_' + plotLine(s, m)), go: () => { to = m; o.run({ t: 'plot', act: 'hear', c: m }); } })), { icon: 'ArrowLeft', cls: 'quiet', label: t('pz_back'), go: () => {} }] };
       if (to < 0) continue;
       if (to === odd) { yield { shot: room(to), chap, who: guest(o, to), talk: true, title: t('pz_yes_t'), text: t('pz_yes'), sound: 'peace' }; if (!s.plot?.members.length) { yield { shot: room(), chap, title: t('fv_t_over'), text: t('fv_over') }; return; } }
       else yield { shot: room(), chap, who: guest(o, to), talk: true, title: t('pz_no_t'), text: t('pz_no', { d: HEAR_SOON }), sound: 'alarm' };
@@ -1464,7 +1464,7 @@ export const penpalFilm = (o: Studio, fresh: boolean): Film => reel((function* (
     const cost = penpalCost(s); let pick = -1;
     yield { shot: shot('camp'), chap, who, talk: true, text: say };
     if (s.penpal !== x) return;
-    yield { shot: shot('camp'), chap, text: say, picks: [{ icon: 'Gift', label: t(`fpo_a_${kind}`), sub: t('fpo_a_s', { v: o.fmt(cost) }), off: s.countries[s.player].treasury < cost, go: () => { pick = 0; } }, { icon: 'Heart', label: t(`fpo_b_${kind}`), sub: t('fpo_b_s'), go: () => { pick = 1; } }, { icon: 'X', cls: 'quiet', label: t('fpo_c'), sub: t('fpo_c_s'), go: () => { pick = 2; } }] };
+    yield { chap, text: say, ...sceneWall([0, 1, 2].map((i): Shot => ({ k: 'penpal', what: 'gift', kind, own, pick: i, gave: [...x.gave], n: 1 })), [{ icon: 'Gift', label: t(`fpo_a_${kind}`), sub: t('fpo_a_s', { v: o.fmt(cost) }), off: s.countries[s.player].treasury < cost, go: () => { pick = 0; } }, { icon: 'Heart', label: t(`fpo_b_${kind}`), sub: t('fpo_b_s'), go: () => { pick = 1; } }, { icon: 'X', cls: 'quiet', label: t('fpo_c'), sub: t('fpo_c_s'), go: () => { pick = 2; } }]) };
     if (pick < 0 || s.penpal !== x) return; const gift = shot('gift', pick); o.run({ t: 'penpal', pick });
     yield { shot: gift, chap: t('fpo_desk', { date: o.date() }), text: t(pick < 2 ? `fpo_ok_${kind}${pick}` : 'fpo_ok_c'), sound: pick < 2 ? 'cheer' : 'note0' };
   }
@@ -3574,7 +3574,7 @@ export const moleFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
       ...(m.asked.length ? [] : [{ icon: 'X', cls: 'quiet', label: t('mol_no'), sub: t('mol_no_s'), go: () => o.run({ t: 'mole', act: 'skip' }) }]),
     ] };
     if (!ask || s.mole !== m) return;
-    yield { shot: shot(), chap, who: { name: t('mol_w_' + ask) }, text: moleSaid(s, ask), sound: 'voice', ms: 4600 };
+    yield { shot: { k: 'question', what: 'one', id: `seen:${ask}${moleSays(s, ask) ? 1 : 0}`, own: land(s, s.player) }, chap, who: { name: t('mol_w_' + ask) }, text: moleSaid(s, ask), sound: 'voice', ms: 4600 };
   }
   if (s.mole !== m) return;
   const left = moleLeft(s), names = m.roles.map((_, i) => suspectName(s, i)), last = shot(); let hit = -1;

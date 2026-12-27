@@ -202,7 +202,7 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Befreiung bei Nacht:** Wer einen gefangenen General befreien lässt, führt den Trupp selbst an drei von sechs Hindernissen vorbei (Wachhund, schlafende Wache, Suchscheinwerfer, Kartenspieler, Wäschewagen, knarrende Treppe). Schleichen, Ablenken oder Losrennen ändert die Aussicht um +12, +3 oder −8 Prozentpunkte, danach entscheidet die Nacht.
 
-**An der Tür lauschen:** Berät sich eine Koalition gegen dich, kannst du sie einmal belauschen. Jede Macht am Tisch murmelt einen Satz, und eine zweifelt. Wer sie heraushört, löst sie ohne Gold heraus; beim falschen Empfänger fliegt der Zettel auf, und die Runde schlägt 12 Tage früher los.
+**An der Tür lauschen:** Berät sich eine Koalition gegen dich, kannst du sie einmal belauschen. Jede Macht am Tisch murmelt einen Satz, und eine zweifelt. Wer sie heraushört, löst sie ohne Gold heraus; beim falschen Empfänger fliegt der Zettel auf, und die Runde schlägt 12 Tage früher los. Beim Lauschen schweben die Fahnen über den Köpfen, und du kannst die Person am Tisch direkt antippen.
 
 **Countdown:** Steht eine Rakete startbereit, kannst du den Countdown selbst leiten. Dreimal schwankt eine Nadel, jedes Mal schneller: Grün senkt das Risiko um 5 Prozentpunkte, Gelb um 1, Rot erhöht es um 3. Danach gibst du den Start frei oder hältst an und testest noch einmal.
 
@@ -222,7 +222,7 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Jahreszeiten-Album:** Eisstockschießen, Ostereier, Limonadenstand und Kürbisfest kleben je ein Bild ins Album (`src/sim/album.ts`), egal wie gut es lief. Alle vier innerhalb von 400 Tagen bringen 5 Stabilität und acht Tageseinkommen, danach beginnt ein neues Album.
 
-**Briefe von der Front:** Nach sechs Tagen Krieg schreibt jemand aus der Feldküche (`src/sim/penpal.ts`), danach alle zwei bis drei Wochen, höchstens sechs Mal. Der Anlass richtet sich nach der Lage: verlorene oder gewonnene Stadt, Winter, langer Krieg, ruhige Tage. Eine Antwort kostet etwas Gold und bringt 1 Stabilität, eine kostet nichts, oder das Büro schickt ein Formular. Jeder Brief erzählt, was aus der letzten Antwort wurde, und die Geschenke tauchen im Bild wieder auf. Im Frieden gibt es ein Wiedersehen am Bahnhof mit 1 bis 3 Stabilität. Der nächste Briefwechsel beginnt frühestens nach 150 Tagen.
+**Briefe von der Front:** Nach sechs Tagen Krieg schreibt jemand aus der Feldküche (`src/sim/penpal.ts`), danach alle zwei bis drei Wochen, höchstens sechs Mal. Der Anlass richtet sich nach der Lage: verlorene oder gewonnene Stadt, Winter, langer Krieg, ruhige Tage. Eine Antwort kostet etwas Gold und bringt 1 Stabilität, eine kostet nichts, oder das Büro schickt ein Formular. Jeder Brief erzählt, was aus der letzten Antwort wurde, und die Geschenke tauchen im Bild wieder auf. Im Frieden gibt es ein Wiedersehen am Bahnhof mit 1 bis 3 Stabilität. Der nächste Briefwechsel beginnt frühestens nach 150 Tagen. Die Antworten hängen als offene Päckchen an der Wand.
 
 **Die gestohlene Krone:** Eine Fortsetzungsgeschichte in vier Kapiteln (`src/sim/heist.ts`), beginnt im Frieden und frühestens ab Tag 65. Im Museum, im Schlossgarten und am Bahnhof steckt je eine Spur in einem von acht Verstecken. Vier Versuche, nach jedem zeigt „heiß“, „warm“ oder „kalt“ den Abstand. Zwischen den Kapiteln vergehen acht bis dreizehn Tage. Am Ende stehen zwölf Leute am Bahnsteig, die sich in Mantel, Schuhen und Gepäck unterscheiden, und alle drei Spuren passen nur zum Dieb. Beim ersten Versuch erkannt gibt es 3 Stabilität, beim zweiten 2, sonst kommt die Krone per Post zurück (1).
 
@@ -438,7 +438,7 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Staatsbankett:** Im Frieden kommen etwa alle anderthalb Jahre fünf Staatsgäste zum Essen, und du machst die Sitzordnung am runden Tisch. Vier Wünsche folgen den echten Beziehungen: Zerstrittene wollen getrennt sitzen, Freunde nebeneinander und ein Gast neben dir. Eine Lösung für alle vier gibt es immer. Sie bringt 3 Stabilität und senkt die Bedrohung, sonst schmollen die Übergangenen.
 
-**Der Maulwurf:** Gibt es ein Land, das dir grollt, tauchen dort irgendwann geheime Akten aus deinem Palast auf. Vier Verdächtige stehen zur Gegenüberstellung, drei Zeugen haben etwas gesehen, und für zwei bleibt Zeit. Wer nach Merkmalen fragt, die genau zwei der vier haben, weiß danach sicher, wer es war. Richtig bringt Stabilität und Gold, falsch kostet beides.
+**Der Maulwurf:** Gibt es ein Land, das dir grollt, tauchen dort irgendwann geheime Akten aus deinem Palast auf. Vier Verdächtige stehen zur Gegenüberstellung, drei Zeugen haben etwas gesehen, und für zwei bleibt Zeit. Wer nach Merkmalen fragt, die genau zwei der vier haben, weiß danach sicher, wer es war. Richtig bringt Stabilität und Gold, falsch kostet beides. Was ein Zeuge gesehen hat, zeigt eine Gedankenblase; durchgestrichen heißt, es war nicht dabei (`src/ui/shadowart.ts`).
 
 **Fundstücke:** Alle paar Monate taucht in deinem Land oder vor deiner Küste etwas Ungewöhnliches auf: ein Heißluftballon, eine Schatztruhe, ein Wal, eine riesige Badeente. Wer es auf der Karte antippt, bekommt Gold, Stabilität oder gute Laune und einen Eintrag im Fundbuch (Aufträge, Erfolge). Alle zehn zusammen bringen 40 Tageseinnahmen.
 
