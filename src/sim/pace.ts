@@ -39,6 +39,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'alien': return e.how !== 'home' && e.how !== 'sold';
     case 'broker': return e.how === 'open';
     case 'nextdoor': return e.how === 'start';
+    case 'tide': return e.how === 'start';
     case 'nap': return e.how === 'start';
     case 'phoenix': return e.how === 'start';
     case 'hands': return e.how === 'open';
