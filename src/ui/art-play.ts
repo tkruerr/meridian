@@ -22,6 +22,12 @@ function kid(c: Ctx, x: number, y: number, coat: string, m: 1 | -1): void { box(
 function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (let i = 0; i < 3; i++) shape(c, f, x, y - h + i * h * 0.2, x - h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22, x + h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22); box(c, INK, x - 1.2, y - 3, 2.4, 4); }
 
 const DRAWN: Record<string, (c: Ctx) => void> = {
+  suitcase(c) {
+    box(c, '#5c4a66', 0, 0, W, H); for (let i = 0; i < 7; i++) box(c, 'rgba(255,220,190,.06)', i * 20, 0, 10, H); glow(c, '#ffd890', 66, 16, 60, 0.45); box(c, '#7a5238', 0, 66, W, 26);
+    box(c, '#8a5434', 26, 28, 80, 52, 6); for (const [x, y] of [[26, 28], [98, 28], [26, 72], [98, 72]]) box(c, '#e0b850', x, y, 8, 8, 2.5); box(c, '#3c2c3a', 32, 34, 68, 40, 2);
+    const P: [string, number[][]][] = [['#c4523c', [[0, 0], [1, 0], [0, 1]]], ['#3f7aa6', [[2, 0], [3, 0], [4, 0]]], ['#dba63c', [[1, 1], [2, 1], [1, 2], [0, 2]]], ['#4a8a6a', [[2, 2], [3, 2]]]]; for (const [f, q] of P) { q.forEach(([x, y]) => box(c, f, 33.4 + x * 13.1, 35 + y * 12.8, 12.7, 12.4, 2.4)); q.forEach(([x, y]) => { for (let i = 0; i < 3; i++) line(c, 'rgba(255,246,222,.35)', 0.9, 35.4 + x * 13.1 + i * 4, 37 + y * 12.8, 35.4 + x * 13.1 + i * 4, 45.6 + y * 12.8); }); }
+    c.save(); c.translate(94, 18); c.rotate(0.24); glow(c, '#ffd890', 0, 6, 22, 0.7); box(c, '#8a5a94', -7, -8, 13, 25, 2.4); box(c, '#8a5a94', 5, 5, 12, 12, 2.4); for (let i = 0; i < 5; i++) line(c, 'rgba(255,246,222,.35)', 0.9, -5.5, -5 + i * 5, i > 2 ? 15 : 4.5, -5 + i * 5); oval(c, '#ffe08a', -0.5, -2, 2.2, 2.2); c.restore();
+  },
   marbles(c) {
     const g = c.createLinearGradient(0, 0, 0, 60); g.addColorStop(0, '#1f2a4c'); g.addColorStop(0.55, '#7a4a60'); g.addColorStop(1, '#eeb478'); c.fillStyle = g; c.fillRect(0, 0, W, H); oval(c, '#ffd890', 112, 40, 16, 16); box(c, '#35503c', 0, 62, W, 30); for (const x of [40, 88]) box(c, '#4a3226', x, 74, 4, 14);
     box(c, '#6e4a30', 27, 5, 78, 74, 4); box(c, '#d8b078', 31, 13, 70, 62, 2); for (let i = 0; i < 4; i++) { oval(c, '#f0e4c8', 40 + i * 17.3, 9.5, 3.2, 3.2); }

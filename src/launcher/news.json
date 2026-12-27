@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-kofferpacken",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Kofferpacken: Passt alles hinein?",
+      "en": "Packing the suitcases: does it all fit?"
+    },
+    "text": {
+      "de": "In einer Stunde geht das Flugzeug zum Staatsbesuch. Leg die gefalteten Sachen so in den Koffer, dass kein Fach frei bleibt. Drehen gilt nicht!",
+      "en": "The plane leaves for the state visit in an hour. Place the folded things in the suitcase so that no space is left. No turning allowed!"
+    }
+  },
+  {
     "id": "2026-12-27-murmelbahn",
     "date": "2026-12-27",
     "image": "city",

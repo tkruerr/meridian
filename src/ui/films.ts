@@ -159,6 +159,8 @@ import { ATLAS_ROUNDS, ATLAS_STAB, atlasBegun, atlasClash, atlasMap, atlasOpen }
 import { type AtlasShot, atlasSpot, potHtml, potSpot } from './atlas';
 import { marbleBoard, MARBLES_COLS, MARBLES_N, MARBLES_ROWS, MARBLES_STAB, marblesOpen, marblesSum } from '../sim/marbles';
 import { holeSpot, marbleTime, type MarblesShot } from './marbles';
+import { SUITCASE_ROUNDS, SUITCASE_STAB, suitcaseBegun, suitcaseFits, suitcaseGrid, suitcaseOpen, suitcaseSet } from '../sim/suitcase';
+import { partHtml, partSpot, slotSpot, type SuitcaseShot } from './suitcase';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1983,6 +1985,31 @@ export const marblesFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   }
   const n = x.done; if (!n) return;
   yield { shot: shot('end', { round: MARBLES_N - 1, n }), chap: place, title: t('mrb_e' + n), text: t(`mrb_e${n}_s`, { a: MARBLES_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Kofferpacken ----------
+export const suitcaseFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.suitcase; if (!x || !suitcaseOpen(s)) return;
+  const place = t('cse_place', { date: o.date() }), on = () => s.suitcase === x && suitcaseOpen(s), shot = (what: SuitcaseShot['what'], more: Partial<SuitcaseShot> = {}): Shot => ({ k: 'suitcase', what, seed: x.seed, round: x.round, ...more });
+  if (!suitcaseBegun(s)) {
+    let go = false;
+    yield { shot: shot('scene'), chap: place, title: t('cse_t'), text: t('cse_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('cse_go'), sub: t('cse_go_s', { a: SUITCASE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('cse_no'), go: () => o.run({ t: 'suitcase', part: null, at: 0 }) }] };
+    if (!go || !on()) return;
+  }
+  const meter = (): Beat['meter'] => ({ label: t('cse_neat'), v: Math.max(6, 100 - 9 * x.outs), text: t(x.outs ? 'cse_out' : 'cse_clean', { n: x.outs }) });
+  let held = Math.max(0, x.spots.indexOf(-1)), last = -1, word = '';
+  while (on()) {
+    const round = x.round, m = suitcaseSet(x.seed, round), chap = t('cse_pts', { n: round + 1, m: SUITCASE_ROUNDS }), was = [...x.spots], grid = suitcaseGrid(m, was); let part = -1, at = -1, shut = false;
+    const parts = was.flatMap((v, i): Pick[] => (v >= 0 ? [] : [{ icon: '', svg: partHtml(m, i), cls: i === held ? 'num part third' : 'num part', spot: partSpot(m, i), label: t('cse_part', { n: i + 1 }), go: () => { part = i; } }]));
+    yield { shot: shot('pack', { spots: was, held, last }), chap, grip: true, sound: last >= 0 ? 'select' : undefined, text: word || t('cse_ask' + round), meter: meter(), hint: round || word ? undefined : { face: castHtml('mara'), text: t('cse_tip') }, picks: [...parts, ...grid.map((v, i): Pick => ({ icon: '', bare: true, spot: slotSpot(m, i), label: v < 0 ? t('cse_cell', { x: (i % m.w) + 1, y: Math.floor(i / m.w) + 1 }) : t('cse_take', { n: v + 1 }), go: () => { at = i; } })), { icon: 'Check', cls: 'quiet', label: t('cse_shut'), sub: t('cse_shut_s'), go: () => { shut = true; o.run({ t: 'suitcase', part: -1, at: 0 }); } }] };
+    if (shut) break; if (part >= 0) { held = part; last = -1; word = t('cse_held'); continue; } if (at < 0 || !on()) return; last = -1;
+    if (grid[at] >= 0) { held = grid[at]; o.run({ t: 'suitcase', part: held, at: -1 }); word = t('cse_back'); continue; }
+    if (!suitcaseFits(m, was, held, at)) { word = t('cse_big'); continue; }
+    const spots = was.map((v, i) => (i === held ? at : v)); o.run({ t: 'suitcase', part: held, at }); last = held; held = Math.max(0, spots.indexOf(-1)); word = t(spots.filter((v) => v < 0).length === 1 ? 'cse_near' : 'cse_ok');
+    if (s.suitcase !== x || x.round !== round) { yield { shot: { k: 'suitcase', what: 'pack', seed: x.seed, round, spots, last, shut: true }, chap, grip: true, text: t('cse_up' + round), meter: meter(), sound: 'cheer', ms: 2600 }; last = -1; held = 0; word = ''; }
+  }
+  const n = x.done; if (!n) return;
+  yield { shot: { k: 'suitcase', what: 'end', seed: x.seed, round: 1, n }, chap: place, title: t('cse_e' + n), text: t(`cse_e${n}_s`, { a: SUITCASE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------
