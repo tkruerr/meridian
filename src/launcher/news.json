@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-kuh-im-buero",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Eine Kuh im Ministerium",
+      "en": "A cow in the ministry"
+    },
+    "text": {
+      "de": "Neue Minister suchst du jetzt im Vorstellungsgespräch aus, und alle fünfzehn richten ihr Büro anders ein. Auch die Glücksfälle spielen sich als Szene: Kirschbäume zu verkaufen, Hochwasser beim Nachbarn, eine Fackel, die jemand loswerden will.",
+      "en": "You now pick new ministers in a job interview, and each of the fifteen furnishes the office differently. Lucky chances play out as scenes as well: cherry trees for sale, floods next door, a torch that somebody wants to get rid of."
+    }
+  },
+  {
     "id": "2026-12-27-schere-bereit",
     "date": "2026-12-27",
     "image": "city",
