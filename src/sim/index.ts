@@ -108,6 +108,8 @@ export * from './cargo';
 export * from './cave';
 export * from './fair';
 export * from './junction';
+export * from './tug';
+export * from './parcel';
 export * from './tower';
 export * from './shadow';
 export * from './zodiac';

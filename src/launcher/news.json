@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-tauziehen",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Tauziehen: Hau ruck, genau auf den Schlag!",
+      "en": "Tug of war: heave ho, right on the beat!"
+    },
+    "text": {
+      "de": "Beim Grenzfest liegt ein Seil bereit, und dazwischen wartet eine Pfütze. Zieh im Takt der Trommel, dann werden die anderen nass. Der Sieg zählt für den Nachbarschaftspokal.",
+      "en": "A rope is waiting at the border fair, with a puddle in the middle. Pull in time with the drum and the others get wet. A win counts towards the neighbours' cup."
+    }
+  },
+  {
+    "id": "2026-12-27-luftbruecke",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Hilfe aus der Luft: Wirf im richtigen Augenblick ab",
+      "en": "Help from the air: let go at the right moment"
+    },
+    "text": {
+      "de": "Ein Bergdorf ist eingeschneit. Du sitzt im Flugzeug und wirfst Pakete am Fallschirm ab. Der Wind trägt sie mit, und oben weht er manchmal anders als unten.",
+      "en": "A mountain village is snowed in. You sit in the plane and drop parcels by parachute. The wind carries them along, and sometimes it blows differently above and below."
+    }
+  },
+  {
     "id": "2026-12-27-fluglotse",
     "date": "2026-12-27",
     "image": "city",
