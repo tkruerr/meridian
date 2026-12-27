@@ -43,7 +43,7 @@ export function sagaStart(c: SagaPick): string {
   const ends = SAGA_ENDS.map((e) => `<li class="${got.includes(e) ? 'got' : ''}">${c.icon(got.includes(e) ? 'BookOpen' : 'Lock')}<span><b>${esc(got.includes(e) ? t('sg_e_' + e) : t('sg_endHidden'))}</b><small>${esc(t(`sg_e_${e}_s`))}</small></span></li>`).join('');
   return `<div class="saves sagastart" role="dialog"><button class="shut" data-a="sagaOff" aria-label="${esc(t('close'))}">${c.icon('X')}</button><div class="sagahead">${sceneHtml('deep')}<div><span>${esc(t('sg_menu'))}</span><h2>${esc(t('saga'))}</h2></div></div>
     <p>${esc(t('sg_intro'))}</p><div class="castrow">${(['mara', 'emil', 'otto', 'marshal', 'voss'] as const).map((id) => castHtml(id)).join('')}</div>
-    <h3>${esc(t('sg_pick'))}</h3><div class="lands">${lands}</div><label class="other"><span>${esc(t('sg_other'))}</span><select name="sagaTag"><option value="">…</option>${more}</select></label>
+    <h3>${esc(t('sg_pick'))}</h3><div class="lands">${lands}</div><label class="other"><span>${esc(t('sg_other'))}</span><select name="sagaTag"><option value="">${esc(t('sg_choose'))}</option>${more}</select></label>
     <h3>${esc(t('skillPick'))}</h3><div class="row skills">${skills}</div><p class="hint">${esc(t('skillDesc_' + c.skill))}</p>
     <button class="begin" data-a="sagaGo" aria-pressed="true">${c.icon('Play')}${esc(t('sg_go'))}</button>
     <p class="hint">${esc(t('sg_how'))}</p><h3>${esc(t('sg_ends'))} <small>${got.length}/${SAGA_ENDS.length}</small></h3><ul class="endings">${ends}</ul></div>`;
