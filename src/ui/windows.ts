@@ -423,7 +423,7 @@ function wonders(c: WinCtx): string {
   // Warum sind alle Knöpfe grau? Der Sparstand steht oben, mit der Zeit, die es beim jetzigen Überschuss noch dauert
   const goal = wonderCost(s, p), left = dayNet(s, p), days = left > 0 ? Math.ceil((goal - k.treasury) / left) : 0;
   const save = !k.wonder && k.treasury < goal && WONDERS.some((w) => wonderOwner(s, w.id) < 0)
-    ? `<div class="now pic">${artHtml('goldport')}<b>${esc(t('wonderSave', { v: cost, have: fmt(Math.max(0, k.treasury)) }))}</b>${bar(Math.max(0, k.treasury) / goal)}<span class="hint">${esc(days > 0 ? t(days > 3650 ? 'wonderSaveLong' : 'wonderSaveDays', { n: span(days, true) }) : t('wonderSaveNo'))}</span></div>` : '';
+    ? `<div class="now pic">${artHtml('goldport')}<b>${esc(t('wonderSave', { v: cost, have: fmt(Math.max(0, k.treasury)) }))}</b>${bar(Math.max(0, k.treasury) / goal)}<span class="hint">${esc(days > 0 ? t(days > 3650 ? 'wonderSaveLong' : left <= (s.fillPay ?? 0) ? 'wonderSaveFill' : 'wonderSaveDays', { n: span(days, true) }) : t('wonderSaveNo'))}</span></div>` : '';
   return `${s.bazaar?.lot ? bazaarHtml(c) : ''}${save}${hint(c, t('wonderHint'))}<ul class="rows gallery">${rows}</ul>${s.bazaar?.lot ? '' : bazaarHtml(c)}`;
 }
 

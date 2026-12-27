@@ -1410,7 +1410,7 @@ export const lampFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   let first = true, last: number | undefined;
   while (on()) {
     let at = -1; const round = x.round, left = x.best + LAMP_SPARE - x.turns, fix = x.turns > x.best ? lampFix(x)?.[0] : undefined, mirror = (k: number): string => t('lmp_f', { r: Math.floor(k / LAMP_W) + 1, n: (k % LAMP_W) + 1 });
-    yield { shot: shot({ turn: last }), chap: `${chap}, ${t('lmp_ship', { n: round + 1, m: LAMP_ROUNDS })}`, text: t(last === undefined ? (first ? 'lmp_look' : 'lmp_new' + round) : left < 4 ? 'lmp_late' : 'lmp_next' + (x.turns % 4 || ''), { n: left }), hint: first ? { face: castHtml('otto'), text: t('lmp_tip') } : advice('otto', fix === undefined ? '' : mirror(fix)), picks: x.sea.flatMap((v, k): Pick[] => (v === 1 || v === 2 ? [{ icon: '', bare: true, spot: lampCell(k), label: mirror(k), go: () => { at = k; } }] : [])) };
+    yield { shot: shot({ turn: last }), chap: `${chap}, ${t('lmp_ship', { n: round + 1, m: LAMP_ROUNDS })}`, text: t(last === undefined ? (first ? 'lmp_look' : 'lmp_new' + round) : left < 4 ? oneOf('lmp_late', 3, 3 - left) : oneOf('lmp_next', 8, x.turns), { n: left }), hint: first ? { face: castHtml('otto'), text: t('lmp_tip') } : advice('otto', fix === undefined ? '' : mirror(fix)), picks: x.sea.flatMap((v, k): Pick[] => (v === 1 || v === 2 ? [{ icon: '', bare: true, spot: lampCell(k), label: mirror(k), go: () => { at = k; } }] : [])) };
     if (at < 0 || !on()) return;
     first = false; last = at; const sea = lampTurn(x.sea, [at]), row = x.row; o.run({ t: 'lamp', at }); if (x.round === round) continue;
     const hit = lampRay({ sea, row }).hit; last = undefined;
@@ -3222,7 +3222,7 @@ export const glyphFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
     yield { shot: { k: 'glyph', what: 'wall', r, rev }, chap: part, text: t('gy_ask' + i), hint: first ? { face: castHtml('mara'), text: t('gy_tip') } : undefined, picks: r.picks.map((_, k): Pick => ({ icon: '', bare: true, spot: glyphSpot(k), label: t('gy_pick', { n: k + 1 }), go: () => { pick = k; } })) };
     if (pick < 0 || !on()) return;
     first = false; const good = pick === r.ok; o.run({ t: 'glyph', pick });
-    yield { shot: { k: 'glyph', what: 'wall', r, rev, pick }, chap: part, text: t(good ? 'gy_ok' + i : 'gy_miss'), sound: good ? 'cheer' : 'note1', ms: good ? 3600 : 5200 };
+    yield { shot: { k: 'glyph', what: 'wall', r, rev, pick }, chap: part, text: t(good ? 'gy_ok' + i : oneOf('gy_miss', 3, i)), sound: good ? 'cheer' : 'note1', ms: good ? 3600 : 5200 };
   }
   if (x.picks.length < GLYPH_ROUNDS) return;
   const n = x.picks.filter((v, i) => v === glyphRound(x.seed, i).ok).length;
