@@ -65,6 +65,19 @@
     }
   },
   {
+    "id": "2026-12-27-land-von-nahem",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Dein Land von Nahem",
+      "en": "Your country up close"
+    },
+    "text": {
+      "de": "Das Spiel beginnt jetzt mitten in deinem Land. Eigene Städte und Wahrzeichen siehst du schon von Weitem, und selbst Luxemburg verschwindet nicht mehr unter seinem Namen.",
+      "en": "The game now begins right in the middle of your country. You see your own cities and landmarks from afar, and even Luxembourg no longer disappears beneath its name."
+    }
+  },
+  {
     "id": "2026-12-27-musik",
     "date": "2026-12-27",
     "image": "dawn",
