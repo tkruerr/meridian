@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-riese-gold",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Du bist der Riese",
+      "en": "You are the giant"
+    },
+    "text": {
+      "de": "Verbünden sich die Nachbarn gegen dich, siehst du sie jetzt am runden Tisch tuscheln, streust Gerüchte am offenen Fenster und liest an einer Wippe ab, ob sie sich trauen. Auch das Goldene Zeitalter und der Anteil deines Mitstreiters sind spielbare Szenen. Vorsicht beim Schwindeln: Die Nase wächst.",
+      "en": "When your neighbours unite against you, you now see them whispering at the round table, spread rumours at the open window and read from a seesaw whether they will dare. The golden age and the share of your comrade in arms are playable scenes too. Careful with fibs: the nose grows."
+    }
+  },
+  {
+    "id": "2026-12-27-gipfel-sterne",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Gipfelfahne, Wettschulden und Glückssterne",
+      "en": "Summit flags, silly bets and lucky stars"
+    },
+    "text": {
+      "de": "Steigst du in der Rangliste auf, pflanzt du deine Fahne jetzt selbst auf den Gipfel. Verlorene Wetten löst du vor laufender Kamera ein, zum Beispiel im Brunnen oder beim Ballett, und das andere Land lacht vor dem Fernseher mit. Und deine Glückssterne holst du dir direkt vom Nachthimmel.",
+      "en": "When you climb the ranking, you now plant your flag on the summit yourself. Lost bets are settled in front of the camera, in the fountain or with a ballet, while the other country laughs along on television. And you pick your lucky stars straight from the night sky."
+    }
+  },
+  {
     "id": "2026-12-27-lehnsherr-szene",
     "date": "2026-12-27",
     "image": "city",
@@ -2077,6 +2103,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-drache",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Ein Drachenei! Zieh deinen eigenen Drachen groß",
+      "en": "A dragon egg! Raise your own dragon"
+    },
+    "text": {
+      "de": "Ein Schäfer findet im Heu ein warmes, wackelndes Ei. Brüte es aus und füttere den Kleinen mit Chilis, Fisch oder Kieseln. Je nach Futter wird er ein Feuer-, Wasser- oder Steindrache. Später fliegt er über die Karte: Er erschreckt feindliche Heere, bewacht deine Heimat oder begeistert das Volk. Außerdem liegen Vorschläge für neue Städte jetzt in der Nähe deiner Heimat.",
+      "en": "A shepherd finds a warm, wobbling egg in the hay. Hatch it and feed the little one with chillies, fish or pebbles. The food decides whether it becomes a fire, water or stone dragon. Later it flies across the map: it scares enemy armies, guards your homeland or delights the people. Also, suggestions for new cities are now close to your home."
     }
   },
   {

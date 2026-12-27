@@ -183,6 +183,19 @@ import { BAR_WINS } from '../sim/tricks';
 import { baronNews, traits } from './baron';
 import { FINI_LEARN, finiLesson, finiOpen, finiOrder, finiRound, finiWins } from '../sim/fini';
 import { finiWords } from './fini';
+import { GIANT_ACTS, giantBlock, giantDare, giantHead, giantOpen, giantRatio, giantSoft, LAST_ACTS } from '../sim/giant';
+import { GOLDEN_AT, GOLDEN_BREAK, GOLDEN_COST, GOLDEN_DAYS, GOLDEN_FX, GOLDEN_IDS, goldenBlock, goldenOpen, HEIR_FX } from '../sim/golden';
+import { MATE_LIE_REL, MATE_THANKS, mateDue } from '../sim/mate';
+import { GIANT_ICON, giantSay } from './giant';
+import { GOLDEN_ICON } from './golden';
+import type { EpochPic, EpochShot } from './epoch';
+import type { GiantAct, GoldenId, MateAct } from '../sim/types';
+import { BET_DAYS, DEBT_FUN, ladderActs, ladderBlock, ladderGold, ladderNext, ladderOpen, rankOf } from '../sim/ladder';
+import { luckOpen } from '../sim/luck';
+import { LADDER_ICON, ladderSay } from './ladder';
+import { LUCK_ICON, luckGain } from './luck';
+import type { ClimbPic, ClimbShot } from './climb';
+import type { LadderAct, LuckId } from '../sim/types';
 import { LIEGE_MOVE, liegeActs, liegeBlock, liegeCaught, liegeOpen } from '../sim/liege';
 import { LIEGE_ICON, liegeSub } from './liege';
 import type { OverlordShot } from './overlord';
@@ -2357,6 +2370,53 @@ export const overlordFilm = (o: Studio, _fresh: boolean): Film => reel((function
   const m = LIEGE_MOVE[caught ? 'caught' : a as 'bow' | 'trick' | 'refuse'], fine = was.trust + m.trust <= 0;
   yield { shot: shot('reply', { act: a }), chap: t('ovl_a_' + a), text: t(`ovl_${id}_${a}`, n), sound: a === 'bow' ? 'cheer' : a === 'trick' ? 'move' : 'jet' };
   yield { shot: shot('scales', { act: a, caught, trust: [was.trust, fine ? 0 : l.trust], nerve: [was.nerve, l.nerve] }), chap: n.c, title: t(caught ? 'ovl_caught' : 'ovl_r_' + a), text: `${t('ev_lh_' + (caught ? 'caught' : a), n)} ${fine ? t('ev_lh_fine', { ...n, v: o.fmt(gold - me.treasury) }) : t('lh_row_s', { a: Math.round(l.trust), b: Math.round(l.nerve) }) + '.'}`, sound: caught || fine ? 'boo' : 'triumph' };
+})(), true);
+
+// ---------- Rangliste und Glückssterne ----------
+export const ladderFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), l = s.ladder; if (!l || !ladderOpen(s)) return; const k = l.card!, acts = ladderActs(s), next = ladderNext(s), foe = l.bet?.foe ?? l.near ?? s.player, me = rankOf(s, s.player), r = rankOf(s, foe), n = { n: l.best, m: next ?? 1, c: o.name(foe), d: BET_DAYS, me, r, date: o.date() }, chap = t('chk_place', { date: o.date() }), clumsy = foe % DEBT_FUN;
+  const pic = (a: LadderAct): ClimbPic => (a === 'silly' ? `silly${clumsy}` : a), shot = (what: ClimbShot['what'], p: ClimbPic, on = foe, more: Partial<ClimbShot> = {}): Beat['shot'] => ({ k: 'climb', what, pic: p, own: land(s, s.player), foe: land(s, on), n: k === 'top' ? l.best : me, m: rankOf(s, on), ...more }); let act: LadderAct | null = null;
+  yield { shot: shot('one', k), chap, title: k === 'top' ? t(l.best === 1 ? 'lad_top1' : 'lad_top', n) : t('lad_' + k + '_h', n), text: t(k === 'top' ? `lad_top_t${l.best % 4}` : k === 'ask' && r > me ? 'lad_ask_first' : `lad_${k}_t`, n), sound: k === 'top' ? 'triumph' : k === 'ask' ? 'curtain' : 'boo' };
+  yield { shot: shot('cards', k, foe, { pics: acts.map(pic) }), chap, grip: true, hold: true, text: t('clm_ask_' + k, n), sound: 'select', picks: acts.map((a, i): Pick => { const x = ladderSay(s, o.fmt, o.name, a); return { icon: LADDER_ICON[a], cls: acts.length === 3 ? 'third' : undefined, off: !!ladderBlock(s, a), label: x.title, sub: x.sub, spot: scentSpot(i, acts.length), go: () => { act = a; } }; }) };
+  if (!act || s.ladder !== l || l.card !== k) return; const a: LadderAct = act, on = a === 'far' ? l.far! : foe, v = o.fmt(ladderGold(s, a)), w = { ...n, c: o.name(on), v }, reply = shot('one', pic(a), on), tv = shot('tv', pic(a), on); o.run({ t: 'ladder', act: a });
+  yield { shot: reply, chap: t('clm_a_' + a), text: `${t(a === 'silly' ? 'clm_silly_' + clumsy : 'clm_' + a, w)} ${a === 'silly' ? '' : t('ev_lad_' + (a === 'near' || a === 'far' ? 'bet' : a), w)}`.trim(), sound: a === 'feast' || a === 'silly' ? 'cheer' : a === 'dodge' ? 'boo' : a === 'no' ? 'move' : 'peace' };
+  if (a === 'silly') yield { shot: tv, chap: w.c, text: t('ev_lad_silly', w), sound: 'triumph' };
+})(), true);
+export const luckFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.luck, ids = x?.pick; if (!x || !ids || !luckOpen(s)) return; const chap = t('clm_night', { date: o.date() }), shot = (what: ClimbShot['what'], p: ClimbPic, more: Partial<ClimbShot> = {}): Beat['shot'] => ({ k: 'climb', what, pic: p, own: land(s, s.player), foe: land(s, s.player), n: x.n, m: 0, night: true, ...more }); let id: LuckId | null = null;
+  yield { shot: shot('one', 'stars'), chap, title: t('lk'), text: t('clm_stars', { n: x.n }), sound: 'triumph' };
+  yield { shot: shot('cards', 'stars', { pics: ids }), chap, grip: true, hold: true, text: t('clm_wish'), sound: 'select', picks: ids.map((i, q): Pick => ({ icon: LUCK_ICON[i], cls: 'third', label: t('lk_' + i), sub: luckGain(s, o.fmt, i), spot: scentSpot(q, ids.length), go: () => { id = i; } })) };
+  if (!id || s.luck !== x || !x.pick) return; const got: LuckId = id, gain = luckGain(s, o.fmt, got); o.run({ t: 'luck', id: got });
+  yield { shot: shot('one', got), chap, title: t('lk_' + got), text: `${t('clm_l_' + got)} ${gain}.`, sound: 'cheer' };
+})(), true);
+
+// ---------- Bund der Nachbarn, Goldenes Zeitalter, Mitstreiter ----------
+const epoch = (o: Studio, foes: readonly number[], what: EpochShot['what'], pic: EpochPic, more: Partial<EpochShot> = {}): Beat['shot'] => { const s = o.s(); return { k: 'epoch', what, pic, own: land(s, s.player), foes: foes.map((c) => land(s, c)), ...more }; };
+export const giantFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), g = s.giant; if (!g || !giantOpen(s)) return; const last = !!g.last, round = g.round, acts = last ? LAST_ACTS : GIANT_ACTS, foes = [...g.foes], n = { n: foes.length, date: o.date() }, chap = t('epo_border', n), soft = giantSoft(s), head = giantHead(s), force = (): number => giantRatio(s) / giantDare(s), was = force(); let act: GiantAct | null = null;
+  yield { shot: epoch(o, foes, 'one', last ? 'ultimatum' : round === 1 ? 'league' : 'drill'), chap, title: t(last ? 'gi_last' : 'gi', n), text: last ? t('epo_last') : t(round === 1 ? 'gi_t' : 'gi_t2'), sound: 'alarm' };
+  yield { shot: epoch(o, foes, 'cards', 'league', { pics: acts }), chap, grip: true, hold: true, text: t(last ? 'epo_ask_last' : 'epo_ask_giant', { v: Math.round(was * 100) }), sound: 'select', picks: acts.map((a, i): Pick => { const x = giantSay(s, o.fmt, o.name, a); return { icon: GIANT_ICON[a], off: !!giantBlock(s, a), label: x.title, sub: x.sub, spot: scentSpot(i, acts.length), go: () => { act = a; } }; }) };
+  if (!act || s.giant !== g || !g.ask || !!g.last !== last || g.round !== round) return; const a: GiantAct = act, on = a === 'woo' ? soft : head, x = { ...n, c: o.name(on) }, first = [on, ...foes.filter((c) => c !== on)], shown = epoch(o, a === 'woo' || a === 'rumor' ? first : foes, 'one', a); o.run({ t: 'giant', act: a });
+  yield { shot: shown, chap: t('epo_a_' + a), text: t('epo_' + a, x), sound: a === 'stand' ? 'war' : a === 'awe' ? 'jet' : a === 'woo' ? 'peace' : 'move' };
+  if (last) return; const left = s.giant?.foes ?? [], gone = !left.includes(on);
+  if (a === 'rumor') yield { shot: epoch(o, first, 'one', gone ? 'quarrel' : 'caught'), chap: x.c, title: t(gone ? 'epo_left' : 'epo_caught'), text: t(gone ? 'ev_gi_left' : 'ev_gi_caught', x), sound: gone ? 'cheer' : 'boo' };
+  if (!s.giant) { yield { shot: epoch(o, foes, 'one', 'broke'), chap, title: t('epo_broke'), text: t('ev_gi_broke'), sound: 'triumph' }; return; }
+  const now = force(); yield { shot: epoch(o, left, 'swing', 'league', { ratio: [was, now] }), chap, title: t(now >= 1 ? 'epo_dare' : 'epo_calm'), text: t(now >= 1 ? 'epo_dare_t' : 'epo_calm_t', { v: Math.round(now * 100) }), sound: now >= 1 ? 'alarm' : 'notify' };
+})(), true);
+export const goldenFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(); if (!goldenOpen(s)) return; const chap = t('chk_place', { date: o.date() }), rules = t('gz_rules', { n: Math.round(GOLDEN_DAYS / 30), v: GOLDEN_COST, b: GOLDEN_BREAK }); let id: GoldenId | null = null;
+  yield { shot: epoch(o, [], 'one', 'gold'), chap, title: t('gz'), text: t('gz_ask', { v: GOLDEN_AT }), sound: 'triumph' };
+  yield { shot: epoch(o, [], 'cards', 'gold', { pics: GOLDEN_IDS, warm: true }), chap, grip: true, hold: true, text: t('epo_ask_gold', { v: GOLDEN_COST, b: GOLDEN_BREAK }), sound: 'select', picks: GOLDEN_IDS.map((i, q): Pick => { const no = goldenBlock(s, i); return { icon: GOLDEN_ICON[i], off: !!no, label: t('gz_' + i), sub: no === 'had' ? t('gz_had') : `${fxText(GOLDEN_FX[i])}. ${t('gz_heir', { fx: fxText(HEIR_FX[i]) })}`, spot: scentSpot(q, GOLDEN_IDS.length), go: () => { id = i; } }; }) };
+  if (!id || !goldenOpen(s) || goldenBlock(s, id)) return; const got: GoldenId = id; o.run({ t: 'golden', id: got });
+  yield { shot: epoch(o, [], 'one', got), chap, title: t('gz_' + got), text: t('epo_g_' + got), sound: 'cheer' };
+  yield { shot: epoch(o, [], 'one', 'gold'), chap, text: rules, sound: 'notify' };
+})(), true);
+export const mateFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), m = s.mate, due = m?.due; if (!m || !due || !mateDue(s)) return; const foe = [m.c], n = { c: o.name(m.c), h: o.name(m.c), foe: o.name(m.foe), v: o.fmt(due.gold), d: '' }, chap = t('chk_place', { date: o.date() }), poor = s.countries[s.player].treasury < due.gold; let act: MateAct | null = null;
+  yield { shot: epoch(o, foe, 'one', 'due'), chap, title: t('mt_due'), text: t('epo_due', n), sound: 'curtain' };
+  yield { shot: epoch(o, foe, 'cards', 'due', { pics: ['pay', 'lie'] }), chap, grip: true, hold: true, text: t('epo_ask_mate', n), sound: 'select', picks: (['pay', 'lie'] as const).map((a, i): Pick => ({ icon: a === 'pay' ? 'Coins' : 'X', off: a === 'pay' && poor, label: t('mt_' + a, n), sub: a === 'pay' ? (poor ? t('pe_no_gold', n) : t('mt_pay_s', { r: signed(MATE_THANKS) })) : t('mt_lie_s', { r: signed(MATE_LIE_REL) }), spot: scentSpot(i, 2), go: () => { act = a; } })) };
+  if (!act || s.mate !== m || !m.due) return; const a: MateAct = act, shown = epoch(o, foe, 'one', a); o.run({ t: 'mate', act: a });
+  yield { shot: shown, chap: n.c, title: t('epo_a_' + a), text: t('epo_' + a, n), sound: a === 'pay' ? 'triumph' : 'boo' };
 })(), true);
 
 // ---------- Weltspiele: die Wettkämpfe selbst spielen ----------

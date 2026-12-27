@@ -10,7 +10,7 @@ import { FAUNA_ZOOM, faunaLayer, type FaunaKind } from './fauna';
 import { FLORA_ZOOM, floraLayer } from './flora';
 import { Application, Container, Graphics, RenderTexture, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { alienHere, brokerLand, NONE, alliesOf, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind, atWar } from '../sim';
+import { alienHere, brokerLand, dragonHere, NONE, alliesOf, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind, atWar } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { brandHtml } from '../ui/brand';
@@ -149,6 +149,20 @@ function drawWaldi(g: Graphics, x: number, y: number, u: number): void {
 const DIGITS: readonly (readonly [number, number][])[] = [[[-1.6, -2.4], [0.4, -4], [0.4, 4]], [[-2, -2.6], [-0.8, -4], [1, -4], [2, -2.6], [1.8, -1], [-2, 4], [2.2, 4]], [[-2, -4], [2, -4], [-0.2, -0.8], [1.6, -0.2], [2.1, 1.8], [0.8, 3.8], [-2, 3.4]], [[1.2, 4], [1.2, -4], [-2.4, 1.8], [2.6, 1.8]]];
 /** Mögliche Verstecke der Diebin: auf jeder Stadt ein Schild mit derselben Nummer wie auf der Karte zur Spur */
 const drawHides = (g: Graphics, s: GameState, u: number): void => drawPins(g, s, u, s.thief!.opts!.map((i) => s.cities![i].cell));
+/** Der eigene Drache: sitzt neben der Hauptstadt, fliegt bei einem Angriff zum Ziel und zurück, zieht beim Volksfest Kreise */
+function drawDragon(g: Graphics, s: GameState, u: number): void {
+  const d = s.dragon!, W = s.W, at = (c: number): [number, number] => [((c % W) + 0.5) * CELL, (Math.floor(c / W) + 0.5) * CELL], [cx, cy] = at(s.countries[s.player].capital), j = d.job, m = u * (d.kind ? 1.65 : 1.15);
+  let x = cx + 34 * u, y = cy + 6 * u, f = 1; const fly = !!j;
+  if (j?.act === 'raid') { let [tx, ty] = at(j.cell); if (tx - cx > (W * CELL) / 2) tx -= W * CELL; else if (cx - tx > (W * CELL) / 2) tx += W * CELL; const k = Math.min(1, (s.day - j.from + 1) / Math.max(1, j.until - j.from)); f = tx < cx ? -1 : 1; x = cx + (tx - cx) * k; y = cy + (ty - cy) * k - 26 * u; }
+  else if (j?.act === 'show') { const a = (s.day - j.from) * 1.26; x = cx + Math.cos(a) * 38 * u; y = cy + Math.sin(a) * 20 * u - 14 * u; f = Math.sin(a) > 0 ? -1 : 1; }
+  else if (j) { g.circle(cx, cy, 30 * u).stroke({ color: GOLD, width: 2.4 * u, alpha: 0.85 }); x += 8 * u; y -= 8 * u; }
+  const col = d.kind === 'fire' ? 0xe0523a : d.kind === 'water' ? 0x3f9ad6 : d.kind === 'stone' ? 0x8b8299 : 0x6cc07a, wing = d.kind === 'fire' ? 0xff9b4a : d.kind === 'water' ? 0x7fd6e6 : d.kind === 'stone' ? 0xb9a7cf : 0xa5dca0, p = (a: number, b: number): [number, number] => [x + f * a * m, y + b * m], ink = { color: INK, width: 1.3 * m, join: 'round' as const };
+  if (fly) g.ellipse(x, y + 17 * m, 10 * m, 2.6 * m).fill({ color: INK, alpha: 0.25 });
+  g.poly([...p(-6, 2), ...p(-17, 5), ...p(-15, -1), ...p(-4, -3)]).fill(col).stroke(ink);
+  g.poly([...p(-1, -2), ...p(-6, fly ? -17 : -12), ...p(-15, fly ? -14 : -13), ...p(-12, -8), ...p(-13, -4), ...p(-7, -3)]).fill(wing).stroke(ink);
+  g.ellipse(x, y, 8 * m, 6 * m).fill(col).stroke(ink); const [hx, hy] = p(9, -7); g.circle(hx, hy, 5.6 * m).fill(col).stroke(ink); const [sx, sy] = p(13.4, -5.4); g.ellipse(sx, sy, 3.6 * m, 2.8 * m).fill(col).stroke(ink); const [ex, ey] = p(9.6, -8.6); g.circle(ex, ey, 2 * m).fill(IVORY).circle(ex + 0.5 * f * m, ey, 1.1 * m).fill(INK);
+  if (fly && j!.act === 'raid') g.poly([...p(17, -5.6), ...p(29, -10), ...p(26, -5), ...p(32, -2), ...p(24, -1)]).fill(d.kind === 'water' ? 0x7fd6f6 : d.kind === 'stone' ? 0xb9b1c4 : 0xffb03a);
+}
 /** Blips Raumschiff an der Absturzstelle */
 function drawUfo(g: Graphics, s: GameState, u: number): void {
   const c = s.alien!.cell!, x = ((c % s.W) + 0.5) * CELL, y = (Math.floor(c / s.W) + 0.5) * CELL;
@@ -960,8 +974,8 @@ export class MapView {
     const skyline = show && scale >= SKYLINE_ZOOM && !this.low;
     const vb = skyline ? this.viewport.getVisibleBounds() : null, pad = vb ? Math.max(vb.width, vb.height) * 0.3 : 0, pan = this.steady(pad) * 0.6;
     const seen = vb ? (cell: number) => { const x = ((cell % W) + 0.5) * CELL, y = (Math.floor(cell / W) + 0.5) * CELL; return x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad; } : undefined;
-    const ufo = s.cities && alienHere(s) ? `u${s.alien!.cell}` : '', plots = s.cities && (s.broker?.card === 'list' || s.broker?.card === 'deal') ? `${s.broker.card}${s.broker.list?.join()}.${s.broker.pick ?? ''}.${s.ownerVersion}` : '', trip = s.voyage?.path && s.cities ? `${s.voyage.path.join('.')}.${s.voyage.to ?? ''}.${voyagePart(s, s.voyage)}.${s.voyage.card ?? ''}` : '', hunt = s.thief?.path && s.cities ? `${s.thief.path.join('.')}.${s.thief.to ?? ''}.${voyagePart(s, s.thief)}.${s.thief.card ?? ''}.${s.thief.opts?.join()}` : '';
-    const key = show || dep || trip || hunt || plots || ufo || s.road || s.beach || s.polar ? `${ufo}|${plots}|${trip}|${hunt}|${s.polar ? `${s.polar.phase}${s.polar.pick ?? ''}${s.polar.at}.${s.polar.foeAt}` : ''}|${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${this.zoom}|${mapUi}|${this.townMark(s, vb ? `${Math.round(vb.x / pan)}.${Math.round(vb.y / pan)}` : '', seen)}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${this.mode}|${s.player}|${skyline ? this.hurtKey(s) : ''}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
+    const drk = s.cities && dragonHere(s) ? `d${s.dragon!.kind ?? 0}${s.dragon!.job ? s.dragon!.job.act + (s.dragon!.job.act === 'guard' ? 0 : s.day) : ''}${s.countries[s.player].capital}` : '', ufo = s.cities && alienHere(s) ? `u${s.alien!.cell}` : '', plots = s.cities && (s.broker?.card === 'list' || s.broker?.card === 'deal') ? `${s.broker.card}${s.broker.list?.join()}.${s.broker.pick ?? ''}.${s.ownerVersion}` : '', trip = s.voyage?.path && s.cities ? `${s.voyage.path.join('.')}.${s.voyage.to ?? ''}.${voyagePart(s, s.voyage)}.${s.voyage.card ?? ''}` : '', hunt = s.thief?.path && s.cities ? `${s.thief.path.join('.')}.${s.thief.to ?? ''}.${voyagePart(s, s.thief)}.${s.thief.card ?? ''}.${s.thief.opts?.join()}` : '';
+    const key = show || dep || trip || hunt || plots || ufo || drk || s.road || s.beach || s.polar ? `${drk}|${ufo}|${plots}|${trip}|${hunt}|${s.polar ? `${s.polar.phase}${s.polar.pick ?? ''}${s.polar.at}.${s.polar.foeAt}` : ''}|${s.beach ? `${s.beach.spots.map((x) => x.cell).join('.')}.${s.beach.at}.${s.beach.feint}.${s.beach.ids ? 1 : 0}` : ''}|${s.road ? `${s.road.path.join('.')}.${s.road.built}.${roadOpen(s)}` : ''}|${this.zoom}|${mapUi}|${this.townMark(s, vb ? `${Math.round(vb.x / pan)}.${Math.round(vb.y / pan)}` : '', seen)}|${s.founded ?? 0}|${s.bases?.length ?? 0}|${s.walls?.map((w) => w.cells.length + '.' + w.works.length).join() ?? ''}|${this.mode}|${s.player}|${skyline ? this.hurtKey(s) : ''}${vb ? `|${Math.round(vb.x / pan)}|${Math.round(vb.y / pan)}` : ''}` : '';
     if (key !== this.cityKey && this.slot(this.cityAt, 400, !key || this.cityKey.length < 2)) {
       this.cityKey = key; this.cityAt = performance.now();
       const g = this.cityG, u = mapUi / scale;
@@ -1010,6 +1024,7 @@ export class MapView {
       if (trip) drawVoyage(g, s, u, s.voyage!);
       if (plots) drawPlots(g, s, u);
       if (ufo) drawUfo(g, s, u);
+      if (drk) drawDragon(g, s, u);
       if (hunt) { if (s.thief!.card === 'trail') drawHides(g, s, u); drawVoyage(g, s, u, s.thief!, true); }
       if (s.beach) drawBeaches(g, s, u);
       if (show || dep) for (const w of s.walls ?? []) if (vb && skyline) drawWorks(g, s, w, CELL, (x, y) => x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad); else drawWall(g, s, w, u);

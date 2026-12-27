@@ -285,6 +285,10 @@ export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
 /** Zeitmaschine (clock.ts): Einträge im Notizbuch und Mitbringsel der Zeitreise */
 export interface ClockNote { day: number; k: 'war' | 'peace' | 'vassal' | 'fall' | 'city' | 'world'; a: number; b: number; city?: number; id?: WorldEventKind; cont?: Continent; me?: boolean; ok?: boolean }
 export type ClockGift = 'dino' | 'twin' | 'sock' | 'paper' | 'nap';
+/** Ein eigener Drache (dragon.ts) */
+export type DragonKind = 'fire' | 'water' | 'stone';
+export type DragonJob = 'raid' | 'guard' | 'show';
+export type DragonAct = 'hatch' | 'museum' | 'ok' | 'snack' | DragonKind | DragonJob;
 /** Räume im Palast (house.ts) */
 export type RoomId = 'kitchen' | 'hall' | 'books' | 'music' | 'bed' | 'vault' | 'pool' | 'stars' | 'arms' | 'gym' | 'play' | 'green' | 'work' | 'maps' | 'mail' | 'zoo';
 /** Besucher aus dem All (alien.ts) */
@@ -636,6 +640,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'star'; n: number; need: number }
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
+  | { type: 'dragon'; how: 'egg' | 'hatch' | 'grown' | 'sold' | 'go' | 'hit' | 'miss' | 'show' | 'guard'; c: number; n?: number; act?: DragonJob }
   | { type: 'house'; how: 'open' | 'plans' | 'room' | 'full' | 'dream'; id?: RoomId; mood?: number }
   | { type: 'alien'; how: 'crash' | 'seen' | 'home' | 'sold' | 'back'; c: number }
   | { type: 'broker'; how: 'open' | 'sold' | 'lost'; c: number; n: number }
@@ -1022,6 +1027,8 @@ export interface GameState {
   /** Eingeweiht (cabal.ts): Länder ids schlagen am Tag until gegen foe los; ask wartet auf den Spieler. */
   cabal?: { foe: number; ids: number[]; until: number; ask?: true; join?: true; warned?: true };
   cabalNext?: number;
+  /** Drache (dragon.ts): egg wird bebrütet, n Mahlzeiten bisher, food je Sorte, want worauf er Appetit hat, love 0…10, kind und pow erst ausgewachsen, rest ruht bis, job laufender Auftrag, hits getroffene Soldaten. */
+  dragon?: { next: number; card?: 'egg' | 'feed' | 'grown'; until?: number; egg?: boolean; sold?: boolean; n?: number; food?: [number, number, number]; last?: number; want?: number; liked?: boolean; love?: number; kind?: DragonKind; pow?: number; rest?: number; snack?: number; job?: { act: DragonJob; from: number; until: number; cell: number; army?: number; foe?: number }; jobs?: number; hits?: number };
   /** Palast (house.ts): rooms zwölf Plätze, oben links zuerst; plans zur Wahl, moves Umzüge, dream Traumhaus erreicht. */
   house?: { n: number; next: number; open?: boolean; rooms: (RoomId | null)[]; plans: RoomId[]; moves: number; last?: number; dream?: boolean };
   /** Besucher aus dem All (alien.ts): night Nächte bisher, fix Teile, love Freundschaft, hush Heimlichkeit 0…100, had gesehene Nächte, open alle wissen Bescheid, who wer ihn haben will, pal kommt in Not zurück. */

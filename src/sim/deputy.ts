@@ -39,6 +39,7 @@ import { thiefAdvice, thiefOpen } from './thief';
 import { gazetteAdvice, gazetteOpen } from './gazette';
 import { trickAdvice } from './tricks';
 import { baronAdvice, baronOpen } from './baron';
+import { dragonAdvice, dragonOpen } from './dragon';
 import { houseAdvice, houseCost, houseOpen } from './house';
 import { alienAdvice, alienOpen } from './alien';
 import { brokerAdvice, brokerOpen } from './broker';
@@ -103,6 +104,7 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     // Fini: ihre größte Stärke weiter fördern
     if (finiOpen(s)) { const act = finiAdvice(s); yield ['fini', [[s.fini!.card === 'job' ? 'job' : s.fini!.card!, { t: 'fini', act }]]]; }
     if (houseOpen(s) && s.house!.plans.length && s.countries[s.player].treasury > houseCost(s) * 3) { const x = houseAdvice(s); if (x) yield ['house', [['build', { t: 'house', act: 'build', ...x }]]]; }
+    if (dragonOpen(s)) { const act = dragonAdvice(s); yield ['dragon', [[act, { t: 'dragon', act }]]]; }
     if (alienOpen(s)) { const act = alienAdvice(s); yield ['alien', [[act, { t: 'alien', act }]]]; }
     if (brokerOpen(s)) { const [act, at] = brokerAdvice(s); yield ['broker', [[act, { t: 'broker', act, at }]]]; }
     // Zeitmaschine: bauen lassen, springen bleibt dem Spieler

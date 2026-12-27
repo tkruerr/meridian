@@ -1,20 +1,21 @@
 // Glückssterne: Karte mit drei Vorteilen zur Wahl und die Sternenreihe bei den Abenteuern.
 
-import { LUCK_DAYS, LUCK_FX, LUCK_REL, LUCK_TRUST, luckGold, luckMen, luckNeed, luckNow, type LuckId } from '../sim';
+import { LUCK_DAYS, LUCK_FX, LUCK_REL, LUCK_TRUST, luckGold, luckMen, luckNeed, luckNow, type GameState, type LuckId } from '../sim';
 import { topicHtml } from './art';
+import { LUCK_FILM } from './climb';
 import { t } from './i18n';
 import { fxText, signed, type WinCtx } from './windows';
 
-const ICON: Record<LuckId, string> = { purse: 'Coins', men: 'Users', trust: 'Heart', peers: 'HeartHandshake', mind: 'FlaskConical', build: 'Factory', sword: 'Swords', wall: 'Shield' };
+export const LUCK_ICON: Record<LuckId, string> = { purse: 'Coins', men: 'Users', trust: 'Heart', peers: 'HeartHandshake', mind: 'FlaskConical', build: 'Factory', sword: 'Swords', wall: 'Shield' };
 const row = (n: number, need: number): string => `<span class="luck" role="img" aria-label="${n} / ${need}">${'★'.repeat(n)}<i>${'☆'.repeat(Math.max(0, need - n))}</i></span>`;
-function gain(c: WinCtx, id: LuckId): string {
+export function luckGain(s: GameState, fmt: (v: number) => string, id: LuckId): string {
   const fx = LUCK_FX[id];
-  return fx ? t('lk_year', { fx: fxText(fx), d: LUCK_DAYS }) : t(`lk_${id}_s`, { v: id === 'men' ? c.fmt(luckMen(c.s)) : c.fmt(luckGold(c.s)), r: signed(id === 'peers' ? LUCK_REL : LUCK_TRUST) });
+  return fx ? t('lk_year', { fx: fxText(fx), d: LUCK_DAYS }) : t(`lk_${id}_s`, { v: id === 'men' ? fmt(luckMen(s)) : fmt(luckGold(s)), r: signed(id === 'peers' ? LUCK_REL : LUCK_TRUST) });
 }
 export function luckCard(c: WinCtx): string {
   const { s, esc } = c, x = s.luck!;
-  const btn = (id: LuckId) => `<button data-cmd="${esc(JSON.stringify({ t: 'luck', id }))}">${c.icon(ICON[id])}<span>${esc(t('lk_' + id))}<small>${esc(gain(c, id))}</small></span></button>`;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('luck')}<b>${esc(t('lk'))}</b>${row(x.n, luckNeed(s))}<p>${esc(t('lk_t'))}</p><div class="aims">${x.pick!.map(btn).join('')}</div></div>`;
+  const btn = (id: LuckId) => `<button data-cmd="${esc(JSON.stringify({ t: 'luck', id }))}">${c.icon(LUCK_ICON[id])}<span>${esc(t('lk_' + id))}<small>${esc(luckGain(s, c.fmt, id))}</small></span></button>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('luck')}<b>${esc(t('lk'))}</b>${row(x.n, luckNeed(s))}<p>${esc(t('lk_t'))}</p><div class="aims"><button data-a="film" data-v="${LUCK_FILM}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('clm_go_luck'))}</small></span></button>${x.pick!.map(btn).join('')}</div></div>`;
 }
 /** Stand der Reihe und was gerade wirkt */
 export function luckHtml(c: WinCtx): string {
