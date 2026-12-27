@@ -21,7 +21,7 @@ export function ambitionHtml(c: WinCtx): string {
   const out: string[] = [];
   if (a) {
     const { have, goal } = ambitionProgress(s);
-    out.push(`<h3>${esc(t('ambition'))}</h3><ul class="rows"><li>${planHtml('an_' + a.id)}<span class="grow"><b>${esc(t('an_' + a.id))}</b><small>${esc(goalText(c, a.id, a.goal, a.arg ?? -1))} · ${esc(c.fmt(have))} / ${esc(c.fmt(goal))} · ${esc(t('until', { date: c.fdate(a.until) }))}</small>${bar(have / Math.max(1e-9, goal))}<small class="good">${esc(t('amPerk', { fx: fxText(PERKS[a.id]) }))}</small>${strideHtml(c, strideFor(s, a.id))}</span></li></ul>`);
+    out.push(`<h3>${esc(t('ambition'))}</h3><ul class="rows"><li>${planHtml('an_' + a.id)}<span class="grow"><b>${esc(t('an_' + a.id))}</b><small>${esc(goalText(c, a.id, a.goal, a.arg ?? -1))}, ${esc(c.fmt(have))} / ${esc(c.fmt(goal))}, ${esc(t('until', { date: c.fdate(a.until) }))}</small>${bar(have / Math.max(1e-9, goal))}<small class="good">${esc(t('amPerk', { fx: fxText(PERKS[a.id]) }))}</small>${strideHtml(c, strideFor(s, a.id))}</span></li></ul>`);
   } else if (s.ambitionOffer?.length) {
     const tip = ambitionCounsel(s);
     const rows = s.ambitionOffer.map((id) => {

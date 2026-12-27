@@ -18,7 +18,7 @@ export function finiWords(c: Words) {
   const i = k === 'lesson' ? finiLesson(s) : k === 'quest' ? finiRound(s) : 0;
   const btns: { act: FiniJob | 'yes' | 'no'; icon: string; title: string; sub: string; off?: boolean }[] = k === 'meet' ? [{ act: 'yes', icon: 'HeartHandshake', title: t('fni_yes'), sub: t('fni_yes_s') }, { act: 'no', icon: 'Hourglass', title: t('fni_no'), sub: t('fni_no_s') }]
     : k === 'lesson' ? finiOrder(s).map((x) => ({ act: x, icon: ICON[x], title: t(`fni_l${i}_${x}`), sub: learn(x) }))
-    : k === 'quest' ? finiOrder(s).map((x) => ({ act: x, icon: ICON[x], title: t(`fni_q${i}_${x}`), sub: `${t('fni_odds', { v: pc(finiOdds(s, x)) })} · ${prize(x)}` }))
+    : k === 'quest' ? finiOrder(s).map((x) => ({ act: x, icon: ICON[x], title: t(`fni_q${i}_${x}`), sub: `${t('fni_odds', { v: pc(finiOdds(s, x)) })}, ${prize(x)}` }))
     : FINI_JOBS.map((x) => ({ act: x, icon: ICON[x], title: t('fni_job_' + x), sub: finiFit(s, x) ? `${t('fni_ever')} ${fxText(finiJobFx(s, x))}` : t('fni_need', n), off: !finiFit(s, x) }));
   const head = k === 'lesson' ? t(`fni_l${i}_h`) : t(`fni_${k}_h`), text = k === 'lesson' ? t(`fni_l${i}`) : k === 'quest' ? t('fni_q' + i) : t(`fni_${k}_t`);
   return { n, i, btns, head, text, prize };

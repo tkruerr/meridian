@@ -15,7 +15,7 @@ function effects(c: WinCtx, a: Answer): string {
   if (a.rel) out.push(`${signed(a.rel)} ${t('awRel')}`);
   if (a.threat) out.push(`${signed(a.threat)} ${t('awThreat')}`);
   if (gold) out.push(t(gold > 0 ? 'awCost' : 'awGain', { v: c.fmt(Math.abs(gold)) }));
-  return out.join(' · ');
+  return out.join(', ');
 }
 export function answerCard(c: WinCtx): string {
   const { s, esc } = c, w = s.worldEvent!;

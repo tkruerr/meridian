@@ -12,7 +12,7 @@ export const ALIEN_ICON: Record<AlienAct, string> = { hello: 'Heart', army: 'Shi
 export const alienActs = (s: GameState): readonly AlienAct[] => { const a = s.alien!; return a.card === 'crash' ? ['hello', 'army'] : a.card === 'night' ? (a.open ? ['fix', 'pal'] : ['fix', 'pal', 'hide']) : a.card === 'seen' ? (a.open ? ['keep', 'give'] : ['keep', 'show', 'give']) : a.card === 'bye' ? UFO_GIFT_IDS : ['ok']; };
 /** Überschrift und Wirkung einer Antwort */
 export function alienSay(s: GameState, fmt: (v: number) => string, name: (c: number) => string, act: AlienAct): { title: string; sub: string; off?: boolean } {
-  const a = s.alien!, hush = (v: number): string => (a.open ? '' : ' · ' + t('ufo_hush_d', { n: (v > 0 ? '+' : '−') + Math.abs(v) }));
+  const a = s.alien!, hush = (v: number): string => (a.open ? '' : ', ' + t('ufo_hush_d', { n: (v > 0 ? '+' : '−') + Math.abs(v) }));
   if (act === 'fix' || act === 'pal' || act === 'hide') {
     const n = alienNight(s), g = alienPartGold(s), off = act === 'fix' && s.countries[s.player].treasury < g;
     if (act === 'fix') return { title: t('ufo_fix'), sub: off ? t('ufo_poor', { v: fmt(g) }) : t('ufo_fix_s', { n: n.fix[0], v: fmt(g) }) + hush(n.fix[1]), off };

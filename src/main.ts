@@ -2233,7 +2233,7 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
       if (s.cities) {
         const kinds = UNIT_KINDS.map((u) => [u, stack.filter((x) => (x.kind ?? 'inf') === u).length] as const).filter((x) => x[1]);
         const xp = stack.reduce((v, x) => v + (x.xp ?? 0), 0) / stack.length;
-        lines.push(esc(kinds.map(([u, n]) => (n > 1 ? `${n} × ` : '') + t('u_' + u)).join(', ') + (xp >= 0.05 ? ` · ${t('xp')} ${Math.round(xp * 100)}${percent()}` : '')));
+        lines.push(esc(kinds.map(([u, n]) => (n > 1 ? `${n} × ` : '') + t('u_' + u)).join(', ') + (xp >= 0.05 ? `, ${t('xp')} ${Math.round(xp * 100)}${percent()}` : '')));
         for (const x of stack) if (x.lore) lines.push(`<b>${esc(loreName(s, x.lore))}</b>`);
         for (const x of stack) if (x.gen) lines.push(`★ ${esc(x.gen.name)}, ${esc([x.gen.trait, ...(x.gen.extra ?? [])].map((g) => t('gt_' + g)).join(', '))} (${esc(t('genLevel', { n: generalLevel(x.gen.xp) }))})`);
       }
@@ -2879,9 +2879,10 @@ function cardPile(): { card: string; strip: string } {
   // Verschwörung schon gesehen: bleibt als kleine Zeile, solange sie läuft
   if (!card && s.plot && s.player >= 0 && !gameOver && !plotCard(s)) card = plotCardHtml(winCtx(), true);
   const own = open?.id.startsWith('council:') /* den Kriegsrat hat der Spieler selbst gerufen, da drängelt sich nichts dazwischen */, max = own ? 0 : flat || quiet || innerHeight <= 860 && (selected.size > 0 || view.selectedCountry >= 0) && !open || phone && (innerHeight <= 740 || open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land und auf kleinen Geräten nur eine Zeile, damit die Karte sichtbar bleibt
-  const list = waiting.slice(0, max).map((c) => `<button data-card="${esc(c.id)}"${c.urgent ? ' class="now"' : ''}>${icon(c.urgent ? 'Bell' : 'Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
+  const tiny = phone && innerHeight <= 600 && !!open && !own; // sehr kurzes Handy: neben der Karte nur Dringendes als Zeile, sonst reicht die Zahl
+  const list = waiting.slice(0, tiny && !waiting[0]?.urgent ? 0 : max).map((c) => `<button data-card="${esc(c.id)}"${c.urgent ? ' class="now"' : ''}>${icon(c.urgent ? 'Bell' : 'Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
   const slow = open && !own && slowOn && speed > 1 && deck.slow(now) ? `<p>${icon('Hourglass')}${esc(t('cardSlow'))}</p>` : '';
-  const head = list ? `<b>${esc(open && waiting.length > max ? t('cardAlsoN', { n: waiting.length }) : t(open ? 'cardAlso' : 'cardWaits'))}${!open && waiting.length > max ? ` <small>${esc(t('cardMore', { n: waiting.length - max }))}</small>` : ''}</b>` : '';
+  const head = tiny && !list && waiting.length ? `<b>${esc(waiting.length > 1 ? t('cardAlsoN', { n: waiting.length }) : t('cardAlso1'))}</b>` : list ? `<b>${esc(open && waiting.length > max ? t('cardAlsoN', { n: waiting.length }) : t(open ? 'cardAlso' : 'cardWaits'))}${!open && waiting.length > max ? ` <small>${esc(t('cardMore', { n: waiting.length - max }))}</small>` : ''}</b>` : '';
   const later = open && !own ? `<button class="link" data-a="cardLater">${esc(t('cardLater'))}</button>` : '', topic = open ? cardTopic(open.id, open.id in PLAY) : -1;
   const ask = topic >= 0 ? `<button class="link ask" data-a="help" data-v="${topic}">${icon('CircleQuestionMark')}${esc(t('cardHelp'))}</button>` : '';
   return { card, strip: head || slow || later || ask ? `<div class="pile">${slow}<div>${head}<span class="grow"></span>${ask}${later}</div>${list}</div>` : '' };

@@ -138,7 +138,7 @@ import { MOVIE_CASH, MOVIE_CUTS, MOVIE_SCENES, MOVIE_STAB, movieBook, movieCrowd
 import type { MovieShot } from './movie';
 import { DIVE_AIR, DIVE_DEEP, DIVE_FINDS, DIVE_STAB, diveAir, diveGoal, diveHome, diveMap, diveOpen, divePts } from '../sim/dive';
 import type { DiveShot } from './dive';
-import { momentId } from './moments';
+import { freshMoment } from './moments';
 import { CAPSULE_GROW, CAPSULE_PAY, CAPSULE_RICH, CAPSULE_SORRY, CAPSULE_STAB, CAPSULE_YEARS, capsuleKept, capsuleNow, capsuleOpen } from '../sim/capsule';
 import type { CapsuleShot } from './capsule';
 import { goneTrick, hatTrick, MAGIC_ROUNDS, MAGIC_STAB, MAGIC_THINGS, magicOpen } from '../sim/magic';
@@ -539,7 +539,7 @@ export const speechFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       yield { shot: pic('cards', SLIP_ACTS.map((x) => `${id}_${x}`)), chap, grip: true, hold: true, text: t(`hk_${id}_1`), meter: meter(v), picks: SLIP_ACTS.map((x, i): Pick => ({ spot: wallSpot(i, SLIP_ACTS.length), icon: SLIP_ICON[x], label: t(`hk_${id}_${x}`), go: () => { act = x; o.run({ t: 'speech', act: 'calm', id: x }); } })) };
       if (!act || !s.speech) return;
       const d = HECKLES[id][act];
-      yield { shot: pic('one', [`${id}_${act}`]), chap, text: t(d >= HECKLE_BEST ? `hk_${id}_good` : d > 0 ? 'hk_ok' : 'hk_bad'), meter: meter(s.speech.crowd, s.speech.crowd - v), sound: d > 0 ? 'cheer' : 'boo', ms: 4200 };
+      yield { shot: pic('one', [`${id}_${act}`]), chap, text: t(d >= HECKLE_BEST ? `hk_${id}_good` : d > 0 ? 'hk_ok' : oneOf('hk_bad', 3, s.day)), meter: meter(s.speech.crowd, s.speech.crowd - v), sound: d > 0 ? 'cheer' : 'boo', ms: 4200 };
       continue;
     }
     const m = s.speech, was = m.crowd, tones = speechTones(s), all = tones.length + (m.said.length ? 0 : 1), turn = Math.floor(s.day / 3) + m.said.length; let said: SpeechTone | '' = '';
@@ -1410,7 +1410,7 @@ export const lampFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   let first = true, last: number | undefined;
   while (on()) {
     let at = -1; const round = x.round, left = x.best + LAMP_SPARE - x.turns, fix = x.turns > x.best ? lampFix(x)?.[0] : undefined, mirror = (k: number): string => t('lmp_f', { r: Math.floor(k / LAMP_W) + 1, n: (k % LAMP_W) + 1 });
-    yield { shot: shot({ turn: last }), chap: `${chap}, ${t('lmp_ship', { n: round + 1, m: LAMP_ROUNDS })}`, text: t(last === undefined ? (first ? 'lmp_look' : 'lmp_new' + round) : left < 4 ? oneOf('lmp_late', 3, 3 - left) : oneOf('lmp_next', 8, x.turns), { n: left }), hint: first ? { face: castHtml('otto'), text: t('lmp_tip') } : advice('otto', fix === undefined ? '' : mirror(fix)), picks: x.sea.flatMap((v, k): Pick[] => (v === 1 || v === 2 ? [{ icon: '', bare: true, spot: lampCell(k), label: mirror(k), go: () => { at = k; } }] : [])) };
+    yield { shot: shot({ turn: last }), chap: `${chap}, ${t('lmp_ship', { n: round + 1, m: LAMP_ROUNDS })}`, text: t(last === undefined ? (first ? 'lmp_look' : 'lmp_new' + round) : left < 4 ? oneOf('lmp_late', 6, 3 - left + (round % 2) * 3) : oneOf('lmp_next', 8, x.turns + round * 3), { n: left }), hint: first ? { face: castHtml('otto'), text: t('lmp_tip') } : advice('otto', fix === undefined ? '' : mirror(fix)), picks: x.sea.flatMap((v, k): Pick[] => (v === 1 || v === 2 ? [{ icon: '', bare: true, spot: lampCell(k), label: mirror(k), go: () => { at = k; } }] : [])) };
     if (at < 0 || !on()) return;
     first = false; last = at; const sea = lampTurn(x.sea, [at]), row = x.row; o.run({ t: 'lamp', at }); if (x.round === round) continue;
     const hit = lampRay({ sea, row }).hit; last = undefined;
@@ -1495,7 +1495,7 @@ export const penpalFilm = (o: Studio, fresh: boolean): Film => reel((function* (
     if (s.penpal !== x) return;
     yield { chap, text: say, ...sceneWall([0, 1, 2].map((i): Shot => ({ k: 'penpal', what: 'gift', kind, own, pick: i, gave: [...x.gave], n: 1 })), [{ icon: 'Gift', label: t(`fpo_a_${kind}`), sub: t('fpo_a_s', { v: o.fmt(cost) }), off: s.countries[s.player].treasury < cost, go: () => { pick = 0; } }, { icon: 'Heart', label: t(`fpo_b_${kind}`), sub: t('fpo_b_s'), go: () => { pick = 1; } }, { icon: 'X', cls: 'quiet', label: t('fpo_c'), sub: t('fpo_c_s'), go: () => { pick = 2; } }]) };
     if (pick < 0 || s.penpal !== x) return; const gift = shot('gift', pick); o.run({ t: 'penpal', pick });
-    yield { shot: gift, chap: t('fpo_desk', { date: o.date() }), text: t(pick < 2 ? `fpo_ok_${kind}${pick}` : 'fpo_ok_c'), sound: pick < 2 ? 'cheer' : 'note0' };
+    yield { shot: gift, chap: t('fpo_desk', { date: o.date() }), text: t(pick < 2 ? `fpo_ok_${kind}${pick}` : oneOf('fpo_ok_c', 3, x.gave.length)), sound: pick < 2 ? 'cheer' : 'note0' };
   }
 })(), true);
 
@@ -1650,7 +1650,7 @@ export const morseFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   let bad: number | undefined, told = '';
   while (on()) {
     const round = x.round, pos = x.pos, q = morseSheet(x.seed, round), chap = `${place}, ${t('bkz_part', { n: round + 1, m: MORSE_WORDS.length })}`, first = !round && !pos; let at = -1;
-    yield { shot: shot('sheet', { sheet: q, pos, trail: !round, bad }), chap, text: told ? t('bkz_told', { l: told }) : bad !== undefined ? t('bkz_miss') : pos ? t('bkz_next', { n: pos + 1, m: q.word.length }) : t('bkz_ask' + round), sound: bad !== undefined ? 'deny' : pos ? 'note2' : 'note0', hint: first && bad === undefined ? { face: castHtml('otto'), text: t('bkz_tip') } : undefined, picks: Array.from({ length: MORSE_TABLE }, (_, i): Pick => ({ icon: '', bare: true, spot: morseSpot(i), label: t('bkz_letter', { l: q.table[i] }), go: () => { at = i; } })) };
+    yield { shot: shot('sheet', { sheet: q, pos, trail: !round, bad }), chap, text: told ? t('bkz_told', { l: told }) : bad !== undefined ? t(oneOf('bkz_miss', 3, bad)) : pos ? t('bkz_next', { n: pos + 1, m: q.word.length }) : t('bkz_ask' + round), sound: bad !== undefined ? 'deny' : pos ? 'note2' : 'note0', hint: first && bad === undefined ? { face: castHtml('otto'), text: t('bkz_tip') } : undefined, picks: Array.from({ length: MORSE_TABLE }, (_, i): Pick => ({ icon: '', bare: true, spot: morseSpot(i), label: t('bkz_letter', { l: q.table[i] }), go: () => { at = i; } })) };
     if (at < 0 || !on()) return; const good = q.table[at] === q.word[pos]; o.run({ t: 'morse', at }); const help = !good && (s.morse !== x || x.pos !== pos || x.round !== round); bad = good || help ? undefined : at; told = help ? q.word[pos] : '';
     if ((good || help) && pos === q.word.length - 1) { told = ''; yield { shot: shot('sheet', { sheet: q, pos, done: true }), chap, title: undefined, text: t('bkz_w_' + q.word), sound: 'cheer', ms: 5500 }; }
   }
@@ -1967,7 +1967,7 @@ export const magicFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
     if (!go || !on()) return;
     if ('hats' in d) {
       const q = hatTrick(x.seed, r), base = { hats: q.hats, from: q.start, swaps: q.swaps, pace: d.pace, right: q.right };
-      yield { shot: shot('shuffle', base), chap, grip: true, text: t('mgc_watch'), sound: 'move', ms: Math.round((MAGIC_WAIT + d.pace * q.swaps.length + 0.35) * 1000), hold: true };
+      yield { shot: shot('shuffle', base), chap, grip: true, text: t(oneOf('mgc_watch', 3, r)), sound: 'move', ms: Math.round((MAGIC_WAIT + d.pace * q.swaps.length + 0.35) * 1000), hold: true };
       yield { shot: shot('hats', base), chap, grip: true, text: t('mgc_where'), picks: Array.from({ length: q.hats }, (_, i): Pick => ({ icon: 'Hand', label: t(`mgc_h${q.hats}${i}`), spot: hatSpot(i, q.hats), go: () => { pick = i; } })) };
       if (pick < 0 || !on()) return; o.run({ t: 'magic', pick }); if (x.round === r) return;
       yield { shot: shot('lift', { ...base, pick, round: r }), chap, grip: true, text: x.hits > had ? t('mgc_yes' + r) : t('mgc_nohat'), sound: x.hits > had ? 'cheer' : 'boo' };
@@ -3491,7 +3491,7 @@ export const blazeFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
     if (!on()) return;
     const drop = shot('drop', { drop: at }), was = homes; o.run({ t: 'blaze', at });
     yield { shot: drop, chap, text: t('blz_drop' + (x.round % 8)), ms: 1900 };
-    if (on() && blazeHomes(x) < was) yield { shot: shot('aim', { fresh: true }), chap, text: t('blz_oh'), sound: 'boo', ms: 2000 };
+    if (on() && blazeHomes(x) < was) yield { shot: shot('aim', { fresh: true }), chap, text: t(oneOf('blz_oh', 3, blazeHomes(x))), sound: 'boo', ms: 2000 };
   }
   if (s.blaze === x) return;
   const n = blazeHomes(x), rain = x.st.some((v) => v === 1 || v === 2);
@@ -3632,7 +3632,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   const hour = (id: string, other = -1): Shot => ({ k: 'question', what: 'one', id: 'hour:' + id, own: land(s, p), foe: s.countries[other] ? land(s, other) : undefined });
   const open = (id: string, other = -1): Shot => ({ ...hour(id, other), id: 'open:' + id } as Shot);
   const extra = (head: string, of: Shot): Shot => ({ k: 'extra', name: t('xb_name'), head, of });
-  const moment = (kind: 'w' | 'p' | 'a', c: number): { shot: Shot; say: string } => { const id = momentId(kind, s.day, c); return { shot: { k: 'moment', id, own: land(s, p), other: land(s, c) }, say: t('mom_' + id, { c: o.name(c) }) }; };
+  const moment = (kind: 'w' | 'p' | 'a', c: number): { shot: Shot; say: string } => { const id = freshMoment(kind, s.day, c); return { shot: { k: 'moment', id, own: land(s, p), other: land(s, c) }, say: t('mom_' + id, { c: o.name(c) }) }; };
   if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; return reel((function* (): Script {
     const g = globe(s, e.a, e.b), m = moment('w', c);
     yield { shot: m.shot, text: m.say, ms: long(m.say), sound: 'alarm' };
@@ -3641,7 +3641,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   })()); }
   if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a, days = s.chronicle?.filter((x) => (x.ids.a === c && x.ids.b === p) || (x.ids.a === p && x.ids.b === c)).at(-1)?.day; return reel((function* (): Script {
     const m = moment('p', c), say = `${t('fp_1')} ${m.say}`; yield { shot: m.shot, text: say, ms: long(say), sound: 'peace' };
-    yield { shot: { k: 'paper', a: land(s, p), b: land(s, c) }, text: t('fp_sign'), ms: 5000 };
+    yield { shot: { k: 'paper', a: land(s, p), b: land(s, c) }, text: t(oneOf('fp_sign', 4, s.day)), ms: 5000 };
     yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fp_title', { c: o.name(c) }), text: days !== undefined && s.day - days > 1 ? t('fp_2', { n: s.day - days }) : t('fp_3'), ms: 5000, sound: 'flash' };
   })()); }
   if (e.type === 'finale' && e.how === 'open') return reel((function* (): Script {

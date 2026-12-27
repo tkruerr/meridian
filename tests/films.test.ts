@@ -440,9 +440,9 @@ it('Berater treffen einen zehnmal nacheinander an verschiedenen Orten', () => {
 
 it('wechselnde Sätze: zu jedem gibt es alle Fassungen, keine doppelt', () => {
   const sets: [string[], number][] = [
-    [['sp_w_fire', 'sp_w_truth', 'sp_w_hope', 'sp_w_unity', 'dkn_yes_fire', 'dkn_yes_water', 'dkn_yes_stone', 'dkn_slow', 'dkn_love', 'dkn_same', 'dkn_ask_feed', 'lmp_help', 'lmp_late', 'gy_miss', 'ls_back', 'rop_walk', 'mrb_roll', 'ku_with', 'ft_say_raise', 'ft_say_deal', 'ft_say_scout', 'fb_ask', 'fb_say_reserve', 'fb_say_flank', 'fb_say_pull', 'fb_say_go', 'fb_end_reserve', 'fb_end_flankWin', 'fb_end_flankLose', 'fb_end_pull', 'fb_end_go', ...['cityLost', 'cityBack', 'ally'].flatMap((k) => [`tw_${k}_1`, `tw_${k}_2`])], 3],
-    [['sp_q_fire', 'sp_q_truth', 'sp_q_hope', 'sp_q_unity', 'sp_r_good', 'sp_r_ok', 'sp_r_bad', 'fb_open', 'swp_next', 'dq_in', 'fpo_more', 'blz_second', 'blz_ask'], 4],
-    [['lmp_next'], 8], [['rop_boing'], 2],
+    [['sp_w_fire', 'sp_w_truth', 'sp_w_hope', 'sp_w_unity', 'dkn_yes_fire', 'dkn_yes_water', 'dkn_yes_stone', 'dkn_slow', 'dkn_love', 'dkn_same', 'dkn_ask_feed', 'lmp_help', 'gy_miss', 'bkz_miss', 'fpo_ok_c', 'hk_bad', 'blz_oh', 'mgc_watch', 'ls_back', 'rop_walk', 'mrb_roll', 'ku_with', 'ft_say_raise', 'ft_say_deal', 'ft_say_scout', 'fb_ask', 'fb_say_reserve', 'fb_say_flank', 'fb_say_pull', 'fb_say_go', 'fb_end_reserve', 'fb_end_flankWin', 'fb_end_flankLose', 'fb_end_pull', 'fb_end_go', ...['cityLost', 'cityBack', 'ally'].flatMap((k) => [`tw_${k}_1`, `tw_${k}_2`])], 3],
+    [['sp_q_fire', 'sp_q_truth', 'sp_q_hope', 'sp_q_unity', 'sp_r_good', 'sp_r_ok', 'sp_r_bad', 'fb_open', 'swp_next', 'dq_in', 'fpo_more', 'blz_second', 'blz_ask', 'fp_sign'], 4],
+    [['lmp_next'], 8], [['rop_boing'], 2], [['lmp_late'], 6],
   ];
   expect(new Set(Array.from({ length: 9 }, (_, i) => t('ls_to' + (1 + i)))).size).toBe(9); expect(t('ls_to9')).not.toBe('ls_to9');
   for (const [keys, n] of sets) for (const k of keys) { const say = Array.from({ length: n }, (_, i) => t(oneOf(k, n, i), { n: 'n', c: 'c' })); expect(say.some((x) => x.startsWith(k)), k).toBe(false); expect(new Set(say).size, k).toBe(n); }

@@ -26,7 +26,7 @@ export function summitCard(c: WinCtx): string {
     const sub = no === 'gold' ? t('su_no_gold', { v }) : no ? t('su_nobody') : t('sud_' + x, { v, n: x === 'firm' ? FIRM_THREAT : x === 'yield' ? YIELD_STAB : SECRET_REL, c: third >= 0 ? c.name(third) : '' });
     return btn({ act: 'say', id: x }, TONE_ICON[x], t('su_t_' + x), sub, !!no);
   }).join('') : '';
-  const asks = ASKS.filter((a) => askOk(s, a)).map((a) => btn({ act: 'ask', id: a }, ASK_ICON[a], t('su_a_' + a), `${t('sua_' + a, { n: a === 'friend' ? FRIEND_REL : PEACE_YEARS, v: c.fmt(askFund(s)) })} · ${t('su_odds', { v: Math.round(askChance(s, a) * 100) })}`)).join('');
+  const asks = ASKS.filter((a) => askOk(s, a)).map((a) => btn({ act: 'ask', id: a }, ASK_ICON[a], t('su_a_' + a), `${t('sua_' + a, { n: a === 'friend' ? FRIEND_REL : PEACE_YEARS, v: c.fmt(askFund(s)) })}, ${t('su_odds', { v: Math.round(askChance(s, a) * 100) })}`)).join('');
   const react = m.last === undefined ? '' : `<b class="${m.last >= 15 ? 'good' : m.last > 0 ? '' : 'bad'}">${esc(t(m.last >= 15 ? 'su_r_good' : m.last > 0 ? 'su_r_ok' : 'su_r_bad'))} ${signed(m.last)}</b> `;
   const slipBox = () => `<p><b>${esc(t(`sl_${m.slip}_t`))}</b><br>${esc(t(`sl_${m.slip}_1`, { who: summitName(s, who) }))}</p><div class="aims">${SLIP_ACTS.map((a) => btn({ act: 'slip', id: a }, SLIP_ICON[a], t(`sl_${m.slip}_${a}`), '')).join('')}</div>`;
   const x = Math.max(0, Math.min(100, m.mood + 15));
