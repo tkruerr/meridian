@@ -2613,6 +2613,19 @@
     }
   },
   {
+    "id": "2026-12-27-nebenan",
+    "date": "2026-12-27",
+    "image": "fort",
+    "title": {
+      "de": "Krieg nebenan",
+      "en": "War next door"
+    },
+    "text": {
+      "de": "Verliert dein Nachbar einen Krieg, schaust du nicht mehr nur zu: Nimm dir ein Stück Grenze, stell dich schützend vor ihn oder nimm Familien auf. Aber Vorsicht: Nicht jeder Angreifer lässt sich verscheuchen.",
+      "en": "When your neighbour is losing a war, you no longer just watch: take a strip of the border, stand in front of them or take in families. But careful: not every attacker can be chased away."
+    }
+  },
+  {
     "id": "2026-12-27-anpacken",
     "date": "2026-12-27",
     "image": "city",
