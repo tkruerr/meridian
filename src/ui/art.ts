@@ -1017,8 +1017,11 @@ export function later(key: string, w: number, h: number, k: number, draw: (c: Ct
 /** Ausschnitt, wenn das Bild als Streifen erscheint: hält Köpfe und Hauptsache im Bild. */
 const focus = (id: string): string => (FOCUS[id] === undefined ? '' : ` style="object-position:50% ${FOCUS[id]}%"`);
 export const artHtml = (id: string): string => (ART[id] ? `<img class="art" alt="" decoding="sync"${focus(id)} src="${make(id, W, H, 2, ART[id], true)}">` : '');
-/** Breites Bild über einer Entscheidung, sonst das gleichnamige Bild. */
-export const topicHtml = (kind: string): string => wideArt(TOPIC[kind] ?? kind);
+let fresh: ((art: string, id: string, foe: number) => string) | null = null;
+/** main.ts hängt hier die gemalten Karten ein (cardpic.ts): Zeichnungen aus dealart.ts mit den Flaggen der Partie */
+export const drawFresh = (f: typeof fresh): void => { fresh = f; };
+/** Breites Bild über einer Entscheidung, sonst das gleichnamige Bild. pic: dieselbe Zeichnung wie im Film dazu, foe: Land darin */
+export const topicHtml = (kind: string, pic?: string, foe = -1): string => (pic && fresh?.(TOPIC[kind] ?? kind, pic, foe)) || wideArt(TOPIC[kind] ?? kind);
 /** Zeichner und Maße des Bildes zu einer Entscheidung, für die Zwischensequenz. */
 export const topicArt = (kind: string): { w: number; h: number; draw: (c: Ctx) => void } | null => { const id = (TOPIC[kind] ?? '') in ART ? TOPIC[kind] : kind; return id in ART ? { w: W, h: H, draw: ART[id] } : null; };
 /** Blickhöhe im flachen Streifen (0 oben, 100 unten) für Bilder, deren Hauptsache nicht in der Mitte liegt. */
