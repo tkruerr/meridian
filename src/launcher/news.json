@@ -2847,6 +2847,19 @@
     }
   },
   {
+    "id": "2026-12-27-flut",
+    "date": "2026-12-27",
+    "image": "flood",
+    "title": {
+      "de": "Wenn der Krieg kippt",
+      "en": "When the war turns"
+    },
+    "text": {
+      "de": "Verlierst du spürbar Land an einen stärkeren Gegner, kommt Otto jetzt rechtzeitig zu dir: sofort Frieden schließen, alles nach vorn werfen oder standhalten. Er sagt dir auch ehrlich, wie gut deine Chancen stehen.",
+      "en": "If you are losing real ground to a stronger enemy, Otto now comes to you in time: make peace at once, throw everything forward, or stand firm. He also tells you honestly how good your chances are."
+    }
+  },
+  {
     "id": "2026-12-27-vertrieben",
     "date": "2026-12-27",
     "image": "defeat",
