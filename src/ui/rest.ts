@@ -17,9 +17,9 @@ export function restHtml(c: WinCtx): string {
   if (!list.length && !can.length) return '';
   const lure = restLure(s);
   const btns = [
-    can.length ? `<button ${cmd(c, { t: 'rest', on: true })}>${c.icon('Tent')}<span>${esc(t('rs_all'))}</span></button>` : '',
-    sleep.length ? `<button ${cmd(c, { t: 'rest', on: false })}>${c.icon('Flag')}<span>${esc(t('rs_up'))}</span></button>` : '',
-    list.length ? `<button ${cmd(c, { t: 'rouse' })} ${poor ? 'disabled' : ''} title="${esc(poor ? t('pe_no_gold', { v: c.fmt(v) }) : '')}">${c.icon('Coins')}<span>${esc(t('rs_rouse', { v: c.fmt(v) }))}</span></button>` : '',
+    can.length ? `<button ${cmd(c, { t: 'rest', on: true })} title="${esc(t('rs_all_s', nums()))}">${c.icon('Tent')}<span>${esc(t('rs_all'))}</span></button>` : '',
+    sleep.length ? `<button ${cmd(c, { t: 'rest', on: false })} title="${esc(t('rs_up_s', nums()))}">${c.icon('Flag')}<span>${esc(t('rs_up'))}</span></button>` : '',
+    list.length ? `<button ${cmd(c, { t: 'rouse' })} ${poor ? 'disabled' : ''} title="${esc(poor ? t('pe_no_gold', { v: c.fmt(v) }) : t('rs_rouse_s'))}">${c.icon('Coins')}<span>${esc(t('rs_rouse', { v: c.fmt(v) }))}</span></button>` : '',
   ].join('');
   return `<h3>${esc(t('rs'))}</h3><ul class="rows"><li>${artHtml('camp')}<span class="grow">${now ? `<b>${esc(now)}</b>` : ''}<small>${esc(t('rs_hint', nums()))}</small></span></li></ul>${lure >= 0 ? `<p class="hint bad">${esc(t('rs_lure', { c: c.name(lure) }))}</p>` : ''}<div class="row">${btns}</div>`;
 }

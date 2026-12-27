@@ -108,6 +108,7 @@ export * from './cargo';
 export * from './cave';
 export * from './fair';
 export * from './junction';
+export * from './movie';
 export * from './incog';
 export * from './prank';
 export * from './pet';
