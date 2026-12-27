@@ -2523,7 +2523,7 @@ function insetMap() {
   view.setInset(seen && seen.left > 500 ? { left: 0, top: ui.querySelector('.top')?.getBoundingClientRect().bottom ?? 0, right: w - seen.left + 10 } : box && w - box.right > 260 ? { left: box.right + 10, top: ui.querySelector('.top')?.getBoundingClientRect().bottom ?? 0 } : undefined);
 }
 
-const URGENT = /^(offer|council|yieldAsk|leagueAsk|woo|pleaAsk|ultimatum|showdown|clash|speech|mediate|finale|coupNight|peril|need|warAim)/;
+const URGENT = /^(offer|council|yieldAsk|leagueAsk|woo|pleaAsk|ultimatum|showdown|clash|speech|mediate|finale|coupNight|peril|need|warAim|aftermath)/;
 /** Alles, was gerade auf eine Entscheidung wartet, das Dringendste zuerst. */
 function openCards(): Card[] {
   if (gameOver) return [];

@@ -176,3 +176,12 @@ test('Im Krieg am Handy bleibt Heiteres eine Zeile, bis der Spieler es antippt',
   expect(d.deal([card('bienen')], 2000, 2, false, true).open?.id).toBe('bienen');
   expect(new Deck().deal([card('bienen')], 0, 0).open?.id).toBe('bienen'); // im Frieden wie bisher
 });
+
+test('Nach dem Krieg kommt der Kriegsbericht vor allem, was gewartet hat', () => {
+  const card = (id: string, urgent = false) => ({ id, fits: true, urgent, html: () => '' }), d = new Deck();
+  d.deal([card('sturm')], 0, 100, false, true);
+  expect(d.deal([card('sturm')], 100, 101).open).toBeUndefined(); // der Bericht kommt erst am Tag nach dem Frieden
+  expect(d.deal([card('sturm'), card('aftermath', true)], 200, 102).open?.id).toBe('aftermath');
+  expect(d.deal([card('sturm')], 20_000, 130).open).toBeUndefined();
+  expect(d.deal([card('sturm')], 40_000, 160).open?.id).toBe('sturm');
+});
