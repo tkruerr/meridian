@@ -4,15 +4,19 @@ import { relation } from '../sim/diplomacy';
 import type { Effect } from '../sim/dilemma-more';
 import type { GameState } from '../sim/types';
 import type { Land } from './filmset';
+import { boss } from './cheek';
+import { envoy, pinned } from './climb';
 import { soldier } from './homeward';
 import { child } from './quiz';
+import { wide } from './scent';
 import { box, ease, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
 type FlagFn = (l: Land, x: number, y: number, w: number, h: number) => void;
 export const UPSHOTS = ['joy', 'anger', 'rich', 'spent', 'recruits', 'leave', 'lab', 'build', 'friends', 'cold', 'worry', 'calm', 'spirit', 'bread', 'loot', 'guns'] as const;
 export type UpshotId = (typeof UPSHOTS)[number];
-export interface UpshotShot { id: UpshotId; own: Land; other?: Land }
+/** cards: statt einer Szene mehrere nebeneinander an der Wand, eine je Antwort */
+export interface UpshotShot { id: UpshotId; own: Land; other?: Land; cards?: readonly UpshotId[]; /** gesperrte Antworten: abgedunkelt mit Schloss */ shut?: readonly boolean[] }
 
 /** Welche Wirkung man am deutlichsten sieht: Gewicht je Einheit, was gut ist und was schlecht. Bezahltes Gold zählt wenig, denn dafür gibt es ja etwas. */
 const SEEN: readonly [keyof Effect, number, UpshotId | null, UpshotId | null][] = [
@@ -20,14 +24,22 @@ const SEEN: readonly [keyof Effect, number, UpshotId | null, UpshotId | null][] 
 ];
 /** Die Szene zur Wahl; rel zählt nur mit einem Nachbarn. Die sechs alten Entscheidungen haben keine Wirkungsliste. */
 const OLD: Readonly<Record<string, readonly [UpshotId, UpshotId | null]>> = { harvest: ['rich', 'recruits'], refugees: ['recruits', null], festival: ['joy', null], reform: ['spirit', null], incident: ['cold', 'friends'], trade: ['friends', null] };
-export function upshotOf(kind: string, opt: number, fx: Effect | null, other: boolean): UpshotId | null {
-  if (!fx) return OLD[kind]?.[opt] ?? null;
-  let best: UpshotId | null = null, top = 0;
+/** Alle sichtbaren Wirkungen einer Wahl, die deutlichste zuerst */
+function ranked(kind: string, opt: number, fx: Effect | null, other: boolean): UpshotId[] {
+  if (!fx) { const id = OLD[kind]?.[opt]; return id ? [id] : []; }
+  const all: [UpshotId, number][] = [];
   for (const [k, w, up, down] of SEEN) {
     const v = fx[k] ?? 0, id = v > 0 ? up : v < 0 ? down : null, q = Math.abs(v) * w * (k === 'gold' && v < 0 ? 0.3 : 1);
-    if (id && q > top && (k !== 'rel' || other)) { top = q; best = id; }
+    if (id && (k !== 'rel' || other)) all.push([id, q]);
   }
-  return best;
+  return all.sort((a, b) => b[1] - a[1]).map((x) => x[0]);
+}
+export const upshotOf = (kind: string, opt: number, fx: Effect | null, other: boolean): UpshotId | null => ranked(kind, opt, fx, other)[0] ?? null;
+/** Ein Bild je Antwort, möglichst jedes anders: Zeigt eine frühere schon dasselbe, zählt die nächstdeutliche Wirkung. */
+export function upshotSet(kind: string, fx: readonly (Effect | null)[], other: boolean): (UpshotId | null)[] {
+  const out: (UpshotId | null)[] = [];
+  fx.forEach((e, i) => { const l = ranked(kind, i, e, other); out.push(l.find((x) => !out.includes(x)) ?? l[0] ?? null); });
+  return out;
 }
 
 /** Stand des Landes vor einer Wahl, um danach zu sehen, was sich bewegt hat */
@@ -175,4 +187,10 @@ const SCENES: Record<UpshotId, (c: Ctx, s: UpshotShot, t: number, flag: FlagFn) 
     for (const [i, x] of [324, 396, 604, 676, 220, 780, 120, 880].entries()) { const j = 8 * Math.abs(Math.sin(t * 5 + i)); soldier(c, x, 434 - j, 1.4, i, 0, { arms: 'up', bare: i % 2 === 0 }); if (i % 2 === 0) { const u = (t * 0.8 + i * 0.2) % 1, y = 270 - 80 * Math.sin(u * Math.PI); oval(c, '#55683f', x, y, 22, 10); oval(c, '#3b4a2c', x, y + 6, 25, 5); } }
   },
 };
-export function drawUpshot(c: Ctx, s: UpshotShot, t: number, flag: FlagFn): void { c.save(); c.lineCap = c.lineJoin = 'round'; c.translate(0, -36); SCENES[s.id](c, s, t, flag); c.restore(); }
+export function drawUpshot(c: Ctx, s: UpshotShot, t: number, flag: FlagFn): void { c.save(); c.lineCap = c.lineJoin = 'round';
+  if (s.cards) {
+    box(c, '#4c5c78', -60, -60, 1120, 720, 0); for (let i = 0; i < 150; i++) oval(c, i % 2 ? '#546482' : '#44546e', ((i * 197) % 1100) - 40, ((i * 113) % 640) - 40, 5 + (i % 3) * 2, 4);
+    pinned(c, t, s.cards.length, (i) => { c.scale(0.28, 0.28); c.translate(4, -36); SCENES[s.cards![i]](c, s, t, flag); if (s.shut?.[i]) { box(c, 'rgba(14,20,34,.62)', -100, -100, 1200, 800, 0); c.strokeStyle = '#d8dce8'; c.lineWidth = 16; c.beginPath(); c.arc(500, 216, 38, Math.PI, 0); c.stroke(); box(c, '#ffd45e', 440, 216, 120, 92, 14); oval(c, '#4c3a20', 500, 252, 12, 12); box(c, '#4c3a20', 495, 256, 10, 28, 4); } }, (w) => { oval(c, '#ffd45e', w / 2, 4, 8, 8); oval(c, '#fff0b0', w / 2 - 2, 2, 2.6, 2.6); });
+    if (wide()) { boss(c, 90, 372, 2.4, 0.4 + 0.06 * Math.sin(t * 3)); if (s.other) envoy(c, 912, 372, 2.4, 0.4 + 0.06 * Math.sin(t * 3 + 1)); }
+  } else { c.translate(0, -36); SCENES[s.id](c, s, t, flag); }
+  c.restore(); }

@@ -1,5 +1,6 @@
 // Nach dem Krieg als Szene: Parade, Gedenken, Heimkehr, Lehrstunde (1000 breit, das Handy zeigt etwa 290 bis 710; oben liegt der Titel bis y 162, unten ab y 440 der Text).
 
+import { pinned } from './climb';
 import type { AfterId } from '../sim/types';
 import type { Land } from './filmset';
 import { child } from './quiz';
@@ -7,7 +8,7 @@ import { box, ease, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
 type FlagFn = (l: Land, x: number, y: number, w: number, h: number) => void;
-export interface HomewardShot { id: AfterId; own: Land }
+export interface HomewardShot { id: AfterId; own: Land; cards?: readonly HomewardShot['id'][] }
 const INK = '#17202e', SKIN = ['#e0b08a', '#b9855d', '#8a5a3c', '#f0c8a4'], CLOTH = '#55683f', DARK = '#3b4a2c';
 const shape = (c: Ctx, col: string, p: readonly number[]): void => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.fill(); };
 const fill = (c: Ctx, stops: string[], y0: number, y1: number): void => { const g = c.createLinearGradient(0, y0, 0, y1); stops.forEach((q, i) => g.addColorStop(i / (stops.length - 1), q)); c.fillStyle = g; c.fillRect(-60, y0, 1120, y1 - y0); };
@@ -52,5 +53,11 @@ function lessons(c: Ctx, t: number, bust: (x: number, y: number, k: number) => v
   const u = (t % 4) / 2.6; if (u < 1) { c.save(); c.translate(860 - 460 * u, 330 - 190 * Math.sin(u * 2.4)); c.rotate(-0.5 + u * 0.5); shape(c, '#fff', [-26, 0, 24, -13, 20, 10]); shape(c, '#d8dce6', [-26, 0, 22, -2, 15, 17]); c.restore(); }
 }
 export function drawHomeward(c: Ctx, s: HomewardShot, t: number, flag: FlagFn, bust: (x: number, y: number, k: number) => void): void {
-  c.save(); c.lineCap = c.lineJoin = 'round'; if (s.id === 'parade') parade(c, s, t, flag); else if (s.id === 'memorial') memorial(c, t); else if (s.id === 'home') home(c, s, t, flag); else lessons(c, t, bust); c.restore();
+  const one = (id: HomewardShot['id']): void => { if (id === 'parade') parade(c, s, t, flag); else if (id === 'memorial') memorial(c, t); else if (id === 'home') home(c, s, t, flag); else lessons(c, t, bust); };
+  c.save(); c.lineCap = c.lineJoin = 'round';
+  if (s.cards) {
+    box(c, '#6c5848', -60, -60, 1120, 720, 0); for (let i = 0; i < 150; i++) oval(c, i % 2 ? '#746050' : '#645040', ((i * 197) % 1100) - 40, ((i * 113) % 640) - 40, 5 + (i % 3) * 2, 4);
+    pinned(c, t, s.cards.length, (i) => { c.scale(0.28, 0.28); c.translate(4, -36); one(s.cards![i]); }, (w) => { oval(c, '#ffd45e', w / 2, 4, 8, 8); oval(c, '#fff0b0', w / 2 - 2, 2, 2.6, 2.6); });
+  } else one(s.id);
+  c.restore();
 }
