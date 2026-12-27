@@ -47,7 +47,7 @@ import { voyageCard } from './ui/voyage';
 import { thiefCard } from './ui/thief';
 import { gazetteCard } from './ui/gazette';
 import { tricksHtml } from './ui/tricks';
-import { ideasFull, ideasHtml } from './ui/ideas';
+import { ideasFull, ideasHtml, starsCard } from './ui/ideas';
 import { judgeCard } from './ui/judge';
 import { baronCard } from './ui/baron';
 import { tinkerPick } from './ui/tinker';
@@ -146,7 +146,7 @@ import {
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
   type Command, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
-  cabalOpen, jabOpen, fallOpen, yokeOpen, warbondOpen, liegeOpen, ladderOpen, finiOpen, voyageOpen, thiefOpen, gazetteOpen, judgeOpen, baronOpen, clockOpen, brokerOpen, alienOpen, houseOpen, dragonOpen, dragonReady, joustOpen, tinkerHas, tinkerOpen, worldgamesOpen, luckOpen, callOpen, dryOpen, gavelOpen, giantOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
+  cabalOpen, jabOpen, fallOpen, yokeOpen, warbondOpen, liegeOpen, ladderOpen, finiOpen, voyageOpen, thiefOpen, gazetteOpen, judgeOpen, baronOpen, clockOpen, brokerOpen, alienOpen, houseOpen, dragonOpen, dragonReady, joustOpen, starsOpen, tinkerHas, tinkerOpen, worldgamesOpen, luckOpen, callOpen, dryOpen, gavelOpen, giantOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
 } from './sim';
 import { touchUI } from './ui/touchwords';
 import { bindWhy } from './ui/why';
@@ -461,6 +461,7 @@ function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
     case 'worldgames': return e.how === 'bid' || e.how === 'train' || e.how === 'start' ? ['worldgames', 'mara'] : null;
     case 'judge': return ['judge', 'mara'];
     case 'baron': return ['baron', 'otto'];
+    case 'idea': return e.how === 'gift' ? ['stars', 'emil'] : null;
     case 'dragon': if (e.how === 'duel') return ['joust', 'otto']; return e.how === 'egg' || e.how === 'grown' ? ['dragon', 'emil'] : null;
     case 'alien': return e.how === 'crash' || e.how === 'seen' || e.how === 'back' ? ['alien', 'emil'] : null;
     case 'broker': return e.how === 'open' ? ['broker', 'emil'] : null;
@@ -1344,7 +1345,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'clock': return e.how === 'ready' || e.how === 'jump' ? 'cheer' : e.how === 'meet' ? 'notify' : null;
     case 'baron': return e.how === 'foil' || e.how === 'hat' ? 'cheer' : e.how === 'hit' ? 'loss' : 'notify';
     case 'judge': return e.how === 'right' ? 'cheer' : e.how === 'wrong' || e.how === 'caught' ? 'loss' : 'notify';
-    case 'idea': return e.how === 'play' ? 'cheer' : 'notify';
+    case 'idea': return e.how === 'gift' ? 'triumph' : e.how === 'play' ? 'cheer' : 'notify';
     case 'trick': return e.how === 'play' ? 'cheer' : 'notify';
     case 'gazette': return e.how === 'rank' ? 'cheer' : e.how === 'oops' ? 'loss' : 'notify';
     case 'thief': return e.how === 'caught' ? 'triumph' : e.how === 'right' ? 'cheer' : e.how === 'gone' ? 'loss' : 'notify';
@@ -2508,6 +2509,7 @@ function openCards(): Card[] {
   add(perilOpen(s), 'peril', idle, () => perilCard(winCtx()));
   add(luckOpen(s), 'luck', idle, () => luckCard(winCtx()));
   add(worldgamesOpen(s), 'worldgames', idle, () => worldgamesCard(winCtx()));
+  add(starsOpen(s), 'stars', idle, () => starsCard(winCtx()));
   add(joustOpen(s), 'joust', idle, () => joustCard(winCtx()));
   add(dragonOpen(s), 'dragon', idle, () => dragonCard(winCtx()));
   add(alienOpen(s), 'alien', s.alien?.card === 'back' ? true : idle, () => alienCard(winCtx()));
