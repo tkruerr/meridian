@@ -95,6 +95,7 @@ import { chanceStep } from './chance';
 import { vassalStep } from './vassal';
 import { guestStep } from './audience';
 import { petStep } from './pet';
+import { capsuleStep } from './capsule';
 import { findStep } from './finds';
 import { moleStep } from './mole';
 import { cipherStep } from './cipher';
@@ -280,7 +281,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   vassalStep(s); yield;
   summitStep(s); yield;
   speechStep(s); yield;
-  guestStep(s); petStep(s); findStep(s); moleStep(s); yield;
+  guestStep(s); petStep(s); capsuleStep(s); findStep(s); moleStep(s); yield;
   drillStep(s); yield;
   restStep(s); yield;
   forgeStep(s); yield;

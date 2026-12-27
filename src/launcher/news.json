@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-zeitkapsel",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Die Zeitkapsel im Palastgarten",
+      "en": "The time capsule in the palace garden"
+    },
+    "text": {
+      "de": "Mila hat ein Loch gegraben, und du legst etwas hinein: ein Versprechen und ein Ding von heute. Jahre später grabt ihr die Kiste wieder aus. Mila ist gewachsen, der Apfelbaum auch, und das Butterbrot hat Haare. Hast du dein Versprechen gehalten?",
+      "en": "Mila has dug a hole and you put something in: a promise and a thing from today. Years later you dig up the box again. Mila has grown, so has the apple tree, and the sandwich has hair. Did you keep your promise?"
+    }
+  },
+  {
     "id": "2026-12-27-krieg-und-frieden",
     "date": "2026-12-27",
     "image": "dawn",
