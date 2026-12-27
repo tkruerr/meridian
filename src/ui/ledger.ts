@@ -1,5 +1,5 @@
 // Staatshaushalt: zerlegt Einkommen und Ausgaben eines Landes in Posten. Reine Rechnung, ohne Oberfläche.
-import { baseRent, creditsOf, debtsOf, wallRent, type GameState } from '../sim';
+import { baseRent, creditsOf, dayNet, debtsOf, flows, wallRent, type GameState } from '../sim';
 
 export interface Ledger {
   inc: [key: string, v: number][]; // Einnahmen, größte zuerst
@@ -28,7 +28,10 @@ export function ledger(s: GameState, c: number): Ledger {
     ['walls', me ? wallRent(s) : 0], ['bases', me ? bases.length * baseRent(s) : 0],
   ]);
   const fill = me ? s.fillPay ?? 0 : 0;
-  if (fill > SMALL) { out.push(['fill', fill]); out.sort((a, b) => b[1] - a[1]); }
-  const net = st.income - st.upkeep - fill;
+  if (fill > SMALL) out.push(['fill', fill]);
+  // Abgaben und Zahlungen zwischen Ländern stehen weder im Einkommen noch im Unterhalt
+  for (const [k, v] of flows(s, c)) if (v > SMALL) inc.push([k, v]); else if (v < -SMALL) out.push([k, -v]);
+  inc.sort((a, b) => b[1] - a[1]); out.sort((a, b) => b[1] - a[1]);
+  const net = dayNet(s, c) - fill;
   return { inc, out, net, days: net >= -SMALL ? Infinity : Math.max(0, s.countries[c].treasury) / -net };
 }

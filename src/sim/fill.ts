@@ -2,6 +2,7 @@
 // fließen darf, bestimmt der Spieler: alles, höchstens die Hälfte vom Überschuss (so ist es voreingestellt) oder nichts. Im Krieg geht das Heer vor.
 
 import { ARMY_SIZE } from './balance';
+import { dayNet } from './flows';
 import { enemiesOf } from './state';
 import type { Army, RefillMode, GameState } from './types';
 
@@ -14,8 +15,8 @@ export function fillRoom(s: GameState): number {
   const p = s.player, mode = fillMode(s);
   if (p < 0 || !s.cities || mode === 'all') return Infinity;
   if (mode === 'none') return 0;
-  const x = s.stats[p];
-  return enemiesOf(s, p).length || s.countries[p].treasury > FILL_RICH * x.income ? Infinity : Math.max(0, (x.income - x.upkeep) * FILL_SHARE);
+  const x = s.stats[p], net = dayNet(s, p);
+  return enemiesOf(s, p).length || s.countries[p].treasury > FILL_RICH * x.income ? Infinity : Math.max(0, net * FILL_SHARE);
 }
 /** Armeen des Spielers, denen Soldaten fehlen. */
 export const fillShort = (s: GameState): Army[] => s.armies.filter((a) => a.owner === s.player && a.strength < ARMY_SIZE * 0.99);

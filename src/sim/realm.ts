@@ -20,6 +20,8 @@ export const TRUST_BITE = 6; // größere Sprünge zählen nur bis hierhin
 export const TRUST_MAX = 15;
 export const TRUST_MIN = -12;
 export const TRUST_FADE = 0.97; // je STAB_INTERVAL, nach gut sieben Monaten ist die Hälfte vergessen
+// Gewöhnung: Geht es den Leuten schon lange richtig gut, zählt jede weitere Wohltat nur noch zum Teil.
+export const HABIT_FREE = 20, HABIT_SHARE = 0.5;
 export const TRUST_NEWS = 5; // ab hier spricht man darüber
 
 /** Zielwert der Stabilität mit seinen Bestandteilen (für die Anzeige). */
@@ -34,6 +36,7 @@ export function stabTarget(s: GameState, c: number): { value: number; parts: { k
     { key: 'food', v: -20 * (1 - supplyRatio(s, c, 0)) },
     { key: 'debt', v: k.treasury < 0 ? -15 : 0 },
     { key: 'blockade', v: -40 * (k.blockade ?? 0) },
+    { key: 'habit', v: c === s.player && s.cities ? -HABIT_SHARE * Math.max(0, mods(s, c).stab - HABIT_FREE) : 0 },
     { key: 'trust', v: c === s.player ? s.trust?.v ?? 0 : 0 },
   ].map((p) => ({ key: p.key, v: Math.round(p.v) })).filter((p) => p.v !== 0);
   return { value: Math.max(0, Math.min(100, parts.reduce((a, p) => a + p.v, 0))), parts };

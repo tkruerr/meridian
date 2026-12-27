@@ -2600,6 +2600,19 @@
     }
   },
   {
+    "id": "2026-12-27-anpacken",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Alle packen mit an!",
+      "en": "Everybody lends a hand!"
+    },
+    "text": {
+      "de": "Sind deine Leute zufrieden, helfen sie dir: Sie bauen schneller, sammeln Gold oder melden sich als Soldaten. Dafür haben sie einen Wunsch. Hältst du dein Wort, helfen sie beim nächsten Mal noch lieber. Und wer lange verwöhnt wird, erwartet mehr. Außerdem zeigt der Staatshaushalt jetzt auch Abgaben an den Lehnsherrn, Reparationen und Schutzgeld.",
+      "en": "When your people are happy, they help you: they build faster, collect gold or join as soldiers. In return they have a wish. Keep your word and next time they help even more gladly. And people who are spoiled for long expect more. The national budget now also shows payments to an overlord, reparations and protection money."
+    }
+  },
+  {
     "id": "2026-12-27-berghuette",
     "date": "2026-12-27",
     "image": "dawn",

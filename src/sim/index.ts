@@ -48,6 +48,8 @@ export { ARMS_SHARE, armsFor, captureOpen, mercyCost, PLUNDER_REL, PLUNDER_THREA
 export { FAME_IDS, FAME_LEVELS, fameFx, famePoints } from './fame';
 export { PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, type PlotAct } from './plot';
 export * from './last';
+export * from './hands';
+export * from './flows';
 export { GAMBLE_MEN, homeShare, LEVY_MEN, LEVY_STAB, NEED_FX, NEED_IDS, needGold, needOpen } from './need';
 export { dealCost, DEAL_REL, dedicate, openingDue, openingGold, OPENINGS, pushCost, PUSH_DAYS, PUSH_STAB, raceBlock, raceRival, SABOTAGE_DAYS, type OpeningId, type RaceAct } from './race';
 export { rivalDone, WONDER_DAYS, wonderBlock, wonderCost, wonderOwner } from './wonders';
