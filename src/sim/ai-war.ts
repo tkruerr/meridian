@@ -422,9 +422,17 @@ const SHARE_MIN = 0.35, SHARE_MAX = 0.65, SHARE_ODDS = 2; // Anteil des Heeres, 
 const SHARE_SPARE = 0.15, MARCH_DAYS = 90, STUCK_DAYS = 45, SHUN_DAYS = 730;
 const PLAN_DAYS = 120, WARN_DAYS = 20; // so lange vor dem Angriff bemerkt der Spieler den Aufmarsch mindestens
 
+/** Echte Landgrenze? Als Nachbarn gelten auch Länder auf der anderen Seite einer schmalen Bucht: Dorthin braucht es Schiffe und einen Strand. */
+export function touches(s: GameState, id: number, n: number): boolean {
+  if (!s.stats[id].neighbors.includes(n)) return false;
+  const [a, b] = s.stats[id].cells < s.stats[n].cells ? [id, n] : [n, id];
+  let left = s.stats[a].cells;
+  for (const i of s.landCells) if (s.owner[i] === a) { for (const [dx, dy] of DIRS8) { const k = neighbor(i, dx, dy, s.W, s.H); if (k >= 0 && s.owner[k] === b) return true; } if (--left <= 0) break; }
+  return false;
+}
 /** Nur ein Krieg, in dem wenigstens ein Ort zu nehmen ist, lohnt die Erklärung; sonst das Ziel ein Jahr vergessen. */
 function landable(s: GameState, id: number, n: number, p: AiParams): boolean {
-  if (!s.cities || canLand(s, id, n, p, s.stats[id].neighbors.includes(n))) return true;
+  if (!s.cities || canLand(s, id, n, p, touches(s, id, n))) return true;
   s.countries[id].shun = { who: n, until: s.day + SHUN_DAYS / 2 };
   return false;
 }

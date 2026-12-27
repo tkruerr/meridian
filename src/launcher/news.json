@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-redaktion",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Druckschluss bei Rita Rapid",
+      "en": "Going to press with Rita Rapid"
+    },
+    "text": {
+      "de": "Du sitzt jetzt selbst in der Redaktion: Drei Fotos liegen auf dem Tisch, du wählst die ehrliche oder die übertriebene Titelseite, dann rattert die Druckmaschine. Alle 25 Meldungen sind gezeichnet, vom Kater auf der Ampel bis zum Seeungeheuer mit Socken.",
+      "en": "You now sit in the newsroom yourself: three photos lie on the table, you choose the honest or the exaggerated front page, then the press rattles. All 25 stories are drawn, from the tomcat on the traffic light to the lake monster in socks."
+    }
+  },
+  {
+    "id": "2026-12-27-fini-szenen",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Finis Praktikum zum Mitansehen",
+      "en": "Watch Fini at work"
+    },
+    "text": {
+      "de": "Jeder Rat an Fini hat jetzt ein eigenes Bild: Sie kocht für vierzig Gäste, jagt das Gespenst auf dem Dachboden oder reitet auf einer Kuh vom Marktplatz. Und wenn es schiefgeht, gibt es Pudding.",
+      "en": "Every piece of advice for Fini now has a picture of its own: she cooks for forty guests, chases the ghost in the attic or rides a cow off the market square. And when it goes wrong, there is pudding."
+    }
+  },
+  {
     "id": "2026-12-27-baron-szene",
     "date": "2026-12-27",
     "image": "city",
@@ -2025,6 +2051,32 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-tiergeneraele",
+    "date": "2026-12-27",
+    "image": "fort",
+    "title": {
+      "de": "Tiergeneräle: Jeder Gegner kämpft anders",
+      "en": "Animal generals: every enemy fights differently"
+    },
+    "text": {
+      "de": "Wer in einer großen Schlacht selbst befehligt, trifft jetzt auf fünf besondere Gegner. General Rammbock schickt fast alle auf einen Fleck, General Dachs vertraut dem Gelände, General Hamster verteilt alles gleich, General Papagei macht dich nach, und Generalin Fuchs merkt sich, was du zuletzt getan hast. Lerne ihre Gewohnheiten und nutze sie aus! Außerdem erklären Bots niemandem mehr den Krieg, zu dem ihre Truppen gar nicht hinkommen.",
+      "en": "When you take command in a great battle, you now meet five special opponents. General Ram sends almost everyone to one spot, General Badger trusts the terrain, General Hamster spreads everything evenly, General Parrot copies you, and General Vixen remembers what you did last. Learn their habits and use them! Bots also no longer declare war on countries their troops cannot reach."
+    }
+  },
+  {
+    "id": "2026-12-27-schlachtfeld",
+    "date": "2026-12-27",
+    "image": "land",
+    "title": {
+      "de": "Große Schlachten selbst befehligen",
+      "en": "Command great battles yourself"
+    },
+    "text": {
+      "de": "Bei einer großen Schlacht kannst du jetzt selbst aufs Feld! Du siehst Wald, Feld und Berg und einen Teil der Feinde. Stell Soldaten, Panzer und Geschütze klug dagegen: Panzer schlagen Soldaten, Soldaten schlagen Geschütze, Geschütze schlagen Panzer. Nach drei Runden zeigt sich, wem der Mut ausgeht.",
+      "en": "In a great battle you can now take the field yourself! You see forest, field and hill and some of the enemies. Place soldiers, tanks and guns wisely against them: tanks beat soldiers, soldiers beat guns, guns beat tanks. After three rounds you will see who loses courage."
     }
   },
   {

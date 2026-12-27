@@ -131,6 +131,7 @@ import { tinker } from './tinker';
 import { meetBroker } from './broker';
 import { meetAlien } from './alien';
 import { buildRoom, moveRoom } from './house';
+import { endLead, fightLead, startLead } from './lead';
 import { noteLuck, pickLuck } from './luck';
 import { meetCabal } from './cabal';
 import { meetPinch } from './pinch';
@@ -141,7 +142,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { FiniJob, RoomId, AlienAct, BrokerAct, BaronAct, JudgeAct, TrickId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { FiniJob, LeadLane, RoomId, AlienAct, BrokerAct, BaronAct, JudgeAct, TrickId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -474,6 +475,8 @@ export type Command =
   | { t: 'tinker'; a: string; b: string }
   | { t: 'broker'; act: BrokerAct; at?: number }
   | { t: 'alien'; act: AlienAct }
+  | { t: 'lead'; act: 'start' | 'end' }
+  | { t: 'lead'; act: 'fight'; lanes: LeadLane[] }
   | { t: 'house'; act: 'build'; id: RoomId; at: number }
   | { t: 'house'; act: 'move'; at: number; to: number }
   | { t: 'clock'; act: 'yes' | 'no' | 'ok' }
@@ -768,6 +771,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'sue': return who === s.player && sue(s, cmd.target, cmd.kind);
     case 'cabal': return who === s.player && meetCabal(s, cmd.act);
     case 'luck': return who === s.player && pickLuck(s, cmd.id);
+    case 'lead': return who === s.player && (cmd.act === 'fight' ? fightLead(s, cmd.lanes) : cmd.act === 'start' ? startLead(s) : endLead(s));
     case 'house': return who === s.player && (cmd.act === 'build' ? buildRoom(s, cmd.id, cmd.at) : moveRoom(s, cmd.at, cmd.to));
     case 'alien': return who === s.player && meetAlien(s, cmd.act);
     case 'broker': return who === s.player && meetBroker(s, cmd.act, cmd.at);
