@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-riese-gold",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Du bist der Riese",
+      "en": "You are the giant"
+    },
+    "text": {
+      "de": "Verbünden sich die Nachbarn gegen dich, siehst du sie jetzt am runden Tisch tuscheln, streust Gerüchte am offenen Fenster und liest an einer Wippe ab, ob sie sich trauen. Auch das Goldene Zeitalter und der Anteil deines Mitstreiters sind spielbare Szenen. Vorsicht beim Schwindeln: Die Nase wächst.",
+      "en": "When your neighbours unite against you, you now see them whispering at the round table, spread rumours at the open window and read from a seesaw whether they will dare. The golden age and the share of your comrade in arms are playable scenes too. Careful with fibs: the nose grows."
+    }
+  },
+  {
+    "id": "2026-12-27-gipfel-sterne",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Gipfelfahne, Wettschulden und Glückssterne",
+      "en": "Summit flags, silly bets and lucky stars"
+    },
+    "text": {
+      "de": "Steigst du in der Rangliste auf, pflanzt du deine Fahne jetzt selbst auf den Gipfel. Verlorene Wetten löst du vor laufender Kamera ein, zum Beispiel im Brunnen oder beim Ballett, und das andere Land lacht vor dem Fernseher mit. Und deine Glückssterne holst du dir direkt vom Nachthimmel.",
+      "en": "When you climb the ranking, you now plant your flag on the summit yourself. Lost bets are settled in front of the camera, in the fountain or with a ballet, while the other country laughs along on television. And you pick your lucky stars straight from the night sky."
+    }
+  },
+  {
     "id": "2026-12-27-lehnsherr-szene",
     "date": "2026-12-27",
     "image": "city",
