@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHORDS, DEFAULT_AUDIO, SCALES, SFX_GAP, audio, midiHz, parseSettings } from '../src/ui/audio';
+import { CHORDS, DEFAULT_AUDIO, SCALES, SFX_GAP, audio, midiHz, parseSettings, phrase } from '../src/ui/audio';
 
 describe('Klang', () => {
   it('liest Einstellungen robust', () => {
@@ -26,6 +26,21 @@ describe('Klang', () => {
     for (const mood of ['peace', 'war'] as const) {
       for (const c of CHORDS[mood]) for (const m of c) expect(midiHz(m)).toBeGreaterThan(80);
       for (const m of SCALES[mood]) expect(midiHz(m)).toBeLessThan(1000);
+    }
+  });
+
+  it('Melodien passen zum Akkord und springen nicht', () => {
+    let seed = 1;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (const mood of ['peace', 'war'] as const) for (const c of CHORDS[mood]) for (let k = 0; k < 40; k++) {
+      const q = phrase(c, SCALES[mood], 57 + k % 20, rnd), pc = c.map((m) => m % 12);
+      expect(q.length).toBeGreaterThan(2);
+      expect(pc).toContain(q[q.length - 1].m % 12);
+      for (const n of q) {
+        expect(SCALES[mood]).toContain(n.m);
+        if (!pc.includes(n.m % 12)) expect(pc.some((p) => [1, 11].includes((n.m - p + 24) % 12))).toBe(false);
+      }
+      for (let i = 1; i < q.length; i++) { expect(q[i].at).toBeGreaterThan(q[i - 1].at); expect(Math.abs(q[i].m - q[i - 1].m)).toBeLessThanOrEqual(9); }
     }
   });
 });
