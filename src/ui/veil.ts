@@ -1,5 +1,6 @@
 // Tarnnetze: Fahrzeug im Gelände, feindliches Flugzeug darüber (1000 breit, das Handy zeigt beim Fragen etwa 205 bis 795).
 
+import { figure } from './folk';
 import { VEIL_LANDS, VEIL_STAB, type VeilNet } from '../sim/veil';
 import { topicHtml } from './art';
 import { t } from './i18n';
@@ -54,11 +55,7 @@ function field(c: Ctx, s: VeilShot, t: number, b: number): void {
   if (s.nets) s.nets.forEach((n, i) => { const x = NX[i] - NW / 2, y = NY - NH / 2, w = 2.5 * Math.sin(t * 2 + i); box(c, 'rgba(8,14,24,.85)', x - 7, y - 7 + w, NW + 14, NH + 14, 10); weave(c, n, x, y + w, NW, NH, 1.1, i); net(c, x, y + w, NW, NH); c.strokeStyle = GOLD; c.lineWidth = 3; c.strokeRect(x, y + w, NW, NH); });
   for (let i = 0; i < 4; i++) soldier(c, 318 + i * 122, 512, 1.25, i, t, !s.on || b < 2.7 ? 'look' : seen ? 'oh' : 'glad'); // auf dem Handy unter den Netzen
 }
-function soldier(c: Ctx, x: number, y: number, k: number, i: number, t: number, mood: 'look' | 'glad' | 'oh'): void {
-  const sk = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'][i % 4]; c.save(); c.translate(x, y - (mood === 'glad' ? 7 * Math.abs(Math.sin(t * 5 + i)) : 0)); c.scale(k, k); oval(c, 'rgba(0,0,0,.28)', 0, 29, 24, 6); for (const d of [-7, 7]) { line(c, '#4a5236', 10, d, -8, d, 22); box(c, INK, d - 7, 20, 14, 9, 3); } box(c, '#667048', -19, -50, 38, 48, 9); box(c, '#4a5236', -19, -20, 38, 7, 2); for (const d of [-9, 9]) box(c, '#58623e', d - 6, -42, 12, 12, 2);
-  for (const d of [-1, 1]) { const h = mood === 'glad' ? -84 - 5 * Math.sin(t * 6 + i) : mood === 'oh' ? -64 : d > 0 && i % 2 ? -74 : -22; line(c, '#667048', 9, 17 * d, -43, 25 * d, (h - 43) / 2); line(c, sk, 7, 25 * d, (h - 43) / 2, (mood === 'oh' ? 13 : h < -70 && mood === 'look' ? 15 : 27) * d, h); }
-  oval(c, sk, 0, -67, 14, 16); c.fillStyle = '#56603c'; c.beginPath(); c.ellipse(0, -71, 19, 16, 0, Math.PI, 0); c.fill(); box(c, '#56603c', -21, -73, 42, 5, 2); const up = mood === 'look' ? -1.4 : 0; for (const d of [-5, 5]) { oval(c, '#fff', d, -65, 3.6); oval(c, INK, d, -65 + up, 2); } c.strokeStyle = '#6a2e22'; c.lineWidth = 2.4; if (mood === 'oh') oval(c, '#5a2a22', 0, -56, 3, 4); else { c.beginPath(); c.arc(0, -60, 5, 0.3, 2.8); c.stroke(); } c.restore();
-}
+function soldier(c: Ctx, x: number, y: number, k: number, i: number, t: number, mood: 'look' | 'glad' | 'oh'): void { const skin = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'][i % 4]; figure(c, x, y - (mood === 'glad' ? 7 * Math.abs(Math.sin(t * 5 + i)) : 0) + 28 * k, 1.12 * k, { coat: '#667048', legs: '#4a5236', hat: '#56603c', skin, hair: '#3a2a22', up: mood === 'glad' ? 0.9 + 0.1 * Math.sin(t * 6 + i) : mood === 'oh' ? 0.55 : 0, mood: mood === 'oh' ? 'oh' : 'glad', salute: mood === 'look' && i % 2 === 1 });}
 function camp(c: Ctx, s: VeilShot, t: number): void {
   const n = s.n ?? 0, g = c.createLinearGradient(0, 0, 0, 330); g.addColorStop(0, '#1a2450'); g.addColorStop(1, '#e08a5a'); c.fillStyle = g; c.fillRect(-60, -60, 1120, 420); for (let i = 0; i < 30; i++) oval(c, `rgba(255,255,255,${0.3 + 0.3 * Math.sin(t * 2 + i)})`, (i * 173) % 1000, (i * 47) % 150, 1.6);
   for (let i = 0; i < 20; i++) { const x = -20 + i * 56, k = 1 + ((i * 37) % 40) / 60; c.fillStyle = '#1c2f3a'; for (let q = 0; q < 3; q++) { c.beginPath(); c.moveTo(x - 30 * k + q * 6, 300 - q * 26 * k); c.lineTo(x, 246 - q * 26 * k); c.lineTo(x + 30 * k - q * 6, 300 - q * 26 * k); c.fill(); } } c.fillStyle = '#3a4a34'; c.fillRect(-60, 296, 1120, 460);
