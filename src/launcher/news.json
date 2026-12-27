@@ -2366,6 +2366,19 @@
     }
   },
   {
+    "id": "2026-12-27-tipprunde",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Die Tipprunde",
+      "en": "The prediction round"
+    },
+    "text": {
+      "de": "Mara, Emil und Otto tippen mit dir um die Wette: Wer gewinnt den Krieg da drüben? Fällt die Hauptstadt? Schaffst du es in der Rangliste nach oben? Wer als Einziger richtig liegt, räumt richtig ab. Nachhelfen ist erlaubt, und wer verliert, trägt den Gänsehut.",
+      "en": "Mara, Emil and Otto bet against you: who wins the war over there? Will the capital fall? Will you climb the rankings? Being the only one who is right pays best. Helping things along is allowed, and the loser wears the goose hat."
+    }
+  },
+  {
     "id": "2026-12-27-weltmaschine",
     "date": "2026-12-27",
     "image": "dawn",

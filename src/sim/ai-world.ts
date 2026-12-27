@@ -32,7 +32,7 @@ export function aiExtra(s: GameState, id: number, enemies: number[]): void {
   // Handel
   if (rand(s) < 0.3) {
     for (const r of [0, 1, 2, 3] as Res[]) {
-      if (surplus(s, id, r) >= (r === 3 ? 1 : 0) || (r === 3 && days < 100) || resPrice(s, r) > 0.07 * inc) continue;
+      if (surplus(s, id, r) >= (r === 3 ? 1 : 0) || (r === 3 && days < 100) || resPrice(s, r) > (r === 0 ? 0.15 : 0.07) * inc) continue; // Hunger kostet mehr als das Korn
       const from = seller(s, id, r);
       if (from >= 0) makeDeal(s, id, from, r, false);
       break;
