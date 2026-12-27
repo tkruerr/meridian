@@ -15,7 +15,7 @@ const both = (c: WinCtx, id: MinisterId, vet = false): string => {
 export function cabinetCard(c: WinCtx): string {
   const { s, esc } = c, post = openPost(s)!;
   const list = candidates(s, post).map((x) => `<button data-cmd="${esc(JSON.stringify({ t: 'hire', id: x.id }))}">${face(x.name, x.id)}<span>${esc(x.name)}, ${esc(t('mi_' + x.id))}<small>${both(c, x.id)}</small></span></button>`).join('');
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('cab_' + post)}<b>${esc(t('cab_' + post))}</b><p>${esc(t('cabText'))}</p><div class="aims">${list}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'hire', id: '' }))}">${esc(t('cabLater'))}</button></div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('cab_' + post)}<b>${esc(t('cab_' + post))}</b><p>${esc(t('cabText'))}</p><div class="aims"><button data-a="film" data-v="${DEAL_FILM.cabinet}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_cabinet'))}</small></span></button>${list}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'hire', id: '' }))}">${esc(t('cabLater'))}</button></div>`;
 }
 export function affairCard(c: WinCtx): string {
   const { s, esc } = c, a = s.cabinet!.affair!, m = s.cabinet!.in[a.post]!, cost = hushCost(s), poor = s.countries[s.player].treasury < cost;
