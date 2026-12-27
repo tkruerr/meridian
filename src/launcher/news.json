@@ -2210,6 +2210,19 @@
     }
   },
   {
+    "id": "2026-12-27-kombis",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Zehn geheime Kombis",
+      "en": "Ten secret combos"
+    },
+    "text": {
+      "de": "Manche Ideenkarten machen zusammen etwas Neues, wenn du sie direkt nacheinander spielst: eine Eismaschine, die singt, oder ein Karussell aus Kränen. Welche Karten zusammenpassen, verrät dir nur ein Rätsel im neuen Kombibuch. Findest du alle zehn?",
+      "en": "Some idea cards make something new when you play them right after each other: an ice cream machine that sings, or a carousel made of cranes. Only a riddle in the new combo book tells you which cards belong together. Can you find all ten?"
+    }
+  },
+  {
     "id": "2026-12-27-sternkarten",
     "date": "2026-12-27",
     "image": "dawn",

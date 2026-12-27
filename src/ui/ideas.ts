@@ -1,6 +1,6 @@
 // Emils Ideenkiste: die Hand mit Ideenkarten für den Frieden, in der Übersicht und auf einer eigenen Seite. Gemalte Karten in drei Farben.
 
-import { STAR_AT, STAR_FREE, STAR_JAM, STAR_JAM_STAB, STAR_MAGNET, STAR_SCARE, IDEA_EVERY, IDEA_FX, IDEA_HAND, IDEA_PIG_DAYS, IDEA_REST, IDEA_RUN, IDEA_RUN_MAX, IDEA_SITES, IDEA_SUITS, ideaBlock, ideaGain, ideaNeighbors, ideaNow, ideaPig, ideaPower, ideaRun, ideasOpen, ideaSuit, ideaWait, scaled, type IdeaId, type IdeaSuit, type StarId } from '../sim';
+import { STAR_AT, STAR_FREE, STAR_JAM, STAR_JAM_STAB, STAR_MAGNET, STAR_SCARE, IDEA_EVERY, IDEA_FX, IDEA_HAND, IDEA_PIG_DAYS, IDEA_REST, IDEA_RUN, IDEA_RUN_MAX, IDEA_SITES, IDEA_SUITS, ideaBlock, ideaGain, known, MIXES, mixGain, ideaNeighbors, ideaNow, ideaPig, ideaPower, ideaRun, ideasOpen, ideaSuit, ideaWait, scaled, type IdeaId, type IdeaSuit, type StarId } from '../sim';
 import { person } from '../render/scenes';
 import { make } from './art';
 import { castHtml } from './cast';
@@ -52,7 +52,7 @@ export function ideasHtml(c: WinCtx, page = false): string {
   const wait = ideaWait(s), suit = x.suit, run = x.run ?? 0, cmd = (id: IdeaId, swap?: true): string => esc(JSON.stringify({ t: 'idea', id, ...(swap ? { swap } : {}) }));
   const card = (id: IdeaId): string => {
     const b = ideaBlock(s, id), k = ideaSuit(id), up = Math.round((ideaPower(s, id) - 1) * 100), show = up > 0 && !(k === 'star' && STILL.includes(id)), why = b && b !== 'rest' ? t('ide_no_' + b, { v: c.fmt(ideaPig(s)) }) : '';
-    return `<div class="ideacard ${k}${show ? ' hot' : ''}"><button class="trick" data-cmd="${cmd(id)}" ${b ? 'disabled' : ''}><img class="topic" alt="" src="${ideaPic(id)}"><i class="suit" title="${esc(t('ide_s_' + k))}">${c.icon(SUIT_ICON[k])}</i>${show ? `<i class="plus">+${up}${percent()}</i>` : ''}<b>${esc(t('ide_' + id))}</b><small>${esc(why || ideaText(c, id))}</small></button>${page && b !== 'rest' && b !== 'war' ? `<button class="link" data-cmd="${cmd(id, true)}">${c.icon('RefreshCw')}${esc(t('ide_swap'))}</button>` : ''}</div>`;
+    return `<div class="ideacard ${k}${show ? ' hot' : ''}"><button class="trick" data-cmd="${cmd(id)}" ${b ? 'disabled' : ''}><img class="topic" alt="" src="${ideaPic(id)}"><i class="suit" title="${esc(t('ide_s_' + k))}">${c.icon(SUIT_ICON[k])}</i>${show ? `<i class="plus">+${up}${percent()}</i>` : ''}${known(s, id) ? `<i class="mixed">${esc(t('ide_mix'))}</i>` : ''}<b>${esc(t('ide_' + id))}</b><small>${esc(why || ideaText(c, id))}</small></button>${page && b !== 'rest' && b !== 'war' ? `<button class="link" data-cmd="${cmd(id, true)}">${c.icon('RefreshCw')}${esc(t('ide_swap'))}</button>` : ''}</div>`;
   };
   const chain = suit ? `<p class="idearun ${suit}">${Array.from({ length: IDEA_RUN_MAX }, (_, i) => `<i class="${i < run ? 'on' : ''}">${c.icon(SUIT_ICON[suit])}</i>`).join('')}<span>${esc(t(run < IDEA_RUN_MAX ? 'ide_run' : 'ide_run_max', { x: t('ide_s_' + suit), v: Math.round(IDEA_RUN * 100 * Math.min(IDEA_RUN_MAX - 1, run)) + percent() }))}</span></p>` : '';
   const hand = x.hand.length ? `<div class="hand">${x.hand.map(card).join('')}</div>` : `<p class="hint">${esc(t('ide_empty'))}</p>`;
@@ -60,10 +60,17 @@ export function ideasHtml(c: WinCtx, page = false): string {
   const boost = [x.wild && t('ide_wild'), x.twin && t('ide_twinned'), x.free && t(x.free === 1 ? 'ide_free1' : 'ide_free', { n: x.free })].filter(Boolean).map((y) => `<p class="hint good">${esc(y)}</p>`).join('');
   const goal = STAR_AT[x.gifts ?? 0], star = goal && !x.offer ? `<p class="idearun star"><i class="on">${c.icon('Star')}</i><span>${esc(t(goal - (x.played ?? 0) === 1 ? 'ide_next1' : 'ide_next', { n: goal - (x.played ?? 0) }))}</span></p>` : '';
   const rules = page ? `<p class="hint">${esc(t('ide_rules', { r: IDEA_REST, n: IDEA_SITES, e: IDEA_EVERY }))}</p>${(Object.keys(IDEA_SUITS) as IdeaSuit[]).filter((k) => k !== 'star' || x.stars?.length).map((k) => `<p class="idearun ${k}"><i class="on">${c.icon(SUIT_ICON[k])}</i><span><b>${esc(t('ide_s_' + k))}:</b> ${esc((k === 'star' ? x.stars! : IDEA_SUITS[k]).map((id) => t('ide_' + id)).join(', '))}</span></p>`).join('')}${x.played ? `<p class="hint">${esc(t('ide_tally', { n: x.played, m: x.best ?? 1 }))}</p>` : ''}` : '';
-  return `<div class="tricks ideas"><div class="whois">${castHtml('emil')}<b>${esc(t('ide_h'))}</b><i>${x.hand.length}/${IDEA_HAND}</i></div>${chain}${boost}${hand}${now}<p class="hint">${esc(!ideasOpen(s) ? t('ide_war') : wait ? t(wait === 1 ? 'ide_wait1' : 'ide_wait', { d: wait }) : t('ide_hint'))}</p>${star}${rules}</div>`;
+  const got = x.found?.length ?? 0, book = page ? `<h3>${esc(t('ide_book', { n: got, m: MIXES.length }))}</h3><p class="hint">${esc(t('ide_book_s'))}</p><ul class="mixbook">${MIXES.map((q, i) => { const on = x.found?.includes(i); return `<li class="${on ? 'on' : ''}">${on ? q.pair.map((id) => `<img alt="" src="${ideaPic(id)}">`).join('') : `<i>?</i>`}<span><b>${esc(on ? t('mix_' + i) : t('ide_secret', { n: i + 1 }))}</b><small>${esc(on ? q.pair.map((id) => t('ide_' + id)).join(' + ') + ': ' + mixText(c, i, mixGain(s, i)) : t(`mix_${i}_q`))}</small></span></li>`; }).join('')}</ul>` : '';
+  return `<div class="tricks ideas"><div class="whois">${castHtml('emil')}<b>${esc(t('ide_h'))}</b><i>${x.hand.length}/${IDEA_HAND}</i></div>${chain}${x.base && ideasOpen(s) ? `<p class="hint">${esc(t('ide_last', { x: t('ide_' + x.base) }))}</p>` : ''}${boost}${hand}${now}<p class="hint">${esc(!ideasOpen(s) ? t('ide_war') : wait ? t(wait === 1 ? 'ide_wait1' : 'ide_wait', { d: wait }) : t('ide_hint'))}</p>${star}${rules}${book}</div>`;
 }
 /** Sternkarten, bei denen mehr Stärke nichts ändert */
 const STILL: readonly IdeaId[] = ['magnet', 'alarm', 'rainbow', 'twin'];
+const mixText = (c: WinCtx, i: number, v: number): string => t('mix_g_' + MIXES[i].kind, { v: c.fmt(v) });
+/** Eine Kombi wurde zum ersten Mal entdeckt */
+export function mixCard(c: WinCtx): string {
+  const { s, esc } = c, { i, v } = s.ideas!.mix!, [a, b] = MIXES[i].pair;
+  return `<div class="offer dilemma waraim ideas mixcard" role="dialog"><div class="mixpics"><img alt="" src="${ideaPic(a)}"><i>${c.icon('Plus')}</i><img alt="" src="${ideaPic(b)}"></div><b>${esc(t('mix_' + i))}</b><p>${esc(t(`mix_${i}_t`))}</p><p class="good">${esc(t('ide_found', { n: s.ideas!.found!.length, m: MIXES.length }))} ${esc(mixText(c, i, v))}</p><div class="aims"><button data-cmd="${esc(JSON.stringify({ t: 'mix' }))}">${c.icon('Star')}<span>${esc(t('ide_mix_ok'))}<small>${esc(t('ide_mix_ok_s'))}</small></span></button></div></div>`;
+}
 /** Drei Sternkarten zur Wahl: Eine kommt für immer in die Kiste */
 export function starsCard(c: WinCtx): string {
   const { s, esc } = c, ids: StarId[] = s.ideas!.offer!.ids, few = !s.ideas!.stars?.length, plain: WinCtx = { ...c, s: { ...s, ideas: { hand: [], n: 0, next: 0, at: 0 } } }; // ohne die laufende Serie

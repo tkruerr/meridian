@@ -74,6 +74,7 @@ export const ACHIEVEMENTS = [
   C('rocketeer', 'rocket', 5, (s) => counter(s, 'missile')),
   C('spymaster', 'eye', 5, (s) => counter(s, 'spy')),
   C('diplomat', 'globe', 3, (s) => counter(s, 'votes')),
+  C('mixer', 'star', 5, (s) => s.ideas?.found?.length ?? 0),
   T('general', 'medal', (s, p) => s.armies.some((a) => a.owner === p && a.gen && a.gen.xp >= 400)),
   C('missions', 'medal', 15, (s) => (s.missionsDone ?? 0)),
   T('rich', 'coins', (s, p) => n(s, p).treasury >= s.stats[p].income * 365 && s.day > 365),
