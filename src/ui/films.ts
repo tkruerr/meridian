@@ -581,6 +581,8 @@ export const battleFilm = (o: Studio, fresh: boolean): Film => reel((function* (
     ], own, en),
   };
   if (!act) return;
+  // Der Befehl kam zu spät: Die Schlacht war schon vorbei, während die Szene lief
+  if (act !== 'go' && !outcome) { yield { shot: field(), chap, text: t('fb_gone') }; return; }
   const how = (act === 'go' ? 'go' : outcome) as 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go';
   yield { shot: field(how), chap, who: you(o), text: t(inTurn('fb_say_' + act, 3, s.day)), ms: 3000, sound: how === 'pull' ? undefined : 'battle' };
   yield { shot: field(how), chap, title: how === 'go' ? undefined : t(`fb_t_${how}`), text: t(inTurn('fb_end_' + how, 3, s.day)), sound: how === 'flankWin' ? 'cheer' : how === 'flankLose' ? 'loss' : 'war' };
