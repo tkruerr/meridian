@@ -1244,3 +1244,16 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 .lhbar em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
 /* Weg zum Startbildschirm oben in den Einstellungen */
 .sound .home{margin:14px 16px;padding:0 0 12px;border-bottom:1px solid var(--line)}.sound .home button{width:100%;justify-content:center;min-height:44px;border-color:var(--gold)}.sound .home button svg.i{color:var(--gold)}.sound .home .hint{margin:6px 0 0}
+/* Tabelle der Weltspiele (ui/worldgames.ts) */
+.wsptab { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 3px; }
+.wsptab li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 3px 8px; border-radius: 4px; background: rgba(255,255,255,.05); font-size: .9em; }
+.wsptab li.me { background: rgba(240,184,58,.2); }
+/* Stempelheft und Koffer der Weltreise (ui/voyage.ts) */
+.vystamps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 8px 0; }
+.vystamps span { padding: 4px 2px; border: 1px dashed rgba(255,255,255,.25); border-radius: 4px; font-size: .74em; text-align: center; opacity: .55; }
+.vystamps span.on { border: 1px solid var(--gold, #f0b83a); color: var(--gold, #f0b83a); opacity: 1; transform: rotate(-2deg); }
+.vybags { display: flex; align-items: center; gap: 12px; margin: 6px 0 10px; }
+.vybags b { flex: 1; }
+.vybags span { display: inline-flex; align-items: center; gap: 4px; }
+.vybags svg { width: 15px; height: 15px; }
+.vyride { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }

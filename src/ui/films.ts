@@ -141,6 +141,8 @@ import { goneTrick, hatTrick, MAGIC_ROUNDS, MAGIC_STAB, MAGIC_THINGS, magicOpen 
 import { hatSpot, MAGIC_WAIT, type MagicShot } from './magic';
 import { CAKE_FOLK, CAKE_SIZES, CAKE_STAB, cakeCase, cakeClash, cakeOpen } from '../sim/cake';
 import { cakeSpot, type CakeShot } from './cake';
+import { ZODIAC, ZODIAC_SLIPS, ZODIAC_STAB, zodiacOpen, zodiacSky } from '../sim/zodiac';
+import { zodiacSpot, type ZodiacShot } from './zodiac';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1777,6 +1779,30 @@ export const cakeFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   const n = x.done; if (!n) return;
   yield { shot: shot('end', { n }), chap: t('cke_sum', { p: x.pts, m: total * 2 }), title: t('cke_e' + n), text: t(`cke_e${n}_s`, { a: CAKE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- In der Sternwarte ----------
+export const zodiacFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.zodiac; if (!x || !zodiacOpen(s)) return;
+  const place = t('zod_place', { date: o.date() }), on = () => s.zodiac === x && zodiacOpen(s), total = ZODIAC.length, shot = (what: ZodiacShot['what'], more: Partial<ZodiacShot> = {}): Shot => ({ k: 'zodiac', what, seed: x.seed, round: Math.min(x.round, total - 1), ...more });
+  if (!x.round && x.pos === 1 && !x.slips) {
+    let go = false;
+    yield { shot: shot('scene'), chap: place, title: t('zod_t'), text: t('zod_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Play', label: t('zod_go'), sub: t('zod_go_s', { a: ZODIAC_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('zod_no'), go: () => o.run({ t: 'zodiac', pick: -1 }) }] };
+    if (!go || !on()) return;
+  }
+  while (on()) {
+    const r = x.round, q = zodiacSky(x.seed, r), chap = t('zod_pts', { n: r + 1, m: total, p: x.pts }), was = x.pts;
+    yield { shot: shot('show'), chap, text: t('zod_look' + r), sound: 'move', ms: 6000, hold: true, grip: true };
+    let bad: number | undefined;
+    while (on() && x.round === r) {
+      let pick = -1; const slips = x.slips, pos = x.pos;
+      yield { shot: shot('draw', { pos, bad, hint: slips > 0 }), chap, text: bad !== undefined ? t('zod_miss', { n: ZODIAC_SLIPS - slips }) : pos === 1 ? t('zod_first') : t('zod_next', { a: pos, b: q.form.at.length }), hint: r || pos > 1 || slips ? undefined : { face: castHtml('mara'), text: t('zod_tip') }, sound: bad !== undefined ? 'boo' : pos > 1 ? 'select' : undefined, picks: q.stars.map((v, i) => ({ v, i })).filter(({ i }) => i >= pos).map(({ v, i }): Pick => ({ icon: '', bare: true, spot: zodiacSpot(v), label: t('zod_nr', { n: i + 1 }), go: () => { pick = i; } })) };
+      if (pick < 0 || !on()) return; o.run({ t: 'zodiac', pick }); bad = pick === pos ? undefined : pick;
+    }
+    const won = x.pts - was; yield { shot: { k: 'zodiac', what: 'done', seed: x.seed, round: r, pos: won ? q.form.at.length : 1 }, chap: t('zod_pts', { n: r + 1, m: total, p: x.pts }), grip: true, text: `${t(won > 1 ? 'zod_yes' : won ? 'zod_ok' : 'zod_help')} ${t('zod_f_' + q.form.id)}`, sound: won ? 'cheer' : undefined };
+  }
+  const n = x.done; if (!n) return;
+  yield { shot: shot('end', { n }), chap: t('zod_sum', { p: x.pts, m: total * 2 }), title: t('zod_e' + n), text: t(`zod_e${n}_s`, { a: ZODIAC_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------

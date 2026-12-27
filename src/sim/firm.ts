@@ -148,7 +148,8 @@ export function firmStep(s: GameState): void {
   const by = buyer(s);
   if (f && r < firmRisk(f)) s.firmAsk = { how: 'slump', i, until, ...(by >= 0 ? { by } : {}) };
   else if (f && f.level >= 2 && f.half === undefined && by >= 0 && r > 0.84) s.firmAsk = { how: 'bid', i, by, until };
-  else if (fresh) { const opts = founders(s); if (!opts!.length) return; s.firmAsk = { how: 'found', i: -1, opts, until }; }
+  else if (fresh) { const opts = founders(s); if (!opts!.length) return; if (s.countries[p].treasury < inc(s) * FOUND_DAYS) { s.firmNext = s.day + 20; return; } // ohne Startgeld kommen die Gründer später wieder
+    s.firmAsk = { how: 'found', i: -1, opts, until }; }
   else if (f) s.firmAsk = { how: 'grow', i, until };
   else return;
   s.asked = s.day;

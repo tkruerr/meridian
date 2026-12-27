@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-sternwarte",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "In der Sternwarte: Zeichne den Himmel!",
+      "en": "At the observatory: draw the sky!"
+    },
+    "text": {
+      "de": "Ein Sternbild leuchtet auf, dann verschwinden die Linien. Verbinde die Sterne aus dem Gedächtnis, und der Himmel zeigt dir, was du gezeichnet hast: Katze, Rakete oder doch eine Bratpfanne?",
+      "en": "A constellation lights up, then the lines vanish. Connect the stars from memory, and the sky shows you what you have drawn: a cat, a rocket or a frying pan after all?"
+    }
+  },
+  {
     "id": "2026-12-27-abendlicht",
     "date": "2026-12-27",
     "image": "city",
@@ -1700,6 +1713,32 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-weltreise",
+    "date": "2026-12-27",
+    "image": "air",
+    "title": {
+      "de": "In 80 Tagen um die Welt",
+      "en": "Around the world in 80 days"
+    },
+    "text": {
+      "de": "Tante Trude (74) und ihre Gans Hilde wollen um die Welt! Flugzeug, Zug oder Kamel? Du wählst jeden Halt und siehst ihre Route auf der Karte. Jeder Kontinent bringt einen Stempel, jedes Fest und jeder Markt füllt den Koffer. Aber wehe, der Kaffee wird kalt!",
+      "en": "Aunt Trudy (74) and Hilda the goose want to travel the world! Plane, train or camel? You choose every stop and follow their route on the map. Every continent earns a stamp, every feast and market fills the suitcase. But do not let the coffee get cold!"
+    }
+  },
+  {
+    "id": "2026-12-27-weltspiele",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Die Weltspiele kommen!",
+      "en": "The World Games are coming!"
+    },
+    "text": {
+      "de": "Käserollen, Badewannen-Rudern, Gummistiefel-Weitwurf: Alle drei Jahre trifft sich die ganze Welt. Hol die Spiele in dein Land, trainiere dein Team oder koche Omas geheime Kraftsuppe. Und dann: auf Nummer sicher gehen oder alles auf Gold setzen?",
+      "en": "Cheese rolling, bathtub rowing, welly throwing: every three years the whole world meets. Bring the Games to your country, train your team or cook the secret power soup. And then: play it safe or go all out for gold?"
     }
   },
   {

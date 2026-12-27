@@ -1,5 +1,6 @@
 // Konfetti-Alarm: die Altstadt von oben, 7 mal 4 Felder (1000 breit, das Handy zeigt beim Fragen etwa 205 bis 795), am Ende der blanke Marktplatz.
 
+import { figure } from './folk';
 import { SWEEP_CELLS, SWEEP_STAB, SWEEP_W } from '../sim/sweep';
 import { topicHtml } from './art';
 import { t } from './i18n';
@@ -37,9 +38,7 @@ function town(c: Ctx, s: SweepShot, t: number, b: number): void {
   if (s.stuck && q >= 1) { for (let i = 0; i < 3; i++) { const an = t * 3 + i * 2.1; c.fillStyle = GOLD; c.font = '700 20px sans-serif'; c.textAlign = 'center'; c.fillText('★', px + 26 * Math.cos(an), py - 26 + 7 * Math.sin(an)); } }
   for (let i = 0; i < 7; i++) person(c, 292 + i * 70, 470 + (i % 2) * 24, 1.1, i, t, !s.stuck); // unten nur auf dem Handy zu sehen
 }
-function person(c: Ctx, x: number, y: number, k: number, i: number, t: number, glad: boolean): void {
-  c.save(); c.translate(x, y - (glad ? 5 * Math.abs(Math.sin(t * 5 + i)) : 0)); c.scale(k, k); for (const d of [-6, 6]) line(c, '#33466b', 7, d, -20, d, 0); box(c, ['#e2604a', '#5aa7e0', '#e0a03a', '#8d5aa8', '#4fa078'][i % 5], -14, -56, 28, 40, 8); for (const d of [-1, 1]) line(c, SK[i % 4], 6, 13 * d, -50, 23 * d, glad ? -72 - 5 * Math.sin(t * 6 + i) : -34); oval(c, SK[i % 4], 0, -70, 12, 14); c.fillStyle = HA[(i * 3) % 4]; c.beginPath(); c.ellipse(0, -74, 13, 11, 0, Math.PI, 0); c.fill(); for (const d of [-4, 4]) oval(c, INK, d, -69, 1.8); c.strokeStyle = '#7a3a2a'; c.lineWidth = 2; c.beginPath(); if (glad) c.arc(0, -66, 4, 0.3, 2.8); else c.arc(0, -60, 4, 3.6, 5.8); c.stroke(); if (i % 3 === 1) { line(c, '#8a6238', 3.4, 25, -46, 25, 0); box(c, GOLD, 17, -3, 16, 9, 2); } c.restore();
-}
+function person(c: Ctx, x: number, y: number, k: number, i: number, t: number, glad: boolean): void { figure(c, x, y - (glad ? 5 * Math.abs(Math.sin(t * 5 + i)) : 0), 0.92 * k, { coat: ['#a84c3e', '#4a769c', '#b0803a', '#735484', '#4a7a62'][i % 5], skin: SK[i % 4], hair: HA[(i * 3) % 4], up: glad ? 0.9 + 0.1 * Math.sin(t * 6 + i) : 0, mood: glad ? 'glad' : 'oh', i }); if (i % 3 === 1) { line(c, '#8a6238', 3.4 * k, x + 24 * k, y - 46 * k, x + 24 * k, y); box(c, GOLD, x + 16 * k, y - 3 * k, 16 * k, 9 * k, 2); } }
 function market(c: Ctx, s: SweepShot, t: number): void {
   const n = s.n ?? 1, g = c.createLinearGradient(0, 0, 0, 320); g.addColorStop(0, '#5ab0e0'); g.addColorStop(1, '#d9f0f5'); c.fillStyle = g; c.fillRect(-60, -60, 1120, 420); oval(c, '#fff3c4', 170, 70, 38); for (let i = 0; i < 4; i++) { const x = ((i * 290 + t * 12) % 1200) - 100; oval(c, 'rgba(255,255,255,.85)', x, 66 + (i % 2) * 36, 48, 16); oval(c, 'rgba(255,255,255,.85)', x + 26, 56 + (i % 2) * 36, 30, 17); }
   for (let i = 0; i < 9; i++) { const x = -40 + i * 122, h = 130 + ((i * 53) % 60); box(c, ['#f3dfb8', '#e8b9a0', '#cfe0c8', '#f0d0c0', '#c8d4e8'][i % 5], x, 330 - h, 114, h, 2); c.fillStyle = ROOF[i % 5]; c.beginPath(); c.moveTo(x - 6, 332 - h); c.lineTo(x + 57, 272 - h); c.lineTo(x + 120, 332 - h); c.fill(); for (let k = 0; k < 6; k++) { box(c, '#6a8fa8', x + 16 + (k % 3) * 31, 348 - h + (k > 2 ? 48 : 0), 20, 28, 2); box(c, '#ff8a9a', x + 14 + (k % 3) * 31, 376 - h + (k > 2 ? 48 : 0), 24, 5, 2); } }

@@ -1,5 +1,6 @@
 // Spürhund Bello: Nebel über dem Wald, 8 mal 4 Felder (1000 breit, das Handy zeigt beim Fragen etwa 205 bis 795).
 
+import { figure } from './folk';
 import { DOG_CELLS, DOG_STAB, DOG_W, dogFar } from '../sim/dog';
 import { topicHtml } from './art';
 import { t } from './i18n';
@@ -17,7 +18,7 @@ const mid = (k: number): [number, number] => (k < 0 ? [X0 - 34, Y0 + 3.5 * H] : 
 export function bello(c: Ctx, x: number, y: number, k: number, t: number, run: boolean, dir = 1): void {
   c.save(); c.translate(x, y); c.scale(k * dir, k); const g = run ? Math.sin(t * 22) * 6 : 0; line(c, FUR, 5, -17, -18, -28, -30 + 5 * Math.sin(t * 16)); for (const [a, d] of [[-13, 1], [-7, -1], [9, 1], [15, -1]]) line(c, FUR, 5, a, -12, a + g * d, 0); oval(c, FUR, 0, -17, 20, 10); box(c, '#e2453a', 9, -31, 8, 14, 3); oval(c, FUR, 19, -32, 11, 10); oval(c, '#e8b98c', 28, -28, 8, 6); oval(c, INK, 34, -31, 3.2, 2.6); oval(c, INK, 21, -35, 2); oval(c, EAR, 11, -31, 5, 10, 0.25); oval(c, '#ff8a9a', 29, -21 + (run ? 0 : Math.sin(t * 9)), 3, 4); c.restore();
 }
-function kid(c: Ctx, x: number, y: number, k: number, i: number, up: number): void { c.save(); c.translate(x, y); c.scale(k, k); for (const d of [-5, 5]) line(c, '#33466b', 5, d, -12, d, 0); box(c, ['#e2604a', '#5aa7e0', '#ffd36b', '#8d5aa8'][i % 4], -10, -32, 20, 22, 6); line(c, SK[i % 4], 4.5, 9, -28, 17, -28 - 18 * up); line(c, SK[i % 4], 4.5, -9, -28, -17, -28 - 18 * (1 - up)); oval(c, SK[i % 4], 0, -42, 11, 12); c.fillStyle = HA[i % 4]; c.beginPath(); c.ellipse(0, -46, 12, 8, 0, Math.PI, 0); c.fill(); if (i % 2) for (const d of [-13, 13]) oval(c, HA[i % 4], d, -42, 4, 6); for (const d of [-4, 4]) oval(c, INK, d, -41, 1.6); c.strokeStyle = '#7a3a2a'; c.lineWidth = 1.8; c.beginPath(); c.arc(0, -38, 4, 0.3, 2.8); c.stroke(); c.restore(); }
+function kid(c: Ctx, x: number, y: number, k: number, i: number, up: number): void { figure(c, x, y, 0.6 * k, { coat: ['#a84c3e', '#4a769c', '#b8923a', '#735484'][i % 4], skin: SK[i % 4], hair: HA[i % 4], up, i }); }
 function tree(c: Ctx, x: number, y: number, k: number, f = '#3f7a4a'): void { box(c, '#6b4630', x - 3 * k, y - 10 * k, 6 * k, 10 * k, 1); for (let i = 0; i < 3; i++) { const w = (17 - i * 4) * k, b = y - (8 + i * 11) * k; c.fillStyle = f; c.beginPath(); c.moveTo(x - w, b); c.lineTo(x, b - 19 * k); c.lineTo(x + w, b); c.fill(); } }
 export function drawDog(c: Ctx, s: DogShot, t: number, b: number): void { c.save(); c.lineCap = c.lineJoin = 'round'; if (s.what === 'end') camp(c, s, t); else wood(c, s, t, b); c.restore(); }
 function wood(c: Ctx, s: DogShot, t: number, b: number): void {

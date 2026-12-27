@@ -278,6 +278,13 @@ export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
+/** In 80 Tagen um die Welt (voyage.ts) */
+export type VoyageMode = 'plane' | 'train' | 'camel';
+export type VoyageAct = 'pack' | 'grand' | 'no' | 'go' | 'home' | 'show' | 'sell';
+export interface VoyageStop { city: number; mode: VoyageMode; kind: 'fest' | 'market' | 'brain' }
+/** Weltspiele (worldgames.ts) */
+export type WorldSport = 'tub' | 'pull' | 'cheese' | 'stairs' | 'boot' | 'cycle';
+export type WorldgamesAct = 'bid' | 'lavish' | 'back' | 'skip' | 'steady' | 'coach' | 'soup' | 'safe' | 'bold' | 'done';
 /** Bestmarken und Wetten auf der Rangliste (ladder.ts) */
 export type LadderAct = 'feast' | 'fund' | 'brains' | 'near' | 'far' | 'no' | 'pay' | 'silly' | 'dodge';
 /** Forderungen des Lehnsherrn und Antworten darauf (liege.ts) */
@@ -518,6 +525,7 @@ export type GameEvent =
   | { type: 'capsule'; how: 'start' | 'sunk' | 'due' | 'done'; kept?: boolean }
   | { type: 'magic'; how: 'start' | 'done'; n?: number }
   | { type: 'cake'; how: 'start' | 'done'; n?: number }
+  | { type: 'zodiac'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -580,6 +588,8 @@ export type GameEvent =
   | { type: 'luck'; how: 'star'; n: number; need: number }
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
+  | { type: 'voyage'; how: 'offer' | 'start' | 'stop' | 'home' | 'late' | 'done'; city?: number; n?: number; gold?: number }
+  | { type: 'worldgames'; how: 'bid' | 'train' | 'start' | 'end' | 'host' | 'steady' | 'coach' | 'soup' | 'medal' | 'scandal' | 'off' | 'done'; c?: number; n?: number; gold?: number; sport?: WorldSport }
   | { type: 'ladder'; how: 'top' | 'ask' | 'debt' | 'won' | 'off' | LadderAct; foe?: number; gold?: number; n?: number }
   | { type: 'liege'; how: 'start' | 'caught' | 'fine' | LiegeAct; lord: number; id?: LiegeId | 'free' | 'rise'; gold?: number }
   | { type: 'warbond'; how: 'start' | WarbondAct }
@@ -774,6 +784,8 @@ export interface Capsule { next: number; count: number; until?: number; vow?: nu
 export interface MagicJob { until: number; seed: number; round: number; hits: number; done?: number }
 /** Tortenkrimi: Fall, Punkte, schon falsch beschuldigter Platz; done nur im Film nach dem Ende (cake.ts) */
 export interface CakeJob { until: number; seed: number; round: number; pts: number; tried?: number; done?: number }
+/** Sternwarte: Bild, Punkte, verbundene Sterne, Fehler im Bild; done nur im Film nach dem Ende (zodiac.ts) */
+export interface ZodiacJob { until: number; seed: number; round: number; pts: number; pos: number; slips: number; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -917,6 +929,10 @@ export interface GameState {
   /** Eingeweiht (cabal.ts): Länder ids schlagen am Tag until gegen foe los; ask wartet auf den Spieler. */
   cabal?: { foe: number; ids: number[]; until: number; ask?: true; join?: true; warned?: true };
   cabalNext?: number;
+  /** Tante Trudes Weltreise (voyage.ts): n das wievielte Mal, next Ankunft oder nächstes Angebot, left Reisetage bis zur Frist, path besuchte Städte, lands Stempel. */
+  voyage?: { n: number; next: number; card?: 'offer' | 'stop' | 'end'; until?: number; grand?: boolean; home?: number; at?: number; to?: number; from?: number; mode?: VoyageMode; kind?: VoyageStop['kind']; left?: number; path?: number[]; lands?: Continent[]; opts?: VoyageStop[]; bags?: Record<VoyageStop['kind'], number>; late?: boolean };
+  /** Weltspiele (worldgames.ts): n das wievielte Mal, phase was als Nächstes kommt, next ab wann, form der Trainingsstand, i der Wettkampf, mine und foes die Punkte. */
+  worldgames?: { n: number; phase: 'idle' | 'train' | 'run'; next: number; card?: 'bid' | 'train' | 'event' | 'end'; until?: number; cand?: [number, number]; host?: number; form: number; soup?: boolean; scandal?: boolean; list?: WorldSport[]; i: number; last?: number; mine: number; foes?: { c: number; p: number }[] };
   /** Rangliste (ladder.ts): best die beste belohnte Stufe, next ab wann wieder jemand wettet, near und far die Angebote, bet die laufende Wette. */
   ladder?: { best: number; next: number; card?: 'top' | 'ask' | 'debt'; until?: number; near?: number; far?: number; bet?: { foe: number; until: number; win: number; lose: number } };
   /** Der Spieler ist Vasall (liege.ts): Vertrauen des Lehnsherrn, Mut im Volk, n Forderungen bisher, next Tag der nächsten. */
@@ -1042,6 +1058,7 @@ export interface GameState {
   capsule?: Capsule; // Zeitkapsel (capsule.ts)
   magic?: MagicJob; magicNext?: number; // Zaubershow (magic.ts)
   cake?: CakeJob; cakeNext?: number; // Tortenkrimi (cake.ts)
+  zodiac?: ZodiacJob; zodiacNext?: number; // Sternwarte (zodiac.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)

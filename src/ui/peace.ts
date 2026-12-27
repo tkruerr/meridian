@@ -2,6 +2,7 @@
 // Die Auswahl der Klauseln lebt nur hier; erst „Vertrag vorlegen“ macht daraus einen Befehl.
 
 import { ladderLine } from './ladder';
+import { voyageLine } from './voyage';
 import { CLAIM_DAYS, DISARM_SHARE, REPAR_SHARE, TREATY_YEARS, ULT_DAYS, atWar, borderLand, cityLand, clauseCost, clauseGold, clauseOptions, clauseTech, isGive, aiAcceptsPeace, EAGER_DAYS, stillConfident, stillEager, enemiesOf, findWar, coldWar, massed, offeredDeal, rumpLand, treatyBudget, treatyRest, ultimatumAnswer, ultimatumBlock, ultimatumOptions, type Clause, type Command, type GameState } from '../sim';
 import { topicHtml } from './art';
 import { flagHtml } from './flags';
@@ -148,6 +149,8 @@ export function treatySituation(c: WinCtx): { cls: string; text: string; c?: num
   const { s } = c, p = s.player, out: { cls: string; text: string; c?: number }[] = [];
   const bet = ladderLine(c);
   if (bet) out.push(bet);
+  const trip = voyageLine(c);
+  if (trip) out.push(trip);
   for (const x of s.claims ?? []) {
     if (x.a === p) out.push({ cls: x.vow ? 'bad' : 'good', text: t(x.vow ? 'sit_claim' : 'sit_cause', { c: c.name(x.b), date: c.fdate(x.until) }), c: x.b });
     else if (x.b === p) out.push({ cls: 'bad', text: t('sit_caused', { c: c.name(x.a), date: c.fdate(x.until) }), c: x.a });

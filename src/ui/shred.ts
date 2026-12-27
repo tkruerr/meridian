@@ -1,5 +1,6 @@
 // Zerschnittener Bauplan: neun Streifen auf dem Schreibtisch, am Ende steht die Erfindung in der Werkhalle (1000 breit, das Handy zeigt beim Fragen etwa 205 bis 795).
 
+import { figure } from './folk';
 import { SHRED_JUMP, SHRED_N } from '../sim/shred';
 import { topicHtml } from './art';
 import { t } from './i18n';
@@ -55,9 +56,7 @@ function desk(c: Ctx, s: ShredShot, t: number, b: number): void {
   if (u === 1) for (let i = 1; i < SHRED_N; i++) if (s.order[i] === s.order[i - 1] + 1 && i !== s.held && i - 1 !== s.held) for (const y of [Y + 22, Y + H - 34]) { c.save(); c.translate(X + i * W, y); c.rotate(((i * 7) % 5 - 2) * 0.06); box(c, 'rgba(255,240,190,.82)', -17, 0, 34, 12, 1); c.restore(); }
   if (done && s.was) for (let i = 0; i < 26; i++) { const q = Math.min(1, b / 1.6), a = i * 0.72; c.globalAlpha = 1 - q; oval(c, i % 2 ? GOLD : '#fff', 500 + 330 * q * Math.cos(a), 186 + 190 * q * Math.sin(a), 5); c.globalAlpha = 1; }
 }
-function person(c: Ctx, x: number, y: number, i: number, up: number): void {
-  const S = SKIN[i % 4]; for (const d of [-1, 1]) line(c, S, 7, x + 13 * d, y + 34, x + 24 * d, y + 34 - 38 * up); box(c, i % 3 === 1 ? '#f4f7fa' : ['#5aa7e0', '', '#e0a03a'][i % 3], x - 17, y + 18, 34, 110, 9); oval(c, S, x, y, 14, 16); c.fillStyle = HAIR[(i * 3) % 4]; c.beginPath(); c.ellipse(x, y - 4, 15, 13, 0, Math.PI, 0); c.fill(); for (const e of [-5, 5]) oval(c, INK, x + e, y + 1, 2); c.strokeStyle = '#7a2a26'; c.lineWidth = 2; c.beginPath(); c.arc(x, y + 5, 5, 0.2, 2.9); c.stroke();
-}
+function person(c: Ctx, x: number, y: number, i: number, up: number): void { figure(c, x, y + 116, 1.45, { coat: ['#4a769c', '#c8c0b0', '#b0803a'][i % 3], skin: SKIN[i % 4], hair: HAIR[(i * 3) % 4], up, i }); }
 function hall(c: Ctx, s: ShredShot, t: number, b: number): void {
   const n = s.n ?? 0, g = c.createLinearGradient(0, 0, 0, 400); g.addColorStop(0, '#f2c27c'); g.addColorStop(1, '#fdeccb'); c.fillStyle = g; c.fillRect(-60, -60, 1120, 460);
   for (let i = 0; i < 7; i++) { box(c, '#fff6de', -30 + i * 160, -40, 120, 190, 60); for (const d of [40, 80]) line(c, '#d99f5e', 4, -30 + i * 160 + d, -40, -30 + i * 160 + d, 150); line(c, '#d99f5e', 4, -30 + i * 160, 60, 90 + i * 160, 60); } box(c, '#a8683f', -60, 330, 1120, 430, 0); for (let i = 0; i < 8; i++) line(c, 'rgba(70,34,16,.3)', 3, -60, 352 + i * 44, 1060, 352 + i * 44);

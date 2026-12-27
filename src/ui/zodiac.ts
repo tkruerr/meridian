@@ -1,0 +1,71 @@
+// Die Sternwarte im Bild (1000 breit, das Handy zeigt beim Fragen etwa 205 bis 795, sonst 290 bis 710; am Rechner beginnt der Text bei y 380): Kuppel mit Fernrohr
+// über der Stadt, dann der Blick in den Himmel. Aus dem fertigen Linienzug wird für einen Augenblick das, was er darstellt.
+
+import { zodiacSky, ZODIAC_STAB } from '../sim/zodiac';
+import { topicHtml } from './art';
+import { figure } from './folk';
+import { t as say } from './i18n';
+import { child } from './quiz';
+import { box, ease, glow, line, oval } from './slips';
+import type { WinCtx } from './windows';
+
+type Ctx = CanvasRenderingContext2D;
+export const ZODIAC_FILM = 88; // Platz in FILMS (main.ts)
+/** show: Linien leuchten, dann verlöschen sie; draw: selbst verbinden; done: fertiges Bild; pos: schon verbundene Sterne; bad: falscher Stern; hint: nächster Stern funkelt */
+export interface ZodiacShot { what: 'scene' | 'show' | 'draw' | 'done' | 'end'; seed: number; round: number; pos?: number; bad?: number; hint?: boolean; n?: number }
+const PALE = '#fff2c8', GOLD = '#f4c84a', INK = '#0c1423', DARK = '#1a2338';
+const px = (x: number): number => 500 + (x - 5) * 41, py = (y: number): number => 80 + y * 34;
+export const zodiacSpot = (at: readonly [number, number]): readonly [number, number, number, number] => [px(at[0]) - 24, py(at[1]) - 23, 48, 46];
+const hash = (n: number): number => { const v = Math.sin(n * 91.7) * 43758.5453; return v - Math.floor(v); };
+const poly = (c: Ctx, f: string, ...p: number[]): void => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.fill(); };
+function night(c: Ctx, t: number): void {
+  const g = c.createLinearGradient(0, -60, 0, 560); g.addColorStop(0, '#0b1230'); g.addColorStop(0.55, '#27305e'); g.addColorStop(1, '#8a5a6a'); c.fillStyle = g; c.fillRect(-60, -60, 1120, 820);
+  c.save(); c.translate(500, 170); c.rotate(-0.32); for (let i = 0; i < 9; i++) glow(c, 'rgba(150,140,210,.16)', -520 + i * 130, 26 * Math.sin(i * 2.1), 130); c.restore();
+  for (let i = 0; i < 90; i++) { c.globalAlpha = 0.25 + 0.3 * Math.abs(Math.sin(t * (0.5 + hash(i)) + i)); oval(c, '#cfd8ff', -50 + hash(i + 3) * 1100, -40 + hash(i * 2.7) * 430, 0.7 + 0.6 * hash(i * 5)); } c.globalAlpha = 1;
+}
+function star(c: Ctx, x: number, y: number, r: number, f = PALE, a = 1): void { c.save(); c.globalAlpha *= a; glow(c, 'rgba(255,226,150,.5)', x, y, r * 4); c.fillStyle = f; c.beginPath(); for (let i = 0; i < 8; i++) { const q = i % 2 ? r * 0.42 : r * 1.5, v = (i * Math.PI) / 4; c.lineTo(x + q * Math.cos(v), y + q * Math.sin(v)); } c.fill(); c.restore(); }
+/** Dächer unten, die Kuppel rechts mit ausgefahrenem Fernrohr */
+function town(c: Ctx, y: number): void { for (let i = 0; i < 17; i++) { const x = -60 + i * 68, h = 26 + 44 * hash(i * 3.3); box(c, INK, x, y - h, 68, h + 300, 0); if (i % 3) poly(c, INK, x - 5, y - h + 1, x + 31, y - h - 24, x + 67, y - h + 1); for (let q = 0; q < 3; q++) if (hash(i * 7 + q) > 0.45) box(c, '#f0b860', x + 10 + q * 16, y - h + 14, 8, 11, 1); } }
+function dome(c: Ctx, x: number, y: number, k: number, t: number): void {
+  c.save(); c.translate(x, y); c.scale(k, k); glow(c, 'rgba(255,200,110,.35)', 0, -70, 150); box(c, '#4a4a66', -78, -64, 156, 66, 3); box(c, '#5c5c7a', -86, -72, 172, 12, 3); c.fillStyle = '#7a7c98'; c.beginPath(); c.ellipse(0, -72, 80, 78, 0, Math.PI, 0); c.fill(); c.strokeStyle = 'rgba(12,20,35,.35)'; c.lineWidth = 2.4; for (const q of [0.38, 0.76]) { c.beginPath(); c.ellipse(0, -72, 80 * q, 78, 0, Math.PI, 0); c.stroke(); }
+  c.save(); c.translate(8, -96); c.rotate(-0.72 + 0.04 * Math.sin(t * 0.5)); box(c, '#ffd98a', -10, -17, 74, 34, 2); box(c, '#c08a3a', 6, -10, 96, 20, 4); box(c, '#e8b860', 94, -14, 26, 28, 4); box(c, '#8a5a24', 28, -11, 8, 22, 1); c.restore(); box(c, '#2a1c1a', -15, -46, 30, 48, 14); box(c, '#ffcf7a', -12, -43, 24, 45, 12); for (const d of [-52, 34]) box(c, '#ffcf7a', d, -44, 18, 22, 3); c.restore();
+}
+/** Das Bild, das die Linien meinen, als leuchtende Fläche */
+function fillForm(c: Ctx, id: string, pts: readonly (readonly [number, number])[], a: number, t: number): void {
+  c.save(); c.globalAlpha = a; const path = (list: readonly (readonly [number, number])[]): void => { c.beginPath(); for (const [x, y] of list) c.lineTo(px(x), py(y)); c.closePath(); }, soft = 'rgba(140,170,255,.28)', o = (f: string, x: number, y: number, rx: number, ry = rx): void => oval(c, f, px(x), py(y), rx, ry);
+  if (id !== 'snail' && id !== 'pan') { c.fillStyle = soft; path(pts); c.fill(); }
+  if (id === 'house') { box(c, 'rgba(255,214,120,.8)', px(4.2), py(5.2), 74, 75, 3); for (const x of [2.8, 6.3]) box(c, 'rgba(255,214,120,.6)', px(x), py(4), 36, 30, 3); for (let i = 0; i < 3; i++) o('rgba(220,226,255,.35)', 7.1 + 0.4 * Math.sin(t + i), 0.9 - i * 0.7, 9 + i * 4); }
+  if (id === 'fish') { o(PALE, 2, 3.6, 6); for (let i = 0; i < 3; i++) { c.strokeStyle = 'rgba(200,216,255,.8)'; c.lineWidth = 2; c.beginPath(); c.arc(px(-0.4 - i * 0.3), py(3 - i * 0.9 - 0.2 * Math.sin(t * 2 + i)), 4 + i * 2, 0, 7); c.stroke(); } }
+  if (id === 'ship') { line(c, 'rgba(255,242,200,.7)', 4, px(5), py(0.4), px(5), py(5)); line(c, 'rgba(255,242,200,.7)', 3, px(1), py(4.6), px(9), py(4.6)); for (let i = 0; i < 3; i++) o('rgba(255,214,120,.8)', 3.6 + i * 1.4, 6, 8); }
+  if (id === 'crown') for (const [x, y] of [[2.4, 5.8], [5, 5.8], [7.6, 5.8]]) o(x === 5 ? 'rgba(240,120,110,.85)' : 'rgba(140,220,190,.8)', x, y, 12, 13);
+  if (id === 'cat') { for (const x of [3.3, 6.7]) { o('rgba(170,240,150,.9)', x, 4.2, 11, 13); o(INK, x, 4.2, 3, 10); } poly(c, 'rgba(255,170,170,.95)', px(4.7), py(5.5), px(5.3), py(5.5), px(5), py(6)); for (const d of [-1, 1]) for (const q of [-0.3, 0.3]) line(c, 'rgba(255,242,200,.7)', 2, px(5 + d), py(5.9 + q * 0.5), px(5 + d * 3), py(5.8 + q * 2)); }
+  if (id === 'pan') { c.fillStyle = soft; path(pts.slice(3)); c.fill(); o('rgba(255,250,235,.85)', 7.6, 5.7, 48, 26); o('rgba(255,190,60,.95)', 7.7, 5.5, 16, 14); }
+  if (id === 'rocket') { o('rgba(170,230,255,.9)', 5, 3, 22); o(INK, 5, 3, 14); const u = 1 + 0.18 * Math.sin(t * 22); poly(c, 'rgba(255,170,70,.9)', px(4), py(7.1), px(6), py(7.1), px(5), py(7.1 + 1.3 * u)); }
+  if (id === 'snail') { o(soft, 6.2, 3.6, 150, 112); for (const d of [0, 0.7]) { line(c, 'rgba(200,216,255,.8)', 3, px(0.8 + d), py(7.5), px(0.3 + d), py(5.8)); o(PALE, 0.3 + d, 5.7, 5); } }
+  if (id === 'butterfly') { for (const [x, y] of [[2.2, 2.3], [7.8, 2.3]]) o('rgba(255,170,120,.6)', x, y, 26, 22); for (const [x, y] of [[3.2, 5.9], [6.8, 5.9]]) o('rgba(170,220,255,.6)', x, y, 17); for (const d of [-1, 1]) line(c, 'rgba(255,242,200,.8)', 2.4, px(5), py(2.4), px(5 + d * 0.8), py(1)); }
+  c.restore();
+}
+function sky(c: Ctx, s: ZodiacShot, t: number, b: number): void {
+  const { form, stars } = zodiacSky(s.seed, s.round), n = form.at.length, order = [...form.at.map((_, i) => i), ...(form.back === undefined ? [] : [form.back])], pos = s.pos ?? 1;
+  const seg = s.what === 'show' ? Math.min(order.length - 1, Math.max(0, (b - 0.3) * 4)) : s.what === 'done' ? pos - 1 + (order.length - pos) * ease(b, 0.1, 0.7) : pos - 1, fade = s.what === 'show' ? 1 - ease(b, 5, 5.8) : 1;
+  if (s.what === 'done') fillForm(c, form.id, form.at, ease(b, 0.7, 1.4), t); c.save(); c.globalAlpha = fade; c.lineCap = 'round';
+  for (let i = 0; i < Math.ceil(seg); i++) { const [x0, y0] = stars[order[i]], [x1, y1] = stars[order[i + 1]], q = Math.min(1, seg - i), X = px(x0) + (px(x1) - px(x0)) * q, Y = py(y0) + (py(y1) - py(y0)) * q; line(c, 'rgba(244,200,74,.25)', 11, px(x0), py(y0), X, Y); line(c, '#ffe2a0', 3.4, px(x0), py(y0), X, Y); } c.restore();
+  stars.forEach(([x, y], i) => { const on = s.what === 'show' ? i < n : i < pos, next = s.what === 'draw' && i === pos && s.hint, r = 5.6 + 0.9 * Math.sin(t * 2.2 + i * 1.7) + (next ? 3.4 + 2.4 * Math.sin(t * 6) : 0); star(c, px(x), py(y), s.what === 'draw' && i === pos - 1 ? 8 : r, on && s.what !== 'show' ? GOLD : PALE, s.what === 'show' && i >= n ? 1 - 0.85 * fade : 1);
+    if (s.what === 'draw' && i === pos - 1) { c.strokeStyle = GOLD; c.lineWidth = 2.6; c.beginPath(); c.arc(px(x), py(y), 17 + 3 * Math.sin(t * 4), 0, 7); c.stroke(); }
+    if (i === s.bad && b < 1.5) { const d = 5 * Math.sin(b * 30) * (1 - b / 1.5); c.save(); c.globalAlpha = 1 - ease(b, 1, 1.5); for (const q of [-1, 1]) line(c, '#f07a62', 5, px(x) - 13 + d, py(y) - 13 * q, px(x) + 13 + d, py(y) + 13 * q); c.restore(); } });
+}
+export function drawZodiac(c: Ctx, s: ZodiacShot, t: number, b: number): void {
+  c.save(); c.lineCap = c.lineJoin = 'round'; night(c, t);
+  if (s.what === 'scene' || s.what === 'end') {
+    if (s.what === 'end') { const n = s.n ?? 1; for (let r = 0; r < 3; r++) { const { form } = zodiacSky(s.seed, r), a = ease(b, 0.3 + r * 0.5, 1 + r * 0.5); if (r >= n) continue; c.save(); c.translate([306, 398, 664][r], [196, 182, 190][r]); c.scale(0.17, 0.17); c.translate(-295, -80); c.globalAlpha = a; for (let i = 0; i + 1 < form.at.length + (form.back === undefined ? 0 : 1); i++) { const p = form.at[i], q = form.at[i + 1] ?? form.at[form.back!]; line(c, '#ffe2a0', 12, px(p[0]), py(p[1]), px(q[0]), py(q[1])); } for (const [x, y] of form.at) oval(c, PALE, px(x), py(y), 22); c.restore(); } }
+    else { const u = (t * 0.35) % 1; if (u < 0.35) line(c, `rgba(255,242,200,${1 - u / 0.35})`, 3, 300 + u * 500, 170 + u * 130, 262 + u * 500, 160 + u * 130); }
+    town(c, 330); poly(c, DARK, -60, 420, 200, 344, 500, 322, 800, 344, 1060, 420, 1060, 760, -60, 760); dome(c, 580, 344, 1.05, t);
+    const glad = s.what === 'end'; figure(c, 462, 366, 1, { coat: '#6a4a7a', skin: '#c89068', hair: '#d8d4cc', up: glad ? 0.9 : 0.55 + 0.1 * Math.sin(t * 2), i: 1 }); [[352, 0, 0.8], [400, 1, 0.74], [682, 3, 0.8]].forEach(([x, i, k]) => child(c, x, 372 - 26 * k, k, i, t, glad ? 'glad' : 'ask'));
+  } else { sky(c, s, t, b); town(c, 440); }
+  c.restore();
+}
+export function zodiacCard(c: WinCtx): string {
+  const { s, esc } = c, x = s.zodiac!, going = x.round > 0 || x.pos > 1 || x.slips > 0;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('zodiac')}<b>${esc(say('zod_t'))}</b><p>${esc(say('zod_in'))}</p><div class="aims"><button data-a="film" data-v="${ZODIAC_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'zod_on' : 'zod_go'))}<small>${esc(say('zod_go_s', { a: ZODIAC_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'zodiac', pick: -1 }))}">${esc(say('zod_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+}
+

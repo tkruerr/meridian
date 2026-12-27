@@ -22,6 +22,10 @@ function kid(c: Ctx, x: number, y: number, coat: string, m: 1 | -1): void { box(
 function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (let i = 0; i < 3; i++) shape(c, f, x, y - h + i * h * 0.2, x - h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22, x + h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22); box(c, INK, x - 1.2, y - 3, 2.4, 4); }
 
 const DRAWN: Record<string, (c: Ctx) => void> = {
+  zodiac(c) {
+    sky(c, '#0b1230', '#2c3566', '#8a5a6a'); specks(c, '#dfe6ff', 26, 2, 44, 0.8); const p = [[34, 14], [44, 22], [56, 22], [66, 14], [68, 32], [51, 44], [32, 32]]; for (let i = 0; i < 7; i++) line(c, '#ffe2a0', 1.4, p[i][0], p[i][1], p[(i + 1) % 7][0], p[(i + 1) % 7][1]); for (const [x, y] of p) { glow(c, '#ffe7a0', x, y, 7, 0.7); oval(c, '#fff2c8', x, y, 2, 2); }
+    hill(c, '#141c30', 66, 84, 90, 22); box(c, '#5c5c7a', 82, 56, 40, 20, 1); hill(c, '#7a7c98', 102, 56, 20, 20); c.save(); c.translate(100, 48); c.rotate(-2.5); box(c, '#c08a3a', 0, -4, 26, 8, 1); box(c, '#f0c060', 24, -5, 7, 10, 1); c.restore(); box(c, '#ffcf7a', 98, 62, 9, 14, 4);
+  },
   cake(c) {
     sky(c, '#7a2f45', '#b8566a', '#c8905a'); box(c, '#fbf3e0', 10, 62, 100, 6, 2); box(c, '#e8a0b8', 24, 42, 46, 20, 3); box(c, '#fff6ec', 23, 38, 48, 6, 3); box(c, '#d8809c', 32, 26, 30, 13, 3); box(c, '#fff6ec', 31, 23, 32, 5, 2); for (let i = 0; i < 3; i++) { box(c, ['#6fc0f0', '#f4c84a', '#8ad07a'][i], 36 + i * 9, 14, 3, 10, 1); oval(c, '#ffb030', 37.5 + i * 9, 12, 2, 3); } for (const [x, y, r] of [[70, 48, 7], [64, 58, 5]] as const) oval(c, '#6a3a4a', x, y, r, r);
     shape(c, '#8a5230', 98, 52, 104, 47, 118, 64, 112, 69); oval(c, '#c8a040', 90, 38, 20, 20); oval(c, '#d8f0fa', 90, 38, 15, 15); oval(c, '#e0ac82', 90, 40, 8, 9); oval(c, '#fff6ec', 90, 43, 4, 3); for (const d of [-3, 3]) oval(c, INK, 90 + d, 37, 1.5, 1.9);
