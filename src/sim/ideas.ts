@@ -1,23 +1,26 @@
 // Emils Ideenkiste (nur Spieler): Im Frieden hält der Spieler ein paar Ideenkarten auf der Hand und spielt sie aus, wann er will, so wie im
 // Krieg Ottos Trickkarten (tricks.ts). Jede gehört zu einer Farbe: Gold, Herz oder Köpfchen. Wer dieselbe Farbe noch einmal legt, baut eine Serie auf,
-// und die Karte wirkt stärker. Neue Karten gibt es für fertige Gebäude, Forschung, gehaltene Versprechen und mit der Zeit. Ohne Zufallsstrom.
+// und die Karte wirkt stärker. Neue Karten gibt es für fertige Gebäude, Forschung, gehaltene Versprechen und mit der Zeit. Wer viele
+// Karten spielt, darf sich Sternkarten für seine Kiste aussuchen: Sie passen zu jeder Farbe und verändern, was die anderen tun. Ohne Zufallsstrom.
 
 import { atWar, enemiesOf } from './state';
 import { addRelation, relation } from './diplomacy';
 import type { Fx } from './mods';
 import { addStab } from './realm';
 import { researchRate } from './tech';
-import type { GameState, IdeaId, IdeaSuit } from './types';
+import type { GameState, IdeaId, IdeaSuit, StarId } from './types';
 
-export const IDEA_SUITS: Record<IdeaSuit, readonly IdeaId[]> = { gold: ['market', 'boots', 'pig', 'sale'], heart: ['ice', 'party', 'cake', 'open'], brain: ['night', 'contest', 'crane', 'tidy'] };
-export const IDEA_IDS: readonly IdeaId[] = Object.values(IDEA_SUITS).flat();
+export const IDEA_SUITS: Record<IdeaSuit, readonly IdeaId[]> = { gold: ['market', 'boots', 'pig', 'sale'], heart: ['ice', 'party', 'cake', 'open'], brain: ['night', 'contest', 'crane', 'tidy'], star: ['copy', 'magnet', 'alarm', 'scare', 'rainbow', 'gnome', 'jam', 'twin'] };
+export const IDEA_IDS: readonly IdeaId[] = [...IDEA_SUITS.gold, ...IDEA_SUITS.heart, ...IDEA_SUITS.brain], STAR_IDS = IDEA_SUITS.star as readonly StarId[];
 export const ideaSuit = (id: IdeaId): IdeaSuit => (Object.keys(IDEA_SUITS) as IdeaSuit[]).find((k) => IDEA_SUITS[k].includes(id))!;
 /** Karten mit Wirkung auf Zeit: Tage und Boni bei einfacher Stärke */
-export const IDEA_FX: Partial<Record<IdeaId, { days: number; fx: Fx }>> = { boots: { days: 45, fx: { income: 0.12 } }, sale: { days: 30, fx: { build: -0.2 } }, contest: { days: 40, fx: { research: 0.25 } }, tidy: { days: 45, fx: { upkeep: -0.15 } } };
+export const IDEA_FX: Partial<Record<IdeaId, { days: number; fx: Fx }>> = { boots: { days: 45, fx: { income: 0.12 } }, sale: { days: 30, fx: { build: -0.2 } }, contest: { days: 40, fx: { research: 0.25 } }, tidy: { days: 45, fx: { upkeep: -0.15 } }, scare: { days: 90, fx: { def: 0.1 } }, gnome: { days: 180, fx: {} } };
 export const IDEA_FIRST = 18, IDEA_START = 3, IDEA_HAND = 4, IDEA_REST = 14, IDEA_EVERY = 45, IDEA_SITES = 2;
 /** Jede weitere Karte derselben Farbe wirkt um so viel stärker, bis zur vierten */
 export const IDEA_RUN = 0.25, IDEA_RUN_MAX = 4;
 export const IDEA_MARKET = 9, IDEA_PIG = 12, IDEA_PIG_DAYS = 60, IDEA_ICE = 4, IDEA_PARTY = 8, IDEA_CAKE = 25, IDEA_OPEN = 0.12, IDEA_NIGHT = 14, IDEA_CRANE = 25;
+/** Sternkarten: nach so vielen gespielten Karten gibt es die nächste Auswahl; Bedenkzeit, Auswahl, Wirkungen */
+export const STAR_AT = [4, 10, 18, 28, 40, 54, 70, 88] as const, STAR_DAYS = 30, STAR_PICK = 3, STAR_MAGNET = 2, STAR_FREE = 2, STAR_SCARE = 0.2, STAR_GNOME = 4, STAR_JAM_STAB = 3, STAR_JAM = 6, STAR_TWIN = 2;
 
 const near = (v: number): number => Math.round(v * 10) / 10;
 const income = (s: GameState): number => Math.max(0.1, s.stats[s.player].income);
@@ -32,8 +35,13 @@ export const ideaNow = (s: GameState): { id: IdeaId; until: number; m: number }[
 export const scaled = (fx: Fx, m: number): Fx => Object.fromEntries(Object.entries(fx).map(([k, v]) => [k, v * m])) as Fx;
 export const ideaFx = (s: GameState): Fx[] => ideaNow(s).map((x) => scaled(IDEA_FX[x.id]!.fx, x.m));
 /** Die wievielte Karte derselben Farbe wäre das? */
-export const ideaRun = (s: GameState, id: IdeaId): number => (s.ideas?.suit === ideaSuit(id) ? Math.min(IDEA_RUN_MAX, (s.ideas.run ?? 0) + 1) : 1);
-export const ideaPower = (s: GameState, id: IdeaId): number => 1 + IDEA_RUN * (ideaRun(s, id) - 1);
+export function ideaRun(s: GameState, id: IdeaId): number {
+  const x = s.ideas, k = ideaSuit(id);
+  return x?.wild ? IDEA_RUN_MAX : x?.suit && (k === x.suit || k === 'star') ? Math.min(IDEA_RUN_MAX, (x.run ?? 0) + 1) : 1;
+}
+export const ideaPower = (s: GameState, id: IdeaId): number => (1 + IDEA_RUN * (ideaRun(s, id) - 1)) * (s.ideas?.twin ? STAR_TWIN : 1);
+/** Vogelscheuchen in Uniform: So viel stärker wirkt das Land auf Angreifer */
+export const ideaAwe = (s: GameState, c: number): number => (c === s.player && s.ideas ? 1 + STAR_SCARE * Math.min(2, ideaNow(s).find((x) => x.id === 'scare')?.m ?? 0) : 1);
 /** Alle Nachbarn, mit denen kein Krieg herrscht, der grimmigste zuerst */
 export const ideaNeighbors = (s: GameState): number[] => s.stats[s.player].neighbors.filter((c) => s.countries[c].alive && !atWar(s, s.player, c)).sort((a, b) => relation(s, s.player, a) - relation(s, s.player, b) || a - b);
 const sites = (s: GameState): { b: string; done: number }[] => (s.cities ?? []).flatMap((x) => (x.job && s.owner[x.cell] === s.player ? [x.job] : []));
@@ -49,17 +57,23 @@ export function ideaGain(s: GameState, id: IdeaId): number {
     case 'open': return Math.round(s.stats[p].manpowerCap * IDEA_OPEN * m);
     case 'night': return Math.round(IDEA_NIGHT * m);
     case 'crane': return Math.round(IDEA_CRANE * m);
+    case 'jam': return near(Math.max(2, income(s) * STAR_JAM * m));
+    case 'gnome': return near(Math.max(1, income(s) * STAR_GNOME * m));
+    case 'copy': return s.ideas?.base ? ideaGain(s, s.ideas.base) : 0;
     default: return 0;
   }
 }
 /** Einsatz fürs Sparschwein */
 export const ideaPig = (s: GameState): number => near(Math.max(4, income(s) * IDEA_PIG));
-export function ideaBlock(s: GameState, id: IdeaId): '' | 'none' | 'war' | 'rest' | 'gold' | 'lab' | 'site' | 'land' | 'full' {
+export function ideaBlock(s: GameState, id: IdeaId): '' | 'none' | 'war' | 'rest' | 'gold' | 'lab' | 'site' | 'land' | 'full' | 'blank' {
   if (!s.ideas?.hand.includes(id)) return 'none';
   if (!ideasOpen(s)) return 'war';
-  if (s.day < s.ideas.next) return 'rest';
+  return s.day < s.ideas.next ? 'rest' : unfit(s, id);
+}
+function unfit(s: GameState, id: IdeaId): '' | 'gold' | 'lab' | 'site' | 'land' | 'full' | 'blank' {
   const p = s.player, k = s.countries[p];
-  if (id === 'pig') return s.ideas.pig ? 'full' : k.treasury < ideaPig(s) ? 'gold' : '';
+  if (id === 'copy') return s.ideas!.base ? unfit(s, s.ideas!.base) : 'blank';
+  if (id === 'pig') return s.ideas!.pig ? 'full' : k.treasury < ideaPig(s) ? 'gold' : '';
   if (id === 'night') return k.research ? '' : 'lab';
   if (id === 'crane') return sites(s).length ? '' : 'site';
   if (id === 'party' || id === 'cake') return ideaNeighbors(s).length ? '' : 'land';
@@ -70,7 +84,7 @@ export function ideaBlock(s: GameState, id: IdeaId): '' | 'none' | 'war' | 'rest
 export function drawIdea(s: GameState): boolean {
   const x = s.ideas;
   if (!x || x.hand.length >= IDEA_HAND) return false;
-  const pool = IDEA_IDS.filter((id) => !x.hand.includes(id) && id !== x.last);
+  const pool = [...IDEA_IDS, ...(x.stars ?? []), ...(x.stars ?? [])].filter((id) => !x.hand.includes(id) && id !== x.last); // Sternkarten liegen doppelt in der Kiste
   x.hand.push(pool[Math.floor(odd(s, 5 + x.n) * pool.length)]); x.n++;
   return true;
 }
@@ -78,9 +92,22 @@ export function drawIdea(s: GameState): boolean {
 export function playIdea(s: GameState, id: IdeaId, swap = false): boolean {
   const x = s.ideas, b = ideaBlock(s, id);
   if (!x || b === 'none' || b === 'war' || b === 'rest' || (b && !swap)) return false;
-  const p = s.player, k = s.countries[p], run = ideaRun(s, id), m = ideaPower(s, id), n = ideaGain(s, id), t = IDEA_FX[id];
-  x.next = s.day + IDEA_REST; x.hand.splice(x.hand.indexOf(id), 1);
-  if (swap) { x.last = id; drawIdea(s); return true; }
+  const p = s.player, k = s.countries[p], run = ideaRun(s, id), m = ideaPower(s, id), n = ideaGain(s, id), star = ideaSuit(id) === 'star', garden = ideaNow(s).find((y) => y.id === 'gnome');
+  x.hand.splice(x.hand.indexOf(id), 1);
+  if (swap) { x.next = s.day + IDEA_REST; x.last = id; drawIdea(s); return true; }
+  if (x.free) { x.next = s.day; if (!--x.free) delete x.free; } else x.next = s.day + IDEA_REST;
+  delete x.wild; delete x.twin;
+  const who = effect(s, id === 'copy' ? x.base! : id, n, m);
+  if (garden) k.treasury += near(Math.max(1, income(s) * STAR_GNOME * garden.m));
+  x.last = id; if (!star) { x.suit = ideaSuit(id); x.base = id; } if (x.suit) { x.run = run; x.best = Math.max(x.best ?? 0, run); }
+  x.played = (x.played ?? 0) + 1;
+  s.events.push({ type: 'idea', how: 'play', id, n, run, ...(who >= 0 ? { c: who } : {}) });
+  offerStars(s);
+  return true;
+}
+/** Was die Karte tut; gibt das Land zurück, um das es geht */
+function effect(s: GameState, id: IdeaId, n: number, m: number): number {
+  const x = s.ideas!, p = s.player, k = s.countries[p], t = IDEA_FX[id];
   let who = -1;
   if (t) x.fx = [...ideaNow(s).filter((y) => y.id !== id), { id, until: s.day + t.days, m }];
   else if (id === 'market') k.treasury += n;
@@ -91,8 +118,28 @@ export function playIdea(s: GameState, id: IdeaId, swap = false): boolean {
   else if (id === 'open') k.manpower = Math.min(Math.max(k.manpower, s.stats[p].manpowerCap), k.manpower + n);
   else if (id === 'night') k.research!.left = Math.max(0.01, k.research!.left - n * researchRate(s, p));
   else if (id === 'crane') for (const j of sites(s)) j.done = Math.max(s.day + 1, j.done - n);
-  x.last = id; x.suit = ideaSuit(id); x.run = run; x.best = Math.max(x.best ?? 0, run); x.played = (x.played ?? 0) + 1;
-  s.events.push({ type: 'idea', how: 'play', id, n, run, ...(who >= 0 ? { c: who } : {}) });
+  else if (id === 'jam') { k.treasury += n; addStab(s, p, Math.round(STAR_JAM_STAB * m)); if (k.research) k.research.left = Math.max(0.01, k.research.left - STAR_JAM * m * researchRate(s, p)); }
+  else if (id === 'magnet') for (let i = 0; i < STAR_MAGNET; i++) drawIdea(s);
+  else if (id === 'alarm') { x.free = STAR_FREE; x.next = s.day; }
+  else if (id === 'rainbow') x.wild = true;
+  else if (id === 'twin') x.twin = true;
+  return who;
+}
+/** Nach genug gespielten Karten stehen drei Sternkarten zur Wahl */
+function offerStars(s: GameState): void {
+  const x = s.ideas!, g = x.gifts ?? 0;
+  if (x.offer || g >= STAR_AT.length || x.played! < STAR_AT[g]) return;
+  const left = STAR_IDS.filter((id) => !x.stars?.includes(id)), ids: StarId[] = [];
+  for (let i = 0; i < STAR_PICK && left.length; i++) ids.push(left.splice(Math.floor(odd(s, 301 + g * 7 + i) * left.length), 1)[0]);
+  x.gifts = g + 1;
+  if (ids.length) { x.offer = { ids, until: s.day + STAR_DAYS }; s.events.push({ type: 'idea', how: 'gift' }); }
+}
+export const starsOpen = (s: GameState): boolean => !!s.ideas?.offer && here(s);
+/** Sternkarte aussuchen: Sie kommt gleich auf die Hand und bleibt für immer in der Kiste */
+export function pickStar(s: GameState, id: StarId): boolean {
+  const x = s.ideas;
+  if (!starsOpen(s) || !x!.offer!.ids.includes(id)) return false;
+  (x!.stars ??= []).push(id); x!.hand.push(id); delete x!.offer;
   return true;
 }
 /** Rat für den Wirtschaftsminister: Er wartet lieber auf eine Serie, aber nicht, wenn die Hand voll ist */
@@ -110,6 +157,7 @@ export function ideasStep(s: GameState): void {
     s.events.push({ type: 'idea', how: 'start' });
     return;
   }
+  if (s.ideas.offer && s.day >= s.ideas.offer.until) pickStar(s, s.ideas.offer.ids[0]);
   const g = s.ideas.pig;
   if (g && s.day >= g.due) { s.countries[s.player].treasury += g.v; delete s.ideas.pig; s.events.push({ type: 'idea', how: 'pay', n: g.v }); }
 }
