@@ -896,7 +896,8 @@ function handleEvents(evs: GameEvent[]) {
     const snd = eventSound(e, p);
     if (snd) audio.play(snd);
     noteOutcome(e);
-    const big = !(e.type === 'cityTaken' && evs.some((c) => c.type === 'capital' && c.country === e.from && c.by === e.by)) && bulletin(e, p); // die Hauptstadt hat ihre eigene Szene
+    const home = e.type === 'war' && evs.some((x) => x.type === 'exile' && x.what === 'back'); // die Heimkehr aus dem Exil hat ihren eigenen Film, nicht den der Kriegserklärung
+    const big = !home && !(e.type === 'cityTaken' && evs.some((c) => c.type === 'capital' && c.country === e.from && c.by === e.by)) && bulletin(e, p); // die Hauptstadt hat ihre eigene Szene
     if (filmMode && !introOpen && !gameOver && filmFor(e) >= 0) playFilm(FILMS[filmFor(e)](studio, true));
     const cs = filmMode && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= ASK_GAP_MS ? cardScene(e) : null, cc = cs && openCards().find((x) => x.id.split(':')[0] === cs[0]), cf = cc && (drawnFilm(cs[0]) ?? cardFilm(studio, cc.html(), cs[1], undefined, (c) => chanceEnd(studio, c)));
     if (cf) playFilm(cf);
