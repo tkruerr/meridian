@@ -4,7 +4,7 @@ import { FATE_ART } from '../src/ui/fateart';
 import { HIGH_ART } from '../src/ui/highart';
 import { HOUR_ART } from '../src/ui/hourart';
 import { initI18n, setLang, t } from '../src/ui/i18n';
-import { SNAP_IDS, flipSnap, snap, snapBook, snapCount, snapFilm, snapOf, snapsHtml } from '../src/ui/snaps';
+import { SNAP_IDS, SNAP_SHELVES, flipSnap, snap, snapBook, snapCount, snapFilm, snapOf, snapParty, snapsHtml } from '../src/ui/snaps';
 import { TURN_ART } from '../src/ui/turnart';
 
 vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
@@ -24,4 +24,9 @@ it('Klebt jedes Bild einmal ein, andere Kulissen nie', () => {
   const f = snapFilm(SNAP_IDS.indexOf('cup'))!; expect(f.next()?.title).toBe(t('sn_cup')); expect(f.next()).toBeNull();
   expect(snapsHtml((x) => x, () => '').match(/<figure/g)!.length).toBe(15);
   flipSnap(0); expect(snapsHtml((x) => x, () => '')).toContain(t('sh_throne')); flipSnap(0); expect(snapsHtml((x) => x, () => '')).not.toContain(t('sh_throne'));
+});
+it('Volle Seite: genau eine Feier mit fünf Fotos', () => {
+  const fill = SNAP_SHELVES.deed.map((h) => { snap({ k: 'question', what: 'one', id: 'hour:' + h, own }); return snapParty(); });
+  expect(fill.slice(0, -1).every((f) => f === null)).toBe(true);
+  const f = fill.at(-1)!; expect(f.next()?.shot).toMatchObject({ what: 'cards', ids: SNAP_SHELVES.deed.slice(0, 5).map((h) => 'hour:' + h) }); expect(f.next()).toBeNull(); expect(snapParty()).toBeNull();
 });
