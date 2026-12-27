@@ -2119,19 +2119,19 @@ function centerOn(cell: number) {
 /** Zum Spielstart auf das eigene Land zoomen, damit es nicht winzig in der Weltkarte liegt. */
 function focusCountry(c: number) {
   const st = s.stats[c];
-  const w = Math.max(30, st.labelW) * CELL;
+  const w = Math.max(14, st.labelW) * CELL;
   const vp = view.viewport;
   // Hochkant (Handy): Karte höher als der Bildschirm zoomen, sonst klemmt sie mittig und lässt sich nicht nach oben/unten schieben
   const tall = vp.screenHeight > vp.screenWidth ? (1.4 * vp.screenHeight) / vp.worldHeight : 0;
   const near = st.cells <= 12 ? 1.7 : st.cells <= 60 ? 1.35 : 1; // Zwerge wie Luxemburg liegen sonst ganz unter der eigenen Armee und dem Namen
   const cap = s.countries[c].capital;
-  const scale = Math.max(coachZoom(cap), Math.min(1.6 * near, Math.max(vp.scale.x, ((vp.screenWidth * 0.25) / w) * near, tall, 0.75 * near))); // mindestens so nah, dass Armeen und Städte eines Riesenlands zu erkennen sind
+  const fit = (vp.screenWidth * (tall ? 0.5 : 0.3)) / w, scale = Math.max(coachZoom(cap), Math.min(st.cells <= 12 ? 2.42 : 2.05, Math.max(vp.scale.x, fit > 1.35 ? Math.max(1.75, fit) : fit, tall, 0.75 * near))); // passt das Land ins Bild, so nah, dass Städte und Wahrzeichen stehen; mindestens so nah, dass Armeen und Städte eines Riesenlands zu erkennen sind
   const phone = innerWidth <= 640, dy = tall && phone ? (vp.screenHeight * (introOpen ? -0.06 : 0.18)) / scale : 0; // Handy: unten liegt der Steckbrief, in der Einführung oben der Berater
   // Rechner: Bei großen Ländern rückt die Mitte ein Stück zum Land hin, die Hauptstadt bleibt dabei gut im Bild
   let off = st.labelX - (cap % s.W + 0.5);
   if (off > s.W / 2) off -= s.W; else if (off < -s.W / 2) off += s.W;
   const reach = (vp.screenWidth * 0.16) / scale / CELL, dx = tall ? 0 : Math.max(-reach, Math.min(reach, off * 0.5));
-  const side = phone || innerHeight <= 500 ? 0 : (120 * uiz) / scale; // rechts liegt die breite Seitenleiste, links nur die schmale Leiste: Mitte des freien Teils
+  const side = phone ? 0 : (innerHeight <= 500 ? vp.screenWidth * 0.15 : 120 * uiz) / scale; // rechts liegt die breite Seitenleiste, links nur die schmale Leiste: Mitte des freien Teils
   view.viewport.animate({ position: { x: (cap % s.W + 0.5 + dx) * CELL + side, y: (Math.floor(cap / s.W) + 0.5) * CELL + dy }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
@@ -3088,10 +3088,12 @@ function logRows(list: Note[]): string {
   return rows.slice(0, 30).map(({ l, text, n }) => noteRow(l, text, n)).join('');
 }
 
-/** Flagge des Landes, um das es in einer Zeile geht; sonst ein leerer Platz, damit die Texte bündig stehen. */
+/** Flaggen der ein oder zwei Länder, um die es in einer Zeile geht; sonst das Zeichen des Weltrats oder die Weltkugel. */
 function logFlag(l: Note): string {
-  const c = s.countries[Object.values(l.ids)[0] ?? (l.cls ? s.player : -1)];
-  return c ? flagHtml(c) : '<span class="flag none"></span>';
+  const ids = [...new Set(Object.values(l.ids))].filter((id) => s.countries[id]);
+  if (!ids.length && l.cls && s.player >= 0) ids.push(s.player);
+  if (!ids.length) return `<span class="flag sign">${icon(/^ev_(motion|passed|failed)$/.test(l.key) ? 'Vote' : 'Earth')}</span>`;
+  return `<span class="who">${ids.slice(0, 2).map((id) => flagHtml(s.countries[id])).join('')}</span>`;
 }
 
 /** Land, zu dem ein Klick auf eine Meldung springt: das erste beteiligte fremde Land. */
@@ -3759,7 +3761,7 @@ function situationNow(): string {
     if (goal && !goal.days && goal.act !== 'target') items.push({ cls: 'good', text: t('zs_sit', { a: t('an_' + goal.id), have: fmt(goal.have), goal: fmt(goal.goal), step: strideText(winCtx(), goal) }), ...(goal.cmds.length ? { fix: goal.cmds, w: 'missions' } : {}), c: goal.c, k: 'goal' });
     const job = grow?.cmds[0], site = job?.t === 'city' ? job.city : -1, what = !grow ? '' : site >= 0 ? t('b_' + grow.what) : t(grow.id === 'project' ? 'proj_' + grow.what : 'invest');
     if (grow && site >= 0 && !grow.days) items.push({ cls: 'good', text: t('sit_city', { b: what, city: s.cities[site][lang()], v: fmt(grow.cost) }), w: 'cities', city: site, k: 'city' });
-    else if (grow && site < 0 && (atPeace || !grow.days)) items.push({ cls: 'good', text: t(grow.days ? 'sit_growWait' : 'sit_grow', { what, v: fmt(grow.cost), g: fmt(grow.gain), n: grow.days }), ...(grow.days ? {} : { fix: grow.cmds }), k: 'grow' });
+    else if (grow && site < 0 && (atPeace || !grow.days)) items.push({ cls: 'good', text: t(grow.days ? 'sit_growWait' : 'sit_grow', { what, v: fmt(grow.cost), g: fmt(grow.gain), n: grow.days, p: span(grow.cost / Math.max(1e-6, grow.gain), true) }), ...(grow.days ? {} : { fix: grow.cmds }), k: 'grow' });
     if (pact >= 0) items.push({ cls: 'good', text: t('sit_pact', { c: name(pact) }), c: pact, k: 'pact' });
   }
   const path = calm && s.day >= 10 ? nationCounsel(s) : null;

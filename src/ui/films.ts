@@ -52,7 +52,7 @@ import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/r
 import { ratSpot, type RatShot } from './rat';
 import { LION_CELLS, LION_STAB, lionBest, lionEdge, lionOpen, lionStars } from '../sim/lion';
 import { lionSpot, type LionShot } from './lion';
-import { TRAIN_LIKE, TRAIN_SPARE, TRAIN_STAB, trainOpen, trainStars } from '../sim/train';
+import { TRAIN_LIKE, TRAIN_SPARE, TRAIN_STAB, trainOpen, trainStars, yardTip } from '../sim/train';
 import { trainSpot, type TrainShot } from './train';
 import { BOAT_N, BOAT_STAB, boatOpen, boatStars, boatWay } from '../sim/boat';
 import { boatSpot, type BoatShot } from './boat';
@@ -64,7 +64,7 @@ import { LAMP_ROUNDS, LAMP_SPARE, LAMP_STAB, LAMP_W, lampFix, lampOpen, lampRay,
 import { lampCell, type LampShot } from './lamp';
 import { QUEST_HINTS, QUEST_STAB, QUEST_STOPS, questGold, questOpen, questShape, questStars } from '../sim/quest';
 import { questWide, type QuestShot } from './quest';
-import { SWEEP_CELLS, SWEEP_ROUNDS, SWEEP_STAB, SWEEP_TRIES, sweepLeft, sweepOpen, sweepRun, sweepStars } from '../sim/sweep';
+import { SWEEP_CELLS, SWEEP_ROUNDS, SWEEP_STAB, SWEEP_TRIES, sweepLeft, sweepOpen, sweepRun, sweepStars, sweepWay } from '../sim/sweep';
 import { sweepSpot, type SweepShot } from './sweep';
 import { COIN_BAGS, COIN_STAB, COIN_WEIGHS, coinFake, coinLeft, coinOpen } from '../sim/coin';
 import { coinSpot, type CoinShot } from './coin';
@@ -72,13 +72,13 @@ import { VEIL_ROUNDS, VEIL_STAB, veilLand, veilNets, veilOpen } from '../sim/vei
 import { veilSpot } from './veil';
 import { GLYPH_ROUNDS, GLYPH_STAB, glyphOpen, glyphRound } from '../sim/glyph';
 import { glyphSpot } from './glyph';
-import { RAFT_STAB, raftEat, raftHome, raftMove, raftOpen, raftPicks, raftScore } from '../sim/raft';
+import { RAFT_BEST, RAFT_STAB, raftEat, raftHome, raftMove, raftOpen, raftPicks, raftScore, raftTip } from '../sim/raft';
 import { raftSpot } from './raft';
 import { QUIZ_ASKS, QUIZ_STAB, quizOpen, quizShape } from '../sim/quiz';
 import { quizSpot, type QuizShot } from './quiz';
 import { FOUR_STAB, fourBoard, fourFree, fourOpen, fourOver, fourWon } from '../sim/four';
 import { fourSpot, type FourShot } from './four';
-import { FLOE_STAB, floeMap, floeOpen, floePath, floeScore } from '../sim/floe';
+import { FLOE_STAB, floeMap, floeOpen, floePath, floeScore, floeTip } from '../sim/floe';
 import { floeSpot, type FloeShot } from './floe';
 import { STILL_GIFTS, STILL_ROUNDS, STILL_STAB, stillNeeds, stillOpen } from '../sim/still';
 import { stillSpot, type StillShot } from './still';
@@ -97,7 +97,7 @@ import { CAVE_ALL, CAVE_ROUNDS, CAVE_STAB, CAVE_TOP, caveOpen, caveScore, caveSt
 import type { CaveShot } from './cave';
 import { FAIR_ROUNDS, FAIR_STAB, fairOpen, fairScore, fairSum } from '../sim/fair';
 import type { FairShot } from './fair';
-import { PANCAKE_BEST, PANCAKE_ROUNDS, PANCAKE_STAB, pancakeDone, pancakeFlip, pancakeOpen, pancakeScore } from '../sim/pancake';
+import { PANCAKE_BEST, PANCAKE_ROUNDS, PANCAKE_STAB, pancakeDone, pancakeFlip, pancakeOpen, pancakePar, pancakeScore, pancakeTip } from '../sim/pancake';
 import { pancakeSpot, type PancakeShot } from './pancake';
 import { HEIST_CROWD, HEIST_LOOKS, HEIST_PLACES, HEIST_SPOTS, HEIST_STAB, HEIST_TRIES, heistCrowd, heistFits, heistHeat, heistOpen, heistSpot, heistThief } from '../sim/heist';
 import { heistCell, heistMan, type HeistShot } from './heist';
@@ -115,16 +115,16 @@ import { MORSE_STAB, MORSE_TABLE, MORSE_WORDS, morseOpen, morseScore, morseSheet
 import { morseSpot, type MorseShot } from './morse';
 import { BIKE_LEN, BIKE_MAX, BIKE_RULES, BIKE_STAB, bikeOpen, bikeRival, bikeRoute, bikeRun, bikeScore, bikeLeg } from '../sim/bike';
 import type { BikeShot } from './bike';
-import { SHEEP_ROUNDS, SHEEP_STAB, sheepAt, sheepField, sheepIn, sheepLeft, sheepOpen, sheepRun, sheepScore } from '../sim/sheep';
+import { SHEEP_ROUNDS, SHEEP_STAB, sheepAt, sheepField, sheepIn, sheepLeft, sheepOpen, sheepRun, sheepScore, sheepSolve } from '../sim/sheep';
 import { sheepSpot, type SheepShot } from './sheep';
-import { CIRCUS_FALLS, CIRCUS_ROUNDS, CIRCUS_STAB, circusCast, circusHolds, circusOpen, circusScore } from '../sim/circus';
+import { CIRCUS_FALLS, CIRCUS_ROUNDS, CIRCUS_STAB, circusCast, circusHolds, circusOpen, circusScore, circusWays } from '../sim/circus';
 import { circusSpot, type CircusShot } from './circus';
-import { LOAF_BACKS, LOAF_ROUNDS, LOAF_STAB, loafAll, loafDrive, loafNext, loafOpen, loafScore, loafStuck, loafTown } from '../sim/loaf';
+import { LOAF_BACKS, LOAF_ROUNDS, LOAF_STAB, loafAll, loafDrive, loafNext, loafOpen, loafScore, loafStuck, loafTown, loafTip, loafUndo, LOAF_FINE } from '../sim/loaf';
 import { loafSpot, type LoafShot } from './loaf';
 import { CUP_STAB, CUP_WINS, cupScore, type CupId } from '../sim/cup';
-import { BARTER_FAILS, BARTER_ROUNDS, BARTER_STAB, barterHeld, barterMarket, barterOpen, barterScore, barterStuck } from '../sim/barter';
+import { BARTER_FAILS, BARTER_ROUNDS, BARTER_STAB, barterHeld, barterMarket, barterOpen, barterScore, barterStuck, barterWays } from '../sim/barter';
 import { barterSpot, type BarterShot } from './barter';
-import { DARK_FAILS, DARK_ROUNDS, DARK_STAB, darkDone, darkLit, darkOpen, darkScore, darkTown } from '../sim/dark';
+import { DARK_FAILS, DARK_ROUNDS, DARK_STAB, darkDone, darkLit, darkOpen, darkScore, darkTown, darkLeft } from '../sim/dark';
 import { darkSpot, type DarkShot } from './dark';
 import { PET_KINDS, PET_TALES, petBlock, petOpen, type PetPick } from '../sim/pet';
 import { petCalled, petSub } from './pet';
@@ -316,7 +316,7 @@ import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionH
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
 import { CURL_SLIDE, curlSpot, type CurlShot } from './curl';
-import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, type FleeAct } from '../sim/flee';
+import { FLEE_AID, FLEE_CAUGHT, FLEE_STAGES, FLEE_W, fleeCell, fleeLevel, fleeMoves, fleeOpen, fleeScore, fleeSeen, fleeTo, fleeWay, type FleeAct } from '../sim/flee';
 import { fleeSpot } from './flee';
 import { coupChance, coupDeal, coupGuard, coupNight, DEAL_STAB, JUNTA_FX } from '../sim/coup';
 import type { PalaceShot } from './palace';
@@ -542,16 +542,16 @@ export const speechFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       yield { shot: pic('one', [`${id}_${act}`]), chap, text: t(d >= HECKLE_BEST ? `hk_${id}_good` : d > 0 ? 'hk_ok' : 'hk_bad'), meter: meter(s.speech.crowd, s.speech.crowd - v), sound: d > 0 ? 'cheer' : 'boo', ms: 4200 };
       continue;
     }
-    const m = s.speech, was = m.crowd, tones = speechTones(s), all = tones.length + (m.said.length ? 0 : 1); let said: SpeechTone | '' = '';
+    const m = s.speech, was = m.crowd, tones = speechTones(s), all = tones.length + (m.said.length ? 0 : 1), turn = Math.floor(s.day / 3) + m.said.length; let said: SpeechTone | '' = '';
     yield {
-      shot: pic('cards', m.said.length ? tones : [...tones, 'quiet']), grip: true, hold: true, chap: `${chap} · ${t('sp_part', { n: m.said.length + 1, m: SPEECH_PARTS })}`, text: t('sp_w_' + speechWish(s)), meter: meter(m.crowd),
+      shot: pic('cards', m.said.length ? tones : [...tones, 'quiet']), grip: true, hold: true, chap: `${chap} · ${t('sp_part', { n: m.said.length + 1, m: SPEECH_PARTS })}`, text: t(oneOf('sp_w_' + speechWish(s), 3, turn)), meter: meter(m.crowd),
       picks: [...tones.map((x, i): Pick => ({ spot: wallSpot(i, all), icon: SP_ICON[x], label: t('sp_' + x), off: !!speechBlock(s, x), sub: toneText(o, x), go: () => { said = x; outcome = ''; o.run({ t: 'speech', act: 'say', id: x }); } })),
         ...(m.said.length ? [] : [{ spot: wallSpot(all - 1, all), icon: 'X', cls: 'quiet', label: t('sp_no'), sub: t('sp_no_s'), go: () => o.run({ t: 'speech', act: 'skip' }) }])],
     };
     if (!said) return;
     const now = m.crowd, d = now - was;
-    yield { shot: pic('one', [said]), chap, who: you(o), text: t('sp_q_' + said), ms: 2800 };
-    yield { shot: square(now), chap, text: t(d >= 10 ? 'sp_r_good' : d > 0 ? 'sp_r_ok' : now >= 100 ? 'sp_r_good' : 'sp_r_bad'), meter: meter(now, d), sound: d > 0 || now >= 100 ? 'cheer' : 'boo', ms: 3000 };
+    yield { shot: pic('one', [said]), chap, who: you(o), text: t(oneOf('sp_q_' + said, 4, turn)), ms: 2800 };
+    yield { shot: square(now), chap, text: t(oneOf(d >= 10 || now >= 100 && d <= 0 ? 'sp_r_good' : d > 0 ? 'sp_r_ok' : 'sp_r_bad', 4, turn)), meter: meter(now, d), sound: d > 0 || now >= 100 ? 'cheer' : 'boo', ms: 3000 };
     if (outcome === 'great' || outcome === 'good' || outcome === 'flat') yield { shot: square(outcome === 'great' ? 100 : now), chap, title: t('sp_e_' + outcome), text: t(`sp_e_${outcome}_s`, { n: outcome === 'great' ? GREAT_STAB : outcome === 'good' ? GOOD_STAB : FLAT_STAB }), sound: outcome === 'great' ? 'cheer' : undefined };
   }
 })(), true);
@@ -567,13 +567,13 @@ export const battleFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   const s = o.s(); if (!clashOpen(s)) return;
   const p = s.player, { cell, foe, field: twist } = s.clash!, x = clashSides(s, cell, foe), own = land(s, p), en = land(s, foe), share = x.own / Math.max(1, x.own + x.their), chap = t('fb_place', { city: battlePlace({ s, lang: lang() }, cell), date: o.date() });
   const field = (act?: Extract<Shot, { k: 'battle' }>['act']): Shot => ({ k: 'battle', own, foe: en, share, act, field: twist }), otto = castHtml('otto');
-  yield { shot: field(), chap, title: fresh ? t('fb_title') : undefined, text: t('fb_open', { c: o.name(foe) }), sound: fresh ? 'battle' : undefined, meter: { label: t('fb_force'), v: Math.round(share * 100), text: `${o.fmt(x.own)} : ${o.fmt(x.their)}` } };
+  yield { shot: field(), chap, title: fresh ? t('fb_title') : undefined, text: t(oneOf('fb_open', 4, s.day), { c: o.name(foe) }), sound: fresh ? 'battle' : undefined, meter: { label: t('fb_force'), v: Math.round(share * 100), text: `${o.fmt(x.own)} : ${o.fmt(x.their)}` } };
   if (fresh && twist) yield { shot: field(), chap, title: t(`bf_${twist}_t`), text: t(`bf_${twist}_1`) };
   if (!clashOpen(s)) return;
   const men = reserveMen(s), cost = reserveCost(s), odds = Math.round(flankChance(s) * 100); let act: ClashAct | '' = '';
   const pick = (a: ClashAct, icon: string, sub = '', off = false, cls = ''): Pick => ({ icon, cls, off, label: t('cl_' + a), sub, go: () => { act = a; outcome = ''; o.run({ t: 'clash', act: a }); } });
   yield {
-    chap, text: t('fb_ask'), hint: { face: otto, text: twist ? t(`bf_${twist}_s`) : t(share > 0.55 ? 'fb_tip_more' : share < 0.45 ? 'fb_tip_less' : 'fb_tip_even') },
+    chap, text: t(oneOf('fb_ask', 3, s.day)), hint: { face: otto, text: twist ? t(`bf_${twist}_s`) : t(share > 0.55 ? 'fb_tip_more' : share < 0.45 ? 'fb_tip_less' : 'fb_tip_even') },
     ...pinWall(CLASH_PICS, [
       { icon: 'Flag', label: t('ld_lead'), sub: t('ld_lead_s'), go: () => { o.run({ t: 'lead', act: 'start' }); } },
       pick('reserve', 'Users', men < 1000 ? t('cl_noMen') : s.countries[p].treasury < cost ? t('bb_gold') : t('cld_reserve', { n: o.fmt(men), m: Math.round(reserveMorale(s) * 100), v: o.fmt(cost) }), men < 1000 || s.countries[p].treasury < cost),
@@ -582,8 +582,8 @@ export const battleFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   };
   if (!act) return;
   const how = (act === 'go' ? 'go' : outcome) as 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go';
-  yield { shot: field(how), chap, who: you(o), text: t('fb_say_' + act), ms: 3000, sound: how === 'pull' ? undefined : 'battle' };
-  yield { shot: field(how), chap, title: how === 'go' ? undefined : t(`fb_t_${how}`), text: t('fb_end_' + how), sound: how === 'flankWin' ? 'cheer' : how === 'flankLose' ? 'loss' : 'war' };
+  yield { shot: field(how), chap, who: you(o), text: t(oneOf('fb_say_' + act, 3, s.day)), ms: 3000, sound: how === 'pull' ? undefined : 'battle' };
+  yield { shot: field(how), chap, title: how === 'go' ? undefined : t(`fb_t_${how}`), text: t(oneOf('fb_end_' + how, 3, s.day)), sound: how === 'flankWin' ? 'cheer' : how === 'flankLose' ? 'loss' : 'war' };
 })(), true);
 
 /** Bilderwand: je Antwort ein Bild an der Wand, angeklickt wird Bild oder Knopf. Knöpfe ohne Bild (`null`) bleiben Knöpfe. */
@@ -797,9 +797,10 @@ export const sagaFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 function grand(s: GameState, id: string, foe = -1): Shot { return { k: 'question', what: 'one', id: 'grand:' + id, own: land(s, s.player), foe: foe >= 0 ? land(s, foe) : undefined }; }
 /** Nachrichtenbild aus posterart.ts */
 function poster(s: GameState, kind: string): Shot { return { k: 'question', what: 'one', id: 'poster:' + kind, own: land(s, s.player) }; }
-/** Wo dich ein Berater abpasst: zehn Orte je Stimme, wechselnd nach Anlass und Tag. */
-/** Alle paar Tage ein anderer Ort, zehn hintereinander ohne Wiederholung: Zufall brächte dreimal dieselbe Tiefgarage. */
-export const placeKey = (voice: string, day: number, seed = 0): string => `fq_at_${voice}${1 + ((hashName(voice) + (seed >>> 0) + Math.floor(day / 9) * 3) % 10)}`;
+/** Einer von n gleichwertigen Sätzen: der erste heißt wie der Schlüssel, die weiteren tragen eine Zahl */
+export const oneOf = (key: string, n: number, turn: number): string => key + (Math.abs(Math.floor(turn)) % n || '');
+/** Wo dich ein Berater abpasst: alle paar Tage ein anderer von zehn Orten je Stimme, ohne Wiederholung hintereinander, auch bei zwei Treffen in einer Woche. Zufall brächte dreimal dieselbe Tiefgarage. */
+export const placeKey = (voice: string, day: number, seed = 0): string => `fq_at_${voice}${1 + ((hashName(voice) + (seed >>> 0) + Math.floor(day / 9) * 3 + (day % 9 > 4 ? 5 : 0)) % 10)}`;
 const placeOf = (o: Studio, voice: string): string => t(placeKey(voice, o.s().day, o.s().relSeed), { date: o.date() });
 
 /** Liest eine Entscheidungskarte und spielt sie als Szene: Bild, Bericht, dieselben Knöpfe, dann die Antwort. Ohne Bild oder Knöpfe null. */
@@ -929,7 +930,7 @@ export const demandFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   const s = o.s(), d = s.factions?.demand; if (!d || d.yes) return;
   const face = speaker(s, d.f), view = viewFrom(s, hashName(d.id + d.f) + Math.floor(d.goal)), chap = t('dq_place', { date: o.date() }), who: Beat['who'] = { name: face.name, sub: t('dq_w_' + d.f) }, say = t('dq_q_' + d.id), want = t('fd_' + d.id, { n: d.goal }), deal = t('dq_deal', { v: o.fmt(demandGold(s)), stab: BREAK_STAB });
   const shot = (mood: number): Shot => ({ k: 'visit', own: land(s, s.player), face, kind: DEMAND_PIC[d.id], mood, gifts: giftsOf(s), pet: petCalled(s) ? s.pet!.kind : undefined, view });
-  if (fresh) yield { shot: shot(0), chap, title: t('dq_t', { n: face.name }), text: t('dq_in') };
+  if (fresh) yield { shot: shot(0), chap, title: t('dq_t', { n: face.name }), text: t(oneOf('dq_in', 4, s.day)) };
   if (s.factions?.demand !== d) return;
   yield { shot: shot(-0.2), chap, who, talk: true, text: say };
   if (s.factions?.demand !== d) return;
@@ -1245,7 +1246,8 @@ export const shredFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   let held = -1, was: number[] | undefined, say = t('shr_look'), first = true;
   while (on()) {
     let at = -1; const now = held, stuck = x.n >= x.par + SHRED_SPARE[1] + 1; // wer hängt, bekommt Hilfe
-    yield { shot: shot('desk', { held, was }), chap, text: now < 0 ? `${say} ${t('shr_n', { n: x.n })}` : t('shr_held'), hint: first ? { face: castHtml('mara'), text: t('shr_tip') } : undefined, picks: [...Array.from({ length: SHRED_N }, (_, i): Pick => ({ icon: '', bare: true, spot: shredSpot(i), label: t('shr_f', { n: i + 1 }), go: () => { at = i; } })), ...(stuck ? [{ icon: 'Hand', label: t('shr_help'), go: () => { at = SHRED_N; } }] : [])] };
+    const goal = x.n >= x.par ? x.order.findIndex((v, i) => v !== i) : -1, pair = [goal, x.order.indexOf(goal)], rat = goal >= 0 && (now < 0 || pair.includes(now)) ? t('tp_two', { a: t('shr_f', { n: (now < 0 ? goal : now) + 1 }), b: t('shr_f', { n: pair[now === pair[1] ? 0 : 1] + 1 }) }) : '';
+    yield { shot: shot('desk', { held, was }), chap, text: now < 0 ? `${say} ${t('shr_n', { n: x.n })}` : t(x.n ? 'shr_held1' : 'shr_held'), hint: first ? { face: castHtml('mara'), text: t('shr_tip') } : advice('mara', rat), picks: [...Array.from({ length: SHRED_N }, (_, i): Pick => ({ icon: '', bare: true, spot: shredSpot(i), label: t('shr_f', { n: i + 1 }), go: () => { at = i; } })), ...(stuck ? [{ icon: 'Hand', label: t('shr_help'), go: () => { at = SHRED_N; } }] : [])] };
     if (at < 0 || !on()) return;
     first = false; was = undefined;
     if (at === SHRED_N) { was = [...x.order]; for (let i = 0; i < SHRED_N && on(); i++) if (x.order[i] !== i) o.run({ t: 'shred', a: i, b: x.order.indexOf(i) }); break; }
@@ -1290,8 +1292,8 @@ export const trainFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   let held = -1, moved: [number, number] | undefined, say = t('trn_look'), first = true, team = false; const fit = () => { const l = x.yard[0], i = l.findIndex((v, k) => v !== k); return i < 0 ? l.length : i; };
   while (on()) {
-    let at = -1; const now = held;
-    yield { shot: shot('yard', { held, moved }), chap, text: now < 0 ? `${say} ${t('trn_n', { n: x.n })}` : t('trn_held', { v: x.yard[now].at(-1)! + 1 }), hint: first ? { face: castHtml('otto'), text: t('trn_tip') } : undefined, sound: moved ? 'move' : undefined, picks: [...[0, 1, 2].map((i): Pick => ({ icon: '', bare: true, spot: trainSpot(i), label: t('trn_f' + i), go: () => { at = i; } })), ...(x.n > x.par + TRAIN_SPARE[1] ? [{ icon: 'Hand', label: t('trn_help'), go: () => { at = 3; } }] : [])] };
+    let at = -1; const now = held, best = x.n >= x.par ? yardTip(x.yard) : null, rat = best && (now < 0 || now === best[0]) ? best : null;
+    yield { shot: shot('yard', { held, moved }), chap, text: now < 0 ? `${say} ${t('trn_n', { n: x.n })}` : t('trn_held', { v: x.yard[now].at(-1)! + 1 }), hint: first ? { face: castHtml('otto'), text: t('trn_tip') } : advice('otto', rat ? t('tp_two', { a: t('trn_f' + rat[0]), b: t('trn_f' + rat[1]) }) : ''), sound: moved ? 'move' : undefined, picks: [...[0, 1, 2].map((i): Pick => ({ icon: '', bare: true, spot: trainSpot(i), label: t('trn_f' + i), go: () => { at = i; } })), ...(x.n > x.par + TRAIN_SPARE[1] ? [{ icon: 'Hand', label: t('trn_help'), go: () => { at = 3; } }] : [])] };
     if (at < 0 || !on()) return;
     first = false; moved = undefined;
     if (at === 3) { team = true; o.run({ t: 'train', from: -1, to: 0 }); break; }
@@ -1320,7 +1322,7 @@ export const boatFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
     if (at < 0 || !on()) return;
     first = false; const from = x.pos, lost = x.gone.length; o.run({ t: 'boat', at }); const ok = x.got.includes(at), late = x.gone.length - lost - (ok ? 0 : 1);
     yield { shot: shot('town', { from, ok }), chap, text: `${t(ok ? 'bot_yes' + (at % 3) : 'bot_late')}${late ? ' ' + t('bot_fish') : ''}`, sound: ok ? 'note3' : 'deny', ms: ok && !late ? 2600 : 3800 };
-    say = t(ok ? 'bot_next' : 'bot_hurry');
+    say = t(ok ? 'bot_next' + (x.got.length % 4 || '') : 'bot_hurry');
   }
   if (x.got.length + x.gone.length < BOAT_N) return;
   const n = boatStars(x.got.length);
@@ -1408,7 +1410,7 @@ export const lampFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   let first = true, last: number | undefined;
   while (on()) {
     let at = -1; const round = x.round, left = x.best + LAMP_SPARE - x.turns;
-    yield { shot: shot({ turn: last }), chap: `${chap}, ${t('lmp_ship', { n: round + 1, m: LAMP_ROUNDS })}`, text: t(last === undefined ? (first ? 'lmp_look' : 'lmp_new' + round) : left < 4 ? 'lmp_late' : 'lmp_next', { n: left }), hint: first ? { face: castHtml('otto'), text: t('lmp_tip') } : undefined, picks: x.sea.flatMap((v, k): Pick[] => (v === 1 || v === 2 ? [{ icon: '', bare: true, spot: lampCell(k), label: t('lmp_f', { r: Math.floor(k / LAMP_W) + 1, n: (k % LAMP_W) + 1 }), go: () => { at = k; } }] : [])) };
+    yield { shot: shot({ turn: last }), chap: `${chap}, ${t('lmp_ship', { n: round + 1, m: LAMP_ROUNDS })}`, text: t(last === undefined ? (first ? 'lmp_look' : 'lmp_new' + round) : left < 4 ? 'lmp_late' : 'lmp_next' + (x.turns % 4 || ''), { n: left }), hint: first ? { face: castHtml('otto'), text: t('lmp_tip') } : undefined, picks: x.sea.flatMap((v, k): Pick[] => (v === 1 || v === 2 ? [{ icon: '', bare: true, spot: lampCell(k), label: t('lmp_f', { r: Math.floor(k / LAMP_W) + 1, n: (k % LAMP_W) + 1 }), go: () => { at = k; } }] : [])) };
     if (at < 0 || !on()) return;
     first = false; last = at; const sea = lampTurn(x.sea, [at]), row = x.row; o.run({ t: 'lamp', at }); if (x.round === round) continue;
     const hit = lampRay({ sea, row }).hit; last = undefined;
@@ -1540,7 +1542,7 @@ export const pancakeFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   let flip: number | undefined;
   while (on()) {
     const round = x.round, l = [...x.l]; let at = -1;
-    yield { shot: shot('pile', { l, flip }), chap: `${chap}, ${t('pfk_part', { n: round + 1, m: PANCAKE_ROUNDS, k: x.n, b: PANCAKE_BEST })}`, text: t(flip === undefined ? 'pfk_ask' + round : 'pfk_next'), sound: flip === undefined ? undefined : 'move', hint: x.n ? undefined : { face: castHtml('mara'), text: t('pfk_tip') }, picks: l.flatMap((_, i): Pick[] => (i ? [{ icon: '', bare: true, spot: pancakeSpot(l, i), label: t('pfk_f', { n: i + 1 }), go: () => { at = i; } }] : [])) };
+    yield { shot: shot('pile', { l, flip }), chap: `${chap}, ${t('pfk_part', { n: round + 1, m: PANCAKE_ROUNDS, k: x.n, b: PANCAKE_BEST })}`, text: t(flip === undefined ? 'pfk_ask' + round : 'pfk_next'), sound: flip === undefined ? undefined : 'move', hint: x.n ? advice('mara', x.n >= pancakePar(round) ? t('pfk_f', { n: pancakeTip(l) + 1 }) : '') : { face: castHtml('mara'), text: t('pfk_tip') }, picks: l.flatMap((_, i): Pick[] => (i ? [{ icon: '', bare: true, spot: pancakeSpot(l, i), label: t('pfk_f', { n: i + 1 }), go: () => { at = i; } }] : [])) };
     if (at < 0 || !on()) return; o.run({ t: 'pancake', at }); flip = at; const now = pancakeFlip(l, at);
     if (pancakeDone(now)) { yield { shot: shot('pile', { l: now, flip, off: true }), chap, text: t('pfk_ok' + round), sound: 'cheer', ms: 4200 }; flip = undefined; }
   }
@@ -1688,8 +1690,8 @@ export const sheepFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   let from: number[] | undefined, last: number | undefined, n = 1;
   while (on()) {
-    const r = x.round, f = sheepField(x.seed, r), at = sheepAt(f, x.barks), left = sheepLeft(f, x.barks), chap = `${place}, ${t('shp_part', { n: r + 1, m: SHEEP_ROUNDS })}`, next = [0, 1, 2, 3].map((d) => sheepRun(f, at, d)), can = next.map((q) => q.join() !== at.join()); let dir = -1;
-    yield { shot: shot('field', { field: f, at, from, dir: last, can }), chap, sound: last === undefined ? undefined : from!.some((v, i) => v >= 0 && at[i] < 0) ? 'ring' : 'move', text: `${t(last === undefined ? 'shp_ask' + r : 'shp_say' + (x.barks.length % 4))} ${t(left === 1 ? 'shp_last' : 'shp_left', { n: left })}`, hint: last === undefined && !r ? { face: castHtml('emil'), text: t('shp_tip') } : undefined, picks: can.map((ok, d): Pick => ({ icon: '', bare: true, off: !ok, spot: sheepSpot(d), label: t('shp_d' + d), go: () => { dir = d; } })) };
+    const r = x.round, f = sheepField(x.seed, r), at = sheepAt(f, x.barks), left = sheepLeft(f, x.barks), chap = `${place}, ${t('shp_part', { n: r + 1, m: SHEEP_ROUNDS })}`, next = [0, 1, 2, 3].map((d) => sheepRun(f, at, d)), can = next.map((q) => q.join() !== at.join()), way = x.barks.length >= f.par ? sheepSolve(f, at) : null; let dir = -1;
+    yield { shot: shot('field', { field: f, at, from, dir: last, can }), chap, sound: last === undefined ? undefined : from!.some((v, i) => v >= 0 && at[i] < 0) ? 'ring' : 'move', text: `${t(last === undefined ? 'shp_ask' + r : 'shp_say' + (x.barks.length % 4))} ${t(left === 1 ? 'shp_last' : 'shp_left', { n: left })}`, hint: last === undefined && !r ? { face: castHtml('emil'), text: t('shp_tip') } : advice('emil', way?.length ? t('shp_d' + way[0]) : ''), picks: can.map((ok, d): Pick => ({ icon: '', bare: true, off: !ok, spot: sheepSpot(d), label: t('shp_d' + d), go: () => { dir = d; } })) };
     if (dir < 0 || !on()) return;
     const to = next[dir], home = sheepIn(to), over = home || left < 2, extra = x.extra + (home ? x.barks.length + 1 - f.par : 0); n = sheepScore(x.home + (home ? 1 : 0), extra); o.run({ t: 'sheep', dir }); from = at; last = dir;
     if (over) { yield { shot: shot('field', { field: f, at: to, from: at, dir }), chap, text: t(home ? 'shp_home' : 'shp_tired'), sound: home ? 'cheer' : 'deny', ms: 3200 }; from = last = undefined; }
@@ -1709,8 +1711,8 @@ export const circusFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   }
   let add = false;
   while (on()) {
-    const cast = circusCast(x.seed, x.round), r = x.round, was = [...x.order], chap = `${place}, ${t('twr_part', { n: r + 1, m: CIRCUS_ROUNDS })}`, name = (i: number): string => t('twr_b' + cast[i].kind); let pick = -1;
-    yield { shot: shot('tower', { cast, order: was, add }), chap, grip: true, sound: add ? 'move' : undefined, text: was.length ? t('twr_next', { b: name(was[was.length - 1]) }) : t(x.falls ? 'twr_again' + x.falls : 'twr_ask' + r), hint: !was.length && !r && !x.falls ? { face: castHtml('emil'), text: t('twr_tip') } : undefined, picks: cast.map((q, i): Pick => ({ icon: '', bare: true, off: was.includes(i), spot: circusSpot(i, cast.length), label: t('twr_pick', { b: name(i), w: q.weight, p: q.power }), go: () => { pick = i; } })) };
+    const cast = circusCast(x.seed, x.round), r = x.round, was = [...x.order], chap = `${place}, ${t('twr_part', { n: r + 1, m: CIRCUS_ROUNDS })}`, name = (i: number): string => t('twr_b' + cast[i].kind), tip = x.falls > (was.length ? 1 : 0) ? circusWays(cast, was)[0]?.[was.length] : undefined; let pick = -1;
+    yield { shot: shot('tower', { cast, order: was, add }), chap, grip: true, sound: add ? 'move' : undefined, text: was.length ? t('twr_next', { b: name(was[was.length - 1]) }) : t(x.falls ? 'twr_again' + x.falls : 'twr_ask' + r), hint: !was.length && !r && !x.falls ? { face: castHtml('emil'), text: t('twr_tip') } : advice('emil', tip === undefined ? '' : name(tip)), picks: cast.map((q, i): Pick => ({ icon: '', bare: true, off: was.includes(i), spot: circusSpot(i, cast.length), label: t('twr_pick', { b: name(i), w: q.weight, p: q.power }), go: () => { pick = i; } })) };
     if (pick < 0 || !on()) return;
     const order = [...was, pick], ok = circusHolds(cast, order); o.run({ t: 'circus', beast: pick }); add = ok && order.length < cast.length;
     if (!ok) yield { shot: shot('tower', { cast, order, add: true, fall: true }), chap, grip: true, text: t('twr_fall' + (x.falls % 3)), sound: 'boo', ms: 3800 };
@@ -1732,8 +1734,9 @@ export const loafFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   let was: number[] | undefined, lost = false;
   while (on()) {
     const r = x.round, g = loafTown(x.seed, r), path = [...x.path], next = loafNext(g, path), back = x.backs < LOAF_BACKS ? path.slice(0, -1) : [], left = g.homes.length + 1 - path.length, chap = `${place}, ${t('lof_part', { n: r + 1, m: LOAF_ROUNDS })}`; let cell = -1;
+    const tip = x.backs > LOAF_FINE ? loafTip(g, path) : -1, undo = x.backs > LOAF_FINE && tip < 0 && back.length ? loafUndo(g, path) : 0, d = tip - path[path.length - 1], rat = tip >= 0 ? t('swp_d' + (d === 1 ? 1 : d === -1 ? 3 : d > 0 ? 2 : 0)) : undo ? t(undo === 1 ? 'lof_undo1' : 'lof_undo', { n: undo }) : '';
     const turned = !!was && was.length > path.length, text = path.length < 2 && !turned ? t('lof_ask' + r) : !next.length ? t('lof_dead', { n: LOAF_BACKS - x.backs }) : turned ? t(back.length || x.backs < LOAF_BACKS ? 'lof_turn' : 'lof_turn0', { n: LOAF_BACKS - x.backs }) : t(left === 1 ? 'lof_one' : 'lof_left', { n: left });
-    yield { shot: shot('town', { town: g, path, was, next }), chap, grip: true, sound: was ? (turned ? 'deny' : 'move') : undefined, text, hint: path.length < 2 && !r && !turned ? { face: castHtml('mara'), text: t('lof_tip') } : undefined, picks: [...next.map((c) => [c, 'lof_to'] as const), ...back.map((c) => [c, 'lof_back'] as const)].map(([c, l]): Pick => ({ icon: '', bare: true, spot: loafSpot(g, c), label: t(l, { x: (c % g.w) + 1, y: Math.floor(c / g.w) + 1 }), go: () => { cell = c; } })) };
+    yield { shot: shot('town', { town: g, path, was, next }), chap, grip: true, sound: was ? (turned ? 'deny' : 'move') : undefined, text, hint: path.length < 2 && !r && !turned && !rat ? { face: castHtml('mara'), text: t('lof_tip') } : advice('mara', rat), picks: [...next.map((c) => [c, 'lof_to'] as const), ...back.map((c) => [c, 'lof_back'] as const)].map(([c, l]): Pick => ({ icon: '', bare: true, spot: loafSpot(g, c), label: t(l, { x: (c % g.w) + 1, y: Math.floor(c / g.w) + 1 }), go: () => { cell = c; } })) };
     if (cell < 0 || !on()) return;
     const to = loafDrive(g, path, cell)!, all = loafAll(g, to), turn = to.length < path.length ? 1 : 0; lost = loafStuck(g, to, x.backs + turn); o.run({ t: 'loaf', cell }); was = path;
     if (all || lost) { yield { shot: shot('town', { town: g, path: to, was: path }), chap, grip: true, text: t(all ? 'lof_all' + r : 'lof_lost'), sound: all ? 'cheer' : 'deny', ms: 3600 }; was = undefined; }
@@ -1753,8 +1756,8 @@ export const barterFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   }
   let add = false;
   while (on()) {
-    const market = barterMarket(x.seed, x.round), r = x.round, was = [...x.way], held = barterHeld(market, was), left = market.steps - was.length, chap = `${place}, ${t('tsm_part', { n: r + 1, m: BARTER_ROUNDS })}`; let pick = -1;
-    yield { shot: shot('market', { market, way: was, add }), chap, grip: true, sound: add ? 'recruit' : undefined, text: was.length ? t(left > 1 ? 'tsm_next' : 'tsm_last', { a: it(held), n: left }) : t(x.fails ? 'tsm_again' + x.fails : 'tsm_ask' + r, { n: left }), hint: !was.length && !r && !x.fails ? { face: castHtml('mara'), text: t('tsm_tip') } : undefined, picks: market.stalls.map((q, i): Pick => ({ icon: '', bare: true, off: q.want !== held, spot: barterSpot(i, market.stalls.length), label: t('tsm_pick', { a: it(q.want), b: it(q.give) }), go: () => { pick = i; } })) };
+    const market = barterMarket(x.seed, x.round), r = x.round, was = [...x.way], held = barterHeld(market, was), left = market.steps - was.length, chap = `${place}, ${t('tsm_part', { n: r + 1, m: BARTER_ROUNDS })}`, tip = x.fails > (was.length ? 1 : 0) ? barterWays(market, was)[0]?.[was.length] : undefined; let pick = -1;
+    yield { shot: shot('market', { market, way: was, add }), chap, grip: true, sound: add ? 'recruit' : undefined, text: was.length ? t(left > 1 ? 'tsm_next' : 'tsm_last', { a: it(held), n: left }) : t(x.fails ? 'tsm_again' + x.fails : 'tsm_ask' + r, { n: left }), hint: !was.length && !r && !x.fails ? { face: castHtml('mara'), text: t('tsm_tip') } : advice('mara', tip === undefined ? '' : t('tsm_pick', { a: it(market.stalls[tip].want), b: it(market.stalls[tip].give) })), picks: market.stalls.map((q, i): Pick => ({ icon: '', bare: true, off: q.want !== held, spot: barterSpot(i, market.stalls.length), label: t('tsm_pick', { a: it(q.want), b: it(q.give) }), go: () => { pick = i; } })) };
     if (pick < 0 || !on()) return;
     const way = [...was, pick], done = barterHeld(market, way) === market.to, sad = barterStuck(market, way); o.run({ t: 'barter', stall: pick }); add = !done && !sad;
     if (sad) yield { shot: shot('market', { market, way, add: true, sad: true }), chap, grip: true, text: t(way.length >= market.steps ? 'tsm_late' : 'tsm_dead', { a: it(barterHeld(market, way)) }), sound: 'deny', ms: 4200 };
@@ -1775,8 +1778,8 @@ export const darkFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   let add = false;
   while (on()) {
-    const town = darkTown(x.seed, x.round), r = x.round, was = [...x.taps], lit = darkLit(town, was), left = town.knocks - was.length, lamps = lit.filter(Boolean).length, chap = `${place}, ${t('drk_part', { n: r + 1, m: DARK_ROUNDS })}`; let pick = -1;
-    yield { shot: shot('town', { town, taps: was, add }), chap, grip: true, sound: add ? 'select' : undefined, text: was.length ? t(left > 1 ? 'drk_next' : 'drk_last', { a: t(lamps > 1 ? 'drk_many' : 'drk_one', { n: lamps }), n: left }) : t(x.fails ? 'drk_again' + x.fails : 'drk_ask' + r, { n: left }), hint: !was.length && !r && !x.fails ? { face: castHtml('emil'), text: t('drk_tip') } : undefined, picks: town.lit.map((_, i): Pick => ({ icon: '', bare: true, spot: darkSpot(town, i), label: t(lit[i] ? 'drk_lit' : 'drk_off', { x: (i % town.w) + 1, y: Math.floor(i / town.w) + 1 }), go: () => { pick = i; } })) };
+    const town = darkTown(x.seed, x.round), r = x.round, was = [...x.taps], lit = darkLit(town, was), left = town.knocks - was.length, lamps = lit.filter(Boolean).length, chap = `${place}, ${t('drk_part', { n: r + 1, m: DARK_ROUNDS })}`, rest = darkLeft(town, was), label = (i: number): string => t(lit[i] ? 'drk_lit' : 'drk_off', { x: (i % town.w) + 1, y: Math.floor(i / town.w) + 1 }), tip = x.fails > (was.length ? 1 : 0) && rest.length <= left ? rest[0] : undefined; let pick = -1;
+    yield { shot: shot('town', { town, taps: was, add }), chap, grip: true, sound: add ? 'select' : undefined, text: was.length ? t(left > 1 ? 'drk_next' : 'drk_last', { a: t(lamps > 1 ? 'drk_many' : 'drk_one', { n: lamps }), n: left }) : t(x.fails ? 'drk_again' + x.fails : 'drk_ask' + r, { n: left }), hint: !was.length && !r && !x.fails ? { face: castHtml('emil'), text: t('drk_tip') } : advice('emil', tip === undefined ? '' : label(tip)), picks: town.lit.map((_, i): Pick => ({ icon: '', bare: true, spot: darkSpot(town, i), label: label(i), go: () => { pick = i; } })) };
     if (pick < 0 || !on()) return;
     const taps = [...was, pick], done = darkDone(town, taps), late = !done && taps.length >= town.knocks; o.run({ t: 'dark', house: pick }); add = !done && !late;
     if (late) yield { shot: shot('town', { town, taps, add: true, late: true }), chap, grip: true, text: t(x.fails < DARK_FAILS ? 'drk_late' : 'drk_late3'), sound: 'alarm', ms: 4200 };
@@ -2943,6 +2946,9 @@ export const cargoFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t(n ? 'hx_sum' : 'hx_sum0', { n: x.n }), text: t('hx_r' + n, { a: CARGO_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
+/** Rat für alle, die länger brauchen als nötig: der nächste Zug auf dem kürzesten Weg. who: wer ihn gibt, what: der Name des Zuges, leer: kein Rat */
+const advice = (who: 'emil' | 'otto' | 'mara', what: string): Beat['hint'] => (what ? { face: castHtml(who), text: t('tp_rat', { x: what }) } : undefined);
+
 // ---------- Limonadenstand ----------
 export const sodaFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.soda; if (!x || !sodaOpen(s)) return;
@@ -3103,7 +3109,7 @@ export const floeFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'flo
   let last: Partial<FloeShot> = {}, text = t(x.moves ? 'pk_next' : 'pk_ask');
   while (on()) {
     let dir = -1; const from = x.at, was0 = x.got;
-    yield { shot: shot('sea', { ask: true, ...last }), chap: `${chap}, ${t('pk_trip', { n: x.moves + 1 })}`, text, hint: x.moves ? undefined : { face: castHtml('emil'), text: t('pk_tip') }, picks: [0, 1, 2, 3].filter((d) => floePath(m.ice, from, d).length).map((d): Pick => ({ icon: '', bare: true, spot: floeSpot(floePath(m.ice, from, d)), label: t('pk_d' + d), go: () => { dir = d; } })) };
+    yield { shot: shot('sea', { ask: true, ...last }), chap: `${chap}, ${t('pk_trip', { n: x.moves + 1 })}`, text, hint: x.moves ? advice('emil', x.moves > m.best ? t('pk_d' + floeTip(m, from, x.got)) : '') : { face: castHtml('emil'), text: t('pk_tip') }, picks: [0, 1, 2, 3].filter((d) => floePath(m.ice, from, d).length).map((d): Pick => ({ icon: '', bare: true, spot: floeSpot(floePath(m.ice, from, d)), label: t('pk_d' + d), go: () => { dir = d; } })) };
     if (dir < 0 || !on()) return;
     o.run({ t: 'floe', dir }); last = { from, was0, dir }; const more = bits(x.got) - bits(was0), left = 3 - bits(x.got); text = more ? t('pk_got' + Math.min(more, 2), { n: left }) : t('pk_slide' + (x.moves % 8));
   }
@@ -3168,8 +3174,8 @@ export const fleeFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   let first = true, from: number | undefined, home = false;
   while (on()) {
-    const stage = x.stage, l = fleeLevel(x.seed, stage), at = x.at, step = x.step, base = { k: 'flee', what: 'map', l, stage } as const, chap = `${t('fle_stage' + stage)}, ${t('fle_seen', { n: x.caught, m: FLEE_CAUGHT })}`; let act: FleeAct | '' = '';
-    yield { shot: { ...base, at, from, step, ask: true }, chap, text: t(first ? 'fle_ask' : l.bush.includes(at) ? 'fle_bush' : fleeSeen(l, at, step + 1) ? 'fle_soon' : 'fle_on2'), hint: first ? { face: castHtml('mara'), text: t('fle_tip') } : undefined, picks: fleeMoves(at).map((a): Pick => ({ icon: '', bare: true, spot: fleeSpot(fleeTo(at, a)), label: t('fle_' + a), go: () => { act = a; } })) };
+    const stage = x.stage, l = fleeLevel(x.seed, stage), at = x.at, step = x.step, base = { k: 'flee', what: 'map', l, stage } as const, chap = `${t('fle_stage' + stage)}, ${t('fle_seen', { n: x.caught, m: FLEE_CAUGHT })}`, way = x.caught || step >= l.best ? fleeWay(l, at, step) : []; let act: FleeAct | '' = '';
+    yield { shot: { ...base, at, from, step, ask: true }, chap, text: t(first ? 'fle_ask' : l.bush.includes(at) ? 'fle_bush' : fleeSeen(l, at, step + 1) ? 'fle_soon' : 'fle_on2' + (step % 4 || '')), hint: first ? { face: castHtml('mara'), text: t('fle_tip') } : advice('mara', way.length ? t('fle_' + way[0]) : ''), picks: fleeMoves(at).map((a): Pick => ({ icon: '', bare: true, spot: fleeSpot(fleeTo(at, a)), label: t('fle_' + a), go: () => { act = a; } })) };
     if (!act || !on()) return;
     first = false; const to = fleeTo(at, act), seen = fleeSeen(l, to, step + 1); o.run({ t: 'flee', act }); from = at;
     if (seen) { yield { shot: { ...base, at: to, from: at, step: step + 1, seen: true }, chap, text: t('fle_oh' + ((x.caught - 1) % FLEE_CAUGHT)), sound: 'alarm', ms: 4600 }; from = undefined; }
@@ -3190,7 +3196,7 @@ export const raftFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   while (on()) {
     const side = [...x.side], first = x.trips === 0, chap = `${place}, ${t('zb_trip', { n: x.trips + 1 })}`; let pick = -1;
-    yield { shot: { k: 'raft', what: 'river', cast, side }, chap, text: t(first ? 'zb_ask' : 'zb_next'), hint: first ? { face: castHtml('emil'), text: t('zb_tip') } : undefined, picks: raftPicks(side).map((i): Pick => ({ icon: '', bare: true, spot: raftSpot(i, side[3]), label: i > 2 ? t('zb_alone') : t(`zb_who${cast}_${i}`), go: () => { pick = i; } })) };
+    yield { shot: { k: 'raft', what: 'river', cast, side }, chap, text: t(first ? 'zb_ask' : 'zb_next'), hint: first ? { face: castHtml('emil'), text: t('zb_tip') } : advice('emil', x.oops || x.trips >= RAFT_BEST ? (raftTip(side) > 2 ? t('zb_alone') : t(`zb_who${cast}_${raftTip(side)}`)) : ''), picks: raftPicks(side).map((i): Pick => ({ icon: '', bare: true, spot: raftSpot(i, side[3]), label: i > 2 ? t('zb_alone') : t(`zb_who${cast}_${i}`), go: () => { pick = i; } })) };
     if (pick < 0 || !on()) return;
     const next = raftMove(side, pick), eat = raftEat(next); o.run({ t: 'raft', pick });
     yield { shot: { k: 'raft', what: 'river', cast, side, go: pick }, chap, text: t(pick > 2 ? 'zb_row' : `zb_go${cast}_${pick}`), sound: 'note0', ms: 2300 };
@@ -3293,8 +3299,8 @@ export const sweepFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   let first = true, ran = 0;
   while (on()) {
-    let dir = -1; const round = x.round, tries = x.tries, dirs = [0, 1, 2, 3].filter((d) => sweepRun(x, d).length);
-    yield { shot: shot({ run: ran, dirs }), chap: `${chap}, ${t('swp_part', { n: round + 1, m: SWEEP_ROUNDS })}`, text: t(x.done.length > 1 ? 'swp_next' : tries ? 'swp_again' : 'swp_look' + round, { n: sweepLeft(x) }), hint: first ? { face: castHtml('otto'), text: t('swp_tip') } : undefined, picks: dirs.map((d): Pick => ({ icon: '', bare: true, spot: sweepSpot(sweepRun(x, d)), label: t('swp_d' + d), go: () => { dir = d; } })) };
+    let dir = -1; const round = x.round, tries = x.tries, dirs = [0, 1, 2, 3].filter((d) => sweepRun(x, d).length), way = tries === SWEEP_TRIES - 1 ? sweepWay(x) : null; // Rat erst beim letzten Versuch
+    yield { shot: shot({ run: ran, dirs }), chap: `${chap}, ${t('swp_part', { n: round + 1, m: SWEEP_ROUNDS })}`, text: t(x.done.length > 1 ? oneOf('swp_next', 4, x.done.length) : tries ? 'swp_again' : 'swp_look' + round, { n: sweepLeft(x) }), hint: first ? { face: castHtml('otto'), text: t('swp_tip') } : advice('otto', way?.length ? t('swp_d' + way[0]) : ''), picks: dirs.map((d): Pick => ({ icon: '', bare: true, spot: sweepSpot(sweepRun(x, d)), label: t('swp_d' + d), go: () => { dir = d; } })) };
     if (dir < 0 || !on()) return;
     first = false; const run = sweepRun(x, dir), house = [...x.house], done = [...x.done, ...run]; o.run({ t: 'sweep', dir }); ran = run.length;
     if (x.round === round && x.tries === tries) continue;
@@ -3556,7 +3562,7 @@ export const kickFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'kic
     yield { shot: shot('aim'), chap, text: t((me ? 'kck_a' : 'kck_b') + lean), hint: n < 2 || late ? { face: otto, text: t(late ? 'kck_tip3' : me ? 'kck_tip1' : 'kck_tip2') } : undefined, picks: [0, 1, 2].map((i): Pick => ({ icon: ['ArrowLeft', 'ArrowUp', 'ArrowRight'][i], label: t((me ? 'kck_s' : 'kck_k') + i), spot: goalSpot(i), go: () => { at = i; o.run({ t: 'kick', at: i }); } })) };
     if (at < 0) return;
     const goal = at !== go;
-    yield { shot: shot('kick', { me, lean, at: me ? at : go, go: me ? go : at }), chap, text: t((me ? (goal ? 'kck_in_' : 'kck_out_') : goal ? 'kck_got_' : 'kck_save_') + (n % 3)), sound: goal === me ? 'cheer' : 'boo', ms: 3100 };
+    yield { shot: shot('kick', { me, lean, at: me ? at : go, go: me ? go : at }), chap, text: t((me ? (goal ? 'kck_in_' : 'kck_out_') : goal ? 'kck_got_' : 'kck_save_') + ((n + s.day) % 3)), sound: goal === me ? 'cheer' : 'boo', ms: 3100 };
   }
   if (!kickOver(m)) return;
   const [a, b] = kickScore(m), won = Math.sign(a - b), key = won > 0 ? 'won' : won < 0 ? 'lost' : 'draw';
@@ -3773,7 +3779,10 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'project' && e.country === p && e.done) return pair(ribbon('cut', 'p_' + e.project), t('rbn_big'), ribbon('show', 'p_' + e.project), t('proj_' + e.project), t('rbn_p_' + e.project), 'triumph', 'curtain');
   if (e.type === 'trade' && e.on && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a, text = t(e.r < 0 ? 'rbn_pact' : 'rbn_r' + e.r), get = e.b === p; return reel((function* (): Script { yield { shot: ribbon('show', 'r' + e.r, c), title: t('rbn_deal', { c: o.name(c) }), text: e.r < 0 ? text : `${t(get ? 'rbn_in' : 'rbn_out', { x: t('res_' + e.r) })} ${text}`, sound: 'cheer', ms: long(text) + 1200 }; })()); }
   if (e.type === 'promoted' && e.by === undefined) { const text = t('rbn_medal'); return reel((function* (): Script { yield { shot: ribbon('show', 'promoted'), title: e.name, text, sound: 'triumph', ms: long(text) }; })()); }
-  if (turn) return pair(turn.one, t(`tw_${turn.key}_1`, turn.n), turn.two, t(`tw_${turn.key}_t`, turn.n), t(`tw_${turn.key}_2`, turn.n), turn.sound, turn.first);
+  if (turn) {
+    const n = ['cityLost', 'cityBack', 'ally'].includes(turn.key) ? 3 : 1, say = (part: 1 | 2): string => t(oneOf(`tw_${turn.key}_${part}`, n, s.day), turn.n); // was in einer Partie oft kommt, hat mehrere Sätze
+    return pair(turn.one, say(1), turn.two, t(`tw_${turn.key}_t`, turn.n), say(2), turn.sound, turn.first);
+  }
   if (e.type === 'demand' && (e.how === 'kept' || e.how === 'broken')) {
     const kept = e.how === 'kept', f = speaker(s, e.f), n = { v: o.fmt(e.gold), stab: BREAK_STAB, f: t('fa_' + e.f) }, say = t(`dq_${kept ? 'k' : 'b'}_${e.f}`), text = t(`dq_${e.how}_s`, n);
     return reel((function* (): Script {

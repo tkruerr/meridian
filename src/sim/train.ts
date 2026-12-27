@@ -25,6 +25,11 @@ export function yardPar(y: Yard): number {
   }
   return far.get(key(y)) ?? 0;
 }
+/** Der nächste Zug auf dem kürzesten Weg: von welchem Gleis auf welches */
+export function yardTip(y: Yard): [number, number] | null {
+  const now = yardPar(y); for (const a of [0, 1, 2]) for (const b of [0, 1, 2]) { const m = yardMove(y, a, b); if (m && yardPar(m) < now) return [a, b]; }
+  return null;
+}
 /** Zwei volle Nebengleise, das Gleis hinter der Lok ist leer, und es braucht acht bis zehn Züge. */
 export function yardMix(seed: number): number[][] {
   for (let salt = 0; ; salt++) {

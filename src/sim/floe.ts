@@ -27,6 +27,16 @@ function solve(ice: number[], tents: number[], start: number): number {
   const ok = new Set(ends), q = [...ends]; for (const k of q) for (const b of back.get(k) ?? []) if (!ok.has(b)) { ok.add(b); q.push(b); }
   return ok.size === far.size ? far.get(ends[0])! : 0;
 }
+/** Die nächste Fahrt auf dem kürzesten Weg, von jeder Stelle aus; -1, wenn alle an Bord sind */
+export function floeTip(m: Pick<FloeMap, 'ice' | 'tents'>, at: number, got: number): number {
+  if (got === 7) return -1;
+  const by = new Map([[at * 8 + got, -1]]), line = [at * 8 + got];
+  for (const k of line) for (let d = 0; d < 4; d++) {
+    const p = floePath(m.ice, k >> 3, d); if (!p.length) continue; const g = floeTake(m.tents, k & 7, p), n = p[p.length - 1] * 8 + g, first = by.get(k)! < 0 ? d : by.get(k)!;
+    if (g === 7) return first; if (!by.has(n)) { by.set(n, first); line.push(n); }
+  }
+  return -1;
+}
 let memo: { seed: number; map: FloeMap } | undefined;
 export function floeMap(seed: number): FloeMap {
   if (memo?.seed === seed) return memo.map;

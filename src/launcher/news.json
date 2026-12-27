@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-neue-worte-fuer-reden",
+    "date": "2026-12-27",
+    "image": "vote",
+    "title": {
+      "de": "Neue Worte für Reden und Schlachten",
+      "en": "New words for speeches and battles"
+    },
+    "text": {
+      "de": "Deine Reden, der Platz davor, die großen Schlachten und die Rückkehr in eine Stadt klingen jetzt jedes Mal anders. Und steckst du beim Tauschmarkt, Tierturm, Verdunkeln oder Brotausfahren fest, hilft dir ein Berater.",
+      "en": "Your speeches, the crowd in the square, the great battles and the return to a city now sound different every time. And if you get stuck at the swap market, animal tower, blackout or bread round, an adviser helps out."
+    }
+  },
+  {
+    "id": "2026-12-27-rat-beim-knobeln",
+    "date": "2026-12-27",
+    "image": "ice",
+    "title": {
+      "de": "Guter Rat beim Knobeln",
+      "en": "Good advice for tricky puzzles"
+    },
+    "text": {
+      "de": "Eisbrecher, Fähre, Schafe, Pfannkuchen, Konfetti, Rangierbahnhof, Reißwolf, Flucht, Brotwagen, Tauschmarkt, Tierturm und Verdunkelung: Brauchst du länger als nötig, nennt dir dein Berater den nächsten Zug. Wer allein tüfteln will, wird vorher in Ruhe gelassen.",
+      "en": "Icebreaker, ferry, sheep, pancakes, confetti, shunting yard, shredder, escape, bread van, swap market, animal tower and blackout: if you need longer than necessary, your adviser names the next move. Until then you can puzzle in peace."
+    }
+  },
+  {
     "id": "2026-12-27-rat-am-limonadenstand",
     "date": "2026-12-27",
     "image": "sea",
@@ -49,6 +75,19 @@
     "text": {
       "de": "Am Limonadenstand, bei der Eiersuche, bei Vier in einer Reihe und in vier weiteren Minispielen gibt es jetzt viele neue Sätze. Hinweise zur Bedienung stehen nur noch am Anfang.",
       "en": "The lemonade stand, the egg hunt, four in a row and four more minigames now have many new lines. Tips on how to play only appear at the start."
+    }
+  },
+  {
+    "id": "2026-12-27-land-von-nahem",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Dein Land von Nahem",
+      "en": "Your country up close"
+    },
+    "text": {
+      "de": "Das Spiel beginnt jetzt mitten in deinem Land. Eigene Städte und Wahrzeichen siehst du schon von Weitem, und selbst Luxemburg verschwindet nicht mehr unter seinem Namen.",
+      "en": "The game now begins right in the middle of your country. You see your own cities and landmarks from afar, and even Luxembourg no longer disappears beneath its name."
     }
   },
   {
