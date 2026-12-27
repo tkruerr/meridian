@@ -137,6 +137,7 @@ export const OPS: Record<OpId, Op> = {
   barrage: { cost: 25, days: 0, tech: 'artillery' },
   laststand: { cost: 20, days: 20 },
   regroup: { cost: 25, days: 0 },
+  ambush: { cost: 20, days: 40 },
   airlift: { cost: 25, days: 25, tech: 'flight' },
   partisans: { cost: 35, days: 0, target: 'country' },
   feint: { cost: 30, days: 0, target: 'country' },
@@ -147,6 +148,20 @@ export function cpRate(s: GameState, c: number): number {
   let gens = 0;
   for (const a of s.armies) if (a.owner === c && a.gen) gens++;
   return (enemiesOf(s, c).length ? CP_WAR : CP_PEACE) + gens * CP_GENERAL;
+}
+
+// Hinterhalt: Wer still steht, tarnt sich mit Zweigen. Den ersten Gegner, der daneben tritt, trifft es unvorbereitet.
+export const AMBUSH_LOSS = 0.1, AMBUSH_MORALE = 0.3, AMBUSH_CHEER = 0.1;
+export const hidden = (a: Army): boolean => a.op?.id === 'ambush';
+const canHide = (s: GameState, a: Army): boolean => a.next < 0 && !a.battle && !a.retreating && s.terrain[a.cell] !== 0 && !s.cities!.some((c) => c.cell === a.cell);
+/** Die Falle schnappt zu (aus battleStep): trifft höchstens zwei Armeen, die stärksten zuerst. */
+export function spring(s: GameState, a: Army, foes: Army[]): void {
+  const hit = foes.filter((f) => !isFleet(f) && !f.retreating).sort((x, y) => y.strength - x.strength || x.id - y.id).slice(0, 2); if (!hit.length) return;
+  let men = 0;
+  for (const f of hit) { const lost = f.strength * AMBUSH_LOSS; men += lost; f.strength -= lost; f.morale = Math.max(0.1, f.morale - AMBUSH_MORALE); if (hidden(f)) delete f.op; }
+  a.morale = Math.min(1, a.morale + AMBUSH_CHEER); delete a.op;
+  if (a.owner === s.player) bump(s, 'ambush');
+  if (a.owner === s.player || hit[0].owner === s.player) s.events.push({ type: 'ambush', by: a.owner, on: hit[0].owner, n: Math.round(men) });
 }
 
 const BARRAGE_RANGE = 2;
@@ -161,6 +176,7 @@ export function opArmies(s: GameState, c: number, op: OpId, ids: readonly number
     return s.armies.filter((b) => !isFleet(b) && atWar(s, c, b.owner) && guns.some((g) => cellDistance(g.cell, b.cell, s.W) < BARRAGE_RANGE + 0.5));
   }
   if (op === 'regroup') return own.filter((a) => !a.battle && (a.morale < 0.95 || a.strength < ARMY_SIZE));
+  if (op === 'ambush') return own.filter((a) => !a.op && canHide(s, a));
   return own.filter((a) => !a.op);
 }
 /** Warum die Operation nicht geht ('' = sie geht). */
@@ -179,8 +195,8 @@ export function startOp(s: GameState, c: number, op: OpId, ids: readonly number[
   k.cp = cpOf(s, c) - OPS[op].cost;
   for (const a of list) {
     switch (op) {
-      case 'blitz': case 'laststand': case 'airlift': a.op = { id: op, until: s.day + OPS[op].days }; break;
-      case 'barrage': delete a.dig; a.morale = Math.max(0, a.morale - 0.12); a.strength *= 0.97; break;
+      case 'blitz': case 'laststand': case 'airlift': case 'ambush': a.op = { id: op, until: s.day + OPS[op].days }; break;
+      case 'barrage': if (hidden(a)) delete a.op; delete a.dig; a.morale = Math.max(0, a.morale - 0.12); a.strength *= 0.97; break;
       case 'regroup': {
         a.morale = Math.min(1, a.morale + 0.35);
         const men = Math.max(0, Math.min(ARMY_SIZE - a.strength, ARMY_SIZE * 0.15, k.manpower));
@@ -228,6 +244,7 @@ export function frontStep(s: GameState): void {
   const fallen: { a: Army; by: number }[] = [];
   for (const a of s.armies) {
     if (a.gen) gens[a.owner]++;
+    if (hidden(a) && (a.next >= 0 || a.retreating)) delete a.op; // ein Busch, der läuft, fällt auf
     if (a.op && a.op.until <= s.day) {
       if (a.op.id === 'blitz') a.morale = Math.max(0.1, a.morale - 0.2); // nach dem Sturmlauf erschöpft
       delete a.op;

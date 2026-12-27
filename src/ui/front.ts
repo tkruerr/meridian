@@ -7,7 +7,7 @@ import { t } from './i18n';
 import { touchUI } from './touchwords';
 import type { WinCtx } from './windows';
 
-const OP_ART: Record<OpId, string> = { blitz: 'tank', barrage: 'art', laststand: 'fort', regroup: 'camp', airlift: 'air', partisans: 'trek', feint: 'spy' };
+const OP_ART: Record<OpId, string> = { blitz: 'tank', barrage: 'art', laststand: 'fort', regroup: 'camp', airlift: 'air', partisans: 'trek', feint: 'spy', ambush: 'bush' };
 const STANCE_ICON: Record<string, string> = { '': 'Scale', assault: 'Swords', hold: 'Shield', mobile: 'FastForward' };
 const btn = (c: WinCtx, label: string, cmd: Command, why: string, tip: string, pressed?: boolean) =>
   `<button data-cmd="${c.esc(JSON.stringify(cmd))}" ${why ? 'disabled' : ''} ${pressed === undefined ? '' : `aria-pressed="${pressed}"`} title="${c.esc([why, tip].filter(Boolean).join(' · '))}">${label}</button>`;

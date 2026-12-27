@@ -1539,6 +1539,7 @@ export class MapView {
       if (scale < 0.3 && !mine && !a.battle && !(s.player >= 0 && s.warMatrix[s.player * s.countries.length + a.owner])) continue;
       const alpha = (a.retreating ? 0.55 : a.rest ? 0.7 : 1) * (aside ? 0.6 : 1); // blass: auf dem Rückzug oder in der Kaserne
       spots.push(x, y, r);
+      if (!mine && a.op?.id === 'ambush' && !a.battle && !sel.has(a.id)) { if (scale > 0.3) bush(g, x, y, r * 0.95, true); continue; }
       // Aus der Nähe stehen Figuren neben dem Schild, im Gefecht zum Gegner gewandt; ein Stapel zeigt sie einmal
       if (scale > 2.4 && !this.low && (stacks.get(`${a.owner}|${a.cell}|${a.next}`) ?? 1) > 0) {
         const to = a.next >= 0 ? a.next : a.cell, foe = a.battle ? s.armies.find((b) => b.battle && b.owner !== a.owner && Math.abs((b.cell % W) - (a.cell % W)) < 2 && Math.abs(Math.floor(b.cell / W) - Math.floor(a.cell / W)) < 2) : undefined;
@@ -1552,6 +1553,7 @@ export class MapView {
         }
       }
       unitCounter(g, a, x, y, r, s.countries[a.owner].color, mine, alpha, r * scale);
+      if (a.op?.id === 'ambush') bush(g, x, y, r, false);
       // Kaserne: ein Zelt sitzt auf dem Schild
       if (a.rest && mine && a.kind !== 'fleet' && scale > 0.25) tent(g, x - r * 0.9, y - r * 0.92, r * 0.62, 0xe9dfc6);
       // Eingegraben: Wall aus Sandsäcken vor dem Schild, dichter mit der Zeit
@@ -1619,6 +1621,14 @@ export class MapView {
 }
 
 /** Zelt mit offenem Eingang; x, y ist die Mitte der Grundlinie, k die halbe Breite. */
+/** Ein Busch, der verdächtig guckt: Hier liegt jemand auf der Lauer. Bei eigenen Armeen wachsen nur Zweige ums Schild. */
+function bush(g: Graphics, x: number, y: number, r: number, eyes: boolean): void {
+  const leaf = eyes ? [[-1.25, 0.35, 0.85], [-0.6, -0.55, 0.95], [0.55, -0.6, 0.95], [1.25, 0.3, 0.85], [0, 0.45, 1.15]] : [[-1.5, 0.75, 0.5], [-0.9, 1, 0.5], [0.9, 1, 0.5], [1.5, 0.75, 0.5], [-1.45, -0.75, 0.42], [1.45, -0.75, 0.42]];
+  for (const [a, b, q] of leaf) g.circle(x + a * r, y + b * r, q * r).stroke({ color: INK, width: r * 0.24 });
+  for (const [a, b, q] of leaf) g.circle(x + a * r, y + b * r, q * r).fill(0x4f8f4c);
+  for (const [a, b, q] of leaf) g.circle(x + a * r - q * r * 0.25, y + b * r - q * r * 0.3, q * r * 0.42).fill({ color: 0x8cc46a, alpha: 0.55 });
+  if (eyes) for (const q of [-1, 1]) g.ellipse(x + q * r * 0.45, y - r * 0.05, r * 0.32, r * 0.4).fill(IVORY).circle(x + q * r * 0.45 + r * 0.08, y, r * 0.16).fill(INK);
+}
 function tent(g: Graphics, x: number, y: number, k: number, color: number): void {
   g.poly([x - k, y, x, y - k * 1.25, x + k, y]).fill({ color }).stroke({ color: INK, width: k * 0.16, join: 'round' });
   g.poly([x - k * 0.28, y, x, y - k * 0.8, x + k * 0.28, y]).fill({ color: INK });
