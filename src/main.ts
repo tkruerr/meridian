@@ -367,6 +367,7 @@ import { CREST_FILM, crestCard, crestHtml } from './ui/crest';
 import { crestOpen } from './sim/crest';
 import { PHOTO_FILM, photoCard } from './ui/photo';
 import { bareOn, setBare } from './ui/bare';
+import { miniOn, mountMini, setMini } from './ui/minimap';
 import { photoOpen } from './sim/photo';
 import { AIR_FILM, balloonCard } from './ui/balloon';
 import { airOpen } from './sim/balloon';
@@ -734,6 +735,11 @@ async function boot() {
     take: () => { settle(); const ok = applyCommand(s, s.player, { t: 'find' }); if (ok) { audio.play('cheer'); render(); } return ok; },
   }, ui);
   const drawSign = mountGearSign({ s: () => s, date: fdate, at: onMap, open: () => { win = 'council'; pageOf.council = 'hall'; savesOpen = rankOpen = false; render(); } }, ui);
+  const drawMini = mountMini({
+    s: () => s, live: () => started && !titleOpen && !filmOpen(), look: () => (s.player >= 0 ? modeLook(s, 'diplomacy') : null) ?? s.countries.map((c) => c.color),
+    sight: () => { const v = view.viewport; return { left: v.left, top: v.top, w: v.worldScreenWidth, h: v.worldScreenHeight, W: v.worldWidth, H: v.worldHeight }; },
+    go: (x, y) => { const v = view.viewport; v.plugins.remove('animate'); v.moveCenter(x * v.worldWidth, y * v.worldHeight); },
+  }, ui);
   view.app.ticker.add(() => {
     const now = performance.now(), frame = Math.min(250, now - last);
     let built = false; // Oberfläche in diesem Bild neu aufgebaut: die Karte wartet mit großen Änderungen bis zum nächsten
@@ -758,6 +764,7 @@ async function boot() {
     view.update(s, selected, day.busy, built);
     drawFinds();
     drawSign();
+    drawMini();
     busyMs = performance.now() - now;
   });
   // Hinter dem Startbildschirm steht die Uhr der Karte. Das erste, teure Bild entsteht trotzdem gleich nach dem Menü, sonst hinge der Klick auf „Neues Spiel“
@@ -1285,7 +1292,7 @@ function handleEvents(evs: GameEvent[]) {
         key = 'ev_exile_' + e.what; if (e.by >= 0) ids = { c: e.by }; cls = e.what === 'back' ? 'good' : 'bad'; speed = 0;
         if (e.what === 'end') { gameOver = overExile = true; clearBulletins(); } // die alte Eilmeldung läge sonst über dem Ende
         break;
-      case 'demand': key = 'ev_dm_' + e.how; keys = { f: 'fa_' + e.f }; raw = { d: demandText(e.id, s.factions?.demand?.goal ?? 0) , v: fmt(e.gold) }; cls = e.how === 'kept' ? 'good' : e.how === 'broken' ? 'bad' : ''; break;
+      case 'demand': key = 'ev_dm_' + e.how + (e.paid ? '_adv' : ''); keys = { f: 'fa_' + e.f }; raw = { d: demandText(e.id, s.factions?.demand?.goal ?? 0) , v: fmt(Math.abs(e.gold)) }; cls = e.how === 'kept' ? 'good' : e.how === 'broken' ? 'bad' : ''; break;
       case 'mission': key = 'ev_mission'; keys = { m: 'rw_' + e.reward }; gold = e.reward === 'gold' ? missionGold(s) : undefined; cls = 'good'; break;
       case 'course': if (e.country === p) { key = 'ev_course'; keys = { course: 'c_' + e.course }; cls = 'good'; } break;
       case 'relationsImproved': if (e.a === p) { key = 'ev_relationsImproved'; ids = { b: e.b }; cls = 'good'; } break;
@@ -1808,6 +1815,7 @@ function bindInput() {
     const el = e.target as HTMLInputElement;
     if (el.name.startsWith('pause_')) { pauseOn[el.name.slice(6) as PauseKey] = el.checked; savePause(); return; }
     if (el.name === 'slow') { slowOn = el.checked; try { localStorage.setItem('meridian.slow', slowOn ? '1' : '0'); } catch { /* egal */ } render(); return; }
+    if (el.name === 'mini') { setMini(el.checked); return; }
     if (el.name === 'near') { logNear = el.checked; try { localStorage.setItem('meridian.near', logNear ? '1' : '0'); } catch { /* egal */ } return; }
     if (el.name === 'night') {
       nightOn = view.night = el.checked;
@@ -3044,6 +3052,7 @@ function renderSound() {
     ${gfxMode() === 'auto' && gfxLevel() < 2 ? `<p class="hint">${esc(t('gfxReduced'))}</p>` : ''}
     <label class="check"><input type="checkbox" name="night" ${nightOn ? 'checked' : ''}><span>${esc(t('nightMap'))}</span></label>
     <label class="check"><input type="checkbox" name="colorblind" ${colorblind ? 'checked' : ''}><span>${esc(t('colorblind'))}</span></label>
+    <label class="check wideonly"><input type="checkbox" name="mini" ${miniOn() ? 'checked' : ''}><span>${esc(t('mini_set'))}</span></label>
     <label class="check"><input type="checkbox" name="near" ${logNear ? 'checked' : ''}><span>${esc(t('logNear'))}</span></label>
     <h3>${esc(t('films'))}</h3>
     <div class="row films">${([0, 1, 2] as const).map((v) => `<button data-a="films" data-v="${v}" aria-pressed="${v === filmMode}">${esc(t('films_' + v))}</button>`).join('')}</div>

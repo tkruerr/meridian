@@ -4,7 +4,7 @@
 import { viewFrom } from './vista';
 import { pulse, shiftOf, upshotSet, type UpshotShot, type UpshotId } from './upshot';
 import {
-  BREAK_STAB, demandDef, demandGold, FACTIONS, REFUSE, RIVAL, type FactionId,
+  ADVANCE_BACK, advanceGold, BREAK_STAB, demandDef, demandGold, FACTIONS, REFUSE, RIVAL, type FactionId,
   guestBlock, guestEffect, guestGood, guestOpen, leagueOf, sagaOpen, sagaProgress, mottoOpen, OMEN_STAB, omenGold, omenOpen, omenPicks, type OmenId, MOTTOS, MOTTO_FX, type MottoId,
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
@@ -936,6 +936,8 @@ export const GUEST_ICON = ['Check', 'Handshake', 'X'] as const;
 /** Auftreten und Dienstgrad der vier Sprecher; dasselbe Gesicht wie im Fenster „Staat“. */
 export const speaker = (s: GameState, f: FactionId): { name: string; trait: string; level: number } => { return { name: voicesOf(s.countries[s.player])[FACTIONS.indexOf(f)], trait: f === 'army' ? 'attack' : f, level: f === 'army' ? 4 : 0 }; };
 export const DEMAND_PIC: Record<string, string> = { armies: 'inf', barracks: 'barracks', general: 'marshal', pact: 'shake', factory: 'factory', lowtax: 'tariff', peace: 'homecoming', nowar: 'homecoming', stab: 'crowd', tech: 'telescope', university: 'university', budget: 'lab', fort: 'fort', wins: 'medal', port: 'port', reserve: 'vault', ally: 'allies', wonder: 'skycity' };
+/** Was der Vorschuss bringt und was ein gebrochenes Wort dann kostet. */
+export const advanceSub = (s: GameState, fmt: (v: number) => string): string => t('dq_adv_s', { v: fmt(advanceGold(s)), b: fmt(advanceGold(s) * ADVANCE_BACK) });
 /** Was Ja und Nein bedeuten, für Szene und Karte. */
 export const demandSubs = (s: GameState): [string, string] => { const d = s.factions!.demand!; return [t('dq_yes_s', { days: demandDef(d.id).days, rival: t('fa_' + RIVAL[d.f]) }), t('dq_no_s', { n: `−${-REFUSE}` })]; };
 export const demandFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
@@ -947,9 +949,9 @@ export const demandFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   yield { shot: shot(-0.2), chap, who, talk: true, text: say };
   if (s.factions?.demand !== d) return;
   const [yes, no] = demandSubs(s); let done = -1;
-  const ids = [`demand:${d.id}_yes`, `demand:${d.f}_no`], pic = (what: 'one' | 'cards', id: string): Shot => ({ k: 'question', what, id, ids, own: land(s, s.player) }); // was Ja und Nein bringen, als Bild
-  yield { shot: pic('cards', ids[0]), chap, grip: true, hold: true, text: `${want} ${deal}`, picks: [{ spot: wallSpot(0, 2), icon: 'Handshake', label: t('dq_yes'), sub: yes, go: () => { done = 0; o.run({ t: 'demand', yes: true }); } }, { spot: wallSpot(1, 2), icon: 'X', cls: 'quiet', label: t('dq_no'), sub: no, go: () => { done = 1; o.run({ t: 'demand', yes: false }); } }] };
-  if (done >= 0) yield { shot: pic('one', ids[done]), chap, who, talk: true, text: t(`dq_${done ? 'n' : 'y'}_${d.f}`), hint: done ? undefined : { face: '', text: want } };
+  const ids = [`demand:${d.id}_yes`, `demand:${d.id === 'reserve' ? 'pact' : 'reserve'}_yes`, `demand:${d.f}_no`], pic = (what: 'one' | 'cards', id: string): Shot => ({ k: 'question', what, id, ids, own: land(s, s.player) }); // was Ja und Nein bringen, als Bild
+  yield { shot: pic('cards', ids[0]), chap, grip: true, hold: true, text: `${want} ${deal}`, picks: [{ spot: wallSpot(0, 3), icon: 'Handshake', label: t('dq_yes'), sub: yes, go: () => { done = 0; o.run({ t: 'demand', yes: true }); } }, { spot: wallSpot(1, 3), icon: 'Coins', label: t('dq_adv'), sub: advanceSub(s, o.fmt), go: () => { done = 1; o.run({ t: 'demand', yes: true, advance: true }); } }, { spot: wallSpot(2, 3), icon: 'X', cls: 'quiet', label: t('dq_no'), sub: no, go: () => { done = 2; o.run({ t: 'demand', yes: false }); } }] };
+  if (done >= 0) yield { shot: pic('one', ids[done]), chap, who, talk: true, text: t(done === 1 ? 'dq_adv_say' : `dq_${done ? 'n' : 'y'}_${d.f}`), hint: done === 2 ? undefined : { face: '', text: want } };
 })(), true);
 
 // ---------- Countdown zum Raketenstart ----------
@@ -3797,7 +3799,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     return pair(turn.one, say(1), turn.two, t(`tw_${turn.key}_t`, turn.n), say(2), turn.sound, turn.first);
   }
   if (e.type === 'demand' && (e.how === 'kept' || e.how === 'broken')) {
-    const kept = e.how === 'kept', f = speaker(s, e.f), n = { v: o.fmt(e.gold), stab: BREAK_STAB, f: t('fa_' + e.f) }, say = t(`dq_${kept ? 'k' : 'b'}_${e.f}`), text = t(`dq_${e.how}_s`, n);
+    const kept = e.how === 'kept', f = speaker(s, e.f), n = { v: o.fmt(Math.abs(e.gold)), stab: BREAK_STAB, f: t('fa_' + e.f) }, say = t(`dq_${kept ? 'k' : 'b'}_${e.f}`), text = t(`dq_${e.how}_${e.paid ? 'adv' : 's'}`, n);
     return reel((function* (): Script {
       yield { shot: { k: 'question', what: 'one', id: kept ? `demand:${e.id}_yes` : `demand:${e.f}_broken`, own: land(s, p) }, chap: t('dq_place', { date: o.date() }), who: { name: f.name, sub: t('dq_w_' + e.f) }, talk: true, text: say, ms: long(say) + 1200, sound: kept ? 'flash' : 'alarm' };
       yield { shot: hour(kept ? 'pinky' : 'torn'), title: t(`dq_${e.how}_t`), text, ms: long(text), sound: kept ? 'cheer' : 'loss' };
